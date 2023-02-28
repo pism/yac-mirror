@@ -45,6 +45,14 @@
 
 #include "test_macros.inc"
 
+#ifndef TEST_PRECISION
+#error "TEST_PRECISION is not defined"
+#endif
+
+#ifndef YAC_PTR_TYPE
+#error "YAC_PTR_TYPE is not defined"
+#endif
+
 PROGRAM main
 
   USE utest
@@ -57,9 +65,13 @@ PROGRAM main
   INTEGER :: global_rank, global_size
   LOGICAL :: is_target, is_source
 
-  DOUBLE PRECISION, PARAMETER :: YAC_RAD = 0.017453292519943 ! M_PI / 180.0
-  DOUBLE PRECISION :: x_vertices(3,2)
-  DOUBLE PRECISION :: y_vertices(3)
+  INTEGER, PARAMETER :: sp = SELECTED_REAL_KIND(6, 37)   !< single precision
+  INTEGER, PARAMETER :: dp = SELECTED_REAL_KIND(15, 307) !< double precision
+  INTEGER, PARAMETER :: wp = TEST_PRECISION              !< selected working precision
+
+  REAL(wp), PARAMETER :: YAC_RAD = 0.017453292519943 ! M_PI / 180.0
+  REAL(wp) :: x_vertices(3,2)
+  REAL(wp) :: y_vertices(3)
 
   INTEGER :: cell_global_index(4,2)
   INTEGER :: corner_global_index(9,2)
@@ -71,8 +83,8 @@ PROGRAM main
   INTEGER, PARAMETER :: io_proc_step = 1
   INTEGER io_proc_step_
 
-  DOUBLE PRECISION, TARGET :: source_data(9,2,10)
-  DOUBLE PRECISION :: ref_recv_field(9,2,7)
+  REAL(wp), TARGET :: source_data(9,2,10)
+  REAL(wp) :: ref_recv_field(9,2,7)
   INTEGER :: ref_send_info(10)
   INTEGER :: ref_recv_info(7)
 
@@ -84,9 +96,9 @@ PROGRAM main
   INTEGER :: t, ierror
 
   LOGICAL :: is_source_timestep, is_target_timestep
-  TYPE(yac_dble_ptr) :: send_field(1, collection_size)
-  TYPE(yac_dble_ptr) :: recv_field(collection_size)
-  DOUBLE PRECISION, TARGET :: recv_field_data(9)
+  TYPE(YAC_PTR_TYPE) :: send_field(1, collection_size)
+  TYPE(YAC_PTR_TYPE) :: recv_field(collection_size)
+  REAL(wp), TARGET :: recv_field_data(9)
   INTEGER :: send_info, recv_info
   INTEGER :: send_action, recv_action
 
