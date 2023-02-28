@@ -538,14 +538,14 @@ module mo_yac_finterface
   interface yac_fdef_grid
 
      subroutine yac_fdef_grid_nonuniform_real ( grid_name,             &
-                                              nbr_vertices,          &
-                                              nbr_cells,             &
-                                              nbr_connections,       &
-                                              nbr_vertices_per_cell, &
-                                              x_vertices,            &
-                                              y_vertices,            &
-                                              cell_to_vertex,        &
-                                              grid_id)
+                                                nbr_vertices,          &
+                                                nbr_cells,             &
+                                                nbr_connections,       &
+                                                nbr_vertices_per_cell, &
+                                                x_vertices,            &
+                                                y_vertices,            &
+                                                cell_to_vertex,        &
+                                                grid_id)
 
        character(len=*), intent(in) :: grid_name                        !< [IN]  grid name
        integer, intent(in)          :: nbr_vertices                     !< [IN]  number of vertices
@@ -561,14 +561,14 @@ module mo_yac_finterface
      end subroutine yac_fdef_grid_nonuniform_real
 
      subroutine yac_fdef_grid_nonuniform_dble ( grid_name,             &
-                                              nbr_vertices,          &
-                                              nbr_cells,             &
-                                              nbr_connections,       &
-                                              nbr_vertices_per_cell, &
-                                              x_vertices,            &
-                                              y_vertices,            &
-                                              cell_to_vertex,        &
-                                              grid_id)
+                                                nbr_vertices,          &
+                                                nbr_cells,             &
+                                                nbr_connections,       &
+                                                nbr_vertices_per_cell, &
+                                                x_vertices,            &
+                                                y_vertices,            &
+                                                cell_to_vertex,        &
+                                                grid_id)
 
        character(len=*), intent(in) :: grid_name                        !< [IN]  grid name
        integer, intent(in)          :: nbr_vertices                     !< [IN]  number of vertices
@@ -584,13 +584,13 @@ module mo_yac_finterface
      end subroutine yac_fdef_grid_nonuniform_dble
 
      subroutine yac_fdef_grid_unstruct_real ( grid_name,             &
-                                            nbr_vertices,          &
-                                            nbr_cells,             &
-                                            nbr_vertices_per_cell, &
-                                            x_vertices,            &
-                                            y_vertices,            &
-                                            cell_to_vertex,        &
-                                            grid_id)
+                                              nbr_vertices,          &
+                                              nbr_cells,             &
+                                              nbr_vertices_per_cell, &
+                                              x_vertices,            &
+                                              y_vertices,            &
+                                              cell_to_vertex,        &
+                                              grid_id)
 
        character(len=*), intent(in) :: grid_name                          !< [IN]  grid name
        integer, intent(in)          :: nbr_vertices                       !< [IN]  number of vertices
@@ -606,13 +606,13 @@ module mo_yac_finterface
      end subroutine yac_fdef_grid_unstruct_real
 
      subroutine yac_fdef_grid_unstruct_dble ( grid_name,             &
-                                            nbr_vertices,          &
-                                            nbr_cells,             &
-                                            nbr_vertices_per_cell, &
-                                            x_vertices,            &
-                                            y_vertices,            &
-                                            cell_to_vertex,        &
-                                            grid_id)
+                                              nbr_vertices,          &
+                                              nbr_cells,             &
+                                              nbr_vertices_per_cell, &
+                                              x_vertices,            &
+                                              y_vertices,            &
+                                              cell_to_vertex,        &
+                                              grid_id)
 
        character(len=*), intent(in) :: grid_name                          !< [IN]  grid name
        integer, intent(in)          :: nbr_vertices                       !< [IN]  number of vertices
@@ -628,11 +628,11 @@ module mo_yac_finterface
      end subroutine yac_fdef_grid_unstruct_dble
 
      subroutine yac_fdef_grid_curve2d_real ( grid_name,             &
-                                           nbr_vertices,          &
-                                           cyclic,                &
-                                           x_vertices,            &
-                                           y_vertices,            &
-                                           grid_id)
+                                             nbr_vertices,          &
+                                             cyclic,                &
+                                             x_vertices,            &
+                                             y_vertices,            &
+                                             grid_id)
 
        character(len=*), intent(in) :: grid_name       !< [IN]  grid name
        integer, intent(in)          :: nbr_vertices(2) !< [IN]  number of cells in each dimension
@@ -646,11 +646,11 @@ module mo_yac_finterface
      end subroutine yac_fdef_grid_curve2d_real
 
      subroutine yac_fdef_grid_curve2d_dble ( grid_name,             &
-                                           nbr_vertices,          &
-                                           cyclic,                &
-                                           x_vertices,            &
-                                           y_vertices,            &
-                                           grid_id)
+                                             nbr_vertices,          &
+                                             cyclic,                &
+                                             x_vertices,            &
+                                             y_vertices,            &
+                                             grid_id)
 
        character(len=*), intent(in) :: grid_name       !< [IN]  grid name
        integer, intent(in)          :: nbr_vertices(2) !< [IN]  number of cells in each dimension
@@ -664,11 +664,11 @@ module mo_yac_finterface
      end subroutine yac_fdef_grid_curve2d_dble
 
      subroutine yac_fdef_grid_reg2d_real ( grid_name,             &
-                                         nbr_vertices,          &
-                                         cyclic,                &
-                                         x_vertices,            &
-                                         y_vertices,            &
-                                         grid_id)
+                                           nbr_vertices,          &
+                                           cyclic,                &
+                                           x_vertices,            &
+                                           y_vertices,            &
+                                           grid_id)
 
        character(len=*), intent(in) :: grid_name                   !< [IN]  grid name
        integer, intent(in)          :: nbr_vertices(2)             !< [IN]  number of cells in each dimension
@@ -680,11 +680,11 @@ module mo_yac_finterface
      end subroutine yac_fdef_grid_reg2d_real
 
      subroutine yac_fdef_grid_reg2d_dble ( grid_name,             &
-                                         nbr_vertices,          &
-                                         cyclic,                &
-                                         x_vertices,            &
-                                         y_vertices,            &
-                                         grid_id)
+                                           nbr_vertices,          &
+                                           cyclic,                &
+                                           x_vertices,            &
+                                           y_vertices,            &
+                                           grid_id)
 
        character(len=*), intent(in) :: grid_name                   !< [IN]  grid name
        integer, intent(in)          :: nbr_vertices(2)             !< [IN]  number of cells in each dimension
@@ -709,11 +709,11 @@ module mo_yac_finterface
   interface yac_fdef_points
 
      subroutine yac_fdef_points_reg2d_real ( grid_id,       &
-                                           nbr_points,    &
-                                           location,      &
-                                           x_points_real, &
-                                           y_points_real, &
-                                           point_id )
+                                             nbr_points,    &
+                                             location,      &
+                                             x_points_real, &
+                                             y_points_real, &
+                                             point_id )
 
        integer, intent(in)  :: grid_id                      !< [IN]  grid identifier
        integer, intent(in)  :: nbr_points(2)                !< [IN]  number of points
@@ -725,11 +725,11 @@ module mo_yac_finterface
      end subroutine yac_fdef_points_reg2d_real
 
      subroutine yac_fdef_points_reg2d_dble ( grid_id,       &
-                                           nbr_points,    &
-                                           location,      &
-                                           x_points,      &
-                                           y_points,      &
-                                           point_id )
+                                             nbr_points,    &
+                                             location,      &
+                                             x_points,      &
+                                             y_points,      &
+                                             point_id )
 
        integer, intent(in)  :: grid_id                         !< [IN]  grid identifier
        integer, intent(in)  :: nbr_points(2)                   !< [IN]  number of points
@@ -741,11 +741,11 @@ module mo_yac_finterface
      end subroutine yac_fdef_points_reg2d_dble
 
      subroutine yac_fdef_points_curve2d_real ( grid_id,       &
-                                             nbr_points,    &
-                                             location,      &
-                                             x_points_real, &
-                                             y_points_real, &
-                                             point_id )
+                                               nbr_points,    &
+                                               location,      &
+                                               x_points_real, &
+                                               y_points_real, &
+                                               point_id )
 
        integer, intent(in)  :: grid_id              !< [IN]  grid identifier
        integer, intent(in)  :: nbr_points(2)        !< [IN]  number of points
@@ -759,11 +759,11 @@ module mo_yac_finterface
      end subroutine yac_fdef_points_curve2d_real
 
      subroutine yac_fdef_points_curve2d_dble ( grid_id,       &
-                                             nbr_points,    &
-                                             location,      &
-                                             x_points,      &
-                                             y_points,      &
-                                             point_id )
+                                               nbr_points,    &
+                                               location,      &
+                                               x_points,      &
+                                               y_points,      &
+                                               point_id )
 
        integer, intent(in)  :: grid_id         !< [IN]  grid identifier
        integer, intent(in)  :: nbr_points(2)   !< [IN]  number of points
@@ -777,11 +777,11 @@ module mo_yac_finterface
      end subroutine yac_fdef_points_curve2d_dble
 
      subroutine yac_fdef_points_unstruct_real ( grid_id,       &
-                                              nbr_points,    &
-                                              location,      &
-                                              x_points_real, &
-                                              y_points_real, &
-                                              point_id )
+                                                nbr_points,    &
+                                                location,      &
+                                                x_points_real, &
+                                                y_points_real, &
+                                                point_id )
 
        integer, intent(in)  :: grid_id                   !< [IN]  grid identifier
        integer, intent(in)  :: nbr_points                !< [IN]  number of points
@@ -793,11 +793,11 @@ module mo_yac_finterface
      end subroutine yac_fdef_points_unstruct_real
 
      subroutine yac_fdef_points_unstruct_dble ( grid_id,       &
-                                              nbr_points,    &
-                                              location,      &
-                                              x_points,      &
-                                              y_points,      &
-                                              point_id )
+                                                nbr_points,    &
+                                                location,      &
+                                                x_points,      &
+                                                y_points,      &
+                                                point_id )
 
        integer, intent(in)  :: grid_id                      !< [IN]  grid identifier
        integer, intent(in)  :: nbr_points                   !< [IN]  number of points
@@ -871,8 +871,8 @@ module mo_yac_finterface
      subroutine yac_fset_imask ( is_valid,   &
                                  points_id )
 
-       integer, intent(in)  :: is_valid(*)
-       integer, intent(in)  :: points_id
+       integer, intent(in)  :: is_valid(*)  !< [IN]  mask array
+       integer, intent(in)  :: points_id    !< [IN]  associated points id
 
      end subroutine yac_fset_imask
 
@@ -1028,12 +1028,12 @@ module mo_yac_finterface
   interface yac_fput
 
      subroutine yac_fput_real ( field_id,         &
-                              nbr_hor_points,   &
-                              nbr_pointsets,    &
-                              collection_size,  &
-                              send_field,       &
-                              info,             &
-                              ierror )
+                                nbr_hor_points,   &
+                                nbr_pointsets,    &
+                                collection_size,  &
+                                send_field,       &
+                                info,             &
+                                ierror )
 
        integer, intent (in)          :: field_id        !< [IN] field identifier
        integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
@@ -1048,11 +1048,11 @@ module mo_yac_finterface
      end subroutine yac_fput_real
 
      subroutine yac_fput_real_ptr ( field_id,         &
-          &                       nbr_pointsets,    &
-          &                       collection_size,  &
-          &                       send_field,       &
-          &                       info,             &
-          &                       ierror )
+                                    nbr_pointsets,    &
+                                    collection_size,  &
+                                    send_field,       &
+                                    info,             &
+                                    ierror )
 
        import :: yac_real_ptr
 
@@ -1067,11 +1067,11 @@ module mo_yac_finterface
      end subroutine yac_fput_real_ptr
 
      subroutine yac_fput_single_pointset_real ( field_id,         &
-                                              nbr_hor_points,   &
-                                              collection_size,  &
-                                              send_field,       &
-                                              info,             &
-                                              ierror )
+                                                nbr_hor_points,   &
+                                                collection_size,  &
+                                                send_field,       &
+                                                info,             &
+                                                ierror )
 
        integer, intent (in)          :: field_id        !< [IN] field identifier
        integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
@@ -1083,12 +1083,12 @@ module mo_yac_finterface
      end subroutine yac_fput_single_pointset_real
 
      subroutine yac_fput_dble ( field_id,         &
-                              nbr_hor_points,   &
-                              nbr_pointsets,    &
-                              collection_size,  &
-                              send_field,       &
-                              info,             &
-                              ierror )
+                                nbr_hor_points,   &
+                                nbr_pointsets,    &
+                                collection_size,  &
+                                send_field,       &
+                                info,             &
+                                ierror )
 
        integer, intent (in)          :: field_id        !< [IN] field identifier
        integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
@@ -1102,11 +1102,11 @@ module mo_yac_finterface
      end subroutine yac_fput_dble
 
      subroutine yac_fput_dble_ptr ( field_id,         &
-          &                       nbr_pointsets,    &
-          &                       collection_size,  &
-          &                       send_field,       &
-          &                       info,             &
-          &                       ierror )
+                                    nbr_pointsets,    &
+                                    collection_size,  &
+                                    send_field,       &
+                                    info,             &
+                                    ierror )
 
          import :: yac_dble_ptr
 
@@ -1121,11 +1121,11 @@ module mo_yac_finterface
      end subroutine yac_fput_dble_ptr
 
      subroutine yac_fput_single_pointset_dble ( field_id,         &
-                                              nbr_hor_points,   &
-                                              collection_size,  &
-                                              send_field,       &
-                                              info,             &
-                                              ierror )
+                                                nbr_hor_points,   &
+                                                collection_size,  &
+                                                send_field,       &
+                                                info,             &
+                                                ierror )
 
        integer, intent (in)          :: field_id        !< [IN] field identifier
        integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
@@ -1148,11 +1148,11 @@ module mo_yac_finterface
   interface yac_fget
 
      subroutine yac_fget_real ( field_id,         &
-                              nbr_hor_points,   &
-                              collection_size,  &
-                              recv_field,       &
-                              info,             &
-                              ierror )
+                                nbr_hor_points,   &
+                                collection_size,  &
+                                recv_field,       &
+                                info,             &
+                                ierror )
 
        integer, intent (in)  :: field_id        !< [IN] field identifier
        integer, intent (in)  :: nbr_hor_points  !< [IN] number of horizontal points
@@ -1164,10 +1164,10 @@ module mo_yac_finterface
      end subroutine yac_fget_real
 
      subroutine yac_fget_real_ptr ( field_id,         &
-                                  collection_size,  &
-                                  recv_field,       &
-                                  info,             &
-                                  ierror )
+                                    collection_size,  &
+                                    recv_field,       &
+                                    info,             &
+                                    ierror )
 
        import :: yac_real_ptr
 
@@ -1180,11 +1180,11 @@ module mo_yac_finterface
      end subroutine yac_fget_real_ptr
 
      subroutine yac_fget_dble ( field_id,         &
-                              nbr_hor_points,   &
-                              collection_size,  &
-                              recv_field,       &
-                              info,             &
-                              ierror )
+                                nbr_hor_points,   &
+                                collection_size,  &
+                                recv_field,       &
+                                info,             &
+                                ierror )
 
        integer, intent (in)  :: field_id        !< [IN] field identifier
        integer, intent (in)  :: nbr_hor_points  !< [IN] number of horizontal points
@@ -1200,10 +1200,10 @@ module mo_yac_finterface
 
 
      subroutine yac_fget_dble_ptr ( field_id,         &
-                                  collection_size,  &
-                                  recv_field,       &
-                                  info,             &
-                                  ierror )
+                                    collection_size,  &
+                                    recv_field,       &
+                                    info,             &
+                                    ierror )
 
        import :: yac_dble_ptr
 
@@ -1226,16 +1226,16 @@ module mo_yac_finterface
   interface yac_fexchange
 
      subroutine yac_fexchange_real ( send_field_id,       &
-          &                        recv_field_id,       &
-          &                        send_nbr_hor_points, &
-          &                        send_nbr_pointsets,  &
-          &                        recv_nbr_hor_points, &
-          &                        collection_size,     &
-          &                        send_field,          &
-          &                        recv_field,          &
-          &                        send_info,           &
-          &                        recv_info,           &
-          &                        ierror )
+                                     recv_field_id,       &
+                                     send_nbr_hor_points, &
+                                     send_nbr_pointsets,  &
+                                     recv_nbr_hor_points, &
+                                     collection_size,     &
+                                     send_field,          &
+                                     recv_field,          &
+                                     send_info,           &
+                                     recv_info,           &
+                                     ierror )
 
        integer, intent (in)  :: send_field_id       !< [IN] field identifier
        integer, intent (in)  :: recv_field_id       !< [IN] field identifier
@@ -1257,14 +1257,14 @@ module mo_yac_finterface
      end subroutine yac_fexchange_real
 
      subroutine yac_fexchange_real_ptr ( send_field_id,      &
-          &                            recv_field_id,      &
-          &                            send_nbr_pointsets, &
-          &                            collection_size,    &
-          &                            send_field,         &
-          &                            recv_field,         &
-          &                            send_info,          &
-          &                            recv_info,          &
-          &                            ierror )
+                                         recv_field_id,      &
+                                         send_nbr_pointsets, &
+                                         collection_size,    &
+                                         send_field,         &
+                                         recv_field,         &
+                                         send_info,          &
+                                         recv_info,          &
+                                         ierror )
 
        import :: yac_real_ptr
 
@@ -1285,15 +1285,15 @@ module mo_yac_finterface
      end subroutine yac_fexchange_real_ptr
 
      subroutine yac_fexchange_single_pointset_real ( send_field_id,       &
-          &                                        recv_field_id,       &
-          &                                        send_nbr_hor_points, &
-          &                                        recv_nbr_hor_points, &
-          &                                        collection_size,     &
-          &                                        send_field,          &
-          &                                        recv_field,          &
-          &                                        send_info,           &
-          &                                        recv_info,           &
-          &                                        ierror )
+                                                     recv_field_id,       &
+                                                     send_nbr_hor_points, &
+                                                     recv_nbr_hor_points, &
+                                                     collection_size,     &
+                                                     send_field,          &
+                                                     recv_field,          &
+                                                     send_info,           &
+                                                     recv_info,           &
+                                                     ierror )
 
        integer, intent (in)  :: send_field_id        !< [IN] send field identifier
        integer, intent (in)  :: recv_field_id        !< [IN] recv field identifier
@@ -1313,16 +1313,16 @@ module mo_yac_finterface
      end subroutine yac_fexchange_single_pointset_real
 
      subroutine yac_fexchange_dble ( send_field_id,       &
-          &                        recv_field_id,       &
-          &                        send_nbr_hor_points, &
-          &                        send_nbr_pointsets,  &
-          &                        recv_nbr_hor_points, &
-          &                        collection_size,     &
-          &                        send_field,          &
-          &                        recv_field,          &
-          &                        send_info,           &
-          &                        recv_info,           &
-          &                        ierror )
+                                     recv_field_id,       &
+                                     send_nbr_hor_points, &
+                                     send_nbr_pointsets,  &
+                                     recv_nbr_hor_points, &
+                                     collection_size,     &
+                                     send_field,          &
+                                     recv_field,          &
+                                     send_info,           &
+                                     recv_info,           &
+                                     ierror )
 
        integer, intent (in)  :: send_field_id       !< [IN] send field identifier
        integer, intent (in)  :: recv_field_id       !< [IN] recv field identifier
@@ -1346,14 +1346,14 @@ module mo_yac_finterface
      end subroutine yac_fexchange_dble
 
      subroutine yac_fexchange_dble_ptr ( send_field_id,      &
-          &                            recv_field_id,      &
-          &                            send_nbr_pointsets, &
-          &                            collection_size,    &
-          &                            send_field,         &
-          &                            recv_field,         &
-          &                            send_info,          &
-          &                            recv_info,          &
-          &                            ierror )
+                                         recv_field_id,      &
+                                         send_nbr_pointsets, &
+                                         collection_size,    &
+                                         send_field,         &
+                                         recv_field,         &
+                                         send_info,          &
+                                         recv_info,          &
+                                         ierror )
 
        import :: yac_dble_ptr
 
@@ -1374,15 +1374,15 @@ module mo_yac_finterface
      end subroutine yac_fexchange_dble_ptr
 
      subroutine yac_fexchange_single_pointset_dble ( send_field_id,       &
-          &                                        recv_field_id,       &
-          &                                        send_nbr_hor_points, &
-          &                                        recv_nbr_hor_points, &
-          &                                        collection_size,     &
-          &                                        send_field,          &
-          &                                        recv_field,          &
-          &                                        send_info,           &
-          &                                        recv_info,           &
-          &                                        ierror )
+                                                     recv_field_id,       &
+                                                     send_nbr_hor_points, &
+                                                     recv_nbr_hor_points, &
+                                                     collection_size,     &
+                                                     send_field,          &
+                                                     recv_field,          &
+                                                     send_info,           &
+                                                     recv_info,           &
+                                                     ierror )
 
        integer, intent (in)  :: send_field_id       !< [IN] send field identifier
        integer, intent (in)  :: recv_field_id       !< [IN] recv field identifier
@@ -1704,7 +1704,10 @@ module mo_yac_finterface
 
      end function yac_fget_field_id
 
-     function yac_fget_field_id_instance ( yac_id, comp_name, grid_name, field_name ) result(field_id)
+     function yac_fget_field_id_instance ( yac_id,    &
+                                           comp_name, &
+                                           grid_name, &
+                                           field_name ) result(field_id)
 
        integer, intent(in) :: yac_id
        character(len=*), intent(in)  :: comp_name
@@ -1762,7 +1765,8 @@ module mo_yac_finterface
        type(yac_string), allocatable :: comp_names(:)
      end function  yac_fget_comp_names
 
-     function yac_fget_comp_names_instance( yac_instance_id) result( comp_names )
+     function yac_fget_comp_names_instance( yac_instance_id) &
+         result( comp_names )
        import :: yac_string
        integer, intent(in) :: yac_instance_id
        type(yac_string), allocatable :: comp_names(:)
@@ -1777,7 +1781,8 @@ module mo_yac_finterface
        type(yac_string), allocatable :: grid_names(:)
      end function yac_fget_grid_names
 
-     function yac_fget_grid_names_instance( yac_instance_id ) result ( grid_names )
+     function yac_fget_grid_names_instance( yac_instance_id ) &
+         result ( grid_names )
        import :: yac_string
        integer, intent(in) :: yac_instance_id
        type(yac_string), allocatable :: grid_names(:)
@@ -1793,7 +1798,8 @@ module mo_yac_finterface
        type(yac_string), allocatable :: grid_names(:)
      end function yac_fget_comp_grid_names
 
-     function yac_fget_comp_grid_names_instance( yac_instance_id, comp_name ) result ( grid_names )
+     function yac_fget_comp_grid_names_instance( yac_instance_id, comp_name ) &
+         result ( grid_names )
        import :: yac_string
        integer, intent(in) :: yac_instance_id
        character(len=*), intent(in)  :: comp_name
@@ -1811,7 +1817,9 @@ module mo_yac_finterface
        type(yac_string), allocatable :: field_names(:)
      end function yac_fget_field_names
 
-     function yac_fget_field_names_instance( yac_instance_id, comp_name, grid_name ) &
+     function yac_fget_field_names_instance( yac_instance_id, &
+                                             comp_name,       &
+                                             grid_name )      &
           result( field_names )
        import :: yac_string
        integer, intent(in) :: yac_instance_id
@@ -1840,7 +1848,10 @@ module mo_yac_finterface
        integer :: yac_fget_field_role
      end function yac_fget_field_role
 
-     function yac_fget_field_role_instance ( yac_instance_id, comp_name, grid_name, field_name )
+     function yac_fget_field_role_instance ( yac_instance_id, &
+                                             comp_name,       &
+                                             grid_name,       &
+                                             field_name )
        integer, intent(in) :: yac_instance_id
        character(len=*), intent(in) :: comp_name
        character(len=*), intent(in) :: grid_name
@@ -1871,8 +1882,10 @@ module mo_yac_finterface
 
      end function  yac_fget_field_timestep
 
-     function yac_fget_field_timestep_instance ( yac_instance_id, comp_name, &
-          grid_name, field_name ) &
+     function yac_fget_field_timestep_instance ( yac_instance_id, &
+                                                 comp_name,       &
+                                                 grid_name,       &
+                                                field_name )      &
           result( timestep )
 
        integer, intent(in)            :: yac_instance_id
@@ -1915,8 +1928,10 @@ module mo_yac_finterface
        integer :: yac_fget_field_collection_size
      end function yac_fget_field_collection_size
 
-     function yac_fget_field_collection_size_instance ( yac_instance_id, comp_name, &
-          grid_name, field_name )
+     function yac_fget_field_collection_size_instance ( yac_instance_id, &
+                                                        comp_name,       &
+                                                        grid_name,       &
+                                                        field_name )
        integer, intent(in) :: yac_instance_id
        character(len=*), intent(in) :: comp_name
        character(len=*), intent(in) :: grid_name

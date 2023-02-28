@@ -941,11 +941,11 @@ end subroutine yac_fdef_comps_instance
 ! ------------------------- def_points ----------------------------------
 
 subroutine yac_fdef_points_reg2d_real ( grid_id,       &
-                                      nbr_points,    &
-                                      location,      &
-                                      x_points_real, &
-                                      y_points_real, &
-                                      point_id )
+                                        nbr_points,    &
+                                        location,      &
+                                        x_points_real, &
+                                        y_points_real, &
+                                        point_id )
 
   use mo_yac_finterface, dummy => yac_fdef_points_reg2d_real
 
@@ -965,20 +965,20 @@ subroutine yac_fdef_points_reg2d_real ( grid_id,       &
   y_points(:) = dble(y_points_real(:))
 
   call yac_fdef_points_reg2d_dble ( grid_id,    &
-                                  nbr_points, &
-                                  location,   &
-                                  x_points,   &
-                                  y_points,   &
-                                  point_id )
+                                    nbr_points, &
+                                    location,   &
+                                    x_points,   &
+                                    y_points,   &
+                                    point_id )
 
 end subroutine yac_fdef_points_reg2d_real
 
 subroutine yac_fdef_points_reg2d_dble ( grid_id,    &
-                                      nbr_points, &
-                                      location,   &
-                                      x_points,   &
-                                      y_points,   &
-                                      point_id )
+                                        nbr_points, &
+                                        location,   &
+                                        x_points,   &
+                                        y_points,   &
+                                        point_id )
 
   use mo_yac_finterface, dummy => yac_fdef_points_reg2d_dble
 
@@ -1028,11 +1028,11 @@ subroutine yac_fdef_points_reg2d_dble ( grid_id,    &
 end subroutine yac_fdef_points_reg2d_dble
 
 subroutine yac_fdef_points_curve2d_real ( grid_id,       &
-                                        nbr_points,    &
-                                        location,      &
-                                        x_points_real, &
-                                        y_points_real, &
-                                        point_id )
+                                          nbr_points,    &
+                                          location,      &
+                                          x_points_real, &
+                                          y_points_real, &
+                                          point_id )
 
   use mo_yac_finterface, dummy => yac_fdef_points_curve2d_real
 
@@ -1054,20 +1054,20 @@ subroutine yac_fdef_points_curve2d_real ( grid_id,       &
   y_points(:,:) = dble(y_points_real(:,:))
 
   call yac_fdef_points_curve2d_dble ( grid_id,    &
-                                    nbr_points, &
-                                    location,   &
-                                    x_points,   &
-                                    y_points,   &
-                                    point_id )
+                                      nbr_points, &
+                                      location,   &
+                                      x_points,   &
+                                      y_points,   &
+                                      point_id )
 
 end subroutine yac_fdef_points_curve2d_real
 
 subroutine yac_fdef_points_curve2d_dble ( grid_id,    &
-                                        nbr_points, &
-                                        location,   &
-                                        x_points,   &
-                                        y_points,   &
-                                        point_id )
+                                          nbr_points, &
+                                          location,   &
+                                          x_points,   &
+                                          y_points,   &
+                                          point_id )
 
   use mo_yac_finterface, dummy => yac_fdef_points_curve2d_dble
 
@@ -1076,11 +1076,11 @@ subroutine yac_fdef_points_curve2d_dble ( grid_id,    &
   interface
 
      subroutine yac_cdef_points_curve2d ( grid_id,      &
-                                        nbr_points,   &
-                                        location,     &
-                                        x_points,     &
-                                        y_points,     &
-                                        point_id )    &
+                                          nbr_points,   &
+                                          location,     &
+                                          x_points,     &
+                                          y_points,     &
+                                          point_id )    &
     &      bind ( c, name='yac_cdef_points_curve2d' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_double
@@ -1119,11 +1119,11 @@ subroutine yac_fdef_points_curve2d_dble ( grid_id,    &
 end subroutine yac_fdef_points_curve2d_dble
 
 subroutine yac_fdef_points_unstruct_real ( grid_id,       &
-                                         nbr_points,    &
-                                         location,      &
-                                         x_points_real, &
-                                         y_points_real, &
-                                         point_id )
+                                           nbr_points,    &
+                                           location,      &
+                                           x_points_real, &
+                                           y_points_real, &
+                                           point_id )
 
   use mo_yac_finterface, dummy => yac_fdef_points_unstruct_real
 
@@ -1145,20 +1145,20 @@ subroutine yac_fdef_points_unstruct_real ( grid_id,       &
   y_points(:) = dble(y_points_real(:))
 
   call yac_fdef_points_unstruct_dble ( grid_id,    &
-                                     nbr_points, &
-                                     location,   &
-                                     x_points,   &
-                                     y_points,   &
-                                     point_id )
+                                       nbr_points, &
+                                       location,   &
+                                       x_points,   &
+                                       y_points,   &
+                                       point_id )
 
 end subroutine yac_fdef_points_unstruct_real
 
 subroutine yac_fdef_points_unstruct_dble ( grid_id,    &
-                                         nbr_points, &
-                                         location,   &
-                                         x_points,   &
-                                         y_points,   &
-                                         point_id )
+                                           nbr_points, &
+                                           location,   &
+                                           x_points,   &
+                                           y_points,   &
+                                           point_id )
 
   use mo_yac_finterface, dummy => yac_fdef_points_unstruct_dble
 
@@ -1222,14 +1222,14 @@ end subroutine yac_fdef_points_unstruct_dble
 !!                                   in clockwise or counterclockwise ordering)
 !! @param[out] grid_id               grid identifier
 subroutine yac_fdef_grid_nonuniform_real ( grid_name,             &
-                                         nbr_vertices,          &
-                                         nbr_cells,             &
-                                         nbr_connections,       &
-                                         nbr_vertices_per_cell, &
-                                         x_vertices_real,       &
-                                         y_vertices_real,       &
-                                         cell_to_vertex_in,     &
-                                         grid_id )
+                                           nbr_vertices,          &
+                                           nbr_cells,             &
+                                           nbr_connections,       &
+                                           nbr_vertices_per_cell, &
+                                           x_vertices_real,       &
+                                           y_vertices_real,       &
+                                           cell_to_vertex_in,     &
+                                           grid_id )
 
   use mo_yac_finterface, dummy => yac_fdef_grid_nonuniform_real
 
@@ -1255,14 +1255,14 @@ subroutine yac_fdef_grid_nonuniform_real ( grid_name,             &
   y_vertices(:) = dble(y_vertices_real(:))
 
   call yac_fdef_grid_nonuniform_dble ( grid_name,             &
-                                     nbr_vertices,          &
-                                     nbr_cells,             &
-                                     nbr_connections,       &
-                                     nbr_vertices_per_cell, &
-                                     x_vertices,            &
-                                     y_vertices,            &
-                                     cell_to_vertex_in,     &
-                                     grid_id )
+                                       nbr_vertices,          &
+                                       nbr_cells,             &
+                                       nbr_connections,       &
+                                       nbr_vertices_per_cell, &
+                                       x_vertices,            &
+                                       y_vertices,            &
+                                       cell_to_vertex_in,     &
+                                       grid_id )
 
 end subroutine yac_fdef_grid_nonuniform_real
 
@@ -1279,14 +1279,14 @@ end subroutine yac_fdef_grid_nonuniform_real
 !!                                   clockwise or counterclockwise ordering)
 !! @param[out] grid_id               grid identifier
 subroutine yac_fdef_grid_nonuniform_dble ( grid_name,             &
-                                         nbr_vertices,          &
-                                         nbr_cells,             &
-                                         nbr_connections,       &
-                                         nbr_vertices_per_cell, &
-                                         x_vertices,            &
-                                         y_vertices,            &
-                                         cell_to_vertex_in,     &
-                                         grid_id )
+                                           nbr_vertices,          &
+                                           nbr_cells,             &
+                                           nbr_connections,       &
+                                           nbr_vertices_per_cell, &
+                                           x_vertices,            &
+                                           y_vertices,            &
+                                           cell_to_vertex_in,     &
+                                           grid_id )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_fdef_grid_nonuniform_dble
@@ -1366,13 +1366,13 @@ end subroutine yac_fdef_grid_nonuniform_dble
 !!                                      in clockwise or counterclockwise ordering)
 !! @param[out] grid_id                  grid identifier
 subroutine yac_fdef_grid_unstruct_real ( grid_name,                &
-                                       nbr_vertices,             &
-                                       nbr_cells,                &
-                                       nbr_vertices_per_cell_in, &
-                                       x_vertices_real,          &
-                                       y_vertices_real,          &
-                                       cell_to_vertex_in,        &
-                                       grid_id )
+                                         nbr_vertices,             &
+                                         nbr_cells,                &
+                                         nbr_vertices_per_cell_in, &
+                                         x_vertices_real,          &
+                                         y_vertices_real,          &
+                                         cell_to_vertex_in,        &
+                                         grid_id )
 
   use mo_yac_finterface, dummy => yac_fdef_grid_unstruct_real
 
@@ -1397,24 +1397,24 @@ subroutine yac_fdef_grid_unstruct_real ( grid_name,                &
   y_vertices(:) = dble(y_vertices_real(:))
 
   call yac_fdef_grid_unstruct_dble ( grid_name,                &
-                                   nbr_vertices,             &
-                                   nbr_cells,                &
-                                   nbr_vertices_per_cell_in, &
-                                   x_vertices,               &
-                                   y_vertices,               &
-                                   cell_to_vertex_in,        &
-                                   grid_id )
+                                     nbr_vertices,             &
+                                     nbr_cells,                &
+                                     nbr_vertices_per_cell_in, &
+                                     x_vertices,               &
+                                     y_vertices,               &
+                                     cell_to_vertex_in,        &
+                                     grid_id )
 
 end subroutine yac_fdef_grid_unstruct_real
 
 subroutine yac_fdef_grid_unstruct_dble ( grid_name,                &
-                                       nbr_vertices,             &
-                                       nbr_cells,                &
-                                       nbr_vertices_per_cell_in, &
-                                       x_vertices,               &
-                                       y_vertices,               &
-                                       cell_to_vertex_in,        &
-                                       grid_id )
+                                         nbr_vertices,             &
+                                         nbr_cells,                &
+                                         nbr_vertices_per_cell_in, &
+                                         x_vertices,               &
+                                         y_vertices,               &
+                                         cell_to_vertex_in,        &
+                                         grid_id )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_fdef_grid_unstruct_dble
@@ -1487,11 +1487,11 @@ subroutine yac_fdef_grid_unstruct_dble ( grid_name,                &
 end subroutine yac_fdef_grid_unstruct_dble
 
 subroutine yac_fdef_grid_curve2d_real ( grid_name,       &
-                                      nbr_vertices,    &
-                                      cyclic,          &
-                                      x_vertices_real, &
-                                      y_vertices_real, &
-                                      grid_id )
+                                        nbr_vertices,    &
+                                        cyclic,          &
+                                        x_vertices_real, &
+                                        y_vertices_real, &
+                                        grid_id )
 
   use mo_yac_finterface, dummy => yac_fdef_grid_curve2d_real
 
@@ -1515,20 +1515,20 @@ subroutine yac_fdef_grid_curve2d_real ( grid_name,       &
   y_vertices(:,:) = dble(y_vertices_real(:,:))
 
   call yac_fdef_grid_curve2d_dble ( grid_name,    &
-                                  nbr_vertices, &
-                                  cyclic,       &
-                                  x_vertices,   &
-                                  y_vertices,   &
-                                  grid_id )
-
-end subroutine yac_fdef_grid_curve2d_real
-
-subroutine yac_fdef_grid_curve2d_dble ( grid_name,    &
                                     nbr_vertices, &
                                     cyclic,       &
                                     x_vertices,   &
                                     y_vertices,   &
                                     grid_id )
+
+end subroutine yac_fdef_grid_curve2d_real
+
+subroutine yac_fdef_grid_curve2d_dble ( grid_name,    &
+                                        nbr_vertices, &
+                                        cyclic,       &
+                                        x_vertices,   &
+                                        y_vertices,   &
+                                        grid_id )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_fdef_grid_curve2d_dble
@@ -1579,11 +1579,11 @@ subroutine yac_fdef_grid_curve2d_dble ( grid_name,    &
 end subroutine yac_fdef_grid_curve2d_dble
 
 subroutine yac_fdef_grid_reg2d_real ( grid_name,       &
-                                    nbr_vertices,    &
-                                    cyclic,          &
-                                    x_vertices_real, &
-                                    y_vertices_real, &
-                                    grid_id )
+                                      nbr_vertices,    &
+                                      cyclic,          &
+                                      x_vertices_real, &
+                                      y_vertices_real, &
+                                      grid_id )
 
   use mo_yac_finterface, dummy => yac_fdef_grid_reg2d_real
 
@@ -1605,20 +1605,20 @@ subroutine yac_fdef_grid_reg2d_real ( grid_name,       &
   y_vertices(:) = dble(y_vertices_real(:))
 
   call yac_fdef_grid_reg2d_dble ( grid_name,    &
-                                nbr_vertices, &
-                                cyclic,       &
-                                x_vertices,   &
-                                y_vertices,   &
-                                grid_id )
+                                  nbr_vertices, &
+                                  cyclic,       &
+                                  x_vertices,   &
+                                  y_vertices,   &
+                                  grid_id )
 
 end subroutine yac_fdef_grid_reg2d_real
 
 subroutine yac_fdef_grid_reg2d_dble ( grid_name,    &
-                                    nbr_vertices, &
-                                    cyclic,       &
-                                    x_vertices,   &
-                                    y_vertices,   &
-                                    grid_id )
+                                      nbr_vertices, &
+                                      cyclic,       &
+                                      x_vertices,   &
+                                      y_vertices,   &
+                                      grid_id )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_fdef_grid_reg2d_dble
@@ -1705,7 +1705,7 @@ end subroutine yac_fset_global_index
 
 ! ------------------------- set core_mask ------------------------------
 
-subroutine yac_fset_core_lmask ( is_core,    &
+subroutine yac_fset_core_lmask ( is_core,  &
                                  location, &
                                  grid_id )
 
@@ -1727,7 +1727,7 @@ subroutine yac_fset_core_lmask ( is_core,    &
 
      function yac_get_grid_size ( location, &
                                   grid_id ) &
-           result ( grid_size )               &
+           result ( grid_size )             &
            bind ( c, name='yac_get_grid_size' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_size_t
@@ -1757,7 +1757,7 @@ subroutine yac_fset_core_lmask ( is_core,    &
 
 end subroutine yac_fset_core_lmask
 
-subroutine yac_fset_core_imask ( is_core,    &
+subroutine yac_fset_core_imask ( is_core,  &
                                  location, &
                                  grid_id )
 
@@ -2157,12 +2157,12 @@ end subroutine yac_fcheck_field_dimensions
 !! @param[out] info            returned info
 !! @param[out] ierror          returned error
 subroutine yac_fput_real ( field_id,         &
-     &                   nbr_hor_points,   &
-     &                   nbr_pointsets,    &
-     &                   collection_size,  &
-     &                   send_field,       &
-     &                   info,             &
-     &                   ierror )
+                           nbr_hor_points,   &
+                           nbr_pointsets,    &
+                           collection_size,  &
+                           send_field,       &
+                           info,             &
+                           ierror )
 
   use mo_yac_finterface, dummy => yac_fput_real
 
@@ -2173,7 +2173,7 @@ subroutine yac_fput_real ( field_id,         &
   integer, intent (in)  :: nbr_pointsets
   integer, intent (in)  :: collection_size
   real, intent (in)     :: send_field(nbr_hor_points, &
-                                      nbr_pointsets, &
+                                      nbr_pointsets,  &
                                       collection_size)
   integer, intent (out) :: info
   integer, intent (out) :: ierror
@@ -2187,12 +2187,12 @@ subroutine yac_fput_real ( field_id,         &
 
   send_buffer = DBLE(send_field)
 
-  call yac_fput_dble ( field_id,         &
-                     nbr_hor_points,   &
-                     nbr_pointsets,    &
-                     collection_size,  &
-                     send_buffer,      &
-                     info,             &
+  call yac_fput_dble ( field_id,      &
+                     nbr_hor_points,  &
+                     nbr_pointsets,   &
+                     collection_size, &
+                     send_buffer,     &
+                     info,            &
                      ierror )
 
 end subroutine yac_fput_real
@@ -2204,12 +2204,12 @@ end subroutine yac_fput_real
 !! @param[in]  send_field      returned field
 !! @param[out] info            returned info
 !! @param[out] ierror          returned error
-subroutine yac_fput_real_ptr ( field_id,         &
-     &                       nbr_pointsets,    &
-     &                       collection_size,  &
-     &                       send_field,       &
-     &                       info,             &
-     &                       ierror )
+subroutine yac_fput_real_ptr ( field_id,        &
+                               nbr_pointsets,   &
+                               collection_size, &
+                               send_field,      &
+                               info,            &
+                               ierror )
 
   use mo_yac_finterface, dummy => yac_fput_real_ptr
 
@@ -2237,12 +2237,12 @@ subroutine yac_fput_real_ptr ( field_id,         &
     end do
   end do
 
-  call yac_fput_dble_ptr ( field_id,         &
-     &                   nbr_pointsets,    &
-     &                   collection_size,  &
-     &                   send_field_dble,    &
-     &                   info,             &
-     &                   ierror )
+  call yac_fput_dble_ptr ( field_id,        &
+                           nbr_pointsets,   &
+                           collection_size, &
+                           send_field_dble, &
+                           info,            &
+                           ierror )
 
   do i = 1, collection_size
     do j = 1, nbr_pointsets
@@ -2259,12 +2259,12 @@ end subroutine yac_fput_real_ptr
 !! @param[in]  send_field      returned field
 !! @param[out] info            returned info
 !! @param[out] ierror          returned error
-subroutine yac_fput_single_pointset_real ( field_id,         &
-     &                                   nbr_hor_points,   &
-     &                                   collection_size,  &
-     &                                   send_field,       &
-     &                                   info,             &
-     &                                   ierror )
+subroutine yac_fput_single_pointset_real ( field_id,        &
+                                           nbr_hor_points,  &
+                                           collection_size, &
+                                           send_field,      &
+                                           info,            &
+                                           ierror )
 
   use mo_yac_finterface, dummy => yac_fput_single_pointset_real
 
@@ -2285,12 +2285,12 @@ subroutine yac_fput_single_pointset_real ( field_id,         &
 
   send_buffer = DBLE(send_field)
 
-  call yac_fput_single_pointset_dble ( field_id,         &
-                                     nbr_hor_points,   &
-                                     collection_size,  &
-                                     send_buffer,      &
-                                     info,             &
-                                     ierror )
+  call yac_fput_single_pointset_dble ( field_id,        &
+                                       nbr_hor_points,  &
+                                       collection_size, &
+                                       send_buffer,     &
+                                       info,            &
+                                       ierror )
 
 end subroutine yac_fput_single_pointset_real
 
@@ -2302,13 +2302,13 @@ end subroutine yac_fput_single_pointset_real
 !! @param[in]  send_field      returned field
 !! @param[out] info            returned info
 !! @param[out] ierror          returned error
-subroutine yac_fput_dble ( field_id,         &
-     &                   nbr_hor_points,   &
-     &                   nbr_pointsets,    &
-     &                   collection_size,  &
-     &                   send_field,       &
-     &                   info,             &
-     &                   ierror )
+subroutine yac_fput_dble ( field_id,        &
+                           nbr_hor_points,  &
+                           nbr_pointsets,   &
+                           collection_size, &
+                           send_field,      &
+                           info,            &
+                           ierror )
 
   use mo_yac_finterface, dummy => yac_fput_dble
 
@@ -2365,12 +2365,12 @@ end subroutine yac_fput_dble
 !! @param[in]  send_field      returned field
 !! @param[out] info            returned info
 !! @param[out] ierror          returned error
-subroutine yac_fput_dble_ptr ( field_id,         &
-     &                       nbr_pointsets,    &
-     &                       collection_size,  &
-     &                       send_field,       &
-     &                       info,             &
-     &                       ierror )
+subroutine yac_fput_dble_ptr ( field_id,        &
+                               nbr_pointsets,   &
+                               collection_size, &
+                               send_field,      &
+                               info,            &
+                               ierror )
 
   use mo_yac_finterface, dummy => yac_fput_dble_ptr
   use iso_c_binding, only: c_ptr, c_loc
@@ -2418,10 +2418,10 @@ subroutine yac_fput_dble_ptr ( field_id,         &
   end do
 
   call yac_cput_ptr_ ( field_id,         &
-     &                 collection_size,  &
-     &                 send_field_,      &
-     &                 info,             &
-     &                 ierror )
+                       collection_size,  &
+                       send_field_,      &
+                       info,             &
+                       ierror )
 
 end subroutine yac_fput_dble_ptr
 
@@ -2432,12 +2432,12 @@ end subroutine yac_fput_dble_ptr
 !! @param[in]  send_field      returned field
 !! @param[out] info            returned info
 !! @param[out] ierror          returned error
-subroutine yac_fput_single_pointset_dble ( field_id,         &
-     &                                   nbr_hor_points,   &
-     &                                   collection_size,  &
-     &                                   send_field,       &
-     &                                   info,             &
-     &                                   ierror )
+subroutine yac_fput_single_pointset_dble ( field_id,        &
+                                           nbr_hor_points,  &
+                                           collection_size, &
+                                           send_field,      &
+                                           info,            &
+                                           ierror )
 
   use mo_yac_finterface, dummy => yac_fput_single_pointset_dble
 
@@ -2445,10 +2445,10 @@ subroutine yac_fput_single_pointset_dble ( field_id,         &
 
   interface
 
-     subroutine yac_cput_ ( field_id,         &
-                            collection_size,  &
-                            send_field,       &
-                            info,             &
+     subroutine yac_cput_ ( field_id,        &
+                            collection_size, &
+                            send_field,      &
+                            info,            &
                             ierror ) bind ( c, name='yac_cput_' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_double
@@ -2474,22 +2474,22 @@ subroutine yac_fput_single_pointset_dble ( field_id,         &
   call yac_fcheck_field_dimensions( &
     field_id, collection_size, 1, (/nbr_hor_points/) )
 
-  call yac_cput_ ( field_id,         &
-     &             collection_size,  &
-     &             send_field,       &
-     &             info,             &
-     &             ierror )
+  call yac_cput_ ( field_id,        &
+                   collection_size, &
+                   send_field,      &
+                   info,            &
+                   ierror )
 
 end subroutine yac_fput_single_pointset_dble
 
 ! ---------------------------------- get -------------------------------
 
-subroutine yac_fget_real ( field_id,         &
-     &                   nbr_hor_points,   &
-     &                   collection_size,  &
-     &                   recv_field,       &
-     &                   info,             &
-     &                   ierror )
+subroutine yac_fget_real ( field_id,        &
+                           nbr_hor_points,  &
+                           collection_size, &
+                           recv_field,      &
+                           info,            &
+                           ierror )
 
   use mo_yac_finterface, dummy => yac_fget_real
 
@@ -2511,21 +2511,21 @@ subroutine yac_fget_real ( field_id,         &
   recv_buffer = DBLE(recv_field)
 
   call yac_fget_dble ( field_id,        &
-                     nbr_hor_points,  &
-                     collection_size, &
-                     recv_buffer,     &
-                     info,            &
-                     ierror )
+                       nbr_hor_points,  &
+                       collection_size, &
+                       recv_buffer,     &
+                       info,            &
+                       ierror )
 
   recv_field = REAL(recv_buffer)
 
 end subroutine yac_fget_real
 
-subroutine yac_fget_real_ptr ( field_id,         &
-  &                          collection_size,  &
-  &                          recv_field,       &
-  &                          info,             &
-  &                          ierror )
+subroutine yac_fget_real_ptr ( field_id,        &
+                               collection_size, &
+                               recv_field,      &
+                               info,            &
+                               ierror )
 
   use mo_yac_finterface, dummy => yac_fget_real_ptr
 
@@ -2548,11 +2548,11 @@ subroutine yac_fget_real_ptr ( field_id,         &
     recv_field_dble(i)%p = DBLE(recv_field(i)%p)
   end do
 
-  call yac_fget_dble_ptr ( field_id,         &
-     &                   collection_size,  &
-     &                   recv_field_dble,    &
-     &                   info,             &
-     &                   ierror )
+  call yac_fget_dble_ptr ( field_id,        &
+                           collection_size, &
+                           recv_field_dble, &
+                           info,            &
+                           ierror )
 
   do i = 1, collection_size
     recv_field(i)%p = REAL(recv_field_dble(i)%p)
@@ -2561,12 +2561,12 @@ subroutine yac_fget_real_ptr ( field_id,         &
 
 end subroutine yac_fget_real_ptr
 
-subroutine yac_fget_dble ( field_id,         &
-     &                   nbr_hor_points,   &
-     &                   collection_size,  &
-     &                   recv_field,       &
-     &                   info,             &
-     &                   ierror )
+subroutine yac_fget_dble ( field_id,        &
+                           nbr_hor_points,  &
+                           collection_size, &
+                           recv_field,      &
+                           info,            &
+                           ierror )
 
   use mo_yac_finterface, dummy => yac_fget_dble
 
@@ -2574,10 +2574,10 @@ subroutine yac_fget_dble ( field_id,         &
 
   interface
 
-     subroutine yac_cget_ ( field_id,         &
-                            collection_size,  &
-                            recv_field,       &
-                            info,             &
+     subroutine yac_cget_ ( field_id,        &
+                            collection_size, &
+                            recv_field,      &
+                            info,            &
                             ierror ) bind ( c, name='yac_cget_' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_double
@@ -2603,19 +2603,19 @@ subroutine yac_fget_dble ( field_id,         &
   call yac_fcheck_field_dimensions( &
     field_id, collection_size, 1, (/nbr_hor_points/) )
 
-  call yac_cget_ ( field_id,         &
-                   collection_size,  &
-                   recv_field,       &
-                   info,             &
+  call yac_cget_ ( field_id,        &
+                   collection_size, &
+                   recv_field,      &
+                   info,            &
                    ierror )
 
 end subroutine yac_fget_dble
 
-subroutine yac_fget_dble_ptr ( field_id,         &
-                             collection_size,  &
-                             recv_field,       &
-                             info,             &
-                             ierror )
+subroutine yac_fget_dble_ptr ( field_id,        &
+                               collection_size, &
+                               recv_field,      &
+                               info,            &
+                               ierror )
 
   use mo_yac_finterface, dummy => yac_fget_dble_ptr
   use iso_c_binding, only: c_ptr, c_loc
@@ -2624,10 +2624,10 @@ subroutine yac_fget_dble_ptr ( field_id,         &
 
   interface
 
-     subroutine yac_cget ( field_id,         &
-                           collection_size,  &
-                           recv_field,       &
-                           info,             &
+     subroutine yac_cget ( field_id,        &
+                           collection_size, &
+                           recv_field,      &
+                           info,            &
                            ierror ) bind ( c, name='yac_cget' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_ptr
@@ -2658,10 +2658,10 @@ subroutine yac_fget_dble_ptr ( field_id,         &
     recv_field_(i) = c_loc(recv_field(i)%p(1))
   end do
 
-  call yac_cget ( field_id,         &
-                  collection_size,  &
-                  recv_field_,      &
-                  info,             &
+  call yac_cget ( field_id,        &
+                  collection_size, &
+                  recv_field_,     &
+                  info,            &
                   ierror )
 
 end subroutine yac_fget_dble_ptr
@@ -2669,16 +2669,16 @@ end subroutine yac_fget_dble_ptr
 ! ---------------------------------- exchange --------------------------------
 
 subroutine yac_fexchange_real ( send_field_id,       &
-     &                        recv_field_id,       &
-     &                        send_nbr_hor_points, &
-     &                        send_nbr_pointsets,  &
-     &                        recv_nbr_hor_points, &
-     &                        collection_size,     &
-     &                        send_field,          &
-     &                        recv_field,          &
-     &                        send_info,           &
-     &                        recv_info,           &
-     &                        ierror )
+                                recv_field_id,       &
+                                send_nbr_hor_points, &
+                                send_nbr_pointsets,  &
+                                recv_nbr_hor_points, &
+                                collection_size,     &
+                                send_field,          &
+                                recv_field,          &
+                                send_info,           &
+                                recv_info,           &
+                                ierror )
 
   use mo_yac_finterface, dummy => yac_fexchange_real
 
@@ -2719,30 +2719,30 @@ subroutine yac_fexchange_real ( send_field_id,       &
   recv_buffer = DBLE(recv_field)
 
   call yac_fexchange_dble ( send_field_id,       &
-                          recv_field_id,       &
-                          send_nbr_hor_points, &
-                          send_nbr_pointsets,  &
-                          recv_nbr_hor_points, &
-                          collection_size,     &
-                          send_buffer,         &
-                          recv_buffer,         &
-                          send_info,           &
-                          recv_info,           &
-                          ierror )
+                            recv_field_id,       &
+                            send_nbr_hor_points, &
+                            send_nbr_pointsets,  &
+                            recv_nbr_hor_points, &
+                            collection_size,     &
+                            send_buffer,         &
+                            recv_buffer,         &
+                            send_info,           &
+                            recv_info,           &
+                            ierror )
 
   recv_field = REAL(recv_buffer)
 
 end subroutine yac_fexchange_real
 
 subroutine yac_fexchange_real_ptr ( send_field_id,      &
-     &                            recv_field_id,      &
-     &                            send_nbr_pointsets, &
-     &                            collection_size,    &
-     &                            send_field,         &
-     &                            recv_field,         &
-     &                            send_info,          &
-     &                            recv_info,          &
-     &                            ierror )
+                                    recv_field_id,      &
+                                    send_nbr_pointsets, &
+                                    collection_size,    &
+                                    send_field,         &
+                                    recv_field,         &
+                                    send_info,          &
+                                    recv_info,          &
+                                    ierror )
 
   use mo_yac_finterface, dummy => yac_fexchange_real_ptr
 
@@ -2752,7 +2752,7 @@ subroutine yac_fexchange_real_ptr ( send_field_id,      &
   integer, intent (in)  :: recv_field_id       !< [IN] recv field identifier
   integer, intent (in)  :: send_nbr_pointsets  !< [IN] number of send point sets
   integer, intent (in)  :: collection_size     !< [IN] number of vertical level or bundles
-  type(yac_real_ptr), intent (in) ::                        &
+  type(yac_real_ptr), intent (in) ::                      &
                            send_field(send_nbr_pointsets, &
                                       collection_size)
                                                !< [IN] returned send field
@@ -2784,14 +2784,14 @@ subroutine yac_fexchange_real_ptr ( send_field_id,      &
   end do
 
   call yac_fexchange_dble_ptr ( send_field_id,      &
-     &                        recv_field_id,      &
-     &                        send_nbr_pointsets, &
-     &                        collection_size,    &
-     &                        send_field_dble,      &
-     &                        recv_field_dble,      &
-     &                        send_info,          &
-     &                        recv_info,          &
-     &                        ierror )
+                                recv_field_id,      &
+                                send_nbr_pointsets, &
+                                collection_size,    &
+                                send_field_dble,    &
+                                recv_field_dble,    &
+                                send_info,          &
+                                recv_info,          &
+                                ierror )
 
   do i = 1, collection_size
     recv_field(i)%p = real(recv_field_dble(i)%p)
@@ -2806,15 +2806,15 @@ subroutine yac_fexchange_real_ptr ( send_field_id,      &
 end subroutine yac_fexchange_real_ptr
 
 subroutine yac_fexchange_single_pointset_real ( send_field_id,       &
-     &                                        recv_field_id,       &
-     &                                        send_nbr_hor_points, &
-     &                                        recv_nbr_hor_points, &
-     &                                        collection_size,     &
-     &                                        send_field,          &
-     &                                        recv_field,          &
-     &                                        send_info,           &
-     &                                        recv_info,           &
-     &                                        ierror )
+                                                recv_field_id,       &
+                                                send_nbr_hor_points, &
+                                                recv_nbr_hor_points, &
+                                                collection_size,     &
+                                                send_field,          &
+                                                recv_field,          &
+                                                send_info,           &
+                                                recv_info,           &
+                                                ierror )
 
   use mo_yac_finterface, dummy => yac_fexchange_single_pointset_real
 
@@ -2847,15 +2847,15 @@ subroutine yac_fexchange_single_pointset_real ( send_field_id,       &
   recv_buffer = DBLE(recv_field)
 
   call yac_fexchange_single_pointset_dble ( send_field_id,       &
-                                          recv_field_id,       &
-                                          send_nbr_hor_points, &
-                                          recv_nbr_hor_points, &
-                                          collection_size,     &
-                                          send_buffer,         &
-                                          recv_buffer,         &
-                                          send_info,           &
-                                          recv_info,           &
-                                          ierror )
+                                            recv_field_id,       &
+                                            send_nbr_hor_points, &
+                                            recv_nbr_hor_points, &
+                                            collection_size,     &
+                                            send_buffer,         &
+                                            recv_buffer,         &
+                                            send_info,           &
+                                            recv_info,           &
+                                            ierror )
 
   recv_field = REAL(recv_buffer)
 
@@ -2874,16 +2874,16 @@ end subroutine yac_fexchange_single_pointset_real
 !! @param[out]   recv_info           returned recv info
 !! @param[out]   ierror              returned error
 subroutine yac_fexchange_dble ( send_field_id,       &
-     &                        recv_field_id,       &
-     &                        send_nbr_hor_points, &
-     &                        send_nbr_pointsets,  &
-     &                        recv_nbr_hor_points, &
-     &                        collection_size,     &
-     &                        send_field,          &
-     &                        recv_field,          &
-     &                        send_info,           &
-     &                        recv_info,           &
-     &                        ierror )
+                                recv_field_id,       &
+                                send_nbr_hor_points, &
+                                send_nbr_pointsets,  &
+                                recv_nbr_hor_points, &
+                                collection_size,     &
+                                send_field,          &
+                                recv_field,          &
+                                send_info,           &
+                                recv_info,           &
+                                ierror )
 
   use mo_yac_finterface, dummy => yac_fexchange_dble
 
@@ -2965,14 +2965,14 @@ end subroutine yac_fexchange_dble
 !! @param[out]   recv_info           returned recv info
 !! @param[out]   ierror              returned error
 subroutine yac_fexchange_dble_ptr ( send_field_id,      &
-     &                            recv_field_id,      &
-     &                            send_nbr_pointsets, &
-     &                            collection_size,    &
-     &                            send_field,         &
-     &                            recv_field,         &
-     &                            send_info,          &
-     &                            recv_info,          &
-     &                            ierror )
+                                    recv_field_id,      &
+                                    send_nbr_pointsets, &
+                                    collection_size,    &
+                                    send_field,         &
+                                    recv_field,         &
+                                    send_info,          &
+                                    recv_info,          &
+                                    ierror )
 
   use mo_yac_finterface, dummy => yac_fexchange_dble_ptr
   use iso_c_binding, only: c_ptr, c_loc
@@ -3010,7 +3010,7 @@ subroutine yac_fexchange_dble_ptr ( send_field_id,      &
   integer, intent (in)  :: recv_field_id
   integer, intent (in)  :: send_nbr_pointsets
   integer, intent (in)  :: collection_size
-  type(yac_dble_ptr), intent (in) ::                        &
+  type(yac_dble_ptr), intent (in) ::                      &
                            send_field(send_nbr_pointsets, &
                                       collection_size)
   type(yac_dble_ptr)      :: recv_field(collection_size)
@@ -3060,15 +3060,15 @@ end subroutine yac_fexchange_dble_ptr
 !! @param[out]   recv_info           returned recv info
 !! @param[out]   ierror              returned error
 subroutine yac_fexchange_single_pointset_dble ( send_field_id,       &
-     &                                        recv_field_id,       &
-     &                                        send_nbr_hor_points, &
-     &                                        recv_nbr_hor_points, &
-     &                                        collection_size,     &
-     &                                        send_field,          &
-     &                                        recv_field,          &
-     &                                        send_info,           &
-     &                                        recv_info,           &
-     &                                        ierror )
+                                                recv_field_id,       &
+                                                send_nbr_hor_points, &
+                                                recv_nbr_hor_points, &
+                                                collection_size,     &
+                                                send_field,          &
+                                                recv_field,          &
+                                                send_info,           &
+                                                recv_info,           &
+                                                ierror )
 
   use mo_yac_finterface, dummy => yac_fexchange_single_pointset_dble
 
