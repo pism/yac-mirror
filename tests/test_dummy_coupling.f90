@@ -53,9 +53,9 @@
 #define CONCAT(a,b) PASTE(a,b)
 #endif
 
-#define mod_name CONCAT(mo_test_dummy_coupling_,TEST_PRECISION)
+#define MOD_NAME CONCAT(mo_test_dummy_coupling_,TEST_PRECISION)
 
-MODULE mod_name
+MODULE MOD_NAME
 
   IMPLICIT NONE
 
@@ -99,7 +99,7 @@ MODULE mod_name
   INTEGER, ALLOCATABLE  :: cell_mask(:)
   INTEGER, ALLOCATABLE  :: field_id(:)
 
-END MODULE mod_name
+END MODULE MOD_NAME
 
 ! ------------------------------------------------------------------------
 
@@ -115,7 +115,7 @@ PROGRAM dummy_coupling
 
   USE mo_yac_finterface, ONLY: yac_finit, yac_ffinalize
 
-  USE mod_name
+  USE MOD_NAME
 
   IMPLICIT NONE
 
@@ -162,7 +162,7 @@ END PROGRAM dummy_coupling
 SUBROUTINE dummy_atmosphere ( )
 
   USE mpi
-  USE mod_name
+  USE MOD_NAME
   USE mo_yac_finterface
   USE utest
 
@@ -500,7 +500,7 @@ END SUBROUTINE dummy_atmosphere
 SUBROUTINE dummy_ocean ( )
 
   USE mpi
-  USE mod_name
+  USE MOD_NAME
 
   USE mo_yac_finterface, ONLY: yac_fdef_comp, yac_fdef_grid,                &
        &                       yac_fdef_points, yac_fset_global_index,      &
@@ -756,7 +756,7 @@ SUBROUTINE dummy_io ( )
 
   USE mo_yac_finterface, ONLY: yac_fget_comp_comm
 
-  USE mod_name
+  USE MOD_NAME
 
   IMPLICIT NONE
 

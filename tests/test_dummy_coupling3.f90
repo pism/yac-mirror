@@ -47,7 +47,21 @@
 
 #include "test_macros.inc"
 
-MODULE mo_dummy_coupling3_dble
+#ifndef TEST_PRECISION
+#error "TEST_PRECISION is not defined"
+#endif
+
+#ifdef __GFORTRAN__
+#define PASTE(a) a
+#define CONCAT(a,b) PASTE(a)b
+#else
+#define PASTE(a,b) a ## b
+#define CONCAT(a,b) PASTE(a,b)
+#endif
+
+#define MOD_NAME CONCAT(mo_test_dummy_coupling3_,TEST_PRECISION)
+
+MODULE MOD_NAME
 
   USE mpi
   USE utest
@@ -55,6 +69,11 @@ MODULE mo_dummy_coupling3_dble
   USE mo_yac_finterface, ONLY: yac_finit, yac_ffinalize
 
   IMPLICIT NONE
+
+  PUBLIC
+    INTEGER, PARAMETER :: sp = SELECTED_REAL_KIND(6, 37)   !< single precision
+    INTEGER, PARAMETER :: dp = SELECTED_REAL_KIND(15, 307) !< double precision
+    INTEGER, PARAMETER :: wp = TEST_PRECISION              !< selected working precision
 
   TYPE grid_data
 
@@ -65,10 +84,10 @@ MODULE mo_dummy_coupling3_dble
     INTEGER, POINTER          :: num_vertices_per_cell(:)
     INTEGER, POINTER          :: cell_to_vertex(:)
 
-    DOUBLE PRECISION, POINTER :: x_vertices(:)
-    DOUBLE PRECISION, POINTER :: y_vertices(:)
-    DOUBLE PRECISION, POINTER :: x_cells(:)
-    DOUBLE PRECISION, POINTER :: y_cells(:)
+    REAL(wp), POINTER :: x_vertices(:)
+    REAL(wp), POINTER :: y_vertices(:)
+    REAL(wp), POINTER :: x_cells(:)
+    REAL(wp), POINTER :: y_cells(:)
 
     INTEGER, POINTER          :: cell_mask (:)
     INTEGER, POINTER          :: global_cell_id (:)
@@ -96,9 +115,7 @@ MODULE mo_dummy_coupling3_dble
 
   END TYPE comp_pair_yac_info
 
-  PUBLIC
-
-END MODULE mo_dummy_coupling3_dble
+END MODULE MOD_NAME
 
 !
 ! This tests checks the support for multiple parallel YAC instances.
@@ -123,7 +140,7 @@ END MODULE mo_dummy_coupling3_dble
 
 PROGRAM main
 
-  USE mo_dummy_coupling3_dble
+  USE MOD_NAME
 
   USE mo_yac_finterface, ONLY : yac_fdef_comps,             &
                                 yac_fdef_grid,              &
@@ -189,23 +206,23 @@ PROGRAM main
   INTEGER                         :: grid_id, out_id, in_id
 
   LOGICAL                         :: is_dummy
-  DOUBLE PRECISION, PARAMETER     :: YAC_RAD = 0.017453292519943 ! M_PI / 180.0
-  DOUBLE PRECISION                :: regional_coord_x(21)
-  DOUBLE PRECISION                :: regional_coord_y(21)
+  real(wp), PARAMETER     :: YAC_RAD = 0.017453292519943 ! M_PI / 180.0
+  real(wp)                :: regional_coord_x(21)
+  real(wp)                :: regional_coord_y(21)
 
   TYPE(grid_data)                 :: comp_grid_data(2)
   TYPE(intra_comp_yac_info)       :: yac_intra_infos(2)
   TYPE(comp_pair_yac_info)        :: yac_comp_pair_infos(3)
 
-  DOUBLE PRECISION, ALLOCATABLE   :: out_field_data(:,:,:)
-  DOUBLE PRECISION, ALLOCATABLE   :: in_field_data(:,:)
-  DOUBLE PRECISION, ALLOCATABLE   :: regional_data(:,:)
+  real(wp), ALLOCATABLE   :: out_field_data(:,:,:)
+  real(wp), ALLOCATABLE   :: in_field_data(:,:)
+  real(wp), ALLOCATABLE   :: regional_data(:,:)
 
   INTEGER, PARAMETER              :: collection_size = 4
   INTEGER                         :: temp_collection_size
 
   TYPE field_data
-    DOUBLE PRECISION, ALLOCATABLE :: data(:,:,:)
+    real(wp), ALLOCATABLE :: data(:,:,:)
   END TYPE field_data
 
   TYPE(field_data) :: out_field(2)
@@ -213,7 +230,7 @@ PROGRAM main
 
   ! Function declarations
 
-  DOUBLE PRECISION          :: test_harmonic
+  real(wp)          :: test_harmonic
   TYPE(intra_comp_yac_info) :: setup_intra_comp_yac
   TYPE(comp_pair_yac_info)  :: setup_comp_pair_yac
 
@@ -675,8 +692,9 @@ END PROGRAM main
 ! ---------------------------------------------------------
 
 FUNCTION test_harmonic ( lon, lat )
-  DOUBLE PRECISION :: lon, lat
-  DOUBLE PRECISION :: test_harmonic
+  USE MOD_NAME, ONLY: wp
+  real(wp) :: lon, lat
+  real(wp) :: test_harmonic
   test_harmonic = 2.0 + ((sin(2.0 * lat))**16.0  * cos(16.0 * lon))
 END FUNCTION test_harmonic
 
@@ -775,7 +793,7 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
                                  YAC_MAX_CHARLEN,            &
                                  YAC_TIME_UNIT_SECOND
 
-  USE mo_dummy_coupling3_dble, ONLY : intra_comp_yac_info
+  USE MOD_NAME, ONLY : intra_comp_yac_info, wp
   USE utest
 
   IMPLICIT NONE
@@ -881,7 +899,7 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
                                  YAC_MAX_CHARLEN,             &
                                  YAC_TIME_UNIT_SECOND
 
-  USE mo_dummy_coupling3_dble, ONLY : comp_pair_yac_info
+  USE MOD_NAME, ONLY : comp_pair_yac_info, wp
 
   IMPLICIT NONE
 
@@ -1021,7 +1039,7 @@ END FUNCTION setup_comp_pair_yac
 
 SUBROUTINE grid_data_free ( grid )
 
-  USE mo_dummy_coupling3_dble, ONLY : grid_data
+  USE MOD_NAME, ONLY : grid_data, wp
   USE iso_c_binding, ONLY : c_loc
 
   IMPLICIT NONE
@@ -1070,7 +1088,7 @@ END SUBROUTINE grid_data_free
 
 SUBROUTINE generate_icon_grid_data ( comm, grid )
 
-  USE mo_dummy_coupling3_dble, ONLY : grid_data
+  USE MOD_NAME, ONLY : grid_data, wp
 
   IMPLICIT NONE
 
@@ -1169,10 +1187,10 @@ CONTAINS
     INTEGER ( kind=c_int )    :: nbr_cells
     INTEGER, POINTER          :: num_vertices_per_cell(:)
     INTEGER, POINTER          :: cell_to_vertex(:)
-    DOUBLE PRECISION, POINTER :: x_vertices(:)
-    DOUBLE PRECISION, POINTER :: y_vertices(:)
-    DOUBLE PRECISION, POINTER :: x_cells(:)
-    DOUBLE PRECISION, POINTER :: y_cells(:)
+    REAL(wp), POINTER :: x_vertices(:)
+    REAL(wp), POINTER :: y_vertices(:)
+    REAL(wp), POINTER :: x_cells(:)
+    REAL(wp), POINTER :: y_cells(:)
     INTEGER, POINTER          :: global_cell_ids(:)
     INTEGER, POINTER          :: cell_mask(:)
     INTEGER, POINTER          :: cell_core_mask(:)
@@ -1180,6 +1198,9 @@ CONTAINS
     INTEGER, POINTER          :: corner_core_mask(:)
     INTEGER ( kind=c_int )    :: comm_rank
     INTEGER ( kind=c_int )    :: comm_size
+
+    DOUBLE PRECISION, POINTER :: x_vertices_dble(:), y_vertices_dble(:)
+    DOUBLE PRECISION, POINTER :: x_cells_dble(:), y_cells_dble(:)
 
     TYPE(c_ptr)  :: num_vertices_per_cell_
     TYPE(c_ptr)  :: cell_to_vertex_
@@ -1210,15 +1231,24 @@ CONTAINS
 
     CALL C_F_POINTER(num_vertices_per_cell_, num_vertices_per_cell, (/nbr_cells/))
     CALL C_F_POINTER(cell_to_vertex_, cell_to_vertex, (/SUM(num_vertices_per_cell)/))
-    CALL C_F_POINTER(x_vertices_, x_vertices, (/nbr_vertices/))
-    CALL C_F_POINTER(y_vertices_, y_vertices, (/nbr_vertices/))
-    CALL C_F_POINTER(x_cells_, x_cells, (/nbr_cells/))
-    CALL C_F_POINTER(y_cells_, y_cells, (/nbr_cells/))
+    CALL C_F_POINTER(x_vertices_, x_vertices_dble, (/nbr_vertices/))
+    CALL C_F_POINTER(y_vertices_, y_vertices_dble, (/nbr_vertices/))
+    CALL C_F_POINTER(x_cells_, x_cells_dble, (/nbr_cells/))
+    CALL C_F_POINTER(y_cells_, y_cells_dble, (/nbr_cells/))
     CALL C_F_POINTER(global_cell_ids_, global_cell_ids, (/nbr_cells/))
     CALL C_F_POINTER(cell_mask_, cell_mask, (/nbr_cells/))
     CALL C_F_POINTER(cell_core_mask_, cell_core_mask, (/nbr_cells/))
     CALL C_F_POINTER(global_corner_ids_, global_corner_ids, (/nbr_vertices/))
     CALL C_F_POINTER(corner_core_mask_, corner_core_mask, (/nbr_vertices/))
+
+    ALLOCATE(x_vertices(nbr_vertices))
+    x_vertices = REAL(x_vertices_dble, KIND=wp)
+    ALLOCATE(y_vertices(nbr_vertices))
+    y_vertices = REAL(y_vertices_dble, KIND=wp)
+    ALLOCATE(x_cells(nbr_cells))
+    x_cells = REAL(x_cells_dble, KIND=wp)
+    ALLOCATE(y_cells(nbr_cells))
+    y_cells = REAL(y_cells_dble, KIND=wp)
 
     cell_to_vertex = cell_to_vertex + 1
 
@@ -1230,7 +1260,7 @@ END SUBROUTINE generate_icon_grid_data
 
 SUBROUTINE generate_cube_grid_data ( comm, grid )
 
-  USE mo_dummy_coupling3_dble, ONLY : grid_data
+  USE MOD_NAME, ONLY : grid_data, wp
 
   IMPLICIT NONE
 
@@ -1322,16 +1352,19 @@ CONTAINS
     INTEGER ( kind=c_int )          :: nbr_cells
     INTEGER ( kind=c_int ), POINTER :: num_vertices_per_cell(:)
     INTEGER ( kind=c_int ), POINTER :: cell_to_vertex(:)
-    DOUBLE PRECISION, POINTER       :: x_vertices(:)
-    DOUBLE PRECISION, POINTER       :: y_vertices(:)
-    DOUBLE PRECISION, POINTER       :: x_cells(:)
-    DOUBLE PRECISION, POINTER       :: y_cells(:)
+    REAL(wp), POINTER       :: x_vertices(:)
+    REAL(wp), POINTER       :: y_vertices(:)
+    REAL(wp), POINTER       :: x_cells(:)
+    REAL(wp), POINTER       :: y_cells(:)
     INTEGER ( kind=c_int ), POINTER :: global_cell_ids(:)
     INTEGER ( kind=c_int ), POINTER :: cell_core_mask(:)
     INTEGER ( kind=c_int ), POINTER :: global_corner_ids(:)
     INTEGER ( kind=c_int ), POINTER :: corner_core_mask(:)
     INTEGER ( kind=c_int )          :: comm_rank
     INTEGER ( kind=c_int )          :: comm_size
+
+    DOUBLE PRECISION, POINTER :: x_vertices_dble(:), y_vertices_dble(:)
+    DOUBLE PRECISION, POINTER :: x_cells_dble(:), y_cells_dble(:)
 
     TYPE(c_ptr) :: num_vertices_per_cell_
     TYPE(c_ptr) :: cell_to_vertex_
@@ -1360,14 +1393,23 @@ CONTAINS
 
     CALL C_F_POINTER(num_vertices_per_cell_, num_vertices_per_cell, (/nbr_cells/))
     CALL C_F_POINTER(cell_to_vertex_, cell_to_vertex, (/SUM(num_vertices_per_cell)/))
-    CALL C_F_POINTER(x_vertices_, x_vertices, (/nbr_vertices/))
-    CALL C_F_POINTER(y_vertices_, y_vertices, (/nbr_vertices/))
-    CALL C_F_POINTER(x_cells_, x_cells, (/nbr_cells/))
-    CALL C_F_POINTER(y_cells_, y_cells, (/nbr_cells/))
+    CALL C_F_POINTER(x_vertices_, x_vertices_dble, (/nbr_vertices/))
+    CALL C_F_POINTER(y_vertices_, y_vertices_dble, (/nbr_vertices/))
+    CALL C_F_POINTER(x_cells_, x_cells_dble, (/nbr_cells/))
+    CALL C_F_POINTER(y_cells_, y_cells_dble, (/nbr_cells/))
     CALL C_F_POINTER(global_cell_ids_, global_cell_ids, (/nbr_cells/))
     CALL C_F_POINTER(cell_core_mask_, cell_core_mask, (/nbr_cells/))
     CALL C_F_POINTER(global_corner_ids_, global_corner_ids, (/nbr_vertices/))
     CALL C_F_POINTER(corner_core_mask_, corner_core_mask, (/nbr_vertices/))
+
+    ALLOCATE(x_vertices(nbr_vertices))
+    x_vertices = REAL(x_vertices_dble, KIND=wp)
+    ALLOCATE(y_vertices(nbr_vertices))
+    y_vertices = REAL(y_vertices_dble, KIND=wp)
+    ALLOCATE(x_cells(nbr_cells))
+    x_cells = REAL(x_cells_dble, KIND=wp)
+    ALLOCATE(y_cells(nbr_cells))
+    y_cells = REAL(y_cells_dble, KIND=wp)
 
     cell_to_vertex = cell_to_vertex + 1
 
@@ -1379,7 +1421,7 @@ END SUBROUTINE generate_cube_grid_data
 
 SUBROUTINE generate_mpiom_grid_data ( comm, grid )
 
-  USE mo_dummy_coupling3_dble, ONLY : grid_data
+  USE MOD_NAME, ONLY : grid_data, wp
 
   IMPLICIT NONE
 
@@ -1478,10 +1520,10 @@ CONTAINS
     INTEGER ( kind=c_int )    :: nbr_cells
     INTEGER, POINTER          :: num_vertices_per_cell(:)
     INTEGER, POINTER          :: cell_to_vertex(:)
-    DOUBLE PRECISION, POINTER :: x_vertices(:)
-    DOUBLE PRECISION, POINTER :: y_vertices(:)
-    DOUBLE PRECISION, POINTER :: x_cells(:)
-    DOUBLE PRECISION, POINTER :: y_cells(:)
+    REAL(wp), POINTER :: x_vertices(:)
+    REAL(wp), POINTER :: y_vertices(:)
+    REAL(wp), POINTER :: x_cells(:)
+    REAL(wp), POINTER :: y_cells(:)
     INTEGER, POINTER          :: global_cell_ids(:)
     INTEGER, POINTER          :: cell_mask(:)
     INTEGER, POINTER          :: cell_core_mask(:)
@@ -1489,6 +1531,9 @@ CONTAINS
     INTEGER, POINTER          :: corner_core_mask(:)
     INTEGER ( kind=c_int )    :: comm_rank
     INTEGER ( kind=c_int )    :: comm_size
+
+    DOUBLE PRECISION, POINTER :: x_vertices_dble(:), y_vertices_dble(:)
+    DOUBLE PRECISION, POINTER :: x_cells_dble(:), y_cells_dble(:)
 
     TYPE(c_ptr)  :: num_vertices_per_cell_
     TYPE(c_ptr)  :: cell_to_vertex_
@@ -1519,15 +1564,24 @@ CONTAINS
 
     CALL C_F_POINTER(num_vertices_per_cell_, num_vertices_per_cell, (/nbr_cells/))
     CALL C_F_POINTER(cell_to_vertex_, cell_to_vertex, (/SUM(num_vertices_per_cell)/))
-    CALL C_F_POINTER(x_vertices_, x_vertices, (/nbr_vertices/))
-    CALL C_F_POINTER(y_vertices_, y_vertices, (/nbr_vertices/))
-    CALL C_F_POINTER(x_cells_, x_cells, (/nbr_cells/))
-    CALL C_F_POINTER(y_cells_, y_cells, (/nbr_cells/))
+    CALL C_F_POINTER(x_vertices_, x_vertices_dble, (/nbr_vertices/))
+    CALL C_F_POINTER(y_vertices_, y_vertices_dble, (/nbr_vertices/))
+    CALL C_F_POINTER(x_cells_, x_cells_dble, (/nbr_cells/))
+    CALL C_F_POINTER(y_cells_, y_cells_dble, (/nbr_cells/))
     CALL C_F_POINTER(global_cell_ids_, global_cell_ids, (/nbr_cells/))
     CALL C_F_POINTER(cell_mask_, cell_mask, (/nbr_cells/))
     CALL C_F_POINTER(cell_core_mask_, cell_core_mask, (/nbr_cells/))
     CALL C_F_POINTER(global_corner_ids_, global_corner_ids, (/nbr_vertices/))
     CALL C_F_POINTER(corner_core_mask_, corner_core_mask, (/nbr_vertices/))
+
+    ALLOCATE(x_vertices(nbr_vertices))
+    x_vertices = REAL(x_vertices_dble, KIND=wp)
+    ALLOCATE(y_vertices(nbr_vertices))
+    y_vertices = REAL(y_vertices_dble, KIND=wp)
+    ALLOCATE(x_cells(nbr_cells))
+    x_cells = REAL(x_cells_dble, KIND=wp)
+    ALLOCATE(y_cells(nbr_cells))
+    y_cells = REAL(y_cells_dble, KIND=wp)
 
     cell_to_vertex = cell_to_vertex + 1
 
