@@ -84,10 +84,10 @@ MODULE MOD_NAME
     INTEGER, POINTER          :: num_vertices_per_cell(:)
     INTEGER, POINTER          :: cell_to_vertex(:)
 
-    REAL(wp), POINTER :: x_vertices(:)
-    REAL(wp), POINTER :: y_vertices(:)
-    REAL(wp), POINTER :: x_cells(:)
-    REAL(wp), POINTER :: y_cells(:)
+    REAL(wp), ALLOCATABLE :: x_vertices(:)
+    REAL(wp), ALLOCATABLE :: y_vertices(:)
+    REAL(wp), ALLOCATABLE :: x_cells(:)
+    REAL(wp), ALLOCATABLE :: y_cells(:)
 
     INTEGER, POINTER          :: cell_mask (:)
     INTEGER, POINTER          :: global_cell_id (:)
@@ -1062,15 +1062,10 @@ SUBROUTINE grid_data_free ( grid )
     CALL C_FREE(c_loc(grid%num_vertices_per_cell(1)))
   IF (ASSOCIATED(grid%cell_to_vertex)) &
     CALL C_FREE(c_loc(grid%cell_to_vertex(1)))
-  IF (ASSOCIATED(grid%x_vertices)) &
-    CALL C_FREE(c_loc(grid%x_vertices(1)))
-  IF (ASSOCIATED(grid%y_vertices)) &
-    CALL C_FREE(c_loc(grid%y_vertices(1)))
-  IF (ASSOCIATED(grid%x_cells)) &
-    CALL C_FREE(c_loc(grid%x_cells(1)))
-  IF (ASSOCIATED(grid%y_cells)) &
-    CALL C_FREE(c_loc(grid%y_cells(1)))
-
+  IF (ALLOCATED(grid%x_vertices)) DEALLOCATE(grid%x_vertices)
+  IF (ALLOCATED(grid%y_vertices)) DEALLOCATE(grid%y_vertices)
+  IF (ALLOCATED(grid%x_cells)) DEALLOCATE(grid%x_cells)
+  IF (ALLOCATED(grid%y_cells)) DEALLOCATE(grid%y_cells)
   IF (ASSOCIATED(grid%cell_mask)) &
     CALL C_FREE(c_loc(grid%cell_mask(1)))
   IF (ASSOCIATED(grid%global_cell_id)) &
@@ -1089,6 +1084,7 @@ END SUBROUTINE grid_data_free
 SUBROUTINE generate_icon_grid_data ( comm, grid )
 
   USE MOD_NAME, ONLY : grid_data, wp
+  USE iso_c_binding, ONLY : c_loc
 
   IMPLICIT NONE
 
@@ -1098,6 +1094,23 @@ SUBROUTINE generate_icon_grid_data ( comm, grid )
   INTEGER          :: comm_rank, comm_size, ierror
   INTEGER          :: i
 
+  DOUBLE PRECISION, POINTER :: x_vertices(:)
+  DOUBLE PRECISION, POINTER :: y_vertices(:)
+  DOUBLE PRECISION, POINTER :: x_cells(:)
+  DOUBLE PRECISION, POINTER :: y_cells(:)
+
+  INTERFACE
+
+    SUBROUTINE C_FREE ( ptr ) BIND ( c, name='free' )
+
+      USE, INTRINSIC :: iso_c_binding, only : c_ptr
+
+      TYPE ( c_ptr ), INTENT(IN), VALUE :: ptr
+
+    END SUBROUTINE C_FREE
+
+  END INTERFACE
+
   CALL MPI_Comm_rank( comm, comm_rank, ierror )
   CALL MPI_Comm_size( comm, comm_size, ierror )
 
@@ -1106,11 +1119,31 @@ SUBROUTINE generate_icon_grid_data ( comm, grid )
   CALL fread_part_icon_grid_information ( "icon_grid_R02B02.nc", &
     grid%nbr_vertices, grid%nbr_cells,                           &
     grid%num_vertices_per_cell, grid%cell_to_vertex,             &
-    grid%x_vertices, grid%y_vertices,                            &
-    grid%x_cells, grid%y_cells,                                  &
+    x_vertices, y_vertices, x_cells, y_cells,                    &
     grid%global_cell_id, grid%cell_mask,                         &
     grid%cell_core_mask, grid%global_corner_id,                  &
     grid%corner_core_mask, comm_rank, comm_size )
+
+  IF (ASSOCIATED(x_vertices)) THEN
+    ALLOCATE(grid%x_vertices(SIZE(x_vertices)))
+    grid%x_vertices = REAL(x_vertices, kind=wp)
+    CALL C_FREE(c_loc(x_vertices(1)))
+  END IF
+  IF (ASSOCIATED(y_vertices)) THEN
+    ALLOCATE(grid%y_vertices(SIZE(y_vertices)))
+    grid%y_vertices = REAL(y_vertices, kind=wp)
+    CALL C_FREE(c_loc(y_vertices(1)))
+  END IF
+  IF (ASSOCIATED(x_cells)) THEN
+    ALLOCATE(grid%x_cells(SIZE(x_cells)))
+    grid%x_cells = REAL(x_cells, kind=wp)
+    CALL C_FREE(c_loc(x_cells(1)))
+  END IF
+  IF (ASSOCIATED(y_cells)) THEN
+    ALLOCATE(grid%y_cells(SIZE(y_cells)))
+    grid%y_cells = REAL(y_cells, kind=wp)
+    CALL C_FREE(c_loc(y_cells(1)))
+  END IF
 
   DO i = 1, grid%nbr_cells
      IF ( grid%cell_mask(i) == 0 ) THEN
@@ -1187,10 +1220,10 @@ CONTAINS
     INTEGER ( kind=c_int )    :: nbr_cells
     INTEGER, POINTER          :: num_vertices_per_cell(:)
     INTEGER, POINTER          :: cell_to_vertex(:)
-    REAL(wp), POINTER :: x_vertices(:)
-    REAL(wp), POINTER :: y_vertices(:)
-    REAL(wp), POINTER :: x_cells(:)
-    REAL(wp), POINTER :: y_cells(:)
+    DOUBLE PRECISION, POINTER :: x_vertices(:)
+    DOUBLE PRECISION, POINTER :: y_vertices(:)
+    DOUBLE PRECISION, POINTER :: x_cells(:)
+    DOUBLE PRECISION, POINTER :: y_cells(:)
     INTEGER, POINTER          :: global_cell_ids(:)
     INTEGER, POINTER          :: cell_mask(:)
     INTEGER, POINTER          :: cell_core_mask(:)
@@ -1198,9 +1231,6 @@ CONTAINS
     INTEGER, POINTER          :: corner_core_mask(:)
     INTEGER ( kind=c_int )    :: comm_rank
     INTEGER ( kind=c_int )    :: comm_size
-
-    DOUBLE PRECISION, POINTER :: x_vertices_dble(:), y_vertices_dble(:)
-    DOUBLE PRECISION, POINTER :: x_cells_dble(:), y_cells_dble(:)
 
     TYPE(c_ptr)  :: num_vertices_per_cell_
     TYPE(c_ptr)  :: cell_to_vertex_
@@ -1231,24 +1261,15 @@ CONTAINS
 
     CALL C_F_POINTER(num_vertices_per_cell_, num_vertices_per_cell, (/nbr_cells/))
     CALL C_F_POINTER(cell_to_vertex_, cell_to_vertex, (/SUM(num_vertices_per_cell)/))
-    CALL C_F_POINTER(x_vertices_, x_vertices_dble, (/nbr_vertices/))
-    CALL C_F_POINTER(y_vertices_, y_vertices_dble, (/nbr_vertices/))
-    CALL C_F_POINTER(x_cells_, x_cells_dble, (/nbr_cells/))
-    CALL C_F_POINTER(y_cells_, y_cells_dble, (/nbr_cells/))
+    CALL C_F_POINTER(x_vertices_, x_vertices, (/nbr_vertices/))
+    CALL C_F_POINTER(y_vertices_, y_vertices, (/nbr_vertices/))
+    CALL C_F_POINTER(x_cells_, x_cells, (/nbr_cells/))
+    CALL C_F_POINTER(y_cells_, y_cells, (/nbr_cells/))
     CALL C_F_POINTER(global_cell_ids_, global_cell_ids, (/nbr_cells/))
     CALL C_F_POINTER(cell_mask_, cell_mask, (/nbr_cells/))
     CALL C_F_POINTER(cell_core_mask_, cell_core_mask, (/nbr_cells/))
     CALL C_F_POINTER(global_corner_ids_, global_corner_ids, (/nbr_vertices/))
     CALL C_F_POINTER(corner_core_mask_, corner_core_mask, (/nbr_vertices/))
-
-    ALLOCATE(x_vertices(nbr_vertices))
-    x_vertices = REAL(x_vertices_dble, KIND=wp)
-    ALLOCATE(y_vertices(nbr_vertices))
-    y_vertices = REAL(y_vertices_dble, KIND=wp)
-    ALLOCATE(x_cells(nbr_cells))
-    x_cells = REAL(x_cells_dble, KIND=wp)
-    ALLOCATE(y_cells(nbr_cells))
-    y_cells = REAL(y_cells_dble, KIND=wp)
 
     cell_to_vertex = cell_to_vertex + 1
 
@@ -1261,6 +1282,7 @@ END SUBROUTINE generate_icon_grid_data
 SUBROUTINE generate_cube_grid_data ( comm, grid )
 
   USE MOD_NAME, ONLY : grid_data, wp
+  USE iso_c_binding, ONLY : c_loc
 
   IMPLICIT NONE
 
@@ -1270,6 +1292,23 @@ SUBROUTINE generate_cube_grid_data ( comm, grid )
   INTEGER          :: n = 50
   INTEGER          :: comm_rank, comm_size, ierror
 
+  DOUBLE PRECISION, POINTER :: x_vertices(:)
+  DOUBLE PRECISION, POINTER :: y_vertices(:)
+  DOUBLE PRECISION, POINTER :: x_cells(:)
+  DOUBLE PRECISION, POINTER :: y_cells(:)
+
+  INTERFACE
+
+    SUBROUTINE C_FREE ( ptr ) BIND ( c, name='free' )
+
+      USE, INTRINSIC :: iso_c_binding, only : c_ptr
+
+      TYPE ( c_ptr ), INTENT(IN), VALUE :: ptr
+
+    END SUBROUTINE C_FREE
+
+  END INTERFACE
+
   CALL MPI_Comm_rank( comm, comm_rank, ierror )
   CALL MPI_Comm_size( comm, comm_size, ierror )
 
@@ -1278,11 +1317,31 @@ SUBROUTINE generate_cube_grid_data ( comm, grid )
   CALL fgenerate_part_cube_grid_information ( n,     &
     grid%nbr_vertices, grid%nbr_cells,               &
     grid%num_vertices_per_cell, grid%cell_to_vertex, &
-    grid%x_vertices, grid%y_vertices,                &
-    grid%x_cells, grid%y_cells,                      &
+    x_vertices, y_vertices, x_cells, y_cells,        &
     grid%global_cell_id,                             &
     grid%cell_core_mask, grid%global_corner_id,      &
     grid%corner_core_mask, comm_rank, comm_size )
+
+  IF (ASSOCIATED(x_vertices)) THEN
+    ALLOCATE(grid%x_vertices(SIZE(x_vertices)))
+    grid%x_vertices = REAL(x_vertices, kind=wp)
+    CALL C_FREE(c_loc(x_vertices(1)))
+  END IF
+  IF (ASSOCIATED(y_vertices)) THEN
+    ALLOCATE(grid%y_vertices(SIZE(y_vertices)))
+    grid%y_vertices = REAL(y_vertices, kind=wp)
+    CALL C_FREE(c_loc(y_vertices(1)))
+  END IF
+  IF (ASSOCIATED(x_cells)) THEN
+    ALLOCATE(grid%x_cells(SIZE(x_cells)))
+    grid%x_cells = REAL(x_cells, kind=wp)
+    CALL C_FREE(c_loc(x_cells(1)))
+  END IF
+  IF (ASSOCIATED(y_cells)) THEN
+    ALLOCATE(grid%y_cells(SIZE(y_cells)))
+    grid%y_cells = REAL(y_cells, kind=wp)
+    CALL C_FREE(c_loc(y_cells(1)))
+  END IF
 
   grid%cell_mask => NULL()
 
@@ -1352,19 +1411,16 @@ CONTAINS
     INTEGER ( kind=c_int )          :: nbr_cells
     INTEGER ( kind=c_int ), POINTER :: num_vertices_per_cell(:)
     INTEGER ( kind=c_int ), POINTER :: cell_to_vertex(:)
-    REAL(wp), POINTER       :: x_vertices(:)
-    REAL(wp), POINTER       :: y_vertices(:)
-    REAL(wp), POINTER       :: x_cells(:)
-    REAL(wp), POINTER       :: y_cells(:)
+    DOUBLE PRECISION, POINTER       :: x_vertices(:)
+    DOUBLE PRECISION, POINTER       :: y_vertices(:)
+    DOUBLE PRECISION, POINTER       :: x_cells(:)
+    DOUBLE PRECISION, POINTER       :: y_cells(:)
     INTEGER ( kind=c_int ), POINTER :: global_cell_ids(:)
     INTEGER ( kind=c_int ), POINTER :: cell_core_mask(:)
     INTEGER ( kind=c_int ), POINTER :: global_corner_ids(:)
     INTEGER ( kind=c_int ), POINTER :: corner_core_mask(:)
     INTEGER ( kind=c_int )          :: comm_rank
     INTEGER ( kind=c_int )          :: comm_size
-
-    DOUBLE PRECISION, POINTER :: x_vertices_dble(:), y_vertices_dble(:)
-    DOUBLE PRECISION, POINTER :: x_cells_dble(:), y_cells_dble(:)
 
     TYPE(c_ptr) :: num_vertices_per_cell_
     TYPE(c_ptr) :: cell_to_vertex_
@@ -1393,23 +1449,14 @@ CONTAINS
 
     CALL C_F_POINTER(num_vertices_per_cell_, num_vertices_per_cell, (/nbr_cells/))
     CALL C_F_POINTER(cell_to_vertex_, cell_to_vertex, (/SUM(num_vertices_per_cell)/))
-    CALL C_F_POINTER(x_vertices_, x_vertices_dble, (/nbr_vertices/))
-    CALL C_F_POINTER(y_vertices_, y_vertices_dble, (/nbr_vertices/))
-    CALL C_F_POINTER(x_cells_, x_cells_dble, (/nbr_cells/))
-    CALL C_F_POINTER(y_cells_, y_cells_dble, (/nbr_cells/))
+    CALL C_F_POINTER(x_vertices_, x_vertices, (/nbr_vertices/))
+    CALL C_F_POINTER(y_vertices_, y_vertices, (/nbr_vertices/))
+    CALL C_F_POINTER(x_cells_, x_cells, (/nbr_cells/))
+    CALL C_F_POINTER(y_cells_, y_cells, (/nbr_cells/))
     CALL C_F_POINTER(global_cell_ids_, global_cell_ids, (/nbr_cells/))
     CALL C_F_POINTER(cell_core_mask_, cell_core_mask, (/nbr_cells/))
     CALL C_F_POINTER(global_corner_ids_, global_corner_ids, (/nbr_vertices/))
     CALL C_F_POINTER(corner_core_mask_, corner_core_mask, (/nbr_vertices/))
-
-    ALLOCATE(x_vertices(nbr_vertices))
-    x_vertices = REAL(x_vertices_dble, KIND=wp)
-    ALLOCATE(y_vertices(nbr_vertices))
-    y_vertices = REAL(y_vertices_dble, KIND=wp)
-    ALLOCATE(x_cells(nbr_cells))
-    x_cells = REAL(x_cells_dble, KIND=wp)
-    ALLOCATE(y_cells(nbr_cells))
-    y_cells = REAL(y_cells_dble, KIND=wp)
 
     cell_to_vertex = cell_to_vertex + 1
 
@@ -1422,6 +1469,7 @@ END SUBROUTINE generate_cube_grid_data
 SUBROUTINE generate_mpiom_grid_data ( comm, grid )
 
   USE MOD_NAME, ONLY : grid_data, wp
+  USE iso_c_binding, ONLY : c_loc
 
   IMPLICIT NONE
 
@@ -1431,6 +1479,23 @@ SUBROUTINE generate_mpiom_grid_data ( comm, grid )
   INTEGER          :: i
   INTEGER          :: comm_rank, comm_size, ierror
 
+  DOUBLE PRECISION, POINTER :: x_vertices(:)
+  DOUBLE PRECISION, POINTER :: y_vertices(:)
+  DOUBLE PRECISION, POINTER :: x_cells(:)
+  DOUBLE PRECISION, POINTER :: y_cells(:)
+
+  INTERFACE
+
+    SUBROUTINE C_FREE ( ptr ) BIND ( c, name='free' )
+
+      USE, INTRINSIC :: iso_c_binding, only : c_ptr
+
+      TYPE ( c_ptr ), INTENT(IN), VALUE :: ptr
+
+    END SUBROUTINE C_FREE
+
+  END INTERFACE
+
   CALL MPI_Comm_rank( comm, comm_rank, ierror )
   CALL MPI_Comm_size( comm, comm_size, ierror )
 
@@ -1439,11 +1504,31 @@ SUBROUTINE generate_mpiom_grid_data ( comm, grid )
   CALL fread_part_mpiom_grid_information ( "GR30_lsm.nc", &
     grid%nbr_vertices, grid%nbr_cells,                    &
     grid%num_vertices_per_cell, grid%cell_to_vertex,      &
-    grid%x_vertices, grid%y_vertices,                     &
-    grid%x_cells, grid%y_cells,                           &
+    x_vertices, y_vertices, x_cells, y_cells,             &
     grid%global_cell_id, grid%cell_mask,                  &
     grid%cell_core_mask, grid%global_corner_id,           &
     grid%corner_core_mask, comm_rank, comm_size )
+
+  IF (ASSOCIATED(x_vertices)) THEN
+    ALLOCATE(grid%x_vertices(SIZE(x_vertices)))
+    grid%x_vertices = REAL(x_vertices, kind=wp)
+    CALL C_FREE(c_loc(x_vertices(1)))
+  END IF
+  IF (ASSOCIATED(y_vertices)) THEN
+    ALLOCATE(grid%y_vertices(SIZE(y_vertices)))
+    grid%y_vertices = REAL(y_vertices, kind=wp)
+    CALL C_FREE(c_loc(y_vertices(1)))
+  END IF
+  IF (ASSOCIATED(x_cells)) THEN
+    ALLOCATE(grid%x_cells(SIZE(x_cells)))
+    grid%x_cells = REAL(x_cells, kind=wp)
+    CALL C_FREE(c_loc(x_cells(1)))
+  END IF
+  IF (ASSOCIATED(y_cells)) THEN
+    ALLOCATE(grid%y_cells(SIZE(y_cells)))
+    grid%y_cells = REAL(y_cells, kind=wp)
+    CALL C_FREE(c_loc(y_cells(1)))
+  END IF
 
   DO i = 1, grid%nbr_cells
     IF ( grid%cell_mask(i) == 0 ) THEN
@@ -1520,10 +1605,10 @@ CONTAINS
     INTEGER ( kind=c_int )    :: nbr_cells
     INTEGER, POINTER          :: num_vertices_per_cell(:)
     INTEGER, POINTER          :: cell_to_vertex(:)
-    REAL(wp), POINTER :: x_vertices(:)
-    REAL(wp), POINTER :: y_vertices(:)
-    REAL(wp), POINTER :: x_cells(:)
-    REAL(wp), POINTER :: y_cells(:)
+    DOUBLE PRECISION, POINTER :: x_vertices(:)
+    DOUBLE PRECISION, POINTER :: y_vertices(:)
+    DOUBLE PRECISION, POINTER :: x_cells(:)
+    DOUBLE PRECISION, POINTER :: y_cells(:)
     INTEGER, POINTER          :: global_cell_ids(:)
     INTEGER, POINTER          :: cell_mask(:)
     INTEGER, POINTER          :: cell_core_mask(:)
@@ -1531,9 +1616,6 @@ CONTAINS
     INTEGER, POINTER          :: corner_core_mask(:)
     INTEGER ( kind=c_int )    :: comm_rank
     INTEGER ( kind=c_int )    :: comm_size
-
-    DOUBLE PRECISION, POINTER :: x_vertices_dble(:), y_vertices_dble(:)
-    DOUBLE PRECISION, POINTER :: x_cells_dble(:), y_cells_dble(:)
 
     TYPE(c_ptr)  :: num_vertices_per_cell_
     TYPE(c_ptr)  :: cell_to_vertex_
@@ -1564,24 +1646,15 @@ CONTAINS
 
     CALL C_F_POINTER(num_vertices_per_cell_, num_vertices_per_cell, (/nbr_cells/))
     CALL C_F_POINTER(cell_to_vertex_, cell_to_vertex, (/SUM(num_vertices_per_cell)/))
-    CALL C_F_POINTER(x_vertices_, x_vertices_dble, (/nbr_vertices/))
-    CALL C_F_POINTER(y_vertices_, y_vertices_dble, (/nbr_vertices/))
-    CALL C_F_POINTER(x_cells_, x_cells_dble, (/nbr_cells/))
-    CALL C_F_POINTER(y_cells_, y_cells_dble, (/nbr_cells/))
+    CALL C_F_POINTER(x_vertices_, x_vertices, (/nbr_vertices/))
+    CALL C_F_POINTER(y_vertices_, y_vertices, (/nbr_vertices/))
+    CALL C_F_POINTER(x_cells_, x_cells, (/nbr_cells/))
+    CALL C_F_POINTER(y_cells_, y_cells, (/nbr_cells/))
     CALL C_F_POINTER(global_cell_ids_, global_cell_ids, (/nbr_cells/))
     CALL C_F_POINTER(cell_mask_, cell_mask, (/nbr_cells/))
     CALL C_F_POINTER(cell_core_mask_, cell_core_mask, (/nbr_cells/))
     CALL C_F_POINTER(global_corner_ids_, global_corner_ids, (/nbr_vertices/))
     CALL C_F_POINTER(corner_core_mask_, corner_core_mask, (/nbr_vertices/))
-
-    ALLOCATE(x_vertices(nbr_vertices))
-    x_vertices = REAL(x_vertices_dble, KIND=wp)
-    ALLOCATE(y_vertices(nbr_vertices))
-    y_vertices = REAL(y_vertices_dble, KIND=wp)
-    ALLOCATE(x_cells(nbr_cells))
-    x_cells = REAL(x_cells_dble, KIND=wp)
-    ALLOCATE(y_cells(nbr_cells))
-    y_cells = REAL(y_cells_dble, KIND=wp)
 
     cell_to_vertex = cell_to_vertex + 1
 
