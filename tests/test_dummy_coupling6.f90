@@ -56,8 +56,9 @@ PROGRAM main
 
   IMPLICIT NONE
 
+  INTEGER, PARAMETER :: sp = SELECTED_REAL_KIND(6, 37)   !< single precision
   INTEGER, PARAMETER :: dp = SELECTED_REAL_KIND(15, 307) !< double precision
-  INTEGER, PARAMETER :: wp = dp                          !< selected working precision
+  INTEGER, PARAMETER :: wp = TEST_PRECISION              !< selected working precision
 
   ! M_PI / 180
   REAL(wp), PARAMETER :: YAC_RAD = 0.017453292519943295769_wp
