@@ -45,7 +45,6 @@
 #
 
 from enum import Enum
-cimport numpy as cnp
 import numpy as np
 
 from libc.stdlib cimport malloc, free
