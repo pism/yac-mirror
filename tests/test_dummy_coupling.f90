@@ -55,6 +55,9 @@
 
 #define MOD_NAME CONCAT(mo_test_dummy_coupling_,TEST_PRECISION)
 
+! module name has to be specific to each TEST_PRECISION in order
+! to avoid conflicts, because the compiler may generate object files
+! for each module using the module name as file name
 MODULE MOD_NAME
 
   IMPLICIT NONE
