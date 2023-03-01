@@ -271,11 +271,19 @@ class Location(Enum):
     EDGE = _LOCATION_EDGE
 
 class ExchangeType(Enum):
+    """
+    Exchange type of a field
+
+    Refers to @ref YAC_EXCHANGE_TYPE_NONE, @ref YAC_EXCHANGE_TYPE_SOURCE and @ref YAC_EXCHANGE_TYPE_TARGET
+    """
     NONE = _EXCHANGE_TYPE_NONE
     SOURCE = _EXCHANGE_TYPE_SOURCE
     TARGET = _EXCHANGE_TYPE_TARGET
 
 class Action(Enum):
+    """
+    Refers to @ref YAC_ACTION_NONE, @ref YAC_ACTION_REDUCTION etc.
+    """
     NONE = _ACTION_NONE
     REDUCTION = _ACTION_REDUCTION
     COUPLING = _ACTION_COUPLING
@@ -286,6 +294,8 @@ class Action(Enum):
 class Reduction(Enum):
     """
     Reduction type for the definition of interpolations
+
+    Refers to @ref YAC_REDUCTION_INSTANT, @ref YAC_REDUCTION_ACCUMULATE etc.
     """
     TIME_NONE = _REDUCTION_TIME_NONE
     TIME_ACCUMULATE = _REDUCTION_TIME_ACCUMULATE
@@ -296,6 +306,8 @@ class Reduction(Enum):
 class Calendar(Enum):
     """
     Calendar type for use in def_calendar
+
+    Refers to @ref YAC_CALENDAR_NOT_SET, @ref YAC_PROLEPTIC_GREGORIAN etc.
     """
     CALENDAR_NOT_SET = _CALENDAR_NOT_SET
     PROLEPTIC_GREGORIAN = _PROLEPTIC_GREGORIAN
@@ -304,12 +316,15 @@ class Calendar(Enum):
 
 def def_calendar(calendar : Calendar):
     """
-    see @ref yac_cdef_calendar
+    @see yac_cdef_calendar
     """
     yac_cdef_calendar(Calendar(calendar).value)
 
 
 class TimeUnit(Enum):
+    """
+    Refers to @ref YAC_TIME_UNIT_MILLISECOND, @ref YAC_TIME_UNIT_SECOND etc.
+    """
     MILLISECOND = _TIME_UNIT_MILLISECOND
     SECOND = _TIME_UNIT_SECOND
     MINUTE = _TIME_UNIT_MINUTE
@@ -322,6 +337,8 @@ class TimeUnit(Enum):
 class AverageReductionType(Enum):
     """
     Reduction type for average interpolation
+
+    Refers to @ref YAC_AVG, @ref YAC_DIST and @ref YAC_BARY
     """
     AVG_ARITHMETIC = _AVG_ARITHMETIC
     AVG_DIST = _AVG_DIST
@@ -330,6 +347,8 @@ class AverageReductionType(Enum):
 class NNNReductionType(Enum):
     """
     Reduction type for nnn interpolation
+
+    Refers to @ref YAC_NNN_AVG, @ref YAC_NNN_DIST etc.
     """
     AVG = _NNN_AVG
     DIST = _NNN_DIST
@@ -339,11 +358,16 @@ class NNNReductionType(Enum):
 class ConservNormalizationType(Enum):
     """
     Normalization type for conservative interpolation
+
+    Refers to @ref YAC_CONSERV_DESTAREA and @ref YAC_CONSERV_FRACAREA
     """
     DESTAREA = _CONSERV_DESTAREA
     FRACAREA = _CONSERV_FRACAREA
 
 class SPMAPWeightType(Enum):
+    """
+    Refers to @ref YAC_SPMAP_AVG and @ref YAC_SPMAP_DIST
+    """
     AVG = _SPMAP_AVG
     DIST = _SPMAP_DIST
 
@@ -355,7 +379,7 @@ class YAC:
     """
     def __init__(self, comm = None):
         """
-        see @ref yac_cinit_instance
+        @see yac_cinit_instance
         """
         cdef int instance_id
         cdef MPI_Comm c_comm
@@ -377,7 +401,7 @@ class YAC:
 
     def def_comp(self, comp_name : str):
         """
-        see @ref yac_cdef_comp_instance
+        @see yac_cdef_comp_instance
         """
         cdef int comp_id
         yac_cdef_comp_instance(self.instance_id, comp_name.encode(), &comp_id)
@@ -385,7 +409,7 @@ class YAC:
 
     def def_datetime(self, start_datetime, end_datetime):
         """
-        see @ref yac_cdef_datetime_instance
+        @see yac_cdef_datetime_instance
 
         The parameters can be given either as a string in iso8601
         format or as datetime objects
@@ -416,6 +440,9 @@ class YAC:
         return bytes.decode(end)
 
     def enddef(self):
+        """
+        @see yac_cenddef_instance
+        """
         yac_cenddef_instance(self.instance_id)
 
     def def_couple(self,
@@ -424,6 +451,9 @@ class YAC:
                      coupling_timestep : str, timeunit : TimeUnit, time_reduction,
                      interp_stack, src_lag = 0, tgt_lag = 0,
                      weight_file = None, mapping_on_source = 1):
+        """
+        @see yac_cdef_couple_instance
+        """
         cdef char * weight_file_ptr
         if weight_file is None:
             weight_file_ptr = NULL
@@ -564,7 +594,7 @@ class YAC:
 
     def get_comps_comm(self, comp_names):
         """
-        see @ref yac_cget_comps_comm
+        @see yac_cget_comps_comm
         """
         from mpi4py import MPI
         cdef MPI_Comm comm
@@ -587,7 +617,7 @@ class Component:
     @property
     def comp_comm(self):
         """
-        see @ref yac_cget_comp_comm (`MPI.Comm`, read-only)
+        @see yac_cget_comp_comm (`MPI.Comm`, read-only)
         """
         from mpi4py import MPI
         cdef MPI_Comm comm
@@ -606,7 +636,7 @@ class Grid:
 
     def set_global_index(self, global_index, location : Location):
         """
-        see @ref yac_cset_global_index
+        @see yac_cset_global_index
         """
         if(type(global_index) is not np.array or global_index.dtype is not np.intc):
             global_index = np.array(global_index, dtype=np.intc)
@@ -616,27 +646,27 @@ class Grid:
     @property
     def nbr_cells(self):
         """
-        see @ref yac_get_grid_size (`int`, read-only)
+        @see yac_get_grid_size (`int`, read-only)
         """
         return yac_get_grid_size ( Location.CELL.value, self.grid_id )
 
     @property
     def nbr_corners(self):
         """
-        see @ref yac_get_grid_size (`int`, read-only)
+        @see yac_get_grid_size (`int`, read-only)
         """
         return yac_get_grid_size ( Location.CORNER.value, self.grid_id )
 
     @property
     def nbr_edges(self):
         """
-        see @ref yac_get_grid_size (`int`, read-only)
+        @see yac_get_grid_size (`int`, read-only)
         """
         return yac_get_grid_size ( Location.EDGE.value, self.grid_id )
 
     def set_core_mask(self, is_core, location : Location):
         """
-        see @ref yac_cset_core_mask
+        @see yac_cset_core_mask
         """
         cdef size_t len_is_core = len(is_core)
         assert(len_is_core == yac_get_grid_size( location.value, self.grid_id ) )
@@ -653,13 +683,13 @@ class Points:
     @property
     def size(self):
         """
-        see @ref yac_get_points_size (`int`, read-only)
+        @see yac_get_points_size (`int`, read-only)
         """
         return yac_get_points_size ( self.points_id )
 
     def set_mask(self, is_valid):
         """
-        see @ref yac_cset_mask
+        @see yac_cset_mask
         """
         cdef size_t len_is_valid = len(is_valid)
         assert(len_is_valid==self.size)
@@ -674,7 +704,7 @@ class Reg2dGrid(Grid):
     def __init__(self, grid_name : str, x_vertices, y_vertices,
                  cyclic = [False, False]):
         """
-        see @ref yac_cdef_grid_reg2d
+        @see yac_cdef_grid_reg2d
         """
         cdef int grid_id
         cdef double[::1] x = np.ascontiguousarray(x_vertices, dtype=np.double)
@@ -687,7 +717,7 @@ class Reg2dGrid(Grid):
     def def_points(self, location : Location,
                    x_vertices, y_vertices):
         """
-        see @ref yac_cdef_points_reg2d
+        @see yac_cdef_points_reg2d
         """
         cdef int points_id
         cdef double[::1] x = np.ascontiguousarray(x_vertices, dtype=np.double)
@@ -703,7 +733,7 @@ class UnstructuredGrid(Grid):
     def __init__(self, grid_name : str, num_vertices_per_cell,
                  x_vertices, y_vertices, cell_to_vertex):
         """
-        see @ref yac_cdef_grid_unstruct
+        @see yac_cdef_grid_unstruct
         """
         cdef int grid_id
         cdef int[::1] num_vertices_per_cell_view = np.ascontiguousarray(num_vertices_per_cell, dtype=np.intc)
@@ -720,7 +750,7 @@ class UnstructuredGrid(Grid):
     def def_points(self, location : Location,
                    x_points, y_points):
         """
-        see @ref yac_cdef_points_unstruct
+        @see yac_cdef_points_unstruct
         """
         cdef int points_id
         cdef double[::1] x_points_view = np.ascontiguousarray(x_points, dtype=np.double)
@@ -741,7 +771,7 @@ class Field:
     def create(cls, field_name : str, comp : Component, points, collection_size,
                timestep : str, timeunit : TimeUnit):
         """
-        see @ref yac_cdef_field
+        @see yac_cdef_field
         """
         from collections.abc import Iterable
         cdef int field_id
@@ -756,7 +786,7 @@ class Field:
 
     def get(self, buf = None):
         """
-        see @ref yac_cget_
+        @see yac_cget_
 
         @param[out] buf    receive buffer, if `None` a numpy array of correct size is allocated
         """
@@ -773,7 +803,7 @@ class Field:
 
     def put(self, buf):
         """
-        see @ref yac_cput_
+        @see yac_cput_
         """
         cdef int info
         cdef int ierror
@@ -786,28 +816,28 @@ class Field:
     @property
     def name(self):
         """
-        see @ref yac_cget_field_name_from_field_id
+        @see yac_cget_field_name_from_field_id
         """
         return bytes.decode(yac_cget_field_name_from_field_id ( self.field_id ))
 
     @property
     def role(self):
         """
-        see @ref yac_cget_role_from_field_id
+        @see yac_cget_role_from_field_id
         """
         return ExchangeType(yac_cget_role_from_field_id ( self.field_id ))
 
     @property
     def timestep(self):
         """
-        see @ref yac_cget_timestep_from_field_id
+        @see yac_cget_timestep_from_field_id
         """
         return bytes.decode(yac_cget_timestep_from_field_id ( self.field_id ))
 
     @property
     def collection_size(self):
         """
-        see @ref yac_cget_collection_size_from_field_id
+        @see yac_cget_collection_size_from_field_id
         """
         return yac_cget_collection_size_from_field_id(self.field_id)
 
@@ -821,28 +851,40 @@ class Field:
     @property
     def datetime(self):
         """
-        The current datetime
+        @see yac_cget_field_datetime
         """
         return bytes.decode(yac_cget_field_datetime(self.field_id))
 
 class InterpolationStack:
     def __init__(self):
+        """
+        @see yac_cget_interp_stack_config
+        """
         cdef int interp_stack_config_id
         yac_cget_interp_stack_config(&interp_stack_config_id)
         self.interp_stack_id = interp_stack_config_id
 
     def add_average(self, reduction_type : AverageReductionType, partial_coverage):
+        """
+        @see yac_cadd_interp_stack_config_average
+        """
         yac_cadd_interp_stack_config_average(self.interp_stack_id,
                                              AverageReductionType(reduction_type).value,
                                              partial_coverage)
 
     def add_nnn(self, reduction_type : NNNReductionType, n : int, scale : double):
+        """
+        @see yac_cadd_interp_stack_config_nnn
+        """
         yac_cadd_interp_stack_config_nnn(self.interp_stack_id,
                                          NNNReductionType(reduction_type).value,
                                          n, scale)
 
     def add_conservative(self, order : int, enforced_conserv : int,
                          partial_coverage : int, normalisation : ConservNormalizationType):
+        """
+        @see yac_cadd_interp_stack_config_conservative
+        """
         yac_cadd_interp_stack_config_conservative(self.interp_stack_id,
                                                   order, enforced_conserv,
                                                   partial_coverage,
@@ -850,27 +892,45 @@ class InterpolationStack:
 
     def add_spmap(self, spread_distance : double, max_search_distance : double,
                   weight_type : SPMAPWeightType):
+        """
+        @see yac_cadd_interp_stack_config_spmap
+        """
         yac_cadd_interp_stack_config_spmap(self.interp_stack_id,
                                            spread_distance, max_search_distance,
                                            SPMAPWeightType(weight_type).value)
 
     def add_hcsbb(self):
+        """
+        @see yac_cadd_interp_stack_config_hcsbb
+        """
         yac_cadd_interp_stack_config_hcsbb(self.interp_stack_id)
 
     def add_user_file(self, filename : str, src_grid_name : str,
                       tgt_grid_name : str, io_proc_step : int):
+        """
+        @see yac_cadd_interp_stack_config_user_file
+        """
         yac_cadd_interp_stack_config_user_file(self.interp_stack_id,
                                                filename.encode(), src_grid_name.encode(),
                                                tgt_grid_name.encode(), io_proc_step)
 
     def add_fixed(self, value : double):
+        """
+        @see yac_cadd_interp_stack_config_fixed
+        """
         yac_cadd_interp_stack_config_fixed(self.interp_stack_id, value)
 
     def add_check(self, constructor_key : str, do_search_key : str):
+        """
+        @see yac_cadd_interp_stack_config_check
+        """
         yac_cadd_interp_stack_config_check(self.interp_stack_id,
                                            constructor_key.encode(), do_search_key.encode())
 
     def add_creep(self, creep_distance : int):
+        """
+        @see yac_cadd_interp_stack_config_creep
+        """
         yac_cadd_interp_stack_config_creep(self.interp_stack_id,
                                            creep_distance)
 
@@ -882,7 +942,7 @@ class InterpolationStack:
 
 def version():
     """
-    see @ref yac_cget_version
+    @see yac_cget_version
     """
     return bytes.decode(yac_cget_version())
 
