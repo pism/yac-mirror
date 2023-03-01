@@ -53,6 +53,7 @@ cdef import from "<mpi.h>" nogil:
   ctypedef struct _mpi_comm_t
   ctypedef _mpi_comm_t* MPI_Comm
   int MPI_Comm_c2f(MPI_Comm)
+  MPI_Comm MPI_Comm_f2c(int)
 
 cdef extern from "yac_interface.h":
   cdef const int _LOCATION_CELL "YAC_LOCATION_CELL"
@@ -106,6 +107,7 @@ cdef extern from "yac_interface.h":
   cdef const int _SPMAP_DIST "YAC_SPMAP_DIST"
 
   void yac_cinit_instance ( int * yac_instance_id )
+  void yac_cinit_comm_instance (MPI_Comm comm, int * yac_instance_id )
   void yac_cfinalize_instance (int yac_instance_id)
   void yac_cdef_comp_instance ( int yac_instance_id,
                                 const char * comp_name,
@@ -346,12 +348,19 @@ class YAC:
 
     The destructor finalizes the YAC instance by calling yac_cfinalize_instance
     """
-    def __init__(self):
+    def __init__(self, comm = None):
         """
         see @ref yac_cinit_instance
         """
         cdef int instance_id
-        yac_cinit_instance(&instance_id)
+        cdef MPI_Comm c_comm
+        if comm is None:
+            yac_cinit_instance(&instance_id)
+        else:
+            from mpi4py import MPI
+            if type(comm) is MPI.Intracomm:
+                comm = MPI.Comm.py2f(comm)
+            yac_cinit_comm_instance(MPI_Comm_f2c(comm), &instance_id)
         self.instance_id = instance_id
 
     def __del__(self):
