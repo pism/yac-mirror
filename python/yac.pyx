@@ -946,10 +946,8 @@ def version():
     """
     return bytes.decode(yac_cget_version())
 
-cdef void atexit():
-    yac_cfinalize()
 
-if Py_AtExit(atexit) < 0:
+if Py_AtExit(yac_cfinalize) < 0:
     print(
         b"WARNING: %s\n",
         b"could not register yac_cfinalize with Py_AtExit()",
