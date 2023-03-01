@@ -47,6 +47,10 @@
 
 #include "test_macros.inc"
 
+#ifndef TEST_PRECISION
+#error "TEST_PRECISION is not defined"
+#endif
+
 PROGRAM main
 
   USE utest
