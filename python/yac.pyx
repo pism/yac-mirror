@@ -142,6 +142,8 @@ cdef extern from "yac_interface.h":
   const char* yac_cget_field_timestep_instance ( int yac_instance_id, const char* comp_name,
                                                  const char* grid_name,
                                                  const char * field_name )
+  int yac_cget_field_role_instance ( int yac_instance_id, const char* comp_name,
+                                     const char* grid_name, const char* field_name )
   int yac_cget_field_collection_size_instance ( int yac_instance_id,
                                                         const char* comp_name,
                                                         const char* grid_name,
@@ -533,6 +535,14 @@ class YAC:
                                                 comp_name.encode(),
                                                 grid_name.encode(),
                                                 field_name.encode()).decode('UTF-8')
+
+    def get_field_role(self, comp_name : str, grid_name : str, field_name : str):
+        """
+        @see yac_cget_field_role_instance
+        """
+        return ExchangeType(yac_cget_field_role_instance (self.instance_id,
+                                                          comp_name, grid_name,
+                                                          field_name ))
 
     def get_field_collection_size(self, comp_name : str, grid_name : str, field_name : str):
         """
