@@ -55,6 +55,9 @@ cdef import from "<mpi.h>" nogil:
   int MPI_Comm_c2f(MPI_Comm)
   MPI_Comm MPI_Comm_f2c(int)
 
+cdef extern from "Python.h":
+    int Py_AtExit(void (*)())
+
 cdef extern from "yac_interface.h":
   cdef const int _LOCATION_CELL "YAC_LOCATION_CELL"
   cdef const int _LOCATION_CORNER "YAC_LOCATION_CORNER"
@@ -108,7 +111,7 @@ cdef extern from "yac_interface.h":
 
   void yac_cinit_instance ( int * yac_instance_id )
   void yac_cinit_comm_instance (MPI_Comm comm, int * yac_instance_id )
-  void yac_cfinalize_instance (int yac_instance_id)
+  void yac_ccleanup_instance (int yac_instance_id)
   void yac_cdef_comp_instance ( int yac_instance_id,
                                 const char * comp_name,
                                 int * comp_id )
@@ -249,11 +252,13 @@ cdef extern from "yac_interface.h":
       int interp_stack_config_id, char * constructor_key, char * do_search_key)
   void yac_cadd_interp_stack_config_creep(
       int interp_stack_config_id, int creep_distance)
+  void yac_cfree_interp_stack_config(int interp_stack_config_id)
   void yac_cset_core_mask ( const int * is_core,
                             int location,
                             int grid_id);
   void yac_cset_mask ( const int * is_valid,
-                       int points_id );
+                       int points_id )
+  void yac_cfinalize()
 
 class Location(Enum):
     """
@@ -367,7 +372,7 @@ class YAC:
         """
         @see yac_cfinalize_instance
         """
-        yac_cfinalize_instance(self.instance_id)
+        yac_ccleanup_instance(self.instance_id)
 
 
     def def_comp(self, comp_name : str):
@@ -869,8 +874,23 @@ class InterpolationStack:
         yac_cadd_interp_stack_config_creep(self.interp_stack_id,
                                            creep_distance)
 
+    def __del__(self):
+        """
+        @see yac_cfree_interp_stack_config
+        """
+        yac_cfree_interp_stack_config(self.interp_stack_id)
+
 def version():
     """
     see @ref yac_cget_version
     """
     return bytes.decode(yac_cget_version())
+
+cdef void atexit():
+    yac_cfinalize()
+
+if Py_AtExit(atexit) < 0:
+    print(
+        b"WARNING: %s\n",
+        b"could not register yac_cfinalize with Py_AtExit()",
+    )
