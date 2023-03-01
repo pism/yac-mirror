@@ -82,8 +82,8 @@ extern int const YAC_ACTION_GET_FOR_RESTART;
 extern int const YAC_ACTION_PUT_FOR_RESTART;
 extern int const YAC_ACTION_OUT_OF_BOUND;
 
-extern int const YAC_REDUCTION_INSTANT;
-extern int const YAC_REDUCTION_ACCUMULATE;
+extern int const YAC_REDUCTION_TIME_NONE;
+extern int const YAC_REDUCTION_TIME_ACCUMULATE;
 extern int const YAC_REDUCTION_TIME_AVERAGE;
 extern int const YAC_REDUCTION_TIME_MINIMUM;
 extern int const YAC_REDUCTION_TIME_MAXIMUM;
@@ -878,7 +878,7 @@ void yac_cupdate(int field_id);
     @param[in] coupling_timestep time step for the coupling
     @param[in] time_unit unit of coupling_timestep argument
     @param[in] time_reduction type for reducing multiple timesteps
-               @see YAC_REDUCTION_INSTANT etc.
+               @see YAC_REDUCTION_TIME_NONE etc.
     @param[in] interp_stack_config_id id of the interpolation stack config to
                be used
     @param[in] src_lag lag for this couple on the source component
@@ -908,7 +908,7 @@ void yac_cdef_couple_instance(
                timestep unit
     @param[in] time_unit unit of coupling_timestep argument
     @param[in] time_reduction type for reducing multiple timesteps
-               @see YAC_REDUCTION_INSTANT etc.
+               @see YAC_REDUCTION_TIME_NONE etc.
     @param[in] interp_stack_config_id id of the interpolation stack config to
                be used
     @param[in] src_lag lag for this couple on the source component

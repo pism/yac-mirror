@@ -85,7 +85,7 @@ int main(void) {
     yac_interp_stack_config_add_fixed(interp_stack_config, -1.0);
     yac_couple_config_def_couple(
       couple_config, "comp_a", "grid_a", "field_a",
-      "comp_b", "grid_b", "field_b", "1", YAC_REDUCTION_INSTANT,
+      "comp_b", "grid_b", "field_b", "1", YAC_REDUCTION_TIME_NONE,
       interp_stack_config, 0, 0, NULL, 0);
     yac_interp_stack_config_delete(interp_stack_config);
     yac_couple_config_add_component(
@@ -195,8 +195,8 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
   char const * ref_coupling_period[2][5] =
     {{"10","20","30","40","50"},{"50", "60"}};
   enum yac_reduction_type ref_coupling_period_operation[2][5] =
-    {{INSTANT, ACCUMULATE, TIME_AVERAGE, TIME_MINIMUM, TIME_MAXIMUM},
-     {TIME_MAXIMUM, INSTANT}};
+    {{TIME_NONE, TIME_ACCUMULATE, TIME_AVERAGE, TIME_MINIMUM, TIME_MAXIMUM},
+     {TIME_MAXIMUM, TIME_NONE}};
   char const * ref_timestep[2][5][2] =
     {{{"1","10"},{"2","20"},{"3","30"},{"4","40"},{"5","50"}},
      {{"5","50"}, {"6", "60"}}};
@@ -516,7 +516,7 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
     yac_couple_config_def_couple(
       couple_config, "DUMMY", "grid4", "manual_field",
       "ICON-O", "grid2", "manual_field",
-      yac_time_to_ISO("60", YAC_TIME_UNIT_SECOND), INSTANT,
+      yac_time_to_ISO("60", YAC_TIME_UNIT_SECOND), TIME_NONE,
       interp_stack, 0, 0, NULL, 0);
     yac_interp_stack_config_delete(interp_stack);
   } else if (rank == 1) {

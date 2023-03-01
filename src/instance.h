@@ -194,7 +194,7 @@ struct coupling_field * yac_instance_add_field(
  * @param[in] tgt_field_name      field name of the target field
  * @param[in] coupling_period     time step for the coupling
  * @param[in] time_reduction      type for reducing multiple timesteps
-                                  (@see YAC_REDUCTION_INSTANT etc.)
+                                  (@see YAC_REDUCTION_TIME_NONE etc.)
  * @param[in] interp_stack_config interpolation stack config to be used
  * @param[in] src_lag             lag for this couple on the source component
  * @param[in] tgt_lag             lag for this couple on the target component

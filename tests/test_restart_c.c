@@ -138,13 +138,13 @@ static void run_model_config(int icon_to_cube, int cube_to_icon) {
     yac_cdef_couple(
       "icon", "icon", "icon_to_cube",
       "cube", "cube", "icon_to_cube",
-      "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_INSTANT,
+      "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE,
       interp_stack_id, 0, 0, NULL, 1);
   if (cube_to_icon && is_icon)
     yac_cdef_couple(
       "cube", "cube", "cube_to_icon",
       "icon", "icon", "cube_to_icon",
-      "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_INSTANT,
+      "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE,
       interp_stack_id, 0, 0, NULL, 1);
 
   yac_cfree_interp_stack_config(interp_stack_id);

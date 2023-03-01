@@ -102,7 +102,7 @@ int main (void) {
       yac_instance_def_couple(
         instance, src_comp_name, src_grid_name, field_name,
         tgt_comp_name, tgt_grid_name, field_name, coupling_timestep,
-        YAC_REDUCTION_ACCUMULATE, interp_stack_config, 0, 0, NULL,
+        YAC_REDUCTION_TIME_ACCUMULATE, interp_stack_config, 0, 0, NULL,
         mapping_side[src_comp_idx][tgt_comp_idx]);
     }
   }

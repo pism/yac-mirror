@@ -106,7 +106,7 @@ int main (void) {
 
     enum yac_time_unit_type time_unit = C_MILLISECOND;
     int lag = 0;
-    enum yac_reduction_type time_operation = INSTANT;
+    enum yac_reduction_type time_operation = TIME_NONE;
 
     // 60s runtime
     char const * start_date = "1850-01-01T00:00:00";

@@ -84,11 +84,11 @@ int const YAC_ACTION_GET_FOR_CHECKPOINT = GET_FOR_CHECKPOINT;
 int const YAC_ACTION_PUT_FOR_CHECKPOINT = PUT_FOR_CHECKPOINT;
 int const YAC_ACTION_OUT_OF_BOUND       = OUT_OF_BOUND;
 
-int const YAC_REDUCTION_INSTANT      = INSTANT;
-int const YAC_REDUCTION_ACCUMULATE   = ACCUMULATE;
-int const YAC_REDUCTION_TIME_AVERAGE = TIME_AVERAGE;
-int const YAC_REDUCTION_TIME_MINIMUM = TIME_MINIMUM;
-int const YAC_REDUCTION_TIME_MAXIMUM = TIME_MAXIMUM;
+int const YAC_REDUCTION_TIME_NONE       = TIME_NONE;
+int const YAC_REDUCTION_TIME_ACCUMULATE = TIME_ACCUMULATE;
+int const YAC_REDUCTION_TIME_AVERAGE    = TIME_AVERAGE;
+int const YAC_REDUCTION_TIME_MINIMUM    = TIME_MINIMUM;
+int const YAC_REDUCTION_TIME_MAXIMUM    = TIME_MAXIMUM;
 
 int const YAC_TIME_UNIT_MILLISECOND = C_MILLISECOND;
 int const YAC_TIME_UNIT_SECOND = C_SECOND;
@@ -1625,7 +1625,7 @@ static struct interpolation * yac_cput_pre_processing(
      ------------------------------------------------------------------ */
 
   int time_operation = yac_get_event_time_operation(event);
-  if ( time_operation == INSTANT ) {
+  if ( time_operation == TIME_NONE ) {
     *info = MAX((int)COUPLING, *info);
     *send_field_acc_ = NULL;
     return yac_get_coupling_field_put_op_interpolation(cpl_field, put_idx);
@@ -1661,7 +1661,7 @@ static struct interpolation * yac_cput_pre_processing(
   } else {
 
     YAC_ASSERT(
-      (time_operation == ACCUMULATE) ||
+      (time_operation == TIME_ACCUMULATE) ||
       (time_operation == TIME_AVERAGE) ||
       (time_operation == TIME_MINIMUM) ||
       (time_operation == TIME_MAXIMUM),
@@ -1669,7 +1669,7 @@ static struct interpolation * yac_cput_pre_processing(
 
     switch (time_operation) {
       default:
-      case(ACCUMULATE):
+      case(TIME_ACCUMULATE):
       case(TIME_AVERAGE): {
         for (int h = 0; h < collection_size; h++) {
           for (size_t i = 0; i < num_interp_fields; i++) {

@@ -80,7 +80,7 @@ struct event * yac_event_new () {
   event->is_set             = 0;
   event->lag                = 0;
 
-  event->time_operation     = INSTANT;
+  event->time_operation     = TIME_NONE;
 
   ++yac_number_of_events;
 
@@ -136,7 +136,7 @@ void yac_event_add ( struct event * event,
   // operation does not make sense
   if (compareTimeDelta(event->model_time_step, event->coupling_time_step)
       == equal_to) {
-    event->time_operation = INSTANT;
+    event->time_operation = TIME_NONE;
   }
 
   calendarType set_calender = getCalendarType ();
@@ -294,7 +294,7 @@ enum yac_action_type yac_event_check ( struct event * event ) {
         }
       } else {
 
-        action = (event->time_operation == INSTANT)?NONE:REDUCTION;
+        action = (event->time_operation == TIME_NONE)?NONE:REDUCTION;
       }
     }
   }

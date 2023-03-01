@@ -168,11 +168,11 @@ DEF_NAME_TYPE_PAIRS(
 
 DEF_NAME_TYPE_PAIRS(
   time_operations,
-  DEF_NAME_TYPE_PAIR(accumulate, ACCUMULATE),
+  DEF_NAME_TYPE_PAIR(accumulate, TIME_ACCUMULATE),
   DEF_NAME_TYPE_PAIR(average,    TIME_AVERAGE),
   DEF_NAME_TYPE_PAIR(minimum,    TIME_MINIMUM),
   DEF_NAME_TYPE_PAIR(maximum,    TIME_MAXIMUM),
-  DEF_NAME_TYPE_PAIR(none,       INSTANT));
+  DEF_NAME_TYPE_PAIR(none,       TIME_NONE));
 
 DEF_NAME_TYPE_PAIRS(
   calendar_types,
@@ -1027,7 +1027,7 @@ static void yaml_parse_couple(
     .field_names = NULL,
     .num_field_names = 0,
     .coupling_period = NULL,
-    .time_reduction = INSTANT,
+    .time_reduction = TIME_NONE,
     .interp_stack = yac_interp_stack_config_new(),
     .src.lag = 0,
     .tgt.lag = 0,

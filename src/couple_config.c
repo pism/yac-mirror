@@ -2120,8 +2120,8 @@ void yac_couple_config_def_couple(
   YAC_ASSERT(coupling_period && coupling_period[0] != '\0',
     "ERROR(yac_couple_config_def_couple): invalid parameter: coupling_period");
   YAC_ASSERT(
-    (time_reduction == INSTANT) ||
-    (time_reduction == ACCUMULATE) ||
+    (time_reduction == TIME_NONE) ||
+    (time_reduction == TIME_ACCUMULATE) ||
     (time_reduction == TIME_AVERAGE) ||
     (time_reduction == TIME_MINIMUM) ||
     (time_reduction == TIME_MAXIMUM),

@@ -1226,7 +1226,7 @@
         char const * field_name        = "sea_surface_temperature";
         char const * coupling_timestep = "PT15M";
         int time_unit                  = YAC_TIME_UNIT_ISO_FORMAT;
-        int time_reduction             = YAC_REDUCTION_INSTANT;
+        int time_reduction             = YAC_REDUCTION_TIME_NONE;
         int src_lag                    = 0;
         int tgt_lag                    = 0;
         char const * weight_file       = NULL;
@@ -1257,7 +1257,7 @@
         field_name     = 'sea_surface_temperature'
         time_unit      = YAC_TIME_UNIT_ISO_FORMAT
         timestep       = 'PT15M'
-        time_reduction = YAC_REDUCTION_INSTANT
+        time_reduction = YAC_REDUCTION_TIME_NONE
 
         CALL yac_fdef_couple (                      &
           src_comp_name, src_grid_name, field_name, &

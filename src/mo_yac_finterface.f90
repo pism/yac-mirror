@@ -151,11 +151,11 @@ module mo_yac_finterface
   !----------------------------------------------------------------------
 
   enum, bind(c)
-   enumerator :: YAC_REDUCTION_INSTANT      = 0
-   enumerator :: YAC_REDUCTION_ACCUMULATE   = 1
-   enumerator :: YAC_REDUCTION_TIME_AVERAGE = 2
-   enumerator :: YAC_REDUCTION_TIME_MINIMUM = 3
-   enumerator :: YAC_REDUCTION_TIME_MAXIMUM = 4
+   enumerator :: YAC_REDUCTION_TIME_NONE       = 0
+   enumerator :: YAC_REDUCTION_TIME_ACCUMULATE = 1
+   enumerator :: YAC_REDUCTION_TIME_AVERAGE    = 2
+   enumerator :: YAC_REDUCTION_TIME_MINIMUM    = 3
+   enumerator :: YAC_REDUCTION_TIME_MAXIMUM    = 4
   end enum
 
   !----------------------------------------------------------------------

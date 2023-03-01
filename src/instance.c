@@ -155,7 +155,7 @@ static struct field_config_event_data {
   {.timestep = NULL,
    .coupling_period = NULL,
    .timelag = 0,
-   .reduction_operation = INSTANT,
+   .reduction_operation = TIME_NONE,
    .start_datetime = NULL,
    .end_datetime = NULL};
 
@@ -400,7 +400,7 @@ struct field_config_event_data get_event_data(
       yac_couple_config_get_source_lag(
         couple_config, couple_idx, field_couple_idx);
   }else{
-    reduction_operation = INSTANT;
+    reduction_operation = TIME_NONE;
     timestep =
       yac_couple_config_get_target_timestep(
         couple_config, couple_idx, field_couple_idx);

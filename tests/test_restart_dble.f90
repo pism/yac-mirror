@@ -210,14 +210,14 @@ CONTAINS
       CALL yac_fdef_couple( &
         'icon', 'icon', 'icon_to_cube', &
         'cube', 'cube', 'icon_to_cube', &
-        '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_INSTANT, &
+        '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
         interp_stack_id)
     END IF
     IF (cube_to_icon .AND. is_icon) THEN
       CALL yac_fdef_couple( &
         'cube', 'cube', 'cube_to_icon', &
         'icon', 'icon', 'cube_to_icon', &
-        '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_INSTANT, &
+        '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
         interp_stack_id)
     END IF
 

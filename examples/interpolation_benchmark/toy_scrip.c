@@ -244,7 +244,7 @@ int main (int argc, char *argv[]) {
           field_name,                    // tgt_field_name
           "10",                          // coupling period
           YAC_TIME_UNIT_SECOND,          // time unit
-          YAC_REDUCTION_ACCUMULATE,      // time reduction operation
+          YAC_REDUCTION_TIME_ACCUMULATE, // time reduction operation
           interp_stacks[interp_type].id, // interpolation stack id
           0, 0,                          // source and target lag
           exp_config.write_weights?

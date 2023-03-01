@@ -37,7 +37,8 @@
    \ref YAC_ACTION_GET_FOR_RESTART, \ref YAC_ACTION_PUT_FOR_RESTART,
    and \ref YAC_ACTION_OUT_OF_BOUND)
 - adds constants for time operation types to interface
-  (\ref YAC_REDUCTION_INSTANT, \ref YAC_REDUCTION_ACCUMULATE,
+  (\ref YAC_REDUCTION_TIME_NONE "YAC_REDUCTION_INSTANT",
+   \ref YAC_REDUCTION_TIME_ACCUMULATE "YAC_REDUCTION_ACCUMULATE",
    and \ref YAC_REDUCTION_TIME_AVERAGE)
 - adds check to YAC initialisation, which check whether all
   components in a run have been compiled with the same YAC

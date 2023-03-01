@@ -73,11 +73,11 @@ enum yac_time_unit_type {
 };
 
 enum yac_reduction_type {
-  INSTANT      = 0,
-  ACCUMULATE   = 1,
-  TIME_AVERAGE = 2,
-  TIME_MINIMUM = 3,
-  TIME_MAXIMUM = 4,
+  TIME_NONE       = 0,
+  TIME_ACCUMULATE = 1,
+  TIME_AVERAGE    = 2,
+  TIME_MINIMUM    = 3,
+  TIME_MAXIMUM    = 4,
 };
 
 struct yac_couple_config;
