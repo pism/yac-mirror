@@ -209,23 +209,23 @@ PROGRAM main
   INTEGER                         :: grid_id, out_id, in_id
 
   LOGICAL                         :: is_dummy
-  real(wp), PARAMETER     :: YAC_RAD = 0.017453292519943 ! M_PI / 180.0
-  real(wp)                :: regional_coord_x(21)
-  real(wp)                :: regional_coord_y(21)
+  REAL(wp), PARAMETER             :: YAC_RAD = 0.017453292519943 ! M_PI / 180.0
+  REAL(wp)                        :: regional_coord_x(21)
+  REAL(wp)                        :: regional_coord_y(21)
 
   TYPE(grid_data)                 :: comp_grid_data(2)
   TYPE(intra_comp_yac_info)       :: yac_intra_infos(2)
   TYPE(comp_pair_yac_info)        :: yac_comp_pair_infos(3)
 
-  real(wp), ALLOCATABLE   :: out_field_data(:,:,:)
-  real(wp), ALLOCATABLE   :: in_field_data(:,:)
-  real(wp), ALLOCATABLE   :: regional_data(:,:)
+  REAL(wp), ALLOCATABLE           :: out_field_data(:,:,:)
+  REAL(wp), ALLOCATABLE           :: in_field_data(:,:)
+  REAL(wp), ALLOCATABLE           :: regional_data(:,:)
 
   INTEGER, PARAMETER              :: collection_size = 4
   INTEGER                         :: temp_collection_size
 
   TYPE field_data
-    real(wp), ALLOCATABLE :: data(:,:,:)
+    REAL(wp), ALLOCATABLE :: data(:,:,:)
   END TYPE field_data
 
   TYPE(field_data) :: out_field(2)
@@ -233,7 +233,7 @@ PROGRAM main
 
   ! Function declarations
 
-  real(wp)          :: test_harmonic
+  REAL(wp)          :: test_harmonic
   TYPE(intra_comp_yac_info) :: setup_intra_comp_yac
   TYPE(comp_pair_yac_info)  :: setup_comp_pair_yac
 
