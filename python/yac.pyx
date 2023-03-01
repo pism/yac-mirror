@@ -535,24 +535,27 @@ class YAC:
         """
         @see yac_cget_component_metadata
         """
-        return bytes(yac_cget_component_metadata_instance(self.instance_id,
-                                                          comp_name.encode())).decode('UTF-8')
+        cdef const char* metadata = yac_cget_component_metadata_instance(self.instance_id,
+                                                                         comp_name.encode())
+        return bytes(metadata).decode('UTF-8') if metadata != NULL else None
 
     def get_grid_metadata(self, grid_name : str):
         """
         @see yac_cget_grid_metadata
         """
-        return bytes(yac_cget_grid_metadata_instance(self.instance_id,
-                                                     grid_name.encode())).decode('UTF-8')
+        cdef const char* metadata = yac_cget_grid_metadata_instance(self.instance_id,
+                                                                    grid_name.encode())
+        return bytes(metadata).decode('UTF-8') if metadata != NULL else None
 
     def get_field_metadata(self, comp_name : str, grid_name : str, field_name :str):
         """
         @see yac_cget_field_metadata
         """
-        return bytes(yac_cget_field_metadata_instance(self.instance_id,
-                                                      comp_name.encode(),
-                                                      grid_name.encode(),
-                                                      field_name.encode())).decode('UTF-8')
+        cdef const char* metadata = yac_cget_field_metadata_instance(self.instance_id,
+                                                                     comp_name.encode(),
+                                                                     grid_name.encode(),
+                                                                     field_name.encode())
+        return bytes(metadata).decode('UTF-8') if metadata != NULL else None
 
     def get_comps_comm(self, comp_names):
         """
