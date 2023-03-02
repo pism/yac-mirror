@@ -346,6 +346,7 @@ void check_mpi_initialised(char const * routine_name) {
 
 void yac_cmpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
   MPI_Comm * group_comms) {
+  check_mpi_initialised("yac_cmpi_handshake");
   yac_mpi_handshake(comm, n, group_names, group_comms);
 }
 
