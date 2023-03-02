@@ -855,16 +855,14 @@ module mo_yac_finterface
 
   interface yac_fset_mask
 
-     subroutine yac_fset_imask ( is_valid,   &
-                                 points_id )
+     subroutine yac_fset_imask ( is_valid, points_id )
 
        integer, intent(in)  :: is_valid(*)  !< [IN]  mask array
        integer, intent(in)  :: points_id    !< [IN]  associated points id
 
      end subroutine yac_fset_imask
 
-     subroutine yac_fset_lmask ( is_valid,   &
-                                 points_id )
+     subroutine yac_fset_lmask ( is_valid, points_id )
 
        logical, intent(in)  :: is_valid(*)  !< [IN]  mask array
        integer, intent(in)  :: points_id    !< [IN]  associated points id
@@ -1027,8 +1025,9 @@ module mo_yac_finterface
        integer, intent (in)          :: nbr_pointsets   !< [IN] number of point sets
        integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
        real, intent (in)             :: send_field(nbr_hor_points, &
-         &                                         nbr_pointsets, &
-         &                                         collection_size) !< [IN] returned field
+                                                   nbr_pointsets,  &
+                                                   collection_size)
+                                                        !< [IN] returned field
        integer, intent (out)         :: info            !< [OUT] returned info argument
        integer, intent (out)         :: ierror          !< [OUT] returned error handler
 
@@ -1063,7 +1062,8 @@ module mo_yac_finterface
        integer, intent (in)          :: field_id        !< [IN] field identifier
        integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
        integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
-       real, intent (in)             :: send_field(nbr_hor_points, collection_size) !< [IN] returned field
+       real, intent (in)             :: send_field(nbr_hor_points, collection_size)
+                                                        !< [IN] returned field
        integer, intent (out)         :: info            !< [OUT] returned info argument
        integer, intent (out)         :: ierror          !< [OUT] returned error handler
 
@@ -1117,8 +1117,8 @@ module mo_yac_finterface
        integer, intent (in)          :: field_id        !< [IN] field identifier
        integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
        integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
-       double precision, intent (in) :: send_field(nbr_hor_points, collection_size) !< [IN] returned
-                                                                                                               !! field
+       double precision, intent (in) :: send_field(nbr_hor_points, collection_size)
+                                                        !< [IN] returned field
        integer, intent (out)         :: info            !< [OUT] returned info argument
        integer, intent (out)         :: ierror          !< [OUT] returned error handler
 
@@ -1177,8 +1177,7 @@ module mo_yac_finterface
        integer, intent (in)  :: nbr_hor_points  !< [IN] number of horizontal points
        integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
        double precision, intent (inout) :: &
-          recv_field(nbr_hor_points, collection_size) !< [INOUT] returned
-                                                                                                                      !! field
+          recv_field(nbr_hor_points, collection_size) !< [INOUT] returned field
        integer, intent (out) :: info            !< [OUT] returned info
        integer, intent (out) :: ierror          !< [OUT] returned error handler
 
