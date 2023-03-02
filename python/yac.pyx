@@ -297,7 +297,7 @@ class Reduction(Enum):
     """
     Reduction type for the definition of interpolations
 
-    Refers to @ref YAC_REDUCTION_INSTANT, @ref YAC_REDUCTION_ACCUMULATE etc.
+    Refers to @ref YAC_REDUCTION_TIME_NONE, @ref YAC_REDUCTION_TIME_ACCUMULATE etc.
     """
     TIME_NONE = _REDUCTION_TIME_NONE
     TIME_ACCUMULATE = _REDUCTION_TIME_ACCUMULATE
@@ -340,7 +340,7 @@ class AverageReductionType(Enum):
     """
     Reduction type for average interpolation
 
-    Refers to @ref YAC_AVG, @ref YAC_DIST and @ref YAC_BARY
+    Refers to @ref YAC_AVG_ARITHMETIC, @ref YAC_AVG_DIST and @ref YAC_AVG_BARY
     """
     AVG_ARITHMETIC = _AVG_ARITHMETIC
     AVG_DIST = _AVG_DIST
