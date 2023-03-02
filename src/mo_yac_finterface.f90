@@ -65,8 +65,8 @@
 !> \example test_restart_dble.f90
 !! Fortran version of \ref test_restart_c.c
 
-!> \example test_init_group.f90
-!! Fortran version of \ref test_init_group_c.c
+!> \example test_mpi_handshake.f90
+!! Fortran version of \ref test_mpi_handshake_c.c
 
 #ifdef HAVE_CONFIG_H
 ! Get the definition of the 'YAC_MPI_FINT_FC_KIND' macro.
@@ -223,6 +223,16 @@ module mo_yac_finterface
   !!
   !----------------------------------------------------------------------
 
+  interface yac_fmpi_handshake
+     function yac_fmpi_handshake ( comm, n, group_names ) &
+          result(group_comms)
+       integer, intent(in) :: comm
+       integer, intent(in) :: n
+       character(len=*), intent(in) :: group_names(n)
+       integer :: group_comms(n)
+     end function yac_fmpi_handshake
+  end interface yac_fmpi_handshake
+
   !> \example test_init_final.f90
   !! This contains an example on how to use yac_finit and yac_ffinalize.
 
@@ -243,14 +253,6 @@ module mo_yac_finterface
 
      end subroutine yac_finit_comm
 
-     subroutine yac_finit_comm_group ( world_comm,      &
-                                       group_name )
-
-       integer, intent(in)          :: world_comm      !< [IN] MPI world comm
-       character(len=*), intent(in) :: group_name      !< [IN] group name
-
-     end subroutine yac_finit_comm_group
-
      subroutine yac_finit_comm_instance ( world_comm,      &
                                           yac_instance_id )
 
@@ -258,16 +260,6 @@ module mo_yac_finterface
        integer, intent(out)         :: yac_instance_id !< [OUT] returned handle to the YAC instance
 
      end subroutine yac_finit_comm_instance
-
-     subroutine yac_finit_comm_group_instance ( world_comm,      &
-                                                group_name,      &
-                                                yac_instance_id )
-
-       integer, intent(in)          :: world_comm      !< [IN] MPI world comm
-       character(len=*), intent(in) :: group_name      !< [IN] group name
-       integer, intent(out)         :: yac_instance_id !< [OUT] returned handle to the YAC instance
-
-     end subroutine yac_finit_comm_group_instance
 
   end interface yac_finit_comm
 
@@ -277,38 +269,13 @@ module mo_yac_finterface
 
      end subroutine yac_finit
 
-     subroutine yac_finit_group ( group_name )
-
-       character(len=*), intent(in) :: group_name      !< [IN] group name
-
-     end subroutine yac_finit_group
-
      subroutine yac_finit_instance ( yac_instance_id)
 
        integer, intent(out)         :: yac_instance_id !< [OUT] returned handle to the YAC instance
 
      end subroutine yac_finit_instance
 
-     subroutine yac_finit_group_instance ( group_name,      &
-                                           yac_instance_id)
-
-       character(len=*), intent(in) :: group_name      !< [IN] group name
-       integer, intent(out)         :: yac_instance_id !< [OUT] returned handle to the YAC instance
-
-     end subroutine yac_finit_group_instance
-
   end interface yac_finit
-
-  interface yac_finit_dummy
-     subroutine yac_finit_dummy ()
-     end subroutine yac_finit_dummy
-
-     subroutine yac_finit_comm_dummy ( world_comm )
-
-       integer, intent(in) :: world_comm !< [IN] MPI world comm
-
-     end subroutine yac_finit_comm_dummy
-  end interface yac_finit_dummy
 
   !----------------------------------------------------------------------
   !>
@@ -1431,30 +1398,6 @@ module mo_yac_finterface
      end subroutine yac_fget_comp_comm
 
   end interface
-
-  !----------------------------------------------------------------------
-  !>
-  !!   Fortran interface for getting back a process group MPI communicator
-  !!
-  !----------------------------------------------------------------------
-
-  interface yac_fget_groupcomm
-
-     subroutine yac_fget_groupcomm ( group_communicator )
-
-       integer, intent (out) :: group_communicator !< [OUT] process group MPI communicator
-
-     end subroutine yac_fget_groupcomm
-
-     subroutine yac_fget_groupcomm_instance ( yac_instance_id, &
-                                              group_communicator )
-
-       integer, intent(in)   :: yac_instance_id    !< [IN] handle to the YAC instance
-       integer, intent (out) :: group_communicator !< [OUT] process group MPI communicator
-
-     end subroutine yac_fget_groupcomm_instance
-
-  end interface yac_fget_groupcomm
 
   !----------------------------------------------------------------------
   !>

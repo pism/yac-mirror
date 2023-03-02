@@ -77,12 +77,12 @@
 
 - adds new YAC initialisation interface that allows an early splitting of
   of the MPI_COMM_WORLD before the definition of components
-  (\ref yac_cinit_group, \ref yac_cinit_group_instance,
-   \ref yac_cinit_comm_group, \ref yac_cinit_comm_group_instance,
-   \ref yac_cget_groupcomm, \ref yac_cget_groupcomm_instance,
-   \ref yac_finit_group, \ref yac_finit_group_instance,
-   \ref yac_finit_comm_group, \ref yac_finit_comm_group_instance,
-   \ref yac_fget_groupcomm, and \ref yac_fget_groupcomm_instance)
+  (yac_cinit_group, yac_cinit_group_instance,
+   yac_cinit_comm_group, yac_cinit_comm_group_instance,
+   yac_cget_groupcomm, yac_cget_groupcomm_instance,
+   yac_finit_group, yac_finit_group_instance,
+   yac_finit_comm_group, yac_finit_comm_group_instance,
+   yac_fget_groupcomm, and yac_fget_groupcomm_instance)
 - adds new query routines for coupling configuration
   (yac_get_transients_count, yac_get_transient_ids,
    yac_is_transient_source, yac_is_transient_target,
@@ -128,8 +128,8 @@
 
 - rework of internal handling of coupling configurations
 - new dummy initialisation routines for YAC
-  (\ref yac_cinit_dummy, \ref yac_cinit_comm_dummy,
-   \ref yac_finit_dummy, and \ref yac_finit_comm_dummy)
+  (yac_cinit_dummy, yac_cinit_comm_dummy,
+   yac_finit_dummy, and yac_finit_comm_dummy)
 - additional documentation on \ref yinstance
 - automatic unit tests by gitlab CI
 - automatic test coverage report by gitlab CI

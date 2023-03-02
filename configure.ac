@@ -829,8 +829,8 @@ AC_CONFIG_FILES([
         tests/test_group_comm.sh
         tests/test_init_comm_final.sh
         tests/test_init_final.sh
-        tests/test_init_group.sh
-        tests/test_init_group_c.sh
+        tests/test_mpi_handshake.sh
+        tests/test_mpi_handshake_c.sh
         tests/test_instance_parallel1.sh
         tests/test_instance_parallel2.sh
         tests/test_instance_parallel3.sh

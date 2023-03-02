@@ -344,9 +344,24 @@ void check_mpi_initialised(char const * routine_name) {
     "MPI_Init or MPI_Init_thread)", routine_name);
 }
 
-static int yac_init(MPI_Comm comm, const char * group_name) {
+void yac_cmpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
+  MPI_Comm * group_comms) {
+  yac_mpi_handshake(comm, n, group_names, group_comms);
+}
 
-  check_mpi_initialised("yac_cinit_comm_group_instance");
+void yac_cmpi_handshake_f2c(MPI_Fint comm, int n, char const** group_names,
+  MPI_Fint * group_comms) {
+  MPI_Comm comm_c = MPI_Comm_f2c(comm);
+  MPI_Comm * group_comms_c = xmalloc(n*sizeof(*group_comms_c));
+  yac_mpi_handshake(comm_c, n, group_names, group_comms_c);
+  for(int i = 0; i<n; ++i)
+    group_comms[i] = MPI_Comm_c2f(group_comms_c[i]);
+  free(group_comms_c);
+}
+
+static int yac_init(MPI_Comm comm) {
+
+  check_mpi_initialised("yac_init");
   yac_yaxt_init(comm);
   yac_check_version(comm);
 
@@ -357,64 +372,19 @@ static int yac_init(MPI_Comm comm, const char * group_name) {
   yac_instance_count++;
   return
     yac_pointer_to_unique_id(
-      yac_instance_new(comm, group_name));
-}
-
-void yac_cinit_comm_group_instance (
-  MPI_Comm comm,
-  const char * group_name, int * yac_instance_id) {
-
-  check_mpi_initialised("yac_cinit_comm_group_instance");
-
-  int comm_rank;
-  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
-
-  *yac_instance_id = yac_init(comm, group_name);
-}
-
-void yac_cinit_comm_group_instance_f2c (
-  MPI_Fint comm,
-  char const * group_name, int * yac_instance_id) {
-
-  check_mpi_initialised("yac_cinit_comm_group_instance_f2c");
-  yac_cinit_comm_group_instance(MPI_Comm_f2c(comm), group_name,
-    yac_instance_id);
+      yac_instance_new(comm));
 }
 
 void yac_cinit_comm_instance (
-  MPI_Comm comm,
-  int * yac_instance_id) {
+  MPI_Comm comm, int * yac_instance_id) {
 
-  check_mpi_initialised("yac_cinit_comm_instance");
-  yac_cinit_comm_group_instance (comm, NULL, yac_instance_id);
+  *yac_instance_id = yac_init(comm);
 }
 
 void yac_cinit_comm_instance_f2c (
-  MPI_Fint comm,
-  int * yac_instance_id) {
+  MPI_Fint comm, int * yac_instance_id) {
 
-  check_mpi_initialised("yac_cinit_comm_instance_f2c");
-  yac_cinit_comm_group_instance(MPI_Comm_f2c(comm), NULL, yac_instance_id);
-}
-
-void yac_cinit_comm_group ( MPI_Comm comm,
-                            const char * group_name ) {
-
-  YAC_ASSERT(
-    default_instance_id == INT_MAX,
-    "ERROR(yac_cinit_comm_group): default yac instance already defined")
-
-  check_mpi_initialised("yac_cinit_comm_group");
-  yac_cinit_comm_group_instance(comm, group_name, &default_instance_id);
-}
-
-void yac_cinit_comm_group_f2c ( MPI_Fint comm_f,
-                                const char * group_name ) {
-
-  check_mpi_initialised("yac_cinit_comm_group_f2c");
-  yac_cinit_comm_group(MPI_Comm_f2c(comm_f), group_name);
-
-  return;
+  yac_cinit_comm_instance(MPI_Comm_f2c(comm), yac_instance_id);
 }
 
 void yac_cinit_comm ( MPI_Comm comm ) {
@@ -423,24 +393,12 @@ void yac_cinit_comm ( MPI_Comm comm ) {
     default_instance_id == INT_MAX,
     "ERROR(yac_cinit_comm): default yac instance already defined")
 
-  check_mpi_initialised("yac_cinit_comm");
-  yac_cinit_comm_group_instance(comm, NULL, &default_instance_id);
+  yac_cinit_comm_instance(comm, &default_instance_id);
 }
 
 void yac_cinit_comm_f2c ( MPI_Fint comm_f ) {
 
-  check_mpi_initialised("yac_cinit_comm_f2c");
   yac_cinit_comm(MPI_Comm_f2c(comm_f));
-
-  return;
-}
-
-void yac_cinit_group_instance(
-  const char * group_name, int * yac_instance_id) {
-
-  // we have to initalise MPI here in order to be able to use MPI_COMM_WORLD
-  yac_mpi_init();
-  yac_cinit_comm_group_instance(MPI_COMM_WORLD, group_name, yac_instance_id);
 }
 
 void yac_cinit_instance(
@@ -448,44 +406,19 @@ void yac_cinit_instance(
 
   // we have to initalise MPI here in order to be able to use MPI_COMM_WORLD
   yac_mpi_init();
-  yac_cinit_comm_group_instance(MPI_COMM_WORLD, NULL, yac_instance_id);
-}
-
-void yac_cinit_group ( const char * group_name ) {
-
-  // we have to initalise MPI here in order to be able to use MPI_COMM_WORLD
-  yac_mpi_init();
-  yac_cinit_comm_group(MPI_COMM_WORLD, group_name);
+  MPI_Comm yac_comm;
+  const char* group_name = "yac";
+  yac_cmpi_handshake(MPI_COMM_WORLD, 1, &group_name, &yac_comm);
+  yac_cinit_comm_instance(yac_comm, yac_instance_id);
+  // TODO: are we responsible for freeing yac_comm?!
 }
 
 void yac_cinit ( void ) {
+  YAC_ASSERT(
+    default_instance_id == INT_MAX,
+    "ERROR(yac_cinit_comm): default yac instance already defined")
 
-  // we have to initalise MPI here in order to be able to use MPI_COMM_WORLD
-  yac_mpi_init();
-  yac_cinit_comm_group(MPI_COMM_WORLD, NULL);
-}
-
-void yac_cinit_comm_dummy ( MPI_Comm comm ) {
-
-  check_mpi_initialised("yac_cinit_comm_dummy");
-
-  yac_yaxt_init(comm);
-  yac_check_version(comm);
-
-  yac_instance_dummy_new(comm);
-}
-
-void yac_cinit_comm_dummy_f2c ( MPI_Fint comm_f ) {
-
-  check_mpi_initialised("yac_cinit_comm_dummy_f2c");
-  yac_cinit_comm_dummy(MPI_Comm_f2c(comm_f));
-}
-
-void yac_cinit_dummy( void ) {
-
-  // we have to initalise MPI here in order to be able to use MPI_COMM_WORLD
-  yac_mpi_init();
-  yac_cinit_comm_dummy(MPI_COMM_WORLD);
+  yac_cinit_instance(&default_instance_id);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -635,40 +568,6 @@ char * yac_cget_end_datetime ( void ) {
 
 char * yac_cget_version ( void ) {
   return yac_version;
-}
-
-/* ---------------------------------------------------------------------- */
-
-void yac_cget_groupcomm_instance(int yac_instance_id, MPI_Comm * group_comm) {
-
-  *group_comm =
-    yac_instance_get_group_comm(
-      yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"));
-}
-
-void yac_cget_groupcomm(MPI_Comm * group_comm) {
-
-  check_default_instance_id("yac_cget_group_comm");
-  yac_cget_groupcomm_instance(default_instance_id, group_comm);
-}
-
-/* internal routine to serve the Fortran interface */
-
-void yac_cget_groupcomm_instance_c2f(int yac_instance_id,
-                                     MPI_Fint *group_comm_f) {
-
-  MPI_Comm group_comm;
-  yac_cget_groupcomm_instance(yac_instance_id, &group_comm);
-
-  *group_comm_f = MPI_Comm_c2f(group_comm);
-}
-
-void yac_cget_groupcomm_c2f(MPI_Fint *group_comm_f) {
-
-  MPI_Comm group_comm;
-  yac_cget_groupcomm(&group_comm);
-
-  *group_comm_f = MPI_Comm_c2f(group_comm);
 }
 
 /* ---------------------------------------------------------------------- */

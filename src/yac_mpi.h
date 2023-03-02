@@ -144,6 +144,8 @@ int yac_mpi_is_initialised();
 void yac_mpi_init();
 void yac_mpi_cleanup();
 void yac_mpi_finalize();
+void yac_mpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
+  MPI_Comm * group_comms);
 
 #endif // YAC_MPI_H
 

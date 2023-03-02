@@ -74,7 +74,7 @@ int main (void) {
   }
 
   struct yac_instance * instance =
-    yac_instance_new(MPI_COMM_WORLD, NULL);
+    yac_instance_new(MPI_COMM_WORLD);
 
   // generate coupling configuration
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);

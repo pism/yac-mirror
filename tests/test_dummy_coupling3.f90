@@ -165,7 +165,8 @@ PROGRAM main
                                 yac_fread_config_yaml,      &
                                 yac_fdef_calendar,          &
                                 YAC_PROLEPTIC_GREGORIAN,    &
-                                YAC_MAX_CHARLEN
+                                YAC_MAX_CHARLEN,            &
+                                yac_fmpi_handshake
 
   USE yaxt
 
@@ -223,6 +224,8 @@ PROGRAM main
 
   INTEGER, PARAMETER              :: collection_size = 4
   INTEGER                         :: temp_collection_size
+  INTEGER                         :: dummy_int(0)
+  CHARACTER(len=0)                :: dummy_char(0)
 
   TYPE field_data
     REAL(wp), ALLOCATABLE :: data(:,:,:)
@@ -255,8 +258,7 @@ PROGRAM main
   ! respective dummy initilialisation and finalise routines
   IF (global_rank > 7) THEN
 
-    CALL yac_finit_dummy()
-    CALL yac_ffinalize()
+    dummy_int = yac_fmpi_handshake(MPI_COMM_WORLD, 0, dummy_char)
     CALL xt_finalize()
     CALL MPI_Finalize(ierror)
     CALL stop_test

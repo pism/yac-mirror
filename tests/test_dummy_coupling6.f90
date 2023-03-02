@@ -67,6 +67,8 @@ PROGRAM main
   ! M_PI / 180
   REAL(wp), PARAMETER :: YAC_RAD = 0.017453292519943295769_wp
   INTEGER :: rank, ierror
+  CHARACTER(len=0) :: empty(0)
+  INTEGER :: empty_i(0)
 
   ! ===================================================================
 
@@ -78,8 +80,7 @@ PROGRAM main
 
   SELECT CASE (rank)
     CASE (0)
-      CALL yac_finit_comm_dummy(MPI_COMM_WORLD)
-      CALL yac_ffinalize()
+       empty_i = yac_fmpi_handshake(MPI_COMM_WORLD, 0, empty)
     CASE (1)
       CALL run_comp_a()
     CASE (2)

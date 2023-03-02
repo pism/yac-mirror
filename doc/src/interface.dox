@@ -13,8 +13,6 @@
       <ul style="margin:0px">
         <li>\ref yac_cinit
         <li>\ref yac_cinit_instance
-        <li>\ref yac_cinit_group
-        <li>\ref yac_cinit_group_instance
     <td style="vertical-align:top;width:50%">
       <ul style="margin:0px">
         <li>\ref yac_finit "yac_finit (*)"
@@ -22,20 +20,10 @@
     <td style="vertical-align:top;width:50%">
       <ul style="margin:0px">
         <li>\ref yac_cinit_comm
-        <li>\ref yac_cinit_comm_group
         <li>\ref yac_cinit_comm_instance
-        <li>\ref yac_cinit_comm_group_instance
     <td style="vertical-align:top;width:50%">
       <ul style="margin:0px">
         <li>\ref yac_finit_comm "yac_finit_comm (*)"
-  <tr>
-    <td style="vertical-align:top;width:50%">
-      <ul style="margin:0px">
-        <li>\ref yac_cinit_dummy
-        <li>\ref yac_cinit_comm_dummy
-    <td style="vertical-align:top;width:50%">
-      <ul style="margin:0px">
-        <li>\ref yac_finit_dummy "yac_finit_dummy (*)"
   <tr>
     <td style="vertical-align:top;width:50%">
       <ul style="margin:0px">
@@ -43,7 +31,7 @@
         <li>\ref yac_cget_groupcomm_instance
     <td style="vertical-align:top;width:50%">
       <ul style="margin:0px">
-        <li>\ref yac_fget_groupcomm "yac_fget_groupcomm (*)"
+        <li>yac_fget_groupcomm "yac_fget_groupcomm (*)"
   <tr>
     <td style="vertical-align:top;width:50%">
       <ul style="margin:0px">
@@ -474,18 +462,15 @@
       \anchor phase_init_init_group
       \code{.c}
         MPI_Comm world_comm     = MPI_COMM_WORLD;
-        char const * group_name = "ICON"
 
-        yac_cinit_comm_group ( world_comm, group_name );
+        yac_cinit_comm ( world_comm );
       \endcode
     <td style="vertical-align:top;width:50%">
       \code{.f90}
         INTEGER                        :: world_comm
-        CHARACTER(LEN=YAC_MAX_CHARLEN) :: group_name
         ...
         world_comm    = MPI_COMM_WORLD
-        yaml_filename = "ICON"
-        CALL yac_finit_comm_group ( world_comm, group_name );
+        CALL yac_finit_comm_group ( world_comm );
       \endcode
   <tr>
     <td colspan="2" style="padding-top:10px;padding-bottom:10px">

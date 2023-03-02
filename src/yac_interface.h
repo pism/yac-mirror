@@ -154,7 +154,7 @@ extern int const YAC_SPMAP_DIST;
  * of a coupled configuration with a grid redefiniton.
  */
 
-/** \example test_init_group_c.c
+/** \example test_mpi_handshake_c.c
  */
 
 /* -----------------------------------------------------------------------------
@@ -162,55 +162,41 @@ extern int const YAC_SPMAP_DIST;
     C and Fortran description of the user API
 
    ----------------------------------------------------------------------------- */
+/** MPI Handshake (see TODO: add reference)
+
+    Splitts the communicator into group communicators where each
+    process can be part of any group.  This function can also be used
+    if a process in MPI_COMM_WORLD wish not to initialise yac.
+
+    @param[in] comm
+    @param[in] n
+    @param[in] group_names
+    @param[out] group_comms
+ */
+
+void yac_cmpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
+  MPI_Comm * group_comms);
 
 /** Elementary initialisation of the whole system
 
      @remark this call initialises the default YAC instance
-     @remark this call is collective for all processes in MPI_COMM_WORLD
-     @remark In case a process in MPI_COMM_WORLD does not wish to initialise
-             YAC, it can call \ref yac_cinit_dummy instead.
+     @remark This call executes a MPI handshake (see: TODO) on
+     MPI_COMM_WORLD with the group name "yac" and uses the created communicator
+     for the initialization. If you dont want to execute a MPI Handshake on
+     MPI_COMM_WORLD you can call yac_cinit_comm with MPI_COMM_WORLD directly.
 */
     void yac_cinit (void);
 
 /** Elementary initialisation of the whole system
 
-     @param[in] group_name      name of a group of processes
-                                (NULL is a valid argument)
-     @remark this call initialises the default YAC instance
-     @remark this call is collective for all processes in MPI_COMM_WORLD
-     @remark In case a process in MPI_COMM_WORLD does not wish to initialise
-             YAC, it can call \ref yac_cinit_dummy instead.
-     @remark YAC will generate a communicator for all processes in comm that
-             provid the same non-NULL group name. This communicator can be
-             retrieved by \ref yac_cget_groupcomm.
-*/
-    void yac_cinit_group ( const char * group_name );
-
-/** Elementary initialisation of the whole system
-
      @param[out] yac_instance_id id of the YAC instance initialised by
                                  this call
-     @remark this call is collective for all processes in MPI_COMM_WORLD
-     @remark In case a process in MPI_COMM_WORLD does not wish to initialise
-             YAC, it can call \ref yac_cinit_dummy instead.
+     @remark This call executes a MPI handshake (see: TODO) on
+     MPI_COMM_WORLD with the group name "yac" and uses the created communicator
+     for the initialization. If you dont want to execute a MPI Handshake on
+     MPI_COMM_WORLD you can call yac_cinit_comm_instance with MPI_COMM_WORLD directly.
 */
     void yac_cinit_instance ( int * yac_instance_id );
-
-/** Elementary initialisation of the whole system
-
-     @param[in]  group_name      name of a group of processes
-                                 (NULL is a valid argument)
-     @param[out] yac_instance_id id of the YAC instance initialised by
-                                 this call
-     @remark this call is collective for all processes in MPI_COMM_WORLD
-     @remark In case a process in MPI_COMM_WORLD does not wish to initialise
-             YAC, it can call \ref yac_cinit_dummy instead.
-     @remark YAC will generate a communicator for all processes in comm that
-             provid the same non-NULL group name. This communicator can be
-             retrieved by \ref yac_cget_groupcomm_instance.
-*/
-    void yac_cinit_group_instance ( const char * group_name,
-                                    int * yac_instance_id );
 
 /** Elementary initialisation of the whole system using a user-provided
  *  MPI communicator
@@ -220,80 +206,19 @@ extern int const YAC_SPMAP_DIST;
      @remark the MPI communicator provided to this routine has to contain
              all processes that will take part in the coupling
      @remark this call is collective for all processes in comm
-     @remark In case a process in comm does not wish to initialise
-             YAC, it can call \ref yac_cinit_comm_dummy instead.
 */
     void yac_cinit_comm ( MPI_Comm comm );
 
 /** Elementary initialisation of the whole system using a user-provided
  *  MPI communicator
 
-     @param[in] comm            MPI communicator
-     @param[in] group_name      name of a group of processes
-                                (NULL is a valid argument)
-     @remark this call initialises the default YAC instance
-     @remark the MPI communicator provided to this routine has to contain
-             all processes that will take part in the coupling
-     @remark this call is collective for all processes in comm
-     @remark In case a process in comm does not wish to initialise
-             YAC, it can call \ref yac_cinit_comm_dummy instead.
-     @remark YAC will generate a communicator for all processes in comm that
-             provid the same non-NULL group name. This communicator can be
-             retrieved by \ref yac_cget_groupcomm.
-*/
-    void yac_cinit_comm_group ( MPI_Comm comm,
-                                const char * group_name );
-
-/** Elementary initialisation of the whole system using a user-provided
- *  MPI communicator
-
      @param[in]  comm            MPI communicator
      @param[out] yac_instance_id id of the YAC instance initialised by
                                  this call
      @remark In case the user has multiple YAC instances in parallel, he has
              to initialise YAXT himself.
-     @remark In case a process in comm does not wish to initialise
-             YAC, it can call \ref yac_cinit_comm_dummy instead.
 */
     void yac_cinit_comm_instance ( MPI_Comm comm, int * yac_instance_id );
-
-/** Elementary initialisation of the whole system using a user-provided
- *  MPI communicator
-
-     @param[in]  comm            MPI communicator
-     @param[in]  group_name      name of a group of processes
-                                 (NULL is a valid argument)
-     @param[out] yac_instance_id id of the YAC instance initialised by
-                                 this call
-     @remark In case the user has multiple YAC instances in parallel, he has
-             to initialise YAXT himself.
-     @remark In case a process in comm does not wish to initialise
-             YAC, it can call \ref yac_cinit_comm_dummy instead.
-     @remark YAC will generate a communicator for all processes in comm that
-             provid the same non-NULL group name. This communicator can be
-             retrieved by \ref yac_cget_groupcomm_instance.
-*/
-    void yac_cinit_comm_group_instance (MPI_Comm comm,
-      const char * group_name, int * yac_instance_id);
-
-/* -------------------------------------------------------------------------------- */
-
-/** Dummy for initialisation of the whole system
-     @remark This routine can be called instead of \ref yac_cinit or
-             \ref yac_cinit_instance, if the local process does not wish to
-             initialise a YAC instance.
-*/
-    void yac_cinit_dummy(void);
-
-/** Dummy initialisation of the whole system using a user-provided
- *  MPI world communicator
-
-     @param[in] comm MPI communicator
-     @remark This routine can be called instead of \ref yac_cinit_comm or
-             \ref yac_cinit_comm_instance, if the local process does not wish to
-             initialise a YAC instance.
-*/
-    void yac_cinit_comm_dummy ( MPI_Comm comm );
 
 /* -------------------------------------------------------------------------------- */
 

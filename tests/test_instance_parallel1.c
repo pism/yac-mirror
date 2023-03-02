@@ -90,7 +90,7 @@ int main (void) {
 
     { // no process defines a components
       struct yac_instance * instance =
-        yac_instance_new(MPI_COMM_WORLD, NULL);
+        yac_instance_new(MPI_COMM_WORLD);
 
       struct yac_couple_config * couple_config =
         yac_couple_config_new();
@@ -106,7 +106,7 @@ int main (void) {
 
     { // first two process define component comp_1 and last defines comp_2
       struct yac_instance * instance =
-        yac_instance_new(MPI_COMM_WORLD, NULL);
+        yac_instance_new(MPI_COMM_WORLD);
       yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
 
       char const * component_names[2] = {"comp_1", "comp_2"};
@@ -159,7 +159,7 @@ int main (void) {
     { // each process has its own component and data exchange occurs in a
       // round robin fashion
       struct yac_instance * instance =
-        yac_instance_new(MPI_COMM_WORLD, NULL);
+        yac_instance_new(MPI_COMM_WORLD);
 
       char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       yac_instance_def_components(
@@ -215,7 +215,7 @@ int main (void) {
     { // each process has its own component and data exchange occurs in a
       // round robin fashion
       struct yac_instance * instance =
-        yac_instance_new(MPI_COMM_WORLD, NULL);
+        yac_instance_new(MPI_COMM_WORLD);
 
       char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       yac_instance_def_components(
@@ -279,7 +279,7 @@ int main (void) {
       // process one has one field that is to be sent to both other
       // processes in the same put
       struct yac_instance * instance =
-        yac_instance_new(MPI_COMM_WORLD, NULL);
+        yac_instance_new(MPI_COMM_WORLD);
 
       char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       yac_instance_def_components(
@@ -332,7 +332,7 @@ int main (void) {
       // process one has one field that is to be sent to both other
       // processes in the same put
       struct yac_instance * instance =
-        yac_instance_new(MPI_COMM_WORLD, NULL);
+        yac_instance_new(MPI_COMM_WORLD);
 
       char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       yac_instance_def_components(
@@ -375,7 +375,7 @@ int main (void) {
 
     { // first two process define component comp_1 and last defines comp_2
       struct yac_instance * instance =
-        yac_instance_new(MPI_COMM_WORLD, NULL);
+        yac_instance_new(MPI_COMM_WORLD);
 
       char const * component_names[2] = {"comp_1", "comp_2"};
       yac_instance_def_components(
@@ -442,7 +442,7 @@ int main (void) {
 
     { // first two process define component comp_1 and last defines comp_2
       struct yac_instance * instance =
-        yac_instance_new(MPI_COMM_WORLD, NULL);
+        yac_instance_new(MPI_COMM_WORLD);
 
       char const * component_names[2] = {"comp_1", "comp_2"};
       yac_instance_def_components(
@@ -519,7 +519,7 @@ int main (void) {
 
     { // all processes define comp_1, but the yaml lists comp_1 and comp_2
       struct yac_instance * instance =
-        yac_instance_new(MPI_COMM_WORLD, NULL);
+        yac_instance_new(MPI_COMM_WORLD);
 
       char const * component_names[1] = {"comp_1"};
       yac_instance_def_components(instance, component_names, 1);
@@ -572,7 +572,7 @@ int main (void) {
 
     { // tests various interpolation methods
       struct yac_instance * instance =
-        yac_instance_new(MPI_COMM_WORLD, NULL);
+        yac_instance_new(MPI_COMM_WORLD);
 
       int comp_idx = rank >> 1;
       char const * component_names[2] = {"comp_1", "comp_2"};
@@ -733,7 +733,7 @@ int main (void) {
       for (int i = 0; i < 2; ++i) {
 
         struct yac_instance * instance =
-          yac_instance_new(MPI_COMM_WORLD, NULL);
+          yac_instance_new(MPI_COMM_WORLD);
 
         char const * component_names[2] = {"comp_1", "comp_2"};
         yac_instance_def_components(

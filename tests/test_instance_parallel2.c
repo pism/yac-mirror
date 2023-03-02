@@ -292,7 +292,7 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
   int comp_idx = rank % 3;
 
   struct yac_instance * instance =
-    yac_instance_new(MPI_COMM_WORLD, NULL);
+    yac_instance_new(MPI_COMM_WORLD);
 
   // define couples
   yac_instance_def_datetime(
