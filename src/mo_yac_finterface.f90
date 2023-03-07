@@ -224,13 +224,12 @@ module mo_yac_finterface
   !----------------------------------------------------------------------
 
   interface yac_fmpi_handshake
-     function yac_fmpi_handshake ( comm, n, group_names ) &
-          result(group_comms)
+     subroutine yac_fmpi_handshake ( comm, group_names, group_comms )
+       import :: YAC_MAX_CHARLEN
        integer, intent(in) :: comm
-       integer, intent(in) :: n
-       character(len=*), intent(in) :: group_names(n)
-       integer :: group_comms(n)
-     end function yac_fmpi_handshake
+       character(len=YAC_MAX_CHARLEN), intent(in) :: group_names(:)
+       integer, intent(inout) :: group_comms(SIZE(group_names))
+     end subroutine yac_fmpi_handshake
   end interface yac_fmpi_handshake
 
   !> \example test_init_final.f90

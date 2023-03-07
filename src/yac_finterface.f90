@@ -111,7 +111,7 @@ end module mo_yac_iso_c_helpers
 !
 ! -------------------------- init -------------------------------------
 
-function yac_fmpi_handshake ( comm, n, group_names ) result (group_comms)
+subroutine yac_fmpi_handshake ( comm, group_names, group_comms )
   use, intrinsic :: iso_c_binding, only : c_ptr, c_null_char, c_loc
   use mo_yac_finterface, dummy => yac_fmpi_handshake
 
@@ -130,21 +130,20 @@ function yac_fmpi_handshake ( comm, n, group_names ) result (group_comms)
   end interface
 
   integer, intent(in) :: comm
-  integer, intent(in) :: n
-  character(len=*), intent(in) :: group_names(n)
-  integer :: group_comms(n)
+  character(len=YAC_MAX_CHARLEN), intent(in) :: group_names(:)
+  integer, intent(inout) :: group_comms(SIZE(group_names))
 
-  CHARACTER (kind=c_char, len=YAC_MAX_CHARLEN), TARGET :: group_names_cpy(n)
-  type( c_ptr ) :: group_name_ptr(n)
+  CHARACTER (kind=c_char, len=YAC_MAX_CHARLEN), TARGET :: group_names_cpy(SIZE(group_names))
+  type( c_ptr ) :: group_name_ptr(SIZE(group_names))
   integer :: i
-  DO i=1,n
+  DO i=1,SIZE(group_names)
      group_names_cpy(i) = TRIM(group_names(i)) // c_null_char
      group_name_ptr(i) = c_loc(group_names_cpy(i))
   END DO
 
-  call yac_cmpi_handshake(comm, n, group_name_ptr, group_comms)
+  call yac_cmpi_handshake(comm, SIZE(group_names), group_name_ptr, group_comms)
 
-end function yac_fmpi_handshake
+end subroutine yac_fmpi_handshake
 
 subroutine yac_finit_comm ( world_comm )
 

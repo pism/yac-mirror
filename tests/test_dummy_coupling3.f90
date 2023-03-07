@@ -225,7 +225,7 @@ PROGRAM main
   INTEGER, PARAMETER              :: collection_size = 4
   INTEGER                         :: temp_collection_size
   INTEGER                         :: dummy_int(0)
-  CHARACTER(len=0)                :: dummy_char(0)
+  CHARACTER(len=YAC_MAX_CHARLEN)  :: dummy_char(0)
 
   TYPE field_data
     REAL(wp), ALLOCATABLE :: data(:,:,:)
@@ -258,7 +258,7 @@ PROGRAM main
   ! respective dummy initilialisation and finalise routines
   IF (global_rank > 7) THEN
 
-    dummy_int = yac_fmpi_handshake(MPI_COMM_WORLD, 0, dummy_char)
+    CALL yac_fmpi_handshake(MPI_COMM_WORLD, dummy_char, dummy_int)
     CALL xt_finalize()
     CALL MPI_Finalize(ierror)
     CALL stop_test

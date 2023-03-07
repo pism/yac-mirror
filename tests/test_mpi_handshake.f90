@@ -88,7 +88,7 @@ contains
     integer :: main_comm, group_comm
     integer :: result
     integer :: group_comms(2)
-    CHARACTER(len=0) :: empty(0)
+    CHARACTER(len=YAC_MAX_CHARLEN) :: group_names(2)
 
     yac_instance_id = -1
     is_dummy = .false.
@@ -97,24 +97,29 @@ contains
 
     select case(global_rank)
       case (0:1)
-        ! first two ranks are part of group A
-         group_comms = yac_fmpi_handshake(MPI_COMM_WORLD, 2, ["main   ", "group a"])
+         ! first two ranks are part of group A
+         group_names(1) = "main"
+         group_names(2) = "group a"
+         CALL yac_fmpi_handshake(MPI_COMM_WORLD, group_names, group_comms)
          main_comm = group_comms(1)
          group_comm = group_comms(2)
          color = 0
       case (2:3)
-        ! next two ranks are part of group B
-         group_comms = yac_fmpi_handshake(MPI_COMM_WORLD, 2, ["group b", "main   "])
+         ! next two ranks are part of group B
+         group_names(1) = "group b"
+         group_names(2) = "main"
+         CALL yac_fmpi_handshake(MPI_COMM_WORLD, group_names, group_comms)
          group_comm = group_comms(1)
          main_comm = group_comms(2)
         color = 1
       case (4)
-        ! rank four does not provide a group
-         group_comms(1:1) = yac_fmpi_handshake(MPI_COMM_WORLD, 1, ["main"])
+         ! rank four does not provide a group
+         group_names(1) = "main"
+         CALL yac_fmpi_handshake(MPI_COMM_WORLD, group_names(1:1), group_comms(1:1))
          main_comm = group_comms(1)
       case (5)
         ! rank five does a dummy initialisation
-         group_comms(2:1) = yac_fmpi_handshake(MPI_COMM_WORLD, 0, empty)
+         CALL yac_fmpi_handshake(MPI_COMM_WORLD, group_names(2:1), group_comms(2:1))
          is_dummy = .true.
     end select
 
