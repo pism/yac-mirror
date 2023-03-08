@@ -120,16 +120,14 @@ stages:
       - $CI_PROJECT_DIR/externals_build/*/config.log
     expire_in: 60min
 
-.check_warning:
+.check_warnings:
   variables:
-    GIT_STRATEGY: none
     AWK_SCRIPT: '/warning/ || /WARNING/ || /Warning/'
-  script:
+  after_script:
     - awk "$AWK_SCRIPT" $OUTPUT_FILE > awk.out
-    - "if [ -s awk.out ]; then cat awk.out; exit 1; fi"
-  allow_failure: true
-  tags:
-  - doxygen
+    - "if [ -s awk.out ]; then cat awk.out; exit 166; fi"
+  allow_failure:
+    exit_codes: 166
 
 build_externals_gcc:
   extends:
@@ -185,7 +183,9 @@ run_test_gcc:
   stage: tests
   needs:
     - build_externals_gcc
-  extends: .init_build_gcc
+  extends:
+    - .init_build_gcc
+    - .check_warnings
   script:
     - export OMPI_MCA_btl_sm_use_knem=0
     - export OMPI_MCA_btl_vader_single_copy_mechanism=none
@@ -221,7 +221,9 @@ run_test_intel:
   stage: tests
   needs:
     - build_externals_intel
-  extends: .init_build_intel
+  extends:
+    - .init_build_intel
+    - .check_warnings
   script:
     - export OMPI_MCA_btl_sm_use_knem=0
     - export OMPI_MCA_btl_vader_single_copy_mechanism=none
@@ -254,7 +256,9 @@ run_test_gcc_long_double_64:
   stage: tests
   needs:
     - build_externals_gcc
-  extends: .init_build_gcc
+  extends:
+    - .init_build_gcc
+    - .check_warnings
   script:
     - export OMPI_MCA_btl_sm_use_knem=0
     - export OMPI_MCA_btl_vader_single_copy_mechanism=none
@@ -291,7 +295,9 @@ run_test_gcc_O3:
   stage: tests
   needs:
     - build_externals_gcc
-  extends: .init_build_gcc
+  extends:
+    - .init_build_gcc
+    - .check_warnings
   script:
     - export OMPI_MCA_btl_sm_use_knem=0
     - export OMPI_MCA_btl_vader_single_copy_mechanism=none
@@ -331,8 +337,11 @@ run_test_gcc_O3:
 
 gen_doxy_html:
   stage: documentation
+  extends: .check_warnings
   variables:
     PLANTUML_JAR: '/usr/share/java/plantuml.jar'
+    AWK_SCRIPT: '/warning/ && !/doc\/Doxyfile/ && !/doxygen -u/ && !/DOT_GRAPH_MAX_NODES/'
+    OUTPUT_FILE: doxy.err
   needs:
     - job: gen_cov_data
       artifacts: false
@@ -377,39 +386,6 @@ gen_cov_rep_html:
       - coverage/
       - coverage_tests/
     expire_in: 120min
-
-check_warning_gcc:
-  stage: tests
-  extends: .check_warning
-  variables:
-    OUTPUT_FILE: make.err
-  needs:
-    - run_test_gcc
-
-check_warning_gcc_long_double_64:
-  stage: tests
-  extends: .check_warning
-  variables:
-    OUTPUT_FILE: make.err
-  needs:
-    - run_test_gcc_long_double_64
-
-check_warning_gcc_O3:
-  stage: tests
-  extends: .check_warning
-  variables:
-    OUTPUT_FILE: make.err
-  needs:
-    - run_test_gcc_O3
-
-check_warning_doxy:
-  stage: documentation
-  extends: .check_warning
-  variables:
-    AWK_SCRIPT: '/warning/ && !/doc\/Doxyfile/ && !/doxygen -u/ && !/DOT_GRAPH_MAX_NODES/'
-    OUTPUT_FILE: doxy.err
-  needs:
-    - gen_doxy_html
 
 pages:
   stage: publish
