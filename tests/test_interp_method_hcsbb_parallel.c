@@ -124,6 +124,8 @@ int main(void) {
     // the grid is distributed among the processes as follows:
     // (index == process)
     //
+    // case 1)
+    //
     // 4---4---4---4---4---4---4---4
     // | 4 | 4 | 4 | 4 | 4 | 4 | 4 |
     // 4---4---4---4---4---4---4---4
@@ -140,103 +142,155 @@ int main(void) {
     // | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
     // 0---0---0---0---0---0---0---0
     //
+    // case 2)
+    //
+    // 0---0---1---1---3---3---4---4
+    // | 0 | 1 | 1 | 3 | 3 | 4 | 4 |
+    // 0---0---1---1---3---3---4---4
+    // | 0 | 1 | 1 | 3 | 3 | 4 | 4 |
+    // 0---0---1---1---3---3---4---4
+    // | 0 | 1 | 1 | 3 | 3 | 4 | 4 |
+    // 0---0---1---1---3---3---4---4
+    // | 0 | 0 | 1 | 3 | 3 | 4 | 4 |
+    // 0---0---1---1---2---2---4---4
+    // | 0 | 0 | 1 | 2 | 2 | 4 | 4 |
+    // 0---0---0---1---2---2---4---4
+    // | 0 | 0 | 1 | 2 | 2 | 4 | 4 |
+    // 0---0---0---1---2---2---4---4
+    // | 0 | 0 | 1 | 2 | 2 | 4 | 4 |
+    // 0---0---0---1---2---2---4---4
+    //
     //---------------
     // setup
     //---------------
 
+    enum {NUM_SRC_DECOMP = 2};
+    size_t num_points[NUM_SRC_DECOMP][num_reorder_types];
+    double * tgt_fields[NUM_SRC_DECOMP][num_reorder_types];
     int is_tgt = split_comm_size == 1;
-    double coordinates_x[2][10] = {{0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0},{-1.0}};
-    double coordinates_y[2][10] = {{0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0},{-1.0}};
-    size_t const num_cells[2][2] = {{7,7}, {9,9}};
-    size_t local_start[2][5][2] = {{{0,0},{0,2},{0,3},{4,2},{0,5}}, {{0,0}}};
-    size_t local_count[2][5][2] = {{{7,2},{4,1},{4,2},{3,3},{7,2}}, {{9,9}}};
-    int with_halo = 0;
-    for (size_t i = 0; i < 10; ++i) {
-      coordinates_x[1][i] = 2.5 + 2.0 * ((double)i / 9.0);
-      coordinates_y[1][i] = 2.5 + 2.0 * ((double)i / 9.0);
-    }
-    for (size_t i = 0; i <= num_cells[is_tgt][0]; ++i)
-      coordinates_x[is_tgt][i] *= YAC_RAD;
-    for (size_t i = 0; i <= num_cells[is_tgt][1]; ++i)
-      coordinates_y[is_tgt][i] *= YAC_RAD;
+    for (int case_idx = 0; case_idx < NUM_SRC_DECOMP; ++case_idx) {
 
-    struct basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
-        coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
-        local_start[is_tgt][split_comm_rank],
-        local_count[is_tgt][split_comm_rank], with_halo);
+      double coordinates_x[NUM_SRC_DECOMP][2][10] =
+        {{{0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0},{-1.0}},
+         {{0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0},{-1.0}}};
+      double coordinates_y[NUM_SRC_DECOMP][2][10] =
+        {{{0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0},{-1.0}},
+         {{0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0},{-1.0}}};
+      size_t const num_cells[2][2] = {{7,7}, {9,9}};
+      size_t local_start[NUM_SRC_DECOMP][2][5][2] =
+        {{{{0,0},{0,2},{0,3},{4,2},{0,5}}, {{0,0}}},
+         {{{0,0},{1,0},{3,0},{3,3},{5,0}}, {{0,0}}}};
+      size_t local_count[NUM_SRC_DECOMP][2][5][2] =
+        {{{{7,2},{4,1},{4,2},{3,3},{7,2}}, {{9,9}}},
+         {{{2,7},{2,7},{2,3},{2,4},{2,7}}, {{9,9}}}};
+      int with_halo = 0;
+      for (size_t i = 0; i < 10; ++i) {
+        coordinates_x[case_idx][1][i] = 2.5 + 2.0 * ((double)i / 9.0);
+        coordinates_y[case_idx][1][i] = 2.5 + 2.0 * ((double)i / 9.0);
+      }
+      for (size_t i = 0; i <= num_cells[is_tgt][0]; ++i)
+        coordinates_x[case_idx][is_tgt][i] *= YAC_RAD;
+      for (size_t i = 0; i <= num_cells[is_tgt][1]; ++i)
+        coordinates_y[case_idx][is_tgt][i] *= YAC_RAD;
 
-    struct yac_basic_grid * grid =
-      yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", grid_data);
+      struct basic_grid_data grid_data =
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x[case_idx][is_tgt], coordinates_y[case_idx][is_tgt],
+          num_cells[is_tgt], local_start[case_idx][is_tgt][split_comm_rank],
+          local_count[case_idx][is_tgt][split_comm_rank], with_halo);
 
-    int grid_id[2] = {0, 1};
+      struct yac_basic_grid * grid =
+        yac_basic_grid_new((is_tgt)?"tgt_grid":"src_grid", grid_data);
 
-    struct dist_grid_pair * grid_pair =
-      yac_dist_grid_pair_new(
-        grid, grid_id[is_tgt], NULL, grid_id[is_tgt^1], MPI_COMM_WORLD);
+      int grid_id[2] = {0, 1};
 
-    struct interp_field src_fields[] =
-      {{.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
-    size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
-    struct interp_field tgt_field =
-      {.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
+      struct dist_grid_pair * grid_pair =
+        yac_dist_grid_pair_new(
+          grid, grid_id[is_tgt], NULL, grid_id[is_tgt^1], MPI_COMM_WORLD);
 
-    struct interp_grid * interp_grid =
-      yac_interp_grid_new(grid_pair, grid_id[0], grid_id[1],
-                          num_src_fields, src_fields, tgt_field);
+      struct interp_field src_fields[] =
+        {{.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+      size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+      struct interp_field tgt_field =
+        {.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
-    struct interp_method * method_stack[] =
-      {yac_interp_method_hcsbb_new(),
-       yac_interp_method_fixed_new(-1.0), NULL};
+      struct interp_grid * interp_grid =
+        yac_interp_grid_new(grid_pair, grid_id[0], grid_id[1],
+                            num_src_fields, src_fields, tgt_field);
 
-    struct interp_weights * weights =
-      yac_interp_method_do_search(method_stack, interp_grid);
+      struct interp_method * method_stack[] =
+        {yac_interp_method_hcsbb_new(),
+        yac_interp_method_fixed_new(-1.0), NULL};
 
-    for (size_t i = 0; i < num_reorder_types; ++i) {
+      struct interp_weights * weights =
+        yac_interp_method_do_search(method_stack, interp_grid);
 
-      struct interpolation * interpolation =
-        yac_interp_weights_get_interpolation(weights, reorder_types[i], 1);
+      for (size_t i = 0; i < num_reorder_types; ++i) {
 
-      // check generated interpolation
-      {
-        double * src_field = NULL;
-        double ** src_fields = &src_field;
-        double * tgt_field = NULL;
-        double * ref_tgt_field = NULL;
+        struct interpolation * interpolation =
+          yac_interp_weights_get_interpolation(weights, reorder_types[i], 1);
 
-        if (is_tgt) {
-          tgt_field = xmalloc(grid_data.num_vertices * sizeof(*tgt_field));
-          ref_tgt_field =
-            xmalloc(grid_data.num_vertices * sizeof(*ref_tgt_field));
-          compute_field_data_XYZ(
-            grid_data.vertex_coordinates, 100, ref_tgt_field);
-          for (size_t i = 0; i < 100; ++i) tgt_field[i] = -1;
-        } else {
-          src_field = xmalloc(grid_data.num_vertices * sizeof(*src_field));
-          compute_field_data_XYZ(
-            grid_data.vertex_coordinates, grid_data.num_vertices, src_field);
+        // check generated interpolation
+        {
+          double * src_field = NULL;
+          double ** src_fields = &src_field;
+          double * tgt_field = NULL;
+          double * ref_tgt_field = NULL;
+
+          if (is_tgt) {
+            tgt_field = xmalloc(grid_data.num_vertices * sizeof(*tgt_field));
+            ref_tgt_field =
+              xmalloc(grid_data.num_vertices * sizeof(*ref_tgt_field));
+            compute_field_data_XYZ(
+              grid_data.vertex_coordinates, 100, ref_tgt_field);
+            for (size_t i = 0; i < 100; ++i) tgt_field[i] = -1;
+            num_points[case_idx][i] = grid_data.num_vertices;
+            tgt_fields[case_idx][i] = tgt_field;
+          } else {
+            src_field = xmalloc(grid_data.num_vertices * sizeof(*src_field));
+            compute_field_data_XYZ(
+              grid_data.vertex_coordinates, grid_data.num_vertices, src_field);
+          }
+
+          yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
+
+          if (is_tgt)
+            for (size_t i = 0; i < 100; ++i)
+              if (fabs(1.0 - ref_tgt_field[i] / tgt_field[i]) > 1e-2)
+                PUT_ERR("wrong interpolation result");
+
+          free(ref_tgt_field);
+          free(src_field);
         }
 
-        yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
-
-        if (is_tgt)
-          for (size_t i = 0; i < 100; ++i)
-            if (fabs(1.0 - ref_tgt_field[i] / tgt_field[i]) > 1e-2)
-              PUT_ERR("wrong interpolation result");
-
-        free(ref_tgt_field);
-        free(tgt_field);
-        free(src_field);
+        yac_interpolation_delete(interpolation);
       }
 
-      yac_interpolation_delete(interpolation);
+      yac_interp_weights_delete(weights);
+      yac_interp_method_delete(method_stack);
+      yac_interp_grid_delete(interp_grid);
+      yac_dist_grid_pair_delete(grid_pair);
+      yac_basic_grid_delete(grid);
     }
 
-    yac_interp_weights_delete(weights);
-    yac_interp_method_delete(method_stack);
-    yac_interp_grid_delete(interp_grid);
-    yac_dist_grid_pair_delete(grid_pair);
-    yac_basic_grid_delete(grid);
+
+    if (is_tgt) {
+      for (int case_idx = 0; case_idx < NUM_SRC_DECOMP; ++case_idx) {
+        for (int reorder_type = 0; reorder_type < num_reorder_types;
+            ++reorder_type) {
+
+          if (num_points[0][0] != num_points[case_idx][reorder_type])
+            PUT_ERR("error in test setup");
+          for (size_t i = 0; i < num_points[0][0]; ++i)
+            if (tgt_fields[0][0][i] != tgt_fields[case_idx][reorder_type][i])
+              PUT_ERR("interpolation results are not "
+                      "decomposition-independant");
+        }
+      }
+      for (int case_idx = 0; case_idx < NUM_SRC_DECOMP; ++case_idx)
+        for (int reorder_type = 0; reorder_type < num_reorder_types;
+            ++reorder_type) free(tgt_fields[case_idx][reorder_type]);
+    }
   }
 
   { // parallel interpolation process
