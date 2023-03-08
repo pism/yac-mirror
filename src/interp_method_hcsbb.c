@@ -1626,16 +1626,25 @@ static void generate_d_data_triangle(
   yac_interp_grid_do_nnn_search_src(
     interp_grid, coords, count, HCSBB_D_NNN, nnn_search_results);
 
-  // sort the results for each search coordinate by result ids (we do not
-  // actually care about the distance to the search point (we also add a
-  // reorder index)
+  // sort the results for each search coordinate by the global ids of the
+  // result ids (we do not actually care about the distance to the search
+  // point (we also add a reorder index)
+  const_yac_int_pointer src_global_ids =
+    yac_interp_grid_get_src_field_global_ids(interp_grid, 0);
   for (size_t i = 0, j = count - 1; i < count; ++i, --j) {
+    // get global_ids for the current search results
+    size_t * curr_nnn_search_results =
+      nnn_search_results + j * HCSBB_D_NNN;
+    yac_int nnn_search_result_global_ids[HCSBB_D_NNN];
+    for (int k = 0; k < HCSBB_D_NNN; ++k)
+      nnn_search_result_global_ids[k] =
+        src_global_ids[curr_nnn_search_results[k]];
     // sort results of current point
-    qsort(nnn_search_results + j * HCSBB_D_NNN, HCSBB_D_NNN,
-          sizeof(*nnn_search_results), compare_size_t);
+    yac_quicksort_index_yac_int_size_t(
+      nnn_search_result_global_ids, HCSBB_D_NNN, curr_nnn_search_results);
     // make space for reorder index
     memmove(nnn_search_results + j * (HCSBB_D_NNN + 1),
-            nnn_search_results + j * HCSBB_D_NNN,
+            curr_nnn_search_results,
             HCSBB_D_NNN * sizeof(*nnn_search_results));
     // set reorder index
     nnn_search_results[j * (HCSBB_D_NNN + 1) + HCSBB_D_NNN] = j;
