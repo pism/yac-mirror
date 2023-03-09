@@ -234,6 +234,7 @@
         <li> \ref yac.Field.create
   <tr>
     <td style="vertical-align:top;width:33%">
+      \anchor routine_ref_def_meta
       <ul style="margin:0px">
         <li> \ref yac_cdef_component_metadata
         <li> \ref yac_cdef_component_metadata_instance
@@ -267,7 +268,7 @@
         <li> \ref yac.YAC.def_field_metadata
 </table>
 
-\subsection routine_ref_sync Synchronisation of definitions and definition of couples
+\subsection routine_ref_sync Synchronisation of definitions
 
 <table style="border: none;border-collapse: collapse;width:1500px">
   <tr>
@@ -281,6 +282,11 @@
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac.YAC.sync_def
+</table>
+
+\subsection routine_ref_def_couple Definition of couples
+
+<table style="border: none;border-collapse: collapse;width:1500px">
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
@@ -355,6 +361,7 @@
         <li> \ref yac_fexchange "yac_fexchange (*)"
   <tr>
     <td style="vertical-align:top;width:33%">
+      \anchor routine_ref_exchange_get_action
       <ul style="margin:0px">
         <li> \ref yac_cget_action
         <li> \ref yac_cupdate
@@ -525,6 +532,7 @@
   <tr>
     <td style="vertical-align:top;width:33%">
     <td style="vertical-align:top;width:33%">
+      \anchor routine_ref_query_meta
       <ul style="margin:0px">
         <li> \ref yac_fcomponent_has_metadata "yac_fcomponent_has_metadata (*)"
         <li> \ref yac_fgrid_has_metadata "yac_fgrid_has_metadata (*)"

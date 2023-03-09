@@ -1,6 +1,58 @@
 /**
  * \page version_info Condensed release information
 
+\section version_300 Version 3.0.0 (Mar 2023)
+
+- various fixes
+- various improvements in configure environment
+- source to target point mapping now applies spread distance to distance
+  between target points and to bounding circles of target cells
+- updates libmtime to version 1.1.1
+- new configuration file format
+  - use of YAML or JSON instead of XML
+  - reduction of information in \ref yaml_file "configuration file"
+- reduction in and changes to
+  \ref init_yac_detail_overview "initialisation routines"
+  - does not take configuration as input anymore
+  - replaces group communicator concept with
+    \ref mpi_handshake_detail "MPI handshake algorithm"
+- various changes and renaming of interfaces
+  - `yac_cget_localcomm` -> \ref yac_cget_comp_comm
+  - `yac_cget_pair_rootcomm` -> \ref yac_cget_comps_comm
+  - `yac_csearch` -> \ref yac_cenddef
+  - `yac_r4_ptr` -> \ref yac_real_ptr
+  - `yac_r8_ptr` -> \ref yac_dble_ptr
+- new interfaces for
+  - \ref routine_ref_config_file "reading configuration files"
+    - contents of configuration file is added directly to local configuration
+    - possibility to read multiple configuration files
+  - \ref routine_ref_def_calendar "definition of calendar" (can be set in
+    configuration file and/or through interface)
+  - \ref routine_ref_sync "synchronisation of coupling configuration"
+    between processes
+  - \ref routine_ref_query "querying coupling configuration" of remote
+    components
+  - \ref routine_ref_def_couple "definition of couples" in definition phase
+  - \ref routine_ref_def_meta "definition of metadata" for components, grids,
+    and fields than can be \ref routine_ref_query_meta "queried" by all
+    processes after \ref routine_ref_sync "synchronisation of definitions"
+  - \ref routine_ref_enddef "emitting coupling configuration" in the
+    \ref phase_enddef "end of definition phase"
+- new constants in interface
+  - calendar types
+  - time unit types
+- improvement of python support
+  - new \ref yac.Grid.set_core_mask
+  - new \ref yac.Points.set_mask
+  - improves cleanup of yac instances
+  - various minor improvements and bug fixes
+- relieves rules for
+  - definition of components, grids, and fields; do not have
+    to be defined in coupling configuration anymore
+  - field names of couples; source and target field names do not
+    have to be identical anymore
+- removes GUI
+
 \section version_262 Version 2.6.2 (Dec 2022)
 
 - various bug fixes
