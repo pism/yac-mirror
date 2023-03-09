@@ -411,7 +411,7 @@ void yac_cinit_instance(
   const char* group_name = "yac";
   yac_cmpi_handshake(MPI_COMM_WORLD, 1, &group_name, &yac_comm);
   yac_cinit_comm_instance(yac_comm, yac_instance_id);
-  // TODO: are we responsible for freeing yac_comm?!
+  yac_mpi_call(MPI_Comm_free(&yac_comm), MPI_COMM_WORLD);
 }
 
 void yac_cinit ( void ) {
