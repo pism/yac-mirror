@@ -276,6 +276,18 @@ module mo_yac_finterface
 
   end interface yac_finit
 
+  interface yac_finit_dummy
+     subroutine yac_finit_dummy ()
+     end subroutine yac_finit_dummy
+
+     subroutine yac_finit_comm_dummy ( world_comm )
+
+       integer, intent(in) :: world_comm !< [IN] MPI world comm
+
+     end subroutine yac_finit_comm_dummy
+  end interface yac_finit_dummy
+
+
   !----------------------------------------------------------------------
   !>
   !!   Fortran interface for the reading of configuration files

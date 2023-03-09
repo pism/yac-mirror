@@ -66,7 +66,7 @@ int main (void) {
 
   switch(rank) {
     case(0):
-      yac_cmpi_handshake(MPI_COMM_WORLD, 0, NULL, NULL);
+      yac_cinit_dummy();
       break;
     case(1):
       run_comp_a();

@@ -128,8 +128,8 @@
 
 - rework of internal handling of coupling configurations
 - new dummy initialisation routines for YAC
-  (yac_cinit_dummy, yac_cinit_comm_dummy,
-   yac_finit_dummy, and yac_finit_comm_dummy)
+  (\ref yac_cinit_dummy, \ref yac_cinit_comm_dummy,
+   \ref yac_finit_dummy, and \ref yac_finit_comm_dummy)
 - additional documentation on \ref yinstance
 - automatic unit tests by gitlab CI
 - automatic test coverage report by gitlab CI

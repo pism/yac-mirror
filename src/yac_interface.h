@@ -222,6 +222,25 @@ void yac_cmpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
 
 /* -------------------------------------------------------------------------------- */
 
+/** Dummy for initialisation of the whole system
+     @remark This routine can be called instead of \ref yac_cinit or
+             \ref yac_cinit_instance, if the local process does not wish to
+             initialise a YAC instance.
+*/
+    void yac_cinit_dummy(void);
+
+/** Dummy initialisation of the whole system using a user-provided
+ *  MPI world communicator
+
+     @param[in] comm MPI communicator
+     @remark This routine can be called instead of \ref yac_cinit_comm or
+             \ref yac_cinit_comm_instance, if the local process does not wish to
+             initialise a YAC instance.
+*/
+    void yac_cinit_comm_dummy ( MPI_Comm comm );
+
+/* -------------------------------------------------------------------------------- */
+
 /** Function for reading configuration from YAML configuration file for a specific
  *  YAC instance
 

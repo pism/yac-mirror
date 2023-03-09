@@ -154,7 +154,7 @@ int main (void) {
   // respective dummy initilialisation and finalise routines
   if (global_rank > 7) {
 
-    yac_cmpi_handshake(MPI_COMM_WORLD, 0, NULL, NULL);
+    yac_cinit_dummy();
     xt_finalize();
     MPI_Finalize();
     return TEST_EXIT_CODE;

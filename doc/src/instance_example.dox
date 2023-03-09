@@ -78,6 +78,13 @@ MPI_Comm other_comm;
 yac_cmpi_handshake(MPI_COMM_WORLD, 1, &other_groupname, &other_comm);
 \endcode
 
+\subsubsection yinstance_example_other_single_dummy Dummy initialisation
+
+Alternatively, the call to \ref yac_cinit could be replaced with
+\ref yac_cinit_dummy on the **OTHER** processes. This would exclude
+them from all other collective calls except for the \ref yac_cfinalize at the
+end of the run.
+
 \subsubsection yinstance_example_other_single_comm User provided communicator
 
 In case a MPI communicator that only contains the Atmosphere and Ocean

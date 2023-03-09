@@ -145,7 +145,8 @@ PROGRAM main
 
   USE MOD_NAME
 
-  USE mo_yac_finterface, ONLY : yac_fdef_comps,             &
+  USE mo_yac_finterface, ONLY : yac_finit_dummy,            &
+                                yac_fdef_comps,             &
                                 yac_fdef_grid,              &
                                 yac_fdef_points,            &
                                 yac_fset_mask,              &
@@ -165,8 +166,7 @@ PROGRAM main
                                 yac_fread_config_yaml,      &
                                 yac_fdef_calendar,          &
                                 YAC_PROLEPTIC_GREGORIAN,    &
-                                YAC_MAX_CHARLEN,            &
-                                yac_fmpi_handshake
+                                YAC_MAX_CHARLEN
 
   USE yaxt
 
@@ -224,8 +224,6 @@ PROGRAM main
 
   INTEGER, PARAMETER              :: collection_size = 4
   INTEGER                         :: temp_collection_size
-  INTEGER                         :: dummy_int(0)
-  CHARACTER(len=YAC_MAX_CHARLEN)  :: dummy_char(0)
 
   TYPE field_data
     REAL(wp), ALLOCATABLE :: data(:,:,:)
@@ -258,7 +256,7 @@ PROGRAM main
   ! respective dummy initilialisation and finalise routines
   IF (global_rank > 7) THEN
 
-    CALL yac_fmpi_handshake(MPI_COMM_WORLD, dummy_char, dummy_int)
+    CALL yac_finit_dummy()
     CALL xt_finalize()
     CALL MPI_Finalize(ierror)
     CALL stop_test

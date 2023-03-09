@@ -85,6 +85,13 @@ struct yac_instance;
 struct yac_instance * yac_instance_new(MPI_Comm comm);
 
 /**
+ * Dummy constructor, which can be called instead of \ref yac_instance_new.
+ * @param[in] comm
+ */
+void yac_instance_dummy_new(MPI_Comm comm);
+
+
+/**
  * Destructor for a yac instance
  * @param[in] instance yac instance to be deleted
  */

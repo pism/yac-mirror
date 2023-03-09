@@ -424,6 +424,32 @@ void yac_cinit ( void ) {
 
 /* ---------------------------------------------------------------------- */
 
+void yac_cinit_comm_dummy ( MPI_Comm comm ) {
+
+  check_mpi_initialised("yac_cinit_comm_dummy");
+
+  yac_yaxt_init(comm);
+  yac_check_version(comm);
+
+  yac_instance_dummy_new(comm);
+}
+
+void yac_cinit_comm_dummy_f2c ( MPI_Fint comm_f ) {
+
+  check_mpi_initialised("yac_cinit_comm_dummy_f2c");
+  yac_cinit_comm_dummy(MPI_Comm_f2c(comm_f));
+}
+
+void yac_cinit_dummy( void ) {
+
+  // we have to initalise MPI here in order to be able to use MPI_COMM_WORLD
+  yac_mpi_init();
+  yac_cmpi_handshake(MPI_COMM_WORLD, 0, NULL, NULL);
+}
+
+/* ---------------------------------------------------------------------- */
+
+
 void yac_cread_config_yaml_instance( int yac_instance_id,
   const char * yaml_filename){
   struct yac_instance * instance

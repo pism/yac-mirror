@@ -1141,6 +1141,13 @@ struct yac_instance * yac_instance_new(MPI_Comm comm) {
   return instance;
 }
 
+
+void yac_instance_dummy_new(MPI_Comm comm) {
+
+  MPI_Comm dummy_comm;
+  yac_mpi_call(MPI_Comm_split(comm, MPI_UNDEFINED, 0, &dummy_comm), comm);
+}
+
 void yac_instance_delete(struct yac_instance * instance) {
 
   if (instance == NULL) return;

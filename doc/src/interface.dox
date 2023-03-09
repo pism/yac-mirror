@@ -27,6 +27,14 @@
   <tr>
     <td style="vertical-align:top;width:50%">
       <ul style="margin:0px">
+        <li>\ref yac_cinit_dummy
+        <li>\ref yac_cinit_comm_dummy
+    <td style="vertical-align:top;width:50%">
+      <ul style="margin:0px">
+        <li>\ref yac_finit_dummy "yac_finit_dummy (*)"
+  <tr>
+    <td style="vertical-align:top;width:50%">
+      <ul style="margin:0px">
         <li>\ref yac_cget_groupcomm
         <li>\ref yac_cget_groupcomm_instance
     <td style="vertical-align:top;width:50%">
