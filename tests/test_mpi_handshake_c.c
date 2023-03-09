@@ -106,8 +106,10 @@ int main (void) {
       break;
     }
 
-    MPI_Comm ref_group_comm;
+    MPI_Comm ref_group_comm, ref_main_comm;
     MPI_Comm_split(MPI_COMM_WORLD, color, 0, &ref_group_comm);
+    MPI_Comm_split(MPI_COMM_WORLD, (global_rank == 5)?MPI_UNDEFINED:0, 0,
+                   &ref_main_comm);
 
     if (ref_group_comm != MPI_COMM_NULL) {
 
@@ -118,6 +120,22 @@ int main (void) {
         PUT_ERR("ERROR in yac_cmpi_handshake");
 
       MPI_Comm_free(&ref_group_comm);
+      MPI_Comm_free(&group_comm);
+
+    } else if (group_comm != MPI_COMM_NULL) {
+      PUT_ERR("ERROR in yac_cmpi_handshake");
+    }
+
+    if (ref_main_comm != MPI_COMM_NULL) {
+
+      int result;
+      MPI_Comm_compare(ref_main_comm, main_comm, &result);
+
+      if ((result != MPI_CONGRUENT) && (result != MPI_IDENT))
+        PUT_ERR("ERROR in yac_cmpi_handshake");
+
+      MPI_Comm_free(&ref_main_comm);
+      MPI_Comm_free(&main_comm);
 
     } else if (group_comm != MPI_COMM_NULL) {
       PUT_ERR("ERROR in yac_cmpi_handshake");

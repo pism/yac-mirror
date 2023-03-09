@@ -84,7 +84,7 @@ contains
     logical :: is_dummy
     integer :: color
 
-    integer :: ref_group_comm
+    integer :: ref_group_comm, ref_main_comm
     integer :: main_comm, group_comm
     integer :: result
     integer :: group_comms(2)
@@ -93,6 +93,7 @@ contains
     yac_instance_id = -1
     is_dummy = .false.
     color = mpi_undefined
+    main_comm = mpi_comm_null
     group_comm = mpi_comm_null
 
     select case(global_rank)
@@ -124,6 +125,9 @@ contains
     end select
 
     call mpi_comm_split(mpi_comm_world, color, 0, ref_group_comm, ierror)
+    call mpi_comm_split( &
+      mpi_comm_world, MERGE(mpi_undefined, 0, global_rank == 5), 0, &
+      ref_main_comm, ierror)
 
     if (ref_group_comm /= mpi_comm_null) then
 
@@ -132,9 +136,23 @@ contains
       call test((result == MPI_CONGRUENT) .OR. (result == MPI_IDENT))
 
       call MPI_Comm_free(ref_group_comm, ierror)
+      call MPI_Comm_free(group_comm, ierror)
 
     else
       call test(group_comm == mpi_comm_null)
+    end if
+
+    if (ref_main_comm /= mpi_comm_null) then
+
+      call mpi_comm_compare(ref_main_comm, main_comm, result, ierror);
+
+      call test((result == MPI_CONGRUENT) .OR. (result == MPI_IDENT))
+
+      call MPI_Comm_free(ref_main_comm, ierror)
+      call MPI_Comm_free(main_comm, ierror)
+
+    else
+      call test(main_comm == mpi_comm_null)
     end if
 
   end subroutine test_fmpi_handshake
