@@ -118,7 +118,7 @@ subroutine yac_fmpi_handshake ( comm, group_names, group_comms )
   implicit none
 
   interface
-     subroutine yac_cmpi_handshake (comm, n, group_names, group_comms) &
+     subroutine yac_cmpi_handshake_c (comm, n, group_names, group_comms) &
           bind ( c, name='yac_cmpi_handshake_f2c')
        use, intrinsic :: iso_c_binding, only : c_ptr, c_int
        use mo_yac_finterface, only : YAC_MPI_FINT_KIND
@@ -126,7 +126,7 @@ subroutine yac_fmpi_handshake ( comm, group_names, group_comms )
        integer(c_int), intent(in), value :: n
        type (c_ptr) , intent(in) :: group_names(n)
        integer (kind = YAC_MPI_FINT_KIND ), intent(out) :: group_comms(n)
-     end subroutine yac_cmpi_handshake
+     end subroutine yac_cmpi_handshake_c
   end interface
 
   integer, intent(in) :: comm
@@ -141,7 +141,8 @@ subroutine yac_fmpi_handshake ( comm, group_names, group_comms )
      group_name_ptr(i) = c_loc(group_names_cpy(i))
   END DO
 
-  call yac_cmpi_handshake(comm, SIZE(group_names), group_name_ptr, group_comms)
+  call yac_cmpi_handshake_c( &
+    comm, SIZE(group_names), group_name_ptr, group_comms)
 
 end subroutine yac_fmpi_handshake
 
