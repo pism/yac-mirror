@@ -697,7 +697,7 @@ void yac_mpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
       comm);
     char * groupname = xmalloc((size_t)(groupnamelen + 1) * sizeof(*groupname));
     if(broadcasting_rank == rank){
-      strncpy(groupname, group_names[group_idx], groupnamelen);
+      strcpy(groupname, group_names[group_idx]);
     }
     yac_mpi_call(
       MPI_Bcast(groupname, groupnamelen, MPI_CHAR, broadcasting_rank, comm),
