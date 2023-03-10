@@ -162,18 +162,28 @@ extern int const YAC_SPMAP_DIST;
     C and Fortran description of the user API
 
    ----------------------------------------------------------------------------- */
-/** MPI Handshake (see TODO: add reference)
+/** MPI Handshake (see https://gitlab.dkrz.de/dkrz-sw/mpi-handshake)
 
-    Splitts the communicator into group communicators where each
-    process can be part of any group.  This function can also be used
-    if a process in MPI_COMM_WORLD wish not to initialise yac.
+    Splits the provided communicator into group communicators. Each group
+    communicator contains all processes of the provided communicator that
+    provided the same group name. The order of the group names can be
+    arbitrary on each process. A process can be part of multiple groups.
 
     @param[in] comm
     @param[in] n
     @param[in] group_names
     @param[out] group_comms
- */
 
+    @remark: This call is collective for processes in comm.
+    @remark: \ref yac_cinit will call this routine for MPI_COMM_WORLD
+    and provided the group name "yac" to build its internal
+    communicator.
+    @remark: If a process does not wish to use yac but is part of a
+    communicator (e.g. MPI_COMM_WORLD) that is used by other
+    processes that actually do use yac. This routine can be
+    called, while not providing the group name "yac, to exclude
+    a process from later collective yac-calls.
+*/
 void yac_cmpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
   MPI_Comm * group_comms);
 
