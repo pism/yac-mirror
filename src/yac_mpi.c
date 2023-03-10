@@ -654,13 +654,16 @@ void yac_mpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
              "ERROR(yac_mpi_handshake): inter-communicators are not supported");
 
   // STEP 1: Version exchange
-  int version = 1;
+  enum {MPI_HANDSHAKE_VERSION = 1};
+  int version = MPI_HANDSHAKE_VERSION;
   yac_mpi_call(
     MPI_Allreduce(MPI_IN_PLACE, &version, 1, MPI_INT, MPI_MIN, comm),
     comm);
-  YAC_ASSERT(version == 1,
+  YAC_ASSERT_F(
+    version == HANDSHAKE_VERSION,
     "ERROR(yac_mpi_handshake): "
-    "Version check failed. YAC only supports MPI handshake version 1");
+    "Version check failed. YAC only supports MPI handshake version %d",
+    MPI_HANDSHAKE_VERSION);
 
   int rank, size;
   MPI_Comm_rank(comm, &rank);
