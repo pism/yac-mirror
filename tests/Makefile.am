@@ -63,8 +63,8 @@ test_SCRIPTS_ =                                        \
         test_interp_method_hcsbb_parallel.sh           \
         test_interp_method_spmap_parallel.sh           \
         test_interp_weights_parallel.sh                \
-        test_mpi_handshake.sh                             \
-        test_mpi_handshake_c.sh                           \
+        test_mpi_handshake.sh                          \
+        test_mpi_handshake_c.sh                        \
         test_dummy_coupling.sh                         \
         test_dummy_coupling2_c.sh                      \
         test_dummy_coupling3.sh                        \
@@ -293,6 +293,8 @@ else
 utest_mod = utest.$(FCMODEXT)
 endif
 
+FCLDADD += utest.$(OBJEXT)
+
 $(utest_mod): utest.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
 
@@ -346,19 +348,19 @@ test_instance_parallel4_x_SOURCES = test_instance_parallel4.c tests.c \
                                     test_common.c test_common.h
 
 test_def_comps_x_LDADD = $(FCLDADD)
-test_def_comps_x_SOURCES = test_def_comps.f90 utest.f90 test_macros.inc
+test_def_comps_x_SOURCES = test_def_comps.f90
 
 test_def_datetime_x_LDADD = $(FCLDADD)
-test_def_datetime_x_SOURCES = test_def_datetime.f90 utest.f90 test_macros.inc
+test_def_datetime_x_SOURCES = test_def_datetime.f90
 
 test_def_grid_x_LDADD = $(FCLDADD)
-test_def_grid_x_SOURCES = test_def_grid.f90 utest.f90 test_macros.inc
+test_def_grid_x_SOURCES = test_def_grid.f90
 
 test_def_mask_x_LDADD = $(FCLDADD)
-test_def_mask_x_SOURCES = test_def_mask.f90 utest.f90 test_macros.inc
+test_def_mask_x_SOURCES = test_def_mask.f90
 
 test_def_points_x_LDADD = $(FCLDADD)
-test_def_points_x_SOURCES = test_def_points.f90 utest.f90 test_macros.inc
+test_def_points_x_SOURCES = test_def_points.f90
 
 test_dummy_coupling_c_x_SOURCES = test_dummy_coupling_c.c tests.c test_common.c test_common.h
 
@@ -375,47 +377,47 @@ test_dummy_coupling5_c_x_SOURCES = test_dummy_coupling5_c.c tests.c test_common.
 test_dummy_coupling6_c_x_SOURCES = test_dummy_coupling6_c.c tests.c test_common.c test_common.h
 
 test_dummy_coupling_dble_x_LDADD = $(FCLDADD)
-test_dummy_coupling_dble_x_SOURCES = test_dummy_coupling.f90 utest.f90 test_macros.inc
+test_dummy_coupling_dble_x_SOURCES = test_dummy_coupling.f90
 test_dummy_coupling_dble_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=dp
 
 test_dummy_coupling_real_x_LDADD = $(FCLDADD)
-test_dummy_coupling_real_x_SOURCES = test_dummy_coupling.f90 utest.f90 test_macros.inc
+test_dummy_coupling_real_x_SOURCES = test_dummy_coupling.f90
 test_dummy_coupling_real_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=sp
 
 test_dummy_coupling3_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
-test_dummy_coupling3_dble_x_SOURCES = test_dummy_coupling3.f90 utest.f90 test_macros.inc
+test_dummy_coupling3_dble_x_SOURCES = test_dummy_coupling3.f90
 test_dummy_coupling3_dble_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=dp
 
 test_dummy_coupling3_real_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
-test_dummy_coupling3_real_x_SOURCES = test_dummy_coupling3.f90 utest.f90 test_macros.inc
+test_dummy_coupling3_real_x_SOURCES = test_dummy_coupling3.f90
 test_dummy_coupling3_real_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=sp
 
 test_dummy_coupling5_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
-test_dummy_coupling5_dble_x_SOURCES = test_dummy_coupling5.f90 utest.f90 test_macros.inc
+test_dummy_coupling5_dble_x_SOURCES = test_dummy_coupling5.f90
 test_dummy_coupling5_dble_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=dp -DYAC_PTR_TYPE=yac_dble_ptr
 
 test_dummy_coupling5_real_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
-test_dummy_coupling5_real_x_SOURCES = test_dummy_coupling5.f90 utest.f90 test_macros.inc
+test_dummy_coupling5_real_x_SOURCES = test_dummy_coupling5.f90
 test_dummy_coupling5_real_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=sp -DYAC_PTR_TYPE=yac_real_ptr
 
 test_dummy_coupling6_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
-test_dummy_coupling6_dble_x_SOURCES = test_dummy_coupling6.f90 utest.f90 test_macros.inc
+test_dummy_coupling6_dble_x_SOURCES = test_dummy_coupling6.f90
 test_dummy_coupling6_dble_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=dp
 
 test_dummy_coupling6_real_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
-test_dummy_coupling6_real_x_SOURCES = test_dummy_coupling6.f90 utest.f90 test_macros.inc
+test_dummy_coupling6_real_x_SOURCES = test_dummy_coupling6.f90
 test_dummy_coupling6_real_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=sp
 
 test_redirstdout_c_x_SOURCES = test_redirstdout_c.c tests.c test_common.c test_common.h
 
 test_redirstdout_x_LDADD = $(FCLDADD)
-test_redirstdout_x_SOURCES = test_redirstdout.f90 utest.f90 test_macros.inc
+test_redirstdout_x_SOURCES = test_redirstdout.f90
 
 test_restart_c_x_LDADD =  $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_restart_c_x_SOURCES = test_restart_c.c tests.c test_common.c test_common.h
 
 test_restart_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
-test_restart_dble_x_SOURCES = test_restart_dble.f90 utest.f90 test_macros.inc
+test_restart_dble_x_SOURCES = test_restart_dble.f90
 
 test_restart2_x_LDADD =  $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_restart2_x_SOURCES = test_restart2.c tests.c test_common.c test_common.h
@@ -425,7 +427,7 @@ test_events_x_SOURCES = test_events.c tests.c tests.h
 test_mpi_handshake_c_x_SOURCES = test_mpi_handshake_c.c tests.c
 
 test_mpi_handshake_x_LDADD = $(FCLDADD)
-test_mpi_handshake_x_SOURCES = test_mpi_handshake.f90 utest.f90 test_macros.inc
+test_mpi_handshake_x_SOURCES = test_mpi_handshake.f90
 
 test_interpolation_parallel1_x_SOURCES = test_interpolation_parallel1.c tests.c test_common.c test_common.h
 
@@ -454,10 +456,10 @@ test_grid2vtk_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_grid2vtk_x_SOURCES = test_grid2vtk.c tests.c test_common.c test_common.h
 
 test_init_final_x_LDADD = $(FCLDADD)
-test_init_final_x_SOURCES = test_init_final.f90 utest.f90 test_macros.inc
+test_init_final_x_SOURCES = test_init_final.f90
 
 test_init_comm_final_x_LDADD = $(FCLDADD)
-test_init_comm_final_x_SOURCES = test_init_comm_final.f90 utest.f90 test_macros.inc
+test_init_comm_final_x_SOURCES = test_init_comm_final.f90
 
 test_interval_tree_x_SOURCES = test_interval_tree.c tests.c
 
@@ -558,18 +560,18 @@ test_multithreading_x_LDADD = $(LDADD)
 test_multithreading_x_SOURCES = test_multithreading.c
 
 test_version_x_LDADD = $(FCLDADD)
-test_version_x_SOURCES = test_version.f90 utest.f90 test_macros.inc
+test_version_x_SOURCES = test_version.f90
 
 test_abort_x_LDADD = $(FCLDADD)
 test_abort_x_SOURCES = test_abort.f90
 
 test_dynamic_config_x_LDADD = $(FCLDADD)
-test_dynamic_config_x_SOURCES = test_dynamic_config.f90 utest.f90 test_macros.inc
+test_dynamic_config_x_SOURCES = test_dynamic_config.f90
 
 test_query_routines_c_x_SOURCES = test_query_routines_c.c tests.c
 
 test_query_routines_x_LDADD = $(FCLDADD)
-test_query_routines_x_SOURCES = test_query_routines.f90  utest.f90 test_macros.inc
+test_query_routines_x_SOURCES = test_query_routines.f90
 
 AUTOMAKE_OPTIONS = color-tests
 
