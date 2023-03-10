@@ -687,10 +687,10 @@ void yac_mpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
     // STEP 3: broadcast group name
     int groupnamelen = 0;
     if(broadcasting_rank == rank){
-      groupnamelen = (int)strlen(group_names[group_idx]);
-      YAC_ASSERT(groupnamelen >= 0,
-        "ERROR(yac_mpi_handshake): "
-        "group name is too long");
+      size_t len = strlen(group_names[group_idx]);
+      YAC_ASSERT(len <= INT_MAX,
+        "ERROR(yac_mpi_handshake): group name is too long");
+      groupnamelen = (int)len;
     }
     yac_mpi_call(
       MPI_Bcast(&groupnamelen, 1, MPI_INT, broadcasting_rank, comm),
