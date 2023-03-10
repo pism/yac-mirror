@@ -35,11 +35,10 @@
   <tr>
     <td style="vertical-align:top;width:50%">
       <ul style="margin:0px">
-        <li>\ref yac_cget_groupcomm
-        <li>\ref yac_cget_groupcomm_instance
+        <li>\ref yac_cmpi_handshake
     <td style="vertical-align:top;width:50%">
       <ul style="margin:0px">
-        <li>yac_fget_groupcomm "yac_fget_groupcomm (*)"
+        <li>\ref yac_fmpi_handshake
   <tr>
     <td style="vertical-align:top;width:50%">
       <ul style="margin:0px">
@@ -440,8 +439,9 @@
   <tr>
     <td colspan="2" style="padding-top:10px;padding-bottom:10px">
       \anchor phase_init_desc
-      The initialization of YAC can then be done by calling one of the
-      following initialization functions.
+      There are multiple methods to initialise YAC (more details:
+      \ref init_yac_detail). The basic method, which is collective
+      for all processes in MPI_COMM_WORLD is:
   <tr>
     <td style="vertical-align:top;width:50%">
       \code{.c}
@@ -452,33 +452,31 @@
         CALL yac_finit ( )
       \endcode
   <tr>
-    <td style="vertical-align:top;width:50%">
-      \code{.c}
-        MPI_Comm world_comm = MPI_COMM_WORLD;
-
-        yac_cinit_comm ( world_comm );
-      \endcode
-    <td style="vertical-align:top;width:50%">
-      \code{.f90}
-        INTEGER :: world_comm
-        ...
-        world_comm = MPI_COMM_WORLD
-        CALL yac_finit_comm ( world_comm )
-      \endcode
+    <td colspan="2" style="padding-top:10px;padding-bottom:10px">
+      Alternatively, it is possible to initialise YAC with a
+      previously generated MPI communicator (using for example
+      \ref mpi_handshake_detail).
   <tr>
     <td style="vertical-align:top;width:50%">
-      \anchor phase_init_init_group
       \code{.c}
-        MPI_Comm world_comm     = MPI_COMM_WORLD;
+        char const * yac_group_name = "yac";
+        MPI_Comm yac_comm;
 
-        yac_cinit_comm ( world_comm );
+        yac_cmpi_handshake(
+          MPI_COMM_WORLD, 1, &yac_group_name, &yac_comm );
+
+        yac_cinit_comm ( yac_comm );
       \endcode
     <td style="vertical-align:top;width:50%">
       \code{.f90}
-        INTEGER                        :: world_comm
-        ...
-        world_comm    = MPI_COMM_WORLD
-        CALL yac_finit_comm_group ( world_comm );
+        CHARACTER(len=YAC_MAX_CHARLEN) :: yac_group_name(1)
+        INTEGER :: yac_comm(1)
+
+        yac_group_name(1) = "yac"
+        CALL yac_fmpi_handshake( &
+          MPI_COMM_WORLD, yac_group_name, yac_comm)
+
+        CALL yac_finit_comm ( yac_comm(1) )
       \endcode
   <tr>
     <td colspan="2" style="padding-top:10px;padding-bottom:10px">
@@ -550,25 +548,11 @@
       register multiple components, these processes may required their own
       individual communicator that contain only the processes of their respective
       executable in order to be able to determine the component associated to
-      each process. YAC provides the option to generate so called group
-      communicators to do this. These communicators contains all processes that
-      passed the same group name to the
-      \ref phase_init_init_group "initialisation routine", if no group name was
-      provided the group communicator is set to MPI_COMM_NULL is returned.
-  <tr>
-    <td style="vertical-align:top;width:50%">
-      \code{.c}
-        MPI_Comm icon_all_comm;
-        yac_cget_groupcomm(&icon_all_comm);
-      \endcode
-    <td style="vertical-align:top;width:50%">
-      \code{.f90}
-        INTEGER :: icon_all_comm
-        ...
-        CALL yac_fget_groupcomm(icon_all_comm)
-      \endcode
-</table>
+      each process.
 
+      \ref init_yac_detail contains more information on how to handle more complex
+      setups such as the one described above.
+</table>
 
 \section phase_def The Definition Phase
 
@@ -577,7 +561,7 @@
 <table style="border: none;border-collapse: collapse;width:1000px">
   <tr>
     <td colspan="2" style="padding-top:10px;padding-bottom:10px">
-      \anchor phase_def_comp_desc^
+      \anchor phase_def_comp_desc
       Each process can be part of zero, one, or more components.
       The components are identified by a unique component name.
       The definition of the component associated with each process is
