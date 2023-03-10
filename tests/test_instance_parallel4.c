@@ -196,6 +196,8 @@ int main (void) {
       struct yac_instance * instance =
         yac_instance_new(yac_comm);
 
+      yac_mpi_call(MPI_Comm_free(&yac_comm), MPI_COMM_WORLD);
+
       char const * comp_names[] = {component_names[(rank & 1)]};
 
       yac_instance_def_components(instance, comp_names, 1);
