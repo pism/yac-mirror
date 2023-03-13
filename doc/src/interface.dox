@@ -679,10 +679,10 @@
       \endcode
       <td style="vertical-align:top;width:33%">
       \code{.py}
-        start_datetime = "01-01-1850T00:00:00";
-        end_datetime   = "31-12-1850T00:00:00";
+        start_datetime = "01-01-1850T00:00:00"
+        end_datetime   = "31-12-1850T00:00:00"
 
-        yac.def_datetime ( start_datetime, end_datetime );
+        yac.def_datetime ( start_datetime, end_datetime )
       \endcode
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
@@ -732,7 +732,7 @@
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
-        component = yac.def_comp ( "ocean" );
+        component = yac.def_comp ( "ocean" )
       \endcode
   <tr>
     <td style="vertical-align:top;width:33%">
@@ -918,7 +918,7 @@
                                   nbr_vertices_per_cell,
                                   x_vertices,
                                   y_vertices,
-                                  cell_to_vertex);
+                                  cell_to_vertex)
       \endcode
 </table>
 
@@ -976,7 +976,7 @@
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
-        nbr_cells = 200;
+        nbr_cells = 200
 
         x_points = [...]
         y_points = [...]
@@ -1029,7 +1029,7 @@
         ...
 
         grid.set_global_index ( global_cell_ids,
-                                Location.CELL);
+                                Location.CELL)
       \endcode
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
@@ -1069,7 +1069,7 @@
           ...
 
           grid.set_core_mask ( is_core_cell,
-                              Location.CELL);
+                              Location.CELL)
         \endcode
 </table>
 
@@ -1144,7 +1144,7 @@
 
         ...
 
-        cell_points.set_mask ( is_ocean_cell );
+        cell_points.set_mask ( is_ocean_cell )
       \endcode
 </table>
 
@@ -1211,11 +1211,11 @@
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
-        field_name = "sea_surface_temperature";
-        num_point_sets = 1;
-        points = [cell_points];
-        collection_size = 1;
-        timestep = "PT15M";
+        field_name = "sea_surface_temperature"
+        num_point_sets = 1
+        points = [cell_points]
+        collection_size = 1
+        timestep = "PT15M"
 
         sst_field = Field.create ( field_name,
                                    component,
@@ -1322,9 +1322,9 @@
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
-        comp_metadata = "some metadata";
+        comp_metadata = "some metadata"
 
-        yac.def_component_metadata(comp_name, comp_metadata);
+        yac.def_component_metadata(comp_name, comp_metadata)
       \endcode
   <tr>
     <td style="vertical-align:top;width:33%">
@@ -1344,9 +1344,9 @@
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
-        grid_metadata = "some metadata";
+        grid_metadata = "some metadata"
 
-        yac.def_grid_metadata(grid_name, grid_metadata);
+        yac.def_grid_metadata(grid_name, grid_metadata)
       \endcode
   <tr>
     <td style="vertical-align:top;width:33%">
@@ -1368,10 +1368,10 @@
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
-        field_metadata = "some metadata";
+        field_metadata = "some metadata"
 
         yac.def_field_metadata(
-          comp_name, grid_name, field_name, field_metadata);
+          comp_name, grid_name, field_name, field_metadata)
       \endcode
 </table>
 
@@ -1415,7 +1415,7 @@
       \code{.py}
         interp_stack = InterpolationStack()
         interp_stack.add_average(AverageReductionType.YAC_AVG, 1)
-        interp_stack.add_fixed( -1.0 );
+        interp_stack.add_fixed( -1.0 )
       \endcode
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
@@ -1497,16 +1497,16 @@
       \code{.py}
         src_comp_name     = "atmo"
         src_grid_name     = "icon_atmos_grid"
-        tgt_comp_name     = "ocean";
-        tgt_grid_name     = "icon_ocean_grid";
-        field_name        = "sea_surface_temperature";
-        coupling_timestep = "PT15M";
-        time_unit         = TimeUnit.ISO_FORMAT;
-        time_reduction    = Reduction.INSTANT;
-        src_lag           = 0;
-        tgt_lag           = 0;
-        weight_file       = None;
-        mapping_on_source = 1;
+        tgt_comp_name     = "ocean"
+        tgt_grid_name     = "icon_ocean_grid"
+        field_name        = "sea_surface_temperature"
+        coupling_timestep = "PT15M"
+        time_unit         = TimeUnit.ISO_FORMAT
+        time_reduction    = Reduction.INSTANT
+        src_lag           = 0
+        tgt_lag           = 0
+        weight_file       = None
+        mapping_on_source = 1
 
         yac.def_couple(
           src_comp_name, src_grid_name, field_name,
@@ -1544,7 +1544,7 @@
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
-        yac.enddef();
+        yac.enddef()
       \endcode
 </table>
 
@@ -1806,7 +1806,7 @@
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
-        yac.search ( );
+        yac.search ( )
       \endcode
 </table>
 
@@ -1894,9 +1894,9 @@
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
-        nbr_hor_points  = 512;
-        nbr_pointsets  =   1;
-        collection_size =   4;
+        nbr_hor_points  = 512
+        nbr_pointsets   =   1
+        collection_size =   4
         send_field = np.empty(shape=(collection_size, nbr_pointsets, nbr_hor_points))
 
         for (i in range(collection_size)):
@@ -1953,8 +1953,8 @@
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
-        nbr_hor_points  = 1024;
-        collection_size =    4;
+        nbr_hor_points  = 1024
+        collection_size =    4
         recv_field = np.empty(shape=(collection_size, nbr_hor_points))
 
         recv_field, info = field.get ( recv_field )
