@@ -153,7 +153,7 @@ static void run_comp_a() {
 
   // generate coupling
   int ierror;
-  yac_csearch(&ierror);
+  yac_cenddef(&ierror);
 
   // move data from comp_A to comp_B
   int collection_size = 1;
@@ -234,7 +234,7 @@ static void run_comp_b() {
 
   // generate coupling
   int ierror;
-  yac_csearch_instance(default_instance_id, &ierror);
+  yac_cenddef_instance(default_instance_id, &ierror);
 
   // get data from comp_A
   int collection_size = 1;
@@ -301,7 +301,7 @@ static void run_comp_b() {
 
     // generate internal coupling
     int ierror;
-    yac_csearch_instance(internal_instance_id, &ierror);
+    yac_cenddef_instance(internal_instance_id, &ierror);
 
     // move data from grid B to grid C
     int send_info, recv_info;

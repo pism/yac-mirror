@@ -235,14 +235,14 @@ int main (int argc, char *argv[]) {
   /* Search. */
 
 #ifdef VERBOSE
-  printf (". main: calling yac_csearch\n");
+  printf (". main: calling yac_cenddef\n");
 #endif
 
   MPI_Barrier(MPI_COMM_WORLD);
 
   tic=MPI_Wtime();
 
-  yac_csearch ( &ierror );
+  yac_cenddef ( &ierror );
 
   toc=MPI_Wtime();
   time = toc-tic;

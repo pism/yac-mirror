@@ -446,7 +446,7 @@ PROGRAM main
 
   ! generate interpolations for the default YAC instance
 
-  CALL yac_fsearch ( ierror )
+  CALL yac_fenddef ( ierror )
 
   ! setup yac instances that only couple all component combinations
 
@@ -788,7 +788,7 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
                                  yac_fdef_field,             &
                                  yac_fget_start_datetime,    &
                                  yac_fget_end_datetime,      &
-                                 yac_fsearch_instance,       &
+                                 yac_fenddef_instance,       &
                                  yac_fget_timestep_from_field_id,    &
                                  yac_fget_collection_size_from_field_id,   &
                                  yac_fsync_def,              &
@@ -870,7 +870,7 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
 
   ! generate interpolations for the default YAC instance
 
-  CALL yac_fsearch_instance ( yac_id, ierror )
+  CALL yac_fenddef_instance ( yac_id, ierror )
 
   yac_intra_info%yac_id       = yac_id
   yac_intra_info%is_comp_root = regional_point_id /= -1
@@ -896,7 +896,7 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
                                  yac_finit_comm_instance,     &
                                  yac_fdef_field,              &
                                  yac_fdef_comps_instance,     &
-                                 yac_fsearch_instance,        &
+                                 yac_fenddef_instance,        &
                                  yac_fget_role_from_field_id, &
                                  yac_fread_config_yaml,       &
                                  YAC_MAX_CHARLEN,             &
@@ -987,7 +987,7 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
   END DO
 
   ! generate interpolations for the component pair YAC instance
-  CALL yac_fsearch_instance ( yac_id, ierror )
+  CALL yac_fenddef_instance ( yac_id, ierror )
 
   CALL MPI_Comm_free ( comp_pair_comm, ierror )
 

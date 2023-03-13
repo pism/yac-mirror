@@ -104,7 +104,7 @@ for name, var in dataset.items():
     else:
         print("ignoring field: ", name)
 
-yac.search()
+yac.enddef()
 print("starttime: ", yac.start_datetime)
 print("endtime: ", yac.end_datetime)
 for i, t in enumerate(time):

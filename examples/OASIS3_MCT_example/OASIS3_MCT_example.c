@@ -253,7 +253,7 @@ int main (int argc, char *argv[]) {
   }
 
   int ierror;
-  yac_csearch(&ierror);
+  yac_cenddef(&ierror);
 
   // do some ping-pongs
 

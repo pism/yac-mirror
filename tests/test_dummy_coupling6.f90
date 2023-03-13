@@ -183,7 +183,7 @@ CONTAINS
       field_id)
 
     ! generate coupling
-    CALL yac_fsearch(ierror)
+    CALL yac_fenddef(ierror)
 
     ! move data from comp_A to comp_B
     CALL yac_fput(                                                               &
@@ -278,7 +278,7 @@ CONTAINS
       field_id)
 
     ! generate coupling
-    CALL yac_fsearch(default_instance_id, ierror)
+    CALL yac_fenddef(default_instance_id, ierror)
 
     ! move data from comp_A to comp_B
     recv_field_B = DUMMY_VALUE
@@ -328,7 +328,7 @@ CONTAINS
         YAC_TIME_UNIT_SECOND, field_id_tgt)
 
       ! generate internal coupling
-      CALL yac_fsearch(internal_instance_id, ierror)
+      CALL yac_fenddef(internal_instance_id, ierror)
 
       ! move data from grid B to grid C
       recv_field_C = DUMMY_VALUE

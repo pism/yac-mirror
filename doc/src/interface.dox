@@ -274,20 +274,20 @@
         <li> \ref yac.YAC.def_couple
 </table>
 
-\subsection routine_ref_search End of definition and search
+\subsection routine_ref_enddef End of definition
 
 <table style="border: none;border-collapse: collapse;width:1500px">
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac_csearch
-        <li> \ref yac_csearch_instance
+        <li> \ref yac_cenddef
+        <li> \ref yac_cenddef_instance
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac_fsearch "yac_fsearch (*)"
+        <li> \ref yac_fenddef "yac_fenddef (*)"
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac.YAC.search
+        <li> \ref yac.YAC.enddef
 </table>
 
 \subsection routine_ref_exchange Data exchange
@@ -1287,7 +1287,7 @@
       \endcode
 </table>
 
-\subsection phase_def_meta Defintion of Metadata
+\subsection phase_def_meta Definition of Metadata
 
 <table style="border: none;border-collapse: collapse;width:1500px">
   <tr>
@@ -1303,7 +1303,7 @@
       The metadata will be synchronised and made available for all other
       processes by the
       \ref phase_sync_def "the synchronisation of definitions" and/or
-      \ref phase_search "the start of the search".
+      \ref phase_enddef "the end of the definition".
   <tr>
     <td style="vertical-align:top;width:33%">
       \code{.c}
@@ -1384,7 +1384,7 @@
       The coupling between two fields can either be defined through a
       \ref yaml_file "configuration file" or through the interface.
 
-      As for \ref phase_def_field "the definition of fields", the defintion
+      As for \ref phase_def_field "the definition of fields", the definition
       of couples also requires a previously
       \ref phase_init_calendar "defined calendar".
 
@@ -1440,8 +1440,8 @@
 
     It is sufficient to define a couples on a single process. It will be
     synchronised to all other processes at
-    \ref phase_sync_def "synchronise definition phase" and/or
-    \ref phase_search "the start of the search". However, if a couple
+    \ref phase_sync_def "synchronisation of definitions" and/or
+    \ref phase_enddef "the end of the definitions". However, if a couple
     (identified by the same source and target field) is defined on
     multiple processes and/or in a configuration file, the definition
     must be consistent.
@@ -1525,13 +1525,13 @@
       Once all components, grids and fields are defined, the configuration
       can be synchronized explicitly between all processes.
 
-      This is optional, can be done by only a subset of all tasks, and
-      is done implicitly by the \ref phase_search "start of the search".
+      This is optional and can be done by only a subset of all tasks, and
+      is done implicitly by the \ref phase_enddef "end of definitions".
 
       Afterwards, the local configuration contains the all definitions from all
       other processes that were done until their
       \ref phase_sync_def "synchronisation of definitions" or
-      \ref phase_search "start of the search" (in case they did not explicitly
+      \ref phase_enddef "end of definitions" (in case they did not explicitly
       synchronised their definitions).
   <tr>
     <td style="vertical-align:top;width:33%">
@@ -1544,17 +1544,18 @@
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
-        yac.enddef()
+        yac.sync_def()
       \endcode
 </table>
 
-\subsection phase_add_def The additional Definition Phase
+\subsection phase_add_def Additional Definitions
 
 <table style="border: none;border-collapse: collapse;width:1500px">
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
-      All processes that endded the \ref phase_def "Definition Phase" have
-      the option to query the definitons done by all processes in that phase.
+      After \ref phase_sync_def "the synchronisation of definitions",
+      processes have the option to query the definitons done by all
+      processes.
 
       YAC provides a number of routines for this task.
   <tr>
@@ -1765,28 +1766,28 @@
       \endcode
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
-      Within this second defintion phase the processes can define additional
-      \ref phase_def_grid "grids", \ref phase_def_field "fields", and
-      \ref phase_def_couple "couples". However, these definitions will not be
-      synchronised with the other processes until the
-      \ref phase_search "start of the search".
+      Even after \ref phase_sync_def "synchronisation of definition" the
+      processes can define additional \ref phase_def_grid "grids",
+      \ref phase_def_field "fields", and \ref phase_def_couple "couples".
+      However, these definitions will not be synchronised with the other
+      processes until the \ref phase_enddef "end of definitions".
 
-      This second definition phase can be used for example by output
+      These additions definitions can be used for example by output
       components, that first want to query what the model components have
       defined. They can then use this information to decide which data
       should be sent to the output and define the respective couples
       accordingly.
 </table>
 
-\subsection phase_search Start of Search
+\section phase_enddef End of definitions
 
 <table style="border: none;border-collapse: collapse;width:1500px">
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
-      Once all processes have finished their definitions, they collectively
-      start the search.
+      Once all processes have finished their definitions they have to
+      collectively end the definition phase.
 
-      At first the definitions are synchronised between the processes and
+      At first, the definitions are synchronised between the processes and
       checked for consistency. Afterwards all internal data required for the
       \ref phase_exchange "exchanges" is generated. This includes the
       generation of communication matrices, the computation of interpolation
@@ -1796,13 +1797,13 @@
       \code{.c}
         int ierror;
 
-        yac_csearch ( &ierror );
+        yac_cenddef ( &ierror );
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.f90}
         INTEGER :: ierror
 
-        CALL yac_fsearch ( ierror ) ! [OUT]
+        CALL yac_fenddef ( ierror ) ! [OUT]
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
@@ -1810,7 +1811,7 @@
       \endcode
 </table>
 
-\subsection phase_exchange Data Exchange
+\section phase_exchange Data Exchange
 
 <table style="border: none;border-collapse: collapse;width:1500px">
   <tr>
@@ -2051,7 +2052,7 @@
       \endcode
 </table>
 
-\subsection phase_final The Finalisation Phase
+\section phase_final The Finalisation Phase
 
 <table style="border: none;border-collapse: collapse;width:1500px">
   <tr>

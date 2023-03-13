@@ -159,7 +159,7 @@ int main (int argc, char *argv[]) {
     &field_id);
 
   /* Search. */
-  yac_csearch(&ierror);
+  yac_cenddef(&ierror);
 
   double * callback_in = xmalloc(nbr_vertices * sizeof(*callback_in));
   for (unsigned i = 0; i < nbr_vertices; ++i) callback_in[i] = -10;

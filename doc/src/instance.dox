@@ -77,16 +77,16 @@ For all other definition routines the YAC instance ID is provided implicitly.
 \subsection inst_search_phase End of definition and search
 
 The definition phase is finalized and the search started with a call to
-\ref yac_csearch_instance.
+\ref yac_cenddef_instance.
 
 \code
 
   int ierror;
 
-  yac_csearch_instance ( yac_instance_id, &ierror );
+  yac_cenddef_instance ( yac_instance_id, &ierror );
 \endcode
 
-A call to \ref yac_csearch will do this only for the default instance.
+A call to \ref yac_cenddef will do this only for the default instance.
 
 \subsection inst_ex_phase Data Exchange
 

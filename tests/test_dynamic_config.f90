@@ -127,7 +127,7 @@ CONTAINS
     CALL yac_fdef_field( &
       "C", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_3)
 
-    CALL yac_fsearch(ierror)
+    CALL yac_fenddef(ierror)
 
     DO WHILE (.TRUE.)
        timestep_counter = timestep_counter + 1
@@ -189,7 +189,7 @@ CONTAINS
 
     CALL yac_ffree_interp_stack_config(nn_interp)
 
-    CALL yac_fsearch(yac_id, ierror)
+    CALL yac_fenddef(yac_id, ierror)
 
     DO WHILE (.TRUE.)
        timestep_counter = timestep_counter + 1

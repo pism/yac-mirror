@@ -70,7 +70,7 @@ enum yac_instance_sync_stage {
   INSTANCE_INITIALIZED = 0, // after yac_cinit
   INSTANCE_DEFINED = 1, // after yac_cdef_comp
   INSTANCE_SYNCHRONIZED = 2, // after yac_csync_def
-  INSTANCE_READY = 3, // after yac_csearch
+  INSTANCE_READY = 3, // after yac_cenddef
   INSTANCE_UNKNOWN = 4,
 };
 

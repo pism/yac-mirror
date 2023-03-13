@@ -150,7 +150,7 @@ static void run_model_config(int icon_to_cube, int cube_to_icon) {
   yac_cfree_interp_stack_config(interp_stack_id);
 
   int ierror;
-  yac_csearch(&ierror);
+  yac_cenddef(&ierror);
 
   // do some ping-pongs
   for (int t = 0; t < 10; ++t) {

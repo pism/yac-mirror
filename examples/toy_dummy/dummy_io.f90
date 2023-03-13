@@ -42,7 +42,7 @@ PROGRAM dummy_io
        &                       yac_fset_global_index,              &
        &                       yac_fset_core_mask,                 &
        &                       yac_fset_mask, yac_fdef_field,      &
-       &                       yac_fsearch, yac_ffinalize,         &
+       &                       yac_fenddef, yac_ffinalize,         &
        &                       YAC_LOCATION_CELL,                  &
        &                       YAC_TIME_UNIT_SECOND
 
@@ -249,7 +249,7 @@ PROGRAM dummy_io
           & field_id(i) )
   ENDDO
 
-  CALL yac_fsearch ( ierror )
+  CALL yac_fenddef ( ierror )
 
   CALL yac_ffinalize
 

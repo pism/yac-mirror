@@ -791,7 +791,7 @@ void yac_cdef_field_metadata_instance(int yac_instance_id,const char* comp_name,
                            \ref YAC_ACTION_OUT_OF_BOUND)
 @remark If the exchange type of the field is \ref YAC_EXCHANGE_TYPE_NONE,
         this routine will return \ref YAC_ACTION_NONE.
-@remark If this routine is called before \ref yac_csearch, the behaviour
+@remark If this routine is called before \ref yac_cenddef, the behaviour
         is undefined.
 */
 
@@ -809,7 +809,7 @@ const char * yac_cget_field_datetime(int field_id);
     this routine will advance the internal clock to next timestep.
 
 @param[in]  field_id field id returned by \ref yac_cdef_field
-@remark If this routine is called before \ref yac_csearch, the behaviour
+@remark If this routine is called before \ref yac_cenddef, the behaviour
         is undefined.
 @remark This routine can be called instead of \ref yac_cput or \ref yac_cget,
         if these routines would not have taken any action for the current
@@ -1087,7 +1087,7 @@ void yac_csync_def_instance ( int yac_instance_id );
      @param[out] ierror returned error
 */
 
-void yac_csearch ( int * ierror );
+void yac_cenddef ( int * ierror );
 
 /** End of the definition phase, invocation of the search
 
@@ -1095,7 +1095,7 @@ void yac_csearch ( int * ierror );
      @param[out] ierror          returned error
 */
 
-void yac_csearch_instance ( int yac_instance_id, int * ierror );
+void yac_cenddef_instance ( int yac_instance_id, int * ierror );
 
 /* --------------------------------------------------------------------------------
            query routines
@@ -1355,8 +1355,8 @@ int yac_cget_collection_size_from_field_id ( int field_id );
                            (\ref YAC_EXCHANGE_TYPE_NONE,
                             \ref YAC_EXCHANGE_TYPE_SOURCE, or
                             \ref YAC_EXCHANGE_TYPE_TARGET)
-     @remark the role is set by the call to \ref yac_csearch or
-             \ref yac_csearch_instance
+     @remark the role is set by the call to \ref yac_cenddef or
+             \ref yac_cenddef_instance
 
 */
 
@@ -1497,8 +1497,8 @@ int yac_cget_field_collection_size_instance ( int yac_instance_id,
                           (\ref YAC_EXCHANGE_TYPE_NONE,
                           \ref YAC_EXCHANGE_TYPE_SOURCE, or
                           \ref YAC_EXCHANGE_TYPE_TARGET)
-    @remark the role is set by the call to \ref yac_csearch or
-                          \ref yac_csearch_instance
+    @remark the role is set by the call to \ref yac_cenddef or
+                          \ref yac_cenddef_instance
 
 */
 
@@ -1515,8 +1515,8 @@ int yac_cget_field_role ( const char* comp_name, const char* grid_name,
                           (\ref YAC_EXCHANGE_TYPE_NONE,
                           \ref YAC_EXCHANGE_TYPE_SOURCE, or
                           \ref YAC_EXCHANGE_TYPE_TARGET)
-    @remark the role is set by the call to \ref yac_csearch or
-                          \ref yac_csearch_instance
+    @remark the role is set by the call to \ref yac_cenddef or
+                          \ref yac_cenddef_instance
 
 */
 

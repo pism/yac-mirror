@@ -108,7 +108,7 @@ int main (void) {
         &field_ids[i]);
 
   int ierror;
-  yac_csearch ( &ierror );
+  yac_cenddef ( &ierror );
 
   double send_field[COLLECTION_SIZE][NUM_POINTSETS][NUM_POINTS] =
     {{{ 1, 2, 3, 4, 5, 6, 7, 8, 9}},

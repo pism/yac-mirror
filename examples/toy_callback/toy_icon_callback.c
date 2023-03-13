@@ -210,7 +210,7 @@ int main (int argc, char *argv[]) {
     compute_weights_callback, (void*)&grid_info, "compute_weights_callback");
 
   /* Search. */
-  yac_csearch(&ierror);
+  yac_cenddef(&ierror);
 
   double * cell_out = xmalloc(num_cells * sizeof(*cell_out));
   double * corner_out = xmalloc(num_vertices * sizeof(*corner_out));

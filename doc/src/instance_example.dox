@@ -59,12 +59,12 @@ yac_cdef_comps ( &(comp_names[0]), num_comps, comp_ids );
 \endcode
 
 This would be followed by the definition of the respective grids, points,
-masks, and fields. The call to \ref yac_csearch would finalise the definition
+masks, and fields. The call to \ref yac_cenddef would finalise the definition
 phase.
 
 \subsection yinstance_example_other_single How to handle the "OTHER" processes
 
-\ref yac_cinit, \ref yac_cdef_comps, and \ref yac_csearch are collective
+\ref yac_cinit, \ref yac_cdef_comps, and \ref yac_cenddef are collective
 for all processes in the yac instance. Therefore we want to exclude "OTHER" processes
 from the yac instance.
 The default initialization (that does not take a communicator as argument) executes an

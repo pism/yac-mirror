@@ -91,7 +91,7 @@ yac.def_couple("C0", "grid0", "example_field",
                "C1", "grid1", "example_field",
                "1", TimeUnit.SECOND, 0, nnn)
 del nnn
-yac.search()
+yac.enddef()
 
 print(f"The role of field is {field.role}")
 print(f"The timesteps: {field.timestep}")

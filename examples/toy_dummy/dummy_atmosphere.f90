@@ -40,7 +40,7 @@ PROGRAM dummy_atmosphere
   USE mo_yac_finterface, ONLY: yac_finit, yac_fdef_comp, yac_fget_comp_comm, &
        &                       yac_fdef_grid, yac_fdef_points,               &
        &                       yac_fset_global_index, yac_fset_core_mask,    &
-       &                       yac_fset_mask, yac_fdef_field, yac_fsearch,   &
+       &                       yac_fset_mask, yac_fdef_field, yac_fenddef,   &
        &                       yac_ffinalize, yac_fput, yac_fget,            &
        &                       yac_fget_field_timestep,                      &
        &                       yac_fget_field_name,                          &
@@ -267,7 +267,7 @@ PROGRAM dummy_atmosphere
           & field_id(i) )
   ENDDO
 
-  CALL yac_fsearch ( ierror )
+  CALL yac_fenddef ( ierror )
 
   ! Data exchange
 

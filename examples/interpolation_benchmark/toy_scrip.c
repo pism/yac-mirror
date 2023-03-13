@@ -340,7 +340,7 @@ int main (int argc, char *argv[]) {
 
   // initialise coupling
   int ierror;
-  yac_csearch(&ierror);
+  yac_cenddef(&ierror);
 
   // initialise vtk output file
   VTK_FILE *vtk_file;

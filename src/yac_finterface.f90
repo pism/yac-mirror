@@ -3225,56 +3225,56 @@ subroutine yac_fsync_def_instance ( yac_instance_id )
 end subroutine yac_fsync_def_instance
 
 
-subroutine yac_fsearch ( ierror )
+subroutine yac_fenddef ( ierror )
 
-   use mo_yac_finterface, dummy => yac_fsearch
+   use mo_yac_finterface, dummy => yac_fenddef
 
    implicit none
 
    interface
 
-     subroutine yac_csearch_c ( ierror ) bind ( c, name='yac_csearch' )
+     subroutine yac_cenddef_c ( ierror ) bind ( c, name='yac_cenddef' )
 
        use, intrinsic :: iso_c_binding, only : c_int
 
        integer ( kind=c_int ) :: ierror !< [OUT] returned error handler
 
-     end subroutine yac_csearch_c
+     end subroutine yac_cenddef_c
 
    end interface
 
    integer, intent (out) :: ierror !< [OUT] returned error
 
-   call yac_csearch_c ( ierror )
+   call yac_cenddef_c ( ierror )
 
-end subroutine yac_fsearch
+end subroutine yac_fenddef
 
-subroutine yac_fsearch_instance ( yac_instance_id, ierror )
+subroutine yac_fenddef_instance ( yac_instance_id, ierror )
 
-   use mo_yac_finterface, dummy => yac_fsearch_instance
+   use mo_yac_finterface, dummy => yac_fenddef_instance
 
    implicit none
 
    interface
 
-     subroutine yac_csearch_instance_c ( yac_instance_id, ierror ) &
-       bind ( c, name='yac_csearch_instance' )
+     subroutine yac_cenddef_instance_c ( yac_instance_id, ierror ) &
+       bind ( c, name='yac_cenddef_instance' )
 
        use, intrinsic :: iso_c_binding, only : c_int
 
        integer ( kind=c_int ), value :: yac_instance_id
        integer ( kind=c_int )        :: ierror
 
-     end subroutine yac_csearch_instance_c
+     end subroutine yac_cenddef_instance_c
 
    end interface
 
    integer, intent(in)  :: yac_instance_id !< [IN]  YAC instance identifier
    integer, intent(out) :: ierror          !< [OUT] returned error
 
-   call yac_csearch_instance_c ( yac_instance_id, ierror )
+   call yac_cenddef_instance_c ( yac_instance_id, ierror )
 
-end subroutine yac_fsearch_instance
+end subroutine yac_fenddef_instance
 
 ! ------------------------ query routines -----------------------------
 

@@ -251,7 +251,7 @@ static void dummy_atmosphere () {
   // read couplings from YAML configuration file
   yac_cread_config_yaml(yaml_filename);
 
-  yac_csearch ( &ierror );
+  yac_cenddef ( &ierror );
 
   // these queries can only be fulfilled once the search has been completed.
 
@@ -511,7 +511,7 @@ static void dummy_ocean () {
   // read couplings from YAML configuration file
   yac_cread_config_yaml(yaml_filename);
 
-  yac_csearch ( &ierror );
+  yac_cenddef ( &ierror );
 
   // Data exchange
 
@@ -635,7 +635,7 @@ static void dummy_io () {
 
   // An empty search call to mark the end of the definition phase
 
-  yac_csearch ( &ierror );
+  yac_cenddef ( &ierror );
 
   MPI_Comm_free ( &local_comm );
 }

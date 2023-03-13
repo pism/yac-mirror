@@ -1926,7 +1926,7 @@ void yac_csync_def (  ){
 
 /* ---------------------------------------------------------------------- */
 
-void yac_csearch_instance(int yac_instance_id, int * ierror) {
+void yac_cenddef_instance(int yac_instance_id, int * ierror) {
 
   yac_instance_setup(
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"));
@@ -1934,10 +1934,10 @@ void yac_csearch_instance(int yac_instance_id, int * ierror) {
   *ierror = 0;
 }
 
-void yac_csearch ( int * ierror ) {
+void yac_cenddef ( int * ierror ) {
 
-  check_default_instance_id("yac_csearch");
-  yac_csearch_instance(default_instance_id, ierror);
+  check_default_instance_id("yac_cenddef");
+  yac_cenddef_instance(default_instance_id, ierror);
 }
 
 /* ----------------------------------------------------------------------

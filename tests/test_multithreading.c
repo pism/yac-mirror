@@ -102,7 +102,7 @@ void defs(const char* comp_name){
     interp_stack_id, 0, 0,
     NULL, YAC_EXCHANGE_TYPE_SOURCE);
   int err;
-  yac_csearch(&err);
+  yac_cenddef(&err);
 }
 
 void put_field_loop(int* ptr_field_id){

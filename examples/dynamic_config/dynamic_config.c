@@ -163,7 +163,7 @@ int main () {
   }
 
   int ierr;
-  yac_csearch(&ierr);
+  yac_cenddef(&ierr);
   printf("search err: %d\n", ierr);
 
   double * data = malloc(sizeof(double) * num_vert[0]*num_vert[1]);

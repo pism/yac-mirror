@@ -1610,22 +1610,22 @@ module mo_yac_finterface
   !!
   !----------------------------------------------------------------------
 
-  interface yac_fsearch
+  interface yac_fenddef
 
-     subroutine yac_fsearch ( ierror )
+     subroutine yac_fenddef ( ierror )
 
        integer, intent (out) :: ierror !< [OUT] returned error handler
 
-     end subroutine yac_fsearch
+     end subroutine yac_fenddef
 
-     subroutine yac_fsearch_instance ( yac_instance_id, ierror )
+     subroutine yac_fenddef_instance ( yac_instance_id, ierror )
 
        integer, intent(in)  :: yac_instance_id !< [IN]  YAC instance identifier
        integer, intent(out) :: ierror          !< [OUT] returned error
 
-     end subroutine yac_fsearch_instance
+     end subroutine yac_fenddef_instance
 
-  end interface yac_fsearch
+  end interface yac_fenddef
 
   !----------------------------------------------------------------------
   !>
