@@ -660,7 +660,7 @@ void yac_mpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
     MPI_Allreduce(MPI_IN_PLACE, &version, 1, MPI_INT, MPI_MIN, comm),
     comm);
   YAC_ASSERT_F(
-    version == HANDSHAKE_VERSION,
+    version == MPI_HANDSHAKE_VERSION,
     "ERROR(yac_mpi_handshake): "
     "Version check failed. YAC only supports MPI handshake version %d",
     MPI_HANDSHAKE_VERSION);
