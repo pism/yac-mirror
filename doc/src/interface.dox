@@ -1,5 +1,5 @@
 /**
- * \page interface The YAC interface (C: yac_interface.h; Fortran: yac_finterface.f90 and mo_yac_finterface.f90; Python: python.pyx)
+ * \page interface The YAC interface (C: yac_interface.h; Fortran: yac_finterface.f90 and mo_yac_finterface.f90; Python: yac.pyx)
 
    \tableofcontents
 
@@ -519,9 +519,18 @@
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
+        <li> \ref yac_cget_version
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac_fget_version
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac.version
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
         <li> \ref yac_cget_comp_io_proc_step
         <li> \ref yac_cset_comp_io_proc_step
-        <li> \ref yac_cget_version
         <li> \ref yac_redirstdout
         <li> \ref yac_abort_message
         <li> \ref yac_ccheck_field_dimensions
@@ -529,13 +538,9 @@
       <ul style="margin:0px">
         <li> \ref yac_fget_comp_io_proc_step
         <li> \ref yac_fset_comp_io_proc_step
-        <li> \ref yac_fget_version
         <li> \ref yac_redirstdout
         <li> \ref yac_abort_message
         <li> \ref yac_fcheck_field_dimensions
-    <td style="vertical-align:top;width:33%">
-      <ul style="margin:0px">
-        <li> \ref yac.version
 </table>
 
 \remark Functions marked with (*) are overloaded with respect to the data type.
