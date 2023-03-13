@@ -133,7 +133,7 @@ for comp_name in yac.component_names:
                                timestep, TimeUnit.ISO_FORMAT, 0, nnn)
 del nnn
 
-yac.search()
+yac.enddef()
 
 # create folders
 for field in fields:
