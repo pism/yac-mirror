@@ -66,7 +66,7 @@
 #include "interp_weights.h"
 #include "interp_method.h"
 
-enum yac_instance_sync_stage {
+enum yac_instance_phase {
   INSTANCE_DEFINITION = 0, // after yac_cinit
   INSTANCE_DEFINITION_COMP = 1, // after yac_cdef_comp
   INSTANCE_DEFINITION_SYNC = 2, // after yac_csync_def
@@ -74,45 +74,45 @@ enum yac_instance_sync_stage {
   INSTANCE_UNKNOWN = 4,
 };
 
-static const char * yac_instance_sync_stage_str[] =
-  {"definition stage",
-   "definition stage (after component definition)",
-   "definition stage (after synchronisation)",
-   "exchange stage",
-   "unknown stage"};
+static const char * yac_instance_phase_str[] =
+  {"definition phase",
+   "definition phase (after component definition)",
+   "definition phase (after synchronisation)",
+   "exchange phase",
+   "unknown phase"};
 
-#define CHECK_STAGE(FUNC_NAME, REF_STAGE, NEW_STAGE) \
+#define CHECK_PHASE(FUNC_NAME, REF_PHASE, NEW_PHASE) \
   { \
-    enum yac_instance_sync_stage ref_stage_ = (REF_STAGE); \
+    enum yac_instance_phase ref_phase_ = (REF_PHASE); \
     YAC_ASSERT_F( \
-      instance->sync_stage == (ref_stage_), \
-      "ERROR(%s): Invalid sync stage " \
-      "(current stage: \"%s\" expected stage: \"%s\")", \
-      #FUNC_NAME, yac_instance_sync_stage_str[instance->sync_stage], \
-      yac_instance_sync_stage_str[(ref_stage_)]); \
-    instance->sync_stage = (NEW_STAGE); \
+      instance->phase == (ref_phase_), \
+      "ERROR(%s): Invalid phase " \
+      "(current phase: \"%s\" expected phase: \"%s\")", \
+      #FUNC_NAME, yac_instance_phase_str[instance->phase], \
+      yac_instance_phase_str[(ref_phase_)]); \
+    instance->phase = (NEW_PHASE); \
   }
-#define CHECK_MIN_STAGE(FUNC_NAME, MIN_REF_STAGE) \
+#define CHECK_MIN_PHASE(FUNC_NAME, MIN_REF_PHASE) \
   { \
-    enum yac_instance_sync_stage ref_min_stage_ = (MIN_REF_STAGE); \
+    enum yac_instance_phase ref_min_phase_ = (MIN_REF_PHASE); \
     YAC_ASSERT_F( \
-      instance->sync_stage >= (ref_min_stage_), \
-      "ERROR(%s): Invalid sync stage " \
-      "(current stage: \"%s\" minimum expected stage: \"%s\")", \
-      #FUNC_NAME, yac_instance_sync_stage_str[instance->sync_stage], \
-      yac_instance_sync_stage_str[(ref_min_stage_)]); \
+      instance->phase >= (ref_min_phase_), \
+      "ERROR(%s): Invalid phase " \
+      "(current phase: \"%s\" minimum expected phase: \"%s\")", \
+      #FUNC_NAME, yac_instance_phase_str[instance->phase], \
+      yac_instance_phase_str[(ref_min_phase_)]); \
   }
-#define CHECK_MAX_STAGE(FUNC_NAME, MAX_REF_STAGE) \
+#define CHECK_MAX_PHASE(FUNC_NAME, MAX_REF_PHASE) \
   { \
-    enum yac_instance_sync_stage ref_max_stage_ = (MAX_REF_STAGE); \
+    enum yac_instance_phase ref_max_phase_ = (MAX_REF_PHASE); \
     YAC_ASSERT_F( \
-      instance->sync_stage <= (ref_max_stage_), \
-      "ERROR(%s): Invalid sync stage " \
-      "(current stage: \"%s\" maximum expected stage: \"%s\")", \
+      instance->phase <= (ref_max_phase_), \
+      "ERROR(%s): Invalid phase " \
+      "(current phase: \"%s\" maximum expected phase: \"%s\")", \
       #FUNC_NAME, \
-      yac_instance_sync_stage_str[ \
-        MIN(instance->sync_stage,INSTANCE_UNKNOWN)], \
-      yac_instance_sync_stage_str[(ref_max_stage_)]); \
+      yac_instance_phase_str[ \
+        MIN(instance->phase,INSTANCE_UNKNOWN)], \
+      yac_instance_phase_str[(ref_max_phase_)]); \
   }
 
 struct yac_instance {
@@ -126,7 +126,7 @@ struct yac_instance {
 
   MPI_Comm comm;
 
-  enum yac_instance_sync_stage sync_stage;
+  enum yac_instance_phase phase;
 };
 
 enum field_type {
@@ -1089,7 +1089,7 @@ static void generate_interpolations(struct yac_instance * instance) {
 }
 
 void yac_instance_sync_def(struct yac_instance * instance) {
-  CHECK_STAGE(
+  CHECK_PHASE(
     yac_instance_sync_def, INSTANCE_DEFINITION_COMP, INSTANCE_DEFINITION_SYNC);
   YAC_ASSERT(instance->comp_config,
     "ERROR(yac_instance_sync_def): no components have been defined");
@@ -1098,10 +1098,10 @@ void yac_instance_sync_def(struct yac_instance * instance) {
 
 void yac_instance_setup(struct yac_instance * instance) {
   // if definitions have not yet been synced
-  int requires_def_sync = (instance->sync_stage == INSTANCE_DEFINITION_COMP);
+  int requires_def_sync = (instance->phase == INSTANCE_DEFINITION_COMP);
   if (requires_def_sync)
     yac_instance_sync_def(instance);
-  CHECK_STAGE(yac_instance_setup, INSTANCE_DEFINITION_SYNC, INSTANCE_EXCHANGE);
+  CHECK_PHASE(yac_instance_setup, INSTANCE_DEFINITION_SYNC, INSTANCE_EXCHANGE);
 
   YAC_ASSERT(
     instance->comp_config,
@@ -1120,7 +1120,7 @@ void yac_instance_setup(struct yac_instance * instance) {
 MPI_Comm yac_instance_get_comps_comm(
   struct yac_instance * instance,
   char const ** comp_names, size_t num_comp_names) {
-  CHECK_MIN_STAGE(yac_instance_get_comps_comm, INSTANCE_DEFINITION_COMP);
+  CHECK_MIN_PHASE(yac_instance_get_comps_comm, INSTANCE_DEFINITION_COMP);
   return
     yac_component_config_get_comps_comm(
       instance->comp_config, comp_names, num_comp_names);
@@ -1139,7 +1139,7 @@ struct yac_instance * yac_instance_new(MPI_Comm comm) {
 
   yac_mpi_call(MPI_Comm_split(comm, 0, 0, &(instance->comm)), comm);
 
-  instance->sync_stage = INSTANCE_DEFINITION;
+  instance->phase = INSTANCE_DEFINITION;
 
   return instance;
 }
@@ -1177,7 +1177,7 @@ struct yac_couple_config * yac_instance_get_couple_config(
 void yac_instance_set_couple_config(
   struct yac_instance * instance,
     struct yac_couple_config * couple_config) {
-  CHECK_MAX_STAGE("yac_instance_set_couple_config", INSTANCE_DEFINITION);
+  CHECK_MAX_PHASE("yac_instance_set_couple_config", INSTANCE_DEFINITION);
   if (instance->couple_config == couple_config) return;
   yac_couple_config_delete(instance->couple_config);
   instance->couple_config = couple_config;
@@ -1186,25 +1186,25 @@ void yac_instance_set_couple_config(
 void yac_instance_def_datetime(
   struct yac_instance * instance, const char * start_datetime,
   const char * end_datetime ) {
-  CHECK_MAX_STAGE("yac_instance_def_datetime", INSTANCE_DEFINITION_COMP);
+  CHECK_MAX_PHASE("yac_instance_def_datetime", INSTANCE_DEFINITION_COMP);
   yac_couple_config_set_datetime(
     instance->couple_config, start_datetime, end_datetime);
 }
 
 char * yac_instance_get_start_datetime(struct yac_instance * instance) {
-  CHECK_MIN_STAGE("yac_instance_get_start_datetime", INSTANCE_DEFINITION_COMP);
+  CHECK_MIN_PHASE("yac_instance_get_start_datetime", INSTANCE_DEFINITION_COMP);
   return (char*)yac_couple_config_get_start_datetime(instance->couple_config);
 }
 
 char * yac_instance_get_end_datetime(struct yac_instance * instance) {
-  CHECK_MIN_STAGE("yac_instance_get_end_datetime", INSTANCE_DEFINITION_COMP);
+  CHECK_MIN_PHASE("yac_instance_get_end_datetime", INSTANCE_DEFINITION_COMP);
   return (char*)yac_couple_config_get_end_datetime(instance->couple_config);
 }
 
 void yac_instance_def_components(
   struct yac_instance * instance,
   char const ** comp_names, size_t num_comps) {
-  CHECK_STAGE(
+  CHECK_PHASE(
     yac_instance_def_components, INSTANCE_DEFINITION, INSTANCE_DEFINITION_COMP);
 
   YAC_ASSERT(
@@ -1238,7 +1238,7 @@ void yac_instance_def_components(
 
 struct component * yac_instance_get_component(
   struct yac_instance * instance, size_t component_index) {
-  CHECK_MIN_STAGE(yac_instance_get_component, INSTANCE_DEFINITION_COMP);
+  CHECK_MIN_PHASE(yac_instance_get_component, INSTANCE_DEFINITION_COMP);
   YAC_ASSERT(
     (component_index >= 0) &&
     (yac_component_config_get_num_components(instance->comp_config) >
@@ -1254,8 +1254,8 @@ struct coupling_field * yac_instance_add_field(
   size_t component_index, struct yac_basic_grid * grid,
     struct interp_field * interp_fields, size_t num_interp_fields,
     int collection_size, char const * timestep) {
-  CHECK_MIN_STAGE(yac_instance_get_component, INSTANCE_DEFINITION_COMP);
-  CHECK_MAX_STAGE(yac_instance_get_component, INSTANCE_DEFINITION_SYNC);
+  CHECK_MIN_PHASE(yac_instance_get_component, INSTANCE_DEFINITION_COMP);
+  CHECK_MAX_PHASE(yac_instance_get_component, INSTANCE_DEFINITION_SYNC);
 
   struct component * component =
     yac_instance_get_component(instance, component_index);
@@ -1323,8 +1323,8 @@ void yac_instance_def_couple(
   struct yac_interp_stack_config * interp_stack_config, int src_lag, int tgt_lag,
   const char* weight_file_name, int mapping_on_source) {
 
-  CHECK_MIN_STAGE(yac_instance_def_couple, INSTANCE_DEFINITION);
-  CHECK_MAX_STAGE(yac_instance_def_couple, INSTANCE_DEFINITION_SYNC);
+  CHECK_MIN_PHASE(yac_instance_def_couple, INSTANCE_DEFINITION);
+  CHECK_MAX_PHASE(yac_instance_def_couple, INSTANCE_DEFINITION_SYNC);
 
   yac_couple_config_def_couple(
     instance->couple_config, src_comp_name, src_grid_name, src_field_name,
@@ -1336,14 +1336,14 @@ void yac_instance_def_couple(
 void yac_instance_get_fields(
   struct yac_instance * instance,
   struct coupling_field *** fields, size_t * num_fields) {
-  CHECK_MIN_STAGE("yac_instance_get_fields", INSTANCE_DEFINITION_SYNC);
+  CHECK_MIN_PHASE("yac_instance_get_fields", INSTANCE_DEFINITION_SYNC);
   *fields = instance->cpl_fields;
   *num_fields = instance->num_cpl_fields;
 }
 
 struct coupling_field* yac_instance_get_field(struct yac_instance * instance,
   const char * comp_name, const char* grid_name, const char * field_name){
-  CHECK_MIN_STAGE("yac_instance_get_field", INSTANCE_DEFINITION_COMP);
+  CHECK_MIN_PHASE("yac_instance_get_field", INSTANCE_DEFINITION_COMP);
   return get_coupling_field(comp_name, field_name,
     grid_name, instance->num_cpl_fields, instance->cpl_fields);
 }
