@@ -65,6 +65,18 @@
         <li>\ref yac.YAC.get_comps_comm
 </table>
 
+\subsection routine_ref_config_file Reading configuration file
+
+<table style="border: none;border-collapse: collapse;width:1000px">
+  <tr>
+    <td style="vertical-align:top;width:50%">
+      <ul style="margin:0px">
+        <li>\ref yac_cread_config_yaml
+    <td style="vertical-align:top;width:50%">
+      <ul style="margin:0px">
+        <li>\ref yac_fread_config_yaml "yac_fread_config_yaml (*)"
+</table>
+
 \subsection routine_ref_stack Interpolation stack generation
 
 <table style="border: none;border-collapse: collapse;width:1500px">
