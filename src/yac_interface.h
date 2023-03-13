@@ -190,7 +190,7 @@ void yac_cmpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
 /** Elementary initialisation of the whole system
 
      @remark this call initialises the default YAC instance
-     @remark This call executes a MPI handshake (see: TODO) on
+     @remark This call executes a MPI handshake (\ref mpi_handshake_detail) on
      MPI_COMM_WORLD with the group name "yac" and uses the created communicator
      for the initialization. If you dont want to execute a MPI Handshake on
      MPI_COMM_WORLD you can call yac_cinit_comm with MPI_COMM_WORLD directly.
@@ -201,7 +201,7 @@ void yac_cmpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
 
      @param[out] yac_instance_id id of the YAC instance initialised by
                                  this call
-     @remark This call executes a MPI handshake (see: TODO) on
+     @remark This call executes a MPI handshake (\ref mpi_handshake_detail) on
      MPI_COMM_WORLD with the group name "yac" and uses the created communicator
      for the initialization. If you dont want to execute a MPI Handshake on
      MPI_COMM_WORLD you can call yac_cinit_comm_instance with MPI_COMM_WORLD directly.
