@@ -1062,14 +1062,15 @@
       \endcode
       The core mask can be specified as LOGICAL or INTEGER in the Fortran
       interface (see \ref yac_fset_core_mask "yac_fset_core_mask (*)").
-    \code{.py}
-        is_core_cell = [...]
+    <td style="vertical-align:top;width:33%">
+      \code{.py}
+          is_core_cell = [...]
 
-        ...
+          ...
 
-        grid.set_core_mask ( is_core_cell,
-                             Location.CELL);
-      \endcode
+          grid.set_core_mask ( is_core_cell,
+                              Location.CELL);
+        \endcode
 </table>
 
 \subsection phase_def_mask Definition of Masks
