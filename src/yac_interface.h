@@ -685,7 +685,7 @@ void yac_cread_config_yaml(const char * yaml_file);
              This can be done by a call to \ref yac_cdef_calendar, by reading
              of configuration file that defines a calendar, or by
              synchronizing with other processes that already have defined
-             a calendar using \ref yac_cenddef.
+             a calendar using \ref yac_csync_def.
 */
 
        void yac_cdef_field ( char const * field_name,
@@ -715,7 +715,7 @@ void yac_cread_config_yaml(const char * yaml_file);
              This can be done by a call to \ref yac_cdef_calendar, by reading
              of configuration file that defines a calendar, or by
              synchronizing with other processes that already have defined
-             a calendar using \ref yac_cenddef.
+             a calendar using \ref yac_csync_def.
 */
 
        void yac_cdef_field_mask ( char const * field_name,
@@ -1074,12 +1074,12 @@ void yac_cdef_couple(
 
 /** synchronize grids and fields of the default instance
 */
-void yac_cenddef (  );
+void yac_csync_def (  );
 
 /** synchronize grids and fields
     @param[in]  yac_instance_id id of the YAC instance
 */
-void yac_cenddef_instance ( int yac_instance_id );
+void yac_csync_def_instance ( int yac_instance_id );
 
 /** End of the definition phase for the default YAC instance,
  *  invocation of the search

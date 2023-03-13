@@ -80,7 +80,7 @@ grid.set_global_index(range(grid.nbr_corners), Location.CORNER)
 
 field = Field.create("example_field", comp, points, 1, "1", TimeUnit.SECOND)
 
-yac.enddef()
+yac.sync_def()
 
 print(f"timespan: {yac.start_datetime} to {yac.end_datetime}")
 

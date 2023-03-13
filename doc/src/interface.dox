@@ -247,20 +247,20 @@
         <li> \ref yac.YAC.def_field_metadata
 </table>
 
-\subsection routine_ref_sync Synchronization of definitions and definition of couples
+\subsection routine_ref_sync Synchronisation of definitions and definition of couples
 
 <table style="border: none;border-collapse: collapse;width:1500px">
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac_cenddef
-        <li> \ref yac_cenddef_instance
+        <li> \ref yac_csync_def
+        <li> \ref yac_csync_def_instance
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac_fenddef "yac_fenddef (*)"
+        <li> \ref yac_fsync_def "yac_fsync_def (*)"
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac.YAC.enddef
+        <li> \ref yac.YAC.sync_def
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
@@ -653,8 +653,8 @@
       The start- and end date needs to be defined by at least
       one process in the YAC instance.
       This information is synchronized across all processes in the YAC
-      instance by the enddef synchronization.
-      It can defined within a coupling configuration file or set through
+      instance by the \ref phase_sync_def "synchronisation of definitions".
+      It can be defined within a coupling configuration file or set through
       the interface.
   <tr>
     <td style="vertical-align:top;width:33%">
@@ -1302,7 +1302,7 @@
 
       The metadata will be synchronised and made available for all other
       processes by the
-      \ref phase_enddef "the end of the definition phase" and/or
+      \ref phase_sync_def "the synchronisation of definitions" and/or
       \ref phase_search "the start of the search".
   <tr>
     <td style="vertical-align:top;width:33%">
@@ -1440,7 +1440,7 @@
 
     It is sufficient to define a couples on a single process. It will be
     synchronised to all other processes at
-    \ref phase_enddef "the end of the definition phase" and/or
+    \ref phase_sync_def "synchronise definition phase" and/or
     \ref phase_search "the start of the search". However, if a couple
     (identified by the same source and target field) is defined on
     multiple processes and/or in a configuration file, the definition
@@ -1517,7 +1517,7 @@
       \endcode
 </table>
 
-\subsection phase_enddef End of definition phase (optinal)
+\subsection phase_sync_def Synchronisation of definitions (optional)
 
 <table style="border: none;border-collapse: collapse;width:1500px">
   <tr>
@@ -1525,22 +1525,22 @@
       Once all components, grids and fields are defined, the configuration
       can be synchronized explicitly between all processes.
 
-      This is optinal, can be done by only a subset of all tasks, and
-      is done implicitly by that start of the search.
+      This is optional, can be done by only a subset of all tasks, and
+      is done implicitly by the \ref phase_search "start of the search".
 
-      Afterwards the local configuration contains the all definitions from all
+      Afterwards, the local configuration contains the all definitions from all
       other processes that were done until their
-      \ref phase_enddef "end of the defintion phase" or
-      \ref phase_search "start of the search" (in case their definition phase
-      was not completed explicitly).
+      \ref phase_sync_def "synchronisation of definitions" or
+      \ref phase_search "start of the search" (in case they did not explicitly
+      synchronised their definitions).
   <tr>
     <td style="vertical-align:top;width:33%">
       \code{.c}
-        yac_cenddef();
+        yac_csync_def();
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.f90}
-        CALL yac_fenddef()
+        CALL yac_fsync_def()
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}

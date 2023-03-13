@@ -216,8 +216,8 @@ int main(void) {
   }
 
   // end definition phase and synchronise definitions across all processes
-  yac_cenddef();
-  yac_cenddef_instance(yac_id);
+  yac_csync_def();
+  yac_csync_def_instance(yac_id);
 
   //--------------------
   // test query routines

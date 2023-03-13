@@ -193,8 +193,8 @@ PROGRAM test_query_routines
   END IF
 
   ! end definition phase and synchronise definitions across all processes
-  CALL yac_fenddef()
-  CALL yac_fenddef(yac_id)
+  CALL yac_fsync_def()
+  CALL yac_fsync_def(yac_id)
 
   !--------------------
   ! test query routines

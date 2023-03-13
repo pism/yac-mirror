@@ -61,7 +61,7 @@ PROGRAM test_def_datetime
   CALL yac_fread_config_yaml('test_def_datetime.yaml')
 
   CALL yac_fdef_comp("dummy", comp_id)
-  CALL yac_fenddef()
+  CALL yac_fsync_def()
 
   CALL test(yac_fget_start_datetime() == '2008-03-09T16:05:07')
   CALL test(yac_fget_end_datetime() ==   '2008-03-10T16:05:07')
@@ -72,7 +72,7 @@ PROGRAM test_def_datetime
   CALL yac_fdef_datetime(start_datetime = '2008-03-09T00:00:00')
 
   CALL yac_fdef_comp("dummy", comp_id)
-  CALL yac_fenddef()
+  CALL yac_fsync_def()
 
   CALL test(yac_fget_start_datetime() == '2008-03-09T00:00:00')
 
@@ -82,7 +82,7 @@ PROGRAM test_def_datetime
   CALL yac_fdef_datetime(end_datetime = '2008-03-10T00:00:00')
 
   CALL yac_fdef_comp("dummy", comp_id)
-  CALL yac_fenddef()
+  CALL yac_fsync_def()
 
   CALL test(yac_fget_end_datetime() ==   '2008-03-10T00:00:00')
 
@@ -94,7 +94,7 @@ PROGRAM test_def_datetime
     end_datetime = '2008-03-10T16:05:07')
 
   CALL yac_fdef_comp("dummy", comp_id)
-  CALL yac_fenddef()
+  CALL yac_fsync_def()
 
   CALL test(yac_fget_start_datetime() == '2008-03-09T16:05:07')
   CALL test(yac_fget_end_datetime() ==   '2008-03-10T16:05:07')
@@ -107,7 +107,7 @@ PROGRAM test_def_datetime
   CALL yac_fread_config_yaml(instance_id, 'test_def_datetime.yaml')
   CALL yac_fdef_comp(instance_id, "dummy", comp_id)
 
-  CALL yac_fenddef(instance_id)
+  CALL yac_fsync_def(instance_id)
 
   CALL test(yac_fget_start_datetime_instance(instance_id) == '2008-03-09T16:05:07')
   CALL test(yac_fget_end_datetime_instance(instance_id) == '2008-03-10T16:05:07')
@@ -119,7 +119,7 @@ PROGRAM test_def_datetime
        instance_id, start_datetime = '2008-03-09T00:00:00')
 
   CALL yac_fdef_comp(instance_id, "dummy", comp_id)
-  CALL yac_fenddef(instance_id)
+  CALL yac_fsync_def(instance_id)
 
   CALL test(yac_fget_start_datetime_instance(instance_id) == '2008-03-09T00:00:00')
 
@@ -130,7 +130,7 @@ PROGRAM test_def_datetime
        instance_id, end_datetime = '2008-03-10T00:00:00')
 
   CALL yac_fdef_comp(instance_id, "dummy", comp_id)
-  CALL yac_fenddef(instance_id)
+  CALL yac_fsync_def(instance_id)
 
   CALL test(yac_fget_end_datetime_instance(instance_id) == '2008-03-10T00:00:00')
 
@@ -142,7 +142,7 @@ PROGRAM test_def_datetime
     end_datetime = '2008-03-10T16:05:07')
 
   CALL yac_fdef_comp(instance_id, "dummy", comp_id)
-  CALL yac_fenddef(instance_id)
+  CALL yac_fsync_def(instance_id)
 
   CALL test(yac_fget_start_datetime_instance(instance_id) == '2008-03-09T16:05:07')
   CALL test(yac_fget_end_datetime_instance(instance_id) == '2008-03-10T16:05:07')

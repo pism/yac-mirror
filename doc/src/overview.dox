@@ -34,7 +34,7 @@ and define its grids and fields
 end note
 == Synchronization ==
 note across
-During the call of yac_cenddef the information
+During the call of yac_csync_def the information
  about the definitionas are exchanged.
 After the call processes can access the definitions
 of other processes by query functions.

@@ -198,7 +198,7 @@ CONTAINS
     END IF
 
     ! end definition phase
-    CALL yac_fenddef()
+    CALL yac_fsync_def()
 
     ! generate an interpolation interpolation stack
     CALL yac_fget_interp_stack_config(interp_stack_id)

@@ -122,7 +122,7 @@ int main () {
       "s", comp_id, &point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND, &s_id);
 
   if(global_rank != 1)
-    yac_cenddef();
+    yac_csync_def();
   printf("synced!\n");
 
   if(global_rank == 0){

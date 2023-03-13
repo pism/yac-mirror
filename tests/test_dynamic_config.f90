@@ -153,9 +153,9 @@ CONTAINS
     CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
     CALL yac_fdef_comp(yac_id, "comp2", comp_id)
 
-    CALL yac_fenddef(yac_id)
+    CALL yac_fsync_def(yac_id)
 
-    ! define fields after enddef to tests the sync mechanism
+    ! define fields after sync_def to tests the sync mechanism
     CALL yac_fdef_grid("grid2", n_corners, cyclic, &
          & corner_lon, corner_lat, grid_id)
     CALL yac_fdef_points(grid_id, n_cells, YAC_LOCATION_CELL, &

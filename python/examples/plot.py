@@ -111,7 +111,7 @@ y = np.linspace(args.min_lat,args.max_lat,args.res_lat)
 grid = Reg2dGrid(f"plot_grid", x, y)
 points = grid.def_points(Location.CORNER, x, y)
 
-yac.enddef()
+yac.sync_def()
 
 nnn = InterpolationStack()
 nnn.add_nnn(NNNReductionType.AVG, 1, 1.)

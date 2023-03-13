@@ -439,7 +439,7 @@ PROGRAM main
 
   ENDIF ! .NOT. is_dummy
 
-  CALL yac_fenddef()
+  CALL yac_fsync_def()
 
   CALL test(yac_fget_start_datetime() == '+1800-01-01T00:00:00.000')
   CALL test(yac_fget_end_datetime() == '+2100-01-01T00:00:00.000')
@@ -791,7 +791,7 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
                                  yac_fsearch_instance,       &
                                  yac_fget_timestep_from_field_id,    &
                                  yac_fget_collection_size_from_field_id,   &
-                                 yac_fenddef,                &
+                                 yac_fsync_def,              &
                                  yac_fread_config_yaml,      &
                                  YAC_MAX_CHARLEN,            &
                                  YAC_TIME_UNIT_SECOND
@@ -863,7 +863,7 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
                          field_ids(2) )
   ENDIF
 
-  CALL yac_fenddef(yac_id)
+  CALL yac_fsync_def(yac_id)
 
   CALL test(yac_fget_start_datetime(yac_id) == '+1800-01-01T00:00:00.000')
   CALL test(yac_fget_end_datetime(yac_id) == '+2100-01-01T00:00:00.000')

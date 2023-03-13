@@ -85,7 +85,7 @@ void defs(const char* comp_name){
     YAC_TIME_UNIT_SECOND,
     &field_id2);
 
-  yac_cenddef();
+  yac_csync_def();
 
   yac_cget_interp_stack_config(&interp_stack_id);
   yac_cadd_interp_stack_config_nnn(

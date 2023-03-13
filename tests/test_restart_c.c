@@ -126,7 +126,7 @@ static void run_model_config(int icon_to_cube, int cube_to_icon) {
   }
 
   // end defintion phase
-  yac_cenddef();
+  yac_csync_def();
 
   // generate an interpolation interpolation stack
   int interp_stack_id;

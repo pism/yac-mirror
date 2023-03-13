@@ -330,7 +330,7 @@ int main (void) {
         grid_ids[comp_idx], cell_point_ids[comp_idx],
         default_in_field_ids[comp_idx], &(default_out_field_ids[comp_idx]));
 
-  yac_cenddef();
+  yac_csync_def();
 
   if (strcmp(yac_cget_start_datetime(), "+1800-01-01T00:00:00.000"))
     PUT_ERR("error in yac_cget_start_datetime");
@@ -608,7 +608,7 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
       "base_to_regional", comp_ids[1], &regional_point_id, 1, 1, "1",
       YAC_TIME_UNIT_SECOND, &(field_ids[1]));
 
-  yac_cenddef_instance(yac_id);
+  yac_csync_def_instance(yac_id);
 
   if (strcmp(yac_cget_start_datetime_instance(yac_id),
             "+1800-01-01T00:00:00.000"))

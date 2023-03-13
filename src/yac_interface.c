@@ -1913,14 +1913,14 @@ void yac_cexchange ( int const send_field_id,
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cenddef_instance ( int yac_instance_id ){
-  yac_instance_enddef(
+void yac_csync_def_instance ( int yac_instance_id ){
+  yac_instance_sync_def(
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"));
 }
 
-void yac_cenddef (  ){
+void yac_csync_def (  ){
   check_default_instance_id("yac_csync");
-  yac_cenddef_instance(default_instance_id);
+  yac_csync_def_instance(default_instance_id);
 }
 
 
