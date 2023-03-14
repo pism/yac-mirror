@@ -141,7 +141,8 @@ subroutine yac_fmpi_handshake ( comm, group_names, group_comms )
   character(len=YAC_MAX_CHARLEN), intent(in) :: group_names(:)
   integer, intent(inout) :: group_comms(SIZE(group_names))
 
-  CHARACTER (kind=c_char, len=YAC_MAX_CHARLEN+1), TARGET :: group_names_cpy(SIZE(group_names))
+  CHARACTER (kind=c_char, len=YAC_MAX_CHARLEN+1), TARGET :: &
+    group_names_cpy(SIZE(group_names))
   type( c_ptr ) :: group_name_ptr(SIZE(group_names))
   integer :: i
   DO i=1,SIZE(group_names)
@@ -154,7 +155,7 @@ subroutine yac_fmpi_handshake ( comm, group_names, group_comms )
 
 end subroutine yac_fmpi_handshake
 
-subroutine yac_finit_comm ( world_comm )
+subroutine yac_finit_comm ( comm )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_finit_comm
@@ -163,26 +164,25 @@ subroutine yac_finit_comm ( world_comm )
 
   interface
 
-      subroutine yac_cinit_comm_c ( world_comm ) &
+      subroutine yac_cinit_comm_c ( comm ) &
         bind ( c, name='yac_cinit_comm_f2c' )
 
         use, intrinsic :: iso_c_binding, only : c_char
         use mo_yac_finterface, only : YAC_MPI_FINT_KIND
 
-        integer ( kind=YAC_MPI_FINT_KIND ), value :: world_comm
+        integer ( kind=YAC_MPI_FINT_KIND ), value :: comm
 
       end subroutine yac_cinit_comm_c
 
   end interface
 
-  integer, intent(in)          :: world_comm      !< [IN] MPI world communicator (optional)
+  integer, intent(in) :: comm
 
-  call yac_cinit_comm_c ( world_comm )
+  call yac_cinit_comm_c ( comm )
 
 end subroutine yac_finit_comm
 
-subroutine yac_finit_comm_instance( world_comm,      &
-                                    yac_instance_id)
+subroutine yac_finit_comm_instance( comm, yac_instance_id)
 
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_finit_comm_instance
@@ -191,25 +191,23 @@ subroutine yac_finit_comm_instance( world_comm,      &
 
   interface
 
-      subroutine yac_cinit_comm_instance_c ( world_comm,      &
-                                             yac_instance_id) &
+      subroutine yac_cinit_comm_instance_c ( comm, yac_instance_id) &
         bind ( c, name='yac_cinit_comm_instance_f2c' )
 
         use, intrinsic :: iso_c_binding, only : c_char, c_int
         use mo_yac_finterface, only : YAC_MPI_FINT_KIND
 
-        integer ( kind=YAC_MPI_FINT_KIND ), value :: world_comm
+        integer ( kind=YAC_MPI_FINT_KIND ), value :: comm
         integer (kind=c_int)                      :: yac_instance_id
 
       end subroutine yac_cinit_comm_instance_c
 
   end interface
 
-  integer, intent(in)          :: world_comm      !< [IN] MPI world communicator (optional)
-  integer, intent(out)         :: yac_instance_id !< [OUT] returned handle to the YAC instance
+  integer, intent(in)  :: comm
+  integer, intent(out) :: yac_instance_id
 
-  call yac_cinit_comm_instance_c ( world_comm, &
-                                   yac_instance_id )
+  call yac_cinit_comm_instance_c ( comm, yac_instance_id )
 
 end subroutine yac_finit_comm_instance
 
@@ -261,7 +259,6 @@ subroutine yac_finit_instance ( yac_instance_id )
 
 end subroutine yac_finit_instance
 
-
 subroutine yac_finit_comm_dummy ( world_comm )
 
   use mo_yac_finterface, dummy => yac_finit_comm_dummy
@@ -286,7 +283,6 @@ subroutine yac_finit_comm_dummy ( world_comm )
   call yac_cinit_comm_dummy_c ( world_comm )
 
 end subroutine yac_finit_comm_dummy
-
 
 subroutine yac_finit_dummy ( )
 

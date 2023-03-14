@@ -65,9 +65,6 @@
 !> \example test_restart_dble.f90
 !! Fortran version of \ref test_restart_c.c
 
-!> \example test_mpi_handshake.f90
-!! Fortran version of \ref test_mpi_handshake_c.c
-
 #ifdef HAVE_CONFIG_H
 ! Get the definition of the 'YAC_MPI_FINT_FC_KIND' macro.
 #include "config.h"
@@ -223,20 +220,20 @@ module mo_yac_finterface
   !!
   !----------------------------------------------------------------------
 
+
+  !> \example test_mpi_handshake.f90
+  !! Fortran version of \ref test_mpi_handshake_c.c
+
   interface yac_fmpi_handshake
-     subroutine yac_fmpi_handshake ( comm, group_names, group_comms )
-       import :: YAC_MAX_CHARLEN
-       integer, intent(in) :: comm
-       character(len=YAC_MAX_CHARLEN), intent(in) :: group_names(:)
-       integer, intent(inout) :: group_comms(SIZE(group_names))
-     end subroutine yac_fmpi_handshake
+    subroutine yac_fmpi_handshake ( comm, group_names, group_comms )
+      import :: YAC_MAX_CHARLEN
+      integer, intent(in) :: comm      !< [IN]    MPI communicator
+      character(len=YAC_MAX_CHARLEN), intent(in) :: &
+        group_names(:)                 !< [IN]    group names
+      integer, intent(inout) :: &
+        group_comms(SIZE(group_names)) !< [IN,OUT] group communicators
+    end subroutine yac_fmpi_handshake
   end interface yac_fmpi_handshake
-
-  !> \example test_init_final.f90
-  !! This contains an example on how to use yac_finit and yac_ffinalize.
-
-  !> \example test_init_comm_final.f90
-  !! This contains an example on how to use yac_finit_comm and yac_ffinalize.
 
   !----------------------------------------------------------------------
   !>
@@ -244,19 +241,24 @@ module mo_yac_finterface
   !!
   !----------------------------------------------------------------------
 
+  !> \example test_init_final.f90
+  !! This contains an example on how to use yac_finit and yac_ffinalize.
+
+  !> \example test_init_comm_final.f90
+  !! This contains an example on how to use yac_finit_comm and yac_ffinalize.
+
   interface yac_finit_comm
 
-     subroutine yac_finit_comm ( world_comm )
+     subroutine yac_finit_comm ( comm )
 
-       integer, intent(in)          :: world_comm      !< [IN] MPI world comm
+       integer, intent(in) :: comm !< [IN] MPI communicator
 
      end subroutine yac_finit_comm
 
-     subroutine yac_finit_comm_instance ( world_comm,      &
-                                          yac_instance_id )
+     subroutine yac_finit_comm_instance ( comm, yac_instance_id )
 
-       integer, intent(in)          :: world_comm      !< [IN] MPI world comm
-       integer, intent(out)         :: yac_instance_id !< [OUT] returned handle to the YAC instance
+       integer, intent(in)  :: comm            !< [IN] MPI communicator
+       integer, intent(out) :: yac_instance_id !< [OUT] id of the YAC instance initialised by this call
 
      end subroutine yac_finit_comm_instance
 
@@ -270,7 +272,7 @@ module mo_yac_finterface
 
      subroutine yac_finit_instance ( yac_instance_id)
 
-       integer, intent(out)         :: yac_instance_id !< [OUT] returned handle to the YAC instance
+       integer, intent(out) :: yac_instance_id !< [OUT] id of the YAC instance initialised by this call
 
      end subroutine yac_finit_instance
 
@@ -280,9 +282,9 @@ module mo_yac_finterface
      subroutine yac_finit_dummy ()
      end subroutine yac_finit_dummy
 
-     subroutine yac_finit_comm_dummy ( world_comm )
+     subroutine yac_finit_comm_dummy ( comm )
 
-       integer, intent(in) :: world_comm !< [IN] MPI world comm
+       integer, intent(in) :: comm !< [IN] MPI communicator
 
      end subroutine yac_finit_comm_dummy
   end interface yac_finit_dummy
@@ -296,12 +298,12 @@ module mo_yac_finterface
 
   interface yac_fread_config_yaml
      subroutine yac_fread_config_yaml (yaml_filename)
-       character(len=*), intent(in) :: yaml_filename !< [IN] yaml config file
+       character(len=*), intent(in) :: yaml_filename !< [IN] YAML configuration file
      end subroutine yac_fread_config_yaml
 
      subroutine yac_fread_config_yaml_instance (yac_instance_id, yaml_filename)
-       integer, intent(in) :: yac_instance_id        !< [IN] YAC instance identifier
-       character(len=*), intent(in) :: yaml_filename !< [IN] yaml config file
+       integer, intent(in) :: yac_instance_id        !< [IN] YAC instance id
+       character(len=*), intent(in) :: yaml_filename !< [IN] YAML configuration file
      end subroutine yac_fread_config_yaml_instance
   end interface yac_fread_config_yaml
 

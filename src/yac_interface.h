@@ -154,35 +154,37 @@ extern int const YAC_SPMAP_DIST;
  * of a coupled configuration with a grid redefiniton.
  */
 
-/** \example test_mpi_handshake_c.c
- */
-
 /* -----------------------------------------------------------------------------
 
     C and Fortran description of the user API
 
    ----------------------------------------------------------------------------- */
-/** MPI Handshake (see https://gitlab.dkrz.de/dkrz-sw/mpi-handshake)
+
+/** \example test_mpi_handshake_c.c
+ * This examples demonstrates the usage of the MPI handshake algorithm.
+ */
+
+/** MPI Handshake (\ref mpi_handshake_detail)
 
     Splits the provided communicator into group communicators. Each group
     communicator contains all processes of the provided communicator that
     provided the same group name. The order of the group names can be
     arbitrary on each process. A process can be part of multiple groups.
 
-    @param[in] comm
-    @param[in] n
-    @param[in] group_names
-    @param[out] group_comms
+    @param[in]  comm        MPI communicator
+    @param[in]  n           number of group communicators to be generated
+    @param[in]  group_names group names
+    @param[out] group_comms group communicators
 
-    @remark: This call is collective for processes in comm.
-    @remark: \ref yac_cinit will call this routine for MPI_COMM_WORLD
-    and provided the group name "yac" to build its internal
-    communicator.
-    @remark: If a process does not wish to use yac but is part of a
-    communicator (e.g. MPI_COMM_WORLD) that is used by other
-    processes that actually do use yac. This routine can be
-    called, while not providing the group name "yac, to exclude
-    a process from later collective yac-calls.
+    @remark This call is collective for processes in comm.
+    @remark \ref yac_cinit will call this routine for MPI_COMM_WORLD
+            and provided the group name "yac" to build its internal
+            communicator.
+    @remark If a process does not wish to use yac but is part of a
+            communicator (e.g. MPI_COMM_WORLD) that is used by other
+            processes that actually do use yac. This routine can be
+            called, while not providing the group name "yac, to exclude
+            a process from later collective yac-calls.
 */
 void yac_cmpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
   MPI_Comm * group_comms);
@@ -255,7 +257,7 @@ void yac_cmpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
  *  YAC instance
 
      @param[in] yac_instance_id YAC instance id
-     @param[in] yaml_file        YAML configuration file
+     @param[in] yaml_file       YAML configuration file
 */
 void yac_cread_config_yaml_instance( int yac_instance_id,
   const char * yaml_file);
