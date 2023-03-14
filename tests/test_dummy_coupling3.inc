@@ -47,20 +47,6 @@
 
 #include "test_macros.inc"
 
-#ifndef TEST_PRECISION
-#error "TEST_PRECISION is not defined"
-#endif
-
-#ifdef __GFORTRAN__
-#define PASTE(a) a
-#define CONCAT(a,b) PASTE(a)b
-#else
-#define PASTE(a,b) a ## b
-#define CONCAT(a,b) PASTE(a,b)
-#endif
-
-#define MOD_NAME CONCAT(mo_test_dummy_coupling3_,TEST_PRECISION)
-
 ! module name has to be specific to each TEST_PRECISION in order
 ! to avoid conflicts, because the compiler may generate object files
 ! for each module using the module name as file name
@@ -74,9 +60,7 @@ MODULE MOD_NAME
   IMPLICIT NONE
 
   PUBLIC
-    INTEGER, PARAMETER :: sp = SELECTED_REAL_KIND(6, 37)   !< single precision
-    INTEGER, PARAMETER :: dp = SELECTED_REAL_KIND(15, 307) !< double precision
-    INTEGER, PARAMETER :: wp = TEST_PRECISION              !< selected working precision
+  INTEGER, PARAMETER :: wp = TEST_PRECISION              !< selected working precision
 
   TYPE grid_data
 
@@ -236,6 +220,15 @@ PROGRAM main
 
   TYPE(intra_comp_yac_info) :: setup_intra_comp_yac
   TYPE(comp_pair_yac_info)  :: setup_comp_pair_yac
+
+  ! external declarations
+
+  EXTERNAL def_default_fields
+  EXTERNAL error_exit
+  EXTERNAL grid_data_free
+  EXTERNAL generate_icon_grid_data
+  EXTERNAL generate_cube_grid_data
+  EXTERNAL generate_mpiom_grid_data
 
   ! ===================================================================
 
