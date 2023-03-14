@@ -323,8 +323,6 @@ subroutine yac_fread_config_yaml (yaml_filename)
 
   character(len=*), intent(in) :: yaml_filename
 
-  call yac_check_strlength( yaml_filename )
-
   call yac_cread_config_yaml_c(TRIM(yaml_filename) // c_null_char)
 
 end subroutine yac_fread_config_yaml
@@ -348,8 +346,6 @@ subroutine yac_fread_config_yaml_instance(yac_instance_id, yaml_filename)
 
   integer, intent(in)          :: yac_instance_id
   character(len=*), intent(in) :: yaml_filename
-
-  call yac_check_strlength( yaml_filename )
 
   call yac_cread_config_yaml_instance_c(yac_instance_id, &
        & TRIM(yaml_filename) // c_null_char)
