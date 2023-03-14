@@ -55,6 +55,10 @@
 #include "grid.h"
 #include "couple_config.h"
 
+/** \example test_component_config.c
+* This contains a test of the component_config interface routines.
+*/
+
 struct yac_component_config;
 struct component;
 struct yac_couple_config;

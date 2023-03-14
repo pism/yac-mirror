@@ -65,6 +65,9 @@
 !> \example test_restart_dble.f90
 !! Fortran version of \ref test_restart_c.c
 
+!> \example test_query_routines_c.c
+!! This example tests query interface routines.
+
 #ifdef HAVE_CONFIG_H
 ! Get the definition of the 'YAC_MPI_FINT_FC_KIND' macro.
 #include "config.h"

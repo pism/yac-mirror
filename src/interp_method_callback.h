@@ -47,6 +47,10 @@
 #include "interp_method.h"
 #include "yac_interface.h"
 
+/** \example test_interp_method_callback_parallel.c
+ * A test for the parallel callback interpolation method.
+ */
+
 /**
  * constructor for a interpolation method of type interp_method_callback
  * @param[in] compute_weights_callback pointer to routine that is used by YAC to

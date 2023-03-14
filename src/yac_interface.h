@@ -154,6 +154,19 @@ extern int const YAC_SPMAP_DIST;
  * of a coupled configuration with a grid redefiniton.
  */
 
+/** \example test_dynamic_config.f90
+ * This example tests the usage of the interface for the
+ * dynamic configuration.
+ */
+
+/** \example test_mpi_error.c
+ * This example tests the yac_mpi_error interface.
+ */
+
+/** \example test_multithreading.c
+ * This example tests multithreading with YAC.
+ */
+
 /* -----------------------------------------------------------------------------
 
     C and Fortran description of the user API

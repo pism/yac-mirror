@@ -52,6 +52,10 @@
 * This contains a test of the proc_sphere_part grid search algorithm.
 */
 
+/** \example test_proc_sphere_part_parallel.c
+* This contains a test of the proc_sphere_part grid search algorithm.
+*/
+
 enum NODE_TYPE {
   U_NODE = 1,
   T_NODE = 2,

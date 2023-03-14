@@ -561,6 +561,10 @@ static int loncxlonc(
 }
 #endif
 
+/** \example test_pxgc.c
+ * This example contains some tests for the pxgc routine
+ */
+
 #ifndef USE_MPF
 static int pxgc(
   double const vec[3], long double const norm_vector[3], double p[3], double q[3]) {
