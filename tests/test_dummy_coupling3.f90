@@ -234,7 +234,6 @@ PROGRAM main
 
   ! Function declarations
 
-  REAL(wp)          :: test_harmonic
   TYPE(intra_comp_yac_info) :: setup_intra_comp_yac
   TYPE(comp_pair_yac_info)  :: setup_comp_pair_yac
 
@@ -690,17 +689,16 @@ PROGRAM main
   CALL stop_test
   CALL exit_tests
 
+CONTAINS
+
+  FUNCTION test_harmonic ( lon, lat )
+    USE MOD_NAME, ONLY: wp
+    real(wp) :: lon, lat
+    real(wp) :: test_harmonic
+    test_harmonic = 2.0 + ((sin(2.0 * lat))**16.0  * cos(16.0 * lon))
+  END FUNCTION test_harmonic
+
 END PROGRAM main
-
-! ---------------------------------------------------------
-
-FUNCTION test_harmonic ( lon, lat )
-  USE MOD_NAME, ONLY: wp
-  real(wp) :: lon, lat
-  real(wp) :: test_harmonic
-  test_harmonic = 2.0 + ((sin(2.0 * lat))**16.0  * cos(16.0 * lon))
-END FUNCTION test_harmonic
-
 ! ----------------------------------------------------------
 
 SUBROUTINE def_default_fields ( comp_id,       &
