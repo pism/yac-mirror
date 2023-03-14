@@ -209,18 +209,19 @@ CONTAINS
     CALL yac_ffinalize(yac_id)
 
   END SUBROUTINE comp2_main
+
+  SUBROUTINE error_exit ()
+
+    USE mpi, ONLY : mpi_abort, MPI_COMM_WORLD
+    USE utest
+
+    INTEGER :: ierror
+
+    CALL test ( .FALSE. )
+    CALL stop_test
+    CALL exit_tests
+    CALL mpi_abort ( MPI_COMM_WORLD, 999, ierror )
+
+  END SUBROUTINE error_exit
+
 END PROGRAM main
-
-SUBROUTINE error_exit ()
-
-  USE mpi, ONLY : mpi_abort, MPI_COMM_WORLD
-  USE utest
-
-  INTEGER :: ierror
-
-  CALL test ( .FALSE. )
-  CALL stop_test
-  CALL exit_tests
-  CALL mpi_abort ( MPI_COMM_WORLD, 999, ierror )
-
-END SUBROUTINE error_exit

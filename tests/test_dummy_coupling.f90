@@ -158,7 +158,7 @@ PROGRAM dummy_coupling
   CALL stop_test
   CALL exit_tests
 
-END PROGRAM dummy_coupling
+CONTAINS
 
 ! ------------------------------------------------------------------------
 
@@ -504,14 +504,7 @@ SUBROUTINE dummy_ocean ( )
 
   USE mpi
   USE MOD_NAME
-
-  USE mo_yac_finterface, ONLY: yac_fdef_comp, yac_fdef_grid,                &
-       &                       yac_fdef_points, yac_fset_global_index,      &
-       &                       yac_fset_core_mask, yac_fset_mask,           &
-       &                       yac_fdef_mask, yac_fenddef,                  &
-       &                       yac_fdef_field, yac_fdef_field_mask,         &
-       &                       yac_fput, yac_fget, YAC_LOCATION_CELL,       &
-       &                       YAC_TIME_UNIT_SECOND, YAC_PROLEPTIC_GREGORIAN
+  USE mo_yac_finterface
 
   IMPLICIT NONE
 
@@ -780,3 +773,5 @@ SUBROUTINE dummy_io ( )
   CALL yac_fenddef ( )
 
 END SUBROUTINE dummy_io
+
+END PROGRAM dummy_coupling

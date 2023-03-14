@@ -52,13 +52,6 @@
 ! for each module using the module name as file name
 MODULE MOD_NAME
 
-  USE mpi
-  USE utest
-
-  USE mo_yac_finterface, ONLY: yac_finit, yac_ffinalize
-
-  IMPLICIT NONE
-
   PUBLIC
   INTEGER, PARAMETER :: wp = TEST_PRECISION              !< selected working precision
 
@@ -127,32 +120,11 @@ END MODULE MOD_NAME
 
 PROGRAM main
 
+  USE mpi
   USE MOD_NAME
-
-  USE mo_yac_finterface, ONLY : yac_finit_dummy,            &
-                                yac_fdef_comps,             &
-                                yac_fdef_grid,              &
-                                yac_fdef_points,            &
-                                yac_fset_mask,              &
-                                yac_fget_comp_comm,         &
-                                yac_fset_global_index,      &
-                                yac_fset_core_mask,         &
-                                yac_fset_global_index,      &
-                                yac_fexchange,              &
-                                yac_fget,                   &
-                                yac_fput,                   &
-                                yac_fget_start_datetime,    &
-                                yac_fget_end_datetime,      &
-                                YAC_LOCATION_CELL,          &
-                                YAC_LOCATION_CORNER,        &
-                                yac_fget_timestep_from_field_id,    &
-                                yac_fget_collection_size_from_field_id,   &
-                                yac_fread_config_yaml,      &
-                                yac_fdef_calendar,          &
-                                YAC_PROLEPTIC_GREGORIAN,    &
-                                YAC_MAX_CHARLEN
-
+  USE mo_yac_finterface
   USE yaxt
+  USE utest
 
   IMPLICIT NONE
 
@@ -215,20 +187,6 @@ PROGRAM main
 
   TYPE(field_data) :: out_field(2)
   TYPE(field_data) :: in_field(2)
-
-  ! Function declarations
-
-  TYPE(intra_comp_yac_info) :: setup_intra_comp_yac
-  TYPE(comp_pair_yac_info)  :: setup_comp_pair_yac
-
-  ! external declarations
-
-  EXTERNAL def_default_fields
-  EXTERNAL error_exit
-  EXTERNAL grid_data_free
-  EXTERNAL generate_icon_grid_data
-  EXTERNAL generate_cube_grid_data
-  EXTERNAL generate_mpiom_grid_data
 
   ! ===================================================================
 
@@ -691,84 +649,7 @@ CONTAINS
     test_harmonic = 2.0 + ((sin(2.0 * lat))**16.0  * cos(16.0 * lon))
   END FUNCTION test_harmonic
 
-END PROGRAM main
-! ----------------------------------------------------------
-
-SUBROUTINE def_default_fields ( comp_id,       &
-                                comp_name,     &
-                                cell_point_id, &
-                                in_field_ids,  &
-                                out_field_id,  &
-                                collection_size)
-
-  USE mo_yac_finterface, ONLY : yac_fdef_field, YAC_TIME_UNIT_SECOND
-
-  IMPLICIT NONE
-
-  INTEGER             :: comp_id
-  INTEGER             :: cell_point_id
-  INTEGER             :: in_field_ids(2)
-  INTEGER             :: out_field_id
-  CHARACTER (LEN=*)   :: comp_name
-  INTEGER             :: collection_size
-
-  INTEGER             :: i
-  INTEGER             :: num_in_fields
-  INTEGER             :: point_ids(1)
-
-  CHARACTER (LEN=10)  :: field_names(3)
-  CHARACTER (LEN=10)  :: curr_field_name
-
-  INTEGER :: field_id
-
-  field_names = (/ "comp_a_out", "comp_b_out", "comp_c_out" /)
-
-  num_in_fields = 0
-  DO i = 1, 3
-
-    curr_field_name = TRIM(field_names(i))
-    point_ids(1) = cell_point_id
-    CALL yac_fdef_field ( TRIM(curr_field_name), &
-         comp_id,               &
-         point_ids,             &
-         1,                     &
-         collection_size,       &
-         "1",                   &
-         YAC_TIME_UNIT_SECOND,  &
-         field_id )
-
-    IF ( comp_name(6:6) == curr_field_name(6:6) ) THEN
-      out_field_id = field_id
-    ELSE
-      num_in_fields = num_in_fields+1
-      in_field_ids(num_in_fields) = field_id
-    END IF
-
-  END DO
-
-END SUBROUTINE def_default_fields
-
-! ----------------------------------------------------------
-
-SUBROUTINE error_exit ()
-
-  USE mpi, ONLY : mpi_abort, MPI_COMM_WORLD
-  USE utest
-
-  IMPLICIT NONE
-
-  INTEGER :: ierror
-
-  CALL test ( .FALSE. )
-  CALL stop_test
-  CALL exit_tests
-  CALL mpi_abort ( MPI_COMM_WORLD, 999, ierror )
-
-END SUBROUTINE error_exit
-
-! ----------------------------------------------------------
-
-FUNCTION setup_intra_comp_yac ( comp_comm,         &
+  FUNCTION setup_intra_comp_yac ( comp_comm,         &
                                 comp_name,         &
                                 base_point_id,     &
                                 regional_point_id, &
@@ -1027,6 +908,79 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
   END DO
 
 END FUNCTION setup_comp_pair_yac
+! ----------------------------------------------------------
+
+SUBROUTINE def_default_fields ( comp_id,       &
+                                comp_name,     &
+                                cell_point_id, &
+                                in_field_ids,  &
+                                out_field_id,  &
+                                collection_size)
+
+  USE mo_yac_finterface, ONLY : yac_fdef_field, YAC_TIME_UNIT_SECOND
+
+  IMPLICIT NONE
+
+  INTEGER             :: comp_id
+  INTEGER             :: cell_point_id
+  INTEGER             :: in_field_ids(2)
+  INTEGER             :: out_field_id
+  CHARACTER (LEN=*)   :: comp_name
+  INTEGER             :: collection_size
+
+  INTEGER             :: i
+  INTEGER             :: num_in_fields
+  INTEGER             :: point_ids(1)
+
+  CHARACTER (LEN=10)  :: field_names(3)
+  CHARACTER (LEN=10)  :: curr_field_name
+
+  INTEGER :: field_id
+
+  field_names = (/ "comp_a_out", "comp_b_out", "comp_c_out" /)
+
+  num_in_fields = 0
+  DO i = 1, 3
+
+    curr_field_name = TRIM(field_names(i))
+    point_ids(1) = cell_point_id
+    CALL yac_fdef_field ( TRIM(curr_field_name), &
+         comp_id,               &
+         point_ids,             &
+         1,                     &
+         collection_size,       &
+         "1",                   &
+         YAC_TIME_UNIT_SECOND,  &
+         field_id )
+
+    IF ( comp_name(6:6) == curr_field_name(6:6) ) THEN
+      out_field_id = field_id
+    ELSE
+      num_in_fields = num_in_fields+1
+      in_field_ids(num_in_fields) = field_id
+    END IF
+
+  END DO
+
+END SUBROUTINE def_default_fields
+
+! ----------------------------------------------------------
+
+SUBROUTINE error_exit ()
+
+  USE mpi, ONLY : mpi_abort, MPI_COMM_WORLD
+  USE utest
+
+  IMPLICIT NONE
+
+  INTEGER :: ierror
+
+  CALL test ( .FALSE. )
+  CALL stop_test
+  CALL exit_tests
+  CALL mpi_abort ( MPI_COMM_WORLD, 999, ierror )
+
+END SUBROUTINE error_exit
 
 ! ----------------------------------------------------------
 
@@ -1076,6 +1030,7 @@ END SUBROUTINE grid_data_free
 
 SUBROUTINE generate_icon_grid_data ( comm, grid )
 
+  USE mpi
   USE MOD_NAME, ONLY : grid_data, wp
   USE iso_c_binding, ONLY : c_loc
 
@@ -1144,136 +1099,135 @@ SUBROUTINE generate_icon_grid_data ( comm, grid )
      END IF
   END DO
 
-CONTAINS
-
-  SUBROUTINE fread_part_icon_grid_information ( grid_file,             &
-                                                nbr_vertices,          &
-                                                nbr_cells,             &
-                                                num_vertices_per_cell, &
-                                                cell_to_vertex,        &
-                                                x_vertices,            &
-                                                y_vertices,            &
-                                                x_cells,               &
-                                                y_cells,               &
-                                                global_cell_ids,       &
-                                                cell_mask,             &
-                                                cell_core_mask,        &
-                                                global_corner_ids,     &
-                                                corner_core_mask,      &
-                                                comm_rank,             &
-                                                comm_size )
-
-    USE iso_c_binding, ONLY: c_int, c_ptr, c_f_pointer, c_null_char
-
-    IMPLICIT NONE
-
-    INTERFACE
-
-      SUBROUTINE read_part_icon_grid_information ( grid_file,              &
-                                                   nbr_vertices,           &
-                                                   nbr_cells,              &
-                                                   num_vertices_per_cell,  &
-                                                   cell_to_vertex,         &
-                                                   x_vertices, y_vertices, &
-                                                   x_cells, y_cells,       &
-                                                   global_cell_ids,        &
-                                                   cell_mask,              &
-                                                   cell_core_mask,         &
-                                                   global_corner_ids,      &
-                                                   corner_core_mask,       &
-                                                   comm_rank,              &
-                                                   comm_size )             &
-        BIND ( c, name='read_part_icon_grid_information' )
-
-        USE, INTRINSIC :: iso_c_binding, only : c_int, c_char, c_ptr
-
-        CHARACTER ( kind=c_char), DIMENSION(*) :: grid_file
-        INTEGER ( kind=c_int )                 :: nbr_vertices
-        INTEGER ( kind=c_int )                 :: nbr_cells
-        TYPE (c_ptr )                          :: num_vertices_per_cell
-        TYPE (c_ptr )                          :: cell_to_vertex
-        TYPE (c_ptr )                          :: x_vertices
-        TYPE (c_ptr )                          :: y_vertices
-        TYPE (c_ptr )                          :: x_cells
-        TYPE (c_ptr )                          :: y_cells
-        TYPE (c_ptr )                          :: global_cell_ids
-        TYPE (c_ptr )                          :: cell_mask
-        TYPE (c_ptr )                          :: cell_core_mask
-        TYPE (c_ptr )                          :: global_corner_ids
-        TYPE (c_ptr )                          :: corner_core_mask
-        INTEGER ( kind=c_int ), VALUE          :: comm_rank
-        INTEGER ( kind=c_int ), VALUE          :: comm_size
-
-      END SUBROUTINE read_part_icon_grid_information
-
-    END INTERFACE
-
-    CHARACTER (LEN=*)         :: grid_file
-    INTEGER ( kind=c_int )    :: nbr_vertices
-    INTEGER ( kind=c_int )    :: nbr_cells
-    INTEGER, POINTER          :: num_vertices_per_cell(:)
-    INTEGER, POINTER          :: cell_to_vertex(:)
-    DOUBLE PRECISION, POINTER :: x_vertices(:)
-    DOUBLE PRECISION, POINTER :: y_vertices(:)
-    DOUBLE PRECISION, POINTER :: x_cells(:)
-    DOUBLE PRECISION, POINTER :: y_cells(:)
-    INTEGER, POINTER          :: global_cell_ids(:)
-    INTEGER, POINTER          :: cell_mask(:)
-    INTEGER, POINTER          :: cell_core_mask(:)
-    INTEGER, POINTER          :: global_corner_ids(:)
-    INTEGER, POINTER          :: corner_core_mask(:)
-    INTEGER ( kind=c_int )    :: comm_rank
-    INTEGER ( kind=c_int )    :: comm_size
-
-    TYPE(c_ptr)  :: num_vertices_per_cell_
-    TYPE(c_ptr)  :: cell_to_vertex_
-    TYPE(c_ptr)  :: x_vertices_
-    TYPE(c_ptr)  :: y_vertices_
-    TYPE(c_ptr)  :: x_cells_
-    TYPE(c_ptr)  :: y_cells_
-    TYPE(c_ptr)  :: global_cell_ids_
-    TYPE(c_ptr)  :: cell_mask_
-    TYPE(c_ptr)  :: cell_core_mask_
-    TYPE(c_ptr)  :: global_corner_ids_
-    TYPE(c_ptr)  :: corner_core_mask_
-
-    CALL read_part_icon_grid_information ( TRIM(grid_file) // c_null_char, &
-                                           nbr_vertices,                   &
-                                           nbr_cells,                      &
-                                           num_vertices_per_cell_,         &
-                                           cell_to_vertex_,                &
-                                           x_vertices_, y_vertices_,       &
-                                           x_cells_, y_cells_,             &
-                                           global_cell_ids_,               &
-                                           cell_mask_,                     &
-                                           cell_core_mask_,                &
-                                           global_corner_ids_,             &
-                                           corner_core_mask_,              &
-                                           comm_rank,                      &
-                                           comm_size )
-
-    CALL C_F_POINTER(num_vertices_per_cell_, num_vertices_per_cell, (/nbr_cells/))
-    CALL C_F_POINTER(cell_to_vertex_, cell_to_vertex, (/SUM(num_vertices_per_cell)/))
-    CALL C_F_POINTER(x_vertices_, x_vertices, (/nbr_vertices/))
-    CALL C_F_POINTER(y_vertices_, y_vertices, (/nbr_vertices/))
-    CALL C_F_POINTER(x_cells_, x_cells, (/nbr_cells/))
-    CALL C_F_POINTER(y_cells_, y_cells, (/nbr_cells/))
-    CALL C_F_POINTER(global_cell_ids_, global_cell_ids, (/nbr_cells/))
-    CALL C_F_POINTER(cell_mask_, cell_mask, (/nbr_cells/))
-    CALL C_F_POINTER(cell_core_mask_, cell_core_mask, (/nbr_cells/))
-    CALL C_F_POINTER(global_corner_ids_, global_corner_ids, (/nbr_vertices/))
-    CALL C_F_POINTER(corner_core_mask_, corner_core_mask, (/nbr_vertices/))
-
-    cell_to_vertex = cell_to_vertex + 1
-
-  END SUBROUTINE fread_part_icon_grid_information
-
 END SUBROUTINE generate_icon_grid_data
+
+SUBROUTINE fread_part_icon_grid_information ( grid_file,             &
+                                              nbr_vertices,          &
+                                              nbr_cells,             &
+                                              num_vertices_per_cell, &
+                                              cell_to_vertex,        &
+                                              x_vertices,            &
+                                              y_vertices,            &
+                                              x_cells,               &
+                                              y_cells,               &
+                                              global_cell_ids,       &
+                                              cell_mask,             &
+                                              cell_core_mask,        &
+                                              global_corner_ids,     &
+                                              corner_core_mask,      &
+                                              comm_rank,             &
+                                              comm_size )
+
+  USE iso_c_binding, ONLY: c_int, c_ptr, c_f_pointer, c_null_char
+
+  IMPLICIT NONE
+
+  INTERFACE
+
+    SUBROUTINE read_part_icon_grid_information ( grid_file,              &
+                                                  nbr_vertices,           &
+                                                  nbr_cells,              &
+                                                  num_vertices_per_cell,  &
+                                                  cell_to_vertex,         &
+                                                  x_vertices, y_vertices, &
+                                                  x_cells, y_cells,       &
+                                                  global_cell_ids,        &
+                                                  cell_mask,              &
+                                                  cell_core_mask,         &
+                                                  global_corner_ids,      &
+                                                  corner_core_mask,       &
+                                                  comm_rank,              &
+                                                  comm_size )             &
+      BIND ( c, name='read_part_icon_grid_information' )
+
+      USE, INTRINSIC :: iso_c_binding, only : c_int, c_char, c_ptr
+
+      CHARACTER ( kind=c_char), DIMENSION(*) :: grid_file
+      INTEGER ( kind=c_int )                 :: nbr_vertices
+      INTEGER ( kind=c_int )                 :: nbr_cells
+      TYPE (c_ptr )                          :: num_vertices_per_cell
+      TYPE (c_ptr )                          :: cell_to_vertex
+      TYPE (c_ptr )                          :: x_vertices
+      TYPE (c_ptr )                          :: y_vertices
+      TYPE (c_ptr )                          :: x_cells
+      TYPE (c_ptr )                          :: y_cells
+      TYPE (c_ptr )                          :: global_cell_ids
+      TYPE (c_ptr )                          :: cell_mask
+      TYPE (c_ptr )                          :: cell_core_mask
+      TYPE (c_ptr )                          :: global_corner_ids
+      TYPE (c_ptr )                          :: corner_core_mask
+      INTEGER ( kind=c_int ), VALUE          :: comm_rank
+      INTEGER ( kind=c_int ), VALUE          :: comm_size
+
+    END SUBROUTINE read_part_icon_grid_information
+
+  END INTERFACE
+
+  CHARACTER (LEN=*)         :: grid_file
+  INTEGER ( kind=c_int )    :: nbr_vertices
+  INTEGER ( kind=c_int )    :: nbr_cells
+  INTEGER, POINTER          :: num_vertices_per_cell(:)
+  INTEGER, POINTER          :: cell_to_vertex(:)
+  DOUBLE PRECISION, POINTER :: x_vertices(:)
+  DOUBLE PRECISION, POINTER :: y_vertices(:)
+  DOUBLE PRECISION, POINTER :: x_cells(:)
+  DOUBLE PRECISION, POINTER :: y_cells(:)
+  INTEGER, POINTER          :: global_cell_ids(:)
+  INTEGER, POINTER          :: cell_mask(:)
+  INTEGER, POINTER          :: cell_core_mask(:)
+  INTEGER, POINTER          :: global_corner_ids(:)
+  INTEGER, POINTER          :: corner_core_mask(:)
+  INTEGER ( kind=c_int )    :: comm_rank
+  INTEGER ( kind=c_int )    :: comm_size
+
+  TYPE(c_ptr)  :: num_vertices_per_cell_
+  TYPE(c_ptr)  :: cell_to_vertex_
+  TYPE(c_ptr)  :: x_vertices_
+  TYPE(c_ptr)  :: y_vertices_
+  TYPE(c_ptr)  :: x_cells_
+  TYPE(c_ptr)  :: y_cells_
+  TYPE(c_ptr)  :: global_cell_ids_
+  TYPE(c_ptr)  :: cell_mask_
+  TYPE(c_ptr)  :: cell_core_mask_
+  TYPE(c_ptr)  :: global_corner_ids_
+  TYPE(c_ptr)  :: corner_core_mask_
+
+  CALL read_part_icon_grid_information ( TRIM(grid_file) // c_null_char, &
+                                          nbr_vertices,                   &
+                                          nbr_cells,                      &
+                                          num_vertices_per_cell_,         &
+                                          cell_to_vertex_,                &
+                                          x_vertices_, y_vertices_,       &
+                                          x_cells_, y_cells_,             &
+                                          global_cell_ids_,               &
+                                          cell_mask_,                     &
+                                          cell_core_mask_,                &
+                                          global_corner_ids_,             &
+                                          corner_core_mask_,              &
+                                          comm_rank,                      &
+                                          comm_size )
+
+  CALL C_F_POINTER(num_vertices_per_cell_, num_vertices_per_cell, (/nbr_cells/))
+  CALL C_F_POINTER(cell_to_vertex_, cell_to_vertex, (/SUM(num_vertices_per_cell)/))
+  CALL C_F_POINTER(x_vertices_, x_vertices, (/nbr_vertices/))
+  CALL C_F_POINTER(y_vertices_, y_vertices, (/nbr_vertices/))
+  CALL C_F_POINTER(x_cells_, x_cells, (/nbr_cells/))
+  CALL C_F_POINTER(y_cells_, y_cells, (/nbr_cells/))
+  CALL C_F_POINTER(global_cell_ids_, global_cell_ids, (/nbr_cells/))
+  CALL C_F_POINTER(cell_mask_, cell_mask, (/nbr_cells/))
+  CALL C_F_POINTER(cell_core_mask_, cell_core_mask, (/nbr_cells/))
+  CALL C_F_POINTER(global_corner_ids_, global_corner_ids, (/nbr_vertices/))
+  CALL C_F_POINTER(corner_core_mask_, corner_core_mask, (/nbr_vertices/))
+
+  cell_to_vertex = cell_to_vertex + 1
+
+END SUBROUTINE fread_part_icon_grid_information
 
 ! ----------------------------------------------------------
 
 SUBROUTINE generate_cube_grid_data ( comm, grid )
 
+  USE mpi
   USE MOD_NAME, ONLY : grid_data, wp
   USE iso_c_binding, ONLY : c_loc
 
@@ -1338,129 +1292,128 @@ SUBROUTINE generate_cube_grid_data ( comm, grid )
 
   grid%cell_mask => NULL()
 
-CONTAINS
-
-  SUBROUTINE fgenerate_part_cube_grid_information ( n,                     &
-                                                    nbr_vertices,          &
-                                                    nbr_cells,             &
-                                                    num_vertices_per_cell, &
-                                                    cell_to_vertex,        &
-                                                    x_vertices,            &
-                                                    y_vertices,            &
-                                                    x_cells,               &
-                                                    y_cells,               &
-                                                    global_cell_ids,       &
-                                                    cell_core_mask,        &
-                                                    global_corner_ids,     &
-                                                    corner_core_mask,      &
-                                                    comm_rank,             &
-                                                    comm_size )
-
-    USE iso_c_binding, ONLY: c_int, c_ptr, c_f_pointer
-
-    IMPLICIT NONE
-
-    INTERFACE
-
-      SUBROUTINE generate_part_cube_grid_information ( n,                      &
-                                                       nbr_vertices,           &
-                                                       nbr_cells,              &
-                                                       num_vertices_per_cell,  &
-                                                       cell_to_vertex,         &
-                                                       x_vertices, y_vertices, &
-                                                       x_cells, y_cells,       &
-                                                       global_cell_ids,        &
-                                                       cell_core_mask,         &
-                                                       global_corner_ids,      &
-                                                       corner_core_mask,       &
-                                                       comm_rank,              &
-                                                       comm_size )             &
-        BIND ( c, name='generate_part_cube_grid_information' )
-
-        USE, INTRINSIC :: iso_c_binding, only : c_int, c_ptr
-
-        INTEGER ( kind=c_int ), VALUE :: n
-        INTEGER ( kind=c_int )        :: nbr_vertices
-        INTEGER ( kind=c_int )        :: nbr_cells
-        TYPE(c_ptr)                   :: num_vertices_per_cell
-        TYPE(c_ptr)                   :: cell_to_vertex
-        TYPE(c_ptr)                   :: x_vertices
-        TYPE(c_ptr)                   :: y_vertices
-        TYPE(c_ptr)                   :: x_cells
-        TYPE(c_ptr)                   :: y_cells
-        TYPE(c_ptr)                   :: global_cell_ids
-        TYPE(c_ptr)                   :: cell_core_mask
-        TYPE(c_ptr)                   :: global_corner_ids
-        TYPE(c_ptr)                   :: corner_core_mask
-        INTEGER ( kind=c_int ), VALUE :: comm_rank
-        INTEGER ( kind=c_int ), VALUE :: comm_size
-
-      END SUBROUTINE generate_part_cube_grid_information
-
-    END INTERFACE
-
-    INTEGER ( kind=c_int )          :: n
-    INTEGER ( kind=c_int )          :: nbr_vertices
-    INTEGER ( kind=c_int )          :: nbr_cells
-    INTEGER ( kind=c_int ), POINTER :: num_vertices_per_cell(:)
-    INTEGER ( kind=c_int ), POINTER :: cell_to_vertex(:)
-    DOUBLE PRECISION, POINTER       :: x_vertices(:)
-    DOUBLE PRECISION, POINTER       :: y_vertices(:)
-    DOUBLE PRECISION, POINTER       :: x_cells(:)
-    DOUBLE PRECISION, POINTER       :: y_cells(:)
-    INTEGER ( kind=c_int ), POINTER :: global_cell_ids(:)
-    INTEGER ( kind=c_int ), POINTER :: cell_core_mask(:)
-    INTEGER ( kind=c_int ), POINTER :: global_corner_ids(:)
-    INTEGER ( kind=c_int ), POINTER :: corner_core_mask(:)
-    INTEGER ( kind=c_int )          :: comm_rank
-    INTEGER ( kind=c_int )          :: comm_size
-
-    TYPE(c_ptr) :: num_vertices_per_cell_
-    TYPE(c_ptr) :: cell_to_vertex_
-    TYPE(c_ptr) :: x_vertices_
-    TYPE(c_ptr) :: y_vertices_
-    TYPE(c_ptr) :: x_cells_
-    TYPE(c_ptr) :: y_cells_
-    TYPE(c_ptr) :: global_cell_ids_
-    TYPE(c_ptr) :: cell_core_mask_
-    TYPE(c_ptr) :: global_corner_ids_
-    TYPE(c_ptr) :: corner_core_mask_
-
-    CALL generate_part_cube_grid_information ( n,                        &
-                                               nbr_vertices,             &
-                                               nbr_cells,                &
-                                               num_vertices_per_cell_,   &
-                                               cell_to_vertex_,          &
-                                               x_vertices_, y_vertices_, &
-                                               x_cells_, y_cells_,       &
-                                               global_cell_ids_,         &
-                                               cell_core_mask_,          &
-                                               global_corner_ids_,       &
-                                               corner_core_mask_,        &
-                                               comm_rank,                &
-                                               comm_size )
-
-    CALL C_F_POINTER(num_vertices_per_cell_, num_vertices_per_cell, (/nbr_cells/))
-    CALL C_F_POINTER(cell_to_vertex_, cell_to_vertex, (/SUM(num_vertices_per_cell)/))
-    CALL C_F_POINTER(x_vertices_, x_vertices, (/nbr_vertices/))
-    CALL C_F_POINTER(y_vertices_, y_vertices, (/nbr_vertices/))
-    CALL C_F_POINTER(x_cells_, x_cells, (/nbr_cells/))
-    CALL C_F_POINTER(y_cells_, y_cells, (/nbr_cells/))
-    CALL C_F_POINTER(global_cell_ids_, global_cell_ids, (/nbr_cells/))
-    CALL C_F_POINTER(cell_core_mask_, cell_core_mask, (/nbr_cells/))
-    CALL C_F_POINTER(global_corner_ids_, global_corner_ids, (/nbr_vertices/))
-    CALL C_F_POINTER(corner_core_mask_, corner_core_mask, (/nbr_vertices/))
-
-    cell_to_vertex = cell_to_vertex + 1
-
-  END SUBROUTINE fgenerate_part_cube_grid_information
-
 END SUBROUTINE generate_cube_grid_data
+
+SUBROUTINE fgenerate_part_cube_grid_information ( n,                     &
+                                                  nbr_vertices,          &
+                                                  nbr_cells,             &
+                                                  num_vertices_per_cell, &
+                                                  cell_to_vertex,        &
+                                                  x_vertices,            &
+                                                  y_vertices,            &
+                                                  x_cells,               &
+                                                  y_cells,               &
+                                                  global_cell_ids,       &
+                                                  cell_core_mask,        &
+                                                  global_corner_ids,     &
+                                                  corner_core_mask,      &
+                                                  comm_rank,             &
+                                                  comm_size )
+
+  USE iso_c_binding, ONLY: c_int, c_ptr, c_f_pointer
+
+  IMPLICIT NONE
+
+  INTERFACE
+
+    SUBROUTINE generate_part_cube_grid_information ( n,                      &
+                                                      nbr_vertices,           &
+                                                      nbr_cells,              &
+                                                      num_vertices_per_cell,  &
+                                                      cell_to_vertex,         &
+                                                      x_vertices, y_vertices, &
+                                                      x_cells, y_cells,       &
+                                                      global_cell_ids,        &
+                                                      cell_core_mask,         &
+                                                      global_corner_ids,      &
+                                                      corner_core_mask,       &
+                                                      comm_rank,              &
+                                                      comm_size )             &
+      BIND ( c, name='generate_part_cube_grid_information' )
+
+      USE, INTRINSIC :: iso_c_binding, only : c_int, c_ptr
+
+      INTEGER ( kind=c_int ), VALUE :: n
+      INTEGER ( kind=c_int )        :: nbr_vertices
+      INTEGER ( kind=c_int )        :: nbr_cells
+      TYPE(c_ptr)                   :: num_vertices_per_cell
+      TYPE(c_ptr)                   :: cell_to_vertex
+      TYPE(c_ptr)                   :: x_vertices
+      TYPE(c_ptr)                   :: y_vertices
+      TYPE(c_ptr)                   :: x_cells
+      TYPE(c_ptr)                   :: y_cells
+      TYPE(c_ptr)                   :: global_cell_ids
+      TYPE(c_ptr)                   :: cell_core_mask
+      TYPE(c_ptr)                   :: global_corner_ids
+      TYPE(c_ptr)                   :: corner_core_mask
+      INTEGER ( kind=c_int ), VALUE :: comm_rank
+      INTEGER ( kind=c_int ), VALUE :: comm_size
+
+    END SUBROUTINE generate_part_cube_grid_information
+
+  END INTERFACE
+
+  INTEGER ( kind=c_int )          :: n
+  INTEGER ( kind=c_int )          :: nbr_vertices
+  INTEGER ( kind=c_int )          :: nbr_cells
+  INTEGER ( kind=c_int ), POINTER :: num_vertices_per_cell(:)
+  INTEGER ( kind=c_int ), POINTER :: cell_to_vertex(:)
+  DOUBLE PRECISION, POINTER       :: x_vertices(:)
+  DOUBLE PRECISION, POINTER       :: y_vertices(:)
+  DOUBLE PRECISION, POINTER       :: x_cells(:)
+  DOUBLE PRECISION, POINTER       :: y_cells(:)
+  INTEGER ( kind=c_int ), POINTER :: global_cell_ids(:)
+  INTEGER ( kind=c_int ), POINTER :: cell_core_mask(:)
+  INTEGER ( kind=c_int ), POINTER :: global_corner_ids(:)
+  INTEGER ( kind=c_int ), POINTER :: corner_core_mask(:)
+  INTEGER ( kind=c_int )          :: comm_rank
+  INTEGER ( kind=c_int )          :: comm_size
+
+  TYPE(c_ptr) :: num_vertices_per_cell_
+  TYPE(c_ptr) :: cell_to_vertex_
+  TYPE(c_ptr) :: x_vertices_
+  TYPE(c_ptr) :: y_vertices_
+  TYPE(c_ptr) :: x_cells_
+  TYPE(c_ptr) :: y_cells_
+  TYPE(c_ptr) :: global_cell_ids_
+  TYPE(c_ptr) :: cell_core_mask_
+  TYPE(c_ptr) :: global_corner_ids_
+  TYPE(c_ptr) :: corner_core_mask_
+
+  CALL generate_part_cube_grid_information ( n,                        &
+                                              nbr_vertices,             &
+                                              nbr_cells,                &
+                                              num_vertices_per_cell_,   &
+                                              cell_to_vertex_,          &
+                                              x_vertices_, y_vertices_, &
+                                              x_cells_, y_cells_,       &
+                                              global_cell_ids_,         &
+                                              cell_core_mask_,          &
+                                              global_corner_ids_,       &
+                                              corner_core_mask_,        &
+                                              comm_rank,                &
+                                              comm_size )
+
+  CALL C_F_POINTER(num_vertices_per_cell_, num_vertices_per_cell, (/nbr_cells/))
+  CALL C_F_POINTER(cell_to_vertex_, cell_to_vertex, (/SUM(num_vertices_per_cell)/))
+  CALL C_F_POINTER(x_vertices_, x_vertices, (/nbr_vertices/))
+  CALL C_F_POINTER(y_vertices_, y_vertices, (/nbr_vertices/))
+  CALL C_F_POINTER(x_cells_, x_cells, (/nbr_cells/))
+  CALL C_F_POINTER(y_cells_, y_cells, (/nbr_cells/))
+  CALL C_F_POINTER(global_cell_ids_, global_cell_ids, (/nbr_cells/))
+  CALL C_F_POINTER(cell_core_mask_, cell_core_mask, (/nbr_cells/))
+  CALL C_F_POINTER(global_corner_ids_, global_corner_ids, (/nbr_vertices/))
+  CALL C_F_POINTER(corner_core_mask_, corner_core_mask, (/nbr_vertices/))
+
+  cell_to_vertex = cell_to_vertex + 1
+
+END SUBROUTINE fgenerate_part_cube_grid_information
 
 ! ----------------------------------------------------------
 
 SUBROUTINE generate_mpiom_grid_data ( comm, grid )
 
+  USE mpi
   USE MOD_NAME, ONLY : grid_data, wp
   USE iso_c_binding, ONLY : c_loc
 
@@ -1531,126 +1484,126 @@ SUBROUTINE generate_mpiom_grid_data ( comm, grid )
     END IF
   END DO
 
-CONTAINS
-
-  SUBROUTINE fread_part_mpiom_grid_information ( grid_file,              &
-                                                 nbr_vertices,           &
-                                                 nbr_cells,              &
-                                                 num_vertices_per_cell,  &
-                                                 cell_to_vertex,         &
-                                                 x_vertices, y_vertices, &
-                                                 x_cells, y_cells,       &
-                                                 global_cell_ids,        &
-                                                 cell_mask,              &
-                                                 cell_core_mask,         &
-                                                 global_corner_ids,      &
-                                                 corner_core_mask,       &
-                                                 comm_rank,              &
-                                                 comm_size )
-
-    USE iso_c_binding, ONLY: c_int, c_ptr, c_f_pointer, c_null_char
-
-    IMPLICIT NONE
-
-    INTERFACE
-
-      SUBROUTINE read_part_mpiom_grid_information ( grid_file,              &
-                                                    nbr_vertices,           &
-                                                    nbr_cells,              &
-                                                    num_vertices_per_cell,  &
-                                                    cell_to_vertex,         &
-                                                    x_vertices, y_vertices, &
-                                                    x_cells, y_cells,       &
-                                                    global_cell_ids,        &
-                                                    cell_mask,              &
-                                                    cell_core_mask,         &
-                                                    global_corner_ids,      &
-                                                    corner_core_mask,       &
-                                                    comm_rank,              &
-                                                    comm_size )             &
-        BIND ( c, name='read_part_mpiom_grid_information' )
-
-        USE, INTRINSIC :: iso_c_binding, only : c_int, c_char, c_ptr
-
-        CHARACTER ( kind=c_char), DIMENSION(*) :: grid_file
-        INTEGER ( kind=c_int )                 :: nbr_vertices
-        INTEGER ( kind=c_int )                 :: nbr_cells
-        TYPE (c_ptr )                          :: num_vertices_per_cell
-        TYPE (c_ptr )                          :: cell_to_vertex
-        TYPE (c_ptr )                          :: x_vertices
-        TYPE (c_ptr )                          :: y_vertices
-        TYPE (c_ptr )                          :: x_cells
-        TYPE (c_ptr )                          :: y_cells
-        TYPE (c_ptr )                          :: global_cell_ids
-        TYPE (c_ptr )                          :: cell_mask
-        TYPE (c_ptr )                          :: cell_core_mask
-        TYPE (c_ptr )                          :: global_corner_ids
-        TYPE (c_ptr )                          :: corner_core_mask
-        INTEGER ( kind=c_int ), VALUE          :: comm_rank
-        INTEGER ( kind=c_int ), VALUE          :: comm_size
-
-      END SUBROUTINE read_part_mpiom_grid_information
-
-    END INTERFACE
-
-    CHARACTER (LEN=*)         :: grid_file
-    INTEGER ( kind=c_int )    :: nbr_vertices
-    INTEGER ( kind=c_int )    :: nbr_cells
-    INTEGER, POINTER          :: num_vertices_per_cell(:)
-    INTEGER, POINTER          :: cell_to_vertex(:)
-    DOUBLE PRECISION, POINTER :: x_vertices(:)
-    DOUBLE PRECISION, POINTER :: y_vertices(:)
-    DOUBLE PRECISION, POINTER :: x_cells(:)
-    DOUBLE PRECISION, POINTER :: y_cells(:)
-    INTEGER, POINTER          :: global_cell_ids(:)
-    INTEGER, POINTER          :: cell_mask(:)
-    INTEGER, POINTER          :: cell_core_mask(:)
-    INTEGER, POINTER          :: global_corner_ids(:)
-    INTEGER, POINTER          :: corner_core_mask(:)
-    INTEGER ( kind=c_int )    :: comm_rank
-    INTEGER ( kind=c_int )    :: comm_size
-
-    TYPE(c_ptr)  :: num_vertices_per_cell_
-    TYPE(c_ptr)  :: cell_to_vertex_
-    TYPE(c_ptr)  :: x_vertices_
-    TYPE(c_ptr)  :: y_vertices_
-    TYPE(c_ptr)  :: x_cells_
-    TYPE(c_ptr)  :: y_cells_
-    TYPE(c_ptr)  :: global_cell_ids_
-    TYPE(c_ptr)  :: cell_mask_
-    TYPE(c_ptr)  :: cell_core_mask_
-    TYPE(c_ptr)  :: global_corner_ids_
-    TYPE(c_ptr)  :: corner_core_mask_
-
-    CALL read_part_mpiom_grid_information ( TRIM(grid_file) // c_null_char, &
-                                            nbr_vertices,                   &
-                                            nbr_cells,                      &
-                                            num_vertices_per_cell_,         &
-                                            cell_to_vertex_,                &
-                                            x_vertices_, y_vertices_,       &
-                                            x_cells_, y_cells_,             &
-                                            global_cell_ids_,               &
-                                            cell_mask_,                     &
-                                            cell_core_mask_,                &
-                                            global_corner_ids_,             &
-                                            corner_core_mask_,              &
-                                            comm_rank,                      &
-                                            comm_size )
-
-    CALL C_F_POINTER(num_vertices_per_cell_, num_vertices_per_cell, (/nbr_cells/))
-    CALL C_F_POINTER(cell_to_vertex_, cell_to_vertex, (/SUM(num_vertices_per_cell)/))
-    CALL C_F_POINTER(x_vertices_, x_vertices, (/nbr_vertices/))
-    CALL C_F_POINTER(y_vertices_, y_vertices, (/nbr_vertices/))
-    CALL C_F_POINTER(x_cells_, x_cells, (/nbr_cells/))
-    CALL C_F_POINTER(y_cells_, y_cells, (/nbr_cells/))
-    CALL C_F_POINTER(global_cell_ids_, global_cell_ids, (/nbr_cells/))
-    CALL C_F_POINTER(cell_mask_, cell_mask, (/nbr_cells/))
-    CALL C_F_POINTER(cell_core_mask_, cell_core_mask, (/nbr_cells/))
-    CALL C_F_POINTER(global_corner_ids_, global_corner_ids, (/nbr_vertices/))
-    CALL C_F_POINTER(corner_core_mask_, corner_core_mask, (/nbr_vertices/))
-
-    cell_to_vertex = cell_to_vertex + 1
-
-  END SUBROUTINE fread_part_mpiom_grid_information
-
 END SUBROUTINE generate_mpiom_grid_data
+
+SUBROUTINE fread_part_mpiom_grid_information ( grid_file,              &
+                                                nbr_vertices,           &
+                                                nbr_cells,              &
+                                                num_vertices_per_cell,  &
+                                                cell_to_vertex,         &
+                                                x_vertices, y_vertices, &
+                                                x_cells, y_cells,       &
+                                                global_cell_ids,        &
+                                                cell_mask,              &
+                                                cell_core_mask,         &
+                                                global_corner_ids,      &
+                                                corner_core_mask,       &
+                                                comm_rank,              &
+                                                comm_size )
+
+  USE iso_c_binding, ONLY: c_int, c_ptr, c_f_pointer, c_null_char
+
+  IMPLICIT NONE
+
+  INTERFACE
+
+    SUBROUTINE read_part_mpiom_grid_information ( grid_file,              &
+                                                  nbr_vertices,           &
+                                                  nbr_cells,              &
+                                                  num_vertices_per_cell,  &
+                                                  cell_to_vertex,         &
+                                                  x_vertices, y_vertices, &
+                                                  x_cells, y_cells,       &
+                                                  global_cell_ids,        &
+                                                  cell_mask,              &
+                                                  cell_core_mask,         &
+                                                  global_corner_ids,      &
+                                                  corner_core_mask,       &
+                                                  comm_rank,              &
+                                                  comm_size )             &
+      BIND ( c, name='read_part_mpiom_grid_information' )
+
+      USE, INTRINSIC :: iso_c_binding, only : c_int, c_char, c_ptr
+
+      CHARACTER ( kind=c_char), DIMENSION(*) :: grid_file
+      INTEGER ( kind=c_int )                 :: nbr_vertices
+      INTEGER ( kind=c_int )                 :: nbr_cells
+      TYPE (c_ptr )                          :: num_vertices_per_cell
+      TYPE (c_ptr )                          :: cell_to_vertex
+      TYPE (c_ptr )                          :: x_vertices
+      TYPE (c_ptr )                          :: y_vertices
+      TYPE (c_ptr )                          :: x_cells
+      TYPE (c_ptr )                          :: y_cells
+      TYPE (c_ptr )                          :: global_cell_ids
+      TYPE (c_ptr )                          :: cell_mask
+      TYPE (c_ptr )                          :: cell_core_mask
+      TYPE (c_ptr )                          :: global_corner_ids
+      TYPE (c_ptr )                          :: corner_core_mask
+      INTEGER ( kind=c_int ), VALUE          :: comm_rank
+      INTEGER ( kind=c_int ), VALUE          :: comm_size
+
+    END SUBROUTINE read_part_mpiom_grid_information
+
+  END INTERFACE
+
+  CHARACTER (LEN=*)         :: grid_file
+  INTEGER ( kind=c_int )    :: nbr_vertices
+  INTEGER ( kind=c_int )    :: nbr_cells
+  INTEGER, POINTER          :: num_vertices_per_cell(:)
+  INTEGER, POINTER          :: cell_to_vertex(:)
+  DOUBLE PRECISION, POINTER :: x_vertices(:)
+  DOUBLE PRECISION, POINTER :: y_vertices(:)
+  DOUBLE PRECISION, POINTER :: x_cells(:)
+  DOUBLE PRECISION, POINTER :: y_cells(:)
+  INTEGER, POINTER          :: global_cell_ids(:)
+  INTEGER, POINTER          :: cell_mask(:)
+  INTEGER, POINTER          :: cell_core_mask(:)
+  INTEGER, POINTER          :: global_corner_ids(:)
+  INTEGER, POINTER          :: corner_core_mask(:)
+  INTEGER ( kind=c_int )    :: comm_rank
+  INTEGER ( kind=c_int )    :: comm_size
+
+  TYPE(c_ptr)  :: num_vertices_per_cell_
+  TYPE(c_ptr)  :: cell_to_vertex_
+  TYPE(c_ptr)  :: x_vertices_
+  TYPE(c_ptr)  :: y_vertices_
+  TYPE(c_ptr)  :: x_cells_
+  TYPE(c_ptr)  :: y_cells_
+  TYPE(c_ptr)  :: global_cell_ids_
+  TYPE(c_ptr)  :: cell_mask_
+  TYPE(c_ptr)  :: cell_core_mask_
+  TYPE(c_ptr)  :: global_corner_ids_
+  TYPE(c_ptr)  :: corner_core_mask_
+
+  CALL read_part_mpiom_grid_information ( TRIM(grid_file) // c_null_char, &
+                                          nbr_vertices,                   &
+                                          nbr_cells,                      &
+                                          num_vertices_per_cell_,         &
+                                          cell_to_vertex_,                &
+                                          x_vertices_, y_vertices_,       &
+                                          x_cells_, y_cells_,             &
+                                          global_cell_ids_,               &
+                                          cell_mask_,                     &
+                                          cell_core_mask_,                &
+                                          global_corner_ids_,             &
+                                          corner_core_mask_,              &
+                                          comm_rank,                      &
+                                          comm_size )
+
+  CALL C_F_POINTER(num_vertices_per_cell_, num_vertices_per_cell, (/nbr_cells/))
+  CALL C_F_POINTER(cell_to_vertex_, cell_to_vertex, (/SUM(num_vertices_per_cell)/))
+  CALL C_F_POINTER(x_vertices_, x_vertices, (/nbr_vertices/))
+  CALL C_F_POINTER(y_vertices_, y_vertices, (/nbr_vertices/))
+  CALL C_F_POINTER(x_cells_, x_cells, (/nbr_cells/))
+  CALL C_F_POINTER(y_cells_, y_cells, (/nbr_cells/))
+  CALL C_F_POINTER(global_cell_ids_, global_cell_ids, (/nbr_cells/))
+  CALL C_F_POINTER(cell_mask_, cell_mask, (/nbr_cells/))
+  CALL C_F_POINTER(cell_core_mask_, cell_core_mask, (/nbr_cells/))
+  CALL C_F_POINTER(global_corner_ids_, global_corner_ids, (/nbr_vertices/))
+  CALL C_F_POINTER(corner_core_mask_, corner_core_mask, (/nbr_vertices/))
+
+  cell_to_vertex = cell_to_vertex + 1
+
+END SUBROUTINE fread_part_mpiom_grid_information
+
+END PROGRAM main

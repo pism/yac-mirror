@@ -367,20 +367,22 @@ PROGRAM main
   CALL stop_test
   CALL exit_tests
 
-END PROGRAM main
-
 ! ----------------------------------------------------------
 
-SUBROUTINE error_exit ()
+CONTAINS
 
-  USE mpi, ONLY : mpi_abort, MPI_COMM_WORLD
-  USE utest
+  SUBROUTINE error_exit ()
 
-  INTEGER :: ierror
+    USE mpi, ONLY : mpi_abort, MPI_COMM_WORLD
+    USE utest
 
-  CALL test ( .FALSE. )
-  CALL stop_test
-  CALL exit_tests
-  CALL mpi_abort ( MPI_COMM_WORLD, 999, ierror )
+    INTEGER :: ierror
 
-END SUBROUTINE error_exit
+    CALL test ( .FALSE. )
+    CALL stop_test
+    CALL exit_tests
+    CALL mpi_abort ( MPI_COMM_WORLD, 999, ierror )
+
+  END SUBROUTINE error_exit
+
+END PROGRAM main
