@@ -139,7 +139,7 @@ subroutine yac_fmpi_handshake ( comm, group_names, group_comms )
 
   integer, intent(in) :: comm
   character(len=YAC_MAX_CHARLEN), intent(in) :: group_names(:)
-  integer, intent(inout) :: group_comms(SIZE(group_names))
+  integer, intent(out) :: group_comms(SIZE(group_names))
 
   CHARACTER (kind=c_char, len=YAC_MAX_CHARLEN+1), TARGET :: &
     group_names_cpy(SIZE(group_names))

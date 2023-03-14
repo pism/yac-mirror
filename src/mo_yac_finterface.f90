@@ -227,11 +227,11 @@ module mo_yac_finterface
   interface yac_fmpi_handshake
     subroutine yac_fmpi_handshake ( comm, group_names, group_comms )
       import :: YAC_MAX_CHARLEN
-      integer, intent(in) :: comm      !< [IN]    MPI communicator
+      integer, intent(in) :: comm      !< [IN]  MPI communicator
       character(len=YAC_MAX_CHARLEN), intent(in) :: &
-        group_names(:)                 !< [IN]    group names
-      integer, intent(inout) :: &
-        group_comms(SIZE(group_names)) !< [IN,OUT] group communicators
+        group_names(:)                 !< [IN]  group names
+      integer, intent(out) :: &
+        group_comms(SIZE(group_names)) !< [OUT] group communicators
     end subroutine yac_fmpi_handshake
   end interface yac_fmpi_handshake
 
