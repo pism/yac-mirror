@@ -59,52 +59,60 @@
 !
 
 module mo_yac_iso_c_helpers
+
   public :: yac_internal_cptr2char, yac_check_strlength
+
   contains
-function yac_internal_cptr2char( cptr ) result (string)
 
-  USE, intrinsic :: iso_c_binding, only: c_ptr, c_char, &
-       c_f_pointer,c_size_t
+  !> Convertes a C-pointer to a C-string to a Fortran string
+  !! @param[in] cptr C-cointer to C-string
+  !! @returns Fortran string
+  function yac_internal_cptr2char( cptr ) result (string)
 
-  implicit none
+    USE, intrinsic :: iso_c_binding, only: c_ptr, c_char, &
+        c_f_pointer,c_size_t
 
-  TYPE(c_ptr), intent(in) :: cptr
-  CHARACTER(len=:), allocatable :: string
-  CHARACTER(kind=c_char), dimension(:), pointer :: chars
-  INTEGER(kind=c_size_t) :: i, strlen
+    implicit none
 
-  interface
-     function strlen_c(str_ptr) bind ( C, name = "strlen" ) result(len)
-       use, intrinsic :: iso_c_binding
-       type(c_ptr), value      :: str_ptr
-       integer(kind=c_size_t)  :: len
-     end function strlen_c
-  end interface
+    TYPE(c_ptr), intent(in) :: cptr
+    CHARACTER(len=:), allocatable :: string
+    CHARACTER(kind=c_char), dimension(:), pointer :: chars
+    INTEGER(kind=c_size_t) :: i, strlen
 
-  strlen = strlen_c(cptr)
-  CALL c_f_pointer(cptr, chars, [ strlen ])
-  ALLOCATE(character(len=strlen) :: string)
-  DO i=1,strlen
-     string(i:i) = chars(i)
-  END DO
-end function  yac_internal_cptr2char
+    interface
+      function strlen_c(str_ptr) bind ( C, name = "strlen" ) result(len)
+        use, intrinsic :: iso_c_binding
+        type(c_ptr), value      :: str_ptr
+        integer(kind=c_size_t)  :: len
+      end function strlen_c
+    end interface
 
-subroutine yac_check_strlength ( in_string )
+    strlen = strlen_c(cptr)
+    CALL c_f_pointer(cptr, chars, [ strlen ])
+    ALLOCATE(character(len=strlen) :: string)
+    DO i=1,strlen
+      string(i:i) = chars(i)
+    END DO
+  end function  yac_internal_cptr2char
 
-  use mo_yac_finterface
+  !> Checks that a Fortran string does not exceed YAC_MAX_CHARLEN characters
+  !! @param[in] in_string Fortran string
+  subroutine yac_check_strlength ( in_string )
 
-  implicit none
+    use mo_yac_finterface
 
-  character (len=*), intent (in)  :: in_string
-  character (len=YAC_MAX_CHARLEN) :: message
+    implicit none
 
-  if ( LEN_TRIM(in_string) > YAC_MAX_CHARLEN ) then
-     message = "string too long"
-     print *, "string ", TRIM(in_string), "exceeds length of ", YAC_MAX_CHARLEN
-     call yac_abort_message ( message , __FILE__, __LINE__ )
-  endif
+    character (len=*), intent (in)  :: in_string
+    character (len=YAC_MAX_CHARLEN) :: message
 
-end subroutine yac_check_strlength
+    if ( LEN_TRIM(in_string) > YAC_MAX_CHARLEN ) then
+      message = "string too long"
+      print *, "string ", TRIM(in_string), "exceeds length of ", YAC_MAX_CHARLEN
+      call yac_abort_message ( message , __FILE__, __LINE__ )
+    endif
+
+  end subroutine yac_check_strlength
 
 end module mo_yac_iso_c_helpers
 
