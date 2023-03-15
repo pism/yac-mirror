@@ -245,14 +245,14 @@ int yac_interp_stack_config_entry_compare(void const * a_, void const * b_) {
               b->conservative.normalisation);
     }
     case (SOURCE_TO_TARGET_MAP): {
-      if (a->spmap.spread_distance !=
-          b->spmap.spread_distance)
+      if (fabs(a->spmap.spread_distance -
+               b->spmap.spread_distance) > yac_angle_tol)
         return (a->spmap.spread_distance >
                 b->spmap.spread_distance) -
                (a->spmap.spread_distance <
                 b->spmap.spread_distance);
-      if (a->spmap.max_search_distance !=
-          b->spmap.max_search_distance)
+      if (fabs(a->spmap.max_search_distance -
+               b->spmap.max_search_distance) > yac_angle_tol)
         return (a->spmap.max_search_distance >
                 b->spmap.max_search_distance) -
                (a->spmap.max_search_distance <
