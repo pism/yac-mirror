@@ -281,6 +281,21 @@ void yac_cread_config_yaml_instance( int yac_instance_id,
 */
 void yac_cread_config_yaml(const char * yaml_file);
 
+/** Function for reading configuration from JSON configuration file for a specific
+ *  YAC instance
+
+     @param[in] yac_instance_id YAC instance id
+     @param[in] json_file       JSON configuration file
+*/
+void yac_cread_config_json_instance( int yac_instance_id,
+  const char * json_file);
+
+/** Function for reading configuration from JSON configuration file
+
+     @param[in] json_file       JSON configuration file
+*/
+void yac_cread_config_json(const char * json_file);
+
 /* -------------------------------------------------------------------------------- */
 
 /** Clean-up YAC (same as yac_cfinalize but without MPI_Finalize; see

@@ -76,6 +76,11 @@
     <td style="vertical-align:top;width:50%">
       <ul style="margin:0px">
         <li>\ref yac_fread_config_yaml "yac_fread_config_yaml (*)"
+  <tr>
+    <td style="vertical-align:top;width:50%">
+      <ul style="margin:0px">
+        <li>\ref yac_cread_config_json
+        <li>\ref yac_cread_config_json_instance
 </table>
 
 \subsection routine_ref_stack Interpolation stack generation

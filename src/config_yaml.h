@@ -54,9 +54,10 @@
 
 #include "couple_config.h"
 
-extern int YAC_YAML_PARSER_DEFAULT;
-extern int YAC_YAML_PARSER_JSON_AUTO;
-extern int YAC_YAML_PARSER_JSON_FORCE;
+extern int YAC_YAML_PARSER_DEFAULT;    //!<  default parse flags (YAML format)
+extern int YAC_YAML_PARSER_JSON_AUTO;  //!<  switch to JSON format,
+                                       //!<  if indicated by file extension
+extern int YAC_YAML_PARSER_JSON_FORCE; //!<  assume JSON format
 
 /**
  * Reader for yaml while, which parses the given yaml file and adds the
@@ -64,6 +65,8 @@ extern int YAC_YAML_PARSER_JSON_FORCE;
  *
  * @param[in,out] couple_config coupling configuration data
  * @param[in]     yaml_filename name of yaml configuration file
+ * @param[in]     parse_flags   flags to be used for parsing the
+ *                              configuration file
  */
 void yac_yaml_read_coupling(
   struct yac_couple_config * couple_config, const char * yaml_filename,

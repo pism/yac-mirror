@@ -464,6 +464,20 @@ void yac_cread_config_yaml( const char * yaml_filename){
   yac_cread_config_yaml_instance(default_instance_id, yaml_filename);
 }
 
+void yac_cread_config_json_instance( int yac_instance_id,
+  const char * yaml_filename){
+  struct yac_instance * instance
+    = yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  yac_yaml_read_coupling(
+    yac_instance_get_couple_config(instance), yaml_filename,
+    YAC_YAML_PARSER_JSON_FORCE);
+}
+
+void yac_cread_config_json( const char * yaml_filename){
+  check_default_instance_id("read_config_yaml");
+  yac_cread_config_json_instance(default_instance_id, yaml_filename);
+}
+
 /* ---------------------------------------------------------------------- */
 
 static void yac_ccleanup_instance_(int yac_instance_id) {
