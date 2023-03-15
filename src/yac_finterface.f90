@@ -352,6 +352,52 @@ subroutine yac_fread_config_yaml_instance(yac_instance_id, yaml_filename)
 
 end subroutine yac_fread_config_yaml_instance
 
+subroutine yac_fread_config_json (json_filename)
+  use mo_yac_finterface, dummy => yac_fread_config_json
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+     subroutine yac_cread_config_json_c(json_filename) &
+          bind ( c, name='yac_cread_config_json' )
+       use, intrinsic :: iso_c_binding, only : c_char
+       character (kind=c_char), dimension(*) :: json_filename
+     end subroutine yac_cread_config_json_c
+  end interface
+
+  character(len=*), intent(in) :: json_filename
+
+  call yac_cread_config_json_c(TRIM(json_filename) // c_null_char)
+
+end subroutine yac_fread_config_json
+
+subroutine yac_fread_config_json_instance(yac_instance_id, json_filename)
+  use mo_yac_finterface, dummy => yac_fread_config_json_instance
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+     subroutine yac_cread_config_json_instance_c( &
+          yac_instance_id, json_filename) &
+          bind ( c, name='yac_cread_config_json_instance' )
+       use, intrinsic :: iso_c_binding, only : c_char, c_int
+       integer (kind=c_int), value           :: yac_instance_id
+       character (kind=c_char), dimension(*) :: json_filename
+     end subroutine yac_cread_config_json_instance_c
+  end interface
+
+  integer, intent(in)          :: yac_instance_id
+  character(len=*), intent(in) :: json_filename
+
+  call yac_cread_config_json_instance_c(yac_instance_id, &
+       & TRIM(json_filename) // c_null_char)
+
+end subroutine yac_fread_config_json_instance
+
 ! -------------------------- cleanup -----------------------------------
 
 subroutine yac_fcleanup ( )

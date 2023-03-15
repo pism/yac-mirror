@@ -310,6 +310,16 @@ module mo_yac_finterface
      end subroutine yac_fread_config_yaml_instance
   end interface yac_fread_config_yaml
 
+  interface yac_fread_config_json
+     subroutine yac_fread_config_json (json_filename)
+       character(len=*), intent(in) :: json_filename !< [IN] JSON configuration file
+     end subroutine yac_fread_config_json
+
+     subroutine yac_fread_config_json_instance (yac_instance_id, json_filename)
+       integer, intent(in) :: yac_instance_id        !< [IN] YAC instance id
+       character(len=*), intent(in) :: json_filename !< [IN] JSON configuration file
+     end subroutine yac_fread_config_json_instance
+  end interface yac_fread_config_json
 
   !----------------------------------------------------------------------
   !>
