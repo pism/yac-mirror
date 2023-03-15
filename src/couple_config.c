@@ -1092,8 +1092,9 @@ size_t yac_couple_config_get_collection_size(
   YAC_ASSERT_F(
     field->collection_size != SIZE_MAX,
     "ERROR(yac_couple_config_get_collection_size): "
-    "no valid collection size defined (component: \"%s\" field \"%s\")",
-    couple_config->components[component_idx].name, field->name);
+    "no valid collection size defined "
+    "(component: \"%s\" grid: \"%s\" field \"%s\")",
+    couple_config->components[component_idx].name, grid_name, field->name);
 
   return
     field->collection_size;
