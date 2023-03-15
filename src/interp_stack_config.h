@@ -78,6 +78,7 @@ enum yac_interpolation_list {
 };
 
 struct yac_interp_stack_config;
+union yac_interp_stack_config_entry;
 
 struct yac_interp_stack_config * yac_interp_stack_config_new();
 void yac_interp_stack_config_delete(
@@ -127,5 +128,47 @@ void yac_interp_stack_config_pack(
   void * buffer, int buffer_size, int * position, MPI_Comm comm);
 struct yac_interp_stack_config * yac_interp_stack_config_unpack(
   void * buffer, int buffer_size, int * position, MPI_Comm comm);
+
+size_t yac_interp_stack_config_get_size(
+  struct yac_interp_stack_config * interp_stack);
+union yac_interp_stack_config_entry const *
+  yac_interp_stack_config_get_entry(
+    struct yac_interp_stack_config * interp_stack,
+    size_t interp_stack_idx);
+
+enum yac_interpolation_list yac_interp_stack_config_entry_get_type(
+  union yac_interp_stack_config_entry const * interp_stack_entry);
+
+void yac_interp_stack_config_entry_get_average(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  enum yac_interp_avg_weight_type * reduction_type,
+  int * partial_coverage);
+void yac_interp_stack_config_entry_get_nnn(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  enum yac_interp_nnn_weight_type * type, size_t * n, double * scale);
+void yac_interp_stack_config_entry_get_conservative(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  int * order, int * enforced_conserv, int * partial_coverage,
+  enum yac_interp_method_conserv_normalisation * normalisation);
+void yac_interp_stack_config_entry_get_spmap(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  double * spread_distance, double * max_search_distance,
+  enum yac_interp_spmap_weight_type * weight_type);
+void yac_interp_stack_config_entry_get_user_file(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  char const ** filename, char const ** src_grid_name,
+  char const ** tgt_grid_name, int * io_proc_step);
+void yac_interp_stack_config_entry_get_fixed(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  double * value);
+void yac_interp_stack_config_entry_get_check(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  char const ** constructor_key, char const ** do_search_key);
+void yac_interp_stack_config_entry_get_creep(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  int * creep_distance);
+void yac_interp_stack_config_entry_get_user_callback(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  char const ** func_compute_weights_key);
 
 #endif // INTERP_STACK_CONFIG_H

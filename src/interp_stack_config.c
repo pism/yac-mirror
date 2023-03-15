@@ -1124,3 +1124,156 @@ void yac_interp_stack_config_add_user_callback(
   strcpy(
     entry->user_callback.func_compute_weights_key, func_compute_weights_key);
 }
+
+size_t yac_interp_stack_config_get_size(
+  struct yac_interp_stack_config * interp_stack) {
+
+  return interp_stack->size;
+}
+
+union yac_interp_stack_config_entry const *
+  yac_interp_stack_config_get_entry(
+    struct yac_interp_stack_config * interp_stack,
+    size_t interp_stack_idx) {
+
+  YAC_ASSERT(
+    interp_stack_idx < interp_stack->size,
+    "ERROR(yac_interp_stack_config_get_entry): "
+    "invalid interpolation stack index");
+
+  return interp_stack->config + interp_stack_idx;
+}
+
+
+enum yac_interpolation_list yac_interp_stack_config_entry_get_type(
+  union yac_interp_stack_config_entry const * interp_stack_entry) {
+
+  return interp_stack_entry->general.type;
+}
+
+void yac_interp_stack_config_entry_get_average(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  enum yac_interp_avg_weight_type * reduction_type,
+  int * partial_coverage) {
+
+  YAC_ASSERT(
+    interp_stack_entry->general.type == AVERAGE,
+    "ERROR(yac_interp_stack_config_entry_get_average): "
+    "wrong interpolation stack entry type");
+
+  *reduction_type = interp_stack_entry->average.reduction_type;
+  *partial_coverage = interp_stack_entry->average.partial_coverage;
+}
+
+void yac_interp_stack_config_entry_get_nnn(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  enum yac_interp_nnn_weight_type * type, size_t * n, double * scale) {
+
+  YAC_ASSERT(
+    (interp_stack_entry->general.type == N_NEAREST_NEIGHBOR) ||
+    (interp_stack_entry->general.type == RADIAL_BASIS_FUNCTION),
+    "ERROR(yac_interp_stack_config_entry_get_nnn): "
+    "wrong interpolation stack entry type");
+
+  *type = interp_stack_entry->n_nearest_neighbor.config.type;
+  *n = interp_stack_entry->n_nearest_neighbor.config.n;
+  *scale = interp_stack_entry->n_nearest_neighbor.config.data.rbf_scale;
+}
+
+
+void yac_interp_stack_config_entry_get_conservative(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  int * order, int * enforced_conserv, int * partial_coverage,
+  enum yac_interp_method_conserv_normalisation * normalisation) {
+
+  YAC_ASSERT(
+    interp_stack_entry->general.type == CONSERVATIVE,
+    "ERROR(yac_interp_stack_config_entry_get_conservative): "
+    "wrong interpolation stack entry type");
+
+  *order = interp_stack_entry->conservative.order;
+  *enforced_conserv = interp_stack_entry->conservative.enforced_conserv;
+  *partial_coverage = interp_stack_entry->conservative.partial_coverage;
+  *normalisation = interp_stack_entry->conservative.normalisation;
+}
+
+void yac_interp_stack_config_entry_get_spmap(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  double * spread_distance, double * max_search_distance,
+  enum yac_interp_spmap_weight_type * weight_type) {
+
+  YAC_ASSERT(
+    interp_stack_entry->general.type == SOURCE_TO_TARGET_MAP,
+    "ERROR(yac_interp_stack_config_entry_get_spmap): "
+    "wrong interpolation stack entry type");
+
+  *spread_distance = interp_stack_entry->spmap.spread_distance;
+  *max_search_distance = interp_stack_entry->spmap.max_search_distance;
+  *weight_type = interp_stack_entry->spmap.weight_type;
+}
+
+void yac_interp_stack_config_entry_get_user_file(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  char const ** filename, char const ** src_grid_name,
+  char const ** tgt_grid_name, int * io_proc_step) {
+
+  YAC_ASSERT(
+    interp_stack_entry->general.type == USER_FILE,
+    "ERROR(yac_interp_stack_config_entry_get_user_file): "
+    "wrong interpolation stack entry type");
+
+  *filename = interp_stack_entry->user_file.filename;
+  *src_grid_name = interp_stack_entry->user_file.src_grid_name;
+  *tgt_grid_name = interp_stack_entry->user_file.tgt_grid_name;
+  *io_proc_step = interp_stack_entry->user_file.io_proc_step;
+}
+
+void yac_interp_stack_config_entry_get_fixed(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  double * value) {
+
+  YAC_ASSERT(
+    interp_stack_entry->general.type == FIXED_VALUE,
+    "ERROR(yac_interp_stack_config_entry_get_fixed): "
+    "wrong interpolation stack entry type");
+
+  *value = interp_stack_entry->fixed.value;
+}
+
+void yac_interp_stack_config_entry_get_check(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  char const ** constructor_key, char const ** do_search_key) {
+
+  YAC_ASSERT(
+    interp_stack_entry->general.type == CHECK,
+    "ERROR(yac_interp_stack_config_entry_get_check): "
+    "wrong interpolation stack entry type");
+
+  *constructor_key = interp_stack_entry->check.constructor_key;
+  *do_search_key = interp_stack_entry->check.do_search_key;
+}
+
+void yac_interp_stack_config_entry_get_creep(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  int * creep_distance) {
+
+  YAC_ASSERT(
+    interp_stack_entry->general.type == CREEP,
+    "ERROR(yac_interp_stack_config_entry_get_creep): "
+    "wrong interpolation stack entry type");
+
+  *creep_distance = interp_stack_entry->creep.creep_distance;
+}
+
+void yac_interp_stack_config_entry_get_user_callback(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  char const ** func_compute_weights_key) {
+
+  YAC_ASSERT(
+    interp_stack_entry->general.type == USER_CALLBACK,
+    "ERROR(yac_interp_stack_config_entry_get_user_callback): "
+    "wrong interpolation stack entry type");
+
+  *func_compute_weights_key =
+    interp_stack_entry->user_callback.func_compute_weights_key;
+}
