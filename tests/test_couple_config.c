@@ -96,7 +96,6 @@ int main(void) {
 
   check_couple_config(couple_config);
 
-
   { // reproduces a bug in routine dist_merge
     struct yac_couple_config * couple_config = yac_couple_config_new();
     struct yac_interp_stack_config * interp_stack_config =
@@ -557,7 +556,9 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
   }
 
   // rank zero reads in couplings from YAML configuration file
-  if (rank == 0) yac_yaml_read_coupling(couple_config, config_filename);
+  if (rank == 0)
+    yac_yaml_read_coupling(
+      couple_config, config_filename, YAC_YAML_PARSER_DEFAULT);
 
   // synchronise coupling configuration across all processes
   yac_couple_config_sync(couple_config, MPI_COMM_WORLD);
@@ -582,7 +583,8 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
   char const * config_filename) {
 
   struct yac_couple_config * couple_config = yac_couple_config_new();
-  yac_yaml_read_coupling(couple_config, config_filename);
+  yac_yaml_read_coupling(
+    couple_config, config_filename, YAC_YAML_PARSER_DEFAULT);
 
   // add stuff not included in the configuration file
   yac_couple_config_add_component(couple_config, "DUMMY_2");

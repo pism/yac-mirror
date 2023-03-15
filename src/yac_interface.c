@@ -455,7 +455,8 @@ void yac_cread_config_yaml_instance( int yac_instance_id,
   struct yac_instance * instance
     = yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   yac_yaml_read_coupling(
-    yac_instance_get_couple_config(instance), yaml_filename);
+    yac_instance_get_couple_config(instance), yaml_filename,
+    YAC_YAML_PARSER_DEFAULT);
 }
 
 void yac_cread_config_yaml( const char * yaml_filename){

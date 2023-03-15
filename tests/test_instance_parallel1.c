@@ -94,7 +94,8 @@ int main (void) {
 
       struct yac_couple_config * couple_config =
         yac_couple_config_new();
-      yac_yaml_read_coupling(couple_config, "instance_test_1_1.yaml");
+      yac_yaml_read_coupling(
+        couple_config, "instance_test_1_1.yaml", YAC_YAML_PARSER_DEFAULT);
       yac_instance_set_couple_config(instance, couple_config);
 
       yac_instance_def_components(instance, NULL, 0);
@@ -144,7 +145,8 @@ int main (void) {
         timestep_iso8601);
 
       yac_yaml_read_coupling(
-        yac_instance_get_couple_config(instance), "instance_test_1_1.yaml");
+        yac_instance_get_couple_config(instance), "instance_test_1_1.yaml",
+        YAC_YAML_PARSER_DEFAULT);
 
       yac_instance_setup(instance);
 
@@ -200,7 +202,8 @@ int main (void) {
         collection_size, timestep_iso8601);
 
       yac_yaml_read_coupling(
-        yac_instance_get_couple_config(instance), "instance_test_1_2.yaml");
+        yac_instance_get_couple_config(instance), "instance_test_1_2.yaml",
+        YAC_YAML_PARSER_DEFAULT);
 
       yac_instance_setup(instance);
 
@@ -263,7 +266,8 @@ int main (void) {
         collection_size, timestep_iso8601);
 
       yac_yaml_read_coupling(
-        yac_instance_get_couple_config(instance), "instance_test_1_3.yaml");
+        yac_instance_get_couple_config(instance), "instance_test_1_3.yaml",
+        YAC_YAML_PARSER_DEFAULT);
 
       yac_instance_setup(instance);
 
@@ -316,7 +320,8 @@ int main (void) {
         collection_size, timestep_iso8601);
 
       yac_yaml_read_coupling(
-        yac_instance_get_couple_config(instance), "instance_test_1_4.yaml");
+        yac_instance_get_couple_config(instance), "instance_test_1_4.yaml",
+        YAC_YAML_PARSER_DEFAULT);
 
       yac_instance_setup(instance);
 
@@ -361,7 +366,8 @@ int main (void) {
         collection_size, timestep_iso8601);
 
       yac_yaml_read_coupling(
-        yac_instance_get_couple_config(instance), "instance_test_1_5.yaml");
+        yac_instance_get_couple_config(instance), "instance_test_1_5.yaml",
+        YAC_YAML_PARSER_DEFAULT);
 
       yac_instance_setup(instance);
 
@@ -417,7 +423,8 @@ int main (void) {
         collection_size, timestep_iso8601);
 
       yac_yaml_read_coupling(
-        yac_instance_get_couple_config(instance), "instance_test_1_6.yaml");
+        yac_instance_get_couple_config(instance), "instance_test_1_6.yaml",
+        YAC_YAML_PARSER_DEFAULT);
 
       yac_instance_setup(instance);
 
@@ -480,7 +487,8 @@ int main (void) {
         {NULL, "weight_file_1.nc", "weight_file_2.nc"};
 
       yac_yaml_read_coupling(
-        yac_instance_get_couple_config(instance), "instance_test_1_7.yaml");
+        yac_instance_get_couple_config(instance), "instance_test_1_7.yaml",
+        YAC_YAML_PARSER_DEFAULT);
 
       // delete weight file if it exists
       for (unsigned i = 0; i < 3; ++i) {
@@ -558,7 +566,8 @@ int main (void) {
           collection_size, timestep_iso8601);
 
       yac_yaml_read_coupling(
-        yac_instance_get_couple_config(instance), "instance_test_1_8.yaml");
+        yac_instance_get_couple_config(instance), "instance_test_1_8.yaml",
+        YAC_YAML_PARSER_DEFAULT);
 
       yac_instance_setup(instance);
 
@@ -691,7 +700,8 @@ int main (void) {
       }
 
       yac_yaml_read_coupling(
-        yac_instance_get_couple_config(instance), "instance_test_1_9.yaml");
+        yac_instance_get_couple_config(instance), "instance_test_1_9.yaml",
+        YAC_YAML_PARSER_DEFAULT);
 
       yac_instance_setup(instance);
 
@@ -752,7 +762,8 @@ int main (void) {
         }
 
         yac_yaml_read_coupling(
-          yac_instance_get_couple_config(instance), "instance_test_1_10.yaml");
+          yac_instance_get_couple_config(instance), "instance_test_1_10.yaml",
+          YAC_YAML_PARSER_DEFAULT);
 
         yac_instance_setup(instance);
 

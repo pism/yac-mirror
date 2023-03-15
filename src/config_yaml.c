@@ -64,6 +64,16 @@ typedef struct fy_document * fy_document_t;
 typedef struct fy_node * fy_node_t;
 typedef struct fy_node_pair * fy_node_pair_t;
 
+enum {
+  PARSER_DEFAULT = 0,
+  PARSER_JSON_AUTO = FYPCF_JSON_AUTO,
+  PARSER_JSON_FORCE = FYPCF_JSON_FORCE,
+};
+
+int YAC_YAML_PARSER_DEFAULT = PARSER_DEFAULT;
+int YAC_YAML_PARSER_JSON_AUTO = PARSER_JSON_AUTO;
+int YAC_YAML_PARSER_JSON_FORCE = PARSER_JSON_FORCE;
+
 char const * yac_time_to_ISO(
   char const * time, enum yac_time_unit_type time_unit);
 
@@ -1280,7 +1290,8 @@ static void yaml_parse_document(
 }
 
 void yac_yaml_read_coupling(
-  struct yac_couple_config * couple_config, const char * yaml_filename) {
+  struct yac_couple_config * couple_config, const char * yaml_filename,
+  int parse_flags) {
   char const * routine_name = "yac_yaml_read_coupling";
 
   // check whether the yaml configuration file exists
@@ -1297,8 +1308,14 @@ void yac_yaml_read_coupling(
     routine_name, yaml_filename);
 
   // parse yaml configuration file into document
+  struct fy_parse_cfg parse_config =
+    {.search_path = ".",
+     .userdata = NULL,
+     .diag = NULL};
+  parse_config.flags = parse_flags;
+
   fy_document_t document =
-    fy_document_build_from_fp(NULL, config_file);
+    fy_document_build_from_fp(&parse_config, config_file);
   YAC_ASSERT_F(
     document,
     "ERROR(%s): could not parse YAML configuration file \"%s\"",

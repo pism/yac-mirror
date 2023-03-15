@@ -1,6 +1,8 @@
 /**
  * @file config_yaml.h
  *
+ * Interface for retrieving values given in coupling configuration YAML file.
+ *
  * @copyright Copyright  (C)  2022 Moritz Hanke <hanke@dkrz.de>
  *                                 Rene Redler <rene.redler@mpimet.mpg.de>
  *                                 Teresa Holfeld <teresa.holfeld@zmaw.de>
@@ -52,10 +54,9 @@
 
 #include "couple_config.h"
 
-/** @file config_yaml.h
- *
- * Interface for retrieving values given in coupling configuration YAML file.
- */
+extern int YAC_YAML_PARSER_DEFAULT;
+extern int YAC_YAML_PARSER_JSON_AUTO;
+extern int YAC_YAML_PARSER_JSON_FORCE;
 
 /**
  * Reader for yaml while, which parses the given yaml file and adds the
@@ -65,7 +66,8 @@
  * @param[in]     yaml_filename name of yaml configuration file
  */
 void yac_yaml_read_coupling(
-  struct yac_couple_config * couple_config, const char * yaml_filename);
+  struct yac_couple_config * couple_config, const char * yaml_filename,
+  int parse_flags);
 
 char * yac_yaml_emit_coupling(
   struct yac_couple_config * couple_config,
