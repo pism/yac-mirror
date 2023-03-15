@@ -47,6 +47,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <unistd.h>
 
 #include "tests.h"
 #include "utils.h"
@@ -56,8 +57,12 @@
 #include "event.h"
 
 static void check_couple_config(struct yac_couple_config * couple_config);
+static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
+  char const * config_filename);
 static struct yac_couple_config * generate_couple_config_from_YAML(
   char const * config_filename);
+static void write_couple_config_to_YAML(
+  struct yac_couple_config * couple_config, char const * config_filename);
 
 int main(void) {
 
@@ -74,9 +79,23 @@ int main(void) {
 
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
 
-  check_couple_config(
-    generate_couple_config_from_YAML(
-      "couple_config_test.yaml"));
+  struct yac_couple_config * couple_config =
+    generate_couple_config_from_YAML_parallel("couple_config_test.yaml");
+
+  // check the emitting of coupling configurations (on rank zero only)
+  if (rank == 0) {
+
+    char const * config_filename = "temp_couple_config_test.yaml";
+    write_couple_config_to_YAML(couple_config, config_filename);
+
+    check_couple_config(
+      generate_couple_config_from_YAML(config_filename));
+
+    unlink(config_filename);
+  }
+
+  check_couple_config(couple_config);
+
 
   { // reproduces a bug in routine dist_merge
     struct yac_couple_config * couple_config = yac_couple_config_new();
@@ -250,16 +269,16 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
   yac_interp_stack_config_add_nnn(
     ref_interp_stack_config[0][3], NNN_GAUSS, 8, 0.2);
   yac_interp_stack_config_add_spmap(
-    ref_interp_stack_config[0][3], YAC_DEFAULT_SPREAD_DISTANCE,
+    ref_interp_stack_config[0][3], 5.0 * YAC_RAD,
     YAC_DEFAULT_MAX_SEARCH_DISTANCE, SPMAP_DIST);
 
   ref_interp_stack_config[0][4] = yac_interp_stack_config_new();
   yac_interp_stack_config_add_creep(
-    ref_interp_stack_config[0][4], -1);
+    ref_interp_stack_config[0][4], 5);
   yac_interp_stack_config_add_user_callback(
     ref_interp_stack_config[0][4], "compute_weights");
   yac_interp_stack_config_add_fixed(
-    ref_interp_stack_config[0][4], -1.0);
+    ref_interp_stack_config[0][4], -2.0);
 
   ref_interp_stack_config[1][0] = yac_interp_stack_config_new();
   yac_interp_stack_config_add_creep(
@@ -429,10 +448,22 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
     }
   }
 
+// {
+//   int rank;
+//   MPI_Comm_rank ( MPI_COMM_WORLD, &rank );
+//
+//   if (rank == 0) {
+//
+//     char * str_config = yac_yaml_emit_coupling(couple_config, 0);
+//     fprintf(stderr, "-----------\n%s\n", str_config);
+//     free(str_config);
+//   }
+// }
+
   yac_couple_config_delete(couple_config);
 }
 
-static struct yac_couple_config * generate_couple_config_from_YAML(
+static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
   char const * config_filename) {
 
   int size, rank;
@@ -530,6 +561,74 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
 
   // synchronise coupling configuration across all processes
   yac_couple_config_sync(couple_config, MPI_COMM_WORLD);
+
+  return couple_config;
+}
+
+
+static void write_couple_config_to_YAML(
+  struct yac_couple_config * couple_config, char const * config_filename) {
+
+  FILE * yaml_file = fopen(config_filename, "w");
+
+  char const * str_couple_config =
+    yac_yaml_emit_coupling(couple_config, 0);
+
+  fputs(str_couple_config, yaml_file);
+  fclose(yaml_file);
+}
+
+static struct yac_couple_config * generate_couple_config_from_YAML(
+  char const * config_filename) {
+
+  struct yac_couple_config * couple_config = yac_couple_config_new();
+  yac_yaml_read_coupling(couple_config, config_filename);
+
+  // add stuff not included in the configuration file
+  yac_couple_config_add_component(couple_config, "DUMMY_2");
+  yac_couple_config_grid_set_metadata(
+    couple_config, "grid1", "grid1_meta");
+  yac_couple_config_grid_set_metadata(
+    couple_config, "grid2", "grid2_meta");
+  yac_couple_config_component_add_field(
+    couple_config, "ICON-O", "grid1", "sea_surface_temperature",
+    yac_time_to_ISO("1", YAC_TIME_UNIT_SECOND), 3);
+  yac_couple_config_component_add_field(
+    couple_config, "ICON-A", "grid3", "sea_surface_temperature",
+    yac_time_to_ISO("10", YAC_TIME_UNIT_SECOND), 3);
+  yac_couple_config_component_add_field(
+    couple_config, "ICON-A", "grid3", "wind_speed",
+    yac_time_to_ISO("2", YAC_TIME_UNIT_SECOND), 3);
+  yac_couple_config_component_add_field(
+    couple_config, "ICON-O", "grid1", "wind_speed",
+    yac_time_to_ISO("20", YAC_TIME_UNIT_SECOND), 3);
+  yac_couple_config_component_add_field(
+    couple_config, "ICON-O", "grid1", "water_flux_into_sea_water",
+    yac_time_to_ISO("3", YAC_TIME_UNIT_SECOND),4);
+  yac_couple_config_component_add_field(
+    couple_config, "ICON-A", "grid3", "water_flux_into_sea_water",
+    yac_time_to_ISO("30", YAC_TIME_UNIT_SECOND),4);
+  yac_couple_config_component_add_field(
+    couple_config, "ICON-A", "grid3", "grid_eastward_wind",
+    yac_time_to_ISO("4", YAC_TIME_UNIT_SECOND),4);
+  yac_couple_config_component_add_field(
+    couple_config, "ICON-O", "grid2", "grid_eastward_wind",
+      yac_time_to_ISO("40", YAC_TIME_UNIT_SECOND),4);
+  yac_couple_config_component_add_field(
+    couple_config, "ICON-O", "grid2", "grid_northward_wind",
+    yac_time_to_ISO("5", YAC_TIME_UNIT_SECOND),5);
+  yac_couple_config_component_add_field(
+    couple_config, "ICON-A", "grid3", "grid_northward_wind",
+    yac_time_to_ISO("50", YAC_TIME_UNIT_SECOND),5);
+  yac_couple_config_component_add_field(
+    couple_config, "DUMMY", "grid4", "grid_northward_wind",
+      yac_time_to_ISO("50", YAC_TIME_UNIT_SECOND),5);
+  yac_couple_config_component_add_field(
+    couple_config, "ICON-O", "grid2", "manual_field",
+    yac_time_to_ISO("60", YAC_TIME_UNIT_SECOND), 2);
+  yac_couple_config_component_add_field(
+    couple_config, "DUMMY", "grid4", "manual_field",
+    yac_time_to_ISO("6", YAC_TIME_UNIT_SECOND), 2);
 
   return couple_config;
 }

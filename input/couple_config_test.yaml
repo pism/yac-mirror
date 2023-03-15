@@ -80,7 +80,7 @@ coupling:
           weighted: gauss_weighted
           gauss_scale: 0.2
       - source_to_target_map:
-          spread_distance: 0.0
+          spread_distance: 5.0
           weighted: distance_weighted
     field: grid_eastward_wind
   - <<: *ocn2atm
@@ -93,11 +93,11 @@ coupling:
     mapping_side: source
     interpolation:
       - creep:
-          creep_distance: -1
+          creep_distance: 5
       - user_callback:
           func_compute_weights: compute_weights
       - fixed:
-          user_value: -1.0
+          user_value: -2.0
     field: grid_northward_wind
   - src_component: ICON-O
     src_grid: grid2

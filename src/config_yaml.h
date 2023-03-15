@@ -67,5 +67,9 @@
 void yac_yaml_read_coupling(
   struct yac_couple_config * couple_config, const char * yaml_filename);
 
+char * yac_yaml_emit_coupling(
+  struct yac_couple_config * couple_config,
+  int emitter_cfg_flags);
+
 #endif /* CONFIG_YAML_H */
 

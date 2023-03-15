@@ -193,17 +193,19 @@ union interp_method_parameter_value {
   char const * str_value;
 };
 
+enum interp_method_parameter_value_type{
+  ENUM_PARAM,
+  INT_PARAM,
+  DBLE_PARAM,
+  BOOL_PARAM,
+  STR_PARAM,
+  DEG_PARAM,
+};
+
 struct interp_method_parameter {
 
   char const * name;
-  enum {
-    ENUM_PARAM,
-    INT_PARAM,
-    DBLE_PARAM,
-    BOOL_PARAM,
-    STR_PARAM,
-    DEG_PARAM,
-  } type;
+  enum interp_method_parameter_value_type type;
 
   union {
     struct { // enum
@@ -225,7 +227,7 @@ struct interp_method_parameter {
   union interp_method_parameter_value const default_value;
 };
 
-#define DEF_INTERP_METHOD_FUNC(NAME, FUNC) \
+#define DEF_INTERP_METHOD_ADD_FUNC(NAME, FUNC) \
   static void add_interp_method_ ## NAME ( \
     struct field_couple_buffer * field_buffer, \
     union interp_method_parameter_value * parameters, \
@@ -233,6 +235,15 @@ struct interp_method_parameter {
     char const * routine_name = "add_interp_method_" #NAME; \
     (void)parameters; \
     (void)yaml_filename; \
+    (void)routine_name; \
+    {FUNC} }
+#define DEF_INTERP_METHOD_GET_FUNC(NAME, FUNC) \
+  static void get_interp_method_ ## NAME ( \
+    union yac_interp_stack_config_entry const * interp_stack_entry, \
+    union interp_method_parameter_value * parameter_values) { \
+    char const * routine_name = "get_interp_method_" #NAME; \
+    (void)interp_stack_entry; \
+    (void)parameter_values; \
     (void)routine_name; \
     {FUNC} }
 
@@ -290,14 +301,26 @@ struct interp_method_parameter {
   yac_interp_stack_config_add_ ## NAME ( \
     field_buffer->interp_stack);
 
-#define DEF_INTERP_METHOD(NAME, FUNC, ...) \
-  DEF_INTERP_METHOD_FUNC(NAME, FUNC); \
+#define DEF_INTERP_STACK_GET(NAME, ...) \
+  yac_interp_stack_config_entry_get_ ## NAME ( \
+    interp_stack_entry, __VA_ARGS__);
+
+#define DEF_INTERP_STACK_GET_NO_PARAM(NAME) \
+  {}
+
+#define DEF_INTERP_METHOD(NAME, FUNC_ADD, FUNC_GET, ...) \
+  DEF_INTERP_METHOD_ADD_FUNC(NAME, FUNC_ADD); \
+  DEF_INTERP_METHOD_GET_FUNC(NAME, FUNC_GET); \
   DEF_INTERP_METHOD_PARAM(NAME, __VA_ARGS__)
 
 // interpolation method average
 DEF_INTERP_METHOD(average,
   DEF_INTERP_STACK_ADD(average,
     parameters[0].enum_value, parameters[1].bool_value),
+  enum yac_interp_avg_weight_type reduction_type;
+  DEF_INTERP_STACK_GET(average,
+    &reduction_type, &parameter_values[1].bool_value)
+  parameter_values[1].enum_value = (int)reduction_type;,
   DEF_ENUM_PARAM(
     weighted, AVG_ARITHMETIC,
     DEF_NAME_TYPE_PAIR(distance_weighted, AVG_DIST),
@@ -310,6 +333,12 @@ DEF_INTERP_METHOD(nnn,
   DEF_INTERP_STACK_ADD(nnn,
     parameters[0].enum_value, (size_t)parameters[1].int_value,
     parameters[2].dble_value),
+  enum yac_interp_nnn_weight_type type;
+  size_t n;
+  DEF_INTERP_STACK_GET(nnn,
+    &type, &n, &parameter_values[2].dble_value)
+  parameter_values[0].enum_value = (int)type;
+  parameter_values[1].int_value = (int)n;,
   DEF_ENUM_PARAM(
     weighted, NNN_AVG,
     DEF_NAME_TYPE_PAIR(distance_weighted,  NNN_DIST),
@@ -325,6 +354,12 @@ DEF_INTERP_METHOD(conservative,
     parameters[1].bool_value,
     parameters[2].bool_value,
     parameters[3].enum_value),
+  enum yac_interp_method_conserv_normalisation normalisation;
+  DEF_INTERP_STACK_GET(conservative,
+    &parameter_values[0].int_value,
+    &parameter_values[1].bool_value,
+    &parameter_values[2].bool_value, &normalisation)
+  parameter_values[3].enum_value = (int)normalisation;,
   DEF_INT_PARAM(order, 1, 1, 2),
   DEF_BOOL_PARAM(enforced_conservation, false),
   DEF_BOOL_PARAM(partial_coverage, false),
@@ -339,6 +374,13 @@ DEF_INTERP_METHOD(source_to_target_map,
     parameters[0].dble_value,
     parameters[1].dble_value,
     parameters[2].enum_value),
+  enum yac_interp_spmap_weight_type weight_type;
+  DEF_INTERP_STACK_GET(spmap,
+    &parameter_values[0].dble_value,
+    &parameter_values[1].dble_value, &weight_type)
+  parameter_values[0].dble_value /= YAC_RAD;
+  parameter_values[1].dble_value /= YAC_RAD;
+  parameter_values[2].enum_value = (int)weight_type;,
   DEF_DEG_PARAM(spread_distance, YAC_DEFAULT_SPREAD_DISTANCE, 0.0, 89.9999),
   DEF_DEG_PARAM(max_search_distance, YAC_DEFAULT_MAX_SEARCH_DISTANCE, 0.0, 179.9999),
   DEF_ENUM_PARAM(
@@ -347,12 +389,13 @@ DEF_INTERP_METHOD(source_to_target_map,
     DEF_NAME_TYPE_PAIR(arithmetic_average, SPMAP_AVG)));
 
 // interpolation method fixed
-DEF_INTERP_METHOD(
-  fixed,
+DEF_INTERP_METHOD(fixed,
   YAML_ASSERT(
     parameters[0].dble_value != DBL_MAX,
     "parameter 'user_value' of interpolation method 'fixed' is unset");
   DEF_INTERP_STACK_ADD(fixed, parameters[0].dble_value),
+  DEF_INTERP_STACK_GET(fixed,
+    &parameter_values[0].dble_value),
   DEF_DBLE_PARAM(user_value, DBL_MAX, -DBL_MAX, DBL_MAX));
 
 // interpolation method user file
@@ -373,6 +416,12 @@ DEF_INTERP_METHOD(user_file,
     (char*)(field_buffer->src.grid_name),
     (char*)(field_buffer->tgt.grid_name),
     parameters[1].int_value),
+  char const * src_grid_name;
+  char const * tgt_grid_name;
+  DEF_INTERP_STACK_GET(user_file,
+    &parameter_values[0].str_value,
+    &src_grid_name, &tgt_grid_name,
+    &parameter_values[1].int_value),
   DEF_STR_PARAM(filename, NULL, MAX_FILE_NAME_LENGTH),
   DEF_INT_PARAM(io_proc_step, -1, -1, INT_MAX));
 
@@ -381,16 +430,30 @@ DEF_INTERP_METHOD(check,
   DEF_INTERP_STACK_ADD(check,
     (char*)(parameters[0].str_value),
     (char*)(parameters[1].str_value)),
+  DEF_INTERP_STACK_GET(check,
+    &parameter_values[0].str_value,
+    &parameter_values[1].str_value),
   DEF_STR_PARAM(constructor_key, "", MAX_ROUTINE_NAME_LENGTH),
   DEF_STR_PARAM(do_search_key, "", MAX_ROUTINE_NAME_LENGTH));
 
 // interpolation method Bernstein Bezier
-DEF_INTERP_METHOD(bernstein_bezier, DEF_INTERP_STACK_ADD_NO_PARAM(hcsbb))
+DEF_INTERP_METHOD(bernstein_bezier,
+  DEF_INTERP_STACK_ADD_NO_PARAM(hcsbb),
+  DEF_INTERP_STACK_GET_NO_PARAM(hcsbb))
 
 // interpolation method radial basis function
 DEF_INTERP_METHOD(rbf,
   DEF_INTERP_STACK_ADD(nnn,
     NNN_RBF, (size_t)parameters[0].int_value, parameters[1].dble_value),
+  enum yac_interp_nnn_weight_type type;
+  size_t n;
+  DEF_INTERP_STACK_GET(nnn,
+    &type, &n, &parameter_values[1].dble_value)
+  YAC_ASSERT(
+    type == NNN_RBF,
+    "ERROR(get_interp_method_nnn): n-nearest-neighbor type missmatch");
+  parameter_values[0].int_value = (int)n;
+  parameter_values[2].enum_value = (int)0;,
   DEF_INT_PARAM(n, 9, 1, INT_MAX),
   DEF_DBLE_PARAM(rbf_scale, YAC_DEFAULT_RBF_SCALE, -DBL_MAX, DBL_MAX),
   DEF_ENUM_PARAM(rbf_kernel, 0, DEF_NAME_TYPE_PAIR(gauss_kernel, 0)));
@@ -398,6 +461,8 @@ DEF_INTERP_METHOD(rbf,
 // interpolation method creep
 DEF_INTERP_METHOD(creep,
   DEF_INTERP_STACK_ADD(creep, parameters[0].int_value),
+  DEF_INTERP_STACK_GET(creep,
+    &parameter_values[0].int_value),
   DEF_INT_PARAM(creep_distance, -1, -1, INT_MAX));
 
 // interpolation method user_callback
@@ -407,12 +472,16 @@ DEF_INTERP_METHOD(user_callback,
     "parameter \"func_compute_weights\" "
     "of interpolation method \"user callback\" is unset")
   DEF_INTERP_STACK_ADD(user_callback, (char*)(parameters[0].str_value)),
+  DEF_INTERP_STACK_GET(user_callback,
+    &parameter_values[0].str_value),
   DEF_STR_PARAM(func_compute_weights, NULL, MAX_ROUTINE_NAME_LENGTH));
 
 
-#define ADD_INTERPOLATION(NAME) \
+#define ADD_INTERPOLATION(NAME, TYPE) \
   {.name = #NAME , \
+   .type = TYPE , \
    .add_interpolation = add_interp_method_ ## NAME , \
+   .get_interpolation = get_interp_method_ ## NAME , \
    .parameters = interp_method_parameters_ ## NAME , \
    .num_parameters = \
      sizeof(interp_method_parameters_ ## NAME ) / \
@@ -420,24 +489,28 @@ DEF_INTERP_METHOD(user_callback,
 
 struct interpolation_method {
   char const * name;
+  enum yac_interpolation_list type;
   void(*add_interpolation)(
     struct field_couple_buffer * field_buffer,
     union interp_method_parameter_value * parameters,
     char const * yaml_filename);
+  void(*get_interpolation)(
+    union yac_interp_stack_config_entry const * interp_stack_entry,
+    union interp_method_parameter_value * parameter_values);
   struct interp_method_parameter const * parameters;
   size_t num_parameters;
 } const interpolation_methods[] =
-  {ADD_INTERPOLATION(average),
-   ADD_INTERPOLATION(nnn),
-   ADD_INTERPOLATION(conservative),
-   ADD_INTERPOLATION(source_to_target_map),
-   ADD_INTERPOLATION(fixed),
-   ADD_INTERPOLATION(user_file),
-   ADD_INTERPOLATION(check),
-   ADD_INTERPOLATION(bernstein_bezier),
-   ADD_INTERPOLATION(rbf),
-   ADD_INTERPOLATION(creep),
-   ADD_INTERPOLATION(user_callback)};
+  {ADD_INTERPOLATION(average, AVERAGE),
+   ADD_INTERPOLATION(nnn, N_NEAREST_NEIGHBOR),
+   ADD_INTERPOLATION(conservative, CONSERVATIVE),
+   ADD_INTERPOLATION(source_to_target_map, SOURCE_TO_TARGET_MAP),
+   ADD_INTERPOLATION(fixed, FIXED_VALUE),
+   ADD_INTERPOLATION(user_file, USER_FILE),
+   ADD_INTERPOLATION(check, CHECK),
+   ADD_INTERPOLATION(bernstein_bezier, BERNSTEIN_BEZIER),
+   ADD_INTERPOLATION(rbf, RADIAL_BASIS_FUNCTION),
+   ADD_INTERPOLATION(creep, CREEP),
+   ADD_INTERPOLATION(user_callback, USER_CALLBACK)};
 size_t num_interpolation_methods =
   sizeof(interpolation_methods)/sizeof(interpolation_methods[0]);
 
@@ -1244,4 +1317,573 @@ void yac_yaml_read_coupling(
   xfclose(config_file);
 
   return;
+}
+
+static fy_node_t yac_yaml_create_scalar(
+  fy_document_t document, char const * value) {
+
+  // return NULL if value is empty
+  if (!value) return (fy_node_t)NULL;
+
+  fy_node_t scalar_node =
+    fy_node_create_scalar_copy(document, value, strlen(value));
+  YAC_ASSERT(
+    scalar_node,
+    "ERROR(yac_yaml_create_scalar): failed to create scalar node");
+
+  return scalar_node;
+}
+
+static fy_node_t yac_yaml_create_scalar_int(
+  fy_document_t document, int value) {
+
+  char str_value[16];
+  int value_size = snprintf(str_value, sizeof(str_value), "%d", value);
+  YAC_ASSERT_F(
+    value_size < sizeof(str_value),
+    "ERROR(yac_yaml_create_scalar_int): "
+    "value \"%d\" is too big for string buffer", value);
+
+  return yac_yaml_create_scalar(document, str_value);
+}
+
+static fy_node_t yac_yaml_create_scalar_dble(
+  fy_document_t document, double value) {
+
+  char str_value[32];
+  int value_size = snprintf(str_value, sizeof(str_value), "%g", value);
+  YAC_ASSERT_F(
+    value_size < sizeof(str_value),
+    "ERROR(yac_yaml_create_scalar_dble): "
+    "value \"%g\" is too big for string buffer", value);
+
+  return yac_yaml_create_scalar(document, str_value);
+}
+
+static void yac_yaml_map_append(
+  fy_node_t map, char const * key, fy_node_t value) {
+
+  // if the value node is empty, return
+  if (!value) return;
+
+  YAC_ASSERT(
+    key, "ERROR(yac_yaml_map_append): NULL key is not supported");
+
+  fy_document_t document = fy_node_document(map);
+  YAC_ASSERT(
+    document,
+    "ERROR(yac_yaml_map_append): failed to get document from node");
+
+  // set key and value for root node
+  int appending_failed =
+    fy_node_mapping_append(
+      map, yac_yaml_create_scalar(document, key), value);
+  YAC_ASSERT(
+    !appending_failed,
+    "ERROR(yac_yaml_map_append): failed to append mapping node pair");
+}
+
+static void yac_yaml_map_append_scalar(
+  fy_node_t map, char const * key, char const * value) {
+
+  fy_document_t document = fy_node_document(map);
+  YAC_ASSERT(
+    document, "ERROR(yac_yaml_map_append_scalar): "
+    "failed to get document from node");
+
+  yac_yaml_map_append(map, key, yac_yaml_create_scalar(document, value));
+}
+
+static void yac_yaml_map_append_scalar_int(
+  fy_node_t map, char const * key, int value) {
+
+  fy_document_t document = fy_node_document(map);
+  YAC_ASSERT(
+    document, "ERROR(yac_yaml_map_append_scalar_int): "
+    "failed to get document from node");
+
+  yac_yaml_map_append(
+    map, key, yac_yaml_create_scalar_int(document, value));
+}
+
+static void yac_yaml_map_append_scalar_dble(
+  fy_node_t map, char const * key, double value) {
+
+  fy_document_t document = fy_node_document(map);
+  YAC_ASSERT(
+    document, "ERROR(yac_yaml_map_append_scalar_dble): "
+    "failed to get document from node");
+
+  yac_yaml_map_append(
+    map, key, yac_yaml_create_scalar_dble(document, value));
+}
+
+static fy_node_t yac_yaml_create_field_name_node(
+  fy_document_t document, struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t field_couple_idx) {
+
+  const char * src_field_name;
+  const char * tgt_field_name;
+  yac_couple_config_get_field_names(
+    couple_config, couple_idx, field_couple_idx,
+    &src_field_name, &tgt_field_name);
+
+  // if both names are identical
+  if (!strcmp(src_field_name, tgt_field_name))
+    return yac_yaml_create_scalar(document, src_field_name);
+
+  // create field name node
+  fy_node_t field_name_node = fy_node_create_mapping(document);
+  YAC_ASSERT(
+    field_name_node, "ERROR(yac_yaml_create_field_name_node): "
+    "failed to create mapping node");
+
+  // add source field name
+  yac_yaml_map_append_scalar(field_name_node, "src", src_field_name);
+
+  // add target field name
+  yac_yaml_map_append_scalar(field_name_node, "tgt", tgt_field_name);
+
+  return field_name_node;
+}
+
+static void yac_yaml_map_append_parameter(
+  fy_node_t map,
+  struct interp_method_parameter const * parameter,
+  union interp_method_parameter_value value) {
+
+  YAC_ASSERT(
+    (parameter->type == ENUM_PARAM) ||
+    (parameter->type == INT_PARAM) ||
+    (parameter->type == DBLE_PARAM) ||
+    (parameter->type == BOOL_PARAM) ||
+    (parameter->type == STR_PARAM) ||
+    (parameter->type == DEG_PARAM),
+    "ERROR(yac_yaml_map_append_parameter): unsupported parameter type");
+
+  char const * key = parameter->name;
+
+  switch (parameter->type) {
+    default:
+    case (ENUM_PARAM): {
+      yac_yaml_map_append_scalar(
+        map, key,
+        name_type_pair_get_name(
+          parameter->data.enum_param.valid_values,
+          parameter->data.enum_param.num_valid_values,
+          value.enum_value));
+      break;
+    }
+    case (INT_PARAM): {
+      yac_yaml_map_append_scalar_int(map, key, value.int_value);
+      break;
+    }
+    case (DEG_PARAM):
+    case (DBLE_PARAM): {
+      yac_yaml_map_append_scalar_dble(map, key, value.dble_value);
+      break;
+    }
+    case (BOOL_PARAM): {
+      yac_yaml_map_append_scalar(
+        map, key,
+        name_type_pair_get_name(
+          bool_names, num_bool_names, value.bool_value));
+      break;
+    }
+    case (STR_PARAM): {
+      yac_yaml_map_append_scalar(map, key, value.str_value);
+      break;
+    }
+  };
+}
+
+static int compare_parameter_values(
+  union interp_method_parameter_value const * a,
+  union interp_method_parameter_value const * b,
+  enum interp_method_parameter_value_type type) {
+
+  YAC_ASSERT(
+    (type == ENUM_PARAM) ||
+    (type == INT_PARAM) ||
+    (type == DBLE_PARAM) ||
+    (type == BOOL_PARAM) ||
+    (type == STR_PARAM) ||
+    (type == DEG_PARAM),
+    "ERROR(compare_parameter_values): "
+    "invalid interpolation method parameter value type");
+
+  switch (type) {
+    default:
+    case (ENUM_PARAM):
+      return
+        (a->enum_value > b->enum_value) - (a->enum_value < b->enum_value);
+    case (INT_PARAM):
+      return
+        (a->int_value > b->int_value) - (a->int_value < b->int_value);
+    case (DEG_PARAM):
+    case (DBLE_PARAM):
+      return
+        (a->dble_value > b->dble_value) - (a->dble_value < b->dble_value);
+    case (BOOL_PARAM):
+      return
+        (a->bool_value > b->bool_value) - (a->bool_value < b->bool_value);
+    case (STR_PARAM):
+      if ((a->str_value != NULL) && (b->str_value != NULL))
+        return strcmp(a->str_value, b->str_value);
+      else
+        return (a->str_value != NULL) - (b->str_value != NULL);
+  }
+}
+
+static fy_node_t yac_yaml_create_interpolation_node(
+  fy_document_t document,
+  union yac_interp_stack_config_entry const * interp_stack_entry) {
+
+  enum yac_interpolation_list interp_type =
+    yac_interp_stack_config_entry_get_type(interp_stack_entry);
+
+  struct interpolation_method const * interp_method = NULL;
+  for (size_t i = 0;
+       (i < num_interpolation_methods) && !interp_method; ++i)
+    if (interpolation_methods[i].type == interp_type)
+      interp_method = interpolation_methods + i;
+
+  struct interp_method_parameter const * parameters =
+    interp_method->parameters;
+  size_t num_parameters = interp_method->num_parameters;
+
+  union interp_method_parameter_value
+    parameter_values[MAX(num_parameters,1)];
+  for (size_t param_idx = 0; param_idx < num_parameters; ++param_idx)
+    parameter_values[param_idx] = parameters[param_idx].default_value;
+
+  interp_method->get_interpolation(interp_stack_entry, parameter_values);
+
+  // create parameter node
+  fy_node_t parameter_node = fy_node_create_mapping(document);
+  YAC_ASSERT(
+    parameter_node, "ERROR(yac_yaml_create_interpolation_node): "
+    "failed to create mapping node");
+
+  size_t num_non_default_parameters = 0;
+  for (size_t param_idx = 0; param_idx < num_parameters; ++param_idx) {
+    if (compare_parameter_values(
+          &parameters[param_idx].default_value,
+          parameter_values + param_idx, parameters[param_idx].type)) {
+      ++num_non_default_parameters;
+      yac_yaml_map_append_parameter(
+        parameter_node, parameters + param_idx,
+        parameter_values[param_idx]);
+    }
+  }
+
+  fy_node_t interpolation_node;
+  if (num_non_default_parameters) {
+
+    // create interpolation node
+    interpolation_node = fy_node_create_mapping(document);
+    YAC_ASSERT(
+      interpolation_node, "ERROR(yac_yaml_create_interpolation_node): "
+      "failed to create mapping node");
+
+    yac_yaml_map_append(
+      interpolation_node, interp_method->name, parameter_node);
+  } else {
+
+    // free parameter node
+    fy_node_free(parameter_node);
+
+    interpolation_node =
+      yac_yaml_create_scalar(document, interp_method->name);
+  }
+
+  return interpolation_node;
+}
+
+static fy_node_t yac_yaml_create_interpolation_stack_node(
+  fy_document_t document, struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t field_couple_idx) {
+
+  struct yac_interp_stack_config * interp_stack =
+    yac_couple_config_get_interp_stack(
+      couple_config, couple_idx, field_couple_idx);
+
+  YAC_ASSERT(
+    interp_stack, "ERROR(yac_yaml_create_interpolation_stack_node): "
+    "invalid interpolation stack");
+
+  // create interpolation stack node
+  fy_node_t interp_stack_node = fy_node_create_sequence(document);
+  YAC_ASSERT(
+    interp_stack_node, "ERROR(yac_yaml_create_interpolation_stack_node): "
+    "failed to create sequence node");
+
+  size_t interp_stack_size =
+    yac_interp_stack_config_get_size(interp_stack);
+  YAC_ASSERT(
+    interp_stack_size, "ERROR(yac_yaml_create_interpolation_stack_node): "
+    "invalid interpolation stack size");
+
+  for (size_t interp_stack_idx = 0; interp_stack_idx < interp_stack_size;
+       ++interp_stack_idx) {
+    int appending_failed =
+      fy_node_sequence_append(
+        interp_stack_node,
+        yac_yaml_create_interpolation_node(
+          document,
+          yac_interp_stack_config_get_entry(
+            interp_stack, interp_stack_idx)));
+    YAC_ASSERT(
+      !appending_failed,
+      "ERROR(yac_yaml_create_interpolation_stack_node): "
+      "failed to append interpolation node");
+  }
+
+  return interp_stack_node;
+}
+
+static void yac_yaml_append_couple_field_nodes(
+  fy_node_t coupling_node, struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t field_couple_idx) {
+
+  fy_document_t document = fy_node_document(coupling_node);
+  YAC_ASSERT(
+    document, "ERROR(yac_yaml_append_couple_field_nodes): "
+    "failed to get document from node");
+
+  // create couple node
+  fy_node_t field_couple_node = fy_node_create_mapping(document);
+  YAC_ASSERT(
+    coupling_node, "ERROR(yac_yaml_append_couple_field_nodes): "
+    "failed to create mapping node");
+
+  // get component names
+  char const * src_component_name;
+  char const * tgt_component_name;
+  yac_couple_config_get_field_couple_component_names(
+    couple_config, couple_idx, field_couple_idx,
+    &src_component_name, &tgt_component_name);
+
+  // add source component name
+  yac_yaml_map_append_scalar(
+    field_couple_node,
+    name_type_pair_get_name(
+      yaml_couple_keys, num_yaml_couple_keys, SOURCE_COMPONENT),
+    src_component_name);
+
+  // add target component name
+  yac_yaml_map_append_scalar(
+    field_couple_node,
+    name_type_pair_get_name(
+      yaml_couple_keys, num_yaml_couple_keys, TARGET_COMPONENT),
+    tgt_component_name);
+
+  // get grid names
+  char const * src_grid_name;
+  char const * tgt_grid_name;
+  yac_couple_config_get_field_grid_names(
+    couple_config, couple_idx, field_couple_idx,
+    &src_grid_name, &tgt_grid_name);
+
+  // add source grid name
+  yac_yaml_map_append_scalar(
+    field_couple_node,
+    name_type_pair_get_name(
+      yaml_couple_keys, num_yaml_couple_keys, SOURCE_GRID),
+    src_grid_name);
+
+  // add target grid name
+  yac_yaml_map_append_scalar(
+    field_couple_node,
+    name_type_pair_get_name(
+      yaml_couple_keys, num_yaml_couple_keys, TARGET_GRID),
+    tgt_grid_name);
+
+  // add field names
+  yac_yaml_map_append(
+    field_couple_node,
+    name_type_pair_get_name(
+      yaml_couple_keys, num_yaml_couple_keys, FIELD),
+    yac_yaml_create_field_name_node(
+      document, couple_config, couple_idx, field_couple_idx));
+
+  // add coupling period
+  yac_yaml_map_append_scalar(
+    field_couple_node,
+    name_type_pair_get_name(
+      yaml_couple_keys, num_yaml_couple_keys, COUPLING_PERIOD),
+    yac_couple_config_get_coupling_period(
+      couple_config, couple_idx, field_couple_idx));
+
+  // add time reduction
+  yac_yaml_map_append_scalar(
+    field_couple_node,
+    name_type_pair_get_name(
+      yaml_couple_keys, num_yaml_couple_keys, TIME_REDUCTION),
+    name_type_pair_get_name(
+      time_operations, num_time_operations,
+       yac_couple_config_get_coupling_period_operation(
+         couple_config, couple_idx, field_couple_idx)));
+
+  // add source lag
+  yac_yaml_map_append_scalar_int(
+    field_couple_node,
+    name_type_pair_get_name(
+      yaml_couple_keys, num_yaml_couple_keys, SOURCE_LAG),
+    yac_couple_config_get_source_lag(
+      couple_config, couple_idx, field_couple_idx));
+
+  // add target lag
+  yac_yaml_map_append_scalar_int(
+    field_couple_node,
+    name_type_pair_get_name(
+      yaml_couple_keys, num_yaml_couple_keys, TARGET_LAG),
+    yac_couple_config_get_target_lag(
+      couple_config, couple_idx, field_couple_idx));
+
+  // add weight file name
+  if (yac_couple_config_enforce_write_weight_file(
+        couple_config, couple_idx, field_couple_idx))
+      yac_yaml_map_append_scalar(
+        field_couple_node,
+        name_type_pair_get_name(
+          yaml_couple_keys, num_yaml_couple_keys, WEIGHT_FILE_NAME),
+        yac_couple_config_get_weight_file_name(
+          couple_config, couple_idx, field_couple_idx));
+
+  // add mapping side
+  yac_yaml_map_append_scalar(
+    field_couple_node,
+    name_type_pair_get_name(
+      yaml_couple_keys, num_yaml_couple_keys, MAPPING_SIDE),
+    name_type_pair_get_name(
+      mapping_sides, num_mapping_sides,
+       yac_couple_config_mapping_on_source(
+         couple_config, couple_idx, field_couple_idx)));
+
+  // add interpolation
+  yac_yaml_map_append(
+    field_couple_node,
+    name_type_pair_get_name(
+      yaml_couple_keys, num_yaml_couple_keys, INTERPOLATION),
+    yac_yaml_create_interpolation_stack_node(
+      document, couple_config, couple_idx, field_couple_idx));
+
+  int appending_failed =
+    fy_node_sequence_append(coupling_node, field_couple_node);
+  YAC_ASSERT(
+    !appending_failed,
+    "ERROR(yac_yaml_append_couple_field_nodes): "
+    "failed to append field couple node");
+}
+
+static void yac_yaml_append_couple_nodes(
+  fy_node_t coupling_node, struct yac_couple_config * couple_config,
+  size_t couple_idx) {
+
+  size_t num_couple_fields =
+    yac_couple_config_get_num_couple_fields(couple_config, couple_idx);
+
+  for (size_t field_couple_idx = 0;
+       field_couple_idx < num_couple_fields; ++field_couple_idx)
+    yac_yaml_append_couple_field_nodes(
+      coupling_node, couple_config, couple_idx, field_couple_idx);
+}
+
+static fy_node_t yac_yaml_create_coupling_node(
+  fy_document_t document, struct yac_couple_config * couple_config) {
+
+  size_t num_couples =
+    yac_couple_config_get_num_couples(couple_config);
+
+  if (!num_couples) return NULL;
+
+  // create coupling node
+  fy_node_t coupling_node = fy_node_create_sequence(document);
+  YAC_ASSERT(
+    coupling_node, "ERROR(yac_yaml_create_coupling_node): "
+    "failed to create sequence node");
+
+  // for all couples
+  for (size_t couple_idx = 0; couple_idx < num_couples; ++couple_idx)
+    yac_yaml_append_couple_nodes(
+      coupling_node, couple_config, couple_idx);
+
+  return coupling_node;
+}
+
+char * yac_yaml_emit_coupling(
+  struct yac_couple_config * couple_config,
+  int emitter_cfg_flags) {
+
+  // create an empty document
+  fy_document_t document = fy_document_create(NULL);
+  YAC_ASSERT(
+    document,
+    "ERROR(yac_yaml_write_coupling): failed to create document");
+
+  // create root node
+  fy_node_t root_node = fy_node_create_mapping(document);
+  YAC_ASSERT(
+    root_node,
+    "ERROR(yac_yaml_write_coupling): failed to create mapping node");
+
+  // add start datetime
+  yac_yaml_map_append_scalar(
+    root_node,
+    name_type_pair_get_name(
+      yaml_base_keys, num_yaml_base_keys, START_DATE),
+    yac_couple_config_get_start_datetime(couple_config));
+
+  // add end datetime
+  yac_yaml_map_append_scalar(
+    root_node,
+    name_type_pair_get_name(
+      yaml_base_keys, num_yaml_base_keys, END_DATE),
+    yac_couple_config_get_end_datetime(couple_config));
+
+  // add calendar
+  yac_yaml_map_append_scalar(
+    root_node,
+    name_type_pair_get_name(
+      yaml_base_keys, num_yaml_base_keys, CALENDAR),
+    name_type_pair_get_name(
+      calendar_types, num_calendar_types, getCalendarType()));
+
+  // add timestep unit
+  yac_yaml_map_append_scalar(
+    root_node,
+    name_type_pair_get_name(
+      yaml_base_keys, num_yaml_base_keys, TIMESTEP_UNIT),
+    name_type_pair_get_name(
+      timestep_units, num_timestep_units, C_ISO_FORMAT));
+
+  // add couplings
+  yac_yaml_map_append(
+    root_node,
+    name_type_pair_get_name(
+      yaml_base_keys, num_yaml_base_keys, COUPLING),
+    yac_yaml_create_coupling_node(document, couple_config));
+
+  // set root node of the document
+  int setting_root_failed =
+    fy_document_set_root(document, root_node);
+  YAC_ASSERT(
+    !setting_root_failed, "ERROR(yac_yaml_write_coupling): "
+    "failed to add root node to document");
+
+
+  // emit document to string
+  char * str_couple_config =
+    fy_emit_document_to_string(
+      document, (enum fy_emitter_cfg_flags)emitter_cfg_flags);
+
+  YAC_ASSERT(
+    str_couple_config, "ERROR(yac_yaml_write_coupling): "
+    "failed to emit document to string");
+
+  // destroy document
+  fy_document_destroy(document);
+
+  return str_couple_config;
 }
