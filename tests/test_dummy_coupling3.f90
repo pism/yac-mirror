@@ -446,7 +446,7 @@ PROGRAM main
 
   ! generate interpolations for the default YAC instance
 
-  CALL yac_fenddef ( ierror )
+  CALL yac_fenddef ( )
 
   ! setup yac instances that only couple all component combinations
 
@@ -820,7 +820,6 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
 
   INTEGER                         :: point_ids(1)
   INTEGER                         :: temp_collection_size
-  INTEGER                         :: ierror
 
   WRITE ( yaml_file_name , '(A15,A6,A11)' ) 'coupling_test3_', TRIM(comp_name), '_intra.yaml'
   CALL yac_finit_comm_instance ( comp_comm, yac_id)
@@ -870,7 +869,7 @@ FUNCTION setup_intra_comp_yac ( comp_comm,         &
 
   ! generate interpolations for the default YAC instance
 
-  CALL yac_fenddef_instance ( yac_id, ierror )
+  CALL yac_fenddef_instance ( yac_id )
 
   yac_intra_info%yac_id       = yac_id
   yac_intra_info%is_comp_root = regional_point_id /= -1
@@ -987,7 +986,7 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
   END DO
 
   ! generate interpolations for the component pair YAC instance
-  CALL yac_fenddef_instance ( yac_id, ierror )
+  CALL yac_fenddef_instance ( yac_id )
 
   CALL MPI_Comm_free ( comp_pair_comm, ierror )
 

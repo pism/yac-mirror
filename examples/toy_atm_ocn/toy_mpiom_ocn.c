@@ -134,7 +134,6 @@ int main (int argc, char *argv[]) {
   MPI_Comm_rank(local_comm,&rank);
   MPI_Comm_size(local_comm,&size);
 
-  int ierror = 0;
 
   int point_id;
 
@@ -219,7 +218,7 @@ int main (int argc, char *argv[]) {
 
   tic=MPI_Wtime();
 
-  yac_cenddef ( &ierror );
+  yac_cenddef ( );
 
   toc=MPI_Wtime();
   time = toc-tic;

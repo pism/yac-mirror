@@ -1804,19 +1804,15 @@
   <tr>
     <td style="vertical-align:top;width:33%">
       \code{.c}
-        int ierror;
-
-        yac_cenddef ( &ierror );
+        yac_cenddef ( );
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.f90}
-        INTEGER :: ierror
-
-        CALL yac_fenddef ( ierror ) ! [OUT]
+        CALL yac_fenddef ( )
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
-        yac.search ( )
+        yac.enddef ( )
       \endcode
 </table>
 

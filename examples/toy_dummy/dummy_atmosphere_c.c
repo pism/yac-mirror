@@ -229,7 +229,7 @@ int main (int argc, char *argv[]) {
                      "1",YAC_TIME_UNIT_SECOND,
                      &field_id[i] );
 
-  yac_cenddef ( &ierror );
+  yac_cenddef ( );
 
   // these queries can only be fulfilled once the search has been completed.
 

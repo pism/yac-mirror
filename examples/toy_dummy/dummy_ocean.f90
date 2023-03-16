@@ -233,7 +233,7 @@ PROGRAM dummy_ocean
           & field_id(i) )
   ENDDO
 
-  CALL yac_fenddef ( ierror )
+  CALL yac_fenddef ( )
 
   ! Data exchange
 

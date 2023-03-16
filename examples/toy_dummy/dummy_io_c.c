@@ -81,7 +81,7 @@ int main (int argc, char *argv[]) {
   const int nbr_vertices = NBR_VERTICES;
   int nbr_vertices_per_cell[NBR_CELLS];
 
-  int i, ierror;
+  int i;
   int comp_id;
 
   int cell_point_ids[2];
@@ -226,7 +226,7 @@ int main (int argc, char *argv[]) {
                      1,1,"1",YAC_TIME_UNIT_SECOND,
                      &field_id[i] );
 
-  yac_cenddef ( &ierror );
+  yac_cenddef ( );
 
   yac_cfinalize ();
 

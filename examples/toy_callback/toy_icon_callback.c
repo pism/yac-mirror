@@ -127,7 +127,6 @@ int main (int argc, char *argv[]) {
 
   yac_mpi_call(MPI_Comm_free(&local_comm), MPI_COMM_WORLD);
 
-  int ierror = 0;
 
   int cell_point_id;
   int corner_point_id;
@@ -210,7 +209,7 @@ int main (int argc, char *argv[]) {
     compute_weights_callback, (void*)&grid_info, "compute_weights_callback");
 
   /* Search. */
-  yac_cenddef(&ierror);
+  yac_cenddef( );
 
   double * cell_out = xmalloc(num_cells * sizeof(*cell_out));
   double * corner_out = xmalloc(num_vertices * sizeof(*corner_out));

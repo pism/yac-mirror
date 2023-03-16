@@ -107,8 +107,7 @@ int main (void) {
         (is_target)?"2":"1", YAC_TIME_UNIT_SECOND,
         &field_ids[i]);
 
-  int ierror;
-  yac_cenddef ( &ierror );
+  yac_cenddef ( );
 
   double send_field[COLLECTION_SIZE][NUM_POINTSETS][NUM_POINTS] =
     {{{ 1, 2, 3, 4, 5, 6, 7, 8, 9}},

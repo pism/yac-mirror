@@ -229,7 +229,7 @@ PROGRAM main
   CALL yac_fget_comp_io_proc_step(comp_id, io_proc_step_)
   CALL test ( io_proc_step == io_proc_step_ )
 
-  CALL yac_fenddef(instance_id, ierror)
+  CALL yac_fenddef(instance_id)
 
   source_data =                                                  &
     RESHAPE(                                                     &

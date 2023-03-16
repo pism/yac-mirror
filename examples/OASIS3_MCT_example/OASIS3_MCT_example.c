@@ -252,8 +252,7 @@ int main (int argc, char *argv[]) {
                             &y_vertices );
   }
 
-  int ierror;
-  yac_cenddef(&ierror);
+  yac_cenddef( );
 
   // do some ping-pongs
 

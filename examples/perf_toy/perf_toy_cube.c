@@ -151,7 +151,6 @@ int main (int argc, char *argv[]) {
 
   yac_mpi_call(MPI_Comm_free(&local_comm), MPI_COMM_WORLD);
 
-  int ierror = 0;
 
   int cell_point_id;
   int corner_point_id;
@@ -234,7 +233,7 @@ int main (int argc, char *argv[]) {
 
   tic=MPI_Wtime();
 
-  yac_cenddef(&ierror);
+  yac_cenddef( );
 
   toc=MPI_Wtime();
   time = toc-tic;

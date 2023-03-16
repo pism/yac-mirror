@@ -249,7 +249,7 @@ PROGRAM dummy_io
           & field_id(i) )
   ENDDO
 
-  CALL yac_fenddef ( ierror )
+  CALL yac_fenddef ( )
 
   CALL yac_ffinalize
 

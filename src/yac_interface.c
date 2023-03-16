@@ -1941,18 +1941,16 @@ void yac_csync_def (  ){
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cenddef_instance(int yac_instance_id, int * ierror) {
+void yac_cenddef_instance(int yac_instance_id) {
 
   yac_instance_setup(
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"));
-
-  *ierror = 0;
 }
 
-void yac_cenddef ( int * ierror ) {
+void yac_cenddef (void) {
 
   check_default_instance_id("yac_cenddef");
-  yac_cenddef_instance(default_instance_id, ierror);
+  yac_cenddef_instance(default_instance_id);
 }
 
 /* ----------------------------------------------------------------------

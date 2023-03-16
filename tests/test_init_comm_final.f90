@@ -81,7 +81,7 @@ program test_init_comm_finalize
     call test(comp_npes == MERGE(3, 2, mype < 3))
     call MPI_COMM_FREE(comp_communicator, ierror)
 
-    call yac_fenddef(ierror)
+    call yac_fenddef()
 
     call yac_ffinalize();
 

@@ -332,7 +332,7 @@ SUBROUTINE dummy_atmosphere ( )
   ! read couplings from YAML configuration file
   CALL yac_fread_config_yaml(yaml_filename)
 
-  CALL yac_fenddef ( ierror )
+  CALL yac_fenddef ( )
 
   !these queries can only be fulfilled once the search has been completed.
   DO i = 1, no_of_fields
@@ -675,7 +675,7 @@ SUBROUTINE dummy_ocean ( )
   ! read couplings from YAML configuration file
   CALL yac_fread_config_yaml(yaml_filename)
 
-  CALL yac_fenddef ( ierror )
+  CALL yac_fenddef ( )
 
   ! Data exchange
 
@@ -777,6 +777,6 @@ SUBROUTINE dummy_io ( )
 
   ! WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
-  CALL yac_fenddef ( ierror )
+  CALL yac_fenddef ( )
 
 END SUBROUTINE dummy_io

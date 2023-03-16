@@ -339,8 +339,7 @@ int main (void) {
     PUT_ERR("error in yac_cget_end_datetime");
 
   // generate interpolations for the default YAC instance
-  int ierror;
-  yac_cenddef(&ierror);
+  yac_cenddef();
 
   // setup yac instances that only couple all component combinations
   struct comp_pair_yac_info yac_comp_pair_infos[3];
@@ -619,8 +618,7 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
     PUT_ERR("error in yac_cget_end_datetime_instance");
 
   // generate interpolations for the default YAC instance
-  int ierror;
-  yac_cenddef_instance(yac_id, &ierror);
+  yac_cenddef_instance(yac_id);
 
   struct intra_comp_yac_info yac_intra_info;
   yac_intra_info.yac_id = yac_id;
@@ -689,8 +687,7 @@ static struct comp_pair_yac_info setup_comp_pair_yac(
   }
 
   // generate interpolations for the component pair YAC instance
-  int ierror;
-  yac_cenddef_instance(yac_id, &ierror);
+  yac_cenddef_instance(yac_id);
 
   MPI_Comm_free(&comp_pair_comm);
 

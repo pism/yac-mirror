@@ -101,8 +101,7 @@ void defs(const char* comp_name){
     "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE,
     interp_stack_id, 0, 0,
     NULL, YAC_EXCHANGE_TYPE_SOURCE);
-  int err;
-  yac_cenddef(&err);
+  yac_cenddef();
 }
 
 void put_field_loop(int* ptr_field_id){

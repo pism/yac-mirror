@@ -124,7 +124,7 @@ cdef extern from "yac_interface.h":
                                      int num_comps,
                                      MPI_Comm * comps_comm)
   void yac_cdef_calendar ( int calendar )
-  void yac_cenddef_instance ( int yac_instance_id, int * ierror )
+  void yac_cenddef_instance ( int yac_instance_id )
   int yac_cget_nbr_comps_instance ( int yac_instance_id )
   int yac_cget_nbr_grids_instance ( int yac_instance_id )
   int yac_cget_comp_nbr_grids_instance ( int yac_instance_id, const char* comp_name )
@@ -473,10 +473,7 @@ class YAC:
         """
         @see yac_cenddef_instance
         """
-        cdef int ierror
-        yac_cenddef_instance(self.instance_id, &ierror)
-        if ierror != 0:
-            raise RuntimeError("yac_cenddef returned error number " + ierror)
+        yac_cenddef_instance(self.instance_id)
 
     @property
     def component_names(self):

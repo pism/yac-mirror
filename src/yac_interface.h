@@ -1107,25 +1107,22 @@ void yac_cdef_couple(
 void yac_csync_def (  );
 
 /** synchronize grids and fields
-    @param[in]  yac_instance_id id of the YAC instance
-*/
+ *
+ *  @param[in]  yac_instance_id id of the YAC instance
+ */
 void yac_csync_def_instance ( int yac_instance_id );
 
 /** End of the definition phase for the default YAC instance,
  *  invocation of the search
+ */
 
-     @param[out] ierror returned error
-*/
-
-void yac_cenddef ( int * ierror );
+void yac_cenddef ( void );
 
 /** End of the definition phase, invocation of the search
-
-     @param[in]  yac_instance_id id of the YAC instance
-     @param[out] ierror          returned error
-*/
-
-void yac_cenddef_instance ( int yac_instance_id, int * ierror );
+ *
+ *  @param[in]  yac_instance_id id of the YAC instance
+ */
+void yac_cenddef_instance ( int yac_instance_id );
 
 /* --------------------------------------------------------------------------------
            query routines

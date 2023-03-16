@@ -126,8 +126,7 @@ int main (void) {
   // read configuration file
   yac_cread_config_yaml("coupling_test2.yaml");
 
-  int ierror;
-  yac_cenddef(&ierror);
+  yac_cenddef();
 
   // do some ping-pongs
   for (int t = 0; t < 100; ++t) {

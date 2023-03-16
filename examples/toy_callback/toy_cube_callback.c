@@ -107,7 +107,6 @@ int main (int argc, char *argv[]) {
 
   yac_mpi_call(MPI_Comm_free(&local_comm), MPI_COMM_WORLD);
 
-  int ierror = 0;
 
   int corner_point_id;
 
@@ -159,7 +158,7 @@ int main (int argc, char *argv[]) {
     &field_id);
 
   /* Search. */
-  yac_cenddef(&ierror);
+  yac_cenddef( );
 
   double * callback_in = xmalloc(nbr_vertices * sizeof(*callback_in));
   for (unsigned i = 0; i < nbr_vertices; ++i) callback_in[i] = -10;

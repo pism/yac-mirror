@@ -1627,16 +1627,13 @@ module mo_yac_finterface
 
   interface yac_fenddef
 
-     subroutine yac_fenddef ( ierror )
-
-       integer, intent (out) :: ierror !< [OUT] returned error handler
+     subroutine yac_fenddef ( )
 
      end subroutine yac_fenddef
 
-     subroutine yac_fenddef_instance ( yac_instance_id, ierror )
+     subroutine yac_fenddef_instance ( yac_instance_id )
 
        integer, intent(in)  :: yac_instance_id !< [IN]  YAC instance identifier
-       integer, intent(out) :: ierror          !< [OUT] returned error
 
      end subroutine yac_fenddef_instance
 

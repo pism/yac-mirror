@@ -223,7 +223,7 @@ CONTAINS
 
     CALL yac_ffree_interp_stack_config(interp_stack_id)
 
-    CALL yac_fenddef(ierror)
+    CALL yac_fenddef()
 
     DO t = 1, 10
 

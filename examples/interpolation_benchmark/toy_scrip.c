@@ -339,8 +339,7 @@ int main (int argc, char *argv[]) {
   }
 
   // initialise coupling
-  int ierror;
-  yac_cenddef(&ierror);
+  yac_cenddef( );
 
   // initialise vtk output file
   VTK_FILE *vtk_file;

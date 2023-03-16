@@ -145,11 +145,10 @@ int main (int argc, char *argv[]) {
   MPI_Comm_size(local_comm,&size);
   MPI_Comm_free(&local_comm);
 
-  int ierror = 0;
 
   int nbr_fields;
   int cell_point_id, corner_point_id;
-  
+
   int field_ids[20];
   int grid_id;
 
@@ -372,7 +371,7 @@ int main (int argc, char *argv[]) {
 
   tic=MPI_Wtime();
 
-  yac_cenddef ( &ierror );
+  yac_cenddef ( );
 
   toc=MPI_Wtime();
   time = toc-tic;

@@ -446,7 +446,7 @@ static void dummy_compA (char const * configFilename, char const * gridPath) {
 
   // Invoke the search
 
-  yac_cenddef ( &ierror );
+  yac_cenddef ( );
 
   // Data exchange
 
@@ -648,7 +648,7 @@ static void dummy_compB (char const * configFilename) {
 
   // Invoke the search
 
-  yac_cenddef ( &ierror );
+  yac_cenddef ( );
 
  // Data exchange
 

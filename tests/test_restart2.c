@@ -225,8 +225,7 @@ static void run_component(
     field_in_name, comp_id, &cell_point_id, 1, 1, "1",
     YAC_TIME_UNIT_SECOND, &field_in_id);
 
-  int ierror;
-  yac_cenddef(&ierror);
+  yac_cenddef();
 
   double * field_data_in = xmalloc(field_data_size * sizeof(*field_data_in));
 

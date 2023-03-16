@@ -81,9 +81,8 @@ The definition phase is finalized and the search started with a call to
 
 \code
 
-  int ierror;
+  yac_cenddef_instance ( yac_instance_id );
 
-  yac_cenddef_instance ( yac_instance_id, &ierror );
 \endcode
 
 A call to \ref yac_cenddef will do this only for the default instance.
