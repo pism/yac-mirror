@@ -65,6 +65,7 @@
 #include "interp_grid.h"
 #include "interp_weights.h"
 #include "interp_method.h"
+#include "config_yaml.h"
 
 enum yac_instance_phase {
   INSTANCE_DEFINITION = 0, // after yac_cinit
@@ -1115,6 +1116,14 @@ void yac_instance_setup(struct yac_instance * instance) {
     yac_couple_config_sync(instance->couple_config, instance->comm);
 
   generate_interpolations(instance);
+}
+
+char * yac_instance_setup_and_emit_config(
+  struct yac_instance * instance, int emit_flags) {
+
+  yac_instance_setup(instance);
+
+  return yac_yaml_emit_coupling(instance->couple_config, emit_flags);
 }
 
 MPI_Comm yac_instance_get_comps_comm(

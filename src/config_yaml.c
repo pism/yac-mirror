@@ -65,11 +65,15 @@ typedef struct fy_node * fy_node_t;
 typedef struct fy_node_pair * fy_node_pair_t;
 
 enum {
+  EMITTER_DEFAULT = FYECF_DEFAULT,
+  EMITTER_JSON = FYECF_MODE_JSON,
   PARSER_DEFAULT = 0,
   PARSER_JSON_AUTO = FYPCF_JSON_AUTO,
   PARSER_JSON_FORCE = FYPCF_JSON_FORCE,
 };
 
+int YAC_YAML_EMITTER_DEFAULT = EMITTER_DEFAULT;
+int YAC_YAML_EMITTER_JSON = EMITTER_JSON;
 int YAC_YAML_PARSER_DEFAULT = PARSER_DEFAULT;
 int YAC_YAML_PARSER_JSON_AUTO = PARSER_JSON_AUTO;
 int YAC_YAML_PARSER_JSON_FORCE = PARSER_JSON_FORCE;
@@ -1831,7 +1835,7 @@ static fy_node_t yac_yaml_create_coupling_node(
 
 char * yac_yaml_emit_coupling(
   struct yac_couple_config * couple_config,
-  int emitter_cfg_flags) {
+  int emit_flags) {
 
   // create an empty document
   fy_document_t document = fy_document_create(NULL);
@@ -1893,7 +1897,7 @@ char * yac_yaml_emit_coupling(
   // emit document to string
   char * str_couple_config =
     fy_emit_document_to_string(
-      document, (enum fy_emitter_cfg_flags)emitter_cfg_flags);
+      document, (enum fy_emitter_cfg_flags)emit_flags);
 
   YAC_ASSERT(
     str_couple_config, "ERROR(yac_yaml_write_coupling): "

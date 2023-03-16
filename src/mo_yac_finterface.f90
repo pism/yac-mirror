@@ -201,6 +201,15 @@ module mo_yac_finterface
 
   !----------------------------------------------------------------------
   !>
+  !!   Flag paramters for emitting of coupling configurations
+  !!
+  !----------------------------------------------------------------------
+
+  integer(c_int), bind(C) :: YAC_YAML_EMITTER_DEFAULT
+  integer(c_int), bind(C) :: YAC_YAML_EMITTER_JSON
+
+  !----------------------------------------------------------------------
+  !>
   !!   pointer data types
   !!
   !----------------------------------------------------------------------
@@ -1627,15 +1636,31 @@ module mo_yac_finterface
 
   interface yac_fenddef
 
-     subroutine yac_fenddef ( )
+    subroutine yac_fenddef ( )
 
-     end subroutine yac_fenddef
+    end subroutine yac_fenddef
 
-     subroutine yac_fenddef_instance ( yac_instance_id )
+    subroutine yac_fenddef_instance ( yac_instance_id )
 
-       integer, intent(in)  :: yac_instance_id !< [IN]  YAC instance identifier
+      integer, intent(in)  :: yac_instance_id !< [IN] YAC instance identifier
 
-     end subroutine yac_fenddef_instance
+    end subroutine yac_fenddef_instance
+
+    subroutine yac_fenddef_and_emit_config(emit_flags, config)
+
+      integer, intent (in)           :: emit_flags      !< [IN] flags for emitting the config
+      character (len=:), ALLOCATABLE :: config          !< [IN,OUT] configuration string
+
+    end subroutine yac_fenddef_and_emit_config
+
+    subroutine yac_fenddef_and_emit_config_instance( &
+      yac_instance_id, emit_flags, config)
+
+      integer, intent (in)           :: yac_instance_id !< [IN] YAC instance identifier
+      integer, intent (in)           :: emit_flags      !< [IN] flags for emitting the config
+      character (len=:), ALLOCATABLE :: config          !< [IN,OUT] configuration string
+
+    end subroutine yac_fenddef_and_emit_config_instance
 
   end interface yac_fenddef
 

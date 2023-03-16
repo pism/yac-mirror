@@ -52,6 +52,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
 
 #include "yac_interface.h"
 #include "read_icon_grid.h"
@@ -66,11 +67,13 @@ static int point_id = INT_MAX;
 double * field_out_data = NULL;
 double * field_in_data = NULL;
 size_t field_data_size = 0;
+char const * config_filename = "test_restart_c.yaml";
 
 static void generate_icon_grid(int comm_rank, int comm_size);
 static void generate_cube_grid(int comm_rank, int comm_size);
 
-static void run_model_config(int icon_to_cube, int cube_to_icon) {
+static void run_model_config(
+  int icon_to_cube, int cube_to_icon, int config_from_file) {
 
   yac_cinit ();
   int global_rank, global_size;
@@ -128,28 +131,44 @@ static void run_model_config(int icon_to_cube, int cube_to_icon) {
   // end defintion phase
   yac_csync_def();
 
-  // generate an interpolation interpolation stack
-  int interp_stack_id;
-  yac_cget_interp_stack_config(&interp_stack_id);
-  yac_cadd_interp_stack_config_conservative(interp_stack_id, 1, 0, 0, 0);
+  if (config_from_file) {
 
-  // generate couplings
-  if (icon_to_cube && !is_icon)
-    yac_cdef_couple(
-      "icon", "icon", "icon_to_cube",
-      "cube", "cube", "icon_to_cube",
-      "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE,
-      interp_stack_id, 0, 0, NULL, 1);
-  if (cube_to_icon && is_icon)
-    yac_cdef_couple(
-      "cube", "cube", "cube_to_icon",
-      "icon", "icon", "cube_to_icon",
-      "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE,
-      interp_stack_id, 0, 0, NULL, 1);
+    yac_cread_config_yaml(config_filename);
+    yac_cenddef( );
 
-  yac_cfree_interp_stack_config(interp_stack_id);
+  } else {
+    // generate an interpolation interpolation stack
+    int interp_stack_id;
+    yac_cget_interp_stack_config(&interp_stack_id);
+    yac_cadd_interp_stack_config_conservative(interp_stack_id, 1, 0, 0, 0);
 
-  yac_cenddef( );
+    // generate couplings
+    if (icon_to_cube && !is_icon)
+      yac_cdef_couple(
+        "icon", "icon", "icon_to_cube",
+        "cube", "cube", "icon_to_cube",
+        "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE,
+        interp_stack_id, 0, 0, NULL, 1);
+    if (cube_to_icon && is_icon)
+      yac_cdef_couple(
+        "cube", "cube", "cube_to_icon",
+        "icon", "icon", "cube_to_icon",
+        "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE,
+        interp_stack_id, 0, 0, NULL, 1);
+
+    yac_cfree_interp_stack_config(interp_stack_id);
+
+    char * config;
+    yac_cenddef_and_emit_config(YAC_YAML_EMITTER_DEFAULT, &config);
+
+    if (global_rank == 0) {
+      FILE * config_file = fopen(config_filename, "w");
+      fputs(config, config_file);
+      fclose(config_file);
+    }
+
+    free(config);
+  }
 
   // do some ping-pongs
   for (int t = 0; t < 10; ++t) {
@@ -190,11 +209,16 @@ int main (void) {
   // run the models multiple time to check whether yac can be restarted
   for (int icon_to_cube = 0; icon_to_cube < 2; ++icon_to_cube)
     for (int cube_to_icon = 0; cube_to_icon < 2; ++cube_to_icon)
-      run_model_config(icon_to_cube, cube_to_icon);
+      for (int config_from_file = 0; config_from_file < 2; ++config_from_file)
+        run_model_config(icon_to_cube, cube_to_icon, config_from_file);
 
   // clean-up
   free(field_out_data);
   free(field_in_data);
+
+  int global_rank;
+  MPI_Comm_rank(MPI_COMM_WORLD, &global_rank);
+  if (global_rank == 0) unlink(config_filename);
 
   yac_cfinalize();
 

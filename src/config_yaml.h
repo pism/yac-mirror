@@ -72,9 +72,16 @@ void yac_yaml_read_coupling(
   struct yac_couple_config * couple_config, const char * yaml_filename,
   int parse_flags);
 
+/**
+ * Emit coupling configuration to string
+ *
+ * @param[in] couple_config coupling configuration
+ * @param[in] emit_flags    flags to be used for emitting the
+ *                          coupling configuration
+ * @return string containing coupling configuration
+ */
 char * yac_yaml_emit_coupling(
-  struct yac_couple_config * couple_config,
-  int emitter_cfg_flags);
+  struct yac_couple_config * couple_config, int emit_flags);
 
 #endif /* CONFIG_YAML_H */
 

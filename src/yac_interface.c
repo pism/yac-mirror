@@ -1953,6 +1953,22 @@ void yac_cenddef (void) {
   yac_cenddef_instance(default_instance_id);
 }
 
+void yac_cenddef_and_emit_config_instance(
+  int yac_instance_id, int emit_flags, char ** config) {
+
+  *config =
+    yac_instance_setup_and_emit_config(
+      yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
+      emit_flags);
+}
+
+void yac_cenddef_and_emit_config ( int emit_flags, char ** config ) {
+
+  check_default_instance_id("yac_cenddef");
+  yac_cenddef_and_emit_config_instance(
+    default_instance_id, emit_flags, config);
+}
+
 /* ----------------------------------------------------------------------
                    query functions
    ----------------------------------------------------------------------*/

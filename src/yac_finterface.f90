@@ -3314,6 +3314,88 @@ subroutine yac_fenddef_instance ( yac_instance_id )
 
 end subroutine yac_fenddef_instance
 
+subroutine yac_fenddef_and_emit_config(emit_flags, config)
+
+  use, intrinsic :: iso_c_binding, only : c_ptr
+  use mo_yac_finterface, dummy => yac_fenddef_and_emit_config
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+     subroutine yac_fenddef_and_emit_config_c ( &
+       emit_flags, config)                    &
+       bind ( c, name='yac_cenddef_and_emit_config' )
+
+     use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+     integer ( kind=c_int ), value :: emit_flags
+     type(c_ptr) :: config
+
+     end subroutine yac_fenddef_and_emit_config_c
+
+     subroutine free_c ( ptr ) BIND ( c, NAME='free' )
+
+       use, intrinsic :: iso_c_binding, only : c_ptr
+
+       type ( c_ptr ), intent(in), value :: ptr
+
+     end subroutine free_c
+  end interface
+
+  integer, intent (in)           :: emit_flags !< [IN] flags for emitting the config
+  character (len=:), ALLOCATABLE :: config     !< [IN,OUT] configuration string
+
+  type (c_ptr)                   :: c_string_ptr
+
+  call yac_fenddef_and_emit_config_c(emit_flags, c_string_ptr)
+  config = yac_internal_cptr2char(c_string_ptr)
+  call free_c(c_string_ptr)
+
+end subroutine yac_fenddef_and_emit_config
+
+subroutine yac_fenddef_and_emit_config_instance( &
+  yac_instance_id, emit_flags, config)
+
+  use, intrinsic :: iso_c_binding, only : c_ptr
+  use mo_yac_finterface, dummy => yac_fenddef_and_emit_config_instance
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+     subroutine yac_fenddef_and_emit_config_instance_c ( &
+       yac_instance_id, emit_flags, config)            &
+       bind ( c, name='yac_cenddef_and_emit_config_instance' )
+
+     use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+     integer ( kind=c_int ), value :: yac_instance_id
+     integer ( kind=c_int ), value :: emit_flags
+     type(c_ptr) :: config
+
+     end subroutine yac_fenddef_and_emit_config_instance_c
+
+     subroutine free_c ( ptr ) BIND ( c, NAME='free' )
+
+       use, intrinsic :: iso_c_binding, only : c_ptr
+
+       type ( c_ptr ), intent(in), value :: ptr
+
+     end subroutine free_c
+  end interface
+
+  integer, intent (in)           :: yac_instance_id !< [IN] YAC instance identifier
+  integer, intent (in)           :: emit_flags      !< [IN] flags for emitting the config
+  character (len=:), ALLOCATABLE :: config          !< [IN,OUT] configuration string
+
+  type (c_ptr)                   :: c_string_ptr
+
+  call yac_fenddef_and_emit_config_instance_c( &
+    yac_instance_id, emit_flags, c_string_ptr)
+  config = yac_internal_cptr2char(c_string_ptr)
+  call free_c(c_string_ptr)
+
+end subroutine yac_fenddef_and_emit_config_instance
+
 ! ------------------------ query routines -----------------------------
 
  function yac_fget_comp_names ( ) result( comp_names )

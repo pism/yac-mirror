@@ -74,34 +74,59 @@ MODULE field_data
   DOUBLE PRECISION, ALLOCATABLE, PUBLIC :: field_in_data(:,:)
   INTEGER, PUBLIC :: field_data_size
   INTEGER, PUBLIC :: point_id = HUGE(0)
+  CHARACTER(LEN=64) :: config_filename
 END MODULE
 
 PROGRAM main
 
+  USE mpi
   USE utest
   USE mo_yac_finterface
-  USE field_data, ONLY: field_out_data, field_in_data, field_data_size, point_id
+  USE field_data
+  USE, INTRINSIC :: iso_c_binding, only : c_null_char
 
   IMPLICIT NONE
 
+  INTEGER :: global_rank, ierror
+
+  INTERFACE
+
+    SUBROUTINE C_UNLINK ( path ) BIND ( c, name='unlink' )
+
+      USE, INTRINSIC :: iso_c_binding, only : c_char
+
+      CHARACTER(KIND=c_char), DIMENSION(*) :: path
+
+    END SUBROUTINE C_UNLINK
+
+  END INTERFACE
 
   ! ===================================================================
 
   CALL start_test('dummy_restart_dble')
 
+  config_filename = 'test_restart_dble.yaml'
+
   ! run the models multiple time to check whether yac can be restarted
 
   ! no coupling
-  CALL run_model_config(.FALSE., .FALSE.)
+  CALL run_model_config(.FALSE., .FALSE., .FALSE.)
+  CALL run_model_config(.FALSE., .FALSE., .TRUE.)
   ! coupling only in one direction
-  CALL run_model_config(.TRUE., .FALSE.)
+  CALL run_model_config(.TRUE., .FALSE., .FALSE.)
+  CALL run_model_config(.TRUE., .FALSE., .TRUE.)
   ! no coupling
-  CALL run_model_config(.FALSE., .FALSE.)
+  CALL run_model_config(.FALSE., .TRUE., .FALSE.)
+  CALL run_model_config(.FALSE., .TRUE., .TRUE.)
   ! coupling in both direction
-  CALL run_model_config(.TRUE., .TRUE.)
+  CALL run_model_config(.TRUE., .TRUE., .FALSE.)
+  CALL run_model_config(.TRUE., .TRUE., .TRUE.)
 
   DEALLOCATE(field_out_data)
   DEALLOCATE(field_in_data)
+
+  CALL MPI_Comm_rank(MPI_COMM_WORLD, global_rank, ierror)
+  IF (global_rank == 0) CALL C_UNLINK(TRIM(config_filename) // c_null_char)
 
   CALL yac_ffinalize()
 
@@ -124,14 +149,15 @@ CONTAINS
 
   END SUBROUTINE error_exit
 
-  SUBROUTINE run_model_config(icon_to_cube, cube_to_icon)
+  SUBROUTINE run_model_config(icon_to_cube, cube_to_icon, config_from_file)
 
     USE mpi
 
     IMPLICIT NONE
 
-    LOGICAL, INTENT(IN)           :: icon_to_cube
-    LOGICAL, INTENT(IN)           :: cube_to_icon
+    LOGICAL, INTENT(IN) :: icon_to_cube
+    LOGICAL, INTENT(IN) :: cube_to_icon
+    LOGICAL, INTENT(IN) :: config_from_file
 
     INTEGER :: ierror, info
     INTEGER :: global_rank, global_size
@@ -145,10 +171,11 @@ CONTAINS
     INTEGER :: interp_stack_id
     INTEGER, PARAMETER :: collection_size = 1
 
+    CHARACTER (LEN=:), ALLOCATABLE :: config
+
     CALL yac_finit()
     CALL MPI_Comm_rank(MPI_COMM_WORLD, global_rank, ierror)
     CALL MPI_Comm_size(MPI_COMM_WORLD, global_size, ierror)
-
 
     CALL yac_fdef_datetime( &
       "+1800-01-01T00:00:00.000", "+2100-01-01T00:00:00.000")
@@ -200,30 +227,47 @@ CONTAINS
     ! end definition phase
     CALL yac_fsync_def()
 
-    ! generate an interpolation interpolation stack
-    CALL yac_fget_interp_stack_config(interp_stack_id)
-    CALL yac_fadd_interp_stack_config_conservative( &
-      interp_stack_id, 1, 0, 0, 0)
+    IF (config_from_file) THEN
 
-    ! generate couplings
-    IF (icon_to_cube .AND. .NOT. is_icon) THEN
-      CALL yac_fdef_couple( &
-        'icon', 'icon', 'icon_to_cube', &
-        'cube', 'cube', 'icon_to_cube', &
-        '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
-        interp_stack_id)
+      CALL yac_fread_config_yaml(config_filename)
+      CALL yac_fenddef()
+
+    ELSE
+
+      ! generate an interpolation interpolation stack
+      CALL yac_fget_interp_stack_config(interp_stack_id)
+      CALL yac_fadd_interp_stack_config_conservative( &
+        interp_stack_id, 1, 0, 0, 0)
+
+      ! generate couplings
+      IF (icon_to_cube .AND. .NOT. is_icon) THEN
+        CALL yac_fdef_couple( &
+          'icon', 'icon', 'icon_to_cube', &
+          'cube', 'cube', 'icon_to_cube', &
+          '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
+          interp_stack_id)
+      END IF
+      IF (cube_to_icon .AND. is_icon) THEN
+        CALL yac_fdef_couple( &
+          'cube', 'cube', 'cube_to_icon', &
+          'icon', 'icon', 'cube_to_icon', &
+          '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
+          interp_stack_id)
+      END IF
+
+      CALL yac_ffree_interp_stack_config(interp_stack_id)
+
+      CALL yac_fenddef_and_emit_config(YAC_YAML_EMITTER_DEFAULT, config)
+
+      IF (global_rank == 0) THEN
+        open(unit=999, file=config_filename, status='replace', &
+             form='formatted', action='write')
+        write(999,"(A)") config
+        close(999)
+      END IF
+
+      DEALLOCATE(config)
     END IF
-    IF (cube_to_icon .AND. is_icon) THEN
-      CALL yac_fdef_couple( &
-        'cube', 'cube', 'cube_to_icon', &
-        'icon', 'icon', 'cube_to_icon', &
-        '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
-        interp_stack_id)
-    END IF
-
-    CALL yac_ffree_interp_stack_config(interp_stack_id)
-
-    CALL yac_fenddef()
 
     DO t = 1, 10
 

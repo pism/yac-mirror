@@ -117,6 +117,9 @@ extern int const YAC_CONSERV_FRACAREA;
 extern int const YAC_SPMAP_AVG;
 extern int const YAC_SPMAP_DIST;
 
+extern int YAC_YAML_EMITTER_DEFAULT; //!<  emit to YAML format
+extern int YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
+
 #define YAC_MAX_CHARLEN (132)
 
 /** \example test_dummy_coupling_c.c
@@ -1112,17 +1115,53 @@ void yac_csync_def ( void );
  */
 void yac_csync_def_instance ( int yac_instance_id );
 
-/** End of the definition phase for the default YAC instance,
- *  invocation of the search
+/** End of the definition phase for the default YAC instance and
+ *  setup of internal data structers for coupling (communication matricies
+ *  and interpolation weights)
  */
-
 void yac_cenddef ( void );
 
-/** End of the definition phase, invocation of the search
+/** End of the definition phase, invocation of the search and
+ *  setup of internal data structers for coupling (communication matricies
+ *  and interpolation weights)
  *
  *  @param[in]  yac_instance_id id of the YAC instance
  */
 void yac_cenddef_instance ( int yac_instance_id );
+
+/** End of the definition phase for the default YAC instance,
+ *  invocation of the search and
+ *  setup of internal data structers for coupling (communication matricies
+ *  and interpolation weights). In addition, the collected coupling configuration
+ *  from all processes is emitted.
+ *
+ *  @param[in]  emit_flags flags for configuring the generated coupling
+ *                         configuration output
+ *                         (\ref YAC_YAML_EMITTER_DEFAULT or
+ *                          \ref YAC_YAML_EMITTER_JSON)
+ *  @param[out] config     coupling configuration
+ *  @remark the user is responsible for freeing the returned coupling
+ *          configuration
+ */
+
+void yac_cenddef_and_emit_config ( int emit_flags, char ** config );
+
+/** End of the definition phase, invocation of the search and
+ *  setup of internal data structers for coupling (communication matricies
+ *  and interpolation weights). In addition, the collected coupling configuration
+ *  from all processes is emitted.
+ *
+ *  @param[in]  yac_instance_id id of the YAC instance
+ *  @param[in]  emit_flags flags for configuring the generated coupling
+ *                         configuration output
+ *                         (\ref YAC_YAML_EMITTER_DEFAULT or
+ *                          \ref YAC_YAML_EMITTER_JSON)
+ *  @param[out] config     coupling configuration
+ *  @remark the user is responsible for freeing the returned coupling
+ *          configuration
+ */
+void yac_cenddef_and_emit_config_instance (
+  int yac_instance_id, int emit_flags, char ** config);
 
 /* --------------------------------------------------------------------------------
            query routines

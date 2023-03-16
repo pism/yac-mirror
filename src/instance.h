@@ -220,11 +220,24 @@ void yac_instance_get_fields(
 void yac_instance_sync_def(struct yac_instance * instance);
 
 /**
- * reads initiates the generation of all data structures required for
+ * initiates the generation of all data structures required for
  * interpolation
  * @param[in] instance yac instance
  */
 void yac_instance_setup(struct yac_instance * instance);
+
+/**
+ * initiates the generation of all data structures required for
+ * interpolation
+ * @param[in] instance   yac instance
+ * @param[in] emit_flags flags for configuring the generated coupling
+ *                       configuration output
+ *                       (\ref YAC_YAML_EMITTER_DEFAULT or
+ *                        \ref YAC_YAML_EMITTER_JSON)
+ * @return string containing coupling configuration
+ */
+char * yac_instance_setup_and_emit_config(
+  struct yac_instance * instance, int emit_flags);
 
 /**
  * returns a communicator containing all processes of the provided components
