@@ -1933,7 +1933,7 @@ void yac_csync_def_instance ( int yac_instance_id ){
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"));
 }
 
-void yac_csync_def (  ){
+void yac_csync_def ( void ){
   check_default_instance_id("yac_csync");
   yac_csync_def_instance(default_instance_id);
 }

@@ -1103,8 +1103,8 @@ void yac_cdef_couple(
 /* -------------------------------------------------------------------------------- */
 
 /** synchronize grids and fields of the default instance
-*/
-void yac_csync_def (  );
+ */
+void yac_csync_def ( void );
 
 /** synchronize grids and fields
  *
