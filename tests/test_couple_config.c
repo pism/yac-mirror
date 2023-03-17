@@ -580,10 +580,11 @@ static void write_couple_config_to_YAML(
 
   FILE * yaml_file = fopen(config_filename, "w");
 
-  char const * str_couple_config =
+  char * str_couple_config =
     yac_yaml_emit_coupling(couple_config, emit_flags);
 
   fputs(str_couple_config, yaml_file);
+  free(str_couple_config);
   fclose(yaml_file);
 }
 
