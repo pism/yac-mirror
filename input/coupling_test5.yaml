@@ -11,4 +11,14 @@ coupling:
     interpolation:
       - nnn:
           n: 1
-    field: field
+    field: field_a
+  - src_component: main_comp
+    src_grid: source_grid
+    tgt_component: main_comp
+    tgt_grid: target_grid
+    coupling_period: 6
+    time_reduction: none
+    interpolation:
+      - nnn:
+          n: 1
+    field: field_b

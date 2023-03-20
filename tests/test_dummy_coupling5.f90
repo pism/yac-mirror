@@ -61,7 +61,7 @@ PROGRAM main
 
   IMPLICIT NONE
 
-  INTEGER :: instance_id, comp_id, grid_ids(2), point_ids(2), field_ids(2), &
+  INTEGER :: instance_id, comp_id, grid_ids(2), point_ids(2), field_ids(2,2), &
              dummy_field_ids(2)
   INTEGER :: global_rank, global_size
   LOGICAL :: is_target, is_source
@@ -85,8 +85,8 @@ PROGRAM main
   INTEGER io_proc_step_
 
   REAL(wp), TARGET :: source_data(9,2,10)
-  REAL(wp) :: ref_recv_field(9,2,7)
-  INTEGER :: ref_send_info(10)
+  REAL(wp) :: ref_recv_field(9,2,7,2)
+  INTEGER :: ref_send_info(10,2)
   INTEGER :: ref_recv_info(7)
 
   INTEGER, PARAMETER :: source_period = 2
@@ -94,9 +94,10 @@ PROGRAM main
   INTEGER, PARAMETER :: test_time = 18
   INTEGER, PARAMETER :: collection_size = 1
 
-  INTEGER :: t, ierror
+  INTEGER :: i, t, ierror
 
   LOGICAL :: is_source_timestep, is_target_timestep
+  LOGICAL :: is_even_timestep
   TYPE(YAC_PTR_TYPE) :: send_field(1, collection_size)
   TYPE(YAC_PTR_TYPE) :: recv_field(collection_size)
   REAL(wp), TARGET :: recv_field_data(9)
@@ -210,16 +211,22 @@ PROGRAM main
   ! define fields
   IF (is_target) THEN
     CALL yac_fdef_field( &
-      "field", comp_id, point_ids(1), 1, 1, "3", YAC_TIME_UNIT_SECOND, &
-      field_ids(1))
+      "field_a", comp_id, point_ids(1), 1, 1, "3", YAC_TIME_UNIT_SECOND, &
+      field_ids(1,1))
+    CALL yac_fdef_field( &
+      "field_b", comp_id, point_ids(1), 1, 1, "3", YAC_TIME_UNIT_SECOND, &
+      field_ids(1,2))
     CALL yac_fdef_field( &
       "dummy_field", comp_id, point_ids(1), 1, 1, "3", YAC_TIME_UNIT_SECOND, &
       dummy_field_ids(1))
   END IF
   IF (is_source) THEN
     CALL yac_fdef_field( &
-      "field", comp_id, point_ids(2), 1, 1, "2", YAC_TIME_UNIT_SECOND, &
-      field_ids(2))
+      "field_a", comp_id, point_ids(2), 1, 1, "2", YAC_TIME_UNIT_SECOND, &
+      field_ids(2,1))
+    CALL yac_fdef_field( &
+      "field_b", comp_id, point_ids(2), 1, 1, "2", YAC_TIME_UNIT_SECOND, &
+      field_ids(2,2))
     CALL yac_fdef_field( &
       "dummy_field", comp_id, point_ids(2), 1, 1, "2", YAC_TIME_UNIT_SECOND, &
       dummy_field_ids(2))
@@ -252,20 +259,39 @@ PROGRAM main
         -1,-1,-1,-1,-1,-1,-1,-1,-1, -1,-1,-1,-1,-1,-1,-1,-1,-1,   &
         15,18,-1,27,30,-1,39,42,-1, -1,21,24,-1,33,36,-1,45,48,   &
         -1,-1,-1,-1,-1,-1,-1,-1,-1, -1,-1,-1,-1,-1,-1,-1,-1,-1,   &
+        -1,-1,-1,-1,-1,-1,-1,-1,-1, -1,-1,-1,-1,-1,-1,-1,-1,-1,   &
+         0, 1,-1, 4, 5,-1, 8, 9,-1, -1, 2, 3,-1, 6, 7,-1,10,11,   &
+        -1,-1,-1,-1,-1,-1,-1,-1,-1, -1,-1,-1,-1,-1,-1,-1,-1,-1,   &
+         3, 4,-1, 7, 8,-1,11,12,-1, -1, 5, 6,-1, 9,10,-1,13,14,   &
+        -1,-1,-1,-1,-1,-1,-1,-1,-1, -1,-1,-1,-1,-1,-1,-1,-1,-1,   &
+         6, 7,-1,10,11,-1,14,15,-1, -1, 8, 9,-1,12,13,-1,16,17,   &
+        -1,-1,-1,-1,-1,-1,-1,-1,-1, -1,-1,-1,-1,-1,-1,-1,-1,-1,   &
         -1,-1,-1,-1,-1,-1,-1,-1,-1, -1,-1,-1,-1,-1,-1,-1,-1,-1/), &
       SHAPE(ref_recv_field))
 
-  ref_send_info =      &
-    (/YAC_ACTION_COUPLING,        &
-      YAC_ACTION_REDUCTION,       &
-      YAC_ACTION_REDUCTION,       &
-      YAC_ACTION_COUPLING,        &
-      YAC_ACTION_REDUCTION,       &
-      YAC_ACTION_REDUCTION,       &
-      YAC_ACTION_PUT_FOR_RESTART, &
-      YAC_ACTION_OUT_OF_BOUND,    &
-      YAC_ACTION_OUT_OF_BOUND,    &
-      YAC_ACTION_OUT_OF_BOUND/)
+  ref_send_info =                   &
+    RESHAPE(                        &
+      (/YAC_ACTION_COUPLING,        &
+        YAC_ACTION_REDUCTION,       &
+        YAC_ACTION_REDUCTION,       &
+        YAC_ACTION_COUPLING,        &
+        YAC_ACTION_REDUCTION,       &
+        YAC_ACTION_REDUCTION,       &
+        YAC_ACTION_PUT_FOR_RESTART, &
+        YAC_ACTION_OUT_OF_BOUND,    &
+        YAC_ACTION_OUT_OF_BOUND,    &
+        YAC_ACTION_OUT_OF_BOUND,    &
+        YAC_ACTION_COUPLING,        &
+        YAC_ACTION_NONE,            &
+        YAC_ACTION_NONE,            &
+        YAC_ACTION_COUPLING,        &
+        YAC_ACTION_NONE,            &
+        YAC_ACTION_NONE,            &
+        YAC_ACTION_PUT_FOR_RESTART, &
+        YAC_ACTION_OUT_OF_BOUND,    &
+        YAC_ACTION_OUT_OF_BOUND,    &
+        YAC_ACTION_OUT_OF_BOUND/),  &
+      SHAPE(ref_send_info))
   ref_recv_info =      &
     (/YAC_ACTION_COUPLING,        &
       YAC_ACTION_NONE,            &
@@ -283,6 +309,7 @@ PROGRAM main
 
     is_source_timestep = is_source .AND. (MOD(t, source_period) == 0)
     is_target_timestep = is_target .AND. (MOD(t, target_period) == 0)
+    is_even_timestep = MOD(t, 2 * source_period) == 0
 
     IF (is_source_timestep) THEN
       send_field(1,1)%p => source_data(:, global_rank, put_idx)
@@ -298,61 +325,71 @@ PROGRAM main
 
     IF (is_source_timestep) THEN
       CALL yac_fget_action(dummy_field_ids(2), dummy_send_action)
-      CALL yac_fput(                                        &
-        dummy_field_ids(2), 1, collection_size, send_field, &
-        dummy_send_info, dummy_send_ierror)
-      CALL test(dummy_send_ierror == 0)
-      CALL test(dummy_send_info == YAC_ACTION_NONE)
-      CALL test(dummy_send_action == YAC_ACTION_NONE)
+      IF (is_even_timestep) THEN
+        CALL yac_fput(                                        &
+          dummy_field_ids(2), 1, collection_size, send_field, &
+          dummy_send_info, dummy_send_ierror)
+        CALL test(dummy_send_ierror == 0)
+        CALL test(dummy_send_info == YAC_ACTION_NONE)
+        CALL test(dummy_send_action == YAC_ACTION_NONE)
+      ELSE
+        CALL yac_fupdate(dummy_field_ids(2))
+      END IF
     END IF
 
     IF (is_target_timestep) THEN
       CALL yac_fget_action(dummy_field_ids(1), dummy_recv_action)
-      CALL yac_fget(                                     &
-        dummy_field_ids(1), collection_size, recv_field, &
-        dummy_recv_info, dummy_recv_ierror)
-      CALL test(dummy_recv_ierror == 0)
-      CALL test(dummy_recv_info == YAC_ACTION_NONE)
-      CALL test(dummy_recv_action == YAC_ACTION_NONE)
+      IF (is_even_timestep) THEN
+        CALL yac_fget(                                     &
+          dummy_field_ids(1), collection_size, recv_field, &
+          dummy_recv_info, dummy_recv_ierror)
+        CALL test(dummy_recv_ierror == 0)
+        CALL test(dummy_recv_info == YAC_ACTION_NONE)
+        CALL test(dummy_recv_action == YAC_ACTION_NONE)
+      ELSE
+        CALL yac_fupdate(dummy_field_ids(1))
+      END IF
     END IF
 
-    ierror = 0
-    IF (is_source_timestep .AND. .NOT. is_target_timestep) THEN
-      CALL yac_fget_action(field_ids(2), send_action)
-      IF (send_action == YAC_ACTION_NONE) THEN
-        CALL yac_fupdate(field_ids(2))
-        send_info = YAC_ACTION_NONE
-      ELSE
-        CALL yac_fput( &
-          field_ids(2), 1, collection_size, send_field, send_info, ierror)
+    DO i = 1, 2
+      ierror = 0
+      IF (is_source_timestep .AND. .NOT. is_target_timestep) THEN
+        CALL yac_fget_action(field_ids(2,i), send_action)
+        IF (is_even_timestep .AND. send_action == YAC_ACTION_NONE) THEN
+          CALL yac_fupdate(field_ids(2,i))
+          send_info = YAC_ACTION_NONE
+        ELSE
+          CALL yac_fput( &
+            field_ids(2,i), 1, collection_size, send_field, send_info, ierror)
+        END IF
+      ELSE IF (.NOT. is_source_timestep .AND. is_target_timestep) THEN
+        CALL yac_fget_action(field_ids(1,i), recv_action)
+        IF (is_even_timestep .AND. recv_action == YAC_ACTION_NONE) THEN
+          CALL yac_fupdate(field_ids(1,i))
+          recv_info = YAC_ACTION_NONE
+        ELSE
+          CALL yac_fget( &
+            field_ids(1,i), collection_size, recv_field, recv_info, ierror)
+        END IF
+      ELSE IF (is_source_timestep .AND. is_target_timestep) THEN
+        CALL yac_fget_action(field_ids(2,i), send_action)
+        CALL yac_fget_action(field_ids(1,i), recv_action)
+        CALL yac_fexchange(                               &
+          field_ids(2,i), field_ids(1,i), 1, collection_size, &
+          send_field, recv_field, send_info, recv_info, ierror)
       END IF
-    ELSE IF (.NOT. is_source_timestep .AND. is_target_timestep) THEN
-      CALL yac_fget_action(field_ids(1), recv_action)
-      IF (recv_action == YAC_ACTION_NONE) THEN
-        CALL yac_fupdate(field_ids(1))
-        recv_info = YAC_ACTION_NONE
-      ELSE
-        CALL yac_fget( &
-          field_ids(1), collection_size, recv_field, recv_info, ierror)
-      END IF
-    ELSE IF (is_source_timestep .AND. is_target_timestep) THEN
-      CALL yac_fget_action(field_ids(2), send_action)
-      CALL yac_fget_action(field_ids(1), recv_action)
-      CALL yac_fexchange(                               &
-        field_ids(2), field_ids(1), 1, collection_size, &
-        send_field, recv_field, send_info, recv_info, ierror)
-    END IF
 
-    CALL test(ierror == 0)
-    IF (is_source_timestep) THEN
-      CALL test(send_info == ref_send_info(put_idx))
-      CALL test(send_action == ref_send_info(put_idx))
-    END IF
-    IF (is_target_timestep) THEN
-      CALL test(recv_info == ref_recv_info(get_idx))
-      CALL test(recv_action == ref_recv_info(get_idx))
-      CALL test(ALL(recv_field_data == ref_recv_field(:,global_rank+1,get_idx)))
-    END IF
+      CALL test(ierror == 0)
+      IF (is_source_timestep) THEN
+        CALL test(send_info == ref_send_info(put_idx,i))
+        CALL test(send_action == ref_send_info(put_idx,i))
+      END IF
+      IF (is_target_timestep) THEN
+        CALL test(recv_info == ref_recv_info(get_idx))
+        CALL test(recv_action == ref_recv_info(get_idx))
+        CALL test(ALL(recv_field_data == ref_recv_field(:,global_rank+1,get_idx,i)))
+      END IF
+    END DO
 
     IF (is_source_timestep) THEN
       put_idx = put_idx + 1

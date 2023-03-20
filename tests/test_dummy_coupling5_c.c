@@ -144,20 +144,26 @@ int main (void) {
       x_vertices[rank-1], y_vertices, &point_ids[1]);
 
   // define fields
-  int field_ids[2];
+  int field_ids[2][2];
   int dummy_field_ids[2];
   if (is_target) {
     yac_cdef_field(
-      "field", comp_id, &point_ids[0], 1, 1, "3", YAC_TIME_UNIT_SECOND,
-      &field_ids[0]);
+      "field_a", comp_id, &point_ids[0], 1, 1, "3", YAC_TIME_UNIT_SECOND,
+      &field_ids[0][0]);
+    yac_cdef_field(
+      "field_b", comp_id, &point_ids[0], 1, 1, "3", YAC_TIME_UNIT_SECOND,
+      &field_ids[1][0]);
     yac_cdef_field(
       "dummy_field", comp_id, &point_ids[0], 1, 1, "3", YAC_TIME_UNIT_SECOND,
       &dummy_field_ids[0]);
   }
   if (is_source) {
     yac_cdef_field(
-      "field", comp_id, &point_ids[1], 1, 1, "2", YAC_TIME_UNIT_SECOND,
-      &field_ids[1]);
+      "field_a", comp_id, &point_ids[1], 1, 1, "2", YAC_TIME_UNIT_SECOND,
+      &field_ids[0][1]);
+    yac_cdef_field(
+      "field_b", comp_id, &point_ids[1], 1, 1, "2", YAC_TIME_UNIT_SECOND,
+      &field_ids[1][1]);
     yac_cdef_field(
       "dummy_field", comp_id, &point_ids[1], 1, 1, "2", YAC_TIME_UNIT_SECOND,
       &dummy_field_ids[1]);
@@ -181,26 +187,43 @@ int main (void) {
      {{-1,-1,-1,-1,-1,-1,-1,-1,-1}, {-1,-1,-1,-1,-1,-1,-1,-1,-1}}, // t = 14
      {{-1,-1,-1,-1,-1,-1,-1,-1,-1}, {-1,-1,-1,-1,-1,-1,-1,-1,-1}}, // t = 16
      {{-1,-1,-1,-1,-1,-1,-1,-1,-1}, {-1,-1,-1,-1,-1,-1,-1,-1,-1}}};// t = 18
-  double ref_recv_field[7][2][9] = // [get_idx][rank][field_idx]
-    {{{ 0, 1,-1, 4, 5,-1, 8, 9,-1}, {-1, 2, 3,-1, 6, 7,-1,10,11}}, // t =  0
-     {{-1,-1,-1,-1,-1,-1,-1,-1,-1}, {-1,-1,-1,-1,-1,-1,-1,-1,-1}}, // t =  3
-     {{ 6, 9,-1,18,21,-1,30,33,-1}, {-1,12,15,-1,24,27,-1,36,39}}, // t =  6
-     {{-1,-1,-1,-1,-1,-1,-1,-1,-1}, {-1,-1,-1,-1,-1,-1,-1,-1,-1}}, // t =  9
-     {{15,18,-1,27,30,-1,39,42,-1}, {-1,21,24,-1,33,36,-1,45,48}}, // t = 12
-     {{-1,-1,-1,-1,-1,-1,-1,-1,-1}, {-1,-1,-1,-1,-1,-1,-1,-1,-1}}, // t = 15
-     {{-1,-1,-1,-1,-1,-1,-1,-1,-1}, {-1,-1,-1,-1,-1,-1,-1,-1,-1}}};// t = 18
+  double ref_recv_field[2][7][2][9] = // [reduction_idx][get_idx][rank][field_idx]
+    {{{{ 0, 1,-1, 4, 5,-1, 8, 9,-1}, {-1, 2, 3,-1, 6, 7,-1,10,11}}, // t =  0
+      {{-1,-1,-1,-1,-1,-1,-1,-1,-1}, {-1,-1,-1,-1,-1,-1,-1,-1,-1}}, // t =  3
+      {{ 6, 9,-1,18,21,-1,30,33,-1}, {-1,12,15,-1,24,27,-1,36,39}}, // t =  6
+      {{-1,-1,-1,-1,-1,-1,-1,-1,-1}, {-1,-1,-1,-1,-1,-1,-1,-1,-1}}, // t =  9
+      {{15,18,-1,27,30,-1,39,42,-1}, {-1,21,24,-1,33,36,-1,45,48}}, // t = 12
+      {{-1,-1,-1,-1,-1,-1,-1,-1,-1}, {-1,-1,-1,-1,-1,-1,-1,-1,-1}}, // t = 15
+      {{-1,-1,-1,-1,-1,-1,-1,-1,-1}, {-1,-1,-1,-1,-1,-1,-1,-1,-1}}},// t = 18
+     {{{ 0, 1,-1, 4, 5,-1, 8, 9,-1}, {-1, 2, 3,-1, 6, 7,-1,10,11}}, // t =  0
+      {{-1,-1,-1,-1,-1,-1,-1,-1,-1}, {-1,-1,-1,-1,-1,-1,-1,-1,-1}}, // t =  3
+      {{ 3, 4,-1, 7, 8,-1,11,12,-1}, {-1, 5, 6,-1, 9,10,-1,13,14}}, // t =  6
+      {{-1,-1,-1,-1,-1,-1,-1,-1,-1}, {-1,-1,-1,-1,-1,-1,-1,-1,-1}}, // t =  9
+      {{ 6, 7,-1,10,11,-1,14,15,-1}, {-1, 8, 9,-1,12,13,-1,16,17}}, // t = 12
+      {{-1,-1,-1,-1,-1,-1,-1,-1,-1}, {-1,-1,-1,-1,-1,-1,-1,-1,-1}}, // t = 15
+      {{-1,-1,-1,-1,-1,-1,-1,-1,-1}, {-1,-1,-1,-1,-1,-1,-1,-1,-1}}}};// t = 18
 
-  int ref_send_info[10] =
-    {YAC_ACTION_COUPLING,        // t =  0
-     YAC_ACTION_REDUCTION,       // t =  2
-     YAC_ACTION_REDUCTION,       // t =  4
-     YAC_ACTION_COUPLING,        // t =  6
-     YAC_ACTION_REDUCTION,       // t =  8
-     YAC_ACTION_REDUCTION,       // t = 10
-     YAC_ACTION_PUT_FOR_RESTART, // t = 12
-     YAC_ACTION_OUT_OF_BOUND,    // t = 14
-     YAC_ACTION_OUT_OF_BOUND,    // t = 16
-     YAC_ACTION_OUT_OF_BOUND};   // t = 18
+  int ref_send_info[2][10] =
+    {{YAC_ACTION_COUPLING,        // t =  0
+      YAC_ACTION_REDUCTION,       // t =  2
+      YAC_ACTION_REDUCTION,       // t =  4
+      YAC_ACTION_COUPLING,        // t =  6
+      YAC_ACTION_REDUCTION,       // t =  8
+      YAC_ACTION_REDUCTION,       // t = 10
+      YAC_ACTION_PUT_FOR_RESTART, // t = 12
+      YAC_ACTION_OUT_OF_BOUND,    // t = 14
+      YAC_ACTION_OUT_OF_BOUND,    // t = 16
+      YAC_ACTION_OUT_OF_BOUND},   // t = 18
+     {YAC_ACTION_COUPLING,        // t =  0
+      YAC_ACTION_NONE,            // t =  2
+      YAC_ACTION_NONE,            // t =  4
+      YAC_ACTION_COUPLING,        // t =  6
+      YAC_ACTION_NONE,            // t =  8
+      YAC_ACTION_NONE,            // t = 10
+      YAC_ACTION_PUT_FOR_RESTART, // t = 12
+      YAC_ACTION_OUT_OF_BOUND,    // t = 14
+      YAC_ACTION_OUT_OF_BOUND,    // t = 16
+      YAC_ACTION_OUT_OF_BOUND}};  // t = 18
   int ref_recv_info[7] =
     {YAC_ACTION_COUPLING,        // t =  0
      YAC_ACTION_NONE,            // t =  3
@@ -217,6 +240,7 @@ int main (void) {
   // do time steps
   for (int t = 0, put_idx = 0, get_idx = 0; t <= test_time; ++t) {
 
+    int is_even_timestep = !(t%2);
     int is_source_timestep = is_source && (!(t%source_period));
     int is_target_timestep = is_target && (!(t%target_period));
 
@@ -235,66 +259,79 @@ int main (void) {
 
     if (is_source) {
       yac_cget_action(dummy_field_ids[1], &send_action);
-      yac_cput(
-        dummy_field_ids[1], collection_size, send_field_collection_data,
-        &send_info, &dummy_send_ierr);
-      if (dummy_send_ierr != 0) PUT_ERR("ERROR in dummy_send_ierr");
       if (send_action != YAC_ACTION_NONE) PUT_ERR("ERROR in dummy_send_action");
-      if (send_info != YAC_ACTION_NONE) PUT_ERR("ERROR in dummy_send_info");
+      if (is_even_timestep) {
+        yac_cput(
+          dummy_field_ids[1], collection_size, send_field_collection_data,
+          &send_info, &dummy_send_ierr);
+        if (dummy_send_ierr != 0) PUT_ERR("ERROR in dummy_send_ierr");
+        if (send_info != YAC_ACTION_NONE) PUT_ERR("ERROR in dummy_send_info");
+      } else {
+        yac_cupdate(dummy_field_ids[1]);
+      }
     }
     if (is_target) {
       yac_cget_action(dummy_field_ids[0], &recv_action);
-      yac_cget(
-        dummy_field_ids[0], collection_size, recv_field_collection_data,
-        &recv_info, &dummy_recv_ierr);
-      if (dummy_recv_ierr != 0) PUT_ERR("ERROR in dummy_recv_ierr");
       if (recv_action != YAC_ACTION_NONE) PUT_ERR("ERROR in dummy_recv_action");
-      if (recv_info != YAC_ACTION_NONE) PUT_ERR("ERROR in dummy_recv_info");
-    }
-
-    int ierr = 0;
-    if (is_source_timestep && !is_target_timestep) {
-      yac_cget_action(field_ids[1], &send_action);
-      if (send_action == YAC_ACTION_NONE) {
-        yac_cupdate(field_ids[1]);
-      } else {
-        yac_cput(
-          field_ids[1], collection_size, send_field_collection_data,
-          &send_info, &ierr);
-      }
-    } else if (!is_source_timestep && is_target_timestep) {
-      yac_cget_action(field_ids[0], &recv_action);
-      if (recv_action == YAC_ACTION_NONE) {
-        yac_cupdate(field_ids[0]);
-      } else {
+      if (is_even_timestep) {
         yac_cget(
-          field_ids[0], collection_size, recv_field_collection_data,
-          &recv_info, &ierr);
+          dummy_field_ids[0], collection_size, recv_field_collection_data,
+          &recv_info, &dummy_recv_ierr);
+        if (dummy_recv_ierr != 0) PUT_ERR("ERROR in dummy_recv_ierr");
+        if (recv_info != YAC_ACTION_NONE) PUT_ERR("ERROR in dummy_recv_info");
+      } else {
+        yac_cupdate(dummy_field_ids[0]);
       }
-    } else if (is_source_timestep && is_target_timestep) {
-      yac_cget_action(field_ids[1], &send_action);
-      yac_cget_action(field_ids[0], &recv_action);
-      yac_cexchange(
-        field_ids[1], field_ids[0], collection_size,
-        send_field_collection_data, recv_field_collection_data,
-        &send_info, &recv_info, &ierr);
     }
 
-    if (ierr != 0) PUT_ERR("ERROR in ierr");
-    if (is_source_timestep) {
-      if (send_info != ref_send_info[put_idx])
-        PUT_ERR("ERROR in send_info");
-      if (send_action != ref_send_info[put_idx])
-        PUT_ERR("ERROR in send_action");
-    }
-    if (is_target_timestep) {
-      if (recv_info != ref_recv_info[get_idx])
-        PUT_ERR("ERROR in recv_info");
-      if (recv_action != ref_recv_info[get_idx])
-        PUT_ERR("ERROR in recv_action");
-      for (int i = 0; i < 9; ++i)
-        if (fabs(recv_field_data[i] - ref_recv_field[get_idx][rank][i]) > 1e-9)
-          PUT_ERR("ERROR in recv_field_data");
+    for (int i = 0; i < 2; ++i) {
+      int ierr = 0;
+      if (is_source_timestep && !is_target_timestep) {
+        yac_cget_action(field_ids[i][1], &send_action);
+        if (is_even_timestep && (send_action == YAC_ACTION_NONE)) {
+          yac_cupdate(field_ids[i][1]);
+          send_info = YAC_ACTION_NONE;
+        } else {
+          yac_cput(
+            field_ids[i][1], collection_size, send_field_collection_data,
+            &send_info, &ierr);
+        }
+      } else if (!is_source_timestep && is_target_timestep) {
+        yac_cget_action(field_ids[i][0], &recv_action);
+        if (is_even_timestep && (recv_action == YAC_ACTION_NONE)) {
+          yac_cupdate(field_ids[i][0]);
+          recv_info = YAC_ACTION_NONE;
+        } else {
+          yac_cget(
+            field_ids[i][0], collection_size, recv_field_collection_data,
+            &recv_info, &ierr);
+        }
+      } else if (is_source_timestep && is_target_timestep) {
+        yac_cget_action(field_ids[i][1], &send_action);
+        yac_cget_action(field_ids[i][0], &recv_action);
+        yac_cexchange(
+          field_ids[i][1], field_ids[i][0], collection_size,
+          send_field_collection_data, recv_field_collection_data,
+          &send_info, &recv_info, &ierr);
+      }
+
+      if (ierr != 0) PUT_ERR("ERROR in ierr");
+      if (is_source_timestep) {
+        if (send_info != ref_send_info[i][put_idx])
+          PUT_ERR("ERROR in send_info");
+        if (send_action != ref_send_info[i][put_idx])
+          PUT_ERR("ERROR in send_action");
+      }
+      if (is_target_timestep) {
+        if (recv_info != ref_recv_info[get_idx])
+          PUT_ERR("ERROR in recv_info");
+        if (recv_action != ref_recv_info[get_idx])
+          PUT_ERR("ERROR in recv_action");
+        for (int j = 0; j < 9; ++j)
+          if (fabs(recv_field_data[j] -
+                   ref_recv_field[i][get_idx][rank][j]) > 1e-9)
+            PUT_ERR("ERROR in recv_field_data");
+      }
     }
 
     if (is_source_timestep) ++put_idx;
