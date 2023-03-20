@@ -96,6 +96,34 @@ int main (void) {
     }
   }
 
+  {
+    struct bounding_circle a =
+      {.base_vector = {0.0,0.0,1.0},
+       .inc_angle   = SIN_COS_M_PI,
+       .sq_crd      = DBL_MAX};
+    struct bounding_circle b =
+      {.base_vector = {0.0,0.0,-1.0},
+       .inc_angle   = SIN_COS_M_PI,
+       .sq_crd      = DBL_MAX};
+
+    if (!yac_extents_overlap(&a, &b))
+      PUT_ERR("error in yac_extents_overlap\n");
+  }
+
+  {
+    struct bounding_circle a =
+      {.base_vector = {0.0,0.0,1.0},
+       .inc_angle   = SIN_COS_M_PI,
+       .sq_crd      = DBL_MAX};
+    struct bounding_circle b =
+      {.base_vector = {0.0,0.0,-1.0},
+       .inc_angle   = SIN_COS_M_PI,
+       .sq_crd      = DBL_MAX};
+    sub_angles(SIN_COS_M_PI, SIN_COS_LOW_TOL, &b.inc_angle);
+
+    if (!yac_extents_overlap(&a, &b))
+      PUT_ERR("error in yac_extents_overlap\n");
+  }
   return TEST_EXIT_CODE;
 }
 
