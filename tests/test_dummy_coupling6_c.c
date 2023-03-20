@@ -66,7 +66,11 @@ int main (void) {
 
   switch(rank) {
     case(0):
-      yac_cinit_dummy();
+      MPI_Comm yac_comm;
+      const char* group_name = "yac";
+      yac_cmpi_handshake(MPI_COMM_WORLD, 1, &group_name, &yac_comm);
+      yac_cinit_comm_dummy(yac_comm);
+      MPI_Comm_free(&yac_comm);
       break;
     case(1):
       run_comp_a();

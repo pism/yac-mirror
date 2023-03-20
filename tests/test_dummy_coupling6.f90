@@ -68,6 +68,9 @@ PROGRAM main
   REAL(wp), PARAMETER :: YAC_RAD = 0.017453292519943295769_wp
   INTEGER :: rank, ierror
 
+  INTEGER :: group_comms(1)
+  CHARACTER(len=YAC_MAX_CHARLEN) :: group_names(1)
+
   ! ===================================================================
 
   CALL MPI_Init(ierror)
@@ -78,7 +81,10 @@ PROGRAM main
 
   SELECT CASE (rank)
     CASE (0)
-      CALL yac_finit_dummy()
+      group_names(1) = 'yac'
+      CALL yac_fmpi_handshake(MPI_COMM_WORLD, group_names, group_comms)
+      CALL yac_finit_comm_dummy(group_comms(1))
+      CALL MPI_Comm_free(group_comms(1), ierror)
     CASE (1)
       CALL run_comp_a()
     CASE (2)
