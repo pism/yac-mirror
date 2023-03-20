@@ -180,6 +180,12 @@ int main(void) {
           //----------------------------------------
           // test some field_id based query routines
           //----------------------------------------
+          if (field_id != yac_cget_field_id(comp_name, grid_name, field_name))
+            PUT_ERR("ERROR in yac_cget_field_id");
+          if (field_id_instance !=
+              yac_cget_field_id_instance(
+                yac_id, comp_name, grid_name, field_name))
+            PUT_ERR("ERROR in yac_cget_field_id_instance");
           if (strcmp(comp_name, yac_cget_component_name_from_field_id(field_id)))
             PUT_ERR("ERROR in yac_cget_component_name_from_field_id");
           if (strcmp(comp_name,

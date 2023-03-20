@@ -175,6 +175,8 @@ PROGRAM test_query_routines
           !----------------------------------------
           ! test some field_id based query routines
           !----------------------------------------
+          CALL test(field_id == yac_fget_field_id(comp_name, grid_name, field_name))
+          CALL test(field_id_instance == yac_fget_field_id(yac_id, comp_name, grid_name, field_name))
           CALL test(comp_name == yac_fget_component_name(field_id))
           CALL test(comp_name == yac_fget_component_name(field_id_instance))
           CALL test(grid_name == yac_fget_grid_name(field_id))
