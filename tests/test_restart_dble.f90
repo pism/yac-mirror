@@ -173,6 +173,17 @@ CONTAINS
 
     CHARACTER (LEN=:), ALLOCATABLE :: config
 
+    INTERFACE
+      SUBROUTINE generate_icon_grid(comm_rank, comm_size)
+        INTEGER, INTENT(IN) :: comm_rank
+        INTEGER, INTENT(IN) :: comm_size
+      END SUBROUTINE generate_icon_grid
+      SUBROUTINE generate_cube_grid(comm_rank, comm_size)
+        INTEGER, INTENT(IN) :: comm_rank
+        INTEGER, INTENT(IN) :: comm_size
+      END SUBROUTINE generate_cube_grid
+    END INTERFACE
+
     CALL yac_finit()
     CALL MPI_Comm_rank(MPI_COMM_WORLD, global_rank, ierror)
     CALL MPI_Comm_size(MPI_COMM_WORLD, global_size, ierror)
