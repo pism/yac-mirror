@@ -2242,6 +2242,11 @@ subroutine yac_fput_dble ( field_id,        &
   call yac_fcheck_field_dimensions(           &
     field_id, collection_size, nbr_pointsets, &
     (/(nbr_hor_points,i=1,nbr_pointsets)/) )
+  if (.not. is_contiguous(send_field)) then
+     call yac_abort_message (                                &
+       "ERROR(yac_fput_dble): send_field is not contiguous", &
+       __FILE__, __LINE__ )
+  end if
 
   call yac_cput__c ( field_id,         &
                      collection_size,  &
@@ -2307,6 +2312,11 @@ subroutine yac_fput_dble_ptr ( field_id,        &
 
   do i = 1, collection_size
     do j = 1, nbr_pointsets
+      if (.not. is_contiguous(send_field(j, i)%p)) then
+        call yac_abort_message (                                    &
+          "ERROR(yac_fput_dble_ptr): send_field is not contiguous", &
+          __FILE__, __LINE__ )
+      end if
       send_field_(j, i) = c_loc(send_field(j, i)%p(1))
     end do
   end do
@@ -2367,6 +2377,11 @@ subroutine yac_fput_single_pointset_dble ( field_id,        &
 
   call yac_fcheck_field_dimensions( &
     field_id, collection_size, 1, (/nbr_hor_points/) )
+  if (.not. is_contiguous(send_field)) then
+    call yac_abort_message (                      &
+      "ERROR(yac_fput_single_pointset_dble): " // &
+      "send_field is not contiguous", __FILE__, __LINE__ )
+  end if
 
   call yac_cput__c ( field_id,        &
                      collection_size, &
@@ -2496,6 +2511,11 @@ subroutine yac_fget_dble ( field_id,        &
 
   call yac_fcheck_field_dimensions( &
     field_id, collection_size, 1, (/nbr_hor_points/) )
+  if (.not. is_contiguous(recv_field)) then
+    call yac_abort_message (                                &
+      "ERROR(yac_fget_dble): recv_field is not contiguous", &
+      __FILE__, __LINE__ )
+  end if
 
   call yac_cget__c ( field_id,        &
                      collection_size, &
@@ -2550,6 +2570,11 @@ subroutine yac_fget_dble_ptr ( field_id,        &
 
   do i = 1, collection_size
     recv_field_(i) = c_loc(recv_field(i)%p(1))
+    if (.not. is_contiguous(recv_field(i)%p)) then
+      call yac_abort_message (                                    &
+        "ERROR(yac_fget_dble_ptr): recv_field is not contiguous", &
+        __FILE__, __LINE__ )
+    end if
   end do
 
   call yac_cget_c ( field_id,        &
@@ -2834,8 +2859,18 @@ subroutine yac_fexchange_dble ( send_field_id,       &
   call yac_fcheck_field_dimensions( &
     send_field_id, collection_size, send_nbr_pointsets, &
     (/(send_nbr_hor_points,i=1,send_nbr_pointsets)/) )
+  if (.not. is_contiguous(send_field)) then
+    call yac_abort_message (                                     &
+      "ERROR(yac_fexchange_dble): send_field is not contiguous", &
+      __FILE__, __LINE__ )
+  end if
   call yac_fcheck_field_dimensions( &
     recv_field_id, collection_size, 1, (/recv_nbr_hor_points/) )
+  if (.not. is_contiguous(recv_field)) then
+    call yac_abort_message (                                     &
+      "ERROR(yac_fexchange_dble): recv_field is not contiguous", &
+      __FILE__, __LINE__ )
+  end if
 
   call yac_cexchange__c ( send_field_id,   &
                           recv_field_id,   &
@@ -2925,10 +2960,20 @@ subroutine yac_fexchange_dble_ptr ( send_field_id,      &
   do i = 1, collection_size
     do j = 1, send_nbr_pointsets
       send_field_(j, i) = c_loc(send_field(j, i)%p(1))
+      if (.not. is_contiguous(send_field(j, i)%p)) then
+        call yac_abort_message (                                         &
+          "ERROR(yac_fexchange_dble_ptr): send_field is not contiguous", &
+          __FILE__, __LINE__ )
+      end if
     end do
   end do
   do i = 1, collection_size
     recv_field_(i) = c_loc(recv_field(i)%p(1))
+    if (.not. is_contiguous(recv_field(i)%p)) then
+      call yac_abort_message (                                         &
+        "ERROR(yac_fexchange_dble_ptr): recv_field is not contiguous", &
+        __FILE__, __LINE__ )
+    end if
   end do
 
   call yac_cexchange_ptr__c ( send_field_id,   &
@@ -3012,8 +3057,18 @@ subroutine yac_fexchange_single_pointset_dble ( send_field_id,       &
 
   call yac_fcheck_field_dimensions( &
     send_field_id, collection_size, 1, (/send_nbr_hor_points/) )
+  if (.not. is_contiguous(send_field)) then
+    call yac_abort_message (                           &
+      "ERROR(yac_fexchange_single_pointset_dble): " // &
+      "send_field is not contiguous", __FILE__, __LINE__ )
+  end if
   call yac_fcheck_field_dimensions( &
     recv_field_id, collection_size, 1, (/recv_nbr_hor_points/) )
+  if (.not. is_contiguous(recv_field)) then
+    call yac_abort_message (                           &
+      "ERROR(yac_fexchange_single_pointset_dble): " // &
+      "recv_field is not contiguous", __FILE__, __LINE__ )
+  end if
 
   call yac_cexchange__c ( send_field_id,   &
                           recv_field_id,   &
