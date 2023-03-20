@@ -320,6 +320,11 @@ int main(void) {
           if (idx != ref_nbr_grids) PUT_ERR("ERROR in yac_cget_grid_names_instance");
         }
 
+        if (yac_cget_comp_nbr_grids(ref_comp_name) != 0)
+          PUT_ERR("ERROR in yac_cget_comp_nbr_grids");
+        if (yac_cget_comp_nbr_grids_instance(yac_id, ref_comp_name) != 0)
+          PUT_ERR("ERROR in yac_cget_comp_nbr_grids_instance");
+
       } else {
 
         char ref_comp_meta_data[64], ref_comp_meta_data_instance[64];
@@ -349,6 +354,12 @@ int main(void) {
             if (idx != ref_nbr_grids)
               PUT_ERR("ERROR in yac_cget_grid_names_instance");
           }
+
+          if (yac_cget_comp_nbr_grids(ref_comp_name) != 0)
+            PUT_ERR("ERROR in yac_cget_comp_nbr_grids");
+          if (yac_cget_comp_nbr_grids_instance(yac_id, ref_comp_name) != 0)
+            PUT_ERR("ERROR in yac_cget_comp_nbr_grids_instance");
+
         } else {
 
           // grid_*_0 is not registered in the coupling configuration
@@ -402,6 +413,11 @@ int main(void) {
               if (!strcmp(ref_grid_names[2], grid_names_instance[idx])) break;
             if (idx != ref_nbr_grids)
               PUT_ERR("ERROR in yac_cget_grid_names_instance");
+
+            if (yac_cget_comp_nbr_grids(ref_comp_name) != 0)
+              PUT_ERR("ERROR in yac_cget_comp_nbr_grids");
+            if (yac_cget_comp_nbr_grids_instance(yac_id, ref_comp_name) != 0)
+              PUT_ERR("ERROR in yac_cget_comp_nbr_grids_instance");
 
           } else {
 
@@ -474,6 +490,18 @@ int main(void) {
                     yac_id, ref_comp_name, ref_grid_names[2],
                     ref_field_names[1])))
               PUT_ERR("ERROR in yac_cget_field_metadata_instance");
+
+            if (yac_cget_comp_nbr_grids(ref_comp_name) != 1)
+              PUT_ERR("ERROR in yac_cget_comp_nbr_grids");
+            if (yac_cget_comp_nbr_grids_instance(yac_id, ref_comp_name) != 1)
+              PUT_ERR("ERROR in yac_cget_comp_nbr_grids_instance");
+            char const * comp_grid_name;
+            yac_cget_comp_grid_names(ref_comp_name, 1, &comp_grid_name);
+            if (strcmp(comp_grid_name, ref_grid_names[2]))
+              PUT_ERR("ERROR in yac_cget_comp_grid_names");
+            yac_cget_comp_grid_names_instance(yac_id, ref_comp_name, 1, &comp_grid_name);
+            if (strcmp(comp_grid_name, ref_grid_names[2]))
+              PUT_ERR("ERROR in yac_cget_comp_grid_names_instance");
           }
         }
       }

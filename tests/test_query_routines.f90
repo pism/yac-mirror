@@ -67,6 +67,7 @@ PROGRAM test_query_routines
   TYPE(yac_string), ALLOCATABLE :: comp_names(:), comp_names_instance(:)
   TYPE(yac_string), ALLOCATABLE :: grid_names(:), grid_names_instance(:)
   TYPE(yac_string), ALLOCATABLE :: field_names(:), field_names_instance(:)
+  TYPE(yac_string), ALLOCATABLE :: comp_grid_names(:)
 
   CALL start_test("test_query_routines")
 
@@ -288,6 +289,11 @@ PROGRAM test_query_routines
           CALL test(idx == 0)
         END DO
 
+        comp_grid_names = yac_fget_comp_grid_names(ref_comp_name)
+        CALL test(SIZE(comp_grid_names) == 0)
+        comp_grid_names = yac_fget_comp_grid_names(yac_id, ref_comp_name)
+        CALL test(SIZE(comp_grid_names) == 0)
+
       ELSE
 
         ! the component has meta data on this rank
@@ -311,6 +317,11 @@ PROGRAM test_query_routines
             END DO
             CALL test(idx == 0)
           END DO
+
+          comp_grid_names = yac_fget_comp_grid_names(ref_comp_name)
+          CALL test(SIZE(comp_grid_names) == 0)
+          comp_grid_names = yac_fget_comp_grid_names(yac_id, ref_comp_name)
+          CALL test(SIZE(comp_grid_names) == 0)
         ELSE
 
           ! grid_*_0 is not registered in the coupling configuration
@@ -360,6 +371,11 @@ PROGRAM test_query_routines
             END DO
             CALL test(idx == 0)
 
+            comp_grid_names = yac_fget_comp_grid_names(ref_comp_name)
+            CALL test(SIZE(comp_grid_names) == 0)
+            comp_grid_names = yac_fget_comp_grid_names(yac_id, ref_comp_name)
+            CALL test(SIZE(comp_grid_names) == 0)
+
           ELSE
 
             ! grid_*_2 is registered in the coupling configuration, has
@@ -402,6 +418,13 @@ PROGRAM test_query_routines
             CALL test(yac_ffield_has_metadata(yac_id, ref_comp_name, ref_grid_names(3), ref_field_names(2)))
             CALL test(yac_fget_field_metadata(ref_comp_name, ref_grid_names(3), ref_field_names(2)) == TRIM(ref_field_names(2)) // " METADATA_F")
             CALL test(yac_fget_field_metadata(yac_id, ref_comp_name, ref_grid_names(3), ref_field_names(2)) == TRIM(ref_field_names(2)) // " METADATA_F_instance")
+
+            comp_grid_names = yac_fget_comp_grid_names(ref_comp_name)
+            CALL test(SIZE(comp_grid_names) == 1)
+            CALL test(comp_grid_names(1)%string == ref_grid_names(3))
+            comp_grid_names = yac_fget_comp_grid_names(yac_id, ref_comp_name)
+            CALL test(SIZE(comp_grid_names) == 1)
+            CALL test(comp_grid_names(1)%string == ref_grid_names(3))
           END IF
         END IF
       END IF
