@@ -1,0 +1,23 @@
+{
+  "start_date": "2000-01-01T00:00:00",
+  "end_date": "2000-01-01T00:00:12",
+  "calendar": "proleptic-gregorian",
+  "timestep_unit": "ISO_format",
+  "coupling": [
+    {
+      "src_component": "comp_A",
+      "tgt_component": "comp_B",
+      "src_grid": "grid_A",
+      "tgt_grid": "grid_B",
+      "field": "A_to_B",
+      "coupling_period": "PT01.000S",
+      "time_reduction": "none",
+      "src_lag": 0,
+      "tgt_lag": 0,
+      "mapping_side": "source",
+      "interpolation": [
+        "nnn"
+      ]
+    }
+  ]
+}

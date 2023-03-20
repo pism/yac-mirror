@@ -899,7 +899,7 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         coupling_test3_default.yaml
         coupling_test4.yaml
         coupling_test5.yaml
-        coupling_test6.yaml
+        coupling_test6.json
         coupling_test6_local.yaml
         cube_10x10.csv
         instance_test_1_1.yaml

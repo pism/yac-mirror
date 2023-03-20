@@ -152,7 +152,7 @@ CONTAINS
     ! initialise YAC default instance
     CALL yac_finit()
     CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
-    CALL yac_fread_config_yaml('coupling_test6.yaml')
+    CALL yac_fread_config_json('coupling_test6.json')
 
     ! define local component
     CALL yac_fdef_comp('comp_A', comp_id)
@@ -247,7 +247,7 @@ CONTAINS
     ! initialise YAC default instance
     CALL yac_finit(default_instance_id)
     CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
-    CALL yac_fread_config_yaml(default_instance_id, 'coupling_test6.yaml')
+    CALL yac_fread_config_json(default_instance_id, 'coupling_test6.json')
 
     ! define local component
     CALL yac_fdef_comp(default_instance_id, 'comp_B', comp_id)

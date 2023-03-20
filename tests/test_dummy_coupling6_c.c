@@ -93,7 +93,7 @@ static void run_comp_a() {
   // initialise YAC default instance
   yac_cinit();
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
-  yac_cread_config_yaml("coupling_test6.yaml");
+  yac_cread_config_json("coupling_test6.json");
 
   // define local component
   int comp_id;
@@ -177,8 +177,8 @@ static void run_comp_b() {
   int default_instance_id;
   yac_cinit_instance(&default_instance_id);
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
-  yac_cread_config_yaml_instance(
-    default_instance_id, "coupling_test6.yaml");
+  yac_cread_config_json_instance(
+    default_instance_id, "coupling_test6.json");
 
   // define local component
   int comp_id;
