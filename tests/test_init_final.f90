@@ -47,8 +47,7 @@
 program test_init_finalize
 
   use utest
-  use mo_yac_finterface, only : yac_finit, &
-                                yac_ffinalize, YAC_MAX_CHARLEN
+  use mo_yac_finterface
 #ifdef VERBOSE
   use mpi
 #endif

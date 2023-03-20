@@ -48,7 +48,7 @@
 program test_def_comps
 
   use utest
-  use mo_yac_finterface, only : yac_fdef_comps, YAC_MAX_CHARLEN
+  use mo_yac_finterface
   implicit none
 
   integer :: comp_ids(2)

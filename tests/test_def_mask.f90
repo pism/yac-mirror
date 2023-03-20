@@ -48,10 +48,7 @@
 program test_def_points
 
   use utest
-  use mo_yac_finterface, only : yac_fdef_comp, &
-                                yac_fdef_grid, &
-                                yac_fdef_mask, &
-                                YAC_LOCATION_CELL
+  use mo_yac_finterface
 
   implicit none
 

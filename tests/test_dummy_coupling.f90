@@ -112,13 +112,10 @@ END MODULE MOD_NAME
 
 PROGRAM dummy_coupling
 
-  USE utest
-
   USE mpi
-
-  USE mo_yac_finterface, ONLY: yac_finit, yac_ffinalize
-
   USE MOD_NAME
+  USE mo_yac_finterface
+  USE utest
 
   IMPLICIT NONE
 
@@ -749,9 +746,7 @@ END SUBROUTINE dummy_ocean
 SUBROUTINE dummy_io ( )
 
   USE mpi
-
-  USE mo_yac_finterface, ONLY: yac_fget_comp_comm
-
+  USE mo_yac_finterface
   USE MOD_NAME
 
   IMPLICIT NONE

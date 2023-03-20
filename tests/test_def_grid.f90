@@ -48,8 +48,7 @@
 program test_def_grid
 
   use utest
-  use mo_yac_finterface, only : yac_fdef_comp, &
-                                yac_fdef_grid
+  use mo_yac_finterface
 
   implicit none
 
