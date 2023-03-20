@@ -36,18 +36,7 @@
 PROGRAM dummy_atmosphere
 
   USE mpi
-
-  USE mo_yac_finterface, ONLY: yac_finit, yac_fdef_comp, yac_fget_comp_comm, &
-       &                       yac_fdef_grid, yac_fdef_points,               &
-       &                       yac_fset_global_index, yac_fset_core_mask,    &
-       &                       yac_fset_mask, yac_fdef_field, yac_fenddef,   &
-       &                       yac_ffinalize, yac_fput, yac_fget,            &
-       &                       yac_fget_field_timestep,                      &
-       &                       yac_fget_field_name,                          &
-       &                       yac_abort_message, YAC_LOCATION_CELL,         &
-       &                       yac_fget_version, YAC_TIME_UNIT_SECOND,       &
-       &                       yac_fget_field_role
-
+  USE mo_yac_finterface
 
   IMPLICIT NONE
 

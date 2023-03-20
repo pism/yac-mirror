@@ -36,15 +36,7 @@
 PROGRAM dummy_io
 
   USE mpi
-
-  USE mo_yac_finterface, ONLY: yac_finit, yac_fget_comp_comm,      &
-       &                       yac_fdef_grid, yac_fdef_points,     &
-       &                       yac_fset_global_index,              &
-       &                       yac_fset_core_mask,                 &
-       &                       yac_fset_mask, yac_fdef_field,      &
-       &                       yac_fenddef, yac_ffinalize,         &
-       &                       YAC_LOCATION_CELL,                  &
-       &                       YAC_TIME_UNIT_SECOND
+  USE mo_yac_finterface
 
   IMPLICIT NONE
 
