@@ -53,7 +53,10 @@
 !! This example simulates a whole model setup with three components (ocean,
 !! atmosphere, io). It uses one process for each component.
 
-!> \example test_dummy_coupling3.f90
+!> \example test_dummy_coupling3_dble.f90
+!! Fortran version of \ref test_dummy_coupling3_c.c
+
+!> \example test_dummy_coupling3_real.f90
 !! Fortran version of \ref test_dummy_coupling3_c.c
 
 !> \example test_dummy_coupling5.f90
