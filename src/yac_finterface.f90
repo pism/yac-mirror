@@ -5603,6 +5603,7 @@ subroutine yac_fadd_interp_stack_config_user_file(interp_stack_config_id, &
      filename, src_grid_name, tgt_grid_name, io_proc_step)
 
   use mo_yac_finterface, dummy => yac_fadd_interp_stack_config_user_file
+  use, intrinsic :: iso_c_binding, only : c_null_char
 
   implicit none
 
@@ -5630,9 +5631,12 @@ subroutine yac_fadd_interp_stack_config_user_file(interp_stack_config_id, &
   character (len=*), intent(in) :: tgt_grid_name
   integer, intent(in)           :: io_proc_step
 
-  call yac_cadd_interp_stack_config_user_file_c(          &
-         interp_stack_config_id, filename, src_grid_name, &
-         tgt_grid_name, io_proc_step)
+  call yac_cadd_interp_stack_config_user_file_c( &
+         interp_stack_config_id,                 &
+         TRIM(filename) // c_null_char,          &
+         TRIM(src_grid_name) // c_null_char,     &
+         TRIM(tgt_grid_name) // c_null_char,     &
+         io_proc_step)
 
 end subroutine yac_fadd_interp_stack_config_user_file
 
