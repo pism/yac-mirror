@@ -2530,8 +2530,8 @@ void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id) {
 }
 
 void yac_cadd_interp_stack_config_user_file(
-  int interp_stack_config_id, char * filename, char * src_grid_name,
-  char * tgt_grid_name, int io_proc_step) {
+  int interp_stack_config_id, char const * filename, char const * src_grid_name,
+  char const * tgt_grid_name, int io_proc_step) {
 
   struct yac_interp_stack_config * interp_stack_config =
     yac_unique_id_to_pointer(
@@ -2553,7 +2553,8 @@ void yac_cadd_interp_stack_config_fixed(
 }
 
 void yac_cadd_interp_stack_config_check(
-  int interp_stack_config_id, char * constructor_key, char * do_search_key) {
+  int interp_stack_config_id, char const * constructor_key,
+  char const * do_search_key) {
 
   struct yac_interp_stack_config * interp_stack_config =
     yac_unique_id_to_pointer(
@@ -2574,7 +2575,7 @@ void yac_cadd_interp_stack_config_creep(
 }
 
 void yac_cadd_interp_stack_config_user_callback(
-  int interp_stack_config_id, char * func_compute_weights_key) {
+  int interp_stack_config_id, char const * func_compute_weights_key) {
 
   struct yac_interp_stack_config * interp_stack_config =
     yac_unique_id_to_pointer(

@@ -1700,8 +1700,8 @@ void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id);
      @param[in] io_proc_step           stride between process ranks that do I/O
 */
 void yac_cadd_interp_stack_config_user_file(
-  int interp_stack_config_id, char * filename, char * src_grid_name,
-  char * tgt_grid_name, int io_proc_step);
+  int interp_stack_config_id, char const * filename, char const * src_grid_name,
+  char const * tgt_grid_name, int io_proc_step);
 
 /** adds fixed interpolation to the buttom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
@@ -1720,7 +1720,8 @@ void yac_cadd_interp_stack_config_fixed(
                                        for a do_search callback routine
 */
 void yac_cadd_interp_stack_config_check(
-  int interp_stack_config_id, char * constructor_key, char * do_search_key);
+  int interp_stack_config_id, char const * constructor_key,
+  char const * do_search_key);
 
 /** adds creep interpolation to the buttom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
@@ -1736,7 +1737,7 @@ void yac_cadd_interp_stack_config_creep(
                                          for a compute_weights callback routine
 */
 void yac_cadd_interp_stack_config_user_callback(
-  int interp_stack_config_id, char * func_compute_weights_key);
+  int interp_stack_config_id, char const * func_compute_weights_key);
 
 /** method signature for weight compuation function used by
     \ref interp_method_callback
