@@ -149,6 +149,7 @@ check_PROGRAMS +=                        \
         test_redirstdout.x               \
         test_redirstdout_c.x             \
         test_restart2.x                  \
+        test_dynamic_config_c.x          \
         test_dynamic_config.x            \
         test_query_routines_c.x          \
         test_query_routines.x
@@ -564,6 +565,8 @@ test_version_x_SOURCES = test_version.f90
 
 test_abort_x_LDADD = $(FCLDADD)
 test_abort_x_SOURCES = test_abort.f90
+
+test_dynamic_config_c_x_SOURCES = test_dynamic_config_c.c tests.c test_common.c test_common.h
 
 test_dynamic_config_x_LDADD = $(FCLDADD)
 test_dynamic_config_x_SOURCES = test_dynamic_config.f90
