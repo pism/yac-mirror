@@ -6,7 +6,7 @@ For a module reference see @ref yac.
 
 This package provides python bindings for the YAC coupler.  They are
 generated using cython and can be enabled with the
-`--enable-python-bindings` configure flag.  This enables the configure checks, the
+`--enable-python-bindings` configure flag. This enables the configure checks, the
 compilation of the python extension module (.so file) and the
 corresponding tests.
 Hard dependencies for the python bindings are the packages

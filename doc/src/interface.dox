@@ -878,7 +878,7 @@
       be provied about the connectivity, i.e. which vertices have to be taken
       to form a particular cell.
 
-      For an unstructed grid, this connectivity has to be provided explicitly.
+      For an unstructed grid this connectivity has to be provided explicitly.
       Other grid types are also supported.
   <tr>
     <td style="vertical-align:top;width:33%">

@@ -5,7 +5,7 @@
 \section intro Introduction
 
 Individual \ref interp_methods "interpolation methods" may have
-limitations that prevents them from interpolating all required
+limitations that prevent them from interpolating all required
 target field values. A typical solution is the definition of a
 fallback solution that tries to handle these remaining points.
 
@@ -15,7 +15,7 @@ stack is comprised of a list of one or more
 \ref interp_methods "interpolation methods". To compute an
 interpolation, all required target field points are passed to the
 first method in a stack. This will try to generate interpolations
-for all target field points. The ones for which the memthod
+for all target field points. The ones for which the method
 failed are passed to the next method in the stack. This is done
 until the end of the stack is reached.
 
@@ -25,6 +25,13 @@ position in the stack as long as the respective
 \ref interp_methods "methods" are compatible with available source
 and target field data. This allows for a very flexible definition
 of an interpolation.
+
+The \ref interp_method_fixed will assign a fixed value to all remaining
+target points in a stack. It can be used for example to mark target points,
+which could not be interpolated by the other methods in the stack.
+Since \ref interp_method_fixed will always successfully process all
+remaining target point, it does not make sense the other
+\ref interp_methods "interpolation methods" afterwards in the stack.
 
 \section examples Example interpolation stacks
 
@@ -119,9 +126,9 @@ interpolation:
 A interpolation stack for conservative interpolation. It first tries to
 interpolate using a second order conservative method. It uses a bigger
 stencil, which can fail at the edges of grids or masks. As a backup
-a first order conservative method is used. It is more robust the 2nd order.
-It is followed by a n-nearest neighbor method for all remaining cells. The
-fixed method is not required as nnn will already fill all remaining data
+a first order conservative method is used. It is more robust than the 2nd
+order. It is followed by a n-nearest neighbor method for all remaining cells.
+The fixed method is not required as nnn will already fill all remaining data
 points. It is for safety in case the nnn fails for some reason.
 
 \subsubsection yaml_conservative_2nd_1st YAML

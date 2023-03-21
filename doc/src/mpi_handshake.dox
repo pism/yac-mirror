@@ -51,7 +51,7 @@ void yac_cmpi_handshake(
 - `group_comms`
   - array of generated communicators
 
-For each entry in `group_names`, this algorithm will generate a new
+For each entry in `group_names` this algorithm will generate a new
 communicator that contains all processes in `comm` that provided the
 same name to this algorithm and store it at the respective position
 in `group_comms`.

@@ -103,17 +103,17 @@ source cells. Based on the overlap areas between the source and
 target grid cell the flux values for the target field will be
 computed.
 
-A first order (based on
-[Jones, P.W. 1999 Monthly Weather Review, 127, 2204-2210](https://doi.org/10.1175/1520-0493(1999)127%3C2204:FASOCR%3E2.0.CO;2))
-and a second order (based on
-[Conservative interpolation between general spherical meshes](https://doi.org/10.5194/gmd-10-425-2017))
+A first order following
+[Jones (1999)](https://doi.org/10.1175/1520-0493(1999)127%3C2204:FASOCR%3E2.0.CO;2)
+and a second order following
+[Kritsikis et al. (2017)](https://doi.org/10.5194/gmd-10-425-2017)
 are supported.
 
 When computing the intersection areas between source and target cells,
 YAC differentiates between edges defined on great circles and latitude
 circles. This is especially important for cells from regular grids that
 are located close to the poles. Therefore, in contrast to other
-software that also implement this interpolation method, YAC does not
+software that also provides this interpolation method, YAC does not
 require the usage of coordinate transformations close to the poles.
 
 \image html cell_out_cube_coarse_with_icon_fine.png "Source Field"
@@ -135,7 +135,7 @@ require the usage of coordinate transformations close to the poles.
     In contrast to first order conservative, this option generates a much
     bigger stencil. In order to do that, a gradient of the source field is
     computed for each source cell based on its neighbouring cells. If the
-    gradient computation fail, a zero-gradient will be used for the respective
+    gradient computation fails, a zero-gradient will be used for the respective
     source cell, which is basically a fallback to first order conservative
     interpolation.
 
@@ -173,7 +173,7 @@ require the usage of coordinate transformations close to the poles.
 
   - destarea
 
-    The target cell area is used to normalised the target field value.
+    The target cell area is used to normalise the target field value.
 
     This option might generate unreasonable flux values but it ensures
     local conservation of the source flux.
@@ -266,7 +266,7 @@ interpolation:
 
 The Hybrid cubic spherical Bernstein-Bézier (short: HCSBB) patch
 interpolation method is based on
-[Alfeld, P. et al. “Bernstein-Bézier polynomials on spheres and sphere-like surfaces.” Comput. Aided Geom. Des. 13 (1996): 333-349.](https://doi.org/10.1016/0167-8396(95)00030-5).
+[Alfeld, P. et al. (1996)](https://doi.org/10.1016/0167-8396(95)00030-5).
 It is implemented for source fields defined on grid cell or corner points.
 
 The interpolation method first triangulates the source grid. Then the
@@ -278,7 +278,7 @@ interpolation of the target points.
 The resulting target field will always have a contiguous first derivative.
 
 The Patch recovery interpolation method
-([Zienkiewicz, O. and Zhu, J.: The Superconvergent Patch Recovery and a Posteriori Error Estimates. Part 1: The Recovery Technique, Int. J. Numer. Meth. Eng., 33, 1331–1364, 1992.](https://doi.org/10.1016/0168-874X(94)00054-J)),
+([Zienkiewicz, O. et al. (1992)](https://doi.org/10.1016/0168-874X(94)00054-J)),
 which was in included in YAC1 and is implemented in the
 [Earth System Modeling Framework](https://earthsystemmodeling.org/) does
 not guarantee the above mentioned property, which is why we implemented
@@ -371,7 +371,7 @@ interpolation method.
 
     Gaussian filter
 
-    This method has a additional optional scaling parameter.\n
+    This method has an additional optional scaling parameter.\n
     Through empirical tests a good default value has be determined.
     (default: `gauss_scale: YAC_DEFAULT_GAUSS_SCALE`)
 
@@ -690,7 +690,7 @@ weight at runtime and provide them to YAC to be used for the coupling.
 The interpolation method first searches for matching source cells for all
 target points that have to be interpolated. Afterwards a user provided
 weight computation function (\ref yac_func_compute_weights) is called for all
-of these target points on the processes, which have the required sources
+of these target points on the processes which have the required sources
 cell in their local grid data. The weights returned by this function will
 later be used for the interpolation.
 
