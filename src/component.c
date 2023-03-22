@@ -104,27 +104,6 @@ static unsigned compute_io_proc_step(unsigned comm_size) {
   return ((num_nodes + num_io_procs - 1) / num_io_procs) * num_procs_per_node;
 }
 
-static int get_max_num_comps() {
-
-  void *attr;
-  int flag;
-  yac_mpi_call(MPI_Comm_get_attr(MPI_COMM_WORLD, MPI_TAG_UB, &attr, &flag),
-              MPI_COMM_WORLD);
-  YAC_ASSERT(
-    flag, "ERROR(get_max_num_comps): unable to retrieve MPI_TAG_UB value")
-  int mpi_tag_ub_val = *(int *)attr;
-
-  YAC_ASSERT(
-    mpi_tag_ub_val >= 3, "ERROR(get_max_num_comps): MPI_TAG_UB value is < 3")
-
-  int max_num_comps;
-  for (max_num_comps = 2;
-       ((3 << (max_num_comps - 2)) <= mpi_tag_ub_val) &&
-       (max_num_comps < sizeof(int) * 8);
-       ++max_num_comps);
-  return max_num_comps;
-}
-
 static int compare_component_groups(void const * a, void const * b) {
   return strcmp(((struct component_groups const *)a)->name,
                 ((struct component_groups const *)b)->name);
@@ -136,11 +115,6 @@ struct yac_component_config * yac_component_config_new(
 
   size_t num_global_components =
     yac_couple_config_get_num_components(couple_config);
-
-  YAC_ASSERT_F(
-    num_global_components <= (size_t)get_max_num_comps(),
-    "ERROR(yac_component_config_new): too many components \"%zu\"",
-    num_global_components)
 
   struct yac_component_config * comp_config = xmalloc(1 * sizeof(*comp_config));
 
@@ -257,9 +231,9 @@ unsigned yac_component_get_io_proc_step(struct component * comp) {
    return comp->io_proc_step;
 }
 
-static inline int compare_size_t(const void * a, const void * b) {
+static inline int compare_int(const void * a, const void * b) {
 
-  size_t const * a_ = a, * b_ = b;
+  int const * a_ = a, * b_ = b;
 
   return (*a_ > *b_) - (*b_ > *a_);
 }
@@ -268,9 +242,16 @@ MPI_Comm yac_component_config_get_comps_comm(
   struct yac_component_config * comp_config,
   const char ** names, size_t num_names) {
 
+  // if no component name was provided
   if (num_names == 0) return MPI_COMM_NULL;
 
-  size_t * comp_idxs = xmalloc(num_names * sizeof(*comp_idxs));
+  YAC_ASSERT_F(
+    num_names < INT_MAX,
+    "ERROR(yac_component_config_get_comps_comm): too many components (%zu)",
+    num_names);
+
+  // get the index of each component
+  int * comp_idxs = xmalloc(num_names * sizeof(*comp_idxs));
   for (size_t i = 0, comp_idx; i < num_names; ++i) {
     comp_idx = SIZE_MAX;
     for (size_t j = 0;
@@ -280,15 +261,16 @@ MPI_Comm yac_component_config_get_comps_comm(
       comp_idx != SIZE_MAX,
       "ERROR(yac_component_config_get_comps_comm): "
       "invalid component name: \"%s\"", names[i]);
-    comp_idxs[i] = comp_idx;
+    comp_idxs[i] = (int)comp_idx;
   }
 
-  qsort(comp_idxs, num_names, sizeof(*comp_idxs), compare_size_t);
+  // sort and remove duplicated component indices
+  qsort(comp_idxs, num_names, sizeof(*comp_idxs), compare_int);
+  yac_remove_duplicates_int(comp_idxs, &num_names);
 
   MPI_Group comps_group = MPI_GROUP_EMPTY;
-  size_t tag = 0;
   for (size_t i = 0; i < num_names; ++i) {
-    size_t comp_idx = comp_idxs[i];
+    int comp_idx = comp_idxs[i];
     MPI_Group comp_group = comp_config->comp_groups[comp_idx].group;
     MPI_Group union_group;
     yac_mpi_call(
@@ -297,16 +279,63 @@ MPI_Comm yac_component_config_get_comps_comm(
     if (comps_group != MPI_GROUP_EMPTY)
       yac_mpi_call(MPI_Group_free(&comps_group), comp_config->comm);
     comps_group = union_group;
-    tag |= 1 << comp_idx;
   }
-  free(comp_idxs);
 
-  int group_rank;
+  int group_rank, group_size;
   yac_mpi_call(MPI_Group_rank(comps_group, &group_rank), comp_config->comm);
+  yac_mpi_call(MPI_Group_size(comps_group, &group_size), comp_config->comm);
   YAC_ASSERT(
     group_rank != MPI_UNDEFINED,
     "ERROR(yac_component_config_get_comps_comm): "
     "local process not included in any component provided to this routine");
+
+  // get rank (from comp_config->comm) of neighbouring ranks
+  int group_neigh_ranks[3], neigh_ranks[3];
+  group_neigh_ranks[0] = (group_rank + 1) % group_size;
+  group_neigh_ranks[1] = (group_rank + group_size - 1) % group_size;
+  group_neigh_ranks[2] = group_rank;
+  MPI_Group comp_config_group;
+  yac_mpi_call(
+    MPI_Comm_group(comp_config->comm, &comp_config_group), comp_config->comm);
+  yac_mpi_call(
+    MPI_Group_translate_ranks(
+      comps_group, 3, group_neigh_ranks, comp_config_group, neigh_ranks),
+    comp_config->comm);
+  MPI_Group_free(&comp_config_group);
+
+  // exchange number of names with neighbouring processes
+  int num_names_buffer = (int)num_names;
+  int const tag = 0;
+  yac_mpi_call(
+    MPI_Sendrecv_replace(
+      &num_names_buffer, 1, MPI_INT, neigh_ranks[0], tag,
+      neigh_ranks[1], tag, comp_config->comm, MPI_STATUS_IGNORE),
+    comp_config->comm);
+  YAC_ASSERT_F(
+    num_names_buffer == (int)num_names,
+    "ERROR(yac_component_config_get_comps_comm): "
+    "processes do not agree on number of component names "
+    "(rank %d num_names %d != rank %d num_names %zu)",
+    neigh_ranks[1], num_names_buffer, neigh_ranks[2], num_names);
+
+  // exchange component indices with neighbouring processes
+  int * comp_idxs_recv_buffer = xmalloc(num_names * sizeof(*comp_idxs_recv_buffer));
+  yac_mpi_call(
+    MPI_Sendrecv(
+      comp_idxs, (int)num_names, MPI_INT, neigh_ranks[0], tag,
+      comp_idxs_recv_buffer, (int)num_names, MPI_INT, neigh_ranks[1], tag,
+      comp_config->comm, MPI_STATUS_IGNORE), comp_config->comm);
+  for (size_t i = 0; i < num_names; ++i) {
+    YAC_ASSERT_F(
+      comp_idxs[i] == comp_idxs_recv_buffer[i],
+      "ERROR(yac_component_config_get_comps_comm): "
+      "processes do not agree on component indices "
+      "(rank %d comp_idx[%zu] %d != rank %d comp_idx[%zu] %d)",
+      neigh_ranks[1], i, comp_idxs[i],
+      neigh_ranks[2], i, comp_idxs_recv_buffer[i]);
+  }
+  free(comp_idxs_recv_buffer);
+  free(comp_idxs);
 
   MPI_Comm comps_comm;
   yac_mpi_call(
