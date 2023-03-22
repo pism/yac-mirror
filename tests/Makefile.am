@@ -148,17 +148,15 @@ check_PROGRAMS +=                        \
         test_proc_sphere_part_parallel.x \
         test_redirstdout.x               \
         test_redirstdout_c.x             \
-        test_restart2.x                  \
-        test_dynamic_config_c.x          \
-        test_dynamic_config.x            \
-        test_query_routines_c.x          \
-        test_query_routines.x
+        test_restart2.x
 
 if TEST_YAXT_FC
 check_PROGRAMS +=                   \
         test_dummy_coupling6_dble.x \
         test_dummy_coupling6_real.x \
-        test_mpi_handshake.x
+        test_mpi_handshake.x        \
+        test_query_routines_c.x     \
+        test_query_routines.x
 endif
 
 if TEST_NETCDF
@@ -185,12 +183,14 @@ check_PROGRAMS +=                             \
         test_interp_weights_parallel.x        \
         test_interp_method_conserv_parallel.x \
         test_interp_method_callback_parallel.x \
-        test_interp_method_creep_parallel.x
+        test_interp_method_creep_parallel.x    \
+        test_dynamic_config_c.x
 
 if TEST_YAXT_FC
 check_PROGRAMS +=                   \
         test_dummy_coupling3_dble.x \
-        test_dummy_coupling3_real.x
+        test_dummy_coupling3_real.x \
+        test_dynamic_config.x
 endif
 endif
 endif
