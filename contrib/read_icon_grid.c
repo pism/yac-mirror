@@ -439,7 +439,7 @@ void read_icon_grid_information_parallel(
     int * send_count = xcalloc(comm_size, sizeof(*send_count));
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
 
-    for (unsigned i = 0; i < read_num_local_cells; ++i)
+    for (size_t i = 0; i < read_num_local_cells; ++i)
       send_count[
         partition_idx_from_element_idx(
           read_local_start_cell + i, ncells, comm_size)]++;
@@ -492,7 +492,7 @@ void read_icon_grid_information_parallel(
     int * send_count = xcalloc(comm_size, sizeof(*send_count));
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
 
-    for (unsigned i = 0; i < read_num_local_vertices; ++i)
+    for (size_t i = 0; i < read_num_local_vertices; ++i)
       send_count[
         partition_idx_from_element_idx(
           read_local_start_vertex + i, nvertices, comm_size)]++;
@@ -534,12 +534,12 @@ void read_icon_grid_information_parallel(
   }
 
   // determine required vertices for core cells
-  unsigned num_core_vertices = num_local_cells * 3;
+  size_t num_core_vertices = num_local_cells * 3;
   int * core_vertices = xmalloc(num_core_vertices * sizeof(*core_vertices));
   {
     memcpy(core_vertices, dist_vertex_of_cell,
            num_core_vertices * sizeof(*core_vertices));
-    yac_quicksort_index(core_vertices, (size_t)num_core_vertices, NULL);
+    yac_quicksort_index(core_vertices, num_core_vertices, NULL);
     yac_remove_duplicates_int(core_vertices, &num_core_vertices);
     core_vertices =
       xrealloc(core_vertices, num_core_vertices * sizeof(*core_vertices));
@@ -554,7 +554,7 @@ void read_icon_grid_information_parallel(
     int * send_count = xcalloc(comm_size, sizeof(*send_count));
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
 
-    for (unsigned i = 0; i < num_core_vertices; ++i)
+    for (size_t i = 0; i < num_core_vertices; ++i)
       send_count[((unsigned long)(core_vertices[i]) *
                   (unsigned long)comm_size + (unsigned long)comm_size - 1) /
                  (unsigned long)nvertices]++;
@@ -619,12 +619,12 @@ void read_icon_grid_information_parallel(
 
   // determine halo cells
   int * halo_cells;
-  unsigned num_halo_cells = 0;
+  size_t num_halo_cells = 0;
   {
     int * tmp_cells = cells_of_vertex_core;
-    unsigned num_tmp_cells = num_core_vertices * 6;
+    size_t num_tmp_cells = num_core_vertices * 6;
 
-    yac_quicksort_index(tmp_cells, (size_t)num_tmp_cells, NULL);
+    yac_quicksort_index(tmp_cells, num_tmp_cells, NULL);
     yac_remove_duplicates_int(tmp_cells, &num_tmp_cells);
 
     if ((num_tmp_cells > 0) && (tmp_cells[0] == -1)) {
@@ -634,7 +634,7 @@ void read_icon_grid_information_parallel(
 
     halo_cells = xmalloc((num_tmp_cells - num_local_cells) * sizeof(*halo_cells));
 
-    unsigned i = 0;
+    size_t i = 0;
     for (; i < num_tmp_cells && tmp_cells[i] < (int)local_start_cell; ++i)
       halo_cells[num_halo_cells++] = tmp_cells[i];
     i += num_local_cells;
@@ -646,7 +646,7 @@ void read_icon_grid_information_parallel(
   }
 
   // determine all vertices and get coordinates of halo cells
-  unsigned num_all_local_vertices = num_halo_cells * 3 + num_core_vertices;
+  size_t num_all_local_vertices = num_halo_cells * 3 + num_core_vertices;
   int * all_cell_to_vertex;
   int * all_local_vertices = xrealloc(core_vertices, num_all_local_vertices *
                                       sizeof(*all_local_vertices));
@@ -660,7 +660,7 @@ void read_icon_grid_information_parallel(
     int * send_count = xcalloc(comm_size, sizeof(*send_count));
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
 
-    for (unsigned i = 0; i < num_halo_cells; ++i)
+    for (size_t i = 0; i < num_halo_cells; ++i)
       send_count[((unsigned long)(halo_cells[i]) *
                   (unsigned long)comm_size + (unsigned long)comm_size - 1) /
                  (unsigned long)ncells]++;
@@ -748,7 +748,7 @@ void read_icon_grid_information_parallel(
     free(send_count);
 
     yac_quicksort_index(
-      all_local_vertices, (size_t)num_all_local_vertices, NULL);
+      all_local_vertices, num_all_local_vertices, NULL);
     yac_remove_duplicates_int(all_local_vertices, &num_all_local_vertices);
   }
 
@@ -763,7 +763,7 @@ void read_icon_grid_information_parallel(
     int * send_count = xcalloc(comm_size, sizeof(*send_count));
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
 
-    for (unsigned i = 0; i < num_all_local_vertices; ++i)
+    for (size_t i = 0; i < num_all_local_vertices; ++i)
       send_count[((unsigned long)(all_local_vertices[i]) *
                   (unsigned long)comm_size + (unsigned long)comm_size - 1) /
                  (unsigned long)nvertices]++;
@@ -828,7 +828,7 @@ void read_icon_grid_information_parallel(
 
   // convert global ids within all_cell_to_vertex into local ids
   {
-    size_t vertex_count = (size_t)(3 * (num_local_cells + num_halo_cells));
+    size_t vertex_count = 3 * (num_local_cells + num_halo_cells);
     int * permutation = xmalloc(vertex_count * sizeof(*permutation));
     for (size_t i = 0; i < vertex_count; ++i) permutation[i] = (int)i;
 
@@ -848,14 +848,14 @@ void read_icon_grid_information_parallel(
 
   *num_vertices_per_cell =
     xmalloc((num_local_cells + num_halo_cells) * sizeof(**num_vertices_per_cell));
-  for (unsigned i = 0; i < num_local_cells + num_halo_cells; ++i)
+  for (size_t i = 0; i < num_local_cells + num_halo_cells; ++i)
     (*num_vertices_per_cell)[i] = 3;
 
   *cell_to_vertex = all_cell_to_vertex;
 
   *global_cell_ids =
     xmalloc((num_local_cells + num_halo_cells) * sizeof(**global_cell_ids));
-  for (unsigned i = 0; i < num_local_cells; ++i)
+  for (size_t i = 0; i < num_local_cells; ++i)
     (*global_cell_ids)[i] = local_start_cell + i;
   memcpy(*global_cell_ids + num_local_cells, halo_cells,
          num_halo_cells * sizeof(*halo_cells));
@@ -864,15 +864,15 @@ void read_icon_grid_information_parallel(
 
   *cell_owner =
     xmalloc((num_local_cells + num_halo_cells) * sizeof(**cell_owner));
-  for (unsigned i = 0; i < num_local_cells; ++i)
+  for (size_t i = 0; i < num_local_cells; ++i)
     (*cell_owner)[i] = -1;
-  for (unsigned i = 0; i < num_halo_cells; ++i)
+  for (size_t i = 0; i < num_halo_cells; ++i)
     (*cell_owner)[num_local_cells + i] =
       ((unsigned long)(halo_cells[i]) * (unsigned long)comm_size +
       (unsigned long)comm_size - 1) / (unsigned long)ncells;
   free(halo_cells);
 
-  for (unsigned i = 0; i < num_all_local_vertices; ++i)
+  for (size_t i = 0; i < num_all_local_vertices; ++i)
     if (all_local_vertices_owner[i] == comm_rank)
       all_local_vertices_owner[i] = -1;
   *vertex_owner = all_local_vertices_owner;
