@@ -425,6 +425,13 @@ PROGRAM test_query_routines
             comp_grid_names = yac_fget_comp_grid_names(yac_id, ref_comp_name)
             CALL test(SIZE(comp_grid_names) == 1)
             CALL test(comp_grid_names(1)%string == ref_grid_names(3))
+
+            CALL test(yac_fget_field_role(ref_comp_name, ref_grid_names(3), ref_field_names(1)) == YAC_EXCHANGE_TYPE_NONE)
+            CALL test(yac_fget_field_role(yac_id, ref_comp_name, ref_grid_names(3), ref_field_names(1)) == YAC_EXCHANGE_TYPE_NONE)
+            CALL test(yac_fget_field_collection_size(ref_comp_name, ref_grid_names(3), ref_field_names(1)) == 1)
+            CALL test(yac_fget_field_collection_size(yac_id, ref_comp_name, ref_grid_names(3), ref_field_names(1)) == 1)
+            CALL test(yac_fget_field_timestep(ref_comp_name, ref_grid_names(3), ref_field_names(1)) == "PT5M")
+            CALL test(yac_fget_field_timestep(yac_id, ref_comp_name, ref_grid_names(3), ref_field_names(1)) == "PT5M")
           END IF
         END IF
       END IF

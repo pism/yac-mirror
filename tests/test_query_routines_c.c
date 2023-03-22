@@ -502,6 +502,33 @@ int main(void) {
             yac_cget_comp_grid_names_instance(yac_id, ref_comp_name, 1, &comp_grid_name);
             if (strcmp(comp_grid_name, ref_grid_names[2]))
               PUT_ERR("ERROR in yac_cget_comp_grid_names_instance");
+
+            if (yac_cget_field_role(
+                  ref_comp_name, ref_grid_names[2],
+                  ref_field_names[0]) != YAC_EXCHANGE_TYPE_NONE)
+              PUT_ERR("ERROR in yac_cget_field_role");
+            if (yac_cget_field_role_instance(
+                  yac_id, ref_comp_name, ref_grid_names[2],
+                  ref_field_names[0]) != YAC_EXCHANGE_TYPE_NONE)
+              PUT_ERR("ERROR in yac_cget_field_role_instance");
+            if (yac_cget_field_collection_size(
+                  ref_comp_name, ref_grid_names[2],
+                  ref_field_names[0]) != 1)
+              PUT_ERR("ERROR in yac_cget_field_collection_size");
+            if (yac_cget_field_collection_size_instance(
+                  yac_id, ref_comp_name, ref_grid_names[2],
+                  ref_field_names[0]) != 1)
+              PUT_ERR("ERROR in yac_cget_field_collection_size_instance");
+            if (strcmp(
+                  yac_cget_field_timestep(
+                    ref_comp_name, ref_grid_names[2],
+                    ref_field_names[0]), "PT5M"))
+              PUT_ERR("ERROR in yac_cget_field_timestep");
+            if (strcmp(
+                  yac_cget_field_timestep_instance(
+                    yac_id, ref_comp_name, ref_grid_names[2],
+                    ref_field_names[0]), "PT5M"))
+              PUT_ERR("ERROR in yac_cget_field_timestep");
           }
         }
       }
