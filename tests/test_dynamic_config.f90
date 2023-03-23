@@ -237,6 +237,7 @@ CONTAINS
   SUBROUTINE comp2_main()
     IMPLICIT NONE
     INTEGER :: yac_id, avg_interp, i, field_in(8)
+    CHARACTER (LEN=:), ALLOCATABLE :: config
 
     CALL yac_finit(yac_id)
     CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
@@ -290,7 +291,9 @@ CONTAINS
     field_in(7) = gen_field_fixed(yac_id)
     field_in(8) = gen_field_creep(yac_id)
 
-    CALL yac_fenddef(yac_id)
+    CALL yac_fenddef( &
+      yac_id, YAC_YAML_EMITTER_DEFAULT, config)
+    DEALLOCATE(config)
 
     DO WHILE (.TRUE.)
        timestep_counter = timestep_counter + 1
