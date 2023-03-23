@@ -63,9 +63,11 @@ PROGRAM main
   REAL, ALLOCATABLE :: data(:,:)
   REAL, ALLOCATABLE :: cell_lon(:), cell_lat(:), corner_lon(:), corner_lat(:)
   INTEGER :: i, comp_id, grid_id, points_id, info, timestep_counter
-  INTEGER :: field_1, field_2, field_3
+  INTEGER :: field_1, field_2, field_3, field_4
   CHARACTER(len=YAC_MAX_CHARLEN), PARAMETER :: &
     weight_file_name = "test_dynamic_config.nc"
+  CHARACTER(len=YAC_MAX_CHARLEN), PARAMETER :: &
+    weight_file_name_dummy = "test_dynamic_config_dummy.nc"
 
   INTERFACE
     SUBROUTINE C_UNLINK ( path ) BIND ( c, name='unlink' )
@@ -110,7 +112,10 @@ PROGRAM main
      CALL comp2_main()
   END IF
 
-  if (rank == 0) CALL C_UNLINK(TRIM(weight_file_name) // c_null_char)
+  IF (rank == 0) THEN
+    CALL C_UNLINK(TRIM(weight_file_name) // c_null_char)
+    CALL C_UNLINK(TRIM(weight_file_name_dummy) // c_null_char)
+  END IF
 
   DEALLOCATE(data, cell_lon, cell_lat, corner_lon, corner_lat)
 
@@ -157,7 +162,9 @@ CONTAINS
          "comp", "grid2", "in", &
          "1", YAC_TIME_UNIT_SECOND, &
          YAC_REDUCTION_TIME_NONE, interp_stack, &
-         weight_file = weight_file_name)
+         src_lag = 0, tgt_lag = 0, &
+         weight_file = weight_file_name, &
+         mapping_side = 1)
     CALL yac_ffree_interp_stack_config(interp_stack)
 
     CALL yac_fenddef(yac_id)
@@ -168,7 +175,7 @@ CONTAINS
 
     IMPLICIT NONE
 
-    INTEGER :: field_out
+    INTEGER :: field_out, avg_interp
 
     CALL yac_finit()
     ! this component defines the datetime
@@ -186,9 +193,23 @@ CONTAINS
       "B", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_2)
     CALL yac_fdef_field( &
       "C", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_3)
+    CALL yac_fdef_field( &
+      "D", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_4)
 
     CALL yac_fdef_field( &
       "OUT", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_out)
+
+    CALL yac_fget_interp_stack_config(avg_interp)
+    CALL yac_fadd_interp_stack_config_average( &
+      avg_interp, YAC_AVG_ARITHMETIC, 1)
+    CALL yac_fdef_couple( &
+         "comp2", "grid2", "4", &
+         "comp1", "grid1", "D", &
+         "1", YAC_TIME_UNIT_SECOND, &
+         YAC_REDUCTION_TIME_ACCUMULATE, avg_interp, &
+         src_lag = 0, tgt_lag = 0, &
+         weight_file = weight_file_name_dummy, mapping_side = 1)
+    CALL yac_ffree_interp_stack_config(avg_interp)
 
     CALL yac_fenddef( )
 
@@ -201,6 +222,10 @@ CONTAINS
        CALL yac_fput(field_2, SIZE(data), 1, 1, RESHAPE(data, [SIZE(data), 1, 1]), info, ierror)
        data = 44.
        CALL yac_fput(field_3, SIZE(data), 1, 1, RESHAPE(data, [SIZE(data), 1, 1]), info, ierror)
+       data = -1.
+       CALL yac_fget(field_4, SIZE(data), 1, data, info, ierror)
+       IF ((data(1,1) - 40.) > 1E-14) STOP 1
+       data = 45.
        CALL yac_fput(field_out, SIZE(data), 1, 1, RESHAPE(data, [SIZE(data), 1, 1]), info, ierror)
        IF ( info .EQ. YAC_ACTION_PUT_FOR_RESTART) EXIT
     END DO
@@ -230,8 +255,9 @@ CONTAINS
       "2", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_2)
     CALL yac_fdef_field( &
       "3", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_3)
+    CALL yac_fdef_field( &
+      "4", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_4)
 
-    ! this component defines the couples
     CALL yac_fget_interp_stack_config(avg_interp)
     CALL yac_fadd_interp_stack_config_average( &
       avg_interp, YAC_AVG_ARITHMETIC, 1)
@@ -278,6 +304,8 @@ CONTAINS
        data = -1.0
        CALL yac_fget(field_3, SIZE(data), 1, data, info, ierror)
        IF ((data(1,1) - 44.) > 1E-14) STOP 1
+       data = 40.
+       CALL yac_fput(field_4, SIZE(data), 1, 1, RESHAPE(data, [SIZE(data), 1, 1]), info, ierror)
        DO i = 1, SIZE(field_in)
         CALL yac_fget(field_in(i), SIZE(data), 1, data, info, ierror)
        END DO

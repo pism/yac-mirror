@@ -74,6 +74,7 @@ int cyclic[2] = {0, 0};
 double * data, * corner_lon, * corner_lat, * cell_lon, * cell_lat;
 int timestep_counter;
 char const * weight_file_name = "test_dynamic_config_c.nc";
+char const * weight_file_name_dummy = "test_dynamic_config_dummy_c.nc";
 int comp_id, point_id;
 
 void compute_weights_callback(
@@ -129,7 +130,10 @@ int main (void) {
   if ((global_rank % 2) == 0) comp1_main();
   else                        comp2_main();
 
-  if (global_rank == 0) unlink(weight_file_name);
+  if (global_rank == 0) {
+    unlink(weight_file_name);
+    unlink(weight_file_name_dummy);
+  }
 
   free(cell_lat);
   free(cell_lon);
@@ -157,16 +161,27 @@ static void comp1_main(void) {
   yac_cdef_points_reg2d(
     grid_id, n_cells, YAC_LOCATION_CELL, cell_lon, cell_lat, &point_id);
 
-  int field_1, field_2, field_3, field_out;
+  int field_1, field_2, field_3, field_4, field_out;
   yac_cdef_field(
     "A", comp_id, &point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND, &field_1);
   yac_cdef_field(
     "B", comp_id, &point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND, &field_2);
   yac_cdef_field(
     "C", comp_id, &point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND, &field_3);
+  yac_cdef_field(
+    "D", comp_id, &point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND, &field_4);
 
   yac_cdef_field(
     "OUT", comp_id, &point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND, &field_out);
+
+  int avg_interp;
+  yac_cget_interp_stack_config(&avg_interp);
+  yac_cadd_interp_stack_config_average(avg_interp, YAC_AVG_ARITHMETIC, 1);
+  yac_cdef_couple(
+    "comp2", "grid2", "4", "comp1", "grid1", "D",
+    "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_ACCUMULATE, avg_interp,
+    0, 0, NULL, 0);
+  yac_cfree_interp_stack_config(avg_interp);
 
   yac_cenddef();
 
@@ -181,6 +196,9 @@ static void comp1_main(void) {
     yac_cput_(field_2, 1, data, &info, &ierror);
     for (int i = 0; i < n_cells[0] * n_cells[1]; ++i) data[i] = 44.0;
     yac_cput_(field_3, 1, data, &info, &ierror);
+    for (int i = 0; i < n_cells[0] * n_cells[1]; ++i) data[i] = -1.0;
+    yac_cget(field_4, 1, &data, &info, &ierror);
+    if (fabs(data[0] - 40.0) > 1.0e-14) PUT_ERR("error in data for field_4");
     yac_cput_(field_out, 1, data, &info, &ierror);
   }
 
@@ -202,15 +220,16 @@ static void comp2_main(void) {
   yac_cdef_points_reg2d(
     grid_id, n_cells, YAC_LOCATION_CELL, cell_lon, cell_lat, &point_id);
 
-  int field_1, field_2, field_3;
+  int field_1, field_2, field_3, field_4;
   yac_cdef_field(
     "1", comp_id, &point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND, &field_1);
   yac_cdef_field(
     "2", comp_id, &point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND, &field_2);
   yac_cdef_field(
     "3", comp_id, &point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND, &field_3);
+  yac_cdef_field(
+    "4", comp_id, &point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND, &field_4);
 
-  // this component defines the couples
   yac_cget_interp_stack_config(&avg_interp);
   yac_cadd_interp_stack_config_average(avg_interp, YAC_AVG_ARITHMETIC, 1);
 
@@ -258,6 +277,8 @@ static void comp2_main(void) {
     for (int i = 0; i < n_cells[0] * n_cells[1]; ++i) data[i] = -1.0;
     yac_cget(field_3, 1, &data, &info, &ierror);
     if (fabs(data[0] - 44.0) > 1.0e-14) PUT_ERR("error in data for field_3");
+    for (int i = 0; i < n_cells[0] * n_cells[1]; ++i) data[i] = 40.0;
+    yac_cput_(field_4, 1, data, &info, &ierror);
     for (int i = 0; i < sizeof(field_in) / sizeof(field_in[0]); ++i)
       yac_cget(field_in[i], 1, &data, &info, &ierror);
   }
