@@ -264,7 +264,6 @@ CONTAINS
                    0.8 * YAC_RAD,  0.8 * YAC_RAD/), (/2,3/))
 
     INTEGER, PARAMETER :: nbr_hor_points = 2
-    INTEGER, PARAMETER :: nbr_pointsets = 1
     INTEGER, PARAMETER :: collection_size = 1
     REAL(wp), DIMENSION(nbr_hor_points,collection_size), TARGET :: recv_field_B
     INTEGER :: info
@@ -375,10 +374,9 @@ CONTAINS
       ! move data from grid B to grid C
       recv_field_C = DUMMY_VALUE
       CALL yac_fexchange( &
-        field_id_src, field_id_tgt, nbr_hor_points, nbr_pointsets, 6,        &
-        collection_size,                                                  &
-        RESHAPE(                                                             &
-          recv_field_B, (/nbr_hor_points, nbr_pointsets, collection_size/)), &
+        field_id_src, field_id_tgt, nbr_hor_points, 6, collection_size,&
+        RESHAPE( &
+          recv_field_B, (/nbr_hor_points, collection_size/)), &
         recv_field_C, send_info, recv_info, ierror)
 
       CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/3.0, 3.0, 3.0, 3.0, 4.0, 4.0/)))
