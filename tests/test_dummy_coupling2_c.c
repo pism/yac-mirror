@@ -66,6 +66,7 @@ struct field_config {
   double * data;
   size_t data_size;
   int id;
+  int dummy_id;
 };
 
 static void generate_icon_grid(
@@ -134,25 +135,38 @@ int main (void) {
     if (global_rank == 0) {
 
       {
-        int info, err;
+        int send_info, recv_info, err;
         int id = out_field_configs[0].id;
+        int dummy_id = out_field_configs[0].dummy_id;
         double *point_set_data[1];
         double **collection_data[1] = {point_set_data};
         point_set_data[0] = out_field_configs[0].data;
 
-        yac_cput(id, 1, collection_data, &info, &err);
+        yac_cexchange(
+          id, dummy_id, 1, collection_data, NULL,
+          &send_info, &recv_info, &err);
+
+        if (send_info != YAC_ACTION_COUPLING) PUT_ERR("ERROR in yac_cexchange");
+        if (recv_info != YAC_ACTION_NONE) PUT_ERR("ERROR in yac_cexchange");
+        if (err)  PUT_ERR("ERROR in yac_cexchange");
       }
 
       {
-        int info, err;
+        int send_info, recv_info, err;
         int id = in_field_configs[0].id;
+        int dummy_id = in_field_configs[0].dummy_id;
         double *collection_data[1] = {in_field_configs[0].data};
 
         init_in_field_data(in_field_configs[0]);
 
-        yac_cget(id, 1, collection_data, &info, &err);
+        yac_cexchange(
+          dummy_id, id, 1, NULL, collection_data,
+          &send_info, &recv_info, &err);
 
         check_results(in_field_configs[0], out_field_configs[0]);
+        if (send_info != YAC_ACTION_NONE) PUT_ERR("ERROR in yac_cexchange");
+        if (recv_info != YAC_ACTION_COUPLING) PUT_ERR("ERROR in yac_cexchange");
+        if (err)  PUT_ERR("ERROR in yac_cexchange");
       }
     } else if (global_rank == 1) {
 
@@ -272,8 +286,14 @@ static void generate_icon_grid(
     "icon_to_cube", comp_id, &cell_point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND,
     &(out_config->id));
   yac_cdef_field(
+    "icon_to_cube_dummy", comp_id, &cell_point_id, 1, 1, "1",
+    YAC_TIME_UNIT_SECOND, &(out_config->dummy_id));
+  yac_cdef_field(
     "cube_to_icon", comp_id, &cell_point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND,
     &(in_config->id));
+  yac_cdef_field(
+    "cube_to_icon_dummy", comp_id, &cell_point_id, 1, 1, "1",
+    YAC_TIME_UNIT_SECOND, &(in_config->dummy_id));
 
   out_config->data = xmalloc(nbr_cells * sizeof(*(out_config->data)));
   for (int i = 0; i < nbr_cells; ++i)
@@ -354,8 +374,12 @@ static void generate_cube_grid(
 
   yac_cdef_field("cube_to_icon", comp_id, &cell_point_id, 1,
     1, "1", YAC_TIME_UNIT_SECOND, &(out_config->id));
+  yac_cdef_field("cube_to_icon_dummy", comp_id, &cell_point_id, 1,
+    1, "1", YAC_TIME_UNIT_SECOND, &(out_config->dummy_id));
   yac_cdef_field("icon_to_cube", comp_id, &cell_point_id, 1,
     1, "1", YAC_TIME_UNIT_SECOND, &(in_config->id));
+  yac_cdef_field("icon_to_cube_dummy", comp_id, &cell_point_id, 1,
+    1, "1", YAC_TIME_UNIT_SECOND, &(in_config->dummy_id));
 
   out_config->data = xmalloc(nbr_cells * sizeof(*(out_config->data)));
   for (int i = 0; i < nbr_cells; ++i)
