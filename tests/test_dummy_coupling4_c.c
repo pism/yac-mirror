@@ -54,6 +54,28 @@
 #include "test_common.h"
 #include "yac_interface.h"
 
+enum {
+  NUM_FIELDS = 5,
+  COLLECTION_SIZE = 3,
+  NUM_POINTSETS = 1,
+  NUM_POINTS = 9
+};
+
+static void init_ref_recv_field(
+  double ref_recv_field[][COLLECTION_SIZE][NUM_POINTS]) {
+
+  for (int i = 0; i < 3; ++i)
+    for (int j = 0; j < COLLECTION_SIZE; ++j)
+      for (int k = 0; k < NUM_POINTS; ++k)
+        ref_recv_field[i][j][k] = 0.0;
+  for (int j = 0; j < COLLECTION_SIZE; ++j) {
+    for (int k = 0; k < NUM_POINTS; ++k) {
+      ref_recv_field[3][j][k] = DBL_MAX;
+      ref_recv_field[4][j][k] = -DBL_MAX;
+    }
+  }
+}
+
 int main (void) {
 
   yac_cinit();
@@ -88,12 +110,6 @@ int main (void) {
     (double[]){0,1,2}, (double[]){0,1,2}, &point_id);
 
   // define fields
-  enum {
-    NUM_FIELDS = 5,
-    COLLECTION_SIZE = 3,
-    NUM_POINTSETS = 1,
-    NUM_POINTS = 9
-  };
   int field_ids[NUM_FIELDS];
   const char * fieldName[NUM_FIELDS] =
     {"time_op_accu_field",
@@ -114,16 +130,7 @@ int main (void) {
      {{10,11,12,13,14,15,16,17,18}},
      {{19,20,21,22,23,24,25,26,27}}};
   double ref_recv_field[NUM_FIELDS][COLLECTION_SIZE][NUM_POINTS];
-  for (int i = 0; i < 3; ++i)
-    for (int j = 0; j < COLLECTION_SIZE; ++j)
-      for (int k = 0; k < NUM_POINTS; ++k)
-        ref_recv_field[i][j][k] = 0.0;
-  for (int j = 0; j < COLLECTION_SIZE; ++j) {
-    for (int k = 0; k < NUM_POINTS; ++k) {
-      ref_recv_field[3][j][k] = DBL_MAX;
-      ref_recv_field[4][j][k] = DBL_MIN;
-    }
-  }
+  init_ref_recv_field(ref_recv_field);
 
   // do time steps
   for (int t = 0; t < 32; ++t) {
@@ -205,21 +212,10 @@ int main (void) {
     // update send_field
     for (int i = 0; i < 3; ++i)
       for (int j = 0; j < NUM_POINTS; ++j)
-        send_field[i][0][j] += 1;
+        send_field[i][0][j] += i - 1;
 
     // clean ref_recv_field at every coupling timestep
-    if ((t % 4) == 0) {
-      for (int i = 0; i < 3; ++i)
-        for (int j = 0; j < 3; ++j)
-          for (int k = 0; k < NUM_POINTS; ++k)
-            ref_recv_field[i][j][k] = 0.0;
-      for (int j = 0; j < 3; ++j) {
-        for (int k = 0; k < NUM_POINTS; ++k) {
-          ref_recv_field[3][j][k] = DBL_MAX;
-          ref_recv_field[4][j][k] = DBL_MIN;
-        }
-      }
-    }
+    if ((t % 4) == 0) init_ref_recv_field(ref_recv_field);
   }
 
   yac_cfinalize ();
