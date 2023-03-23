@@ -58,6 +58,9 @@
 ! SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 !
 
+#define YAC_FASSERT(exp, msg) \
+  IF (.NOT. exp) call yac_abort_message(msg, __FILE__, __LINE__)
+
 module mo_yac_iso_c_helpers
 
   public :: yac_internal_cptr2char, yac_check_strlength
@@ -104,19 +107,16 @@ module mo_yac_iso_c_helpers
     implicit none
 
     character (len=*), intent (in)  :: in_string
-    character (len=YAC_MAX_CHARLEN) :: message
 
-    if ( LEN_TRIM(in_string) > YAC_MAX_CHARLEN ) then
-      message = "string too long"
-      print *, "string ", TRIM(in_string), "exceeds length of ", YAC_MAX_CHARLEN
-      call yac_abort_message ( message , __FILE__, __LINE__ )
-    endif
+    YAC_FASSERT( \
+      LEN_TRIM(in_string) < YAC_MAX_CHARLEN, \
+      "ERROR(yac_check_strlength): string " // TRIM(in_string) // \
+      "exceeds length of YAC_MAX_CHARLEN")
 
   end subroutine yac_check_strlength
 
 end module mo_yac_iso_c_helpers
 
-!
 ! -------------------------- init -------------------------------------
 
 subroutine yac_fmpi_handshake ( comm, group_names, group_comms )
@@ -1227,11 +1227,10 @@ subroutine yac_fdef_grid_nonuniform_dble ( grid_name,             &
 
   integer                      :: cell_to_vertex(nbr_connections)
 
-  IF (ANY(cell_to_vertex_in < 1))                     &
-    CALL yac_abort_message(                           &
-      "ERROR(yac_fdef_grid_nonuniform_dble): " //     &
-      "all entries of cell_to_vertex have to be > 0", &
-      __FILE__, __LINE__ )
+  YAC_FASSERT( \
+    ALL(cell_to_vertex_in > 0), \
+    "ERROR(yac_fdef_grid_nonuniform_dble): " // \
+    "all entries of cell_to_vertex have to be > 0")
 
   cell_to_vertex(:) = cell_to_vertex_in(:) - 1
 
@@ -1360,11 +1359,10 @@ subroutine yac_fdef_grid_unstruct_dble ( grid_name,                &
 
   nbr_vertices_per_cell(:) = nbr_vertices_per_cell_in
 
-  IF (ANY(cell_to_vertex_in < 1))                     &
-    CALL yac_abort_message(                           &
-      "ERROR(yac_fdef_grid_unstruct_dble): " //       &
-      "all entries of cell_to_vertex have to be > 0", &
-      __FILE__, __LINE__ )
+  YAC_FASSERT( \
+    ALL(cell_to_vertex_in > 0), \
+    "ERROR(yac_fdef_grid_unstruct_dble): " // \
+    "all entries of cell_to_vertex have to be > 0")
 
   cell_to_vertex(:,:) = cell_to_vertex_in(:,:) - 1
 
@@ -2242,11 +2240,9 @@ subroutine yac_fput_dble ( field_id,        &
   call yac_fcheck_field_dimensions(           &
     field_id, collection_size, nbr_pointsets, &
     (/(nbr_hor_points,i=1,nbr_pointsets)/) )
-  if (.not. is_contiguous(send_field)) then
-     call yac_abort_message (                                &
-       "ERROR(yac_fput_dble): send_field is not contiguous", &
-       __FILE__, __LINE__ )
-  end if
+  YAC_FASSERT( \
+    is_contiguous(send_field), \
+    "ERROR(yac_fput_dble): send_field is not contiguous")
 
   call yac_cput__c ( field_id,         &
                      collection_size,  &
@@ -2312,11 +2308,9 @@ subroutine yac_fput_dble_ptr ( field_id,        &
 
   do i = 1, collection_size
     do j = 1, nbr_pointsets
-      if (.not. is_contiguous(send_field(j, i)%p)) then
-        call yac_abort_message (                                    &
-          "ERROR(yac_fput_dble_ptr): send_field is not contiguous", &
-          __FILE__, __LINE__ )
-      end if
+      YAC_FASSERT( \
+        is_contiguous(send_field(j, i)%p), \
+        "ERROR(yac_fput_dble_ptr): send_field is not contiguous")
       send_field_(j, i) = c_loc(send_field(j, i)%p(1))
     end do
   end do
@@ -2377,11 +2371,10 @@ subroutine yac_fput_single_pointset_dble ( field_id,        &
 
   call yac_fcheck_field_dimensions( &
     field_id, collection_size, 1, (/nbr_hor_points/) )
-  if (.not. is_contiguous(send_field)) then
-    call yac_abort_message (                      &
-      "ERROR(yac_fput_single_pointset_dble): " // &
-      "send_field is not contiguous", __FILE__, __LINE__ )
-  end if
+  YAC_FASSERT( \
+    is_contiguous(send_field), \
+    "ERROR(yac_fput_single_pointset_dble): " // \
+      "send_field is not contiguous")
 
   call yac_cput__c ( field_id,        &
                      collection_size, &
@@ -2511,11 +2504,9 @@ subroutine yac_fget_dble ( field_id,        &
 
   call yac_fcheck_field_dimensions( &
     field_id, collection_size, 1, (/nbr_hor_points/) )
-  if (.not. is_contiguous(recv_field)) then
-    call yac_abort_message (                                &
-      "ERROR(yac_fget_dble): recv_field is not contiguous", &
-      __FILE__, __LINE__ )
-  end if
+  YAC_FASSERT( \
+    is_contiguous(recv_field), \
+    "ERROR(yac_fget_dble): recv_field is not contiguous")
 
   call yac_cget__c ( field_id,        &
                      collection_size, &
@@ -2570,11 +2561,9 @@ subroutine yac_fget_dble_ptr ( field_id,        &
 
   do i = 1, collection_size
     recv_field_(i) = c_loc(recv_field(i)%p(1))
-    if (.not. is_contiguous(recv_field(i)%p)) then
-      call yac_abort_message (                                    &
-        "ERROR(yac_fget_dble_ptr): recv_field is not contiguous", &
-        __FILE__, __LINE__ )
-    end if
+    YAC_FASSERT( \
+      is_contiguous(recv_field(i)%p), \
+      "ERROR(yac_fget_dble_ptr): recv_field is not contiguous")
   end do
 
   call yac_cget_c ( field_id,        &
@@ -2859,18 +2848,14 @@ subroutine yac_fexchange_dble ( send_field_id,       &
   call yac_fcheck_field_dimensions( &
     send_field_id, collection_size, send_nbr_pointsets, &
     (/(send_nbr_hor_points,i=1,send_nbr_pointsets)/) )
-  if (.not. is_contiguous(send_field)) then
-    call yac_abort_message (                                     &
-      "ERROR(yac_fexchange_dble): send_field is not contiguous", &
-      __FILE__, __LINE__ )
-  end if
+  YAC_FASSERT( \
+    is_contiguous(send_field), \
+    "ERROR(yac_fexchange_dble): send_field is not contiguous")
   call yac_fcheck_field_dimensions( &
     recv_field_id, collection_size, 1, (/recv_nbr_hor_points/) )
-  if (.not. is_contiguous(recv_field)) then
-    call yac_abort_message (                                     &
-      "ERROR(yac_fexchange_dble): recv_field is not contiguous", &
-      __FILE__, __LINE__ )
-  end if
+  YAC_FASSERT( \
+    is_contiguous(recv_field), \
+    "ERROR(yac_fexchange_dble): recv_field is not contiguous")
 
   call yac_cexchange__c ( send_field_id,   &
                           recv_field_id,   &
@@ -2960,20 +2945,16 @@ subroutine yac_fexchange_dble_ptr ( send_field_id,      &
   do i = 1, collection_size
     do j = 1, send_nbr_pointsets
       send_field_(j, i) = c_loc(send_field(j, i)%p(1))
-      if (.not. is_contiguous(send_field(j, i)%p)) then
-        call yac_abort_message (                                         &
-          "ERROR(yac_fexchange_dble_ptr): send_field is not contiguous", &
-          __FILE__, __LINE__ )
-      end if
+      YAC_FASSERT( \
+        is_contiguous(send_field(j, i)%p), \
+        "ERROR(yac_fexchange_dble_ptr): send_field is not contiguous")
     end do
   end do
   do i = 1, collection_size
     recv_field_(i) = c_loc(recv_field(i)%p(1))
-    if (.not. is_contiguous(recv_field(i)%p)) then
-      call yac_abort_message (                                         &
-        "ERROR(yac_fexchange_dble_ptr): recv_field is not contiguous", &
-        __FILE__, __LINE__ )
-    end if
+    YAC_FASSERT( \
+      is_contiguous(recv_field(i)%p), \
+      "ERROR(yac_fexchange_dble_ptr): recv_field is not contiguous")
   end do
 
   call yac_cexchange_ptr__c ( send_field_id,   &
@@ -3057,18 +3038,14 @@ subroutine yac_fexchange_single_pointset_dble ( send_field_id,       &
 
   call yac_fcheck_field_dimensions( &
     send_field_id, collection_size, 1, (/send_nbr_hor_points/) )
-  if (.not. is_contiguous(send_field)) then
-    call yac_abort_message (                           &
-      "ERROR(yac_fexchange_single_pointset_dble): " // &
-      "send_field is not contiguous", __FILE__, __LINE__ )
-  end if
+  YAC_FASSERT( \
+    is_contiguous(send_field), \
+    "ERROR(yac_fexchange_single_pointset_dble): send_field is not contiguous")
   call yac_fcheck_field_dimensions( &
     recv_field_id, collection_size, 1, (/recv_nbr_hor_points/) )
-  if (.not. is_contiguous(recv_field)) then
-    call yac_abort_message (                           &
-      "ERROR(yac_fexchange_single_pointset_dble): " // &
-      "recv_field is not contiguous", __FILE__, __LINE__ )
-  end if
+  YAC_FASSERT( \
+    is_contiguous(recv_field), \
+    "ERROR(yac_fexchange_single_pointset_dble): recv_field is not contiguous")
 
   call yac_cexchange__c ( send_field_id,   &
                           recv_field_id,   &
@@ -5045,12 +5022,10 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
    character(len=:), allocatable :: metadata
    type(c_ptr) :: c_metadata
    c_metadata = yac_cget_component_metadata_c(TRIM(comp_name) // c_null_char)
-   if (.NOT. c_associated(c_metadata)) then
-     call yac_abort_message (                   &
-       "ERROR(yac_fget_component_metadata):" // &
-       "no metadata defined for component "  // &
-       TRIM(comp_name), __FILE__, __LINE__ )
-   endif
+   YAC_FASSERT( \
+    c_associated(c_metadata), \
+    "ERROR(yac_fget_component_metadata):" // \
+    "no metadata defined for component " // TRIM(comp_name))
    metadata = yac_internal_cptr2char(c_metadata)
  end function yac_fget_component_metadata
 
@@ -5080,12 +5055,10 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
    c_metadata =                              &
      yac_cget_component_metadata_instance_c( &
        yac_instance_id, TRIM(comp_name) // c_null_char)
-   if (.NOT. c_associated(c_metadata)) then
-     call yac_abort_message (                             &
-       "ERROR(yac_fget_component_metadata_instance): " // &
-       "no metadata defined for component "            // &
-       TRIM(comp_name), __FILE__, __LINE__ )
-   endif
+   YAC_FASSERT( \
+    c_associated(c_metadata), \
+    "ERROR(yac_fget_component_metadata_instance): " // \
+    "no metadata defined for component " // TRIM(comp_name))
    metadata = yac_internal_cptr2char(c_metadata)
  end function yac_fget_component_metadata_instance
 
@@ -5107,11 +5080,10 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
    character(len=:), allocatable :: metadata
    type(c_ptr) :: c_metadata
    c_metadata = yac_cget_grid_metadata_c(TRIM(grid_name) // c_null_char)
-   if (.NOT. c_associated(c_metadata)) then
-     call yac_abort_message ( &
-       "ERROR(yac_fget_grid_metadata): no metadata defined for grid " &
-       // TRIM(grid_name), __FILE__, __LINE__ )
-   endif
+   YAC_FASSERT( \
+     c_associated(c_metadata), \
+     "ERROR(yac_fget_grid_metadata): no metadata defined for grid " // \
+     TRIM(grid_name))
    metadata = yac_internal_cptr2char(c_metadata)
  end function yac_fget_grid_metadata
 
@@ -5141,12 +5113,10 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
    c_metadata =                         &
      yac_cget_grid_metadata_instance_c( &
        yac_instance_id, TRIM(grid_name) // c_null_char)
-   if (.NOT. c_associated(c_metadata)) then
-     call yac_abort_message (                        &
-       "ERROR(yac_fget_grid_metadata_instance): " // &
-       "no metadata defined for grid "            // &
-       TRIM(grid_name), __FILE__, __LINE__ )
-   endif
+   YAC_FASSERT( \
+     c_associated(c_metadata), \
+     "ERROR(yac_fget_grid_metadata_instance): " // \
+     "no metadata defined for grid " // TRIM(grid_name))
    metadata = yac_internal_cptr2char(c_metadata)
  end function yac_fget_grid_metadata_instance
 
@@ -5178,14 +5148,13 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
         TRIM(comp_name) // c_null_char, &
         TRIM(grid_name) // c_null_char, &
         TRIM(field_name) // c_null_char)
-   if (.NOT. c_associated(c_metadata)) then
-     call yac_abort_message (                &
-       "ERROR(yac_fget_field_metadata): " // &
-       "no metadata defined for field "   // &
-       TRIM(comp_name) // "::" //            &
-       TRIM(grid_name) // "::" //            &
-       TRIM(field_name), __FILE__, __LINE__ )
-   endif
+   YAC_FASSERT( \
+     c_associated(c_metadata), \
+     "ERROR(yac_fget_field_metadata): " // \
+     "no metadata defined for field "   // \
+     TRIM(comp_name) // "::" // \
+     TRIM(grid_name) // "::" // \
+     TRIM(field_name))
    metadata = yac_internal_cptr2char(c_metadata)
  end function yac_fget_field_metadata
 
@@ -5224,14 +5193,13 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
         TRIM(comp_name) // c_null_char, &
         TRIM(grid_name) // c_null_char, &
         TRIM(field_name) // c_null_char)
-   if (.NOT. c_associated(c_metadata)) then
-     call yac_abort_message (                         &
-       "ERROR(yac_fget_field_metadata_instance): " // &
-       "no metadata defined for field "            // &
-       TRIM(comp_name) // "::" //                     &
-       TRIM(grid_name) // "::" //                     &
-       TRIM(field_name), __FILE__, __LINE__ )
-   endif
+   YAC_FASSERT( \
+     c_associated(c_metadata), \
+     "ERROR(yac_fget_field_metadata_instance): " // \
+     "no metadata defined for field "            // \
+     TRIM(comp_name) // "::" // \
+     TRIM(grid_name) // "::" // \
+     TRIM(field_name))
    metadata = yac_internal_cptr2char(c_metadata)
  end function yac_fget_field_metadata_instance
 
