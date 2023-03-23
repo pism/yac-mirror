@@ -145,27 +145,59 @@ static void run_comp_a() {
   double y_cells[2] = {0.5 * YAC_RAD, -0.5 * YAC_RAD};
 
   // center points in cells (needed e.g. for nearest neighbour)
-  int point_id;
+  int cell_point_id, vertex_point_id;
   yac_cdef_points_unstruct(
-    grid_id, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells, &point_id);
+    grid_id, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells, &cell_point_id);
+  // vertex points
+  yac_cdef_points_unstruct(
+    grid_id, nbr_vertices, YAC_LOCATION_CORNER, x_vertices, y_vertices,
+    &vertex_point_id);
+
+  // masks
+  int cell_mask_id, vertex_mask_id;
+  int cell_mask[2] = {1, 1};
+  int vertex_mask[4] = {1, 1, 1, 1};
+  yac_cdef_mask(
+    grid_id, nbr_cells, YAC_LOCATION_CELL, cell_mask, &cell_mask_id);
+  yac_cdef_mask(
+    grid_id, nbr_vertices, YAC_LOCATION_CORNER, vertex_mask, &vertex_mask_id);
 
   // define field
-  int field_id;
+  int field_id, multi_field_id;
+  int collection_size = 1;
   yac_cdef_field(
-    "A_to_B", comp_id, &point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND,
-    &field_id);
+    "A_to_B", comp_id, &cell_point_id, 1, collection_size, "1",
+    YAC_TIME_UNIT_SECOND, &field_id);
+  int multi_field_point_ids[2], multi_field_mask_ids[2];
+  multi_field_point_ids[0] = cell_point_id;
+  multi_field_point_ids[1] = vertex_point_id;
+  multi_field_mask_ids[0] = cell_mask_id;
+  multi_field_mask_ids[1] = vertex_mask_id;
+  yac_cdef_field_mask(
+    "A_to_B_multi", comp_id, multi_field_point_ids, multi_field_mask_ids,
+    2, collection_size, "1", YAC_TIME_UNIT_SECOND, &multi_field_id);
 
   // generate coupling
   int ierror;
   yac_cenddef();
 
   // move data from comp_A to comp_B
-  int collection_size = 1;
-  double send_field_data[2] = {3.0, 4.0};
-  double * send_field_[1] = {&send_field_data[0]};
-  double ** send_field[1] = {&send_field_[0]};
-  int info;
-  yac_cput(field_id, collection_size, send_field, &info, &ierror);
+  {
+    double send_field_data[2] = {3.0, 4.0};
+    double * send_field_[1] = {&send_field_data[0]};
+    double ** send_field[1] = {&send_field_[0]};
+    int info;
+    yac_cput(field_id, collection_size, send_field, &info, &ierror);
+  }
+  {
+    double send_cell_field_data[2] = {3.0, 4.0};
+    double send_vertex_field_data[4] = {3.0, 4.0, 5.0, 6.0};
+    double * send_field_[2] =
+      {&send_cell_field_data[0], &send_vertex_field_data[0]};
+    double ** send_field[1] = {&send_field_[0]};
+    int info;
+    yac_cput(multi_field_id, collection_size, send_field, &info, &ierror);
+  }
 
   // finalise YAC default instance
   yac_cfinalize();
@@ -231,20 +263,26 @@ static void run_comp_b() {
     grid_id_B, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells, &point_id_B);
 
   // define field
-  int field_id;
+  int field_id, multi_field_id;
+  int collection_size = 1;
   yac_cdef_field(
-    "A_to_B", comp_id, &point_id_B, 1, 1, "1", YAC_TIME_UNIT_SECOND,
-    &field_id);
+    "A_to_B", comp_id, &point_id_B, 1, collection_size, "1",
+    YAC_TIME_UNIT_SECOND, &field_id);
+  yac_cdef_field(
+    "A_to_B_multi", comp_id, &point_id_B, 1, collection_size, "1",
+    YAC_TIME_UNIT_SECOND, &multi_field_id);
 
   // generate coupling
   int ierror;
   yac_cenddef_instance(default_instance_id);
 
   // get data from comp_A
-  int collection_size = 1;
   double recv_field_data[2] = {-1.0, -1.0};
   double * recv_field[1] = {&recv_field_data[0]};
   int info;
+  yac_cget(multi_field_id, collection_size, recv_field, &info, &ierror);
+  if ((recv_field_data[0] != -2.0) || (recv_field_data[1] != -2.0))
+    PUT_ERR("ERROR: wrong results from multi field exchange");
   yac_cget(field_id, collection_size, recv_field, &info, &ierror);
 
   { // run internal instance

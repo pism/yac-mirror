@@ -403,11 +403,11 @@ test_dummy_coupling5_real_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=sp -DYAC_PT
 
 test_dummy_coupling6_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
 test_dummy_coupling6_dble_x_SOURCES = test_dummy_coupling6.f90
-test_dummy_coupling6_dble_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=dp
+test_dummy_coupling6_dble_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=dp -DYAC_PTR_TYPE=yac_dble_ptr
 
 test_dummy_coupling6_real_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
 test_dummy_coupling6_real_x_SOURCES = test_dummy_coupling6.f90
-test_dummy_coupling6_real_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=sp
+test_dummy_coupling6_real_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=sp -DYAC_PTR_TYPE=yac_real_ptr
 
 test_redirstdout_c_x_SOURCES = test_redirstdout_c.c tests.c test_common.c test_common.h
 

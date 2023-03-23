@@ -1,5 +1,5 @@
 !
-! @file test_dummy_coupling6_dble.f90
+! @file test_dummy_coupling6.f90
 !
 ! @copyright Copyright  (C)  2022 DKRZ, MPI-M
 !
@@ -49,6 +49,10 @@
 
 #ifndef TEST_PRECISION
 #error "TEST_PRECISION is not defined"
+#endif
+
+#ifndef YAC_PTR_TYPE
+#error "YAC_PTR_TYPE is not defined"
 #endif
 
 PROGRAM main
@@ -126,7 +130,8 @@ CONTAINS
 
     IMPLICIT NONE
 
-    INTEGER :: comp_id, grid_id, point_id, field_id
+    INTEGER :: comp_id, grid_id, cell_point_id, vertex_point_id, &
+               cell_mask_id, vertex_mask_id, field_id, multi_field_id
     INTEGER :: pair_comm
 
     INTEGER, PARAMETER :: nbr_vertices = 4
@@ -143,11 +148,14 @@ CONTAINS
       x_cells = (/0.0 * YAC_RAD, 0.0 * YAC_RAD/)
     REAL(wp), DIMENSION(2), PARAMETER :: &
       y_cells = (/-0.5 * YAC_RAD, 0.5 * YAC_RAD/)
+    REAL(wp), TARGET :: cell_data(nbr_cells), vertex_data(nbr_vertices)
 
     INTEGER, PARAMETER :: nbr_hor_points = 2
     INTEGER, PARAMETER :: collection_size = 1
     INTEGER, PARAMETER :: nbr_pointsets = 1
     INTEGER :: info
+
+    TYPE(YAC_PTR_TYPE) :: send_field_ptr(2, collection_size)
 
     ! initialise YAC default instance
     CALL yac_finit()
@@ -181,21 +189,40 @@ CONTAINS
 
     ! center points in cells (needed e.g. for nearest neighbour)
     CALL yac_fdef_points( &
-      grid_id, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells, point_id)
+      grid_id, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells, cell_point_id)
+    ! vertex points
+    CALL yac_fdef_points( &
+      grid_id, nbr_vertices, YAC_LOCATION_CORNER, x_vertices, y_vertices, &
+      vertex_point_id)
+
+    ! masks
+    CALL yac_fdef_mask( &
+      grid_id, nbr_cells, YAC_LOCATION_CELL, (/.TRUE.,.TRUE./), cell_mask_id)
+    CALL yac_fdef_mask( &
+      grid_id, nbr_vertices, YAC_LOCATION_CORNER, (/1,1,1,1/), vertex_mask_id)
 
     ! define field
     CALL yac_fdef_field( &
-      'A_to_B', comp_id, (/point_id/), 1, 1, "1", YAC_TIME_UNIT_SECOND, &
+      'A_to_B', comp_id, (/cell_point_id/), 1, 1, "1", YAC_TIME_UNIT_SECOND, &
       field_id)
+    CALL yac_fdef_field( &
+      'A_to_B_multi', comp_id, (/cell_point_id, vertex_point_id/), 2, &
+      collection_size, "1", YAC_TIME_UNIT_SECOND, multi_field_id)
 
     ! generate coupling
     CALL yac_fenddef()
 
     ! move data from comp_A to comp_B
-    CALL yac_fput(                                                               &
-      field_id, nbr_hor_points, collection_size, nbr_pointsets,                  &
-      RESHAPE((/3.0, 4.0/), (/nbr_hor_points, nbr_pointsets, collection_size/)), &
+    cell_data = (/3.0, 4.0/)
+    vertex_data = (/3.0, 4.0, 5.0, 6.0/)
+    CALL yac_fput(                                                            &
+      field_id, nbr_hor_points, nbr_pointsets, collection_size,               &
+      RESHAPE(cell_data, (/nbr_hor_points, nbr_pointsets, collection_size/)), &
       info, ierror)
+    send_field_ptr(1,1)%p => cell_data
+    send_field_ptr(2,1)%p => vertex_data
+    CALL yac_fput( &
+      multi_field_id, 2, collection_size, send_field_ptr, info, ierror)
 
     CALL yac_ffinalize()
 
@@ -205,7 +232,8 @@ CONTAINS
 
     IMPLICIT NONE
 
-    INTEGER :: default_instance_id, comp_id, grid_id_B, point_id_B, field_id
+    INTEGER :: default_instance_id, comp_id, grid_id_B, point_id_B, &
+               field_id, multi_field_id
     INTEGER :: pair_comm
 
     INTEGER :: internal_comm
@@ -238,11 +266,12 @@ CONTAINS
     INTEGER, PARAMETER :: nbr_hor_points = 2
     INTEGER, PARAMETER :: nbr_pointsets = 1
     INTEGER, PARAMETER :: collection_size = 1
-    REAL(wp), DIMENSION(nbr_hor_points,collection_size) :: recv_field_B
+    REAL(wp), DIMENSION(nbr_hor_points,collection_size), TARGET :: recv_field_B
     INTEGER :: info
 
     REAL(wp), DIMENSION(6,collection_size) :: recv_field_C
     INTEGER :: send_info, recv_info
+    TYPE(YAC_PTR_TYPE) :: recv_field_ptr(collection_size)
 
     ! initialise YAC default instance
     CALL yac_finit(default_instance_id)
@@ -282,12 +311,19 @@ CONTAINS
     CALL yac_fdef_field( &
       'A_to_B', comp_id, (/point_id_B/), 1, 1, "1", YAC_TIME_UNIT_SECOND, &
       field_id)
+    CALL yac_fdef_field( &
+      'A_to_B_multi', comp_id, (/point_id_B/), 1, 1, "1", YAC_TIME_UNIT_SECOND, &
+      multi_field_id)
 
     ! generate coupling
     CALL yac_fenddef(default_instance_id)
 
     ! move data from comp_A to comp_B
     recv_field_B = DUMMY_VALUE
+    recv_field_ptr(1)%p => recv_field_B(:,1)
+    CALL yac_fget( &
+      multi_field_id, collection_size, recv_field_ptr, info, ierror)
+    CALL test(ALL(recv_field_B == -2.0))
     CALL yac_fget( &
       field_id, nbr_hor_points, collection_size, recv_field_B, info, ierror)
 
