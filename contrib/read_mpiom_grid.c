@@ -45,10 +45,6 @@
 #include "utils.h"
 #include "io_utils.h"
 
-static void open_mpiom_file(int *ncid, const char *filename);
-
-static void close_mpiom_file(int ncid);
-
 static void get_mpiom_vertices(int ncid,
                                double **vertex_lon, // longitude of vertex coordinates
                                double **vertex_lat, // latitude of vertex coordinates
@@ -79,7 +75,7 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
 
   /* Open file */
 
-  open_mpiom_file ( &ncid, filename );
+  yac_nc_open(filename, NC_NOWRITE, &ncid);
 
   /* Get vertex longitudes and latitudes of cells and
   relations between vertices and cells*/
@@ -166,7 +162,7 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
 
     free(old_to_new_id);
   }
-  close_mpiom_file(ncid);
+  handle_error(nc_close(ncid));
 }
 
 void read_part_mpiom_grid_information(
@@ -352,44 +348,20 @@ struct basic_grid_data read_mpiom_grid(char * filename) {
   return grid;
 }
 
-static void open_mpiom_file (int *ncid, const char *filename) {
-
-  /* open netCDF dataset */
-
-  yac_nc_open(filename, NC_NOWRITE, ncid);
-
-}
-
-/* ---------------------------------------------------------------- */
-
-static void close_mpiom_file (int ncid) {
-
-   int status;
-
-  /* close netCDF dataset */
-
-  status = nc_close(ncid);
-  if (status != NC_NOERR) handle_error(status);
-}
-
 /* ---------------------------------------------------------------- */
 
 static void get_mpiom_vertices(
   int ncid, double ** vertex_lon, double ** vertex_lat,
   size_t * nbr_vertices) {
 
-  int status;
-
   int glon_id;
   int glat_id;
 
   // get variable ids
-  status = nc_inq_varid(ncid, "lon_bounds", &glon_id);
-  if (status != NC_NOERR)
+  if (nc_inq_varid(ncid, "lon_bounds", &glon_id) != NC_NOERR)
     yac_nc_inq_varid(ncid, "lon_bnds", &glon_id);
 
-  status = nc_inq_varid(ncid, "lat_bounds", &glat_id);
-  if (status != NC_NOERR)
+  if (nc_inq_varid(ncid, "lat_bounds", &glat_id) != NC_NOERR)
     yac_nc_inq_varid(ncid, "lat_bnds", &glat_id);
 
   int glon_ndims;
