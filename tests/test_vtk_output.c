@@ -90,7 +90,10 @@ int main (void) {
     unsigned point_scalars_uint[] = {0,1,2,3,4,5,6,7,8,9,10,11};
     int point_scalars_int[] = {0,1,2,3,4,5,6,7,8,9,10,11};
     float point_scalars_float[] = {0,1,2,3,4,5,6,7,8,9,10,11};
-    double point_scalars_double[] = {0,1,2,3,4,5,6,7,8,9,10,11};
+    double point_scalars_double[12];
+    for (size_t i = 0; i < num_points; ++i)
+      point_scalars_double[i] =
+        test_func_deg(point_data_lon[i], point_data_lat[i]);
     vtk_write_point_scalars_uint(
       vtk_file, point_scalars_uint, num_points, "point_scalars_uint");
     vtk_write_point_scalars_int(
