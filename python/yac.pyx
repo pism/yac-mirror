@@ -547,11 +547,12 @@ class YAC:
 
     def get_field_role(self, comp_name : str, grid_name : str, field_name : str):
         """
-        @see yac_cget_field_role_instance
+        @see yac_cget_field_role
         """
         return ExchangeType(yac_cget_field_role_instance (self.instance_id,
-                                                          comp_name, grid_name,
-                                                          field_name ))
+                                                          comp_name.encode(),
+                                                          grid_name.encode(),
+                                                          field_name.encode()))
 
     def get_field_collection_size(self, comp_name : str, grid_name : str, field_name : str):
         """
