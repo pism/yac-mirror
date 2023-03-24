@@ -139,6 +139,9 @@ cdef extern from "yac_interface.h":
   void yac_cget_field_names_instance ( int yac_instance_id, const char* comp_name,
                                        const char* grid_name,
                                        int nbr_fields, const char ** field_names )
+  int yac_cget_field_id_instance ( int yac_instance_id, const char* comp_name,
+                                   const char* grid_name,
+                                   const char * field_name )
   const char* yac_cget_field_timestep_instance ( int yac_instance_id, const char* comp_name,
                                                  const char* grid_name,
                                                  const char * field_name )
@@ -523,6 +526,15 @@ class YAC:
         field_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_fields) ]
         free(ret);
         return field_list
+
+    def get_field_id(self, comp_name : str, grid_name : str, field_name : str):
+        """
+        @see yac_cget_field_id
+        """
+        return yac_cget_field_id_instance (self.instance_id,
+                                           comp_name.encode(),
+                                           grid_name.encode(),
+                                           field_name.encode())
 
     def get_field_timestep(self, comp_name : str, grid_name : str, field_name : str):
         """
