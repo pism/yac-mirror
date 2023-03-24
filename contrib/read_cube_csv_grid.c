@@ -45,15 +45,15 @@ static FILE * open_cube_csv_file    ( const char *filename);
 
 static void close_cube_csv_file   ( FILE * file );
 
-static void check_status(int status, const char * filename, int ref, int line) {
+#define _GET_NTH_ARG(_1, _2, _3, _4, _5, N, ...) N
+#define EXPAND(x) x
+#define COUNT_ARGS(...) EXPAND(_GET_NTH_ARG(__VA_ARGS__, 5, 4, 3, 2, 1))
+#define READ_LINE(format, ...) \
+  YAC_ASSERT_F( \
+    fscanf(file, format, __VA_ARGS__) == COUNT_ARGS(__VA_ARGS__), \
+    "ERROR(read_cube_csv_grid_information): " \
+    "failed while reading a line from file %s", filename)
 
-  if (status == ref) return;
-
-  fprintf(stderr, "error while reading file %s (%s:%d)\n", filename, __FILE__,
-          line);
-  exit(EXIT_FAILURE);
-}
- 
 void read_cube_csv_grid_information(const char * filename, int * nbr_vertices,
                                     int * nbr_cells, int ** cell_to_vertex,
                                     double ** x_vertices, double ** y_vertices) {
@@ -63,9 +63,7 @@ void read_cube_csv_grid_information(const char * filename, int * nbr_vertices,
   FILE * file = open_cube_csv_file ( filename );
 
   // read number of vertices and cells
-
-  check_status(fscanf(file, "%d,%d\n", nbr_vertices, nbr_cells), filename, 2,
-               __LINE__);
+  READ_LINE("%d,%d\n", nbr_vertices, nbr_cells);
 
   // read coordinates of vertices
 
@@ -73,8 +71,7 @@ void read_cube_csv_grid_information(const char * filename, int * nbr_vertices,
   *y_vertices = xmalloc (*nbr_vertices * sizeof(**y_vertices));
 
   for (int i = 0, dummy; i < *nbr_vertices; ++i) {
-    check_status(fscanf(file, "%d,%lf,%lf\n", &dummy, *x_vertices+i,
-                        *y_vertices+i), filename, 3, __LINE__);
+    READ_LINE("%d,%lf,%lf\n", &dummy, *x_vertices+i, *y_vertices+i);
     (*x_vertices)[i] *= YAC_RAD;
     (*y_vertices)[i] *= YAC_RAD;
   }
@@ -84,9 +81,10 @@ void read_cube_csv_grid_information(const char * filename, int * nbr_vertices,
   *cell_to_vertex = xmalloc(4 * *nbr_cells * sizeof(**cell_to_vertex));
 
   for (int i = 0, dummy; i < *nbr_cells; ++i) {
-    check_status(fscanf(file, "%d,%d,%d,%d,%d\n", &dummy, *cell_to_vertex+4*i+0,
-                        *cell_to_vertex+4*i+1, *cell_to_vertex+4*i+2,
-                        *cell_to_vertex+4*i+3), filename, 5, __LINE__);
+    READ_LINE(
+      "%d,%d,%d,%d,%d\n", &dummy, *cell_to_vertex+4*i+0,
+      *cell_to_vertex+4*i+1, *cell_to_vertex+4*i+2,
+      *cell_to_vertex+4*i+3);
 
     for (unsigned j = 0; j < 4; ++j)
       (*cell_to_vertex+4*i)[j]--;
@@ -129,10 +127,8 @@ static FILE * open_cube_csv_file (const char *filename) {
 
   FILE * file = xfopen(filename, "r");
 
-  if (file == NULL) {
-    perror("Error while opening the file.\n");
-    exit(EXIT_FAILURE);
-  }
+  YAC_ASSERT_F(
+    file, "ERROR(open_cube_csv_file): could not open file %s", filename);
 
   return file;
 }
