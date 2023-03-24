@@ -29,7 +29,8 @@ test_PROGRAMS_ =                                    \
         test_point_sphere_part.x                    \
         test_quicksort.x                            \
         test_read_cube_csv.x                        \
-        test_vtk_output.x
+        test_vtk_output.x                           \
+        test_interp_stack_config.x
 
 xfail_test_PROGRAMS_ =
 
@@ -578,6 +579,8 @@ test_query_routines_c_x_SOURCES = test_query_routines_c.c tests.c
 
 test_query_routines_x_LDADD = $(FCLDADD)
 test_query_routines_x_SOURCES = test_query_routines.f90
+
+test_interp_stack_config_x_SOURCES = test_interp_stack_config.c tests.c
 
 AUTOMAKE_OPTIONS = color-tests
 

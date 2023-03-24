@@ -1,5 +1,5 @@
 /**
- * @file interp_stack_config.c
+ * @file interp_stack_config.h
  * @brief Structs and interfaces to defined interpolation stack configurations
  *
  * @copyright Copyright  (C)  2022 Moritz Hanke <hanke@dkrz.de>
@@ -76,6 +76,10 @@ enum yac_interpolation_list {
    CREEP                 = 10,
    USER_CALLBACK         = 11,
 };
+
+/** \example test_interp_stack_config.c
+ * Tests for interpolation stack interface routines.
+ */
 
 struct yac_interp_stack_config;
 union yac_interp_stack_config_entry;

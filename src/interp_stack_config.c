@@ -150,7 +150,8 @@ static void inline check_interpolation_type(
     "ERROR(%s): invalid interpolation type", routine)
 }
 
-int yac_interp_stack_config_entry_compare(void const * a_, void const * b_) {
+static int yac_interp_stack_config_entry_compare(
+  void const * a_, void const * b_) {
 
   union yac_interp_stack_config_entry const * a =
    (union yac_interp_stack_config_entry const *)a_;
