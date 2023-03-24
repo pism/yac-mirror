@@ -24,7 +24,7 @@ A detailed description of the MPI handshake algorithm can be found
 
 This algorithm can be used to collectively generate the first set of
 communicators in a coupled run configuration. For example one
-communicator for each executable or for groupes of executables.
+communicator for each executable or for groups of executables.
 
 The algorithm takes an array of group names as input and returns
 an array of communicators. Each of these communicators contains
@@ -57,7 +57,7 @@ call to \ref yac_cfinalize is only required, if MPI was not initialised
 before the call to \ref yac_cinit_dummy.
 
 This routine is useful for processes that want to exclude themselves from the
-couple by YAC.
+coupling by YAC.
 
 \subsection init_yac_detail_init_comm_dummy Dummy initialisation with YAC communicator
 
@@ -124,7 +124,7 @@ This configuration contains four different executable:
 
 - `model_a.x`
   - each process is part of one component (`A_a`, `A_b`, or `A_io`)
-  - `A_a` and `A_b` exchange date using YAC
+  - `A_a` and `A_b` exchange data using YAC
   - `A_a` and `A_io` exchange data using the communication library
     <a href="https://www.dkrz.de/en/services/software-development">yaxt</a>
 - `model_b.x`

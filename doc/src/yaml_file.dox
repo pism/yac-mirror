@@ -14,7 +14,7 @@ This configuration file contains information such as:
 - at which frequency the coupling is supposed to be executed
 
 This configuration file can be read in at any time before the end of the
-definition phase. Couples defined in the configuration file, whose source
+definition phase. Couples defined in the configuration file whose source
 and/or target fields are not defined through the interface by the
 respective components are being ignored.
 
@@ -35,7 +35,7 @@ respective components are being ignored.
 
 - **timestep_unit**
 
-  Time periodes between couplings is defined by multiple of this
+  The time period between couplings is defined by multiples of this
   time step unit\n
   (available options: *millisecond*, *second*, *minute*, *hour*, *day*, *month*, *year*, and *ISO_format*)
 
@@ -55,7 +55,7 @@ respective components are being ignored.
 
   - **src_grid**
 
-    Name of the target component
+    Name of the source grid
 
   - **tgt_grid**
 
@@ -74,7 +74,7 @@ respective components are being ignored.
 
   - **coupling_period**
 
-    Defines at which intervale the target processes should receive data
+    Defines at which interval the target processes should receive data
     through its get call.\n
     It is given in multiples of the time step unit.
 
@@ -242,14 +242,14 @@ coupling:
     src_grid: dummy_atmosphere_grid
     tgt_component: dummy_io
     tgt_grid: atmos_grid
-    field: [atmos_out1, atmos_out2, atmos_out3, atmos_out4]
     <<: *config_io
+    field: [atmos_out1, atmos_out2, atmos_out3, atmos_out4]
   - src_component: dummy_ocean
     src_grid: dummy_ocean_grid
     tgt_component: dummy_io
     tgt_grid: ocean_grid
-    field: [ocean_out1, ocean_out2, ocean_out3, ocean_out4]
     <<: *config_io
+    field: [ocean_out1, ocean_out2, ocean_out3, ocean_out4]
 
 \endcode
 

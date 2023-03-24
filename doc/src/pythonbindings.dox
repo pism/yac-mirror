@@ -38,7 +38,7 @@ array using `numpy.ascontiguousarray` (involving a copy if it is not already
 contiguous) and converted to a cython memory view to extract the size
 and pointer.
 - For convenience, iso8601 strings are converted into
-python `datetime.datetime` and `datetime.duration`objects and
+python `datetime.datetime` and `datetime.duration` objects and
 vice-versa.
 - MPI communicators are converted into `mpi4py.MPI.Comm` and vice-versa.
 

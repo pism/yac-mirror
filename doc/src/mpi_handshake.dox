@@ -4,7 +4,7 @@
 
 \section mpi_handshake_detail_intro Introduction
 
-In complex coupled run configuration with multiple different
+In complex coupled run configurations with multiple different
 executables, a common problem is the initial MPI communicator
 splitting. At the start of the run multiple communicators have
 to be built, for example one for each executable or for groups
@@ -12,7 +12,7 @@ of executables. These communicators are required by the models
 themselves and by libraries used by one or more of the models
 (e.g. coupler or IO).
 
-Each library and/or model can implement it own algorithm for
+Each library and/or model can implement its own algorithm for
 splitting the initial MPI_COMM_WORLD. However, this can lead to
 conflicts and deadlocks between the different algorithms.
 
