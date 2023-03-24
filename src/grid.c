@@ -232,13 +232,15 @@ struct basic_grid_data * yac_basic_grid_get_data(struct yac_basic_grid * grid) {
 static struct yac_field_data * get_field_data(
   struct yac_field_data_set * field_data_set, enum yac_location location) {
 
+  YAC_ASSERT(
+    (location == CELL) || (location == CORNER) || (location == EDGE),
+    "ERROR(get_field_data): invalid location")
+
   switch (location) {
+    default:
     case (CELL): return &field_data_set->cell;
     case (CORNER): return &field_data_set->vertex;
     case (EDGE): return &field_data_set->edge;
-    default:
-      YAC_ABORT("ERROR(get_field_data): invalid location")
-      return NULL;
   };
 }
 
@@ -248,17 +250,18 @@ size_t yac_basic_grid_get_data_size(
   YAC_ASSERT(
     grid, "ERROR(yac_basic_grid_get_data_size): "
     "NULL is not a valid value for argument grid")
+  YAC_ASSERT(
+    (location == CELL) || (location == CORNER) || (location == EDGE),
+    "ERROR(yac_basic_grid_get_data_size): invalid location")
 
   switch (location) {
+    default:
     case (CELL):
       return grid->data.num_cells;
     case (CORNER):
       return grid->data.num_vertices;
     case (EDGE):
       return grid->data.num_edges;
-    default:
-      YAC_ABORT("ERROR(yac_basic_grid_get_data_size): invalid location")
-      return 0;
   };
 }
 
