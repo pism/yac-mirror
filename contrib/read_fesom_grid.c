@@ -44,10 +44,6 @@
 #include "utils.h"
 #include "io_utils.h"
 
-static void open_fesom_file    ( int *ncid, const char *filename);
-
-static void close_fesom_file   ( int ncid );
-
 static void get_fesom_vertices ( int ncid,
                                  double **vertex_lon,
                                  double **vertex_lat,
@@ -74,7 +70,7 @@ void read_fesom_grid_information(const char * filename, int * nbr_vertices,
 
    /* Open file */
 
-   open_fesom_file ( &ncid, filename );
+   yac_nc_open(filename, NC_NOWRITE, &ncid);
 
    /* Get vertex longitudes and latitudes of cells and
    relations between vertices and cells*/
@@ -131,7 +127,6 @@ void read_fesom_grid_information(const char * filename, int * nbr_vertices,
 
       *cell_to_vertex = xrealloc(*cell_to_vertex, new_size_cell_to_vertex *
                                  sizeof(**cell_to_vertex));
-      
 
       free(old_to_new_id);
 
@@ -144,7 +139,7 @@ void read_fesom_grid_information(const char * filename, int * nbr_vertices,
 
       get_fesom_cell_center (ncid, x_cells, y_cells, &temp_nbr_cells);
    }
-   close_fesom_file ( ncid );
+   handle_error(nc_close(ncid));
 }
 
 struct basic_grid_data read_fesom_grid(char * filename) {
@@ -179,26 +174,6 @@ struct basic_grid_data read_fesom_grid(char * filename) {
   return grid_data;
 }
 
-static void open_fesom_file (int *ncid, const char *filename) {
-
-  /* open netCDF dataset */
-
-  yac_nc_open(filename, NC_NOWRITE, ncid);
-
-}
-
-/* ---------------------------------------------------------------- */
-
-static void close_fesom_file (int ncid) {
-
-   int status;
-
-  /* close netCDF dataset */
-
-  status = nc_close(ncid);
-  if (status != NC_NOERR) handle_error(status);
-}
-
 /* ---------------------------------------------------------------- */
 
 static void get_fesom_vertices ( int ncid,
@@ -206,8 +181,6 @@ static void get_fesom_vertices ( int ncid,
                                  double **vertex_lat,
                                  int * nbr_cells,
                                  int * nbr_vertices_per_cell) {
-
-  int status;
 
   int glat_id;                        // Various NetCDF IDs
   int glon_id;
@@ -228,21 +201,19 @@ static void get_fesom_vertices ( int ncid,
   yac_nc_inq_varid (ncid, "lon_vertices", &glon_id);
   yac_nc_inq_varid (ncid, "lat_vertices", &glat_id);
 
-  status = nc_inq_var (ncid, glon_id, 0, &glon_type, &glon_ndims, glon_dimids, &nbr_atts);
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(
+    nc_inq_var (ncid, glon_id, 0, &glon_type, &glon_ndims, glon_dimids, &nbr_atts));
 
-  status = nc_inq_var (ncid, glat_id, 0, &glat_type, &glat_ndims, glat_dimids, &nbr_atts);
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(
+    nc_inq_var (ncid, glat_id, 0, &glat_type, &glat_ndims, glat_dimids, &nbr_atts));
 
   /* Allocate memory to read in coordinates */
-
-  if ( glon_type != glat_type ) {
-    exit(EXIT_FAILURE);
-  }
-
-  if (glon_ndims != 2 || glat_ndims != 2) {
-    exit(EXIT_FAILURE);
-  }
+  YAC_ASSERT(
+    glon_type == glat_type,
+    "ERROR(get_fesom_vertices): lon and lat datatypes do not match");
+  YAC_ASSERT(
+    glon_ndims == 2 && glat_ndims == 2,
+    "ERROR(get_fesom_vertices): unsupported number of dimensions for lon or lat");
 
   /* get size of arrays */
 
@@ -250,12 +221,11 @@ static void get_fesom_vertices ( int ncid,
   size_t dimlen_lon[2]; // dimension size for longitude
 
   for (int i = 0; i < 2; ++i) {
-    status = nc_inq_dimlen(ncid, glon_dimids[i], dimlen_lon + i);
-    if (status != NC_NOERR) handle_error(status);
-    status = nc_inq_dimlen(ncid, glat_dimids[i], dimlen_lat + i);
-    if (status != NC_NOERR) handle_error(status);
-    if (dimlen_lon[i] != dimlen_lat[i])
-      exit(EXIT_FAILURE);
+    handle_error(nc_inq_dimlen(ncid, glon_dimids[i], dimlen_lon + i));
+    handle_error(nc_inq_dimlen(ncid, glat_dimids[i], dimlen_lat + i));
+    YAC_ASSERT(
+      dimlen_lon[i] == dimlen_lat[i],
+      "ERROR(get_fesom_vertices): mismatching dimension size for lon and lat");
   }
 
   nbr_vertices = dimlen_lon[0] * dimlen_lon[1];
@@ -268,11 +238,8 @@ static void get_fesom_vertices ( int ncid,
   *vertex_lon = (double * ) xmalloc ( nbr_vertices * sizeof ( double ) );
   *vertex_lat = (double * ) xmalloc ( nbr_vertices * sizeof ( double ) );
 
-  status = nc_get_var_double (ncid, glon_id, (*vertex_lon));
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_get_var_double (ncid, glat_id, (*vertex_lat));
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(nc_get_var_double (ncid, glon_id, (*vertex_lon)));
+  handle_error(nc_get_var_double (ncid, glat_id, (*vertex_lat)));
 
   for (size_t i = 0; i < nbr_vertices; ++i) {
     (*vertex_lon)[i] *= YAC_RAD;
@@ -286,8 +253,6 @@ static void get_fesom_cell_center ( int ncid,
                                     double **cell_lon,
                                     double **cell_lat,
                                     size_t *nbr_cells ) {
-
-  int status;
 
   int glat_id;                        // Various NetCDF IDs
   int glon_id;
@@ -306,32 +271,29 @@ static void get_fesom_cell_center ( int ncid,
   yac_nc_inq_varid (ncid, "lon", &glon_id);
   yac_nc_inq_varid (ncid, "lat", &glat_id);
 
-  status = nc_inq_var (ncid, glon_id, 0, &glon_type, &glon_ndims, glon_dimids, &nbr_atts);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_var (ncid, glat_id, 0, &glat_type, &glat_ndims, glat_dimids, &nbr_atts);
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(
+    nc_inq_var (ncid, glon_id, 0, &glon_type, &glon_ndims, glon_dimids, &nbr_atts));
+  handle_error(
+    nc_inq_var (ncid, glat_id, 0, &glat_type, &glat_ndims, glat_dimids, &nbr_atts));
 
   /* Allocate memory to read in coordinates */
-
-  if ( glon_type != glat_type ) {
-    exit(EXIT_FAILURE);
-  }
-
-  if (glon_ndims != 1 || glat_ndims != 1) {
-    exit(EXIT_FAILURE);
-  }
+  YAC_ASSERT(
+    glon_type == glat_type,
+    "ERROR(get_fesom_cell_center): lon and lat datatypes do not match");
+  YAC_ASSERT(
+    glon_ndims == 1 && glat_ndims == 1,
+    "ERROR(get_fesom_cell_center): unsupported number of dimensions for lon or lat");
 
   /* get size of arrays */
 
   size_t dimlen_lat; // dimension size for latitude
   size_t dimlen_lon; // dimension size for longitude
 
-  status = nc_inq_dimlen(ncid, glon_dimids[0], &dimlen_lon);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_inq_dimlen(ncid, glat_dimids[0], &dimlen_lat);
-  if (status != NC_NOERR) handle_error(status);
-  if (dimlen_lon != dimlen_lat) exit(EXIT_FAILURE);
+  handle_error(nc_inq_dimlen(ncid, glon_dimids[0], &dimlen_lon));
+  handle_error(nc_inq_dimlen(ncid, glat_dimids[0], &dimlen_lat));
+  YAC_ASSERT(
+    dimlen_lon == dimlen_lat,
+    "ERROR(get_fesom_cell_center): mismatching dimension size for lon and lat");
 
   *nbr_cells = dimlen_lon;
 
@@ -340,11 +302,8 @@ static void get_fesom_cell_center ( int ncid,
   *cell_lon = (double * ) xmalloc ( *nbr_cells * sizeof ( **cell_lon ) );
   *cell_lat = (double * ) xmalloc ( *nbr_cells * sizeof ( **cell_lat ) );
 
-  status = nc_get_var_double (ncid, glon_id, *cell_lon);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_get_var_double (ncid, glat_id, *cell_lat);
-  if (status != NC_NOERR) handle_error(status);
+  handle_error(nc_get_var_double (ncid, glon_id, *cell_lon));
+  handle_error(nc_get_var_double (ncid, glat_id, *cell_lat));
 
   for (size_t i = 0; i < *nbr_cells; ++i) {
     (*cell_lon)[i] *= YAC_RAD;
