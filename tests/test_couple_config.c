@@ -139,7 +139,7 @@ int main(void) {
 
 static void check_couple_config(struct yac_couple_config * couple_config) {
 
-  if (yac_couple_config_get_redirect_stdout(couple_config))
+  if (yac_couple_config_get_redirect_stdout(couple_config) != 1)
     PUT_ERR("ERROR in yac_couple_config_get_redirect_stdout\n");
 
   if (yac_couple_config_get_num_components(couple_config) != 4)
@@ -581,6 +581,8 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
   // synchronise coupling configuration across all processes
   yac_couple_config_sync(couple_config, MPI_COMM_WORLD);
 
+  yac_couple_config_set_redirect_stdout(couple_config, 1);
+
   return couple_config;
 }
 
@@ -604,6 +606,8 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
   struct yac_couple_config * couple_config = yac_couple_config_new();
   yac_yaml_read_coupling(
     couple_config, config_filename, parse_flags);
+
+  yac_couple_config_set_redirect_stdout(couple_config, 1);
 
   // add stuff not included in the configuration file
   yac_couple_config_add_component(couple_config, "DUMMY_2");
