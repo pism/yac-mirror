@@ -203,7 +203,7 @@ CONTAINS
 
     ! define field
     CALL yac_fdef_field( &
-      'A_to_B', comp_id, (/cell_point_id/), 1, 1, "1", YAC_TIME_UNIT_SECOND, &
+      'A_to_B_src', comp_id, (/cell_point_id/), 1, 1, "1", YAC_TIME_UNIT_SECOND, &
       field_id)
     CALL yac_fdef_field( &
       'A_to_B_multi', comp_id, (/cell_point_id, vertex_point_id/), 2, &
@@ -308,7 +308,7 @@ CONTAINS
 
     ! define field
     CALL yac_fdef_field( &
-      'A_to_B', comp_id, (/point_id_B/), 1, 1, "1", YAC_TIME_UNIT_SECOND, &
+      'A_to_B_tgt', comp_id, (/point_id_B/), 1, 1, "1", YAC_TIME_UNIT_SECOND, &
       field_id)
     CALL yac_fdef_field( &
       'A_to_B_multi', comp_id, (/point_id_B/), 1, 1, "1", YAC_TIME_UNIT_SECOND, &

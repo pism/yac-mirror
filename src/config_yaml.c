@@ -971,7 +971,6 @@ static struct field_couple_field_names yaml_parse_field_name(
 
   // if the node contains different names for the source and target field
   } else {
-
     field_name.src =
       fy_node_mapping_lookup_scalar0_by_simple_key(
         field_node, "src", -1);

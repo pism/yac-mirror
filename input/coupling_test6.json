@@ -9,7 +9,10 @@
       "tgt_component": "comp_B",
       "src_grid": "grid_A",
       "tgt_grid": "grid_B",
-      "field": "A_to_B",
+      "field": {
+        "src": "A_to_B_src",
+        "tgt": "A_to_B_tgt"
+        },
       "coupling_period": "PT01.000S",
       "time_reduction": "none",
       "src_lag": 0,

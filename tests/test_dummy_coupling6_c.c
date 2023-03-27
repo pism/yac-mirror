@@ -166,7 +166,7 @@ static void run_comp_a() {
   int field_id, multi_field_id;
   int collection_size = 1;
   yac_cdef_field(
-    "A_to_B", comp_id, &cell_point_id, 1, collection_size, "1",
+    "A_to_B_src", comp_id, &cell_point_id, 1, collection_size, "1",
     YAC_TIME_UNIT_SECOND, &field_id);
   int multi_field_point_ids[2], multi_field_mask_ids[2];
   multi_field_point_ids[0] = cell_point_id;
@@ -266,7 +266,7 @@ static void run_comp_b() {
   int field_id, multi_field_id;
   int collection_size = 1;
   yac_cdef_field(
-    "A_to_B", comp_id, &point_id_B, 1, collection_size, "1",
+    "A_to_B_tgt", comp_id, &point_id_B, 1, collection_size, "1",
     YAC_TIME_UNIT_SECOND, &field_id);
   yac_cdef_field(
     "A_to_B_multi", comp_id, &point_id_B, 1, collection_size, "1",
