@@ -940,8 +940,18 @@ char const * yac_couple_config_get_field_timestep(
 }
 
 int yac_couple_config_get_field_role(
-  struct yac_couple_config * couple_config, size_t component_idx,
-    size_t field_idx) {
+  struct yac_couple_config * couple_config,
+  char const * component_name, char const * grid_name,
+  char const * field_name) {
+
+  size_t component_idx =
+    yac_couple_config_get_component_idx(couple_config, component_name);
+  size_t grid_idx =
+    yac_couple_config_get_grid_idx(couple_config, grid_name);
+  size_t field_idx =
+    yac_couple_config_get_field_idx(
+      couple_config, component_idx, grid_idx, field_name);
+
   size_t nbr_couples = couple_config->num_couples;
   for(size_t couple_idx = 0; couple_idx<nbr_couples; ++couple_idx){
     struct yac_couple_config_couple * couple = couple_config->couples + couple_idx;

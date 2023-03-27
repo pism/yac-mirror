@@ -394,6 +394,16 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
           ref_field_collection_size[ref_couple_idx][ref_field_couple_idx])
         PUT_ERR("ERROR in yac_couple_config_get_collection_size\n");
 
+      if (yac_couple_config_get_field_role(
+            couple_config, src_component_name,
+            src_grid_name, src_field_name) != YAC_EXCHANGE_TYPE_SOURCE)
+        PUT_ERR("ERROR in yac_couple_config_get_field_role\n");
+
+      if (yac_couple_config_get_field_role(
+            couple_config, tgt_component_name,
+            tgt_grid_name, tgt_field_name) != YAC_EXCHANGE_TYPE_TARGET)
+        PUT_ERR("ERROR in yac_couple_config_get_field_role\n");
+
       if (yac_couple_config_mapping_on_source(
             couple_config, couple_idx, field_couple_idx) !=
           ref_mapping_on_source[ref_couple_idx][ref_field_couple_idx])
