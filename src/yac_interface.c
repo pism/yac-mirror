@@ -2205,17 +2205,16 @@ int yac_cget_role_from_field_id ( int field_id ){
 
 /* ---------------------------------------------------------------------- */
 
-const char* yac_cget_field_timestep_instance ( int yac_instance_id, const char* comp_name,
-  const char* grid_name, const char* field_name ) {
-    struct yac_instance * instance =
+const char* yac_cget_field_timestep_instance(
+  int yac_instance_id, const char* comp_name, const char* grid_name,
+  const char* field_name ) {
+  struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   struct yac_couple_config * couple_config =
     yac_instance_get_couple_config(instance);
-  size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
-  size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
-  size_t field_idx = yac_couple_config_get_field_idx(couple_config,
-    comp_idx, grid_idx, field_name);
-  return yac_couple_config_get_field_timestep(couple_config, comp_idx, field_idx);
+  return
+    yac_couple_config_get_field_timestep(
+      couple_config, comp_name, grid_name, field_name);
 }
 
 const char* yac_cget_field_timestep ( const char* comp_name, const char* grid_name,

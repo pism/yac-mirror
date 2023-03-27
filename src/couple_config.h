@@ -176,8 +176,9 @@ char const * yac_couple_config_get_field_name(
   struct yac_couple_config * couple_config, size_t component_idx,
   size_t field_idx);
 char const * yac_couple_config_get_field_timestep(
-  struct yac_couple_config * couple_config, size_t component_idx,
-  size_t field_idx);
+  struct yac_couple_config * couple_config,
+  char const * component_name, char const * grid_name,
+  char const * field_name);
 int yac_couple_config_get_field_role(
   struct yac_couple_config * couple_config, size_t component_idx,
   size_t field_idx);

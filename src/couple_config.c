@@ -914,11 +914,17 @@ char const * yac_couple_config_get_field_name(
 }
 
 char const * yac_couple_config_get_field_timestep(
-  struct yac_couple_config * couple_config, size_t component_idx,
-    size_t field_idx) {
-  check_field_idx(
-    couple_config, component_idx, field_idx,
-      "yac_couple_config_get_field_timestep", __LINE__);
+  struct yac_couple_config * couple_config,
+  char const * component_name, char const * grid_name,
+  char const * field_name) {
+
+  size_t component_idx =
+    yac_couple_config_get_component_idx(couple_config, component_name);
+  size_t grid_idx =
+    yac_couple_config_get_grid_idx(couple_config, grid_name);
+  size_t field_idx =
+    yac_couple_config_get_field_idx(
+      couple_config, component_idx, grid_idx, field_name);
 
   struct yac_couple_config_field * field =
     couple_config->components[component_idx].fields +
