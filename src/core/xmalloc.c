@@ -47,14 +47,17 @@
 
 #include "core/symprefix.h"
 
+#define TEST_POINTER(SIZE) \
+  if (p || !(SIZE)) \
+    ; \
+  else \
+    SymPrefix(abort)(SymPrefix(default_comm), strerror(errno), source, line);
+
 void *
 SymPrefix(xcalloc)(size_t nmemb, size_t size, const char *source, int line)
 {
   void *p = calloc(nmemb, size);
-  if (p || !nmemb || !size)
-    ;
-  else
-    SymPrefix(abort)(SymPrefix(default_comm), strerror(errno), source, line);
+  TEST_POINTER(nmemb && size)
   return p;
 }
 
@@ -63,10 +66,7 @@ void *
 SymPrefix(xmalloc)(size_t size, const char *source, int line)
 {
   void *p = malloc(size);
-  if (p || !size)
-    ;
-  else
-    SymPrefix(abort)(SymPrefix(default_comm), strerror(errno), source, line);
+  TEST_POINTER(size)
   return p;
 }
 
@@ -75,10 +75,7 @@ void *
 SymPrefix(xrealloc)(void *ptr, size_t size, const char *source, int line)
 {
   void *p = realloc(ptr, size);
-  if (p || !size)
-    ;
-  else
-    SymPrefix(abort)(SymPrefix(default_comm), strerror(errno), source, line);
+  TEST_POINTER(size)
   return p;
 }
 
