@@ -48,6 +48,8 @@
 #include "geometry.h"
 #include "test_common.h"
 
+#define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
+
 int main (void) {
 
    enum yac_edge_type gc_edges[8] =
@@ -131,6 +133,22 @@ int main (void) {
       if (yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (great circle cell on the pole)\n")
       yac_free_grid_cell(&cell);
+   }
+
+   { // point and cell at pole
+      for (int i = -1; i <= 1; i += 2) {
+         for (int j = -1; j <= 1; j += 2) {
+            LLtoXYZ_deg(45, 90.0 * (double)i, point_3d);
+            double lat_coords[5] = {88.0, 88.0, 88.0, 88.0, 88.0};
+            for (int k = 0; k < 5; ++k) lat_coords[k] *= (double)j;
+            cell = generate_cell_deg((double[]){0,60,120,180,240},
+                                     lat_coords, gc_edges, 5);
+
+            if (yac_point_in_cell(point_3d, cell) ^ (i == j))
+               PUT_ERR("error in point_in_cell (great circle cell on the pole)\n")
+            yac_free_grid_cell(&cell);
+         }
+      }
    }
 
    { // test point on cell corner and edge
@@ -279,7 +297,6 @@ int main (void) {
 
    { // test point outside of concave cell
 
-
       for (unsigned i = 0; i < 2; ++i) {
 
          LLtoXYZ_deg(-2.5, 6.0, point_3d);
@@ -374,9 +391,16 @@ int main (void) {
          {.lon = 0.01,                .lat = 0,      .is_inside = 0},
          {.lon = 0,                   .lat = 1.001,  .is_inside = 0},
          {.lon = -0.01,               .lat = 0.5,    .is_inside = 0}};
-      size_t num_test_points = sizeof(test_points) / sizeof(test_points[0]);
+      enum{num_test_points = sizeof(test_points) / sizeof(test_points[0])};
       for (size_t i = 0; i < num_test_points; ++i)
         LLtoXYZ_deg(test_points[i].lon, test_points[i].lat, test_points[i].xyz);
+
+      // bounding circle that contains all points and the cell
+      struct bounding_circle bnd_circle;
+      LLtoXYZ_deg(0.0, 0.5, bnd_circle.base_vector);
+      bnd_circle.inc_angle =
+         sin_cos_angle_new(sin(1.0 * YAC_RAD), cos(1.0 * YAC_RAD));
+      bnd_circle.sq_crd = DBL_MAX;
 
       for (int direction = -1; direction <= 1; direction += 2) {
 
@@ -389,10 +413,14 @@ int main (void) {
           }
           cell = generate_cell_deg(temp_lon, temp_lat, gc_edges, 3);
 
-          for (size_t i = 0; i < num_test_points; ++i)
+          for (size_t i = 0; i < num_test_points; ++i) {
             if (yac_point_in_cell(test_points[i].xyz, cell) !=
                 test_points[i].is_inside)
                PUT_ERR("error in point_in_cell\n")
+            if (yac_point_in_cell2(test_points[i].xyz, cell, bnd_circle) !=
+                test_points[i].is_inside)
+               PUT_ERR("error in point_in_cell2\n")
+          }
 
           yac_free_grid_cell(&cell);
         }
@@ -421,6 +449,13 @@ int main (void) {
       for (size_t i = 0; i < num_test_points; ++i)
         LLtoXYZ_deg(test_points[i].lon, test_points[i].lat, test_points[i].xyz);
 
+      // bounding circle that contains all points and the cell
+      struct bounding_circle bnd_circle;
+      LLtoXYZ_deg(0.0, 0.0, bnd_circle.base_vector);
+      bnd_circle.inc_angle =
+         sin_cos_angle_new(sin(0.5 * YAC_RAD), cos(0.5 * YAC_RAD));
+      bnd_circle.sq_crd = DBL_MAX;
+
       for (int direction = -1; direction <= 1; direction += 2) {
 
         for (int start = 0; start < 3; ++start) {
@@ -432,10 +467,14 @@ int main (void) {
           }
           cell = generate_cell_deg(temp_lon, temp_lat, gc_edges, 3);
 
-          for (size_t i = 0; i < num_test_points; ++i)
+          for (size_t i = 0; i < num_test_points; ++i) {
             if (yac_point_in_cell(test_points[i].xyz, cell) !=
                 test_points[i].is_inside)
                PUT_ERR("error in point_in_cell\n")
+            if (yac_point_in_cell2(test_points[i].xyz, cell, bnd_circle) !=
+                test_points[i].is_inside)
+               PUT_ERR("error in point_in_cell2\n")
+          }
 
           yac_free_grid_cell(&cell);
         }
