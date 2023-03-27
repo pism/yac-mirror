@@ -508,19 +508,8 @@ void yac_couple_config_delete(struct yac_couple_config * couple_config) {
   free(couple_config->components);
 
   for (size_t couple_idx = 0; couple_idx < couple_config->num_couples;
-       ++couple_idx) {
-    for (size_t field_couple_idx = 0;
-         field_couple_idx <
-           couple_config->couples[couple_idx].num_field_couples;
-         ++field_couple_idx)
-      yac_couple_config_field_couple_free(
-        couple_config->couples[couple_idx].field_couples +
-        field_couple_idx);
-    free(
-      (void*)couple_config->
-        couples[couple_idx].
-          field_couples);
-  }
+       ++couple_idx)
+    yac_couple_config_couple_free(couple_config->couples + couple_idx);
   free(couple_config->couples);
   free(couple_config);
 }
