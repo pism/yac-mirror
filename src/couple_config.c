@@ -918,7 +918,7 @@ char const * yac_couple_config_get_field_timestep(
     size_t field_idx) {
   check_field_idx(
     couple_config, component_idx, field_idx,
-      "yac_couple_config_field_set_timestep", __LINE__);
+      "yac_couple_config_get_field_timestep", __LINE__);
 
   struct yac_couple_config_field * field =
     couple_config->components[component_idx].fields +
@@ -931,28 +931,6 @@ char const * yac_couple_config_get_field_timestep(
     couple_config->components[component_idx].name, field->name);
 
   return field->timestep;
-}
-
-void yac_couple_config_field_set_timestep(
-  struct yac_couple_config * couple_config, size_t component_idx,
-  size_t field_idx, char const * timestep) {
-
-  check_field_idx(
-    couple_config, component_idx, field_idx,
-    "yac_couple_config_field_set_timestep", __LINE__);
-
-  struct yac_couple_config_field * field =
-    couple_config->components[component_idx].fields +
-    field_idx;
-
-  if (field->timestep == NULL)
-    field->timestep = strdup(timestep);
-
-  YAC_ASSERT_F(
-    !strcmp(field->timestep, timestep),
-    "ERROR(yac_couple_config_field_set_timestep): "
-    "timestep has already been set to a different value (\"%s\" vs. \"%s\")",
-    field->timestep, timestep);
 }
 
 int yac_couple_config_get_field_role(
