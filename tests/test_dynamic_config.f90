@@ -45,6 +45,8 @@
 
 #include "test_macros.inc"
 
+#define YAC_RAD (0.01745329251994329576923690768489d0) ! M_PI / 180
+
 PROGRAM main
 
   use mpi
@@ -58,10 +60,9 @@ PROGRAM main
   INTEGER, PARAMETER :: n_cells(2) = (/360, 180/)
   INTEGER, PARAMETER :: n_corners(2) = (/361, 181/)
   INTEGER, PARAMETER :: cyclic(2) = (/0, 0/)
-  REAL, PARAMETER :: deg2rad = acos(-1.)/180.
-  REAL, PARAMETER :: delta_lon=1., delta_lat=1.
-  REAL, ALLOCATABLE :: data(:,:)
-  REAL, ALLOCATABLE :: cell_lon(:), cell_lat(:), corner_lon(:), corner_lat(:)
+  DOUBLE PRECISION, PARAMETER :: delta_lon=1., delta_lat=1.
+  DOUBLE PRECISION, ALLOCATABLE :: data(:,:)
+  DOUBLE PRECISION, ALLOCATABLE :: cell_lon(:), cell_lat(:), corner_lon(:), corner_lat(:)
   INTEGER :: i, comp_id, grid_id, points_id, info, timestep_counter
   INTEGER :: field_1, field_2, field_3, field_4
   CHARACTER(len=YAC_MAX_CHARLEN), PARAMETER :: &
@@ -90,16 +91,16 @@ PROGRAM main
   ALLOCATE(cell_lon(n_cells(1)), cell_lat(n_cells(2)))
 
   DO i = 1, n_corners(1)
-     corner_lon(i) = (REAL(i-1)*delta_lon-180.)*deg2rad
+     corner_lon(i) = (DBLE(i-1)*delta_lon-180.)*YAC_RAD
   END DO
   DO i = 1, n_corners(2)
-     corner_lat(i) = (REAL(i-1)*delta_lat-90.)*deg2rad
+     corner_lat(i) = (DBLE(i-1)*delta_lat-90.)*YAC_RAD
   END DO
   DO i = 1, n_cells(1)
-     cell_lon(i) = ((REAL(i)-0.5)*delta_lon-180.)*deg2rad
+     cell_lon(i) = ((DBLE(i)-0.5)*delta_lon-180.)*YAC_RAD
   END DO
   DO i = 1, n_cells(2)
-     cell_lat(i) = ((REAL(i)-0.5)*delta_lat-90.)*deg2rad
+     cell_lat(i) = ((DBLE(i)-0.5)*delta_lat-90.)*YAC_RAD
   END DO
 
   IF (rank == 0) CALL gen_weight_file()
