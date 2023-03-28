@@ -100,6 +100,19 @@ int main (void) {
     yac_event_add(
       event, model_time_step_iso, coupling_time_step_iso,
       lag, time_operation, start_date, stop_date);
+
+    char time_step_buffer[MAX_TIMEDELTA_STR_LEN];
+    if (strcmp(
+          yac_get_event_coupling_timestep(event, time_step_buffer),
+          coupling_time_step_iso))
+      PUT_ERR("ERROR in yac_get_event_coupling_timestep");
+    if (strcmp(
+          yac_get_event_model_timestep(event, time_step_buffer),
+          model_time_step_iso))
+      PUT_ERR("ERROR in yac_get_event_model_timestep");
+    if (yac_get_event_lag(event) != lag)
+      PUT_ERR("ERROR in yac_get_event_lag");
+
     free((void*)coupling_time_step_iso);
     free((void*)model_time_step_iso);
 
@@ -142,6 +155,19 @@ int main (void) {
     yac_event_add(
       event, model_time_step_iso, coupling_time_step_iso,
       lag, time_operation, start_date, stop_date);
+
+    char time_step_buffer[MAX_TIMEDELTA_STR_LEN];
+    if (strcmp(
+          yac_get_event_coupling_timestep(event, time_step_buffer),
+          coupling_time_step_iso))
+      PUT_ERR("ERROR in yac_get_event_coupling_timestep");
+    if (strcmp(
+          yac_get_event_model_timestep(event, time_step_buffer),
+          model_time_step_iso))
+      PUT_ERR("ERROR in yac_get_event_model_timestep");
+    if (yac_get_event_lag(event) != lag)
+      PUT_ERR("ERROR in yac_get_event_lag");
+
     free((void*)coupling_time_step_iso);
     free((void*)model_time_step_iso);
 
@@ -184,6 +210,19 @@ int main (void) {
     yac_event_add(
       event, model_time_step_iso, coupling_time_step_iso,
       lag, time_operation, start_date, stop_date);
+
+    char time_step_buffer[MAX_TIMEDELTA_STR_LEN];
+    if (strcmp(
+          yac_get_event_coupling_timestep(event, time_step_buffer),
+          coupling_time_step_iso))
+      PUT_ERR("ERROR in yac_get_event_coupling_timestep");
+    if (strcmp(
+          yac_get_event_model_timestep(event, time_step_buffer),
+          model_time_step_iso))
+      PUT_ERR("ERROR in yac_get_event_model_timestep");
+    if (yac_get_event_lag(event) != lag)
+      PUT_ERR("ERROR in yac_get_event_lag");
+
     free((void*)coupling_time_step_iso);
     free((void*)model_time_step_iso);
 
