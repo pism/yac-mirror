@@ -563,7 +563,7 @@ void yac_interp_grid_get_tgt_vertex_neighbours(
  * @param[in]    interp_grid  interpolation grid
  * @param[in]    to_tgt_owner determines whether the pairs go to the dist
  *                            owner process of the target or source points
- * @param[in]    src_location location of the 
+ * @param[in]    src_location location of the source points
  * @param[inout] src_points   local ids of the source-part of the point pairs
  * @param[inout] tgt_points   local ids of the target-part of the point pairs
  * @param[inout] weights      weights for all point pairs
