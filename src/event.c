@@ -77,10 +77,10 @@ struct event * yac_event_new () {
 
   /* initialise the event struct */
 
-  event->is_set             = 0;
-  event->lag                = 0;
+  event->is_set         = 0;
+  event->lag            = 0;
 
-  event->time_operation     = TIME_NONE;
+  event->time_operation = TIME_NONE;
 
   ++yac_number_of_events;
 
@@ -100,20 +100,16 @@ void yac_event_add ( struct event * event,
   YAC_ASSERT(
     getCalendarType() != CALENDAR_NOT_SET,
     "ERROR(yac_event_add): no calendar has been defined")
-
-  /* check for free event handles is the existing list */
-
-  if ( event->is_set != 0 )
-    fputs("event_add: Event is not initialised or event_add has\n"
-          "           already been called for this event.\n", stderr);
+  YAC_ASSERT(!event->is_set,
+    "ERROR(yac_event_add): event is already initialised.");
 
   /* set the event triggering parameters */
 
   char PTstring[MAX_TIMEDELTA_STR_LEN];
 
-  event->is_set             = 1;
-  event->lag                = lag;
-  event->time_operation     = time_operation;
+  event->is_set         = 1;
+  event->lag            = lag;
+  event->time_operation = time_operation;
 
   /* create dummy_event */
 
@@ -199,9 +195,8 @@ void yac_event_add ( struct event * event,
 
 void yac_event_update ( struct event * event ) {
 
-  if ( event->is_set == 0 )
-    fputs("event_update: Event is initialised, but not filled with data.\n"
-          "event_update: Call event_add prior to event_update.\n", stderr);
+  YAC_ASSERT(event->is_set,
+    "ERROR(yac_event_update): event has not yet been initialised");
 
   event->currentdate =
     addTimeDeltaToDateTime(
