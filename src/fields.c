@@ -378,12 +378,6 @@ struct interp_field const * yac_coupling_field_get_interp_fields(
   return cpl_field->interp_fields;
 }
 
-size_t yac_coupling_field_num_interp_fields(
-  struct coupling_field * cpl_field) {
-
-  return cpl_field->num_interp_fields;
-}
-
 char* yac_coupling_field_get_datetime(
   struct coupling_field * cpl_field) {
     YAC_ASSERT_F(
