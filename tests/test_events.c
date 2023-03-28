@@ -57,6 +57,29 @@ int main (void) {
   initCalendar(PROLEPTIC_GREGORIAN);
 
   {
+    struct {
+      enum yac_time_unit_type time_unit;
+      char const * value;
+    } tests[] =
+      {{.time_unit = C_MILLISECOND,
+        .value = "3600000"},
+      {.time_unit = C_SECOND,
+        .value = "3600"},
+        {.time_unit = C_MINUTE,
+        .value = "60"},
+        {.time_unit = C_HOUR,
+        .value = "1"},
+        {.time_unit = C_ISO_FORMAT,
+        .value = "PT01H"}};
+    enum {NUM_TESTS = sizeof(tests) / sizeof(tests[0])};
+    for (size_t i = 0; i < NUM_TESTS; ++i)
+      if (strcmp(
+            yac_time_to_ISO(
+              tests[i].value, tests[i].time_unit), "PT01H"))
+        PUT_ERR("ERROR in yac_time_to_ISO");
+  }
+
+  {
     struct event * event = yac_event_new ();
 
     char const * model_time_step    = "5000";  // 5s per time step
