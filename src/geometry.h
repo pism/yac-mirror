@@ -505,6 +505,7 @@ static inline int compare_angles(
                           ((a.cos < 0.0) & (fabs(a.sin) < M_SQRT1_2))) << 1);
   int b_section = t_b | ((((b.sin < 0.0) & t_b) |
                           ((b.cos < 0.0) & (fabs(b.sin) < M_SQRT1_2))) << 1);
+  // if current section is 0, then it could be actually section 4
   if (!a_section) a_section = (a.sin < 0.0) << 2;
   if (!b_section) b_section = (b.sin < 0.0) << 2;
 
@@ -517,18 +518,14 @@ static inline int compare_angles(
     case(0):
     case(4):
     default:
-      if ((a.sin < 0.0) == (b.sin < 0.0)) {
-        ret = (b.sin < a.sin + yac_angle_low_tol) -
-              (a.sin < b.sin + yac_angle_low_tol);
-        if (ret) return ret;
-        else {
-          ret = (a.cos < b.cos + yac_angle_low_tol) -
-                (b.cos < a.cos + yac_angle_low_tol);
-          if (a.sin >= 0.0) return ret;
-          else return -ret;
-        }
-      } else {
-        return (a.sin < 0.0) - (b.sin < 0.0);
+      ret = (b.sin < a.sin + yac_angle_low_tol) -
+            (a.sin < b.sin + yac_angle_low_tol);
+      if (ret) return ret;
+      else {
+        ret = (a.cos < b.cos + yac_angle_low_tol) -
+              (b.cos < a.cos + yac_angle_low_tol);
+        if (a.sin >= 0.0) return ret;
+        else return -ret;
       }
     case(1):
       ret = (a.cos < b.cos + yac_angle_low_tol) -
