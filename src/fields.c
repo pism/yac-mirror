@@ -101,6 +101,7 @@ yac_coupling_field_new(char const * field_name, struct component * component,
   strcpy(cpl_field->name, field_name);
   cpl_field->component         = component;
   cpl_field->grid              = grid;
+  cpl_field->interp_fields     = NULL;
   cpl_field->num_interp_fields = (size_t)num_interp_fields;
   cpl_field->collection_size   = collection_size;
   cpl_field->timestep   = strdup(timestep);
@@ -117,7 +118,7 @@ yac_coupling_field_new(char const * field_name, struct component * component,
     memcpy(cpl_field->interp_fields, interp_fields,
            (size_t)num_interp_fields * sizeof(*(cpl_field->interp_fields)));
 
-  } else  cpl_field->interp_fields = NULL;
+  }
 
   return cpl_field;
 }
