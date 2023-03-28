@@ -256,46 +256,38 @@ enum yac_action_type yac_event_check ( struct event * event ) {
     compare_return_val  check_startdate =
       compareDatetime(event->currentdate,event->startdate);
     YAC_ASSERT(
-      (check_startdate == less_than) ||
+      check_startdate != less_than,
+      "ERROR(yac_event_check): compareDatetime(currentdate,startdate) failed; "
+      "current date is before start date")
+    YAC_ASSERT(
       (check_startdate == equal_to) ||
       (check_startdate == greater_than),
       "ERROR(yac_event_check): compareDatetime(currentdate,startdate) failed")
 
-    /* Detect too early call */
-    if (check_startdate == less_than) {
+    /* Detect active event */
+    if (isCurrentEventActive(event->coupling,
+                              event->currentdate,
+                              event->dummy_time_step,
+                              event->dummy_time_step)) {
+
+      /* Detect restart event */
+      if (check_stopdate == equal_to) {
 
 #ifdef YAC_VERBOSE_EVENT
-      printf ("event check for event ID %d delivers NONE (before start date)\n", event_id );
+        printf ("event check for event ID %d delivers RESTART\n", event_id );
 #endif
-      action = NONE;
+        action = RESTART;
 
-    } else {
-
-      /* Detect active event */
-      if (isCurrentEventActive(event->coupling,
-                               event->currentdate,
-                               event->dummy_time_step,
-                               event->dummy_time_step)) {
-
-        /* Detect restart event */
-        if (check_stopdate == equal_to) {
-
-#ifdef YAC_VERBOSE_EVENT
-          printf ("event check for event ID %d delivers RESTART\n", event_id );
-#endif
-          action = RESTART;
-
-        } else {
-
-#ifdef YAC_VERBOSE_EVENT
-          printf ("event check for event ID %d delivers COUPLING\n", event_id );
-#endif
-          action = COUPLING;
-        }
       } else {
 
-        action = (event->time_operation == TIME_NONE)?NONE:REDUCTION;
+#ifdef YAC_VERBOSE_EVENT
+        printf ("event check for event ID %d delivers COUPLING\n", event_id );
+#endif
+        action = COUPLING;
       }
+    } else {
+
+      action = (event->time_operation == TIME_NONE)?NONE:REDUCTION;
     }
   }
 
