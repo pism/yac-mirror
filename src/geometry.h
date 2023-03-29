@@ -119,6 +119,11 @@ struct bounding_circle {
    double sq_crd; // sq_crd = (chord)^2
 };
 
+/** \example test_circle.c
+ * This contains some examples on how to use the yac_circle interfaces
+ * routines.
+ */
+
 enum yac_circle_type {
    GREAT_CIRCLE = GREAT_CIRCLE_EDGE,
    LAT_CIRCLE   = LAT_CIRCLE_EDGE,

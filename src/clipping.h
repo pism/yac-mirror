@@ -263,4 +263,3 @@ int yac_circle_compare_distances(
   double const a[3], double const b[3], struct yac_circle * circle);
 
 #endif // CLIPPING_H
-
