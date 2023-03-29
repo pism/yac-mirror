@@ -372,7 +372,7 @@ static enum yac_cell_type get_cell_type(struct grid_cell target_cell) {
   return cell_type;
 }
 
-static int compare_circle_types(void const * a, void const * b) {
+int yac_circle_compare(void const * a, void const * b) {
 
   struct yac_circle const * circle_a = *(struct yac_circle const **)a;
   struct yac_circle const * circle_b = *(struct yac_circle const **)b;
@@ -386,7 +386,7 @@ static int compare_circle_types(void const * a, void const * b) {
      (circle_b->type == LON_CIRCLE) ||
      (circle_b->type == LAT_CIRCLE)/* ||
      (circle_b->type == POINT)*/),
-    "ERROR(compare_circle_types): invalid circle type")
+    "ERROR(yac_circle_compare): unsupported circle type")
 
   // put lat circles to the end
   int ret = (circle_a->type == LAT_CIRCLE) - (circle_b->type == LAT_CIRCLE);
@@ -524,7 +524,7 @@ static void compute_norm_vector_ld(
 }
 #endif
 
-static void generate_circle(
+void yac_circle_generate(
   double const * a, double const * b, enum yac_edge_type type,
   int edge_ordering, struct yac_circle * circle) {
 
@@ -547,7 +547,7 @@ static void generate_circle(
       (type == GREAT_CIRCLE_EDGE) ||
       (type == LON_CIRCLE_EDGE) ||
       (type == LAT_CIRCLE_EDGE),
-      "ERROR(generate_circle): invalid edge type")
+      "ERROR(yac_circle_generate): invalid edge type")
 
     switch (type) {
       default:
@@ -586,10 +586,8 @@ static inline struct yac_circle
   return circle;
 }
 
-#ifndef USE_MPF
-#define free_norm_vectors(circles, size)
-#else
-static void free_norm_vectors(struct yac_circle* circles, size_t size) {
+#ifdef USE_MPF
+void yac_circles_free(struct yac_circle* circles, size_t size) {
   for (size_t i = 0; i < size; ++i) {
     switch (circles[i].type) {
       case(GREAT_CIRCLE):
@@ -605,16 +603,7 @@ static void free_norm_vectors(struct yac_circle* circles, size_t size) {
 }
 #endif
 
-/**
- * Determines whether a given point is on the "inside"-side of a plane
- * defined by the given circle.\n
- * @param[in] point  point to be checked
- * @param[in] circle circle
- * @returns  0 if the point is not inside
- *           1 if the point is inside
- *           2 if the point is on the plane
- */
-static int point_is_inside_circle(
+int yac_circle_point_is_inside(
   double const point[3], struct yac_circle * circle) {
 
   YAC_ASSERT(
@@ -622,7 +611,7 @@ static int point_is_inside_circle(
     (circle->type == LON_CIRCLE) ||
     (circle->type == LAT_CIRCLE)/* ||
     (circle->type == POINT)*/,
-    "ERROR(point_is_in_circle): invalid circle type")
+    "ERROR(yac_circle_point_is_inside): unsupported circle type")
 
   switch (circle->type) {
     default:
@@ -664,8 +653,7 @@ static int point_is_inside_circle(
   }
 }
 
-// compares the distances of two points to a given circle
-static int compare_distances_to_circle(
+int yac_circle_compare_distances(
   double const a[3], double const b[3], struct yac_circle * circle) {
 
   YAC_ASSERT(
@@ -673,7 +661,7 @@ static int compare_distances_to_circle(
     (circle->type == LON_CIRCLE) ||
     (circle->type == LAT_CIRCLE) ||
     (circle->type == POINT),
-    "ERROR(compare_distances_to_circle): invalid circle type")
+    "ERROR(yac_circle_compare_distances): invalid circle type")
 
   double dist_a, dist_b;
   switch (circle->type) {
@@ -729,13 +717,13 @@ static int compare_distances_to_circle(
   return (dist_a > dist_b) - (dist_a < dist_b);
 }
 
-static int circle_contains_north_pole(struct yac_circle * circle) {
+int yac_circle_contains_north_pole(struct yac_circle * circle) {
 
   YAC_ASSERT(
     (circle->type == GREAT_CIRCLE) ||
     (circle->type == LAT_CIRCLE) ||
     (circle->type == LON_CIRCLE),
-    "ERROR(circle_contains_north_pole): circle type has to be either "
+    "ERROR(yac_circle_contains_north_pole): circle type has to be either "
     "GREAT_CIRCLE or LAT_CIRCLE")
 
   switch (circle->type) {
@@ -763,7 +751,7 @@ static void circle_clipping(
   // to avoid some problems that can occur close the the pole, we process the
   // target lat-circle edges at the end
   qsort(clipping_circles, num_clipping_circles, sizeof(*clipping_circles),
-        compare_circle_types);
+        yac_circle_compare);
 
   // for all clipping circles
   for (size_t i = 0; (i < num_clipping_circles) && (num_cell_edges > 1); ++i) {
@@ -776,7 +764,7 @@ static void circle_clipping(
     int start_is_inside, first_start_is_inside;
 
     start_is_inside =
-      point_is_inside_circle(
+      yac_circle_point_is_inside(
         cell_edge_start->vec_coords, clipping_circle);
     first_start_is_inside = start_is_inside;
 
@@ -786,7 +774,7 @@ static void circle_clipping(
 
       int end_is_inside =
         (cell_edge_idx != num_cell_edges - 1)?
-          (point_is_inside_circle(
+          (yac_circle_point_is_inside(
              cell_edge_end->vec_coords, clipping_circle)):first_start_is_inside;
 
       double * cell_edge_coords[2] =
@@ -1014,7 +1002,7 @@ static void circle_clipping(
         // assume that the respective vertex is directly on the clipping circle.
         if ((one_intersect_expected)  && (num_edge_intersections == 0)) {
 
-          if (compare_distances_to_circle(
+          if (yac_circle_compare_distances(
                 cell_edge_coords[0], cell_edge_coords[1],
                 clipping_circle) <= 0)
             start_is_inside = 2;
@@ -1070,10 +1058,10 @@ static void circle_clipping(
             (clipping_circle->type == LAT_CIRCLE)) {
 
           int clipping_circle_contains_north =
-            circle_contains_north_pole(clipping_circle);
+            yac_circle_contains_north_pole(clipping_circle);
           int same_inside_direction =
             clipping_circle_contains_north ==
-            circle_contains_north_pole(cell_edge_circle);
+            yac_circle_contains_north_pole(cell_edge_circle);
           int cell_edge_is_on_south_hemisphere =
             (cell_edge_end->vec_coords[2] < 0.0);
           int clipping_circle_is_lat = clipping_circle->type == LAT_CIRCLE;
@@ -1369,10 +1357,10 @@ void yac_cell_clipping (size_t N,
 
     generate_cell(overlap, overlap_buffer + n);
 
-    free_norm_vectors(src_circle_buffer, source_cell[n].num_corners);
+    yac_circles_free(src_circle_buffer, source_cell[n].num_corners);
   }
 
-  free_norm_vectors(circle_buffer, target_cell.num_corners);
+  yac_circles_free(circle_buffer, target_cell.num_corners);
 
   free(circle_buffer);
   free_point_list(&source_list);
@@ -1622,7 +1610,7 @@ void yac_cell_lat_clipping (size_t N,
 
       generate_cell(&cell_list, overlap_buffer + n);
 
-      free_norm_vectors(circle_buffer, cells[n].num_corners);
+      yac_circles_free(circle_buffer, cells[n].num_corners);
     }
   }
 
@@ -1796,7 +1784,7 @@ static size_t generate_point_list(
     curr->vec_coords[0] = cell.coordinates_xyz[i][0];
     curr->vec_coords[1] = cell.coordinates_xyz[i][1];
     curr->vec_coords[2] = cell.coordinates_xyz[i][2];
-    generate_circle(
+    yac_circle_generate(
       cell.coordinates_xyz[i], cell.coordinates_xyz[(i+1)%(cell.num_corners)],
       cell.edge_type[i], cell_ordering,
       ((curr->edge_circle = circle_buffer + i)));
