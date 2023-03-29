@@ -55,7 +55,7 @@
 static void random_test(size_t const num_points);
 static void zero_point_test();
 static void single_point_test();
-static void empty_branch_test();
+static void empty_branch_test(size_t num_points);
 static void zero_balance_point();
 static void duplicated_point_test();
 
@@ -71,7 +71,8 @@ int main(void) {
   }
   zero_point_test();
   single_point_test();
-  empty_branch_test();
+  empty_branch_test(4);
+  empty_branch_test(128);
   zero_balance_point();
   duplicated_point_test();
 
@@ -300,25 +301,25 @@ static void zero_point_test() {
   yac_delete_point_sphere_part_search(search);
 }
 
-static void empty_branch_test() {
+static void empty_branch_test(size_t num_points_a) {
 
-  double x_coordinates_a[] = {0.0,0.0,0.0,0.0};
-  double y_coordinates_a[] = {1.0,2.0,3.0,4.0};
-  size_t num_points_a = sizeof(x_coordinates_a) / sizeof(x_coordinates_a[0]);
-  double xyz_coordinates_a[num_points_a][3];
-  yac_int global_ids[num_points_a];
+  coordinate_pointer xyz_coordinates_a =
+    malloc(num_points_a * sizeof(*xyz_coordinates_a));
+  yac_int * global_ids = malloc(num_points_a * sizeof(*global_ids));
   for (size_t i = 0; i < num_points_a; ++i) {
-    LLtoXYZ_deg(x_coordinates_a[i], y_coordinates_a[i], xyz_coordinates_a[i]);
+    LLtoXYZ_deg(0.0, -5.0 + (10.0 / (double)num_points_a) * (double)i,
+                xyz_coordinates_a[i]);
     global_ids[i] = (yac_int)i;
   }
 
   struct point_sphere_part_search * search =
     yac_point_sphere_part_search_new(
       num_points_a, xyz_coordinates_a, global_ids);
+  free(global_ids);
 
   double x_coordinates_b[] = {-1.0,-1.0, 1.0,1.0};
   double y_coordinates_b[] = {-1.0, 1.0,-1.0,1.0};
-  size_t num_points_b = sizeof(x_coordinates_a) / sizeof(x_coordinates_a[0]);
+  size_t num_points_b = sizeof(x_coordinates_b) / sizeof(x_coordinates_b[0]);
   double xyz_coordinates_b[num_points_b][3];
   for (size_t i = 0; i < num_points_b; ++i)
     LLtoXYZ_deg(x_coordinates_b[i], y_coordinates_b[i], xyz_coordinates_b[i]);
@@ -376,6 +377,7 @@ static void empty_branch_test() {
     offset += ref_num_local_points;
   }
 
+  free(xyz_coordinates_a);
   free(local_point_ids);
   free(num_local_point_ids);
   yac_delete_point_sphere_part_search(search);

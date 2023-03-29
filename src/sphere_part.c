@@ -554,7 +554,7 @@ static struct point_sphere_part_node * partition_point_data (
   node->flags = 0;
 
   // check whether the lists are small enough (if not -> partition again)
-  if ((U_size <= threshold) ||(U_size == num_points)) {
+  if ((U_size <= threshold) || (U_size == num_points)) {
 
     node->U = points;
     node->flags |= U_IS_LEAF;
@@ -1274,13 +1274,13 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
             break;
           } else {
             flags[curr_tree_depth] = T_FLAG;
-            if (curr_node->flags & T_IS_LEAF) {
-              points = (struct point_id_xyz*)(curr_node->T);
-              curr_num_points = curr_node->T_size;
-              break;
-            } else {
-              curr_node = curr_node->T;
-            }
+            YAC_ASSERT(
+              curr_node->flags & T_IS_LEAF,
+              "ERROR(yac_point_sphere_part_search_NN): "
+              "if one branch is empty, the other has to be a leaf");
+            points = (struct point_id_xyz*)(curr_node->T);
+            curr_num_points = curr_node->T_size;
+            break;
           }
         } else curr_node = curr_node->U;
 
@@ -1296,13 +1296,13 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
             break;
           } else {
             flags[curr_tree_depth] = U_FLAG;
-            if (curr_node->flags & U_IS_LEAF) {
-              points = (struct point_id_xyz*)(curr_node->U);
-              curr_num_points = curr_node->U_size;
-              break;
-            } else {
-              curr_node = curr_node->U;
-            }
+            YAC_ASSERT(
+              curr_node->flags & U_IS_LEAF,
+              "ERROR(yac_point_sphere_part_search_NN): "
+              "if one branch is empty, the other has to be a leaf");
+            points = (struct point_id_xyz*)(curr_node->U);
+            curr_num_points = curr_node->U_size;
+            break;
           }
         } else curr_node = curr_node->T;
       }
