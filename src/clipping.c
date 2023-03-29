@@ -676,12 +676,12 @@ int yac_circle_compare_distances(
                                mpf_get_d(circle->data.gc.norm_vector[1]),
                                mpf_get_d(circle->data.gc.norm_vector[2])};
 #endif
-      dist_a = a[0] * norm_vector[0] +
-               a[1] * norm_vector[1] +
-               a[2] * norm_vector[2];
-      dist_b = b[0] * norm_vector[0] +
-               b[1] * norm_vector[1] +
-               b[2] * norm_vector[2];
+      dist_a = fabs(a[0] * norm_vector[0] +
+                    a[1] * norm_vector[1] +
+                    a[2] * norm_vector[2]);
+      dist_b = fabs(b[0] * norm_vector[0] +
+                    b[1] * norm_vector[1] +
+                    b[2] * norm_vector[2]);
       break;
     }
     case(LON_CIRCLE): {
@@ -694,17 +694,18 @@ int yac_circle_compare_distances(
                                mpf_get_d(circle->data.lon.norm_vector[1]),
                                mpf_get_d(circle->data.lon.norm_vector[2])};
 #endif
-      dist_a = a[0] * norm_vector[0] +
-               a[1] * norm_vector[1] +
-               a[2] * norm_vector[2];
-      dist_b = b[0] * norm_vector[0] +
-               b[1] * norm_vector[1] +
-               b[2] * norm_vector[2];
+      dist_a = fabs(a[0] * norm_vector[0] +
+                    a[1] * norm_vector[1] +
+                    a[2] * norm_vector[2]);
+      dist_b = fabs(b[0] * norm_vector[0] +
+                    b[1] * norm_vector[1] +
+                    b[2] * norm_vector[2]);
       break;
     }
     case(LAT_CIRCLE): {
-      dist_a = fabs(circle->data.lat.z - a[2]);
-      dist_b = fabs(circle->data.lat.z - b[2]);
+      double circle_lat = acos(circle->data.lat.z);
+      dist_a = fabs(circle_lat - acos(a[2]));
+      dist_b = fabs(circle_lat - acos(b[2]));
       break;
     }
     case(POINT): {
@@ -714,7 +715,8 @@ int yac_circle_compare_distances(
     }
   }
 
-  return (dist_a > dist_b) - (dist_a < dist_b);
+  return (dist_a > dist_b + yac_angle_tol) -
+         (dist_a + yac_angle_tol < dist_b);
 }
 
 int yac_circle_contains_north_pole(struct yac_circle * circle) {
