@@ -268,7 +268,7 @@ CONTAINS
 
       CALL yac_ffree_interp_stack_config(interp_stack_id)
 
-      CALL yac_fenddef(YAC_YAML_EMITTER_DEFAULT, config)
+      CALL yac_fenddef(YAC_YAML_EMITTER_DEFAULT_F, config)
 
       IF (global_rank == 0) THEN
         open(unit=999, file=config_filename, status='replace', &

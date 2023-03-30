@@ -293,7 +293,7 @@ CONTAINS
     field_in(8) = gen_field_creep(yac_id)
 
     CALL yac_fenddef( &
-      yac_id, YAC_YAML_EMITTER_DEFAULT, config)
+      yac_id, YAC_YAML_EMITTER_DEFAULT_F, config)
     DEALLOCATE(config)
 
     DO WHILE (.TRUE.)

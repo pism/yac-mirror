@@ -208,8 +208,8 @@ module mo_yac_finterface
   !!
   !----------------------------------------------------------------------
 
-  integer(c_int), bind(C) :: YAC_YAML_EMITTER_DEFAULT
-  integer(c_int), bind(C) :: YAC_YAML_EMITTER_JSON
+  integer :: YAC_YAML_EMITTER_DEFAULT_F
+  integer :: YAC_YAML_EMITTER_JSON_F
 
   !----------------------------------------------------------------------
   !>

@@ -449,6 +449,16 @@ void yac_cinit_dummy( void ) {
 
 /* ---------------------------------------------------------------------- */
 
+int yac_cyaml_get_emitter_flag_default_c2f() {
+  return YAC_YAML_EMITTER_DEFAULT;
+}
+
+int yac_cyaml_get_emitter_flag_json_c2f() {
+  return YAC_YAML_EMITTER_JSON;
+}
+
+/* ---------------------------------------------------------------------- */
+
 
 void yac_cread_config_yaml_instance( int yac_instance_id,
   const char * yaml_filename){

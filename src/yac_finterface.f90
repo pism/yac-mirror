@@ -155,6 +155,40 @@ subroutine yac_fmpi_handshake ( comm, group_names, group_comms )
 
 end subroutine yac_fmpi_handshake
 
+subroutine yac_finit_emitter_flags()
+
+  use mo_yac_finterface, only : YAC_YAML_EMITTER_DEFAULT_F, &
+                                YAC_YAML_EMITTER_JSON_F
+
+  implicit none
+
+  interface
+
+      function yac_cyaml_get_emitter_flag_default () &
+        bind ( c, name='yac_cyaml_get_emitter_flag_default_c2f' )
+
+        use, intrinsic :: iso_c_binding, only : c_int
+
+        integer ( kind=c_int) :: yac_cyaml_get_emitter_flag_default
+
+      end function yac_cyaml_get_emitter_flag_default
+
+      function yac_cyaml_get_emitter_flag_json () &
+        bind ( c, name='yac_cyaml_get_emitter_flag_json_c2f' )
+
+        use, intrinsic :: iso_c_binding, only : c_int
+
+        integer ( kind=c_int) :: yac_cyaml_get_emitter_flag_json
+
+      end function yac_cyaml_get_emitter_flag_json
+
+  end interface
+
+  YAC_YAML_EMITTER_DEFAULT_F = yac_cyaml_get_emitter_flag_default()
+  YAC_YAML_EMITTER_JSON_F = yac_cyaml_get_emitter_flag_json()
+
+end subroutine
+
 subroutine yac_finit_comm ( comm )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
@@ -178,6 +212,7 @@ subroutine yac_finit_comm ( comm )
 
   integer, intent(in) :: comm
 
+  call yac_finit_emitter_flags ( )
   call yac_cinit_comm_c ( comm )
 
 end subroutine yac_finit_comm
@@ -207,6 +242,7 @@ subroutine yac_finit_comm_instance( comm, yac_instance_id)
   integer, intent(in)  :: comm
   integer, intent(out) :: yac_instance_id
 
+  call yac_finit_emitter_flags ( )
   call yac_cinit_comm_instance_c ( comm, yac_instance_id )
 
 end subroutine yac_finit_comm_instance
@@ -229,6 +265,7 @@ subroutine yac_finit (  )
 
   end interface
 
+  call yac_finit_emitter_flags ( )
   call yac_cinit_c ( )
 
 end subroutine yac_finit
@@ -255,6 +292,7 @@ subroutine yac_finit_instance ( yac_instance_id )
 
   integer, intent(out)         :: yac_instance_id !< [OUT] returned handle to the YAC instance
 
+  call yac_finit_emitter_flags ( )
   call yac_cinit_instance_c ( yac_instance_id )
 
 end subroutine yac_finit_instance
@@ -280,6 +318,7 @@ subroutine yac_finit_comm_dummy ( world_comm )
 
   integer, intent(in) :: world_comm !< [IN] MPI world communicator (optional)
 
+  call yac_finit_emitter_flags ( )
   call yac_cinit_comm_dummy_c ( world_comm )
 
 end subroutine yac_finit_comm_dummy
@@ -299,6 +338,7 @@ subroutine yac_finit_dummy ( )
 
   end interface
 
+  call yac_finit_emitter_flags ( )
   call yac_cinit_dummy_c ( )
 
 end subroutine yac_finit_dummy
