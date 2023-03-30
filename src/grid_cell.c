@@ -117,7 +117,6 @@ void yac_triangulate_cell(
 
   switch (num_corners) {
     case(3):
-
       if (start_corner == 0) {
         yac_copy_grid_cell(cell, triangles);
         return;

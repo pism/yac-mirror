@@ -641,7 +641,8 @@ static void check_cell_triangulation(
 
   enum yac_edge_type tmp_edge_type[num_corners];
   double tmp_coordinates_xyz[num_corners][3];
-  for (size_t i = 0; i < num_corners; ++i) tmp_edge_type[i] = GREAT_CIRCLE_EDGE;
+  for (size_t i = 0; i < num_corners; ++i)
+    tmp_edge_type[i] = GREAT_CIRCLE_EDGE;
 
   struct grid_cell cell =
     generate_cell_deg(
@@ -650,6 +651,7 @@ static void check_cell_triangulation(
   double cell_area = yac_huiliers_area(cell);
 
   struct grid_cell triangles[num_corners-2];
+  size_t triangle_indices[num_corners-2][3];
   for (size_t j = 0; j < num_corners-2; ++j)
     yac_init_grid_cell(&(triangles[j]));
 
@@ -658,6 +660,7 @@ static void check_cell_triangulation(
      .edge_type = tmp_edge_type,
      .num_corners = num_corners,
      .array_size = num_corners};
+  size_t corner_indices[num_corners];
 
   // check both directions
   for (int order = -1; order < 2; order += 2) {
@@ -670,6 +673,7 @@ static void check_cell_triangulation(
         tmp_cell.coordinates_xyz[k][0] = cell.coordinates_xyz[idx][0];
         tmp_cell.coordinates_xyz[k][1] = cell.coordinates_xyz[idx][1];
         tmp_cell.coordinates_xyz[k][2] = cell.coordinates_xyz[idx][2];
+        corner_indices[k] = (size_t)idx;
       }
 
       // for all start corners of the triangulation
@@ -677,6 +681,15 @@ static void check_cell_triangulation(
 
         // compute triangulation
         yac_triangulate_cell(tmp_cell, k, triangles);
+        yac_triangulate_cell_indices(
+          corner_indices, num_corners, k, triangle_indices);
+
+        for (size_t l = 0; l < num_corners - 2; ++l)
+          for (size_t m = 0; m < 3; ++m)
+            if (memcmp(
+                  cell.coordinates_xyz[triangle_indices[l][m]],
+                  triangles[l].coordinates_xyz[m], 3 * sizeof(double)))
+              PUT_ERR("error in yac_triangulate_cell_indices");
 
         double total_area = 0.0;
 
