@@ -502,12 +502,12 @@ void yac_interp_method_callback_add_compute_weights_callback(
   void * user_data, char const * key) {
 
   for (size_t i = 0; i < callback_lookup_table_size; ++i)
-    if (!strcmp(callback_lookup_table[i].key, key))
-      YAC_ASSERT(
-        (callback_lookup_table[i].callback == compute_weights_callback) &&
-          (callback_lookup_table[i].user_data == user_data),
-        "ERROR(interp_method_callback_add_do_search_callback): "
-        "identical key has been set before with different callbacks")
+    YAC_ASSERT(
+      !strcmp(callback_lookup_table[i].key, key) &&
+      ((callback_lookup_table[i].callback == compute_weights_callback) &&
+        (callback_lookup_table[i].user_data == user_data)),
+      "ERROR(interp_method_callback_add_do_search_callback): "
+      "identical key has been set before with different callbacks")
 
   ENSURE_ARRAY_SIZE(callback_lookup_table, callback_lookup_table_array_size,
                     callback_lookup_table_size + 1);
