@@ -58,7 +58,6 @@ enum yac_location {
    CORNER = 1,
    EDGE =   2,
    LOC_UNDEFINED = 3,
-   LOC_INVALID = 4,
 };
 
 /** \example test_grid.c

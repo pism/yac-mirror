@@ -53,6 +53,16 @@
 #include "grid_cell.h"
 #include "yac_interface.h"
 
+struct yac_name_type_pair
+  yac_location_name_type_pair[] =
+  {{.name = "CELL",      .type = CELL},
+   {.name = "CORNER",    .type = CORNER},
+   {.name = "EDGE",      .type = EDGE},
+   {.name = "UNDEFINED", .type = LOC_UNDEFINED}};
+enum  {YAC_LOCATION_COUNT =
+         sizeof(yac_location_name_type_pair) /
+         sizeof(yac_location_name_type_pair[0])};
+
 struct yac_basic_grid {
   char name[YAC_MAX_CHARLEN];
   int is_empty;
@@ -121,23 +131,11 @@ void yac_basic_grid_delete(struct yac_basic_grid * grid) {
   free(grid);
 }
 
-// the order must match the entries in enum  yac_location
-static char const * yac_location_str[] = {"CELL",
-                                          "CORNER",
-                                          "EDGE",
-                                          "UNDEFINED"};
-
 enum yac_location yac_str2loc(char const * location_str) {
 
-  int location = INT_MAX;
-  if (!strncmp("CELL", location_str, YAC_MAX_LOC_STR_LEN))
-    location = CELL;
-  else if (!strncmp("CORNER", location_str, YAC_MAX_LOC_STR_LEN))
-    location = CORNER;
-  else if (!strncmp("EDGE", location_str, YAC_MAX_LOC_STR_LEN))
-    location = EDGE;
-  else if (!strncmp("UNDEFINED", location_str, YAC_MAX_LOC_STR_LEN))
-    location = LOC_UNDEFINED;
+  int location =
+    yac_name_type_pair_get_type(
+      yac_location_name_type_pair, YAC_LOCATION_COUNT, location_str);
 
   YAC_ASSERT(location != INT_MAX, "ERROR(yac_str2loc): invalid location")
 
@@ -146,13 +144,14 @@ enum yac_location yac_str2loc(char const * location_str) {
 
 char const * yac_loc2str(enum yac_location location) {
 
-  YAC_ASSERT(
-    (location == CELL) || (location == CORNER) ||
-    (location == EDGE) || (location == LOC_UNDEFINED),
+  char const * location_str =
+    yac_name_type_pair_get_name(
+      yac_location_name_type_pair, YAC_LOCATION_COUNT, location);
+  YAC_ASSERT(location_str,
     "ERROR(yac_loc2str): location must be one of "
     "CORNER/EDGE/CELL/LOC_UNDEFINED.")
 
-  return yac_location_str[location];
+  return location_str;
 }
 
 enum yac_location yac_get_location(int const location) {
