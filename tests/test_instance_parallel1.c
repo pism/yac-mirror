@@ -110,6 +110,8 @@ int main (void) {
         yac_instance_new(MPI_COMM_WORLD);
       yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
 
+      yac_couple_config_set_redirect_stdout(
+        yac_instance_get_couple_config(instance), 1);
       char const * component_names[2] = {"comp_1", "comp_2"};
       yac_instance_def_components(
         instance, &(component_names[rank >> 1]), 1);
