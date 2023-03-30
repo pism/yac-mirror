@@ -204,16 +204,6 @@ struct component * yac_instance_get_component(
   struct yac_instance * instance, size_t component_index);
 
 /**
- * Get the coupling fields defined in a yac instance
- * @param[in]  instance   yac instance
- * @param[out] fields     array containing pointers to coupling fields
- * @param[out] num_fields number of entries in fields
- */
-void yac_instance_get_fields(
-  struct yac_instance * instance,
-  struct coupling_field *** fields, size_t * num_fields);
-
-/**
  * synchronizes the grid and field definitions
  @param[in] instance yac instance
 */

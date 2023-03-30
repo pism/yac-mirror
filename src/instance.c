@@ -1305,14 +1305,6 @@ void yac_instance_def_couple(
     mapping_on_source);
 }
 
-void yac_instance_get_fields(
-  struct yac_instance * instance,
-  struct coupling_field *** fields, size_t * num_fields) {
-  CHECK_MIN_PHASE("yac_instance_get_fields", INSTANCE_DEFINITION_SYNC);
-  *fields = instance->cpl_fields;
-  *num_fields = instance->num_cpl_fields;
-}
-
 struct coupling_field* yac_instance_get_field(struct yac_instance * instance,
   const char * comp_name, const char* grid_name, const char * field_name){
   CHECK_MIN_PHASE("yac_instance_get_field", INSTANCE_DEFINITION_COMP);
