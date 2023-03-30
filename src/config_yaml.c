@@ -99,11 +99,6 @@ struct field_couple_buffer {
   size_t num_field_names;
 };
 
-struct name_type_pair {
-  const char * name;
-  int type;
-};
-
 enum yaml_base_key_types {
   START_DATE,
   END_DATE,
@@ -127,12 +122,12 @@ enum yaml_couple_key_types {
   INTERPOLATION
 };
 
-#define CAST_NAME_TYPE_PAIRS(...) (struct name_type_pair[]) {__VA_ARGS__}
+#define CAST_NAME_TYPE_PAIRS(...) (struct yac_name_type_pair[]) {__VA_ARGS__}
 #define COUNT_NAME_TYPE_PAIRS(...) \
-  sizeof(CAST_NAME_TYPE_PAIRS(__VA_ARGS__)) / sizeof(struct name_type_pair)
+  sizeof(CAST_NAME_TYPE_PAIRS(__VA_ARGS__)) / sizeof(struct yac_name_type_pair)
 #define DEF_NAME_TYPE_PAIR(NAME, TYPE) {.name = #NAME, .type = TYPE}
 #define DEF_NAME_TYPE_PAIRS(NAME, ...) \
-  static const struct name_type_pair NAME [] = {__VA_ARGS__}; \
+  static const struct yac_name_type_pair NAME [] = {__VA_ARGS__}; \
   static const size_t num_ ## NAME = COUNT_NAME_TYPE_PAIRS(__VA_ARGS__);
 
 DEF_NAME_TYPE_PAIRS(
@@ -223,7 +218,7 @@ struct interp_method_parameter {
 
   union {
     struct { // enum
-      struct name_type_pair const * valid_values;
+      struct yac_name_type_pair const * valid_values;
       size_t num_valid_values;
     } enum_param;
     struct { // integer
@@ -528,25 +523,6 @@ struct interpolation_method {
 size_t num_interpolation_methods =
   sizeof(interpolation_methods)/sizeof(interpolation_methods[0]);
 
-static char const * name_type_pair_get_name(
-  struct name_type_pair const * pairs, size_t count, int type) {
-
-  char const * name = NULL;
-  for (size_t i = 0; (i < count) && (name == NULL); ++i)
-    if (pairs[i].type == type) name = pairs[i].name;
-  return name;
-}
-
-static int name_type_pair_get_type(
-  struct name_type_pair const * pairs, size_t count, char const * name) {
-
-  int type = INT_MAX;
-  if (name != NULL)
-    for (size_t i = 0; (i < count) && (type == INT_MAX); ++i)
-      if (!strcmp(pairs[i].name, name)) type = pairs[i].type;
-  return type;
-}
-
 static char const * yaml_parse_string_value(
   fy_node_t value_node, char const * name, char const * yaml_filename) {
   char const * routine_name = "yaml_parse_string_value";
@@ -567,7 +543,7 @@ static calendarType yaml_parse_calendar_value(
     yaml_parse_string_value(value_node, key_name, yaml_filename);
 
   int calendar_type =
-    name_type_pair_get_type(
+    yac_name_type_pair_get_type(
       calendar_types, num_calendar_types, calendar_name);
 
   YAML_ASSERT_F(
@@ -608,7 +584,7 @@ static enum yac_time_unit_type yaml_parse_timestep_unit_value(
     yaml_parse_string_value(value_node, key_name, yaml_filename);
 
   int timestep_unit =
-    name_type_pair_get_type(
+    yac_name_type_pair_get_type(
       timestep_units, num_timestep_units, timestep_unit_str);
 
   YAML_ASSERT_F(
@@ -626,7 +602,7 @@ static enum yac_reduction_type yaml_parse_time_reduction_value(
     yaml_parse_string_value(value_node, key_name, yaml_filename);
 
   int time_reduction =
-    name_type_pair_get_type(
+    yac_name_type_pair_get_type(
       time_operations, num_time_operations, time_reduction_str);
 
   YAML_ASSERT_F(
@@ -672,7 +648,7 @@ static double yaml_parse_double_value(
 }
 
 static int yaml_parse_enum_value(
-  struct name_type_pair const * valid_values, size_t num_valid_values,
+  struct yac_name_type_pair const * valid_values, size_t num_valid_values,
   fy_node_t value_node, char const * key_name, char const * yaml_filename) {
   char const * routine_name = "yaml_parse_enum_value";
 
@@ -680,7 +656,7 @@ static int yaml_parse_enum_value(
     yaml_parse_string_value(value_node, key_name, yaml_filename);
 
   int value =
-    name_type_pair_get_type(
+    yac_name_type_pair_get_type(
       valid_values, num_valid_values, value_str);
 
   YAML_ASSERT_F(
@@ -1026,7 +1002,7 @@ static void yaml_parse_couple_map_pair(
         fy_node_pair_key(couple_pair),
         "couple configuration parameter name", yaml_filename);
   char const * couple_key_name =
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       yaml_couple_keys, num_yaml_couple_keys, couple_key_type);
 
   fy_node_t value_node = fy_node_pair_value(couple_pair);
@@ -1213,7 +1189,7 @@ static void yaml_parse_base_map_pair(
 
   char const * base_key_name = fy_node_get_scalar0(key_node);
   int base_key_type =
-    name_type_pair_get_type(
+    yac_name_type_pair_get_type(
       yaml_base_keys, num_yaml_base_keys, base_key_name);
 
   YAML_ASSERT_F(
@@ -1488,7 +1464,7 @@ static void yac_yaml_map_append_parameter(
     case (ENUM_PARAM): {
       yac_yaml_map_append_scalar(
         map, key,
-        name_type_pair_get_name(
+        yac_name_type_pair_get_name(
           parameter->data.enum_param.valid_values,
           parameter->data.enum_param.num_valid_values,
           value.enum_value));
@@ -1506,7 +1482,7 @@ static void yac_yaml_map_append_parameter(
     case (BOOL_PARAM): {
       yac_yaml_map_append_scalar(
         map, key,
-        name_type_pair_get_name(
+        yac_name_type_pair_get_name(
           bool_names, num_bool_names, value.bool_value));
       break;
     }
@@ -1687,14 +1663,14 @@ static void yac_yaml_append_couple_field_nodes(
   // add source component name
   yac_yaml_map_append_scalar(
     field_couple_node,
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       yaml_couple_keys, num_yaml_couple_keys, SOURCE_COMPONENT),
     src_component_name);
 
   // add target component name
   yac_yaml_map_append_scalar(
     field_couple_node,
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       yaml_couple_keys, num_yaml_couple_keys, TARGET_COMPONENT),
     tgt_component_name);
 
@@ -1708,21 +1684,21 @@ static void yac_yaml_append_couple_field_nodes(
   // add source grid name
   yac_yaml_map_append_scalar(
     field_couple_node,
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       yaml_couple_keys, num_yaml_couple_keys, SOURCE_GRID),
     src_grid_name);
 
   // add target grid name
   yac_yaml_map_append_scalar(
     field_couple_node,
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       yaml_couple_keys, num_yaml_couple_keys, TARGET_GRID),
     tgt_grid_name);
 
   // add field names
   yac_yaml_map_append(
     field_couple_node,
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       yaml_couple_keys, num_yaml_couple_keys, FIELD),
     yac_yaml_create_field_name_node(
       document, couple_config, couple_idx, field_couple_idx));
@@ -1730,7 +1706,7 @@ static void yac_yaml_append_couple_field_nodes(
   // add coupling period
   yac_yaml_map_append_scalar(
     field_couple_node,
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       yaml_couple_keys, num_yaml_couple_keys, COUPLING_PERIOD),
     yac_couple_config_get_coupling_period(
       couple_config, couple_idx, field_couple_idx));
@@ -1738,9 +1714,9 @@ static void yac_yaml_append_couple_field_nodes(
   // add time reduction
   yac_yaml_map_append_scalar(
     field_couple_node,
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       yaml_couple_keys, num_yaml_couple_keys, TIME_REDUCTION),
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       time_operations, num_time_operations,
        yac_couple_config_get_coupling_period_operation(
          couple_config, couple_idx, field_couple_idx)));
@@ -1748,7 +1724,7 @@ static void yac_yaml_append_couple_field_nodes(
   // add source lag
   yac_yaml_map_append_scalar_int(
     field_couple_node,
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       yaml_couple_keys, num_yaml_couple_keys, SOURCE_LAG),
     yac_couple_config_get_source_lag(
       couple_config, couple_idx, field_couple_idx));
@@ -1756,7 +1732,7 @@ static void yac_yaml_append_couple_field_nodes(
   // add target lag
   yac_yaml_map_append_scalar_int(
     field_couple_node,
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       yaml_couple_keys, num_yaml_couple_keys, TARGET_LAG),
     yac_couple_config_get_target_lag(
       couple_config, couple_idx, field_couple_idx));
@@ -1766,7 +1742,7 @@ static void yac_yaml_append_couple_field_nodes(
         couple_config, couple_idx, field_couple_idx))
       yac_yaml_map_append_scalar(
         field_couple_node,
-        name_type_pair_get_name(
+        yac_name_type_pair_get_name(
           yaml_couple_keys, num_yaml_couple_keys, WEIGHT_FILE_NAME),
         yac_couple_config_get_weight_file_name(
           couple_config, couple_idx, field_couple_idx));
@@ -1774,9 +1750,9 @@ static void yac_yaml_append_couple_field_nodes(
   // add mapping side
   yac_yaml_map_append_scalar(
     field_couple_node,
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       yaml_couple_keys, num_yaml_couple_keys, MAPPING_SIDE),
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       mapping_sides, num_mapping_sides,
        yac_couple_config_mapping_on_source(
          couple_config, couple_idx, field_couple_idx)));
@@ -1784,7 +1760,7 @@ static void yac_yaml_append_couple_field_nodes(
   // add interpolation
   yac_yaml_map_append(
     field_couple_node,
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       yaml_couple_keys, num_yaml_couple_keys, INTERPOLATION),
     yac_yaml_create_interpolation_stack_node(
       document, couple_config, couple_idx, field_couple_idx));
@@ -1851,37 +1827,37 @@ char * yac_yaml_emit_coupling(
   // add start datetime
   yac_yaml_map_append_scalar(
     root_node,
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       yaml_base_keys, num_yaml_base_keys, START_DATE),
     yac_couple_config_get_start_datetime(couple_config));
 
   // add end datetime
   yac_yaml_map_append_scalar(
     root_node,
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       yaml_base_keys, num_yaml_base_keys, END_DATE),
     yac_couple_config_get_end_datetime(couple_config));
 
   // add calendar
   yac_yaml_map_append_scalar(
     root_node,
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       yaml_base_keys, num_yaml_base_keys, CALENDAR),
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       calendar_types, num_calendar_types, getCalendarType()));
 
   // add timestep unit
   yac_yaml_map_append_scalar(
     root_node,
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       yaml_base_keys, num_yaml_base_keys, TIMESTEP_UNIT),
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       timestep_units, num_timestep_units, C_ISO_FORMAT));
 
   // add couplings
   yac_yaml_map_append(
     root_node,
-    name_type_pair_get_name(
+    yac_name_type_pair_get_name(
       yaml_base_keys, num_yaml_base_keys, COUPLING),
     yac_yaml_create_coupling_node(document, couple_config));
 

@@ -317,6 +317,16 @@ static inline void yac_remove_duplicates_size_t_3(
    *n = pos + 1;
 }
 
+struct yac_name_type_pair {
+  const char * name;
+  int type;
+};
+
+char const * yac_name_type_pair_get_name(
+  struct yac_name_type_pair const * pairs, size_t count, int type);
+int yac_name_type_pair_get_type(
+  struct yac_name_type_pair const * pairs, size_t count, char const * name);
+
 /* =======================================================================
    Macros
    ======================================================================= */
