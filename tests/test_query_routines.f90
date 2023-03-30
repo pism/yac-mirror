@@ -69,6 +69,12 @@ PROGRAM test_query_routines
   TYPE(yac_string), ALLOCATABLE :: field_names(:), field_names_instance(:)
   TYPE(yac_string), ALLOCATABLE :: comp_grid_names(:)
 
+  ! this avoids some compiler warnings
+  allocate(comp_names(0), comp_names_instance(0), &
+           grid_names(0), grid_names_instance(0), &
+           field_names(0), field_names_instance(0), &
+           comp_grid_names(0))
+
   CALL start_test("test_query_routines")
 
   CALL MPI_Init(ierror)
@@ -204,7 +210,9 @@ PROGRAM test_query_routines
   !--------------------
 
   ref_nbr_comps = 4 * ((global_size - 1) / 5) + MOD(global_size - 1, 5)
+  IF (ALLOCATED(comp_names)) DEALLOCATE(comp_names)
   comp_names = yac_fget_comp_names()
+  IF (ALLOCATED(comp_names_instance)) DEALLOCATE(comp_names_instance)
   comp_names_instance = yac_fget_comp_names(yac_id)
   CALL test(SIZE(comp_names) == ref_nbr_comps)
   CALL test(SIZE(comp_names_instance) == ref_nbr_comps)
@@ -213,7 +221,9 @@ PROGRAM test_query_routines
     3 * ((global_size - 1) / 5) + MERGE(1, 0, MOD(global_size - 1, 5) > 2) + &
     MERGE(2, 0, MOD(global_size - 1, 5) > 3)
 
+  IF (ALLOCATED(grid_names)) DEALLOCATE(grid_names)
   grid_names = yac_fget_grid_names()
+  IF (ALLOCATED(grid_names_instance)) DEALLOCATE(grid_names_instance)
   grid_names_instance = yac_fget_grid_names(yac_id)
   CALL test(SIZE(grid_names) == ref_nbr_grids)
   CALL test(SIZE(grid_names_instance) == ref_nbr_grids)
@@ -289,8 +299,10 @@ PROGRAM test_query_routines
           CALL test(idx == 0)
         END DO
 
+        IF (ALLOCATED(comp_grid_names)) DEALLOCATE(comp_grid_names)
         comp_grid_names = yac_fget_comp_grid_names(ref_comp_name)
         CALL test(SIZE(comp_grid_names) == 0)
+        IF (ALLOCATED(comp_grid_names)) DEALLOCATE(comp_grid_names)
         comp_grid_names = yac_fget_comp_grid_names(yac_id, ref_comp_name)
         CALL test(SIZE(comp_grid_names) == 0)
 
@@ -318,8 +330,10 @@ PROGRAM test_query_routines
             CALL test(idx == 0)
           END DO
 
+          IF (ALLOCATED(comp_grid_names)) DEALLOCATE(comp_grid_names)
           comp_grid_names = yac_fget_comp_grid_names(ref_comp_name)
           CALL test(SIZE(comp_grid_names) == 0)
+          IF (ALLOCATED(comp_grid_names)) DEALLOCATE(comp_grid_names)
           comp_grid_names = yac_fget_comp_grid_names(yac_id, ref_comp_name)
           CALL test(SIZE(comp_grid_names) == 0)
         ELSE
@@ -352,10 +366,13 @@ PROGRAM test_query_routines
           CALL test(yac_fgrid_has_metadata(yac_id, ref_grid_names(2)))
           CALL test(yac_fget_grid_metadata(ref_grid_names(2)) == TRIM(ref_grid_names(2)) // " METADATA_G")
           CALL test(yac_fget_grid_metadata(yac_id, ref_grid_names(2)) == TRIM(ref_grid_names(2)) // " METADATA_G_instance")
+          IF (ALLOCATED(field_names)) DEALLOCATE(field_names)
           field_names = yac_fget_field_names(ref_comp_name, ref_grid_names(2))
           CALL test(SIZE(field_names) == 0)
-          field_names = yac_fget_field_names(yac_id, ref_comp_name, ref_grid_names(2))
-          CALL test(SIZE(field_names) == 0)
+          IF (ALLOCATED(field_names_instance)) DEALLOCATE(field_names_instance)
+          field_names_instance = &
+            yac_fget_field_names(yac_id, ref_comp_name, ref_grid_names(2))
+          CALL test(SIZE(field_names_instance) == 0)
 
           IF (rank_type == 3) THEN
 
@@ -371,8 +388,10 @@ PROGRAM test_query_routines
             END DO
             CALL test(idx == 0)
 
+            IF (ALLOCATED(comp_grid_names)) DEALLOCATE(comp_grid_names)
             comp_grid_names = yac_fget_comp_grid_names(ref_comp_name)
             CALL test(SIZE(comp_grid_names) == 0)
+            IF (ALLOCATED(comp_grid_names)) DEALLOCATE(comp_grid_names)
             comp_grid_names = yac_fget_comp_grid_names(yac_id, ref_comp_name)
             CALL test(SIZE(comp_grid_names) == 0)
 
@@ -394,9 +413,11 @@ PROGRAM test_query_routines
             CALL test(yac_fgrid_has_metadata(yac_id, ref_grid_names(3)))
             CALL test(yac_fget_grid_metadata(ref_grid_names(3)) == TRIM(ref_grid_names(3)) // " METADATA_G")
             CALL test(yac_fget_grid_metadata(yac_id, ref_grid_names(3)) == TRIM(ref_grid_names(3)) // " METADATA_G_instance")
+            IF (ALLOCATED(field_names)) DEALLOCATE(field_names)
             field_names = &
               yac_fget_field_names(ref_comp_name, ref_grid_names(3))
             CALL test(SIZE(field_names) == 2)
+            IF (ALLOCATED(field_names_instance)) DEALLOCATE(field_names_instance)
             field_names_instance = &
               yac_fget_field_names(yac_id, ref_comp_name, ref_grid_names(3))
             CALL test(SIZE(field_names_instance) == 2)
@@ -419,9 +440,11 @@ PROGRAM test_query_routines
             CALL test(yac_fget_field_metadata(ref_comp_name, ref_grid_names(3), ref_field_names(2)) == TRIM(ref_field_names(2)) // " METADATA_F")
             CALL test(yac_fget_field_metadata(yac_id, ref_comp_name, ref_grid_names(3), ref_field_names(2)) == TRIM(ref_field_names(2)) // " METADATA_F_instance")
 
+            IF (ALLOCATED(comp_grid_names)) DEALLOCATE(comp_grid_names)
             comp_grid_names = yac_fget_comp_grid_names(ref_comp_name)
             CALL test(SIZE(comp_grid_names) == 1)
             CALL test(comp_grid_names(1)%string == ref_grid_names(3))
+            IF (ALLOCATED(comp_grid_names)) DEALLOCATE(comp_grid_names)
             comp_grid_names = yac_fget_comp_grid_names(yac_id, ref_comp_name)
             CALL test(SIZE(comp_grid_names) == 1)
             CALL test(comp_grid_names(1)%string == ref_grid_names(3))
