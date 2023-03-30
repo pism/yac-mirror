@@ -850,7 +850,6 @@ static void generate_interpolations(struct yac_instance * instance) {
   struct comp_grid_pair_config * prev_comp_grid_pair = NULL;
   MPI_Comm comp_pair_comm = MPI_COMM_NULL;
   int is_active = 0;
-  int field_flag = 0;
 
   // loop over all fields to build interpolations
   for (size_t i = 0; i < field_count; ++i) {
@@ -948,55 +947,19 @@ static void generate_interpolations(struct yac_instance * instance) {
           curr_field_config->tgt_interp_config.field,
           &tgt_fields, &num_tgt_fields, comp_pair_comm);
 
-      // check whether source and target field are actually defined
-      int field_flags[2] = {num_src_fields > 0, num_tgt_fields > 0};
-      for (size_t src_field_idx = 0; src_field_idx < num_src_fields;
-           ++src_field_idx)
-        field_flags[0] &=
-          src_fields[src_field_idx].location != LOC_UNDEFINED;
+      YAC_ASSERT(
+        num_tgt_fields == 1,
+        "ERROR(generate_interpolations): "
+        "only one data field per target field supported")
 
-      for (size_t tgt_field_idx = 0; tgt_field_idx < num_tgt_fields;
-           ++tgt_field_idx)
-        field_flags[1] &=
-          tgt_fields[tgt_field_idx].location != LOC_UNDEFINED;
+      if (interp_grid != NULL) yac_interp_grid_delete(interp_grid);
 
-      yac_mpi_call(
-        MPI_Allreduce(
-          MPI_IN_PLACE, field_flags, 2, MPI_INT, MPI_LAND,
-          comp_pair_comm), comp_pair_comm);
-      field_flag = field_flags[0] && field_flags[1];
-
-      // if source and target field are available, generate interp grid
-      if (field_flag) {
-
-        YAC_ASSERT(
-          num_tgt_fields == 1,
-          "ERROR(generate_interpolations): "
-          "only one data field per target field supported")
-
-        if (interp_grid != NULL) yac_interp_grid_delete(interp_grid);
-
-        int src_comp_idx = field_configs[i].src_comp_idx;
-        interp_grid = yac_interp_grid_new(
-          dist_grid_pair,
-          curr_comp_grid_pair->config[src_comp_idx].grid_name,
-          curr_comp_grid_pair->config[src_comp_idx^1].grid_name,
-          num_src_fields, src_fields, *tgt_fields);
-      } else {
-
-        int comp_pair_comm_rank;
-        yac_mpi_call(
-          MPI_Comm_rank(
-            comp_pair_comm, &comp_pair_comm_rank), comp_pair_comm);
-        if (comp_pair_comm_rank == 0)
-          fprintf(
-            stderr, "WARNING: inconsistent field definition for "
-            "field src \"%s\" tgt \"%s\"\n",
-            curr_field_config->src_interp_config.name?
-              curr_field_config->src_interp_config.name:"NULL",
-            curr_field_config->tgt_interp_config.name?
-              curr_field_config->tgt_interp_config.name:"NULL");
-      }
+      int src_comp_idx = field_configs[i].src_comp_idx;
+      interp_grid = yac_interp_grid_new(
+        dist_grid_pair,
+        curr_comp_grid_pair->config[src_comp_idx].grid_name,
+        curr_comp_grid_pair->config[src_comp_idx^1].grid_name,
+        num_src_fields, src_fields, *tgt_fields);
 
       free(tgt_fields);
       free(src_fields);
@@ -1004,7 +967,7 @@ static void generate_interpolations(struct yac_instance * instance) {
 
     // if the current interpolation method stack differes from the previous
     // configuration
-    if (is_active && field_flag &&
+    if (is_active &&
         (build_flag ||
          compare_field_config_interp_method(
            curr_field_config - 1, curr_field_config))) {
@@ -1018,7 +981,7 @@ static void generate_interpolations(struct yac_instance * instance) {
         curr_field_config->src_interp_config, interp_grid);
     }
 
-    if (is_active && field_flag &&
+    if (is_active &&
         (curr_field_config->src_interp_config.weight_file_name != NULL)) {
 
       int src_comp_idx = field_configs[i].src_comp_idx;
@@ -1032,7 +995,7 @@ static void generate_interpolations(struct yac_instance * instance) {
 
     // if the current weight reorder method differs from the previous
     // configuration
-    if (is_active && field_flag &&
+    if (is_active &&
         (build_flag ||
          (curr_field_config[-1].reorder_type !=
           curr_field_config->reorder_type) ||
@@ -1048,7 +1011,7 @@ static void generate_interpolations(struct yac_instance * instance) {
           curr_field_config->collection_size);
     }
 
-    if (is_active && field_flag) {
+    if (is_active) {
 
       int is_source = curr_field_config->src_interp_config.field != NULL;
       int is_target = curr_field_config->tgt_interp_config.field != NULL;
