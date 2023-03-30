@@ -2289,12 +2289,12 @@ static void get_basic_grid_data(
   yac_nc_open(filename, NC_NOWRITE, &ncid);
 
   int dimid;
-  handle_error(nc_inq_dimid(ncid, "cell", &dimid));
-  handle_error(nc_inq_dimlen(ncid, dimid, num_cells));
-  handle_error(nc_inq_dimid(ncid, "vertex", &dimid));
-  handle_error(nc_inq_dimlen(ncid, dimid, num_vertices));
-  handle_error(nc_inq_dimid(ncid, "edge", &dimid));
-  handle_error(nc_inq_dimlen(ncid, dimid, num_edges));
+  HANDLE_ERROR(nc_inq_dimid(ncid, "cell", &dimid));
+  HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, num_cells));
+  HANDLE_ERROR(nc_inq_dimid(ncid, "vertex", &dimid));
+  HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, num_vertices));
+  HANDLE_ERROR(nc_inq_dimid(ncid, "edge", &dimid));
+  HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, num_edges));
 }
 
 static struct basic_grid_data

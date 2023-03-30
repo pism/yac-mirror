@@ -238,10 +238,10 @@ static void read_link_data(
   // global attributes
   size_t version_len;
   char * version;
-  handle_error(nc_inq_attlen(ncid, NC_GLOBAL, "version", &version_len));
+  HANDLE_ERROR(nc_inq_attlen(ncid, NC_GLOBAL, "version", &version_len));
   version = xmalloc(version_len + 1);
   version[version_len] = '\0';
-  handle_error(nc_get_att_text(ncid, NC_GLOBAL, "version", version));
+  HANDLE_ERROR(nc_get_att_text(ncid, NC_GLOBAL, "version", version));
   YAC_ASSERT(
     (strlen(YAC_WEIGHT_FILE_VERSION_1_0_STRING) == version_len) &&
     !strncmp(version, YAC_WEIGHT_FILE_VERSION_1_0_STRING, version_len),
@@ -252,10 +252,10 @@ static void read_link_data(
   size_t str_link_len;
   char * str_link;
   var_id = NC_GLOBAL;
-  handle_error(nc_inq_attlen(ncid, var_id, "contains_links", &str_link_len));
+  HANDLE_ERROR(nc_inq_attlen(ncid, var_id, "contains_links", &str_link_len));
   str_link = xmalloc(str_link_len + 1);
   str_link[str_link_len] = '\0';
-  handle_error(nc_get_att_text(ncid, var_id, "contains_links", str_link));
+  HANDLE_ERROR(nc_get_att_text(ncid, var_id, "contains_links", str_link));
 
   int contains_links =
     (strlen("TRUE") == str_link_len) &&
@@ -276,29 +276,29 @@ static void read_link_data(
   }
 
   size_t num_wgts = 0;
-  handle_error(nc_inq_dimid(ncid, "num_wgts", &dimid));
-  handle_error(nc_inq_dimlen(ncid, dimid, &num_wgts));
+  HANDLE_ERROR(nc_inq_dimid(ncid, "num_wgts", &dimid));
+  HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_wgts));
   YAC_ASSERT(
     num_wgts == 1, "YAC only supports num_wgts == 1")
 
   // get number of links from file
   size_t num_links_in_file = 0;
-  handle_error(nc_inq_dimid(ncid, "num_links", &dimid));
-  handle_error(nc_inq_dimlen(ncid, dimid, &num_links_in_file));
+  HANDLE_ERROR(nc_inq_dimid(ncid, "num_links", &dimid));
+  HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_links_in_file));
   YAC_ASSERT(num_links_in_file > 0, "no links defined")
   *num_links = num_links_in_file;
   *links = xmalloc(num_links_in_file * sizeof(**links));
 
   // get number of pointsets
   size_t num_pointsets = 0;
-  handle_error(nc_inq_dimid(ncid, "num_src_fields", &dimid));
-  handle_error(nc_inq_dimlen(ncid, dimid, &num_pointsets));
+  HANDLE_ERROR(nc_inq_dimid(ncid, "num_src_fields", &dimid));
+  HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_pointsets));
   YAC_ASSERT(num_pointsets > 0, "no point sets in file")
 
   // get max location string length from file
   size_t max_loc_str_len;
-  handle_error(nc_inq_dimid(ncid, "max_loc_str_len", &dimid));
-  handle_error(nc_inq_dimlen(ncid, dimid, &max_loc_str_len));
+  HANDLE_ERROR(nc_inq_dimid(ncid, "max_loc_str_len", &dimid));
+  HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &max_loc_str_len));
   YAC_ASSERT(
     max_loc_str_len == YAC_MAX_LOC_STR_LEN,
     "wrong max location string length in weight file")
@@ -314,7 +314,7 @@ static void read_link_data(
     size_t str_start[2] = {i, 0};
     size_t str_count[2] = {1, YAC_MAX_LOC_STR_LEN};
 
-    handle_error(nc_get_vara_text(ncid, var_id, str_start, str_count, loc_str));
+    HANDLE_ERROR(nc_get_vara_text(ncid, var_id, str_start, str_count, loc_str));
 
     (*src_locations)[i] = yac_str2loc(loc_str);
   }
@@ -323,7 +323,7 @@ static void read_link_data(
   yac_nc_inq_varid(ncid, "dst_location", &var_id);
   {
     char loc_str[YAC_MAX_LOC_STR_LEN];
-    handle_error(nc_get_var_text(ncid, var_id, loc_str));
+    HANDLE_ERROR(nc_get_var_text(ncid, var_id, loc_str));
     *tgt_location = yac_str2loc(loc_str);
   }
 
@@ -331,7 +331,7 @@ static void read_link_data(
   unsigned * num_links_per_pointset =
     xmalloc(num_pointsets * sizeof(*num_links_per_pointset));
   yac_nc_inq_varid(ncid, "num_links_per_src_field", &var_id);
-  handle_error(nc_get_var_uint(ncid, var_id, num_links_per_pointset));
+  HANDLE_ERROR(nc_get_var_uint(ncid, var_id, num_links_per_pointset));
 
   for (unsigned points_idx = 0, link_idx = 0; points_idx < num_pointsets;
        ++points_idx)
@@ -343,7 +343,7 @@ static void read_link_data(
   // get links
   int * address = xmalloc(num_links_in_file * sizeof(*address));
   yac_nc_inq_varid(ncid, "src_address", &var_id);
-  handle_error(nc_get_var_int(ncid, var_id, address));
+  HANDLE_ERROR(nc_get_var_int(ncid, var_id, address));
   *max_src_idx = 0;
   for (unsigned i = 0; i < num_links_in_file; ++i) {
     int idx = address[i] + src_address_offset;
@@ -353,7 +353,7 @@ static void read_link_data(
   }
 
   yac_nc_inq_varid(ncid, "dst_address", &var_id);
-  handle_error(nc_get_var_int(ncid, var_id, address));
+  HANDLE_ERROR(nc_get_var_int(ncid, var_id, address));
   *max_tgt_idx = 0;
   for (unsigned i = 0; i < num_links_in_file; ++i) {
     int idx = address[i] + tgt_address_offset;
@@ -365,12 +365,12 @@ static void read_link_data(
 
   double * weights = xmalloc(num_links_in_file * sizeof(*weights));
   yac_nc_inq_varid(ncid, "remap_matrix", &var_id);
-  handle_error(nc_get_var_double(ncid, var_id, weights));
+  HANDLE_ERROR(nc_get_var_double(ncid, var_id, weights));
   for (size_t i = 0; i < num_links_in_file; ++i)
     (*links)[i].weight = weights[i];
   free(weights);
 
-  handle_error(nc_close(ncid));
+  HANDLE_ERROR(nc_close(ncid));
 }
 
 static void get_cell_middle_point(

@@ -139,7 +139,7 @@ void read_fesom_grid_information(const char * filename, int * nbr_vertices,
 
       get_fesom_cell_center (ncid, x_cells, y_cells, &temp_nbr_cells);
    }
-   handle_error(nc_close(ncid));
+   HANDLE_ERROR(nc_close(ncid));
 }
 
 struct basic_grid_data read_fesom_grid(char * filename) {
@@ -201,10 +201,10 @@ static void get_fesom_vertices ( int ncid,
   yac_nc_inq_varid (ncid, "lon_vertices", &glon_id);
   yac_nc_inq_varid (ncid, "lat_vertices", &glat_id);
 
-  handle_error(
+  HANDLE_ERROR(
     nc_inq_var (ncid, glon_id, 0, &glon_type, &glon_ndims, glon_dimids, &nbr_atts));
 
-  handle_error(
+  HANDLE_ERROR(
     nc_inq_var (ncid, glat_id, 0, &glat_type, &glat_ndims, glat_dimids, &nbr_atts));
 
   /* Allocate memory to read in coordinates */
@@ -221,8 +221,8 @@ static void get_fesom_vertices ( int ncid,
   size_t dimlen_lon[2]; // dimension size for longitude
 
   for (int i = 0; i < 2; ++i) {
-    handle_error(nc_inq_dimlen(ncid, glon_dimids[i], dimlen_lon + i));
-    handle_error(nc_inq_dimlen(ncid, glat_dimids[i], dimlen_lat + i));
+    HANDLE_ERROR(nc_inq_dimlen(ncid, glon_dimids[i], dimlen_lon + i));
+    HANDLE_ERROR(nc_inq_dimlen(ncid, glat_dimids[i], dimlen_lat + i));
     YAC_ASSERT(
       dimlen_lon[i] == dimlen_lat[i],
       "ERROR(get_fesom_vertices): mismatching dimension size for lon and lat");
@@ -238,8 +238,8 @@ static void get_fesom_vertices ( int ncid,
   *vertex_lon = (double * ) xmalloc ( nbr_vertices * sizeof ( double ) );
   *vertex_lat = (double * ) xmalloc ( nbr_vertices * sizeof ( double ) );
 
-  handle_error(nc_get_var_double (ncid, glon_id, (*vertex_lon)));
-  handle_error(nc_get_var_double (ncid, glat_id, (*vertex_lat)));
+  HANDLE_ERROR(nc_get_var_double (ncid, glon_id, (*vertex_lon)));
+  HANDLE_ERROR(nc_get_var_double (ncid, glat_id, (*vertex_lat)));
 
   for (size_t i = 0; i < nbr_vertices; ++i) {
     (*vertex_lon)[i] *= YAC_RAD;
@@ -271,9 +271,9 @@ static void get_fesom_cell_center ( int ncid,
   yac_nc_inq_varid (ncid, "lon", &glon_id);
   yac_nc_inq_varid (ncid, "lat", &glat_id);
 
-  handle_error(
+  HANDLE_ERROR(
     nc_inq_var (ncid, glon_id, 0, &glon_type, &glon_ndims, glon_dimids, &nbr_atts));
-  handle_error(
+  HANDLE_ERROR(
     nc_inq_var (ncid, glat_id, 0, &glat_type, &glat_ndims, glat_dimids, &nbr_atts));
 
   /* Allocate memory to read in coordinates */
@@ -289,8 +289,8 @@ static void get_fesom_cell_center ( int ncid,
   size_t dimlen_lat; // dimension size for latitude
   size_t dimlen_lon; // dimension size for longitude
 
-  handle_error(nc_inq_dimlen(ncid, glon_dimids[0], &dimlen_lon));
-  handle_error(nc_inq_dimlen(ncid, glat_dimids[0], &dimlen_lat));
+  HANDLE_ERROR(nc_inq_dimlen(ncid, glon_dimids[0], &dimlen_lon));
+  HANDLE_ERROR(nc_inq_dimlen(ncid, glat_dimids[0], &dimlen_lat));
   YAC_ASSERT(
     dimlen_lon == dimlen_lat,
     "ERROR(get_fesom_cell_center): mismatching dimension size for lon and lat");
@@ -302,8 +302,8 @@ static void get_fesom_cell_center ( int ncid,
   *cell_lon = (double * ) xmalloc ( *nbr_cells * sizeof ( **cell_lon ) );
   *cell_lat = (double * ) xmalloc ( *nbr_cells * sizeof ( **cell_lat ) );
 
-  handle_error(nc_get_var_double (ncid, glon_id, *cell_lon));
-  handle_error(nc_get_var_double (ncid, glat_id, *cell_lat));
+  HANDLE_ERROR(nc_get_var_double (ncid, glon_id, *cell_lon));
+  HANDLE_ERROR(nc_get_var_double (ncid, glat_id, *cell_lat));
 
   for (size_t i = 0; i < *nbr_cells; ++i) {
     (*cell_lon)[i] *= YAC_RAD;

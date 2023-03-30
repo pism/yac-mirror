@@ -81,17 +81,17 @@ void read_scrip_basic_grid_information(
   int crn_dim_id;
   int x_dim_id;
   int y_dim_id;
-  handle_error(nc_inq_dimid(ncid, crn_dim_name, &crn_dim_id));
-  handle_error(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
-  handle_error(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
+  HANDLE_ERROR(nc_inq_dimid(ncid, crn_dim_name, &crn_dim_id));
+  HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
+  HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
 
   // get dimension length
   size_t crn_dim_len;
   size_t x_dim_len;
   size_t y_dim_len;
-  handle_error(nc_inq_dimlen(ncid, crn_dim_id, &crn_dim_len));
-  handle_error(nc_inq_dimlen(ncid, x_dim_id, &x_dim_len));
-  handle_error(nc_inq_dimlen(ncid, y_dim_id, &y_dim_len));
+  HANDLE_ERROR(nc_inq_dimlen(ncid, crn_dim_id, &crn_dim_len));
+  HANDLE_ERROR(nc_inq_dimlen(ncid, x_dim_id, &x_dim_len));
+  HANDLE_ERROR(nc_inq_dimlen(ncid, y_dim_id, &y_dim_len));
 
   size_t num_cells = x_dim_len * y_dim_len;
   size_t num_vertices = num_cells * crn_dim_len;
@@ -118,12 +118,12 @@ void read_scrip_basic_grid_information(
   double * lon = xmalloc(num_cells * sizeof(*lon));
 
   //read variables
-  handle_error(nc_get_var_double(ncid, cla_var_id, cla));
-  handle_error(nc_get_var_double(ncid, clo_var_id, clo));
-  handle_error(nc_get_var_double(ncid, lat_var_id, lat));
-  handle_error(nc_get_var_double(ncid, lon_var_id, lon));
+  HANDLE_ERROR(nc_get_var_double(ncid, cla_var_id, cla));
+  HANDLE_ERROR(nc_get_var_double(ncid, clo_var_id, clo));
+  HANDLE_ERROR(nc_get_var_double(ncid, lat_var_id, lat));
+  HANDLE_ERROR(nc_get_var_double(ncid, lon_var_id, lon));
 
-  handle_error(nc_close(ncid));
+  HANDLE_ERROR(nc_close(ncid));
 
   size_t * reorder_idx = xmalloc(num_vertices * sizeof(*reorder_idx));
   for (size_t y = 0, l = 0; y < y_dim_len; ++y)
@@ -202,14 +202,14 @@ void read_scrip_mask_information(
   // get dimension ids
   int x_dim_id;
   int y_dim_id;
-  handle_error(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
-  handle_error(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
+  HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
+  HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
 
   // get dimension length
   size_t x_dim_len;
   size_t y_dim_len;
-  handle_error(nc_inq_dimlen(ncid, x_dim_id, &x_dim_len));
-  handle_error(nc_inq_dimlen(ncid, y_dim_id, &y_dim_len));
+  HANDLE_ERROR(nc_inq_dimlen(ncid, x_dim_id, &x_dim_len));
+  HANDLE_ERROR(nc_inq_dimlen(ncid, y_dim_id, &y_dim_len));
 
   size_t num_cells = x_dim_len * y_dim_len;
 
@@ -221,9 +221,9 @@ void read_scrip_mask_information(
   *cell_mask = xmalloc(num_cells * sizeof(**cell_mask));
 
   //read variable
-  handle_error(nc_get_var_int(ncid, msk_var_id, *cell_mask));
+  HANDLE_ERROR(nc_get_var_int(ncid, msk_var_id, *cell_mask));
 
-  handle_error(nc_close(ncid));
+  HANDLE_ERROR(nc_close(ncid));
 
   *num_cells_ = num_cells;
 }

@@ -62,7 +62,7 @@ int open_woa_output(char const * input_file) {
 /* ------------------------------------------------ */
 
 void close_woa_output(int ncid) {
-  handle_error(nc_close(ncid));
+  HANDLE_ERROR(nc_close(ncid));
 }
 
 /* ------------------------------------------------ */
@@ -87,7 +87,7 @@ void read_woa_dimensions ( int fileId, char const * fieldName,
 
   // check type of variable
   nc_type varType;
-  handle_error(nc_inq_vartype(fileId, varId, &varType));
+  HANDLE_ERROR(nc_inq_vartype(fileId, varId, &varType));
   YAC_ASSERT_F(
     (varType == NC_FLOAT) || (varType == NC_DOUBLE),
     "ERROR(read_woa_dimensions): unsupported datatype for variable \"%s\" "
@@ -95,7 +95,7 @@ void read_woa_dimensions ( int fileId, char const * fieldName,
 
   // get number of dimensions
   int varNdims;
-  handle_error(nc_inq_varndims(fileId, varId, &varNdims));
+  HANDLE_ERROR(nc_inq_varndims(fileId, varId, &varNdims));
   YAC_ASSERT_F(
     (varNdims > 0) && (varNdims <= 4),
     "ERROR(read_woa_dimensions): invalid number of dimensions for "
@@ -103,7 +103,7 @@ void read_woa_dimensions ( int fileId, char const * fieldName,
 
   // get dimensions of variable
   int varDimids[NC_MAX_VAR_DIMS];   // dimension NetCDF IDs
-  handle_error(nc_inq_vardimid(fileId, varId, varDimids));
+  HANDLE_ERROR(nc_inq_vardimid(fileId, varId, varDimids));
 
   // check dimensions
   for (int i = 0; i < varNdims; ++i) {
@@ -111,7 +111,7 @@ void read_woa_dimensions ( int fileId, char const * fieldName,
     // get details of current dimension
     char dim_name[NC_MAX_NAME + 1];
     size_t dim_len;
-    handle_error(nc_inq_dim(fileId, varDimids[i], dim_name, &dim_len));
+    HANDLE_ERROR(nc_inq_dim(fileId, varDimids[i], dim_name, &dim_len));
 
     size_t * count = NULL;
     int * idx = NULL;
@@ -194,6 +194,6 @@ void read_woa_timestep_level(
   }
 
   /* ... get data from netcdf file */
-  handle_error(
+  HANDLE_ERROR(
     nc_get_vara_double(fileId, fieldInfo.varId, start, count, cell_data));
 }

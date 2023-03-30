@@ -123,23 +123,23 @@ static void write_test_data_file(char const * file_name) {
   int dim_lon_id, dim_lat_id, dim_depth_id, dim_time_id, dim_nv_id;
 
   // define dimensions
-  handle_error(nc_def_dim(ncid, "lon", LON, &dim_lon_id));
-  handle_error(nc_def_dim(ncid, "lat", LAT, &dim_lat_id));
-  handle_error(nc_def_dim(ncid, "depth", DEPTH, &dim_depth_id));
-  handle_error(nc_def_dim(ncid, "time", TIME, &dim_time_id));
-  handle_error(nc_def_dim(ncid, "nv", NV, &dim_nv_id));
+  HANDLE_ERROR(nc_def_dim(ncid, "lon", LON, &dim_lon_id));
+  HANDLE_ERROR(nc_def_dim(ncid, "lat", LAT, &dim_lat_id));
+  HANDLE_ERROR(nc_def_dim(ncid, "depth", DEPTH, &dim_depth_id));
+  HANDLE_ERROR(nc_def_dim(ncid, "time", TIME, &dim_time_id));
+  HANDLE_ERROR(nc_def_dim(ncid, "nv", NV, &dim_nv_id));
 
   int var_s_an_id;
 
   // define variables
-  handle_error(
+  HANDLE_ERROR(
     nc_def_var(
       ncid, "s_an", NC_FLOAT, 4,
       (int[]){dim_time_id,dim_depth_id,dim_lat_id,dim_lon_id},
       &var_s_an_id));
 
   // end definition
-  handle_error(nc_enddef(ncid));
+  HANDLE_ERROR(nc_enddef(ncid));
 
   // write dummy data
   float dummy_data[TIME][DEPTH][LAT][LON];
@@ -148,8 +148,8 @@ static void write_test_data_file(char const * file_name) {
       for (int lat = 0; lat < LAT; ++lat)
         for (int lon = 0; lon < LON; ++lon)
           dummy_data[time][depth][lat][lon] = (float)(time * 100 + depth);
-  handle_error(nc_put_var_float(ncid, var_s_an_id, &dummy_data[0][0][0][0]));
+  HANDLE_ERROR(nc_put_var_float(ncid, var_s_an_id, &dummy_data[0][0][0][0]));
 
   // close file
-  handle_error(nc_close(ncid));
+  HANDLE_ERROR(nc_close(ncid));
 }

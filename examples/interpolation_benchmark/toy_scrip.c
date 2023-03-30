@@ -478,30 +478,30 @@ static int * read_mask(
   status = nc_inq_varid(ncid, mask_var_name, &mask_var_id);
 
   if (status == NC_ENOTVAR) {
-    handle_error(nc_close(ncid));
+    HANDLE_ERROR(nc_close(ncid));
     return NULL;
   } else if (status != NC_NOERR)
-    handle_error(status);
+    HANDLE_ERROR(status);
 
   int x_dim_id;
   int y_dim_id;
-  handle_error(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
-  handle_error(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
+  HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
+  HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
 
   size_t x_dim_len;
   size_t y_dim_len;
-  handle_error(nc_inq_dimlen(ncid, x_dim_id, &x_dim_len));
-  handle_error(nc_inq_dimlen(ncid, y_dim_id, &y_dim_len));
+  HANDLE_ERROR(nc_inq_dimlen(ncid, x_dim_id, &x_dim_len));
+  HANDLE_ERROR(nc_inq_dimlen(ncid, y_dim_id, &y_dim_len));
 
   size_t num_cells = x_dim_len * y_dim_len;
 
   int * cell_mask = xmalloc(num_cells * sizeof(*cell_mask));
-  handle_error(nc_get_var_int(ncid, mask_var_id, cell_mask));
+  HANDLE_ERROR(nc_get_var_int(ncid, mask_var_id, cell_mask));
   for (size_t i = 0; i < num_cells; ++i)
     cell_mask[i] = cell_mask[i] == valid_mask_value;
 
 
-  handle_error(nc_close(ncid));
+  HANDLE_ERROR(nc_close(ncid));
 
   return cell_mask;
 }

@@ -161,10 +161,10 @@ static void read_weight_file(
   // global attributes
   size_t version_len;
   char * version;
-  handle_error(nc_inq_attlen(ncid, NC_GLOBAL, "version", &version_len));
+  HANDLE_ERROR(nc_inq_attlen(ncid, NC_GLOBAL, "version", &version_len));
   version = xmalloc(version_len + 1);
   version[version_len] = '\0';
-  handle_error(nc_get_att_text(ncid, NC_GLOBAL, "version", version));
+  HANDLE_ERROR(nc_get_att_text(ncid, NC_GLOBAL, "version", version));
   YAC_ASSERT_F(
     (strlen(YAC_WEIGHT_FILE_VERSION_STRING) == version_len) &&
     !strncmp(version, YAC_WEIGHT_FILE_VERSION_STRING, version_len),
@@ -175,10 +175,10 @@ static void read_weight_file(
 
   size_t grid_name_len;
   char * grid_name;
-  handle_error(nc_inq_attlen(ncid, NC_GLOBAL, "src_grid_name", &grid_name_len));
+  HANDLE_ERROR(nc_inq_attlen(ncid, NC_GLOBAL, "src_grid_name", &grid_name_len));
   grid_name = xmalloc(grid_name_len + 1);
   grid_name[grid_name_len] = '\0';
-  handle_error(nc_get_att_text(ncid, NC_GLOBAL, "src_grid_name", grid_name));
+  HANDLE_ERROR(nc_get_att_text(ncid, NC_GLOBAL, "src_grid_name", grid_name));
   YAC_ASSERT_F(
     (strlen(src_grid_name) == grid_name_len) &&
     !strncmp(src_grid_name, grid_name, grid_name_len),
@@ -188,10 +188,10 @@ static void read_weight_file(
 
   free(grid_name);
 
-  handle_error(nc_inq_attlen(ncid, NC_GLOBAL, "dst_grid_name", &grid_name_len));
+  HANDLE_ERROR(nc_inq_attlen(ncid, NC_GLOBAL, "dst_grid_name", &grid_name_len));
   grid_name = xmalloc(grid_name_len + 1);
   grid_name[grid_name_len] = '\0';
-  handle_error(nc_get_att_text(ncid, NC_GLOBAL, "dst_grid_name", grid_name));
+  HANDLE_ERROR(nc_get_att_text(ncid, NC_GLOBAL, "dst_grid_name", grid_name));
   YAC_ASSERT_F(
     (strlen(tgt_grid_name) == grid_name_len) &&
     !strncmp(tgt_grid_name, grid_name, grid_name_len),
@@ -208,10 +208,10 @@ static void read_weight_file(
   size_t str_link_len;
   char * str_link;
   var_id = NC_GLOBAL;
-  handle_error(nc_inq_attlen(ncid, var_id, "contains_links", &str_link_len));
+  HANDLE_ERROR(nc_inq_attlen(ncid, var_id, "contains_links", &str_link_len));
   str_link = xmalloc(str_link_len + 1);
   str_link[str_link_len] = '\0';
-  handle_error(nc_get_att_text(ncid, var_id, "contains_links", str_link));
+  HANDLE_ERROR(nc_get_att_text(ncid, var_id, "contains_links", str_link));
 
   int contains_links = (strlen("TRUE") == str_link_len) &&
                        !strncmp("TRUE", str_link, str_link_len);
@@ -224,8 +224,8 @@ static void read_weight_file(
 
   size_t num_wgts = 0;
   if (contains_links) {
-    handle_error(nc_inq_dimid(ncid, "num_wgts", &dimid));
-    handle_error(nc_inq_dimlen(ncid, dimid, &num_wgts));
+    HANDLE_ERROR(nc_inq_dimid(ncid, "num_wgts", &dimid));
+    HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_wgts));
     YAC_ASSERT(
       num_wgts == 1, "ERROR(read_weight_file): YAC only supports num_wgts == 1")
   }
@@ -234,8 +234,8 @@ static void read_weight_file(
 
   size_t num_links_in_file = 0;
   if (contains_links) {
-    handle_error(nc_inq_dimid(ncid, "num_links", &dimid));
-    handle_error(nc_inq_dimlen(ncid, dimid, &num_links_in_file));
+    HANDLE_ERROR(nc_inq_dimid(ncid, "num_links", &dimid));
+    HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_links_in_file));
     YAC_ASSERT(
       num_links_in_file != 0, "ERROR(read_weight_file): no links defined")
   }
@@ -243,8 +243,8 @@ static void read_weight_file(
   // get number of source fields
   size_t tmp_num_src_fields = 0;
   if (contains_links) {
-    handle_error(nc_inq_dimid(ncid, "num_src_fields", &dimid));
-    handle_error(nc_inq_dimlen(ncid, dimid, &tmp_num_src_fields));
+    HANDLE_ERROR(nc_inq_dimid(ncid, "num_src_fields", &dimid));
+    HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &tmp_num_src_fields));
     YAC_ASSERT(
       tmp_num_src_fields != 0,
       "ERROR(read_weight_file): no source fields in file")
@@ -257,8 +257,8 @@ static void read_weight_file(
 
   // get max location string length from file
   size_t max_loc_str_len;
-  handle_error(nc_inq_dimid(ncid, "max_loc_str_len", &dimid));
-  handle_error(nc_inq_dimlen(ncid, dimid, &max_loc_str_len));
+  HANDLE_ERROR(nc_inq_dimid(ncid, "max_loc_str_len", &dimid));
+  HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &max_loc_str_len));
   YAC_ASSERT(
     max_loc_str_len == YAC_MAX_LOC_STR_LEN,
     "ERROR(read_weight_file): wrong max location string length in weight file")
@@ -275,7 +275,7 @@ static void read_weight_file(
     size_t str_start[2] = {i, 0};
     size_t str_count[2] = {1, YAC_MAX_LOC_STR_LEN};
 
-    handle_error(
+    HANDLE_ERROR(
       nc_get_vara_text(ncid, var_id, str_start, str_count, loc_str));
 
     tmp_src_locations[i] = yac_str2loc(loc_str);
@@ -296,7 +296,7 @@ static void read_weight_file(
   yac_nc_inq_varid(ncid, "dst_location", &var_id);
   {
     char loc_str[YAC_MAX_LOC_STR_LEN];
-    handle_error(nc_get_var_text(ncid, var_id, loc_str));
+    HANDLE_ERROR(nc_get_var_text(ncid, var_id, loc_str));
     YAC_ASSERT(
       tgt_location == yac_str2loc(loc_str),
       "ERROR(read_weight_file): target locations in file does not match with "
@@ -309,7 +309,7 @@ static void read_weight_file(
     unsigned * num_links_per_src_field =
       xmalloc(num_src_fields * sizeof(*num_links_per_src_field));
     yac_nc_inq_varid(ncid, "num_links_per_src_field", &var_id);
-    handle_error(nc_get_var_uint(ncid, var_id, num_links_per_src_field));
+    HANDLE_ERROR(nc_get_var_uint(ncid, var_id, num_links_per_src_field));
 
     size_t offset =
       (size_t)(((long long)io_idx * (long long)num_links_in_file) /
@@ -351,12 +351,12 @@ static void read_weight_file(
     // get links
     int * address = xmalloc(count * sizeof(*address));
     yac_nc_inq_varid(ncid, "src_address", &var_id);
-    handle_error(nc_get_vara_int(ncid, var_id, &offset, &count, address));
+    HANDLE_ERROR(nc_get_vara_int(ncid, var_id, &offset, &count, address));
     for (unsigned i = 0; i < count; ++i)
       (*links)[i].src.global_id = (yac_int)(address[i] - 1);
 
     yac_nc_inq_varid(ncid, "dst_address", &var_id);
-    handle_error(nc_get_vara_int(ncid, var_id, &offset, &count, address));
+    HANDLE_ERROR(nc_get_vara_int(ncid, var_id, &offset, &count, address));
     for (unsigned i = 0; i < count; ++i)
       (*links)[i].tgt.global_id = (yac_int)(address[i] - 1);
     free(address);
@@ -366,7 +366,7 @@ static void read_weight_file(
     yac_nc_inq_varid(ncid, "remap_matrix", &var_id);
     size_t offsets[2] = {offset, 0};
     size_t counts[2] = {count, 1};
-    handle_error(nc_get_vara_double(ncid, var_id, offsets, counts, weights));
+    HANDLE_ERROR(nc_get_vara_double(ncid, var_id, offsets, counts, weights));
     for (size_t i = 0; i < count; ++i)
       (*links)[i].weight = weights[i];
 
@@ -381,11 +381,11 @@ static void read_weight_file(
   size_t str_fixed_len;
   char * str_fixed;
   var_id = NC_GLOBAL;
-  handle_error(
+  HANDLE_ERROR(
     nc_inq_attlen(ncid, var_id, "contains_fixed_dst", &str_fixed_len));
   str_fixed = xmalloc(str_fixed_len + 1);
   str_fixed[str_fixed_len] = '\0';
-  handle_error(nc_get_att_text(ncid, var_id, "contains_fixed_dst", str_fixed));
+  HANDLE_ERROR(nc_get_att_text(ncid, var_id, "contains_fixed_dst", str_fixed));
 
   int contains_fixed = (strlen("TRUE") == str_fixed_len) &&
                        !strncmp("TRUE", str_fixed, str_fixed_len);
@@ -401,13 +401,13 @@ static void read_weight_file(
 
     // get number of fixed values
     size_t num_fixed_values;
-    handle_error(nc_inq_dimid(ncid, "num_fixed_values", &dimid));
-    handle_error(nc_inq_dimlen(ncid, dimid, &num_fixed_values));
+    HANDLE_ERROR(nc_inq_dimid(ncid, "num_fixed_values", &dimid));
+    HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_fixed_values));
 
     // get number of fixed target points
     size_t num_fixed_tgt;
-    handle_error(nc_inq_dimid(ncid, "num_fixed_dst", &dimid));
-    handle_error(nc_inq_dimlen(ncid, dimid, &num_fixed_tgt));
+    HANDLE_ERROR(nc_inq_dimid(ncid, "num_fixed_dst", &dimid));
+    HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_fixed_tgt));
 
     size_t offset =
       (size_t)(((long long)io_idx * (long long)num_fixed_tgt) /
@@ -426,14 +426,14 @@ static void read_weight_file(
 
     // get number of fixed target points per fixed value
     yac_nc_inq_varid(ncid, "num_dst_per_fixed_value", &var_id);
-    handle_error(nc_get_var_int(ncid, var_id, num_tgt_indices_per_fixed_value));
+    HANDLE_ERROR(nc_get_var_int(ncid, var_id, num_tgt_indices_per_fixed_value));
 
     // read data
     yac_nc_inq_varid(ncid, "fixed_values", &var_id);
-    handle_error(nc_get_var_double(ncid, var_id, fixed_values));
+    HANDLE_ERROR(nc_get_var_double(ncid, var_id, fixed_values));
 
     yac_nc_inq_varid(ncid, "dst_address_fixed", &var_id);
-    handle_error(
+    HANDLE_ERROR(
       nc_get_vara_int(ncid, var_id, &offset, &count, global_tgt_indices));
 
     if (count > 0) {

@@ -45,7 +45,7 @@ static size_t check_dimension(int ncid, int varids[2]) {
 
   for (int i = 0; i < 2; ++i) {
     int ndims;
-    handle_error(nc_inq_varndims(ncid, varids[i], &ndims));
+    HANDLE_ERROR(nc_inq_varndims(ncid, varids[i], &ndims));
     YAC_ASSERT(
       ndims == 1,
       "ERROR(check_dimension): coordinate array has more than one dimension")
@@ -53,7 +53,7 @@ static size_t check_dimension(int ncid, int varids[2]) {
 
   int dimids[2];
   for (int i = 0; i < 2; ++i)
-    handle_error(nc_inq_vardimid(ncid, varids[i], &(dimids[i])));
+    HANDLE_ERROR(nc_inq_vardimid(ncid, varids[i], &(dimids[i])));
 
   YAC_ASSERT(
     dimids[0] == dimids[1],
@@ -61,7 +61,7 @@ static size_t check_dimension(int ncid, int varids[2]) {
     "lon lat coordinate arrays have differing dimensions")
 
   size_t dimlen;
-  handle_error(nc_inq_dimlen(ncid, dimids[0], &dimlen));
+  HANDLE_ERROR(nc_inq_dimlen(ncid, dimids[0], &dimlen));
   return dimlen;
 }
 
@@ -73,14 +73,14 @@ int check_coord_units(int ncid, int varid) {
   int status = nc_inq_att(ncid, varid, "units", &att_type, &att_len);
   // if the status is not "attribute not found"
   if (status != NC_ENOTATT) {
-    handle_error(status);
+    HANDLE_ERROR(status);
     // if the attribute is not a string or too long
     YAC_ASSERT(
       (att_type == NC_CHAR) && (att_len <= 8),
       "ERROR(read_coord): invalid units type or len")
     char units[8];
     memset(units, 0, 8 * sizeof(units[0]));
-    handle_error(nc_get_att_text(ncid, varid, "units", units));
+    HANDLE_ERROR(nc_get_att_text(ncid, varid, "units", units));
     is_degree = !strcmp(units, "degree");
     YAC_ASSERT(
       is_degree || !strcmp(units, "radian"),
@@ -94,7 +94,7 @@ static double * read_coord(int ncid, int varid, size_t varlen) {
   int is_degree = check_coord_units(ncid, varid);
 
   double * coord = xmalloc(varlen * sizeof(*coord));
-  handle_error(nc_get_var_double (ncid, varid, coord));
+  HANDLE_ERROR(nc_get_var_double (ncid, varid, coord));
 
   // convert to radiant if necessary
   if (is_degree) for (size_t i = 0; i < varlen; ++i) coord[i] *= YAC_RAD;

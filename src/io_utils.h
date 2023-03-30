@@ -64,20 +64,18 @@ void yac_nc_create(const char * path, int cmode, int * ncidp);
 void yac_nc_inq_varid(int ncid, char const * name, int * varidp);
 
 #ifdef YAC_NETCDF_ENABLED
-static void inline handle_error(int status) {
-  if (status != NC_NOERR) {
-    const char *err_string;
-    err_string = nc_strerror(status);
-    printf ("%s \n", err_string);
-    exit(EXIT_FAILURE);
-  }
-}
+#define HANDLE_ERROR(exp) \
+  do { \
+    int handle_error_status = (exp); \
+    YAC_ASSERT_F( \
+      (handle_error_status) == NC_NOERR, \
+      "%s", nc_strerror(handle_error_status)) \
+  } while(0)
 #else
-static void handle_error(int status) {
-  yac_internal_abort_message(
-    "ERROR(handle_error): YAC was compiled without support for NETCDF",
-    __FILE__, __LINE__);
-}
+#define HANDLE_ERROR(exp) \
+  YAC_ASSERT( \
+    0, \
+    "YAC was compiled without support for NETCDF"))
 #endif
 
 #endif // IO_UTILS_H
