@@ -1312,15 +1312,7 @@ static int yac_gcxlatc_vec(
 static int yac_pxp_vec(
   double const a[3], double const b[3], double p[3], double q[3]) {
 
-  // if both points are nearly identical
-  if (points_are_identically(a, b)) {
-
-    p[0] = a[0], p[1] = a[1], p[2] = a[2];
-    q[0] = -a[0], q[1] = -a[1], q[2] = -a[2];
-    return p_on_a + p_on_b;
-  } else {
-    return -1;
-  }
+  return (pxp(a, b, p, q))?(p_on_a + p_on_b):-1;
 }
 
 static int yac_pxgc_vec(
@@ -1486,7 +1478,6 @@ int yac_point_on_edge(
     (circle_type == GREAT_CIRCLE) ||
     (circle_type == POINT),
     "ERROR(yac_point_on_edge): unknown edge type.")
-
 
   switch (circle_type) {
     default:
