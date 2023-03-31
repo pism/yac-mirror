@@ -1315,6 +1315,7 @@ static int yac_pxp_vec(
   return (pxp(a, b, p, q))?(p_on_a + p_on_b):-1;
 }
 
+#ifndef USE_MPF
 static int yac_pxgc_vec(
   double const point[3], double const a[3], double const b[3],
   double p[3], double q[3]) {
@@ -1338,6 +1339,35 @@ static int yac_pxgc_vec(
     return -1;
   }
 }
+#else
+static int yac_pxgc_vec(
+  double const point[3], double const a[3], double const b[3],
+  double p[3], double q[3]) {
+
+  // compute norm vector for the plane of ab
+  mpf_t norm_ab[3];
+  yac_mpf_init_vector(norm_ab);
+  compute_norm_vector_ld(a, b, norm_ab);
+
+  int ret = pxgc(point, norm_ab, p, q);
+  yac_mpf_clear_vector(norm_ab);
+
+  // if the point is on the plane of ab
+  if (ret) {
+
+    int ret_value = p_on_a;
+    double sq_len_diff_ab = sq_len_diff_vec(a, b);
+
+    if      (vector_is_between(a, b, p, sq_len_diff_ab)) ret_value |= p_on_b;
+    else if (vector_is_between(a, b, q, sq_len_diff_ab)) ret_value |= q_on_b;
+
+    return ret_value;
+
+  } else {
+    return -1;
+  }
+}
+#endif
 
 static int yac_pxlat_vec(
   double const point[3], double const a[3], double const b[3],
