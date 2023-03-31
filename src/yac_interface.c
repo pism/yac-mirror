@@ -1608,6 +1608,7 @@ static struct interpolation * yac_cput_pre_processing(
   double *** send_field_acc =
     yac_get_coupling_field_put_op_send_field_acc(cpl_field, put_idx);
   *send_field_acc_ = send_field_acc;
+  int ** put_mask = yac_get_coupling_field_put_mask(cpl_field);
 
   size_t num_interp_fields =
     yac_coupling_field_get_num_interp_fields(cpl_field);
@@ -1622,8 +1623,14 @@ static struct interpolation * yac_cput_pre_processing(
           yac_coupling_field_get_data_size(
             cpl_field,
             yac_coupling_field_get_interp_fields(cpl_field)[i].location);
-        for (size_t j = 0; j < num_points; ++j)
-          send_field_acc[h][i][j] = send_field[h][i][j];
+        if (put_mask) {
+          for (size_t j = 0; j < num_points; ++j)
+            if (put_mask[i][j])
+              send_field_acc[h][i][j] = send_field[h][i][j];
+        } else {
+          for (size_t j = 0; j < num_points; ++j)
+            send_field_acc[h][i][j] = send_field[h][i][j];
+        }
       }
     }
   } else {
@@ -1645,8 +1652,14 @@ static struct interpolation * yac_cput_pre_processing(
               yac_coupling_field_get_data_size(
                 cpl_field,
                 yac_coupling_field_get_interp_fields(cpl_field)[i].location);
-            for (size_t j = 0; j < num_points; ++j)
-              send_field_acc[h][i][j] += send_field[h][i][j];
+            if (put_mask) {
+              for (size_t j = 0; j < num_points; ++j)
+                if (put_mask[i][j])
+                  send_field_acc[h][i][j] += send_field[h][i][j];
+            } else {
+              for (size_t j = 0; j < num_points; ++j)
+                send_field_acc[h][i][j] += send_field[h][i][j];
+            }
           }
         }
         break;
@@ -1658,9 +1671,16 @@ static struct interpolation * yac_cput_pre_processing(
               yac_coupling_field_get_data_size(
                 cpl_field,
                 yac_coupling_field_get_interp_fields(cpl_field)[i].location);
-            for (size_t j = 0; j < num_points; ++j)
-              if (send_field_acc[h][i][j] > send_field[h][i][j])
-                send_field_acc[h][i][j] = send_field[h][i][j];
+            if (put_mask) {
+              for (size_t j = 0; j < num_points; ++j)
+                if (put_mask[i][j])
+                  if (send_field_acc[h][i][j] > send_field[h][i][j])
+                    send_field_acc[h][i][j] = send_field[h][i][j];
+            } else {
+              for (size_t j = 0; j < num_points; ++j)
+                if (send_field_acc[h][i][j] > send_field[h][i][j])
+                  send_field_acc[h][i][j] = send_field[h][i][j];
+            }
           }
         }
         break;
@@ -1672,9 +1692,16 @@ static struct interpolation * yac_cput_pre_processing(
               yac_coupling_field_get_data_size(
                 cpl_field,
                 yac_coupling_field_get_interp_fields(cpl_field)[i].location);
-            for (size_t j = 0; j < num_points; ++j)
-              if (send_field_acc[h][i][j] < send_field[h][i][j])
-                send_field_acc[h][i][j] = send_field[h][i][j];
+            if (put_mask) {
+              for (size_t j = 0; j < num_points; ++j)
+                if (put_mask[i][j])
+                  if (send_field_acc[h][i][j] < send_field[h][i][j])
+                    send_field_acc[h][i][j] = send_field[h][i][j];
+            } else {
+              for (size_t j = 0; j < num_points; ++j)
+                if (send_field_acc[h][i][j] < send_field[h][i][j])
+                  send_field_acc[h][i][j] = send_field[h][i][j];
+            }
           }
         }
         break;
@@ -1705,8 +1732,13 @@ static struct interpolation * yac_cput_pre_processing(
           yac_coupling_field_get_data_size(
             cpl_field,
             yac_coupling_field_get_interp_fields(cpl_field)[i].location);
-        for (size_t j = 0; j < num_points; j++) {
-          send_field_acc[h][i][j] *= weight;
+        if (put_mask) {
+          for (size_t j = 0; j < num_points; j++)
+            if (put_mask[i][j])
+              send_field_acc[h][i][j] *= weight;
+        } else {
+          for (size_t j = 0; j < num_points; j++)
+              send_field_acc[h][i][j] *= weight;
         }
       }
     }

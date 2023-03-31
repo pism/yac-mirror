@@ -85,6 +85,7 @@ struct coupling_field {
       struct interpolation * interpolation;
     } get;
   } exchange_data;
+  int ** mask;
 };
 
 struct coupling_field *
@@ -102,6 +103,7 @@ yac_coupling_field_new(char const * field_name, struct component * component,
   cpl_field->num_interp_fields = (size_t)num_interp_fields;
   cpl_field->collection_size   = 0;
   cpl_field->exchange_type     = NOTHING;
+  cpl_field->mask              = NULL;
 
   if (num_interp_fields != 0) {
 
@@ -180,10 +182,14 @@ yac_get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
                                              unsigned put_idx) {
 
   YAC_ASSERT(
-    field->exchange_type == SOURCE, "ERROR: wrong field exchange type")
+    field->exchange_type == SOURCE,
+    "ERROR(yac_get_coupling_field_put_op_send_field_acc): "
+    "wrong field exchange type")
 
   YAC_ASSERT(
-    put_idx < field->exchange_data.put.num_puts, "ERROR: put_idx is invalid")
+    put_idx < field->exchange_data.put.num_puts,
+    "ERROR(yac_get_coupling_field_put_op_send_field_acc): "
+    "put_idx is invalid")
 
   if (field->exchange_data.put.puts[put_idx].send_field_acc != NULL)
     return field->exchange_data.put.puts[put_idx].send_field_acc;
@@ -212,8 +218,56 @@ yac_get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
   /* Initialise memory for the accumulation */
 
   yac_init_coupling_field_put_op_send_field_acc(field, put_idx, 0.0);
-  
+
   return send_field_acc;
+}
+
+int ** yac_get_coupling_field_put_mask(struct coupling_field * field) {
+
+  YAC_ASSERT(
+    field->exchange_type == SOURCE,
+    "ERROR(yac_get_coupling_field_put_op_core_mask): "
+    "wrong field exchange type")
+
+  if (field->mask != NULL) return field->mask;
+
+  size_t num_interp_fields = field->num_interp_fields;
+
+  // check whether for this put operation a
+  int has_mask = 0;
+  for (size_t i = 0; (i < num_interp_fields) && !has_mask; ++i)
+    has_mask =
+      (yac_basic_grid_get_core_mask(
+        field->grid, field->interp_fields[i].location) != NULL) ||
+      (yac_basic_grid_get_field_mask(
+        field->grid, field->interp_fields[i]) != NULL);
+
+  int ** mask = NULL;
+
+  if (has_mask) {
+
+    mask = xmalloc(num_interp_fields * sizeof(*mask));
+
+    // generate mask from core and field mask
+    for (int i = 0; i < num_interp_fields; ++i) {
+      int const * core_mask =
+        yac_basic_grid_get_core_mask(
+          field->grid, field->interp_fields[i].location);
+      int const * field_mask =
+        yac_basic_grid_get_field_mask(
+          field->grid, field->interp_fields[i]);
+      size_t field_size =
+        get_interp_field_size(field->interp_fields[i], field->grid);
+      mask[i] = xmalloc(field_size * sizeof(**mask));
+      for (size_t j = 0; j < field_size; ++j)
+        mask[i][j] = ((core_mask == NULL) || (core_mask[j] != 0)) &&
+                     ((field_mask == NULL) || (field_mask[j] != 0));
+    }
+  }
+
+  field->mask = mask;
+
+  return mask;
 }
 
 void
@@ -403,6 +457,10 @@ void yac_coupling_field_delete(struct coupling_field * cpl_field) {
     }
 
     free(cpl_field->exchange_data.put.puts);
+    if (cpl_field->mask) {
+      for (size_t i = 0; i < num_interp_fields; ++i) free(cpl_field->mask[i]);
+      free(cpl_field->mask);
+    }
 
   } else if (cpl_field->exchange_type == TARGET) {
 
