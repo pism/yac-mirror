@@ -193,8 +193,8 @@ run_test_gcc:
     - >
       ./configure
       CC=mpicc FC=mpif90
-      CFLAGS="-O0 -g -Wall"
-      FCFLAGS="-O0 -g -cpp -Wall"
+      CFLAGS="-O0 -g -Wall -fsignaling-nans"
+      FCFLAGS="-O0 -g -cpp -Wall -ffpe-trap=invalid"
       LDFLAGS=-lm
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-external-mtime=yes
@@ -230,7 +230,7 @@ run_test_intel:
     - autoreconf -i
     - >
       ./configure
-      FCFLAGS="-O0 -g -cpp -warn all,noerrors,nostderrors"
+      FCFLAGS="-O0 -g -cpp -warn all,noerrors,nostderrors -fpe0"
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-f7hh57
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
@@ -305,8 +305,8 @@ run_test_gcc_O3:
     - >
       ./configure
       CC=mpicc FC=mpif90
-      CFLAGS="-O3 -g -Wall"
-      FCFLAGS="-O3 -g -cpp"
+      CFLAGS="-O3 -g -Wall -fsignaling-nans"
+      FCFLAGS="-O3 -g -cpp -ffpe-trap=invalid"
       LDFLAGS=-lm
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-external-mtime=yes

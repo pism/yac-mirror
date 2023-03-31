@@ -278,6 +278,20 @@ yac_set_coupling_field_put_op_time_accumulation_count(struct coupling_field * fi
                                                       int count);
 
 /**
+ * gets a combined core and field mask
+ * @param[in] field
+ * @return combined core and field mask
+ */
+int ** yac_get_coupling_field_put_mask(struct coupling_field * field);
+
+/**
+ * gets a combined core and field mask
+ * @param[in] field
+ * @return combined core and field mask
+ */
+int * yac_get_coupling_field_get_mask(struct coupling_field * field);
+
+/**
  * gets the event of the get operation
  * @param[in] field
  * @return event of the get operation

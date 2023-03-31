@@ -195,6 +195,21 @@ coordinate_pointer yac_basic_grid_get_field_coordinates(
   return coords;
 }
 
+int const * yac_basic_grid_get_core_mask(
+  struct yac_basic_grid * grid, enum yac_location location) {
+
+  YAC_ASSERT(
+    (location == CELL) || (location == CORNER) || (location == EDGE),
+    "ERROR(yac_basic_grid_get_core_mask): invalid location")
+
+  switch (location) {
+    default:
+    case(CELL): return grid->data.core_cell_mask;
+    case(CORNER): return grid->data.core_vertex_mask;
+    case(EDGE): return grid->data.core_edge_mask;
+  };
+}
+
 int const * yac_basic_grid_get_field_mask(
   struct yac_basic_grid * grid, struct interp_field field) {
 

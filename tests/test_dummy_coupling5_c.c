@@ -42,6 +42,8 @@
  * NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
+#define _GNU_SOURCE
+#include <fenv.h>
 
 #include <mpi.h>
 
@@ -56,6 +58,8 @@
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
 int main (void) {
+
+  feenableexcept(FE_INVALID);
 
   int instance_id;
   yac_cinit_instance(&instance_id);
@@ -202,6 +206,15 @@ int main (void) {
       {{ 6, 7,-1,10,11,-1,14,15,-1}, {-1, 8, 9,-1,12,13,-1,16,17}}, // t = 12
       {{-1,-1,-1,-1,-1,-1,-1,-1,-1}, {-1,-1,-1,-1,-1,-1,-1,-1,-1}}, // t = 15
       {{-1,-1,-1,-1,-1,-1,-1,-1,-1}, {-1,-1,-1,-1,-1,-1,-1,-1,-1}}}};// t = 18
+
+#ifdef SNAN
+  if (is_source)
+    for (size_t i = 0; i < 10; ++i)
+      for (size_t j = 0; j < 2; ++j)
+        for (size_t k = 0; k < 9; ++k)
+          if (!corner_core_mask[rank-1][k])
+            source_data[i][j][k] = SNAN;
+#endif
 
   int ref_send_info[2][10] =
     {{YAC_ACTION_COUPLING,        // t =  0

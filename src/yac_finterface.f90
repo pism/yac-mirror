@@ -2077,8 +2077,458 @@ subroutine yac_fcheck_field_dimensions( field_id,          &
 
 end subroutine yac_fcheck_field_dimensions
 
-! ---------------------------------- put --------------------------------
+! -----------------------------------------------------------------------
 
+subroutine send_field_to_dble(field_id,        &
+                              nbr_hor_points,  &
+                              nbr_pointsets,   &
+                              collection_size, &
+                              send_field,      &
+                              send_field_dble)
+
+  use mo_yac_finterface
+  use iso_c_binding, only: c_ptr, c_f_pointer, c_int, c_associated
+
+  implicit none
+
+  interface
+
+     function yac_get_field_put_mask_c2f_c ( field_id ) &
+         bind ( c, name='yac_get_field_put_mask_c2f' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       integer ( kind=c_int ), value :: field_id
+       type(c_ptr)                   :: yac_get_field_put_mask_c2f_c
+
+     end function yac_get_field_put_mask_c2f_c
+
+  end interface
+
+  integer, intent (in)  :: field_id
+  integer, intent (in)  :: nbr_hor_points
+  integer, intent (in)  :: nbr_pointsets
+  integer, intent (in)  :: collection_size
+  real, intent (in)     :: send_field(nbr_hor_points, &
+                                      nbr_pointsets,  &
+                                      collection_size)
+  double precision, intent (out) :: send_field_dble(nbr_hor_points, &
+                                                    nbr_pointsets,  &
+                                                    collection_size)
+
+  integer :: i, j, k
+  type(c_ptr) :: put_mask_
+  type(c_ptr), pointer :: put_mask(:)
+  integer(kind=c_int), pointer :: pointset_put_mask(:)
+
+  if (yac_fget_role_from_field_id(field_id) == YAC_EXCHANGE_TYPE_SOURCE) then
+
+    put_mask_ = yac_get_field_put_mask_c2f_c(field_id)
+    if (c_associated(put_mask_)) then
+      call c_f_pointer(put_mask_, put_mask, shape=[nbr_pointsets])
+      do i = 1, collection_size
+        do j = 1, nbr_pointsets
+          call c_f_pointer( &
+                 put_mask(j), pointset_put_mask, shape=[nbr_hor_points])
+          do k = 1, nbr_hor_points
+            if (pointset_put_mask(k) /= 0) then
+              send_field_dble(k, j, i) = dble(send_field(k, j, i))
+            else
+              send_field_dble(k, j, i) = 0d0
+            end if
+          end do
+        end do
+      end do
+    else
+      send_field_dble = dble(send_field)
+    end if
+  else
+    send_field_dble = 0d0
+  end if
+end subroutine send_field_to_dble
+
+subroutine send_field_to_dble_single(field_id,        &
+                                     nbr_hor_points,  &
+                                     collection_size, &
+                                     send_field,      &
+                                     send_field_dble)
+
+  use mo_yac_finterface
+  use iso_c_binding, only: c_ptr, c_f_pointer, c_int, c_associated
+
+  implicit none
+
+  interface
+
+     function yac_get_field_put_mask_c2f_c ( field_id ) &
+         bind ( c, name='yac_get_field_put_mask_c2f' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       integer ( kind=c_int ), value :: field_id
+       type(c_ptr)                   :: yac_get_field_put_mask_c2f_c
+
+     end function yac_get_field_put_mask_c2f_c
+
+  end interface
+
+  integer, intent (in)  :: field_id
+  integer, intent (in)  :: nbr_hor_points
+  integer, intent (in)  :: collection_size
+  real, intent (in)     :: send_field(nbr_hor_points, &
+                                      collection_size)
+  double precision, intent (out) :: send_field_dble(nbr_hor_points, &
+                                                    collection_size)
+
+  integer :: i, j
+  type(c_ptr) :: put_mask_
+  type(c_ptr), pointer :: put_mask(:)
+  integer(kind=c_int), pointer :: pointset_put_mask(:)
+
+  if (yac_fget_role_from_field_id(field_id) == YAC_EXCHANGE_TYPE_SOURCE) then
+
+    put_mask_ = yac_get_field_put_mask_c2f_c(field_id)
+    if (c_associated(put_mask_)) then
+      call c_f_pointer(put_mask_, put_mask, shape=[1])
+      do i = 1, collection_size
+        call c_f_pointer( &
+                put_mask(1), pointset_put_mask, shape=[nbr_hor_points])
+        do j = 1, nbr_hor_points
+          if (pointset_put_mask(j) /= 0) then
+            send_field_dble(j, i) = dble(send_field(j, i))
+          else
+            send_field_dble(j, i) = 0d0
+          end if
+        end do
+      end do
+    else
+      send_field_dble = dble(send_field)
+    end if
+  else
+    send_field_dble = 0d0
+  end if
+end subroutine send_field_to_dble_single
+
+subroutine send_field_to_dble_ptr(field_id,        &
+                                  nbr_pointsets,   &
+                                  collection_size, &
+                                  send_field,      &
+                                  send_field_dble)
+
+  use mo_yac_finterface
+  use iso_c_binding, only: c_ptr, c_f_pointer, c_int, c_associated
+
+  implicit none
+
+  interface
+
+     function yac_get_field_put_mask_c2f_c ( field_id ) &
+         bind ( c, name='yac_get_field_put_mask_c2f' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       integer ( kind=c_int ), value :: field_id
+       type(c_ptr)                   :: yac_get_field_put_mask_c2f_c
+
+     end function yac_get_field_put_mask_c2f_c
+
+  end interface
+
+  integer, intent (in)            :: field_id
+  integer, intent (in)            :: nbr_pointsets
+  integer, intent (in)            :: collection_size
+  type(yac_real_ptr), intent (in) :: send_field(nbr_pointsets, &
+                                                collection_size)
+  type(yac_dble_ptr), intent (out) :: send_field_dble(nbr_pointsets, &
+                                                      collection_size)
+
+  integer :: i, j, k, nbr_hor_points
+  type(c_ptr) :: put_mask_
+  type(c_ptr), pointer :: put_mask(:)
+  integer(kind=c_int), pointer :: pointset_put_mask(:)
+
+  if (yac_fget_role_from_field_id(field_id) == YAC_EXCHANGE_TYPE_SOURCE) then
+
+    put_mask_ = yac_get_field_put_mask_c2f_c(field_id)
+    if (c_associated(put_mask_)) then
+      call c_f_pointer(put_mask_, put_mask, shape=[nbr_pointsets])
+      do i = 1, collection_size
+        do j = 1, nbr_pointsets
+          nbr_hor_points = size(send_field(j,i)%p)
+          allocate(send_field_dble(j,i)%p(nbr_hor_points))
+          call c_f_pointer( &
+                 put_mask(j), pointset_put_mask, shape=[nbr_hor_points])
+          do k = 1, nbr_hor_points
+            if (pointset_put_mask(k) /= 0) then
+              send_field_dble(j, i)%p(k) = dble(send_field(j, i)%p(k))
+            else
+              send_field_dble(j, i)%p(k) = 0d0
+            end if
+          end do
+        end do
+      end do
+    else
+      do i = 1, collection_size
+        do j = 1, nbr_pointsets
+          nbr_hor_points = size(send_field(j,i)%p)
+          allocate(send_field_dble(j,i)%p(nbr_hor_points))
+          send_field_dble(j,i)%p = dble(send_field(j,i)%p)
+        end do
+      end do
+    end if
+  else
+    do i = 1, collection_size
+      do j = 1, nbr_pointsets
+        nbr_hor_points = size(send_field(j,i)%p)
+        allocate(send_field_dble(j,i)%p(nbr_hor_points))
+        send_field_dble(j,i)%p = 0d0
+      end do
+    end do
+  end if
+end subroutine send_field_to_dble_ptr
+
+! -----------------------------------------------------------------------
+
+subroutine recv_field_to_dble(field_id,        &
+                              nbr_hor_points,  &
+                              collection_size, &
+                              recv_field,      &
+                              recv_field_dble)
+
+  use mo_yac_finterface
+  use iso_c_binding, only: c_ptr, c_f_pointer, c_int, c_associated
+
+  implicit none
+
+  interface
+
+     function yac_get_field_get_mask_c2f_c ( field_id ) &
+         bind ( c, name='yac_get_field_get_mask_c2f' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       integer ( kind=c_int ), value :: field_id
+       type(c_ptr)                   :: yac_get_field_get_mask_c2f_c
+
+     end function yac_get_field_get_mask_c2f_c
+
+  end interface
+
+  integer, intent (in)  :: field_id
+  integer, intent (in)  :: nbr_hor_points
+  integer, intent (in)  :: collection_size
+  real, intent (in)     :: recv_field(nbr_hor_points, &
+                                      collection_size)
+  double precision, intent (out) :: recv_field_dble(nbr_hor_points, &
+                                                    collection_size)
+
+  integer :: i, j
+  type(c_ptr) :: get_mask_
+  integer(kind=c_int), pointer :: get_mask(:)
+
+  if (yac_fget_role_from_field_id(field_id) == YAC_EXCHANGE_TYPE_TARGET) then
+
+    get_mask_ = yac_get_field_get_mask_c2f_c(field_id)
+    if (c_associated(get_mask_)) then
+      call c_f_pointer(get_mask_, get_mask, shape=[nbr_hor_points])
+      do i = 1, collection_size
+        do j = 1, nbr_hor_points
+          if (get_mask(j) /= 0) then
+            recv_field_dble(j, i) = dble(recv_field(j, i))
+          else
+            recv_field_dble(j, i) = 0d0
+          end if
+        end do
+      end do
+    else
+      recv_field_dble = dble(recv_field)
+    end if
+  else
+    recv_field_dble = 0d0
+  end if
+end subroutine recv_field_to_dble
+
+subroutine recv_field_to_dble_ptr(field_id,        &
+                                  collection_size, &
+                                  recv_field,      &
+                                  recv_field_dble)
+
+  use mo_yac_finterface
+  use iso_c_binding, only: c_ptr, c_f_pointer, c_int, c_associated
+
+  implicit none
+
+  interface
+
+     function yac_get_field_get_mask_c2f_c ( field_id ) &
+         bind ( c, name='yac_get_field_get_mask_c2f' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       integer ( kind=c_int ), value :: field_id
+       type(c_ptr)                   :: yac_get_field_get_mask_c2f_c
+
+     end function yac_get_field_get_mask_c2f_c
+
+  end interface
+
+  integer, intent (in)             :: field_id
+  integer, intent (in)             :: collection_size
+  type(yac_real_ptr), intent (in)  :: recv_field(collection_size)
+  type(yac_dble_ptr), intent (out) :: recv_field_dble(collection_size)
+
+  integer :: i, j, nbr_hor_points
+  type(c_ptr) :: get_mask_
+  integer(kind=c_int), pointer :: get_mask(:)
+
+  if (yac_fget_role_from_field_id(field_id) == YAC_EXCHANGE_TYPE_TARGET) then
+
+    get_mask_ = yac_get_field_get_mask_c2f_c(field_id)
+    if (c_associated(get_mask_) .and. (collection_size > 0)) then
+      nbr_hor_points = size(recv_field(1)%p)
+      call c_f_pointer(get_mask_, get_mask, shape=[nbr_hor_points])
+      do i = 1, collection_size
+        nbr_hor_points = size(recv_field(i)%p)
+        allocate(recv_field_dble(i)%p(nbr_hor_points))
+        do j = 1, nbr_hor_points
+          if (get_mask(j) /= 0) then
+            recv_field_dble(i)%p(j) = dble(recv_field(i)%p(j))
+          else
+            recv_field_dble(i)%p(j) = 0d0
+          end if
+        end do
+      end do
+    else
+      do i = 1, collection_size
+        nbr_hor_points = size(recv_field(i)%p)
+        allocate(recv_field_dble(i)%p(nbr_hor_points))
+        recv_field_dble(i)%p = dble(recv_field(i)%p)
+      end do
+    end if
+  else
+    do i = 1, collection_size
+      nbr_hor_points = size(recv_field(i)%p)
+      allocate(recv_field_dble(i)%p(nbr_hor_points))
+      recv_field_dble(i)%p = 0d0
+    end do
+  end if
+end subroutine recv_field_to_dble_ptr
+
+! -----------------------------------------------------------------------
+
+subroutine recv_field_from_dble(field_id,        &
+                                nbr_hor_points,  &
+                                collection_size, &
+                                recv_field_dble, &
+                                recv_field)
+
+  use mo_yac_finterface
+  use iso_c_binding, only: c_ptr, c_f_pointer, c_int, c_associated
+
+  implicit none
+
+  interface
+
+     function yac_get_field_get_mask_c2f_c ( field_id ) &
+         bind ( c, name='yac_get_field_get_mask_c2f' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       integer ( kind=c_int ), value :: field_id
+       type(c_ptr)                   :: yac_get_field_get_mask_c2f_c
+
+     end function yac_get_field_get_mask_c2f_c
+
+  end interface
+
+  integer, intent (in)  :: field_id
+  integer, intent (in)  :: nbr_hor_points
+  integer, intent (in)  :: collection_size
+  double precision, intent (in) :: recv_field_dble(nbr_hor_points, &
+                                                   collection_size)
+  real, intent (inout)    :: recv_field(nbr_hor_points, &
+                                        collection_size)
+
+  integer :: i, j
+  type(c_ptr) :: get_mask_
+  integer(kind=c_int), pointer :: get_mask(:)
+
+  if (yac_fget_role_from_field_id(field_id) == YAC_EXCHANGE_TYPE_TARGET) then
+
+    get_mask_ = yac_get_field_get_mask_c2f_c(field_id)
+    if (c_associated(get_mask_)) then
+      call c_f_pointer(get_mask_, get_mask, shape=[nbr_hor_points])
+      do i = 1, collection_size
+        do j = 1, nbr_hor_points
+          if (get_mask(j) /= 0) then
+            recv_field(j, i) = real(recv_field_dble(j, i))
+          end if
+        end do
+      end do
+    else
+      recv_field = real(recv_field_dble)
+    end if
+  end if
+end subroutine recv_field_from_dble
+
+subroutine recv_field_from_dble_ptr(field_id,        &
+                                    collection_size, &
+                                    recv_field_dble, &
+                                    recv_field)
+
+  use mo_yac_finterface
+  use iso_c_binding, only: c_ptr, c_f_pointer, c_int, c_associated
+
+  implicit none
+
+  interface
+
+     function yac_get_field_get_mask_c2f_c ( field_id ) &
+         bind ( c, name='yac_get_field_get_mask_c2f' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       integer ( kind=c_int ), value :: field_id
+       type(c_ptr)                   :: yac_get_field_get_mask_c2f_c
+
+     end function yac_get_field_get_mask_c2f_c
+
+  end interface
+
+  integer, intent (in)               :: field_id
+  integer, intent (in)               :: collection_size
+  type(yac_dble_ptr), intent (inout) :: recv_field_dble(collection_size)
+  type(yac_real_ptr), intent (inout) :: recv_field(collection_size)
+
+  integer :: i, j, nbr_hor_points
+  type(c_ptr) :: get_mask_
+  integer(kind=c_int), pointer :: get_mask(:)
+
+  if (yac_fget_role_from_field_id(field_id) == YAC_EXCHANGE_TYPE_TARGET) then
+
+    get_mask_ = yac_get_field_get_mask_c2f_c(field_id)
+    if (c_associated(get_mask_) .and. (collection_size > 0)) then
+      nbr_hor_points = size(recv_field(1)%p)
+      call c_f_pointer(get_mask_, get_mask, shape=[nbr_hor_points])
+      do i = 1, collection_size
+        nbr_hor_points = size(recv_field(i)%p)
+        do j = 1, nbr_hor_points
+          if (get_mask(j) /= 0) then
+            recv_field(i)%p(j) = real(recv_field_dble(i)%p(j))
+          end if
+        end do
+        deallocate(recv_field_dble(i)%p)
+      end do
+    else
+      do i = 1, collection_size
+        recv_field(i)%p = real(recv_field_dble(i)%p)
+        deallocate(recv_field_dble(i)%p)
+      end do
+    end if
+  end if
+end subroutine recv_field_from_dble_ptr
+
+! ---------------------------------- put --------------------------------
 !>
 !! @param[in]  field_id        field identifier
 !! @param[in]  nbr_hor_points  number of horizontal points
@@ -2109,22 +2559,29 @@ subroutine yac_fput_real ( field_id,         &
   integer, intent (out) :: info
   integer, intent (out) :: ierror
 
-  double precision :: send_buffer(nbr_hor_points, nbr_pointsets, collection_size)
+  double precision      :: send_field_dble(nbr_hor_points, &
+                                           nbr_pointsets,  &
+                                           collection_size)
   integer :: i
 
   call yac_fcheck_field_dimensions(           &
     field_id, collection_size, nbr_pointsets, &
     (/(nbr_hor_points,i=1,nbr_pointsets)/) )
 
-  send_buffer = DBLE(send_field)
+  call send_field_to_dble(field_id,        &
+                          nbr_hor_points,  &
+                          nbr_pointsets,   &
+                          collection_size, &
+                          send_field,      &
+                          send_field_dble)
 
-  call yac_fput_dble ( field_id,      &
-                     nbr_hor_points,  &
-                     nbr_pointsets,   &
-                     collection_size, &
-                     send_buffer,     &
-                     info,            &
-                     ierror )
+  call yac_fput_dble ( field_id,        &
+                       nbr_hor_points,  &
+                       nbr_pointsets,   &
+                       collection_size, &
+                       send_field_dble, &
+                       info,            &
+                       ierror )
 
 end subroutine yac_fput_real
 
@@ -2146,27 +2603,27 @@ subroutine yac_fput_real_ptr ( field_id,        &
 
   implicit none
 
-  integer, intent (in)     :: field_id
-  integer, intent (in)     :: nbr_pointsets
-  integer, intent (in)     :: collection_size
+  integer, intent (in)            :: field_id
+  integer, intent (in)            :: nbr_pointsets
+  integer, intent (in)            :: collection_size
   type(yac_real_ptr), intent (in) :: send_field(nbr_pointsets, &
-                                              collection_size)
-  integer, intent (out)    :: info
-  integer, intent (out)    :: ierror
+                                                collection_size)
+  integer, intent (out)           :: info
+  integer, intent (out)           :: ierror
 
   integer :: i, j
-  type(yac_dble_ptr) :: send_field_dble(nbr_pointsets, collection_size)
+  type(yac_dble_ptr)              :: send_field_dble(nbr_pointsets, &
+                                                     collection_size)
 
   call yac_fcheck_field_dimensions(           &
     field_id, collection_size, nbr_pointsets, &
     (/(SIZE(send_field(i, 1)%p),i=1,nbr_pointsets)/) )
 
-  do i = 1, collection_size
-    do j = 1, nbr_pointsets
-      allocate(send_field_dble(j, i)%p(SIZE(send_field(j, i)%p)))
-      send_field_dble(j, i)%p = dble(send_field(j, i)%p)
-    end do
-  end do
+  call send_field_to_dble_ptr(field_id,        &
+                              nbr_pointsets,   &
+                              collection_size, &
+                              send_field,      &
+                              send_field_dble)
 
   call yac_fput_dble_ptr ( field_id,        &
                            nbr_pointsets,   &
@@ -2209,17 +2666,22 @@ subroutine yac_fput_single_pointset_real ( field_id,        &
   integer, intent (out)         :: info
   integer, intent (out)         :: ierror
 
-  double precision :: send_buffer(nbr_hor_points, collection_size)
+  double precision              :: send_field_dble(nbr_hor_points, &
+                                                   collection_size)
 
   call yac_fcheck_field_dimensions( &
     field_id, collection_size, 1, (/nbr_hor_points/) )
 
-  send_buffer = DBLE(send_field)
+  call send_field_to_dble_single(field_id,        &
+                                 nbr_hor_points,  &
+                                 collection_size, &
+                                 send_field,      &
+                                 send_field_dble)
 
   call yac_fput_single_pointset_dble ( field_id,        &
                                        nbr_hor_points,  &
                                        collection_size, &
-                                       send_buffer,     &
+                                       send_field_dble, &
                                        info,            &
                                        ierror )
 
@@ -2437,29 +2899,37 @@ subroutine yac_fget_real ( field_id,        &
 
   implicit none
 
-  integer, intent (in)          :: field_id        !< [IN] field identifier
-  integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
-  integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
-  real, intent (inout)          :: recv_field(nbr_hor_points, collection_size)
-                                                   !< [INOUT] returned field
-  integer, intent (out)         :: info            !< [OUT] returned info
-  integer, intent (out)         :: ierror          !< [OUT] returned error
+  integer, intent (in)  :: field_id        !< [IN] field identifier
+  integer, intent (in)  :: nbr_hor_points  !< [IN] number of horizontal points
+  integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
+  real, intent (inout)  :: recv_field(nbr_hor_points, collection_size)
+                                           !< [INOUT] returned field
+  integer, intent (out) :: info            !< [OUT] returned info
+  integer, intent (out) :: ierror          !< [OUT] returned error
 
-  double precision :: recv_buffer(nbr_hor_points, collection_size)
+  double precision :: recv_field_dble(nbr_hor_points, collection_size)
 
   call yac_fcheck_field_dimensions( &
     field_id, collection_size, 1, (/nbr_hor_points/) )
 
-  recv_buffer = DBLE(recv_field)
+  call recv_field_to_dble(field_id,        &
+                          nbr_hor_points,  &
+                          collection_size, &
+                          recv_field,      &
+                          recv_field_dble)
 
   call yac_fget_dble ( field_id,        &
                        nbr_hor_points,  &
                        collection_size, &
-                       recv_buffer,     &
+                       recv_field_dble, &
                        info,            &
                        ierror )
 
-  recv_field = REAL(recv_buffer)
+  call recv_field_from_dble(field_id,        &
+                            nbr_hor_points,  &
+                            collection_size, &
+                            recv_field_dble, &
+                            recv_field)
 
 end subroutine yac_fget_real
 
@@ -2475,20 +2945,19 @@ subroutine yac_fget_real_ptr ( field_id,        &
 
   integer, intent (in)  :: field_id        !< [IN] field identifier
   integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
-  type(yac_real_ptr)      :: recv_field(collection_size) !< [INOUT] returned field
+  type(yac_real_ptr)    :: recv_field(collection_size) !< [INOUT] returned field
   integer, intent (out) :: info            !< [OUT] returned info
   integer, intent (out) :: ierror          !< [OUT] returned error handler
 
-  integer :: i
-  type(yac_dble_ptr) :: recv_field_dble(collection_size)
+  type(yac_dble_ptr)    :: recv_field_dble(collection_size)
 
   call yac_fcheck_field_dimensions( &
     field_id, collection_size,  1, (/SIZE(recv_field(1)%p, 1)/) )
 
-  do i = 1, collection_size
-    allocate(recv_field_dble(i)%p(SIZE(recv_field(i)%p)))
-    recv_field_dble(i)%p = DBLE(recv_field(i)%p)
-  end do
+  call recv_field_to_dble_ptr(field_id,        &
+                              collection_size, &
+                              recv_field,      &
+                              recv_field_dble)
 
   call yac_fget_dble_ptr ( field_id,        &
                            collection_size, &
@@ -2496,10 +2965,10 @@ subroutine yac_fget_real_ptr ( field_id,        &
                            info,            &
                            ierror )
 
-  do i = 1, collection_size
-    recv_field(i)%p = REAL(recv_field_dble(i)%p)
-    deallocate(recv_field_dble(i)%p)
-  end do
+  call recv_field_from_dble_ptr(field_id,        &
+                                collection_size, &
+                                recv_field_dble, &
+                                recv_field)
 
 end subroutine yac_fget_real_ptr
 
@@ -2663,8 +3132,17 @@ subroutine yac_fexchange_real ( send_field_id,       &
   call yac_fcheck_field_dimensions( &
     recv_field_id, collection_size, 1, (/recv_nbr_hor_points/) )
 
-  send_buffer = DBLE(send_field)
-  recv_buffer = DBLE(recv_field)
+  call send_field_to_dble(send_field_id,       &
+                          send_nbr_hor_points, &
+                          send_nbr_pointsets,  &
+                          collection_size,     &
+                          send_field,          &
+                          send_buffer)
+  call recv_field_to_dble(recv_field_id,        &
+                          recv_nbr_hor_points,  &
+                          collection_size,      &
+                          recv_field,           &
+                          recv_buffer)
 
   call yac_fexchange_dble ( send_field_id,       &
                             recv_field_id,       &
@@ -2678,7 +3156,11 @@ subroutine yac_fexchange_real ( send_field_id,       &
                             recv_info,           &
                             ierror )
 
-  recv_field = REAL(recv_buffer)
+  call recv_field_from_dble(recv_field_id,       &
+                            recv_nbr_hor_points, &
+                            collection_size,     &
+                            recv_buffer,         &
+                            recv_field)
 
 end subroutine yac_fexchange_real
 
@@ -2704,7 +3186,7 @@ subroutine yac_fexchange_real_ptr ( send_field_id,      &
                            send_field(send_nbr_pointsets, &
                                       collection_size)
                                                !< [IN] returned send field
-  type(yac_real_ptr)      :: recv_field(collection_size)
+  type(yac_real_ptr)    :: recv_field(collection_size)
                                                !< [INOUT] returned recv field
   integer, intent (out) :: send_info           !< [OUT] returned send info
   integer, intent (out) :: recv_info           !< [OUT] returned recv info
@@ -2720,16 +3202,15 @@ subroutine yac_fexchange_real_ptr ( send_field_id,      &
   call yac_fcheck_field_dimensions( &
     recv_field_id, collection_size, 1, (/SIZE(recv_field(1)%p)/) )
 
-  do i = 1, collection_size
-    do j = 1, send_nbr_pointsets
-      allocate(send_field_dble(j, i)%p(SIZE(send_field(j, i)%p)))
-      send_field_dble(j, i)%p = dble(send_field(j, i)%p)
-    end do
-  end do
-  do i = 1, collection_size
-    allocate(recv_field_dble(i)%p(SIZE(recv_field(i)%p)))
-    recv_field_dble(i)%p = dble(recv_field(i)%p)
-  end do
+  call send_field_to_dble_ptr(send_field_id,      &
+                              send_nbr_pointsets, &
+                              collection_size,    &
+                              send_field,         &
+                              send_field_dble)
+  call recv_field_to_dble_ptr(recv_field_id,   &
+                              collection_size, &
+                              recv_field,      &
+                              recv_field_dble)
 
   call yac_fexchange_dble_ptr ( send_field_id,      &
                                 recv_field_id,      &
@@ -2741,10 +3222,10 @@ subroutine yac_fexchange_real_ptr ( send_field_id,      &
                                 recv_info,          &
                                 ierror )
 
-  do i = 1, collection_size
-    recv_field(i)%p = real(recv_field_dble(i)%p)
-    deallocate(recv_field_dble(i)%p)
-  end do
+  call recv_field_from_dble_ptr(recv_field_id,   &
+                                collection_size, &
+                                recv_field_dble, &
+                                recv_field)
   do i = 1, collection_size
     do j = 1, send_nbr_pointsets
       deallocate(send_field_dble(j, i)%p)
@@ -2791,8 +3272,17 @@ subroutine yac_fexchange_single_pointset_real ( send_field_id,       &
   call yac_fcheck_field_dimensions( &
     recv_field_id, collection_size, 1, (/recv_nbr_hor_points/) )
 
-  send_buffer = DBLE(send_field)
-  recv_buffer = DBLE(recv_field)
+  call send_field_to_dble_single(send_field_id,        &
+                                 send_nbr_hor_points,  &
+                                 collection_size,      &
+                                 send_field,           &
+                                 send_buffer)
+
+  call recv_field_to_dble(recv_field_id,       &
+                          recv_nbr_hor_points, &
+                          collection_size,     &
+                          recv_field,          &
+                          recv_buffer)
 
   call yac_fexchange_single_pointset_dble ( send_field_id,       &
                                             recv_field_id,       &
@@ -2805,7 +3295,11 @@ subroutine yac_fexchange_single_pointset_real ( send_field_id,       &
                                             recv_info,           &
                                             ierror )
 
-  recv_field = REAL(recv_buffer)
+  call recv_field_from_dble(recv_field_id,       &
+                            recv_nbr_hor_points, &
+                            collection_size,     &
+                            recv_buffer,         &
+                            recv_field)
 
 end subroutine yac_fexchange_single_pointset_real
 

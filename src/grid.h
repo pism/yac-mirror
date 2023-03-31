@@ -153,6 +153,8 @@ coordinate_pointer yac_basic_grid_get_field_coordinates(
   struct yac_basic_grid * grid, struct interp_field field);
 int const * yac_basic_grid_get_field_mask(
   struct yac_basic_grid * grid, struct interp_field field);
+int const * yac_basic_grid_get_core_mask(
+  struct yac_basic_grid * grid, enum yac_location location);
 char const * yac_basic_grid_get_name(struct yac_basic_grid * grid);
 struct basic_grid_data * yac_basic_grid_get_data(struct yac_basic_grid * grid);
 struct yac_field_data * yac_basic_grid_get_field_data(
