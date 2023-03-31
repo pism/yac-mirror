@@ -58,11 +58,11 @@ static void check_compare_circles(struct yac_circle * circle_a, int a_is_lat,
 
 int main (void) {
 
+  struct point_2d {double lon, lat;};
+
   { // test yac_circle_compare and yac_circle_contains_north_pole
     struct {
-      struct {
-        double lon, lat;
-      } a, b;
+      struct point_2d a, b;
       enum yac_edge_type edge_type;
       int edge_ordering;
       int circle_idx;
@@ -180,9 +180,7 @@ int main (void) {
 
   { // test yac_circle_point_is_inside
     struct {
-      struct {
-        double lon, lat;
-      } a, b, point;
+      struct point_2d a, b, point;
       enum yac_edge_type edge_type;
       int edge_ordering;
       int is_inside;
@@ -287,9 +285,7 @@ int main (void) {
 
   { // test yac_circle_compare_distances
     struct {
-      struct {
-        double lon, lat;
-      } a, b, point_a, point_b;
+      struct point_2d a, b, point_a, point_b;
       enum yac_edge_type edge_type;
       int compare;
     } test_data[] =
@@ -407,6 +403,174 @@ int main (void) {
           test_data[i].compare)
         PUT_ERR("error in yac_circle_compare_distances");
       yac_circles_free(&test_circle, 1);
+    }
+  }
+
+  { // basic tests for yac_circle_intersect
+    struct {
+      struct {
+        struct point_2d points[2];
+        enum yac_edge_type edge_type;
+      } circles[2];
+      struct point_2d p, q;
+      int ret_value;
+    } test_data[] =
+      {{.circles = {{.points = {{.lon = -1.0, .lat = -1.0},
+                                {.lon =  1.0, .lat =  1.0}},
+                    .edge_type = GREAT_CIRCLE_EDGE},
+                    {.points = {{.lon = -1.0, .lat =  1.0},
+                                {.lon =  1.0, .lat = -1.0}},
+                    .edge_type = GREAT_CIRCLE_EDGE}},
+        .p = {.lon = 0.0, .lat = 0.0},
+        .q = {.lon = 180.0, .lat = 0.0},
+        .ret_value = 2},
+       {.circles = {{.points = {{.lon = 0.0, .lat = -1.0},
+                                {.lon = 0.0, .lat =  1.0}},
+                    .edge_type = GREAT_CIRCLE_EDGE},
+                    {.points = {{.lon = 180.0, .lat = -2.0},
+                                {.lon = 180.0, .lat =  2.0}},
+                    .edge_type = GREAT_CIRCLE_EDGE}},
+        .p = {.lon = 0.0, .lat = 0.0},
+        .q = {.lon = 0.0, .lat = 0.0},
+        .ret_value = -1},
+       {.circles = {{.points = {{.lon = 0.0, .lat = -1.0},
+                                {.lon = 0.0, .lat =  1.0}},
+                    .edge_type = GREAT_CIRCLE_EDGE},
+                    {.points = {{.lon = 6.0, .lat = 45.0},
+                                {.lon = 9.0, .lat = 45.0}},
+                    .edge_type = LAT_CIRCLE_EDGE}},
+        .p = {.lon = 0.0, .lat = 45.0},
+        .q = {.lon = 180.0, .lat = 45.0},
+        .ret_value = 2},
+       {.circles = {{.points = {{.lon = 0.0, .lat = -1.0},
+                                {.lon = 0.0, .lat =  1.0}},
+                    .edge_type = GREAT_CIRCLE_EDGE},
+                    {.points = {{.lon = 6.0, .lat = 90.0},
+                                {.lon = 9.0, .lat = 90.0}},
+                    .edge_type = LAT_CIRCLE_EDGE}},
+        .p = {.lon = 0.0, .lat = 90.0},
+        .q = {.lon = 180.0, .lat = -90.0},
+        .ret_value = 1},
+       {.circles = {{.points = {{.lon = 1.0, .lat = 0.0},
+                                {.lon = 2.0, .lat = 0.0}},
+                    .edge_type = GREAT_CIRCLE_EDGE},
+                    {.points = {{.lon = 6.0, .lat = 45.0},
+                                {.lon = 9.0, .lat = 45.0}},
+                    .edge_type = LAT_CIRCLE_EDGE}},
+        .p = {.lon = 0.0, .lat = 0.0},
+        .q = {.lon = 0.0, .lat = 0.0},
+        .ret_value = 0},
+       {.circles = {{.points = {{.lon = 0.0, .lat = -1.0},
+                                {.lon = 0.0, .lat =  1.0}},
+                    .edge_type = LON_CIRCLE_EDGE},
+                    {.points = {{.lon = 17.0, .lat = -1.0},
+                                {.lon = 17.0, .lat =  1.0}},
+                    .edge_type = LON_CIRCLE_EDGE}},
+        .p = {.lon = 0.0, .lat =  90.0},
+        .q = {.lon = 0.0, .lat = -90.0},
+        .ret_value = 2},
+       {.circles = {{.points = {{.lon = 0.0, .lat = -1.0},
+                                {.lon = 0.0, .lat =  1.0}},
+                    .edge_type = LON_CIRCLE_EDGE},
+                    {.points = {{.lon = 0.0, .lat = 45.0},
+                                {.lon = 0.0, .lat = 50.0}},
+                    .edge_type = LON_CIRCLE_EDGE}},
+        .p = {.lon = 0.0, .lat =  90.0},
+        .q = {.lon = 0.0, .lat = -90.0},
+        .ret_value = -1},
+       {.circles = {{.points = {{.lon = 0.0, .lat = -1.0},
+                                {.lon = 0.0, .lat =  1.0}},
+                    .edge_type = LON_CIRCLE_EDGE},
+                    {.points = {{.lon = -1.0, .lat = 45.0},
+                                {.lon =  1.0, .lat = 45.0}},
+                    .edge_type = LAT_CIRCLE_EDGE}},
+        .p = {.lon = 0.0, .lat = 45.0},
+        .q = {.lon = 180.0, .lat = 45.0},
+        .ret_value = 2},
+       {.circles = {{.points = {{.lon = 0.0, .lat = -1.0},
+                                {.lon = 0.0, .lat =  1.0}},
+                    .edge_type = LON_CIRCLE_EDGE},
+                    {.points = {{.lon = -1.0, .lat = -90.0},
+                                {.lon =  1.0, .lat = -90.0}},
+                    .edge_type = LAT_CIRCLE_EDGE}},
+        .p = {.lon = 0.0, .lat = -90.0},
+        .q = {.lon = 180.0, .lat = 90.0},
+        .ret_value = 1},
+       {.circles = {{.points = {{.lon = 0.0, .lat = 0.0},
+                                {.lon = 0.0, .lat = 0.0}},
+                    .edge_type = GREAT_CIRCLE_EDGE}, // point
+                    {.points = {{.lon = -1.0, .lat = 0.0},
+                                {.lon =  1.0, .lat = 0.0}},
+                    .edge_type = GREAT_CIRCLE_EDGE}},
+        .p = {.lon = 0.0, .lat = 0.0},
+        .q = {.lon = 180.0, .lat = 0.0},
+        .ret_value = 1},
+       {.circles = {{.points = {{.lon = 0.0, .lat = 1.0},
+                                {.lon = 0.0, .lat = 1.0}},
+                    .edge_type = GREAT_CIRCLE_EDGE}, // point
+                    {.points = {{.lon = -1.0, .lat = 0.0},
+                                {.lon =  1.0, .lat = 0.0}},
+                    .edge_type = GREAT_CIRCLE_EDGE}},
+        .p = {.lon = 0.0, .lat = 0.0},
+        .q = {.lon = 180.0, .lat = 0.0},
+        .ret_value = 0},
+       {.circles = {{.points = {{.lon = 0.0, .lat = 45.0},
+                                {.lon = 0.0, .lat = 45.0}},
+                    .edge_type = GREAT_CIRCLE_EDGE}, // point
+                    {.points = {{.lon = -1.0, .lat = 45.0},
+                                {.lon =  1.0, .lat = 45.0}},
+                    .edge_type = LAT_CIRCLE_EDGE}},
+        .p = {.lon = 0.0, .lat = 45.0},
+        .q = {.lon = 180.0, .lat = 45.0},
+        .ret_value = 1},
+       {.circles = {{.points = {{.lon = 0.0, .lat = 0.0},
+                                {.lon = 0.0, .lat = 0.0}},
+                    .edge_type = GREAT_CIRCLE_EDGE}, // point
+                    {.points = {{.lon = -1.0, .lat = 45.0},
+                                {.lon =  1.0, .lat = 45.0}},
+                    .edge_type = LAT_CIRCLE_EDGE}},
+        .p = {.lon = 0.0, .lat = 45.0},
+        .q = {.lon = 180.0, .lat = 45.0},
+        .ret_value = 0},
+       {.circles = {{.points = {{.lon = 5.0, .lat = 5.0},
+                                {.lon = 5.0, .lat = 5.0}},
+                    .edge_type = GREAT_CIRCLE_EDGE}, // point
+                    {.points = {{.lon = 5.0, .lat = 5.0},
+                                {.lon = 5.0, .lat = 5.0}},
+                    .edge_type = GREAT_CIRCLE_EDGE}}, // point
+        .p = {.lon = 5.0, .lat = 5.0},
+        .q = {.lon = 185.0, .lat = -5.0},
+        .ret_value = 1}};
+    enum {NUM_TESTS = sizeof(test_data) / sizeof(test_data[0])};
+
+    for (size_t i = 0; i < NUM_TESTS; ++i) {
+      struct yac_circle test_circles[2];
+      for (int j = 0; j < 2; ++j) {
+        double points_3d[2][3];
+        for (int k = 0; k < 2; ++k)
+          LLtoXYZ_deg(
+            test_data[i].circles[j].points[k].lon,
+            test_data[i].circles[j].points[k].lat, points_3d[k]);
+        yac_circle_generate(
+          points_3d[0], points_3d[1], test_data[i].circles[j].edge_type,
+          1, &test_circles[j]);
+      }
+      double ref_p[3], ref_q[3], p[3], q[3];
+      LLtoXYZ_deg(test_data[i].p.lon, test_data[i].p.lat, ref_p);
+      LLtoXYZ_deg(test_data[i].q.lon, test_data[i].q.lat, ref_q);
+      for (int j = 0; j < 2; ++j) {
+        if (yac_circle_intersect(
+              test_circles[j], test_circles[j^1], p, q) !=
+            test_data[i].ret_value)
+          PUT_ERR("error in yac_circle_intersect");
+        if (test_data[i].ret_value > 0)
+          if (!(((get_vector_angle(p, ref_p) < yac_angle_tol) &&
+                (get_vector_angle(q, ref_q) < yac_angle_tol)) ||
+                ((get_vector_angle(q, ref_p) < yac_angle_tol) &&
+                (get_vector_angle(p, ref_q) < yac_angle_tol))))
+            PUT_ERR("error in yac_circle_intersect");
+      }
+      yac_circles_free(test_circles, 2);
     }
   }
 
