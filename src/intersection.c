@@ -628,7 +628,7 @@ static int pxlatc(
 
   q[0] = -((p[0] = vec[0]));
   q[1] = -((p[1] = vec[1]));
-  q[2] = -((p[2] = vec[2]));
+  q[2] =  ((p[2] = vec[2]));
   return 1;
 }
 
@@ -1351,18 +1351,17 @@ static int yac_pxlat_vec(
   double const point[3], double const a[3], double const b[3],
   double p[3], double q[3]) {
 
-  // two circles of latitude can only intersect if they are on the same latitude
-  if (fabs(point[2] - a[2]) > tol) return -1;
+  if (pxlatc(point, a[2], p, q)) {
 
-  p[0] =  point[0], p[1] =  point[1], p[2] = point[2];
-  q[0] = -point[0], q[1] = -point[1], q[2] = point[2];
+    int ret_value = p_on_a;
 
-  int ret_value = p_on_a;
+    if      (vector_is_between_lat(a, b, p)) ret_value |= p_on_b;
+    else if (vector_is_between_lat(a, b, q)) ret_value |= q_on_b;
 
-  if      (vector_is_between_lat(a, b, p)) ret_value |= p_on_b;
-  else if (vector_is_between_lat(a, b, q)) ret_value |= q_on_b;
-
-  return ret_value;
+    return ret_value;
+  } else {
+    return -1;
+  }
 }
 
 static inline int adjust_ret_value(int ret_value) {
