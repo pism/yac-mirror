@@ -1320,19 +1320,11 @@ static int yac_pxgc_vec(
   double p[3], double q[3]) {
 
   // compute norm vector for the plane of ab
-  double norm_ab[3];
-  crossproduct_ld(a, b, norm_ab);
-  normalise_vector(norm_ab);
-
-  // compute the sin of the angle between the point and the plane of ab
-  double sin_point_ab =
-    fabs(norm_ab[0]*point[0] + norm_ab[1]*point[1] + norm_ab[2]*point[2]);
+  long double norm_ab[3];
+  compute_norm_vector_ld(a, b, norm_ab);
 
   // if the point is on the plane of ab
-  if (sin_point_ab < yac_angle_tol) {
-
-    p[0] =  point[0], p[1] =  point[1], p[2] =  point[2];
-    q[0] = -point[0], q[1] = -point[1], q[2] = -point[2];
+  if (pxgc(point, norm_ab, p, q)) {
 
     int ret_value = p_on_a;
     double sq_len_diff_ab = sq_len_diff_vec(a, b);
