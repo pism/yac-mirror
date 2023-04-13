@@ -696,6 +696,80 @@ int main (void) {
     check_overlap_polygons(cells, ref_overlap_areas, ref_overlap_barycenters);
   }
 
+  { // testing issue found with FESOM grid
+
+    /*
+
+              +
+              / \
+            /   \
+            +     +
+        -           -
+      +                 +
+        -           -
+            +     +
+            \   /
+              \ /
+              +
+    */
+
+    // the reference area and barycenter
+    double ref_area = 0.0;
+    double ref_barycenter[3];
+    {
+      struct grid_cell Polygon =
+        generate_cell_deg(
+          (double[]){0.0,0.5,2.0,0.5,0.0,-0.5,-2.0,-0.5},
+          (double[]){2.0,0.5,0.0,-0.5,-2.0,-0.5,0.0,0.5}, gc_edges, 8);
+      ref_area = yac_huiliers_area(Polygon);
+      yac_free_grid_cell(&Polygon);
+      LLtoXYZ_deg(0, 0, ref_barycenter);
+    }
+    check_overlap(
+      (double[]){0.0,0.5,2.0,0.5,0.0,-0.5,-2.0,-0.5},
+      (double[]){2.0,0.5,0.0,-0.5,-2.0,-0.5,0.0,0.5}, 8,
+      (double[]){-3.0,3.0,3.0,-3.0},
+      (double[]){3.0,3.0,-3.0,-3.0}, 4,
+      ref_area, ref_barycenter);
+  }
+
+  { // testing issue found with FESOM grid
+
+    /*
+
+              +
+              / \
+            /   \
+            +     +
+        -           -
+      +                 +
+        -           -
+            +     +
+            \   /
+              \ /
+              +
+    */
+
+    // the reference area and barycenter
+    double ref_area = 0.0;
+    double ref_barycenter[3];
+    {
+      struct grid_cell Polygon =
+        generate_cell_deg(
+          (double[]){-0.5,0.5,0.5,-0.5},
+          (double[]){0.5,0.5,-0.5,-0.5}, gc_edges, 4);
+      ref_area = yac_huiliers_area(Polygon);
+      yac_free_grid_cell(&Polygon);
+      LLtoXYZ_deg(0, 0, ref_barycenter);
+    }
+    check_overlap(
+      (double[]){0.0,0.5,2.0,0.5,0.0,-0.5,-2.0,-0.5},
+      (double[]){2.0,0.5,0.0,-0.5,-2.0,-0.5,0.0,0.5}, 8,
+      (double[]){-0.5,0.5,0.5,-0.5},
+      (double[]){0.5,0.5,-0.5,-0.5}, 4,
+      ref_area, ref_barycenter);
+  }
+
   return TEST_EXIT_CODE;
 }
 

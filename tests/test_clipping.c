@@ -4123,6 +4123,43 @@ int main (void) {
       1);
   }
 
+#ifdef VERBOSE
+  printf ("\n 22.1) star-shaped cell\n\n");
+#endif
+  /* source cell test data
+
+
+             +
+            / \
+           /   \
+          +     +
+       -           -
+    +                 +
+       -           -
+          +     +
+           \   /
+            \ /
+             +
+  */
+
+  {
+    test_clipping(
+      // input cells
+
+      (struct grid_cell[2]){
+        generate_cell_deg((double[]){0.0,0.5,2.0,0.5,0.0,-0.5,-2.0,-0.5},
+                          (double[]){2.0,0.5,0.0,-0.5,-2.0,-0.5,0.0,0.5},
+                          gc_edges, 8),
+        generate_cell_deg((double[]){-0.4,0.4,0.4,-0.4},
+                          (double[]){0.4,0.4,-0.4,-0.4}, latlon_edges, 4)},
+      // reference cells
+      (struct grid_cell[]){
+        generate_cell_deg((double[]){-0.4,0.4,0.4,-0.4},
+                          (double[]){0.4,0.4,-0.4,-0.4}, latlon_edges, 4)},
+      // number of reference cells
+      1);
+  }
+
 //-----------------test yac_correct_weights------------------------------------
 
   {
