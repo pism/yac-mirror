@@ -768,6 +768,25 @@ int main (void) {
       yac_basic_grid_data_free(curvi_grid);
    }
 
+   { // test setting up of 2d unstructured lonlat 1x1 grids
+
+      size_t num_vertices = 4;
+      size_t num_cells = 1;
+      double coord_x[4] = {0.5,1.5,0.5,1.5};
+      double coord_y[4] = {0.5,0.5,1.5,1.5};
+      int num_vertices_per_cell[] = {4};
+      int cell_to_vertex[] = {0,1,3,2};
+
+      struct basic_grid_data unstruct_grid =
+        yac_generate_basic_grid_data_unstruct_ll_deg(
+          num_vertices, num_cells, num_vertices_per_cell,
+          coord_x, coord_y, cell_to_vertex);
+
+      test_grid_data_1x1(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
+
+      yac_basic_grid_data_free(unstruct_grid);
+   }
+
    { // test setting up of 2d regular 2x2 grids
 
       double coord_x[3] = {0,1,2};
@@ -819,6 +838,25 @@ int main (void) {
       test_grid_data_2x2(curvi_grid, "curvilinear 2d grid", CURVE2D);
 
       yac_basic_grid_data_free(curvi_grid);
+   }
+
+   { // test setting up of unstructured lonlat 2x2 grids
+
+      size_t num_vertices = 9;
+      size_t num_cells = 4;
+      double coord_x[9] = {0,1,2,0,1,2,0,1,2};
+      double coord_y[9] = {0,0,0,1,1,1,2,2,2};
+      int num_vertices_per_cell[4] = {4,4,4,4};
+      int cell_to_vertex[16] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7};
+
+      struct basic_grid_data unstruct_grid =
+        yac_generate_basic_grid_data_unstruct_ll_deg(
+          num_vertices, num_cells, num_vertices_per_cell,
+          coord_x, coord_y, cell_to_vertex);
+
+      test_grid_data_2x2(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
+
+      yac_basic_grid_data_free(unstruct_grid);
    }
 
    { // test setting up of 2d regular 2x3 grids
@@ -876,6 +914,27 @@ int main (void) {
       yac_basic_grid_data_free(curvi_grid);
    }
 
+   { // test setting up of unstructured lonlat 2x3 grids
+
+      size_t num_vertices = 12;
+      size_t num_cells = 6;
+      double coord_x[12] = {0,1,2,0,1,2,0,1,2,0,1,2};
+      double coord_y[12] = {0,0,0,1,1,1,2,2,2,3,3,3};
+      int num_vertices_per_cell[6] = {4,4,4,4,4,4};
+      int cell_to_vertex[24] = {0,1,4,3, 1,2,5,4,
+                                3,4,7,6, 4,5,8,7,
+                                6,7,10,9, 7,8,11,10};
+
+      struct basic_grid_data unstruct_grid =
+        yac_generate_basic_grid_data_unstruct_ll_deg(
+          num_vertices, num_cells, num_vertices_per_cell,
+          coord_x, coord_y, cell_to_vertex);
+
+      test_grid_data_2x3(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
+
+      yac_basic_grid_data_free(unstruct_grid);
+   }
+
    { // test setting up of 2d regular 3x3 grids
 
       double coord_x[] = {0,1,2,3};
@@ -929,6 +988,27 @@ int main (void) {
       test_grid_data_3x3(curvi_grid, "curvilinear 2d grid", CURVE2D);
 
       yac_basic_grid_data_free(curvi_grid);
+   }
+
+   { // test setting up of unstructured lonlat 3x3 grids
+
+      size_t num_vertices = 16;
+      size_t num_cells = 9;
+      double coord_x[] = {0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3};
+      double coord_y[] = {0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3};
+      int num_vertices_per_cell[] = {4,4,4, 4,4,4, 4,4,4};
+      int cell_to_vertex[] = {0,1,5,4, 1,2,6,5, 2,3,7,6,
+                              4,5,9,8, 5,6,10,9, 6,7,11,10,
+                              8,9,13,12, 9,10,14,13, 10,11,15,14};
+
+      struct basic_grid_data unstruct_grid =
+        yac_generate_basic_grid_data_unstruct_ll_deg(
+          num_vertices, num_cells, num_vertices_per_cell,
+          coord_x, coord_y, cell_to_vertex);
+
+      test_grid_data_3x3(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
+
+      yac_basic_grid_data_free(unstruct_grid);
    }
 
    { // test setting up of 2d regular 3x2 grids
@@ -985,6 +1065,26 @@ int main (void) {
       yac_basic_grid_data_free(curvi_grid);
    }
 
+   { // test setting up of unstructured lonlat 3x2 grids
+
+      size_t num_vertices = 12;
+      size_t num_cells = 6;
+      double coord_x[] = {0,1,2,3,0,1,2,3,0,1,2,3};
+      double coord_y[] = {0,0,0,0,1,1,1,1,2,2,2,2};
+      int num_vertices_per_cell[] = {4,4,4, 4,4,4};
+      int cell_to_vertex[] = {0,1,5,4, 1,2,6,5, 2,3,7,6,
+                              4,5,9,8, 5,6,10,9, 6,7,11,10};
+
+      struct basic_grid_data unstruct_grid =
+        yac_generate_basic_grid_data_unstruct_ll_deg(
+          num_vertices, num_cells, num_vertices_per_cell,
+          coord_x, coord_y, cell_to_vertex);
+
+      test_grid_data_3x2(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
+
+      yac_basic_grid_data_free(unstruct_grid);
+   }
+
    { // test setting up of 2d regular 1x4 grids
 
       double coord_x[] = {0,1};
@@ -1036,6 +1136,25 @@ int main (void) {
       test_grid_data_1x4(curvi_grid, "curvilinear 2d grid", CURVE2D);
 
       yac_basic_grid_data_free(curvi_grid);
+   }
+
+   { // test setting up of unstructured lonlat 1x4 grids
+
+      size_t num_vertices = 10;
+      size_t num_cells = 4;
+      double coord_x[] = {0,1,0,1,0,1,0,1,0,1};
+      double coord_y[] = {0,0,1,1,2,2,3,3,4,4};
+      int num_vertices_per_cell[] = {4,4,4,4};
+      int cell_to_vertex[] = {0,1,3,2, 2,3,5,4, 4,5,7,6, 6,7,9,8};
+
+      struct basic_grid_data unstruct_grid =
+        yac_generate_basic_grid_data_unstruct_ll_deg(
+          num_vertices, num_cells, num_vertices_per_cell,
+          coord_x, coord_y, cell_to_vertex);
+
+      test_grid_data_1x4(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
+
+      yac_basic_grid_data_free(unstruct_grid);
    }
 
    { // test setting up of 2d regular 4x1 grids
@@ -1123,6 +1242,25 @@ int main (void) {
       test_grid_data_4x1(curvi_grid, "curvilinear 2d grid", CURVE2D);
 
       yac_basic_grid_data_free(curvi_grid);
+   }
+
+   { // test setting up of unstructured lonlat 4x1 grids
+
+      size_t num_vertices = 10;
+      size_t num_cells = 4;
+      double coord_x[] = {0,1,2,3,4, 0,1,2,3,4};
+      double coord_y[] = {0,0,0,0,0, 1,1,1,1,1};
+      int num_vertices_per_cell[] = {4,4,4,4};
+      int cell_to_vertex[] = {0,1,6,5, 1,2,7,6, 2,3,8,7, 3,4,9,8};
+
+      struct basic_grid_data unstruct_grid =
+        yac_generate_basic_grid_data_unstruct_ll_deg(
+          num_vertices, num_cells, num_vertices_per_cell,
+          coord_x, coord_y, cell_to_vertex);
+
+      test_grid_data_4x1(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
+
+      yac_basic_grid_data_free(unstruct_grid);
    }
 
    { // test triangulation of cells

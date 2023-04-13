@@ -146,6 +146,14 @@ struct basic_grid_data yac_generate_basic_grid_data_unstruct_deg(
   size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell,
   double *x_vertices, double *y_vertices, int *cell_to_vertex);
 
+struct basic_grid_data yac_generate_basic_grid_data_unstruct_ll(
+  size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell,
+  double *x_vertices, double *y_vertices, int *cell_to_vertex);
+
+struct basic_grid_data yac_generate_basic_grid_data_unstruct_ll_deg(
+  size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell,
+  double *x_vertices, double *y_vertices, int *cell_to_vertex);
+
 struct yac_basic_grid * yac_basic_grid_new(
   char const * name, struct basic_grid_data grid_data);
 struct yac_basic_grid * yac_basic_grid_empty_new(char const * name);

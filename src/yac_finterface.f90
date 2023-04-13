@@ -1152,6 +1152,7 @@ end subroutine yac_fdef_points_unstruct_dble
 !!                                   (the vertex indices per cell have to be
 !!                                   in clockwise or counterclockwise ordering)
 !! @param[out] grid_id               grid identifier
+!! @param[in]  use_ll_edges          use lonlat edges
 subroutine yac_fdef_grid_nonuniform_real ( grid_name,             &
                                            nbr_vertices,          &
                                            nbr_cells,             &
@@ -1160,7 +1161,8 @@ subroutine yac_fdef_grid_nonuniform_real ( grid_name,             &
                                            x_vertices_real,       &
                                            y_vertices_real,       &
                                            cell_to_vertex_in,     &
-                                           grid_id )
+                                           grid_id,               &
+                                           use_ll_edges)
 
   use mo_yac_finterface, dummy => yac_fdef_grid_nonuniform_real
 
@@ -1179,6 +1181,8 @@ subroutine yac_fdef_grid_nonuniform_real ( grid_name,             &
 
   integer, intent(out) :: grid_id
 
+  logical, optional, intent(in) :: use_ll_edges
+
   double precision     :: x_vertices(nbr_vertices)
   double precision     :: y_vertices(nbr_vertices)
 
@@ -1193,7 +1197,8 @@ subroutine yac_fdef_grid_nonuniform_real ( grid_name,             &
                                        x_vertices,            &
                                        y_vertices,            &
                                        cell_to_vertex_in,     &
-                                       grid_id )
+                                       grid_id,               &
+                                       use_ll_edges )
 
 end subroutine yac_fdef_grid_nonuniform_real
 
@@ -1209,6 +1214,7 @@ end subroutine yac_fdef_grid_nonuniform_real
 !!                                   (the vertex indices per cell have to be in
 !!                                   clockwise or counterclockwise ordering)
 !! @param[out] grid_id               grid identifier
+!! @param[in]  use_ll_edges          use lonlat edges
 subroutine yac_fdef_grid_nonuniform_dble ( grid_name,             &
                                            nbr_vertices,          &
                                            nbr_cells,             &
@@ -1217,7 +1223,8 @@ subroutine yac_fdef_grid_nonuniform_dble ( grid_name,             &
                                            x_vertices,            &
                                            y_vertices,            &
                                            cell_to_vertex_in,     &
-                                           grid_id )
+                                           grid_id,               &
+                                           use_ll_edges )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_fdef_grid_nonuniform_dble
@@ -1249,6 +1256,29 @@ subroutine yac_fdef_grid_nonuniform_dble ( grid_name,             &
 
      end subroutine yac_cdef_grid_unstruct_c
 
+     subroutine yac_cdef_grid_unstruct_ll_c ( grid_name,             &
+                                              nbr_vertices,          &
+                                              nbr_cells,             &
+                                              nbr_vertices_per_cell, &
+                                              x_vertices,            &
+                                              y_vertices,            &
+                                              cell_to_vertex,        &
+                                              grid_id )              &
+           bind ( c, name='yac_cdef_grid_unstruct_ll' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_double
+
+       character ( kind=c_char ), dimension(*) :: grid_name
+       integer ( kind=c_int    ), value        :: nbr_vertices
+       integer ( kind=c_int    ), value        :: nbr_cells
+       integer ( kind=c_int    )               :: nbr_vertices_per_cell(nbr_cells)
+       real    ( kind=c_double )               :: x_vertices(nbr_vertices)
+       real    ( kind=c_double )               :: y_vertices(nbr_vertices)
+       integer ( kind=c_int    )               :: cell_to_vertex(nbr_cells,nbr_vertices)
+       integer ( kind=c_int    )               :: grid_id
+
+     end subroutine yac_cdef_grid_unstruct_ll_c
+
   end interface
 
   character(len=*), intent(in) :: grid_name
@@ -1264,8 +1294,12 @@ subroutine yac_fdef_grid_nonuniform_dble ( grid_name,             &
 
   integer, intent(out)         :: grid_id
 
+  logical, optional, intent(in) :: use_ll_edges
+
 
   integer                      :: cell_to_vertex(nbr_connections)
+
+  logical :: use_ll_edges_
 
   YAC_FASSERT( \
     ALL(cell_to_vertex_in > 0), \
@@ -1274,14 +1308,31 @@ subroutine yac_fdef_grid_nonuniform_dble ( grid_name,             &
 
   cell_to_vertex(:) = cell_to_vertex_in(:) - 1
 
-  call yac_cdef_grid_unstruct_c  ( TRIM(grid_name) // c_null_char, &
-                                   nbr_vertices,                   &
-                                   nbr_cells,                      &
-                                   nbr_vertices_per_cell,          &
-                                   x_vertices,                     &
-                                   y_vertices,                     &
-                                   cell_to_vertex,                 &
-                                   grid_id )
+  if (present(use_ll_edges)) then
+    use_ll_edges_ = use_ll_edges
+  else
+    use_ll_edges_ = .false.
+  end if
+
+  if (use_ll_edges_) then
+    call yac_cdef_grid_unstruct_ll_c  ( TRIM(grid_name) // c_null_char, &
+                                        nbr_vertices,                   &
+                                        nbr_cells,                      &
+                                        nbr_vertices_per_cell,          &
+                                        x_vertices,                     &
+                                        y_vertices,                     &
+                                        cell_to_vertex,                 &
+                                        grid_id )
+  else
+    call yac_cdef_grid_unstruct_c  ( TRIM(grid_name) // c_null_char, &
+                                     nbr_vertices,                   &
+                                     nbr_cells,                      &
+                                     nbr_vertices_per_cell,          &
+                                     x_vertices,                     &
+                                     y_vertices,                     &
+                                     cell_to_vertex,                 &
+                                     grid_id )
+  end if
 
 end subroutine yac_fdef_grid_nonuniform_dble
 
@@ -1296,6 +1347,7 @@ end subroutine yac_fdef_grid_nonuniform_dble
 !!                                      (the vertex indices per cell have to be
 !!                                      in clockwise or counterclockwise ordering)
 !! @param[out] grid_id                  grid identifier
+!! @param[in]  use_ll_edges             use lonlat edges
 subroutine yac_fdef_grid_unstruct_real ( grid_name,                &
                                          nbr_vertices,             &
                                          nbr_cells,                &
@@ -1303,7 +1355,8 @@ subroutine yac_fdef_grid_unstruct_real ( grid_name,                &
                                          x_vertices_real,          &
                                          y_vertices_real,          &
                                          cell_to_vertex_in,        &
-                                         grid_id )
+                                         grid_id,                  &
+                                         use_ll_edges )
 
   use mo_yac_finterface, dummy => yac_fdef_grid_unstruct_real
 
@@ -1321,6 +1374,8 @@ subroutine yac_fdef_grid_unstruct_real ( grid_name,                &
 
   integer, intent(out)   :: grid_id
 
+  logical, optional, intent(in) :: use_ll_edges
+
   double precision       :: x_vertices(nbr_vertices)
   double precision       :: y_vertices(nbr_vertices)
 
@@ -1334,10 +1389,23 @@ subroutine yac_fdef_grid_unstruct_real ( grid_name,                &
                                      x_vertices,               &
                                      y_vertices,               &
                                      cell_to_vertex_in,        &
-                                     grid_id )
+                                     grid_id,                  &
+                                     use_ll_edges )
 
 end subroutine yac_fdef_grid_unstruct_real
 
+!>
+!! @param[in]  grid_name                grid name
+!! @param[in]  nbr_vertices             number of vertices
+!! @param[in]  nbr_cells                number of cells
+!! @param[in]  nbr_vertices_per_cell_in number of vertices for each cell
+!! @param[in]  x_vertices               longitudes of vertices
+!! @param[in]  y_vertices               latitudes of vertices
+!! @param[in]  cell_to_vertex_in        connectivity between vertices and cells\n
+!!                                      (the vertex indices per cell have to be
+!!                                      in clockwise or counterclockwise ordering)
+!! @param[out] grid_id                  grid identifier
+!! @param[in]  use_ll_edges             use lonlat edges
 subroutine yac_fdef_grid_unstruct_dble ( grid_name,                &
                                          nbr_vertices,             &
                                          nbr_cells,                &
@@ -1345,7 +1413,8 @@ subroutine yac_fdef_grid_unstruct_dble ( grid_name,                &
                                          x_vertices,               &
                                          y_vertices,               &
                                          cell_to_vertex_in,        &
-                                         grid_id )
+                                         grid_id,                  &
+                                         use_ll_edges )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_fdef_grid_unstruct_dble
@@ -1377,25 +1446,50 @@ subroutine yac_fdef_grid_unstruct_dble ( grid_name,                &
 
      end subroutine yac_cdef_grid_unstruct_c
 
+     subroutine yac_cdef_grid_unstruct_ll_c ( grid_name,             &
+                                              nbr_vertices,          &
+                                              nbr_cells,             &
+                                              nbr_vertices_per_cell, &
+                                              x_vertices,            &
+                                              y_vertices,            &
+                                              cell_to_vertex,        &
+                                              grid_id )              &
+           bind ( c, name='yac_cdef_grid_unstruct_ll' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_double
+
+       character ( kind=c_char ), dimension(*) :: grid_name
+       integer ( kind=c_int    ), value        :: nbr_vertices
+       integer ( kind=c_int    ), value        :: nbr_cells
+       integer ( kind=c_int    )               :: nbr_vertices_per_cell(nbr_cells)
+       real    ( kind=c_double )               :: x_vertices(nbr_vertices)
+       real    ( kind=c_double )               :: y_vertices(nbr_vertices)
+       integer ( kind=c_int    )               :: cell_to_vertex(nbr_cells,nbr_vertices)
+       integer ( kind=c_int    )               :: grid_id
+
+     end subroutine yac_cdef_grid_unstruct_ll_c
+
   end interface
 
-  character(len=*), intent(in) :: grid_name                !< [IN]  grid name
-  integer, intent(in)          :: nbr_vertices             !< [IN]  number of vertices
-  integer, intent(in)          :: nbr_cells                !< [IN]  number of cells
-  integer, intent(in)          :: nbr_vertices_per_cell_in !< [IN]  number of vertices for each cell
+  character(len=*), intent(in) :: grid_name
+  integer, intent(in)          :: nbr_vertices
+  integer, intent(in)          :: nbr_cells
+  integer, intent(in)          :: nbr_vertices_per_cell_in
 
-  double precision, intent(in) :: x_vertices(nbr_vertices) !< [IN]  longitudes of vertices
-  double precision, intent(in) :: y_vertices(nbr_vertices) !< [IN]  latitudes of vertices
+  double precision, intent(in) :: x_vertices(nbr_vertices)
+  double precision, intent(in) :: y_vertices(nbr_vertices)
 
   integer, intent(in)  :: cell_to_vertex_in( &
                             nbr_vertices_per_cell_in, &
-                            nbr_cells)                     !< [IN] connectivity between vertices and cells\n
-                                                           !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
+                            nbr_cells)
 
-  integer, intent(out)         :: grid_id                  !< [OUT] grid identifier
+  integer, intent(out)         :: grid_id
+
+  logical, optional, intent(in) :: use_ll_edges
 
   integer                      :: nbr_vertices_per_cell(nbr_cells)
   integer                      :: cell_to_vertex(nbr_vertices_per_cell_in,nbr_cells)
+  logical                      :: use_ll_edges_
 
   nbr_vertices_per_cell(:) = nbr_vertices_per_cell_in
 
@@ -1406,14 +1500,31 @@ subroutine yac_fdef_grid_unstruct_dble ( grid_name,                &
 
   cell_to_vertex(:,:) = cell_to_vertex_in(:,:) - 1
 
-  call yac_cdef_grid_unstruct_c  ( TRIM(grid_name) // c_null_char, &
-                                   nbr_vertices,                   &
-                                   nbr_cells,                      &
-                                   nbr_vertices_per_cell,          &
-                                   x_vertices,                     &
-                                   y_vertices,                     &
-                                   cell_to_vertex,                 &
-                                   grid_id )
+  if (present(use_ll_edges)) then
+    use_ll_edges_ = use_ll_edges
+  else
+    use_ll_edges_ = .false.
+  end if
+
+  if (use_ll_edges_) then
+    call yac_cdef_grid_unstruct_ll_c  ( TRIM(grid_name) // c_null_char, &
+                                        nbr_vertices,                   &
+                                        nbr_cells,                      &
+                                        nbr_vertices_per_cell,          &
+                                        x_vertices,                     &
+                                        y_vertices,                     &
+                                        cell_to_vertex,                 &
+                                        grid_id )
+  else
+    call yac_cdef_grid_unstruct_c  ( TRIM(grid_name) // c_null_char, &
+                                     nbr_vertices,                   &
+                                     nbr_cells,                      &
+                                     nbr_vertices_per_cell,          &
+                                     x_vertices,                     &
+                                     y_vertices,                     &
+                                     cell_to_vertex,                 &
+                                     grid_id )
+  end if
 
 end subroutine yac_fdef_grid_unstruct_dble
 
