@@ -2366,6 +2366,21 @@ void yac_cdef_grid_unstruct(
 
 /* ---------------------------------------------------------------------- */
 
+void yac_cdef_grid_unstruct_ll(
+  const char * grid_name, int nbr_vertices,
+  int nbr_cells, int *num_vertices_per_cell, double *x_vertices,
+  double *y_vertices, int *cell_to_vertex, int *grid_id) {
+
+  *grid_id =
+    yac_add_grid(
+      grid_name,
+      yac_generate_basic_grid_data_unstruct_ll(
+        (size_t)nbr_vertices, (size_t)nbr_cells, num_vertices_per_cell,
+        x_vertices, y_vertices, cell_to_vertex));
+}
+
+/* ---------------------------------------------------------------------- */
+
 void yac_cset_global_index(
   int const * global_index, int location, int grid_id) {
 

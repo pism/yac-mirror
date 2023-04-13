@@ -54,16 +54,18 @@ program test_def_grid
 
   integer :: comp_id
   integer :: grid_id
-  
+
   integer, parameter :: nbr_vertices          = 6
   integer, parameter :: nbr_vertices_2d(2)    = (/3,2/)
   integer, parameter :: cyclic(2)             = (/0,0/)
   integer, parameter :: nbr_cells             = 2
   integer, parameter :: nbr_vertices_per_cell = 4
   integer, parameter :: nbr_connections       = 7
+  integer, parameter :: nbr_connections_ll    = 8
 
   integer            :: nbr_vertices_per_cell_nu(nbr_cells)
   integer            :: cell_to_vertex_nu(nbr_connections)
+  integer            :: cell_to_vertex_nu_ll(nbr_connections_ll)
 
 #ifdef __use_REAL
   real :: x_vertices(nbr_vertices)
@@ -131,6 +133,51 @@ program test_def_grid
 #endif
   call test ( grid_id /= -99 )
 
+  ! uniform unstructured lonlat grid
+
+  !  1-------2
+  !  |       |
+  !  |   1   |
+  !  |       |
+  !  3-------4
+  !  |       |
+  !  |   2   |
+  !  |       |
+  !  5-------6
+
+  x_vertices(1) = -0.5; y_vertices(1) =  1.0
+  x_vertices(2) =  0.5; y_vertices(2) =  1.0
+  x_vertices(3) = -0.5; y_vertices(3) =  0.0
+  x_vertices(4) =  0.5; y_vertices(4) =  0.0
+  x_vertices(5) = -0.5; y_vertices(5) = -1.0
+  x_vertices(6) =  0.5; y_vertices(6) = -1.0
+
+  cell_to_vertex(1,1) = 1
+  cell_to_vertex(2,1) = 3
+  cell_to_vertex(3,1) = 4
+  cell_to_vertex(4,1) = 2
+  cell_to_vertex(1,2) = 3
+  cell_to_vertex(2,2) = 5
+  cell_to_vertex(3,2) = 6
+  cell_to_vertex(4,2) = 4
+
+  grid_id = -99
+
+  call yac_fdef_grid ( 'grid1_ll',            &
+                       nbr_vertices,          &
+                       nbr_cells,             &
+                       nbr_vertices_per_cell, &
+                       x_vertices,            &
+                       y_vertices,            &
+                       cell_to_vertex,        &
+                       grid_id,               &
+                       .true. )
+
+#ifdef VERBOSE
+  print *, ' def_grid returned grid_id ', grid_id
+#endif
+  call test ( grid_id /= -99 )
+
   ! non-uniform unstructured grid
 
   !      1
@@ -169,6 +216,53 @@ program test_def_grid
                        y_vertices,               &
                        cell_to_vertex_nu,        &
                        grid_id )
+
+#ifdef VERBOSE
+  print *, ' def_grid returned grid_id ', grid_id
+#endif
+  call test ( grid_id /= -99 )
+
+  ! non-uniform unstructured lonlat grid
+
+  !  1-------2
+  !  |       |
+  !  |   1   |
+  !  |       |
+  !  3-------4
+  !  |       |
+  !  |   2   |
+  !  |       |
+  !  5-------6
+
+  x_vertices(1) = -0.5; y_vertices(1) =  1.0
+  x_vertices(2) =  0.5; y_vertices(2) =  1.0
+  x_vertices(3) = -0.5; y_vertices(3) =  0.0
+  x_vertices(4) =  0.5; y_vertices(4) =  0.0
+  x_vertices(5) = -0.5; y_vertices(5) = -1.0
+  x_vertices(6) =  0.5; y_vertices(6) = -1.0
+
+  cell_to_vertex_nu_ll(1) = 1
+  cell_to_vertex_nu_ll(2) = 3
+  cell_to_vertex_nu_ll(3) = 4
+  cell_to_vertex_nu_ll(4) = 2
+  cell_to_vertex_nu_ll(5) = 3
+  cell_to_vertex_nu_ll(6) = 5
+  cell_to_vertex_nu_ll(7) = 6
+  cell_to_vertex_nu_ll(8) = 4
+
+  nbr_vertices_per_cell_nu(1) = 4
+  nbr_vertices_per_cell_nu(2) = 4
+
+  call yac_fdef_grid ( 'grid2_ll',               &
+                       nbr_vertices,             &
+                       nbr_cells,                &
+                       nbr_connections_ll,       &
+                       nbr_vertices_per_cell_nu, &
+                       x_vertices,               &
+                       y_vertices,               &
+                       cell_to_vertex_nu_ll,     &
+                       grid_id,                  &
+                       .true. )
 
 #ifdef VERBOSE
   print *, ' def_grid returned grid_id ', grid_id

@@ -537,18 +537,20 @@ module mo_yac_finterface
                                                 x_vertices,            &
                                                 y_vertices,            &
                                                 cell_to_vertex,        &
-                                                grid_id)
+                                                grid_id,               &
+                                                use_ll_edges)
 
-       character(len=*), intent(in) :: grid_name                        !< [IN]  grid name
-       integer, intent(in)          :: nbr_vertices                     !< [IN]  number of vertices
-       integer, intent(in)          :: nbr_cells                        !< [IN]  number of cells
-       integer, intent(in)          :: nbr_connections                  !< [IN]  total size of cell_to_vertex
-       integer, intent(in)          :: nbr_vertices_per_cell(nbr_cells) !< [IN]  number of vertices for each cell
-       real, intent(in)             :: x_vertices(nbr_vertices)         !< [IN]  longitudes of vertices
-       real, intent(in)             :: y_vertices(nbr_vertices)         !< [IN]  latitudes of vertices
-       integer, intent(in)          :: cell_to_vertex(nbr_connections)  !< [IN] connectivity between vertices and cells\n
-                                                                        !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
-       integer, intent(out)         :: grid_id                          !< [OUT] grid ID
+       character(len=*), intent(in)  :: grid_name                        !< [IN]  grid name
+       integer, intent(in)           :: nbr_vertices                     !< [IN]  number of vertices
+       integer, intent(in)           :: nbr_cells                        !< [IN]  number of cells
+       integer, intent(in)           :: nbr_connections                  !< [IN]  total size of cell_to_vertex
+       integer, intent(in)           :: nbr_vertices_per_cell(nbr_cells) !< [IN]  number of vertices for each cell
+       real, intent(in)              :: x_vertices(nbr_vertices)         !< [IN]  longitudes of vertices
+       real, intent(in)              :: y_vertices(nbr_vertices)         !< [IN]  latitudes of vertices
+       integer, intent(in)           :: cell_to_vertex(nbr_connections)  !< [IN] connectivity between vertices and cells\n
+                                                                         !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
+       integer, intent(out)          :: grid_id                          !< [OUT] grid ID
+       logical, optional, intent(in) :: use_ll_edges                     !< [IN]  use lon lat edges
 
      end subroutine yac_fdef_grid_nonuniform_real
 
@@ -560,18 +562,20 @@ module mo_yac_finterface
                                                 x_vertices,            &
                                                 y_vertices,            &
                                                 cell_to_vertex,        &
-                                                grid_id)
+                                                grid_id,               &
+                                                use_ll_edges)
 
-       character(len=*), intent(in) :: grid_name                        !< [IN]  grid name
-       integer, intent(in)          :: nbr_vertices                     !< [IN]  number of vertices
-       integer, intent(in)          :: nbr_cells                        !< [IN]  number of cells
-       integer, intent(in)          :: nbr_connections                  !< [IN]  total size of cell_to_vertex
-       integer, intent(in)          :: nbr_vertices_per_cell(nbr_cells) !< [IN]  number of vertices for each cell
-       double precision, intent(in) :: x_vertices(nbr_vertices)         !< [IN]  longitudes of vertices
-       double precision, intent(in) :: y_vertices(nbr_vertices)         !< [IN]  latitudes of vertices
-       integer, intent(in)          :: cell_to_vertex(nbr_connections)  !< [IN] connectivity between vertices and cells\n
-                                                                        !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
-       integer, intent(out)         :: grid_id                          !< [OUT] grid ID
+       character(len=*), intent(in)  :: grid_name                        !< [IN]  grid name
+       integer, intent(in)           :: nbr_vertices                     !< [IN]  number of vertices
+       integer, intent(in)           :: nbr_cells                        !< [IN]  number of cells
+       integer, intent(in)           :: nbr_connections                  !< [IN]  total size of cell_to_vertex
+       integer, intent(in)           :: nbr_vertices_per_cell(nbr_cells) !< [IN]  number of vertices for each cell
+       double precision, intent(in)  :: x_vertices(nbr_vertices)         !< [IN]  longitudes of vertices
+       double precision, intent(in)  :: y_vertices(nbr_vertices)         !< [IN]  latitudes of vertices
+       integer, intent(in)           :: cell_to_vertex(nbr_connections)  !< [IN] connectivity between vertices and cells\n
+                                                                         !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
+       integer, intent(out)          :: grid_id                          !< [OUT] grid ID
+       logical, optional, intent(in) :: use_ll_edges                     !< [IN]  use lon lat edges
 
      end subroutine yac_fdef_grid_nonuniform_dble
 
@@ -582,18 +586,20 @@ module mo_yac_finterface
                                               x_vertices,            &
                                               y_vertices,            &
                                               cell_to_vertex,        &
-                                              grid_id)
+                                              grid_id,               &
+                                              use_ll_edges)
 
-       character(len=*), intent(in) :: grid_name                          !< [IN]  grid name
-       integer, intent(in)          :: nbr_vertices                       !< [IN]  number of vertices
-       integer, intent(in)          :: nbr_cells                          !< [IN]  number of cells
-       integer, intent(in)          :: nbr_vertices_per_cell              !< [IN]  number of vertices for each cell
-       real, intent(in)             :: x_vertices(nbr_vertices)           !< [IN]  longitudes of vertices
-       real, intent(in)             :: y_vertices(nbr_vertices)           !< [IN]  latitudes of vertices
-       integer, intent(in)          :: cell_to_vertex( &
-                                         nbr_vertices_per_cell,nbr_cells) !< [IN] connectivity between vertices and cells\n
-                                                                          !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
-       integer, intent(out)         :: grid_id                            !< [OUT] grid ID
+       character(len=*), intent(in)  :: grid_name                          !< [IN]  grid name
+       integer, intent(in)           :: nbr_vertices                       !< [IN]  number of vertices
+       integer, intent(in)           :: nbr_cells                          !< [IN]  number of cells
+       integer, intent(in)           :: nbr_vertices_per_cell              !< [IN]  number of vertices for each cell
+       real, intent(in)              :: x_vertices(nbr_vertices)           !< [IN]  longitudes of vertices
+       real, intent(in)              :: y_vertices(nbr_vertices)           !< [IN]  latitudes of vertices
+       integer, intent(in)           :: cell_to_vertex( &
+                                          nbr_vertices_per_cell,nbr_cells) !< [IN] connectivity between vertices and cells\n
+                                                                           !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
+       integer, intent(out)          :: grid_id                            !< [OUT] grid ID
+       logical, optional, intent(in) :: use_ll_edges                       !< [IN]  use lon lat edges
 
      end subroutine yac_fdef_grid_unstruct_real
 
@@ -604,18 +610,20 @@ module mo_yac_finterface
                                               x_vertices,            &
                                               y_vertices,            &
                                               cell_to_vertex,        &
-                                              grid_id)
+                                              grid_id,               &
+                                              use_ll_edges)
 
-       character(len=*), intent(in) :: grid_name                          !< [IN]  grid name
-       integer, intent(in)          :: nbr_vertices                       !< [IN]  number of vertices
-       integer, intent(in)          :: nbr_cells                          !< [IN]  number of cells
-       integer, intent(in)          :: nbr_vertices_per_cell              !< [IN]  number of vertices for each cell
-       double precision, intent(in) :: x_vertices(nbr_vertices)           !< [IN]  longitudes of vertices
-       double precision, intent(in) :: y_vertices(nbr_vertices)           !< [IN]  latitudes of vertices
-       integer, intent(in)          :: cell_to_vertex( &
-                                         nbr_vertices_per_cell,nbr_cells) !< [IN] connectivity between vertices and cells\n
-                                                                          !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
-       integer, intent(out)         :: grid_id                            !< [OUT] grid ID
+       character(len=*), intent(in)  :: grid_name                          !< [IN]  grid name
+       integer, intent(in)           :: nbr_vertices                       !< [IN]  number of vertices
+       integer, intent(in)           :: nbr_cells                          !< [IN]  number of cells
+       integer, intent(in)           :: nbr_vertices_per_cell              !< [IN]  number of vertices for each cell
+       double precision, intent(in)  :: x_vertices(nbr_vertices)           !< [IN]  longitudes of vertices
+       double precision, intent(in)  :: y_vertices(nbr_vertices)           !< [IN]  latitudes of vertices
+       integer, intent(in)           :: cell_to_vertex( &
+                                          nbr_vertices_per_cell,nbr_cells) !< [IN] connectivity between vertices and cells\n
+                                                                           !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
+       integer, intent(out)          :: grid_id                            !< [OUT] grid ID
+       logical, optional, intent(in) :: use_ll_edges                       !< [IN]  use lon lat edges
 
      end subroutine yac_fdef_grid_unstruct_dble
 

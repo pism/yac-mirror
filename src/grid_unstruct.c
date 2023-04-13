@@ -200,3 +200,58 @@ struct basic_grid_data yac_generate_basic_grid_data_unstruct_deg(
       nbr_vertices, nbr_cells, num_vertices_per_cell_,
       x_vertices, y_vertices, cell_to_vertex_, LLtoXYZ_deg);
 }
+
+struct basic_grid_data yac_generate_basic_grid_data_unstruct_ll_(
+  size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell_,
+  double *x_vertices, double *y_vertices, int *cell_to_vertex_,
+  void (*LLtoXYZ_ptr)(double, double, double[])) {
+
+  struct basic_grid_data grid_data =
+    yac_generate_basic_grid_data_unstruct_(
+      nbr_vertices, nbr_cells, num_vertices_per_cell_,
+      x_vertices, y_vertices, cell_to_vertex_, LLtoXYZ_ptr);
+
+  for (size_t i = 0; i < grid_data.num_edges; ++i) {
+    int is_lon_edge =
+      (fabs(x_vertices[grid_data.edge_to_vertex[i][0]] -
+            x_vertices[grid_data.edge_to_vertex[i][1]]) < yac_angle_tol) ||
+      ((fabs(fabs(y_vertices[grid_data.edge_to_vertex[i][0]]) -
+             M_PI_2) < yac_angle_tol) ^
+       (fabs(fabs(y_vertices[grid_data.edge_to_vertex[i][1]]) -
+             M_PI_2) < yac_angle_tol));
+    int is_lat_edge =
+      fabs(y_vertices[grid_data.edge_to_vertex[i][0]] -
+           y_vertices[grid_data.edge_to_vertex[i][1]]) < yac_angle_tol;
+    YAC_ASSERT_F(
+      is_lon_edge ^ is_lat_edge,
+      "ERROR(yac_generate_basic_grid_data_unstruct_ll): "
+      "edge is neither lon nor lat ((%lf,%lf),(%lf,%lf))",
+      x_vertices[grid_data.edge_to_vertex[i][0]],
+      y_vertices[grid_data.edge_to_vertex[i][0]],
+      x_vertices[grid_data.edge_to_vertex[i][1]],
+      y_vertices[grid_data.edge_to_vertex[i][1]]);
+    grid_data.edge_type[i] = (is_lon_edge)?LON_CIRCLE_EDGE:LAT_CIRCLE_EDGE;
+  }
+
+  return grid_data;
+}
+
+struct basic_grid_data yac_generate_basic_grid_data_unstruct_ll(
+  size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell_,
+  double *x_vertices, double *y_vertices, int *cell_to_vertex_) {
+
+  return
+    yac_generate_basic_grid_data_unstruct_ll_(
+      nbr_vertices, nbr_cells, num_vertices_per_cell_,
+      x_vertices, y_vertices, cell_to_vertex_, LLtoXYZ);
+}
+
+struct basic_grid_data yac_generate_basic_grid_data_unstruct_ll_deg(
+  size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell_,
+  double *x_vertices, double *y_vertices, int *cell_to_vertex_) {
+
+  return
+    yac_generate_basic_grid_data_unstruct_ll_(
+      nbr_vertices, nbr_cells, num_vertices_per_cell_,
+      x_vertices, y_vertices, cell_to_vertex_, LLtoXYZ_deg);
+}

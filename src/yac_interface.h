@@ -642,6 +642,29 @@ void yac_cread_config_json(const char * json_file);
 
 /* -------------------------------------------------------------------------------- */
 
+/** Definition of an unstructured grid
+
+     @param[in]  grid_name             name of the grid
+     @param[in]  nbr_vertices          number of vertices
+     @param[in]  nbr_cells             number of cells
+     @param[in]  num_vertices_per_cell array containing the number of vertices for each cell
+     @param[in]  x_vertices            array of vertex longitudes
+     @param[in]  y_vertices            array of vertex latitudes
+     @param[in]  cell_to_vertex        connectivity of vertices belonging to cells\n
+                                       (the vertex indices per cell have to be in clockwise or counterclockwise ordering)
+     @param[out] grid_id               id of generated grid
+*/
+     void yac_cdef_grid_unstruct_ll ( const char * grid_name,
+                                      int nbr_vertices,
+                                      int nbr_cells,
+                                      int *num_vertices_per_cell,
+                                      double *x_vertices,
+                                      double *y_vertices,
+                                      int *cell_to_vertex,
+                                      int *grid_id);
+
+/* -------------------------------------------------------------------------------- */
+
 /** Set global ids for a grid
 
      @param[in] global_index array of global indices
