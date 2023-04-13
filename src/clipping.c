@@ -1646,23 +1646,56 @@ void yac_correct_weights ( size_t nSourceCells, double * weight ) {
 static int get_cell_points_ordering(struct grid_cell cell) {
 
   YAC_ASSERT(
-    cell.num_corners > 1, "ERROR(get_cell_points_ordering): invalid cell")
+    cell.num_corners > 2, "ERROR(get_cell_points_ordering): invalid cell")
 
-  double cell_direction = 0.0;
-  for (size_t i = 0, j = cell.num_corners-1, k = cell.num_corners-2;
-       i < cell.num_corners; ++i) {
-    if (points_are_identically(
-          cell.coordinates_xyz[i],
-          cell.coordinates_xyz[j])) continue;
-    cell_direction +=
-        get_edge_direction(
-          cell.coordinates_xyz[k], cell.coordinates_xyz[i],
-          cell.coordinates_xyz[j]);
-    k = j;
-    j = i;
+  double edge_norm_vectors[cell.num_corners][3];
+  double vertices[cell.num_corners][3];
+  size_t num_corners = 0;
+
+  for (size_t i = 0, j = cell.num_corners - 1; i < cell.num_corners; i++) {
+    if (!points_are_identically(
+           cell.coordinates_xyz[j], cell.coordinates_xyz[i])) {
+      crossproduct_d(
+        cell.coordinates_xyz[j], cell.coordinates_xyz[i],
+        edge_norm_vectors[num_corners]);
+      normalise_vector(edge_norm_vectors[num_corners]);
+      vertices[num_corners][0] = cell.coordinates_xyz[i][0];
+      vertices[num_corners][1] = cell.coordinates_xyz[i][1];
+      vertices[num_corners][2] = cell.coordinates_xyz[i][2];
+      ++num_corners;
+      j = i;
+    }
   }
 
-  return (cell_direction < 0.0) - (cell_direction > 0.0);
+  struct sin_cos_angle angle_sum = SIN_COS_ZERO;
+  int cell_direction = 0;
+  int valid_angles_count = 0;
+
+  for (size_t i = 0, j = num_corners - 1; i < num_corners; j = i++) {
+
+    struct sin_cos_angle edge_angle =
+      get_vector_angle_2(edge_norm_vectors[j], edge_norm_vectors[i]);
+
+    // if both edges are on the same plane
+    if ((edge_angle.cos > 0.0) && (edge_angle.sin < yac_angle_tol))
+      continue;
+
+    valid_angles_count++;
+
+    double edge_direction =
+      edge_norm_vectors[j][0] * vertices[i][0] +
+      edge_norm_vectors[j][1] * vertices[i][1] +
+      edge_norm_vectors[j][2] * vertices[i][2];
+
+    struct sin_cos_angle temp = angle_sum;
+    if (edge_direction < 0.0)
+      cell_direction -= sub_angles(temp, edge_angle, &angle_sum);
+    else
+      cell_direction += sum_angles(temp, edge_angle, &angle_sum);
+  }
+
+  if (valid_angles_count == 0) return 0;
+  return (cell_direction >= 0)?1:-1;
 }
 
 static void init_point_list(struct point_list * list) {
