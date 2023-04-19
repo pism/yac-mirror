@@ -42,9 +42,6 @@
  * NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-#define _GNU_SOURCE
-#include <fenv.h>
-
 #include <mpi.h>
 
 #include <stdlib.h>
@@ -54,6 +51,7 @@
 #include "tests.h"
 #include "test_common.h"
 #include "yac_interface.h"
+#include "feenableexcept.h"
 
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
