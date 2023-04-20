@@ -64,16 +64,14 @@ http://graphviz.sourcearchive.com/documentation/2.16/gvrender__pango_8c-source.h
 #define __USE_GNU
 #endif
 /* END quote */
-#endif // LINUX
+#endif // !__APPLE__
 
 #include <fenv.h>
 
-#define DEFINED_PPC      (defined(__PPC64__) || defined(__ppc64__) || defined(_ARCH_PPC64))
-#define DEFINED_INTEL    (defined(__x86_64__) || defined(_M_X64) || defined(i386) || defined(__i386__) || defined(__i386) || defined(_M_IX86))
-#define DEFINED_ARM      (defined(__arm) || defined(__arm64) || defined(__aarch64__))
-
 #ifdef __APPLE__
-#if DEFINED_PPC
+
+// PPC
+#if (defined(__PPC64__) || defined(__ppc64__) || defined(_ARCH_PPC64))
 
 #define FE_EXCEPT_SHIFT 22  // shift flags right to get masks
 #define FM_ALL_EXCEPT    FE_ALL_EXCEPT >> FE_EXCEPT_SHIFT
@@ -92,7 +90,8 @@ feenableexcept (unsigned int excepts)
   return ( fesetenv (&fenv) ? -1 : old_excepts );
 }
 
-#elif DEFINED_INTEL
+// INTEL
+#elif (defined(__x86_64__) || defined(_M_X64) || defined(i386) || defined(__i386__) || defined(__i386) || defined(_M_IX86))
 
 static int
 feenableexcept (unsigned int excepts)
@@ -111,7 +110,8 @@ feenableexcept (unsigned int excepts)
   return ( fesetenv (&fenv) ? -1 : old_excepts );
 }
 
-#elif DEFINED_ARM
+// ARM
+#elif (defined(__arm) || defined(__arm64) || defined(__aarch64__))
 
 #define FE_EXCEPT_SHIFT 8
 
