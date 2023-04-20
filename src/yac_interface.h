@@ -642,7 +642,7 @@ void yac_cread_config_json(const char * json_file);
 
 /* -------------------------------------------------------------------------------- */
 
-/** Definition of an unstructured grid
+/** Definition of an unstructured grid with lon-lat edges
 
      @param[in]  grid_name             name of the grid
      @param[in]  nbr_vertices          number of vertices
@@ -653,6 +653,9 @@ void yac_cread_config_json(const char * json_file);
      @param[in]  cell_to_vertex        connectivity of vertices belonging to cells\n
                                        (the vertex indices per cell have to be in clockwise or counterclockwise ordering)
      @param[out] grid_id               id of generated grid
+     @remark YAC will check all edges of the grid and determine whether they are on
+             circles of longitudes (same x coordinate) or latitudes (same y coordinate).
+             An edge that does not fullfill this condition will cause an error.
 */
      void yac_cdef_grid_unstruct_ll ( const char * grid_name,
                                       int nbr_vertices,
