@@ -193,6 +193,14 @@ cdef extern from "yac_interface.h":
                                 double *y_vertices,
                                 int *cell_to_vertex,
                                 int *grid_id)
+  void yac_cdef_grid_unstruct_ll ( const char * grid_name,
+                                   int nbr_vertices,
+                                   int nbr_cells,
+                                   int *num_vertices_per_cell,
+                                   double *x_vertices,
+                                   double *y_vertices,
+                                   int *cell_to_vertex,
+                                   int *grid_id)
   void yac_cdef_points_unstruct ( const int grid_id,
                                   const int nbr_points,
                                   const int location,
@@ -765,6 +773,39 @@ class UnstructuredGrid(Grid):
                                &num_vertices_per_cell_view[0],
                                &x_vertices_view[0], &y_vertices_view[0],
                                &cell_to_vertex_view[0], &grid_id)
+        super().__init__(grid_id)
+
+    def def_points(self, location : Location,
+                   x_points, y_points):
+        """
+        @see yac_cdef_points_unstruct
+        """
+        cdef int points_id
+        cdef double[::1] x_points_view = np.ascontiguousarray(x_points, dtype=np.double)
+        cdef double[::1] y_points_view = np.ascontiguousarray(y_points, dtype=np.double)
+        yac_cdef_points_unstruct(self.grid_id, len(x_points_view), location.value,
+                                 &x_points_view[0], &y_points_view[0], &points_id)
+        return Points(points_id)
+
+class UnstructuredGridLL(Grid):
+    """
+    An unstuctured 2d lon-lat Grid
+    """
+    def __init__(self, grid_name : str, num_vertices_per_cell,
+                 x_vertices, y_vertices, cell_to_vertex):
+        """
+        @see yac_cdef_grid_unstruct_ll
+        """
+        cdef int grid_id
+        cdef int[::1] num_vertices_per_cell_view = np.ascontiguousarray(num_vertices_per_cell, dtype=np.intc)
+        cdef double[::1] x_vertices_view = np.ascontiguousarray(x_vertices, dtype=np.double)
+        cdef double[::1] y_vertices_view = np.ascontiguousarray(y_vertices, dtype=np.double)
+        cdef int[::1] cell_to_vertex_view = np.ascontiguousarray(cell_to_vertex, dtype=np.intc)
+        yac_cdef_grid_unstruct_ll(grid_name.encode(), len(x_vertices_view),
+                                  len(num_vertices_per_cell_view),
+                                  &num_vertices_per_cell_view[0],
+                                  &x_vertices_view[0], &y_vertices_view[0],
+                                  &cell_to_vertex_view[0], &grid_id)
         super().__init__(grid_id)
 
     def def_points(self, location : Location,
