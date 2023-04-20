@@ -1140,7 +1140,8 @@ end subroutine yac_fdef_points_unstruct_dble
 
 ! ------------------------- def_grid -------------------------------
 
-!>
+!> Definition of a non-uniform unstructured grid (cells have
+!! varying numbers of vertices)
 !! @param[in]  grid_name             grid name
 !! @param[in]  nbr_vertices          number of vertices
 !! @param[in]  nbr_cells             number of cells
@@ -1153,6 +1154,11 @@ end subroutine yac_fdef_points_unstruct_dble
 !!                                   in clockwise or counterclockwise ordering)
 !! @param[out] grid_id               grid identifier
 !! @param[in]  use_ll_edges          use lonlat edges
+!!
+!! @remark If (use_ll_edges == .TRUE.) YAC will check all edges of the grid
+!!         and determine whether they are on circles of longitudes
+!!         (same x coordinate) or latitudes (same y coordinate). An edge that
+!!         does not fullfill this condition will cause an error.
 subroutine yac_fdef_grid_nonuniform_real ( grid_name,             &
                                            nbr_vertices,          &
                                            nbr_cells,             &
@@ -1202,7 +1208,8 @@ subroutine yac_fdef_grid_nonuniform_real ( grid_name,             &
 
 end subroutine yac_fdef_grid_nonuniform_real
 
-!>
+!> Definition of a non-uniform unstructured grid (cells have
+!! varying numbers of vertices)
 !! @param[in]  grid_name             grid name
 !! @param[in]  nbr_vertices          number of vertices
 !! @param[in]  nbr_cells             number of cells
@@ -1215,6 +1222,11 @@ end subroutine yac_fdef_grid_nonuniform_real
 !!                                   clockwise or counterclockwise ordering)
 !! @param[out] grid_id               grid identifier
 !! @param[in]  use_ll_edges          use lonlat edges
+!!
+!! @remark If (use_ll_edges == .TRUE.) YAC will check all edges of the grid
+!!         and determine whether they are on circles of longitudes
+!!         (same x coordinate) or latitudes (same y coordinate). An edge that
+!!         does not fullfill this condition will cause an error.
 subroutine yac_fdef_grid_nonuniform_dble ( grid_name,             &
                                            nbr_vertices,          &
                                            nbr_cells,             &
@@ -1336,7 +1348,8 @@ subroutine yac_fdef_grid_nonuniform_dble ( grid_name,             &
 
 end subroutine yac_fdef_grid_nonuniform_dble
 
-!>
+!> Definition of a uniform unstructured grid (all cells have the
+!! number of vertices)
 !! @param[in]  grid_name                grid name
 !! @param[in]  nbr_vertices             number of vertices
 !! @param[in]  nbr_cells                number of cells
@@ -1348,6 +1361,11 @@ end subroutine yac_fdef_grid_nonuniform_dble
 !!                                      in clockwise or counterclockwise ordering)
 !! @param[out] grid_id                  grid identifier
 !! @param[in]  use_ll_edges             use lonlat edges
+!!
+!! @remark If (use_ll_edges == .TRUE.) YAC will check all edges of the grid
+!!         and determine whether they are on circles of longitudes
+!!         (same x coordinate) or latitudes (same y coordinate). An edge that
+!!         does not fullfill this condition will cause an error.
 subroutine yac_fdef_grid_unstruct_real ( grid_name,                &
                                          nbr_vertices,             &
                                          nbr_cells,                &
@@ -1394,7 +1412,8 @@ subroutine yac_fdef_grid_unstruct_real ( grid_name,                &
 
 end subroutine yac_fdef_grid_unstruct_real
 
-!>
+!> Definition of a uniform unstructured grid (all cells have the
+!! number of vertices)
 !! @param[in]  grid_name                grid name
 !! @param[in]  nbr_vertices             number of vertices
 !! @param[in]  nbr_cells                number of cells
@@ -1406,6 +1425,11 @@ end subroutine yac_fdef_grid_unstruct_real
 !!                                      in clockwise or counterclockwise ordering)
 !! @param[out] grid_id                  grid identifier
 !! @param[in]  use_ll_edges             use lonlat edges
+!!
+!! @remark If (use_ll_edges == .TRUE.) YAC will check all edges of the grid
+!!         and determine whether they are on circles of longitudes
+!!         (same x coordinate) or latitudes (same y coordinate). An edge that
+!!         does not fullfill this condition will cause an error.
 subroutine yac_fdef_grid_unstruct_dble ( grid_name,                &
                                          nbr_vertices,             &
                                          nbr_cells,                &
@@ -1528,6 +1552,13 @@ subroutine yac_fdef_grid_unstruct_dble ( grid_name,                &
 
 end subroutine yac_fdef_grid_unstruct_dble
 
+!> Definition of a 2d curvilinear grid
+!! @param[in]  grid_name       grid name
+!! @param[in]  nbr_vertices    number of cells in each dimension
+!! @param[in]  cyclic          cyclic behavior of cells in each dimension
+!! @param[in]  x_vertices_real longitudes of vertices
+!! @param[in]  y_vertices_real latitudes of vertices
+!! @param[out] grid_id         grid identifier
 subroutine yac_fdef_grid_curve2d_real ( grid_name,       &
                                         nbr_vertices,    &
                                         cyclic,          &
@@ -1539,16 +1570,14 @@ subroutine yac_fdef_grid_curve2d_real ( grid_name,       &
 
   implicit none
 
-  character(len=*), intent(in) :: grid_name          !< [IN]  grid name
-  integer, intent(in)  :: nbr_vertices(2)            !< [IN]  number of cells in each dimension
-  integer, intent(in)  :: cyclic(2)                  !< [IN]  cyclic behavior of cells in each dimension
-
+  character(len=*), intent(in) :: grid_name
+  integer, intent(in)  :: nbr_vertices(2)
+  integer, intent(in)  :: cyclic(2)
   real, intent(in)     :: &
-    x_vertices_real(nbr_vertices(1),nbr_vertices(2)) !< [IN]  longitudes of vertices
+    x_vertices_real(nbr_vertices(1),nbr_vertices(2))
   real, intent(in)     :: &
-    y_vertices_real(nbr_vertices(1),nbr_vertices(2)) !< [IN]  latitudes of vertices
-
-  integer, intent(out) :: grid_id                    !< [OUT] grid identifier
+    y_vertices_real(nbr_vertices(1),nbr_vertices(2))
+  integer, intent(out) :: grid_id
 
   double precision     ::  x_vertices(nbr_vertices(1),nbr_vertices(2))
   double precision     ::  y_vertices(nbr_vertices(1),nbr_vertices(2))
@@ -1565,6 +1594,13 @@ subroutine yac_fdef_grid_curve2d_real ( grid_name,       &
 
 end subroutine yac_fdef_grid_curve2d_real
 
+!> Definition of a 2d curvilinear grid
+!! @param[in]  grid_name    grid name
+!! @param[in]  nbr_vertices number of cells in each dimension
+!! @param[in]  cyclic       cyclic behavior of cells in each dimension
+!! @param[in]  x_vertices   longitudes of vertices
+!! @param[in]  y_vertices   latitudes of vertices
+!! @param[out] grid_id      grid identifier
 subroutine yac_fdef_grid_curve2d_dble ( grid_name,    &
                                         nbr_vertices, &
                                         cyclic,       &
@@ -1600,16 +1636,14 @@ subroutine yac_fdef_grid_curve2d_dble ( grid_name,    &
 
   end interface
 
-  character(len=*), intent(in) :: grid_name                   !< [IN]  grid name
-  integer, intent(in)          :: nbr_vertices(2)             !< [IN]  number of cells in each dimension
-  integer, intent(in)          :: cyclic(2)                   !< [IN]  cyclic behavior of cells in each dimension
-
+  character(len=*), intent(in) :: grid_name
+  integer, intent(in)          :: nbr_vertices(2)
+  integer, intent(in)          :: cyclic(2)
   double precision, intent(in) :: &
-    x_vertices(nbr_vertices(1),nbr_vertices(2))               !< [IN]  longitudes of vertices
+    x_vertices(nbr_vertices(1),nbr_vertices(2))
   double precision, intent(in) :: &
-    y_vertices(nbr_vertices(1),nbr_vertices(2))               !< [IN]  latitudes of vertices
-
-  integer, intent(out)         :: grid_id                     !< [OUT] grid identifier
+    y_vertices(nbr_vertices(1),nbr_vertices(2))
+  integer, intent(out)         :: grid_id
 
   call yac_cdef_grid_curve2d_c ( TRIM(grid_name) // c_null_char, &
                                  nbr_vertices,                   &
@@ -1620,6 +1654,13 @@ subroutine yac_fdef_grid_curve2d_dble ( grid_name,    &
 
 end subroutine yac_fdef_grid_curve2d_dble
 
+!> Definition of a 2d regular grid
+!! @param[in]  grid_name       grid name
+!! @param[in]  nbr_vertices    number of cells in each dimension
+!! @param[in]  cyclic          cyclic behavior of cells in each dimension
+!! @param[in]  x_vertices_real longitudes of vertices
+!! @param[in]  y_vertices_real latitudes of vertices
+!! @param[out] grid_id         grid identifier
 subroutine yac_fdef_grid_reg2d_real ( grid_name,       &
                                       nbr_vertices,    &
                                       cyclic,          &
@@ -1631,14 +1672,12 @@ subroutine yac_fdef_grid_reg2d_real ( grid_name,       &
 
   implicit none
 
-  character(len=*), intent(in) :: grid_name                !< [IN]  grid name
-  integer, intent(in)  :: nbr_vertices(2)                  !< [IN]  number of cells in each dimension
-  integer, intent(in)  :: cyclic(2)                        !< [IN]  cyclic behavior of cells in each dimension
-
-  real, intent(in)     :: x_vertices_real(nbr_vertices(1)) !< [IN]  longitudes of vertices
-  real, intent(in)     :: y_vertices_real(nbr_vertices(2)) !< [IN]  latitudes of vertices
-
-  integer, intent(out) :: grid_id                          !< [OUT] grid identifier
+  character(len=*), intent(in) :: grid_name
+  integer, intent(in)  :: nbr_vertices(2)
+  integer, intent(in)  :: cyclic(2)
+  real, intent(in)     :: x_vertices_real(nbr_vertices(1))
+  real, intent(in)     :: y_vertices_real(nbr_vertices(2))
+  integer, intent(out) :: grid_id
 
   double precision     ::  x_vertices(nbr_vertices(1))
   double precision     ::  y_vertices(nbr_vertices(2))
@@ -1655,6 +1694,13 @@ subroutine yac_fdef_grid_reg2d_real ( grid_name,       &
 
 end subroutine yac_fdef_grid_reg2d_real
 
+!> Definition of a 2d regular grid
+!! @param[in]  grid_name    grid name
+!! @param[in]  nbr_vertices number of cells in each dimension
+!! @param[in]  cyclic       cyclic behavior of cells in each dimension
+!! @param[in]  x_vertices   longitudes of vertices
+!! @param[in]  y_vertices   latitudes of vertices
+!! @param[out] grid_id      grid identifier
 subroutine yac_fdef_grid_reg2d_dble ( grid_name,    &
                                       nbr_vertices, &
                                       cyclic,       &
@@ -1690,14 +1736,12 @@ subroutine yac_fdef_grid_reg2d_dble ( grid_name,    &
 
   end interface
 
-  character(len=*), intent(in) :: grid_name                   !< [IN]  grid name
-  integer, intent(in)          :: nbr_vertices(2)             !< [IN]  number of cells in each dimension
-  integer, intent(in)          :: cyclic(2)                   !< [IN]  cyclic behavior of cells in each dimension
-
-  double precision, intent(in) :: x_vertices(nbr_vertices(1)) !< [IN]  longitudes of vertices
-  double precision, intent(in) :: y_vertices(nbr_vertices(2)) !< [IN]  latitudes of vertices
-
-  integer, intent(out)         :: grid_id                     !< [OUT] grid identifier
+  character(len=*), intent(in) :: grid_name
+  integer, intent(in)          :: nbr_vertices(2)
+  integer, intent(in)          :: cyclic(2)
+  double precision, intent(in) :: x_vertices(nbr_vertices(1))
+  double precision, intent(in) :: y_vertices(nbr_vertices(2))
+  integer, intent(out)         :: grid_id
 
   call yac_cdef_grid_reg2d_c ( TRIM(grid_name) // c_null_char, &
                                nbr_vertices,                   &
