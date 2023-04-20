@@ -68,8 +68,9 @@ http://graphviz.sourcearchive.com/documentation/2.16/gvrender__pango_8c-source.h
 
 #include <fenv.h>
 
-#define DEFINED_PPC      (defined(__ppc__) || defined(__ppc64__))
-#define DEFINED_INTEL    (defined(__i386__) || defined(__x86_64__))
+#define DEFINED_PPC      (defined(__PPC64__) || defined(__ppc64__) || defined(_ARCH_PPC64))
+#define DEFINED_INTEL    (defined(__x86_64__) || defined(_M_X64) || defined(i386) || defined(__i386__) || defined(__i386) || defined(_M_IX86))
+#define DEFINED_ARM      (defined(__arm) || defined(__arm64) || defined(__aarch64__))
 
 #ifdef __APPLE__
 #if DEFINED_PPC
@@ -110,5 +111,26 @@ feenableexcept (unsigned int excepts)
   return ( fesetenv (&fenv) ? -1 : old_excepts );
 }
 
-#endif  // PPC or INTEL enabling
+#elif DEFINED_ARM
+
+#define FE_EXCEPT_SHIFT 8
+
+static int
+feenableexcept (unsigned int excepts)
+{
+  static fenv_t fenv;
+  if ( fegetenv (&fenv) ) return -1;
+  unsigned int old_excepts = ((fenv.__fpcr) >> FE_EXCEPT_SHIFT) & FE_ALL_EXCEPT;
+
+  unsigned int new_excepts = excepts & FE_ALL_EXCEPT;
+  fenv.__fpcr |= new_excepts << FE_EXCEPT_SHIFT;
+
+  return ( fesetenv (&fenv) ? -1 : old_excepts );
+}
+
+#else
+
+#error "feenableexcept.h: unknown hardware architecture"
+
+#endif  // PPC, INTEL, or ARM enabling
 #endif  // __APPLE__
