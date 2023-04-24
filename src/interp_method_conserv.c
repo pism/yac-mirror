@@ -366,8 +366,8 @@ static size_t do_search_conserv_1st_order (struct interp_method * method,
         memmove(
           src_cells + result_offset, src_cells + offset,
           num_weights * sizeof(*src_cells));
-        tgt_points[result_count] = curr_tgt_point;
       }
+      tgt_points[result_count] = curr_tgt_point;
       num_src_per_tgt[result_count] = num_weights;
       result_count++;
       result_offset += num_weights;

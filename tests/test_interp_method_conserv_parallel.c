@@ -97,6 +97,10 @@ static void test11();
 // 2nd order conservative remapping with three sources and one target process
 static void test12();
 
+// only half of the target cells overlap with source grid
+// (replicates a bug found in the packing of the final results)
+static void test13();
+
 int main (void) {
 
   MPI_Init(NULL, NULL);
@@ -115,6 +119,7 @@ int main (void) {
   test10();
   test11();
   test12();
+  test13();
 
   xt_finalize();
   MPI_Finalize();
@@ -3167,6 +3172,231 @@ static void test12() {
     }
   }
 #undef NUM_TESTS
+
+  yac_basic_grid_delete(src_grid);
+  yac_basic_grid_delete(tgt_grid);
+  yac_interp_weights_delete(weights);
+  yac_interp_grid_delete(interp_grid);
+  yac_dist_grid_pair_delete(grid_pair);
+
+  yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
+  yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+}
+
+
+static void test13() {
+
+  int comm_rank, comm_size;
+  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
+  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (comm_size < 2) {
+    PUT_ERR("ERROR: too few processes");
+    xt_finalize();
+    MPI_Finalize();
+    exit(TEST_EXIT_CODE);
+  }
+
+  int is_active = comm_rank < 2;
+
+  MPI_Comm global_comm;
+  yac_mpi_call(
+    MPI_Comm_split(
+      MPI_COMM_WORLD, is_active, 0, &global_comm), MPI_COMM_WORLD);
+
+  if (!is_active) {
+    yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+    return;
+  }
+
+  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
+  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+
+  int is_source = comm_rank >= 1;
+  int is_target = comm_rank < 1;
+
+  MPI_Comm split_comm;
+  yac_mpi_call(
+    MPI_Comm_split(
+      global_comm, is_target, 0, &split_comm), MPI_COMM_WORLD);
+
+  yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
+  yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
+
+  struct yac_basic_grid * src_grid = NULL;
+  struct yac_basic_grid * tgt_grid = NULL;
+
+  if (is_source) {
+
+    // the global source grid is a 1x1 grid:
+    //
+    //       02--03--03
+    //       |       |
+    //       01  00  02
+    //       |       |
+    //       00--00--01
+
+    double coordinates_x[] = {-0.1,0.1};
+    double coordinates_y[] = {-0.1,0.1};
+    size_t const num_cells[2] = {1,1};
+    size_t local_start[1][2] = {{0,0}};
+    size_t local_count[1][2] = {{1,1}};
+    int with_halo = 1;
+    for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
+    for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
+
+    src_grid =
+      yac_basic_grid_new(
+        src_grid_name,
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[comm_rank], local_count[comm_rank], with_halo));
+  } else src_grid = yac_basic_grid_empty_new(src_grid_name);
+
+  if (is_target) {
+
+    // the global target grid:
+    //
+    //       10--18--11--19--12--20--13--21--14
+    //       |       |       |       |       |
+    //       10  04  12  05  14  06  16  07  17
+    //       |       |       |       |       |
+    //       05--09--06--11--07--13--08--15--09
+    //       |       |       |       |       |
+    //       01  00  03  01  05  02  07  03  08
+    //       |       |       |       |       |
+    //       00--00--01--02--02--04--03--06--04
+
+    enum {NBR_VERTICES = 15, NBR_CELLS = 8, NUM_VERTICES_PER_CELL = 4};
+    int num_vertices_per_cell[NBR_CELLS] = {NUM_VERTICES_PER_CELL,
+                                            NUM_VERTICES_PER_CELL,
+                                            NUM_VERTICES_PER_CELL,
+                                            NUM_VERTICES_PER_CELL,
+                                            NUM_VERTICES_PER_CELL,
+                                            NUM_VERTICES_PER_CELL,
+                                            NUM_VERTICES_PER_CELL,
+                                            NUM_VERTICES_PER_CELL};
+    double coordinates_x[NBR_VERTICES] = {-3,-2,0,2,3, -3,-2,0,2,3, -3,-2,0,2,3};
+    double coordinates_y[NBR_VERTICES] = {-1,-1,-1,-1,-1, 0,0,0,0,0, 1,1,1,1,1};
+    int cell_to_vertex[NBR_CELLS][NUM_VERTICES_PER_CELL] =
+      {{0,1,6,5}, {1,2,7,6}, {2,3,8,7}, {3,4,9,8},
+       {5,6,11,10}, {6,7,12,11}, {7,8,13,12}, {8,9,14,13}};
+
+    struct basic_grid_data tgt_grid_data =
+      yac_generate_basic_grid_data_unstruct_deg(
+        NBR_VERTICES, NBR_CELLS, num_vertices_per_cell,
+        coordinates_x, coordinates_y, &cell_to_vertex[0][0]);
+    tgt_grid_data.cell_ids =
+      xmalloc(NBR_CELLS * sizeof(*tgt_grid_data.cell_ids));
+    for (size_t i = 0; i < NBR_CELLS; ++i)
+      tgt_grid_data.cell_ids[i] = (yac_int)i;
+    tgt_grid =
+      yac_basic_grid_new(tgt_grid_name, tgt_grid_data);
+  } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
+
+  struct dist_grid_pair * grid_pair =
+    yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
+
+  struct interp_field src_fields[] =
+    {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+  size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+  struct interp_field tgt_field =
+    {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
+
+  struct interp_grid * interp_grid =
+    yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
+                        num_src_fields, src_fields, tgt_field);
+
+  int order = 1;
+  int enforced_conserv = 0;
+  int partial_coverage = 1;
+  enum yac_interp_method_conserv_normalisation normalisation = CONSERV_FRACAREA;
+
+  struct interp_method * method_stack[] = {
+    yac_interp_method_conserv_new(
+      order, enforced_conserv, partial_coverage, normalisation), NULL};
+
+  struct interp_weights * weights =
+    yac_interp_method_do_search(method_stack, interp_grid);
+
+  yac_interp_method_delete(method_stack);
+
+  size_t collection_size = 1;
+  struct interpolation * interpolation =
+    yac_interp_weights_get_interpolation(
+      weights, MAPPING_ON_SRC, collection_size);
+
+  // check generated interpolation
+  if (is_source) {
+    double *** src_data = xmalloc(collection_size * sizeof(*src_data));
+    for (size_t i = 0; i < collection_size; ++i)
+      src_data[i] = xmalloc(1 * sizeof(**src_data));
+
+    struct basic_grid_data * src_grid_data =
+      yac_basic_grid_get_data(src_grid);
+
+    for (size_t collection_idx = 0; collection_idx < collection_size;
+          ++collection_idx) {
+      src_data[collection_idx][0] =
+        xmalloc(src_grid_data->num_cells * sizeof(***src_data));
+      for (size_t i = 0; i < src_grid_data->num_cells; ++i)
+        src_data[collection_idx][0][i] =
+          (src_grid_data->core_cell_mask[i])?
+            (double)(src_grid_data->cell_ids[i] + 1) +
+            (double)(collection_idx * 9):
+            -1.0;
+    }
+
+    yac_interpolation_execute_put(interpolation, src_data);
+
+    for (size_t collection_idx = 0; collection_idx < collection_size;
+          ++collection_idx) {
+      free(src_data[collection_idx][0]);
+      free(src_data[collection_idx]);
+    }
+    free(src_data);
+  }
+  if (is_target) {
+    double ref_tgt_field[8] = {-1,1,1,-1,-1,1,1,-1};
+
+    struct basic_grid_data * tgt_grid_data =
+      yac_basic_grid_get_data(tgt_grid);
+
+    double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
+    for (size_t collection_idx = 0; collection_idx < collection_size;
+          ++collection_idx) {
+      tgt_data[collection_idx] =
+        xmalloc(tgt_grid_data->num_cells * sizeof(**tgt_data));
+      for (size_t k = 0; k < tgt_grid_data->num_cells; ++k)
+        tgt_data[collection_idx][k] = -1;
+    }
+
+    yac_interpolation_execute_get(interpolation, tgt_data);
+
+    for (size_t collection_idx = 0; collection_idx < collection_size;
+          ++collection_idx) {
+      for (size_t j = 0, offset = collection_idx * 9;
+            j < tgt_grid_data->num_cells; ++j) {
+        if (tgt_grid_data->core_cell_mask[j] &&
+            (ref_tgt_field[tgt_grid_data->cell_ids[j]] != -1.0)) {
+          if (fabs((ref_tgt_field[tgt_grid_data->cell_ids[j]] +
+                    (double)offset) - tgt_data[collection_idx][j]) > 1e-3)
+            PUT_ERR("wrong interpolation result");
+        } else {
+          if (tgt_data[collection_idx][j] != -1.0)
+            PUT_ERR("wrong interpolation result");
+        }
+      }
+    }
+
+    for (size_t collection_idx = 0; collection_idx < collection_size;
+          ++collection_idx)
+      free(tgt_data[collection_idx]);
+    free(tgt_data);
+  }
+
+  yac_interpolation_delete(interpolation);
 
   yac_basic_grid_delete(src_grid);
   yac_basic_grid_delete(tgt_grid);
