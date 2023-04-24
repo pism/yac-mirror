@@ -21,7 +21,7 @@ Makefile.in
 /config.status
 /examples/*.csv
 /examples/*.nc
-/examples/*.sh
+/examples/*/*.sh
 !/examples/toy_slurm_batch.sh
 /examples/mesh_compA_convex.txt
 /examples/mesh_compA_exact.txt
@@ -62,6 +62,8 @@ Makefile
 /tests/*.log
 /tests/*.trs
 /tests/*.vtk
+/tests/*.yaml
+/tests/*.json
 
 # Install stage files
 /python/yac.egg-info
