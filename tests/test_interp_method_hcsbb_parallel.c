@@ -809,6 +809,11 @@ int main(void) {
   return TEST_EXIT_CODE;
 }
 
+#if defined __INTEL_COMPILER
+#pragma intel optimization_level 0
+#elif defined _CRAYC
+#pragma _CRI noopt
+#endif
 static void compute_field_data_XYZ(
   double (*vertices)[3], size_t num_vertices, double * f_v) {
 
