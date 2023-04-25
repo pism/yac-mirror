@@ -74,7 +74,7 @@ MODULE field_data
   DOUBLE PRECISION, ALLOCATABLE, PUBLIC :: field_in_data(:,:)
   INTEGER, PUBLIC :: field_data_size
   INTEGER, PUBLIC :: point_id = HUGE(0)
-  CHARACTER(LEN=64) :: config_filename
+  CHARACTER(LEN=64), PUBLIC :: config_filename
 END MODULE
 
 PROGRAM main
