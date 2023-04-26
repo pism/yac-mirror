@@ -164,7 +164,8 @@ libyac_a_SOURCES = \
         yac_ld_interface.h \
         yac_mpi.c \
         yac_mpi.h \
-        yac_redirstdout.c
+        yac_redirstdout.c \
+        feenableexcept.h
 
 AM_CFLAGS = \
         $(PIC_CFLAGS) \
