@@ -270,12 +270,14 @@ PROGRAM main
         -1,-1,-1,-1,-1,-1,-1,-1,-1, -1,-1,-1,-1,-1,-1,-1,-1,-1/), &
       SHAPE(ref_recv_field))
 
-  DO i = 1, 9
-    IF (corner_core_mask(i,global_rank) == 0) THEN
-      source_data(i, global_rank, :) = &
-        ieee_value(source_data(i, global_rank, :), ieee_signaling_nan)
-    END IF
-  END DO
+  IF (is_source) THEN
+    DO i = 1, 9
+      IF (corner_core_mask(i,global_rank) == 0) THEN
+        source_data(i, global_rank, :) = &
+          ieee_value(source_data(i, global_rank, :), ieee_signaling_nan)
+      END IF
+    END DO
+  END IF
 
   ref_send_info =                   &
     RESHAPE(                        &
