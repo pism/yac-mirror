@@ -64,6 +64,7 @@ Makefile
 /tests/*.vtk
 /tests/*.yaml
 /tests/*.json
+/tests/*.err
 
 # Install stage files
 /python/yac.egg-info
