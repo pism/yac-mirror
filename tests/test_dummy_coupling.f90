@@ -45,7 +45,7 @@
 #error "TEST_PRECISION is not defined"
 #endif
 
-#ifdef __GFORTRAN__
+#if defined __GFORTRAN__ || defined NAGFOR
 #define PASTE(a) a
 #define CONCAT(a,b) PASTE(a)b
 #else
