@@ -125,9 +125,12 @@ static MPI_Datatype yac_get_stencil_info_mpi_datatype(MPI_Comm comm) {
   MPI_Datatype stencil_info_dt;
   int array_of_blocklengths[] = {1, 1, 1};
   const MPI_Aint array_of_displacements[] =
-    {(MPI_Aint)((void*)&(dummy.rank) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.idx) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.weight) - (void*)&dummy)};
+    {(MPI_Aint)(intptr_t)(const void *)&(dummy.rank) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.idx) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.weight) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy};
   const MPI_Datatype array_of_types[] =
     {MPI_INT, MPI_UINT64_T, MPI_DOUBLE};
   yac_mpi_call(

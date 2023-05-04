@@ -485,9 +485,12 @@ MPI_Datatype yac_get_bounding_circle_mpi_datatype(MPI_Comm comm) {
   MPI_Datatype bnd_circle_dt;
   int array_of_blocklengths[] = {3, 1, 1};
   const MPI_Aint array_of_displacements[] =
-    {(MPI_Aint)((void*)&(dummy.base_vector[0]) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.inc_angle.sin) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.inc_angle.cos) - (void*)&dummy)};
+    {(MPI_Aint)(intptr_t)(const void *)&(dummy.base_vector[0]) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.inc_angle.sin) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.inc_angle.cos) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy};
   const MPI_Datatype array_of_types[] =
     {MPI_DOUBLE, MPI_DOUBLE, MPI_DOUBLE};
   yac_mpi_call(

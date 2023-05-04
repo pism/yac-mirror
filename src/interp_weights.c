@@ -703,8 +703,10 @@ static MPI_Datatype get_fixed_stencil_mpi_datatype(MPI_Comm comm) {
   MPI_Datatype fixed_stencil_dt;
   int array_of_blocklengths[] = {1, 1};
   const MPI_Aint array_of_displacements[] =
-    {(MPI_Aint)((void*)&(dummy.value) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.orig_pos) - (void*)&dummy)};
+    {(MPI_Aint)(intptr_t)(const void *)&(dummy.value) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.orig_pos) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy};
   const MPI_Datatype array_of_types[] = {MPI_DOUBLE, MPI_UINT64_T};
   yac_mpi_call(
     MPI_Type_create_struct(2, array_of_blocklengths, array_of_displacements,
@@ -1055,8 +1057,10 @@ static MPI_Datatype get_direct_stencil_mpi_datatype(MPI_Comm comm) {
   MPI_Datatype direct_stencil_dt;
   int array_of_blocklengths[] = {1, 1};
   const MPI_Aint array_of_displacements[] =
-    {(MPI_Aint)((void*)&(dummy.src) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.orig_pos) - (void*)&dummy)};
+    {(MPI_Aint)(intptr_t)(const void *)&(dummy.src) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.orig_pos) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy};
   MPI_Datatype array_of_types[] =
     {yac_get_remote_point_info_mpi_datatype(comm), MPI_UINT64_T};
   yac_mpi_call(
@@ -1195,9 +1199,12 @@ static MPI_Datatype get_direct_mf_stencil_mpi_datatype(MPI_Comm comm) {
   MPI_Datatype direct_stencil_mf_dt;
   int array_of_blocklengths[] = {1, 1, 1};
   const MPI_Aint array_of_displacements[] =
-    {(MPI_Aint)((void*)&(dummy.src) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.src_field_idx) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.orig_pos) - (void*)&dummy)};
+    {(MPI_Aint)(intptr_t)(const void *)&(dummy.src) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.src_field_idx) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.orig_pos) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy};
   MPI_Datatype array_of_types[] =
     {yac_get_remote_point_info_mpi_datatype(comm), MPI_UINT64_T, MPI_UINT64_T};
   yac_mpi_call(
@@ -2678,10 +2685,14 @@ static MPI_Datatype get_wsum_mf_weight_mpi_datatype(MPI_Comm comm) {
   MPI_Datatype dt;
   int array_of_blocklengths[] = {1, 1, 1, 1};
   const MPI_Aint array_of_displacements[] =
-    {(MPI_Aint)((void*)&(dummy.src.rank) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.src.orig_pos) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.src_field_idx) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.weight) - (void*)&dummy)};
+    {(MPI_Aint)(intptr_t)(const void *)&(dummy.src.rank) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.src.orig_pos) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.src_field_idx) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.weight) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy};
   const MPI_Datatype array_of_types[] =
     {MPI_INT, MPI_UINT64_T, MPI_UINT64_T, MPI_DOUBLE};
   yac_mpi_call(
