@@ -333,7 +333,7 @@ static void read_weight_file(
         ++src_field_idx;
       };
       YAC_ASSERT(
-        (src_field_idx >= 0) && (src_field_idx < num_src_fields),
+        src_field_idx < num_src_fields,
         "ERROR(read_weight_file): problem in num_links_per_src_field")
       size_t src_field_offset = offset - src_field_start_offset;
       for (size_t k = 0; (src_field_idx < num_src_fields) && (k < count);
@@ -452,7 +452,7 @@ static void read_weight_file(
         ++fixed_value_idx;
       };
       YAC_ASSERT(
-        (fixed_value_idx >= 0) && (fixed_value_idx < num_fixed_values),
+        fixed_value_idx < num_fixed_values,
         "ERROR(read_weight_file): problem in num_tgt_indices_per_fixed_value")
       size_t fixed_value_offset = offset - fixed_value_start_offset;
       for (size_t k = 0; (fixed_value_idx < num_fixed_values) && (k < count);

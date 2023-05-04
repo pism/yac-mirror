@@ -1212,9 +1212,8 @@ struct component * yac_instance_get_component(
   struct yac_instance * instance, size_t component_index) {
   CHECK_MIN_PHASE(yac_instance_get_component, INSTANCE_DEFINITION_COMP);
   YAC_ASSERT(
-    (component_index >= 0) &&
-    (yac_component_config_get_num_components(instance->comp_config) >
-     component_index),
+    yac_component_config_get_num_components(instance->comp_config) >
+     component_index,
     "ERROR(yac_instance_get_component): invalid component_index")
 
   return

@@ -180,8 +180,7 @@ coordinate_pointer yac_basic_grid_get_field_coordinates(
       yac_basic_grid_get_field_data(grid, field.location);
 
     YAC_ASSERT(
-      (field.coordinates_idx >= 0) &&
-      (field.coordinates_idx < data->coordinates_count),
+      field.coordinates_idx < data->coordinates_count,
       "ERROR(yac_basic_grid_get_field_coordinates): invalid coord_idx")
 
     coords = data->coordinates[field.coordinates_idx];
@@ -219,7 +218,7 @@ int const * yac_basic_grid_get_field_mask(
     yac_basic_grid_get_field_data(grid, field.location);
 
   YAC_ASSERT(
-    (field.masks_idx >= 0) && (field.masks_idx < data->masks_count),
+    field.masks_idx < data->masks_count,
     "ERROR(yac_basic_grid_get_field_mask): invalid mask_idx")
 
   return data->masks[field.masks_idx];

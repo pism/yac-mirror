@@ -130,7 +130,7 @@ struct yac_component_config * yac_component_config_new(
       xmalloc(1 * sizeof(*(comp_config->components[i])));
     comp_config->components[i]->name = strdup(names[i]);
     comp_config->components[i]->comm = MPI_COMM_NULL;
-    comp_config->components[i]->io_proc_step = -1;
+    comp_config->components[i]->io_proc_step = (unsigned)-1;
   }
 
   MPI_Group world_group;

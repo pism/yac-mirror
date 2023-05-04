@@ -634,7 +634,7 @@ static void check_component_idx(
   char const * routine_name, int line) {
 
   YAC_ASSERT_F(
-    (component_idx >= 0) && (component_idx < couple_config->num_components),
+    component_idx < couple_config->num_components,
     "ERROR(%s:%d:%s): invalid component_idx", __FILE__, line, routine_name)
 }
 
@@ -643,7 +643,7 @@ static void check_grid_idx(
   char const * routine_name, int line) {
 
   YAC_ASSERT_F(
-    (grid_idx >= 0) && (grid_idx < couple_config->num_grids),
+    grid_idx < couple_config->num_grids,
     "ERROR(%s:%d:%s): invalid grid_idx", __FILE__, line, routine_name)
 }
 
@@ -729,7 +729,7 @@ static void check_couple_idx(
   char const * routine_name, int line) {
 
   YAC_ASSERT_F(
-    (couple_idx >= 0) && (couple_idx < couple_config->num_couples),
+    couple_idx < couple_config->num_couples,
     "ERROR(%s:%d:%s): invalid couple_idx", __FILE__, line, routine_name);
 }
 
@@ -877,9 +877,8 @@ static void check_field_idx(
     couple_config, component_idx, routine_name, __LINE__);
 
   YAC_ASSERT_F(
-    (field_idx >= 0) &&
-    (field_idx <
-     couple_config->components[component_idx].num_fields),
+    field_idx <
+      couple_config->components[component_idx].num_fields,
     "ERROR(%s:%d:%s): invalid field_idx", __FILE__,
     line, routine_name)
 }
@@ -997,9 +996,8 @@ static void check_field_couple_idx(
   check_couple_idx(couple_config, couple_idx, routine_name, __LINE__);
 
   YAC_ASSERT_F(
-    (field_couple_idx >= 0) &&
-    (field_couple_idx <
-       couple_config->couples[couple_idx].num_field_couples),
+    field_couple_idx <
+      couple_config->couples[couple_idx].num_field_couples,
     "ERROR(%s:%d:%s): invalid field_couple_idx",
     __FILE__, line, routine_name)
 }
@@ -1417,8 +1415,7 @@ static size_t yac_couple_config_get_field_pack_size(
   MPI_Comm comm) {
 
   YAC_ASSERT(
-    (field->grid_idx >= 0) &&
-    (field->grid_idx <= INT_MAX),
+    field->grid_idx <= INT_MAX,
     "ERROR(yac_couple_config_get_field_pack_size):"
     "grid_idx is too big")
 
@@ -1605,8 +1602,7 @@ static void yac_couple_config_pack_field(
   void * buffer, int buffer_size, int * position, MPI_Comm comm) {
 
   YAC_ASSERT(
-    (field->grid_idx >= 0) &&
-    (field->grid_idx <= INT_MAX),
+    field->grid_idx <= INT_MAX,
     "ERROR(yac_couple_config_pack_field): grid_idx is too big")
   YAC_ASSERT(
     (field->collection_size < INT_MAX) ||
@@ -1688,23 +1684,19 @@ static void yac_couple_config_pack_field_couple(
   void * buffer, int buffer_size, int * position, MPI_Comm comm) {
 
   YAC_ASSERT(
-    (field_couple->source.component_idx >= 0) &&
-    (field_couple->source.component_idx <= INT_MAX),
+    field_couple->source.component_idx <= INT_MAX,
     "ERROR(yac_couple_config_pack_field_couple): "
     "source.component_idx bigger than INT_MAX")
   YAC_ASSERT(
-    (field_couple->source.field_idx >= 0) &&
-    (field_couple->source.field_idx <= INT_MAX),
+    field_couple->source.field_idx <= INT_MAX,
     "ERROR(yac_couple_config_pack_field_couple): "
     "source.field_idx bigger than INT_MAX")
   YAC_ASSERT(
-    (field_couple->target.component_idx >= 0) &&
-    (field_couple->target.component_idx <= INT_MAX),
+    field_couple->target.component_idx <= INT_MAX,
     "ERROR(yac_couple_config_pack_field_couple): "
     "target.component_idx bigger than INT_MAX")
   YAC_ASSERT(
-    (field_couple->target.field_idx >= 0) &&
-    (field_couple->target.field_idx <= INT_MAX),
+    field_couple->target.field_idx <= INT_MAX,
     "ERROR(yac_couple_config_pack_field_couple): "
     "target.field_idx bigger than INT_MAX")
   YAC_ASSERT(
@@ -2185,7 +2177,8 @@ void yac_couple_config_def_couple(
   field_couple->target.field_idx = tgt_field_idx;
   field_couple->target.lag = tgt_lag;
   field_couple->coupling_period = strdup(coupling_period);
-  field_couple->coupling_period_operation = time_reduction;
+  field_couple->coupling_period_operation =
+    (enum yac_reduction_type)time_reduction;
   field_couple->interp_stack = yac_interp_stack_config_copy(interp_stack);
   field_couple->mapping_on_source = mapping_on_source;
   field_couple->weight_file_name =
