@@ -27,8 +27,10 @@ static MPI_Datatype gen_ddt(MPI_Comm comm) {
   MPI_Type_create_struct(
     2, (int[]){1,1},
     (MPI_Aint[])
-      {(MPI_Aint)((void*)&(dummy.i) - (void*)&dummy),
-       (MPI_Aint)((void*)&(dummy.ui64) - (void*)&dummy)},
+      {(MPI_Aint)(intptr_t)(const void *)&(dummy.i) -
+         (MPI_Aint)(intptr_t)(const void *)&dummy,
+       (MPI_Aint)(intptr_t)(const void *)&(dummy.ui64) -
+         (MPI_Aint)(intptr_t)(const void *)&dummy},
     (MPI_Datatype[]){MPI_INT, MPI_UINT64_T}, &ddt);
   MPI_Type_commit(&ddt);
   return ddt;

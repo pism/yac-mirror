@@ -297,9 +297,12 @@ static MPI_Datatype yac_get_single_remote_point_mpi_datatype(MPI_Comm comm) {
   MPI_Datatype single_id_owner_dt;
   int array_of_blocklengths[] = {1, 1, 1};
   const MPI_Aint array_of_displacements[] =
-    {(MPI_Aint)((void*)&(dummy.global_id) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.data.rank) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.data.orig_pos) - (void*)&dummy)};
+    {(MPI_Aint)(intptr_t)(const void *)&(dummy.global_id) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.data.rank) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.data.orig_pos) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy};
   const MPI_Datatype array_of_types[] =
     {yac_int_dt, MPI_INT, MPI_UINT64_T};
   yac_mpi_call(
@@ -347,8 +350,10 @@ static MPI_Datatype yac_get_id_pos_mpi_datatype(MPI_Comm comm) {
   MPI_Datatype id_pos_dt;
   int array_of_blocklengths[] = {1,1};
   const MPI_Aint array_of_displacements[] =
-    {(MPI_Aint)((void*)&(dummy.global_id) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.orig_pos) - (void*)&dummy)};
+    {(MPI_Aint)(intptr_t)(const void *)&(dummy.global_id) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.orig_pos) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy};
   const MPI_Datatype array_of_types[] = {yac_int_dt, MPI_UINT64_T};
   yac_mpi_call(
     MPI_Type_create_struct(
@@ -363,8 +368,10 @@ MPI_Datatype yac_get_remote_point_info_mpi_datatype(MPI_Comm comm) {
   MPI_Datatype remote_point_info_dt;
   int array_of_blocklengths[] = {1, 1};
   const MPI_Aint array_of_displacements[] =
-    {(MPI_Aint)((void*)&(dummy.rank) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.orig_pos) - (void*)&dummy)};
+    {(MPI_Aint)(intptr_t)(const void *)&(dummy.rank) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.orig_pos) -
+     (MPI_Aint)(intptr_t)(const void *)&dummy};
   const MPI_Datatype array_of_types[] =
     {MPI_INT, MPI_UINT64_T};
   yac_mpi_call(
@@ -1154,7 +1161,8 @@ static MPI_Datatype yac_get_id_reorder_coord_coord_mpi_datatype(MPI_Comm comm) {
   MPI_Datatype coord_dt;
   int array_of_blocklengths[] = {3};
   const MPI_Aint array_of_displacements[] =
-    {(MPI_Aint)((void*)&(dummy.coord) - (void*)&dummy)};
+    {(MPI_Aint)(intptr_t)(const void *)&(dummy.coord) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy};
   const MPI_Datatype array_of_types[] = {MPI_DOUBLE};
   yac_mpi_call(
     MPI_Type_create_struct(1, array_of_blocklengths, array_of_displacements,
@@ -1168,7 +1176,8 @@ static MPI_Datatype yac_get_id_reorder_coord_id_mpi_datatype(MPI_Comm comm) {
   MPI_Datatype global_id_dt;
   int array_of_blocklengths[] = {1};
   const MPI_Aint array_of_displacements[] =
-    {(MPI_Aint)((void*)&(dummy.global_id) - (void*)&dummy)};
+    {(MPI_Aint)(intptr_t)(const void *)&(dummy.global_id) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy};
   const MPI_Datatype array_of_types[] = {yac_int_dt};
   yac_mpi_call(
     MPI_Type_create_struct(1, array_of_blocklengths, array_of_displacements,
@@ -4630,8 +4639,10 @@ static MPI_Datatype yac_get_nnn_search_result_mpi_datatype(
                nnn_search_result_dt;
   int array_of_blocklengths[] = {1, 1};
   const MPI_Aint array_of_displacements[] =
-    {(MPI_Aint)((void*)&(dummy.point_info) - (void*)&dummy),
-     (MPI_Aint)((void*)&(dummy.cos_angle) - (void*)&dummy)};
+    {(MPI_Aint)(intptr_t)(const void *)&(dummy.point_info) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.cos_angle) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy};
   const MPI_Datatype array_of_types[] = {single_remote_point_dt, MPI_DOUBLE};
   yac_mpi_call(
     MPI_Type_create_struct(
