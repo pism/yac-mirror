@@ -2282,7 +2282,8 @@ static void unpack_stencils(
         break;
     };
 
-    curr_stencil->type = type;
+    curr_stencil->type =
+      (enum yac_interp_weight_stencil_type)type;
     yac_remote_point_unpack(
       curr_buffer, buffer_size, &position, &(curr_stencil->tgt),
       point_info_dt, comm);

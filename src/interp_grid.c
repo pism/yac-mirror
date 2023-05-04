@@ -272,7 +272,7 @@ enum yac_location yac_interp_grid_get_src_field_location(
   struct interp_grid * interp_grid, size_t src_field_idx) {
 
   YAC_ASSERT(
-    (src_field_idx >= 0) && (src_field_idx < interp_grid->num_src_fields),
+    src_field_idx < interp_grid->num_src_fields,
     "ERROR(yac_interp_grid_get_src_field_location): invalid src_field_idx")
 
   return interp_grid->src_fields[src_field_idx].location;
@@ -282,7 +282,7 @@ const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
   struct interp_grid * interp_grid, size_t src_field_idx) {
 
   YAC_ASSERT(
-    (src_field_idx >= 0) && (src_field_idx < interp_grid->num_src_fields),
+    src_field_idx < interp_grid->num_src_fields,
     "ERROR(yac_interp_grid_get_src_field_global_ids): invalid src_field_idx")
 
   struct const_basic_grid_data * basic_grid_data =
@@ -310,7 +310,7 @@ const_coordinate_pointer yac_interp_grid_get_src_field_coords(
   struct interp_grid * interp_grid, size_t src_field_idx) {
 
   YAC_ASSERT(
-    (src_field_idx >= 0) && (src_field_idx < interp_grid->num_src_fields),
+    src_field_idx < interp_grid->num_src_fields,
     "ERROR(yac_interp_grid_get_src_field_coords): invalid src_field_idx")
 
   struct dist_grid * dist_grid =
@@ -339,7 +339,7 @@ const_int_pointer yac_interp_grid_get_src_field_mask(
   struct interp_grid * interp_grid, size_t src_field_idx) {
 
   YAC_ASSERT(
-    (src_field_idx >= 0) && (src_field_idx < interp_grid->num_src_fields),
+    src_field_idx < interp_grid->num_src_fields,
     "ERROR(yac_interp_grid_get_src_field_mask): invalid src_field_idx")
 
   struct dist_grid * dist_grid =
@@ -397,7 +397,7 @@ void yac_interp_grid_do_bnd_circle_search_src(
   size_t * num_src_per_bnd_circle) {
 
   YAC_ASSERT(
-    (src_field_idx >= 0) && (src_field_idx < interp_grid->num_src_fields),
+    src_field_idx < interp_grid->num_src_fields,
     "ERROR(yac_interp_grid_do_bnd_circle_search_src): invalid src_field_idx")
 
   YAC_ASSERT(
