@@ -147,11 +147,15 @@ check_PROGRAMS +=                        \
         test_dummy_coupling5_c.x         \
         test_dummy_coupling6_c.x         \
         test_mpi_error.x                 \
-        test_multithreading.x            \
         test_proc_sphere_part_parallel.x \
         test_redirstdout.x               \
         test_redirstdout_c.x             \
         test_restart2.x
+
+if TEST_PTHREAD
+check_PROGRAMS += \
+        test_multithreading.x
+endif
 
 if TEST_YAXT_FC
 check_PROGRAMS +=                   \
@@ -564,7 +568,8 @@ test_interp_weights_parallel_x_SOURCES = test_interp_weights_parallel.c tests.c 
 test_group_comm_x_LDADD = $(LDADD)
 test_group_comm_x_SOURCES = test_group_comm.c tests.c test_common.c test_common.h
 
-test_multithreading_x_LDADD = $(LDADD)
+test_multithreading_x_CFLAGS = $(AM_CFLAGS) $(PTHREAD_CFLAGS)
+test_multithreading_x_LDADD = $(PTHREAD_LIBS) $(LDADD)
 test_multithreading_x_SOURCES = test_multithreading.c
 
 test_version_x_LDADD = $(FCLDADD)

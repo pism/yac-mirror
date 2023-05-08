@@ -164,6 +164,14 @@ yac_abs_top_builddir=$ac_abs_top_builddir
 dnl Check for libm.
 AC_SEARCH_LIBS([cos], [m])
 
+dnl Check for pthread.
+dnl We build and run the multithreading tests if pthread is found and does not
+dnl require switching the compiler executable (i.e. $PTHREAD_CC = $CC):
+yac_have_pthread=no
+AX_PTHREAD([AS_VAR_IF([PTHREAD_CC], ["$CC"], [yac_have_pthread=yes])])
+AS_VAR_IF([yac_have_pthread], [no], [PTHREAD_LIBS=;PTHREAD_CFLAGS=])
+AM_CONDITIONAL([TEST_PTHREAD], [test x"$yac_have_pthread" = xyes])
+
 dnl Checks for long double arithmetic interface.
 dnl There are several options for enabling enabling long double arithmetic:
 dnl   1. Use long double C type.
