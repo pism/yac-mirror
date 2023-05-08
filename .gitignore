@@ -59,12 +59,12 @@ Makefile
 /tests/*.0
 /tests/*.1
 /tests/*.2
+/tests/*.err
+/tests/*.json
 /tests/*.log
 /tests/*.trs
 /tests/*.vtk
 /tests/*.yaml
-/tests/*.json
-/tests/*.err
 
 # Install stage files
 /python/yac.egg-info
