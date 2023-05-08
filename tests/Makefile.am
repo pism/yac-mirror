@@ -306,26 +306,27 @@ FCLDADD += utest.$(OBJEXT)
 $(utest_mod): utest.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
 
-test_def_comps.$(OBJEXT)            \
-test_def_datetime.$(OBJEXT)         \
-test_def_grid.$(OBJEXT)             \
-test_def_mask.$(OBJEXT)             \
-test_def_points.$(OBJEXT)           \
-test_dummy_coupling_dble.$(OBJEXT)  \
-test_dummy_coupling_real.$(OBJEXT)  \
+test_def_comps.$(OBJEXT) \
+test_def_datetime.$(OBJEXT) \
+test_def_grid.$(OBJEXT) \
+test_def_mask.$(OBJEXT) \
+test_def_points.$(OBJEXT) \
 test_dummy_coupling3_dble.$(OBJEXT) \
 test_dummy_coupling3_real.$(OBJEXT) \
-test_dummy_coupling5_dble.$(OBJEXT) \
-test_dummy_coupling5_real.$(OBJEXT) \
-test_dummy_coupling6_dble.$(OBJEXT) \
-test_dummy_coupling6_real.$(OBJEXT) \
-test_restart_dble.$(OBJEXT)         \
-test_init_final.$(OBJEXT)           \
-test_mpi_handshake.$(OBJEXT)           \
-test_init_comm_final.$(OBJEXT)      \
-test_redirstdout.$(OBJEXT)          \
-test_version.$(OBJEXT)              \
-test_query_routines.$(OBJEXT): $(utest_mod) test_macros.inc
+test_dummy_coupling5_dble_x-test_dummy_coupling5.$(OBJEXT) \
+test_dummy_coupling5_real_x-test_dummy_coupling5.$(OBJEXT) \
+test_dummy_coupling6_dble_x-test_dummy_coupling6.$(OBJEXT) \
+test_dummy_coupling6_real_x-test_dummy_coupling6.$(OBJEXT) \
+test_dummy_coupling_dble_x-test_dummy_coupling.$(OBJEXT) \
+test_dummy_coupling_real_x-test_dummy_coupling.$(OBJEXT) \
+test_dynamic_config.$(OBJEXT) \
+test_init_comm_final.$(OBJEXT) \
+test_init_final.$(OBJEXT) \
+test_mpi_handshake.$(OBJEXT) \
+test_query_routines.$(OBJEXT) \
+test_redirstdout.$(OBJEXT) \
+test_restart_dble.$(OBJEXT) \
+test_version.$(OBJEXT): $(utest_mod) test_macros.inc
 
 test_angle_x_SOURCES = test_angle.c tests.c
 
