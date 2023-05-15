@@ -334,14 +334,14 @@ int main(void) {
             yac_dist_grid_get_basic_grid_data(
               yac_dist_grid_pair_get_dist_grid(grid_pair, grid_names[i]));
 
-          check_global_ids(grid_data->cell_ids, grid_data->num_cells,
+          check_global_ids(grid_data->cell_ids, grid_data->count[CELL],
                            cell_mask, ref_num_cells[i], comm);
-          check_global_ids(grid_data->vertex_ids, grid_data->num_vertices,
+          check_global_ids(grid_data->vertex_ids, grid_data->count[CORNER],
                            vertex_mask, ref_num_vertices[i], comm);
-          check_global_ids(grid_data->edge_ids, grid_data->num_edges,
+          check_global_ids(grid_data->edge_ids, grid_data->count[EDGE],
                            edge_mask, ref_num_edges[i], comm);
 
-          for (size_t j = 0; j < grid_data->num_cells; ++j) {
+          for (size_t j = 0; j < grid_data->count[CELL]; ++j) {
 
             int curr_cell_id = (int)(grid_data->cell_ids[j]);
 
@@ -363,7 +363,7 @@ int main(void) {
             }
           }
 
-          for (size_t j = 0; j < grid_data->num_edges; ++j)
+          for (size_t j = 0; j < grid_data->count[EDGE]; ++j)
             if (ref_edge_type[i][grid_data->edge_ids[j]] !=
                 grid_data->edge_type[j])
               PUT_ERR("error in edge_type");
@@ -569,14 +569,14 @@ int main(void) {
              yac_dist_grid_get_basic_grid_data(
                yac_dist_grid_pair_get_dist_grid(grid_pair, grid_names[i]));
 
-           check_global_ids(grid_data->cell_ids, grid_data->num_cells,
+           check_global_ids(grid_data->cell_ids, grid_data->count[CELL],
                             cell_mask, ref_num_cells[i], comm);
-           check_global_ids(grid_data->vertex_ids, grid_data->num_vertices,
+           check_global_ids(grid_data->vertex_ids, grid_data->count[CORNER],
                             vertex_mask, ref_num_vertices[i], comm);
-           check_global_ids(grid_data->edge_ids, grid_data->num_edges,
+           check_global_ids(grid_data->edge_ids, grid_data->count[EDGE],
                             edge_mask, ref_num_edges[i], comm);
 
-           for (size_t j = 0; j < grid_data->num_cells; ++j) {
+           for (size_t j = 0; j < grid_data->count[CELL]; ++j) {
 
              int curr_cell_id = (int)(grid_data->cell_ids[j]);
 
@@ -598,7 +598,7 @@ int main(void) {
              }
            }
 
-           for (size_t j = 0; j < grid_data->num_edges; ++j)
+           for (size_t j = 0; j < grid_data->count[EDGE]; ++j)
              if (ref_edge_type[i][grid_data->edge_ids[j]] !=
                  grid_data->edge_type[j])
                PUT_ERR("error in edge_type");
@@ -703,20 +703,17 @@ static void check_dist_owner(
     yac_dist_grid_get_basic_grid_data(
       yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name));
 
-  size_t local_size;
+  size_t local_size = grid_data->count[location];
   yac_int const * local_ids;
   switch(location) {
     default:
     case(CELL):
-      local_size = grid_data->num_cells;
       local_ids = grid_data->cell_ids;
       break;
     case(CORNER):
-      local_size = grid_data->num_vertices;
       local_ids = grid_data->vertex_ids;
       break;
     case(EDGE):
-      local_size = grid_data->num_edges;
       local_ids = grid_data->edge_ids;
       break;
   };

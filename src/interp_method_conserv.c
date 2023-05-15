@@ -116,7 +116,7 @@ static int get_max_num_vertices_per_cell(
   struct const_basic_grid_data * basic_grid_data) {
 
   int max_num_vertices_per_cell = 0;
-  for (size_t i = 0; i < basic_grid_data->num_cells; ++i)
+  for (size_t i = 0; i < basic_grid_data->count[CELL]; ++i)
     if (basic_grid_data->num_vertices_per_cell[i] >
         max_num_vertices_per_cell)
       max_num_vertices_per_cell =

@@ -83,9 +83,7 @@ struct const_basic_grid_data {
   const_remote_point_infos_pointer cell_owners;
   const_remote_point_infos_pointer vertex_owners;
   const_remote_point_infos_pointer edge_owners;
-  const size_t num_cells;
-  const size_t num_vertices;
-  const size_t num_edges;
+  const size_t count[3];
 };
 
 // information about a point on a remote process
