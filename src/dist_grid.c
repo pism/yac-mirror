@@ -2330,8 +2330,8 @@ static struct yac_field_data field_data_init(
   return dist_field_data;
 }
 
-static void generate_dist_grid(
-  struct dist_grid * dist_grid, struct proc_sphere_part_node * proc_sphere_part,
+static struct dist_grid generate_dist_grid(
+  struct proc_sphere_part_node * proc_sphere_part,
   struct yac_basic_grid * grid, MPI_Comm comm) {
 
   struct basic_grid_data * grid_data = yac_basic_grid_get_data(grid);
@@ -2608,51 +2608,52 @@ static void generate_dist_grid(
 
   yac_mpi_call(MPI_Type_free(&dt_coord), comm);
 
-  dist_grid->comm = comm;
-  dist_grid->vertex_coordinates = vertex_coordinates;
-  dist_grid->cell_ids = cell_ids;
-  dist_grid->vertex_ids = vertex_ids;
-  dist_grid->edge_ids = edge_ids;
-  dist_grid->num_cells = num_cells;
-  dist_grid->num_vertices = num_vertices;
-  dist_grid->num_edges = num_edges;
-  dist_grid->num_vertices_per_cell = num_vertices_per_cell;
-  dist_grid->cell_to_vertex = cell_to_vertex;
-  dist_grid->cell_to_vertex_offsets = cell_to_vertex_offsets;
-  dist_grid->cell_to_edge = cell_to_edge;
-  dist_grid->cell_to_edge_offsets = cell_to_edge_offsets;
-  dist_grid->edge_to_vertex = edge_to_vertex;
-  dist_grid->cell_bnd_circles = cell_bnd_circles;
-  dist_grid->edge_type = edge_type;
-  dist_grid->sorted_cell_ids = NULL;
-  dist_grid->sorted_vertex_ids = NULL;
-  dist_grid->sorted_edge_ids = NULL;
-  dist_grid->sorted_cell_reorder_idx = NULL;
-  dist_grid->sorted_vertex_reorder_idx = NULL;
-  dist_grid->sorted_edge_reorder_idx = NULL;
-  generate_sorted_ids(cell_ids, num_cells, &(dist_grid->sorted_cell_ids),
-                      &(dist_grid->sorted_cell_reorder_idx));
-  generate_sorted_ids(vertex_ids, num_vertices, &(dist_grid->sorted_vertex_ids),
-                      &(dist_grid->sorted_vertex_reorder_idx));
-  generate_sorted_ids(edge_ids, num_edges, &(dist_grid->sorted_edge_ids),
-                      &(dist_grid->sorted_edge_reorder_idx));
-  dist_grid->core_vertex_mask =
+  struct dist_grid dist_grid =
+    {.comm = comm,
+     .vertex_coordinates = vertex_coordinates,
+     .cell_ids = cell_ids,
+     .vertex_ids = vertex_ids,
+     .edge_ids = edge_ids,
+     .num_cells = num_cells,
+     .num_vertices = num_vertices,
+     .num_edges = num_edges,
+     .num_vertices_per_cell = num_vertices_per_cell,
+     .cell_to_vertex = cell_to_vertex,
+     .cell_to_vertex_offsets = cell_to_vertex_offsets,
+     .cell_to_edge = cell_to_edge,
+     .cell_to_edge_offsets = cell_to_edge_offsets,
+     .edge_to_vertex = edge_to_vertex,
+     .cell_bnd_circles = cell_bnd_circles,
+     .edge_type = edge_type,
+     .sorted_cell_ids = NULL,
+     .sorted_vertex_ids = NULL,
+     .sorted_edge_ids = NULL,
+     .sorted_cell_reorder_idx = NULL,
+     .sorted_vertex_reorder_idx = NULL,
+     .sorted_edge_reorder_idx = NULL};
+  generate_sorted_ids(cell_ids, num_cells, &(dist_grid.sorted_cell_ids),
+                      &(dist_grid.sorted_cell_reorder_idx));
+  generate_sorted_ids(vertex_ids, num_vertices, &(dist_grid.sorted_vertex_ids),
+                      &(dist_grid.sorted_vertex_reorder_idx));
+  generate_sorted_ids(edge_ids, num_edges, &(dist_grid.sorted_edge_ids),
+                      &(dist_grid.sorted_edge_reorder_idx));
+  dist_grid.core_vertex_mask =
     determine_core_vertex_mask(
       proc_sphere_part, comm_rank, vertex_coordinates, num_total_vertices);
-  dist_grid->core_cell_mask =
+  dist_grid.core_cell_mask =
     determine_cell_core_mask(
-      dist_grid->core_vertex_mask, dist_grid, comm_rank == 0);
-  dist_grid->core_edge_mask =
-    determine_edge_core_mask(dist_grid->core_vertex_mask, dist_grid);
-  dist_grid->num_total_cells = num_total_cells;
-  dist_grid->num_total_vertices = num_total_vertices;
-  dist_grid->num_total_edges = num_total_edges;
-  dist_grid->field_data.cell = cell_field_data;
-  dist_grid->field_data.vertex = vertex_field_data;
-  dist_grid->field_data.edge = edge_field_data;
+      dist_grid.core_vertex_mask, &dist_grid, comm_rank == 0);
+  dist_grid.core_edge_mask =
+    determine_edge_core_mask(dist_grid.core_vertex_mask, &dist_grid);
+  dist_grid.num_total_cells = num_total_cells;
+  dist_grid.num_total_vertices = num_total_vertices;
+  dist_grid.num_total_edges = num_total_edges;
+  dist_grid.field_data.cell = cell_field_data;
+  dist_grid.field_data.vertex = vertex_field_data;
+  dist_grid.field_data.edge = edge_field_data;
 
   generate_dist_grid_remote_point_infos(
-    dist_grid, proc_sphere_part,
+    &dist_grid, proc_sphere_part,
     dist_cell_owner, dist_vertex_owner, dist_edge_owner);
 
   free(dist_cell_owner->data);
@@ -2661,6 +2662,8 @@ static void generate_dist_grid(
   free(dist_vertex_owner);
   free(dist_edge_owner->data);
   free(dist_edge_owner);
+
+  return dist_grid;
 }
 
 static void setup_search_data(struct dist_grid_pair * dist_grid_pair) {
@@ -2779,10 +2782,10 @@ struct dist_grid_pair * yac_dist_grid_pair_new(
     generate_dist_grid_decomposition(grid_a, grid_b, comm);
 
   // redistribute grid_a and grid_b according to decomposition
-  generate_dist_grid(
-    &(grid_pair->dist_grid[0]), grid_pair->proc_sphere_part, grid_a, comm);
-  generate_dist_grid(
-    &(grid_pair->dist_grid[1]), grid_pair->proc_sphere_part, grid_b, comm);
+  grid_pair->dist_grid[0] =
+    generate_dist_grid(grid_pair->proc_sphere_part, grid_a, comm);
+  grid_pair->dist_grid[1] =
+    generate_dist_grid(grid_pair->proc_sphere_part, grid_b, comm);
 
   // build search data structures for local cells and vertices in
   // distributed grid
