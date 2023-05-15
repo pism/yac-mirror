@@ -2953,10 +2953,8 @@ static void yac_dist_grid_free(struct dist_grid grid) {
     free(grid.core_mask[i]);
     free(grid.sorted_ids[i]);
     free(grid.sorted_reorder_idx[i]);
+    yac_remote_point_infos_free(grid.owners[i], grid.total_count[i]);
   }
-  yac_remote_point_infos_free(grid.owners[CELL], grid.total_count[CELL]);
-  yac_remote_point_infos_free(grid.owners[CORNER], grid.total_count[CORNER]);
-  yac_remote_point_infos_free(grid.owners[EDGE], grid.total_count[EDGE]);
   yac_field_data_set_free(grid.field_data);
 }
 
@@ -3450,32 +3448,21 @@ static void pack_grid_data(
 
   void * pack_data_ = xmalloc(pack_size);
 
-  void (*func_pack)(
-    struct dist_grid * dist_grid, size_t idx, void * buffer, int buffer_size,
-    int * position, MPI_Datatype bnd_circle_dt, MPI_Datatype point_info_dt,
-    MPI_Comm comm);
-
   YAC_ASSERT(
     (location == CELL) || (location == CORNER) || (location == EDGE),
     "ERROR(pack_grid_data): invalid location")
 
-  switch(location) {
-    default:
-    case(CELL):
-      func_pack = pack_grid_data_cell;
-      break;
-    case(CORNER):
-      func_pack = pack_grid_data_vertex;
-      break;
-    case(EDGE):
-      func_pack = pack_grid_data_edge;
-      break;
-  };
+  void (*func_pack[3])(
+    struct dist_grid * dist_grid, size_t idx, void * buffer, int buffer_size,
+    int * position, MPI_Datatype bnd_circle_dt, MPI_Datatype point_info_dt,
+    MPI_Comm comm) =
+    {pack_grid_data_cell, pack_grid_data_vertex, pack_grid_data_edge};
 
   for (size_t i = 0, offset = 0; i < count; ++i) {
     int position = 0;
-    func_pack(dist_grid, pos[i], (char*)pack_data_ + offset, pack_sizes[i],
-              &position, bnd_circle_dt, point_info_dt, comm);
+    func_pack[location](
+      dist_grid, pos[i], (char*)pack_data_ + offset, pack_sizes[i],
+      &position, bnd_circle_dt, point_info_dt, comm);
     pack_sizes[i] = position;
     offset += (size_t)position;
   }
