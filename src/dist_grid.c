@@ -137,9 +137,7 @@ struct dist_grid {
   size_t_2_pointer edge_to_vertex;
   struct bounding_circle * cell_bnd_circles;
   enum yac_edge_type * edge_type;
-  struct remote_point_infos * cell_owners;   // original cell owner(s)
-  struct remote_point_infos * vertex_owners; // original vertex owner(s)
-  struct remote_point_infos * edge_owners;   // original edge owner(s)
+  struct remote_point_infos * owners[3];   // original owner(s)
   size_t total_count[3];
   size_t count[3];
   int * core_mask[3];
@@ -677,15 +675,15 @@ static void generate_dist_grid_remote_point_infos(
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  dist_grid->cell_owners =
+  dist_grid->owners[CELL] =
     generate_remote_point_infos(
       dist_grid->sorted_ids[CELL], dist_grid->sorted_reorder_idx[CELL],
       dist_grid->count[CELL], dist_cell_owner);
-  dist_grid->vertex_owners =
+  dist_grid->owners[CORNER] =
     generate_remote_point_infos(
       dist_grid->sorted_ids[CORNER], dist_grid->sorted_reorder_idx[CORNER],
       dist_grid->count[CORNER], dist_vertex_owner);
-  dist_grid->edge_owners =
+  dist_grid->owners[EDGE] =
     generate_remote_point_infos(
       dist_grid->sorted_ids[EDGE], dist_grid->sorted_reorder_idx[EDGE],
       dist_grid->count[EDGE], dist_edge_owner);
@@ -695,13 +693,13 @@ static void generate_dist_grid_remote_point_infos(
 
   for (size_t i = 0; i < dist_grid->count[CELL]; ++i)
     YAC_ASSERT(
-      dist_grid->cell_owners[i].count != -1,
+      dist_grid->owners[CELL][i].count != -1,
       "ERROR(generate_dist_grid_remote_point_infos):"
       "no owner information for a cell available")
   for (size_t i = 0; i < dist_grid->count[CORNER]; ++i)
-    if (dist_grid->vertex_owners[i].count == -1) ++num_missing_vertices;
+    if (dist_grid->owners[CORNER][i].count == -1) ++num_missing_vertices;
   for (size_t i = 0; i < dist_grid->count[EDGE]; ++i)
-    if (dist_grid->edge_owners[i].count == -1) ++num_missing_edges;
+    if (dist_grid->owners[EDGE][i].count == -1) ++num_missing_edges;
 
   size_t total_num_missing = num_missing_vertices + num_missing_edges;
   int * ranks_buffer = xmalloc(total_num_missing * sizeof(*ranks_buffer));
@@ -717,7 +715,7 @@ static void generate_dist_grid_remote_point_infos(
 
   size_t offset = 0;
   for (size_t i = 0, j = 0; i < dist_grid->count[CORNER]; ++i) {
-    if (dist_grid->vertex_owners[i].count == -1) {
+    if (dist_grid->owners[CORNER][i].count == -1) {
 
       vertex_reorder[j] = i;
       ++j;
@@ -727,7 +725,7 @@ static void generate_dist_grid_remote_point_infos(
     }
   }
   for (size_t i = 0, j = 0; i < dist_grid->count[EDGE]; ++i) {
-    if (dist_grid->edge_owners[i].count == -1) {
+    if (dist_grid->owners[EDGE][i].count == -1) {
       // compute middle point of edge
       size_t * vertex_idxes = &(dist_grid->edge_to_vertex[i][0]);
       yac_int vertex_ids[2] = {dist_grid->ids[CORNER][vertex_idxes[0]],
@@ -970,7 +968,7 @@ static void generate_dist_grid_remote_point_infos(
   {
     size_t counts[2] = {0, 0}, count = 0, offset = 0;
     struct remote_point_infos * remote_points[2] =
-      {dist_grid->vertex_owners, dist_grid->edge_owners};
+      {dist_grid->owners[CORNER], dist_grid->owners[EDGE]};
     size_t * reorder[2] = {vertex_reorder, edge_reorder};
     for (int i = 0; i < comm_size; ++i) {
       for (int j = 0; j < 2; ++j) {
@@ -2956,9 +2954,9 @@ static void yac_dist_grid_free(struct dist_grid grid) {
     free(grid.sorted_ids[i]);
     free(grid.sorted_reorder_idx[i]);
   }
-  yac_remote_point_infos_free(grid.cell_owners, grid.total_count[CELL]);
-  yac_remote_point_infos_free(grid.vertex_owners, grid.total_count[CORNER]);
-  yac_remote_point_infos_free(grid.edge_owners, grid.total_count[EDGE]);
+  yac_remote_point_infos_free(grid.owners[CELL], grid.total_count[CELL]);
+  yac_remote_point_infos_free(grid.owners[CORNER], grid.total_count[CORNER]);
+  yac_remote_point_infos_free(grid.owners[EDGE], grid.total_count[EDGE]);
   yac_field_data_set_free(grid.field_data);
 }
 
@@ -3234,13 +3232,13 @@ static void get_pack_sizes_cell(
       pack_size_base_cell +
       num_vertices * (pack_size_base_vertex + pack_size_base_edge) +
       yac_remote_point_infos_get_pack_size(
-        dist_grid->cell_owners + idx, point_info_dt, comm);
+        dist_grid->owners[CELL] + idx, point_info_dt, comm);
     for (int j = 0; j < num_vertices; ++j) {
       pack_size +=
         yac_remote_point_infos_get_pack_size(
-          dist_grid->vertex_owners + curr_vertices[j], point_info_dt, comm) +
+          dist_grid->owners[CORNER] + curr_vertices[j], point_info_dt, comm) +
         yac_remote_point_infos_get_pack_size(
-          dist_grid->edge_owners + curr_edges[j], point_info_dt, comm);
+          dist_grid->owners[EDGE] + curr_edges[j], point_info_dt, comm);
     }
     pack_sizes[i] = pack_size;
   }
@@ -3256,7 +3254,7 @@ static void get_pack_sizes_vertex(
     pack_sizes[i] =
       pack_size_base_vertex +
       yac_remote_point_infos_get_pack_size(
-        dist_grid->vertex_owners + pos[i], point_info_dt, comm);
+        dist_grid->owners[CORNER] + pos[i], point_info_dt, comm);
 }
 
 static void get_pack_sizes_edge(
@@ -3273,11 +3271,11 @@ static void get_pack_sizes_edge(
       pack_size_base_edge +
       2 * pack_size_base_vertex +
       yac_remote_point_infos_get_pack_size(
-        dist_grid->edge_owners + pos[i], point_info_dt, comm) +
+        dist_grid->owners[EDGE] + pos[i], point_info_dt, comm) +
       yac_remote_point_infos_get_pack_size(
-        dist_grid->vertex_owners + curr_vertices[0], point_info_dt, comm) +
+        dist_grid->owners[CORNER] + curr_vertices[0], point_info_dt, comm) +
       yac_remote_point_infos_get_pack_size(
-        dist_grid->vertex_owners + curr_vertices[1], point_info_dt, comm);
+        dist_grid->owners[CORNER] + curr_vertices[1], point_info_dt, comm);
   }
 }
 
@@ -3341,7 +3339,7 @@ static void pack_grid_data_vertex(
              buffer_size, position, comm), comm);
   // vertex owner
   yac_remote_point_infos_pack_single(
-    dist_grid->vertex_owners + idx, buffer, buffer_size, position,
+    dist_grid->owners[CORNER] + idx, buffer, buffer_size, position,
     point_info_dt, comm);
   // pack field data
   pack_field_data(
@@ -3376,7 +3374,7 @@ static void pack_grid_data_edge_(
     comm);
   // edge owner
   yac_remote_point_infos_pack_single(
-    dist_grid->edge_owners + idx, buffer, buffer_size, position,
+    dist_grid->owners[EDGE] + idx, buffer, buffer_size, position,
     point_info_dt, comm);
   // pack field data
   pack_field_data(
@@ -3424,7 +3422,7 @@ static void pack_grid_data_cell(
              buffer_size, position, comm), comm);
   // cell owner
   yac_remote_point_infos_pack_single(
-    dist_grid->cell_owners + idx, buffer, buffer_size, position,
+    dist_grid->owners[CELL] + idx, buffer, buffer_size, position,
     point_info_dt, comm);
 
   for (int i = 0; i < num_vertices; ++i) {
@@ -3667,7 +3665,7 @@ static void yac_dist_grid_add_vertices(
     xrealloc(dist_grid->core_mask[CORNER], new_num_total_vertices *
              sizeof(*core_vertex_mask));
   struct remote_point_infos * vertex_owners =
-    xrealloc(dist_grid->vertex_owners, new_num_total_vertices *
+    xrealloc(dist_grid->owners[CORNER], new_num_total_vertices *
              sizeof(*vertex_owners));
   sorted_vertex_ids =
     xrealloc(
@@ -3700,7 +3698,7 @@ static void yac_dist_grid_add_vertices(
   dist_grid->vertex_coordinates = vertex_coordinates;
   dist_grid->ids[CORNER] = vertex_ids;
   dist_grid->core_mask[CORNER] = core_vertex_mask;
-  dist_grid->vertex_owners = vertex_owners;
+  dist_grid->owners[CORNER] = vertex_owners;
   dist_grid->sorted_ids[CORNER] = sorted_vertex_ids;
   dist_grid->sorted_reorder_idx[CORNER] = sorted_vertex_reorder_idx;
   dist_grid->total_count[CORNER] = new_num_total_vertices;
@@ -3775,7 +3773,7 @@ static void yac_dist_grid_add_edges(
   size_t_2_pointer edge_to_vertex =
     xrealloc(dist_grid->edge_to_vertex, new_num_total_edges * sizeof(*edge_to_vertex));
   struct remote_point_infos * edge_owners =
-    xrealloc(dist_grid->edge_owners, new_num_total_edges * sizeof(*edge_owners));
+    xrealloc(dist_grid->owners[EDGE], new_num_total_edges * sizeof(*edge_owners));
   int * core_edge_mask =
     xrealloc(dist_grid->core_mask[EDGE], new_num_total_edges *
              sizeof(*core_edge_mask));
@@ -3835,7 +3833,7 @@ static void yac_dist_grid_add_edges(
   dist_grid->ids[EDGE] = edge_ids;
   dist_grid->edge_type = edge_type;
   dist_grid->edge_to_vertex = edge_to_vertex;
-  dist_grid->edge_owners = edge_owners;
+  dist_grid->owners[EDGE] = edge_owners;
   dist_grid->core_mask[EDGE] = core_edge_mask;
   dist_grid->sorted_ids[EDGE] = sorted_edge_ids;
   dist_grid->sorted_reorder_idx[EDGE] = sorted_edge_reorder_idx;
@@ -3924,7 +3922,7 @@ static void yac_dist_grid_add_cells(
   int * core_cell_mask =
     xrealloc(dist_grid->core_mask[CELL], new_num_total_cells * sizeof(*core_cell_mask));
   struct remote_point_infos * new_cell_owners =
-    xrealloc(dist_grid->cell_owners, new_num_total_cells * sizeof(*cell_owners));
+    xrealloc(dist_grid->owners[CELL], new_num_total_cells * sizeof(*cell_owners));
   sorted_cell_ids =
     xrealloc(
       sorted_cell_ids, new_num_total_cells * sizeof(*sorted_cell_ids));
@@ -3971,7 +3969,7 @@ static void yac_dist_grid_add_cells(
   dist_grid->cell_to_edge = new_cell_to_edge;
   dist_grid->cell_to_edge_offsets = cell_to_vertex_offsets;
   dist_grid->core_mask[CELL] = core_cell_mask;
-  dist_grid->cell_owners = new_cell_owners;
+  dist_grid->owners[CELL] = new_cell_owners;
   dist_grid->sorted_ids[CELL] = sorted_cell_ids;
   dist_grid->sorted_reorder_idx[CELL] = sorted_cell_reorder_idx;
   dist_grid->cell_bnd_circles = new_cell_bnd_circles;
@@ -5709,24 +5707,11 @@ struct remote_point * yac_dist_grid_get_remote_points(
 
   struct remote_point * remote_points = xmalloc(count * sizeof(*remote_points));
 
-  struct remote_point_infos * point_infos;
-
   YAC_ASSERT(
     (location == CELL) || (location == CORNER) ||(location == EDGE),
     "ERROR(yac_dist_grid_get_remote_points): invalid location")
   yac_int * global_ids = dist_grid->ids[location];
-  switch (location) {
-    default:
-    case(CELL):
-      point_infos = dist_grid->cell_owners;
-      break;
-    case (CORNER):
-      point_infos = dist_grid->vertex_owners;
-      break;
-    case (EDGE):
-      point_infos = dist_grid->edge_owners;
-      break;
-  };
+  struct remote_point_infos * point_infos = dist_grid->owners[location];
 
   for (size_t i = 0; i < count; ++i) {
     remote_points[i].global_id = global_ids[points[i]];
@@ -6637,18 +6622,7 @@ void yac_dist_grid_pair_determine_orig_owner(
   YAC_ASSERT(
     (location == CELL) || (location == CORNER) || (location == EDGE),
     "ERROR(yac_dist_grid_pair_determine_orig_owner): invalid location");
-  switch (location) {
-    default:
-    case(CELL):
-      orig_owners = dist_grid->cell_owners;
-      break;
-    case(CORNER):
-      orig_owners = dist_grid->vertex_owners;
-      break;
-    case(EDGE):
-      orig_owners = dist_grid->edge_owners;
-      break;
-  };
+  orig_owners = dist_grid->owners[location];
 
   for (size_t i = 0; i < count; ++i) {
 
