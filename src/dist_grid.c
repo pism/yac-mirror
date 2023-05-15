@@ -665,28 +665,20 @@ void yac_remote_points_unpack(
 }
 
 static void generate_dist_grid_remote_point_infos(
-  struct dist_grid * dist_grid, struct proc_sphere_part_node * proc_sphere_part,
-  struct remote_points * dist_cell_owner,
-  struct remote_points * dist_vertex_owner,
-  struct remote_points * dist_edge_owner) {
+  struct dist_grid * dist_grid,
+  struct proc_sphere_part_node * proc_sphere_part,
+  struct remote_points ** dist_owner) {
 
   MPI_Comm comm = dist_grid->comm;
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  dist_grid->owners[CELL] =
-    generate_remote_point_infos(
-      dist_grid->sorted_ids[CELL], dist_grid->sorted_reorder_idx[CELL],
-      dist_grid->count[CELL], dist_cell_owner);
-  dist_grid->owners[CORNER] =
-    generate_remote_point_infos(
-      dist_grid->sorted_ids[CORNER], dist_grid->sorted_reorder_idx[CORNER],
-      dist_grid->count[CORNER], dist_vertex_owner);
-  dist_grid->owners[EDGE] =
-    generate_remote_point_infos(
-      dist_grid->sorted_ids[EDGE], dist_grid->sorted_reorder_idx[EDGE],
-      dist_grid->count[EDGE], dist_edge_owner);
+  for (int i = 0; i < 3; ++i)
+    dist_grid->owners[i] =
+      generate_remote_point_infos(
+        dist_grid->sorted_ids[i], dist_grid->sorted_reorder_idx[i],
+        dist_grid->count[i], dist_owner[i]);
 
   size_t num_missing_vertices = 0;
   size_t num_missing_edges = 0;
@@ -864,7 +856,7 @@ static void generate_dist_grid_remote_point_infos(
     {remote_point_infos_buffer,
      remote_point_infos_buffer + num_requested_ids[0]};
   struct remote_points * local_remote_points[2] =
-    {dist_vertex_owner, dist_edge_owner};
+    {dist_owner[CORNER], dist_owner[EDGE]};
 
   size_t max_num_requested_ids = MAX(num_requested_ids[0], num_requested_ids[1]);
   size_t * reorder_buffer = xmalloc(max_num_requested_ids * sizeof(*reorder_buffer));
@@ -1210,7 +1202,7 @@ static int * generate_vertex_ids(
   if (grid->num_vertices != 0) {
     YAC_ASSERT(
       ids_available_local || !ids_available_global,
-      "ERROR(generate_dist_remote_points_vertex): inconsistent global ids")
+      "ERROR(generate_vertex_ids): inconsistent global ids")
 
     // generate core mask if not available
     if (grid->core_vertex_mask == NULL) {
@@ -1694,12 +1686,9 @@ static size_t_2_pointer generate_edge_to_cell(
   return edge_to_cell;
 }
 
-static void generate_dist_remote_points(
+static struct remote_points ** generate_dist_remote_points(
   struct proc_sphere_part_node * proc_sphere_part,
-  struct basic_grid_data * grid,
-  struct remote_points ** dist_cell_owner,
-  struct remote_points ** dist_vertex_owner,
-  struct remote_points ** dist_edge_owner, MPI_Comm comm) {
+  struct basic_grid_data * grid, MPI_Comm comm) {
 
   // generate global ids if they are missing
   generate_global_ids(proc_sphere_part, grid, comm);
@@ -1925,7 +1914,7 @@ static void generate_dist_remote_points(
   struct single_remote_point * temp_buffer =
     xmalloc(max_dist_owner_count * sizeof(*temp_buffer));
 
-  struct remote_points * dist_owners[3];
+  struct remote_points ** dist_owners = xmalloc(3 * sizeof(*dist_owners));
 
   // unpack data
   for (int i = 0; i < 3; ++i) {
@@ -1972,7 +1961,7 @@ static void generate_dist_remote_points(
 
     dist_owners[i] =
       xmalloc(remote_point_info_buffer_size * sizeof(struct remote_point_info) +
-              sizeof(*(dist_owners[0])));
+              sizeof(**dist_owners));
     dist_owners[i]->data =
       (unique_ids = xrealloc(unique_ids, num_unique_ids * sizeof(*unique_ids)));
     dist_owners[i]->count = num_unique_ids;
@@ -1999,9 +1988,7 @@ static void generate_dist_remote_points(
   free(int_buffer);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
 
-  *dist_cell_owner = dist_owners[0];
-  *dist_vertex_owner = dist_owners[1];
-  *dist_edge_owner = dist_owners[2];
+  return dist_owners;
 }
 
 static void generate_sorted_ids(
@@ -2334,17 +2321,12 @@ static struct dist_grid generate_dist_grid(
                                MPI_INT, MPI_MAX, comm), comm);
   }
 
-  struct remote_points * dist_cell_owner,
-                       * dist_vertex_owner,
-                       * dist_edge_owner;
-
-  generate_dist_remote_points(
-    proc_sphere_part, grid_data,
-    &dist_cell_owner, &dist_vertex_owner, &dist_edge_owner, comm);
+  struct remote_points ** dist_owner =
+    generate_dist_remote_points(proc_sphere_part, grid_data, comm);
 
   Xt_xmap xmap_cell_orig_to_dist =
     generate_xmap_from_remote_points(
-      dist_cell_owner->data, dist_cell_owner->count, comm);
+      dist_owner[CELL]->data, dist_owner[CELL]->count, comm);
 
   MPI_Datatype dt_single_remote_point =
     yac_get_n_single_remote_point_reorder_mpi_datatype(
@@ -2364,7 +2346,7 @@ static struct dist_grid generate_dist_grid(
 
   xt_xmap_delete(xmap_cell_orig_to_dist);
 
-  size_t num_cells = dist_cell_owner->count;
+  size_t num_cells = dist_owner[CELL]->count;
   size_t max_num_cell_corners =
     (size_t)max_num_vertices_per_cell * num_cells;
   size_t max_num_local_cell_corners =
@@ -2625,15 +2607,13 @@ static struct dist_grid generate_dist_grid(
   dist_grid.field_data.edge = edge_field_data;
 
   generate_dist_grid_remote_point_infos(
-    &dist_grid, proc_sphere_part,
-    dist_cell_owner, dist_vertex_owner, dist_edge_owner);
+    &dist_grid, proc_sphere_part, dist_owner);
 
-  free(dist_cell_owner->data);
-  free(dist_cell_owner);
-  free(dist_vertex_owner->data);
-  free(dist_vertex_owner);
-  free(dist_edge_owner->data);
-  free(dist_edge_owner);
+  for (int i = 0; i < 3; ++i) {
+    free(dist_owner[i]->data);
+    free(dist_owner[i]);
+  }
+  free(dist_owner);
 
   return dist_grid;
 }
@@ -6580,21 +6560,16 @@ void yac_dist_grid_pair_determine_dist_owner(
   YAC_ASSERT(
     (location == CELL) || (location == CORNER) || (location == EDGE),
     "ERROR(yac_dist_grid_pair_determine_dist_owner): invalid location")
-  switch (location) {
-    default:
-    case(CELL):
-      yac_dist_grid_determine_dist_cell_owner(
-        dist_grid, grid_pair->proc_sphere_part, points, count, ranks);
-      break;
-    case(CORNER):
-      yac_dist_grid_determine_dist_vertex_owner(
-        dist_grid, grid_pair->proc_sphere_part, points, count, ranks);
-      break;
-    case(EDGE):
-      yac_dist_grid_determine_dist_edge_owner(
-        dist_grid, grid_pair->proc_sphere_part, points, count, ranks);
-      break;
-  };
+
+  void (*determine_dist_owner[3])(
+    struct dist_grid * dist_grid,
+    struct proc_sphere_part_node * proc_sphere_part,
+    size_t * cells, size_t count, int * ranks) =
+    {yac_dist_grid_determine_dist_cell_owner,
+     yac_dist_grid_determine_dist_vertex_owner,
+     yac_dist_grid_determine_dist_edge_owner};
+  determine_dist_owner[location](
+    dist_grid, grid_pair->proc_sphere_part, points, count, ranks);
 }
 
 void yac_dist_grid_pair_determine_orig_owner(
