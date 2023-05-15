@@ -151,12 +151,8 @@ struct dist_grid {
   int * core_cell_mask;
   int * core_vertex_mask;
   int * core_edge_mask;
-  yac_int * sorted_cell_ids;
-  yac_int * sorted_vertex_ids;
-  yac_int * sorted_edge_ids;
-  size_t * sorted_cell_reorder_idx;
-  size_t * sorted_vertex_reorder_idx;
-  size_t * sorted_edge_reorder_idx;
+  yac_int * sorted_ids[3];
+  size_t * sorted_reorder_idx[3];
   struct yac_field_data_set field_data;
   MPI_Comm comm;
 };
@@ -691,15 +687,15 @@ static void generate_dist_grid_remote_point_infos(
 
   dist_grid->cell_owners =
     generate_remote_point_infos(
-      dist_grid->sorted_cell_ids, dist_grid->sorted_cell_reorder_idx,
+      dist_grid->sorted_ids[CELL], dist_grid->sorted_reorder_idx[CELL],
       dist_grid->num_cells, dist_cell_owner);
   dist_grid->vertex_owners =
     generate_remote_point_infos(
-      dist_grid->sorted_vertex_ids, dist_grid->sorted_vertex_reorder_idx,
+      dist_grid->sorted_ids[CORNER], dist_grid->sorted_reorder_idx[CORNER],
       dist_grid->num_vertices, dist_vertex_owner);
   dist_grid->edge_owners =
     generate_remote_point_infos(
-      dist_grid->sorted_edge_ids, dist_grid->sorted_edge_reorder_idx,
+      dist_grid->sorted_ids[EDGE], dist_grid->sorted_reorder_idx[EDGE],
       dist_grid->num_edges, dist_edge_owner);
 
   size_t num_missing_vertices = 0;
@@ -2625,18 +2621,14 @@ static struct dist_grid generate_dist_grid(
      .edge_to_vertex = edge_to_vertex,
      .cell_bnd_circles = cell_bnd_circles,
      .edge_type = edge_type,
-     .sorted_cell_ids = NULL,
-     .sorted_vertex_ids = NULL,
-     .sorted_edge_ids = NULL,
-     .sorted_cell_reorder_idx = NULL,
-     .sorted_vertex_reorder_idx = NULL,
-     .sorted_edge_reorder_idx = NULL};
-  generate_sorted_ids(cell_ids, num_cells, &(dist_grid.sorted_cell_ids),
-                      &(dist_grid.sorted_cell_reorder_idx));
-  generate_sorted_ids(vertex_ids, num_vertices, &(dist_grid.sorted_vertex_ids),
-                      &(dist_grid.sorted_vertex_reorder_idx));
-  generate_sorted_ids(edge_ids, num_edges, &(dist_grid.sorted_edge_ids),
-                      &(dist_grid.sorted_edge_reorder_idx));
+     .sorted_ids = {NULL, NULL, NULL},
+     .sorted_reorder_idx = {NULL, NULL, NULL}};
+  generate_sorted_ids(cell_ids, num_cells, &(dist_grid.sorted_ids[CELL]),
+                      &(dist_grid.sorted_reorder_idx[CELL]));
+  generate_sorted_ids(vertex_ids, num_vertices, &(dist_grid.sorted_ids[CORNER]),
+                      &(dist_grid.sorted_reorder_idx[CORNER]));
+  generate_sorted_ids(edge_ids, num_edges, &(dist_grid.sorted_ids[EDGE]),
+                      &(dist_grid.sorted_reorder_idx[EDGE]));
   dist_grid.core_vertex_mask =
     determine_core_vertex_mask(
       proc_sphere_part, comm_rank, vertex_coordinates, num_total_vertices);
@@ -3009,12 +3001,10 @@ static void yac_dist_grid_free(struct dist_grid grid) {
   free(grid.core_cell_mask);
   free(grid.core_vertex_mask);
   free(grid.core_edge_mask);
-  free(grid.sorted_cell_ids);
-  free(grid.sorted_vertex_ids);
-  free(grid.sorted_edge_ids);
-  free(grid.sorted_cell_reorder_idx);
-  free(grid.sorted_vertex_reorder_idx);
-  free(grid.sorted_edge_reorder_idx);
+  for (int i = 0; i < 3; ++i) {
+    free(grid.sorted_ids[i]);
+    free(grid.sorted_reorder_idx[i]);
+  }
   yac_remote_point_infos_free(grid.cell_owners, grid.num_total_cells);
   yac_remote_point_infos_free(grid.vertex_owners, grid.num_total_vertices);
   yac_remote_point_infos_free(grid.edge_owners, grid.num_total_edges);
@@ -3171,30 +3161,25 @@ static void lookup_single_remote_point_reorder_locally(
   struct dist_grid * grid, enum yac_location location,
   struct single_remote_point_reorder * ids, size_t * count, size_t * idx) {
 
-  yac_int * sorted_ids;
-  size_t * reorder_idx;
   size_t num_ids;
 
   YAC_ASSERT(
     (location == CELL) || (location == CORNER) || (location == EDGE),
     "ERROR(lookup_single_remote_point_reorder_locally): invalid location")
 
+  yac_int * sorted_ids = grid->sorted_ids[location];
+  size_t * reorder_idx = grid->sorted_reorder_idx[location];
+
   // get required grid data
   switch (location) {
     default:
     case (CELL):
-      sorted_ids = grid->sorted_cell_ids;
-      reorder_idx = grid->sorted_cell_reorder_idx;
       num_ids = grid->num_total_cells;
       break;
     case (CORNER):
-      sorted_ids = grid->sorted_vertex_ids;
-      reorder_idx = grid->sorted_vertex_reorder_idx;
       num_ids = grid->num_total_vertices;
       break;
     case (EDGE):
-      sorted_ids = grid->sorted_edge_ids;
-      reorder_idx = grid->sorted_edge_reorder_idx;
       num_ids = grid->num_total_edges;
       break;
   };
@@ -3688,8 +3673,8 @@ static void yac_dist_grid_add_vertices(
   qsort(vertices, count, sizeof(*vertices),
         compare_global_vertex_reorder_global_id);
 
-  yac_int * sorted_vertex_ids = grid->sorted_vertex_ids;
-  size_t * sorted_vertex_reorder_idx = grid->sorted_vertex_reorder_idx;
+  yac_int * sorted_vertex_ids = grid->sorted_ids[CORNER];
+  size_t * sorted_vertex_reorder_idx = grid->sorted_reorder_idx[CORNER];
 
   yac_int prev_global_id = vertices[0].global_id - 1;
   size_t prev_idx = 0;
@@ -3776,8 +3761,8 @@ static void yac_dist_grid_add_vertices(
   grid->vertex_ids = vertex_ids;
   grid->core_vertex_mask = core_vertex_mask;
   grid->vertex_owners = vertex_owners;
-  grid->sorted_vertex_ids = sorted_vertex_ids;
-  grid->sorted_vertex_reorder_idx = sorted_vertex_reorder_idx;
+  grid->sorted_ids[CORNER] = sorted_vertex_ids;
+  grid->sorted_reorder_idx[CORNER] = sorted_vertex_reorder_idx;
   grid->num_total_vertices = new_num_total_vertices;
 }
 
@@ -3799,8 +3784,8 @@ static void yac_dist_grid_add_edges(
   // sort edges global ids
   qsort(edges, count, sizeof(*edges), compare_global_edge_reorder_global_id);
 
-  yac_int * sorted_edge_ids = grid->sorted_edge_ids;
-  size_t * sorted_edge_reorder_idx = grid->sorted_edge_reorder_idx;
+  yac_int * sorted_edge_ids = grid->sorted_ids[EDGE];
+  size_t * sorted_edge_reorder_idx = grid->sorted_reorder_idx[EDGE];
 
   yac_int prev_global_id = edges[0].global_id - 1;
   size_t prev_idx = 0;
@@ -3889,8 +3874,8 @@ static void yac_dist_grid_add_edges(
 
   { // determine vertex indices for edge_to_vertex
     yac_quicksort_index_yac_int_size_t(vertex_ids, 2 * add_count, reorder);
-    yac_int * sorted_vertex_ids = grid->sorted_vertex_ids;
-    size_t * sorted_vertex_reorder_idx = grid->sorted_vertex_reorder_idx;
+    yac_int * sorted_vertex_ids = grid->sorted_ids[CORNER];
+    size_t * sorted_vertex_reorder_idx = grid->sorted_reorder_idx[CORNER];
     size_t total_num_vertices = grid->num_total_vertices;
     size_t * edge_to_vertex_ = (size_t*)&(edge_to_vertex[0][0]);
     // lookup global ids
@@ -3912,8 +3897,8 @@ static void yac_dist_grid_add_edges(
   grid->edge_to_vertex = edge_to_vertex;
   grid->edge_owners = edge_owners;
   grid->core_edge_mask = core_edge_mask;
-  grid->sorted_edge_ids = sorted_edge_ids;
-  grid->sorted_edge_reorder_idx = sorted_edge_reorder_idx;
+  grid->sorted_ids[EDGE] = sorted_edge_ids;
+  grid->sorted_reorder_idx[EDGE] = sorted_edge_reorder_idx;
   grid->num_total_edges = new_num_total_edges;
 }
 
@@ -3936,8 +3921,8 @@ static void yac_dist_grid_add_cells(
   // sort cells global ids
   yac_quicksort_index_yac_int_size_t(cell_ids, count, reorder_idx);
 
-  yac_int * sorted_cell_ids = grid->sorted_cell_ids;
-  size_t * sorted_cell_reorder_idx = grid->sorted_cell_reorder_idx;
+  yac_int * sorted_cell_ids = grid->sorted_ids[CELL];
+  size_t * sorted_cell_reorder_idx = grid->sorted_reorder_idx[CELL];
 
   yac_int prev_global_id = cell_ids[0] - 1;
   size_t cell_add_count = 0;
@@ -4047,8 +4032,8 @@ static void yac_dist_grid_add_cells(
   grid->cell_to_edge_offsets = cell_to_vertex_offsets;
   grid->core_cell_mask = core_cell_mask;
   grid->cell_owners = new_cell_owners;
-  grid->sorted_cell_ids = sorted_cell_ids;
-  grid->sorted_cell_reorder_idx = sorted_cell_reorder_idx;
+  grid->sorted_ids[CELL] = sorted_cell_ids;
+  grid->sorted_reorder_idx[CELL] = sorted_cell_reorder_idx;
   grid->cell_bnd_circles = new_cell_bnd_circles;
   grid->num_total_cells = new_num_total_cells;
 
@@ -5637,8 +5622,8 @@ static void yac_dist_grid_get_cell_neighbours(
 
     yac_quicksort_index_yac_int_size_t(
       request_edge_ids, recv_count, reorder_idx);
-    yac_int * sorted_edge_ids = grid->sorted_edge_ids;
-    size_t * sorted_edge_reorder_idx = grid->sorted_edge_reorder_idx;
+    yac_int * sorted_edge_ids = grid->sorted_ids[EDGE];
+    size_t * sorted_edge_reorder_idx = grid->sorted_reorder_idx[EDGE];
     size_t num_edges = grid->num_total_edges;
     yac_int * cell_ids = grid->cell_ids;
 
