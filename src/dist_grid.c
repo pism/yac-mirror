@@ -148,9 +148,7 @@ struct dist_grid {
   size_t num_cells;
   size_t num_vertices;
   size_t num_edges;
-  int * core_cell_mask;
-  int * core_vertex_mask;
-  int * core_edge_mask;
+  int * core_mask[3];
   yac_int * sorted_ids[3];
   size_t * sorted_reorder_idx[3];
   struct yac_field_data_set field_data;
@@ -2629,14 +2627,14 @@ static struct dist_grid generate_dist_grid(
                       &(dist_grid.sorted_reorder_idx[CORNER]));
   generate_sorted_ids(edge_ids, num_edges, &(dist_grid.sorted_ids[EDGE]),
                       &(dist_grid.sorted_reorder_idx[EDGE]));
-  dist_grid.core_vertex_mask =
+  dist_grid.core_mask[CORNER] =
     determine_core_vertex_mask(
       proc_sphere_part, comm_rank, vertex_coordinates, num_total_vertices);
-  dist_grid.core_cell_mask =
+  dist_grid.core_mask[CELL] =
     determine_cell_core_mask(
-      dist_grid.core_vertex_mask, &dist_grid, comm_rank == 0);
-  dist_grid.core_edge_mask =
-    determine_edge_core_mask(dist_grid.core_vertex_mask, &dist_grid);
+      dist_grid.core_mask[CORNER], &dist_grid, comm_rank == 0);
+  dist_grid.core_mask[EDGE] =
+    determine_edge_core_mask(dist_grid.core_mask[CORNER], &dist_grid);
   dist_grid.num_total_cells = num_total_cells;
   dist_grid.num_total_vertices = num_total_vertices;
   dist_grid.num_total_edges = num_total_edges;
@@ -2819,20 +2817,18 @@ size_t yac_dist_grid_get_local_count(
   YAC_ASSERT(
     (location == CELL) || (location == CORNER) || (location == EDGE),
     "ERROR(yac_dist_grid_get_local_count): invalid location")
+  int * core_mask = dist_grid->core_mask[location];
   switch (location) {
     default:
     case(CELL):
       return
-        determine_local_count(
-          dist_grid->num_cells, dist_grid->core_cell_mask);
+        determine_local_count(dist_grid->num_cells, core_mask);
     case (CORNER):
       return
-        determine_local_count(
-          dist_grid->num_vertices, dist_grid->core_vertex_mask);
+        determine_local_count(dist_grid->num_vertices, core_mask);
     case (EDGE):
       return
-        determine_local_count(
-          dist_grid->num_edges, dist_grid->core_edge_mask);
+        determine_local_count(dist_grid->num_edges, core_mask);
   };
 }
 
@@ -2856,12 +2852,7 @@ static int const * yac_dist_grid_get_core_mask(
   YAC_ASSERT(
     (location == CELL) || (location == CORNER) || (location == EDGE),
     "ERROR(yac_dist_grid_get_core_mask): invalid location")
-  switch (location) {
-    default:
-    case(CELL): return dist_grid->core_cell_mask;
-    case (CORNER): return dist_grid->core_vertex_mask;
-    case (EDGE): return dist_grid->core_edge_mask;
-  };
+  return dist_grid->core_mask[location];
 }
 
 static yac_int const * yac_dist_grid_get_global_ids(
@@ -2998,10 +2989,8 @@ static void yac_dist_grid_free(struct dist_grid grid) {
   free(grid.cell_bnd_circles);
   free(grid.edge_type);
   free(grid.edge_to_vertex);
-  free(grid.core_cell_mask);
-  free(grid.core_vertex_mask);
-  free(grid.core_edge_mask);
   for (int i = 0; i < 3; ++i) {
+    free(grid.core_mask[i]);
     free(grid.sorted_ids[i]);
     free(grid.sorted_reorder_idx[i]);
   }
@@ -3724,7 +3713,7 @@ static void yac_dist_grid_add_vertices(
   yac_int * vertex_ids =
     xrealloc(grid->vertex_ids, new_num_total_vertices * sizeof(*vertex_ids));
   int * core_vertex_mask =
-    xrealloc(grid->core_vertex_mask, new_num_total_vertices *
+    xrealloc(grid->core_mask[CORNER], new_num_total_vertices *
              sizeof(*core_vertex_mask));
   struct remote_point_infos * vertex_owners =
     xrealloc(grid->vertex_owners, new_num_total_vertices *
@@ -3759,7 +3748,7 @@ static void yac_dist_grid_add_vertices(
 
   grid->vertex_coordinates = vertex_coordinates;
   grid->vertex_ids = vertex_ids;
-  grid->core_vertex_mask = core_vertex_mask;
+  grid->core_mask[CORNER] = core_vertex_mask;
   grid->vertex_owners = vertex_owners;
   grid->sorted_ids[CORNER] = sorted_vertex_ids;
   grid->sorted_reorder_idx[CORNER] = sorted_vertex_reorder_idx;
@@ -3837,7 +3826,7 @@ static void yac_dist_grid_add_edges(
   struct remote_point_infos * edge_owners =
     xrealloc(grid->edge_owners, new_num_total_edges * sizeof(*edge_owners));
   int * core_edge_mask =
-    xrealloc(grid->core_edge_mask, new_num_total_edges *
+    xrealloc(grid->core_mask[EDGE], new_num_total_edges *
              sizeof(*core_edge_mask));
   sorted_edge_ids =
     xrealloc(
@@ -3896,7 +3885,7 @@ static void yac_dist_grid_add_edges(
   grid->edge_type = edge_type;
   grid->edge_to_vertex = edge_to_vertex;
   grid->edge_owners = edge_owners;
-  grid->core_edge_mask = core_edge_mask;
+  grid->core_mask[EDGE] = core_edge_mask;
   grid->sorted_ids[EDGE] = sorted_edge_ids;
   grid->sorted_reorder_idx[EDGE] = sorted_edge_reorder_idx;
   grid->num_total_edges = new_num_total_edges;
@@ -3982,7 +3971,7 @@ static void yac_dist_grid_add_cells(
     xrealloc(grid->cell_bnd_circles, new_num_total_cells *
              sizeof(*new_cell_bnd_circles));
   int * core_cell_mask =
-    xrealloc(grid->core_cell_mask, new_num_total_cells * sizeof(*core_cell_mask));
+    xrealloc(grid->core_mask[CELL], new_num_total_cells * sizeof(*core_cell_mask));
   struct remote_point_infos * new_cell_owners =
     xrealloc(grid->cell_owners, new_num_total_cells * sizeof(*cell_owners));
   sorted_cell_ids =
@@ -4030,7 +4019,7 @@ static void yac_dist_grid_add_cells(
   grid->cell_to_vertex_offsets = cell_to_vertex_offsets;
   grid->cell_to_edge = new_cell_to_edge;
   grid->cell_to_edge_offsets = cell_to_vertex_offsets;
-  grid->core_cell_mask = core_cell_mask;
+  grid->core_mask[CELL] = core_cell_mask;
   grid->cell_owners = new_cell_owners;
   grid->sorted_ids[CELL] = sorted_cell_ids;
   grid->sorted_reorder_idx[CELL] = sorted_cell_reorder_idx;
