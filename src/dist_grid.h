@@ -69,9 +69,7 @@ typedef struct remote_point_infos const * const const_remote_point_infos_pointer
 
 struct const_basic_grid_data {
   const_coordinate_pointer vertex_coordinates;
-  const_yac_int_pointer cell_ids;
-  const_yac_int_pointer vertex_ids;
-  const_yac_int_pointer edge_ids;
+  const_yac_int_pointer ids[3];
   const_int_pointer num_vertices_per_cell;
   const_size_t_pointer cell_to_vertex;
   const_size_t_pointer cell_to_vertex_offsets;

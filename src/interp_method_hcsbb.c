@@ -1888,7 +1888,7 @@ static int get_matching_vertex_triangle(
     src_grid_data->cell_to_vertex +
     src_grid_data->cell_to_vertex_offsets[src_cell];
   int num_src_vertices = src_grid_data->num_vertices_per_cell[src_cell];
-  yac_int const * vertex_ids = src_grid_data->vertex_ids;
+  yac_int const * vertex_ids = src_grid_data->ids[CORNER];
 
   // Find start point for triangulation of current source cell. This ensures
   // that the result is decomposition independent.
@@ -1920,7 +1920,7 @@ static int get_matching_aux_cell_triangle(
   size_t const * curr_vertices =
     src_grid_data->cell_to_vertex +
     src_grid_data->cell_to_vertex_offsets[src_cell];
-  yac_int const * cell_ids = src_grid_data->cell_ids;
+  yac_int const * cell_ids = src_grid_data->ids[CELL];
 
   int ret = 0;
 

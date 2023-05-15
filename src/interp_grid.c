@@ -197,12 +197,7 @@ static yac_int const * get_tgt_grid_global_ids(
     (location == CELL) || (location == CORNER) || (location == EDGE),
     "ERROR(get_tgt_grid_global_ids): invalide target location")
 
-  switch(location) {
-    default:
-    case(CELL): return basic_grid_data->cell_ids;
-    case(CORNER): return basic_grid_data->vertex_ids;
-    case(EDGE): return basic_grid_data->edge_ids;
-  };
+  return basic_grid_data->ids[location];
 }
 
 enum yac_location yac_interp_grid_get_tgt_field_location(
@@ -298,12 +293,7 @@ const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
     (location == EDGE),
     "ERROR(yac_interp_grid_get_src_field_global_ids): "
     "invalid source field location")
-  switch (location) {
-    default:
-    case (CORNER): return basic_grid_data->vertex_ids;
-    case (CELL): return basic_grid_data->cell_ids;
-    case (EDGE): return basic_grid_data->edge_ids;
-  };
+  return basic_grid_data->ids[location];
 }
 
 const_coordinate_pointer yac_interp_grid_get_src_field_coords(

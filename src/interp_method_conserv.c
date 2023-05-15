@@ -323,7 +323,7 @@ static size_t do_search_conserv_1st_order (struct interp_method * method,
 
       for (size_t j = 0; j < curr_num_src_per_tgt; ++j)
         temp_src_global_ids[j] =
-          src_basic_grid_data->cell_ids[curr_src_cells[j]];
+          src_basic_grid_data->ids[CELL][curr_src_cells[j]];
 
       yac_quicksort_index_yac_int_size_t(
         temp_src_global_ids, curr_num_src_per_tgt, curr_src_cells);
@@ -632,7 +632,7 @@ static void compute_super_cells(
     size_t curr_num_overlaps = num_tgt_per_src[i];
     size_t curr_src_cell = (*src_cells)[i];
     yac_int curr_src_global_id =
-      src_basic_grid_data->cell_ids[curr_src_cell];
+      src_basic_grid_data->ids[CELL][curr_src_cell];
 
     for (size_t k = 0; k < curr_num_overlaps; ++k, ++j) {
 
@@ -642,7 +642,7 @@ static void compute_super_cells(
       curr_super_cell->src.global_id = curr_src_global_id;
       curr_super_cell->tgt.local_id = curr_tgt_cell;
       curr_super_cell->tgt.global_id =
-        tgt_basic_grid_data->cell_ids[curr_tgt_cell];
+        tgt_basic_grid_data->ids[CELL][curr_tgt_cell];
     }
   }
   free(tgt_cells);
@@ -900,10 +900,10 @@ static struct weight_vector_3d * compute_src_cell_gradients(
     weight_vector_data_buffer_offset += curr_num_neigh + 1;
     G_i->n = curr_num_neigh + 1;
     G_i->data[0].local_id = src_cells[i];
-    G_i->data[0].global_id = src_basic_grid_data->cell_ids[src_cells[i]];
+    G_i->data[0].global_id = src_basic_grid_data->ids[CELL][src_cells[i]];
     for (size_t j = 0; j < curr_num_neigh; ++j) {
       G_i->data[j+1].local_id = curr_neighs[j];
-      G_i->data[j+1].global_id = src_basic_grid_data->cell_ids[curr_neighs[j]];
+      G_i->data[j+1].global_id = src_basic_grid_data->ids[CELL][curr_neighs[j]];
     }
 
     // area of the polygon that is formed by connecting the barycenters of
