@@ -2708,6 +2708,30 @@ static void get_grid_cells(
   }
 }
 
+static struct proc_sphere_part_node *
+generate_dist_grid_decomposition(
+  struct yac_basic_grid * grid_a, struct yac_basic_grid * grid_b,
+  MPI_Comm comm) {
+
+  size_t num_cells_a = yac_basic_grid_get_data(grid_a)->num_cells;
+  size_t num_cells_b = yac_basic_grid_get_data(grid_b)->num_cells;
+
+  // gather cell centers from both grids into single array
+  size_t num_cells = num_cells_a + num_cells_b;
+  struct dist_cell * cells = xmalloc(num_cells * sizeof(*cells));
+  get_grid_cells(grid_a, cells, comm);
+  get_grid_cells(grid_b, cells + num_cells_a, comm);
+
+  // redistribute all cell centers and build parallel sphere
+  // part for vertices
+  struct proc_sphere_part_node * proc_sphere_part =
+    yac_redistribute_cells(&cells, &num_cells, comm);
+
+  free(cells);
+
+  return proc_sphere_part;
+}
+
 struct dist_grid_pair * yac_dist_grid_pair_new(
   struct yac_basic_grid * grid_a, struct yac_basic_grid * grid_b,
   MPI_Comm comm) {
@@ -2730,6 +2754,7 @@ struct dist_grid_pair * yac_dist_grid_pair_new(
   yac_mpi_call(MPI_Comm_dup(comm, &comm_copy), comm);
   comm = comm_copy;
 
+  // ensure same grid ordering on all processes
   if (strcmp(yac_basic_grid_get_name(grid_a),
              yac_basic_grid_get_name(grid_b)) > 0) {
     struct yac_basic_grid * grid_swap = grid_a;
@@ -2739,26 +2764,21 @@ struct dist_grid_pair * yac_dist_grid_pair_new(
 
   struct dist_grid_pair * grid_pair = xmalloc(1 * sizeof(*grid_pair));
 
-  size_t num_cells_a = yac_basic_grid_get_data(grid_a)->num_cells;
-  size_t num_cells_b = yac_basic_grid_get_data(grid_b)->num_cells;
-
-  size_t num_cells = num_cells_a + num_cells_b;
-  struct dist_cell * cells = xmalloc(num_cells * sizeof(*cells));
-  get_grid_cells(grid_a, cells, comm);
-  get_grid_cells(grid_b, cells + num_cells_a, comm);
-
   strncpy((char*)grid_pair->grid_names[0],
           yac_basic_grid_get_name(grid_a), YAC_MAX_CHARLEN-1);
   strncpy((char*)grid_pair->grid_names[1],
           yac_basic_grid_get_name(grid_b), YAC_MAX_CHARLEN-1);
   grid_pair->comm = comm;
 
-  // redistribute all points and build parallel sphere part for vertices
+  // generate a decomposition for the distributed grid pair
+  // with the following properties:
+  //   * each process covers a unique area on the sphere
+  //   * number of cells (from grid_a and/or grid_b) per area
+  //     is roughly the same
   grid_pair->proc_sphere_part =
-    yac_redistribute_cells(&cells, &num_cells, comm);
-  free(cells);
+    generate_dist_grid_decomposition(grid_a, grid_b, comm);
 
-  // generate dist_grids
+  // redistribute grid_a and grid_b according to decomposition
   generate_dist_grid(
     &(grid_pair->dist_grid[0]), grid_pair->proc_sphere_part, grid_a, comm);
   generate_dist_grid(
