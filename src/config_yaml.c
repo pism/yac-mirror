@@ -125,7 +125,7 @@ enum yaml_couple_key_types {
 #define CAST_NAME_TYPE_PAIRS(...) (struct yac_name_type_pair[]) {__VA_ARGS__}
 #define COUNT_NAME_TYPE_PAIRS(...) \
   sizeof(CAST_NAME_TYPE_PAIRS(__VA_ARGS__)) / sizeof(struct yac_name_type_pair)
-#define DEF_NAME_TYPE_PAIR(NAME, TYPE) {.name = #NAME, .type = TYPE}
+#define DEF_NAME_TYPE_PAIR(NAME, TYPE) {.name = #NAME, .type = (int)(TYPE)}
 #define DEF_NAME_TYPE_PAIRS(NAME, ...) \
   static const struct yac_name_type_pair NAME [] = {__VA_ARGS__}; \
   static const size_t num_ ## NAME = COUNT_NAME_TYPE_PAIRS(__VA_ARGS__);
