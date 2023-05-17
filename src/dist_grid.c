@@ -3937,7 +3937,7 @@ static void yac_dist_grid_add_cells(
         reorder_idx[cell_add_count] = curr_reorder_idx;
       }
       ++cell_add_count;
-      relations_add_count += (size_t)(num_vertices_per_cell[i]);
+      relations_add_count += (size_t)(num_vertices_per_cell[curr_reorder_idx]);
     }
   }
 
