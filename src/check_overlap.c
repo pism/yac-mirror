@@ -170,9 +170,9 @@ static int point_in_cell_unstruct_triangle(
 
   double cross_edges[3][3];
 
-  crossproduct_ld(a, b, &(cross_edges[0][0]));
-  crossproduct_ld(b, c, &(cross_edges[1][0]));
-  crossproduct_ld(c, a, &(cross_edges[2][0]));
+  crossproduct_kahan(a, b, &(cross_edges[0][0]));
+  crossproduct_kahan(b, c, &(cross_edges[1][0]));
+  crossproduct_kahan(c, a, &(cross_edges[2][0]));
 
   double sq_sin_edge[3] = {
     cross_edges[0][0] * cross_edges[0][0] +
@@ -274,9 +274,9 @@ static int point_in_cell_unstruct_triangle(
 
   // double cross_edges[3][3];
 
-  // crossproduct_ld(a, b, &(cross_edges[0][0]));
-  // crossproduct_ld(b, c, &(cross_edges[1][0]));
-  // crossproduct_ld(c, a, &(cross_edges[2][0]));
+  // crossproduct_kahan(a, b, &(cross_edges[0][0]));
+  // crossproduct_kahan(b, c, &(cross_edges[1][0]));
+  // crossproduct_kahan(c, a, &(cross_edges[2][0]));
 
   // double sq_sin_edge[3] = {
     // cross_edges[0][0] * cross_edges[0][0] +
@@ -396,10 +396,10 @@ static int point_in_cell_unstruct_quad(
 
   double cross[4][3];
 
-  crossproduct_ld(a, b, &(cross[0][0]));
-  crossproduct_ld(b, c, &(cross[1][0]));
-  crossproduct_ld(c, d, &(cross[2][0]));
-  crossproduct_ld(d, a, &(cross[3][0]));
+  crossproduct_kahan(a, b, &(cross[0][0]));
+  crossproduct_kahan(b, c, &(cross[1][0]));
+  crossproduct_kahan(c, d, &(cross[2][0]));
+  crossproduct_kahan(d, a, &(cross[3][0]));
 
   double sq_sin_edge[4] = {
     cross[0][0]*cross[0][0]+cross[0][1]*cross[0][1]+cross[0][2]*cross[0][2],
@@ -456,10 +456,10 @@ static int point_in_cell_unstruct_quad(
 
   // double cross[4][3];
 
-  // crossproduct_ld(a, b, &(cross[0][0]));
-  // crossproduct_ld(b, c, &(cross[1][0]));
-  // crossproduct_ld(c, d, &(cross[2][0]));
-  // crossproduct_ld(d, a, &(cross[3][0]));
+  // crossproduct_kahan(a, b, &(cross[0][0]));
+  // crossproduct_kahan(b, c, &(cross[1][0]));
+  // crossproduct_kahan(c, d, &(cross[2][0]));
+  // crossproduct_kahan(d, a, &(cross[3][0]));
 
   // double sq_sin_edge[4] = {
     // cross[0][0]*cross[0][0]+cross[0][1]*cross[0][1]+cross[0][2]*cross[0][2],

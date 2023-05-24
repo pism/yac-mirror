@@ -202,7 +202,7 @@ static inline void compute_gc_norm_vector(
      balance_point[2] = prev_gc_norm_vector[1];
    }
 
-   crossproduct_ld(
+   crossproduct_kahan(
       balance_point, prev_gc_norm_vector, gc_norm_vector);
 
   if ((fabs(gc_norm_vector[0]) > 1e-9) ||
@@ -401,9 +401,9 @@ static void partition_data (
 
             // project the base vector of the current bounding circle onto the
             // current partitioning great circle
-            crossproduct_ld(parent_node->gc_norm_vector,
+            crossproduct_kahan(parent_node->gc_norm_vector,
                             curr_bnd_circle.base_vector, GCp);
-            crossproduct_ld(GCp, parent_node->gc_norm_vector, bVp);
+            crossproduct_kahan(GCp, parent_node->gc_norm_vector, bVp);
             YAC_ASSERT(
               (fabs(bVp[0]) > 1e-9) || (fabs(bVp[1]) > 1e-9) ||
               (fabs(bVp[2]) > 1e-9),
@@ -778,8 +778,8 @@ static void search_bnd_circle_I_node(
 
     // project the base vector of the current bounding circle onto the
     // current great circle
-    crossproduct_ld(node->gc_norm_vector, bnd_circle.base_vector, GCp);
-    crossproduct_ld(GCp, node->gc_norm_vector, bVp);
+    crossproduct_kahan(node->gc_norm_vector, bnd_circle.base_vector, GCp);
+    crossproduct_kahan(GCp, node->gc_norm_vector, bVp);
     YAC_ASSERT(
       (fabs(bVp[0]) > 1e-9) || (fabs(bVp[1]) > 1e-9) || (fabs(bVp[2]) > 1e-9),
       "ERROR(search_bnd_circle_I_node): "
@@ -1815,8 +1815,8 @@ static void search_point(struct sphere_part_node * node,
 
          // project the point onto the current great circle
          double GCp[3], bVp[3];
-         crossproduct_ld(node->gc_norm_vector, point, GCp);
-         crossproduct_ld(GCp, node->gc_norm_vector, bVp);
+         crossproduct_kahan(node->gc_norm_vector, point, GCp);
+         crossproduct_kahan(GCp, node->gc_norm_vector, bVp);
 
          struct interval search_interval;
          // if the projected point does not coincide with the norm vector of

@@ -133,7 +133,7 @@ static double get_edge_direction(
   double * ref_corner, double * corner_a, double * corner_b) {
 
   double edge_norm[3];
-  crossproduct_ld(corner_a, corner_b, edge_norm);
+  crossproduct_kahan(corner_a, corner_b, edge_norm);
   normalise_vector(edge_norm);
 
   // sine of the angle between the edge and the reference corner
@@ -1884,7 +1884,7 @@ static void free_point_list(struct point_list * list) {
 
 static void compute_norm_vector(double a[], double b[], double norm[]) {
 
-  crossproduct_ld(a, b, norm);
+  crossproduct_kahan(a, b, norm);
 
   YAC_ASSERT(
     (fabs(norm[0]) >= tol) || (fabs(norm[1]) >= tol) || (fabs(norm[2]) >= tol),

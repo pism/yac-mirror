@@ -92,7 +92,7 @@ void yac_get_cell_circumscribe_circle_unstruct_triangle(
           ac[3] = {b[0]-c[0], b[1]-c[1], b[2]-c[2]};
 
    // it is assumed that the angles of a triangle do not get too small...
-   // crossproduct_ld(ab, ac, bnd_circle->base_vector);
+   // crossproduct_kahan(ab, ac, bnd_circle->base_vector);
    crossproduct_d(ab, ac, bnd_circle->base_vector);
    normalise_vector(bnd_circle->base_vector);
 
@@ -123,7 +123,7 @@ static inline double get_sin_vector_angle(
   double a[3], double b[3]) {
 
   double cross_ab[3];
-  crossproduct_ld(a, b, cross_ab);
+  crossproduct_kahan(a, b, cross_ab);
 
   return sqrt(cross_ab[0]*cross_ab[0] +
               cross_ab[1]*cross_ab[1] +

@@ -427,7 +427,7 @@ SCOREP_USER_REGION_BEGIN(
   }
 
   double gc_norm_vector[3];
-  crossproduct_ld(balance_point, prev_gc_norm_vector, gc_norm_vector);
+  crossproduct_kahan(balance_point, prev_gc_norm_vector, gc_norm_vector);
 
   if ((fabs(gc_norm_vector[0]) > 1e-9) ||
       (fabs(gc_norm_vector[1]) > 1e-9) ||

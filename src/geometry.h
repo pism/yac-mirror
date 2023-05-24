@@ -364,55 +364,28 @@ static inline void XYZtoLL (double const p_in[], double * lon, double * lat) {
    *lat = M_PI_2 - acos(p_in[2]);
 }
 
-#ifndef USE_MPF
-static inline void crossproduct_ld (
+// computation of the determinant of a 2x2 matrix using Kahan summation
+static inline double det2_kahan(double a, double b, double c, double d) {
+  double bc = b*c;
+  double e_bc = fmal(b,c,-bc); // the rounding error of the multiplication
+  double det = fma(a,d,-bc);
+  return det + e_bc;
+}
+
+static inline void crossproduct_kahan (
   double const a[], double const b[], double cross[]) {
 
-/* crossproduct in Cartesian coordinates */
+  /* crossproduct in Cartesian coordinates */
 
-   long double a_[3] = {a[0], a[1], a[2]};
-   long double b_[3] = {b[0], b[1], b[2]};
+  cross[0] = det2_kahan(a[1], a[2], b[1], b[2]);
+  cross[1] = det2_kahan(a[2], a[0], b[2], b[0]);
+  cross[2] = det2_kahan(a[0], a[1], b[0], b[1]);
 
-   cross[0] = (double)(a_[1] * b_[2] - a_[2] * b_[1]);
-   cross[1] = (double)(a_[2] * b_[0] - a_[0] * b_[2]);
-   cross[2] = (double)(a_[0] * b_[1] - a_[1] * b_[0]);
 }
-#else
-static void crossproduct_ld (
-  double const a[], double const b[], double cross[]) {
-
-   mpf_t a_[3], b_[3], cross_[3];
-   yac_mpf_set_vector_d(a_, a);
-   yac_mpf_set_vector_d(b_, b);
-   yac_mpf_init_vector(cross_);
-
-   mpf_mul(cross_[0], a_[1], b_[2]);
-   mpf_mul(cross_[1], a_[2], b_[0]);
-   mpf_mul(cross_[2], a_[0], b_[1]);
-
-   mpf_t buf;
-   mpf_init2(buf, YAC_MPF_PRECISION);
-
-   mpf_mul(buf, a_[2], b_[1]);
-   mpf_sub(cross_[0], cross_[0], buf);
-   mpf_mul(buf, a_[0], b_[2]);
-   mpf_sub(cross_[1], cross_[1], buf);
-   mpf_mul(buf, a_[1], b_[0]);
-   mpf_sub(cross_[2], cross_[2], buf);
-
-   cross[0] = mpf_get_d(cross_[0]);
-   cross[1] = mpf_get_d(cross_[1]);
-   cross[2] = mpf_get_d(cross_[2]);
-
-   yac_mpf_clear_vector(a_);
-   yac_mpf_clear_vector(b_);
-   yac_mpf_clear_vector(cross_);
-}
-#endif
 
 /**
  * for small angles <= 1e-?8? the crossproduct is inaccurate\n
- * use \ref crossproduct_ld for these cases
+ * use \ref crossproduct_kahan for these cases
  */
 static inline void crossproduct_d (
   const double a[], const double b[], double cross[]) {
@@ -440,7 +413,7 @@ static inline double get_vector_angle(double const a[3], double const b[3]) {
 
       double cross_ab[3];
 
-      crossproduct_ld(a, b, cross_ab);
+      crossproduct_kahan(a, b, cross_ab);
 
       double asin_tmp = asin(sqrt(cross_ab[0]*cross_ab[0]+
                                   cross_ab[1]*cross_ab[1]+
@@ -460,7 +433,7 @@ static inline double get_vector_angle(double const a[3], double const b[3]) {
    // this solution is simpler, but has a much worse performance
    double cross[3], dot, cross_abs;
 
-   crossproduct_ld(a, b, cross);
+   crossproduct_kahan(a, b, cross);
    dot = a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
    cross_abs = sqrt(cross[0]*cross[0] + cross[1]*cross[1] + cross[2]*cross[2]);
 
@@ -486,7 +459,7 @@ static inline struct sin_cos_angle get_vector_angle_2(
   double a[3], double b[3]) {
 
   double cross_ab[3];
-  crossproduct_ld(a, b, cross_ab);
+  crossproduct_kahan(a, b, cross_ab);
 
   return sin_cos_angle_new(sqrt(cross_ab[0]*cross_ab[0] +
                                 cross_ab[1]*cross_ab[1] +
@@ -741,7 +714,7 @@ static inline int compare_coords(double const * a, double const * b) {
      // accuracy
 
       double cross_ab[3];
-      crossproduct_ld(a, b, cross_ab);
+      crossproduct_kahan(a, b, cross_ab);
 
       // for very small angles: asin(alpha) = ~alpha   (alpha in rad)
       if (sqrt(cross_ab[0]*cross_ab[0] +

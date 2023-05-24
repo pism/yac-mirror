@@ -956,7 +956,7 @@ static struct weight_vector_3d * compute_src_cell_gradients(
 
       // C_j x C_k
       double C_j_x_C_k[3];
-      crossproduct_ld(
+      crossproduct_kahan(
         neigh_cell_barycenters[0], neigh_cell_barycenters[1], C_j_x_C_k);
       // this factor ensures that C_j_x_C_k points outwards of the centroid
       // cell

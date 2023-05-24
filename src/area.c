@@ -83,9 +83,9 @@ double yac_triangle_area ( struct grid_cell cell ) {
 
   /* First, compute cross products Uij = Vi x Vj. */
 
-  crossproduct_ld(triangle[0], triangle[1], u01);
-  crossproduct_ld(triangle[1], triangle[2], u12);
-  crossproduct_ld(triangle[2], triangle[0], u20);
+  crossproduct_kahan(triangle[0], triangle[1], u01);
+  crossproduct_kahan(triangle[1], triangle[2], u12);
+  crossproduct_kahan(triangle[2], triangle[0], u20);
 
   /*  Normalize Uij to unit vectors. */
 
@@ -237,7 +237,7 @@ static double tri_area(double u[3], double v[3], double w[3]) {
 
 static inline int compute_norm_vector(double a[], double b[], double norm[]) {
 
-  crossproduct_ld(a, b, norm);
+  crossproduct_kahan(a, b, norm);
 
   double scale = sqrt(norm[0]*norm[0] + norm[1]*norm[1] + norm[2]*norm[2]);
 
@@ -500,7 +500,7 @@ static double tri_area_info(
   double cross[3][3];
   struct sin_cos_angle angles[3];
   for (int i = 0, j = 2; i < 3; j = i++) {
-    crossproduct_ld(corners[j], corners[i], cross[i]);
+    crossproduct_kahan(corners[j], corners[i], cross[i]);
     angles[i] =
       sin_cos_angle_new(sqrt(cross[i][0]*cross[i][0] +
                              cross[i][1]*cross[i][1] +
