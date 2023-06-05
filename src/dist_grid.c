@@ -192,6 +192,9 @@ static void id2idx(
   free(reorder);
 }
 
+// generates a core mask for vertices, which is 1 for all vertices that
+// belong to the local process according to the distributed grid
+// decomposition
 static int * determine_core_vertex_mask(
   struct proc_sphere_part_node * proc_sphere_part, int comm_rank,
   coordinate_pointer vertex_coordinates, size_t count) {
@@ -207,6 +210,7 @@ static int * determine_core_vertex_mask(
   return core_mask;
 }
 
+// returns the index of the cell vertex with the lowest global id
 static size_t get_cell_reference_vertex(
   struct dist_grid * dist_grid, size_t cell_idx) {
 
@@ -249,6 +253,7 @@ static int * determine_cell_core_mask(
   return core_cell_mask;
 }
 
+// returns the index of the edge vertex with the lowest global id
 static inline size_t get_edge_reference_vertex(
   struct dist_grid * dist_grid, size_t edge_idx) {
 
@@ -997,7 +1002,6 @@ static int compare_remote_point(const void * a, const void * b) {
 }
 
 // inserts an element into an array and increases the corresponding size
-// if the element already exists in the array nothing is done
 static void insert_global_id(yac_int * ids, size_t n, yac_int id) {
 
   size_t i;
@@ -1047,6 +1051,9 @@ static int compare_n_ids_reorder_reorder (
           ((struct n_ids_reorder const *)b)->reorder_idx);
 }
 
+// determines for all cells, in the grid data provided by the user, to
+// which processes they belong according to the decomposition of the
+// distributed grid
 static void determine_dist_cell_ranks(
   struct proc_sphere_part_node * proc_sphere_part,
   struct basic_grid_data * grid, MPI_Comm comm, int ** dist_cell_ranks,
@@ -1067,7 +1074,7 @@ static void determine_dist_cell_ranks(
        xmalloc(num_cells * sizeof(*dist_cell_rank_offsets_)));
   size_t offset = 0;
 
-  // determine maximum  number of vertices per cell
+  // determine maximum number of vertices per cell
   int max_num_vertices_per_cell = 0;
   for (size_t i = 0; i < num_cells; ++i)
     if (grid->num_vertices_per_cell[i] > max_num_vertices_per_cell)
@@ -1088,6 +1095,8 @@ static void determine_dist_cell_ranks(
   enum yac_edge_type * edge_type = grid->edge_type;
   int * num_vertices_per_cell = grid->num_vertices_per_cell;
 
+  // generate a bounding circle for each cell and use it to determine
+  // ranks of the processes that require this cell
   for (size_t i = 0; i < num_cells; ++i) {
 
     // get bounding circle for current cell
@@ -1179,6 +1188,9 @@ static int compare_id_reorder_coord_reorder_idx (
           ((const struct id_reorder_coord *)b)->reorder_idx);
 }
 
+// generates global vertex ids if they are not provied by the user
+// and returns the distributed owners for each vertex in the provided
+// grid data
 static int * generate_vertex_ids(
   struct proc_sphere_part_node * proc_sphere_part,
   struct basic_grid_data * grid, MPI_Comm comm) {
@@ -1335,6 +1347,7 @@ static int * generate_vertex_ids(
   return vertex_ranks;
 }
 
+// generates global cell/edge ids if they are not provied by the user
 static void generate_ce_ids(
   struct proc_sphere_part_node * proc_sphere_part,
   struct basic_grid_data * grid, int * vertex_ranks, MPI_Comm comm) {
@@ -1633,6 +1646,7 @@ static void generate_ce_ids(
   free(global_ids_buffer);
 }
 
+// generates global cell/vertex/edge ids if they are not provided by the user
 static void generate_global_ids(
   struct proc_sphere_part_node * proc_sphere_part,
   struct basic_grid_data * grid, MPI_Comm comm) {
@@ -1646,6 +1660,7 @@ static void generate_global_ids(
   free(vertex_ranks);
 }
 
+// generate edge to cell mapping
 static size_t_2_pointer generate_edge_to_cell(
   const_size_t_pointer cell_to_edge, const_int_pointer num_edges_per_cell,
   int * core_cell_mask, size_t num_cells, size_t num_edges) {
@@ -1686,6 +1701,8 @@ static size_t_2_pointer generate_edge_to_cell(
   return edge_to_cell;
 }
 
+// generates mapping information from the decomposition provided by the user to
+// one of the distributed grid
 static struct remote_points ** generate_dist_remote_points(
   struct proc_sphere_part_node * proc_sphere_part,
   struct basic_grid_data * grid, MPI_Comm comm) {
@@ -1714,6 +1731,8 @@ static struct remote_points ** generate_dist_remote_points(
   int * num_edge_ranks =
     num_ranks_buffer + grid->num_cells + grid->num_vertices;
 
+  // determine dist ranks for all vertices based on the dist ranks of
+  // adjacent cells
   for (size_t i = 0; i < grid->num_vertices; ++i) {
     if (grid->core_vertex_mask[i]) {
       int num_cells = grid->num_cells_per_vertex[i];
@@ -1751,6 +1770,8 @@ static struct remote_points ** generate_dist_remote_points(
       grid->cell_to_edge, grid->num_vertices_per_cell,
       grid->core_cell_mask, grid->num_cells, grid->num_edges);
 
+  // determine dist ranks for all edges based on the dist ranks of
+  // adjacent cells
   for (size_t i = 0; i < grid->num_edges; ++i) {
     if (grid->core_edge_mask[i]) {
 
