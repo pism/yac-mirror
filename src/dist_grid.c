@@ -328,13 +328,6 @@ static int compare_single_remote_point_global_id (
           ((const struct single_remote_point *)b)->global_id);
 }
 
-static size_t determine_local_count(size_t count, int * owner) {
-
-  size_t local_count = 0;
-  for (size_t i = 0; i < count; ++i) if (owner[i]) ++local_count;
-  return local_count;
-}
-
 static MPI_Datatype yac_get_id_pos_mpi_datatype(MPI_Comm comm) {
 
   struct id_pos dummy;
@@ -679,11 +672,12 @@ static void generate_dist_grid_remote_point_infos(
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  for (int i = 0; i < 3; ++i)
-    dist_grid->owners[i] =
+  for (int location = 0; location < 3; ++location)
+    dist_grid->owners[location] =
       generate_remote_point_infos(
-        dist_grid->sorted_ids[i], dist_grid->sorted_reorder_idx[i],
-        dist_grid->count[i], dist_owner[i]);
+        dist_grid->sorted_ids[location],
+        dist_grid->sorted_reorder_idx[location],
+        dist_grid->count[location], dist_owner[location]);
 
   size_t num_missing_vertices = 0;
   size_t num_missing_edges = 0;
@@ -1701,6 +1695,72 @@ static size_t_2_pointer generate_edge_to_cell(
   return edge_to_cell;
 }
 
+static void get_vertex_cells(
+  void * grid, size_t vertex_idx, size_t ** cells, int * num_cells) {
+
+  *cells =
+    ((struct basic_grid_data *)grid)->vertex_to_cell +
+    ((struct basic_grid_data *)grid)->vertex_to_cell_offsets[vertex_idx];
+  *num_cells =
+    ((struct basic_grid_data *)grid)->num_cells_per_vertex[vertex_idx];
+}
+
+static void get_edge_cells(
+  void * edge_to_cell, size_t edge_idx, size_t ** cells, int * num_cells) {
+
+  *cells = ((size_t_2_pointer)edge_to_cell)[edge_idx];
+  *num_cells = 2;
+}
+
+static void get_ve_ranks(
+  int ** rank_buffer, size_t * rank_buffer_size,
+  size_t * rank_buffer_array_size, int * num_ve_ranks,
+  int * core_mask, size_t count,
+  void(*get_cells)(
+    void * ve_to_cell_data, size_t idx, size_t ** cells, int * num_cells),
+  void * ve_to_cell_data, int * dist_cell_ranks, int * num_cell_ranks,
+  size_t * dist_cell_rank_offsets) {
+
+  // determine dist ranks for all vertices/edges based on the dist ranks of
+  // adjacent cells
+  for (size_t i = 0; i < count; ++i) {
+
+    if (core_mask[i]) {
+
+      size_t * cells;
+      int num_cells;
+      get_cells(ve_to_cell_data, i, &cells, &num_cells);
+
+      size_t max_num_ranks = 0;
+      for (int j = 0; j < num_cells; ++j)
+        if (cells[j] != SIZE_MAX)
+          max_num_ranks += (size_t)(num_cell_ranks[cells[j]]);
+
+      ENSURE_ARRAY_SIZE(*rank_buffer, *rank_buffer_array_size,
+                        *rank_buffer_size + (size_t)max_num_ranks);
+
+      int * curr_ranks = *rank_buffer + *rank_buffer_size;
+      int curr_num_ranks = 0;
+
+      for (int j = 0; j < num_cells; ++j) {
+
+        size_t curr_cell_idx = cells[j];
+        if (curr_cell_idx == SIZE_MAX) continue;
+
+        int curr_num_cell_ranks = num_cell_ranks[curr_cell_idx];
+        int * curr_cell_ranks =
+          dist_cell_ranks + dist_cell_rank_offsets[curr_cell_idx];
+
+        for (int k = 0; k < curr_num_cell_ranks; ++k)
+          insert_rank(curr_ranks, &curr_num_ranks, curr_cell_ranks[k]);
+      }
+      *rank_buffer_size += (size_t)(num_ve_ranks[i] = curr_num_ranks);
+    } else {
+      num_ve_ranks[i] = 0;
+    }
+  }
+}
+
 // generates mapping information from the decomposition provided by the user to
 // one of the distributed grid
 static struct remote_points ** generate_dist_remote_points(
@@ -1733,76 +1793,22 @@ static struct remote_points ** generate_dist_remote_points(
 
   // determine dist ranks for all vertices based on the dist ranks of
   // adjacent cells
-  for (size_t i = 0; i < grid->num_vertices; ++i) {
-    if (grid->core_vertex_mask[i]) {
-      int num_cells = grid->num_cells_per_vertex[i];
-      size_t * cells =
-        grid->vertex_to_cell + grid->vertex_to_cell_offsets[i];
+  get_ve_ranks(
+    &rank_buffer, &rank_buffer_size, &rank_buffer_array_size, num_vertex_ranks,
+    grid->core_vertex_mask, grid->num_vertices, get_vertex_cells,
+    (void*)grid, dist_cell_ranks, num_cell_ranks, dist_cell_rank_offsets);
 
-      size_t max_num_ranks = 0;
-      for (int j = 0; j < num_cells; ++j)
-        max_num_ranks += (size_t)(num_cell_ranks[cells[j]]);
-
-      ENSURE_ARRAY_SIZE(rank_buffer, rank_buffer_array_size,
-                        rank_buffer_size + (size_t)max_num_ranks);
-
-      int * curr_ranks = rank_buffer + rank_buffer_size;
-      int curr_num_ranks = 0;
-
-      for (int j = 0; j < num_cells; ++j) {
-
-        size_t curr_cell_idx = cells[j];
-        int curr_num_cell_ranks = num_cell_ranks[curr_cell_idx];
-        int * curr_cell_ranks =
-          dist_cell_ranks + dist_cell_rank_offsets[curr_cell_idx];
-
-        for (int k = 0; k < curr_num_cell_ranks; ++k)
-          insert_rank(curr_ranks, &curr_num_ranks, curr_cell_ranks[k]);
-      }
-      rank_buffer_size += (size_t)(num_vertex_ranks[i] = curr_num_ranks);
-    } else {
-      num_vertex_ranks[i] = 0;
-    }
-  }
-
+  // determine dist ranks for all edges based on the dist ranks of
+  // adjacent cells
   size_t_2_pointer edge_to_cell =
     generate_edge_to_cell(
       grid->cell_to_edge, grid->num_vertices_per_cell,
       grid->core_cell_mask, grid->num_cells, grid->num_edges);
-
-  // determine dist ranks for all edges based on the dist ranks of
-  // adjacent cells
-  for (size_t i = 0; i < grid->num_edges; ++i) {
-    if (grid->core_edge_mask[i]) {
-
-      size_t max_num_ranks = 0;
-      for (int j = 0; j < 2; ++j)
-        if (edge_to_cell[i][j] != SIZE_MAX)
-        max_num_ranks += (size_t)(num_cell_ranks[edge_to_cell[i][j]]);
-
-      ENSURE_ARRAY_SIZE(rank_buffer, rank_buffer_array_size,
-                        rank_buffer_size + (size_t)max_num_ranks);
-
-      int * curr_ranks = rank_buffer + rank_buffer_size;
-      int curr_num_ranks = 0;
-
-      for (int j = 0; j < 2; ++j) {
-
-        size_t curr_cell_idx = edge_to_cell[i][j];
-        if (curr_cell_idx == SIZE_MAX) continue;
-
-        int curr_num_cell_ranks = num_cell_ranks[curr_cell_idx];
-        int * curr_cell_ranks =
-          dist_cell_ranks + dist_cell_rank_offsets[curr_cell_idx];
-
-        for (int k = 0; k < curr_num_cell_ranks; ++k)
-          insert_rank(curr_ranks, &curr_num_ranks, curr_cell_ranks[k]);
-      }
-      rank_buffer_size += (size_t)(num_edge_ranks[i] = curr_num_ranks);
-    } else {
-      num_edge_ranks[i] = 0;
-    }
-  }
+  get_ve_ranks(
+    &rank_buffer, &rank_buffer_size, &rank_buffer_array_size, num_edge_ranks,
+    grid->core_edge_mask, grid->num_edges, get_edge_cells,
+    (void*)edge_to_cell, dist_cell_ranks, num_cell_ranks,
+    dist_cell_rank_offsets);
   free(edge_to_cell);
 
   int comm_size;
@@ -2800,9 +2806,11 @@ size_t yac_dist_grid_get_local_count(
   YAC_ASSERT(
     (location == CELL) || (location == CORNER) || (location == EDGE),
     "ERROR(yac_dist_grid_get_local_count): invalid location")
-  return
-    determine_local_count(
-      dist_grid->count[location], dist_grid->core_mask[location]);
+  size_t local_count = 0;
+  size_t count = dist_grid->count[location];
+  int * core_mask = dist_grid->core_mask[location];
+  for (size_t i = 0; i < count; ++i) if (core_mask[i]) ++local_count;
+  return local_count;
 }
 
 static size_t yac_dist_grid_get_count(
