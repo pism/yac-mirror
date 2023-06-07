@@ -41,7 +41,6 @@ endif
 
 AM_CFLAGS = \
 	-I$(top_srcdir)/src \
-	$(LONG_DOUBLE_CFLAGS) \
 	$(MPI_CFLAGS) \
 	$(YAXT_CFLAGS) \
 	$(NETCDF_CFLAGS)
@@ -50,7 +49,6 @@ weights2vtk_x_LDADD = \
 	$(top_builddir)/src/libyac.a \
 	$(NETCDF_CLIBS) \
 	$(MPI_CLIBS) \
-	$(LONG_DOUBLE_CLIBS) \
 	$(YAXT_CLIBS)
 
 clean-local:

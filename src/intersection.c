@@ -52,15 +52,11 @@
 #include <math.h>
 #include <stdio.h>
 
-#include "yac_ld_interface.h"
 #include "utils.h"
 #include "geometry.h"
 
 // angle tolerance
 static double const tol = 1.0e-12;
-#ifndef USE_MPF
-static long double const tol_ld = 1.0e-12;
-#endif
 
 enum {
   p_on_a = 1,
@@ -86,94 +82,31 @@ enum {
  * @param[out] q             second intersection point
  * @return -1 if the two circles are identical; 2 otherwise
  */
-#ifndef USE_MPF
 static int gcxgc(
-  long double const norm_vector_a[3], long double const norm_vector_b[3],
+  double const norm_vector_a[3], double const norm_vector_b[3],
   double p[3], double q[3]) {
 
   // compute p and q
   // p' = (a X b) X (c X d)
   // p  = p' / length(p')
   // q = -p
-  long double temp_p[3] =
-    {norm_vector_a[1] * norm_vector_b[2] - norm_vector_a[2] * norm_vector_b[1],
-     norm_vector_a[2] * norm_vector_b[0] - norm_vector_a[0] * norm_vector_b[2],
-     norm_vector_a[0] * norm_vector_b[1] - norm_vector_a[1] * norm_vector_b[0]};
+  double temp_p[3];
+  crossproduct_kahan(norm_vector_a, norm_vector_b, temp_p);
 
-  long double sq_sin_plane_angle =
+  double sq_sin_plane_angle =
     temp_p[0] * temp_p[0] + temp_p[1] * temp_p[1] + temp_p[2] * temp_p[2];
 
   // if both circles are on the same plane
   if (sq_sin_plane_angle <= yac_sq_angle_tol) return -1;
 
-  long double scale = 1.0 / sqrtl(sq_sin_plane_angle);
-  p[0] = (double)(temp_p[0] * scale);
-  p[1] = (double)(temp_p[1] * scale);
-  p[2] = (double)(temp_p[2] * scale);
+  double scale = 1.0 / sqrt(sq_sin_plane_angle);
+  p[0] = (temp_p[0] * scale);
+  p[1] = (temp_p[1] * scale);
+  p[2] = (temp_p[2] * scale);
   q[0] = -p[0], q[1] = -p[1], q[2] = -p[2];
 
   return 2;
 }
-#else
-static int gcxgc(
-  mpf_t const norm_vector_a[3], mpf_t const norm_vector_b[3],
-  double p[3], double q[3]) {
-
-  mpf_t temp_p[3];
-  yac_mpf_init_vector(temp_p);
-
-  mpf_mul(temp_p[0], norm_vector_a[1], norm_vector_b[2]);
-  mpf_mul(temp_p[1], norm_vector_a[2], norm_vector_b[0]);
-  mpf_mul(temp_p[2], norm_vector_a[0], norm_vector_b[1]);
-
-  mpf_t buf;
-  mpf_init2(buf, YAC_MPF_PRECISION);
-
-  mpf_mul(buf, norm_vector_a[2], norm_vector_b[1]);
-  mpf_sub(temp_p[0], temp_p[0], buf);
-  mpf_mul(buf, norm_vector_a[0], norm_vector_b[2]);
-  mpf_sub(temp_p[1], temp_p[1], buf);
-  mpf_mul(buf, norm_vector_a[1], norm_vector_b[0]);
-  mpf_sub(temp_p[2], temp_p[2], buf);
-
-  mpf_t sq_sin_plane_angle;
-  mpf_init2(sq_sin_plane_angle, YAC_MPF_PRECISION);
-  mpf_mul(sq_sin_plane_angle, temp_p[0], temp_p[0]);
-  mpf_mul(buf, temp_p[1], temp_p[1]);
-  mpf_add(sq_sin_plane_angle, sq_sin_plane_angle, buf);
-  mpf_mul(buf, temp_p[2], temp_p[2]);
-  mpf_add(sq_sin_plane_angle, sq_sin_plane_angle, buf);
-
-  int ret;
-
-  // if both circles are on the same plane
-  if (mpf_cmp_d(sq_sin_plane_angle, yac_sq_angle_tol) <= 0) {
-    ret = -1;
-  } else {
-    // reuse sq_sin_plane_angle to hold its square root
-    mpf_sqrt(sq_sin_plane_angle, sq_sin_plane_angle);
-    // reuse buf to hold the scale
-    mpf_ui_div(buf, 1, sq_sin_plane_angle);
-    // scale temp_p in place
-    mpf_mul(temp_p[0], temp_p[0], buf);
-    mpf_mul(temp_p[1], temp_p[1], buf);
-    mpf_mul(temp_p[2], temp_p[2], buf);
-
-    p[0] = mpf_get_d(temp_p[0]);
-    p[1] = mpf_get_d(temp_p[1]);
-    p[2] = mpf_get_d(temp_p[2]);
-    q[0] = -p[0], q[1] = -p[1], q[2] = -p[2];
-    ret = 2;
-  }
-
-  yac_mpf_clear_vector(temp_p);
-  mpf_clear(buf);
-  mpf_clear(sq_sin_plane_angle);
-  return ret;
-}
-#endif
-
-#ifndef USE_MPF
 
 #if defined __INTEL_COMPILER
 #pragma intel optimization_level 0
@@ -182,20 +115,20 @@ static int gcxgc(
 #endif
 
 static int loncxlatc(
-  long double const gc_norm_vector[3], double const z,
+  double const gc_norm_vector[3], double const z,
   double p[3], double q[3]) {
 
   // based on gcxlatc with some optimisations for circles of longitude
 
   // square of z of lat circle
-  long double sq_z = (long double)(z * z);
+  double sq_z = z * z;
 
-  long double b = sqrt(MAX(1.0 - sq_z,0.0));
-  long double b_n0 = b * gc_norm_vector[0];
-  long double b_n1 = b * gc_norm_vector[1];
+  double b = sqrt(MAX(1.0 - sq_z,0.0));
+  double b_n0 = b * gc_norm_vector[0];
+  double b_n1 = b * gc_norm_vector[1];
 
-  p[0] = (double)(+ b_n1);
-  p[1] = (double)(- b_n0);
+  p[0] = b_n1;
+  p[1] = -b_n0;
   p[2] = z;
   q[0] = -p[0];
   q[1] = -p[1];
@@ -204,66 +137,8 @@ static int loncxlatc(
   return 2;
 }
 
-#if defined _CRAYC
-#pragma _CRI opt
-#endif
-
-#else
-static int loncxlatc(
-  mpf_t const gc_norm_vector[3], double const z,
-  double p[3], double q[3]) {
-
-  mpf_t buf;
-  mpf_init2(buf, YAC_MPF_PRECISION);
-  // buf = z
-  mpf_set_d(buf, z);
-  // buf *= buf
-  mpf_mul(buf, buf, buf);
-  // buf = 1.0 / buf
-  mpf_ui_sub(buf, 1, buf);
-
-  if (mpf_sgn(buf) > 0) {
-    mpf_sqrt(buf, buf);
-
-    mpf_t b;
-    mpf_init2(b, YAC_MPF_PRECISION);
-
-    mpf_mul(b, buf, gc_norm_vector[1]);
-    p[0] = mpf_get_d(b);
-
-    mpf_mul(b, buf, gc_norm_vector[0]);
-    mpf_neg(b, b);
-    p[1] = mpf_get_d(b);
-
-    p[2] = z;
-    q[0] = -p[0];
-    q[1] = -p[1];
-    q[2] = z;
-
-    mpf_clear(b);
-  } else {
-    p[0] = 0.0;
-    p[1] = 0.0;
-    p[2] = z;
-    q[0] = 0.0;
-    q[1] = 0.0;
-    q[2] = z;
-  }
-
-  mpf_clear(buf);
-
-  return 2;
-}
-#endif
-
-#ifndef USE_MPF
-
-#if defined _CRAYC
-#pragma _CRI noopt
-#endif
-
 static int gcxlatc(
-  long double const gc_norm_vector[3], double const z,
+  double const gc_norm_vector[3], double const z,
   double p[3], double q[3]) {
 
 /* How to compute intersection point(s) between great circle (given by its
@@ -301,22 +176,22 @@ static int gcxlatc(
   if (fabsl(gc_norm_vector[2]) < yac_angle_low_tol)
      return loncxlatc(gc_norm_vector, z, p, q);
 
-  long double sq_n[3] = {gc_norm_vector[0] * gc_norm_vector[0],
-                         gc_norm_vector[1] * gc_norm_vector[1],
-                         gc_norm_vector[2] * gc_norm_vector[2]};
+  double sq_n[3] = {gc_norm_vector[0] * gc_norm_vector[0],
+                    gc_norm_vector[1] * gc_norm_vector[1],
+                    gc_norm_vector[2] * gc_norm_vector[2]};
 
   // square of highest z-value of great circle
-  long double max_sq_gc_z = sq_n[0] + sq_n[1];
+  double max_sq_gc_z = sq_n[0] + sq_n[1];
 
   // square of z of lat circle
-  long double sq_z = (long double)(z * z);
+  double sq_z = z * z;
 
   // if both circles are the equator -> identical circles
   if ((max_sq_gc_z < yac_sq_angle_tol) && (sq_z < yac_sq_angle_tol)) return -1;
 
   // determine number of intersections
   int num_intersections =
-    ((max_sq_gc_z > (sq_z - tol_ld)) - (max_sq_gc_z < (sq_z + tol_ld))) + 1;
+    ((max_sq_gc_z > (sq_z - tol)) - (max_sq_gc_z < (sq_z + tol))) + 1;
 
   switch (num_intersections) {
 
@@ -327,10 +202,10 @@ static int gcxlatc(
     // ==> (b = 0)
     case (1): {
 
-      long double a = -(gc_norm_vector[2] * z) / max_sq_gc_z;
+      double a = -(gc_norm_vector[2] * z) / max_sq_gc_z;
 
-      p[0] = ((q[0] = (double)(gc_norm_vector[0] * a)));
-      p[1] = ((q[1] = (double)(gc_norm_vector[1] * a)));
+      p[0] = ((q[0] = gc_norm_vector[0] * a));
+      p[1] = ((q[1] = gc_norm_vector[1] * a));
       p[2] = z, q[2] = z;
       break;
     }
@@ -338,18 +213,18 @@ static int gcxlatc(
     default:
     case (2): {
 
-      long double a = -(gc_norm_vector[2] * z) / max_sq_gc_z;
-      long double b = sqrt(max_sq_gc_z - sq_z)/max_sq_gc_z;
-      long double a_n0 = a * gc_norm_vector[0];
-      long double a_n1 = a * gc_norm_vector[1];
-      long double b_n0 = b * gc_norm_vector[0];
-      long double b_n1 = b * gc_norm_vector[1];
+      double a = -(gc_norm_vector[2] * z) / max_sq_gc_z;
+      double b = sqrt(max_sq_gc_z - sq_z)/max_sq_gc_z;
+      double a_n0 = a * gc_norm_vector[0];
+      double a_n1 = a * gc_norm_vector[1];
+      double b_n0 = b * gc_norm_vector[0];
+      double b_n1 = b * gc_norm_vector[1];
 
-      p[0] = (double)(a_n0 + b_n1);
-      p[1] = (double)(a_n1 - b_n0);
+      p[0] = a_n0 + b_n1;
+      p[1] = a_n1 - b_n0;
       p[2] = z;
-      q[0] = (double)(a_n0 - b_n1);
-      q[1] = (double)(a_n1 + b_n0);
+      q[0] = a_n0 - b_n1;
+      q[1] = a_n1 + b_n0;
       q[2] = z;
       break;
     }
@@ -362,146 +237,11 @@ static int gcxlatc(
 #pragma _CRI opt
 #endif
 
-#else
-static int gcxlatc(
-  mpf_t const gc_norm_vector[3], double const z,
-  double p[3], double q[3]) {
-
-  // if the great circle is a circle of longitude
-  if (mpf_cmp_d(gc_norm_vector[2], -yac_angle_low_tol) > 0 &&
-      mpf_cmp_d(gc_norm_vector[2], yac_angle_low_tol) < 0) {
-     return loncxlatc(gc_norm_vector, z, p, q);
-  }
-
-  mpf_t sq_n0, sq_n1;
-  mpf_init2(sq_n0, YAC_MPF_PRECISION);
-  mpf_init2(sq_n1, YAC_MPF_PRECISION);
-  mpf_mul(sq_n0, gc_norm_vector[0], gc_norm_vector[0]);
-  mpf_mul(sq_n1, gc_norm_vector[1], gc_norm_vector[1]);
-
-  // square of highest z-value of great circle
-  mpf_t max_sq_gc_z;
-  mpf_init2(max_sq_gc_z, YAC_MPF_PRECISION);
-  mpf_add(max_sq_gc_z, sq_n0, sq_n1);
-
-  // square of z of lat circle
-  mpf_t sq_z;
-  mpf_init2(sq_z, YAC_MPF_PRECISION);
-  mpf_set_d(sq_z, z);
-  mpf_mul(sq_z, sq_z, sq_z);
-
-  int num_intersections;
-  // if both circles are the equator -> identical circles
-  if (mpf_cmp_d(max_sq_gc_z, yac_sq_angle_tol) < 0 &&
-      mpf_cmp_d(sq_z, yac_sq_angle_tol) < 0) {
-    num_intersections = -1;
-  } else {
-    // determine number of intersections
-    mpf_t buf;
-    mpf_init2(buf, YAC_MPF_PRECISION);
-    mpf_sub(buf, max_sq_gc_z, sq_z);
-
-    num_intersections =
-      ((mpf_cmp_d(buf, -tol) > 0) - (mpf_cmp_d(buf, tol) < 0)) + 1;
-
-    switch (num_intersections) {
-
-      // if no intersection is possible
-      case (0): break;
-
-      // the great circles touches the circle of latitude in a single point
-      // ==> (b = 0)
-      case (1): {
-        mpf_t a;
-        mpf_init2(a, YAC_MPF_PRECISION);
-        mpf_set_d(a, z);
-        mpf_mul(a, a, gc_norm_vector[2]);
-        mpf_div(a, a, max_sq_gc_z);
-        mpf_neg(a, a);
-
-        mpf_mul(buf, gc_norm_vector[0], a);
-        p[0] = ((q[0] = mpf_get_d(buf)));
-
-        mpf_mul(buf, gc_norm_vector[1], a);
-        p[1] = ((q[1] = mpf_get_d(buf)));
-        p[2] = z, q[2] = z;
-
-        mpf_clear(a);
-        break;
-      }
-
-      default:
-      case (2): {
-        mpf_t a;
-        mpf_init2(a, YAC_MPF_PRECISION);
-        mpf_set_d(a, z);
-        mpf_mul(a, a, gc_norm_vector[2]);
-        mpf_div(a, a, max_sq_gc_z);
-        mpf_neg(a, a);
-
-        mpf_t b;
-        mpf_init2(b, YAC_MPF_PRECISION);
-        mpf_sub(b, max_sq_gc_z, sq_z);
-        mpf_sqrt(b, b);
-        mpf_div(b, b, max_sq_gc_z);
-
-        mpf_t a_n0, a_n1, b_n0, b_n1;
-
-        mpf_init2(a_n0, YAC_MPF_PRECISION);
-        mpf_mul(a_n0, a, gc_norm_vector[0]);
-
-        mpf_init2(a_n1, YAC_MPF_PRECISION);
-        mpf_mul(a_n1, a, gc_norm_vector[1]);
-
-        mpf_init2(b_n0, YAC_MPF_PRECISION);
-        mpf_mul(b_n0, b, gc_norm_vector[0]);
-
-        mpf_init2(b_n1, YAC_MPF_PRECISION);
-        mpf_mul(b_n1, b, gc_norm_vector[1]);
-
-        mpf_add(buf, a_n0, b_n1);
-        p[0] = mpf_get_d(buf);
-
-        mpf_sub(buf, a_n1, b_n0);
-        p[1] = mpf_get_d(buf);
-
-        mpf_sub(buf, a_n0, b_n1);
-        q[0] = mpf_get_d(buf);
-
-        mpf_add(buf, a_n1, b_n0);
-        q[1] = mpf_get_d(buf);
-
-        p[2] = z;
-        q[2] = z;
-
-        mpf_clear(a);
-        mpf_clear(b);
-        mpf_clear(a_n0);
-        mpf_clear(a_n1);
-        mpf_clear(b_n0);
-        mpf_clear(b_n1);
-        break;
-      }
-    }
-
-    mpf_clear(buf);
-  }
-
-  mpf_clear(sq_n0);
-  mpf_clear(sq_n1);
-  mpf_clear(max_sq_gc_z);
-  mpf_clear(sq_z);
-
-  return num_intersections;
-}
-#endif
-
-#ifndef USE_MPF
 static int loncxlonc(
-  long double const norm_vector_a[3], long double const norm_vector_b[3],
+  double const norm_vector_a[3], double const norm_vector_b[3],
   double p[3], double q[3]) {
 
-  long double sq_plane_diff =
+  double sq_plane_diff =
     MIN((norm_vector_a[0] - norm_vector_b[0]) *
         (norm_vector_a[0] - norm_vector_b[0]) +
         (norm_vector_a[1] - norm_vector_b[1]) *
@@ -520,59 +260,23 @@ static int loncxlonc(
 
   return 2;
 }
-#else
-static int loncxlonc(
-  mpf_t const norm_vector_a[3], mpf_t const norm_vector_b[3],
-  double p[3], double q[3]) {
-
-  mpf_t sq_plane_diff;
-  mpf_init2(sq_plane_diff, YAC_MPF_PRECISION);
-  mpf_sub(sq_plane_diff, norm_vector_a[0], norm_vector_b[0]);
-  mpf_mul(sq_plane_diff, sq_plane_diff, sq_plane_diff);
-
-  mpf_t buf;
-  mpf_init2(buf, YAC_MPF_PRECISION);
-  mpf_sub(buf, norm_vector_a[1], norm_vector_b[1]);
-  mpf_mul(buf, buf, buf);
-
-  mpf_add(sq_plane_diff, sq_plane_diff, buf);
-
-  int ret;
-
-  // if both circles are on the same circle of longitude
-  if (mpf_cmp_d(sq_plane_diff, yac_sq_angle_tol) < 0) {
-    ret = -1;
-  } else {
-    mpf_set_d(buf, 4.0);
-    mpf_sub(buf, buf, sq_plane_diff);
-    if (mpf_cmp_d(buf, yac_sq_angle_tol) < 0) {
-      ret = -1;
-    } else {
-      // the intersection points of the two circles of longitude are the poles
-      p[0] = 0, p[1] = 0; p[2] = 1;
-      q[0] = 0, q[1] = 0; q[2] = -1;
-      ret = 2;
-    }
-  }
-
-  mpf_clear(sq_plane_diff);
-  mpf_clear(buf);
-  return ret;
-}
-#endif
 
 /** \example test_pxgc.c
  * This example contains some tests for the pxgc routine
  */
 
-#ifndef USE_MPF
 static int pxgc(
-  double const vec[3], long double const norm_vector[3], double p[3], double q[3]) {
+  double const vec[3], double const norm_vector[3], double p[3], double q[3]) {
 
   // compute the angle between the point vector and the norm vector
-  long double dot = (long double)(vec[0]) * norm_vector[0] +
-                    (long double)(vec[1]) * norm_vector[1] +
-                    (long double)(vec[2]) * norm_vector[2];
+  // we use kahan summation to increase precision
+  double dot = vec[0] * norm_vector[0];
+  double err = fma(vec[0], norm_vector[0], -dot);
+  dot = fma(vec[1], norm_vector[1], dot);
+  err += fma(vec[1], norm_vector[1], -vec[1]*norm_vector[1]);
+  dot = fma(vec[2], norm_vector[2], dot);
+  err += fma(vec[2], norm_vector[2], -vec[2]*norm_vector[2]);
+  dot += err;
 
   // if the point is not on the plane
   if (fabsl(dot) > yac_angle_tol) return 0;
@@ -582,43 +286,6 @@ static int pxgc(
   q[2] = -((p[2] = vec[2]));
   return 1;
 }
-#else
-static int pxgc(
-  double const vec[3], mpf_t const norm_vector[3], double p[3], double q[3]) {
-
-  // compute the angle between the point vector and the norm vector
-  mpf_t dot;
-  mpf_init2(dot, YAC_MPF_PRECISION);
-  mpf_set_d(dot, vec[0]);
-  mpf_mul(dot, dot, norm_vector[0]);
-
-  mpf_t buf;
-  mpf_init2(buf, YAC_MPF_PRECISION);
-  mpf_set_d(buf, vec[1]);
-  mpf_mul(buf, buf, norm_vector[1]);
-  mpf_add(dot, dot, buf);
-  mpf_set_d(buf, vec[2]);
-  mpf_mul(buf, buf, norm_vector[2]);
-  mpf_add(dot, dot, buf);
-
-  int ret;
-
-  // if the point is not on the plane
-  if (mpf_cmp_d(dot, -yac_angle_tol) < 0 ||
-      mpf_cmp_d(dot, yac_angle_tol) > 0) {
-    ret = 0;
-  } else {
-    q[0] = -((p[0] = vec[0]));
-    q[1] = -((p[1] = vec[1]));
-    q[2] = -((p[2] = vec[2]));
-    ret = 1;
-  }
-
-  mpf_clear(dot);
-  mpf_clear(buf);
-  return ret;
-}
-#endif
 
 static int pxlatc(
   double const vec[3], double z, double p[3], double q[3]) {
@@ -875,66 +542,20 @@ static int yac_check_pq_gcxgc(
          (vector_is_between(c, d, q, sq_len_diff_cd) << 3);
 }
 
-#ifndef USE_MPF
-static void compute_norm_vector_ld(
-  double const a[3], double const b[3], long double norm_vector[3]) {
+static void compute_norm_vector(
+  double const a[3], double const b[3], double norm_vector[3]) {
 
-  long double const a_[3] = {a[0], a[1], a[2]};
-  long double const b_[3] = {b[0], b[1], b[2]};
+  norm_vector[0] = a[1] * b[2] - a[2] * b[1];
+  norm_vector[1] = a[2] * b[0] - a[0] * b[2];
+  norm_vector[2] = a[0] * b[1] - a[1] * b[0];
 
-  norm_vector[0] = a_[1] * b_[2] - a_[2] * b_[1];
-  norm_vector[1] = a_[2] * b_[0] - a_[0] * b_[2];
-  norm_vector[2] = a_[0] * b_[1] - a_[1] * b_[0];
-
-  long double scale = 1.0 / sqrtl(norm_vector[0] * norm_vector[0] +
-                                  norm_vector[1] * norm_vector[1] +
-                                  norm_vector[2] * norm_vector[2]);
+  double scale = 1.0 / sqrt(norm_vector[0] * norm_vector[0] +
+                            norm_vector[1] * norm_vector[1] +
+                            norm_vector[2] * norm_vector[2]);
   norm_vector[0] *= scale;
   norm_vector[1] *= scale;
   norm_vector[2] *= scale;
 }
-#else
-static void compute_norm_vector_ld(
-  double const a[3], double const b[3], mpf_t norm_vector[3]) {
-  mpf_t a_[3], b_[3];
-  yac_mpf_set_vector_d(a_, a);
-  yac_mpf_set_vector_d(b_, b);
-
-  mpf_mul(norm_vector[0], a_[1], b_[2]);
-  mpf_mul(norm_vector[1], a_[2], b_[0]);
-  mpf_mul(norm_vector[2], a_[0], b_[1]);
-
-  mpf_t buf;
-  mpf_init2(buf, YAC_MPF_PRECISION);
-
-  mpf_mul(buf, a_[2], b_[1]);
-  mpf_sub(norm_vector[0], norm_vector[0], buf);
-  mpf_mul(buf, a_[0], b_[2]);
-  mpf_sub(norm_vector[1], norm_vector[1], buf);
-  mpf_mul(buf, a_[1], b_[0]);
-  mpf_sub(norm_vector[2], norm_vector[2], buf);
-
-  mpf_t scale;
-  mpf_init2(scale, YAC_MPF_PRECISION);
-
-  mpf_mul(scale, norm_vector[0], norm_vector[0]);
-  mpf_mul(buf, norm_vector[1], norm_vector[1]);
-  mpf_add(scale, scale, buf);
-  mpf_mul(buf, norm_vector[2], norm_vector[2]);
-  mpf_add(scale, scale, buf);
-  mpf_sqrt(scale, scale);
-  mpf_ui_div(scale, 1, scale);
-
-  mpf_mul(norm_vector[0], norm_vector[0], scale);
-  mpf_mul(norm_vector[1], norm_vector[1], scale);
-  mpf_mul(norm_vector[2], norm_vector[2], scale);
-
-  yac_mpf_clear_vector(a_);
-  yac_mpf_clear_vector(b_);
-  mpf_clear(buf);
-  mpf_clear(scale);
-}
-#endif
 
 /** \example test_gcxgc.c
  * This contains examples on how to use \ref yac_gcxgc_vec
@@ -957,15 +578,14 @@ static void compute_norm_vector_ld(
  *          5th bit will be set if both great circles are identically
  * @remarks both edges need to have length of at least yac_angle_tol
  */
-#ifndef USE_MPF
 static int yac_gcxgc_vec(
   double const a[3], double const b[3], double const c[3], double const d[3],
   double p[3], double q[3]) {
 
-  long double norm_vector_ab[3], norm_vector_cd[3];
+  double norm_vector_ab[3], norm_vector_cd[3];
 
-  compute_norm_vector_ld(a, b, norm_vector_ab);
-  compute_norm_vector_ld(c, d, norm_vector_cd);
+  compute_norm_vector(a, b, norm_vector_ab);
+  compute_norm_vector(c, d, norm_vector_cd);
 
   switch (gcxgc(norm_vector_ab, norm_vector_cd, p, q)) {
     default:
@@ -975,36 +595,6 @@ static int yac_gcxgc_vec(
       return yac_identical_gcxgc_vec(a, b, c, d, p, q);
   };
 }
-#else
-static int yac_gcxgc_vec(
-  double const a[3], double const b[3], double const c[3], double const d[3],
-  double p[3], double q[3]) {
-
-  mpf_t norm_vector_ab[3], norm_vector_cd[3];
-  yac_mpf_init_vector(norm_vector_ab);
-  yac_mpf_init_vector(norm_vector_cd);
-
-  compute_norm_vector_ld(a, b, norm_vector_ab);
-  compute_norm_vector_ld(c, d, norm_vector_cd);
-
-  int ret;
-
-  switch (gcxgc(norm_vector_ab, norm_vector_cd, p, q)) {
-    default:
-    case(2):
-      ret = yac_check_pq_gcxgc(a, b, c, d, p, q);
-      break;
-    case(-1):
-      ret = yac_identical_gcxgc_vec(a, b, c, d, p, q);
-      break;
-  };
-
-  yac_mpf_clear_vector(norm_vector_ab);
-  yac_mpf_clear_vector(norm_vector_cd);
-
-  return ret;
-}
-#endif
 
 /** \example test_latcxlatc.c
  * This contains examples on \ref yac_latcxlatc_vec
@@ -1039,59 +629,18 @@ static int yac_latcxlatc_vec(
         (vector_is_between_lat(a, b, d) << 3));
 }
 
-#ifndef USE_MPF
-static void compute_lon_norm_vector_ld(
-  double const a[3], double const b[3], long double norm_vector[3]) {
+static void compute_lon_norm_vector(
+  double const a[3], double const b[3], double norm_vector[3]) {
 
-  long double const a_[3] = {a[0], a[1], a[2]};
-  long double const b_[3] = {b[0], b[1], b[2]};
-
-  norm_vector[0] = a_[1] * b_[2] - a_[2] * b_[1];
-  norm_vector[1] = a_[2] * b_[0] - a_[0] * b_[2];
+  norm_vector[0] = a[1] * b[2] - a[2] * b[1];
+  norm_vector[1] = a[2] * b[0] - a[0] * b[2];
   norm_vector[2] = 0.0;
 
-  long double scale = 1.0 / sqrtl(norm_vector[0] * norm_vector[0] +
-                                  norm_vector[1] * norm_vector[1]);
+  double scale = 1.0 / sqrt(norm_vector[0] * norm_vector[0] +
+                            norm_vector[1] * norm_vector[1]);
   norm_vector[0] *= scale;
   norm_vector[1] *= scale;
 }
-#else
-static void compute_lon_norm_vector_ld(
-  double const a[3], double const b[3], mpf_t norm_vector[3]) {
-
-  mpf_t a_[3], b_[3];
-  yac_mpf_set_vector_d(a_, a);
-  yac_mpf_set_vector_d(b_, b);
-
-  mpf_mul(norm_vector[0], a_[1], b_[2]);
-  mpf_mul(norm_vector[1], a_[2], b_[0]);
-
-  mpf_t buf;
-  mpf_init2(buf, YAC_MPF_PRECISION);
-
-  mpf_mul(buf, a_[2], b_[1]);
-  mpf_sub(norm_vector[0], norm_vector[0], buf);
-  mpf_mul(buf, a_[0], b_[2]);
-  mpf_sub(norm_vector[1], norm_vector[1], buf);
-
-  mpf_t scale;
-  mpf_init2(scale, YAC_MPF_PRECISION);
-
-  mpf_mul(scale, norm_vector[0], norm_vector[0]);
-  mpf_mul(buf, norm_vector[1], norm_vector[1]);
-  mpf_add(scale, scale, buf);
-  mpf_sqrt(scale, scale);
-  mpf_ui_div(scale, 1, scale);
-
-  mpf_mul(norm_vector[0], norm_vector[0], scale);
-  mpf_mul(norm_vector[1], norm_vector[1], scale);
-
-  yac_mpf_clear_vector(a_);
-  yac_mpf_clear_vector(b_);
-  mpf_clear(buf);
-  mpf_clear(scale);
-}
-#endif
 
 /** \example test_loncxlonc.c
  * This contains examples on \ref yac_loncxlonc_vec
@@ -1110,14 +659,13 @@ static void compute_lon_norm_vector_ld(
  *      - 5th bit will be set if both edges are on the same circle of longitude
  * @remarks both edges need to have length of at least yac_angle_tol
  **/
-#ifndef USE_MPF
 static int yac_loncxlonc_vec(
   double const a[3], double const b[3], double const c[3], double const d[3],
   double p[3], double q[3]) {
 
-  long double norm_vector_ab[3], norm_vector_cd[3];
-  compute_lon_norm_vector_ld(a, b, norm_vector_ab);
-  compute_lon_norm_vector_ld(c, d, norm_vector_cd);
+  double norm_vector_ab[3], norm_vector_cd[3];
+  compute_lon_norm_vector(a, b, norm_vector_ab);
+  compute_lon_norm_vector(c, d, norm_vector_cd);
 
   switch(loncxlonc(norm_vector_ab, norm_vector_cd, p, q)) {
 
@@ -1128,36 +676,6 @@ static int yac_loncxlonc_vec(
       return yac_identical_gcxgc_vec(a, b, c, d, p, q);
   };
 }
-#else
-static int yac_loncxlonc_vec(
-  double const a[3], double const b[3], double const c[3], double const d[3],
-  double p[3], double q[3]) {
-
-  mpf_t norm_vector_ab[3], norm_vector_cd[3];
-  yac_mpf_init_vector(norm_vector_ab);
-  yac_mpf_init_vector(norm_vector_cd);
-
-  compute_lon_norm_vector_ld(a, b, norm_vector_ab);
-  compute_lon_norm_vector_ld(c, d, norm_vector_cd);
-
-  int ret;
-
-  switch(loncxlonc(norm_vector_ab, norm_vector_cd, p, q)) {
-
-    default:
-    case(2):
-      ret = yac_check_pq_gcxgc(a, b, c, d, p, q);
-      break;
-    case(-1):
-      ret = yac_identical_gcxgc_vec(a, b, c, d, p, q);
-      break;
-  };
-
-  yac_mpf_clear_vector(norm_vector_ab);
-  yac_mpf_clear_vector(norm_vector_cd);
-  return ret;
-}
-#endif
 
 // determines the return value for the provided intersection points p and q
 static int yac_check_pq_gcxlatc(
@@ -1191,35 +709,18 @@ static int yac_check_pq_gcxlatc(
  *      - 4th bit will be set if q is between c and d
  * @remarks both edges need to have length of at least yac_angle_tol
  **/
-#ifndef USE_MPF
 static int yac_loncxlatc_vec (
   double const a[3], double const b[3], double const c[3], double const d[3],
   double p[3], double q[3]) {
 
-  long double norm_vector_ab[3];
-  compute_lon_norm_vector_ld(a, b, norm_vector_ab);
+  double norm_vector_ab[3];
+  compute_lon_norm_vector(a, b, norm_vector_ab);
 
   int num_intersections = loncxlatc(norm_vector_ab, c[2], p, q);
   YAC_ASSERT(num_intersections == 2, "ERROR(yac_loncxlatc_vec): internal error")
 
   return yac_check_pq_gcxlatc(a, b, c, d, p, q);
 }
-#else
-static int yac_loncxlatc_vec (
-  double const a[3], double const b[3], double const c[3], double const d[3],
-  double p[3], double q[3]) {
-
-  mpf_t norm_vector_ab[3];
-  yac_mpf_init_vector(norm_vector_ab);
-  compute_lon_norm_vector_ld(a, b, norm_vector_ab);
-
-  int num_intersections = loncxlatc(norm_vector_ab, c[2], p, q);
-  YAC_ASSERT(num_intersections == 2, "ERROR(yac_loncxlatc_vec): internal error")
-
-  yac_mpf_clear_vector(norm_vector_ab);
-  return yac_check_pq_gcxlatc(a, b, c, d, p, q);
-}
-#endif
 
 /** \example test_gcxlatc.c
  * This contains examples on gcxlatc_vec.
@@ -1243,7 +744,6 @@ static int yac_loncxlatc_vec (
  *          p and q will be identically, but only the p bits will be set
  * @remarks both edges need to have length of at least yac_angle_tol
  **/
-#ifndef USE_MPF
 
 #if defined __INTEL_COMPILER
 #pragma intel optimization_level 0
@@ -1255,8 +755,8 @@ static int yac_gcxlatc_vec(
   double const a[3], double const b[3], double const c[3], double const d[3],
   double p[3], double q[3]) {
 
-  long double norm_vector_ab[3];
-  compute_norm_vector_ld(a, b, norm_vector_ab);
+  double norm_vector_ab[3];
+  compute_norm_vector(a, b, norm_vector_ab);
 
   int num_intersections = gcxlatc(norm_vector_ab, c[2], p, q);
 
@@ -1276,53 +776,19 @@ static int yac_gcxlatc_vec(
 #pragma _CRI opt
 #endif
 
-#else
-static int yac_gcxlatc_vec(
-  double const a[3], double const b[3], double const c[3], double const d[3],
-  double p[3], double q[3]) {
-
-  mpf_t norm_vector_ab[3];
-  yac_mpf_init_vector(norm_vector_ab);
-
-  compute_norm_vector_ld(a, b, norm_vector_ab);
-
-  int num_intersections = gcxlatc(norm_vector_ab, c[2], p, q);
-
-  int ret;
-
-  switch (num_intersections) {
-    default:
-    case(2):
-    case(1):
-      ret = yac_check_pq_gcxlatc(a, b, c, d, p, q);
-      break;
-    case(0):
-      ret = -1;
-      break;
-    case(-1):
-      ret = yac_latcxlatc_vec(a, b, c, d, p, q);
-      break;
-  }
-
-  yac_mpf_clear_vector(norm_vector_ab);
-  return ret;
-}
-#endif
-
 static int yac_pxp_vec(
   double const a[3], double const b[3], double p[3], double q[3]) {
 
   return (pxp(a, b, p, q))?(p_on_a + p_on_b):-1;
 }
 
-#ifndef USE_MPF
 static int yac_pxgc_vec(
   double const point[3], double const a[3], double const b[3],
   double p[3], double q[3]) {
 
   // compute norm vector for the plane of ab
-  long double norm_ab[3];
-  compute_norm_vector_ld(a, b, norm_ab);
+  double norm_ab[3];
+  compute_norm_vector(a, b, norm_ab);
 
   // if the point is on the plane of ab
   if (pxgc(point, norm_ab, p, q)) {
@@ -1339,35 +805,6 @@ static int yac_pxgc_vec(
     return -1;
   }
 }
-#else
-static int yac_pxgc_vec(
-  double const point[3], double const a[3], double const b[3],
-  double p[3], double q[3]) {
-
-  // compute norm vector for the plane of ab
-  mpf_t norm_ab[3];
-  yac_mpf_init_vector(norm_ab);
-  compute_norm_vector_ld(a, b, norm_ab);
-
-  int ret = pxgc(point, norm_ab, p, q);
-  yac_mpf_clear_vector(norm_ab);
-
-  // if the point is on the plane of ab
-  if (ret) {
-
-    int ret_value = p_on_a;
-    double sq_len_diff_ab = sq_len_diff_vec(a, b);
-
-    if      (vector_is_between(a, b, p, sq_len_diff_ab)) ret_value |= p_on_b;
-    else if (vector_is_between(a, b, q, sq_len_diff_ab)) ret_value |= q_on_b;
-
-    return ret_value;
-
-  } else {
-    return -1;
-  }
-}
-#endif
 
 static int yac_pxlat_vec(
   double const point[3], double const a[3], double const b[3],

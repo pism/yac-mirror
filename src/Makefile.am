@@ -161,7 +161,6 @@ libyac_a_SOURCES = \
         yac_interface.h \
         yac_lapack_interface.c \
         yac_lapack_interface.h \
-        yac_ld_interface.h \
         yac_mpi.c \
         yac_mpi.h \
         yac_redirstdout.c \
@@ -169,7 +168,6 @@ libyac_a_SOURCES = \
 
 AM_CFLAGS = \
         $(PIC_CFLAGS) \
-        $(LONG_DOUBLE_CFLAGS) \
         $(MPI_CFLAGS) \
         $(YAXT_CFLAGS) \
         $(NETCDF_CFLAGS) \

@@ -276,7 +276,6 @@ endif
 
 AM_CPPFLAGS = -DVERBOSE
 AM_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib \
-        $(LONG_DOUBLE_CFLAGS) \
         $(MPI_CFLAGS) \
         $(YAXT_CFLAGS) \
         $(NETCDF_CFLAGS) \
@@ -293,8 +292,7 @@ LDADD_COMMON = $(top_builddir)/src/libyac.a \
         $(LAPACK_CLIBS) \
         $(MTIME_CLIBS) \
         $(FYAML_CLIBS) \
-        $(NETCDF_CLIBS) \
-        $(LONG_DOUBLE_CLIBS)
+        $(NETCDF_CLIBS)
 
 LDADD = $(LDADD_COMMON) $(YAXT_CLIBS) $(MPI_CLIBS)
 FCLDADD = $(LDADD_COMMON)

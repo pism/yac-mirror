@@ -32,7 +32,6 @@ noinst_PROGRAMS +=                 \
 endif
 
 AM_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib \
-        $(LONG_DOUBLE_CFLAGS) \
         $(MPI_CFLAGS) \
         $(YAXT_CFLAGS) \
         $(NETCDF_CFLAGS) \
@@ -46,8 +45,7 @@ LDADD_COMMON = $(top_builddir)/src/libyac.a \
         $(MTIME_CLIBS) \
         $(FYAML_CLIBS) \
         $(NETCDF_CLIBS) \
-        $(YAXT_CLIBS) \
-        $(LONG_DOUBLE_CLIBS)
+        $(YAXT_CLIBS)
 
 LDADD = $(LDADD_COMMON) $(MPI_CLIBS)
 FCLDADD = $(LDADD_COMMON) $(MPI_FCLIBS)

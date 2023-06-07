@@ -208,18 +208,6 @@ void yac_circle_generate(
   double const * a, double const * b, enum yac_edge_type type,
   int edge_ordering, struct yac_circle * circle);
 
-#ifndef USE_MPF
-#define yac_circles_free(circles, size)
-#else
-/**
- * Frees memory allocated by an array of yac circles
- *
- * @param[in] circles yac circles
- * @param[in] size    number of entries in circles
- */
-void yac_circles_free(struct yac_circle * circles, size_t size);
-#endif
-
 /**
  * Compare routine for yac circles (first by type and second parameters
  *                                  of the circle, if types are identical)

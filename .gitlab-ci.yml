@@ -273,7 +273,6 @@ run_test_gcc_long_double_64:
       --with-external-mtime=yes
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
-      --with-gmp-root=/sw/spack-levante/gmp-6.2.1-ylumnj
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --disable-mpi-checks
       --enable-python-bindings
@@ -312,7 +311,6 @@ run_test_gcc_O3:
       --with-external-mtime=yes
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
-      --with-gmp-root=/sw/spack-levante/gmp-6.2.1-ylumnj
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --disable-mpi-checks
       --enable-python-bindings

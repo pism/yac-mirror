@@ -60,8 +60,6 @@ autoreconf -i
   --with-yaxt-root=<path_to_yaxt> \
   --disable-lib-only \
   --without-external-mtime \
-  --with-external-long-double \
-  --with-gmp-root=/opt/homebrew \
   --enable-silent-rules \
   CC=/opt/homebrew/bin/mpicc \
   FC=/opt/homebrew/bin/mpif90 \

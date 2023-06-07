@@ -54,7 +54,6 @@
 #include <string.h>
 #include <math.h>
 
-#include "yac_ld_interface.h"
 #include "geometry.h"
 #include "clipping.h"
 #include "area.h"
@@ -396,34 +395,20 @@ int yac_circle_compare(void const * a, void const * b) {
       default:
       case (GREAT_CIRCLE):
         for (int i = 0; !ret && (i < 3); ++i) {
-#ifndef USE_MPF
           ret =
             (circle_a->data.gc.norm_vector[i] >
              circle_b->data.gc.norm_vector[i]) -
             (circle_a->data.gc.norm_vector[i] <
              circle_b->data.gc.norm_vector[i]);
-#else
-          ret = (mpf_cmp(circle_a->data.gc.norm_vector[i],
-                         circle_b->data.gc.norm_vector[i]) > 0) -
-                (mpf_cmp(circle_a->data.gc.norm_vector[i],
-                         circle_b->data.gc.norm_vector[i]) < 0);
-#endif
         }
         break;
       case (LON_CIRCLE):
         for (int i = 0; !ret && (i < 3); ++i) {
-#ifndef USE_MPF
           ret =
             (circle_a->data.lon.norm_vector[i] >
              circle_b->data.lon.norm_vector[i]) -
             (circle_a->data.lon.norm_vector[i] <
              circle_b->data.lon.norm_vector[i]);
-#else
-          ret = (mpf_cmp(circle_a->data.lon.norm_vector[i],
-                         circle_b->data.lon.norm_vector[i]) > 0) -
-                (mpf_cmp(circle_a->data.lon.norm_vector[i],
-                         circle_b->data.lon.norm_vector[i]) < 0);
-#endif
         }
         break;
       case (LAT_CIRCLE):
@@ -443,86 +428,19 @@ int yac_circle_compare(void const * a, void const * b) {
   return ret;
 }
 
-#ifndef USE_MPF
-static void compute_norm_vector_ld(
-  double const a[3], double const b[3], long double norm_vector[3]) {
 
-  long double const a_[3] = {a[0], a[1], a[2]};
-  long double const b_[3] = {b[0], b[1], b[2]};
+static void compute_norm_vector_kahan(
+  double const a[3], double const b[3], double norm_vector[3]) {
 
-  norm_vector[0] = a_[1] * b_[2] - a_[2] * b_[1];
-  norm_vector[1] = a_[2] * b_[0] - a_[0] * b_[2];
-  norm_vector[2] = a_[0] * b_[1] - a_[1] * b_[0];
+  crossproduct_kahan(a, b, norm_vector);
 
-  long double scale = 1.0 / sqrtl(norm_vector[0] * norm_vector[0] +
-                                  norm_vector[1] * norm_vector[1] +
-                                  norm_vector[2] * norm_vector[2]);
+  double scale = 1.0 / sqrtl(norm_vector[0] * norm_vector[0] +
+                             norm_vector[1] * norm_vector[1] +
+                             norm_vector[2] * norm_vector[2]);
   norm_vector[0] *= scale;
   norm_vector[1] *= scale;
   norm_vector[2] *= scale;
 }
-#else
-static void compute_norm_vector_ld(
-  double const a[3], double const b[3], mpf_t norm_vector[3]) {
-
-   mpf_t a_[3], b_[3];
-   yac_mpf_set_vector_d(a_, a);
-   yac_mpf_set_vector_d(b_, b);
-
-   // norm_vector = a_[1] * b_[2]
-   mpf_mul(norm_vector[0], a_[1], b_[2]);
-   // norm_vector = a_[2] * b_[0]
-   mpf_mul(norm_vector[1], a_[2], b_[0]);
-   // norm_vector = a_[0] * b_[1]
-   mpf_mul(norm_vector[2], a_[0], b_[1]);
-
-   mpf_t buf;
-   mpf_init2(buf, YAC_MPF_PRECISION);
-
-   // buf = a_[2] * b_[1]
-   mpf_mul(buf, a_[2], b_[1]);
-   // norm_vector[0] -= buf
-   mpf_sub(norm_vector[0], norm_vector[0], buf);
-   // buf = a_[0] * b_[2]
-   mpf_mul(buf, a_[0], b_[2]);
-   // norm_vector[1] -= buf
-   mpf_sub(norm_vector[1], norm_vector[1], buf);
-   // buf = a_[1] * b_[0]
-   mpf_mul(buf, a_[1], b_[0]);
-   // norm_vector[2] -= buf
-   mpf_sub(norm_vector[2], norm_vector[2], buf);
-
-   mpf_t scale;
-   mpf_init2(scale, YAC_MPF_PRECISION);
-
-   // scale = norm_vector[0] * norm_vector[0]
-   mpf_mul(scale, norm_vector[0], norm_vector[0]);
-   // buf = norm_vector[1] * norm_vector[1]
-   mpf_mul(buf, norm_vector[1], norm_vector[1]);
-   // scale += buf
-   mpf_add(scale, scale, buf);
-   // buf = norm_vector[2] * norm_vector[2]
-   mpf_mul(buf, norm_vector[2], norm_vector[2]);
-   // scale += buf
-   mpf_add(scale, scale, buf);
-   // scale = sqrt(scale)
-   mpf_sqrt(scale, scale);
-   // scale = 1.0 / scale
-   mpf_ui_div(scale, 1, scale);
-
-   // norm_vector[0] *= scale
-   mpf_mul(norm_vector[0], norm_vector[0], scale);
-   // norm_vector[1] *= scale
-   mpf_mul(norm_vector[1], norm_vector[1], scale);
-   // norm_vector[2] *= scale
-   mpf_mul(norm_vector[2], norm_vector[2], scale);
-
-   yac_mpf_clear_vector(a_);
-   yac_mpf_clear_vector(b_);
-   mpf_clear(buf);
-   mpf_clear(scale);
-}
-#endif
 
 void yac_circle_generate(
   double const * a, double const * b, enum yac_edge_type type,
@@ -553,17 +471,11 @@ void yac_circle_generate(
       default:
       case(GREAT_CIRCLE_EDGE):
         circle->type = GREAT_CIRCLE;
-#ifdef USE_MPF
-        yac_mpf_init_vector(circle->data.gc.norm_vector);
-#endif
-        compute_norm_vector_ld(a, b, circle->data.gc.norm_vector);
+        compute_norm_vector_kahan(a, b, circle->data.gc.norm_vector);
         break;
       case(LON_CIRCLE_EDGE):
         circle->type = LON_CIRCLE;
-#ifdef USE_MPF
-        yac_mpf_init_vector(circle->data.lon.norm_vector);
-#endif
-        compute_norm_vector_ld(a, b, circle->data.lon.norm_vector);
+        compute_norm_vector_kahan(a, b, circle->data.lon.norm_vector);
         break;
       case(LAT_CIRCLE_EDGE):
         circle->type = LAT_CIRCLE;
@@ -586,23 +498,6 @@ static inline struct yac_circle
   return circle;
 }
 
-#ifdef USE_MPF
-void yac_circles_free(struct yac_circle* circles, size_t size) {
-  for (size_t i = 0; i < size; ++i) {
-    switch (circles[i].type) {
-      case(GREAT_CIRCLE):
-        yac_mpf_clear_vector(circles[i].data.gc.norm_vector);
-        break;
-      case(LON_CIRCLE):
-        yac_mpf_clear_vector(circles[i].data.lon.norm_vector);
-        break;
-      default:
-        break;
-    }
-  }
-}
-#endif
-
 int yac_circle_point_is_inside(
   double const point[3], struct yac_circle * circle) {
 
@@ -616,29 +511,17 @@ int yac_circle_point_is_inside(
   switch (circle->type) {
     default:
     case (GREAT_CIRCLE): {
-#ifndef USE_MPF
-      double dot = point[0] * (double)(circle->data.gc.norm_vector[0]) +
-                   point[1] * (double)(circle->data.gc.norm_vector[1]) +
-                   point[2] * (double)(circle->data.gc.norm_vector[2]);
-#else
-      double dot = point[0] * mpf_get_d(circle->data.gc.norm_vector[0]) +
-                   point[1] * mpf_get_d(circle->data.gc.norm_vector[1]) +
-                   point[2] * mpf_get_d(circle->data.gc.norm_vector[2]);
-#endif
+      double dot = point[0] * circle->data.gc.norm_vector[0] +
+                   point[1] * circle->data.gc.norm_vector[1] +
+                   point[2] * circle->data.gc.norm_vector[2];
       if      (dot < (- yac_angle_tol * 1e-3)) return 0;
       else if (dot > (+ yac_angle_tol * 1e-3)) return 1;
       else return 2;
     }
     case (LON_CIRCLE): {
-#ifndef USE_MPF
-      double dot = point[0] * (double)(circle->data.lon.norm_vector[0]) +
-                   point[1] * (double)(circle->data.lon.norm_vector[1]) +
-                   point[2] * (double)(circle->data.lon.norm_vector[2]);
-#else
-      double dot = point[0] * mpf_get_d(circle->data.lon.norm_vector[0]) +
-                   point[1] * mpf_get_d(circle->data.lon.norm_vector[1]) +
-                   point[2] * mpf_get_d(circle->data.lon.norm_vector[2]);
-#endif
+      double dot = point[0] * circle->data.lon.norm_vector[0] +
+                   point[1] * circle->data.lon.norm_vector[1] +
+                   point[2] * circle->data.lon.norm_vector[2];
       if      (dot < (- yac_angle_tol * 1e-3)) return 0;
       else if (dot > (+ yac_angle_tol * 1e-3)) return 1;
       else return 2;
@@ -667,15 +550,9 @@ int yac_circle_compare_distances(
   switch (circle->type) {
     default:
     case(GREAT_CIRCLE): {
-#ifndef USE_MPF
-      double norm_vector[3] = {(double)(circle->data.gc.norm_vector[0]),
-                               (double)(circle->data.gc.norm_vector[1]),
-                               (double)(circle->data.gc.norm_vector[2])};
-#else
-      double norm_vector[3] = {mpf_get_d(circle->data.gc.norm_vector[0]),
-                               mpf_get_d(circle->data.gc.norm_vector[1]),
-                               mpf_get_d(circle->data.gc.norm_vector[2])};
-#endif
+      double norm_vector[3] = {circle->data.gc.norm_vector[0],
+                               circle->data.gc.norm_vector[1],
+                               circle->data.gc.norm_vector[2]};
       dist_a = fabs(a[0] * norm_vector[0] +
                     a[1] * norm_vector[1] +
                     a[2] * norm_vector[2]);
@@ -685,15 +562,9 @@ int yac_circle_compare_distances(
       break;
     }
     case(LON_CIRCLE): {
-#ifndef USE_MPF
-      double norm_vector[3] = {(double)(circle->data.lon.norm_vector[0]),
-                               (double)(circle->data.lon.norm_vector[1]),
-                               (double)(circle->data.lon.norm_vector[2])};
-#else
-      double norm_vector[3] = {mpf_get_d(circle->data.lon.norm_vector[0]),
-                               mpf_get_d(circle->data.lon.norm_vector[1]),
-                               mpf_get_d(circle->data.lon.norm_vector[2])};
-#endif
+      double norm_vector[3] = {circle->data.lon.norm_vector[0],
+                               circle->data.lon.norm_vector[1],
+                               circle->data.lon.norm_vector[2]};
       dist_a = fabs(a[0] * norm_vector[0] +
                     a[1] * norm_vector[1] +
                     a[2] * norm_vector[2]);
@@ -731,11 +602,7 @@ int yac_circle_contains_north_pole(struct yac_circle * circle) {
   switch (circle->type) {
     default:
     case (GREAT_CIRCLE):
-#ifndef USE_MPF
       return circle->data.gc.norm_vector[2] > 0.0;
-#else
-      return mpf_sgn(circle->data.gc.norm_vector[2]) > 0;
-#endif
     case (LAT_CIRCLE):
       return !circle->data.lat.north_is_out;
     case (LON_CIRCLE):
@@ -884,28 +751,19 @@ static void circle_clipping(
                 cell_edge_coords[1][0],
                 cell_edge_coords[1][1],
                 cell_edge_coords[1][2], (int)cell_edge_circle->type,
-#ifndef USE_MPF
-                (double)(clipping_circle->data.gc.norm_vector[0]),
-                (double)(clipping_circle->data.gc.norm_vector[1]),
-                (double)(clipping_circle->data.gc.norm_vector[2]),
-                (double)(clipping_circle->data.lon.norm_vector[0]),
-                (double)(clipping_circle->data.lon.norm_vector[1]),
-                (double)(clipping_circle->data.lon.norm_vector[2]),
-#else
-                mpf_get_d(clipping_circle->data.gc.norm_vector[0]),
-                mpf_get_d(clipping_circle->data.gc.norm_vector[1]),
-                mpf_get_d(clipping_circle->data.gc.norm_vector[2]),
-                mpf_get_d(clipping_circle->data.lon.norm_vector[0]),
-                mpf_get_d(clipping_circle->data.lon.norm_vector[1]),
-                mpf_get_d(clipping_circle->data.lon.norm_vector[2]),
-#endif
-                clipping_circle->data.lat.z,
-                clipping_circle->data.lat.north_is_out,
-                clipping_circle->data.p.vec[0],
-                clipping_circle->data.p.vec[1],
-                clipping_circle->data.p.vec[2], (int)(clipping_circle->type),
-                intersection[0][0], intersection[0][1], intersection[0][2],
-                intersection[1][0], intersection[1][1], intersection[1][2])
+                  clipping_circle->data.gc.norm_vector[0],
+                  clipping_circle->data.gc.norm_vector[1],
+                  clipping_circle->data.gc.norm_vector[2],
+                  clipping_circle->data.lon.norm_vector[0],
+                  clipping_circle->data.lon.norm_vector[1],
+                  clipping_circle->data.lon.norm_vector[2],
+                  clipping_circle->data.lat.z,
+                  clipping_circle->data.lat.north_is_out,
+                  clipping_circle->data.p.vec[0],
+                  clipping_circle->data.p.vec[1],
+                  clipping_circle->data.p.vec[2], (int)(clipping_circle->type),
+                  intersection[0][0], intersection[0][1], intersection[0][2],
+                  intersection[1][0], intersection[1][1], intersection[1][2])
 
               // if both cell edge vertices are on the same side of the
               // clipping edge

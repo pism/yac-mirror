@@ -72,7 +72,6 @@
 #include <math.h>
 #include <float.h>
 
-#include "yac_ld_interface.h"
 #include "grid.h"
 #include "utils.h"
 
@@ -138,11 +137,7 @@ struct yac_circle {
   union {
     struct {
       // the norm vector points into the inside direction
-#ifndef USE_MPF
-      long double norm_vector[3];
-#else
-      mpf_t norm_vector[3];
-#endif
+      double norm_vector[3];
     } gc, lon;
     struct {
       int north_is_out;
