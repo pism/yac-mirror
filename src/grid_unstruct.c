@@ -86,6 +86,17 @@ static struct basic_grid_data yac_generate_basic_grid_data_unstruct_(
     total_num_cell_corners += (size_t)(num_vertices_per_cell[i]);
   }
 
+  for (size_t i = 0; i < total_num_cell_corners; ++i){
+    YAC_ASSERT_F(cell_to_vertex_[i] >= 0,
+      "ERROR(yac_generate_basic_grid_data_unstruct_): "
+      "Index %zu in cell_to_vertex (%d) is negative.",
+      i, cell_to_vertex_[i])
+      YAC_ASSERT_F(cell_to_vertex_[i] < nbr_vertices,
+      "ERROR(yac_generate_basic_grid_data_unstruct_): "
+      "Index %zu in cell_to_vertex (%d) is not smaller than nbr_vertices (%zu).",
+        i, cell_to_vertex_[i], nbr_vertices)
+  }
+
   size_t * cell_to_vertex =
     xmalloc(total_num_cell_corners * sizeof(*cell_to_vertex));
   for (size_t i = 0; i < total_num_cell_corners; ++i)

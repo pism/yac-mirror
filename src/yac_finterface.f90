@@ -1318,6 +1318,11 @@ subroutine yac_fdef_grid_nonuniform_dble ( grid_name,             &
     "ERROR(yac_fdef_grid_nonuniform_dble): " // \
     "all entries of cell_to_vertex have to be > 0")
 
+  YAC_FASSERT( \
+    ALL(cell_to_vertex_in <= nbr_vertices), \
+    "ERROR(yac_fdef_grid_nonuniform_dble): " // \
+    "all entries of cell_to_vertex have to be <= nbr_vertices")
+
   cell_to_vertex(:) = cell_to_vertex_in(:) - 1
 
   if (present(use_ll_edges)) then
@@ -1521,6 +1526,11 @@ subroutine yac_fdef_grid_unstruct_dble ( grid_name,                &
     ALL(cell_to_vertex_in > 0), \
     "ERROR(yac_fdef_grid_unstruct_dble): " // \
     "all entries of cell_to_vertex have to be > 0")
+
+    YAC_FASSERT( \
+    ALL(cell_to_vertex_in <= nbr_vertices), \
+    "ERROR(yac_fdef_grid_unstruct_dble): " // \
+    "all entries of cell_to_vertex have to be <= nbr_vertices")
 
   cell_to_vertex(:,:) = cell_to_vertex_in(:,:) - 1
 
