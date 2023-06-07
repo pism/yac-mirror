@@ -175,7 +175,6 @@ int main (void) {
           test_data[i].circle_idx == test_data[j].circle_idx);
       }
     }
-    yac_circles_free(test_circles, NUM_TESTS);
   }
 
   { // test yac_circle_point_is_inside
@@ -279,7 +278,6 @@ int main (void) {
       if (yac_circle_point_is_inside(point, &test_circle) !=
           test_data[i].is_inside)
         PUT_ERR("error in yac_circle_point_is_inside");
-      yac_circles_free(&test_circle, 1);
     }
   }
 
@@ -402,7 +400,6 @@ int main (void) {
       if (yac_circle_compare_distances(point_a, point_b, &test_circle) !=
           test_data[i].compare)
         PUT_ERR("error in yac_circle_compare_distances");
-      yac_circles_free(&test_circle, 1);
     }
   }
 
@@ -570,7 +567,6 @@ int main (void) {
                 (get_vector_angle(p, ref_q) < yac_angle_tol))))
             PUT_ERR("error in yac_circle_intersect");
       }
-      yac_circles_free(test_circles, 2);
     }
   }
 

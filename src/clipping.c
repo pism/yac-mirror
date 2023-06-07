@@ -1217,11 +1217,7 @@ void yac_cell_clipping (size_t N,
 
     generate_cell(overlap, overlap_buffer + n);
 
-    yac_circles_free(src_circle_buffer, source_cell[n].num_corners);
   }
-
-  yac_circles_free(circle_buffer, target_cell.num_corners);
-
   free(circle_buffer);
   free_point_list(&source_list);
   free_point_list(&target_list);
@@ -1469,8 +1465,6 @@ void yac_cell_lat_clipping (size_t N,
       circle_clipping(&cell_list, num_corners, lat_circles, num_lat_circles);
 
       generate_cell(&cell_list, overlap_buffer + n);
-
-      yac_circles_free(circle_buffer, cells[n].num_corners);
     }
   }
 
