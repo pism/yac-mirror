@@ -199,15 +199,20 @@ void yac_interp_weights_write_to_file(
 
 /**
  * generates an interpolation from interpolation weights
- * @param[in] weights         interpolation weights
- * @param[in] reorder         determines at which processes the weights are
- *                            to be applied
- * @param[in] collection_size collection size
+ * @param[in] weights                  interpolation weights
+ * @param[in] reorder                  determines at which processes the
+ *                                     weights are
+ *                                     to be applied
+ * @param[in] collection_size          collection size
+ * @param[in] frac_mask_fallback_value fallback value for dynamic
+ *                                     fractional masking
  * @return interpolation
+ * @remark if frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE, dynamic
+ *         fractional masking will be used
  */
 struct interpolation * yac_interp_weights_get_interpolation(
   struct interp_weights * weights, enum interp_weights_reorder_type reorder,
-  size_t collection_size);
+  size_t collection_size, double frac_mask_fallback_value);
 
 /**
  * returns the count of all target for which the weights contain a stencil

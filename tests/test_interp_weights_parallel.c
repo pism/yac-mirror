@@ -76,7 +76,7 @@ static int check_fixed_results(
 static int check_direct_results(
   struct basic_grid_data * grid, int is_src, struct interp_weights * weights,
   enum interp_weights_reorder_type reorder_type, size_t collection_size,
-  double *** src_data, double ** tgt_data);
+  double *** src_data, double *** src_frac_masks, double ** tgt_data);
 static int check_results_ref(
   int is_src, struct interp_weights * weights,
   enum interp_weights_reorder_type reorder_type, double * src_data,
@@ -542,7 +542,7 @@ int main(void) {
       free(src_points);
     }
 
-    double *** src_data, ** tgt_data;
+    double *** src_data, *** src_frac_masks, ** tgt_data;
 
     if (is_src) {
       src_data = xmalloc(4 * sizeof(*src_data));
@@ -559,6 +559,18 @@ int main(void) {
               (double)(grid_data.cell_ids[i]):(-1.0);
         src_data[collection_idx][0] = src_field;
       }
+      src_frac_masks = xmalloc(4 * sizeof(*src_frac_masks));
+      for (size_t i = 0; i < 4; ++i)
+        src_frac_masks[i] = xmalloc(1 * sizeof(**src_frac_masks));
+
+      for (size_t collection_idx = 0; collection_idx < 4;
+           ++collection_idx) {
+        double * src_frac_mask =
+          xmalloc(grid_data.num_cells * sizeof(*src_frac_mask));
+        for (size_t i = 0; i < grid_data.num_cells; ++i)
+          src_frac_mask[i] = (grid_data.cell_ids[i]&1)?1.0:0.0;
+        src_frac_masks[collection_idx][0] = src_frac_mask;
+      }
       tgt_data = NULL;
     } else {
       tgt_data = xmalloc(4 * sizeof(*tgt_data));
@@ -567,6 +579,7 @@ int main(void) {
         tgt_data[collection_idx] =
           xmalloc(grid_data.num_cells * sizeof(**tgt_data));
       src_data = NULL;
+      src_frac_masks = NULL;
     }
 
     // checking with different reorder types and collection sizes
@@ -576,7 +589,7 @@ int main(void) {
            collection_size *= 2)
           if (check_direct_results(
                 &grid_data, is_src, weights, reorder_types[reorder_type],
-                collection_size, src_data, tgt_data))
+                collection_size, src_data, src_frac_masks, tgt_data))
             PUT_ERR("ERROR(yac_interp_weights_add_direct): "
                     "invalid interpolation result");
 
@@ -598,7 +611,8 @@ int main(void) {
 
       // check results
       if (check_direct_results(
-            &grid_data, is_src, weights, MAPPING_ON_SRC, 1, src_data, tgt_data))
+            &grid_data, is_src, weights, MAPPING_ON_SRC, 1,
+            src_data, src_frac_masks, tgt_data))
         PUT_ERR("ERROR(yac_interp_weights_add_direct): "
                 "invalid interpolation result (read from file)");
       if (comm_rank == 0) unlink(weight_file_name);
@@ -696,7 +710,8 @@ int main(void) {
     for (size_t i = 1; i <= 16; i *= 2) {
 
       struct interpolation * interpolation =
-        yac_interp_weights_get_interpolation(weights, MAPPING_ON_SRC, i);
+        yac_interp_weights_get_interpolation(
+          weights, MAPPING_ON_SRC, i, YAC_FRAC_MASK_NO_VALUE);
 
       yac_interpolation_delete(interpolation);
     }
@@ -1019,7 +1034,8 @@ int main(void) {
     }
 
     struct interpolation * interpolation =
-      yac_interp_weights_get_interpolation(weights, MAPPING_ON_SRC, 1);
+      yac_interp_weights_get_interpolation(
+        weights, MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE);
 
     if (comm_rank == 0) {
 
@@ -1288,7 +1304,8 @@ int main(void) {
     for (size_t i = 0; i < reorder_type_count; ++i) {
 
       struct interpolation * interpolation =
-        yac_interp_weights_get_interpolation(weights, reorder_types[i], 1);
+        yac_interp_weights_get_interpolation(
+          weights, reorder_types[i], 1, YAC_FRAC_MASK_NO_VALUE);
 
       double src_field_data[3][3] = {{1,2,3},{3,4,5},{5,6,7}};
       double * src_field[5] =
@@ -1542,7 +1559,8 @@ int main(void) {
     for (size_t i = 0; i < reorder_type_count; ++i) {
 
       struct interpolation * interpolation =
-        yac_interp_weights_get_interpolation(weights, reorder_types[i], 1);
+        yac_interp_weights_get_interpolation(
+          weights, reorder_types[i], 1, YAC_FRAC_MASK_NO_VALUE);
 
       if (comm_rank == 0) {
 
@@ -1672,7 +1690,8 @@ int main(void) {
     };
 
     struct interpolation * interpolation =
-      yac_interp_weights_get_interpolation(weights, MAPPING_ON_SRC, 1);
+      yac_interp_weights_get_interpolation(
+        weights, MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE);
 
     if (comm_rank == 0) {
 
@@ -1812,7 +1831,8 @@ int main(void) {
     };
 
     struct interpolation * interpolation =
-      yac_interp_weights_get_interpolation(weights, MAPPING_ON_SRC, 1);
+      yac_interp_weights_get_interpolation(
+        weights, MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE);
 
     double src_field_data[2][10] =
       {{1,2,3,4,5,6,7,8,9,10},{10,20,30,40,50,60,70,80,90,100}};
@@ -1892,7 +1912,8 @@ int main(void) {
     for (size_t i = 0; i < reorder_type_count; ++i) {
 
       struct interpolation * interpolation =
-        yac_interp_weights_get_interpolation(weights, reorder_types[i], 1);
+        yac_interp_weights_get_interpolation(
+          weights, reorder_types[i], 1, YAC_FRAC_MASK_NO_VALUE);
 
       double src_field_data[2][10] =
         {{1,2,3,4,5,6,7,8,9,10},{10,20,30,40,50,60,70,80,90,100}};
@@ -2184,7 +2205,8 @@ static int check_fixed_results(
   int err_count = 0;
 
   struct interpolation * interpolation =
-    yac_interp_weights_get_interpolation(weights, reorder_type, 1);
+    yac_interp_weights_get_interpolation(
+      weights, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
 
   if (is_src)
     for (size_t j = 0; j < grid->num_cells; ++j)
@@ -2225,57 +2247,123 @@ static int check_fixed_results(
 static int check_direct_results(
   struct basic_grid_data * grid, int is_src, struct interp_weights * weights,
   enum interp_weights_reorder_type reorder_type, size_t collection_size,
-  double *** src_data, double ** tgt_data) {
+  double *** src_data, double *** src_frac_masks, double ** tgt_data) {
 
   int err_count = 0;
 
-  struct interpolation * interpolation =
-    yac_interp_weights_get_interpolation(
-      weights, reorder_type, collection_size);
+  { // test without fractional mask
 
-  if (!is_src)
-    for (size_t collection_idx = 0; collection_idx < collection_size;
-         ++collection_idx)
-      for (size_t k = 0; k < grid->num_cells; ++k)
-        tgt_data[collection_idx][k] = -1;
+    struct interpolation * interpolation =
+      yac_interp_weights_get_interpolation(
+        weights, reorder_type, collection_size, YAC_FRAC_MASK_NO_VALUE);
 
-  yac_interpolation_execute(interpolation, src_data, tgt_data);
+    if (!is_src)
+      for (size_t collection_idx = 0; collection_idx < collection_size;
+          ++collection_idx)
+        for (size_t k = 0; k < grid->num_cells; ++k)
+          tgt_data[collection_idx][k] = -1;
 
-  if (!is_src) {
-    for (size_t collection_idx = 0; collection_idx < collection_size;
-         ++collection_idx) {
-      for (size_t j = 0; j < grid->num_cells; ++j) {
-        if (grid->core_cell_mask[j]) {
-          if (tgt_data[collection_idx][j] !=
-              (double)(grid->cell_ids[j])) err_count++;
-        } else {
-          if (tgt_data[collection_idx][j] != -1.0) err_count++;
+    yac_interpolation_execute(interpolation, src_data, tgt_data);
+
+    if (!is_src) {
+      for (size_t collection_idx = 0; collection_idx < collection_size;
+          ++collection_idx) {
+        for (size_t j = 0; j < grid->num_cells; ++j) {
+          if (grid->core_cell_mask[j]) {
+            if (tgt_data[collection_idx][j] !=
+                (double)(grid->cell_ids[j])) err_count++;
+          } else {
+            if (tgt_data[collection_idx][j] != -1.0) err_count++;
+          }
         }
       }
     }
-  }
 
-  if (is_src) {
-    yac_interpolation_execute_put(interpolation, src_data);
-  } else {
-    for (size_t collection_idx = 0; collection_idx < collection_size;
-         ++collection_idx)
-      for (size_t k = 0; k < grid->num_cells; ++k)
-        tgt_data[collection_idx][k] = -1;
-    yac_interpolation_execute_get(interpolation, tgt_data);
-    for (size_t collection_idx = 0; collection_idx < collection_size;
-         ++collection_idx) {
-      for (size_t j = 0; j < grid->num_cells; ++j) {
-        if (grid->core_cell_mask[j]) {
-          if (tgt_data[collection_idx][j] !=
-              (double)(grid->cell_ids[j])) err_count++;
-        } else {
-          if (tgt_data[collection_idx][j] != -1.0) err_count++;
+    if (is_src) {
+      yac_interpolation_execute_put(interpolation, src_data);
+    } else {
+      for (size_t collection_idx = 0; collection_idx < collection_size;
+          ++collection_idx)
+        for (size_t k = 0; k < grid->num_cells; ++k)
+          tgt_data[collection_idx][k] = -1;
+      yac_interpolation_execute_get(interpolation, tgt_data);
+      for (size_t collection_idx = 0; collection_idx < collection_size;
+          ++collection_idx) {
+        for (size_t j = 0; j < grid->num_cells; ++j) {
+          if (grid->core_cell_mask[j]) {
+            if (tgt_data[collection_idx][j] !=
+                (double)(grid->cell_ids[j])) err_count++;
+          } else {
+            if (tgt_data[collection_idx][j] != -1.0) err_count++;
+          }
         }
       }
     }
+    yac_interpolation_delete(interpolation);
   }
-  yac_interpolation_delete(interpolation);
+
+  { // test with fractional mask
+
+    double inf = strtod("Inf", NULL);;
+
+    struct interpolation * interpolation =
+      yac_interp_weights_get_interpolation(
+        weights, reorder_type, collection_size, inf);
+
+    if (!is_src)
+      for (size_t collection_idx = 0; collection_idx < collection_size;
+          ++collection_idx)
+        for (size_t k = 0; k < grid->num_cells; ++k)
+          tgt_data[collection_idx][k] = -1;
+
+    yac_interpolation_execute_frac(
+      interpolation, src_data, src_frac_masks, tgt_data);
+
+    if (!is_src) {
+      for (size_t collection_idx = 0; collection_idx < collection_size;
+          ++collection_idx) {
+        for (size_t j = 0; j < grid->num_cells; ++j) {
+          if (grid->core_cell_mask[j]) {
+            if (grid->cell_ids[j]&1) {
+              if (tgt_data[collection_idx][j] !=
+                  (double)(grid->cell_ids[j])) err_count++;
+            } else {
+              if (!isinf(tgt_data[collection_idx][j])) err_count++;
+            }
+          } else {
+            if (tgt_data[collection_idx][j] != -1.0) err_count++;
+          }
+        }
+      }
+    }
+
+    if (is_src) {
+      yac_interpolation_execute_put_frac(
+          interpolation, src_data, src_frac_masks);
+    } else {
+      for (size_t collection_idx = 0; collection_idx < collection_size;
+          ++collection_idx)
+        for (size_t k = 0; k < grid->num_cells; ++k)
+          tgt_data[collection_idx][k] = -1;
+      yac_interpolation_execute_get(interpolation, tgt_data);
+      for (size_t collection_idx = 0; collection_idx < collection_size;
+          ++collection_idx) {
+        for (size_t j = 0; j < grid->num_cells; ++j) {
+          if (grid->core_cell_mask[j]) {
+            if (grid->cell_ids[j]&1) {
+              if (tgt_data[collection_idx][j] !=
+                  (double)(grid->cell_ids[j])) err_count++;
+            } else {
+              if (!isinf(tgt_data[collection_idx][j])) err_count++;
+            }
+          } else {
+            if (tgt_data[collection_idx][j] != -1.0) err_count++;
+          }
+        }
+      }
+    }
+    yac_interpolation_delete(interpolation);
+  }
 
   return err_count;
 }
@@ -2323,7 +2411,7 @@ static int check_results_ref(
 
   struct interpolation * interpolation =
     yac_interp_weights_get_interpolation(
-      weights, reorder_type, 1);
+      weights, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
 
   double * tgt_data_[1] = {tgt_data};
   double * src_data_[1] = {src_data};

@@ -251,7 +251,8 @@ int main(void) {
     for (size_t i = 0; i < num_reorder_types; ++i) {
 
       struct interpolation * interpolation =
-        yac_interp_weights_get_interpolation(weights, reorder_types[i], 1);
+        yac_interp_weights_get_interpolation(
+          weights, reorder_types[i], 1, YAC_FRAC_MASK_NO_VALUE);
 
       // check generated interpolation
       {
@@ -452,7 +453,8 @@ int main(void) {
     for (size_t i = 0; i < num_reorder_types; ++i) {
 
       struct interpolation * interpolation =
-        yac_interp_weights_get_interpolation(weights, reorder_types[i], 1);
+        yac_interp_weights_get_interpolation(
+          weights, reorder_types[i], 1, YAC_FRAC_MASK_NO_VALUE);
 
       // check generated interpolation
       {
@@ -687,7 +689,8 @@ int main(void) {
       for (size_t i = 0; i < num_reorder_types; ++i) {
 
         struct interpolation * interpolation =
-          yac_interp_weights_get_interpolation(weights, reorder_types[i], 1);
+          yac_interp_weights_get_interpolation(
+            weights, reorder_types[i], 1, YAC_FRAC_MASK_NO_VALUE);
 
         // check generated interpolation
         {
@@ -944,7 +947,8 @@ int main(void) {
     for (size_t i = 0; i < num_reorder_types; ++i) {
 
       struct interpolation * interpolation =
-        yac_interp_weights_get_interpolation(weights, reorder_types[i], 1);
+        yac_interp_weights_get_interpolation(
+          weights, reorder_types[i], 1, YAC_FRAC_MASK_NO_VALUE);
 
       // check generated interpolation
       {

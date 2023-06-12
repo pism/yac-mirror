@@ -259,7 +259,8 @@ int main(int argc, char *argv[]) {
       yac_interp_method_delete(method_stacks[method_stack_index]);
 
       struct interpolation * interpolation =
-        yac_interp_weights_get_interpolation(weights, reorder_type, 1);
+        yac_interp_weights_get_interpolation(
+          weights, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
 
       char const weight_file_out[] = "weight_file_out.nc";
       yac_interp_weights_write_to_file(

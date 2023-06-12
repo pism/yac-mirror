@@ -271,9 +271,11 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     yac_interp_method_delete(method_stack_out);
 
     struct interpolation * interpolation_out =
-      yac_interp_weights_get_interpolation(weights_out, reorder_type, 1);
+      yac_interp_weights_get_interpolation(
+        weights_out, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
     struct interpolation * interpolation_in =
-      yac_interp_weights_get_interpolation(weights_in, reorder_type, 1);
+      yac_interp_weights_get_interpolation(
+        weights_in, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
 
     //---------------------
     // do the interpolation
@@ -369,9 +371,11 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     yac_interp_method_delete(method_stack_out);
 
     struct interpolation * interpolation_out =
-      yac_interp_weights_get_interpolation(weights_out, reorder_type, 1);
+      yac_interp_weights_get_interpolation(
+        weights_out, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
     struct interpolation * interpolation_in =
-      yac_interp_weights_get_interpolation(weights_in, reorder_type, 1);
+      yac_interp_weights_get_interpolation(
+        weights_in, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
 
     //---------------------
     // do the interpolation
@@ -467,9 +471,11 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     yac_interp_method_delete(method_stack_out);
 
     struct interpolation * interpolation_out =
-      yac_interp_weights_get_interpolation(weights_out, reorder_type, 1);
+      yac_interp_weights_get_interpolation(
+        weights_out, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
     struct interpolation * interpolation_in =
-      yac_interp_weights_get_interpolation(weights_in, reorder_type, 1);
+      yac_interp_weights_get_interpolation(
+        weights_in, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
 
     //---------------------
     // do the interpolation
@@ -578,9 +584,11 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     yac_interp_method_delete(method_stack_out);
 
     struct interpolation * interpolation_out =
-      yac_interp_weights_get_interpolation(weights_out, reorder_type, 1);
+      yac_interp_weights_get_interpolation(
+        weights_out, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
     struct interpolation * interpolation_in =
-      yac_interp_weights_get_interpolation(weights_in, reorder_type, 1);
+      yac_interp_weights_get_interpolation(
+        weights_in, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
 
     //---------------------
     // do the interpolation
@@ -685,9 +693,11 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     yac_interp_method_delete(method_stack_out);
 
     struct interpolation * interpolation_out =
-      yac_interp_weights_get_interpolation(weights_out, reorder_type, 1);
+      yac_interp_weights_get_interpolation(
+        weights_out, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
     struct interpolation * interpolation_in =
-      yac_interp_weights_get_interpolation(weights_in, reorder_type, 1);
+      yac_interp_weights_get_interpolation(
+        weights_in, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
 
     //---------------------
     // do the interpolation
@@ -908,9 +918,11 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     yac_interp_method_delete(method_stack_in);
 
     struct interpolation * interpolation_in =
-      yac_interp_weights_get_interpolation(weights_in, reorder_type, 1);
+      yac_interp_weights_get_interpolation(
+        weights_in, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
     struct interpolation * interpolation_out =
-      yac_interp_weights_get_interpolation(weights_out, reorder_type, 1);
+      yac_interp_weights_get_interpolation(
+        weights_out, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
 
     //---------------------
     // do the interpolation
@@ -1006,9 +1018,11 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     yac_interp_method_delete(method_stack_in);
 
     struct interpolation * interpolation_in =
-      yac_interp_weights_get_interpolation(weights_in, reorder_type, 1);
+      yac_interp_weights_get_interpolation(
+        weights_in, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
     struct interpolation * interpolation_out =
-      yac_interp_weights_get_interpolation(weights_out, reorder_type, 1);
+      yac_interp_weights_get_interpolation(
+        weights_out, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
 
     //---------------------
     // do the interpolation
@@ -1104,9 +1118,11 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     yac_interp_method_delete(method_stack_in);
 
     struct interpolation * interpolation_in =
-      yac_interp_weights_get_interpolation(weights_in, reorder_type, 1);
+      yac_interp_weights_get_interpolation(
+        weights_in, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
     struct interpolation * interpolation_out =
-      yac_interp_weights_get_interpolation(weights_out, reorder_type, 1);
+      yac_interp_weights_get_interpolation(
+        weights_out, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
 
     //---------------------
     // do the interpolation
@@ -1215,9 +1231,11 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     yac_interp_method_delete(method_stack_in);
 
     struct interpolation * interpolation_in =
-      yac_interp_weights_get_interpolation(weights_in, reorder_type, 1);
+      yac_interp_weights_get_interpolation(
+        weights_in, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
     struct interpolation * interpolation_out =
-      yac_interp_weights_get_interpolation(weights_out, reorder_type, 1);
+      yac_interp_weights_get_interpolation(
+        weights_out, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
 
     //---------------------
     // do the interpolation
@@ -1322,9 +1340,11 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     yac_interp_method_delete(method_stack_in);
 
     struct interpolation * interpolation_in =
-      yac_interp_weights_get_interpolation(weights_in, reorder_type, 1);
+      yac_interp_weights_get_interpolation(
+        weights_in, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
     struct interpolation * interpolation_out =
-      yac_interp_weights_get_interpolation(weights_out, reorder_type, 1);
+      yac_interp_weights_get_interpolation(
+        weights_out, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
 
     //---------------------
     // do the interpolation

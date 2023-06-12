@@ -96,9 +96,11 @@ int main(void) {
     yac_interp_method_do_search(method_stack, interp_grid);
 
   struct interpolation * interpolation_src =
-    yac_interp_weights_get_interpolation(weights, MAPPING_ON_SRC, 1);
+    yac_interp_weights_get_interpolation(
+      weights, MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE);
   struct interpolation * interpolation_tgt =
-    yac_interp_weights_get_interpolation(weights, MAPPING_ON_TGT, 1);
+    yac_interp_weights_get_interpolation(
+      weights, MAPPING_ON_TGT, 1, YAC_FRAC_MASK_NO_VALUE);
 
   yac_interpolation_delete(interpolation_src);
   yac_interpolation_delete(interpolation_tgt);

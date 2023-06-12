@@ -3683,7 +3683,7 @@ static int compare_stencils(const void * a, const void * b) {
 
 struct interpolation * yac_interp_weights_get_interpolation(
   struct interp_weights * weights, enum interp_weights_reorder_type reorder,
-  size_t collection_size) {
+  size_t collection_size, double frac_mask_fallback_value) {
 
   MPI_Comm comm = weights->comm;
 
@@ -3725,7 +3725,7 @@ struct interpolation * yac_interp_weights_get_interpolation(
   }
 
   struct interpolation * interp =
-    yac_interpolation_new(collection_size, YAC_FRAC_MASK_NO_VALUE);
+    yac_interpolation_new(collection_size, frac_mask_fallback_value);
 
   if (global_stencil_counts[FIXED] > 0)
     yac_interp_weights_redist_fixed(
