@@ -458,6 +458,192 @@ int main(int argc, char *argv[]) {
     xt_redist_delete(halo_redists[0]);
   }
 
+  { // test yac_interpolation_add_sum_at_src and
+    //      yac_interpolation_add_weight_sum_mvp_at_src with dynamic fractional masking
+    // distribution of source and destination (only field_id 0) ids
+    //        rank |         0          |         1          |         2          |         3
+    // ------------|--------------------|--------------------|--------------------|-------------------
+    //  field_id 0 |   0,   1,   2,   3 |   4,   5,   6,   7 |   8,   9,  10,  11 |  12,  13,  14,  15
+    //  frac mask  | 1.0, 1.0, 1.0, 1.0 | 1.0, 0.5, 0.0, 0.0 | 1.0, 1.0, 1.0, 1.0 | 1.0, 1.0, 1.0, 1.0
+    //  field_id 1 |  16,  17,  18,  19 |  20,  21,  22,  23 |  24,  25,  26,  27 |  28,  29,  30,  31
+    //  frac_mask  | 1.0, 1.0, 1.0, 1.0 | 0.5, 0.0, 0.0, 0.0 | 1.0, 1.0, 1.0, 1.0 | 1.0, 1.0, 1.0, 1.0
+    //
+    // tgt id | src ids      | generate on rank | optional weights
+    // -------|--------------|------------------|--------------------
+    //    4   | 0, 17, 2, 19 | 0                | 0.1, 0.2, 0.3, 0.4
+    //    5   | 2, 19, 20, 5 | 1                | 0.5, 0.6, 0.7, 0.8
+    //    6   | 6, 22, 7, 23 | 1                | 0.9, 1.0, 1.1, 1.2
+    //    7   | 23           | 1                | 1.3
+    //    8   | 2, 19, 22, 7 | 0                | 1.4, 1.5, 1.6, 1.7
+    //    9   | 0, 17, 2, 19 | 0                | 0.1, 0.2, 0.3, 0.4
+    //   10   | 5, 6         | 1                | 2.2, 2.3
+    //   11   | 21, 22       | 1                | 2.4, 2.5
+
+    // at first the data for all stencils is gathered on a single process
+    // this is done using the halo_redists
+    enum {num_src_fields = 2};
+    Xt_redist halo_redists[num_src_fields];
+    {
+      enum {num_src_indices = 4};
+      Xt_int src_indices[num_procs][num_src_fields][num_src_indices] =
+        {{{0,1,2,3},{16,17,18,19}},
+         {{4,5,6,7},{20,21,22,23}},
+         {{8,9,10,11},{24,25,26,27}},
+         {{12,13,14,15},{28,29,30,31}}};
+      Xt_int dst_indices[num_procs][num_src_fields][1] =
+        {{{7},{22}},
+         {{2},{19}},
+         {{-1},{-1}},
+         {{-1},{-1}}};
+      size_t num_dst_indices[num_procs][num_src_fields] =
+        {{1,1},{1,1},{0,0},{0,0}};
+      for (int field_id = 0; field_id < num_src_fields; ++field_id) {
+        Xt_idxlist src_idxlist =
+          xt_idxvec_new(src_indices[comm_rank][field_id], num_src_indices);
+        Xt_idxlist dst_idxlist =
+          xt_idxvec_new(
+            dst_indices[comm_rank][field_id],
+            num_dst_indices[comm_rank][field_id]);
+        Xt_xmap xmap =
+          xt_xmap_all2all_new(src_idxlist, dst_idxlist, MPI_COMM_WORLD);
+        halo_redists[field_id] = xt_redist_p2p_new(xmap, MPI_DOUBLE);
+        xt_xmap_delete(xmap);
+        xt_idxlist_delete(dst_idxlist);
+        xt_idxlist_delete(src_idxlist);
+      }
+    }
+
+    // number of stencils to be computed locally (tgt id 4 and 9 have the same
+    // stencil -> we compute it only once)
+    size_t tgt_count[num_procs] = {2,5,0,0};
+    // number of source points per stencil
+    size_t num_src_per_tgt[num_procs][5] = {{4,4},{4,4,1,2,2},{-1},{-1}};
+    double weights[num_procs][13] =
+      {{0.1,0.2,0.3,0.4,
+        1.4,1.5,1.6,1.7},
+       {0.5,0.6,0.7,0.8,
+        0.9,1.0,1.1,1.2,
+        1.3,
+        2.2,2.3,
+        2.4,2.5},{-1},{-1}};
+    // source field index for each source point used in the stencils (SIZE_MAX
+    // indicates that the respective source point is in the halo buffer)
+    size_t src_field_idx[num_procs][13] =
+      {{0,1,0,1,
+        0,1,SIZE_MAX,SIZE_MAX},
+       {SIZE_MAX,SIZE_MAX,1,0,
+        0,1,0,1,
+        1,
+        0,0,
+        1,1},{-1},{-1}};
+    // source index; position of the respective source point within the source
+    // field or halo buffer
+    size_t src_idx[num_procs][13] =
+      {{0,1,2,3,
+        2,3,1,0},
+       {0,1,0,1,
+        2,2,3,3,
+        3,
+        1,2,
+        1,2},{-1},{-1}};
+
+    // the results from the stencil computation get send directly to their
+    // final location in the destination buffer on the respective process using
+    // result_redist
+    // (tgt id 4 and 9 have the same stencil)
+    Xt_redist result_redist;
+    {
+      Xt_int src_indices[num_procs][5] = {{4,8},{5,6,7,10,11},{-1},{-1}};
+      size_t num_src_indices[num_procs] = {2,5,0,0};
+      Xt_int dst_indices[num_procs][4] = {{-1},{4,5,6,7},{8,4,10,11},{-1}};
+      size_t num_dst_indices[num_procs] = {0,4,4,0};
+      Xt_idxlist src_idxlist =
+        xt_idxvec_new(src_indices[comm_rank], num_src_indices[comm_rank]);
+      Xt_idxlist dst_idxlist =
+        xt_idxvec_new(dst_indices[comm_rank], num_dst_indices[comm_rank]);
+      Xt_xmap xmap = xt_xmap_all2all_new(src_idxlist, dst_idxlist, MPI_COMM_WORLD);
+      result_redist = xt_redist_p2p_new(xmap, MPI_DOUBLE);
+      xt_xmap_delete(xmap);
+      xt_idxlist_delete(dst_idxlist);
+      xt_idxlist_delete(src_idxlist);
+    }
+
+    int is_source[num_procs] = {1,1,0,0};
+    int is_target[num_procs] = {0,1,1,0};
+
+    for (int with_weights = 0; with_weights < 2; ++with_weights) {
+
+      enum {collection_size = 1};
+      struct interpolation * interp =
+        yac_interpolation_new(collection_size, FRAC_MASK_VALUE);
+      if (with_weights) {
+        yac_interpolation_add_weight_sum_mvp_at_src(
+          interp, halo_redists, tgt_count[comm_rank],
+            num_src_per_tgt[comm_rank], weights[comm_rank],
+            src_field_idx[comm_rank], src_idx[comm_rank], num_src_fields,
+            result_redist, is_source[comm_rank], is_target[comm_rank]);
+      } else {
+        yac_interpolation_add_sum_at_src(
+          interp, halo_redists, tgt_count[comm_rank],
+          num_src_per_tgt[comm_rank], src_field_idx[comm_rank],
+          src_idx[comm_rank], num_src_fields, result_redist,
+          is_source[comm_rank], is_target[comm_rank]);
+      }
+
+      enum {src_field_size = 4};
+      double src_data_raw[num_procs][2][src_field_size] =
+        {{{0,1,2,3},    {16,17,18,19}},
+         {{4,5,6,7},    {20,21,22,23}},
+         {{8,9,10,11},  {24,25,26,27}},
+         {{12,13,14,15},{28,29,30,31}}};
+      double src_frac_mask_raw[num_procs][2][src_field_size] =
+        {{{1.0, 1.0, 1.0, 1.0}, {1.0, 1.0, 1.0, 1.0}},
+         {{1.0, 0.5, 0.0, 0.0}, {0.5, 0.0, 0.0, 0.0}},
+         {{1.0, 1.0, 1.0, 1.0}, {1.0, 1.0, 1.0, 1.0}},
+         {{1.0, 1.0, 1.0, 1.0}, {1.0, 1.0, 1.0, 1.0}}};
+      size_t const tgt_field_size[num_procs] = {0,4,4,0};
+      double ref_tgt_data_raw[2][num_procs][collection_size][4] =
+        {{{{UNSET}},
+          {{(1.0*0+1.0*17+1.0*2+1.0*19)/(1.0+1.0+1.0+1.0),
+            (1.0*2+1.0*19+0.5*20+0.5*5)/(1.0+1.0+0.5+0.5),
+            FRAC_MASK_VALUE,FRAC_MASK_VALUE}},
+          {{(1.0*2+1.0*19+0.0*22+0.0*7)/(1.0+1.0+0.0+0.0),
+            (1.0*0+1.0*17+1.0*2+1.0*19)/(1.0+1.0+1.0+1.0),
+            (0.5*5+0.0*6)/(0.5+0.0),
+            FRAC_MASK_VALUE}},
+          {{UNSET}}},
+         {{{UNSET}},
+          {{(1.0*0.1*0+1.0*0.2*17+1.0*0.3*2+1.0*0.4*19)/
+            (1.0*0.1+1.0*0.2+1.0*0.3+1.0*0.4),
+            (1.0*0.5*2+1.0*0.6*19+0.5*0.7*20+0.5*0.8*5)/
+            (1.0*0.5+1.0*0.6+0.5*0.7+0.5*0.8),
+            FRAC_MASK_VALUE, FRAC_MASK_VALUE}},
+          {{(1.0*1.4*2+1.0*1.5*19+0.0*1.6*22+0.0*1.7*7)/
+            (1.0*1.4+1.0*1.5+0.0*1.6+0.0*1.7),
+            (1.0*0.1*0+1.0*0.2*17+1.0*0.3*2+1.0*0.4*19)/
+            (1.0*0.1+1.0*0.2+1.0*0.3+1.0*0.4),
+            (0.5*2.2*5+0.0*2.3*6)/(0.5*2.2+0.0*2.3),
+            FRAC_MASK_VALUE}},
+          {{UNSET}}}};
+
+      if (check_interpolation_frac(
+            interp,
+            (is_source[comm_rank])?(&src_data_raw[comm_rank][0][0]):NULL,
+            (is_source[comm_rank])?(&src_frac_mask_raw[comm_rank][0][0]):NULL,
+            num_src_fields, src_field_size,
+            (is_target[comm_rank])?
+              (&ref_tgt_data_raw[with_weights][comm_rank][0][0]):NULL,
+            tgt_field_size[comm_rank], collection_size))
+        PUT_ERR("ERROR in yac_interpolation_add_sum_at_src/"
+                "yac_interpolation_add_weight_sum_mvp_at_src frac");
+
+      yac_interpolation_delete(interp);
+    }
+    xt_redist_delete(result_redist);
+    xt_redist_delete(halo_redists[1]);
+    xt_redist_delete(halo_redists[0]);
+  }
+
   { // test yac_interpolation_add_sum_at_tgt and
     //      yac_interpolation_add_weight_sum_mvp_at_tgt
     // distribution of source and destination (only field_id 0) ids

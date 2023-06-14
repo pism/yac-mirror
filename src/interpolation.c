@@ -49,12 +49,14 @@
 #endif
 
 #include <string.h>
+#include <math.h>
 
 #include "utils.h"
 #include "interpolation.h"
 #include "yac_mpi.h"
 
 double const YAC_FRAC_MASK_NO_VALUE = 133713371337.0;
+#define FRAC_MASK_TOL (1e-12)
 
 enum buffer_state {
   BUFFER_UNUSED, //! contains no data and is currently
@@ -441,7 +443,8 @@ static struct t_mvp_at_src * generate_sum_mvp_at_src(
   Xt_redist halo_redist, size_t * halo_sizes, size_t tgt_count,
   size_t * num_src_per_tgt, double * weights, size_t * src_field_idx,
   size_t * src_idx, size_t num_src_fields, Xt_redist result_redist,
-  size_t collection_size, int is_source, int is_target) {
+  size_t collection_size, int is_source, int is_target,
+  int with_frac_mask) {
 
   size_t total_num_src = 0;
   for (size_t i = 0; i < tgt_count; ++i) total_num_src += num_src_per_tgt[i];
@@ -456,7 +459,9 @@ static struct t_mvp_at_src * generate_sum_mvp_at_src(
     mvp_at_src->halo_sizes, halo_sizes,
     num_src_fields * sizeof(*(mvp_at_src->halo_sizes)));
   mvp_at_src->halo_buffers =
-    setup_src_buffer(halo_sizes, num_src_fields, collection_size);
+    setup_src_buffer(
+      halo_sizes, num_src_fields,
+      with_frac_mask?2*collection_size:collection_size);
   mvp_at_src->tgt_count = tgt_count;
   size_t result_buffer_size = tgt_count * sizeof(*(mvp_at_src->result_buffer));
   mvp_at_src->result_buffer_state = BUFFER_UNUSED;
@@ -483,7 +488,7 @@ static struct t_mvp_at_src * generate_sum_mvp_at_src(
   mvp_at_src->num_src_fields = num_src_fields;
   mvp_at_src->src_fields_buffer =
     xmalloc(
-      collection_size * num_src_fields *
+      (with_frac_mask?2*collection_size:collection_size) * num_src_fields *
       sizeof(*(mvp_at_src->src_fields_buffer)));
   mvp_at_src->result_redist =
     (result_redist == NULL)?NULL:xt_redist_copy(result_redist);
@@ -500,9 +505,14 @@ static void yac_interpolation_add_weight_sum_mvp_at_src_(
   size_t num_src_fields, Xt_redist result_redist_,
   int is_source, int is_target, int with_weights) {
 
+  int with_frac_mask =
+    interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
+
   size_t collection_size = (size_t)(interp->collection_size);
   Xt_redist halo_redist =
-    combine_redists(halo_redists, num_src_fields, collection_size);
+    combine_redists(
+      halo_redists, num_src_fields,
+      with_frac_mask?2*collection_size:collection_size);
   Xt_redist result_redist =
     combine_redists(&result_redist_, 1, collection_size);
 
@@ -515,13 +525,13 @@ static void yac_interpolation_add_weight_sum_mvp_at_src_(
       generate_sum_mvp_at_src(
         halo_redist, halo_sizes, tgt_count, num_src_per_tgt, weights,
         src_field_idx, src_idx, num_src_fields, result_redist, collection_size,
-        is_source, is_target);
+        is_source, is_target, with_frac_mask);
   } else {
     interp->sum_at_src =
       generate_sum_mvp_at_src(
         halo_redist, halo_sizes, tgt_count, num_src_per_tgt, NULL,
         src_field_idx, src_idx, num_src_fields, result_redist, collection_size,
-        is_source, is_target);
+        is_source, is_target, with_frac_mask);
   }
   free(halo_sizes);
   interp->is_source |= is_source;
@@ -657,11 +667,6 @@ void yac_interpolation_add_sum_at_src(
   size_t num_src_fields, Xt_redist result_redist,
   int is_source, int is_target) {
 
-  YAC_ASSERT(
-    interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE,
-    "ERROR(yac_interpolation_add_sum_at_src): "
-    "not yet supported for dynamic fractional masking");
-
   yac_interpolation_add_weight_sum_mvp_at_src_(
     interp, halo_redists, tgt_count, num_src_per_tgt, NULL, src_field_idx,
     src_idx, num_src_fields, result_redist, is_source, is_target, 0);
@@ -690,11 +695,6 @@ void yac_interpolation_add_weight_sum_mvp_at_src(
   size_t num_src_fields, Xt_redist result_redist,
   int is_source, int is_target) {
 
-  YAC_ASSERT(
-    interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE,
-    "ERROR(yac_interpolation_add_weight_sum_mvp_at_src): "
-    "not yet supported for dynamic fractional masking");
-
   yac_interpolation_add_weight_sum_mvp_at_src_(
     interp, halo_redists, tgt_count, num_src_per_tgt, weights, src_field_idx,
     src_idx, num_src_fields, result_redist, is_source, is_target, 1);
@@ -722,6 +722,9 @@ struct interpolation * yac_interpolation_copy(struct interpolation * interp) {
     yac_interpolation_new(
       interp->collection_size, interp->frac_mask_fallback_value);
 
+  int with_frac_mask =
+    interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
+
   if (interp->mvp_at_src != NULL) {
     interp_copy->mvp_at_src =
       generate_sum_mvp_at_src(
@@ -730,7 +733,8 @@ struct interpolation * yac_interpolation_copy(struct interpolation * interp) {
         interp->mvp_at_src->weights, interp->mvp_at_src->src_field_idx,
         interp->mvp_at_src->src_idx, interp->mvp_at_src->num_src_fields,
         interp->mvp_at_src->result_redist, interp->collection_size,
-        interp->mvp_at_src->is_source, interp->mvp_at_src->is_target);
+        interp->mvp_at_src->is_source, interp->mvp_at_src->is_target,
+        with_frac_mask);
     interp_copy->is_source |= interp->mvp_at_src->is_source;
     interp_copy->is_target |= interp->mvp_at_src->is_target;
   }
@@ -757,7 +761,8 @@ struct interpolation * yac_interpolation_copy(struct interpolation * interp) {
         interp->sum_at_src->weights, interp->sum_at_src->src_field_idx,
         interp->sum_at_src->src_idx, interp->sum_at_src->num_src_fields,
         interp->sum_at_src->result_redist, interp->collection_size,
-        interp->sum_at_src->is_source, interp->sum_at_src->is_target);
+        interp->sum_at_src->is_source, interp->sum_at_src->is_target,
+        with_frac_mask);
     interp_copy->is_source |= interp->sum_at_src->is_source;
     interp_copy->is_target |= interp->sum_at_src->is_target;
   }
@@ -872,6 +877,111 @@ static void yac_interpolation_execute_mvp_at_src(
             }
           }
           results[l][i] = result;
+        }
+      }
+    }
+  }
+
+  double * dummy = NULL;
+  if (!mvp_at_src->is_target) tgt_field = &dummy;
+
+  // redistribute results
+  if (mvp_at_src->result_redist != NULL)
+    xt_redist_s_exchange(
+      mvp_at_src->result_redist, collection_size,
+      (const void **)results, (void **)tgt_field);
+}
+
+static void yac_interpolation_execute_mvp_at_src_frac(
+  struct t_mvp_at_src * mvp_at_src,
+  double *** src_fields, double *** src_frac_masks, double ** tgt_field,
+  size_t collection_size, double frac_mask_fallback_value) {
+
+  double ** results = mvp_at_src->result_buffer;
+
+  if (mvp_at_src->is_source) {
+
+    size_t num_src_fields = mvp_at_src->num_src_fields;
+    double ** temp_src_fields = mvp_at_src->src_fields_buffer;
+    double ** halo_buffers = mvp_at_src->halo_buffers;
+    for (size_t i = 0; i < collection_size; ++i)
+      for (size_t j = 0; j < num_src_fields; ++j)
+        temp_src_fields[i * num_src_fields + j] = src_fields[i][j];
+    for (size_t i = 0; i < collection_size; ++i)
+      for (size_t j = 0; j < num_src_fields; ++j)
+        temp_src_fields[
+          i * num_src_fields + j + collection_size * num_src_fields] =
+            src_frac_masks[i][j];
+
+    // do halo exchange
+    if (mvp_at_src->halo_redist != NULL)
+      xt_redist_s_exchange(
+        mvp_at_src->halo_redist,
+        (int)(2 * collection_size * num_src_fields),
+        (void const**)temp_src_fields, (void**)halo_buffers);
+
+    size_t tgt_count = mvp_at_src->tgt_count;
+    size_t * num_src_per_tgt = mvp_at_src->num_src_per_tgt;
+    double * weights = mvp_at_src->weights;
+    size_t * src_field_idx = mvp_at_src->src_field_idx;
+    size_t * src_idx = mvp_at_src->src_idx;
+
+    if (weights != NULL) {
+
+      // apply weights
+      for (size_t l = 0; l < collection_size; ++l) {
+        for (size_t i = 0, k = 0; i < tgt_count; ++i) {
+          size_t curr_num_src_per_tgt = num_src_per_tgt[i];
+          double result = 0.0;
+          double frac_weight_sum = 0.0;
+          for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) {
+            double weight = weights[k];
+            double frac_mask;
+            if (src_field_idx[k] == SIZE_MAX) {
+              frac_mask =
+                halo_buffers
+                  [l * num_src_fields + collection_size * num_src_fields]
+                  [src_idx[k]];
+              result +=
+                halo_buffers[l * num_src_fields][src_idx[k]] * weight;
+            } else {
+              frac_mask = src_frac_masks[l][src_field_idx[k]][src_idx[k]];
+              result +=
+                src_fields[l][src_field_idx[k]][src_idx[k]] * weight;
+            }
+            frac_weight_sum += weight * frac_mask;
+          }
+          if (fabs(frac_weight_sum) > FRAC_MASK_TOL)
+            results[l][i] = result / frac_weight_sum;
+          else
+            results[l][i] = frac_mask_fallback_value;
+        }
+      }
+    } else {
+      // sum source points
+      for (size_t l = 0; l < collection_size; ++l) {
+        for (size_t i = 0, k = 0; i < tgt_count; ++i) {
+          size_t curr_num_src_per_tgt = num_src_per_tgt[i];
+          double result = 0.0;
+          double frac_sum = 0.0;
+          for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) {
+            double frac_mask;
+            if (src_field_idx[k] == SIZE_MAX) {
+              frac_mask =
+                halo_buffers
+                  [l * num_src_fields + collection_size * num_src_fields]
+                  [src_idx[k]];
+              result += halo_buffers[l * num_src_fields][src_idx[k]];
+            } else {
+              frac_mask = src_frac_masks[l][src_field_idx[k]][src_idx[k]];
+              result += src_fields[l][src_field_idx[k]][src_idx[k]];
+            }
+            frac_sum += frac_mask;
+          }
+          if (fabs(frac_sum) > FRAC_MASK_TOL)
+            results[l][i] = result / frac_sum;
+          else results[l][i] =
+            frac_mask_fallback_value;
         }
       }
     }
@@ -1061,17 +1171,19 @@ void yac_interpolation_execute_frac(
   size_t collection_size = (size_t)(interp->collection_size);
   double frac_mask_fallback_value = interp->frac_mask_fallback_value;
 
-  YAC_ASSERT(
-    interp->mvp_at_src == NULL,
-    "ERROR(yac_interpolation_execute_frac/mvp_at_src): not supported");
+  if (interp->mvp_at_src != NULL)
+    yac_interpolation_execute_mvp_at_src_frac(
+      interp->mvp_at_src, src_fields, src_frac_masks, tgt_field,
+      collection_size, frac_mask_fallback_value);
 
   YAC_ASSERT(
     interp->mvp_at_tgt == NULL,
     "ERROR(yac_interpolation_execute_frac/mvp_at_tgt): not supported");
 
-  YAC_ASSERT(
-    interp->sum_at_src == NULL,
-    "ERROR(yac_interpolation_execute_frac/sum_at_src): not supported");
+  if (interp->sum_at_src != NULL)
+    yac_interpolation_execute_mvp_at_src_frac(
+      interp->sum_at_src, src_fields, src_frac_masks, tgt_field,
+      collection_size, frac_mask_fallback_value);
 
   YAC_ASSERT(
     interp->sum_at_tgt == NULL,
@@ -1149,7 +1261,7 @@ static void yac_interpolation_execute_put_mvp_at_src(
   size_t collection_size, int is_target) {
 
   YAC_ASSERT(mvp_at_src->result_buffer_state != BUFFER_WAIT,
-    "ERROR(yac_interpolation_execute_put_mvp_at_src: "
+    "ERROR(yac_interpolation_execute_put_mvp_at_src): "
     "result buffer has not yet been communicated to target")
 
   // wait until previous put is completed
@@ -1212,6 +1324,124 @@ static void yac_interpolation_execute_put_mvp_at_src(
           }
         }
         results[l][i] = result;
+      }
+    }
+  }
+
+  // if the local process is only source and not a target
+  if (!is_target) {
+    // redistribute results
+    double ** dummy = xmalloc(collection_size * sizeof(*dummy));
+    for (size_t i = 0; i < collection_size; ++i) dummy[i] = NULL;
+    xt_redist_a_exchange(
+      mvp_at_src->result_redist, collection_size,
+      (const void **)results, (void **)dummy,
+      &(mvp_at_src->result_request));
+    free(dummy);
+    mvp_at_src->result_buffer_state = BUFFER_ACTIVE;
+  } else {
+    mvp_at_src->result_buffer_state = BUFFER_WAIT;
+  }
+}
+
+static void yac_interpolation_execute_put_mvp_at_src_frac(
+  struct t_mvp_at_src * mvp_at_src,
+  double *** src_fields, double *** src_frac_masks,
+  size_t collection_size, int is_target,
+  double frac_mask_fallback_value) {
+
+  YAC_ASSERT(mvp_at_src->result_buffer_state != BUFFER_WAIT,
+    "ERROR(yac_interpolation_execute_put_mvp_at_src_frac): "
+    "result buffer has not yet been communicated to target")
+
+  // wait until previous put is completed
+  if (mvp_at_src->result_buffer_state == BUFFER_ACTIVE) {
+    xt_request_wait(&(mvp_at_src->result_request));
+    mvp_at_src->result_buffer_state = BUFFER_UNUSED;
+  }
+
+  size_t num_src_fields = mvp_at_src->num_src_fields;
+  double ** temp_src_fields = mvp_at_src->src_fields_buffer;
+  double ** halo_buffers = mvp_at_src->halo_buffers;
+  for (size_t i = 0; i < collection_size; ++i)
+    for (size_t j = 0; j < num_src_fields; ++j)
+      temp_src_fields[i * num_src_fields + j] = src_fields[i][j];
+  for (size_t i = 0; i < collection_size; ++i)
+    for (size_t j = 0; j < num_src_fields; ++j)
+      temp_src_fields[
+        i * num_src_fields + j + collection_size * num_src_fields] =
+          src_frac_masks[i][j];
+
+  // do halo exchange
+  if (mvp_at_src->halo_redist != NULL)
+    xt_redist_s_exchange(
+      mvp_at_src->halo_redist,
+      (int)(2 * collection_size * num_src_fields),
+      (void const**)temp_src_fields, (void**)halo_buffers);
+
+  size_t tgt_count = mvp_at_src->tgt_count;
+  size_t * num_src_per_tgt = mvp_at_src->num_src_per_tgt;
+  double * weights = mvp_at_src->weights;
+  size_t * src_field_idx = mvp_at_src->src_field_idx;
+  size_t * src_idx = mvp_at_src->src_idx;
+  double ** results = mvp_at_src->result_buffer;
+
+  if (weights != NULL) {
+
+    // apply weights
+    for (size_t l = 0; l < collection_size; ++l) {
+      for (size_t i = 0, k = 0; i < tgt_count; ++i) {
+        size_t curr_num_src_per_tgt = num_src_per_tgt[i];
+        double result = 0.0;
+        double frac_weight_sum = 0.0;
+        for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) {
+          double weight = weights[k];
+          double frac_mask;
+          if (src_field_idx[k] == SIZE_MAX) {
+            frac_mask =
+              halo_buffers
+                [l * num_src_fields + collection_size * num_src_fields]
+                [src_idx[k]];
+            result +=
+              halo_buffers[l * num_src_fields][src_idx[k]] * weight;
+          } else {
+            frac_mask = src_frac_masks[l][src_field_idx[k]][src_idx[k]];
+            result +=
+              src_fields[l][src_field_idx[k]][src_idx[k]] * weight;
+          }
+          frac_weight_sum += weight * frac_mask;
+        }
+        if (fabs(frac_weight_sum) > FRAC_MASK_TOL)
+          results[l][i] = result / frac_weight_sum;
+        else
+          results[l][i] = frac_mask_fallback_value;
+      }
+    }
+  } else {
+    // sum source points
+    for (size_t l = 0; l < collection_size; ++l) {
+      for (size_t i = 0, k = 0; i < tgt_count; ++i) {
+        size_t curr_num_src_per_tgt = num_src_per_tgt[i];
+        double result = 0.0;
+        double frac_sum = 0.0;
+        for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) {
+          double frac_mask;
+          if (src_field_idx[k] == SIZE_MAX) {
+            frac_mask =
+              halo_buffers
+                [l * num_src_fields + collection_size * num_src_fields]
+                [src_idx[k]];
+            result += halo_buffers[l * num_src_fields][src_idx[k]];
+          } else {
+            frac_mask = src_frac_masks[l][src_field_idx[k]][src_idx[k]];
+            result += src_fields[l][src_field_idx[k]][src_idx[k]];
+          }
+          frac_sum += frac_mask;
+        }
+        if (fabs(frac_sum) > FRAC_MASK_TOL)
+          results[l][i] = result / frac_sum;
+        else
+          results[l][i] = frac_mask_fallback_value;
       }
     }
   }
@@ -1397,17 +1627,19 @@ void yac_interpolation_execute_put_frac(
 
   if (!interp->is_source) return;
 
-  YAC_ASSERT(
-    interp->mvp_at_src == NULL,
-    "ERROR(yac_interpolation_execute_put_frac/mvp_at_src): not supported");
+  if (interp->mvp_at_src != NULL)
+    yac_interpolation_execute_put_mvp_at_src_frac(
+      interp->mvp_at_src, src_fields, src_frac_masks, collection_size,
+      interp->is_target, interp->frac_mask_fallback_value);
 
   YAC_ASSERT(
     interp->mvp_at_tgt == NULL,
     "ERROR(yac_interpolation_execute_put_frac/mvp_at_tgt): not supported");
 
-  YAC_ASSERT(
-    interp->sum_at_src == NULL,
-    "ERROR(yac_interpolation_execute_put_frac/sum_at_src): not supported");
+  if (interp->sum_at_src != NULL)
+    yac_interpolation_execute_put_mvp_at_src_frac(
+      interp->sum_at_src, src_fields, src_frac_masks, collection_size,
+      interp->is_target, interp->frac_mask_fallback_value);
 
   YAC_ASSERT(
     interp->sum_at_tgt == NULL,
