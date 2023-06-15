@@ -1863,12 +1863,13 @@ static void yac_interpolation_execute_get_mvp_at_src(
 
 static void yac_interpolation_execute_get_mvp_at_tgt(
   struct t_mvp_at_tgt * mvp_at_tgt, double ** tgt_field,
-  size_t collection_size) {
+  size_t collection_size, double frac_mask_fallback_value) {
 
   YAC_ASSERT(mvp_at_tgt->src_send_buffer_state != BUFFER_ACTIVE,
     "ERROR(yac_interpolation_execute_get_mvp_at_tgt): "
     "source field buffer already being communicated")
 
+  int with_frac_mask = frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
   size_t num_src_fields = mvp_at_tgt->num_src_fields;
   double ** src_send_buffer = mvp_at_tgt->src_send_buffer;
   double ** src_recv_buffer = mvp_at_tgt->src_recv_buffer;
@@ -1877,7 +1878,8 @@ static void yac_interpolation_execute_get_mvp_at_tgt(
   if (mvp_at_tgt->src_redist != NULL) {
     Xt_request request_src_field;
     xt_redist_a_exchange(
-      mvp_at_tgt->src_redist, (int)(num_src_fields * collection_size),
+      mvp_at_tgt->src_redist,
+      (int)((with_frac_mask?2:1) * num_src_fields * collection_size),
       (const void **)src_send_buffer, (void**)src_recv_buffer,
       &request_src_field);
     xt_request_wait(&request_src_field);
@@ -1891,145 +1893,93 @@ static void yac_interpolation_execute_get_mvp_at_tgt(
   size_t * src_field_idx = mvp_at_tgt->src_field_idx;
   size_t * src_idx = mvp_at_tgt->src_idx;
 
-  if (weights != NULL) {
+#define COMPUTE_TGT_FIELD_FRAC(WEIGHT) \
+  { \
+    for (size_t l = 0; l < collection_size; ++l) { \
+      double * curr_tgt_field = tgt_field[l]; \
+      double * curr_remote_field_data = src_recv_buffer[l * num_src_fields]; \
+      double * curr_remote_frac_mask_data = \
+        src_recv_buffer[(l + collection_size) * num_src_fields]; \
+      double ** curr_local_field_data = src_send_buffer + l * num_src_fields; \
+      double ** curr_local_frac_mask_data = \
+        src_send_buffer + (l + collection_size) * num_src_fields; \
+      for (size_t i = 0, k = 0; i < tgt_count; ++i) { \
+        size_t curr_num_src_per_tgt = num_src_per_tgt[i]; \
+        double result = 0.0; \
+        double frac_weight_sum = 0.0; \
+        for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) { \
+          double * frac_mask_data, * src_field_data; \
+          if (src_field_idx[k] == SIZE_MAX) { \
+            frac_mask_data = curr_remote_frac_mask_data; \
+            src_field_data = curr_remote_field_data; \
+          } else { \
+            frac_mask_data = \
+              curr_local_frac_mask_data[src_field_idx[k]]; \
+            src_field_data = curr_local_field_data[src_field_idx[k]]; \
+          } \
+          result += src_field_data[src_idx[k]] * (WEIGHT); \
+          frac_weight_sum += frac_mask_data[src_idx[k]] * (WEIGHT); \
+        } \
+        curr_tgt_field[tgt_pos[i]] = \
+          (fabs(frac_weight_sum) > FRAC_MASK_TOL)? \
+            result / frac_weight_sum:frac_mask_fallback_value; \
+      } \
+    } \
+  }
 
-    // apply weights
-    for (size_t l = 0; l < collection_size; ++l) {
-      for (size_t i = 0, k = 0; i < tgt_count; ++i) {
-        size_t curr_num_src_per_tgt = num_src_per_tgt[i];
-        double result = 0.0;
-        for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) {
-          if (src_field_idx[k] == SIZE_MAX) {
-            result +=
-              src_recv_buffer[l * num_src_fields][src_idx[k]] * weights[k];
-          } else {
-            result +=
-              src_send_buffer[l * num_src_fields + src_field_idx[k]]
-                             [src_idx[k]] * weights[k];
-          }
-        }
-        tgt_field[l][tgt_pos[i]] = result;
-      }
+#define COMPUTE_TGT_FIELD(WEIGHT) \
+  { \
+    for (size_t l = 0; l < collection_size; ++l) { \
+      double * curr_tgt_field = tgt_field[l]; \
+      double * curr_remote_field_data = src_recv_buffer[l * num_src_fields]; \
+      double ** curr_local_field_data = src_send_buffer + l * num_src_fields; \
+      for (size_t i = 0, k = 0; i < tgt_count; ++i) { \
+        size_t curr_num_src_per_tgt = num_src_per_tgt[i]; \
+        double result = 0.0; \
+        for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) { \
+          double * src_field_data; \
+          if (src_field_idx[k] == SIZE_MAX) { \
+            src_field_data = curr_remote_field_data; \
+          } else { \
+            src_field_data = curr_local_field_data[src_field_idx[k]]; \
+          } \
+          result += src_field_data[src_idx[k]] * (WEIGHT); \
+        } \
+        curr_tgt_field[tgt_pos[i]] = result; \
+      } \
+    } \
+  }
+
+  if (with_frac_mask) {
+
+    if (weights != NULL) {
+
+      // apply weights
+      COMPUTE_TGT_FIELD_FRAC(weights[k]);
+
+    } else {
+
+      // sum source
+      COMPUTE_TGT_FIELD_FRAC(1.0);
+
     }
   } else {
 
-    // sum source
-    for (size_t l = 0; l < collection_size; ++l) {
-      for (size_t i = 0, k = 0; i < tgt_count; ++i) {
-        size_t curr_num_src_per_tgt = num_src_per_tgt[i];
-        double result = 0.0;
-        for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) {
-          if (src_field_idx[k] == SIZE_MAX) {
-            result += src_recv_buffer[l * num_src_fields][src_idx[k]];
-          } else {
-            result += src_send_buffer[l * num_src_fields + src_field_idx[k]]
-                                     [src_idx[k]];
-          }
-        }
-        tgt_field[l][tgt_pos[i]] = result;
-      }
+    if (weights != NULL) {
+
+      // apply weights
+      COMPUTE_TGT_FIELD(weights[k]);
+
+    } else {
+
+      // sum source
+      COMPUTE_TGT_FIELD(1.0);
+
     }
   }
-}
 
-static void yac_interpolation_execute_get_mvp_at_tgt_frac(
-  struct t_mvp_at_tgt * mvp_at_tgt, double ** tgt_field,
-  size_t collection_size, double frac_mask_fallback_value) {
-
-  YAC_ASSERT(mvp_at_tgt->src_send_buffer_state != BUFFER_ACTIVE,
-    "ERROR(yac_interpolation_execute_get_mvp_at_tgt_frac): "
-    "source field buffer already being communicated")
-
-  size_t num_src_fields = mvp_at_tgt->num_src_fields;
-  double ** src_send_buffer = mvp_at_tgt->src_send_buffer;
-  double ** src_recv_buffer = mvp_at_tgt->src_recv_buffer;
-
-  // receive source field data
-  if (mvp_at_tgt->src_redist != NULL) {
-    Xt_request request_src_field;
-    xt_redist_a_exchange(
-      mvp_at_tgt->src_redist, (int)(2 * num_src_fields * collection_size),
-      (const void **)src_send_buffer, (void**)src_recv_buffer,
-      &request_src_field);
-    xt_request_wait(&request_src_field);
-    mvp_at_tgt->src_send_buffer_state = BUFFER_UNUSED;
-  }
-
-  size_t * tgt_pos = mvp_at_tgt->tgt_pos;
-  size_t tgt_count = mvp_at_tgt->tgt_count;
-  size_t * num_src_per_tgt = mvp_at_tgt->num_src_per_tgt;
-  double * weights = mvp_at_tgt->weights;
-  size_t * src_field_idx = mvp_at_tgt->src_field_idx;
-  size_t * src_idx = mvp_at_tgt->src_idx;
-
-  if (weights != NULL) {
-
-    // apply weights
-    for (size_t l = 0; l < collection_size; ++l) {
-      for (size_t i = 0, k = 0; i < tgt_count; ++i) {
-        size_t curr_num_src_per_tgt = num_src_per_tgt[i];
-        double result = 0.0;
-        double frac_weight_sum = 0.0;
-        for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) {
-          double weight = weights[k];
-          double frac_mask;
-          if (src_field_idx[k] == SIZE_MAX) {
-            frac_mask =
-              src_recv_buffer
-                [l * num_src_fields + collection_size * num_src_fields][src_idx[k]];
-            result +=
-              src_recv_buffer[l * num_src_fields][src_idx[k]] * weight;
-          } else {
-            frac_mask =
-              src_send_buffer
-                [l * num_src_fields + src_field_idx[k] +
-                 collection_size * num_src_fields][src_idx[k]];
-            result +=
-              src_send_buffer[l * num_src_fields + src_field_idx[k]]
-                             [src_idx[k]] * weight;
-          }
-          frac_weight_sum += weight * frac_mask;
-        }
-        if (fabs(frac_weight_sum) > FRAC_MASK_TOL)
-          tgt_field[l][tgt_pos[i]] = result / frac_weight_sum;
-        else
-          tgt_field[l][tgt_pos[i]] = frac_mask_fallback_value;
-      }
-    }
-  } else {
-
-    // sum source
-    for (size_t l = 0; l < collection_size; ++l) {
-      for (size_t i = 0, k = 0; i < tgt_count; ++i) {
-        size_t curr_num_src_per_tgt = num_src_per_tgt[i];
-        double result = 0.0;
-        double frac_sum = 0.0;
-        for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) {
-          double frac_mask;
-          if (src_field_idx[k] == SIZE_MAX) {
-            frac_mask =
-              src_recv_buffer
-                [l * num_src_fields + collection_size * num_src_fields]
-                [src_idx[k]];
-            result += src_recv_buffer[l * num_src_fields][src_idx[k]];
-          } else {
-            frac_mask =
-              src_send_buffer
-                [l * num_src_fields + src_field_idx[k] +
-                 collection_size * num_src_fields]
-                [src_idx[k]];
-            result +=
-              src_send_buffer[l * num_src_fields + src_field_idx[k]][src_idx[k]];
-          }
-          frac_sum += frac_mask;
-        }
-        if (fabs(frac_sum) > FRAC_MASK_TOL)
-          tgt_field[l][tgt_pos[i]] = result / frac_sum;
-        else
-          tgt_field[l][tgt_pos[i]] = frac_mask_fallback_value;
-      }
-    }
-  }
+#undef COMPUTE_TGT_FIELD
+#undef COMPUTE_TGT_FIELD_FRAC
 }
 
 // tgt_field dimensions [collection_idx]
@@ -2044,29 +1994,19 @@ void yac_interpolation_execute_get(
     yac_interpolation_execute_get_mvp_at_src(
       interp->mvp_at_src, tgt_field, collection_size);
 
-  if (interp->mvp_at_tgt != NULL) {
-    if (interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE)
-      yac_interpolation_execute_get_mvp_at_tgt(
-        interp->mvp_at_tgt, tgt_field, collection_size);
-    else
-      yac_interpolation_execute_get_mvp_at_tgt_frac(
-        interp->mvp_at_tgt, tgt_field, collection_size,
-        interp->frac_mask_fallback_value);
-  }
+  if (interp->mvp_at_tgt != NULL)
+    yac_interpolation_execute_get_mvp_at_tgt(
+      interp->mvp_at_tgt, tgt_field, collection_size,
+      interp->frac_mask_fallback_value);
 
   if (interp->sum_at_src != NULL)
     yac_interpolation_execute_get_mvp_at_src(
       interp->sum_at_src, tgt_field, collection_size);
 
-  if (interp->sum_at_tgt != NULL) {
-    if (interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE)
-      yac_interpolation_execute_get_mvp_at_tgt(
-        interp->sum_at_tgt, tgt_field, collection_size);
-    else
-      yac_interpolation_execute_get_mvp_at_tgt_frac(
-        interp->sum_at_tgt, tgt_field, collection_size,
-        interp->frac_mask_fallback_value);
-  }
+  if (interp->sum_at_tgt != NULL)
+    yac_interpolation_execute_get_mvp_at_tgt(
+      interp->sum_at_tgt, tgt_field, collection_size,
+      interp->frac_mask_fallback_value);
 
   size_t const fixed_count = interp->fixed_count;
   for (size_t l = 0; l < collection_size; ++l) {
