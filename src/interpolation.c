@@ -1500,14 +1500,17 @@ static void yac_interpolation_execute_put_mvp_at_src(
 
 static void yac_interpolation_execute_put_mvp_at_tgt(
   struct t_mvp_at_tgt * mvp_at_tgt, double *** src_fields,
-  size_t collection_size, int is_target) {
+  double *** src_frac_masks, size_t collection_size, int is_target,
+  double frac_mask_fallback_value) {
 
   if (mvp_at_tgt->src_redist != NULL) {
 
     YAC_ASSERT(
       mvp_at_tgt->src_send_buffer_state != BUFFER_WAIT,
-      "ERROR(yac_interpolation_execute_put_mvp_at_tgt: "
+      "ERROR(yac_interpolation_execute_put_mvp_at_tgt): "
       "source field buffer has not yet been communicated to target")
+
+    int with_frac_mask = frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
 
     // wait until previous put is completed
     if (mvp_at_tgt->src_send_buffer_state == BUFFER_ACTIVE) {
@@ -1524,59 +1527,20 @@ static void yac_interpolation_execute_put_mvp_at_tgt(
         for (size_t j = 0; j < num_src_fields; ++j)
           memcpy(src_send_buffer[i * num_src_fields + j], src_fields[i][j],
                  src_send_buffer_sizes[j]);
-
-    // if the local process is only source and not a target
-    if (!is_target) {
-      xt_redist_a_exchange(
-        mvp_at_tgt->src_redist, (int)(num_src_fields * collection_size),
-        (const void **)src_send_buffer, (void**)src_recv_buffer,
-        &(mvp_at_tgt->send_src_request));
-      mvp_at_tgt->src_send_buffer_state = BUFFER_ACTIVE;
-    } else {
-      mvp_at_tgt->src_send_buffer_state = BUFFER_WAIT;
-    }
-  }
-}
-
-static void yac_interpolation_execute_put_mvp_at_tgt_frac(
-  struct t_mvp_at_tgt * mvp_at_tgt, double *** src_fields,
-  double *** src_frac_masks, size_t collection_size, int is_target,
-  double frac_mask_fallback_value) {
-
-  if (mvp_at_tgt->src_redist != NULL) {
-
-    YAC_ASSERT(
-      mvp_at_tgt->src_send_buffer_state != BUFFER_WAIT,
-      "ERROR(yac_interpolation_execute_put_mvp_at_tgt_frac: "
-      "source field buffer has not yet been communicated to target")
-
-    // wait until previous put is completed
-    if (mvp_at_tgt->src_send_buffer_state == BUFFER_ACTIVE) {
-      xt_request_wait(&(mvp_at_tgt->send_src_request));
-      mvp_at_tgt->src_send_buffer_state = BUFFER_UNUSED;
-    }
-
-    size_t num_src_fields = mvp_at_tgt->num_src_fields;
-    size_t * src_send_buffer_sizes = mvp_at_tgt->src_send_buffer_sizes;
-    double ** src_send_buffer = mvp_at_tgt->src_send_buffer;
-    double ** src_recv_buffer = mvp_at_tgt->src_recv_buffer;
-    if (mvp_at_tgt->is_source) {
-      for (size_t i = 0; i < collection_size; ++i)
-        for (size_t j = 0; j < num_src_fields; ++j)
-          memcpy(src_send_buffer[i * num_src_fields + j], src_fields[i][j],
-                 src_send_buffer_sizes[j]);
-      for (size_t i = 0; i < collection_size; ++i)
-        for (size_t j = 0; j < num_src_fields; ++j)
-          memcpy(
-            src_send_buffer
-              [i * num_src_fields + j + collection_size * num_src_fields],
-              src_frac_masks[i][j], src_send_buffer_sizes[j]);
+    if (with_frac_mask) {
+        for (size_t i = 0; i < collection_size; ++i)
+          for (size_t j = 0; j < num_src_fields; ++j)
+            memcpy(
+              src_send_buffer
+                [i * num_src_fields + j + collection_size * num_src_fields],
+                src_frac_masks[i][j], src_send_buffer_sizes[j]);
     }
 
     // if the local process is only source and not a target
     if (!is_target) {
       xt_redist_a_exchange(
-        mvp_at_tgt->src_redist, (int)(2 * num_src_fields * collection_size),
+        mvp_at_tgt->src_redist,
+        (int)((with_frac_mask?2:1)*num_src_fields * collection_size),
         (const void **)src_send_buffer, (void**)src_recv_buffer,
         &(mvp_at_tgt->send_src_request));
       mvp_at_tgt->src_send_buffer_state = BUFFER_ACTIVE;
@@ -1609,7 +1573,8 @@ void yac_interpolation_execute_put(
 
   if (interp->mvp_at_tgt != NULL)
     yac_interpolation_execute_put_mvp_at_tgt(
-      interp->mvp_at_tgt, src_fields, collection_size, interp->is_target);
+      interp->mvp_at_tgt, src_fields, NULL, collection_size,
+      interp->is_target, interp->frac_mask_fallback_value);
 
   if (interp->sum_at_src != NULL)
     yac_interpolation_execute_put_mvp_at_src(
@@ -1618,7 +1583,8 @@ void yac_interpolation_execute_put(
 
   if (interp->sum_at_tgt != NULL)
     yac_interpolation_execute_put_mvp_at_tgt(
-      interp->sum_at_tgt, src_fields, collection_size, interp->is_target);
+      interp->sum_at_tgt, src_fields, NULL, collection_size,
+      interp->is_target, interp->frac_mask_fallback_value);
 
   if ((interp->direct != NULL) && (interp->direct->is_source)){
 
@@ -1719,7 +1685,7 @@ void yac_interpolation_execute_put_frac(
       interp->is_target, interp->frac_mask_fallback_value);
 
   if (interp->mvp_at_tgt != NULL)
-    yac_interpolation_execute_put_mvp_at_tgt_frac(
+    yac_interpolation_execute_put_mvp_at_tgt(
       interp->mvp_at_tgt, src_fields, src_frac_masks, collection_size,
       interp->is_target, interp->frac_mask_fallback_value);
 
@@ -1729,7 +1695,7 @@ void yac_interpolation_execute_put_frac(
       interp->is_target, interp->frac_mask_fallback_value);
 
   if (interp->sum_at_tgt != NULL)
-    yac_interpolation_execute_put_mvp_at_tgt_frac(
+    yac_interpolation_execute_put_mvp_at_tgt(
       interp->sum_at_tgt, src_fields, src_frac_masks, collection_size,
       interp->is_target, interp->frac_mask_fallback_value);
 
