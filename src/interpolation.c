@@ -815,82 +815,6 @@ struct interpolation * yac_interpolation_copy(struct interpolation * interp) {
 
 static void yac_interpolation_execute_mvp_at_src(
   struct t_mvp_at_src * mvp_at_src,
-  double *** src_fields, double ** tgt_field, size_t collection_size) {
-
-  double ** results = mvp_at_src->result_buffer;
-
-  if (mvp_at_src->is_source) {
-
-    size_t num_src_fields = mvp_at_src->num_src_fields;
-    double ** temp_src_fields = mvp_at_src->src_fields_buffer;
-    double ** halo_buffers = mvp_at_src->halo_buffers;
-    for (size_t i = 0; i < collection_size; ++i)
-      for (size_t j = 0; j < num_src_fields; ++j)
-        temp_src_fields[i * num_src_fields + j] = src_fields[i][j];
-
-    // do halo exchange
-    if (mvp_at_src->halo_redist != NULL)
-      xt_redist_s_exchange(
-        mvp_at_src->halo_redist,
-        (int)(collection_size * num_src_fields),
-        (void const**)temp_src_fields, (void**)halo_buffers);
-
-    size_t tgt_count = mvp_at_src->tgt_count;
-    size_t * num_src_per_tgt = mvp_at_src->num_src_per_tgt;
-    double * weights = mvp_at_src->weights;
-    size_t * src_field_idx = mvp_at_src->src_field_idx;
-    size_t * src_idx = mvp_at_src->src_idx;
-
-    if (weights != NULL) {
-
-      // apply weights
-      for (size_t l = 0; l < collection_size; ++l) {
-        for (size_t i = 0, k = 0; i < tgt_count; ++i) {
-          size_t curr_num_src_per_tgt = num_src_per_tgt[i];
-          double result = 0.0;
-          for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) {
-            if (src_field_idx[k] == SIZE_MAX) {
-              result +=
-                halo_buffers[l * num_src_fields][src_idx[k]] * weights[k];
-            } else {
-              result +=
-                src_fields[l][src_field_idx[k]][src_idx[k]] * weights[k];
-            }
-          }
-          results[l][i] = result;
-        }
-      }
-    } else {
-      // sum source points
-      for (size_t l = 0; l < collection_size; ++l) {
-        for (size_t i = 0, k = 0; i < tgt_count; ++i) {
-          size_t curr_num_src_per_tgt = num_src_per_tgt[i];
-          double result = 0.0;
-          for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) {
-            if (src_field_idx[k] == SIZE_MAX) {
-              result += halo_buffers[l * num_src_fields][src_idx[k]];
-            } else {
-              result += src_fields[l][src_field_idx[k]][src_idx[k]];
-            }
-          }
-          results[l][i] = result;
-        }
-      }
-    }
-  }
-
-  double * dummy = NULL;
-  if (!mvp_at_src->is_target) tgt_field = &dummy;
-
-  // redistribute results
-  if (mvp_at_src->result_redist != NULL)
-    xt_redist_s_exchange(
-      mvp_at_src->result_redist, collection_size,
-      (const void **)results, (void **)tgt_field);
-}
-
-static void yac_interpolation_execute_mvp_at_src_frac(
-  struct t_mvp_at_src * mvp_at_src,
   double *** src_fields, double *** src_frac_masks, double ** tgt_field,
   size_t collection_size, double frac_mask_fallback_value) {
 
@@ -898,23 +822,26 @@ static void yac_interpolation_execute_mvp_at_src_frac(
 
   if (mvp_at_src->is_source) {
 
+    int with_frac_mask = frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
+
     size_t num_src_fields = mvp_at_src->num_src_fields;
     double ** temp_src_fields = mvp_at_src->src_fields_buffer;
     double ** halo_buffers = mvp_at_src->halo_buffers;
     for (size_t i = 0; i < collection_size; ++i)
       for (size_t j = 0; j < num_src_fields; ++j)
         temp_src_fields[i * num_src_fields + j] = src_fields[i][j];
-    for (size_t i = 0; i < collection_size; ++i)
-      for (size_t j = 0; j < num_src_fields; ++j)
-        temp_src_fields[
-          i * num_src_fields + j + collection_size * num_src_fields] =
-            src_frac_masks[i][j];
+    if (with_frac_mask)
+      for (size_t i = 0; i < collection_size; ++i)
+        for (size_t j = 0; j < num_src_fields; ++j)
+          temp_src_fields[
+            i * num_src_fields + j + collection_size * num_src_fields] =
+              src_frac_masks[i][j];
 
     // do halo exchange
     if (mvp_at_src->halo_redist != NULL)
       xt_redist_s_exchange(
         mvp_at_src->halo_redist,
-        (int)(2 * collection_size * num_src_fields),
+        (int)((with_frac_mask?2:1) * collection_size * num_src_fields),
         (void const**)temp_src_fields, (void**)halo_buffers);
 
     size_t tgt_count = mvp_at_src->tgt_count;
@@ -923,66 +850,92 @@ static void yac_interpolation_execute_mvp_at_src_frac(
     size_t * src_field_idx = mvp_at_src->src_field_idx;
     size_t * src_idx = mvp_at_src->src_idx;
 
-    if (weights != NULL) {
+#define COMPUTE_TGT_FIELD_FRAC(WEIGHT) \
+  { \
+    for (size_t l = 0; l < collection_size; ++l) { \
+      double * curr_frac_halo_buffers = \
+        halo_buffers[(l + collection_size) * num_src_fields]; \
+      double * curr_halo_buffers = halo_buffers[l * num_src_fields]; \
+      double ** curr_src_frac_masks = src_frac_masks[l]; \
+      double ** curr_src_fields = src_fields[l]; \
+      double * curr_results = results[l]; \
+      for (size_t i = 0, k = 0; i < tgt_count; ++i) { \
+        size_t curr_num_src_per_tgt = num_src_per_tgt[i]; \
+        double result = 0.0; \
+        double frac_weight_sum = 0.0; \
+        for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) { \
+          double * frac_mask_data, * src_field_data; \
+          if (src_field_idx[k] == SIZE_MAX) { \
+            frac_mask_data = curr_frac_halo_buffers; \
+            src_field_data = curr_halo_buffers; \
+          } else { \
+            frac_mask_data = curr_src_frac_masks[src_field_idx[k]]; \
+            src_field_data = curr_src_fields[src_field_idx[k]]; \
+          } \
+          result += src_field_data[src_idx[k]] * (WEIGHT); \
+          frac_weight_sum += frac_mask_data[src_idx[k]] * (WEIGHT); \
+        } \
+        curr_results[i] = \
+          (fabs(frac_weight_sum) > FRAC_MASK_TOL)? \
+            result / frac_weight_sum:frac_mask_fallback_value; \
+      } \
+    } \
+  }
 
-      // apply weights
-      for (size_t l = 0; l < collection_size; ++l) {
-        for (size_t i = 0, k = 0; i < tgt_count; ++i) {
-          size_t curr_num_src_per_tgt = num_src_per_tgt[i];
-          double result = 0.0;
-          double frac_weight_sum = 0.0;
-          for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) {
-            double weight = weights[k];
-            double frac_mask;
-            if (src_field_idx[k] == SIZE_MAX) {
-              frac_mask =
-                halo_buffers
-                  [l * num_src_fields + collection_size * num_src_fields]
-                  [src_idx[k]];
-              result +=
-                halo_buffers[l * num_src_fields][src_idx[k]] * weight;
-            } else {
-              frac_mask = src_frac_masks[l][src_field_idx[k]][src_idx[k]];
-              result +=
-                src_fields[l][src_field_idx[k]][src_idx[k]] * weight;
-            }
-            frac_weight_sum += weight * frac_mask;
-          }
-          if (fabs(frac_weight_sum) > FRAC_MASK_TOL)
-            results[l][i] = result / frac_weight_sum;
-          else
-            results[l][i] = frac_mask_fallback_value;
-        }
+#define COMPUTE_TGT_FIELD(WEIGHT) \
+  { \
+    for (size_t l = 0; l < collection_size; ++l) { \
+      double * curr_halo_buffers = halo_buffers[l * num_src_fields]; \
+      double ** curr_src_fields = src_fields[l]; \
+      double * curr_results = results[l]; \
+      for (size_t i = 0, k = 0; i < tgt_count; ++i) { \
+        size_t curr_num_src_per_tgt = num_src_per_tgt[i]; \
+        double result = 0.0; \
+        for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) { \
+          double * src_field_data; \
+          if (src_field_idx[k] == SIZE_MAX) { \
+            src_field_data = curr_halo_buffers; \
+          } else { \
+            src_field_data = curr_src_fields[src_field_idx[k]]; \
+          } \
+          result += src_field_data[src_idx[k]] * (WEIGHT); \
+        } \
+        curr_results[i] = result; \
+      } \
+    } \
+  }
+
+    if (with_frac_mask) {
+
+      if (weights != NULL) {
+
+        // apply weights
+        COMPUTE_TGT_FIELD_FRAC(weights[k]);
+
+      } else {
+
+        // sum source points
+        COMPUTE_TGT_FIELD_FRAC(1.0);
+
       }
     } else {
-      // sum source points
-      for (size_t l = 0; l < collection_size; ++l) {
-        for (size_t i = 0, k = 0; i < tgt_count; ++i) {
-          size_t curr_num_src_per_tgt = num_src_per_tgt[i];
-          double result = 0.0;
-          double frac_sum = 0.0;
-          for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) {
-            double frac_mask;
-            if (src_field_idx[k] == SIZE_MAX) {
-              frac_mask =
-                halo_buffers
-                  [l * num_src_fields + collection_size * num_src_fields]
-                  [src_idx[k]];
-              result += halo_buffers[l * num_src_fields][src_idx[k]];
-            } else {
-              frac_mask = src_frac_masks[l][src_field_idx[k]][src_idx[k]];
-              result += src_fields[l][src_field_idx[k]][src_idx[k]];
-            }
-            frac_sum += frac_mask;
-          }
-          if (fabs(frac_sum) > FRAC_MASK_TOL)
-            results[l][i] = result / frac_sum;
-          else
-            results[l][i] = frac_mask_fallback_value;
-        }
+
+      if (weights != NULL) {
+
+        // apply weights
+        COMPUTE_TGT_FIELD(weights[k]);
+
+      } else {
+
+        // sum source points
+        COMPUTE_TGT_FIELD(1.0);
+
       }
     }
   }
+
+#undef COMPUTE_TGT_FIELD
+#undef COMPUTE_TGT_FIELD_FRAC
 
   double * dummy = NULL;
   if (!mvp_at_src->is_target) tgt_field = &dummy;
@@ -1168,7 +1121,8 @@ void yac_interpolation_execute(
 
   if (interp->mvp_at_src != NULL)
     yac_interpolation_execute_mvp_at_src(
-      interp->mvp_at_src, src_fields, tgt_field, collection_size);
+      interp->mvp_at_src, src_fields, NULL, tgt_field,
+      collection_size, interp->frac_mask_fallback_value);
 
   if (interp->mvp_at_tgt != NULL)
     yac_interpolation_execute_mvp_at_tgt(
@@ -1176,7 +1130,8 @@ void yac_interpolation_execute(
 
   if (interp->sum_at_src != NULL)
     yac_interpolation_execute_mvp_at_src(
-      interp->sum_at_src, src_fields, tgt_field, collection_size);
+      interp->sum_at_src, src_fields, NULL, tgt_field,
+      collection_size, interp->frac_mask_fallback_value);
 
   if (interp->sum_at_tgt != NULL)
     yac_interpolation_execute_mvp_at_tgt(
@@ -1262,7 +1217,7 @@ void yac_interpolation_execute_frac(
   double frac_mask_fallback_value = interp->frac_mask_fallback_value;
 
   if (interp->mvp_at_src != NULL)
-    yac_interpolation_execute_mvp_at_src_frac(
+    yac_interpolation_execute_mvp_at_src(
       interp->mvp_at_src, src_fields, src_frac_masks, tgt_field,
       collection_size, frac_mask_fallback_value);
 
@@ -1272,7 +1227,7 @@ void yac_interpolation_execute_frac(
       collection_size, frac_mask_fallback_value);
 
   if (interp->sum_at_src != NULL)
-    yac_interpolation_execute_mvp_at_src_frac(
+    yac_interpolation_execute_mvp_at_src(
       interp->sum_at_src, src_fields, src_frac_masks, tgt_field,
       collection_size, frac_mask_fallback_value);
 
@@ -1837,13 +1792,13 @@ static void yac_interpolation_execute_get_mvp_at_tgt(
 #define COMPUTE_TGT_FIELD_FRAC(WEIGHT) \
   { \
     for (size_t l = 0; l < collection_size; ++l) { \
-      double * curr_tgt_field = tgt_field[l]; \
       double * curr_remote_field_data = src_recv_buffer[l * num_src_fields]; \
       double * curr_remote_frac_mask_data = \
         src_recv_buffer[(l + collection_size) * num_src_fields]; \
       double ** curr_local_field_data = src_send_buffer + l * num_src_fields; \
       double ** curr_local_frac_mask_data = \
         src_send_buffer + (l + collection_size) * num_src_fields; \
+      double * curr_tgt_field = tgt_field[l]; \
       for (size_t i = 0, k = 0; i < tgt_count; ++i) { \
         size_t curr_num_src_per_tgt = num_src_per_tgt[i]; \
         double result = 0.0; \
@@ -1871,9 +1826,9 @@ static void yac_interpolation_execute_get_mvp_at_tgt(
 #define COMPUTE_TGT_FIELD(WEIGHT) \
   { \
     for (size_t l = 0; l < collection_size; ++l) { \
-      double * curr_tgt_field = tgt_field[l]; \
       double * curr_remote_field_data = src_recv_buffer[l * num_src_fields]; \
       double ** curr_local_field_data = src_send_buffer + l * num_src_fields; \
+      double * curr_tgt_field = tgt_field[l]; \
       for (size_t i = 0, k = 0; i < tgt_count; ++i) { \
         size_t curr_num_src_per_tgt = num_src_per_tgt[i]; \
         double result = 0.0; \
