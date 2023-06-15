@@ -164,7 +164,7 @@ int main(int argc, char *argv[]) {
   }
 
   { // testing yac_interpolation_add_direct with dynamic fractional masking
-    // rank 0 pos {0,2} -> rank 1 pos {0,1} (pos 2 is masked
+    // rank 0 pos {0,2} -> rank 1 pos {0,1} (pos 2 is masked)
     // rank 0 pos {0,2} -> rank 2 pos {0,2} (pos 2 is masked)
     // rank 1 pos {0,2} -> rank 2 pos {1,3}
     // (rank 0 is only source
@@ -279,6 +279,85 @@ int main(int argc, char *argv[]) {
           interp,
           (src_field_size[comm_rank] > 0)?
             (&src_data_raw[comm_rank][0][0]):NULL,
+          num_src_fields, src_field_size[comm_rank],
+          (tgt_field_size[comm_rank] > 0)?
+            (&ref_tgt_data_raw[comm_rank][0][0]):NULL,
+          tgt_field_size[comm_rank], collection_size))
+      PUT_ERR("ERROR in yac_interpolation_add_direct_mf");
+
+    yac_interpolation_delete(interp);
+  }
+
+  { // testing yac_interpolation_add_direct_mf with dynamic fractional mask
+    // rank 0 field 0 id {0,2} field 1 id {1,3} -> rank 1 pos {0,2,3,1}
+    // rank 0 field 0 id {1}   field 1 id {2}   -> rank 2 pos {0,2}
+    // rank 1 field 0 id {4}   field 1 id {5}   -> rank 2 pos {1,3}
+    // (rank 0 is only source
+    //  rank 1 is source and target
+    //  rank 2 is only target
+    //  rank 3 is neither source nor target)
+    enum {num_src_fields = 2};
+    enum {num_src_indices = 4};
+    Xt_int src_indices[num_procs][num_src_indices] =
+      {{0,1,2,3},{4,5,6,7},{8,9,10,11},{12,13,14,15}};
+    Xt_int dst_indices[num_procs][2][2] = {{{-1},{-1}},
+                                           {{0,2},{1,3}},
+                                           {{1,4},{2,5}},
+                                           {{-1},{-1}}};
+    int src_offsets[num_procs] = {0,1,2,3};
+    int dst_offsets[num_procs][num_src_fields][2] = {{{-1},{-1}},
+                                                     {{0,2},{3,1}},
+                                                     {{0,1},{2,3}},
+                                                     {{-1},{-1}}};
+    size_t num_dst_indices[num_procs][num_src_fields] =
+      {{0,0},{2,2},{2,2},{0,0}};
+    Xt_redist redists[num_src_fields];
+    for (int i = 0; i < num_src_fields; ++i) {
+      Xt_idxlist src_idxlist =
+        xt_idxvec_new(src_indices[comm_rank], num_src_indices);
+      Xt_idxlist dst_idxlist =
+        xt_idxvec_new(dst_indices[comm_rank][i], num_dst_indices[comm_rank][i]);
+      Xt_xmap xmap =
+        xt_xmap_all2all_new(src_idxlist, dst_idxlist, MPI_COMM_WORLD);
+      redists[i] =
+        xt_redist_p2p_off_new(
+          xmap, src_offsets, dst_offsets[comm_rank][i], MPI_DOUBLE);
+      xt_xmap_delete(xmap);
+      xt_idxlist_delete(dst_idxlist);
+      xt_idxlist_delete(src_idxlist);
+    }
+
+    enum {collection_size = 1};
+    struct interpolation * interp =
+      yac_interpolation_new(collection_size, FRAC_MASK_VALUE);
+    yac_interpolation_add_direct_mf(interp, redists, num_src_fields);
+    xt_redist_delete(redists[1]);
+    xt_redist_delete(redists[0]);
+
+    size_t const src_field_size[num_procs] = {4,4,4,4};
+    double src_data_raw[num_procs][num_src_fields][num_src_indices] =
+      {{{0,1,2,3},{00,10,20,30}},
+       {{4,5,6,7},{40,50,60,70}},
+       {{8,9,10,11},{80,90,100,110}},
+       {{12,13,14,15},{120,130,140,150}}};
+    double src_frac_mask_raw[num_procs][num_src_fields][num_src_indices] =
+      {{{1.0,0.0,1.0,1.0},{1.0,1.0,1.0,1.0}},
+       {{0.0,1.0,1.0,1.0},{1.0,0.0,1.0,1.0}},
+       {{1.0,1.0,1.0,1.0},{1.0,1.0,1.0,1.0}},
+       {{1.0,1.0,1.0,1.0},{1.0,1.0,1.0,1.0}}};
+    size_t const tgt_field_size[num_procs] = {0,4,4,0};
+    double ref_tgt_data_raw[num_procs][collection_size][4] =
+      {{{UNSET}},
+       {{0,30,2,10}},
+       {{FRAC_MASK_VALUE,FRAC_MASK_VALUE,20,FRAC_MASK_VALUE}},
+       {{UNSET}}};
+
+    if (check_interpolation_frac(
+          interp,
+          (src_field_size[comm_rank] > 0)?
+            (&src_data_raw[comm_rank][0][0]):NULL,
+          (src_field_size[comm_rank] > 0)?
+            (&src_frac_mask_raw[comm_rank][0][0]):NULL,
           num_src_fields, src_field_size[comm_rank],
           (tgt_field_size[comm_rank] > 0)?
             (&ref_tgt_data_raw[comm_rank][0][0]):NULL,
