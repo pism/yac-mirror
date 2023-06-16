@@ -189,6 +189,8 @@ struct field_config {
 
   enum interp_weights_reorder_type reorder_type;
 
+  double frac_mask_fallback_value;
+
   size_t collection_size;
 };
 
@@ -330,7 +332,7 @@ static int compare_field_config_fields(const void * a, const void * b) {
 static int compare_field_config_field_ids(const void * a, const void * b) {
 
   struct field_config * a_ = (struct field_config *)a,
-                          * b_ = (struct field_config *)b;
+                      * b_ = (struct field_config *)b;
 
   int ret = a_->src_interp_config.id - b_->src_interp_config.id;
   if (ret) return ret;
@@ -341,7 +343,7 @@ static int
 compare_field_config_interp_method(const void * a, const void * b) {
 
   struct field_config * a_ = (struct field_config *)a,
-                          * b_ = (struct field_config *)b;
+                      * b_ = (struct field_config *)b;
 
   int ret;
   if ((ret = (int)(a_->src_interp_config.weight_file_name == NULL) -
@@ -360,7 +362,7 @@ static
 int compare_field_config(const void * a, const void * b) {
 
   struct field_config * a_ = (struct field_config *)a,
-                          * b_ = (struct field_config *)b;
+                      * b_ = (struct field_config *)b;
 
   int ret;
   if ((ret = strcmp(a_->comp_grid_pair.config[0].comp_name,
@@ -374,7 +376,13 @@ int compare_field_config(const void * a, const void * b) {
   if ((ret = a_->src_interp_config.id - b_->src_interp_config.id)) return ret;
   if ((ret = a_->tgt_interp_config.id - b_->tgt_interp_config.id)) return ret;
   if ((ret = compare_field_config_interp_method(a_, b_))) return ret;
-  return (int)(a_->reorder_type) - (int)(b_->reorder_type);
+  if ((ret = (int)(a_->reorder_type) - (int)(b_->reorder_type))) return ret;
+
+  // use memcmp to compare frac_mask_fallback_value, because they can be nan
+  return
+    memcmp(
+      &(a_->frac_mask_fallback_value),
+      &(b_->frac_mask_fallback_value), sizeof(double));
 }
 
 struct field_config_event_data get_event_data(
@@ -573,6 +581,10 @@ static void get_field_configuration(
           tgt_config.comp_name, tgt_field_name, tgt_config.grid_name,
           num_fields, coupling_fields);
 
+      double frac_mask_fallback_value =
+        yac_couple_config_get_frac_mask_fallback_value(
+          couple_config, src_config.comp_name, src_config.grid_name,
+          src_field_name);
       size_t collection_size =
         yac_couple_config_get_collection_size(
           couple_config, src_config.comp_name, src_config.grid_name,
@@ -595,6 +607,8 @@ static void get_field_configuration(
         get_event_data(instance, couple_idx, field_couple_idx, SRC);
       field_configs[field_config_idx].tgt_interp_config.event_data =
         get_event_data(instance, couple_idx, field_couple_idx, TGT);
+      field_configs[field_config_idx].frac_mask_fallback_value =
+        frac_mask_fallback_value;
       field_configs[field_config_idx].collection_size = collection_size;
       field_configs[field_config_idx].src_interp_config.name = src_field_name;
       field_configs[field_config_idx].tgt_interp_config.name = tgt_field_name;
@@ -716,7 +730,7 @@ static
 int compare_field_config_ids(const void * a, const void * b) {
 
   struct field_config * a_ = (struct field_config *)a,
-                          * b_ = (struct field_config *)b;
+                      * b_ = (struct field_config *)b;
 
   return a_->id - b_->id;
 }
@@ -995,12 +1009,17 @@ static void generate_interpolations(struct yac_instance * instance) {
 
     // if the current weight reorder method differs from the previous
     // configuration
+    // (use memcmp to compare frac_mask_fallback_value, because they can be nan)
     if (is_active &&
         (build_flag ||
          (curr_field_config[-1].reorder_type !=
           curr_field_config->reorder_type) ||
          (curr_field_config[-1].collection_size !=
-          curr_field_config->collection_size))) {
+          curr_field_config->collection_size) ||
+         memcmp(
+           &(curr_field_config[-1].frac_mask_fallback_value),
+           &(curr_field_config->frac_mask_fallback_value),
+           sizeof(double)))) {
 
       if (interp != NULL) yac_interpolation_delete(interp);
 
@@ -1008,7 +1027,8 @@ static void generate_interpolations(struct yac_instance * instance) {
       interp =
         yac_interp_weights_get_interpolation(
           interp_weights, curr_field_config->reorder_type,
-          curr_field_config->collection_size, YAC_FRAC_MASK_NO_VALUE);
+          curr_field_config->collection_size,
+          curr_field_config->frac_mask_fallback_value);
     }
 
     if (is_active) {
@@ -1253,7 +1273,8 @@ struct coupling_field * yac_instance_add_field(
   // add field to coupling configuration
   yac_couple_config_component_add_field(
     couple_config, component_name,
-    grid_name, field_name, timestep, collection_size);
+    grid_name, field_name, timestep, YAC_FRAC_MASK_NO_VALUE,
+    collection_size);
 
   // check whether the field is already defined
   for (size_t i = 0; i < instance->num_cpl_fields; ++i) {

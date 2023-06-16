@@ -73,6 +73,7 @@
  */
 
 extern double const YAC_FRAC_MASK_NO_VALUE;
+extern double const YAC_FRAC_MASK_UNDEF;
 
 struct interpolation;
 

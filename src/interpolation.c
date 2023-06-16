@@ -56,6 +56,7 @@
 #include "yac_mpi.h"
 
 double const YAC_FRAC_MASK_NO_VALUE = 133713371337.0;
+double const YAC_FRAC_MASK_UNDEF = -133713371337.0;
 #define FRAC_MASK_TOL (1e-12)
 
 enum buffer_state {
