@@ -1073,6 +1073,69 @@ static void yac_interpolation_execute_mvp_at_tgt(
 #undef COMPUTE_TGT_FIELD_FRAC
 }
 
+static void yac_interpolation_execute_direct(
+  struct t_direct * direct, double *** src_fields,
+  double *** src_frac_masks, double ** tgt_field,
+  size_t collection_size, double frac_mask_fallback_value) {
+
+  double ** src_send_buffer;
+  if (direct->is_source) {
+
+    if (frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) {
+
+      if (direct->redist != NULL) {
+
+        YAC_ASSERT(
+          direct->src_send_buffer_state != BUFFER_WAIT,
+          "ERROR(yac_interpolation_execute_direct): "
+          "source field buffer has not yet been communicated to target")
+
+        // wait until previous put is completed
+        if (direct->src_send_buffer_state == BUFFER_ACTIVE) {
+          xt_request_wait(&(direct->request_redist));
+          direct->src_send_buffer_state = BUFFER_UNUSED;
+        }
+      }
+
+      src_send_buffer = direct->src_send_buffer;
+      size_t src_send_buffer_size = direct->src_send_buffer_size;
+      for (size_t i = 0; i < collection_size; ++i) {
+
+        // copy source field
+        memcpy(src_send_buffer[i], src_fields[i][0], src_send_buffer_size);
+
+        // apply fractional mask
+        for (size_t j = 0, offset = 0; offset < src_send_buffer_size;
+             ++j, offset += sizeof(***src_fields)) {
+          if (src_frac_masks[i][0][j] != 0.0)
+            src_send_buffer[i][j] /= src_frac_masks[i][0][j];
+          else
+            src_send_buffer[i][j] = frac_mask_fallback_value;
+        }
+      }
+    } else {
+
+      src_send_buffer = direct->src_field_buffer;
+      for (size_t i = 0; i < collection_size; ++i)
+        src_send_buffer[i] = src_fields[i][0];
+
+    }
+  } else {
+    src_send_buffer = direct->dummy_recv_buffer;
+  }
+
+  double ** dummy_recv_buffer = direct->dummy_recv_buffer;
+  if (direct->is_target)
+    for (size_t i = 0; i < collection_size; ++i)
+      dummy_recv_buffer[i] = tgt_field[i];
+
+  // send source points to the target processes
+  if (direct->is_source || direct->is_target)
+    xt_redist_s_exchange(
+      direct->redist, collection_size,
+      (const void **)src_send_buffer, (void **)dummy_recv_buffer);
+}
+
 // src_fields dimensions [collection_idx]
 //                       [field index]
 //                       [local_idx]
@@ -1120,28 +1183,10 @@ void yac_interpolation_execute(
     }
   }
 
-  if (interp->direct != NULL) {
-
-    double ** temp_src_fields;
-    if (interp->direct->is_source) {
-      temp_src_fields = interp->direct->src_field_buffer;
-      for (size_t i = 0; i < collection_size; ++i)
-        temp_src_fields[i] = src_fields[i][0];
-    } else {
-      temp_src_fields = interp->direct->dummy_recv_buffer;
-    }
-
-    double ** dummy_recv_buffer = interp->direct->dummy_recv_buffer;
-    if (interp->direct->is_target)
-      for (size_t i = 0; i < collection_size; ++i)
-        dummy_recv_buffer[i] = tgt_field[i];
-
-    // send source points to the target processes
-    if (interp->direct->is_source || interp->direct->is_target)
-      xt_redist_s_exchange(
-        interp->direct->redist, collection_size,
-        (const void **)temp_src_fields, (void **)dummy_recv_buffer);
-  }
+  if (interp->direct != NULL)
+    yac_interpolation_execute_direct(
+      interp->direct, src_fields, NULL, tgt_field,
+      collection_size, interp->frac_mask_fallback_value);
 
   if (interp->direct_mf != NULL) {
 
@@ -1219,56 +1264,10 @@ void yac_interpolation_execute_frac(
     }
   }
 
-  if (interp->direct != NULL) {
-
-    double ** src_send_buffer;
-    if (interp->direct->is_source) {
-
-      if (interp->direct->redist != NULL) {
-
-        YAC_ASSERT(
-          interp->direct->src_send_buffer_state != BUFFER_WAIT,
-          "ERROR(yac_interpolation_execute_frac/direct): "
-          "source field buffer has not yet been communicated to target")
-
-        // wait until previous put is completed
-        if (interp->direct->src_send_buffer_state == BUFFER_ACTIVE) {
-          xt_request_wait(&(interp->direct->request_redist));
-          interp->direct->src_send_buffer_state = BUFFER_UNUSED;
-        }
-      }
-
-      src_send_buffer = interp->direct->src_send_buffer;
-      size_t src_send_buffer_size = interp->direct->src_send_buffer_size;
-      for (size_t i = 0; i < collection_size; ++i) {
-
-        // copy source field
-        memcpy(src_send_buffer[i], src_fields[i][0], src_send_buffer_size);
-
-        // apply fractional mask
-        for (size_t j = 0, offset = 0; offset < src_send_buffer_size;
-             ++j, offset += sizeof(***src_fields)) {
-          if (src_frac_masks[i][0][j] != 0.0)
-            src_send_buffer[i][j] /= src_frac_masks[i][0][j];
-          else
-            src_send_buffer[i][j] = frac_mask_fallback_value;
-        }
-      }
-    } else {
-      src_send_buffer = interp->direct->dummy_recv_buffer;
-    }
-
-    double ** dummy_recv_buffer = interp->direct->dummy_recv_buffer;
-    if (interp->direct->is_target)
-      for (size_t i = 0; i < collection_size; ++i)
-        dummy_recv_buffer[i] = tgt_field[i];
-
-    // send source points to the target processes
-    if (interp->direct->is_source || interp->direct->is_target)
-      xt_redist_s_exchange(
-        interp->direct->redist, collection_size,
-        (const void **)src_send_buffer, (void **)dummy_recv_buffer);
-  }
+  if (interp->direct != NULL)
+    yac_interpolation_execute_direct(
+      interp->direct, src_fields, src_frac_masks, tgt_field,
+      collection_size, frac_mask_fallback_value);
 
   if (interp->direct_mf != NULL) {
 
