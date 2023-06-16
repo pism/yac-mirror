@@ -3724,7 +3724,8 @@ struct interpolation * yac_interp_weights_get_interpolation(
       "mismatching collection sizes")
   }
 
-  struct interpolation * interp = yac_interpolation_new(collection_size);
+  struct interpolation * interp =
+    yac_interpolation_new(collection_size, YAC_FRAC_MASK_NO_VALUE);
 
   if (global_stencil_counts[FIXED] > 0)
     yac_interp_weights_redist_fixed(

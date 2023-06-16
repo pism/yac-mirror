@@ -54,6 +54,8 @@
 #include "interpolation.h"
 #include "yac_mpi.h"
 
+double const YAC_FRAC_MASK_NO_VALUE = 133713371337.0;
+
 enum buffer_state {
   BUFFER_UNUSED, //! contains no data and is currently
                  //! not being used in any communication
@@ -151,9 +153,12 @@ struct interpolation {
   size_t collection_size;
 
   int ref_count;
+
+  double frac_mask_fallback_value;
 };
 
-struct interpolation * yac_interpolation_new(size_t collection_size) {
+struct interpolation * yac_interpolation_new(
+  size_t collection_size, double frac_mask_fallback_value) {
 
   struct interpolation * interp = xmalloc(1 * sizeof(*interp));
 
@@ -171,6 +176,8 @@ struct interpolation * yac_interpolation_new(size_t collection_size) {
   interp->collection_size = collection_size;
 
   interp->ref_count = 1;
+
+  interp->frac_mask_fallback_value = frac_mask_fallback_value;
 
   return interp;
 }
@@ -402,6 +409,11 @@ static Xt_redist combine_redists(
 
 void yac_interpolation_add_direct_mf(
   struct interpolation * interp, Xt_redist * redists, size_t num_src_fields) {
+
+  YAC_ASSERT(
+    interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE,
+    "ERROR(yac_interpolation_add_direct): "
+    "not yet supported for dynamic fractional masking");
 
   size_t collection_size = (size_t)(interp->collection_size);
   Xt_redist redist = combine_redists(redists, num_src_fields, collection_size);
@@ -645,6 +657,11 @@ void yac_interpolation_add_sum_at_src(
   size_t num_src_fields, Xt_redist result_redist,
   int is_source, int is_target) {
 
+  YAC_ASSERT(
+    interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE,
+    "ERROR(yac_interpolation_add_sum_at_src): "
+    "not yet supported for dynamic fractional masking");
+
   yac_interpolation_add_weight_sum_mvp_at_src_(
     interp, halo_redists, tgt_count, num_src_per_tgt, NULL, src_field_idx,
     src_idx, num_src_fields, result_redist, is_source, is_target, 0);
@@ -655,6 +672,11 @@ void yac_interpolation_add_sum_at_tgt(
   size_t * tgt_pos, size_t tgt_count, size_t * num_src_per_tgt,
   size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields) {
+
+  YAC_ASSERT(
+    interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE,
+    "ERROR(yac_interpolation_add_sum_at_tgt): "
+    "not yet supported for dynamic fractional masking");
 
   yac_interpolation_add_weight_sum_mvp_at_tgt_(
     interp, src_redists, tgt_pos, tgt_count, num_src_per_tgt, NULL,
@@ -668,6 +690,11 @@ void yac_interpolation_add_weight_sum_mvp_at_src(
   size_t num_src_fields, Xt_redist result_redist,
   int is_source, int is_target) {
 
+  YAC_ASSERT(
+    interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE,
+    "ERROR(yac_interpolation_add_weight_sum_mvp_at_src): "
+    "not yet supported for dynamic fractional masking");
+
   yac_interpolation_add_weight_sum_mvp_at_src_(
     interp, halo_redists, tgt_count, num_src_per_tgt, weights, src_field_idx,
     src_idx, num_src_fields, result_redist, is_source, is_target, 1);
@@ -679,6 +706,11 @@ void yac_interpolation_add_weight_sum_mvp_at_tgt(
   size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields) {
 
+  YAC_ASSERT(
+    interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE,
+    "ERROR(yac_interpolation_add_weight_sum_mvp_at_tgt): "
+    "not yet supported for dynamic fractional masking");
+
   yac_interpolation_add_weight_sum_mvp_at_tgt_(
     interp, src_redists, tgt_pos, tgt_count, num_src_per_tgt, weights,
     src_field_idx, src_idx, num_src_fields, 1);
@@ -687,7 +719,8 @@ void yac_interpolation_add_weight_sum_mvp_at_tgt(
 struct interpolation * yac_interpolation_copy(struct interpolation * interp) {
 
   struct interpolation * interp_copy =
-    yac_interpolation_new(interp->collection_size);
+    yac_interpolation_new(
+      interp->collection_size, interp->frac_mask_fallback_value);
 
   if (interp->mvp_at_src != NULL) {
     interp_copy->mvp_at_src =
@@ -925,6 +958,12 @@ static void yac_interpolation_execute_mvp_at_tgt(
 void yac_interpolation_execute(
   struct interpolation * interp, double *** src_fields, double ** tgt_field) {
 
+  YAC_ASSERT(
+    interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE,
+    "ERROR(yac_interpolation_execute): "
+    "interpolation was built for dynamic fractional masking, "
+    "use yac_interpolation_execute_frac instead");
+
   size_t collection_size = (size_t)(interp->collection_size);
 
   if (interp->mvp_at_src != NULL)
@@ -1002,6 +1041,107 @@ void yac_interpolation_execute(
         interp->direct_mf->redist, collection_size * num_src_fields,
         (const void **)temp_src_fields, (void **)dummy_recv_buffer);
   }
+}
+
+// src_fields dimensions [collection_idx]
+//                       [field index]
+//                       [local_idx]
+// tgt_field dimensions [collection_idx]
+//                      [local_idx]
+void yac_interpolation_execute_frac(
+  struct interpolation * interp, double *** src_fields,
+  double *** src_frac_masks, double ** tgt_field) {
+
+  YAC_ASSERT(
+    interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE,
+    "ERROR(yac_interpolation_execute_frac): "
+    "interpolation was not built for dynamic fractional masking, "
+    "use yac_interpolation_execute instead");
+
+  size_t collection_size = (size_t)(interp->collection_size);
+  double frac_mask_fallback_value = interp->frac_mask_fallback_value;
+
+  YAC_ASSERT(
+    interp->mvp_at_src == NULL,
+    "ERROR(yac_interpolation_execute_frac/mvp_at_src): not supported");
+
+  YAC_ASSERT(
+    interp->mvp_at_tgt == NULL,
+    "ERROR(yac_interpolation_execute_frac/mvp_at_tgt): not supported");
+
+  YAC_ASSERT(
+    interp->sum_at_src == NULL,
+    "ERROR(yac_interpolation_execute_frac/sum_at_src): not supported");
+
+  YAC_ASSERT(
+    interp->sum_at_tgt == NULL,
+    "ERROR(yac_interpolation_execute_frac/sum_at_tgt): not supported");
+
+  size_t const fixed_count = interp->fixed_count;
+  for (size_t l = 0; l < collection_size; ++l) {
+    for (size_t i = 0; i < fixed_count; ++i) {
+      size_t count = interp->fixed[i].count;
+      size_t * pos = interp->fixed[i].pos;
+      double value = interp->fixed[i].value;
+      for (size_t j = 0; j < count; ++j)
+        tgt_field[l][pos[j]] = value;
+    }
+  }
+
+  if (interp->direct != NULL) {
+
+    double ** src_send_buffer;
+    if (interp->direct->is_source) {
+
+      if (interp->direct->redist != NULL) {
+
+        YAC_ASSERT(
+          interp->direct->src_send_buffer_state != BUFFER_WAIT,
+          "ERROR(yac_interpolation_execute_frac/direct): "
+          "source field buffer has not yet been communicated to target")
+
+        // wait until previous put is completed
+        if (interp->direct->src_send_buffer_state == BUFFER_ACTIVE) {
+          xt_request_wait(&(interp->direct->request_redist));
+          interp->direct->src_send_buffer_state = BUFFER_UNUSED;
+        }
+      }
+
+      src_send_buffer = interp->direct->src_send_buffer;
+      size_t src_send_buffer_size = interp->direct->src_send_buffer_size;
+      for (size_t i = 0; i < collection_size; ++i) {
+
+        // copy source field
+        memcpy(src_send_buffer[i], src_fields[i][0], src_send_buffer_size);
+
+        // apply fractional mask
+        for (size_t j = 0, offset = 0; offset < src_send_buffer_size;
+             ++j, offset += sizeof(***src_fields)) {
+          if (src_frac_masks[i][0][j] != 0.0)
+            src_send_buffer[i][j] /= src_frac_masks[i][0][j];
+          else
+            src_send_buffer[i][j] = frac_mask_fallback_value;
+        }
+      }
+    } else {
+      src_send_buffer = interp->direct->dummy_recv_buffer;
+    }
+
+    double ** dummy_recv_buffer = interp->direct->dummy_recv_buffer;
+    if (interp->direct->is_target)
+      for (size_t i = 0; i < collection_size; ++i)
+        dummy_recv_buffer[i] = tgt_field[i];
+
+    // send source points to the target processes
+    if (interp->direct->is_source || interp->direct->is_target)
+      xt_redist_s_exchange(
+        interp->direct->redist, collection_size,
+        (const void **)src_send_buffer, (void **)dummy_recv_buffer);
+  }
+
+  YAC_ASSERT(
+    interp->direct_mf == NULL,
+    "ERROR(yac_interpolation_execute_frac): direct_mf not supported");
 }
 
 static void yac_interpolation_execute_put_mvp_at_src(
@@ -1138,6 +1278,12 @@ static void yac_interpolation_execute_put_mvp_at_tgt(
 void yac_interpolation_execute_put(
   struct interpolation * interp, double *** src_fields) {
 
+  YAC_ASSERT(
+    interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE,
+    "ERROR(yac_interpolation_execute_put): "
+    "interpolation was built for dynamic fractional masking, "
+    "use yac_interpolation_execute_put_frac instead");
+
   size_t collection_size = (size_t)(interp->collection_size);
 
   if (!interp->is_source) return;
@@ -1193,13 +1339,13 @@ void yac_interpolation_execute_put(
     }
   }
 
-  if ((interp->direct_mf != NULL) && (interp->direct_mf->is_source)){
+  if ((interp->direct_mf != NULL) && (interp->direct_mf->is_source)) {
 
     if (interp->direct_mf->redist != NULL) {
 
       YAC_ASSERT(
         interp->direct_mf->src_send_buffer_state != BUFFER_WAIT,
-        "ERROR(yac_interpolation_execute_put/direct_mf: "
+        "ERROR(yac_interpolation_execute_put/direct_mf): "
         "source field buffer has not yet been communicated to target")
 
       // wait until previous put is completed
@@ -1231,6 +1377,92 @@ void yac_interpolation_execute_put(
       }
     }
   }
+}
+
+// src_fields dimensions [collection_idx]
+//                       [field index]
+//                       [local_idx]
+void yac_interpolation_execute_put_frac(
+  struct interpolation * interp, double *** src_fields,
+  double *** src_frac_masks) {
+
+  YAC_ASSERT(
+    interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE,
+    "ERROR(yac_interpolation_execute_put_frac): "
+    "interpolation was not built for dynamic fractional masking, "
+    "use yac_interpolation_execute_put instead");
+
+  size_t collection_size = (size_t)(interp->collection_size);
+  double frac_mask_fallback_value = interp->frac_mask_fallback_value;
+
+  if (!interp->is_source) return;
+
+  YAC_ASSERT(
+    interp->mvp_at_src == NULL,
+    "ERROR(yac_interpolation_execute_put_frac/mvp_at_src): not supported");
+
+  YAC_ASSERT(
+    interp->mvp_at_tgt == NULL,
+    "ERROR(yac_interpolation_execute_put_frac/mvp_at_tgt): not supported");
+
+  YAC_ASSERT(
+    interp->sum_at_src == NULL,
+    "ERROR(yac_interpolation_execute_put_frac/sum_at_src): not supported");
+
+  YAC_ASSERT(
+    interp->sum_at_tgt == NULL,
+    "ERROR(yac_interpolation_execute_put_frac/sum_at_tgt): not supported");
+
+  if ((interp->direct != NULL) && (interp->direct->is_source)) {
+
+    if (interp->direct->redist != NULL) {
+
+      YAC_ASSERT(
+        interp->direct->src_send_buffer_state != BUFFER_WAIT,
+        "ERROR(yac_interpolation_execute_put_frac/direct): "
+        "source field buffer has not yet been communicated to target")
+
+      // wait until previous put is completed
+      if (interp->direct->src_send_buffer_state == BUFFER_ACTIVE) {
+        xt_request_wait(&(interp->direct->request_redist));
+        interp->direct->src_send_buffer_state = BUFFER_UNUSED;
+      }
+
+      double ** src_send_buffer = interp->direct->src_send_buffer;
+      size_t src_send_buffer_size = interp->direct->src_send_buffer_size;
+      for (size_t i = 0; i < collection_size; ++i) {
+
+        // copy source field
+        memcpy(src_send_buffer[i], src_fields[i][0], src_send_buffer_size);
+
+        // apply fractional mask
+        for (size_t j = 0, offset = 0; offset < src_send_buffer_size;
+             ++j, offset += sizeof(***src_fields)) {
+          if (src_frac_masks[i][0][j] != 0.0)
+            src_send_buffer[i][j] /= src_frac_masks[i][0][j];
+          else
+            src_send_buffer[i][j] = frac_mask_fallback_value;
+        }
+      }
+
+      // if the local process is only source and not a target
+      if (!interp->is_target) {
+
+        xt_redist_a_exchange(
+          interp->direct->redist, collection_size,
+          (const void **)src_send_buffer,
+          (void **)interp->direct->dummy_recv_buffer,
+          &(interp->direct->request_redist));
+        interp->direct->src_send_buffer_state = BUFFER_ACTIVE;
+      } else {
+        interp->direct->src_send_buffer_state = BUFFER_WAIT;
+      }
+    }
+  }
+
+  YAC_ASSERT(
+    interp->direct_mf == NULL,
+    "ERROR(yac_interpolation_execute_put_frac): direct_mf not supported");
 }
 
 static void yac_interpolation_execute_get_mvp_at_src(

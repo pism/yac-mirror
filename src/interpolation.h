@@ -72,9 +72,12 @@
  * A test for internal interpolation routines.
  */
 
+extern double const YAC_FRAC_MASK_NO_VALUE;
+
 struct interpolation;
 
-struct interpolation * yac_interpolation_new(size_t collection_size);
+struct interpolation * yac_interpolation_new(
+  size_t collection_size, double frac_mask_fallback_value);
 
 void yac_interpolation_inc_ref_count(struct interpolation * interpolation);
 
@@ -131,12 +134,18 @@ struct interpolation * yac_interpolation_copy(struct interpolation * interp);
 //                      [local_idx]
 void yac_interpolation_execute(
   struct interpolation * interp, double *** src_fields, double ** tgt_field);
+void yac_interpolation_execute_frac(
+  struct interpolation * interp, double *** src_fields,
+  double *** src_frac_masks, double ** tgt_field);
 
 // src_fields dimensions [collection_idx]
 //                       [field index]
 //                       [local_idx]
 void yac_interpolation_execute_put(
   struct interpolation * interp, double *** src_fields);
+void yac_interpolation_execute_put_frac(
+  struct interpolation * interp, double *** src_fields,
+  double *** src_frac_masks);
 
 // tgt_field dimensions [collection_idx]
 //                      [local_idx]

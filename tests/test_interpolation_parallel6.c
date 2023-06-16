@@ -51,9 +51,16 @@
 #include "interpolation.h"
 
 #define UNSET (1337.0)
+#define FRAC_MASK_VALUE (-1337.0)
+
 static int check_interpolation(
   struct interpolation * interp,
-  double * src_data_raw, size_t num_src_fields, size_t src_field_size, 
+  double * src_data_raw, size_t num_src_fields, size_t src_field_size,
+  double * ref_tgt_data_raw, size_t tgt_field_size, size_t collection_size);
+static int check_interpolation_frac(
+  struct interpolation * interp,
+  double * src_data_raw, double * src_frac_mask_raw,
+  size_t num_src_fields, size_t src_field_size,
   double * ref_tgt_data_raw, size_t tgt_field_size, size_t collection_size);
 
 int main(int argc, char *argv[]) {
@@ -85,7 +92,8 @@ int main(int argc, char *argv[]) {
                                        {1, 3, 5, 7, 9, 11, 13, 15}};
 
     enum {collection_size = 1};
-    struct interpolation * interp = yac_interpolation_new(collection_size);
+    struct interpolation * interp =
+      yac_interpolation_new(collection_size, YAC_FRAC_MASK_NO_VALUE);
     for (int i = 0; i < num_fixed_values; ++i)
       yac_interpolation_add_fixed(interp, value[i], count[i], pos[i]);
 
@@ -129,7 +137,8 @@ int main(int argc, char *argv[]) {
     xt_idxlist_delete(src_idxlist);
 
     enum {collection_size = 1};
-    struct interpolation * interp = yac_interpolation_new(collection_size);
+    struct interpolation * interp =
+      yac_interpolation_new(collection_size, YAC_FRAC_MASK_NO_VALUE);
     yac_interpolation_add_direct(interp, redist);
     xt_redist_delete(redist);
 
@@ -145,6 +154,62 @@ int main(int argc, char *argv[]) {
           interp,
           (src_field_size[comm_rank] > 0)?
             (&src_data_raw[comm_rank][0][0]):NULL,
+          num_src_fields, src_field_size[comm_rank],
+          (tgt_field_size[comm_rank] > 0)?
+            (&ref_tgt_data_raw[comm_rank][0][0]):NULL,
+          tgt_field_size[comm_rank], collection_size))
+      PUT_ERR("ERROR in yac_interpolation_add_direct");
+
+    yac_interpolation_delete(interp);
+  }
+
+  { // testing yac_interpolation_add_direct with dynamic fractional masking
+    // rank 0 pos {0,2} -> rank 1 pos {0,1} (pos 2 is masked
+    // rank 0 pos {0,2} -> rank 2 pos {0,2} (pos 2 is masked)
+    // rank 1 pos {0,2} -> rank 2 pos {1,3}
+    // (rank 0 is only source
+    //  rank 1 is source and target
+    //  rank 2 is only target
+    //  rank 3 is neither source nor target)
+    Xt_int src_indices[num_procs][4] =
+      {{0,1,2,3},{4,5,6,7},{8,9,10,11},{12,13,14,15}};
+    size_t num_src_indices[num_procs] = {4,4,0,0};
+    Xt_int dst_indices[num_procs][4] = {{-1},{0,2},{0,4,2,6},{-1}};
+    size_t num_dst_indices[num_procs] = {0,2,4,0};
+    Xt_idxlist src_idxlist =
+      xt_idxvec_new(src_indices[comm_rank], num_src_indices[comm_rank]);
+    Xt_idxlist dst_idxlist =
+      xt_idxvec_new(dst_indices[comm_rank], num_dst_indices[comm_rank]);
+    Xt_xmap xmap
+      = xt_xmap_all2all_new(src_idxlist, dst_idxlist, MPI_COMM_WORLD);
+    Xt_redist redist = xt_redist_p2p_new(xmap, MPI_DOUBLE);
+    xt_xmap_delete(xmap);
+    xt_idxlist_delete(dst_idxlist);
+    xt_idxlist_delete(src_idxlist);
+
+    enum {collection_size = 1};
+    struct interpolation * interp =
+      yac_interpolation_new(collection_size, FRAC_MASK_VALUE);
+    yac_interpolation_add_direct(interp, redist);
+    xt_redist_delete(redist);
+
+    enum {num_src_fields = 1};
+    size_t const src_field_size[num_procs] = {4,4,0,0};
+    double src_data_raw[num_procs][num_src_fields][4] =
+      {{{0,1,2,3}},{{4,5,6,7}},{{-1}},{{-1}}};
+    double src_frac_mask_raw[num_procs][num_src_fields][4] =
+      {{{1.0,1.0,0.0,1.0}},{{0.5,0.5,0.5,0.5}},{{-1}},{{-1}}};
+    size_t const tgt_field_size[num_procs] = {0,4,4,0};
+    double ref_tgt_data_raw[num_procs][collection_size][4] =
+      {{{UNSET}}, {{0,FRAC_MASK_VALUE,UNSET,UNSET}},
+       {{0,4,FRAC_MASK_VALUE,6}}, {{UNSET}}};
+
+    if (check_interpolation_frac(
+          interp,
+          (src_field_size[comm_rank] > 0)?
+            (&src_data_raw[comm_rank][0][0]):NULL,
+          (src_field_size[comm_rank] > 0)?
+            (&src_frac_mask_raw[comm_rank][0][0]):NULL,
           num_src_fields, src_field_size[comm_rank],
           (tgt_field_size[comm_rank] > 0)?
             (&ref_tgt_data_raw[comm_rank][0][0]):NULL,
@@ -194,7 +259,8 @@ int main(int argc, char *argv[]) {
     }
 
     enum {collection_size = 1};
-    struct interpolation * interp = yac_interpolation_new(collection_size);
+    struct interpolation * interp =
+      yac_interpolation_new(collection_size, YAC_FRAC_MASK_NO_VALUE);
     yac_interpolation_add_direct_mf(interp, redists, num_src_fields);
     xt_redist_delete(redists[1]);
     xt_redist_delete(redists[0]);
@@ -336,7 +402,8 @@ int main(int argc, char *argv[]) {
     for (int with_weights = 0; with_weights < 2; ++with_weights) {
 
       enum {collection_size = 1};
-      struct interpolation * interp = yac_interpolation_new(collection_size);
+      struct interpolation * interp =
+        yac_interpolation_new(collection_size, YAC_FRAC_MASK_NO_VALUE);
       if (with_weights) {
         yac_interpolation_add_weight_sum_mvp_at_src(
           interp, halo_redists, tgt_count[comm_rank],
@@ -486,7 +553,8 @@ int main(int argc, char *argv[]) {
     for (int with_weights = 0; with_weights < 2; ++with_weights) {
 
       enum {collection_size = 1};
-      struct interpolation * interp = yac_interpolation_new(collection_size);
+      struct interpolation * interp =
+        yac_interpolation_new(collection_size, YAC_FRAC_MASK_NO_VALUE);
       if (with_weights) {
         yac_interpolation_add_weight_sum_mvp_at_tgt(
           interp, src_redists, tgt_pos[comm_rank], tgt_count[comm_rank],
@@ -593,9 +661,34 @@ static int check_interpolation_execute(
   return diff_count;
 }
 
+static int check_interpolation_execute_frac(
+  struct interpolation * interp, double *** src_data, double *** src_frac_mask,
+  double ** tgt_data, double * ref_tgt_data_raw, size_t tgt_field_size,
+  size_t collection_size) {
+
+  int diff_count = 0;
+
+  // synchronous exchange
+  init_tgt_data(tgt_data, tgt_field_size, collection_size);
+  yac_interpolation_execute_frac(interp, src_data, src_frac_mask, tgt_data);
+  diff_count +=
+    check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  // first put then get
+  if (src_data != NULL)
+    yac_interpolation_execute_put_frac(interp, src_data, src_frac_mask);
+  if (tgt_data != NULL) yac_interpolation_execute_get(interp, tgt_data);
+  diff_count +=
+    check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
+
+  return diff_count;
+}
+
 static int check_interpolation(
   struct interpolation * interp,
-  double * src_data_raw, size_t num_src_fields, size_t src_field_size, 
+  double * src_data_raw, size_t num_src_fields, size_t src_field_size,
   double * ref_tgt_data_raw, size_t tgt_field_size, size_t collection_size) {
 
   // generate source input data pointers
@@ -642,6 +735,91 @@ static int check_interpolation(
   if (ref_tgt_data_raw != NULL) {
     free(tgt_data[0]);
     free(tgt_data);
+  }
+  if (src_data_raw != NULL) {
+    free(src_data[0]);
+    free(src_data);
+  }
+
+  return diff_count;
+}
+
+static int check_interpolation_frac(
+  struct interpolation * interp,
+  double * src_data_raw, double * src_frac_mask_raw,
+  size_t num_src_fields, size_t src_field_size,
+  double * ref_tgt_data_raw, size_t tgt_field_size, size_t collection_size) {
+
+  // generate source input data pointers
+  double *** src_data = NULL;
+  if (src_data_raw != NULL) {
+    src_data = xmalloc(collection_size * sizeof(src_data));
+    double ** src_field_data =
+      xmalloc(collection_size * num_src_fields * sizeof(*src_field_data));
+    for (size_t i = 0; i < collection_size;
+         ++i, src_field_data += num_src_fields) {
+      src_data[i] = src_field_data;
+      for (size_t j = 0; j < num_src_fields;
+           ++j, src_data_raw += src_field_size)
+        src_data[i][j] = src_data_raw;
+    }
+  }
+
+  // generate source fractional mask data pointers
+  double *** src_frac_data = NULL;
+  if (src_frac_mask_raw != NULL) {
+    src_frac_data = xmalloc(collection_size * sizeof(src_frac_data));
+    double ** src_frac_mask_data =
+      xmalloc(collection_size * num_src_fields * sizeof(*src_frac_mask_data));
+    for (size_t i = 0; i < collection_size;
+         ++i, src_frac_mask_data += num_src_fields) {
+      src_frac_data[i] = src_frac_mask_data;
+      for (size_t j = 0; j < num_src_fields;
+           ++j, src_frac_mask_raw += src_field_size)
+        src_frac_data[i][j] = src_frac_mask_raw;
+    }
+  }
+
+  // apply fractional mask to source data
+  if ((src_data != NULL) && (src_frac_data != NULL))
+    for (size_t i = 0; i < collection_size; ++i)
+      for (size_t j = 0; j < num_src_fields; ++j)
+        for (size_t k = 0; k < src_field_size; ++k)
+          src_data[i][j][k] *= src_frac_data[i][j][k];
+
+  // generate target input data pointers
+  double ** tgt_data = NULL;
+  if (ref_tgt_data_raw != NULL) {
+    double * tgt_data_raw =
+      xmalloc(collection_size * tgt_field_size * sizeof(*tgt_data_raw));
+    for (size_t i = 0; i < collection_size * tgt_field_size; ++i)
+      tgt_data_raw[i] = UNSET;
+    tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
+    for (size_t i = 0; i < collection_size; ++i, tgt_data_raw += tgt_field_size)
+      tgt_data[i] = tgt_data_raw;
+  }
+
+  // check results
+  int diff_count =
+    check_interpolation_execute_frac(
+      interp, src_data, src_frac_data, tgt_data, ref_tgt_data_raw,
+      tgt_field_size, collection_size);
+
+  struct interpolation * interp_copy = yac_interpolation_copy(interp);
+  diff_count +=
+    check_interpolation_execute_frac(
+      interp, src_data, src_frac_data, tgt_data, ref_tgt_data_raw,
+      tgt_field_size, collection_size);
+  yac_interpolation_delete(interp_copy);
+
+  // clean up
+  if (ref_tgt_data_raw != NULL) {
+    free(tgt_data[0]);
+    free(tgt_data);
+  }
+  if (src_frac_mask_raw != NULL) {
+    free(src_frac_data[0]);
+    free(src_frac_data);
   }
   if (src_data_raw != NULL) {
     free(src_data[0]);
