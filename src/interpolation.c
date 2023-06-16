@@ -1212,70 +1212,13 @@ static void yac_interpolation_execute_direct_mf(
 //                       [local_idx]
 // tgt_field dimensions [collection_idx]
 //                      [local_idx]
-void yac_interpolation_execute(
-  struct interpolation * interp, double *** src_fields, double ** tgt_field) {
-
-  YAC_ASSERT(
-    interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE,
-    "ERROR(yac_interpolation_execute): "
-    "interpolation was built for dynamic fractional masking, "
-    "use yac_interpolation_execute_frac instead");
-
-  size_t collection_size = (size_t)(interp->collection_size);
-
-  if (interp->mvp_at_src != NULL)
-    yac_interpolation_execute_mvp_at_src(
-      interp->mvp_at_src, src_fields, NULL, tgt_field,
-      collection_size, interp->frac_mask_fallback_value);
-
-  if (interp->mvp_at_tgt != NULL)
-    yac_interpolation_execute_mvp_at_tgt(
-      interp->mvp_at_tgt, src_fields, NULL, tgt_field,
-      collection_size, interp->frac_mask_fallback_value);
-
-  if (interp->sum_at_src != NULL)
-    yac_interpolation_execute_mvp_at_src(
-      interp->sum_at_src, src_fields, NULL, tgt_field,
-      collection_size, interp->frac_mask_fallback_value);
-
-  if (interp->sum_at_tgt != NULL)
-    yac_interpolation_execute_mvp_at_tgt(
-      interp->sum_at_tgt, src_fields, NULL, tgt_field,
-      collection_size, interp->frac_mask_fallback_value);
-
-  size_t const fixed_count = interp->fixed_count;
-  for (size_t l = 0; l < collection_size; ++l) {
-    for (size_t i = 0; i < fixed_count; ++i) {
-      size_t count = interp->fixed[i].count;
-      size_t * pos = interp->fixed[i].pos;
-      double value = interp->fixed[i].value;
-      for (size_t j = 0; j < count; ++j)
-        tgt_field[l][pos[j]] = value;
-    }
-  }
-
-  if (interp->direct != NULL)
-    yac_interpolation_execute_direct(
-      interp->direct, src_fields, NULL, tgt_field,
-      collection_size, interp->frac_mask_fallback_value);
-
-  if (interp->direct_mf != NULL)
-    yac_interpolation_execute_direct_mf(
-      interp->direct_mf, src_fields, NULL, tgt_field,
-      collection_size, interp->frac_mask_fallback_value);
-}
-
-// src_fields dimensions [collection_idx]
-//                       [field index]
-//                       [local_idx]
-// tgt_field dimensions [collection_idx]
-//                      [local_idx]
 void yac_interpolation_execute_frac(
   struct interpolation * interp, double *** src_fields,
   double *** src_frac_masks, double ** tgt_field) {
 
   YAC_ASSERT(
-    interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE,
+    (interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) ||
+    (src_frac_masks == NULL),
     "ERROR(yac_interpolation_execute_frac): "
     "interpolation was not built for dynamic fractional masking, "
     "use yac_interpolation_execute instead");
@@ -1323,6 +1266,23 @@ void yac_interpolation_execute_frac(
     yac_interpolation_execute_direct_mf(
       interp->direct_mf, src_fields, src_frac_masks, tgt_field,
       collection_size, frac_mask_fallback_value);
+}
+
+// src_fields dimensions [collection_idx]
+//                       [field index]
+//                       [local_idx]
+// tgt_field dimensions [collection_idx]
+//                      [local_idx]
+void yac_interpolation_execute(
+  struct interpolation * interp, double *** src_fields, double ** tgt_field) {
+
+  YAC_ASSERT(
+    interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE,
+    "ERROR(yac_interpolation_execute): "
+    "interpolation was built for dynamic fractional masking, "
+    "use yac_interpolation_execute_frac instead");
+
+  yac_interpolation_execute_frac(interp, src_fields, NULL, tgt_field);
 }
 
 static void yac_interpolation_execute_put_mvp_at_src(
