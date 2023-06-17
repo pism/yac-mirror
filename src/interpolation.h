@@ -82,6 +82,8 @@ struct interpolation * yac_interpolation_new(
 
 void yac_interpolation_inc_ref_count(struct interpolation * interpolation);
 
+int yac_interpolation_with_frac_mask(struct interpolation * interpolation);
+
 void yac_interpolation_add_fixed(
   struct interpolation * interp, double value, size_t count, size_t * pos);
 

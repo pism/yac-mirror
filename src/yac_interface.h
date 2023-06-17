@@ -133,7 +133,7 @@ extern int YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
  */
 
 /** \example test_dummy_coupling3_c.c
- * This tests checks the support for multiple parallel YAC instances.
+ * This test checks the support for multiple parallel YAC instances.
  * There are three main components and one dummy component. The dummy component
  * does not take part in any coupling. YAC instances are used.
  */
@@ -147,6 +147,14 @@ extern int YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
 /** \example test_dummy_coupling6_c.c
  */
 
+/** \example test_dummy_coupling7_c.c
+ * This test checks the frac mask feature.
+ */
+
+/** \example test_dummy_coupling8_c.c
+ * This test checks the frac mask feature for aggregated fields.
+ */
+
 /** \example test_restart_c.c
  * This example simulates a restart of a
  * coupled configuration with a grid redefiniton.
@@ -157,17 +165,16 @@ extern int YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
  * of a coupled configuration with a grid redefiniton.
  */
 
-/** \example test_dynamic_config.f90
- * This example tests the usage of the interface for the
- * dynamic configuration.
- */
-
 /** \example test_mpi_error.c
  * This example tests the yac_mpi_error interface.
  */
 
 /** \example test_multithreading.c
  * This example tests multithreading with YAC.
+ */
+
+/** \example test_query_routines_c.c
+ * This example tests query interface routines.
  */
 
 /* -----------------------------------------------------------------------------
@@ -768,6 +775,41 @@ void yac_cread_config_json(const char * json_file);
 
 /* -------------------------------------------------------------------------------- */
 
+/** Definition of the coupling field (using default mask, if defined)
+
+     @param[in]  field_name      character string providing the name of the coupling field
+     @param[in]  component_id    component ID
+     @param[in]  point_ids       point IDs
+     @param[in]  num_pointsets   number of pointsets per grid
+     @param[in]  frac_mask_fallback_value fractional mask fallback value
+     @param[in]  collection_size collection size
+     @param[in]  timestep        timestep
+     @param[in]  time_unit       time unit
+     @param[out] field_id        returned field_id which has to be used to identify coupling fields
+                                 in yac_cput and yac_cget.
+     @remark If (frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) and this field
+             is used as a source in a couple, the user will have to provide a fractional
+             mask for all source points along with the source field values in all
+             put/exchange operations of this field. (see \ref frac_mask_desc)
+     @remark A calendar has to be defined before this routine is called.
+             This can be done by a call to \ref yac_cdef_calendar, by reading
+             of configuration file that defines a calendar, or by
+             synchronizing with other processes that already have defined
+             a calendar using \ref yac_csync_def.
+*/
+
+       void yac_cdef_field_frac ( char const * field_name,
+                                  int const component_id,
+                                  int const * point_ids,
+                                  int const num_pointsets,
+                                  double frac_mask_fallback_value,
+                                  int collection_size,
+                                  const char* timestep,
+                                  int time_unit,
+                                  int * field_id );
+
+/* -------------------------------------------------------------------------------- */
+
 /** Definition of the coupling field
 ¸
      @param[in]  field_name      character string providing the name of the coupling field
@@ -796,6 +838,43 @@ void yac_cread_config_json(const char * json_file);
                                   const char* timestep,
                                   int time_unit,
                                   int * field_id );
+
+/* -------------------------------------------------------------------------------- */
+
+/** Definition of the coupling field
+¸
+     @param[in]  field_name      character string providing the name of the coupling field
+     @param[in]  component_id    component ID
+     @param[in]  point_ids       point IDs
+     @param[in]  mask_ids        mask IDs
+     @param[in]  num_pointsets   number of pointsets per grid
+     @param[in]  frac_mask_fallback_value fractional mask fallback value
+     @param[in]  collection_size collection size
+     @param[in]  timestep        timestep
+     @param[in]  time_unit
+     @param[out] field_id        returned field_id which has to be used to identify coupling fields
+                                 in yac_cput and yac_cget.
+     @remark If (frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) and this field
+             is used as a source in couple, the user will have to provide a fractional
+             mask for all source points along with the source field values in all
+             put/exchange operations of this field. (see \ref frac_mask_desc)
+     @remark A calendar has to be defined before this routine is called.
+             This can be done by a call to \ref yac_cdef_calendar, by reading
+             of configuration file that defines a calendar, or by
+             synchronizing with other processes that already have defined
+             a calendar using \ref yac_csync_def.
+*/
+
+       void yac_cdef_field_mask_frac ( char const * field_name,
+                                       int const component_id,
+                                       int const * point_ids,
+                                       int const * mask_ids,
+                                       int const num_pointsets,
+                                       double frac_mask_fallback_value,
+                                       int collection_size,
+                                       const char* timestep,
+                                       int time_unit,
+                                       int * field_id );
 
 /* -------------------------------------------------------------------------- */
 
@@ -1017,7 +1096,7 @@ void yac_cdef_couple(
 
      void yac_cput_ ( int const field_id,
                       int const collection_size,
-                      double *send_field ,
+                      double *send_field,
                       int    *info,
                       int    *ierror );
 
@@ -1045,6 +1124,56 @@ void yac_cdef_couple(
 
      @param[in]  field_id           -
      @param[in]  collection_size    -
+     @param[in]  send_field         - send buffer (all data is stored in one
+                                                   contiguous part of the memory)
+                                      dimensions send_field[collection_size]
+                                                           [nbr_fields]
+                                                           [nbr_points]
+     @param[in]  send_frac_mask    - send fractional mask (all data is stored in one
+                                                           contiguous part of the memory)
+                                      dimensions send_frac_mask[collection_size]
+                                                               [nbr_fields]
+                                                               [nbr_points]
+     @param[out] info               - returned info
+     @param[out] ierror             - returned error
+*/
+
+     void yac_cput_frac_ ( int const field_id,
+                           int const collection_size,
+                           double *send_field,
+                           double *send_frac_mask,
+                           int    *info,
+                           int    *ierror );
+
+/** Sending of the coupling fields
+
+     @param[in]  field_id           -
+     @param[in]  collection_size    -
+     @param[in]  send_field         - send buffer
+                                      dimensions send_field[collection_size]
+                                                           [nbr_fields]
+                                                           [nbr_points]
+     @param[in]  send_frac_mask     - send fractional mask
+                                      dimensions send_frac_mask[collection_size]
+                                                               [nbr_fields]
+                                                               [nbr_points]
+     @param[out] info               - returned info
+     @param[out] ierror             - returned error
+*/
+
+     void yac_cput_frac ( int const field_id,
+                          int const collection_size,
+                          double *** const send_field,
+                          double *** const send_frac_mask,
+                          int *info,
+                          int *ierror );
+
+/* -------------------------------------------------------------------------------- */
+
+/** Sending of the coupling fields
+
+     @param[in]  field_id           -
+     @param[in]  collection_size    -
      @param[in]  send_field         - send buffer
                                       dimensions send_field[collection_size * nbr_fields]
                                                            [nbr_points]
@@ -1057,6 +1186,29 @@ void yac_cdef_couple(
                           double ** send_field,
                           int    *info,
                           int    *ierror );
+
+/* -------------------------------------------------------------------------------- */
+
+/** Sending of the coupling fields
+
+     @param[in]  field_id           -
+     @param[in]  collection_size    -
+     @param[in]  send_field         - send buffer
+                                      dimensions send_field[collection_size * nbr_fields]
+                                                           [nbr_points]
+     @param[in]  send_frac_mask     - send fractional mask
+                                      dimensions send_frac_mask[collection_size * nbr_fields]
+                                                               [nbr_points]
+     @param[out] info               - returned info
+     @param[out] ierror             - returned error
+*/
+
+     void yac_cput_frac_ptr_ ( int const field_id,
+                               int const collection_size,
+                               double ** send_field,
+                               double ** send_frac_mask,
+                               int    *info,
+                               int    *ierror );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -1115,6 +1267,72 @@ void yac_cdef_couple(
 
 /* -------------------------------------------------------------------------------- */
 
+/** Exchange of the coupling fields
+
+     @param[in]  send_field_id      -
+     @param[in]  recv_field_id      -
+     @param[in]  collection_size    -
+     @param[in]  send_field         - send buffer (all data is stored in one
+                                                   contiguous part of the memory)
+                                      dimensions send_field[collection_size]
+                                                           [nbr_fields]
+                                                           [nbr_points]
+     @param[in]  send_frac_mask     - send fractional mask (all data is stored in one
+                                                   contiguous part of the memory)
+                                      dimensions send_frac_mask[collection_size]
+                                                               [nbr_fields]
+                                                               [nbr_points]
+     @param[in]  recv_field         - receive buffer (all data is stored in one
+                                                      contiguous part of the memory)
+                                      dimensions: recv_field[collection_size][nbr_points]
+     @param[out] send_info          - returned send info
+     @param[out] recv_info          - returned recv info
+     @param[out] ierror             - returned error
+*/
+
+     void yac_cexchange_frac_ ( int const send_field_id,
+                                int const recv_field_id,
+                                int const collection_size,
+                                double *send_field,
+                                double *send_frac_mask,
+                                double *recv_field,
+                                int    *send_info,
+                                int    *recv_info,
+                                int    *ierror );
+
+
+/** Exchange of the coupling fields
+
+     @param[in]  send_field_id      -
+     @param[in]  recv_field_id      -
+     @param[in]  collection_size    -
+     @param[in]  send_field         - send buffer
+                                      dimensions send_field[collection_size]
+                                                           [nbr_fields]
+                                                           [nbr_points]
+     @param[in]  send_frac_mask     - send fractional mask
+                                      dimensions send_frac_mask[collection_size]
+                                                               [nbr_fields]
+                                                               [nbr_points]
+     @param[in]  recv_field         - receive buffer
+                                      dimensions: recv_field[collection_size][nbr_points]
+     @param[out] send_info          - returned send info
+     @param[out] recv_info          - returned recv info
+     @param[out] ierror             - returned error
+*/
+
+     void yac_cexchange_frac ( int const send_field_id,
+                               int const recv_field_id,
+                               int const collection_size,
+                               double *** const send_field,
+                               double *** const send_frac_mask,
+                               double ** recv_field,
+                               int *send_info,
+                               int *recv_info,
+                               int *ierror );
+
+/* -------------------------------------------------------------------------------- */
+
 /** Sending of the coupling fields
 
      @param[in]  send_field_id      -
@@ -1138,6 +1356,36 @@ void yac_cdef_couple(
                                int    *send_info,
                                int    *recv_info,
                                int    *ierror );
+
+/* -------------------------------------------------------------------------------- */
+
+/** Sending of the coupling fields
+
+     @param[in]  send_field_id      -
+     @param[in]  recv_field_id      -
+     @param[in]  collection_size    -
+     @param[in]  send_field         - send buffer
+                                      dimensions send_field[collection_size * nbr_fields]
+                                                           [nbr_points]
+     @param[in]  send_frac_mask     - send buffer
+                                      dimensions send_frac_mask[collection_size * nbr_fields]
+                                                               [nbr_points]
+     @param[in]  recv_field         - receive buffer
+                                      dimensions: recv_field[collection_size][nbr_points]
+     @param[out] send_info          - returned send info
+     @param[out] recv_info          - returned recv info
+     @param[out] ierror             - returned error
+*/
+
+     void yac_cexchange_frac_ptr_ ( int const send_field_id,
+                                    int const recv_field_id,
+                                    int const collection_size,
+                                    double ** send_field,
+                                    double ** send_frac_mask,
+                                    double ** recv_field,
+                                    int    *send_info,
+                                    int    *recv_info,
+                                    int    *ierror );
 
 /* -------------------------------------------------------------------------------- */
 

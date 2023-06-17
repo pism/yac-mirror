@@ -220,7 +220,7 @@ yac_get_coupling_field_put_op_interpolation(struct coupling_field * field,
  * gets the send field accumulator of a specified put operation
  * @param[in] field
  * @param[in] put_idx index of the put operation
- * @return send field accumulator accumulator of specified put operation
+ * @return send field accumulator of specified put operation
  * @remarks calling this routine for a coupling field that
  *          has a different exchange type than SOURCE yields
  *          undefined results
@@ -231,6 +231,22 @@ yac_get_coupling_field_put_op_interpolation(struct coupling_field * field,
 double ***
 yac_get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
                                              unsigned put_idx);
+
+/**
+ * gets the fractional mask accumulator of a specified put operation
+ * @param[in] field
+ * @param[in] put_idx index of the put operation
+ * @return fractional mask accumulator of specified put operation
+ * @remarks calling this routine for a coupling field that
+ *          has a different exchange type than SOURCE yields
+ *          undefined results
+ * @remarks when this routine is called the first time for a put operation
+ *          it will be allocated and initialised with zeros
+ * @see get_coupling_field_num_puts
+ */
+double ***
+yac_get_coupling_field_put_op_send_frac_mask_acc(struct coupling_field * field,
+                                                 unsigned put_idx);
 
 /**
  * initialises the send field accumulator of a specified put operation
@@ -247,6 +263,22 @@ void
 yac_init_coupling_field_put_op_send_field_acc(struct coupling_field * field,
                                               unsigned put_idx,
                                               double init_value);
+
+/**
+ * initialises the fractional mask accumulator of a specified put operation
+ * @param[in] field
+ * @param[in] put_idx    index of the put operation
+ * @param[in] init_value value that is to be used for the initialisation of the
+ *                       fractional mask accumulator
+ * @remarks calling this routine for a coupling field that
+ *          has a different exchange type than SOURCE yields
+ *          undefined results
+ * @see get_coupling_field_num_puts
+ */
+void
+yac_init_coupling_field_put_op_send_frac_mask_acc(struct coupling_field * field,
+                                                  unsigned put_idx,
+                                                  double init_value);
 
 /**
  * gets the time accumulation count of a specified put operation

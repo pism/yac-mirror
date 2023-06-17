@@ -65,11 +65,15 @@
 !> \example test_dummy_coupling6.f90
 !! Fortran version of \ref test_dummy_coupling6_c.c
 
+!> \example test_dummy_coupling7.f90
+!! This test checks the frac mask feature.
+
 !> \example test_restart_dble.f90
 !! Fortran version of \ref test_restart_c.c
 
-!> \example test_query_routines_c.c
-!! This example tests query interface routines.
+!> \example test_dynamic_config.f90
+!! This example tests the usage of the interface for the
+!! dynamic configuration.
 
 #ifdef HAVE_CONFIG_H
 ! Get the definition of the 'YAC_MPI_FINT_FC_KIND' macro.
@@ -1061,6 +1065,40 @@ module mo_yac_finterface
   !----------------------------------------------------------------------
   !>
   !!   Fortran interface for the definition of coupling fields using
+  !!   default masks and dynamic fractional masking
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_fdef_field_frac ( field_name,               &
+                                      component_id,             &
+                                      point_ids,                &
+                                      num_pointsets,            &
+                                      frac_mask_fallback_value, &
+                                      collection_size,          &
+                                      timestep,                 &
+                                      time_unit,                &
+                                      field_id )
+
+       character(len=*), intent (in) :: field_name      !< [IN] short name of the field
+       integer, intent (in)          :: component_id    !< [IN] component identifier
+       integer, intent (in)          :: point_ids(*)    !< [IN] point identifier
+       integer, intent (in)          :: num_pointsets   !< [IN] number of pointsets per grid
+       double precision, intent (in) :: frac_mask_fallback_value
+                                                        !< [IN] fractional mask fallback value
+       integer, intent (in)          :: collection_size !< [IN] collection size
+       character(len=*), intent (in) :: timestep        !< [IN] timestep
+       integer, intent (in)          :: time_unit       !< [IN] unit of timestep
+       integer, intent (out)         :: field_id        !< [OUT] returned field handle
+
+     end subroutine yac_fdef_field_frac
+
+  end interface
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for the definition of coupling fields using
   !!   explicit masks
   !!
   !----------------------------------------------------------------------
@@ -1088,6 +1126,42 @@ module mo_yac_finterface
        integer, intent (out)         :: field_id        !< [OUT] returned field handle
 
      end subroutine yac_fdef_field_mask
+
+  end interface
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for the definition of coupling fields using
+  !!   explicit masks and dynamic fractional masking
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_fdef_field_mask_frac ( field_name,               &
+                                           component_id,             &
+                                           point_ids,                &
+                                           mask_ids,                 &
+                                           num_pointsets,            &
+                                           frac_mask_fallback_value, &
+                                           collection_size,          &
+                                           timestep,                 &
+                                           time_unit,                &
+                                           field_id )
+
+       character(len=*), intent (in) :: field_name      !< [IN] short name of the field
+       integer, intent (in)          :: component_id    !< [IN] component identifier
+       integer, intent (in)          :: point_ids(*)    !< [IN] point identifier
+       integer, intent (in)          :: mask_ids(*)     !< [IN] mask identifier
+       integer, intent (in)          :: num_pointsets   !< [IN] number of pointsets per grid
+       double precision, intent (in) :: frac_mask_fallback_value
+                                                        !< [IN] fractional mask fallback value
+       integer, intent (in)          :: collection_size !< [IN] collection size
+       character(len=*), intent (in) :: timestep        !< [IN] timestep
+       integer, intent (in)          :: time_unit       !< [IN] unit of timestep
+       integer, intent (out)         :: field_id        !< [OUT] returned field handle
+
+     end subroutine yac_fdef_field_mask_frac
 
   end interface
 
@@ -1138,7 +1212,7 @@ module mo_yac_finterface
        real, intent (in)             :: send_field(nbr_hor_points, &
                                                    nbr_pointsets,  &
                                                    collection_size)
-                                                        !< [IN] returned field
+                                                        !< [IN] send field
        integer, intent (out)         :: info            !< [OUT] returned info argument
        integer, intent (out)         :: ierror          !< [OUT] returned error handler
 
@@ -1157,7 +1231,7 @@ module mo_yac_finterface
        integer, intent (in)     :: nbr_pointsets   !< [IN] number of point sets
        integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
        type(yac_real_ptr), intent (in) :: send_field(nbr_pointsets, collection_size)
-                                                   !< [IN] returned field
+                                                   !< [IN] send field
        integer, intent (out)    :: info            !< [OUT] returned info
        integer, intent (out)    :: ierror          !< [OUT] returned error
 
@@ -1174,7 +1248,7 @@ module mo_yac_finterface
        integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
        integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
        real, intent (in)             :: send_field(nbr_hor_points, collection_size)
-                                                        !< [IN] returned field
+                                                        !< [IN] send field
        integer, intent (out)         :: info            !< [OUT] returned info argument
        integer, intent (out)         :: ierror          !< [OUT] returned error handler
 
@@ -1193,7 +1267,7 @@ module mo_yac_finterface
        integer, intent (in)          :: nbr_pointsets   !< [IN] number of point sets
        integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
        double precision, intent (in) :: send_field(nbr_hor_points, nbr_pointsets, collection_size)
-                                                        !< [IN] returned field
+                                                        !< [IN] send field
        integer, intent (out)         :: info            !< [OUT] returned info argument
        integer, intent (out)         :: ierror          !< [OUT] returned error handler
 
@@ -1212,7 +1286,7 @@ module mo_yac_finterface
          integer, intent (in)     :: nbr_pointsets   !< [IN] number of point sets
          integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
          type(yac_dble_ptr), intent (in) :: send_field(nbr_pointsets, collection_size)
-                                                     !< [IN] returned field
+                                                     !< [IN] send field
          integer, intent (out)    :: info            !< [OUT] returned info
          integer, intent (out)    :: ierror          !< [OUT] returned error
 
@@ -1229,11 +1303,143 @@ module mo_yac_finterface
        integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
        integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
        double precision, intent (in) :: send_field(nbr_hor_points, collection_size)
-                                                        !< [IN] returned field
+                                                        !< [IN] send field
        integer, intent (out)         :: info            !< [OUT] returned info argument
        integer, intent (out)         :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fput_single_pointset_dble
+
+     subroutine yac_fput_frac_real ( field_id,         &
+                                     nbr_hor_points,   &
+                                     nbr_pointsets,    &
+                                     collection_size,  &
+                                     send_field,       &
+                                     send_frac_mask,   &
+                                     info,             &
+                                     ierror )
+
+       integer, intent (in)          :: field_id        !< [IN] field identifier
+       integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
+       integer, intent (in)          :: nbr_pointsets   !< [IN] number of point sets
+       integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
+       real, intent (in)             :: send_field(nbr_hor_points, &
+                                                   nbr_pointsets,  &
+                                                   collection_size)
+                                                        !< [IN] send field
+       real, intent (in)             :: send_frac_mask(nbr_hor_points, &
+                                                       nbr_pointsets,  &
+                                                       collection_size)
+                                                        !< [IN] fractional mask
+       integer, intent (out)         :: info            !< [OUT] returned info argument
+       integer, intent (out)         :: ierror          !< [OUT] returned error handler
+
+     end subroutine yac_fput_frac_real
+
+     subroutine yac_fput_frac_real_ptr ( field_id,         &
+                                         nbr_pointsets,    &
+                                         collection_size,  &
+                                         send_field,       &
+                                         send_frac_mask,   &
+                                         info,             &
+                                         ierror )
+
+       import :: yac_real_ptr
+
+       integer, intent (in)     :: field_id        !< [IN] field identifier
+       integer, intent (in)     :: nbr_pointsets   !< [IN] number of point sets
+       integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
+       type(yac_real_ptr), intent (in) :: send_field(nbr_pointsets, collection_size)
+                                                   !< [IN] send field
+       type(yac_real_ptr), intent (in) :: send_frac_mask(nbr_pointsets, collection_size)
+                                                   !< [IN] fractional mask
+       integer, intent (out)    :: info            !< [OUT] returned info
+       integer, intent (out)    :: ierror          !< [OUT] returned error
+
+     end subroutine yac_fput_frac_real_ptr
+
+     subroutine yac_fput_frac_single_pointset_real ( field_id,         &
+                                                     nbr_hor_points,   &
+                                                     collection_size,  &
+                                                     send_field,       &
+                                                     send_frac_mask,   &
+                                                     info,             &
+                                                     ierror )
+
+       integer, intent (in)          :: field_id        !< [IN] field identifier
+       integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
+       integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
+       real, intent (in)             :: send_field(nbr_hor_points, collection_size)
+                                                        !< [IN] send field
+       real, intent (in)             :: send_frac_mask(nbr_hor_points, collection_size)
+                                                        !< [IN] fractional mask
+       integer, intent (out)         :: info            !< [OUT] returned info argument
+       integer, intent (out)         :: ierror          !< [OUT] returned error handler
+
+     end subroutine yac_fput_frac_single_pointset_real
+
+     subroutine yac_fput_frac_dble ( field_id,         &
+                                     nbr_hor_points,   &
+                                     nbr_pointsets,    &
+                                     collection_size,  &
+                                     send_field,       &
+                                     send_frac_mask,   &
+                                     info,             &
+                                     ierror )
+
+       integer, intent (in)          :: field_id        !< [IN] field identifier
+       integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
+       integer, intent (in)          :: nbr_pointsets   !< [IN] number of point sets
+       integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
+       double precision, intent (in) :: send_field(nbr_hor_points, nbr_pointsets, collection_size)
+                                                        !< [IN] send field
+       double precision, intent (in) :: send_frac_mask(nbr_hor_points, nbr_pointsets, collection_size)
+                                                        !< [IN] fractional mask
+       integer, intent (out)         :: info            !< [OUT] returned info argument
+       integer, intent (out)         :: ierror          !< [OUT] returned error handler
+
+     end subroutine yac_fput_frac_dble
+
+     subroutine yac_fput_frac_dble_ptr ( field_id,         &
+                                         nbr_pointsets,    &
+                                         collection_size,  &
+                                         send_field,       &
+                                         send_frac_mask,   &
+                                         info,             &
+                                         ierror )
+
+         import :: yac_dble_ptr
+
+         integer, intent (in)     :: field_id        !< [IN] field identifier
+         integer, intent (in)     :: nbr_pointsets   !< [IN] number of point sets
+         integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
+         type(yac_dble_ptr), intent (in) :: send_field(nbr_pointsets, collection_size)
+                                                     !< [IN] send field
+         type(yac_dble_ptr), intent (in) :: send_frac_mask(nbr_pointsets, collection_size)
+                                                     !< [IN] fractional mask
+         integer, intent (out)    :: info            !< [OUT] returned info
+         integer, intent (out)    :: ierror          !< [OUT] returned error
+
+     end subroutine yac_fput_frac_dble_ptr
+
+     subroutine yac_fput_frac_single_pointset_dble ( field_id,         &
+                                                     nbr_hor_points,   &
+                                                     collection_size,  &
+                                                     send_field,       &
+                                                     send_frac_mask,   &
+                                                     info,             &
+                                                     ierror )
+
+       integer, intent (in)          :: field_id        !< [IN] field identifier
+       integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
+       integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
+       double precision, intent (in) :: send_field(nbr_hor_points, collection_size)
+                                                        !< [IN] send field
+       double precision, intent (in) :: send_frac_mask(nbr_hor_points, collection_size)
+                                                        !< [IN] fractional mask
+       integer, intent (out)         :: info            !< [OUT] returned info argument
+       integer, intent (out)         :: ierror          !< [OUT] returned error handler
+
+     end subroutine yac_fput_frac_single_pointset_dble
 
   end interface yac_fput
 
@@ -1306,7 +1512,7 @@ module mo_yac_finterface
 
        integer, intent (in)  :: field_id        !< [IN] field identifier
        integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
-       type(yac_dble_ptr)      :: recv_field(collection_size) !< [OUT] returned field
+       type(yac_dble_ptr)    :: recv_field(collection_size) !< [OUT] returned field
        integer, intent (out) :: info            !< [OUT] returned info
        integer, intent (out) :: ierror          !< [OUT] returned error handler
 
@@ -1343,7 +1549,7 @@ module mo_yac_finterface
        real, intent (in)     :: send_field(send_nbr_hor_points, &
                                            send_nbr_pointsets,  &
                                            collection_size)
-                                                    !< [IN] returned send field
+                                                    !< [IN] send field
        real, intent (inout)  :: recv_field(recv_nbr_hor_points, &
                                            collection_size)
                                                     !< [INOUT] returned recv field
@@ -1372,7 +1578,7 @@ module mo_yac_finterface
        type(yac_real_ptr), intent (in) ::                        &
                                 send_field(send_nbr_pointsets, &
                                            collection_size)
-                                                    !< [IN] returned send field
+                                                    !< [IN] send field
        type(yac_real_ptr)      :: recv_field(collection_size)
                                                     !< [INOUT] returned recv field
        integer, intent (out) :: send_info           !< [OUT] returned send info
@@ -1399,7 +1605,7 @@ module mo_yac_finterface
        integer, intent (in)  :: collection_size      !< [IN] number of vertical level or bundles
        real, intent (in)     :: send_field(send_nbr_hor_points, &
                                            collection_size)
-                                                     !< [IN] returned send field
+                                                     !< [IN] send field
        real, intent (inout)  :: recv_field(recv_nbr_hor_points, &
                                            collection_size)
                                                      !< [INOUT] returned recv field
@@ -1431,7 +1637,7 @@ module mo_yac_finterface
                                 send_field(send_nbr_hor_points, &
                                            send_nbr_pointsets,  &
                                            collection_size)
-                                                    !< [IN] returned send field
+                                                    !< [IN] send field
        double precision, intent (inout):: &
                                 recv_field(recv_nbr_hor_points, &
                                            collection_size)
@@ -1461,7 +1667,7 @@ module mo_yac_finterface
        type(yac_dble_ptr), intent (in) ::                        &
                                 send_field(send_nbr_pointsets, &
                                            collection_size)
-                                                   !< [IN] returned send field
+                                                   !< [IN] send field
        type(yac_dble_ptr)      :: recv_field(collection_size)
                                                    !< [OUT] returned recv field
        integer, intent (out) :: send_info          !< [OUT] returned send info
@@ -1489,7 +1695,7 @@ module mo_yac_finterface
        double precision, intent (in) ::                         &
                                 send_field(send_nbr_hor_points, &
                                            collection_size)
-                                                    !< [IN] returned send field
+                                                    !< [IN] send field
        double precision, intent (inout)::                       &
                                 recv_field(recv_nbr_hor_points, &
                                            collection_size)
@@ -1499,6 +1705,214 @@ module mo_yac_finterface
        integer, intent (out) :: ierror              !< [OUT] returned error
 
      end subroutine yac_fexchange_single_pointset_dble
+
+     subroutine yac_fexchange_frac_real ( send_field_id,       &
+                                          recv_field_id,       &
+                                          send_nbr_hor_points, &
+                                          send_nbr_pointsets,  &
+                                          recv_nbr_hor_points, &
+                                          collection_size,     &
+                                          send_field,          &
+                                          send_frac_mask,      &
+                                          recv_field,          &
+                                          send_info,           &
+                                          recv_info,           &
+                                          ierror )
+
+       integer, intent (in)  :: send_field_id       !< [IN] field identifier
+       integer, intent (in)  :: recv_field_id       !< [IN] field identifier
+       integer, intent (in)  :: send_nbr_hor_points !< [IN] number of horizontal send points
+       integer, intent (in)  :: send_nbr_pointsets  !< [IN] number of send point sets
+       integer, intent (in)  :: recv_nbr_hor_points !< [IN] number of horizontal recv points
+       integer, intent (in)  :: collection_size     !< [IN] number of vertical level or bundles
+       real, intent (in)     :: send_field(send_nbr_hor_points, &
+                                           send_nbr_pointsets,  &
+                                           collection_size)
+                                                    !< [IN] send field
+       real, intent (in)     :: send_frac_mask(send_nbr_hor_points, &
+                                               send_nbr_pointsets,  &
+                                               collection_size)
+                                                    !< [IN] fractional mask
+       real, intent (inout)  :: recv_field(recv_nbr_hor_points, &
+                                           collection_size)
+                                                    !< [INOUT] returned recv field
+       integer, intent (out) :: send_info           !< [OUT] returned send info
+       integer, intent (out) :: recv_info           !< [OUT] returned recv info
+       integer, intent (out) :: ierror              !< [OUT] returned error
+
+     end subroutine yac_fexchange_frac_real
+
+     subroutine yac_fexchange_frac_real_ptr ( send_field_id,      &
+                                              recv_field_id,      &
+                                              send_nbr_pointsets, &
+                                              collection_size,    &
+                                              send_field,         &
+                                              send_frac_mask,     &
+                                              recv_field,         &
+                                              send_info,          &
+                                              recv_info,          &
+                                              ierror )
+
+       import :: yac_real_ptr
+
+       integer, intent (in)  :: send_field_id       !< [IN] send field identifier
+       integer, intent (in)  :: recv_field_id       !< [IN] recv field identifier
+       integer, intent (in)  :: send_nbr_pointsets  !< [IN] number of send point sets
+       integer, intent (in)  :: collection_size     !< [IN] number of vertical level or bundles
+       type(yac_real_ptr), intent (in) ::                      &
+                                send_field(send_nbr_pointsets, &
+                                           collection_size)
+                                                    !< [IN] send field
+       type(yac_real_ptr), intent (in) ::                          &
+                                send_frac_mask(send_nbr_pointsets, &
+                                               collection_size)
+                                                    !< [IN] fractional mask
+       type(yac_real_ptr)    :: recv_field(collection_size)
+                                                    !< [INOUT] returned recv field
+       integer, intent (out) :: send_info           !< [OUT] returned send info
+       integer, intent (out) :: recv_info           !< [OUT] returned recv info
+       integer, intent (out) :: ierror              !< [OUT] returned error
+
+     end subroutine yac_fexchange_frac_real_ptr
+
+     subroutine yac_fexchange_frac_single_pointset_real ( send_field_id,       &
+                                                          recv_field_id,       &
+                                                          send_nbr_hor_points, &
+                                                          recv_nbr_hor_points, &
+                                                          collection_size,     &
+                                                          send_field,          &
+                                                          send_frac_mask,      &
+                                                          recv_field,          &
+                                                          send_info,           &
+                                                          recv_info,           &
+                                                          ierror )
+
+       integer, intent (in)  :: send_field_id        !< [IN] send field identifier
+       integer, intent (in)  :: recv_field_id        !< [IN] recv field identifier
+       integer, intent (in)  :: send_nbr_hor_points  !< [IN] number of horizontal send points
+       integer, intent (in)  :: recv_nbr_hor_points  !< [IN] number of horizontal recv points
+       integer, intent (in)  :: collection_size      !< [IN] number of vertical level or bundles
+       real, intent (in)     :: send_field(send_nbr_hor_points, &
+                                           collection_size)
+                                                     !< [IN] send field
+       real, intent (in)     :: send_frac_mask(send_nbr_hor_points, &
+                                               collection_size)
+                                                     !< [IN] fractional mask
+       real, intent (inout)  :: recv_field(recv_nbr_hor_points, &
+                                           collection_size)
+                                                     !< [INOUT] returned recv field
+       integer, intent (out) :: send_info            !< [OUT] returned send info
+       integer, intent (out) :: recv_info            !< [OUT] returned recv info
+       integer, intent (out) :: ierror               !< [OUT] returned error
+
+     end subroutine yac_fexchange_frac_single_pointset_real
+
+     subroutine yac_fexchange_frac_dble ( send_field_id,       &
+                                          recv_field_id,       &
+                                          send_nbr_hor_points, &
+                                          send_nbr_pointsets,  &
+                                          recv_nbr_hor_points, &
+                                          collection_size,     &
+                                          send_field,          &
+                                          send_frac_mask,      &
+                                          recv_field,          &
+                                          send_info,           &
+                                          recv_info,           &
+                                          ierror )
+
+       integer, intent (in)  :: send_field_id       !< [IN] send field identifier
+       integer, intent (in)  :: recv_field_id       !< [IN] recv field identifier
+       integer, intent (in)  :: send_nbr_hor_points !< [IN] number of horizontal send points
+       integer, intent (in)  :: send_nbr_pointsets  !< [IN] number of send point sets
+       integer, intent (in)  :: recv_nbr_hor_points !< [IN] number of horizontal recv points
+       integer, intent (in)  :: collection_size     !< [IN] number of vertical level or bundles
+       double precision, intent (in) :: &
+                                send_field(send_nbr_hor_points, &
+                                           send_nbr_pointsets,  &
+                                           collection_size)
+                                                    !< [IN] send field
+       double precision, intent (in) :: &
+                                send_frac_mask(send_nbr_hor_points, &
+                                               send_nbr_pointsets,  &
+                                               collection_size)
+                                                    !< [IN] fractional mask
+       double precision, intent (inout):: &
+                                recv_field(recv_nbr_hor_points, &
+                                           collection_size)
+                                                    !< [INOUT] returned recv field
+       integer, intent (out) :: send_info           !< [OUT] returned send info
+       integer, intent (out) :: recv_info           !< [OUT] returned recv info
+       integer, intent (out) :: ierror              !< [OUT] returned error
+
+     end subroutine yac_fexchange_frac_dble
+
+     subroutine yac_fexchange_frac_dble_ptr ( send_field_id,      &
+                                              recv_field_id,      &
+                                              send_nbr_pointsets, &
+                                              collection_size,    &
+                                              send_field,         &
+                                              send_frac_mask,     &
+                                              recv_field,         &
+                                              send_info,          &
+                                              recv_info,          &
+                                              ierror )
+
+       import :: yac_dble_ptr
+
+       integer, intent (in)  :: send_field_id      !< [IN] send field identifier
+       integer, intent (in)  :: recv_field_id      !< [IN] recv field identifier
+       integer, intent (in)  :: send_nbr_pointsets !< [IN] number of send point sets
+       integer, intent (in)  :: collection_size    !< [IN] number of vertical level or bundles
+       type(yac_dble_ptr), intent (in) ::                      &
+                                send_field(send_nbr_pointsets, &
+                                           collection_size)
+                                                   !< [IN] send field
+       type(yac_dble_ptr), intent (in) ::                          &
+                                send_frac_mask(send_nbr_pointsets, &
+                                               collection_size)
+                                                   !< [IN] fractional mask
+       type(yac_dble_ptr)      :: recv_field(collection_size)
+                                                   !< [OUT] returned recv field
+       integer, intent (out) :: send_info          !< [OUT] returned send info
+       integer, intent (out) :: recv_info          !< [OUT] returned recv info
+       integer, intent (out) :: ierror             !< [OUT] returned error
+
+     end subroutine yac_fexchange_frac_dble_ptr
+
+     subroutine yac_fexchange_frac_single_pointset_dble ( send_field_id,       &
+                                                          recv_field_id,       &
+                                                          send_nbr_hor_points, &
+                                                          recv_nbr_hor_points, &
+                                                          collection_size,     &
+                                                          send_field,          &
+                                                          send_frac_mask,      &
+                                                          recv_field,          &
+                                                          send_info,           &
+                                                          recv_info,           &
+                                                          ierror )
+
+       integer, intent (in)  :: send_field_id       !< [IN] send field identifier
+       integer, intent (in)  :: recv_field_id       !< [IN] recv field identifier
+       integer, intent (in)  :: send_nbr_hor_points !< [IN] number of horizontal send points
+       integer, intent (in)  :: recv_nbr_hor_points !< [IN] number of horizontal recv points
+       integer, intent (in)  :: collection_size     !< [IN] number of vertical level or bundles
+       double precision, intent (in) ::                         &
+                                send_field(send_nbr_hor_points, &
+                                           collection_size)
+                                                    !< [IN] send field
+       double precision, intent (in) ::                             &
+                                send_frac_mask(send_nbr_hor_points, &
+                                               collection_size)
+                                                    !< [IN] fractional mask
+       double precision, intent (inout)::                       &
+                                recv_field(recv_nbr_hor_points, &
+                                           collection_size)
+                                                    !< [INOUT] returned recv field
+       integer, intent (out) :: send_info           !< [OUT] returned send info
+       integer, intent (out) :: recv_info           !< [OUT] returned recv info
+       integer, intent (out) :: ierror              !< [OUT] returned error
+
+     end subroutine yac_fexchange_frac_single_pointset_dble
 
   end interface yac_fexchange
 

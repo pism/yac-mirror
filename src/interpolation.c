@@ -1672,6 +1672,11 @@ void yac_interpolation_inc_ref_count(struct interpolation * interpolation) {
   interpolation->ref_count++;
 }
 
+int yac_interpolation_with_frac_mask(struct interpolation * interpolation) {
+
+  return interpolation->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
+}
+
 void yac_interpolation_delete(struct interpolation * interp) {
 
   if (interp == NULL) return;

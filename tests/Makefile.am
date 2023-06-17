@@ -76,6 +76,9 @@ test_SCRIPTS_ =                                        \
         test_dummy_coupling5.sh                        \
         test_dummy_coupling6.sh                        \
         test_dummy_coupling6_c.sh                      \
+        test_dummy_coupling7.sh                        \
+        test_dummy_coupling7_c.sh                      \
+        test_dummy_coupling8_c.sh                      \
         test_interpolation_parallel1.sh                \
         test_interpolation_parallel2.sh                \
         test_interpolation_parallel3.sh                \
@@ -146,6 +149,8 @@ check_PROGRAMS +=                        \
         test_dummy_coupling5_real.x      \
         test_dummy_coupling5_c.x         \
         test_dummy_coupling6_c.x         \
+        test_dummy_coupling7_c.x         \
+        test_dummy_coupling8_c.x         \
         test_mpi_error.x                 \
         test_proc_sphere_part_parallel.x \
         test_redirstdout.x               \
@@ -161,6 +166,8 @@ if TEST_YAXT_FC
 check_PROGRAMS +=                   \
         test_dummy_coupling6_dble.x \
         test_dummy_coupling6_real.x \
+        test_dummy_coupling7_dble.x \
+        test_dummy_coupling7_real.x \
         test_mpi_handshake.x        \
         test_query_routines_c.x     \
         test_query_routines.x
@@ -228,7 +235,10 @@ test_dummy_coupling4_c.log: test_dummy_coupling3_c.log
 test_dummy_coupling5.log: test_dummy_coupling4_c.log
 test_dummy_coupling6.log: test_dummy_coupling5.log
 test_dummy_coupling6_c.log: test_dummy_coupling6.log
-test_init_comm_final.log: test_dummy_coupling6_c.log
+test_dummy_coupling7.log: test_dummy_coupling6_c.log
+test_dummy_coupling7_c.log: test_dummy_coupling7.log
+test_dummy_coupling8_c.log: test_dummy_coupling7_c.log
+test_init_comm_final.log: test_dummy_coupling8_c.log
 test_init_final.log: test_init_comm_final.log
 test_mpi_handshake.log: test_init_final.log
 test_mpi_handshake_c.log: test_mpi_handshake.log
@@ -275,9 +285,9 @@ AM_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib \
 
 AM_FCFLAGS = $(FCPPDEF)VERBOSE \
         $(FCMODINC)$(top_builddir)/src \
-	$(FCPPINC)$(top_builddir)/src \
-	$(MPI_FCFLAGS) \
-	$(YAXT_FCFLAGS)
+        $(FCPPINC)$(top_builddir)/src \
+        $(MPI_FCFLAGS) \
+        $(YAXT_FCFLAGS)
 
 LDADD_COMMON = $(top_builddir)/src/libyac.a \
         $(LAPACK_CLIBS) \
@@ -319,6 +329,8 @@ test_dummy_coupling5_dble_x-test_dummy_coupling5.$(OBJEXT) \
 test_dummy_coupling5_real_x-test_dummy_coupling5.$(OBJEXT) \
 test_dummy_coupling6_dble_x-test_dummy_coupling6.$(OBJEXT) \
 test_dummy_coupling6_real_x-test_dummy_coupling6.$(OBJEXT) \
+test_dummy_coupling7_dble_x-test_dummy_coupling7.$(OBJEXT) \
+test_dummy_coupling7_real_x-test_dummy_coupling7.$(OBJEXT) \
 test_dynamic_config.$(OBJEXT) \
 test_init_comm_final.$(OBJEXT) \
 test_init_final.$(OBJEXT) \
@@ -387,6 +399,10 @@ test_dummy_coupling5_c_x_SOURCES = test_dummy_coupling5_c.c tests.c test_common.
 
 test_dummy_coupling6_c_x_SOURCES = test_dummy_coupling6_c.c tests.c test_common.c test_common.h
 
+test_dummy_coupling7_c_x_SOURCES = test_dummy_coupling7_c.c tests.c test_common.c test_common.h
+
+test_dummy_coupling8_c_x_SOURCES = test_dummy_coupling8_c.c tests.c test_common.c test_common.h
+
 test_dummy_coupling_dble_x_LDADD = $(FCLDADD)
 test_dummy_coupling_dble_x_SOURCES = test_dummy_coupling_dble.f90
 test_dummy_coupling_dble_x_DEPENDENCIES = test_dummy_coupling.inc
@@ -418,6 +434,14 @@ test_dummy_coupling6_dble_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=dp -DYAC_PT
 test_dummy_coupling6_real_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
 test_dummy_coupling6_real_x_SOURCES = test_dummy_coupling6.f90
 test_dummy_coupling6_real_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=sp -DYAC_PTR_TYPE=yac_real_ptr
+
+test_dummy_coupling7_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
+test_dummy_coupling7_dble_x_SOURCES = test_dummy_coupling7.f90
+test_dummy_coupling7_dble_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=dp -DYAC_PTR_TYPE=yac_dble_ptr
+
+test_dummy_coupling7_real_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
+test_dummy_coupling7_real_x_SOURCES = test_dummy_coupling7.f90
+test_dummy_coupling7_real_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=sp -DYAC_PTR_TYPE=yac_real_ptr
 
 test_redirstdout_c_x_SOURCES = test_redirstdout_c.c tests.c test_common.c test_common.h
 

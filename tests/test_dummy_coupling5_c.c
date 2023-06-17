@@ -1,5 +1,5 @@
 /**
- * @file test_dummy_coupling4_c.c
+ * @file test_dummy_coupling5_c.c
  *
  * @copyright Copyright  (C)  2021 DKRZ, MPI-M
  *

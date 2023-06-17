@@ -80,6 +80,7 @@ struct coupling_field {
         struct interpolation * interpolation;
         int time_accumulation_count;
         double *** send_field_acc;
+        double *** send_frac_mask_acc;
       } * puts;
       unsigned num_puts;
       int ** mask;
@@ -187,49 +188,77 @@ size_t yac_coupling_field_get_data_size(
   return yac_basic_grid_get_data_size(field->grid, location);
 }
 
-double ***
-yac_get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
-                                             unsigned put_idx) {
+static void init_put_op_acc(
+  struct coupling_field * field, double init_value, double *** acc) {
 
-  YAC_ASSERT(
+  size_t num_interp_fields = field->num_interp_fields;
+  size_t collection_size = field->collection_size;
+
+  for (size_t h = 0; h < collection_size; ++h) {
+    for (size_t j = 0; j < num_interp_fields; j++) {
+      size_t num_points =
+        get_interp_field_size(field->interp_fields[j], field->grid);
+      for (size_t m = 0; m < num_points; m++ ) {
+        acc[h][j][m] = init_value;
+      }
+    }
+  }
+}
+
+static void get_put_op_acc(
+  struct coupling_field * field, unsigned put_idx,
+  char const * routine_name, double **** acc) {
+
+  YAC_ASSERT_F(
     field->exchange_type == SOURCE,
-    "ERROR(yac_get_coupling_field_put_op_send_field_acc): "
-    "wrong field exchange type")
+    "ERROR(%s): wrong field exchange type", routine_name)
 
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     put_idx < field->exchange_data.put.num_puts,
-    "ERROR(yac_get_coupling_field_put_op_send_field_acc): "
-    "put_idx is invalid")
+    "ERROR(%s): put_idx is invalid", routine_name)
 
-  if (field->exchange_data.put.puts[put_idx].send_field_acc != NULL)
-    return field->exchange_data.put.puts[put_idx].send_field_acc;
+  if (*acc != NULL) return;
 
   size_t num_interp_fields = field->num_interp_fields;
   size_t collection_size = field->collection_size;
 
   /* Allocate memory for the accumulation */
 
-  double *** send_field_acc =
-    xmalloc(collection_size * sizeof(*send_field_acc));
+  *acc = xmalloc(collection_size * sizeof(**acc));
 
   for (size_t h = 0; h < collection_size; ++h) {
 
-    send_field_acc[h] = xmalloc(num_interp_fields * sizeof(**send_field_acc));
+    (*acc)[h] = xmalloc(num_interp_fields * sizeof(***acc));
 
     for (size_t j = 0; j < num_interp_fields; j++)
-      send_field_acc[h][j] =
+      (*acc)[h][j] =
         xmalloc(
           get_interp_field_size(
-            field->interp_fields[j], field->grid) * sizeof(***send_field_acc));
+            field->interp_fields[j], field->grid) * sizeof(****acc));
   }
 
-  field->exchange_data.put.puts[put_idx].send_field_acc = send_field_acc;
-
   /* Initialise memory for the accumulation */
+  init_put_op_acc(field, 0.0, *acc);
+}
 
-  yac_init_coupling_field_put_op_send_field_acc(field, put_idx, 0.0);
+double *** yac_get_coupling_field_put_op_send_field_acc(
+  struct coupling_field * field, unsigned put_idx) {
 
-  return send_field_acc;
+  get_put_op_acc(
+    field, put_idx, "yac_get_coupling_field_put_op_send_field_acc",
+    &(field->exchange_data.put.puts[put_idx].send_field_acc));
+
+  return field->exchange_data.put.puts[put_idx].send_field_acc;
+}
+
+double *** yac_get_coupling_field_put_op_send_frac_mask_acc(
+  struct coupling_field * field, unsigned put_idx) {
+
+  get_put_op_acc(
+    field, put_idx, "yac_get_coupling_field_put_op_send_frac_mask_acc",
+    &(field->exchange_data.put.puts[put_idx].send_frac_mask_acc));
+
+  return field->exchange_data.put.puts[put_idx].send_frac_mask_acc;
 }
 
 int ** yac_get_coupling_field_put_mask(struct coupling_field * field) {
@@ -322,34 +351,46 @@ int * yac_get_coupling_field_get_mask(struct coupling_field * field) {
   return mask;
 }
 
-void
-yac_init_coupling_field_put_op_send_field_acc(struct coupling_field * field,
-                                              unsigned put_idx,
-                                              double init_value) {
+void yac_init_coupling_field_put_op_send_field_acc(
+  struct coupling_field * field, unsigned put_idx, double init_value) {
 
   YAC_ASSERT(
-    field->exchange_type == SOURCE, "ERROR: wrong field exchange type")
+    field->exchange_type == SOURCE,
+    "ERROR(yac_init_coupling_field_put_op_send_field_acc): "
+    "wrong field exchange type")
 
   YAC_ASSERT(
-    put_idx < field->exchange_data.put.num_puts, "ERROR: put_idx is invalid")
+    put_idx < field->exchange_data.put.num_puts,
+    "ERROR(yac_init_coupling_field_put_op_send_field_acc): "
+    "put_idx is invalid")
 
   double *** send_field_acc =
     (field->exchange_data.put.puts[put_idx].send_field_acc == NULL)?
     yac_get_coupling_field_put_op_send_field_acc(field, put_idx):
     field->exchange_data.put.puts[put_idx].send_field_acc;
 
-  size_t num_interp_fields = field->num_interp_fields;
-  size_t collection_size = field->collection_size;
+  init_put_op_acc(field, init_value, send_field_acc);
+}
 
-  for (size_t h = 0; h < collection_size; ++h) {
-    for (size_t j = 0; j < num_interp_fields; j++) {
-      size_t num_points =
-        get_interp_field_size(field->interp_fields[j], field->grid);
-      for (size_t m = 0; m < num_points; m++ ) {
-        send_field_acc[h][j][m] = init_value;
-      }
-    }
-  }
+void yac_init_coupling_field_put_op_send_frac_mask_acc(
+  struct coupling_field * field, unsigned put_idx, double init_value) {
+
+  YAC_ASSERT(
+    field->exchange_type == SOURCE,
+    "ERROR(yac_init_coupling_field_put_op_send_frac_mask_acc): "
+    "wrong field exchange type")
+
+  YAC_ASSERT(
+    put_idx < field->exchange_data.put.num_puts,
+    "ERROR(yac_init_coupling_field_put_op_send_frac_mask_acc): "
+    "put_idx is invalid")
+
+  double *** send_frac_mask_acc =
+    (field->exchange_data.put.puts[put_idx].send_frac_mask_acc == NULL)?
+    yac_get_coupling_field_put_op_send_frac_mask_acc(field, put_idx):
+    field->exchange_data.put.puts[put_idx].send_frac_mask_acc;
+
+  init_put_op_acc(field, init_value, send_frac_mask_acc);
 }
 
 struct event * yac_get_coupling_field_put_op_event(
@@ -454,6 +495,7 @@ void yac_set_coupling_field_put_op(
   field->exchange_data.put.puts[num_puts].interpolation = interpolation;
   field->exchange_data.put.puts[num_puts].time_accumulation_count = 0;
   field->exchange_data.put.puts[num_puts].send_field_acc = NULL;
+  field->exchange_data.put.puts[num_puts].send_frac_mask_acc = NULL;
 }
 
 void yac_set_coupling_field_get_op(
@@ -509,6 +551,8 @@ void yac_coupling_field_delete(struct coupling_field * cpl_field) {
         cpl_field->exchange_data.put.puts[put_idx].interpolation;
       double ***send_field_acc =
         cpl_field->exchange_data.put.puts[put_idx].send_field_acc;
+      double ***send_frac_mask_acc =
+        cpl_field->exchange_data.put.puts[put_idx].send_frac_mask_acc;
 
       if (send_field_acc != NULL) {
         for (size_t h = 0; h < collection_size; ++h) {
@@ -517,6 +561,15 @@ void yac_coupling_field_delete(struct coupling_field * cpl_field) {
           free(send_field_acc[h]);
         }
         free(send_field_acc);
+      }
+
+      if (send_frac_mask_acc != NULL) {
+        for (size_t h = 0; h < collection_size; ++h) {
+          for (size_t j = 0; j < num_interp_fields; ++j)
+            free(send_frac_mask_acc[h][j]);
+          free(send_frac_mask_acc[h]);
+        }
+        free(send_frac_mask_acc);
       }
 
       yac_event_delete(event);
