@@ -143,8 +143,8 @@ int main (void) {
       interp_fields[0].masks_idx = SIZE_MAX;
 
       yac_instance_add_field(
-        instance, "field_1", 0, grid, interp_fields, 1, collection_size,
-        timestep_iso8601);
+        instance, "field_1", 0, grid, interp_fields, 1,
+        YAC_FRAC_MASK_NO_VALUE, collection_size, timestep_iso8601);
 
       yac_yaml_read_coupling(
         yac_instance_get_couple_config(instance), "instance_test_1_1.yaml",
@@ -198,10 +198,10 @@ int main (void) {
       char * field_name[3] = {"field_1", "field_2", "field_3"};
       yac_instance_add_field(
         instance, field_name[rank], 0, grid, interp_fields, 1,
-        collection_size, timestep_iso8601);
+        YAC_FRAC_MASK_NO_VALUE, collection_size, timestep_iso8601);
       yac_instance_add_field(
         instance, field_name[(rank + 2) % 3], 0, grid, interp_fields, 1,
-        collection_size, timestep_iso8601);
+        YAC_FRAC_MASK_NO_VALUE, collection_size, timestep_iso8601);
 
       yac_yaml_read_coupling(
         yac_instance_get_couple_config(instance), "instance_test_1_2.yaml",
@@ -256,16 +256,16 @@ int main (void) {
                               "field_4", "field_5", "field_6"};
       yac_instance_add_field(
         instance, field_name[rank], 0, grid, interp_fields, 1,
-        collection_size, timestep_iso8601);
+        YAC_FRAC_MASK_NO_VALUE, collection_size, timestep_iso8601);
       yac_instance_add_field(
         instance, field_name[(rank + 2) % 3], 0, grid, interp_fields, 1,
-        collection_size, timestep_iso8601);
+        YAC_FRAC_MASK_NO_VALUE, collection_size, timestep_iso8601);
       yac_instance_add_field(
         instance, field_name[rank + 3], 0, grid, interp_fields, 1,
-        collection_size, timestep_iso8601);
+        YAC_FRAC_MASK_NO_VALUE, collection_size, timestep_iso8601);
       yac_instance_add_field(
         instance, field_name[((rank + 2) % 3) + 3], 0, grid, interp_fields, 1,
-        collection_size, timestep_iso8601);
+        YAC_FRAC_MASK_NO_VALUE, collection_size, timestep_iso8601);
 
       yac_yaml_read_coupling(
         yac_instance_get_couple_config(instance), "instance_test_1_3.yaml",
@@ -319,7 +319,7 @@ int main (void) {
 
       yac_instance_add_field(
         instance, "field_1", 0, grid, interp_fields, 1,
-        collection_size, timestep_iso8601);
+        YAC_FRAC_MASK_NO_VALUE, collection_size, timestep_iso8601);
 
       yac_yaml_read_coupling(
         yac_instance_get_couple_config(instance), "instance_test_1_4.yaml",
@@ -365,7 +365,7 @@ int main (void) {
 
       yac_instance_add_field(
         instance, "field_1", 0, grid, interp_fields, 1,
-        collection_size, timestep_iso8601);
+        YAC_FRAC_MASK_NO_VALUE, collection_size, timestep_iso8601);
 
       yac_yaml_read_coupling(
         yac_instance_get_couple_config(instance), "instance_test_1_5.yaml",
@@ -422,7 +422,7 @@ int main (void) {
 
       yac_instance_add_field(
         instance, "field_1", 0, grid, interp_fields, 1,
-        collection_size, timestep_iso8601);
+        YAC_FRAC_MASK_NO_VALUE, collection_size, timestep_iso8601);
 
       yac_yaml_read_coupling(
         yac_instance_get_couple_config(instance), "instance_test_1_6.yaml",
@@ -500,7 +500,7 @@ int main (void) {
 
         yac_instance_add_field(
           instance, field_name[i], 0, grid, interp_fields, 1,
-          collection_size, timestep_iso8601);
+          YAC_FRAC_MASK_NO_VALUE, collection_size, timestep_iso8601);
       }
 
       yac_instance_setup(instance);
@@ -565,7 +565,7 @@ int main (void) {
       for (unsigned i = 0; i < 3; ++i)
         yac_instance_add_field(
           instance, field_name[i], 0, grid, interp_fields, 1,
-          collection_size, timestep_iso8601);
+          YAC_FRAC_MASK_NO_VALUE, collection_size, timestep_iso8601);
 
       yac_yaml_read_coupling(
         yac_instance_get_couple_config(instance), "instance_test_1_8.yaml",
@@ -682,23 +682,23 @@ int main (void) {
       for (size_t i = 0; i < 9; ++i)
         yac_instance_add_field(
           instance, field_name[i], 0, grid, &(interp_fields[0]), 1,
-          collection_size, timestep_iso8601);
+          YAC_FRAC_MASK_NO_VALUE, collection_size, timestep_iso8601);
       for (size_t i = 9; i < 15; ++i)
         yac_instance_add_field(
           instance, field_name[i], 0, grid, &(interp_fields[1]), 1,
-          collection_size, timestep_iso8601);
+          YAC_FRAC_MASK_NO_VALUE, collection_size, timestep_iso8601);
 
       // two source fields and one target field
       if (comp_idx == 0) {
         for (size_t i = 15; i < field_count; ++i)
           yac_instance_add_field(
             instance, field_name[i], 0, grid, &(interp_fields[0]), 2,
-          collection_size, timestep_iso8601);
+            YAC_FRAC_MASK_NO_VALUE, collection_size, timestep_iso8601);
       } else {
         for (size_t i = 15; i < field_count; ++i)
           yac_instance_add_field(
             instance, field_name[i], 0, grid, &(interp_fields[0]), 1,
-          collection_size, timestep_iso8601);
+            YAC_FRAC_MASK_NO_VALUE, collection_size, timestep_iso8601);
       }
 
       yac_yaml_read_coupling(
@@ -760,7 +760,7 @@ int main (void) {
 
           yac_instance_add_field(
             instance, "field", 0, grid, interp_fields, 1,
-            collection_size, timestep_iso8601);
+            YAC_FRAC_MASK_NO_VALUE, collection_size, timestep_iso8601);
         }
 
         yac_yaml_read_coupling(

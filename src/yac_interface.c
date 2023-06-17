@@ -980,7 +980,7 @@ void yac_cdef_field_mask ( char const * name,
       yac_instance_add_field(
         comp_info->instance, name, comp_info->component_index,
         grid, interp_fields, num_pointsets,
-        collection_size,
+        YAC_FRAC_MASK_NO_VALUE, collection_size,
         yac_time_to_ISO(timestep, (enum yac_time_unit_type)time_unit)));
 
   if (num_pointsets > 1) free(interp_fields);

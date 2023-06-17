@@ -421,7 +421,7 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
         yac_instance_add_field(
           instance, field_name, 0, grid[direction][grid_idx],
             &interp_fields[direction][grid_idx][point_idx], 1,
-            collection_size, timestep[direction]);
+            YAC_FRAC_MASK_NO_VALUE, collection_size, timestep[direction]);
       }
     }
   }
