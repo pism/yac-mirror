@@ -1,6 +1,18 @@
 /**
  * \page version_info Condensed release information
 
+\section version_301 Version 3.0.1 (Jun 2023)
+
+- various fixes
+- reduces compiler warnings
+- adds new interface for unstructured grids with edge on circles
+  of longitude or latitude (can be used to register reduced gaussion
+  grids)\n
+  (\ref yac_cdef_grid_unstruct_ll)
+- adds check which ensures that the entries in the cell_to_vertex
+  array in the definition of unstructed grids are within the valid
+  range
+
 \section version_300 Version 3.0.0 (Mar 2023)
 
 - various fixes
