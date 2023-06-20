@@ -147,7 +147,7 @@ CONTAINS
     REAL(wp), DIMENSION(2), PARAMETER :: &
       x_cells = (/0.0 * YAC_RAD, 0.0 * YAC_RAD/)
     REAL(wp), DIMENSION(2), PARAMETER :: &
-      y_cells = (/-0.5 * YAC_RAD, 0.5 * YAC_RAD/)
+      y_cells = (/0.5 * YAC_RAD, -0.5 * YAC_RAD/)
     REAL(wp), TARGET :: cell_data(nbr_cells), vertex_data(nbr_vertices)
 
     INTEGER, PARAMETER :: nbr_hor_points = 2
@@ -205,9 +205,10 @@ CONTAINS
     CALL yac_fdef_field( &
       'A_to_B_src', comp_id, (/cell_point_id/), 1, 1, "1", YAC_TIME_UNIT_SECOND, &
       field_id)
-    CALL yac_fdef_field( &
-      'A_to_B_multi', comp_id, (/cell_point_id, vertex_point_id/), 2, &
-      collection_size, "1", YAC_TIME_UNIT_SECOND, multi_field_id)
+    CALL yac_fdef_field_mask( &
+      'A_to_B_multi', comp_id, (/cell_point_id, vertex_point_id/), &
+      (/cell_mask_id, vertex_mask_id/), 2, collection_size, "1", &
+      YAC_TIME_UNIT_SECOND, multi_field_id)
 
     ! generate coupling
     CALL yac_fenddef()
@@ -379,7 +380,7 @@ CONTAINS
           recv_field_B, (/nbr_hor_points, collection_size/)), &
         recv_field_C, send_info, recv_info, ierror)
 
-      CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/3.0, 3.0, 3.0, 3.0, 4.0, 4.0/)))
+      CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/4.0, 4.0, 4.0, 4.0, 3.0, 3.0/)))
 
       CALL yac_fcleanup(internal_instance_id)
 

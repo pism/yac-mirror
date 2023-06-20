@@ -357,9 +357,9 @@ static void run_comp_b() {
       field_id_src, field_id_tgt, collection_size, send_field, recv_field,
       &send_info, &recv_info, &ierror);
 
-    double ref_recv_field_data_C[6] = {3.0, 3.0, 3.0, 3.0, 4.0, 4.0};
+    double ref_recv_field_data_C[6] = {4.0, 4.0, 4.0, 4.0, 3.0, 3.0};
     for (int i = 0; i < 6; ++i)
-      if (recv_field_data_C[i] == ref_recv_field_data_C[i])
+      if (recv_field_data_C[i] != ref_recv_field_data_C[i])
         PUT_ERR("data missmatch");
 
     yac_ccleanup_instance(internal_instance_id);
