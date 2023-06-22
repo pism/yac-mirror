@@ -1826,14 +1826,15 @@ static struct interpolation * yac_cput_pre_processing(
   }
 
 #define NO_CHECK (1)
+#define PUT_CHECK (put_mask[i][j])
 #define SUM +=
 #define ASSIGN =
-#define AGGREGATE_FRAC(PUT_MASK_CHECK, EXTRA_CHECK, ACCU_OP) \
+#define AGGREGATE_FRAC(CHECK, EXTRA_CHECK, ACCU_OP) \
   { \
     for (size_t j = 0; j < num_points; ++j) { \
       double frac_mask = send_frac_mask[h][i][j]; \
       double send_field_value = send_field[h][i][j] * frac_mask; \
-      if ((PUT_MASK_CHECK) && (EXTRA_CHECK)) { \
+      if (CHECK && (EXTRA_CHECK)) { \
         if (frac_mask != 0.0) { \
           send_field_acc[h][i][j] ACCU_OP send_field_value; \
           send_frac_mask_acc[h][i][j] ACCU_OP frac_mask; \
@@ -1841,11 +1842,11 @@ static struct interpolation * yac_cput_pre_processing(
       } \
     } \
   }
-#define AGGREATE_NOFRAC(PUT_MASK_CHECK, EXTRA_CHECK, ACCU_OP) \
+#define AGGREATE_NOFRAC(CHECK, EXTRA_CHECK, ACCU_OP) \
   { \
     for (size_t j = 0; j < num_points; ++j) {\
       double send_field_value = send_field[h][i][j]; \
-      if ((PUT_MASK_CHECK) && (EXTRA_CHECK)) \
+      if (CHECK && (EXTRA_CHECK)) \
         send_field_acc[h][i][j] ACCU_OP send_field_value; \
     } \
   }
@@ -1858,11 +1859,11 @@ static struct interpolation * yac_cput_pre_processing(
             cpl_field, \
             yac_coupling_field_get_interp_fields(cpl_field)[i].location); \
         if (with_frac_mask) { \
-          if (put_mask) AGGREGATE_FRAC(put_mask[i][j], EXTRA_CHECK, ACCU_OP) \
-          else          AGGREGATE_FRAC(NO_CHECK, EXTRA_CHECK, ACCU_OP) \
+          if (put_mask) AGGREGATE_FRAC(PUT_CHECK, EXTRA_CHECK, ACCU_OP) \
+          else          AGGREGATE_FRAC(NO_CHECK,  EXTRA_CHECK, ACCU_OP) \
         } else { \
-          if (put_mask) AGGREATE_NOFRAC(put_mask[i][j], EXTRA_CHECK, ACCU_OP) \
-          else          AGGREATE_NOFRAC(NO_CHECK, EXTRA_CHECK, ACCU_OP) \
+          if (put_mask) AGGREATE_NOFRAC(PUT_CHECK, EXTRA_CHECK, ACCU_OP) \
+          else          AGGREATE_NOFRAC(NO_CHECK,  EXTRA_CHECK, ACCU_OP) \
         } \
       } \
     } \
@@ -1885,6 +1886,7 @@ static struct interpolation * yac_cput_pre_processing(
 #undef AGGREGATE_FRAC
 #undef ASSIGN
 #undef SUM
+#undef PUT_CHECK
 #undef NO_CHECK
 
 /* --------------------------------------------------------------------
@@ -1903,7 +1905,21 @@ static struct interpolation * yac_cput_pre_processing(
 
   if (( time_operation == TIME_AVERAGE ) ||
       ( time_operation == TIME_ACCUMULATE )) {
+
     double weight = 1.0 / (double)time_accumulation_count;
+
+#define NO_CHECK (1)
+#define PUT_CHECK (put_mask[i][j])
+#define WEIGHT_ACC_(ACC, CHECK, EXTRA_CHECK) \
+  { \
+    for (size_t j = 0; j < num_points; j++) \
+      if (CHECK && (EXTRA_CHECK)) ACC[h][i][j] *= weight; \
+  }
+#define WEIGHT_ACC(ACC, EXTRA_CHECK) \
+  { \
+    if (put_mask) WEIGHT_ACC_(ACC, PUT_CHECK, EXTRA_CHECK) \
+    else          WEIGHT_ACC_(ACC, NO_CHECK,  EXTRA_CHECK) \
+  }
 
     for (int h = 0; h < collection_size; ++h) {
       for (size_t i = 0; i < num_interp_fields; i++) {
@@ -1911,41 +1927,22 @@ static struct interpolation * yac_cput_pre_processing(
           yac_coupling_field_get_data_size(
             cpl_field,
             yac_coupling_field_get_interp_fields(cpl_field)[i].location);
-        if (with_frac_mask) {
-          if (put_mask) {
-            for (size_t j = 0; j < num_points; j++)
-              if (put_mask[i][j])
-                send_frac_mask_acc[h][i][j] *= weight;
-          } else {
-            for (size_t j = 0; j < num_points; j++)
-              send_frac_mask_acc[h][i][j] *= weight;
-          }
-        }
+        if (with_frac_mask)
+          WEIGHT_ACC(send_frac_mask_acc, NO_CHECK)
         if (time_operation == TIME_AVERAGE) {
-          if (with_frac_mask) {
-            if (put_mask) {
-              for (size_t j = 0; j < num_points; j++)
-                if (put_mask[i][j] && (send_frac_mask_acc[h][i][j] != 0.0))
-                  send_field_acc[h][i][j] *= weight;
-            } else {
-              for (size_t j = 0; j < num_points; j++)
-                if (send_frac_mask_acc[h][i][j] != 0.0)
-                  send_field_acc[h][i][j] *= weight;
-            }
-          } else {
-            if (put_mask) {
-              for (size_t j = 0; j < num_points; j++)
-                if (put_mask[i][j])
-                  send_field_acc[h][i][j] *= weight;
-            } else {
-              for (size_t j = 0; j < num_points; j++)
-                send_field_acc[h][i][j] *= weight;
-            }
-          }
+          if (with_frac_mask)
+            WEIGHT_ACC(send_field_acc, send_frac_mask_acc[h][i][j] != 0.0)
+          else
+            WEIGHT_ACC(send_field_acc, NO_CHECK)
         }
       }
     }
   }
+
+#undef NO_CHECK
+#undef PUT_CHECK
+#undef WEIGHT_ACC_
+#undef WEIGHT_ACC
 
   // reset time_accumulation_count
   yac_set_coupling_field_put_op_time_accumulation_count(
