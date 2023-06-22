@@ -1,5 +1,5 @@
 !!
-!! @file test_dummy_coupling_dble.f90
+!! @file test_dummy_coupling.inc
 !!
 !! @copyright Copyright  (C)  2013 DKRZ, MPI-M
 !!
@@ -45,16 +45,6 @@
 #error "TEST_PRECISION is not defined"
 #endif
 
-#if defined __GFORTRAN__ || defined NAGFOR
-#define PASTE(a) a
-#define CONCAT(a,b) PASTE(a)b
-#else
-#define PASTE(a,b) a ## b
-#define CONCAT(a,b) PASTE(a,b)
-#endif
-
-#define MOD_NAME CONCAT(mo_test_dummy_coupling_,TEST_PRECISION)
-
 ! module name has to be specific to each TEST_PRECISION in order
 ! to avoid conflicts, because the compiler may generate object files
 ! for each module using the module name as file name
@@ -64,8 +54,6 @@ MODULE MOD_NAME
 
   PUBLIC
 
-  INTEGER, PARAMETER :: sp = SELECTED_REAL_KIND(6, 37)   !< single precision
-  INTEGER, PARAMETER :: dp = SELECTED_REAL_KIND(15, 307) !< double precision
   INTEGER, PARAMETER :: wp = TEST_PRECISION              !< selected working precision
 
   INTEGER, PARAMETER :: no_of_fields = 10

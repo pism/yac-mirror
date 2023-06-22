@@ -529,21 +529,13 @@ test_dummy_coupling_c_x_LDADD = $(LDADD)
 test_dummy_coupling_c_x_DEPENDENCIES = $(am__DEPENDENCIES_2) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1)
 am_test_dummy_coupling_dble_x_OBJECTS =  \
-	test_dummy_coupling_dble_x-test_dummy_coupling.$(OBJEXT)
+	test_dummy_coupling_dble.$(OBJEXT)
 test_dummy_coupling_dble_x_OBJECTS =  \
 	$(am_test_dummy_coupling_dble_x_OBJECTS)
-test_dummy_coupling_dble_x_DEPENDENCIES = $(am__DEPENDENCIES_5)
-test_dummy_coupling_dble_x_LINK = $(FCLD) \
-	$(test_dummy_coupling_dble_x_FCFLAGS) $(FCFLAGS) $(AM_LDFLAGS) \
-	$(LDFLAGS) -o $@
 am_test_dummy_coupling_real_x_OBJECTS =  \
-	test_dummy_coupling_real_x-test_dummy_coupling.$(OBJEXT)
+	test_dummy_coupling_real.$(OBJEXT)
 test_dummy_coupling_real_x_OBJECTS =  \
 	$(am_test_dummy_coupling_real_x_OBJECTS)
-test_dummy_coupling_real_x_DEPENDENCIES = $(am__DEPENDENCIES_5)
-test_dummy_coupling_real_x_LINK = $(FCLD) \
-	$(test_dummy_coupling_real_x_FCFLAGS) $(FCFLAGS) $(AM_LDFLAGS) \
-	$(LDFLAGS) -o $@
 am_test_dynamic_config_x_OBJECTS = test_dynamic_config.$(OBJEXT)
 test_dynamic_config_x_OBJECTS = $(am_test_dynamic_config_x_OBJECTS)
 test_dynamic_config_x_DEPENDENCIES = $(am__DEPENDENCIES_5)
@@ -1825,11 +1817,11 @@ test_dummy_coupling4_c_x_SOURCES = test_dummy_coupling4_c.c tests.c test_common.
 test_dummy_coupling5_c_x_SOURCES = test_dummy_coupling5_c.c tests.c test_common.c test_common.h
 test_dummy_coupling6_c_x_SOURCES = test_dummy_coupling6_c.c tests.c test_common.c test_common.h
 test_dummy_coupling_dble_x_LDADD = $(FCLDADD)
-test_dummy_coupling_dble_x_SOURCES = test_dummy_coupling.f90
-test_dummy_coupling_dble_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=dp
+test_dummy_coupling_dble_x_SOURCES = test_dummy_coupling_dble.f90
+test_dummy_coupling_dble_x_DEPENDENCIES = test_dummy_coupling.inc
 test_dummy_coupling_real_x_LDADD = $(FCLDADD)
-test_dummy_coupling_real_x_SOURCES = test_dummy_coupling.f90
-test_dummy_coupling_real_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=sp
+test_dummy_coupling_real_x_SOURCES = test_dummy_coupling_real.f90
+test_dummy_coupling_real_x_DEPENDENCIES = test_dummy_coupling.inc
 test_dummy_coupling3_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
 test_dummy_coupling3_dble_x_SOURCES = test_dummy_coupling3_dble.f90
 test_dummy_coupling3_dble_x_DEPENDENCIES = test_dummy_coupling3.inc
@@ -2237,11 +2229,11 @@ test_dummy_coupling_c.x$(EXEEXT): $(test_dummy_coupling_c_x_OBJECTS) $(test_dumm
 
 test_dummy_coupling_dble.x$(EXEEXT): $(test_dummy_coupling_dble_x_OBJECTS) $(test_dummy_coupling_dble_x_DEPENDENCIES) $(EXTRA_test_dummy_coupling_dble_x_DEPENDENCIES) 
 	@rm -f test_dummy_coupling_dble.x$(EXEEXT)
-	$(AM_V_FCLD)$(test_dummy_coupling_dble_x_LINK) $(test_dummy_coupling_dble_x_OBJECTS) $(test_dummy_coupling_dble_x_LDADD) $(LIBS)
+	$(AM_V_FCLD)$(FCLINK) $(test_dummy_coupling_dble_x_OBJECTS) $(test_dummy_coupling_dble_x_LDADD) $(LIBS)
 
 test_dummy_coupling_real.x$(EXEEXT): $(test_dummy_coupling_real_x_OBJECTS) $(test_dummy_coupling_real_x_DEPENDENCIES) $(EXTRA_test_dummy_coupling_real_x_DEPENDENCIES) 
 	@rm -f test_dummy_coupling_real.x$(EXEEXT)
-	$(AM_V_FCLD)$(test_dummy_coupling_real_x_LINK) $(test_dummy_coupling_real_x_OBJECTS) $(test_dummy_coupling_real_x_LDADD) $(LIBS)
+	$(AM_V_FCLD)$(FCLINK) $(test_dummy_coupling_real_x_OBJECTS) $(test_dummy_coupling_real_x_LDADD) $(LIBS)
 
 test_dynamic_config.x$(EXEEXT): $(test_dynamic_config_x_OBJECTS) $(test_dynamic_config_x_DEPENDENCIES) $(EXTRA_test_dynamic_config_x_DEPENDENCIES) 
 	@rm -f test_dynamic_config.x$(EXEEXT)
@@ -2674,18 +2666,6 @@ test_dummy_coupling6_real_x-test_dummy_coupling6.o: test_dummy_coupling6.f90
 
 test_dummy_coupling6_real_x-test_dummy_coupling6.obj: test_dummy_coupling6.f90
 	$(AM_V_FC)$(FC) $(test_dummy_coupling6_real_x_FCFLAGS) $(FCFLAGS) -c -o test_dummy_coupling6_real_x-test_dummy_coupling6.obj $(FCFLAGS_f90) `if test -f 'test_dummy_coupling6.f90'; then $(CYGPATH_W) 'test_dummy_coupling6.f90'; else $(CYGPATH_W) '$(srcdir)/test_dummy_coupling6.f90'; fi`
-
-test_dummy_coupling_dble_x-test_dummy_coupling.o: test_dummy_coupling.f90
-	$(AM_V_FC)$(FC) $(test_dummy_coupling_dble_x_FCFLAGS) $(FCFLAGS) -c -o test_dummy_coupling_dble_x-test_dummy_coupling.o $(FCFLAGS_f90) `test -f 'test_dummy_coupling.f90' || echo '$(srcdir)/'`test_dummy_coupling.f90
-
-test_dummy_coupling_dble_x-test_dummy_coupling.obj: test_dummy_coupling.f90
-	$(AM_V_FC)$(FC) $(test_dummy_coupling_dble_x_FCFLAGS) $(FCFLAGS) -c -o test_dummy_coupling_dble_x-test_dummy_coupling.obj $(FCFLAGS_f90) `if test -f 'test_dummy_coupling.f90'; then $(CYGPATH_W) 'test_dummy_coupling.f90'; else $(CYGPATH_W) '$(srcdir)/test_dummy_coupling.f90'; fi`
-
-test_dummy_coupling_real_x-test_dummy_coupling.o: test_dummy_coupling.f90
-	$(AM_V_FC)$(FC) $(test_dummy_coupling_real_x_FCFLAGS) $(FCFLAGS) -c -o test_dummy_coupling_real_x-test_dummy_coupling.o $(FCFLAGS_f90) `test -f 'test_dummy_coupling.f90' || echo '$(srcdir)/'`test_dummy_coupling.f90
-
-test_dummy_coupling_real_x-test_dummy_coupling.obj: test_dummy_coupling.f90
-	$(AM_V_FC)$(FC) $(test_dummy_coupling_real_x_FCFLAGS) $(FCFLAGS) -c -o test_dummy_coupling_real_x-test_dummy_coupling.obj $(FCFLAGS_f90) `if test -f 'test_dummy_coupling.f90'; then $(CYGPATH_W) 'test_dummy_coupling.f90'; else $(CYGPATH_W) '$(srcdir)/test_dummy_coupling.f90'; fi`
 
 ID: $(am__tagged_files)
 	$(am__define_uniq_tagged_files); mkid -fID $$unique
@@ -3292,14 +3272,14 @@ test_def_datetime.$(OBJEXT) \
 test_def_grid.$(OBJEXT) \
 test_def_mask.$(OBJEXT) \
 test_def_points.$(OBJEXT) \
+test_dummy_coupling_dble.$(OBJEXT) \
+test_dummy_coupling_real.$(OBJEXT) \
 test_dummy_coupling3_dble.$(OBJEXT) \
 test_dummy_coupling3_real.$(OBJEXT) \
 test_dummy_coupling5_dble_x-test_dummy_coupling5.$(OBJEXT) \
 test_dummy_coupling5_real_x-test_dummy_coupling5.$(OBJEXT) \
 test_dummy_coupling6_dble_x-test_dummy_coupling6.$(OBJEXT) \
 test_dummy_coupling6_real_x-test_dummy_coupling6.$(OBJEXT) \
-test_dummy_coupling_dble_x-test_dummy_coupling.$(OBJEXT) \
-test_dummy_coupling_real_x-test_dummy_coupling.$(OBJEXT) \
 test_dynamic_config.$(OBJEXT) \
 test_init_comm_final.$(OBJEXT) \
 test_init_final.$(OBJEXT) \

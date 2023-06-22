@@ -311,14 +311,14 @@ test_def_datetime.$(OBJEXT) \
 test_def_grid.$(OBJEXT) \
 test_def_mask.$(OBJEXT) \
 test_def_points.$(OBJEXT) \
+test_dummy_coupling_dble.$(OBJEXT) \
+test_dummy_coupling_real.$(OBJEXT) \
 test_dummy_coupling3_dble.$(OBJEXT) \
 test_dummy_coupling3_real.$(OBJEXT) \
 test_dummy_coupling5_dble_x-test_dummy_coupling5.$(OBJEXT) \
 test_dummy_coupling5_real_x-test_dummy_coupling5.$(OBJEXT) \
 test_dummy_coupling6_dble_x-test_dummy_coupling6.$(OBJEXT) \
 test_dummy_coupling6_real_x-test_dummy_coupling6.$(OBJEXT) \
-test_dummy_coupling_dble_x-test_dummy_coupling.$(OBJEXT) \
-test_dummy_coupling_real_x-test_dummy_coupling.$(OBJEXT) \
 test_dynamic_config.$(OBJEXT) \
 test_init_comm_final.$(OBJEXT) \
 test_init_final.$(OBJEXT) \
@@ -388,12 +388,12 @@ test_dummy_coupling5_c_x_SOURCES = test_dummy_coupling5_c.c tests.c test_common.
 test_dummy_coupling6_c_x_SOURCES = test_dummy_coupling6_c.c tests.c test_common.c test_common.h
 
 test_dummy_coupling_dble_x_LDADD = $(FCLDADD)
-test_dummy_coupling_dble_x_SOURCES = test_dummy_coupling.f90
-test_dummy_coupling_dble_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=dp
+test_dummy_coupling_dble_x_SOURCES = test_dummy_coupling_dble.f90
+test_dummy_coupling_dble_x_DEPENDENCIES = test_dummy_coupling.inc
 
 test_dummy_coupling_real_x_LDADD = $(FCLDADD)
-test_dummy_coupling_real_x_SOURCES = test_dummy_coupling.f90
-test_dummy_coupling_real_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=sp
+test_dummy_coupling_real_x_SOURCES = test_dummy_coupling_real.f90
+test_dummy_coupling_real_x_DEPENDENCIES = test_dummy_coupling.inc
 
 test_dummy_coupling3_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
 test_dummy_coupling3_dble_x_SOURCES = test_dummy_coupling3_dble.f90
