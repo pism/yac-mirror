@@ -49,7 +49,11 @@
 ! SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 !
 
-!> \example test_dummy_coupling.f90
+!> \example test_dummy_coupling_dble.f90
+!! This example simulates a whole model setup with three components (ocean,
+!! atmosphere, io). It uses one process for each component.
+
+!> \example test_dummy_coupling_real.f90
 !! This example simulates a whole model setup with three components (ocean,
 !! atmosphere, io). It uses one process for each component.
 
