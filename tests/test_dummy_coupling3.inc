@@ -1,5 +1,5 @@
 !
-! @file test_dummy_coupling3_dble.f90
+! @file test_dummy_coupling3.inc
 !
 ! @copyright Copyright  (C)  2021 DKRZ, MPI-M
 !
@@ -42,6 +42,10 @@
 ! NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 ! SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 !
+
+#ifndef TEST_PRECISION
+#error "TEST_PRECISION is not defined"
+#endif
 
 #define DUMMY_VALUE (-1337.0)
 
