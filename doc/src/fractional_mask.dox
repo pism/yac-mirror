@@ -10,7 +10,68 @@ a time consuming process. Hence, reinitialisation of the coupled after each
 change of a mask is not a viable option, most of the time.
 
 Instead of recomputation of all weights, it is also possible to provide an
-additional mask to the put operation. This mask can be used to adjust the
-weight, which were computed in the initialisation, at each exchange step.
+additional mask to the put operation. This mask can be used at each exchange
+step to adjust the weights, which were computed in the initialisation phase.
 
+\section details_frac_mask Description
+
+When using dynamic fractional masking, the user has to provide masking values
+for all source points in an exchange. The masking values have to be in the
+range from 0.0 to 1.0.
+
+In an exchange all source field values are multiplied by the fractional mask
+values. These values are then used to compute preliminary target field
+values. Afterwards each target field value is divided by the sum of the
+weight, used to compute the respected value, multiplied by the associated
+fractional mask value.
+
+\subsection exampl_frac_mask Example
+
+If \f$F_t\f$ is a target field value, \f$\vec{F_s}\f$ are the
+associated source field values and \f$\vec{w}\f$ the weights, then without
+fractional masking the target field value is computed as follows:
+
+\f[
+  F_t=\vec{F_s}\cdot\vec{w}
+\f]
+
+If \f$\vec{f}\f$ are the associated fractional mask values and \f$F_f\f$
+the user defined fallback value, the with fractional masking YAC will
+compute the target field value as follows:
+
+\f[
+  \begin{split}
+    f'   & = \vec{f}\cdot\vec{w} \\
+    F'_t & = (\vec{F_s}\odot\vec{f})\cdot\vec{w} \\
+    F_t  & = \begin{cases}
+              F'_t / f' & f' \not = 0 \\
+              F_f       & f'      = 0
+            \end{cases}
+  \end{split}
+\f]
+
+\section usage_frac_mask Usage in YAC
+
+In order to use dynamic fractional masking, the user has to provide a
+fallback value when defining the field that is to be used as the source
+for a coupling (see \ref yac_cdef_field_frac,
+\ref yac_cdef_field_mask_frac, \ref yac_fdef_field_frac, and
+\ref yac_fdef_field_mask_frac).
+
+If a field was defined for dynamic fractional masking, the user has to
+provide a mask for all field values in all exchanges, where this field
+is used as a source (see \ref yac_cput_frac, \ref yac_cput_frac_,
+\ref yac_cput_frac_ptr_, \ref yac_cexchange_frac, \ref yac_cexchange_frac_,
+\ref yac_cexchange_frac_ptr_, \ref yac_fput "yac_fput_frac_*",
+and \ref yac_fexchange "yac_fexchange_frac_*").
+
+\section remark_frac_mask Remark
+
+The usage of dynamic fractional masking only makes for interpolation, where
+the weights for each target field value sum up to 1.
+
+\section ack_frac_mask Acknowledgement
+
+The implementation of dynamic fractional masking in YAC is based on the work
+of the same feature in OASIS3-MCT 6.0.
  */
