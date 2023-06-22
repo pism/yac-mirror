@@ -8660,9 +8660,9 @@ ac_fn_c_check_header_compile "$LINENO" "libfyaml.h" "ac_cv_header_libfyaml_h" "/
 "
 if test "x$ac_cv_header_libfyaml_h" = xyes
 then :
-     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for linker flags enabling C function fy_parse_load_document" >&5
-printf %s "checking for linker flags enabling C function fy_parse_load_document... " >&6; }
-   if test ${acx_cv_c_lib_func_fy_parse_load_document+y}
+     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for linker flags enabling C function fy_node_mapping_lookup_scalar0_by_simple_key" >&5
+printf %s "checking for linker flags enabling C function fy_node_mapping_lookup_scalar0_by_simple_key... " >&6; }
+   if test ${acx_cv_c_lib_func_fy_node_mapping_lookup_scalar0_by_simple_key+y}
 then :
   printf %s "(cached) " >&6
 else $as_nop
@@ -8672,11 +8672,11 @@ else $as_nop
 /* Override any GCC internal prototype to avoid an error.
    Use char because int might match the return type of a GCC
    builtin and then its argument prototype would still apply.  */
-char fy_parse_load_document ();
+char fy_node_mapping_lookup_scalar0_by_simple_key ();
 int
 main (void)
 {
-return fy_parse_load_document ();
+return fy_node_mapping_lookup_scalar0_by_simple_key ();
   ;
   return 0;
 }
@@ -8693,11 +8693,11 @@ fi
         LIBS="$acx_libs $acx_save_LIBS"
         if ac_fn_c_try_link "$LINENO"
 then :
-  acx_cv_c_lib_func_fy_parse_load_document=$acx_libs
+  acx_cv_c_lib_func_fy_node_mapping_lookup_scalar0_by_simple_key=$acx_libs
 fi
 rm -f core conftest.err conftest.$ac_objext conftest.beam \
     conftest$ac_exeext
-        if test ${acx_cv_c_lib_func_fy_parse_load_document+y}
+        if test ${acx_cv_c_lib_func_fy_node_mapping_lookup_scalar0_by_simple_key+y}
 then :
   break
 fi
@@ -8706,17 +8706,17 @@ fi
       LIBS=$acx_save_LIBS
 fi
 
-   if test ${acx_cv_c_lib_func_fy_parse_load_document+y}
+   if test ${acx_cv_c_lib_func_fy_node_mapping_lookup_scalar0_by_simple_key+y}
 then :
-  if test -n "$acx_cv_c_lib_func_fy_parse_load_document"
+  if test -n "$acx_cv_c_lib_func_fy_node_mapping_lookup_scalar0_by_simple_key"
 then :
-  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $acx_cv_c_lib_func_fy_parse_load_document" >&5
-printf "%s\n" "$acx_cv_c_lib_func_fy_parse_load_document" >&6; }
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $acx_cv_c_lib_func_fy_node_mapping_lookup_scalar0_by_simple_key" >&5
+printf "%s\n" "$acx_cv_c_lib_func_fy_node_mapping_lookup_scalar0_by_simple_key" >&6; }
 else $as_nop
   { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: none needed" >&5
 printf "%s\n" "none needed" >&6; }
 fi
-      FYAML_CLIBS=$acx_cv_c_lib_func_fy_parse_load_document
+      FYAML_CLIBS=$acx_cv_c_lib_func_fy_node_mapping_lookup_scalar0_by_simple_key
       if test -n "$FYAML_CLIBS"
 then :
   YAC_PKGCONF_CLIBS="$FYAML_CLIBS $YAC_PKGCONF_CLIBS"

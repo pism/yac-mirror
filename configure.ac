@@ -481,9 +481,10 @@ yac_save_CFLAGS=$CFLAGS
 FYAML_CFLAGS=${FYAML_CFLAGS-$acx_c_fyaml_inc_search_args}
 CFLAGS="$FYAML_CFLAGS $CFLAGS"
 AC_CHECK_HEADER([libfyaml.h],
-  [ACX_LANG_LIB_SEARCH([FYAML_CLIBS], [fy_parse_load_document],
+  [ACX_LANG_LIB_SEARCH([FYAML_CLIBS],
+     [fy_node_mapping_lookup_scalar0_by_simple_key],
      [ASX_PREPEND_LDFLAGS([$acx_c_fyaml_lib_search_args], [-lfyaml])],
-     [FYAML_CLIBS=$acx_cv_c_lib_func_fy_parse_load_document
+     [FYAML_CLIBS=$acx_cv_c_lib_func_fy_node_mapping_lookup_scalar0_by_simple_key
       AS_IF([test -n "$FYAML_CLIBS"],
         [YAC_PKGCONF_CLIBS="$FYAML_CLIBS $YAC_PKGCONF_CLIBS"])],
      [AC_MSG_FAILURE([cannot link to libfyaml library])])],
