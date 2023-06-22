@@ -346,14 +346,15 @@ gen_doxy_html:
     - job: gen_cov_data
       artifacts: false
   script:
-  - doxygen doc/Doxyfile 2> >(tee doxy.err)
+    - doxygen --version
+    - doxygen doc/Doxyfile 2> >(tee doxy.err)
   artifacts:
     expire_in: 30min
     paths:
     - doc/html
     - doxy.err
   tags:
-  - doxygen
+    - doxygen
 
 gen_cov_rep_html:
   stage: documentation
@@ -399,9 +400,9 @@ pages:
       when: always
     - when: never
   script:
-  - mv doc/html/ public/
-  - mv coverage/ public/coverage
-  - mv coverage_tests public/coverage_tests
+    - mv doc/html/ public/
+    - mv coverage/ public/coverage
+    - mv coverage_tests public/coverage_tests
   artifacts:
     expire_in: 30min
     paths:
