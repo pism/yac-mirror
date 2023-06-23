@@ -58,14 +58,14 @@
 ! SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 !
 
-#define YAC_FASSERT(exp, msg) \
-  IF (.NOT. exp) call yac_abort_message(msg, __FILE__, __LINE__)
 
 module mo_yac_iso_c_helpers
 
   public :: yac_internal_cptr2char, yac_check_strlength
 
   contains
+
+#define YAC_FASSERT(exp, msg) IF (.NOT. exp) call yac_abort_message(msg, __FILE__, __LINE__)
 
   !> Convertes a C-pointer to a C-string to a Fortran string
   !! @param[in] cptr C-cointer to C-string
