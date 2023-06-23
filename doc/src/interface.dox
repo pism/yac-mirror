@@ -219,6 +219,8 @@
         <li> \ref yac_cdef_mask
         <li> \ref yac_cdef_field
         <li> \ref yac_cdef_field_mask
+        <li> \ref yac_cdef_field_frac
+        <li> \ref yac_cdef_field_mask_frac
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac_fset_core_mask "yac_fset_core_mask (*)"
@@ -227,6 +229,8 @@
         <li> \ref yac_fdef_mask "yac_fdef_mask (*)"
         <li> \ref yac_fdef_field
         <li> \ref yac_fdef_field_mask
+        <li> \ref yac_fdef_field_frac
+        <li> \ref yac_fdef_field_mask_frac
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac.Grid.set_core_mask
@@ -334,6 +338,9 @@
         <li> \ref yac_cput
         <li> \ref yac_cput_ptr_
         <li> \ref yac_cput_
+        <li> \ref yac_cput_frac
+        <li> \ref yac_cput_frac_ptr_
+        <li> \ref yac_cput_frac_
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac_fput "yac_fput (*)"
@@ -357,6 +364,9 @@
         <li> \ref yac_cexchange
         <li> \ref yac_cexchange_
         <li> \ref yac_cexchange_ptr_
+        <li> \ref yac_cexchange_frac
+        <li> \ref yac_cexchange_frac_
+        <li> \ref yac_cexchange_frac_ptr_
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac_fexchange "yac_fexchange (*)"
