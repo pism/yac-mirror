@@ -1813,7 +1813,21 @@ const char* yac_cget_field_timestep ( const char* comp_name, const char* grid_na
 const char* yac_cget_field_timestep_instance ( int yac_instance_id, const char* comp_name,
   const char* grid_name, const char* field_name );
 
-/** query routine to get the collection_size of a field for a given ID
+/** query routine to get the fractional mask fallback value of a field
+
+    @param[in] comp_name
+    @param[in] grid_name
+    @param[in] field_name
+    @return frac_mask_fallback_value
+    @remark if YAC_FRAC_MASK_NO_VALUE is returned, then no
+            fractional mask fallback value is defined for this field
+
+*/
+
+double yac_cget_field_frac_mask_fallback_value(
+  const char* comp_name, const char* grid_name, const char* field_name);
+
+/** query routine to get the collection_size of a field
 
     @param[in] comp_name
     @param[in] grid_name
@@ -1822,10 +1836,26 @@ const char* yac_cget_field_timestep_instance ( int yac_instance_id, const char* 
 
 */
 
-int yac_cget_field_collection_size ( const char* comp_name, const char* grid_name,
+int yac_cget_field_collection_size(
+  const char* comp_name, const char* grid_name, const char* field_name);
+
+/** query routine to get the fractional mask fallback value of a field
+
+    @param[in] yac_instance_id
+    @param[in] comp_name
+    @param[in] grid_name
+    @param[in] field_name
+    @return frac_mask_fallback_value
+    @remark if \ref YAC_FRAC_MASK_NO_VALUE is returned, then no
+            fractional mask fallback value is defined for this field
+
+*/
+
+double yac_cget_field_frac_mask_fallback_value_instance(
+  int yac_instance_id, const char* comp_name, const char* grid_name,
   const char* field_name );
 
-/** query routine to get the collection_size of a field for a given ID
+/** query routine to get the collection_size of a field
 
     @param[in] yac_instance_id
     @param[in] comp_name
@@ -1835,8 +1865,9 @@ int yac_cget_field_collection_size ( const char* comp_name, const char* grid_nam
 
 */
 
-int yac_cget_field_collection_size_instance ( int yac_instance_id,
-  const char* comp_name, const char* grid_name, const char* field_name );
+int yac_cget_field_collection_size_instance(
+  int yac_instance_id, const char* comp_name, const char* grid_name,
+  const char* field_name);
 
 /** query routine to get the role of a field for a given ID
 

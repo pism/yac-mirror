@@ -2415,6 +2415,29 @@ module mo_yac_finterface
 
   ! ---------------------------------------------------------------------
 
+  interface yac_fget_field_frac_mask_fallback_value
+
+     function yac_fget_field_frac_mask_fallback_value ( &
+       comp_name, grid_name, field_name )
+       character(len=*), intent(in) :: comp_name
+       character(len=*), intent(in) :: grid_name
+       character(len=*), intent(in) :: field_name
+       double precision :: yac_fget_field_frac_mask_fallback_value
+     end function yac_fget_field_frac_mask_fallback_value
+
+     function yac_fget_field_frac_mask_fallback_value_instance ( &
+       yac_instance_id, comp_name, grid_name, field_name )
+       integer, intent(in) :: yac_instance_id
+       character(len=*), intent(in) :: comp_name
+       character(len=*), intent(in) :: grid_name
+       character(len=*), intent(in) :: field_name
+       double precision :: yac_fget_field_frac_mask_fallback_value_instance
+     end function yac_fget_field_frac_mask_fallback_value_instance
+
+  end interface yac_fget_field_frac_mask_fallback_value
+
+  ! ---------------------------------------------------------------------
+
   interface yac_fget_field_collection_size
 
      function yac_fget_collection_size_from_field_id ( field_id ) &

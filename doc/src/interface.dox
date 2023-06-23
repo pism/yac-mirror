@@ -493,6 +493,17 @@
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
+        <li> \ref yac_cget_field_frac_mask_fallback_value
+        <li> \ref yac_cget_field_frac_mask_fallback_value_instance
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac_fget_field_frac_mask_fallback_value "yac_fget_field_frac_mask_fallback_value (*)"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac.YAC.get_field_frac_mask_fallback_value
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
         <li> \ref yac_cget_field_collection_size
         <li> \ref yac_cget_field_collection_size_instance
     <td style="vertical-align:top;width:33%">

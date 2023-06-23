@@ -150,6 +150,10 @@ cdef extern from "yac_interface.h":
                                                  const char * field_name )
   int yac_cget_field_role_instance ( int yac_instance_id, const char* comp_name,
                                      const char* grid_name, const char* field_name )
+  double yac_cget_field_frac_mask_fallback_value_instance ( int yac_instance_id,
+                                                            const char* comp_name,
+                                                            const char* grid_name,
+                                                            const char * field_name )
   int yac_cget_field_collection_size_instance ( int yac_instance_id,
                                                         const char* comp_name,
                                                         const char* grid_name,
@@ -581,6 +585,15 @@ class YAC:
                                                        comp_name.encode(),
                                                        grid_name.encode(),
                                                        field_name.encode())
+
+    def get_field_frac_mask_fallback_value(self, comp_name : str, grid_name : str, field_name : str):
+        """
+        @see yac_cget_field_frac_mask_fallback_value
+        """
+        return yac_cget_field_frac_mask_fallback_value_instance(self.instance_id,
+                                                                comp_name.encode(),
+                                                                grid_name.encode(),
+                                                                field_name.encode())
 
     def def_component_metadata(self, comp_name : str, metadata : bytes):
         """
