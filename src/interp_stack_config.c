@@ -459,13 +459,13 @@ static size_t yac_interp_stack_config_get_string_pack_size(
   int strlen_pack_size, string_pack_size;
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &strlen_pack_size), comm);
 
-  if (string != NULL) {
-    yac_mpi_call(
-      MPI_Pack_size(
-        (int)(strlen(string)), MPI_CHAR, comm, &string_pack_size), comm);
-  } else {
-    string_pack_size = 0;
-  }
+  YAC_ASSERT(
+    string != NULL, "ERROR(yac_interp_stack_config_get_string_pack_size): "
+    "string is NULL");
+
+  yac_mpi_call(
+    MPI_Pack_size(
+      (int)(strlen(string)), MPI_CHAR, comm, &string_pack_size), comm);
 
   return (size_t)strlen_pack_size + (size_t)string_pack_size;
 }
