@@ -145,7 +145,7 @@ libyac_a_SOURCES = \
         io_utils.c \
         io_utils.h \
         mergesort.c \
-        mo_yac_finterface.f90 \
+        mo_yac_finterface.F90 \
         proc_sphere_part.c \
         proc_sphere_part.h \
         quicksort.c \

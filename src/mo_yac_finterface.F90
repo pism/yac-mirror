@@ -1,5 +1,5 @@
 !>
-!! @file mo_yac_finterface.f90
+!! @file mo_yac_finterface.F90
 !! @brief Implementation of the YAC Fortran user interface description
 !!
 !! @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
@@ -964,7 +964,7 @@ module mo_yac_finterface
 
      end subroutine yac_fset_core_lmask
 
-  end interface
+  end interface yac_fset_core_mask
 
   !----------------------------------------------------------------------
   !>
