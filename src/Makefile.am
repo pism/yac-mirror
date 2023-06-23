@@ -156,7 +156,7 @@ libyac_a_SOURCES = \
         utils.c \
         utils.h \
         version.h \
-        yac_finterface.f90 \
+        yac_finterface.F90 \
         yac_interface.c \
         yac_interface.h \
         yac_lapack_interface.c \

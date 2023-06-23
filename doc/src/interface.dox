@@ -1,5 +1,5 @@
 /**
- * \page interface The YAC interface (C: yac_interface.h; Fortran: yac_finterface.f90 and mo_yac_finterface.F90; Python: yac.pyx)
+ * \page interface The YAC interface (C: yac_interface.h; Fortran: yac_finterface.F90 and mo_yac_finterface.F90; Python: yac.pyx)
 
    \tableofcontents
 
