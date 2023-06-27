@@ -261,6 +261,52 @@ double *** yac_get_coupling_field_put_op_send_frac_mask_acc(
   return field->exchange_data.put.puts[put_idx].send_frac_mask_acc;
 }
 
+static int check_core_mask(
+  struct coupling_field * field, size_t field_idx) {
+
+  int const * core_mask =
+    yac_basic_grid_get_core_mask(
+      field->grid, field->interp_fields[field_idx].location);
+
+  int flag = 0;
+
+  // if the core mask is defined
+  if (core_mask != NULL) {
+
+    size_t field_size =
+      get_interp_field_size(field->interp_fields[field_idx], field->grid);
+
+    // check if the core mask contains values other than 1
+    for (size_t i = 0; (i < field_size) && !flag; ++i)
+      flag = core_mask[i] != 1;
+  }
+
+  return flag;
+}
+
+static int check_field_mask(
+  struct coupling_field * field, size_t field_idx) {
+
+  int const * field_mask =
+    yac_basic_grid_get_field_mask(
+      field->grid, field->interp_fields[field_idx]);
+
+  int flag = 0;
+
+  // if a field mask is defined
+  if (field_mask != NULL) {
+
+    size_t field_size =
+      get_interp_field_size(field->interp_fields[field_idx], field->grid);
+
+    // check if the core mask contains values other than 1
+    for (size_t i = 0; (i < field_size) && !flag; ++i)
+      flag = field_mask[i] != 1;
+  }
+
+  return flag;
+}
+
 int ** yac_get_coupling_field_put_mask(struct coupling_field * field) {
 
   YAC_ASSERT(
@@ -276,11 +322,7 @@ int ** yac_get_coupling_field_put_mask(struct coupling_field * field) {
   // check whether for this put operation a field or core mask has been defined
   int has_mask = 0;
   for (size_t i = 0; (i < num_interp_fields) && !has_mask; ++i)
-    has_mask =
-      (yac_basic_grid_get_core_mask(
-        field->grid, field->interp_fields[i].location) != NULL) ||
-      (yac_basic_grid_get_field_mask(
-        field->grid, field->interp_fields[i]) != NULL);
+    has_mask = check_core_mask(field, i) || check_field_mask(field, i);
 
   int ** mask = NULL;
 
@@ -321,11 +363,7 @@ int * yac_get_coupling_field_get_mask(struct coupling_field * field) {
     return field->exchange_data.get.mask;
 
   // check whether for this put operation a field or core mask has been defined
-  int has_mask =
-    (yac_basic_grid_get_core_mask(
-      field->grid, field->interp_fields[0].location) != NULL) ||
-    (yac_basic_grid_get_field_mask(
-      field->grid, field->interp_fields[0]) != NULL);
+  int has_mask = check_core_mask(field, 0) || check_field_mask(field, 0);
 
   int * mask = NULL;
 
