@@ -36,7 +36,7 @@ fractional masking the target field value is computed as follows:
 \f]
 
 If \f$\vec{f}\f$ are the associated fractional mask values and \f$F_f\f$
-the user defined fallback value, the with fractional masking YAC will
+the user defined fallback value, then with fractional masking YAC will
 compute the target field value as follows:
 
 \f[
@@ -67,7 +67,7 @@ and \ref mo_yac_finterface::yac_fexchange "yac_fexchange_frac_*").
 
 \section remark_frac_mask Remark
 
-The usage of dynamic fractional masking only makes for interpolation, where
+The usage of dynamic fractional masking only makes sense for interpolation, where
 the weights for each target field value sum up to 1.
 
 \section ack_frac_mask Acknowledgement
