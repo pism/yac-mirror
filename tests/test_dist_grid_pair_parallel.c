@@ -67,6 +67,10 @@ static void check_global_ids(yac_int const * ids, size_t count,
                              int * mask, int global_count,
                              MPI_Comm comm);
 
+static void check_unmasked_global_ids(yac_int const * ids, size_t count,
+                                      int * mask, int global_count,
+                                      int * global_core_mask, MPI_Comm comm);
+
 static void check_dist_owner(
   struct dist_grid_pair * grid_pair, char const * grid_name,
   enum yac_location location, size_t global_size, MPI_Comm comm);
@@ -368,22 +372,48 @@ int main(void) {
                 grid_data->edge_type[j])
               PUT_ERR("error in edge_type");
 
+          // check yac_dist_grid_get_local_unmasked_points
+          {
+            size_t * local_vertex_indices, local_vertex_count;
+            yac_dist_grid_get_local_unmasked_points(
+              yac_dist_grid_pair_get_dist_grid(grid_pair, grid_names[i]),
+              (struct interp_field){.location = CORNER,
+                                    .coordinates_idx = SIZE_MAX,
+                                    .masks_idx = SIZE_MAX},
+              &local_vertex_indices, &local_vertex_count);
+
+            yac_int global_vertex_indices[20];
+
+            for (size_t j = 0; j < local_vertex_count; ++j)
+              global_vertex_indices[j] =
+                grid_data->ids[CORNER][local_vertex_indices[j]];
+
+            check_unmasked_global_ids(
+              global_vertex_indices, local_vertex_count,
+              vertex_mask, ref_num_vertices[i], core_vertex_mask[i],
+              comm);
+
+            free(local_vertex_indices);
+          }
+
           // check yac_dist_grid_global_to_local
           {
             yac_int global_edge_ids[ref_num_edges[i]];
             size_t local_edge_ids[ref_num_edges[i]];
-            for (int j = 0; j < ref_num_edges[i]; ++j) global_edge_ids[j] = j;
+            size_t edge_count = 0;
+            for (int j = 0; j < ref_num_edges[i]; ++j)
+              if (core_edge_mask[i][j])
+                global_edge_ids[edge_count++] = j;
 
             yac_dist_grid_global_to_local(
               yac_dist_grid_pair_get_dist_grid(grid_pair, grid_names[i]), EDGE,
-              global_edge_ids, (size_t)ref_num_edges[i], local_edge_ids);
-
+              global_edge_ids, edge_count, local_edge_ids);
 
             struct const_basic_grid_data * grid_data =
               yac_dist_grid_get_basic_grid_data(
                 yac_dist_grid_pair_get_dist_grid(grid_pair, grid_names[i]));
 
-            for (int j = 0; j < ref_num_edges[i]; ++j) {
+            for (int j = 0; j < edge_count; ++j) {
 
               if (grid_data->ids[EDGE][local_edge_ids[j]] != global_edge_ids[j])
                 PUT_ERR("ERROR in yac_dist_grid_global_to_local");
@@ -693,6 +723,25 @@ static void check_global_ids(yac_int const * ids, size_t count,
       MPI_IN_PLACE, mask, global_count, MPI_INT, MPI_MAX, comm), comm);
 
   for (int i = 0; i < global_count; ++i) if (!mask[i]) PUT_ERR("missing id");
+}
+
+static void check_unmasked_global_ids(yac_int const * ids, size_t count,
+                                      int * mask, int global_count,
+                                      int * global_core_mask, MPI_Comm comm) {
+
+  for (int i = 0; i < global_count; ++i) mask[i] = 0;
+
+  for (size_t i = 0; i < count; ++i) mask[ids[i]] = 1;
+
+  yac_mpi_call(
+    MPI_Allreduce(
+      MPI_IN_PLACE, mask, global_count, MPI_INT, MPI_SUM, comm), comm);
+
+  for (int i = 0; i < global_count; ++i) {
+    if (mask[i] > 1) PUT_ERR("multiple owners");
+    if (mask[i] != global_core_mask[i])
+      PUT_ERR("masked data is owned by a process");
+  }
 }
 
 static void check_dist_owner(

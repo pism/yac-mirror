@@ -192,24 +192,6 @@ static void id2idx(
   free(reorder);
 }
 
-// generates a core mask for vertices, which is 1 for all vertices that
-// belong to the local process according to the distributed grid
-// decomposition
-static int * determine_core_vertex_mask(
-  struct proc_sphere_part_node * proc_sphere_part, int comm_rank,
-  coordinate_pointer vertex_coordinates, size_t count) {
-
-  int * core_mask = xcalloc(count, sizeof(*core_mask));
-
-  yac_proc_sphere_part_do_point_search(
-    proc_sphere_part, vertex_coordinates, count, core_mask);
-
-  for (size_t i = 0; i < count; ++i)
-    core_mask[i] = core_mask[i] == comm_rank;
-
-  return core_mask;
-}
-
 // returns the index of the cell vertex with the lowest global id
 static size_t get_cell_reference_vertex(
   struct dist_grid * dist_grid, size_t cell_idx) {
@@ -233,14 +215,13 @@ static size_t get_cell_reference_vertex(
   return min_idx;
 }
 
-// determines the core mask for the cells in the distributed grid
-// the core mask value is equal to that of the core mask value of the
-// cell vertex with the lowest global id
+// generate cell core mask (true for all cells belonging to the local part of
+// the distributed directory and the have a valid original owner)
 static int * determine_cell_core_mask(
-  int const * vertex_core_mask, struct dist_grid * dist_grid, int is_root) {
+  struct dist_grid * dist_grid, int is_root, int * vertex_owner_mask) {
 
   size_t num_cells = dist_grid->count[CELL];
-  int * core_cell_mask = xmalloc(num_cells * sizeof(core_cell_mask));
+  int * core_cell_mask = xmalloc(num_cells * sizeof(*core_cell_mask));
 
   //-------------------------
   // determine cell core mask
@@ -248,7 +229,8 @@ static int * determine_cell_core_mask(
   for (size_t i = 0; i < num_cells; ++i) {
     size_t ref_vertex = get_cell_reference_vertex(dist_grid, i);
     core_cell_mask[i] =
-      (ref_vertex != SIZE_MAX)?(vertex_core_mask[ref_vertex]):is_root;
+      (dist_grid->owners[CELL][i].count > 0) &&
+      ((ref_vertex != SIZE_MAX)?(vertex_owner_mask[ref_vertex]):is_root);
   }
   return core_cell_mask;
 }
@@ -264,22 +246,53 @@ static inline size_t get_edge_reference_vertex(
           (vertex_ids[edge_vertices[0]] > vertex_ids[edge_vertices[1]])?1:0];
 }
 
-// determines the core mask for the edges in the distributed grid
-// the core mask value is equal to that of the core mask value of the
-// edge vertex with the lowest global id
+// generate edge core mask (true for all edge belonging to the local part of
+// the distributed directory and the have a valid original owner)
 static int * determine_edge_core_mask(
-  int const * vertex_core_mask, struct dist_grid * dist_grid) {
+  struct dist_grid * dist_grid, int * vertex_owner_mask) {
 
   size_t num_edges = dist_grid->count[EDGE];
-  int * core_edge_mask = xmalloc(num_edges * sizeof(core_edge_mask));
+  int * core_edge_mask = xmalloc(num_edges * sizeof(*core_edge_mask));
 
   //-------------------------
   // determine edge core mask
   //-------------------------
   for (size_t i = 0; i < num_edges; ++i)
     core_edge_mask[i] =
-      vertex_core_mask[get_edge_reference_vertex(dist_grid, i)];
+      (dist_grid->owners[EDGE][i].count > 0) &&
+      vertex_owner_mask[get_edge_reference_vertex(dist_grid, i)];
   return core_edge_mask;
+}
+
+// generate core masks for cells, vertices and edges
+static void generate_core_masks(
+  struct dist_grid * dist_grid,
+  struct proc_sphere_part_node * proc_sphere_part, int comm_rank) {
+
+  // determine distributed owner for vertices in the local part of the
+  // distributed grid
+  int * vertex_owner_mask =
+    xmalloc(dist_grid->count[CORNER] * sizeof(*vertex_owner_mask));
+  yac_proc_sphere_part_do_point_search(
+    proc_sphere_part, dist_grid->vertex_coordinates,
+    dist_grid->count[CORNER], vertex_owner_mask);
+  for (size_t i = 0; i < dist_grid->count[CORNER]; ++i)
+    vertex_owner_mask[i] = vertex_owner_mask[i] == comm_rank;
+
+  // generate core mask for cells
+  dist_grid->core_mask[CELL] =
+    determine_cell_core_mask(dist_grid, comm_rank == 0, vertex_owner_mask);
+
+  // generate core mask for edges
+  dist_grid->core_mask[EDGE] =
+    determine_edge_core_mask(dist_grid, vertex_owner_mask);
+
+  // generate vertex core mask (true for vertices belonging to the local
+  //                            process and have an original owner)
+  for (size_t i = 0; i < dist_grid->count[CORNER]; ++i)
+    vertex_owner_mask[i] =
+      vertex_owner_mask[i] && (dist_grid->owners[CORNER][i].count > 0);
+  dist_grid->core_mask[CORNER] = vertex_owner_mask;
 }
 
 static MPI_Datatype yac_get_single_remote_point_mpi_datatype(MPI_Comm comm) {
@@ -2581,6 +2594,7 @@ static struct dist_grid generate_dist_grid(
 
   yac_mpi_call(MPI_Type_free(&dt_coord), comm);
 
+
   struct dist_grid dist_grid =
     {.comm = comm,
      .vertex_coordinates = vertex_coordinates,
@@ -2603,20 +2617,14 @@ static struct dist_grid generate_dist_grid(
                       &(dist_grid.sorted_reorder_idx[CORNER]));
   generate_sorted_ids(edge_ids, num_edges, &(dist_grid.sorted_ids[EDGE]),
                       &(dist_grid.sorted_reorder_idx[EDGE]));
-  dist_grid.core_mask[CORNER] =
-    determine_core_vertex_mask(
-      proc_sphere_part, comm_rank, vertex_coordinates, num_vertices);
-  dist_grid.core_mask[CELL] =
-    determine_cell_core_mask(
-      dist_grid.core_mask[CORNER], &dist_grid, comm_rank == 0);
-  dist_grid.core_mask[EDGE] =
-    determine_edge_core_mask(dist_grid.core_mask[CORNER], &dist_grid);
   dist_grid.field_data.cell = cell_field_data;
   dist_grid.field_data.vertex = vertex_field_data;
   dist_grid.field_data.edge = edge_field_data;
 
   generate_dist_grid_remote_point_infos(
     &dist_grid, proc_sphere_part, dist_owner);
+
+  generate_core_masks(&dist_grid, proc_sphere_part, comm_rank);
 
   for (int i = 0; i < 3; ++i) {
     free(dist_owner[i]->data);
@@ -5951,10 +5959,12 @@ void yac_dist_grid_global_to_local(
     while ((j < recv_core_count) &&
            (recv_core_points[j].global_id < curr_global_id)) ++j;
 
-    YAC_ASSERT(
+    YAC_ASSERT_F(
       (j < recv_core_count) &&
       (recv_core_points[j].global_id == curr_global_id),
-      "ERROR(yac_dist_grid_global_to_local): no matching core point found")
+      "ERROR(yac_dist_grid_global_to_local): "
+      "no matching core point found for global id %zu",
+      (size_t)curr_global_id)
 
     send_point_info[reorder_idx[i]] = recv_core_points[j];
   }
