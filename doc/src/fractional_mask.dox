@@ -22,7 +22,7 @@ range from 0.0 to 1.0.
 In an exchange all source field values are multiplied by the fractional mask
 values. These values are then used to compute preliminary target field
 values. Afterwards each target field value is divided by the sum of the
-weight, used to compute the respected value, multiplied by the associated
+weights, used to compute the respected value, multiplied by the associated
 fractional mask value.
 
 \subsection exampl_frac_mask Example
