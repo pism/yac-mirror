@@ -6,7 +6,7 @@
 During the run of a coupled setup it can happen that field masks are changing
 (for example due to rising or falling sea levels). Unfortunatly, weights are
 only computed in the initialisation phase of the coupler. In addition, this is
-a time consuming process. Hence, reinitialisation of the coupled after each
+a time consuming process. Hence, reinitialisation of the coupler after each
 change of a mask is not a viable option, most of the time.
 
 Instead of recomputation of all weights, it is also possible to provide an
