@@ -44,6 +44,9 @@
  */
 #include <mpi.h>
 
+// if this is included in the wrong order SNAN is not defined
+#include "feenableexcept.h"
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -51,7 +54,6 @@
 #include "tests.h"
 #include "test_common.h"
 #include "yac_interface.h"
-#include "feenableexcept.h"
 
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
