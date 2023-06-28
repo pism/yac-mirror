@@ -72,6 +72,7 @@ PROGRAM main
   REAL(wp), PARAMETER :: YAC_RAD = 0.017453292519943295769_wp
   INTEGER :: rank, ierror
 
+  INTEGER :: with_field_mask
   INTEGER :: group_comms(1)
   CHARACTER(len=YAC_MAX_CHARLEN) :: group_names(1)
 
@@ -83,19 +84,23 @@ PROGRAM main
 
   CALL MPI_Comm_rank(MPI_COMM_WORLD, rank, ierror)
 
-  SELECT CASE (rank)
-    CASE (0)
-      group_names(1) = 'yac'
-      CALL yac_fmpi_handshake(MPI_COMM_WORLD, group_names, group_comms)
-      CALL yac_finit_comm_dummy(group_comms(1))
-      CALL MPI_Comm_free(group_comms(1), ierror)
-    CASE (1)
-      CALL run_comp_a()
-    CASE (2)
-      CALL run_comp_b()
-    CASE DEFAULT
-      CALL test(.FALSE.)
-  END SELECT
+  DO with_field_mask = 1, 2
+
+    SELECT CASE (rank)
+      CASE (0)
+        group_names(1) = 'yac'
+        CALL yac_fmpi_handshake(MPI_COMM_WORLD, group_names, group_comms)
+        CALL yac_finit_comm_dummy(group_comms(1))
+        CALL MPI_Comm_free(group_comms(1), ierror)
+      CASE (1)
+        CALL run_comp_a(with_field_mask)
+      CASE (2)
+        CALL run_comp_b(with_field_mask)
+      CASE DEFAULT
+        CALL test(.FALSE.)
+    END SELECT
+
+  END DO
 
   CALL xt_finalize()
   CALL MPI_Finalize(ierror)
@@ -126,11 +131,13 @@ CONTAINS
 
   END SUBROUTINE
 
-  SUBROUTINE run_comp_a()
+  SUBROUTINE run_comp_a(with_field_mask)
 
     USE, INTRINSIC :: ieee_arithmetic, ONLY : ieee_value, ieee_positive_inf
 
     IMPLICIT NONE
+
+    INTEGER, INTENT(IN) :: with_field_mask
 
     INTEGER :: comp_id, grid_id, cell_point_id, vertex_point_id, &
                cell_mask_id, vertex_mask_id, field_id, multi_field_id
@@ -207,18 +214,30 @@ CONTAINS
 
     ! masks
     CALL yac_fdef_mask( &
-      grid_id, nbr_cells, YAC_LOCATION_CELL, (/.TRUE.,.TRUE./), cell_mask_id)
+      grid_id, nbr_cells, YAC_LOCATION_CELL, (/.TRUE.,.FALSE./), cell_mask_id)
     CALL yac_fdef_mask( &
       grid_id, nbr_vertices, YAC_LOCATION_CORNER, (/1,1,1,1/), vertex_mask_id)
 
     ! define field
-    CALL yac_fdef_field_frac( &
-      'A_to_B_src', comp_id, (/cell_point_id/), 1, frac_mask_fallback_value, &
-      collection_size, "1", YAC_TIME_UNIT_SECOND, field_id)
-    CALL yac_fdef_field_mask_frac( &
-      'A_to_B_multi', comp_id, (/cell_point_id, vertex_point_id/), &
-      (/cell_mask_id, vertex_mask_id/), 2, frac_mask_fallback_value_multi, &
-      collection_size, "1", YAC_TIME_UNIT_SECOND, multi_field_id)
+    IF (with_field_mask == 1) THEN
+      CALL yac_fdef_field_frac( &
+        'A_to_B_src', comp_id, (/cell_point_id/), 1, &
+        frac_mask_fallback_value, collection_size, "1", &
+        YAC_TIME_UNIT_SECOND, field_id)
+      CALL yac_fdef_field_frac( &
+        'A_to_B_multi', comp_id, (/cell_point_id, vertex_point_id/), 2, &
+        frac_mask_fallback_value_multi, collection_size, "1", &
+        YAC_TIME_UNIT_SECOND, multi_field_id)
+    ELSE
+      CALL yac_fdef_field_mask_frac( &
+        'A_to_B_src', comp_id, (/cell_point_id/), (/cell_mask_id/), 1, &
+        frac_mask_fallback_value, collection_size, "1", &
+        YAC_TIME_UNIT_SECOND, field_id)
+      CALL yac_fdef_field_mask_frac( &
+        'A_to_B_multi', comp_id, (/cell_point_id, vertex_point_id/), &
+        (/cell_mask_id, vertex_mask_id/), 2, frac_mask_fallback_value_multi, &
+        collection_size, "1", YAC_TIME_UNIT_SECOND, multi_field_id)
+    END IF
 
     ! generate coupling
     CALL yac_fenddef()
@@ -246,11 +265,13 @@ CONTAINS
 
   END SUBROUTINE run_comp_a
 
-  SUBROUTINE run_comp_b()
+  SUBROUTINE run_comp_b(with_field_mask)
 
     USE, INTRINSIC :: ieee_arithmetic
 
     IMPLICIT NONE
+
+    INTEGER, INTENT(IN) :: with_field_mask
 
     INTEGER :: default_instance_id, comp_id, grid_id_B, point_id_B, &
                field_id, multi_field_id
@@ -443,7 +464,11 @@ CONTAINS
         RESHAPE((/1.0_wp, 0.0_wp/), (/nbr_hor_points, collection_size/)), &
         recv_field_C, send_info, recv_info, ierror)
 
-      CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/4.0_wp, 4.0_wp, 4.0_wp, 4.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
+      IF (with_field_mask == 1) THEN
+        CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/4.0_wp, 4.0_wp, 4.0_wp, 4.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
+      ELSE
+        CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/3.0_wp, 3.0_wp, 3.0_wp, 3.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
+      END IF
 
       CALL yac_fcleanup(internal_instance_id)
 
