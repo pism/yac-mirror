@@ -427,29 +427,39 @@ static void run_comp_b(int with_field_mask) {
     int ierror;
     yac_cenddef_instance(internal_instance_id);
 
-    // move data from grid B to grid C
-    int send_info, recv_info;
-    int collection_size = 1;
-    double * send_field_[1] = {&recv_field_data[0]};
-    double ** send_field[1] = {&send_field_[0]};
-    double send_frac_mask_data[2] = {1.0, 0.0};
-    double * send_frac_mask_[1] = {send_frac_mask_data};
-    double ** send_frac_mask[1] = {&send_frac_mask_[0]};
-    double recv_field_data_C[6] = {-1.0, -1.0, -1.0, -1.0, -1.0, -1.0};
-    double * recv_field[1] = {&recv_field_data_C[0]};
-    yac_cexchange_frac(
-      field_id_src, field_id_tgt, collection_size,
-      send_field, send_frac_mask, recv_field,
-      &send_info, &recv_info, &ierror);
+    for (int exchange_type = 0; exchange_type < 2; ++exchange_type) {
 
-    double ref_recv_field_data_C[2][6] =
-      {{4.0, 4.0, 4.0, 4.0,
-        frac_mask_fallback_value, frac_mask_fallback_value},
-       {3.0, 3.0, 3.0, 3.0,
-        frac_mask_fallback_value, frac_mask_fallback_value}};
-    for (int i = 0; i < 6; ++i)
-      if (recv_field_data_C[i] != ref_recv_field_data_C[with_field_mask][i])
-        PUT_ERR("data missmatch");
+      // move data from grid B to grid C
+      int send_info, recv_info;
+      int collection_size = 1;
+      double * send_field_[1] = {&recv_field_data[0]};
+      double ** send_field[1] = {&send_field_[0]};
+      double send_frac_mask_data[2] = {1.0, 0.0};
+      double * send_frac_mask_[1] = {send_frac_mask_data};
+      double ** send_frac_mask[1] = {&send_frac_mask_[0]};
+      double recv_field_data_C[6] = {-1.0, -1.0, -1.0, -1.0, -1.0, -1.0};
+      double * recv_field[1] = {&recv_field_data_C[0]};
+
+      if (exchange_type)
+        yac_cexchange_frac(
+          field_id_src, field_id_tgt, collection_size,
+          send_field, send_frac_mask, recv_field,
+          &send_info, &recv_info, &ierror);
+      else
+        yac_cexchange_frac_ptr_(
+          field_id_src, field_id_tgt, collection_size,
+          send_field_, send_frac_mask_, recv_field,
+          &send_info, &recv_info, &ierror);
+
+      double ref_recv_field_data_C[2][6] =
+        {{4.0, 4.0, 4.0, 4.0,
+          frac_mask_fallback_value, frac_mask_fallback_value},
+        {3.0, 3.0, 3.0, 3.0,
+          frac_mask_fallback_value, frac_mask_fallback_value}};
+      for (int i = 0; i < 6; ++i)
+        if (recv_field_data_C[i] != ref_recv_field_data_C[with_field_mask][i])
+          PUT_ERR("data missmatch");
+    }
 
     yac_ccleanup_instance(internal_instance_id);
 

@@ -311,11 +311,16 @@ CONTAINS
     DOUBLE PRECISION :: frac_mask_fallback_value
     INTEGER, PARAMETER :: collection_size = 1
     REAL(wp), DIMENSION(nbr_hor_points,collection_size), TARGET :: recv_field_B
+    REAL(wp), DIMENSION(nbr_hor_points,collection_size), TARGET :: frac_mask
+    REAL(wp), DIMENSION(6,collection_size), TARGET :: recv_field_C
     INTEGER :: info
 
-    REAL(wp), DIMENSION(6,collection_size) :: recv_field_C
     INTEGER :: send_info, recv_info
+
+    TYPE(YAC_PTR_TYPE) :: send_field_ptr(1, collection_size)
+    TYPE(YAC_PTR_TYPE) :: frac_mask_ptr(1, collection_size)
     TYPE(YAC_PTR_TYPE) :: recv_field_ptr(collection_size)
+    INTEGER :: exchange_type
 
     frac_mask_fallback_value = &
       ieee_value(frac_mask_fallback_value, ieee_positive_inf)
@@ -459,20 +464,49 @@ CONTAINS
       ! generate internal coupling
       CALL yac_fenddef(internal_instance_id)
 
-      ! move data from grid B to grid C
-      recv_field_C = DUMMY_VALUE
-      CALL yac_fexchange( &
-        field_id_src, field_id_tgt, nbr_hor_points, 6, collection_size,&
-        RESHAPE( &
-          recv_field_B, (/nbr_hor_points, collection_size/)), &
-        RESHAPE((/1.0_wp, 0.0_wp/), (/nbr_hor_points, collection_size/)), &
-        recv_field_C, send_info, recv_info, ierror)
+      frac_mask = &
+        RESHAPE((/1.0_wp, 0.0_wp/), (/nbr_hor_points, collection_size/))
 
-      IF (with_field_mask == 1) THEN
-        CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/4.0_wp, 4.0_wp, 4.0_wp, 4.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
-      ELSE
-        CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/3.0_wp, 3.0_wp, 3.0_wp, 3.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
-      END IF
+      DO exchange_type = 1, 2
+
+        recv_field_C = DUMMY_VALUE
+
+        IF (exchange_type == 1) THEN
+
+          ! move data from grid B to grid C
+          recv_field_C = DUMMY_VALUE
+          CALL yac_fexchange( &
+            field_id_src, field_id_tgt, nbr_hor_points, 6, collection_size,&
+            RESHAPE(recv_field_B, (/nbr_hor_points, collection_size/)), &
+            frac_mask, recv_field_C, send_info, recv_info, ierror)
+
+          IF (with_field_mask == 1) THEN
+            CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/4.0_wp, 4.0_wp, 4.0_wp, 4.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
+          ELSE
+            CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/3.0_wp, 3.0_wp, 3.0_wp, 3.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
+          END IF
+
+        ELSE
+
+          send_field_ptr(1,1)%p => recv_field_B(:,1)
+          frac_mask_ptr(1,1)%p => frac_mask(:,1)
+          recv_field_ptr(1)%p => recv_field_C(:,1)
+
+          ! move data from grid B to grid C
+          CALL yac_fexchange( &
+            field_id_src, field_id_tgt, 1, collection_size, &
+            send_field_ptr, frac_mask_ptr, recv_field_ptr, &
+            send_info, recv_info, ierror)
+
+          IF (with_field_mask == 1) THEN
+            CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/4.0_wp, 4.0_wp, 4.0_wp, 4.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
+          ELSE
+            CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/3.0_wp, 3.0_wp, 3.0_wp, 3.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
+          END IF
+
+        END IF
+
+      END DO
 
       CALL yac_fcleanup(internal_instance_id)
 

@@ -4770,6 +4770,9 @@ subroutine yac_fexchange_frac_dble_ptr ( send_field_id,      &
   call yac_fcheck_field_dimensions(                     &
     send_field_id, collection_size, send_nbr_pointsets, &
     (/(SIZE(send_field(i,1)%p),i=1,send_nbr_pointsets)/) )
+  call yac_fcheck_field_dimensions(                     &
+    send_field_id, collection_size, send_nbr_pointsets, &
+    (/(SIZE(send_frac_mask(i,1)%p),i=1,send_nbr_pointsets)/) )
   call yac_fcheck_field_dimensions( &
     recv_field_id, collection_size, 1, (/SIZE(recv_field(1)%p)/) )
 
@@ -4779,6 +4782,7 @@ subroutine yac_fexchange_frac_dble_ptr ( send_field_id,      &
       YAC_FASSERT( \
         is_contiguous(send_field(j, i)%p), \
         "ERROR(yac_fexchange_frac_dble_ptr): send_field is not contiguous")
+      send_frac_mask_(j, i) = c_loc(send_frac_mask(j, i)%p(1))
       YAC_FASSERT( \
         is_contiguous(send_frac_mask(j, i)%p), \
         "ERROR(yac_fexchange_frac_dble_ptr): send_frac_mask is not contiguous")
