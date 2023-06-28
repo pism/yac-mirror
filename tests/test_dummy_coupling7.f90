@@ -242,6 +242,8 @@ CONTAINS
     ! generate coupling
     CALL yac_fenddef()
 
+    CALL test(yac_fget_field_frac_mask_fallback_value("comp_A", "grid_A", "A_to_B_multi") == frac_mask_fallback_value_multi)
+
     ! move data from comp_A to comp_B
     cell_data = (/3.0, 4.0/)
     vertex_data = (/3.0, 4.0, 5.0, 6.0/)
@@ -386,6 +388,8 @@ CONTAINS
 
     ! generate coupling
     CALL yac_fenddef(default_instance_id)
+
+    CALL test(yac_fget_field_frac_mask_fallback_value(default_instance_id, "comp_A", "grid_A", "A_to_B_multi") == frac_mask_fallback_value)
 
     ! move data from comp_A to comp_B
     recv_field_B = DUMMY_VALUE

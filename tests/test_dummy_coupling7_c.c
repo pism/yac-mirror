@@ -202,6 +202,10 @@ static void run_comp_a(int with_field_mask) {
   int ierror;
   yac_cenddef();
 
+  if (yac_cget_field_frac_mask_fallback_value(
+        "comp_A", "grid_A", "A_to_B_multi") != frac_mask_fallback_value_multi)
+    PUT_ERR("ERROR in yac_cget_field_frac_mask_fallback_value");
+
   // move data from comp_A to comp_B
   {
     double send_field_data[2] = {3.0, 4.0};
@@ -236,6 +240,8 @@ static void run_comp_a(int with_field_mask) {
 }
 
 static void run_comp_b(int with_field_mask) {
+
+  double frac_mask_fallback_value = strtod("inf", NULL);
 
   // initialise YAC default instance
   int default_instance_id;
@@ -332,6 +338,11 @@ static void run_comp_b(int with_field_mask) {
   int ierror;
   yac_cenddef_instance(default_instance_id);
 
+  if (yac_cget_field_frac_mask_fallback_value_instance(
+        default_instance_id, "comp_A", "grid_A", "A_to_B_multi") !=
+      frac_mask_fallback_value)
+    PUT_ERR("ERROR in yac_cget_field_frac_mask_fallback_value_instance");
+
   // get data from comp_A
   double recv_field_data[2] = {-1.0, -1.0};
   double * recv_field[1] = {&recv_field_data[0]};
@@ -390,7 +401,6 @@ static void run_comp_b(int with_field_mask) {
 
     // define field
     int field_id_src, field_id_tgt;
-    double frac_mask_fallback_value = strtod("inf", NULL);
     yac_cdef_field_frac(
       "B_to_C", internal_comp_id, &point_id_B, 1, frac_mask_fallback_value,
       1, "1", YAC_TIME_UNIT_SECOND, &field_id_src);
