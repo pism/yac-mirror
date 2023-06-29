@@ -346,8 +346,8 @@ CONTAINS
     INTEGER, PARAMETER :: collection_size = 1
     REAL(wp), DIMENSION(nbr_hor_points,collection_size), TARGET :: recv_field_B
     REAL(wp), DIMENSION(nbr_hor_points,collection_size), TARGET :: frac_mask
-    REAL(wp), DIMENSION(nbr_hor_points,collection_size) :: dummy_field
-    REAL(wp), DIMENSION(nbr_hor_points,collection_size) :: dummy_frac_mask
+    REAL(wp), DIMENSION(nbr_hor_points,collection_size), TARGET :: dummy_field
+    REAL(wp), DIMENSION(nbr_hor_points,collection_size), TARGET :: dummy_frac_mask
     REAL(wp), DIMENSION(6,collection_size), TARGET :: recv_field_C
     INTEGER :: info
 
@@ -356,6 +356,8 @@ CONTAINS
     TYPE(YAC_PTR_TYPE) :: send_field_ptr(1, collection_size)
     TYPE(YAC_PTR_TYPE) :: frac_mask_ptr(1, collection_size)
     TYPE(YAC_PTR_TYPE) :: recv_field_ptr(collection_size)
+    TYPE(YAC_PTR_TYPE) :: dummy_field_ptr(1, collection_size)
+    TYPE(YAC_PTR_TYPE) :: dummy_frac_mask_ptr(1, collection_size)
 
     frac_mask_fallback_value = &
       ieee_value(frac_mask_fallback_value, ieee_positive_inf)
@@ -469,6 +471,15 @@ CONTAINS
     CALL yac_fput(                                     &
       dummy_field_id, nbr_hor_points, collection_size, &
       dummy_field, dummy_frac_mask, info, ierror)
+    dummy_field_ptr(1,1)%p => dummy_field(:,1)
+    dummy_frac_mask_ptr(1,1)%p => dummy_frac_mask(:,1)
+    CALL yac_fput(                        &
+      dummy_field_id, 1, collection_size, &
+      dummy_field_ptr,  info, ierror)
+    CALL yac_fput(                          &
+      dummy_field_id, 1, collection_size,   &
+      dummy_field_ptr, dummy_frac_mask_ptr, &
+      info, ierror)
 
     !-----------------------------------------------------
     ! run internal instance
