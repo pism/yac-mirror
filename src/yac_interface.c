@@ -783,6 +783,29 @@ static int user_input_data_add_points(
 
 /* ---------------------------------------------------------------------- */
 
+static void check_x_vertices(
+  double const * x_vertices, size_t count, char const * routine_name) {
+
+  for (size_t i = 0; i < count; ++i)
+    YAC_ASSERT_F(
+      (x_vertices[i] >= -720.0) && (x_vertices[i] <= 720.0),
+      "ERROR(%s): x_vertices[%zu] = %lf outside of valid range [-720;720]",
+      routine_name, i, x_vertices[i]);
+}
+
+static void check_y_vertices(
+  double const * y_vertices, size_t count, char const * routine_name) {
+
+  for (size_t i = 0; i < count; ++i)
+    YAC_ASSERT_F(
+      (y_vertices[i] >= -90.00001) && (y_vertices[i] <= 90.00001),
+      "ERROR(%s): y_vertices[%zu] = %lf "
+      "outside of valid range [90.00001;90.00001]",
+      routine_name, i, y_vertices[i]);
+}
+
+/* ---------------------------------------------------------------------- */
+
 void yac_cdef_points_reg2d ( int const grid_id,
                              int const *nbr_points,
                              int const located,
@@ -797,6 +820,11 @@ void yac_cdef_points_reg2d ( int const grid_id,
   YAC_ASSERT(
     ((size_t)nbr_points[0] * (size_t)nbr_points[1]) == num_points,
     "ERROR(yac_cdef_points_reg2d): nbr_points does not match with grid")
+
+  check_x_vertices(
+    x_points, (size_t)(nbr_points[0]), "yac_cdef_points_reg2d");
+  check_y_vertices(
+    y_points, (size_t)(nbr_points[1]), "yac_cdef_points_reg2d");
 
   coordinate_pointer coordinates =
     xmalloc(num_points * sizeof(*coordinates));
@@ -824,6 +852,11 @@ void yac_cdef_points_curve2d ( int const grid_id,
     ((size_t)nbr_points[0] * (size_t)nbr_points[1]) == num_points,
     "ERROR(yac_cdef_points_curve2d): nbr_points does not match with grid")
 
+  check_x_vertices(
+    x_points, (size_t)(nbr_points[0]), "yac_cdef_points_curve2d");
+  check_y_vertices(
+    y_points, (size_t)(nbr_points[1]), "yac_cdef_points_curve2d");
+
   coordinate_pointer coordinates =
     xmalloc(num_points * sizeof(*coordinates));
   for (int i = 0, k = 0; i < nbr_points[1]; ++i)
@@ -848,6 +881,9 @@ void yac_cdef_points_unstruct ( int const grid_id,
   YAC_ASSERT(
     (size_t)nbr_points == yac_basic_grid_get_data_size(grid, location),
     "ERROR(yac_cdef_points_unstruct): nbr_points does not match with grid")
+
+  check_x_vertices(x_points, (size_t)nbr_points, "yac_cdef_points_unstruct");
+  check_y_vertices(y_points, (size_t)nbr_points, "yac_cdef_points_unstruct");
 
   coordinate_pointer coordinates =
     xmalloc((size_t)nbr_points * sizeof(*coordinates));
@@ -2711,6 +2747,9 @@ void yac_cdef_grid_reg2d(
   size_t nbr_vertices_size_t[2] =
     {(size_t)nbr_vertices[0], (size_t)nbr_vertices[1]};
 
+  check_x_vertices(x_vertices, nbr_vertices[0], "yac_cdef_grid_reg2d");
+  check_y_vertices(y_vertices, nbr_vertices[1], "yac_cdef_grid_reg2d");
+
   *grid_id =
     yac_add_grid(
       grid_name, yac_generate_basic_grid_data_reg_2d(
@@ -2726,6 +2765,9 @@ void yac_cdef_grid_curve2d(
   size_t nbr_vertices_size_t[2] =
     {(size_t)nbr_vertices[0], (size_t)nbr_vertices[1]};
 
+  check_x_vertices(x_vertices, nbr_vertices[0], "yac_cdef_grid_curve2d");
+  check_y_vertices(y_vertices, nbr_vertices[1], "yac_cdef_grid_curve2d");
+
   *grid_id =
     yac_add_grid(
       grid_name, yac_generate_basic_grid_data_curve_2d(
@@ -2738,6 +2780,9 @@ void yac_cdef_grid_unstruct(
   const char * grid_name, int nbr_vertices,
   int nbr_cells, int *num_vertices_per_cell, double *x_vertices,
   double *y_vertices, int *cell_to_vertex, int *grid_id) {
+
+  check_x_vertices(x_vertices, nbr_vertices, "yac_cdef_grid_unstruct");
+  check_y_vertices(y_vertices, nbr_vertices, "yac_cdef_grid_unstruct");
 
   *grid_id =
     yac_add_grid(
@@ -2753,6 +2798,9 @@ void yac_cdef_grid_unstruct_ll(
   const char * grid_name, int nbr_vertices,
   int nbr_cells, int *num_vertices_per_cell, double *x_vertices,
   double *y_vertices, int *cell_to_vertex, int *grid_id) {
+
+  check_x_vertices(x_vertices, nbr_vertices, "yac_cdef_grid_unstruct_ll");
+  check_y_vertices(y_vertices, nbr_vertices, "yac_cdef_grid_unstruct_ll");
 
   *grid_id =
     yac_add_grid(
