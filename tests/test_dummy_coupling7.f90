@@ -266,6 +266,9 @@ CONTAINS
         RESHAPE(                                                                &
           cell_frac_mask_data,                                                  &
           (/nbr_hor_points, nbr_pointsets, collection_size/)), info, ierror)
+      CALL yac_fget(                                                      &
+        dummy_field_id, nbr_hor_points, collection_size, dummy_cell_data, &
+        info, ierror)
     ELSE
       CALL yac_fexchange(                                                        &
         field_id, dummy_field_id, nbr_hor_points, nbr_pointsets, nbr_hor_points, &
@@ -433,6 +436,10 @@ CONTAINS
         RESHAPE(recv_field_B, (/nbr_hor_points, 1, collection_size/)), &
         recv_field_B, send_info, recv_info, ierror)
     ELSE
+      CALL yac_fput(                                                   &
+        dummy_field_id, nbr_hor_points, 1, collection_size,            &
+        RESHAPE(recv_field_B, (/nbr_hor_points, 1, collection_size/)), &
+        info, ierror)
       CALL yac_fget( &
         field_id, nbr_hor_points, collection_size, recv_field_B, info, ierror)
     END IF

@@ -223,6 +223,7 @@ static void run_comp_a(int with_field_mask, int exchange_type) {
     if (exchange_type) {
       yac_cput_frac(
         field_id, collection_size, send_field, send_frac_mask, &info, &ierror);
+      yac_cget(dummy_field_id, collection_size, NULL, &info, &ierror);
     } else {
       yac_cexchange_frac(
         field_id, dummy_field_id, collection_size,
@@ -365,6 +366,8 @@ static void run_comp_b(int with_field_mask, int exchange_type) {
   if ((recv_field_data[0] != -2.0) || (recv_field_data[1] != -2.0))
     PUT_ERR("ERROR: wrong results from multi field exchange");
   if (exchange_type) {
+    yac_cput(
+      dummy_field_id, collection_size, NULL, &info, &ierror);
     yac_cexchange(
       dummy_field_id, field_id, collection_size, NULL, recv_field,
       &info, &info, &ierror);
