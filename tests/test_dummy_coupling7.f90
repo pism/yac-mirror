@@ -84,7 +84,7 @@ PROGRAM main
 
   CALL MPI_Comm_rank(MPI_COMM_WORLD, rank, ierror)
 
-  DO exchange_type = 1, 2
+  DO exchange_type = 1, 3
     DO with_field_mask = 1, 2
 
       SELECT CASE (rank)
@@ -269,6 +269,15 @@ CONTAINS
       CALL yac_fget(                                                      &
         dummy_field_id, nbr_hor_points, collection_size, dummy_cell_data, &
         info, ierror)
+    ELSE IF (exchange_type == 2) THEN
+      CALL yac_fput(                                                       &
+        field_id, nbr_hor_points, collection_size,                         &
+        RESHAPE(cell_data, (/nbr_hor_points, collection_size/)),           &
+        RESHAPE(cell_frac_mask_data, (/nbr_hor_points, collection_size/)), &
+        info, ierror)
+      CALL yac_fget(                                                      &
+        dummy_field_id, nbr_hor_points, collection_size, dummy_cell_data, &
+        info, ierror)
     ELSE
       CALL yac_fexchange(                                                        &
         field_id, dummy_field_id, nbr_hor_points, nbr_pointsets, nbr_hor_points, &
@@ -337,6 +346,8 @@ CONTAINS
     INTEGER, PARAMETER :: collection_size = 1
     REAL(wp), DIMENSION(nbr_hor_points,collection_size), TARGET :: recv_field_B
     REAL(wp), DIMENSION(nbr_hor_points,collection_size), TARGET :: frac_mask
+    REAL(wp), DIMENSION(nbr_hor_points,collection_size) :: dummy_field
+    REAL(wp), DIMENSION(nbr_hor_points,collection_size) :: dummy_frac_mask
     REAL(wp), DIMENSION(6,collection_size), TARGET :: recv_field_C
     INTEGER :: info
 
@@ -426,6 +437,8 @@ CONTAINS
     ! move data from comp_A to comp_B
     recv_field_B = DUMMY_VALUE
     recv_field_ptr(1)%p => recv_field_B(:,1)
+    dummy_field = DUMMY_VALUE
+    dummy_frac_mask = 1.0_wp
     CALL yac_fget( &
       multi_field_id, collection_size, recv_field_ptr, info, ierror)
     CALL test(ALL(recv_field_B == -2.0))
@@ -433,16 +446,29 @@ CONTAINS
       CALL yac_fexchange( &
         dummy_field_id, field_id, &
         nbr_hor_points, 1, nbr_hor_points, collection_size, &
-        RESHAPE(recv_field_B, (/nbr_hor_points, 1, collection_size/)), &
+        RESHAPE(dummy_field, (/nbr_hor_points, 1, collection_size/)), &
         recv_field_B, send_info, recv_info, ierror)
     ELSE
-      CALL yac_fput(                                                   &
-        dummy_field_id, nbr_hor_points, 1, collection_size,            &
-        RESHAPE(recv_field_B, (/nbr_hor_points, 1, collection_size/)), &
-        info, ierror)
       CALL yac_fget( &
         field_id, nbr_hor_points, collection_size, recv_field_B, info, ierror)
     END IF
+
+    ! do some additional tests with the dummy field
+    CALL yac_fput(                                                  &
+      dummy_field_id, nbr_hor_points, 1, collection_size,           &
+      RESHAPE(dummy_field, (/nbr_hor_points, 1, collection_size/)), &
+      info, ierror)
+    CALL yac_fput(                                     &
+      dummy_field_id, nbr_hor_points, collection_size, &
+      dummy_field, info, ierror)
+    CALL yac_fput(                                                      &
+      dummy_field_id, nbr_hor_points, 1, collection_size,               &
+      RESHAPE(dummy_field, (/nbr_hor_points, 1, collection_size/)),     &
+      RESHAPE(dummy_frac_mask, (/nbr_hor_points, 1, collection_size/)), &
+      info, ierror)
+    CALL yac_fput(                                     &
+      dummy_field_id, nbr_hor_points, collection_size, &
+      dummy_field, dummy_frac_mask, info, ierror)
 
     !-----------------------------------------------------
     ! run internal instance
