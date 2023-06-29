@@ -72,7 +72,7 @@ PROGRAM main
   REAL(wp), PARAMETER :: YAC_RAD = 0.017453292519943295769_wp
   INTEGER :: rank, ierror
 
-  INTEGER :: with_field_mask
+  INTEGER :: with_field_mask, exchange_type
   INTEGER :: group_comms(1)
   CHARACTER(len=YAC_MAX_CHARLEN) :: group_names(1)
 
@@ -84,22 +84,24 @@ PROGRAM main
 
   CALL MPI_Comm_rank(MPI_COMM_WORLD, rank, ierror)
 
-  DO with_field_mask = 1, 2
+  DO exchange_type = 1, 2
+    DO with_field_mask = 1, 2
 
-    SELECT CASE (rank)
-      CASE (0)
-        group_names(1) = 'yac'
-        CALL yac_fmpi_handshake(MPI_COMM_WORLD, group_names, group_comms)
-        CALL yac_finit_comm_dummy(group_comms(1))
-        CALL MPI_Comm_free(group_comms(1), ierror)
-      CASE (1)
-        CALL run_comp_a(with_field_mask)
-      CASE (2)
-        CALL run_comp_b(with_field_mask)
-      CASE DEFAULT
-        CALL test(.FALSE.)
-    END SELECT
+      SELECT CASE (rank)
+        CASE (0)
+          group_names(1) = 'yac'
+          CALL yac_fmpi_handshake(MPI_COMM_WORLD, group_names, group_comms)
+          CALL yac_finit_comm_dummy(group_comms(1))
+          CALL MPI_Comm_free(group_comms(1), ierror)
+        CASE (1)
+          CALL run_comp_a(with_field_mask, exchange_type)
+        CASE (2)
+          CALL run_comp_b(with_field_mask, exchange_type)
+        CASE DEFAULT
+          CALL test(.FALSE.)
+      END SELECT
 
+    END DO
   END DO
 
   CALL xt_finalize()
@@ -131,16 +133,18 @@ CONTAINS
 
   END SUBROUTINE
 
-  SUBROUTINE run_comp_a(with_field_mask)
+  SUBROUTINE run_comp_a(with_field_mask, exchange_type)
 
     USE, INTRINSIC :: ieee_arithmetic, ONLY : ieee_value, ieee_positive_inf
 
     IMPLICIT NONE
 
     INTEGER, INTENT(IN) :: with_field_mask
+    INTEGER, INTENT(IN) :: exchange_type
 
     INTEGER :: comp_id, grid_id, cell_point_id, vertex_point_id, &
-               cell_mask_id, vertex_mask_id, field_id, multi_field_id
+               cell_mask_id, vertex_mask_id, field_id, multi_field_id, &
+               dummy_field_id
     INTEGER :: pair_comm
 
     INTEGER, PARAMETER :: nbr_vertices = 4
@@ -166,7 +170,9 @@ CONTAINS
     DOUBLE PRECISION :: frac_mask_fallback_value_multi
     INTEGER, PARAMETER :: collection_size = 1
     INTEGER, PARAMETER :: nbr_pointsets = 1
-    INTEGER :: info
+    INTEGER :: info, send_info, recv_info
+
+    REAL(wp) :: dummy_cell_data(nbr_cells, collection_size)
 
     TYPE(YAC_PTR_TYPE) :: send_field_ptr(2, collection_size)
     TYPE(YAC_PTR_TYPE) :: frac_mask_ptr(2, collection_size)
@@ -238,6 +244,9 @@ CONTAINS
         (/cell_mask_id, vertex_mask_id/), 2, frac_mask_fallback_value_multi, &
         collection_size, "1", YAC_TIME_UNIT_SECOND, multi_field_id)
     END IF
+    CALL yac_fdef_field( &
+      'dummy_field', comp_id, (/cell_point_id/), 1, collection_size, "1", &
+      YAC_TIME_UNIT_SECOND, dummy_field_id)
 
     ! generate coupling
     CALL yac_fenddef()
@@ -246,15 +255,27 @@ CONTAINS
 
     ! move data from comp_A to comp_B
     cell_data = (/3.0, 4.0/)
+    dummy_cell_data = RESHAPE((/-1.0, -1.0/), (/nbr_hor_points, collection_size/))
     vertex_data = (/3.0, 4.0, 5.0, 6.0/)
     cell_frac_mask_data = (/1.0, 1.0/)
     vertex_frac_mask_data = (/1.0, 1.0, 1.0, 1.0/)
-    CALL yac_fput(                                                       &
-      field_id, nbr_hor_points, nbr_pointsets, collection_size,               &
-      RESHAPE(cell_data, (/nbr_hor_points, nbr_pointsets, collection_size/)), &
-      RESHAPE(                                                                &
-        cell_frac_mask_data,                                                  &
-        (/nbr_hor_points, nbr_pointsets, collection_size/)), info, ierror)
+    IF (exchange_type == 1) THEN
+      CALL yac_fput(                                                            &
+        field_id, nbr_hor_points, nbr_pointsets, collection_size,               &
+        RESHAPE(cell_data, (/nbr_hor_points, nbr_pointsets, collection_size/)), &
+        RESHAPE(                                                                &
+          cell_frac_mask_data,                                                  &
+          (/nbr_hor_points, nbr_pointsets, collection_size/)), info, ierror)
+    ELSE
+      CALL yac_fexchange(                                                        &
+        field_id, dummy_field_id, nbr_hor_points, nbr_pointsets, nbr_hor_points, &
+        collection_size,                                                         &
+        RESHAPE(cell_data, (/nbr_hor_points, nbr_pointsets, collection_size/)),  &
+        RESHAPE(                                                                 &
+          cell_frac_mask_data,                                                   &
+          (/nbr_hor_points, nbr_pointsets, collection_size/)), dummy_cell_data,  &
+        send_info, recv_info, ierror)
+    END IF
     send_field_ptr(1,1)%p => cell_data
     send_field_ptr(2,1)%p => vertex_data
     frac_mask_ptr(1,1)%p => cell_frac_mask_data
@@ -267,13 +288,14 @@ CONTAINS
 
   END SUBROUTINE run_comp_a
 
-  SUBROUTINE run_comp_b(with_field_mask)
+  SUBROUTINE run_comp_b(with_field_mask, exchange_type)
 
     USE, INTRINSIC :: ieee_arithmetic
 
     IMPLICIT NONE
 
     INTEGER, INTENT(IN) :: with_field_mask
+    INTEGER, INTENT(IN) :: exchange_type
 
     INTEGER :: default_instance_id, comp_id, grid_id_B, point_id_B, &
                field_id, multi_field_id
@@ -281,7 +303,7 @@ CONTAINS
 
     INTEGER :: internal_comm
     INTEGER :: internal_instance_id, internal_comp_id, grid_id_C, point_id_C
-    INTEGER :: field_id_src, field_id_tgt
+    INTEGER :: field_id_src, field_id_tgt, dummy_field_id
     INTEGER :: interp_stack_nnn, interp_stack_fixed
 
     INTEGER, DIMENSION(2), PARAMETER :: nbr_vertices = (/2,3/)
@@ -320,7 +342,6 @@ CONTAINS
     TYPE(YAC_PTR_TYPE) :: send_field_ptr(1, collection_size)
     TYPE(YAC_PTR_TYPE) :: frac_mask_ptr(1, collection_size)
     TYPE(YAC_PTR_TYPE) :: recv_field_ptr(collection_size)
-    INTEGER :: exchange_type
 
     frac_mask_fallback_value = &
       ieee_value(frac_mask_fallback_value, ieee_positive_inf)
@@ -367,6 +388,9 @@ CONTAINS
     CALL yac_fdef_field( &
       'A_to_B_multi', comp_id, (/point_id_B/), 1, 1, "1", YAC_TIME_UNIT_SECOND, &
       multi_field_id)
+    CALL yac_fdef_field( &
+      'dummy_field', comp_id, (/point_id_B/), 1, 1, "1", YAC_TIME_UNIT_SECOND, &
+      dummy_field_id)
 
     ! define interpolation stacks
     CALL yac_fget_interp_stack_config(interp_stack_nnn)
@@ -402,8 +426,16 @@ CONTAINS
     CALL yac_fget( &
       multi_field_id, collection_size, recv_field_ptr, info, ierror)
     CALL test(ALL(recv_field_B == -2.0))
-    CALL yac_fget( &
-      field_id, nbr_hor_points, collection_size, recv_field_B, info, ierror)
+    IF (exchange_type == 1) THEN
+      CALL yac_fexchange( &
+        dummy_field_id, field_id, &
+        nbr_hor_points, 1, nbr_hor_points, collection_size, &
+        RESHAPE(recv_field_B, (/nbr_hor_points, 1, collection_size/)), &
+        recv_field_B, send_info, recv_info, ierror)
+    ELSE
+      CALL yac_fget( &
+        field_id, nbr_hor_points, collection_size, recv_field_B, info, ierror)
+    END IF
 
     !-----------------------------------------------------
     ! run internal instance
@@ -467,46 +499,42 @@ CONTAINS
       frac_mask = &
         RESHAPE((/1.0_wp, 0.0_wp/), (/nbr_hor_points, collection_size/))
 
-      DO exchange_type = 1, 2
+      recv_field_C = DUMMY_VALUE
 
+      IF (exchange_type == 1) THEN
+
+        ! move data from grid B to grid C
         recv_field_C = DUMMY_VALUE
+        CALL yac_fexchange( &
+          field_id_src, field_id_tgt, nbr_hor_points, 6, collection_size,&
+          RESHAPE(recv_field_B, (/nbr_hor_points, collection_size/)), &
+          frac_mask, recv_field_C, send_info, recv_info, ierror)
 
-        IF (exchange_type == 1) THEN
-
-          ! move data from grid B to grid C
-          recv_field_C = DUMMY_VALUE
-          CALL yac_fexchange( &
-            field_id_src, field_id_tgt, nbr_hor_points, 6, collection_size,&
-            RESHAPE(recv_field_B, (/nbr_hor_points, collection_size/)), &
-            frac_mask, recv_field_C, send_info, recv_info, ierror)
-
-          IF (with_field_mask == 1) THEN
-            CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/4.0_wp, 4.0_wp, 4.0_wp, 4.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
-          ELSE
-            CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/3.0_wp, 3.0_wp, 3.0_wp, 3.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
-          END IF
-
+        IF (with_field_mask == 1) THEN
+          CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/4.0_wp, 4.0_wp, 4.0_wp, 4.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
         ELSE
-
-          send_field_ptr(1,1)%p => recv_field_B(:,1)
-          frac_mask_ptr(1,1)%p => frac_mask(:,1)
-          recv_field_ptr(1)%p => recv_field_C(:,1)
-
-          ! move data from grid B to grid C
-          CALL yac_fexchange( &
-            field_id_src, field_id_tgt, 1, collection_size, &
-            send_field_ptr, frac_mask_ptr, recv_field_ptr, &
-            send_info, recv_info, ierror)
-
-          IF (with_field_mask == 1) THEN
-            CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/4.0_wp, 4.0_wp, 4.0_wp, 4.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
-          ELSE
-            CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/3.0_wp, 3.0_wp, 3.0_wp, 3.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
-          END IF
-
+          CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/3.0_wp, 3.0_wp, 3.0_wp, 3.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
         END IF
 
-      END DO
+      ELSE
+
+        send_field_ptr(1,1)%p => recv_field_B(:,1)
+        frac_mask_ptr(1,1)%p => frac_mask(:,1)
+        recv_field_ptr(1)%p => recv_field_C(:,1)
+
+        ! move data from grid B to grid C
+        CALL yac_fexchange( &
+          field_id_src, field_id_tgt, 1, collection_size, &
+          send_field_ptr, frac_mask_ptr, recv_field_ptr, &
+          send_info, recv_info, ierror)
+
+        IF (with_field_mask == 1) THEN
+          CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/4.0_wp, 4.0_wp, 4.0_wp, 4.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
+        ELSE
+          CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/3.0_wp, 3.0_wp, 3.0_wp, 3.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
+        END IF
+
+      END IF
 
       CALL yac_fcleanup(internal_instance_id)
 
