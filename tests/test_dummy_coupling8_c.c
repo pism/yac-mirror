@@ -131,11 +131,16 @@ int main (void) {
      "time_op_none_field",
      "time_op_min_field",
      "time_op_max_field"};
-  for (int field_idx = 0; field_idx < NUM_FIELDS; ++field_idx)
-    yac_cdef_field_frac(
-      fieldName[field_idx], comp_id, &point_id, NUM_POINTSETS, FRAC_MASK_VALUE,
+  for (int field_idx = 0; field_idx < NUM_FIELDS; ++field_idx) {
+    yac_cdef_field(
+      fieldName[field_idx], comp_id, &point_id, NUM_POINTSETS,
       COLLECTION_SIZE, (is_target)?"2":"1", YAC_TIME_UNIT_SECOND,
       &field_ids[field_idx]);
+    yac_cenable_field_frac_mask(
+      (is_target)?"target_comp":"source_comp",
+      (is_target)?"target_grid":"source_grid",
+      fieldName[field_idx], FRAC_MASK_VALUE);
+  }
 
   // define interpolation stacks
   int interp_stack_nnn;

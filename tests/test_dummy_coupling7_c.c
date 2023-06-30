@@ -173,32 +173,32 @@ static void run_comp_a(int with_field_mask, int exchange_type) {
   double frac_mask_fallback_value_multi = strtod("inf", NULL);
   int collection_size = 1;
   if (with_field_mask) {
-    yac_cdef_field_mask_frac(
+    yac_cdef_field_mask(
       "A_to_B_src", comp_id, &cell_point_id, &cell_mask_id, 1,
-      frac_mask_fallback_value, collection_size, "1",
-      YAC_TIME_UNIT_SECOND, &field_id);
+      collection_size, "1", YAC_TIME_UNIT_SECOND, &field_id);
   } else {
-    yac_cdef_field_frac(
+    yac_cdef_field(
       "A_to_B_src", comp_id, &cell_point_id, 1,
-      frac_mask_fallback_value, collection_size, "1",
-      YAC_TIME_UNIT_SECOND, &field_id);
+      collection_size, "1", YAC_TIME_UNIT_SECOND, &field_id);
   }
+  yac_cenable_field_frac_mask(
+    "comp_A", "grid_A", "A_to_B_src", frac_mask_fallback_value);
   int multi_field_point_ids[2], multi_field_mask_ids[2];
   multi_field_point_ids[0] = cell_point_id;
   multi_field_point_ids[1] = vertex_point_id;
   multi_field_mask_ids[0] = cell_mask_id;
   multi_field_mask_ids[1] = vertex_mask_id;
   if (with_field_mask) {
-    yac_cdef_field_mask_frac(
+    yac_cdef_field_mask(
       "A_to_B_multi", comp_id, multi_field_point_ids, multi_field_mask_ids,
-      2, frac_mask_fallback_value_multi, collection_size, "1",
-      YAC_TIME_UNIT_SECOND, &multi_field_id);
+      2, collection_size, "1", YAC_TIME_UNIT_SECOND, &multi_field_id);
   } else {
-    yac_cdef_field_frac(
+    yac_cdef_field(
       "A_to_B_multi", comp_id, multi_field_point_ids,
-      2, frac_mask_fallback_value_multi, collection_size, "1",
-      YAC_TIME_UNIT_SECOND, &multi_field_id);
+      2, collection_size, "1", YAC_TIME_UNIT_SECOND, &multi_field_id);
   }
+  yac_cenable_field_frac_mask(
+    "comp_A", "grid_A", "A_to_B_multi", frac_mask_fallback_value_multi);
   yac_cdef_field(
     "dummy_field", comp_id, &cell_point_id, 1,
     collection_size, "1", YAC_TIME_UNIT_SECOND, &dummy_field_id);
@@ -424,9 +424,12 @@ static void run_comp_b(int with_field_mask, int exchange_type) {
 
     // define field
     int field_id_src, field_id_tgt;
-    yac_cdef_field_frac(
-      "B_to_C", internal_comp_id, &point_id_B, 1, frac_mask_fallback_value,
+    yac_cdef_field(
+      "B_to_C", internal_comp_id, &point_id_B, 1,
       1, "1", YAC_TIME_UNIT_SECOND, &field_id_src);
+    yac_cenable_field_frac_mask_instance(
+      internal_instance_id, "comp_B", "grid_B", "B_to_C",
+      frac_mask_fallback_value);
     yac_cdef_field(
       "B_to_C", internal_comp_id, &point_id_C, 1, 1, "1",
       YAC_TIME_UNIT_SECOND, &field_id_tgt);

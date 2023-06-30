@@ -155,21 +155,16 @@ void yac_instance_def_components(
  * @param[in] grid              grid
  * @param[in] interp_fields     interpolation fields
  * @param[in] num_interp_fields number of entries in interp_fields
- * @param[in] frac_mask_fallback_value fractional mask fallback value
  * @param[in] collection_size   collection size of field
  * @param[in] timestep          timestep at which put/get is called
  *                              for this field in ISO 8601 format
- * @remark if (frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) a
- *         fractional mask will have to be provided along with the source
- *         fields in the put/exchange operation
  * @return pointer to coupling field
  */
 struct coupling_field * yac_instance_add_field(
   struct yac_instance * instance, char const * field_name,
   size_t component_index, struct yac_basic_grid * grid,
   struct interp_field * interp_fields, size_t num_interp_fields,
-  double frac_mask_fallback_value, int collection_size,
-  char const * timestep);
+  int collection_size, char const * timestep);
 
 /**
  * Defines a couple for a yac instance

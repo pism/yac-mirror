@@ -226,24 +226,25 @@ CONTAINS
 
     ! define field
     IF (with_field_mask == 1) THEN
-      CALL yac_fdef_field_frac( &
+      CALL yac_fdef_field( &
         'A_to_B_src', comp_id, (/cell_point_id/), 1, &
-        frac_mask_fallback_value, collection_size, "1", &
-        YAC_TIME_UNIT_SECOND, field_id)
-      CALL yac_fdef_field_frac( &
+        collection_size, "1", YAC_TIME_UNIT_SECOND, field_id)
+      CALL yac_fdef_field( &
         'A_to_B_multi', comp_id, (/cell_point_id, vertex_point_id/), 2, &
-        frac_mask_fallback_value_multi, collection_size, "1", &
-        YAC_TIME_UNIT_SECOND, multi_field_id)
-    ELSE
-      CALL yac_fdef_field_mask_frac( &
-        'A_to_B_src', comp_id, (/cell_point_id/), (/cell_mask_id/), 1, &
-        frac_mask_fallback_value, collection_size, "1", &
-        YAC_TIME_UNIT_SECOND, field_id)
-      CALL yac_fdef_field_mask_frac( &
-        'A_to_B_multi', comp_id, (/cell_point_id, vertex_point_id/), &
-        (/cell_mask_id, vertex_mask_id/), 2, frac_mask_fallback_value_multi, &
         collection_size, "1", YAC_TIME_UNIT_SECOND, multi_field_id)
+    ELSE
+      CALL yac_fdef_field_mask( &
+        'A_to_B_src', comp_id, (/cell_point_id/), (/cell_mask_id/), 1, &
+        collection_size, "1", YAC_TIME_UNIT_SECOND, field_id)
+      CALL yac_fdef_field_mask( &
+        'A_to_B_multi', comp_id, (/cell_point_id, vertex_point_id/), &
+        (/cell_mask_id, vertex_mask_id/), 2, collection_size, "1", &
+        YAC_TIME_UNIT_SECOND, multi_field_id)
     END IF
+    CALL yac_fenable_field_frac_mask( &
+      "comp_A", "grid_A", "A_to_B_src", frac_mask_fallback_value)
+    CALL yac_fenable_field_frac_mask( &
+      "comp_A", "grid_A", "A_to_B_multi", frac_mask_fallback_value_multi)
     CALL yac_fdef_field( &
       'dummy_field', comp_id, (/cell_point_id/), 1, collection_size, "1", &
       YAC_TIME_UNIT_SECOND, dummy_field_id)
@@ -516,10 +517,12 @@ CONTAINS
         internal_x_vertices, internal_y_vertices, point_id_C)
 
       ! define field
-      CALL yac_fdef_field_frac( &
+      CALL yac_fdef_field( &
         'B_to_C', internal_comp_id, (/point_id_B/), 1, &
-        frac_mask_fallback_value, collection_size, "1", &
-        YAC_TIME_UNIT_SECOND, field_id_src)
+        collection_size, "1", YAC_TIME_UNIT_SECOND, field_id_src)
+      CALL yac_fenable_field_frac_mask( &
+        internal_instance_id, "comp_B", "grid_B", "B_to_C", &
+        frac_mask_fallback_value)
       CALL yac_fdef_field( &
         'B_to_C', internal_comp_id, (/point_id_C/), 1, collection_size, &
         "1", YAC_TIME_UNIT_SECOND, field_id_tgt)

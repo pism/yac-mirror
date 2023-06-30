@@ -219,8 +219,6 @@
         <li> \ref yac_cdef_mask
         <li> \ref yac_cdef_field
         <li> \ref yac_cdef_field_mask
-        <li> \ref yac_cdef_field_frac
-        <li> \ref yac_cdef_field_mask_frac
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref mo_yac_finterface::yac_fset_core_mask "yac_fset_core_mask (*)"
@@ -229,14 +227,24 @@
         <li> \ref mo_yac_finterface::yac_fdef_mask "yac_fdef_mask (*)"
         <li> \ref mo_yac_finterface::yac_fdef_field "yac_fdef_field"
         <li> \ref mo_yac_finterface::yac_fdef_field_mask "yac_fdef_field_mask"
-        <li> \ref mo_yac_finterface::yac_fdef_field_frac "yac_fdef_field_frac"
-        <li> \ref mo_yac_finterface::yac_fdef_field_mask_frac "yac_fdef_field_mask_frac"
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac.Grid.set_core_mask
         <li> \ref yac.Grid.set_global_index
         <li> \ref yac.Points.set_mask
         <li> \ref yac.Field.create
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      \anchor routine_ref_enable_frac_mask
+      <ul style="margin:0px">
+        <li> \ref yac_cenable_field_frac_mask
+        <li> \ref yac_cenable_field_frac_mask_instance
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref mo_yac_finterface::yac_fenable_field_frac_mask "yac_fenable_field_frac_mask (*)"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac.YAC.enable_field_frac_mask
   <tr>
     <td style="vertical-align:top;width:33%">
       \anchor routine_ref_def_meta
@@ -936,7 +944,7 @@
         double x_vertices[nbr_vertices];
         double y_vertices[nbr_vertices];
 
-        char * comp_name = "ocean_grid";
+        char * grid_name = "ocean_grid";
 
         ...
 
@@ -963,7 +971,7 @@
         DOUBLE PRECISION   :: x_vertices(nbr_vertices)
         DOUBLE PRECISION   :: y_vertices(nbr_vertices)
 
-        grid_names = 'ocean_grid'
+        grid_name = 'ocean_grid'
 
         ...
 
@@ -1354,6 +1362,57 @@
                                    timestep,                 & ! [IN]
                                    YAC_TIME_UNIT_ISO_FORMAT, & ! [IN]
                                    field_id )                  ! [OUT]
+      \endcode
+  <tr>
+    <td colspan="3" style="padding-top:10px;padding-bottom:10px">
+      \anchor phase_enable_frac_mask
+      Once a field is defined it can be enabled for dynamic fractional
+      masking (see \ref frac_mask_desc).
+
+      When enabling dynamic fractional masking a fallback value has to
+      be provided. If in an exchange operation the mask for all source
+      points used to interpolate a target point is zero, then this value
+      will be assigned.
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      \code{.c}
+        int sst_field_id;
+
+        char const * comp_name  = "ocean";
+        char const * grid_name  = "ocean_grid";
+        char const * field_name = "sea_surface_temperature";
+        double frac_mask_fallback_value = 0.0;
+
+        yac_cenable_field_frac_mask ( comp_name,
+                                      grid_name,
+                                      field_name,
+                                      frac_mask_fallback_value );
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.f90}
+        CHARACTER(LEN=YAC_MAX_CHARLEN) :: comp_name
+        CHARACTER(LEN=YAC_MAX_CHARLEN) :: grid_name
+        CHARACTER(LEN=YAC_MAX_CHARLEN) :: field_name
+        DOUBLE PRECISION               :: frac_mask_fallback_value
+
+        comp_name  = 'ocean'
+        grid_name  = 'grid_name'
+        field_name = 'sea_surface_temperature'
+        frac_mask_fallback_value = 0.0;
+
+        CALL yac_fenable_field_frac_mask ( &
+           comp_name,                      & ! [IN]
+           grid_name,                      & ! [IN]
+           field_name,                     & ! [IN]
+           frac_mask_fallback_value)         ! [IN]
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.py}
+        frac_mask_fallback_value = 0.0
+
+        yac.enable_field_frac_mask(
+          comp_name, grid_name, field_name,
+          frac_mask_fallback_value)
       \endcode
 </table>
 

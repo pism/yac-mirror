@@ -775,43 +775,8 @@ void yac_cread_config_json(const char * json_file);
 
 /* -------------------------------------------------------------------------------- */
 
-/** Definition of the coupling field (using default mask, if defined)
-
-     @param[in]  field_name      character string providing the name of the coupling field
-     @param[in]  component_id    component ID
-     @param[in]  point_ids       point IDs
-     @param[in]  num_pointsets   number of pointsets per grid
-     @param[in]  frac_mask_fallback_value fractional mask fallback value
-     @param[in]  collection_size collection size
-     @param[in]  timestep        timestep
-     @param[in]  time_unit       time unit
-     @param[out] field_id        returned field_id which has to be used to identify coupling fields
-                                 in yac_cput and yac_cget.
-     @remark If (frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) and this field
-             is used as a source in a couple, the user will have to provide a fractional
-             mask for all source points along with the source field values in all
-             put/exchange operations of this field. (see \ref frac_mask_desc)
-     @remark A calendar has to be defined before this routine is called.
-             This can be done by a call to \ref yac_cdef_calendar, by reading
-             of configuration file that defines a calendar, or by
-             synchronizing with other processes that already have defined
-             a calendar using \ref yac_csync_def.
-*/
-
-       void yac_cdef_field_frac ( char const * field_name,
-                                  int const component_id,
-                                  int const * point_ids,
-                                  int const num_pointsets,
-                                  double frac_mask_fallback_value,
-                                  int collection_size,
-                                  const char* timestep,
-                                  int time_unit,
-                                  int * field_id );
-
-/* -------------------------------------------------------------------------------- */
-
 /** Definition of the coupling field
-¸
+
      @param[in]  field_name      character string providing the name of the coupling field
      @param[in]  component_id    component ID
      @param[in]  point_ids       point IDs
@@ -839,42 +804,40 @@ void yac_cread_config_json(const char * json_file);
                                   int time_unit,
                                   int * field_id );
 
-/* -------------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
 
-/** Definition of the coupling field
-¸
-     @param[in]  field_name      character string providing the name of the coupling field
-     @param[in]  component_id    component ID
-     @param[in]  point_ids       point IDs
-     @param[in]  mask_ids        mask IDs
-     @param[in]  num_pointsets   number of pointsets per grid
+/** Enables fractional masking for a coupling field and sets the fallback value
+
+     @param[in]  comp_name
+     @param[in]  grid_name
+     @param[in]  field_name
      @param[in]  frac_mask_fallback_value fractional mask fallback value
-     @param[in]  collection_size collection size
-     @param[in]  timestep        timestep
-     @param[in]  time_unit
-     @param[out] field_id        returned field_id which has to be used to identify coupling fields
-                                 in yac_cput and yac_cget.
-     @remark If (frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) and this field
-             is used as a source in couple, the user will have to provide a fractional
-             mask for all source points along with the source field values in all
-             put/exchange operations of this field. (see \ref frac_mask_desc)
-     @remark A calendar has to be defined before this routine is called.
-             This can be done by a call to \ref yac_cdef_calendar, by reading
-             of configuration file that defines a calendar, or by
-             synchronizing with other processes that already have defined
-             a calendar using \ref yac_csync_def.
+     @remark If this field is used as a source in couple, the user will have
+             to provide a fractional mask for all source points along with the
+             source field values in all put/exchange operations of this
+             field. (see \ref frac_mask_desc)
 */
 
-       void yac_cdef_field_mask_frac ( char const * field_name,
-                                       int const component_id,
-                                       int const * point_ids,
-                                       int const * mask_ids,
-                                       int const num_pointsets,
-                                       double frac_mask_fallback_value,
-                                       int collection_size,
-                                       const char* timestep,
-                                       int time_unit,
-                                       int * field_id );
+     void yac_cenable_field_frac_mask(
+       const char* comp_name, const char* grid_name, const char* field_name,
+       double frac_mask_fallback_value);
+
+/** Enables fractional masking for a coupling field and sets the fallback value
+
+    @param[in] yac_instance_id
+    @param[in]  comp_name
+    @param[in]  grid_name
+    @param[in]  field_name
+    @param[in]  frac_mask_fallback_value fractional mask fallback value
+    @remark If this field is used as a source in couple, the user will have
+            to provide a fractional mask for all source points along with the
+            source field values in all put/exchange operations of this
+            field. (see \ref frac_mask_desc)
+*/
+
+     void yac_cenable_field_frac_mask_instance(
+       int yac_instance_id, const char* comp_name, const char* grid_name,
+       const char* field_name, double frac_mask_fallback_value);
 
 /* -------------------------------------------------------------------------- */
 

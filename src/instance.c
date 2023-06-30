@@ -1244,8 +1244,7 @@ struct coupling_field * yac_instance_add_field(
   struct yac_instance * instance, char const * field_name,
   size_t component_index, struct yac_basic_grid * grid,
     struct interp_field * interp_fields, size_t num_interp_fields,
-    double frac_mask_fallback_value, int collection_size,
-    char const * timestep) {
+    int collection_size, char const * timestep) {
   CHECK_MIN_PHASE(yac_instance_get_component, INSTANCE_DEFINITION_COMP);
   CHECK_MAX_PHASE(yac_instance_get_component, INSTANCE_DEFINITION_SYNC);
 
@@ -1266,12 +1265,6 @@ struct coupling_field * yac_instance_add_field(
     "ERROR(yac_instance_add_field): field name is too long "
     "(maximum is YAC_MAX_CHARLEN)")
   YAC_ASSERT_F(
-    frac_mask_fallback_value != YAC_FRAC_MASK_UNDEF,
-    "ERROR(yac_instance_add_field): \"%lf\" is not a valid "
-    "fractional mask fallback value "
-    "(component \"%s\" grid \"%s\" field \"%s\")",
-    frac_mask_fallback_value, component_name, grid_name, field_name)
-  YAC_ASSERT_F(
     (collection_size > 0) && (collection_size < INT_MAX),
     "ERROR(yac_instance_add_field): \"%d\" is not a valid collection size "
     "(component \"%s\" grid \"%s\" field \"%s\")",
@@ -1281,11 +1274,6 @@ struct coupling_field * yac_instance_add_field(
   yac_couple_config_component_add_field(
     couple_config, component_name, grid_name, field_name,
     timestep, collection_size);
-  if ((frac_mask_fallback_value != YAC_FRAC_MASK_UNDEF) &&
-      (frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE))
-    yac_couple_config_field_enable_frac_mask(
-      couple_config, component_name, grid_name, field_name,
-      frac_mask_fallback_value);
 
   // check whether the field is already defined
   for (size_t i = 0; i < instance->num_cpl_fields; ++i) {

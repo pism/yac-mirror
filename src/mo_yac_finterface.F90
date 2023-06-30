@@ -1069,40 +1069,6 @@ module mo_yac_finterface
   !----------------------------------------------------------------------
   !>
   !!   Fortran interface for the definition of coupling fields using
-  !!   default masks and dynamic fractional masking
-  !!
-  !----------------------------------------------------------------------
-
-  interface
-
-     subroutine yac_fdef_field_frac ( field_name,               &
-                                      component_id,             &
-                                      point_ids,                &
-                                      num_pointsets,            &
-                                      frac_mask_fallback_value, &
-                                      collection_size,          &
-                                      timestep,                 &
-                                      time_unit,                &
-                                      field_id )
-
-       character(len=*), intent (in) :: field_name      !< [IN] short name of the field
-       integer, intent (in)          :: component_id    !< [IN] component identifier
-       integer, intent (in)          :: point_ids(*)    !< [IN] point identifier
-       integer, intent (in)          :: num_pointsets   !< [IN] number of pointsets per grid
-       double precision, intent (in) :: frac_mask_fallback_value
-                                                        !< [IN] fractional mask fallback value
-       integer, intent (in)          :: collection_size !< [IN] collection size
-       character(len=*), intent (in) :: timestep        !< [IN] timestep
-       integer, intent (in)          :: time_unit       !< [IN] unit of timestep
-       integer, intent (out)         :: field_id        !< [OUT] returned field handle
-
-     end subroutine yac_fdef_field_frac
-
-  end interface
-
-  !----------------------------------------------------------------------
-  !>
-  !!   Fortran interface for the definition of coupling fields using
   !!   explicit masks
   !!
   !----------------------------------------------------------------------
@@ -1130,42 +1096,6 @@ module mo_yac_finterface
        integer, intent (out)         :: field_id        !< [OUT] returned field handle
 
      end subroutine yac_fdef_field_mask
-
-  end interface
-
-  !----------------------------------------------------------------------
-  !>
-  !!   Fortran interface for the definition of coupling fields using
-  !!   explicit masks and dynamic fractional masking
-  !!
-  !----------------------------------------------------------------------
-
-  interface
-
-     subroutine yac_fdef_field_mask_frac ( field_name,               &
-                                           component_id,             &
-                                           point_ids,                &
-                                           mask_ids,                 &
-                                           num_pointsets,            &
-                                           frac_mask_fallback_value, &
-                                           collection_size,          &
-                                           timestep,                 &
-                                           time_unit,                &
-                                           field_id )
-
-       character(len=*), intent (in) :: field_name      !< [IN] short name of the field
-       integer, intent (in)          :: component_id    !< [IN] component identifier
-       integer, intent (in)          :: point_ids(*)    !< [IN] point identifier
-       integer, intent (in)          :: mask_ids(*)     !< [IN] mask identifier
-       integer, intent (in)          :: num_pointsets   !< [IN] number of pointsets per grid
-       double precision, intent (in) :: frac_mask_fallback_value
-                                                        !< [IN] fractional mask fallback value
-       integer, intent (in)          :: collection_size !< [IN] collection size
-       character(len=*), intent (in) :: timestep        !< [IN] timestep
-       integer, intent (in)          :: time_unit       !< [IN] unit of timestep
-       integer, intent (out)         :: field_id        !< [OUT] returned field handle
-
-     end subroutine yac_fdef_field_mask_frac
 
   end interface
 
@@ -2411,7 +2341,32 @@ module mo_yac_finterface
        integer, intent(in) :: field_id
        character(len=:), allocatable :: datetime
      end function yac_fget_field_datetime
+
   end interface yac_fget_field_datetime
+
+  ! ---------------------------------------------------------------------
+
+  interface yac_fenable_field_frac_mask
+
+     subroutine yac_fenable_field_frac_mask ( &
+       comp_name, grid_name, field_name, frac_mask_fallback_value )
+       character(len=*), intent(in) :: comp_name
+       character(len=*), intent(in) :: grid_name
+       character(len=*), intent(in) :: field_name
+       double precision, intent(in) :: frac_mask_fallback_value
+     end subroutine yac_fenable_field_frac_mask
+
+     subroutine yac_fenable_field_frac_mask_instance ( &
+       yac_instance_id, comp_name, grid_name, field_name, &
+       frac_mask_fallback_value )
+       integer, intent(in) :: yac_instance_id
+       character(len=*), intent(in) :: comp_name
+       character(len=*), intent(in) :: grid_name
+       character(len=*), intent(in) :: field_name
+       double precision, intent(in) :: frac_mask_fallback_value
+     end subroutine yac_fenable_field_frac_mask_instance
+
+  end interface yac_fenable_field_frac_mask
 
   ! ---------------------------------------------------------------------
 

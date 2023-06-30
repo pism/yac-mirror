@@ -194,8 +194,7 @@ int main (void) {
       for (unsigned k = 0; k < 2; ++k)
         yac_instance_add_field(
           instance, field_name[i][j][k], (size_t)i,
-          grid[i], &interp_fields[i], 1, YAC_FRAC_MASK_NO_VALUE,
-          1, timestep);
+          grid[i], &interp_fields[i], 1, 1, timestep);
 
   yac_instance_setup(instance);
 

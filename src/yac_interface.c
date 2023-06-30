@@ -950,23 +950,22 @@ void yac_cset_mask ( int const * is_valid, int points_id ) {
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cdef_field_mask_frac ( char const * name,
-                                int const comp_id,
-                                int const * point_ids,
-                                int const * mask_ids,
-                                int const num_pointsets,
-                                double frac_mask_fallback_value,
-                                int collection_size,
-                                const char* timestep,
-                                int time_unit,
-                                int * field_id ) {
+void yac_cdef_field_mask ( char const * name,
+                           int const comp_id,
+                           int const * point_ids,
+                           int const * mask_ids,
+                           int const num_pointsets,
+                           int collection_size,
+                           const char* timestep,
+                           int time_unit,
+                           int * field_id ) {
 
   YAC_ASSERT(
     num_pointsets >= 1,
-    "ERROR(yac_cdef_field_mask_frac): invalid number of pointsets")
+    "ERROR(yac_cdef_field_mask): invalid number of pointsets")
 
   YAC_ASSERT(
-    point_ids != NULL,"ERROR(yac_cdef_field_mask_frac): no point_ids provided")
+    point_ids != NULL,"ERROR(yac_cdef_field_mask): no point_ids provided")
 
   struct yac_basic_grid * grid =
     ((struct user_input_data_points *)
@@ -985,7 +984,7 @@ void yac_cdef_field_mask_frac ( char const * name,
 
     YAC_ASSERT(
       grid == points->grid,
-      "ERROR(yac_cdef_field_mask_frac): grid of point_ids do not match")
+      "ERROR(yac_cdef_field_mask): grid of point_ids do not match")
 
     size_t masks_idx;
     if (mask_ids[i] != INT_MAX) {
@@ -995,11 +994,11 @@ void yac_cdef_field_mask_frac ( char const * name,
 
       YAC_ASSERT(
         mask->grid == points->grid,
-        "ERROR(yac_cdef_field_mask_frac): "
+        "ERROR(yac_cdef_field_mask): "
         "grids of mask and points do not match")
       YAC_ASSERT(
         mask->location == points->location,
-        "ERROR(yac_cdef_field_mask_frac): "
+        "ERROR(yac_cdef_field_mask): "
         "location of mask and points do not match")
       masks_idx = mask->masks_idx;
     } else {
@@ -1018,59 +1017,10 @@ void yac_cdef_field_mask_frac ( char const * name,
     yac_pointer_to_unique_id(
       yac_instance_add_field(
         comp_info->instance, name, comp_info->component_index,
-        grid, interp_fields, num_pointsets,
-        frac_mask_fallback_value, collection_size,
+        grid, interp_fields, num_pointsets, collection_size,
         yac_time_to_ISO(timestep, (enum yac_time_unit_type)time_unit)));
 
   if (num_pointsets > 1) free(interp_fields);
-}
-
-void yac_cdef_field_mask ( char const * name,
-                           int const comp_id,
-                           int const * point_ids,
-                           int const * mask_ids,
-                           int const num_pointsets,
-                           int collection_size,
-                           const char* timestep,
-                           int time_unit,
-                           int * field_id ) {
-
-  yac_cdef_field_mask_frac(
-    name, comp_id, point_ids, mask_ids, num_pointsets,
-    YAC_FRAC_MASK_NO_VALUE, collection_size, timestep,
-    time_unit, field_id);
-}
-
-void yac_cdef_field_frac ( char const * name,
-                           int const comp_id,
-                           int const * point_ids,
-                           int const num_pointsets,
-                           double frac_mask_fallback_value,
-                           int collection_size,
-                           const char* timestep,
-                           int time_unit,
-                           int * field_id ) {
-
-  YAC_ASSERT(
-    num_pointsets >= 1,
-    "ERROR(yac_cdef_field_frac): invalid number of pointsets")
-
-  YAC_ASSERT(
-    point_ids != NULL, "ERROR(yac_cdef_field_frac): no point_ids provided")
-
-  int * mask_ids = xmalloc((size_t)num_pointsets * sizeof(*mask_ids));
-
-  for (int i = 0; i < num_pointsets; ++i)
-    mask_ids[i] =
-      ((struct user_input_data_points *)
-         yac_unique_id_to_pointer(point_ids[i], "point_ids[i]"))->
-           default_mask_id;
-
-  yac_cdef_field_mask_frac (
-    name, comp_id, point_ids, mask_ids, num_pointsets,
-    frac_mask_fallback_value, collection_size, timestep, time_unit, field_id);
-
-  free(mask_ids);
 }
 
 void yac_cdef_field ( char const * name,
@@ -1082,9 +1032,47 @@ void yac_cdef_field ( char const * name,
                       int time_unit,
                       int * field_id ) {
 
-  yac_cdef_field_frac(
-    name, comp_id, point_ids, num_pointsets, YAC_FRAC_MASK_NO_VALUE,
+  YAC_ASSERT(
+    num_pointsets >= 1,
+    "ERROR(yac_cdef_field): invalid number of pointsets")
+
+  YAC_ASSERT(
+    point_ids != NULL, "ERROR(yac_cdef_field): no point_ids provided")
+
+  int * mask_ids = xmalloc((size_t)num_pointsets * sizeof(*mask_ids));
+
+  for (int i = 0; i < num_pointsets; ++i)
+    mask_ids[i] =
+      ((struct user_input_data_points *)
+         yac_unique_id_to_pointer(point_ids[i], "point_ids[i]"))->
+           default_mask_id;
+
+  yac_cdef_field_mask (
+    name, comp_id, point_ids, mask_ids, num_pointsets,
     collection_size, timestep, time_unit, field_id);
+
+  free(mask_ids);
+}
+
+void yac_cenable_field_frac_mask_instance(
+  int yac_instance_id, const char* comp_name, const char* grid_name,
+  const char* field_name, double frac_mask_fallback_value) {
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  struct yac_couple_config * couple_config =
+    yac_instance_get_couple_config(instance);
+  yac_couple_config_field_enable_frac_mask(
+    couple_config, comp_name, grid_name, field_name,
+    frac_mask_fallback_value);
+}
+
+void yac_cenable_field_frac_mask(
+  const char* comp_name, const char* grid_name, const char* field_name,
+  double frac_mask_fallback_value) {
+  check_default_instance_id("yac_cenable_field_frac_mask");
+  yac_cenable_field_frac_mask_instance(
+    default_instance_id, comp_name, grid_name, field_name,
+    frac_mask_fallback_value);
 }
 
 void yac_cdef_component_metadata_instance(int yac_instance_id,

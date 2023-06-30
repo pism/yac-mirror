@@ -52,13 +52,12 @@ compute the target field value as follows:
 
 \section usage_frac_mask Usage in YAC
 
-In order to use dynamic fractional masking, the user has to provide a
-fallback value when defining the field that is to be used as the source
-for a coupling (see \ref yac_cdef_field_frac,
-\ref yac_cdef_field_mask_frac, \ref yac_fdef_field_frac, and
-\ref yac_fdef_field_mask_frac).
+In order to use dynamic fractional masking, the user has to explicitly
+enable it (see \ref phase_enable_frac_mask "Enabling dynamic fractional masking").
+This is only possible for field that have already been defined
+(see \ref phase_def_field).
 
-If a field was defined for dynamic fractional masking, the user has to
+If a field was enabled for dynamic fractional masking, the user has to
 provide a mask for all field values in all exchanges, where this field
 is used as a source (see \ref yac_cput_frac, \ref yac_cput_frac_,
 \ref yac_cput_frac_ptr_, \ref yac_cexchange_frac, \ref yac_cexchange_frac_,

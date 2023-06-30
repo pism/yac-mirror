@@ -2664,84 +2664,6 @@ subroutine yac_fdef_field ( field_name,      &
 
 end subroutine yac_fdef_field
 
-! ----------------------------- def_field_frac ---------------------------
-
-subroutine yac_fdef_field_frac ( field_name,               &
-                                 component_id,             &
-                                 point_ids,                &
-                                 num_pointsets,            &
-                                 frac_mask_fallback_value, &
-                                 collection_size,          &
-                                 timestep,                 &
-                                 time_unit,                &
-                                 field_id )
-
-  use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_fdef_field_frac
-  use mo_yac_iso_c_helpers
-
-  implicit none
-
-  interface
-
-     subroutine yac_cdef_field_frac_c ( field_name,               &
-                                        component_id,             &
-                                        point_ids,                &
-                                        num_pointsets,            &
-                                        frac_mask_fallback_value, &
-                                        collection_size,          &
-                                        timestep,                 &
-                                        time_unit,                &
-                                        field_id )                &
-           bind ( c, name='yac_cdef_field_frac' )
-
-       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_double
-
-       character ( kind=c_char ), dimension(*) :: field_name !< [IN] short name of the field
-       integer ( kind=c_int ), value :: component_id         !< [IN] component identifier
-       integer ( kind=c_int )        :: point_ids(*)         !< [IN] point identifier
-       integer ( kind=c_int ), value :: num_pointsets        !< [IN] number of pointsets per grid
-       real ( kind=c_double ), value :: frac_mask_fallback_value
-                                                             !< [IN] fractional mask fallback value
-       integer ( kind=c_int ), value :: collection_size      !< [IN] collection_size
-       character ( kind=c_char ), dimension(*) :: timestep   !< [IN] timestep
-       integer ( kind=c_int ), value :: time_unit            !< [IN] unit of timestep
-       integer ( kind=c_int )        :: field_id             !< [OUT] returned field handle
-
-     end subroutine yac_cdef_field_frac_c
-
-  end interface
-
-  !
-  ! Definition of coupling fields
-  !
-  character(len=*), intent (in) :: field_name      !< [IN] short name of the field
-  integer, intent (in)          :: component_id    !< [IN] component identifier
-  integer, intent (in)          :: point_ids(*)    !< [IN] point identifier
-  integer, intent (in)          :: num_pointsets   !< [IN] number of pointsets per grid
-  double precision, intent(in)  :: frac_mask_fallback_value
-                                                   !< [IN] fractional mask fallback value
-  integer, intent (in)          :: collection_size !< [IN] collection size
-  character(len=*), intent (in) :: timestep        !< [IN] timestep
-  integer, intent (in)          :: time_unit       !< [IN] unit of timestep
-  integer, intent (out)         :: field_id        !< [OUT] returned field handle
-
-  call yac_check_strlength ( field_name )
-  call yac_check_strlength ( timestep )
-
-
-  call yac_cdef_field_frac_c ( TRIM(field_name) // c_null_char, &
-                               component_id,                    &
-                               point_ids,                       &
-                               num_pointsets,                   &
-                               frac_mask_fallback_value,        &
-                               collection_size,                 &
-                               TRIM(timestep) // c_null_char,   &
-                               time_unit,                       &
-                               field_id )
-
-end subroutine yac_fdef_field_frac
-
 ! ----------------------------- def_field_mask---------------------------
 
 subroutine yac_fdef_field_mask ( field_name,      &
@@ -2817,88 +2739,6 @@ subroutine yac_fdef_field_mask ( field_name,      &
                                field_id )
 
 end subroutine yac_fdef_field_mask
-
-! ----------------------------- def_field_mask_frac ---------------------
-
-subroutine yac_fdef_field_mask_frac ( field_name,               &
-                                      component_id,             &
-                                      point_ids,                &
-                                      mask_ids,                 &
-                                      num_pointsets,            &
-                                      frac_mask_fallback_value, &
-                                      collection_size,          &
-                                      timestep,                 &
-                                      time_unit,                &
-                                      field_id )
-
-  use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_fdef_field_mask_frac
-  use mo_yac_iso_c_helpers
-
-  implicit none
-
-  interface
-
-     subroutine yac_cdef_field_mask_frac_c ( field_name,               &
-                                             component_id,             &
-                                             point_ids,                &
-                                             mask_ids,                 &
-                                             num_pointsets,            &
-                                             frac_mask_fallback_value, &
-                                             collection_size,          &
-                                             timestep,                 &
-                                             time_unit,                &
-                                             field_id )                &
-           bind ( c, name='yac_cdef_field_mask_frac' )
-
-       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_double
-
-       character ( kind=c_char ), dimension(*) :: field_name
-       integer ( kind=c_int ), value :: component_id
-       integer ( kind=c_int )        :: point_ids(*)
-       integer ( kind=c_int )        :: mask_ids(*)
-       integer ( kind=c_int ), value :: num_pointsets
-       real ( kind=c_double ), value :: frac_mask_fallback_value
-       integer ( kind=c_int ), value :: collection_size
-       character ( kind=c_char ), dimension(*) :: timestep
-       integer ( kind=c_int ), value :: time_unit
-       integer ( kind=c_int )        :: field_id
-
-     end subroutine yac_cdef_field_mask_frac_c
-
-  end interface
-
-
-  !
-  ! Definition of coupling fields
-  !
-  character(len=*), intent (in) :: field_name      !< [IN] short name of the field
-  integer, intent (in)          :: component_id    !< [IN] component identifier
-  integer, intent (in)          :: point_ids(*)    !< [IN] point identifier
-  integer, intent (in)          :: mask_ids(*)     !< [IN] mask identifier
-  integer, intent (in)          :: num_pointsets   !< [IN] number of pointsets per grid
-  double precision, intent (in) :: frac_mask_fallback_value
-                                                   !< [IN] fractional mask fallback value
-  integer, intent (in)          :: collection_size !< [IN] collection size
-  character(len=*), intent (in) :: timestep        !< [IN] timestep
-  integer, intent (in)          :: time_unit       !< [IN] unit of timestep
-  integer, intent (out)         :: field_id        !< [OUT] returned field handle
-
-  call yac_check_strlength ( field_name )
-  call yac_check_strlength ( timestep )
-
-  call yac_cdef_field_mask_frac_c ( TRIM(field_name) // c_null_char, &
-                                    component_id,                    &
-                                    point_ids,                       &
-                                    mask_ids,                        &
-                                    num_pointsets,                   &
-                                    frac_mask_fallback_value,        &
-                                    collection_size,                 &
-                                    TRIM(timestep) // c_null_char,   &
-                                    time_unit,                       &
-                                    field_id )
-
-end subroutine yac_fdef_field_mask_frac
 
 ! -----------------------------------------------------------------------
 
@@ -6495,6 +6335,78 @@ end function yac_fget_field_datetime
 
 ! ---------------------------------------------------------------------
 
+ subroutine yac_fenable_field_frac_mask( &
+   comp_name, grid_name, field_name, frac_mask_fallback_value)
+
+   use, intrinsic :: iso_c_binding, only: c_null_char
+   use mo_yac_finterface, dummy => yac_fenable_field_frac_mask
+
+   implicit none
+
+   interface
+      subroutine yac_cenable_field_frac_mask_c (comp_name,                &
+                                                grid_name,                &
+                                                field_name,               &
+                                                frac_mask_fallback_value) &
+           bind( c, name="yac_cenable_field_frac_mask" )
+        use, intrinsic :: iso_c_binding, only: c_char, c_double
+        character(kind=c_char), dimension(*), intent(in) :: comp_name
+        character(kind=c_char), dimension(*), intent(in) :: grid_name
+        character(kind=c_char), dimension(*), intent(in) :: field_name
+        real(kind=c_double), value :: frac_mask_fallback_value
+      end subroutine yac_cenable_field_frac_mask_c
+   end interface
+
+   character(len=*), intent(in) :: comp_name
+   character(len=*), intent(in) :: grid_name
+   character(len=*), intent(in) :: field_name
+   double precision, intent(in) :: frac_mask_fallback_value
+
+   CALL yac_cenable_field_frac_mask_c (  &
+        TRIM(comp_name) // c_null_char,  &
+        TRIM(grid_name) // c_null_char,  &
+        TRIM(field_name) // c_null_char, &
+        frac_mask_fallback_value)
+ end subroutine yac_fenable_field_frac_mask
+
+ subroutine yac_fenable_field_frac_mask_instance(yac_instance_id, comp_name, &
+      grid_name, field_name, frac_mask_fallback_value)
+
+   use, intrinsic :: iso_c_binding, only: c_null_char
+   use mo_yac_finterface, dummy => yac_fenable_field_frac_mask_instance
+
+   implicit none
+
+   interface
+      subroutine yac_cenable_field_frac_mask_instance_c ( &
+        yac_instance_id, comp_name, grid_name, field_name, &
+        frac_mask_fallback_value) &
+          bind( c, name="yac_cenable_field_frac_mask_instance" )
+        use, intrinsic :: iso_c_binding, only: c_char, c_double, c_int
+        integer(kind=c_int), intent(in), value           :: yac_instance_id
+        character(kind=c_char), dimension(*), intent(in) :: comp_name
+        character(kind=c_char), dimension(*), intent(in) :: grid_name
+        character(kind=c_char), dimension(*), intent(in) :: field_name
+        real(kind=c_double), value :: frac_mask_fallback_value
+      end subroutine yac_cenable_field_frac_mask_instance_c
+   end interface
+
+   integer, intent(in)          :: yac_instance_id
+   character(len=*), intent(in) :: comp_name
+   character(len=*), intent(in) :: grid_name
+   character(len=*), intent(in) :: field_name
+   double precision, intent(in) :: frac_mask_fallback_value
+
+   CALL yac_cenable_field_frac_mask_instance_c (  &
+        yac_instance_id,                          &
+        TRIM(comp_name) // c_null_char,           &
+        TRIM(grid_name) // c_null_char,           &
+        TRIM(field_name) // c_null_char,          &
+        frac_mask_fallback_value)
+ end subroutine yac_fenable_field_frac_mask_instance
+
+! ---------------------------------------------------------------------
+
  function yac_fget_field_frac_mask_fallback_value ( &
    comp_name, grid_name, field_name )
 
@@ -6790,7 +6702,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
         TRIM(metadata) // c_null_char)
  end subroutine yac_fdef_grid_metadata_instance
 
-  subroutine yac_fdef_field_metadata(comp_name, grid_name, field_name, metadata)
+ subroutine yac_fdef_field_metadata(comp_name, grid_name, field_name, metadata)
 
    use, intrinsic :: iso_c_binding, only: c_null_char
    use mo_yac_finterface, dummy => yac_fdef_field_metadata
