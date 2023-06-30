@@ -150,14 +150,19 @@ cdef extern from "yac_interface.h":
                                                  const char * field_name )
   int yac_cget_field_role_instance ( int yac_instance_id, const char* comp_name,
                                      const char* grid_name, const char* field_name )
-  double yac_cenable_field_frac_mask ( int yac_instance_id,
-                                       const char* comp_name,
-                                       const char* grid_name,
-                                       const char * field_name )
+  void yac_cenable_field_frac_mask_instance ( int yac_instance_id,
+                                              const char* comp_name,
+                                              const char* grid_name,
+                                              const char * field_name,
+                                              double frac_mask_fallback_value)
   int yac_cget_field_collection_size_instance ( int yac_instance_id,
-                                                        const char* comp_name,
-                                                        const char* grid_name,
-                                                        const char * field_name )
+                                                const char* comp_name,
+                                                const char* grid_name,
+                                                const char * field_name )
+  double yac_cget_field_frac_mask_fallback_value_instance ( int yac_instance_id,
+                                                            const char* comp_name,
+                                                            const char* grid_name,
+                                                            const char * field_name )
   void yac_cdef_component_metadata_instance ( int yac_instance_id,
                                               const char* comp_name,
                                               const char* metadata)
@@ -599,11 +604,11 @@ class YAC:
         """
         @see yac_cenable_field_frac_mask
         """
-        yac_cenable_field_frac_mask(self.instance_id,
-                                    comp_name.encode(),
-                                    grid_name.encode(),
-                                    field_name.encode(),
-                                    frac_mask_fallback_value)
+        yac_cenable_field_frac_mask_instance(self.instance_id,
+                                             comp_name.encode(),
+                                             grid_name.encode(),
+                                             field_name.encode(),
+                                             frac_mask_fallback_value)
 
     def def_component_metadata(self, comp_name : str, metadata : bytes):
         """
