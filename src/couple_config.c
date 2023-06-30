@@ -399,7 +399,7 @@ static void yac_couple_config_field_merge(
   data_pairs[METADATA_IDX].len = (int)metadata_len;
   data_pairs[METADATA_IDX].rank = rank;
   data_pairs[FRAC_MASK_IDX].len =
-    (b != NULL) && (b->frac_mask_fallback_value != YAC_FRAC_MASK_UNDEF);
+    (b != NULL) && (b->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE);
   data_pairs[FRAC_MASK_IDX].rank = rank;
   data_pairs[COLLECTION_SIZE_IDX].len =
     ((b == NULL) || (b->collection_size == SIZE_MAX))?
@@ -477,7 +477,7 @@ static void yac_couple_config_field_merge(
     // check for consistency
     // (use memcmp for comparison, because it can be nan)
     YAC_ASSERT_F(
-      (b == NULL) || (b->frac_mask_fallback_value == YAC_FRAC_MASK_UNDEF) ||
+      (b == NULL) || (b->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE) ||
       !memcmp(
         &b->frac_mask_fallback_value, &frac_mask_fallback_value,
         sizeof(double)),
@@ -686,8 +686,7 @@ static void check_grid_idx(
 static size_t yac_couple_config_component_add_field_(
   struct yac_couple_config * couple_config,
   size_t comp_idx, size_t grid_idx, char const * name,
-  char const * timestep, double frac_mask_fallback_value,
-  size_t collection_size) {
+  char const * timestep, size_t collection_size) {
 
   check_component_idx(
     couple_config, comp_idx,
@@ -708,26 +707,12 @@ static size_t yac_couple_config_component_add_field_(
       // if no collection size is defined for the field
       if (component->fields[i].collection_size == SIZE_MAX)
         component->fields[i].collection_size = collection_size;
-      if (component->fields[i].frac_mask_fallback_value ==
-          YAC_FRAC_MASK_UNDEF)
-        component->fields[i].frac_mask_fallback_value =
-          frac_mask_fallback_value;
       YAC_ASSERT_F(
         !timestep ||
         !strcmp(timestep, component->fields[i].timestep),
         "ERROR(yac_couple_config_component_add_field): "
         "inconsistent timestep definition (\"%s\" != \"%s\")",
         timestep, component->fields[i].timestep);
-      YAC_ASSERT_F(
-        frac_mask_fallback_value == YAC_FRAC_MASK_UNDEF ||
-        !memcmp(
-          &frac_mask_fallback_value,
-          &(component->fields[i].frac_mask_fallback_value),
-          sizeof(double)),
-        "ERROR(yac_couple_config_component_add_field): "
-        "inconsistent frac_mask_fallback_value definition (%lf != %lf)",
-        frac_mask_fallback_value,
-        component->fields[i].frac_mask_fallback_value);
       YAC_ASSERT_F(
         collection_size == SIZE_MAX ||
         collection_size == component->fields[i].collection_size,
@@ -753,7 +738,7 @@ static size_t yac_couple_config_component_add_field_(
   field->grid_idx = grid_idx;
   field->timestep = timestep?strdup(timestep):NULL;
   field->metadata = NULL;
-  field->frac_mask_fallback_value = frac_mask_fallback_value;
+  field->frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE;
   field->collection_size = collection_size;
   return field_idx;
 }
@@ -761,13 +746,13 @@ static size_t yac_couple_config_component_add_field_(
 void yac_couple_config_component_add_field(
   struct yac_couple_config * couple_config, const char* component_name,
     const char* grid_name, const char* name, char const * timestep,
-    double frac_mask_fallback_value, size_t collection_size) {
+    size_t collection_size) {
 
   yac_couple_config_component_add_field_(
     couple_config,
     yac_couple_config_get_component_idx(couple_config, component_name),
     yac_couple_config_get_grid_idx(couple_config, grid_name),
-    name, timestep, frac_mask_fallback_value, collection_size);
+    name, timestep, collection_size);
 }
 
 size_t yac_couple_config_get_num_couples(
@@ -1103,6 +1088,43 @@ void yac_couple_config_get_field_grid_names(
     couple_config->grids[
       couple_config->components[tgt_component_idx].
         fields[tgt_field_idx].grid_idx].name;
+}
+
+void yac_couple_config_field_enable_frac_mask(
+  struct yac_couple_config * couple_config,
+  char const * comp_name, char const * grid_name, char const * field_name,
+  double frac_mask_fallback_value) {
+
+  YAC_ASSERT_F(
+    (frac_mask_fallback_value != YAC_FRAC_MASK_UNDEF) &&
+    (frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE),
+    "ERROR(yac_couple_config_field_enable_frac_mask): "
+    "\"%lf\" is not a valid fractional mask fallback value "
+    "(component: \"%s\" grid: \"%s\" field \"%s\")",
+    frac_mask_fallback_value, comp_name, grid_name, field_name);
+
+  size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
+  size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
+  size_t field_idx = yac_couple_config_get_field_idx(couple_config,
+    comp_idx, grid_idx, field_name);
+
+  double old_frac_mask_fallback_value =
+    couple_config->components[comp_idx].fields[field_idx].
+      frac_mask_fallback_value;
+
+  YAC_ASSERT_F(
+    (old_frac_mask_fallback_value == YAC_FRAC_MASK_UNDEF) ||
+    (old_frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE) ||
+    (old_frac_mask_fallback_value == frac_mask_fallback_value),
+    "ERROR(yac_couple_config_field_enable_frac_mask): "
+    "fractional mask fallback value was already set:\n"
+    "\told value \"%lf\" new value \"%lf\" "
+    "(component: \"%s\" grid: \"%s\" field \"%s\")",
+    old_frac_mask_fallback_value, frac_mask_fallback_value,
+    comp_name, grid_name, field_name);
+
+  couple_config->components[comp_idx].fields[field_idx].
+      frac_mask_fallback_value = frac_mask_fallback_value;
 }
 
 double yac_couple_config_get_frac_mask_fallback_value(
@@ -1691,8 +1713,7 @@ static void yac_couple_config_pack_field(
     "ERROR(yac_couple_config_pack_field): invalid collection size")
 
   int grid_idx = (int)field->grid_idx;
-  double frac_mask_fallback_value =
-    field->frac_mask_fallback_value;
+  double frac_mask_fallback_value = field->frac_mask_fallback_value;
   int collection_size =
     (field->collection_size == SIZE_MAX)?
       INT_MAX:(int)(field->collection_size);
@@ -2239,11 +2260,11 @@ void yac_couple_config_def_couple(
   size_t src_field_idx =
     yac_couple_config_component_add_field_(
       couple_config, src_comp_idx, src_grid_idx,
-      src_field_name, NULL, YAC_FRAC_MASK_UNDEF, SIZE_MAX);
+      src_field_name, NULL, SIZE_MAX);
   size_t tgt_field_idx =
     yac_couple_config_component_add_field_(
       couple_config, tgt_comp_idx, tgt_grid_idx,
-      tgt_field_name, NULL, YAC_FRAC_MASK_UNDEF, SIZE_MAX);
+      tgt_field_name, NULL, SIZE_MAX);
 
   // check if field_couple exists
   for(size_t i = 0; i < couple->num_field_couples; ++i)

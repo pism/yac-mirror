@@ -1279,9 +1279,13 @@ struct coupling_field * yac_instance_add_field(
 
   // add field to coupling configuration
   yac_couple_config_component_add_field(
-    couple_config, component_name,
-    grid_name, field_name, timestep, frac_mask_fallback_value,
-    collection_size);
+    couple_config, component_name, grid_name, field_name,
+    timestep, collection_size);
+  if ((frac_mask_fallback_value != YAC_FRAC_MASK_UNDEF) &&
+      (frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE))
+    yac_couple_config_field_enable_frac_mask(
+      couple_config, component_name, grid_name, field_name,
+      frac_mask_fallback_value);
 
   // check whether the field is already defined
   for (size_t i = 0; i < instance->num_cpl_fields; ++i) {
