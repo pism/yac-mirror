@@ -434,9 +434,9 @@ static void compute_norm_vector_kahan(
 
   crossproduct_kahan(a, b, norm_vector);
 
-  double scale = 1.0 / sqrtl(norm_vector[0] * norm_vector[0] +
-                             norm_vector[1] * norm_vector[1] +
-                             norm_vector[2] * norm_vector[2]);
+  double scale = 1.0 / sqrt(norm_vector[0] * norm_vector[0] +
+                            norm_vector[1] * norm_vector[1] +
+                            norm_vector[2] * norm_vector[2]);
   norm_vector[0] *= scale;
   norm_vector[1] *= scale;
   norm_vector[2] *= scale;

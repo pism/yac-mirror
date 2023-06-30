@@ -362,7 +362,7 @@ static inline void XYZtoLL (double const p_in[], double * lon, double * lat) {
 // computation of the determinant of a 2x2 matrix using Kahan summation
 static inline double det2_kahan(double a, double b, double c, double d) {
   double bc = b*c;
-  double e_bc = fmal(b,c,-bc); // the rounding error of the multiplication
+  double e_bc = fma(b,c,-bc); // the rounding error of the multiplication
   double det = fma(a,d,-bc);
   return det + e_bc;
 }
