@@ -740,6 +740,18 @@ void yac_cpredef_comp_instance(
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
 
+  YAC_ASSERT(
+    (name != NULL) && (*name != '\0'),
+    "ERROR(yac_cpredef_comp_instance): missing component name");
+
+  for (size_t i = 0; i < num_components; ++i) {
+    YAC_ASSERT_F(
+      (components[i]->instance != instance) ||
+      strcmp(components[i]->name, name),
+      "ERROR(yac_cpredef_comp_instance): "
+      "component \"%s\" is already defined", name);
+  }
+
   components =
     xrealloc(
       components, (num_components + 1) * sizeof(*components));
