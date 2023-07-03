@@ -118,6 +118,9 @@ cdef extern from "yac_interface.h":
   void yac_cdef_comp_instance ( int yac_instance_id,
                                 const char * comp_name,
                                 int * comp_id )
+  void yac_cpredef_comp_instance ( int yac_instance_id,
+                                   const char * comp_name,
+                                   int * comp_id )
   void yac_cget_comp_comm ( int comp_id, MPI_Comm* comp_comm )
   void yac_cdef_datetime_instance ( int yac_instance_id,
                                        const char * start_datetime,
@@ -444,6 +447,14 @@ class YAC:
         """
         cdef int comp_id
         yac_cdef_comp_instance(self.instance_id, comp_name.encode(), &comp_id)
+        return Component(comp_id)
+
+    def predef_comp(self, comp_name :str):
+        """
+        @see yac_cpredef_comp_instance
+        """
+        cdef int comp_id
+        yac_cpredef_comp_instance(self.instance_id, comp_name.encode(), &comp_id)
         return Component(comp_id)
 
     def def_datetime(self, start_datetime, end_datetime):
