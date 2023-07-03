@@ -377,9 +377,7 @@ static int yac_init(MPI_Comm comm) {
 }
 
 int yac_cget_default_instance_id(){
-  YAC_ASSERT(default_instance_id != INT_MAX,
-             "ERROR(yac_cget_default_instance_id): The default instance was not "
-             "initialized yet");
+  check_default_instance_id("yac_cget_default_instance_id");
   return default_instance_id;
 }
 
