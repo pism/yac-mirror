@@ -519,7 +519,6 @@ void yac_ccleanup () {
   check_default_instance_id("yac_ccleanup");
 
   yac_ccleanup_instance(default_instance_id);
-  default_instance_id = INT_MAX;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -547,7 +546,6 @@ void yac_cfinalize () {
 
   if (default_instance_id != INT_MAX)
     yac_ccleanup_instance_(default_instance_id);
-  default_instance_id = INT_MAX;
 
   /* cleanup close MPI */
 
