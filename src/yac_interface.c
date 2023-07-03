@@ -516,7 +516,6 @@ static void yac_ccleanup_instance_(int yac_instance_id) {
       components[i]->instance = NULL;
     }
   }
-
 }
 
 void yac_ccleanup_instance (int yac_instance_id) {
@@ -642,12 +641,34 @@ char * yac_cget_version ( void ) {
 
 /* ---------------------------------------------------------------------- */
 
+static struct user_input_data_component * get_user_input_data_component(
+  int comp_id, char const * routine) {
+
+  struct user_input_data_component * comp_info =
+    yac_unique_id_to_pointer(comp_id, "comp_id");
+
+  YAC_ASSERT_F(
+    comp_info->instance != NULL,
+    "ERROR(%s): instance of component \"%s\" is already finalized",
+    routine, comp_info->name);
+
+  YAC_ASSERT_F(
+    comp_info->component_index != SIZE_MAX,
+    "ERROR(%s): component definition has not yet been completed "
+    "(component name: \"%s\")",
+    routine, comp_info->name);
+
+  return comp_info;
+}
+
+/* ---------------------------------------------------------------------- */
+
 /* c interface routine */
 
 void yac_cget_comp_comm ( int comp_id, MPI_Comm *comp_comm ) {
 
   struct user_input_data_component * comp_info =
-    yac_unique_id_to_pointer(comp_id, "comp_id");
+    get_user_input_data_component(comp_id, "yac_cget_comp_comm");
 
   MPI_Comm_dup(
     yac_component_get_communicator(
@@ -670,7 +691,7 @@ void yac_get_comp_comm_f2c ( int comp_id, MPI_Fint *comp_comm_f ) {
 void yac_cset_comp_io_proc_step ( int comp_id, int io_proc_step ) {
 
   struct user_input_data_component * comp_info =
-    yac_unique_id_to_pointer(comp_id, "comp_id");
+    get_user_input_data_component(comp_id, "yac_cset_comp_io_proc_step");
 
   yac_component_set_io_proc_step(
     yac_instance_get_component(
@@ -682,7 +703,7 @@ void yac_cset_comp_io_proc_step ( int comp_id, int io_proc_step ) {
 void yac_cget_comp_io_proc_step ( int comp_id, int * io_proc_step ) {
 
   struct user_input_data_component * comp_info =
-    yac_unique_id_to_pointer(comp_id, "comp_id");
+    get_user_input_data_component(comp_id, "yac_cget_comp_io_proc_step");
 
   *io_proc_step =
     yac_component_get_io_proc_step(
@@ -1064,7 +1085,7 @@ void yac_cdef_field_mask ( char const * name,
   }
 
   struct user_input_data_component * comp_info =
-    yac_unique_id_to_pointer(comp_id, "comp_id");
+    get_user_input_data_component(comp_id, "yac_cdef_field_mask");
 
   *field_id =
     yac_pointer_to_unique_id(
