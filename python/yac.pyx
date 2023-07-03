@@ -109,8 +109,11 @@ cdef extern from "yac_interface.h":
   cdef const int _SPMAP_AVG "YAC_SPMAP_AVG"
   cdef const int _SPMAP_DIST "YAC_SPMAP_DIST"
 
+  void yac_cinit ()
   void yac_cinit_instance ( int * yac_instance_id )
+  void yac_cinit_comm (MPI_Comm comm )
   void yac_cinit_comm_instance (MPI_Comm comm, int * yac_instance_id )
+  int yac_cget_default_instance_id()
   void yac_ccleanup_instance (int yac_instance_id)
   void yac_cdef_comp_instance ( int yac_instance_id,
                                 const char * comp_name,
@@ -390,19 +393,27 @@ class YAC:
 
     The destructor finalizes the YAC instance by calling yac_cfinalize_instance
     """
-    def __init__(self, comm = None):
+    def __init__(self, comm = None, default_instance = False):
         """
         @see yac_cinit_instance
         """
         cdef int instance_id
         cdef MPI_Comm c_comm
         if comm is None:
-            yac_cinit_instance(&instance_id)
+            if default_instance:
+                yac_cinit()
+                instance_id = yac_cget_default_instance_id()
+            else:
+                yac_cinit_instance(&instance_id)
         else:
             from mpi4py import MPI
             if type(comm) is MPI.Intracomm:
                 comm = MPI.Comm.py2f(comm)
-            yac_cinit_comm_instance(MPI_Comm_f2c(comm), &instance_id)
+            if default_instance:
+                yac_cinit_comm(MPI_Comm_f2c(comm))
+                instance_id = yac_cget_default_instance_id()
+            else:
+                yac_cinit_comm_instance(MPI_Comm_f2c(comm), &instance_id)
         self.instance_id = instance_id
 
     def __del__(self):

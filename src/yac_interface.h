@@ -205,6 +205,16 @@ extern int YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
 void yac_cmpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
   MPI_Comm * group_comms);
 
+/** Getter function for the default instance
+
+    Returns the instance id of the default instance.
+
+    @remark The default instance needs to be initialised before calling this function
+    @returns The instance id of the default isntance
+
+ */
+int yac_cget_default_instance_id();
+
 /** Elementary initialisation of the whole system
 
      @remark this call initialises the default YAC instance

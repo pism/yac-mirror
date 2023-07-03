@@ -376,6 +376,13 @@ static int yac_init(MPI_Comm comm) {
       yac_instance_new(comm));
 }
 
+int yac_cget_default_instance_id(){
+  YAC_ASSERT(default_instance_id != INT_MAX,
+             "ERROR(yac_cget_default_instance_id): The default instance was not "
+             "initialized yet");
+  return default_instance_id;
+}
+
 void yac_cinit_comm_instance (
   MPI_Comm comm, int * yac_instance_id) {
 
@@ -496,6 +503,8 @@ static void yac_ccleanup_instance_(int yac_instance_id) {
   yac_instance_delete(
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"));
   --yac_instance_count;
+  if(yac_instance_id == default_instance_id)
+    default_instance_id = INT_MAX;
 
 }
 
