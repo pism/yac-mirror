@@ -249,6 +249,12 @@ cdef extern from "yac_interface.h":
                    const double * send_field,
                    int *info,
                    int *ierror )
+  void yac_cput_frac_ ( const int field_id,
+                        const int collection_size,
+                        double *send_field,
+                        double *send_frac_mask,
+                        int    *info,
+                        int    *ierr )
   const char* yac_cget_field_name_from_field_id ( int field_id )
   int yac_cget_role_from_field_id ( int field_id )
   const char* yac_cget_timestep_from_field_id ( int field_id )
@@ -875,14 +881,21 @@ class Field:
             raise RuntimeError("yac_cget returned error number " + str(ierror))
         return buf, Action(info)
 
-    def put(self, buf):
+    def put(self, buf, frac_mask = None):
         """
         @see yac_cput_
         """
         cdef int info
         cdef int ierror
         cdef double[:,:,::1] buf_view = np.ascontiguousarray(buf.reshape(-1,self.collection_size,self.size), dtype=np.double)
-        yac_cput_(self.field_id, self.collection_size, &buf_view[0,0,0], &info, &ierror)
+        cdef double[:,:,::1] frac_mask_view
+        if frac_mask is not None:
+            frac_mask_view = np.ascontiguousarray(
+                frac_mask.reshape(-1,self.collection_size,self.size), dtype=np.double)
+            yac_cput_frac_(self.field_id, self.collection_size, &buf_view[0,0,0],
+                           &frac_mask_view[0,0,0], &info, &ierror)
+        else:
+            yac_cput_(self.field_id, self.collection_size, &buf_view[0,0,0], &info, &ierror)
         if ierror != 0:
             raise RuntimeError("yac_cput returned error number " + str(ierror))
         return Action(info)
