@@ -122,6 +122,7 @@ int const YAC_SPMAP_DIST = SPMAP_DIST;
 struct user_input_data_component {
   struct yac_instance * instance;
   size_t component_index;
+  char * name;
 };
 
 struct user_input_data_points {
@@ -278,7 +279,10 @@ static void yac_free_masks() {
 
 static void yac_free_components() {
 
-  for (size_t i = 0; i < num_components; ++i) free(components[i]);
+  for (size_t i = 0; i < num_components; ++i){
+    free(components[i]->name);
+    free(components[i]);
+  }
   free(components);
   components = NULL;
   num_components = 0;
@@ -497,12 +501,21 @@ void yac_cread_config_json( const char * yaml_filename){
 
 static void yac_ccleanup_instance_(int yac_instance_id) {
 
+  struct yac_instance * instance
+    = yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+
   /* free memory */
-  yac_instance_delete(
-    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"));
+  yac_instance_delete(instance);
   --yac_instance_count;
   if(yac_instance_id == default_instance_id)
     default_instance_id = INT_MAX;
+
+  // remove dangeling pointers from components
+  for(int i = 0; i<num_components;++i){
+    if(components[i]->instance == instance){
+      components[i]->instance = NULL;
+    }
+  }
 
 }
 
@@ -721,6 +734,29 @@ void yac_cget_comps_comm_f2c(
 
 /* ---------------------------------------------------------------------- */
 
+void yac_cpredef_comp_instance(
+  int yac_instance_id, char const * name, int * comp_id){
+
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+
+  components =
+    xrealloc(
+      components, (num_components + 1) * sizeof(*components));
+
+  components[num_components] = xmalloc(1 * sizeof(**components));
+  components[num_components]->instance = instance;
+  components[num_components]->component_index = SIZE_MAX; // not determined yet
+  components[num_components]->name = strdup(name);
+  *comp_id = yac_pointer_to_unique_id(components[num_components]);
+  num_components++;
+}
+
+void yac_cpredef_comp(char const * name, int * comp_id){
+  check_default_instance_id("yac_cpredef_comp");
+  yac_cpredef_comp_instance(default_instance_id, name, comp_id);
+}
+
 void yac_cdef_comps_instance(
   int yac_instance_id, char const ** comp_names, int num_comps,
   int * comp_ids) {
@@ -728,18 +764,23 @@ void yac_cdef_comps_instance(
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
 
-  yac_instance_def_components(instance, comp_names, (size_t)num_comps);
+  for(int i = 0; i<num_comps; ++i)
+    yac_cpredef_comp_instance(yac_instance_id, comp_names[i], comp_ids + i);
 
-  components =
-    xrealloc(
-      components, (num_components + (size_t)num_comps) * sizeof(*components));
-
-  for (int i = 0; i < num_comps; ++i, ++num_components) {
-    components[num_components] = xmalloc(1 * sizeof(**components));
-    components[num_components]->instance = instance;
-    components[num_components]->component_index = (size_t)i;
-    comp_ids[i] = yac_pointer_to_unique_id(components[num_components]);
+  // count predefined components and set their index
+  size_t comp_counter = 0;
+  char const ** all_comp_names = xmalloc(num_components * sizeof(*all_comp_names));
+  for(int i = 0; i<num_components; ++i){
+    if(components[i]->instance == instance){
+      all_comp_names[comp_counter] = components[i]->name;
+      components[i]->component_index = comp_counter;
+      comp_counter++;
+    }
   }
+
+  yac_instance_def_components(instance, all_comp_names, comp_counter);
+
+  free(all_comp_names);
 }
 
 void yac_cdef_comps (
