@@ -1228,6 +1228,11 @@ void yac_instance_def_components(
   }
 }
 
+int yac_instance_components_are_defined(
+  struct yac_instance * instance) {
+  return instance->phase > INSTANCE_DEFINITION_COMP;
+}
+
 struct component * yac_instance_get_component(
   struct yac_instance * instance, size_t component_index) {
   CHECK_MIN_PHASE(yac_instance_get_component, INSTANCE_DEFINITION_COMP);

@@ -148,6 +148,13 @@ void yac_instance_def_components(
   struct yac_instance * instance, char const ** comp_names, size_t num_comps);
 
 /**
+ * Returns true if the components for this instance have already been defined
+ * @param[in] instance yac instance
+ */
+int yac_instance_components_are_defined(
+  struct yac_instance * instance);
+
+/**
  * Adds a coupling field to a yac instance
  * @param[in] instance          yac instance
  * @param[in] field_name        name of the coupling field

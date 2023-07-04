@@ -762,6 +762,10 @@ void yac_cpredef_comp_instance(
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
 
   YAC_ASSERT(
+    !yac_instance_components_are_defined(instance),
+    "ERROR(yac_cpredef_comp_instance): components have already been defined");
+
+  YAC_ASSERT(
     (name != NULL) && (*name != '\0'),
     "ERROR(yac_cpredef_comp_instance): missing component name");
 
