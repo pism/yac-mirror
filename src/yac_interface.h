@@ -400,6 +400,28 @@ void yac_cread_config_json(const char * json_file);
 
 /* -------------------------------------------------------------------------------- */
 
+/** Non-blocking pre-definition of a component for the default YAC instance.
+
+     @param[in]  comp_name name of the component
+     @param[out] comp_id   component Id
+     @remark this call does not finish the component defintiion phase. I.e. the
+     component communicators are not set up after this call.
+*/
+
+void yac_cpredef_comp(char const * name, int * comp_id);
+
+/** Non-blocking pre-definition of a component.
+
+    @param[in]  yac_instance_id id of the YAC instance
+    @param[in]  comp_name name of the component
+    @param[out] comp_id   component Id
+    @remark this call does not finish the component defintiion phase. I.e. the
+    component communicators are not set up after this call.
+*/
+
+void yac_cpredef_comp_instance(int yac_instance_id, char const * name, int * comp_id);
+
+
 /** Elementary definition of the component for the default YAC instance
 
      @param[in]  comp_name name of the component
@@ -407,7 +429,7 @@ void yac_cread_config_json(const char * json_file);
      @remark this call is collective for all processes that initialised the
              default YAC instance
      @remark components can only be defined once in the initialisation phase of
-             a YAC instance
+             a YAC instance. If you want to predefine a component, please use `yac_cpredef_comp`.
 */
 
      void yac_cdef_comp ( const char * comp_name,
@@ -421,7 +443,8 @@ void yac_cread_config_json(const char * json_file);
      @remark this call is collective for all processes that initialised the
              provided YAC instance
      @remark components can only be defined once in the initialisation phase of
-             a YAC instance
+             a YAC instance. If you want to predefine a component, please use
+             `yac_cpredef_comp_instance`.
 */
 
      void yac_cdef_comp_instance ( int yac_instance_id,

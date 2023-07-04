@@ -1284,7 +1284,7 @@ END SUBROUTINE yac_fpredef_comp
 SUBROUTINE yac_fpredef_comp_instance ( yac_instance_id, comp_name, comp_id )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_fdef_comp_instance
+  use mo_yac_finterface, dummy => yac_fpredef_comp_instance
   use mo_yac_iso_c_helpers
 
   implicit none
