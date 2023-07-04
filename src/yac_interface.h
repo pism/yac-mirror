@@ -957,6 +957,109 @@ void yac_cupdate(int field_id);
 
 /* -------------------------------------------------------------------------- */
 
+/** Get an extended coupling configuration (all parameters are set
+    to the default values)
+    @param[out] ext_couple_config_id extended coupling configuration
+ */
+void yac_cget_ext_couple_config(int * ext_couple_config_id);
+
+/** Frees an extended coupling configuration
+    @param[in] ext_couple_config_id
+ */
+void yac_cfree_ext_couple_config(int ext_couple_config_id);
+
+/** Sets the weight file name
+    @param[in] ext_couple_config_id extended coupling configuration
+    @param[in] weight_file name of a weight file
+    @remark if (weight_file == NULL) no weight file will be written
+ */
+void yac_cset_ext_couple_config_weight_file(int ext_couple_config_id,
+                                            char const * weight_file);
+
+/** Gets the weight file name
+    @param[in]  ext_couple_config_id extended coupling configuration
+    @param[out] weight_file          name of the weight file, if it is set;
+                                     NULL otherwise
+ */
+
+void yac_cget_ext_couple_config_weight_file(int ext_couple_config_id,
+                                            char const ** weight_file);
+
+/** Sets the mapping side
+    @param[in] ext_couple_config_id extended coupling configuration
+    @param[in] mapping_side mapping side
+    @remark Valid values are: source = 1 and target = 0
+ */
+void yac_cset_ext_couple_config_mapping_side(int ext_couple_config_id,
+                                             int mapping_side);
+
+/** Gets the mapping side
+    @param[in]  ext_couple_config_id extended coupling configuration
+    @param[out] mapping_size         mapping side
+ */
+
+void yac_cget_ext_couple_config_mapping_side(int ext_couple_config_id,
+                                             int * mapping_size);
+
+/* -------------------------------------------------------------------------- */
+
+/** Define couple using an extended coupling configuration
+    @param[in] yac_instance_id id of the YAC instance for that the couple
+               should be defined
+    @param[in] src_comp_name component name of the source component
+    @param[in] src_grid_name grid name of the source grid
+    @param[in] src_field_name field name of the source field
+    @param[in] tgt_comp_name component name of the target component
+    @param[in] tgt_grid_name grid name of the target grid
+    @param[in] tgt_field_name field name of the target field
+    @param[in] coupling_timestep time step for the coupling
+    @param[in] time_unit unit of coupling_timestep argument
+    @param[in] time_reduction type for reducing multiple timesteps
+               @see YAC_REDUCTION_TIME_NONE etc.
+    @param[in] interp_stack_config_id id of the interpolation stack config to
+               be used
+    @param[in] src_lag lag for this couple on the source component
+    @param[in] tgt_lag lag for this couple on the target component
+    @param[in] ext_couple_config_id extended coupling configuration
+ */
+
+void yac_cdef_couple_custom_instance(
+  int yac_instance_id,
+  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
+  char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
+  char const * coupling_timestep, int time_unit, int time_reduction,
+  int interp_stack_config_id, int src_lag, int tgt_lag,
+  int ext_couple_config_id);
+
+/** Define couple in the default yac instance using an extended
+    coupling configuration
+    @param[in] src_comp_name component name of the source component
+    @param[in] src_grid_name grid name of the source grid
+    @param[in] src_field_name field name of the source field
+    @param[in] tgt_comp_name component name of the target component
+    @param[in] tgt_grid_name grid name of the target grid
+    @param[in] tgt_field_name field name of the target field
+    @param[in] coupling_timestep time step for the coupling given in the defined
+               timestep unit
+    @param[in] time_unit unit of coupling_timestep argument
+    @param[in] time_reduction type for reducing multiple timesteps
+               @see YAC_REDUCTION_TIME_NONE etc.
+    @param[in] interp_stack_config_id id of the interpolation stack config to
+               be used
+    @param[in] src_lag lag for this couple on the source component
+    @param[in] tgt_lag lag for this couple on the target component
+    @param[in] ext_couple_config_id extended coupling configuration
+ */
+
+void yac_cdef_couple_custom(
+  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
+  char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
+  char const * coupling_timestep, int time_unit, int time_reduction,
+  int interp_stack_config_id, int src_lag, int tgt_lag,
+  int ext_couple_config_id);
+
+/* -------------------------------------------------------------------------- */
+
 /** Define couple
     @param[in] yac_instance_id id of the YAC instance for that the couple
                should be defined
@@ -974,10 +1077,6 @@ void yac_cupdate(int field_id);
                be used
     @param[in] src_lag lag for this couple on the source component
     @param[in] tgt_lag lag for this couple on the target component
-    @param[in] weight_file file name for the weights file. `nullptr` to disable
-               this feature
-    @param[in] mapping_side side where the mapping is computed. Currently only
-               source = 1 and target = 0 are allowed
  */
 
 void yac_cdef_couple_instance(
@@ -985,8 +1084,7 @@ void yac_cdef_couple_instance(
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
   char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
   char const * coupling_timestep, int time_unit, int time_reduction,
-  int interp_stack_config_id, int src_lag, int tgt_lag,
-  char const * weight_file, int mapping_side);
+  int interp_stack_config_id, int src_lag, int tgt_lag);
 
 /** Define couple in the default yac instance
     @param[in] src_comp_name component name of the source component
@@ -1004,18 +1102,13 @@ void yac_cdef_couple_instance(
                be used
     @param[in] src_lag lag for this couple on the source component
     @param[in] tgt_lag lag for this couple on the target component
-    @param[in] weight_file file name for the weights file. `nullptr` to disable
-               this feature
-    @param[in] mapping_side side where the mapping is computed. Currently only
-               source = 1 and target = 0 are allowed
  */
 
 void yac_cdef_couple(
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
-    char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
-    char const * coupling_timestep, int time_unit, int time_reduction,
-    int interp_stack_config_id, int src_lag, int tgt_lag,
-    char const * weight_file, int mapping_side);
+  char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
+  char const * coupling_timestep, int time_unit, int time_reduction,
+  int interp_stack_config_id, int src_lag, int tgt_lag);
 
 
 /* -------------------------------------------------------------------------------- */

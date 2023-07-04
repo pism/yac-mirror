@@ -94,13 +94,11 @@ void defs(const char* comp_name){
   yac_cdef_couple("compA", "compA", "field1",
     "compB", "compB", "field1",
     "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE,
-    interp_stack_id, 0, 0,
-    NULL, YAC_EXCHANGE_TYPE_SOURCE);
+    interp_stack_id, 0, 0);
   yac_cdef_couple("compA", "compA", "field2",
     "compB", "compB", "field2",
     "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE,
-    interp_stack_id, 0, 0,
-    NULL, YAC_EXCHANGE_TYPE_SOURCE);
+    interp_stack_id, 0, 0);
   yac_cenddef();
 }
 

@@ -160,6 +160,11 @@ static size_t num_masks = 0;
 static struct yac_interp_stack_config ** interp_stack_configs = NULL;
 static size_t num_interp_stack_configs = 0;
 
+struct yac_ext_couple_config {
+  char * weight_file;
+  int mapping_side;
+};
+
 /**
  * gives a unique index for a given pointer
  * @param[in] pointer
@@ -1238,13 +1243,82 @@ const char* yac_cget_field_metadata(const char* comp_name, const char* grid_name
     grid_name, field_name);
 }
 
-void yac_cdef_couple_instance(
+static void init_ext_couple_config(
+  struct yac_ext_couple_config * ext_couple_config) {
+  ext_couple_config->weight_file = NULL;
+  ext_couple_config->mapping_side = 1;
+}
+
+void yac_cget_ext_couple_config(int * ext_couple_config_id) {
+
+  struct yac_ext_couple_config * ext_couple_config =
+    xmalloc(1 * sizeof(*ext_couple_config));
+  init_ext_couple_config(ext_couple_config);
+  *ext_couple_config_id = yac_pointer_to_unique_id(ext_couple_config);
+}
+
+void yac_cfree_ext_couple_config(int ext_couple_config_id) {
+  struct yac_ext_couple_config * ext_couple_config =
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id");
+  free(ext_couple_config->weight_file);
+  free(ext_couple_config);
+}
+
+void yac_cset_ext_couple_config_weight_file_(
+  struct yac_ext_couple_config * ext_couple_config,
+  char const * weight_file) {
+  free(ext_couple_config->weight_file);
+  ext_couple_config->weight_file =
+    (weight_file != NULL)?strdup(weight_file):NULL;
+}
+
+void yac_cset_ext_couple_config_weight_file(int ext_couple_config_id,
+                                            char const * weight_file) {
+  yac_cset_ext_couple_config_weight_file_(
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id"),
+    weight_file);
+}
+
+void yac_cget_ext_couple_config_weight_file(int ext_couple_config_id,
+                                            char const ** weight_file) {
+  struct yac_ext_couple_config * ext_couple_config =
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id");
+  *weight_file = ext_couple_config->weight_file;
+}
+
+void yac_cset_ext_couple_config_mapping_side_(
+  struct yac_ext_couple_config * ext_couple_config,
+  int mapping_side) {
+  YAC_ASSERT_F(
+    (mapping_side == 0) ||
+    (mapping_side == 1),
+    "ERROR(yac_cset_ext_couple_config_mapping_side_): "
+    "\"%d\" is not a valid mapping side (has to be 0 or 1)",
+    mapping_side);
+  ext_couple_config->mapping_side = mapping_side;
+}
+
+void yac_cset_ext_couple_config_mapping_side(int ext_couple_config_id,
+                                             int mapping_side) {
+  yac_cset_ext_couple_config_mapping_side_(
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id"),
+    mapping_side);
+}
+
+void yac_cget_ext_couple_config_mapping_side(int ext_couple_config_id,
+                                             int * mapping_side) {
+  struct yac_ext_couple_config * ext_couple_config =
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id");
+  *mapping_side = ext_couple_config->mapping_side;
+}
+
+void yac_cdef_couple_custom_instance_(
   int yac_instance_id,
-    char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
-    char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
-    char const * coupling_timestep, int time_unit, int time_reduction,
-    int interp_stack_config_id, int src_lag, int tgt_lag,
-    char const * weight_file, int mapping_on_source) {
+  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
+  char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
+  char const * coupling_timestep, int time_unit, int time_reduction,
+  int interp_stack_config_id, int src_lag, int tgt_lag,
+  struct yac_ext_couple_config * ext_couple_config) {
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   struct yac_interp_stack_config * interp_stack_config =
@@ -1256,21 +1330,107 @@ void yac_cdef_couple_instance(
     src_comp_name, src_grid_name, src_field_name,
     tgt_comp_name, tgt_grid_name, tgt_field_name,
     coupling_timestep_iso8601, time_reduction,
-    interp_stack_config, src_lag, tgt_lag, weight_file, mapping_on_source);
+    interp_stack_config, src_lag, tgt_lag,
+    ext_couple_config->weight_file,
+    ext_couple_config->mapping_side);
+}
+
+void yac_cdef_couple_custom_instance(
+  int yac_instance_id,
+  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
+  char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
+  char const * coupling_timestep, int time_unit, int time_reduction,
+  int interp_stack_config_id, int src_lag, int tgt_lag,
+  int ext_couple_config_id) {
+
+  yac_cdef_couple_custom_instance_(
+    yac_instance_id, src_comp_name, src_grid_name, src_field_name,
+    tgt_comp_name, tgt_grid_name, tgt_field_name, coupling_timestep,
+    time_unit, time_reduction, interp_stack_config_id, src_lag, tgt_lag,
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id"));
+}
+
+void yac_cdef_couple_custom(
+  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
+  char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
+  char const * coupling_timestep, int time_unit, int time_reduction,
+  int interp_stack_config_id, int src_lag, int tgt_lag,
+  int ext_couple_config_id) {
+
+  check_default_instance_id("yac_cdef_couple_custom");
+  yac_cdef_couple_custom_instance_(default_instance_id,
+    src_comp_name, src_grid_name, src_field_name,
+    tgt_comp_name, tgt_grid_name, tgt_field_name, coupling_timestep,
+    time_unit, time_reduction, interp_stack_config_id, src_lag, tgt_lag,
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id"));
+}
+
+void yac_cdef_couple_instance(
+  int yac_instance_id,
+  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
+  char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
+  char const * coupling_timestep, int time_unit, int time_reduction,
+  int interp_stack_config_id, int src_lag, int tgt_lag) {
+
+  struct yac_ext_couple_config ext_couple_config;
+  init_ext_couple_config(&ext_couple_config);
+
+  yac_cdef_couple_custom_instance_(
+    yac_instance_id, src_comp_name, src_grid_name, src_field_name,
+    tgt_comp_name, tgt_grid_name, tgt_field_name, coupling_timestep,
+    time_unit, time_reduction, interp_stack_config_id, src_lag, tgt_lag,
+    &ext_couple_config);
 }
 
 void yac_cdef_couple(
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
     char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
     char const * coupling_timestep, int time_unit, int time_reduction,
-    int interp_stack_config_id, int src_lag, int tgt_lag,
-    char const * weight_file, int mapping_on_source){
+    int interp_stack_config_id, int src_lag, int tgt_lag){
+
   check_default_instance_id("yac_cdef_couple");
   yac_cdef_couple_instance(default_instance_id,
     src_comp_name, src_grid_name, src_field_name,
     tgt_comp_name, tgt_grid_name, tgt_field_name,
     coupling_timestep, time_unit, time_reduction,  interp_stack_config_id,
-    src_lag, tgt_lag, weight_file, mapping_on_source);
+    src_lag, tgt_lag);
+}
+
+void yac_cdef_couple_instance_(
+  int yac_instance_id,
+  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
+  char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
+  char const * coupling_timestep, int time_unit, int time_reduction,
+  int interp_stack_config_id, int src_lag, int tgt_lag,
+  char const * weight_file, int mapping_side) {
+
+  struct yac_ext_couple_config ext_couple_config;
+  init_ext_couple_config(&ext_couple_config);
+  yac_cset_ext_couple_config_weight_file_(
+    &ext_couple_config, weight_file);
+  yac_cset_ext_couple_config_mapping_side_(
+    &ext_couple_config, mapping_side);
+
+  yac_cdef_couple_custom_instance_(
+    yac_instance_id, src_comp_name, src_grid_name, src_field_name,
+    tgt_comp_name, tgt_grid_name, tgt_field_name, coupling_timestep,
+    time_unit, time_reduction, interp_stack_config_id, src_lag, tgt_lag,
+    &ext_couple_config);
+}
+
+void yac_cdef_couple_(
+  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
+    char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
+    char const * coupling_timestep, int time_unit, int time_reduction,
+    int interp_stack_config_id, int src_lag, int tgt_lag,
+    char const * weight_file, int mapping_side){
+
+  check_default_instance_id("yac_cdef_couple_");
+  yac_cdef_couple_instance_(default_instance_id,
+    src_comp_name, src_grid_name, src_field_name,
+    tgt_comp_name, tgt_grid_name, tgt_field_name,
+    coupling_timestep, time_unit, time_reduction,  interp_stack_config_id,
+    src_lag, tgt_lag, weight_file, mapping_side);
 }
 
 /* ---------------------------------------------------------------------- */

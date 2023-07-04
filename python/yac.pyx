@@ -234,14 +234,14 @@ cdef extern from "yac_interface.h":
                         int timeunit,
                         int * field_id )
   void yac_csync_def_instance ( int yac_instance_id )
-  void yac_cdef_couple_instance( int instance_id,
-                                   const char * src_comp, const char * src_grid,
-                                   const char * src_field, const char * tgt_comp,
-                                   const char * tgt_grid, const char * tgt_field,
-                                   const char * coupling_timestep, int timeunit,
-                                   int time_reduction, int interp_stack_config_id,
-                                   int src_lag, int tgt_lag,
-                                   const char * weight_file, int mapping_on_source)
+  void yac_cdef_couple_instance_( int instance_id,
+                                  const char * src_comp, const char * src_grid,
+                                  const char * src_field, const char * tgt_comp,
+                                  const char * tgt_grid, const char * tgt_field,
+                                  const char * coupling_timestep, int timeunit,
+                                  int time_reduction, int interp_stack_config_id,
+                                  int src_lag, int tgt_lag,
+                                  const char * weight_file, int mapping_on_source)
   void yac_cget_ ( const int field_id,
                    const int collection_size,
                    double *recv_field,
@@ -510,12 +510,12 @@ class YAC:
         else:
             weight_file_bytes = weight_file.encode()
             weight_file_ptr = weight_file_bytes
-        yac_cdef_couple_instance(self.instance_id,
-                                   src_comp.encode(), src_grid.encode(), src_field.encode(),
-                                   tgt_comp.encode(), tgt_grid.encode(), tgt_field.encode(),
-                                   coupling_timestep.encode(), TimeUnit(timeunit).value, time_reduction,
-                                   interp_stack.interp_stack_id, src_lag, tgt_lag,
-                                   weight_file_ptr, mapping_on_source)
+        yac_cdef_couple_instance_(self.instance_id,
+                                  src_comp.encode(), src_grid.encode(), src_field.encode(),
+                                  tgt_comp.encode(), tgt_grid.encode(), tgt_field.encode(),
+                                  coupling_timestep.encode(), TimeUnit(timeunit).value, time_reduction,
+                                  interp_stack.interp_stack_id, src_lag, tgt_lag,
+                                  weight_file_ptr, mapping_on_source)
 
     def enddef(self):
         """

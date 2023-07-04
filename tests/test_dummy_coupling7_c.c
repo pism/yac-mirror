@@ -339,13 +339,13 @@ static void run_comp_b(int with_field_mask, int exchange_type) {
     "comp_A", "grid_A", "A_to_B_src",
     "comp_B", "grid_B", "A_to_B_tgt",
     "PT01.000S", YAC_TIME_UNIT_ISO_FORMAT, YAC_REDUCTION_TIME_NONE,
-    interp_stack_nnn, 0, 0, NULL, 1);
+    interp_stack_nnn, 0, 0);
   yac_cdef_couple_instance(
     default_instance_id,
     "comp_A", "grid_A", "A_to_B_multi",
     "comp_B", "grid_B", "A_to_B_multi",
     "PT01.000S", YAC_TIME_UNIT_ISO_FORMAT, YAC_REDUCTION_TIME_NONE,
-    interp_stack_fixed, 0, 0, NULL, 1);
+    interp_stack_fixed, 0, 0);
   yac_cfree_interp_stack_config(interp_stack_nnn);
   yac_cfree_interp_stack_config(interp_stack_fixed);
 
@@ -446,7 +446,7 @@ static void run_comp_b(int with_field_mask, int exchange_type) {
       "comp_B", "grid_B", "B_to_C",
       "comp_B", "grid_C", "B_to_C",
       "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE,
-      interp_stack_nnn, 0, 0, NULL, 1);
+      interp_stack_nnn, 0, 0);
     yac_cfree_interp_stack_config(interp_stack_nnn);
 
     // generate internal coupling

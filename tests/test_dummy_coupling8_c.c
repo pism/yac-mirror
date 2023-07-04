@@ -160,7 +160,7 @@ int main (void) {
       "source_comp", "source_grid", fieldName[field_idx],
       "target_comp", "target_grid", fieldName[field_idx],
       "4", YAC_TIME_UNIT_SECOND, reduction_type[field_idx],
-      interp_stack_nnn, 0, 0, NULL, 1);
+      interp_stack_nnn, 0, 0);
   yac_cfree_interp_stack_config(interp_stack_nnn);
 
   yac_cenddef ( );

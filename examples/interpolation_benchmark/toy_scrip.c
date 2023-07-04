@@ -235,7 +235,12 @@ int main (int argc, char *argv[]) {
           src_comp_name,
           exp_config.component_names[tgt_comp_idx],
           interp_stacks[interp_type].name);
-        yac_cdef_couple(
+        int ext_couple_config_id;
+        yac_cget_ext_couple_config(&ext_couple_config_id);
+        if (exp_config.write_weights)
+          yac_cset_ext_couple_config_weight_file(
+            ext_couple_config_id, weight_filename);
+        yac_cdef_couple_custom(
           src_comp_name,                 // src_comp_name
           src_comp_name,                 // src_grid_name
           field_name,                    // src_field_name
@@ -247,9 +252,8 @@ int main (int argc, char *argv[]) {
           YAC_REDUCTION_TIME_ACCUMULATE, // time reduction operation
           interp_stacks[interp_type].id, // interpolation stack id
           0, 0,                          // source and target lag
-          exp_config.write_weights?
-            weight_filename:NULL,        // weight file name
-          1);                            // mapping on source side
+          ext_couple_config_id);         // additional configuration parameters
+        yac_cfree_ext_couple_config(ext_couple_config_id);
       }
     }
   }

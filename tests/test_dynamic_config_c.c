@@ -49,6 +49,7 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <math.h>
+#include <string.h>
 #include "tests.h"
 #include "yac_interface.h"
 
@@ -182,7 +183,7 @@ static void comp1_main(void) {
   yac_cdef_couple(
     "comp2", "grid2", "4", "comp1", "grid1", "D",
     "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_ACCUMULATE, avg_interp,
-    0, 0, NULL, 0);
+    0, 0);
   yac_cfree_interp_stack_config(avg_interp);
 
   yac_cenddef();
@@ -240,15 +241,15 @@ static void comp2_main(void) {
   yac_cdef_couple_instance(
     yac_id, "comp1", "grid1", "A", "comp2", "grid2", "1",
     "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_ACCUMULATE, avg_interp,
-    0, 0, NULL, 0);
+    0, 0);
   yac_cdef_couple_instance(
     yac_id, "comp1", "grid1", "B", "comp2", "grid2", "2",
     "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_ACCUMULATE, avg_interp,
-    0, 0, NULL, 0);
+    0, 0);
   yac_cdef_couple_instance(
     yac_id, "comp1", "grid1", "C", "comp2", "grid2", "3",
     "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_ACCUMULATE, avg_interp,
-    0, 0, NULL, 0);
+    0, 0);
 
   yac_cfree_interp_stack_config(avg_interp);
 
@@ -298,7 +299,7 @@ static int gen_field(int yac_id, char const * field_name, int interp_stack) {
   yac_cdef_couple_instance(
     yac_id, "comp1", "grid1", "OUT", "comp2", "grid2", field_name,
     "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, interp_stack,
-    0, 0, NULL, 0);
+    0, 0);
   yac_cfree_interp_stack_config(interp_stack);
   return field_id;
 }
@@ -382,7 +383,8 @@ static int gen_field_callback(int yac_id) {
 static void gen_weight_file(void) {
 
   int yac_id, comp_id, grid_id_out, grid_id_in, point_id_out, point_id_in,
-      field_id_out, field_id_in, interp_stack;
+      field_id_out, field_id_in, interp_stack, ext_couple_config;
+  int mapping_side = 0;
   yac_cinit_comm_instance(MPI_COMM_SELF, &yac_id);
   yac_cdef_datetime_instance(yac_id, "2000-01-01T00:00:00", "2000-01-01T00:00:10");
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
@@ -401,10 +403,26 @@ static void gen_weight_file(void) {
     "in", comp_id, &point_id_in, 1, 1, "1", YAC_TIME_UNIT_SECOND, &field_id_in);
   yac_cget_interp_stack_config(&interp_stack);
   yac_cadd_interp_stack_config_average(interp_stack, YAC_AVG_ARITHMETIC, 1);
-  yac_cdef_couple_instance(
+  yac_cget_ext_couple_config(&ext_couple_config);
+  yac_cset_ext_couple_config_weight_file(
+    ext_couple_config, weight_file_name);
+  yac_cset_ext_couple_config_mapping_side(
+    ext_couple_config, mapping_side);
+  yac_cdef_couple_custom_instance(
     yac_id, "comp", "grid1", "out", "comp", "grid2", "in",
     "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, interp_stack,
-    0, 0, weight_file_name, 0);
+    0, 0, ext_couple_config);
+  char const * temp_weight_file_name;
+  yac_cget_ext_couple_config_weight_file(
+    ext_couple_config, &temp_weight_file_name);
+  if (strcmp(weight_file_name, temp_weight_file_name))
+    PUT_ERR("error in yac_cget_ext_couple_config_weight_file");
+  int temp_mapping_side;
+  yac_cget_ext_couple_config_mapping_side(
+    ext_couple_config, &temp_mapping_side);
+  if (mapping_side != temp_mapping_side)
+    PUT_ERR("error in yac_cget_ext_couple_config_mapping_side");
+  yac_cfree_ext_couple_config(ext_couple_config);
   yac_cfree_interp_stack_config(interp_stack);
   yac_cenddef_instance(yac_id);
   yac_cfinalize_instance(yac_id);

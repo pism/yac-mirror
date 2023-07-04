@@ -194,7 +194,7 @@ static void run_component(
     local_comp_name, local_grid_name, field_out_name,
     remote_comp_name, remote_grid_name, field_out_name,
     "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE,
-    interp_stack_config_id, 0, 0, NULL, 1);
+    interp_stack_config_id, 0, 0);
   yac_cfree_interp_stack_config(interp_stack_config_id);
 
   // define component

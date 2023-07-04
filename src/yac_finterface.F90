@@ -5816,21 +5816,21 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
 
   interface
 
-     subroutine yac_cdef_couple_c( src_comp_name,          &
-                                   src_grid_name,          &
-                                   src_field_name,         &
-                                   tgt_comp_name,          &
-                                   tgt_grid_name,          &
-                                   tgt_field_name,         &
-                                   coupling_timestep,      &
-                                   time_unit,              &
-                                   time_reduction,         &
-                                   interp_stack_config_id, &
-                                   src_lag,                &
-                                   tgt_lag,                &
-                                   weight_file,            &
-                                   mapping_side )          &
-       bind ( c, name='yac_cdef_couple' )
+     subroutine yac_cdef_couple__c( src_comp_name,          &
+                                    src_grid_name,          &
+                                    src_field_name,         &
+                                    tgt_comp_name,          &
+                                    tgt_grid_name,          &
+                                    tgt_field_name,         &
+                                    coupling_timestep,      &
+                                    time_unit,              &
+                                    time_reduction,         &
+                                    interp_stack_config_id, &
+                                    src_lag,                &
+                                    tgt_lag,                &
+                                    weight_file,            &
+                                    mapping_side )          &
+       bind ( c, name='yac_cdef_couple_' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char, c_ptr
 
@@ -5848,7 +5848,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
        integer ( kind=c_int ), value           :: tgt_lag
        type ( c_ptr ), value                   :: weight_file
        integer ( kind=c_int ), value           :: mapping_side
-     end subroutine yac_cdef_couple_c
+     end subroutine yac_cdef_couple__c
 
   end interface
 
@@ -5905,20 +5905,20 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
     mapping_side_cpy = 1
   end if
 
-  call yac_cdef_couple_c( TRIM(src_comp_name) // c_null_char,     &
-                          TRIM(src_grid_name) // c_null_char,     &
-                          TRIM(src_field_name) // c_null_char,    &
-                          TRIM(tgt_comp_name) // c_null_char,     &
-                          TRIM(tgt_grid_name) // c_null_char,     &
-                          TRIM(tgt_field_name) // c_null_char,    &
-                          TRIM(coupling_timestep) // c_null_char, &
-                          time_unit,                              &
-                          time_reduction,                         &
-                          interp_stack_config_id,                 &
-                          src_lag_cpy,                            &
-                          tgt_lag_cpy,                            &
-                          weight_file_ptr,                        &
-                          mapping_side_cpy )
+  call yac_cdef_couple__c( TRIM(src_comp_name) // c_null_char,     &
+                           TRIM(src_grid_name) // c_null_char,     &
+                           TRIM(src_field_name) // c_null_char,    &
+                           TRIM(tgt_comp_name) // c_null_char,     &
+                           TRIM(tgt_grid_name) // c_null_char,     &
+                           TRIM(tgt_field_name) // c_null_char,    &
+                           TRIM(coupling_timestep) // c_null_char, &
+                           time_unit,                              &
+                           time_reduction,                         &
+                           interp_stack_config_id,                 &
+                           src_lag_cpy,                            &
+                           tgt_lag_cpy,                            &
+                           weight_file_ptr,                        &
+                           mapping_side_cpy )
 
 end subroutine yac_fdef_couple
 
@@ -5936,22 +5936,22 @@ subroutine yac_fdef_couple_instance( instance_id, &
 
   interface
 
-     subroutine yac_cdef_couple_instance_c( instance_id,            &
-                                            src_comp_name,          &
-                                            src_grid_name,          &
-                                            src_field_name,         &
-                                            tgt_comp_name,          &
-                                            tgt_grid_name,          &
-                                            tgt_field_name,         &
-                                            coupling_timestep,      &
-                                            time_unit,              &
-                                            time_reduction,         &
-                                            interp_stack_config_id, &
-                                            src_lag,                &
-                                            tgt_lag,                &
-                                            weight_file,            &
-                                            mapping_side )          &
-          bind ( c, name='yac_cdef_couple_instance' )
+     subroutine yac_cdef_couple_instance__c( instance_id,            &
+                                             src_comp_name,          &
+                                             src_grid_name,          &
+                                             src_field_name,         &
+                                             tgt_comp_name,          &
+                                             tgt_grid_name,          &
+                                             tgt_field_name,         &
+                                             coupling_timestep,      &
+                                             time_unit,              &
+                                             time_reduction,         &
+                                             interp_stack_config_id, &
+                                             src_lag,                &
+                                             tgt_lag,                &
+                                             weight_file,            &
+                                             mapping_side )          &
+          bind ( c, name='yac_cdef_couple_instance_' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char, c_ptr
 
@@ -5970,7 +5970,7 @@ subroutine yac_fdef_couple_instance( instance_id, &
        integer ( kind=c_int ), value           :: tgt_lag
        type ( c_ptr ), value                   :: weight_file
        integer ( kind=c_int ), value           :: mapping_side
-     end subroutine yac_cdef_couple_instance_c
+     end subroutine yac_cdef_couple_instance__c
 
   end interface
 
@@ -6028,21 +6028,21 @@ subroutine yac_fdef_couple_instance( instance_id, &
     mapping_side_cpy = 1
   end if
 
-  call yac_cdef_couple_instance_c( instance_id, &
-                                   TRIM(src_comp_name) // c_null_char,     &
-                                   TRIM(src_grid_name) // c_null_char,     &
-                                   TRIM(src_field_name) // c_null_char,    &
-                                   TRIM(tgt_comp_name) // c_null_char,     &
-                                   TRIM(tgt_grid_name) // c_null_char,     &
-                                   TRIM(tgt_field_name) // c_null_char,    &
-                                   TRIM(coupling_timestep) // c_null_char, &
-                                   time_unit,                              &
-                                   time_reduction,                         &
-                                   interp_stack_config_id,                 &
-                                   src_lag_cpy,                            &
-                                   tgt_lag_cpy,                            &
-                                   weight_file_ptr,                        &
-                                   mapping_side_cpy )
+  call yac_cdef_couple_instance__c( instance_id, &
+                                    TRIM(src_comp_name) // c_null_char,     &
+                                    TRIM(src_grid_name) // c_null_char,     &
+                                    TRIM(src_field_name) // c_null_char,    &
+                                    TRIM(tgt_comp_name) // c_null_char,     &
+                                    TRIM(tgt_grid_name) // c_null_char,     &
+                                    TRIM(tgt_field_name) // c_null_char,    &
+                                    TRIM(coupling_timestep) // c_null_char, &
+                                    time_unit,                              &
+                                    time_reduction,                         &
+                                    interp_stack_config_id,                 &
+                                    src_lag_cpy,                            &
+                                    tgt_lag_cpy,                            &
+                                    weight_file_ptr,                        &
+                                    mapping_side_cpy )
 
 end subroutine yac_fdef_couple_instance
 
