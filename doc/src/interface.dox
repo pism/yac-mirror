@@ -168,13 +168,16 @@
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
+        <li> \ref yac_cpredef_comp
         <li> \ref yac_cdef_comp
         <li> \ref yac_cdef_comp_instance
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
+        <li> \ref mo_yac_finterface::yac_fpredef_comp "yac_fpredef_comp (*)"
         <li> \ref mo_yac_finterface::yac_fdef_comp "yac_fdef_comp (*)"
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
+        <li> \ref yac.YAC.predef_comp
         <li> \ref yac.YAC.def_comp
   <tr>
     <td style="vertical-align:top;width:33%">
@@ -788,8 +791,31 @@
       a collective call for all processes in the communicator passed to the
       \ref phase_init_desc "initialisation routine" (or MPI_COMM_WORLD
       if none was provided) and is called once.
-      For each defined component an ID is returnedm, which is used in
+      It is possible to predefine a component, this does not
+      end the component defition phase.
+      For each defined component an ID is returned, which is used in
       subsequent calls to identify the respective component.
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      \code{.c}
+        int comp_id;
+        char const * comp_name = "I/O";
+
+        yac_cpredef_comp ( comp_name, &comp_id );
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.f90}
+        INTEGER                        :: comp_id
+        CHARACTER(LEN=YAC_MAX_CHARLEN) :: comp_name
+
+        comp_name = 'I/O'
+        CALL yac_fpredef_comp ( comp_name, & ! [IN]
+                                comp_id )    ! [OUT]
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.py}
+        component = yac.predef_comp ( "I/O" )
+      \endcode
   <tr>
     <td style="vertical-align:top;width:33%">
       \code{.c}

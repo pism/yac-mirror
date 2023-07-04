@@ -408,7 +408,7 @@ void yac_cread_config_json(const char * json_file);
      component communicators are not set up after this call.
 */
 
-void yac_cpredef_comp(char const * name, int * comp_id);
+void yac_cpredef_comp(char const * comp_name, int * comp_id);
 
 /** Non-blocking pre-definition of a component.
 
@@ -419,8 +419,11 @@ void yac_cpredef_comp(char const * name, int * comp_id);
     component communicators are not set up after this call.
 */
 
-void yac_cpredef_comp_instance(int yac_instance_id, char const * name, int * comp_id);
+void yac_cpredef_comp_instance(int yac_instance_id,
+                               char const * comp_name,
+                               int * comp_id);
 
+/* -------------------------------------------------------------------------------- */
 
 /** Elementary definition of the component for the default YAC instance
 
