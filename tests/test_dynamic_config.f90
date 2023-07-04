@@ -176,13 +176,18 @@ CONTAINS
 
     IMPLICIT NONE
 
-    INTEGER :: field_out, avg_interp
+    INTEGER :: field_out, avg_interp, empty_int_array(0)
+    CHARACTER(len=0) :: empty_char_array(0)
 
     CALL yac_finit()
     ! this component defines the datetime
     CALL yac_fdef_datetime("2000-01-01T00:00:00", "2000-01-01T00:00:10")
     CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
-    CALL yac_fdef_comp("comp1", comp_id)
+
+    ! test yac_fpredef_comp:
+    CALL yac_fpredef_comp("comp1", comp_id)
+    CALL yac_fdef_comps(empty_char_array, 0, empty_int_array)
+
     CALL yac_fdef_grid("grid1", n_corners, cyclic, &
          & corner_lon, corner_lat, grid_id)
     CALL yac_fdef_points(grid_id, n_cells, YAC_LOCATION_CELL, &

@@ -155,7 +155,9 @@ static void comp1_main(void) {
   // this component defines the datetime
   yac_cdef_datetime("2000-01-01T00:00:00", "2000-01-01T00:00:10");
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
-  yac_cdef_comp("comp1", &comp_id);
+  // test yac_cpredef_comp:
+  yac_cpredef_comp("comp1", &comp_id);
+  yac_cdef_comps(NULL, 0, NULL);
   yac_cdef_grid_reg2d(
     "grid1", n_corners, cyclic, corner_lon, corner_lat, &grid_id);
   yac_cdef_points_reg2d(
@@ -210,7 +212,9 @@ static void comp2_main(void) {
   int yac_id, grid_id, avg_interp;
   yac_cinit_instance(&yac_id);
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
-  yac_cdef_comp_instance(yac_id, "comp2", &comp_id);
+  // test yac_cpredef_comp_instance
+  yac_cpredef_comp_instance(yac_id, "comp2", &comp_id);
+  yac_cdef_comps_instance(yac_id, NULL, 0, NULL);
 
   yac_csync_def_instance(yac_id);
 
