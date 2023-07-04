@@ -400,6 +400,25 @@ module mo_yac_finterface
   !!
   !----------------------------------------------------------------------
 
+  INTERFACE yac_fpredef_comp
+
+     SUBROUTINE yac_fpredef_comp ( comp_name, comp_id )
+
+       character(len=*), intent(in) :: comp_name !< [IN]   comp name
+       integer, intent(out)         :: comp_id   !< [OUT]  component identifier
+
+     END SUBROUTINE yac_fpredef_comp
+
+     SUBROUTINE yac_fpredef_comp_instance ( yac_instance_id, comp_name, comp_id )
+
+       integer, intent(in)          :: yac_instance_id !< [IN] YAC instance identifier
+       character(len=*), intent(in) :: comp_name       !< [IN]   comp name
+       integer, intent(out)         :: comp_id         !< [OUT]  component identifier
+
+     END SUBROUTINE yac_fpredef_comp_instance
+
+  END INTERFACE yac_fpredef_comp
+
   !> \example test_def_comps.f90
   !! This contains an example on how to use yac_fdef_comp.
 

@@ -1248,6 +1248,76 @@ subroutine yac_fdef_calendar ( calendar )
 
 end subroutine yac_fdef_calendar
 
+! ------------------------ predef_comp ------------------------------------
+
+SUBROUTINE yac_fpredef_comp ( comp_name, comp_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fpredef_comp
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  INTERFACE
+
+     SUBROUTINE yac_cpredef_comp_c ( comp_name, comp_id ) &
+          bind ( c, name='yac_cpredef_comp' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       character ( kind=c_char), dimension(*) :: comp_name
+       integer   ( kind=c_int )               :: comp_id
+
+     END SUBROUTINE yac_cpredef_comp_c
+
+  END INTERFACE
+
+  character(len=*), intent(in) :: comp_name !< [IN]  component name
+  integer, intent(out)         :: comp_id   !< [OUT] returned handle to the component
+
+  call yac_check_strlength ( comp_name )
+
+  call yac_cpredef_comp_c ( TRIM(comp_name) // c_null_char, comp_id )
+
+END SUBROUTINE yac_fpredef_comp
+
+SUBROUTINE yac_fpredef_comp_instance ( yac_instance_id, comp_name, comp_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fdef_comp_instance
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  INTERFACE
+
+     SUBROUTINE yac_cpredef_comp_instance_c ( yac_instance_id, &
+          comp_name,       &
+          comp_id )        &
+          bind ( c, name='yac_cdef_comp_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       integer (kind=c_int), value            :: yac_instance_id
+       character ( kind=c_char), dimension(*) :: comp_name
+       integer   ( kind=c_int )               :: comp_id
+
+     END SUBROUTINE yac_cpredef_comp_instance_c
+
+  END INTERFACE
+
+  integer, intent(in)          :: yac_instance_id !< [IN]  YAC instance identifier
+  character(len=*), intent(in) :: comp_name       !< [IN]  component name
+  integer, intent(out)         :: comp_id         !< [OUT] returned handle to the component
+
+  call yac_check_strlength ( comp_name )
+
+  call yac_cpredef_comp_instance_c( yac_instance_id,                &
+       TRIM(comp_name) // c_null_char, &
+       comp_id )
+
+END SUBROUTINE yac_fpredef_comp_instance
+
 ! ------------------------ def_comp ------------------------------------
 
 subroutine yac_fdef_comp ( comp_name, comp_id )
