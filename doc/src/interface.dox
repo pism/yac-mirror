@@ -791,31 +791,8 @@
       a collective call for all processes in the communicator passed to the
       \ref phase_init_desc "initialisation routine" (or MPI_COMM_WORLD
       if none was provided) and is called once.
-      It is possible to predefine a component, this does not
-      end the component defition phase.
       For each defined component an ID is returned, which is used in
       subsequent calls to identify the respective component.
-  <tr>
-    <td style="vertical-align:top;width:33%">
-      \code{.c}
-        int comp_id;
-        char const * comp_name = "I/O";
-
-        yac_cpredef_comp ( comp_name, &comp_id );
-      \endcode
-    <td style="vertical-align:top;width:33%">
-      \code{.f90}
-        INTEGER                        :: comp_id
-        CHARACTER(LEN=YAC_MAX_CHARLEN) :: comp_name
-
-        comp_name = 'I/O'
-        CALL yac_fpredef_comp ( comp_name, & ! [IN]
-                                comp_id )    ! [OUT]
-      \endcode
-    <td style="vertical-align:top;width:33%">
-      \code{.py}
-        component = yac.predef_comp ( "I/O" )
-      \endcode
   <tr>
     <td style="vertical-align:top;width:33%">
       \code{.c}
@@ -936,6 +913,34 @@
         CALL mpi_comm_size ( comp_comm, npes, ierror )
 
         CALL yac_redirstdout ( TRIM(comp_name), 1, rank, npes )
+      \endcode
+  <tr>
+    <td colspan="3" style="padding-top:10px;padding-bottom:10px">
+      In some use-cases it might be difficult to provide all component names
+      at once for the collective component definition. In this case it possible
+      to "pre-define" components. The component ids for these "pre-defined"
+      components are valid, however the component query routines can only be
+      called after collective component definition is finished.
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      \code{.c}
+        int comp_id;
+        char const * comp_name = "I/O";
+
+        yac_cpredef_comp ( comp_name, &comp_id );
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.f90}
+        INTEGER                        :: comp_id
+        CHARACTER(LEN=YAC_MAX_CHARLEN) :: comp_name
+
+        comp_name = 'I/O'
+        CALL yac_fpredef_comp ( comp_name, & ! [IN]
+                                comp_id )    ! [OUT]
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.py}
+        component = yac.predef_comp ( "I/O" )
       \endcode
 </table>
 
