@@ -65,6 +65,8 @@ enum weight_type {
   WSUM = 3
 };
 
+#define FALLBACK_VALUE (-1.0)
+
 static void get_basic_grid_data(
   char * filename, size_t * num_cells, size_t * num_vertices,
   size_t * num_edges);
@@ -240,7 +242,7 @@ int main(void) {
           switch (weight_type[weight_rank]) {
             case(NONE):
             default:
-              ref_value = -1.0;
+              ref_value = FALLBACK_VALUE;
               break;
             case(DIRECT):
               ref_value = (double)tgt_global_id;
@@ -257,7 +259,7 @@ int main(void) {
               break;
           };
           ref_in_data[j] = ref_value;
-          in_data[j] = -1.0;
+          in_data[j] = FALLBACK_VALUE;
         }
       }
 
@@ -711,7 +713,7 @@ int main(void) {
 
       struct interpolation * interpolation =
         yac_interp_weights_get_interpolation(
-          weights, MAPPING_ON_SRC, i, YAC_FRAC_MASK_NO_VALUE);
+          weights, MAPPING_ON_SRC, i, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
       yac_interpolation_delete(interpolation);
     }
@@ -1035,7 +1037,7 @@ int main(void) {
 
     struct interpolation * interpolation =
       yac_interp_weights_get_interpolation(
-        weights, MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE);
+        weights, MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
     if (comm_rank == 0) {
 
@@ -1305,7 +1307,7 @@ int main(void) {
 
       struct interpolation * interpolation =
         yac_interp_weights_get_interpolation(
-          weights, reorder_types[i], 1, YAC_FRAC_MASK_NO_VALUE);
+          weights, reorder_types[i], 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
       double src_field_data[3][3] = {{1,2,3},{3,4,5},{5,6,7}};
       double * src_field[5] =
@@ -1560,7 +1562,7 @@ int main(void) {
 
       struct interpolation * interpolation =
         yac_interp_weights_get_interpolation(
-          weights, reorder_types[i], 1, YAC_FRAC_MASK_NO_VALUE);
+          weights, reorder_types[i], 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
       if (comm_rank == 0) {
 
@@ -1691,7 +1693,7 @@ int main(void) {
 
     struct interpolation * interpolation =
       yac_interp_weights_get_interpolation(
-        weights, MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE);
+        weights, MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
     if (comm_rank == 0) {
 
@@ -1832,7 +1834,7 @@ int main(void) {
 
     struct interpolation * interpolation =
       yac_interp_weights_get_interpolation(
-        weights, MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE);
+        weights, MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
     double src_field_data[2][10] =
       {{1,2,3,4,5,6,7,8,9,10},{10,20,30,40,50,60,70,80,90,100}};
@@ -1913,7 +1915,7 @@ int main(void) {
 
       struct interpolation * interpolation =
         yac_interp_weights_get_interpolation(
-          weights, reorder_types[i], 1, YAC_FRAC_MASK_NO_VALUE);
+          weights, reorder_types[i], 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
       double src_field_data[2][10] =
         {{1,2,3,4,5,6,7,8,9,10},{10,20,30,40,50,60,70,80,90,100}};
@@ -2206,7 +2208,7 @@ static int check_fixed_results(
 
   struct interpolation * interpolation =
     yac_interp_weights_get_interpolation(
-      weights, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
+      weights, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
   if (is_src)
     for (size_t j = 0; j < grid->num_cells; ++j)
@@ -2255,7 +2257,7 @@ static int check_direct_results(
 
     struct interpolation * interpolation =
       yac_interp_weights_get_interpolation(
-        weights, reorder_type, collection_size, YAC_FRAC_MASK_NO_VALUE);
+        weights, reorder_type, collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
     if (!is_src)
       for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -2308,7 +2310,7 @@ static int check_direct_results(
 
     struct interpolation * interpolation =
       yac_interp_weights_get_interpolation(
-        weights, reorder_type, collection_size, inf);
+        weights, reorder_type, collection_size, inf, 1.0, 0.0);
 
     if (!is_src)
       for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -2409,32 +2411,53 @@ static int check_results_ref(
 
   int err_count = 0;
 
-  struct interpolation * interpolation =
-    yac_interp_weights_get_interpolation(
-      weights, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
+  double scale_factors[] = {1.0, -1.0, 0.5};
+  double scale_summands[] = {0.0, -1.0, 10.0};
 
-  double * tgt_data_[1] = {tgt_data};
-  double * src_data_[1] = {src_data};
-  double ** src_data__[1] = {src_data_};
+  for (size_t scale_factor_idx = 0;
+       scale_factor_idx < sizeof(scale_factors) / sizeof(scale_factors[0]);
+       ++scale_factor_idx) {
+    for (size_t scale_summand_idx = 0;
+         scale_summand_idx < sizeof(scale_summands) / sizeof(scale_summands[0]);
+         ++scale_summand_idx) {
 
-  if (!is_src)
-    for (size_t k = 0; k < tgt_size; ++k) tgt_data[k] = -1;
+      struct interpolation * interpolation =
+        yac_interp_weights_get_interpolation(
+          weights, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE,
+          scale_factors[scale_factor_idx], scale_summands[scale_summand_idx]);
 
-  yac_interpolation_execute(interpolation, src_data__, tgt_data_);
+      double * tgt_data_[1] = {tgt_data};
+      double * src_data_[1] = {src_data};
+      double ** src_data__[1] = {src_data_};
 
-  if (!is_src)
-    for (size_t j = 0; j < tgt_size; ++j)
-      if (tgt_data[j] != ref_tgt_data[j]) err_count++;
+      if (!is_src)
+        for (size_t k = 0; k < tgt_size; ++k) tgt_data[k] = -1;
 
-  if (is_src) {
-    yac_interpolation_execute_put(interpolation, src_data__);
-  } else {
-    for (size_t k = 0; k < tgt_size; ++k) tgt_data[k] = -1;
-    yac_interpolation_execute_get(interpolation, tgt_data_);
-    for (size_t j = 0; j < tgt_size; ++j)
-      if (tgt_data[j] != ref_tgt_data[j]) err_count++;
+      yac_interpolation_execute(interpolation, src_data__, tgt_data_);
+
+      if (!is_src)
+        for (size_t j = 0; j < tgt_size; ++j)
+          if (((ref_tgt_data[j] != FALLBACK_VALUE) ||
+               (tgt_data[j] != FALLBACK_VALUE)) &&
+              (fabs((ref_tgt_data[j] * scale_factors[scale_factor_idx] +
+                     scale_summands[scale_summand_idx]) - tgt_data[j]) > 1e-9))
+            err_count++;
+
+      if (is_src) {
+        yac_interpolation_execute_put(interpolation, src_data__);
+      } else {
+        for (size_t k = 0; k < tgt_size; ++k) tgt_data[k] = -1;
+        yac_interpolation_execute_get(interpolation, tgt_data_);
+        for (size_t j = 0; j < tgt_size; ++j)
+          if (((ref_tgt_data[j] != FALLBACK_VALUE) ||
+               (tgt_data[j] != FALLBACK_VALUE)) &&
+              (fabs((ref_tgt_data[j] * scale_factors[scale_factor_idx] +
+                     scale_summands[scale_summand_idx]) - tgt_data[j]) > 1e-9))
+            err_count++;
+      }
+      yac_interpolation_delete(interpolation);
+    }
   }
-  yac_interpolation_delete(interpolation);
 
   return err_count;
 }

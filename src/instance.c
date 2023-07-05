@@ -1028,7 +1028,7 @@ static void generate_interpolations(struct yac_instance * instance) {
         yac_interp_weights_get_interpolation(
           interp_weights, curr_field_config->reorder_type,
           curr_field_config->collection_size,
-          curr_field_config->frac_mask_fallback_value);
+          curr_field_config->frac_mask_fallback_value, 1.0, 0.0);
     }
 
     if (is_active) {

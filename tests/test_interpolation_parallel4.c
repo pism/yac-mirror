@@ -224,7 +224,7 @@ static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
 
     struct interpolation * interpolation =
       yac_interp_weights_get_interpolation(
-        weights, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
+        weights, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
     //---------------------
     // do the interpolation
@@ -353,7 +353,7 @@ static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
 
     struct interpolation * interpolation =
       yac_interp_weights_get_interpolation(
-        weights, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE);
+        weights, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
     //---------------------
     // do the interpolation

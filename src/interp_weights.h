@@ -206,13 +206,20 @@ void yac_interp_weights_write_to_file(
  * @param[in] collection_size          collection size
  * @param[in] frac_mask_fallback_value fallback value for dynamic
  *                                     fractional masking
+ * @param[in] scaling_factor           scaling factor
+ * @param[in] scaling_summand          scaling summand
  * @return interpolation
  * @remark if frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE, dynamic
  *         fractional masking will be used
+ * @remark all target field values, whose source points are not masked by
+ *         the fractional mask, that receive a interpolation value, which is
+ *         not a fixed value will by scaled by the following formula:\n
+ *         y = scaling_factor * x + scaling_summand
  */
 struct interpolation * yac_interp_weights_get_interpolation(
   struct interp_weights * weights, enum interp_weights_reorder_type reorder,
-  size_t collection_size, double frac_mask_fallback_value);
+  size_t collection_size, double frac_mask_fallback_value,
+  double scaling_factor, double scaling_summand);
 
 /**
  * returns the count of all target for which the weights contain a stencil

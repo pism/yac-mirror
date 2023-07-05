@@ -256,7 +256,7 @@ static void test1() {
 
       struct interpolation * interpolation =
         yac_interp_weights_get_interpolation(
-          weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE);
+          weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
       // check generated interpolation
       if (is_source) {
@@ -471,7 +471,7 @@ static void test2() {
 
       struct interpolation * interpolation =
         yac_interp_weights_get_interpolation(
-          weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE);
+          weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
       // check generated interpolation
       if (is_source) {
@@ -700,7 +700,7 @@ static void test3() {
 
       struct interpolation * interpolation =
         yac_interp_weights_get_interpolation(
-          weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE);
+          weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
       // check generated interpolation
       if (is_source) {
@@ -968,7 +968,7 @@ static void test4() {
         size_t collection_size = 1;
         struct interpolation * interpolation =
           yac_interp_weights_get_interpolation(
-            weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE);
+            weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
         // check generated interpolation
         if (is_source) {
@@ -1279,7 +1279,7 @@ static void test5() {
         size_t collection_size = 1;
         struct interpolation * interpolation =
           yac_interp_weights_get_interpolation(
-            weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE);
+            weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
         // check generated interpolation
         if (is_source) {
@@ -1523,7 +1523,7 @@ static void test6() {
 
       struct interpolation * interpolation =
         yac_interp_weights_get_interpolation(
-          weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE);
+          weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
       // check generated interpolation
       if (is_source) {
@@ -1769,7 +1769,7 @@ static void test7() {
 
       struct interpolation * interpolation =
         yac_interp_weights_get_interpolation(
-          weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE);
+          weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
       // check generated interpolation
       if (is_source) {
@@ -2012,7 +2012,7 @@ static void test8() {
 
       struct interpolation * interpolation =
         yac_interp_weights_get_interpolation(
-          weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE);
+          weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
       // check generated interpolation
       if (is_source) {
@@ -2334,7 +2334,7 @@ static void test9() {
 
       struct interpolation * interpolation =
         yac_interp_weights_get_interpolation(
-          weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE);
+          weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
       // check generated interpolation
       if (is_source) {
@@ -2570,7 +2570,7 @@ static void test10() {
 
         struct interpolation * interpolation =
           yac_interp_weights_get_interpolation(
-            weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE);
+            weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
         // check generated interpolation
         if (is_source) {
@@ -2797,7 +2797,7 @@ static void test11() {
 
         struct interpolation * interpolation =
           yac_interp_weights_get_interpolation(
-            weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE);
+            weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
         // check generated interpolation
         if (is_source) {
@@ -3079,7 +3079,7 @@ static void test12() {
 
       struct interpolation * interpolation =
         yac_interp_weights_get_interpolation(
-          weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE);
+          weights, reorder_type[j], collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
       // check generated interpolation
       if (is_source) {
@@ -3325,7 +3325,7 @@ static void test13() {
   size_t collection_size = 1;
   struct interpolation * interpolation =
     yac_interp_weights_get_interpolation(
-      weights, MAPPING_ON_SRC, collection_size, YAC_FRAC_MASK_NO_VALUE);
+      weights, MAPPING_ON_SRC, collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
   // check generated interpolation
   if (is_source) {

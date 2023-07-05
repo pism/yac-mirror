@@ -97,10 +97,10 @@ int main(void) {
 
   struct interpolation * interpolation_src =
     yac_interp_weights_get_interpolation(
-      weights, MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE);
+      weights, MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
   struct interpolation * interpolation_tgt =
     yac_interp_weights_get_interpolation(
-      weights, MAPPING_ON_TGT, 1, YAC_FRAC_MASK_NO_VALUE);
+      weights, MAPPING_ON_TGT, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
   yac_interpolation_delete(interpolation_src);
   yac_interpolation_delete(interpolation_tgt);

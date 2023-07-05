@@ -217,7 +217,7 @@ static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
 
     struct interpolation * interpolation =
       yac_interp_weights_get_interpolation(
-        weights, reorder_type, collection_size, YAC_FRAC_MASK_NO_VALUE);
+        weights, reorder_type, collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
     //---------------------
     // do the interpolation
@@ -331,7 +331,7 @@ static void target_main(MPI_Comm global_comm, MPI_Comm target_comm,
 
     struct interpolation * interpolation =
       yac_interp_weights_get_interpolation(
-        weights, reorder_type, collection_size, YAC_FRAC_MASK_NO_VALUE);
+        weights, reorder_type, collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
     for (unsigned i = 0; i < collection_size; ++i)
       for (unsigned j = 0; j < 16; ++j)
