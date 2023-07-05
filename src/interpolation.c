@@ -1794,90 +1794,61 @@ int yac_interpolation_with_frac_mask(struct interpolation * interpolation) {
   return interpolation->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
 }
 
+static void mvp_at_src_delete(struct t_mvp_at_src * mvp_at_src) {
+  if (mvp_at_src != NULL) {
+    xt_request_wait(&(mvp_at_src->result_request));
+    if (mvp_at_src->result_redist != NULL)
+      xt_redist_delete(mvp_at_src->result_redist);
+    free(mvp_at_src->result_buffer[0]);
+    free(mvp_at_src->result_buffer);
+    free(mvp_at_src->src_idx);
+    free(mvp_at_src->src_field_idx);
+    free(mvp_at_src->weights);
+    free(mvp_at_src->num_src_per_tgt);
+    if (mvp_at_src->halo_redist != NULL)
+      xt_redist_delete(mvp_at_src->halo_redist);
+    free(mvp_at_src->halo_buffers[0]);
+    free(mvp_at_src->halo_buffers);
+    free(mvp_at_src->halo_sizes);
+    free(mvp_at_src->src_fields_buffer);
+    free(mvp_at_src);
+  }
+}
+
+static void mvp_at_tgt_delete(struct t_mvp_at_tgt * mvp_at_tgt) {
+  if (mvp_at_tgt != NULL) {
+    if (mvp_at_tgt->src_redist != NULL)
+      xt_redist_delete(mvp_at_tgt->src_redist);
+    xt_request_wait(&(mvp_at_tgt->send_src_request));
+    free(mvp_at_tgt->tgt_pos);
+    free(mvp_at_tgt->src_fields);
+    if (mvp_at_tgt->src_frac_masks != NULL)
+      free(mvp_at_tgt->src_frac_masks);
+    free(mvp_at_tgt->src_send_buffer[0]);
+    free(mvp_at_tgt->src_send_buffer);
+    free(mvp_at_tgt->src_recv_buffer[0]);
+    free(mvp_at_tgt->src_recv_buffer);
+    free(mvp_at_tgt->src_fields_buffer);
+    free(mvp_at_tgt->src_send_buffer_sizes);
+    free(mvp_at_tgt->src_recv_buffer_sizes);
+    free(mvp_at_tgt->src_idx);
+    free(mvp_at_tgt->src_field_idx);
+    free(mvp_at_tgt->weights);
+    free(mvp_at_tgt->num_src_per_tgt);
+    free(mvp_at_tgt);
+  }
+}
+
 void yac_interpolation_delete(struct interpolation * interp) {
 
   if (interp == NULL) return;
 
   if(--(interp->ref_count)) return;
 
-  if (interp->mvp_at_src != NULL) {
-    xt_request_wait(&(interp->mvp_at_src->result_request));
-    if (interp->mvp_at_src->result_redist != NULL)
-      xt_redist_delete(interp->mvp_at_src->result_redist);
-    free(interp->mvp_at_src->result_buffer[0]);
-    free(interp->mvp_at_src->result_buffer);
-    free(interp->mvp_at_src->src_idx);
-    free(interp->mvp_at_src->src_field_idx);
-    free(interp->mvp_at_src->weights);
-    free(interp->mvp_at_src->num_src_per_tgt);
-    if (interp->mvp_at_src->halo_redist != NULL)
-      xt_redist_delete(interp->mvp_at_src->halo_redist);
-    free(interp->mvp_at_src->halo_buffers[0]);
-    free(interp->mvp_at_src->halo_buffers);
-    free(interp->mvp_at_src->halo_sizes);
-    free(interp->mvp_at_src->src_fields_buffer);
-    free(interp->mvp_at_src);
-  }
-
-  if (interp->sum_at_src != NULL) {
-    xt_request_wait(&(interp->sum_at_src->result_request));
-    if (interp->sum_at_src->result_redist != NULL)
-      xt_redist_delete(interp->sum_at_src->result_redist);
-    free(interp->sum_at_src->result_buffer[0]);
-    free(interp->sum_at_src->result_buffer);
-    free(interp->sum_at_src->src_idx);
-    free(interp->sum_at_src->src_field_idx);
-    free(interp->sum_at_src->num_src_per_tgt);
-    if (interp->sum_at_src->halo_redist != NULL)
-      xt_redist_delete(interp->sum_at_src->halo_redist);
-    free(interp->sum_at_src->halo_buffers[0]);
-    free(interp->sum_at_src->halo_buffers);
-    free(interp->sum_at_src->halo_sizes);
-    free(interp->sum_at_src->src_fields_buffer);
-    free(interp->sum_at_src);
-  }
-
-  if (interp->mvp_at_tgt != NULL) {
-
-    if (interp->mvp_at_tgt->src_redist != NULL)
-      xt_redist_delete(interp->mvp_at_tgt->src_redist);
-    xt_request_wait(&(interp->mvp_at_tgt->send_src_request));
-    free(interp->mvp_at_tgt->tgt_pos);
-    free(interp->mvp_at_tgt->src_fields);
-    if (interp->mvp_at_tgt->src_frac_masks != NULL)
-      free(interp->mvp_at_tgt->src_frac_masks);
-    free(interp->mvp_at_tgt->src_send_buffer[0]);
-    free(interp->mvp_at_tgt->src_send_buffer);
-    free(interp->mvp_at_tgt->src_recv_buffer[0]);
-    free(interp->mvp_at_tgt->src_recv_buffer);
-    free(interp->mvp_at_tgt->src_fields_buffer);
-    free(interp->mvp_at_tgt->src_send_buffer_sizes);
-    free(interp->mvp_at_tgt->src_recv_buffer_sizes);
-    free(interp->mvp_at_tgt->src_idx);
-    free(interp->mvp_at_tgt->src_field_idx);
-    free(interp->mvp_at_tgt->weights);
-    free(interp->mvp_at_tgt->num_src_per_tgt);
-    free(interp->mvp_at_tgt);
-  }
-
-  if (interp->sum_at_tgt != NULL) {
-
-    if (interp->sum_at_tgt->src_redist != NULL)
-      xt_redist_delete(interp->sum_at_tgt->src_redist);
-    xt_request_wait(&(interp->sum_at_tgt->send_src_request));
-    free(interp->sum_at_tgt->tgt_pos);
-    free(interp->sum_at_tgt->src_send_buffer[0]);
-    free(interp->sum_at_tgt->src_send_buffer);
-    free(interp->sum_at_tgt->src_recv_buffer[0]);
-    free(interp->sum_at_tgt->src_recv_buffer);
-    free(interp->sum_at_tgt->src_fields_buffer);
-    free(interp->sum_at_tgt->src_send_buffer_sizes);
-    free(interp->sum_at_tgt->src_recv_buffer_sizes);
-    free(interp->sum_at_tgt->src_idx);
-    free(interp->sum_at_tgt->src_field_idx);
-    free(interp->sum_at_tgt->num_src_per_tgt);
-    free(interp->sum_at_tgt);
-  }
+  mvp_at_src_delete(interp->mvp_at_src);
+  mvp_at_src_delete(interp->sum_at_src);
+  mvp_at_tgt_delete(interp->mvp_at_tgt);
+  mvp_at_tgt_delete(interp->sum_at_tgt);
 
   if (interp->direct != NULL) {
 
