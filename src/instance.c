@@ -191,6 +191,8 @@ struct field_config {
 
   double frac_mask_fallback_value;
 
+  double scale_factor, scale_summand;
+
   size_t collection_size;
 };
 
@@ -377,6 +379,10 @@ int compare_field_config(const void * a, const void * b) {
   if ((ret = a_->tgt_interp_config.id - b_->tgt_interp_config.id)) return ret;
   if ((ret = compare_field_config_interp_method(a_, b_))) return ret;
   if ((ret = (int)(a_->reorder_type) - (int)(b_->reorder_type))) return ret;
+  if ((ret = (a_->scale_factor > b_->scale_factor) -
+             (a_->scale_factor < b_->scale_factor))) return ret;
+  if ((ret = (a_->scale_summand > b_->scale_summand) -
+             (a_->scale_summand < b_->scale_summand))) return ret;
 
   // use memcmp to compare frac_mask_fallback_value, because they can be nan
   return
@@ -585,6 +591,12 @@ static void get_field_configuration(
         yac_couple_config_get_frac_mask_fallback_value(
           couple_config, src_config.comp_name, src_config.grid_name,
           src_field_name);
+      double scale_factor =
+        yac_couple_config_get_scale_factor(
+          couple_config, couple_idx, field_couple_idx);
+      double scale_summand =
+        yac_couple_config_get_scale_summand(
+          couple_config, couple_idx, field_couple_idx);
       size_t collection_size =
         yac_couple_config_get_collection_size(
           couple_config, src_config.comp_name, src_config.grid_name,
@@ -609,6 +621,8 @@ static void get_field_configuration(
         get_event_data(instance, couple_idx, field_couple_idx, TGT);
       field_configs[field_config_idx].frac_mask_fallback_value =
         frac_mask_fallback_value;
+      field_configs[field_config_idx].scale_factor = scale_factor;
+      field_configs[field_config_idx].scale_summand = scale_summand;
       field_configs[field_config_idx].collection_size = collection_size;
       field_configs[field_config_idx].src_interp_config.name = src_field_name;
       field_configs[field_config_idx].tgt_interp_config.name = tgt_field_name;
@@ -1016,6 +1030,10 @@ static void generate_interpolations(struct yac_instance * instance) {
           curr_field_config->reorder_type) ||
          (curr_field_config[-1].collection_size !=
           curr_field_config->collection_size) ||
+         (curr_field_config[-1].scale_factor !=
+          curr_field_config->scale_factor) ||
+         (curr_field_config[-1].scale_summand !=
+          curr_field_config->scale_summand) ||
          memcmp(
            &(curr_field_config[-1].frac_mask_fallback_value),
            &(curr_field_config->frac_mask_fallback_value),
@@ -1028,7 +1046,9 @@ static void generate_interpolations(struct yac_instance * instance) {
         yac_interp_weights_get_interpolation(
           interp_weights, curr_field_config->reorder_type,
           curr_field_config->collection_size,
-          curr_field_config->frac_mask_fallback_value, 1.0, 0.0);
+          curr_field_config->frac_mask_fallback_value,
+          curr_field_config->scale_factor,
+          curr_field_config->scale_summand);
     }
 
     if (is_active) {
@@ -1326,7 +1346,7 @@ void yac_instance_def_couple(
     instance->couple_config, src_comp_name, src_grid_name, src_field_name,
     tgt_comp_name, tgt_grid_name, tgt_field_name, coupling_period,
     time_reduction, interp_stack_config, src_lag, tgt_lag, weight_file_name,
-    mapping_on_source);
+    mapping_on_source, 1.0, 0.0);
 }
 
 struct coupling_field* yac_instance_get_field(struct yac_instance * instance,

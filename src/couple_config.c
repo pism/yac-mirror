@@ -107,6 +107,8 @@ struct yac_couple_config_field_couple {
 
   int enforce_write_weight_file;
   char const * weight_file_name;
+
+  double scale_factor, scale_summand;
 };
 
 struct yac_couple_config_couple {
@@ -1442,6 +1444,36 @@ char const * yac_couple_config_get_weight_file_name(
   return (weight_file_name != NULL)?weight_file_name:dummy;
 }
 
+double yac_couple_config_get_scale_factor(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t field_couple_idx) {
+
+  check_field_couple_idx(
+    couple_config, couple_idx, field_couple_idx,
+    "yac_couple_config_get_scale_factor", __LINE__);
+
+  return
+    couple_config->
+      couples[couple_idx].
+        field_couples[field_couple_idx].
+          scale_factor;
+}
+
+double yac_couple_config_get_scale_summand(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t field_couple_idx) {
+
+  check_field_couple_idx(
+    couple_config, couple_idx, field_couple_idx,
+    "yac_couple_config_get_scale_summand", __LINE__);
+
+  return
+    couple_config->
+      couples[couple_idx].
+        field_couples[field_couple_idx].
+          scale_summand;
+}
+
 int yac_couple_config_get_redirect_stdout(
   struct yac_couple_config * couple_config) {
 
@@ -1586,6 +1618,8 @@ static size_t yac_couple_config_get_field_couple_pack_size(
 
   int ints_pack_size;
   yac_mpi_call(MPI_Pack_size(9, MPI_INT, comm, &ints_pack_size), comm);
+  int doubles_pack_size;
+  yac_mpi_call(MPI_Pack_size(2, MPI_DOUBLE, comm, &doubles_pack_size), comm);
 
   return
     (size_t)ints_pack_size + // source.component_idx
@@ -1602,7 +1636,9 @@ static size_t yac_couple_config_get_field_couple_pack_size(
     yac_couple_config_get_string_pack_size(
       field_couple->coupling_period, comm) +
     yac_couple_config_get_string_pack_size(
-      field_couple->weight_file_name, comm);
+      field_couple->weight_file_name, comm) +
+    doubles_pack_size; // scale_factor
+                       // scale_summand
 }
 
 static size_t yac_couple_config_get_field_couples_pack_size(
@@ -1838,6 +1874,14 @@ static void yac_couple_config_pack_field_couple(
     field_couple->coupling_period, buffer, buffer_size, position, comm);
   yac_couple_config_pack_string(
     field_couple->weight_file_name, buffer, buffer_size, position, comm);
+
+  double doubles[2] = {
+    field_couple->scale_factor,
+    field_couple->scale_summand};
+
+  yac_mpi_call(
+    MPI_Pack(doubles, 2, MPI_DOUBLE, buffer, buffer_size, position, comm),
+    comm);
 
   yac_interp_stack_config_pack(
     field_couple->interp_stack, buffer, buffer_size, position, comm);
@@ -2111,6 +2155,14 @@ static void yac_couple_config_unpack_field_couple(
   field_couple->weight_file_name =
     yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
 
+  double doubles[2];
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, doubles, 2, MPI_DOUBLE, comm), comm);
+
+  field_couple->scale_factor = doubles[0];
+  field_couple->scale_summand = doubles[1];
+
   field_couple->interp_stack =
     yac_interp_stack_config_unpack(buffer, buffer_size, position, comm);
 }
@@ -2193,7 +2245,8 @@ void yac_couple_config_def_couple(
   char const * coupling_period, int time_reduction,
   struct yac_interp_stack_config * interp_stack,
   int src_lag, int tgt_lag,
-  const char* weight_file_name, int mapping_on_source) {
+  const char* weight_file_name, int mapping_on_source,
+  double scale_factor, double scale_summand) {
 
   YAC_ASSERT(src_comp_name && src_comp_name[0] != '\0',
     "ERROR(yac_couple_config_def_couple): invalid parameter: src_comp_name");
@@ -2216,6 +2269,12 @@ void yac_couple_config_def_couple(
     (time_reduction == TIME_MINIMUM) ||
     (time_reduction == TIME_MAXIMUM),
     "ERROR(yac_couple_config_def_couple): invalid parameter: time_reduction");
+  YAC_ASSERT_F(isnormal(scale_factor),
+    "ERROR(yac_couple_config_def_couple): \"%lf\" is not a valid scale factor",
+    scale_factor);
+  YAC_ASSERT_F(isnormal(scale_summand) || (scale_summand == 0.0),
+    "ERROR(yac_couple_config_def_couple): \"%lf\" is not a valid scale summand",
+    scale_summand);
 
   // get component indices
   size_t src_comp_idx =
@@ -2297,6 +2356,8 @@ void yac_couple_config_def_couple(
   field_couple->mapping_on_source = mapping_on_source;
   field_couple->weight_file_name =
     weight_file_name?strdup(weight_file_name):NULL;
+  field_couple->scale_factor = scale_factor;
+  field_couple->scale_summand = scale_summand;
   field_couple->enforce_write_weight_file = weight_file_name != NULL;
 }
 
