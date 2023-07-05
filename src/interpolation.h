@@ -78,7 +78,8 @@ extern double const YAC_FRAC_MASK_UNDEF;
 struct interpolation;
 
 struct interpolation * yac_interpolation_new(
-  size_t collection_size, double frac_mask_fallback_value);
+  size_t collection_size, double frac_mask_fallback_value,
+  double scale_factor, double scale_summand);
 
 void yac_interpolation_inc_ref_count(struct interpolation * interpolation);
 

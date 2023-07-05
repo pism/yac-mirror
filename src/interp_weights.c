@@ -3725,7 +3725,7 @@ struct interpolation * yac_interp_weights_get_interpolation(
   }
 
   struct interpolation * interp =
-    yac_interpolation_new(collection_size, frac_mask_fallback_value);
+    yac_interpolation_new(collection_size, frac_mask_fallback_value, 1.0, 0.0);
 
   if (global_stencil_counts[FIXED] > 0)
     yac_interp_weights_redist_fixed(

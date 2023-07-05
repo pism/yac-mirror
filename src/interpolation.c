@@ -165,7 +165,7 @@ struct interpolation {
   double scale_summand;
 };
 
-static void compute_tgt_field(
+static void compute_tgt_field_wgt(
   double const * restrict ** src_fields,
   double const * restrict ** src_frac_masks,
   double const * restrict * remote_src_fields,
@@ -183,7 +183,7 @@ static void compute_tgt_field(
   // return if there is nothing to do
   if (tgt_count == 0) return;
 
-#define COMPUTE_TGT_FIELD_FRAC(TGT_POS, WEIGHT, SCALE) \
+#define COMPUTE_TGT_FIELD_WGT_FRAC_(TGT_POS, WEIGHT, SCALE) \
   { \
     for (size_t l = 0; l < collection_size; ++l) { \
       double const * restrict * curr_local_field_data = \
@@ -221,7 +221,7 @@ static void compute_tgt_field(
     } \
   }
 
-#define COMPUTE_TGT_FIELD(TGT_POS, WEIGHT, SCALE) \
+#define COMPUTE_TGT_FIELD_WGT_NOFRAC_(TGT_POS, WEIGHT, SCALE) \
   { \
     for (size_t l = 0; l < collection_size; ++l) { \
       double const * restrict * curr_local_field_data = \
@@ -246,7 +246,7 @@ static void compute_tgt_field(
     } \
   }
 
-#define COMPUTE_TGT_FIELD_CONFIG_FRAC(COMPUTE, SCALE) \
+#define COMPUTE_TGT_FIELD_WGT(COMPUTE, SCALE) \
   { \
     if (weights != NULL) { \
       if (tgt_pos != NULL) COMPUTE(tgt_pos[i], weights[k], SCALE) \
@@ -257,45 +257,106 @@ static void compute_tgt_field(
     } \
   }
 
-#define COMPUTE_TGT_FIELD_CONFIG(SCALE) \
-  { \
-    if (frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) \
-      COMPUTE_TGT_FIELD_CONFIG_FRAC(COMPUTE_TGT_FIELD_FRAC, SCALE) \
-    else \
-      COMPUTE_TGT_FIELD_CONFIG_FRAC(COMPUTE_TGT_FIELD, SCALE) \
-  }
+#define COMPUTE_TGT_FIELD_WGT_FRAC(SCALE) \
+  COMPUTE_TGT_FIELD_WGT(COMPUTE_TGT_FIELD_WGT_FRAC_, SCALE)
+
+#define COMPUTE_TGT_FIELD_WGT_NOFRAC(SCALE) \
+  COMPUTE_TGT_FIELD_WGT(COMPUTE_TGT_FIELD_WGT_NOFRAC_, SCALE)
 
 #define NO_SCALING(RESULT) (RESULT)
 #define MULT(RESULT) ((RESULT) * scale_factor)
 #define ADD(RESULT) ((RESULT) + scale_summand)
 #define MULT_ADD(RESULT) ((RESULT) * scale_factor + scale_summand)
 
-  if (scale_factor == 1.0) {
-    if (scale_summand == 0.0) {
-      COMPUTE_TGT_FIELD_CONFIG(NO_SCALING)
-    } else {
-      COMPUTE_TGT_FIELD_CONFIG(ADD)
-    }
-  } else {
-    if (scale_summand == 0.0) {
-      COMPUTE_TGT_FIELD_CONFIG(MULT)
-    } else {
-      COMPUTE_TGT_FIELD_CONFIG(MULT_ADD)
-    }
+#define COMPUTE_FIELD(COMPUTE_FIELD_FRAC, COMPUTE_FIELD_NOFRAC) \
+  { \
+    if (frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) { \
+      if (scale_factor == 1.0) { \
+        if (scale_summand == 0.0) COMPUTE_FIELD_FRAC(NO_SCALING) \
+        else                      COMPUTE_FIELD_FRAC(ADD) \
+      } else { \
+        if (scale_summand == 0.0) COMPUTE_FIELD_FRAC(MULT) \
+        else                      COMPUTE_FIELD_FRAC(MULT_ADD) \
+      } \
+    } else { \
+      if (scale_factor == 1.0) { \
+        if (scale_summand == 0.0) COMPUTE_FIELD_NOFRAC(NO_SCALING) \
+        else                      COMPUTE_FIELD_NOFRAC(ADD) \
+      } else { \
+        if (scale_summand == 0.0) COMPUTE_FIELD_NOFRAC(MULT) \
+        else                      COMPUTE_FIELD_NOFRAC(MULT_ADD) \
+      } \
+    } \
   }
+
+  COMPUTE_FIELD(COMPUTE_TGT_FIELD_WGT_FRAC, COMPUTE_TGT_FIELD_WGT_NOFRAC)
+
+#undef COMPUTE_TGT_FIELD_WGT
+#undef COMPUTE_TGT_FIELD_WGT_FRAC
+#undef COMPUTE_TGT_FIELD_WGT_NOFRAC
+#undef COMPUTE_TGT_FIELD_WGT_FRAC_
+#undef COMPUTE_TGT_FIELD_WGT_NOFRAC_
+}
+
+static void compute_tgt_field(
+  double const * restrict ** src_fields,
+  double const * restrict ** src_frac_masks,
+  double * restrict * tgt_field,
+  size_t * restrict tgt_buffer_sizes,
+  size_t num_src_fields, size_t collection_size,
+  double frac_mask_fallback_value,
+  double scale_factor, double scale_summand)  {
+
+#define COMPUTE_TGT_FIELD_FRAC(SCALE) \
+  { \
+    for (size_t i = 0; i < collection_size; ++i) { \
+      for (size_t j = 0; j < num_src_fields; ++j) { \
+        memcpy(tgt_field[i * num_src_fields + j],  \
+                src_fields[i][j], tgt_buffer_sizes[j]); \
+        for (size_t k = 0, offset = 0; offset < tgt_buffer_sizes[j]; \
+            ++k, offset += sizeof(***src_fields)) { \
+          if (src_frac_masks[i][j][k] != 0.0) \
+            tgt_field[i * num_src_fields + j][k] = \
+              SCALE( \
+                tgt_field[i * num_src_fields + j][k] / \
+                src_frac_masks[i][j][k]); \
+          else \
+            tgt_field[i * num_src_fields + j][k] = \
+              frac_mask_fallback_value; \
+        } \
+      } \
+    } \
+  }
+
+#define COMPUTE_TGT_FIELD_NOFRAC(SCALE) \
+  { \
+    for (size_t i = 0; i < collection_size; ++i) { \
+      for (size_t j = 0; j < num_src_fields; ++j) { \
+        memcpy(tgt_field[i * num_src_fields + j],  \
+                src_fields[i][j], tgt_buffer_sizes[j]); \
+        for (size_t k = 0, offset = 0; offset < tgt_buffer_sizes[j]; \
+            ++k, offset += sizeof(***src_fields)) \
+          tgt_field[i * num_src_fields + j][k] = \
+            SCALE(tgt_field[i * num_src_fields + j][k]); \
+      } \
+    } \
+  }
+
+  COMPUTE_FIELD(COMPUTE_TGT_FIELD_FRAC, COMPUTE_TGT_FIELD_NOFRAC)
+
+#undef COMPUTE_TGT_FIELD_NOFRAC
+#undef COMPUTE_TGT_FIELD_FRAC
+}
 
 #undef MULT_ADD
 #undef ADD
 #undef MULT
 #undef NO_SCALING
-#undef COMPUTE_TGT_FIELD_CONFIG_FRAC
-#undef COMPUTE_TGT_FIELD_CONFIG
-#undef COMPUTE_TGT_FIELD_FRAC
-#undef COMPUTE_TGT_FIELD
-}
+#undef COMPUTE_FIELD
 
 struct interpolation * yac_interpolation_new(
-  size_t collection_size, double frac_mask_fallback_value) {
+  size_t collection_size, double frac_mask_fallback_value,
+  double scale_factor, double scale_summand) {
 
   struct interpolation * interp = xmalloc(1 * sizeof(*interp));
 
@@ -315,6 +376,18 @@ struct interpolation * yac_interpolation_new(
   interp->ref_count = 1;
 
   interp->frac_mask_fallback_value = frac_mask_fallback_value;
+
+  YAC_ASSERT_F(
+    isnormal(scale_factor),
+    "ERROR(yac_interpolation_new): \"%lf\" is not a valid scaling factor",
+    scale_factor);
+  YAC_ASSERT_F(
+    (scale_summand == 0.0) || isnormal(scale_summand),
+    "ERROR(yac_interpolation_new): \"%lf\" is not a valid scaling summand",
+    scale_summand);
+
+  interp->scale_factor = scale_factor;
+  interp->scale_summand = scale_summand;
 
   return interp;
 }
@@ -863,7 +936,8 @@ struct interpolation * yac_interpolation_copy(struct interpolation * interp) {
 
   struct interpolation * interp_copy =
     yac_interpolation_new(
-      interp->collection_size, interp->frac_mask_fallback_value);
+      interp->collection_size, interp->frac_mask_fallback_value,
+      interp->scale_factor, interp->scale_summand);
 
   int with_frac_mask =
     interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
@@ -964,7 +1038,8 @@ struct interpolation * yac_interpolation_copy(struct interpolation * interp) {
 static void yac_interpolation_execute_mvp_at_src(
   struct t_mvp_at_src * mvp_at_src,
   double *** src_fields, double *** src_frac_masks, double ** tgt_field,
-  size_t collection_size, double frac_mask_fallback_value) {
+  size_t collection_size, double frac_mask_fallback_value,
+  double scale_factor, double scale_summand) {
 
   double ** results = mvp_at_src->result_buffer;
 
@@ -992,7 +1067,7 @@ static void yac_interpolation_execute_mvp_at_src(
         (int)((with_frac_mask?2:1) * collection_size * num_src_fields),
         (void const**)temp_src_fields, (void**)halo_buffers);
 
-    compute_tgt_field(
+    compute_tgt_field_wgt(
       (double const * restrict **)src_fields,
       (double const * restrict **)(with_frac_mask?src_frac_masks:NULL),
       (double const * restrict *)halo_buffers,
@@ -1001,7 +1076,7 @@ static void yac_interpolation_execute_mvp_at_src(
       results, NULL, mvp_at_src->tgt_count, mvp_at_src->num_src_per_tgt,
       mvp_at_src->weights, mvp_at_src->src_field_idx, mvp_at_src->src_idx,
       num_src_fields, collection_size, frac_mask_fallback_value,
-      1.0, 0.0);
+      scale_factor, scale_summand);
   }
 
   double * dummy = NULL;
@@ -1017,7 +1092,8 @@ static void yac_interpolation_execute_mvp_at_src(
 static void yac_interpolation_execute_mvp_at_tgt(
   struct t_mvp_at_tgt * mvp_at_tgt, double *** src_fields,
   double *** src_frac_masks, double ** tgt_field,
-  size_t collection_size, double frac_mask_fallback_value) {
+  size_t collection_size, double frac_mask_fallback_value,
+  double scale_factor, double scale_summand) {
 
   int with_frac_mask = frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
 
@@ -1043,7 +1119,7 @@ static void yac_interpolation_execute_mvp_at_tgt(
       (int)((with_frac_mask?2:1) * num_src_fields * collection_size),
       (void const**)temp_src_fields, (void**)src_recv_buffer);
 
-  compute_tgt_field(
+  compute_tgt_field_wgt(
     (double const * restrict **)src_fields,
     (double const * restrict **)(with_frac_mask?src_frac_masks:NULL),
     (double const * restrict *)src_recv_buffer,
@@ -1053,18 +1129,20 @@ static void yac_interpolation_execute_mvp_at_tgt(
     mvp_at_tgt->num_src_per_tgt, mvp_at_tgt->weights,
     mvp_at_tgt->src_field_idx, mvp_at_tgt->src_idx,
     num_src_fields, collection_size, frac_mask_fallback_value,
-    1.0, 0.0);
+    scale_factor, scale_summand);
 }
 
 static void yac_interpolation_execute_direct(
   struct t_direct * direct, double *** src_fields,
   double *** src_frac_masks, double ** tgt_field,
-  size_t collection_size, double frac_mask_fallback_value) {
+  size_t collection_size, double frac_mask_fallback_value,
+  double scale_factor, double scale_summand) {
 
   double ** src_send_buffer;
   if (direct->is_source) {
 
-    if (frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) {
+    if ((frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) ||
+        (scale_factor != 1.0) || (scale_summand != 0.0)) {
 
       if (direct->redist != NULL) {
 
@@ -1081,21 +1159,14 @@ static void yac_interpolation_execute_direct(
       }
 
       src_send_buffer = direct->src_send_buffer;
-      size_t src_send_buffer_size = direct->src_send_buffer_size;
-      for (size_t i = 0; i < collection_size; ++i) {
 
-        // copy source field
-        memcpy(src_send_buffer[i], src_fields[i][0], src_send_buffer_size);
+      compute_tgt_field(
+        (double const * restrict **)src_fields,
+        (double const * restrict **)src_frac_masks, src_send_buffer,
+        &(direct->src_send_buffer_size), 1,
+        collection_size, frac_mask_fallback_value,
+        scale_factor, scale_summand);
 
-        // apply fractional mask
-        for (size_t j = 0, offset = 0; offset < src_send_buffer_size;
-             ++j, offset += sizeof(***src_fields)) {
-          if (src_frac_masks[i][0][j] != 0.0)
-            src_send_buffer[i][j] /= src_frac_masks[i][0][j];
-          else
-            src_send_buffer[i][j] = frac_mask_fallback_value;
-        }
-      }
     } else {
 
       src_send_buffer = direct->src_field_buffer;
@@ -1122,13 +1193,15 @@ static void yac_interpolation_execute_direct(
 static void yac_interpolation_execute_direct_mf(
   struct t_direct_mf * direct_mf, double *** src_fields,
   double *** src_frac_masks, double ** tgt_field,
-  size_t collection_size, double frac_mask_fallback_value) {
+  size_t collection_size, double frac_mask_fallback_value,
+  double scale_factor, double scale_summand) {
 
   double ** src_send_buffer;
   size_t num_src_fields = direct_mf->num_src_fields;
   if (direct_mf->is_source) {
 
-    if (frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) {
+    if ((frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) ||
+        (scale_factor != 1.0) || (scale_summand != 0.0)) {
 
       if (direct_mf->redist != NULL) {
 
@@ -1145,27 +1218,14 @@ static void yac_interpolation_execute_direct_mf(
       }
 
       src_send_buffer = direct_mf->src_send_buffer;
-      size_t * src_send_buffer_sizes =
-        direct_mf->src_send_buffer_sizes;
-      for (size_t i = 0; i < collection_size; ++i) {
-        for (size_t j = 0; j < num_src_fields; ++j) {
 
-          // copy source field
-          memcpy(src_send_buffer[i * num_src_fields + j],
-                  src_fields[i][j], src_send_buffer_sizes[j]);
+      compute_tgt_field(
+        (double const * restrict **)src_fields,
+        (double const * restrict **)src_frac_masks, src_send_buffer,
+        direct_mf->src_send_buffer_sizes, num_src_fields,
+        collection_size, frac_mask_fallback_value,
+        scale_factor, scale_summand);
 
-          // apply fractional mask
-          for (size_t k = 0, offset = 0; offset < src_send_buffer_sizes[j];
-              ++k, offset += sizeof(***src_fields)) {
-            if (src_frac_masks[i][j][k] != 0.0)
-              src_send_buffer[i * num_src_fields + j][k] /=
-                src_frac_masks[i][j][k];
-            else
-              src_send_buffer[i * num_src_fields + j][k] =
-                frac_mask_fallback_value;
-          }
-        }
-      }
     } else {
 
       src_send_buffer = direct_mf->src_field_buffer;
@@ -1212,22 +1272,26 @@ void yac_interpolation_execute_frac(
   if (interp->mvp_at_src != NULL)
     yac_interpolation_execute_mvp_at_src(
       interp->mvp_at_src, src_fields, src_frac_masks, tgt_field,
-      collection_size, frac_mask_fallback_value);
+      collection_size, frac_mask_fallback_value,
+      interp->scale_factor, interp->scale_summand);
 
   if (interp->mvp_at_tgt != NULL)
     yac_interpolation_execute_mvp_at_tgt(
       interp->mvp_at_tgt, src_fields, src_frac_masks, tgt_field,
-      collection_size, frac_mask_fallback_value);
+      collection_size, frac_mask_fallback_value,
+      interp->scale_factor, interp->scale_summand);
 
   if (interp->sum_at_src != NULL)
     yac_interpolation_execute_mvp_at_src(
       interp->sum_at_src, src_fields, src_frac_masks, tgt_field,
-      collection_size, frac_mask_fallback_value);
+      collection_size, frac_mask_fallback_value,
+      interp->scale_factor, interp->scale_summand);
 
   if (interp->sum_at_tgt != NULL)
     yac_interpolation_execute_mvp_at_tgt(
       interp->sum_at_tgt, src_fields, src_frac_masks, tgt_field,
-      collection_size, frac_mask_fallback_value);
+      collection_size, frac_mask_fallback_value,
+      interp->scale_factor, interp->scale_summand);
 
   size_t const fixed_count = interp->fixed_count;
   for (size_t l = 0; l < collection_size; ++l) {
@@ -1243,12 +1307,14 @@ void yac_interpolation_execute_frac(
   if (interp->direct != NULL)
     yac_interpolation_execute_direct(
       interp->direct, src_fields, src_frac_masks, tgt_field,
-      collection_size, frac_mask_fallback_value);
+      collection_size, frac_mask_fallback_value,
+      interp->scale_factor, interp->scale_summand);
 
   if (interp->direct_mf != NULL)
     yac_interpolation_execute_direct_mf(
       interp->direct_mf, src_fields, src_frac_masks, tgt_field,
-      collection_size, frac_mask_fallback_value);
+      collection_size, frac_mask_fallback_value,
+      interp->scale_factor, interp->scale_summand);
 }
 
 // src_fields dimensions [collection_idx]
@@ -1284,7 +1350,8 @@ static void inline check_put_comm_buffer_state(
 static void yac_interpolation_execute_put_mvp_at_src(
   struct t_mvp_at_src * mvp_at_src, double *** src_fields,
   double *** src_frac_masks, size_t collection_size, int is_target,
-  double frac_mask_fallback_value) {
+  double frac_mask_fallback_value, double scale_factor,
+  double scale_summand) {
 
   check_put_comm_buffer_state(
     mvp_at_src->result_buffer_state,
@@ -1320,7 +1387,7 @@ static void yac_interpolation_execute_put_mvp_at_src(
 
   double ** results = mvp_at_src->result_buffer;
 
-  compute_tgt_field(
+  compute_tgt_field_wgt(
     (double const * restrict **)src_fields,
     (double const * restrict **)(with_frac_mask?src_frac_masks:NULL),
     (double const * restrict *)halo_buffers,
@@ -1329,7 +1396,7 @@ static void yac_interpolation_execute_put_mvp_at_src(
     results, NULL, mvp_at_src->tgt_count, mvp_at_src->num_src_per_tgt,
     mvp_at_src->weights, mvp_at_src->src_field_idx, mvp_at_src->src_idx,
     num_src_fields, collection_size, frac_mask_fallback_value,
-    1.0, 0.0);
+    scale_factor, scale_summand);
 
   // if the local process is only source and not a target
   if (!is_target) {
@@ -1401,7 +1468,8 @@ static void yac_interpolation_execute_put_mvp_at_tgt(
 static void yac_interpolation_execute_put_direct(
   struct t_direct * direct, double *** src_fields,
   double *** src_frac_masks, size_t collection_size, int is_target,
-  double frac_mask_fallback_value) {
+  double frac_mask_fallback_value, double scale_factor,
+  double scale_summand) {
 
   if (direct->is_source) {
 
@@ -1411,8 +1479,6 @@ static void yac_interpolation_execute_put_direct(
         direct->src_send_buffer_state,
         "source field", "yac_interpolation_execute_put_direct");
 
-      int with_frac_mask = frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
-
       // wait until previous put is completed
       if (direct->src_send_buffer_state == BUFFER_ACTIVE) {
         xt_request_wait(&(direct->request_redist));
@@ -1420,23 +1486,13 @@ static void yac_interpolation_execute_put_direct(
       }
 
       double ** src_send_buffer = direct->src_send_buffer;
-      size_t src_send_buffer_size = direct->src_send_buffer_size;
-      for (size_t i = 0; i < collection_size; ++i) {
 
-        // copy source field
-        memcpy(src_send_buffer[i], src_fields[i][0], src_send_buffer_size);
-
-        if (with_frac_mask) {
-          // apply fractional mask
-          for (size_t j = 0, offset = 0; offset < src_send_buffer_size;
-              ++j, offset += sizeof(***src_fields)) {
-            if (src_frac_masks[i][0][j] != 0.0)
-              src_send_buffer[i][j] /= src_frac_masks[i][0][j];
-            else
-              src_send_buffer[i][j] = frac_mask_fallback_value;
-          }
-        }
-      }
+      compute_tgt_field(
+        (double const * restrict **)src_fields,
+        (double const * restrict **)src_frac_masks, src_send_buffer,
+        &(direct->src_send_buffer_size), 1,
+        collection_size, frac_mask_fallback_value,
+        scale_factor, scale_summand);
 
       // if the local process is only source and not a target
       if (!is_target) {
@@ -1457,7 +1513,8 @@ static void yac_interpolation_execute_put_direct(
 static void yac_interpolation_execute_put_direct_mf(
   struct t_direct_mf * direct_mf, double *** src_fields,
   double *** src_frac_masks, size_t collection_size, int is_target,
-  double frac_mask_fallback_value) {
+  double frac_mask_fallback_value, double scale_factor,
+  double scale_summand) {
 
   if (direct_mf->is_source) {
 
@@ -1467,8 +1524,6 @@ static void yac_interpolation_execute_put_direct_mf(
         direct_mf->src_send_buffer_state,
         "source field", "yac_interpolation_execute_put_direct_mf");
 
-      int with_frac_mask = frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
-
       // wait until previous put is completed
       if (direct_mf->src_send_buffer_state == BUFFER_ACTIVE) {
         xt_request_wait(&(direct_mf->request_redist));
@@ -1476,30 +1531,14 @@ static void yac_interpolation_execute_put_direct_mf(
       }
 
       double ** src_send_buffer = direct_mf->src_send_buffer;
-      size_t * src_send_buffer_sizes =
-        direct_mf->src_send_buffer_sizes;
       size_t num_src_fields = direct_mf->num_src_fields;
-      for (size_t i = 0; i < collection_size; ++i) {
-        for (size_t j = 0; j < num_src_fields; ++j) {
 
-          // copy source field
-          memcpy(src_send_buffer[i * num_src_fields + j],
-                 src_fields[i][j], src_send_buffer_sizes[j]);
-
-          if (with_frac_mask) {
-            // apply fractional mask
-            for (size_t k = 0, offset = 0; offset < src_send_buffer_sizes[j];
-                ++k, offset += sizeof(***src_fields)) {
-              if (src_frac_masks[i][j][k] != 0.0)
-                src_send_buffer[i * num_src_fields + j][k] /=
-                  src_frac_masks[i][j][k];
-              else
-                src_send_buffer[i * num_src_fields + j][k] =
-                  frac_mask_fallback_value;
-            }
-          }
-        }
-      }
+      compute_tgt_field(
+        (double const * restrict **)src_fields,
+        (double const * restrict **)src_frac_masks, src_send_buffer,
+        direct_mf->src_send_buffer_sizes, num_src_fields,
+        collection_size, frac_mask_fallback_value,
+        scale_factor, scale_summand);
 
       // if the local process is only source and not a target
       if (!is_target) {
@@ -1538,7 +1577,8 @@ void yac_interpolation_execute_put_frac(
   if (interp->mvp_at_src != NULL)
     yac_interpolation_execute_put_mvp_at_src(
       interp->mvp_at_src, src_fields, src_frac_masks, collection_size,
-      interp->is_target, interp->frac_mask_fallback_value);
+      interp->is_target, interp->frac_mask_fallback_value,
+      interp->scale_factor, interp->scale_summand);
 
   if (interp->mvp_at_tgt != NULL)
     yac_interpolation_execute_put_mvp_at_tgt(
@@ -1548,7 +1588,8 @@ void yac_interpolation_execute_put_frac(
   if (interp->sum_at_src != NULL)
     yac_interpolation_execute_put_mvp_at_src(
       interp->sum_at_src, src_fields, src_frac_masks, collection_size,
-      interp->is_target, interp->frac_mask_fallback_value);
+      interp->is_target, interp->frac_mask_fallback_value,
+      interp->scale_factor, interp->scale_summand);
 
   if (interp->sum_at_tgt != NULL)
     yac_interpolation_execute_put_mvp_at_tgt(
@@ -1558,12 +1599,14 @@ void yac_interpolation_execute_put_frac(
   if (interp->direct != NULL)
     yac_interpolation_execute_put_direct(
       interp->direct, src_fields, src_frac_masks, collection_size,
-      interp->is_target, interp->frac_mask_fallback_value);
+      interp->is_target, interp->frac_mask_fallback_value,
+      interp->scale_factor, interp->scale_summand);
 
   if (interp->direct_mf != NULL)
     yac_interpolation_execute_put_direct_mf(
       interp->direct_mf, src_fields, src_frac_masks, collection_size,
-      interp->is_target, interp->frac_mask_fallback_value);
+      interp->is_target, interp->frac_mask_fallback_value,
+      interp->scale_factor, interp->scale_summand);
 }
 
 // src_fields dimensions [collection_idx]
@@ -1626,7 +1669,8 @@ static void yac_interpolation_execute_get_mvp_at_src(
 
 static void yac_interpolation_execute_get_mvp_at_tgt(
   struct t_mvp_at_tgt * mvp_at_tgt, double ** tgt_field,
-  size_t collection_size, double frac_mask_fallback_value) {
+  size_t collection_size, double frac_mask_fallback_value,
+  double scale_factor, double scale_summand) {
 
   check_get_comm_buffer_state(
     mvp_at_tgt->src_send_buffer_state, mvp_at_tgt->is_source,
@@ -1649,7 +1693,7 @@ static void yac_interpolation_execute_get_mvp_at_tgt(
     mvp_at_tgt->src_send_buffer_state = BUFFER_UNUSED;
   }
 
-  compute_tgt_field(
+  compute_tgt_field_wgt(
     (double const * restrict **)(mvp_at_tgt->src_fields),
     (double const * restrict **)(
       with_frac_mask?mvp_at_tgt->src_frac_masks:NULL),
@@ -1660,7 +1704,7 @@ static void yac_interpolation_execute_get_mvp_at_tgt(
     mvp_at_tgt->num_src_per_tgt,
     mvp_at_tgt->weights, mvp_at_tgt->src_field_idx, mvp_at_tgt->src_idx,
     num_src_fields, collection_size, frac_mask_fallback_value,
-    1.0, 0.0);
+    scale_factor, scale_summand);
 }
 
 // tgt_field dimensions [collection_idx]
@@ -1678,7 +1722,8 @@ void yac_interpolation_execute_get(
   if (interp->mvp_at_tgt != NULL)
     yac_interpolation_execute_get_mvp_at_tgt(
       interp->mvp_at_tgt, tgt_field, collection_size,
-      interp->frac_mask_fallback_value);
+      interp->frac_mask_fallback_value,
+      interp->scale_factor, interp->scale_summand);
 
   if (interp->sum_at_src != NULL)
     yac_interpolation_execute_get_mvp_at_src(
@@ -1687,7 +1732,8 @@ void yac_interpolation_execute_get(
   if (interp->sum_at_tgt != NULL)
     yac_interpolation_execute_get_mvp_at_tgt(
       interp->sum_at_tgt, tgt_field, collection_size,
-      interp->frac_mask_fallback_value);
+      interp->frac_mask_fallback_value,
+      interp->scale_factor, interp->scale_summand);
 
   size_t const fixed_count = interp->fixed_count;
   for (size_t l = 0; l < collection_size; ++l) {
