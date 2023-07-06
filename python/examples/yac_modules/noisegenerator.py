@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 
 ##
-# @file example.py
-# @brief simple example using yac python bindings
+# @file noise_generator.py
+# @brief a model component adding a field `noise`, filled with random values
 #
 # @copyright Copyright  (C)  2022 DKRZ, MPI-M
 #
@@ -45,67 +45,35 @@
 #
 
 from yac import *
-import sys
 import numpy as np
-try:
-    import matplotlib.pyplot as plt
-except:
+import datetime
+import argparse
+
+argparser = argparse.ArgumentParser(
+    description="Defines a field 'noise' and fills it with random values")
+argparser.add_argument("--timestep", type=str, default="PT1M",
+                      help="timestep of the noise field")
+args = argparser.parse_args()
+
+yac = YAC.default_instance
+comp = yac.predef_comp("noisegenerator")
+
+def setup():
+    global grid, noise_field
+    x = np.linspace(0,2*np.pi,360)
+    y = np.linspace(-0.5*np.pi,0.5*np.pi,180)
+    grid = Reg2dGrid(f"noise_grid", x, y)
+    points = grid.def_points(Location.CORNER, x, y)
+
+    noise_field = Field.create("noise", comp, points, 1,
+                                    args.timestep, TimeUnit.ISO_FORMAT)
+
+def def_couples():
     pass
 
-version = version()
-rank = int(sys.argv[1])
-print(f"Moin im rank {rank}! I'm using YAC version {version}")
+def get_datetime():
+    return datetime.datetime.fromisoformat(noise_field.datetime)
 
-yac = YAC()
-
-yac.def_datetime("2022-11-14T13:23:00", "2022-11-14T13:23:05")
-def_calendar(Calendar.PROLEPTIC_GREGORIAN)
-
-comp = yac.def_comp(f"C{rank}")
-
-x = np.linspace(-np.pi,np.pi,100)
-y = np.linspace(-0.5*np.pi,0.5*np.pi,50)
-
-grid = Reg2dGrid(f"grid{rank}", x, y)
-print(f"The grid has {grid.nbr_corners} corners, {grid.nbr_edges} edges and {grid.nbr_cells} cells")
-
-grid.set_core_mask([True]*grid.nbr_cells, Location.CELL)
-
-points = grid.def_points(Location.CORNER, x, y)
-print(f"The points have size {points.size}")
-
-points.set_mask([1]*points.size)
-
-grid.set_global_index(range(grid.nbr_corners), Location.CORNER)
-
-field = Field.create("example_field", comp, points, 1, "1", TimeUnit.SECOND)
-
-yac.sync_def()
-
-print(f"timespan: {yac.start_datetime} to {yac.end_datetime}")
-
-nnn = InterpolationStack()
-nnn.add_nnn(NNNReductionType.AVG, 1, 1.)
-print("synced")
-yac.def_couple("C0", "grid0", "example_field",
-               "C1", "grid1", "example_field",
-               "1", TimeUnit.SECOND, 0, nnn)
-del nnn
-yac.enddef()
-
-print(f"The role of field is {field.role}")
-print(f"The timesteps: {field.timestep}")
-
-if rank == 0:
-    xv, yv = np.meshgrid(x, y, indexing="xy")
-    buf = np.exp(-(xv**2+yv**2))
-    print(f"Putting {field.name}...")
-    field.put(buf.reshape((1,-1)))
-else:
-    print(f"Getting {field.name}...")
-    buf, info = field.get()
-    try:
-        plt.imshow(buf.reshape((len(y),len(x))))
-        plt.savefig("example.png")
-    except:
-        pass
+def step():
+    print(f"NoiseGenerator: Lets make some noise!!!")
+    noise_field.put(np.random.rand(grid.nbr_corners, 1))

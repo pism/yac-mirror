@@ -39,29 +39,36 @@ mostlyclean-local:
 	-rm -f yac.c
 
 clean-local:
-	-rm -f examples/ex0_simple_reg2d/*.png
-	-rm -rf examples/ex1_read_structured_netcdf/NetCDF
-	-rm -rf examples/ex2_read_unstructured_netcdf/NetCDF
+	-rm -rf examples/yac_modules/tests/seq_noise
+	-rm -rf examples/yac_modules/tests/par_noise
+	-rm -rf examples/yac_modules/tests/seq_nc_noise
+	-rm -rf examples/yac_modules/tests/par_nc_noise
+  -rm -f examples/yac_modules/tests/seq_noise.nc
+  -rm -f examples/yac_modules/tests/par_noise.nc
 	-rm -rf build yac.egg-info yac*.so
 
 TEST_EXTENSIONS = .sh
 
 EXTRA_DIST = \
-        examples/ex0_simple_reg2d/example.py \
-        examples/ex1_read_structured_netcdf/data_struct.nc \
-        examples/ex2_read_unstructured_netcdf/data_unstruct.nc \
-        examples/netcdf2yac.py \
-        examples/plot.py
+        examples/yac_modules/driver.py \
+        examples/yac_modules/nc_reader.py \
+        examples/yac_modules/nc_writer.py \
+        examples/yac_modules/noisegenerator.py \
+        examples/yac_modules/plotter.py
 
 TESTS = \
-        examples/ex0_simple_reg2d/run.sh \
-        examples/ex1_read_structured_netcdf/run.sh \
-        examples/ex2_read_unstructured_netcdf/run.sh
+        examples/yac_modules/tests/seq_plot_noise_test.sh \
+        examples/yac_modules/tests/par_plot_noise_test.sh \
+        examples/yac_modules/tests/seq_noise2nc_test.sh \
+        examples/yac_modules/tests/par_noise2nc_test.sh \
+        examples/yac_modules/tests/seq_nc2plot_test.sh \
+        examples/yac_modules/tests/par_nc2plot_test.sh
 
+examples/yac_modules/tests/seq_nc2plot_test.log: examples/yac_modules/tests/seq_noise2nc_test.log
 if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests ony by one:
-examples/ex1_read_structured_netcdf/run.log: examples/ex0_simple_reg2d/run.log
-examples/ex2_read_unstructured_netcdf/run.log: examples/ex1_read_structured_netcdf/run.log
+examples/yac_modules/tests/par_nc2plot_test.log: examples/yac_modules/tests/par_noise2nc_test.log
+examples/yac_modules/tests/par_noise2nc_test.log: examples/yac_modules/tests/par_plot_noise_test.log
 endif
 
 # The test script reside in subdirectories that do not have their own makefiles
@@ -70,9 +77,15 @@ endif
 # testing and does not update them before running. Therefore, we have to
 # duplicate the rules here (with some modifications, see the automatically
 # generated rules in $(top_srcdir)/tests/Makefile.in):
-examples/ex0_simple_reg2d/run.sh: $(top_builddir)/config.status $(srcdir)/examples/ex0_simple_reg2d/run.sh.in
+examples/yac_modules/tests/seq_plot_noise_test.sh: $(top_builddir)/config.status $(srcdir)/examples/yac_modules/tests/seq_plot_noise_test.sh.in
 	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
-examples/ex1_read_structured_netcdf/run.sh: $(top_builddir)/config.status $(srcdir)/examples/ex1_read_structured_netcdf/run.sh.in
+examples/yac_modules/tests/par_plot_noise_test.sh: $(top_builddir)/config.status $(srcdir)/examples/yac_modules/tests/par_plot_noise_test.sh.in
 	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
-examples/ex2_read_unstructured_netcdf/run.sh: $(top_builddir)/config.status $(srcdir)/examples/ex2_read_unstructured_netcdf/run.sh.in
+examples/yac_modules/tests/seq_noise2nc_test.sh: $(top_builddir)/config.status $(srcdir)/examples/yac_modules/tests/seq_noise2nc_test.sh.in
+	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
+examples/yac_modules/tests/par_noise2nc_test.sh: $(top_builddir)/config.status $(srcdir)/examples/yac_modules/tests/par_noise2nc_test.sh.in
+	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
+examples/yac_modules/tests/seq_nc2plot_test.sh: $(top_builddir)/config.status $(srcdir)/examples/yac_modules/tests/seq_nc2plot_test.sh.in
+	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
+examples/yac_modules/tests/par_nc2plot_test.sh: $(top_builddir)/config.status $(srcdir)/examples/yac_modules/tests/par_nc2plot_test.sh.in
 	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@

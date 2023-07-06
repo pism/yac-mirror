@@ -118,6 +118,10 @@ cdef extern from "yac_interface.h":
   void yac_cdef_comp_instance ( int yac_instance_id,
                                 const char * comp_name,
                                 int * comp_id )
+  void yac_cdef_comps_instance ( int yac_instance_id,
+                                 const char ** comp_names,
+                                 int num_comps,
+                                 int ** comp_ids )
   void yac_cpredef_comp_instance ( int yac_instance_id,
                                    const char * comp_name,
                                    int * comp_id )
@@ -434,12 +438,22 @@ class YAC:
             else:
                 yac_cinit_comm_instance(MPI_Comm_f2c(comm), &instance_id)
         self.instance_id = instance_id
+        self.initialized = True
+
+    @classmethod
+    @property
+    def default_instance(cls):
+        yac = cls.__new__(cls)
+        yac.instance_id = yac_cget_default_instance_id()
+        yac.initialized = False
+        return yac
 
     def __del__(self):
         """
         @see yac_cfinalize_instance
         """
-        yac_ccleanup_instance(self.instance_id)
+        if self.initialized:
+            yac_ccleanup_instance(self.instance_id)
 
 
     def def_comp(self, comp_name : str):
@@ -449,6 +463,22 @@ class YAC:
         cdef int comp_id
         yac_cdef_comp_instance(self.instance_id, comp_name.encode(), &comp_id)
         return Component(comp_id)
+
+    def def_comps(self, comp_names = []):
+        """
+        @see yac_cdef_comps_instance
+        """
+        cdef int comp_len = len(comp_names)
+        cdef const char **c_comp_names = <const char **>malloc(comp_len * sizeof(const char *))
+        cdef int *c_comp_ids = <int*>malloc(comp_len * sizeof(int))
+        byte_comp_names = [c.encode() for c in comp_names]
+        for i in range(comp_len):
+            c_comp_names[i] = byte_comp_names[i]
+        yac_cdef_comps_instance(self.instance_id, c_comp_names, comp_len, &c_comp_ids)
+        comp_list = [Component(c_comp_ids[i]) for i in range(comp_len) ]
+        free(c_comp_names)
+        free(c_comp_ids)
+        return comp_list
 
     def predef_comp(self, comp_name :str):
         """
@@ -468,11 +498,17 @@ class YAC:
         import datetime
         if(type(start_datetime) is datetime.datetime):
             start_datetime = start_datetime.isoformat()
+        if start_datetime is not None:
+            yac_cdef_datetime_instance ( self.instance_id,
+                                         start_datetime.encode(),
+                                         NULL)
+
         if(type(end_datetime) is datetime.datetime):
             end_datetime = end_datetime.isoformat()
-        yac_cdef_datetime_instance ( self.instance_id,
-                                     start_datetime.encode(),
-                                     end_datetime.encode() )
+        if end_datetime is not None:
+            yac_cdef_datetime_instance ( self.instance_id,
+                                         NULL,
+                                         end_datetime.encode())
 
     @property
     def start_datetime(self):

@@ -1,0 +1,11 @@
+#!@SHELL@
+
+@TEST_PYTHON_BINDINGS_FALSE@exit 77
+
+@SHLIB_ENVIRONMENT_SHELL@
+PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"; export PYTHONPATH;
+
+cd "@abs_builddir@"
+@MPI_LAUNCH@ -n 1 @PYTHON@ '@srcdir@/../driver.py' +start 2000-01-01 +end 2000-01-02 \
+           +component noisegenerator --timestep PT1H \
+           +component plotter --variables noisegenerator,noise_grid,noise --outdir ./seq_noise

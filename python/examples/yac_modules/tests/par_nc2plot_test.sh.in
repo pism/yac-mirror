@@ -1,0 +1,13 @@
+#!@SHELL@
+
+@TEST_PYTHON_BINDINGS_FALSE@exit 77
+@TEST_MPI_FALSE@exit 77
+
+@SHLIB_ENVIRONMENT_SHELL@
+PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"; export PYTHONPATH;
+
+cd "@abs_builddir@"
+@MPI_LAUNCH@ -n 1 @PYTHON@ -m mpi4py '@srcdir@/../driver.py' \
+           +component nc_reader --filename noise.nc --grid  @abs_top_srcdir@/grids/icon_grid_R02B00.nc \
+           : -n 1 @PYTHON@ -m mpi4py '@srcdir@/../driver.py' \
+           +component plotter --variables nc_reader,nc_reader_grid,noise --outdir ./par_nc_noise

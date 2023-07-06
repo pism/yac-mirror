@@ -636,19 +636,13 @@ dnl
      [AC_MSG_FAILURE([unable to find Python interpreter with version >= 3.6])])
 dnl
    yac_have_py_runtime_deps=yes
-   set 'setuptools'                 'from setuptools import setup'       'build'     \
-       'pip'                        'import pip'                         'build'     \
-       'cython'                     'from Cython.Build import cythonize' 'build'     \
-       'numpy'                      'import numpy'                       'build'     \
-       'mpi4py'                     'import mpi4py'                      'run-extra' \
-       'xarray'                     'import xarray'                      'test'      \
-       'netCDF4 or h5netcdf+cftime' 'try:
-    import netCDF4
-except:
-    import h5netcdf
-    import cftime'                                                       'test'      \
-       'matplotlib'                 'import matplotlib.pyplot as plt'    'test'      \
-       'isodate'                    'import isodate'                     'test'
+   set 'setuptools' 'from setuptools import setup'       'build'     \
+       'pip'        'import pip'                         'build'     \
+       'cython'     'from Cython.Build import cythonize' 'build'     \
+       'numpy'      'import numpy'                       'build'     \
+       'mpi4py'     'import mpi4py'                      'run-extra' \
+       'netCDF4'    'import netCDF4'                     'test'      \
+       'matplotlib' 'import matplotlib.pyplot as plt'    'test-extra'
    while test $[]@%:@ -gt 1; do
      m4_pushdef([yac_cache_var], [yac_cv_has_pymodule_[]AS_TR_SH([$][1])])dnl
      AC_CACHE_CHECK([whether Python module '$[]1' is available],
@@ -736,9 +730,12 @@ AC_CONFIG_FILES([
         examples/interpolation_benchmark/toy_scrip_ICOS_ICOH.sh
         examples/interpolation_benchmark/toy_scrip_NOGT_ICOH.sh
         examples/interpolation_benchmark/toy_scrip_NOICOH.sh
-        python/examples/ex0_simple_reg2d/run.sh
-        python/examples/ex1_read_structured_netcdf/run.sh
-        python/examples/ex2_read_unstructured_netcdf/run.sh
+        python/examples/yac_modules/tests/seq_plot_noise_test.sh
+        python/examples/yac_modules/tests/par_plot_noise_test.sh
+        python/examples/yac_modules/tests/seq_noise2nc_test.sh
+        python/examples/yac_modules/tests/par_noise2nc_test.sh
+        python/examples/yac_modules/tests/seq_nc2plot_test.sh
+        python/examples/yac_modules/tests/par_nc2plot_test.sh
         tests/test_abort.sh
         tests/test_component_config.sh
         tests/test_couple_config.sh
