@@ -344,6 +344,8 @@ CONTAINS
 
     INTEGER, PARAMETER :: nbr_hor_points = 2
     DOUBLE PRECISION :: frac_mask_fallback_value
+    DOUBLE PRECISION, PARAMETER :: scale_factor = 2.0
+    DOUBLE PRECISION, PARAMETER :: scale_summand = 0.5
     INTEGER, PARAMETER :: collection_size = 1
     REAL(wp), DIMENSION(nbr_hor_points,collection_size), TARGET :: recv_field_B
     REAL(wp), DIMENSION(nbr_hor_points,collection_size), TARGET :: frac_mask
@@ -537,7 +539,8 @@ CONTAINS
         internal_instance_id, &
         "comp_B", "grid_B", "B_to_C", &
         "comp_B", "grid_C", "B_to_C", &
-        "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, interp_stack_nnn)
+        "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, interp_stack_nnn, &
+        scale_factor=scale_factor, scale_summand=scale_summand)
       CALL yac_ffree_interp_stack_config(interp_stack_nnn)
 
       ! generate internal coupling
@@ -558,9 +561,9 @@ CONTAINS
           frac_mask, recv_field_C, send_info, recv_info, ierror)
 
         IF (with_field_mask == 1) THEN
-          CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/4.0_wp, 4.0_wp, 4.0_wp, 4.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
+          CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == scale_factor * (/4.0_wp, 4.0_wp, 4.0_wp, 4.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/) + scale_summand))
         ELSE
-          CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/3.0_wp, 3.0_wp, 3.0_wp, 3.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
+          CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == scale_factor * (/3.0_wp, 3.0_wp, 3.0_wp, 3.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/) + scale_summand))
         END IF
 
       ELSE
@@ -576,9 +579,9 @@ CONTAINS
           send_info, recv_info, ierror)
 
         IF (with_field_mask == 1) THEN
-          CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/4.0_wp, 4.0_wp, 4.0_wp, 4.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
+          CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == scale_factor * (/4.0_wp, 4.0_wp, 4.0_wp, 4.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/) + scale_summand))
         ELSE
-          CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == (/3.0_wp, 3.0_wp, 3.0_wp, 3.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/)))
+          CALL test(ALL(RESHAPE(recv_field_C, (/6/)) == scale_factor * (/3.0_wp, 3.0_wp, 3.0_wp, 3.0_wp, REAL(frac_mask_fallback_value, wp), REAL(frac_mask_fallback_value, wp)/) + scale_summand))
         END IF
 
       END IF

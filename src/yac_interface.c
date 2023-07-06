@@ -163,6 +163,8 @@ static size_t num_interp_stack_configs = 0;
 struct yac_ext_couple_config {
   char * weight_file;
   int mapping_side;
+  double scale_factor;
+  double scale_summand;
 };
 
 /**
@@ -1247,6 +1249,8 @@ static void init_ext_couple_config(
   struct yac_ext_couple_config * ext_couple_config) {
   ext_couple_config->weight_file = NULL;
   ext_couple_config->mapping_side = 1;
+  ext_couple_config->scale_factor = 1.0;
+  ext_couple_config->scale_summand = 0.0;
 }
 
 void yac_cget_ext_couple_config(int * ext_couple_config_id) {
@@ -1312,6 +1316,52 @@ void yac_cget_ext_couple_config_mapping_side(int ext_couple_config_id,
   *mapping_side = ext_couple_config->mapping_side;
 }
 
+void yac_cset_ext_couple_config_scale_factor_(
+  struct yac_ext_couple_config * ext_couple_config,
+  double scale_factor) {
+  YAC_ASSERT_F(isnormal(scale_factor),
+    "ERROR(yac_cset_ext_couple_config_scale_factor_): "
+    "\"%lf\" is not a valid scale factor", scale_factor);
+  ext_couple_config->scale_factor = scale_factor;
+}
+
+void yac_cset_ext_couple_config_scale_factor(int ext_couple_config_id,
+                                             double scale_factor) {
+  yac_cset_ext_couple_config_scale_factor_(
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id"),
+    scale_factor);
+}
+
+void yac_cget_ext_couple_config_scale_factor(int ext_couple_config_id,
+                                             double * scale_factor) {
+  struct yac_ext_couple_config * ext_couple_config =
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id");
+  *scale_factor = ext_couple_config->scale_factor;
+}
+
+void yac_cset_ext_couple_config_scale_summand_(
+  struct yac_ext_couple_config * ext_couple_config,
+  double scale_summand) {
+  YAC_ASSERT_F((scale_summand == 0.0) || isnormal(scale_summand),
+    "ERROR(yac_cset_ext_couple_config_scale_summand_): "
+    "\"%lf\" is not a valid scale summand", scale_summand);
+  ext_couple_config->scale_summand = scale_summand;
+}
+
+void yac_cset_ext_couple_config_scale_summand(int ext_couple_config_id,
+                                             double scale_summand) {
+  yac_cset_ext_couple_config_scale_summand_(
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id"),
+    scale_summand);
+}
+
+void yac_cget_ext_couple_config_scale_summand(int ext_couple_config_id,
+                                             double * scale_summand) {
+  struct yac_ext_couple_config * ext_couple_config =
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id");
+  *scale_summand = ext_couple_config->scale_summand;
+}
+
 void yac_cdef_couple_custom_instance_(
   int yac_instance_id,
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
@@ -1332,7 +1382,9 @@ void yac_cdef_couple_custom_instance_(
     coupling_timestep_iso8601, time_reduction,
     interp_stack_config, src_lag, tgt_lag,
     ext_couple_config->weight_file,
-    ext_couple_config->mapping_side);
+    ext_couple_config->mapping_side,
+    ext_couple_config->scale_factor,
+    ext_couple_config->scale_summand);
 }
 
 void yac_cdef_couple_custom_instance(
@@ -1402,7 +1454,8 @@ void yac_cdef_couple_instance_(
   char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
   char const * coupling_timestep, int time_unit, int time_reduction,
   int interp_stack_config_id, int src_lag, int tgt_lag,
-  char const * weight_file, int mapping_side) {
+  char const * weight_file, int mapping_side,
+  double scale_factor, double scale_summand) {
 
   struct yac_ext_couple_config ext_couple_config;
   init_ext_couple_config(&ext_couple_config);
@@ -1410,6 +1463,10 @@ void yac_cdef_couple_instance_(
     &ext_couple_config, weight_file);
   yac_cset_ext_couple_config_mapping_side_(
     &ext_couple_config, mapping_side);
+  yac_cset_ext_couple_config_scale_factor_(
+    &ext_couple_config, scale_factor);
+  yac_cset_ext_couple_config_scale_summand_(
+    &ext_couple_config, scale_summand);
 
   yac_cdef_couple_custom_instance_(
     yac_instance_id, src_comp_name, src_grid_name, src_field_name,
@@ -1423,14 +1480,16 @@ void yac_cdef_couple_(
     char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
     char const * coupling_timestep, int time_unit, int time_reduction,
     int interp_stack_config_id, int src_lag, int tgt_lag,
-    char const * weight_file, int mapping_side){
+    char const * weight_file, int mapping_side,
+    double scale_factor, double scale_summand) {
 
   check_default_instance_id("yac_cdef_couple_");
   yac_cdef_couple_instance_(default_instance_id,
     src_comp_name, src_grid_name, src_field_name,
     tgt_comp_name, tgt_grid_name, tgt_field_name,
     coupling_timestep, time_unit, time_reduction,  interp_stack_config_id,
-    src_lag, tgt_lag, weight_file, mapping_side);
+    src_lag, tgt_lag, weight_file, mapping_side,
+    scale_factor, scale_summand);
 }
 
 /* ---------------------------------------------------------------------- */

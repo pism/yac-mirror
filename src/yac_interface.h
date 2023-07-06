@@ -981,7 +981,6 @@ void yac_cset_ext_couple_config_weight_file(int ext_couple_config_id,
     @param[out] weight_file          name of the weight file, if it is set;
                                      NULL otherwise
  */
-
 void yac_cget_ext_couple_config_weight_file(int ext_couple_config_id,
                                             char const ** weight_file);
 
@@ -997,9 +996,36 @@ void yac_cset_ext_couple_config_mapping_side(int ext_couple_config_id,
     @param[in]  ext_couple_config_id extended coupling configuration
     @param[out] mapping_size         mapping side
  */
-
 void yac_cget_ext_couple_config_mapping_side(int ext_couple_config_id,
                                              int * mapping_size);
+
+/** Sets the scale factor
+    @param[in] ext_couple_config_id extended coupling configuration
+    @param[in] scale_factor         scale factor
+ */
+void yac_cset_ext_couple_config_scale_factor(int ext_couple_config_id,
+                                             double scale_factor);
+
+/** Gets the scale factor
+    @param[in]  ext_couple_config_id extended coupling configuration
+    @param[out] scale_factor         scale_factor
+ */
+void yac_cget_ext_couple_config_scale_factor(int ext_couple_config_id,
+                                             double * scale_factor);
+
+/** Sets the scale summand
+    @param[in] ext_couple_config_id extended coupling configuration
+    @param[in] scale_summand        scale summand
+ */
+void yac_cset_ext_couple_config_scale_summand(int ext_couple_config_id,
+                                              double scale_summand);
+
+/** Gets the scale summand
+    @param[in]  ext_couple_config_id extended coupling configuration
+    @param[out] scale_summand        scale_summand
+ */
+void yac_cget_ext_couple_config_scale_summand(int ext_couple_config_id,
+                                              double * scale_summand);
 
 /* -------------------------------------------------------------------------- */
 

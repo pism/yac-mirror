@@ -5806,7 +5806,7 @@ end subroutine yac_fupdate
 subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   tgt_comp_name, tgt_grid_name, tgt_field_name, &
   coupling_timestep, time_unit, time_reduction, interp_stack_config_id, &
-  src_lag, tgt_lag, weight_file, mapping_side )
+  src_lag, tgt_lag, weight_file, mapping_side, scale_factor, scale_summand )
 
   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_null_ptr, c_loc
   use mo_yac_finterface, dummy => yac_fdef_couple
@@ -5829,10 +5829,12 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
                                     src_lag,                &
                                     tgt_lag,                &
                                     weight_file,            &
-                                    mapping_side )          &
+                                    mapping_side,           &
+                                    scale_factor,           &
+                                    scale_summand)          &
        bind ( c, name='yac_cdef_couple_' )
 
-       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_ptr
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_ptr, c_double
 
        character ( kind=c_char ), dimension(*) :: src_comp_name
        character ( kind=c_char ), dimension(*) :: src_grid_name
@@ -5848,6 +5850,8 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
        integer ( kind=c_int ), value           :: tgt_lag
        type ( c_ptr ), value                   :: weight_file
        integer ( kind=c_int ), value           :: mapping_side
+       real ( kind=c_double ), value           :: scale_factor
+       real ( kind=c_double ), value           :: scale_summand
      end subroutine yac_cdef_couple__c
 
   end interface
@@ -5866,11 +5870,14 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   integer, intent(in), optional             :: tgt_lag
   character ( len=* ), intent(in), optional :: weight_file
   integer, intent(in), optional             :: mapping_side
+  double precision, intent(in), optional    :: scale_factor
+  double precision, intent(in), optional    :: scale_summand
 
   integer :: i
   integer :: src_lag_cpy, tgt_lag_cpy, mapping_side_cpy
   character(kind=c_char), target :: weight_file_cpy(YAC_MAX_CHARLEN+1)
   type(c_ptr) :: weight_file_ptr
+  double precision :: scale_factor_cpy, scale_summand_cpy
 
   call yac_check_strlength ( src_comp_name )
   call yac_check_strlength ( src_grid_name )
@@ -5904,6 +5911,16 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   else
     mapping_side_cpy = 1
   end if
+  if ( present(scale_factor) ) then
+    scale_factor_cpy = scale_factor
+  else
+    scale_factor_cpy = 1.0
+  end if
+  if ( present(scale_summand) ) then
+    scale_summand_cpy = scale_summand
+  else
+    scale_summand_cpy = 0.0
+  end if
 
   call yac_cdef_couple__c( TRIM(src_comp_name) // c_null_char,     &
                            TRIM(src_grid_name) // c_null_char,     &
@@ -5918,7 +5935,9 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
                            src_lag_cpy,                            &
                            tgt_lag_cpy,                            &
                            weight_file_ptr,                        &
-                           mapping_side_cpy )
+                           mapping_side_cpy,                       &
+                           scale_factor_cpy,                       &
+                           scale_summand_cpy )
 
 end subroutine yac_fdef_couple
 
@@ -5926,7 +5945,8 @@ subroutine yac_fdef_couple_instance( instance_id, &
      src_comp_name, src_grid_name, src_field_name, &
      tgt_comp_name, tgt_grid_name, tgt_field_name, &
      coupling_timestep, time_unit, time_reduction, interp_stack_config_id, &
-     src_lag, tgt_lag, weight_file, mapping_side )
+     src_lag, tgt_lag, weight_file, mapping_side, &
+     scale_factor, scale_summand)
 
   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_null_ptr, c_loc
   use mo_yac_finterface, dummy => yac_fdef_couple_instance
@@ -5950,10 +5970,12 @@ subroutine yac_fdef_couple_instance( instance_id, &
                                              src_lag,                &
                                              tgt_lag,                &
                                              weight_file,            &
-                                             mapping_side )          &
+                                             mapping_side,           &
+                                             scale_factor,           &
+                                             scale_summand)          &
           bind ( c, name='yac_cdef_couple_instance_' )
 
-       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_ptr
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_ptr, c_double
 
        integer ( kind=c_int ), value           :: instance_id
        character ( kind=c_char ), dimension(*) :: src_comp_name
@@ -5970,6 +5992,8 @@ subroutine yac_fdef_couple_instance( instance_id, &
        integer ( kind=c_int ), value           :: tgt_lag
        type ( c_ptr ), value                   :: weight_file
        integer ( kind=c_int ), value           :: mapping_side
+       real ( kind=c_double ), value           :: scale_factor
+       real ( kind=c_double ), value           :: scale_summand
      end subroutine yac_cdef_couple_instance__c
 
   end interface
@@ -5989,11 +6013,14 @@ subroutine yac_fdef_couple_instance( instance_id, &
   integer, intent(in), optional             :: tgt_lag
   character ( len=* ), intent(in), optional :: weight_file
   integer, intent(in), optional             :: mapping_side
+  double precision, intent(in), optional    :: scale_factor
+  double precision, intent(in), optional    :: scale_summand
 
   integer :: i
   integer :: src_lag_cpy, tgt_lag_cpy, mapping_side_cpy
   character(kind=c_char), target :: weight_file_cpy(YAC_MAX_CHARLEN+1)
   type(c_ptr) :: weight_file_ptr
+  double precision :: scale_factor_cpy, scale_summand_cpy
 
   call yac_check_strlength ( src_comp_name )
   call yac_check_strlength ( src_grid_name )
@@ -6027,6 +6054,16 @@ subroutine yac_fdef_couple_instance( instance_id, &
   else
     mapping_side_cpy = 1
   end if
+  if ( present(scale_factor) ) then
+    scale_factor_cpy = scale_factor
+  else
+    scale_factor_cpy = 1.0
+  end if
+  if ( present(scale_summand) ) then
+    scale_summand_cpy = scale_summand
+  else
+    scale_summand_cpy = 0.0
+  end if
 
   call yac_cdef_couple_instance__c( instance_id, &
                                     TRIM(src_comp_name) // c_null_char,     &
@@ -6042,7 +6079,9 @@ subroutine yac_fdef_couple_instance( instance_id, &
                                     src_lag_cpy,                            &
                                     tgt_lag_cpy,                            &
                                     weight_file_ptr,                        &
-                                    mapping_side_cpy )
+                                    mapping_side_cpy,                       &
+                                    scale_factor_cpy,                       &
+                                    scale_summand_cpy )
 
 end subroutine yac_fdef_couple_instance
 

@@ -241,7 +241,8 @@ cdef extern from "yac_interface.h":
                                   const char * coupling_timestep, int timeunit,
                                   int time_reduction, int interp_stack_config_id,
                                   int src_lag, int tgt_lag,
-                                  const char * weight_file, int mapping_on_source)
+                                  const char * weight_file, int mapping_on_source,
+                                  double scale_factor, double scale_summand)
   void yac_cget_ ( const int field_id,
                    const int collection_size,
                    double *recv_field,
@@ -500,7 +501,8 @@ class YAC:
                      tgt_comp : str, tgt_grid : str, tgt_field,
                      coupling_timestep : str, timeunit : TimeUnit, time_reduction,
                      interp_stack, src_lag = 0, tgt_lag = 0,
-                     weight_file = None, mapping_on_source = 1):
+                     weight_file = None, mapping_on_source = 1,
+                     scale_factor = 1.0, scale_summand = 0.0):
         """
         @see yac_cdef_couple_instance
         """
@@ -515,7 +517,8 @@ class YAC:
                                   tgt_comp.encode(), tgt_grid.encode(), tgt_field.encode(),
                                   coupling_timestep.encode(), TimeUnit(timeunit).value, time_reduction,
                                   interp_stack.interp_stack_id, src_lag, tgt_lag,
-                                  weight_file_ptr, mapping_on_source)
+                                  weight_file_ptr, mapping_on_source,
+                                  scale_factor, scale_summand)
 
     def enddef(self):
         """

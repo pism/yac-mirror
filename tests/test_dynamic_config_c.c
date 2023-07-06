@@ -385,6 +385,8 @@ static void gen_weight_file(void) {
   int yac_id, comp_id, grid_id_out, grid_id_in, point_id_out, point_id_in,
       field_id_out, field_id_in, interp_stack, ext_couple_config;
   int mapping_side = 0;
+  double scale_factor = 10.0;
+  double scale_summand = 0.5;
   yac_cinit_comm_instance(MPI_COMM_SELF, &yac_id);
   yac_cdef_datetime_instance(yac_id, "2000-01-01T00:00:00", "2000-01-01T00:00:10");
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
@@ -408,6 +410,10 @@ static void gen_weight_file(void) {
     ext_couple_config, weight_file_name);
   yac_cset_ext_couple_config_mapping_side(
     ext_couple_config, mapping_side);
+  yac_cset_ext_couple_config_scale_factor(
+    ext_couple_config, scale_factor);
+  yac_cset_ext_couple_config_scale_summand(
+    ext_couple_config, scale_summand);
   yac_cdef_couple_custom_instance(
     yac_id, "comp", "grid1", "out", "comp", "grid2", "in",
     "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, interp_stack,
@@ -422,6 +428,16 @@ static void gen_weight_file(void) {
     ext_couple_config, &temp_mapping_side);
   if (mapping_side != temp_mapping_side)
     PUT_ERR("error in yac_cget_ext_couple_config_mapping_side");
+  double temp_scale_factor;
+  yac_cget_ext_couple_config_scale_factor(
+    ext_couple_config, &temp_scale_factor);
+  if (scale_factor != temp_scale_factor)
+    PUT_ERR("error in yac_cget_ext_couple_config_scale_factor");
+  double temp_scale_summand;
+  yac_cget_ext_couple_config_scale_summand(
+    ext_couple_config, &temp_scale_summand);
+  if (scale_summand != temp_scale_summand)
+    PUT_ERR("error in yac_cget_ext_couple_config_scale_summand");
   yac_cfree_ext_couple_config(ext_couple_config);
   yac_cfree_interp_stack_config(interp_stack);
   yac_cenddef_instance(yac_id);

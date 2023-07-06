@@ -441,12 +441,21 @@ static void run_comp_b(int with_field_mask, int exchange_type) {
       interp_stack_nnn, YAC_NNN_AVG, 1, 0.0);
 
     // define coupling
-    yac_cdef_couple_instance(
+    int ext_couple_config;
+    double const scale_factor = 2.0;
+    double const scale_summand = 0.5;
+    yac_cget_ext_couple_config(&ext_couple_config);
+    yac_cset_ext_couple_config_scale_factor(
+      ext_couple_config, scale_factor);
+    yac_cset_ext_couple_config_scale_summand(
+      ext_couple_config, scale_summand);
+    yac_cdef_couple_custom_instance(
       internal_instance_id,
       "comp_B", "grid_B", "B_to_C",
       "comp_B", "grid_C", "B_to_C",
       "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE,
-      interp_stack_nnn, 0, 0);
+      interp_stack_nnn, 0, 0, ext_couple_config);
+    yac_cfree_ext_couple_config(ext_couple_config);
     yac_cfree_interp_stack_config(interp_stack_nnn);
 
     // generate internal coupling
@@ -481,7 +490,9 @@ static void run_comp_b(int with_field_mask, int exchange_type) {
       {3.0, 3.0, 3.0, 3.0,
         frac_mask_fallback_value, frac_mask_fallback_value}};
     for (int i = 0; i < 6; ++i)
-      if (recv_field_data_C[i] != ref_recv_field_data_C[with_field_mask][i])
+      if (recv_field_data_C[i] !=
+          scale_factor * ref_recv_field_data_C[with_field_mask][i] +
+          scale_summand)
         PUT_ERR("data missmatch");
 
     yac_ccleanup_instance(internal_instance_id);
