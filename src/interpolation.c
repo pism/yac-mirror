@@ -1234,14 +1234,27 @@ void yac_interpolation_execute(
   yac_interpolation_execute_frac(interp, src_fields, NULL, tgt_field);
 }
 
+static void inline check_put_comm_buffer_state(
+  enum buffer_state state, char const * buffer_name,
+  char const * routine_name) {
+
+  // if the buffer is in waiting state, the local process
+  // is both source and target and a previous put was not matched
+  // by the respective get
+  YAC_ASSERT_F(
+    state != BUFFER_WAIT,
+    "ERROR(%s): %s buffer has not yet been communicated to target",
+    routine_name, buffer_name)
+}
+
 static void yac_interpolation_execute_put_mvp_at_src(
   struct t_mvp_at_src * mvp_at_src, double *** src_fields,
   double *** src_frac_masks, size_t collection_size, int is_target,
   double frac_mask_fallback_value) {
 
-  YAC_ASSERT(mvp_at_src->result_buffer_state != BUFFER_WAIT,
-    "ERROR(yac_interpolation_execute_put_mvp_at_src): "
-    "result buffer has not yet been communicated to target")
+  check_put_comm_buffer_state(
+    mvp_at_src->result_buffer_state,
+    "result", "yac_interpolation_execute_put_mvp_at_src");
 
   // wait until previous put is completed
   if (mvp_at_src->result_buffer_state == BUFFER_ACTIVE) {
@@ -1306,10 +1319,9 @@ static void yac_interpolation_execute_put_mvp_at_tgt(
 
   if (mvp_at_tgt->src_redist != NULL) {
 
-    YAC_ASSERT(
-      mvp_at_tgt->src_send_buffer_state != BUFFER_WAIT,
-      "ERROR(yac_interpolation_execute_put_mvp_at_tgt): "
-      "source field buffer has not yet been communicated to target")
+    check_put_comm_buffer_state(
+      mvp_at_tgt->src_send_buffer_state,
+      "source field", "yac_interpolation_execute_put_mvp_at_tgt");
 
     int with_frac_mask = frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
 
@@ -1360,10 +1372,9 @@ static void yac_interpolation_execute_put_direct(
 
     if (direct->redist != NULL) {
 
-      YAC_ASSERT(
-        direct->src_send_buffer_state != BUFFER_WAIT,
-        "ERROR(yac_interpolation_execute_put_direct): "
-        "source field buffer has not yet been communicated to target")
+      check_put_comm_buffer_state(
+        direct->src_send_buffer_state,
+        "source field", "yac_interpolation_execute_put_direct");
 
       int with_frac_mask = frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
 
@@ -1417,10 +1428,9 @@ static void yac_interpolation_execute_put_direct_mf(
 
     if (direct_mf->redist != NULL) {
 
-      YAC_ASSERT(
-        direct_mf->src_send_buffer_state != BUFFER_WAIT,
-        "ERROR(yac_interpolation_execute_put_direct_mf): "
-        "source field buffer has not yet been communicated to target")
+      check_put_comm_buffer_state(
+        direct_mf->src_send_buffer_state,
+        "source field", "yac_interpolation_execute_put_direct_mf");
 
       int with_frac_mask = frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
 
@@ -1536,13 +1546,39 @@ void yac_interpolation_execute_put(
   yac_interpolation_execute_put_frac(interp, src_fields, NULL);
 }
 
+static void inline check_get_comm_buffer_state(
+  enum buffer_state state, int is_source,
+  char const * buffer_name, char const * routine_name) {
+
+  // if the buffer is already being communicated,
+  // which is only possible if the local process is not a target
+  // (we should never reach this point)
+  YAC_ASSERT_F(
+    state != BUFFER_ACTIVE,
+    "ERROR(%s): %s buffer already being communicated",
+    routine_name, buffer_name)
+
+  // if the local process is only a target, the buffer has to be unused
+  YAC_ASSERT_F(
+    is_source || (state == BUFFER_UNUSED),
+    "ERROR(%s): %s buffer in invalid state",
+    routine_name, buffer_name)
+
+  // if the local process is source and target, then the  buffer
+  // should have been filled by a previous put and be in waiting state
+  YAC_ASSERT_F(
+    !is_source || (state == BUFFER_WAIT),
+    "ERROR(%s): %s buffer has not yet been filled",
+    routine_name, buffer_name)
+}
+
 static void yac_interpolation_execute_get_mvp_at_src(
   struct t_mvp_at_src * mvp_at_src, double ** tgt_field,
   size_t collection_size) {
 
-  YAC_ASSERT(mvp_at_src->result_buffer_state != BUFFER_ACTIVE,
-    "ERROR(yac_interpolation_execute_get_mvp_at_src): "
-    "result buffer already being communicated")
+  check_get_comm_buffer_state(
+    mvp_at_src->result_buffer_state, mvp_at_src->is_source,
+    "result", "yac_interpolation_execute_get_mvp_at_src");
 
   // redistribute results
   xt_redist_a_exchange(
@@ -1557,9 +1593,9 @@ static void yac_interpolation_execute_get_mvp_at_tgt(
   struct t_mvp_at_tgt * mvp_at_tgt, double ** tgt_field,
   size_t collection_size, double frac_mask_fallback_value) {
 
-  YAC_ASSERT(mvp_at_tgt->src_send_buffer_state != BUFFER_ACTIVE,
-    "ERROR(yac_interpolation_execute_get_mvp_at_tgt): "
-    "source field buffer already being communicated")
+  check_get_comm_buffer_state(
+    mvp_at_tgt->src_send_buffer_state, mvp_at_tgt->is_source,
+    "source field", "yac_interpolation_execute_get_mvp_at_tgt");
 
   int with_frac_mask = frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
   size_t num_src_fields = mvp_at_tgt->num_src_fields;
@@ -1630,9 +1666,9 @@ void yac_interpolation_execute_get(
 
   if ((interp->direct != NULL) && (interp->direct->is_target)) {
 
-    YAC_ASSERT(interp->direct->src_send_buffer_state != BUFFER_ACTIVE,
-      "ERROR(yac_interpolation_execute_get/direct): "
-      "source field buffer already being communicated")
+    check_get_comm_buffer_state(
+      interp->direct->src_send_buffer_state, interp->direct->is_source,
+      "source field", "yac_interpolation_execute_get/direct");
 
     // redistribute source data
     xt_redist_a_exchange(
@@ -1645,10 +1681,9 @@ void yac_interpolation_execute_get(
 
   if ((interp->direct_mf != NULL) && (interp->direct_mf->is_target)) {
 
-    YAC_ASSERT(
-      interp->direct_mf->src_send_buffer_state != BUFFER_ACTIVE,
-      "ERROR(yac_interpolation_execute_get/direct_mf): "
-      "source field buffer already being communicated")
+    check_get_comm_buffer_state(
+      interp->direct_mf->src_send_buffer_state, interp->direct_mf->is_source,
+      "source field", "yac_interpolation_execute_get/direct_mf");
 
     double ** dummy_recv_buffer = interp->direct_mf->dummy_recv_buffer;
     size_t num_src_fields = interp->direct_mf->num_src_fields;
