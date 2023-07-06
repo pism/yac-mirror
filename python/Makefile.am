@@ -43,8 +43,8 @@ clean-local:
 	-rm -rf examples/yac_modules/tests/par_noise
 	-rm -rf examples/yac_modules/tests/seq_nc_noise
 	-rm -rf examples/yac_modules/tests/par_nc_noise
-  -rm -f examples/yac_modules/tests/seq_noise.nc
-  -rm -f examples/yac_modules/tests/par_noise.nc
+	-rm -f examples/yac_modules/tests/seq_noise.nc
+	-rm -f examples/yac_modules/tests/par_noise.nc
 	-rm -rf build yac.egg-info yac*.so
 
 TEST_EXTENSIONS = .sh
