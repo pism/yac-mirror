@@ -36,6 +36,7 @@ coupling:
     time_reduction: accumulate
     src_lag: 1
     tgt_lag: 3
+    scale_factor: 10.0
     interpolation:
       - average
       - nnn:
@@ -54,6 +55,7 @@ coupling:
     tgt_lag: 2
     weight_file_name: weights3.nc
     mapping_side: target
+    scale_summand: -1
     interpolation:
       - check
       - check:
@@ -74,6 +76,8 @@ coupling:
     src_lag: 3
     tgt_lag: 1
     mapping_side: target
+    scale_factor: 0.5
+    scale_summand: -0.5
     interpolation:
       - nnn:
           n: 8

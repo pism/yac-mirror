@@ -92,6 +92,7 @@ struct field_couple_buffer {
   struct yac_interp_stack_config * interp_stack;
   char const * weight_file_name;
   int mapping_on_source;
+  double scale_factor, scale_summand;
 
   struct field_couple_field_names {
     char const * src, * tgt;
@@ -119,7 +120,9 @@ enum yaml_couple_key_types {
   TARGET_LAG,
   WEIGHT_FILE_NAME,
   MAPPING_SIDE,
-  INTERPOLATION
+  SCALE_FACTOR,
+  SCALE_SUMMAND,
+  INTERPOLATION,
 };
 
 #define CAST_NAME_TYPE_PAIRS(...) (struct yac_name_type_pair[]) {__VA_ARGS__}
@@ -151,6 +154,8 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(tgt_lag,          TARGET_LAG),
   DEF_NAME_TYPE_PAIR(weight_file_name, WEIGHT_FILE_NAME),
   DEF_NAME_TYPE_PAIR(mapping_side,     MAPPING_SIDE),
+  DEF_NAME_TYPE_PAIR(scale_factor,     SCALE_FACTOR),
+  DEF_NAME_TYPE_PAIR(scale_summand,    SCALE_SUMMAND),
   DEF_NAME_TYPE_PAIR(interpolation,    INTERPOLATION));
 
 DEF_NAME_TYPE_PAIRS(
@@ -1056,13 +1061,22 @@ static void yaml_parse_couple_map_pair(
         yaml_parse_string_value(
           value_node, couple_key_name, yaml_filename);
       break;
-    case (MAPPING_SIDE): {
+    case (MAPPING_SIDE):
       field_buffer->mapping_on_source =
         yaml_parse_enum_value(
           mapping_sides, num_mapping_sides,
           value_node, couple_key_name, yaml_filename);
       break;
-    }
+    case (SCALE_FACTOR):
+      field_buffer->scale_factor =
+      yaml_parse_double_value(
+        value_node, couple_key_name, yaml_filename);
+      break;
+    case (SCALE_SUMMAND):
+      field_buffer->scale_summand =
+      yaml_parse_double_value(
+        value_node, couple_key_name, yaml_filename);
+      break;
     case (INTERPOLATION):
       yaml_parse_interp_stack_value(
         field_buffer, value_node, yaml_filename);
@@ -1094,7 +1108,9 @@ static void yaml_parse_couple(
     .src.lag = 0,
     .tgt.lag = 0,
     .weight_file_name = NULL,
-    .mapping_on_source = 1};
+    .mapping_on_source = 1,
+    .scale_factor = 1.0,
+    .scale_summand = 0.0};
 
   // parse couple
   void * iter = NULL;
@@ -1147,7 +1163,8 @@ static void yaml_parse_couple(
       field_buffer.tgt.lag,
       field_buffer.weight_file_name,
       field_buffer.mapping_on_source,
-      1.0, 0.0);
+      field_buffer.scale_factor,
+      field_buffer.scale_summand);
 
   // cleanup
   free((void*)field_buffer.field_names);
@@ -1758,6 +1775,22 @@ static void yac_yaml_append_couple_field_nodes(
       mapping_sides, num_mapping_sides,
        yac_couple_config_mapping_on_source(
          couple_config, couple_idx, field_couple_idx)));
+
+  // add scale factor
+  yac_yaml_map_append_scalar_dble(
+    field_couple_node,
+    yac_name_type_pair_get_name(
+      yaml_couple_keys, num_yaml_couple_keys, SCALE_FACTOR),
+    yac_couple_config_get_scale_factor(
+      couple_config, couple_idx, field_couple_idx));
+
+  // add scale summand
+  yac_yaml_map_append_scalar_dble(
+    field_couple_node,
+    yac_name_type_pair_get_name(
+      yaml_couple_keys, num_yaml_couple_keys, SCALE_SUMMAND),
+    yac_couple_config_get_scale_summand(
+      couple_config, couple_idx, field_couple_idx));
 
   // add interpolation
   yac_yaml_map_append(

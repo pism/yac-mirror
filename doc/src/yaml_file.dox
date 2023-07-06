@@ -104,6 +104,20 @@ respective components are being ignored.
     in order to interpolate the respective field.\n
     (available options: *source* and *target*)
 
+  - **scale_factor** (optional; default value *1.0*)
+
+    All interpolated target points that do not receive the value of
+    \ref interp_method_fixed "the fixed interpolation" or the fallback value of
+    \ref frac_mask_desc "the dynamic fractional masking" will be multiplied by
+    this value.
+
+  - **scale_summand** (optional; default value *0.0*)
+
+    This value will be added to all interpolated target points that do not
+    receive the value of
+    \ref interp_method_fixed "the fixed interpolation" or the fallback value of
+    \ref frac_mask_desc "the dynamic fractional masking".
+
   - **field**
 
     Name of the field to be coupled.

@@ -223,6 +223,8 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
   double ref_frac_mask_fallback_value[2][5] =
     {{YAC_FRAC_MASK_NO_VALUE,1.0,0.0,0.0,YAC_FRAC_MASK_NO_VALUE},
      {YAC_FRAC_MASK_NO_VALUE, YAC_FRAC_MASK_NO_VALUE}};
+  double ref_scale_factor[2][5] =  {{1.0,10.0, 1.0, 0.5,1.0}, {1.0,9.0/5.0}};
+  double ref_scale_summand[2][5] = {{0.0, 0.0,-1.0,-0.5,0.0}, {0.0,32.0}};
   size_t ref_field_collection_size[2][5] = {{3,3,4,4,5},{5, 2}};
   char const * ref_field_name[2][5] =
     {{"sea_surface_temperature",
@@ -461,6 +463,16 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
           (tgt_lag != ref_lag[ref_couple_idx][ref_field_couple_idx][1]))
         PUT_ERR("ERROR in yac_couple_config_get_target_timestep\n");
 
+      if (yac_couple_config_get_scale_factor(
+            couple_config, couple_idx, field_couple_idx) !=
+          ref_scale_factor[ref_couple_idx][ref_field_couple_idx])
+        PUT_ERR("ERROR in yac_couple_config_get_scale_factor");
+
+      if (yac_couple_config_get_scale_summand(
+            couple_config, couple_idx, field_couple_idx) !=
+          ref_scale_summand[ref_couple_idx][ref_field_couple_idx])
+        PUT_ERR("ERROR in yac_couple_config_get_scale_summand");
+
       if (yac_couple_config_enforce_write_weight_file(
             couple_config, couple_idx, field_couple_idx) !=
           ref_enforce_write_weight_file[ref_couple_idx][ref_field_couple_idx])
@@ -589,7 +601,7 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
       couple_config, "DUMMY", "grid4", "manual_field",
       "ICON-O", "grid2", "manual_field",
       yac_time_to_ISO("60", YAC_TIME_UNIT_SECOND), TIME_NONE,
-      interp_stack, 0, 0, NULL, 0, 1.0, 0.0);
+      interp_stack, 0, 0, NULL, 0, 9.0/5.0, 32.0);
     yac_interp_stack_config_delete(interp_stack);
   } else if (rank == 1) {
     yac_couple_config_component_add_field(
