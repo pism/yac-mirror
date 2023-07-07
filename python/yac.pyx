@@ -121,7 +121,7 @@ cdef extern from "yac_interface.h":
   void yac_cdef_comps_instance ( int yac_instance_id,
                                  const char ** comp_names,
                                  int num_comps,
-                                 int ** comp_ids )
+                                 int * comp_ids )
   void yac_cpredef_comp_instance ( int yac_instance_id,
                                    const char * comp_name,
                                    int * comp_id )
@@ -474,7 +474,7 @@ class YAC:
         byte_comp_names = [c.encode() for c in comp_names]
         for i in range(comp_len):
             c_comp_names[i] = byte_comp_names[i]
-        yac_cdef_comps_instance(self.instance_id, c_comp_names, comp_len, &c_comp_ids)
+        yac_cdef_comps_instance(self.instance_id, c_comp_names, comp_len, c_comp_ids)
         comp_list = [Component(c_comp_ids[i]) for i in range(comp_len) ]
         free(c_comp_names)
         free(c_comp_ids)
