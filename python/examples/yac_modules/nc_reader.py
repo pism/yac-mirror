@@ -49,6 +49,7 @@ from netCDF4 import Dataset
 import argparse
 import cftime
 import isodate
+from utils.read_ncgrid import *
 
 argparser = argparse.ArgumentParser(
     description="Reads data from NetCDF file and puts them to YAC",
@@ -66,7 +67,6 @@ args = argparser.parse_args()
 
 yac = YAC.default_instance
 comp = yac.predef_comp(args.compname)
-grid_name = f"{args.compname}_grid"
 
 dataset = Dataset(args.filename, "r")
 time_var = dataset["time"]
@@ -77,25 +77,9 @@ timestep = cftime.num2date(time_var[1], units=time_var.units, calendar="prolepti
 def_calendar(Calendar.PROLEPTIC_GREGORIAN)
 yac.def_datetime(start.isoformat(), end.isoformat())
 
-if args.grid is not None:
-    grid_dataset = Dataset(args.grid, "r")
-else:
-    grid_dataset = dataset
-
 def setup():
     global fields
-    nv = grid_dataset.dimensions["nv"].size
-    no_cells = grid_dataset.dimensions["cell"].size
-    grid = UnstructuredGrid(grid_name, np.ones(no_cells)*nv,
-                            grid_dataset["vlon"].__array__(), grid_dataset["vlat"].__array__(),
-                            grid_dataset["vertex_of_cell"].__array__().T.flatten() - 1)
-    corner_points = grid.def_points(Location.CORNER,
-                                    grid_dataset["vlon"].__array__(),
-                                    grid_dataset["vlat"].__array__())
-
-    cell_points = grid.def_points(Location.CELL,
-                                  grid_dataset["clon"].__array__(),
-                                  grid_dataset["clat"].__array__())
+    grid, _, _ = read_ncgrid(args.grid or args.filename, f"{args.compname}_grid")
 
     fields = []
     for name, v in dataset.variables.items():
@@ -104,9 +88,10 @@ def setup():
         if "time" != v.dimensions[0]:
             continue
         if "cell" == v.dimensions[1]:
-            points = cell_points
+            assert grid.cell_points, "cells (clon, clat) not defined in the grid"
+            points = grid.cell_points
         elif "vertex" == v.dimensions[1]:
-            points = corner_points
+            points = grid.corner_points
         else:
             continue
         # todo check for level o.Ä.

@@ -50,6 +50,9 @@ import argparse
 import isodate
 import cftime
 import numpy as np
+from mpi4py import MPI
+
+from utils.read_ncgrid import *
 
 def var(s):
     try:
@@ -73,11 +76,12 @@ argparser.add_argument('--variables', nargs='+', type=var,
 argparser.add_argument('--filename', type=str, help="output filename", required=True)
 
 argparser.add_argument('--grid', type=str, help="grid file", required=True)
-argparser.add_argument('--pointtype', type=str, help="Kind of points to use",
-                       choices=["vertex", "cell"], default="cell")
 
 argparser.add_argument('--timestep', type=str, required=True,
                        help="output timestep (ISO_FORMAT)")
+
+argparser.add_argument('--compression', type=str,
+                       help="compression algorithm used, forwarded to netCDF4")
 
 ## todo interpolation (currently only NN supported)
 ## todo support collection size
@@ -88,11 +92,16 @@ yac = YAC.default_instance
 comp = yac.predef_comp(args.compname)
 grid_name = f"{args.compname}_grid"
 
-dataset = Dataset(args.filename, "w")
+
 time_counter = 0
 
 def setup():
-    global points
+    global dataset, points, idx
+    comm = comp.comp_comm
+    if comm.size > 1:
+        dataset = Dataset(args.filename, "w", parallel=True, comm=comm)
+    else:
+        dataset = Dataset(args.filename, "w")
 
     start = isodate.parse_datetime(yac.start_datetime)
     end = isodate.parse_datetime(yac.end_datetime)
@@ -104,24 +113,10 @@ def setup():
     time_range = [start+i*dt for i in range(no_timesteps)]
     time_var[:] = cftime.date2num(time_range, units=time_var.units)
 
-    grid_dataset = Dataset(args.grid, "r")
-    nv = grid_dataset.dimensions["nv"].size
-    no_cells = grid_dataset.dimensions["cell"].size
-    grid = UnstructuredGrid(grid_name, np.ones(no_cells)*nv,
-                            grid_dataset["vlon"].__array__(), grid_dataset["vlat"].__array__(),
-                            grid_dataset["vertex_of_cell"].__array__().T.flatten() - 1)
-    if args.pointtype == "vertex":
-        points = grid.def_points(Location.CORNER,
-                                 grid_dataset["vlon"].__array__(),
-                                 grid_dataset["vlat"].__array__())
-    elif args.pointtype == "cell":
-        points = grid.def_points(Location.CELL,
-                                 grid_dataset["clon"].__array__(),
-                                 grid_dataset["clat"].__array__())
-    else:
-        raise Exception("Unknown point type")
+    grid, idx, _ = read_ncgrid(args.grid, grid_name, comp.comp_comm)
+    points = grid.cell_points
 
-    point_dim = dataset.createDimension(args.pointtype, points.size)
+    dataset.createDimension("cell", points.size)
 
 def def_couples():
     global fields
@@ -141,7 +136,8 @@ def def_couples():
                        args.compname, grid_name, var[2],
                        timestep, TimeUnit.ISO_FORMAT, 0, nnn)
 
-        dataset.createVariable(var[2], "f4", ("time", args.pointtype ))
+        dataset.createVariable(var[2], "f4", ("time", "cell" ),
+                               compression=args.compression)
 
 def get_datetime():
     return np.min([isodate.parse_datetime(field.datetime)
@@ -152,5 +148,5 @@ def step():
     for field in fields:
         print(f"writing {field.name} at {field.datetime}")
         buf, info = field.get()
-        dataset[field.name][time_counter,:] = buf
+        dataset[field.name][time_counter,idx] = buf
     time_counter += 1
