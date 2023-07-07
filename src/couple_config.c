@@ -509,6 +509,64 @@ static void yac_couple_config_field_merge(
   }
 }
 
+static void yac_couple_config_field_couple_merge(
+  void * a_, void * b_, MPI_Comm comm) {
+
+  if (b_ == NULL) return;
+
+  struct yac_couple_config_field_couple * a = a_;
+  struct yac_couple_config_field_couple * b = b_;
+
+  YAC_ASSERT_F(
+    (a->source.lag == b->source.lag),
+    "ERROR(yac_couple_config_field_couple_merge): "
+    "inconsistent source lag (%d != %d)", a->source.lag, b->source.lag)
+  YAC_ASSERT_F(
+    (a->target.lag == b->target.lag),
+    "ERROR(yac_couple_config_field_couple_merge): "
+    "inconsistent target lag (%d != %d)", a->target.lag, b->target.lag)
+  YAC_ASSERT_F(
+    (a->mapping_on_source == b->mapping_on_source),
+    "ERROR(yac_couple_config_field_couple_merge): "
+    "inconsistent mapping side (%d != %d)",
+    a->mapping_on_source, b->mapping_on_source)
+  YAC_ASSERT(
+    !yac_interp_stack_config_compare(a->interp_stack, b->interp_stack),
+    "ERROR(yac_couple_config_field_couple_merge): "
+    "inconsistent interpolation stack")
+  YAC_ASSERT_F(
+    a->coupling_period_operation == b->coupling_period_operation,
+    "ERROR(yac_couple_config_field_couple_merge): "
+    "inconsistent coupling period operation (%d != %d)",
+    (int)(a->coupling_period_operation), (int)(b->coupling_period_operation))
+  YAC_ASSERT_F(
+    !strcmp(a->coupling_period, b->coupling_period),
+    "ERROR(yac_couple_config_field_couple_merge): "
+    "inconsistent coupling period (%s != %s)",
+    a->coupling_period, b->coupling_period)
+  YAC_ASSERT_F(
+    a->enforce_write_weight_file == b->enforce_write_weight_file,
+    "ERROR(yac_couple_config_field_couple_merge): "
+    "inconsistent defintion of enforce_write_weight_file (%d != %d)",
+    a->enforce_write_weight_file, b->enforce_write_weight_file)
+  YAC_ASSERT_F(
+    !a->enforce_write_weight_file ||
+    !strcmp(a->weight_file_name, b->weight_file_name),
+    "ERROR(yac_couple_config_field_couple_merge): "
+    "inconsistent weight_file_name (%s != %s)",
+    a->weight_file_name, b->weight_file_name)
+  YAC_ASSERT_F(
+    a->scale_factor == b->scale_factor,
+    "ERROR(yac_couple_config_field_couple_merge): "
+    "inconsistent scale factor (%lf != %lf)",
+    a->scale_factor, b->scale_factor)
+  YAC_ASSERT_F(
+    a->scale_summand == b->scale_summand,
+    "ERROR(yac_couple_config_field_couple_merge): "
+    "inconsistent scale summand (%lf != %lf)",
+    a->scale_summand, b->scale_summand)
+}
+
 static void merge_field_couples(
   size_t * num_field_couples,
   struct yac_couple_config_field_couple ** field_couples, MPI_Comm comm);
@@ -2404,7 +2462,7 @@ struct dist_merge_vtable {
      .pack = yac_couple_config_pack_field_couples,
      .unpack = yac_couple_config_unpack_field_couples,
      .compare = yac_couple_config_field_couple_compare,
-     .merge = NULL,
+     .merge = yac_couple_config_field_couple_merge,
      .free_data = yac_couple_config_field_couple_free},
   dist_merge_vtable_couple =
     {.get_pack_size = yac_couple_config_get_couples_pack_size_basic,
