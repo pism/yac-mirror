@@ -47,7 +47,6 @@ from yac import *
 from netCDF4 import Dataset
 
 import cftime
-import isodate
 from utils import read_grid
 
 class NetCDF_Reader:

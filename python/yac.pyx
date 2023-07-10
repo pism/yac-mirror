@@ -495,16 +495,22 @@ class YAC:
         The parameters can be given either as a string in iso8601
         format or as datetime objects
         """
-        import datetime
-        if(type(start_datetime) is datetime.datetime):
-            start_datetime = start_datetime.isoformat()
+        try:
+            import datetime
+            if(type(start_datetime) is datetime.datetime):
+                start_datetime = start_datetime.isoformat()
+        except:
+            pass
         if start_datetime is not None:
             yac_cdef_datetime_instance ( self.instance_id,
                                          start_datetime.encode(),
                                          NULL)
 
-        if(type(end_datetime) is datetime.datetime):
-            end_datetime = end_datetime.isoformat()
+        try:
+            if(type(end_datetime) is datetime.datetime):
+                end_datetime = end_datetime.isoformat()
+        except:
+            pass
         if end_datetime is not None:
             yac_cdef_datetime_instance ( self.instance_id,
                                          NULL,
