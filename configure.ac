@@ -79,7 +79,27 @@ ACX_FC_PP_COMMENTS([], [:])
 AC_CACHE_CHECK([whether $FC can properly detect non-contiguous data],
   [yac_cv_fc_is_contiguous_works],
   [AC_RUN_IFELSE([AC_LANG_PROGRAM([], [[
-      ! dummy]])],
+      type dbl_ptr
+      double precision, pointer :: ptr(:)
+      end type
+      double precision, contiguous, pointer :: mem(:,:)
+      integer :: nproma = 8, nblks = 1000, psize
+      type(dbl_ptr) :: ptrs(3)
+      allocate(mem(nproma,nblks))
+      psize=nproma*nblks
+      ptrs(1)%ptr(1:psize) => mem
+      ptrs(2)%ptr(1:nproma) => mem(:,2)
+      ptrs(3)%ptr(1:nblks) => mem(2,:)
+      call check_cont(ptrs)
+      contains
+      subroutine check_cont(ptrs)
+      type(dbl_ptr), intent(in) :: ptrs(:)
+      if (.not. is_contiguous(ptrs(1)%ptr) .or. &
+      .not. is_contiguous(ptrs(2)%ptr) .or. &
+      is_contiguous(ptrs(3)%ptr)) then
+      stop 1
+      end if
+      end subroutine check_cont]])],
      [yac_cv_fc_is_contiguous_works=yes],
      [yac_cv_fc_is_contiguous_works=no],
      [yac_cv_fc_is_contiguous_works=unknown])])
