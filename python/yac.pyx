@@ -45,7 +45,7 @@
 #
 
 from enum import Enum
-import numpy as np
+import numpy as _np
 
 from libc.stdlib cimport malloc, free
 
@@ -761,8 +761,8 @@ class Grid:
         """
         @see yac_cset_global_index
         """
-        if(type(global_index) is not np.array or global_index.dtype is not np.intc):
-            global_index = np.array(global_index, dtype=np.intc)
+        if(type(global_index) is not _np.array or global_index.dtype is not _np.intc):
+            global_index = _np.array(global_index, dtype=_np.intc)
         cdef int[:] global_index_view = global_index
         yac_cset_global_index(&global_index_view[0], location.value, self.grid_id)
 
@@ -793,7 +793,7 @@ class Grid:
         """
         cdef size_t len_is_core = len(is_core)
         assert(len_is_core == yac_get_grid_size( location.value, self.grid_id ) )
-        cdef int[::1] np_mask = np.ascontiguousarray(is_core, dtype=np.int32)
+        cdef int[::1] np_mask = _np.ascontiguousarray(is_core, dtype=_np.int32)
         yac_cset_core_mask ( &np_mask[0], location.value, self.grid_id)
 
 class Points:
@@ -816,7 +816,7 @@ class Points:
         """
         cdef size_t len_is_valid = len(is_valid)
         assert(len_is_valid==self.size)
-        cdef int[::1] np_mask = np.ascontiguousarray(is_valid, dtype=np.int32)
+        cdef int[::1] np_mask = _np.ascontiguousarray(is_valid, dtype=_np.int32)
         yac_cset_mask ( &np_mask[0],
                         self.points_id )
 
@@ -830,8 +830,8 @@ class Reg2dGrid(Grid):
         @see yac_cdef_grid_reg2d
         """
         cdef int grid_id
-        cdef double[::1] x = np.ascontiguousarray(x_vertices, dtype=np.double)
-        cdef double[::1] y = np.ascontiguousarray(y_vertices, dtype=np.double)
+        cdef double[::1] x = _np.ascontiguousarray(x_vertices, dtype=_np.double)
+        cdef double[::1] y = _np.ascontiguousarray(y_vertices, dtype=_np.double)
         cdef int[2] cyclic_view = cyclic
         yac_cdef_grid_reg2d(grid_name.encode(), [len(x),len(y)],
                             cyclic_view, &x[0], &y[0], &grid_id)
@@ -843,8 +843,8 @@ class Reg2dGrid(Grid):
         @see yac_cdef_points_reg2d
         """
         cdef int points_id
-        cdef double[::1] x = np.ascontiguousarray(x_vertices, dtype=np.double)
-        cdef double[::1] y = np.ascontiguousarray(y_vertices, dtype=np.double)
+        cdef double[::1] x = _np.ascontiguousarray(x_vertices, dtype=_np.double)
+        cdef double[::1] y = _np.ascontiguousarray(y_vertices, dtype=_np.double)
         yac_cdef_points_reg2d(self.grid_id, [len(x), len(y)],
                               location.value, &x[0], &y[0], &points_id)
         return Points(points_id)
@@ -859,10 +859,10 @@ class UnstructuredGrid(Grid):
         @see yac_cdef_grid_unstruct and @see yac_cdef_grid_unstruct_ll
         """
         cdef int grid_id
-        cdef int[::1] num_vertices_per_cell_view = np.ascontiguousarray(num_vertices_per_cell, dtype=np.intc)
-        cdef double[::1] x_vertices_view = np.ascontiguousarray(x_vertices, dtype=np.double)
-        cdef double[::1] y_vertices_view = np.ascontiguousarray(y_vertices, dtype=np.double)
-        cdef int[::1] cell_to_vertex_view = np.ascontiguousarray(cell_to_vertex, dtype=np.intc)
+        cdef int[::1] num_vertices_per_cell_view = _np.ascontiguousarray(num_vertices_per_cell, dtype=_np.intc)
+        cdef double[::1] x_vertices_view = _np.ascontiguousarray(x_vertices, dtype=_np.double)
+        cdef double[::1] y_vertices_view = _np.ascontiguousarray(y_vertices, dtype=_np.double)
+        cdef int[::1] cell_to_vertex_view = _np.ascontiguousarray(cell_to_vertex, dtype=_np.intc)
         if not use_ll_edges:
             yac_cdef_grid_unstruct(grid_name.encode(), len(x_vertices_view),
                                    len(num_vertices_per_cell_view),
@@ -883,8 +883,8 @@ class UnstructuredGrid(Grid):
         @see yac_cdef_points_unstruct
         """
         cdef int points_id
-        cdef double[::1] x_points_view = np.ascontiguousarray(x_points, dtype=np.double)
-        cdef double[::1] y_points_view = np.ascontiguousarray(y_points, dtype=np.double)
+        cdef double[::1] x_points_view = _np.ascontiguousarray(x_points, dtype=_np.double)
+        cdef double[::1] y_points_view = _np.ascontiguousarray(y_points, dtype=_np.double)
         yac_cdef_points_unstruct(self.grid_id, len(x_points_view), location.value,
                                  &x_points_view[0], &y_points_view[0], &points_id)
         return Points(points_id)
@@ -907,7 +907,7 @@ class Field:
         cdef int field_id
         if not isinstance(points, Iterable):
             points = [points]
-        cdef int[:] point_ids_array = np.array([p.points_id for p in points], dtype=np.intc)
+        cdef int[:] point_ids_array = _np.array([p.points_id for p in points], dtype=_np.intc)
         size = points[0].size
         yac_cdef_field(field_name.encode(), comp.comp_id,
                        &point_ids_array[0], len(point_ids_array),
@@ -923,8 +923,8 @@ class Field:
         cdef int info
         cdef int ierror
         if buf is None:
-            buf = np.empty((self.collection_size, self.size), dtype=np.double)
-        buf = np.ascontiguousarray(buf.reshape(self.collection_size, self.size), dtype=np.double)
+            buf = _np.empty((self.collection_size, self.size), dtype=_np.double)
+        buf = _np.ascontiguousarray(buf.reshape(self.collection_size, self.size), dtype=_np.double)
         cdef double[:,::1] buf_view = buf
         yac_cget_(self.field_id, buf_view.shape[0], &buf_view[0,0], &info, &ierror)
         if ierror != 0:
@@ -937,11 +937,11 @@ class Field:
         """
         cdef int info
         cdef int ierror
-        cdef double[:,:,::1] buf_view = np.ascontiguousarray(buf.reshape(-1,self.collection_size,self.size), dtype=np.double)
+        cdef double[:,:,::1] buf_view = _np.ascontiguousarray(buf.reshape(-1,self.collection_size,self.size), dtype=_np.double)
         cdef double[:,:,::1] frac_mask_view
         if frac_mask is not None:
-            frac_mask_view = np.ascontiguousarray(
-                frac_mask.reshape(-1,self.collection_size,self.size), dtype=np.double)
+            frac_mask_view = _np.ascontiguousarray(
+                frac_mask.reshape(-1,self.collection_size,self.size), dtype=_np.double)
             yac_cput_frac_(self.field_id, self.collection_size, &buf_view[0,0,0],
                            &frac_mask_view[0,0,0], &info, &ierror)
         else:
