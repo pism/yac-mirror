@@ -12,12 +12,14 @@ corresponding tests.
 Hard dependencies for the python bindings are the packages
 - `cython`
 - `numpy`
+- `isodate`
+
 For the test suite also `matplotlib` are recommended.
 For the function `Component.comp_comm` and `get_comps_comm` the module `mpi4py` is required.
 `mpi4py` must be compiled with the same MPI version as YAC to function properly.
-To convert the iso8601 date/time strings returned by YAC functions, e.g. `YAC.start_datetime` to a python datetime format we recommend
-[isodate](https://github.com/gweis/isodate/) or the pythonbindings of [mtime](https://gitlab.dkrz.de/icon-libraries/libmtime).
-All packages (except for mtime) can be installed by `pip`.
+To convert the iso8601 date/time strings returned by YAC functions, e.g. `YAC.start_datetime` to a python datetime format we use
+[isodate](https://github.com/gweis/isodate/).
+All packages can be installed by `pip`.
 
 To use the python bindings in a python program,
 add the path containing the python extension module file to the
@@ -37,32 +39,35 @@ the argument of the python function is converted to a contiguous numpy
 array using `numpy.ascontiguousarray` (involving a copy if it is not already
 contiguous) and converted to a cython memory view to extract the size
 and pointer.
-- For convenience, iso8601 strings are converted into
-python `datetime.datetime` and `datetime.duration` objects and
-vice-versa.
 - MPI communicators are converted into `mpi4py.MPI.Comm` and vice-versa.
 
 \section python_examples Python Examples
-- `ex0_simple_reg2d`: Simple example
-  - \ref ex0_simple_reg2d/example.py
-- `ex1_read_structured_netcdf`: Reading a netcdf file with a structured grid, receiving it and plot it with `matplitlib`
-  - \ref netcdf2yac.py
-  - \ref plot.py
-- `ex2_read_unstructured_netcdf`: Reading a netcdf file with an unstructured grid, evaluate the field at one point, tracking the time series and plot it using `matplotlib`
-  - \ref netcdf2yac.py
-  - \ref plot.py
+In the examples directory a framework of classes can be found that act as model component.
+To start a configuration with different components the \ref driver.py can be used. It allows
+sequential coupling as well as parallel coupling.
 
-\example ex0_simple_reg2d/example.py
-Simple example unsing the yac python bindings. Rank 0 sends a field to rank 1.
+The framework contains the following example components:
+- \ref noisegenerator.py
+- \ref plotter.py
+- \ref netcdf_writer.py
+- \ref netcdf_reader.py
 
-\example netcdf2yac.py
-This example reads a NetCDF file and registers the
-defined grid to yac. All data fields with the correct dimensions are
-registered to yac as well. In the time loop the fields are read and send to
-the other component via the `Field.put` function.
+\example driver.py
+The driver to use the different component classes
 
-\example plot.py
-This example registers a structured grid using the
-`Reg2dGrid` function. In the time loop it receives fields defined on other components
-data using `Field.get` function and generates a png image using matplotlib.
+\example noisegenerator.py
+This class provides a 'as-simple-as' possible component, which just creates one source field,
+that is filled with random values in each timestep.
+
+\example plotter.py
+This component plots the configured fields on a regular grid using matplotlib.
+
+\example netcdf_writer.py
+Similar to the plotter, this component receives configured fields and write the data into a
+NetCDF file using the netCDF4 python package. A grid for output can be specified. Also
+parallel output is possible.
+
+\example netcdf_reader.py
+This component reads data from a netcdf file and provides the data as YAC fields.
+
 */
