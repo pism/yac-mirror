@@ -46,34 +46,27 @@
 
 from yac import *
 import numpy as np
-import datetime
-import argparse
 
-argparser = argparse.ArgumentParser(
-    description="Defines a field 'noise' and fills it with random values")
-argparser.add_argument("--timestep", type=str, default="PT1M",
-                      help="timestep of the noise field")
-args = argparser.parse_args()
+class NoiseGenerator:
+    def __init__(self, timestep, yac = None):
+        self.yac = yac or YAC.default_instance
+        self.comp = self.yac.predef_comp("noisegenerator")
+        self.timestep = timestep
 
-yac = YAC.default_instance
-comp = yac.predef_comp("noisegenerator")
+    def setup(self):
+        global grid, noise_field
+        x = np.linspace(0,2*np.pi,360)
+        y = np.linspace(-0.5*np.pi,0.5*np.pi,180)
+        grid = Reg2dGrid(f"noise_grid", x, y)
+        points = grid.def_points(Location.CORNER, x, y)
 
-def setup():
-    global grid, noise_field
-    x = np.linspace(0,2*np.pi,360)
-    y = np.linspace(-0.5*np.pi,0.5*np.pi,180)
-    grid = Reg2dGrid(f"noise_grid", x, y)
-    points = grid.def_points(Location.CORNER, x, y)
+        noise_field = Field.create("noise", self.comp, points, 1,
+                                   self.timestep, TimeUnit.ISO_FORMAT)
 
-    noise_field = Field.create("noise", comp, points, 1,
-                                    args.timestep, TimeUnit.ISO_FORMAT)
+    def def_couples(self):
+        pass
 
-def def_couples():
-    pass
-
-def get_datetime():
-    return datetime.datetime.fromisoformat(noise_field.datetime)
-
-def step():
-    print(f"NoiseGenerator: Lets make some noise!!!")
-    noise_field.put(np.random.rand(grid.nbr_corners, 1))
+    def step(self):
+        print(f"NoiseGenerator: Lets make some noise!!!")
+        noise_field.put(np.random.rand(grid.nbr_corners, 1))
+        return noise_field.datetime

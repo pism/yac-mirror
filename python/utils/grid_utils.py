@@ -1,7 +1,8 @@
 from yac import *
 from netCDF4 import Dataset
+import numpy as np
 
-def read_ncgrid(filename, grid_name, comm=None):
+def read_grid(filename, grid_name, comm=None):
     dataset = Dataset(filename, "r")
     nv = dataset.dimensions["nv"].size
     index_base = np.min(dataset["vertex_of_cell"])

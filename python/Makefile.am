@@ -39,36 +39,33 @@ mostlyclean-local:
 	-rm -f yac.c
 
 clean-local:
-	-rm -rf examples/yac_modules/tests/seq_noise
-	-rm -rf examples/yac_modules/tests/par_noise
-	-rm -rf examples/yac_modules/tests/seq_nc_noise
-	-rm -rf examples/yac_modules/tests/par_nc_noise
-	-rm -f examples/yac_modules/tests/seq_noise.nc
-	-rm -f examples/yac_modules/tests/par_noise.nc
+	-rm -rf tests/seq_noise
+	-rm -rf tests/par_noise
+	-rm -rf tests/seq_nc_noise
+	-rm -rf tests/par_nc_noise
+	-rm -f tests/seq_noise.nc
+	-rm -f tests/par_noise.nc
 	-rm -rf build yac.egg-info yac*.so
 
 TEST_EXTENSIONS = .sh
 
 EXTRA_DIST = \
-        examples/yac_modules/driver.py \
-        examples/yac_modules/nc_reader.py \
-        examples/yac_modules/nc_writer.py \
-        examples/yac_modules/noisegenerator.py \
-        examples/yac_modules/plotter.py
+        examples/driver.py \
+        utils/read_ncgrid.py
 
 TESTS = \
-        examples/yac_modules/tests/seq_plot_noise_test.sh \
-        examples/yac_modules/tests/par_plot_noise_test.sh \
-        examples/yac_modules/tests/seq_noise2nc_test.sh \
-        examples/yac_modules/tests/par_noise2nc_test.sh \
-        examples/yac_modules/tests/seq_nc2plot_test.sh \
-        examples/yac_modules/tests/par_nc2plot_test.sh
+        tests/seq_plot_noise_test.sh \
+        tests/par_plot_noise_test.sh \
+        tests/seq_noise2nc_test.sh \
+        tests/par_noise2nc_test.sh \
+        tests/seq_nc2plot_test.sh \
+        tests/par_nc2plot_test.sh
 
-examples/yac_modules/tests/seq_nc2plot_test.log: examples/yac_modules/tests/seq_noise2nc_test.log
+tests/seq_nc2plot_test.log: tests/seq_noise2nc_test.log
 if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests ony by one:
-examples/yac_modules/tests/par_nc2plot_test.log: examples/yac_modules/tests/par_noise2nc_test.log
-examples/yac_modules/tests/par_noise2nc_test.log: examples/yac_modules/tests/par_plot_noise_test.log
+tests/par_nc2plot_test.log: tests/par_noise2nc_test.log
+tests/par_noise2nc_test.log: tests/par_plot_noise_test.log
 endif
 
 # The test script reside in subdirectories that do not have their own makefiles
@@ -77,15 +74,15 @@ endif
 # testing and does not update them before running. Therefore, we have to
 # duplicate the rules here (with some modifications, see the automatically
 # generated rules in $(top_srcdir)/tests/Makefile.in):
-examples/yac_modules/tests/seq_plot_noise_test.sh: $(top_builddir)/config.status $(srcdir)/examples/yac_modules/tests/seq_plot_noise_test.sh.in
+tests/seq_plot_noise_test.sh: $(top_builddir)/config.status $(srcdir)/tests/seq_plot_noise_test.sh.in
 	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
-examples/yac_modules/tests/par_plot_noise_test.sh: $(top_builddir)/config.status $(srcdir)/examples/yac_modules/tests/par_plot_noise_test.sh.in
+tests/par_plot_noise_test.sh: $(top_builddir)/config.status $(srcdir)/tests/par_plot_noise_test.sh.in
 	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
-examples/yac_modules/tests/seq_noise2nc_test.sh: $(top_builddir)/config.status $(srcdir)/examples/yac_modules/tests/seq_noise2nc_test.sh.in
+tests/seq_noise2nc_test.sh: $(top_builddir)/config.status $(srcdir)/tests/seq_noise2nc_test.sh.in
 	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
-examples/yac_modules/tests/par_noise2nc_test.sh: $(top_builddir)/config.status $(srcdir)/examples/yac_modules/tests/par_noise2nc_test.sh.in
+tests/par_noise2nc_test.sh: $(top_builddir)/config.status $(srcdir)/tests/par_noise2nc_test.sh.in
 	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
-examples/yac_modules/tests/seq_nc2plot_test.sh: $(top_builddir)/config.status $(srcdir)/examples/yac_modules/tests/seq_nc2plot_test.sh.in
+tests/seq_nc2plot_test.sh: $(top_builddir)/config.status $(srcdir)/tests/seq_nc2plot_test.sh.in
 	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
-examples/yac_modules/tests/par_nc2plot_test.sh: $(top_builddir)/config.status $(srcdir)/examples/yac_modules/tests/par_nc2plot_test.sh.in
+tests/par_nc2plot_test.sh: $(top_builddir)/config.status $(srcdir)/tests/par_nc2plot_test.sh.in
 	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@

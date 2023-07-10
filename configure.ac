@@ -730,12 +730,12 @@ AC_CONFIG_FILES([
         examples/interpolation_benchmark/toy_scrip_ICOS_ICOH.sh
         examples/interpolation_benchmark/toy_scrip_NOGT_ICOH.sh
         examples/interpolation_benchmark/toy_scrip_NOICOH.sh
-        python/examples/yac_modules/tests/seq_plot_noise_test.sh
-        python/examples/yac_modules/tests/par_plot_noise_test.sh
-        python/examples/yac_modules/tests/seq_noise2nc_test.sh
-        python/examples/yac_modules/tests/par_noise2nc_test.sh
-        python/examples/yac_modules/tests/seq_nc2plot_test.sh
-        python/examples/yac_modules/tests/par_nc2plot_test.sh
+        python/tests/seq_plot_noise_test.sh
+        python/tests/par_plot_noise_test.sh
+        python/tests/seq_noise2nc_test.sh
+        python/tests/par_noise2nc_test.sh
+        python/tests/seq_nc2plot_test.sh
+        python/tests/par_nc2plot_test.sh
         tests/test_abort.sh
         tests/test_component_config.sh
         tests/test_couple_config.sh
@@ -855,6 +855,14 @@ AC_CONFIG_LINKS([
         tests/icon_grid_R02B00.nc:grids/icon_grid_R02B00.nc
         tests/icon_grid_R02B02.nc:grids/icon_grid_R02B02.nc
         tests/icon_grid_R02B03_G.nc:grids/icon_grid_R02B03_G.nc
+        python/examples/__init__.py:python/examples/__init__.py
+        python/examples/driver.py:python/examples/driver.py
+        python/examples/noisegenerator.py:python/examples/noisegenerator.py
+        python/examples/plotter.py:python/examples/plotter.py
+        python/examples/netcdf_reader.py:python/examples/netcdf_reader.py
+        python/examples/netcdf_writer.py:python/examples/netcdf_writer.py
+        python/utils/__init__.py:python/utils/__init__.py
+        python/utils/grid_utils.py:python/utils/grid_utils.py
 ])
 
 AC_OUTPUT
