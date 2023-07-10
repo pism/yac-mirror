@@ -75,6 +75,21 @@ ACX_FC_INCLUDE_FLAG_PP([AC_SUBST([FCPPINC], ["$acx_cv_fc_pp_include_flag"])])
 ACX_LANG_MACRO_FLAG([AC_SUBST([FCPPDEF], ["$acx_cv_fc_macro_flag"])])
 ACX_FC_MODULE_CHECK([ISO_C_BINDING])
 ACX_FC_PP_COMMENTS([], [:])
+
+AC_CACHE_CHECK([whether $FC can properly detect non-contiguous data],
+  [yac_cv_fc_is_contiguous_works],
+  [AC_RUN_IFELSE([AC_LANG_PROGRAM([], [[
+      ! dummy]])],
+     [yac_cv_fc_is_contiguous_works=yes],
+     [yac_cv_fc_is_contiguous_works=no],
+     [yac_cv_fc_is_contiguous_works=unknown])])
+AS_IF(
+  [test "x$yac_cv_fc_is_contiguous_works" = xno],
+  [AC_MSG_FAILURE([$FC cannot properly detect non-contiguous data])],
+  [test "x$yac_cv_fc_is_contiguous_works" = xunknown],
+  [AC_MSG_WARN([unable to check whether $FC can properly detect dnl
+non-contiguous data: this might result into a non-working YAC build])])
+
 AC_LANG_POP([Fortran])
 
 dnl Tests for static library generation tools:
