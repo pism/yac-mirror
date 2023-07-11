@@ -46,7 +46,7 @@
 from yac import *
 from netCDF4 import Dataset
 
-import isodate
+import datetime
 import cftime
 import numpy as np
 from mpi4py import MPI
@@ -61,8 +61,8 @@ class NetCDF_Writer:
     def __init__(self, filename, timestep, gridfile, variables,
                  compname = "netcdf_writer", gridname = "netcdf_writer_grid",
                  compression_kwargs = {}, yac = None):
-        self.grid_name = f"{compname}_grid"
         self.yac = yac or YAC.default_instance
+        self.grid_name = f"{compname}_grid"
         self.comp = self.yac.predef_comp(compname)
         self.compname = compname
         self.filename = filename
@@ -79,14 +79,13 @@ class NetCDF_Writer:
         else:
             self.dataset = Dataset(self.filename, "w")
 
-        start = isodate.parse_datetime(self.yac.start_datetime)
-        end = isodate.parse_datetime(self.yac.end_datetime)
-        dt = isodate.parse_duration(self.timestep)
-        no_timesteps = int((end-start)/dt)+1
+        start = datetime.datetime.fromisoformat(self.yac.start_datetime)
+        end = datetime.datetime.fromisoformat(self.yac.end_datetime)
+        no_timesteps = int((end-start)/self.timestep)+1
         time_dim = self.dataset.createDimension("time", no_timesteps)
         time_var = self.dataset.createVariable("time", "f8", ("time",))
         time_var.units = "seconds since "+self.yac.start_datetime
-        time_range = [start+i*dt for i in range(no_timesteps)]
+        time_range = [start+i*self.timestep for i in range(no_timesteps)]
         time_var[:] = cftime.date2num(time_range, units=time_var.units)
 
         grid, self.idx, _ = read_grid(self.gridfile, self.grid_name, self.comp.comp_comm)
@@ -101,11 +100,13 @@ class NetCDF_Writer:
         self.fields = []
         for var in self.variables:
             collection_size = self.yac.get_field_collection_size(*var)
+            dt_ms = str(int(self.timestep.total_seconds())*1000)
             self.fields.append(Field.create(var[2], self.comp, self.points, 1,
-                                            self.timestep, TimeUnit.ISO_FORMAT))
+                                            dt_ms, TimeUnit.MILLISECOND))
             self.yac.def_couple(*var,
-                           self.compname, self.gridname, var[2],
-                           self.timestep, TimeUnit.ISO_FORMAT, 0, nnn)
+                                self.compname, self.gridname, var[2],
+                                dt_ms, TimeUnit.MILLISECOND,
+                                0, nnn)
 
             self.dataset.createVariable(var[2], "f4", ("time", "cell" ),
                                         **self.compression_kwargs)

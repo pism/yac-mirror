@@ -13,6 +13,7 @@ cat <<EOF > par_noise2nc_test.py
 from examples import Driver, NoiseGenerator, NetCDF_Writer
 from yac import YAC
 import sys
+from datetime import timedelta
 
 yac = YAC(default_instance=True)
 
@@ -23,7 +24,7 @@ if sys.argv[1] == "noisegenerator":
   )
 elif sys.argv[1] == "netcdf_writer":
   driver.run(
-    NetCDF_Writer("par_noise.nc", timestep="PT1H", gridfile="@abs_top_srcdir@/grids/icon_grid_R02B00.nc",
+    NetCDF_Writer("par_noise.nc", timestep=timedelta(hours=1), gridfile="@abs_top_srcdir@/grids/icon_grid_R02B00.nc",
                   variables=[("noisegenerator","noise_grid","noise")])
   )
 else:
