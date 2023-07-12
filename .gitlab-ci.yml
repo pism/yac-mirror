@@ -58,22 +58,24 @@ stages:
 
 .init_build_intel:
   extends: .init_build
+  variables:
+    CC: icc
+    CXX: icpc
+    FC: mpif90
+    CFLAGS: -O0 -g -Wall
+    LDFLAGS: -L/sw/spack-levante/openmpi-4.1.2-yfwe6t/lib/ -lmpi -Wl,-rpath,/lib64
+    LD_LIBRARY_PATH: /sw/spack-levante/openmpi-4.1.2-yfwe6t/lib/ /lib64
   before_script:
     - *load_basic_modules
     - >
       module load
+      gcc/11.2.0-gcc-11.2.0
       intel-oneapi-compilers/2022.0.1-gcc-11.2.0
       openmpi/4.1.2-intel-2021.5.0
       netcdf-c/4.8.1-intel-2021.5.0
       hdf5/1.12.1-intel-2021.5.0
       intel-oneapi-mkl/2022.0.1-gcc-11.2.0
     - pip install numpy cython netCDF4 matplotlib mpi4py
-    - export CC="icc"
-    - export FC="mpif90"
-    - export CFLAGS="-O0 -g -Wall"
-    - ln -s /lib64/libstdc++.so.6 ${HOME}/libstdc++.so
-    - export LDFLAGS="-L/sw/spack-levante/openmpi-4.1.2-yfwe6t/lib/ -lmpi -L${HOME}"
-    - export LD_LIBRARY_PATH="${LD_LIBRARY_PATH}:/sw/spack-levante/openmpi-4.1.2-yfwe6t/lib/"
 
 .install_gcovr: &install_gcovr
 # 'jinja2<3.1' is required to avoid bug, which was fixed in gcovr 5.1
