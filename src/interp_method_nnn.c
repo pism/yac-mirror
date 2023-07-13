@@ -154,8 +154,10 @@ static void compute_weights_gauss(
   // w_i = e^(-d_i^2/(c*s^2))
   // w_i = e^(C * d_i^2)
   double weights_sum = 0.0;
-  for (size_t i = 0; i < n; ++i)
-    weights_sum += (weights[i] = exp(scale * weights[i]));
+  for (size_t i = 0; i < n; ++i) {
+    weights[i] = exp(scale * weights[i]);
+    weights_sum += weights[i];
+  }
 
   // d) scale weights such that SUM(w_i) == 1
   for (size_t i = 0; i < n; ++i) weights[i] /= weights_sum;
