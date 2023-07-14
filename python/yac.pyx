@@ -44,6 +44,7 @@
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 
+import cython
 from enum import Enum
 import numpy as _np
 
@@ -251,18 +252,18 @@ cdef extern from "yac_interface.h":
                    const int collection_size,
                    double *recv_field,
                    int    *info,
-                   int    *ierror )
+                   int    *ierror ) nogil
   void yac_cput_ ( const int field_id,
                    const int collection_size,
                    const double * send_field,
                    int *info,
-                   int *ierror )
+                   int *ierror ) nogil
   void yac_cput_frac_ ( const int field_id,
                         const int collection_size,
                         double *send_field,
                         double *send_frac_mask,
                         int    *info,
-                        int    *ierr )
+                        int    *ierr ) nogil
   const char* yac_cget_field_name_from_field_id ( int field_id )
   int yac_cget_role_from_field_id ( int field_id )
   const char* yac_cget_timestep_from_field_id ( int field_id )
@@ -932,7 +933,10 @@ class Field:
             buf = _np.empty((self.collection_size, self.size), dtype=_np.double)
         buf = _np.ascontiguousarray(buf.reshape(self.collection_size, self.size), dtype=_np.double)
         cdef double[:,::1] buf_view = buf
-        yac_cget_(self.field_id, buf_view.shape[0], &buf_view[0,0], &info, &ierror)
+        cdef int field_id = self.field_id
+        cdef int collection_size = self.collection_size
+        with cython.nogil:
+            yac_cget_(field_id, collection_size, &buf_view[0,0], &info, &ierror)
         if ierror != 0:
             raise RuntimeError("yac_cget returned error number " + str(ierror))
         return buf, Action(info)
@@ -945,13 +949,17 @@ class Field:
         cdef int ierror
         cdef double[:,:,::1] buf_view = _np.ascontiguousarray(buf.reshape(-1,self.collection_size,self.size), dtype=_np.double)
         cdef double[:,:,::1] frac_mask_view
+        cdef int field_id = self.field_id
+        cdef int collection_size = self.collection_size
         if frac_mask is not None:
             frac_mask_view = _np.ascontiguousarray(
                 frac_mask.reshape(-1,self.collection_size,self.size), dtype=_np.double)
-            yac_cput_frac_(self.field_id, self.collection_size, &buf_view[0,0,0],
-                           &frac_mask_view[0,0,0], &info, &ierror)
+            with cython.nogil:
+                yac_cput_frac_(field_id, collection_size, &buf_view[0,0,0],
+                               &frac_mask_view[0,0,0], &info, &ierror)
         else:
-            yac_cput_(self.field_id, self.collection_size, &buf_view[0,0,0], &info, &ierror)
+            with cython.nogil:
+                yac_cput_(field_id, collection_size, &buf_view[0,0,0], &info, &ierror)
         if ierror != 0:
             raise RuntimeError("yac_cput returned error number " + str(ierror))
         return Action(info)
