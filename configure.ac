@@ -59,12 +59,13 @@ AC_C_RESTRICT
 dnl Tests for the Fortran compiler:
 AC_PROG_FC
 AC_LANG_PUSH([Fortran])
+AC_FC_SRCEXT([f90])
 dnl Automake does not trace AC_FC_PP_SRCEXT/ACX_FC_PP_SRCEXT and therefore
 dnl does not add their results to the compilation rules. But AC_FC_SRCEXT is
 dnl traced, therefore, we temporarily redefine AC_FC_SRCEXT so it would
 dnl expand to ACX_FC_PP_SRCEXT:
 m4_pushdef([AC_FC_SRCEXT], [ACX_FC_PP_SRCEXT($@)])
-AC_FC_SRCEXT([f90])
+AC_FC_SRCEXT([F90])
 m4_popdef([AC_FC_SRCEXT])
 dnl Handle possibly long expansions of the preprocessor macro __FILE__:
 ACX_FC_LINE_LENGTH([unlimited])
