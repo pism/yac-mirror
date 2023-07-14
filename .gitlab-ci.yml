@@ -34,8 +34,7 @@ stages:
   - spack load /fwv /6fs7izz /3bl6rja /kslwl5a
   - python3 -m venv $CI_PROJECT_DIR/install_dir/python-venv/yac-ci
   - . $CI_PROJECT_DIR/install_dir/python-venv/yac-ci/bin/activate
-  - pip install mpi4py netcdf4 matplotlib
-  - mkdir $CI_PROJECT_DIR/install_dir
+  - pip install netcdf4 matplotlib
 
 .init_build:
   before_script:
@@ -54,6 +53,7 @@ stages:
       netcdf-c/4.8.1-openmpi-4.1.2-gcc-11.2.0
       hdf5/1.12.1-openmpi-4.1.2-gcc-11.2.0
       intel-oneapi-mkl/2022.0.1-gcc-11.2.0
+    - pip install mpi4py
 
 .init_build_intel:
   extends: .init_build
@@ -74,6 +74,7 @@ stages:
       netcdf-c/4.8.1-intel-2021.5.0
       hdf5/1.12.1-intel-2021.5.0
       intel-oneapi-mkl/2022.0.1-gcc-11.2.0
+    - pip install mpi4py
 
 .install_gcovr: &install_gcovr
 # 'jinja2<3.1' is required to avoid bug, which was fixed in gcovr 5.1
