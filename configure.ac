@@ -77,6 +77,10 @@ ACX_LANG_MACRO_FLAG([AC_SUBST([FCPPDEF], ["$acx_cv_fc_macro_flag"])])
 ACX_FC_MODULE_CHECK([ISO_C_BINDING])
 ACX_FC_PP_COMMENTS([], [:])
 
+AS_IF([test "`cd $srcdir && pwd`" != "`pwd`"],
+  [AC_SUBST([yac_fcisrc], [" ${FCPPINC}\$(srcdir)"])dnl
+   AM_SUBST_NOTMAKE([yac_fcisrc])])
+
 AC_CACHE_CHECK([whether $FC can properly detect non-contiguous data],
   [yac_cv_fc_is_contiguous_works],
   [AC_RUN_IFELSE([AC_LANG_PROGRAM([], [[

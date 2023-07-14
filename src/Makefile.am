@@ -175,9 +175,6 @@ AM_CFLAGS = \
         $(MTIME_CFLAGS) \
         $(LAPACK_CFLAGS)
 
-AM_FCFLAGS = $(FCPPDEF)HAVE_CONFIG_H \
-             $(FCPPINC)$(builddir)
-
 yac_finterface.$(OBJEXT): $(mo_yac_finterface_mod)
 $(mo_yac_finterface_mod): mo_yac_finterface.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
@@ -185,3 +182,10 @@ MOSTLYCLEANFILES = $(mo_yac_finterface_mod)
 
 clean-local:
 	-rm -f i.*.L *.i
+
+# Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
+# and might not be compatible with the Fortran compiler:
+FCDEFS = $(FCPPDEF)HAVE_CONFIG_H
+DEFAULT_FCINCLUDES = $(FCPPINC).@yac_fcisrc@
+PPFCCOMPILE = $(FC) $(FCDEFS) $(DEFAULT_FCINCLUDES) $(FCINCLUDES) \
+	$(AM_FCFLAGS) $(FCFLAGS)
