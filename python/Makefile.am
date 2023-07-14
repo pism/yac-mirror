@@ -40,8 +40,8 @@ mostlyclean-local:
 
 clean-local:
 	-rm -f examples/ex0_simple_reg2d/*.png
-	-rm -f examples/ex1_read_structured_netcdf/*.png
-	-rm -f examples/ex2_read_unstructured_netcdf/*.png
+	-rm -rf examples/ex1_read_structured_netcdf/NetCDF
+	-rm -rf examples/ex2_read_unstructured_netcdf/NetCDF
 	-rm -rf build yac.egg-info yac*.so
 
 TEST_EXTENSIONS = .sh

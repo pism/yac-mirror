@@ -178,10 +178,9 @@ AM_CFLAGS = \
 yac_finterface.$(OBJEXT): $(mo_yac_finterface_mod)
 $(mo_yac_finterface_mod): mo_yac_finterface.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
-MOSTLYCLEANFILES = $(mo_yac_finterface_mod)
 
-clean-local:
-	-rm -f i.*.L *.i
+mostlyclean-local:
+	-rm -f *.$(FCMODEXT) i.*.L *.i
 
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
 # and might not be compatible with the Fortran compiler:

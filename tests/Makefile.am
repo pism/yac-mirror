@@ -625,10 +625,11 @@ AUTOMAKE_OPTIONS = color-tests
 CLEANFILES = weights_additiona_b.nc
 
 clean-local:
-	-rm -f i.*.L; rm -rf *.x.dSYM *.vtk *.0 *.1 *.2 *.i *.err
+	-rm -rf *.0 *.1 *.2 *.err *.log *.vtk
 
 mostlyclean-local:
-	-rm -f *.$(FCMODEXT)
+	-rm -f *.$(FCMODEXT) i.*.L *.i
+	-rm -rf *.x.dSYM
 
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
 # and might not be compatible with the Fortran compiler:
