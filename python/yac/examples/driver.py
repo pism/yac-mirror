@@ -85,9 +85,8 @@ class Driver:
             def run_comp(comp):
                 while comp.datetime <= end_datetime:
                     comp.datetime = datetime.datetime.fromisoformat(comp.step())
-                del comp
             threads = [Thread(target=run_comp, args=(comp,)) for comp in components]
-            for t in threads: t.run()
+            for t in threads: t.start()
             for t in threads: t.join()
         else:
             while True:

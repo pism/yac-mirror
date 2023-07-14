@@ -736,6 +736,7 @@ AC_CONFIG_FILES([
         python/tests/par_noise2nc_test.sh
         python/tests/seq_nc2plot_test.sh
         python/tests/par_nc2plot_test.sh
+        python/tests/multithreading.sh
         tests/test_abort.sh
         tests/test_component_config.sh
         tests/test_couple_config.sh

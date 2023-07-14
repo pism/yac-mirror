@@ -68,13 +68,15 @@ TESTS = \
         tests/seq_noise2nc_test.sh \
         tests/par_noise2nc_test.sh \
         tests/seq_nc2plot_test.sh \
-        tests/par_nc2plot_test.sh
+        tests/par_nc2plot_test.sh \
+        tests/multithreading.sh
 
 tests/seq_nc2plot_test.log: tests/seq_noise2nc_test.log
 if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests ony by one:
 tests/par_nc2plot_test.log: tests/par_noise2nc_test.log
 tests/par_noise2nc_test.log: tests/par_plot_noise_test.log
+tests/multithreading.log: tests/par_noise2nc_test.log
 endif
 
 # The test script reside in subdirectories that do not have their own makefiles
@@ -94,4 +96,6 @@ tests/par_noise2nc_test.sh: $(top_builddir)/config.status $(srcdir)/tests/par_no
 tests/seq_nc2plot_test.sh: $(top_builddir)/config.status $(srcdir)/tests/seq_nc2plot_test.sh.in
 	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
 tests/par_nc2plot_test.sh: $(top_builddir)/config.status $(srcdir)/tests/par_nc2plot_test.sh.in
+	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
+tests/multithreading.sh: $(top_builddir)/config.status $(srcdir)/tests/multithreading.sh.in
 	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
