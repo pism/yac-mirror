@@ -50,10 +50,8 @@ TEST_EXTENSIONS = .sh
 # them at the configure time:
 EXTRA_DIST = \
         examples/ex0_simple_reg2d/example.py \
-        examples/ex1_read_structured_netcdf/netcdf2yac.py \
-        examples/ex1_read_structured_netcdf/plot.py \
-        examples/ex2_read_unstructured_netcdf/netcdf2yac.py \
-        examples/ex2_read_unstructured_netcdf/plot.py
+        examples/netcdf2yac.py \
+        examples/plot.py
 
 TESTS = \
         examples/ex0_simple_reg2d/run.sh \

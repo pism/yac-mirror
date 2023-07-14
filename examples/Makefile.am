@@ -51,7 +51,7 @@ LDADD = $(LDADD_COMMON) $(MPI_CLIBS)
 FCLDADD = $(LDADD_COMMON) $(MPI_FCLIBS)
 
 AM_DEFAULT_SOURCE_EXT = .c
-EXTRA_DIST = toy_common.h
+EXTRA_DIST = toy_atm_ocn/toy_common.h
 
 OASIS3_MCT_example_OASIS3_MCT_example_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 

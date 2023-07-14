@@ -303,6 +303,8 @@ FCLDADD += $(YAXT_CLIBS)
 endif
 FCLDADD += $(MPI_FCLIBS)
 
+EXTRA_DIST = utest.F90 test_macros.inc
+
 if FCMODUC
 utest_mod = UTEST.$(FCMODEXT)
 else
@@ -404,6 +406,7 @@ test_dummy_coupling8_c_x_SOURCES = test_dummy_coupling8_c.c tests.c test_common.
 test_dummy_coupling_dble_x_LDADD = $(FCLDADD)
 test_dummy_coupling_dble_x_SOURCES = test_dummy_coupling_dble.F90
 test_dummy_coupling_dble_x_DEPENDENCIES = test_dummy_coupling.inc
+EXTRA_DIST += test_dummy_coupling.inc
 
 test_dummy_coupling_real_x_LDADD = $(FCLDADD)
 test_dummy_coupling_real_x_SOURCES = test_dummy_coupling_real.F90
@@ -412,6 +415,7 @@ test_dummy_coupling_real_x_DEPENDENCIES = test_dummy_coupling.inc
 test_dummy_coupling3_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
 test_dummy_coupling3_dble_x_SOURCES = test_dummy_coupling3_dble.F90
 test_dummy_coupling3_dble_x_DEPENDENCIES = test_dummy_coupling3.inc
+EXTRA_DIST += test_dummy_coupling3.inc
 
 test_dummy_coupling3_real_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
 test_dummy_coupling3_real_x_SOURCES = test_dummy_coupling3_real.F90
@@ -420,6 +424,7 @@ test_dummy_coupling3_real_x_DEPENDENCIES = test_dummy_coupling3.inc
 test_dummy_coupling5_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
 test_dummy_coupling5_dble_x_SOURCES = test_dummy_coupling5_dble.F90
 test_dummy_coupling5_dble_x_DEPENDENCIES = test_dummy_coupling5.inc
+EXTRA_DIST += test_dummy_coupling5.inc
 
 test_dummy_coupling5_real_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
 test_dummy_coupling5_real_x_SOURCES = test_dummy_coupling5_real.F90
@@ -428,6 +433,7 @@ test_dummy_coupling5_real_x_DEPENDENCIES = test_dummy_coupling5.inc
 test_dummy_coupling6_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
 test_dummy_coupling6_dble_x_SOURCES = test_dummy_coupling6_dble.F90
 test_dummy_coupling6_dble_x_DEPENDENCIES = test_dummy_coupling6.inc
+EXTRA_DIST += test_dummy_coupling6.inc
 
 test_dummy_coupling6_real_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
 test_dummy_coupling6_real_x_SOURCES = test_dummy_coupling6_real.F90
@@ -436,6 +442,7 @@ test_dummy_coupling6_real_x_DEPENDENCIES = test_dummy_coupling6.inc
 test_dummy_coupling7_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
 test_dummy_coupling7_dble_x_SOURCES = test_dummy_coupling7_dble.F90
 test_dummy_coupling7_dble_x_DEPENDENCIES = test_dummy_coupling7.inc
+EXTRA_DIST += test_dummy_coupling7.inc
 
 test_dummy_coupling7_real_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
 test_dummy_coupling7_real_x_SOURCES = test_dummy_coupling7_real.F90
