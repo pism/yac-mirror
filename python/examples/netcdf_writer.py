@@ -62,7 +62,6 @@ class NetCDF_Writer:
                  compname = "netcdf_writer", gridname = "netcdf_writer_grid",
                  compression_kwargs = {}, yac = None):
         self.yac = yac or YAC.default_instance
-        self.grid_name = f"{compname}_grid"
         self.comp = self.yac.predef_comp(compname)
         self.compname = compname
         self.filename = filename
@@ -88,7 +87,7 @@ class NetCDF_Writer:
         time_range = [start+i*self.timestep for i in range(no_timesteps)]
         time_var[:] = cftime.date2num(time_range, units=time_var.units)
 
-        grid, self.idx, _ = read_grid(self.gridfile, self.grid_name, self.comp.comp_comm)
+        grid, self.idx, _ = read_grid(self.gridfile, self.gridname, self.comp.comp_comm)
         self.points = grid.cell_points
 
         self.dataset.createDimension("cell", self.points.size)
