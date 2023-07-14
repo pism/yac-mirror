@@ -323,12 +323,12 @@ test_dummy_coupling_dble.$(OBJEXT) \
 test_dummy_coupling_real.$(OBJEXT) \
 test_dummy_coupling3_dble.$(OBJEXT) \
 test_dummy_coupling3_real.$(OBJEXT) \
-test_dummy_coupling5_dble_x-test_dummy_coupling5.$(OBJEXT) \
-test_dummy_coupling5_real_x-test_dummy_coupling5.$(OBJEXT) \
-test_dummy_coupling6_dble_x-test_dummy_coupling6.$(OBJEXT) \
-test_dummy_coupling6_real_x-test_dummy_coupling6.$(OBJEXT) \
-test_dummy_coupling7_dble_x-test_dummy_coupling7.$(OBJEXT) \
-test_dummy_coupling7_real_x-test_dummy_coupling7.$(OBJEXT) \
+test_dummy_coupling5_dble.$(OBJEXT) \
+test_dummy_coupling5_real.$(OBJEXT) \
+test_dummy_coupling6_dble.$(OBJEXT) \
+test_dummy_coupling6_real.$(OBJEXT) \
+test_dummy_coupling7_dble.$(OBJEXT) \
+test_dummy_coupling7_real.$(OBJEXT) \
 test_dynamic_config.$(OBJEXT) \
 test_init_comm_final.$(OBJEXT) \
 test_init_final.$(OBJEXT) \
@@ -418,28 +418,28 @@ test_dummy_coupling3_real_x_SOURCES = test_dummy_coupling3_real.F90
 test_dummy_coupling3_real_x_DEPENDENCIES = test_dummy_coupling3.inc
 
 test_dummy_coupling5_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
-test_dummy_coupling5_dble_x_SOURCES = test_dummy_coupling5.F90
-test_dummy_coupling5_dble_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=dp -DYAC_PTR_TYPE=yac_dble_ptr
+test_dummy_coupling5_dble_x_SOURCES = test_dummy_coupling5_dble.F90
+test_dummy_coupling5_dble_x_DEPENDENCIES = test_dummy_coupling5.inc
 
 test_dummy_coupling5_real_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
-test_dummy_coupling5_real_x_SOURCES = test_dummy_coupling5.F90
-test_dummy_coupling5_real_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=sp -DYAC_PTR_TYPE=yac_real_ptr
+test_dummy_coupling5_real_x_SOURCES = test_dummy_coupling5_real.F90
+test_dummy_coupling5_real_x_DEPENDENCIES = test_dummy_coupling5.inc
 
 test_dummy_coupling6_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
-test_dummy_coupling6_dble_x_SOURCES = test_dummy_coupling6.F90
-test_dummy_coupling6_dble_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=dp -DYAC_PTR_TYPE=yac_dble_ptr
+test_dummy_coupling6_dble_x_SOURCES = test_dummy_coupling6_dble.F90
+test_dummy_coupling6_dble_x_DEPENDENCIES = test_dummy_coupling6.inc
 
 test_dummy_coupling6_real_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
-test_dummy_coupling6_real_x_SOURCES = test_dummy_coupling6.F90
-test_dummy_coupling6_real_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=sp -DYAC_PTR_TYPE=yac_real_ptr
+test_dummy_coupling6_real_x_SOURCES = test_dummy_coupling6_real.F90
+test_dummy_coupling6_real_x_DEPENDENCIES = test_dummy_coupling6.inc
 
 test_dummy_coupling7_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
-test_dummy_coupling7_dble_x_SOURCES = test_dummy_coupling7.F90
-test_dummy_coupling7_dble_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=dp -DYAC_PTR_TYPE=yac_dble_ptr
+test_dummy_coupling7_dble_x_SOURCES = test_dummy_coupling7_dble.F90
+test_dummy_coupling7_dble_x_DEPENDENCIES = test_dummy_coupling7.inc
 
 test_dummy_coupling7_real_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
-test_dummy_coupling7_real_x_SOURCES = test_dummy_coupling7.F90
-test_dummy_coupling7_real_x_FCFLAGS = $(AM_FCFLAGS) -DTEST_PRECISION=sp -DYAC_PTR_TYPE=yac_real_ptr
+test_dummy_coupling7_real_x_SOURCES = test_dummy_coupling7_real.F90
+test_dummy_coupling7_real_x_DEPENDENCIES = test_dummy_coupling7.inc
 
 test_redirstdout_c_x_SOURCES = test_redirstdout_c.c tests.c test_common.c test_common.h
 
