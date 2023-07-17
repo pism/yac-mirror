@@ -631,15 +631,19 @@ dnl
      [AC_MSG_FAILURE([unable to find Python interpreter with version >= 3.6])])
 dnl
    yac_have_py_runtime_deps=yes
-   set 'setuptools' 'from setuptools import setup'       'build'     \
-       'pip'        'import pip'                         'build'     \
-       'cython'     'from Cython.Build import cythonize' 'build'     \
-       'numpy'      'import numpy'                       'build'     \
-       'mpi4py'     'import mpi4py'                      'run-extra' \
-       'xarray'     'import xarray'                      'test'      \
-       'netCDF4'    'import netCDF4'                     'test'      \
-       'scipy'      'import scipy'                       'test'      \
-       'matplotlib' 'import matplotlib.pyplot as plt'    'test-extra'
+   set 'setuptools'                 'from setuptools import setup'       'build'     \
+       'pip'                        'import pip'                         'build'     \
+       'cython'                     'from Cython.Build import cythonize' 'build'     \
+       'numpy'                      'import numpy'                       'build'     \
+       'mpi4py'                     'import mpi4py'                      'run-extra' \
+       'xarray'                     'import xarray'                      'test'      \
+       'netCDF4 or h5netcdf+cftime' 'try:
+    import netCDF4
+except:
+    import h5netcdf
+    import cftime'                                                       'test'      \
+       'matplotlib'                 'import matplotlib.pyplot as plt'    'test'      \
+       'isodate'                    'import isodate'                     'test'
    while test $[]@%:@ -gt 1; do
      m4_pushdef([yac_cache_var], [yac_cv_has_pymodule_[]AS_TR_SH([$][1])])dnl
      AC_CACHE_CHECK([whether Python module '$[]1' is available],
@@ -659,9 +663,10 @@ not available])],
 bindings is not available, all Python tests will be skipped])
            yac_have_py_runtime_deps=no
            break],
-          [run-extra], [],
-          [test], [],
-          [test-extra], [])])
+          [test],
+          [AC_MSG_WARN([Python module '$[]1' needed to test certain features dnl
+of the Python bindings is not available, the respective tests will be dnl
+skipped])])])
      shift; shift; shift
      m4_popdef([yac_cache_var])dnl
    done

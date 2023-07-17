@@ -4,11 +4,15 @@
 @TEST_MPI_FALSE@exit 77
 @PYTHON@ -c '
 import xarray
-# xarray need either netCDF4 or scipy to read netcdf files:
+# xarray need either netCDF4 or h5netcdf to read netcdf files:
 try:
     import netCDF4
 except:
-    import scipy' || exit 77
+    import h5netcdf
+    # cftime is required but might not be installed:
+    import cftime
+import matplotlib.pyplot as plt
+import isodate' || exit 77
 
 @SHLIB_ENVIRONMENT_SHELL@
 PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"; export PYTHONPATH;
