@@ -46,10 +46,10 @@ clean-local:
 
 TEST_EXTENSIONS = .sh
 
-# The rest of the files are added automatically because we create symlinks to
-# them at the configure time:
 EXTRA_DIST = \
         examples/ex0_simple_reg2d/example.py \
+        examples/ex1_read_structured_netcdf/data_struct.nc \
+        examples/ex2_read_unstructured_netcdf/data_unstruct.nc \
         examples/netcdf2yac.py \
         examples/plot.py
 

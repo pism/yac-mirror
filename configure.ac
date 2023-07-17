@@ -847,8 +847,6 @@ AC_CONFIG_LINKS([
         examples/GR30_lsm.nc:grids/GR30_lsm.nc
         examples/icon_grid_R02B03_G.nc:grids/icon_grid_R02B03_G.nc
         examples/icon_grid_R02B03_O.nc:grids/icon_grid_R02B03_O.nc
-        python/examples/ex1_read_structured_netcdf/data_struct.nc:python/examples/ex1_read_structured_netcdf/data_struct.nc
-        python/examples/ex2_read_unstructured_netcdf/data_unstruct.nc:python/examples/ex2_read_unstructured_netcdf/data_unstruct.nc
         python/yac.pyx:python/yac.pyx
         tests/GR30_lsm.nc:grids/GR30_lsm.nc
         tests/icon_grid_R02B00.nc:grids/icon_grid_R02B00.nc
