@@ -62,8 +62,6 @@ toy_dummy_dummy_io_x_SOURCES = toy_dummy/dummy_io.f90
 toy_dummy_dummy_ocean_x_LDADD = $(FCLDADD)
 toy_dummy_dummy_ocean_x_SOURCES = toy_dummy/dummy_ocean.f90
 
-dynamic_config_dynamic_config_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-
 toy_callback_toy_cube_callback_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 toy_callback_toy_icon_callback_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
@@ -88,7 +86,6 @@ toy_multi_toy_multi_unstruct_2_x_LDADD = $(top_builddir)/contrib/libgridio.a $(L
 toy_multi_toy_multi_unstruct_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 interpolation_benchmark_toy_scrip_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-interpolation_benchmark_generate_OASIS_mask_file_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 clean-local:
 	-rm -rf *.x.dSYM *.vtk *.0 *.i

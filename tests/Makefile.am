@@ -368,10 +368,10 @@ test_def_points.$(OBJEXT): $(utest_FCDEPS)
 
 test_dummy_coupling_c_x_SOURCES = test_dummy_coupling_c.c tests.c test_common.c test_common.h
 
-test_dummy_coupling2_c_x_LDADD =  $(top_builddir)/contrib/libgridio.a $(LDADD)
+test_dummy_coupling2_c_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_dummy_coupling2_c_x_SOURCES = test_dummy_coupling2_c.c tests.c test_common.c test_common.h
 
-test_dummy_coupling3_c_x_LDADD =  $(top_builddir)/contrib/libgridio.a $(LDADD)
+test_dummy_coupling3_c_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_dummy_coupling3_c_x_SOURCES = test_dummy_coupling3_c.c tests.c test_common.c test_common.h
 
 test_dummy_coupling4_c_x_SOURCES = test_dummy_coupling4_c.c tests.c test_common.c test_common.h
@@ -392,35 +392,35 @@ test_dummy_coupling_real_x_LDADD = $(FCLDADD)
 test_dummy_coupling_real_x_SOURCES = test_dummy_coupling_real.F90 test_dummy_coupling.inc
 test_dummy_coupling_real.$(OBJEXT): $(utest_FCDEPS) test_dummy_coupling.inc
 
-test_dummy_coupling3_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
+test_dummy_coupling3_dble_x_LDADD = $(top_builddir)/contrib/libgridio.a $(FCLDADD)
 test_dummy_coupling3_dble_x_SOURCES = test_dummy_coupling3_dble.F90 test_dummy_coupling3.inc
 test_dummy_coupling3_dble.$(OBJEXT): $(utest_FCDEPS) test_dummy_coupling3.inc
 
-test_dummy_coupling3_real_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
+test_dummy_coupling3_real_x_LDADD = $(top_builddir)/contrib/libgridio.a $(FCLDADD)
 test_dummy_coupling3_real_x_SOURCES = test_dummy_coupling3_real.F90 test_dummy_coupling3.inc
 test_dummy_coupling3_real.$(OBJEXT): $(utest_FCDEPS) test_dummy_coupling3.inc
 
-test_dummy_coupling5_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
+test_dummy_coupling5_dble_x_LDADD = $(FCLDADD)
 test_dummy_coupling5_dble_x_SOURCES = test_dummy_coupling5_dble.F90 test_dummy_coupling5.inc
 test_dummy_coupling5_dble.$(OBJEXT): $(utest_FCDEPS) test_dummy_coupling5.inc
 
-test_dummy_coupling5_real_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
+test_dummy_coupling5_real_x_LDADD = $(FCLDADD)
 test_dummy_coupling5_real_x_SOURCES = test_dummy_coupling5_real.F90 test_dummy_coupling5.inc
 test_dummy_coupling5_real.$(OBJEXT): $(utest_FCDEPS) test_dummy_coupling5.inc
 
-test_dummy_coupling6_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
+test_dummy_coupling6_dble_x_LDADD = $(FCLDADD)
 test_dummy_coupling6_dble_x_SOURCES = test_dummy_coupling6_dble.F90 test_dummy_coupling6.inc
 test_dummy_coupling6_dble.$(OBJEXT): $(utest_FCDEPS) test_dummy_coupling6.inc
 
-test_dummy_coupling6_real_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
+test_dummy_coupling6_real_x_LDADD = $(FCLDADD)
 test_dummy_coupling6_real_x_SOURCES = test_dummy_coupling6_real.F90 test_dummy_coupling6.inc
 test_dummy_coupling6_real.$(OBJEXT): $(utest_FCDEPS) test_dummy_coupling6.inc
 
-test_dummy_coupling7_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
+test_dummy_coupling7_dble_x_LDADD = $(FCLDADD)
 test_dummy_coupling7_dble_x_SOURCES = test_dummy_coupling7_dble.F90 test_dummy_coupling7.inc
 test_dummy_coupling7_dble.$(OBJEXT): $(utest_FCDEPS) test_dummy_coupling7.inc
 
-test_dummy_coupling7_real_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
+test_dummy_coupling7_real_x_LDADD = $(FCLDADD)
 test_dummy_coupling7_real_x_SOURCES = test_dummy_coupling7_real.F90 test_dummy_coupling7.inc
 test_dummy_coupling7_real.$(OBJEXT): $(utest_FCDEPS) test_dummy_coupling7.inc
 
@@ -430,14 +430,14 @@ test_redirstdout_x_LDADD = $(FCLDADD)
 test_redirstdout_x_SOURCES = test_redirstdout.F90
 test_redirstdout.$(OBJEXT): $(utest_FCDEPS)
 
-test_restart_c_x_LDADD =  $(top_builddir)/contrib/libgridio.a $(LDADD)
+test_restart_c_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_restart_c_x_SOURCES = test_restart_c.c tests.c test_common.c test_common.h
 
-test_restart_dble_x_LDADD = $(FCLDADD) $(top_builddir)/contrib/libgridio.a $(top_builddir)/src/mergesort.o
+test_restart_dble_x_LDADD = $(top_builddir)/contrib/libgridio.a $(FCLDADD)
 test_restart_dble_x_SOURCES = test_restart_dble.F90
 test_restart_dble.$(OBJEXT): $(utest_FCDEPS)
 
-test_restart2_x_LDADD =  $(top_builddir)/contrib/libgridio.a $(LDADD)
+test_restart2_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_restart2_x_SOURCES = test_restart2.c tests.c test_common.c test_common.h
 
 test_events_x_SOURCES = test_events.c tests.c tests.h
@@ -530,9 +530,7 @@ test_read_scrip_x_SOURCES = test_read_scrip.c tests.c test_common.c test_common.
 test_read_woa_data_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_read_woa_data_x_SOURCES = test_read_woa_data.c tests.c test_common.c test_common.h
 
-test_weights2vtk_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-test_weights2vtk_x_SOURCES = test_weights2vtk.c tests.c test_common.c test_common.h \
-                             weight_file_common.c weight_file_common.h
+test_weights2vtk_x_SOURCES = test_weights2vtk.c tests.c test_common.c test_common.h weight_file_common.c weight_file_common.h
 
 test_dist_grid_utils_x_SOURCES = test_dist_grid_utils.c tests.c
 
@@ -545,38 +543,29 @@ test_interp_grid_parallel_x_SOURCES = test_interp_grid_parallel.c tests.c test_c
 test_interp_method_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_interp_method_parallel_x_SOURCES = test_interp_method_parallel.c tests.c test_common.c test_common.h
 
-test_interp_method_avg_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_interp_method_avg_parallel_x_SOURCES = test_interp_method_avg_parallel.c tests.c test_common.c test_common.h
 
 test_interp_method_conserv_parallel_x_SOURCES = test_interp_method_conserv_parallel.c tests.c test_common.c test_common.h
 
-test_interp_method_creep_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_interp_method_creep_parallel_x_SOURCES = test_interp_method_creep_parallel.c tests.c test_common.c test_common.h
 
-test_interp_method_nnn_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_interp_method_nnn_parallel_x_SOURCES = test_interp_method_nnn_parallel.c tests.c test_common.c test_common.h
 
-test_interp_method_nnn_parallel2_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_interp_method_nnn_parallel2_x_SOURCES = test_interp_method_nnn_parallel2.c tests.c test_common.c test_common.h
 
 test_interp_method_rbf_parallel_x_SOURCES = test_interp_method_rbf_parallel.c tests.c test_common.c test_common.h
 
-test_interp_method_callback_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_interp_method_callback_parallel_x_SOURCES = test_interp_method_callback_parallel.c weight_file_common.h weight_file_common.c tests.c test_common.c test_common.h
 
-test_interp_method_file_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_interp_method_file_parallel_x_SOURCES = test_interp_method_file_parallel.c weight_file_common.h weight_file_common.c tests.c test_common.c test_common.h
 
-test_interp_method_hcsbb_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_interp_method_hcsbb_parallel_x_SOURCES = test_interp_method_hcsbb_parallel.c tests.c test_common.c test_common.h
 
-test_interp_method_spmap_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_interp_method_spmap_parallel_x_SOURCES = test_interp_method_spmap_parallel.c tests.c test_common.c test_common.h
 
 test_interp_weights_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 test_interp_weights_parallel_x_SOURCES = test_interp_weights_parallel.c tests.c test_common.c test_common.h
 
-test_group_comm_x_LDADD = $(LDADD)
 test_group_comm_x_SOURCES = test_group_comm.c tests.c test_common.c test_common.h
 
 test_multithreading_x_CFLAGS = $(AM_CFLAGS) $(PTHREAD_CFLAGS)
