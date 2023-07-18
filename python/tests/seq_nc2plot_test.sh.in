@@ -3,8 +3,8 @@
 @TEST_PYTHON_BINDINGS_FALSE@exit 77
 
 @SHLIB_ENVIRONMENT_SHELL@
-PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"
-PYTHONPATH="@abs_top_srcdir@/python:$PYTHONPATH"
+BUILDPATH=(@abs_top_builddir@/python/build/lib.*/)
+PYTHONPATH="${BUILDPATH[0]}:$PYTHONPATH"
 export PYTHONPATH;
 PYTHONDONTWRITEBYTECODE=1; export PYTHONDONTWRITEBYTECODE;
 
@@ -12,7 +12,7 @@ cd "@abs_builddir@"
 
 cat <<EOF > seq_nc2plot_test.py
 #!/usr/bin/env python3
-from examples import Driver, Plotter, NetCDF_Reader
+from yac.examples import Driver, Plotter, NetCDF_Reader
 from yac import YAC
 
 yac = YAC(default_instance=True)

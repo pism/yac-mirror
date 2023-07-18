@@ -99,7 +99,7 @@ depends = [
         os.path.abspath(link_arg).startswith("@abs_top_builddir@/"))]
 
 yac_extension = Extension(
-    name="yac",
+    name="yac._yac",
     sources=["yac.pyx"],
     extra_link_args=extra_link_args,
     include_dirs=[numpy.get_include()],
@@ -111,6 +111,8 @@ setup(
     name="yac",
     version="@VERSION@",
     ext_modules=cythonize([yac_extension], language_level=3),
+    packages=["yac", "yac.examples", "yac.utils"],
+    package_dir={"yac": "@abs_top_srcdir@/python"},
     zip_safe=False,
     install_requires=["numpy"],
     extras_require={

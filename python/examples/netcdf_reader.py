@@ -47,7 +47,7 @@ from yac import *
 from netCDF4 import Dataset
 
 import cftime
-from utils import read_grid
+from yac.utils import read_grid
 
 class NetCDF_Reader:
     def __init__(self, filename, gridfile = None,

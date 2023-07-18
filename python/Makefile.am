@@ -19,7 +19,7 @@ setup_env = \
 
 .PHONY: python-bindings
 python-bindings: setup.py
-	$(AM_V_GEN)$(setup_env) $(PYTHON) $< `test -z '$(AM_V_GEN)' && echo '-v' || echo '-q'` build_ext --inplace
+	$(AM_V_GEN)$(setup_env) $(PYTHON) $< `test -z '$(AM_V_GEN)' && echo '-v' || echo '-q'` build
 
 pip_install_args = \
   --disable-pip-version-check \

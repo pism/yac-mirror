@@ -51,7 +51,7 @@ import cftime
 import numpy as np
 from mpi4py import MPI
 
-from utils import read_grid
+from yac.utils import read_grid
 
 
 ## todo interpolation (currently only NN supported)
