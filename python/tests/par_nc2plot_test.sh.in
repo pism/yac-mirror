@@ -7,7 +7,6 @@
 BUILDPATH=(@abs_top_builddir@/python/build/lib.*/)
 PYTHONPATH="${BUILDPATH[0]}:$PYTHONPATH"
 export PYTHONPATH;
-PYTHONDONTWRITEBYTECODE=1; export PYTHONDONTWRITEBYTECODE;
 
 cd "@abs_builddir@"
 
