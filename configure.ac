@@ -195,7 +195,7 @@ AM_CONDITIONAL([TEST_PTHREAD], [test x"$yac_have_pthread" = xyes])
 
 dnl Checks for MPI libraries.
 AC_ARG_ENABLE([mpi-checks],
-  [AC_HELP_STRING([--enable-mpi-checks],
+  [AS_HELP_STRING([--enable-mpi-checks],
      [enable configure-time checks of MPI library for known defects ]dnl
 [@<:@default=yes@:>@])], [],
   [enable_mpi_checks=yes])
