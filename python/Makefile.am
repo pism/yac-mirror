@@ -51,6 +51,10 @@ TEST_EXTENSIONS = .sh
 
 EXTRA_DIST = \
         examples/driver.py \
+        examples/netcdf_reader.py \
+        examples/netcdf_writer.py \
+        examples/noisegenerator.py \
+        examples/plotter.py \
         utils/read_ncgrid.py
 
 TESTS = \

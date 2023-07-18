@@ -855,14 +855,6 @@ AC_CONFIG_LINKS([
         tests/icon_grid_R02B00.nc:grids/icon_grid_R02B00.nc
         tests/icon_grid_R02B02.nc:grids/icon_grid_R02B02.nc
         tests/icon_grid_R02B03_G.nc:grids/icon_grid_R02B03_G.nc
-        python/examples/__init__.py:python/examples/__init__.py
-        python/examples/driver.py:python/examples/driver.py
-        python/examples/noisegenerator.py:python/examples/noisegenerator.py
-        python/examples/plotter.py:python/examples/plotter.py
-        python/examples/netcdf_reader.py:python/examples/netcdf_reader.py
-        python/examples/netcdf_writer.py:python/examples/netcdf_writer.py
-        python/utils/__init__.py:python/utils/__init__.py
-        python/utils/grid_utils.py:python/utils/grid_utils.py
 ])
 
 AC_OUTPUT
