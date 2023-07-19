@@ -1,8 +1,12 @@
+This test checks for a defect found in the 4.0-4.0.2 releases of MPICH built
+with the yaksa datatype engine.
 
-Your MPI library does not correctly perform the reduce operations.
+The reduce operations for the fixed width unsigned integers (e.g. uint64_t,
+a.k.a MPI_UINT64_T) are not performed correctly.
 
-It is strongly recommended to switch to a version of MPI that is not affected
-with the issue.
+The bug is tracked here:
 
-Alternatively, you can disable this test with the configure argument
-"--disable-mpi-checks" but this might result into a non-working YAC build.
+<https://github.com/pmodels/mpich/issues/6083>
+
+Additionally, the test checks whether the reduce operations for other types that
+are used in YAC are performed correctly.

@@ -1,8 +1,8 @@
+This test checks for a defect found in the 3.4-3.4.3 releases of MPICH built
+with the yaksa datatype engine.
 
-Your MPI library is unable to handle certain dervied MPI datatypes correctly.
+Derived MPI datatypes with a certain structure are not handled correctly.
 
-It is strongly recommended to switch to a version of MPI that is not affected
-with the issue.
+The bug is tracked here:
 
-Alternatively, you can disable this test with the configure argument
-"--disable-mpi-checks" but this might result into a non-working YAC build.
+<https://github.com/pmodels/mpich/issues/6297>

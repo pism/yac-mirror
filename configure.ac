@@ -338,7 +338,17 @@ AS_VAR_IF([enable_mpi_checks], [yes],
      [config/checksrc], [],
      [ACX_LANG_MPI_CHECK_FAIL_MSG([yac_mpi_error],
         [$acx_prog_mpi_test_file], [config/checkdoc])
-      AC_MSG_FAILURE([$yac_mpi_error])])
+      AC_MSG_FAILURE([
+Your MPI library failed test "$acx_prog_mpi_test_file".
+
+$yac_mpi_error
+
+It is strongly recommended to switch to a version of MPI that is not affected
+with the issue.
+
+Alternatively, you can disable this test with the configure argument
+"--disable-mpi-checks" but this might result into a non-working YAC build.
+])])
    CFLAGS=$yac_save_CFLAGS; LIBS=$yac_save_LIBS],
   [AC_MSG_NOTICE([skipping MPI checks])])
 
