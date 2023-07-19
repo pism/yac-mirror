@@ -1,5 +1,0 @@
-This test checks for a defect found in the 3.4.3 releases of MPICH
-with dataloop.
-
-MPI_Waitall causes a segmentation fault if the associated derived datatype and
-communicator are freed before.
