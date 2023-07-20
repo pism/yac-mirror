@@ -53,6 +53,7 @@
 
 #include "utils.h"
 #include "interpolation.h"
+#include "interpolation_fixed.h"
 #include "yac_mpi.h"
 
 double const YAC_FRAC_MASK_NO_VALUE = 133713371337.0;
@@ -132,12 +133,6 @@ struct t_direct_mf {
   int is_target;
 };
 
-struct t_fixed {
-  double value;
-  size_t * pos;
-  size_t count;
-};
-
 struct interpolation {
 
   // compute target results on source processes
@@ -151,7 +146,7 @@ struct interpolation {
   struct t_direct * direct;
   struct t_direct_mf * direct_mf;
 
-  struct t_fixed * fixed;
+  struct interpolation_type ** fixed;
   size_t fixed_count;
 
   int is_source, is_target;
@@ -392,27 +387,18 @@ struct interpolation * yac_interpolation_new(
   return interp;
 }
 
-static struct t_fixed generate_fixed(
-  double value, size_t count, size_t * pos) {
-
-  struct t_fixed fixed;
-
-  fixed.value = value;
-  fixed.count = count;
-  fixed.pos = xmalloc(count * sizeof(*fixed.pos));
-  memcpy(fixed.pos, pos, count * sizeof(*pos));
-
-  return fixed;
-}
-
 void yac_interpolation_add_fixed(
   struct interpolation * interp, double value, size_t count, size_t * pos) {
 
-  interp->is_target |= (count > 0);
   interp->fixed =
     xrealloc(
       interp->fixed, (interp->fixed_count + 1) * sizeof(*(interp->fixed)));
-  interp->fixed[interp->fixed_count] = generate_fixed(value, count, pos);
+  interp->fixed[interp->fixed_count] =
+    yac_interpolation_fixed_new(
+      interp->collection_size, value, count, pos);
+  interp->is_target |=
+    interp->fixed[interp->fixed_count]->vtable->is_target(
+      interp->fixed[interp->fixed_count]);
   interp->fixed_count++;
 }
 
@@ -1005,10 +991,9 @@ struct interpolation * yac_interpolation_copy(struct interpolation * interp) {
       xmalloc(interp->fixed_count * sizeof(*(interp_copy->fixed)));
     interp_copy->fixed_count = interp->fixed_count;
     for (size_t i = 0; i < interp->fixed_count; ++i) {
-      interp_copy->fixed[i] =
-        generate_fixed(
-          interp->fixed[i].value, interp->fixed[i].count, interp->fixed[i].pos);
-      interp_copy->is_target |= (interp->fixed[i].count > 0);
+      interp_copy->fixed[i] = interp->fixed[i]->vtable->copy(interp->fixed[i]);
+      interp_copy->is_target |=
+        interp->fixed[i]->vtable->is_target(interp->fixed[i]);
     }
   }
 
@@ -1294,15 +1279,9 @@ void yac_interpolation_execute_frac(
       interp->scale_factor, interp->scale_summand);
 
   size_t const fixed_count = interp->fixed_count;
-  for (size_t l = 0; l < collection_size; ++l) {
-    for (size_t i = 0; i < fixed_count; ++i) {
-      size_t count = interp->fixed[i].count;
-      size_t * pos = interp->fixed[i].pos;
-      double value = interp->fixed[i].value;
-      for (size_t j = 0; j < count; ++j)
-        tgt_field[l][pos[j]] = value;
-    }
-  }
+  for (size_t i = 0; i < fixed_count; ++i)
+    interp->fixed[i]->vtable->execute_frac(
+      interp->fixed[i], src_fields, src_frac_masks, tgt_field);
 
   if (interp->direct != NULL)
     yac_interpolation_execute_direct(
@@ -1736,15 +1715,8 @@ void yac_interpolation_execute_get(
       interp->scale_factor, interp->scale_summand);
 
   size_t const fixed_count = interp->fixed_count;
-  for (size_t l = 0; l < collection_size; ++l) {
-    for (size_t i = 0; i < fixed_count; ++i) {
-      size_t count = interp->fixed[i].count;
-      size_t * pos = interp->fixed[i].pos;
-      double value = interp->fixed[i].value;
-      for (size_t j = 0; j < count; ++j)
-        tgt_field[l][pos[j]] = value;
-    }
-  }
+  for (size_t i = 0; i < fixed_count; ++i)
+    interp->fixed[i]->vtable->execute_get(interp->fixed[i], tgt_field);
 
   if ((interp->direct != NULL) && (interp->direct->is_target)) {
 
@@ -1874,9 +1846,9 @@ void yac_interpolation_delete(struct interpolation * interp) {
     free(interp->direct_mf->dummy_recv_buffer);
     free(interp->direct_mf);
   }
-
-  for (size_t i = 0; i < interp->fixed_count; ++i)
-    free(interp->fixed[i].pos);
+  size_t const fixed_count = interp->fixed_count;
+  for (size_t i = 0; i < fixed_count; ++i)
+    interp->fixed[i]->vtable->delete(interp->fixed[i]);
   free(interp->fixed);
   free(interp);
 }

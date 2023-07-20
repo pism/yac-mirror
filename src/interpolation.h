@@ -75,6 +75,27 @@
 extern double const YAC_FRAC_MASK_NO_VALUE;
 extern double const YAC_FRAC_MASK_UNDEF;
 
+struct interpolation_type;
+struct interpolation_type_vtable {
+  int (*is_source)(struct interpolation_type * interp);
+  int (*is_target)(struct interpolation_type * interp);
+  void (*execute)(struct interpolation_type * interp,
+                  double *** src_fields, double ** tgt_field);
+  void (*execute_frac)(struct interpolation_type * interp,
+                       double *** src_fields, double *** src_frac_masks,
+                       double ** tgt_field);
+  void (*execute_put)(struct interpolation_type * interp,
+                      double *** src_fields);
+  void (*execute_put_frac)(struct interpolation_type * interp,
+                           double *** src_fields, double *** src_frac_masks);
+  void (*execute_get)(struct interpolation_type * interp, double ** tgt_field);
+  struct interpolation_type * (*copy)(struct interpolation_type * interp);
+  void (*delete)(struct interpolation_type * interp);
+};
+struct interpolation_type {
+  struct interpolation_type_vtable const * const vtable;
+};
+
 struct interpolation;
 
 struct interpolation * yac_interpolation_new(

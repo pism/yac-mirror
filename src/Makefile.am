@@ -139,6 +139,8 @@ libyac_a_SOURCES = \
         interp_weights.h \
         interpolation.c \
         interpolation.h \
+        interpolation_fixed.c \
+        interpolation_fixed.h \
         intersection.c \
         interval_tree.c \
         interval_tree.h \
