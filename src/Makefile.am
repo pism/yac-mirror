@@ -141,6 +141,8 @@ libyac_a_SOURCES = \
         interpolation.h \
         interpolation_direct.c \
         interpolation_direct.h \
+        interpolation_direct_mf.c \
+        interpolation_direct_mf.h \
         interpolation_fixed.c \
         interpolation_fixed.h \
         intersection.c \

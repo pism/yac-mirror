@@ -142,6 +142,11 @@ void check_put_comm_buffer_state(
 void check_get_comm_buffer_state(
   enum buffer_state state, int is_source,
   char const * buffer_name, char const * routine_name);
+Xt_redist combine_redists(
+  Xt_redist * redists, size_t num_redists, size_t collection_size);
+size_t * get_buffer_sizes(
+  Xt_redist * redists, size_t num_src_fields,
+  size_t (*xt_redist_get_buffer_size)(Xt_redist));
 
 struct interpolation;
 
