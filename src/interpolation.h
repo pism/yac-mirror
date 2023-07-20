@@ -80,21 +80,68 @@ struct interpolation_type_vtable {
   int (*is_source)(struct interpolation_type * interp);
   int (*is_target)(struct interpolation_type * interp);
   void (*execute)(struct interpolation_type * interp,
-                  double *** src_fields, double ** tgt_field);
+                  double *** src_fields, double ** tgt_field,
+                  double scale_factor, double scale_summand);
   void (*execute_frac)(struct interpolation_type * interp,
                        double *** src_fields, double *** src_frac_masks,
-                       double ** tgt_field);
+                       double ** tgt_field, double frac_mask_fallback_value,
+                       double scale_factor, double scale_summand);
   void (*execute_put)(struct interpolation_type * interp,
-                      double *** src_fields);
+                      double *** src_fields, int is_target,
+                      double scale_factor, double scale_summand);
   void (*execute_put_frac)(struct interpolation_type * interp,
-                           double *** src_fields, double *** src_frac_masks);
-  void (*execute_get)(struct interpolation_type * interp, double ** tgt_field);
+                           double *** src_fields, double *** src_frac_masks,
+                           int is_target, double frac_mask_fallback_value,
+                           double scale_factor, double scale_summand);
+  void (*execute_get)(struct interpolation_type * interp, double ** tgt_field,
+                      double frac_mask_fallback_value, double scale_factor,
+                      double scale_summand);
   struct interpolation_type * (*copy)(struct interpolation_type * interp);
   void (*delete)(struct interpolation_type * interp);
 };
 struct interpolation_type {
   struct interpolation_type_vtable const * const vtable;
 };
+
+enum buffer_state {
+  BUFFER_UNUSED, //! contains no data and is currently
+                 //! not being used in any communication
+  BUFFER_WAIT,   //! contains valid data, but is not yet communicated
+  BUFFER_ACTIVE, //! contains valid data, which is being communicated
+};
+
+double ** interpolation_setup_src_buffer(
+  size_t * src_buffer_sizes, size_t num_src_fields, size_t collection_size);
+size_t xt_redist_get_send_buffer_size(Xt_redist redist);
+size_t xt_redist_get_recv_buffer_size(Xt_redist redist);
+void compute_tgt_field_wgt(
+  double const * restrict ** src_fields,
+  double const * restrict ** src_frac_masks,
+  double const * restrict * remote_src_fields,
+  double const * restrict * remote_src_frac_masks,
+  double * restrict * tgt_field,
+  size_t const * restrict tgt_pos,
+  size_t tgt_count, size_t const * restrict num_src_per_tgt,
+  double const * restrict weights,
+  size_t const * restrict src_field_idx,
+  size_t const * restrict src_idx,
+  size_t num_src_fields, size_t collection_size,
+  double frac_mask_fallback_value,
+  double scale_factor, double scale_summand);
+void compute_tgt_field(
+  double const * restrict ** src_fields,
+  double const * restrict ** src_frac_masks,
+  double * restrict * tgt_field,
+  size_t * restrict tgt_buffer_sizes,
+  size_t num_src_fields, size_t collection_size,
+  double frac_mask_fallback_value,
+  double scale_factor, double scale_summand);
+void check_put_comm_buffer_state(
+  enum buffer_state state, char const * buffer_name,
+  char const * routine_name);
+void check_get_comm_buffer_state(
+  enum buffer_state state, int is_source,
+  char const * buffer_name, char const * routine_name);
 
 struct interpolation;
 

@@ -54,18 +54,12 @@
 #include "utils.h"
 #include "interpolation.h"
 #include "interpolation_fixed.h"
+#include "interpolation_direct.h"
 #include "yac_mpi.h"
 
 double const YAC_FRAC_MASK_NO_VALUE = 133713371337.0;
 double const YAC_FRAC_MASK_UNDEF = -133713371337.0;
 #define FRAC_MASK_TOL (1e-12)
-
-enum buffer_state {
-  BUFFER_UNUSED, //! contains no data and is currently
-                 //! not being used in any communication
-  BUFFER_WAIT,   //! contains valid data, but is not yet communicated
-  BUFFER_ACTIVE, //! contains valid data, which is being communicated
-};
 
 struct t_mvp_at_src {
   Xt_redist halo_redist;
@@ -108,18 +102,6 @@ struct t_mvp_at_tgt {
   int is_target;
 };
 
-struct t_direct {
-  Xt_redist redist;
-  Xt_request request_redist;
-  enum buffer_state src_send_buffer_state;
-  size_t src_send_buffer_size;
-  double ** src_send_buffer;
-  double ** src_field_buffer;
-  double ** dummy_recv_buffer;
-  int is_source;
-  int is_target;
-};
-
 struct t_direct_mf {
   Xt_redist redist;
   Xt_request request_redist;
@@ -143,7 +125,7 @@ struct interpolation {
   struct t_mvp_at_tgt * mvp_at_tgt; // with weights
   struct t_mvp_at_tgt * sum_at_tgt;  // without weights (all weights == 1.0)
 
-  struct t_direct * direct;
+  struct interpolation_type * direct;
   struct t_direct_mf * direct_mf;
 
   struct interpolation_type ** fixed;
@@ -160,7 +142,7 @@ struct interpolation {
   double scale_summand;
 };
 
-static void compute_tgt_field_wgt(
+void compute_tgt_field_wgt(
   double const * restrict ** src_fields,
   double const * restrict ** src_frac_masks,
   double const * restrict * remote_src_fields,
@@ -293,7 +275,7 @@ static void compute_tgt_field_wgt(
 #undef COMPUTE_TGT_FIELD_WGT_NOFRAC_
 }
 
-static void compute_tgt_field(
+void compute_tgt_field(
   double const * restrict ** src_fields,
   double const * restrict ** src_frac_masks,
   double * restrict * tgt_field,
@@ -402,7 +384,7 @@ void yac_interpolation_add_fixed(
   interp->fixed_count++;
 }
 
-double ** setup_src_buffer(
+double ** interpolation_setup_src_buffer(
   size_t * src_buffer_sizes, size_t num_src_fields, size_t collection_size) {
 
   size_t src_buffer_size = 0;
@@ -420,31 +402,6 @@ double ** setup_src_buffer(
   return src_buffer;
 }
 
-static struct t_direct * generate_direct(
-  Xt_redist redist, size_t src_send_buffer_size,
-  size_t collection_size, int is_source, int is_target) {
-
-  struct t_direct * direct = xmalloc(1 * sizeof(*direct));
-  direct->redist = (redist == NULL)?NULL:xt_redist_copy(redist);
-  direct->request_redist = XT_REQUEST_NULL;
-  direct->src_send_buffer_state = BUFFER_UNUSED;
-  direct->src_send_buffer_size = src_send_buffer_size;
-  direct->src_send_buffer =
-    setup_src_buffer(&src_send_buffer_size, 1, collection_size);
-  direct->src_field_buffer =
-    xmalloc(collection_size * sizeof(*(direct->src_field_buffer)));
-  direct->dummy_recv_buffer =
-    xmalloc(collection_size * sizeof(*(direct->dummy_recv_buffer)));
-  for (size_t i = 0; i < collection_size; ++i) {
-    direct->src_field_buffer[i] = NULL;
-    direct->dummy_recv_buffer[i] = NULL;
-  }
-  direct->is_source = is_source;
-  direct->is_target = is_target;
-
-  return direct;
-}
-
 static struct t_direct_mf * generate_direct_mf(
   Xt_redist redist, size_t * src_send_buffer_sizes,
   size_t collection_size, size_t num_src_fields,
@@ -459,7 +416,8 @@ static struct t_direct_mf * generate_direct_mf(
   memcpy(direct_mf->src_send_buffer_sizes, src_send_buffer_sizes,
          num_src_fields * sizeof(*(direct_mf->src_send_buffer_sizes)));
   direct_mf->src_send_buffer =
-    setup_src_buffer(src_send_buffer_sizes, num_src_fields, collection_size);
+    interpolation_setup_src_buffer(
+      src_send_buffer_sizes, num_src_fields, collection_size);
   direct_mf->src_field_buffer =
     xmalloc(num_src_fields * collection_size *
             sizeof(*(direct_mf->src_field_buffer)));
@@ -477,7 +435,7 @@ static struct t_direct_mf * generate_direct_mf(
   return direct_mf;
 }
 
-size_t * get_buffer_sizes(
+static size_t * get_buffer_sizes(
   Xt_redist * redists, size_t num_src_fields,
   size_t (*xt_redist_get_buffer_size)(Xt_redist)) {
 
@@ -492,7 +450,7 @@ size_t * get_buffer_sizes(
   return buffer_sizes;
 }
 
-size_t xt_redist_get_buffer_size(
+static size_t xt_redist_get_buffer_size(
   Xt_redist redist, MPI_Datatype(*xt_redist_get_MPI_Datatype)(Xt_redist, int)) {
 
   if (redist == NULL) return 0;
@@ -516,54 +474,26 @@ size_t xt_redist_get_buffer_size(
   return max_size;
 }
 
-static size_t xt_redist_get_send_buffer_size(Xt_redist redist) {
+size_t xt_redist_get_send_buffer_size(Xt_redist redist) {
 
   return xt_redist_get_buffer_size(redist, xt_redist_get_send_MPI_Datatype);
 }
 
-static size_t xt_redist_get_recv_buffer_size(Xt_redist redist) {
+size_t xt_redist_get_recv_buffer_size(Xt_redist redist) {
 
   return xt_redist_get_buffer_size(redist, xt_redist_get_recv_MPI_Datatype);
 }
 
 void yac_interpolation_add_direct(
-  struct interpolation * interp, Xt_redist redist_) {
+  struct interpolation * interp, Xt_redist redist) {
 
-  Xt_redist redist;
-  size_t collection_size = (size_t)(interp->collection_size);
-
-  size_t src_send_buffer_size = xt_redist_get_send_buffer_size(redist_);
-
-  if ((collection_size > 1) && (redist_ != NULL)) {
-
-    Xt_redist * redist_buffer =
-      xmalloc(collection_size  * sizeof(*redist_buffer));
-
-    for (size_t i = 0; i < collection_size; ++i)
-      redist_buffer[i] = redist_;
-    redist =
-      xt_redist_collection_new(
-        redist_buffer, (int)(collection_size), -1,
-        xt_redist_get_MPI_Comm(redist_));
-    free(redist_buffer);
-
-  } else {
-    redist = redist_;
-  }
-
-  int is_source = (redist != NULL) && (xt_redist_get_num_send_msg(redist) > 0);
-  int is_target = (redist != NULL) && (xt_redist_get_num_recv_msg(redist) > 0);
-
+  YAC_ASSERT(
+    interp->direct == NULL,
+    "ERROR(yac_interpolation_add_direct): already set");
   interp->direct =
-    generate_direct(
-      redist, src_send_buffer_size, collection_size, is_source, is_target);
-  interp->is_source |= is_source;
-  interp->is_target |= is_target;
-
-  if (collection_size > 1) {
-
-    if (redist != NULL) xt_redist_delete(redist);
-  }
+    yac_interpolation_direct_new(interp->collection_size, redist);
+  interp->is_source |= interp->direct->vtable->is_source(interp->direct);
+  interp->is_target |= interp->direct->vtable->is_target(interp->direct);
 }
 
 static Xt_redist combine_redists(
@@ -648,14 +578,14 @@ static struct t_mvp_at_src * generate_sum_mvp_at_src(
     mvp_at_src->halo_sizes, halo_sizes,
     num_src_fields * sizeof(*(mvp_at_src->halo_sizes)));
   mvp_at_src->halo_buffers =
-    setup_src_buffer(
+    interpolation_setup_src_buffer(
       halo_sizes, num_src_fields,
       with_frac_mask?2*collection_size:collection_size);
   mvp_at_src->tgt_count = tgt_count;
   size_t result_buffer_size = tgt_count * sizeof(*(mvp_at_src->result_buffer));
   mvp_at_src->result_buffer_state = BUFFER_UNUSED;
   mvp_at_src->result_buffer =
-    setup_src_buffer(&result_buffer_size, 1, collection_size);
+    interpolation_setup_src_buffer(&result_buffer_size, 1, collection_size);
   mvp_at_src->num_src_per_tgt =
     xmalloc(tgt_count * sizeof(*num_src_per_tgt));
   memcpy(mvp_at_src->num_src_per_tgt, num_src_per_tgt,
@@ -746,7 +676,7 @@ static struct t_mvp_at_tgt * generate_sum_mvp_at_tgt(
   mvp_at_tgt->send_src_request = XT_REQUEST_NULL;
   mvp_at_tgt->src_send_buffer_state = BUFFER_UNUSED;
   mvp_at_tgt->src_send_buffer =
-    setup_src_buffer(
+    interpolation_setup_src_buffer(
       src_send_buffer_sizes, num_src_fields,
       with_frac_mask?2*collection_size:collection_size);
   mvp_at_tgt->src_fields =
@@ -763,7 +693,7 @@ static struct t_mvp_at_tgt * generate_sum_mvp_at_tgt(
     mvp_at_tgt->src_frac_masks = NULL;
   }
   mvp_at_tgt->src_recv_buffer =
-    setup_src_buffer(
+    interpolation_setup_src_buffer(
       src_recv_buffer_sizes, num_src_fields,
       with_frac_mask?2*collection_size:collection_size);
   mvp_at_tgt->src_send_buffer_sizes =
@@ -999,12 +929,9 @@ struct interpolation * yac_interpolation_copy(struct interpolation * interp) {
 
   if (interp->direct != NULL) {
     interp_copy->direct =
-      generate_direct(
-        interp->direct->redist, interp->direct->src_send_buffer_size,
-        interp->collection_size,
-        interp->direct->is_source, interp->direct->is_target);
-    interp_copy->is_source |= interp->direct->is_source;
-    interp_copy->is_target |= interp->direct->is_target;
+      interp->direct->vtable->copy(interp->direct);
+    interp_copy->is_source |= interp->direct->vtable->is_source(interp->direct);
+    interp_copy->is_target |= interp->direct->vtable->is_target(interp->direct);
   }
 
   if (interp->direct_mf != NULL) {
@@ -1117,64 +1044,6 @@ static void yac_interpolation_execute_mvp_at_tgt(
     scale_factor, scale_summand);
 }
 
-static void yac_interpolation_execute_direct(
-  struct t_direct * direct, double *** src_fields,
-  double *** src_frac_masks, double ** tgt_field,
-  size_t collection_size, double frac_mask_fallback_value,
-  double scale_factor, double scale_summand) {
-
-  double ** src_send_buffer;
-  if (direct->is_source) {
-
-    if ((frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) ||
-        (scale_factor != 1.0) || (scale_summand != 0.0)) {
-
-      if (direct->redist != NULL) {
-
-        YAC_ASSERT(
-          direct->src_send_buffer_state != BUFFER_WAIT,
-          "ERROR(yac_interpolation_execute_direct): "
-          "source field buffer has not yet been communicated to target")
-
-        // wait until previous put is completed
-        if (direct->src_send_buffer_state == BUFFER_ACTIVE) {
-          xt_request_wait(&(direct->request_redist));
-          direct->src_send_buffer_state = BUFFER_UNUSED;
-        }
-      }
-
-      src_send_buffer = direct->src_send_buffer;
-
-      compute_tgt_field(
-        (double const * restrict **)src_fields,
-        (double const * restrict **)src_frac_masks, src_send_buffer,
-        &(direct->src_send_buffer_size), 1,
-        collection_size, frac_mask_fallback_value,
-        scale_factor, scale_summand);
-
-    } else {
-
-      src_send_buffer = direct->src_field_buffer;
-      for (size_t i = 0; i < collection_size; ++i)
-        src_send_buffer[i] = src_fields[i][0];
-
-    }
-  } else {
-    src_send_buffer = direct->dummy_recv_buffer;
-  }
-
-  double ** dummy_recv_buffer = direct->dummy_recv_buffer;
-  if (direct->is_target)
-    for (size_t i = 0; i < collection_size; ++i)
-      dummy_recv_buffer[i] = tgt_field[i];
-
-  // send source points to the target processes
-  if (direct->is_source || direct->is_target)
-    xt_redist_s_exchange(
-      direct->redist, collection_size,
-      (const void **)src_send_buffer, (void **)dummy_recv_buffer);
-}
-
 static void yac_interpolation_execute_direct_mf(
   struct t_direct_mf * direct_mf, double *** src_fields,
   double *** src_frac_masks, double ** tgt_field,
@@ -1281,13 +1150,15 @@ void yac_interpolation_execute_frac(
   size_t const fixed_count = interp->fixed_count;
   for (size_t i = 0; i < fixed_count; ++i)
     interp->fixed[i]->vtable->execute_frac(
-      interp->fixed[i], src_fields, src_frac_masks, tgt_field);
+      interp->fixed[i], src_fields, src_frac_masks, tgt_field,
+      frac_mask_fallback_value, interp->scale_factor,
+      interp->scale_summand);
 
   if (interp->direct != NULL)
-    yac_interpolation_execute_direct(
+    interp->direct->vtable->execute_frac(
       interp->direct, src_fields, src_frac_masks, tgt_field,
-      collection_size, frac_mask_fallback_value,
-      interp->scale_factor, interp->scale_summand);
+      frac_mask_fallback_value, interp->scale_factor,
+      interp->scale_summand);
 
   if (interp->direct_mf != NULL)
     yac_interpolation_execute_direct_mf(
@@ -1313,7 +1184,7 @@ void yac_interpolation_execute(
   yac_interpolation_execute_frac(interp, src_fields, NULL, tgt_field);
 }
 
-static void inline check_put_comm_buffer_state(
+void check_put_comm_buffer_state(
   enum buffer_state state, char const * buffer_name,
   char const * routine_name) {
 
@@ -1444,51 +1315,6 @@ static void yac_interpolation_execute_put_mvp_at_tgt(
   }
 }
 
-static void yac_interpolation_execute_put_direct(
-  struct t_direct * direct, double *** src_fields,
-  double *** src_frac_masks, size_t collection_size, int is_target,
-  double frac_mask_fallback_value, double scale_factor,
-  double scale_summand) {
-
-  if (direct->is_source) {
-
-    if (direct->redist != NULL) {
-
-      check_put_comm_buffer_state(
-        direct->src_send_buffer_state,
-        "source field", "yac_interpolation_execute_put_direct");
-
-      // wait until previous put is completed
-      if (direct->src_send_buffer_state == BUFFER_ACTIVE) {
-        xt_request_wait(&(direct->request_redist));
-        direct->src_send_buffer_state = BUFFER_UNUSED;
-      }
-
-      double ** src_send_buffer = direct->src_send_buffer;
-
-      compute_tgt_field(
-        (double const * restrict **)src_fields,
-        (double const * restrict **)src_frac_masks, src_send_buffer,
-        &(direct->src_send_buffer_size), 1,
-        collection_size, frac_mask_fallback_value,
-        scale_factor, scale_summand);
-
-      // if the local process is only source and not a target
-      if (!is_target) {
-
-        xt_redist_a_exchange(
-          direct->redist, collection_size,
-          (const void **)src_send_buffer,
-          (void **)direct->dummy_recv_buffer,
-          &(direct->request_redist));
-        direct->src_send_buffer_state = BUFFER_ACTIVE;
-      } else {
-        direct->src_send_buffer_state = BUFFER_WAIT;
-      }
-    }
-  }
-}
-
 static void yac_interpolation_execute_put_direct_mf(
   struct t_direct_mf * direct_mf, double *** src_fields,
   double *** src_frac_masks, size_t collection_size, int is_target,
@@ -1576,8 +1402,8 @@ void yac_interpolation_execute_put_frac(
       interp->is_target, interp->frac_mask_fallback_value);
 
   if (interp->direct != NULL)
-    yac_interpolation_execute_put_direct(
-      interp->direct, src_fields, src_frac_masks, collection_size,
+    interp->direct->vtable->execute_put_frac(
+      interp->direct, src_fields, src_frac_masks,
       interp->is_target, interp->frac_mask_fallback_value,
       interp->scale_factor, interp->scale_summand);
 
@@ -1603,7 +1429,7 @@ void yac_interpolation_execute_put(
   yac_interpolation_execute_put_frac(interp, src_fields, NULL);
 }
 
-static void inline check_get_comm_buffer_state(
+void check_get_comm_buffer_state(
   enum buffer_state state, int is_source,
   char const * buffer_name, char const * routine_name) {
 
@@ -1716,22 +1542,14 @@ void yac_interpolation_execute_get(
 
   size_t const fixed_count = interp->fixed_count;
   for (size_t i = 0; i < fixed_count; ++i)
-    interp->fixed[i]->vtable->execute_get(interp->fixed[i], tgt_field);
+    interp->fixed[i]->vtable->execute_get(
+      interp->fixed[i], tgt_field, interp->frac_mask_fallback_value,
+      interp->scale_factor, interp->scale_summand);
 
-  if ((interp->direct != NULL) && (interp->direct->is_target)) {
-
-    check_get_comm_buffer_state(
-      interp->direct->src_send_buffer_state, interp->direct->is_source,
-      "source field", "yac_interpolation_execute_get/direct");
-
-    // redistribute source data
-    xt_redist_a_exchange(
-      interp->direct->redist, collection_size,
-      (const void **)(interp->direct->src_send_buffer),
-      (void **)tgt_field, &(interp->direct->request_redist));
-    xt_request_wait(&(interp->direct->request_redist));
-    interp->direct->src_send_buffer_state = BUFFER_UNUSED;
-  }
+  if (interp->direct != NULL)
+    interp->direct->vtable->execute_get(
+      interp->direct, tgt_field, interp->frac_mask_fallback_value,
+      interp->scale_factor, interp->scale_summand);
 
   if ((interp->direct_mf != NULL) && (interp->direct_mf->is_target)) {
 
@@ -1822,17 +1640,8 @@ void yac_interpolation_delete(struct interpolation * interp) {
   mvp_at_tgt_delete(interp->mvp_at_tgt);
   mvp_at_tgt_delete(interp->sum_at_tgt);
 
-  if (interp->direct != NULL) {
-
-    if (interp->direct->redist != NULL)
-      xt_redist_delete(interp->direct->redist);
-    xt_request_wait(&(interp->direct->request_redist));
-    free(interp->direct->src_send_buffer[0]);
-    free(interp->direct->src_send_buffer);
-    free(interp->direct->src_field_buffer);
-    free(interp->direct->dummy_recv_buffer);
-    free(interp->direct);
-  }
+  if (interp->direct)
+    interp->direct->vtable->delete(interp->direct);
 
   if (interp->direct_mf != NULL) {
 
