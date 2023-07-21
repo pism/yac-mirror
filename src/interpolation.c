@@ -66,19 +66,8 @@ double const YAC_FRAC_MASK_UNDEF = -133713371337.0;
 
 struct interpolation {
 
-  // compute target results on source processes
-  struct interpolation_type * mvp_at_src; // with weights
-  struct interpolation_type * sum_at_src; // without weights (all weights == 1.0)
-
-  // compute target results on target processes
-  struct interpolation_type * mvp_at_tgt; // with weights
-  struct interpolation_type * sum_at_tgt; // without weights (all weights == 1.0)
-
-  struct interpolation_type * direct;
-  struct interpolation_type * direct_mf;
-
-  struct interpolation_type ** fixed;
-  size_t fixed_count;
+  struct interpolation_type ** interps;
+  size_t interp_count;
 
   int is_source, is_target;
   size_t collection_size;
@@ -280,59 +269,6 @@ void compute_tgt_field(
 #undef NO_SCALING
 #undef COMPUTE_FIELD
 
-struct interpolation * yac_interpolation_new(
-  size_t collection_size, double frac_mask_fallback_value,
-  double scale_factor, double scale_summand) {
-
-  struct interpolation * interp = xmalloc(1 * sizeof(*interp));
-
-  interp->mvp_at_src = NULL;
-  interp->sum_at_src = NULL;
-  interp->mvp_at_tgt = NULL;
-  interp->sum_at_tgt = NULL;
-  interp->direct = NULL;
-  interp->direct_mf = NULL;
-  interp->fixed = NULL;
-  interp->fixed_count = 0;
-
-  interp->is_source = 0;
-  interp->is_target = 0;
-  interp->collection_size = collection_size;
-
-  interp->ref_count = 1;
-
-  interp->frac_mask_fallback_value = frac_mask_fallback_value;
-
-  YAC_ASSERT_F(
-    isnormal(scale_factor),
-    "ERROR(yac_interpolation_new): \"%lf\" is not a valid scaling factor",
-    scale_factor);
-  YAC_ASSERT_F(
-    (scale_summand == 0.0) || isnormal(scale_summand),
-    "ERROR(yac_interpolation_new): \"%lf\" is not a valid scaling summand",
-    scale_summand);
-
-  interp->scale_factor = scale_factor;
-  interp->scale_summand = scale_summand;
-
-  return interp;
-}
-
-void yac_interpolation_add_fixed(
-  struct interpolation * interp, double value, size_t count, size_t * pos) {
-
-  interp->fixed =
-    xrealloc(
-      interp->fixed, (interp->fixed_count + 1) * sizeof(*(interp->fixed)));
-  interp->fixed[interp->fixed_count] =
-    yac_interpolation_fixed_new(
-      interp->collection_size, value, count, pos);
-  interp->is_target |=
-    interp->fixed[interp->fixed_count]->vtable->is_target(
-      interp->fixed[interp->fixed_count]);
-  interp->fixed_count++;
-}
-
 double ** interpolation_setup_src_buffer(
   size_t * src_buffer_sizes, size_t num_src_fields, size_t collection_size) {
 
@@ -400,18 +336,6 @@ size_t xt_redist_get_recv_buffer_size(Xt_redist redist) {
   return xt_redist_get_buffer_size(redist, xt_redist_get_recv_MPI_Datatype);
 }
 
-void yac_interpolation_add_direct(
-  struct interpolation * interp, Xt_redist redist) {
-
-  YAC_ASSERT(
-    interp->direct == NULL,
-    "ERROR(yac_interpolation_add_direct): already set");
-  interp->direct =
-    yac_interpolation_direct_new(interp->collection_size, redist);
-  interp->is_source |= interp->direct->vtable->is_source(interp->direct);
-  interp->is_target |= interp->direct->vtable->is_target(interp->direct);
-}
-
 Xt_redist combine_redists(
   Xt_redist * redists, size_t num_redists, size_t collection_size) {
 
@@ -449,271 +373,6 @@ Xt_redist combine_redists(
   }
 }
 
-void yac_interpolation_add_direct_mf(
-  struct interpolation * interp, Xt_redist * redists, size_t num_src_fields) {
-
-  YAC_ASSERT(
-    interp->direct_mf == NULL,
-    "ERROR(yac_interpolation_add_direct_mf): already set");
-  interp->direct_mf =
-    yac_interpolation_direct_mf_new(
-      interp->collection_size, redists, num_src_fields);
-  interp->is_source |= interp->direct_mf->vtable->is_source(interp->direct_mf);
-  interp->is_target |= interp->direct_mf->vtable->is_target(interp->direct_mf);
-}
-
-static void yac_interpolation_add_weight_sum_mvp_at_src_(
-  struct interpolation * interp, Xt_redist * halo_redists,
-  size_t tgt_count, size_t * num_src_per_tgt, double * weights,
-  size_t * src_field_idx, size_t * src_idx,
-  size_t num_src_fields, Xt_redist result_redist) {
-
-  struct interpolation_type * sum_mvp_at_src =
-    yac_interpolation_sum_mvp_at_src_new(
-      interp->collection_size, halo_redists, tgt_count, num_src_per_tgt, weights,
-      src_field_idx, src_idx, num_src_fields, result_redist,
-      interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE);
-
-  if (weights != NULL) {
-    YAC_ASSERT(
-      interp->mvp_at_src == NULL,
-      "ERROR(yac_interpolation_add_weight_sum_mvp_at_src_): "
-      "mvp_at_src already set");
-    interp->mvp_at_src = sum_mvp_at_src;
-  } else {
-    YAC_ASSERT(
-      interp->sum_at_src == NULL,
-      "ERROR(yac_interpolation_add_weight_sum_mvp_at_src_): "
-      "sum_at_src already set");
-    interp->sum_at_src = sum_mvp_at_src;
-  }
-
-  interp->is_source |= sum_mvp_at_src->vtable->is_source(sum_mvp_at_src);
-  interp->is_target |= sum_mvp_at_src->vtable->is_target(sum_mvp_at_src);
-}
-
-static void yac_interpolation_add_weight_sum_mvp_at_tgt_(
-  struct interpolation * interp, Xt_redist * src_redists, size_t * tgt_pos,
-  size_t tgt_count, size_t * num_src_per_tgt, double * weights,
-  size_t * src_field_idx, size_t * src_idx, size_t num_src_fields) {
-
-  struct interpolation_type * sum_mvp_at_tgt =
-    yac_interpolation_sum_mvp_at_tgt_new(
-      interp->collection_size, src_redists, tgt_pos, tgt_count, num_src_per_tgt,
-      weights, src_field_idx, src_idx, num_src_fields,
-      interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE);
-
-  if (weights != NULL) {
-    YAC_ASSERT(
-      interp->mvp_at_tgt == NULL,
-      "ERROR(yac_interpolation_add_weight_sum_mvp_at_tgt_): "
-      "mvp_at_tgt already set");
-    interp->mvp_at_tgt = sum_mvp_at_tgt;
-  } else {
-    YAC_ASSERT(
-      interp->sum_at_tgt == NULL,
-      "ERROR(yac_interpolation_add_weight_sum_mvp_at_tgt_): "
-      "sum_at_tgt already set");
-    interp->sum_at_tgt = sum_mvp_at_tgt;
-  }
-  interp->is_source |= sum_mvp_at_tgt->vtable->is_source(sum_mvp_at_tgt);
-  interp->is_target |= sum_mvp_at_tgt->vtable->is_target(sum_mvp_at_tgt);
-}
-
-void yac_interpolation_add_sum_at_src(
-  struct interpolation * interp, Xt_redist * halo_redists,
-  size_t tgt_count, size_t * num_src_per_tgt,
-  size_t * src_field_idx, size_t * src_idx,
-  size_t num_src_fields, Xt_redist result_redist) {
-
-  yac_interpolation_add_weight_sum_mvp_at_src_(
-    interp, halo_redists, tgt_count, num_src_per_tgt, NULL, src_field_idx,
-    src_idx, num_src_fields, result_redist);
-}
-
-void yac_interpolation_add_sum_at_tgt(
-  struct interpolation * interp, Xt_redist * src_redists,
-  size_t * tgt_pos, size_t tgt_count, size_t * num_src_per_tgt,
-  size_t * src_field_idx, size_t * src_idx,
-  size_t num_src_fields) {
-
-  yac_interpolation_add_weight_sum_mvp_at_tgt_(
-    interp, src_redists, tgt_pos, tgt_count, num_src_per_tgt, NULL,
-    src_field_idx, src_idx, num_src_fields);
-}
-
-void yac_interpolation_add_weight_sum_mvp_at_src(
-  struct interpolation * interp, Xt_redist * halo_redists,
-  size_t tgt_count, size_t * num_src_per_tgt, double * weights,
-  size_t * src_field_idx, size_t * src_idx,
-  size_t num_src_fields, Xt_redist result_redist) {
-
-  yac_interpolation_add_weight_sum_mvp_at_src_(
-    interp, halo_redists, tgt_count, num_src_per_tgt, weights, src_field_idx,
-    src_idx, num_src_fields, result_redist);
-};
-
-void yac_interpolation_add_weight_sum_mvp_at_tgt(
-  struct interpolation * interp, Xt_redist * src_redists, size_t * tgt_pos,
-  size_t tgt_count, size_t * num_src_per_tgt, double * weights,
-  size_t * src_field_idx, size_t * src_idx,
-  size_t num_src_fields) {
-
-  yac_interpolation_add_weight_sum_mvp_at_tgt_(
-    interp, src_redists, tgt_pos, tgt_count, num_src_per_tgt, weights,
-    src_field_idx, src_idx, num_src_fields);
-}
-
-struct interpolation * yac_interpolation_copy(struct interpolation * interp) {
-
-  struct interpolation * interp_copy =
-    yac_interpolation_new(
-      interp->collection_size, interp->frac_mask_fallback_value,
-      interp->scale_factor, interp->scale_summand);
-
-  if (interp->mvp_at_src != NULL) {
-    interp_copy->mvp_at_src =
-      interp->mvp_at_src->vtable->copy(interp->mvp_at_src);
-    interp_copy->is_source |=
-      interp->mvp_at_src->vtable->is_source(interp->mvp_at_src);
-    interp_copy->is_target |=
-      interp->mvp_at_src->vtable->is_target(interp->mvp_at_src);
-  }
-
-  if (interp->mvp_at_tgt != NULL) {
-    interp_copy->mvp_at_tgt =
-      interp->mvp_at_tgt->vtable->copy(interp->mvp_at_tgt);
-    interp_copy->is_source |=
-      interp->mvp_at_tgt->vtable->is_source(interp->mvp_at_tgt);
-    interp_copy->is_target |=
-      interp->mvp_at_tgt->vtable->is_target(interp->mvp_at_tgt);
-  }
-
-  if (interp->sum_at_src != NULL) {
-    interp_copy->sum_at_src =
-      interp->sum_at_src->vtable->copy(interp->sum_at_src);
-    interp_copy->is_source |=
-      interp->sum_at_src->vtable->is_source(interp->sum_at_src);
-    interp_copy->is_target |=
-      interp->sum_at_src->vtable->is_target(interp->sum_at_src);
-  }
-
-  if (interp->sum_at_tgt != NULL) {
-    interp_copy->sum_at_tgt =
-      interp->sum_at_tgt->vtable->copy(interp->sum_at_tgt);
-    interp_copy->is_source |=
-      interp->sum_at_tgt->vtable->is_source(interp->sum_at_tgt);
-    interp_copy->is_target |=
-      interp->sum_at_tgt->vtable->is_target(interp->sum_at_tgt);
-  }
-
-  if (interp->fixed != NULL) {
-    interp_copy->fixed =
-      xmalloc(interp->fixed_count * sizeof(*(interp_copy->fixed)));
-    interp_copy->fixed_count = interp->fixed_count;
-    for (size_t i = 0; i < interp->fixed_count; ++i) {
-      interp_copy->fixed[i] = interp->fixed[i]->vtable->copy(interp->fixed[i]);
-      interp_copy->is_target |=
-        interp->fixed[i]->vtable->is_target(interp->fixed[i]);
-    }
-  }
-
-  if (interp->direct != NULL) {
-    interp_copy->direct =
-      interp->direct->vtable->copy(interp->direct);
-    interp_copy->is_source |= interp->direct->vtable->is_source(interp->direct);
-    interp_copy->is_target |= interp->direct->vtable->is_target(interp->direct);
-  }
-
-  if (interp->direct_mf != NULL) {
-    interp_copy->direct_mf =
-      interp->direct_mf->vtable->copy(interp->direct_mf);
-    interp_copy->is_source |=
-      interp->direct_mf->vtable->is_source(interp->direct_mf);
-    interp_copy->is_target |=
-      interp->direct_mf->vtable->is_target(interp->direct_mf);
-  }
-
-  return interp_copy;
-}
-
-// src_fields dimensions [collection_idx]
-//                       [field index]
-//                       [local_idx]
-// tgt_field dimensions [collection_idx]
-//                      [local_idx]
-void yac_interpolation_execute_frac(
-  struct interpolation * interp, double *** src_fields,
-  double *** src_frac_masks, double ** tgt_field) {
-
-  YAC_ASSERT(
-    (interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) ||
-    (src_frac_masks == NULL),
-    "ERROR(yac_interpolation_execute_frac): "
-    "interpolation was not built for dynamic fractional masking, "
-    "use yac_interpolation_execute instead");
-
-  if (interp->mvp_at_src != NULL)
-    interp->mvp_at_src->vtable->execute_frac(
-      interp->mvp_at_src, src_fields, src_frac_masks, tgt_field,
-      interp->frac_mask_fallback_value, interp->scale_factor,
-      interp->scale_summand);
-
-  if (interp->mvp_at_tgt != NULL)
-    interp->mvp_at_tgt->vtable->execute_frac(
-      interp->mvp_at_tgt, src_fields, src_frac_masks, tgt_field,
-      interp->frac_mask_fallback_value, interp->scale_factor,
-      interp->scale_summand);
-
-  if (interp->sum_at_src != NULL)
-    interp->sum_at_src->vtable->execute_frac(
-      interp->sum_at_src, src_fields, src_frac_masks, tgt_field,
-      interp->frac_mask_fallback_value, interp->scale_factor,
-      interp->scale_summand);
-
-  if (interp->sum_at_tgt != NULL)
-    interp->sum_at_tgt->vtable->execute_frac(
-      interp->sum_at_tgt, src_fields, src_frac_masks, tgt_field,
-      interp->frac_mask_fallback_value, interp->scale_factor,
-      interp->scale_summand);
-
-  size_t const fixed_count = interp->fixed_count;
-  for (size_t i = 0; i < fixed_count; ++i)
-    interp->fixed[i]->vtable->execute_frac(
-      interp->fixed[i], src_fields, src_frac_masks, tgt_field,
-      interp->frac_mask_fallback_value, interp->scale_factor,
-      interp->scale_summand);
-
-  if (interp->direct != NULL)
-    interp->direct->vtable->execute_frac(
-      interp->direct, src_fields, src_frac_masks, tgt_field,
-      interp->frac_mask_fallback_value, interp->scale_factor,
-      interp->scale_summand);
-
-  if (interp->direct_mf != NULL)
-    interp->direct_mf->vtable->execute_frac(
-      interp->direct_mf, src_fields, src_frac_masks, tgt_field,
-      interp->frac_mask_fallback_value, interp->scale_factor,
-      interp->scale_summand);
-}
-
-// src_fields dimensions [collection_idx]
-//                       [field index]
-//                       [local_idx]
-// tgt_field dimensions [collection_idx]
-//                      [local_idx]
-void yac_interpolation_execute(
-  struct interpolation * interp, double *** src_fields, double ** tgt_field) {
-
-  YAC_ASSERT(
-    interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE,
-    "ERROR(yac_interpolation_execute): "
-    "interpolation was built for dynamic fractional masking, "
-    "use yac_interpolation_execute_frac instead");
-
-  yac_interpolation_execute_frac(interp, src_fields, NULL, tgt_field);
-}
-
 void check_put_comm_buffer_state(
   enum buffer_state state, char const * buffer_name,
   char const * routine_name) {
@@ -725,74 +384,6 @@ void check_put_comm_buffer_state(
     state != BUFFER_WAIT,
     "ERROR(%s): %s buffer has not yet been communicated to target",
     routine_name, buffer_name)
-}
-
-// src_fields dimensions [collection_idx]
-//                       [field index]
-//                       [local_idx]
-void yac_interpolation_execute_put_frac(
-  struct interpolation * interp, double *** src_fields,
-  double *** src_frac_masks) {
-
-  YAC_ASSERT(
-    (interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) ||
-    (src_frac_masks == NULL),
-    "ERROR(yac_interpolation_execute_put_frac): "
-    "interpolation was built for dynamic fractional masking, "
-    "use yac_interpolation_execute_put instead");
-
-  if (!interp->is_source) return;
-
-  if (interp->mvp_at_src != NULL)
-    interp->mvp_at_src->vtable->execute_put_frac(
-      interp->mvp_at_src, src_fields, src_frac_masks,
-      interp->is_target, interp->frac_mask_fallback_value,
-      interp->scale_factor, interp->scale_summand);
-
-  if (interp->mvp_at_tgt != NULL)
-    interp->mvp_at_tgt->vtable->execute_put_frac(
-      interp->mvp_at_tgt, src_fields, src_frac_masks,
-      interp->is_target, interp->frac_mask_fallback_value,
-      interp->scale_factor, interp->scale_summand);
-
-  if (interp->sum_at_src != NULL)
-    interp->sum_at_src->vtable->execute_put_frac(
-      interp->sum_at_src, src_fields, src_frac_masks,
-      interp->is_target, interp->frac_mask_fallback_value,
-      interp->scale_factor, interp->scale_summand);
-
-  if (interp->sum_at_tgt != NULL)
-    interp->sum_at_tgt->vtable->execute_put_frac(
-      interp->sum_at_tgt, src_fields, src_frac_masks,
-      interp->is_target, interp->frac_mask_fallback_value,
-      interp->scale_factor, interp->scale_summand);
-
-  if (interp->direct != NULL)
-    interp->direct->vtable->execute_put_frac(
-      interp->direct, src_fields, src_frac_masks,
-      interp->is_target, interp->frac_mask_fallback_value,
-      interp->scale_factor, interp->scale_summand);
-
-  if (interp->direct_mf != NULL)
-    interp->direct_mf->vtable->execute_put_frac(
-      interp->direct_mf, src_fields, src_frac_masks,
-      interp->is_target, interp->frac_mask_fallback_value,
-      interp->scale_factor, interp->scale_summand);
-}
-
-// src_fields dimensions [collection_idx]
-//                       [field index]
-//                       [local_idx]
-void yac_interpolation_execute_put(
-  struct interpolation * interp, double *** src_fields) {
-
-  YAC_ASSERT(
-    interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE,
-    "ERROR(yac_interpolation_execute_put): "
-    "interpolation was built for dynamic fractional masking, "
-    "use yac_interpolation_execute_put_frac instead");
-
-  yac_interpolation_execute_put_frac(interp, src_fields, NULL);
 }
 
 void check_get_comm_buffer_state(
@@ -821,6 +412,233 @@ void check_get_comm_buffer_state(
     routine_name, buffer_name)
 }
 
+struct interpolation * yac_interpolation_new(
+  size_t collection_size, double frac_mask_fallback_value,
+  double scale_factor, double scale_summand) {
+
+  struct interpolation * interp = xmalloc(1 * sizeof(*interp));
+
+  interp->interps = NULL;
+  interp->interp_count = 0;
+
+  interp->is_source = 0;
+  interp->is_target = 0;
+  interp->collection_size = collection_size;
+
+  interp->ref_count = 1;
+
+  interp->frac_mask_fallback_value = frac_mask_fallback_value;
+
+  YAC_ASSERT_F(
+    isnormal(scale_factor),
+    "ERROR(yac_interpolation_new): \"%lf\" is not a valid scaling factor",
+    scale_factor);
+  YAC_ASSERT_F(
+    (scale_summand == 0.0) || isnormal(scale_summand),
+    "ERROR(yac_interpolation_new): \"%lf\" is not a valid scaling summand",
+    scale_summand);
+
+  interp->scale_factor = scale_factor;
+  interp->scale_summand = scale_summand;
+
+  return interp;
+}
+
+static void yac_interpolation_add(
+  struct interpolation * interp, struct interpolation_type * interp_type) {
+
+  if (interp_type == NULL) return;
+
+  interp->interps =
+    xrealloc(
+      interp->interps,
+      (interp->interp_count + 1) * sizeof(*(interp->interps)));
+  interp->interps[interp->interp_count] = interp_type;
+  interp->interp_count++;
+
+  interp->is_source |= interp_type->vtable->is_source(interp_type);
+  interp->is_target |= interp_type->vtable->is_target(interp_type);
+}
+
+void yac_interpolation_add_fixed(
+  struct interpolation * interp, double value, size_t count, size_t * pos) {
+
+  yac_interpolation_add(
+    interp,
+    yac_interpolation_fixed_new(interp->collection_size, value, count, pos));
+}
+
+void yac_interpolation_add_direct(
+  struct interpolation * interp, Xt_redist redist) {
+
+  yac_interpolation_add(
+    interp, yac_interpolation_direct_new(interp->collection_size, redist));
+}
+
+void yac_interpolation_add_direct_mf(
+  struct interpolation * interp, Xt_redist * redists, size_t num_src_fields) {
+
+  yac_interpolation_add(
+    interp,
+    yac_interpolation_direct_mf_new(
+      interp->collection_size, redists, num_src_fields));
+}
+
+void yac_interpolation_add_sum_at_src(
+  struct interpolation * interp, Xt_redist * halo_redists,
+  size_t tgt_count, size_t * num_src_per_tgt,
+  size_t * src_field_idx, size_t * src_idx,
+  size_t num_src_fields, Xt_redist result_redist) {
+
+  yac_interpolation_add(
+    interp,
+    yac_interpolation_sum_mvp_at_src_new(
+      interp->collection_size, halo_redists, tgt_count, num_src_per_tgt, NULL,
+      src_field_idx, src_idx, num_src_fields, result_redist,
+      interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE));
+}
+
+void yac_interpolation_add_sum_at_tgt(
+  struct interpolation * interp, Xt_redist * src_redists,
+  size_t * tgt_pos, size_t tgt_count, size_t * num_src_per_tgt,
+  size_t * src_field_idx, size_t * src_idx,
+  size_t num_src_fields) {
+
+  yac_interpolation_add(
+    interp,
+    yac_interpolation_sum_mvp_at_tgt_new(
+      interp->collection_size, src_redists, tgt_pos, tgt_count, num_src_per_tgt,
+      NULL, src_field_idx, src_idx, num_src_fields,
+      interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE));
+}
+
+void yac_interpolation_add_weight_sum_mvp_at_src(
+  struct interpolation * interp, Xt_redist * halo_redists,
+  size_t tgt_count, size_t * num_src_per_tgt, double * weights,
+  size_t * src_field_idx, size_t * src_idx,
+  size_t num_src_fields, Xt_redist result_redist) {
+
+  yac_interpolation_add(
+    interp,
+    yac_interpolation_sum_mvp_at_src_new(
+      interp->collection_size, halo_redists, tgt_count, num_src_per_tgt,
+      weights, src_field_idx, src_idx, num_src_fields, result_redist,
+      interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE));
+};
+
+void yac_interpolation_add_weight_sum_mvp_at_tgt(
+  struct interpolation * interp, Xt_redist * src_redists, size_t * tgt_pos,
+  size_t tgt_count, size_t * num_src_per_tgt, double * weights,
+  size_t * src_field_idx, size_t * src_idx,
+  size_t num_src_fields) {
+
+  yac_interpolation_add(
+    interp,
+    yac_interpolation_sum_mvp_at_tgt_new(
+      interp->collection_size, src_redists, tgt_pos, tgt_count, num_src_per_tgt,
+      weights, src_field_idx, src_idx, num_src_fields,
+      interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE));
+}
+
+struct interpolation * yac_interpolation_copy(struct interpolation * interp) {
+
+  struct interpolation * interp_copy =
+    yac_interpolation_new(
+      interp->collection_size, interp->frac_mask_fallback_value,
+      interp->scale_factor, interp->scale_summand);
+
+  interp_copy->interps =
+    xmalloc(interp->interp_count * sizeof(*interp_copy->interps));
+  interp_copy->interp_count = interp->interp_count;
+
+  for (size_t i = 0; i < interp->interp_count; ++i)
+    interp_copy->interps[i] =
+      interp->interps[i]->vtable->copy(interp->interps[i]);
+
+  interp_copy->is_source = interp->is_source;
+  interp_copy->is_target = interp->is_target;
+
+  return interp_copy;
+}
+
+// src_fields dimensions [collection_idx]
+//                       [field index]
+//                       [local_idx]
+// tgt_field dimensions [collection_idx]
+//                      [local_idx]
+void yac_interpolation_execute_frac(
+  struct interpolation * interp, double *** src_fields,
+  double *** src_frac_masks, double ** tgt_field) {
+
+  YAC_ASSERT(
+    (interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) ||
+    (src_frac_masks == NULL),
+    "ERROR(yac_interpolation_execute_frac): "
+    "interpolation was not built for dynamic fractional masking, "
+    "use yac_interpolation_execute instead");
+
+  for (int i = 0; i < interp->interp_count; ++i)
+    interp->interps[i]->vtable->execute_frac(
+      interp->interps[i], src_fields, src_frac_masks, tgt_field,
+      interp->frac_mask_fallback_value, interp->scale_factor,
+      interp->scale_summand);
+}
+
+// src_fields dimensions [collection_idx]
+//                       [field index]
+//                       [local_idx]
+// tgt_field dimensions [collection_idx]
+//                      [local_idx]
+void yac_interpolation_execute(
+  struct interpolation * interp, double *** src_fields, double ** tgt_field) {
+
+  YAC_ASSERT(
+    interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE,
+    "ERROR(yac_interpolation_execute): "
+    "interpolation was built for dynamic fractional masking, "
+    "use yac_interpolation_execute_frac instead");
+
+  yac_interpolation_execute_frac(interp, src_fields, NULL, tgt_field);
+}
+
+// src_fields dimensions [collection_idx]
+//                       [field index]
+//                       [local_idx]
+void yac_interpolation_execute_put_frac(
+  struct interpolation * interp, double *** src_fields,
+  double *** src_frac_masks) {
+
+  YAC_ASSERT(
+    (interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) ||
+    (src_frac_masks == NULL),
+    "ERROR(yac_interpolation_execute_put_frac): "
+    "interpolation was built for dynamic fractional masking, "
+    "use yac_interpolation_execute_put instead");
+
+  if (!interp->is_source) return;
+
+  for (int i = 0; i < interp->interp_count; ++i)
+    interp->interps[i]->vtable->execute_put_frac(
+      interp->interps[i], src_fields, src_frac_masks,
+      interp->is_target, interp->frac_mask_fallback_value,
+      interp->scale_factor, interp->scale_summand);
+}
+
+// src_fields dimensions [collection_idx]
+//                       [field index]
+//                       [local_idx]
+void yac_interpolation_execute_put(
+  struct interpolation * interp, double *** src_fields) {
+
+  YAC_ASSERT(
+    interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE,
+    "ERROR(yac_interpolation_execute_put): "
+    "interpolation was built for dynamic fractional masking, "
+    "use yac_interpolation_execute_put_frac instead");
+
+  yac_interpolation_execute_put_frac(interp, src_fields, NULL);
+}
+
 // tgt_field dimensions [collection_idx]
 //                      [local_idx]
 void yac_interpolation_execute_get(
@@ -828,40 +646,9 @@ void yac_interpolation_execute_get(
 
   if (!interp->is_target) return;
 
-  if (interp->mvp_at_src != NULL)
-    interp->mvp_at_src->vtable->execute_get(
-      interp->mvp_at_src, tgt_field, interp->frac_mask_fallback_value,
-      interp->scale_factor, interp->scale_summand);
-
-  if (interp->mvp_at_tgt != NULL)
-    interp->mvp_at_tgt->vtable->execute_get(
-      interp->mvp_at_tgt, tgt_field, interp->frac_mask_fallback_value,
-      interp->scale_factor, interp->scale_summand);
-
-  if (interp->sum_at_src != NULL)
-    interp->sum_at_src->vtable->execute_get(
-      interp->sum_at_src, tgt_field, interp->frac_mask_fallback_value,
-      interp->scale_factor, interp->scale_summand);
-
-  if (interp->sum_at_tgt != NULL)
-    interp->sum_at_tgt->vtable->execute_get(
-      interp->sum_at_tgt, tgt_field, interp->frac_mask_fallback_value,
-      interp->scale_factor, interp->scale_summand);
-
-  size_t const fixed_count = interp->fixed_count;
-  for (size_t i = 0; i < fixed_count; ++i)
-    interp->fixed[i]->vtable->execute_get(
-      interp->fixed[i], tgt_field, interp->frac_mask_fallback_value,
-      interp->scale_factor, interp->scale_summand);
-
-  if (interp->direct != NULL)
-    interp->direct->vtable->execute_get(
-      interp->direct, tgt_field, interp->frac_mask_fallback_value,
-      interp->scale_factor, interp->scale_summand);
-
-  if (interp->direct_mf != NULL)
-    interp->direct_mf->vtable->execute_get(
-      interp->direct_mf, tgt_field, interp->frac_mask_fallback_value,
+  for (int i = 0; i < interp->interp_count; ++i)
+    interp->interps[i]->vtable->execute_get(
+      interp->interps[i], tgt_field, interp->frac_mask_fallback_value,
       interp->scale_factor, interp->scale_summand);
 }
 
@@ -881,24 +668,8 @@ void yac_interpolation_delete(struct interpolation * interp) {
 
   if(--(interp->ref_count)) return;
 
-  if (interp->mvp_at_src != NULL)
-    interp->mvp_at_src->vtable->delete(interp->mvp_at_src);
-  if (interp->sum_at_src != NULL)
-    interp->sum_at_src->vtable->delete(interp->sum_at_src);
-  if (interp->mvp_at_tgt != NULL)
-    interp->mvp_at_tgt->vtable->delete(interp->mvp_at_tgt);
-  if (interp->sum_at_tgt != NULL)
-    interp->sum_at_tgt->vtable->delete(interp->sum_at_tgt);
-
-  if (interp->direct)
-    interp->direct->vtable->delete(interp->direct);
-
-  if (interp->direct_mf)
-    interp->direct_mf->vtable->delete(interp->direct_mf);
-
-  size_t const fixed_count = interp->fixed_count;
-  for (size_t i = 0; i < fixed_count; ++i)
-    interp->fixed[i]->vtable->delete(interp->fixed[i]);
-  free(interp->fixed);
+  for (int i = 0; i < interp->interp_count; ++i)
+    interp->interps[i]->vtable->delete(interp->interps[i]);
+  free(interp->interps);
   free(interp);
 }
