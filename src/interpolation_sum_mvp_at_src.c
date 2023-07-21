@@ -56,16 +56,9 @@ static int yac_interpolation_sum_mvp_at_src_is_target(
   struct interpolation_type * interp);
 static void yac_interpolation_sum_mvp_at_src_execute(
   struct interpolation_type * interp,
-  double *** src_fields, double ** tgt_field,
-  double scale_factor, double scale_summand);
-static void yac_interpolation_sum_mvp_at_src_execute_frac(
-  struct interpolation_type * interp,
   double *** src_fields, double *** src_frac_masks, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand);
 static void yac_interpolation_sum_mvp_at_src_execute_put(
-  struct interpolation_type * interp, double *** src_fields,
-  int is_target, double scale_factor, double scale_summand);
-static void yac_interpolation_sum_mvp_at_src_execute_put_frac(
   struct interpolation_type * interp,
   double *** src_fields, double *** src_frac_masks,
   int is_target, double frac_mask_fallback_value,
@@ -82,9 +75,7 @@ static struct interpolation_type_vtable const interpolation_sum_mvp_at_src_vtabl
   .is_source        = yac_interpolation_sum_mvp_at_src_is_source,
   .is_target        = yac_interpolation_sum_mvp_at_src_is_target,
   .execute          = yac_interpolation_sum_mvp_at_src_execute,
-  .execute_frac     = yac_interpolation_sum_mvp_at_src_execute_frac,
   .execute_put      = yac_interpolation_sum_mvp_at_src_execute_put,
-  .execute_put_frac = yac_interpolation_sum_mvp_at_src_execute_put_frac,
   .execute_get      = yac_interpolation_sum_mvp_at_src_execute_get,
   .copy             = yac_interpolation_sum_mvp_at_src_copy,
   .delete           = yac_interpolation_sum_mvp_at_src_delete,
@@ -216,16 +207,6 @@ static int yac_interpolation_sum_mvp_at_src_is_target(
 
 static void yac_interpolation_sum_mvp_at_src_execute(
   struct interpolation_type * interp,
-  double *** src_fields, double ** tgt_field,
-  double scale_factor, double scale_summand) {
-
-  yac_interpolation_sum_mvp_at_src_execute_frac(
-    interp, src_fields, NULL, tgt_field, YAC_FRAC_MASK_NO_VALUE,
-    scale_factor, scale_summand);
-}
-
-static void yac_interpolation_sum_mvp_at_src_execute_frac(
-  struct interpolation_type * interp,
   double *** src_fields, double *** src_frac_masks, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand) {
 
@@ -239,7 +220,7 @@ static void yac_interpolation_sum_mvp_at_src_execute_frac(
     int with_frac_mask = frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
     YAC_ASSERT_F(
       with_frac_mask == sum_mvp_at_src->with_frac_mask,
-      "ERROR(yac_interpolation_sum_mvp_at_src_execute_frac) "
+      "ERROR(yac_interpolation_sum_mvp_at_src_execute) "
       "with_frac_mask does not match value provided to constructor\n"
       "(frac_mask_fallback_value = %lf with_frac_mask = %d "
       "with_frac_mask(constructor) %d)",
@@ -289,15 +270,6 @@ static void yac_interpolation_sum_mvp_at_src_execute_frac(
 }
 
 static void yac_interpolation_sum_mvp_at_src_execute_put(
-  struct interpolation_type * interp, double *** src_fields,
-  int is_target, double scale_factor, double scale_summand) {
-
-  yac_interpolation_sum_mvp_at_src_execute_put_frac(
-    interp, src_fields, NULL, YAC_FRAC_MASK_NO_VALUE,
-    is_target, scale_factor, scale_summand);
-}
-
-static void yac_interpolation_sum_mvp_at_src_execute_put_frac(
   struct interpolation_type * interp,
   double *** src_fields, double *** src_frac_masks, int is_target,
   double frac_mask_fallback_value, double scale_factor, double scale_summand) {
@@ -307,7 +279,7 @@ static void yac_interpolation_sum_mvp_at_src_execute_put_frac(
 
   check_put_comm_buffer_state(
     sum_mvp_at_src->result_buffer_state,
-    "result", "yac_interpolation_sum_mvp_at_src_execute_put_frac");
+    "result", "yac_interpolation_sum_mvp_at_src_execute_put");
 
   // wait until previous put is completed
   if (sum_mvp_at_src->result_buffer_state == BUFFER_ACTIVE) {
@@ -318,7 +290,7 @@ static void yac_interpolation_sum_mvp_at_src_execute_put_frac(
   int with_frac_mask = frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
   YAC_ASSERT_F(
     with_frac_mask == sum_mvp_at_src->with_frac_mask,
-    "ERROR(yac_interpolation_sum_mvp_at_src_execute_put_frac) "
+    "ERROR(yac_interpolation_sum_mvp_at_src_execute_put) "
     "with_frac_mask does not match value provided to constructor\n"
     "(frac_mask_fallback_value = %lf with_frac_mask = %d "
     "with_frac_mask(constructor) %d)",

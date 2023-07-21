@@ -80,19 +80,13 @@ struct interpolation_type_vtable {
   int (*is_source)(struct interpolation_type * interp);
   int (*is_target)(struct interpolation_type * interp);
   void (*execute)(struct interpolation_type * interp,
-                  double *** src_fields, double ** tgt_field,
+                  double *** src_fields, double *** src_frac_masks,
+                  double ** tgt_field, double frac_mask_fallback_value,
                   double scale_factor, double scale_summand);
-  void (*execute_frac)(struct interpolation_type * interp,
-                       double *** src_fields, double *** src_frac_masks,
-                       double ** tgt_field, double frac_mask_fallback_value,
-                       double scale_factor, double scale_summand);
   void (*execute_put)(struct interpolation_type * interp,
-                      double *** src_fields, int is_target,
+                      double *** src_fields, double *** src_frac_masks,
+                      int is_target, double frac_mask_fallback_value,
                       double scale_factor, double scale_summand);
-  void (*execute_put_frac)(struct interpolation_type * interp,
-                           double *** src_fields, double *** src_frac_masks,
-                           int is_target, double frac_mask_fallback_value,
-                           double scale_factor, double scale_summand);
   void (*execute_get)(struct interpolation_type * interp, double ** tgt_field,
                       double frac_mask_fallback_value, double scale_factor,
                       double scale_summand);

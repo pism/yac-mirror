@@ -58,7 +58,7 @@ enum buffer_state {
   BUFFER_ACTIVE, //! contains valid data, which is being communicated
 };
 
-static void compute_tgt_field_wgt(
+static inline void compute_tgt_field_wgt(
   double const * restrict ** src_fields,
   double const * restrict ** src_frac_masks,
   double const * restrict * remote_src_fields,
@@ -193,7 +193,7 @@ static void compute_tgt_field_wgt(
 #undef COMPUTE_TGT_FIELD_WGT_NOFRAC_
 }
 
-static void compute_tgt_field(
+static inline void compute_tgt_field(
   double const * restrict ** src_fields,
   double const * restrict ** src_frac_masks,
   double * restrict * tgt_field,
@@ -250,7 +250,7 @@ static void compute_tgt_field(
 #undef COMPUTE_FIELD
 #undef FRAC_MASK_TOL
 
-static double ** interpolation_setup_src_buffer(
+static inline double ** interpolation_setup_src_buffer(
   size_t * src_buffer_sizes, size_t num_src_fields, size_t collection_size) {
 
   size_t src_buffer_size = 0;
@@ -268,7 +268,7 @@ static double ** interpolation_setup_src_buffer(
   return src_buffer;
 }
 
-static size_t * get_buffer_sizes(
+static inline size_t * get_buffer_sizes(
   Xt_redist * redists, size_t num_src_fields,
   size_t (*xt_redist_get_buffer_size)(Xt_redist)) {
 
@@ -283,7 +283,7 @@ static size_t * get_buffer_sizes(
   return buffer_sizes;
 }
 
-static size_t xt_redist_get_buffer_size(
+static inline size_t xt_redist_get_buffer_size(
   Xt_redist redist, MPI_Datatype(*xt_redist_get_MPI_Datatype)(Xt_redist, int)) {
 
   if (redist == NULL) return 0;
@@ -307,17 +307,17 @@ static size_t xt_redist_get_buffer_size(
   return max_size;
 }
 
-static size_t xt_redist_get_send_buffer_size(Xt_redist redist) {
+static inline size_t xt_redist_get_send_buffer_size(Xt_redist redist) {
 
   return xt_redist_get_buffer_size(redist, xt_redist_get_send_MPI_Datatype);
 }
 
-static size_t xt_redist_get_recv_buffer_size(Xt_redist redist) {
+static inline size_t xt_redist_get_recv_buffer_size(Xt_redist redist) {
 
   return xt_redist_get_buffer_size(redist, xt_redist_get_recv_MPI_Datatype);
 }
 
-static Xt_redist combine_redists(
+static inline Xt_redist combine_redists(
   Xt_redist * redists, size_t num_redists, size_t collection_size) {
 
   // check redists
@@ -354,7 +354,7 @@ static Xt_redist combine_redists(
   }
 }
 
-static void check_put_comm_buffer_state(
+static inline void check_put_comm_buffer_state(
   enum buffer_state state, char const * buffer_name,
   char const * routine_name) {
 
@@ -367,7 +367,7 @@ static void check_put_comm_buffer_state(
     routine_name, buffer_name)
 }
 
-static void check_get_comm_buffer_state(
+static inline void check_get_comm_buffer_state(
   enum buffer_state state, int is_source,
   char const * buffer_name, char const * routine_name) {
 

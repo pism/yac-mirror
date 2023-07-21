@@ -55,16 +55,9 @@ static int yac_interpolation_fixed_is_target(
   struct interpolation_type * interp);
 static void yac_interpolation_fixed_execute(
   struct interpolation_type * interp,
-  double *** src_fields, double ** tgt_field,
-  double scale_factor, double scale_summand);
-static void yac_interpolation_fixed_execute_frac(
-  struct interpolation_type * interp,
   double *** src_fields, double *** src_frac_masks, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand);
 static void yac_interpolation_fixed_execute_put(
-  struct interpolation_type * interp, double *** src_fields,
-  int is_target, double scale_factor, double scale_summand);
-static void yac_interpolation_fixed_execute_put_frac(
   struct interpolation_type * interp,
   double *** src_fields, double *** src_frac_masks,
   int is_target, double frac_mask_fallback_value,
@@ -81,9 +74,7 @@ static struct interpolation_type_vtable const interpolation_fixed_vtable = {
   .is_source        = yac_interpolation_fixed_is_source,
   .is_target        = yac_interpolation_fixed_is_target,
   .execute          = yac_interpolation_fixed_execute,
-  .execute_frac     = yac_interpolation_fixed_execute_frac,
   .execute_put      = yac_interpolation_fixed_execute_put,
-  .execute_put_frac = yac_interpolation_fixed_execute_put_frac,
   .execute_get      = yac_interpolation_fixed_execute_get,
   .copy             = yac_interpolation_fixed_copy,
   .delete           = yac_interpolation_fixed_delete,
@@ -154,18 +145,6 @@ static void yac_interpolation_fixed_execute_get(
 
 static void yac_interpolation_fixed_execute(
   struct interpolation_type * interp,
-  double *** src_fields, double ** tgt_field,
-  double scale_factor, double scale_summand) {
-
-  UNUSED(src_fields);
-  UNUSED(scale_factor);
-  UNUSED(scale_summand);
-
-  yac_interpolation_fixed_execute_get_(interp, tgt_field);
-}
-
-static void yac_interpolation_fixed_execute_frac(
-  struct interpolation_type * interp,
   double *** src_fields, double *** src_frac_masks, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand) {
 
@@ -179,18 +158,6 @@ static void yac_interpolation_fixed_execute_frac(
 }
 
 static void yac_interpolation_fixed_execute_put(
-  struct interpolation_type * interp, double *** src_fields,
-  int is_target, double scale_factor, double scale_summand) {
-
-  UNUSED(interp);
-  UNUSED(src_fields);
-  UNUSED(is_target);
-  UNUSED(scale_factor);
-  UNUSED(scale_summand);
-  return;
-}
-
-static void yac_interpolation_fixed_execute_put_frac(
   struct interpolation_type * interp,
   double *** src_fields, double *** src_frac_masks,
   int is_target, double frac_mask_fallback_value,

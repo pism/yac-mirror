@@ -56,16 +56,9 @@ static int yac_interpolation_direct_mf_is_target(
   struct interpolation_type * interp);
 static void yac_interpolation_direct_mf_execute(
   struct interpolation_type * interp,
-  double *** src_fields, double ** tgt_field,
-  double scale_factor, double scale_summand);
-static void yac_interpolation_direct_mf_execute_frac(
-  struct interpolation_type * interp,
   double *** src_fields, double *** src_frac_masks, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand);
 static void yac_interpolation_direct_mf_execute_put(
-  struct interpolation_type * interp, double *** src_fields,
-  int is_target, double scale_factor, double scale_summand);
-static void yac_interpolation_direct_mf_execute_put_frac(
   struct interpolation_type * interp,
   double *** src_fields, double *** src_frac_masks,
   int is_target, double frac_mask_fallback_value,
@@ -82,9 +75,7 @@ static struct interpolation_type_vtable const interpolation_direct_mf_vtable = {
   .is_source        = yac_interpolation_direct_mf_is_source,
   .is_target        = yac_interpolation_direct_mf_is_target,
   .execute          = yac_interpolation_direct_mf_execute,
-  .execute_frac     = yac_interpolation_direct_mf_execute_frac,
   .execute_put      = yac_interpolation_direct_mf_execute_put,
-  .execute_put_frac = yac_interpolation_direct_mf_execute_put_frac,
   .execute_get      = yac_interpolation_direct_mf_execute_get,
   .copy             = yac_interpolation_direct_mf_copy,
   .delete           = yac_interpolation_direct_mf_delete,
@@ -178,16 +169,6 @@ static int yac_interpolation_direct_mf_is_target(
 
 static void yac_interpolation_direct_mf_execute(
   struct interpolation_type * interp,
-  double *** src_fields, double ** tgt_field,
-  double scale_factor, double scale_summand) {
-
-  yac_interpolation_direct_mf_execute_frac(
-    interp, src_fields, NULL, tgt_field, YAC_FRAC_MASK_NO_VALUE,
-    scale_factor, scale_summand);
-}
-
-static void yac_interpolation_direct_mf_execute_frac(
-  struct interpolation_type * interp,
   double *** src_fields, double *** src_frac_masks, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand) {
 
@@ -206,7 +187,7 @@ static void yac_interpolation_direct_mf_execute_frac(
 
         YAC_ASSERT(
           direct_mf->src_send_buffer_state != BUFFER_WAIT,
-          "ERROR(yac_interpolation_direct_mf_execute_frac): "
+          "ERROR(yac_interpolation_direct_mf_execute): "
           "source field buffer has not yet been communicated to target")
 
         // wait until previous put is completed
@@ -250,15 +231,6 @@ static void yac_interpolation_direct_mf_execute_frac(
 }
 
 static void yac_interpolation_direct_mf_execute_put(
-  struct interpolation_type * interp, double *** src_fields,
-  int is_target, double scale_factor, double scale_summand) {
-
-  yac_interpolation_direct_mf_execute_put_frac(
-    interp, src_fields, NULL, YAC_FRAC_MASK_NO_VALUE,
-    is_target, scale_factor, scale_summand);
-}
-
-static void yac_interpolation_direct_mf_execute_put_frac(
   struct interpolation_type * interp,
   double *** src_fields, double *** src_frac_masks, int is_target,
   double frac_mask_fallback_value, double scale_factor, double scale_summand) {
@@ -272,7 +244,7 @@ static void yac_interpolation_direct_mf_execute_put_frac(
 
       check_put_comm_buffer_state(
         direct_mf->src_send_buffer_state,
-        "source field", "yac_interpolation_direct_mf_execute_put_frac");
+        "source field", "yac_interpolation_direct_mf_execute_put");
 
       // wait until previous put is completed
       if (direct_mf->src_send_buffer_state == BUFFER_ACTIVE) {

@@ -231,6 +231,9 @@ struct interpolation * yac_interpolation_copy(struct interpolation * interp) {
 // src_fields dimensions [collection_idx]
 //                       [field index]
 //                       [local_idx]
+// src_frac_masks dimensions [collection_idx]
+//                           [field index]
+//                           [local_idx]
 // tgt_field dimensions [collection_idx]
 //                      [local_idx]
 void yac_interpolation_execute_frac(
@@ -245,7 +248,7 @@ void yac_interpolation_execute_frac(
     "use yac_interpolation_execute instead");
 
   for (int i = 0; i < interp->interp_count; ++i)
-    interp->interps[i]->vtable->execute_frac(
+    interp->interps[i]->vtable->execute(
       interp->interps[i], src_fields, src_frac_masks, tgt_field,
       interp->frac_mask_fallback_value, interp->scale_factor,
       interp->scale_summand);
@@ -271,6 +274,9 @@ void yac_interpolation_execute(
 // src_fields dimensions [collection_idx]
 //                       [field index]
 //                       [local_idx]
+// src_frac_masks dimensions [collection_idx]
+//                           [field index]
+//                           [local_idx]
 void yac_interpolation_execute_put_frac(
   struct interpolation * interp, double *** src_fields,
   double *** src_frac_masks) {
@@ -285,7 +291,7 @@ void yac_interpolation_execute_put_frac(
   if (!interp->is_source) return;
 
   for (int i = 0; i < interp->interp_count; ++i)
-    interp->interps[i]->vtable->execute_put_frac(
+    interp->interps[i]->vtable->execute_put(
       interp->interps[i], src_fields, src_frac_masks,
       interp->is_target, interp->frac_mask_fallback_value,
       interp->scale_factor, interp->scale_summand);
