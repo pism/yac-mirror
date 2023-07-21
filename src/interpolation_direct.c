@@ -44,10 +44,11 @@
  */
 
 #include <string.h>
+
 #include "interpolation_direct.h"
 #include "utils.h"
-#include "core/ppm_xfuncs.h"
 #include "yaxt.h"
+#include "interpolation_utils.h"
 
 static int yac_interpolation_direct_is_source(
   struct interpolation_type * interp);

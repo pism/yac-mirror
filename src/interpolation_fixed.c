@@ -44,9 +44,10 @@
  */
 
 #include <string.h>
+
 #include "interpolation_fixed.h"
 #include "utils.h"
-#include "core/ppm_xfuncs.h"
+#include "interpolation_utils.h"
 
 static int yac_interpolation_fixed_is_source(
   struct interpolation_type * interp);

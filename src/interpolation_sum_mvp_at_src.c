@@ -44,10 +44,11 @@
  */
 
 #include <string.h>
+
 #include "interpolation_sum_mvp_at_src.h"
 #include "utils.h"
-#include "core/ppm_xfuncs.h"
 #include "yaxt.h"
+#include "interpolation_utils.h"
 
 static int yac_interpolation_sum_mvp_at_src_is_source(
   struct interpolation_type * interp);
