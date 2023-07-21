@@ -89,6 +89,8 @@ struct interpolation_fixed {
   double value;
   size_t * pos;
   size_t count;
+
+  int ref_count;
 };
 
 struct interpolation_type * yac_interpolation_fixed_new(
@@ -101,6 +103,7 @@ struct interpolation_type * yac_interpolation_fixed_new(
   fixed->value = value;
   fixed->count = count;
   fixed->pos = COPY_DATA(pos, count);
+  fixed->ref_count = 1;
 
   return (struct interpolation_type *)fixed;
 }
@@ -178,9 +181,10 @@ static struct interpolation_type * yac_interpolation_fixed_copy(
 
   struct interpolation_fixed * fixed = (struct interpolation_fixed*)interp;
 
-  return
-    yac_interpolation_fixed_new(
-      fixed->collection_size, fixed->value, fixed->count, fixed->pos);
+
+  fixed->ref_count++;
+
+  return interp;
 }
 
 static void yac_interpolation_fixed_delete(
@@ -189,6 +193,8 @@ static void yac_interpolation_fixed_delete(
   if (interp == NULL) return;
 
   struct interpolation_fixed * fixed = (struct interpolation_fixed*)interp;
+
+  if(--(fixed->ref_count)) return;
 
   free(fixed->pos);
   free(fixed);
