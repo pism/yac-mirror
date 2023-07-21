@@ -45,6 +45,7 @@
 
 #include <string.h>
 #include "interpolation_fixed.h"
+#include "utils.h"
 #include "core/ppm_xfuncs.h"
 
 static int yac_interpolation_fixed_is_source(
@@ -107,8 +108,7 @@ struct interpolation_type * yac_interpolation_fixed_new(
   fixed->collection_size = collection_size;
   fixed->value = value;
   fixed->count = count;
-  fixed->pos = xmalloc(count * sizeof(*fixed->pos));
-  memcpy(fixed->pos, pos, count * sizeof(*pos));
+  fixed->pos = COPY_DATA(pos, count);
 
   return (struct interpolation_type *)fixed;
 }

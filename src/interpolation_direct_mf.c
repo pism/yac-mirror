@@ -341,17 +341,12 @@ static struct interpolation_type * yac_interpolation_direct_mf_copy(
   struct interpolation_direct_mf * direct_mf =
     (struct interpolation_direct_mf*)interp;
 
-  size_t * src_send_buffer_sizes =
-    xmalloc(
-      direct_mf->num_src_fields * sizeof(*src_send_buffer_sizes));
-  memcpy(src_send_buffer_sizes, direct_mf->src_send_buffer_sizes,
-         direct_mf->num_src_fields * sizeof(*src_send_buffer_sizes));
-
   return
     yac_interpolation_direct_mf_new_(
       direct_mf->collection_size,
       (direct_mf->redist != NULL)?xt_redist_copy(direct_mf->redist):NULL,
-      src_send_buffer_sizes, direct_mf->num_src_fields);
+      COPY_DATA(direct_mf->src_send_buffer_sizes, direct_mf->num_src_fields),
+      direct_mf->num_src_fields);
 }
 
 static void yac_interpolation_direct_mf_delete(
