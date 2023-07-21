@@ -183,11 +183,6 @@ struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_new(
     combine_redists(
       src_redists, num_src_fields,
       with_frac_mask?2*collection_size:collection_size);
-  if ((src_redist != NULL) &&
-      (num_src_fields == 1) &&
-      (collection_size == 1) &&
-      !with_frac_mask)
-    src_redist = xt_redist_copy(src_redist);
 
   // get send buffer sizes from src_redists
   size_t * src_send_buffer_sizes =

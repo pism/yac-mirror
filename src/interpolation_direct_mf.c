@@ -138,9 +138,6 @@ struct interpolation_type * yac_interpolation_direct_mf_new(
 
   Xt_redist redist = combine_redists(redists, num_src_fields, collection_size);
 
-  if ((redist != NULL) && (collection_size == 1) && (num_src_fields == 1))
-    redist = xt_redist_copy(redist);
-
   size_t * src_send_buffer_sizes =
     get_buffer_sizes(redists, num_src_fields, xt_redist_get_send_buffer_size);
 

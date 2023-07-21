@@ -167,16 +167,9 @@ struct interpolation_type * yac_interpolation_sum_mvp_at_src_new(
     combine_redists(
       halo_redists, num_src_fields,
       with_frac_mask?2*collection_size:collection_size);
-  if ((halo_redist != NULL) &&
-      (num_src_fields == 1) &&
-      (collection_size == 1) &&
-      !with_frac_mask)
-    halo_redist = xt_redist_copy(halo_redist);
 
   Xt_redist result_redist =
     combine_redists(&result_redist_, 1, collection_size);
-  if ((result_redist != NULL) && (collection_size == 1))
-    result_redist = xt_redist_copy(result_redist);
 
   size_t * halo_sizes =
     get_buffer_sizes(

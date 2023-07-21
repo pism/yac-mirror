@@ -333,7 +333,7 @@ static inline Xt_redist combine_redists(
   }
 
   if (collection_size == 1) {
-    if (num_redists == 1) return redists[0];
+    if (num_redists == 1) return xt_redist_copy(redists[0]);
     else
       return
         xt_redist_collection_new(

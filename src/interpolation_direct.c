@@ -132,9 +132,6 @@ struct interpolation_type * yac_interpolation_direct_new(
 
   Xt_redist redist = combine_redists(&redist_, 1, collection_size);
 
-  if ((redist_ != NULL) && (collection_size == 1))
-    redist = xt_redist_copy(redist);
-
   return
     yac_interpolation_direct_new_(
       collection_size, redist, xt_redist_get_send_buffer_size(redist_));
