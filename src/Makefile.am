@@ -145,6 +145,8 @@ libyac_a_SOURCES = \
         interpolation_direct_mf.h \
         interpolation_fixed.c \
         interpolation_fixed.h \
+        interpolation_sum_mvp_at_src.c \
+        interpolation_sum_mvp_at_src.h \
         intersection.c \
         interval_tree.c \
         interval_tree.h \

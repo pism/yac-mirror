@@ -342,5 +342,10 @@ if (!(c)) {\
    abort ();\
 }
 
+#define COPY_DATA(data, count) \
+  (memcpy( \
+    xmalloc((size_t)(count) * sizeof(*(data))), \
+    (data), (size_t)(count) * sizeof(*(data))))
+
 #endif // UTILS_H
 

@@ -175,8 +175,7 @@ void yac_interpolation_add_sum_at_src(
   struct interpolation * interp, Xt_redist * halo_redists,
   size_t tgt_count, size_t * num_src_per_tgt,
   size_t * src_field_idx, size_t * src_idx,
-  size_t num_src_fields, Xt_redist result_redist,
-  int is_source, int is_target);
+  size_t num_src_fields, Xt_redist result_redist);
 
 void yac_interpolation_add_sum_at_tgt(
   struct interpolation * interp, Xt_redist * src_redists,
@@ -193,8 +192,7 @@ void yac_interpolation_add_weight_sum_mvp_at_src(
   struct interpolation * interp, Xt_redist * halo_redists,
   size_t tgt_count, size_t * num_src_per_tgt, double * weights,
   size_t * src_field_idx, size_t * src_idx,
-  size_t num_src_fields, Xt_redist result_redist,
-  int is_source, int is_target);
+  size_t num_src_fields, Xt_redist result_redist);
 
 void yac_interpolation_add_weight_sum_mvp_at_tgt(
   struct interpolation * interp, Xt_redist * src_redists,

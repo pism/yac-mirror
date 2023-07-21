@@ -3599,13 +3599,6 @@ static void yac_interp_weights_redist_w_sum_mf(
         tgt_location, tgt_infos, wsum_mf_count, comm);
     free(tgt_infos);
 
-    // determine role
-    int is_source = (halo_redists != NULL) ||
-                    ((result_redist != NULL) &&
-                     (xt_redist_get_num_send_msg(result_redist) > 0));
-    int is_target = (result_redist != NULL) &&
-                    (xt_redist_get_num_recv_msg(result_redist) > 0);
-
     switch(stencil_type) {
       default:
       case (WEIGHT_SUM):
@@ -3613,14 +3606,14 @@ static void yac_interp_weights_redist_w_sum_mf(
         yac_interpolation_add_weight_sum_mvp_at_src(
           interp, halo_redists, wsum_mf_count, num_src_per_tgt, weights,
           src_field_idx, src_idx, ((stencil_type==WEIGHT_SUM)?1:num_src_fields),
-          result_redist, is_source, is_target);
+          result_redist);
         break;
       case (SUM):
       case (SUM_MF):
         yac_interpolation_add_sum_at_src(
           interp, halo_redists, wsum_mf_count, num_src_per_tgt,
           src_field_idx, src_idx, ((stencil_type == SUM)?1:num_src_fields),
-          result_redist, is_source, is_target);
+          result_redist);
         break;
     }
 

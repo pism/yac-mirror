@@ -544,9 +544,6 @@ int main(int argc, char *argv[]) {
       xt_idxlist_delete(src_idxlist);
     }
 
-    int is_source[num_procs] = {1,1,0,0};
-    int is_target[num_procs] = {0,1,1,0};
-
     for (int scaling_factor_idx = 0;
          scaling_factor_idx < NUM_SCALING_FACTORS; ++scaling_factor_idx) {
       for (int scaling_summand_idx = 0;
@@ -564,13 +561,12 @@ int main(int argc, char *argv[]) {
               interp, halo_redists, tgt_count[comm_rank],
                 num_src_per_tgt[comm_rank], weights[comm_rank],
                 src_field_idx[comm_rank], src_idx[comm_rank], num_src_fields,
-                result_redist, is_source[comm_rank], is_target[comm_rank]);
+                result_redist);
           } else {
             yac_interpolation_add_sum_at_src(
               interp, halo_redists, tgt_count[comm_rank],
               num_src_per_tgt[comm_rank], src_field_idx[comm_rank],
-              src_idx[comm_rank], num_src_fields, result_redist,
-              is_source[comm_rank], is_target[comm_rank]);
+              src_idx[comm_rank], num_src_fields, result_redist);
           }
 
           enum {src_field_size = 4};
@@ -597,11 +593,9 @@ int main(int argc, char *argv[]) {
               {{UNSET}}}};
 
           if (check_interpolation(
-                interp,
-                (is_source[comm_rank])?(&src_data_raw[comm_rank][0][0]):NULL,
+                interp, &src_data_raw[comm_rank][0][0],
                 num_src_fields, src_field_size,
-                (is_target[comm_rank])?
-                  (&ref_tgt_data_raw[with_weights][comm_rank][0][0]):NULL,
+                &ref_tgt_data_raw[with_weights][comm_rank][0][0],
                 tgt_field_size[comm_rank], collection_size))
             PUT_ERR("ERROR in yac_interpolation_add_sum_at_src/"
                     "yac_interpolation_add_weight_sum_mvp_at_src");
@@ -725,9 +719,6 @@ int main(int argc, char *argv[]) {
       xt_idxlist_delete(src_idxlist);
     }
 
-    int is_source[num_procs] = {1,1,0,0};
-    int is_target[num_procs] = {0,1,1,0};
-
     for (int scaling_factor_idx = 0;
          scaling_factor_idx < NUM_SCALING_FACTORS; ++scaling_factor_idx) {
       for (int scaling_summand_idx = 0;
@@ -745,13 +736,12 @@ int main(int argc, char *argv[]) {
               interp, halo_redists, tgt_count[comm_rank],
                 num_src_per_tgt[comm_rank], weights[comm_rank],
                 src_field_idx[comm_rank], src_idx[comm_rank], num_src_fields,
-                result_redist, is_source[comm_rank], is_target[comm_rank]);
+                result_redist);
           } else {
             yac_interpolation_add_sum_at_src(
               interp, halo_redists, tgt_count[comm_rank],
               num_src_per_tgt[comm_rank], src_field_idx[comm_rank],
-              src_idx[comm_rank], num_src_fields, result_redist,
-              is_source[comm_rank], is_target[comm_rank]);
+              src_idx[comm_rank], num_src_fields, result_redist);
           }
 
           enum {src_field_size = 4};
@@ -791,12 +781,10 @@ int main(int argc, char *argv[]) {
               {{UNSET}}}};
 
           if (check_interpolation_frac(
-                interp,
-                (is_source[comm_rank])?(&src_data_raw[comm_rank][0][0]):NULL,
-                (is_source[comm_rank])?(&src_frac_mask_raw[comm_rank][0][0]):NULL,
+                interp, &src_data_raw[comm_rank][0][0],
+                &src_frac_mask_raw[comm_rank][0][0],
                 num_src_fields, src_field_size,
-                (is_target[comm_rank])?
-                  (&ref_tgt_data_raw[with_weights][comm_rank][0][0]):NULL,
+                &ref_tgt_data_raw[with_weights][comm_rank][0][0],
                 tgt_field_size[comm_rank], collection_size))
             PUT_ERR("ERROR in yac_interpolation_add_sum_at_src/"
                     "yac_interpolation_add_weight_sum_mvp_at_src frac");
@@ -926,8 +914,6 @@ int main(int argc, char *argv[]) {
               src_idx[comm_rank], num_src_fields);
           }
 
-          int is_source[num_procs] = {1,1,0,0};
-          int is_target[num_procs] = {0,1,1,0};
           enum {src_field_size = 4};
           double src_data_raw[num_procs][num_src_fields][src_field_size] =
             {{{0,1,2,3},    {16,17,18,19}},
@@ -952,11 +938,9 @@ int main(int argc, char *argv[]) {
             {{UNSET}}}};
 
           if (check_interpolation(
-                interp,
-                (is_source[comm_rank])?(&src_data_raw[comm_rank][0][0]):NULL,
+                interp, &src_data_raw[comm_rank][0][0],
                 num_src_fields, src_field_size,
-                (is_target[comm_rank])?
-                  (&ref_tgt_data_raw[with_weights][comm_rank][0][0]):NULL,
+                &ref_tgt_data_raw[with_weights][comm_rank][0][0],
                 tgt_field_size[comm_rank], collection_size))
             PUT_ERR("ERROR in yac_interpolation_add_sum_at_tgt/"
                     "yac_interpolation_add_weight_sum_mvp_at_tgt");
@@ -1087,8 +1071,6 @@ int main(int argc, char *argv[]) {
               src_idx[comm_rank], num_src_fields);
           }
 
-          int is_source[num_procs] = {1,1,0,0};
-          int is_target[num_procs] = {0,1,1,0};
           enum {src_field_size = 4};
           double src_data_raw[num_procs][num_src_fields][src_field_size] =
             {{{0,1,2,3},    {16,17,18,19}},
@@ -1127,11 +1109,10 @@ int main(int argc, char *argv[]) {
 
           if (check_interpolation_frac(
                 interp,
-                (is_source[comm_rank])?(&src_data_raw[comm_rank][0][0]):NULL,
-                (is_source[comm_rank])?(&src_frac_mask_raw[comm_rank][0][0]):NULL,
+                &src_data_raw[comm_rank][0][0],
+                &src_frac_mask_raw[comm_rank][0][0],
                 num_src_fields, src_field_size,
-                (is_target[comm_rank])?
-                  (&ref_tgt_data_raw[with_weights][comm_rank][0][0]):NULL,
+                &ref_tgt_data_raw[with_weights][comm_rank][0][0],
                 tgt_field_size[comm_rank], collection_size))
             PUT_ERR("ERROR in yac_interpolation_add_sum_at_tgt/"
                     "yac_interpolation_add_weight_sum_mvp_at_tgt frac");
