@@ -130,34 +130,14 @@ static struct interpolation_type * yac_interpolation_direct_new_(
 struct interpolation_type * yac_interpolation_direct_new(
   size_t collection_size, Xt_redist redist_) {
 
-  Xt_redist redist = NULL;
-  size_t src_send_buffer_size = 0;
+  Xt_redist redist = combine_redists(&redist_, 1, collection_size);
 
-  if (redist_ != NULL) {
-
-    src_send_buffer_size = xt_redist_get_send_buffer_size(redist_);
-
-    if (collection_size > 1) {
-
-      Xt_redist * redist_buffer =
-        xmalloc(collection_size  * sizeof(*redist_buffer));
-
-      for (size_t i = 0; i < collection_size; ++i)
-        redist_buffer[i] = redist_;
-      redist =
-        xt_redist_collection_new(
-          redist_buffer, (int)(collection_size), -1,
-          xt_redist_get_MPI_Comm(redist_));
-      free(redist_buffer);
-
-    } else {
-      redist = xt_redist_copy(redist_);
-    }
-  }
+  if ((redist_ != NULL) && (collection_size == 1))
+    redist = xt_redist_copy(redist);
 
   return
     yac_interpolation_direct_new_(
-      collection_size, redist, src_send_buffer_size);
+      collection_size, redist, xt_redist_get_send_buffer_size(redist_));
 }
 
 static int yac_interpolation_direct_is_source(

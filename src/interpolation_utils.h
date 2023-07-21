@@ -327,6 +327,7 @@ static inline Xt_redist combine_redists(
       YAC_ASSERT(
         redists_are_null == (redists[i] == NULL),
         "ERROR(combine_redists): invalid argument")
+    if (redists_are_null) return NULL;
   } else {
     return NULL;
   }
