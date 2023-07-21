@@ -181,7 +181,6 @@ static struct interpolation_type * yac_interpolation_fixed_copy(
 
   struct interpolation_fixed * fixed = (struct interpolation_fixed*)interp;
 
-
   fixed->ref_count++;
 
   return interp;
