@@ -88,20 +88,15 @@ struct interpolation_sum_mvp_at_src {
   size_t collection_size;
   int with_frac_mask;
 
-  Xt_redist halo_redist;
-  size_t * halo_sizes;
-  double ** halo_buffers;
+  struct yac_interpolation_send_data result_send_data;
+  struct yac_interpolation_send_data halo_send_data;
   size_t tgt_count;
-  enum buffer_state result_buffer_state;
-  double ** result_buffer;
   size_t * num_src_per_tgt;
   double * weights;
   size_t * src_field_idx;
   size_t * src_idx;
   size_t num_src_fields;
   double ** src_fields_buffer;
-  Xt_redist result_redist;
-  Xt_request result_request;
   int is_source;
   int is_target;
 
@@ -120,18 +115,14 @@ static struct interpolation_type * yac_interpolation_sum_mvp_at_src_new_(
   mvp_at_src->vtable = &interpolation_sum_mvp_at_src_vtable;
   mvp_at_src->collection_size = collection_size;
   mvp_at_src->with_frac_mask = with_frac_mask;
-  mvp_at_src->result_request = XT_REQUEST_NULL;
-  mvp_at_src->halo_redist = halo_redist;
-  mvp_at_src->halo_sizes = halo_sizes;
-  mvp_at_src->halo_buffers =
-    interpolation_setup_src_buffer(
-      halo_sizes, num_src_fields,
-      with_frac_mask?2*collection_size:collection_size);
+  yac_interpolation_send_data_init(
+      &(mvp_at_src->halo_send_data), halo_redist, halo_sizes, num_src_fields,
+    with_frac_mask?2*collection_size:collection_size);
   mvp_at_src->tgt_count = tgt_count;
-  size_t result_buffer_size = tgt_count * sizeof(*(mvp_at_src->result_buffer));
-  mvp_at_src->result_buffer_state = BUFFER_UNUSED;
-  mvp_at_src->result_buffer =
-    interpolation_setup_src_buffer(&result_buffer_size, 1, collection_size);
+  size_t result_buffer_size = tgt_count * sizeof(double);
+  yac_interpolation_send_data_init(
+    &(mvp_at_src->result_send_data), result_redist,
+    COPY_DATA(&result_buffer_size, 1), 1, collection_size);
   mvp_at_src->num_src_per_tgt = num_src_per_tgt;
   mvp_at_src->weights = weights;
   mvp_at_src->src_field_idx = src_field_idx;
@@ -141,7 +132,6 @@ static struct interpolation_type * yac_interpolation_sum_mvp_at_src_new_(
     xmalloc(
       (with_frac_mask?2*collection_size:collection_size) * num_src_fields *
       sizeof(*(mvp_at_src->src_fields_buffer)));
-  mvp_at_src->result_redist = result_redist;
   mvp_at_src->is_source =
     (halo_redist != NULL) ||
     ((result_redist != NULL) &&
@@ -214,7 +204,7 @@ static void yac_interpolation_sum_mvp_at_src_execute(
   struct interpolation_sum_mvp_at_src * sum_mvp_at_src =
     (struct interpolation_sum_mvp_at_src *)interp;
 
-  double ** results = sum_mvp_at_src->result_buffer;
+  double ** results = sum_mvp_at_src->result_send_data.buffer;
 
   if (sum_mvp_at_src->is_source) {
 
@@ -230,7 +220,7 @@ static void yac_interpolation_sum_mvp_at_src_execute(
     size_t num_src_fields = sum_mvp_at_src->num_src_fields;
     size_t collection_size = sum_mvp_at_src->collection_size;
     double ** temp_src_fields = sum_mvp_at_src->src_fields_buffer;
-    double ** halo_buffers = sum_mvp_at_src->halo_buffers;
+    double ** halo_buffers = sum_mvp_at_src->halo_send_data.buffer;
     for (size_t i = 0; i < collection_size; ++i)
       for (size_t j = 0; j < num_src_fields; ++j)
         temp_src_fields[i * num_src_fields + j] = src_fields[i][j];
@@ -242,9 +232,9 @@ static void yac_interpolation_sum_mvp_at_src_execute(
               src_frac_masks[i][j];
 
     // do halo exchange
-    if (sum_mvp_at_src->halo_redist != NULL)
+    if (sum_mvp_at_src->halo_send_data.redist != NULL)
       xt_redist_s_exchange(
-        sum_mvp_at_src->halo_redist,
+        sum_mvp_at_src->halo_send_data.redist,
         (int)((with_frac_mask?2:1) * collection_size * num_src_fields),
         (void const**)temp_src_fields, (void**)halo_buffers);
 
@@ -264,9 +254,9 @@ static void yac_interpolation_sum_mvp_at_src_execute(
   if (!sum_mvp_at_src->is_target) tgt_field = &dummy;
 
   // redistribute results
-  if (sum_mvp_at_src->result_redist != NULL)
+  if (sum_mvp_at_src->result_send_data.redist != NULL)
     xt_redist_s_exchange(
-      sum_mvp_at_src->result_redist, sum_mvp_at_src->collection_size,
+      sum_mvp_at_src->result_send_data.redist, sum_mvp_at_src->collection_size,
       (const void **)results, (void **)tgt_field);
 }
 
@@ -279,13 +269,13 @@ static void yac_interpolation_sum_mvp_at_src_execute_put(
     (struct interpolation_sum_mvp_at_src *)interp;
 
   check_put_comm_buffer_state(
-    sum_mvp_at_src->result_buffer_state,
+    sum_mvp_at_src->result_send_data.buffer_state,
     "result", "yac_interpolation_sum_mvp_at_src_execute_put");
 
   // wait until previous put is completed
-  if (sum_mvp_at_src->result_buffer_state == BUFFER_ACTIVE) {
-    xt_request_wait(&(sum_mvp_at_src->result_request));
-    sum_mvp_at_src->result_buffer_state = BUFFER_UNUSED;
+  if (sum_mvp_at_src->result_send_data.buffer_state == BUFFER_ACTIVE) {
+    xt_request_wait(&(sum_mvp_at_src->result_send_data.request));
+    sum_mvp_at_src->result_send_data.buffer_state = BUFFER_UNUSED;
   }
 
   int with_frac_mask = frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
@@ -300,7 +290,7 @@ static void yac_interpolation_sum_mvp_at_src_execute_put(
   size_t num_src_fields = sum_mvp_at_src->num_src_fields;
   size_t collection_size = sum_mvp_at_src->collection_size;
   double ** temp_src_fields = sum_mvp_at_src->src_fields_buffer;
-  double ** halo_buffers = sum_mvp_at_src->halo_buffers;
+  double ** halo_buffers = sum_mvp_at_src->halo_send_data.buffer;
   for (size_t i = 0; i < collection_size; ++i)
     for (size_t j = 0; j < num_src_fields; ++j)
       temp_src_fields[i * num_src_fields + j] = src_fields[i][j];
@@ -313,13 +303,13 @@ static void yac_interpolation_sum_mvp_at_src_execute_put(
   }
 
   // do halo exchange
-  if (sum_mvp_at_src->halo_redist != NULL)
+  if (sum_mvp_at_src->halo_send_data.redist != NULL)
     xt_redist_s_exchange(
-      sum_mvp_at_src->halo_redist,
+      sum_mvp_at_src->halo_send_data.redist,
       (int)((with_frac_mask?2:1) * collection_size * num_src_fields),
       (void const**)temp_src_fields, (void**)halo_buffers);
 
-  double ** results = sum_mvp_at_src->result_buffer;
+  double ** results = sum_mvp_at_src->result_send_data.buffer;
 
   compute_tgt_field_wgt(
     (double const * restrict **)src_fields,
@@ -338,13 +328,13 @@ static void yac_interpolation_sum_mvp_at_src_execute_put(
     double ** dummy = xmalloc(collection_size * sizeof(*dummy));
     for (size_t i = 0; i < collection_size; ++i) dummy[i] = NULL;
     xt_redist_a_exchange(
-      sum_mvp_at_src->result_redist, collection_size,
+      sum_mvp_at_src->result_send_data.redist, collection_size,
       (const void **)results, (void **)dummy,
-      &(sum_mvp_at_src->result_request));
+      &(sum_mvp_at_src->result_send_data.request));
     free(dummy);
-    sum_mvp_at_src->result_buffer_state = BUFFER_ACTIVE;
+    sum_mvp_at_src->result_send_data.buffer_state = BUFFER_ACTIVE;
   } else {
-    sum_mvp_at_src->result_buffer_state = BUFFER_WAIT;
+    sum_mvp_at_src->result_send_data.buffer_state = BUFFER_WAIT;
   }
 }
 
@@ -356,16 +346,16 @@ static void yac_interpolation_sum_mvp_at_src_execute_get(
     (struct interpolation_sum_mvp_at_src*)interp;
 
   check_get_comm_buffer_state(
-    sum_mvp_at_src->result_buffer_state, sum_mvp_at_src->is_source,
+    sum_mvp_at_src->result_send_data.buffer_state, sum_mvp_at_src->is_source,
     "result", "yac_interpolation_sum_mvp_at_src_execute_get");
 
   // redistribute results
   xt_redist_a_exchange(
-    sum_mvp_at_src->result_redist, sum_mvp_at_src->collection_size,
-    (const void **)(sum_mvp_at_src->result_buffer),
-    (void **)tgt_field, &(sum_mvp_at_src->result_request));
-  xt_request_wait(&(sum_mvp_at_src->result_request));
-  sum_mvp_at_src->result_buffer_state = BUFFER_UNUSED;
+    sum_mvp_at_src->result_send_data.redist, sum_mvp_at_src->collection_size,
+    (const void **)(sum_mvp_at_src->result_send_data.buffer),
+    (void **)tgt_field, &(sum_mvp_at_src->result_send_data.request));
+  xt_request_wait(&(sum_mvp_at_src->result_send_data.request));
+  sum_mvp_at_src->result_send_data.buffer_state = BUFFER_UNUSED;
 }
 
 static struct interpolation_type * yac_interpolation_sum_mvp_at_src_copy(
@@ -377,14 +367,16 @@ static struct interpolation_type * yac_interpolation_sum_mvp_at_src_copy(
   return
     yac_interpolation_sum_mvp_at_src_new_(
       sum_mvp_at_src->collection_size,
-      (sum_mvp_at_src->halo_redist != NULL)?
-        xt_redist_copy(sum_mvp_at_src->halo_redist):NULL,
-      sum_mvp_at_src->halo_sizes, sum_mvp_at_src->tgt_count,
+      (sum_mvp_at_src->halo_send_data.redist != NULL)?
+        xt_redist_copy(sum_mvp_at_src->halo_send_data.redist):NULL,
+      COPY_DATA(
+        sum_mvp_at_src->halo_send_data.buffer_sizes,
+        sum_mvp_at_src->num_src_fields), sum_mvp_at_src->tgt_count,
       sum_mvp_at_src->num_src_per_tgt, sum_mvp_at_src->weights,
       sum_mvp_at_src->src_field_idx, sum_mvp_at_src->src_idx,
       sum_mvp_at_src->num_src_fields,
-      (sum_mvp_at_src->result_redist != NULL)?
-        xt_redist_copy(sum_mvp_at_src->result_redist):NULL,
+      (sum_mvp_at_src->result_send_data.redist != NULL)?
+        xt_redist_copy(sum_mvp_at_src->result_send_data.redist):NULL,
       sum_mvp_at_src->with_frac_mask, sum_mvp_at_src->ref_count);
 }
 
@@ -396,15 +388,17 @@ static void yac_interpolation_sum_mvp_at_src_delete(
   struct interpolation_sum_mvp_at_src * sum_mvp_at_src =
     (struct interpolation_sum_mvp_at_src*)interp;
 
-  xt_request_wait(&(sum_mvp_at_src->result_request));
-  if (sum_mvp_at_src->result_redist != NULL)
-    xt_redist_delete(sum_mvp_at_src->result_redist);
-  free(sum_mvp_at_src->result_buffer[0]);
-  free(sum_mvp_at_src->result_buffer);
-  if (sum_mvp_at_src->halo_redist != NULL)
-    xt_redist_delete(sum_mvp_at_src->halo_redist);
-  free(sum_mvp_at_src->halo_buffers[0]);
-  free(sum_mvp_at_src->halo_buffers);
+  xt_request_wait(&(sum_mvp_at_src->result_send_data.request));
+  if (sum_mvp_at_src->result_send_data.redist != NULL)
+    xt_redist_delete(sum_mvp_at_src->result_send_data.redist);
+  free(sum_mvp_at_src->result_send_data.buffer[0]);
+  free(sum_mvp_at_src->result_send_data.buffer);
+  free(sum_mvp_at_src->result_send_data.buffer_sizes);
+  if (sum_mvp_at_src->halo_send_data.redist != NULL)
+    xt_redist_delete(sum_mvp_at_src->halo_send_data.redist);
+  free(sum_mvp_at_src->halo_send_data.buffer_sizes);
+  free(sum_mvp_at_src->halo_send_data.buffer[0]);
+  free(sum_mvp_at_src->halo_send_data.buffer);
   free(sum_mvp_at_src->src_fields_buffer);
 
   if (!--(*(sum_mvp_at_src->ref_count))) {
@@ -412,7 +406,6 @@ static void yac_interpolation_sum_mvp_at_src_delete(
     free(sum_mvp_at_src->src_idx);
     free(sum_mvp_at_src->src_field_idx);
     free(sum_mvp_at_src->weights);
-    free(sum_mvp_at_src->halo_sizes);
     free(sum_mvp_at_src->ref_count);
   }
 

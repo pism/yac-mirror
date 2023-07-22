@@ -88,15 +88,11 @@ struct interpolation_sum_mvp_at_tgt {
   size_t collection_size;
   int with_frac_mask;
 
-  Xt_redist src_redist;
-  Xt_request send_src_request;
-  enum buffer_state src_send_buffer_state;
+  struct yac_interpolation_send_data src_send_data;
   double *** src_fields;
   double *** src_frac_masks;
-  double ** src_send_buffer;
   double ** src_recv_buffer;
   double ** src_fields_buffer;
-  size_t * src_send_buffer_sizes;
   size_t * src_recv_buffer_sizes;
   size_t * tgt_pos;
   size_t tgt_count;
@@ -123,23 +119,19 @@ static struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_new_(
   mvp_at_tgt->vtable = &interpolation_sum_mvp_at_tgt_vtable;
   mvp_at_tgt->collection_size = collection_size;
   mvp_at_tgt->with_frac_mask = with_frac_mask;
-  mvp_at_tgt->src_redist = src_redist;
-  mvp_at_tgt->send_src_request = XT_REQUEST_NULL;
-  mvp_at_tgt->src_send_buffer_state = BUFFER_UNUSED;
-  mvp_at_tgt->src_send_buffer =
-    interpolation_setup_src_buffer(
-      src_send_buffer_sizes, num_src_fields,
-      with_frac_mask?2*collection_size:collection_size);
+  yac_interpolation_send_data_init(
+    &(mvp_at_tgt->src_send_data), src_redist, src_send_buffer_sizes,
+    num_src_fields, with_frac_mask?2*collection_size:collection_size);
   mvp_at_tgt->src_fields =
     xmalloc(collection_size * sizeof(*(mvp_at_tgt->src_fields)));
   for (size_t i = 0; i < collection_size; ++i)
-    mvp_at_tgt->src_fields[i] = mvp_at_tgt->src_send_buffer + i * num_src_fields;
+    mvp_at_tgt->src_fields[i] = mvp_at_tgt->src_send_data.buffer + i * num_src_fields;
   if (with_frac_mask) {
     mvp_at_tgt->src_frac_masks =
       xmalloc(collection_size * sizeof(*(mvp_at_tgt->src_frac_masks)));
     for (size_t i = 0; i < collection_size; ++i)
       mvp_at_tgt->src_frac_masks[i] =
-        mvp_at_tgt->src_send_buffer + (collection_size + i) * num_src_fields;
+        mvp_at_tgt->src_send_data.buffer + (collection_size + i) * num_src_fields;
   } else {
     mvp_at_tgt->src_frac_masks = NULL;
   }
@@ -147,7 +139,6 @@ static struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_new_(
     interpolation_setup_src_buffer(
       src_recv_buffer_sizes, num_src_fields,
       with_frac_mask?2*collection_size:collection_size);
-  mvp_at_tgt->src_send_buffer_sizes = src_send_buffer_sizes;
   mvp_at_tgt->src_fields_buffer =
     xmalloc((with_frac_mask?2*collection_size:collection_size) *
             num_src_fields * sizeof(*(mvp_at_tgt->src_fields_buffer)));
@@ -271,9 +262,9 @@ static void yac_interpolation_sum_mvp_at_tgt_execute(
   }
 
   // send source points to targets
-  if (sum_mvp_at_tgt->src_redist != NULL)
+  if (sum_mvp_at_tgt->src_send_data.redist != NULL)
     xt_redist_s_exchange(
-      sum_mvp_at_tgt->src_redist,
+      sum_mvp_at_tgt->src_send_data.redist,
       (int)((with_frac_mask?2:1) * num_src_fields * collection_size),
       (void const**)temp_src_fields, (void**)src_recv_buffer);
 
@@ -298,10 +289,10 @@ static void yac_interpolation_sum_mvp_at_tgt_execute_put(
   struct interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
     (struct interpolation_sum_mvp_at_tgt *)interp;
 
-  if (sum_mvp_at_tgt->src_redist != NULL) {
+  if (sum_mvp_at_tgt->src_send_data.redist != NULL) {
 
     check_put_comm_buffer_state(
-      sum_mvp_at_tgt->src_send_buffer_state,
+      sum_mvp_at_tgt->src_send_data.buffer_state,
       "source field", "yac_interpolation_sum_mvp_at_tgt_execute_put");
 
     int with_frac_mask = frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
@@ -314,15 +305,15 @@ static void yac_interpolation_sum_mvp_at_tgt_execute_put(
       frac_mask_fallback_value, with_frac_mask, sum_mvp_at_tgt->with_frac_mask)
 
     // wait until previous put is completed
-    if (sum_mvp_at_tgt->src_send_buffer_state == BUFFER_ACTIVE) {
-      xt_request_wait(&(sum_mvp_at_tgt->send_src_request));
-      sum_mvp_at_tgt->src_send_buffer_state = BUFFER_UNUSED;
+    if (sum_mvp_at_tgt->src_send_data.buffer_state == BUFFER_ACTIVE) {
+      xt_request_wait(&(sum_mvp_at_tgt->src_send_data.request));
+      sum_mvp_at_tgt->src_send_data.buffer_state = BUFFER_UNUSED;
     }
 
     size_t collection_size = sum_mvp_at_tgt->collection_size;
     size_t num_src_fields = sum_mvp_at_tgt->num_src_fields;
-    size_t * src_send_buffer_sizes = sum_mvp_at_tgt->src_send_buffer_sizes;
-    double ** src_send_buffer = sum_mvp_at_tgt->src_send_buffer;
+    size_t * src_send_buffer_sizes = sum_mvp_at_tgt->src_send_data.buffer_sizes;
+    double ** src_send_buffer = sum_mvp_at_tgt->src_send_data.buffer;
     double ** src_recv_buffer = sum_mvp_at_tgt->src_recv_buffer;
     if (sum_mvp_at_tgt->is_source)
       for (size_t i = 0; i < collection_size; ++i)
@@ -341,13 +332,13 @@ static void yac_interpolation_sum_mvp_at_tgt_execute_put(
     // if the local process is only source and not a target
     if (!is_target) {
       xt_redist_a_exchange(
-        sum_mvp_at_tgt->src_redist,
+        sum_mvp_at_tgt->src_send_data.redist,
         (int)((with_frac_mask?2:1)*num_src_fields * collection_size),
         (const void **)src_send_buffer, (void**)src_recv_buffer,
-        &(sum_mvp_at_tgt->send_src_request));
-      sum_mvp_at_tgt->src_send_buffer_state = BUFFER_ACTIVE;
+        &(sum_mvp_at_tgt->src_send_data.request));
+      sum_mvp_at_tgt->src_send_data.buffer_state = BUFFER_ACTIVE;
     } else {
-      sum_mvp_at_tgt->src_send_buffer_state = BUFFER_WAIT;
+      sum_mvp_at_tgt->src_send_data.buffer_state = BUFFER_WAIT;
     }
   }
 }
@@ -360,7 +351,7 @@ static void yac_interpolation_sum_mvp_at_tgt_execute_get(
     (struct interpolation_sum_mvp_at_tgt*)interp;
 
   check_get_comm_buffer_state(
-    sum_mvp_at_tgt->src_send_buffer_state, sum_mvp_at_tgt->is_source,
+    sum_mvp_at_tgt->src_send_data.buffer_state, sum_mvp_at_tgt->is_source,
     "source field", "yac_interpolation_sum_mvp_at_tgt_execute_get");
 
   int with_frac_mask = frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
@@ -374,19 +365,19 @@ static void yac_interpolation_sum_mvp_at_tgt_execute_get(
 
   size_t collection_size = sum_mvp_at_tgt->collection_size;
   size_t num_src_fields = sum_mvp_at_tgt->num_src_fields;
-  double ** src_send_buffer = sum_mvp_at_tgt->src_send_buffer;
+  double ** src_send_buffer = sum_mvp_at_tgt->src_send_data.buffer;
   double ** src_recv_buffer = sum_mvp_at_tgt->src_recv_buffer;
 
   // receive source field data
-  if (sum_mvp_at_tgt->src_redist != NULL) {
+  if (sum_mvp_at_tgt->src_send_data.redist != NULL) {
     Xt_request request_src_field;
     xt_redist_a_exchange(
-      sum_mvp_at_tgt->src_redist,
+      sum_mvp_at_tgt->src_send_data.redist,
       (int)((with_frac_mask?2:1) * num_src_fields * collection_size),
       (const void **)src_send_buffer, (void**)src_recv_buffer,
       &request_src_field);
     xt_request_wait(&request_src_field);
-    sum_mvp_at_tgt->src_send_buffer_state = BUFFER_UNUSED;
+    sum_mvp_at_tgt->src_send_data.buffer_state = BUFFER_UNUSED;
   }
 
   compute_tgt_field_wgt(
@@ -412,9 +403,11 @@ static struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_copy(
   return
     yac_interpolation_sum_mvp_at_tgt_new_(
       sum_mvp_at_tgt->collection_size,
-      (sum_mvp_at_tgt->src_redist != NULL)?
-        xt_redist_copy(sum_mvp_at_tgt->src_redist):NULL,
-      sum_mvp_at_tgt->src_send_buffer_sizes,
+      (sum_mvp_at_tgt->src_send_data.redist != NULL)?
+        xt_redist_copy(sum_mvp_at_tgt->src_send_data.redist):NULL,
+      COPY_DATA(
+        sum_mvp_at_tgt->src_send_data.buffer_sizes,
+        sum_mvp_at_tgt->num_src_fields),
       sum_mvp_at_tgt->src_recv_buffer_sizes,
       sum_mvp_at_tgt->tgt_pos,  sum_mvp_at_tgt->tgt_count,
       sum_mvp_at_tgt->num_src_per_tgt, sum_mvp_at_tgt->weights,
@@ -431,20 +424,20 @@ static void yac_interpolation_sum_mvp_at_tgt_delete(
   struct interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
     (struct interpolation_sum_mvp_at_tgt*)interp;
 
-  if (sum_mvp_at_tgt->src_redist != NULL)
-    xt_redist_delete(sum_mvp_at_tgt->src_redist);
-  xt_request_wait(&(sum_mvp_at_tgt->send_src_request));
+  if (sum_mvp_at_tgt->src_send_data.redist != NULL)
+    xt_redist_delete(sum_mvp_at_tgt->src_send_data.redist);
+  xt_request_wait(&(sum_mvp_at_tgt->src_send_data.request));
   free(sum_mvp_at_tgt->src_fields);
   if (sum_mvp_at_tgt->src_frac_masks != NULL)
     free(sum_mvp_at_tgt->src_frac_masks);
-  free(sum_mvp_at_tgt->src_send_buffer[0]);
-  free(sum_mvp_at_tgt->src_send_buffer);
+  free(sum_mvp_at_tgt->src_send_data.buffer[0]);
+  free(sum_mvp_at_tgt->src_send_data.buffer);
+  free(sum_mvp_at_tgt->src_send_data.buffer_sizes);
   free(sum_mvp_at_tgt->src_recv_buffer[0]);
   free(sum_mvp_at_tgt->src_recv_buffer);
   free(sum_mvp_at_tgt->src_fields_buffer);
 
   if (!--(*(sum_mvp_at_tgt->ref_count))) {
-    free(sum_mvp_at_tgt->src_send_buffer_sizes);
     free(sum_mvp_at_tgt->src_recv_buffer_sizes);
     free(sum_mvp_at_tgt->tgt_pos);
     free(sum_mvp_at_tgt->src_idx);

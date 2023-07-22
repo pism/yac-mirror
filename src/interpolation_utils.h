@@ -394,4 +394,17 @@ static inline void check_get_comm_buffer_state(
     routine_name, buffer_name)
 }
 
+struct yac_interpolation_send_data {
+
+  double ** buffer;
+  size_t * buffer_sizes;
+  enum buffer_state buffer_state;
+  Xt_redist redist;
+  Xt_request request;
+};
+
+void yac_interpolation_send_data_init(
+  struct yac_interpolation_send_data * send_data, Xt_redist redist,
+  size_t * buffer_sizes, size_t num_src_fields, size_t collection_size);
+
 #endif

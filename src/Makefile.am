@@ -139,6 +139,7 @@ libyac_a_SOURCES = \
         interp_weights.h \
         interpolation.c \
         interpolation.h \
+        interpolation_utils.c \
         interpolation_utils.h \
         interpolation_direct.c \
         interpolation_direct.h \
