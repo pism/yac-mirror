@@ -89,7 +89,7 @@ struct interpolation_direct {
   size_t collection_size;
 
   struct yac_interpolation_buffer src_data;
-  struct yac_interpolation_exchange src2tgt;
+  struct yac_interpolation_exchange * src2tgt;
 
   double ** src_field_buffer;
   int is_source;
@@ -97,7 +97,7 @@ struct interpolation_direct {
 };
 
 static struct interpolation_type * yac_interpolation_direct_new_(
-  size_t collection_size, Xt_redist redist,
+  size_t collection_size, struct yac_interpolation_exchange * src2tgt,
   struct yac_interpolation_buffer src_data) {
 
   struct interpolation_direct * direct = xmalloc(1 * sizeof(*direct));
@@ -105,12 +105,11 @@ static struct interpolation_type * yac_interpolation_direct_new_(
   direct->vtable = &interpolation_direct_vtable;
   direct->collection_size = collection_size;
   direct->src_data = src_data;
-  yac_interpolation_exchange_init(
-    &(direct->src2tgt), redist, 1, collection_size, "source to target");
+  direct->src2tgt = src2tgt;
   direct->src_field_buffer =
     xcalloc(collection_size, sizeof(*(direct->src_field_buffer)));
-  direct->is_source = yac_interpolation_exchange_is_source(&(direct->src2tgt));
-  direct->is_target = yac_interpolation_exchange_is_target(&(direct->src2tgt));
+  direct->is_source = yac_interpolation_exchange_is_source(direct->src2tgt);
+  direct->is_target = yac_interpolation_exchange_is_target(direct->src2tgt);
 
   return (struct interpolation_type *)direct;
 }
@@ -122,7 +121,9 @@ struct interpolation_type * yac_interpolation_direct_new(
 
   return
     yac_interpolation_direct_new_(
-      collection_size, redist,
+      collection_size,
+      yac_interpolation_exchange_new(
+        redist, 1, collection_size, "source to target"),
       yac_interpolation_buffer_init(
         &redist_, 1, collection_size, SEND_BUFFER));
 }
@@ -156,7 +157,7 @@ static void yac_interpolation_direct_execute(
   if (direct->is_source) {
 
     yac_interpolation_exchange_wait(
-      &(direct->src2tgt), "yac_interpolation_direct_execute");
+      direct->src2tgt, "yac_interpolation_direct_execute");
 
     if ((frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) ||
         (scale_factor != 1.0) || (scale_summand != 0.0)) {
@@ -179,7 +180,7 @@ static void yac_interpolation_direct_execute(
   }
 
   yac_interpolation_exchange_execute(
-    &(direct->src2tgt), (double const **)src_send_buffer, tgt_field,
+    direct->src2tgt, (double const **)src_send_buffer, tgt_field,
     "yac_interpolation_direct_execute");
 }
 
@@ -197,7 +198,7 @@ static void yac_interpolation_direct_execute_put(
 
     // wait until previous put is completed
     yac_interpolation_exchange_wait(
-      &(direct->src2tgt), "yac_interpolation_direct_execute");
+      direct->src2tgt, "yac_interpolation_direct_execute");
 
     src_send_buffer = direct->src_data.buffer;
 
@@ -210,7 +211,7 @@ static void yac_interpolation_direct_execute_put(
   }
 
   yac_interpolation_exchange_execute_put(
-    &(direct->src2tgt), (double const **)src_send_buffer,
+    direct->src2tgt, (double const **)src_send_buffer,
     "yac_interpolation_direct_execute_put");
 }
 
@@ -221,7 +222,7 @@ static void yac_interpolation_direct_execute_get(
   struct interpolation_direct * direct = (struct interpolation_direct*)interp;
 
   yac_interpolation_exchange_execute_get(
-    &(direct->src2tgt), tgt_field, "yac_interpolation_direct_execute_get");
+    direct->src2tgt, tgt_field, "yac_interpolation_direct_execute_get");
 }
 
 static struct interpolation_type * yac_interpolation_direct_copy(
@@ -232,8 +233,7 @@ static struct interpolation_type * yac_interpolation_direct_copy(
   return
     yac_interpolation_direct_new_(
       direct->collection_size,
-      (direct->src2tgt.redist != NULL)?
-        xt_redist_copy(direct->src2tgt.redist):NULL,
+      yac_interpolation_exchange_copy(direct->src2tgt),
       yac_interpolation_buffer_copy(
         direct->src_data, 1, direct->collection_size));
 }
@@ -245,7 +245,7 @@ static void yac_interpolation_direct_delete(
 
   struct interpolation_direct * direct = (struct interpolation_direct*)interp;
 
-  yac_interpolation_exchange_free(&(direct->src2tgt));
+  yac_interpolation_exchange_delete(direct->src2tgt);
   yac_interpolation_buffer_free(&(direct->src_data));
   free(direct->src_field_buffer);
   free(direct);

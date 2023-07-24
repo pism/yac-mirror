@@ -48,29 +48,13 @@
 
 #include "yaxt.h"
 
-enum exchange_state {
-  EXCHANGE_IDLE,   //! exchange is currently not in use
-  EXCHANGE_WAIT,   //! contains valid data, but is not yet communicated
-  EXCHANGE_ACTIVE, //! contains valid data, which is being communicated
-};
+struct yac_interpolation_exchange;
 
-struct yac_interpolation_exchange {
-
-  char * name;
-
-  enum exchange_state state;
-  Xt_redist redist;
-  Xt_request request;
-  size_t count;
-
-  int is_source, is_target;
-  void const ** temp_send_buffer;
-  void ** dummy_buffer;
-};
-
-void yac_interpolation_exchange_init(
-  struct yac_interpolation_exchange * exchange, Xt_redist redist,
-  size_t num_fields, size_t collection_size, char const * name);
+struct yac_interpolation_exchange * yac_interpolation_exchange_new(
+  Xt_redist redist, size_t num_fields, size_t collection_size,
+  char const * name);
+struct yac_interpolation_exchange * yac_interpolation_exchange_copy(
+  struct yac_interpolation_exchange * exchange);
 
 int yac_interpolation_exchange_is_source(
   struct yac_interpolation_exchange * exchange);
@@ -89,7 +73,7 @@ void yac_interpolation_exchange_execute_get(
   struct yac_interpolation_exchange * exchange, double ** recv_data,
   char const * routine_name);
 
-void yac_interpolation_exchange_free(
+void yac_interpolation_exchange_delete(
   struct yac_interpolation_exchange * exchange);
 
 #endif // INTERPOLATION_EXCHANGE_H

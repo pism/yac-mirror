@@ -48,16 +48,37 @@
 #include "utils.h"
 #include "interpolation_exchange.h"
 
-void yac_interpolation_exchange_init(
-  struct yac_interpolation_exchange * exchange, Xt_redist redist,
-  size_t num_fields, size_t collection_size, char const * name) {
+enum exchange_state {
+  EXCHANGE_IDLE,   //! exchange is currently not in use
+  EXCHANGE_WAIT,   //! contains valid data, but is not yet communicated
+  EXCHANGE_ACTIVE, //! contains valid data, which is being communicated
+};
+
+struct yac_interpolation_exchange {
+
+  char * name;
+
+  enum exchange_state state;
+  Xt_redist redist;
+  Xt_request request;
+  size_t count;
+
+  int is_source, is_target;
+  void const ** temp_send_buffer;
+  void ** dummy_buffer;
+};
+
+static struct yac_interpolation_exchange * yac_interpolation_exchange_new_(
+  Xt_redist redist, size_t count, char const * name) {
+
+  struct yac_interpolation_exchange * exchange = xmalloc(1 * sizeof(*exchange));
 
   exchange->name = strdup(name);
 
   exchange->redist = redist;
   exchange->request = XT_REQUEST_NULL;
   exchange->state = EXCHANGE_IDLE;
-  exchange->count = num_fields * collection_size;
+  exchange->count = count;
 
   exchange->is_source =
     (redist != NULL) && (xt_redist_get_num_send_msg(redist) > 0);
@@ -65,6 +86,26 @@ void yac_interpolation_exchange_init(
     (redist != NULL) && (xt_redist_get_num_recv_msg(redist) > 0);
   exchange->dummy_buffer =
     xcalloc(exchange->count, sizeof(*(exchange->dummy_buffer)));
+
+  return exchange;
+}
+
+struct yac_interpolation_exchange * yac_interpolation_exchange_new(
+  Xt_redist redist, size_t num_fields, size_t collection_size,
+  char const * name) {
+
+  return
+    yac_interpolation_exchange_new_(
+      redist, num_fields * collection_size, name);
+}
+
+struct yac_interpolation_exchange * yac_interpolation_exchange_copy(
+  struct yac_interpolation_exchange * exchange) {
+
+  return yac_interpolation_exchange_new_(
+    (exchange->redist == NULL)?NULL:xt_redist_copy(exchange->redist),
+    exchange->count, exchange->name);
+
 }
 
 int yac_interpolation_exchange_is_source(
@@ -218,7 +259,7 @@ void yac_interpolation_exchange_execute(
   }
 }
 
-void yac_interpolation_exchange_free(
+void yac_interpolation_exchange_delete(
   struct yac_interpolation_exchange * exchange) {
 
   free(exchange->name);
@@ -228,4 +269,5 @@ void yac_interpolation_exchange_free(
     xt_redist_delete(exchange->redist);
   }
   free(exchange->dummy_buffer);
+  free(exchange);
 }

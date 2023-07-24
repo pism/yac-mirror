@@ -91,7 +91,7 @@ struct interpolation_sum_mvp_at_tgt {
 
   struct yac_interpolation_buffer src_send_data;
   struct yac_interpolation_buffer src_recv_data;
-  struct yac_interpolation_exchange src2tgt;
+  struct yac_interpolation_exchange * src2tgt;
 
   double *** src_fields;
   double *** src_frac_masks;
@@ -110,9 +110,10 @@ struct interpolation_sum_mvp_at_tgt {
 };
 
 static struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_new_(
-  size_t collection_size, Xt_redist src_redist,
+  size_t collection_size,
   struct yac_interpolation_buffer src_send_data,
   struct yac_interpolation_buffer src_recv_data,
+  struct yac_interpolation_exchange * src2tgt,
   size_t * tgt_pos,  size_t tgt_count, size_t * num_src_per_tgt,
   double * weights, size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields, int with_frac_mask, int * ref_count) {
@@ -125,9 +126,7 @@ static struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_new_(
   mvp_at_tgt->with_frac_mask = with_frac_mask;
   mvp_at_tgt->src_send_data = src_send_data;
   mvp_at_tgt->src_recv_data = src_recv_data;
-  yac_interpolation_exchange_init(
-    &(mvp_at_tgt->src2tgt), src_redist, num_src_fields,
-    with_frac_mask?2*collection_size:collection_size, "source to target");
+  mvp_at_tgt->src2tgt = src2tgt;
   mvp_at_tgt->src_fields =
     xmalloc(collection_size * sizeof(*(mvp_at_tgt->src_fields)));
   for (size_t i = 0; i < collection_size; ++i)
@@ -152,7 +151,7 @@ static struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_new_(
   mvp_at_tgt->src_idx = src_idx;
   mvp_at_tgt->num_src_fields = num_src_fields;
   mvp_at_tgt->is_source =
-    yac_interpolation_exchange_is_source(&(mvp_at_tgt->src2tgt));
+    yac_interpolation_exchange_is_source(mvp_at_tgt->src2tgt);
   mvp_at_tgt->is_target = tgt_count > 0;
 
   mvp_at_tgt->ref_count =
@@ -195,13 +194,16 @@ struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_new(
 
   struct interpolation_type * interp =
     yac_interpolation_sum_mvp_at_tgt_new_(
-      collection_size, src_redist,
+      collection_size,
       yac_interpolation_buffer_init_2(
         src_redists, min_buffer_sizes, num_src_fields,
         with_frac_mask?2*collection_size:collection_size, SEND_BUFFER),
       yac_interpolation_buffer_init(
         src_redists, num_src_fields,
         with_frac_mask?2*collection_size:collection_size, RECV_BUFFER),
+      yac_interpolation_exchange_new(
+        src_redist, num_src_fields,
+        with_frac_mask?2*collection_size:collection_size, "source to target"),
       COPY_DATA(tgt_pos, tgt_count), tgt_count,
       COPY_DATA(num_src_per_tgt, tgt_count),
       (weights != NULL)?COPY_DATA(weights, total_num_src):NULL,
@@ -265,12 +267,12 @@ static void yac_interpolation_sum_mvp_at_tgt_execute(
   }
 
   yac_interpolation_exchange_wait(
-    &(sum_mvp_at_tgt->src2tgt),
+    sum_mvp_at_tgt->src2tgt,
     "yac_interpolation_sum_mvp_at_tgt_execute");
 
   // send source points to targets
   yac_interpolation_exchange_execute(
-    &(sum_mvp_at_tgt->src2tgt), (double const **)temp_src_fields,
+    sum_mvp_at_tgt->src2tgt, (double const **)temp_src_fields,
     src_recv_buffer, "yac_interpolation_sum_mvp_at_tgt_execute");
 
   compute_tgt_field_wgt(
@@ -300,7 +302,7 @@ static void yac_interpolation_sum_mvp_at_tgt_execute_put(
 
     // wait until previous put is completed
     yac_interpolation_exchange_wait(
-      &(sum_mvp_at_tgt->src2tgt),
+      sum_mvp_at_tgt->src2tgt,
       "yac_interpolation_sum_mvp_at_tgt_execute_put");
 
     int with_frac_mask = frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
@@ -332,7 +334,7 @@ static void yac_interpolation_sum_mvp_at_tgt_execute_put(
   }
 
   yac_interpolation_exchange_execute_put(
-    &(sum_mvp_at_tgt->src2tgt), (double const **)src_send_buffer,
+    sum_mvp_at_tgt->src2tgt, (double const **)src_send_buffer,
     "yac_interpolation_sum_mvp_at_tgt_execute_put");
 }
 
@@ -358,7 +360,7 @@ static void yac_interpolation_sum_mvp_at_tgt_execute_get(
 
   // receive source field data
   yac_interpolation_exchange_execute_get(
-    &(sum_mvp_at_tgt->src2tgt), src_recv_buffer,
+    sum_mvp_at_tgt->src2tgt, src_recv_buffer,
     "yac_interpolation_sum_mvp_at_tgt_execute_get");
 
   compute_tgt_field_wgt(
@@ -384,14 +386,13 @@ static struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_copy(
   return
     yac_interpolation_sum_mvp_at_tgt_new_(
       sum_mvp_at_tgt->collection_size,
-      (sum_mvp_at_tgt->src2tgt.redist != NULL)?
-        xt_redist_copy(sum_mvp_at_tgt->src2tgt.redist):NULL,
       yac_interpolation_buffer_copy(
         sum_mvp_at_tgt->src_send_data, sum_mvp_at_tgt->num_src_fields,
         sum_mvp_at_tgt->collection_size),
       yac_interpolation_buffer_copy(
         sum_mvp_at_tgt->src_send_data, sum_mvp_at_tgt->num_src_fields,
         sum_mvp_at_tgt->collection_size),
+      yac_interpolation_exchange_copy(sum_mvp_at_tgt->src2tgt),
       sum_mvp_at_tgt->tgt_pos,  sum_mvp_at_tgt->tgt_count,
       sum_mvp_at_tgt->num_src_per_tgt, sum_mvp_at_tgt->weights,
       sum_mvp_at_tgt->src_field_idx, sum_mvp_at_tgt->src_idx,
@@ -410,7 +411,7 @@ static void yac_interpolation_sum_mvp_at_tgt_delete(
   free(sum_mvp_at_tgt->src_fields);
   if (sum_mvp_at_tgt->src_frac_masks != NULL)
     free(sum_mvp_at_tgt->src_frac_masks);
-  yac_interpolation_exchange_free(&(sum_mvp_at_tgt->src2tgt));
+  yac_interpolation_exchange_delete(sum_mvp_at_tgt->src2tgt);
   yac_interpolation_buffer_free(&(sum_mvp_at_tgt->src_send_data));
   yac_interpolation_buffer_free(&(sum_mvp_at_tgt->src_recv_data));
   free(sum_mvp_at_tgt->src_fields_buffer);
