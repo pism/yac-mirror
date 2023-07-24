@@ -48,15 +48,19 @@
 #include "interpolation.h"
 #include "interpolation_utils.h"
 
-void yac_interpolation_send_data_init(
-  struct yac_interpolation_send_data * send_data, Xt_redist redist,
-  size_t * buffer_sizes, size_t num_src_fields, size_t collection_size) {
+void yac_interpolation_buffer_init(
+  struct yac_interpolation_buffer * buffer, size_t * buffer_sizes,
+  size_t num_src_fields, size_t collection_size) {
 
-  send_data->redist = redist;
-  send_data->request = XT_REQUEST_NULL;
-  send_data->buffer_state = BUFFER_UNUSED;
-  send_data->buffer_sizes = buffer_sizes;
-  send_data->buffer =
+  buffer->buffer_sizes = buffer_sizes;
+  buffer->buffer =
     interpolation_setup_src_buffer(
       buffer_sizes, num_src_fields, collection_size);
+}
+void yac_interpolation_exchange_init(
+  struct yac_interpolation_exchange * exchange, Xt_redist redist) {
+
+  exchange->redist = redist;
+  exchange->request = XT_REQUEST_NULL;
+  exchange->buffer_state = BUFFER_UNUSED;
 }
