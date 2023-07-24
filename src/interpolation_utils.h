@@ -51,11 +51,10 @@
 #include "core/ppm_xfuncs.h"
 #include "yac_mpi.h"
 
-enum buffer_state {
-  BUFFER_UNUSED, //! contains no data and is currently
-                 //! not being used in any communication
-  BUFFER_WAIT,   //! contains valid data, but is not yet communicated
-  BUFFER_ACTIVE, //! contains valid data, which is being communicated
+enum exchange_state {
+  EXCHANGE_IDLE,   //! exchange is currently not in use
+  EXCHANGE_WAIT,   //! contains valid data, but is not yet communicated
+  EXCHANGE_ACTIVE, //! contains valid data, which is being communicated
 };
 
 static inline void compute_tgt_field_wgt(
@@ -288,45 +287,6 @@ static inline Xt_redist combine_redists(
   }
 }
 
-static inline void check_put_comm_buffer_state(
-  enum buffer_state state, char const * buffer_name,
-  char const * routine_name) {
-
-  // if the buffer is in waiting state, the local process
-  // is both source and target and a previous put was not matched
-  // by the respective get
-  YAC_ASSERT_F(
-    state != BUFFER_WAIT,
-    "ERROR(%s): %s buffer has not yet been communicated to target",
-    routine_name, buffer_name)
-}
-
-static inline void check_get_comm_buffer_state(
-  enum buffer_state state, int is_source,
-  char const * buffer_name, char const * routine_name) {
-
-  // if the buffer is already being communicated,
-  // which is only possible if the local process is not a target
-  // (we should never reach this point)
-  YAC_ASSERT_F(
-    state != BUFFER_ACTIVE,
-    "ERROR(%s): %s buffer already being communicated",
-    routine_name, buffer_name)
-
-  // if the local process is only a target, the buffer has to be unused
-  YAC_ASSERT_F(
-    is_source || (state == BUFFER_UNUSED),
-    "ERROR(%s): %s buffer in invalid state",
-    routine_name, buffer_name)
-
-  // if the local process is source and target, then the  buffer
-  // should have been filled by a previous put and be in waiting state
-  YAC_ASSERT_F(
-    !is_source || (state == BUFFER_WAIT),
-    "ERROR(%s): %s buffer has not yet been filled",
-    routine_name, buffer_name)
-}
-
 enum yac_interpolation_buffer_type {
   SEND_BUFFER,
   RECV_BUFFER,
@@ -350,15 +310,33 @@ void yac_interpolation_buffer_free(struct yac_interpolation_buffer * buffer);
 
 struct yac_interpolation_exchange {
 
-  enum buffer_state buffer_state;
+  char * name;
+
+  enum exchange_state state;
   Xt_redist redist;
   Xt_request request;
   size_t count;
+
+  int is_source, is_target;
+  void const ** temp_send_buffer;
+  void ** dummy_buffer;
 };
 
 void yac_interpolation_exchange_init(
   struct yac_interpolation_exchange * exchange, Xt_redist redist,
-  size_t num_fields, size_t collection_size);
+  size_t num_fields, size_t collection_size, char const * name);
+
+void yac_interpolation_exchange_execute(
+  struct yac_interpolation_exchange * exchange,
+  double const ** send_data, double ** recv_data, char const * routine_name);
+void yac_interpolation_exchange_execute_put(
+  struct yac_interpolation_exchange * exchange, double const ** send_data,
+  char const * routine_name);
+void yac_interpolation_exchange_wait(
+  struct yac_interpolation_exchange * exchange, char const * routine_name);
+void yac_interpolation_exchange_execute_get(
+  struct yac_interpolation_exchange * exchange, double ** recv_data,
+  char const * routine_name);
 
 void yac_interpolation_exchange_free(
   struct yac_interpolation_exchange * exchange);
