@@ -175,23 +175,10 @@ struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_new(
       src_redists, num_src_fields,
       with_frac_mask?2*collection_size:collection_size);
 
-  // get send buffer sizes from src_redists
+  // get send and recv buffer sizes from src_redists
   size_t * src_send_buffer_sizes =
     get_buffer_sizes(
       src_redists, num_src_fields, xt_redist_get_send_buffer_size);
-  // extend send buffer sizes for local source data if necessary
-  for (size_t i = 0, offset = 0; i < tgt_count; ++i) {
-    size_t curr_num_src = num_src_per_tgt[i];
-    for (size_t j = 0; j < curr_num_src; ++j, ++offset) {
-      size_t curr_src_field_idx = src_field_idx[offset];
-      if (curr_src_field_idx == SIZE_MAX) continue;
-      size_t curr_src_send_buffer_size =
-        src_send_buffer_sizes[curr_src_field_idx];
-      size_t curr_src_extent = (src_idx[offset] + 1) * sizeof(double);
-      if (curr_src_send_buffer_size < curr_src_extent)
-        src_send_buffer_sizes[curr_src_field_idx] = curr_src_extent;
-    }
-  }
   size_t * src_recv_buffer_sizes =
     get_buffer_sizes(
       src_redists, num_src_fields, xt_redist_get_recv_buffer_size);
