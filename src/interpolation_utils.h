@@ -250,24 +250,6 @@ static inline void compute_tgt_field(
 #undef COMPUTE_FIELD
 #undef FRAC_MASK_TOL
 
-static inline double ** interpolation_setup_src_buffer(
-  size_t * src_buffer_sizes, size_t num_src_fields, size_t collection_size) {
-
-  size_t src_buffer_size = 0;
-  for (int i = 0; i < num_src_fields; ++i)
-    src_buffer_size += src_buffer_sizes[i];
-  double ** src_buffer =
-    xmalloc(collection_size * num_src_fields * sizeof(*src_buffer));
-  src_buffer[0] = xmalloc(collection_size * src_buffer_size);
-  for (size_t i = 0, offset = 0; i < collection_size; ++i) {
-    for (size_t j = 0; j < num_src_fields; offset += src_buffer_sizes[j++]) {
-      src_buffer[i * num_src_fields + j] =
-        (double*)((char*)(src_buffer[0]) + offset);
-    }
-  }
-  return src_buffer;
-}
-
 static inline size_t * get_buffer_sizes(
   Xt_redist * redists, size_t num_src_fields,
   size_t (*xt_redist_get_buffer_size)(Xt_redist)) {
@@ -409,7 +391,7 @@ struct yac_interpolation_exchange {
 
 void yac_interpolation_buffer_init(
   struct yac_interpolation_buffer * buffer, size_t * buffer_sizes,
-  size_t num_src_fields, size_t collection_size);
+  size_t num_fields, size_t collection_size);
 void yac_interpolation_exchange_init(
   struct yac_interpolation_exchange * exchange, Xt_redist redist);
 

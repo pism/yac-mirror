@@ -50,13 +50,25 @@
 
 void yac_interpolation_buffer_init(
   struct yac_interpolation_buffer * buffer, size_t * buffer_sizes,
-  size_t num_src_fields, size_t collection_size) {
+  size_t num_fields, size_t collection_size) {
+
+  size_t buffer_size = 0;
+  for (int i = 0; i < num_fields; ++i)
+    buffer_size += buffer_sizes[i];
+  double ** buffer_data =
+    xmalloc(collection_size * num_fields * sizeof(*buffer_data));
+  buffer_data[0] = xmalloc(collection_size * buffer_size);
+  for (size_t i = 0, offset = 0; i < collection_size; ++i) {
+    for (size_t j = 0; j < num_fields; offset += buffer_sizes[j++]) {
+      buffer_data[i * num_fields + j] =
+        (double*)((char*)(buffer_data[0]) + offset);
+    }
+  }
 
   buffer->buffer_sizes = buffer_sizes;
-  buffer->buffer =
-    interpolation_setup_src_buffer(
-      buffer_sizes, num_src_fields, collection_size);
+  buffer->buffer = buffer_data;
 }
+
 void yac_interpolation_exchange_init(
   struct yac_interpolation_exchange * exchange, Xt_redist redist) {
 
