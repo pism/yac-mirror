@@ -386,6 +386,10 @@ void yac_interpolation_buffer_init(
   struct yac_interpolation_buffer * buffer, size_t * buffer_sizes,
   size_t num_fields, size_t collection_size);
 
+void yac_interpolation_buffer_copy(
+  struct yac_interpolation_buffer * dest, struct yac_interpolation_buffer * src,
+  size_t num_fields, size_t collection_size);
+
 void yac_interpolation_buffer_free(struct yac_interpolation_buffer * buffer);
 
 struct yac_interpolation_exchange {

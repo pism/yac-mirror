@@ -45,28 +45,43 @@
 
 #include <string.h>
 
+#include "utils.h"
 #include "interpolation.h"
 #include "interpolation_utils.h"
 
-void yac_interpolation_buffer_init(
-  struct yac_interpolation_buffer * buffer, size_t * buffer_sizes,
-  size_t num_fields, size_t collection_size) {
+static double ** allocate_buffer(
+  size_t * buffer_sizes, size_t num_fields, size_t collection_size) {
 
-  size_t buffer_size = 0;
+  size_t total_buffer_size = 0;
   for (int i = 0; i < num_fields; ++i)
-    buffer_size += buffer_sizes[i];
+    total_buffer_size += buffer_sizes[i];
   double ** buffer_data =
     xmalloc(collection_size * num_fields * sizeof(*buffer_data));
-  buffer_data[0] = xmalloc(collection_size * buffer_size);
+  buffer_data[0] = xmalloc(collection_size * total_buffer_size);
   for (size_t i = 0, offset = 0; i < collection_size; ++i) {
     for (size_t j = 0; j < num_fields; offset += buffer_sizes[j++]) {
       buffer_data[i * num_fields + j] =
         (double*)((char*)(buffer_data[0]) + offset);
     }
   }
+  return buffer_data;
+}
+
+void yac_interpolation_buffer_init(
+  struct yac_interpolation_buffer * buffer, size_t * buffer_sizes,
+  size_t num_fields, size_t collection_size) {
 
   buffer->buffer_sizes = buffer_sizes;
-  buffer->buffer = buffer_data;
+  buffer->buffer = allocate_buffer(buffer_sizes, num_fields, collection_size);
+}
+
+void yac_interpolation_buffer_copy(
+  struct yac_interpolation_buffer * dest, struct yac_interpolation_buffer * src,
+  size_t num_fields, size_t collection_size) {
+
+  dest->buffer_sizes = COPY_DATA(src->buffer_sizes, num_fields);
+  dest->buffer =
+    allocate_buffer(src->buffer_sizes, num_fields, collection_size);
 }
 
 void yac_interpolation_buffer_free(struct yac_interpolation_buffer * buffer) {
