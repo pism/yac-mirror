@@ -106,7 +106,9 @@ struct interpolation_sum_mvp_at_src {
 };
 
 static struct interpolation_type * yac_interpolation_sum_mvp_at_src_new_(
-  size_t collection_size, Xt_redist halo_redist, size_t * halo_sizes,
+  size_t collection_size, Xt_redist halo_redist,
+  struct yac_interpolation_buffer halo_data,
+  struct yac_interpolation_buffer result_data,
   size_t tgt_count, size_t * num_src_per_tgt, double * weights,
   size_t * src_field_idx, size_t * src_idx, size_t num_src_fields,
   Xt_redist result_redist, int with_frac_mask, int * ref_count) {
@@ -117,16 +119,11 @@ static struct interpolation_type * yac_interpolation_sum_mvp_at_src_new_(
   mvp_at_src->vtable = &interpolation_sum_mvp_at_src_vtable;
   mvp_at_src->collection_size = collection_size;
   mvp_at_src->with_frac_mask = with_frac_mask;
-  yac_interpolation_buffer_init(
-      &(mvp_at_src->halo_data), halo_sizes, num_src_fields,
-    with_frac_mask?2*collection_size:collection_size);
+  mvp_at_src->halo_data = halo_data;
+  mvp_at_src->result_data = result_data;
   yac_interpolation_exchange_init(&(mvp_at_src->src2halo), halo_redist);
-  mvp_at_src->tgt_count = tgt_count;
-  size_t result_buffer_size = tgt_count * sizeof(double);
-  yac_interpolation_buffer_init(
-    &(mvp_at_src->result_data), COPY_DATA(&result_buffer_size, 1), 1,
-    collection_size);
   yac_interpolation_exchange_init(&(mvp_at_src->result2tgt), result_redist);
+  mvp_at_src->tgt_count = tgt_count;
   mvp_at_src->num_src_per_tgt = num_src_per_tgt;
   mvp_at_src->weights = weights;
   mvp_at_src->src_field_idx = src_field_idx;
@@ -165,16 +162,18 @@ struct interpolation_type * yac_interpolation_sum_mvp_at_src_new(
   Xt_redist result_redist =
     combine_redists(&result_redist_, 1, collection_size);
 
-  size_t * halo_sizes =
-    get_buffer_sizes(
-      halo_redists, num_src_fields, xt_redist_get_recv_buffer_size);
-
   size_t total_num_src = 0;
   for (size_t i = 0; i < tgt_count; ++i) total_num_src += num_src_per_tgt[i];
 
   return
     yac_interpolation_sum_mvp_at_src_new_(
-      collection_size, halo_redist, halo_sizes, tgt_count,
+      collection_size, halo_redist,
+      yac_interpolation_buffer_init(
+        halo_redists, num_src_fields,
+        with_frac_mask?2*collection_size:collection_size, RECV_BUFFER),
+      yac_interpolation_buffer_init(
+        &result_redist_, 1, collection_size, SEND_BUFFER),
+      tgt_count,
       COPY_DATA(num_src_per_tgt, tgt_count),
       (weights != NULL)?COPY_DATA(weights, total_num_src):NULL,
       COPY_DATA(src_field_idx, total_num_src),
@@ -373,9 +372,13 @@ static struct interpolation_type * yac_interpolation_sum_mvp_at_src_copy(
       sum_mvp_at_src->collection_size,
       (sum_mvp_at_src->src2halo.redist != NULL)?
         xt_redist_copy(sum_mvp_at_src->src2halo.redist):NULL,
-      COPY_DATA(
-        sum_mvp_at_src->halo_data.buffer_sizes,
-        sum_mvp_at_src->num_src_fields), sum_mvp_at_src->tgt_count,
+      yac_interpolation_buffer_copy(
+        sum_mvp_at_src->halo_data, sum_mvp_at_src->num_src_fields,
+        sum_mvp_at_src->with_frac_mask?
+          2*sum_mvp_at_src->collection_size:sum_mvp_at_src->collection_size),
+      yac_interpolation_buffer_copy(
+        sum_mvp_at_src->result_data, 1, sum_mvp_at_src->collection_size),
+      sum_mvp_at_src->tgt_count,
       sum_mvp_at_src->num_src_per_tgt, sum_mvp_at_src->weights,
       sum_mvp_at_src->src_field_idx, sum_mvp_at_src->src_idx,
       sum_mvp_at_src->num_src_fields,

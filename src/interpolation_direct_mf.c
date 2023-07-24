@@ -98,16 +98,14 @@ struct interpolation_direct_mf {
 };
 
 static struct interpolation_type * yac_interpolation_direct_mf_new_(
-  size_t collection_size, Xt_redist redist, size_t * src_send_buffer_sizes,
-  size_t num_src_fields) {
+  size_t collection_size, Xt_redist redist,
+  struct yac_interpolation_buffer src_data, size_t num_src_fields) {
 
   struct interpolation_direct_mf * direct_mf = xmalloc(1 * sizeof(*direct_mf));
 
   direct_mf->vtable = &interpolation_direct_mf_vtable;
   direct_mf->collection_size = collection_size;
-  yac_interpolation_buffer_init(
-    &(direct_mf->src_data), src_send_buffer_sizes, num_src_fields,
-    collection_size);
+  direct_mf->src_data = src_data;
   yac_interpolation_exchange_init(&(direct_mf->src2tgt), redist);
   direct_mf->src_field_buffer =
     xmalloc(num_src_fields * collection_size *
@@ -133,12 +131,11 @@ struct interpolation_type * yac_interpolation_direct_mf_new(
 
   Xt_redist redist = combine_redists(redists, num_src_fields, collection_size);
 
-  size_t * src_send_buffer_sizes =
-    get_buffer_sizes(redists, num_src_fields, xt_redist_get_send_buffer_size);
-
   return
     yac_interpolation_direct_mf_new_(
-      collection_size, redist, src_send_buffer_sizes, num_src_fields);
+      collection_size, redist,
+      yac_interpolation_buffer_init(
+        redists, num_src_fields, collection_size, SEND_BUFFER), num_src_fields);
 }
 
 static int yac_interpolation_direct_mf_is_source(
@@ -311,9 +308,9 @@ static struct interpolation_type * yac_interpolation_direct_mf_copy(
       direct_mf->collection_size,
       (direct_mf->src2tgt.redist != NULL)?
         xt_redist_copy(direct_mf->src2tgt.redist):NULL,
-      COPY_DATA(
-        direct_mf->src_data.buffer_sizes,
-        direct_mf->num_src_fields),
+      yac_interpolation_buffer_copy(
+        direct_mf->src_data, direct_mf->num_src_fields,
+        direct_mf->collection_size),
       direct_mf->num_src_fields);
 }
 

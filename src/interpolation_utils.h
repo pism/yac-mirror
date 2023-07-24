@@ -250,55 +250,6 @@ static inline void compute_tgt_field(
 #undef COMPUTE_FIELD
 #undef FRAC_MASK_TOL
 
-static inline size_t * get_buffer_sizes(
-  Xt_redist * redists, size_t num_src_fields,
-  size_t (*xt_redist_get_buffer_size)(Xt_redist)) {
-
-  size_t * buffer_sizes;
-  if (redists == NULL) {
-    buffer_sizes = xcalloc(num_src_fields, sizeof(*buffer_sizes));
-  } else {
-    buffer_sizes = xmalloc(num_src_fields * sizeof(*buffer_sizes));
-    for (size_t i = 0; i < num_src_fields; ++i)
-      buffer_sizes[i] = xt_redist_get_buffer_size(redists[i]);
-  }
-  return buffer_sizes;
-}
-
-static inline size_t xt_redist_get_buffer_size(
-  Xt_redist redist, MPI_Datatype(*xt_redist_get_MPI_Datatype)(Xt_redist, int)) {
-
-  if (redist == NULL) return 0;
-
-  MPI_Comm comm = xt_redist_get_MPI_Comm(redist);
-  int comm_size;
-  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
-
-  size_t max_size = 0;
-
-  for (int i = 0; i < comm_size; ++i) {
-
-    MPI_Datatype dt = xt_redist_get_MPI_Datatype(redist, i);
-    if (dt == MPI_DATATYPE_NULL) continue;
-    MPI_Aint lb, extent;
-    yac_mpi_call(MPI_Type_get_extent(dt, &lb, &extent), comm);
-    size_t curr_size = (size_t)extent + (size_t)lb;
-    if (curr_size > max_size) max_size = curr_size;
-    yac_mpi_call(MPI_Type_free(&dt), comm);
-  }
-  return max_size;
-}
-
-static inline size_t xt_redist_get_send_buffer_size(Xt_redist redist) {
-
-  return xt_redist_get_buffer_size(redist, xt_redist_get_send_MPI_Datatype);
-}
-
-static inline size_t xt_redist_get_recv_buffer_size(Xt_redist redist) {
-
-  return xt_redist_get_buffer_size(redist, xt_redist_get_recv_MPI_Datatype);
-}
-
 static inline Xt_redist combine_redists(
   Xt_redist * redists, size_t num_redists, size_t collection_size) {
 
@@ -376,19 +327,24 @@ static inline void check_get_comm_buffer_state(
     routine_name, buffer_name)
 }
 
+enum yac_interpolation_buffer_type {
+  SEND_BUFFER,
+  RECV_BUFFER,
+};
+
 struct yac_interpolation_buffer {
 
   double ** buffer;
   size_t * buffer_sizes;
 };
 
-void yac_interpolation_buffer_init(
-  struct yac_interpolation_buffer * buffer, size_t * buffer_sizes,
-  size_t num_fields, size_t collection_size);
+struct yac_interpolation_buffer yac_interpolation_buffer_init(
+  Xt_redist * redists, size_t num_fields, size_t collection_size,
+  enum yac_interpolation_buffer_type type);
 
-void yac_interpolation_buffer_copy(
-  struct yac_interpolation_buffer * dest, struct yac_interpolation_buffer * src,
-  size_t num_fields, size_t collection_size);
+struct yac_interpolation_buffer yac_interpolation_buffer_copy(
+  struct yac_interpolation_buffer buffer, size_t num_fields,
+  size_t collection_size);
 
 void yac_interpolation_buffer_free(struct yac_interpolation_buffer * buffer);
 
