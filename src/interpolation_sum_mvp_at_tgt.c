@@ -175,11 +175,28 @@ struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_new(
   size_t total_num_src = 0;
   for (size_t i = 0; i < tgt_count; ++i) total_num_src += num_src_per_tgt[i];
 
-  return
+  // in case a process is both source and target, the send buffer is also used
+  // to copy the send field (and send_frac_mask) in the put for the get
+  // --> we have to make sure that the buffer contains all locally required
+  //     data
+  size_t * min_buffer_sizes =
+    xcalloc(num_src_fields, sizeof(*min_buffer_sizes));
+  for (size_t i = 0, offset = 0; i < tgt_count; ++i) {
+    size_t curr_num_src = num_src_per_tgt[i];
+    for (size_t j = 0; j < curr_num_src; ++j, ++offset) {
+      size_t curr_src_field_idx = src_field_idx[offset];
+      if (curr_src_field_idx == SIZE_MAX) continue;
+      size_t curr_src_extent = (src_idx[offset] + 1) * sizeof(double);
+      if (min_buffer_sizes[curr_src_field_idx] < curr_src_extent)
+        min_buffer_sizes[curr_src_field_idx] = curr_src_extent;
+    }
+  }
+
+  struct interpolation_type * interp =
     yac_interpolation_sum_mvp_at_tgt_new_(
       collection_size, src_redist,
-      yac_interpolation_buffer_init(
-        src_redists, num_src_fields,
+      yac_interpolation_buffer_init_2(
+        src_redists, min_buffer_sizes, num_src_fields,
         with_frac_mask?2*collection_size:collection_size, SEND_BUFFER),
       yac_interpolation_buffer_init(
         src_redists, num_src_fields,
@@ -190,6 +207,9 @@ struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_new(
       COPY_DATA(src_field_idx, total_num_src),
       COPY_DATA(src_idx, total_num_src),
       num_src_fields, with_frac_mask, NULL);
+
+  free(min_buffer_sizes);
+  return interp;
 }
 
 static int yac_interpolation_sum_mvp_at_tgt_is_source(

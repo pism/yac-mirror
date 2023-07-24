@@ -302,6 +302,10 @@ struct yac_interpolation_buffer yac_interpolation_buffer_init(
   Xt_redist * redists, size_t num_fields, size_t collection_size,
   enum yac_interpolation_buffer_type type);
 
+struct yac_interpolation_buffer yac_interpolation_buffer_init_2(
+  Xt_redist * redists, size_t * min_buffer_sizes, size_t num_fields,
+  size_t collection_size, enum yac_interpolation_buffer_type type);
+
 struct yac_interpolation_buffer yac_interpolation_buffer_copy(
   struct yac_interpolation_buffer buffer, size_t num_fields,
   size_t collection_size);
