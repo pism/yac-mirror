@@ -300,9 +300,7 @@ static void yac_interpolation_direct_delete(
   if (direct->src2tgt.redist != NULL)
     xt_redist_delete(direct->src2tgt.redist);
   xt_request_wait(&(direct->src2tgt.request));
-  free(direct->src_data.buffer[0]);
-  free(direct->src_data.buffer);
-  free(direct->src_data.buffer_sizes);
+  yac_interpolation_buffer_free(&(direct->src_data));
   free(direct->src_field_buffer);
   free(direct->dummy_recv_buffer);
   free(direct);

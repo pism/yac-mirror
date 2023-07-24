@@ -395,14 +395,10 @@ static void yac_interpolation_sum_mvp_at_src_delete(
   xt_request_wait(&(sum_mvp_at_src->result2tgt.request));
   if (sum_mvp_at_src->result2tgt.redist != NULL)
     xt_redist_delete(sum_mvp_at_src->result2tgt.redist);
-  free(sum_mvp_at_src->result_data.buffer[0]);
-  free(sum_mvp_at_src->result_data.buffer);
-  free(sum_mvp_at_src->result_data.buffer_sizes);
+  yac_interpolation_buffer_free(&(sum_mvp_at_src->result_data));
   if (sum_mvp_at_src->src2halo.redist != NULL)
     xt_redist_delete(sum_mvp_at_src->src2halo.redist);
-  free(sum_mvp_at_src->halo_data.buffer_sizes);
-  free(sum_mvp_at_src->halo_data.buffer[0]);
-  free(sum_mvp_at_src->halo_data.buffer);
+  yac_interpolation_buffer_free(&(sum_mvp_at_src->halo_data));
   free(sum_mvp_at_src->src_fields_buffer);
 
   if (!--(*(sum_mvp_at_src->ref_count))) {

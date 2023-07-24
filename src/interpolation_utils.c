@@ -69,6 +69,13 @@ void yac_interpolation_buffer_init(
   buffer->buffer = buffer_data;
 }
 
+void yac_interpolation_buffer_free(struct yac_interpolation_buffer * buffer) {
+
+  free(buffer->buffer[0]);
+  free(buffer->buffer);
+  free(buffer->buffer_sizes);
+}
+
 void yac_interpolation_exchange_init(
   struct yac_interpolation_exchange * exchange, Xt_redist redist) {
 

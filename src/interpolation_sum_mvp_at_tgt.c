@@ -432,12 +432,8 @@ static void yac_interpolation_sum_mvp_at_tgt_delete(
   free(sum_mvp_at_tgt->src_fields);
   if (sum_mvp_at_tgt->src_frac_masks != NULL)
     free(sum_mvp_at_tgt->src_frac_masks);
-  free(sum_mvp_at_tgt->src_send_data.buffer[0]);
-  free(sum_mvp_at_tgt->src_send_data.buffer);
-  free(sum_mvp_at_tgt->src_send_data.buffer_sizes);
-  free(sum_mvp_at_tgt->src_recv_data.buffer[0]);
-  free(sum_mvp_at_tgt->src_recv_data.buffer);
-  free(sum_mvp_at_tgt->src_recv_data.buffer_sizes);
+  yac_interpolation_buffer_free(&(sum_mvp_at_tgt->src_send_data));
+  yac_interpolation_buffer_free(&(sum_mvp_at_tgt->src_recv_data));
   free(sum_mvp_at_tgt->src_fields_buffer);
 
   if (!--(*(sum_mvp_at_tgt->ref_count))) {

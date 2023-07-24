@@ -382,6 +382,12 @@ struct yac_interpolation_buffer {
   size_t * buffer_sizes;
 };
 
+void yac_interpolation_buffer_init(
+  struct yac_interpolation_buffer * buffer, size_t * buffer_sizes,
+  size_t num_fields, size_t collection_size);
+
+void yac_interpolation_buffer_free(struct yac_interpolation_buffer * buffer);
+
 struct yac_interpolation_exchange {
 
   enum buffer_state buffer_state;
@@ -389,9 +395,6 @@ struct yac_interpolation_exchange {
   Xt_request request;
 };
 
-void yac_interpolation_buffer_init(
-  struct yac_interpolation_buffer * buffer, size_t * buffer_sizes,
-  size_t num_fields, size_t collection_size);
 void yac_interpolation_exchange_init(
   struct yac_interpolation_exchange * exchange, Xt_redist redist);
 
