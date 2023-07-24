@@ -124,7 +124,9 @@ static struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_new_(
   mvp_at_tgt->with_frac_mask = with_frac_mask;
   mvp_at_tgt->src_send_data = src_send_data;
   mvp_at_tgt->src_recv_data = src_recv_data;
-  yac_interpolation_exchange_init(&(mvp_at_tgt->src2tgt), src_redist);
+  yac_interpolation_exchange_init(
+    &(mvp_at_tgt->src2tgt), src_redist, num_src_fields,
+    with_frac_mask?2*collection_size:collection_size);
   mvp_at_tgt->src_fields =
     xmalloc(collection_size * sizeof(*(mvp_at_tgt->src_fields)));
   for (size_t i = 0; i < collection_size; ++i)

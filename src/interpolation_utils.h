@@ -353,10 +353,12 @@ struct yac_interpolation_exchange {
   enum buffer_state buffer_state;
   Xt_redist redist;
   Xt_request request;
+  size_t count;
 };
 
 void yac_interpolation_exchange_init(
-  struct yac_interpolation_exchange * exchange, Xt_redist redist);
+  struct yac_interpolation_exchange * exchange, Xt_redist redist,
+  size_t num_fields, size_t collection_size);
 
 void yac_interpolation_exchange_free(
   struct yac_interpolation_exchange * exchange);

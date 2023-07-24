@@ -105,7 +105,8 @@ static struct interpolation_type * yac_interpolation_direct_new_(
   direct->vtable = &interpolation_direct_vtable;
   direct->collection_size = collection_size;
   direct->src_data = src_data;
-  yac_interpolation_exchange_init(&(direct->src2tgt), redist);
+  yac_interpolation_exchange_init(
+    &(direct->src2tgt), redist, 1, collection_size);
   direct->src_field_buffer =
     xmalloc(collection_size * sizeof(*(direct->src_field_buffer)));
   direct->dummy_recv_buffer =

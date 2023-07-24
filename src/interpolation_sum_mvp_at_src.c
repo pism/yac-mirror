@@ -121,8 +121,11 @@ static struct interpolation_type * yac_interpolation_sum_mvp_at_src_new_(
   mvp_at_src->with_frac_mask = with_frac_mask;
   mvp_at_src->halo_data = halo_data;
   mvp_at_src->result_data = result_data;
-  yac_interpolation_exchange_init(&(mvp_at_src->src2halo), halo_redist);
-  yac_interpolation_exchange_init(&(mvp_at_src->result2tgt), result_redist);
+  yac_interpolation_exchange_init(
+    &(mvp_at_src->src2halo), halo_redist, num_src_fields,
+    (with_frac_mask?2*collection_size:collection_size));
+  yac_interpolation_exchange_init(
+    &(mvp_at_src->result2tgt), result_redist, 1, collection_size);
   mvp_at_src->tgt_count = tgt_count;
   mvp_at_src->num_src_per_tgt = num_src_per_tgt;
   mvp_at_src->weights = weights;

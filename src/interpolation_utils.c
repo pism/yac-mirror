@@ -155,11 +155,13 @@ void yac_interpolation_buffer_free(struct yac_interpolation_buffer * buffer) {
 }
 
 void yac_interpolation_exchange_init(
-  struct yac_interpolation_exchange * exchange, Xt_redist redist) {
+  struct yac_interpolation_exchange * exchange, Xt_redist redist,
+  size_t num_fields, size_t collection_size) {
 
   exchange->redist = redist;
   exchange->request = XT_REQUEST_NULL;
   exchange->buffer_state = BUFFER_UNUSED;
+  exchange->count = num_fields * collection_size;
 }
 
 void yac_interpolation_exchange_free(
