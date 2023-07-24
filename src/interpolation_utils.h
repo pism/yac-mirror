@@ -51,12 +51,6 @@
 #include "core/ppm_xfuncs.h"
 #include "yac_mpi.h"
 
-enum exchange_state {
-  EXCHANGE_IDLE,   //! exchange is currently not in use
-  EXCHANGE_WAIT,   //! contains valid data, but is not yet communicated
-  EXCHANGE_ACTIVE, //! contains valid data, which is being communicated
-};
-
 static inline void compute_tgt_field_wgt(
   double const * restrict ** src_fields,
   double const * restrict ** src_frac_masks,
@@ -312,42 +306,4 @@ struct yac_interpolation_buffer yac_interpolation_buffer_copy(
 
 void yac_interpolation_buffer_free(struct yac_interpolation_buffer * buffer);
 
-struct yac_interpolation_exchange {
-
-  char * name;
-
-  enum exchange_state state;
-  Xt_redist redist;
-  Xt_request request;
-  size_t count;
-
-  int is_source, is_target;
-  void const ** temp_send_buffer;
-  void ** dummy_buffer;
-};
-
-void yac_interpolation_exchange_init(
-  struct yac_interpolation_exchange * exchange, Xt_redist redist,
-  size_t num_fields, size_t collection_size, char const * name);
-
-int yac_interpolation_exchange_is_source(
-  struct yac_interpolation_exchange * exchange);
-int yac_interpolation_exchange_is_target(
-  struct yac_interpolation_exchange * exchange);
-
-void yac_interpolation_exchange_execute(
-  struct yac_interpolation_exchange * exchange,
-  double const ** send_data, double ** recv_data, char const * routine_name);
-void yac_interpolation_exchange_execute_put(
-  struct yac_interpolation_exchange * exchange, double const ** send_data,
-  char const * routine_name);
-void yac_interpolation_exchange_wait(
-  struct yac_interpolation_exchange * exchange, char const * routine_name);
-void yac_interpolation_exchange_execute_get(
-  struct yac_interpolation_exchange * exchange, double ** recv_data,
-  char const * routine_name);
-
-void yac_interpolation_exchange_free(
-  struct yac_interpolation_exchange * exchange);
-
-#endif
+#endif // INTERPOLATION_UTILS_H

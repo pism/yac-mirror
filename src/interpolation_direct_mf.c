@@ -49,6 +49,7 @@
 #include "utils.h"
 #include "yaxt.h"
 #include "interpolation_utils.h"
+#include "interpolation_exchange.h"
 
 static int yac_interpolation_direct_mf_is_source(
   struct interpolation_type * interp);
