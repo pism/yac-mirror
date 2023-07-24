@@ -116,10 +116,8 @@ static struct interpolation_type * yac_interpolation_direct_mf_new_(
     xcalloc(num_src_fields * collection_size,
             sizeof(*(direct_mf->tgt_field_buffer)));
   direct_mf->num_src_fields = num_src_fields;
-  direct_mf->is_source =
-    (redist != NULL) && (xt_redist_get_num_send_msg(redist) > 0);
-  direct_mf->is_target =
-    (redist != NULL) && (xt_redist_get_num_recv_msg(redist) > 0);
+  direct_mf->is_source = yac_interpolation_exchange_is_source(&(direct_mf->src2tgt));
+  direct_mf->is_target = yac_interpolation_exchange_is_target(&(direct_mf->src2tgt));
 
   return (struct interpolation_type *)direct_mf;
 }

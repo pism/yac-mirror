@@ -326,6 +326,11 @@ void yac_interpolation_exchange_init(
   struct yac_interpolation_exchange * exchange, Xt_redist redist,
   size_t num_fields, size_t collection_size, char const * name);
 
+int yac_interpolation_exchange_is_source(
+  struct yac_interpolation_exchange * exchange);
+int yac_interpolation_exchange_is_target(
+  struct yac_interpolation_exchange * exchange);
+
 void yac_interpolation_exchange_execute(
   struct yac_interpolation_exchange * exchange,
   double const ** send_data, double ** recv_data, char const * routine_name);

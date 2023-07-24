@@ -173,6 +173,18 @@ void yac_interpolation_exchange_init(
     xcalloc(exchange->count, sizeof(*(exchange->dummy_buffer)));
 }
 
+int yac_interpolation_exchange_is_source(
+  struct yac_interpolation_exchange * exchange) {
+
+  return exchange->is_source;
+}
+
+int yac_interpolation_exchange_is_target(
+  struct yac_interpolation_exchange * exchange) {
+
+  return exchange->is_target;
+}
+
 void yac_interpolation_exchange_wait(
   struct yac_interpolation_exchange * exchange, char const * routine_name) {
 

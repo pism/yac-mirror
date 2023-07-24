@@ -138,12 +138,11 @@ static struct interpolation_type * yac_interpolation_sum_mvp_at_src_new_(
       (with_frac_mask?2*collection_size:collection_size) * num_src_fields *
       sizeof(*(mvp_at_src->src_fields_buffer)));
   mvp_at_src->is_source =
-    (halo_redist != NULL) ||
-    ((result_redist != NULL) &&
-     (xt_redist_get_num_send_msg(result_redist) > 0));
+    yac_interpolation_exchange_is_source(&(mvp_at_src->src2halo)) ||
+    yac_interpolation_exchange_is_target(&(mvp_at_src->src2halo)) ||
+    yac_interpolation_exchange_is_source(&(mvp_at_src->result2tgt));
   mvp_at_src->is_target =
-    (result_redist != NULL) &&
-    (xt_redist_get_num_recv_msg(result_redist) > 0);
+    yac_interpolation_exchange_is_target(&(mvp_at_src->result2tgt));
 
   mvp_at_src->ref_count =
     (ref_count == NULL)?xcalloc(1, sizeof(*mvp_at_src->ref_count)):ref_count;

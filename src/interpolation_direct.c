@@ -108,10 +108,8 @@ static struct interpolation_type * yac_interpolation_direct_new_(
     &(direct->src2tgt), redist, 1, collection_size, "source to target");
   direct->src_field_buffer =
     xcalloc(collection_size, sizeof(*(direct->src_field_buffer)));
-  direct->is_source =
-    (redist != NULL) && (xt_redist_get_num_send_msg(redist) > 0);
-  direct->is_target =
-    (redist != NULL) && (xt_redist_get_num_recv_msg(redist) > 0);
+  direct->is_source = yac_interpolation_exchange_is_source(&(direct->src2tgt));
+  direct->is_target = yac_interpolation_exchange_is_target(&(direct->src2tgt));
 
   return (struct interpolation_type *)direct;
 }

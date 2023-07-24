@@ -151,7 +151,7 @@ static struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_new_(
   mvp_at_tgt->src_idx = src_idx;
   mvp_at_tgt->num_src_fields = num_src_fields;
   mvp_at_tgt->is_source =
-    (src_redist != NULL) && (xt_redist_get_num_send_msg(src_redist) > 0);;
+    yac_interpolation_exchange_is_source(&(mvp_at_tgt->src2tgt));
   mvp_at_tgt->is_target = tgt_count > 0;
 
   mvp_at_tgt->ref_count =
