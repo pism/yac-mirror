@@ -297,9 +297,7 @@ static void yac_interpolation_direct_delete(
 
   struct interpolation_direct * direct = (struct interpolation_direct*)interp;
 
-  if (direct->src2tgt.redist != NULL)
-    xt_redist_delete(direct->src2tgt.redist);
-  xt_request_wait(&(direct->src2tgt.request));
+  yac_interpolation_exchange_free(&(direct->src2tgt));
   yac_interpolation_buffer_free(&(direct->src_data));
   free(direct->src_field_buffer);
   free(direct->dummy_recv_buffer);

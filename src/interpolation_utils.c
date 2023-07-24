@@ -83,3 +83,12 @@ void yac_interpolation_exchange_init(
   exchange->request = XT_REQUEST_NULL;
   exchange->buffer_state = BUFFER_UNUSED;
 }
+
+void yac_interpolation_exchange_free(
+  struct yac_interpolation_exchange * exchange) {
+
+  if (exchange->redist != NULL) {
+    xt_request_wait(&(exchange->request));
+    xt_redist_delete(exchange->redist);
+  }
+}

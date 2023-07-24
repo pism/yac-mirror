@@ -325,11 +325,9 @@ static void yac_interpolation_direct_mf_delete(
   struct interpolation_direct_mf * direct_mf =
     (struct interpolation_direct_mf*)interp;
 
-    if (direct_mf->src2tgt.redist != NULL)
-      xt_redist_delete(direct_mf->src2tgt.redist);
-    xt_request_wait(&(direct_mf->src2tgt.request));
-    yac_interpolation_buffer_free(&(direct_mf->src_data));
-    free(direct_mf->src_field_buffer);
-    free(direct_mf->dummy_recv_buffer);
-    free(direct_mf);
+  yac_interpolation_exchange_free(&(direct_mf->src2tgt));
+  yac_interpolation_buffer_free(&(direct_mf->src_data));
+  free(direct_mf->src_field_buffer);
+  free(direct_mf->dummy_recv_buffer);
+  free(direct_mf);
 }

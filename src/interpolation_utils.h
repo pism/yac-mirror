@@ -398,4 +398,7 @@ struct yac_interpolation_exchange {
 void yac_interpolation_exchange_init(
   struct yac_interpolation_exchange * exchange, Xt_redist redist);
 
+void yac_interpolation_exchange_free(
+  struct yac_interpolation_exchange * exchange);
+
 #endif
