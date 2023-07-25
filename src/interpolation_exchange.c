@@ -68,6 +68,44 @@ struct yac_interpolation_exchange {
   void ** dummy_buffer;
 };
 
+static Xt_redist combine_redists(
+  Xt_redist * redists, size_t num_redists, size_t collection_size) {
+
+  // check redists
+  if (redists != NULL) {
+    int redists_are_null = redists[0] == NULL;
+    for (size_t i = 1; i < num_redists; ++i)
+      YAC_ASSERT(
+        redists_are_null == (redists[i] == NULL),
+        "ERROR(combine_redists): invalid argument")
+    if (redists_are_null) return NULL;
+  } else {
+    return NULL;
+  }
+
+  if (collection_size == 1) {
+    if (num_redists == 1) return xt_redist_copy(redists[0]);
+    else
+      return
+        xt_redist_collection_new(
+          redists, (int)(num_redists * collection_size), -1,
+          xt_redist_get_MPI_Comm(redists[0]));
+
+  } else {
+    Xt_redist * redists_buffer =
+      xmalloc(collection_size * num_redists * sizeof(*redists_buffer));
+    for (size_t i = 0; i < collection_size; ++i)
+      for (size_t j = 0; j < num_redists; ++j)
+        redists_buffer[i * num_redists + j] = redists[j];
+    Xt_redist redist =
+      xt_redist_collection_new(
+        redists_buffer, (int)(num_redists * collection_size), -1,
+        xt_redist_get_MPI_Comm(redists[0]));
+    free(redists_buffer);
+    return redist;
+  }
+}
+
 static struct yac_interpolation_exchange * yac_interpolation_exchange_new_(
   Xt_redist redist, size_t count, char const * name) {
 
@@ -91,8 +129,13 @@ static struct yac_interpolation_exchange * yac_interpolation_exchange_new_(
 }
 
 struct yac_interpolation_exchange * yac_interpolation_exchange_new(
-  Xt_redist redist, size_t num_fields, size_t collection_size,
-  char const * name) {
+  Xt_redist * redists, size_t num_fields, size_t collection_size,
+  int with_frac_mask, char const * name) {
+
+  if (with_frac_mask) collection_size *= 2;
+
+  Xt_redist redist =
+    combine_redists(redists, num_fields, collection_size);
 
   return
     yac_interpolation_exchange_new_(
@@ -105,7 +148,6 @@ struct yac_interpolation_exchange * yac_interpolation_exchange_copy(
   return yac_interpolation_exchange_new_(
     (exchange->redist == NULL)?NULL:xt_redist_copy(exchange->redist),
     exchange->count, exchange->name);
-
 }
 
 int yac_interpolation_exchange_is_source(

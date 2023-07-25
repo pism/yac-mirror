@@ -243,44 +243,6 @@ static inline void compute_tgt_field(
 #undef COMPUTE_FIELD
 #undef FRAC_MASK_TOL
 
-static inline Xt_redist combine_redists(
-  Xt_redist * redists, size_t num_redists, size_t collection_size) {
-
-  // check redists
-  if (redists != NULL) {
-    int redists_are_null = redists[0] == NULL;
-    for (size_t i = 1; i < num_redists; ++i)
-      YAC_ASSERT(
-        redists_are_null == (redists[i] == NULL),
-        "ERROR(combine_redists): invalid argument")
-    if (redists_are_null) return NULL;
-  } else {
-    return NULL;
-  }
-
-  if (collection_size == 1) {
-    if (num_redists == 1) return xt_redist_copy(redists[0]);
-    else
-      return
-        xt_redist_collection_new(
-          redists, (int)(num_redists * collection_size), -1,
-          xt_redist_get_MPI_Comm(redists[0]));
-
-  } else {
-    Xt_redist * redists_buffer =
-      xmalloc(collection_size * num_redists * sizeof(*redists_buffer));
-    for (size_t i = 0; i < collection_size; ++i)
-      for (size_t j = 0; j < num_redists; ++j)
-        redists_buffer[i * num_redists + j] = redists[j];
-    Xt_redist redist =
-      xt_redist_collection_new(
-        redists_buffer, (int)(num_redists * collection_size), -1,
-        xt_redist_get_MPI_Comm(redists[0]));
-    free(redists_buffer);
-    return redist;
-  }
-}
-
 enum yac_interpolation_buffer_type {
   SEND_BUFFER,
   RECV_BUFFER,

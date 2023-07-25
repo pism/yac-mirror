@@ -124,13 +124,11 @@ static struct interpolation_type * yac_interpolation_direct_mf_new_(
 struct interpolation_type * yac_interpolation_direct_mf_new(
   size_t collection_size, Xt_redist * redists, size_t num_src_fields) {
 
-  Xt_redist redist = combine_redists(redists, num_src_fields, collection_size);
-
   return
     yac_interpolation_direct_mf_new_(
       collection_size,
       yac_interpolation_exchange_new(
-        redist, num_src_fields, collection_size, "source to target"),
+        redists, num_src_fields, collection_size, 0, "source to target"),
       yac_interpolation_buffer_init(
         redists, num_src_fields, collection_size, SEND_BUFFER), num_src_fields);
 }

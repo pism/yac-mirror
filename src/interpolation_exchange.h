@@ -51,8 +51,8 @@
 struct yac_interpolation_exchange;
 
 struct yac_interpolation_exchange * yac_interpolation_exchange_new(
-  Xt_redist redist, size_t num_fields, size_t collection_size,
-  char const * name);
+  Xt_redist * redists, size_t num_fields, size_t collection_size,
+  int with_frac_mask, char const * name);
 struct yac_interpolation_exchange * yac_interpolation_exchange_copy(
   struct yac_interpolation_exchange * exchange);
 
