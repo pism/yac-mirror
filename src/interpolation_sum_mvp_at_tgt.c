@@ -236,14 +236,8 @@ static void yac_interpolation_sum_mvp_at_tgt_execute(
   struct interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
     (struct interpolation_sum_mvp_at_tgt *)interp;
 
-  int with_frac_mask = frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
-  YAC_ASSERT_F(
-    with_frac_mask == sum_mvp_at_tgt->with_frac_mask,
-    "ERROR(yac_interpolation_sum_mvp_at_tgt_execute) "
-    "with_frac_mask does not match value provided to constructor\n"
-    "(frac_mask_fallback_value = %lf with_frac_mask = %d "
-    "with_frac_mask(constructor) %d)",
-    frac_mask_fallback_value, with_frac_mask, sum_mvp_at_tgt->with_frac_mask)
+  int with_frac_mask = sum_mvp_at_tgt->with_frac_mask;
+  CHECK_WITH_FRAC_MASK("yac_interpolation_sum_mvp_at_tgt_execute")
 
   size_t collection_size = sum_mvp_at_tgt->collection_size;
   size_t num_src_fields = sum_mvp_at_tgt->num_src_fields;
@@ -300,14 +294,8 @@ static void yac_interpolation_sum_mvp_at_tgt_execute_put(
       sum_mvp_at_tgt->src2tgt,
       "yac_interpolation_sum_mvp_at_tgt_execute_put");
 
-    int with_frac_mask = frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
-    YAC_ASSERT_F(
-      with_frac_mask == sum_mvp_at_tgt->with_frac_mask,
-      "ERROR(yac_interpolation_sum_mvp_at_tgt_execute_put) "
-      "with_frac_mask does not match value provided to constructor\n"
-      "(frac_mask_fallback_value = %lf with_frac_mask = %d "
-      "with_frac_mask(constructor) %d)",
-      frac_mask_fallback_value, with_frac_mask, sum_mvp_at_tgt->with_frac_mask)
+    int with_frac_mask = sum_mvp_at_tgt->with_frac_mask;
+    CHECK_WITH_FRAC_MASK("yac_interpolation_sum_mvp_at_tgt_execute_put")
 
     size_t collection_size = sum_mvp_at_tgt->collection_size;
     size_t num_src_fields = sum_mvp_at_tgt->num_src_fields;
@@ -340,14 +328,8 @@ static void yac_interpolation_sum_mvp_at_tgt_execute_get(
   struct interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
     (struct interpolation_sum_mvp_at_tgt*)interp;
 
-  int with_frac_mask = frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
-  YAC_ASSERT_F(
-    with_frac_mask == sum_mvp_at_tgt->with_frac_mask,
-    "ERROR(yac_interpolation_sum_mvp_at_tgt_execute_get) "
-    "with_frac_mask does not match value provided to constructor\n"
-    "(frac_mask_fallback_value = %lf with_frac_mask = %d "
-    "with_frac_mask(constructor) %d)",
-    frac_mask_fallback_value, with_frac_mask, sum_mvp_at_tgt->with_frac_mask)
+  int with_frac_mask = sum_mvp_at_tgt->with_frac_mask;
+  CHECK_WITH_FRAC_MASK("yac_interpolation_sum_mvp_at_tgt_execute_get")
 
   size_t collection_size = sum_mvp_at_tgt->collection_size;
   size_t num_src_fields = sum_mvp_at_tgt->num_src_fields;

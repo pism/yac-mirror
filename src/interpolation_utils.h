@@ -243,6 +243,16 @@ static inline void compute_tgt_field(
 #undef COMPUTE_FIELD
 #undef FRAC_MASK_TOL
 
+#define CHECK_WITH_FRAC_MASK(ROUTINE) \
+  YAC_ASSERT_F( \
+    with_frac_mask == (frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE), \
+    "ERROR(%s) " \
+    "with_frac_mask does not match value provided to constructor\n" \
+    "(frac_mask_fallback_value = %lf with_frac_mask = %d " \
+    "with_frac_mask(constructor) %d)", (ROUTINE), \
+    frac_mask_fallback_value, \
+    frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE, with_frac_mask)
+
 enum yac_interpolation_buffer_type {
   SEND_BUFFER,
   RECV_BUFFER,
