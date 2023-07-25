@@ -66,7 +66,7 @@
  */
 
 /**
- * \example test_redirstdout.f90
+ * \example test_redirstdout.F90
  * This contains an example on how to use \ref yac_redirstdout.
  */
 

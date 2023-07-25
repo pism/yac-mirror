@@ -49,33 +49,42 @@
 ! SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 !
 
-!> \example test_dummy_coupling_dble.f90
+!> \example test_dummy_coupling_dble.F90
 !! This example simulates a whole model setup with three components (ocean,
 !! atmosphere, io). It uses one process for each component.
 
-!> \example test_dummy_coupling_real.f90
+!> \example test_dummy_coupling_real.F90
 !! This example simulates a whole model setup with three components (ocean,
 !! atmosphere, io). It uses one process for each component.
 
-!> \example test_dummy_coupling3_dble.f90
+!> \example test_dummy_coupling3_dble.F90
 !! Fortran version of \ref test_dummy_coupling3_c.c
 
-!> \example test_dummy_coupling3_real.f90
+!> \example test_dummy_coupling3_real.F90
 !! Fortran version of \ref test_dummy_coupling3_c.c
 
-!> \example test_dummy_coupling5.f90
+!> \example test_dummy_coupling5_dble.F90
 !! Fortran version of \ref test_dummy_coupling5_c.c
 
-!> \example test_dummy_coupling6.f90
+!> \example test_dummy_coupling5_real.F90
+!! Fortran version of \ref test_dummy_coupling5_c.c
+
+!> \example test_dummy_coupling6_dble.F90
 !! Fortran version of \ref test_dummy_coupling6_c.c
 
-!> \example test_dummy_coupling7.f90
+!> \example test_dummy_coupling6_real.F90
+!! Fortran version of \ref test_dummy_coupling6_c.c
+
+!> \example test_dummy_coupling7_dble.F90
 !! This test checks the frac mask feature.
 
-!> \example test_restart_dble.f90
+!> \example test_dummy_coupling7_real.F90
+!! This test checks the frac mask feature.
+
+!> \example test_restart_dble.F90
 !! Fortran version of \ref test_restart_c.c
 
-!> \example test_dynamic_config.f90
+!> \example test_dynamic_config.F90
 !! This example tests the usage of the interface for the
 !! dynamic configuration.
 
@@ -244,7 +253,7 @@ module mo_yac_finterface
   !----------------------------------------------------------------------
 
 
-  !> \example test_mpi_handshake.f90
+  !> \example test_mpi_handshake.F90
   !! Fortran version of \ref test_mpi_handshake_c.c
 
   interface yac_fmpi_handshake
@@ -264,10 +273,10 @@ module mo_yac_finterface
   !!
   !----------------------------------------------------------------------
 
-  !> \example test_init_final.f90
+  !> \example test_init_final.F90
   !! This contains an example on how to use yac_finit and yac_ffinalize.
 
-  !> \example test_init_comm_final.f90
+  !> \example test_init_comm_final.F90
   !! This contains an example on how to use yac_finit_comm and yac_ffinalize.
 
   interface yac_finit_comm
@@ -385,7 +394,7 @@ module mo_yac_finterface
   !!
   !----------------------------------------------------------------------
 
-  !> \example test_version.f90
+  !> \example test_version.F90
   !! Test for correct setting of YAC version.
 
   interface
@@ -419,7 +428,7 @@ module mo_yac_finterface
 
   END INTERFACE yac_fpredef_comp
 
-  !> \example test_def_comps.f90
+  !> \example test_def_comps.F90
   !! This contains an example on how to use yac_fdef_comp.
 
   interface yac_fdef_comp
@@ -473,7 +482,7 @@ module mo_yac_finterface
 
   end interface yac_fdef_comps
 
-  !> \example test_def_datetime.f90
+  !> \example test_def_datetime.F90
   !! This shows how to use yac_fdef_datetime.
 
   !----------------------------------------------------------------------
@@ -545,7 +554,7 @@ module mo_yac_finterface
 
   end interface yac_fget_end_datetime
 
-  !> \example test_def_grid.f90
+  !> \example test_def_grid.F90
   !! This shows how to use yac_fdef_grid
 
   !----------------------------------------------------------------------
@@ -822,7 +831,7 @@ module mo_yac_finterface
 
   end interface yac_fdef_grid
 
-  !> \example test_def_points.f90
+  !> \example test_def_points.F90
   !! This shows how to use yac_fdef_points.
 
   !----------------------------------------------------------------------
@@ -1015,7 +1024,7 @@ module mo_yac_finterface
   !!
   !----------------------------------------------------------------------
 
-  !> \example test_def_mask.f90
+  !> \example test_def_mask.F90
   !! This contains an example on how to use yac_fdef_mask.
 
   interface yac_fdef_mask
@@ -2638,7 +2647,7 @@ module mo_yac_finterface
 
   ! --- ISO_C interface -------------------------------------------------
 
-  !> \example test_abort.f90
+  !> \example test_abort.F90
   !! This contains an example on how to use yac_abort_message.
 
   interface
