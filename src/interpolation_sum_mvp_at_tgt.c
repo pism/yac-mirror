@@ -409,7 +409,8 @@ static void yac_interpolation_sum_mvp_at_tgt_delete(
   free(sum_mvp_at_tgt->src_fields);
   if (sum_mvp_at_tgt->src_frac_masks != NULL)
     free(sum_mvp_at_tgt->src_frac_masks);
-  yac_interpolation_exchange_delete(sum_mvp_at_tgt->src2tgt);
+  yac_interpolation_exchange_delete(
+    sum_mvp_at_tgt->src2tgt, "yac_interpolation_sum_mvp_at_tgt_delete");
   yac_interpolation_buffer_free(&(sum_mvp_at_tgt->src_send_data));
   yac_interpolation_buffer_free(&(sum_mvp_at_tgt->src_recv_data));
   free(sum_mvp_at_tgt->src_fields_buffer);

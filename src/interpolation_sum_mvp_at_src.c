@@ -377,9 +377,11 @@ static void yac_interpolation_sum_mvp_at_src_delete(
   struct interpolation_sum_mvp_at_src * sum_mvp_at_src =
     (struct interpolation_sum_mvp_at_src*)interp;
 
-  yac_interpolation_exchange_delete(sum_mvp_at_src->result2tgt);
+  yac_interpolation_exchange_delete(
+    sum_mvp_at_src->result2tgt, "yac_interpolation_sum_mvp_at_src_delete");
   yac_interpolation_buffer_free(&(sum_mvp_at_src->result_data));
-  yac_interpolation_exchange_delete(sum_mvp_at_src->src2halo);
+  yac_interpolation_exchange_delete(
+    sum_mvp_at_src->src2halo, "yac_interpolation_sum_mvp_at_src_delete");
   yac_interpolation_buffer_free(&(sum_mvp_at_src->halo_data));
   free(sum_mvp_at_src->src_fields_buffer);
 

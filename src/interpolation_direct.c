@@ -243,7 +243,8 @@ static void yac_interpolation_direct_delete(
 
   struct interpolation_direct * direct = (struct interpolation_direct*)interp;
 
-  yac_interpolation_exchange_delete(direct->src2tgt);
+  yac_interpolation_exchange_delete(
+    direct->src2tgt, "yac_interpolation_direct_delete");
   yac_interpolation_buffer_free(&(direct->src_data));
   free(direct->src_field_buffer);
   free(direct);

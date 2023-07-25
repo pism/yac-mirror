@@ -79,6 +79,7 @@ test_SCRIPTS_ =                                        \
         test_dummy_coupling7.sh                        \
         test_dummy_coupling7_c.sh                      \
         test_dummy_coupling8_c.sh                      \
+        test_interpolation_exchange.sh                 \
         test_interpolation_parallel1.sh                \
         test_interpolation_parallel2.sh                \
         test_interpolation_parallel3.sh                \
@@ -134,7 +135,8 @@ check_PROGRAMS +=                        \
         test_component_config.x          \
         test_couple_config.x             \
         test_group_comm.x                \
-        test_mpi_handshake_c.x              \
+        test_mpi_handshake_c.x           \
+        test_interpolation_exchange.x    \
         test_interpolation_parallel1.x   \
         test_interpolation_parallel2.x   \
         test_interpolation_parallel6.x   \
@@ -258,7 +260,8 @@ test_interp_method_parallel.log: test_interp_method_nnn_parallel2.log
 test_interp_method_rbf_parallel.log: test_interp_method_parallel.log
 test_interp_method_spmap_parallel.log: test_interp_method_rbf_parallel.log
 test_interp_weights_parallel.log: test_interp_method_spmap_parallel.log
-test_interpolation_parallel1.log: test_interp_weights_parallel.log
+test_interpolation_exchange.log: test_interp_weights_parallel.log
+test_interpolation_parallel1.log: test_interpolation_exchange.log
 test_interpolation_parallel2.log: test_interpolation_parallel1.log
 test_interpolation_parallel3.log: test_interpolation_parallel2.log
 test_interpolation_parallel4.log: test_interpolation_parallel3.log
@@ -447,6 +450,8 @@ test_mpi_handshake_c_x_SOURCES = test_mpi_handshake_c.c tests.c
 test_mpi_handshake_x_LDADD = $(FCLDADD)
 test_mpi_handshake_x_SOURCES = test_mpi_handshake.F90
 test_mpi_handshake.$(OBJEXT): $(utest_FCDEPS)
+
+test_interpolation_exchange_x_SOURCES = test_interpolation_exchange.c tests.c test_common.c test_common.h
 
 test_interpolation_parallel1_x_SOURCES = test_interpolation_parallel1.c tests.c test_common.c test_common.h
 

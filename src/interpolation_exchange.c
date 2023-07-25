@@ -178,6 +178,30 @@ void yac_interpolation_exchange_wait(
   }
 }
 
+int yac_interpolation_exchange_test(
+  struct yac_interpolation_exchange * exchange, char const * routine_name) {
+
+  YAC_ASSERT_F(
+    (exchange->state == EXCHANGE_IDLE) ||
+    (exchange->state == EXCHANGE_WAIT) ||
+    (exchange->state == EXCHANGE_ACTIVE),
+    "ERROR(%s): invalid exchange state", routine_name);
+
+  switch (exchange->state) {
+    default:
+    case (EXCHANGE_IDLE):
+      return 1;
+    case (EXCHANGE_WAIT):
+      return 0;
+    case (EXCHANGE_ACTIVE): {
+      int flag;
+      xt_request_test(&(exchange->request), &flag);
+      if (flag) exchange->state = EXCHANGE_IDLE;
+      return flag;
+    }
+  }
+}
+
 void yac_interpolation_exchange_execute_put(
   struct yac_interpolation_exchange * exchange, double const ** send_data_,
   char const * routine_name) {
@@ -302,7 +326,10 @@ void yac_interpolation_exchange_execute(
 }
 
 void yac_interpolation_exchange_delete(
-  struct yac_interpolation_exchange * exchange) {
+  struct yac_interpolation_exchange * exchange, char const * routine_name) {
+
+  if (exchange->state != EXCHANGE_IDLE)
+    yac_interpolation_exchange_wait(exchange, routine_name);
 
   free(exchange->name);
 

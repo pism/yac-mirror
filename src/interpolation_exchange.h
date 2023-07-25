@@ -48,6 +48,10 @@
 
 #include "yaxt.h"
 
+/** \example test_interpolation_exchange.c
+ * This example show how to use interpolation exchanges.
+ */
+
 struct yac_interpolation_exchange;
 
 struct yac_interpolation_exchange * yac_interpolation_exchange_new(
@@ -69,11 +73,13 @@ void yac_interpolation_exchange_execute_put(
   char const * routine_name);
 void yac_interpolation_exchange_wait(
   struct yac_interpolation_exchange * exchange, char const * routine_name);
+int yac_interpolation_exchange_test(
+  struct yac_interpolation_exchange * exchange, char const * routine_name);
 void yac_interpolation_exchange_execute_get(
   struct yac_interpolation_exchange * exchange, double ** recv_data,
   char const * routine_name);
 
 void yac_interpolation_exchange_delete(
-  struct yac_interpolation_exchange * exchange);
+  struct yac_interpolation_exchange * exchange, char const * routine_name);
 
 #endif // INTERPOLATION_EXCHANGE_H

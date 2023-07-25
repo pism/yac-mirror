@@ -277,7 +277,8 @@ static void yac_interpolation_direct_mf_delete(
   struct interpolation_direct_mf * direct_mf =
     (struct interpolation_direct_mf*)interp;
 
-  yac_interpolation_exchange_delete(direct_mf->src2tgt);
+  yac_interpolation_exchange_delete(
+    direct_mf->src2tgt, "yac_interpolation_direct_mf_delete");
   yac_interpolation_buffer_free(&(direct_mf->src_data));
   free(direct_mf->src_field_buffer);
   free(direct_mf->tgt_field_buffer);
