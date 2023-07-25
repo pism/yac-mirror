@@ -4906,6 +4906,66 @@ end subroutine yac_fexchange_frac_single_pointset_dble
 
 ! ----------------------------------------------------------------------
 
+subroutine yac_ftest_i ( field_id, flag )
+
+  use mo_yac_finterface, dummy => yac_ftest_i
+
+  implicit none
+
+  interface
+
+     subroutine yac_ctest_c ( field_id, flag ) &
+         bind ( c, name='yac_ctest' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ), value :: field_id
+       integer ( kind=c_int )        :: flag
+
+     end subroutine yac_ctest_c
+
+  end interface
+
+  integer, intent (in)  :: field_id
+  integer, intent (out) :: flag
+
+  call yac_ctest_c ( field_id, flag )
+
+end subroutine yac_ftest_i
+
+subroutine yac_ftest_l ( field_id, flag )
+
+  use mo_yac_finterface, dummy => yac_ftest_l
+
+  implicit none
+
+  interface
+
+     subroutine yac_ctest_c ( field_id, flag ) &
+         bind ( c, name='yac_ctest' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ), value :: field_id
+       integer ( kind=c_int )        :: flag
+
+     end subroutine yac_ctest_c
+
+  end interface
+
+  integer, intent (in)  :: field_id
+  logical, intent (out) :: flag
+
+  integer :: iflag
+
+  call yac_ctest_c ( field_id, iflag )
+
+  flag = iflag /= 0
+
+end subroutine yac_ftest_l
+
+! ----------------------------------------------------------------------
+
 subroutine yac_fget_comp_comm ( comp_id, comp_comm )
 
    use mo_yac_finterface, dummy => yac_fget_comp_comm

@@ -1497,6 +1497,19 @@ void yac_cdef_couple(
 
 /* -------------------------------------------------------------------------------- */
 
+/** Determines whether there is an asynchronous communication associated with
+    a field, which is not yet completed (for example by a previous put)
+
+     @param[in]   field_id
+     @param[out]  flag     "0" if there is an uncompleted asynchronous
+                           communication associated with the field,
+                           "1" otherwise
+*/
+
+     void yac_ctest ( int field_id, int * flag );
+
+/* -------------------------------------------------------------------------------- */
+
 /** synchronize grids and fields of the default instance
  */
 void yac_csync_def ( void );

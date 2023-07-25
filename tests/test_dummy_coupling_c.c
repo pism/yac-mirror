@@ -100,6 +100,8 @@ int * cell_to_vertex;
 int * field_id;
 int * cell_mask;
 
+int flag;
+
 static void dummy_atmosphere ();
 static void dummy_ocean ();
 static void dummy_io ();
@@ -341,6 +343,9 @@ static void dummy_atmosphere () {
     for (unsigned i = 0; i < nbr_cells; ++i ) buffer[3*nbr_cells+i] = 60.4;
 
     yac_cput ( field_id[5], 4, collection_data, &info, &ierror );
+
+    // check whether yac_ctest does not crash here
+    yac_ctest ( field_id[5], &flag );
   }
 
   //
@@ -390,6 +395,10 @@ static void dummy_atmosphere () {
           PUT_ERR ( "wrong atmosphere CPL ice 5\n");
       }
     }
+
+    // for target fields, yac_ctest should always return 1
+    yac_ctest ( field_id[9], &flag );
+    if (!flag) PUT_ERR("error in yac_ctest");
   }
 
   free (buffer);

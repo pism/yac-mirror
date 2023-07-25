@@ -160,6 +160,9 @@ SUBROUTINE dummy_atmosphere ( )
   INTEGER :: i, ierror
   INTEGER :: local_comm, npes, rank
 
+  INTEGER :: iflag
+  LOGICAL :: lflag
+
   ! Inform the coupler about what we are
   comp_name = "dummy_atmosphere"
   CALL yac_fdef_comp ( comp_name, comp_id )
@@ -425,6 +428,9 @@ SUBROUTINE dummy_atmosphere ( )
 
   CALL yac_fput ( field_id(6), nbr_cells, 4, buffer(1:nbr_cells,1:4), info, ierror )
 
+   ! check whether yac_ftest does not crash here
+   CALL yac_ftest ( field_id(6), lflag )
+
   !
   ! Receive fields from ocean
   ! -------------------------
@@ -477,6 +483,12 @@ SUBROUTINE dummy_atmosphere ( )
         CALL test (.FALSE. )
      ENDIF
   ENDIF
+
+  ! for target fields, yac_ftest should always return true/1
+  CALL yac_ftest ( field_id(10), lflag )
+  CALL test ( lflag )
+  CALL yac_ftest ( field_id(10), iflag )
+  CALL test ( iflag == 1 )
 
   DEALLOCATE(buffer)
   DEALLOCATE(field_id)

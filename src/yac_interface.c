@@ -1970,6 +1970,28 @@ void yac_cput_frac_ptr_ ( int const field_id,
 
 /* ---------------------------------------------------------------------- */
 
+void yac_ctest(int field_id, int * flag) {
+
+  struct coupling_field * cpl_field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+
+  if (yac_get_coupling_field_exchange_type(cpl_field) != SOURCE) {
+    *flag = 1;
+    return;
+  }
+
+  *flag = 0;
+  for (
+    unsigned put_idx = 0;
+    (put_idx < yac_get_coupling_field_num_puts(cpl_field)) && !*flag;
+    ++put_idx)
+    *flag =
+      yac_interpolation_execute_test(
+        yac_get_coupling_field_put_op_interpolation(cpl_field, put_idx));
+}
+
+/* ---------------------------------------------------------------------- */
+
 void * yac_get_field_put_mask_c2f(int field_id) {
 
   struct coupling_field * cpl_field =

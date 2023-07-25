@@ -1880,6 +1880,34 @@ module mo_yac_finterface
 
   !----------------------------------------------------------------------
   !>
+  !!   Fortran interface for testing fields for active communicaitons
+  !!
+  !----------------------------------------------------------------------
+
+  interface yac_ftest
+
+     subroutine yac_ftest_i ( field_id, flag )
+
+       integer, intent (in)  :: field_id !< [IN]  field identifier
+       integer, intent (out) :: flag     !< [OUT] "0" if there is an uncompleted asynchronous
+                                         !!       communication associated with the field,
+                                         !!       "1" otherwise
+
+     end subroutine yac_ftest_i
+
+     subroutine yac_ftest_l ( field_id, flag )
+
+       integer, intent (in)  :: field_id !< [IN]  field identifier
+       logical, intent (out) :: flag     !< [OUT] .FLAGS. if there is an uncompleted asynchronous
+                                         !!       communication associated with the field,
+                                         !!       .TRUE. otherwise
+
+     end subroutine yac_ftest_l
+
+  end interface yac_ftest
+
+  !----------------------------------------------------------------------
+  !>
   !!   Fortran interface for setting and getting the io_proc_step of a component
   !!
   !----------------------------------------------------------------------
