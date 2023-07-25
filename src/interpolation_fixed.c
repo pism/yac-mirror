@@ -65,6 +65,8 @@ static void yac_interpolation_fixed_execute_put(
 static void yac_interpolation_fixed_execute_get(
   struct interpolation_type * interp, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand);
+static int yac_interpolation_fixed_execute_test(
+  struct interpolation_type * interp);
 static struct interpolation_type * yac_interpolation_fixed_copy(
   struct interpolation_type * interp);
 static void yac_interpolation_fixed_delete(
@@ -76,6 +78,7 @@ static struct interpolation_type_vtable const interpolation_fixed_vtable = {
   .execute          = yac_interpolation_fixed_execute,
   .execute_put      = yac_interpolation_fixed_execute_put,
   .execute_get      = yac_interpolation_fixed_execute_get,
+  .execute_test     = yac_interpolation_fixed_execute_test,
   .copy             = yac_interpolation_fixed_copy,
   .delete           = yac_interpolation_fixed_delete,
 };
@@ -174,6 +177,13 @@ static void yac_interpolation_fixed_execute_put(
   UNUSED(scale_factor);
   UNUSED(scale_summand);
   return;
+}
+
+static int yac_interpolation_fixed_execute_test(
+  struct interpolation_type * interp) {
+
+  UNUSED(interp);
+  return 1;
 }
 
 static struct interpolation_type * yac_interpolation_fixed_copy(

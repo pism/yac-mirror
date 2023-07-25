@@ -1161,6 +1161,10 @@ static int check_interpolation_execute(
 
   int diff_count = 0;
 
+  // there should be not active interpolation exchange
+  if (!yac_interpolation_execute_test(interp))
+    PUT_ERR("ERROR in yac_interpolation_execute_test");
+
   // synchronous exchange
   init_tgt_data(tgt_data, tgt_field_size, collection_size);
   yac_interpolation_execute(interp, src_data, tgt_data);
@@ -1169,8 +1173,18 @@ static int check_interpolation_execute(
 
   MPI_Barrier(MPI_COMM_WORLD);
 
+  // there should be not active interpolation exchange
+  if (!yac_interpolation_execute_test(interp))
+    PUT_ERR("ERROR in yac_interpolation_execute_test");
+
   // first put then get
-  if (src_data != NULL) yac_interpolation_execute_put(interp, src_data);
+  if (src_data != NULL) {
+    yac_interpolation_execute_put(interp, src_data);
+
+    // this should return at some point
+    if (tgt_data == NULL)
+      while (!yac_interpolation_execute_test(interp));
+  }
   if (tgt_data != NULL) yac_interpolation_execute_get(interp, tgt_data);
   diff_count +=
     check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
@@ -1185,6 +1199,10 @@ static int check_interpolation_execute_frac(
 
   int diff_count = 0;
 
+  // there should be not active interpolation exchange
+  if (!yac_interpolation_execute_test(interp))
+    PUT_ERR("ERROR in yac_interpolation_execute_test");
+
   // synchronous exchange
   init_tgt_data(tgt_data, tgt_field_size, collection_size);
   yac_interpolation_execute_frac(interp, src_data, src_frac_mask, tgt_data);
@@ -1193,9 +1211,17 @@ static int check_interpolation_execute_frac(
 
   MPI_Barrier(MPI_COMM_WORLD);
 
+  // there should be not active interpolation exchange
+  if (!yac_interpolation_execute_test(interp))
+    PUT_ERR("ERROR in yac_interpolation_execute_test");
+
   // first put then get
-  if (src_data != NULL)
+  if (src_data != NULL) {
     yac_interpolation_execute_put_frac(interp, src_data, src_frac_mask);
+    // this should return at some point
+    if (tgt_data == NULL)
+      while (!yac_interpolation_execute_test(interp));
+  }
   if (tgt_data != NULL) yac_interpolation_execute_get(interp, tgt_data);
   diff_count +=
     check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);

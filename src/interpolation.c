@@ -325,6 +325,18 @@ void yac_interpolation_execute_get(
       interp->scale_factor, interp->scale_summand);
 }
 
+int yac_interpolation_execute_test(struct interpolation * interp) {
+
+  int test = 0;
+
+  for (int i = 0; (i < interp->interp_count) && !test; ++i)
+    test |=
+      interp->interps[i]->vtable->execute_test(
+        interp->interps[i]);
+
+  return test;
+}
+
 void yac_interpolation_inc_ref_count(struct interpolation * interpolation) {
 
   interpolation->ref_count++;

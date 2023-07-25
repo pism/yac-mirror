@@ -90,6 +90,7 @@ struct interpolation_type_vtable {
   void (*execute_get)(struct interpolation_type * interp, double ** tgt_field,
                       double frac_mask_fallback_value, double scale_factor,
                       double scale_summand);
+  int (*execute_test)(struct interpolation_type * interp);
   struct interpolation_type * (*copy)(struct interpolation_type * interp);
   void (*delete)(struct interpolation_type * interp);
 };
@@ -175,6 +176,8 @@ void yac_interpolation_execute_put_frac(
 //                      [local_idx]
 void yac_interpolation_execute_get(
   struct interpolation * interp, double ** tgt_field);
+
+int yac_interpolation_execute_test(struct interpolation * interp);
 
 void yac_interpolation_delete(struct interpolation * interp);
 
