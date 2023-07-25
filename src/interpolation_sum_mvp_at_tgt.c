@@ -89,6 +89,27 @@ struct interpolation_sum_mvp_at_tgt {
   size_t collection_size;
   int with_frac_mask;
 
+  /* data flow:
+   *  put:
+   *      I. source processes pack their source data into a buffer, in order
+   *         to be able to asynchronously process the put operation
+   *         - from buffer: src_fields (+src_frac_masks) provided by user
+   *         - to buffer: src_send_buffer
+   *     II. source processes send source data to target processes, such
+   *         that each target process can compute its own target field
+   *         - send buffer: src_send_buffer
+   *         - recv buffer: src_recv_buffer
+   *         - exchange: src2tgt
+   *  get:
+   *      I. target processes receive source data from source processes
+   *         - send buffer: src_send_buffer
+   *         - recv buffer: src_recv_buffer
+   *         - exchange: src2tgt
+   *     II. target process comput their target field
+   *         - from buffer: src_recv_buffer
+   *         - to buffer: tgt_field provied by the user
+   */
+
   struct yac_interpolation_buffer src_send_data;
   struct yac_interpolation_buffer src_recv_data;
   struct yac_interpolation_exchange * src2tgt;

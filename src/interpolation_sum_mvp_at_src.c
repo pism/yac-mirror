@@ -89,10 +89,34 @@ struct interpolation_sum_mvp_at_src {
   size_t collection_size;
   int with_frac_mask;
 
+  /* data flow:
+   *  put:
+   *      I. source processes collectively exchange data, such that each process
+   *         can process its stencils
+   *         - send buffer: src_fields (+src_frac_masks) provided by user
+   *         - recv buffer: halo_data
+   *         - exchange: src2halo
+   *     II. all source processes process their stencils to compute the target
+   *         field
+   *         - from buffer: src_fields (+src_frac_masks) provided by user
+   *                        halo_data
+   *         - to buffer: result_data
+   *    III. source processes send target field to target processes
+   *         - send buffer: result_data
+   *         - recv buffer: tgt_field provided by user
+   *         - exchange: result2tgt
+   *  get:
+   *       I. target processes receive target field from source processes
+   *         - send buffer: result_data
+   *         - recv buffer: tgt_field provided by user
+   *         - exchange: result2tgt
+   */
+
   struct yac_interpolation_buffer halo_data;
   struct yac_interpolation_buffer result_data;
   struct yac_interpolation_exchange * src2halo;
   struct yac_interpolation_exchange * result2tgt;
+
   size_t tgt_count;
   size_t * num_src_per_tgt;
   double * weights;
@@ -100,6 +124,7 @@ struct interpolation_sum_mvp_at_src {
   size_t * src_idx;
   size_t num_src_fields;
   double ** src_fields_buffer;
+
   int is_source;
   int is_target;
 
