@@ -994,10 +994,10 @@ void yac_cset_ext_couple_config_mapping_side(int ext_couple_config_id,
 
 /** Gets the mapping side
     @param[in]  ext_couple_config_id extended coupling configuration
-    @param[out] mapping_size         mapping side
+    @param[out] mapping_side         mapping side
  */
 void yac_cget_ext_couple_config_mapping_side(int ext_couple_config_id,
-                                             int * mapping_size);
+                                             int * mapping_side);
 
 /** Sets the scale factor
     @param[in] ext_couple_config_id extended coupling configuration

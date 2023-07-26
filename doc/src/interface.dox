@@ -308,12 +308,28 @@
       <ul style="margin:0px">
         <li> \ref yac_cdef_couple
         <li> \ref yac_cdef_couple_instance
+        <li> \ref yac_cdef_couple_custom
+        <li> \ref yac_cdef_couple_custom_instance
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref mo_yac_finterface::yac_fdef_couple "yac_fdef_couple (*)"
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac.YAC.def_couple
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      \anchor routines_ext_couple_config
+      <ul style="margin:0px">
+        <li> \ref yac_cget_ext_couple_config
+        <li> \ref yac_cfree_ext_couple_config
+        <li> \ref yac_cset_ext_couple_config_weight_file
+        <li> \ref yac_cget_ext_couple_config_weight_file
+        <li> \ref yac_cset_ext_couple_config_mapping_side
+        <li> \ref yac_cget_ext_couple_config_mapping_side
+        <li> \ref yac_cset_ext_couple_config_scale_factor
+        <li> \ref yac_cget_ext_couple_config_scale_factor
+        <li> \ref yac_cset_ext_couple_config_scale_summand
+        <li> \ref yac_cget_ext_couple_config_scale_summand
 </table>
 
 \subsection routine_ref_enddef End of definition
@@ -1618,15 +1634,12 @@
         int time_reduction             = YAC_REDUCTION_TIME_NONE;
         int src_lag                    = 0;
         int tgt_lag                    = 0;
-        char const * weight_file       = NULL;
-        int mapping_on_source          = 1;
 
         yac_cdef_couple(
           src_comp_name, src_grid_name, field_name,
           tgt_comp_name, tgt_grid_name, field_name,
           coupling_timestep, time_unit, time_reduction,
-          interp_stack_id, src_lag, tgt_lag,
-          weight_file, mapping_on_source);
+          interp_stack_id, src_lag, tgt_lag);
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.f90}
@@ -1663,17 +1676,121 @@
         coupling_timestep = "PT15M"
         time_unit         = TimeUnit.ISO_FORMAT
         time_reduction    = Reduction.INSTANT
-        src_lag           = 0
-        tgt_lag           = 0
-        weight_file       = None
+
+        yac.def_couple(
+          src_comp_name, src_grid_name, field_name,
+          tgt_comp_name, tgt_grid_name, field_name,
+          coupling_timestep, time_unit, time_reduction,
+          interp_stack)
+      \endcode
+  <tr>
+    <td colspan="3" style="padding-top:10px;padding-bottom:10px">
+    YAC provides a set of additional parameters like weight file name
+    and scaling factor, which can be set for each couple. While for
+    Fortran and Python this is implemented as optional arguments, for C
+    the \ref routines_ext_couple_config "extended coupling configuration"
+    has to be used:
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      \code{.c}
+        char const * src_comp_name     = "atmo"
+        char const * src_grid_name     = "icon_atmos_grid"
+        char const * tgt_comp_name     = "ocean";
+        char const * tgt_grid_name     = "icon_ocean_grid";
+        char const * field_name        = "sea_surface_temperature";
+        char const * coupling_timestep = "PT15M";
+        int time_unit                  = YAC_TIME_UNIT_ISO_FORMAT;
+        int time_reduction             = YAC_REDUCTION_TIME_NONE;
+        int src_lag                    = 0;
+        int tgt_lag                    = 0;
+
+        // additional coupling parameters
+        int ext_couple_config;
+        char const * weight_file_name = "weights.nc"
+        double celcius2kelvin = 273.15;
+        int mapping_on_source = 1;
+
+        yac_cget_ext_couple_config(&ext_couple_config);
+        // activate writing of weight files and
+        // set weight file name
+        yac_cset_ext_couple_config_weight_file(
+          ext_couple_config, weight_file_name);
+        // activation conversion from degree Celcius to Kelvin
+        yac_cset_ext_couple_config_scale_summand(
+          ext_couple_config, celcius2kelvin);
+        yac_cset_ext_couple_config_mapping_side(
+          ext_couple_config, mapping_on_source);
+
+        yac_cdef_couple_custom(
+          src_comp_name, src_grid_name, field_name,
+          tgt_comp_name, tgt_grid_name, field_name,
+          coupling_timestep, time_unit, time_reduction,
+          interp_stack_id, src_lag, tgt_lag,
+          ext_couple_config);
+
+        yac_cfree_ext_couple_config(ext_couple_config);
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.f90}
+        CHARACTER(LEN=YAC_MAX_CHARLEN) :: src_comp_name
+        CHARACTER(LEN=YAC_MAX_CHARLEN) :: src_grid_name
+        CHARACTER(LEN=YAC_MAX_CHARLEN) :: tgt_comp_name
+        CHARACTER(LEN=YAC_MAX_CHARLEN) :: tgt_grid_name
+        CHARACTER(LEN=YAC_MAX_CHARLEN) :: field_name
+        INTEGER                        :: time_unit
+        CHARACTER(LEN=YAC_MAX_CHARLEN) :: timestep
+        INTEGER                        :: time_reduction
+
+        CHARACTER(LEN=YAC_MAX_CHARLEN) :: weight_file_name
+        DOUBLE PRECISION               :: celcius2kelvin
+        INTEGER                        :: mapping_on_source
+
+        src_comp_name  = 'atmo'
+        src_grid_name  = 'icon_atmos_grid'
+        tgt_comp_name  = 'ocean'
+        tgt_grid_name  = 'icon_ocean_grid'
+        field_name     = 'sea_surface_temperature'
+        time_unit      = YAC_TIME_UNIT_ISO_FORMAT
+        timestep       = 'PT15M'
+        time_reduction = YAC_REDUCTION_TIME_NONE
+
+        ! additional coupling parameters
+        weight_file_name  = 'weights.nc'
+        celcius2kelvin    = 273.15
+        mapping_on_source = 1
+
+        CALL yac_fdef_couple (                                  &
+          src_comp_name, src_grid_name, field_name,             &
+          tgt_comp_name, tgt_grid_name, field_name,             &
+          time_unit, timestep, time_reduction, interp_stack_id, &
+          weight_file = weight_file_name,                       &
+          mapping_side = mapping_on_source,                     &
+          scale_summand = celcius2kelvin)
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.py}
+        src_comp_name     = "atmo"
+        src_grid_name     = "icon_atmos_grid"
+        tgt_comp_name     = "ocean"
+        tgt_grid_name     = "icon_ocean_grid"
+        field_name        = "sea_surface_temperature"
+        coupling_timestep = "PT15M"
+        time_unit         = TimeUnit.ISO_FORMAT
+        time_reduction    = Reduction.INSTANT
+
+        # additional coupling parameters
+        weight_file_name = "weights.nc"
+        celcius2kelvin = 273.15
         mapping_on_source = 1
 
         yac.def_couple(
           src_comp_name, src_grid_name, field_name,
           tgt_comp_name, tgt_grid_name, field_name,
           coupling_timestep, time_unit, time_reduction,
-          interp_stack, src_lag, tgt_lag,
-          weight_file, mapping_on_source)
+          interp_stack,
+          weight_file = weight_file_name,
+          mapping_side = mapping_on_source,
+          scale_summand = celcius2kelvin)
       \endcode
 </table>
 
