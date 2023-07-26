@@ -37,6 +37,7 @@ install-exec-local:
 
 mostlyclean-local:
 	-rm -f yac.c
+	-rm -f tests/*.py
 
 clean-local:
 	-rm -rf tests/seq_noise
@@ -45,17 +46,21 @@ clean-local:
 	-rm -rf tests/par_nc_noise
 	-rm -f tests/seq_noise.nc
 	-rm -f tests/par_noise.nc
+	-rm -rf tests/noise_0
 	-rm -rf build yac.egg-info yac*.so
 
 TEST_EXTENSIONS = .sh
 
 EXTRA_DIST = \
+        __init__.py \
+        examples/__init__.py \
         examples/driver.py \
         examples/netcdf_reader.py \
         examples/netcdf_writer.py \
         examples/noisegenerator.py \
         examples/plotter.py \
-        utils/read_ncgrid.py
+        utils/__init__.py \
+        utils/grid_utils.py
 
 TESTS = \
         tests/seq_plot_noise_test.sh \
