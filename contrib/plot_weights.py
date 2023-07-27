@@ -23,25 +23,29 @@ def plot_grid(ax, grid, label, plot_kwargs={}):
 
     ax.plot(x[:, mask], y[:, mask], **plot_kwargs)
 
+    def add_label_in_extent(x, y, txt):
+        mask = ((x >= extent[0]) * (x <= extent[1]) *
+                (y >= extent[2]) * (y <= extent[3]))
+        for xx, yy, tt in zip(x[mask], y[mask], txt[mask]):
+            ax.text(xx, yy, tt)
+
     if label == "cell":
-        pos = grid.clon, grid.clat
-        txt = np.arange(len(grid.clon))+grid.idx_offset
+        add_label_in_extent(grid.clon, grid.clat,
+                            np.arange(len(grid.clon))+grid.idx_offset)
     elif label == "edge":
-        pos = grid.elon, grid.elat
-        txt = np.arange(len(grid.elon))+grid.idx_offset
+        add_label_in_extent(grid.elon, grid.elat,
+                            np.arange(len(grid.elon))+grid.idx_offset)
     elif label == "vertex":
-        pos = grid.vlon, grid.vlat
-        txt = np.arange(len(grid.vlon))+grid.idx_offset
-    if label in ["cell", "edge", "vertex"]:
-        mask = ((pos[0] >= extent[0]) * (pos[0] <= extent[1]) *
-                (pos[1] >= extent[2]) * (pos[1] <= extent[3]))
-        for x, y, t in zip(pos[0][mask], pos[1][mask], txt[mask]):
-            ax.text(x, y, t)
+        add_label_in_extent(grid.vlon, grid.vlat,
+                            np.arange(len(grid.vlon))+grid.idx_offset)
 
 
 def plot_weights(ax, weightsfile, src_grid, tgt_grid,
                  src_idx=None, tgt_idx=None, quiver_kwargs={}):
     weights = Dataset(weightsfile, "r")
+    if weights.version != "yac weight file 1.0":
+        print("WARNING: You are using an incompatible weight file version\n" +
+              weights.version + " != yac weight file 1.0")
     src_points = np.empty([2, 0])
     num_src_fields = weights.num_src_fields if "num_src_fields" in weights.variables else 1
     for src_field in range(num_src_fields):
@@ -69,11 +73,11 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
 
     src_adr = np.asarray(weights["src_address"])-src_grid.idx_offset
     tgt_adr = np.asarray(weights["dst_address"])-tgt_grid.idx_offset
-    extent = np.array(ax.get_extent())
+    extent = ax.get_extent()
     mask = ((src_points[0, src_adr] >= extent[0]) * (src_points[0, src_adr] <= extent[1]) * \
             (src_points[1, src_adr] >= extent[2]) * (src_points[1, src_adr] <= extent[3])) + \
-            ((tgt_points[0, tgt_adr] >= extent[0]) * (tgt_points[0, tgt_adr] <= extent[1]) * \
-             (tgt_points[1, tgt_adr] >= extent[2]) * (tgt_points[1, tgt_adr] <= extent[3]))
+           ((tgt_points[0, tgt_adr] >= extent[0]) * (tgt_points[0, tgt_adr] <= extent[1]) * \
+            (tgt_points[1, tgt_adr] >= extent[2]) * (tgt_points[1, tgt_adr] <= extent[3]))
     if src_idx is not None:
         mask *= (src_adr == (src_idx-src_grid.idx_offset))
     if tgt_idx is not None:
@@ -94,12 +98,11 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
     plt.colorbar(sm, ax=ax)
 
     # add label if restricted to one cell:
-    if src_idx is not None or tgt_idx is not None:
-        if src_idx is not None:
-            pos = tgt_points[0, tgt_adr], tgt_points[1, tgt_adr]
-        else:
-            pos = src_points[0, src_adr], src_points[1, src_adr]
-        for x, y, t in zip(*pos, c):
+    if src_idx is not None:
+        for x, y, t in zip(tgt_points[0, tgt_adr], tgt_points[1, tgt_adr], c):
+            ax.text(x, y, f"{t:.3}")
+    if tgt_idx is not None:
+        for x, y, t in zip(src_points[0, src_adr], src_points[1, src_adr], c):
             ax.text(x, y, f"{t:.3}")
 
 
@@ -119,16 +122,10 @@ def main(source_grid, target_grid, weights_file, extent=None,
     src_grid = get_grid(source_grid)
     tgt_grid = get_grid(target_grid)
     fig = plt.figure()
-    if extent:
-        center = 0.5*np.array([extent[0]+extent[1], extent[2]+extent[3]])
     if extent is None and source_idx is not None:
         extent = cell_extent(src_grid, source_idx, zoom)
-        center = [src_grid.clon[source_idx - src_grid.idx_offset],
-                  src_grid.clat[source_idx - src_grid.idx_offset]]
     if extent is None and target_idx is not None:
         extent = cell_extent(tgt_grid, target_idx, zoom)
-        center = [tgt_grid.clon[target_idx - tgt_grid.idx_offset],
-                  tgt_grid.clat[target_idx - tgt_grid.idx_offset]]
 
     proj = ccrs.PlateCarree()
     ax = fig.add_subplot(1, 1, 1, projection=proj)
@@ -150,11 +147,14 @@ if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(prog="plot_weights.py",
                                      description="plot yac weights file")
-    parser.add_argument("source_grid", type=str, help="source grid (netCDF file or [gG]lon,lat[extent])")
-    parser.add_argument("target_grid", type=str, help="target grid (netCDF file or [gG]lon,lat[extent])")
+    parser.add_argument("source_grid", type=str,
+                        help="source grid (netCDF file or [gG]lon,lat[extent])")
+    parser.add_argument("target_grid", type=str,
+                        help="target grid (netCDF file or [gG]lon,lat[extent])")
     parser.add_argument("weights_file", type=str, help="YAC weights file")
     parser.add_argument("--extent", type=float, nargs=4, help="extent of the plot",
-                        default=None, metavar=("MIN_LON", "MAX_LON", "MIN_LAT", "MAX_LAT"))
+                        default=None,
+                        metavar=("MIN_LON", "MAX_LON", "MIN_LAT", "MAX_LAT"))
     parser.add_argument("--source_idx", "-s", type=int,
                         help="index of source cell to focus")
     parser.add_argument("--target_idx", "-t", type=int,
