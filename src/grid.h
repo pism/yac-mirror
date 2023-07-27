@@ -78,7 +78,10 @@ enum yac_location {
 typedef size_t (* size_t_2_pointer)[2];
 
 struct yac_field_data {
-  int ** masks;
+  struct {
+    char * name;
+    int * data;
+  } * masks;
   size_t masks_count;
   coordinate_pointer * coordinates;
   size_t coordinates_count;
@@ -191,7 +194,8 @@ enum yac_location yac_get_location(int const location);
 
 struct yac_field_data yac_field_data_init();
 size_t yac_field_data_add_mask_nocpy(
-  struct yac_field_data * field_data, int const * mask);
+  struct yac_field_data * field_data, int const * mask,
+  char * mask_name);
 size_t yac_field_data_add_coordinates_nocpy(
   struct yac_field_data * field_data, coordinate_pointer coordinates);
 

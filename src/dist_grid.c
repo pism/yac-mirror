@@ -2271,30 +2271,42 @@ static struct yac_field_data field_data_init(
     "ERROR(field_data_init): inconsistent number of masks or coordinates")
 
   int * data_available_flag =
-    xcalloc(max_counts[0] + max_counts[1], sizeof(*data_available_flag));
+    xcalloc(2 * max_counts[0] + max_counts[1], sizeof(*data_available_flag));
 
   if (orig_field_data != NULL) {
-    for (size_t i = 0; i < orig_field_data->masks_count; ++i)
-      data_available_flag[i] = orig_field_data->masks[i] != NULL;
-    for (size_t i = 0; i < orig_field_data->coordinates_count; ++i)
+    for (size_t i = 0; i < orig_field_data->masks_count; ++i) {
+      data_available_flag[i] = orig_field_data->masks[i].data != NULL;
       data_available_flag[i + orig_field_data->masks_count] =
+        (orig_field_data->masks[i].name != NULL)?
+          ((int)strlen(orig_field_data->masks[i].name)+1):0;
+    }
+    for (size_t i = 0; i < orig_field_data->coordinates_count; ++i)
+      data_available_flag[i + 2 * orig_field_data->masks_count] =
         orig_field_data->coordinates[i] != NULL;
   }
 
   yac_mpi_call(
     MPI_Allreduce(
       MPI_IN_PLACE, data_available_flag,
-      (int)(max_counts[0] + max_counts[1]), MPI_INT, MPI_MAX, comm), comm);
+      (int)(2 * max_counts[0] + max_counts[1]), MPI_INT, MPI_MAX, comm), comm);
 
   if (orig_field_data != NULL) {
-    for (size_t i = 0; i < orig_field_data->masks_count; ++i)
+    for (size_t i = 0; i < orig_field_data->masks_count; ++i) {
       YAC_ASSERT(
-        data_available_flag[i] == (orig_field_data->masks[i] != NULL),
+        data_available_flag[i] == (orig_field_data->masks[i].data != NULL),
         "ERROR(field_data_init): inconsistent availability of masks")
+      int mask_name_len =
+        (orig_field_data->masks[i].name != NULL)?
+          ((int)strlen(orig_field_data->masks[i].name)+1):0;
+      YAC_ASSERT(
+        data_available_flag[i + orig_field_data->masks_count] ==
+          mask_name_len,
+        "ERROR(field_data_init): inconsistent mask names")
+    }
 
     for (size_t i = 0; i < orig_field_data->coordinates_count; ++i)
       YAC_ASSERT(
-        data_available_flag[i + orig_field_data->masks_count] ==
+        data_available_flag[i + 2 * orig_field_data->masks_count] ==
         (orig_field_data->coordinates[i] != NULL),
         "ERROR(field_data_init): inconsistent availability of coordinates")
   }
@@ -2303,15 +2315,39 @@ static struct yac_field_data field_data_init(
     int * dist_mask = NULL;
     if (data_available_flag[i]) {
       dist_mask = xmalloc(dist_size * sizeof(*dist_mask));
-      int * orig_mask = (orig_field_data != NULL)?orig_field_data->masks[i]:NULL;
+      int * orig_mask =
+        (orig_field_data != NULL)?orig_field_data->masks[i].data:NULL;
       xt_redist_s_exchange1(redist_mask, orig_mask, dist_mask);
     }
-    yac_field_data_add_mask_nocpy(&dist_field_data, dist_mask);
+
+    int mask_name_len = data_available_flag[i + max_counts[0]];
+    char * mask_name = NULL;
+    if (mask_name_len > 0) {
+      mask_name = xmalloc((size_t)mask_name_len * sizeof(*mask_name));
+      if ((orig_field_data != NULL) &&
+          (orig_field_data->masks[i].name != NULL))
+        memcpy(
+          mask_name, orig_field_data->masks[i].name, (size_t)mask_name_len);
+      else
+        memset(mask_name, 0, (size_t)mask_name_len * sizeof(*mask_name));
+      yac_mpi_call(
+        MPI_Allreduce(
+          MPI_IN_PLACE, mask_name, mask_name_len, MPI_CHAR, MPI_MAX, comm),
+        comm);
+      YAC_ASSERT(
+        (orig_field_data == NULL) ||
+        (orig_field_data->masks[i].name == NULL) ||
+        !memcmp(
+           orig_field_data->masks[i].name, mask_name,
+           (size_t)mask_name_len * sizeof(*mask_name)),
+        "ERROR(field_data_init): inconsistent mask names")
+    }
+    yac_field_data_add_mask_nocpy(&dist_field_data, dist_mask, mask_name);
   }
 
   for (uint64_t i = 0; i < max_counts[1]; ++i) {
     coordinate_pointer dist_coordinates = NULL;
-    if (data_available_flag[i + max_counts[0]]) {
+    if (data_available_flag[i + 2 * max_counts[0]]) {
       dist_coordinates = xmalloc(dist_size * sizeof(*dist_coordinates));
       coordinate_pointer orig_coordinates =
         (orig_field_data != NULL)?orig_field_data->coordinates[i]:NULL;
@@ -2883,7 +2919,7 @@ int const * yac_dist_grid_get_field_mask(
     field.masks_idx < data->masks_count,
     "ERROR(yac_dist_grid_get_field_mask): invalid mask_idx")
 
-  return data->masks[field.masks_idx];
+  return data->masks[field.masks_idx].data;
 }
 
 coordinate_pointer yac_dist_grid_get_field_coords(
@@ -3315,7 +3351,7 @@ static void pack_field_data(
   // masks
   for (size_t i = 0; i < field_data.masks_count; ++i)
     yac_mpi_call(
-      MPI_Pack(field_data.masks[i] + idx, 1, MPI_INT, buffer,
+      MPI_Pack(field_data.masks[i].data + idx, 1, MPI_INT, buffer,
                buffer_size, position, comm), comm);
 }
 
@@ -3555,8 +3591,8 @@ static void add_field_data(
   for (size_t i = 0; i < temp_field_data.masks_count; ++i) {
     int * temp_mask = temp_field_data.masks[i];
     int * mask =
-      ((field_data->masks[i] =
-         xrealloc(field_data->masks[i], new_count * sizeof(*mask))));
+      ((field_data->masks[i].data =
+         xrealloc(field_data->masks[i].data, new_count * sizeof(*mask))));
     for (size_t i = 0, j = old_count; i < add_count; ++i, ++j) {
       size_t idx =
         *(size_t*)((unsigned char*)reorder_idx + i * reorder_idx_size);

@@ -221,7 +221,7 @@ int const * yac_basic_grid_get_field_mask(
     field.masks_idx < data->masks_count,
     "ERROR(yac_basic_grid_get_field_mask): invalid mask_idx")
 
-  return data->masks[field.masks_idx];
+  return data->masks[field.masks_idx].data;
 }
 
 char const * yac_basic_grid_get_name(struct yac_basic_grid * grid) {
@@ -386,13 +386,14 @@ struct yac_field_data yac_field_data_init() {
 }
 
 size_t yac_field_data_add_mask_nocpy(
-  struct yac_field_data * field_data, int const * mask) {
+  struct yac_field_data * field_data, int const * mask, char * mask_name) {
 
   size_t masks_idx = field_data->masks_count++;
   field_data->masks =
     xrealloc(field_data->masks,
              field_data->masks_count * sizeof(*(field_data->masks)));
-  field_data->masks[masks_idx] = (int*)mask;
+  field_data->masks[masks_idx].name = mask_name;
+  field_data->masks[masks_idx].data = (int*)mask;
 
   return masks_idx;
 }
@@ -424,7 +425,7 @@ size_t yac_field_data_set_add_mask_nocpy(
 
   return
     yac_field_data_add_mask_nocpy(
-      get_field_data(field_data_set, location), mask);
+      get_field_data(field_data_set, location), mask, NULL);
 }
 
 size_t yac_field_data_set_add_mask(
@@ -464,8 +465,10 @@ size_t yac_field_data_set_add_coordinates(
 
 static void yac_field_data_free(struct yac_field_data field_data) {
 
-  for (size_t i = 0; i < field_data.masks_count; ++i)
-    free(field_data.masks[i]);
+  for (size_t i = 0; i < field_data.masks_count; ++i) {
+    free(field_data.masks[i].name);
+    free(field_data.masks[i].data);
+  }
   free(field_data.masks);
   for (size_t i = 0; i < field_data.coordinates_count; ++i)
     free(field_data.coordinates[i]);
