@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 
 from netCDF4 import Dataset
+import matplotlib
 import matplotlib.pyplot as plt
 import cartopy.crs as ccrs
 import cartopy.feature as cfeature
@@ -62,8 +63,15 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid, quiver_kwargs={}):
     u = tgt_points[0, tgt_idx]-src_points[0, src_idx]
     v = tgt_points[1, tgt_idx]-src_points[1, src_idx]
     c = weights["remap_matrix"][mask, 0]
-    ax.quiver(src_points[0, src_idx], src_points[1, src_idx],
-              u, v, c, angles='xy', scale_units='xy', scale=1, **quiver_kwargs)
+
+    norm = matplotlib.colors.Normalize()
+    cm = matplotlib.cm.GnBu  # decide for colormap
+    q = ax.quiver(src_points[0, src_idx], src_points[1, src_idx],
+                  u, v, angles='xy', scale_units='xy', scale=1,
+                  color=cm(norm(c)), **quiver_kwargs)
+    sm = matplotlib.cm.ScalarMappable(cmap=cm, norm=norm)
+    sm.set_array([])
+    plt.colorbar(sm, ax=ax)
 
 
 def main(source_grid, target_grid, weights_file, extent):
