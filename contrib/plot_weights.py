@@ -7,21 +7,36 @@ import cartopy.crs as ccrs
 import cartopy.feature as cfeature
 import numpy as np
 from grid_utils import get_grid
-import argparse
 
-def plot_grid(ax, grid, plot_kwargs={}):
+
+def plot_grid(ax, grid, label, plot_kwargs={}):
     edge_vertices = grid.edge_vertices
-    x = grid.vlon[edge_vertices.ravel()].reshape(edge_vertices.shape)
-    y = grid.vlat[edge_vertices.ravel()].reshape(edge_vertices.shape)
+    x = grid.vlon[edge_vertices]
+    y = grid.vlat[edge_vertices]
 
-    # exclude edges outside the axis
-    extent = np.array(ax.get_extent())
+    # exclude edges outside the extent
+    extent = ax.get_extent()
     mask = ((x[0, :] >= extent[0]) * (x[0, :] <= extent[1]) *
             (y[0, :] >= extent[2]) * (y[0, :] <= extent[3])) + \
            ((x[1, :] >= extent[0]) * (x[1, :] <= extent[1]) *
             (y[1, :] >= extent[2]) * (y[1, :] <= extent[3]))
 
     ax.plot(x[:, mask], y[:, mask], **plot_kwargs)
+
+    if label == "cell":
+        pos = grid.clon, grid.clat
+        txt = np.arange(len(grid.clon))+grid.idx_offset
+    elif label == "edge":
+        pos = grid.elon, grid.elat
+        txt = np.arange(len(grid.elon))+grid.idx_offset
+    elif label == "vertex":
+        pos = grid.vlon, grid.vlat
+        txt = np.arange(len(grid.vlon))+grid.idx_offset
+    if label in ["cell", "edge", "vertex"]:
+        mask = ((pos[0] >= extent[0]) * (pos[0] <= extent[1]) *
+                (pos[1] >= extent[2]) * (pos[1] <= extent[3]))
+        for x, y, t in zip(pos[0][mask], pos[1][mask], txt[mask]):
+            ax.text(x, y, t)
 
 
 def plot_weights(ax, weightsfile, src_grid, tgt_grid,
@@ -84,8 +99,7 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
             pos = tgt_points[0, tgt_adr], tgt_points[1, tgt_adr]
         else:
             pos = src_points[0, src_adr], src_points[1, src_adr]
-        print(pos)
-        for x,y,t in zip(*pos, c):
+        for x, y, t in zip(*pos, c):
             ax.text(x, y, f"{t:.3}")
 
 
@@ -100,7 +114,8 @@ def cell_extent(grid, idx, zoom=4):
 
 
 def main(source_grid, target_grid, weights_file, extent=None,
-         source_idx=None, target_idx=None, zoom=2):
+         source_idx=None, target_idx=None, zoom=2,
+         label_src_grid=None, label_tgt_grid=None):
     src_grid = get_grid(source_grid)
     tgt_grid = get_grid(target_grid)
     fig = plt.figure()
@@ -115,8 +130,7 @@ def main(source_grid, target_grid, weights_file, extent=None,
         center = [tgt_grid.clon[target_idx - tgt_grid.idx_offset],
                   tgt_grid.clat[target_idx - tgt_grid.idx_offset]]
 
-    print(extent, center)
-    proj = ccrs.Orthographic(center[0], center[1])
+    proj = ccrs.PlateCarree()
     ax = fig.add_subplot(1, 1, 1, projection=proj)
     ax.set_extent(extent, crs=proj)
 
@@ -124,8 +138,8 @@ def main(source_grid, target_grid, weights_file, extent=None,
     ax.stock_img()
     ax.add_feature(cfeature.COASTLINE)
 
-    plot_grid(ax, src_grid, plot_kwargs={"color": "green"})
-    plot_grid(ax, tgt_grid, plot_kwargs={"color": "blue"})
+    plot_grid(ax, src_grid, label=label_src_grid, plot_kwargs={"color": "green"})
+    plot_grid(ax, tgt_grid, label=label_tgt_grid, plot_kwargs={"color": "blue"})
 
     plot_weights(ax, weights_file, src_grid, tgt_grid,
                  source_idx, target_idx, quiver_kwargs={})
@@ -133,20 +147,25 @@ def main(source_grid, target_grid, weights_file, extent=None,
 
 
 if __name__ == '__main__':
+    import argparse
     parser = argparse.ArgumentParser(prog="plot_weights.py",
-                                     description="""
-plot yac weights file
-                                """)
-    parser.add_argument("source_grid", type=str, help="source grid")
-    parser.add_argument("target_grid", type=str, help="target grid")
+                                     description="plot yac weights file")
+    parser.add_argument("source_grid", type=str, help="source grid (netCDF file or [gG]lon,lat[extent])")
+    parser.add_argument("target_grid", type=str, help="target grid (netCDF file or [gG]lon,lat[extent])")
     parser.add_argument("weights_file", type=str, help="YAC weights file")
     parser.add_argument("--extent", type=float, nargs=4, help="extent of the plot",
-                        default=None)
+                        default=None, metavar=("MIN_LON", "MAX_LON", "MIN_LAT", "MAX_LAT"))
     parser.add_argument("--source_idx", "-s", type=int,
                         help="index of source cell to focus")
     parser.add_argument("--target_idx", "-t", type=int,
                         help="index of target cell to focus")
     parser.add_argument("--zoom", "-z", type=int, default=2,
                         help="zoom around the cell")
+    parser.add_argument("--label_src_grid", type=str, default=None,
+                        choices=("vertex", "edge", "cell"),
+                        help="Add labels at the source grid")
+    parser.add_argument("--label_tgt_grid", type=str, default=None,
+                        choices=("vertex", "edge", "cell"),
+                        help="Add labels with target indices")
     args = parser.parse_args()
     main(**args.__dict__)
