@@ -78,6 +78,16 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
     sm.set_array([])
     plt.colorbar(sm, ax=ax)
 
+    # add label if restricted to one cell:
+    if src_idx is not None or tgt_idx is not None:
+        if src_idx is not None:
+            pos = tgt_points[0, tgt_adr], tgt_points[1, tgt_adr]
+        else:
+            pos = src_points[0, src_adr], src_points[1, src_adr]
+        print(pos)
+        for x,y,t in zip(*pos, c):
+            ax.text(x, y, f"{t:.3}")
+
 
 def cell_extent(grid, idx, zoom=4):
     print(f"cell {idx}: ", grid.clon[idx-grid.idx_offset], grid.clat[idx-grid.idx_offset])
