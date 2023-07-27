@@ -24,7 +24,8 @@ def plot_grid(ax, grid, plot_kwargs={}):
     ax.plot(x[:, mask], y[:, mask], **plot_kwargs)
 
 
-def plot_weights(ax, weightsfile, src_grid, tgt_grid, quiver_kwargs={}):
+def plot_weights(ax, weightsfile, src_grid, tgt_grid,
+                 src_idx=None, tgt_idx=None, quiver_kwargs={}):
     weights = Dataset(weightsfile, "r")
     src_points = np.empty([2, 0])
     num_src_fields = weights.num_src_fields if "num_src_fields" in weights.variables else 1
@@ -51,44 +52,73 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid, quiver_kwargs={}):
     else:
         raise f"Unknown location string {locstr}"
 
-    src_idx = np.asarray(weights["src_address"])-src_grid.idx_offset
-    tgt_idx = np.asarray(weights["dst_address"])-tgt_grid.idx_offset
+    src_adr = np.asarray(weights["src_address"])-src_grid.idx_offset
+    tgt_adr = np.asarray(weights["dst_address"])-tgt_grid.idx_offset
     extent = np.array(ax.get_extent())
-    mask = ((src_points[0, src_idx] >= extent[0]) * (src_points[0, src_idx] <= extent[1]) * \
-            (src_points[1, src_idx] >= extent[2]) * (src_points[1, src_idx] <= extent[3])) + \
-            ((tgt_points[0, tgt_idx] >= extent[0]) * (tgt_points[0, tgt_idx] <= extent[1]) * \
-             (tgt_points[1, tgt_idx] >= extent[2]) * (tgt_points[1, tgt_idx] <= extent[3]))
-    src_idx = src_idx[mask]
-    tgt_idx = tgt_idx[mask]
-    u = tgt_points[0, tgt_idx]-src_points[0, src_idx]
-    v = tgt_points[1, tgt_idx]-src_points[1, src_idx]
+    mask = ((src_points[0, src_adr] >= extent[0]) * (src_points[0, src_adr] <= extent[1]) * \
+            (src_points[1, src_adr] >= extent[2]) * (src_points[1, src_adr] <= extent[3])) + \
+            ((tgt_points[0, tgt_adr] >= extent[0]) * (tgt_points[0, tgt_adr] <= extent[1]) * \
+             (tgt_points[1, tgt_adr] >= extent[2]) * (tgt_points[1, tgt_adr] <= extent[3]))
+    if src_idx is not None:
+        mask *= (src_adr == (src_idx-src_grid.idx_offset))
+    if tgt_idx is not None:
+        mask *= (tgt_adr == (tgt_idx-tgt_grid.idx_offset))
+    src_adr = src_adr[mask]
+    tgt_adr = tgt_adr[mask]
+    u = tgt_points[0, tgt_adr]-src_points[0, src_adr]
+    v = tgt_points[1, tgt_adr]-src_points[1, src_adr]
     c = weights["remap_matrix"][mask, 0]
 
     norm = matplotlib.colors.Normalize()
-    cm = matplotlib.cm.GnBu  # decide for colormap
-    q = ax.quiver(src_points[0, src_idx], src_points[1, src_idx],
-                  u, v, angles='xy', scale_units='xy', scale=1,
-                  color=cm(norm(c)), **quiver_kwargs)
+    cm = matplotlib.cm.Oranges  # decide for colormap
+    ax.quiver(src_points[0, src_adr], src_points[1, src_adr],
+              u, v, angles='xy', scale_units='xy', scale=1,
+              color=cm(norm(c)), **quiver_kwargs)
     sm = matplotlib.cm.ScalarMappable(cmap=cm, norm=norm)
     sm.set_array([])
     plt.colorbar(sm, ax=ax)
 
 
-def main(source_grid, target_grid, weights_file, extent):
+def cell_extent(grid, idx, zoom=4):
+    print(f"cell {idx}: ", grid.clon[idx-grid.idx_offset], grid.clat[idx-grid.idx_offset])
+    vidx = grid.vertex_of_cell[:, idx-grid.idx_offset]
+    e = np.array([np.min(grid.vlon[vidx]), np.max(grid.vlon[vidx]),
+                  np.min(grid.vlat[vidx]), np.max(grid.vlat[vidx])])
+    c = np.array([0.5*(e[0]+e[1]), 0.5*(e[0]+e[1]),
+                  0.5*(e[2]+e[3]), 0.5*(e[2]+e[3])])
+    return (e-c)*zoom + c
+
+
+def main(source_grid, target_grid, weights_file, extent=None,
+         source_idx=None, target_idx=None, zoom=2):
+    src_grid = get_grid(source_grid)
+    tgt_grid = get_grid(target_grid)
     fig = plt.figure()
-    ax = fig.add_subplot(1, 1, 1, projection=ccrs.PlateCarree())
-    ax.set_extent(extent, crs=ccrs.PlateCarree())
+    if extent:
+        center = 0.5*np.array([extent[0]+extent[1], extent[2]+extent[3]])
+    if extent is None and source_idx is not None:
+        extent = cell_extent(src_grid, source_idx, zoom)
+        center = [src_grid.clon[source_idx - src_grid.idx_offset],
+                  src_grid.clat[source_idx - src_grid.idx_offset]]
+    if extent is None and target_idx is not None:
+        extent = cell_extent(tgt_grid, target_idx, zoom)
+        center = [tgt_grid.clon[target_idx - tgt_grid.idx_offset],
+                  tgt_grid.clat[target_idx - tgt_grid.idx_offset]]
+
+    print(extent, center)
+    proj = ccrs.Orthographic(center[0], center[1])
+    ax = fig.add_subplot(1, 1, 1, projection=proj)
+    ax.set_extent(extent, crs=proj)
 
     # Put a background image on for nice sea rendering.
     ax.stock_img()
     ax.add_feature(cfeature.COASTLINE)
 
-    src_grid = get_grid(source_grid)
-    tgt_grid = get_grid(target_grid)
     plot_grid(ax, src_grid, plot_kwargs={"color": "green"})
     plot_grid(ax, tgt_grid, plot_kwargs={"color": "blue"})
 
-    plot_weights(ax, weights_file, src_grid, tgt_grid, quiver_kwargs={})
+    plot_weights(ax, weights_file, src_grid, tgt_grid,
+                 source_idx, target_idx, quiver_kwargs={})
     plt.show()
 
 
@@ -101,6 +131,12 @@ plot yac weights file
     parser.add_argument("target_grid", type=str, help="target grid")
     parser.add_argument("weights_file", type=str, help="YAC weights file")
     parser.add_argument("--extent", type=float, nargs=4, help="extent of the plot",
-                        default=[-180, 180, -90, 90])
+                        default=None)
+    parser.add_argument("--source_idx", "-s", type=int,
+                        help="index of source cell to focus")
+    parser.add_argument("--target_idx", "-t", type=int,
+                        help="index of target cell to focus")
+    parser.add_argument("--zoom", "-z", type=int, default=2,
+                        help="zoom around the cell")
     args = parser.parse_args()
     main(**args.__dict__)

@@ -5,6 +5,13 @@ import os
 import re
 
 
+def to_numpy_deg(var):
+    if "rad" in var.units:
+        return np.rad2deg(var)
+    else:
+        return var   # assuming rad else
+
+
 class ICONGrid:
     """
     Read grid from netCDF File like it is stored in ICON with fields
@@ -12,29 +19,14 @@ class ICONGrid:
     """
     def __init__(self, filename, comm=None):
         with Dataset(filename, "r") as dataset:
-            if comm is not None and comm.size > 1:
-                domain_idx = np.flatnonzero(dataset["cell_no_of_domains"] == comm.size)[0]
-                cell_idx = np.flatnonzero(dataset["cell_domain_id"][:, domain_idx] == comm.rank)
-                vertex_idx = np.flatnonzero(dataset["vertex_of_cell"][:, cell_idx].flatten())
-                self.no_cells = len(cell_idx)
-            else:
-                cell_idx = slice(None)
-                vertex_idx = slice(None)
-                self.no_cells = dataset.dimensions["cell"].size
-
-            def to_numpy_deg(var):
-                if "rad" in var.units:
-                    return np.rad2deg(var)
-                else:
-                    return var   # assuming rad else
-
+            self.no_cells = dataset.dimensions["cell"].size
             self.nv = dataset.dimensions["nv"].size
-            self.clon = to_numpy_deg(dataset["clon"])[cell_idx]
-            self.clat = to_numpy_deg(dataset["clat"])[cell_idx]
-            self.vlon = to_numpy_deg(dataset["vlon"])[vertex_idx]
-            self.vlat = to_numpy_deg(dataset["vlat"])[vertex_idx]
+            self.clon = to_numpy_deg(dataset["clon"])
+            self.clat = to_numpy_deg(dataset["clat"])
+            self.vlon = to_numpy_deg(dataset["vlon"])
+            self.vlat = to_numpy_deg(dataset["vlat"])
             index_base = np.min(dataset["vertex_of_cell"])
-            self.vertex_of_cell = dataset["vertex_of_cell"][:, cell_idx] - index_base
+            self.vertex_of_cell = dataset["vertex_of_cell"] - index_base
             self.edge_vertices = dataset["edge_vertices"] - index_base
             self.idx_offset = index_base
 
@@ -52,16 +44,17 @@ class GaussianGrid:
         self.lat = np.linspace(extent[2], extent[3], res[1]+1, endpoint=True)[::-1]
         self.vlon, self.vlat = [x.flatten() for x in np.meshgrid(self.lon, self.lat)]
         self.clon, self.clat = [x.flatten() for x in
-                                np.meshgrid(self.lon[1:] + 0.5*np.abs(self.lon[1]-self.lon[0]),
-                                            self.lat[:-1] + 0.5*(self.lat[1]-self.lat[0]))]
+                                np.meshgrid(self.lon[:-1] + 0.5*np.abs(self.lon[1]-self.lon[0]),
+                                            self.lat[1:] + 0.5*np.abs(self.lat[1]-self.lat[0]))]
         self.no_cells = len(self.clat)
-        xidx, yidx = np.mgrid[0:res[0], 0:res[1]]
+        yidx, xidx = np.mgrid[0:res[1], 0:res[0]]
         self.idx_offset = idx_offset
 
-        self.vertex_of_cell = np.stack([(xidx     + yidx*res[0]).flatten(),
-                                        ((xidx+1) + yidx*res[0]).flatten(),
-                                        (xidx     + (yidx+1)*res[0]).flatten(),
-                                        ((xidx+1) + (yidx+1)*res[0]).flatten()])
+        self.vertex_of_cell = np.stack([(xidx     + yidx*(res[0]+1)).flatten(),
+                                        ((xidx+1) + yidx*(res[0]+1)).flatten(),
+                                        (xidx     + (yidx+1)*(res[0]+1)).flatten(),
+                                        ((xidx+1) + (yidx+1)*(res[0]+1)).flatten()])
+
         xidx, yidx = np.mgrid[0:res[0]-1, 0:res[1]]
         hedges = np.stack([(xidx     + yidx*res[0]).flatten(),
                            ((xidx+1) + yidx*res[0]).flatten()])
