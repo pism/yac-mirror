@@ -340,7 +340,7 @@ size_t yac_basic_grid_add_coordinates(
 size_t yac_basic_grid_add_mask_nocpy(
   struct yac_basic_grid * grid,
   enum yac_location location, int const * mask,
-  char * mask_name) {
+  char const * mask_name) {
 
   YAC_ASSERT(
     grid, "ERROR(yac_basic_grid_add_mask_nocpy): "
@@ -356,7 +356,7 @@ size_t yac_basic_grid_add_mask_nocpy(
 
 size_t yac_basic_grid_add_mask(
   struct yac_basic_grid * grid, enum yac_location location,
-  int const * mask, size_t count, char * mask_name) {
+  int const * mask, size_t count, char const * mask_name) {
 
   YAC_ASSERT(
     grid, "ERROR(yac_basic_grid_add_mask): "
@@ -414,13 +414,14 @@ struct yac_field_data yac_field_data_init() {
 }
 
 size_t yac_field_data_add_mask_nocpy(
-  struct yac_field_data * field_data, int const * mask, char * mask_name) {
+  struct yac_field_data * field_data, int const * mask,
+  char const * mask_name) {
 
   size_t masks_idx = field_data->masks_count++;
   field_data->masks =
     xrealloc(field_data->masks,
              field_data->masks_count * sizeof(*(field_data->masks)));
-  field_data->masks[masks_idx].name = mask_name;
+  field_data->masks[masks_idx].name = (char *)mask_name;
   field_data->masks[masks_idx].data = (int*)mask;
 
   return masks_idx;
@@ -450,7 +451,7 @@ struct yac_field_data_set yac_field_data_set_init() {
 size_t yac_field_data_set_add_mask_nocpy(
   struct yac_field_data_set * field_data_set,
   enum yac_location location, int const * mask,
-  char * mask_name) {
+  char const * mask_name) {
 
   return
     yac_field_data_add_mask_nocpy(
@@ -461,7 +462,7 @@ size_t yac_field_data_set_add_mask_nocpy(
 size_t yac_field_data_set_add_mask(
   struct yac_field_data_set * field_data_set,
   enum yac_location location, int const * mask,
-  size_t count, char * mask_name) {
+  size_t count, char const * mask_name) {
 
   int * mask_cpy = xmalloc(count * sizeof(*mask_cpy));
   memcpy(mask_cpy, mask, count * sizeof(*mask));

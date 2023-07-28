@@ -982,13 +982,13 @@ void yac_cdef_points_unstruct ( int const grid_id,
 
 static int user_input_data_add_mask(
   struct yac_basic_grid * grid, enum yac_location location,
-  int const * is_valid, size_t nbr_points) {
+  int const * is_valid, size_t nbr_points, char const * name) {
 
   struct user_input_data_masks * curr_mask = xmalloc(1 * sizeof(*curr_mask));
   curr_mask->grid = grid;
   curr_mask->location = location;
   curr_mask->masks_idx =
-    yac_basic_grid_add_mask(grid, location, is_valid, nbr_points, NULL);
+    yac_basic_grid_add_mask(grid, location, is_valid, nbr_points, name);
 
   masks = xrealloc(masks, (num_masks + 1) * sizeof(*masks));
   masks[num_masks] = curr_mask;
@@ -999,21 +999,32 @@ static int user_input_data_add_mask(
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cdef_mask ( int const grid_id,
-                     int const nbr_points,
-                     int const located,
-                     int const * is_valid,
-                     int *mask_id ) {
+void yac_cdef_mask_named ( int const grid_id,
+                           int const nbr_points,
+                           int const located,
+                           int const * is_valid,
+                           char const * name,
+                           int *mask_id ) {
 
   enum yac_location location = yac_get_location(located);
   struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, "grid_id");
 
   YAC_ASSERT(
     (size_t)nbr_points == yac_basic_grid_get_data_size(grid, location),
-    "ERROR(yac_cdef_mask): nbr_points does not match with grid")
+    "ERROR(yac_cdef_mask_named): nbr_points does not match with grid")
 
   *mask_id =
-    user_input_data_add_mask(grid, location, is_valid, (size_t)nbr_points);
+    user_input_data_add_mask(
+      grid, location, is_valid, (size_t)nbr_points, name);
+}
+
+void yac_cdef_mask ( int const grid_id,
+                     int const nbr_points,
+                     int const located,
+                     int const * is_valid,
+                     int *mask_id ) {
+
+  yac_cdef_mask_named(grid_id, nbr_points, located, is_valid, NULL, mask_id);
 }
 
 void yac_cset_mask ( int const * is_valid, int points_id ) {
@@ -1030,7 +1041,7 @@ void yac_cset_mask ( int const * is_valid, int points_id ) {
   size_t nbr_points = yac_basic_grid_get_data_size(grid, location);
 
   points->default_mask_id =
-    user_input_data_add_mask(grid, location, is_valid, nbr_points);
+    user_input_data_add_mask(grid, location, is_valid, nbr_points, NULL);
 }
 
 /* ---------------------------------------------------------------------- */

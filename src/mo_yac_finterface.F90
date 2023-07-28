@@ -1063,6 +1063,46 @@ module mo_yac_finterface
 
   end interface
 
+  interface yac_fdef_mask_named
+
+     subroutine yac_fdef_imask_named ( grid_id,    &
+                                       nbr_points, &
+                                       location,   &
+                                       is_valid,   &
+                                       name,       &
+                                       mask_id )
+
+       integer, intent(in)  :: grid_id      !< [IN] grid identifier
+       integer, intent(in)  :: nbr_points   !< [IN] number of points
+       integer, intent(in)  :: location     !< [IN] location, one of center/edge/vertex
+       integer, intent(in)  :: is_valid(*)  !< [IN] logical mask
+                                            !< false, point is masked out
+                                            !< true, point is valid
+       character(len=*), intent(in) :: name !< [IN] name of the mask
+       integer, intent(out) :: mask_id      !< [OUT] mask identifier
+
+     end subroutine yac_fdef_imask_named
+
+     subroutine yac_fdef_lmask_named ( grid_id,    &
+                                       nbr_points, &
+                                       location,   &
+                                       is_valid,   &
+                                       name,       &
+                                       mask_id )
+
+       integer, intent(in)  :: grid_id      !< [IN] grid identifier
+       integer, intent(in)  :: nbr_points   !< [IN] number of points
+       integer, intent(in)  :: location     !< [IN] location, one of center/edge/vertex
+       logical, intent(in)  :: is_valid(*)  !< [IN] logical mask
+                                            !< false, point is masked out
+                                            !< true, point is valid
+       character(len=*), intent(in) :: name !< [IN] name of the mask
+       integer, intent(out) :: mask_id      !< [OUT] mask identifier
+
+     end subroutine yac_fdef_lmask_named
+
+  end interface
+
   !----------------------------------------------------------------------
   !>
   !!   Fortran interface for the definition of coupling fields using

@@ -772,6 +772,25 @@ void yac_cpredef_comp_instance(int yac_instance_id,
 
 /* -------------------------------------------------------------------------------- */
 
+/** define a named mask for a grid
+
+     @param[in]  grid_id    grid ID
+     @param[in]  nbr_points number of points
+     @param[in]  location   cell/vertex/edge
+     @param[in]  is_valid   0 for points that are masked out, 1 for valid points
+     @param[in]  name       name of the mask
+     @param[out] mask_id    returned handle to the mask struct
+*/
+
+     void yac_cdef_mask_named ( int const grid_id,
+                                int const nbr_points,
+                                int const location,
+                                int const * is_valid,
+                                char const * name,
+                                int *mask_id );
+
+/* -------------------------------------------------------------------------------- */
+
 /** Definition of the coupling field (using default mask, if defined)
 
      @param[in]  field_name      character string providing the name of the coupling field

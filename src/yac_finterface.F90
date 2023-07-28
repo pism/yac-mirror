@@ -2663,6 +2663,102 @@ subroutine yac_fdef_imask ( grid_id,    &
 
 end subroutine yac_fdef_imask
 
+! ------------------------- def_mask_named ------------------------
+
+subroutine yac_fdef_lmask_named ( grid_id,    &
+                                  nbr_points, &
+                                  location,   &
+                                  is_valid,   &
+                                  name,       &
+                                  mask_id )
+
+  use mo_yac_finterface, dummy => yac_fdef_lmask_named
+
+  implicit none
+
+  integer, intent(in)  :: grid_id      !< [IN] grid identifier
+  integer, intent(in)  :: nbr_points   !< [IN] number of points
+  integer, intent(in)  :: location     !< [IN] location, one of center/edge/vertex
+  logical, intent(in)  :: is_valid(*)  !< [IN] logical mask
+                                       !< false, point is masked out
+                                       !< true, point is valid
+  character(len=*), intent(in) :: name !< [IN] name of the mask
+  integer, intent(out) :: mask_id      !< [OUT] mask identifier
+
+  integer :: i
+  integer, allocatable :: int_is_valid(:)
+
+  allocate(int_is_valid(nbr_points))
+
+  do i = 1, nbr_points
+     int_is_valid(i) = MERGE(1,0,is_valid(i))
+  enddo
+
+  call yac_fdef_imask_named ( grid_id,      &
+                              nbr_points,   &
+                              location,     &
+                              int_is_valid, &
+                              name,         &
+                              mask_id )
+
+end subroutine yac_fdef_lmask_named
+
+subroutine yac_fdef_imask_named ( grid_id,    &
+                                  nbr_points, &
+                                  location,   &
+                                  is_valid,   &
+                                  name,       &
+                                  mask_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fdef_imask_named
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_mask_named_c ( grid_id,    &
+                                        nbr_points, &
+                                        location,   &
+                                        is_valid,   &
+                                        name,       &
+                                        mask_id )   &
+           bind ( c, name='yac_cdef_mask_named' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       integer ( kind=c_int ), value           :: grid_id
+       integer ( kind=c_int ), value           :: nbr_points
+       integer ( kind=c_int ), value           :: location
+       integer ( kind=c_int )                  :: is_valid(*)
+       character ( kind=c_char ), dimension(*) :: name
+       integer ( kind=c_int )                  :: mask_id
+
+     end subroutine yac_cdef_mask_named_c
+
+  end interface
+
+  integer, intent(in)  :: grid_id      !< [IN] grid identifier
+  integer, intent(in)  :: nbr_points   !< [IN] number of points
+  integer, intent(in)  :: location     !< [IN] location, one of center/edge/vertex
+  integer, intent(in)  :: is_valid(*)  !< [IN] logical mask
+                                       !< false, point is masked out
+                                       !< true, point is valid
+  character(len=*), intent(in) :: name !< [IN] name of the mask
+  integer, intent(out) :: mask_id      !< [OUT] mask identifier
+
+  call yac_check_strlength ( name )
+
+  call yac_cdef_mask_named_c ( grid_id,                   &
+                               nbr_points,                &
+                               location,                  &
+                               is_valid,                  &
+                               TRIM(name) // c_null_char, &
+                               mask_id )
+
+end subroutine yac_fdef_imask_named
+
 ! ----------------------------- def_field -------------------------------
 
 subroutine yac_fdef_field ( field_name,      &
