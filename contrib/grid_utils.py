@@ -3,6 +3,7 @@ from netCDF4 import Dataset
 import numpy as np
 import os
 import re
+import cartopy.crs as ccrs
 
 
 def to_numpy_deg(var):
@@ -25,10 +26,13 @@ class ICONGrid:
             self.clat = to_numpy_deg(dataset["clat"])
             self.vlon = to_numpy_deg(dataset["vlon"])
             self.vlat = to_numpy_deg(dataset["vlat"])
+            self.elon = to_numpy_deg(dataset["elon"])
+            self.elat = to_numpy_deg(dataset["elat"])
             index_base = np.min(dataset["vertex_of_cell"])
             self.vertex_of_cell = dataset["vertex_of_cell"] - index_base
             self.edge_vertices = dataset["edge_vertices"] - index_base
             self.idx_offset = index_base
+            self.transform = ccrs.Geodetic()
 
 
 class GaussianGrid:
@@ -36,9 +40,17 @@ class GaussianGrid:
     Generate Gaussian grid with an given resolution and extent
     (currently only on an closed interval in lon)
     """
-    def __init__(self, res,
-                 extent=[-180, 180, -90, 90],
-                 idx_offset=2):
+    def __init__(self, string):
+        m = re.match(r"([gG])([0-9]+),([0-9]+)(,(-?[0-9]+(\.[0-9]+)?),(-?[0-9]+(\.[0-9]+)?),(-?[0-9]+(\.[0-9]+)?),(-?[0-9]+(\.[0-9]+)?))?", string)
+        if not m:
+            raise Exception(f"Defintion of Gaussian grid (string) does not match regular expression.")
+        idx_offset = 1 if m.groups()[0] == "g" else 2
+        if m.groups()[3] is not None:
+            extent = [float(m.groups()[4]), float(m.groups()[6]), float(m.groups()[8]), float(m.groups()[10])]
+        else:
+            extent=[-180, 180, -90, 90]
+        res = [int(m.groups()[1]), int(m.groups()[2])]
+
         self.nv = 4
         self.lon = np.linspace(extent[0], extent[1], res[0]+1, endpoint=True)
         self.lat = np.linspace(extent[2], extent[3], res[1]+1, endpoint=True)[::-1]
@@ -55,23 +67,22 @@ class GaussianGrid:
                                         (xidx     + (yidx+1)*(res[0]+1)).flatten(),
                                         ((xidx+1) + (yidx+1)*(res[0]+1)).flatten()])
 
-        xidx, yidx = np.mgrid[0:res[0]-1, 0:res[1]]
-        hedges = np.stack([(xidx     + yidx*res[0]).flatten(),
-                           ((xidx+1) + yidx*res[0]).flatten()])
-        xidx, yidx = np.mgrid[0:res[0], 0:res[1]-1]
+        yidx, xidx = np.mgrid[0:res[1]+1, 0:res[0]]
+        hedges = np.stack([(xidx     + yidx*(res[0]+1)).flatten(),
+                           ((xidx+1) + yidx*(res[0]+1)).flatten()])
+        yidx, xidx = np.mgrid[0:res[1], 0:res[0]+1]
         vedges = np.stack([(xidx + yidx    *(res[0]+1)).flatten(),
                            (xidx + (yidx+1)*(res[0]+1)).flatten()])
         self.edge_vertices = np.hstack([hedges, vedges])
+        self.elon = 0.5*np.sum(self.vlon[self.edge_vertices], axis=0)
+        self.elat = 0.5*np.sum(self.vlat[self.edge_vertices], axis=0)
+        self.transform = ccrs.PlateCarree()
 
 
 def get_grid(grid):
-    m = re.match(r"([gG])([0-9]+),([0-9]+)(,(-?[0-9]+(\.[0-9]+)?),(-?[0-9]+(\.[0-9]+)?),(-?[0-9]+(\.[0-9]+)?),(-?[0-9]+(\.[0-9]+)?))?", grid)
-    if m:
-        kwargs = {"idx_offset": 1 if m.groups()[0] == "g" else 2}
-        if m.groups()[3] is not None:
-            kwargs["extent"] = [float(m.groups()[4]), float(m.groups()[6]), float(m.groups()[8]), float(m.groups()[10])]
-        return GaussianGrid([int(m.groups()[1]), int(m.groups()[2])], **kwargs)
-    elif os.path.exists(grid):
+    if os.path.exists(grid):
         return ICONGrid(grid)
+    elif grid[0] == "g" or grid[0] == "G":
+        return GaussianGrid(grid)
     else:
         raise Exception(f"cannot parse grid description: {grid}")
