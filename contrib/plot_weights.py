@@ -195,7 +195,7 @@ if __name__ == '__main__':
                         help="index of source cell to focus")
     parser.add_argument("--target_idx", "-t", type=int,
                         help="index of target cell to focus")
-    parser.add_argument("--zoom", "-z", type=int, default=2,
+    parser.add_argument("--zoom", "-z", type=float, default=2,
                         help="zoom around the cell")
     parser.add_argument("--label_src_grid", type=str, default=None,
                         choices=("vertex", "edge", "cell"),
