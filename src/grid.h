@@ -172,6 +172,9 @@ struct yac_field_data * yac_basic_grid_get_field_data(
   struct yac_basic_grid * grid, enum yac_location location);
 size_t yac_basic_grid_get_data_size(
   struct yac_basic_grid * grid, enum yac_location location);
+size_t yac_basic_grid_get_named_mask_idx(
+  struct yac_basic_grid * grid, enum yac_location location,
+  char const * mask_name);
 size_t yac_basic_grid_add_coordinates(
   struct yac_basic_grid * grid, enum yac_location location,
   coordinate_pointer coordinates, size_t count);

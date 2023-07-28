@@ -278,6 +278,33 @@ size_t yac_basic_grid_get_data_size(
   };
 }
 
+size_t yac_basic_grid_get_named_mask_idx(
+  struct yac_basic_grid * grid, enum yac_location location,
+  char const * mask_name) {
+
+  if (mask_name == NULL) return SIZE_MAX;
+
+  struct yac_field_data * data =
+    yac_basic_grid_get_field_data(grid, location);
+
+  if (data == NULL) return SIZE_MAX;
+
+  size_t mask_idx = SIZE_MAX;
+
+  for (size_t i = 0; (i < data->masks_count) && (mask_idx == SIZE_MAX); ++i)
+    if ((data->masks[i].name != NULL) &&
+        (!strcmp(mask_name, data->masks[i].name)))
+      mask_idx = i;
+
+  YAC_ASSERT_F(
+    mask_idx != SIZE_MAX,
+    "ERROR(yac_basic_grid_get_named_mask_idx): grid \"%s\" does not contain "
+    "%s-mask with the name \"%s\"",
+    grid->name, yac_loc2str(location), mask_name)
+
+  return mask_idx;
+}
+
 size_t yac_basic_grid_add_coordinates_nocpy(
   struct yac_basic_grid * grid,
   enum yac_location location, coordinate_pointer coordinates) {

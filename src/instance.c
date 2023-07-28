@@ -765,38 +765,67 @@ static struct interp_weights * generate_interp_weights(
 }
 
 static void get_interp_fields_from_coupling_field(
-  struct coupling_field * field, struct interp_field ** interp_fields ,
-  size_t * num_fields, MPI_Comm comm) {
+  struct coupling_field * field, struct interp_field ** interp_fields,
+  size_t * num_fields, char const ** mask_names, size_t num_mask_names,
+  MPI_Comm comm) {
 
   struct interp_field * interp_fields_;
-  uint64_t num_fields_;
+  size_t num_fields_;
 
   if (field != NULL) {
 
     num_fields_ = yac_coupling_field_get_num_interp_fields(field);
-    uint64_t global_num_fields;
+    if (mask_names == NULL) num_mask_names = 0;
+
+    YAC_ASSERT_F(
+      (num_mask_names == 0) || (num_fields_ == num_mask_names),
+      "ERROR(get_interp_fields_from_coupling_field): "
+      "missmatch in number of interpolation fields of coupling field \"%s\" "
+      "and number of provided mask names (%zu != %zu)",
+      yac_get_coupling_field_name(field), num_fields_, num_mask_names)
+
+    uint64_t local_counts[2] =
+      {(uint64_t)num_fields_, (uint64_t)num_mask_names};
+    uint64_t global_counts[2];
 
     yac_mpi_call(
       MPI_Allreduce(
-        &num_fields_, &global_num_fields, 1,
-        MPI_UINT64_T, MPI_MAX, comm), comm);
+        local_counts, global_counts, 2, MPI_UINT64_T, MPI_MAX, comm), comm);
 
-    YAC_ASSERT(
-      num_fields_ == global_num_fields,
+    YAC_ASSERT_F(
+      local_counts[0] == global_counts[0],
       "ERROR(get_interp_fields_from_coupling_field): missmatch in number of"
-      "interpolation fields per coupling field")
+      "local interpolation fields for coupling field \"%s\" and global "
+      "(%zu != %zu)",
+      yac_get_coupling_field_name(field), num_fields_, (size_t)(global_counts[0]))
 
+    YAC_ASSERT_F(
+      (num_mask_names != 0) || (global_counts[1] == 0),
+      "ERROR(get_interp_fields_from_coupling_field): local process did "
+      "not provide mask names for coupling field \"%s\" while others did",
+      yac_get_coupling_field_name(field));
+
+    // make a copy of the interpolation fields of the coupling field
     interp_fields_ = xmalloc(num_fields_ * sizeof(*interp_fields_));
-    struct interp_field const * temp_interp_fields =
-      yac_coupling_field_get_interp_fields(field);
+    memcpy(
+      interp_fields_, yac_coupling_field_get_interp_fields(field),
+      num_fields_ * sizeof(*interp_fields_));
+
+    // if mask names are provided, overwrite already existing masks
+    if (num_mask_names > 0) {
+      struct yac_basic_grid * grid = yac_coupling_field_get_basic_grid(field);
+      for (size_t i = 0; i < num_mask_names; ++i)
+        interp_fields_[i].masks_idx =
+          yac_basic_grid_get_named_mask_idx(
+            grid, interp_fields_[i].location, mask_names[i]);
+    }
 
     uint64_t data[num_fields_][3];
 
     for (size_t i = 0; i < num_fields_; ++i) {
-      interp_fields_[i] = temp_interp_fields[i];
-      data[i][0] = (uint64_t)temp_interp_fields[i].location;
-      data[i][1] = (uint64_t)temp_interp_fields[i].coordinates_idx;
-      data[i][2] = (uint64_t)temp_interp_fields[i].masks_idx;
+      data[i][0] = (uint64_t)interp_fields_[i].location;
+      data[i][1] = (uint64_t)interp_fields_[i].coordinates_idx;
+      data[i][2] = (uint64_t)interp_fields_[i].masks_idx;
     }
 
     yac_mpi_call(
@@ -820,13 +849,14 @@ static void get_interp_fields_from_coupling_field(
 
   } else {
 
-    num_fields_ = 0;
+    uint64_t counts[2] = {0, 0};
 
     yac_mpi_call(
       MPI_Allreduce(
-        MPI_IN_PLACE, &num_fields_, 1,
+        MPI_IN_PLACE, counts, 2,
         MPI_UINT64_T, MPI_MAX, comm), comm);
 
+    num_fields_ = (size_t)(counts[0]);
     interp_fields_ = xmalloc(num_fields_ * sizeof(*interp_fields_));
 
     uint64_t data[num_fields_][3];
@@ -850,7 +880,7 @@ static void get_interp_fields_from_coupling_field(
   }
 
   *interp_fields = interp_fields_;
-  *num_fields = (size_t)num_fields_;
+  *num_fields = num_fields_;
 }
 
 static void generate_interpolations(struct yac_instance * instance) {
@@ -968,12 +998,12 @@ static void generate_interpolations(struct yac_instance * instance) {
       size_t num_src_fields;
       get_interp_fields_from_coupling_field(
           curr_field_config->src_interp_config.field,
-          &src_fields, &num_src_fields, comp_pair_comm);
+          &src_fields, &num_src_fields, NULL, 0, comp_pair_comm);
       struct interp_field * tgt_fields;
       size_t num_tgt_fields;
       get_interp_fields_from_coupling_field(
           curr_field_config->tgt_interp_config.field,
-          &tgt_fields, &num_tgt_fields, comp_pair_comm);
+          &tgt_fields, &num_tgt_fields, NULL, 0, comp_pair_comm);
 
       YAC_ASSERT(
         num_tgt_fields == 1,
