@@ -112,7 +112,7 @@ setup(
     version="@VERSION@",
     ext_modules=cythonize([yac_extension], language_level=3),
     packages=["yac", "yac.examples", "yac.utils"],
-    package_dir={"yac": "@abs_top_srcdir@/python"},
+    package_dir={"yac": "@abs_top_srcdir@/python/yac"},
     zip_safe=False,
     install_requires=["numpy"],
     extras_require={
