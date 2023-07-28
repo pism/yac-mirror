@@ -190,7 +190,9 @@ void yac_couple_config_def_couple(
   struct yac_interp_stack_config * interp_stack,
   int src_lag, int tgt_lag,
   char const * weight_file_name, int mapping_on_source,
-  double scale_factor, double scale_summand);
+  double scale_factor, double scale_summand,
+  size_t num_src_mask_names, char const * const * src_mask_names,
+  char const * tgt_mask_name);
 int yac_couple_config_component_name_is_valid(
   struct yac_couple_config * couple_config, char const * component_name);
 size_t yac_couple_config_get_num_components(
@@ -257,6 +259,13 @@ double yac_couple_config_get_scale_factor(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t field_couple_idx);
 double yac_couple_config_get_scale_summand(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t field_couple_idx);
+void yac_couple_config_get_src_mask_names(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t field_couple_idx,
+  char const * const ** mask_names, size_t * num_mask_names);
+char const * yac_couple_config_get_tgt_mask_name(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t field_couple_idx);
 

@@ -109,6 +109,10 @@ struct yac_couple_config_field_couple {
   char const * weight_file_name;
 
   double scale_factor, scale_summand;
+
+  char ** src_mask_names;
+  size_t num_src_mask_names;
+  char * tgt_mask_name;
 };
 
 struct yac_couple_config_couple {
@@ -187,6 +191,10 @@ static void yac_couple_config_field_couple_free(void * field_couple_) {
   yac_interp_stack_config_delete(field_couple->interp_stack);
   free((void*)field_couple->coupling_period);
   free((void*)field_couple->weight_file_name);
+  for (size_t i = 0; i < field_couple->num_src_mask_names; ++i)
+    free((void*)field_couple->src_mask_names[i]);
+  free(field_couple->src_mask_names);
+  free(field_couple->tgt_mask_name);
 }
 
 static void yac_couple_config_couple_free(void * couple_) {
@@ -565,6 +573,35 @@ static void yac_couple_config_field_couple_merge(
     "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent scale summand (%lf != %lf)",
     a->scale_summand, b->scale_summand)
+  YAC_ASSERT_F(
+    a->num_src_mask_names == b->num_src_mask_names,
+    "ERROR(yac_couple_config_field_couple_merge): "
+    "inconsistent number of source mask names (%zu != %zu)",
+    a->num_src_mask_names, b->num_src_mask_names)
+  YAC_ASSERT_F(
+    (a->src_mask_names != NULL) == (b->src_mask_names != NULL),
+    "ERROR(yac_couple_config_field_couple_merge): "
+    "inconsistent availability of source mask names (%s != %s)",
+    (a->src_mask_names != NULL)?"TRUE":"FALSE",
+    (b->src_mask_names != NULL)?"TRUE":"FALSE")
+  for (size_t i = 0; i < a->num_src_mask_names; ++i)
+    YAC_ASSERT_F(
+      !strcmp(a->src_mask_names[i], b->src_mask_names[i]),
+      "ERROR(yac_couple_config_field_couple_merge): "
+      "inconsistent source mask names at index %zu (\"%s\" != \"%s\")",
+      i, a->src_mask_names[i], b->src_mask_names[i])
+  YAC_ASSERT_F(
+    (a->tgt_mask_name != NULL) == (b->tgt_mask_name != NULL),
+    "ERROR(yac_couple_config_field_couple_merge): "
+    "inconsistent availability of target mask name (%s != %s)",
+    (a->tgt_mask_name != NULL)?"TRUE":"FALSE",
+    (b->tgt_mask_name != NULL)?"TRUE":"FALSE")
+  YAC_ASSERT_F(
+    (a->tgt_mask_name == NULL) ||
+    !strcmp(a->tgt_mask_name, b->tgt_mask_name),
+    "ERROR(yac_couple_config_field_couple_merge): "
+    "inconsistent target mask name (\"%s\" != \"%s\")",
+    a->tgt_mask_name, b->tgt_mask_name)
 }
 
 static void merge_field_couples(
@@ -1532,6 +1569,43 @@ double yac_couple_config_get_scale_summand(
           scale_summand;
 }
 
+void yac_couple_config_get_src_mask_names(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t field_couple_idx,
+  char const * const ** mask_names, size_t * num_mask_names) {
+
+  check_field_couple_idx(
+    couple_config, couple_idx, field_couple_idx,
+    "yac_couple_config_get_src_mask_names", __LINE__);
+
+  *mask_names =
+    (char const * const *)(
+      couple_config->
+        couples[couple_idx].
+          field_couples[field_couple_idx].
+            src_mask_names);
+  *num_mask_names =
+    couple_config->
+      couples[couple_idx].
+        field_couples[field_couple_idx].
+          num_src_mask_names;
+}
+
+char const * yac_couple_config_get_tgt_mask_name(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t field_couple_idx) {
+
+  check_field_couple_idx(
+    couple_config, couple_idx, field_couple_idx,
+    "yac_couple_config_get_tgt_mask_name", __LINE__);
+
+  return
+    couple_config->
+      couples[couple_idx].
+        field_couples[field_couple_idx].
+          tgt_mask_name;
+}
+
 int yac_couple_config_get_redirect_stdout(
   struct yac_couple_config * couple_config) {
 
@@ -1675,9 +1749,15 @@ static size_t yac_couple_config_get_field_couple_pack_size(
   struct yac_couple_config_field_couple * field_couple, MPI_Comm comm) {
 
   int ints_pack_size;
-  yac_mpi_call(MPI_Pack_size(9, MPI_INT, comm, &ints_pack_size), comm);
+  yac_mpi_call(MPI_Pack_size(10, MPI_INT, comm, &ints_pack_size), comm);
   int doubles_pack_size;
   yac_mpi_call(MPI_Pack_size(2, MPI_DOUBLE, comm, &doubles_pack_size), comm);
+  int src_mask_names_pack_size = 0;
+  if (field_couple->num_src_mask_names > 0)
+    for (size_t i = 0; i < field_couple->num_src_mask_names; ++i)
+      src_mask_names_pack_size +=
+        yac_couple_config_get_string_pack_size(
+          field_couple->src_mask_names[i], comm);
 
   return
     (size_t)ints_pack_size + // source.component_idx
@@ -1689,14 +1769,18 @@ static size_t yac_couple_config_get_field_couple_pack_size(
                              // mapping_on_source
                              // coupling_period_operation
                              // enforce_write_weight_file
+                             // num_src_mask_names
     yac_interp_stack_config_get_pack_size(
       field_couple->interp_stack, comm) +
     yac_couple_config_get_string_pack_size(
       field_couple->coupling_period, comm) +
     yac_couple_config_get_string_pack_size(
       field_couple->weight_file_name, comm) +
-    doubles_pack_size; // scale_factor
-                       // scale_summand
+    doubles_pack_size + // scale_factor
+                        // scale_summand
+    src_mask_names_pack_size +
+    yac_couple_config_get_string_pack_size(
+      field_couple->tgt_mask_name, comm);
 }
 
 static size_t yac_couple_config_get_field_couples_pack_size(
@@ -1913,8 +1997,12 @@ static void yac_couple_config_pack_field_couple(
     field_couple->enforce_write_weight_file <= INT_MAX,
     "ERROR(yac_couple_config_pack_field_couple): "
     "enforce_write_weight_file bigger than INT_MAX")
+  YAC_ASSERT(
+    field_couple->num_src_mask_names <= INT_MAX,
+    "ERROR(yac_couple_config_pack_field_couple): "
+    "num_src_mask_names bigger than INT_MAX")
 
-  int ints[9] = {
+  int ints[10] = {
     field_couple->source.component_idx,
     field_couple->source.field_idx,
     field_couple->source.lag,
@@ -1923,10 +2011,11 @@ static void yac_couple_config_pack_field_couple(
     field_couple->target.lag,
     field_couple->mapping_on_source,
     field_couple->coupling_period_operation,
-    field_couple->enforce_write_weight_file};
+    field_couple->enforce_write_weight_file,
+    field_couple->num_src_mask_names};
 
   yac_mpi_call(
-    MPI_Pack(ints, 9, MPI_INT, buffer, buffer_size, position, comm), comm);
+    MPI_Pack(ints, 10, MPI_INT, buffer, buffer_size, position, comm), comm);
 
   yac_couple_config_pack_string(
     field_couple->coupling_period, buffer, buffer_size, position, comm);
@@ -1943,6 +2032,14 @@ static void yac_couple_config_pack_field_couple(
 
   yac_interp_stack_config_pack(
     field_couple->interp_stack, buffer, buffer_size, position, comm);
+
+  if (field_couple->num_src_mask_names > 0)
+    for (size_t i = 0; i < field_couple->num_src_mask_names; ++i)
+      yac_couple_config_pack_string(
+        field_couple->src_mask_names[i], buffer, buffer_size, position, comm);
+
+  yac_couple_config_pack_string(
+    field_couple->tgt_mask_name, buffer, buffer_size, position, comm);
 }
 
 static void yac_couple_config_pack_field_couples(
@@ -2163,10 +2260,10 @@ static void yac_couple_config_unpack_field_couple(
   struct yac_couple_config_field_couple * field_couple,
   MPI_Comm comm) {
 
-  int ints[9];
+  int ints[10];
   yac_mpi_call(
     MPI_Unpack(
-      buffer, buffer_size, position, ints, 9, MPI_INT, comm), comm);
+      buffer, buffer_size, position, ints, 10, MPI_INT, comm), comm);
 
   YAC_ASSERT(
     ints[0] >= 0,
@@ -2196,6 +2293,10 @@ static void yac_couple_config_unpack_field_couple(
     ints[8] >= 0,
     "ERROR(yac_couple_config_unpack_field_couple): "
     "invalid enforce_write_weight_file")
+  YAC_ASSERT(
+    ints[9] >= 0,
+    "ERROR(yac_couple_config_unpack_field_couple): "
+    "invalid num_src_mask_names")
 
   field_couple->source.component_idx = (size_t)(ints[0]);
   field_couple->source.field_idx = (size_t)(ints[1]);
@@ -2207,6 +2308,7 @@ static void yac_couple_config_unpack_field_couple(
   field_couple->coupling_period_operation =
     (enum yac_reduction_type)(ints[7]);
   field_couple->enforce_write_weight_file = ints[8];
+  field_couple->num_src_mask_names = (size_t)(ints[9]);
 
   field_couple->coupling_period =
     yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
@@ -2223,6 +2325,23 @@ static void yac_couple_config_unpack_field_couple(
 
   field_couple->interp_stack =
     yac_interp_stack_config_unpack(buffer, buffer_size, position, comm);
+
+  if (field_couple->num_src_mask_names > 0) {
+    field_couple->src_mask_names =
+      xmalloc(
+        field_couple->num_src_mask_names *
+        sizeof(*(field_couple->src_mask_names)));
+    for (size_t i = 0; i < field_couple->num_src_mask_names; ++i)
+      field_couple->src_mask_names[i] =
+        yac_couple_config_unpack_string(
+          buffer, buffer_size, position, comm);
+  } else {
+    field_couple->src_mask_names = NULL;
+  }
+
+  field_couple->tgt_mask_name =
+    yac_couple_config_unpack_string(
+      buffer, buffer_size, position, comm);
 }
 
 static void yac_couple_config_unpack_field_couples(
@@ -2304,7 +2423,9 @@ void yac_couple_config_def_couple(
   struct yac_interp_stack_config * interp_stack,
   int src_lag, int tgt_lag,
   const char* weight_file_name, int mapping_on_source,
-  double scale_factor, double scale_summand) {
+  double scale_factor, double scale_summand,
+  size_t num_src_mask_names, char const * const * src_mask_names,
+  char const * tgt_mask_name) {
 
   YAC_ASSERT(src_comp_name && src_comp_name[0] != '\0',
     "ERROR(yac_couple_config_def_couple): invalid parameter: src_comp_name");
@@ -2417,6 +2538,17 @@ void yac_couple_config_def_couple(
   field_couple->scale_factor = scale_factor;
   field_couple->scale_summand = scale_summand;
   field_couple->enforce_write_weight_file = weight_file_name != NULL;
+  field_couple->num_src_mask_names = num_src_mask_names;
+  if (num_src_mask_names > 0) {
+    field_couple->src_mask_names =
+      xmalloc(num_src_mask_names * sizeof(*src_mask_names));
+    for (size_t i = 0; i < num_src_mask_names; ++i)
+      field_couple->src_mask_names[i] = strdup(src_mask_names[i]);
+  } else {
+    field_couple->src_mask_names = NULL;
+  }
+  field_couple->tgt_mask_name =
+    (tgt_mask_name != NULL)?strdup(tgt_mask_name):NULL;
 }
 
 static void couple_config_sync_time(

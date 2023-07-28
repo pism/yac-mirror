@@ -164,7 +164,7 @@ struct src_field_config {
   char const * name;
   int id;
 
-  char const ** mask_names;
+  char const * const * mask_names;
   size_t num_mask_names;
 
   struct yac_interp_stack_config * interp_stack;
@@ -267,13 +267,19 @@ static struct src_field_config get_src_interp_config(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t field_couple_idx) {
 
+  char const * const * src_mask_names;
+  size_t num_src_mask_names;
+  yac_couple_config_get_src_mask_names(
+    couple_config, couple_idx, field_couple_idx,
+    &src_mask_names, &num_src_mask_names);
+
   return
     (struct src_field_config) {
     .field = NULL,
     .name = NULL,
     .id = INT_MAX,
-    .mask_names = NULL,
-    .num_mask_names = 0,
+    .mask_names = src_mask_names,
+    .num_mask_names = num_src_mask_names,
     .interp_stack =
       yac_couple_config_get_interp_stack(
         couple_config, couple_idx, field_couple_idx),
@@ -286,14 +292,18 @@ static struct src_field_config get_src_interp_config(
   };
 }
 
-static struct tgt_field_config get_tgt_interp_config() {
+static struct tgt_field_config get_tgt_interp_config(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t field_couple_idx) {
 
   return
     (struct tgt_field_config) {
     .field = NULL,
     .name = NULL,
     .id = INT_MAX,
-    .mask_name = NULL,
+    .mask_name =
+      yac_couple_config_get_tgt_mask_name(
+        couple_config, couple_idx, field_couple_idx),
     .event_data = empty_event_data,
   };
 }
@@ -380,8 +390,8 @@ compare_field_config_interp_method(const void * a, const void * b) {
 }
 
 static int compare_field_config_mask_names(
-  char const ** mask_names_a, size_t num_mask_names_a,
-  char const ** mask_names_b, size_t num_mask_names_b) {
+  char const * const * mask_names_a, size_t num_mask_names_a,
+  char const * const * mask_names_b, size_t num_mask_names_b) {
 
   int ret;
   if ((ret = (int)num_mask_names_a - (int)num_mask_names_b)) return ret;
@@ -651,7 +661,7 @@ static void get_field_configuration(
       field_configs[field_config_idx].src_interp_config =
         get_src_interp_config(couple_config, couple_idx, field_couple_idx);
       field_configs[field_config_idx].tgt_interp_config =
-        get_tgt_interp_config();
+        get_tgt_interp_config(couple_config, couple_idx, field_couple_idx);
       field_configs[field_config_idx].src_interp_config.field = src_field;
       field_configs[field_config_idx].tgt_interp_config.field = tgt_field;
       field_configs[field_config_idx].reorder_type =
@@ -808,7 +818,7 @@ static struct interp_weights * generate_interp_weights(
 }
 
 static void get_interp_fields_from_coupling_field(
-  struct coupling_field * field, char const ** mask_names,
+  struct coupling_field * field, char const * const * mask_names,
   size_t num_mask_names, struct interp_field ** interp_fields,
   size_t * num_fields, MPI_Comm comm) {
 
@@ -1427,7 +1437,7 @@ void yac_instance_def_couple(
     instance->couple_config, src_comp_name, src_grid_name, src_field_name,
     tgt_comp_name, tgt_grid_name, tgt_field_name, coupling_period,
     time_reduction, interp_stack_config, src_lag, tgt_lag, weight_file_name,
-    mapping_on_source, scale_factor, scale_summand);
+    mapping_on_source, scale_factor, scale_summand, 0, NULL, NULL);
 }
 
 struct coupling_field* yac_instance_get_field(struct yac_instance * instance,

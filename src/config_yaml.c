@@ -1164,7 +1164,8 @@ static void yaml_parse_couple(
       field_buffer.weight_file_name,
       field_buffer.mapping_on_source,
       field_buffer.scale_factor,
-      field_buffer.scale_summand);
+      field_buffer.scale_summand,
+      0, NULL, NULL);
 
   // cleanup
   free((void*)field_buffer.field_names);
