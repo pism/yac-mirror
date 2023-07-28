@@ -194,6 +194,14 @@ struct coupling_field * yac_instance_add_field(
  *                                Currently only source = 1 and target = 0 are allowed
  * @param[in] scale_factor        scale factor
  * @param[in] scale_summand       scale summand
+ * @param[in] num_src_mask_names  number of source field mask names
+ *                                ("0" if no source field mask names are
+ *                                 provided)
+ * @param[in] src_mask_names      array of source field mask names
+ *                                ("NULL" if num_src_mask_names == 0)
+ * @param[in] tgt_mask_name       target field mask name
+ *                                ("NULL" if no target field mask name is
+ *                                 provided)
  */
 void yac_instance_def_couple(
   struct yac_instance * instance,
@@ -202,7 +210,8 @@ void yac_instance_def_couple(
   char const * coupling_period, int time_reduction,
   struct yac_interp_stack_config * interp_stack_config, int src_lag, int tgt_lag,
   const char* weight_file_name, int mapping_on_source,
-  double scale_factor, double scale_summand);
+  double scale_factor, double scale_summand, size_t num_src_mask_names,
+  char const * const * src_mask_names, char const * tgt_mask_name);
 
 /**
  * Gets a component defined in a yac instance

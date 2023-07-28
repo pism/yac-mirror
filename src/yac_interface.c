@@ -1384,7 +1384,8 @@ void yac_cdef_couple_custom_instance_(
     ext_couple_config->weight_file,
     ext_couple_config->mapping_side,
     ext_couple_config->scale_factor,
-    ext_couple_config->scale_summand);
+    ext_couple_config->scale_summand,
+    0, NULL, NULL);
 }
 
 void yac_cdef_couple_custom_instance(

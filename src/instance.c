@@ -1428,7 +1428,8 @@ void yac_instance_def_couple(
   char const * coupling_period, int time_reduction,
   struct yac_interp_stack_config * interp_stack_config, int src_lag, int tgt_lag,
   const char* weight_file_name, int mapping_on_source,
-  double scale_factor, double scale_summand) {
+  double scale_factor, double scale_summand, size_t num_src_mask_names,
+  char const * const * src_mask_names, char const * tgt_mask_name) {
 
   CHECK_MIN_PHASE(yac_instance_def_couple, INSTANCE_DEFINITION);
   CHECK_MAX_PHASE(yac_instance_def_couple, INSTANCE_DEFINITION_SYNC);
@@ -1437,7 +1438,8 @@ void yac_instance_def_couple(
     instance->couple_config, src_comp_name, src_grid_name, src_field_name,
     tgt_comp_name, tgt_grid_name, tgt_field_name, coupling_period,
     time_reduction, interp_stack_config, src_lag, tgt_lag, weight_file_name,
-    mapping_on_source, scale_factor, scale_summand, 0, NULL, NULL);
+    mapping_on_source, scale_factor, scale_summand, num_src_mask_names,
+    src_mask_names, tgt_mask_name);
 }
 
 struct coupling_field* yac_instance_get_field(struct yac_instance * instance,
