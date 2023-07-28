@@ -988,7 +988,7 @@ static int user_input_data_add_mask(
   curr_mask->grid = grid;
   curr_mask->location = location;
   curr_mask->masks_idx =
-    yac_basic_grid_add_mask(grid, location, is_valid, nbr_points);
+    yac_basic_grid_add_mask(grid, location, is_valid, nbr_points, NULL);
 
   masks = xrealloc(masks, (num_masks + 1) * sizeof(*masks));
   masks[num_masks] = curr_mask;

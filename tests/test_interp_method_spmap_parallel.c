@@ -222,7 +222,7 @@ int main(void) {
         mask[i] = global_mask[grid_data.cell_ids[i]] == valid_mask_value;
       }
       yac_basic_grid_add_coordinates_nocpy(grids[0], CELL, point_coordinates);
-      yac_basic_grid_add_mask_nocpy(grids[0], CELL, mask);
+      yac_basic_grid_add_mask_nocpy(grids[0], CELL, mask, NULL);
     }
 
     struct dist_grid_pair * grid_pair =
@@ -426,7 +426,7 @@ int main(void) {
         mask[i] = global_mask[grid_data.cell_ids[i]] == valid_mask_value;
       }
       yac_basic_grid_add_coordinates_nocpy(grids[0], CELL, point_coordinates);
-      yac_basic_grid_add_mask_nocpy(grids[0], CELL, mask);
+      yac_basic_grid_add_mask_nocpy(grids[0], CELL, mask, NULL);
     }
 
     struct dist_grid_pair * grid_pair =
@@ -658,7 +658,7 @@ int main(void) {
         mask[i] = global_mask[grid_data.cell_ids[i]] == valid_mask_value;
       }
       yac_basic_grid_add_coordinates_nocpy(grids[0], CELL, point_coordinates);
-      yac_basic_grid_add_mask_nocpy(grids[0], CELL, mask);
+      yac_basic_grid_add_mask_nocpy(grids[0], CELL, mask, NULL);
     }
 
     struct dist_grid_pair * grid_pair =
@@ -920,7 +920,7 @@ int main(void) {
         mask[i] = global_mask[grid_data.cell_ids[i]] == valid_mask_value;
       }
       yac_basic_grid_add_coordinates_nocpy(grids[0], CELL, point_coordinates);
-      yac_basic_grid_add_mask_nocpy(grids[0], CELL, mask);
+      yac_basic_grid_add_mask_nocpy(grids[0], CELL, mask, NULL);
     }
 
     struct dist_grid_pair * grid_pair =

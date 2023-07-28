@@ -925,7 +925,7 @@ static void test4() {
     src_cell_mask = xmalloc(src_grid_data->num_cells * sizeof(*src_cell_mask));
     for (size_t i = 0; i < src_grid_data->num_cells; ++i)
       src_cell_mask[i] = global_src_mask[src_grid_data->cell_ids[i]];
-    yac_basic_grid_add_mask_nocpy(src_grid, CELL, src_cell_mask);
+    yac_basic_grid_add_mask_nocpy(src_grid, CELL, src_cell_mask, NULL);
   }
 
   struct dist_grid_pair * grid_pair =
@@ -1214,7 +1214,7 @@ static void test5() {
     src_cell_mask = xmalloc(src_grid_data->num_cells * sizeof(*src_cell_mask));
     for (size_t i = 0; i < src_grid_data->num_cells; ++i)
       src_cell_mask[i] = global_src_mask[src_grid_data->cell_ids[i]];
-    yac_basic_grid_add_mask_nocpy(src_grid, CELL, src_cell_mask);
+    yac_basic_grid_add_mask_nocpy(src_grid, CELL, src_cell_mask, NULL);
   }
   if (is_target) {
     int global_tgt_mask [] = {1,1,1,
@@ -1235,7 +1235,7 @@ static void test5() {
         coordinates_y[tgt_grid_data->cell_ids[i]/3],
         tgt_cell_coords[i]);
     }
-    yac_basic_grid_add_mask_nocpy(tgt_grid, CELL, tgt_cell_mask);
+    yac_basic_grid_add_mask_nocpy(tgt_grid, CELL, tgt_cell_mask, NULL);
     yac_basic_grid_add_coordinates_nocpy(tgt_grid, CELL, tgt_cell_coords);
   }
 
@@ -2506,7 +2506,7 @@ static void test10() {
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-    yac_basic_grid_add_mask(src_grid, CELL, cell_mask, 9);
+    yac_basic_grid_add_mask(src_grid, CELL, cell_mask, 9, NULL);
   } else src_grid = yac_basic_grid_empty_new(src_grid_name);
 
   if (is_target) {
@@ -2733,7 +2733,7 @@ static void test11() {
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
-    yac_basic_grid_add_mask(src_grid, CELL, cell_mask, 9);
+    yac_basic_grid_add_mask(src_grid, CELL, cell_mask, 9, NULL);
   } else src_grid = yac_basic_grid_empty_new(src_grid_name);
 
   if (is_target) {
@@ -3011,7 +3011,7 @@ static void test12() {
       xmalloc(src_grid_data->num_cells * sizeof(*src_cell_mask));
     for (size_t i = 0; i < src_grid_data->num_cells; ++i)
       src_cell_mask[i] = global_src_mask[src_grid_data->cell_ids[i]];
-    yac_basic_grid_add_mask_nocpy(src_grid, CELL, src_cell_mask);
+    yac_basic_grid_add_mask_nocpy(src_grid, CELL, src_cell_mask, NULL);
   }
 
   if (is_target) {
@@ -3035,7 +3035,7 @@ static void test12() {
         coordinates_y[tgt_grid_data->cell_ids[i]/4],
         tgt_cell_coords[i]);
     }
-    yac_basic_grid_add_mask_nocpy(tgt_grid, CELL, tgt_cell_mask);
+    yac_basic_grid_add_mask_nocpy(tgt_grid, CELL, tgt_cell_mask, NULL);
     yac_basic_grid_add_coordinates_nocpy(tgt_grid, CELL, tgt_cell_coords);
   }
 

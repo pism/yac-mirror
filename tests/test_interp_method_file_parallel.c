@@ -180,7 +180,7 @@ static void source_main(MPI_Comm global_comm,
 
     struct yac_basic_grid * src_grid =
       yac_basic_grid_new(src_grid_name, grid_data);
-    yac_basic_grid_add_mask_nocpy(src_grid, CORNER, src_corner_mask);
+    yac_basic_grid_add_mask_nocpy(src_grid, CORNER, src_corner_mask, NULL);
     struct yac_basic_grid * tgt_grid =
       yac_basic_grid_empty_new(tgt_grid_name);
 
@@ -535,8 +535,8 @@ static void source_main(MPI_Comm global_comm,
         global_src_cell_mask[grid_data.cell_ids[i]];
 
     struct yac_basic_grid * src_grid = yac_basic_grid_new(src_grid_name, grid_data);
-    yac_basic_grid_add_mask_nocpy(src_grid, CORNER, src_vertex_mask);
-    yac_basic_grid_add_mask_nocpy(src_grid, CELL, src_cell_mask);
+    yac_basic_grid_add_mask_nocpy(src_grid, CORNER, src_vertex_mask, NULL);
+    yac_basic_grid_add_mask_nocpy(src_grid, CELL, src_cell_mask, NULL);
     struct yac_basic_grid * tgt_grid =
       yac_basic_grid_empty_new(tgt_grid_name);
 

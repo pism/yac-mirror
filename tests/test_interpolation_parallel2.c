@@ -231,8 +231,8 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     memcpy(edge_field_coords[i], edge_coords[grid_data.edge_ids[i]],
            3 * sizeof(double));
 
-  yac_basic_grid_add_mask_nocpy(local_grid, CORNER, corner_mask);
-  yac_basic_grid_add_mask_nocpy(local_grid, EDGE, edge_mask);
+  yac_basic_grid_add_mask_nocpy(local_grid, CORNER, corner_mask, NULL);
+  yac_basic_grid_add_mask_nocpy(local_grid, EDGE, edge_mask, NULL);
   yac_basic_grid_add_coordinates_nocpy(local_grid, EDGE, edge_field_coords);
 
   struct dist_grid_pair * grid_pair =
@@ -878,8 +878,8 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     memcpy(cell_field_coords[i], cell_coords[grid_data.cell_ids[i]],
            3 * sizeof(double));
 
-  yac_basic_grid_add_mask_nocpy(local_grid, CORNER, corner_mask);
-  yac_basic_grid_add_mask_nocpy(local_grid, CELL, cell_mask);
+  yac_basic_grid_add_mask_nocpy(local_grid, CORNER, corner_mask, NULL);
+  yac_basic_grid_add_mask_nocpy(local_grid, CELL, cell_mask, NULL);
   yac_basic_grid_add_coordinates_nocpy(local_grid, CELL, cell_field_coords);
 
   struct dist_grid_pair * grid_pair =

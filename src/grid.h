@@ -180,10 +180,10 @@ size_t yac_basic_grid_add_coordinates_nocpy(
   coordinate_pointer coordinates);
 size_t yac_basic_grid_add_mask(
   struct yac_basic_grid * grid, enum yac_location location,
-  int const * mask, size_t count);
+  int const * mask, size_t count, char * mask_name);
 size_t yac_basic_grid_add_mask_nocpy(
   struct yac_basic_grid * grid, enum yac_location location,
-  int const * mask);
+  int const * mask, char * mask_name);
 void yac_basic_grid_delete(struct yac_basic_grid * grid);
 
 void yac_basic_grid_data_free(struct basic_grid_data grid);
@@ -202,14 +202,15 @@ size_t yac_field_data_add_coordinates_nocpy(
 struct yac_field_data_set yac_field_data_set_init();
 size_t yac_field_data_set_add_mask(
   struct yac_field_data_set * field_data_set,
-  enum yac_location location, int const * mask, size_t count);
+  enum yac_location location, int const * mask, size_t count,
+  char * mask_name);
 size_t yac_field_data_set_add_coordinates(
   struct yac_field_data_set * field_data_set,
   enum yac_location location, coordinate_pointer coordinates,
   size_t count);
 size_t yac_field_data_set_add_mask_nocpy(
   struct yac_field_data_set * field_data_set,
-  enum yac_location location, int const * mask);
+  enum yac_location location, int const * mask, char * mask_name);
 size_t yac_field_data_set_add_coordinates_nocpy(
   struct yac_field_data_set * field_data_set,
   enum yac_location location, coordinate_pointer coordinates);

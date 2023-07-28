@@ -205,7 +205,7 @@ static void source_main(MPI_Comm global_comm,
 
   struct yac_basic_grid * src_grid =
     yac_basic_grid_new(src_grid_name, grid_data);
-  yac_basic_grid_add_mask_nocpy(src_grid, CORNER, src_corner_mask);
+  yac_basic_grid_add_mask_nocpy(src_grid, CORNER, src_corner_mask, NULL);
   struct yac_basic_grid * tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
   struct dist_grid_pair * grid_pair =

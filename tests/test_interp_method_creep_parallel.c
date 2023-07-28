@@ -147,7 +147,7 @@ int main(void) {
       yac_basic_grid_add_coordinates(
         grids[0], CELL, tgt_cell_coordinates, grid_data.num_cells);
       yac_basic_grid_add_mask(
-        grids[0], CELL, tgt_cell_mask, grid_data.num_cells);
+        grids[0], CELL, tgt_cell_mask, grid_data.num_cells, NULL);
     }
 
     struct dist_grid_pair * grid_pair =
@@ -354,7 +354,7 @@ int main(void) {
     for (size_t i = 0; i < grid_data.num_vertices; ++i)
       temp_vertex_mask[i] = vertex_mask[is_tgt][grid_data.vertex_ids[i]];
     yac_basic_grid_add_mask(
-      grids[0], CORNER, temp_vertex_mask, grid_data.num_vertices);
+      grids[0], CORNER, temp_vertex_mask, grid_data.num_vertices, NULL);
 
     struct dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[is_tgt], grids[is_tgt^1], MPI_COMM_WORLD);
@@ -510,7 +510,7 @@ int main(void) {
     for (size_t i = 0; i < grid_data.num_cells; ++i)
       temp_cell_mask[i] = cell_mask[is_tgt][grid_data.cell_ids[i]];
     yac_basic_grid_add_mask(
-      grids[0], CELL, temp_cell_mask, grid_data.num_cells);
+      grids[0], CELL, temp_cell_mask, grid_data.num_cells, NULL);
 
     struct dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[is_tgt], grids[is_tgt^1], MPI_COMM_WORLD);

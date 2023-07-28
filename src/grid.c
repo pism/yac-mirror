@@ -312,7 +312,8 @@ size_t yac_basic_grid_add_coordinates(
 
 size_t yac_basic_grid_add_mask_nocpy(
   struct yac_basic_grid * grid,
-  enum yac_location location, int const * mask) {
+  enum yac_location location, int const * mask,
+  char * mask_name) {
 
   YAC_ASSERT(
     grid, "ERROR(yac_basic_grid_add_mask_nocpy): "
@@ -323,12 +324,12 @@ size_t yac_basic_grid_add_mask_nocpy(
 
   return
     yac_field_data_set_add_mask_nocpy(
-      &grid->field_data_set, location, mask);
+      &grid->field_data_set, location, mask, mask_name);
 }
 
 size_t yac_basic_grid_add_mask(
   struct yac_basic_grid * grid, enum yac_location location,
-  int const * mask, size_t count) {
+  int const * mask, size_t count, char * mask_name) {
 
   YAC_ASSERT(
     grid, "ERROR(yac_basic_grid_add_mask): "
@@ -339,7 +340,7 @@ size_t yac_basic_grid_add_mask(
 
   return
     yac_field_data_set_add_mask(
-      &grid->field_data_set, location, mask, count);
+      &grid->field_data_set, location, mask, count, mask_name);
 }
 
 struct yac_field_data * yac_basic_grid_get_field_data(
@@ -421,23 +422,30 @@ struct yac_field_data_set yac_field_data_set_init() {
 
 size_t yac_field_data_set_add_mask_nocpy(
   struct yac_field_data_set * field_data_set,
-  enum yac_location location, int const * mask) {
+  enum yac_location location, int const * mask,
+  char * mask_name) {
 
   return
     yac_field_data_add_mask_nocpy(
-      get_field_data(field_data_set, location), mask, NULL);
+      get_field_data(
+        field_data_set, location), mask, mask_name);
 }
 
 size_t yac_field_data_set_add_mask(
   struct yac_field_data_set * field_data_set,
   enum yac_location location, int const * mask,
-  size_t count) {
+  size_t count, char * mask_name) {
 
   int * mask_cpy = xmalloc(count * sizeof(*mask_cpy));
   memcpy(mask_cpy, mask, count * sizeof(*mask));
 
+  char * mask_name_cpy =
+    (mask_name != NULL)?strdup(mask_name):NULL;
+
   return
-    yac_field_data_set_add_mask_nocpy(field_data_set, location, mask_cpy);
+    yac_field_data_set_add_mask_nocpy(
+      field_data_set, location, mask_cpy,
+      mask_name_cpy);
 }
 
 size_t yac_field_data_set_add_coordinates_nocpy(
