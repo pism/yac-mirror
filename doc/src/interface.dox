@@ -219,22 +219,36 @@
         <li> \ref yac_cset_core_mask
         <li> \ref yac_cset_global_index
         <li> \ref yac_cset_mask
-        <li> \ref yac_cdef_mask
-        <li> \ref yac_cdef_field
-        <li> \ref yac_cdef_field_mask
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref mo_yac_finterface::yac_fset_core_mask "yac_fset_core_mask (*)"
         <li> \ref mo_yac_finterface::yac_fset_global_index "yac_fset_global_index"
         <li> \ref mo_yac_finterface::yac_fset_mask "yac_fset_mask (*)"
-        <li> \ref mo_yac_finterface::yac_fdef_mask "yac_fdef_mask (*)"
-        <li> \ref mo_yac_finterface::yac_fdef_field "yac_fdef_field"
-        <li> \ref mo_yac_finterface::yac_fdef_field_mask "yac_fdef_field_mask"
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac.Grid.set_core_mask
         <li> \ref yac.Grid.set_global_index
         <li> \ref yac.Points.set_mask
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac_cdef_mask
+        <li> \ref yac_cdef_mask_named
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref mo_yac_finterface::yac_fdef_mask "yac_fdef_mask (*)"
+        <li> \ref mo_yac_finterface::yac_fdef_mask_named "yac_fdef_mask_named (*)"
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac_cdef_field
+        <li> \ref yac_cdef_field_mask
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref mo_yac_finterface::yac_fdef_field "yac_fdef_field"
+        <li> \ref mo_yac_finterface::yac_fdef_field_mask "yac_fdef_field_mask"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
         <li> \ref yac.Field.create
   <tr>
     <td style="vertical-align:top;width:33%">
@@ -328,8 +342,10 @@
         <li> \ref yac_cget_ext_couple_config_mapping_side
         <li> \ref yac_cset_ext_couple_config_scale_factor
         <li> \ref yac_cget_ext_couple_config_scale_factor
-        <li> \ref yac_cset_ext_couple_config_scale_summand
-        <li> \ref yac_cget_ext_couple_config_scale_summand
+        <li> \ref yac_cset_ext_couple_config_src_mask_names
+        <li> \ref yac_cget_ext_couple_config_src_mask_names
+        <li> \ref yac_cset_ext_couple_config_tgt_mask_name
+        <li> \ref yac_cget_ext_couple_config_mask_name
 </table>
 
 \subsection routine_ref_enddef End of definition
@@ -1217,7 +1233,7 @@
       \ref phase_def_field_mask_desc "here"). These masks can be used to
       specify that YAC should for example only consider coast or coean cells.
 
-      The is_valid array should have the appropriate size for the number of
+      The \c is_valid array should have the appropriate size for the number of
       cells, vertices, or edges of the respective grid.
   <tr>
     <td style="vertical-align:top;width:33%">
@@ -1278,7 +1294,51 @@
 
         cell_points.set_mask ( is_ocean_cell )
       \endcode
-</table>
+  <tr>
+    <td colspan="3" style="padding-top:10px;padding-bottom:10px">
+      \anchor phase_def_mask_named_desc
+      A field usually gets assigned a mask when it is
+      \ref phase_def_field_mask_desc "defined". However, masks for the source and
+      target fields can also be defined for each couple either using
+      \ref phase_def_couple "the user interface" or the through the
+      \ref yaml_file "configuration file.
+
+      In these cases the masks are referenced through their names, which can be
+      set when defining them.
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      \code{.c}
+        int coast_mask_id;
+        int * is_coast_cell;
+        char const * mask_name = "ocean mask";
+
+        ...
+
+        yac_cdef_mask_named ( grid_id,
+                              nbr_cells,
+                              YAC_LOCATION_CELL,
+                              is_coast_cell,
+                              mask_name,
+                              &coast_mask_id );
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.f90}`
+        INTEGER :: coast_mask_id
+        INTEGER :: is_coast_cell(nbr_cells)
+        CHARACTER(LEN=YAC_MAX_CHARLEN) :: mask_name
+
+        ...
+
+        mask_name = 'ocean mask'
+        CALL yac_fdef_mask_name ( grid_id,           & ! [IN]
+                                  nbr_cells,         & ! [IN]
+                                  YAC_LOCATION_CELL, & ! [IN]
+                                  is_coast_cell,     & ! [IN]
+                                  mask_name,         & ! [IN]
+                                  coast_mask_id )      ! [OUT]
+      \endcode
+
+
 
 \subsection phase_def_field Definition of Coupling Fields
 
@@ -1714,8 +1774,9 @@
         // additional coupling parameters
         int ext_couple_config;
         char const * weight_file_name = "weights.nc"
-        double celcius2kelvin = 273.15;
-        int mapping_on_source = 1;
+        double celcius2kelvin         = 273.15;
+        int mapping_on_source         = 1;
+        char const * const src_mask_name    = "ocean mask"
 
         yac_cget_ext_couple_config(&ext_couple_config);
         // activate writing of weight files and
@@ -1727,6 +1788,8 @@
           ext_couple_config, celcius2kelvin);
         yac_cset_ext_couple_config_mapping_side(
           ext_couple_config, mapping_on_source);
+        yac_cset_ext_couple_config_src_mask_names(
+          ext_couple_config_id, 1, &src_mask_name)
 
         yac_cdef_couple_custom(
           src_comp_name, src_grid_name, field_name,
@@ -1751,6 +1814,8 @@
         CHARACTER(LEN=YAC_MAX_CHARLEN) :: weight_file_name
         DOUBLE PRECISION               :: celcius2kelvin
         INTEGER                        :: mapping_on_source
+        CHARACTER(LEN=YAC_MAX_CHARLEN) :: weight_file_name
+        TYPE(yac_string)               :: src_mask_name(1)
 
         src_comp_name  = 'atmo'
         src_grid_name  = 'icon_atmos_grid'
@@ -1762,9 +1827,10 @@
         time_reduction = YAC_REDUCTION_TIME_NONE
 
         ! additional coupling parameters
-        weight_file_name  = 'weights.nc'
-        celcius2kelvin    = 273.15
-        mapping_on_source = 1
+        weight_file_name   = 'weights.nc'
+        celcius2kelvin     = 273.15
+        mapping_on_source  = 1
+        src_mask_name(1)%string = 'ocean mask'
 
         CALL yac_fdef_couple (                                  &
           src_comp_name, src_grid_name, field_name,             &
@@ -1772,7 +1838,8 @@
           time_unit, timestep, time_reduction, interp_stack_id, &
           weight_file = weight_file_name,                       &
           mapping_side = mapping_on_source,                     &
-          scale_summand = celcius2kelvin)
+          scale_summand = celcius2kelvin,                       &
+          src_mask_names = src_mask_name)
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
