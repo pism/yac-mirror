@@ -2138,8 +2138,9 @@ module mo_yac_finterface
        coupling_timestep, time_unit, time_reduction, &
        interp_stack_config_id, src_lag, tgt_lag,     &
        weight_file, mapping_side, scale_factor,      &
-       scale_summand )
+       scale_summand, src_mask_names, tgt_mask_name )
 
+      import :: yac_string
       character ( len=* ), intent(in)           :: src_comp_name
       character ( len=* ), intent(in)           :: src_grid_name
       character ( len=* ), intent(in)           :: src_field_name
@@ -2156,6 +2157,8 @@ module mo_yac_finterface
       integer, intent(in), optional             :: mapping_side
       double precision, intent(in), optional    :: scale_factor
       double precision, intent(in), optional    :: scale_summand
+      type(yac_string), intent(in), optional    :: src_mask_names(:)
+      character ( len=* ), intent(in), optional :: tgt_mask_name
     end subroutine yac_fdef_couple
 
     subroutine yac_fdef_couple_instance ( instance_id, &
@@ -2164,8 +2167,9 @@ module mo_yac_finterface
          coupling_timestep, time_unit, time_reduction, &
          interp_stack_config_id, src_lag, tgt_lag,     &
          weight_file, mapping_side, scale_factor,      &
-         scale_summand )
+         scale_summand, src_mask_names, tgt_mask_name )
 
+      import :: yac_string
       integer, intent(in)                       :: instance_id
       character ( len=* ), intent(in)           :: src_comp_name
       character ( len=* ), intent(in)           :: src_grid_name
@@ -2183,6 +2187,8 @@ module mo_yac_finterface
       integer, intent(in), optional             :: mapping_side
       double precision, intent(in), optional    :: scale_factor
       double precision, intent(in), optional    :: scale_summand
+      type(yac_string), intent(in), optional    :: src_mask_names(:)
+      character ( len=* ), intent(in), optional :: tgt_mask_name
     end subroutine yac_fdef_couple_instance
 
  end interface yac_fdef_couple

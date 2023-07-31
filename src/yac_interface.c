@@ -165,6 +165,9 @@ struct yac_ext_couple_config {
   int mapping_side;
   double scale_factor;
   double scale_summand;
+  size_t num_src_mask_names;
+  char ** src_mask_names;
+  char * tgt_mask_name;
 };
 
 /**
@@ -1262,6 +1265,9 @@ static void init_ext_couple_config(
   ext_couple_config->mapping_side = 1;
   ext_couple_config->scale_factor = 1.0;
   ext_couple_config->scale_summand = 0.0;
+  ext_couple_config->num_src_mask_names = 0;
+  ext_couple_config->src_mask_names = NULL;
+  ext_couple_config->tgt_mask_name = NULL;
 }
 
 void yac_cget_ext_couple_config(int * ext_couple_config_id) {
@@ -1276,6 +1282,10 @@ void yac_cfree_ext_couple_config(int ext_couple_config_id) {
   struct yac_ext_couple_config * ext_couple_config =
     yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id");
   free(ext_couple_config->weight_file);
+  for (size_t i = 0; i < ext_couple_config->num_src_mask_names; ++i)
+    free(ext_couple_config->src_mask_names[i]);
+  free(ext_couple_config->src_mask_names);
+  free(ext_couple_config->tgt_mask_name);
   free(ext_couple_config);
 }
 
@@ -1373,6 +1383,65 @@ void yac_cget_ext_couple_config_scale_summand(int ext_couple_config_id,
   *scale_summand = ext_couple_config->scale_summand;
 }
 
+void yac_cset_ext_couple_config_src_mask_names_(
+  struct yac_ext_couple_config * ext_couple_config,
+  size_t num_src_mask_names, char const * const * src_mask_names) {
+  YAC_ASSERT_F(num_src_mask_names >= 0,
+    "ERROR(yac_cset_ext_couple_config_src_mask_names_): "
+    "\"%zu\" is not a valid number of source mask names",
+    num_src_mask_names)
+  if (ext_couple_config->num_src_mask_names > 0)
+    for (size_t i = 0; i < ext_couple_config->num_src_mask_names; ++i)
+      free(ext_couple_config->src_mask_names[i]);
+  free(ext_couple_config->src_mask_names);
+  ext_couple_config->num_src_mask_names = num_src_mask_names;
+  if (num_src_mask_names > 0) {
+    ext_couple_config->src_mask_names =
+      xmalloc(num_src_mask_names * sizeof(*src_mask_names));
+    for (size_t i = 0; i < num_src_mask_names; ++i)
+      ext_couple_config->src_mask_names[i] = strdup(src_mask_names[i]);
+  } else ext_couple_config->src_mask_names = NULL;
+}
+
+void yac_cset_ext_couple_config_src_mask_names(
+  int ext_couple_config_id, size_t num_src_mask_names,
+  char const * const * src_mask_names) {
+  yac_cset_ext_couple_config_src_mask_names_(
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id"),
+    num_src_mask_names, src_mask_names);
+}
+
+void yac_cget_ext_couple_config_src_mask_names(
+  int ext_couple_config_id, size_t * num_src_mask_names,
+  char const * const ** src_mask_names) {
+  struct yac_ext_couple_config * ext_couple_config =
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id");
+  *num_src_mask_names = ext_couple_config->num_src_mask_names;
+  *src_mask_names = (char const * const *)ext_couple_config->src_mask_names;
+}
+
+void yac_cset_ext_couple_config_tgt_mask_name_(
+  struct yac_ext_couple_config * ext_couple_config,
+  char const * tgt_mask_name) {
+  free(ext_couple_config->tgt_mask_name);
+  if (tgt_mask_name != NULL)
+    ext_couple_config->tgt_mask_name = strdup(tgt_mask_name);
+}
+
+void yac_cset_ext_couple_config_tgt_mask_name(
+  int ext_couple_config_id, char const * tgt_mask_name) {
+  yac_cset_ext_couple_config_tgt_mask_name_(
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id"),
+    tgt_mask_name);
+}
+
+void yac_cget_ext_couple_config_mask_name(
+  int ext_couple_config_id, char const ** tgt_mask_name) {
+  struct yac_ext_couple_config * ext_couple_config =
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id");
+  *tgt_mask_name = ext_couple_config->tgt_mask_name;
+}
+
 void yac_cdef_couple_custom_instance_(
   int yac_instance_id,
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
@@ -1396,7 +1465,9 @@ void yac_cdef_couple_custom_instance_(
     ext_couple_config->mapping_side,
     ext_couple_config->scale_factor,
     ext_couple_config->scale_summand,
-    0, NULL, NULL);
+    ext_couple_config->num_src_mask_names,
+    (char const * const *)ext_couple_config->src_mask_names,
+    ext_couple_config->tgt_mask_name);
 }
 
 void yac_cdef_couple_custom_instance(
@@ -1467,7 +1538,14 @@ void yac_cdef_couple_instance_(
   char const * coupling_timestep, int time_unit, int time_reduction,
   int interp_stack_config_id, int src_lag, int tgt_lag,
   char const * weight_file, int mapping_side,
-  double scale_factor, double scale_summand) {
+  double scale_factor, double scale_summand,
+  int num_src_mask_names, char const * const * src_mask_names,
+  char const * tgt_mask_name) {
+
+  YAC_ASSERT_F(
+    num_src_mask_names >= 0,
+    "ERROR(yac_cdef_couple_instance_): "
+    "\"%d\" is not a valid number of source mask names", num_src_mask_names)
 
   struct yac_ext_couple_config ext_couple_config;
   init_ext_couple_config(&ext_couple_config);
@@ -1479,6 +1557,10 @@ void yac_cdef_couple_instance_(
     &ext_couple_config, scale_factor);
   yac_cset_ext_couple_config_scale_summand_(
     &ext_couple_config, scale_summand);
+  yac_cset_ext_couple_config_src_mask_names_(
+    &ext_couple_config, (size_t)num_src_mask_names, src_mask_names);
+  yac_cset_ext_couple_config_tgt_mask_name_(
+    &ext_couple_config, tgt_mask_name);
 
   yac_cdef_couple_custom_instance_(
     yac_instance_id, src_comp_name, src_grid_name, src_field_name,
@@ -1493,7 +1575,9 @@ void yac_cdef_couple_(
     char const * coupling_timestep, int time_unit, int time_reduction,
     int interp_stack_config_id, int src_lag, int tgt_lag,
     char const * weight_file, int mapping_side,
-    double scale_factor, double scale_summand) {
+    double scale_factor, double scale_summand,
+    int num_src_mask_names, char const * const * src_mask_names,
+    char const * tgt_mask_name) {
 
   check_default_instance_id("yac_cdef_couple_");
   yac_cdef_couple_instance_(default_instance_id,
@@ -1501,7 +1585,8 @@ void yac_cdef_couple_(
     tgt_comp_name, tgt_grid_name, tgt_field_name,
     coupling_timestep, time_unit, time_reduction,  interp_stack_config_id,
     src_lag, tgt_lag, weight_file, mapping_side,
-    scale_factor, scale_summand);
+    scale_factor, scale_summand,
+    num_src_mask_names, src_mask_names, tgt_mask_name);
 }
 
 /* ---------------------------------------------------------------------- */

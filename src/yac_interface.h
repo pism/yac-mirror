@@ -1046,6 +1046,38 @@ void yac_cset_ext_couple_config_scale_summand(int ext_couple_config_id,
 void yac_cget_ext_couple_config_scale_summand(int ext_couple_config_id,
                                               double * scale_summand);
 
+/** Sets source mask names
+    @param[in] ext_couple_config_id extended coupling configuration
+    @param[in] num_src_mask_names   number of source mask names
+    @param[in] src_mask_names       source mask names
+ */
+void yac_cset_ext_couple_config_src_mask_names(
+  int ext_couple_config_id, size_t num_src_mask_names,
+  char const * const * src_mask_names);
+
+/** Gets source mask names
+    @param[in]  ext_couple_config_id extended coupling configuration
+    @param[out] num_src_mask_names   number of source mask names
+    @param[out] src_mask_names       source mask names
+ */
+void yac_cget_ext_couple_config_src_mask_names(
+  int ext_couple_config_id, size_t * num_src_mask_names,
+  char const * const ** src_mask_names);
+
+/** Sets target mask name
+    @param[in] ext_couple_config_id extended coupling configuration
+    @param[in] tgt_mask_name        target mask name
+ */
+void yac_cset_ext_couple_config_tgt_mask_name(
+  int ext_couple_config_id, char const * tgt_mask_name);
+
+/** Gets target mask name
+    @param[in]  ext_couple_config_id extended coupling configuration
+    @param[out] tgt_mask_name        target mask name
+ */
+void yac_cget_ext_couple_config_mask_name(
+  int ext_couple_config_id, char const ** tgt_mask_name);
+
 /* -------------------------------------------------------------------------- */
 
 /** Define couple using an extended coupling configuration
