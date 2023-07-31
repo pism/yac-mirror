@@ -238,6 +238,15 @@ cdef extern from "yac_interface.h":
                         const char* timestep,
                         int timeunit,
                         int * field_id )
+  void yac_cdef_field_mask ( const char * field_name,
+                             const int component_id,
+                             const int * point_ids,
+                             const int * mask_ids,
+                             const int num_pointsets,
+                             int collection_size,
+                             const char* timestep,
+                             int timeunit,
+                             int * field_id )
   void yac_csync_def_instance ( int yac_instance_id )
   void yac_cdef_couple_instance_( int instance_id,
                                   const char * src_comp, const char * src_grid,
@@ -301,6 +310,12 @@ cdef extern from "yac_interface.h":
                             int grid_id);
   void yac_cset_mask ( const int * is_valid,
                        int points_id )
+  void yac_cdef_mask_named ( const int grid_id,
+                             const int nbr_points,
+                             const int location,
+                             const int * is_valid,
+                             const char * name,
+                             int *mask_id );
   void yac_cfinalize()
 
 class Location(Enum):
@@ -548,7 +563,8 @@ class YAC:
                    coupling_timestep : str, timeunit : TimeUnit, time_reduction,
                    interp_stack, src_lag = 0, tgt_lag = 0,
                    weight_file = None, mapping_on_source = 1,
-                   scale_factor = 1.0, scale_summand = 0.0):
+                   scale_factor = 1.0, scale_summand = 0.0,
+                   src_masks_names = None, tgt_mask_name = None):
         """
         @see yac_cdef_couple_instance
         """
@@ -560,6 +576,16 @@ class YAC:
             weight_file_ptr = weight_file_bytes
         cdef char ** src_mask_names_ptr = NULL
         cdef char * tgt_mask_name_ptr = NULL
+        if src_masks_names is not None:
+            if type(src_masks_names) is str:
+                src_masks = [src_masks_names]
+            src_masks_enc = [s.encode() for s in src_masks_names]
+            src_mask_names_ptr = <char**>malloc(len(src_masks_enc) * sizeof(char*))
+            for i in range(len(src_masks_enc)):
+                src_mask_names_ptr[i] = src_masks_enc[i]
+        if tgt_mask_name is not None:
+            tgt_mask_enc = tgt_mask_name.encode()
+            tgt_mask_name = tgt_mask_enc
         yac_cdef_couple_instance_(self.instance_id,
                                   src_comp.encode(), src_grid.encode(), src_field.encode(),
                                   tgt_comp.encode(), tgt_grid.encode(), tgt_field.encode(),
@@ -761,6 +787,13 @@ class Component:
         # convert to mpi4py communicator
         return MPI.Comm.f2py(MPI_Comm_c2f(comm))
 
+class Mask:
+    """
+    Stores the mask_id
+    """
+    def __init__(self, mask_id):
+        self.mask_id = mask_id
+
 class Grid:
     """
     Stores the grid_id and provides further functionality
@@ -808,6 +841,23 @@ class Grid:
         assert(len_is_core == yac_get_grid_size( location.value, self.grid_id ) )
         cdef int[::1] np_mask = _np.ascontiguousarray(is_core, dtype=_np.int32)
         yac_cset_core_mask ( &np_mask[0], location.value, self.grid_id)
+
+    def def_mask(self, location : Location,
+                 is_valid, name = None):
+        cdef int len_is_valid = len(is_valid)
+        cdef int[::1] np_mask = _np.ascontiguousarray(is_valid, dtype=_np.int32)
+        cdef int mask_id
+        cdef char* c_name = NULL
+        if name is not None:
+            name_enc = name.encode()
+            c_name = name_enc
+        yac_cdef_mask_named ( self.grid_id,
+                              len_is_valid,
+                              location.value,
+                              &np_mask[0],
+                              c_name,
+                              &mask_id );
+        return Mask(mask_id)
 
 class Points:
     """
@@ -912,7 +962,7 @@ class Field:
 
     @classmethod
     def create(cls, field_name : str, comp : Component, points, collection_size,
-               timestep : str, timeunit : TimeUnit):
+               timestep : str, timeunit : TimeUnit, masks = None):
         """
         @see yac_cdef_field
         """
@@ -922,9 +972,17 @@ class Field:
             points = [points]
         cdef int[:] point_ids_array = _np.array([p.points_id for p in points], dtype=_np.intc)
         size = points[0].size
-        yac_cdef_field(field_name.encode(), comp.comp_id,
-                       &point_ids_array[0], len(point_ids_array),
-                       collection_size, timestep.encode(), TimeUnit(timeunit).value, &field_id)
+        cdef int[:] mask_ids_array
+        if masks is None:
+            yac_cdef_field(field_name.encode(), comp.comp_id,
+                           &point_ids_array[0], len(point_ids_array),
+                           collection_size, timestep.encode(), TimeUnit(timeunit).value, &field_id)
+        else:
+            mask_ids_array = _np.array([m.mask_id for m in masks], dtype=_np.intc)
+            yac_cdef_field_mask(field_name.encode(), comp.comp_id,
+                                &point_ids_array[0], &mask_ids_array[0],
+                                len(point_ids_array),
+                                collection_size, timestep.encode(), TimeUnit(timeunit).value, &field_id)
         return Field(field_id, size)
 
     def get(self, buf = None):
