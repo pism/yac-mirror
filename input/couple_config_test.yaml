@@ -30,6 +30,8 @@ coupling:
       - fixed:
          user_value: -1.0
     field: sea_surface_temperature
+    src_mask_name: src_sst_mask
+    tgt_mask_name: tgt_sst_mask
   - <<: *atm2ocn
     tgt_grid: grid1
     coupling_period: 20
@@ -48,6 +50,7 @@ coupling:
           partial_coverage: true
           normalisation: fracarea
     field: wind_speed
+    src_mask_names: ['src_wind_mask1', 'src_wind_mask2', 'src_wind_mask3']
   - <<: *ocn2atm
     coupling_period: 30
     time_reduction: average

@@ -98,6 +98,10 @@ struct field_couple_buffer {
     char const * src, * tgt;
   } * field_names;
   size_t num_field_names;
+
+  char const ** src_mask_names;
+  size_t num_src_mask_names;
+  char const * tgt_mask_name;
 };
 
 enum yaml_base_key_types {
@@ -123,6 +127,9 @@ enum yaml_couple_key_types {
   SCALE_FACTOR,
   SCALE_SUMMAND,
   INTERPOLATION,
+  SOURCE_MASK_NAME,
+  SOURCE_MASK_NAMES,
+  TARGET_MASK_NAME,
 };
 
 #define CAST_NAME_TYPE_PAIRS(...) (struct yac_name_type_pair[]) {__VA_ARGS__}
@@ -156,7 +163,10 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(mapping_side,     MAPPING_SIDE),
   DEF_NAME_TYPE_PAIR(scale_factor,     SCALE_FACTOR),
   DEF_NAME_TYPE_PAIR(scale_summand,    SCALE_SUMMAND),
-  DEF_NAME_TYPE_PAIR(interpolation,    INTERPOLATION));
+  DEF_NAME_TYPE_PAIR(interpolation,    INTERPOLATION),
+  DEF_NAME_TYPE_PAIR(src_mask_name,    SOURCE_MASK_NAME),
+  DEF_NAME_TYPE_PAIR(src_mask_names,   SOURCE_MASK_NAMES),
+  DEF_NAME_TYPE_PAIR(tgt_mask_name,    TARGET_MASK_NAME));
 
 DEF_NAME_TYPE_PAIRS(
   bool_names,
@@ -970,6 +980,36 @@ static struct field_couple_field_names yaml_parse_field_name(
   return field_name;
 }
 
+static void yaml_parse_string_sequence(
+  char const *** values, size_t * num_values,
+  fy_node_t values_node, char const * sequence_name,
+  const char * yaml_filename) {
+  char const * routine_name = "yaml_parse_string_sequence";
+
+  YAML_ASSERT_F(
+    (*values == NULL) && (*num_values == 0),
+    "values have already been set for sequence \"%s\"",
+    sequence_name);
+
+  // if the field node contains multiple fields
+  if (fy_node_is_sequence(values_node)) {
+
+    *num_values = (size_t)fy_node_sequence_item_count(values_node);
+    *values = xmalloc(*num_values * sizeof(**values));
+    for (size_t value_idx = 0; value_idx < *num_values; ++value_idx)
+      (*values)[value_idx] =
+        yaml_parse_string_value(
+          fy_node_sequence_get_by_index(values_node, value_idx),
+          sequence_name, yaml_filename);
+  } else {
+    *num_values = 1;
+    *values = xmalloc(sizeof(**values));
+    **values =
+      yaml_parse_string_value(
+        values_node, sequence_name, yaml_filename);
+  }
+}
+
 static void yaml_parse_field_names(
   struct field_couple_field_names ** field_names,
   size_t * num_field_names, fy_node_t fields_node,
@@ -1069,17 +1109,29 @@ static void yaml_parse_couple_map_pair(
       break;
     case (SCALE_FACTOR):
       field_buffer->scale_factor =
-      yaml_parse_double_value(
-        value_node, couple_key_name, yaml_filename);
+        yaml_parse_double_value(
+          value_node, couple_key_name, yaml_filename);
       break;
     case (SCALE_SUMMAND):
       field_buffer->scale_summand =
-      yaml_parse_double_value(
-        value_node, couple_key_name, yaml_filename);
+        yaml_parse_double_value(
+          value_node, couple_key_name, yaml_filename);
       break;
     case (INTERPOLATION):
       yaml_parse_interp_stack_value(
         field_buffer, value_node, yaml_filename);
+      break;
+    case (SOURCE_MASK_NAME):
+    case (SOURCE_MASK_NAMES):
+      yaml_parse_string_sequence(
+        &(field_buffer->src_mask_names),
+        &(field_buffer->num_src_mask_names),
+        value_node, couple_key_name, yaml_filename);
+      break;
+    case (TARGET_MASK_NAME):
+      field_buffer->tgt_mask_name =
+        yaml_parse_string_value(
+          value_node, couple_key_name, yaml_filename);
       break;
   }
 }
@@ -1110,7 +1162,10 @@ static void yaml_parse_couple(
     .weight_file_name = NULL,
     .mapping_on_source = 1,
     .scale_factor = 1.0,
-    .scale_summand = 0.0};
+    .scale_summand = 0.0,
+    .src_mask_names = NULL,
+    .num_src_mask_names = 0,
+    .tgt_mask_name = NULL};
 
   // parse couple
   void * iter = NULL;
@@ -1165,7 +1220,9 @@ static void yaml_parse_couple(
       field_buffer.mapping_on_source,
       field_buffer.scale_factor,
       field_buffer.scale_summand,
-      0, NULL, NULL);
+      field_buffer.num_src_mask_names,
+      field_buffer.src_mask_names,
+      field_buffer.tgt_mask_name);
 
   // cleanup
   free((void*)field_buffer.field_names);
@@ -1374,6 +1431,37 @@ static fy_node_t yac_yaml_create_scalar_dble(
     "value \"%g\" is too big for string buffer", value);
 
   return yac_yaml_create_scalar(document, str_value);
+}
+
+static fy_node_t yac_yaml_create_sequence_scalar(
+  fy_document_t document, char const * const * values, size_t num_values) {
+
+  // return NULL if sequence is empty
+  if (num_values == 0) return (fy_node_t)NULL;
+
+  YAC_ASSERT(
+    values, "ERROR(yac_yaml_create_sequence_scalar): no values provided");
+
+  // create sequence node
+  fy_node_t sequence_node = fy_node_create_sequence(document);
+  YAC_ASSERT(
+    sequence_node, "ERROR(yac_yaml_create_sequence_scalar): "
+    "failed to create sequence node");
+
+  for (size_t value_idx = 0; value_idx < num_values; ++value_idx) {
+    char const * value = values[value_idx];
+    YAC_ASSERT_F(
+      value, "ERROR(yac_yaml_create_sequence_scalar): "
+      "invalid value at idx %zu", value_idx);
+    int appending_failed =
+      fy_node_sequence_append(
+        sequence_node, yac_yaml_create_scalar(document, value));
+    YAC_ASSERT(
+      !appending_failed, "ERROR(yac_yaml_create_sequence_scalar): "
+      "failed to append interpolation node");
+  }
+
+  return sequence_node;
 }
 
 static void yac_yaml_map_append(
@@ -1800,6 +1888,37 @@ static void yac_yaml_append_couple_field_nodes(
       yaml_couple_keys, num_yaml_couple_keys, INTERPOLATION),
     yac_yaml_create_interpolation_stack_node(
       document, couple_config, couple_idx, field_couple_idx));
+
+  // add source mask names
+  char const * const * src_mask_names;
+  size_t num_src_mask_names;
+  yac_couple_config_get_src_mask_names(
+    couple_config, couple_idx, field_couple_idx,
+    &src_mask_names, &num_src_mask_names);
+  if (num_src_mask_names == 1)
+    yac_yaml_map_append_scalar(
+      field_couple_node,
+      yac_name_type_pair_get_name(
+        yaml_couple_keys, num_yaml_couple_keys, SOURCE_MASK_NAME),
+        src_mask_names[0]);
+    else if (num_src_mask_names > 1)
+      yac_yaml_map_append(
+        field_couple_node,
+        yac_name_type_pair_get_name(
+          yaml_couple_keys, num_yaml_couple_keys, SOURCE_MASK_NAMES),
+          yac_yaml_create_sequence_scalar(
+            document, src_mask_names, num_src_mask_names));
+
+  // add target mask name
+  char const * tgt_mask_name =
+    yac_couple_config_get_tgt_mask_name(
+      couple_config, couple_idx, field_couple_idx);
+  if (tgt_mask_name)
+    yac_yaml_map_append_scalar(
+      field_couple_node,
+      yac_name_type_pair_get_name(
+        yaml_couple_keys, num_yaml_couple_keys, TARGET_MASK_NAME),
+      tgt_mask_name);
 
   int appending_failed =
     fy_node_sequence_append(coupling_node, field_couple_node);

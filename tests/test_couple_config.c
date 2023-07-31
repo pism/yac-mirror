@@ -254,6 +254,14 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
      {"weights6.nc",
       "weights7.nc"}};
   struct yac_interp_stack_config * ref_interp_stack_config[2][5];
+  size_t ref_num_src_mask_names[2][5] = {{1,3,0,0,0}, {0,2}};
+  char const * const * ref_src_mask_names[2][5] =
+    {{(char const*[]){"src_sst_mask"},
+      (char const*[]){"src_wind_mask1", "src_wind_mask2", "src_wind_mask3"},
+      NULL, NULL, NULL},
+     {NULL, (char const*[]){"src_mask1", "src_mask2"}}};
+  char const * ref_tgt_mask_name[2][5] =
+    {{"tgt_sst_mask", NULL, NULL, NULL, NULL}, {NULL, "tgt_mask"}};
 
   ref_interp_stack_config[0][0] = yac_interp_stack_config_new();
   yac_interp_stack_config_add_nnn(
@@ -495,6 +503,30 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
 
       yac_interp_stack_config_delete(
         ref_interp_stack_config[ref_couple_idx][ref_field_couple_idx]);
+
+      char const * const * src_mask_names;
+      size_t num_src_mask_names;
+      yac_couple_config_get_src_mask_names(
+        couple_config, couple_idx, field_couple_idx,
+        &src_mask_names, &num_src_mask_names);
+      if (ref_num_src_mask_names[ref_couple_idx][ref_field_couple_idx] !=
+          num_src_mask_names)
+        PUT_ERR("ERROR in yac_couple_config_get_src_mask_names");
+      for (size_t i = 0; i < num_src_mask_names; ++i)
+        if (strcmp(ref_src_mask_names[ref_couple_idx][ref_field_couple_idx][i],
+                   src_mask_names[i]))
+          PUT_ERR("ERROR in yac_couple_config_get_src_mask_names");
+
+      char const * tgt_mask_name =
+        yac_couple_config_get_tgt_mask_name(
+          couple_config, couple_idx, field_couple_idx);
+      if ((ref_tgt_mask_name[ref_couple_idx][ref_field_couple_idx] == NULL) !=
+          (tgt_mask_name == NULL))
+        PUT_ERR("ERROR in yac_couple_config_get_tgt_mask_name");
+      if (tgt_mask_name != NULL)
+        if (strcmp(ref_tgt_mask_name[ref_couple_idx][ref_field_couple_idx],
+                   tgt_mask_name))
+          PUT_ERR("ERROR in yac_couple_config_get_tgt_mask_name");
     }
   }
 
@@ -601,7 +633,9 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
       couple_config, "DUMMY", "grid4", "manual_field",
       "ICON-O", "grid2", "manual_field",
       yac_time_to_ISO("60", YAC_TIME_UNIT_SECOND), TIME_NONE,
-      interp_stack, 0, 0, NULL, 0, 9.0/5.0, 32.0, 0, NULL, NULL);
+      interp_stack, 0, 0, NULL, 0, 9.0/5.0, 32.0,
+      2, (char const *[]){"src_mask1", "src_mask2"},
+      "tgt_mask");
     yac_interp_stack_config_delete(interp_stack);
   } else if (rank == 1) {
     yac_couple_config_component_add_field(
