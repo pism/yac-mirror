@@ -238,6 +238,9 @@
       <ul style="margin:0px">
         <li> \ref mo_yac_finterface::yac_fdef_mask "yac_fdef_mask (*)"
         <li> \ref mo_yac_finterface::yac_fdef_mask_named "yac_fdef_mask_named (*)"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac.Grid.def_mask
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
@@ -1262,6 +1265,12 @@
                              is_coast_cell,     & ! [IN]
                              coast_mask_id )      ! [OUT]
       \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.py}
+        is_coast_cell = np.array( ... )
+        coast_mask = grid.def_mask ( Location.CELL,
+                                     is_coast_cell);
+      \endcode
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
       \anchor phase_def_mask_set_desc
@@ -1337,7 +1346,13 @@
                                   mask_name,         & ! [IN]
                                   coast_mask_id )      ! [OUT]
       \endcode
-
+    <td style="vertical-align:top;width:33%">
+      \code{.py}
+        is_coast_cell = np.array( ... )
+        coast_mask = grid.def_mask ( Location.CELL,
+                                     is_coast_cell,
+                                     "ocean mask");
+      \endcode
 
 
 \subsection phase_def_field Definition of Coupling Fields
@@ -1851,6 +1866,7 @@
         coupling_timestep = "PT15M"
         time_unit         = TimeUnit.ISO_FORMAT
         time_reduction    = Reduction.INSTANT
+        src_mask_name     = ["ocean mask"]
 
         # additional coupling parameters
         weight_file_name = "weights.nc"
@@ -1864,7 +1880,8 @@
           interp_stack,
           weight_file = weight_file_name,
           mapping_side = mapping_on_source,
-          scale_summand = celcius2kelvin)
+          scale_summand = celcius2kelvin,
+          src_masks_names = src_mask_name)
       \endcode
 </table>
 
