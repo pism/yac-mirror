@@ -69,7 +69,8 @@ TESTS = \
         tests/par_noise2nc_test.sh \
         tests/seq_nc2plot_test.sh \
         tests/par_nc2plot_test.sh \
-        tests/multithreading.sh
+        tests/multithreading.sh \
+        tests/test_interface.sh
 
 tests/seq_nc2plot_test.log: tests/seq_noise2nc_test.log
 if !ENABLE_CONCURRENT_MPI_TESTS
