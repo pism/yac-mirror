@@ -50,7 +50,7 @@ class GaussianGrid:
         m = re.match(r"([gG])([0-9]+),([0-9]+)(,(-?[0-9]+(\.[0-9]+)?),(-?[0-9]+(\.[0-9]+)?),(-?[0-9]+(\.[0-9]+)?),(-?[0-9]+(\.[0-9]+)?))?", string)
         if not m:
             raise Exception(f"Defintion of Gaussian grid {string} does not match regular expression.")
-        self.idx_offset = 1 if m.groups()[0] == "g" else 2
+        self.idx_offset = 0 if m.groups()[0] == "g" else 1
         if m.groups()[3] is not None:
             extent = [float(m.groups()[4]), float(m.groups()[6]), float(m.groups()[8]), float(m.groups()[10])]
         else:
@@ -93,7 +93,7 @@ class HealPixGrid:
         m = re.match(r"([hH]([0-9]+))", string)
         if not m:
             raise Exception(f"Defintion of HealPix grid {string} does not match regular expression.")
-        self.idx_offset = 1 if m.groups()[0] == "h" else 2
+        self.idx_offset = 0 if m.groups()[0] == "h" else 1
         self.nside = int(m.groups()[1])
         self.nest = True
         ncells = healpy.pixelfunc.nside2npix(self.nside)
