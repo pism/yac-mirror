@@ -21,7 +21,7 @@ def plot_grid(ax, grid, label, plot_kwargs={}):
            ((x[1, :] >= extent[0]) * (x[1, :] <= extent[1]) *
             (y[1, :] >= extent[2]) * (y[1, :] <= extent[3]))
 
-    ax.plot(x[:, mask], y[:, mask], transform=ccrs.Geodetic(),
+    ax.plot(x[:, mask], y[:, mask], transform=grid.transform,
             **plot_kwargs)
 
     def add_label_in_extent(x, y, txt):

@@ -1,4 +1,3 @@
-from yac import *
 from netCDF4 import Dataset
 import numpy as np
 import os
@@ -11,6 +10,13 @@ def to_numpy_deg(var):
         return np.rad2deg(var)
     else:
         return var   # assuming rad else
+
+
+def xyz2lonlat(xyz):
+    xyz = np.array(xyz)
+    lat = np.arcsin(xyz[..., 2])
+    lon = np.arctan2(xyz[..., 1], xyz[..., 0])
+    return np.rad2deg(lon), np.rad2deg(lat)
 
 
 class ICONGrid:
@@ -43,12 +49,12 @@ class GaussianGrid:
     def __init__(self, string):
         m = re.match(r"([gG])([0-9]+),([0-9]+)(,(-?[0-9]+(\.[0-9]+)?),(-?[0-9]+(\.[0-9]+)?),(-?[0-9]+(\.[0-9]+)?),(-?[0-9]+(\.[0-9]+)?))?", string)
         if not m:
-            raise Exception(f"Defintion of Gaussian grid (string) does not match regular expression.")
-        idx_offset = 1 if m.groups()[0] == "g" else 2
+            raise Exception(f"Defintion of Gaussian grid {string} does not match regular expression.")
+        self.idx_offset = 1 if m.groups()[0] == "g" else 2
         if m.groups()[3] is not None:
             extent = [float(m.groups()[4]), float(m.groups()[6]), float(m.groups()[8]), float(m.groups()[10])]
         else:
-            extent=[-180, 180, -90, 90]
+            extent = [-180, 180, -90, 90]
         res = [int(m.groups()[1]), int(m.groups()[2])]
 
         self.nv = 4
@@ -60,7 +66,6 @@ class GaussianGrid:
                                             self.lat[1:] + 0.5*np.abs(self.lat[1]-self.lat[0]))]
         self.no_cells = len(self.clat)
         yidx, xidx = np.mgrid[0:res[1], 0:res[0]]
-        self.idx_offset = idx_offset
 
         self.vertex_of_cell = np.stack([(xidx     + yidx*(res[0]+1)).flatten(),
                                         ((xidx+1) + yidx*(res[0]+1)).flatten(),
@@ -79,10 +84,45 @@ class GaussianGrid:
         self.transform = ccrs.PlateCarree()
 
 
+class HealPixGrid:
+    """
+    HealPix Grid
+    """
+    def __init__(self, string):
+        import healpy
+        m = re.match(r"([hH]([0-9]+))", string)
+        if not m:
+            raise Exception(f"Defintion of HealPix grid {string} does not match regular expression.")
+        self.idx_offset = 1 if m.groups()[0] == "h" else 2
+        self.nside = int(m.groups()[1])
+        self.nest = True
+        ncells = healpy.pixelfunc.nside2npix(self.nside)
+        centers_xyz = np.stack(
+            healpy.pixelfunc.pix2vec(self.nside, range(ncells), nest=self.nest),
+            axis=-1,
+        )
+        self.clon, self.clat = xyz2lonlat(centers_xyz)
+        boundaries_xyz = (
+            healpy.boundaries(self.nside, range(ncells), nest=self.nest)
+            .transpose(0, 2, 1)
+            .reshape(-1, 3)
+        )
+        verts_xyz, quads = np.unique(boundaries_xyz, return_inverse=True, axis=0)
+        self.vlon, self.vlat = xyz2lonlat(verts_xyz)
+        self.vertex_of_cell = quads.reshape(-1, 4).T
+        edges = np.hstack([self.vertex_of_cell[(i, (i+1) % 4), :] for i in range(4)])
+        edges = np.sort(edges, axis=0)
+        self.edge_vertices = np.unique(edges, axis=1)
+        print(self.edge_vertices.shape)
+        self.transform = ccrs.Geodetic()
+
+
 def get_grid(grid):
     if os.path.exists(grid):
         return ICONGrid(grid)
     elif grid[0] == "g" or grid[0] == "G":
         return GaussianGrid(grid)
+    elif grid[0] == "h" or grid[0] == "H":
+        return HealPixGrid(grid)
     else:
         raise Exception(f"cannot parse grid description: {grid}")
