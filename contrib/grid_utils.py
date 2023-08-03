@@ -1,8 +1,8 @@
 from netCDF4 import Dataset
 import numpy as np
-import os
 import re
 import cartopy.crs as ccrs
+from pathlib import Path
 
 
 def to_numpy_deg(var):
@@ -12,6 +12,14 @@ def to_numpy_deg(var):
         return var   # assuming rad else
 
 
+def lonlat2xyz(lon, lat):
+    lon = np.deg2rad(lon)
+    lat = np.deg2rad(lat)
+    clat = np.cos(lat)
+    slat = np.sin(lat)
+    return np.stack([clat * np.cos(lon), clat * np.sin(lon), slat], axis=-1)
+
+
 def xyz2lonlat(xyz):
     xyz = np.array(xyz)
     lat = np.arcsin(xyz[..., 2])
@@ -19,15 +27,24 @@ def xyz2lonlat(xyz):
     return np.rad2deg(lon), np.rad2deg(lat)
 
 
-class ICONGrid:
+class GridBase:
     """
-    Read grid from netCDF File like it is stored in ICON with fields
+    Base class for Grids
+    """
+    def __init__(self):
+        self.transform = ccrs.Geodetic()
+
+
+class ICONGrid(GridBase):
+    """
+    Read grid from netCDF file like it is stored in ICON with fields
     clon, clat, vlon, vlat, vertex_of_cell etc.
     """
-    def __init__(self, filename, comm=None):
+    def __init__(self, string):
+        super().__init__()
+        filename = Path(string[5:]).expanduser()  # truncate "icon:"
         with Dataset(filename, "r") as dataset:
             self.no_cells = dataset.dimensions["cell"].size
-            self.nv = dataset.dimensions["nv"].size
             self.clon = to_numpy_deg(dataset["clon"])
             self.clat = to_numpy_deg(dataset["clat"])
             self.vlon = to_numpy_deg(dataset["vlon"])
@@ -38,15 +55,15 @@ class ICONGrid:
             self.vertex_of_cell = dataset["vertex_of_cell"] - index_base
             self.edge_vertices = dataset["edge_vertices"] - index_base
             self.idx_offset = index_base
-            self.transform = ccrs.Geodetic()
 
 
-class GaussianGrid:
+class GaussianGrid(GridBase):
     """
     Generate Gaussian grid with an given resolution and extent
     (currently only on an closed interval in lon)
     """
     def __init__(self, string):
+        super().__init__()
         m = re.match(r"([gG])([0-9]+),([0-9]+)(,(-?[0-9]+(\.[0-9]+)?),(-?[0-9]+(\.[0-9]+)?),(-?[0-9]+(\.[0-9]+)?),(-?[0-9]+(\.[0-9]+)?))?", string)
         if not m:
             raise Exception(f"Defintion of Gaussian grid {string} does not match regular expression.")
@@ -57,7 +74,6 @@ class GaussianGrid:
             extent = [-180, 180, -90, 90]
         res = [int(m.groups()[1]), int(m.groups()[2])]
 
-        self.nv = 4
         self.lon = np.linspace(extent[0], extent[1], res[0]+1, endpoint=True)
         self.lat = np.linspace(extent[2], extent[3], res[1]+1, endpoint=True)[::-1]
         self.vlon, self.vlat = [x.flatten() for x in np.meshgrid(self.lon, self.lat)]
@@ -84,18 +100,19 @@ class GaussianGrid:
         self.transform = ccrs.PlateCarree()
 
 
-class HealPixGrid:
+class HealPixGrid(GridBase):
     """
     HealPix Grid
     """
     def __init__(self, string):
+        super().__init__()
         import healpy
-        m = re.match(r"([hH]([0-9]+))", string)
+        m = re.match(r"([hH]([0-9]+))([rn])?", string)
         if not m:
             raise Exception(f"Defintion of HealPix grid {string} does not match regular expression.")
         self.idx_offset = 0 if m.groups()[0] == "h" else 1
         self.nside = int(m.groups()[1])
-        self.nest = True
+        self.nest = m.groups()[2] != "r"
         ncells = healpy.pixelfunc.nside2npix(self.nside)
         centers_xyz = np.stack(
             healpy.pixelfunc.pix2vec(self.nside, range(ncells), nest=self.nest),
@@ -114,15 +131,60 @@ class HealPixGrid:
         edges = np.sort(edges, axis=0)
         self.edge_vertices = np.unique(edges, axis=1)
         print(self.edge_vertices.shape)
-        self.transform = ccrs.Geodetic()
+
+
+class FesomDualGrid(GridBase):
+    def __init__(self, string):
+        super().__init__()
+        path = Path(string[10:]).expanduser()
+        nodes = np.fromfile(path / "nod2d.out", sep=" ")[1:].reshape(-1, 4)
+        elem = np.fromfile(path / "elem2d.out", sep=" ", dtype=int)[1:].reshape(-1, 3) - 1
+        edges = np.fromfile(path / "edges.out", sep=" ", dtype=int).reshape(-1, 2) - 1
+        edge_tri = np.fromfile(path / "edge_tri.out", sep=" ", dtype=int).reshape(-1, 2) - 1
+        self.ncells = nodes.shape[0]
+        nedges = edge_tri.shape[0]
+        nelem = elem.shape[0]
+        self.clon = nodes[:, 1]
+        self.clat = nodes[:, 2]
+        # compute corners
+        elem_centers_lon, elem_centers_lat = xyz2lonlat(
+            (np.mean(lonlat2xyz(nodes[elem, 1], nodes[elem, 2]), axis=1)))
+        edge_centers_lon, edge_centers_lat = xyz2lonlat(
+            (np.mean(lonlat2xyz(nodes[edges, 1], nodes[edges, 2]), axis=1)))
+        boundary_edges = (edge_tri[:, 1] < 0)
+        nboundary = sum(boundary_edges)
+        boundary_nodes, bnodes_inverse = np.unique(edges[boundary_edges, :], return_inverse=True)
+        bnodes_inverse = bnodes_inverse.reshape(-1, 2)
+        self.vlon = np.concatenate([edge_centers_lon, elem_centers_lon, self.clon[boundary_nodes]])
+        self.vlat = np.concatenate([edge_centers_lat, elem_centers_lat, self.clat[boundary_nodes]])
+        # compute (our edges)
+        self.edge_vertices = np.hstack(
+            [np.stack([range(nedges), nedges+edge_tri[:, 0]]),
+             np.stack([range(nedges-nboundary), nedges+edge_tri[~boundary_edges, 1]]),
+             np.stack([np.flatnonzero(boundary_edges), nedges + nelem + bnodes_inverse[:, 0]]),
+             np.stack([np.flatnonzero(boundary_edges), nedges + nelem + bnodes_inverse[:, 1]])])
+
+
+class FesomGrid(GridBase):
+    def __init__(self, string):
+        super().__init__()
+        path = Path(string[6:]).expanduser()
+        nodes = np.fromfile(path / "nod2d.out", sep=" ")[1:].reshape(-1, 4)
+        self.edge_vertices = np.fromfile(path / "edges.out", sep=" ", dtype=int).reshape(-1, 2).T - 1
+        self.vlon = (((180 + nodes[:, 1]) % 360) - 180)
+        self.vlat = nodes[:, 2]
 
 
 def get_grid(grid):
-    if os.path.exists(grid):
+    if grid.lower().startswith("icon:"):
         return ICONGrid(grid)
-    elif grid[0] == "g" or grid[0] == "G":
+    if grid.lower().startswith("g"):
         return GaussianGrid(grid)
-    elif grid[0] == "h" or grid[0] == "H":
+    if grid.lower().startswith("h"):
         return HealPixGrid(grid)
+    if grid.lower().startswith("fesom:"):
+        return FesomGrid(grid)
+    if grid.lower().startswith("fesomdual:"):
+        return FesomDualGrid(grid)
     else:
         raise Exception(f"cannot parse grid description: {grid}")
