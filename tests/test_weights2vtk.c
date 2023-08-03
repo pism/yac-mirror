@@ -45,9 +45,17 @@
 #include <stdlib.h>
 #include <libgen.h>
 #include <string.h>
+#include <netcdf.h>
 
+#include "io_utils.h"
 #include "tests.h"
 #include "weight_file_common.h"
+
+static void write_scrip_grid(
+  char const * grid_filename, char const * mask_filename,
+  char const * grid_name,
+  double * clo, double * cla, double * lon, double * lat,
+  size_t crn, size_t x, size_t y, int create_file);
 
 int main (int argc, char* argv[]) {
 
@@ -214,7 +222,202 @@ int main (int argc, char* argv[]) {
     }
   }
 
+  // test with scrip formated grid files
+  {
+    char const * grid_filename = "test_weights2vtk_grids.nc";
+    char const * mask_filename = "test_weights2vtk_masks.nc";
+    // write dummy source grid
+    {
+      enum {
+        CRN = 4,
+        Y = 4,
+        X = 5,
+      };
+      double clo[CRN][Y][X] =
+        {{{0,1,2,3,4},{0,1,2,3,4},{0,1,2,3,4},{0,1,2,3,4}},
+         {{1,2,3,4,5},{1,2,3,4,5},{1,2,3,4,5},{1,2,3,4,5}},
+         {{1,2,3,4,5},{1,2,3,4,5},{1,2,3,4,5},{1,2,3,4,5}},
+         {{0,1,2,3,4},{0,1,2,3,4},{0,1,2,3,4},{0,1,2,3,4}}};
+      double cla[CRN][Y][X] =
+        {{{0,0,0,0,0},{1,1,1,1,1},{2,2,2,2,2},{3,3,3,3,3}},
+         {{0,0,0,0,0},{1,1,1,1,1},{2,2,2,2,2},{3,3,3,3,3}},
+         {{1,1,1,1,1},{2,2,2,2,2},{3,3,3,3,3},{4,4,4,4,4}},
+         {{1,1,1,1,1},{2,2,2,2,2},{3,3,3,3,3},{4,4,4,4,4}}};
+      double lon[Y][X] =
+        {{0.5,1.5,2.5,3.5,4.5},
+         {0.5,1.5,2.5,3.5,4.5},
+         {0.5,1.5,2.5,3.5,4.5},
+         {0.5,1.5,2.5,3.5,4.5}};
+      double lat[Y][X] =
+        {{0.5,0.5,0.5,0.5,0.5},
+         {1.5,1.5,1.5,1.5,1.5},
+         {2.5,2.5,2.5,2.5,2.5},
+         {3.5,3.5,3.5,3.5,3.5}};
+      write_scrip_grid(
+        grid_filename, mask_filename, src_grid_name,
+        &clo[0][0][0], &cla[0][0][0], &lon[0][0], &lat[0][0], CRN, X, Y, 1);
+    }
+    // write dummy target grid
+    {
+      enum {
+        CRN = 3,
+        Y = 1,
+        X = 8,
+      };
+      double clo[CRN][Y][X] =
+        {{{0  ,0  ,2.5,5  ,5  ,5  ,2.5,0  }},
+         {{2.5,2.5,5  ,5  ,5  ,2.5,0  ,0  }},
+         {{0  ,2.5,2.5,2.5,2.5,2.5,2.5,2.5}}};
+      double cla[CRN][Y][X] =
+        {{{0,0,0,0,2,4,4,4}},
+         {{2,0,0,2,4,4,4,2}},
+         {{2,2,2,2,2,2,2,2}}};
+      double lon[Y][X] =
+        {{0.5,2,3,4.5,4.5,3,2,0.5}};
+      double lat[Y][X] =
+        {{1.5,0.5,0.5,1.5,2.5,3.5,3.5,2.5}};
+      write_scrip_grid(
+        grid_filename, mask_filename, tgt_grid_name,
+        &clo[0][0][0], &cla[0][0][0], &lon[0][0], &lat[0][0], CRN, X, Y, 0);
+    }
+    // write dummy weight file (just some dummy data)
+    {
+      int src_indices[] =
+        {0,5,6,7, 0,1,2,6,7, 2,3,4,7,8, 4,7,8,9,
+         12,13,14,19, 12,13,17,18,19, 11,12,15,16,17, 10,11,12,15};
+      int tgt_indices[] =
+        {0,0,0,0, 1,1,1,1,1, 2,2,2,2,2, 3,3,3,3,
+         4,4,4,4, 5,5,5,5,5, 6,6,6,6,6, 7,7,7,7};
+      double weights[] =
+        {0.5,1.0,0.5,0.125, 0.5,1.0,0.5,0.5,0.375,
+         0.5,1.0,0.5,0.375,0.5, 0.5,0.125,0.5,1.0,
+         0.125,0.5,1.0,0.5, 0.375,0.5,0.5,1.0,0.5,
+         0.5,0.375,0.5,1.0,0.5, 1.0,0.5,0.125,0.5};
+      size_t num_links = sizeof(src_indices)/sizeof(src_indices[0]);
+      enum yac_location src_locations[1] = {CELL};
+      enum yac_location tgt_location = CELL;
+      unsigned num_src_fields = 1;
+      int num_links_per_field[1] = {sizeof(src_indices)/sizeof(src_indices[0])};
+      int * tgt_id_fixed = NULL;
+      size_t num_fixed_tgt = 0;
+      double * fixed_values = NULL;
+      int * num_tgt_per_fixed_value = NULL;
+      size_t num_fixed_values = 0;
+
+      write_weight_file(
+        weight_file_name, src_indices, tgt_indices, weights, num_links,
+        src_locations, num_src_fields, num_links_per_field, tgt_id_fixed,
+        num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
+        num_fixed_values, tgt_location, src_grid_name, tgt_grid_name);
+    }
+
+    {
+      char cmd[1024];
+      sprintf(
+        cmd, "%s -S s -T s -s %s,%s,%s -t %s,%s,%s -w %s -o %s",
+        weights2vtk_exec,
+        grid_filename, mask_filename, src_grid_name,
+        grid_filename, mask_filename, tgt_grid_name,
+        weight_file_name, vtk_file_name);
+      if (system(cmd)) PUT_ERR("failed to execute");
+      unlink(grid_filename);
+      unlink(mask_filename);
+      unlink(weight_file_name);
+      unlink(vtk_file_name);
+    }
+  }
+
   free(weights2vtk_exec);
 
   return TEST_EXIT_CODE;
+}
+
+static void write_scrip_grid(
+  char const * grid_filename, char const * mask_filename,
+  char const * grid_name,
+  double * clo, double * cla, double * lon, double * lat,
+  size_t crn, size_t x, size_t y, int create_file) {
+
+  char buffer[128];
+
+  int ncid;
+
+  if (create_file) {
+    yac_nc_create(grid_filename, NC_CLOBBER, &ncid);
+  } else {
+    yac_nc_open(grid_filename, NC_WRITE, &ncid);
+    HANDLE_ERROR(nc_redef(ncid));
+  }
+
+  int dim_ids[3], cla_var_id, clo_var_id, lat_var_id, lon_var_id, msk_var_id;
+  HANDLE_ERROR(
+    nc_def_dim(
+      ncid, strcat(strcpy(buffer, "crn_"), grid_name), crn, &dim_ids[0]));
+  HANDLE_ERROR(
+    nc_def_dim(
+      ncid, strcat(strcpy(buffer, "y_"), grid_name), y, &dim_ids[1]));
+  HANDLE_ERROR(
+    nc_def_dim(
+      ncid, strcat(strcpy(buffer, "x_"), grid_name), x, &dim_ids[2]));
+
+  HANDLE_ERROR(
+    nc_def_var(
+      ncid, strcat(strcpy(buffer, grid_name), ".cla"), NC_DOUBLE, 3, dim_ids,
+      &cla_var_id));
+  HANDLE_ERROR(
+    nc_put_att_text(ncid, cla_var_id, "units", strlen("degrees"), "degrees"));
+  HANDLE_ERROR(
+    nc_def_var(
+      ncid, strcat(strcpy(buffer, grid_name), ".clo"), NC_DOUBLE, 3, dim_ids,
+      &clo_var_id));
+  HANDLE_ERROR(
+    nc_put_att_text(ncid, clo_var_id, "units", strlen("degrees"), "degrees"));
+  HANDLE_ERROR(
+    nc_def_var(
+      ncid, strcat(strcpy(buffer, grid_name), ".lat"), NC_DOUBLE, 2,
+      &dim_ids[1], &lat_var_id));
+  HANDLE_ERROR(
+    nc_put_att_text(ncid, lat_var_id, "units", strlen("degrees"), "degrees"));
+  HANDLE_ERROR(
+    nc_def_var(
+      ncid, strcat(strcpy(buffer, grid_name), ".lon"), NC_DOUBLE, 2,
+      &dim_ids[1], &lon_var_id));
+  HANDLE_ERROR(
+    nc_put_att_text(ncid, lon_var_id, "units", strlen("degrees"), "degrees"));
+
+  HANDLE_ERROR(nc_enddef(ncid));
+
+  HANDLE_ERROR(nc_put_var_double(ncid, cla_var_id, cla));
+  HANDLE_ERROR(nc_put_var_double(ncid, clo_var_id, clo));
+  HANDLE_ERROR(nc_put_var_double(ncid, lat_var_id, lat));
+  HANDLE_ERROR(nc_put_var_double(ncid, lon_var_id, lon));
+
+  HANDLE_ERROR(nc_close(ncid));
+
+  if (create_file) {
+    yac_nc_create(mask_filename, NC_CLOBBER, &ncid);
+  } else {
+    yac_nc_open(mask_filename, NC_WRITE, &ncid);
+    HANDLE_ERROR(nc_redef(ncid));
+  }
+
+  HANDLE_ERROR(
+    nc_def_dim(
+      ncid, strcat(strcpy(buffer, "y_"), grid_name), y, &dim_ids[0]));
+  HANDLE_ERROR(
+    nc_def_dim(
+      ncid, strcat(strcpy(buffer, "x_"), grid_name), x, &dim_ids[1]));
+
+  HANDLE_ERROR(
+    nc_def_var(
+      ncid, strcat(strcpy(buffer, grid_name), ".msk"), NC_INT, 2, dim_ids,
+      &msk_var_id));
+
+  HANDLE_ERROR(nc_enddef(ncid));
+
+  int * msk = xcalloc(x * y, sizeof(*msk));
+  HANDLE_ERROR(nc_put_var_int(ncid, msk_var_id, msk));
+  free(msk);
+
+  HANDLE_ERROR(nc_close(ncid));
 }

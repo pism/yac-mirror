@@ -54,6 +54,7 @@
 
 #include "read_icon_grid.h"
 #include "read_mpiom_grid.h"
+#include "read_scrip_grid.h"
 #include "utils.h"
 #include "geometry.h"
 #include "vtk_output.h"
@@ -84,6 +85,12 @@ static char const * cmd;
   "                x2,y2: are the coordinates of the last grid corner\n"\
   "                nx,ny: are the number of cells in each direction\n"\
   "                example: 0.0,-90.0,360.0,90.0,360,180)\n"\
+  "      's', 'S': unstructured grid in scrip file format\n" \
+  "                (in addition to the grid filename also provide \n" \
+  "                the mask filename and the grid name \"g,m,n\", where:\n" \
+  "                g: grid filename\n" \
+  "                m: mask filename\n" \
+  "                n: grid name)\n" \
   "      - a lower case grid type indicates, that the global ids\n" \
   "        of the respective grid were \"0\"-based in the model\n" \
   "        component that generated the weight file\n" \
@@ -133,6 +140,7 @@ enum grid_type {
   CURVE,
   UNSTRUCT,
   GAUSS,
+  SCRIP,
 };
 
 struct grid_config {
@@ -147,6 +155,11 @@ struct grid_config {
       double corners[2][2];
       size_t num_cells[2];
     } gauss;
+    struct {
+      char const * grid_filename;
+      char const * mask_filename;
+      char const * grid_name;
+    } scrip;
   } config;
   int address_offset;
   enum grid_type type;
@@ -616,7 +629,8 @@ static void interpret_grid_arg(
     (grid_config->type == CUBE) ||
     (grid_config->type == CURVE) ||
     (grid_config->type == UNSTRUCT) ||
-    (grid_config->type == GAUSS),
+    (grid_config->type == GAUSS) ||
+    (grid_config->type == SCRIP),
     "invalid %s grid type\n", str);
 
   switch (grid_config->type) {
@@ -649,6 +663,12 @@ static void interpret_grid_arg(
         (grid_config->config.gauss.num_cells[1] > 0),
         "invalid %s grid configuration "
         "(gauss grid has invalid number of cells)", str)
+      break;
+    case SCRIP:
+      char * arg_copy = strdup(arg);
+      grid_config->config.scrip.grid_filename = strtok(arg_copy, ",");
+      grid_config->config.scrip.mask_filename = strtok(NULL, ",");
+      grid_config->config.scrip.grid_name = strtok(NULL, ",");
       break;
   }
 }
@@ -704,6 +724,9 @@ void parse_arguments(int argc, char ** argv,
           case 'G':
             grid_config->type = GAUSS;
             break;
+          case 's':
+          case 'S':
+              grid_config->type = SCRIP;
         };
         grid_config->address_offset = (optarg[0] < 'a')?-2:-1;
         break;
@@ -770,7 +793,8 @@ static struct basic_grid_data create_grid(struct grid_config grid_config) {
     (grid_config.type == CUBE) ||
     (grid_config.type == CURVE) ||
     (grid_config.type == UNSTRUCT) ||
-    (grid_config.type == GAUSS), "invalid grid configuration")
+    (grid_config.type == GAUSS) ||
+    (grid_config.type == SCRIP), "invalid grid configuration")
   switch(grid_config.type) {
     default:
     case CUBE:
@@ -791,6 +815,18 @@ static struct basic_grid_data create_grid(struct grid_config grid_config) {
           grid_config.config.gauss.corners[0],
           grid_config.config.gauss.corners[1],
           grid_config.config.gauss.num_cells);
+    case SCRIP:
+      YAC_ASSERT_F(
+        yac_file_exists(grid_config.config.scrip.grid_filename),
+        "File %s does not exist.", grid_config.config.scrip.grid_filename);
+      YAC_ASSERT_F(
+        yac_file_exists(grid_config.config.scrip.mask_filename),
+        "File %s does not exist.", grid_config.config.scrip.mask_filename);
+      return
+        read_scrip_grid(
+          (char*)(grid_config.config.scrip.grid_filename),
+          (char*)(grid_config.config.scrip.mask_filename),
+          (char*)(grid_config.config.scrip.grid_name), 0);
   }
 }
 
