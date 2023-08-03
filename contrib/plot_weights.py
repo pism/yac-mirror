@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/env python3
 
 from netCDF4 import Dataset
 import matplotlib
@@ -7,38 +7,6 @@ import cartopy.crs as ccrs
 import cartopy.feature as cfeature
 import numpy as np
 from grid_utils import get_grid
-
-
-def plot_grid(ax, grid, label, plot_kwargs={}):
-    edge_vertices = grid.edge_vertices
-    x = grid.vlon[edge_vertices]
-    y = grid.vlat[edge_vertices]
-
-    # exclude edges outside the extent
-    extent = ax.get_extent(crs=ccrs.PlateCarree())
-    mask = ((x[0, :] >= extent[0]) * (x[0, :] <= extent[1]) *
-            (y[0, :] >= extent[2]) * (y[0, :] <= extent[3])) + \
-           ((x[1, :] >= extent[0]) * (x[1, :] <= extent[1]) *
-            (y[1, :] >= extent[2]) * (y[1, :] <= extent[3]))
-
-    ax.plot(x[:, mask], y[:, mask], transform=grid.transform,
-            **plot_kwargs)
-
-    def add_label_in_extent(x, y, txt):
-        mask = ((x >= extent[0]) * (x <= extent[1]) *
-                (y >= extent[2]) * (y <= extent[3]))
-        for xx, yy, tt in zip(x[mask], y[mask], txt[mask]):
-            ax.text(xx, yy, tt, ha="center", va="center", transform=ccrs.PlateCarree())
-
-    if label == "cell":
-        add_label_in_extent(grid.clon, grid.clat,
-                            np.arange(len(grid.clon))+grid.idx_offset)
-    elif label == "edge":
-        add_label_in_extent(grid.elon, grid.elat,
-                            np.arange(len(grid.elon))+grid.idx_offset)
-    elif label == "vertex":
-        add_label_in_extent(grid.vlon, grid.vlat,
-                            np.arange(len(grid.vlon))+grid.idx_offset)
 
 
 def plot_weights(ax, weightsfile, src_grid, tgt_grid,
@@ -132,7 +100,7 @@ def main(source_grid, target_grid, weights_file, center=None,
     src_grid = get_grid(source_grid)
     if target_grid is not None:
         tgt_grid = get_grid(target_grid)
-    fig = plt.figure()
+    fig = plt.figure(figsize=[10, 10])
     if source_idx is not None:
         center = [src_grid.clon[source_idx-src_grid.idx_offset],
                   src_grid.clat[source_idx-src_grid.idx_offset]]
@@ -156,9 +124,9 @@ def main(source_grid, target_grid, weights_file, center=None,
     ax.stock_img()
     ax.add_feature(cfeature.COASTLINE)
 
-    plot_grid(ax, src_grid, label=label_src_grid, plot_kwargs={"color": "green"})
+    src_grid.plot(ax, label=label_src_grid, plot_kwargs={"color": "green"})
     if target_grid is not None:
-        plot_grid(ax, tgt_grid, label=label_tgt_grid, plot_kwargs={"color": "blue"})
+        tgt_grid.plot(ax, label=label_tgt_grid, plot_kwargs={"color": "blue"})
 
     if target_grid is not None and weights_file is not None:
         plot_weights(ax, weights_file, src_grid, tgt_grid,
@@ -169,8 +137,7 @@ def main(source_grid, target_grid, weights_file, center=None,
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(prog="plot_weights.py",
-                                     description=
-                                     """
+                                     description="""
                                      plot grids and yac weights file.
 
                                      Grids can be specified either a filename.
@@ -191,7 +158,7 @@ if __name__ == '__main__':
     parser.add_argument("weights_file", type=str, help="YAC weights file", nargs='?',
                         default=None)
     parser.add_argument("--center", "-c", type=float, nargs=2, help="center of the orthografic projection",
-                        default=(0,0), metavar=("LON", "LON"))
+                        default=(0, 0), metavar=("LON", "LON"))
     parser.add_argument("--source_idx", "-s", type=int,
                         help="index of source cell to focus")
     parser.add_argument("--target_idx", "-t", type=int,

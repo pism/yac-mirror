@@ -27,12 +27,49 @@ def xyz2lonlat(xyz):
     return np.rad2deg(lon), np.rad2deg(lat)
 
 
+def spherical_mean(lon, lat):
+    m = np.mean(lonlat2xyz(lon, lat), axis=1)
+    norm_inv = 1./np.linalg.norm(m, axis=-1)
+    return xyz2lonlat(norm_inv[:,None] * m)
+
+
 class GridBase:
     """
     Base class for Grids
     """
     def __init__(self):
         self.transform = ccrs.Geodetic()
+
+    def plot(self, ax, label=None, plot_kwargs={}):
+        edge_vertices = self.edge_vertices
+        x = self.vlon[edge_vertices]
+        y = self.vlat[edge_vertices]
+
+        # exclude edges outside the extent
+        extent = ax.get_extent(crs=ccrs.PlateCarree())
+        mask = ((x[0, :] >= extent[0]) * (x[0, :] <= extent[1]) *
+                (y[0, :] >= extent[2]) * (y[0, :] <= extent[3])) + \
+               ((x[1, :] >= extent[0]) * (x[1, :] <= extent[1]) *
+                (y[1, :] >= extent[2]) * (y[1, :] <= extent[3]))
+
+        ax.plot(x[:, mask], y[:, mask], transform=self.transform,
+                **plot_kwargs)
+
+        def add_label_in_extent(x, y, txt):
+            mask = ((x >= extent[0]) * (x <= extent[1]) *
+                    (y >= extent[2]) * (y <= extent[3]))
+            for xx, yy, tt in zip(x[mask], y[mask], txt[mask]):
+                ax.text(xx, yy, tt, ha="center", va="center", transform=ccrs.PlateCarree())
+
+        if label == "cell":
+            add_label_in_extent(self.clon, self.clat,
+                                np.arange(len(self.clon))+self.idx_offset)
+        elif label == "edge":
+            add_label_in_extent(self.elon, self.elat,
+                                np.arange(len(self.elon))+self.idx_offset)
+        elif label == "vertex":
+            add_label_in_extent(self.vlon, self.vlat,
+                                np.arange(len(self.vlon))+self.idx_offset)
 
 
 class ICONGrid(GridBase):
@@ -147,10 +184,8 @@ class FesomDualGrid(GridBase):
         self.clon = nodes[:, 1]
         self.clat = nodes[:, 2]
         # compute corners
-        elem_centers_lon, elem_centers_lat = xyz2lonlat(
-            (np.mean(lonlat2xyz(nodes[elem, 1], nodes[elem, 2]), axis=1)))
-        edge_centers_lon, edge_centers_lat = xyz2lonlat(
-            (np.mean(lonlat2xyz(nodes[edges, 1], nodes[edges, 2]), axis=1)))
+        elem_centers_lon, elem_centers_lat = spherical_mean(nodes[elem, 1], nodes[elem, 2])
+        edge_centers_lon, edge_centers_lat = spherical_mean(nodes[edges, 1], nodes[edges, 2])
         boundary_edges = (edge_tri[:, 1] < 0)
         nboundary = sum(boundary_edges)
         boundary_nodes, bnodes_inverse = np.unique(edges[boundary_edges, :], return_inverse=True)
@@ -188,3 +223,4 @@ def get_grid(grid):
         return FesomDualGrid(grid)
     else:
         raise Exception(f"cannot parse grid description: {grid}")
+
