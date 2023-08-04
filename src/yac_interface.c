@@ -1424,8 +1424,8 @@ void yac_cset_ext_couple_config_tgt_mask_name_(
   struct yac_ext_couple_config * ext_couple_config,
   char const * tgt_mask_name) {
   free(ext_couple_config->tgt_mask_name);
-  if (tgt_mask_name != NULL)
-    ext_couple_config->tgt_mask_name = strdup(tgt_mask_name);
+  ext_couple_config->tgt_mask_name =
+    (tgt_mask_name != NULL)?strdup(tgt_mask_name):NULL;
 }
 
 void yac_cset_ext_couple_config_tgt_mask_name(

@@ -757,6 +757,7 @@ AC_CONFIG_FILES([
         tests/test_dummy_coupling7.sh
         tests/test_dummy_coupling7_c.sh
         tests/test_dummy_coupling8_c.sh
+        tests/test_dummy_coupling9.sh
         tests/test_group_comm.sh
         tests/test_init_comm_final.sh
         tests/test_init_final.sh
@@ -833,6 +834,7 @@ AC_CONFIG_LINKS(m4_foreach_w([file],
         coupling_test5.yaml
         coupling_test6.json
         coupling_test6_local.yaml
+        coupling_test9.yaml
         cube_10x10.csv
         instance_test_1_1.yaml
         instance_test_1_10.yaml

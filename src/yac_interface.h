@@ -139,6 +139,7 @@ extern int YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
  */
 
 /** \example test_dummy_coupling4_c.c
+ * This test checks the various aggregation options.
  */
 
 /** \example test_dummy_coupling5_c.c
@@ -153,6 +154,10 @@ extern int YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
 
 /** \example test_dummy_coupling8_c.c
  * This test checks the frac mask feature for aggregated fields.
+ */
+
+/** \example test_dummy_coupling9_c.c
+ * This test checks the setting and usage of named masks.
  */
 
 /** \example test_restart_c.c

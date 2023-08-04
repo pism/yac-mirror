@@ -79,6 +79,7 @@ test_SCRIPTS_ =                                        \
         test_dummy_coupling7.sh                        \
         test_dummy_coupling7_c.sh                      \
         test_dummy_coupling8_c.sh                      \
+        test_dummy_coupling9.sh                        \
         test_interpolation_exchange.sh                 \
         test_interpolation_parallel1.sh                \
         test_interpolation_parallel2.sh                \
@@ -153,6 +154,8 @@ check_PROGRAMS +=                        \
         test_dummy_coupling6_c.x         \
         test_dummy_coupling7_c.x         \
         test_dummy_coupling8_c.x         \
+        test_dummy_coupling9.x           \
+        test_dummy_coupling9_c.x         \
         test_mpi_error.x                 \
         test_proc_sphere_part_parallel.x \
         test_redirstdout.x               \
@@ -240,7 +243,8 @@ test_dummy_coupling6_c.log: test_dummy_coupling6.log
 test_dummy_coupling7.log: test_dummy_coupling6_c.log
 test_dummy_coupling7_c.log: test_dummy_coupling7.log
 test_dummy_coupling8_c.log: test_dummy_coupling7_c.log
-test_init_comm_final.log: test_dummy_coupling8_c.log
+test_dummy_coupling9.log: test_dummy_coupling8_c.log
+test_init_comm_final.log: test_dummy_coupling9.log
 test_init_final.log: test_init_comm_final.log
 test_mpi_handshake.log: test_init_final.log
 test_mpi_handshake_c.log: test_mpi_handshake.log
@@ -386,6 +390,12 @@ test_dummy_coupling6_c_x_SOURCES = test_dummy_coupling6_c.c tests.c test_common.
 test_dummy_coupling7_c_x_SOURCES = test_dummy_coupling7_c.c tests.c test_common.c test_common.h
 
 test_dummy_coupling8_c_x_SOURCES = test_dummy_coupling8_c.c tests.c test_common.c test_common.h
+
+test_dummy_coupling9_x_LDADD = $(FCLDADD)
+test_dummy_coupling9_x_SOURCES = test_dummy_coupling9.F90
+test_dummy_coupling9.$(OBJEXT): $(utest_FCDEPS)
+
+test_dummy_coupling9_c_x_SOURCES = test_dummy_coupling9_c.c tests.c test_common.c test_common.h
 
 test_dummy_coupling_dble_x_LDADD = $(FCLDADD)
 test_dummy_coupling_dble_x_SOURCES = test_dummy_coupling_dble.F90 test_dummy_coupling.inc
