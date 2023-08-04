@@ -213,7 +213,7 @@ class DualGrid(GridBase):
         super().__init__()
         prim_grid = get_grid(string[5:])  # truncate "dual:"
         self.clon = prim_grid.vlon
-        self.clat = prim_grid.vlon
+        self.clat = prim_grid.vlat
         # compute corners
         if hasattr(prim_grid, "clon") and hasattr(prim_grid, "clat"):
             elem_centers_lon, elem_centers_lat = prim_grid.clon, prim_grid.clat
@@ -235,12 +235,18 @@ class DualGrid(GridBase):
 
         nedges = len(edge_centers_lon)
         nelem = len(elem_centers_lon)
-        nboundary = sum(boundary_edges.T)
         self.edge_vertices = np.hstack(
             [np.stack([np.flatnonzero(~boundary_edges[0, :]), nedges+prim_grid.adjacent_cell_of_edge[0, ~boundary_edges[0, :]]]),
              np.stack([np.flatnonzero(~boundary_edges[1, :]), nedges+prim_grid.adjacent_cell_of_edge[1, ~boundary_edges[1, :]]]),
              np.stack([np.flatnonzero(boundary_edges[0, :] + boundary_edges[1, :]), nedges + nelem + bnodes_inverse[0, :]]),
              np.stack([np.flatnonzero(boundary_edges[0, :] + boundary_edges[1, :]), nedges + nelem + bnodes_inverse[1, :]])])
+        self.adjacent_cell_of_edge = np.hstack(
+            [
+                prim_grid.edge_vertices[:, ~boundary_edges[0, :]],
+                prim_grid.edge_vertices[:, ~boundary_edges[1, :]],
+                np.stack([boundary_nodes[bnodes_inverse[0, :]], -1*np.ones(bnodes_inverse[0, :].shape, dtype=int)]),
+                np.stack([boundary_nodes[bnodes_inverse[1, :]], -1*np.ones(bnodes_inverse[1, :].shape, dtype=int)]),
+            ])
 
 
 class FesomGrid(GridBase):
