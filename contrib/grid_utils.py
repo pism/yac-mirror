@@ -129,6 +129,7 @@ class ICONGrid(GridBase):
             index_base = np.min(dataset["vertex_of_cell"])
             self.vertex_of_cell = dataset["vertex_of_cell"] - index_base
             self.edge_vertices = dataset["edge_vertices"] - index_base
+            self.adjacent_cell_of_edge = dataset["adjacent_cell_of_edge"] - index_base
             self.idx_offset = index_base
 
 
@@ -207,34 +208,39 @@ class HealPixGrid(GridBase):
         self.edge_vertices = np.unique(edges, axis=1)
 
 
-class FesomDualGrid(GridBase):
+class DualGrid(GridBase):
     def __init__(self, string):
         super().__init__()
-        path = Path(string[10:]).expanduser()
-        nodes = np.fromfile(path / "nod2d.out", sep=" ")[1:].reshape(-1, 4)
-        elem = np.fromfile(path / "elem2d.out", sep=" ", dtype=int)[1:].reshape(-1, 3) - 1
-        edges = np.fromfile(path / "edges.out", sep=" ", dtype=int).reshape(-1, 2) - 1
-        edge_tri = np.fromfile(path / "edge_tri.out", sep=" ", dtype=int).reshape(-1, 2) - 1
-        self.ncells = nodes.shape[0]
-        nedges = edge_tri.shape[0]
-        nelem = elem.shape[0]
-        self.clon = nodes[:, 1]
-        self.clat = nodes[:, 2]
+        prim_grid = get_grid(string[5:])  # truncate "dual:"
+        self.clon = prim_grid.vlon
+        self.clat = prim_grid.vlon
         # compute corners
-        elem_centers_lon, elem_centers_lat = spherical_mean(nodes[elem, 1], nodes[elem, 2])
-        edge_centers_lon, edge_centers_lat = spherical_mean(nodes[edges, 1], nodes[edges, 2])
-        boundary_edges = (edge_tri[:, 1] < 0)
-        nboundary = sum(boundary_edges)
-        boundary_nodes, bnodes_inverse = np.unique(edges[boundary_edges, :], return_inverse=True)
-        bnodes_inverse = bnodes_inverse.reshape(-1, 2)
-        self.vlon = np.concatenate([edge_centers_lon, elem_centers_lon, self.clon[boundary_nodes]])
-        self.vlat = np.concatenate([edge_centers_lat, elem_centers_lat, self.clat[boundary_nodes]])
-        # compute (our edges)
+        if hasattr(prim_grid, "clon") and hasattr(prim_grid, "clat"):
+            elem_centers_lon, elem_centers_lat = prim_grid.clon, prim_grid.clat
+        else:
+            elem_centers_lon, elem_centers_lat = spherical_mean(
+                prim_grid.vlon[prim_grid.vertex_of_cell], prim_grid.vlat[prim_grid.vertex_of_cell])
+        if hasattr(prim_grid, "elon") and hasattr(prim_grid, "elat"):
+            edge_centers_lon, edge_centers_lat = prim_grid.elon, prim_grid.elat
+        else:
+            edge_centers_lon, edge_centers_lat = spherical_mean(
+                prim_grid.vlon[prim_grid.edge_vertices.T], prim_grid.vlat[prim_grid.edge_vertices.T])
+
+        boundary_edges = (prim_grid.adjacent_cell_of_edge < 0)
+        boundary_nodes, bnodes_inverse = np.unique(
+            prim_grid.edge_vertices[:, boundary_edges[0, :] + boundary_edges[1, :]], return_inverse=True)
+        bnodes_inverse = bnodes_inverse.reshape(2, -1)
+        self.vlon = np.concatenate([edge_centers_lon, elem_centers_lon, prim_grid.vlon[boundary_nodes]])
+        self.vlat = np.concatenate([edge_centers_lat, elem_centers_lat, prim_grid.vlat[boundary_nodes]])
+
+        nedges = len(edge_centers_lon)
+        nelem = len(elem_centers_lon)
+        nboundary = sum(boundary_edges.T)
         self.edge_vertices = np.hstack(
-            [np.stack([range(nedges), nedges+edge_tri[:, 0]]),
-             np.stack([range(nedges-nboundary), nedges+edge_tri[~boundary_edges, 1]]),
-             np.stack([np.flatnonzero(boundary_edges), nedges + nelem + bnodes_inverse[:, 0]]),
-             np.stack([np.flatnonzero(boundary_edges), nedges + nelem + bnodes_inverse[:, 1]])])
+            [np.stack([np.flatnonzero(~boundary_edges[0, :]), nedges+prim_grid.adjacent_cell_of_edge[0, ~boundary_edges[0, :]]]),
+             np.stack([np.flatnonzero(~boundary_edges[1, :]), nedges+prim_grid.adjacent_cell_of_edge[1, ~boundary_edges[1, :]]]),
+             np.stack([np.flatnonzero(boundary_edges[0, :] + boundary_edges[1, :]), nedges + nelem + bnodes_inverse[0, :]]),
+             np.stack([np.flatnonzero(boundary_edges[0, :] + boundary_edges[1, :]), nedges + nelem + bnodes_inverse[1, :]])])
 
 
 class FesomGrid(GridBase):
@@ -247,6 +253,7 @@ class FesomGrid(GridBase):
         self.vlon = (((180 + nodes[:, 1]) % 360) - 180)
         self.vlat = nodes[:, 2]
         self.clon, self.clat = spherical_mean(self.vlon[self.vertex_of_cell].T, self.vlat[self.vertex_of_cell].T)
+        self.adjacent_cell_of_edge = np.fromfile(path / "edge_tri.out", sep=" ", dtype=int).reshape(-1, 2).T - 1
 
 
 def get_grid(grid):
@@ -258,8 +265,8 @@ def get_grid(grid):
         return HealPixGrid(grid)
     if grid.lower().startswith("fesom:"):
         return FesomGrid(grid)
-    if grid.lower().startswith("fesomdual:"):
-        return FesomDualGrid(grid)
+    if grid.lower().startswith("dual:"):
+        return DualGrid(grid)
     else:
         raise Exception(f"cannot parse grid description: {grid}")
 
