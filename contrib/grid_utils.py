@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+
 from netCDF4 import Dataset
 import numpy as np
 import re
@@ -30,7 +32,7 @@ def xyz2lonlat(xyz):
 def spherical_mean(lon, lat):
     m = np.mean(lonlat2xyz(lon, lat), axis=1)
     norm_inv = 1./np.linalg.norm(m, axis=-1)
-    return xyz2lonlat(norm_inv[:,None] * m)
+    return xyz2lonlat(norm_inv[:, None] * m)
 
 
 class GridBase:
@@ -70,6 +72,42 @@ class GridBase:
         elif label == "vertex":
             add_label_in_extent(self.vlon, self.vlat,
                                 np.arange(len(self.vlon))+self.idx_offset)
+
+    def save_netcdf(self, filename):
+        with Dataset(filename, "w") as dataset:
+            vdim = dataset.createDimension("vertex", self.vlon.shape[0])
+            vlon = dataset.createVariable("vlon", "f8", dimensions=(vdim,))
+            vlon[:] = np.deg2rad(self.vlon)
+            vlon.units = "radian"
+            vlon.long_name = "vertex longitude"
+            vlon.standard_name = "grid_longitude"
+            vlat = dataset.createVariable("vlat", "f8", dimensions=(vdim,))
+            vlat.units = "radian"
+            vlat.long_name = "vertex latitude"
+            vlat.standard_name = "grid_latitude"
+            vlat[:] = np.deg2rad(self.vlon)
+            cdim = dataset.createDimension("cell", self.vertex_of_cell.shape[1])
+            nv = dataset.createDimension("nv", self.vertex_of_cell.shape[0])
+            vertex_of_cell = dataset.createVariable("vertex_of_cell", "i", dimensions=(nv,cdim))
+            vertex_of_cell[:] = self.vertex_of_cell
+            vertex_of_cell.long_name = "vertices of each cell"
+            if hasattr(self, "clon") and hasattr(self, "clat"):
+                clon = dataset.createVariable("clon", "f8", dimensions=(cdim,))
+                clon.units = "radian"
+                clon.long_name = "center longitude"
+                clon.standard_name = "grid_longitude"
+                clon[:] = np.deg2rad(self.clon)
+                clat = dataset.createVariable("clat", "f8", dimensions=(cdim,))
+                clat.units = "radian"
+                clat.long_name = "center latitude"
+                clat.standard_name = "grid_latitude"
+                clat[:] = np.deg2rad(self.clon)
+            if hasattr(self, "elon") and hasattr(self, "elat"):
+                edim = dataset.createDimension("edge", self.elon.shape[0])
+                elon = dataset.createVariable("elon", "f8", dimensions=(edim,))
+                elon[:] = self.elon
+                elat = dataset.createVariable("elat", "f8", dimensions=(edim,))
+                elat[:] = self.elon
 
 
 class ICONGrid(GridBase):
@@ -167,7 +205,6 @@ class HealPixGrid(GridBase):
         edges = np.hstack([self.vertex_of_cell[(i, (i+1) % 4), :] for i in range(4)])
         edges = np.sort(edges, axis=0)
         self.edge_vertices = np.unique(edges, axis=1)
-        print(self.edge_vertices.shape)
 
 
 class FesomDualGrid(GridBase):
@@ -205,9 +242,11 @@ class FesomGrid(GridBase):
         super().__init__()
         path = Path(string[6:]).expanduser()
         nodes = np.fromfile(path / "nod2d.out", sep=" ")[1:].reshape(-1, 4)
+        self.vertex_of_cell = np.fromfile(path / "elem2d.out", sep=" ", dtype=int)[1:].reshape(-1, 3).T - 1
         self.edge_vertices = np.fromfile(path / "edges.out", sep=" ", dtype=int).reshape(-1, 2).T - 1
         self.vlon = (((180 + nodes[:, 1]) % 360) - 180)
         self.vlat = nodes[:, 2]
+        self.clon, self.clat = spherical_mean(self.vlon[self.vertex_of_cell].T, self.vlat[self.vertex_of_cell].T)
 
 
 def get_grid(grid):
@@ -224,3 +263,14 @@ def get_grid(grid):
     else:
         raise Exception(f"cannot parse grid description: {grid}")
 
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(prog="grid_utils.py")
+    subparsers = parser.add_subparsers(dest='command', help='sub-command help')
+    parser_save_grid = subparsers.add_parser('save_grid', help='save a grid to netCDF file')
+    parser_save_grid.add_argument('grid', type=str, help='grid')
+    parser_save_grid.add_argument('filename', type=Path, help='filename')
+    args = parser.parse_args()
+    if args.command == "save_grid":
+        get_grid(args.grid).save_netcdf(args.filename)
