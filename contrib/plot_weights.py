@@ -40,7 +40,7 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
     else:
         raise f"Unknown location string {locstr}"
 
-    yac_weights_format_address_offset = 0
+    yac_weights_format_address_offset = 1
     src_adr = np.asarray(weights["src_address"])-yac_weights_format_address_offset-src_grid.idx_offset
     tgt_adr = np.asarray(weights["dst_address"])-yac_weights_format_address_offset-tgt_grid.idx_offset
     extent = ax.get_extent(crs=ccrs.PlateCarree())

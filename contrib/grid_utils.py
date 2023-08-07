@@ -227,6 +227,7 @@ class DualGrid(GridBase):
         boundary_nodes, bnodes_inverse = np.unique(
             prim_grid.edge_vertices[:, boundary_edges[0, :] + boundary_edges[1, :]], return_inverse=True)
         bnodes_inverse = bnodes_inverse.reshape(2, -1)
+        self.idx_offset = 1
 
         if self.simple_dual:
             if hasattr(prim_grid, "elon") and hasattr(prim_grid, "elat"):
