@@ -76,9 +76,11 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
 
     # add label if restricted to one cell:
     if src_idx is not None:
+        ax.set_title(f"Interpolation for source index {src_idx}\nSum of weights: {sum(c):.8f}")
         for x, y, t in zip(tgt_points[0, tgt_adr], tgt_points[1, tgt_adr], c):
             ax.text(x, y, f"{t:.3}", transform=ccrs.PlateCarree())
     if tgt_idx is not None:
+        ax.set_title(f"Interpolation for target index {tgt_idx}\nSum of weights: {sum(c):.8f}")
         for x, y, t in zip(src_points[0, src_adr], src_points[1, src_adr], c):
             ax.text(x, y, f"{t:.3}", transform=ccrs.PlateCarree())
 
@@ -121,8 +123,12 @@ def main(source_grid, target_grid, weights_file, center=None,
         ax.set_extent([-1000000*zoom, 1000000*zoom, -1000000*zoom, 1000000*zoom], crs=proj)
 
     # Put a background image on for nice sea rendering.
-    ax.stock_img()
-    ax.add_feature(cfeature.COASTLINE)
+    #ax.stock_img()
+    feature = cfeature.NaturalEarthFeature(name='coastline', category='physical',
+                                           scale='10m',
+                                           edgecolor='#000000', facecolor='#cbe7be')
+    ax.add_feature(cfeature.OCEAN)
+    ax.add_feature(feature)
 
     src_grid.plot(ax, label=label_src_grid, plot_kwargs={"color": "green"})
     if target_grid is not None:
