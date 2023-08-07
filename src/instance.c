@@ -308,28 +308,38 @@ static struct tgt_field_config get_tgt_interp_config(
   };
 }
 
-static int compare_field_config_fields(const void * a, const void * b) {
+static int compare_field_config_fields(
+  struct coupling_field * a,
+  size_t num_mask_names_a, char const * const * mask_names_a,
+  struct coupling_field * b,
+  size_t num_mask_names_b, char const * const * mask_names_b) {
 
-  struct coupling_field * a_ = (struct coupling_field *)a,
-                        * b_ = (struct coupling_field *)b;
-
-  if ((a_ == NULL) || (b_ == NULL)) return (a_ == NULL) - (b_ == NULL);
+  if ((a == NULL) || (b == NULL)) return (a == NULL) - (b == NULL);
 
   size_t num_interp_fields[2] =
-    {yac_coupling_field_get_num_interp_fields(a_),
-     yac_coupling_field_get_num_interp_fields(b_)};
+    {yac_coupling_field_get_num_interp_fields(a),
+     yac_coupling_field_get_num_interp_fields(b)};
+
+  YAC_ASSERT(
+    (num_mask_names_a == 0) ||
+    (num_mask_names_a == num_interp_fields[0]),
+    "ERROR(compare_field_config_fields): inconsistent mask names defined")
+  YAC_ASSERT(
+    (num_mask_names_b == 0) ||
+    (num_mask_names_b == num_interp_fields[1]),
+    "ERROR(compare_field_config_fields): inconsistent mask names defined")
 
   // if both fields have different numbers of interpolation fields
   if (num_interp_fields[0] != num_interp_fields[1])
     return (int)num_interp_fields[0] - (int)num_interp_fields[1];
 
   struct yac_basic_grid * grid[2] =
-    {yac_coupling_field_get_basic_grid(a_),
-     yac_coupling_field_get_basic_grid(b_)};
+    {yac_coupling_field_get_basic_grid(a),
+     yac_coupling_field_get_basic_grid(b)};
 
   struct interp_field const * interp_fields[2] =
-    {yac_coupling_field_get_interp_fields(a_),
-     yac_coupling_field_get_interp_fields(b_)};
+    {yac_coupling_field_get_interp_fields(a),
+     yac_coupling_field_get_interp_fields(b)};
 
   for (size_t i = 0; i < num_interp_fields[0]; ++i) {
 
@@ -349,12 +359,21 @@ static int compare_field_config_fields(const void * a, const void * b) {
     if ((ret = (coordinates_a > coordinates_b) -
                (coordinates_a < coordinates_b))) return ret;
 
-    int const * masks_a =
-      yac_basic_grid_get_field_mask(grid[0], interp_fields[0][i]);
-    int const * masks_b =
-      yac_basic_grid_get_field_mask(grid[1], interp_fields[1][i]);
+    char const * const * mask_names[2] =
+      {num_mask_names_a?mask_names_a:NULL,
+       num_mask_names_b?mask_names_b:NULL};
+    int const * masks[2];
 
-    if ((ret = (masks_a > masks_b) - (masks_a < masks_b))) return ret;
+    for (int j = 0; j < 2; ++j) {
+      struct interp_field temp_interp_field = interp_fields[j][i];
+      if (mask_names[j] != NULL)
+        temp_interp_field.masks_idx =
+          yac_basic_grid_get_named_mask_idx(
+            grid[j], temp_interp_field.location, mask_names[j][i]);
+
+      masks[j] = yac_basic_grid_get_field_mask(grid[j], temp_interp_field);
+    }
+    if ((ret = (masks[0] > masks[1]) - (masks[0] < masks[1]))) return ret;
   }
 
   return 0;
@@ -365,9 +384,10 @@ static int compare_field_config_field_ids(const void * a, const void * b) {
   struct field_config * a_ = (struct field_config *)a,
                       * b_ = (struct field_config *)b;
 
-  int ret = a_->src_interp_config.id - b_->src_interp_config.id;
-  if (ret) return ret;
+  int ret;
+  if ((ret = a_->src_interp_config.id - b_->src_interp_config.id)) return ret;
   return a_->tgt_interp_config.id - b_->tgt_interp_config.id;
+
 }
 
 static int
@@ -389,20 +409,6 @@ compare_field_config_interp_method(const void * a, const void * b) {
       b_->src_interp_config.interp_stack);
 }
 
-static int compare_field_config_mask_names(
-  char const * const * mask_names_a, size_t num_mask_names_a,
-  char const * const * mask_names_b, size_t num_mask_names_b) {
-
-  int ret;
-  if ((ret = (int)num_mask_names_a - (int)num_mask_names_b)) return ret;
-  for (size_t i = 0; (i < num_mask_names_a) && !ret; ++i) {
-    ret = (mask_names_a[i] == NULL) - (mask_names_b[i] == NULL);
-    if ((!ret) && (mask_names_a[i] != NULL))
-      ret = strcmp(mask_names_a[i], mask_names_b[i]);
-  }
-  return ret;
-}
-
 static
 int compare_field_config(const void * a, const void * b) {
 
@@ -418,16 +424,7 @@ int compare_field_config(const void * a, const void * b) {
                     b_->comp_grid_pair.config[0].grid_name))) return ret;
   if ((ret = strcmp(a_->comp_grid_pair.config[1].grid_name,
                     b_->comp_grid_pair.config[1].grid_name))) return ret;
-  if ((ret = a_->src_interp_config.id - b_->src_interp_config.id)) return ret;
-  if ((ret = a_->tgt_interp_config.id - b_->tgt_interp_config.id)) return ret;
-  if ((ret = compare_field_config_mask_names(
-               a_->src_interp_config.mask_names,
-               a_->src_interp_config.num_mask_names,
-               b_->src_interp_config.mask_names,
-               b_->src_interp_config.num_mask_names))) return ret;
-  if ((ret = compare_field_config_mask_names(
-               &(a_->tgt_interp_config.mask_name), 1,
-               &(b_->tgt_interp_config.mask_name), 1))) return ret;
+  if ((ret = compare_field_config_field_ids(a_, b_))) return ret;
   if ((ret = compare_field_config_interp_method(a_, b_))) return ret;
   if ((ret = (int)(a_->reorder_type) - (int)(b_->reorder_type))) return ret;
   if ((ret = (a_->scale_factor > b_->scale_factor) -
@@ -685,7 +682,7 @@ static void get_field_configuration(
 
   free(fields_available);
 
-  { // determine unique field field config ids, for each unique configuration
+  { // determine unique field config ids, for each unique configuration
     int * field_src_field_config_compare_matrix =
       xmalloc((size_t)(total_num_fields * (total_num_fields - 1)) *
               sizeof(*field_src_field_config_compare_matrix));
@@ -698,11 +695,19 @@ static void get_field_configuration(
         field_src_field_config_compare_matrix[k] =
           compare_field_config_fields(
             field_configs[i].src_interp_config.field,
-            field_configs[j].src_interp_config.field) != 0;
+            field_configs[i].src_interp_config.num_mask_names,
+            field_configs[i].src_interp_config.mask_names,
+            field_configs[j].src_interp_config.field,
+            field_configs[j].src_interp_config.num_mask_names,
+            field_configs[j].src_interp_config.mask_names) != 0;
         field_tgt_field_config_compare_matrix[k] =
           compare_field_config_fields(
             field_configs[i].tgt_interp_config.field,
-            field_configs[j].tgt_interp_config.field) != 0;
+            field_configs[i].tgt_interp_config.mask_name != NULL,
+            &(field_configs[i].tgt_interp_config.mask_name),
+            field_configs[j].tgt_interp_config.field,
+            field_configs[j].tgt_interp_config.mask_name != NULL,
+            &(field_configs[j].tgt_interp_config.mask_name)) != 0;
       }
     }
 
