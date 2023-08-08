@@ -195,6 +195,24 @@ int main (void) {
             ext_couple_config, target_mask_type?odd_mask_name:even_mask_name);
         else
           yac_cset_ext_couple_config_tgt_mask_name(ext_couple_config, NULL);
+
+        size_t num_src_maks_names;
+        char const * const * src_mask_names;
+        yac_cget_ext_couple_config_src_mask_names(
+          ext_couple_config, &num_src_maks_names, &src_mask_names);
+        if ((num_src_maks_names != (source_mask_type != 2)) ||
+            ((source_mask_type == 2) && (src_mask_names != NULL)) ||
+            ((source_mask_type != 2) &&
+             strcmp(src_mask_names[0],
+                    source_mask_type?odd_mask_name:even_mask_name)))
+          PUT_ERR("ERROR in yac_cget_ext_couple_config_src_mask_names");
+        char const * tgt_mask_name;
+        yac_cget_ext_couple_config_mask_name(ext_couple_config, &tgt_mask_name);
+        if (((target_mask_type == 2) && (tgt_mask_name != NULL)) ||
+            ((target_mask_type != 2) &&
+             strcmp(tgt_mask_name, target_mask_type?odd_mask_name:even_mask_name)))
+          PUT_ERR("ERROR in yac_cget_ext_couple_config_tgt_mask_name");
+
         char field_name[128];
           sprintf(
             field_name, "src2tgt_manual_%s_field_mask_%s_src_mask_%s_tgt_mask",

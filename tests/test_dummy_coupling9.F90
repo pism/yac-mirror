@@ -75,6 +75,7 @@ PROGRAM main
   INTEGER :: config_from_file, with_field_mask
   INTEGER :: source_mask_type, target_mask_type
 
+  INTEGER :: instance_id
   INTEGER :: comp_id, grid_id, point_id, field_ids(3,3,2,2)
   INTEGER :: default_mask_id, dummy_mask_id
 
@@ -102,9 +103,7 @@ PROGRAM main
 
   CALL start_test('dummy_coupling9')
 
-  CALL yac_finit ()
-  CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
-  CALL yac_fread_config_yaml("coupling_test9.yaml")
+  CALL MPI_Init(ierror)
 
   CALL MPI_Comm_rank(MPI_COMM_WORLD, global_rank, ierror)
   CALL MPI_Comm_size(MPI_COMM_WORLD, global_size, ierror)
@@ -116,9 +115,26 @@ PROGRAM main
 
   is_target = global_rank == 1
 
+  IF (is_target) THEN
+    CALL yac_finit ()
+  ELSE
+    CALL yac_finit(instance_id)
+  END IF
+  CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
+  IF (is_target) THEN
+    CALL yac_fread_config_yaml("coupling_test9.yaml")
+  ELSE
+    CALL yac_fread_config_yaml(instance_id, "coupling_test9.yaml")
+  END IF
+
   ! define local component
-  CALL yac_fdef_comp( &
-    MERGE(tgt_comp_name, src_comp_name, is_target), comp_id)
+  IF (is_target) THEN
+    CALL yac_fdef_comp( &
+      MERGE(tgt_comp_name, src_comp_name, is_target), comp_id)
+  ELSE
+    CALL yac_fdef_comp( &
+      instance_id, MERGE(tgt_comp_name, src_comp_name, is_target), comp_id)
+  END IF
 
   ! define grid (both components use an identical grids)
   CALL yac_fdef_grid(                               &
@@ -139,7 +155,8 @@ PROGRAM main
     (/0,1,0, 1,0,1, 0,1,0/), even_mask_name, dummy_mask_id)
   CALL yac_fdef_mask_named(              &
     grid_id, 3 * 3, YAC_LOCATION_CORNER, &
-    (/1,0,1, 0,1,0, 1,0,1/), odd_mask_name, dummy_mask_id)
+    (/.TRUE.,.FALSE.,.TRUE., .FALSE.,.TRUE.,.FALSE., .TRUE.,.FALSE.,.TRUE./), &
+    odd_mask_name, dummy_mask_id)
 
   ! define field
   DO config_from_file = 1, 2
@@ -192,35 +209,71 @@ PROGRAM main
           TRIM(mask_type_str(target_mask_type)%string)
         IF (source_mask_type /= 3) THEN
           IF (target_mask_type /= 3) THEN
-            CALL yac_fdef_couple (                                &
-              src_comp_name, src_grid_name, field_name,           &
-              tgt_comp_name, tgt_grid_name, field_name,           &
-              '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
-              interp_stack_config, 0, 0,                          &
-              src_mask_names = src_mask_names,                    &
-              tgt_mask_name = tgt_mask_name )
+            IF (is_target) THEN
+              CALL yac_fdef_couple (                                &
+                src_comp_name, src_grid_name, field_name,           &
+                tgt_comp_name, tgt_grid_name, field_name,           &
+                '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
+                interp_stack_config, 0, 0,                          &
+                src_mask_names = src_mask_names,                    &
+                tgt_mask_name = tgt_mask_name )
+            ELSE
+              CALL yac_fdef_couple (instance_id,                    &
+                src_comp_name, src_grid_name, field_name,           &
+                tgt_comp_name, tgt_grid_name, field_name,           &
+                '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
+                interp_stack_config, 0, 0,                          &
+                src_mask_names = src_mask_names,                    &
+                tgt_mask_name = tgt_mask_name )
+            END IF
           ELSE
-            CALL yac_fdef_couple (                                &
-              src_comp_name, src_grid_name, field_name,           &
-              tgt_comp_name, tgt_grid_name, field_name,           &
-              '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
-              interp_stack_config, 0, 0,                          &
-              src_mask_names = src_mask_names)
+            IF (is_target) THEN
+              CALL yac_fdef_couple (                                &
+                src_comp_name, src_grid_name, field_name,           &
+                tgt_comp_name, tgt_grid_name, field_name,           &
+                '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
+                interp_stack_config, 0, 0,                          &
+                src_mask_names = src_mask_names)
+            ELSE
+              CALL yac_fdef_couple (instance_id,                    &
+                src_comp_name, src_grid_name, field_name,           &
+                tgt_comp_name, tgt_grid_name, field_name,           &
+                '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
+                interp_stack_config, 0, 0,                          &
+                src_mask_names = src_mask_names)
+            END IF
           END IF
         ELSE
           IF (target_mask_type /= 3) THEN
-            CALL yac_fdef_couple (                                &
-              src_comp_name, src_grid_name, field_name,           &
-              tgt_comp_name, tgt_grid_name, field_name,           &
-              '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
-              interp_stack_config, 0, 0,                          &
-              tgt_mask_name = tgt_mask_name )
+            IF (is_target) THEN
+              CALL yac_fdef_couple (                                &
+                src_comp_name, src_grid_name, field_name,           &
+                tgt_comp_name, tgt_grid_name, field_name,           &
+                '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
+                interp_stack_config, 0, 0,                          &
+                tgt_mask_name = tgt_mask_name )
+            ELSE
+              CALL yac_fdef_couple (instance_id,                    &
+                src_comp_name, src_grid_name, field_name,           &
+                tgt_comp_name, tgt_grid_name, field_name,           &
+                '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
+                interp_stack_config, 0, 0,                          &
+                tgt_mask_name = tgt_mask_name )
+            END IF
           ELSE
-            CALL yac_fdef_couple (                                &
-              src_comp_name, src_grid_name, field_name,           &
-              tgt_comp_name, tgt_grid_name, field_name,           &
-              '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
-              interp_stack_config, 0, 0)
+            IF (is_target) THEN
+              CALL yac_fdef_couple (                                &
+                src_comp_name, src_grid_name, field_name,           &
+                tgt_comp_name, tgt_grid_name, field_name,           &
+                '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
+                interp_stack_config, 0, 0)
+            ELSE
+              CALL yac_fdef_couple (instance_id,                    &
+                src_comp_name, src_grid_name, field_name,           &
+                tgt_comp_name, tgt_grid_name, field_name,           &
+                '1', YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
+                interp_stack_config, 0, 0)
+            END IF
           END IF
         END IF
       END DO
@@ -228,7 +281,11 @@ PROGRAM main
   END DO
   CALL yac_ffree_interp_stack_config(interp_stack_config)
 
-  CALL yac_fenddef()
+  IF (is_target) THEN
+    CALL yac_fenddef()
+  ELSE
+    CALL yac_fenddef(instance_id)
+  END IF
 
   send_field =                        &
     RESHAPE(                          &
@@ -296,7 +353,13 @@ PROGRAM main
 
   END DO
 
-  CALL yac_ffinalize()
+  IF (is_target) THEN
+    CALL yac_ffinalize()
+  ELSE
+    CALL yac_ffinalize(instance_id)
+  END IF
+
+  CALL MPI_Finalize(ierror)
 
   CALL stop_test
   CALL exit_tests
