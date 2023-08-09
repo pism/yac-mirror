@@ -44,9 +44,9 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
     src_adr = np.asarray(weights["src_address"])-yac_weights_format_address_offset-src_grid.idx_offset
     tgt_adr = np.asarray(weights["dst_address"])-yac_weights_format_address_offset-tgt_grid.idx_offset
     extent = ax.get_extent(crs=ccrs.PlateCarree())
-    mask = ((src_points[0, src_adr] >= extent[0]) * (src_points[0, src_adr] <= extent[1]) * \
+    mask = ((src_points[0, src_adr] >= extent[0]) * (src_points[0, src_adr] <= extent[1]) *
             (src_points[1, src_adr] >= extent[2]) * (src_points[1, src_adr] <= extent[3])) + \
-           ((tgt_points[0, tgt_adr] >= extent[0]) * (tgt_points[0, tgt_adr] <= extent[1]) * \
+           ((tgt_points[0, tgt_adr] >= extent[0]) * (tgt_points[0, tgt_adr] <= extent[1]) *
             (tgt_points[1, tgt_adr] >= extent[2]) * (tgt_points[1, tgt_adr] <= extent[3]))
     if src_idx is not None:
         mask *= (src_adr == (src_idx-src_grid.idx_offset))
@@ -66,9 +66,9 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
 
     norm = matplotlib.colors.Normalize()
     cm = matplotlib.cm.Oranges  # decide for colormap
-    ax.quiver(src_points[0, src_adr], src_points[1, src_adr],
+    ax.quiver(src_t[:, 0], src_t[:, 1],
               uv[:, 0], uv[:, 1], angles='xy', scale_units='xy', scale=1,
-              color=cm(norm(c)), transform=ccrs.PlateCarree(),
+              color=cm(norm(c)),
               **quiver_kwargs)
     sm = matplotlib.cm.ScalarMappable(cmap=cm, norm=norm)
     sm.set_array([])
@@ -123,12 +123,12 @@ def main(source_grid, target_grid, weights_file, center=None,
         ax.set_extent([-1000000*zoom, 1000000*zoom, -1000000*zoom, 1000000*zoom], crs=proj)
 
     # Put a background image on for nice sea rendering.
-    #ax.stock_img()
-    feature = cfeature.NaturalEarthFeature(name='coastline', category='physical',
+#    ax.stock_img()
+    ax.set_facecolor("#9ddbff")
+    feature = cfeature.NaturalEarthFeature(name='land', category='physical',
                                            scale='10m',
                                            edgecolor='#000000', facecolor='#cbe7be')
-    ax.add_feature(cfeature.OCEAN)
-    ax.add_feature(feature)
+    ax.add_feature(feature, zorder=-999)
 
     src_grid.plot(ax, label=label_src_grid, plot_kwargs={"color": "green"})
     if target_grid is not None:
