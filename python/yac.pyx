@@ -560,7 +560,8 @@ class YAC:
     def def_couple(self,
                    src_comp : str, src_grid : str, src_field,
                    tgt_comp : str, tgt_grid : str, tgt_field,
-                   coupling_timestep : str, timeunit : TimeUnit, time_reduction,
+                   coupling_timestep : str, timeunit : TimeUnit,
+                   time_reduction : Reduction,
                    interp_stack, src_lag = 0, tgt_lag = 0,
                    weight_file = None, mapping_on_source = 1,
                    scale_factor = 1.0, scale_summand = 0.0,
@@ -589,7 +590,8 @@ class YAC:
         yac_cdef_couple_instance_(self.instance_id,
                                   src_comp.encode(), src_grid.encode(), src_field.encode(),
                                   tgt_comp.encode(), tgt_grid.encode(), tgt_field.encode(),
-                                  coupling_timestep.encode(), TimeUnit(timeunit).value, time_reduction,
+                                  coupling_timestep.encode(), TimeUnit(timeunit).value,
+                                  Reduction(time_reduction).value,
                                   interp_stack.interp_stack_id, src_lag, tgt_lag,
                                   weight_file_ptr, mapping_on_source,
                                   scale_factor, scale_summand,
@@ -695,7 +697,8 @@ class YAC:
                                                                 grid_name.encode(),
                                                                 field_name.encode())
 
-    def enable_field_frac_mask(self, comp_name : str, grid_name : str, field_name : str, frac_mask_fallback_value : double):
+    def enable_field_frac_mask(self, comp_name : str, grid_name : str, field_name : str,
+                               frac_mask_fallback_value : _np.float64):
         """
         @see yac_cenable_field_frac_mask
         """
@@ -807,9 +810,7 @@ class Grid:
         """
         @see yac_cset_global_index
         """
-        if(type(global_index) is not _np.array or global_index.dtype is not _np.intc):
-            global_index = _np.array(global_index, dtype=_np.intc)
-        cdef int[:] global_index_view = global_index
+        cdef int[::1] global_index_view = _np.ascontiguousarray(global_index, dtype=_np.intc)
         yac_cset_global_index(&global_index_view[0], location.value, self.grid_id)
 
     @property
@@ -839,7 +840,7 @@ class Grid:
         """
         cdef size_t len_is_core = len(is_core)
         assert(len_is_core == yac_get_grid_size( location.value, self.grid_id ) )
-        cdef int[::1] np_mask = _np.ascontiguousarray(is_core, dtype=_np.int32)
+        cdef int[::1] np_mask = _np.ascontiguousarray(is_core, dtype=_np.intc)
         yac_cset_core_mask ( &np_mask[0], location.value, self.grid_id)
 
     def def_mask(self, location : Location,
@@ -878,8 +879,8 @@ class Points:
         @see yac_cset_mask
         """
         cdef size_t len_is_valid = len(is_valid)
-        assert(len_is_valid==self.size)
-        cdef int[::1] np_mask = _np.ascontiguousarray(is_valid, dtype=_np.int32)
+        assert len_is_valid==self.size
+        cdef int[::1] np_mask = _np.ascontiguousarray(is_valid, dtype=_np.intc)
         yac_cset_mask ( &np_mask[0],
                         self.points_id )
 
@@ -1087,7 +1088,7 @@ class InterpolationStack:
                                              AverageReductionType(reduction_type).value,
                                              partial_coverage)
 
-    def add_nnn(self, reduction_type : NNNReductionType, n : int, scale : double):
+    def add_nnn(self, reduction_type : NNNReductionType, n : int, scale : _np.float64):
         """
         @see yac_cadd_interp_stack_config_nnn
         """
@@ -1105,7 +1106,7 @@ class InterpolationStack:
                                                   partial_coverage,
                                                   ConservNormalizationType(normalisation).value)
 
-    def add_spmap(self, spread_distance : double, max_search_distance : double,
+    def add_spmap(self, spread_distance : _np.float64, max_search_distance : _np.float64,
                   weight_type : SPMAPWeightType):
         """
         @see yac_cadd_interp_stack_config_spmap
@@ -1129,7 +1130,7 @@ class InterpolationStack:
                                                filename.encode(), src_grid_name.encode(),
                                                tgt_grid_name.encode(), io_proc_step)
 
-    def add_fixed(self, value : double):
+    def add_fixed(self, value : _np.float64):
         """
         @see yac_cadd_interp_stack_config_fixed
         """
