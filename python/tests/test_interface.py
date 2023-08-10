@@ -102,18 +102,21 @@ grid2 = yac.UnstructuredGrid("grid2", [3],
                              [0., 0., 1.],
                              [0, 1, 2],
                              use_ll_edges=False)
+mask1 = grid2.def_mask(yac.Location.CELL, [True], name="mask1")
+points2 = grid2.def_points(yac.Location.CELL, [.5], [.5])
+
 grid3 = yac.UnstructuredGrid("grid3", [4],
                              [0., 1., 1., 0.],
                              [0., 0., 1., 1.],
                              [0, 1, 2, 3],
                              use_ll_edges=True)
-points2 = grid2.def_points(yac.Location.CELL, [.5], [.5])
 
 # class Field
 field1 = yac.Field.create("field1", comp1, points1, 1, "1", yac.TimeUnit.HOUR)
 yac_instance.def_field_metadata("comp1", "grid1", "field1", "FIELD_METADATA".encode())
 yac_instance.enable_field_frac_mask("comp1", "grid1", "field1", 42.)
-field2 = yac.Field.create("field2", comp1, points2, 1, "1", yac.TimeUnit.HOUR)
+
+field2 = yac.Field.create("field2", comp1, points2, 1, "1", yac.TimeUnit.HOUR, mask1)
 
 # class InterpolationStack
 interp = yac.InterpolationStack()

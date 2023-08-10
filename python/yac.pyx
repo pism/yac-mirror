@@ -979,6 +979,8 @@ class Field:
                            &point_ids_array[0], len(point_ids_array),
                            collection_size, timestep.encode(), TimeUnit(timeunit).value, &field_id)
         else:
+            if not isinstance(masks, Iterable):
+                masks = [masks]
             mask_ids_array = _np.array([m.mask_id for m in masks], dtype=_np.intc)
             yac_cdef_field_mask(field_name.encode(), comp.comp_id,
                                 &point_ids_array[0], &mask_ids_array[0],
