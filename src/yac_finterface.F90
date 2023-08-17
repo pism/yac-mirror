@@ -6450,7 +6450,11 @@ function yac_fget_field_name_from_field_id ( field_id ) &
 
  end function yac_fget_role_from_field_id
 
- function yac_fget_field_role ( comp_name, grid_name, field_name )
+ ! Note that in contrast to most of the other functions in this file, we have to
+ ! introduce a separate result variable below. Otherwise, NVHPC fails to compile
+ ! the file due to the fact that the name of the function is also a name of the
+ ! interface in mo_yac_finterface.
+ function yac_fget_field_role ( comp_name, grid_name, field_name ) result( res )
 
    use mo_yac_finterface, dummy => yac_fget_field_role
    use, intrinsic :: iso_c_binding, only: c_null_char
@@ -6476,12 +6480,12 @@ function yac_fget_field_name_from_field_id ( field_id ) &
    character(len=*), intent(in) :: comp_name
    character(len=*), intent(in) :: grid_name
    character(len=*), intent(in) :: field_name
-   integer                  :: yac_fget_field_role
+   integer                      :: res
 
-   yac_fget_field_role = yac_cget_field_role_c ( &
-        TRIM(comp_name) // c_null_char,          &
-        TRIM(grid_name) // c_null_char,          &
-        TRIM(field_name) // c_null_char )
+   res = yac_cget_field_role_c (     &
+     TRIM(comp_name) // c_null_char, &
+     TRIM(grid_name) // c_null_char, &
+     TRIM(field_name) // c_null_char )
 
  end function yac_fget_field_role
 
@@ -6748,8 +6752,12 @@ end function yac_fget_field_datetime
 
 ! ---------------------------------------------------------------------
 
+ ! Note that in contrast to most of the other functions in this file, we have to
+ ! introduce a separate result variable below. Otherwise, NVHPC fails to compile
+ ! the file due to the fact that the name of the function is also a name of the
+ ! interface in mo_yac_finterface.
  function yac_fget_field_frac_mask_fallback_value ( &
-   comp_name, grid_name, field_name )
+   comp_name, grid_name, field_name ) result( res )
 
    use mo_yac_finterface, dummy => yac_fget_field_frac_mask_fallback_value
    use, intrinsic :: iso_c_binding, only: c_null_char
@@ -6776,13 +6784,12 @@ end function yac_fget_field_datetime
    character(len=*), intent(in) :: comp_name
    character(len=*), intent(in) :: grid_name
    character(len=*), intent(in) :: field_name
-   double precision :: yac_fget_field_frac_mask_fallback_value
+   double precision             :: res
 
-   yac_fget_field_frac_mask_fallback_value =     &
-     yac_cget_field_frac_mask_fallback_value_c ( &
-        TRIM(comp_name) // c_null_char,          &
-        TRIM(grid_name) // c_null_char,          &
-        TRIM(field_name) // c_null_char )
+   res = yac_cget_field_frac_mask_fallback_value_c ( &
+     TRIM(comp_name) // c_null_char,                 &
+     TRIM(grid_name) // c_null_char,                 &
+     TRIM(field_name) // c_null_char )
 
  end function yac_fget_field_frac_mask_fallback_value
 
@@ -6860,7 +6867,11 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
 
  end function  yac_fget_collection_size_from_field_id
 
- function yac_fget_field_collection_size ( comp_name, grid_name, field_name )
+ ! Note that in contrast to most of the other functions in this file, we have to
+ ! introduce a separate result variable below. Otherwise, NVHPC fails to compile
+ ! the file due to the fact that the name of the function is also a name of the
+ ! interface in mo_yac_finterface.
+ function yac_fget_field_collection_size ( comp_name, grid_name, field_name ) result( res )
 
    use mo_yac_finterface, dummy => yac_fget_field_collection_size
    use, intrinsic :: iso_c_binding, only: c_null_char
@@ -6888,13 +6899,12 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
    character(len=*), intent(in) :: comp_name
    character(len=*), intent(in) :: grid_name
    character(len=*), intent(in) :: field_name
-   integer :: yac_fget_field_collection_size
+   integer                      :: res
 
-   yac_fget_field_collection_size =     &
-     yac_cget_field_collection_size_c ( &
-        TRIM(comp_name) // c_null_char, &
-        TRIM(grid_name) // c_null_char, &
-        TRIM(field_name) // c_null_char )
+   res = yac_cget_field_collection_size_c ( &
+     TRIM(comp_name) // c_null_char,        &
+     TRIM(grid_name) // c_null_char,        &
+     TRIM(field_name) // c_null_char )
 
  end function yac_fget_field_collection_size
 
