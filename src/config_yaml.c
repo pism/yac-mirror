@@ -209,13 +209,21 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(source, 1),
   DEF_NAME_TYPE_PAIR(target, 0));
 
-union interp_method_parameter_value {
+typedef
+#if defined __PGI && (__PGIC__ <= 22 || __PGIC__ == 23 && __PGIC_MINOR__ <= 7)
+// Older versions of NVHPC have serious problems with unions that contain
+// pointers that are not the first members.
+struct
+#else
+union
+#endif
+interp_method_parameter_value {
   int enum_value;
   int int_value;
   double dble_value;
   int bool_value;
   char const * str_value;
-};
+} interp_method_parameter_value;
 
 enum interp_method_parameter_value_type{
   ENUM_PARAM,
@@ -231,7 +239,16 @@ struct interp_method_parameter {
   char const * name;
   enum interp_method_parameter_value_type type;
 
-  union {
+#if defined __PGI && (__PGIC__ <= 22 || __PGIC__ == 23 && __PGIC_MINOR__ <= 7)
+  // Older versions of NVHPC generate invalid LLVM IR for unions that contain
+  // structures with doubles: an attempt to initialize a member of type double
+  // that is not the first member of the respective structure will lead to a
+  // type mismatch.
+  struct
+#else
+  union
+#endif
+  {
     struct { // enum
       struct yac_name_type_pair const * valid_values;
       size_t num_valid_values;
@@ -242,19 +259,22 @@ struct interp_method_parameter {
     struct { // double
       double valid_min, valid_max;
     } dble_param;
-    struct { // bool
-    } bool_param;
     struct { // string
       size_t max_str_len;
     } str_param;
+    // Note that NVHPC 23.7 and older will not be able to compile this file if
+    // the following empty structure is not the last member of the parent
+    // structure/union.
+    struct { // bool
+    } bool_param;
   } data;
-  union interp_method_parameter_value const default_value;
+  interp_method_parameter_value const default_value;
 };
 
 #define DEF_INTERP_METHOD_ADD_FUNC(NAME, FUNC) \
   static void add_interp_method_ ## NAME ( \
     struct field_couple_buffer * field_buffer, \
-    union interp_method_parameter_value * parameters, \
+    interp_method_parameter_value * parameters, \
     char const * yaml_filename) { \
     char const * routine_name = "add_interp_method_" #NAME; \
     (void)parameters; \
@@ -264,7 +284,7 @@ struct interp_method_parameter {
 #define DEF_INTERP_METHOD_GET_FUNC(NAME, FUNC) \
   static void get_interp_method_ ## NAME ( \
     union yac_interp_stack_config_entry const * interp_stack_entry, \
-    union interp_method_parameter_value * parameter_values) { \
+    interp_method_parameter_value * parameter_values) { \
     char const * routine_name = "get_interp_method_" #NAME; \
     (void)interp_stack_entry; \
     (void)parameter_values; \
@@ -516,11 +536,11 @@ struct interpolation_method {
   enum yac_interpolation_list type;
   void(*add_interpolation)(
     struct field_couple_buffer * field_buffer,
-    union interp_method_parameter_value * parameters,
+    interp_method_parameter_value * parameters,
     char const * yaml_filename);
   void(*get_interpolation)(
     union yac_interp_stack_config_entry const * interp_stack_entry,
-    union interp_method_parameter_value * parameter_values);
+    interp_method_parameter_value * parameter_values);
   struct interp_method_parameter const * parameters;
   size_t num_parameters;
 } const interpolation_methods[] =
@@ -734,7 +754,7 @@ static void yaml_parse_base_interp_method_node(
   }
 }
 
-static union interp_method_parameter_value
+static interp_method_parameter_value
   yaml_parse_interp_method_parameter_value(
   struct interp_method_parameter const * parameter,
   fy_node_t value_node, char const * interpolation_name,
@@ -751,7 +771,7 @@ static union interp_method_parameter_value
     "unsupported parameter type for interpolation method \"%s\"",
     interpolation_name);
 
-  union interp_method_parameter_value parameter_value;
+  interp_method_parameter_value parameter_value;
 
   switch(parameter->type) {
     default:
@@ -835,7 +855,7 @@ static union interp_method_parameter_value
 }
 
 static void yaml_parse_interp_method_parameter(
-  union interp_method_parameter_value * parameter_values,
+  interp_method_parameter_value * parameter_values,
   struct interp_method_parameter const * parameters, size_t num_parameters,
   fy_node_pair_t parameter_pair, char const * interpolation_name,
   char const * yaml_filename) {
@@ -861,7 +881,7 @@ static void yaml_parse_interp_method_parameter(
 }
 
 static void yaml_parse_interp_method_parameters(
-  union interp_method_parameter_value * parameter_values,
+  interp_method_parameter_value * parameter_values,
   struct interpolation_method const * interp_method,
   fy_node_t parameter_node, char const * yaml_filename) {
   char const * routine_name = "yaml_parse_interp_method_parameters";
@@ -913,7 +933,7 @@ static void yaml_parse_interp_method(
     "\"%s\" is not a valid interpolation method",
     interpolation_type_str);
 
-  union interp_method_parameter_value
+  interp_method_parameter_value
     interp_method_paramter_values[interp_method->num_parameters];
   yaml_parse_interp_method_parameters(
     interp_method_paramter_values, interp_method,
@@ -1554,7 +1574,7 @@ static fy_node_t yac_yaml_create_field_name_node(
 static void yac_yaml_map_append_parameter(
   fy_node_t map,
   struct interp_method_parameter const * parameter,
-  union interp_method_parameter_value value) {
+  interp_method_parameter_value value) {
 
   YAC_ASSERT(
     (parameter->type == ENUM_PARAM) ||
@@ -1602,8 +1622,8 @@ static void yac_yaml_map_append_parameter(
 }
 
 static int compare_parameter_values(
-  union interp_method_parameter_value const * a,
-  union interp_method_parameter_value const * b,
+  interp_method_parameter_value const * a,
+  interp_method_parameter_value const * b,
   enum interp_method_parameter_value_type type) {
 
   YAC_ASSERT(
@@ -1656,7 +1676,7 @@ static fy_node_t yac_yaml_create_interpolation_node(
     interp_method->parameters;
   size_t num_parameters = interp_method->num_parameters;
 
-  union interp_method_parameter_value
+  interp_method_parameter_value
     parameter_values[MAX(num_parameters,1)];
   for (size_t param_idx = 0; param_idx < num_parameters; ++param_idx)
     parameter_values[param_idx] = parameters[param_idx].default_value;
