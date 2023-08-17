@@ -177,7 +177,7 @@ CONTAINS
     IMPLICIT NONE
 
     INTEGER :: field_out, avg_interp, empty_int_array(0)
-    CHARACTER(len=0) :: empty_char_array(0)
+    CHARACTER(len=YAC_MAX_CHARLEN) :: empty_char_array(0)
 
     CALL yac_finit()
     ! this component defines the datetime

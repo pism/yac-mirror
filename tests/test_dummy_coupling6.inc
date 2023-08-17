@@ -70,6 +70,10 @@ PROGRAM main
 
   ! M_PI / 180
   REAL(wp), PARAMETER :: YAC_RAD = 0.017453292519943295769_wp
+
+  CHARACTER (LEN=YAC_MAX_CHARLEN), PARAMETER :: comp_A = 'comp_A'
+  CHARACTER (LEN=YAC_MAX_CHARLEN), PARAMETER :: comp_B = 'comp_B'
+
   INTEGER :: rank, ierror
 
   INTEGER :: group_comms(1)
@@ -163,10 +167,10 @@ CONTAINS
     CALL yac_fread_config_json('coupling_test6.json')
 
     ! define local component
-    CALL yac_fdef_comp('comp_A', comp_id)
+    CALL yac_fdef_comp(comp_A, comp_id)
 
     ! get communicator that contains both components
-    CALL yac_fget_comps_comm((/'comp_A', 'comp_B'/), 2, pair_comm)
+    CALL yac_fget_comps_comm((/comp_A, comp_B/), 2, pair_comm)
 
     ! check the pair_comm
     CALL check_pair_comm(pair_comm, 'A')
@@ -279,11 +283,11 @@ CONTAINS
     CALL yac_fread_config_json(default_instance_id, 'coupling_test6.json')
 
     ! define local component
-    CALL yac_fdef_comp(default_instance_id, 'comp_B', comp_id)
+    CALL yac_fdef_comp(default_instance_id, comp_B, comp_id)
 
     ! get communicator that contains both components
     CALL yac_fget_comps_comm( &
-      default_instance_id, (/'comp_A', 'comp_B'/), 2, pair_comm)
+      default_instance_id, (/comp_A, comp_B/), 2, pair_comm)
 
     ! check the pair_comm
     CALL check_pair_comm(pair_comm, 'B')
@@ -339,7 +343,7 @@ CONTAINS
         internal_instance_id, 'coupling_test6_local.yaml')
 
       ! define internal component
-      CALL yac_fdef_comp(internal_instance_id, 'comp_B', internal_comp_id)
+      CALL yac_fdef_comp(internal_instance_id, comp_B, internal_comp_id)
 
       !   define local grid
       !

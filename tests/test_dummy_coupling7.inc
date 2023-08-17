@@ -70,6 +70,10 @@ PROGRAM main
 
   ! M_PI / 180
   REAL(wp), PARAMETER :: YAC_RAD = 0.017453292519943295769_wp
+
+  CHARACTER (LEN=YAC_MAX_CHARLEN), PARAMETER :: comp_A = 'comp_A'
+  CHARACTER (LEN=YAC_MAX_CHARLEN), PARAMETER :: comp_B = 'comp_B'
+
   INTEGER :: rank, ierror
 
   INTEGER :: with_field_mask, exchange_type
@@ -186,10 +190,10 @@ CONTAINS
     CALL yac_fdef_datetime('2000-01-01T00:00:00', '2000-01-01T00:00:12')
 
     ! define local component
-    CALL yac_fdef_comp('comp_A', comp_id)
+    CALL yac_fdef_comp(comp_A, comp_id)
 
     ! get communicator that contains both components
-    CALL yac_fget_comps_comm((/'comp_A', 'comp_B'/), 2, pair_comm)
+    CALL yac_fget_comps_comm((/comp_A, comp_B/), 2, pair_comm)
 
     ! check the pair_comm
     CALL check_pair_comm(pair_comm, 'A')
@@ -242,9 +246,9 @@ CONTAINS
         YAC_TIME_UNIT_SECOND, multi_field_id)
     END IF
     CALL yac_fenable_field_frac_mask( &
-      "comp_A", "grid_A", "A_to_B_src", frac_mask_fallback_value)
+      comp_A, "grid_A", "A_to_B_src", frac_mask_fallback_value)
     CALL yac_fenable_field_frac_mask( &
-      "comp_A", "grid_A", "A_to_B_multi", frac_mask_fallback_value_multi)
+      comp_A, "grid_A", "A_to_B_multi", frac_mask_fallback_value_multi)
     CALL yac_fdef_field( &
       'dummy_field', comp_id, (/cell_point_id/), 1, collection_size, "1", &
       YAC_TIME_UNIT_SECOND, dummy_field_id)
@@ -252,7 +256,7 @@ CONTAINS
     ! generate coupling
     CALL yac_fenddef()
 
-    CALL test(yac_fget_field_frac_mask_fallback_value("comp_A", "grid_A", "A_to_B_multi") == frac_mask_fallback_value_multi)
+    CALL test(yac_fget_field_frac_mask_fallback_value(comp_A, "grid_A", "A_to_B_multi") == frac_mask_fallback_value_multi)
 
     ! move data from comp_A to comp_B
     cell_data = (/3.0, 4.0/)
@@ -372,11 +376,11 @@ CONTAINS
       default_instance_id, '2000-01-01T00:00:00', '2000-01-01T00:00:12')
 
     ! define local component
-    CALL yac_fdef_comp(default_instance_id, 'comp_B', comp_id)
+    CALL yac_fdef_comp(default_instance_id, comp_B, comp_id)
 
     ! get communicator that contains both components
     CALL yac_fget_comps_comm( &
-      default_instance_id, (/'comp_A', 'comp_B'/), 2, pair_comm)
+      default_instance_id, (/comp_A, comp_B/), 2, pair_comm)
 
     ! check the pair_comm
     CALL check_pair_comm(pair_comm, 'B')
@@ -421,14 +425,14 @@ CONTAINS
     ! define couplings
     CALL yac_fdef_couple( &
       default_instance_id, &
-      "comp_A", "grid_A", "A_to_B_src", &
-      "comp_B", "grid_B", "A_to_B_tgt", &
+      comp_A, "grid_A", "A_to_B_src", &
+      comp_B, "grid_B", "A_to_B_tgt", &
       "PT01.000S", YAC_TIME_UNIT_ISO_FORMAT, YAC_REDUCTION_TIME_NONE, &
       interp_stack_nnn)
     CALL yac_fdef_couple( &
       default_instance_id, &
-      "comp_A", "grid_A", "A_to_B_multi", &
-      "comp_B", "grid_B", "A_to_B_multi", &
+      comp_A, "grid_A", "A_to_B_multi", &
+      comp_B, "grid_B", "A_to_B_multi", &
       "PT01.000S", YAC_TIME_UNIT_ISO_FORMAT, YAC_REDUCTION_TIME_NONE, &
       interp_stack_fixed)
     CALL yac_ffree_interp_stack_config(interp_stack_nnn)
@@ -437,7 +441,7 @@ CONTAINS
     ! generate coupling
     CALL yac_fenddef(default_instance_id)
 
-    CALL test(yac_fget_field_frac_mask_fallback_value(default_instance_id, "comp_A", "grid_A", "A_to_B_multi") == frac_mask_fallback_value)
+    CALL test(yac_fget_field_frac_mask_fallback_value(default_instance_id, comp_A, "grid_A", "A_to_B_multi") == frac_mask_fallback_value)
 
     ! move data from comp_A to comp_B
     recv_field_B = DUMMY_VALUE
@@ -496,7 +500,7 @@ CONTAINS
         internal_instance_id, '2000-01-01T00:00:00', '2000-01-01T00:00:12')
 
       ! define internal component
-      CALL yac_fdef_comp(internal_instance_id, 'comp_B', internal_comp_id)
+      CALL yac_fdef_comp(internal_instance_id, comp_B, internal_comp_id)
 
       !   define local grid
       !
@@ -523,7 +527,7 @@ CONTAINS
         'B_to_C', internal_comp_id, (/point_id_B/), 1, &
         collection_size, "1", YAC_TIME_UNIT_SECOND, field_id_src)
       CALL yac_fenable_field_frac_mask( &
-        internal_instance_id, "comp_B", "grid_B", "B_to_C", &
+        internal_instance_id, comp_B, "grid_B", "B_to_C", &
         frac_mask_fallback_value)
       CALL yac_fdef_field( &
         'B_to_C', internal_comp_id, (/point_id_C/), 1, collection_size, &
@@ -537,8 +541,8 @@ CONTAINS
       ! define couplings
       CALL yac_fdef_couple( &
         internal_instance_id, &
-        "comp_B", "grid_B", "B_to_C", &
-        "comp_B", "grid_C", "B_to_C", &
+        comp_B, "grid_B", "B_to_C", &
+        comp_B, "grid_C", "B_to_C", &
         "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, interp_stack_nnn, &
         scale_factor=scale_factor, scale_summand=scale_summand)
       CALL yac_ffree_interp_stack_config(interp_stack_nnn)
