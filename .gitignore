@@ -25,8 +25,8 @@ Makefile.in
 !/examples/toy_slurm_batch.sh
 /examples/mesh_compA_convex.txt
 /examples/mesh_compA_exact.txt
-/python/examples/**/run.sh
 /python/setup.py
+/python/tests/*.sh
 /src/config.h
 /src/pkgconfig/yac.pc
 /src/stamp-h1
