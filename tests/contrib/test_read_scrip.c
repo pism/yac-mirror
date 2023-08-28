@@ -53,27 +53,24 @@
 #include "grid2vtk.h"
 #include "io_utils.h"
 
+// #define HAVE_OASIS_FILES
+// #define WRITE_VTK_GRID_FILE
+#define DUMMY_GRID_NAME ("dummy_grid")
+
+#ifndef HAVE_OASIS_FILES
 static void write_dummy_grid_file(
   char * grid_name, char * grid_filename, char * mask_filename);
+#endif
 
 int main(void) {
 
-// #define HAVE_OASIS_FILES
 #ifdef HAVE_OASIS_FILES
   char * grid_filename = "../examples/OASIS-grid/grids.nc";
   char * mask_filename = "../examples/OASIS-grid/masks_no_atm.nc";
-  // char * gridname = "bggd";
-  // char * gridname = "icoh";
-  // char * gridname = "icos";
-  // char * gridname = "nogt";
-  char * gridname = "sse7";
-  // char * gridname = "torc";
-  // char * gridname = "ssea";
 #else
   char * grid_filename = "test_read_scrip_grids.nc";
   char * mask_filename = "test_read_scrip_masks.nc";
-  char * gridname = "dummy_grid";
-  write_dummy_grid_file(gridname, grid_filename, mask_filename);
+  write_dummy_grid_file(DUMMY_GRID_NAME, grid_filename, mask_filename);
 #endif
 
   int valid_mask_value = 0;
@@ -81,16 +78,57 @@ int main(void) {
   if (!yac_file_exists(grid_filename)) return EXIT_FAILURE;
   if (!yac_file_exists(mask_filename)) return EXIT_FAILURE;
 
-  struct yac_basic_grid_data scrip_grid =
-    yac_read_scrip_basic_grid_data(
-      grid_filename, mask_filename, gridname, valid_mask_value);
+  { // read unstructured grid
+#ifdef HAVE_OASIS_FILES
+    // char * gridname = "bggd";
+    // char * gridname = "icoh";
+    // char * gridname = "icos";
+    // char * gridname = "nogt";
+    char * gridname = "sse7";
+    // char * gridname = "torc";
+    // char * gridname = "ssea";
+#else
+    char * gridname = DUMMY_GRID_NAME;
+#endif
 
-// #define WRITE_VTK_GRID_FILE
+    struct yac_basic_grid * scrip_grid =
+      yac_read_scrip_basic_grid(
+        grid_filename, mask_filename, gridname, valid_mask_value, gridname,
+        0, NULL, NULL, NULL, NULL);
+
 #ifdef WRITE_VTK_GRID_FILE
-   yac_write_basic_grid_data_to_file(&scrip_grid, gridname);
+    yac_write_basic_grid_to_file(scrip_grid, gridname);
 #endif // WRITE_VTK_GRID_FILE
 
-  yac_basic_grid_data_free(scrip_grid);
+    yac_basic_grid_delete(scrip_grid);
+  }
+
+  { // read lon/lat grid
+#ifdef HAVE_OASIS_FILES
+    // char * gridname = "bggd";
+    // char * gridname = "icoh";
+    // char * gridname = "icos";
+    // char * gridname = "nogt";
+    // char * gridname = "sse7";
+    char * gridname = "torc";
+    // char * gridname = "ssea";
+#else
+    char * gridname = DUMMY_GRID_NAME;
+#endif
+
+    struct yac_basic_grid * scrip_grid =
+      yac_read_scrip_basic_grid(
+        grid_filename, mask_filename, gridname, valid_mask_value, gridname,
+        1, NULL, NULL, NULL, NULL);
+
+#ifdef WRITE_VTK_GRID_FILE
+    char vtk_gridname[64];
+    yac_write_basic_grid_to_file(
+      scrip_grid, strcat(strcpy(vtk_gridname, gridname), "_ll"));
+#endif // WRITE_VTK_GRID_FILE
+
+    yac_basic_grid_delete(scrip_grid);
+  }
 
 #ifndef HAVE_OASIS_FILES
   unlink(grid_filename);
@@ -100,6 +138,7 @@ int main(void) {
   return TEST_EXIT_CODE;
 }
 
+#ifndef HAVE_OASIS_FILES
 static void write_dummy_grid_file(
   char * grid_name, char * grid_filename, char * mask_filename) {
 
@@ -281,3 +320,4 @@ static void write_dummy_grid_file(
     HANDLE_ERROR(nc_close(ncid));
   }
 }
+#endif // HAVE_OASIS_FILES

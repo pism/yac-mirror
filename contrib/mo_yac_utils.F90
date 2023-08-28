@@ -455,7 +455,9 @@ module mo_yac_utils
   interface
 
     function yac_read_scrip_basic_grid_c( &
-      grid_filename, mask_filename, grid_name, valid_mask_value, name) &
+      grid_filename, mask_filename, grid_name, valid_mask_value, name, &
+      use_ll_edges, cell_coord_idx, duplicated_cell_idx, &
+      orig_cell_global_id, nbr_duplicated_cells) &
       bind ( c, name='yac_read_scrip_basic_grid' )
 
       use, intrinsic :: iso_c_binding
@@ -465,6 +467,12 @@ module mo_yac_utils
       character(kind=c_char)     :: grid_name(*)
       integer(kind=c_int), value :: valid_mask_value
       character(kind=c_char)     :: name(*)
+      integer(kind=c_int), value :: use_ll_edges
+
+      integer(kind=c_size_t)     :: cell_coord_idx
+      type(c_ptr)                :: duplicated_cell_idx ! size_t **
+      type(c_ptr)                :: orig_cell_global_id ! yac_int **
+      integer(kind=c_size_t)     :: nbr_duplicated_cells
 
       type(c_ptr) :: yac_read_scrip_basic_grid_c ! struct yac_basic_grid *
     end function yac_read_scrip_basic_grid_c

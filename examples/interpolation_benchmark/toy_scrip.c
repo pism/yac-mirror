@@ -277,7 +277,7 @@ int main (int argc, char *argv[]) {
     grid_filename, mask_filename, comp_name, valid_mask_value,
     &num_vertices, &num_cells, &num_vertices_per_cell,
     &x_vertices, &y_vertices, &x_cell, &y_cell, &cell_to_vertex,
-    &cell_core_mask);
+    &cell_core_mask, NULL, NULL, NULL);
 
   // register local grid
   int grid_id;
