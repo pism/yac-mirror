@@ -664,12 +664,13 @@ static void interpret_grid_arg(
         "invalid %s grid configuration "
         "(gauss grid has invalid number of cells)", str)
       break;
-    case SCRIP:
+    case SCRIP: {
       char * arg_copy = strdup(arg);
       grid_config->config.scrip.grid_filename = strtok(arg_copy, ",");
       grid_config->config.scrip.mask_filename = strtok(NULL, ",");
       grid_config->config.scrip.grid_name = strtok(NULL, ",");
       break;
+    }
   }
 }
 
