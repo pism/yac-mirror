@@ -1,6 +1,36 @@
 /**
  * \page version_info Condensed release information
 
+\section version_302 Version 3.0.2 (Aug 2023)
+
+- various fixes
+- new interfaces for
+  - getting default instance id (\ref yac_cget_default_instance_id)
+  - \ref phase_def_comp_predef "defining a component" before the
+    collective \ref phase_def_comp (\ref yac_cpredef_comp)
+  - for checking status of an asynchronous exchange operation (\ref yac_ctest)
+- adds support for \ref frac_mask_desc (includes various new interfaces)
+- improved code structure in \ref interpolation.c
+- adds plausibility check for vertex coordinates provided by the user
+- replaces usage of MPF in crossproduct computation with kahan summation
+  (required for CPUs that do not support long double with more than 64 bit)
+- Extends options for the \ref phase_def_couple
+  - Fortran/Python:
+    - additional optional arguments
+  - C:
+    - \ref routines_ext_couple_config "routines" for the definition of
+      an extended coupling configuration
+    - new \ref yac_cdef_couple_custom interface that has an additional
+      argument for the extended coupling configuration
+- adds support for scaling fractors and summand (can be used for unit
+  conversions in the interpolation)
+  - can be configured either through the \ref yaml_file the
+    \ref phase_def_couple "user interface"
+- adds support for scrip-formated grid files to tool weights2vtk
+- adds support for \ref phase_def_mask_named_desc "named masks"
+- adds various workarounds for current NVHPC compiler
+- adds Python tool weight visualisation
+
 \section version_301 Version 3.0.1 (Jun 2023)
 
 - various fixes

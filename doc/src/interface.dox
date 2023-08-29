@@ -958,6 +958,7 @@
       \endcode
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
+      \anchor phase_def_comp_predef
       In some use-cases it might be difficult to provide all component names
       at once for the collective component definition. In this case it possible
       to "pre-define" components. The component ids for these "pre-defined"
