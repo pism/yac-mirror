@@ -910,11 +910,12 @@ static void get_interp_fields_from_coupling_field(
 
   } else {
 
-    uint64_t counts[2] = {0, 0};
+    uint64_t zero_counts[2] = {0,0};
+    uint64_t counts[2];
 
     yac_mpi_call(
       MPI_Allreduce(
-        MPI_IN_PLACE, counts, 2,
+        zero_counts, counts, 2,
         MPI_UINT64_T, MPI_MAX, comm), comm);
 
     num_fields_ = (size_t)(counts[0]);
@@ -1206,9 +1207,11 @@ void yac_instance_setup(struct yac_instance * instance) {
     instance->comp_config,
     "ERROR(yac_instance_setup): no components have been defined");
 
-  // if not all precesses have synced the definitions in this function -> sync again
+  // if not all precesses have synced the definitions in this function
+  // -> sync again
   yac_mpi_call(
-    MPI_Allreduce(MPI_IN_PLACE, &requires_def_sync, 1, MPI_INT, MPI_MIN, instance->comm),
+    MPI_Allreduce(
+      MPI_IN_PLACE, &requires_def_sync, 1, MPI_INT, MPI_MIN, instance->comm),
       instance->comm);
   if(requires_def_sync == 0)
     yac_couple_config_sync(instance->couple_config, instance->comm);
