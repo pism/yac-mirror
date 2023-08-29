@@ -37,7 +37,6 @@ install-exec-local:
 
 mostlyclean-local:
 	-rm -f yac.c
-	-rm -f tests/*.py
 
 clean-local:
 	-rm -rf tests/seq_noise
