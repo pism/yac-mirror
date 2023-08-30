@@ -183,6 +183,22 @@ static inline double get_angle (double a_lon, double b_lon) {
 }
 
 /**
+ * computes the angle between two longitude coordinates (in deg) \n
+ * takes into account that longitude have a period of 360
+ * @param[in] a_lon
+ * @param[in] b_lon
+ * @return angle between both coordinates (in rad)
+ */
+static inline double get_angle_deg (double a_lon, double b_lon) {
+   double diff = a_lon - b_lon;
+#if defined(CDO)
+   return diff - lround(diff / 360.0) * (360.0);
+#else
+   return diff - round(diff / 360.0) * (360.0);
+#endif
+}
+
+/**
  * computes the intersection points of two edges
  * @param[in]  edge_type_a type of edge a
  * @param[in]  a           first point of edge a

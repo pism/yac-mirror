@@ -1263,6 +1263,23 @@ int main (void) {
       yac_basic_grid_data_free(unstruct_grid);
    }
 
+   { // test periodic coordinates
+
+      size_t num_vertices = 9;
+      size_t num_cells = 4;
+      double coord_x[9] = {-1,0,1, 719,720,721, -1,0,1};
+      double coord_y[9] = { 0,0,0, 1,1,1,        2,2,2};
+      int num_vertices_per_cell[4] = {4,4,4,4};
+      int cell_to_vertex[16] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7};
+
+      struct yac_basic_grid_data unstruct_grid =
+        yac_generate_basic_grid_data_unstruct_ll_deg(
+          num_vertices, num_cells, num_vertices_per_cell,
+          coord_x, coord_y, cell_to_vertex);
+
+      yac_basic_grid_data_free(unstruct_grid);
+   }
+
    { // test triangulation of cells
 
       check_cell_triangulation((double[]){0,1,0}, (double[]){0,0,1}, 3);
