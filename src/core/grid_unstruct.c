@@ -239,7 +239,7 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_ll_(
       fabs(y_vertices[grid_data.edge_to_vertex[i][0]] -
            y_vertices[grid_data.edge_to_vertex[i][1]]) < angle_tol;
     YAC_ASSERT_F(
-      is_lon_edge ^ is_lat_edge,
+      is_lon_edge || is_lat_edge,
       "ERROR(yac_generate_basic_grid_data_unstruct_ll): "
       "edge is neither lon nor lat ((%lf,%lf),(%lf,%lf))",
       x_vertices[grid_data.edge_to_vertex[i][0]],
