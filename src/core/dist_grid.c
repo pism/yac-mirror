@@ -1684,12 +1684,15 @@ static yac_size_t_2_pointer generate_edge_to_cell(
         size_t curr_edge = curr_cell_to_edge[j];
         size_t * curr_edge_to_cell = edge_to_cell[curr_edge];
         curr_edge_to_cell += *curr_edge_to_cell != SIZE_MAX;
-        YAC_ASSERT(
+        YAC_ASSERT_F(
           *curr_edge_to_cell == SIZE_MAX,
           "ERROR(generate_edge_to_cell): "
           "more than two cells point to a single edge "
-          "(does the grid contain degenrated cells (less than 3 corners); "
-          "these can be masked out using the core mask)")
+          "(does the grid contain degenrated cells (less than 3 corners) "
+          "or duplicated cells; "
+          "these can be masked out using the core mask)\n"
+          "(num_cells: %zu cell_idx: %zu: num_cell_edge %zu)",
+          num_cells, i, curr_num_edges)
         *curr_edge_to_cell = i;
       }
     }
