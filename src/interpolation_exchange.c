@@ -257,40 +257,44 @@ void yac_interpolation_exchange_execute_get(
   // if we have to do an exchange
   if (exchange->redist != NULL) {
 
-    // if we are target, the active state should be impossible
-    YAC_ASSERT_F(
-      exchange->state != EXCHANGE_ACTIVE,
-      "ERROR(%s): state of exchange \"%s\" is inconsistent",
-      routine_name, exchange->name);
+    // if we are source but not target
+    if (exchange->is_source && !exchange->is_target) {
 
-    void const ** send_data;
-
-    // if we have to send data
-    if (exchange->is_source) {
-
-      // ensure that we have the buffered send data
+      // ensure that the associated put is already active
       YAC_ASSERT_F(
-        exchange->state == EXCHANGE_WAIT,
-        "ERROR(%s): send buffer has not yet been set for \"%s\" exchange",
+        exchange->state == EXCHANGE_ACTIVE,
+        "ERROR(%s): put for exchange \"%s\" is missing",
         routine_name, exchange->name);
-
-      send_data = exchange->temp_send_buffer;
 
     } else {
 
-      // ensure that the exchange is in idle state
+      // if we are target, the active state should be impossible
       YAC_ASSERT_F(
-        exchange->state == EXCHANGE_IDLE,
-        "ERROR(%s): the \"%s\" is not in idle state",
+        (!exchange->is_target) ||
+        (exchange->state != EXCHANGE_ACTIVE),
+        "ERROR(%s): state of exchange \"%s\" is inconsistent",
         routine_name, exchange->name);
 
-      send_data = (void const **)(exchange->dummy_buffer);
-    }
+      // if we are source, we should be in waiting state
+      YAC_ASSERT_F(
+        (!exchange->is_source) ||
+        (exchange->state = EXCHANGE_WAIT),
+        "ERROR(%s): send buffer has not yet been set for \"%s\" exchange",
+        routine_name, exchange->name);
 
-    // do the actual exchange
-    xt_redist_s_exchange(
-      exchange->redist, exchange->count, send_data, (void **)recv_data);
-    exchange->state = EXCHANGE_IDLE;
+      void const ** send_data;
+
+      // if we have to send data
+      send_data =
+        (exchange->is_source)?
+          exchange->temp_send_buffer:
+          (void const **)(exchange->dummy_buffer);
+
+      // do the actual exchange
+      xt_redist_s_exchange(
+        exchange->redist, exchange->count, send_data, (void **)recv_data);
+      exchange->state = EXCHANGE_IDLE;
+    }
   }
 }
 
