@@ -55,7 +55,8 @@
 #include "yaxt.h"
 
 static void check_exchange(
-  struct yac_interpolation_exchange * exchange, int is_source, int is_target);
+  struct yac_interpolation_exchange * exchange,
+  int is_source, int is_target, int optional_put_get);
 
 int main(void) {
 
@@ -120,8 +121,13 @@ int main(void) {
   xt_idxlist_delete(tgt_idxlist);
   xt_idxlist_delete(src_idxlist);
 
-  check_exchange(exchange, is_source, is_target);
-  check_exchange(exchange_copy, is_source, is_target);
+  for (int optional_put_get = 0; optional_put_get < 2; ++optional_put_get) {
+    check_exchange(exchange, is_source, is_target, optional_put_get);
+    check_exchange(exchange_copy, is_source, is_target, optional_put_get);
+  }
+
+  yac_interpolation_exchange_delete(exchange, "main cleanup");
+  yac_interpolation_exchange_delete(exchange_copy, "main cleanup");
 
   xt_finalize();
   MPI_Finalize();
@@ -130,7 +136,8 @@ int main(void) {
 }
 
 static void check_exchange(
-  struct yac_interpolation_exchange * exchange, int is_source, int is_target) {
+  struct yac_interpolation_exchange * exchange,
+  int is_source, int is_target, int optional_put_get) {
 
   int comm_rank;
   yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
@@ -161,34 +168,32 @@ static void check_exchange(
       PUT_ERR("ERROR in yac_interpolation_exchange_execute");
 
   // simple put/get exchange
-  if (is_source)
+  if (!optional_put_get || is_source)
     yac_interpolation_exchange_execute_put(
       exchange, &send_data, "check_exchange");
-  if (is_target) {
-    recv_data_[0] = -1.0, recv_data_[1] = -1.0;
+  recv_data_[0] = -1.0, recv_data_[1] = -1.0;
+  if (!optional_put_get || is_target)
     yac_interpolation_exchange_execute_get(
       exchange, &recv_data, "check_exchange");
-    if ((recv_data_[0] != 0.0) || (recv_data_[1] != 1.0))
-      PUT_ERR("ERROR in yac_interpolation_exchange_execute_get");
-  }
+  if (is_target && ((recv_data_[0] != 0.0) || (recv_data_[1] != 1.0)))
+    PUT_ERR("ERROR in yac_interpolation_exchange_execute_get");
+
   if (is_source) yac_interpolation_exchange_wait(exchange, "check_exchange");
 
   // simple put/get exchange with testing for completion
-  if (is_source) {
+  if (!optional_put_get || is_source) {
     yac_interpolation_exchange_execute_put(
       exchange, &send_data, "check_exchange");
     if (!is_target)
       // this should return at some point
       while (!yac_interpolation_exchange_test(exchange, "check_exchange"));
   }
-  if (is_target) {
-    recv_data_[0] = -1.0, recv_data_[1] = -1.0;
+  recv_data_[0] = -1.0, recv_data_[1] = -1.0;
+  if (!optional_put_get || is_target)
     yac_interpolation_exchange_execute_get(
       exchange, &recv_data, "check_exchange");
-    if ((recv_data_[0] != 0.0) || (recv_data_[1] != 1.0))
-      PUT_ERR("ERROR in yac_interpolation_exchange_execute_get");
-  }
-  if (is_source) yac_interpolation_exchange_wait(exchange, "check_exchange");
-
-  yac_interpolation_exchange_delete(exchange, "check_exchange");
+  if (is_target && ((recv_data_[0] != 0.0) || (recv_data_[1] != 1.0)))
+    PUT_ERR("ERROR in yac_interpolation_exchange_execute_get");
+  if (!optional_put_get || is_source)
+    yac_interpolation_exchange_wait(exchange, "check_exchange");
 }
