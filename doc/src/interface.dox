@@ -997,9 +997,9 @@
       For each grid the geographical information about the elements (or cells)
       needs to be provided. The geographical positions of the vertices have
       to be provided in a simple list, x_vertices(n) and y_vertices(n) contain
-      the longitude and latitude of vertex n. For each cell information has to
-      be provied about the connectivity, i.e. which vertices have to be taken
-      to form a particular cell.
+      the longitude and latitude of vertex n in radian. For each cell
+      information has to be provied about the connectivity, i.e. which vertices
+      have to be taken to form a particular cell.
 
       For an unstructed grid this connectivity has to be provided explicitly.
       Other grid types are also supported.
@@ -1081,9 +1081,9 @@
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
       \anchor phase_def_point_desc
       If data do not represent values of the complete cell, it is possible to
-      define sets of points. Here we specify points at some location inside of
-      a cell (location can be \ref YAC_LOCATION_CELL, \ref YAC_LOCATION_CORNER,
-      or \ref YAC_LOCATION_EDGE).
+      define sets of points. Here we specify points at some location (in radian)
+      inside of a cell (location can be \ref YAC_LOCATION_CELL,
+      \ref YAC_LOCATION_CORNER, or \ref YAC_LOCATION_EDGE).
 
       The definition of the points depends on the associeated grid type.
       For an unstructured grid points at the center of each cell may be defined
