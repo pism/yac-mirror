@@ -96,6 +96,13 @@ void
 symprefix(restore_default_abort_handler)(void);
 
 /**
+ * Set custom abort handler.
+ * @param[in] custom_abort custom abort handler
+ */
+void
+symprefix(set_abort_handler)(symprefix(abort_func) custom_abort);
+
+/**
  * communicator object to use by default
  */
 extern MPI_Comm symprefix(default_comm);
