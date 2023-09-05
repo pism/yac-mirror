@@ -82,6 +82,11 @@ symprefix(abort_default)(MPI_Comm comm, const char *msg, const char *source, int
   abort();
 }
 
+void symprefix(abort_message)(const char *msg, const char *source, int line)
+{
+  symprefix(abort)(symprefix(default_comm), msg, source, line);
+}
+
 symprefix(abort_func) symprefix(abort) = symprefix(abort_default);
 
 void

@@ -76,9 +76,18 @@ typedef void (*symprefix(abort_func))(MPI_Comm comm, const char *msg,
                                       const char *source, int line)
   __attribute__((noreturn));
 /**
- * Unless modified, this function pointer will reference PPM_abort_default.
+ * Unless modified, this function pointer will reference yac_abort_default.
  */
 extern symprefix(abort_func) symprefix(abort);
+
+/**
+ * Call the symprefix(abort) function (providing the default communicator for
+ * the comm argument).
+ * @param[in] msg    message to be printed before abort
+ * @param[in] source name of source file
+ * @param[in] line   source code line
+ */
+void symprefix(abort_message)(char const *msg, const char *source, int line);
 
 /**
  * Restore default abort handler.

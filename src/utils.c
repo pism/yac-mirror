@@ -51,18 +51,6 @@
 
 #include "utils.h"
 
-void yac_internal_abort_message(
-  const char * text, const char * file, int line) {
-
-  fprintf(stderr, "%s \n", text); 
-  fprintf(stderr, "Aborting in file %s, line %i ...\n", file, line );
-  exit(EXIT_FAILURE);
-}
-
-void yac_abort_message ( char * text, char * file, int line ) {
-  yac_internal_abort_message ( text, file, line );
-}
-
 int yac_file_exists(const char * filename) {
   struct stat buffer;
   return !stat(filename,&buffer);

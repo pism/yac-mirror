@@ -76,23 +76,11 @@ typedef double const (* const const_coordinate_pointer)[3] ;
     } \
   }
 
-/**
- * prints a short error message and info from where it was called
- * followed by an exit.
- */
-void yac_internal_abort_message ( const char * text, const char * file, int line );
-
 int yac_file_exists(const char * filename);
 
 /** \example test_abort_c.c
  * This contains an example of how to use yac_abort_message.
  */
-
-/**
- * prints a short error message and info from where it was called
- * followed by an exit.
- */
-void yac_abort_message ( char * text, char * file, int line );
 
 /** \example test_quicksort.c
  * This contains an example of how to use quicksort_index.
