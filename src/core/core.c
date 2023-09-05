@@ -73,12 +73,11 @@ symprefix(set_default_comm)(MPI_Comm comm)
 void
 symprefix(abort_default)(MPI_Comm comm, const char *msg, const char *source, int line)
 {
-  int flag = 0;
   fprintf(stderr, "Fatal error in %s, line %d: %s\n", source, line, msg);
 #if defined (__xlC__) && defined (_AIX)
 #pragma omp critical
 #endif
-  if (MPI_Initialized(&flag) == MPI_SUCCESS && flag)
+  if (SymPrefix(mpi_calls_are_allowed)())
     MPI_Abort(comm, 1);
   abort();
 }

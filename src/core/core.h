@@ -116,6 +116,14 @@ symprefix(set_default_comm)(MPI_Comm comm);
 #define die(msg) \
   symprefix(abort)(symprefix(default_comm), (msg), __FILE__, __LINE__)
 
+static inline int
+SymPrefix(mpi_calls_are_allowed)(void)
+{
+  int init_flag = 0, finished_flag = 0;
+  return MPI_Initialized(&init_flag) == MPI_SUCCESS && init_flag
+    && MPI_Finalized(&finished_flag) == MPI_SUCCESS && !finished_flag;
+}
+
 #endif
 /*
  * Local Variables:
