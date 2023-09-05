@@ -47,7 +47,7 @@
 #include "core/symprefix.h"
 
 FILE *
-SymPrefix(xfopen)(const char *path, const char *mode,
+symPrefix(xfopen)(const char *path, const char *mode,
                   const char *source, int line)
 {
   FILE *fp;
@@ -57,17 +57,17 @@ SymPrefix(xfopen)(const char *path, const char *mode,
     char * error_buffer =
       xmalloc(strlen(format_string) + strlen(err_string) + strlen(path));
     sprintf(error_buffer, "xfopen: %s (path: \"%s\")", err_string, path);
-    SymPrefix(abort)(SymPrefix(default_comm), error_buffer, source, line);
+    symPrefix(abort)(symPrefix(default_comm), error_buffer, source, line);
     free(error_buffer);
   }
   return fp;
 }
 
 void
-SymPrefix(xfclose)(FILE *fp, const char *source, int line)
+symPrefix(xfclose)(FILE *fp, const char *source, int line)
 {
   if (fclose(fp) != 0)
-    SymPrefix(abort)(SymPrefix(default_comm), strerror(errno), source, line);
+    symPrefix(abort)(symPrefix(default_comm), strerror(errno), source, line);
 }
 /*
  * Local Variables:

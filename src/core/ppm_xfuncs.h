@@ -51,30 +51,30 @@
 #include "core/symprefix.h"
 
 void *
-SymPrefix(xcalloc)(size_t nmemb, size_t size, const char *source, int line);
+symPrefix(xcalloc)(size_t nmemb, size_t size, const char *source, int line);
 
 void *
-SymPrefix(xmalloc)(size_t size, const char *source, int line);
+symPrefix(xmalloc)(size_t size, const char *source, int line);
 
 void *
-SymPrefix(xrealloc)(void *ptr, size_t size, const char *source, int line);
+symPrefix(xrealloc)(void *ptr, size_t size, const char *source, int line);
 
 #define xcalloc(nmemb,size)                                     \
-  SymPrefix(xcalloc)((nmemb), (size), __FILE__, __LINE__)
-#define xmalloc(size) SymPrefix(xmalloc)((size), __FILE__, __LINE__)
+  symPrefix(xcalloc)((nmemb), (size), __FILE__, __LINE__)
+#define xmalloc(size) symPrefix(xmalloc)((size), __FILE__, __LINE__)
 #define xrealloc(ptr,size)                                      \
-  SymPrefix(xrealloc)((ptr), (size), __FILE__, __LINE__)
+  symPrefix(xrealloc)((ptr), (size), __FILE__, __LINE__)
 
 FILE *
-SymPrefix(xfopen)(const char *path, const char *mode,
+symPrefix(xfopen)(const char *path, const char *mode,
                   const char *source, int line);
 
-#define xfopen(path, mode) SymPrefix(xfopen)(path, mode, __FILE__, __LINE__)
+#define xfopen(path, mode) symPrefix(xfopen)(path, mode, __FILE__, __LINE__)
 
 void
-SymPrefix(xfclose)(FILE *fp, const char *source, int line);
+symPrefix(xfclose)(FILE *fp, const char *source, int line);
 
-#define xfclose(fp) SymPrefix(xfclose)(fp, __FILE__, __LINE__)
+#define xfclose(fp) symPrefix(xfclose)(fp, __FILE__, __LINE__)
 
 #endif
 /*

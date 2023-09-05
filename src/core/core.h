@@ -72,24 +72,24 @@ typedef Xt_int yac_int;
 /**
  * functions used as error handler must conform to this interface
  */
-typedef void (*SymPrefix(abort_func))(MPI_Comm comm, const char *msg,
+typedef void (*symprefix(abort_func))(MPI_Comm comm, const char *msg,
                                       const char *source, int line)
   __attribute__((noreturn));
 /**
  * Unless modified, this function pointer will reference PPM_abort_default.
  */
-extern SymPrefix(abort_func) SymPrefix(abort);
+extern symprefix(abort_func) symprefix(abort);
 
 /**
  * Restore default abort handler.
  */
 void
-SymPrefix(restore_default_abort_handler)(void);
+symprefix(restore_default_abort_handler)(void);
 
 /**
  * communicator object to use by default
  */
-extern MPI_Comm SymPrefix(default_comm);
+extern MPI_Comm symprefix(default_comm);
 
 /**
  * This function
@@ -103,7 +103,7 @@ extern MPI_Comm SymPrefix(default_comm);
  * @param line line number of caller
  */
 extern void
-SymPrefix(abort_default)(MPI_Comm comm, const char *msg,
+symprefix(abort_default)(MPI_Comm comm, const char *msg,
                          const char *source, int line)
   __attribute__((noreturn));
 
@@ -111,10 +111,10 @@ SymPrefix(abort_default)(MPI_Comm comm, const char *msg,
  * change default communicator object
  */
 extern void
-SymPrefix(set_default_comm)(MPI_Comm comm);
+symprefix(set_default_comm)(MPI_Comm comm);
 
 #define die(msg) \
-  SymPrefix(abort)(SymPrefix(default_comm), (msg), __FILE__, __LINE__)
+  symprefix(abort)(symprefix(default_comm), (msg), __FILE__, __LINE__)
 
 #endif
 /*

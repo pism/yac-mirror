@@ -51,10 +51,10 @@
   if (p || !(SIZE)) \
     ; \
   else \
-    SymPrefix(abort)(SymPrefix(default_comm), strerror(errno), source, line);
+    symPrefix(abort)(symPrefix(default_comm), strerror(errno), source, line);
 
 void *
-SymPrefix(xcalloc)(size_t nmemb, size_t size, const char *source, int line)
+symPrefix(xcalloc)(size_t nmemb, size_t size, const char *source, int line)
 {
   void *p = calloc(nmemb, size);
   TEST_POINTER(nmemb && size)
@@ -63,7 +63,7 @@ SymPrefix(xcalloc)(size_t nmemb, size_t size, const char *source, int line)
 
 
 void *
-SymPrefix(xmalloc)(size_t size, const char *source, int line)
+symPrefix(xmalloc)(size_t size, const char *source, int line)
 {
   void *p = malloc(size);
   TEST_POINTER(size)
@@ -72,7 +72,7 @@ SymPrefix(xmalloc)(size_t size, const char *source, int line)
 
 
 void *
-SymPrefix(xrealloc)(void *ptr, size_t size, const char *source, int line)
+symPrefix(xrealloc)(void *ptr, size_t size, const char *source, int line)
 {
   void *p = realloc(ptr, size);
   TEST_POINTER(size)

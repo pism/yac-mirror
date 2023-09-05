@@ -62,16 +62,16 @@
 #include "core.h"
 #include "symprefix.h"
 
-MPI_Comm SymPrefix(default_comm) = MPI_COMM_WORLD;
+MPI_Comm symprefix(default_comm) = MPI_COMM_WORLD;
 
 void
-SymPrefix(set_default_comm)(MPI_Comm comm)
+symprefix(set_default_comm)(MPI_Comm comm)
 {
-  SymPrefix(default_comm) = comm;
+  symprefix(default_comm) = comm;
 }
 
 void
-SymPrefix(abort_default)(MPI_Comm comm, const char *msg, const char *source, int line)
+symprefix(abort_default)(MPI_Comm comm, const char *msg, const char *source, int line)
 {
   int flag = 0;
   fprintf(stderr, "Fatal error in %s, line %d: %s\n", source, line, msg);
@@ -83,12 +83,12 @@ SymPrefix(abort_default)(MPI_Comm comm, const char *msg, const char *source, int
   abort();
 }
 
-SymPrefix(abort_func) SymPrefix(abort) = SymPrefix(abort_default);
+symprefix(abort_func) symprefix(abort) = symprefix(abort_default);
 
 void
-SymPrefix(restore_default_abort_handler)(void)
+symprefix(restore_default_abort_handler)(void)
 {
-  SymPrefix(abort) = SymPrefix(abort_default);
+  symprefix(abort) = symprefix(abort_default);
 }
 
 /*
