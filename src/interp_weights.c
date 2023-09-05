@@ -3897,7 +3897,7 @@ static void create_weight_file(
   UNUSED(num_links_per_src_field);
   UNUSED(src_locations);
   UNUSED(tgt_location);
-  YAC_ABORT("ERROR(create_weight_file): NETCDF not available")
+  die("ERROR(create_weight_file): NETCDF not available");
 
 #else
 
@@ -4470,8 +4470,8 @@ void yac_interp_weights_write_to_file(
   UNUSED(filename);
   UNUSED(io_proc_step);
 
-  YAC_ABORT(
-    "ERROR(yac_interp_weights_write_to_file): YAC_NETCDF_ENABLED not defined")
+  die(
+    "ERROR(yac_interp_weights_write_to_file): YAC_NETCDF_ENABLED not defined");
 
 #else
 

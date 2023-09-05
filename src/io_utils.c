@@ -96,9 +96,7 @@ void yac_nc_open(const char * path, int omode, int * ncidp) {
   UNUSED(path);
   UNUSED(omode);
   UNUSED(ncidp);
-  yac_internal_abort_message(
-    "ERROR(yac_nc_open): YAC was compiled without support for NETCDF",
-    __FILE__, __LINE__);
+  die("ERROR(yac_nc_open): YAC was compiled without support for NETCDF");
 #endif
 }
 
@@ -114,9 +112,7 @@ void yac_nc_create(const char * path, int cmode, int * ncidp) {
   UNUSED(path);
   UNUSED(cmode);
   UNUSED(ncidp);
-  yac_internal_abort_message(
-    "ERROR(yac_nc_create): YAC was compiled without support for NETCDF",
-    __FILE__, __LINE__);
+  die("ERROR(yac_nc_create): YAC was compiled without support for NETCDF");
 #endif
 }
 
@@ -137,9 +133,7 @@ void yac_nc_inq_varid(int ncid, char const * name, int * varidp) {
   UNUSED(ncid);
   UNUSED(name);
   UNUSED(varidp);
-  yac_internal_abort_message(
-    "ERROR(yac_nc_inq_varid): YAC was compiled without support for NETCDF",
-    __FILE__, __LINE__);
+  die("ERROR(yac_nc_inq_varid): YAC was compiled without support for NETCDF");
 #endif
 }
 

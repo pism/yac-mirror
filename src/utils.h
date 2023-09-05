@@ -61,7 +61,7 @@ typedef double(*coordinate_pointer)[3];
 typedef double const (* const const_coordinate_pointer)[3] ;
 
 #define YAC_ASSERT(exp, msg) \
-  {if(!((exp))) yac_internal_abort_message(((msg)), __FILE__, __LINE__);}
+  {if(!((exp))) die(((msg)));}
 
 #define YAC_ASSERT_F(exp, format, ...) \
   { \
@@ -70,11 +70,9 @@ typedef double const (* const const_coordinate_pointer)[3] ;
       int ret = snprintf( \
         msg_buffer, sizeof(msg_buffer), ((format)), __VA_ARGS__); \
       if ((ret >= 0) && ((size_t)ret < sizeof(msg_buffer))) \
-        yac_internal_abort_message(((msg_buffer)), __FILE__, __LINE__); \
+        die(((msg_buffer))); \
       else \
-        yac_internal_abort_message( \
-          "an error occured, but error message could not be generated", \
-          __FILE__, __LINE__); \
+        die("an error occured, but error message could not be generated"); \
     } \
   }
 
@@ -89,9 +87,6 @@ int yac_file_exists(const char * filename);
 /** \example test_abort_c.c
  * This contains an example of how to use yac_abort_message.
  */
-
-#define YAC_ABORT(msg) \
-  {yac_abort_message(((msg)), __FILE__, __LINE__);}
 
 /**
  * prints a short error message and info from where it was called

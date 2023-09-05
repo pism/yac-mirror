@@ -142,7 +142,7 @@ static void read_weight_file(
   UNUSED(links);
   UNUSED(num_links);
 
-  YAC_ABORT("ERROR(read_weight_file): YAC_NETCDF_ENABLED not defined")
+  die("ERROR(read_weight_file): YAC_NETCDF_ENABLED not defined");
 #else
 
   int num_io_procs, io_idx;
