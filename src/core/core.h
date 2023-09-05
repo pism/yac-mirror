@@ -75,13 +75,20 @@ typedef Xt_int yac_int;
 typedef void (*symprefix(abort_func))(MPI_Comm comm, const char *msg,
                                       const char *source, int line)
   __attribute__((noreturn));
-/**
- * Unless modified, this function pointer will reference symprefix(abort_default).
- */
-extern symprefix(abort_func) symprefix(abort);
 
 /**
- * Call the symprefix(abort) function (providing the default communicator for
+ * Calls the currently set abort handler (\ref abort_default "symprefix(abort_default)" by default)
+ * @param[in] comm   MPI communicator used to call MPI_Abort
+ * @param[in] msg    message text to print
+ * @param[in] source string describing source file name
+ * @param[in] line   line number of caller
+ */
+void symprefix(abort)(MPI_Comm comm, const char *msg,
+                      const char *source, int line)
+  __attribute__((noreturn));
+
+/**
+ * Call the \ref abort "symprefix(abort)" function (providing the default communicator for
  * the comm argument).
  * @param msg    message text to print
  * @param source string describing source file name

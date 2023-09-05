@@ -62,17 +62,13 @@
 #include "core.h"
 #include "symprefix.h"
 
-MPI_Comm symprefix(default_comm) = MPI_COMM_WORLD;
+static MPI_Comm symprefix(default_comm) = MPI_COMM_WORLD;
 
 void
 symprefix(set_default_comm)(MPI_Comm comm)
 {
   symprefix(default_comm) = comm;
 }
-
-static void
-symprefix(abort_default)(MPI_Comm comm, const char *msg, const char *source, int line)
-__attribute__((noreturn));
 
 static void
 symprefix(abort_default)(MPI_Comm comm, const char *msg, const char *source, int line)
@@ -86,32 +82,39 @@ symprefix(abort_default)(MPI_Comm comm, const char *msg, const char *source, int
   abort();
 }
 
-symprefix(abort_func) symprefix(abort) = symprefix(abort_default);
+static symprefix(abort_func) symprefix(abort_) =
+  (symprefix(abort_func))symprefix(abort_default);
+
+void
+symprefix(abort)(MPI_Comm comm, const char *msg, const char *source, int line) {
+  symprefix(abort_)(comm, msg, source, line);
+}
+
 
 void symprefix(abort_message)(const char *msg, const char *source, int line)
 {
-  symprefix(abort)(symprefix(default_comm), msg, source, line);
+  symprefix(abort_)(symprefix(default_comm), msg, source, line);
 }
 
 void
 symprefix(restore_default_abort_handler)(void)
 {
-  symprefix(abort) = symprefix(abort_default);
+  symprefix(abort_) = (symprefix(abort_func))symprefix(abort_default);
 }
 
 void
 symprefix(set_abort_handler)(symprefix(abort_func) custom_abort) {
-  symprefix(abort) = custom_abort;
+  symprefix(abort_) = custom_abort;
 }
 
 symprefix(abort_func)
 symprefix(get_abort_handler)(void) {
-  return symprefix(abort);
+  return symprefix(abort_);
 }
 
 symprefix(abort_func)
 symprefix(get_default_abort_handler)(void) {
-  return symprefix(abort_default);
+  return (symprefix(abort_func))symprefix(abort_default);
 }
 
 /*

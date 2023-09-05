@@ -2116,9 +2116,15 @@ void yac_redirstdout ( const char *filestem,
                        int npes );
 
 /**
- * Unless modified, this function pointer will reference \ref abort_default "yac_abort_default".
+ * Calls the currently set abort handler (\ref abort_default "yac_abort_default" by default)
+ * @param[in] comm   MPI communicator used to call MPI_Abort
+ * @param[in] msg    message text to print
+ * @param[in] source string describing source file name
+ * @param[in] line   line number of caller
  */
-extern yac_abort_func yac_abort;
+void yac_abort(MPI_Comm comm, const char *msg,
+               const char *source, int line)
+  __attribute__((noreturn));
 
 /**
  * Call the \ref yac_abort function (providing the default communicator for
