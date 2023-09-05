@@ -594,6 +594,8 @@ test_version.$(OBJEXT): $(utest_FCDEPS)
 test_abort_x_LDADD = $(FCLDADD)
 test_abort_x_SOURCES = test_abort.F90
 
+test_abort_c_x_SOURCES = test_abort_c.c  tests.c test_common.c test_common.h
+
 test_dynamic_config_c_x_SOURCES = test_dynamic_config_c.c tests.c test_common.c test_common.h
 
 test_dynamic_config_x_LDADD = $(FCLDADD)

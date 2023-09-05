@@ -2085,6 +2085,17 @@ int yac_cget_field_role_instance ( int yac_instance_id, const char* comp_name,
            auxiliary routines
    -------------------------------------------------------------------------------- */
 
+#ifndef __GNUC__
+#  define  __attribute__(x)  /*NOTHING*/
+#endif
+
+/**
+ * functions used as error handler must conform to this interface
+ */
+typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
+                               const char *source, int line)
+  __attribute__((noreturn));
+
 /**
  * redirect stderr and stdout into files with names depending on the process ID
  *
@@ -2103,6 +2114,37 @@ int yac_cget_field_role_instance ( int yac_instance_id, const char* comp_name,
 void yac_redirstdout ( const char *filestem,
                        int parallel, int my_pe,
                        int npes );
+
+/**
+ * Unless modified, this function pointer will reference \ref abort_default "yac_abort_default".
+ */
+extern yac_abort_func yac_abort;
+
+/**
+ * Call the \ref yac_abort function (providing the default communicator for
+ * the comm argument).
+ * @param msg    message text to print
+ * @param source string describing source file name
+ * @param line   line number of caller
+ */
+void yac_abort_message(char const *msg, const char *source, int line);
+
+/**
+ * Restores default abort handler
+ */
+void yac_restore_default_abort_handler(void);
+
+/**
+ * Sets custom abort handler
+ * @param[in] custom_abort custom abort handler
+ */
+void yac_set_abort_handler(yac_abort_func custom_abort);
+
+/**
+ * Sets default MPI communicator (MPI_COMM_WORLD by default)
+ * @param[in] comm default MPI communicator
+ */
+void yac_set_default_comm(MPI_Comm comm);
 
 /* -------------------------------------------------------------------------------- */
 
