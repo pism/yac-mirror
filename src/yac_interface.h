@@ -2143,6 +2143,9 @@ void yac_restore_default_abort_handler(void);
 /**
  * Sets custom abort handler
  * @param[in] custom_abort custom abort handler
+ * @remark This abort handler should call MPI_Abort if possible. Once this
+ *         handler was called, the internal state of YAC is undefined and no
+ *         YAC functions should be called anymore.
  */
 void yac_set_abort_handler(yac_abort_func custom_abort);
 
