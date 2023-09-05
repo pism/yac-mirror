@@ -70,7 +70,11 @@ symprefix(set_default_comm)(MPI_Comm comm)
   symprefix(default_comm) = comm;
 }
 
-void
+static void
+symprefix(abort_default)(MPI_Comm comm, const char *msg, const char *source, int line)
+__attribute__((noreturn));
+
+static void
 symprefix(abort_default)(MPI_Comm comm, const char *msg, const char *source, int line)
 {
   fprintf(stderr, "Fatal error in %s, line %d: %s\n", source, line, msg);
@@ -98,6 +102,16 @@ symprefix(restore_default_abort_handler)(void)
 void
 symprefix(set_abort_handler)(symprefix(abort_func) custom_abort) {
   symprefix(abort) = custom_abort;
+}
+
+symprefix(abort_func)
+symprefix(get_abort_handler)(void) {
+  return symprefix(abort);
+}
+
+symprefix(abort_func)
+symprefix(get_default_abort_handler)(void) {
+  return symprefix(abort_default);
 }
 
 /*

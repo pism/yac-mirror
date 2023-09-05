@@ -2141,6 +2141,18 @@ void yac_restore_default_abort_handler(void);
 void yac_set_abort_handler(yac_abort_func custom_abort);
 
 /**
+ * Gets abort handler
+ * @return currently set abort handler
+ */
+yac_abort_func yac_get_abort_handler(void);
+
+/**
+ * Gets default abort handler
+ * @return default abort handler
+ */
+yac_abort_func yac_get_default_abort_handler(void);
+
+/**
  * Sets default MPI communicator (MPI_COMM_WORLD by default)
  * @param[in] comm default MPI communicator
  */

@@ -670,6 +670,8 @@
         <li> \ref yac_abort
         <li> \ref yac_restore_default_abort_handler
         <li> \ref yac_set_abort_handler
+        <li> \ref yac_get_abort_handler
+        <li> \ref yac_get_default_abort_handler
         <li> \ref yac_set_default_comm
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">

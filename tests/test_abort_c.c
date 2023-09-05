@@ -62,8 +62,15 @@ int main (void) {
 
   yac_mpi_call(MPI_Comm_dup(MPI_COMM_WORLD, &ref_comm_world), MPI_COMM_WORLD);
 
+  if (yac_get_abort_handler() !=
+      yac_get_default_abort_handler())
+    PUT_ERR("error in yac_get_abort_handler/yac_get_default_abort_handler");
+
   yac_set_default_comm(ref_comm_world);
   yac_set_abort_handler((yac_abort_func)custom_error_handler);
+
+  if (yac_get_abort_handler() != custom_error_handler)
+    PUT_ERR("error in yac_get_abort_handler");
 
   yac_abort_message(ref_msg, ref_source, ref_line);
   if (custom_error_handler_call_count != 1)
@@ -74,6 +81,11 @@ int main (void) {
     PUT_ERR("error in yac_abort_message");
 
   yac_set_default_comm(MPI_COMM_WORLD);
+
+  if (yac_get_abort_handler() !=
+      yac_get_default_abort_handler())
+    PUT_ERR("error in yac_get_abort_handler/yac_get_default_abort_handler");
+
   yac_mpi_call(MPI_Comm_free(&ref_comm_world), MPI_COMM_WORLD);
 
   yac_restore_default_abort_handler();

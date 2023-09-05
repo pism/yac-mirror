@@ -103,25 +103,21 @@ void
 symprefix(set_abort_handler)(symprefix(abort_func) custom_abort);
 
 /**
+ * Get abort handler.
+ * @return currently set abort handler
+ */
+symprefix(abort_func) symprefix(get_abort_handler)(void);
+
+/**
+ * Get default abort handler.
+ * @return currently set abort handler
+ */
+symprefix(abort_func) symprefix(get_default_abort_handler)(void);
+
+/**
  * communicator object to use by default
  */
 extern MPI_Comm symprefix(default_comm);
-
-/**
- * This function
- * prints the message argument and file and line of the error
- * to standard error, and
- * calls either MPI_Abort or abort depending on wether
- * MPI is initialized.
- * @param comm   MPI communcator object to use on call to MPI_Abort
- * @param msg    message text to print
- * @param source string describing source file name
- * @param line   line number of caller
- */
-extern void
-symprefix(abort_default)(MPI_Comm comm, const char *msg,
-                         const char *source, int line)
-  __attribute__((noreturn));
 
 /**
  * change default communicator object
