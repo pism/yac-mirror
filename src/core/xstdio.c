@@ -57,7 +57,7 @@ symprefix(xfopen)(const char *path, const char *mode,
     char * error_buffer =
       xmalloc(strlen(format_string) + strlen(err_string) + strlen(path));
     sprintf(error_buffer, "xfopen: %s (path: \"%s\")", err_string, path);
-    symprefix(abort)(symprefix(default_comm), error_buffer, source, line);
+    symprefix(abort_message)(error_buffer, source, line);
     free(error_buffer);
   }
   return fp;
@@ -67,7 +67,7 @@ void
 symprefix(xfclose)(FILE *fp, const char *source, int line)
 {
   if (fclose(fp) != 0)
-    symprefix(abort)(symprefix(default_comm), strerror(errno), source, line);
+    symprefix(abort_message)(strerror(errno), source, line);
 }
 /*
  * Local Variables:

@@ -122,18 +122,13 @@ symprefix(abort_func) symprefix(get_abort_handler)(void);
 symprefix(abort_func) symprefix(get_default_abort_handler)(void);
 
 /**
- * communicator object to use by default
- */
-extern MPI_Comm symprefix(default_comm);
-
-/**
  * change default communicator object
  */
 extern void
 symprefix(set_default_comm)(MPI_Comm comm);
 
 #define die(msg) \
-  symprefix(abort)(symprefix(default_comm), (msg), __FILE__, __LINE__)
+  symprefix(abort_message)((msg), __FILE__, __LINE__)
 
 static inline int
 SymPrefix(mpi_calls_are_allowed)(void)

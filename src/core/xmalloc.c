@@ -51,7 +51,7 @@
   if (p || !(SIZE)) \
     ; \
   else \
-    symprefix(abort)(symprefix(default_comm), strerror(errno), source, line);
+    symprefix(abort_message)(strerror(errno), source, line);
 
 void *
 symprefix(xcalloc)(size_t nmemb, size_t size, const char *source, int line)
