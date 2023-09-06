@@ -9,16 +9,21 @@ import numpy as np
 from grid_utils import get_grid
 
 
-def plot_weights(ax, weightsfile, src_grid, tgt_grid,
-                 src_idx=None, tgt_idx=None, quiver_kwargs={}):
+def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
+                 label_src_grid=None, label_tgt_grid=None,
+                 src_idx=None, tgt_idx=None, zoom=1, quiver_kwargs={}):
     weights = Dataset(weightsfile, "r")
-    if weights.version != "yac weight file 1.0":
-        print("WARNING: You are using an incompatible weight file version\n" +
-              weights.version + " != yac weight file 1.0")
+    if 'version' in weights.__dict__:
+        if weights.version != "yac weight file 1.0":
+            print("WARNING: You are using an incompatible weight file version\n" +
+                  weights.version + " != yac weight file 1.0")
     src_points = np.empty([2, 0])
     num_src_fields = weights.num_src_fields if "num_src_fields" in weights.variables else 1
     for src_field in range(num_src_fields):
-        locstr = bytes(np.array(weights["src_locations"][src_field, :])).decode().rstrip("\0")
+        if "src_locations" in weights.variables:
+            locstr = bytes(np.array(weights["src_locations"][src_field, :])).decode().rstrip("\0")
+        else:
+            locstr = "CELL"
         if locstr == "CELL":
             src_points = np.hstack([src_points, np.stack([src_grid.clon,
                                                           src_grid.clat])])
@@ -30,7 +35,10 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
                                                           src_grid.vlat])])
         else:
             raise f"Unknown location string {locstr}"
-    locstr = bytes(np.array(weights["dst_location"])).decode().rstrip("\0")
+    if "dst_locations" in weights.variables:
+        locstr = bytes(np.array(weights["dst_location"])).decode().rstrip("\0")
+    else:
+        locstr = "CELL"
     if locstr == "CELL":
         tgt_points = np.stack([tgt_grid.clon, tgt_grid.clat])
     elif locstr == "CORNER":
@@ -43,15 +51,40 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
     yac_weights_format_address_offset = 1
     src_adr = np.asarray(weights["src_address"])-yac_weights_format_address_offset-src_grid.idx_offset
     tgt_adr = np.asarray(weights["dst_address"])-yac_weights_format_address_offset-tgt_grid.idx_offset
-    extent = ax.get_extent(crs=ccrs.PlateCarree())
-    mask = ((src_points[0, src_adr] >= extent[0]) * (src_points[0, src_adr] <= extent[1]) *
-            (src_points[1, src_adr] >= extent[2]) * (src_points[1, src_adr] <= extent[3])) + \
-           ((tgt_points[0, tgt_adr] >= extent[0]) * (tgt_points[0, tgt_adr] <= extent[1]) *
-            (tgt_points[1, tgt_adr] >= extent[2]) * (tgt_points[1, tgt_adr] <= extent[3]))
+
+    # Remove redundant links as in SCRIP bilinear and bicubic weights
+    mask = (src_adr >= 0)
+
+    # Restrain plot for targeted cells
     if src_idx is not None:
         mask *= (src_adr == (src_idx-src_grid.idx_offset))
     if tgt_idx is not None:
         mask *= (tgt_adr == (tgt_idx-tgt_grid.idx_offset))
+
+    if src_idx is not None or tgt_idx is not None:
+        src_res = src_adr[mask]
+        tgt_res = tgt_adr[mask]
+        e = np.array([min(np.min(src_points[0, src_res]),np.min(tgt_points[0, tgt_res])),
+                      max(np.max(src_points[0, src_res]),np.max(tgt_points[0, tgt_res])),
+                      min(np.min(src_points[1, src_res]),np.min(tgt_points[1, tgt_res])),
+                      max(np.max(src_points[1, src_res]),np.max(tgt_points[1, tgt_res]))])
+        c = np.array([0.5*(e[0]+e[1]), 0.5*(e[0]+e[1]),
+                      0.5*(e[2]+e[3]), 0.5*(e[2]+e[3])])
+        extent = (e-c)*1.15*zoom + c
+        ax.set_extent(extent, crs=ccrs.PlateCarree())
+    else:
+        extent = ax.get_extent(crs=ccrs.PlateCarree())
+
+    # Plot grids
+    src_grid.plot(ax, label=label_src_grid, plot_kwargs={"color": "green"})
+    tgt_grid.plot(ax, label=label_tgt_grid, plot_kwargs={"color": "blue"})
+
+    # Finalize restriction for arrays
+    mask *= (((src_points[0, src_adr] >= extent[0]) * (src_points[0, src_adr] <= extent[1]) *
+              (src_points[1, src_adr] >= extent[2]) * (src_points[1, src_adr] <= extent[3])) + \
+              ((tgt_points[0, tgt_adr] >= extent[0]) * (tgt_points[0, tgt_adr] <= extent[1]) *
+               (tgt_points[1, tgt_adr] >= extent[2]) * (tgt_points[1, tgt_adr] <= extent[3])))
+
     src_adr = src_adr[mask]
     tgt_adr = tgt_adr[mask]
 
@@ -77,13 +110,55 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
     # add label if restricted to one cell:
     if src_idx is not None:
         ax.set_title(f"Interpolation for source index {src_idx}\nSum of weights: {sum(c):.8f}")
-        for x, y, t in zip(tgt_points[0, tgt_adr], tgt_points[1, tgt_adr], c):
-            ax.text(x, y, f"{t:.3}", transform=ccrs.PlateCarree())
+        for x, y, t in zip(0.5*(tgt_points[0, tgt_adr]+src_points[0, src_idx]),
+                           0.5*(tgt_points[1, tgt_adr]+src_points[1, src_idx]), c):
+            ax.text(x, y, f"{t:.3}",
+                    horizontalalignment='center', verticalalignment='center',
+                    transform=ccrs.PlateCarree())
     if tgt_idx is not None:
         ax.set_title(f"Interpolation for target index {tgt_idx}\nSum of weights: {sum(c):.8f}")
-        for x, y, t in zip(src_points[0, src_adr], src_points[1, src_adr], c):
-            ax.text(x, y, f"{t:.3}", transform=ccrs.PlateCarree())
+        for x, y, t in zip(0.5*(src_points[0, src_adr]+tgt_points[0, tgt_idx]),
+                           0.5*(src_points[1, src_adr]+tgt_points[1, tgt_idx]), c):
+            ax.text(x, y, f"{t:.3}",
+                    horizontalalignment='center', verticalalignment='center',
+                    transform=ccrs.PlateCarree())
+    # add pop ups if restricted to one cell:
+    if src_idx is not None or tgt_idx is not None:
+        wlines = ax.plot([src_points[0,src_adr],tgt_points[0,tgt_adr]],
+                         [src_points[1,src_adr],tgt_points[1,tgt_adr]],
+                         color='white',alpha=0.,
+                         transform=ccrs.PlateCarree())
+        wcenter = np.vstack([0.5*(src_points[0, src_adr]+tgt_points[0, tgt_adr]),
+                             0.5*(src_points[1, src_adr]+tgt_points[1, tgt_adr])])
+        wlabel = np.vstack([src_adr,tgt_adr,c.data])
+        annotation = ax.annotate(text='',xy=(0,0),xytext=(15,15),
+                                 textcoords='offset points',
+                                 bbox={'boxstyle': 'round', 'fc': 'w'},
+                                 arrowprops={'arrowstyle': '->'},
+                                 transform=ccrs.PlateCarree())
+        annotation.set_visible('False')
+        def motion_hover(event):
+            annotation_visible = annotation.get_visible()
+            if event.inaxes == ax:
+                is_on = False
+                for idx, wl in enumerate(wlines):
+                    if wl.contains(event)[0]:
+                        is_on = True
+                        break
+                if is_on:
+                    annotation.xy = (wcenter[0,idx],wcenter[1,idx])
+                    text_label='src: {} tgt: {}\nweight: {:.3f}'.format(int(wlabel[0,idx]),
+                                                                        int(wlabel[1,idx]),
+                                                                        wlabel[2,idx])
+                    annotation.set_text(text_label)
+                    annotation.set_visible(True)
+                    fig.canvas.draw_idle()
+                else:
+                    if annotation_visible:
+                        annotation.set_visible(False)
+                        fig.canvas.draw_idle()
 
+        fig.canvas.mpl_connect('motion_notify_event',motion_hover)
 
 def cell_extent(grid, idx, zoom=4):
     print(f"cell {idx}: ", grid.clon[idx-grid.idx_offset],
@@ -97,12 +172,17 @@ def cell_extent(grid, idx, zoom=4):
 
 
 def main(source_grid, target_grid, weights_file, center=None,
-         source_idx=None, target_idx=None, zoom=2,
-         label_src_grid=None, label_tgt_grid=None):
+         source_idx=None, target_idx=None, zoom=1,
+         label_src_grid=None, label_tgt_grid=None,
+         continents_res="LR"):
     src_grid = get_grid(source_grid)
     if target_grid is not None:
         tgt_grid = get_grid(target_grid)
+    else:
+        tgt_grid = None
     fig = plt.figure(figsize=[10, 10])
+    if center is None:
+        center = [0, 0]
     if source_idx is not None:
         center = [src_grid.clon[source_idx-src_grid.idx_offset],
                   src_grid.clat[source_idx-src_grid.idx_offset]]
@@ -113,30 +193,41 @@ def main(source_grid, target_grid, weights_file, center=None,
     proj = ccrs.Orthographic(*center)
     ax = fig.add_subplot(1, 1, 1, projection=proj)
 
-    if source_idx is not None:
-        extent = cell_extent(src_grid, source_idx, zoom)
-        ax.set_extent(extent, crs=ccrs.PlateCarree())
-    elif target_idx is not None:
-        extent = cell_extent(tgt_grid, target_idx, zoom)
-        ax.set_extent(extent, crs=ccrs.PlateCarree())
-    else:
-        ax.set_extent([-1000000*zoom, 1000000*zoom, -1000000*zoom, 1000000*zoom], crs=proj)
+    if weights_file is None:
+        if source_idx is not None:
+            extent = cell_extent(src_grid, source_idx, zoom)
+            ax.set_extent(extent, crs=ccrs.PlateCarree())
+        elif target_idx is not None:
+            extent = cell_extent(tgt_grid, target_idx, zoom)
+            ax.set_extent(extent, crs=ccrs.PlateCarree())
+    if source_idx is None and target_idx is None:
+        ax.set_extent([center[0]-1000000*zoom, center[0]+1000000*zoom,
+                       center[1]-1000000*zoom, center[1]+1000000*zoom], crs=proj)
 
     # Put a background image on for nice sea rendering.
 #    ax.stock_img()
     ax.set_facecolor("#9ddbff")
-    feature = cfeature.NaturalEarthFeature(name='land', category='physical',
-                                           scale='10m',
-                                           edgecolor='#000000', facecolor='#cbe7be')
-    ax.add_feature(feature, zorder=-999)
+    if continents_res != "NO":
+        if continents_res == "LR":
+            scale = '50m'
+        elif continents_res == "HR":
+            scale = '10m'
+        feature = cfeature.NaturalEarthFeature(name='land',
+                                               category='physical',
+                                               scale=scale,
+                                               edgecolor='#000000',
+                                               facecolor='#cbe7be')
+        ax.add_feature(feature, zorder=-999)
 
-    src_grid.plot(ax, label=label_src_grid, plot_kwargs={"color": "green"})
-    if target_grid is not None:
-        tgt_grid.plot(ax, label=label_tgt_grid, plot_kwargs={"color": "blue"})
-
-    if target_grid is not None and weights_file is not None:
-        plot_weights(ax, weights_file, src_grid, tgt_grid,
-                     source_idx, target_idx, quiver_kwargs={})
+    if weights_file is None:
+        src_grid.plot(ax, label=label_src_grid, plot_kwargs={"color": "green"})
+        if target_grid is not None:
+            tgt_grid.plot(ax, label=label_tgt_grid, plot_kwargs={"color": "blue"})
+    else:
+        if target_grid is not None:
+            plot_weights(fig, ax, weights_file, src_grid, tgt_grid,
+                         label_src_grid, label_tgt_grid,
+                         source_idx, target_idx, zoom, quiver_kwargs={})
     plt.show()
 
 
@@ -164,12 +255,12 @@ if __name__ == '__main__':
     parser.add_argument("weights_file", type=str, help="YAC weights file", nargs='?',
                         default=None)
     parser.add_argument("--center", "-c", type=float, nargs=2, help="center of the orthografic projection",
-                        default=(0, 0), metavar=("LON", "LON"))
+                        default=(0, 0), metavar=("LON", "LAT"))
     parser.add_argument("--source_idx", "-s", type=int,
                         help="index of source cell to focus")
     parser.add_argument("--target_idx", "-t", type=int,
                         help="index of target cell to focus")
-    parser.add_argument("--zoom", "-z", type=float, default=2,
+    parser.add_argument("--zoom", "-z", type=float, default=1,
                         help="zoom around the cell")
     parser.add_argument("--label_src_grid", type=str, default=None,
                         choices=("vertex", "edge", "cell"),
@@ -177,5 +268,8 @@ if __name__ == '__main__':
     parser.add_argument("--label_tgt_grid", type=str, default=None,
                         choices=("vertex", "edge", "cell"),
                         help="Add labels at the source grid")
+    parser.add_argument("--continents_res", type=str, default="LR",
+                        choices=("LR", "HR", "NO"),
+                        help="Toggle and select resolution of continents")
     args = parser.parse_args()
     main(**args.__dict__)

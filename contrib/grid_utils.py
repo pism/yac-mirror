@@ -57,11 +57,16 @@ class GridBase:
         ax.plot(x[:, mask], y[:, mask], transform=self.transform,
                 **plot_kwargs)
 
+        text_kwargs = {}
+        if "color" in plot_kwargs:
+            text_kwargs["color"] = plot_kwargs["color"]
+
         def add_label_in_extent(x, y, txt):
             mask = ((x >= extent[0]) * (x <= extent[1]) *
                     (y >= extent[2]) * (y <= extent[3]))
             for xx, yy, tt in zip(x[mask], y[mask], txt[mask]):
-                ax.text(xx, yy, tt, ha="center", va="center", transform=ccrs.PlateCarree())
+                ax.text(xx, yy, tt, ha="center", va="center", transform=ccrs.PlateCarree(),
+                **text_kwargs)
 
         if label == "cell":
             add_label_in_extent(self.clon, self.clat,
@@ -286,6 +291,45 @@ class FesomGrid(GridBase):
         self.adjacent_cell_of_edge = np.fromfile(path / "edge_tri.out", sep=" ", dtype=int).reshape(-1, 2).T - 1
 
 
+class ScripGrid(GridBase):
+    def __init__(self, string):
+        super().__init__()
+        path = string[6:].split(':')[0]
+        grid = string[6:].split(':')[1]
+        with Dataset(path, "r") as dataset:
+            x_size = dataset.dimensions["x_"+grid].size
+            y_size = dataset.dimensions["y_"+grid].size
+            self.no_cells = x_size * y_size
+            self.no_crn = dataset.dimensions["crn_"+grid].size
+            rclon = dataset[grid+".lon"][:].data
+            rclat = dataset[grid+".lat"][:].data
+            rvlon = dataset[grid+".clo"][:].data
+            rvlat = dataset[grid+".cla"][:].data
+            clon = []
+            clat = []
+            vlon = []
+            vlat = []
+            for j in range(y_size):
+                for i in range(x_size):
+                    clon.append(rclon[j,i])
+                    clat.append(rclat[j,i])
+                    for k in range(self.no_crn):
+                        vlon.append(rvlon[k,j,i])
+                        vlat.append(rvlat[k,j,i])
+        self.clon = np.array(clon)
+        self.clat = np.array(clat)
+        self.vlon = np.array(vlon)
+        self.vlat = np.array(vlat)
+
+        self.vertex_of_cell = np.arange(self.no_cells*self.no_crn).reshape(-1,self.no_crn).T
+        edges = np.hstack([self.vertex_of_cell[(i, (i+1) % self.no_crn), :] for i in range(self.no_crn)])
+        edges = np.sort(edges, axis=0)
+        self.edge_vertices = np.unique(edges, axis=1)
+        self.elon = 0.5*np.sum(self.vlon[self.edge_vertices], axis=0)
+        self.elat = 0.5*np.sum(self.vlat[self.edge_vertices], axis=0)
+        self.idx_offset = 0
+
+
 def get_grid(grid):
     if grid.lower().startswith("icon:"):
         return ICONGrid(grid)
@@ -297,6 +341,8 @@ def get_grid(grid):
         return FesomGrid(grid)
     if grid.lower().startswith("dual:"):
         return DualGrid(grid)
+    if grid.lower().startswith("scrip:"):
+        return ScripGrid(grid)
     else:
         raise Exception(f"cannot parse grid description: {grid}")
 
