@@ -81,9 +81,13 @@ toy_icon_runoff_toy_icon_runoff_atm_x_LDADD = $(top_builddir)/contrib/libgridio.
 toy_icon_runoff_toy_icon_runoff_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 
 toy_multi_toy_multi_cube_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_multi_toy_multi_cube_x_SOURCES = toy_multi/toy_multi_cube.c toy_multi/toy_multi_common.c toy_multi/toy_multi_common.h
 toy_multi_toy_multi_reg2d_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_multi_toy_multi_reg2d_x_SOURCES = toy_multi/toy_multi_reg2d.c toy_multi/toy_multi_common.c toy_multi/toy_multi_common.h
 toy_multi_toy_multi_unstruct_2_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_multi_toy_multi_unstruct_2_x_SOURCES = toy_multi/toy_multi_unstruct_2.c toy_multi/toy_multi_common.c toy_multi/toy_multi_common.h
 toy_multi_toy_multi_unstruct_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_multi_toy_multi_unstruct_x_SOURCES = toy_multi/toy_multi_unstruct.c toy_multi/toy_multi_common.c toy_multi/toy_multi_common.h
 
 interpolation_benchmark_toy_scrip_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 

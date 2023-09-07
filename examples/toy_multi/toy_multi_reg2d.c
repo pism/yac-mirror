@@ -49,43 +49,17 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <unistd.h>
-#include <math.h>
-#include "utils.h"
-#include "fields.h"
 #include "yac_interface.h"
 #include "geometry.h"
 #include "vtk_output.h"
 #include "generate_reg2d.h"
 #include "test_function.h"
 
-/* ------------------------------------------------- */
-
-/* For simplicity we define the same 8 fields that are in the configuration file */
-
-const char * fieldName[] = {"reg2d_conserv_field_out",
-                            "unstruct_conserv_field_out",
-                            "unstruct_2_conserv_field_out",
-                            "cube_conserv_field_out",
-                            "reg2d_avg_field_out",
-                            "unstruct_avg_field_out",
-                            "unstruct_2_avg_field_out",
-                            "cube_avg_field_out",
-                            "reg2d_hcsbb_field_out",
-                            "unstruct_hcsbb_field_out",
-                            "unstruct_2_hcsbb_field_out",
-                            "cube_hcsbb_field_out",
-                            "reg2d_2nd_conserv_field_out",
-                            "unstruct_2nd_conserv_field_out",
-                            "unstruct_2_2nd_conserv_field_out",
-                            "cube_2nd_conserv_field_out",
-                            "reg2d_rbf_field_out",
-                            "unstruct_rbf_field_out",
-                            "unstruct_2_rbf_field_out",
-                            "cube_rbf_field_out"};
+#include "toy_multi_common.h"
 
 // redefine YAC assert macros
 #undef YAC_ASSERT
-#define STR_USAGE "Usage: %s -c configFilename -x num_cells_x -y num_cells_y\n"
+#define STR_USAGE "Usage: %s -x num_cells_x -y num_cells_y\n"
 #define YAC_ASSERT(exp, msg) \
   { \
     if(!((exp))) { \
@@ -95,77 +69,53 @@ const char * fieldName[] = {"reg2d_conserv_field_out",
   }
 
 static void parse_arguments(
-  int argc, char ** argv,
-  char const ** configFilename, size_t * num_cells_x, size_t * num_cells_y);
+  int argc, char ** argv, size_t * num_cells_x, size_t * num_cells_y);
 
 int main (int argc, char *argv[]) {
+
+  double tic;
 
   // Initialisation of MPI
 
   MPI_Init (0, NULL);
 
-  /* The initialisation phase includes the reading of the configuration file */
-#ifdef VERBOSE
-  printf (". main: calling yac_cinit\n");
-#endif
-
-  double tic, toc, time;
-
   MPI_Barrier(MPI_COMM_WORLD);
-
   tic=MPI_Wtime();
 
-  char const * configFilename = "toy_multi.yaml"; // default configuration file
   size_t num_cells_x = 256; // default horizontal resolution
   size_t num_cells_y = 128; // default vertical resolution
-  parse_arguments(argc, argv, &configFilename, &num_cells_x, &num_cells_y);
+  parse_arguments(argc, argv, &num_cells_x, &num_cells_y);
   yac_cinit ();
-  yac_cread_config_yaml(configFilename);
-
-  /* The usual component definition, here for two sequential components on the same process */
-
-#ifdef VERBOSE
-  printf (". main: calling yac_cdef_comp\n");
-#endif
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+  yac_cdef_datetime("2008-03-09T16:05:07", "2008-03-10T16:05:07");
 
   int comp_id;
   char * comp_name = "ECHAM";
 
-  yac_cdef_comp ( comp_name, &comp_id );
-#ifdef VERBOSE
-  printf ( ". main: defined %s with local comp ID %i \n", "ECHAM", comp_id );
-#endif
+  yac_cdef_comp(comp_name, &comp_id);
 
-  MPI_Comm local_comm;
+  MPI_Comm comp_comm;
 
-  yac_cget_comp_comm(comp_id, &local_comm);
+  yac_cget_comp_comm(comp_id, &comp_comm);
 
-  int rank, size;
-  MPI_Comm_rank(local_comm,&rank);
-  MPI_Comm_size(local_comm,&size);
-  MPI_Comm_free(&local_comm);
-
-
-  int nbr_fields;
-  int cell_point_id, corner_point_id;
-
-  int field_ids[20];
-  int grid_id;
-
-  /* Grid definition for the second component (ECHAM) */
+  int rank, comp_rank, comp_size;
+  MPI_Comm_rank(MPI_COMM_WORLD,&rank);
+  MPI_Comm_rank(comp_comm,&comp_rank);
+  MPI_Comm_size(comp_comm,&comp_size);
+  MPI_Comm_free(&comp_comm);
 
   int total_nbr_cells[2] = {num_cells_x, num_cells_y};
   int num_procs[2];
 
-  generate_reg2d_decomp(total_nbr_cells, size, num_procs);
+  generate_reg2d_decomp(total_nbr_cells, comp_size, num_procs);
 
   int block_pos[2];
   int block_size[2];
   int nbr_cells[2];
   int cyclic[2];
   int nbr_points[2];
-  block_pos[0] = rank%num_procs[0];
-  block_pos[1] = rank/num_procs[0];
+  block_pos[0] = comp_rank%num_procs[0];
+  block_pos[1] = comp_rank/num_procs[0];
   block_size[0] = (num_cells_x + num_procs[0] - 1)/num_procs[0];
   block_size[1] = (num_cells_y + num_procs[1] - 1)/num_procs[1];
   nbr_cells[0] = MIN(block_size[0], num_cells_x - block_size[0] * block_pos[0]);
@@ -192,7 +142,7 @@ int main (int argc, char *argv[]) {
   nbr_points[1] = nbr_cells[1] + 1;
 
   double * global_x_vertices = xmalloc((num_cells_x+3) * sizeof(*global_x_vertices));
-  double * global_y_vertices = xmalloc((num_cells_y+1) * sizeof(*global_y_vertices));;
+  double * global_y_vertices = xmalloc((num_cells_y+1) * sizeof(*global_y_vertices));
   double * x_vertices;
   double * y_vertices;
   double * x_corner_points;
@@ -226,17 +176,26 @@ int main (int argc, char *argv[]) {
   for (int i = 0; i < nbr_cells[1]; ++i)
     y_cell_points[i] = (y_corner_points[i] + y_corner_points[i + 1]) * 0.5;
 
-  yac_cdef_grid_reg2d ( "echam_grid", nbr_points, cyclic, x_vertices, y_vertices, &grid_id);
+  int grid_id;
+  char grid_name[256];
+  sprintf(grid_name, "%s_grid", comp_name);
 
-  int * global_global_cell_id = xmalloc(num_cells_y * (num_cells_x + 2) * sizeof(*global_global_cell_id));
-  int * global_global_corner_id = xmalloc((num_cells_y + 1) * (num_cells_x + 3) * sizeof(*global_global_corner_id));
+  yac_cdef_grid_reg2d(
+    grid_name, nbr_points, cyclic, x_vertices, y_vertices, &grid_id);
+
+  int * global_global_cell_id =
+    xmalloc(num_cells_y * (num_cells_x + 2) * sizeof(*global_global_cell_id));
+  int * global_global_corner_id =
+    xmalloc((num_cells_y + 1) * (num_cells_x + 3) * sizeof(*global_global_corner_id));
 
   for (int j = 0, id = 0; j < num_cells_y; ++j)
     for (int i = 1; i <= num_cells_x; ++i)
       global_global_cell_id[j * (num_cells_x + 2) + i] = id++;
   for (int i = 0; i < num_cells_y; ++i) {
-    global_global_cell_id[i * (num_cells_x + 2) + 0] = global_global_cell_id[i * (num_cells_x + 2) + num_cells_x];
-    global_global_cell_id[i * (num_cells_x + 2) + num_cells_x+1] = global_global_cell_id[i * (num_cells_x + 2) + 1];
+    global_global_cell_id[i * (num_cells_x + 2) + 0] =
+      global_global_cell_id[i * (num_cells_x + 2) + num_cells_x];
+    global_global_cell_id[i * (num_cells_x + 2) + num_cells_x+1] =
+      global_global_cell_id[i * (num_cells_x + 2) + 1];
   }
 
   if (num_procs[0] == 1) {
@@ -330,105 +289,19 @@ int main (int argc, char *argv[]) {
   yac_cset_global_index(local_global_corner_id, CORNER, grid_id);
   yac_cset_core_mask(corner_core_mask, CORNER, grid_id);
 
-  yac_cdef_points_reg2d ( grid_id, nbr_cells, CELL, x_cell_points, y_cell_points, &cell_point_id );
-  yac_cdef_points_reg2d ( grid_id, nbr_points, CORNER, x_corner_points, y_corner_points, &corner_point_id );
+  int cell_point_id, corner_point_id;
 
-  /* Field definition for the second component (ECHAM) */
-
-  nbr_fields = 0;
-  for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(
-      fieldName[i+0], comp_id, &cell_point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
-      &field_ids[nbr_fields++]);
-  for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(
-      fieldName[i+4], comp_id, &corner_point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
-      &field_ids[nbr_fields++]);
-  for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(
-      fieldName[i+8], comp_id, &cell_point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
-      &field_ids[nbr_fields++]);
-  for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(
-      fieldName[i+12], comp_id, &cell_point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
-      &field_ids[nbr_fields++]);
-  for (unsigned i = 0; i < 4; ++i)
-    yac_cdef_field(
-      fieldName[i+16], comp_id, &cell_point_id, 1, 1, "2", YAC_TIME_UNIT_SECOND,
-      &field_ids[nbr_fields++]);
-
-  toc=MPI_Wtime();
-  time = toc-tic;
-  printf ("toy_multi_reg2d: Time for initialisation %f\n", time ); 
-
-  /* Search. */
-
-#ifdef VERBOSE
-  printf (". main: calling yac_cenddef\n");
-#endif
-
-  MPI_Barrier(MPI_COMM_WORLD);
-
-  tic=MPI_Wtime();
-
-  yac_cenddef ( );
-
-  toc=MPI_Wtime();
-  time = toc-tic;
-  printf ("toy_multi_reg2d: Time for search %f\n", time ); 
+  yac_cdef_points_reg2d(
+    grid_id, nbr_cells, CELL, x_cell_points, y_cell_points, &cell_point_id);
+  yac_cdef_points_reg2d(
+    grid_id, nbr_points, CORNER, x_corner_points, y_corner_points,
+    &corner_point_id);
 
   unsigned num_cells = nbr_cells[0] * nbr_cells[1];
   unsigned num_corners = nbr_points[0] * nbr_points[1];
 
-  double * conserv_in_unstruct_point_data = xmalloc(num_cells * sizeof(*conserv_in_unstruct_point_data));
-  double * conserv_in_unstruct_2_point_data = xmalloc(num_cells * sizeof(*conserv_in_unstruct_2_point_data));
-  double * conserv_in_cube_point_data = xmalloc(num_cells * sizeof(*conserv_in_cube_point_data));
-
-  double * avg_in_unstruct_point_data = xmalloc(num_corners * sizeof(*avg_in_unstruct_point_data));
-  double * avg_in_unstruct_2_point_data = xmalloc(num_corners * sizeof(*avg_in_unstruct_2_point_data));
-  double * avg_in_cube_point_data = xmalloc(num_corners * sizeof(*avg_in_cube_point_data));
-
-  double * hcsbb_in_unstruct_point_data = xmalloc(num_cells * sizeof(*hcsbb_in_unstruct_point_data));
-  double * hcsbb_in_unstruct_2_point_data = xmalloc(num_cells * sizeof(*hcsbb_in_unstruct_2_point_data));
-  double * hcsbb_in_cube_point_data = xmalloc(num_cells * sizeof(*hcsbb_in_cube_point_data));
-
-  double * conserv_2nd_in_unstruct_point_data = xmalloc(num_cells * sizeof(*conserv_2nd_in_unstruct_point_data));
-  double * conserv_2nd_in_unstruct_2_point_data = xmalloc(num_cells * sizeof(*conserv_2nd_in_unstruct_2_point_data));
-  double * conserv_2nd_in_cube_point_data = xmalloc(num_cells * sizeof(*conserv_2nd_in_cube_point_data));
-
-  double * rbf_in_unstruct_point_data = xmalloc(num_cells * sizeof(*rbf_in_unstruct_point_data));
-  double * rbf_in_unstruct_2_point_data = xmalloc(num_cells * sizeof(*rbf_in_unstruct_2_point_data));
-  double * rbf_in_cube_point_data = xmalloc(num_cells * sizeof(*rbf_in_cube_point_data));
-
-  for (unsigned i = 0; i < num_cells; ++i) {
-    conserv_in_unstruct_point_data[i] = -10;
-    conserv_in_unstruct_2_point_data[i] = -10;
-    conserv_in_cube_point_data[i] = -10;
-
-    hcsbb_in_unstruct_point_data[i] = -10;
-    hcsbb_in_unstruct_2_point_data[i] = -10;
-    hcsbb_in_cube_point_data[i] = -10;
-
-    conserv_2nd_in_unstruct_point_data[i] = -10;
-    conserv_2nd_in_unstruct_2_point_data[i] = -10;
-    conserv_2nd_in_cube_point_data[i] = -10;
-
-    rbf_in_unstruct_point_data[i] = -10;
-    rbf_in_unstruct_2_point_data[i] = -10;
-    rbf_in_cube_point_data[i] = -10;
-  }
-
-  for (unsigned i = 0; i < num_corners; ++i) {
-    avg_in_unstruct_point_data[i] = -10;
-    avg_in_unstruct_2_point_data[i] = -10;
-    avg_in_cube_point_data[i] = -10;
-  }
-
-  double * cell_out_point_data = xmalloc(num_cells * sizeof(*cell_out_point_data));
-  double * corner_out_point_data = xmalloc(num_corners * sizeof(*corner_out_point_data));
-
-  int err;
-  int info;
+  double * cell_point_data = xmalloc(num_cells * sizeof(*cell_point_data));
+  double * corner_point_data = xmalloc(num_corners * sizeof(*corner_point_data));
 
   unsigned * cell_corners = xmalloc(num_cells * 4 * sizeof(*cell_corners));
   unsigned * num_points_per_cell = xmalloc(num_cells * sizeof(*num_points_per_cell));
@@ -441,14 +314,14 @@ int main (int argc, char *argv[]) {
       x_index = i - y_index * nbr_cells[0];
 
       if (!cyclic[0]) {
-      
+
         cell_corners[i*4+0] =  y_index      * (nbr_cells[0] + 1) + x_index;
         cell_corners[i*4+1] =  y_index      * (nbr_cells[0] + 1) + x_index + 1;
         cell_corners[i*4+2] = (y_index + 1) * (nbr_cells[0] + 1) + x_index + 1;
         cell_corners[i*4+3] = (y_index + 1) * (nbr_cells[0] + 1) + x_index;
 
       } else {
-      
+
         cell_corners[i*4+0] = y_index * nbr_cells[0] + x_index;
         if (x_index + 1 != nbr_cells[0]) {
           cell_corners[i*4+1] =  y_index      * nbr_cells[0] + x_index + 1;
@@ -472,83 +345,22 @@ int main (int argc, char *argv[]) {
     curr_y = (y_vertices[cell_corners[i*4+1]/nbr_points[0]] +
               y_vertices[cell_corners[i*4+2]/nbr_points[0]]) * 0.5;
 
-    cell_out_point_data[i] = test_func(curr_x, curr_y);
+    cell_point_data[i] = test_func(curr_x, curr_y);
   }
 
   for (unsigned i = 0; i < num_corners; ++i)
-    corner_out_point_data[i] = test_func(x_corner_points[i%nbr_points[0]],
-                                         y_corner_points[i/nbr_points[0]]);
+    corner_point_data[i] = test_func(x_corner_points[i%nbr_points[0]],
+                                     y_corner_points[i/nbr_points[0]]);
 
   MPI_Barrier(MPI_COMM_WORLD);
-  
-  tic=MPI_Wtime();
+  if (rank == 0)
+    printf(
+      "toy_multi_common(%s): Time for initialisation %f\n",
+      comp_name, MPI_Wtime()-tic);
 
-  {
-    {
-      double *point_set_data[1] = {cell_out_point_data};
-      double **collection_data[1] = {point_set_data};
-
-      yac_cput(field_ids[0], 1, collection_data, &info, &err);
-      yac_cput(field_ids[8], 1, collection_data, &info, &err);
-      yac_cput(field_ids[12], 1, collection_data, &info, &err);
-      yac_cput(field_ids[16], 1, collection_data, &info, &err);
-    }
-    {
-      double *point_set_data[1] = {corner_out_point_data};
-      double **collection_data[1] = {point_set_data};
-
-      yac_cput(field_ids[4], 1, collection_data, &info, &err);
-    }
-  }
-
-  {
-    double *collection_data[1];
-
-    collection_data[0] = conserv_in_unstruct_point_data;
-    yac_cget(field_ids[1], 1, collection_data, &info, &err);
-    collection_data[0] = conserv_in_unstruct_2_point_data;
-    yac_cget(field_ids[2], 1, collection_data, &info, &err);
-    collection_data[0] = conserv_in_cube_point_data;
-    yac_cget(field_ids[3], 1, collection_data, &info, &err);
-
-    collection_data[0] = avg_in_unstruct_point_data;
-    yac_cget(field_ids[5], 1, collection_data, &info, &err);
-    collection_data[0] = avg_in_unstruct_2_point_data;
-    yac_cget(field_ids[6], 1, collection_data, &info, &err);
-    collection_data[0] = avg_in_cube_point_data;
-    yac_cget(field_ids[7], 1, collection_data, &info, &err);
-
-    collection_data[0] = hcsbb_in_unstruct_point_data;
-    yac_cget(field_ids[9], 1, collection_data, &info, &err);
-    collection_data[0] = hcsbb_in_unstruct_2_point_data;
-    yac_cget(field_ids[10], 1, collection_data, &info, &err);
-    collection_data[0] = hcsbb_in_cube_point_data;
-    yac_cget(field_ids[11], 1, collection_data, &info, &err);
-
-    collection_data[0] = conserv_2nd_in_unstruct_point_data;
-    yac_cget(field_ids[13], 1, collection_data, &info, &err);
-    collection_data[0] = conserv_2nd_in_unstruct_2_point_data;
-    yac_cget(field_ids[14], 1, collection_data, &info, &err);
-    collection_data[0] = conserv_2nd_in_cube_point_data;
-    yac_cget(field_ids[15], 1, collection_data, &info, &err);
-
-    collection_data[0] = rbf_in_unstruct_point_data;
-    yac_cget(field_ids[17], 1, collection_data, &info, &err);
-    collection_data[0] = rbf_in_unstruct_2_point_data;
-    yac_cget(field_ids[18], 1, collection_data, &info, &err);
-    collection_data[0] = rbf_in_cube_point_data;
-    yac_cget(field_ids[19], 1, collection_data, &info, &err);
-  }
-
-  toc=MPI_Wtime();
-  time = toc-tic;
-  printf ("toy_multi_reg2d: Time for ping-pong %f\n", time );
-
-  //----------------------------------------------------------
-  // write field to vtk output file
-  //----------------------------------------------------------
-
-  double * point_data = xmalloc(nbr_points[0] * nbr_points[1] * 3 * sizeof(*point_data));
+  // initialize VTK file
+  double * point_data =
+    xmalloc(nbr_points[0] * nbr_points[1] * 3 * sizeof(*point_data));
   for (int i = 0; i < nbr_points[1]; ++i)
     for (int j = 0; j < nbr_points[0]; ++j)
       LLtoXYZ(
@@ -556,9 +368,9 @@ int main (int argc, char *argv[]) {
 
   char vtk_filename[32];
 
-  sprintf(vtk_filename, "reg2d_out_%d.vtk", rank);
+  sprintf(vtk_filename, "%s_out_%d.vtk", comp_name, comp_rank);
 
-  VTK_FILE *vtk_file = vtk_open(vtk_filename, "reg2d_out");
+  VTK_FILE *vtk_file = vtk_open(vtk_filename, comp_name);
   vtk_write_point_data(vtk_file, point_data, nbr_points[0]*nbr_points[1]);
   vtk_write_cell_data(vtk_file, cell_corners, num_points_per_cell, num_cells);
   vtk_write_point_scalars_int(vtk_file, corner_core_mask,
@@ -570,70 +382,16 @@ int main (int argc, char *argv[]) {
   vtk_write_cell_scalars_int(vtk_file, local_global_cell_id, num_cells,
                              "global_cell_id");
 
-  vtk_write_cell_scalars_double(vtk_file, conserv_in_unstruct_point_data, num_cells,
-                                "conserv_in_unstruct");
-  vtk_write_cell_scalars_double(vtk_file, conserv_in_unstruct_2_point_data, num_cells,
-                                "conserv_in_unstruct_2");
-  vtk_write_cell_scalars_double(vtk_file, conserv_in_cube_point_data, num_cells,
-                                "conserv_in_cube");
-
-  vtk_write_point_scalars_double(vtk_file, avg_in_unstruct_point_data, num_corners,
-                                 "avg_in_unstruct");
-  vtk_write_point_scalars_double(vtk_file, avg_in_unstruct_2_point_data, num_corners,
-                                 "avg_in_unstruct_2");
-  vtk_write_point_scalars_double(vtk_file, avg_in_cube_point_data, num_corners,
-                                 "avg_in_cube");
-
-  vtk_write_cell_scalars_double(vtk_file, hcsbb_in_unstruct_point_data, num_cells,
-                                "hcsbb_in_unstruct");
-  vtk_write_cell_scalars_double(vtk_file, hcsbb_in_unstruct_2_point_data, num_cells,
-                                "hcsbb_in_unstruct_2");
-  vtk_write_cell_scalars_double(vtk_file, hcsbb_in_cube_point_data, num_cells,
-                                "hcsbb_in_cube");
-
-  vtk_write_cell_scalars_double(vtk_file, conserv_2nd_in_unstruct_point_data, num_cells,
-                                "2nd_conserv_in_unstruct");
-  vtk_write_cell_scalars_double(vtk_file, conserv_2nd_in_unstruct_2_point_data, num_cells,
-                                "2nd_conserv_in_unstruct_2");
-  vtk_write_cell_scalars_double(vtk_file, conserv_2nd_in_cube_point_data, num_cells,
-                                "2nd_conserv_in_cube");
-
-  vtk_write_cell_scalars_double(vtk_file, rbf_in_unstruct_point_data, num_cells,
-                                "rbf_in_unstruct");
-  vtk_write_cell_scalars_double(vtk_file, rbf_in_unstruct_2_point_data, num_cells,
-                                "rbf_in_unstruct_2");
-  vtk_write_cell_scalars_double(vtk_file, rbf_in_cube_point_data, num_cells,
-                                "rbf_in_cube");
-
-  vtk_write_cell_scalars_double(vtk_file, cell_out_point_data, num_cells, "cell_out");
-  vtk_write_point_scalars_double(vtk_file, corner_out_point_data, num_corners, "corner_out");
-
-  vtk_close(vtk_file);
-
-  yac_cfinalize();
-
-  MPI_Finalize();
+  int ret =
+    run_toy_multi_common(
+      comp_name, comp_id, grid_id, cell_point_id, corner_point_id,
+      cell_point_data, corner_point_data, vtk_file);
 
   free(num_points_per_cell);
   free(cell_corners);
   free(point_data);
-  free(corner_out_point_data);
-  free(cell_out_point_data);
-  free(conserv_in_unstruct_point_data);
-  free(conserv_in_unstruct_2_point_data);
-  free(conserv_in_cube_point_data);
-  free(avg_in_unstruct_point_data);
-  free(avg_in_unstruct_2_point_data);
-  free(avg_in_cube_point_data);
-  free(hcsbb_in_unstruct_point_data);
-  free(hcsbb_in_unstruct_2_point_data);
-  free(hcsbb_in_cube_point_data);
-  free(conserv_2nd_in_unstruct_point_data);
-  free(conserv_2nd_in_unstruct_2_point_data);
-  free(conserv_2nd_in_cube_point_data);
-  free(rbf_in_unstruct_point_data);
-  free(rbf_in_unstruct_2_point_data);
-  free(rbf_in_cube_point_data);
+  free(corner_point_data);
+  free(cell_point_data);
   free(corner_core_mask);
   free(local_global_corner_id);
   free(cell_core_mask);
@@ -643,21 +401,17 @@ int main (int argc, char *argv[]) {
   free(global_x_vertices);
   free(global_y_vertices);
 
-  return EXIT_SUCCESS;
+  return ret;
 }
 
 static void parse_arguments(
-  int argc, char ** argv,
-  char const ** configFilename, size_t * num_cells_x, size_t * num_cells_y) {
+  int argc, char ** argv, size_t * num_cells_x, size_t * num_cells_y) {
 
   int opt;
-  while ((opt = getopt(argc, argv, "c:x:y:")) != -1) {
+  while ((opt = getopt(argc, argv, "x:y:")) != -1) {
     YAC_ASSERT((opt == 'c') || (opt == 'x') || (opt == 'y'), "invalid command argument")
     switch (opt) {
       default:
-      case 'c':
-        *configFilename = optarg;
-        break;
       case 'x':
         *num_cells_x = atoi(optarg);
         YAC_ASSERT(*num_cells_x > 0, "invalid horizontal resolution");
