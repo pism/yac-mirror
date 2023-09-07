@@ -4,7 +4,7 @@
 #
 # Contains lightweight cython wrappers for the yac c-API.
 #
-# @copyright Copyright  (C)  2022 DKRZ, MPI-M
+# @copyright Copyright  (C)  2023 DKRZ, MPI-M
 #
 # @author Nils-Arne Dreier <dreier@dkrz.de>
 #
@@ -316,7 +316,11 @@ cdef extern from "yac_interface.h":
                              const int * is_valid,
                              const char * name,
                              int *mask_id );
-  void yac_cfinalize()
+  void yac_cfinalize();
+  ctypedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
+                                  const char *source, int line);
+  void yac_set_abort_handler(yac_abort_func custom_abort);
+  yac_abort_func yac_get_abort_handler();
 
 class Location(Enum):
     """
@@ -1170,3 +1174,14 @@ if Py_AtExit(yac_cfinalize) < 0:
         b"WARNING: %s\n",
         b"could not register yac_cfinalize with Py_AtExit()",
     )
+
+cdef yac_abort_func _prev_abort_func = yac_get_abort_handler()
+
+cdef void yac_python_abort(MPI_Comm comm, const char* msg,
+                           const char* source, int line):
+    import traceback
+    traceback.print_stack()
+    _prev_abort_func(comm, msg, source, line)
+    #raise Exception(msg)
+
+yac_set_abort_handler(yac_python_abort)
