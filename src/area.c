@@ -510,8 +510,6 @@ static double tri_area_info(
 
   double area = tri_area_(angles[0], angles[1], angles[2]);
 
-  if (area < 1e-10) return 0.0;
-
   // the barycenter of the triangle is given by the sum edge norm vector
   // scaled by half of the associated edge length
   for (int i = 0; i < 3; ++i) {

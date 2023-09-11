@@ -770,6 +770,61 @@ int main (void) {
       ref_area, ref_barycenter);
   }
 
+  {
+    struct grid_cell src_cell =
+        {.coordinates_xyz =
+          (double[4][3])
+            {{5.06731853971386536628e-01,
+              5.06731853971386536628e-01,
+              6.97456562333055085645e-01},
+            {4.56966311668627278575e-01,
+              6.28960169645094047119e-01,
+              6.28960169645094047119e-01},
+            {5.77350269189625842081e-01,
+              5.77350269189625731059e-01,
+              5.77350269189625842081e-01},
+            {6.28960169645094047119e-01,
+              4.56966311668627389597e-01,
+              6.28960169645094047119e-01}},
+        .edge_type =
+          (enum yac_edge_type[4])
+            {GREAT_CIRCLE_EDGE,
+             GREAT_CIRCLE_EDGE,
+             GREAT_CIRCLE_EDGE,
+             GREAT_CIRCLE_EDGE},
+        .num_corners = 4,
+        .array_size = 4};
+    struct grid_cell tgt_cell =
+        {.coordinates_xyz =
+          (double[3][3])
+            {{5.26518818746262273756e-01,
+              4.92120108892697694092e-01,
+              6.93250122199397744716e-01},
+            {5.28392100138220688343e-01,
+              4.99031313570251600087e-01,
+              6.86854814781020395209e-01},
+            {5.20491669253990818511e-01,
+              4.99252122636297701597e-01,
+              6.92701768642426274347e-01}},
+        .edge_type =
+          (enum yac_edge_type[3])
+            {GREAT_CIRCLE_EDGE,
+             GREAT_CIRCLE_EDGE,
+             GREAT_CIRCLE_EDGE},
+        .num_corners = 3,
+        .array_size = 3};
+
+    double areas[2];
+    double barycenter[3];
+    yac_compute_overlap_info(
+      1, &src_cell, tgt_cell, &areas[0], NULL);
+    yac_compute_overlap_info(
+      1, &src_cell, tgt_cell, &areas[1], &barycenter);
+
+    if (fabs(areas[0] - areas[1]) > (areas[0] * 1e-6))
+      PUT_ERR("error in yac_compute_overlap_info");
+  }
+
   return TEST_EXIT_CODE;
 }
 
