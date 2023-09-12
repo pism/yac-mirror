@@ -197,7 +197,6 @@ def main(source_grid, target_grid, weights_file, center=None,
                        center[1]-1000000*zoom, center[1]+1000000*zoom], crs=proj)
 
     # Put a background image on for nice sea rendering.
-#    ax.stock_img()
     ax.set_facecolor("#9ddbff")
     if coast_res:
         feature = cfeature.NaturalEarthFeature(name='land',
@@ -263,7 +262,7 @@ if __name__ == '__main__':
     parser.add_argument("--coast_res", type=str, default="50m",
                         nargs='?',
                         choices=("10m", "50m", "110m"),
-                        help="Resolution of coastlines . Omit argument to disable coastlines.")
-    parser.add_argument("--save_as", type=str, help="Save to fiel instead of show the figure")
+                        help="Resolution of coastlines (def 50m).\nOmit argument to disable coastlines.")
+    parser.add_argument("--save_as", type=str, help="Save to file instead of showing the figure")
     args = parser.parse_args()
     main(**args.__dict__)
