@@ -911,9 +911,11 @@ void yac_cdef_points_curve2d ( int const grid_id,
   struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, "grid_id");
 
   size_t num_points = yac_basic_grid_get_data_size(grid, location);
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     ((size_t)nbr_points[0] * (size_t)nbr_points[1]) == num_points,
-    "ERROR(yac_cdef_points_curve2d): nbr_points does not match with grid")
+    "ERROR(yac_cdef_points_curve2d): nbr_points does not match with grid"
+    " (%zu*%zu != %zu)",
+    (size_t)nbr_points[0], (size_t)nbr_points[1], num_points)
 
   check_x_vertices(
     x_points, (size_t)(nbr_points[0]), "yac_cdef_points_curve2d");
