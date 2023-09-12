@@ -301,12 +301,12 @@ class ScripGrid(GridBase):
             y_size = dataset.dimensions["y_"+grid].size
             self.no_cells = x_size * y_size
             self.no_crn = dataset.dimensions["crn_"+grid].size
-            self.clon = np.asarray(dataset[grid+".lon"]).T.flatten()
-            self.clat = np.asarray(dataset[grid+".lat"]).T.flatten()
-            self.vlon = np.asarray(dataset[grid+".clo"]).T.flatten()
-            self.vlat = np.asarray(dataset[grid+".cla"]).T.flatten()
+            self.clon = np.asfortranarray(dataset[grid+".lon"]).flatten()
+            self.clat = np.asfortranarray(dataset[grid+".lat"]).flatten()
+            self.vlon = np.asfortranarray(dataset[grid+".clo"]).flatten()
+            self.vlat = np.asfortranarray(dataset[grid+".cla"]).flatten()
 
-        self.vertex_of_cell = np.arange(self.no_cells*self.no_crn).reshape(-1, self.no_crn).T
+        self.vertex_of_cell = np.arange(self.no_cells*self.no_crn).reshape(self.no_crn,-1)
         edges = np.hstack([self.vertex_of_cell[(i, (i+1) % self.no_crn), :] for i in range(self.no_crn)])
         edges = np.sort(edges, axis=0)
         self.edge_vertices = np.unique(edges, axis=1)
