@@ -174,7 +174,7 @@ def cell_extent(grid, idx, zoom=4):
 def main(source_grid, target_grid, weights_file, center=None,
          source_idx=None, target_idx=None, zoom=1,
          label_src_grid=None, label_tgt_grid=None,
-         continents_res="LR"):
+         continents_res="LR", save_as=None):
     src_grid = get_grid(source_grid)
     if target_grid is not None:
         tgt_grid = get_grid(target_grid)
@@ -228,7 +228,10 @@ def main(source_grid, target_grid, weights_file, center=None,
             plot_weights(fig, ax, weights_file, src_grid, tgt_grid,
                          label_src_grid, label_tgt_grid,
                          source_idx, target_idx, zoom, quiver_kwargs={})
-    plt.show()
+    if save_as:
+        plt.savefig(save_as)
+    else:
+        plt.show()
 
 
 if __name__ == '__main__':
@@ -271,5 +274,6 @@ if __name__ == '__main__':
     parser.add_argument("--continents_res", type=str, default="LR",
                         choices=("LR", "HR", "NO"),
                         help="Toggle and select resolution of continents")
+    parser.add_argument("--save_as", type=str, help="Save to fiel instead of show the figure")
     args = parser.parse_args()
     main(**args.__dict__)
