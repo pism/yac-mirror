@@ -10,7 +10,6 @@ from grid_utils import get_grid
 
 
 def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
-                 label_src_grid=None, label_tgt_grid=None,
                  src_idx=None, tgt_idx=None, zoom=1, quiver_kwargs={}):
     weights = Dataset(weightsfile, "r")
     if 'version' in weights.__dict__:
@@ -74,10 +73,6 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
         ax.set_extent(extent, crs=ccrs.PlateCarree())
     else:
         extent = ax.get_extent(crs=ccrs.PlateCarree())
-
-    # Plot grids
-    src_grid.plot(ax, label=label_src_grid, plot_kwargs={"color": "green"})
-    tgt_grid.plot(ax, label=label_tgt_grid, plot_kwargs={"color": "blue"})
 
     # Finalize restriction for arrays
     mask *= (((src_points[0, src_adr] >= extent[0]) * (src_points[0, src_adr] <= extent[1]) *
@@ -217,15 +212,16 @@ def main(source_grid, target_grid, weights_file, center=None,
                                                facecolor='#cbe7be')
         ax.add_feature(feature, zorder=-999)
 
-    if weights_file is None:
-        src_grid.plot(ax, label=label_src_grid, plot_kwargs={"color": "green"})
-        if target_grid is not None:
-            tgt_grid.plot(ax, label=label_tgt_grid, plot_kwargs={"color": "blue"})
-    else:
-        if target_grid is not None:
-            plot_weights(fig, ax, weights_file, src_grid, tgt_grid,
-                         label_src_grid, label_tgt_grid,
-                         source_idx, target_idx, zoom, quiver_kwargs={})
+    if weights_file is not None:
+        plot_weights(fig, ax, weights_file, src_grid, tgt_grid,
+                     source_idx, target_idx, zoom, quiver_kwargs={"zorder": 2})
+
+    # Plot grids
+    if src_grid is not None:
+        src_grid.plot(ax, label=label_src_grid, plot_kwargs={"color": "green", "zorder": 1})
+    if tgt_grid is not None:
+        tgt_grid.plot(ax, label=label_tgt_grid, plot_kwargs={"color": "blue", "zorder": 1})
+
     if save_as:
         plt.savefig(save_as)
     else:
