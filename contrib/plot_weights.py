@@ -64,10 +64,10 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
     if src_idx is not None or tgt_idx is not None:
         src_res = src_adr[mask]
         tgt_res = tgt_adr[mask]
-        e = np.array([min(np.min(src_points[0, src_res]),np.min(tgt_points[0, tgt_res])),
-                      max(np.max(src_points[0, src_res]),np.max(tgt_points[0, tgt_res])),
-                      min(np.min(src_points[1, src_res]),np.min(tgt_points[1, tgt_res])),
-                      max(np.max(src_points[1, src_res]),np.max(tgt_points[1, tgt_res]))])
+        e = np.array([min(np.min(src_points[0, src_res]), np.min(tgt_points[0, tgt_res])),
+                      max(np.max(src_points[0, src_res]), np.max(tgt_points[0, tgt_res])),
+                      min(np.min(src_points[1, src_res]), np.min(tgt_points[1, tgt_res])),
+                      max(np.max(src_points[1, src_res]), np.max(tgt_points[1, tgt_res]))])
         c = np.array([0.5*(e[0]+e[1]), 0.5*(e[0]+e[1]),
                       0.5*(e[2]+e[3]), 0.5*(e[2]+e[3])])
         extent = (e-c)*1.15*zoom + c
@@ -81,9 +81,9 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
 
     # Finalize restriction for arrays
     mask *= (((src_points[0, src_adr] >= extent[0]) * (src_points[0, src_adr] <= extent[1]) *
-              (src_points[1, src_adr] >= extent[2]) * (src_points[1, src_adr] <= extent[3])) + \
-              ((tgt_points[0, tgt_adr] >= extent[0]) * (tgt_points[0, tgt_adr] <= extent[1]) *
-               (tgt_points[1, tgt_adr] >= extent[2]) * (tgt_points[1, tgt_adr] <= extent[3])))
+              (src_points[1, src_adr] >= extent[2]) * (src_points[1, src_adr] <= extent[3])) +
+             ((tgt_points[0, tgt_adr] >= extent[0]) * (tgt_points[0, tgt_adr] <= extent[1]) *
+              (tgt_points[1, tgt_adr] >= extent[2]) * (tgt_points[1, tgt_adr] <= extent[3])))
 
     src_adr = src_adr[mask]
     tgt_adr = tgt_adr[mask]
@@ -124,19 +124,20 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
                     transform=ccrs.PlateCarree())
     # add pop ups if restricted to one cell:
     if src_idx is not None or tgt_idx is not None:
-        wlines = ax.plot([src_points[0,src_adr],tgt_points[0,tgt_adr]],
-                         [src_points[1,src_adr],tgt_points[1,tgt_adr]],
-                         color='white',alpha=0.,
+        wlines = ax.plot([src_points[0, src_adr], tgt_points[0, tgt_adr]],
+                         [src_points[1, src_adr], tgt_points[1, tgt_adr]],
+                         color='white', alpha=0.,
                          transform=ccrs.PlateCarree())
         wcenter = np.vstack([0.5*(src_points[0, src_adr]+tgt_points[0, tgt_adr]),
                              0.5*(src_points[1, src_adr]+tgt_points[1, tgt_adr])])
-        wlabel = np.vstack([src_adr,tgt_adr,c.data])
-        annotation = ax.annotate(text='',xy=(0,0),xytext=(15,15),
+        wlabel = np.vstack([src_adr, tgt_adr, c.data])
+        annotation = ax.annotate(text='', xy=(0, 0), xytext=(15, 15),
                                  textcoords='offset points',
                                  bbox={'boxstyle': 'round', 'fc': 'w'},
                                  arrowprops={'arrowstyle': '->'},
                                  transform=ccrs.PlateCarree())
         annotation.set_visible('False')
+
         def motion_hover(event):
             annotation_visible = annotation.get_visible()
             if event.inaxes == ax:
@@ -146,10 +147,10 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
                         is_on = True
                         break
                 if is_on:
-                    annotation.xy = (wcenter[0,idx],wcenter[1,idx])
-                    text_label='src: {} tgt: {}\nweight: {:.3f}'.format(int(wlabel[0,idx]),
-                                                                        int(wlabel[1,idx]),
-                                                                        wlabel[2,idx])
+                    annotation.xy = (wcenter[0, idx], wcenter[1, idx])
+                    text_label = 'src: {} tgt: {}\nweight: {:.3f}'.format(int(wlabel[0, idx]),
+                                                                          int(wlabel[1, idx]),
+                                                                          wlabel[2, idx])
                     annotation.set_text(text_label)
                     annotation.set_visible(True)
                     fig.canvas.draw_idle()
@@ -158,7 +159,8 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
                         annotation.set_visible(False)
                         fig.canvas.draw_idle()
 
-        fig.canvas.mpl_connect('motion_notify_event',motion_hover)
+        fig.canvas.mpl_connect('motion_notify_event', motion_hover)
+
 
 def cell_extent(grid, idx, zoom=4):
     print(f"cell {idx}: ", grid.clon[idx-grid.idx_offset],
