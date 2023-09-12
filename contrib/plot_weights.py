@@ -102,23 +102,18 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
     sm.set_array([])
     plt.colorbar(sm, ax=ax)
 
-    # add label if restricted to one cell:
     if src_idx is not None:
         ax.set_title(f"Interpolation for source index {src_idx}\nSum of weights: {sum(c):.8f}")
-        for x, y, t in zip(0.5*(tgt_points[0, tgt_adr]+src_points[0, src_idx]),
-                           0.5*(tgt_points[1, tgt_adr]+src_points[1, src_idx]), c):
-            ax.text(x, y, f"{t:.3}",
-                    horizontalalignment='center', verticalalignment='center',
-                    transform=ccrs.PlateCarree())
     if tgt_idx is not None:
         ax.set_title(f"Interpolation for target index {tgt_idx}\nSum of weights: {sum(c):.8f}")
-        for x, y, t in zip(0.5*(src_points[0, src_adr]+tgt_points[0, tgt_idx]),
-                           0.5*(src_points[1, src_adr]+tgt_points[1, tgt_idx]), c):
-            ax.text(x, y, f"{t:.3}",
-                    horizontalalignment='center', verticalalignment='center',
-                    transform=ccrs.PlateCarree())
     # add pop ups if restricted to one cell:
     if src_idx is not None or tgt_idx is not None:
+        # add label
+        for x, y, t in zip(src_t[:, 0] + 0.5*uv[:, 0],
+                           src_t[:, 1] + 0.5*uv[:, 1], c):
+            ax.text(x, y, f"{t:.3}",
+                    horizontalalignment='center', verticalalignment='center')
+
         wlines = ax.plot([src_points[0, src_adr], tgt_points[0, tgt_adr]],
                          [src_points[1, src_adr], tgt_points[1, tgt_adr]],
                          color='white', alpha=0.,
