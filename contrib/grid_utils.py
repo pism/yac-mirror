@@ -301,27 +301,12 @@ class ScripGrid(GridBase):
             y_size = dataset.dimensions["y_"+grid].size
             self.no_cells = x_size * y_size
             self.no_crn = dataset.dimensions["crn_"+grid].size
-            rclon = dataset[grid+".lon"][:].data
-            rclat = dataset[grid+".lat"][:].data
-            rvlon = dataset[grid+".clo"][:].data
-            rvlat = dataset[grid+".cla"][:].data
-            clon = []
-            clat = []
-            vlon = []
-            vlat = []
-            for j in range(y_size):
-                for i in range(x_size):
-                    clon.append(rclon[j,i])
-                    clat.append(rclat[j,i])
-                    for k in range(self.no_crn):
-                        vlon.append(rvlon[k,j,i])
-                        vlat.append(rvlat[k,j,i])
-        self.clon = np.array(clon)
-        self.clat = np.array(clat)
-        self.vlon = np.array(vlon)
-        self.vlat = np.array(vlat)
+            self.clon = np.asarray(dataset[grid+".lon"]).T.flatten()
+            self.clat = np.asarray(dataset[grid+".lat"]).T.flatten()
+            self.vlon = np.asarray(dataset[grid+".clo"]).T.flatten()
+            self.vlat = np.asarray(dataset[grid+".cla"]).T.flatten()
 
-        self.vertex_of_cell = np.arange(self.no_cells*self.no_crn).reshape(-1,self.no_crn).T
+        self.vertex_of_cell = np.arange(self.no_cells*self.no_crn).reshape(-1, self.no_crn).T
         edges = np.hstack([self.vertex_of_cell[(i, (i+1) % self.no_crn), :] for i in range(self.no_crn)])
         edges = np.sort(edges, axis=0)
         self.edge_vertices = np.unique(edges, axis=1)
