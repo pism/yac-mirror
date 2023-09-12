@@ -205,6 +205,18 @@ cdef extern from "yac_interface.h":
                                const double *x_points,
                                const double *y_points,
                                int *point_id )
+  void yac_cdef_grid_curve2d ( const char * grid_name,
+                               int nbr_vertices[2],
+                               int cyclic[2],
+                               double *x_vertices,
+                               double *y_vertices,
+                               int *grid_id);
+  void yac_cdef_points_curve2d ( const int grid_id,
+                                 int nbr_points[2],
+                                 const int location,
+                                 const double *x_points,
+                                 const double *y_points,
+                                 int *point_id );
   void yac_cdef_grid_unstruct ( const char * grid_name,
                                 int nbr_vertices,
                                 int nbr_cells,
@@ -923,6 +935,37 @@ class Reg2dGrid(Grid):
         cdef double[::1] y = _np.ascontiguousarray(y_vertices, dtype=_np.double)
         yac_cdef_points_reg2d(self.grid_id, [len(x), len(y)],
                               location.value, &x[0], &y[0], &points_id)
+        return Points(points_id)
+
+class Curve2dGrid(Grid):
+    """
+    A curvilinear stuctured 2d Grid
+    """
+    def __init__(self, grid_name : str, x_vertices, y_vertices,
+                 cyclic = [False, False]):
+        """
+        @see yac_cdef_grid_reg2d
+        """
+        cdef int grid_id
+        cdef double[::1] x = _np.ascontiguousarray(_np.ravel(x_vertices), dtype=_np.double)
+        cdef double[::1] y = _np.ascontiguousarray(_np.ravel(y_vertices), dtype=_np.double)
+        cdef int[2] cyclic_view = cyclic
+        yac_cdef_grid_curve2d(grid_name.encode(),
+                              [_np.shape(x_vertices)[0], _np.shape(y_vertices)[1]],
+                              cyclic_view, &x[0], &y[0], &grid_id)
+        super().__init__(grid_id)
+
+    def def_points(self, location : Location,
+                   x_vertices, y_vertices):
+        """
+        @see yac_cdef_points_reg2d
+        """
+        cdef int points_id
+        cdef double[::1] x = _np.ascontiguousarray(_np.ravel(x_vertices), dtype=_np.double)
+        cdef double[::1] y = _np.ascontiguousarray(_np.ravel(y_vertices), dtype=_np.double)
+        yac_cdef_points_curve2d(self.grid_id,
+                                [_np.shape(x_vertices)[0], _np.shape(y_vertices)[1]],
+                                location.value, &x[0], &y[0], &points_id)
         return Points(points_id)
 
 class UnstructuredGrid(Grid):
