@@ -174,7 +174,7 @@ def cell_extent(grid, idx, zoom=4):
 def main(source_grid, target_grid, weights_file, center=None,
          source_idx=None, target_idx=None, zoom=1,
          label_src_grid=None, label_tgt_grid=None,
-         continents_res="LR", save_as=None):
+         coast_res="50m", save_as=None):
     src_grid = get_grid(source_grid)
     if target_grid is not None:
         tgt_grid = get_grid(target_grid)
@@ -207,14 +207,10 @@ def main(source_grid, target_grid, weights_file, center=None,
     # Put a background image on for nice sea rendering.
 #    ax.stock_img()
     ax.set_facecolor("#9ddbff")
-    if continents_res != "NO":
-        if continents_res == "LR":
-            scale = '50m'
-        elif continents_res == "HR":
-            scale = '10m'
+    if coast_res:
         feature = cfeature.NaturalEarthFeature(name='land',
                                                category='physical',
-                                               scale=scale,
+                                               scale=coast_res,
                                                edgecolor='#000000',
                                                facecolor='#cbe7be')
         ax.add_feature(feature, zorder=-999)
@@ -271,9 +267,10 @@ if __name__ == '__main__':
     parser.add_argument("--label_tgt_grid", type=str, default=None,
                         choices=("vertex", "edge", "cell"),
                         help="Add labels at the source grid")
-    parser.add_argument("--continents_res", type=str, default="LR",
-                        choices=("LR", "HR", "NO"),
-                        help="Toggle and select resolution of continents")
+    parser.add_argument("--coast_res", type=str, default="50m",
+                        nargs='?',
+                        choices=("10m", "50m", "110m"),
+                        help="Resolution of coastlines . Omit argument to disable coastlines.")
     parser.add_argument("--save_as", type=str, help="Save to fiel instead of show the figure")
     args = parser.parse_args()
     main(**args.__dict__)
