@@ -1107,7 +1107,7 @@ static void generate_interpolations(struct yac_instance * instance) {
         interp_weights,
         curr_field_config->src_interp_config.weight_file_name,
         curr_comp_grid_pair->config[src_comp_idx].grid_name,
-        curr_comp_grid_pair->config[src_comp_idx^1].grid_name);
+        curr_comp_grid_pair->config[src_comp_idx^1].grid_name, 0, 0);
     }
 
     // if the current weight reorder method differs from the previous

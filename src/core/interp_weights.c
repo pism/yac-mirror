@@ -3901,7 +3901,8 @@ static void create_weight_file(
   size_t * num_tgt_per_fixed_value, size_t num_links,
   size_t num_weights_per_link, size_t num_src_fields,
   size_t * num_links_per_src_field,
-  enum yac_location * src_locations, enum yac_location tgt_location) {
+  enum yac_location * src_locations, enum yac_location tgt_location,
+  size_t src_grid_size, size_t tgt_grid_size) {
 
 #ifndef YAC_NETCDF_ENABLED
 
@@ -3926,7 +3927,7 @@ static void create_weight_file(
   // create file
   yac_nc_create(filename, NC_CLOBBER, &ncid);
 
-  int dim_weight_id[6];
+  int dim_weight_id[8];
 
   // define dimensions
   if (num_links > 0) {
@@ -3963,6 +3964,14 @@ static void create_weight_file(
     HANDLE_ERROR(
       nc_def_dim(ncid, "num_fixed_dst", num_fixed_dst, &dim_weight_id[5]));
   }
+
+  if (src_grid_size > 0)
+    HANDLE_ERROR(
+      nc_def_dim(ncid, "src_grid_size", src_grid_size, &dim_weight_id[6]));
+
+  if (tgt_grid_size > 0)
+    HANDLE_ERROR(
+      nc_def_dim(ncid, "dst_grid_size", tgt_grid_size, &dim_weight_id[7]));
 
   int var_src_add_id, var_dst_add_id, var_weight_id, var_num_links_id,
       src_var_locs_id, tgt_var_loc_id, var_fixed_values_id,
@@ -4482,7 +4491,8 @@ static void stencil_get_link_data(
 
 void yac_interp_weights_write_to_file(
   struct yac_interp_weights * weights, char const * filename,
-  char const * src_grid_name, char const * tgt_grid_name) {
+  char const * src_grid_name, char const * tgt_grid_name,
+  size_t src_grid_size, size_t tgt_grid_size) {
 
 #ifndef YAC_NETCDF_ENABLED
 
@@ -4530,6 +4540,14 @@ void yac_interp_weights_write_to_file(
     comm, weights->stencils_size, weights->stencils, io_owner,
     &io_stencil_count, &io_stencils);
   free(io_owner);
+
+  // distribute global grid sizes
+  uint64_t grid_sizes[2] = {(uint64_t)src_grid_size, (uint64_t)tgt_grid_size};
+  yac_mpi_call(
+    MPI_Allreduce(
+      MPI_IN_PLACE, grid_sizes, 2, MPI_UINT64_T, MPI_MAX, comm), comm);
+  src_grid_size = (size_t)(grid_sizes[0]);
+  tgt_grid_size = (size_t)(grid_sizes[1]);
 
   MPI_Comm io_comm;
   yac_mpi_call(MPI_Comm_split(comm, io_flag, comm_rank, &io_comm), comm);
@@ -4604,7 +4622,8 @@ void yac_interp_weights_write_to_file(
       num_fixed_values, fixed_values, total_num_tgt_per_fixed_value,
       total_num_links, num_weights_per_link,
       num_src_fields, total_num_links_per_src_field,
-      weights->src_locations, weights->tgt_location);
+      weights->src_locations, weights->tgt_location,
+      src_grid_size, tgt_grid_size);
 
     free(total_num_links_per_src_field);
     free(total_num_tgt_per_fixed_value);

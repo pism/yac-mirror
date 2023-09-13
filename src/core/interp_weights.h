@@ -79,11 +79,17 @@ struct yac_interp_weights * yac_interp_weights_new(
  * @param[in] filename      file name
  * @param[in] src_grid_name name of the source grid
  * @param[in] tgt_grid_name name of the target grid
+ * @param[in] src_grid_size global size of the source grid
+ * @param[in] tgt_grid_size global size of the target grid
  * @remark this call is collective
+ * @remark Global grid size argument can be either the global grid size or
+ *         zero. If a valid global grid size was provided by at least one
+ *         process, it will be added as a dimension to the weight file.
  */
 void yac_interp_weights_write_to_file(
   struct yac_interp_weights * weights, char const * filename,
-  char const * src_grid_name, char const * tgt_grid_name);
+  char const * src_grid_name, char const * tgt_grid_name,
+  size_t src_grid_size, size_t tgt_grid_size);
 
 /**
  * generates an interpolation from interpolation weights

@@ -1185,7 +1185,7 @@ static void source_main(MPI_Comm global_comm,
       // write weights to file
 
       yac_interp_weights_write_to_file(
-        weights, file_name_2, src_grid_name, tgt_grid_name);
+        weights, file_name_2, src_grid_name, tgt_grid_name, 0, 0);
 
       // read weights
       struct interp_method * method_stack_file[2] = {
@@ -1398,7 +1398,7 @@ static void source_main(MPI_Comm global_comm,
     // write weights to file
 
     yac_interp_weights_write_to_file(
-      weights, file_name_2, src_grid_name, tgt_grid_name);
+      weights, file_name_2, src_grid_name, tgt_grid_name, 0, 0);
 
     // read weights
     struct interp_method * method_stack_file[2] = {
@@ -2328,7 +2328,7 @@ static void target_main(MPI_Comm global_comm,
 
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, file_name_2, src_grid_name, tgt_grid_name);
+        weights, file_name_2, src_grid_name, tgt_grid_name, 0, 0);
 
       // read weights
       struct interp_method * method_stack_file[2] = {
@@ -2502,7 +2502,7 @@ static void target_main(MPI_Comm global_comm,
 
     // write weights to file
     yac_interp_weights_write_to_file(
-      weights, file_name_2, src_grid_name, tgt_grid_name);
+      weights, file_name_2, src_grid_name, tgt_grid_name, 0, 0);
 
     // read weights
     struct interp_method * method_stack_file[2] = {
