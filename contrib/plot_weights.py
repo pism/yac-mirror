@@ -125,7 +125,8 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
                                  textcoords='offset points',
                                  bbox={'boxstyle': 'round', 'fc': 'w'},
                                  arrowprops={'arrowstyle': '->'},
-                                 transform=ccrs.PlateCarree())
+                                 transform=ccrs.PlateCarree(),
+                                 zorder=9999)
         annotation.set_visible('False')
 
         def motion_hover(event):

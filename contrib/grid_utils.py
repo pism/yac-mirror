@@ -60,13 +60,15 @@ class GridBase:
         text_kwargs = {}
         if "color" in plot_kwargs:
             text_kwargs["color"] = plot_kwargs["color"]
+        if "zorder" in plot_kwargs:
+            text_kwargs["zorder"] = plot_kwargs["zorder"]
 
         def add_label_in_extent(x, y, txt):
             mask = ((x >= extent[0]) * (x <= extent[1]) *
                     (y >= extent[2]) * (y <= extent[3]))
             for xx, yy, tt in zip(x[mask], y[mask], txt[mask]):
                 ax.text(xx, yy, tt, ha="center", va="center", transform=ccrs.PlateCarree(),
-                **text_kwargs)
+                        **text_kwargs)
 
         if label == "cell":
             add_label_in_extent(self.clon, self.clat,
