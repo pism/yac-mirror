@@ -944,27 +944,28 @@ class Curve2dGrid(Grid):
     def __init__(self, grid_name : str, x_vertices, y_vertices,
                  cyclic = [False, False]):
         """
-        @see yac_cdef_grid_reg2d
+        @see yac_cdef_grid_curve2d
         """
         cdef int grid_id
-        cdef double[::1] x = _np.ascontiguousarray(_np.ravel(x_vertices), dtype=_np.double)
-        cdef double[::1] y = _np.ascontiguousarray(_np.ravel(y_vertices), dtype=_np.double)
+        cdef double[::1] x = _np.ascontiguousarray(x_vertices.flatten(), dtype=_np.double)
+        cdef double[::1] y = _np.ascontiguousarray(y_vertices.flatten(), dtype=_np.double)
         cdef int[2] cyclic_view = cyclic
         yac_cdef_grid_curve2d(grid_name.encode(),
-                              [_np.shape(x_vertices)[0], _np.shape(y_vertices)[1]],
+                              [_np.shape(x_vertices)[1], _np.shape(y_vertices)[0]],
                               cyclic_view, &x[0], &y[0], &grid_id)
         super().__init__(grid_id)
 
     def def_points(self, location : Location,
                    x_vertices, y_vertices):
         """
-        @see yac_cdef_points_reg2d
+        @see yac_cdef_points_curve2d
         """
+        assert x_vertices.shape == y_vertices.shape
         cdef int points_id
-        cdef double[::1] x = _np.ascontiguousarray(_np.ravel(x_vertices), dtype=_np.double)
-        cdef double[::1] y = _np.ascontiguousarray(_np.ravel(y_vertices), dtype=_np.double)
+        cdef double[::1] x = _np.ascontiguousarray(x_vertices.flatten(), dtype=_np.double)
+        cdef double[::1] y = _np.ascontiguousarray(y_vertices.flatten(), dtype=_np.double)
         yac_cdef_points_curve2d(self.grid_id,
-                                [_np.shape(x_vertices)[0], _np.shape(y_vertices)[1]],
+                                [_np.shape(x_vertices)[1], _np.shape(x_vertices)[0]],
                                 location.value, &x[0], &y[0], &points_id)
         return Points(points_id)
 

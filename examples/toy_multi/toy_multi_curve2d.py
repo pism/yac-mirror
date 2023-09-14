@@ -1,24 +1,22 @@
 #!/usr/bin/env python3
 
 from yac import YAC, Curve2dGrid, Location, Field, TimeUnit
-from itertools import product, chain
+from itertools import product
 import math
 import numpy as np
 from mpi4py import MPI
 
 
-def lonlat2xyz(lonlat):
-    lon = lonlat[..., 0]
-    lat = lonlat[..., 1]
+def lonlat2xyz(lon, lat):
     clat = np.cos(lat)
     slat = np.sin(lat)
-    return np.stack([clat * np.cos(lon), clat * np.sin(lon), slat], axis=-1)
+    return clat * np.cos(lon), clat * np.sin(lon), slat
 
 
-def xyz2lonlat(xyz):
-    lat = np.arcsin(xyz[..., 2])
-    lon = np.arctan2(xyz[..., 1], xyz[..., 0])
-    return np.stack([lon, lat], axis=-1)
+def xyz2lonlat(x, y, z):
+    lat = np.arcsin(z)
+    lon = np.arctan2(y, x)
+    return lon, lat
 
 
 def rotmat(theta, plane_dims, d=2):
@@ -49,7 +47,7 @@ while size % fac != 0:
     fac = fac-1
 msg(f"decomposition: {fac} x {size//fac}")
 
-dim2d = [100, 100]
+dim2d = [200, 100]
 size2d = [fac, size//fac]
 rank2d = [rank % fac, rank//fac]
 chunk2d = [math.ceil(dim2d[0]/size2d[0]), math.ceil(dim2d[1]/size2d[1])]
@@ -60,31 +58,27 @@ x = np.linspace(-.5, .5, dim2d[0])
 y = np.linspace(-.5, .5, dim2d[1])
 x = x[slice2d[0]]
 y = y[slice2d[1]]
-v = np.stack(np.meshgrid(x, y), axis=-1)
-v_center = np.stack(np.meshgrid(0.5*(x[0:-1] + x[1:]),
-                                0.5*(y[0:-1] + y[1:])), axis=-1)
+vx, vy = np.meshgrid(x, y)
 
 r = rotmat(-.45*np.pi, [0, 2], 3)@rotmat(0.1*np.pi, [0, 1], 3)
-v_xyz = lonlat2xyz(v)
+v_xyz = np.stack(lonlat2xyz(vx, vy), axis=-1)
 v_xyz = v_xyz@r
-v = xyz2lonlat(v_xyz)
-v_center_xyz = lonlat2xyz(v_center)
-v_center_xyz = v_center_xyz@r
-v_center = xyz2lonlat(v_center_xyz)
+c_xyz = 0.25*(v_xyz[:-1, :-1, :]+v_xyz[1:, :-1, :]+v_xyz[:-1, 1:, :]+v_xyz[1:, 1:, :])
+vx, vy = xyz2lonlat(v_xyz[..., 0], v_xyz[..., 1], v_xyz[..., 2])
+cx, cy = xyz2lonlat(c_xyz[..., 0], c_xyz[..., 1], c_xyz[..., 2])
 
-grid = Curve2dGrid(f"{my_comp_name}_grid", v[..., 0], v[..., 1])
+grid = Curve2dGrid(f"{my_comp_name}_grid", vx, vy)
 
-corner_idx = np.arange(math.prod(dim2d)).reshape(dim2d)[*slice2d]
-grid.set_global_index(corner_idx.flatten(), Location.CORNER)
+# corner_idx = np.arange(math.prod(dim2d)).reshape(dim2d)[*slice2d]
+# grid.set_global_index(corner_idx.flatten(), Location.CORNER)
 
-cell_idx = np.arange(math.prod([d-1 for d in dim2d])).reshape([d-1 for d in dim2d])[
-    slice(rank2d[0]*chunk2d[0], (rank2d[0]+1)*chunk2d[0]),
-    slice(rank2d[1]*chunk2d[1], (rank2d[1]+1)*chunk2d[1])]
-grid.set_global_index(cell_idx.flatten(), Location.CELL)
+# cell_idx = np.arange(math.prod([d-1 for d in dim2d])).reshape([d-1 for d in dim2d])[
+#     slice(rank2d[0]*chunk2d[0], (rank2d[0]+1)*chunk2d[0]),
+#     slice(rank2d[1]*chunk2d[1], (rank2d[1]+1)*chunk2d[1])]
+# grid.set_global_index(cell_idx.flatten(), Location.CELL)
 
-points_cell = grid.def_points(Location.CELL,
-                              v_center[..., 0], v_center[..., 1])
-points_vertex = grid.def_points(Location.CORNER, v[..., 0], v[..., 1])
+points_cell = grid.def_points(Location.CELL, cx, cy)
+points_vertex = grid.def_points(Location.CORNER, vx, vy)
 
 interpolations = [("conserv", Location.CELL),
                   ("2nd_conserv", Location.CELL),
@@ -107,14 +101,12 @@ yac.enddef()
 MPI.COMM_WORLD.Barrier()
 
 
-def data(lonlat):
-    lon = lonlat[..., 0]
-    lat = lonlat[..., 1]
-    return np.ravel(np.sin(8*lon)*np.cos(12*lat))
+def data(lon, lat):
+    return (np.sin(8*lon)*np.cos(12*lat)).flatten()
 
 
-data_vertex = data(v)
-data_cell = data(v_center)
+data_vertex = data(vx, vy)
+data_cell = data(cx, cy)
 
 MPI.COMM_WORLD.Barrier()
 for interp in interpolations:
