@@ -728,12 +728,12 @@ static void yac_interp_weights_redist_fixed(
 
   for (size_t i = 0; i < count; ++i) {
     int curr_count = fixed_stencils[i].tgt.data.count;
-    struct remote_point_info * curr_point_info =
+    struct remote_point_info * curr_point_infos =
       (curr_count == 1)?
         (&(fixed_stencils[i].tgt.data.data.single)):
         (fixed_stencils[i].tgt.data.data.multi);
     for (int j = 0; j < curr_count; ++j)
-      sendcounts[curr_point_info[j].rank]++;
+      sendcounts[curr_point_infos[j].rank]++;
   }
 
   yac_generate_alltoallv_args(
@@ -2040,11 +2040,11 @@ static void pack_stencils(
   get_stencils_pack_sizes(
     stencils, count, pack_order, pack_sizes, point_info_dt, comm);
 
-  size_t temp_total_pack_size = 0;
+  size_t pack_buffer_size = 0;
   for (size_t i = 0; i < count; ++i)
-    temp_total_pack_size += (size_t)(pack_sizes[i]);
+    pack_buffer_size += (size_t)(pack_sizes[i]);
 
-  void * pack_data_ = xmalloc(temp_total_pack_size);
+  void * pack_data_ = xmalloc(pack_buffer_size);
   size_t total_pack_size = 0;
 
   for (size_t i = 0; i < count; ++i) {
@@ -2091,7 +2091,7 @@ static void pack_stencils(
     int position = 0;
     int type = (int)curr_stencil->type;
     void * buffer = (void*)((char*)pack_data_ + total_pack_size);
-    int buffer_size = (int)(temp_total_pack_size - total_pack_size);
+    int buffer_size = pack_sizes[i];
 
     // type
     yac_mpi_call(
@@ -2101,6 +2101,12 @@ static void pack_stencils(
                           &position, point_info_dt, comm);
     // stencil data
     func_pack(curr_stencil, buffer, buffer_size, &position, point_info_dt, comm);
+
+    YAC_ASSERT_F(
+      pack_sizes[i] >= position,
+      "ERROR(pack_stencils): "
+      "actual pack size is bigger then computed one (%d > %d)",
+      position, pack_sizes[i]);
 
     pack_sizes[i] = position;
     total_pack_size += (size_t)position;
@@ -2245,9 +2251,13 @@ static void unpack_stencils(
 
   for (size_t i = 0, offset = 0; i < count; ++i) {
 
+    YAC_ASSERT(
+      packed_data_size >= offset,
+      "ERROR(unpack_stencils): invalid offset");
+
     int position = 0;
-    void * curr_buffer = (void*)((char*)packed_data + offset);
-    int buffer_size = (int)(packed_data_size - offset);
+    void * curr_buffer = (void*)((unsigned char*)packed_data + offset);
+    int buffer_size = (int)(MIN(packed_data_size - offset, INT_MAX));
     struct interp_weight_stencil * curr_stencil = stencils + i;
 
     int type;
@@ -2323,12 +2333,14 @@ static struct interp_weight_stencil * exchange_stencils(
     local_send_offset += stencil_sendcounts[i];
     local_recv_offset += stencil_recvcounts[i];
   }
+  local_send_offset = send_count;
+  local_recv_offset = recv_count;
+  stencil_sendcounts[comm_rank] = 0;
+  stencil_recvcounts[comm_rank] = 0;
   for (int i = comm_rank + 1; i < comm_size; ++i) {
     send_count += stencil_sendcounts[i];
     recv_count += stencil_recvcounts[i];
   }
-  stencil_sendcounts[comm_rank] = 0;
-  stencil_recvcounts[comm_rank] = 0;
 
   struct interp_weight_stencil * new_stencils =
     xmalloc((recv_count + local_count) * sizeof(*new_stencils));
@@ -2390,7 +2402,7 @@ static struct interp_weight_stencil * exchange_stencils(
           new_stencils + local_recv_offset ,
           (recv_count - local_recv_offset ) * sizeof(*new_stencils));
   for (size_t i = 0; i < local_count; ++i, ++local_recv_offset )
-    new_stencils[local_recv_offset ] =
+    new_stencils[local_recv_offset] =
       copy_interp_weight_stencil(
         stencils + local_stencil_indices[i],
         stencils[local_stencil_indices[i]].tgt);
@@ -2406,6 +2418,10 @@ static struct interp_weight_stencil *  yac_interp_weights_get_stencils(
   MPI_Comm comm = weights->comm;
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  YAC_ASSERT(
+    count <= INT_MAX,
+    "ERROR(yac_interp_weights_get_stencils): count exceeds INT_MAX");
 
   size_t * reorder_idx = xmalloc(count * sizeof(*reorder_idx));
   for (size_t i = 0; i < count; ++i) reorder_idx[i] = i;
