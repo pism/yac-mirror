@@ -47,7 +47,7 @@ while size % fac != 0:
     fac = fac-1
 msg(f"decomposition: {fac} x {size//fac}")
 
-dim2d = [200, 100]
+dim2d = [100, 50]
 size2d = [fac, size//fac]
 rank2d = [rank % fac, rank//fac]
 chunk2d = [math.ceil(dim2d[0]/size2d[0]), math.ceil(dim2d[1]/size2d[1])]
@@ -69,13 +69,13 @@ cx, cy = xyz2lonlat(c_xyz[..., 0], c_xyz[..., 1], c_xyz[..., 2])
 
 grid = Curve2dGrid(f"{my_comp_name}_grid", vx, vy)
 
-# corner_idx = np.arange(math.prod(dim2d)).reshape(dim2d)[*slice2d]
-# grid.set_global_index(corner_idx.flatten(), Location.CORNER)
+corner_idx = np.arange(math.prod(dim2d)).reshape(dim2d)[*slice2d]
+grid.set_global_index(corner_idx.T.flatten(), Location.CORNER)
 
-# cell_idx = np.arange(math.prod([d-1 for d in dim2d])).reshape([d-1 for d in dim2d])[
-#     slice(rank2d[0]*chunk2d[0], (rank2d[0]+1)*chunk2d[0]),
-#     slice(rank2d[1]*chunk2d[1], (rank2d[1]+1)*chunk2d[1])]
-# grid.set_global_index(cell_idx.flatten(), Location.CELL)
+cell_idx = np.arange(math.prod([d-1 for d in dim2d])).reshape([d-1 for d in dim2d])[
+    slice(rank2d[0]*chunk2d[0], (rank2d[0]+1)*chunk2d[0]),
+    slice(rank2d[1]*chunk2d[1], (rank2d[1]+1)*chunk2d[1])]
+grid.set_global_index(cell_idx.T.flatten(), Location.CELL)
 
 points_cell = grid.def_points(Location.CELL, cx, cy)
 points_vertex = grid.def_points(Location.CORNER, vx, vy)
