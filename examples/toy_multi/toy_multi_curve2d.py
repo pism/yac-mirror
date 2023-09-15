@@ -69,7 +69,7 @@ cx, cy = xyz2lonlat(c_xyz[..., 0], c_xyz[..., 1], c_xyz[..., 2])
 
 grid = Curve2dGrid(f"{my_comp_name}_grid", vx, vy)
 
-corner_idx = np.arange(math.prod(dim2d)).reshape(dim2d)[*slice2d]
+corner_idx = np.arange(math.prod(dim2d)).reshape(dim2d)[slice2d[0], slice2d[1]]
 grid.set_global_index(corner_idx.T.flatten(), Location.CORNER)
 
 cell_idx = np.arange(math.prod([d-1 for d in dim2d])).reshape([d-1 for d in dim2d])[
