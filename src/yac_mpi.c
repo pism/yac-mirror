@@ -619,7 +619,20 @@ static void yac_yaxt_cleanup() {
   yaxt_init_count--;
 }
 
+#define XSTR(s) STR(s)
+#define STR(s) #s
+#define CHECK_YAC_MPI_SIZE_T \
+  YAC_ASSERT_F( \
+    sizeof(size_t) == sizeof(YAC_MPI_SIZE_T_TYPE), \
+    "ERROR(CHECK_YAC_MPI_SIZE_T): " \
+    "could not determine MPI data type for size_t " \
+    "(sizeof(size_t): %zu; sizeof(%s): %zu)", \
+    sizeof(size_t), XSTR(YAC_MPI_SIZE_T_TYPE), \
+    sizeof(YAC_MPI_SIZE_T_TYPE))
+
 void yac_mpi_init() {
+
+  CHECK_YAC_MPI_SIZE_T
 
   if ((init_count == 0) && (!yac_mpi_is_initialised())) {
     MPI_Init(NULL, NULL);

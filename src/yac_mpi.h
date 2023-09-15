@@ -54,6 +54,22 @@
 #include <mpi.h>
 #include "utils.h"
 
+#if SIZE_MAX == UINT8_MAX
+#define YAC_MPI_SIZE_T MPI_UINT8_T
+#define YAC_MPI_SIZE_T_TYPE uint8_t
+#elif SIZE_MAX == UINT16_MAX
+#define YAC_MPI_SIZE_T MPI_UINT16_T
+#define YAC_MPI_SIZE_T_TYPE uint16_t
+#elif SIZE_MAX == UINT32_MAX
+#define YAC_MPI_SIZE_T MPI_UINT32_T
+#define YAC_MPI_SIZE_T_TYPE uint32_t
+#elif SIZE_MAX == UINT64_MAX
+#define YAC_MPI_SIZE_T MPI_UINT64_T
+#define YAC_MPI_SIZE_T_TYPE uint64_t
+#else
+#error "YAC: unable to determine MPI data type for size_t"
+#endif
+
 /** \example test_group_comm.c
  * This example tests the usage of the YAC group communicator interfaces.
  */
