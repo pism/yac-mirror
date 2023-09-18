@@ -248,7 +248,7 @@ static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
     //----------------------------
 
     yac_interp_weights_write_to_file(
-      weights, weight_file_out, src_grid_name, tgt_grid_name, 3);
+      weights, weight_file_out, src_grid_name, tgt_grid_name);
 
     double ref_target_field[NUM_CELLS_X*NUM_CELLS_Y];
 
@@ -379,7 +379,7 @@ static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
     //------------------------------
 
     yac_interp_weights_write_to_file(
-      weights, weight_file_out, src_grid_name, tgt_grid_name, 3);
+      weights, weight_file_out, src_grid_name, tgt_grid_name);
 
     if (my_rank == 0) {
       enum yac_location ref_src_locations[1] = {CORNER};

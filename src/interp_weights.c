@@ -4111,7 +4111,7 @@ static void stencil_determine_tgt_global_id_range(
 static void determine_stencils_io_owner(
   struct interp_weight_stencil * stencils, size_t stencils_size,
   yac_int min_tgt_global_id, yac_int max_tgt_global_id,
-  int io_proc_step, int num_io_procs_int, int * io_owner) {
+  int num_io_procs_int, int * io_owner) {
 
   long long num_io_procs = (long long)num_io_procs_int;
   long long id_range =
@@ -4120,7 +4120,7 @@ static void determine_stencils_io_owner(
   for (size_t i = 0; i < stencils_size; ++i)
     io_owner[i] =
       ((int)(MIN(((long long)(stencils[i].tgt.global_id - min_tgt_global_id) *
-                 num_io_procs) / id_range, num_io_procs - 1))) * io_proc_step;
+                 num_io_procs) / id_range, num_io_procs - 1)));
 }
 
 static void stencil_get_fixed_values(
@@ -4462,13 +4462,12 @@ static void stencil_get_link_data(
 
 void yac_interp_weights_write_to_file(
   struct interp_weights * weights, char const * filename,
-  char const * src_grid_name, char const * tgt_grid_name, int io_proc_step) {
+  char const * src_grid_name, char const * tgt_grid_name) {
 
 #ifndef YAC_NETCDF_ENABLED
 
   UNUSED(weights);
   UNUSED(filename);
-  UNUSED(io_proc_step);
 
   die(
     "ERROR(yac_interp_weights_write_to_file): YAC_NETCDF_ENABLED not defined");
@@ -4480,22 +4479,28 @@ void yac_interp_weights_write_to_file(
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  // determine io parameters
-  int num_io_procs, io_idx;
-  int io_flag = yac_is_io_proc(&io_proc_step, comm, &num_io_procs, &io_idx);
+  // determine processes that will do output
+  int io_flag;
+  int * io_ranks;
+  int num_io_ranks;
+  yac_get_io_ranks(comm, &io_flag, &io_ranks, &num_io_ranks);
 
+  // determine range of global ids
   yac_int min_tgt_global_id, max_tgt_global_id;
-  // determine rank of global ids
   stencil_determine_tgt_global_id_range(
     weights->stencils, weights->stencils_size,
     &min_tgt_global_id, &max_tgt_global_id, comm);
 
+  // determine io owners for all stencils
   int * io_owner =
     xmalloc(weights->stencils_size * sizeof(*io_owner));
   determine_stencils_io_owner(
     weights->stencils, weights->stencils_size,
     min_tgt_global_id, max_tgt_global_id,
-    io_proc_step, num_io_procs, io_owner);
+    num_io_ranks, io_owner);
+  for (size_t i = 0; i < weights->stencils_size; ++i)
+    io_owner[i] = io_ranks[io_owner[i]];
+  free(io_ranks);
 
   size_t io_stencil_count = 0;
   struct interp_weight_stencil * io_stencils = NULL;

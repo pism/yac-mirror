@@ -46,6 +46,43 @@
 #include "io_utils.h"
 #include "math.h"
 
+void yac_get_io_ranks(
+  MPI_Comm comm, int * local_is_io, int ** io_ranks, int * num_io_ranks_) {
+
+  int rank, size;
+  yac_mpi_call(MPI_Comm_rank(comm, &rank), comm);
+  yac_mpi_call(MPI_Comm_size(comm, &size), comm);
+
+  // create one communicator per node
+  MPI_Comm node_comm;
+  yac_mpi_call(
+    MPI_Comm_split_type(
+      comm, MPI_COMM_TYPE_SHARED, rank, MPI_INFO_NULL, &node_comm), comm);
+
+  // determine rank within node comm
+  int node_rank;
+  yac_mpi_call(MPI_Comm_rank(node_comm, &node_rank), node_comm);
+
+  yac_mpi_call(MPI_Comm_free(&node_comm), comm);
+
+  int local_is_io_rank = node_rank == 0;
+
+  // determine root ranks on all nodes
+  int * is_io_rank = xmalloc((size_t)size * sizeof(*is_io_rank));
+  yac_mpi_call(
+    MPI_Allgather(
+      &local_is_io_rank, 1, MPI_INT, is_io_rank, 1, MPI_INT, comm), comm);
+
+  // compress is_io_rank into io_ranks
+  int num_io_ranks = 0;
+  for (int i = 0; i < size; ++i)
+    if (is_io_rank[i]) is_io_rank[num_io_ranks++] = i;
+
+  *local_is_io = local_is_io_rank;
+  *io_ranks = xrealloc(is_io_rank, (size_t)num_io_ranks * sizeof(**io_ranks));
+  *num_io_ranks_ = num_io_ranks;
+}
+
 static int determine_io_proc_step(int comm_size) {
 
 

@@ -440,7 +440,7 @@ int main(void) {
         "test_interp_weights_parallel_fixed.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, src_grid_name, tgt_grid_name, -1);
+        weights, weight_file_name, src_grid_name, tgt_grid_name);
 
       // read weights
       struct interp_method * method_stack[2] = {
@@ -601,7 +601,7 @@ int main(void) {
         "test_interp_weights_parallel_direct.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, src_grid_name, tgt_grid_name, -1);
+        weights, weight_file_name, src_grid_name, tgt_grid_name);
 
       // read weights
       struct interp_method * method_stack[2] = {
@@ -1968,7 +1968,7 @@ int main(void) {
         "test_interp_weights_parallel_empty.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, src_grid_name, tgt_grid_name, -1);
+        weights, weight_file_name, src_grid_name, tgt_grid_name);
 
       MPI_Barrier(MPI_COMM_WORLD);
 
@@ -1996,7 +1996,7 @@ int main(void) {
         "test_interp_weights_parallel_empty.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, src_grid_name, tgt_grid_name, -1);
+        weights, weight_file_name, src_grid_name, tgt_grid_name);
 
       MPI_Barrier(MPI_COMM_WORLD);
 
@@ -2025,7 +2025,7 @@ int main(void) {
         "test_interp_weights_parallel_empty.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, src_grid_name, tgt_grid_name, -1);
+        weights, weight_file_name, src_grid_name, tgt_grid_name);
 
       MPI_Barrier(MPI_COMM_WORLD);
 
@@ -2057,7 +2057,7 @@ int main(void) {
         "test_interp_weights_parallel_empty.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, src_grid_name, tgt_grid_name, -1);
+        weights, weight_file_name, src_grid_name, tgt_grid_name);
 
       MPI_Barrier(MPI_COMM_WORLD);
 
@@ -2089,7 +2089,7 @@ int main(void) {
         "test_interp_weights_parallel_empty.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, src_grid_name, tgt_grid_name, -1);
+        weights, weight_file_name, src_grid_name, tgt_grid_name);
 
       MPI_Barrier(MPI_COMM_WORLD);
 
@@ -2118,7 +2118,7 @@ int main(void) {
         "test_interp_weights_parallel_empty.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, src_grid_name, tgt_grid_name, -1);
+        weights, weight_file_name, src_grid_name, tgt_grid_name);
 
       MPI_Barrier(MPI_COMM_WORLD);
 
@@ -2184,7 +2184,7 @@ int main(void) {
       "test_interp_weights_parallel_bug_check.nc";
     // write weights to file
     yac_interp_weights_write_to_file(
-      weights, weight_file_name, src_grid_name, tgt_grid_name, -1);
+      weights, weight_file_name, src_grid_name, tgt_grid_name);
     MPI_Barrier(MPI_COMM_WORLD);
     if (comm_rank == 0) unlink(weight_file_name);
 

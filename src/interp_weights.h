@@ -189,13 +189,11 @@ void yac_interp_weights_wcopy_weights(
  * @param[in] filename      file name
  * @param[in] src_grid_name name of the source grid
  * @param[in] tgt_grid_name name of the target grid
- * @param[in] io_proc_step  every io_proc_step's process will read a
- *                          part of the file
  * @remark this call is collective
  */
 void yac_interp_weights_write_to_file(
   struct interp_weights * weights, char const * filename,
-  char const * src_grid_name, char const * tgt_grid_name, int io_proc_step);
+  char const * src_grid_name, char const * tgt_grid_name);
 
 /**
  * generates an interpolation from interpolation weights

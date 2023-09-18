@@ -145,10 +145,23 @@ static void read_weight_file(
   die("ERROR(read_weight_file): YAC_NETCDF_ENABLED not defined");
 #else
 
-  int num_io_procs, io_idx;
+  int rank;
+  yac_mpi_call(MPI_Comm_rank(comm, &rank), comm);
+
+  // determine ranks that do input
+  int local_is_io;
+  int * io_ranks;
+  int num_io_ranks;
+  yac_get_io_ranks(comm, &local_is_io, &io_ranks, &num_io_ranks);
+
+  int io_idx = INT_MAX;
+  if (local_is_io)
+    for (int i = 0; (i < num_io_ranks) && (io_idx == INT_MAX); ++i)
+      if (io_ranks[i] == rank) io_idx = i;
+  free(io_ranks);
 
   // if the local process does not have to read anything from the file
-  if (!yac_is_io_proc(&io_proc_step, comm, &num_io_procs, &io_idx)) return;
+  if (!local_is_io) return;
 
   // open weight file on io processes
   int ncid;
@@ -313,10 +326,10 @@ static void read_weight_file(
 
     size_t offset =
       (size_t)(((long long)io_idx * (long long)num_links_in_file) /
-               (long long)num_io_procs);
+               (long long)num_io_ranks);
     size_t count =
       (size_t)((((long long)io_idx + 1) * (long long)num_links_in_file) /
-               (long long)num_io_procs) - offset;
+               (long long)num_io_ranks) - offset;
 
     *num_links = count;
 
@@ -411,10 +424,10 @@ static void read_weight_file(
 
     size_t offset =
       (size_t)(((long long)io_idx * (long long)num_fixed_tgt) /
-               (long long)num_io_procs);
+               (long long)num_io_ranks);
     size_t count =
       (size_t)((((long long)io_idx + 1) * (long long)num_fixed_tgt) /
-               (long long)num_io_procs) - offset;
+               (long long)num_io_ranks) - offset;
 
     *fixed = xmalloc(num_fixed_values * sizeof(**fixed));
     *num_fixed = num_fixed_values;

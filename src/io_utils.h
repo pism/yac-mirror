@@ -59,6 +59,9 @@
 int yac_is_io_proc(
   int * io_proc_step, MPI_Comm comm, int * num_io_procs, int * io_idx);
 
+void yac_get_io_ranks(
+  MPI_Comm comm, int * local_is_io, int ** io_ranks, int * num_io_ranks);
+
 void yac_nc_open(const char * path, int omode, int * ncidp);
 void yac_nc_create(const char * path, int cmode, int * ncidp);
 void yac_nc_inq_varid(int ncid, char const * name, int * varidp);

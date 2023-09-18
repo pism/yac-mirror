@@ -264,7 +264,7 @@ int main(int argc, char *argv[]) {
 
       char const weight_file_out[] = "weight_file_out.nc";
       yac_interp_weights_write_to_file(
-        weights, weight_file_out, source_grid_name, target_grid_name, -1);
+        weights, weight_file_out, source_grid_name, target_grid_name);
 
       //---------------------
       // do the interpolation
