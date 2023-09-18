@@ -61,7 +61,7 @@
 
 static int mpi_initialised_by_yac = 0;
 static int yaxt_initialised_by_yac = 0;
-static int * comm_buffer = NULL;
+static size_t * comm_buffer = NULL;
 static size_t comm_buffer_array_size = 0;
 static int comm_buffer_in_use = 0;
 static int init_count = 0;
@@ -82,8 +82,8 @@ void yac_mpi_error(int error_code, MPI_Comm comm) {
 }
 
 void yac_alltoallv_p2p(
-  void const * send_buffer, int const * sendcounts, int const * sdispls,
-  void * recv_buffer, int const * recvcounts, int const * rdispls,
+  void const * send_buffer, size_t const * sendcounts, size_t const * sdispls,
+  void * recv_buffer, size_t const * recvcounts, size_t const * rdispls,
   size_t dt_size, MPI_Datatype dt, MPI_Comm comm) {
 
 #define USE_P2P_ALLTOALLV
@@ -102,21 +102,28 @@ void yac_alltoallv_p2p(
        ++j, lb = 0, ub = comm_rank) {
     for (int i = lb; i < ub; ++i) {
       if (sendcounts[i] > 0) {
-
+        YAC_ASSERT_F(
+          sendcounts[i] <= INT_MAX,
+          "ERROR(yac_alltoallv_p2p): sendcounts[%d] = %zu exceeds INT_MAX (%d)",
+          i, sendcounts[i], (int)INT_MAX)
         yac_mpi_call(
           MPI_Isend(
             (void const *)((unsigned char *)send_buffer +
-                           dt_size * (size_t)(sdispls[i])),
-            sendcounts[i], dt, i, 0,
+                           dt_size * sdispls[i]),
+            (int)(sendcounts[i]), dt, i, 0,
             comm, req + req_count), comm);
         ++req_count;
       }
       if (recvcounts[i] > 0) {
+        YAC_ASSERT_F(
+          recvcounts[i] <= INT_MAX,
+          "ERROR(yac_alltoallv_p2p): recvcounts[%d] = %zu exceeds INT_MAX (%d)",
+          i, recvcounts[i], (int)INT_MAX)
         yac_mpi_call(
           MPI_Irecv(
             (void *)((unsigned char *)recv_buffer +
-                     dt_size * (size_t)(rdispls[i])),
-            recvcounts[i], dt, i, 0,
+                     dt_size * rdispls[i]),
+            (int)(recvcounts[i]), dt, i, 0,
             comm, req + req_count), comm);
         ++req_count;
       }
@@ -125,65 +132,59 @@ void yac_alltoallv_p2p(
   yac_mpi_call(MPI_Waitall(req_count, req, MPI_STATUSES_IGNORE), comm);
   free(req);
 #else // USE_P2P_ALLTOALLV
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+  int * int_buffer = xmalloc(4 * comm_size * sizeof(*int_buffer));
+  int * int_sendcounts = int_buffer + 0 * comm_size;
+  int * int_sdispls    = int_buffer + 1 * comm_size;
+  int * int_recvcounts = int_buffer + 2 * comm_size;
+  int * int_rdispls    = int_buffer + 3 * comm_size;
+  for (int i = 0; i < comm_size; ++i) {
+    YAC_ASSERT_F(
+      sendcounts[i] <= INT_MAX,
+      "ERROR(yac_alltoallv_p2p): sendcounts[%d] = %zu exceeds INT_MAX (%d)",
+      i, sendcounts[i], (int)INT_MAX)
+    YAC_ASSERT_F(
+      sdispls[i] <= INT_MAX,
+      "ERROR(yac_alltoallv_p2p): sdispls[%d] = %zu exceeds INT_MAX (%d)",
+      i, sdispls[i], (int)INT_MAX)
+    YAC_ASSERT_F(
+      recvcounts[i] <= INT_MAX,
+      "ERROR(yac_alltoallv_p2p): recvcounts[%d] = %zu exceeds INT_MAX (%d)",
+      i, recvcounts[i], (int)INT_MAX)
+    YAC_ASSERT_F(
+      rdispls[i] <= INT_MAX,
+      "ERROR(yac_alltoallv_p2p): rdispls[%d] = %zu exceeds INT_MAX (%d)",
+      i, rdispls[i], (int)INT_MAX)
+    int_sendcounts[i] = (int)(sendcounts[i]);
+    int_sdispls[i] = (int)(sdispls[i]);
+    int_recvcounts[i] = (int)(recvcounts[i]);
+    int_rdispls[i] = (int)(rdispls[i]);
+  }
   yac_mpi_call(
-    MPI_Alltoallv(send_buffer, sendcounts, sdispls, dt,
-                  recv_buffer, recvcounts, rdispls, dt, comm), comm);
+    MPI_Alltoallv(send_buffer, int_sendcounts, int_sdispls, dt,
+                  recv_buffer, int_recvcounts, int_rdispls, dt, comm), comm);
+  free(int_buffer);
 #endif // USE_P2P_ALLTOALLV
 }
 
-void yac_alltoallv_int_p2p(
-  int const * send_buffer, int const * sendcounts, int const * sdispls,
-  int * recv_buffer, int const * recvcounts, int const * rdispls,
-  MPI_Comm comm) {
+#define YAC_ALLTOALL_P2P_TYPE(NAME, TYPE, TYPE_SIZE, MPI_TYPE) \
+  void yac_alltoallv_ ## NAME ## _p2p( \
+    TYPE const * send_buffer, size_t const * sendcounts, size_t const * sdispls, \
+    TYPE * recv_buffer, size_t const * recvcounts, size_t const * rdispls, \
+    MPI_Comm comm) { \
+    yac_alltoallv_p2p( \
+      (void const *)send_buffer, sendcounts, sdispls, \
+      (void *)recv_buffer, recvcounts, rdispls, \
+      TYPE_SIZE, MPI_TYPE, comm); \
+  }
 
-  yac_alltoallv_p2p(
-    (void const *)send_buffer, sendcounts, sdispls,
-    (void *)recv_buffer, recvcounts, rdispls,
-    sizeof(int), MPI_INT, comm);
-}
-
-void yac_alltoallv_yac_int_p2p(
-  yac_int const * send_buffer, int const * sendcounts, int const * sdispls,
-  yac_int * recv_buffer, int const * recvcounts, int const * rdispls,
-  MPI_Comm comm) {
-
-  yac_alltoallv_p2p(
-    (void const *)send_buffer, sendcounts, sdispls,
-    (void *)recv_buffer, recvcounts, rdispls,
-    sizeof(yac_int), yac_int_dt, comm);
-}
-
-void yac_alltoallv_uint64_p2p(
-  uint64_t const * send_buffer, int const * sendcounts, int const * sdispls,
-  uint64_t * recv_buffer, int const * recvcounts, int const * rdispls,
-  MPI_Comm comm) {
-
-  yac_alltoallv_p2p(
-    (void const *)send_buffer, sendcounts, sdispls,
-    (void *)recv_buffer, recvcounts, rdispls,
-    sizeof(uint64_t), MPI_UINT64_T, comm);
-}
-
-void yac_alltoallv_packed_p2p(
-  void const * send_buffer, int const * sendcounts, int const * sdispls,
-  void * recv_buffer, int const * recvcounts, int const * rdispls,
-  MPI_Comm comm) {
-
-  yac_alltoallv_p2p(
-    (void const *)send_buffer, sendcounts, sdispls,
-    (void *)recv_buffer, recvcounts, rdispls, 1, MPI_PACKED, comm);
-}
-
-void yac_alltoallv_dble_p2p(
-  double const * send_buffer, int const * sendcounts, int const * sdispls,
-  double * recv_buffer, int const * recvcounts, int const * rdispls,
-  MPI_Comm comm) {
-
-  yac_alltoallv_p2p(
-    (void const *)send_buffer, sendcounts, sdispls,
-    (void *)recv_buffer, recvcounts, rdispls,
-    sizeof(double), MPI_DOUBLE, comm);
-}
+YAC_ALLTOALL_P2P_TYPE(int, int, sizeof(int), MPI_INT)
+YAC_ALLTOALL_P2P_TYPE(yac_int, yac_int, sizeof(yac_int), yac_int_dt)
+YAC_ALLTOALL_P2P_TYPE(uint64, uint64_t, sizeof(uint64_t), MPI_UINT64_T)
+YAC_ALLTOALL_P2P_TYPE(packed, void, 1, MPI_PACKED)
+YAC_ALLTOALL_P2P_TYPE(dble, double, sizeof(double), MPI_DOUBLE)
+YAC_ALLTOALL_P2P_TYPE(size_t, size_t, sizeof(size_t), YAC_MPI_SIZE_T)
 
 void yac_alltoallv_p2p_group(
   void const * send_buffer, int const * sendcounts, int const * sdispls,
@@ -521,8 +522,8 @@ MPI_Datatype yac_create_resized(
 }
 
 void yac_generate_alltoallv_args(
-  int count, int const * sendcounts, int * recvcounts,
-  int * sdispls, int * rdispls, MPI_Comm comm) {
+  int count, size_t const * sendcounts, size_t * recvcounts,
+  size_t * sdispls, size_t * rdispls, MPI_Comm comm) {
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -530,13 +531,13 @@ void yac_generate_alltoallv_args(
   // exchange the number of requested points
   yac_mpi_call(
     MPI_Alltoall(
-      (void const*)sendcounts, count, MPI_INT,
-      (void*)recvcounts, count, MPI_INT, comm), comm);
+      (void const*)sendcounts, count, YAC_MPI_SIZE_T,
+      (void*)recvcounts, count, YAC_MPI_SIZE_T, comm), comm);
 
   // sdispls are offset by one position, this is intentional because this is
   // usefull for packing of data
   sdispls[0] = 0;
-  for (int i = 0, saccu = 0, raccu = 0; i < count * comm_size; ++i) {
+  for (size_t i = 0, saccu = 0, raccu = 0; i < count * comm_size; ++i) {
     sdispls[i+1] = saccu;
     rdispls[i] = raccu;
     saccu += sendcounts[i];
@@ -545,13 +546,13 @@ void yac_generate_alltoallv_args(
 }
 
 void yac_get_comm_buffers(
-  int count, int ** sendcounts, int ** recvcounts,
-  int ** sdispls, int ** rdispls, MPI_Comm comm) {
+  int count, size_t ** sendcounts, size_t ** recvcounts,
+  size_t ** sdispls, size_t ** rdispls, MPI_Comm comm) {
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  int * comm_buffer_;
+  size_t * comm_buffer_;
   if (!comm_buffer_in_use) {
     ENSURE_ARRAY_SIZE(
       comm_buffer, comm_buffer_array_size,
@@ -576,7 +577,8 @@ void yac_get_comm_buffers(
 }
 
 void yac_free_comm_buffers(
-  int * sendcounts, int * recvcounts, int * sdispls, int * rdispls) {
+  size_t * sendcounts, size_t * recvcounts,
+  size_t * sdispls, size_t * rdispls) {
 
   if (sendcounts != comm_buffer) free(sendcounts);
   else comm_buffer_in_use = 0;

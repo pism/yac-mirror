@@ -710,12 +710,17 @@ static void generate_dist_grid_remote_point_infos(
   int * vertex_ranks = ranks_buffer;
   int * edge_ranks = ranks_buffer + num_missing_vertices;
   size_t * size_t_buffer =
-    xmalloc(3 * total_num_missing * sizeof(*size_t_buffer));
+    xmalloc((3 * total_num_missing +
+             4 * (size_t)comm_size) * sizeof(*size_t_buffer));
   size_t * vertex_reorder = size_t_buffer;
   size_t * edge_reorder = size_t_buffer + num_missing_vertices;
   size_t * coord_indices = size_t_buffer + total_num_missing;
   size_t * ranks_idxs = coord_indices;
   size_t * cve_reorder = size_t_buffer + 2 * total_num_missing;
+  size_t * total_sendcounts = size_t_buffer + 3 * total_num_missing + 0 * comm_size;
+  size_t * total_recvcounts = size_t_buffer + 3 * total_num_missing + 1 * comm_size;
+  size_t * total_sdispls =    size_t_buffer + 3 * total_num_missing + 2 * comm_size;
+  size_t * total_rdispls =    size_t_buffer + 3 * total_num_missing + 3 * comm_size;
 
   size_t offset = 0;
   for (size_t i = 0, j = 0; i < dist_grid->count[CORNER]; ++i) {
@@ -789,15 +794,9 @@ static void generate_dist_grid_remote_point_infos(
   yac_quicksort_index_int_size_t(
     edge_ranks, num_missing_edges, edge_reorder);
 
-  int * sendcounts, * recvcounts, * sdispls, * rdispls;
+  size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
   yac_get_comm_buffers(
     2, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
-  int * int_buffer =
-    xmalloc(4 * (size_t)comm_size * sizeof(*int_buffer));
-  int * total_sendcounts = int_buffer + 0 * comm_size;
-  int * total_recvcounts = int_buffer + 1 * comm_size;
-  int * total_sdispls =    int_buffer + 2 * comm_size;
-  int * total_rdispls =    int_buffer + 3 * comm_size;
 
   for (size_t i = 0; i < num_missing_vertices; ++i)
       sendcounts[2 * vertex_ranks[i] + 0]++;
@@ -808,7 +807,8 @@ static void generate_dist_grid_remote_point_infos(
     2, sendcounts, recvcounts, sdispls, rdispls, comm);
 
   size_t num_requested_ids[2] = {0,0};
-  for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
+  size_t saccu = 0, raccu = 0;
+  for (int i = 0; i < comm_size; ++i) {
     total_sdispls[i] = saccu;
     total_rdispls[i] = raccu;
     total_sendcounts[i] = 0;
@@ -816,13 +816,13 @@ static void generate_dist_grid_remote_point_infos(
     for (int j = 0; j < 2; ++j) {
       total_sendcounts[i] += sendcounts[2 * i + j];
       total_recvcounts[i] += recvcounts[2 * i + j];
-      num_requested_ids[j] += (size_t)(recvcounts[2 * i + j]);
+      num_requested_ids[j] += recvcounts[2 * i + j];
     }
     saccu += total_sendcounts[i];
     raccu += total_recvcounts[i];
   }
-  size_t request_count = (size_t)(total_recvcounts[comm_size - 1]) +
-                         (size_t)(total_rdispls[comm_size - 1]);
+  size_t request_count = total_recvcounts[comm_size - 1] +
+                         total_rdispls[comm_size - 1];
 
   yac_int * exchange_id_buffer =
     xmalloc(
@@ -832,11 +832,11 @@ static void generate_dist_grid_remote_point_infos(
 
   // pack the ids for which the local process is missing the owner information
   for (size_t i = 0; i < num_missing_vertices; ++i) {
-    int pos = sdispls[2 * vertex_ranks[i] + 0 + 1]++;
+    size_t pos = sdispls[2 * vertex_ranks[i] + 0 + 1]++;
     id_send_buffer[pos] = dist_grid->ids[CORNER][vertex_reorder[i]];
   }
   for (size_t i = 0; i < num_missing_edges; ++i) {
-    int pos = sdispls[2 * edge_ranks[i] + 1 + 1]++;
+    size_t pos = sdispls[2 * edge_ranks[i] + 1 + 1]++;
     id_send_buffer[pos] = dist_grid->ids[EDGE][edge_reorder[i]];
   }
 
@@ -921,7 +921,7 @@ static void generate_dist_grid_remote_point_infos(
     size_t send_buffer_size = 0, offset = 0, offsets[2] = {0,0};
     for (int i = 0; i < comm_size; ++i) {
       for (int j = 0; j < 2; ++j) {
-        size_t curr_count = (size_t)(recvcounts[2 * i + j]);
+        size_t curr_count = recvcounts[2 * i + j];
         // get pack sizes
         yac_remote_point_infos_pack(
           found_points[j] + offsets[j],
@@ -940,33 +940,26 @@ static void generate_dist_grid_remote_point_infos(
     size_t send_offset = 0, recv_offset = 0;
     size_t saccu = 0, raccu = 0;
     for (int i = 0; i < comm_size; ++i) {
-      total_sdispls[i] = (int)saccu;
-      total_rdispls[i] = (int)raccu;
-      int curr_sendcount = 0, curr_recvcount = 0;
+      total_sdispls[i] = saccu;
+      total_rdispls[i] = raccu;
+      size_t curr_sendcount = 0, curr_recvcount = 0;
       for (int k = 0; k < 2; ++k) {
-        for (int j = 0; j < recvcounts[2 * i + k]; ++j, ++send_offset)
+        for (size_t j = 0; j < recvcounts[2 * i + k]; ++j, ++send_offset)
           curr_sendcount += (size_t)(send_pack_sizes[send_offset]);
-        for (int j = 0; j < sendcounts[2 * i + k]; ++j, ++recv_offset)
+        for (size_t j = 0; j < sendcounts[2 * i + k]; ++j, ++recv_offset)
           curr_recvcount += (size_t)(recv_pack_sizes[recv_offset]);
       }
-      total_sendcounts[i] = (int)curr_sendcount;
-      total_recvcounts[i] = (int)curr_recvcount;
-
-      YAC_ASSERT(
-        (saccu <= INT_MAX) && (raccu <= INT_MAX) &&
-        (curr_sendcount <= INT_MAX) && (curr_recvcount <= INT_MAX),
-        "ERROR(generate_dist_grid_remote_point_infos): "
-        "int argument to MPI is bigger than INT_MAX")
-
+      total_sendcounts[i] = curr_sendcount;
+      total_recvcounts[i] = curr_recvcount;
       saccu += curr_sendcount;
       raccu += curr_recvcount;
     }
   }
 
   // exchange results
-  yac_alltoallv_p2p(
+  yac_alltoallv_packed_p2p(
     send_result_buffer, total_sendcounts, total_sdispls,
-    recv_result_buffer, total_recvcounts, total_rdispls, 1, MPI_PACKED, comm);
+    recv_result_buffer, total_recvcounts, total_rdispls, comm);
 
   // unpack results
   {
@@ -978,8 +971,7 @@ static void generate_dist_grid_remote_point_infos(
       for (int j = 0; j < 2; ++j) {
         size_t curr_count = sendcounts[2 * i + j];
         for (size_t k = 0; k < curr_count; ++k, ++counts[j], ++count) {
-          int curr_buffer_size =
-            recv_pack_sizes[(size_t)(sdispls[2 * i + j]) + k];
+          int curr_buffer_size = recv_pack_sizes[sdispls[2 * i + j] + k];
           int position = 0;
           yac_remote_point_infos_unpack(
             (void*)((unsigned char*)recv_result_buffer + offset),
@@ -994,7 +986,6 @@ static void generate_dist_grid_remote_point_infos(
   yac_mpi_call(MPI_Type_free(&point_info_dt), comm);
 
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
-  free(int_buffer);
   free(result_buffer);
   free(pack_size_buffer);
   free(remote_point_infos_buffer);
@@ -1233,7 +1224,7 @@ static int * generate_vertex_ids(
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  int * sendcounts, * recvcounts, * sdispls, * rdispls;
+  size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
   yac_get_comm_buffers(
     1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
@@ -1244,8 +1235,8 @@ static int * generate_vertex_ids(
     1, sendcounts, recvcounts, sdispls, rdispls, comm);
 
   size_t orig_vertex_count = grid->num_vertices;
-  size_t dist_vertex_count = (size_t)(recvcounts[comm_size - 1]) +
-                             (size_t)(rdispls[comm_size - 1]);
+  size_t dist_vertex_count =
+    recvcounts[comm_size - 1] + rdispls[comm_size - 1];
 
   struct id_reorder_coord * id_reorder_coord_buffer =
     xmalloc((orig_vertex_count + dist_vertex_count) *
@@ -1257,7 +1248,7 @@ static int * generate_vertex_ids(
 
   // pack send buffer
   for (size_t i = 0; i < orig_vertex_count; ++i) {
-    int pos = sdispls[vertex_ranks[i] + 1]++;
+    size_t pos = sdispls[vertex_ranks[i] + 1]++;
     id_reorder_coord_send_buffer[pos].reorder_idx = i;
     for (int j = 0; j < 3; ++j)
       id_reorder_coord_send_buffer[pos].coord[j] =
@@ -1402,14 +1393,14 @@ static void generate_ce_ids(
   int * edge_ranks =
     rank_buffer + ((ids_available_global[0])?0:(grid->num_cells));
 
-  int * int_buffer =
-    xmalloc((8 * (size_t)comm_size + 1) * sizeof(*int_buffer));
-  int * sendcounts = int_buffer + 0 * comm_size;
-  int * recvcounts = int_buffer + 2 * comm_size;
-  int * total_sendcounts = int_buffer + 4 * comm_size;
-  int * total_recvcounts = int_buffer + 5 * comm_size;
-  int * total_sdispls = int_buffer + 6 * comm_size;
-  int * total_rdispls = int_buffer + 7 * comm_size + 1;
+  size_t * size_t_buffer =
+    xmalloc((8 * (size_t)comm_size + 1) * sizeof(*size_t_buffer));
+  size_t * sendcounts = size_t_buffer + 0 * comm_size;
+  size_t * recvcounts = size_t_buffer + 2 * comm_size;
+  size_t * total_sendcounts = size_t_buffer + 4 * comm_size;
+  size_t * total_recvcounts = size_t_buffer + 5 * comm_size;
+  size_t * total_sdispls = size_t_buffer + 6 * comm_size;
+  size_t * total_rdispls = size_t_buffer + 7 * comm_size + 1;
   memset(sendcounts, 0, 2 * (size_t)comm_size * sizeof(*sendcounts));
 
   yac_int * cell_to_vertex_ids = NULL;
@@ -1487,27 +1478,30 @@ static void generate_ce_ids(
   }
 
   // exchange the number of cells and edges
-  yac_mpi_call(MPI_Alltoall(sendcounts, 2, MPI_INT,
-                            recvcounts, 2, MPI_INT, comm), comm);
+  yac_mpi_call(MPI_Alltoall(sendcounts, 2, YAC_MPI_SIZE_T,
+                            recvcounts, 2, YAC_MPI_SIZE_T, comm), comm);
 
   total_sdispls[0] = 0;
   size_t recv_counts[2] = {0,0};
-  for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
+  size_t saccu = 0, raccu = 0;
+  for (int i = 0; i < comm_size; ++i) {
     total_sdispls[i+1] = saccu;
     total_rdispls[i] = raccu;
     recv_counts[0] += recvcounts[2 * i + 0];
     recv_counts[1] += recvcounts[2 * i + 1];
-    total_sendcounts[i] = sendcounts[2 * i + 0] * max_num_vertices_per_cell +
+    total_sendcounts[i] = sendcounts[2 * i + 0] *
+                          (size_t)max_num_vertices_per_cell +
                           sendcounts[2 * i + 1] * 2;
-    total_recvcounts[i] = recvcounts[2 * i + 0] * max_num_vertices_per_cell +
+    total_recvcounts[i] = recvcounts[2 * i + 0] *
+                          (size_t)max_num_vertices_per_cell +
                           recvcounts[2 * i + 1] * 2;
     saccu += total_sendcounts[i];
     raccu += total_recvcounts[i];
   }
-  size_t local_data_count = (size_t)(total_sendcounts[comm_size - 1]) +
-                            (size_t)(total_sdispls[comm_size]);
-  size_t recv_count = (size_t)(total_recvcounts[comm_size - 1]) +
-                      (size_t)(total_rdispls[comm_size - 1]);
+  size_t local_data_count = total_sendcounts[comm_size - 1] +
+                            total_sdispls[comm_size];
+  size_t recv_count = total_recvcounts[comm_size - 1] +
+                      total_rdispls[comm_size - 1];
 
   yac_int * yac_int_buffer =
     xmalloc((local_data_count + recv_count) * sizeof(*yac_int_buffer));
@@ -1530,10 +1524,9 @@ static void generate_ce_ids(
   free(cell_to_vertex_ids);
 
   // exchange data
-  yac_alltoallv_p2p(
+  yac_alltoallv_yac_int_p2p(
     send_buffer, total_sendcounts, total_sdispls,
-    recv_buffer, total_recvcounts, total_rdispls,
-    sizeof(*send_buffer), yac_int_dt, comm);
+    recv_buffer, total_recvcounts, total_rdispls, comm);
 
   struct n_ids_reorder * n_ids_reorder_buffer =
     xmalloc((recv_counts[0] + recv_counts[1]) * sizeof(*n_ids_reorder_buffer));
@@ -1547,8 +1540,8 @@ static void generate_ce_ids(
   recv_counts[1] = 0;
   for (int i = 0; i < comm_size; ++i) {
     for (int j = 0; j < 2; ++j) {
-      int curr_count = recvcounts[2 * i + j];
-      for (int k = 0; k < curr_count; ++k, ++reorder_idx, ++recv_counts[j]) {
+      size_t curr_count = recvcounts[2 * i + j];
+      for (size_t k = 0; k < curr_count; ++k, ++reorder_idx, ++recv_counts[j]) {
         n_ids_reorder[j][recv_counts[j]].count = index_counts[j];
         n_ids_reorder[j][recv_counts[j]].ids = recv_buffer + offset;
         n_ids_reorder[j][recv_counts[j]].reorder_idx = reorder_idx;
@@ -1615,7 +1608,8 @@ static void generate_ce_ids(
   free(n_ids_reorder_buffer);
 
   // generate count and displs data
-  for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
+  saccu = 0, raccu = 0;
+  for (int i = 0; i < comm_size; ++i) {
     total_sdispls[i] = saccu;
     total_rdispls[i] = raccu;
     saccu +=
@@ -1625,10 +1619,9 @@ static void generate_ce_ids(
   }
 
   // exchange generated global ids data
-  yac_alltoallv_p2p(
+  yac_alltoallv_yac_int_p2p(
     send_global_ids, total_sendcounts, total_sdispls,
-    recv_global_ids, total_recvcounts, total_rdispls,
-    sizeof(*send_global_ids), yac_int_dt, comm);
+    recv_global_ids, total_recvcounts, total_rdispls, comm);
 
   if ((!ids_available_global[0]) && (grid->num_cells > 0))
     grid->cell_ids = xmalloc(grid->num_cells * sizeof(*grid->cell_ids));
@@ -1644,7 +1637,7 @@ static void generate_ce_ids(
       grid->edge_ids[i] = recv_global_ids[total_rdispls[edge_ranks[i]]++];
 
   free(rank_buffer);
-  free(int_buffer);
+  free(size_t_buffer);
   free(global_ids_buffer);
 }
 
@@ -1818,15 +1811,15 @@ static struct remote_points ** generate_dist_remote_points(
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  int * sendcounts, * recvcounts, * sdispls, * rdispls;
+  size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
   yac_get_comm_buffers(
     3, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
-  int * int_buffer =
-    xmalloc(4 * (size_t)comm_size * sizeof(*int_buffer));
-  int * total_sendcounts = int_buffer + 0 * comm_size;
-  int * total_recvcounts = int_buffer + 1 * comm_size;
-  int * total_sdispls =    int_buffer + 2 * comm_size;
-  int * total_rdispls =    int_buffer + 3 * comm_size;
+  size_t * size_t_buffer =
+    xmalloc(4 * (size_t)comm_size * sizeof(*size_t_buffer));
+  size_t * total_sendcounts = size_t_buffer + 0 * comm_size;
+  size_t * total_recvcounts = size_t_buffer + 1 * comm_size;
+  size_t * total_sdispls =    size_t_buffer + 2 * comm_size;
+  size_t * total_rdispls =    size_t_buffer + 3 * comm_size;
 
   struct {
     size_t count;
@@ -1868,7 +1861,8 @@ static struct remote_points ** generate_dist_remote_points(
     3, sendcounts, recvcounts, sdispls, rdispls, comm);
 
   size_t receive_counts[3] = {0,0,0};
-  for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
+  size_t saccu = 0, raccu = 0;
+  for (int i = 0; i < comm_size; ++i) {
     total_sdispls[i] = saccu;
     total_rdispls[i] = raccu;
     total_sendcounts[i] = 0;
@@ -1876,15 +1870,15 @@ static struct remote_points ** generate_dist_remote_points(
     for (int location = 0; location < 3; ++location) {
       total_sendcounts[i] += sendcounts[3 * i + location];
       total_recvcounts[i] += recvcounts[3 * i + location];
-      receive_counts[location] += (size_t)(recvcounts[3 * i + location]);
+      receive_counts[location] += recvcounts[3 * i + location];
     }
     saccu += total_sendcounts[i];
     raccu += total_recvcounts[i];
   }
-  size_t local_data_count = (size_t)(total_sendcounts[comm_size - 1]) +
-                            (size_t)(total_sdispls[comm_size - 1]);
-  size_t recv_count = (size_t)(total_recvcounts[comm_size - 1]) +
-                      (size_t)(total_rdispls[comm_size - 1]);
+  size_t local_data_count = total_sendcounts[comm_size - 1] +
+                            total_sdispls[comm_size - 1];
+  size_t recv_count = total_recvcounts[comm_size - 1] +
+                      total_rdispls[comm_size - 1];
 
   struct id_pos * id_pos_buffer =
     xmalloc((local_data_count + recv_count) * sizeof(*id_pos_buffer));
@@ -1906,7 +1900,7 @@ static struct remote_points ** generate_dist_remote_points(
       if (core_mask[i]) {
         yac_int global_id = ids[i];
         for (int j = 0; j < curr_num_ranks; ++j) {
-          int pos = sdispls[3 * ranks[j] + location + 1]++;
+          size_t pos = sdispls[3 * ranks[j] + location + 1]++;
           id_pos_send_buffer[pos].global_id = global_id;
           id_pos_send_buffer[pos].orig_pos = i;
         }
@@ -1930,7 +1924,7 @@ static struct remote_points ** generate_dist_remote_points(
   size_t dist_owner_counts[3] = {0, 0, 0};
   for (int i = 0; i < comm_size; ++i)
     for (int location = 0; location < 3; ++location)
-      dist_owner_counts[location] += (size_t)(recvcounts[3 * i + location]);
+      dist_owner_counts[location] += recvcounts[3 * i + location];
   size_t max_dist_owner_count =
     MAX(MAX(dist_owner_counts[0], dist_owner_counts[1]), dist_owner_counts[2]);
   struct single_remote_point * temp_buffer =
@@ -1943,10 +1937,10 @@ static struct remote_points ** generate_dist_remote_points(
 
     size_t count = 0;
     for (int i = 0; i < comm_size; ++i) {
-      int curr_recvcount = recvcounts[3 * i + location];
+      size_t curr_recvcount = recvcounts[3 * i + location];
       struct id_pos * curr_id_pos =
         id_pos_recv_buffer + rdispls[3 * i + location];
-      for (int k = 0; k < curr_recvcount; ++k, ++count) {
+      for (size_t k = 0; k < curr_recvcount; ++k, ++count) {
         temp_buffer[count].global_id = curr_id_pos[k].global_id;
         temp_buffer[count].data.orig_pos = curr_id_pos[k].orig_pos;
         temp_buffer[count].data.rank = i;
@@ -2007,7 +2001,7 @@ static struct remote_points ** generate_dist_remote_points(
 
   free(id_pos_buffer);
   free(temp_buffer);
-  free(int_buffer);
+  free(size_t_buffer);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
 
   return dist_owners;
@@ -2030,13 +2024,13 @@ static void generate_sorted_ids(
 
 static Xt_xmap generate_xmap_data(
   void * data, size_t count, MPI_Comm comm,
-  void(*set_sendcounts)(void*,size_t,int*),
-  void(*pack)(void*,size_t,int*,int*,int*)) {
+  void(*set_sendcounts)(void*,size_t,size_t*),
+  void(*pack)(void*,size_t,size_t*,int*,int*)) {
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  int * sendcounts, * recvcounts, * sdispls, * rdispls;
+  size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
   yac_get_comm_buffers(
     1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
@@ -2044,14 +2038,14 @@ static Xt_xmap generate_xmap_data(
 
   yac_generate_alltoallv_args(
     1, sendcounts, recvcounts, sdispls, rdispls, comm);
-  int num_src_msg = 0, num_dst_msg = 0;
+  size_t num_src_msg = 0, num_dst_msg = 0;
   for (int i = 0; i < comm_size; ++i) {
     num_src_msg += (recvcounts[i] > 0);
     num_dst_msg += (sendcounts[i] > 0);
   }
 
   size_t recv_count =
-    (size_t)(rdispls[comm_size-1]) + (size_t)(recvcounts[comm_size-1]);
+    rdispls[comm_size-1] + recvcounts[comm_size-1];
 
   int * pos_buffer =
     xmalloc((recv_count + 2 * count) * sizeof(*pos_buffer));
@@ -2104,7 +2098,7 @@ static Xt_xmap generate_xmap_data(
 }
 
 static void generate_xmap_set_sendcounts_remote_points(
-  void * data, size_t count, int * sendcounts) {
+  void * data, size_t count, size_t * sendcounts) {
 
   struct remote_point * remote_point_data = (struct remote_point *)data;
 
@@ -2118,18 +2112,22 @@ static void generate_xmap_set_sendcounts_remote_points(
 }
 
 static void generate_xmap_pack_remote_points(
-  void * data, size_t count, int * sdispls,
+  void * data, size_t count, size_t * sdispls,
   int * dst_pos_buffer, int * send_pos_buffer) {
 
   struct remote_point * remote_point_data = (struct remote_point *)data;
+
+  YAC_ASSERT(
+    count <= INT_MAX,
+    "ERROR(generate_xmap_pack_remote_points): count exceeds INT_MAX");
 
   for (size_t i = 0; i < count; ++i) {
     struct remote_point_info * curr_info =
       (remote_point_data[i].data.count > 1)?
         (remote_point_data[i].data.data.multi):
         (&(remote_point_data[i].data.data.single));
-    int pos = sdispls[curr_info->rank+1]++;
-    dst_pos_buffer[pos] = (int)i;
+    size_t pos = sdispls[curr_info->rank+1]++;
+    dst_pos_buffer[pos] = i;
     send_pos_buffer[pos] = (int)(curr_info->orig_pos);
   }
 }
@@ -2144,7 +2142,7 @@ static Xt_xmap generate_xmap_from_remote_points(
 }
 
 static void generate_xmap_set_sendcounts_remote_point_info(
-  void * data, size_t count, int * sendcounts) {
+  void * data, size_t count, size_t * sendcounts) {
 
   struct remote_point_info * point_infos = (struct remote_point_info *)data;
 
@@ -2152,14 +2150,18 @@ static void generate_xmap_set_sendcounts_remote_point_info(
 }
 
 static void generate_xmap_pack_remote_point_info(
-  void * data, size_t count, int * sdispls,
+  void * data, size_t count, size_t * sdispls,
   int * dst_pos_buffer, int * send_pos_buffer) {
 
   struct remote_point_info * point_infos = (struct remote_point_info *)data;
 
+  YAC_ASSERT(
+    count <= INT_MAX,
+    "ERROR(generate_xmap_pack_remote_point_info): count exceeds INT_MAX");
+
   for (size_t i = 0; i < count; ++i) {
-    int pos = sdispls[point_infos[i].rank+1]++;
-    dst_pos_buffer[pos] = (int)i;
+    size_t pos = sdispls[point_infos[i].rank+1]++;
+    dst_pos_buffer[pos] = i;
     send_pos_buffer[pos] = (int)(point_infos[i].orig_pos);
   }
 }
@@ -4308,7 +4310,7 @@ static void yac_dist_grid_single_remote_point_to_local(
   qsort(missing_ids, remote_count, sizeof(*missing_ids),
         compare_single_remote_point_reorder_owner);
 
-  int * sendcounts, * recvcounts, * sdispls, * rdispls;
+  size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
   yac_get_comm_buffers(
     1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
@@ -4318,8 +4320,7 @@ static void yac_dist_grid_single_remote_point_to_local(
   yac_generate_alltoallv_args(
     1, sendcounts, recvcounts, sdispls, rdispls, comm);
 
-  size_t recv_count =
-    (size_t)(rdispls[comm_size-1]) + (size_t)(recvcounts[comm_size-1]);
+  size_t recv_count = rdispls[comm_size-1] + recvcounts[comm_size-1];
 
   uint64_t * uint64_t_buffer =
     xmalloc((remote_count + recv_count) * sizeof(*uint64_t_buffer));
@@ -4356,16 +4357,15 @@ static void yac_dist_grid_single_remote_point_to_local(
 
   memset(sendcounts, 0, (size_t)comm_size * sizeof(*sendcounts));
   for (int i = 0, k = 0; i < comm_size; ++i)
-    for (int j = 0; j < recvcounts[i]; ++j, ++k)
-      sendcounts[i] += pack_sizes[k];
+    for (size_t j = 0; j < recvcounts[i]; ++j, ++k)
+      sendcounts[i] += (size_t)(pack_sizes[k]);
 
   free(pack_sizes);
 
   yac_generate_alltoallv_args(
     1, sendcounts, recvcounts, sdispls, rdispls, comm);
 
-  recv_count =
-    (size_t)(rdispls[comm_size-1]) + (size_t)(recvcounts[comm_size-1]);
+  recv_count = rdispls[comm_size-1] + recvcounts[comm_size-1];
 
   void * packed_recv_data = xmalloc(recv_count);
 
@@ -4410,7 +4410,7 @@ void yac_dist_grid_pair_do_point_search_(
   yac_proc_sphere_part_do_point_search(
     grid_pair->proc_sphere_part, search_coords, count, ranks);
 
-  int * sendcounts, * recvcounts, * sdispls, * rdispls;
+  size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
   yac_get_comm_buffers(
     1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
   for (size_t i = 0; i < count; ++i) sendcounts[ranks[i]]++;
@@ -4440,7 +4440,7 @@ void yac_dist_grid_pair_do_point_search_(
       coord_local_buffer[k][2] = search_coords[i][2];
       ++k;
     } else {
-      int displ = sdispls[ranks[i]+1]++;
+      size_t displ = sdispls[ranks[i]+1]++;
       coord_send_buffer[displ][0] = search_coords[i][0];
       coord_send_buffer[displ][1] = search_coords[i][1];
       coord_send_buffer[displ][2] = search_coords[i][2];
@@ -4514,7 +4514,7 @@ void yac_dist_grid_pair_do_point_search_(
       cells[i] = local_cells[request_count + k];
       ++k;
     } else {
-      int displ = sdispls[ranks[i]]++;
+      size_t displ = sdispls[ranks[i]]++;
       cells[i] = new_local_cells[displ];
     }
   }
@@ -4718,28 +4718,35 @@ void yac_dist_grid_pair_do_nnn_search(
       "ERROR(yac_dist_grid_pair_do_nnn_search): insufficient number of "
       "unmasked points")
 
-    int * sendcounts, * recvcounts, * sdispls, * rdispls;
+    size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
     yac_get_comm_buffers(
       1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
-    memset(recvcounts, 0, (size_t)comm_size * sizeof(*recvcounts));
 
     // get ranks of processes that have additional data or require data in
     // order to have enough source points to do a initial nnn search
+    int * flag_buffer = xcalloc(2 * (size_t)comm_size, sizeof(*flag_buffer));
+    int * send_flags = flag_buffer;
+    int * recv_flags = flag_buffer + comm_size;
     yac_proc_sphere_part_get_neigh_ranks(
       grid_pair->proc_sphere_part, unmasked_local_counts, (uint64_t)n,
-      sendcounts, recvcounts, comm_rank, comm_size);
+      send_flags, recv_flags, comm_rank, comm_size);
+    for (int i = 0; i < comm_size; ++i) {
+      sendcounts[i] = (size_t)send_flags[i];
+      recvcounts[i] = (size_t)recv_flags[i];
+    }
+    free(flag_buffer);
 
     size_t local_send_count = (size_t)(MIN(unmasked_local_count, n));
 
-    for (int i = 0, raccu = 0; i < comm_size; ++i) {
+    size_t raccu = 0;
+    for (int i = 0; i < comm_size; ++i) {
       sdispls[i] = 0;
       rdispls[i] = raccu;
-      sendcounts[i] *= (int)local_send_count;
+      sendcounts[i] *= local_send_count;
       raccu += (recvcounts[i] *= (int)(MIN(unmasked_local_counts[i], n)));
     }
 
-    size_t recv_count =
-      (size_t)(recvcounts[comm_size-1]) + (size_t)(rdispls[comm_size-1]);
+    size_t recv_count = recvcounts[comm_size-1] + rdispls[comm_size-1];
 
     struct single_remote_point * single_remote_point_buffer =
       xmalloc(
@@ -4866,7 +4873,7 @@ void yac_dist_grid_pair_do_nnn_search(
     num_request_ranks += (size_t)(num_requests[i] = new_num_requests);
   }
 
-  int * sendcounts, * recvcounts, * sdispls, * rdispls;
+  size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
   yac_get_comm_buffers(
     1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
@@ -4875,8 +4882,7 @@ void yac_dist_grid_pair_do_nnn_search(
   yac_generate_alltoallv_args(
     1, sendcounts, recvcounts, sdispls, rdispls, comm);
 
-  size_t recv_count =
-    (size_t)(rdispls[comm_size-1]) + (size_t)(recvcounts[comm_size-1]);
+  size_t recv_count = rdispls[comm_size-1] + recvcounts[comm_size-1];
 
   coordinate_pointer coord_buffer =
     xmalloc((num_request_ranks + recv_count) * sizeof(*coord_buffer));
@@ -5036,14 +5042,14 @@ void yac_dist_grid_pair_do_bnd_circle_search(
     rank_buffer_size += (size_t)(num_ranks[i]);
   }
 
-  int * int_buffer =
-    xmalloc(4 * (size_t)comm_size * sizeof(*int_buffer));
-  int * result_sendcounts = int_buffer + 0 * comm_size;
-  int * result_recvcounts = int_buffer + 1 * comm_size;
-  int * result_sdispls =    int_buffer + 2 * comm_size;
-  int * result_rdispls =    int_buffer + 3 * comm_size;
+  size_t * size_t_buffer =
+    xmalloc(4 * (size_t)comm_size * sizeof(*size_t_buffer));
+  size_t * result_sendcounts = size_t_buffer + 0 * comm_size;
+  size_t * result_recvcounts = size_t_buffer + 1 * comm_size;
+  size_t * result_sdispls =    size_t_buffer + 2 * comm_size;
+  size_t * result_rdispls =    size_t_buffer + 3 * comm_size;
 
-  int * sendcounts, * recvcounts, * sdispls, * rdispls;
+  size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
   yac_get_comm_buffers(
     1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
@@ -5055,16 +5061,14 @@ void yac_dist_grid_pair_do_bnd_circle_search(
   }
 
   // local overlaps do not need to be send around
-  size_t local_count = (size_t)(sendcounts[comm_rank]);
+  size_t local_count = sendcounts[comm_rank];
   sendcounts[comm_rank] = 0;
 
   yac_generate_alltoallv_args(
     1, sendcounts, recvcounts, sdispls, rdispls, comm);
 
-  size_t send_count =
-    (size_t)(sdispls[comm_size]) + (size_t)(sendcounts[comm_size-1]);
-  size_t recv_count =
-    (size_t)(rdispls[comm_size-1]) + (size_t)(recvcounts[comm_size-1]);
+  size_t send_count = sdispls[comm_size] + sendcounts[comm_size-1];
+  size_t recv_count = rdispls[comm_size-1] + recvcounts[comm_size-1];
 
   struct bounding_circle * bnd_circle_buffer =
     xmalloc((send_count + recv_count + local_count) *
@@ -5154,22 +5158,23 @@ void yac_dist_grid_pair_do_bnd_circle_search(
     num_remote_cells_per_bnd_circle, sendcounts, sdispls,
     sizeof(*num_local_cells_per_bnd_circle_uint64_t), MPI_UINT64_T, comm);
 
-  for (int i = 0, saccu = 0, raccu = 0, soffset = 0, roffset = 0;
-       i < comm_size; ++i) {
+  size_t saccu = 0, raccu = 0, soffset = 0, roffset = 0;
+  for (int i = 0; i < comm_size; ++i) {
 
     result_sdispls[i] = saccu;
     result_rdispls[i] = raccu;
 
-    int sendcount = recvcounts[i];
-    int recvcount = sendcounts[i];
+    size_t sendcount = recvcounts[i];
+    size_t recvcount = sendcounts[i];
 
     result_sendcounts[i] = 0;
     result_recvcounts[i] = 0;
-    for (int j = 0; j < sendcount; ++j, ++soffset)
+    for (size_t j = 0; j < sendcount; ++j, ++soffset)
       result_sendcounts[i] +=
-        (int)(num_local_cells_per_bnd_circle_uint64_t[soffset]);
-    for (int j = 0; j < recvcount; ++j, ++roffset)
-      result_recvcounts[i] += (int)(num_remote_cells_per_bnd_circle[roffset]);
+        (size_t)(num_local_cells_per_bnd_circle_uint64_t[soffset]);
+    for (size_t j = 0; j < recvcount; ++j, ++roffset)
+      result_recvcounts[i] +=
+        (size_t)(num_remote_cells_per_bnd_circle[roffset]);
 
     saccu += result_sendcounts[i];
     raccu += result_recvcounts[i];
@@ -5249,7 +5254,7 @@ void yac_dist_grid_pair_do_bnd_circle_search(
         for (uint64_t k = 0; k < curr_num_results; ++k, ++reorder)
           reorder_idx[local_offset++] = reorder;
       } else {
-        int rank_pos = sdispls[rank]++;
+        size_t rank_pos = sdispls[rank]++;
         uint64_t curr_num_results = num_remote_cells_per_bnd_circle[rank_pos];
         num_results_per_bnd_circle[i] += (size_t)curr_num_results;
         for (uint64_t k = 0; k < curr_num_results; ++k, ++reorder)
@@ -5260,7 +5265,7 @@ void yac_dist_grid_pair_do_bnd_circle_search(
   free(uint64_t_buffer);
   free(num_ranks);
   free(rank_buffer);
-  free(int_buffer);
+  free(size_t_buffer);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
 
   yac_quicksort_index_size_t_size_t(
@@ -5488,7 +5493,7 @@ static void yac_dist_grid_get_cell_neighbours(
     yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
     yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-    int * sendcounts, * recvcounts, * sdispls, * rdispls;
+    size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
     yac_get_comm_buffers(
       1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
     int * int_buffer =
@@ -5528,9 +5533,9 @@ static void yac_dist_grid_get_cell_neighbours(
       1, sendcounts, recvcounts, sdispls, rdispls, comm);
 
     size_t send_count =
-      ((size_t)(sdispls[comm_size]) + (size_t)(sendcounts[comm_size-1]))/2;
+      (sdispls[comm_size] + sendcounts[comm_size-1])/2;
     size_t recv_count =
-      ((size_t)(rdispls[comm_size-1]) + (size_t)(recvcounts[comm_size-1]))/2;
+      (rdispls[comm_size-1] + recvcounts[comm_size-1])/2;
 
     yac_int * yac_int_buffer =
       xmalloc(2 * (send_count + recv_count) * sizeof(*yac_int_buffer));
@@ -5552,7 +5557,7 @@ static void yac_dist_grid_get_cell_neighbours(
 
         if (rank == comm_rank) continue;
 
-        int pos = sdispls[rank + 1];
+        size_t pos = sdispls[rank + 1];
         sdispls[rank + 1] += 2;
 
         send_buffer[pos + 0] = missing_edge_neighbour[i].edge.global_id;
@@ -5564,10 +5569,9 @@ static void yac_dist_grid_get_cell_neighbours(
     free(missing_edge_neighbour);
 
     // redistribute requested global ids and remote points of core points
-    yac_alltoallv_p2p(
+    yac_alltoallv_yac_int_p2p(
       send_buffer, sendcounts, sdispls,
-      recv_buffer, recvcounts, rdispls,
-      sizeof(*send_buffer), yac_int_dt, comm);
+      recv_buffer, recvcounts, rdispls, comm);
 
     yac_int * request_edge_ids =
       xmalloc(recv_count * sizeof(*request_edge_ids));
@@ -5816,14 +5820,14 @@ void yac_dist_grid_global_to_local(
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  int * int_buffer =
-    xmalloc((8 * (size_t)comm_size + 1) * sizeof(*int_buffer));
-  int * sendcounts           = int_buffer + 0 * comm_size;
-  int * recvcounts           = int_buffer + 2 * comm_size;
-  int * sdispls              = int_buffer + 4 * comm_size;
-  int * rdispls              = int_buffer + 5 * comm_size + 1;
-  int * total_sendcounts     = int_buffer + 6 * comm_size + 1;
-  int * total_recvcounts     = int_buffer + 7 * comm_size + 1;
+  size_t * size_t_buffer =
+    xmalloc((8 * (size_t)comm_size + 1) * sizeof(*size_t_buffer));
+  size_t * sendcounts           = size_t_buffer + 0 * comm_size;
+  size_t * recvcounts           = size_t_buffer + 2 * comm_size;
+  size_t * sdispls              = size_t_buffer + 4 * comm_size;
+  size_t * rdispls              = size_t_buffer + 5 * comm_size + 1;
+  size_t * total_sendcounts     = size_t_buffer + 6 * comm_size + 1;
+  size_t * total_recvcounts     = size_t_buffer + 7 * comm_size + 1;
   memset(sendcounts, 0, 2 * (size_t)comm_size * sizeof(*sendcounts));
 
   size_t * core_points, core_count;
@@ -5865,12 +5869,12 @@ void yac_dist_grid_global_to_local(
 
   // exchange number of requsted global ids, number of core points in dist_grid
   // and total pack size
-  yac_mpi_call(MPI_Alltoall(sendcounts, 2, MPI_INT,
-                            recvcounts, 2, MPI_INT, comm), comm);
+  yac_mpi_call(MPI_Alltoall(sendcounts, 2, YAC_MPI_SIZE_T,
+                            recvcounts, 2, YAC_MPI_SIZE_T, comm), comm);
 
   size_t recv_core_count = 0;
   for (int i = 0; i < comm_size; ++i)
-    recv_core_count += (size_t)(recvcounts[2*i+1]);
+    recv_core_count += recvcounts[2*i+1];
 
   MPI_Datatype single_remote_point_dt =
     yac_get_single_remote_point_mpi_datatype(comm);
@@ -5879,24 +5883,23 @@ void yac_dist_grid_global_to_local(
     get_single_remote_point_pack_size(single_remote_point_dt, comm);
 
   for (int i = 0; i < comm_size; ++i) {
-    total_sendcounts[i] = sendcounts[2*i+0] * global_id_pack_size +
-                          sendcounts[2*i+1] * core_point_pack_size;
-    total_recvcounts[i] = recvcounts[2*i+0] * global_id_pack_size +
-                          recvcounts[2*i+1] * core_point_pack_size;
+    total_sendcounts[i] = sendcounts[2*i+0] * (size_t)global_id_pack_size +
+                          sendcounts[2*i+1] * (size_t)core_point_pack_size;
+    total_recvcounts[i] = recvcounts[2*i+0] * (size_t)global_id_pack_size +
+                          recvcounts[2*i+1] * (size_t)core_point_pack_size;
   }
 
+  size_t saccu = 0, raccu = 0;
   sdispls[0] = 0;
-  for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
+  for (int i = 0; i < comm_size; ++i) {
     sdispls[i+1] = saccu;
     rdispls[i] = raccu;
     saccu += total_sendcounts[i];
     raccu += total_recvcounts[i];
   }
 
-  size_t send_size =
-    (size_t)(sdispls[comm_size]) + (size_t)(total_sendcounts[comm_size-1]);
-  size_t recv_size =
-    (size_t)(rdispls[comm_size-1]) + (size_t)(total_recvcounts[comm_size-1]);
+  size_t send_size = sdispls[comm_size] + total_sendcounts[comm_size-1];
+  size_t recv_size = rdispls[comm_size-1] + total_recvcounts[comm_size-1];
   void * pack_buffer = xmalloc(send_size + recv_size);
   void * send_buffer = pack_buffer;
   void * recv_buffer = (void*)((unsigned char *)pack_buffer + send_size);
@@ -5905,17 +5908,17 @@ void yac_dist_grid_global_to_local(
   for (size_t i = 0; i < count; ++i) {
     yac_int curr_global_id = global_ids[global_id_reorder_idx[i]];
     int rank = global_id_ranks[i];
-    int pos = sdispls[rank + 1];
+    size_t pos = sdispls[rank + 1];
     int position = 0;
     pack_global_id(
-      curr_global_id, (void*)((unsigned char*)send_buffer + (size_t)pos),
+      curr_global_id, (void*)((unsigned char*)send_buffer + pos),
       global_id_pack_size, &position, comm);
     sdispls[rank + 1] += global_id_pack_size;
   }
   for (size_t i = 0; i < core_count; ++i) {
     size_t point_idx = core_points[i];
     int rank = core_point_ranks[i];
-    int pos = sdispls[rank + 1];
+    size_t pos = sdispls[rank + 1];
     struct single_remote_point curr_core_point;
     curr_core_point.global_id = grid_global_ids[point_idx];
     curr_core_point.data.rank = comm_rank;
@@ -5923,7 +5926,7 @@ void yac_dist_grid_global_to_local(
     int position = 0;
     yac_single_remote_point_pack(
       &curr_core_point,
-      (void*)((unsigned char*)send_buffer + (size_t)pos),
+      (void*)((unsigned char*)send_buffer + pos),
       core_point_pack_size, &position, single_remote_point_dt, comm);
     sdispls[rank + 1] += core_point_pack_size;
   }
@@ -5931,13 +5934,13 @@ void yac_dist_grid_global_to_local(
   free(core_points);
 
   // redistribute requested global ids and remote points of core points
-  yac_alltoallv_p2p(
+  yac_alltoallv_packed_p2p(
     send_buffer, total_sendcounts, sdispls,
-    recv_buffer, total_recvcounts, rdispls, 1, MPI_PACKED, comm);
+    recv_buffer, total_recvcounts, rdispls, comm);
 
   size_t num_requested_ids = 0;
   for(int i = 0; i < comm_size; ++i)
-    num_requested_ids += (size_t)(recvcounts[2*i+0]);
+    num_requested_ids += recvcounts[2*i+0];
 
   yac_int * request_global_ids =
     xmalloc(num_requested_ids * sizeof(*request_global_ids));
@@ -5957,10 +5960,10 @@ void yac_dist_grid_global_to_local(
   recv_core_count = 0;
   for (int i = 0; i < comm_size; ++i) {
 
-    int curr_num_requested_ids = recvcounts[2*i+0];
-    int curr_num_core_points = recvcounts[2*i+1];
+    size_t curr_num_requested_ids = recvcounts[2*i+0];
+    size_t curr_num_core_points = recvcounts[2*i+1];
 
-    for (int j = 0; j < curr_num_requested_ids; ++j, ++num_requested_ids) {
+    for (size_t j = 0; j < curr_num_requested_ids; ++j, ++num_requested_ids) {
 
       int position = 0;
       unpack_global_id(
@@ -5969,7 +5972,7 @@ void yac_dist_grid_global_to_local(
       reorder_idx[num_requested_ids] = num_requested_ids;
       recv_buffer = (void*)((unsigned char*)recv_buffer + global_id_pack_size);
     }
-    for (int j = 0; j < curr_num_core_points; ++j, ++recv_core_count) {
+    for (size_t j = 0; j < curr_num_core_points; ++j, ++recv_core_count) {
 
       int position = 0;
       yac_single_remote_point_unpack(
@@ -6007,7 +6010,8 @@ void yac_dist_grid_global_to_local(
   free(reorder_idx);
   free(request_global_ids);
 
-  for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
+  saccu = 0, raccu = 0;
+  for (int i = 0; i < comm_size; ++i) {
 
     sdispls[i] = saccu;
     rdispls[i] = raccu;
@@ -6023,7 +6027,7 @@ void yac_dist_grid_global_to_local(
     recv_point_info, recvcounts, rdispls,
     sizeof(*send_point_info), single_remote_point_dt, comm);
 
-  free(int_buffer);
+  free(size_t_buffer);
   yac_mpi_call(MPI_Type_free(&single_remote_point_dt), comm);
 
   yac_dist_grid_single_remote_point_to_local(
@@ -6400,7 +6404,7 @@ static void relocate_points(
   enum yac_location location, size_t local_count, size_t recv_count,
   struct single_remote_point * id_send_buffer,
   struct single_remote_point * id_recv_buffer,
-  int * sendcounts, int * sdispls, int * recvcounts, int * rdispls,
+  size_t * sendcounts, size_t * sdispls, size_t * recvcounts, size_t * rdispls,
   MPI_Datatype single_remote_point_dt, MPI_Comm comm,
   struct dist_grid * dist_grid) {
 
@@ -6447,12 +6451,12 @@ static void relocate_points(
 static void relocate_weights(
   double ** weights, size_t * reorder_idx, int * ranks, size_t count,
   size_t send_count, size_t local_count, size_t recv_count,
-  int * sendcounts, int * sdispls, int * recvcounts, int * rdispls,
+  size_t * sendcounts, size_t * sdispls, size_t * recvcounts, size_t * rdispls,
   MPI_Comm comm) {
 
   int comm_rank;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
-  
+
   double * old_weights = *weights;
   double * send_buffer = xmalloc(send_count * sizeof(*send_buffer));
   double * recv_buffer =
@@ -6704,7 +6708,7 @@ void yac_dist_grid_pair_relocate_point_pairs(
   for (size_t i = 0; i < count_; ++i) reorder_idx[i] = i;
   yac_quicksort_index_int_size_t(ranks, count_, reorder_idx);
 
-  int * sendcounts, * recvcounts, * sdispls, * rdispls;
+  size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
   yac_get_comm_buffers(
     1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
   for (size_t i = 0; i < count_; ++i) sendcounts[ranks[i]]++;

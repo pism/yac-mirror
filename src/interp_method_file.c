@@ -352,12 +352,12 @@ static void read_weight_file(
     int * address = xmalloc(count * sizeof(*address));
     yac_nc_inq_varid(ncid, "src_address", &var_id);
     HANDLE_ERROR(nc_get_vara_int(ncid, var_id, &offset, &count, address));
-    for (unsigned i = 0; i < count; ++i)
+    for (size_t i = 0; i < count; ++i)
       (*links)[i].src.global_id = (yac_int)(address[i] - 1);
 
     yac_nc_inq_varid(ncid, "dst_address", &var_id);
     HANDLE_ERROR(nc_get_vara_int(ncid, var_id, &offset, &count, address));
-    for (unsigned i = 0; i < count; ++i)
+    for (size_t i = 0; i < count; ++i)
       (*links)[i].tgt.global_id = (yac_int)(address[i] - 1);
     free(address);
 
@@ -859,13 +859,13 @@ static void redist_weight_file_data(
       link_pack_size = get_link_pack_size(comm),
       fixed_pack_size = get_fixed_pack_size(comm);
 
-  int * int_buffer =
-    xmalloc(4 * (size_t)comm_size * sizeof(*int_buffer));
-  int * total_sendcounts = int_buffer + 0 * comm_size;
-  int * total_recvcounts = int_buffer + 1 * comm_size;
-  int * total_sdispls =    int_buffer + 2 * comm_size;
-  int * total_rdispls =    int_buffer + 3 * comm_size;
-  int * sendcounts, * recvcounts, * sdispls, *rdispls;
+  size_t * size_t_buffer =
+    xmalloc(4 * (size_t)comm_size * sizeof(*size_t_buffer));
+  size_t * total_sendcounts = size_t_buffer + 0 * comm_size;
+  size_t * total_recvcounts = size_t_buffer + 1 * comm_size;
+  size_t * total_sdispls =    size_t_buffer + 2 * comm_size;
+  size_t * total_rdispls =    size_t_buffer + 3 * comm_size;
+  size_t * sendcounts, * recvcounts, * sdispls, *rdispls;
   yac_get_comm_buffers(
     3, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
@@ -879,32 +879,43 @@ static void redist_weight_file_data(
         3 * compute_bucket((*fixed)[i].tgt[j].global_id, comm_size) + 2]++;
 
   // exchange sendcounts
-  yac_mpi_call(MPI_Alltoall(sendcounts, 3, MPI_INT,
-                            recvcounts, 3, MPI_INT, comm), comm);
+  yac_mpi_call(MPI_Alltoall(sendcounts, 3, YAC_MPI_SIZE_T,
+                            recvcounts, 3, YAC_MPI_SIZE_T, comm), comm);
 
-  for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
+  size_t saccu = 0, raccu = 0;
+  for (int i = 0; i < comm_size; ++i) {
     total_sdispls[i] = saccu;
     sdispls[3*i+0] = saccu;
     sdispls[3*i+1] =
-      (saccu + (total_sendcounts[i] = sendcounts[3*i+0] * tgt_pack_size));
+      (saccu +
+       (total_sendcounts[i] =
+          sendcounts[3*i+0] * (size_t)tgt_pack_size));
     sdispls[3*i+2] =
-      (saccu + (total_sendcounts[i] += sendcounts[3*i+1] * link_pack_size));
-    total_sendcounts[i] += sendcounts[3*i+2] * fixed_pack_size;
+      (saccu +
+       (total_sendcounts[i] +=
+          sendcounts[3*i+1] * (size_t)link_pack_size));
+    total_sendcounts[i] +=
+      sendcounts[3*i+2] * (size_t)fixed_pack_size;
     total_rdispls[i] = raccu;
     rdispls[3*i+0] = raccu;
     rdispls[3*i+1] =
-      (raccu + (total_recvcounts[i] = recvcounts[3*i+0] * tgt_pack_size));
+      (raccu +
+       (total_recvcounts[i] =
+          recvcounts[3*i+0] * (size_t)tgt_pack_size));
     rdispls[3*i+2] =
-      (raccu + (total_recvcounts[i] += recvcounts[3*i+1] * link_pack_size));
-    total_recvcounts[i] += recvcounts[3*i+2] * fixed_pack_size;
+      (raccu +
+       (total_recvcounts[i] +=
+          recvcounts[3*i+1] * (size_t)link_pack_size));
+    total_recvcounts[i] +=
+      recvcounts[3*i+2] * (size_t)fixed_pack_size;
     saccu += total_sendcounts[i];
     raccu += total_recvcounts[i];
   }
 
-  size_t send_size = (size_t)(total_sendcounts[comm_size - 1]) +
-                     (size_t)(total_sdispls[comm_size - 1]);
-  size_t recv_size = (size_t)(total_recvcounts[comm_size - 1]) +
-                     (size_t)(total_rdispls[comm_size - 1]);
+  size_t send_size = total_sendcounts[comm_size - 1] +
+                     total_sdispls[comm_size - 1];
+  size_t recv_size = total_recvcounts[comm_size - 1] +
+                     total_rdispls[comm_size - 1];
 
   void * pack_buffer = xmalloc(send_size + recv_size);
   void * send_pack_buffer = pack_buffer;
@@ -918,7 +929,7 @@ static void redist_weight_file_data(
       curr_global_id,
       (void*)((unsigned char*)send_pack_buffer + sdispls[3*rank+0]),
       tgt_pack_size, comm);
-    sdispls[3*rank+0] += tgt_pack_size;
+    sdispls[3*rank+0] += (size_t)tgt_pack_size;
   }
   for (size_t i = 0; i < *num_links; ++i) {
     struct link_data * curr_link = (*links) + i;
@@ -927,7 +938,7 @@ static void redist_weight_file_data(
       curr_link,
       (void*)((unsigned char*)send_pack_buffer + sdispls[3*rank+1]),
       link_pack_size, comm);
-    sdispls[3*rank+1] += link_pack_size;
+    sdispls[3*rank+1] += (size_t)link_pack_size;
   }
   for (size_t i = 0; i < *num_fixed; ++i) {
     double curr_fixed_value = (*fixed)[i].value;
@@ -939,21 +950,20 @@ static void redist_weight_file_data(
         curr_fixed_value, curr_global_id,
         (void*)((unsigned char*)send_pack_buffer + sdispls[3*rank+2]),
         fixed_pack_size, comm);
-      sdispls[3*rank+2] += fixed_pack_size;
+      sdispls[3*rank+2] += (size_t)fixed_pack_size;
     }
   }
 
   // exchange data
-  yac_alltoallv_p2p(
+  yac_alltoallv_packed_p2p(
     send_pack_buffer, total_sendcounts, total_sdispls,
-    recv_pack_buffer, total_recvcounts, total_rdispls,
-    1, MPI_PACKED, comm);
+    recv_pack_buffer, total_recvcounts, total_rdispls, comm);
 
   size_t recv_tgt_count = 0, recv_link_count = 0, recv_fixed_count = 0;
   for (int i = 0; i < comm_size; ++i) {
-    recv_tgt_count += (size_t)recvcounts[3*i+0];
-    recv_link_count += (size_t)recvcounts[3*i+1];
-    recv_fixed_count += (size_t)recvcounts[3*i+2];
+    recv_tgt_count += recvcounts[3*i+0];
+    recv_link_count += recvcounts[3*i+1];
+    recv_fixed_count += recvcounts[3*i+2];
   }
   struct link_data * recv_links =
     xrealloc(*links, recv_link_count * sizeof(*recv_links));
@@ -968,10 +978,10 @@ static void redist_weight_file_data(
   recv_tgt_count = 0, recv_link_count = 0, recv_fixed_count = 0;
   size_t unpack_offset = 0;
   for (int i = 0; i < comm_size; ++i) {
-    int curr_num_tgt = recvcounts[3 * i + 0];
-    int curr_num_links = recvcounts[3 * i + 1];
-    int curr_num_fixed = recvcounts[3 * i + 2];
-    for (int j = 0; j < curr_num_tgt; ++j, ++recv_tgt_count) {
+    size_t curr_num_tgt = recvcounts[3 * i + 0];
+    size_t curr_num_links = recvcounts[3 * i + 1];
+    size_t curr_num_fixed = recvcounts[3 * i + 2];
+    for (size_t j = 0; j < curr_num_tgt; ++j, ++recv_tgt_count) {
       unpack_tgt(
         (void*)((unsigned char *)recv_pack_buffer + unpack_offset),
         tgt_pack_size, &(send_results[recv_tgt_count].tgt.global_id),
@@ -1061,7 +1071,8 @@ static void redist_weight_file_data(
   for (size_t i = 0; i < recv_tgt_count; ++i)
     send_pack_sizes[i] = get_temp_result_pack_size(send_results + i, comm);
 
-  for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
+  saccu = 0, raccu = 0;
+  for (int i = 0; i < comm_size; ++i) {
     sdispls[i] = saccu;
     rdispls[i] = raccu;
     int sendcount = recvcounts[3*i];
@@ -1074,14 +1085,15 @@ static void redist_weight_file_data(
     send_pack_sizes, sendcounts, sdispls,
     recv_pack_sizes, recvcounts, rdispls, comm);
 
-  for (int i = 0, k = 0, l = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
-    int sendcount = sendcounts[i];
-    int recvcount = recvcounts[i];
+  saccu = 0, raccu = 0;
+  for (int i = 0, k = 0, l = 0; i < comm_size; ++i) {
+    size_t sendcount = sendcounts[i];
+    size_t recvcount = recvcounts[i];
     sendcounts[i] = 0;
     recvcounts[i] = 0;
-    for (int j = 0; j < sendcount; ++j, ++k)
+    for (size_t j = 0; j < sendcount; ++j, ++k)
       sendcounts[i] += send_pack_sizes[k];
-    for (int j = 0; j < recvcount; ++j, ++l)
+    for (size_t j = 0; j < recvcount; ++j, ++l)
       recvcounts[i] += recv_pack_sizes[l];
     sdispls[i] = saccu;
     rdispls[i] = raccu;
@@ -1089,9 +1101,9 @@ static void redist_weight_file_data(
     raccu += recvcounts[i];
   }
   size_t total_send_pack_size =
-    (size_t)(sdispls[comm_size-1]) + (size_t)(sendcounts[comm_size-1]);
+    sdispls[comm_size-1] + sendcounts[comm_size-1];
   size_t total_recv_pack_size =
-    (size_t)(rdispls[comm_size-1]) + (size_t)(recvcounts[comm_size-1]);
+    rdispls[comm_size-1] + recvcounts[comm_size-1];
 
   pack_buffer =
     xrealloc(pack_buffer, total_send_pack_size + total_recv_pack_size);
@@ -1201,7 +1213,7 @@ static void redist_weight_file_data(
   free(result_buffer);
   free(pack_buffer);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
-  free(int_buffer);
+  free(size_t_buffer);
   free(tgt_global_ids);
 }
 

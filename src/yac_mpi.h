@@ -100,8 +100,8 @@ void yac_mpi_error(int error_code, MPI_Comm comm);
 
 #define YAC_ALLTOALLV_P2P_DEC(N, T) \
 void yac_alltoallv_ ## N ## _p2p( \
-  T const * send_buffer, int const * sendcounts, int const * sdispls, \
-  T * recv_buffer, int const * recvcounts, int const * rdispls, \
+  T const * send_buffer, size_t const * sendcounts, size_t const * sdispls, \
+  T * recv_buffer, size_t const * recvcounts, size_t const * rdispls, \
   MPI_Comm comm); \
 
 YAC_ALLTOALLV_P2P_DEC(int, int)
@@ -109,12 +109,13 @@ YAC_ALLTOALLV_P2P_DEC(yac_int, yac_int)
 YAC_ALLTOALLV_P2P_DEC(uint64, uint64_t)
 YAC_ALLTOALLV_P2P_DEC(packed, void)
 YAC_ALLTOALLV_P2P_DEC(dble, double)
+YAC_ALLTOALLV_P2P_DEC(size_t, size_t)
 
 #undef YAC_ALLTOALLV_P2P_DEC
 
 void yac_alltoallv_p2p(
-  void const * send_buffer, int const * sendcounts, int const * sdispls,
-  void * recv_buffer, int const * recvcounts, int const * rdispls,
+  void const * send_buffer, size_t const * sendcounts, size_t const * sdispls,
+  void * recv_buffer, size_t const * recvcounts, size_t const * rdispls,
   size_t dt_size, MPI_Datatype dt, MPI_Comm comm);
 
 void yac_alltoallv_p2p_group(
@@ -150,14 +151,15 @@ MPI_Datatype yac_create_resized(
   MPI_Datatype dt, size_t new_size, MPI_Comm comm);
 
 void yac_generate_alltoallv_args(
-  int count, int const * sendcounts, int * recvcounts,
-  int * sdispls, int * rdispls, MPI_Comm comm);
+  int count, size_t const * sendcounts, size_t * recvcounts,
+  size_t * sdispls, size_t * rdispls, MPI_Comm comm);
 
 void yac_get_comm_buffers(
-  int count, int ** sendcounts, int ** recvcounts,
-  int ** sdispls, int ** rdispls, MPI_Comm comm);
+  int count, size_t ** sendcounts, size_t ** recvcounts,
+  size_t ** sdispls, size_t ** rdispls, MPI_Comm comm);
 void yac_free_comm_buffers(
-  int * sendcounts, int * recvcounts, int * sdispls, int * rdispls);
+  size_t * sendcounts, size_t * recvcounts,
+  size_t * sdispls, size_t * rdispls);
 
 void yac_yaxt_init(MPI_Comm comm);
 int yac_mpi_is_initialised();

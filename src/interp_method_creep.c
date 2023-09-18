@@ -114,7 +114,7 @@ struct tgt_request {
 
 struct comm_stuff {
   int rank, size;
-  int * sendcounts, * recvcounts, * sdispls, * rdispls;
+  size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
   MPI_Datatype stencil_info_dt;
   MPI_Comm comm;
 };
@@ -336,13 +336,13 @@ static struct result_stencils * exchange_interp_results(
     comm.stencil_info_dt, comm.comm);
 
   // set up comm buffers
-  uint64_t * num_results_per_rank =
+  size_t * num_results_per_rank =
     xmalloc((size_t)comm.size * sizeof(*num_results_per_rank));
   memset(comm.sendcounts, 0,
          (size_t)comm.size * sizeof(*comm.sendcounts));
   size_t j = 0;
   for (int rank = 0; rank < comm.size; ++rank) {
-    uint64_t curr_num_results = 0;
+    size_t curr_num_results = 0;
     size_t curr_sendcount = 0;
     while ((j < send_count) && (ranks[j] == rank)) {
       curr_sendcount += (size_t)(pack_sizes[j++]);
@@ -352,23 +352,23 @@ static struct result_stencils * exchange_interp_results(
     YAC_ASSERT(
       curr_sendcount <= INT_MAX,
       "ERROR(exchange_interp_results): pack size to big")
-    comm.sendcounts[rank] = (int)curr_sendcount;
+    comm.sendcounts[rank] = curr_sendcount;
   }
   free(pack_sizes);
   yac_generate_alltoallv_args(
     1, comm.sendcounts, comm.recvcounts,
     comm.sdispls, comm.rdispls, comm.comm);
   yac_mpi_call(
-    MPI_Alltoall(MPI_IN_PLACE, 1, MPI_UINT64_T,
-                 num_results_per_rank, 1, MPI_UINT64_T, comm.comm),
+    MPI_Alltoall(MPI_IN_PLACE, 1, YAC_MPI_SIZE_T,
+                 num_results_per_rank, 1, YAC_MPI_SIZE_T, comm.comm),
     comm.comm);
   size_t recv_count = 0;
   for (int i = 0; i < comm.size; ++i)
-    recv_count += (size_t)(num_results_per_rank[i]);
+    recv_count += num_results_per_rank[i];
   free(num_results_per_rank);
 
-  size_t recv_size = (size_t)(comm.recvcounts[comm.size - 1]) +
-                     (size_t)(comm.rdispls[comm.size - 1]);
+  size_t recv_size = comm.recvcounts[comm.size - 1] +
+                     comm.rdispls[comm.size - 1];
   void * recv_buffer = xmalloc(recv_size);
 
   // exchange result stencils
@@ -821,18 +821,15 @@ static void send_neigh_request(
     }
     curr_count = new_to - to;
     to = new_to;
-    YAC_ASSERT(
-      curr_count <= INT_MAX,
-      "ERROR(send_neigh_request): too many neighbour requests")
-    comm.sendcounts[rank] = (int)curr_count;
+    comm.sendcounts[rank] = curr_count;
   }
   free(neigh_dist_owner);
 
   // send request for all neighbours
   yac_generate_alltoallv_args(
     1, comm.sendcounts, comm.recvcounts, comm.sdispls, comm.rdispls, comm.comm);
-  size_t request_count = (size_t)(comm.recvcounts[comm.size-1]) +
-                         (size_t)(comm.rdispls[comm.size-1]);
+  size_t request_count = comm.recvcounts[comm.size-1] +
+                         comm.rdispls[comm.size-1];
   yac_int * recv_neigh_global_ids =
     xmalloc(request_count * sizeof(*recv_neigh_global_ids));
   yac_alltoallv_yac_int_p2p(
@@ -841,7 +838,7 @@ static void send_neigh_request(
   struct tgt_request * neigh_requests =
     xmalloc(request_count * sizeof(*neigh_requests));
   for (int i = 0, k = 0; i < comm.size; ++i) {
-    for (int j = 0; j < comm.recvcounts[i]; ++j, ++k) {
+    for (size_t j = 0; j < comm.recvcounts[i]; ++j, ++k) {
       neigh_requests[k].global_id = recv_neigh_global_ids[k];
       neigh_requests[k].rank = i;
       neigh_requests[k].stencil.count = 0;
@@ -1205,7 +1202,7 @@ static size_t do_search_creep (struct interp_method * method,
     "(has to be CELL or CORNER)")
 
   MPI_Comm comm = yac_interp_grid_get_MPI_Comm(interp_grid);
-  int * sendcounts, * recvcounts, * sdispls, * rdispls;
+  size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
   yac_get_comm_buffers(
     1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
   int comm_rank, comm_size;
@@ -1241,8 +1238,7 @@ static size_t do_search_creep (struct interp_method * method,
     sendcounts[tgt_points_dist_owner[i]]++;
   yac_generate_alltoallv_args(
     1, sendcounts, recvcounts, sdispls, rdispls, comm);
-  size_t recv_count = (size_t)(recvcounts[comm_size-1]) +
-                      (size_t)(rdispls[comm_size-1]);
+  size_t recv_count = recvcounts[comm_size-1] + rdispls[comm_size-1];
   yac_int * global_ids_buffer =
     xrealloc(
       tgt_points_global_ids,

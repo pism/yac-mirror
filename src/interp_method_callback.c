@@ -214,7 +214,7 @@ static size_t do_search_callback (struct interp_method * method,
       src_remote_points + i, orig_src_cell_ranks + i, orig_src_cell_pos + i);
 
   // set up communication buffers
-  int * sendcounts, * recvcounts, * sdispls, * rdispls;
+  size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
   yac_get_comm_buffers(
     1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
   // count number of target requests per rank
@@ -222,8 +222,7 @@ static size_t do_search_callback (struct interp_method * method,
     sendcounts[orig_src_cell_ranks[src_to_unique_src[i]]]++;
   yac_generate_alltoallv_args(
     1, sendcounts, recvcounts, sdispls, rdispls, comm);
-  size_t request_count = (size_t)(recvcounts[comm_size - 1]) +
-                         (size_t)(rdispls[comm_size - 1]);
+  size_t request_count = recvcounts[comm_size - 1] + rdispls[comm_size - 1];
 
   // pack target request data
   const_coordinate_pointer tgt_field_coords =
@@ -237,7 +236,7 @@ static size_t do_search_callback (struct interp_method * method,
     xmalloc(temp_result_count * sizeof(*new_tgt_points));
   for (size_t i = 0; i < temp_result_count; ++i) {
     size_t unique_src_cell_idx = src_to_unique_src[i];
-    int pos = sdispls[orig_src_cell_ranks[unique_src_cell_idx] + 1]++;
+    size_t pos = sdispls[orig_src_cell_ranks[unique_src_cell_idx] + 1]++;
     request_send_buffer[pos].src_orig_pos =
       orig_src_cell_pos[unique_src_cell_idx];
     request_send_buffer[pos].src_global_id =
@@ -321,12 +320,11 @@ static size_t do_search_callback (struct interp_method * method,
   free(request_buffer);
 
   // return number of results per source field per target point
-  int int_num_src_fields = (int)num_src_fields;
   for (int i = 0; i < comm_size; ++i) {
-    sendcounts[i] *= int_num_src_fields;
-    recvcounts[i] *= int_num_src_fields;
-    sdispls[i] *= int_num_src_fields;
-    rdispls[i] *= int_num_src_fields;
+    sendcounts[i] *= num_src_fields;
+    recvcounts[i] *= num_src_fields;
+    sdispls[i] *= num_src_fields;
+    rdispls[i] *= num_src_fields;
   }
   yac_alltoallv_uint64_p2p(
     temp_num_results_per_src_field_per_tgt, recvcounts, rdispls,
@@ -340,33 +338,28 @@ static size_t do_search_callback (struct interp_method * method,
   {
     uint64_t * curr_num_send_results = temp_num_results_per_src_field_per_tgt;
     uint64_t * curr_num_recv_results = num_results_per_src_field_per_tgt_uint64;
-    for (int i = 0, saccu = 0, raccu = 0; i < comm_size; ++i) {
-      int num_send_results = recvcounts[i] / int_num_src_fields;
-      int num_recv_results = sendcounts[i] / int_num_src_fields;
-      sendcounts[i] = 0;
-      recvcounts[i] = 0;
+    size_t saccu = 0, raccu = 0;
+    for (int i = 0; i < comm_size; ++i) {
+      size_t num_send_results = recvcounts[i] / num_src_fields;
+      size_t num_recv_results = sendcounts[i] / num_src_fields;
       size_t num_send_weights = 0;
       size_t num_recv_weights = 0;
-      for (int j = 0; j < num_send_results; ++j)
+      for (size_t j = 0; j < num_send_results; ++j)
         for (size_t k = 0; k < num_src_fields; ++k, ++curr_num_send_results)
-          num_send_weights += *curr_num_send_results;
-      for (int j = 0; j < num_recv_results; ++j) {
+          num_send_weights += (size_t)*curr_num_send_results;
+      for (size_t j = 0; j < num_recv_results; ++j) {
         for (size_t k = 0; k < num_src_fields; ++k, ++curr_num_recv_results) {
-          size_t curr_count = *curr_num_recv_results;
+          size_t curr_count = (size_t)*curr_num_recv_results;
           num_recv_weights += curr_count;
           total_num_results_per_src_field[k] += curr_count;
         }
       }
-      YAC_ASSERT(
-        num_send_weights <= INT_MAX,
-        "ERROR(do_search_callback): num_send_weights > INT_MAX")
-      YAC_ASSERT(
-        num_recv_weights <= INT_MAX,
-        "ERROR(do_search_callback): num_recv_weights > INT_MAX")
       sdispls[i] = saccu;
       rdispls[i] = raccu;
-      saccu += ((sendcounts[i] = (int)num_send_weights));
-      raccu += ((recvcounts[i] = (int)num_recv_weights));
+      sendcounts[i] = num_send_weights;
+      recvcounts[i] = num_recv_weights;
+      saccu += num_send_weights;
+      raccu += num_recv_weights;
       num_weights += num_recv_weights;
     }
   }
