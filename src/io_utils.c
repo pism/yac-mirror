@@ -83,45 +83,6 @@ void yac_get_io_ranks(
   *num_io_ranks_ = num_io_ranks;
 }
 
-static int determine_io_proc_step(int comm_size) {
-
-
-  // node sizes have to decrease
-  // last one has to be one
-  static int const node_sizes[] = {36, 24, 16, 12, 8, 6, 4, 2, 1};
-
-  // estimate the number of processes per node
-  int const * num_procs_per_node = node_sizes;
-  while (comm_size % *num_procs_per_node) ++num_procs_per_node;
-
-  int num_nodes = comm_size / *num_procs_per_node;
-  int num_io_procs = MIN(num_nodes, 64);
-  return
-    ((num_nodes + num_io_procs - 1) / num_io_procs) * (*num_procs_per_node);
-}
-
-int yac_is_io_proc(
-  int * io_proc_step_, MPI_Comm comm, int * num_io_procs, int * io_idx) {
-
-  int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
-  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
-
-  int io_proc_step;
-
-  // determine io_proc_step
-  if (*io_proc_step_ <= 0) {
-    *io_proc_step_ = (io_proc_step = determine_io_proc_step(comm_size));
-  } else {
-    io_proc_step = *io_proc_step_;
-  }
-
-  // compute which procs does io
-  *num_io_procs = (comm_size + io_proc_step - 1) / io_proc_step;
-  *io_idx = comm_rank / io_proc_step;
-  return !(comm_rank % io_proc_step);
-}
-
 void yac_nc_open(const char * path, int omode, int * ncidp) {
 
   YAC_ASSERT_F(

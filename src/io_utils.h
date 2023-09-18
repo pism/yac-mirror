@@ -56,9 +56,6 @@
 
 #include "yac_mpi.h"
 
-int yac_is_io_proc(
-  int * io_proc_step, MPI_Comm comm, int * num_io_procs, int * io_idx);
-
 void yac_get_io_ranks(
   MPI_Comm comm, int * local_is_io, int ** io_ranks, int * num_io_ranks);
 
