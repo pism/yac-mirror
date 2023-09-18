@@ -1074,7 +1074,7 @@ static void generate_interpolations(struct yac_instance * instance) {
       YAC_ASSERT(
         num_tgt_fields == 1,
         "ERROR(generate_interpolations): "
-        "only one data field per target field supported")
+        "only one point set per target field supported")
 
       if (interp_grid != NULL) yac_interp_grid_delete(interp_grid);
 
