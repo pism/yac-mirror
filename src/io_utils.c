@@ -183,7 +183,7 @@ static void check_io_max_num_ranks_per_node(
 
       max_num_io_rank_per_node = atoi(max_num_io_rank_per_node_str);
       YAC_ASSERT_F(
-        max_num_io_rank_per_node > 0,
+        (max_num_io_rank_per_node > 0) || (max_num_io_rank_per_node == -1),
         "ERROR(check_io_max_num_ranks_per_node): "
         "\"%s\" is not a valid for the maximum number of io ranks per node",
         max_num_io_rank_per_node_str);
@@ -196,6 +196,9 @@ static void check_io_max_num_ranks_per_node(
     yac_mpi_call(
       MPI_Bcast(&max_num_io_rank_per_node, 1, MPI_INT, 0, comm), comm);
   }
+
+  // if there is no limit on the number of io ranks per node
+  if (max_num_io_rank_per_node == -1) return;
 
   // create one communicator per node
   MPI_Comm node_comm;
@@ -274,7 +277,8 @@ static void check_io_max_num_ranks(
     if ((max_num_ranks_str != NULL) && (max_num_ranks_str[0] != '\0')) {
       max_num_ranks = atoi(max_num_ranks_str);
       YAC_ASSERT_F(
-        max_num_ranks > 0, "ERROR(check_io_max_num_ranks): "
+        (max_num_ranks > 0) || (max_num_ranks == -1),
+        "ERROR(check_io_max_num_ranks): "
         "\"%s\" is not a valid value for the maximum number of io ranks",
         max_num_ranks_str);
     }
@@ -285,6 +289,9 @@ static void check_io_max_num_ranks(
     yac_mpi_call(
       MPI_Bcast(&max_num_ranks, 1, MPI_INT, 0, comm), comm);
   }
+
+  // if there is no limit on the number of io ranks
+  if (max_num_ranks == -1) return;
 
   if ((max_num_ranks > 0) && ((size_t)max_num_ranks < *num_io_ranks)) {
     *io_ranks =
