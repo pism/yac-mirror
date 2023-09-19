@@ -50,6 +50,8 @@
 #define IO_RANK_LIST_STR "YAC_IO_RANK_LIST"
 #define IO_MAX_NUM_RANKS_STR "YAC_IO_MAX_NUM_RANKS"
 #define IO_RANK_EXCLUDE_LIST_STR "YAC_IO_RANK_EXCLUDE_LIST"
+#define IO_MAX_NUM_RANKS_PER_NODE "YAC_IO_MAX_NUM_RANKS_PER_NODE"
+int const default_max_num_io_rank_per_node = 1;
 
 static inline int compare_int(const void * a, const void * b) {
 
@@ -161,12 +163,39 @@ static void read_io_rank_list(
   read_rank_list(IO_RANK_LIST_STR, comm, num_io_ranks, io_ranks);
 }
 
-static void generate_node_wise_io_ranks(
+static void check_io_max_num_ranks_per_node(
   MPI_Comm comm, size_t * num_io_ranks_, int ** io_ranks_) {
 
   int rank, size;
   yac_mpi_call(MPI_Comm_rank(comm, &rank), comm);
   yac_mpi_call(MPI_Comm_size(comm, &size), comm);
+
+  int max_num_io_rank_per_node;
+
+  // environment is only checked on rank 0, results are broadcasted
+  // to other processes
+  if (rank == 0) {
+
+    // check whether the user provided a maximum number of ranks per node
+    char * max_num_io_rank_per_node_str = getenv(IO_MAX_NUM_RANKS_PER_NODE);
+    if ((max_num_io_rank_per_node_str != NULL) &&
+        (max_num_io_rank_per_node_str[0] != '\0')) {
+
+      max_num_io_rank_per_node = atoi(max_num_io_rank_per_node_str);
+      YAC_ASSERT_F(
+        max_num_io_rank_per_node > 0,
+        "ERROR(check_io_max_num_ranks_per_node): "
+        "\"%s\" is not a valid for the maximum number of io ranks per node",
+        max_num_io_rank_per_node_str);
+    } else {
+      max_num_io_rank_per_node = default_max_num_io_rank_per_node;
+    }
+    yac_mpi_call(
+      MPI_Bcast(&max_num_io_rank_per_node, 1, MPI_INT, 0, comm), comm);
+  } else {
+    yac_mpi_call(
+      MPI_Bcast(&max_num_io_rank_per_node, 1, MPI_INT, 0, comm), comm);
+  }
 
   // create one communicator per node
   MPI_Comm node_comm;
@@ -177,11 +206,42 @@ static void generate_node_wise_io_ranks(
   // determine rank within node comm
   int node_rank;
   yac_mpi_call(MPI_Comm_rank(node_comm, &node_rank), node_comm);
+
+  // translate io ranks to node ranks
+  int * node_ranks = xmalloc(*num_io_ranks_ * sizeof(*node_ranks));
+  MPI_Group io_group, node_group;
+  yac_mpi_call(MPI_Comm_group(comm, &io_group), comm);
+  yac_mpi_call(MPI_Comm_group(node_comm, &node_group), node_comm);
+  yac_mpi_call(
+    MPI_Group_translate_ranks(
+      io_group, (int)*num_io_ranks_, *io_ranks_,
+      node_group, node_ranks), comm);
+  yac_mpi_call(MPI_Group_free(&node_group), node_comm);
+  yac_mpi_call(MPI_Group_free(&io_group), comm);
   yac_mpi_call(MPI_Comm_free(&node_comm), comm);
 
-  int local_is_io_rank = node_rank == 0;
+  // remove MPI_UNDEFINED entries
+  size_t num_node_io_ranks = 0;
+  for (size_t i = 0; i < *num_io_ranks_; ++i) {
+    if (node_ranks[i] != MPI_UNDEFINED) {
+      if (i != num_node_io_ranks)
+        node_ranks[num_node_io_ranks] = node_ranks[i];
+      ++num_node_io_ranks;
+    }
+  }
 
-  // determine root ranks on all nodes
+  // sort ranks
+  qsort(node_ranks, num_node_io_ranks, sizeof(*node_ranks), compare_int);
+
+  // check whether local process is within the first n io ranks on its node
+  int local_is_io_rank = 0;
+  for (size_t i = 0;
+       (i < num_node_io_ranks) &&
+       (i < (size_t)max_num_io_rank_per_node) && !local_is_io_rank; ++i)
+    if (node_ranks[i] == node_rank) local_is_io_rank = 1;
+  free(node_ranks);
+
+  // determine io ranks on all nodes
   int * is_io_rank = xmalloc((size_t)size * sizeof(*is_io_rank));
   yac_mpi_call(
     MPI_Allgather(
@@ -192,6 +252,7 @@ static void generate_node_wise_io_ranks(
   for (int i = 0; i < size; ++i)
     if (is_io_rank[i]) is_io_rank[num_io_ranks++] = i;
 
+  free(*io_ranks_);
   *num_io_ranks_ = num_io_ranks;
   *io_ranks_ = xrealloc(is_io_rank, num_io_ranks * sizeof(**io_ranks_));
 }
@@ -285,16 +346,21 @@ void yac_get_io_ranks(
   // check environment for io rank list
   read_io_rank_list(comm, &num_io_ranks, &io_ranks);
 
-  // generate node wise io list, if no usable io ranks could be extracted from
-  // from a rank list
-  if (num_io_ranks == 0)
-    generate_node_wise_io_ranks(comm, &num_io_ranks, &io_ranks);
-
-  // check maximum number of io ranks
-  check_io_max_num_ranks(comm, &num_io_ranks, &io_ranks);
+  // if no rank list was provided -> generate default rank list (all processes)
+  if (num_io_ranks == 0) {
+    num_io_ranks = (size_t)size;
+    io_ranks = xmalloc(num_io_ranks * sizeof(*io_ranks));
+    for (int i = 0; i < size; ++i) io_ranks[i] = i;
+  }
 
   // check whether we have to exclude some ranks
   check_io_rank_exclude_list(comm, &num_io_ranks, &io_ranks);
+
+  // check for the maximum number of io ranks per node
+  check_io_max_num_ranks_per_node(comm, &num_io_ranks, &io_ranks);
+
+  // check maximum number of io ranks
+  check_io_max_num_ranks(comm, &num_io_ranks, &io_ranks);
 
   YAC_ASSERT(
     num_io_ranks > 0, "ERROR(yac_get_io_ranks): could to determine io ranks");

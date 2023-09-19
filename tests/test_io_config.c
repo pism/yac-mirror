@@ -56,6 +56,9 @@
 
 static void check_io_config(
   MPI_Comm comm, int ref_local_is_io, int * ref_io_ranks, int ref_num_io_ranks);
+static void generate_node_wise_ref_data(
+  MPI_Comm comm, int num_io_ranks_per_node,
+  int ** ref_io_ranks, int * ref_num_io_ranks, int * ref_local_is_io);
 
 int main(void) {
 
@@ -77,6 +80,7 @@ int main(void) {
     clearenv();
 
     setenv("YAC_IO_RANK_LIST", "1,3,5,7,9,11", 1);
+    setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "12", 1);
 
     int ref_local_is_io = comm_rank & 1;
     int ref_io_ranks[] = {1,3,5,7,9,11};
@@ -92,6 +96,7 @@ int main(void) {
     clearenv();
 
     setenv("YAC_IO_RANK_LIST", "0,1,4,7", 1);
+    setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "12", 1);
 
     MPI_Comm reverse_world_comm;
     MPI_Comm_split(
@@ -114,6 +119,7 @@ int main(void) {
     clearenv();
 
     setenv("YAC_IO_RANK_LIST", "1,4,7,10", 1);
+    setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "12", 1);
 
     int is_in_subgroup = (comm_rank >= 4) && (comm_rank <= 7);
     MPI_Comm sub_world_comm;
@@ -138,6 +144,7 @@ int main(void) {
 
     setenv("YAC_IO_RANK_LIST", "1,3,5,7,9,11", 1);
     setenv("YAC_IO_MAX_NUM_RANKS", "3", 1);
+    setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "12", 1);
 
     int ref_local_is_io = (comm_rank == 1) || (comm_rank == 3) ||
                           (comm_rank == 5);
@@ -155,6 +162,7 @@ int main(void) {
 
     setenv("YAC_IO_RANK_LIST", "0,1,2,3,4,5,6,7,8,9,10,11", 1);
     setenv("YAC_IO_RANK_EXCLUDE_LIST", "0,2,4,6,8,10", 1);
+    setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "12", 1);
 
     int ref_local_is_io = comm_rank & 1;
     int ref_io_ranks[] = {1,3,5,7,9,11};
@@ -171,6 +179,7 @@ int main(void) {
 
     setenv("YAC_IO_RANK_LIST", "0,1,2,3,4,5,6,7,8,9,10,11", 1);
     setenv("YAC_IO_RANK_EXCLUDE_LIST", "0,2,4,6,8,10", 1);
+    setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "12", 1);
 
     int is_in_subgroup = (comm_rank >= 4) && (comm_rank <= 7);
     MPI_Comm sub_world_comm;
@@ -186,6 +195,26 @@ int main(void) {
         sub_world_comm, ref_local_is_io, ref_io_ranks, ref_num_io_ranks);
 
     MPI_Comm_free(&sub_world_comm);
+  }
+
+  { // limited number of ranks per node
+
+    // clear environment
+    clearenv();
+
+    setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "1", 1);
+
+    int ref_local_is_io;
+    int * ref_io_ranks;
+    int ref_num_io_ranks;
+
+    generate_node_wise_ref_data(
+      MPI_COMM_WORLD, 1, &ref_io_ranks, &ref_num_io_ranks, &ref_local_is_io);
+
+    check_io_config(
+      MPI_COMM_WORLD, ref_local_is_io, ref_io_ranks, ref_num_io_ranks);
+
+    free(ref_io_ranks);
   }
 
   MPI_Finalize();
@@ -223,4 +252,35 @@ static void check_io_config(
 
   free(flag);
   free(io_ranks);
+}
+
+static void generate_node_wise_ref_data(
+  MPI_Comm comm, int num_io_ranks_per_node,
+  int ** ref_io_ranks, int * ref_num_io_ranks, int * ref_local_is_io) {
+
+  int comm_rank, comm_size;
+  MPI_Comm_rank(comm, &comm_rank);
+  MPI_Comm_size(comm, &comm_size);
+
+  MPI_Comm split_comm;
+  MPI_Comm_split_type(
+    comm, MPI_COMM_TYPE_SHARED, comm_rank, MPI_INFO_NULL, &split_comm);
+
+  int split_comm_rank;
+  MPI_Comm_rank(split_comm, &split_comm_rank);
+
+  *ref_local_is_io = split_comm_rank < num_io_ranks_per_node;
+
+  int * is_io_rank = xmalloc((size_t)comm_size * sizeof(*is_io_rank));
+  MPI_Allgather(
+    ref_local_is_io, 1, MPI_INT, is_io_rank, 1, MPI_INT, comm);
+
+  int num_io_ranks = 0;
+  for (int i = 0; i < comm_size; ++i)
+    if (is_io_rank[i])
+      is_io_rank[num_io_ranks++] = i;
+
+  *ref_io_ranks =
+    xrealloc(is_io_rank, (size_t)num_io_ranks * sizeof(**ref_io_ranks));
+  *ref_num_io_ranks = num_io_ranks;
 }
