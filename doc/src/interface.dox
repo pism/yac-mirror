@@ -663,8 +663,6 @@
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac_cget_comp_io_proc_step
-        <li> \ref yac_cset_comp_io_proc_step
         <li> \ref yac_redirstdout
         <li> \ref yac_abort_message
         <li> \ref yac_abort
@@ -675,8 +673,6 @@
         <li> \ref yac_set_default_comm
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac_fget_comp_io_proc_step
-        <li> \ref yac_fset_comp_io_proc_step
         <li> \ref yac_redirstdout
         <li> \ref yac_abort_message
   <tr>

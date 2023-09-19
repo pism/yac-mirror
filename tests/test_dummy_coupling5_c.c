@@ -189,11 +189,6 @@ int main (void) {
           &dummy_field_ids[1]);
       }
 
-      int io_proc_step = 1;
-      yac_cset_comp_io_proc_step(comp_id, io_proc_step);
-      yac_cget_comp_io_proc_step(comp_id, &io_proc_step);
-      if (io_proc_step != 1) PUT_ERR("ERROR in yac_cget_comp_io_proc_step");
-
       yac_cenddef_instance ( instance_id );
 
       double source_data[10][2][9] = // [put_idx][rank][field_idx]

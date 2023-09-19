@@ -182,11 +182,6 @@ int main (void) {
       MPI_COMM_WORLD);
     if (compare_result != MPI_CONGRUENT)
       PUT_ERR("error in yac_component_get_communicator");
-    if (yac_component_get_io_proc_step(components[i]) != 4)
-      PUT_ERR("error in yac_component_get_io_proc_step");
-    yac_component_set_io_proc_step(components[i], 2);
-    if (yac_component_get_io_proc_step(components[i]) != 2)
-      PUT_ERR("error in yac_component_get_io_proc_step");
   }
 
   // encode into a single int which components are defined locally

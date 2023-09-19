@@ -1948,30 +1948,6 @@ module mo_yac_finterface
 
   !----------------------------------------------------------------------
   !>
-  !!   Fortran interface for setting and getting the io_proc_step of a component
-  !!
-  !----------------------------------------------------------------------
-
-  interface
-
-     subroutine yac_fget_comp_io_proc_step ( comp_id, io_proc_step )
-
-       integer, intent (in)  :: comp_id      !< [IN] component identifier
-       integer, intent (out) :: io_proc_step !< [OUT] stride between ranks of io processes
-
-     end subroutine yac_fget_comp_io_proc_step
-
-     subroutine yac_fset_comp_io_proc_step ( comp_id, io_proc_step )
-
-       integer, intent (in) :: comp_id      !< [IN] component identifier
-       integer, intent (in) :: io_proc_step !< [IN] stride between ranks of io processes
-
-     end subroutine yac_fset_comp_io_proc_step
-
-  end interface
-
-  !----------------------------------------------------------------------
-  !>
   !!   Fortran interface for getting back a local MPI communicator
   !!
   !----------------------------------------------------------------------

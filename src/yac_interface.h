@@ -495,30 +495,6 @@ void yac_cpredef_comp_instance(int yac_instance_id,
 
 /* -------------------------------------------------------------------------------- */
 
-/** Setting io_proc_step for a component.
-
-     @param[in] comp_id      - component Id
-     @param[in] io_proc_step - stride between component processes doing io
-                               (e.g. writing weight files)
-*/
-
-     void yac_cset_comp_io_proc_step ( int comp_id,
-                                       int io_proc_step );
-
-/* -------------------------------------------------------------------------------- */
-
-/** Getting io_proc_step from a component.
-
-     @param[in] comp_id       - component Id
-     @param[out] io_proc_step - stride between component processes doing io
-                                (e.g. writing weight files)
-*/
-
-     void yac_cget_comp_io_proc_step ( int comp_id,
-                                       int * io_proc_step );
-
-/* -------------------------------------------------------------------------------- */
-
 /** Providing the component MPI communicator
 
      @param[in]  comp_id   local component ID (from yac_cdef_comp),

@@ -78,9 +78,6 @@ MPI_Comm yac_component_config_get_comps_comm(
 
 const char * yac_component_get_name(struct component * component);
 MPI_Comm yac_component_get_communicator(struct component * comp);
-unsigned yac_component_get_io_proc_step(struct component * comp);
-void yac_component_set_io_proc_step(struct component * comp,
-                                    unsigned io_proc_step);
 
 #endif
 

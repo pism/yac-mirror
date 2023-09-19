@@ -386,7 +386,7 @@
   - interface yac_fdef_field_nomask
   - support of ISO format for time steps and coupling period
   - constants for location of data points \ref YAC_LOCATION_CELL, \ref YAC_LOCATION_CORNER and \ref YAC_LOCATION_EDGE
-  - interface \ref yac_fset_comp_io_proc_step and \ref yac_fget_comp_io_proc_step
+  - interface yac_fset_comp_io_proc_step and yac_fget_comp_io_proc_step
   - interface.h renamed to \ref yac_interface.h
   - interpolation method file now read point location from weight file
   - interpolation method file now supports fixed values

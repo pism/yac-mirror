@@ -64,7 +64,6 @@ struct component {
 
   char * name;
   MPI_Comm comm;
-  unsigned io_proc_step;
 };
 
 struct component_groups {
@@ -82,27 +81,6 @@ struct yac_component_config {
   struct component_groups * comp_groups;
   size_t num_comp_groups;
 };
-
-
-static unsigned compute_io_proc_step(unsigned comm_size) {
-
-  unsigned num_procs_per_node = (unsigned)-1;
-  // last entry has to be 1
-  unsigned potential_node_sizes[] = {36, 24, 16, 12, 8, 6, 4, 2, 1};
-
-  // estimate the number of processes per node
-  for (size_t i = 0;
-       (i < sizeof(potential_node_sizes) / sizeof(potential_node_sizes[0])) &&
-       (num_procs_per_node == (unsigned)-1); ++i)
-    if (comm_size % potential_node_sizes[i] == 0)
-      num_procs_per_node = potential_node_sizes[i];
-
-  YAC_ASSERT(num_procs_per_node != (unsigned)-1, "internal error")
-
-  unsigned num_nodes = comm_size / num_procs_per_node;
-  unsigned num_io_procs = MIN((unsigned)sqrt((float)num_nodes), 64);
-  return ((num_nodes + num_io_procs - 1) / num_io_procs) * num_procs_per_node;
-}
 
 static int compare_component_groups(void const * a, void const * b) {
   return strcmp(((struct component_groups const *)a)->name,
@@ -130,7 +108,6 @@ struct yac_component_config * yac_component_config_new(
       xmalloc(1 * sizeof(*(comp_config->components[i])));
     comp_config->components[i]->name = strdup(names[i]);
     comp_config->components[i]->comm = MPI_COMM_NULL;
-    comp_config->components[i]->io_proc_step = (unsigned)-1;
   }
 
   MPI_Group world_group;
@@ -178,7 +155,6 @@ struct yac_component_config * yac_component_config_new(
         MPI_Group_size(comp_groups[i].group, &comp_group_size), comp_comm);
 
       comp->comm = comp_comm;
-      comp->io_proc_step = compute_io_proc_step(comp_group_size);
 
     } else {
 
@@ -213,22 +189,6 @@ MPI_Comm yac_component_get_communicator(struct component * comp) {
   YAC_ASSERT(comp != NULL, "ERROR: invalid component pointer")
 
    return comp->comm;
-}
-
-void yac_component_set_io_proc_step(struct component * comp,
-                                    unsigned io_proc_step) {
-
-  YAC_ASSERT(comp != NULL, "ERROR: invalid component pointer")
-  YAC_ASSERT(io_proc_step != 0, "ERROR: invalid io_proc_step")
-
-   comp->io_proc_step = io_proc_step;
-}
-
-unsigned yac_component_get_io_proc_step(struct component * comp) {
-
-  YAC_ASSERT(comp != NULL, "ERROR: invalid component pointer")
-
-   return comp->io_proc_step;
 }
 
 static inline int compare_int(const void * a, const void * b) {

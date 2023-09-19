@@ -698,31 +698,6 @@ void yac_get_comp_comm_f2c ( int comp_id, MPI_Fint *comp_comm_f ) {
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cset_comp_io_proc_step ( int comp_id, int io_proc_step ) {
-
-  struct user_input_data_component * comp_info =
-    get_user_input_data_component(comp_id, "yac_cset_comp_io_proc_step");
-
-  yac_component_set_io_proc_step(
-    yac_instance_get_component(
-      comp_info->instance, comp_info->component_index), io_proc_step);
-}
-
-/* ---------------------------------------------------------------------- */
-
-void yac_cget_comp_io_proc_step ( int comp_id, int * io_proc_step ) {
-
-  struct user_input_data_component * comp_info =
-    get_user_input_data_component(comp_id, "yac_cget_comp_io_proc_step");
-
-  *io_proc_step =
-    yac_component_get_io_proc_step(
-      yac_instance_get_component(
-        comp_info->instance, comp_info->component_index));
-}
-
-/* ---------------------------------------------------------------------- */
-
 /* c interface routine */
 
 void yac_cget_comps_comm_instance(

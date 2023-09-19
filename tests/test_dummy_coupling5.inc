@@ -83,9 +83,6 @@ PROGRAM main
   INTEGER :: edge_core_mask(12,2)
   INTEGER :: corner_field_mask(9,2)
 
-  INTEGER, PARAMETER :: io_proc_step = 1
-  INTEGER io_proc_step_
-
   REAL(wp), TARGET :: source_data(9,2,10)
   REAL(wp) :: ref_recv_field(9,2,7,2)
   INTEGER :: ref_send_info(10,2)
@@ -254,10 +251,6 @@ PROGRAM main
           "dummy_field", comp_id, point_ids(2), 1, 1, "2", YAC_TIME_UNIT_SECOND, &
           dummy_field_ids(2))
       END IF
-
-      CALL yac_fset_comp_io_proc_step(comp_id, io_proc_step)
-      CALL yac_fget_comp_io_proc_step(comp_id, io_proc_step_)
-      CALL test ( io_proc_step == io_proc_step_ )
 
       CALL yac_fenddef(instance_id)
 
