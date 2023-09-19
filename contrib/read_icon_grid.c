@@ -275,17 +275,15 @@ void read_icon_grid_information_parallel(
   int ** num_vertices_per_cell, int ** cell_to_vertex, int ** global_cell_ids,
   int ** cell_owner, int ** global_vertex_ids, int ** vertex_owner,
   double ** x_vertices, double ** y_vertices,
-  double ** x_cells, double ** y_cells, int ** cell_msk,
-  unsigned io_proc_step) {
+  double ** x_cells, double ** y_cells, int ** cell_msk) {
 
   int comm_rank, comm_size;
 
   MPI_Comm_rank(comm, &comm_rank);
   MPI_Comm_size(comm, &comm_size);
 
-  if (io_proc_step >= (unsigned)comm_size)
-    io_proc_step = (unsigned)sqrtf((float)comm_size);
-  io_proc_step = MAX(1, io_proc_step);
+  int local_is_io, * io_ranks, num_io_ranks;
+  yac_get_io_ranks(comm, &local_is_io, &io_ranks, &num_io_ranks);
 
   size_t ncells, nvertices;
 
@@ -301,13 +299,12 @@ void read_icon_grid_information_parallel(
   int * read_dist_vertex_of_cell = NULL;
   int * read_dist_cells_of_vertex = NULL;
 
-  if (((unsigned long)comm_rank % io_proc_step) == 0) {
+  if (local_is_io) {
 
-    unsigned long io_proc_idx =
-      (unsigned long)comm_rank/(unsigned long)io_proc_step;
-    unsigned long num_io_procs =
-      ((unsigned long)comm_size + (unsigned long)io_proc_step - 1)/
-      (unsigned long)io_proc_step;
+    unsigned long io_proc_idx = ULONG_MAX;
+    for (int i = 0; (i < num_io_ranks) && (io_proc_idx == ULONG_MAX); ++i)
+      if (io_ranks[i] == comm_rank)
+        io_proc_idx = (unsigned long)i;
 
     // open file
     int ncid;
@@ -322,14 +319,14 @@ void read_icon_grid_information_parallel(
 
     // determine local range for cell and vertex data
     read_local_start_cell =
-      ((unsigned long)ncells * io_proc_idx) / num_io_procs;
+      ((unsigned long)ncells * io_proc_idx) / (unsigned long)num_io_ranks;
     read_num_local_cells =
-      ((unsigned long)ncells * (io_proc_idx+1)) / num_io_procs -
+      ((unsigned long)ncells * (io_proc_idx+1)) / (unsigned long)num_io_ranks -
       (unsigned long)read_local_start_cell;
     read_local_start_vertex =
-      ((unsigned long)nvertices * io_proc_idx) / num_io_procs;
+      ((unsigned long)nvertices * io_proc_idx) / (unsigned long)num_io_ranks;
     read_num_local_vertices =
-      ((unsigned long)nvertices * (io_proc_idx+1)) / num_io_procs -
+      ((unsigned long)nvertices * (io_proc_idx+1)) / (unsigned long)num_io_ranks -
       (unsigned long)read_local_start_vertex;
 
     // read basic grid data (each process its individual part)
@@ -404,6 +401,8 @@ void read_icon_grid_information_parallel(
     read_dist_vertex_of_cell = xmalloc(1 * sizeof(*read_dist_vertex_of_cell));
     read_dist_cells_of_vertex = xmalloc(1 * sizeof(*read_dist_cells_of_vertex));
   }
+
+  free(io_ranks);
 
   {
     int tmp;
@@ -901,16 +900,15 @@ static size_t * generate_offsets(size_t N, int * counts) {
 }
 
 struct basic_grid_data read_icon_grid_information_parallel2(
-  const char * filename, MPI_Comm comm, unsigned io_proc_step) {
+  const char * filename, MPI_Comm comm) {
 
   int comm_rank, comm_size;
 
   MPI_Comm_rank(comm, &comm_rank);
   MPI_Comm_size(comm, &comm_size);
 
-  if (io_proc_step >= (unsigned)comm_size)
-    io_proc_step = (unsigned)sqrtf((float)comm_size);
-  io_proc_step = MAX(1, io_proc_step);
+  int local_is_io, * io_ranks, num_io_ranks;
+  yac_get_io_ranks(comm, &local_is_io, &io_ranks, &num_io_ranks);
 
   size_t ncells, nvertices, nedges;
 
@@ -926,13 +924,12 @@ struct basic_grid_data read_icon_grid_information_parallel2(
   int * read_dist_edge_of_cell = NULL;
   int * read_dist_edge_vertices = NULL;
 
-  if (((unsigned long)comm_rank % io_proc_step) == 0) {
+  if (local_is_io) {
 
-    unsigned long io_proc_idx =
-      (unsigned long)comm_rank/(unsigned long)io_proc_step;
-    unsigned long num_io_procs =
-      ((unsigned long)comm_size + (unsigned long)io_proc_step - 1)/
-      (unsigned long)io_proc_step;
+    unsigned long io_proc_idx = ULONG_MAX;
+    for (int i = 0; (i < num_io_ranks) && (io_proc_idx == ULONG_MAX); ++i)
+      if (io_ranks[i] == comm_rank)
+        io_proc_idx = (unsigned long)i;
 
     // open file
     int ncid;
@@ -949,19 +946,19 @@ struct basic_grid_data read_icon_grid_information_parallel2(
 
     // determine local range for cell and vertex data
     read_local_start_cell =
-      ((unsigned long)ncells * io_proc_idx) / num_io_procs;
+      ((unsigned long)ncells * io_proc_idx) / (unsigned long)num_io_ranks;
     read_num_local_cells =
-      ((unsigned long)ncells * (io_proc_idx+1)) / num_io_procs -
+      ((unsigned long)ncells * (io_proc_idx+1)) / (unsigned long)num_io_ranks -
       (unsigned long)read_local_start_cell;
     read_local_start_vertex =
-      ((unsigned long)nvertices * io_proc_idx) / num_io_procs;
+      ((unsigned long)nvertices * io_proc_idx) / (unsigned long)num_io_ranks;
     read_num_local_vertices =
-      ((unsigned long)nvertices * (io_proc_idx+1)) / num_io_procs -
+      ((unsigned long)nvertices * (io_proc_idx+1)) / (unsigned long)num_io_ranks -
       (unsigned long)read_local_start_vertex;
     read_local_start_edge =
-      ((unsigned long)nedges * io_proc_idx) / num_io_procs;
+      ((unsigned long)nedges * io_proc_idx) / (unsigned long)num_io_ranks;
     read_num_local_edges =
-      ((unsigned long)nedges * (io_proc_idx+1)) / num_io_procs -
+      ((unsigned long)nedges * (io_proc_idx+1)) / (unsigned long)num_io_ranks -
       (unsigned long)read_local_start_edge;
 
     // read basic grid data (each process its individual part)
@@ -1032,6 +1029,8 @@ struct basic_grid_data read_icon_grid_information_parallel2(
     read_dist_edge_of_cell = xmalloc(1 * sizeof(*read_dist_edge_of_cell));
     read_dist_edge_vertices = xmalloc(1 * sizeof(*read_dist_edge_vertices));
   }
+
+  free(io_ranks);
 
   {
     int tmp;

@@ -355,10 +355,12 @@ int main(void) {
       MPI_Comm_size(
         local_grid_comm, &local_grid_comm_size), local_grid_comm);
 
+    set_even_io_rank_list(local_grid_comm);
+
     char * filenames[] ={"icon_grid_R02B02.nc", "icon_grid_R02B03_G.nc"};
     struct basic_grid_data grid_data =
       read_icon_grid_information_parallel2(
-        filenames[is_src], local_grid_comm, MIN(local_grid_comm_size, 2));
+        filenames[is_src], local_grid_comm);
     struct yac_basic_grid * grids[2] =
       {yac_basic_grid_new(filenames[is_src], grid_data),
        yac_basic_grid_empty_new(filenames[is_src^1])};
@@ -480,10 +482,12 @@ int main(void) {
       MPI_Comm_size(
         local_grid_comm, &local_grid_comm_size), local_grid_comm);
 
+    set_even_io_rank_list(local_grid_comm);
+
     char * filenames[] ={"icon_grid_R02B02.nc", "icon_grid_R02B03_G.nc"};
     struct basic_grid_data grid_data =
       read_icon_grid_information_parallel2(
-        filenames[is_src], local_grid_comm, MIN(local_grid_comm_size, 2));
+        filenames[is_src], local_grid_comm);
     struct yac_basic_grid * grids[2] =
       {yac_basic_grid_new(filenames[is_src], grid_data),
        yac_basic_grid_empty_new(filenames[is_src^1])};
@@ -653,10 +657,12 @@ int main(void) {
       MPI_Comm_size(
         local_grid_comm, &local_grid_comm_size), local_grid_comm);
 
+    set_even_io_rank_list(local_grid_comm);
+
     char * filenames[] ={"icon_grid_R02B02.nc", "icon_grid_R02B03_G.nc"};
     struct basic_grid_data grid_data =
       read_icon_grid_information_parallel2(
-        filenames[is_src], local_grid_comm, MIN(local_grid_comm_size, 2));
+        filenames[is_src], local_grid_comm);
     struct yac_basic_grid * grids[2] =
       {yac_basic_grid_new(filenames[is_src], grid_data),
        yac_basic_grid_empty_new(filenames[is_src^1])};

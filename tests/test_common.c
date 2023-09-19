@@ -41,6 +41,8 @@
  * NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -146,3 +148,21 @@ int double_are_unequal(double a, double b) {
   return (a > b) != (a < b);
 }
 
+void set_even_io_rank_list(MPI_Comm comm) {
+
+  int comm_size;
+  MPI_Comm_size(comm, &comm_size);
+
+  char * io_rank_list = xmalloc(16 * comm_size);
+  io_rank_list[0] = '\0';
+  for (int i = 0; i < comm_size; i += 2) {
+    char rank[16];
+    snprintf(rank, sizeof(rank), "%d,", i);
+    strcat(io_rank_list, rank);
+  }
+  char comm_size_str[16];
+  snprintf(comm_size_str, sizeof(comm_size_str), "%d", comm_size);
+  setenv("YAC_IO_RANK_LIST", io_rank_list, 1);
+  setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", comm_size_str, 1);
+  free(io_rank_list);
+}

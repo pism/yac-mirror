@@ -131,9 +131,6 @@ void read_part_icon_grid_information(
  * @param[out] x_cells               longitudes of cell center
  * @param[out] y_cells               latitudes of cell center
  * @param[out] cell_mask             mask for cells
- * @param[in]  io_proc_step          every io_proc_step's process will read a
- *                                   part of the file
- * @remark in case (io_proc_step >= comm_size) => io_proc_step = sqrt(comm_size)
  */
 
 void read_icon_grid_information_parallel(
@@ -141,10 +138,10 @@ void read_icon_grid_information_parallel(
   int ** num_vertices_per_cell, int ** cell_to_vertex, int ** global_cell_ids,
   int ** cell_owner, int ** global_vertex_ids, int ** vertex_owner,
   double ** x_vertices, double ** y_vertices, double ** x_cells,
-  double ** y_cells, int ** cell_mask, unsigned io_proc_step);
+  double ** y_cells, int ** cell_mask);
 
 struct basic_grid_data read_icon_grid_information_parallel2(
-  const char * filename, MPI_Comm comm, unsigned io_proc_step);
+  const char * filename, MPI_Comm comm);
 
 /**
  * destroys remaining icon grid data

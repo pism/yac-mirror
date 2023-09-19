@@ -64,13 +64,15 @@ int main(void) {
   yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
   yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
 
+  set_even_io_rank_list(MPI_COMM_WORLD);
+
   char * filenames[] ={"icon_grid_R02B02.nc", "icon_grid_R02B03_G.nc"};
   struct basic_grid_data grid_data[2];
 
   for (int i = 0; i < 2; ++i)
     grid_data[i] =
       read_icon_grid_information_parallel2(
-        filenames[i], MPI_COMM_WORLD, MIN(comm_size, 2));
+        filenames[i], MPI_COMM_WORLD);
 
   struct yac_basic_grid * grids[2] =
     {yac_basic_grid_new(filenames[0], grid_data[0]),

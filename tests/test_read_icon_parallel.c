@@ -150,8 +150,7 @@ int main(void) {
     read_icon_grid_information_parallel(
       filename, MPI_COMM_WORLD, &nbr_vertices, &nbr_cells, &num_vertices_per_cell,
       &cell_to_vertex, &global_cell_ids, &cell_owner, &global_vertex_ids,
-      &vertex_owner, &x_vertices, &y_vertices, &x_cells, &y_cells, &cell_mask,
-      (unsigned)-1);
+      &vertex_owner, &x_vertices, &y_vertices, &x_cells, &y_cells, &cell_mask);
 
     int ref_nbr_cells[4] = {11, 9, 14, 9};
     int ref_nbr_vertices[4] = {11, 10, 13, 10};
@@ -246,11 +245,12 @@ int main(void) {
     free(cell_mask);
   }
 
-  for (int n = -1; n < comm_size + 2; ++n) {
-
+  {
+    set_even_io_rank_list(MPI_COMM_WORLD);
     struct basic_grid_data grid_data =
-      read_icon_grid_information_parallel2(filename, MPI_COMM_WORLD, n);
+      read_icon_grid_information_parallel2(filename, MPI_COMM_WORLD);
     yac_basic_grid_data_free(grid_data);
+    clearenv();
   }
 
   // ensure that all processes finished reading the file
