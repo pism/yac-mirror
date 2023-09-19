@@ -458,16 +458,13 @@ DEF_INTERP_METHOD(user_file,
   DEF_INTERP_STACK_ADD(user_file,
     (char*)(parameters[0].str_value),
     (char*)(field_buffer->src.grid_name),
-    (char*)(field_buffer->tgt.grid_name),
-    parameters[1].int_value),
+    (char*)(field_buffer->tgt.grid_name)),
   char const * src_grid_name;
   char const * tgt_grid_name;
   DEF_INTERP_STACK_GET(user_file,
     &parameter_values[0].str_value,
-    &src_grid_name, &tgt_grid_name,
-    &parameter_values[1].int_value),
-  DEF_STR_PARAM(filename, NULL, MAX_FILE_NAME_LENGTH),
-  DEF_INT_PARAM(io_proc_step, -1, -1, INT_MAX));
+    &src_grid_name, &tgt_grid_name),
+  DEF_STR_PARAM(filename, NULL, MAX_FILE_NAME_LENGTH));
 
 // interpolation method check
 DEF_INTERP_METHOD(check,

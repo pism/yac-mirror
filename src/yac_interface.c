@@ -3412,7 +3412,7 @@ void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id) {
 
 void yac_cadd_interp_stack_config_user_file(
   int interp_stack_config_id, char const * filename, char const * src_grid_name,
-  char const * tgt_grid_name, int io_proc_step) {
+  char const * tgt_grid_name) {
 
   struct yac_interp_stack_config * interp_stack_config =
     yac_unique_id_to_pointer(
@@ -3420,7 +3420,7 @@ void yac_cadd_interp_stack_config_user_file(
 
   yac_interp_stack_config_add_user_file(
     interp_stack_config, filename, src_grid_name,
-    tgt_grid_name, io_proc_step);
+    tgt_grid_name);
 }
 
 void yac_cadd_interp_stack_config_fixed(

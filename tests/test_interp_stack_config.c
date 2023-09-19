@@ -186,10 +186,8 @@ int main (void) {
       src_grid_name, ARGS("src_grid1", "src_grid2"),
       FOREACH_STRING(
         tgt_grid_name, ARGS("tgt_grid1", "tgt_grid2"),
-        FOREACH_INT(
-          io_proc_step, ARGS(-1, 1, 2),
-          CHECK_STACKS(user_file,
-            filename, src_grid_name, tgt_grid_name, io_proc_step)))))
+        CHECK_STACKS(user_file,
+          filename, src_grid_name, tgt_grid_name))))
 
   // compare fixes
   FOREACH_DBLE(

@@ -91,7 +91,6 @@ union yac_interp_stack_config_entry {
     char filename[MAX_FILE_NAME_LENGTH];
     char src_grid_name[MAX_FILE_NAME_LENGTH];
     char tgt_grid_name[MAX_FILE_NAME_LENGTH];
-    int io_proc_step;
   } user_file;
   struct {
     enum yac_interpolation_list type;
@@ -275,12 +274,7 @@ static int yac_interp_stack_config_entry_compare(
         return ret;
       if ((ret = strcmp(a->user_file.src_grid_name, b->user_file.src_grid_name)))
         return ret;
-      if ((ret = strcmp(a->user_file.tgt_grid_name, b->user_file.tgt_grid_name)))
-        return ret;
-      return (a->user_file.io_proc_step >
-              b->user_file.io_proc_step) -
-             (a->user_file.io_proc_step <
-              b->user_file.io_proc_step);
+      return strcmp(a->user_file.tgt_grid_name, b->user_file.tgt_grid_name);
     }
     case (CHECK): {
       int ret;
@@ -517,8 +511,7 @@ static size_t yac_interp_stack_config_get_entry_pack_size(
              yac_interp_stack_config_get_string_pack_size(
                entry->user_file.src_grid_name, comm) +
              yac_interp_stack_config_get_string_pack_size(
-               entry->user_file.tgt_grid_name, comm) +
-             (size_t)int_pack_size;  // io_proc_step
+               entry->user_file.tgt_grid_name, comm);
     case (CHECK):
       return (size_t)int_pack_size + // type
              yac_interp_stack_config_get_string_pack_size(
@@ -675,10 +668,6 @@ static void yac_interp_stack_config_pack_entry(
         entry->user_file.src_grid_name, buffer, buffer_size, position, comm);
       yac_interp_stack_config_pack_string(
         entry->user_file.tgt_grid_name, buffer, buffer_size, position, comm);
-      yac_mpi_call(
-        MPI_Pack(
-          &(entry->user_file.io_proc_step), 1, MPI_INT,
-          buffer, buffer_size, position, comm), comm);
       break;
     }
     case (CHECK): {
@@ -861,10 +850,6 @@ static void yac_interp_stack_config_unpack_entry(
       yac_interp_stack_config_unpack_n_string(
         buffer, buffer_size, position,
         entry->user_file.tgt_grid_name, MAX_FILE_NAME_LENGTH, comm);
-      yac_mpi_call(
-        MPI_Unpack(
-          buffer, buffer_size, position,
-          &(entry->user_file.io_proc_step), 1, MPI_INT, comm), comm);
       break;
     }
     case (CHECK): {
@@ -1032,7 +1017,7 @@ static void check_string(
 void yac_interp_stack_config_add_user_file(
   struct yac_interp_stack_config * interp_stack_config,
   char const * filename, char const * src_grid_name,
-  char const * tgt_grid_name, int io_proc_step) {
+  char const * tgt_grid_name) {
 
   check_string(
     filename, __FILE__, __LINE__,
@@ -1051,7 +1036,6 @@ void yac_interp_stack_config_add_user_file(
   strcpy(entry->user_file.filename, filename);
   strcpy(entry->user_file.src_grid_name, src_grid_name);
   strcpy(entry->user_file.tgt_grid_name, tgt_grid_name);
-  entry->user_file.io_proc_step = io_proc_step;
 }
 
 void yac_interp_stack_config_add_fixed(
@@ -1214,7 +1198,7 @@ void yac_interp_stack_config_entry_get_spmap(
 void yac_interp_stack_config_entry_get_user_file(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   char const ** filename, char const ** src_grid_name,
-  char const ** tgt_grid_name, int * io_proc_step) {
+  char const ** tgt_grid_name) {
 
   YAC_ASSERT(
     interp_stack_entry->general.type == USER_FILE,
@@ -1224,7 +1208,6 @@ void yac_interp_stack_config_entry_get_user_file(
   *filename = interp_stack_entry->user_file.filename;
   *src_grid_name = interp_stack_entry->user_file.src_grid_name;
   *tgt_grid_name = interp_stack_entry->user_file.tgt_grid_name;
-  *io_proc_step = interp_stack_entry->user_file.io_proc_step;
 }
 
 void yac_interp_stack_config_entry_get_fixed(

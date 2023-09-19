@@ -297,7 +297,7 @@ cdef extern from "yac_interface.h":
   void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id)
   void yac_cadd_interp_stack_config_user_file(
       int interp_stack_config_id, char * filename, char * src_grid_name,
-      char * tgt_grid_name, int io_proc_step)
+      char * tgt_grid_name)
   void yac_cadd_interp_stack_config_fixed(
       int interp_stack_config_id, double value)
   void yac_cadd_interp_stack_config_check(
@@ -1128,13 +1128,13 @@ class InterpolationStack:
         yac_cadd_interp_stack_config_hcsbb(self.interp_stack_id)
 
     def add_user_file(self, filename : str, src_grid_name : str,
-                      tgt_grid_name : str, io_proc_step : int):
+                      tgt_grid_name : str):
         """
         @see yac_cadd_interp_stack_config_user_file
         """
         yac_cadd_interp_stack_config_user_file(self.interp_stack_id,
                                                filename.encode(), src_grid_name.encode(),
-                                               tgt_grid_name.encode(), io_proc_step)
+                                               tgt_grid_name.encode())
 
     def add_fixed(self, value : _np.float64):
         """

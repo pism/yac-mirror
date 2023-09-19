@@ -273,7 +273,7 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
   yac_interp_stack_config_add_hcsbb(
     ref_interp_stack_config[0][0]);
   yac_interp_stack_config_add_user_file(
-    ref_interp_stack_config[0][0], "weights.nc", "grid1", "grid3", -1);
+    ref_interp_stack_config[0][0], "weights.nc", "grid1", "grid3");
   yac_interp_stack_config_add_fixed(
     ref_interp_stack_config[0][0], -1.0);
 

@@ -2228,11 +2228,10 @@ void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id);
      @param[in] filename               weight file name
      @param[in] src_grid_name          name of source grid
      @param[in] tgt_grid_name          name of target grid
-     @param[in] io_proc_step           stride between process ranks that do I/O
 */
 void yac_cadd_interp_stack_config_user_file(
   int interp_stack_config_id, char const * filename, char const * src_grid_name,
-  char const * tgt_grid_name, int io_proc_step);
+  char const * tgt_grid_name);
 
 /** adds fixed interpolation to the buttom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack

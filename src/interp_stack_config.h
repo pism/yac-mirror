@@ -109,7 +109,7 @@ void yac_interp_stack_config_add_hcsbb(
 void yac_interp_stack_config_add_user_file(
   struct yac_interp_stack_config * interp_stack_config,
   char const * filename, char const * src_grid_name,
-  char const * tgt_grid_name, int io_proc_step);
+  char const * tgt_grid_name);
 void yac_interp_stack_config_add_fixed(
   struct yac_interp_stack_config * interp_stack_config, double value);
 void yac_interp_stack_config_add_check(
@@ -161,7 +161,7 @@ void yac_interp_stack_config_entry_get_spmap(
 void yac_interp_stack_config_entry_get_user_file(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   char const ** filename, char const ** src_grid_name,
-  char const ** tgt_grid_name, int * io_proc_step);
+  char const ** tgt_grid_name);
 void yac_interp_stack_config_entry_get_fixed(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   double * value);
