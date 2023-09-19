@@ -148,6 +148,46 @@ int main(void) {
       MPI_COMM_WORLD, ref_local_is_io, ref_io_ranks, ref_num_io_ranks);
   }
 
+  { // rank list + rank exclude list
+
+    // clear environment
+    clearenv();
+
+    setenv("YAC_IO_RANK_LIST", "0,1,2,3,4,5,6,7,8,9,10,11", 1);
+    setenv("YAC_IO_RANK_EXCLUDE_LIST", "0,2,4,6,8,10", 1);
+
+    int ref_local_is_io = comm_rank & 1;
+    int ref_io_ranks[] = {1,3,5,7,9,11};
+    int ref_num_io_ranks = (int)(sizeof(ref_io_ranks) / sizeof(ref_io_ranks[0]));
+
+    check_io_config(
+      MPI_COMM_WORLD, ref_local_is_io, ref_io_ranks, ref_num_io_ranks);
+  }
+
+  { // rank list + rank exclude list + sub-communicator
+
+    // clear environment
+    clearenv();
+
+    setenv("YAC_IO_RANK_LIST", "0,1,2,3,4,5,6,7,8,9,10,11", 1);
+    setenv("YAC_IO_RANK_EXCLUDE_LIST", "0,2,4,6,8,10", 1);
+
+    int is_in_subgroup = (comm_rank >= 4) && (comm_rank <= 7);
+    MPI_Comm sub_world_comm;
+    MPI_Comm_split(
+      MPI_COMM_WORLD, is_in_subgroup, comm_rank, &sub_world_comm);
+
+    int ref_local_is_io = (comm_rank & 1) && is_in_subgroup;
+    int ref_io_ranks[] = {1,3};
+    int ref_num_io_ranks = (int)(sizeof(ref_io_ranks) / sizeof(ref_io_ranks[0]));
+
+    if (is_in_subgroup)
+      check_io_config(
+        sub_world_comm, ref_local_is_io, ref_io_ranks, ref_num_io_ranks);
+
+    MPI_Comm_free(&sub_world_comm);
+  }
+
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
