@@ -55,7 +55,7 @@
 #define YAC_WEIGHT_FILE_VERSION_STRING "yac weight file 1.0"
 
 struct interp_method * yac_interp_method_file_new(
-  char const * weight_file_name, int io_proc_step,
+  char const * weight_file_name,
   char const * src_grid_name, char const * tgt_grid_name);
 
 #endif // INTERP_METHOD_FILE_H

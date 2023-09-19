@@ -373,15 +373,13 @@ struct interp_method ** yac_interp_stack_config_generate(
       case(USER_FILE): {
         char const * weight_file_name =
           interp_stack->config[i].user_file.filename;
-        int io_proc_step =
-          interp_stack->config[i].user_file.io_proc_step;
         char const * src_grid_name =
           interp_stack->config[i].user_file.src_grid_name;
         char const * tgt_grid_name =
           interp_stack->config[i].user_file.tgt_grid_name;
         method_stack[i] =
           yac_interp_method_file_new(
-            weight_file_name, io_proc_step, src_grid_name, tgt_grid_name);
+            weight_file_name, src_grid_name, tgt_grid_name);
         break;
       }
       case(CHECK): {

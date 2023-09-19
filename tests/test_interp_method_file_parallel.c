@@ -204,7 +204,7 @@ static void source_main(MPI_Comm global_comm,
 
     struct interp_method * method_stack[2] = {
       yac_interp_method_file_new(
-        file_name, -1, src_grid_name, tgt_grid_name), NULL};
+        file_name, src_grid_name, tgt_grid_name), NULL};
 
     //-----------------
     // generate weights
@@ -374,7 +374,7 @@ static void source_main(MPI_Comm global_comm,
 
     struct interp_method * method_stack[2] = {
       yac_interp_method_file_new(
-        file_name, -1, src_grid_name, tgt_grid_name), NULL};
+        file_name, src_grid_name, tgt_grid_name), NULL};
 
     //-----------------
     // generate weights
@@ -559,7 +559,7 @@ static void source_main(MPI_Comm global_comm,
 
     struct interp_method * method_stack[2] = {
       yac_interp_method_file_new(
-        file_name, -1, src_grid_name, tgt_grid_name), NULL};
+        file_name, src_grid_name, tgt_grid_name), NULL};
 
     //-----------------
     // generate weights
@@ -704,7 +704,7 @@ static void source_main(MPI_Comm global_comm,
 
     struct interp_method * method_stack[2] = {
       yac_interp_method_file_new(
-        file_name, -1, src_grid_name, tgt_grid_name), NULL};
+        file_name, src_grid_name, tgt_grid_name), NULL};
 
     //-----------------
     // generate weights
@@ -847,7 +847,7 @@ static void source_main(MPI_Comm global_comm,
 
     struct interp_method * method_stack[2] = {
       yac_interp_method_file_new(
-        file_name, -1, src_grid_name, tgt_grid_name), NULL};
+        file_name, src_grid_name, tgt_grid_name), NULL};
 
     //-----------------
     // generate weights
@@ -989,7 +989,7 @@ static void source_main(MPI_Comm global_comm,
 
     struct interp_method * method_stack[2] = {
       yac_interp_method_file_new(
-        file_name, 1, src_grid_name, tgt_grid_name), NULL};
+        file_name, src_grid_name, tgt_grid_name), NULL};
 
     //-----------------
     // generate weights
@@ -1175,7 +1175,7 @@ static void source_main(MPI_Comm global_comm,
 
       struct interp_method * method_stack[2] = {
         yac_interp_method_file_new(
-          file_name, -1, src_grid_name, tgt_grid_name), NULL};
+          file_name, src_grid_name, tgt_grid_name), NULL};
       struct interp_weights * weights =
         yac_interp_method_do_search(method_stack, interp_grid);
       yac_interp_method_delete(method_stack);
@@ -1188,7 +1188,7 @@ static void source_main(MPI_Comm global_comm,
       // read weights
       struct interp_method * method_stack_file[2] = {
         yac_interp_method_file_new(
-          file_name_2, -1, src_grid_name, tgt_grid_name), NULL};
+          file_name_2, src_grid_name, tgt_grid_name), NULL};
       struct interp_weights * weights_from_file =
         yac_interp_method_do_search(method_stack_file, interp_grid);
       yac_interp_method_delete(method_stack_file);
@@ -1387,7 +1387,7 @@ static void source_main(MPI_Comm global_comm,
 
     struct interp_method * method_stack[2] = {
       yac_interp_method_file_new(
-        file_name, -1, src_grid_name, tgt_grid_name), NULL};
+        file_name, src_grid_name, tgt_grid_name), NULL};
     struct interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
     yac_interp_method_delete(method_stack);
@@ -1400,7 +1400,7 @@ static void source_main(MPI_Comm global_comm,
     // read weights
     struct interp_method * method_stack_file[2] = {
       yac_interp_method_file_new(
-        file_name_2, 1, src_grid_name, tgt_grid_name), NULL};
+        file_name_2, src_grid_name, tgt_grid_name), NULL};
     struct interp_weights * weights_from_file =
       yac_interp_method_do_search(method_stack_file, interp_grid);
     yac_interp_method_delete(method_stack_file);
@@ -1563,7 +1563,7 @@ static void target_main(MPI_Comm global_comm,
 
     struct interp_method * method_stack[2] = {
       yac_interp_method_file_new(
-        file_name, -1, src_grid_name, tgt_grid_name), NULL};
+        file_name, src_grid_name, tgt_grid_name), NULL};
 
     //-----------------
     // generate weights
@@ -1696,7 +1696,7 @@ static void target_main(MPI_Comm global_comm,
 
     struct interp_method * method_stack[2] = {
       yac_interp_method_file_new(
-        file_name, -1, src_grid_name, tgt_grid_name), NULL};
+        file_name, src_grid_name, tgt_grid_name), NULL};
 
     //-----------------
     // generate weights
@@ -1827,7 +1827,7 @@ static void target_main(MPI_Comm global_comm,
 
     struct interp_method * method_stack[2] = {
       yac_interp_method_file_new(
-        file_name, -1, src_grid_name, tgt_grid_name), NULL};
+        file_name, src_grid_name, tgt_grid_name), NULL};
 
     //-----------------
     // generate weights
@@ -1957,7 +1957,7 @@ static void target_main(MPI_Comm global_comm,
 
     struct interp_method * method_stack[2] = {
       yac_interp_method_file_new(
-        file_name, -1, src_grid_name, tgt_grid_name), NULL};
+        file_name, src_grid_name, tgt_grid_name), NULL};
 
     //-----------------
     // generate weights
@@ -2074,7 +2074,7 @@ static void target_main(MPI_Comm global_comm,
 
     struct interp_method * method_stack[2] = {
       yac_interp_method_file_new(
-        file_name, -1, src_grid_name, tgt_grid_name), NULL};
+        file_name, src_grid_name, tgt_grid_name), NULL};
 
     //-----------------
     // generate weights
@@ -2192,7 +2192,7 @@ static void target_main(MPI_Comm global_comm,
 
     struct interp_method * method_stack[2] = {
       yac_interp_method_file_new(
-        file_name, 1, src_grid_name, tgt_grid_name), NULL};
+        file_name, src_grid_name, tgt_grid_name), NULL};
 
     //-----------------
     // generate weights
@@ -2318,7 +2318,7 @@ static void target_main(MPI_Comm global_comm,
 
       struct interp_method * method_stack[2] = {
         yac_interp_method_file_new(
-          file_name, -1, src_grid_name, tgt_grid_name), NULL};
+          file_name, src_grid_name, tgt_grid_name), NULL};
       struct interp_weights * weights =
         yac_interp_method_do_search(method_stack, interp_grid);
       yac_interp_method_delete(method_stack);
@@ -2330,7 +2330,7 @@ static void target_main(MPI_Comm global_comm,
       // read weights
       struct interp_method * method_stack_file[2] = {
         yac_interp_method_file_new(
-          file_name_2, -1, src_grid_name, tgt_grid_name), NULL};
+          file_name_2, src_grid_name, tgt_grid_name), NULL};
       struct interp_weights * weights_from_file =
         yac_interp_method_do_search(method_stack_file, interp_grid);
       yac_interp_method_delete(method_stack_file);
@@ -2492,7 +2492,7 @@ static void target_main(MPI_Comm global_comm,
 
     struct interp_method * method_stack[2] = {
       yac_interp_method_file_new(
-        file_name, -1, src_grid_name, tgt_grid_name), NULL};
+        file_name, src_grid_name, tgt_grid_name), NULL};
     struct interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
     yac_interp_method_delete(method_stack);
@@ -2504,7 +2504,7 @@ static void target_main(MPI_Comm global_comm,
     // read weights
     struct interp_method * method_stack_file[2] = {
       yac_interp_method_file_new(
-        file_name_2, 1, src_grid_name, tgt_grid_name), NULL};
+        file_name_2, src_grid_name, tgt_grid_name), NULL};
     struct interp_weights * weights_from_file =
       yac_interp_method_do_search(method_stack_file, interp_grid);
     yac_interp_method_delete(method_stack_file);

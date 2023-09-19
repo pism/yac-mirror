@@ -245,7 +245,7 @@ int main(int argc, char *argv[]) {
         yac_interp_method_fixed_new(1337),
         NULL},
        {yac_interp_method_file_new(
-          sum_weight_file_name, -1, source_grid_name, target_grid_name),
+          sum_weight_file_name, source_grid_name, target_grid_name),
         yac_interp_method_fixed_new(1337),
         NULL}};
 

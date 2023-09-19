@@ -67,7 +67,6 @@ struct interp_method_file {
   char const * weight_file_name;
   char const * src_grid_name;
   char const * tgt_grid_name;
-  int io_proc_step;
 };
 
 struct link_data {
@@ -118,7 +117,7 @@ struct temp_result {
 };
 
 static void read_weight_file(
-  char const * weight_file_name, int io_proc_step, MPI_Comm comm,
+  char const * weight_file_name, MPI_Comm comm,
   char const * src_grid_name, char const * tgt_grid_name,
   enum yac_location * src_locations, enum yac_location tgt_location,
   size_t num_src_fields,
@@ -132,7 +131,6 @@ static void read_weight_file(
 
 #ifndef YAC_NETCDF_ENABLED
   UNUSED(weight_file_name);
-  UNUSED(io_proc_step);
   UNUSED(comm);
   UNUSED(src_grid_name);
   UNUSED(tgt_grid_name);
@@ -1311,7 +1309,7 @@ static size_t do_search_file(struct interp_method * method,
 
   // read data from file
   read_weight_file(
-    method_file->weight_file_name, method_file->io_proc_step, comm,
+    method_file->weight_file_name, comm,
     method_file->src_grid_name, method_file->tgt_grid_name,
     src_locations, tgt_location, num_src_fields,
     &links, &num_links, &fixed, &num_fixed);
@@ -1554,13 +1552,12 @@ static size_t do_search_file(struct interp_method * method,
 }
 
 struct interp_method * yac_interp_method_file_new(
-  char const * weight_file_name, int io_proc_step,
+  char const * weight_file_name,
   char const * src_grid_name, char const * tgt_grid_name) {
 
   struct interp_method_file * method = xmalloc(1 * sizeof(*method));
 
   method->vtable = &interp_method_file_vtable;
-  method->io_proc_step = io_proc_step;
   method->weight_file_name = xmalloc(strlen(weight_file_name) + 1);
   strcpy((char*)(method->weight_file_name), weight_file_name);
   method->src_grid_name = xmalloc(strlen(src_grid_name) + 1);
