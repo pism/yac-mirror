@@ -131,6 +131,23 @@ int main(void) {
     MPI_Comm_free(&sub_world_comm);
   }
 
+  { // rank list + maximum number of io ranks
+
+    // clear environment
+    clearenv();
+
+    setenv("YAC_IO_RANK_LIST", "1,3,5,7,9,11", 1);
+    setenv("YAC_IO_MAX_NUM_RANKS", "3", 1);
+
+    int ref_local_is_io = (comm_rank == 1) || (comm_rank == 3) ||
+                          (comm_rank == 5);
+    int ref_io_ranks[] = {1,3,5};
+    int ref_num_io_ranks = (int)(sizeof(ref_io_ranks) / sizeof(ref_io_ranks[0]));
+
+    check_io_config(
+      MPI_COMM_WORLD, ref_local_is_io, ref_io_ranks, ref_num_io_ranks);
+  }
+
   MPI_Finalize();
 
   return TEST_EXIT_CODE;

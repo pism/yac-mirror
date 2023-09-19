@@ -48,6 +48,7 @@
 #include "math.h"
 
 #define IO_RANK_LIST_STR "YAC_IO_RANK_LIST"
+#define IO_MAX_NUM_RANKS_STR "YAC_IO_MAX_NUM_RANKS"
 
 static inline int compare_int(const void * a, const void * b) {
 
@@ -84,7 +85,11 @@ static void read_io_rank_list(
       // parse rank list
       char * rank_str = strtok(rank_list_copy, ",");
       while (rank_str != NULL) {
-        world_io_ranks[num_io_ranks++] = atoi(rank_str);
+        int curr_rank = atoi(rank_str);
+        YAC_ASSERT_F(
+          curr_rank >= 0, "ERROR(read_io_rank_list): \"%s\" is not a valid rank",
+          rank_str);
+        world_io_ranks[num_io_ranks++] = curr_rank;
         rank_str = strtok(NULL, ",");
       }
       free(rank_list_copy);
@@ -185,6 +190,42 @@ static void generate_node_wise_io_ranks(
   *io_ranks_ = xrealloc(is_io_rank, num_io_ranks * sizeof(**io_ranks_));
 }
 
+static void check_io_max_num_ranks(
+  MPI_Comm comm, size_t * num_io_ranks, int ** io_ranks) {
+
+  int rank;
+  yac_mpi_call(MPI_Comm_rank(comm, &rank), comm);
+
+  int max_num_ranks = -1;
+
+  // environment is only checked on rank 0, results are broadcasted
+  // to other processes
+  if (rank == 0) {
+
+    // check whether the user provided a list of ranks for IO
+    char * max_num_ranks_str = getenv(IO_MAX_NUM_RANKS_STR);
+    if ((max_num_ranks_str != NULL) && (max_num_ranks_str[0] != '\0')) {
+      max_num_ranks = atoi(max_num_ranks_str);
+      YAC_ASSERT_F(
+        max_num_ranks > 0, "ERROR(check_io_max_num_ranks): "
+        "\"%s\" is not a valid value for the maximum number of io ranks",
+        max_num_ranks_str);
+    }
+
+    yac_mpi_call(
+      MPI_Bcast(&max_num_ranks, 1, MPI_INT, 0, comm), comm);
+  } else {
+    yac_mpi_call(
+      MPI_Bcast(&max_num_ranks, 1, MPI_INT, 0, comm), comm);
+  }
+
+  if ((max_num_ranks > 0) && ((size_t)max_num_ranks < *num_io_ranks)) {
+    *io_ranks =
+      xrealloc(*io_ranks, (size_t)max_num_ranks * sizeof(**io_ranks));
+    *num_io_ranks = (size_t)max_num_ranks;
+  }
+}
+
 void yac_get_io_ranks(
   MPI_Comm comm, int * local_is_io_, int ** io_ranks_, int * num_io_ranks_) {
 
@@ -202,6 +243,9 @@ void yac_get_io_ranks(
   // from a rank list
   if (num_io_ranks == 0)
     generate_node_wise_io_ranks(comm, &num_io_ranks, &io_ranks);
+
+  // check maximum number of io ranks
+  check_io_max_num_ranks(comm, &num_io_ranks, &io_ranks);
 
   YAC_ASSERT(
     num_io_ranks > 0, "ERROR(yac_get_io_ranks): could to determine io ranks");
