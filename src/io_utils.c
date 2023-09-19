@@ -43,11 +43,115 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#include <string.h>
 #include "io_utils.h"
 #include "math.h"
 
-void yac_get_io_ranks(
-  MPI_Comm comm, int * local_is_io, int ** io_ranks, int * num_io_ranks_) {
+#define IO_RANK_LIST_STR "YAC_IO_RANK_LIST"
+
+static inline int compare_int(const void * a, const void * b) {
+
+  int const * a_ = a, * b_ = b;
+
+  return (*a_ > *b_) - (*b_ > *a_);
+}
+
+static void read_io_rank_list(
+  MPI_Comm comm, size_t * num_io_ranks_, int ** io_ranks_) {
+
+  int rank;
+  yac_mpi_call(MPI_Comm_rank(comm, &rank), comm);
+
+  size_t num_io_ranks = 0;
+  int * io_ranks = NULL;
+
+  // environment is only checked on rank 0, results are broadcasted
+  // to other processes
+  if (rank == 0) {
+
+    // check whether the user provided a list of ranks for IO
+    char * rank_list_str = getenv(IO_RANK_LIST_STR);
+    if ((rank_list_str != NULL) && (rank_list_str[0] != '\0')) {
+
+      int temp_num_ranks = 1;
+      for (char * curr_char = rank_list_str + 1; *curr_char != '\0'; ++curr_char)
+        if (*curr_char == ',') ++temp_num_ranks;
+
+      char * rank_list_copy = strdup(rank_list_str);
+      num_io_ranks = 0;
+      int * world_io_ranks = xmalloc(temp_num_ranks * sizeof(*world_io_ranks));
+
+      // parse rank list
+      char * rank_str = strtok(rank_list_copy, ",");
+      while (rank_str != NULL) {
+        world_io_ranks[num_io_ranks++] = atoi(rank_str);
+        rank_str = strtok(NULL, ",");
+      }
+      free(rank_list_copy);
+
+      // sort ranks
+      qsort(world_io_ranks, num_io_ranks, sizeof(*world_io_ranks), compare_int);
+
+      // remove duplicated ranks
+      yac_remove_duplicates_int(world_io_ranks, &num_io_ranks);
+
+      // translate rank list from MPI_COMM_WORLD to comm
+      io_ranks = xmalloc(num_io_ranks * sizeof(io_ranks));
+      MPI_Group world_group, comm_group;
+      yac_mpi_call(
+        MPI_Comm_group(MPI_COMM_WORLD, &world_group), MPI_COMM_WORLD);
+      yac_mpi_call(MPI_Comm_group(comm, &comm_group), comm);
+      yac_mpi_call(
+        MPI_Group_translate_ranks(
+          world_group, (int)num_io_ranks, world_io_ranks,
+          comm_group, io_ranks), MPI_COMM_WORLD);
+      yac_mpi_call(MPI_Group_free(&comm_group), comm);
+      yac_mpi_call(MPI_Group_free(&world_group), MPI_COMM_WORLD);
+      free(world_io_ranks);
+
+      // remove ranks, which are not avaible in comm
+      size_t new_num_io_ranks = 0;
+      for (size_t i = 0; i < num_io_ranks; ++i) {
+        if (io_ranks[i] != MPI_UNDEFINED) {
+          if (i != new_num_io_ranks)
+            io_ranks[new_num_io_ranks] = io_ranks[i];
+          ++new_num_io_ranks;
+        }
+      }
+      num_io_ranks = new_num_io_ranks;
+
+      // sort ranks
+      qsort(io_ranks, num_io_ranks, sizeof(*io_ranks), compare_int);
+
+      // broadcast ranks
+      yac_mpi_call(
+        MPI_Bcast(&num_io_ranks, 1, YAC_MPI_SIZE_T, 0, comm), comm);
+      if (num_io_ranks > 0) {
+        io_ranks = xrealloc(io_ranks, num_io_ranks * sizeof(*io_ranks));
+        yac_mpi_call(
+          MPI_Bcast(io_ranks, (int)num_io_ranks, MPI_INT, 0, comm), comm);
+      } else {
+        free(io_ranks);
+      }
+    }
+  } else {
+
+    // receive ranks from root
+    yac_mpi_call(
+      MPI_Bcast(&num_io_ranks, 1, YAC_MPI_SIZE_T, 0, comm), comm);
+    if (num_io_ranks > 0) {
+      io_ranks = xmalloc(num_io_ranks * sizeof(*io_ranks));
+      yac_mpi_call(
+        MPI_Bcast(io_ranks, (int)num_io_ranks, MPI_INT, 0, comm), comm);
+    }
+  }
+
+  *num_io_ranks_ = num_io_ranks;
+  *io_ranks_ = io_ranks;
+}
+
+static void generate_node_wise_io_ranks(
+  MPI_Comm comm, size_t * num_io_ranks_, int ** io_ranks_) {
 
   int rank, size;
   yac_mpi_call(MPI_Comm_rank(comm, &rank), comm);
@@ -62,7 +166,6 @@ void yac_get_io_ranks(
   // determine rank within node comm
   int node_rank;
   yac_mpi_call(MPI_Comm_rank(node_comm, &node_rank), node_comm);
-
   yac_mpi_call(MPI_Comm_free(&node_comm), comm);
 
   int local_is_io_rank = node_rank == 0;
@@ -74,13 +177,42 @@ void yac_get_io_ranks(
       &local_is_io_rank, 1, MPI_INT, is_io_rank, 1, MPI_INT, comm), comm);
 
   // compress is_io_rank into io_ranks
-  int num_io_ranks = 0;
+  size_t num_io_ranks = 0;
   for (int i = 0; i < size; ++i)
     if (is_io_rank[i]) is_io_rank[num_io_ranks++] = i;
 
-  *local_is_io = local_is_io_rank;
-  *io_ranks = xrealloc(is_io_rank, (size_t)num_io_ranks * sizeof(**io_ranks));
   *num_io_ranks_ = num_io_ranks;
+  *io_ranks_ = xrealloc(is_io_rank, num_io_ranks * sizeof(**io_ranks_));
+}
+
+void yac_get_io_ranks(
+  MPI_Comm comm, int * local_is_io_, int ** io_ranks_, int * num_io_ranks_) {
+
+  int rank, size;
+  yac_mpi_call(MPI_Comm_rank(comm, &rank), comm);
+  yac_mpi_call(MPI_Comm_size(comm, &size), comm);
+
+  size_t num_io_ranks = 0;
+  int * io_ranks = NULL;
+
+  // check environment for io rank list
+  read_io_rank_list(comm, &num_io_ranks, &io_ranks);
+
+  // generate node wise io list, if no usable io ranks could be extracted from
+  // from a rank list
+  if (num_io_ranks == 0)
+    generate_node_wise_io_ranks(comm, &num_io_ranks, &io_ranks);
+
+  YAC_ASSERT(
+    num_io_ranks > 0, "ERROR(yac_get_io_ranks): could to determine io ranks");
+
+  int local_is_io = 0;
+  for (size_t i = 0; (i < num_io_ranks) && !local_is_io; ++i)
+    if (io_ranks[i] == rank) local_is_io = 1;
+
+  *local_is_io_ = local_is_io;
+  *io_ranks_ = io_ranks;
+  *num_io_ranks_ = (int)num_io_ranks;
 }
 
 void yac_nc_open(const char * path, int omode, int * ncidp) {

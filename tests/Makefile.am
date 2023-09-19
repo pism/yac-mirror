@@ -103,7 +103,8 @@ test_SCRIPTS_ =                                        \
         test_weights2vtk.sh                            \
         test_dynamic_config.sh                         \
         test_query_routines.sh                         \
-        test_multithreading.sh
+        test_multithreading.sh                         \
+        test_io_config.sh
 
 xfail_test_SCRIPTS_ =                                  \
         test_mpi_error.sh
@@ -160,7 +161,8 @@ check_PROGRAMS +=                        \
         test_proc_sphere_part_parallel.x \
         test_redirstdout.x               \
         test_redirstdout_c.x             \
-        test_restart2.x
+        test_restart2.x                  \
+        test_io_config.x
 
 if TEST_PTHREAD
 check_PROGRAMS += \
@@ -279,6 +281,7 @@ test_restart2.log: test_restart.log
 test_dynamic_config.log:test_restart2.log
 test_query_routines.log:test_dynamic_config.log
 test_multithreading.log:test_query_routines.log
+test_query_routines.log:test_io_config.log
 endif
 
 AM_CPPFLAGS = -DVERBOSE
@@ -609,6 +612,8 @@ test_query_routines_x_SOURCES = test_query_routines.F90
 test_query_routines.$(OBJEXT): $(utest_FCDEPS)
 
 test_interp_stack_config_x_SOURCES = test_interp_stack_config.c tests.c
+
+test_io_config_x_SOURCES = test_io_config.c tests.c
 
 AUTOMAKE_OPTIONS = color-tests
 

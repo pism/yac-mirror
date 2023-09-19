@@ -804,6 +804,7 @@ AC_CONFIG_FILES([
         tests/test_dynamic_config.sh
         tests/test_query_routines.sh
         tests/test_multithreading.sh
+        tests/test_io_config.sh
 ],
 [chmod a+x "$ac_file"])
 
