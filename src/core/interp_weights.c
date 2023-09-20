@@ -4700,6 +4700,10 @@ yac_int * yac_interp_weights_get_interp_tgt(
   return global_ids;
 }
 
+MPI_Comm yac_interp_weights_get_comm(struct yac_interp_weights * weights) {
+  return weights->comm;
+}
+
 void yac_interp_weights_delete(struct yac_interp_weights * weights) {
 
   if (weights  == NULL) return;

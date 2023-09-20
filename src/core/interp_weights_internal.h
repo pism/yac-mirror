@@ -160,4 +160,12 @@ void yac_interp_weights_wcopy_weights(
   size_t * num_stencils_per_tgt, size_t * stencil_indices,
   int * stencil_ranks, double * w);
 
+/**
+ * returns the MPI communicator used by weights
+ * @param[in] weights interpololation weights
+ * @return MPI communicator used by weights
+ */
+MPI_Comm yac_interp_weights_get_comm(struct yac_interp_weights * weights);
+
 #endif // INTERP_WEIGHTS_INTERNAL_H
+

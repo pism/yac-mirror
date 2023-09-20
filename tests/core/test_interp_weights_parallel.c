@@ -329,6 +329,15 @@ int main(int argc, char** argv) {
             PUT_ERR("ERROR(yac_interp_weights_add_*): "
                     "invalid interpolation result");
 
+        MPI_Comm weights_comm =
+          yac_interp_weights_get_comm(weights);
+
+        int compare_result;
+        MPI_Comm_compare(weights_comm, MPI_COMM_WORLD, &compare_result);
+        if ((compare_result != MPI_IDENT) &&
+            (compare_result != MPI_CONGRUENT))
+          PUT_ERR("ERROR(yac_interp_weights_get_comm): wrong communicator");
+
         yac_interp_weights_delete(weights);
       }
     }
