@@ -613,7 +613,7 @@ test_query_routines.$(OBJEXT): $(utest_FCDEPS)
 
 test_interp_stack_config_x_SOURCES = test_interp_stack_config.c tests.c
 
-test_io_config_x_SOURCES = test_io_config.c tests.c
+test_io_config_x_SOURCES = test_io_config.c tests.c test_common.c test_common.h
 
 AUTOMAKE_OPTIONS = color-tests
 

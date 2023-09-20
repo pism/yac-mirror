@@ -74,6 +74,7 @@ void * to_pointer(void * data, size_t size_data);
 int double_are_equal(double a, double b);
 int double_are_unequal(double a, double b);
 void set_even_io_rank_list(MPI_Comm comm);
+void clear_yac_io_env();
 
 #endif // TEST_COMMON_H
 

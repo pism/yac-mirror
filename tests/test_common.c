@@ -166,3 +166,10 @@ void set_even_io_rank_list(MPI_Comm comm) {
   setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", comm_size_str, 1);
   free(io_rank_list);
 }
+
+void clear_yac_io_env() {
+  unsetenv("YAC_IO_RANK_LIST");
+  unsetenv("YAC_IO_MAX_NUM_RANKS");
+  unsetenv("YAC_IO_RANK_EXCLUDE_LIST");
+  unsetenv("YAC_IO_MAX_NUM_RANKS_PER_NODE");
+}
