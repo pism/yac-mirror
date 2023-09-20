@@ -209,6 +209,9 @@ is read in and distributed by multiple processes (if available) in parallel.
 As for any interpolation method, the file method can also be combined with
 other methods in the \ref interp_stack.
 
+YAC reads the weight files in parallel. This parallel input can be configed
+as described here: \ref io_config_detail.
+
 \section file_opt Options
 
 - filename (maximum length is \ref MAX_FILE_NAME_LENGTH)

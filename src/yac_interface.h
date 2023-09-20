@@ -972,6 +972,9 @@ void yac_cfree_ext_couple_config(int ext_couple_config_id);
     @param[in] ext_couple_config_id extended coupling configuration
     @param[in] weight_file name of a weight file
     @remark if (weight_file == NULL) no weight file will be written
+    @remark YAC will write out the wight file in parallel.
+            This parallel output can be configured as described here:
+            \ref io_config_detail
  */
 void yac_cset_ext_couple_config_weight_file(int ext_couple_config_id,
                                             char const * weight_file);
@@ -2228,6 +2231,9 @@ void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id);
      @param[in] filename               weight file name
      @param[in] src_grid_name          name of source grid
      @param[in] tgt_grid_name          name of target grid
+     @remark YAC will read the wight file in parallel.
+             This parallel output can be configured as described here:
+             \ref io_config_detail
 */
 void yac_cadd_interp_stack_config_user_file(
   int interp_stack_config_id, char const * filename, char const * src_grid_name,
