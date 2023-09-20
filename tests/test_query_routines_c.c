@@ -540,7 +540,7 @@ int main(void) {
   free(comp_names_instance);
   free(comp_names);
 
-  yac_cfinalize(yac_id);
+  yac_cfinalize_instance(yac_id);
   yac_cfinalize();
   xt_finalize();
   MPI_Finalize();
