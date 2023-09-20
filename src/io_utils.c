@@ -185,8 +185,8 @@ static void check_io_max_num_ranks_per_node(
       YAC_ASSERT_F(
         (max_num_io_rank_per_node > 0) || (max_num_io_rank_per_node == -1),
         "ERROR(check_io_max_num_ranks_per_node): "
-        "\"%s\" is not a valid for the maximum number of io ranks per node",
-        max_num_io_rank_per_node_str);
+        "\"%s\" is not a valid value for the maximum number of io ranks "
+        "per node", max_num_io_rank_per_node_str);
     } else {
       max_num_io_rank_per_node = default_max_num_io_rank_per_node;
     }
@@ -370,7 +370,7 @@ void yac_get_io_ranks(
   check_io_max_num_ranks(comm, &num_io_ranks, &io_ranks);
 
   YAC_ASSERT(
-    num_io_ranks > 0, "ERROR(yac_get_io_ranks): could to determine io ranks");
+    num_io_ranks > 0, "ERROR(yac_get_io_ranks): could not determine io ranks");
 
   int local_is_io = 0;
   for (size_t i = 0; (i < num_io_ranks) && !local_is_io; ++i)
