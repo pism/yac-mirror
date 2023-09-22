@@ -53,8 +53,8 @@
 
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
-static void run_comp_a();
-static void run_comp_b();
+static void run_comp_a(int with_field_mask, int exchange_type);
+static void run_comp_b(int with_field_mask, int exchange_type);
 
 int main (void) {
 
