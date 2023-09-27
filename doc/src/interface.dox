@@ -1206,7 +1206,7 @@
 
         yac_cset_core_mask ( is_core_cell,
                              YAC_LOCATION_CELL,
-                             grid_id );
+                             grid_id )
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.f90}
@@ -1228,7 +1228,7 @@
           ...
 
           grid.set_core_mask ( is_core_cell,
-                              Location.CELL)
+                               Location.CELL)
         \endcode
 </table>
 
@@ -1277,7 +1277,7 @@
       \code{.py}
         is_coast_cell = np.array( ... )
         coast_mask = grid.def_mask ( Location.CELL,
-                                     is_coast_cell);
+                                     is_coast_cell)
       \endcode
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
@@ -1359,7 +1359,7 @@
         is_coast_cell = np.array( ... )
         coast_mask = grid.def_mask ( Location.CELL,
                                      is_coast_cell,
-                                     "ocean mask");
+                                     "ocean mask")
       \endcode
 
 
@@ -1590,7 +1590,7 @@
       \code{.py}
         comp_metadata = "some metadata"
 
-        yac.def_component_metadata(comp_name, comp_metadata)
+        yac.def_component_metadata(comp_name, comp_metadata.encode())
       \endcode
   <tr>
     <td style="vertical-align:top;width:33%">
@@ -1612,7 +1612,7 @@
       \code{.py}
         grid_metadata = "some metadata"
 
-        yac.def_grid_metadata(grid_name, grid_metadata)
+        yac.def_grid_metadata(grid_name, grid_metadata.encode())
       \endcode
   <tr>
     <td style="vertical-align:top;width:33%">
@@ -1637,7 +1637,7 @@
         field_metadata = "some metadata"
 
         yac.def_field_metadata(
-          comp_name, grid_name, field_name, field_metadata)
+          comp_name, grid_name, field_name, field_metadata.encode())
       \endcode
 </table>
 
@@ -2112,33 +2112,31 @@
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
-        for (comp_name in yac.get_comp_names()) {
-          comp_metadata = yac.get_component_metadata(comp_name);
+        for comp_name in yac.component_names:
+          comp_metadata = yac.get_component_metadata(comp_name)
           if comp_metadata is not None:
             print(f"{comp_name} ({comp_metadata})")
 
-          for (grid_name in yac.get_comp_grid_names(comp_name)):
-            grid_metadata = yac.get_grid_metadata(grid_name);
+          for grid_name in yac.get_comp_grid_names(comp_name):
+            grid_metadata = yac.get_grid_metadata(grid_name)
             if grid_metadata is not None:
               print(f"{comp_name}::{grid_name} ({grid_metadata})")
 
-            for (field_name in yac.get_field_names(comp_name, grid_name)):
-              field_metadata = yac.get_field_metadata(comp_name, grid_name, field_name)
+            for field_name in yac.get_field_names(comp_name, grid_name):
+              field_metadata = \
+                yac.get_field_metadata(comp_name, grid_name, field_name)
               if field_metadata is not None:
-                printf(f"{comp_name}::{grid_name}::{field_name} ({field_metadata})")
+                print(f"{comp_name}::{grid_name}::{field_name} " +
+                      f"({field_metadata})")
 
-              field_timestep = yac.get_field_timestep(
-                  comp_name, grid_name, field_name)
-              field_collection_size =
-                yac.get_field_collection_size(
-                  comp_name, grid_name, field_name)
+              field_timestep = \
+                yac.get_field_timestep(comp_name, grid_name, field_name)
+              field_collection_size = \
+                yac.get_field_collection_size(comp_name, grid_name, field_name)
 
-              print(
-                f"{comp_name}::{grid_name}::{field_name} timestep: {field_timestep} " +
-                "collection_size: {field_collection_size}")
-            }
-          }
-        }
+              print(f"{comp_name}::{grid_name}::{field_name} " +
+                    f"timestep: {field_timestep} " +
+                    f"collection_size: {field_collection_size}")
       \endcode
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
@@ -2272,12 +2270,7 @@
         collection_size =   4
         send_field = np.empty(shape=(collection_size, nbr_pointsets, nbr_hor_points))
 
-        for (i in range(collection_size)):
-          for (j in range(nbr_pointsets)):
-            for (k in range(nbr_hor_points)):
-              send_field[i][j][k] = ... 
-
-        ...
+        # ... fill send_field somehow
 
         info = field.put (send_field)
       \endcode
