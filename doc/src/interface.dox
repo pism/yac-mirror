@@ -762,8 +762,8 @@
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
-      yaml_filename = "coupling.yaml"
-      yac.read_config_yaml(yaml_filename)
+        yaml_filename = "coupling.yaml"
+        yac.read_config_yaml(yaml_filename)
       \endcode
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
