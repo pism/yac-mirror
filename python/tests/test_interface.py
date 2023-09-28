@@ -48,6 +48,7 @@
 import yac
 from mpi4py import MPI
 import numpy as np
+import os
 
 rank = MPI.COMM_WORLD.rank
 size = MPI.COMM_WORLD.size
@@ -117,6 +118,7 @@ yac_instance.def_field_metadata("comp1", "grid1", "field1", "FIELD_METADATA".enc
 yac_instance.enable_field_frac_mask("comp1", "grid1", "field1", 42.)
 
 field2 = yac.Field.create("field2", comp1, points2, 1, "1", yac.TimeUnit.HOUR, mask1)
+field3 = yac.Field.create("field3", comp1, points2, 1, "1", yac.TimeUnit.HOUR, mask1)
 
 # class InterpolationStack
 interp = yac.InterpolationStack()
@@ -131,12 +133,31 @@ yac.InterpolationStack().add_fixed(999.)
 yac.InterpolationStack().add_check("ctor", "search key")
 yac.InterpolationStack().add_creep(42)
 
-
 yac_instance.def_couple("comp1", "grid1", "field1",
                         "comp1", "grid2", "field2",
                         "60", yac.TimeUnit.MINUTE,
                         yac.Reduction.TIME_ACCUMULATE, interp)
 del interp
+
+if rank == 0:
+    with open("config.yaml", "w") as f:
+        f.write("""timestep_unit: minute
+coupling:
+  - src_component: comp1
+    src_grid: grid1
+    tgt_component: comp1
+    tgt_grid: grid2
+    coupling_period: 60
+    time_reduction: accumulate
+    interpolation:
+      - nnn:
+          n: 1
+    field:
+      src: field1
+      tgt: field3
+""")
+    yac_instance.read_config_yaml("config.yaml")
+    os.remove("config.yaml")
 
 yac_instance.sync_def()
 

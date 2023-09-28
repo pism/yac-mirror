@@ -321,6 +321,8 @@ cdef extern from "yac_interface.h":
                                   const char *source, int line);
   void yac_set_abort_handler(yac_abort_func custom_abort);
   yac_abort_func yac_get_abort_handler();
+  void yac_cread_config_yaml_instance( int yac_instance_id,
+                                       const char * yaml_file);
 
 class Location(Enum):
     """
@@ -775,6 +777,12 @@ class YAC:
         free(comp_names_c_ptr)
         # convert to mpi4py communicator
         return MPI.Comm.f2py(MPI_Comm_c2f(comm))
+
+    def read_config_yaml(self, yaml_file : str):
+        """
+        @see yac_cread_config_yaml_instance
+        """
+        yac_cread_config_yaml_instance(self.instance_id, yaml_file.encode())
 
 class Component:
     """

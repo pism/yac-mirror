@@ -69,13 +69,16 @@
 
 <table style="border: none;border-collapse: collapse;width:1000px">
   <tr>
-    <td style="vertical-align:top;width:50%">
+    <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li>\ref yac_cread_config_yaml
         <li>\ref yac_cread_config_yaml_instance
-    <td style="vertical-align:top;width:50%">
+    <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li>\ref mo_yac_finterface::yac_fread_config_yaml "yac_fread_config_yaml (*)"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li>\ref yac.YAC.read_config_yaml
   <tr>
     <td style="vertical-align:top;width:50%">
       <ul style="margin:0px">
@@ -756,6 +759,11 @@
         ...
         yaml_filename = "coupling.yaml"
         CALL yac_fread_config_yaml(yaml_filename)
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.py}
+      yaml_filename = "coupling.yaml"
+      yac.read_config_yaml(yaml_filename)
       \endcode
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
