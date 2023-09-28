@@ -569,6 +569,8 @@ void yac_cpredef_comp_instance(int yac_instance_id,
      @param[in]  x_points   array of point longitudes (in rad)
      @param[in]  y_points   array of point latitudes (in rad)
      @param[out] point_id   returned handle to the points struct
+     @remark The array x_points and y_points are expected to be of size
+             nbr_points[0] * nbr_points[1].
 */
 
      void yac_cdef_points_curve2d ( int const grid_id,
@@ -633,6 +635,8 @@ void yac_cpredef_comp_instance(int yac_instance_id,
              generate for each edge a tuple containing the local indices of the
              adjacent vertices (lowest index first) and sort this list by the
              vertex indices; this gives the the local order of edges
+     @remark The array x_vertices and y_vertices are expected to be of size
+             nbr_vertices[0] * nbr_vertices[1].
 */
      void yac_cdef_grid_curve2d ( const char * grid_name,
                                   int nbr_vertices[2],
