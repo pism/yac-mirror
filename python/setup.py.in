@@ -98,13 +98,17 @@ depends = [
     if (os.path.isfile(link_arg) and
         os.path.abspath(link_arg).startswith("@abs_top_builddir@/"))]
 
+rpaths = [flag[2:] for flag in os.environ["LDFLAGS"].split()
+          if flag.startswith("-L")]
+
 yac_extension = Extension(
     name="yac._yac",
     sources=["yac.pyx"],
     extra_link_args=extra_link_args,
     include_dirs=[numpy.get_include()],
     define_macros=[('NPY_NO_DEPRECATED_API', 'NPY_1_7_API_VERSION')],
-    depends=depends
+    depends=depends,
+    runtime_library_dirs=rpaths,
 )
 
 setup(
