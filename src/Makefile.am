@@ -79,12 +79,12 @@ libyac_a_SOURCES = \
         component.h \
         config_yaml.c \
         config_yaml.h \
-        core/core.c \
-        core/core.h \
-        core/ppm_xfuncs.h \
-        core/symprefix.h \
-        core/xmalloc.c \
-        core/xstdio.c \
+        ppm/core.c \
+        ppm/core.h \
+        ppm/ppm_xfuncs.h \
+        ppm/symprefix.h \
+        ppm/xmalloc.c \
+        ppm/xstdio.c \
         couple_config.c \
         couple_config.h \
         dist_grid.c \

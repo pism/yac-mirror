@@ -59,8 +59,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-#include "core.h"
-#include "symprefix.h"
+#include "ppm/core.h"
+#include "ppm/symprefix.h"
 
 static MPI_Comm symprefix(default_comm) = MPI_COMM_WORLD;
 

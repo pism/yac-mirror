@@ -46,7 +46,7 @@
 #ifndef INTERPOLATION_H
 #define INTERPOLATION_H
 
-#include "core/core.h"
+#include "ppm/core.h"
 
 /** \example test_interpolation_parallel1.c
  * A test for internal interpolation routines.

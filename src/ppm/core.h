@@ -56,7 +56,7 @@
 #include <mpi.h>
 #include <yaxt.h>
 
-#include "core/symprefix.h"
+#include "ppm/symprefix.h"
 
 /* If we're not using GNU C, elide __attribute__ */
 #ifndef __GNUC__

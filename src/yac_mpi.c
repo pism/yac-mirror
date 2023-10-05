@@ -57,7 +57,7 @@
 #include "yac_mpi.h"
 #include "geometry.h"
 #include "ensure_array_size.h"
-#include "core/core.h"
+#include "ppm/core.h"
 
 static int mpi_initialised_by_yac = 0;
 static int yaxt_initialised_by_yac = 0;

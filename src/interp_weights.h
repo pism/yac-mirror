@@ -46,7 +46,7 @@
 #ifndef INTERP_WEIGHTS_H
 #define INTERP_WEIGHTS_H
 
-#include "core/core.h"
+#include "ppm/core.h"
 #include "interp_grid.h"
 #include "interpolation.h"
 

@@ -48,7 +48,7 @@
 
 #include <math.h>
 
-#include "core/ppm_xfuncs.h"
+#include "ppm/ppm_xfuncs.h"
 #include "yac_mpi.h"
 
 static inline void compute_tgt_field_wgt(

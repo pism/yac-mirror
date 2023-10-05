@@ -42,9 +42,9 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "core/core.h"
-#include "core/ppm_xfuncs.h"
-#include "core/symprefix.h"
+#include "ppm/core.h"
+#include "ppm/ppm_xfuncs.h"
+#include "ppm/symprefix.h"
 
 FILE *
 symprefix(xfopen)(const char *path, const char *mode,

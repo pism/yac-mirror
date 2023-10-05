@@ -54,8 +54,8 @@
 #define UTILS_H
 
 #include <stdlib.h>
-#include "core/ppm_xfuncs.h"
-#include "core/core.h"
+#include "ppm/ppm_xfuncs.h"
+#include "ppm/core.h"
 
 typedef double(*coordinate_pointer)[3];
 typedef double const (* const const_coordinate_pointer)[3] ;

@@ -1,6 +1,6 @@
 /**
- * @file ppm_xfuncs.h
- * @brief add versions of standard API functions not returning on error
+ * @file xmalloc.c
+ * @brief fail-safe [cm]alloc wrappers
  *
  * @copyright  (C)  2012  Thomas Jahns <jahns@dkrz.de>
  *
@@ -8,7 +8,6 @@
  * @author Thomas Jahns <jahns@dkrz.de>
  */
 /*
- * Keywords: fail-safe wrappers
  * Maintainer: Thomas Jahns <jahns@dkrz.de>
  * URL: https://www.dkrz.de/redmine/projects/scales-ppm
  *
@@ -39,44 +38,47 @@
  * NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-
-#ifndef PPM_XFUNCS_INCLUDED
-#define PPM_XFUNCS_INCLUDED
-
-#include "yac_config.h"
-
-#include <stdio.h>
+#include <errno.h>
 #include <stdlib.h>
+#include <string.h>
 
-#include "core/symprefix.h"
+#include "ppm/ppm_xfuncs.h"
+#include "ppm/core.h"
+
+#include "ppm/symprefix.h"
+
+#define TEST_POINTER(SIZE) \
+  if (p || !(SIZE)) \
+    ; \
+  else \
+    symprefix(abort_message)(strerror(errno), source, line);
 
 void *
-symprefix(xcalloc)(size_t nmemb, size_t size, const char *source, int line);
+symprefix(xcalloc)(size_t nmemb, size_t size, const char *source, int line)
+{
+  void *p = calloc(nmemb, size);
+  TEST_POINTER(nmemb && size)
+  return p;
+}
+
 
 void *
-symprefix(xmalloc)(size_t size, const char *source, int line);
+symprefix(xmalloc)(size_t size, const char *source, int line)
+{
+  void *p = malloc(size);
+  TEST_POINTER(size)
+  return p;
+}
+
 
 void *
-symprefix(xrealloc)(void *ptr, size_t size, const char *source, int line);
+symprefix(xrealloc)(void *ptr, size_t size, const char *source, int line)
+{
+  void *p = realloc(ptr, size);
+  TEST_POINTER(size)
+  return p;
+}
 
-#define xcalloc(nmemb,size)                                     \
-  symprefix(xcalloc)((nmemb), (size), __FILE__, __LINE__)
-#define xmalloc(size) symprefix(xmalloc)((size), __FILE__, __LINE__)
-#define xrealloc(ptr,size)                                      \
-  symprefix(xrealloc)((ptr), (size), __FILE__, __LINE__)
-
-FILE *
-symprefix(xfopen)(const char *path, const char *mode,
-                  const char *source, int line);
-
-#define xfopen(path, mode) symprefix(xfopen)(path, mode, __FILE__, __LINE__)
-
-void
-symprefix(xfclose)(FILE *fp, const char *source, int line);
-
-#define xfclose(fp) symprefix(xfclose)(fp, __FILE__, __LINE__)
-
-#endif
 /*
  * Local Variables:
  * license-project-url: "https://www.dkrz.de/redmine/projects/scales-ppm"
