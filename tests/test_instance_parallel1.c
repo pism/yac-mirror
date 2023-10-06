@@ -53,7 +53,6 @@
 #include "tests.h"
 #include "test_common.h"
 #include "instance.h"
-#include "utils.h"
 #include "yac_interface.h"
 #include "yac_mpi.h"
 #include "dist_grid_utils.h"
@@ -69,11 +68,11 @@ static void compute_weights_callback(
 
 int main (void) {
 
-  yac_mpi_call(MPI_Init(NULL, NULL), MPI_COMM_WORLD);
+  MPI_Init(NULL, NULL);
   xt_initialize(MPI_COMM_WORLD);
   int rank, size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &size);
 
   if (size != 3) {
 
@@ -777,7 +776,7 @@ int main (void) {
   }
 
   xt_finalize();
-  yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
+  MPI_Finalize();
 
   return TEST_EXIT_CODE;
 }

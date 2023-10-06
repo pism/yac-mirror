@@ -52,7 +52,6 @@
 #include "tests.h"
 #include "test_common.h"
 #include "instance.h"
-#include "utils.h"
 #include "interp_method_check.h"
 #include "yac_interface.h"
 #include "yac_mpi.h"
@@ -90,11 +89,11 @@ int main (void) {
   // if grid and field data is identical. In case any of these two differs
   // weights cannot be reused.
 
-  yac_mpi_call(MPI_Init(NULL, NULL), MPI_COMM_WORLD);
+  MPI_Init(NULL, NULL);
   xt_initialize(MPI_COMM_WORLD);
   int rank, size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &size);
 
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
 
@@ -211,7 +210,7 @@ int main (void) {
   }
 
   xt_finalize();
-  yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
+  MPI_Finalize();
 
   return TEST_EXIT_CODE;
 }
@@ -287,7 +286,7 @@ static int get_num_unique_configurations(
 static void run_test_configuration(struct field_config test_config[2][3][4]) {
 
   int rank;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &rank), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
 
   int comp_idx = rank % 3;
 

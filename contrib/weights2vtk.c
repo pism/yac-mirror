@@ -55,7 +55,7 @@
 #include "read_icon_grid.h"
 #include "read_mpiom_grid.h"
 #include "read_scrip_grid.h"
-#include "utils.h"
+#include "utils_common.h"
 #include "geometry.h"
 #include "vtk_output.h"
 #include "generate_cubed_sphere.h"

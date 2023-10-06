@@ -61,10 +61,10 @@ static struct yac_couple_config * generate_couple_config(
 int main (void) {
 
   // initialise MPI
-  yac_mpi_call(MPI_Init(NULL, NULL), MPI_COMM_WORLD);
+  MPI_Init(NULL, NULL);
   int rank, size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &size);
 
   if (size != 8) {
 
@@ -113,50 +113,37 @@ int main (void) {
   MPI_Comm ref_comp_comm[3], ref_comp_pair_comm[3], ref_all_comps_comm;
   {
     MPI_Group world_group, comp_group[3];
-    yac_mpi_call(
-      MPI_Comm_group(MPI_COMM_WORLD, &world_group), MPI_COMM_WORLD);
+    MPI_Comm_group(MPI_COMM_WORLD, &world_group);
     for (int i = 0; i < 3; ++i) {
-      yac_mpi_call(
-        MPI_Group_incl(
-          world_group, num_comp_ranks[i], comp_ranks[i], &comp_group[i]),
-        MPI_COMM_WORLD);
-      yac_mpi_call(
-        MPI_Comm_create(MPI_COMM_WORLD, comp_group[i], &ref_comp_comm[i]),
-        MPI_COMM_WORLD);
+      MPI_Group_incl(
+        world_group, num_comp_ranks[i], comp_ranks[i], &comp_group[i]);
+      MPI_Comm_create(MPI_COMM_WORLD, comp_group[i], &ref_comp_comm[i]);
     }
     for (int i = 0, k = 0; i < 3; ++i) {
       for (int j = i + 1; j < 3; ++j, ++k) {
         MPI_Group comp_pair_group;
-        yac_mpi_call(
-          MPI_Group_union(comp_group[i], comp_group[j], &comp_pair_group),
-          MPI_COMM_WORLD);
-        yac_mpi_call(
-          MPI_Comm_create(
-            MPI_COMM_WORLD, comp_pair_group, &ref_comp_pair_comm[k]),
-          MPI_COMM_WORLD);
-        yac_mpi_call(MPI_Group_free(&comp_pair_group), MPI_COMM_WORLD);
+        MPI_Group_union(comp_group[i], comp_group[j], &comp_pair_group);
+        MPI_Comm_create(
+          MPI_COMM_WORLD, comp_pair_group, &ref_comp_pair_comm[k]);
+        MPI_Group_free(&comp_pair_group);
       }
     }
     {
       MPI_Group all_comps_group = MPI_GROUP_EMPTY;
       for (int i = 0; i < 3; ++i) {
         MPI_Group merge_group;
-        yac_mpi_call(
-          MPI_Group_union(all_comps_group, comp_group[i], &merge_group),
-          MPI_COMM_WORLD);
+        MPI_Group_union(all_comps_group, comp_group[i], &merge_group);
         if (all_comps_group != MPI_GROUP_EMPTY)
-          yac_mpi_call(MPI_Group_free(&all_comps_group), MPI_COMM_WORLD);
+          MPI_Group_free(&all_comps_group);
         all_comps_group = merge_group;
       }
-      yac_mpi_call(
-        MPI_Comm_create(
-          MPI_COMM_WORLD, all_comps_group, &ref_all_comps_comm),
-        MPI_COMM_WORLD);
-      yac_mpi_call(MPI_Group_free(&all_comps_group), MPI_COMM_WORLD);
+      MPI_Comm_create(
+        MPI_COMM_WORLD, all_comps_group, &ref_all_comps_comm);
+      MPI_Group_free(&all_comps_group);
     }
     for (int i = 0; i < 3; ++i)
-      yac_mpi_call(MPI_Group_free(&comp_group[i]), MPI_COMM_WORLD);
-    yac_mpi_call(MPI_Group_free(&world_group), MPI_COMM_WORLD);
+      MPI_Group_free(&comp_group[i]);
+    MPI_Group_free(&world_group);
   }
 
   //----------------------------------------------------------------------------
@@ -175,11 +162,9 @@ int main (void) {
       PUT_ERR("error in yac_component_get_name");
 
     int compare_result;
-    yac_mpi_call(
-      MPI_Comm_compare(
-        ref_comp_comm[local_comp_names[i][5]-'a'],
-        yac_component_get_communicator(components[i]), &compare_result),
-      MPI_COMM_WORLD);
+    MPI_Comm_compare(
+      ref_comp_comm[local_comp_names[i][5]-'a'],
+      yac_component_get_communicator(components[i]), &compare_result);
     if (compare_result != MPI_CONGRUENT)
       PUT_ERR("error in yac_component_get_communicator");
   }
@@ -198,13 +183,11 @@ int main (void) {
             comp_config,
             (char const *[]){all_comp_names[i], all_comp_names[j]}, 2);
         int compare_result;
-        yac_mpi_call(
-          MPI_Comm_compare(
-            ref_comp_pair_comm[k], comp_pair_comm, &compare_result),
-          MPI_COMM_WORLD);
+        MPI_Comm_compare(
+          ref_comp_pair_comm[k], comp_pair_comm, &compare_result);
         if (compare_result != MPI_CONGRUENT)
           PUT_ERR("error in yac_component_config_get_comps_comm");
-        yac_mpi_call(MPI_Comm_free(&comp_pair_comm), MPI_COMM_WORLD);
+        MPI_Comm_free(&comp_pair_comm);
       }
     }
   }
@@ -214,12 +197,10 @@ int main (void) {
     MPI_Comm all_comps_comm =
       yac_component_config_get_comps_comm(comp_config, all_comp_names, 3);
     int compare_result;
-    yac_mpi_call(
-      MPI_Comm_compare(ref_all_comps_comm, all_comps_comm, &compare_result),
-      MPI_COMM_WORLD);
+    MPI_Comm_compare(ref_all_comps_comm, all_comps_comm, &compare_result);
     if (compare_result != MPI_CONGRUENT)
       PUT_ERR("error in yac_component_config_get_comps_comm");
-    yac_mpi_call(MPI_Comm_free(&all_comps_comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&all_comps_comm);
   }
 
   //----------------------------------------------------------------------------
@@ -229,16 +210,16 @@ int main (void) {
   yac_component_config_delete(comp_config);
 
   if (ref_all_comps_comm != MPI_COMM_NULL)
-    yac_mpi_call(MPI_Comm_free(&ref_all_comps_comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&ref_all_comps_comm);
   for (int i = 0; i < 3; ++i) {
     if (ref_comp_comm[i] != MPI_COMM_NULL)
-      yac_mpi_call(MPI_Comm_free(&ref_comp_comm[i]), MPI_COMM_WORLD);
+      MPI_Comm_free(&ref_comp_comm[i]);
     if (ref_comp_pair_comm[i] != MPI_COMM_NULL)
-      yac_mpi_call(MPI_Comm_free(&ref_comp_pair_comm[i]), MPI_COMM_WORLD);
+      MPI_Comm_free(&ref_comp_pair_comm[i]);
   }
 
   // finalize MPI
-  yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
+  MPI_Finalize();
 
   return TEST_EXIT_CODE;
 }

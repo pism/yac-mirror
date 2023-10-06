@@ -42,7 +42,6 @@
  */
 #include "tests.h"
 #include "interval_tree.h"
-#include "utils.h"
 
 static void do_test(struct interval_node *tree, size_t num_nodes,
                     struct overlaps *overlaps);
@@ -57,7 +56,7 @@ int main(void) {
   struct interval_node *tree;
   struct overlaps overlaps = (struct overlaps){ 0, 0, NULL };
   size_t nmax = 1550;
-  tree = xmalloc(nmax * sizeof(tree[0]));
+  tree = malloc(nmax * sizeof(tree[0]));
   if (tree)
   {
     size_t i;

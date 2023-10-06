@@ -50,7 +50,6 @@
 #include <stdio.h>
 #include <unistd.h>
 #include "yac_interface.h"
-#include "geometry.h"
 #include "vtk_output.h"
 #include "generate_reg2d.h"
 #include "test_function.h"

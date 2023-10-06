@@ -42,7 +42,7 @@
 #include <string.h>
 #include <netcdf.h>
 
-#include "utils.h"
+#include "utils_common.h"
 #include "io_utils.h"
 
 static void get_grid_dimensions(
@@ -100,7 +100,7 @@ int main(int argc, char* argv[]) {
         read_interp_field(vtk_path, ocean_names[i], atmo_names[j], atmo_size, threshold);
 
       // generate integer mask
-      int * mask = xmalloc(atmo_size * sizeof(*mask));
+      int * mask = malloc(atmo_size * sizeof(*mask));
       for (size_t k = 0; k < atmo_size; ++k)
         mask[k] = frac[k] > 0.0 ? 0 : 1;
 
@@ -236,7 +236,7 @@ static double * read_interp_field(
   char field_name[1024];
   snprintf(field_name, 1024, "test_one_%s_CONSERV_DESTAREA", ocean_grid_name);
 
-  double * frac = xmalloc(atmo_size * sizeof(*frac));
+  double * frac = malloc(atmo_size * sizeof(*frac));
 
   FILE * vtk_file = fopen(vtk_file_name, "r");
 

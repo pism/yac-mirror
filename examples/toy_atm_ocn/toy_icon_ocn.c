@@ -53,10 +53,8 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <math.h>
-#include "utils.h"
-#include "fields.h"
 #include "yac_interface.h"
-#include "geometry.h"
+#include "utils_common.h"
 #include "vtk_output.h"
 #include "read_icon_grid.h"
 #include "test_function.h"

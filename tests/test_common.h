@@ -44,8 +44,10 @@
 #ifndef TEST_COMMON_H
 #define TEST_COMMON_H
 
+#include <mpi.h>
+
 #include "grid_cell.h"
-#include "utils.h"
+#include "utils_common.h"
 
 /** \example test_common.c
  * A test for test-internal functions - not relevant for the external user.

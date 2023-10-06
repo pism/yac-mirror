@@ -48,6 +48,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "yac_interface.h"
+#include "utils_common.h"
 
 int main () {
   // Initialisation of MPI

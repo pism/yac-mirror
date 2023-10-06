@@ -84,8 +84,8 @@ int main(void) {
   set_even_io_rank_list(MPI_COMM_WORLD);
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
   {
     char * filenames[] ={"icon_grid_R02B02.nc", "icon_grid_R02B03_G.nc"};
@@ -170,9 +170,9 @@ int main(void) {
             (uint64_t)yac_dist_grid_get_local_count(dist_grid, locations[j]);
 
           uint64_t global_count;
-          yac_mpi_call(
-            MPI_Allreduce(&local_count, &global_count, 1, MPI_UINT64_T, MPI_SUM,
-                          MPI_COMM_WORLD), MPI_COMM_WORLD);
+          MPI_Allreduce(
+            &local_count, &global_count, 1, MPI_UINT64_T, MPI_SUM,
+            MPI_COMM_WORLD);
           if ((uint64_t)(counts[j]) != global_count)
             PUT_ERR("error in yac_dist_grid_get_local_count\n");
 
@@ -233,14 +233,13 @@ int main(void) {
     // we only need 4 processes
     int do_test = comm_rank < 4;
     MPI_Comm comm;
-    yac_mpi_call(
-      MPI_Comm_split(MPI_COMM_WORLD, do_test, 0, &comm), MPI_COMM_WORLD);
+    MPI_Comm_split(MPI_COMM_WORLD, do_test, 0, &comm);
 
     if (do_test) {
 
       int comm_rank, comm_size;
-      yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
-      yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+      MPI_Comm_rank(comm, &comm_rank);
+      MPI_Comm_size(comm, &comm_size);
 
       int is_tgt = comm_rank >= 2;
 
@@ -433,7 +432,7 @@ int main(void) {
       yac_basic_grid_delete(grids[0]);
     }
 
-    yac_mpi_call(MPI_Comm_free(&comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&comm);
 
   } else {
     PUT_ERR("insufficient number of processes");
@@ -444,14 +443,13 @@ int main(void) {
     // we only need 3 processes
     int do_test = comm_rank < 3;
     MPI_Comm comm;
-    yac_mpi_call(
-      MPI_Comm_split(MPI_COMM_WORLD, do_test, 0, &comm), MPI_COMM_WORLD);
+    MPI_Comm_split(MPI_COMM_WORLD, do_test, 0, &comm);
 
     if (do_test) {
 
       int comm_rank, comm_size;
-      yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
-      yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+      MPI_Comm_rank(comm, &comm_rank);
+      MPI_Comm_size(comm, &comm_size);
 
       int is_tgt = comm_rank == 2;
 
@@ -511,7 +509,7 @@ int main(void) {
       yac_basic_grid_delete(grids[0]);
     }
 
-    yac_mpi_call(MPI_Comm_free(&comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&comm);
 
   } else {
     PUT_ERR("insufficient number of processes");
@@ -523,14 +521,13 @@ int main(void) {
     // we only need 1 processes
     int do_test = comm_rank < 1;
     MPI_Comm comm;
-    yac_mpi_call(
-      MPI_Comm_split(MPI_COMM_WORLD, do_test, 0, &comm), MPI_COMM_WORLD);
+    MPI_Comm_split(MPI_COMM_WORLD, do_test, 0, &comm);
 
     if (do_test) {
 
       int comm_rank, comm_size;
-      yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
-      yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+      MPI_Comm_rank(comm, &comm_rank);
+      MPI_Comm_size(comm, &comm_size);
 
       double coordinates_x[2][5] = {{0.0,1.0,2.0,3.0,4.0}, {0.5,1.5,2.5,3.5,-1.0}};
       double coordinates_y[2][4] = {{0.0,1.0,2.0,3.0}, {0.5,1.5,2.5,-1.0}};
@@ -642,7 +639,7 @@ int main(void) {
       yac_basic_grid_delete(grids[0]);
     }
 
-    yac_mpi_call(MPI_Comm_free(&comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&comm);
   }
 
   xt_finalize();
@@ -674,8 +671,8 @@ static void check_indices(
   size_t count, size_t global_count) {
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
   size_t local_start =
     (global_count * (size_t)comm_rank + (size_t)comm_size - 1) /
@@ -720,9 +717,7 @@ static void check_global_ids(yac_int const * ids, size_t count,
 
   for (size_t i = 0; i < count; ++i) mask[ids[i]] = 1;
 
-  yac_mpi_call(
-    MPI_Allreduce(
-      MPI_IN_PLACE, mask, global_count, MPI_INT, MPI_MAX, comm), comm);
+  MPI_Allreduce(MPI_IN_PLACE, mask, global_count, MPI_INT, MPI_MAX, comm);
 
   for (int i = 0; i < global_count; ++i) if (!mask[i]) PUT_ERR("missing id");
 }
@@ -735,9 +730,7 @@ static void check_unmasked_global_ids(yac_int const * ids, size_t count,
 
   for (size_t i = 0; i < count; ++i) mask[ids[i]] = 1;
 
-  yac_mpi_call(
-    MPI_Allreduce(
-      MPI_IN_PLACE, mask, global_count, MPI_INT, MPI_SUM, comm), comm);
+  MPI_Allreduce(MPI_IN_PLACE, mask, global_count, MPI_INT, MPI_SUM, comm);
 
   for (int i = 0; i < global_count; ++i) {
     if (mask[i] > 1) PUT_ERR("multiple owners");
@@ -770,10 +763,8 @@ static void check_dist_owner(
   for (size_t i = 0; i < global_size; ++i) global_ranks[i] = INT_MAX;
   for (size_t i = 0; i < local_size; ++i)
     global_ranks[local_ids[i]] = local_ranks[i];
-  yac_mpi_call(
-    MPI_Allreduce(
-      MPI_IN_PLACE, global_ranks, (int)global_size, MPI_INT, MPI_MIN, comm),
-    comm);
+  MPI_Allreduce(
+    MPI_IN_PLACE, global_ranks, (int)global_size, MPI_INT, MPI_MIN, comm);
 
   // every point should be available on at least one process
   for (size_t i = 0; i < global_size; ++i)
@@ -786,7 +777,7 @@ static void check_dist_owner(
       PUT_ERR("ERROR in yac_dist_grid_pair_determine_dist_owner");
 
   int comm_rank;
-  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  MPI_Comm_rank(comm, &comm_rank);
 
   // all points should be available on the dist owners
   for (size_t i = 0; i < global_size; ++i) {

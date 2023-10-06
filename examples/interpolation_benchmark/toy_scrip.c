@@ -55,10 +55,7 @@
 #include <math.h>
 #include <netcdf.h>
 #include <string.h>
-#include "utils.h"
-#include "fields.h"
 #include "yac_interface.h"
-#include "geometry.h"
 #include "vtk_output.h"
 #include "read_scrip_grid.h"
 #include "test_function.h"

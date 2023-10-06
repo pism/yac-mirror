@@ -54,7 +54,7 @@
 #include "vtk_output.h"
 #include "geometry.h"
 #include "ensure_array_size.h"
-#include "utils.h"
+#include "utils_common.h"
 
 static void
 get_bounding_circle_point_data(struct bounding_circle bnd_circle,

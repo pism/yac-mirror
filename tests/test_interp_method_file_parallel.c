@@ -76,8 +76,8 @@ int main (void) {
   xt_initialize(MPI_COMM_WORLD);
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (comm_size != 3) {
@@ -90,14 +90,12 @@ int main (void) {
   int tgt_flag = comm_rank < 1;
 
   MPI_Comm split_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      MPI_COMM_WORLD, tgt_flag, 0, &split_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(MPI_COMM_WORLD, tgt_flag, 0, &split_comm);
 
   if (tgt_flag) target_main(MPI_COMM_WORLD, split_comm);
   else          source_main(MPI_COMM_WORLD, split_comm);
 
-  yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
+  MPI_Comm_free(&split_comm);
   xt_finalize();
   MPI_Finalize();
 
@@ -108,7 +106,7 @@ static void source_main(MPI_Comm global_comm,
                         MPI_Comm source_comm) {
 
   int my_source_rank;
-  yac_mpi_call(MPI_Comm_rank(source_comm, &my_source_rank), source_comm);
+  MPI_Comm_rank(source_comm, &my_source_rank);
 
  { // simple weight file interpolation (one link per target point) with two
    // source processes and a single target process the source fields have two
@@ -1500,7 +1498,7 @@ static void target_main(MPI_Comm global_comm,
                         MPI_Comm target_comm) {
 
   int my_target_rank;
-  yac_mpi_call(MPI_Comm_rank(target_comm, &my_target_rank), target_comm);
+  MPI_Comm_rank(target_comm, &my_target_rank);
 
   { // simple weight file interpolation (one link per target point) with two
     // source processes and a single target process the source fields have two

@@ -51,8 +51,8 @@
 #include <unistd.h>
 #include <math.h>
 #include <string.h>
-#include "utils.h"
 #include "yac_interface.h"
+#include "utils_common.h"
 #include "vtk_output.h"
 
 #include "toy_multi_common.h"

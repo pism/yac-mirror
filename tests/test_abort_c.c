@@ -42,9 +42,10 @@
  */
 #include <stdlib.h>
 #include <string.h>
+#include <mpi.h>
+
 #include "tests.h"
 #include "yac_interface.h"
-#include "yac_mpi.h"
 
 static void custom_error_handler(
   MPI_Comm comm, const char * msg, const char * source, int line);
@@ -60,7 +61,7 @@ int main (void) {
 
   MPI_Init(NULL, NULL);
 
-  yac_mpi_call(MPI_Comm_dup(MPI_COMM_WORLD, &ref_comm_world), MPI_COMM_WORLD);
+  MPI_Comm_dup(MPI_COMM_WORLD, &ref_comm_world);
 
   if (yac_get_abort_handler() !=
       yac_get_default_abort_handler())
@@ -86,7 +87,7 @@ int main (void) {
       yac_get_default_abort_handler())
     PUT_ERR("error in yac_get_abort_handler/yac_get_default_abort_handler");
 
-  yac_mpi_call(MPI_Comm_free(&ref_comm_world), MPI_COMM_WORLD);
+  MPI_Comm_free(&ref_comm_world);
 
   yac_restore_default_abort_handler();
 
@@ -104,9 +105,7 @@ static void custom_error_handler(
   MPI_Comm comm, const char * msg, const char * source, int line) {
 
   int result;
-  yac_mpi_call(
-    MPI_Comm_compare(comm, ref_comm_world, &result),
-    MPI_COMM_WORLD);
+  MPI_Comm_compare(comm, ref_comm_world, &result);
   if (result != MPI_IDENT) PUT_ERR("error in yac_abort_message (comm)");
 
   if (strcmp(msg, ref_msg)) PUT_ERR("error in yac_abort_message (msg)");

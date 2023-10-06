@@ -41,7 +41,7 @@
 #include "grid.h"
 #include "geometry.h"
 #include "read_fesom_grid.h"
-#include "utils.h"
+#include "utils_common.h"
 #include "io_utils.h"
 
 static void get_fesom_vertices ( int ncid,

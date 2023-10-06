@@ -38,7 +38,7 @@
 #include <string.h>
 
 #include "grid.h"
-#include "utils.h"
+#include "utils_common.h"
 #include "io_utils.h"
 
 static size_t check_dimension(int ncid, int varids[2]) {

@@ -41,7 +41,7 @@
 #include <unistd.h>
 #include <string.h>
 #include "yac_interface.h"
-#include "utils.h"
+#include "utils_common.h"
 
 #define NBR_CELLS 2
 #define NBR_VERTICES 4

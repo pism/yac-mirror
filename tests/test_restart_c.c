@@ -58,7 +58,6 @@
 #include "read_icon_grid.h"
 #include "generate_cubed_sphere.h"
 #include "test_function.h"
-#include "utils.h"
 #include "tests.h"
 
 #define DUMMY_VALUE (-1337.0)

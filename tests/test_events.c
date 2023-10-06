@@ -49,7 +49,6 @@
 #include <string.h>
 #include "tests.h"
 #include "event.h"
-#include "utils.h"
 
 int main (void) {
 

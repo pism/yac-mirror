@@ -130,8 +130,8 @@ int main (void) {
 static void test1() {
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (comm_size < 2) {
@@ -144,28 +144,24 @@ static void test1() {
   int is_active = comm_rank < 2;
 
   MPI_Comm global_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      MPI_COMM_WORLD, is_active, 0, &global_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(MPI_COMM_WORLD, is_active, 0, &global_comm);
 
   if (!is_active) {
-    yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&global_comm);
     return;
   }
 
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
   int is_source = comm_rank == 1;
   int is_target = comm_rank == 0;
 
   MPI_Comm split_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      global_comm, is_target, 0, &split_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(global_comm, is_target, 0, &split_comm);
 
-  yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(split_comm, &comm_rank);
+  MPI_Comm_size(split_comm, &comm_size);
 
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
@@ -338,15 +334,15 @@ static void test1() {
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
 
-  yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+  MPI_Comm_free(&split_comm);
+  MPI_Comm_free(&global_comm);
 }
 
 static void test2() {
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (comm_size < 3) {
@@ -359,28 +355,24 @@ static void test2() {
   int is_active = comm_rank < 3;
 
   MPI_Comm global_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      MPI_COMM_WORLD, is_active, 0, &global_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(MPI_COMM_WORLD, is_active, 0, &global_comm);
 
   if (!is_active) {
-    yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&global_comm);
     return;
   }
 
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
   int is_source = comm_rank >= 1;
   int is_target = comm_rank < 1;
 
   MPI_Comm split_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      global_comm, is_target, 0, &split_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(global_comm, is_target, 0, &split_comm);
 
-  yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(split_comm, &comm_rank);
+  MPI_Comm_size(split_comm, &comm_size);
 
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
@@ -552,15 +544,15 @@ static void test2() {
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
 
-  yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+  MPI_Comm_free(&split_comm);
+  MPI_Comm_free(&global_comm);
 }
 
 static void test3() {
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (comm_size < 5) {
@@ -573,28 +565,24 @@ static void test3() {
   int is_active = comm_rank < 5;
 
   MPI_Comm global_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      MPI_COMM_WORLD, is_active, 0, &global_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(MPI_COMM_WORLD, is_active, 0, &global_comm);
 
   if (!is_active) {
-    yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&global_comm);
     return;
   }
 
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
   int is_source = comm_rank >= 2;
   int is_target = comm_rank < 2;
 
   MPI_Comm split_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      global_comm, is_target, 0, &split_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(global_comm, is_target, 0, &split_comm);
 
-  yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(split_comm, &comm_rank);
+  MPI_Comm_size(split_comm, &comm_size);
 
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
@@ -781,15 +769,15 @@ static void test3() {
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
 
-  yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+  MPI_Comm_free(&split_comm);
+  MPI_Comm_free(&global_comm);
 }
 
 static void test4() {
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (comm_size < 8) {
@@ -802,28 +790,24 @@ static void test4() {
   int is_active = comm_rank < 5;
 
   MPI_Comm global_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      MPI_COMM_WORLD, is_active, 0, &global_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(MPI_COMM_WORLD, is_active, 0, &global_comm);
 
   if (!is_active) {
-    yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&global_comm);
     return;
   }
 
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
   int is_source = comm_rank >= 2;
   int is_target = comm_rank < 2;
 
   MPI_Comm split_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      global_comm, is_target, 0, &split_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(global_comm, is_target, 0, &split_comm);
 
-  yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(split_comm, &comm_rank);
+  MPI_Comm_size(split_comm, &comm_size);
 
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
@@ -1060,15 +1044,15 @@ static void test4() {
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
 
-  yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+  MPI_Comm_free(&split_comm);
+  MPI_Comm_free(&global_comm);
 }
 
 static void test5() {
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (comm_size < 5) {
@@ -1081,28 +1065,24 @@ static void test5() {
   int is_active = comm_rank < 5;
 
   MPI_Comm global_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      MPI_COMM_WORLD, is_active, 0, &global_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(MPI_COMM_WORLD, is_active, 0, &global_comm);
 
   if (!is_active) {
-    yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&global_comm);
     return;
   }
 
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
   int is_source = comm_rank >= 2;
   int is_target = comm_rank < 2;
 
   MPI_Comm split_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      global_comm, is_target, 0, &split_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(global_comm, is_target, 0, &split_comm);
 
-  yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(split_comm, &comm_rank);
+  MPI_Comm_size(split_comm, &comm_size);
 
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
@@ -1371,15 +1351,15 @@ static void test5() {
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
 
-  yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+  MPI_Comm_free(&split_comm);
+  MPI_Comm_free(&global_comm);
 }
 
 static void test6() {
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (comm_size < 2) {
@@ -1392,28 +1372,24 @@ static void test6() {
   int is_active = comm_rank < 2;
 
   MPI_Comm global_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      MPI_COMM_WORLD, is_active, 0, &global_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(MPI_COMM_WORLD, is_active, 0, &global_comm);
 
   if (!is_active) {
-    yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&global_comm);
     return;
   }
 
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
   int is_source = comm_rank >= 1;
   int is_target = comm_rank < 1;
 
   MPI_Comm split_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      global_comm, is_target, 0, &split_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(global_comm, is_target, 0, &split_comm);
 
-  yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(split_comm, &comm_rank);
+  MPI_Comm_size(split_comm, &comm_size);
 
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
@@ -1617,15 +1593,15 @@ static void test6() {
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
 
-  yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+  MPI_Comm_free(&split_comm);
+  MPI_Comm_free(&global_comm);
 }
 
 static void test7() {
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (comm_size < 4) {
@@ -1638,28 +1614,24 @@ static void test7() {
   int is_active = comm_rank < 4;
 
   MPI_Comm global_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      MPI_COMM_WORLD, is_active, 0, &global_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(MPI_COMM_WORLD, is_active, 0, &global_comm);
 
   if (!is_active) {
-    yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&global_comm);
     return;
   }
 
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
   int is_source = comm_rank >= 1;
   int is_target = comm_rank < 1;
 
   MPI_Comm split_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      global_comm, is_target, 0, &split_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(global_comm, is_target, 0, &split_comm);
 
-  yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(split_comm, &comm_rank);
+  MPI_Comm_size(split_comm, &comm_size);
 
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
@@ -1861,15 +1833,15 @@ static void test7() {
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
 
-  yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+  MPI_Comm_free(&split_comm);
+  MPI_Comm_free(&global_comm);
 }
 
 static void test8() {
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (comm_size < 4) {
@@ -1882,28 +1854,24 @@ static void test8() {
   int is_active = comm_rank < 4;
 
   MPI_Comm global_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      MPI_COMM_WORLD, is_active, 0, &global_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(MPI_COMM_WORLD, is_active, 0, &global_comm);
 
   if (!is_active) {
-    yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&global_comm);
     return;
   }
 
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
   int is_source = comm_rank >= 1;
   int is_target = comm_rank < 1;
 
   MPI_Comm split_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      global_comm, is_target, 0, &split_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(global_comm, is_target, 0, &split_comm);
 
-  yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(split_comm, &comm_rank);
+  MPI_Comm_size(split_comm, &comm_size);
 
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
@@ -2131,15 +2099,15 @@ static void test8() {
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
 
-  yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+  MPI_Comm_free(&split_comm);
+  MPI_Comm_free(&global_comm);
 }
 
 static void test9() {
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (comm_size < 8) {
@@ -2152,28 +2120,24 @@ static void test9() {
   int is_active = comm_rank < 8;
 
   MPI_Comm global_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      MPI_COMM_WORLD, is_active, 0, &global_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(MPI_COMM_WORLD, is_active, 0, &global_comm);
 
   if (!is_active) {
-    yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&global_comm);
     return;
   }
 
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
   int is_source = comm_rank >= 4;
   int is_target = comm_rank < 4;
 
   MPI_Comm split_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      global_comm, is_target, 0, &split_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(global_comm, is_target, 0, &split_comm);
 
-  yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(split_comm, &comm_rank);
+  MPI_Comm_size(split_comm, &comm_size);
 
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
@@ -2425,15 +2389,15 @@ static void test9() {
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
 
-  yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+  MPI_Comm_free(&split_comm);
+  MPI_Comm_free(&global_comm);
 }
 
 static void test10() {
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (comm_size < 2) {
@@ -2446,28 +2410,24 @@ static void test10() {
   int is_active = comm_rank < 2;
 
   MPI_Comm global_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      MPI_COMM_WORLD, is_active, 0, &global_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(MPI_COMM_WORLD, is_active, 0, &global_comm);
 
   if (!is_active) {
-    yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&global_comm);
     return;
   }
 
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
   int is_source = comm_rank == 1;
   int is_target = comm_rank == 0;
 
   MPI_Comm split_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      global_comm, is_target, 0, &split_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(global_comm, is_target, 0, &split_comm);
 
-  yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(split_comm, &comm_rank);
+  MPI_Comm_size(split_comm, &comm_size);
 
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
@@ -2652,15 +2612,15 @@ static void test10() {
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
 
-  yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+  MPI_Comm_free(&split_comm);
+  MPI_Comm_free(&global_comm);
 }
 
 static void test11() {
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (comm_size < 2) {
@@ -2673,28 +2633,24 @@ static void test11() {
   int is_active = comm_rank < 2;
 
   MPI_Comm global_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      MPI_COMM_WORLD, is_active, 0, &global_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(MPI_COMM_WORLD, is_active, 0, &global_comm);
 
   if (!is_active) {
-    yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&global_comm);
     return;
   }
 
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
   int is_source = comm_rank == 1;
   int is_target = comm_rank == 0;
 
   MPI_Comm split_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      global_comm, is_target, 0, &split_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(global_comm, is_target, 0, &split_comm);
 
-  yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(split_comm, &comm_rank);
+  MPI_Comm_size(split_comm, &comm_size);
 
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
@@ -2879,15 +2835,15 @@ static void test11() {
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
 
-  yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+  MPI_Comm_free(&split_comm);
+  MPI_Comm_free(&global_comm);
 }
 
 static void test12() {
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (comm_size < 4) {
@@ -2900,28 +2856,24 @@ static void test12() {
   int is_active = comm_rank < 4;
 
   MPI_Comm global_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      MPI_COMM_WORLD, is_active, 0, &global_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(MPI_COMM_WORLD, is_active, 0, &global_comm);
 
   if (!is_active) {
-    yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&global_comm);
     return;
   }
 
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
   int is_source = comm_rank >= 1;
   int is_target = comm_rank < 1;
 
   MPI_Comm split_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      global_comm, is_target, 0, &split_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(global_comm, is_target, 0, &split_comm);
 
-  yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(split_comm, &comm_rank);
+  MPI_Comm_size(split_comm, &comm_size);
 
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
@@ -3179,16 +3131,16 @@ static void test12() {
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
 
-  yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+  MPI_Comm_free(&split_comm);
+  MPI_Comm_free(&global_comm);
 }
 
 
 static void test13() {
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (comm_size < 2) {
@@ -3201,28 +3153,24 @@ static void test13() {
   int is_active = comm_rank < 2;
 
   MPI_Comm global_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      MPI_COMM_WORLD, is_active, 0, &global_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(MPI_COMM_WORLD, is_active, 0, &global_comm);
 
   if (!is_active) {
-    yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&global_comm);
     return;
   }
 
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
   int is_source = comm_rank >= 1;
   int is_target = comm_rank < 1;
 
   MPI_Comm split_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      global_comm, is_target, 0, &split_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(global_comm, is_target, 0, &split_comm);
 
-  yac_mpi_call(MPI_Comm_rank(split_comm, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(split_comm, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(split_comm, &comm_rank);
+  MPI_Comm_size(split_comm, &comm_size);
 
   struct yac_basic_grid * src_grid = NULL;
   struct yac_basic_grid * tgt_grid = NULL;
@@ -3404,6 +3352,6 @@ static void test13() {
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
 
-  yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_free(&global_comm), MPI_COMM_WORLD);
+  MPI_Comm_free(&split_comm);
+  MPI_Comm_free(&global_comm);
 }

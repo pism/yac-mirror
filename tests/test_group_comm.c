@@ -46,15 +46,15 @@
 #include <math.h>
 
 #include "tests.h"
-#include "yac_mpi.h"
+#include "yac_mpi_internal.h"
 
 int main (void) {
 
   MPI_Init(NULL, NULL);
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
   if (comm_size != 9) {
 

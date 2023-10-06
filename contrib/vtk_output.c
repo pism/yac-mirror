@@ -38,7 +38,7 @@
 #include <string.h>
 
 #include "vtk_output.h"
-#include "utils.h"
+#include "utils_common.h"
 
 #define WRITE_ASCII
 

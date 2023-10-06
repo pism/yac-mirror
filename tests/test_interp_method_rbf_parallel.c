@@ -68,8 +68,8 @@ int main (void) {
   xt_initialize(MPI_COMM_WORLD);
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (comm_size != 2) {
@@ -82,14 +82,12 @@ int main (void) {
   int tgt_flag = comm_rank < 1;
 
   MPI_Comm split_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      MPI_COMM_WORLD, tgt_flag, 0, &split_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(MPI_COMM_WORLD, tgt_flag, 0, &split_comm);
 
   if (tgt_flag) target_main(MPI_COMM_WORLD, split_comm);
   else          source_main(MPI_COMM_WORLD, split_comm);
 
-  yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
+  MPI_Comm_free(&split_comm);
   xt_finalize();
   MPI_Finalize();
 
@@ -171,7 +169,7 @@ static void source_main(MPI_Comm global_comm,
   // #---+---+---+---+---+---+---+
 
   int my_source_rank;
-  yac_mpi_call(MPI_Comm_rank(source_comm, &my_source_rank), source_comm);
+  MPI_Comm_rank(source_comm, &my_source_rank);
 
   double coordinates_x[] = {-2.0, -1.0, 0.0, 1.0, 2.0};
   double coordinates_y[] = {-2.0, -1.0, 0.0, 1.0, 2.0};

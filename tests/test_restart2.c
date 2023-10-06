@@ -55,7 +55,6 @@
 #include "yac_interface.h"
 #include "generate_cubed_sphere.h"
 #include "test_function.h"
-#include "utils.h"
 
 #define DUMMY_VALUE (-1337.0)
 

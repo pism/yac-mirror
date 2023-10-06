@@ -47,7 +47,6 @@
 #include <stdlib.h>
 #include <math.h>
 
-#include "utils.h"
 #include "geometry.h"
 #include "test_cxc.h"
 

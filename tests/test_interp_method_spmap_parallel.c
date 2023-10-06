@@ -76,8 +76,8 @@ int main(void) {
   xt_initialize(MPI_COMM_WORLD);
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (comm_size != 6) {
@@ -88,13 +88,11 @@ int main(void) {
   }
 
   MPI_Comm split_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      MPI_COMM_WORLD, comm_rank < 1, 0, &split_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(MPI_COMM_WORLD, comm_rank < 1, 0, &split_comm);
 
   int split_comm_rank, split_comm_size;
-  yac_mpi_call(MPI_Comm_rank(split_comm, &split_comm_rank), split_comm);
-  yac_mpi_call(MPI_Comm_size(split_comm, &split_comm_size), split_comm);
+  MPI_Comm_rank(split_comm, &split_comm_rank);
+  MPI_Comm_size(split_comm, &split_comm_size);
 
   { // parallel interpolation process
     // corner and cell ids for a 7 x 7 grid
@@ -1012,7 +1010,7 @@ int main(void) {
     yac_basic_grid_delete(grids[0]);
   }
 
-  yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
+  MPI_Comm_free(&split_comm);
 
   xt_finalize();
 

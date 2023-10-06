@@ -52,7 +52,6 @@
 #include "tests.h"
 #include "test_common.h"
 #include "instance.h"
-#include "utils.h"
 #include "yac_interface.h"
 #include "yac_mpi.h"
 #include "event.h"
@@ -61,11 +60,11 @@ char * str_logical[2] = {"true", "false"};
 
 int main (void) {
 
-  yac_mpi_call(MPI_Init(NULL, NULL), MPI_COMM_WORLD);
+  MPI_Init(NULL, NULL);
   xt_initialize(MPI_COMM_WORLD);
   int rank, size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &size);
 
   if (size != 9) {
 
@@ -203,7 +202,7 @@ int main (void) {
   for (unsigned i = 0; i < 2; ++i) yac_basic_grid_delete(grid[i]);
 
   xt_finalize();
-  yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
+  MPI_Finalize();
 
   return TEST_EXIT_CODE;
 }

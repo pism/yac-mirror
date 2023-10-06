@@ -98,8 +98,8 @@ int main(void) {
   xt_initialize(MPI_COMM_WORLD);
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
   if (comm_size != 5) {
     PUT_ERR("This test requires 5 processes\n");
@@ -348,12 +348,8 @@ int main(void) {
 
     MPI_Comm local_grid_comm;
     int local_grid_comm_size;
-    yac_mpi_call(
-      MPI_Comm_split(
-        MPI_COMM_WORLD, is_src, 0, &local_grid_comm), MPI_COMM_WORLD);
-    yac_mpi_call(
-      MPI_Comm_size(
-        local_grid_comm, &local_grid_comm_size), local_grid_comm);
+    MPI_Comm_split(MPI_COMM_WORLD, is_src, 0, &local_grid_comm);
+    MPI_Comm_size(local_grid_comm, &local_grid_comm_size);
 
     set_even_io_rank_list(local_grid_comm);
 
@@ -467,7 +463,7 @@ int main(void) {
     yac_dist_grid_pair_delete(grid_pair);
     yac_basic_grid_delete(grids[1]);
     yac_basic_grid_delete(grids[0]);
-    yac_mpi_call(MPI_Comm_free(&local_grid_comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&local_grid_comm);
   }
 
   {
@@ -475,12 +471,8 @@ int main(void) {
 
     MPI_Comm local_grid_comm;
     int local_grid_comm_size;
-    yac_mpi_call(
-      MPI_Comm_split(
-        MPI_COMM_WORLD, is_src, 0, &local_grid_comm), MPI_COMM_WORLD);
-    yac_mpi_call(
-      MPI_Comm_size(
-        local_grid_comm, &local_grid_comm_size), local_grid_comm);
+    MPI_Comm_split(MPI_COMM_WORLD, is_src, 0, &local_grid_comm);
+    MPI_Comm_size(local_grid_comm, &local_grid_comm_size);
 
     set_even_io_rank_list(local_grid_comm);
 
@@ -642,7 +634,7 @@ int main(void) {
     yac_dist_grid_pair_delete(grid_pair);
     yac_basic_grid_delete(grids[1]);
     yac_basic_grid_delete(grids[0]);
-    yac_mpi_call(MPI_Comm_free(&local_grid_comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&local_grid_comm);
   }
 
   { // check what happens when not all processes receive data
@@ -650,12 +642,8 @@ int main(void) {
 
     MPI_Comm local_grid_comm;
     int local_grid_comm_size;
-    yac_mpi_call(
-      MPI_Comm_split(
-        MPI_COMM_WORLD, is_src, 0, &local_grid_comm), MPI_COMM_WORLD);
-    yac_mpi_call(
-      MPI_Comm_size(
-        local_grid_comm, &local_grid_comm_size), local_grid_comm);
+    MPI_Comm_split(MPI_COMM_WORLD, is_src, 0, &local_grid_comm);
+    MPI_Comm_size(local_grid_comm, &local_grid_comm_size);
 
     set_even_io_rank_list(local_grid_comm);
 
@@ -729,7 +717,7 @@ int main(void) {
     yac_dist_grid_pair_delete(grid_pair);
     yac_basic_grid_delete(grids[1]);
     yac_basic_grid_delete(grids[0]);
-    yac_mpi_call(MPI_Comm_free(&local_grid_comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&local_grid_comm);
   }
 
   { // test yac_interp_weights_wcopy_weights

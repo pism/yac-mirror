@@ -65,8 +65,8 @@ int main(void) {
   xt_initialize(MPI_COMM_WORLD);
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
   if (comm_size != 4) {
     PUT_ERR("ERROR: wrong number of processes");
@@ -140,7 +140,7 @@ static void check_exchange(
   int is_source, int is_target, int optional_put_get) {
 
   int comm_rank;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
 
   if (yac_interpolation_exchange_is_source(exchange) != is_source)
     PUT_ERR("ERROR in yac_interpolation_exchange_is_source");

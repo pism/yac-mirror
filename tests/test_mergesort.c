@@ -44,8 +44,9 @@
 
 #include <stdlib.h>
 #include <stdio.h>
-#include "utils.h"
+
 #include "tests.h"
+#include "utils_core.h"
 
 struct test_struct {
 

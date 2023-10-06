@@ -41,12 +41,14 @@ endif
 
 AM_CFLAGS = \
 	-I$(top_srcdir)/src \
+	-I$(top_srcdir)/src/core \
 	$(MPI_CFLAGS) \
 	$(YAXT_CFLAGS) \
 	$(NETCDF_CFLAGS)
 weights2vtk_x_LDADD = \
 	libgridio.a \
-	$(top_builddir)/src/libyac.a \
+	$(top_builddir)/src/core/libyac_core.a \
+	$(top_builddir)/src/mci/libyac_mci.a \
 	$(NETCDF_CLIBS) \
 	$(MPI_CLIBS) \
 	$(YAXT_CLIBS)

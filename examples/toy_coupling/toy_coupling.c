@@ -53,11 +53,12 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <string.h>
+#include <math.h>
 
 #include "yac_interface.h"
-#include "geometry.h"
 #include "vtk_output.h"
-#include "utils.h"
+#include "utils_common.h"
+#include "geometry.h"
 
 const char * fieldName[] = { "AtoB",
                              "BtoA"};
@@ -178,8 +179,8 @@ static void remove_duplicated_vertices(double * temp_vertex_lon,
       sort_array[i].i = i;
    }
 
-   yac_mergesort(sort_array, *temp_nbr_vertices, sizeof(*sort_array),
-                 compare_point_with_index);
+   qsort(sort_array, *temp_nbr_vertices, sizeof(*sort_array),
+         compare_point_with_index);
 
    old_to_new_id[sort_array[0].i] = 1;
 
@@ -421,14 +422,14 @@ static void dummy_compA (char const * configFilename, char const * gridPath) {
     cell_core_mask[i] = 1;
   }
 
-  yac_cset_global_index(global_index, CELL, grid_id);
-  yac_cset_core_mask(cell_core_mask, CELL, grid_id);
+  yac_cset_global_index(global_index, YAC_LOCATION_CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_id);
 
   // Center points in cells
 
   yac_cdef_points_unstruct ( grid_id,
                              nbr_cells,
-                             CELL,
+                             YAC_LOCATION_CELL,
                              buffer_lon,
                              buffer_lat,
                              &cell_point_id );
@@ -611,8 +612,8 @@ static void dummy_compB (char const * configFilename) {
      }
   }
 
-  yac_cset_global_index(global_index, CELL, grid_id);
-  yac_cset_core_mask(cell_core_mask, CELL, grid_id);
+  yac_cset_global_index(global_index, YAC_LOCATION_CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_id);
 
   // Center points in cells
 
@@ -630,7 +631,7 @@ static void dummy_compB (char const * configFilename) {
 
   yac_cdef_points_reg2d ( grid_id,
                           nbr_cells,
-                          CELL,
+                          YAC_LOCATION_CELL,
                           buffer_lon,
                           buffer_lat,
                           &cell_point_id );

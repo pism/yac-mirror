@@ -46,7 +46,6 @@
 
 #include "grid.h"
 #include "clipping.h"
-#include "utils.h"
 #include "area.h"
 #include "tests.h"
 #include "geometry.h"

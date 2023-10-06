@@ -31,16 +31,26 @@ noinst_PROGRAMS +=                 \
         interpolation_benchmark/generate_OASIS_mask_file.x
 endif
 
-AM_CFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/contrib \
+AM_CFLAGS = \
+        -I$(top_srcdir)/src/mci \
+        -I$(top_srcdir)/src/core \
+        -I$(top_srcdir)/contrib \
         $(MPI_CFLAGS) \
         $(YAXT_CFLAGS) \
         $(NETCDF_CFLAGS) \
         $(FYAML_CFLAGS) \
         $(MTIME_CFLAGS)
 
-AM_FCFLAGS = $(FCMODINC)$(top_builddir)/src $(FCPPINC)$(top_builddir)/src $(MPI_FCFLAGS)
+AM_FCFLAGS = \
+        $(FCMODINC)$(top_builddir)/src/mci \
+        $(FCPPINC)$(top_builddir)/src/mci \
+        $(FCMODINC)$(top_builddir)/src/core \
+        $(FCPPINC)$(top_builddir)/src/core \
+        $(MPI_FCFLAGS)
 
-LDADD_COMMON = $(top_builddir)/src/libyac.a \
+LDADD_COMMON = \
+        $(top_builddir)/src/mci/libyac_mci.a \
+        $(top_builddir)/src/core/libyac_core.a \
         $(LAPACK_CLIBS) \
         $(MTIME_CLIBS) \
         $(FYAML_CLIBS) \

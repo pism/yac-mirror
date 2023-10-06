@@ -85,8 +85,8 @@ int main(int argc, char *argv[]) {
   xt_initialize(MPI_COMM_WORLD);
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (comm_size != 4) {
@@ -101,14 +101,12 @@ int main(int argc, char *argv[]) {
   int comp_flag = comm_rank < 2;
 
   MPI_Comm split_comm;
-  yac_mpi_call(
-    MPI_Comm_split(
-      MPI_COMM_WORLD, comp_flag, 0, &split_comm), MPI_COMM_WORLD);
+  MPI_Comm_split(MPI_COMM_WORLD, comp_flag, 0, &split_comm);
 
   if (comp_flag) submain_1(MPI_COMM_WORLD, split_comm, reorder_type);
   else           submain_2(MPI_COMM_WORLD, split_comm, reorder_type);
 
-  yac_mpi_call(MPI_Comm_free(&split_comm), MPI_COMM_WORLD);
+  MPI_Comm_free(&split_comm);
   xt_finalize();
   MPI_Finalize();
 
@@ -165,7 +163,7 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
   char const remote_grid_name[] = "grid1";
 
   int my_rank;
-  yac_mpi_call(MPI_Comm_rank(comp_comm, &my_rank), comp_comm);
+  MPI_Comm_rank(comp_comm, &my_rank);
 
   double coordinates_x[] = {0.0, 1.0, 2.0, 3.0, 4.0};
   double coordinates_y[] = {0.0, 1.0, 2.0, 3.0, 4.0};
@@ -819,7 +817,7 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
   char const remote_grid_name[] = "grid2";
 
   int my_rank;
-  yac_mpi_call(MPI_Comm_rank(comp_comm, &my_rank), comp_comm);
+  MPI_Comm_rank(comp_comm, &my_rank);
 
   double vertex_coordinates_x[] = {0.5, 1.5, 2.5, 3.5, 4.5};
   double vertex_coordinates_y[] = {0.5, 1.5, 2.5, 3.5, 4.5};

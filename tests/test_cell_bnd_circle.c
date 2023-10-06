@@ -48,7 +48,6 @@
 #include "tests.h"
 #include "geometry.h"
 #include "grid_cell.h"
-#include "utils.h"
 #include "test_common.h"
 
 double const tol = 1.0e-10;

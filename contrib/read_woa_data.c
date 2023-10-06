@@ -47,7 +47,7 @@
 #include <netcdf.h>
 
 #include "read_woa_data.h"
-#include "utils.h"
+#include "utils_common.h"
 #include "io_utils.h"
 
 /* ------------------------------------------------ */

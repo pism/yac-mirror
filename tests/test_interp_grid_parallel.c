@@ -68,8 +68,8 @@ int main(void) {
   xt_initialize(MPI_COMM_WORLD);
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &comm_size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
   set_even_io_rank_list(MPI_COMM_WORLD);
 
@@ -118,11 +118,10 @@ int main(void) {
     // we only need 4 processes
     int do_test = comm_rank < 4;
     MPI_Comm comm;
-    yac_mpi_call(
-      MPI_Comm_split(MPI_COMM_WORLD, do_test, 0, &comm), MPI_COMM_WORLD);
+    MPI_Comm_split(MPI_COMM_WORLD, do_test, 0, &comm);
     int comm_rank, comm_size;
-    yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
-    yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+    MPI_Comm_rank(comm, &comm_rank);
+    MPI_Comm_size(comm, &comm_size);
 
     if (do_test) {
 
@@ -181,8 +180,7 @@ int main(void) {
 
         {
           int count_ = (int)tgt_count, counts[4], displs[4];
-          yac_mpi_call(
-            MPI_Allgather(&count_, 1, MPI_INT, counts, 1, MPI_INT, comm), comm);
+          MPI_Allgather(&count_, 1, MPI_INT, counts, 1, MPI_INT, comm);
           for (int i = 0, accu = 0; i < comm_size; accu += counts[i++])
             displs[i] = accu;
 
@@ -192,15 +190,15 @@ int main(void) {
             PUT_ERR("error in yac_interp_grid_get_tgt_points");
 
           yac_int all_tgt_global_ids[12];
-          yac_mpi_call(MPI_Gatherv(tgt_global_ids, count_, yac_int_dt,
-                                  all_tgt_global_ids, counts, displs, yac_int_dt,
-                                  0, comm), comm);
+          MPI_Gatherv(
+            tgt_global_ids, count_, yac_int_dt, all_tgt_global_ids,
+            counts, displs, yac_int_dt, 0, comm);
           double all_tgt_coordinates[12][3];
           for (int i = 0; i < comm_size; ++i) counts[i] *= 3;
           for (int i = 0; i < comm_size; ++i) displs[i] *= 3;
-          yac_mpi_call(MPI_Gatherv(tgt_coordinates, 3*count_, MPI_DOUBLE,
-                                  all_tgt_coordinates, counts, displs, MPI_DOUBLE,
-                                  0, comm), comm);
+          MPI_Gatherv(
+            tgt_coordinates, 3*count_, MPI_DOUBLE, all_tgt_coordinates,
+            counts, displs, MPI_DOUBLE, 0, comm);
 
           if (comm_rank == 0) {
             double ref_tgt_coords[12][3];
@@ -481,7 +479,7 @@ int main(void) {
       }
     }
 
-    yac_mpi_call(MPI_Comm_free(&comm), MPI_COMM_WORLD);
+    MPI_Comm_free(&comm);
 
   } else {
     PUT_ERR("insufficient number of processes");
@@ -500,13 +498,12 @@ static int check_global_ids(
   int error_count = 0;
 
   int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
-  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+  MPI_Comm_rank(comm, &comm_rank);
+  MPI_Comm_size(comm, &comm_size);
 
   int * counts = xmalloc((size_t)comm_size * sizeof(*counts));
   int * displs = xmalloc((size_t)comm_size * sizeof(*displs));
-  yac_mpi_call(
-    MPI_Allgather(&count, 1, MPI_INT, counts, 1, MPI_INT, comm), comm);
+  MPI_Allgather(&count, 1, MPI_INT, counts, 1, MPI_INT, comm);
   for (int i = 0, accu = 0; i < comm_size; accu += counts[i++])
     displs[i] = accu;
 
@@ -517,9 +514,9 @@ static int check_global_ids(
     (comm_rank == 0)?
       xmalloc((size_t)global_count * sizeof(*all_global_ids)):
       NULL;
-  yac_mpi_call(
-    MPI_Gatherv(global_ids, count, yac_int_dt, all_global_ids,
-                counts, displs, yac_int_dt, 0, comm), comm);
+  MPI_Gatherv(
+    global_ids, count, yac_int_dt, all_global_ids,
+    counts, displs, yac_int_dt, 0, comm);
 
   if (comm_rank == 0) {
     int * flag = xcalloc((size_t)ref_global_count, sizeof(*flag));

@@ -40,7 +40,7 @@
 #include "generate_cubed_sphere.h"
 #include "generate_reg2d.h"
 #include "geometry.h"
-#include "utils.h"
+#include "utils_common.h"
 
 // This routine is based on Mathlab code provided by Mike Hobson and written by
 // Mike Rezny (both from MetOffice)

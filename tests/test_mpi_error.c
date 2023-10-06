@@ -44,7 +44,7 @@
 #include <stdlib.h>
 #include <mpi.h>
 
-#include "yac_mpi.h"
+#include "yac_mpi_common.h"
 
 int main (void) {
 

@@ -50,7 +50,6 @@
 #include "tests.h"
 #include "test_common.h"
 #include "instance.h"
-#include "utils.h"
 #include "yac_interface.h"
 #include "yac_mpi.h"
 #include "yaxt.h"
@@ -64,13 +63,13 @@ void check_comm(
 
 int main (void) {
 
-  yac_mpi_call(MPI_Init(NULL, NULL), MPI_COMM_WORLD);
+  MPI_Init(NULL, NULL);
 
   xt_initialize(MPI_COMM_WORLD);
 
   int rank, size;
-  yac_mpi_call(MPI_Comm_rank(MPI_COMM_WORLD, &rank), MPI_COMM_WORLD);
-  yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &size), MPI_COMM_WORLD);
+  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &size);
 
   if (size != 9) {
 
@@ -196,7 +195,7 @@ int main (void) {
       struct yac_instance * instance =
         yac_instance_new(yac_comm);
 
-      yac_mpi_call(MPI_Comm_free(&yac_comm), MPI_COMM_WORLD);
+      MPI_Comm_free(&yac_comm);
 
       char const * comp_names[] = {component_names[(rank & 1)]};
 
@@ -229,9 +228,9 @@ void check_comm(
   free(comp_names);
 
   int comps_comm_size;
-  yac_mpi_call(MPI_Comm_size(comps_comm, &comps_comm_size), MPI_COMM_WORLD);
+  MPI_Comm_size(comps_comm, &comps_comm_size);
 
   if (comps_comm_size != ref_size) PUT_ERR("invalid size of comps_comm");
 
-  yac_mpi_call(MPI_Comm_free(&comps_comm), MPI_COMM_WORLD);
+  MPI_Comm_free(&comps_comm);
 }

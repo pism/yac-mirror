@@ -53,11 +53,7 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <math.h>
-#include "utils.h"
-#include "fields.h"
 #include "yac_interface.h"
-#include "geometry.h"
-#include "yac_mpi.h"
 #include "generate_cubed_sphere.h"
 #include "test_function.h"
 
@@ -149,7 +145,7 @@ int main (int argc, char *argv[]) {
   MPI_Comm_rank(local_comm,&rank);
   MPI_Comm_size(local_comm,&size);
 
-  yac_mpi_call(MPI_Comm_free(&local_comm), MPI_COMM_WORLD);
+  MPI_Comm_free(&local_comm);
 
 
   int cell_point_id;

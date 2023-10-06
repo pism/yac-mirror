@@ -61,7 +61,6 @@
 #include "read_icon_grid.h"
 #include "event.h"
 #include "test_function.h"
-#include "utils.h"
 
 #define MIN(a,b) ((a) < (b) ? (a) : (b))
 

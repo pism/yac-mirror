@@ -45,7 +45,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
-#include "utils.h"
+#include "utils_core.h"
 #include "tests.h"
 
 

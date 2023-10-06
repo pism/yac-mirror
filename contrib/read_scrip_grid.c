@@ -43,7 +43,7 @@
 #include "grid.h"
 #include "geometry.h"
 #include "read_mpiom_grid.h"
-#include "utils.h"
+#include "utils_common.h"
 #include "io_utils.h"
 
 static void remove_duplicated_vertices(

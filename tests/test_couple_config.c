@@ -48,12 +48,12 @@
 #include <string.h>
 #include <ctype.h>
 #include <unistd.h>
+#include <mpi.h>
 
 #include "tests.h"
-#include "utils.h"
+#include "yac_interface.h"
 #include "config_yaml.h"
 #include "instance.h"
-#include "yac_mpi.h"
 #include "event.h"
 
 static void check_couple_config(struct yac_couple_config * couple_config);
@@ -67,7 +67,7 @@ static void write_couple_config_to_YAML(
 
 int main(void) {
 
-  yac_mpi_call(MPI_Init(NULL, NULL), MPI_COMM_WORLD);
+  MPI_Init(NULL, NULL);
 
   int size, rank;
   MPI_Comm_rank ( MPI_COMM_WORLD, &rank );
@@ -132,7 +132,7 @@ int main(void) {
     yac_couple_config_delete(couple_config);
   }
 
-  yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
+  MPI_Finalize();
 
   return TEST_EXIT_CODE;
 }
