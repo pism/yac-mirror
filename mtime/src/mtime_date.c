@@ -111,21 +111,13 @@ newDate(const char* ds)
 struct _date*
 newRawDate(int64_t _year, int _month, int _day)
 {
-  char* ds = (char*) calloc(MAX_DATE_STR_LEN, sizeof(char));
-  if (ds == NULL )
-    {
-      return NULL ;
-    }
+  char ds[MAX_DATE_STR_LEN];
+  memset(ds, 0, sizeof(ds));
 
   snprintf(ds, MAX_DATE_STR_LEN, "%" PRIi64 "-%02d-%02d", _year, _month, _day);
 
   /* Resuse string interface and create object. */
   struct _date* d = newDate(ds);
-
-  /* Cleanup. */
-  free(ds);
-  ds = NULL;
-
   return d;
 }
 

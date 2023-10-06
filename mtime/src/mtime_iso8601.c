@@ -769,14 +769,10 @@ get_date_time(const char* buffer, struct iso8601_datetime* datetimeObj, struct i
 ISO8601_STATUS 
 verify_string_datetime(const char* test_string,struct iso8601_datetime* dummy_isoDtObj)
   {
-    ISO8601_STATUS stat = FAILURE;
-    struct iso8601_duration* dummy_isoDObj = new_iso8601_duration('+',0,0,0,0,0,0,0);
-    if (dummy_isoDObj == NULL)
-      return FAILURE;
+    struct iso8601_duration dummy_isoDObj = { .sign = '+' };
 
-    stat = get_date_time(test_string, dummy_isoDtObj, dummy_isoDObj);
-
-    deallocate_iso8601_duration(dummy_isoDObj);
+    ISO8601_STATUS stat
+      = get_date_time(test_string, dummy_isoDtObj, &dummy_isoDObj);
 
     return stat;
   }
@@ -785,14 +781,10 @@ verify_string_datetime(const char* test_string,struct iso8601_datetime* dummy_is
 ISO8601_STATUS
 verify_string_duration(const char* test_string, struct iso8601_duration* dummy_isoDObj)
   {
-    ISO8601_STATUS stat = FAILURE;
-    struct iso8601_datetime* dummy_isoDtObj = new_iso8601_datetime('+',0,0,0,0,0,0,0);
-    if ( dummy_isoDtObj == NULL)
-      return FAILURE;
+    struct iso8601_datetime dummy_isoDtObj = { .sign_of_year='+' };
 
-    stat = get_date_time(test_string, dummy_isoDtObj, dummy_isoDObj);
-
-    deallocate_iso8601_datetime(dummy_isoDtObj);
+    ISO8601_STATUS stat
+      = get_date_time(test_string, &dummy_isoDtObj, dummy_isoDObj);
 
     return stat;
   }

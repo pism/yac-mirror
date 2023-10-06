@@ -60,11 +60,11 @@ struct _julianday*
 addJulianDeltaToJulianDay(struct _julianday* jd1, struct _juliandelta* jd2, struct _julianday* jd);
 
 struct _julianday*
-substractJulianDeltaFromJulianDay(struct _julianday* jd1, struct _juliandelta* jd2, struct _julianday* jd);
+subtractJulianDeltaFromJulianDay(struct _julianday* jd1, struct _juliandelta* jd2, struct _julianday* jd);
 
 /*! \cond PRIVATE */
 struct _juliandelta*
-substractJulianDay(struct _julianday* jd1, struct _julianday* jd2, struct _juliandelta* jd);
+subtractJulianDay(struct _julianday* jd1, struct _julianday* jd2, struct _juliandelta* jd);
 /*! \endcond */
 
 char*

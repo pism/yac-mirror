@@ -255,10 +255,10 @@ newEvent(const char* _en,
   e->eventsLastEvaluationDateTime = NULL;
 
   /* Start Date. */
-  if (_eventFirstDT)
-    e->eventFirstDateTime = newDateTime(_eventFirstDT);
-  else
-    e->eventFirstDateTime = newDateTime(initDummyDTString); // Default start date = "0-01-01T00:00:00.000".
+  // Default start date = "0-01-01T00:00:00.000".
+  e->eventFirstDateTime
+    = newDateTime(_eventFirstDT ? _eventFirstDT : initDummyDTString);
+
 
   if (e->eventFirstDateTime == NULL )
     goto cleanup_and_exit;
@@ -357,31 +357,27 @@ newEvent(const char* _en,
   return e;
 
   cleanup_and_exit:
-		if (e)
-		  {
-		    if (e->eventName)
-		      {
-			free(e->eventName);
-			e->eventName = NULL;
-		      }
-		    deallocateDateTime(e->eventReferenceDateTime);
-		    e->eventReferenceDateTime = NULL;
-		    deallocateDateTime(e->eventFirstDateTime);
-		    e->eventFirstDateTime = NULL;
-		    deallocateDateTime(e->eventLastDateTime);
-		    e->eventLastDateTime = NULL;
-		    deallocateTimeDelta(e->eventInterval);
-		    e->eventInterval = NULL;
-                    deallocateTimeDelta(e->eventOffset);
-                    e->eventOffset = NULL;
-		    deallocateDateTime(e->triggeredPreviousEventDateTime);
-		    e->triggeredPreviousEventDateTime = NULL;
-                    deallocateDateTime(e->triggerNextEventDateTime);
-                    e->triggerNextEventDateTime = NULL;
-		    free(e);
-		    e = NULL;
-		  }
-		return NULL ;
+    if (e->eventName)
+      {
+        free(e->eventName);
+        e->eventName = NULL;
+      }
+    deallocateDateTime(e->eventReferenceDateTime);
+    e->eventReferenceDateTime = NULL;
+    deallocateDateTime(e->eventFirstDateTime);
+    e->eventFirstDateTime = NULL;
+    deallocateDateTime(e->eventLastDateTime);
+    e->eventLastDateTime = NULL;
+    deallocateTimeDelta(e->eventInterval);
+    e->eventInterval = NULL;
+    deallocateTimeDelta(e->eventOffset);
+    e->eventOffset = NULL;
+    deallocateDateTime(e->triggeredPreviousEventDateTime);
+    e->triggeredPreviousEventDateTime = NULL;
+    deallocateDateTime(e->triggerNextEventDateTime);
+    e->triggerNextEventDateTime = NULL;
+    free(e);
+    return NULL ;
   }
   else
     return NULL;
@@ -662,35 +658,35 @@ isTriggerTimeInRange(struct _datetime* current_dt, struct _datetime* triggerNext
   int cmp_val_flag = -128;
 
   /* Make a local copy of slack to avoid updating the user supplied timedeltas. */
-  struct _timedelta* plus_slack_local  = NULL;
-  struct _timedelta* minus_slack_local = NULL;
-
-  if (plus_slack)
-          plus_slack_local  = constructAndCopyTimeDelta(plus_slack);
-  else
-          plus_slack_local  = newTimeDelta(initDummyTDString); //Translates to 0.
+  struct _timedelta minus_slack_local;
 
   if (minus_slack)
-          minus_slack_local = constructAndCopyTimeDelta(minus_slack);
-  else
-          minus_slack_local = newTimeDelta(initDummyTDString); //Translates to 0.
+    replaceTimeDelta(minus_slack, &minus_slack_local);
 
 
 
-  /* If plus_slack_local is defined, return the status of current_dt vis-a-vis trigger time +/- allowed delta.  */
-  if((plus_slack_local->sign == '+') && ((minus_slack_local->sign == '+')))
+  /* If plus_slack is defined, return the status of current_dt vis-a-vis trigger time +/- allowed delta.  */
+  if((!plus_slack || plus_slack->sign == '+')
+     && (!minus_slack || minus_slack->sign == '+'))
     {
       int upper_val_flag = -128;
       int lower_val_flag = -128;
 
-      struct _datetime *dt_upperbound              = newDateTime(initDummyDTString);
-      struct _datetime *dt_lowerbound              = newDateTime(initDummyDTString);
+      struct _datetime dt_upperbound, dt_lowerbound, *pub, *plb;
+      if (plus_slack)
+        pub = addTimeDeltaToDateTime(triggerNextEventDateTime,plus_slack,&dt_upperbound);
+      else
+        pub = triggerNextEventDateTime;
+      upper_val_flag = compareDatetime(current_dt,pub);
 
-      minus_slack_local->sign = '-'; /* Change sign to obtain substraction. */
-
-
-      upper_val_flag = compareDatetime(current_dt,addTimeDeltaToDateTime(triggerNextEventDateTime,plus_slack_local,dt_upperbound));
-      lower_val_flag = compareDatetime(current_dt,addTimeDeltaToDateTime(triggerNextEventDateTime,minus_slack_local,dt_lowerbound));
+      if (minus_slack)
+      {
+        minus_slack_local.sign = '-'; /* Change sign to obtain subtraction. */
+        plb = addTimeDeltaToDateTime(triggerNextEventDateTime,&minus_slack_local,&dt_lowerbound);
+      }
+      else
+        plb = triggerNextEventDateTime;
+      lower_val_flag = compareDatetime(current_dt,plb);
 
       if (
            (upper_val_flag == less_than || upper_val_flag == equal_to)
@@ -709,17 +705,11 @@ isTriggerTimeInRange(struct _datetime* current_dt, struct _datetime* triggerNext
           cmp_val_flag = less_than;
         }
 
-      //Cleaup.
-      deallocateDateTime(dt_upperbound);
-      deallocateDateTime(dt_lowerbound);
     }
   else /* If slack is malformed (negative sign is not permitted), return as normal (follow exact match for equal).  */
     {
       cmp_val_flag = compareDatetime(current_dt,triggerNextEventDateTime);
     }
-
-  deallocateTimeDelta(plus_slack_local);
-  deallocateTimeDelta(minus_slack_local);
 
   return cmp_val_flag;
 }
@@ -801,11 +791,9 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
     if (isTriggerTimeInRange(current_dt, event->triggerNextEventDateTime, plus_slack, NULL) == greater_than)
       {
 	/* Get the first trigger time and update. */
-	struct _timedelta* modulo_td = newTimeDelta(initDummyTDString);
-	moduloTimeDeltaFromDateTime(event->triggerNextEventDateTime, event->eventInterval, current_dt, modulo_td);
-	addTimeDeltaToDateTime(current_dt,modulo_td,event->triggerNextEventDateTime);
-	/* Cleanup. */
-	deallocateTimeDelta(modulo_td);
+	struct _timedelta modulo_td;
+	moduloTimeDeltaFromDateTime(event->triggerNextEventDateTime, event->eventInterval, current_dt, &modulo_td);
+	addTimeDeltaToDateTime(current_dt,&modulo_td,event->triggerNextEventDateTime);
       }
 
     /* Check if trigger time is now. Trigger allowed with a slack provided [start-end] condition is met. */
@@ -832,7 +820,7 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
 	replaceDatetime(current_dt, event->triggeredPreviousEventDateTime);
 
 	int cmp_val_flag = -128;
-	struct _datetime* tmp_dt = newDateTime(initDummyDTString);
+	struct _datetime tmp_dt;
 
 	/* Set the new next-trigger datetime. If eventLastDateTime is defined, then update should not happen
 	   if current_dt + eventInterval > eventLastDateTime */
@@ -840,7 +828,7 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
             !( event->eventLastDateTime
                &&
                (
-		( cmp_val_flag = isTriggerTimeInRange ( addTimeDeltaToDateTime(current_dt, event->eventInterval,tmp_dt),
+		( cmp_val_flag = isTriggerTimeInRange ( addTimeDeltaToDateTime(current_dt, event->eventInterval,&tmp_dt),
 							event->eventLastDateTime,
 							NULL,
 							minus_slack
@@ -854,8 +842,6 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
 	  }
 	else
 	  event->lastEventWasFinal = true;
-
-	deallocateDateTime(tmp_dt); // Cleanup.
 
 	/* Set event.*/
 	event->triggerCurrentEvent = true;
@@ -924,26 +910,11 @@ iseventNextInNextDay(struct _event* e)
 {
   if( e != NULL )
     {
-      bool ret = false;
+      struct _date d_next, d_prev;
+      convertDateTimeToDate(e->triggerNextEventDateTime,&d_next);
+      convertDateTimeToDate(e->triggeredPreviousEventDateTime,&d_prev);
 
-      struct _date* d_next = newDate(initDummyDString);
-      struct _date* d_prev = newDate(initDummyDString);
-      d_next = convertDateTimeToDate(e->triggerNextEventDateTime,d_next);
-      d_prev = convertDateTimeToDate(e->triggeredPreviousEventDateTime,d_prev);
-
-      if(compareDate(d_next,d_prev) == greater_than)
-	{
-	  ret = true;
-	}
-      else
-	{
-	  ret = false;
-	}
-
-      deallocateDate(d_next);
-      deallocateDate(d_prev);
-
-      return ret;
+      return compareDate(&d_next,&d_prev) == greater_than;
     }
   else
     return false;
@@ -956,29 +927,14 @@ iseventNextInNextMonth(struct _event* e)
 {
   if( e != NULL )
     {
-      bool ret = false;
+      struct _date d_next, d_prev;
+      convertDateTimeToDate(e->triggerNextEventDateTime,&d_next);
+      convertDateTimeToDate(e->triggeredPreviousEventDateTime,&d_prev);
 
-      struct _date* d_next = newDate(initDummyDString);
-      struct _date* d_prev = newDate(initDummyDString);
-      d_next = convertDateTimeToDate(e->triggerNextEventDateTime,d_next);
-      d_prev = convertDateTimeToDate(e->triggeredPreviousEventDateTime,d_prev);
+      d_next.day = 1;
+      d_prev.day = 1;
 
-      d_next->day = 1;
-      d_prev->day = 1;
-
-      if(compareDate(d_next,d_prev) == greater_than)
-	{
-	  ret = true;
-	}
-      else
-	{
-	  ret = false;
-	}
-
-      deallocateDate(d_next);
-      deallocateDate(d_prev);
-
-      return ret;
+      return compareDate(&d_next,&d_prev) == greater_than;
     }
   else
     return false;
@@ -990,33 +946,18 @@ iseventNextInNextYear(struct _event* e)
 {
   if( e != NULL )
     {
-      bool ret = false;
+      struct _date d_next, d_prev;
+      convertDateTimeToDate(e->triggerNextEventDateTime,&d_next);
+      convertDateTimeToDate(e->triggeredPreviousEventDateTime,&d_prev);
 
-      struct _date* d_next = newDate(initDummyDString);
-      struct _date* d_prev = newDate(initDummyDString);
-      d_next = convertDateTimeToDate(e->triggerNextEventDateTime,d_next);
-      d_prev = convertDateTimeToDate(e->triggeredPreviousEventDateTime,d_prev);
+      d_next.day = 1;
+      d_next.month = 1;
 
-      d_next->day = 1;
-      d_next->month = 1;
-
-      d_prev->day = 1;
-      d_prev->month = 1;
+      d_prev.day = 1;
+      d_prev.month = 1;
 
 
-      if(compareDate(d_next,d_prev) == greater_than)
-	{
-	  ret = true;
-	}
-      else
-      {
-	ret = false;
-      }
-
-      deallocateDate(d_next);
-      deallocateDate(d_prev);
-
-      return ret;
+      return compareDate(&d_next,&d_prev) == greater_than;
     }
   else
     return false;
@@ -1068,35 +1009,32 @@ getEventFirstTriggerDateTime(struct _datetime* start_dt, struct _timedelta* time
   if ((start_dt != NULL) && (timestep != NULL) && (ref_dt != NULL) && (first_trigger_dt != NULL) ) //offset can be NULL.
     {
 
+      /* Get anchor. ref + offset is the real anchor. */
+      struct _datetime anchor;
+      memcpy(&anchor, ref_dt, sizeof (anchor));
+      addTimeDeltaToDateTime(ref_dt, offset, &anchor); // Note: If offset is null, no addition takes place.
+
       if (timestep->year != 0 && timestep->month == 0 && timestep->day == 0
           && timestep->hour == 0 && timestep->minute == 0 && timestep->second == 0 && timestep->ms == 0)
         {
           /* NOTE: years only is a trivial case. */
 
-          /* Get anchor. ref + offset is the real anchor. */
-          struct _datetime *anchor = constructAndCopyDateTime(ref_dt);
-          addTimeDeltaToDateTime(ref_dt, offset, anchor); // Note: If offset is null, no addition takes place.
 
-	  if (compareDatetime(anchor, start_dt) == greater_than)
+	  if (compareDatetime(&anchor, start_dt) == greater_than)
 	    {
-	      replaceDatetime(anchor, first_trigger_dt);
+	      replaceDatetime(&anchor, first_trigger_dt);
 	    }
 	  else
 	    {
 	      /* Determine difference between anchor and start year */
-	      int64_t differenceOfYears = start_dt->date.year - anchor->date.year; // result always >= 0.
+	      int64_t differenceOfYears = start_dt->date.year - anchor.date.year; // result always >= 0.
 	      int64_t yearsToAdd = differenceOfYears % timestep->year;
 
 	      /* We only need to update the year */
-	      replaceDatetime(anchor, first_trigger_dt);
+	      replaceDatetime(&anchor, first_trigger_dt);
 	      first_trigger_dt->date.year += yearsToAdd;
 	    }
 
-          /* Cleanup. */
-          deallocateDateTime(anchor);
-
-          /* And return. */
-          return first_trigger_dt;
         }
 
       else if (timestep->year == 0 && timestep->month != 0 && timestep->day == 0
@@ -1104,33 +1042,25 @@ getEventFirstTriggerDateTime(struct _datetime* start_dt, struct _timedelta* time
         {
           /* NOTE: months only is again a trivial case. */
 
-          /* Get anchor. ref + offset is the real anchor. */
-          struct _datetime *anchor = constructAndCopyDateTime(ref_dt);
-          addTimeDeltaToDateTime(ref_dt, offset, anchor); // Note: If offset is null, no addition takes place.
 
-	  if (compareDatetime(anchor, start_dt) == greater_than)
+	  if (compareDatetime(&anchor, start_dt) == greater_than)
 	    {
-	      replaceDatetime(anchor, first_trigger_dt);
+	      replaceDatetime(&anchor, first_trigger_dt);
 	    }
 	  else
 	    {
 	      /* Determine difference between anchor and start in months */
-	      int differenceOfMonths = 12*(start_dt->date.year - anchor->date.year) + start_dt->date.month - anchor->date.month;
+	      int differenceOfMonths = 12*(start_dt->date.year - anchor.date.year) + start_dt->date.month - anchor.date.month;
 
 	      int yearsToAdd = differenceOfMonths / 12;
 	      int monthsToAdd = differenceOfMonths % timestep->month;
 
 	      /* We only need to update the year and month */
-	      replaceDatetime(anchor, first_trigger_dt);
+	      replaceDatetime(&anchor, first_trigger_dt);
 	      first_trigger_dt->date.year += yearsToAdd;
 	      first_trigger_dt->date.month += monthsToAdd;
 	    }
 
-          /* Cleanup. */
-          deallocateDateTime(anchor);
-
-          /* And return. */
-          return first_trigger_dt;
         }
 
       else if (timestep->year == 0 && timestep->month == 0)
@@ -1141,73 +1071,56 @@ getEventFirstTriggerDateTime(struct _datetime* start_dt, struct _timedelta* time
              will be too slow and hence the ends justify the means.
           */
 
-          struct _timedelta* timestep_bkw;
-
           /* Get start date in julian. */
-          struct _julianday* start_jd = newJulianDay(0, 0);
-          start_jd = date2julian(start_dt, start_jd);
+          struct _julianday start_jd;
+          date2julian(start_dt, &start_jd);
 
 
           /* Get timedelta in juliandelta. */
-          struct _juliandelta* timestep_jd = newJulianDelta('+', 0, 0);
-          timestep_jd = timeDeltaToJulianDelta(timestep, ref_dt, timestep_jd);
-
-
-          /* For speed-up */
-          struct _juliandelta* timestep_fastfwd_jd = newJulianDelta('+', 0, 0);
-          struct _juliandelta* timestep_fastbkw_jd = newJulianDelta('+', 0, 0);
-
-
-          /* Get anchor. ref + offset is the real anchor. */
-          struct _datetime* anchor = constructAndCopyDateTime(ref_dt);
-          addTimeDeltaToDateTime(ref_dt, offset, anchor); // Note: If offset is null, no addition takes place.
+          struct _juliandelta timestep_jd;
+          timeDeltaToJulianDelta(timestep, ref_dt, &timestep_jd);
 
           /* Get anchor in julian. */
-          struct _julianday* anchor_jd = newJulianDay(0, 0);
-          anchor_jd = date2julian(anchor, anchor_jd);
+          struct _julianday anchor_jd;
+          date2julian(&anchor, &anchor_jd);
 
+          /* For speed-up */
           /* Optimization hack: Calculate an approx metric are_dates_too_far and speed up the jumps.  */
           int64_t are_dates_too_far = 0;
-          if (timestep_jd->day)
-            are_dates_too_far = (start_jd->day - anchor_jd->day)/(timestep_jd->day);
-          else if (timestep_jd->ms)
-            are_dates_too_far = (start_jd->day - anchor_jd->day)/((float)timestep_jd->ms/NO_OF_MS_IN_A_DAY);
+          if (timestep_jd.day)
+            are_dates_too_far = (start_jd.day - anchor_jd.day)/(timestep_jd.day);
+          else if (timestep_jd.ms)
+            are_dates_too_far = (start_jd.day - anchor_jd.day)/((float)timestep_jd.ms/NO_OF_MS_IN_A_DAY);
           //else ... well, should never happen. If it does, the initialized value of zero persists.
 
 
           int lambda = 1; //speed-up const. Default is 1 or no speedup.
-          if (are_dates_too_far>10 || are_dates_too_far<-10)
+          if (are_dates_too_far > 10 || are_dates_too_far < -10)
             lambda = 100000; //speed up if start-date and anchor are 'too-far' away.
 
 
           /* Fast-Fwd */
-          timestep_fastfwd_jd->day = lambda*timestep_jd->day;
-          timestep_fastfwd_jd->ms  = lambda*timestep_jd->ms;
-
-          while( timestep_fastfwd_jd->ms >= NO_OF_MS_IN_A_DAY )
-            {
-              timestep_fastfwd_jd->day++;
-              timestep_fastfwd_jd->ms = timestep_fastfwd_jd->ms - NO_OF_MS_IN_A_DAY;
-            }
+          lldiv_t norm_fwd = lldiv(lambda*timestep_jd.ms, NO_OF_MS_IN_A_DAY);
+          struct _juliandelta timestep_fastfwd_jd;
+          timestep_fastfwd_jd.sign = '+';
+          timestep_fastfwd_jd.day = lambda*timestep_jd.day + norm_fwd.quot;
+          timestep_fastfwd_jd.ms = norm_fwd.rem;
 
 
           /* We need to Loop backwards: Create a timestep replica and change the sign to negative to travel-back-in-time. */
-          timestep_bkw = constructAndCopyTimeDelta(timestep);
-          timestep_bkw->sign = '-';
+          struct _timedelta timestep_bkw;
+          memcpy(&timestep_bkw, timestep, sizeof (timestep_bkw));
+          timestep_bkw.sign = '-';
 
-          struct _juliandelta* timestep_bkw_jd = newJulianDelta('+', 0, 0);
-          timeDeltaToJulianDelta(timestep_bkw, ref_dt, timestep_bkw_jd);
+          struct _juliandelta timestep_bkw_jd;
+          timeDeltaToJulianDelta(&timestep_bkw, ref_dt, &timestep_bkw_jd);
 
           /* Fast-Bkwd */
-          timestep_fastbkw_jd->day = lambda*timestep_bkw_jd->day;
-          timestep_fastbkw_jd->ms  = lambda*timestep_bkw_jd->ms;
-
-          while( timestep_fastbkw_jd->ms <=  (-1)*(NO_OF_MS_IN_A_DAY) )
-            {
-              timestep_fastbkw_jd->day--;
-              timestep_fastbkw_jd->ms = timestep_fastbkw_jd->ms + NO_OF_MS_IN_A_DAY;
-            }
-
+          lldiv_t norm_bkw = lldiv(lambda*timestep_bkw_jd.ms, NO_OF_MS_IN_A_DAY);
+          struct _juliandelta timestep_fastbkw_jd;
+          timestep_fastbkw_jd.sign = '+';
+          timestep_fastbkw_jd.day = lambda*timestep_bkw_jd.day + norm_bkw.quot;
+          timestep_fastbkw_jd.ms = norm_bkw.rem;
 
           switch (compareDatetime(start_dt,ref_dt))
             {
@@ -1219,45 +1132,45 @@ getEventFirstTriggerDateTime(struct _datetime* start_dt, struct _timedelta* time
                   /* Jump very fast and reach the start date quickly. */
                   do
                     {
-                      anchor_jd->day = anchor_jd->day + timestep_fastfwd_jd->day;
-                      anchor_jd->ms  = anchor_jd->ms  + timestep_fastfwd_jd->ms;
+                      anchor_jd.day = anchor_jd.day + timestep_fastfwd_jd.day;
+                      anchor_jd.ms  = anchor_jd.ms  + timestep_fastfwd_jd.ms;
 
-                      if (anchor_jd->ms >= NO_OF_MS_IN_A_DAY)
+                      if (anchor_jd.ms >= NO_OF_MS_IN_A_DAY)
                         {
-                          anchor_jd->day = anchor_jd->day + 1;
-                          anchor_jd->ms = anchor_jd->ms - NO_OF_MS_IN_A_DAY;
+                          anchor_jd.day = anchor_jd.day + 1;
+                          anchor_jd.ms = anchor_jd.ms - NO_OF_MS_IN_A_DAY;
                         }
 
-                    } while ( !((anchor_jd->day > start_jd->day)  ||  (anchor_jd->day == start_jd->day && anchor_jd->ms > start_jd->ms)) );
+                    } while ( !((anchor_jd.day > start_jd.day)  ||  (anchor_jd.day == start_jd.day && anchor_jd.ms > start_jd.ms)) );
 
 
                   /* But I jumped one time too much. Move back */
-                  anchor_jd->day = anchor_jd->day - timestep_fastfwd_jd->day;
-                  anchor_jd->ms  = anchor_jd->ms  - timestep_fastfwd_jd->ms;
+                  anchor_jd.day = anchor_jd.day - timestep_fastfwd_jd.day;
+                  anchor_jd.ms  = anchor_jd.ms  - timestep_fastfwd_jd.ms;
 
-                  if (anchor_jd->ms < 0)
+                  if (anchor_jd.ms < 0)
                     {
-                      anchor_jd->day = anchor_jd->day - 1;
-                      anchor_jd->ms = anchor_jd->ms + NO_OF_MS_IN_A_DAY;
+                      anchor_jd.day = anchor_jd.day - 1;
+                      anchor_jd.ms = anchor_jd.ms + NO_OF_MS_IN_A_DAY;
                     }
                 }
 
               /* I am close. Now determine the actual time. */
               do
                 {
-                  anchor_jd->day = anchor_jd->day + timestep_jd->day;
-                  anchor_jd->ms = anchor_jd->ms + timestep_jd->ms;
+                  anchor_jd.day = anchor_jd.day + timestep_jd.day;
+                  anchor_jd.ms = anchor_jd.ms + timestep_jd.ms;
 
-                  if (anchor_jd->ms >= NO_OF_MS_IN_A_DAY)
+                  if (anchor_jd.ms >= NO_OF_MS_IN_A_DAY)
                     {
-                      anchor_jd->day = anchor_jd->day + 1;
-                      anchor_jd->ms = anchor_jd->ms - NO_OF_MS_IN_A_DAY;
+                      anchor_jd.day = anchor_jd.day + 1;
+                      anchor_jd.ms = anchor_jd.ms - NO_OF_MS_IN_A_DAY;
                     }
 
-                } while ( !((anchor_jd->day > start_jd->day)  ||  (anchor_jd->day == start_jd->day && anchor_jd->ms >= start_jd->ms)) );
+                } while ( !((anchor_jd.day > start_jd.day)  ||  (anchor_jd.day == start_jd.day && anchor_jd.ms >= start_jd.ms)) );
 
               /* anchor_jd is now the true event-trigger-time. Set it to anchor. */
-              julian2date(anchor_jd,anchor);
+              julian2date(&anchor_jd,&anchor);
 
               break;
 
@@ -1271,103 +1184,78 @@ getEventFirstTriggerDateTime(struct _datetime* start_dt, struct _timedelta* time
               /* Jump very fast bkwd and reach the start date quickly. */
               do
                 {
-                  anchor_jd->day = anchor_jd->day + timestep_fastbkw_jd->day;
-                  anchor_jd->ms = anchor_jd->ms + timestep_fastbkw_jd->ms;
+                  anchor_jd.day = anchor_jd.day + timestep_fastbkw_jd.day;
+                  anchor_jd.ms = anchor_jd.ms + timestep_fastbkw_jd.ms;
 
-                  if ( anchor_jd->ms < 0 )
+                  if ( anchor_jd.ms < 0 )
                     {
-                      anchor_jd->day = anchor_jd->day - 1;
-                      anchor_jd->ms = anchor_jd->ms + NO_OF_MS_IN_A_DAY;
+                      anchor_jd.day = anchor_jd.day - 1;
+                      anchor_jd.ms = anchor_jd.ms + NO_OF_MS_IN_A_DAY;
                     }
 
-                } while(! (anchor_jd->day < start_jd->day  ||  (anchor_jd->day == start_jd->day && anchor_jd->ms < start_jd->ms)) );
+                } while(! (anchor_jd.day < start_jd.day  ||  (anchor_jd.day == start_jd.day && anchor_jd.ms < start_jd.ms)) );
 
 
               /* I jumped one time too much. Move forward. */
-              anchor_jd->day = anchor_jd->day + timestep_fastfwd_jd->day;
-              anchor_jd->ms = anchor_jd->ms + timestep_fastfwd_jd->ms;
+              anchor_jd.day = anchor_jd.day + timestep_fastfwd_jd.day;
+              anchor_jd.ms = anchor_jd.ms + timestep_fastfwd_jd.ms;
 
-              if (anchor_jd->ms >= NO_OF_MS_IN_A_DAY)
+              if (anchor_jd.ms >= NO_OF_MS_IN_A_DAY)
                 {
-                  anchor_jd->day = anchor_jd->day + 1;
-                  anchor_jd->ms = anchor_jd->ms - NO_OF_MS_IN_A_DAY;
+                  anchor_jd.day = anchor_jd.day + 1;
+                  anchor_jd.ms = anchor_jd.ms - NO_OF_MS_IN_A_DAY;
                 }
 
 
               /* I am close. Get the real time. */
               do
                 {
-                  anchor_jd->day = anchor_jd->day + timestep_bkw_jd->day;
-                  anchor_jd->ms = anchor_jd->ms + timestep_bkw_jd->ms;
+                  anchor_jd.day = anchor_jd.day + timestep_bkw_jd.day;
+                  anchor_jd.ms = anchor_jd.ms + timestep_bkw_jd.ms;
 
-                  if ( anchor_jd->ms < 0 )
+                  if ( anchor_jd.ms < 0 )
                     {
-                      anchor_jd->day = anchor_jd->day - 1;
-                      anchor_jd->ms = anchor_jd->ms + NO_OF_MS_IN_A_DAY;
+                      anchor_jd.day = anchor_jd.day - 1;
+                      anchor_jd.ms = anchor_jd.ms + NO_OF_MS_IN_A_DAY;
                     }
 
-                } while(! (anchor_jd->day < start_jd->day  ||  (anchor_jd->day == start_jd->day && anchor_jd->ms < start_jd->ms)) );
+                } while(! (anchor_jd.day < start_jd.day  ||  (anchor_jd.day == start_jd.day && anchor_jd.ms < start_jd.ms)) );
 
 
               /* I jumped one time too much. Move forward.  */
-              anchor_jd->day = anchor_jd->day + timestep_jd->day;
-              anchor_jd->ms = anchor_jd->ms + timestep_jd->ms;
+              anchor_jd.day = anchor_jd.day + timestep_jd.day;
+              anchor_jd.ms = anchor_jd.ms + timestep_jd.ms;
 
-              if (anchor_jd->ms >= NO_OF_MS_IN_A_DAY)
+              if (anchor_jd.ms >= NO_OF_MS_IN_A_DAY)
                 {
-                  anchor_jd->day = anchor_jd->day + 1;
-                  anchor_jd->ms = anchor_jd->ms - NO_OF_MS_IN_A_DAY;
+                  anchor_jd.day = anchor_jd.day + 1;
+                  anchor_jd.ms = anchor_jd.ms - NO_OF_MS_IN_A_DAY;
                 }
 
               /* anchor_jd now has the true trigger time. Copy it to anchor. */
-              julian2date(anchor_jd,anchor);
+              julian2date(&anchor_jd,&anchor);
 
             default:
 
-              ; //Should never happen. Don't return NULL just yet as deallocateDateTime(anchor) still needs to be called.
+              return NULL;
 
             }
 
           /* Copy the contents to target. */
-          replaceDatetime(anchor,first_trigger_dt);
-
-
-          /* Cleanup. */
-
-          deallocateDateTime(anchor);
-          deallocateJulianDay(start_jd);
-          deallocateJulianDay(anchor_jd);
-          deallocateJulianDelta(timestep_jd);
-          deallocateTimeDelta(timestep_bkw);
-          deallocateJulianDelta(timestep_bkw_jd);
-
-          deallocateJulianDelta(timestep_fastfwd_jd);
-          deallocateJulianDelta(timestep_fastbkw_jd);
-
-          /* And return. */
-          return first_trigger_dt;
+          replaceDatetime(&anchor,first_trigger_dt);
         }
       else
         {
           /* NOTE: general case updates by explicit adding. */
-
-          /* Get anchor. ref + offset is the real anchor. */
-          struct _datetime *anchor = constructAndCopyDateTime(ref_dt);
-          addTimeDeltaToDateTime(ref_dt, offset, anchor); // Note: If offset is null, no addition takes place.
-
-          while (compareDatetime(anchor, start_dt) == less_than)
+          while (compareDatetime(&anchor, start_dt) == less_than)
             {
-              addTimeDeltaToDateTime(anchor, timestep, anchor);
+              addTimeDeltaToDateTime(&anchor, timestep, &anchor);
             }
           /* Copy the contents to target. */
-          replaceDatetime(anchor,first_trigger_dt);
-
-          /* Cleanup. */
-          deallocateDateTime(anchor);
-
-          /* And return. */
-          return first_trigger_dt;
+          replaceDatetime(&anchor,first_trigger_dt);
         }
+      /* And return. */
+      return first_trigger_dt;
     }
   else
     return NULL;
@@ -1407,16 +1295,13 @@ getTriggerNextEventAtDateTime(struct _event* e, struct _datetime* current_dt, st
            (compareDatetime(current_dt,e->triggerNextEventDateTime) == greater_than)
          )
         {
-              struct _timedelta* modulo_td = newTimeDelta("PT00.000S");
+              struct _timedelta modulo_td;
               // Get the first trigger time and return (WARNING: Do not update e->triggerNextEventDateTime here!).
-              moduloTimeDeltaFromDateTime(e->triggerNextEventDateTime, e->eventInterval, current_dt, modulo_td);
-              addTimeDeltaToDateTime(current_dt,modulo_td,dt_return);
-              // Cleanup.
-              deallocateTimeDelta(modulo_td);
-              return dt_return;
+              moduloTimeDeltaFromDateTime(e->triggerNextEventDateTime, e->eventInterval, current_dt, &modulo_td);
+              addTimeDeltaToDateTime(current_dt,&modulo_td,dt_return);
         }
-      // else ...
-      dt_return = replaceDatetime(e->triggerNextEventDateTime, dt_return);
+      else
+        dt_return = replaceDatetime(e->triggerNextEventDateTime, dt_return);
       return dt_return;
     }
   else

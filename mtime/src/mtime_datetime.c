@@ -69,42 +69,27 @@
 struct _datetime*
 newDateTime(const char* dts)
 {
+  struct _datetime *dt = NULL;
   if ((dts != NULL) && (getCalendarType()))
     {
       /* Intialize a dummy ISO8601 object. */
-      struct iso8601_datetime* isoDt = new_iso8601_datetime('+', 0, 0, 0, 0, 0, 0, 0);
-      if (isoDt == NULL)
-        return NULL ;
+      struct iso8601_datetime isoDt = { .sign_of_year = '+' };
 
       /* Check ISO8601 compliance. */
-      if (verify_string_datetime(dts, isoDt) != DATETIME_MATCH)
+      if (verify_string_datetime(dts, &isoDt) == DATETIME_MATCH
+          && (dt = (struct _datetime*)calloc(1,sizeof(struct _datetime)))
+          != NULL )
         {
-          deallocate_iso8601_datetime(isoDt);
-          return NULL ;
+          dt->date.year     = isoDt.year;
+          dt->date.month    = isoDt.month;
+          dt->date.day      = isoDt.day;
+          dt->time.hour     = isoDt.hour;
+          dt->time.minute   = isoDt.minute;
+          dt->time.second   = isoDt.second;
+          dt->time.ms       = isoDt.ms;
         }
-
-      struct _datetime *dt = (struct _datetime*)calloc(1,sizeof(struct _datetime));
-      if (dt == NULL )
-        {
-          deallocate_iso8601_datetime(isoDt);
-          return NULL ;
-        }
-
-      dt->date.year     = isoDt->year;
-      dt->date.month    = isoDt->month;
-      dt->date.day      = isoDt->day;
-      dt->time.hour     = isoDt->hour;
-      dt->time.minute   = isoDt->minute;
-      dt->time.second   = isoDt->second;
-      dt->time.ms       = isoDt->ms;
-
-      //Cleanup.        
-      deallocate_iso8601_datetime(isoDt);
-    
-      return dt;
     }
-  else
-    return NULL ;
+  return dt;
 }
 
 
@@ -133,20 +118,14 @@ newDateTime(const char* dts)
 struct _datetime*
 newRawDateTime(int64_t _year, int _month, int _day, int _hour, int _minute, int _second, int _ms)
 {
-  char* dts = (char*)calloc(MAX_DATETIME_STR_LEN, sizeof(char));
-  if (dts == NULL )
-    {
-      return NULL ;
-    }
+  char dts[MAX_DATETIME_STR_LEN];
+  memset(dts, 0, sizeof(dts));
 
   snprintf(dts, MAX_DATETIME_STR_LEN, "%" PRIi64 "-%02d-%02dT%02d:%02d:%02d.%03d", _year, _month, _day, _hour, _minute, _second,
       _ms);
 
   /* Resuse string interface and create object. */
   struct _datetime* dt = newDateTime(dts);
-
-  free(dts);
-  dts = NULL;
 
   return dt;
 }

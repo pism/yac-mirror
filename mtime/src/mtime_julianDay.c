@@ -178,11 +178,7 @@ replaceJulianday(struct _julianday* jdsrc, struct _julianday* jddest)
 struct _juliandelta*
 newJulianDelta(char _sign, int64_t _day, int64_t _ms)
 {
-  if (_sign != '+' && _sign != '-')
-  {
-    return NULL;
-  }
-  if (getCalendarType())
+  if ((_sign == '+' || _sign == '-') && getCalendarType())
     {
       struct _juliandelta* jd = (struct _juliandelta *)calloc(1,sizeof(struct _juliandelta));
       if (jd == NULL )
@@ -253,13 +249,13 @@ return NULL;
 
 
 struct _julianday*
-substractJulianDeltaFromJulianDay(struct _julianday* jd1, struct _juliandelta* jd2, struct _julianday* jd)
+subtractJulianDeltaFromJulianDay(struct _julianday* jd1, struct _juliandelta* jd2, struct _julianday* jd)
 {
   if ((jd1 != NULL )&& (jd2 != NULL) && (jd != NULL) ){
 
-  /* substractJulianDelta 'looks like' addJulianDelta but it is not. 
-     Usually, when substractJulianDelta is called, jd2 will have every element with a negative sign. 
-     This will ensure substraction in the proper sense. */
+  /* subtractJulianDelta 'looks like' addJulianDelta but it is not. 
+     Usually, when subtractJulianDelta is called, jd2 will have every element with a negative sign. 
+     This will ensure subtraction in the proper sense. */
 
   jd->day = jd1->day + jd2->day;
   jd->ms = jd1->ms + jd2->ms;
@@ -313,7 +309,7 @@ compareJulianDay(struct _julianday* jd1, struct _julianday* jd2)
 /*Internal function.*/
 /* Return jd1 >= jd2 */
 
-bool
+static bool
 internal_compareJulianDay(struct _julianday* jd1, struct _julianday* jd2)
 {
   if (jd1->day > jd2->day)
@@ -342,11 +338,11 @@ internal_compareJulianDay(struct _julianday* jd1, struct _julianday* jd2)
  *         A pointer to struct _juliandelta. Copy the result of (jd1 - jd2) in jd.
  *
  * @return jd
- *         A pointer to Juliandelta containing the result of substraction.
+ *         A pointer to Juliandelta containing the result of subtraction.
  */
 
 struct _juliandelta*
-substractJulianDay(struct _julianday* jd1, struct _julianday* jd2, struct _juliandelta* jd)
+subtractJulianDay(struct _julianday* jd1, struct _julianday* jd2, struct _juliandelta* jd)
 {
   if ((jd1 != NULL )&& (jd2 != NULL) && (jd != NULL) ){
 
@@ -369,7 +365,7 @@ substractJulianDay(struct _julianday* jd1, struct _julianday* jd2, struct _julia
       /*  JD2 > JD1 */
 
       /*Recursive call with jd1 and jd2 switched and then negate the values.*/
-      jd = substractJulianDay(jd2,jd1,jd);
+      jd = subtractJulianDay(jd2,jd1,jd);
 
       jd->sign = '-';
       jd->day = (-1)*jd->day;

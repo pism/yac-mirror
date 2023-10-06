@@ -77,7 +77,7 @@ getEventGroupRootEvent(struct _eventGroup* eg);
  * @brief struct _event defines events. Events are set to be triggered at pre-specified intervals. 
  *              
  */
-
+/* Note: all updates here must be mirrored in src/mtime_c_bindings.f90! */
 struct _event
 {
   struct _event*                nextEventInGroup;            ///< Pointer to the next event in a given Event Group.
