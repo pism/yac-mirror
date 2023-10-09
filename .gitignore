@@ -48,6 +48,7 @@ Makefile
 .dirstamp
 /clapack/sysdep1.h
 /python/yac.c
+/python/build
 
 # Test stage files
 /examples/*.0
