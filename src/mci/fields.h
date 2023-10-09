@@ -52,9 +52,7 @@
 #ifndef FIELDS_H
 #define FIELDS_H
 
-#include "grid.h"
-#include "dist_grid.h"
-#include "interp_grid.h"
+#include "yac_core.h"
 #include "component.h"
 
 // general coupling field struct

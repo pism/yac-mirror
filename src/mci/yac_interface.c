@@ -53,7 +53,6 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include "yac_core.h"
 #include "yac_mpi_common.h"
 #include "ensure_array_size.h"
 #include "event.h"

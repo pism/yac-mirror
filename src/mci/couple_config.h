@@ -55,7 +55,7 @@
 #ifndef COUPLE_CONFIG_H
 #define COUPLE_CONFIG_H
 
-#include "interp_stack_config.h"
+#include "yac_core.h"
 
 #define MAX_ROUTINE_NAME_LENGTH (256)
 #define MAX_FILE_NAME_LENGTH (512)

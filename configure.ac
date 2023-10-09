@@ -738,73 +738,74 @@ AC_CONFIG_FILES([
         python/tests/par_nc2plot_test.sh
         python/tests/multithreading.sh
         python/tests/test_interface.sh
-        tests/test_abort.sh
-        tests/test_component_config.sh
-        tests/test_couple_config.sh
-        tests/test_def_comps.sh
-        tests/test_def_datetime.sh
-        tests/test_def_grid.sh
-        tests/test_def_mask.sh
-        tests/test_def_points.sh
-        tests/test_dist_grid_pair_parallel.sh
-        tests/test_dummy_coupling.sh
-        tests/test_dummy_coupling2_c.sh
-        tests/test_dummy_coupling3.sh
-        tests/test_dummy_coupling3_c.sh
-        tests/test_dummy_coupling4_c.sh
-        tests/test_dummy_coupling5.sh
-        tests/test_dummy_coupling6.sh
-        tests/test_dummy_coupling6_c.sh
-        tests/test_dummy_coupling7.sh
-        tests/test_dummy_coupling7_c.sh
-        tests/test_dummy_coupling8_c.sh
-        tests/test_dummy_coupling9.sh
-        tests/test_group_comm.sh
-        tests/test_init_comm_final.sh
-        tests/test_init_final.sh
-        tests/test_mpi_handshake.sh
-        tests/test_mpi_handshake_c.sh
-        tests/test_instance_parallel1.sh
-        tests/test_instance_parallel2.sh
-        tests/test_instance_parallel3.sh
-        tests/test_instance_parallel4.sh
-        tests/test_interp_grid_parallel.sh
-        tests/test_interp_method_avg_parallel.sh
-        tests/test_interp_method_callback_parallel.sh
-        tests/test_interp_method_conserv_parallel.sh
-        tests/test_interp_method_creep_parallel.sh
-        tests/test_interp_method_file_parallel.sh
-        tests/test_interp_method_hcsbb_parallel.sh
-        tests/test_interp_method_nnn_parallel.sh
-        tests/test_interp_method_nnn_parallel2.sh
-        tests/test_interp_method_parallel.sh
-        tests/test_interp_method_rbf_parallel.sh
-        tests/test_interp_method_spmap_parallel.sh
-        tests/test_interp_weights_parallel.sh
-        tests/test_interpolation_exchange.sh
-        tests/test_interpolation_parallel1.sh
-        tests/test_interpolation_parallel2.sh
-        tests/test_interpolation_parallel3.sh
-        tests/test_interpolation_parallel4.sh
-        tests/test_interpolation_parallel5.sh
-        tests/test_interpolation_parallel6.sh
-        tests/test_mpi_error.sh
-        tests/test_proc_sphere_part_parallel.sh
-        tests/test_read_fesom.sh
-        tests/test_read_icon.sh
-        tests/test_read_icon_parallel.sh
-        tests/test_read_mpiom.sh
-        tests/test_read_scrip.sh
-        tests/test_read_woa_data.sh
-        tests/test_redirstdout.sh
-        tests/test_restart.sh
-        tests/test_restart2.sh
-        tests/test_version.sh
-        tests/test_weights2vtk.sh
-        tests/test_dynamic_config.sh
-        tests/test_query_routines.sh
-        tests/test_multithreading.sh
-        tests/test_io_config.sh
+        tests/core/test_dist_grid_pair_parallel.sh
+        tests/core/test_group_comm.sh
+        tests/core/test_interp_grid_parallel.sh
+        tests/core/test_interp_method_avg_parallel.sh
+        tests/core/test_interp_method_callback_parallel.sh
+        tests/core/test_interp_method_conserv_parallel.sh
+        tests/core/test_interp_method_creep_parallel.sh
+        tests/core/test_interp_method_file_parallel.sh
+        tests/core/test_interp_method_hcsbb_parallel.sh
+        tests/core/test_interp_method_nnn_parallel.sh
+        tests/core/test_interp_method_nnn_parallel2.sh
+        tests/core/test_interp_method_parallel.sh
+        tests/core/test_interp_method_rbf_parallel.sh
+        tests/core/test_interp_method_spmap_parallel.sh
+        tests/core/test_interp_weights_parallel.sh
+        tests/core/test_interpolation_exchange.sh
+        tests/core/test_interpolation_parallel1.sh
+        tests/core/test_interpolation_parallel2.sh
+        tests/core/test_interpolation_parallel3.sh
+        tests/core/test_interpolation_parallel4.sh
+        tests/core/test_interpolation_parallel5.sh
+        tests/core/test_interpolation_parallel6.sh
+        tests/core/test_mpi_error.sh
+        tests/core/test_proc_sphere_part_parallel.sh
+        tests/core/test_io_config.sh
+        tests/mci/test_abort.sh
+        tests/mci/test_component_config.sh
+        tests/mci/test_couple_config.sh
+        tests/mci/test_def_comps.sh
+        tests/mci/test_def_datetime.sh
+        tests/mci/test_def_grid.sh
+        tests/mci/test_def_mask.sh
+        tests/mci/test_def_points.sh
+        tests/mci/test_dummy_coupling.sh
+        tests/mci/test_dummy_coupling2_c.sh
+        tests/mci/test_dummy_coupling3.sh
+        tests/mci/test_dummy_coupling3_c.sh
+        tests/mci/test_dummy_coupling4_c.sh
+        tests/mci/test_dummy_coupling5.sh
+        tests/mci/test_dummy_coupling6.sh
+        tests/mci/test_dummy_coupling6_c.sh
+        tests/mci/test_dummy_coupling7.sh
+        tests/mci/test_dummy_coupling7_c.sh
+        tests/mci/test_dummy_coupling8_c.sh
+        tests/mci/test_dummy_coupling9.sh
+        tests/mci/test_init_comm_final.sh
+        tests/mci/test_init_final.sh
+        tests/mci/test_mpi_handshake.sh
+        tests/mci/test_mpi_handshake_c.sh
+        tests/mci/test_instance_parallel1.sh
+        tests/mci/test_instance_parallel2.sh
+        tests/mci/test_instance_parallel3.sh
+        tests/mci/test_instance_parallel4.sh
+        tests/mci/test_redirstdout.sh
+        tests/mci/test_restart.sh
+        tests/mci/test_restart2.sh
+        tests/mci/test_version.sh
+        tests/mci/test_dynamic_config.sh
+        tests/mci/test_query_routines.sh
+        tests/mci/test_multithreading.sh
+        tests/contrib/test_read_cube_csv.sh
+        tests/contrib/test_read_fesom.sh
+        tests/contrib/test_read_icon.sh
+        tests/contrib/test_read_icon_parallel.sh
+        tests/contrib/test_read_mpiom.sh
+        tests/contrib/test_read_scrip.sh
+        tests/contrib/test_read_woa_data.sh
+        tests/contrib/test_weights2vtk.sh
 ],
 [chmod a+x "$ac_file"])
 
@@ -821,6 +822,10 @@ AC_CONFIG_FILES([
         src/mci/Makefile
         src/pkgconfig/yac.pc
         tests/Makefile
+        tests/common/Makefile
+        tests/contrib/Makefile
+        tests/core/Makefile
+        tests/mci/Makefile
 ])
 
 AC_CONFIG_LINKS(m4_foreach_w([file],
@@ -858,10 +863,6 @@ AC_CONFIG_LINKS([
         examples/icon_grid_R02B03_G.nc:grids/icon_grid_R02B03_G.nc
         examples/icon_grid_R02B03_O.nc:grids/icon_grid_R02B03_O.nc
         python/yac.pyx:python/yac.pyx
-        tests/GR30_lsm.nc:grids/GR30_lsm.nc
-        tests/icon_grid_R02B00.nc:grids/icon_grid_R02B00.nc
-        tests/icon_grid_R02B02.nc:grids/icon_grid_R02B02.nc
-        tests/icon_grid_R02B03_G.nc:grids/icon_grid_R02B03_G.nc
 ])
 
 AC_OUTPUT

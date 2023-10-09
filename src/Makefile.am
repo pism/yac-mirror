@@ -1,5 +1,7 @@
 
-SUBDIRS = core mci
+SUBDIRS = core
+
+SUBDIRS += mci
 
 pkgconfigdir = $(libdir)/pkgconfig
 dist_noinst_DATA = pkgconfig/yac.pc.in

@@ -50,7 +50,7 @@
 
 #include <mpi.h>
 
-#include "grid.h"
+#include "yac_core.h"
 #include "component.h"
 #include "couple_config.h"
 

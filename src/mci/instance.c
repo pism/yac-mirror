@@ -58,7 +58,6 @@
 #include "yac_mpi_common.h"
 #include "fields.h"
 #include "component.h"
-#include "geometry.h"
 #include "config_yaml.h"
 
 enum yac_instance_phase {

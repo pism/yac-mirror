@@ -1,0 +1,8 @@
+#!@SHELL@
+
+@TEST_MPI_FALSE@exit 77
+
+CONFIG_DIR=@top_srcdir@/input/
+
+@TEST_MPI_TRUE@@MPI_LAUNCH@ -n 1 ./test_def_datetime.x $CONFIG_DIR
+

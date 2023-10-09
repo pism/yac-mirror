@@ -1,0 +1,5 @@
+#!@SHELL@
+
+GRID_DIR=@top_srcdir@/input/
+
+./test_read_cube_csv.x $GRID_DIR
