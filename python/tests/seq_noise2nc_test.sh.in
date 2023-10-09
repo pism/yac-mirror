@@ -3,8 +3,7 @@
 @TEST_PYTHON_BINDINGS_FALSE@exit 77
 
 @SHLIB_ENVIRONMENT_SHELL@
-BUILDPATH=(@abs_top_builddir@/python/build/lib.*/)
-PYTHONPATH="${BUILDPATH[0]}:$PYTHONPATH"
+PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"
 export PYTHONPATH;
 
 cd "@abs_builddir@"

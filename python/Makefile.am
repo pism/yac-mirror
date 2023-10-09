@@ -19,7 +19,7 @@ setup_env = \
 
 .PHONY: python-bindings
 python-bindings: setup.py
-	$(AM_V_GEN)$(setup_env) $(PYTHON) $< `test -z '$(AM_V_GEN)' && echo '-v' || echo '-q'` build
+	$(AM_V_GEN)$(setup_env) $(PYTHON) $< `test -z '$(AM_V_GEN)' && echo '-v' || echo '-q'` build --build-lib $(builddir)
 
 pip_install_args = \
   --disable-pip-version-check \
@@ -46,7 +46,7 @@ clean-local:
 	-rm -f tests/seq_noise.nc
 	-rm -f tests/par_noise.nc
 	-rm -rf tests/noise_0
-	-rm -rf build yac.egg-info yac*.so
+	-rm -rf build yac.egg-info yac
 
 TEST_EXTENSIONS = .sh
 

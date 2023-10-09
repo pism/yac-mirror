@@ -1,1 +1,0 @@
-from ._yac import *

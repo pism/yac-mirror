@@ -49,6 +49,7 @@ Makefile
 /clapack/sysdep1.h
 /python/yac.c
 /python/build
+/python/yac
 
 # Test stage files
 /examples/*.0
