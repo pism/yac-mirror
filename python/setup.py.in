@@ -63,7 +63,7 @@ os.environ["CPPFLAGS"] = os.environ.get(
     "@CPPFLAGS@")
 os.environ["CFLAGS"] = os.environ.get(
     "CFLAGS",
-    "-I@top_srcdir@/src "
+    "-I@abs_top_srcdir@/src "
     "@MPI_CFLAGS@ "
     "@CFLAGS@")
 os.environ["LDFLAGS"] = os.environ.get(
@@ -74,7 +74,7 @@ os.environ["LDFLAGS"] = os.environ.get(
 # its contents via the extra_link_args argument:
 libs = os.environ.get(
     "LIBS",
-    "@top_builddir@/src/libyac.a "
+    "@abs_top_builddir@/src/libyac.a "
     "@LAPACK_CLIBS@ "
     "@MTIME_CLIBS@ "
     "@FYAML_CLIBS@ "
