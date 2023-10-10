@@ -25,4 +25,4 @@ driver.run(
 
 EOF
 
-@PYTHON@ seq_noise2nc_test.py
+@MPI_LAUNCH@ -n 1 @PYTHON@ seq_noise2nc_test.py

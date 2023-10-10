@@ -23,4 +23,4 @@ driver.run(
 
 EOF
 
-@PYTHON@ seq_plot_noise_test.py
+@MPI_LAUNCH@ -n 1 @PYTHON@ seq_plot_noise_test.py
