@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 ##
-# @file noise_generator.py
+# @file noisegenerator.py
 # @brief a model component adding a field `noise`, filled with random values
 #
 # @copyright Copyright  (C)  2022 DKRZ, MPI-M

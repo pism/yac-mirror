@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 ##
-# @file nc_writer.py
+# @file netcdf_writer.py
 # @brief gets data from yac and write it to a netCDF file
 #
 # @copyright Copyright  (C)  2023 DKRZ, MPI-M
