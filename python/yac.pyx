@@ -330,7 +330,7 @@ cdef extern from "yac_interface.h":
                              int *mask_id );
   void yac_cfinalize();
   ctypedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
-                                  const char *source, int line);
+                                  const char *source, int line) except *
   void yac_set_abort_handler(yac_abort_func custom_abort);
   yac_abort_func yac_get_abort_handler();
   void yac_cread_config_yaml_instance( int yac_instance_id,
@@ -1230,7 +1230,7 @@ if Py_AtExit(yac_cfinalize) < 0:
 cdef yac_abort_func _prev_abort_func = yac_get_abort_handler()
 
 cdef void yac_python_abort(MPI_Comm comm, const char* msg,
-                           const char* source, int line):
+                           const char* source, int line) except *:
     import traceback
     traceback.print_stack()
     _prev_abort_func(comm, msg, source, line)
