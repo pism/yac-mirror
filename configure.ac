@@ -7,7 +7,7 @@ AC_CONFIG_SRCDIR([src/config.h.in])
 
 dnl Generate the private and public config headers and avoid C-style block
 dnl comments in it to safely include it into a Fortran source file:
-AC_CONFIG_HEADERS([src/config.h src/mci/yac_config.h],
+AC_CONFIG_HEADERS([src/config.h src/yac_config.h],
   [AS_IF([test x"$acx_cv_fc_pp_comments" != xyes],
      [sed 's%/\*.*\*/%%g;\%/\*%,\%\*/%d;/^$/d' "$ac_file" dnl
 > "$tmp/tmp_config.h" || AC_MSG_ERROR([could not postprocess $ac_file])

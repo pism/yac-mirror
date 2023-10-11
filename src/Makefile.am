@@ -11,3 +11,5 @@ lib_LIBRARIES = libyac.a
 
 libyac_a_LIBADD = core/libyac_core.a mci/libyac_mci.a
 libyac_a_SOURCES =
+
+nodist_include_HEADERS = yac_config.h
