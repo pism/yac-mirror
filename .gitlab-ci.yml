@@ -252,7 +252,6 @@ run_test_intel:
       - ./*/test-suite.log
     expire_in: 120min
 
-
 run_test_gcc_long_double_64:
   stage: tests
   needs:
@@ -277,6 +276,45 @@ run_test_gcc_long_double_64:
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --disable-mpi-checks
       --enable-python-bindings
+      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
+      MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
+      MPI_LAUNCH="mpirun --oversubscribe"
+# build YAC and unit tests without running tests
+    - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
+# run tests
+    - make check
+  artifacts:
+    when: always
+    paths:
+      - make.err
+      - ./*/test-suite.log
+    expire_in: 30min
+
+run_test_gcc_core_only:
+  stage: tests
+  needs:
+    - build_externals_gcc
+  extends:
+    - .init_build_gcc
+    - .check_warnings
+  script:
+    - export OMPI_MCA_btl_sm_use_knem=0
+    - export OMPI_MCA_btl_vader_single_copy_mechanism=none
+    - autoreconf -i
+    - >
+      ./configure
+      CC=mpicc FC=mpif90
+      CFLAGS="-O0 -g -Wall"
+      FCFLAGS="-O0 -g -cpp"
+      LDFLAGS=-lm
+      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
+      --with-external-mtime=yes
+      --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
+      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
+      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
+      --disable-mpi-checks
+      --enable-python-bindings
+      --enable-lib-core-only
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MPI_LAUNCH="mpirun --oversubscribe"
