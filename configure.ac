@@ -129,6 +129,12 @@ AC_ARG_ENABLE([lib-only],
   [enable_lib_only=no])
 AM_CONDITIONAL([ENABLE_LIB_ONLY], [test x"$enable_lib_only" = xyes])
 
+AC_ARG_ENABLE([lib-core-only],
+  [AS_HELP_STRING([--enable-lib-core-only],
+     [omit building model coupling interface (libyac_mci), examples, and utility programs @<:@default=no@:>@])], [],
+  [enable_lib_core_only=no])
+AM_CONDITIONAL([ENABLE_LIB_CORE_ONLY], [test x"$enable_lib_core_only" = xyes])
+
 dnl Variables for pkg-config file generation:
 AC_SUBST([YAC_PKGCONF_CLIBS], [''])
 AM_SUBST_NOTMAKE([YAC_PKGCONF_CLIBS])
@@ -393,42 +399,44 @@ dnl Checks for fyaml.
 
 ACX_LANG_PACKAGE_INIT([fyaml], [-I], [-L])
 
-yac_save_CFLAGS=$CFLAGS
-FYAML_CFLAGS=${FYAML_CFLAGS-$acx_c_fyaml_inc_search_args}
-CFLAGS="$FYAML_CFLAGS $CFLAGS"
-AC_CHECK_HEADER([libfyaml.h],
-  [ACX_LANG_LIB_SEARCH([FYAML_CLIBS],
-     [fy_node_mapping_lookup_scalar0_by_simple_key],
-     [ASX_PREPEND_LDFLAGS([$acx_c_fyaml_lib_search_args], [-lfyaml])],
-     [FYAML_CLIBS=$acx_cv_c_lib_func_fy_node_mapping_lookup_scalar0_by_simple_key
-      AS_IF([test -n "$FYAML_CLIBS"],
-        [YAC_PKGCONF_CLIBS="$FYAML_CLIBS $YAC_PKGCONF_CLIBS"])],
-     [AC_MSG_FAILURE([cannot link to libfyaml library])])],
-  [AC_MSG_FAILURE([libfyaml.h not found])], [//])
-CFLAGS=$yac_save_CFLAGS
+AS_VAR_IF([enable_lib_core_only], [no],
+  [yac_save_CFLAGS=$CFLAGS
+   FYAML_CFLAGS=${FYAML_CFLAGS-$acx_c_fyaml_inc_search_args}
+   CFLAGS="$FYAML_CFLAGS $CFLAGS"
+   AC_CHECK_HEADER([libfyaml.h],
+     [ACX_LANG_LIB_SEARCH([FYAML_CLIBS],
+       [fy_node_mapping_lookup_scalar0_by_simple_key],
+       [ASX_PREPEND_LDFLAGS([$acx_c_fyaml_lib_search_args], [-lfyaml])],
+       [FYAML_CLIBS=$acx_cv_c_lib_func_fy_node_mapping_lookup_scalar0_by_simple_key
+         AS_IF([test -n "$FYAML_CLIBS"],
+           [YAC_PKGCONF_CLIBS="$FYAML_CLIBS $YAC_PKGCONF_CLIBS"])],
+       [AC_MSG_FAILURE([cannot link to libfyaml library])])],
+     [AC_MSG_FAILURE([libfyaml.h not found])], [//])
+   CFLAGS=$yac_save_CFLAGS])
 
 dnl Checks for mtime library.
 
 ACX_LANG_PACKAGE_INIT([mtime], [-I], [-L])
 
-AS_VAR_IF([with_external_mtime], [yes],
-  [yac_save_CFLAGS=$CFLAGS
-   MTIME_CFLAGS=${MTIME_CFLAGS-$acx_c_mtime_inc_search_args}
-   CFLAGS="$MTIME_CFLAGS $CFLAGS"
-   AC_CHECK_HEADER([mtime_datetime.h],
-     [ACX_LANG_LIB_SEARCH([MTIME_CLIBS], [datetimeToString],
-        [ASX_PREPEND_LDFLAGS([$acx_c_mtime_lib_search_args], [-lmtime])],
-        [MTIME_CLIBS=$acx_cv_c_lib_func_datetimeToString
-         AS_IF([test -n "$MTIME_CLIBS"],
-           [YAC_PKGCONF_CLIBS="$MTIME_CLIBS $YAC_PKGCONF_CLIBS"])],
-        [AC_MSG_FAILURE([cannot link to mtime library])])],
-     [AC_MSG_FAILURE([mtime_datetime.h not found, enable usage of the dnl
+AS_VAR_IF([enable_lib_core_only], [no],
+  [AS_VAR_IF([with_external_mtime], [yes],
+    [yac_save_CFLAGS=$CFLAGS
+    MTIME_CFLAGS=${MTIME_CFLAGS-$acx_c_mtime_inc_search_args}
+    CFLAGS="$MTIME_CFLAGS $CFLAGS"
+    AC_CHECK_HEADER([mtime_datetime.h],
+      [ACX_LANG_LIB_SEARCH([MTIME_CLIBS], [datetimeToString],
+          [ASX_PREPEND_LDFLAGS([$acx_c_mtime_lib_search_args], [-lmtime])],
+          [MTIME_CLIBS=$acx_cv_c_lib_func_datetimeToString
+          AS_IF([test -n "$MTIME_CLIBS"],
+            [YAC_PKGCONF_CLIBS="$MTIME_CLIBS $YAC_PKGCONF_CLIBS"])],
+          [AC_MSG_FAILURE([cannot link to mtime library])])],
+      [AC_MSG_FAILURE([mtime_datetime.h not found, enable usage of the dnl
 bundled mtime library by re-configuring with the argument dnl
 --without-external-mtime])], [//])
-   CFLAGS=$yac_save_CFLAGS],
-  [MTIME_CFLAGS="-I$yac_abs_top_srcdir/mtime/include"
-   MTIME_CLIBS="$yac_abs_top_builddir/mtime/libyac_mtime.a"
-   YAC_PKGCONF_CLIBS="-lyac_mtime $YAC_PKGCONF_CLIBS"])
+    CFLAGS=$yac_save_CFLAGS],
+    [MTIME_CFLAGS="-I$yac_abs_top_srcdir/mtime/include"
+    MTIME_CLIBS="$yac_abs_top_builddir/mtime/libyac_mtime.a"
+    YAC_PKGCONF_CLIBS="-lyac_mtime $YAC_PKGCONF_CLIBS"])])
 AM_CONDITIONAL([EXTERNAL_MTIME], [test x"$with_external_mtime" = xyes])
 
 dnl Checks for LAPACK library functions LAPACKE_dgels/dgels.
@@ -617,6 +625,7 @@ AC_ARG_ENABLE([python-bindings],
   [AS_HELP_STRING([--enable-python-bindings],
      [enable Python bindings @<:@default=no@:>@])], [],
   [enable_python_bindings=no])
+AS_VAR_IF([enable_lib_core_only], [yes], [enable_python_bindings=no])
 AM_CONDITIONAL([ENABLE_PYTHON_BINDINGS],
   [test x"$enable_python_bindings" = xyes])
 yac_have_py_runtime_deps=$enable_python_bindings
@@ -712,8 +721,10 @@ AS_IF([test -n "$LDFLAGS"], [YAC_PKGCONF_CLIBS="$LDFLAGS $YAC_PKGCONF_CLIBS"])
 AS_IF([test -n "$LIBS"], [AS_VAR_APPEND([YAC_PKGCONF_CLIBS], [" $LIBS"])])
 
 AS_IF([test -n "$YAC_PKGCONF_CLIBS"],
-  [YAC_PKGCONF_CLIBS="-lyac $YAC_PKGCONF_CLIBS"],
-  [YAC_PKGCONF_CLIBS='-lyac'])
+  [YAC_PKGCONF_CLIBS="-lyac_core $YAC_PKGCONF_CLIBS"],
+  [YAC_PKGCONF_CLIBS='-lyac_core'])
+AS_VAR_IF([enable_lib_core_only],[no],
+  [YAC_PKGCONF_CLIBS="-lyac_mci $YAC_PKGCONF_CLIBS"])
 
 AC_CONFIG_FILES([
         examples/OASIS3_MCT_example/OASIS3_MCT_example.sh

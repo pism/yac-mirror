@@ -1,12 +1,14 @@
 check_LIBRARIES = libgridio.a
 
 if !ENABLE_LIB_ONLY
+if !ENABLE_LIB_CORE_ONLY
 
 noinst_LIBRARIES = libgridio.a
 if HAVE_NETCDF
 noinst_PROGRAMS = weights2vtk.x
 endif
 
+endif
 endif
 
 libgridio_a_SOURCES =           \

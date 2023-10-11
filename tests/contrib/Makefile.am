@@ -82,7 +82,6 @@ LDADD = \
         $(top_builddir)/tests/common/libtest.a \
         $(top_builddir)/src/core/libyac_core.a \
         $(LAPACK_CLIBS) \
-        $(MTIME_CLIBS) \
         $(FYAML_CLIBS) \
         $(NETCDF_CLIBS) \
         $(YAXT_CLIBS) \
