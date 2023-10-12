@@ -51,12 +51,12 @@ static void close_cube_csv_file   ( FILE * file );
 #define READ_LINE(format, ...) \
   YAC_ASSERT_F( \
     fscanf(file, format, __VA_ARGS__) == COUNT_ARGS(__VA_ARGS__), \
-    "ERROR(read_cube_csv_grid_information): " \
+    "ERROR(yac_read_cube_csv_grid_information): " \
     "failed while reading a line from file %s", filename)
 
-void read_cube_csv_grid_information(const char * filename, int * nbr_vertices,
-                                    int * nbr_cells, int ** cell_to_vertex,
-                                    double ** x_vertices, double ** y_vertices) {
+void yac_read_cube_csv_grid_information(const char * filename, int * nbr_vertices,
+                                        int * nbr_cells, int ** cell_to_vertex,
+                                        double ** x_vertices, double ** y_vertices) {
 
   // open file
 
@@ -93,7 +93,7 @@ void read_cube_csv_grid_information(const char * filename, int * nbr_vertices,
   close_cube_csv_file ( file );
 }
 
-struct basic_grid_data read_cube_csv_grid(char * filename) {
+struct basic_grid_data yac_read_cube_csv_grid(char * filename) {
 
   int nbr_vertices;
   int nbr_cells;
@@ -102,8 +102,8 @@ struct basic_grid_data read_cube_csv_grid(char * filename) {
   double * x_vertices;
   double * y_vertices;
 
-  read_cube_csv_grid_information(filename, &nbr_vertices, &nbr_cells,
-                                 &cell_to_vertex, &x_vertices, &y_vertices);
+  yac_read_cube_csv_grid_information(filename, &nbr_vertices, &nbr_cells,
+                                     &cell_to_vertex, &x_vertices, &y_vertices);
 
   int * num_vertices_per_cell =
     xmalloc(nbr_cells * sizeof(*num_vertices_per_cell));

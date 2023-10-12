@@ -36,7 +36,7 @@
 #include "grid.h"
 
 /** \example test_read_cube_csv.c
- * This contains examples for read_cube_csv_grid.
+ * This contains examples for yac_read_cube_csv_grid.
  */
 
 /**
@@ -44,7 +44,7 @@
  * @param[in] filename name of the cube sphere grid csv file
  * @returns %grid structure that contains the cube sphere grid
  */
-struct basic_grid_data read_cube_csv_grid(char * filename);
+struct basic_grid_data yac_read_cube_csv_grid(char * filename);
 
 /**
  * reads in an cube sphere grid csv file and return the grid information in
@@ -56,7 +56,7 @@ struct basic_grid_data read_cube_csv_grid(char * filename);
  * @param[out] x_vertices            longitudes of vertices
  * @param[out] y_vertices            latitudes of vertices
  */
-void read_cube_csv_grid_information(const char * filename, int * nbr_vertices,
-                                    int * nbr_cells, int ** cell_to_vertex,
-                                    double ** x_vertices, double ** y_vertices);
+void yac_read_cube_csv_grid_information(const char * filename, int * nbr_vertices,
+                                        int * nbr_cells, int ** cell_to_vertex,
+                                        double ** x_vertices, double ** y_vertices);
 
