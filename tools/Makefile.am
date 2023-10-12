@@ -16,7 +16,7 @@ AM_CFLAGS = \
 	$(YAXT_CFLAGS) \
 	$(NETCDF_CFLAGS)
 weights2vtk_x_LDADD = \
-	$(top_builddir)/contrib/libgridio.a \
+	$(top_builddir)/contrib/libyac_utils.a \
 	$(top_builddir)/src/mci/libyac_mci.a \
 	$(top_builddir)/src/core/libyac_core.a \
 	$(NETCDF_CLIBS) \

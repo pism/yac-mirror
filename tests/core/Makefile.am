@@ -151,17 +151,17 @@ LDADD = \
         $(YAXT_CLIBS) \
         $(MPI_CLIBS)
 
-test_dist_grid_pair_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+test_dist_grid_pair_parallel_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
 
 test_gcxgc_x_SOURCES = test_gcxgc.c test_cxc.c test_cxc.h
 
 test_gcxlatc_x_SOURCES = test_gcxlatc.c test_cxc.c test_cxc.h
 
-test_interp_grid_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+test_interp_grid_parallel_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
 
-test_interp_method_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+test_interp_method_parallel_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
 
-test_interp_weights_parallel_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+test_interp_weights_parallel_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
 
 test_latcxlatc_x_SOURCES = test_latcxlatc.c test_cxc.c test_cxc.h
 

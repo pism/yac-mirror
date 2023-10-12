@@ -1,14 +1,21 @@
-check_LIBRARIES = libgridio.a
+lib_LIBRARIES = libyac_utils.a
 
-if !ENABLE_LIB_ONLY
-if !ENABLE_LIB_CORE_ONLY
+include_HEADERS =               \
+        yac_utils.h             \
+        generate_cubed_sphere.h \
+        generate_reg2d.h        \
+        grid2vtk.h              \
+        read_cube_csv_grid.h    \
+        test_function.h         \
+        vtk_output.h            \
+        read_grid.h             \
+        read_fesom_grid.h       \
+        read_icon_grid.h        \
+        read_mpiom_grid.h       \
+        read_scrip_grid.h       \
+        read_woa_data.h
 
-noinst_LIBRARIES = libgridio.a
-
-endif
-endif
-
-libgridio_a_SOURCES =           \
+libyac_utils_a_SOURCES =        \
         generate_cubed_sphere.c \
         generate_cubed_sphere.h \
         generate_reg2d.c        \
@@ -23,7 +30,7 @@ libgridio_a_SOURCES =           \
         vtk_output.h
 
 if HAVE_NETCDF
-libgridio_a_SOURCES +=          \
+libyac_utils_a_SOURCES +=       \
         read_grid.c             \
         read_grid.h             \
         read_fesom_grid.c       \

@@ -63,7 +63,7 @@ FCLDADD = $(LDADD_COMMON) $(MPI_FCLIBS)
 AM_DEFAULT_SOURCE_EXT = .c
 EXTRA_DIST = toy_atm_ocn/toy_common.h
 
-OASIS3_MCT_example_OASIS3_MCT_example_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+OASIS3_MCT_example_OASIS3_MCT_example_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
 
 toy_dummy_dummy_atmosphere_x_LDADD = $(FCLDADD)
 toy_dummy_dummy_atmosphere_x_SOURCES = toy_dummy/dummy_atmosphere.f90
@@ -72,34 +72,34 @@ toy_dummy_dummy_io_x_SOURCES = toy_dummy/dummy_io.f90
 toy_dummy_dummy_ocean_x_LDADD = $(FCLDADD)
 toy_dummy_dummy_ocean_x_SOURCES = toy_dummy/dummy_ocean.f90
 
-toy_callback_toy_cube_callback_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-toy_callback_toy_icon_callback_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_callback_toy_cube_callback_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
+toy_callback_toy_icon_callback_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
 
-perf_toy_perf_toy_cube_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-perf_toy_perf_toy_icon_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+perf_toy_perf_toy_cube_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
+perf_toy_perf_toy_icon_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
 
-toy_coupling_toy_coupling_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_coupling_toy_coupling_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
 
-toy_atm_ocn_toy_icon_atm_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-toy_atm_ocn_toy_icon_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-toy_atm_ocn_toy_reg2d_atm_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-toy_atm_ocn_toy_reg2d_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-toy_atm_ocn_toy_mpiom_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-toy_atm_ocn_toy_woa_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_atm_ocn_toy_icon_atm_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
+toy_atm_ocn_toy_icon_ocn_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
+toy_atm_ocn_toy_reg2d_atm_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
+toy_atm_ocn_toy_reg2d_ocn_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
+toy_atm_ocn_toy_mpiom_ocn_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
+toy_atm_ocn_toy_woa_ocn_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
 
-toy_icon_runoff_toy_icon_runoff_atm_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
-toy_icon_runoff_toy_icon_runoff_ocn_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_icon_runoff_toy_icon_runoff_atm_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
+toy_icon_runoff_toy_icon_runoff_ocn_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
 
-toy_multi_toy_multi_cube_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_multi_toy_multi_cube_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
 toy_multi_toy_multi_cube_x_SOURCES = toy_multi/toy_multi_cube.c toy_multi/toy_multi_common.c toy_multi/toy_multi_common.h
-toy_multi_toy_multi_reg2d_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_multi_toy_multi_reg2d_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
 toy_multi_toy_multi_reg2d_x_SOURCES = toy_multi/toy_multi_reg2d.c toy_multi/toy_multi_common.c toy_multi/toy_multi_common.h
-toy_multi_toy_multi_unstruct_2_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_multi_toy_multi_unstruct_2_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
 toy_multi_toy_multi_unstruct_2_x_SOURCES = toy_multi/toy_multi_unstruct_2.c toy_multi/toy_multi_common.c toy_multi/toy_multi_common.h
-toy_multi_toy_multi_unstruct_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_multi_toy_multi_unstruct_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
 toy_multi_toy_multi_unstruct_x_SOURCES = toy_multi/toy_multi_unstruct.c toy_multi/toy_multi_common.c toy_multi/toy_multi_common.h
 
-interpolation_benchmark_toy_scrip_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+interpolation_benchmark_toy_scrip_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
 
 clean-local:
 	-rm -rf *.x.dSYM *.vtk *.0 *.i

@@ -46,7 +46,7 @@ AM_CFLAGS = \
         $(NETCDF_CFLAGS)
 
 LDADD = \
-        $(top_builddir)/contrib/libgridio.a \
+        $(top_builddir)/contrib/libyac_utils.a \
         $(top_builddir)/tests/common/libtest.a \
         $(top_builddir)/src/core/libyac_core.a \
         $(LAPACK_CLIBS) \
