@@ -841,40 +841,7 @@ AC_CONFIG_FILES([
         tools/Makefile
 ])
 
-AC_CONFIG_LINKS(m4_foreach_w([file],
-        couple_config_test.yaml
-        coupling_test.yaml
-        coupling_test2.yaml
-        coupling_test3_comp_a_comp_b.yaml
-        coupling_test3_comp_a_comp_c.yaml
-        coupling_test3_comp_a_intra.yaml
-        coupling_test3_comp_b_comp_c.yaml
-        coupling_test3_comp_b_intra.yaml
-        coupling_test3_comp_c_intra.yaml
-        coupling_test3_default.yaml
-        coupling_test4.yaml
-        coupling_test5.yaml
-        coupling_test6.json
-        coupling_test6_local.yaml
-        coupling_test9.yaml
-        cube_10x10.csv
-        instance_test_1_1.yaml
-        instance_test_1_10.yaml
-        instance_test_1_2.yaml
-        instance_test_1_3.yaml
-        instance_test_1_4.yaml
-        instance_test_1_5.yaml
-        instance_test_1_6.yaml
-        instance_test_1_7.yaml
-        instance_test_1_8.yaml
-        instance_test_1_9.yaml
-        test_def_datetime.yaml
-, [tests/file:input/file ]))
-
 AC_CONFIG_LINKS([
-        examples/GR30_lsm.nc:grids/GR30_lsm.nc
-        examples/icon_grid_R02B03_G.nc:grids/icon_grid_R02B03_G.nc
-        examples/icon_grid_R02B03_O.nc:grids/icon_grid_R02B03_O.nc
         python/yac.pyx:python/yac.pyx
 ])
 
