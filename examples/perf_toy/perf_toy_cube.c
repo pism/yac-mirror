@@ -250,9 +250,9 @@ int main (int argc, char *argv[]) {
   int info;
 
   for (unsigned i = 0; i < nbr_cells; ++i)
-    cell_out[i] = test_func(x_center[i], y_center[i]);
+    cell_out[i] = yac_test_func(x_center[i], y_center[i]);
   for (unsigned i = 0; i < nbr_vertices; ++i)
-    vertex_out[i] = test_func(x_vertices[i], y_vertices[i]);
+    vertex_out[i] = yac_test_func(x_vertices[i], y_vertices[i]);
 
   MPI_Barrier(MPI_COMM_WORLD);
 

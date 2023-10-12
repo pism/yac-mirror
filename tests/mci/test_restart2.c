@@ -136,7 +136,10 @@ static void def_grid(
     cell_point_id);
 
   double (*test_func[4])(double, double) =
-    {&test_ana_fcos, &test_vortex, &test_gulfstream, &test_harmonic};
+    {&yac_test_ana_fcos,
+     &yac_test_vortex,
+     &yac_test_gulfstream,
+     &yac_test_harmonic};
 
   *field_data_out = xmalloc(nbr_cells * sizeof(**field_data_out));
   for (int i = 0; i < nbr_cells; ++i)

@@ -402,7 +402,7 @@ int main(int argc, char** argv) {
       for (int i = 0; i < comp_grid_data[comp_idx].nbr_cells; ++i)
         out_field_data[comp_idx][i] =
           (comp_grid_data[comp_idx].cell_core_mask[i])?
-            (test_harmonic(
+            (yac_test_harmonic(
                comp_grid_data[comp_idx].x_cells[i],
                comp_grid_data[comp_idx].y_cells[i])):DUMMY_VALUE;
       in_field_data[comp_idx] =

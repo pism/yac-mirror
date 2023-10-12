@@ -292,7 +292,7 @@ int main (int argc, char *argv[]) {
 
     if ( cell_mask_own[i] ) {
       cell_in_runoff_data[i] = -10;
-      cell_out_runoff_data[i] = test_func(lon, lat);
+      cell_out_runoff_data[i] = yac_test_func(lon, lat);
     } else {
       cell_in_runoff_data[i]  = -99999;
       cell_out_runoff_data[i] = -99999;

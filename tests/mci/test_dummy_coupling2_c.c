@@ -317,7 +317,8 @@ static void generate_icon_grid(
   for (int i = 0; i < nbr_cells; ++i)
     out_config->data[i] =
       (cell_core_mask[i])?
-        (test_harmonic(x_cells[i]*YAC_RAD, y_cells[i]*YAC_RAD)):DUMMY_VALUE;
+        (yac_test_harmonic(x_cells[i]*YAC_RAD, y_cells[i]*YAC_RAD)):
+        DUMMY_VALUE;
   in_config->data = xmalloc(nbr_cells * sizeof(*(in_config->data)));
 
   in_config->data_size = nbr_cells;
@@ -403,7 +404,8 @@ static void generate_cube_grid(
   for (int i = 0; i < nbr_cells; ++i)
     out_config->data[i] =
       (cell_core_mask[i])?
-        (test_harmonic(x_cells[i]*YAC_RAD, y_cells[i]*YAC_RAD)):DUMMY_VALUE;
+        (yac_test_harmonic(x_cells[i]*YAC_RAD, y_cells[i]*YAC_RAD)):
+        DUMMY_VALUE;
   in_config->data = xmalloc(nbr_cells * sizeof(*(in_config->data)));
   out_config->data_size = nbr_cells;
   in_config->data_size = nbr_cells;

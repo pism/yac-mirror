@@ -145,19 +145,19 @@ struct {
   double (*p)(double lon, double lat);
   char const * name;
 } test_functions[] =
-  {{.p = test_func,
+  {{.p = yac_test_func,
     .name = "yac"},
-    {.p = test_ana_fcos,
+    {.p = yac_test_ana_fcos,
     .name = "fcos"},
-    {.p = test_ana_fcossin,
+    {.p = yac_test_ana_fcossin,
     .name = "fcossin"},
-    {.p = test_one,
+    {.p = yac_test_one,
     .name = "one"},
-    {.p = test_gulfstream,
+    {.p = yac_test_gulfstream,
     .name = "gulfstream"},
-    {.p = test_harmonic,
+    {.p = yac_test_harmonic,
     .name = "harmonic"},
-    {.p = test_vortex,
+    {.p = yac_test_vortex,
     .name = "vortex"}};
 enum{NUM_TEST_FUNCTIONS = sizeof(test_functions)/sizeof(test_functions[0])};
 

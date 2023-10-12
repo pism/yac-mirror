@@ -93,7 +93,7 @@ int main (void) {
     double point_scalars_double[12];
     for (size_t i = 0; i < num_points; ++i)
       point_scalars_double[i] =
-        test_func_deg(point_data_lon[i], point_data_lat[i]);
+        yac_test_func_deg(point_data_lon[i], point_data_lat[i]);
     vtk_write_point_scalars_uint(
       vtk_file, point_scalars_uint, num_points, "point_scalars_uint");
     vtk_write_point_scalars_int(
@@ -127,13 +127,13 @@ int main (void) {
       char * func_name;
       double (*func)(double, double);
     } test_funcs[] = {
-        {.func_name = "test_func", .func = test_func},
-        {.func_name = "test_ana_fcos", .func = test_ana_fcos},
-        {.func_name = "test_ana_fcossin", .func = test_ana_fcossin},
-        {.func_name = "test_one", .func = test_one},
-        {.func_name = "test_gulfstream", .func = test_gulfstream},
-        {.func_name = "test_harmonic", .func = test_harmonic},
-        {.func_name = "test_vortex", .func = test_vortex}
+        {.func_name = "yac_test_func", .func = yac_test_func},
+        {.func_name = "yac_test_ana_fcos", .func = yac_test_ana_fcos},
+        {.func_name = "yac_test_ana_fcossin", .func = yac_test_ana_fcossin},
+        {.func_name = "yac_test_one", .func = yac_test_one},
+        {.func_name = "yac_test_gulfstream", .func = yac_test_gulfstream},
+        {.func_name = "yac_test_harmonic", .func = yac_test_harmonic},
+        {.func_name = "yac_test_vortex", .func = yac_test_vortex}
       };
 
     // initialise and open vtk file

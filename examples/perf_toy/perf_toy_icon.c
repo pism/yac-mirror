@@ -278,10 +278,10 @@ int main (int argc, char *argv[]) {
 
     cell_to_vertex_offset += num_vertices_per_cell[i];
 
-    cell_out[i] = test_func(lon, lat);
+    cell_out[i] = yac_test_func(lon, lat);
   }
   for (int i = 0; i < num_vertices; ++i)
-    corner_out[i] = test_func(x_vertices[i], y_vertices[i]);
+    corner_out[i] = yac_test_func(x_vertices[i], y_vertices[i]);
 
   MPI_Barrier(MPI_COMM_WORLD);
 

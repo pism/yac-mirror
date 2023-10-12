@@ -301,7 +301,7 @@ int main (int argc, char *argv[]) {
     cell_in_conserv_data[i] = -10;
     cell_in_hcsbb_data[i] = -10;
 
-    cell_data_field[i] =  test_func(lon, lat);
+    cell_data_field[i] =  yac_test_func(lon, lat);
   }
   
   for ( int i = 0; i < num_cells; ++i ) {

@@ -233,7 +233,8 @@ int main (int argc, char *argv[]) {
 
       field_data[i][j] = xmalloc(nbr_cells * sizeof(*(field_data[i][j])));
       for (int k = 0; k < nbr_cells; ++k)
-        field_data[i][j][k] = test_func_deg(x_cells[k], y_cells[k]);
+        field_data[i][j][k] =
+          yac_test_func_deg(x_cells[k], y_cells[k]);
 
       num_fields++;
     }

@@ -49,18 +49,18 @@
 #include "grid.h"
 #include "geometry.h"
 
-double test_func(double lon, double lat) {
+double yac_test_func(double lon, double lat) {
 
   double tmp = sin(lon * 2.0);
   return tmp * cos(lat * 3.0);
 }
 
-double test_func_deg(double lon, double lat) {
+double yac_test_func_deg(double lon, double lat) {
 
-  return test_func(lon * YAC_RAD, lat * YAC_RAD);
+  return yac_test_func(lon * YAC_RAD, lat * YAC_RAD);
 }
 
-double test_ana_fcos(double lon, double lat) {
+double yac_test_ana_fcos(double lon, double lat) {
 
   double dp_length = 1.2 * M_PI;
   double coef = 2.0;
@@ -68,7 +68,7 @@ double test_ana_fcos(double lon, double lat) {
   return coefmult * (coef - cos(M_PI * acos(cos(lon)*cos(lat) )/dp_length));
 }
 
-double test_ana_fcossin(double lon, double lat) {
+double yac_test_ana_fcossin(double lon, double lat) {
 
   double dp_length = 1.0 * M_PI;
   double coef = 21.0;
@@ -77,11 +77,11 @@ double test_ana_fcossin(double lon, double lat) {
                             sin(M_PI*(asin(sin(lon)*sin(lat))/dp_length)));
 }
 
-double test_one(double lon, double lat) {
+double yac_test_one(double lon, double lat) {
   return 1.0;
 }
 
-double test_gulfstream(double lon, double lat) {
+double yac_test_gulfstream(double lon, double lat) {
 
   // Analytical Gulf Stream
   double gf_coef = 1.0; // Coefficient for Gulf Stream term (0.0 = no Gulf Stream)
@@ -107,16 +107,16 @@ double test_gulfstream(double lon, double lat) {
   double dc = 1.3 * gf_coef;
   if (dr > dr0) dc = 0.0;
   if (dr > dr1) dc = dc * cos(M_PI*0.5*(dr-dr1)/(dr0-dr1));
-  return test_ana_fcos(lon, lat) +
+  return yac_test_ana_fcos(lon, lat) +
          (MAX(1000.0 * sin(0.4 * (0.5*dr+dth) +
           0.007*cos(50.0*dth) + 0.37*M_PI),999.0) - 999.0) * dc;
 }
 
-double test_harmonic(double lon, double lat) {
+double yac_test_harmonic(double lon, double lat) {
   return 2.0 + pow(sin(2.0 * lat), 16.0)  * cos(16.0 * lon);
 }
 
-double test_vortex(double lon, double lat) {
+double yac_test_vortex(double lon, double lat) {
   double dLon0 = 5.5;
   double dLat0 = 0.2;
   double dR0   = 3.0;

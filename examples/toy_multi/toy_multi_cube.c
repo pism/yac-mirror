@@ -151,10 +151,10 @@ int main (int argc, char *argv[]) {
     xmalloc(nbr_vertices * sizeof(*corner_point_data));
 
   for (unsigned i = 0; i < nbr_cells; ++i)
-    cell_point_data[i] = test_func(x_cells[i], y_cells[i]);
+    cell_point_data[i] = yac_test_func(x_cells[i], y_cells[i]);
 
   for (unsigned i = 0; i < nbr_vertices; ++i)
-    corner_point_data[i] = test_func(x_vertices[i], y_vertices[i]);
+    corner_point_data[i] = yac_test_func(x_vertices[i], y_vertices[i]);
 
   MPI_Barrier(MPI_COMM_WORLD);
   if (rank == 0)
