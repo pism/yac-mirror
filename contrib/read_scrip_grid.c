@@ -50,7 +50,7 @@ static void remove_duplicated_vertices(
   double ** vertex_lon, double ** vertex_lat,
   size_t * nbr_vertices, int * old_to_new_id);
 
-void read_scrip_basic_grid_information(
+static void yac_read_scrip_basic_grid_information(
   const char * filename, const char * grid_name,
   size_t cell_mask_size, int * cell_mask,
   size_t * num_vertices_, size_t * num_cells_, int ** num_vertices_per_cell_,
@@ -98,7 +98,7 @@ void read_scrip_basic_grid_information(
 
   YAC_ASSERT(
     num_cells == cell_mask_size,
-    "ERROR(read_scrip_basic_grid_information): "
+    "ERROR(yac_read_scrip_basic_grid_information): "
     "cell mask size is inconsistent with number of grid cells")
 
   // get variable ids
@@ -183,7 +183,7 @@ void read_scrip_basic_grid_information(
   *cell_to_vertex_ = cell_to_vertex;
 }
 
-void read_scrip_mask_information(
+static void yac_read_scrip_mask_information(
   const char * filename, const char * grid_name, size_t * num_cells_,
   int ** cell_mask) {
 
@@ -228,7 +228,7 @@ void read_scrip_mask_information(
   *num_cells_ = num_cells;
 }
 
-void read_scrip_grid_information(
+void yac_read_scrip_grid_information(
   char const * grid_filename, char const * mask_filename,
   char const * grid_name, int valid_mask_value,
   size_t * num_vertices, size_t * num_cells, int ** num_vertices_per_cell,
@@ -238,13 +238,13 @@ void read_scrip_grid_information(
 
   size_t cell_mask_size;
   int * cell_mask;
-  read_scrip_mask_information(
+  yac_read_scrip_mask_information(
     mask_filename, grid_name, &cell_mask_size, &cell_mask);
 
   for (size_t i = 0; i < cell_mask_size; ++i)
     cell_mask[i] = cell_mask[i] == valid_mask_value;
 
-  read_scrip_basic_grid_information(
+  yac_read_scrip_basic_grid_information(
     grid_filename, grid_name, cell_mask_size, cell_mask,
     num_vertices, num_cells, num_vertices_per_cell, cell_to_vertex,
     x_vertices, y_vertices, x_cells, y_cells);
@@ -260,15 +260,17 @@ void read_scrip_grid_information(
 
   YAC_ASSERT(
     *num_vertices <= INT_MAX,
-    "ERROR(read_scrip_grid_information): too man vertices in grid")
+    "ERROR(yac_read_scrip_grid_information): "
+    "too man vertices in grid")
   YAC_ASSERT(
     *num_cells <= INT_MAX,
-    "ERROR(read_scrip_grid_information): too man cells in grid")
+    "ERROR(yac_read_scrip_grid_information): "
+    "too man cells in grid")
 
   *cell_core_mask = cell_mask;
 }
 
-struct basic_grid_data read_scrip_grid(
+struct basic_grid_data yac_read_scrip_grid(
   char const * grid_filename, char const * mask_filename,
   char const * grid_name, int valid_mask_value) {
 
@@ -283,7 +285,7 @@ struct basic_grid_data read_scrip_grid(
   int * cell_to_vertex;
   int * cell_core_mask;
 
-  read_scrip_grid_information(
+  yac_read_scrip_grid_information(
     grid_filename, mask_filename, grid_name, valid_mask_value,
     &num_vertices, &num_cells, &num_vertices_per_cell,
     &x_vertices, &y_vertices, &x_cells, &y_cells,

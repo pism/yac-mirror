@@ -82,7 +82,8 @@ int main(void) {
   if (!yac_file_exists(mask_filename)) return EXIT_FAILURE;
 
   struct basic_grid_data scrip_grid =
-    read_scrip_grid(grid_filename, mask_filename, gridname, valid_mask_value);
+    yac_read_scrip_grid(
+      grid_filename, mask_filename, gridname, valid_mask_value);
 
 // #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE

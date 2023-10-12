@@ -36,7 +36,7 @@
 #include "grid.h"
 
 /** \example test_read_scrip.c
- * This contains examples for read_scrip_grid.
+ * This contains examples for yac_read_scrip_grid.
  */
 
 /**
@@ -47,7 +47,7 @@
  * @param[in] valid_mask_value value that marks cells as valid
  * @returns %basic_grid_data structure that contains the grid
  */
-struct basic_grid_data read_scrip_grid(
+struct basic_grid_data yac_read_scrip_grid(
   char const * grid_filename, char const * mask_filename,
   char const * grid_name, int valid_mask_value);
 
@@ -67,7 +67,7 @@ struct basic_grid_data read_scrip_grid(
  * @param[out] cell_to_vertex        vertices indices per cell
  * @param[out] cell_core_mask        cell core mask
  */
-void read_scrip_grid_information(
+void yac_read_scrip_grid_information(
   char const * grid_filename, char const * mask_filename,
   char const * grid_name, int valid_mask_value,
   size_t * num_vertices, size_t * num_cells, int ** num_vertices_per_cell,

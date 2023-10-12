@@ -273,7 +273,7 @@ int main (int argc, char *argv[]) {
   double * y_cell;
   int * cell_to_vertex;
   int * cell_core_mask;
-  read_scrip_grid_information(
+  yac_read_scrip_grid_information(
     grid_filename, mask_filename, comp_name, valid_mask_value,
     &num_vertices, &num_cells, &num_vertices_per_cell,
     &x_vertices, &y_vertices, &x_cell, &y_cell, &cell_to_vertex,
