@@ -317,12 +317,12 @@ static void generate_cube_grid(int comm_rank, int comm_size) {
   int * global_cell_id;
   int * global_corner_id;
 
-  generate_part_cube_grid_information(n, &nbr_vertices, &nbr_cells,
-                                      &num_vertices_per_cell, &cell_to_vertex,
-                                      &x_vertices, &y_vertices, &x_cells,
-                                      &y_cells, &global_cell_id,
-                                      &cell_core_mask, &global_corner_id,
-                                      &corner_core_mask, comm_rank, comm_size);
+  yac_generate_part_cube_grid_information(n, &nbr_vertices, &nbr_cells,
+                                          &num_vertices_per_cell, &cell_to_vertex,
+                                          &x_vertices, &y_vertices, &x_cells,
+                                          &y_cells, &global_cell_id,
+                                          &cell_core_mask, &global_corner_id,
+                                          &corner_core_mask, comm_rank, comm_size);
 
   int grid_id;
   yac_cdef_grid_unstruct(

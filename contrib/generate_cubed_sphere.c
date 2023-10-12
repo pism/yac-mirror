@@ -44,7 +44,7 @@
 
 // This routine is based on Mathlab code provided by Mike Hobson and written by
 // Mike Rezny (both from MetOffice)
-void generate_cubed_sphere_grid_information(
+void yac_generate_cubed_sphere_grid_information(
   unsigned n, unsigned * num_cells, unsigned * num_vertices,
   double ** x_vertices, double ** y_vertices, double ** z_vertices,
   unsigned ** cell_to_vertex, unsigned ** face_id) {
@@ -481,14 +481,14 @@ void generate_cubed_sphere_grid_information(
   free(F);
 }
 
-struct basic_grid_data generate_cubed_sphere_grid(unsigned n) {
+struct basic_grid_data yac_generate_cubed_sphere_grid(unsigned n) {
 
   unsigned num_cells, num_vertices;
   double * x_vertices, * y_vertices, * z_vertices;
   unsigned * cell_to_vertex;
   unsigned * face_id;
 
-  generate_cubed_sphere_grid_information(
+  yac_generate_cubed_sphere_grid_information(
     n, &num_cells, &num_vertices, &x_vertices, &y_vertices, &z_vertices,
     &cell_to_vertex, &face_id);
 
@@ -581,7 +581,7 @@ static void decompose_domain(unsigned n, int size, int * cell_owner) {
   }
 }
 
-void generate_part_cube_grid_information(
+void yac_generate_part_cube_grid_information(
   unsigned n, unsigned * nbr_vertices, unsigned * nbr_cells,
   unsigned ** num_vertices_per_cell, unsigned ** cell_to_vertex,
   double ** x_vertices, double ** y_vertices, double ** x_cells,
@@ -592,10 +592,10 @@ void generate_part_cube_grid_information(
   unsigned * dummy;
 
   // generate global grid
-  generate_cubed_sphere_grid_information(n, nbr_cells, nbr_vertices,
-                                         &x_vertices_3d, &y_vertices_3d,
-                                         &z_vertices_3d, cell_to_vertex,
-                                         &dummy);
+  yac_generate_cubed_sphere_grid_information(n, nbr_cells, nbr_vertices,
+                                             &x_vertices_3d, &y_vertices_3d,
+                                             &z_vertices_3d, cell_to_vertex,
+                                             &dummy);
   *num_vertices_per_cell = xmalloc(*nbr_cells * sizeof(**num_vertices_per_cell));
   for (unsigned i = 0; i < *nbr_cells; ++i) (*num_vertices_per_cell)[i] = 4;
   free(dummy);

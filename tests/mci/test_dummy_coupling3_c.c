@@ -805,7 +805,7 @@ static struct grid_data generate_cube_grid_data(MPI_Comm comm) {
 
   unsigned n = 50;
 
-  generate_part_cube_grid_information(
+  yac_generate_part_cube_grid_information(
     n, (unsigned*)&grid_data.nbr_vertices, (unsigned*)&grid_data.nbr_cells,
     (unsigned**)&grid_data.num_vertices_per_cell,
     (unsigned**)&grid_data.cell_to_vertex,

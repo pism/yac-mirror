@@ -52,7 +52,7 @@ int main(void) {
   {
     unsigned n = 20;
 
-    struct basic_grid_data cube_grid = generate_cubed_sphere_grid(n);
+    struct basic_grid_data cube_grid = yac_generate_cubed_sphere_grid(n);
 
     if (cube_grid.num_cells != n * n * 6)
       PUT_ERR("ERROR: wrong number of cells\n");
@@ -91,7 +91,7 @@ int main(void) {
         int * global_corner_id;
         int * corner_core_mask;
 
-        generate_part_cube_grid_information(
+        yac_generate_part_cube_grid_information(
           n, &nbr_vertices, &nbr_cells, &num_vertices_per_cell, &cell_to_vertex,
           &x_vertices, &y_vertices, &x_cells, &y_cells,
           &global_cell_id, &cell_core_mask, &global_corner_id, &corner_core_mask,

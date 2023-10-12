@@ -580,7 +580,7 @@ SUBROUTINE generate_cube_grid(comm_rank, comm_size)
   INTEGER, POINTER :: global_cell_id(:)
   INTEGER, POINTER :: global_corner_id(:)
 
-  CALL fgenerate_part_cube_grid_information(                           &
+  CALL yac_generate_part_cube_grid_information(                        &
     n, nbr_vertices, nbr_cells, num_vertices_per_cell, cell_to_vertex, &
     x_vertices, y_vertices, x_cells, y_cells, global_cell_id,          &
     cell_core_mask, global_corner_id, corner_core_mask,                &
@@ -627,21 +627,21 @@ CONTAINS
       2.0 + ((sin(2.0 * lat * YAC_RAD))**16.0  * cos(16.0 * lon * YAC_RAD))
   END FUNCTION test_harmonic
 
-  SUBROUTINE fgenerate_part_cube_grid_information ( n,                     &
-                                                    nbr_vertices,          &
-                                                    nbr_cells,             &
-                                                    num_vertices_per_cell, &
-                                                    cell_to_vertex,        &
-                                                    x_vertices,            &
-                                                    y_vertices,            &
-                                                    x_cells,               &
-                                                    y_cells,               &
-                                                    global_cell_ids,       &
-                                                    cell_core_mask,        &
-                                                    global_corner_ids,     &
-                                                    corner_core_mask,      &
-                                                    comm_rank,             &
-                                                    comm_size )
+  SUBROUTINE yac_generate_part_cube_grid_information ( n,                     &
+                                                       nbr_vertices,          &
+                                                       nbr_cells,             &
+                                                       num_vertices_per_cell, &
+                                                       cell_to_vertex,        &
+                                                       x_vertices,            &
+                                                       y_vertices,            &
+                                                       x_cells,               &
+                                                       y_cells,               &
+                                                       global_cell_ids,       &
+                                                       cell_core_mask,        &
+                                                       global_corner_ids,     &
+                                                       corner_core_mask,      &
+                                                       comm_rank,             &
+                                                       comm_size )
 
     USE iso_c_binding, ONLY: c_int, c_ptr, c_f_pointer
 
@@ -649,20 +649,20 @@ CONTAINS
 
     INTERFACE
 
-      SUBROUTINE generate_part_cube_grid_information ( n,                      &
-                                                       nbr_vertices,           &
-                                                       nbr_cells,              &
-                                                       num_vertices_per_cell,  &
-                                                       cell_to_vertex,         &
-                                                       x_vertices, y_vertices, &
-                                                       x_cells, y_cells,       &
-                                                       global_cell_ids,        &
-                                                       cell_core_mask,         &
-                                                       global_corner_ids,      &
-                                                       corner_core_mask,       &
-                                                       comm_rank,              &
-                                                       comm_size )             &
-        BIND ( c, name='generate_part_cube_grid_information' )
+      SUBROUTINE yac_generate_part_cube_grid_information_c ( n,                      &
+                                                             nbr_vertices,           &
+                                                             nbr_cells,              &
+                                                             num_vertices_per_cell,  &
+                                                             cell_to_vertex,         &
+                                                             x_vertices, y_vertices, &
+                                                             x_cells, y_cells,       &
+                                                             global_cell_ids,        &
+                                                             cell_core_mask,         &
+                                                             global_corner_ids,      &
+                                                             corner_core_mask,       &
+                                                             comm_rank,              &
+                                                             comm_size )             &
+        BIND ( c, name='yac_generate_part_cube_grid_information' )
 
         USE, INTRINSIC :: iso_c_binding, only : c_int, c_ptr
 
@@ -682,7 +682,7 @@ CONTAINS
         INTEGER ( kind=c_int ), VALUE :: comm_rank
         INTEGER ( kind=c_int ), VALUE :: comm_size
 
-      END SUBROUTINE generate_part_cube_grid_information
+      END SUBROUTINE yac_generate_part_cube_grid_information_c
 
     END INTERFACE
 
@@ -713,19 +713,19 @@ CONTAINS
     TYPE(c_ptr) :: global_corner_ids_
     TYPE(c_ptr) :: corner_core_mask_
 
-    CALL generate_part_cube_grid_information ( n,                        &
-                                               nbr_vertices,             &
-                                               nbr_cells,                &
-                                               num_vertices_per_cell_,   &
-                                               cell_to_vertex_,          &
-                                               x_vertices_, y_vertices_, &
-                                               x_cells_, y_cells_,       &
-                                               global_cell_ids_,         &
-                                               cell_core_mask_,          &
-                                               global_corner_ids_,       &
-                                               corner_core_mask_,        &
-                                               comm_rank,                &
-                                               comm_size )
+    CALL yac_generate_part_cube_grid_information_c ( n,                        &
+                                                     nbr_vertices,             &
+                                                     nbr_cells,                &
+                                                     num_vertices_per_cell_,   &
+                                                     cell_to_vertex_,          &
+                                                     x_vertices_, y_vertices_, &
+                                                     x_cells_, y_cells_,       &
+                                                     global_cell_ids_,         &
+                                                     cell_core_mask_,          &
+                                                     global_corner_ids_,       &
+                                                     corner_core_mask_,        &
+                                                     comm_rank,                &
+                                                     comm_size )
 
     CALL C_F_POINTER(num_vertices_per_cell_, num_vertices_per_cell, (/nbr_cells/))
     CALL C_F_POINTER(cell_to_vertex_, cell_to_vertex, (/SUM(num_vertices_per_cell)/))
@@ -740,6 +740,6 @@ CONTAINS
 
     cell_to_vertex = cell_to_vertex + 1
 
-  END SUBROUTINE fgenerate_part_cube_grid_information
+  END SUBROUTINE yac_generate_part_cube_grid_information
 
 END SUBROUTINE generate_cube_grid

@@ -799,7 +799,7 @@ static struct basic_grid_data create_grid(struct grid_config grid_config) {
   switch(grid_config.type) {
     default:
     case CUBE:
-      return generate_cubed_sphere_grid(grid_config.config.cube.n);
+      return yac_generate_cubed_sphere_grid(grid_config.config.cube.n);
     case CURVE:
       YAC_ASSERT_F(
         yac_file_exists(grid_config.config.curve.filename),

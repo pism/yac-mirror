@@ -119,7 +119,7 @@ int main (void) {
     unsigned * vertices_of_cell;
     unsigned * face_id;
 
-    generate_cubed_sphere_grid_information(
+    yac_generate_cubed_sphere_grid_information(
       n, &num_cells, &num_vertices, &x_vertices, &y_vertices, &z_vertices,
       &vertices_of_cell, &face_id);
 
