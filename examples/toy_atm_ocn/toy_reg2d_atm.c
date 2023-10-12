@@ -607,31 +607,44 @@ int main (int argc, char *argv[]) {
 
     sprintf(vtk_filename, "toy-reg2d-atmosphere_out_%d_%d.vtk", rank, step);
 
-    VTK_FILE *vtk_file = vtk_open(vtk_filename, "toy-reg2d-atmosphere_out");
+    YAC_VTK_FILE *vtk_file =
+      yac_vtk_open(vtk_filename, "toy-reg2d-atmosphere_out");
 
-    vtk_write_point_data(vtk_file, point_data, nbr_points[0]*nbr_points[1]);
+    yac_vtk_write_point_data(
+      vtk_file, point_data, nbr_points[0]*nbr_points[1]);
 
-    vtk_write_cell_data(vtk_file, cell_corners, num_points_per_cell, num_cells);
+    yac_vtk_write_cell_data(
+      vtk_file, cell_corners, num_points_per_cell, num_cells);
 
-    vtk_write_point_scalars_int(vtk_file, corner_core_mask,
-                                nbr_points[0]*nbr_points[1], "corner_core_mask");
-    vtk_write_point_scalars_int(vtk_file, local_global_corner_id,
-                                nbr_points[0]*nbr_points[1], "global_corner_id");
-    vtk_write_cell_scalars_int(vtk_file, cell_core_mask, num_cells,
-                               "cell_core_mask");
-    vtk_write_cell_scalars_int(vtk_file, local_global_cell_id, num_cells,
-                               "global_cell_id");
+    yac_vtk_write_point_scalars_int(
+      vtk_file, corner_core_mask, nbr_points[0]*nbr_points[1],
+      "corner_core_mask");
+    yac_vtk_write_point_scalars_int(
+      vtk_file, local_global_corner_id, nbr_points[0]*nbr_points[1],
+      "global_corner_id");
+    yac_vtk_write_cell_scalars_int(
+      vtk_file, cell_core_mask, num_cells, "cell_core_mask");
+    yac_vtk_write_cell_scalars_int(
+      vtk_file, local_global_cell_id, num_cells, "global_cell_id");
 
-    vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_data, num_cells, "cell_in_conserv");
-    vtk_write_cell_scalars_double(vtk_file, cell_in_hcsbb_data, num_cells, "cell_in_hcsbb");
-    vtk_write_cell_scalars_double(vtk_file, cell_out_conserv_data, num_cells, "cell_out_conserv");
-    vtk_write_cell_scalars_double(vtk_file, cell_out_hcsbb_data, num_cells, "cell_out_hcsbb");
-    vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_err_abs, num_cells, "cell_in_conserv_err_abs");
-    vtk_write_cell_scalars_double(vtk_file, cell_in_hcsbb_err_abs, num_cells, "cell_in_hcsbb_err_abs");
-    vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_err_rel, num_cells, "cell_in_conserv_err_rel");
-    vtk_write_cell_scalars_double(vtk_file, cell_in_hcsbb_err_rel, num_cells, "cell_in_hcsbb_err_rel");
+    yac_vtk_write_cell_scalars_double(
+      vtk_file, cell_in_conserv_data, num_cells, "cell_in_conserv");
+    yac_vtk_write_cell_scalars_double(
+      vtk_file, cell_in_hcsbb_data, num_cells, "cell_in_hcsbb");
+    yac_vtk_write_cell_scalars_double(
+      vtk_file, cell_out_conserv_data, num_cells, "cell_out_conserv");
+    yac_vtk_write_cell_scalars_double(
+      vtk_file, cell_out_hcsbb_data, num_cells, "cell_out_hcsbb");
+    yac_vtk_write_cell_scalars_double(
+      vtk_file, cell_in_conserv_err_abs, num_cells, "cell_in_conserv_err_abs");
+    yac_vtk_write_cell_scalars_double(
+      vtk_file, cell_in_hcsbb_err_abs, num_cells, "cell_in_hcsbb_err_abs");
+    yac_vtk_write_cell_scalars_double(
+      vtk_file, cell_in_conserv_err_rel, num_cells, "cell_in_conserv_err_rel");
+    yac_vtk_write_cell_scalars_double(
+      vtk_file, cell_in_hcsbb_err_rel, num_cells, "cell_in_hcsbb_err_rel");
 
-    vtk_close(vtk_file);
+    yac_vtk_close(vtk_file);
 
     for ( unsigned i = 0; i < num_cells; ++i ) {
       cell_out_conserv_data[i] = cell_in_conserv_data[i];

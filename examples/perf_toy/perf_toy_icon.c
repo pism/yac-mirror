@@ -319,25 +319,29 @@ int main (int argc, char *argv[]) {
    LLtoXYZ(x_vertices[i], y_vertices[i], point_data[i]);
   }
 
-  VTK_FILE *vtk_file = vtk_open(vtk_filename, "unstruct_out");
-  vtk_write_point_data(vtk_file, (double *)point_data, num_vertices);
-  vtk_write_cell_data(vtk_file, (unsigned *)cell_to_vertex,
+  YAC_VTK_FILE *vtk_file = yac_vtk_open(vtk_filename, "unstruct_out");
+  yac_vtk_write_point_data(vtk_file, (double *)point_data, num_vertices);
+  yac_vtk_write_cell_data(vtk_file, (unsigned *)cell_to_vertex,
                       (unsigned*)num_vertices_per_cell, num_cells);
-  vtk_write_point_scalars_int(
+  yac_vtk_write_point_scalars_int(
     vtk_file, corner_core_mask, num_vertices, "corner_core_mask");
-  vtk_write_point_scalars_int(
+  yac_vtk_write_point_scalars_int(
     vtk_file, global_corner_id, num_vertices, "global_corner_id");
-  vtk_write_cell_scalars_int(
+  yac_vtk_write_cell_scalars_int(
     vtk_file, cell_core_mask, num_cells, "cell_core_mask");
-  vtk_write_cell_scalars_int(
+  yac_vtk_write_cell_scalars_int(
     vtk_file, global_cell_id, num_cells, "global_cell_id");
 
-  vtk_write_cell_scalars_double(vtk_file, conserv_in, num_cells, "conserv_in");
-  vtk_write_cell_scalars_double(vtk_file, cell_out, num_cells, "cell_out");
-  vtk_write_point_scalars_double(vtk_file, avg_in, num_vertices, "avg_in");
-  vtk_write_point_scalars_double(vtk_file, corner_out, num_vertices, "corner_out");
+  yac_vtk_write_cell_scalars_double(
+    vtk_file, conserv_in, num_cells, "conserv_in");
+  yac_vtk_write_cell_scalars_double(
+    vtk_file, cell_out, num_cells, "cell_out");
+  yac_vtk_write_point_scalars_double(
+    vtk_file, avg_in, num_vertices, "avg_in");
+  yac_vtk_write_point_scalars_double(
+    vtk_file, corner_out, num_vertices, "corner_out");
 
-  vtk_close(vtk_file);
+  yac_vtk_close(vtk_file);
 
 #endif // VTK_OUTPUT
 

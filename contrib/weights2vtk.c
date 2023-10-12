@@ -597,15 +597,20 @@ static void write_data_to_file(char const * filename,
   // generate the actual vtk file
   //------------------------------------
 
-  VTK_FILE * file = vtk_open(filename, "grid data");
-  vtk_write_point_data(file, &(points[0][0]), total_num_points);
-  vtk_write_cell_data(file, polygon_data, num_points_per_polygon, total_num_polygons);
-  vtk_write_cell_scalars_int(file, cell_ids, total_num_polygons, "cell_ids");
-  vtk_write_cell_scalars_uint(file, polygon_type, total_num_polygons, "polygon_type");
+  YAC_VTK_FILE * file = yac_vtk_open(filename, "grid data");
+  yac_vtk_write_point_data(file, &(points[0][0]), total_num_points);
+  yac_vtk_write_cell_data(
+    file, polygon_data, num_points_per_polygon, total_num_polygons);
+  yac_vtk_write_cell_scalars_int(
+    file, cell_ids, total_num_polygons, "cell_ids");
+  yac_vtk_write_cell_scalars_uint(
+    file, polygon_type, total_num_polygons, "polygon_type");
   if (num_links > 0)
-    vtk_write_cell_scalars_double(file, weights, total_num_polygons, "weights");
-  vtk_write_point_scalars_int(file, vertex_ids, total_num_points, "vertex_ids");
-  vtk_close(file);
+    yac_vtk_write_cell_scalars_double(
+      file, weights, total_num_polygons, "weights");
+  yac_vtk_write_point_scalars_int(
+    file, vertex_ids, total_num_points, "vertex_ids");
+  yac_vtk_close(file);
 
   //------------------------------------
   // some final cleanup

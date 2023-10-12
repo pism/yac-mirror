@@ -48,25 +48,25 @@
   * To create a vtk file you have to execute the following
   * steps in the specified order:
   *
-  * -# generate a vtk file (\ref vtk_open)
+  * -# generate a vtk file (\ref yac_vtk_open)
   * -# define the grid
-  *   -# write the point data (\ref vtk_write_point_data)
-  *   -# write the cell data (\ref vtk_write_cell_data)
+  *   -# write the point data (\ref yac_vtk_write_point_data)
+  *   -# write the cell data (\ref yac_vtk_write_cell_data)
   * -# provide the field data (these routines can be called in any order)
   *   -# field cell data
-  *     -# \ref vtk_write_cell_scalars_uint
-  *     -# \ref vtk_write_cell_scalars_int
-  *     -# \ref vtk_write_cell_scalars_float
-  *     -# \ref vtk_write_cell_scalars_double
+  *     -# \ref yac_vtk_write_cell_scalars_uint
+  *     -# \ref yac_vtk_write_cell_scalars_int
+  *     -# \ref yac_vtk_write_cell_scalars_float
+  *     -# \ref yac_vtk_write_cell_scalars_double
   *   -# field point data
-  *     -# \ref vtk_write_point_scalars_uint
-  *     -# \ref vtk_write_point_scalars_int
-  *     -# \ref vtk_write_point_scalars_float
-  *     -# \ref vtk_write_point_scalars_double
-  * -# close the vtk file (\ref vtk_close)
+  *     -# \ref yac_vtk_write_point_scalars_uint
+  *     -# \ref yac_vtk_write_point_scalars_int
+  *     -# \ref yac_vtk_write_point_scalars_float
+  *     -# \ref yac_vtk_write_point_scalars_double
+  * -# close the vtk file (\ref yac_vtk_close)
  **/
 
-typedef struct VTK_FILE_ VTK_FILE;
+typedef struct YAC_VTK_FILE_ YAC_VTK_FILE;
 
 /**
  * initialises a vtk file
@@ -74,7 +74,7 @@ typedef struct VTK_FILE_ VTK_FILE;
  * @param[in] title title for the data inside the file
  * @return handle the the vtk file
  */
-VTK_FILE * vtk_open(const char * filename, const char * title);
+YAC_VTK_FILE * yac_vtk_open(const char * filename, const char * title);
 
 /**
  * writes the 3d coordinates of all points into the vtk file
@@ -85,7 +85,8 @@ VTK_FILE * vtk_open(const char * filename, const char * title);
  * \remark the array associated to point_data should have the size 3 * num_points
  * \remark points[i*3+0], points[i*3+1] and points[i*3+2] should contain the x, y and z coordinate of the i'th point
  */
-void vtk_write_point_data(VTK_FILE * vtk_file, double * point_data, unsigned num_points);
+void yac_vtk_write_point_data(
+  YAC_VTK_FILE * vtk_file, double * point_data, unsigned num_points);
 
 /**
  * writes the cell data (which cell consists of which points) to the vtk file
@@ -94,12 +95,14 @@ void vtk_write_point_data(VTK_FILE * vtk_file, double * point_data, unsigned num
  * @param[in] num_points_per_cell contains contains for each cell the number of corners it is made up of
  * @param[in] num_cells number of cells
  *
- * \remark the indices in cell_corners refere to the index in points array passed to \ref vtk_write_point_data
+ * \remark the indices in cell_corners refere to the index in points array passed to
+ *         \ref yac_vtk_write_point_data
  * \remark the size of num_points_per_cell should be num_cells
  * \remark the size of cell_corners is the sum of all num_points_per_cell[i] for 0<=i<num_cells
  */
-void vtk_write_cell_data(VTK_FILE * vtk_file, unsigned * cell_corners,
-                         unsigned * num_points_per_cell, unsigned num_cells);
+void yac_vtk_write_cell_data(
+  YAC_VTK_FILE * vtk_file, unsigned * cell_corners,
+  unsigned * num_points_per_cell, unsigned num_cells);
 
 /**
  * writes an array of unsigned integer scalar cell data values for each cell to a vtk file
@@ -108,11 +111,13 @@ void vtk_write_cell_data(VTK_FILE * vtk_file, unsigned * cell_corners,
  * @param[in] num_cells number of cells
  * @param[in] name name of the written field
  *
- * /remark num_cells should be identically to the number of cells passed to a previous call to vtk_write_cell_data
+ * /remark num_cells should be identically to the number of cells passed to a
+ *         previous call to yac_vtk_write_cell_data
  * /remark the size of scalars should be num_cells
  */
-void vtk_write_cell_scalars_uint(VTK_FILE * vtk_file, unsigned * scalars,
-                                 unsigned num_cells, char * name);
+void yac_vtk_write_cell_scalars_uint(
+  YAC_VTK_FILE * vtk_file, unsigned * scalars,
+  unsigned num_cells, char * name);
 
 /**
  * writes an array of unsigned integer scalar point data values for each point to a vtk file
@@ -121,11 +126,13 @@ void vtk_write_cell_scalars_uint(VTK_FILE * vtk_file, unsigned * scalars,
  * @param[in] num_points number of points
  * @param[in] name name of the written field
  *
- * /remark num_points should be identically to the number of points passed to a previous call to vtk_write_point_data
+ * /remark num_points should be identically to the number of points passed to a
+ *         previous call to yac_vtk_write_point_data
  * /remark the size of scalars should be num_points
  */
-void vtk_write_point_scalars_uint(VTK_FILE * vtk_file, unsigned * scalars,
-                                  unsigned num_points, char * name);
+void yac_vtk_write_point_scalars_uint(
+  YAC_VTK_FILE * vtk_file, unsigned * scalars,
+  unsigned num_points, char * name);
 
 /**
  * writes an array of integer scalar cell data values for each cell to a vtk file
@@ -134,11 +141,12 @@ void vtk_write_point_scalars_uint(VTK_FILE * vtk_file, unsigned * scalars,
  * @param[in] num_cells number of cells
  * @param[in] name name of the written field
  *
- * /remark num_cells should be identically to the number of cells passed to a previous call to vtk_write_cell_data
+ * /remark num_cells should be identically to the number of cells passed to a
+ *         previous call to yac_vtk_write_cell_data
  * /remark the size of scalars should be num_cells
  */
-void vtk_write_cell_scalars_int(VTK_FILE * vtk_file, int * scalars, unsigned num_cells,
-                                char * name);
+void yac_vtk_write_cell_scalars_int(
+  YAC_VTK_FILE * vtk_file, int * scalars, unsigned num_cells, char * name);
 
 /**
  * writes an array of integer scalar point data values for each point to a vtk file
@@ -147,11 +155,13 @@ void vtk_write_cell_scalars_int(VTK_FILE * vtk_file, int * scalars, unsigned num
  * @param[in] num_points number of points
  * @param[in] name name of the written field
  *
- * /remark num_points should be identically to the number of points passed to a previous call to vtk_write_point_data
+ * /remark num_points should be identically to the number of points passed to
+ *         a previous call to yac_vtk_write_point_data
  * /remark the size of scalars should be num_points
  */
-void vtk_write_point_scalars_int(VTK_FILE * vtk_file, int * scalars,
-                                 unsigned num_points, char * name);
+void yac_vtk_write_point_scalars_int(
+  YAC_VTK_FILE * vtk_file, int * scalars,
+  unsigned num_points, char * name);
 
 /**
  * writes an array of float scalar cell data values for each cell to a vtk file
@@ -160,11 +170,13 @@ void vtk_write_point_scalars_int(VTK_FILE * vtk_file, int * scalars,
  * @param[in] num_cells number of cells
  * @param[in] name name of the written field
  *
- * /remark num_cells should be identically to the number of cells passed to a previous call to vtk_write_cell_data
+ * /remark num_cells should be identically to the number of cells passed to
+ *         a previous call to yac_vtk_write_cell_data
  * /remark the size of scalars should be num_cells
  */
-void vtk_write_cell_scalars_float(VTK_FILE * vtk_file, float * scalars,
-                                  unsigned num_cells, char * name);
+void yac_vtk_write_cell_scalars_float(
+  YAC_VTK_FILE * vtk_file, float * scalars,
+  unsigned num_cells, char * name);
 
 /**
  * writes an array of float scalar point data values for each point to a vtk file
@@ -173,11 +185,13 @@ void vtk_write_cell_scalars_float(VTK_FILE * vtk_file, float * scalars,
  * @param[in] num_points number of points
  * @param[in] name name of the written field
  *
- * /remark num_points should be identically to the number of points passed to a previous call to vtk_write_point_data
+ * /remark num_points should be identically to the number of points passed to a
+ *         previous call to yac_vtk_write_point_data
  * /remark the size of scalars should be num_points
  */
-void vtk_write_point_scalars_float(VTK_FILE * vtk_file, float * scalars,
-                                   unsigned num_points, char * name);
+void yac_vtk_write_point_scalars_float(
+  YAC_VTK_FILE * vtk_file, float * scalars,
+  unsigned num_points, char * name);
 
 /**
  * writes an array of double scalar cell data values for each cell to a vtk file
@@ -186,12 +200,14 @@ void vtk_write_point_scalars_float(VTK_FILE * vtk_file, float * scalars,
  * @param[in] num_cells number of cells
  * @param[in] name name of the written field
  *
- * /remark num_cells should be identically to the number of cells passed to a previous call to vtk_write_cell_data
+ * /remark num_cells should be identically to the number of cells passed to a
+ *         previous call to yac_vtk_write_cell_data
  * /remark the size of scalars should be num_cells
  */
 
-void vtk_write_cell_scalars_double(VTK_FILE * vtk_file, double * scalars,
-                                   unsigned num_cells, char * name);
+void yac_vtk_write_cell_scalars_double(
+  YAC_VTK_FILE * vtk_file, double * scalars,
+  unsigned num_cells, char * name);
 
 /**
  * writes an array of double scalar point data values for each point to a vtk file
@@ -200,17 +216,19 @@ void vtk_write_cell_scalars_double(VTK_FILE * vtk_file, double * scalars,
  * @param[in] num_points number of points
  * @param[in] name name of the written field
  *
- * /remark num_points should be identically to the number of points passed to a previous call to vtk_write_point_data
+ * /remark num_points should be identically to the number of points passed to a
+ *         previous call to yac_vtk_write_point_data
  * /remark the size of scalars should be num_points
  */
-void vtk_write_point_scalars_double(VTK_FILE * vtk_file, double * scalars,
-                                    unsigned num_points, char * name);
+void yac_vtk_write_point_scalars_double(
+  YAC_VTK_FILE * vtk_file, double * scalars,
+  unsigned num_points, char * name);
 
 /**
  * closes a vtk file
  * @param[in] vtk_file file pointer to an already open file
  */
-void vtk_close(VTK_FILE * vtk_file);
+void yac_vtk_close(YAC_VTK_FILE * vtk_file);
 
 #endif // VTK_OUTPUT_H
 

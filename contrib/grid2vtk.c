@@ -177,16 +177,16 @@ void yac_write_basic_grid_to_file(
   //------------------------------------
   // generate the actual vtk file
   //------------------------------------
-  VTK_FILE * file;
+  YAC_VTK_FILE * file;
 
-  file = vtk_open(filename, "grid data");
-  vtk_write_point_data(file, &(points[0][0]),
-                       num_grid_corners + num_points_per_great_circle);
-  vtk_write_cell_data(file, cell_data, num_points_per_cell, num_grid_cells + 1);
-  vtk_write_cell_scalars_uint(file, cell_type, num_grid_cells + 1, "cell_type");
-  vtk_write_cell_scalars_int(file, core_cell_mask, num_grid_cells + 1, "core_cell_mask");
+  file = yac_vtk_open(filename, "grid data");
+  yac_vtk_write_point_data(
+    file, &(points[0][0]), num_grid_corners + num_points_per_great_circle);
+  yac_vtk_write_cell_data(file, cell_data, num_points_per_cell, num_grid_cells + 1);
+  yac_vtk_write_cell_scalars_uint(file, cell_type, num_grid_cells + 1, "cell_type");
+  yac_vtk_write_cell_scalars_int(file, core_cell_mask, num_grid_cells + 1, "core_cell_mask");
 
-  vtk_close(file);
+  yac_vtk_close(file);
 
   //------------------------------------
   // some final cleanup
@@ -309,10 +309,10 @@ void yac_write_grid_cells_to_file(
   // generate the actual vtk file
   //------------------------------------
 
-  VTK_FILE * file = vtk_open(filename, "grid data");
-  vtk_write_point_data(file, &(points[0][0]), (unsigned)num_points);
-  vtk_write_cell_data(file, cell_data, num_points_per_cell, (unsigned)num_cells);
-  vtk_close(file);
+  YAC_VTK_FILE * file = yac_vtk_open(filename, "grid data");
+  yac_vtk_write_point_data(file, &(points[0][0]), (unsigned)num_points);
+  yac_vtk_write_cell_data(file, cell_data, num_points_per_cell, (unsigned)num_cells);
+  yac_vtk_close(file);
 
   //------------------------------------
   // some final cleanup

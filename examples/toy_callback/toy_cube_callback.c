@@ -180,21 +180,21 @@ int main (int argc, char *argv[]) {
    LLtoXYZ(x_vertices[i], y_vertices[i], point_data[i]);
   }
 
-  VTK_FILE *vtk_file = vtk_open(vtk_filename, "cube_out");
-  vtk_write_point_data(vtk_file, (double *)point_data, nbr_vertices);
-  vtk_write_cell_data(vtk_file, (unsigned *)cell_to_vertex,
+  YAC_VTK_FILE *vtk_file = yac_vtk_open(vtk_filename, "cube_out");
+  yac_vtk_write_point_data(vtk_file, (double *)point_data, nbr_vertices);
+  yac_vtk_write_cell_data(vtk_file, (unsigned *)cell_to_vertex,
                       (unsigned*)num_vertices_per_cell, nbr_cells);
-  vtk_write_point_scalars_int(
+  yac_vtk_write_point_scalars_int(
     vtk_file, corner_core_mask, nbr_vertices, "corner_core_mask");
-  vtk_write_point_scalars_int(
+  yac_vtk_write_point_scalars_int(
     vtk_file, global_corner_id, nbr_vertices, "global_corner_id");
-  vtk_write_cell_scalars_int(
+  yac_vtk_write_cell_scalars_int(
     vtk_file, global_cell_id, nbr_cells, "global_cell_id");
 
-  vtk_write_point_scalars_double(
+  yac_vtk_write_point_scalars_double(
     vtk_file, callback_in, nbr_vertices, "callback_in");
 
-  vtk_close(vtk_file);
+  yac_vtk_close(vtk_file);
 #endif // VTK_OUTPUT
 
   free(corner_core_mask);

@@ -354,28 +354,34 @@ int main (int argc, char *argv[]) {
 
     sprintf(vtk_filename, "toy-icon-atmosphere_out_%d_%d.vtk", rank, step);
 
-    VTK_FILE *vtk_file = vtk_open(vtk_filename, "toy-icon-atmosphere_out");
+    YAC_VTK_FILE *vtk_file =
+      yac_vtk_open(vtk_filename, "toy-icon-atmosphere_out");
 
     // mask out land points
 
-    vtk_write_point_data(vtk_file, (double *)point_data, num_vertices);
+    yac_vtk_write_point_data(vtk_file, (double *)point_data, num_vertices);
 
-    vtk_write_cell_data(vtk_file, (unsigned *)cell_to_vertex,
-                        (unsigned*)num_vertices_per_cell, num_cells);
-    vtk_write_point_scalars_int(vtk_file, corner_core_mask, num_vertices,
-                                "corner_core_mask");
-    vtk_write_point_scalars_int(vtk_file, global_corner_id, num_vertices,
-                                "global_corner_id");
-    vtk_write_cell_scalars_int(vtk_file, cell_core_mask, num_cells,
-                               "cell_core_mask");
-    vtk_write_cell_scalars_int(vtk_file, global_cell_id, num_cells,
-                               "global_cell_id");
+    yac_vtk_write_cell_data(
+      vtk_file, (unsigned *)cell_to_vertex,
+      (unsigned*)num_vertices_per_cell, num_cells);
+    yac_vtk_write_point_scalars_int(
+      vtk_file, corner_core_mask, num_vertices, "corner_core_mask");
+    yac_vtk_write_point_scalars_int(
+      vtk_file, global_corner_id, num_vertices, "global_corner_id");
+    yac_vtk_write_cell_scalars_int(
+      vtk_file, cell_core_mask, num_cells, "cell_core_mask");
+    yac_vtk_write_cell_scalars_int(
+      vtk_file, global_cell_id, num_cells, "global_cell_id");
 
-    vtk_write_cell_scalars_int(vtk_file, cell_mask, num_cells, "mask");
-    vtk_write_cell_scalars_int(vtk_file, cell_mask_own, num_cells, "cell_mask_own");
-    vtk_write_cell_scalars_double(vtk_file, cell_in_runoff_data, num_cells, "cell_in_runoff");
-    vtk_write_cell_scalars_double(vtk_file, cell_out_runoff_data, num_cells, "cell_out_runoff");
-    vtk_close(vtk_file);
+    yac_vtk_write_cell_scalars_int(
+      vtk_file, cell_mask, num_cells, "mask");
+    yac_vtk_write_cell_scalars_int(
+      vtk_file, cell_mask_own, num_cells, "cell_mask_own");
+    yac_vtk_write_cell_scalars_double(
+      vtk_file, cell_in_runoff_data, num_cells, "cell_in_runoff");
+    yac_vtk_write_cell_scalars_double(
+      vtk_file, cell_out_runoff_data, num_cells, "cell_out_runoff");
+    yac_vtk_close(vtk_file);
 
     for ( int i = 0; i < num_cells; ++i ) {
       if ( cell_mask_own[i] ) {

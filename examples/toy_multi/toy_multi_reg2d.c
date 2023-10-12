@@ -369,17 +369,21 @@ int main (int argc, char *argv[]) {
 
   sprintf(vtk_filename, "%s_out_%d.vtk", comp_name, comp_rank);
 
-  VTK_FILE *vtk_file = vtk_open(vtk_filename, comp_name);
-  vtk_write_point_data(vtk_file, point_data, nbr_points[0]*nbr_points[1]);
-  vtk_write_cell_data(vtk_file, cell_corners, num_points_per_cell, num_cells);
-  vtk_write_point_scalars_int(vtk_file, corner_core_mask,
-                              nbr_points[0]*nbr_points[1], "corner_core_mask");
-  vtk_write_point_scalars_int(vtk_file, local_global_corner_id,
-                              nbr_points[0]*nbr_points[1], "global_corner_id");
-  vtk_write_cell_scalars_int(vtk_file, cell_core_mask, num_cells,
-                             "cell_core_mask");
-  vtk_write_cell_scalars_int(vtk_file, local_global_cell_id, num_cells,
-                             "global_cell_id");
+  YAC_VTK_FILE *vtk_file = yac_vtk_open(vtk_filename, comp_name);
+  yac_vtk_write_point_data(
+    vtk_file, point_data, nbr_points[0]*nbr_points[1]);
+  yac_vtk_write_cell_data(
+    vtk_file, cell_corners, num_points_per_cell, num_cells);
+  yac_vtk_write_point_scalars_int(
+    vtk_file, corner_core_mask, nbr_points[0]*nbr_points[1],
+    "corner_core_mask");
+  yac_vtk_write_point_scalars_int(
+    vtk_file, local_global_corner_id, nbr_points[0]*nbr_points[1],
+    "global_corner_id");
+  yac_vtk_write_cell_scalars_int(
+    vtk_file, cell_core_mask, num_cells, "cell_core_mask");
+  yac_vtk_write_cell_scalars_int(
+    vtk_file, local_global_cell_id, num_cells, "global_cell_id");
 
   int ret =
     run_toy_multi_common(

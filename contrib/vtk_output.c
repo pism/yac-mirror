@@ -62,7 +62,7 @@ struct scalars_data {
    char * name;
 };
 
-struct VTK_FILE_ {
+struct YAC_VTK_FILE_ {
 
    FILE * file;
 
@@ -72,9 +72,9 @@ struct VTK_FILE_ {
    unsigned num_scalars_cell_data, num_scalars_point_data;
 };
 
-VTK_FILE * vtk_open(const char * filename, const char * title) {
+YAC_VTK_FILE * yac_vtk_open(const char * filename, const char * title) {
 
-   VTK_FILE * vtk_file = xmalloc(1 * sizeof(*vtk_file));
+   YAC_VTK_FILE * vtk_file = xmalloc(1 * sizeof(*vtk_file));
    FILE * file;
 
    file = xfopen(filename, "w+");
@@ -96,7 +96,8 @@ VTK_FILE * vtk_open(const char * filename, const char * title) {
    return vtk_file;
 }
 
-void vtk_write_point_data(VTK_FILE * vtk_file, double * point_data, unsigned num_points) {
+void yac_vtk_write_point_data(
+   YAC_VTK_FILE * vtk_file, double * point_data, unsigned num_points) {
 
    FILE * file = vtk_file->file;
 
@@ -114,8 +115,9 @@ void vtk_write_point_data(VTK_FILE * vtk_file, double * point_data, unsigned num
 #endif
 }
 
-void vtk_write_cell_data(VTK_FILE * vtk_file, unsigned * cell_corners,
-                         unsigned * num_points_per_cell, unsigned num_cells) {
+void yac_vtk_write_cell_data(
+   YAC_VTK_FILE * vtk_file, unsigned * cell_corners,
+   unsigned * num_points_per_cell, unsigned num_cells) {
 
    FILE * file = vtk_file->file;
 
@@ -174,13 +176,13 @@ void vtk_write_cell_data(VTK_FILE * vtk_file, unsigned * cell_corners,
 
 }
 
-static void vtk_write_cell_scalars(
-  VTK_FILE * vtk_file, void * scalars, unsigned num_cells, char * name,
+static void yac_vtk_write_cell_scalars(
+  YAC_VTK_FILE * vtk_file, void * scalars, unsigned num_cells, char * name,
   enum scalars_dt dt) {
 
   YAC_ASSERT(
     vtk_file->num_cells == num_cells,
-    "ERROR: vtk_write_cell_scalars number of cells does not match")
+    "ERROR: yac_vtk_write_cell_scalars number of cells does not match")
 
    int scalar_index = vtk_file->num_scalars_cell_data++;
 
@@ -212,13 +214,13 @@ static void vtk_write_cell_scalars(
    memcpy(vtk_file->scalars_cell_data[scalar_index].name, name, strlen(name) + 1);
 }
 
-static void vtk_write_point_scalars(
-  VTK_FILE * vtk_file, void * scalars, unsigned num_points, char * name,
+static void yac_vtk_write_point_scalars(
+  YAC_VTK_FILE * vtk_file, void * scalars, unsigned num_points, char * name,
   enum scalars_dt dt) {
 
   YAC_ASSERT(
     vtk_file->num_points == num_points,
-    "ERROR: vtk_write_point_scalars number of points does not match")
+    "ERROR: yac_vtk_write_point_scalars number of points does not match")
 
    int scalar_index = vtk_file->num_scalars_point_data++;
 
@@ -250,52 +252,60 @@ static void vtk_write_point_scalars(
    memcpy(vtk_file->scalars_point_data[scalar_index].name, name, strlen(name) + 1);
 }
 
-void vtk_write_cell_scalars_uint(VTK_FILE * vtk_file, unsigned * scalars,
-                                 unsigned num_cells, char * name) {
+void yac_vtk_write_cell_scalars_uint(
+   YAC_VTK_FILE * vtk_file, unsigned * scalars,
+   unsigned num_cells, char * name) {
 
-   vtk_write_cell_scalars(vtk_file, scalars, num_cells, name, UINT);
+   yac_vtk_write_cell_scalars(vtk_file, scalars, num_cells, name, UINT);
 }
 
-void vtk_write_cell_scalars_int(VTK_FILE * vtk_file, int * scalars,
-                                unsigned num_cells, char * name) {
+void yac_vtk_write_cell_scalars_int(
+   YAC_VTK_FILE * vtk_file, int * scalars,
+   unsigned num_cells, char * name) {
 
-   vtk_write_cell_scalars(vtk_file, scalars, num_cells, name, INT);
+   yac_vtk_write_cell_scalars(vtk_file, scalars, num_cells, name, INT);
 }
 
-void vtk_write_cell_scalars_float(VTK_FILE * vtk_file, float * scalars,
-                                  unsigned num_cells, char * name) {
+void yac_vtk_write_cell_scalars_float(
+   YAC_VTK_FILE * vtk_file, float * scalars,
+   unsigned num_cells, char * name) {
 
-   vtk_write_cell_scalars(vtk_file, scalars, num_cells, name, FLOAT);
+   yac_vtk_write_cell_scalars(vtk_file, scalars, num_cells, name, FLOAT);
 }
 
-void vtk_write_cell_scalars_double(VTK_FILE * vtk_file, double * scalars,
-                                   unsigned num_cells, char * name) {
+void yac_vtk_write_cell_scalars_double(
+   YAC_VTK_FILE * vtk_file, double * scalars,
+   unsigned num_cells, char * name) {
 
-   vtk_write_cell_scalars(vtk_file, scalars, num_cells, name, DOUBLE);
+   yac_vtk_write_cell_scalars(vtk_file, scalars, num_cells, name, DOUBLE);
 }
 
-void vtk_write_point_scalars_uint(VTK_FILE * vtk_file, unsigned * scalars,
-                                  unsigned num_points, char * name) {
+void yac_vtk_write_point_scalars_uint(
+   YAC_VTK_FILE * vtk_file, unsigned * scalars,
+   unsigned num_points, char * name) {
 
-   vtk_write_point_scalars(vtk_file, scalars, num_points, name, UINT);
+   yac_vtk_write_point_scalars(vtk_file, scalars, num_points, name, UINT);
 }
 
-void vtk_write_point_scalars_int(VTK_FILE * vtk_file, int * scalars,
-                                 unsigned num_points, char * name) {
+void yac_vtk_write_point_scalars_int(
+   YAC_VTK_FILE * vtk_file, int * scalars,
+   unsigned num_points, char * name) {
 
-   vtk_write_point_scalars(vtk_file, scalars, num_points, name, INT);
+   yac_vtk_write_point_scalars(vtk_file, scalars, num_points, name, INT);
 }
 
-void vtk_write_point_scalars_float(VTK_FILE * vtk_file, float * scalars,
-                                   unsigned num_points, char * name) {
+void yac_vtk_write_point_scalars_float(
+   YAC_VTK_FILE * vtk_file, float * scalars,
+   unsigned num_points, char * name) {
 
-   vtk_write_point_scalars(vtk_file, scalars, num_points, name, FLOAT);
+   yac_vtk_write_point_scalars(vtk_file, scalars, num_points, name, FLOAT);
 }
 
-void vtk_write_point_scalars_double(VTK_FILE * vtk_file, double * scalars,
-                                    unsigned num_points, char * name) {
+void yac_vtk_write_point_scalars_double(
+   YAC_VTK_FILE * vtk_file, double * scalars,
+   unsigned num_points, char * name) {
 
-   vtk_write_point_scalars(vtk_file, scalars, num_points, name, DOUBLE);
+   yac_vtk_write_point_scalars(vtk_file, scalars, num_points, name, DOUBLE);
 }
 
 static void vtk_flush_scalar_data(FILE * file, struct scalars_data * data,
@@ -352,7 +362,7 @@ static void vtk_flush_scalar_data(FILE * file, struct scalars_data * data,
    }
 }
 
-static void vtk_flush_scalar_cell_data(VTK_FILE * vtk_file) {
+static void vtk_flush_scalar_cell_data(YAC_VTK_FILE * vtk_file) {
 
    FILE * file = vtk_file->file;
 
@@ -376,7 +386,7 @@ static void vtk_flush_scalar_cell_data(VTK_FILE * vtk_file) {
                             vtk_file->num_scalars_cell_data, vtk_file->num_cells);
 }
 
-static void vtk_flush_scalar_point_data(VTK_FILE * vtk_file) {
+static void vtk_flush_scalar_point_data(YAC_VTK_FILE * vtk_file) {
 
    FILE * file = vtk_file->file;
 
@@ -400,7 +410,7 @@ static void vtk_flush_scalar_point_data(VTK_FILE * vtk_file) {
                             vtk_file->num_scalars_point_data, vtk_file->num_points);
 }
 
-void vtk_close(VTK_FILE * vtk_file) {
+void yac_vtk_close(YAC_VTK_FILE * vtk_file) {
 
    FILE * file = vtk_file->file;
 

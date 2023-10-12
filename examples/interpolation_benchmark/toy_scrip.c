@@ -343,7 +343,7 @@ int main (int argc, char *argv[]) {
   yac_cenddef( );
 
   // initialise vtk output file
-  VTK_FILE *vtk_file;
+  YAC_VTK_FILE *vtk_file;
   {
     char vtk_filename[1024];
     sprintf(vtk_filename, "./output/%s.vtk", comp_name);
@@ -352,22 +352,22 @@ int main (int argc, char *argv[]) {
     for (size_t i = 0; i < num_vertices; ++i)
       LLtoXYZ(x_vertices[i], y_vertices[i], point_data[i]);
 
-    vtk_file = vtk_open(vtk_filename, comp_name);
-    vtk_write_point_data(vtk_file, &point_data[0][0], (int)num_vertices);
-    vtk_write_cell_data(
+    vtk_file = yac_vtk_open(vtk_filename, comp_name);
+    yac_vtk_write_point_data(vtk_file, &point_data[0][0], (int)num_vertices);
+    yac_vtk_write_cell_data(
       vtk_file, (unsigned *)cell_to_vertex,
       (unsigned*)num_vertices_per_cell, (int)num_cells);
-    vtk_write_point_scalars_int(
+    yac_vtk_write_point_scalars_int(
       vtk_file, global_vertex_ids, (int)num_vertices, "global_vertex_id");
-    vtk_write_cell_scalars_int(
+    yac_vtk_write_cell_scalars_int(
       vtk_file, cell_core_mask, (int)num_cells, "cell_core_mask");
-    vtk_write_cell_scalars_int(
+    yac_vtk_write_cell_scalars_int(
       vtk_file, global_cell_ids, (int)num_cells, "global_cell_id");
     if (nogt_mask != NULL)
-      vtk_write_cell_scalars_int(
+      yac_vtk_write_cell_scalars_int(
         vtk_file, nogt_mask, (int)num_cells, "nogt_mask");
     if (torc_mask != NULL)
-      vtk_write_cell_scalars_int(
+      yac_vtk_write_cell_scalars_int(
         vtk_file, torc_mask, (int)num_cells, "torc_mask");
     free(point_data);
   }
@@ -392,7 +392,7 @@ int main (int argc, char *argv[]) {
     {
       char field_name[1024];
       snprintf(field_name, 1024, "test_%s_out", test_functions[test_idx].name);
-      vtk_write_cell_scalars_double(
+      yac_vtk_write_cell_scalars_double(
         vtk_file, out_data, (int)num_cells, field_name);
     }
 
@@ -424,7 +424,7 @@ int main (int argc, char *argv[]) {
             test_functions[test_idx].name,
             exp_config.component_names[src_comp_idx],
             interp_stacks[interp_type].name);
-          vtk_write_cell_scalars_double(
+          yac_vtk_write_cell_scalars_double(
             vtk_file, in_data, (int)num_cells, field_name);
         }
       }
@@ -436,7 +436,7 @@ int main (int argc, char *argv[]) {
 
   // close vtk file
   {
-    vtk_close(vtk_file);
+    yac_vtk_close(vtk_file);
   }
 
   // finalize YAC and MPI

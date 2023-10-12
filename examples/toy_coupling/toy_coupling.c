@@ -502,19 +502,20 @@ static void dummy_compA (char const * configFilename, char const * gridPath) {
   for (int i = 0; i < nbr_vertices; ++i)
    LLtoXYZ(buffer_lonv[i], buffer_latv[i], point_data[i]);
 
-  VTK_FILE *vtk_file = vtk_open(vtk_filename, "compA_out");
+  YAC_VTK_FILE *vtk_file = yac_vtk_open(vtk_filename, "compA_out");
 
-  vtk_write_point_data(vtk_file, (double *)point_data, nbr_vertices);
+  yac_vtk_write_point_data(vtk_file, (double *)point_data, nbr_vertices);
 
-  vtk_write_cell_data(vtk_file, (unsigned *)cell_to_vertex,
-                      (unsigned*)num_vertices_per_cell, nbr_cells);
+  yac_vtk_write_cell_data(vtk_file, (unsigned *)cell_to_vertex,
+                          (unsigned*)num_vertices_per_cell, nbr_cells);
 
-  vtk_write_cell_scalars_int(vtk_file, global_index, nbr_cells,
-                             "global_cell_id");
+  yac_vtk_write_cell_scalars_int(
+    vtk_file, global_index, nbr_cells, "global_cell_id");
 
-  vtk_write_cell_scalars_double(vtk_file, recv_buffer, nbr_cells, "cell_in");
+  yac_vtk_write_cell_scalars_double(
+    vtk_file, recv_buffer, nbr_cells, "cell_in");
 
-  vtk_close(vtk_file);
+  yac_vtk_close(vtk_file);
 
   /* Free memory and finalise */
 
@@ -728,18 +729,21 @@ static void dummy_compB (char const * configFilename) {
 
   sprintf(vtk_filename, "compB_out_%d.vtk", rank);
 
-  VTK_FILE *vtk_file = vtk_open(vtk_filename, "compB_out");
+  YAC_VTK_FILE *vtk_file = yac_vtk_open(vtk_filename, "compB_out");
 
-  vtk_write_point_data(vtk_file, point_data, nbr_vertices[0]*nbr_vertices[1]);
+  yac_vtk_write_point_data(
+    vtk_file, point_data, nbr_vertices[0]*nbr_vertices[1]);
 
-  vtk_write_cell_data(vtk_file, cell_corners, num_points_per_cell, total_nbr_cells);
+  yac_vtk_write_cell_data(
+    vtk_file, cell_corners, num_points_per_cell, total_nbr_cells);
 
-  vtk_write_cell_scalars_int(vtk_file, global_index, total_nbr_cells,
-                             "global_cell_id");
+  yac_vtk_write_cell_scalars_int(
+    vtk_file, global_index, total_nbr_cells, "global_cell_id");
 
-  vtk_write_cell_scalars_double(vtk_file, recv_buffer, total_nbr_cells, "cell_in");
+  yac_vtk_write_cell_scalars_double(
+    vtk_file, recv_buffer, total_nbr_cells, "cell_in");
 
-  vtk_close(vtk_file);
+  yac_vtk_close(vtk_file);
 
   /* Free memory */
 
