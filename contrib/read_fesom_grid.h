@@ -36,7 +36,7 @@
 #include "grid.h"
 
 /** \example test_read_fesom.c
- * This contains examples for read_fesom_grid.
+ * This contains examples for yac_read_fesom_grid.
  */
 
 /**
@@ -44,7 +44,7 @@
  * @param[in] filename name of the fesom grid netcdf file
  * @returns %grid structure that contains the fesom grid
  */
-struct basic_grid_data read_fesom_grid(char * filename);
+struct basic_grid_data yac_read_fesom_grid(char * filename);
 
 /**
  * reads in an fesom grid netcdf file and return the grid information in
@@ -60,9 +60,9 @@ struct basic_grid_data read_fesom_grid(char * filename);
  * @param[out] y_cells               latitudes of cell center
  *
  */
-void read_fesom_grid_information(const char * filename, int * nbr_vertices,
-                                 int * nbr_cells, int ** num_vertices_per_cell,
-                                 int ** cell_to_vertex, double ** x_vertices,
-                                 double ** y_vertices, double ** x_cells,
-                                 double ** y_cells);
+void yac_read_fesom_grid_information(const char * filename, int * nbr_vertices,
+                                     int * nbr_cells, int ** num_vertices_per_cell,
+                                     int ** cell_to_vertex, double ** x_vertices,
+                                     double ** y_vertices, double ** x_cells,
+                                     double ** y_cells);
 

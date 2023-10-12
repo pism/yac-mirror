@@ -61,7 +61,7 @@ int main(void) {
 
    write_dummy_grid_file("fesom_grid.nc");
 
-   struct basic_grid_data fesom_grid = read_fesom_grid("fesom_grid.nc");
+   struct basic_grid_data fesom_grid = yac_read_fesom_grid("fesom_grid.nc");
 
    unlink("fesom_grid.nc");
 

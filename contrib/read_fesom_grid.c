@@ -60,11 +60,11 @@ static void remove_duplicated_vertices(double * temp_vertex_lon,
                                        int * temp_nbr_vertices,
                                        int * old_to_new_id);
 
-void read_fesom_grid_information(const char * filename, int * nbr_vertices,
-                                 int * nbr_cells, int ** num_vertices_per_cell,
-                                 int ** cell_to_vertex, double ** x_vertices,
-                                 double ** y_vertices, double ** x_cells,
-                                 double ** y_cells) {
+void yac_read_fesom_grid_information(const char * filename, int * nbr_vertices,
+                                     int * nbr_cells, int ** num_vertices_per_cell,
+                                     int ** cell_to_vertex, double ** x_vertices,
+                                     double ** y_vertices, double ** x_cells,
+                                     double ** y_cells) {
 
    int ncid;
 
@@ -142,7 +142,7 @@ void read_fesom_grid_information(const char * filename, int * nbr_vertices,
    HANDLE_ERROR(nc_close(ncid));
 }
 
-struct basic_grid_data read_fesom_grid(char * filename) {
+struct basic_grid_data yac_read_fesom_grid(char * filename) {
 
   int nbr_vertices;
   int nbr_cells;
@@ -154,10 +154,10 @@ struct basic_grid_data read_fesom_grid(char * filename) {
   double * x_cells = NULL;
   double * y_cells = NULL;
 
-  read_fesom_grid_information(filename, &nbr_vertices, &nbr_cells,
-                             &num_vertices_per_cell, &cell_to_vertex, 
-                             &x_vertices, &y_vertices,
-                             &x_cells, &y_cells);
+  yac_read_fesom_grid_information(filename, &nbr_vertices, &nbr_cells,
+                                  &num_vertices_per_cell, &cell_to_vertex,
+                                  &x_vertices, &y_vertices,
+                                  &x_cells, &y_cells);
 
   free(x_cells);
   free(y_cells);
