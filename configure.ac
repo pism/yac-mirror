@@ -816,7 +816,7 @@ AC_CONFIG_FILES([
         tests/contrib/test_read_mpiom.sh
         tests/contrib/test_read_scrip.sh
         tests/contrib/test_read_woa_data.sh
-        tests/contrib/test_weights2vtk.sh
+        tests/tools/test_weights2vtk.sh
 ],
 [chmod a+x "$ac_file"])
 
@@ -837,6 +837,8 @@ AC_CONFIG_FILES([
         tests/contrib/Makefile
         tests/core/Makefile
         tests/mci/Makefile
+        tests/tools/Makefile
+        tools/Makefile
 ])
 
 AC_CONFIG_LINKS(m4_foreach_w([file],

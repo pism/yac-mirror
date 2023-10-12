@@ -19,8 +19,7 @@ test_SCRIPTS_ =                                        \
         test_read_icon.sh                              \
         test_read_mpiom.sh                             \
         test_read_scrip.sh                             \
-        test_read_woa_data.sh                          \
-        test_weights2vtk.sh
+        test_read_woa_data.sh
 
 xfail_test_SCRIPTS_ =
 
@@ -34,8 +33,7 @@ check_PROGRAMS +=                        \
         test_read_icon.x                 \
         test_read_mpiom.x                \
         test_read_scrip.x                \
-        test_read_woa_data.x             \
-        test_weights2vtk.x
+        test_read_woa_data.x
 endif
 
 if TEST_MPI
@@ -65,7 +63,6 @@ test_read_icon.log: test_read_icon_parallel.log
 test_read_mpiom.log: test_read_icon.log
 test_read_scrip.log: test_read_mpiom.log
 test_read_woa_data.log: test_read_scrip.log
-test_weights2vtk.log: test_read_woa_data.log
 endif
 
 AM_CPPFLAGS = -DVERBOSE

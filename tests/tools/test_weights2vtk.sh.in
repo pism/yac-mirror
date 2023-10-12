@@ -4,7 +4,7 @@
 @ENABLE_LIB_CORE_ONLY_TRUE@exit 77
 @TEST_NETCDF_FALSE@exit 77
 
-WGT2VTK=@top_builddir@/contrib/weights2vtk.x
+WGT2VTK=@top_builddir@/tools/weights2vtk.x
 GRID_DIR=@top_srcdir@/grids/
 
 ./test_weights2vtk.x $WGT2VTK $GRID_DIR
