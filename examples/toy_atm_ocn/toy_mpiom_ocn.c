@@ -157,13 +157,13 @@ int main (int argc, char *argv[]) {
   int * global_corner_id;
   int * corner_core_mask;
 
-  read_part_mpiom_grid_information(gridFilename, &num_vertices, &num_cells,
-                                   &num_vertices_per_cell, &cell_to_vertex,
-                                   &x_vertices, &y_vertices, &x_cells,
-                                   &y_cells, &global_cell_id,
-                                   &cell_mask, &cell_core_mask,
-                                   &global_corner_id, &corner_core_mask,
-                                   rank, size);
+  yac_read_part_mpiom_grid_information(gridFilename, &num_vertices, &num_cells,
+                                       &num_vertices_per_cell, &cell_to_vertex,
+                                       &x_vertices, &y_vertices, &x_cells,
+                                       &y_cells, &global_cell_id,
+                                       &cell_mask, &cell_core_mask,
+                                       &global_corner_id, &corner_core_mask,
+                                       rank, size);
 
   double * x_center, * y_center;
 

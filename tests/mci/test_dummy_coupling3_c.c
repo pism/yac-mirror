@@ -836,7 +836,7 @@ static struct grid_data generate_mpiom_grid_data(
       strcpy(
         malloc(strlen(grid_dir) + 32), grid_dir), "GR30_lsm.nc");
 
-  read_part_mpiom_grid_information(
+  yac_read_part_mpiom_grid_information(
     grid_filename, &grid_data.nbr_vertices, &grid_data.nbr_cells,
     &grid_data.num_vertices_per_cell, &grid_data.cell_to_vertex,
     &grid_data.x_vertices, &grid_data.y_vertices,

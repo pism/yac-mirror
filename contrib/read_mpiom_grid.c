@@ -65,11 +65,11 @@ static void remove_duplicated_coords(double * temp_coords_lon,
                                      size_t * temp_nbr_coords,
                                      int * old_to_new_id);
 
-void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
-                                 int * nbr_cells, int ** num_vertices_per_cell,
-                                 int ** cell_to_vertex, double ** x_vertices,
-                                 double ** y_vertices, double ** x_cells,
-                                 double ** y_cells, int ** cell_mask) {
+void yac_read_mpiom_grid_information(const char * filename, int * nbr_vertices,
+                                     int * nbr_cells, int ** num_vertices_per_cell,
+                                     int ** cell_to_vertex, double ** x_vertices,
+                                     double ** y_vertices, double ** x_cells,
+                                     double ** y_cells, int ** cell_mask) {
 
   int ncid;
 
@@ -137,8 +137,8 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
 
     YAC_ASSERT(
       temp_nbr_cells == temp_nbr_masks,
-      "ERROR(read_mpiom_grid_information): missmatch between cell "
-      "count and mask value count")
+      "ERROR(yac_read_mpiom_grid_information): "
+      "missmatch between cell count and mask value count")
 
     int * old_to_new_id = xmalloc(temp_nbr_cells * sizeof(*old_to_new_id));
 
@@ -165,7 +165,7 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
   HANDLE_ERROR(nc_close(ncid));
 }
 
-void read_part_mpiom_grid_information(
+void yac_read_part_mpiom_grid_information(
   const char * filename, int * num_vertices, int * num_cells,
   int ** num_vertices_per_cell, int ** cell_to_vertex, double ** x_vertices,
   double ** y_vertices, double ** x_cells,
@@ -174,9 +174,9 @@ void read_part_mpiom_grid_information(
   int ** global_corner_id, int ** corner_core_mask, int rank, int size) {
 
   // read the global grid
-  read_mpiom_grid_information(filename, num_vertices, num_cells,
-                              num_vertices_per_cell, cell_to_vertex,
-                              x_vertices, y_vertices, x_cells, y_cells, cell_mask);
+  yac_read_mpiom_grid_information(filename, num_vertices, num_cells,
+                                  num_vertices_per_cell, cell_to_vertex,
+                                  x_vertices, y_vertices, x_cells, y_cells, cell_mask);
 
   // determine local rank
   int num_cells_per_process = (*num_cells + size - 1)/size;
@@ -314,7 +314,7 @@ void read_part_mpiom_grid_information(
 }
 
 
-struct basic_grid_data read_mpiom_grid(char * filename) {
+struct basic_grid_data yac_read_mpiom_grid(char * filename) {
 
   int nbr_vertices;
   int nbr_cells;
@@ -328,10 +328,10 @@ struct basic_grid_data read_mpiom_grid(char * filename) {
   double * x_cells = NULL;
   double * y_cells = NULL;
 
-  read_mpiom_grid_information(filename, &nbr_vertices, &nbr_cells,
-                             &num_vertices_per_cell, &cell_to_vertex, 
-                             &x_vertices, &y_vertices,
-                             &x_cells, &y_cells, &cell_mask);
+  yac_read_mpiom_grid_information(filename, &nbr_vertices, &nbr_cells,
+                                  &num_vertices_per_cell, &cell_to_vertex,
+                                  &x_vertices, &y_vertices,
+                                  &x_cells, &y_cells, &cell_mask);
 
   struct basic_grid_data grid =
     yac_generate_basic_grid_data_unstruct(

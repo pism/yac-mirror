@@ -804,7 +804,9 @@ static struct basic_grid_data create_grid(struct grid_config grid_config) {
       YAC_ASSERT_F(
         yac_file_exists(grid_config.config.curve.filename),
         "File %s does not exist.", grid_config.config.curve.filename);
-      return read_mpiom_grid((char*)(grid_config.config.curve.filename));
+      return
+        yac_read_mpiom_grid((char*)(
+          grid_config.config.curve.filename));
     case UNSTRUCT:
       YAC_ASSERT_F(
         yac_file_exists(grid_config.config.unstruct.filename),

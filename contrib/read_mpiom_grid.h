@@ -36,7 +36,7 @@
 #include "grid.h"
 
 /** \example test_read_mpiom.c
- * This contains examples for read_mpiom_grid.
+ * This contains examples for yac_read_mpiom_grid.
  */
 
 /**
@@ -44,7 +44,7 @@
  * @param[in] filename name of the mpiom grid netcdf file
  * @returns %grid structure that contains the mpiom grid
  */
-struct basic_grid_data read_mpiom_grid(char * filename);
+struct basic_grid_data yac_read_mpiom_grid(char * filename);
 
 /**
  * reads in an mpiom grid netcdf file and return the grid information in
@@ -61,11 +61,11 @@ struct basic_grid_data read_mpiom_grid(char * filename);
  * @param[out] cellmask              mask value for cells
  *
  */
-void read_mpiom_grid_information(const char * filename, int * num_vertices,
-                                 int * num_cells, int ** num_vertices_per_cell,
-                                 int ** cell_to_vertex, double ** x_vertices,
-                                 double ** y_vertices, double ** x_cells,
-                                 double ** y_cells, int ** cellmask);
+void yac_read_mpiom_grid_information(const char * filename, int * num_vertices,
+                                     int * num_cells, int ** num_vertices_per_cell,
+                                     int ** cell_to_vertex, double ** x_vertices,
+                                     double ** y_vertices, double ** x_cells,
+                                     double ** y_cells, int ** cellmask);
 
 /**
  * reads in an partition mpiom grid netcdf file and return the grid information in
@@ -88,7 +88,7 @@ void read_mpiom_grid_information(const char * filename, int * num_vertices,
  * @param[out] size                  number of MPI ranks
  *
  */
-void read_part_mpiom_grid_information(
+void yac_read_part_mpiom_grid_information(
   const char * filename, int * num_vertices, int * num_cells,
   int ** num_vertices_per_cell, int ** cell_to_vertex, double ** x_vertices,
   double ** y_vertices, double ** x_cells,
