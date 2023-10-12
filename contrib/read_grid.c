@@ -65,7 +65,7 @@ static size_t check_dimension(int ncid, int varids[2]) {
   return dimlen;
 }
 
-int check_coord_units(int ncid, int varid) {
+int yac_check_coord_units(int ncid, int varid) {
 
   int is_degree = 0;
   nc_type att_type;
@@ -91,7 +91,7 @@ int check_coord_units(int ncid, int varid) {
 
 static double * read_coord(int ncid, int varid, size_t varlen) {
 
-  int is_degree = check_coord_units(ncid, varid);
+  int is_degree = yac_check_coord_units(ncid, varid);
 
   double * coord = xmalloc(varlen * sizeof(*coord));
   HANDLE_ERROR(nc_get_var_double (ncid, varid, coord));
@@ -102,7 +102,7 @@ static double * read_coord(int ncid, int varid, size_t varlen) {
   return coord;
 }
 
-void read_coords(
+void yac_read_coords(
   int ncid, char const * lon_name, char const * lat_name,
   double ** lon, double ** lat, size_t * len) {
 

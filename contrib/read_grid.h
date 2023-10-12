@@ -45,7 +45,7 @@
  * @param[out] lat      lat array in radiant
  * @param[out] len      number of coordinates in lon and lat arrays
  */
-void read_coords(
+void yac_read_coords(
   int ncid, char const * lon_name, char const * lat_name,
   double ** lon, double ** lat, size_t * len);
 
@@ -54,4 +54,4 @@ void read_coords(
  * available and contains the string "degree", this routine will return 1,
  * 0 otherwise.
  */
-int check_coord_units(int ncid, int varid);
+int yac_check_coord_units(int ncid, int varid);

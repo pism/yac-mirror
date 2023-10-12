@@ -775,7 +775,7 @@ static struct grid_data generate_icon_grid_data(
       strcpy(
         malloc(strlen(grid_dir) + 32), grid_dir), "icon_grid_R02B02.nc");
 
-  read_part_icon_grid_information(
+  yac_read_part_icon_grid_information(
     grid_filename, &grid_data.nbr_vertices, &grid_data.nbr_cells,
     &grid_data.num_vertices_per_cell, &grid_data.cell_to_vertex,
     &grid_data.x_vertices, &grid_data.y_vertices,

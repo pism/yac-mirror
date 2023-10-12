@@ -147,13 +147,13 @@ int main (int argc, char *argv[]) {
   int * global_corner_id;
   int * corner_core_mask;
 
-  read_part_icon_grid_information(gridFilename, &num_vertices, &num_cells,
-                                  &num_vertices_per_cell, &cell_to_vertex,
-                                  &x_vertices, &y_vertices, &x_cells,
-                                  &y_cells, &global_cell_id,
-                                  &cell_mask,
-                                  &cell_core_mask, &global_corner_id,
-                                  &corner_core_mask, rank, size);
+  yac_read_part_icon_grid_information(gridFilename, &num_vertices, &num_cells,
+                                      &num_vertices_per_cell, &cell_to_vertex,
+                                      &x_vertices, &y_vertices, &x_cells,
+                                      &y_cells, &global_cell_id,
+                                      &cell_mask,
+                                      &cell_core_mask, &global_corner_id,
+                                      &corner_core_mask, rank, size);
 
   cell_to_vertex_offset = malloc(num_cells * sizeof(*cell_to_vertex_offset));
   for (int i = 0, accu = 0; i < num_cells; ++i) {

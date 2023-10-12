@@ -254,7 +254,7 @@ static void generate_icon_grid(
     strcat(
       strcpy(malloc(strlen(grid_dir) + 32), grid_dir), "icon_grid_R02B02.nc");
 
-  read_part_icon_grid_information(
+  yac_read_part_icon_grid_information(
     grid_filename, &nbr_vertices, &nbr_cells, &num_vertices_per_cell,
     &cell_to_vertex, &x_vertices, &y_vertices, &x_cells, &y_cells,
     &global_cell_id, &cell_mask,
@@ -286,17 +286,17 @@ static void generate_icon_grid(
         (test_harmonic(x_cells[i]*YAC_RAD, y_cells[i]*YAC_RAD)):DUMMY_VALUE;
   field_in_data = xmalloc(nbr_cells * sizeof(*field_in_data));
 
-  delete_icon_grid_data(&cell_mask,
-                        &global_cell_id,
-                        &cell_core_mask,
-                        &num_vertices_per_cell,
-                        &global_corner_id,
-                        &corner_core_mask,
-                        &cell_to_vertex,
-                        &x_cells,
-                        &y_cells,
-                        &x_vertices,
-                        &y_vertices);
+  yac_delete_icon_grid_data(&cell_mask,
+                            &global_cell_id,
+                            &cell_core_mask,
+                            &num_vertices_per_cell,
+                            &global_corner_id,
+                            &corner_core_mask,
+                            &cell_to_vertex,
+                            &x_cells,
+                            &y_cells,
+                            &x_vertices,
+                            &y_vertices);
 }
 
 static void generate_cube_grid(int comm_rank, int comm_size) {

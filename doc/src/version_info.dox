@@ -410,7 +410,7 @@
   - interpolation plan type pointsum
   - interpolation plan type point for special case of 1 nearest neighbour
   - yac_comm_bsend now integrated into communicator_mpi to allow for waiting of bsends to be completed (results in performance improvements)
-  - parallel reading of grid files especially required for high resolution grids like R02B11 (\ref read_icon_grid_information_parallel)
+  - parallel reading of grid files especially required for high resolution grids like R02B11 (\ref yac_read_icon_grid_information_parallel)
   - experimental new interpolation methods smoothed patch recovery
   - new communication routines yac_comm_isend, yac_comm_irecv, yac_comm_testsome, yac_comm_waitall, yac_comm_free_request, yac_comm_scatter_callback and yac_comm_reduce_callback
   - yac_comm_check can now be used to pass on control to communication from time to time when processes a kept busy with huge but low-priority tasks, used in conserv, nnn, and patch.

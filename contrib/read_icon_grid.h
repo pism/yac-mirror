@@ -38,11 +38,11 @@
 #include <mpi.h>
 
 /** \example test_read_icon.c
- * This contains examples for read_icon_grid.
+ * This contains examples for yac_read_icon_grid.
  */
 
 /** \example test_read_icon_parallel.c
- * This contains examples for parallel use of read_icon_grid.
+ * This contains examples for parallel use of yac_read_icon_grid.
  */
 
 /**
@@ -50,7 +50,7 @@
  * @param[in] filename name of the icon grid netcdf file
  * @returns %grid structure that contains the icon grid
  */
-struct basic_grid_data read_icon_grid(char * filename);
+struct basic_grid_data yac_read_icon_grid(char * filename);
 
 /**
  * reads in an icon grid netcdf file and return the grid information in
@@ -67,11 +67,11 @@ struct basic_grid_data read_icon_grid(char * filename);
  * @param[out] y_cells               latitudes of cell center
  * @param[out] cell_mask             mask for cells
  */
-void read_icon_grid_information(const char * filename, int * num_vertices,
-                                int * num_cells, int ** num_vertices_per_cell,
-                                int ** cell_to_vertex, double ** x_vertices,
-                                double ** y_vertices, double ** x_cells,
-                                double ** y_cells, int ** cell_mask);
+void yac_read_icon_grid_information(const char * filename, int * num_vertices,
+                                    int * num_cells, int ** num_vertices_per_cell,
+                                    int ** cell_to_vertex, double ** x_vertices,
+                                    double ** y_vertices, double ** x_cells,
+                                    double ** y_cells, int ** cell_mask);
 
 
 
@@ -96,7 +96,7 @@ void read_icon_grid_information(const char * filename, int * num_vertices,
  * @param[out] rank                  local MPI rank
  * @param[out] size                  number of MPI ranks
  */
-void read_part_icon_grid_information(
+void yac_read_part_icon_grid_information(
   const char * filename, int * num_vertices, int * num_cells,
   int ** num_vertices_per_cell, int ** cell_to_vertex,
   double ** x_vertices, double ** y_vertices,
@@ -133,14 +133,14 @@ void read_part_icon_grid_information(
  * @param[out] cell_mask             mask for cells
  */
 
-void read_icon_grid_information_parallel(
+void yac_read_icon_grid_information_parallel(
   const char * filename, MPI_Comm comm, int * num_vertices, int * num_cells,
   int ** num_vertices_per_cell, int ** cell_to_vertex, int ** global_cell_ids,
   int ** cell_owner, int ** global_vertex_ids, int ** vertex_owner,
   double ** x_vertices, double ** y_vertices, double ** x_cells,
   double ** y_cells, int ** cell_mask);
 
-struct basic_grid_data read_icon_grid_information_parallel2(
+struct basic_grid_data yac_read_icon_grid_information_parallel2(
   const char * filename, MPI_Comm comm);
 
 /**
@@ -159,15 +159,15 @@ struct basic_grid_data read_icon_grid_information_parallel2(
  * @param[out] y_vertices            latitudes of vertices
  */
 
-void delete_icon_grid_data( int ** cell_mask,
-                            int ** global_cell_id,
-                            int ** cell_core_mask,
-                            int ** num_vertices_per_cell,
-                            int ** global_corner_id,
-                            int ** corner_core_mask,
-                            int ** cell_to_vertex,
-                            double ** x_cells,
-                            double ** y_cells,
-                            double ** x_vertices,
-                            double ** y_vertices);
+void yac_delete_icon_grid_data( int ** cell_mask,
+                                int ** global_cell_id,
+                                int ** cell_core_mask,
+                                int ** num_vertices_per_cell,
+                                int ** global_corner_id,
+                                int ** corner_core_mask,
+                                int ** cell_to_vertex,
+                                double ** x_cells,
+                                double ** y_cells,
+                                double ** x_vertices,
+                                double ** y_vertices);
 

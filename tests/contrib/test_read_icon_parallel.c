@@ -147,7 +147,7 @@ int main(void) {
     double * x_cells, * y_cells;
     int * cell_mask;
 
-    read_icon_grid_information_parallel(
+    yac_read_icon_grid_information_parallel(
       filename, MPI_COMM_WORLD, &nbr_vertices, &nbr_cells, &num_vertices_per_cell,
       &cell_to_vertex, &global_cell_ids, &cell_owner, &global_vertex_ids,
       &vertex_owner, &x_vertices, &y_vertices, &x_cells, &y_cells, &cell_mask);
@@ -248,7 +248,7 @@ int main(void) {
   {
     set_even_io_rank_list(MPI_COMM_WORLD);
     struct basic_grid_data grid_data =
-      read_icon_grid_information_parallel2(filename, MPI_COMM_WORLD);
+      yac_read_icon_grid_information_parallel2(filename, MPI_COMM_WORLD);
     yac_basic_grid_data_free(grid_data);
     clear_yac_io_env();
   }

@@ -51,7 +51,7 @@
 static int * get_icon_cell_mask( int ncid, size_t nbr_cells );
 static int * get_icon_connect(int ncid, size_t nbr_cells);
 
-void read_part_icon_grid_information(
+void yac_read_part_icon_grid_information(
   const char * filename, int * nbr_vertices, int * nbr_cells,
   int ** num_vertices_per_cell, int ** cell_to_vertex,
   double ** x_vertices, double ** y_vertices,
@@ -60,7 +60,7 @@ void read_part_icon_grid_information(
   int ** global_corner_id, int ** corner_core_mask, int rank, int size) {
 
  // read the global grid
-  read_icon_grid_information(
+  yac_read_icon_grid_information(
     filename, nbr_vertices, nbr_cells, num_vertices_per_cell, cell_to_vertex,
     x_vertices, y_vertices, x_cells, y_cells, cell_mask);
 
@@ -204,11 +204,11 @@ void read_part_icon_grid_information(
   free(global_to_local_vertex);
 }
 
-void read_icon_grid_information(const char * filename, int * nbr_vertices,
-                                int * nbr_cells, int ** num_vertices_per_cell,
-                                int ** cell_to_vertex, double ** x_vertices,
-                                double ** y_vertices, double ** x_cells,
-                                double ** y_cells, int ** cell_mask) {
+void yac_read_icon_grid_information(const char * filename, int * nbr_vertices,
+                                    int * nbr_cells, int ** num_vertices_per_cell,
+                                    int ** cell_to_vertex, double ** x_vertices,
+                                    double ** y_vertices, double ** x_cells,
+                                    double ** y_cells, int ** cell_mask) {
 
 
 
@@ -218,12 +218,13 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
 
    /* Get vertex longitudes and latitudes of cells */
    size_t nbr_vertices_;
-   read_coords(ncid, "vlon", "vlat", x_vertices, y_vertices, &nbr_vertices_);
+   yac_read_coords(
+     ncid, "vlon", "vlat", x_vertices, y_vertices, &nbr_vertices_);
    *nbr_vertices = (int)nbr_vertices_;
 
    /* Get cell center longitudes and latitudes of cells */
    size_t nbr_cells_;
-   read_coords(ncid, "clon", "clat", x_cells, y_cells, &nbr_cells_);
+   yac_read_coords(ncid, "clon", "clat", x_cells, y_cells, &nbr_cells_);
    *nbr_cells = (int)nbr_cells_;
 
    /* Get mask of cells */
@@ -266,11 +267,11 @@ partition_idx_from_element_idx(unsigned element_idx, unsigned num_elements,
 
 static void convert_to_rad(int ncid, int varid, double * array, size_t count) {
 
-  if (check_coord_units(ncid, varid))
+  if (yac_check_coord_units(ncid, varid))
     for (size_t i = 0; i < count; ++i) array[i] *= YAC_RAD;
 }
 
-void read_icon_grid_information_parallel(
+void yac_read_icon_grid_information_parallel(
   const char * filename, MPI_Comm comm, int * nbr_vertices, int * nbr_cells,
   int ** num_vertices_per_cell, int ** cell_to_vertex, int ** global_cell_ids,
   int ** cell_owner, int ** global_vertex_ids, int ** vertex_owner,
@@ -899,7 +900,7 @@ static size_t * generate_offsets(size_t N, int * counts) {
   return offsets;
 }
 
-struct basic_grid_data read_icon_grid_information_parallel2(
+struct basic_grid_data yac_read_icon_grid_information_parallel2(
   const char * filename, MPI_Comm comm) {
 
   int comm_rank, comm_size;
@@ -1392,7 +1393,7 @@ struct basic_grid_data read_icon_grid_information_parallel2(
       while ((j < nvertices) && (core_vertices[j] < curr_vertex)) ++j;
       YAC_ASSERT(
         (j < nvertices) && (core_vertices[j] == curr_vertex),
-        "ERROR(read_icon_grid_information_parallel2): vertex id missmatch")
+        "ERROR(yac_read_icon_grid_information_parallel2): vertex id missmatch")
       edge_to_vertex[permutation[i]] = j;
     }
 
@@ -1447,7 +1448,7 @@ struct basic_grid_data read_icon_grid_information_parallel2(
   return grid_data;
 }
 
-struct basic_grid_data read_icon_grid (char * filename) {
+struct basic_grid_data yac_read_icon_grid (char * filename) {
 
   int nbr_vertices;
   int nbr_cells;
@@ -1460,11 +1461,11 @@ struct basic_grid_data read_icon_grid (char * filename) {
   double * x_cells = NULL;
   double * y_cells = NULL;
 
-  read_icon_grid_information(filename, &nbr_vertices, &nbr_cells,
-                             &num_vertices_per_cell, &cell_to_vertex, 
-                             &x_vertices, &y_vertices,
-                             &x_cells, &y_cells,
-                             &cell_mask);
+  yac_read_icon_grid_information(filename, &nbr_vertices, &nbr_cells,
+                                 &num_vertices_per_cell, &cell_to_vertex,
+                                 &x_vertices, &y_vertices,
+                                 &x_cells, &y_cells,
+                                 &cell_mask);
 
   free(x_cells);
   free(y_cells);
@@ -1559,17 +1560,17 @@ static int * get_icon_connect(int ncid, size_t nbr_cells) {
   return vertex_of_cell;
 }
 
-void delete_icon_grid_data( int ** cell_mask,
-                            int ** global_cell_id,
-                            int ** global_cell_id_rank,
-                            int ** num_vertices_per_cell,
-                            int ** global_corner_id,
-                            int ** global_corner_id_rank,
-                            int ** cell_to_vertex,
-                            double ** x_cells,
-                            double ** y_cells,
-                            double ** x_vertices,
-                            double ** y_vertices) {
+void yac_delete_icon_grid_data( int ** cell_mask,
+                                int ** global_cell_id,
+                                int ** global_cell_id_rank,
+                                int ** num_vertices_per_cell,
+                                int ** global_corner_id,
+                                int ** global_corner_id_rank,
+                                int ** cell_to_vertex,
+                                double ** x_cells,
+                                double ** y_cells,
+                                double ** x_vertices,
+                                double ** y_vertices) {
 
     free (*cell_mask);
     free (*global_cell_id);

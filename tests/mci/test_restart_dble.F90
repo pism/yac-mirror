@@ -360,7 +360,7 @@ SUBROUTINE generate_icon_grid(comm_rank, comm_size, grid_dir)
 
   LOGICAL, ALLOCATABLE :: cell_mask(:)
 
-  CALL fread_part_icon_grid_information(                                   &
+  CALL yac_read_part_icon_grid_information(                                &
     TRIM(grid_dir) // 'icon_grid_R02B02.nc', nbr_vertices, nbr_cells,      &
     num_vertices_per_cell, cell_to_vertex, x_vertices, y_vertices,         &
     x_cells, y_cells, global_cell_id, cell_mask_int, cell_core_mask,       &
@@ -413,22 +413,22 @@ CONTAINS
       2.0 + ((sin(2.0 * lat * YAC_RAD))**16.0  * cos(16.0 * lon * YAC_RAD))
   END FUNCTION test_harmonic
 
-  SUBROUTINE fread_part_icon_grid_information ( grid_file,             &
-                                                nbr_vertices,          &
-                                                nbr_cells,             &
-                                                num_vertices_per_cell, &
-                                                cell_to_vertex,        &
-                                                x_vertices,            &
-                                                y_vertices,            &
-                                                x_cells,               &
-                                                y_cells,               &
-                                                global_cell_ids,       &
-                                                cell_mask,             &
-                                                cell_core_mask,        &
-                                                global_corner_ids,     &
-                                                corner_core_mask,      &
-                                                comm_rank,             &
-                                                comm_size )
+  SUBROUTINE yac_read_part_icon_grid_information ( grid_file,             &
+                                                   nbr_vertices,          &
+                                                   nbr_cells,             &
+                                                   num_vertices_per_cell, &
+                                                   cell_to_vertex,        &
+                                                   x_vertices,            &
+                                                   y_vertices,            &
+                                                   x_cells,               &
+                                                   y_cells,               &
+                                                   global_cell_ids,       &
+                                                   cell_mask,             &
+                                                   cell_core_mask,        &
+                                                   global_corner_ids,     &
+                                                   corner_core_mask,      &
+                                                   comm_rank,             &
+                                                   comm_size )
 
     USE iso_c_binding, ONLY: c_int, c_ptr, c_f_pointer, c_null_char
 
@@ -436,21 +436,21 @@ CONTAINS
 
     INTERFACE
 
-      SUBROUTINE read_part_icon_grid_information ( grid_file,              &
-                                                   nbr_vertices,           &
-                                                   nbr_cells,              &
-                                                   num_vertices_per_cell,  &
-                                                   cell_to_vertex,         &
-                                                   x_vertices, y_vertices, &
-                                                   x_cells, y_cells,       &
-                                                   global_cell_ids,        &
-                                                   cell_mask,              &
-                                                   cell_core_mask,         &
-                                                   global_corner_ids,      &
-                                                   corner_core_mask,       &
-                                                   comm_rank,              &
-                                                   comm_size )             &
-        BIND ( c, name='read_part_icon_grid_information' )
+      SUBROUTINE yac_read_part_icon_grid_information_c ( grid_file,              &
+                                                         nbr_vertices,           &
+                                                         nbr_cells,              &
+                                                         num_vertices_per_cell,  &
+                                                         cell_to_vertex,         &
+                                                         x_vertices, y_vertices, &
+                                                         x_cells, y_cells,       &
+                                                         global_cell_ids,        &
+                                                         cell_mask,              &
+                                                         cell_core_mask,         &
+                                                         global_corner_ids,      &
+                                                         corner_core_mask,       &
+                                                         comm_rank,              &
+                                                         comm_size )             &
+        BIND ( c, name='yac_read_part_icon_grid_information' )
 
         USE, INTRINSIC :: iso_c_binding, only : c_int, c_char, c_ptr
 
@@ -471,7 +471,7 @@ CONTAINS
         INTEGER ( kind=c_int ), VALUE          :: comm_rank
         INTEGER ( kind=c_int ), VALUE          :: comm_size
 
-      END SUBROUTINE read_part_icon_grid_information
+      END SUBROUTINE yac_read_part_icon_grid_information_c
 
     END INTERFACE
 
@@ -504,20 +504,20 @@ CONTAINS
     TYPE(c_ptr)  :: global_corner_ids_
     TYPE(c_ptr)  :: corner_core_mask_
 
-    CALL read_part_icon_grid_information ( TRIM(grid_file) // c_null_char, &
-                                           nbr_vertices,                   &
-                                           nbr_cells,                      &
-                                           num_vertices_per_cell_,         &
-                                           cell_to_vertex_,                &
-                                           x_vertices_, y_vertices_,       &
-                                           x_cells_, y_cells_,             &
-                                           global_cell_ids_,               &
-                                           cell_mask_,                     &
-                                           cell_core_mask_,                &
-                                           global_corner_ids_,             &
-                                           corner_core_mask_,              &
-                                           comm_rank,                      &
-                                           comm_size )
+    CALL yac_read_part_icon_grid_information_c ( TRIM(grid_file) // c_null_char, &
+                                                 nbr_vertices,                   &
+                                                 nbr_cells,                      &
+                                                 num_vertices_per_cell_,         &
+                                                 cell_to_vertex_,                &
+                                                 x_vertices_, y_vertices_,       &
+                                                 x_cells_, y_cells_,             &
+                                                 global_cell_ids_,               &
+                                                 cell_mask_,                     &
+                                                 cell_core_mask_,                &
+                                                 global_corner_ids_,             &
+                                                 corner_core_mask_,              &
+                                                 comm_rank,                      &
+                                                 comm_size )
 
     CALL C_F_POINTER(num_vertices_per_cell_, num_vertices_per_cell, (/nbr_cells/))
     CALL C_F_POINTER(cell_to_vertex_, cell_to_vertex, (/SUM(num_vertices_per_cell)/))
@@ -533,7 +533,7 @@ CONTAINS
 
     cell_to_vertex = cell_to_vertex + 1
 
-  END SUBROUTINE fread_part_icon_grid_information
+  END SUBROUTINE yac_read_part_icon_grid_information
 
 END SUBROUTINE generate_icon_grid
 

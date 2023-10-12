@@ -86,7 +86,7 @@ int main(int argc, char** argv) {
 
   for (int i = 0; i < 2; ++i)
     grid_data[i] =
-      read_icon_grid_information_parallel2(
+      yac_read_icon_grid_information_parallel2(
         filenames[i], MPI_COMM_WORLD);
 
   struct yac_basic_grid * grids[2] =
