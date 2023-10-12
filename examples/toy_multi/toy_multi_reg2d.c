@@ -106,7 +106,7 @@ int main (int argc, char *argv[]) {
   int total_nbr_cells[2] = {num_cells_x, num_cells_y};
   int num_procs[2];
 
-  generate_reg2d_decomp(total_nbr_cells, comp_size, num_procs);
+  yac_generate_reg2d_decomp(total_nbr_cells, comp_size, num_procs);
 
   int block_pos[2];
   int block_size[2];

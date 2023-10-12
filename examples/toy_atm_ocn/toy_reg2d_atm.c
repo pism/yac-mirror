@@ -198,7 +198,7 @@ int main (int argc, char *argv[]) {
   total_nbr_cells[0] = (int)num_cells_x;
   total_nbr_cells[1] = (int)num_cells_y;
 
-  generate_reg2d_decomp(total_nbr_cells, size, num_procs);
+  yac_generate_reg2d_decomp(total_nbr_cells, size, num_procs);
 
   int block_pos[2];
   int block_size[2];

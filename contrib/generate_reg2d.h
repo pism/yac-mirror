@@ -47,7 +47,7 @@
 #ifndef GENERATE_REG2D_H
 #define GENERATE_REG2D_H
 
-void generate_reg2d_decomp(
+void yac_generate_reg2d_decomp(
   int num_points[2], int total_num_procs, int * num_procs);
 
 #endif // GENERATE_REG2D_H

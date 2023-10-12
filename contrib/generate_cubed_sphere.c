@@ -548,7 +548,7 @@ static void decompose_domain_2d(unsigned n, int size, int * cell_owner) {
     int num_procs[2];
     int curr_num_procs = proc_start[i+1] - proc_start[i];
 
-    generate_reg2d_decomp((int[2]){(int)n,(int)n}, curr_num_procs, num_procs);
+    yac_generate_reg2d_decomp((int[2]){(int)n,(int)n}, curr_num_procs, num_procs);
 
     int local_start_x[num_procs[0] + 1];
     int local_start_y[num_procs[1] + 1];
