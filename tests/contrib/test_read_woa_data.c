@@ -72,10 +72,10 @@ int main(void) {
   {
     // open woa data file
     char * woa_field_name = "s_an";
-    int woa_file = open_woa_output(test_data_file_name);
+    int woa_file = yac_open_woa_output(test_data_file_name);
 
-    struct fieldMetadata field_info;
-    read_woa_dimensions(woa_file, woa_field_name, &field_info);
+    struct yac_fieldMetadata field_info;
+    yac_read_woa_dimensions(woa_file, woa_field_name, &field_info);
 
     // check meta data
     if (field_info.nbrTimeSteps != TIME)
@@ -87,12 +87,12 @@ int main(void) {
     if (field_info.nbrLonPoints != LON)
       PUT_ERR("ERROR in meta data (nbrLonPoints)");
 
-    double * global_salinity = get_woa_memory(field_info);
+    double * global_salinity = yac_get_woa_memory(field_info);
 
     for (int time = 0; time < TIME; ++time) {
       for (int depth = 0; depth < DEPTH; ++depth) {
 
-        read_woa_timestep_level(
+        yac_read_woa_timestep_level(
           woa_file, global_salinity, field_info, time+1, depth+1);
 
         // check retrieved field data
@@ -102,9 +102,9 @@ int main(void) {
       }
     }
 
-    free_woa_memory(global_salinity);
+    yac_free_woa_memory(global_salinity);
 
-    close_woa_output(woa_file);
+    yac_close_woa_output(woa_file);
   }
 
   unlink(test_data_file_name);

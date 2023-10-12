@@ -218,13 +218,13 @@ int main (int argc, char *argv[]) {
   {
     char * fileName = "salinity_monthly_1deg.nc";
     char * woaFieldName = "s_an";
-    struct fieldMetadata fieldInfo;
+    struct yac_fieldMetadata fieldInfo;
 
-    int woaFile = open_woa_output ( fileName );
-    read_woa_dimensions ( woaFile, woaFieldName, &fieldInfo );
-    global_salinity = get_woa_memory ( fieldInfo);
-    read_woa_timestep_level ( woaFile, global_salinity, fieldInfo, 1, 1 );
-    close_woa_output ( woaFile );
+    int woaFile = yac_open_woa_output ( fileName );
+    yac_read_woa_dimensions ( woaFile, woaFieldName, &fieldInfo );
+    global_salinity = yac_get_woa_memory ( fieldInfo);
+    yac_read_woa_timestep_level ( woaFile, global_salinity, fieldInfo, 1, 1 );
+    yac_close_woa_output ( woaFile );
   }
 
   // temperature data
@@ -232,13 +232,13 @@ int main (int argc, char *argv[]) {
   {
     char * fileName = "temperature_monthly_1deg.nc";
     char * woaFieldName = "t_an";
-    struct fieldMetadata fieldInfo;
+    struct yac_fieldMetadata fieldInfo;
 
-    int woaFile = open_woa_output ( fileName );
-    read_woa_dimensions ( woaFile, woaFieldName, &fieldInfo );
-    global_temperature = get_woa_memory ( fieldInfo);
-    read_woa_timestep_level ( woaFile, global_temperature, fieldInfo, 1, 1 );
-    close_woa_output ( woaFile );
+    int woaFile = yac_open_woa_output ( fileName );
+    yac_read_woa_dimensions ( woaFile, woaFieldName, &fieldInfo );
+    global_temperature = yac_get_woa_memory ( fieldInfo);
+    yac_read_woa_timestep_level ( woaFile, global_temperature, fieldInfo, 1, 1 );
+    yac_close_woa_output ( woaFile );
   }
 
 #ifdef VERBOSE
@@ -270,8 +270,8 @@ int main (int argc, char *argv[]) {
     }
   }
 
-  free_woa_memory (global_salinity);
-  free_woa_memory (global_temperature);
+  yac_free_woa_memory (global_salinity);
+  yac_free_woa_memory (global_temperature);
 
   // now get everything into yac
 

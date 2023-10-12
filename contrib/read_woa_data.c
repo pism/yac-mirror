@@ -52,7 +52,7 @@
 
 /* ------------------------------------------------ */
 
-int open_woa_output(char const * input_file) {
+int yac_open_woa_output(char const * input_file) {
 
   int ncid;
   yac_nc_open(input_file, NC_NOWRITE, &ncid);
@@ -61,14 +61,14 @@ int open_woa_output(char const * input_file) {
 
 /* ------------------------------------------------ */
 
-void close_woa_output(int ncid) {
+void yac_close_woa_output(int ncid) {
   HANDLE_ERROR(nc_close(ncid));
 }
 
 /* ------------------------------------------------ */
 
-void read_woa_dimensions ( int fileId, char const * fieldName,
-                            struct fieldMetadata * fieldInfo ) {
+void yac_read_woa_dimensions ( int fileId, char const * fieldName,
+                               struct yac_fieldMetadata * fieldInfo ) {
 
   // set defaults
   fieldInfo->nbrLevels    = 1;
@@ -90,7 +90,8 @@ void read_woa_dimensions ( int fileId, char const * fieldName,
   HANDLE_ERROR(nc_inq_vartype(fileId, varId, &varType));
   YAC_ASSERT_F(
     (varType == NC_FLOAT) || (varType == NC_DOUBLE),
-    "ERROR(read_woa_dimensions): unsupported datatype for variable \"%s\" "
+    "ERROR(yac_read_woa_dimensions): "
+    "unsupported datatype for variable \"%s\" "
     "(has to be either NC_DOUBLE or NC_FLOAT)", fieldName)
 
   // get number of dimensions
@@ -142,7 +143,7 @@ void read_woa_dimensions ( int fileId, char const * fieldName,
 
 /* ------------------------------------------------ */
 
-double * get_woa_memory(struct fieldMetadata fieldInfo) {
+double * yac_get_woa_memory(struct yac_fieldMetadata fieldInfo) {
 
   return
     xmalloc(fieldInfo.nbrLatPoints * fieldInfo.nbrLonPoints * sizeof(double));
@@ -150,14 +151,14 @@ double * get_woa_memory(struct fieldMetadata fieldInfo) {
 
 /* ------------------------------------------------ */
 
-void free_woa_memory(double * data) {
+void yac_free_woa_memory(double * data) {
   free(data);
 }
 
 /* ------------------------------------------------ */
 
-void read_woa_timestep_level(
-  int fileId, double * cell_data, struct fieldMetadata fieldInfo,
+void yac_read_woa_timestep_level(
+  int fileId, double * cell_data, struct yac_fieldMetadata fieldInfo,
   int timeStep, int level) {
 
   size_t start[4] = {0,0,0,0};
@@ -167,7 +168,7 @@ void read_woa_timestep_level(
   if ( fieldInfo.levelDimIdx > -1 ) {
     YAC_ASSERT_F(
       (level > 0) && (level <= fieldInfo.nbrLevels),
-      "ERROR(read_woa_timestep_level): "
+      "ERROR(yac_read_woa_timestep_level): "
       "invalid level (has to be between 1 and %d)",
       (int)(fieldInfo.nbrLevels));
     start[fieldInfo.levelDimIdx] = level-1;
@@ -178,7 +179,7 @@ void read_woa_timestep_level(
   if ( fieldInfo.timeDimIdx > -1 ) {
     YAC_ASSERT_F(
       (timeStep > 0) && (timeStep <= fieldInfo.nbrTimeSteps),
-      "ERROR(read_woa_timestep_level): "
+      "ERROR(yac_read_woa_timestep_level): "
       "invalid time step (has to be between 1 and %d)",
       (int)(fieldInfo.nbrTimeSteps));
     start[fieldInfo.timeDimIdx] = timeStep-1;

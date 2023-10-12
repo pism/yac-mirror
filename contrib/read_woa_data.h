@@ -56,12 +56,12 @@
   *
   * These routines should be called in a specific order:
   *
-  * -# \ref open_woa_output
-  * -# \ref read_woa_dimensions
-  * -# \ref get_woa_memory
-  * -# \ref read_woa_timestep_level
-  * -# \ref free_woa_memory
-  * -# \ref close_woa_output
+  * -# \ref yac_open_woa_output
+  * -# \ref yac_read_woa_dimensions
+  * -# \ref yac_get_woa_memory
+  * -# \ref yac_read_woa_timestep_level
+  * -# \ref yac_free_woa_memory
+  * -# \ref yac_close_woa_output
   *
   * \remark These routines are adapted to read the current WOA NetCDF output.
   * \remark It is assumed that the horizonal dimension is available in a 1d array cell,
@@ -70,7 +70,7 @@
 
 
 
-struct fieldMetadata {
+struct yac_fieldMetadata {
   int varId;            //!< NetCDF variable ID
   size_t nbrTimeSteps;  //!< number of timesteps contained in the NetCDF file
   size_t nbrLevels;     //!< number of vertical levels/layers contained in the NetCDF file
@@ -88,22 +88,22 @@ struct fieldMetadata {
  * The function returns an integer value (the NetCDF ID) which has to be used by subsequent calls
  * when this file is accessed.
  */
-int open_woa_output ( char const * input_file );
+int yac_open_woa_output ( char const * input_file );
 
 /**
  * To close a NetCDF file
- * @param[in] fileId NetCDF file ID as it was returned by open_woa_output
+ * @param[in] fileId NetCDF file ID as it was returned by yac_open_woa_output
  */
-void close_woa_output ( int fileId );
+void yac_close_woa_output ( int fileId );
 
 /**
  * To read in the dimensions for arrays stored in the file
- * @param[in]  fileId    NetCDF file ID as it was returned by open_woa_output
+ * @param[in]  fileId    NetCDF file ID as it was returned by yac_open_woa_output
  * @param[in]  fieldName name of the array that shall be read in
  * @param[out] fieldInfo metadata information for the array
  */
-void read_woa_dimensions ( int fileId, char const * fieldName,
-                           struct fieldMetadata * fieldInfo );
+void yac_read_woa_dimensions ( int fileId, char const * fieldName,
+                               struct yac_fieldMetadata * fieldInfo );
 
 /**
  * To get the appropriate memory for the data to be read in
@@ -111,24 +111,24 @@ void read_woa_dimensions ( int fileId, char const * fieldName,
  * @return pointer to memory that is big enough to hold a single level of a
  *         single time step of the field associated to fieldInfo
  */
-double * get_woa_memory(struct fieldMetadata fieldInfo );
+double * yac_get_woa_memory(struct yac_fieldMetadata fieldInfo );
 
 /**
  * To release allocated memory
  * @param[in]  data memory for data from NetCDF file
  */
-void free_woa_memory(double * data);
+void yac_free_woa_memory(double * data);
 
 /**
  * To read in on timestep of one particular field
- * @param[in]  fileId    NetCDF file ID as it was returned by open_woa_output
+ * @param[in]  fileId    NetCDF file ID as it was returned by yac_open_woa_output
  * @param[out] cell_data one level of the requested field
  * @param[out] fieldInfo metadata information for the array
  * @param[in]  timestep  time step to be read from the NetCDF file
  * @param[in]  level     vertical level to be read from the NetCDF file
  */
-void read_woa_timestep_level(
-  int fileId, double * cell_data, struct fieldMetadata fieldInfo,
+void yac_read_woa_timestep_level(
+  int fileId, double * cell_data, struct yac_fieldMetadata fieldInfo,
   int timestep, int level);
 
 #endif // WOA_DATA_H
