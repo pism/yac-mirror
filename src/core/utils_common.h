@@ -98,9 +98,13 @@ int yac_name_type_pair_get_type(
    Macros
    ======================================================================= */
 
+#ifndef MAX
 #define MAX(a,b) ((a) > (b) ? (a) : (b))
+#endif
 
+#ifndef MIN
 #define MIN(a,b) ((a) < (b) ? (a) : (b))
+#define MIN
 
 #define YAC_ASSERT(exp, msg) \
   {if(!((exp))) die(((msg)));}
