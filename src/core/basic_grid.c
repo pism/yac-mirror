@@ -1,5 +1,5 @@
 /**
- * @file grid.c
+ * @file basic_grid.c
  *
  * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
  *                                 Rene Redler <rene.redler@mpimet.mpg.de>
@@ -49,7 +49,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "grid.h"
+#include "basic_grid.h"
 #include "grid_cell.h"
 #include "field_data_set.h"
 

@@ -54,7 +54,7 @@
 #include <float.h>
 #include <yaxt.h>
 
-#include "grid.h"
+#include "basic_grid.h"
 #include "dist_grid.h"
 #include "geometry.h"
 #include "yac_mpi_internal.h"

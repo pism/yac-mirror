@@ -44,7 +44,7 @@
 #include <stdio.h>
 #include <math.h>
 
-#include "grid.h"
+#include "basic_grid.h"
 #include "clipping.h"
 #include "area.h"
 #include "tests.h"

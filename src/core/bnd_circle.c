@@ -56,7 +56,7 @@
 
 #include "geometry.h"
 #include "utils_core.h"
-#include "grid.h"
+#include "basic_grid.h"
 #include "ensure_array_size.h"
 
 /** \file bnd_circle.c

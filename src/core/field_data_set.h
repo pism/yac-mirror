@@ -47,7 +47,7 @@
 #ifndef FIELD_DATA_SET_H
 #define FIELD_DATA_SET_H
 
-#include "grid.h"
+#include "basic_grid.h"
 #include "utils_common.h"
 #include "location.h"
 #include "field_data.h"

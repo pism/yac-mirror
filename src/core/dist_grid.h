@@ -50,7 +50,7 @@
 
 #include "geometry.h"
 #include "proc_sphere_part.h"
-#include "grid.h"
+#include "basic_grid.h"
 
 /** \example test_dist_grid_pair_parallel.c
  * A test for distributed grid pairs.

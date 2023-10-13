@@ -84,8 +84,8 @@ libyac_core_a_SOURCES = \
         geometry.h \
         basic_grid_data.c \
         basic_grid_data.h \
-        grid.c \
-        grid.h \
+        basic_grid.c \
+        basic_grid.h \
         grid_cell.c \
         grid_cell.h \
         grid_curve2d.c \

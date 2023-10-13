@@ -51,7 +51,7 @@
 #include "tests.h"
 #include "test_common.h"
 #include "yac_interface.h"
-#include "grid.h"
+#include "basic_grid.h"
 
 #define NBR_CELLS 2
 #define NBR_VERTICES 4

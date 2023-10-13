@@ -44,7 +44,7 @@
  */
 
 #include "tests.h"
-#include "grid.h"
+#include "basic_grid.h"
 #include "geometry.h"
 #include "test_common.h"
 

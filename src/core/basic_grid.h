@@ -1,5 +1,5 @@
 /**
- * @file grid.h
+ * @file basic_grid.h
  *
  * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
  *                                 Rene Redler <rene.redler@mpimet.mpg.de>
@@ -44,8 +44,8 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef GRID_H
-#define GRID_H
+#ifndef BASIC_GRID_H
+#define BASIC_GRID_H
 
 #include "basic_grid_data.h"
 #include "location.h"
@@ -94,5 +94,4 @@ size_t yac_basic_grid_add_mask_nocpy(
   int const * mask, char const * mask_name);
 void yac_basic_grid_delete(struct yac_basic_grid * grid);
 
-#endif // GRID_H
-
+#endif // BASIC_GRID_H

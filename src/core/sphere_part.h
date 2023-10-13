@@ -105,7 +105,7 @@
  * - returns list of matching polygons
  */
 
-#include "grid.h"
+#include "basic_grid.h"
 #include "geometry.h"
 
 /** \example test_bnd_sphere_part.c

@@ -47,7 +47,7 @@
 #ifndef GENERATE_CUBED_SPHERE_H
 #define GENERATE_CUBED_SPHERE_H
 
-#include "grid.h"
+#include "basic_grid.h"
 
 /** \example test_generate_cubed_sphere.c
  * A test for the generation of cubed sphere grids used in several toy models.

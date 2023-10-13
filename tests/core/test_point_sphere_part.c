@@ -48,7 +48,7 @@
 
 #include "tests.h"
 #include "test_common.h"
-#include "grid.h"
+#include "basic_grid.h"
 #include "sphere_part.h"
 #include "geometry.h"
 

@@ -41,7 +41,7 @@
 
 #include <netcdf.h>
 
-#include "grid.h"
+#include "basic_grid.h"
 #include "utils_common.h"
 #include "io_utils.h"
 #include "read_grid.h"

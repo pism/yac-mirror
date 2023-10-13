@@ -33,7 +33,7 @@
  * NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-#include "grid.h"
+#include "basic_grid.h"
 
 /** \example test_read_scrip.c
  * This contains examples for yac_read_scrip_grid.

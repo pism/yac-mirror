@@ -36,7 +36,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-#include "grid.h"
+#include "basic_grid.h"
 #include "geometry.h"
 #include "read_cube_csv_grid.h"
 #include "utils_common.h"

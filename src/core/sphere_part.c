@@ -58,7 +58,7 @@
 
 #include "sphere_part.h"
 #include "geometry.h"
-#include "grid.h"
+#include "basic_grid.h"
 #include "interval_tree.h"
 #include "utils_core.h"
 #include "ensure_array_size.h"

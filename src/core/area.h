@@ -44,7 +44,7 @@
 #ifndef AREA_H
 #define AREA_H
 
-#include "grid.h"
+#include "basic_grid.h"
 #include "clipping.h"
 
 /** \example test_area.c

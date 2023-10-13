@@ -49,7 +49,7 @@
 #include <stdio.h>
 #include <math.h>
 
-#include "grid.h"
+#include "basic_grid.h"
 #include "clipping.h"
 #include "geometry.h"
 #include "tests.h"

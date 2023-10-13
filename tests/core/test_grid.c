@@ -48,7 +48,7 @@
 #include <string.h>
 
 #include "tests.h"
-#include "grid.h"
+#include "basic_grid.h"
 #include "geometry.h"
 #include "ensure_array_size.h"
 #include "area.h"

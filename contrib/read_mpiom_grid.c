@@ -39,7 +39,7 @@
 
 #include <netcdf.h>
 
-#include "grid.h"
+#include "basic_grid.h"
 #include "geometry.h"
 #include "read_mpiom_grid.h"
 #include "utils_common.h"
