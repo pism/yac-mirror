@@ -83,6 +83,8 @@
 #define M_SQRT3_4 (0.866025403784438646764) /* sqrt(0.75) */
 #endif
 
+#define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
+
 // angle tolerance
 
 #define yac_angle_tol         (1e-9)

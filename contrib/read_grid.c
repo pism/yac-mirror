@@ -37,7 +37,7 @@
 #include <netcdf.h>
 #include <string.h>
 
-#include "grid.h"
+#include "geometry.h"
 #include "utils_common.h"
 #include "io_utils.h"
 
