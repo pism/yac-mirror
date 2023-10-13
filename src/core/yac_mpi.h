@@ -46,6 +46,8 @@
 #ifndef YAC_MPI_H
 #define YAC_MPI_H
 
+#include <mpi.h>
+
 void yac_yaxt_init(MPI_Comm comm);
 int yac_mpi_is_initialised();
 void yac_mpi_init();

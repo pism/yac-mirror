@@ -48,6 +48,7 @@
 #include <string.h>
 #include "event.h"
 #include "utils_mci.h"
+#include "utils_common.h"
 #include "component.h"
 #include "fields.h"
 

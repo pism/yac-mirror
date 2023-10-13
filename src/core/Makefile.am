@@ -53,11 +53,29 @@
 lib_LIBRARIES = libyac_core.a
 
 include_HEADERS = \
-        yac_core.h \
+        yac_mpi.h \
+        yac_types.h \
+        basic_grid_data.h \
+        location.h \
+        field_data.h \
+        basic_grid.h \
+        dist_grid.h \
+        interp_grid.h \
+        interp_method.h \
+        interp_method_avg.h \
+        interp_method_check.h \
+        interp_method_conserv.h \
+        interp_method_creep.h \
+        interp_method_nnn.h \
+        interp_method_fixed.h \
+        interp_method_file.h \
+        interp_method_hcsbb.h \
+        interp_method_spmap.h \
         interp_method_callback.h \
-        utils_common.h \
         interp_stack_config.h \
-        yac_mpi.h
+        interpolation.h \
+        interp_weights.h \
+        yac_core.h
 
 libyac_core_a_SOURCES = \
         area.c \

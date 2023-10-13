@@ -47,6 +47,7 @@
 #include <string.h>
 #include "event.h"
 #include "utils_mci.h"
+#include "utils_common.h"
 
 #define SECONDS_PER_DAY 86400
 

@@ -53,6 +53,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "utils_mci.h"
+#include "utils_common.h"
 #include "yac_mpi_common.h"
 #include "component.h"
 #include "yac_interface.h"

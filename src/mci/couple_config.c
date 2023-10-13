@@ -57,6 +57,7 @@
 #include "couple_config.h"
 #include "yac_interface.h"
 #include "mtime_calendar.h"
+#include "utils_common.h"
 
 struct yac_couple_config_grid {
   char const * name;
