@@ -51,7 +51,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "utils_common.h"
+#include "geometry.h"
 #include "dist_grid.h"
+#include "grid_cell.h"
 
 struct temp_corner {
   yac_int id;

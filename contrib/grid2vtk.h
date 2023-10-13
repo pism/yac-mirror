@@ -49,6 +49,7 @@
 #define GRID2VTK_H
 
 #include "basic_grid.h"
+#include "grid_cell.h"
 
 /** \example test_grid2vtk.c
  * This contains some examples on how to use the

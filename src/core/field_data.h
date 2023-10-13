@@ -47,7 +47,7 @@
 #ifndef FIELD_DATA_H
 #define FIELD_DATA_H
 
-#include "utils_common.h"
+#include "yac_types.h"
 
 struct yac_field_data;
 

@@ -53,7 +53,7 @@
 #include <assert.h>
 #include <yaxt.h>
 
-#include "dist_grid.h"
+#include "dist_grid_internal.h"
 #include "interp_grid.h"
 #include "geometry.h"
 #include "yac_mpi_internal.h"

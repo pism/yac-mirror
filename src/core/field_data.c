@@ -49,7 +49,7 @@
 #include <stdlib.h>
 
 #include "field_data.h"
-#include "ppm/core.h"
+#include "utils_common.h"
 
 struct yac_field_data {
   struct {

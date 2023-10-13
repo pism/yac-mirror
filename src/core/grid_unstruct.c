@@ -45,6 +45,7 @@
 
 #include "basic_grid_data.h"
 #include "geometry.h"
+#include "utils_common.h"
 
 struct temp_edge {
   yac_int vertex[2];

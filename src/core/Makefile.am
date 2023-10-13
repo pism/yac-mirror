@@ -75,6 +75,7 @@ libyac_core_a_SOURCES = \
         ppm/xstdio.c \
         dist_grid.c \
         dist_grid.h \
+        dist_grid_internal.h \
         ensure_array_size.c \
         ensure_array_size.h \
         field_data.c \

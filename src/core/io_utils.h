@@ -56,6 +56,8 @@
 
 #include <mpi.h>
 
+#include "utils_common.h"
+
 void yac_get_io_ranks(
   MPI_Comm comm, int * local_is_io, int ** io_ranks, int * num_io_ranks);
 

@@ -73,6 +73,7 @@
 #include <float.h>
 
 #include "basic_grid.h"
+#include "grid_cell.h"
 #include "utils_core.h"
 
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180

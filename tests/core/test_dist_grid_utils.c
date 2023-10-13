@@ -47,6 +47,7 @@
 #include <stdio.h>
 #include "dist_grid_utils.h"
 #include "tests.h"
+#include "geometry.h"
 
 static void check_basic_grid_data(
   struct yac_basic_grid_data grid_data,

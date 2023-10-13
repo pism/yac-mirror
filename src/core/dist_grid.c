@@ -55,11 +55,12 @@
 #include <yaxt.h>
 
 #include "basic_grid.h"
-#include "dist_grid.h"
+#include "dist_grid_internal.h"
 #include "geometry.h"
 #include "yac_mpi_internal.h"
 #include "utils_core.h"
 #include "sphere_part.h"
+#include "proc_sphere_part.h"
 #include "ensure_array_size.h"
 #include "interp_grid.h"
 #include "field_data_set.h"

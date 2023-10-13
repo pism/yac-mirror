@@ -47,7 +47,7 @@
 #define INTERP_WEIGHTS_INTERNAL_H
 
 #include "interp_weights.h"
-#include "dist_grid.h"
+#include "dist_grid_internal.h"
 
 /**
  * adds targets that are to get a fixed value

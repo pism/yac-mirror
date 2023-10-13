@@ -53,9 +53,6 @@
 #include "ppm/core.h"
 #include "yac_types.h"
 
-typedef double(*yac_coordinate_pointer)[3];
-typedef double const (* const yac_const_coordinate_pointer)[3] ;
-
 int yac_file_exists(const char * filename);
 
 /**

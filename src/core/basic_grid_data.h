@@ -47,10 +47,7 @@
 #ifndef BASIC_GRID_DATA_H
 #define BASIC_GRID_DATA_H
 
-#include "utils_common.h"
-#include "grid_cell.h"
-
-typedef size_t (* yac_size_t_2_pointer)[2];
+#include "yac_types.h"
 
 struct yac_basic_grid_data {
   yac_coordinate_pointer vertex_coordinates;

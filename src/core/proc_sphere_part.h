@@ -46,7 +46,8 @@
 #ifndef PROC_SPHERE_PART_H
 #define PROC_SPHERE_PART_H
 
-#include "dist_grid.h"
+#include "yac_types.h"
+#include "geometry.h"
 
 /** \example test_point_sphere_part.c
 * This contains a test of the proc_sphere_part grid search algorithm.
