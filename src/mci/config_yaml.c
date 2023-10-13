@@ -52,11 +52,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+
 #include "yac_interface.h"
 #include "yac_core.h"
 #include "utils_mci.h"
 #include "config_yaml.h"
 #include "mtime_calendar.h"
+#include "geometry.h"
 
 typedef struct fy_document * fy_document_t;
 typedef struct fy_node * fy_node_t;

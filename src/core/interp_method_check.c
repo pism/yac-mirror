@@ -46,7 +46,9 @@
 #include "config.h"
 #endif
 
-#include "string.h"
+#include <string.h>
+
+#include "interp_method_internal.h"
 #include "utils_core.h"
 #include "ensure_array_size.h"
 #include "interp_method_check.h"

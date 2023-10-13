@@ -52,8 +52,9 @@
 #include "config.h"
 #endif
 
-#include "string.h"
+#include <string.h>
 
+#include "interp_method_internal.h"
 #include "interp_method_creep.h"
 #include "yac_mpi_internal.h"
 #include "ensure_array_size.h"

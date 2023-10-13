@@ -46,24 +46,11 @@
 #ifndef INTERP_METHOD_H
 #define INTERP_METHOD_H
 
-#include "interp_weights_internal.h"
-#include "interp_grid_internal.h"
+#include "interp_weights.h"
+#include "interp_grid.h"
 #include "yac_types.h"
 
 struct interp_method;
-struct interp_method_vtable {
-
-   size_t (*do_search)(struct interp_method * method,
-                       struct yac_interp_grid * grid,
-                       size_t * tgt_points, size_t count,
-                       struct yac_interp_weights * weights);
-   void (*delete)(struct interp_method * method);
-};
-
-struct interp_method {
-
-   struct interp_method_vtable *vtable;
-};
 
 struct yac_interp_weights * yac_interp_method_do_search(
   struct interp_method ** method, struct yac_interp_grid * grid);

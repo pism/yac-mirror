@@ -53,8 +53,9 @@
 #include "config.h"
 #endif
 
-#include "string.h"
+#include <string.h>
 
+#include "interp_method_internal.h"
 #include "interp_method_hcsbb.h"
 #include "yac_lapack_interface.h"
 #include "geometry.h"

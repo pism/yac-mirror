@@ -64,6 +64,7 @@
 #include "fields.h"
 #include "couple_config.h"
 #include "config_yaml.h"
+#include "geometry.h"
 
 int const YAC_LOCATION_CELL   = YAC_LOC_CELL;
 int const YAC_LOCATION_CORNER = YAC_LOC_CORNER;

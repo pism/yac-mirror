@@ -45,6 +45,7 @@
 
 #include <string.h>
 
+#include "interp_method_internal.h"
 #include "interp_method_file.h"
 #include "dist_grid.h"
 #include "yac_mpi_internal.h"

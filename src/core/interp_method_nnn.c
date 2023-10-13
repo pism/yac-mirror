@@ -47,8 +47,9 @@
 #include "config.h"
 #endif
 
-#include "string.h"
+#include <string.h>
 
+#include "interp_method_internal.h"
 #include "interp_method_nnn.h"
 #include "yac_lapack_interface.h"
 

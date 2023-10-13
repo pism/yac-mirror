@@ -52,7 +52,7 @@
 #include "test_common.h"
 #include "geometry.h"
 #include "read_icon_grid.h"
-#include "interp_grid.h"
+#include "interp_grid_internal.h"
 #include "dist_grid_utils.h"
 #include "yac_mpi.h"
 

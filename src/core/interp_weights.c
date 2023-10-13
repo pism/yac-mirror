@@ -53,7 +53,7 @@
 #define WEIGHT_TOL (1e-9)
 
 #include "yac_mpi_internal.h"
-#include "interp_weights.h"
+#include "interp_weights_internal.h"
 #include "ensure_array_size.h"
 #include "io_utils.h"
 #include "utils_core.h"

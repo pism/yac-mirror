@@ -47,7 +47,9 @@
 #include "config.h"
 #endif
 
-#include "string.h"
+#include <string.h>
+
+#include "interp_method_internal.h"
 #include "grid_cell.h"
 #include "interp_method_avg.h"
 #include "yac_lapack_interface.h"

@@ -55,6 +55,7 @@
 #include "config_yaml.h"
 #include "instance.h"
 #include "event.h"
+#include "geometry.h"
 
 static void check_couple_config(struct yac_couple_config * couple_config);
 static struct yac_couple_config * generate_couple_config_from_YAML_parallel(

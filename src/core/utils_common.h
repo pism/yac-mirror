@@ -92,6 +92,10 @@ char const * yac_name_type_pair_get_name(
 int yac_name_type_pair_get_type(
   struct yac_name_type_pair const * pairs, size_t count, char const * name);
 
+void yac_qsort_index(
+  void * a, size_t count, size_t size,
+  int (*compare)(void const *, void const *), size_t * idx);
+
 /* =======================================================================
    Macros
    ======================================================================= */

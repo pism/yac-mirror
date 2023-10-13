@@ -48,8 +48,10 @@
 #include "config.h"
 #endif
 
+#include <math.h>
 #include <string.h>
 
+#include "geometry.h"
 #include "yac_mpi_internal.h"
 #include "interp_stack_config.h"
 

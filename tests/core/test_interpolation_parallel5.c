@@ -62,6 +62,7 @@
 #include "interpolation.h"
 #include "test_common.h"
 #include "weight_file_common.h"
+#include "geometry.h"
 
 int main(int argc, char *argv[]) {
 

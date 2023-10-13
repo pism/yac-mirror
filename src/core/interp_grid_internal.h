@@ -47,7 +47,7 @@
 #define INTERP_GRID_INTERNAL_H
 
 #include "interp_grid.h"
-#include "dist_grid.h"
+#include "dist_grid_internal.h"
 
 /**
  * gets all unmasked points available in the local part of the

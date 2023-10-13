@@ -51,6 +51,7 @@
 #include "interp_method_fixed.h"
 #include "dist_grid_utils.h"
 #include "yac_mpi.h"
+#include "geometry.h"
 
 #include <mpi.h>
 #include <yaxt.h>

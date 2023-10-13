@@ -48,6 +48,7 @@
 #include "config.h"
 #endif
 
+#include "interp_method_internal.h"
 #include "interp_method_fixed.h"
 
 static size_t do_search_fixed(struct interp_method * method,

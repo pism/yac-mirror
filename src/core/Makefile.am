@@ -99,6 +99,7 @@ libyac_core_a_SOURCES = \
         interp_grid_internal.h \
         interp_method.c \
         interp_method.h \
+        interp_method_internal.h \
         interp_method_avg.c \
         interp_method_avg.h \
         interp_method_callback.c \

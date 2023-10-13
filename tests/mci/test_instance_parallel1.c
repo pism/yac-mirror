@@ -61,6 +61,7 @@
 #include "config_yaml.h"
 #include "interp_method_callback.h"
 #include "event.h"
+#include "geometry.h"
 
 static void compute_weights_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,

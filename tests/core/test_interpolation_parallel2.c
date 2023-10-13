@@ -57,7 +57,7 @@
 #include "yac_mpi.h"
 #include "interpolation.h"
 #include "test_common.h"
-
+#include "geometry.h"
 
 static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
                       enum yac_interp_weights_reorder_type reorder_type);

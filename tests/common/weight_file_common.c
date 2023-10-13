@@ -43,6 +43,7 @@
  */
 
 #include <string.h>
+#include <math.h>
 #include <netcdf.h>
 
 #include "tests.h"

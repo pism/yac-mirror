@@ -48,8 +48,9 @@
 #endif
 
 #include <float.h>
+#include <string.h>
 
-#include "string.h"
+#include "interp_method_internal.h"
 #include "interp_method_spmap.h"
 #include "ensure_array_size.h"
 

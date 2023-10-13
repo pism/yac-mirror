@@ -59,6 +59,7 @@
 #include "interpolation.h"
 #include "test_common.h"
 #include "weight_file_common.h"
+#include "geometry.h"
 
 static void
 generate_ref_weights();

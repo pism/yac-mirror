@@ -59,6 +59,7 @@
 #include "interpolation.h"
 #include "test_common.h"
 #include "weight_file_common.h"
+#include "geometry.h"
 
 // needs to be a multiple of 2
 #define NUM_CELLS_X 128

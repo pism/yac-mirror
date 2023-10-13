@@ -56,6 +56,7 @@
 #include "yac_mpi.h"
 #include "interpolation.h"
 #include "test_common.h"
+#include "geometry.h"
 
 #define MAX_COLLECTION_SIZE (10)
 
