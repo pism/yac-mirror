@@ -51,12 +51,31 @@
 #include "ppm/core.h"
 #include "field_data_set.h"
 
-struct yac_field_data_set yac_field_data_set_init() {
-  struct yac_field_data_set field_data_set =
-    {.cell = yac_field_data_init(),
-     .vertex = yac_field_data_init(),
-     .edge = yac_field_data_init()};
+struct yac_field_data_set {
+  struct yac_field_data cell, vertex, edge;
+};
+
+struct yac_field_data_set *
+  yac_field_data_set_new(
+    struct yac_field_data cell_field_data,
+    struct yac_field_data vertex_field_data,
+    struct yac_field_data edge_field_data) {
+
+  struct yac_field_data_set * field_data_set =
+    xmalloc(1 * sizeof(*field_data_set));
+
+  field_data_set->cell = cell_field_data;
+  field_data_set->vertex = vertex_field_data;
+  field_data_set->edge = edge_field_data;
+
   return field_data_set;
+}
+
+struct yac_field_data_set * yac_field_data_set_empty_new() {
+
+  return
+    yac_field_data_set_new(
+      yac_field_data_init(), yac_field_data_init(), yac_field_data_init());
 }
 
 struct yac_field_data * yac_field_data_set_get_field_data(
@@ -126,8 +145,9 @@ size_t yac_field_data_set_add_coordinates(
       field_data_set, location, coordinates_cpy);
 }
 
-void yac_field_data_set_free(struct yac_field_data_set field_data_set) {
-  yac_field_data_free(field_data_set.cell);
-  yac_field_data_free(field_data_set.vertex);
-  yac_field_data_free(field_data_set.edge);
+void yac_field_data_set_delete(struct yac_field_data_set * field_data_set) {
+  yac_field_data_free(field_data_set->cell);
+  yac_field_data_free(field_data_set->vertex);
+  yac_field_data_free(field_data_set->edge);
+  free(field_data_set);
 }

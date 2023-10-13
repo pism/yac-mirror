@@ -51,11 +51,14 @@
 #include "utils_common.h"
 #include "location.h"
 
-struct yac_field_data_set {
-  struct yac_field_data cell, vertex, edge;
-};
+struct yac_field_data_set;
 
-struct yac_field_data_set yac_field_data_set_init();
+struct yac_field_data_set * yac_field_data_set_empty_new();
+struct yac_field_data_set *
+  yac_field_data_set_new(
+    struct yac_field_data cell_field_data,
+    struct yac_field_data vertex_field_data,
+    struct yac_field_data edge_field_data);
 size_t yac_field_data_set_add_mask(
   struct yac_field_data_set * field_data_set,
   enum yac_location location, int const * mask, size_t count,
@@ -72,7 +75,7 @@ size_t yac_field_data_set_add_coordinates_nocpy(
   enum yac_location location, yac_coordinate_pointer coordinates);
 struct yac_field_data * yac_field_data_set_get_field_data(
   struct yac_field_data_set * field_data_set, enum yac_location location);
-void yac_field_data_set_free(struct yac_field_data_set field_data_set);
+void yac_field_data_set_delete(struct yac_field_data_set * field_data_set);
 
 #endif // FIELD_DATA_SET_H
 

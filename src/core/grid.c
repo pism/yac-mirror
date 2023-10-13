@@ -56,7 +56,7 @@
 struct yac_basic_grid {
   char * name;
   int is_empty;
-  struct yac_field_data_set field_data_set;
+  struct yac_field_data_set * field_data_set;
   struct yac_basic_grid_data data;
 };
 
@@ -93,7 +93,7 @@ struct yac_basic_grid * yac_basic_grid_new(
 
   grid->name = strdup(name);
   grid->is_empty = 0;
-  grid->field_data_set = yac_field_data_set_init();
+  grid->field_data_set = yac_field_data_set_empty_new();
   grid->data = grid_data;
 
   return grid;
@@ -112,7 +112,7 @@ void yac_basic_grid_delete(struct yac_basic_grid * grid) {
     grid, "ERROR(yac_basic_grid_delete): "
     "NULL is not a valid value for argument grid")
   free(grid->name);
-  yac_field_data_set_free(grid->field_data_set);
+  yac_field_data_set_delete(grid->field_data_set);
   yac_basic_grid_data_free(grid->data);
   free(grid);
 }
@@ -256,7 +256,7 @@ size_t yac_basic_grid_add_coordinates_nocpy(
 
   return
     yac_field_data_set_add_coordinates_nocpy(
-      &grid->field_data_set, location, coordinates);
+      grid->field_data_set, location, coordinates);
 }
 
 size_t yac_basic_grid_add_coordinates(
@@ -272,7 +272,7 @@ size_t yac_basic_grid_add_coordinates(
 
   return
     yac_field_data_set_add_coordinates(
-      &grid->field_data_set, location, coordinates, count);
+      grid->field_data_set, location, coordinates, count);
 }
 
 size_t yac_basic_grid_add_mask_nocpy(
@@ -289,7 +289,7 @@ size_t yac_basic_grid_add_mask_nocpy(
 
   return
     yac_field_data_set_add_mask_nocpy(
-      &grid->field_data_set, location, mask, mask_name);
+      grid->field_data_set, location, mask, mask_name);
 }
 
 size_t yac_basic_grid_add_mask(
@@ -305,7 +305,7 @@ size_t yac_basic_grid_add_mask(
 
   return
     yac_field_data_set_add_mask(
-      &grid->field_data_set, location, mask, count, mask_name);
+      grid->field_data_set, location, mask, count, mask_name);
 }
 
 struct yac_field_data * yac_basic_grid_get_field_data(
@@ -320,7 +320,7 @@ struct yac_field_data * yac_basic_grid_get_field_data(
   else
     return
       yac_field_data_set_get_field_data(
-        &(grid->field_data_set), location);
+        grid->field_data_set, location);
 }
 
 void yac_basic_grid_data_free(struct yac_basic_grid_data grid) {

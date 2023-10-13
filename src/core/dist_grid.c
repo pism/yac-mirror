@@ -143,7 +143,7 @@ struct dist_grid {
   int * core_mask[3];
   yac_int * sorted_ids[3];
   size_t * sorted_reorder_idx[3];
-  struct yac_field_data_set field_data;
+  struct yac_field_data_set * field_data;
   MPI_Comm comm;
 };
 
@@ -2655,9 +2655,9 @@ static struct dist_grid generate_dist_grid(
                       &(dist_grid.sorted_reorder_idx[CORNER]));
   generate_sorted_ids(edge_ids, num_edges, &(dist_grid.sorted_ids[EDGE]),
                       &(dist_grid.sorted_reorder_idx[EDGE]));
-  dist_grid.field_data.cell = cell_field_data;
-  dist_grid.field_data.vertex = vertex_field_data;
-  dist_grid.field_data.edge = edge_field_data;
+  dist_grid.field_data =
+    yac_field_data_set_new(
+      cell_field_data, vertex_field_data, edge_field_data);
 
   generate_dist_grid_remote_point_infos(
     &dist_grid, proc_sphere_part, dist_owner);
@@ -2890,16 +2890,8 @@ void yac_dist_grid_get_local_unmasked_points(
 static struct yac_field_data * yac_dist_grid_get_field_data(
   struct dist_grid * dist_grid, enum yac_location location) {
 
-  YAC_ASSERT(
-    (location == CELL) || (location == CORNER) || (location == EDGE),
-    "ERROR(yac_dist_grid_get_field_data): invalid location")
-
-  switch (location) {
-    default:
-    case(CELL): return &(dist_grid->field_data.cell);
-    case(CORNER): return &(dist_grid->field_data.vertex);
-    case(EDGE): return &(dist_grid->field_data.edge);
-  };
+  return
+    yac_field_data_set_get_field_data(dist_grid->field_data, location);
 }
 
 int const * yac_dist_grid_get_field_mask(
@@ -2985,7 +2977,7 @@ static void yac_dist_grid_free(struct dist_grid grid) {
     free(grid.sorted_reorder_idx[i]);
     yac_remote_point_infos_free(grid.owners[i], grid.total_count[i]);
   }
-  yac_field_data_set_free(grid.field_data);
+  yac_field_data_set_delete(grid.field_data);
 }
 
 void yac_dist_grid_pair_delete(struct dist_grid_pair * grid_pair) {
@@ -3240,11 +3232,15 @@ static void get_pack_sizes_cell(
   MPI_Datatype bnd_circle_dt, MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   int pack_size_base_cell =
-    get_pack_size_base_cell(dist_grid->field_data.cell, bnd_circle_dt, comm);
+    get_pack_size_base_cell(
+      *yac_field_data_set_get_field_data(dist_grid->field_data, CELL),
+      bnd_circle_dt, comm);
   int pack_size_base_vertex =
-    get_pack_size_base_vertex(dist_grid->field_data.vertex, comm);
+    get_pack_size_base_vertex(
+      *yac_field_data_set_get_field_data(dist_grid->field_data, CORNER), comm);
   int pack_size_base_edge =
-    get_pack_size_base_edge(dist_grid->field_data.edge, comm);
+    get_pack_size_base_edge(
+      *yac_field_data_set_get_field_data(dist_grid->field_data, EDGE), comm);
 
   for (size_t i = 0; i < count; ++i) {
     size_t idx = (size_t)(pos[i]);
@@ -3274,7 +3270,8 @@ static void get_pack_sizes_vertex(
   MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   int pack_size_base_vertex =
-    get_pack_size_base_vertex(dist_grid->field_data.vertex, comm);
+    get_pack_size_base_vertex(
+      *yac_field_data_set_get_field_data(dist_grid->field_data, CORNER), comm);
   for (size_t i = 0; i < count; ++i)
     pack_sizes[i] =
       pack_size_base_vertex +
@@ -3287,9 +3284,12 @@ static void get_pack_sizes_edge(
   MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   int pack_size_base_vertex =
-    get_pack_size_base_vertex(dist_grid->field_data.vertex, comm);
+    get_pack_size_base_vertex(
+      *yac_field_data_set_get_field_data(
+        dist_grid->field_data, CORNER), comm);
   int pack_size_base_edge =
-    get_pack_size_base_edge(dist_grid->field_data.edge, comm);
+    get_pack_size_base_edge(
+      *yac_field_data_set_get_field_data(dist_grid->field_data, EDGE), comm);
   for (size_t i = 0; i < count; ++i) {
     size_t * curr_vertices = dist_grid->edge_to_vertex[pos[i]];
     pack_sizes[i] =
@@ -3368,7 +3368,8 @@ static void pack_grid_data_vertex(
     point_info_dt, comm);
   // pack field data
   pack_field_data(
-    idx, buffer, buffer_size, position, dist_grid->field_data.vertex, comm);
+    idx, buffer, buffer_size, position,
+    *yac_field_data_set_get_field_data(dist_grid->field_data, CORNER), comm);
 }
 
 static void pack_grid_data_edge_(
@@ -3403,7 +3404,8 @@ static void pack_grid_data_edge_(
     point_info_dt, comm);
   // pack field data
   pack_field_data(
-    idx, buffer, buffer_size, position, dist_grid->field_data.edge, comm);
+    idx, buffer, buffer_size, position,
+    *yac_field_data_set_get_field_data(dist_grid->field_data, EDGE), comm);
 }
 
 static void pack_grid_data_edge(
@@ -3436,7 +3438,8 @@ static void pack_grid_data_cell(
       comm), comm);
   // pack field data
   pack_field_data(
-    idx, buffer, buffer_size, position, dist_grid->field_data.cell, comm);
+    idx, buffer, buffer_size, position,
+    *yac_field_data_set_get_field_data(dist_grid->field_data, CELL), comm);
   // num_vertices
   yac_mpi_call(
     MPI_Pack(&num_vertices, 1, MPI_INT, buffer,
@@ -3703,8 +3706,8 @@ static void yac_dist_grid_add_vertices(
   }
   // add field data
   add_field_data(
-    &(dist_grid->field_data.vertex), temp_vertex_field_data,
-    vertices, sizeof(*vertices),
+    yac_field_data_set_get_field_data(dist_grid->field_data, CORNER),
+    temp_vertex_field_data, vertices, sizeof(*vertices),
     num_total_vertices, new_num_total_vertices);
   yac_quicksort_index_yac_int_size_t(
     sorted_vertex_ids, new_num_total_vertices, sorted_vertex_reorder_idx);
@@ -3819,7 +3822,8 @@ static void yac_dist_grid_add_edges(
   }
   // add field data
   add_field_data(
-    &(dist_grid->field_data.edge), temp_edge_field_data, edges, sizeof(*edges),
+    yac_field_data_set_get_field_data(dist_grid->field_data, EDGE),
+    temp_edge_field_data, edges, sizeof(*edges),
     num_total_edges, new_num_total_edges);
   yac_quicksort_index_yac_int_size_t(
     sorted_edge_ids, new_num_total_edges, sorted_edge_reorder_idx);
@@ -3970,8 +3974,8 @@ static void yac_dist_grid_add_cells(
   }
   // add field data
   add_field_data(
-    &(dist_grid->field_data.cell), temp_cell_field_data,
-    reorder_idx, sizeof(*reorder_idx),
+    yac_field_data_set_get_field_data(dist_grid->field_data, CELL),
+    temp_cell_field_data, reorder_idx, sizeof(*reorder_idx),
     num_total_cells, new_num_total_cells);
   yac_quicksort_index_yac_int_size_t(
     sorted_cell_ids, new_num_total_cells, sorted_cell_reorder_idx);
@@ -4070,11 +4074,16 @@ static void unpack_grid_data_cells(
   size_t edges_array_size = 0;
 
   struct temp_field_data temp_cell_field_data =
-    temp_field_data_init(dist_grid->field_data.cell, count);
+    temp_field_data_init(
+      *yac_field_data_set_get_field_data(dist_grid->field_data, CELL), count);
   struct temp_field_data temp_vertex_field_data =
-    temp_field_data_init(dist_grid->field_data.vertex, 3 * count);
+    temp_field_data_init(
+      *yac_field_data_set_get_field_data(dist_grid->field_data, CORNER),
+      3 * count);
   struct temp_field_data temp_edge_field_data =
-    temp_field_data_init(dist_grid->field_data.edge, 3 * count);
+    temp_field_data_init(
+      *yac_field_data_set_get_field_data(dist_grid->field_data, EDGE),
+      3 * count);
 
   for (size_t i = 0, buffer_offset = 0; i < count; ++i) {
 
@@ -4161,7 +4170,9 @@ static void unpack_grid_data_vertices(
   struct global_vertex_reorder * vertices = xmalloc(count * sizeof(*vertices));
 
   struct temp_field_data temp_vertex_field_data =
-    temp_field_data_init(dist_grid->field_data.vertex, count);
+    temp_field_data_init(
+      *yac_field_data_set_get_field_data(dist_grid->field_data, CORNER),
+      count);
 
   for (size_t i = 0, buffer_offset = 0; i < count; ++i) {
 
@@ -4194,9 +4205,13 @@ static void unpack_grid_data_edges(
     xmalloc(2 * count * sizeof(*vertices));
 
   struct temp_field_data temp_edge_field_data =
-    temp_field_data_init(dist_grid->field_data.edge, count);
+    temp_field_data_init(
+      *yac_field_data_set_get_field_data(dist_grid->field_data, EDGE),
+      count);
   struct temp_field_data temp_vertex_field_data =
-    temp_field_data_init(dist_grid->field_data.vertex, 2 * count);
+    temp_field_data_init(
+      *yac_field_data_set_get_field_data(dist_grid->field_data, CORNER),
+      2 * count);
 
   for (size_t i = 0, buffer_offset = 0; i < count; ++i) {
 
