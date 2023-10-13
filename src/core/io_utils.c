@@ -52,7 +52,7 @@
 #define IO_MAX_NUM_RANKS_STR "YAC_IO_MAX_NUM_RANKS"
 #define IO_RANK_EXCLUDE_LIST_STR "YAC_IO_RANK_EXCLUDE_LIST"
 #define IO_MAX_NUM_RANKS_PER_NODE "YAC_IO_MAX_NUM_RANKS_PER_NODE"
-int const default_max_num_io_rank_per_node = 1;
+#define DEFAULT_MAX_NUM_IO_RANK_PER_NODE (1);
 
 static inline int compare_int(const void * a, const void * b) {
 
@@ -189,7 +189,7 @@ static void check_io_max_num_ranks_per_node(
         "\"%s\" is not a valid value for the maximum number of io ranks "
         "per node", max_num_io_rank_per_node_str);
     } else {
-      max_num_io_rank_per_node = default_max_num_io_rank_per_node;
+      max_num_io_rank_per_node = DEFAULT_MAX_NUM_IO_RANK_PER_NODE;
     }
     yac_mpi_call(
       MPI_Bcast(&max_num_io_rank_per_node, 1, MPI_INT, 0, comm), comm);

@@ -2602,7 +2602,7 @@ static int compute_owner(int * ranks, size_t count) {
   return (curr_rank_count > best_rank_count)?prev_rank:best_rank;
 }
 
-struct interp_weight_stencils_wsum_mf * generate_w_sum_mf_stencils(
+static struct interp_weight_stencils_wsum_mf * generate_w_sum_mf_stencils(
   struct interp_weight_stencil * stencils, size_t count,
   enum yac_interp_weight_stencil_type stencil_type) {
 
@@ -4182,7 +4182,7 @@ static void stencil_get_fixed_values(
   *num_fixed_values = num_all_fixed_values;
 }
 
-size_t get_num_weights_per_link(struct interp_weight_stencil * stencil) {
+static size_t get_num_weights_per_link(struct interp_weight_stencil * stencil) {
 
   YAC_ASSERT(
     (stencil->type == FIXED) ||
