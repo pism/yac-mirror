@@ -80,8 +80,8 @@ int main (int argc, char* argv[]) {
       int tgt_indices[] = {93,115,70,85,115,108,108,139,169,167,117,50,160};
       double weights[] = {0,1,1,1,1,2,2,2,2,2,3,0,3};
       size_t num_links = 13;
-      enum yac_location src_locations[2] = {CORNER, CELL};
-      enum yac_location tgt_location = CELL;
+      enum yac_location src_locations[2] = {YAC_LOC_CORNER, YAC_LOC_CELL};
+      enum yac_location tgt_location = YAC_LOC_CELL;
       unsigned num_src_fields = 2;
       int num_links_per_field[2] = {11,2};
       int * tgt_id_fixed = NULL;
@@ -116,8 +116,8 @@ int main (int argc, char* argv[]) {
       int * tgt_indices = NULL;
       double * weights = NULL;
       size_t num_links = 0;
-      enum yac_location src_locations[1] = {CELL};
-      enum yac_location tgt_location = CELL;
+      enum yac_location src_locations[1] = {YAC_LOC_CELL};
+      enum yac_location tgt_location = YAC_LOC_CELL;
       unsigned num_src_fields = 1;
       int num_links_per_field[1] = {0};
       int * tgt_id_fixed = NULL;
@@ -157,8 +157,8 @@ int main (int argc, char* argv[]) {
       int tgt_indices[] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
       double weights[] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19};
       size_t num_links = 20;
-      enum yac_location src_locations[1] = {EDGE};
-      enum yac_location tgt_location = EDGE;
+      enum yac_location src_locations[1] = {YAC_LOC_EDGE};
+      enum yac_location tgt_location = YAC_LOC_EDGE;
       unsigned num_src_fields = 1;
       int num_links_per_field[1] = {20};
       int * tgt_id_fixed = NULL;
@@ -195,8 +195,8 @@ int main (int argc, char* argv[]) {
                           0.5,0.25,0.25,0.25,0.25, 0.5,0.25,0.25,0.25,0.25,
                           1.0,0.5,0.5,0.5,0.5};
       size_t num_links = 25;
-      enum yac_location src_locations[1] = {CELL};
-      enum yac_location tgt_location = CELL;
+      enum yac_location src_locations[1] = {YAC_LOC_CELL};
+      enum yac_location tgt_location = YAC_LOC_CELL;
       unsigned num_src_fields = 1;
       int num_links_per_field[1] = {25};
       int * tgt_id_fixed = NULL;
@@ -295,8 +295,8 @@ int main (int argc, char* argv[]) {
          0.125,0.5,1.0,0.5, 0.375,0.5,0.5,1.0,0.5,
          0.5,0.375,0.5,1.0,0.5, 1.0,0.5,0.125,0.5};
       size_t num_links = sizeof(src_indices)/sizeof(src_indices[0]);
-      enum yac_location src_locations[1] = {CELL};
-      enum yac_location tgt_location = CELL;
+      enum yac_location src_locations[1] = {YAC_LOC_CELL};
+      enum yac_location tgt_location = YAC_LOC_CELL;
       unsigned num_src_fields = 1;
       int num_links_per_field[1] = {sizeof(src_indices)/sizeof(src_indices[0])};
       int * tgt_id_fixed = NULL;

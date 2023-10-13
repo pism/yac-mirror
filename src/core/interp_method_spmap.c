@@ -217,11 +217,13 @@ static size_t do_search_spmap (struct interp_method * method,
     yac_interp_grid_get_num_src_fields(interp_grid) == 1,
     "ERROR(do_search_spmap): invalid number of source fields")
   YAC_ASSERT(
-    yac_interp_grid_get_src_field_location(interp_grid, 0) == CELL,
-    "ERROR(do_search_spmap): invalid source field location (has to be CELL)")
+    yac_interp_grid_get_src_field_location(interp_grid, 0) == YAC_LOC_CELL,
+    "ERROR(do_search_spmap): "
+    "invalid source field location (has to be YAC_LOC_CELL)")
   YAC_ASSERT(
-    yac_interp_grid_get_tgt_field_location(interp_grid) == CELL,
-    "ERROR(do_search_spmap): invalid target field location (has to be CELL)")
+    yac_interp_grid_get_tgt_field_location(interp_grid) == YAC_LOC_CELL,
+    "ERROR(do_search_spmap): "
+    "invalid target field location (has to be YAC_LOC_CELL)")
 
   // get coordinates of all source points
   size_t * src_points;

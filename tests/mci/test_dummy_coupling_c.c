@@ -216,8 +216,8 @@ static void dummy_atmosphere () {
     cell_core_mask[i] = 1;
   }
 
-  yac_cset_global_index(global_index, CELL, grid_id);
-  yac_cset_core_mask(cell_core_mask, CELL, grid_id);
+  yac_cset_global_index(global_index, YAC_LOC_CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, YAC_LOC_CELL, grid_id);
 
   // Center points in cells (needed e.g. for nearest neighbour)
 
@@ -225,7 +225,7 @@ static void dummy_atmosphere () {
   buffer_lon[1] = 0.0; buffer_lat[1] = -0.5;
 
   yac_cdef_points_unstruct(
-    grid_id, nbr_cells, CELL, buffer_lon, buffer_lat, &cell_point_ids[0]);
+    grid_id, nbr_cells, YAC_LOC_CELL, buffer_lon, buffer_lat, &cell_point_ids[0]);
 
   free ( buffer_lon );
   free ( buffer_lat );
@@ -236,7 +236,7 @@ static void dummy_atmosphere () {
 
   for (unsigned i = 0; i < nbr_cells; ++i) cell_mask[i] = 1;
 
-  yac_cdef_mask ( grid_id, nbr_cells, CELL, cell_mask, cell_mask_ids );
+  yac_cdef_mask ( grid_id, nbr_cells, YAC_LOC_CELL, cell_mask, cell_mask_ids );
 
   yac_cset_mask(cell_mask, cell_point_ids[0]);
 
@@ -483,8 +483,8 @@ static void dummy_ocean () {
     cell_core_mask[i] = 1;
   }
 
-  yac_cset_global_index(global_index, CELL, grid_id);
-  yac_cset_core_mask(cell_core_mask, CELL, grid_id);
+  yac_cset_global_index(global_index, YAC_LOC_CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, YAC_LOC_CELL, grid_id);
 
   // Center points in cells (needed e.g. for nearest neighbour)
 
@@ -492,7 +492,7 @@ static void dummy_ocean () {
   buffer_lon[1] = 0.0; buffer_lat[1] = -0.5;
 
   yac_cdef_points_unstruct(
-    grid_id, nbr_cells, CELL, buffer_lon, buffer_lat, &cell_point_ids[0]);
+    grid_id, nbr_cells, YAC_LOC_CELL, buffer_lon, buffer_lat, &cell_point_ids[0]);
 
   free ( buffer_lon );
   free ( buffer_lat );
@@ -503,7 +503,7 @@ static void dummy_ocean () {
 
   for (unsigned i = 0; i < nbr_cells; ++i) cell_mask[i] = 1;
 
-  yac_cdef_mask ( grid_id, nbr_cells, CELL, cell_mask, cell_mask_ids );
+  yac_cdef_mask ( grid_id, nbr_cells, YAC_LOC_CELL, cell_mask, cell_mask_ids );
 
   yac_cset_mask(cell_mask, cell_point_ids[0]);
 

@@ -183,7 +183,9 @@ static yac_int const * get_tgt_grid_global_ids(
 
   enum yac_location location = interp_grid->tgt_field.location;
   YAC_ASSERT(
-    (location == CELL) || (location == CORNER) || (location == EDGE),
+    (location == YAC_LOC_CELL) ||
+    (location == YAC_LOC_CORNER) ||
+    (location == YAC_LOC_EDGE),
     "ERROR(get_tgt_grid_global_ids): invalide target location")
 
   return yac_basic_grid_data->ids[location];
@@ -277,9 +279,9 @@ const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
   enum yac_location location =
     interp_grid->src_fields[src_field_idx].location;
   YAC_ASSERT(
-    (location == CORNER) ||
-    (location == CELL) ||
-    (location == EDGE),
+    (location == YAC_LOC_CORNER) ||
+    (location == YAC_LOC_CELL) ||
+    (location == YAC_LOC_EDGE),
     "ERROR(yac_interp_grid_get_src_field_global_ids): "
     "invalid source field location")
   return yac_basic_grid_data->ids[location];
@@ -380,9 +382,9 @@ void yac_interp_grid_do_bnd_circle_search_src(
     "ERROR(yac_interp_grid_do_bnd_circle_search_src): invalid src_field_idx")
 
   YAC_ASSERT(
-    interp_grid->src_fields[src_field_idx].location == CELL,
+    interp_grid->src_fields[src_field_idx].location == YAC_LOC_CELL,
     "ERROR(yac_interp_grid_do_bnd_circle_search_src): "
-    "invalid source field location; has to be CELL")
+    "invalid source field location; has to be YAC_LOC_CELL")
 
   yac_dist_grid_pair_do_bnd_circle_search(
     interp_grid->grid_pair, interp_grid->src_grid_name, bnd_circles, count,
@@ -394,9 +396,9 @@ void yac_interp_grid_do_bnd_circle_search_tgt(
   size_t count, size_t ** tgt_cells, size_t * num_tgt_per_bnd_circle) {
 
   YAC_ASSERT(
-    interp_grid->tgt_field.location == CELL,
+    interp_grid->tgt_field.location == YAC_LOC_CELL,
     "ERROR(yac_interp_grid_do_bnd_circle_search_tgt): "
-    "invalid target field location; has to be CELL")
+    "invalid target field location; has to be YAC_LOC_CELL")
 
   yac_dist_grid_pair_do_bnd_circle_search(
     interp_grid->grid_pair, interp_grid->tgt_grid_name, bnd_circles, count,
@@ -413,14 +415,14 @@ void yac_interp_grid_do_cell_search_src(
     "invalid number of source fields")
 
   YAC_ASSERT(
-    interp_grid->src_fields[0].location == CELL,
+    interp_grid->src_fields[0].location == YAC_LOC_CELL,
     "ERROR(yac_interp_grid_do_cell_search_src): "
-    "invalid source field location; has to be CELL")
+    "invalid source field location; has to be YAC_LOC_CELL")
 
   YAC_ASSERT(
-    interp_grid->tgt_field.location == CELL,
+    interp_grid->tgt_field.location == YAC_LOC_CELL,
     "ERROR(yac_interp_grid_do_cell_search_src): "
-    "invalid target field location; has to be CELL")
+    "invalid target field location; has to be YAC_LOC_CELL")
 
   yac_dist_grid_pair_do_cell_search(
     interp_grid->grid_pair, interp_grid->tgt_grid_name,
@@ -438,14 +440,14 @@ void yac_interp_grid_do_cell_search_tgt(
     "invalid number of source fields")
 
   YAC_ASSERT(
-    interp_grid->src_fields[0].location == CELL,
+    interp_grid->src_fields[0].location == YAC_LOC_CELL,
     "ERROR(yac_interp_grid_do_cell_search_tgt): "
-    "invalid source field location; has to be CELL")
+    "invalid source field location; has to be YAC_LOC_CELL")
 
   YAC_ASSERT(
-    interp_grid->tgt_field.location == CELL,
+    interp_grid->tgt_field.location == YAC_LOC_CELL,
     "ERROR(yac_interp_grid_do_cell_search_tgt): "
-    "invalid target field location; has to be CELL")
+    "invalid target field location; has to be YAC_LOC_CELL")
 
   yac_dist_grid_pair_do_cell_search(
     interp_grid->grid_pair, interp_grid->src_grid_name,

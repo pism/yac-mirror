@@ -1888,7 +1888,7 @@ static int get_matching_vertex_triangle(
     src_grid_data->cell_to_vertex +
     src_grid_data->cell_to_vertex_offsets[src_cell];
   int num_src_vertices = src_grid_data->num_vertices_per_cell[src_cell];
-  yac_int const * vertex_ids = src_grid_data->ids[CORNER];
+  yac_int const * vertex_ids = src_grid_data->ids[YAC_LOC_CORNER];
 
   // Find start point for triangulation of current source cell. This ensures
   // that the result is decomposition independent.
@@ -1920,7 +1920,7 @@ static int get_matching_aux_cell_triangle(
   size_t const * curr_vertices =
     src_grid_data->cell_to_vertex +
     src_grid_data->cell_to_vertex_offsets[src_cell];
-  yac_int const * cell_ids = src_grid_data->ids[CELL];
+  yac_int const * cell_ids = src_grid_data->ids[YAC_LOC_CELL];
 
   int ret = 0;
 
@@ -1962,7 +1962,7 @@ static struct tgt_point_search_data * init_tgt_point_data (
   size_t * vertex_to_cell = NULL;
   size_t * vertex_to_cell_offsets = NULL;
   int * num_cells_per_vertex = NULL;
-  if (src_location == CELL)
+  if (src_location == YAC_LOC_CELL)
     yac_interp_grid_get_aux_grid_src(
       interp_grid, src_cells, num_tgt_points,
       &vertex_to_cell, &vertex_to_cell_offsets, &num_cells_per_vertex);
@@ -1993,9 +1993,9 @@ static struct tgt_point_search_data * init_tgt_point_data (
     double sb_coords[3];
     int successfull;
     YAC_ASSERT(
-      (src_location == CORNER) || (src_location == CELL),
+      (src_location == YAC_LOC_CORNER) || (src_location == YAC_LOC_CELL),
       "ERROR(init_tgt_point_search_data): invalid source location")
-    if (src_location == CORNER) {
+    if (src_location == YAC_LOC_CORNER) {
       successfull =
         get_matching_vertex_triangle(
           tgt_coord, src_cells[i], src_grid_data, src_point_coords,
@@ -2125,8 +2125,10 @@ static size_t do_search_hcsbb (struct interp_method * method,
     "ERROR(do_search_hcsbb): invalid number of source fields")
 
   YAC_ASSERT(
-    (yac_interp_grid_get_src_field_location(interp_grid, 0) == CORNER) ||
-    (yac_interp_grid_get_src_field_location(interp_grid, 0) == CELL),
+    (yac_interp_grid_get_src_field_location(interp_grid, 0) ==
+       YAC_LOC_CORNER) ||
+    (yac_interp_grid_get_src_field_location(interp_grid, 0) ==
+       YAC_LOC_CELL),
     "ERROR(do_search_hcsbb): unsupported source field location type")
 
   // get coordinates of target points

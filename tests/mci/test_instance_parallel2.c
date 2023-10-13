@@ -389,11 +389,11 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
       for (int point_idx = 0; point_idx < 4; ++point_idx) {
         size_t coordinates_idx =
           yac_basic_grid_add_coordinates(
-            grid[direction][grid_idx], CORNER,
+            grid[direction][grid_idx], YAC_LOC_CORNER,
             grid_data.vertex_coordinates, grid_data.num_vertices);
         interp_fields[direction]
                      [grid_idx]
-                     [point_idx].location = CORNER;
+                     [point_idx].location = YAC_LOC_CORNER;
         interp_fields[direction]
                      [grid_idx]
                      [point_idx].coordinates_idx = coordinates_idx;

@@ -745,9 +745,10 @@ static void get_tgt_neigh_info(
   enum yac_location tgt_field_location =
     yac_interp_grid_get_tgt_field_location(interp_grid);
   YAC_ASSERT(
-    (tgt_field_location == CELL) || (tgt_field_location == CORNER),
+    (tgt_field_location == YAC_LOC_CELL) ||
+    (tgt_field_location == YAC_LOC_CORNER),
     "ERROR(get_tgt_neigh_info): unsupported target field location")
-  if (tgt_field_location == CELL)
+  if (tgt_field_location == YAC_LOC_CELL)
     get_tgt_neigh_info_cell(
       interp_grid, tgt_local_ids, tgt_global_ids, count,
       &neigh_local_ids, &neigh_to_tgt_global_id, &total_num_neighbours);
@@ -1196,10 +1197,10 @@ static size_t do_search_creep (struct interp_method * method,
   if (max_creep_distance == 0) return 0;
 
   YAC_ASSERT(
-    (yac_interp_grid_get_tgt_field_location(interp_grid) == CELL) ||
-    (yac_interp_grid_get_tgt_field_location(interp_grid) == CORNER),
+    (yac_interp_grid_get_tgt_field_location(interp_grid) == YAC_LOC_CELL) ||
+    (yac_interp_grid_get_tgt_field_location(interp_grid) == YAC_LOC_CORNER),
     "ERROR(do_search_creep): unsupported target field location "
-    "(has to be CELL or CORNER)")
+    "(has to be YAC_LOC_CELL or YAC_LOC_CORNER)")
 
   MPI_Comm comm = yac_interp_grid_get_MPI_Comm(interp_grid);
   size_t * sendcounts, * recvcounts, * sdispls, * rdispls;

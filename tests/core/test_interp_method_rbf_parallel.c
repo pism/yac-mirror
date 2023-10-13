@@ -188,16 +188,16 @@ static void source_main(MPI_Comm global_comm,
   struct yac_basic_grid * grids[2] =
     {yac_basic_grid_new(src_grid_name, grid_data),
      yac_basic_grid_empty_new(tgt_grid_name)};
-  yac_basic_grid_add_coordinates_nocpy(grids[0], CELL, NULL);
+  yac_basic_grid_add_coordinates_nocpy(grids[0], YAC_LOC_CELL, NULL);
 
   struct dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
   struct yac_interp_field src_fields[] =
-    {{.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+    {{.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
   size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
   struct yac_interp_field tgt_field =
-    {.location = CELL, .coordinates_idx = 0, .masks_idx = SIZE_MAX};
+    {.location = YAC_LOC_CELL, .coordinates_idx = 0, .masks_idx = SIZE_MAX};
 
   struct interp_grid * interp_grid =
     yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
@@ -292,16 +292,17 @@ static void target_main(MPI_Comm global_comm,
   struct yac_basic_grid * grids[2] =
     {yac_basic_grid_new(tgt_grid_name, grid_data),
      yac_basic_grid_empty_new(src_grid_name)};
-  yac_basic_grid_add_coordinates_nocpy(grids[0], CELL, cell_coordinates);
+  yac_basic_grid_add_coordinates_nocpy(
+    grids[0], YAC_LOC_CELL, cell_coordinates);
 
   struct dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
   struct yac_interp_field src_fields[] =
-    {{.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+    {{.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
   size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
   struct yac_interp_field tgt_field =
-    {.location = CELL, .coordinates_idx = 0, .masks_idx = SIZE_MAX};
+    {.location = YAC_LOC_CELL, .coordinates_idx = 0, .masks_idx = SIZE_MAX};
 
   struct interp_grid * interp_grid =
     yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,

@@ -65,9 +65,9 @@
 #include "couple_config.h"
 #include "config_yaml.h"
 
-int const YAC_LOCATION_CELL   = CELL;
-int const YAC_LOCATION_CORNER = CORNER;
-int const YAC_LOCATION_EDGE   = EDGE;
+int const YAC_LOCATION_CELL   = YAC_LOC_CELL;
+int const YAC_LOCATION_CORNER = YAC_LOC_CORNER;
+int const YAC_LOCATION_EDGE   = YAC_LOC_EDGE;
 
 int const YAC_EXCHANGE_TYPE_NONE   = NOTHING;
 int const YAC_EXCHANGE_TYPE_SOURCE = SOURCE;
@@ -3202,21 +3202,23 @@ void yac_cset_global_index(
   size_t count;
 
   YAC_ASSERT(
-    (location == CELL) || (location == CORNER) || (location == EDGE),
+    (location == YAC_LOC_CELL) ||
+    (location == YAC_LOC_CORNER) ||
+    (location == YAC_LOC_EDGE),
     "ERROR(yac_cset_global_index): invalid location")
   switch (location) {
-    case (CELL): {
+    case (YAC_LOC_CELL): {
       grid_global_ids = &(grid_data->cell_ids);
       count = grid_data->num_cells;
       break;
     }
-    case (CORNER): {
+    case (YAC_LOC_CORNER): {
       grid_global_ids = &(grid_data->vertex_ids);
       count = grid_data->num_vertices;
       break;
     }
     default:
-    case (EDGE): {
+    case (YAC_LOC_EDGE): {
       grid_global_ids = &(grid_data->edge_ids);
       count = grid_data->num_edges;
       break;
@@ -3241,21 +3243,23 @@ void yac_cset_core_mask(
   size_t count;
 
   YAC_ASSERT(
-    (location == CELL) || (location == CORNER) || (location == EDGE),
+    (location == YAC_LOC_CELL) ||
+    (location == YAC_LOC_CORNER) ||
+    (location == YAC_LOC_EDGE),
     "ERROR(yac_cset_core_mask): invalid location")
   switch (location) {
-    case (CELL): {
+    case (YAC_LOC_CELL): {
       grid_core_mask = &(grid_data->core_cell_mask);
       count = grid_data->num_cells;
       break;
     }
-    case (CORNER): {
+    case (YAC_LOC_CORNER): {
       grid_core_mask = &(grid_data->core_vertex_mask);
       count = grid_data->num_vertices;
       break;
     }
     default:
-    case (EDGE): {
+    case (YAC_LOC_EDGE): {
       grid_core_mask = &(grid_data->core_edge_mask);
       count = grid_data->num_edges;
       break;

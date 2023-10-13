@@ -917,7 +917,7 @@ static void get_interp_fields_from_coupling_field(
     uint64_t data[num_fields_][3];
 
     for (size_t i = 0; i < num_fields_; ++i) {
-      data[i][0] = (uint64_t)LOC_UNDEFINED;
+      data[i][0] = (uint64_t)YAC_LOC_UNDEFINED;
       data[i][1] = (uint64_t)UINT64_MAX;
       data[i][2] = (uint64_t)UINT64_MAX;
     }

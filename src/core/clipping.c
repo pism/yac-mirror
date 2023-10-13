@@ -316,7 +316,7 @@ void yac_compute_overlap_areas (size_t N,
 static enum yac_cell_type get_cell_type(struct grid_cell target_cell) {
 
   YAC_ASSERT(
-    target_cell.num_corners > 0, "ERROR(get_cell_type): CELL without edge")
+    target_cell.num_corners > 0, "ERROR(get_cell_type): cell without edge")
 
   enum yac_cell_type cell_type = MIXED_CELL;
 

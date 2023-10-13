@@ -219,18 +219,20 @@ int main(void) {
         normalise_vector(middle_point);
         mask[i] = global_mask[grid_data.cell_ids[i]] == valid_mask_value;
       }
-      yac_basic_grid_add_coordinates_nocpy(grids[0], CELL, point_coordinates);
-      yac_basic_grid_add_mask_nocpy(grids[0], CELL, mask, NULL);
+      yac_basic_grid_add_coordinates_nocpy(
+        grids[0], YAC_LOC_CELL, point_coordinates);
+      yac_basic_grid_add_mask_nocpy(
+        grids[0], YAC_LOC_CELL, mask, NULL);
     }
 
     struct dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
     struct yac_interp_field src_fields[] =
-      {{.location = CELL, .coordinates_idx = 0, .masks_idx = 0}};
+      {{.location = YAC_LOC_CELL, .coordinates_idx = 0, .masks_idx = 0}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
     struct yac_interp_field tgt_field =
-      {.location = CELL, .coordinates_idx = 0, .masks_idx = 0};
+      {.location = YAC_LOC_CELL, .coordinates_idx = 0, .masks_idx = 0};
 
     struct interp_grid * interp_grid =
       yac_interp_grid_new(grid_pair, grid_names[0], grid_names[1],
@@ -423,18 +425,20 @@ int main(void) {
         normalise_vector(middle_point);
         mask[i] = global_mask[grid_data.cell_ids[i]] == valid_mask_value;
       }
-      yac_basic_grid_add_coordinates_nocpy(grids[0], CELL, point_coordinates);
-      yac_basic_grid_add_mask_nocpy(grids[0], CELL, mask, NULL);
+      yac_basic_grid_add_coordinates_nocpy(
+        grids[0], YAC_LOC_CELL, point_coordinates);
+      yac_basic_grid_add_mask_nocpy(
+        grids[0], YAC_LOC_CELL, mask, NULL);
     }
 
     struct dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
     struct yac_interp_field src_fields[] =
-      {{.location = CELL, .coordinates_idx = 0, .masks_idx = 0}};
+      {{.location = YAC_LOC_CELL, .coordinates_idx = 0, .masks_idx = 0}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
     struct yac_interp_field tgt_field =
-      {.location = CELL, .coordinates_idx = 0, .masks_idx = 0};
+      {.location = YAC_LOC_CELL, .coordinates_idx = 0, .masks_idx = 0};
 
     struct interp_grid * interp_grid =
       yac_interp_grid_new(grid_pair, grid_names[0], grid_names[1],
@@ -655,18 +659,20 @@ int main(void) {
         normalise_vector(middle_point);
         mask[i] = global_mask[grid_data.cell_ids[i]] == valid_mask_value;
       }
-      yac_basic_grid_add_coordinates_nocpy(grids[0], CELL, point_coordinates);
-      yac_basic_grid_add_mask_nocpy(grids[0], CELL, mask, NULL);
+      yac_basic_grid_add_coordinates_nocpy(
+        grids[0], YAC_LOC_CELL, point_coordinates);
+      yac_basic_grid_add_mask_nocpy(
+        grids[0], YAC_LOC_CELL, mask, NULL);
     }
 
     struct dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
     struct yac_interp_field src_fields[] =
-      {{.location = CELL, .coordinates_idx = 0, .masks_idx = 0}};
+      {{.location = YAC_LOC_CELL, .coordinates_idx = 0, .masks_idx = 0}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
     struct yac_interp_field tgt_field =
-      {.location = CELL, .coordinates_idx = 0, .masks_idx = 0};
+      {.location = YAC_LOC_CELL, .coordinates_idx = 0, .masks_idx = 0};
 
     struct interp_grid * interp_grid =
       yac_interp_grid_new(grid_pair, grid_names[0], grid_names[1],
@@ -917,18 +923,20 @@ int main(void) {
         normalise_vector(middle_point);
         mask[i] = global_mask[grid_data.cell_ids[i]] == valid_mask_value;
       }
-      yac_basic_grid_add_coordinates_nocpy(grids[0], CELL, point_coordinates);
-      yac_basic_grid_add_mask_nocpy(grids[0], CELL, mask, NULL);
+      yac_basic_grid_add_coordinates_nocpy(
+        grids[0], YAC_LOC_CELL, point_coordinates);
+      yac_basic_grid_add_mask_nocpy(
+        grids[0], YAC_LOC_CELL, mask, NULL);
     }
 
     struct dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
     struct yac_interp_field src_fields[] =
-      {{.location = CELL, .coordinates_idx = 0, .masks_idx = 0}};
+      {{.location = YAC_LOC_CELL, .coordinates_idx = 0, .masks_idx = 0}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
     struct yac_interp_field tgt_field =
-      {.location = CELL, .coordinates_idx = 0, .masks_idx = 0};
+      {.location = YAC_LOC_CELL, .coordinates_idx = 0, .masks_idx = 0};
 
     struct interp_grid * interp_grid =
       yac_interp_grid_new(grid_pair, grid_names[0], grid_names[1],

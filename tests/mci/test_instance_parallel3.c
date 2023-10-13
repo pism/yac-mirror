@@ -163,13 +163,13 @@ int main (void) {
     grid_data.core_vertex_mask = TO_POINTER(corner_core_mask);
     grid_data.core_edge_mask = TO_POINTER(edge_core_mask);
     grid[i] = yac_basic_grid_new(grid_name, grid_data);
-    yac_basic_grid_add_coordinates_nocpy(grid[i], CORNER, NULL);
+    yac_basic_grid_add_coordinates_nocpy(grid[i], YAC_LOC_CORNER, NULL);
   }
 
   struct yac_interp_field interp_fields[2];
 
   for (unsigned i = 0; i < 2; ++i) {
-    interp_fields[i].location = CORNER;
+    interp_fields[i].location = YAC_LOC_CORNER;
     interp_fields[i].coordinates_idx = 0;
     interp_fields[i].masks_idx = SIZE_MAX;
   }

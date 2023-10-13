@@ -201,7 +201,7 @@ static size_t do_search_callback (struct interp_method * method,
   // get remote point information for all unique source result cell
   struct remote_point * src_remote_points =
     yac_interp_grid_get_src_remote_points2(
-      interp_grid, CELL, src_cells, num_unique_src_cells);
+      interp_grid, YAC_LOC_CELL, src_cells, num_unique_src_cells);
   free(src_cells);
 
   // get original owners of all unique source result cells

@@ -191,10 +191,10 @@ int main(int argc, char *argv[]) {
   { // test interpolation
 
     struct yac_interp_field src_fields[] =
-      {{.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+      {{.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
     struct yac_interp_field tgt_field =
-      {.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
+      {.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
     struct interp_grid * interp_grid =
       yac_interp_grid_new(grid_pair, source_grid_name, target_grid_name,
@@ -216,8 +216,8 @@ int main(int argc, char *argv[]) {
       double weights[4*5*4];
       for (size_t i = 0; i < 4*5*4; ++i) weights[i] = 1.0;
       size_t num_links = 4*5*4;
-      enum yac_location src_locations[1] = {CORNER};
-      enum yac_location tgt_location = CORNER;
+      enum yac_location src_locations[1] = {YAC_LOC_CORNER};
+      enum yac_location tgt_location = YAC_LOC_CORNER;
       unsigned num_src_fields = 1;
       int num_links_per_field[1] = {num_links};
       int * tgt_id_fixed = NULL;

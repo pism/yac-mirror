@@ -213,10 +213,10 @@ int main(int argc, char** argv) {
       yac_dist_grid_pair_new(src_grid, tgt_grid, MPI_COMM_WORLD);
 
     struct yac_interp_field src_fields[] =
-      {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+      {{.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
     struct yac_interp_field tgt_field =
-      {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
+      {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
     struct interp_grid * interp_grid =
       yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
@@ -301,7 +301,8 @@ int main(int argc, char** argv) {
 
         struct interp_weights * weights =
           yac_interp_weights_new(
-            MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+            MPI_COMM_WORLD, YAC_LOC_CELL,
+            (enum yac_location[]){YAC_LOC_CELL}, 1);
 
         switch (j) {
           case(NONE):
@@ -381,10 +382,10 @@ int main(int argc, char** argv) {
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
     struct yac_interp_field src_fields[] =
-      {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+      {{.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
     struct yac_interp_field tgt_field =
-      {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
+      {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
     struct interp_grid * interp_grid =
       yac_interp_grid_new(grid_pair, filenames[1], filenames[0],
@@ -392,7 +393,7 @@ int main(int argc, char** argv) {
 
     struct interp_weights * weights =
       yac_interp_weights_new(
-        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+        MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
     size_t num_tgt_cells, num_tgt_vertices, num_tgt_edges;
     get_basic_grid_data(
@@ -521,10 +522,10 @@ int main(int argc, char** argv) {
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
     struct yac_interp_field src_fields[] =
-      {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+      {{.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
     struct yac_interp_field tgt_field =
-      {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
+      {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
     struct interp_grid * interp_grid =
       yac_interp_grid_new(grid_pair, filenames[1], filenames[0],
@@ -532,7 +533,7 @@ int main(int argc, char** argv) {
 
     struct interp_weights * weights =
       yac_interp_weights_new(
-        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+        MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
     size_t num_tgt_cells, num_tgt_vertices, num_tgt_edges;
     get_basic_grid_data(
@@ -709,10 +710,10 @@ int main(int argc, char** argv) {
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
     struct yac_interp_field src_fields[] =
-      {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+      {{.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
     struct yac_interp_field tgt_field =
-      {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
+      {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
     struct interp_grid * interp_grid =
       yac_interp_grid_new(grid_pair, filenames[1], filenames[0],
@@ -720,7 +721,7 @@ int main(int argc, char** argv) {
 
     struct interp_weights * weights =
       yac_interp_weights_new(
-        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+        MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
     size_t num_tgt_cells, num_tgt_vertices, num_tgt_edges;
     get_basic_grid_data(
@@ -776,7 +777,7 @@ int main(int argc, char** argv) {
 
     struct interp_weights * weights =
       yac_interp_weights_new(
-        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+        MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
     // predefined stencils:
     // on rank 0:
@@ -1129,7 +1130,7 @@ int main(int argc, char** argv) {
 
     struct interp_weights * weights =
       yac_interp_weights_new(
-        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+        MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
     // predefined stencils:
     // on rank 0:
@@ -1402,7 +1403,8 @@ int main(int argc, char** argv) {
 
     struct interp_weights * weights =
       yac_interp_weights_new(
-        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL, CORNER, EDGE}, 3);
+        MPI_COMM_WORLD, YAC_LOC_CELL,
+        (enum yac_location[]){YAC_LOC_CELL, YAC_LOC_CORNER, YAC_LOC_EDGE}, 3);
 
     switch (comm_rank) {
       case (0): {
@@ -1663,7 +1665,7 @@ int main(int argc, char** argv) {
 
     struct interp_weights * weights =
       yac_interp_weights_new(
-        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+        MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
     switch (comm_rank) {
       case (0): {
@@ -1777,7 +1779,8 @@ int main(int argc, char** argv) {
 
     struct interp_weights * weights =
       yac_interp_weights_new(
-        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL, CORNER}, 2);
+        MPI_COMM_WORLD, YAC_LOC_CELL,
+        (enum yac_location[]){YAC_LOC_CELL, YAC_LOC_CORNER}, 2);
 
     switch (comm_rank) {
       case (0): {
@@ -1912,7 +1915,8 @@ int main(int argc, char** argv) {
 
     struct interp_weights * weights =
       yac_interp_weights_new(
-        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL, CORNER}, 2);
+        MPI_COMM_WORLD, YAC_LOC_CELL,
+        (enum yac_location[]){YAC_LOC_CELL, YAC_LOC_CORNER}, 2);
 
     switch (comm_rank) {
       case (2): {
@@ -2000,7 +2004,7 @@ int main(int argc, char** argv) {
 
     struct interp_weights * weights =
       yac_interp_weights_new(
-        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+        MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
     struct remote_points tgts = {
       .data = NULL,
@@ -2028,7 +2032,7 @@ int main(int argc, char** argv) {
 
     struct interp_weights * weights =
       yac_interp_weights_new(
-        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+        MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
     struct remote_points tgts = {
       .data = NULL,
@@ -2056,7 +2060,7 @@ int main(int argc, char** argv) {
 
     struct interp_weights * weights =
       yac_interp_weights_new(
-        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+        MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
     struct remote_points tgts = {
       .data = NULL,
@@ -2085,7 +2089,7 @@ int main(int argc, char** argv) {
 
     struct interp_weights * weights =
       yac_interp_weights_new(
-        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+        MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
     struct remote_point remote_tgt_points[] =
       {{.global_id = 0,
@@ -2117,7 +2121,7 @@ int main(int argc, char** argv) {
 
     struct interp_weights * weights =
       yac_interp_weights_new(
-        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+        MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
     struct remote_point remote_tgt_points[] =
       {{.global_id = 0,
@@ -2149,7 +2153,7 @@ int main(int argc, char** argv) {
 
     struct interp_weights * weights =
       yac_interp_weights_new(
-        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL}, 1);
+        MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
     struct remote_points tgts = {
       .data = NULL,
@@ -2178,7 +2182,8 @@ int main(int argc, char** argv) {
 
     struct interp_weights * weights =
       yac_interp_weights_new(
-        MPI_COMM_WORLD, CELL, (enum yac_location[]){CELL, CORNER}, 2);
+        MPI_COMM_WORLD, YAC_LOC_CELL,
+        (enum yac_location[]){YAC_LOC_CELL, YAC_LOC_CORNER}, 2);
 
     if (comm_rank == 0) {
 

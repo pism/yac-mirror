@@ -465,7 +465,7 @@ int const * yac_dist_grid_get_field_mask(
  * @param[in] dist_grid distributed grid
  * @param[in] field     field for which the coordinates are to be returned
  * @return field coordinates (NULL if no mask is available)
- * @remark if the field location is CORNER and no field coordinates are
+ * @remark if the field location is YAC_LOC_CORNER and no field coordinates are
  *         available/defined, this routine will return a pointer to the
  *         vertex coordinates of the grid
  */

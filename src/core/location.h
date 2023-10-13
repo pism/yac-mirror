@@ -51,10 +51,10 @@
 
 enum yac_location {
 
-   CELL =   0,
-   CORNER = 1,
-   EDGE =   2,
-   LOC_UNDEFINED = 3,
+   YAC_LOC_CELL =   0,
+   YAC_LOC_CORNER = 1,
+   YAC_LOC_EDGE =   2,
+   YAC_LOC_UNDEFINED = 3,
 };
 
 enum yac_location yac_str2loc(char const * location);

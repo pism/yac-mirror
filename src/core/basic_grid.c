@@ -133,7 +133,7 @@ yac_const_coordinate_pointer yac_basic_grid_get_field_coordinates(
   // if no field coordinates are defined, but the location is at the corners of
   // of the grid cells, return coordinates of them
   return
-    ((coords != NULL) || (field.location != CORNER))?
+    ((coords != NULL) || (field.location != YAC_LOC_CORNER))?
       coords:grid->data.vertex_coordinates;
 }
 
@@ -141,14 +141,16 @@ int const * yac_basic_grid_get_core_mask(
   struct yac_basic_grid * grid, enum yac_location location) {
 
   YAC_ASSERT(
-    (location == CELL) || (location == CORNER) || (location == EDGE),
+    (location == YAC_LOC_CELL) ||
+    (location == YAC_LOC_CORNER) ||
+    (location == YAC_LOC_EDGE),
     "ERROR(yac_basic_grid_get_core_mask): invalid location")
 
   switch (location) {
     default:
-    case(CELL): return grid->data.core_cell_mask;
-    case(CORNER): return grid->data.core_vertex_mask;
-    case(EDGE): return grid->data.core_edge_mask;
+    case(YAC_LOC_CELL): return grid->data.core_cell_mask;
+    case(YAC_LOC_CORNER): return grid->data.core_vertex_mask;
+    case(YAC_LOC_EDGE): return grid->data.core_edge_mask;
   };
 }
 
@@ -188,16 +190,18 @@ size_t yac_basic_grid_get_data_size(
     grid, "ERROR(yac_basic_grid_get_data_size): "
     "NULL is not a valid value for argument grid")
   YAC_ASSERT(
-    (location == CELL) || (location == CORNER) || (location == EDGE),
+    (location == YAC_LOC_CELL) ||
+    (location == YAC_LOC_CORNER) ||
+    (location == YAC_LOC_EDGE),
     "ERROR(yac_basic_grid_get_data_size): invalid location")
 
   switch (location) {
     default:
-    case (CELL):
+    case (YAC_LOC_CELL):
       return grid->data.num_cells;
-    case (CORNER):
+    case (YAC_LOC_CORNER):
       return grid->data.num_vertices;
-    case (EDGE):
+    case (YAC_LOC_EDGE):
       return grid->data.num_edges;
   };
 }

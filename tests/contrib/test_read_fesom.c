@@ -151,6 +151,6 @@ static void check_grid(struct yac_basic_grid_data grid) {
 
   for (size_t i = 0; i < ref_num_cells; ++i)
     if (grid.num_vertices_per_cell[i] != ref_num_corners_per_cell[i])
-      PUT_ERR("wrong number of corners per CELL");
+      PUT_ERR("wrong number of corners per cell");
 }
 

@@ -214,7 +214,7 @@ void yac_interp_grid_get_tgt_global_ids(
  * @param[in]  src_coordinates coordinates of selected source points
  * @remark the user has to ensure that the array associated to
  *         src_coordinates is big enough to hold enough elements
- * @remark if the source field location is CORNER and no field coordinates
+ * @remark if the source field location is YAC_LOC_CORNER and no field coordinates
  *         are available/defined, this routine will return a pointer to the
  *         vertex coordinates of the source grid
  */
@@ -230,7 +230,7 @@ void yac_interp_grid_get_src_coordinates(
  * @param[in]  tgt_coordinates coordinates of selected target points
  * @remark the user has to ensure that the array associated to
  *         tgt_coordinates is big enough to hold enough elements
- * @remark if the target field location is CORNER and no field coordinates
+ * @remark if the target field location is YAC_LOC_CORNER and no field coordinates
  *         are available/defined, this routine will return a pointer to the
  *         vertex coordinates of the source grid
  */
@@ -270,10 +270,10 @@ const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
  * @param[in] interp_grid   interpolation grid
  * @param[in] src_field_idx index of the source field
  * @return coordinates for the selected source field
- * @remark if the source field location is CORNER and no field coordinates
+ * @remark if the source field location is YAC_LOC_CORNER and no field coordinates
  *         are available/defined, this routine will return a pointer to the
  *         vertex coordinates of the source grid
- * @remark if the source field location is not CORNER and no field coordinates
+ * @remark if the source field location is not YAC_LOC_CORNER and no field coordinates
  *         are available/defined, this routine will return NULL
  */
 yac_const_coordinate_pointer yac_interp_grid_get_src_field_coords(
@@ -284,10 +284,10 @@ yac_const_coordinate_pointer yac_interp_grid_get_src_field_coords(
  * of the distributed target grid
  * @param[in] interp_grid   interpolation grid
  * @return coordinates for the target field
- * @remark if the target field location is CORNER and no field coordinates
+ * @remark if the target field location is YAC_LOC_CORNER and no field coordinates
  *         are available/defined, this routine will return a pointer to the
  *         vertex coordinates of the target grid
- * @remark if the target field location is not CORNER and no field coordinates
+ * @remark if the target field location is not YAC_LOC_CORNER and no field coordinates
  *         are available/defined, this routine will return NULL
  */
 yac_const_coordinate_pointer yac_interp_grid_get_tgt_field_coords(

@@ -220,7 +220,8 @@ static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
 
   struct yac_basic_grid * tgt_grid =
     yac_basic_grid_new(tgt_grid_name, grid_data);
-  yac_basic_grid_add_coordinates_nocpy(tgt_grid, CELL, cell_field_coords);
+  yac_basic_grid_add_coordinates_nocpy(
+    tgt_grid, YAC_LOC_CELL, cell_field_coords);
   struct yac_basic_grid * src_grid =
     yac_basic_grid_empty_new(src_grid_name);
 
@@ -230,10 +231,10 @@ static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
   { // test interpolation
 
     struct yac_interp_field src_fields[] =
-      {{.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+      {{.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
     struct yac_interp_field tgt_field =
-      {.location = CELL, .coordinates_idx = 0, .masks_idx = SIZE_MAX};
+      {.location = YAC_LOC_CELL, .coordinates_idx = 0, .masks_idx = SIZE_MAX};
 
     struct interp_grid * interp_grid =
       yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
@@ -322,8 +323,8 @@ static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
 
    // create a weight file
   if (my_rank == 0) {
-    enum yac_location src_locations[1] = {CORNER};
-    enum yac_location tgt_location = CELL;
+    enum yac_location src_locations[1] = {YAC_LOC_CORNER};
+    enum yac_location tgt_location = YAC_LOC_CELL;
     int * tgt_id_fixed = NULL;
     unsigned num_fixed_tgt = 0;
     double * fixed_values = NULL;
@@ -347,7 +348,7 @@ static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
 
   struct yac_basic_grid * src_grid =
     yac_basic_grid_new(src_grid_name, grid_data);
-  yac_basic_grid_add_coordinates_nocpy(src_grid, CELL, NULL);
+  yac_basic_grid_add_coordinates_nocpy(src_grid, YAC_LOC_CELL, NULL);
   struct yac_basic_grid * tgt_grid =
     yac_basic_grid_empty_new(tgt_grid_name);
 
@@ -357,10 +358,10 @@ static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
   { // test interpolation
 
     struct yac_interp_field src_fields[] =
-      {{.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+      {{.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
     struct yac_interp_field tgt_field =
-      {.location = CELL, .coordinates_idx = 0, .masks_idx = SIZE_MAX};
+      {.location = YAC_LOC_CELL, .coordinates_idx = 0, .masks_idx = SIZE_MAX};
 
     struct interp_grid * interp_grid =
       yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
@@ -408,8 +409,8 @@ static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
       weights, weight_file_out, src_grid_name, tgt_grid_name);
 
     if (my_rank == 0) {
-      enum yac_location ref_src_locations[1] = {CORNER};
-      enum yac_location ref_tgt_location = CELL;
+      enum yac_location ref_src_locations[1] = {YAC_LOC_CORNER};
+      enum yac_location ref_tgt_location = YAC_LOC_CELL;
       check_weight_file(weight_file_out, ref_src_address, ref_tgt_address,
                         ref_weights, ref_num_links, ref_src_locations,
                         1, (int*)&ref_num_links, ref_tgt_address_fixed,

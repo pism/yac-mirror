@@ -425,18 +425,18 @@ static void get_point_coordinates(
   enum yac_location location, double * point) {
 
   YAC_ASSERT(
-    (location == CELL) ||
-    (location == CORNER) ||
-    (location == EDGE), "unsupported point location")
+    (location == YAC_LOC_CELL) ||
+    (location == YAC_LOC_CORNER) ||
+    (location == YAC_LOC_EDGE), "unsupported point location")
   switch (location) {
-    case(CELL):
+    case(YAC_LOC_CELL):
       get_cell_middle_point(grid, point_index, point);
       break;
-    case(CORNER):
+    case(YAC_LOC_CORNER):
       memcpy(point, grid->vertex_coordinates[point_index], 3 * sizeof(*point));
       break;
     default:
-    case(EDGE):
+    case(YAC_LOC_EDGE):
       get_edge_middle_point(grid, point_index, point);
       break;
   };

@@ -167,7 +167,8 @@ static size_t do_search_avg (struct interp_method * method,
     yac_interp_grid_get_src_field_location(interp_grid, 0);
 
   YAC_ASSERT(
-    (src_field_location == CORNER) || (src_field_location == CELL),
+    (src_field_location == YAC_LOC_CORNER) ||
+    (src_field_location == YAC_LOC_CELL),
     "ERROR(do_search_avg): unsupported source field location type")
 
   // get coordinates of target points
@@ -191,7 +192,7 @@ static size_t do_search_avg (struct interp_method * method,
   enum yac_edge_type const * src_edge_types;
 
   // if the source field is location at cell points
-  if (src_field_location == CELL) {
+  if (src_field_location == YAC_LOC_CELL) {
 
     // generate auxiliary grid for all search result cells
     yac_interp_grid_get_aux_grid_src(
@@ -287,7 +288,7 @@ static size_t do_search_avg (struct interp_method * method,
     if (curr_num_vertices > max_num_vertices_per_cell)
       max_num_vertices_per_cell = curr_num_vertices;
   }
-  if (src_field_location == CELL)
+  if (src_field_location == YAC_LOC_CELL)
     free((void*)src_field_num_vertices_per_cell);
 
   const_int_pointer src_field_mask =
@@ -369,7 +370,7 @@ static size_t do_search_avg (struct interp_method * method,
       reorder_idx[result_count] = temp_reorder_idx;
     }
   }
-  if (src_field_location == CELL) {
+  if (src_field_location == YAC_LOC_CELL) {
     free((void*)src_field_cell_to_vertex);
     free((void*)src_field_cell_to_vertex_offsets);
   }
