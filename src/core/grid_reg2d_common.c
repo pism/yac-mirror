@@ -251,7 +251,7 @@ struct yac_basic_grid_data yac_generate_basic_grid_data_reg2d_common(
     accu += num_cells_per_vertex[i];
   }
 
-  size_t_2_pointer edge_to_vertex =
+  yac_size_t_2_pointer edge_to_vertex =
     xmalloc(num_edges * sizeof(*edge_to_vertex));
   if (!cyclic[0]) {
     for (size_t i = 0, k = 0, vertex_idx = 0; i < num_cells_2d[1]; ++i) {

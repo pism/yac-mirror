@@ -149,7 +149,7 @@ static struct yac_basic_grid_data generate_local_grid_data(
   size_t * cell_to_edge_offsets = cell_to_vertex_offsets;
   size_t * vertex_to_cell = xmalloc(num_vertices_per_cell_sum * sizeof(*vertex_to_cell));
   size_t * vertex_to_cell_offsets = xmalloc((num_vertices+1) * sizeof(*vertex_to_cell_offsets));
-  size_t_2_pointer edge_to_vertex = xmalloc(num_edges * sizeof(*edge_to_vertex));
+  yac_size_t_2_pointer edge_to_vertex = xmalloc(num_edges * sizeof(*edge_to_vertex));
   enum yac_edge_type * edge_type = xmalloc(num_edges * sizeof(*edge_type));
 
   for (size_t i = 0, j = 0; i < num_global_vertices; ++i) {

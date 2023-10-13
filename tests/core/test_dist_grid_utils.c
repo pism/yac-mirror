@@ -136,7 +136,8 @@ int main (void) {
       .cell_to_edge_offsets   = ref_cell_to_edge_offsets,
       .vertex_to_cell         = ref_vertex_to_cell,
       .vertex_to_cell_offsets = ref_vertex_to_cell_offsets,
-      .edge_to_vertex         = (size_t_2_pointer)&(ref_edge_to_vertex[0][0]),
+      .edge_to_vertex         = (yac_size_t_2_pointer)
+                                  &(ref_edge_to_vertex[0][0]),
       .edge_type              = ref_edge_type,
       .num_total_cells        = ref_num_cells,
       .num_total_vertices     = ref_num_vertices,
@@ -282,7 +283,8 @@ int main (void) {
       .cell_to_edge_offsets   = ref_cell_to_edge_offsets,
       .vertex_to_cell         = ref_vertex_to_cell,
       .vertex_to_cell_offsets = ref_vertex_to_cell_offsets,
-      .edge_to_vertex         = (size_t_2_pointer)&(ref_edge_to_vertex[0][0]),
+      .edge_to_vertex         = (yac_size_t_2_pointer)
+                                  &(ref_edge_to_vertex[0][0]),
       .edge_type              = ref_edge_type,
       .num_total_cells        = ref_num_cells,
       .num_total_vertices     = ref_num_vertices,
@@ -406,7 +408,8 @@ int main (void) {
       .cell_to_edge_offsets   = ref_cell_to_edge_offsets,
       .vertex_to_cell         = ref_vertex_to_cell,
       .vertex_to_cell_offsets = ref_vertex_to_cell_offsets,
-      .edge_to_vertex         = (size_t_2_pointer)&(ref_edge_to_vertex[0][0]),
+      .edge_to_vertex         = (yac_size_t_2_pointer)
+                                  &(ref_edge_to_vertex[0][0]),
       .edge_type              = ref_edge_type,
       .num_total_cells        = ref_num_cells,
       .num_total_vertices     = ref_num_vertices,

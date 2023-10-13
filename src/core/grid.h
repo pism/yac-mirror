@@ -54,7 +54,7 @@
 /** \example test_grid.c
  */
 
-typedef size_t (* size_t_2_pointer)[2];
+typedef size_t (* yac_size_t_2_pointer)[2];
 
 struct yac_field_data {
   struct {
@@ -95,7 +95,7 @@ struct yac_basic_grid_data {
   size_t * cell_to_edge_offsets;
   size_t * vertex_to_cell;
   size_t * vertex_to_cell_offsets;
-  size_t_2_pointer edge_to_vertex;
+  yac_size_t_2_pointer edge_to_vertex;
   enum yac_edge_type * edge_type;
   size_t num_total_cells; // number of locally stored cells
   size_t num_total_vertices; // number of locally stored vertices

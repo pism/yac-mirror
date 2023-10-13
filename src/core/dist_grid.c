@@ -133,7 +133,7 @@ struct dist_grid {
   size_t * cell_to_vertex_offsets;
   size_t * cell_to_edge;
   size_t * cell_to_edge_offsets;
-  size_t_2_pointer edge_to_vertex;
+  yac_size_t_2_pointer edge_to_vertex;
   struct bounding_circle * cell_bnd_circles;
   enum yac_edge_type * edge_type;
   struct remote_point_infos * owners[3];   // original owner(s)
@@ -1655,13 +1655,13 @@ static void generate_global_ids(
 }
 
 // generate edge to cell mapping
-static size_t_2_pointer generate_edge_to_cell(
+static yac_size_t_2_pointer generate_edge_to_cell(
   const_size_t_pointer cell_to_edge, const_int_pointer num_edges_per_cell,
   int * core_cell_mask, size_t num_cells, size_t num_edges) {
 
   if (num_cells == 0) return NULL;
 
-  size_t_2_pointer edge_to_cell = xmalloc(num_edges * sizeof(*edge_to_cell));
+  yac_size_t_2_pointer edge_to_cell = xmalloc(num_edges * sizeof(*edge_to_cell));
 
   for (size_t i = 0; i < num_edges; ++i) {
     edge_to_cell[i][0] = SIZE_MAX;
@@ -1708,7 +1708,7 @@ static void get_vertex_cells(
 static void get_edge_cells(
   void * edge_to_cell, size_t edge_idx, size_t ** cells, int * num_cells) {
 
-  *cells = ((size_t_2_pointer)edge_to_cell)[edge_idx];
+  *cells = ((yac_size_t_2_pointer)edge_to_cell)[edge_idx];
   *num_cells = 2;
 }
 
@@ -1797,7 +1797,7 @@ static struct remote_points ** generate_dist_remote_points(
 
   // determine dist ranks for all edges based on the dist ranks of
   // adjacent cells
-  size_t_2_pointer edge_to_cell =
+  yac_size_t_2_pointer edge_to_cell =
     generate_edge_to_cell(
       grid->cell_to_edge, grid->num_vertices_per_cell,
       grid->core_cell_mask, grid->num_cells, grid->num_edges);
@@ -2601,7 +2601,7 @@ static struct dist_grid generate_dist_grid(
     free(cell.coordinates_xyz);
   }
 
-  size_t_2_pointer edge_to_vertex =
+  yac_size_t_2_pointer edge_to_vertex =
     xmalloc(num_edges * sizeof(*edge_to_vertex));
 
   // get edge to vertex
@@ -3783,7 +3783,7 @@ static void yac_dist_grid_add_edges(
     xrealloc(dist_grid->ids[EDGE], new_num_total_edges * sizeof(*edge_ids));
   enum yac_edge_type * edge_type =
     xrealloc(dist_grid->edge_type, new_num_total_edges * sizeof(*edge_type));
-  size_t_2_pointer edge_to_vertex =
+  yac_size_t_2_pointer edge_to_vertex =
     xrealloc(dist_grid->edge_to_vertex, new_num_total_edges * sizeof(*edge_to_vertex));
   struct remote_point_infos * edge_owners =
     xrealloc(dist_grid->owners[EDGE], new_num_total_edges * sizeof(*edge_owners));
@@ -5387,7 +5387,7 @@ static void yac_dist_grid_get_cell_neighbours(
   size_t * cells, size_t count, size_t * neighbours) {
 
   // generate edge to cell
-  size_t_2_pointer edge_to_cell =
+  yac_size_t_2_pointer edge_to_cell =
     generate_edge_to_cell(
       dist_grid->cell_to_edge, dist_grid->num_vertices_per_cell,
       NULL, dist_grid->total_count[CELL], dist_grid->total_count[EDGE]);
@@ -5398,7 +5398,7 @@ static void yac_dist_grid_get_cell_neighbours(
     if (max_num_edges_per_cell < dist_grid->num_vertices_per_cell[i])
       max_num_edges_per_cell = dist_grid->num_vertices_per_cell[i];
 
-  size_t_2_pointer edge_vertices =
+  yac_size_t_2_pointer edge_vertices =
     xmalloc(max_num_edges_per_cell * sizeof(*edge_vertices));
 
   size_t neigh_idx = 0;

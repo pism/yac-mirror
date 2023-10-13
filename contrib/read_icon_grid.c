@@ -1439,7 +1439,7 @@ struct yac_basic_grid_data yac_read_icon_grid_information_parallel2(
   grid_data.cell_to_edge_offsets    = grid_data.cell_to_vertex_offsets;
   grid_data.vertex_to_cell          = vertex_to_cell;
   grid_data.vertex_to_cell_offsets  = generate_offsets(num_core_vertices, num_cells_per_vertex);
-  grid_data.edge_to_vertex          = (size_t_2_pointer)&(edge_to_vertex[0]);
+  grid_data.edge_to_vertex          = (yac_size_t_2_pointer)&(edge_to_vertex[0]);
   grid_data.edge_type               = edge_type;
   grid_data.num_total_cells         = num_local_cells;
   grid_data.num_total_vertices      = num_core_vertices;
