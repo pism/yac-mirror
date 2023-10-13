@@ -1,0 +1,115 @@
+/**
+ * @file basic_grid_data.h
+ *
+ * @copyright Copyright  (C)  2023 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://dkrz-sw.gitlab-pages.dkrz.de/yac/
+ *
+ * This file is part of YAC.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are  permitted provided that the following conditions are
+ * met:
+ *
+ * Redistributions of source code must retain the above copyright notice,
+ * this list of conditions and the following disclaimer.
+ *
+ * Redistributions in binary form must reproduce the above copyright
+ * notice, this list of conditions and the following disclaimer in the
+ * documentation and/or other materials provided with the distribution.
+ *
+ * Neither the name of the DKRZ GmbH nor the names of its contributors
+ * may be used to endorse or promote products derived from this software
+ * without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+ * IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+ * TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+ * PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER
+ * OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+ * LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+ * NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+ * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#ifndef BASIC_GRID_DATA_H
+#define BASIC_GRID_DATA_H
+
+#include "utils_common.h"
+#include "grid_cell.h"
+
+typedef size_t (* yac_size_t_2_pointer)[2];
+
+struct yac_basic_grid_data {
+  yac_coordinate_pointer vertex_coordinates;
+  yac_int * cell_ids;
+  yac_int * vertex_ids;
+  yac_int * edge_ids;
+  size_t num_cells; // number of local cells (owned by local process)
+  size_t num_vertices; // number of local vertices (owned by local process)
+  size_t num_edges; // number of local edges (owned by local process)
+  int * core_cell_mask;
+  int * core_vertex_mask;
+  int * core_edge_mask;
+  int * num_vertices_per_cell;
+  int * num_cells_per_vertex;
+  size_t * cell_to_vertex;
+  size_t * cell_to_vertex_offsets;
+  size_t * cell_to_edge;
+  size_t * cell_to_edge_offsets;
+  size_t * vertex_to_cell;
+  size_t * vertex_to_cell_offsets;
+  yac_size_t_2_pointer edge_to_vertex;
+  enum yac_edge_type * edge_type;
+  size_t num_total_cells; // number of locally stored cells
+  size_t num_total_vertices; // number of locally stored vertices
+  size_t num_total_edges; // number of locally stored edges
+};
+
+struct yac_basic_grid_data yac_generate_basic_grid_data_reg_2d(
+  size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices);
+
+struct yac_basic_grid_data yac_generate_basic_grid_data_reg_2d_deg(
+  size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices);
+
+struct yac_basic_grid_data yac_generate_basic_grid_data_curve_2d(
+  size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices);
+
+struct yac_basic_grid_data yac_generate_basic_grid_data_curve_2d_deg(
+  size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices);
+
+struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct(
+  size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell,
+  double *x_vertices, double *y_vertices, int *cell_to_vertex);
+
+struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_deg(
+  size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell,
+  double *x_vertices, double *y_vertices, int *cell_to_vertex);
+
+struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_ll(
+  size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell,
+  double *x_vertices, double *y_vertices, int *cell_to_vertex);
+
+struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_ll_deg(
+  size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell,
+  double *x_vertices, double *y_vertices, int *cell_to_vertex);
+
+void yac_basic_grid_data_free(struct yac_basic_grid_data grid);
+
+#endif // BASIC_GRID_DATA_H

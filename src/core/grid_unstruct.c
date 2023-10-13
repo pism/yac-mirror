@@ -43,7 +43,7 @@
 
 #include <string.h>
 
-#include "grid.h"
+#include "basic_grid_data.h"
 #include "geometry.h"
 
 struct temp_edge {

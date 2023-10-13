@@ -82,6 +82,8 @@ libyac_core_a_SOURCES = \
         field_data_set.c \
         field_data_set.h \
         geometry.h \
+        basic_grid_data.c \
+        basic_grid_data.h \
         grid.c \
         grid.h \
         grid_cell.c \
