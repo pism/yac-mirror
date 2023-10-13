@@ -166,10 +166,10 @@ static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
   struct dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(src_grid, tgt_grid, MPI_COMM_WORLD);
 
-  struct interp_field src_fields[] =
+  struct yac_interp_field src_fields[] =
     {{.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
   size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
-  struct interp_field tgt_field =
+  struct yac_interp_field tgt_field =
     {.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
   struct interp_grid * interp_grid =
@@ -291,10 +291,10 @@ static void target_main(MPI_Comm global_comm, MPI_Comm target_comm,
   struct dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(tgt_grid, src_grid, MPI_COMM_WORLD);
 
-  struct interp_field src_fields[] =
+  struct yac_interp_field src_fields[] =
     {{.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
   size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
-  struct interp_field tgt_field =
+  struct yac_interp_field tgt_field =
     {.location = CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
   struct interp_grid * interp_grid =

@@ -171,7 +171,7 @@ int yac_instance_components_are_defined(
 struct coupling_field * yac_instance_add_field(
   struct yac_instance * instance, char const * field_name,
   size_t component_index, struct yac_basic_grid * grid,
-  struct interp_field * interp_fields, size_t num_interp_fields,
+  struct yac_interp_field * interp_fields, size_t num_interp_fields,
   int collection_size, char const * timestep);
 
 /**

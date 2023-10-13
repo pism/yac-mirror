@@ -166,7 +166,7 @@ int main (void) {
     yac_basic_grid_add_coordinates_nocpy(grid[i], CORNER, NULL);
   }
 
-  struct interp_field interp_fields[2];
+  struct yac_interp_field interp_fields[2];
 
   for (unsigned i = 0; i < 2; ++i) {
     interp_fields[i].location = CORNER;

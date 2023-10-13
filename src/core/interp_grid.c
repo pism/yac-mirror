@@ -64,16 +64,16 @@ struct interp_grid {
   char * src_grid_name;
   char * tgt_grid_name;
   struct dist_grid_pair * grid_pair;
-  struct interp_field tgt_field;
+  struct yac_interp_field tgt_field;
   size_t num_src_fields;
-  struct interp_field src_fields[];
+  struct yac_interp_field src_fields[];
 };
 
 struct interp_grid * yac_interp_grid_new(
   struct dist_grid_pair * grid_pair,
   char const * src_grid_name, char const * tgt_grid_name,
-  size_t num_src_fields, struct interp_field const * src_fields,
-  struct interp_field const tgt_field) {
+  size_t num_src_fields, struct yac_interp_field const * src_fields,
+  struct yac_interp_field const tgt_field) {
 
   struct interp_grid * interp_grid =
     xmalloc(1 * sizeof(*interp_grid) + num_src_fields * sizeof(*src_fields));

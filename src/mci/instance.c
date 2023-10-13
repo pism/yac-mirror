@@ -330,7 +330,7 @@ static int compare_field_config_fields(
     {yac_coupling_field_get_basic_grid(a),
      yac_coupling_field_get_basic_grid(b)};
 
-  struct interp_field const * interp_fields[2] =
+  struct yac_interp_field const * interp_fields[2] =
     {yac_coupling_field_get_interp_fields(a),
      yac_coupling_field_get_interp_fields(b)};
 
@@ -358,7 +358,7 @@ static int compare_field_config_fields(
     int const * masks[2];
 
     for (int j = 0; j < 2; ++j) {
-      struct interp_field temp_interp_field = interp_fields[j][i];
+      struct yac_interp_field temp_interp_field = interp_fields[j][i];
       if (mask_names[j] != NULL)
         temp_interp_field.masks_idx =
           yac_basic_grid_get_named_mask_idx(
@@ -817,10 +817,10 @@ static struct interp_weights * generate_interp_weights(
 
 static void get_interp_fields_from_coupling_field(
   struct coupling_field * field, char const * const * mask_names,
-  size_t num_mask_names, struct interp_field ** interp_fields,
+  size_t num_mask_names, struct yac_interp_field ** interp_fields,
   size_t * num_fields, MPI_Comm comm) {
 
-  struct interp_field * interp_fields_;
+  struct yac_interp_field * interp_fields_;
   size_t num_fields_;
 
   if (field != NULL) {
@@ -1049,14 +1049,14 @@ static void generate_interpolations(struct yac_instance * instance) {
 
       build_flag = 1;
 
-      struct interp_field * src_fields;
+      struct yac_interp_field * src_fields;
       size_t num_src_fields;
       get_interp_fields_from_coupling_field(
           curr_field_config->src_interp_config.field,
           curr_field_config->src_interp_config.mask_names,
           curr_field_config->src_interp_config.num_mask_names,
           &src_fields, &num_src_fields, comp_pair_comm);
-      struct interp_field * tgt_fields;
+      struct yac_interp_field * tgt_fields;
       size_t num_tgt_fields;
       get_interp_fields_from_coupling_field(
           curr_field_config->tgt_interp_config.field,
@@ -1359,7 +1359,7 @@ struct component * yac_instance_get_component(
 struct coupling_field * yac_instance_add_field(
   struct yac_instance * instance, char const * field_name,
   size_t component_index, struct yac_basic_grid * grid,
-    struct interp_field * interp_fields, size_t num_interp_fields,
+    struct yac_interp_field * interp_fields, size_t num_interp_fields,
     int collection_size, char const * timestep) {
   CHECK_MIN_PHASE(yac_instance_get_component, INSTANCE_DEFINITION_COMP);
   CHECK_MAX_PHASE(yac_instance_get_component, INSTANCE_DEFINITION_SYNC);

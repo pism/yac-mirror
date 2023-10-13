@@ -149,7 +149,7 @@ int main(int argc, char** argv) {
       struct yac_basic_grid * grid =
         yac_basic_grid_new(grid_name[rank>>1], grid_data);
 
-      struct interp_field interp_fields[1];
+      struct yac_interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
@@ -207,7 +207,7 @@ int main(int argc, char** argv) {
       struct yac_basic_grid * grid =
         yac_basic_grid_new(grid_name[rank], grid_data);
 
-      struct interp_field interp_fields[1];
+      struct yac_interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
@@ -269,7 +269,7 @@ int main(int argc, char** argv) {
       struct yac_basic_grid * grid =
         yac_basic_grid_new(grid_name[rank], grid_data);
 
-      struct interp_field interp_fields[1];
+      struct yac_interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
@@ -339,7 +339,7 @@ int main(int argc, char** argv) {
       struct yac_basic_grid * grid =
         yac_basic_grid_new(grid_name[rank], grid_data);
 
-      struct interp_field interp_fields[1];
+      struct yac_interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
@@ -390,7 +390,7 @@ int main(int argc, char** argv) {
       struct yac_basic_grid * grid =
         yac_basic_grid_new(grid_name[rank], grid_data);
 
-      struct interp_field interp_fields[1];
+      struct yac_interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
@@ -447,7 +447,7 @@ int main(int argc, char** argv) {
       struct yac_basic_grid * grid =
         yac_basic_grid_new(grid_name[rank>>1], grid_data);
 
-      struct interp_field interp_fields[1];
+      struct yac_interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
@@ -520,7 +520,7 @@ int main(int argc, char** argv) {
       struct yac_basic_grid * grid =
         yac_basic_grid_new(grid_name[rank>>1], grid_data);
 
-      struct interp_field interp_fields[1];
+      struct yac_interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
@@ -602,7 +602,7 @@ int main(int argc, char** argv) {
       struct yac_basic_grid * grid =
         yac_basic_grid_new(grid_name[0], grid_data);
 
-      struct interp_field interp_fields[1];
+      struct yac_interp_field interp_fields[1];
       interp_fields[0].location = CORNER;
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
@@ -673,7 +673,7 @@ int main(int argc, char** argv) {
         normalise_vector(cell_middle_points[i]);
       }
 
-      struct interp_field interp_fields[2];
+      struct yac_interp_field interp_fields[2];
       interp_fields[0].location = CORNER;
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
@@ -810,7 +810,7 @@ int main(int argc, char** argv) {
 
         if ((rank >> 1) == i) {
 
-          struct interp_field interp_fields[1];
+          struct yac_interp_field interp_fields[1];
           interp_fields[0].location = CORNER;
           interp_fields[0].coordinates_idx = SIZE_MAX;
           interp_fields[0].masks_idx = SIZE_MAX;

@@ -212,10 +212,10 @@ int main(int argc, char** argv) {
     struct dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(src_grid, tgt_grid, MPI_COMM_WORLD);
 
-    struct interp_field src_fields[] =
+    struct yac_interp_field src_fields[] =
       {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
-    struct interp_field tgt_field =
+    struct yac_interp_field tgt_field =
       {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
     struct interp_grid * interp_grid =
@@ -380,10 +380,10 @@ int main(int argc, char** argv) {
     struct dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
-    struct interp_field src_fields[] =
+    struct yac_interp_field src_fields[] =
       {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
-    struct interp_field tgt_field =
+    struct yac_interp_field tgt_field =
       {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
     struct interp_grid * interp_grid =
@@ -520,10 +520,10 @@ int main(int argc, char** argv) {
     struct dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
-    struct interp_field src_fields[] =
+    struct yac_interp_field src_fields[] =
       {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
-    struct interp_field tgt_field =
+    struct yac_interp_field tgt_field =
       {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
     struct interp_grid * interp_grid =
@@ -708,10 +708,10 @@ int main(int argc, char** argv) {
     struct dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
-    struct interp_field src_fields[] =
+    struct yac_interp_field src_fields[] =
       {{.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
-    struct interp_field tgt_field =
+    struct yac_interp_field tgt_field =
       {.location = CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
     struct interp_grid * interp_grid =

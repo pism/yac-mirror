@@ -365,7 +365,7 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
   // [direction][grid_idx]
   struct yac_basic_grid * grid[2][4];
   // [direction][grid_idx][field_idx]
-  struct interp_field interp_fields[2][4][4];
+  struct yac_interp_field interp_fields[2][4][4];
 
   char * timestep[2] = {strdup(yac_time_to_ISO("20", YAC_TIME_UNIT_SECOND)),
                         strdup(yac_time_to_ISO("10", YAC_TIME_UNIT_SECOND))};

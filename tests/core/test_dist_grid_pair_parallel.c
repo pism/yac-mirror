@@ -194,9 +194,9 @@ int main(int argc, char** argv) {
           // test yac_dist_grid_get_local_unmasked_points
           size_t * indices, count;
           yac_dist_grid_get_local_unmasked_points(
-            dist_grid, (struct interp_field){.location = locations[j],
-                                             .coordinates_idx = SIZE_MAX,
-                                             .masks_idx = SIZE_MAX},
+            dist_grid, (struct yac_interp_field){.location = locations[j],
+                                                 .coordinates_idx = SIZE_MAX,
+                                                 .masks_idx = SIZE_MAX},
             &indices, &count);
 
           if (count != local_count)
@@ -394,9 +394,9 @@ int main(int argc, char** argv) {
             size_t * local_vertex_indices, local_vertex_count;
             yac_dist_grid_get_local_unmasked_points(
               yac_dist_grid_pair_get_dist_grid(grid_pair, grid_names[i]),
-              (struct interp_field){.location = CORNER,
-                                    .coordinates_idx = SIZE_MAX,
-                                    .masks_idx = SIZE_MAX},
+              (struct yac_interp_field){.location = CORNER,
+                                        .coordinates_idx = SIZE_MAX,
+                                        .masks_idx = SIZE_MAX},
               &local_vertex_indices, &local_vertex_count);
 
             yac_int global_vertex_indices[20];

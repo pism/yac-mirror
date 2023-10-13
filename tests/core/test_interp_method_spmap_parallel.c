@@ -226,10 +226,10 @@ int main(void) {
     struct dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
-    struct interp_field src_fields[] =
+    struct yac_interp_field src_fields[] =
       {{.location = CELL, .coordinates_idx = 0, .masks_idx = 0}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
-    struct interp_field tgt_field =
+    struct yac_interp_field tgt_field =
       {.location = CELL, .coordinates_idx = 0, .masks_idx = 0};
 
     struct interp_grid * interp_grid =
@@ -430,10 +430,10 @@ int main(void) {
     struct dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
-    struct interp_field src_fields[] =
+    struct yac_interp_field src_fields[] =
       {{.location = CELL, .coordinates_idx = 0, .masks_idx = 0}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
-    struct interp_field tgt_field =
+    struct yac_interp_field tgt_field =
       {.location = CELL, .coordinates_idx = 0, .masks_idx = 0};
 
     struct interp_grid * interp_grid =
@@ -662,10 +662,10 @@ int main(void) {
     struct dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
-    struct interp_field src_fields[] =
+    struct yac_interp_field src_fields[] =
       {{.location = CELL, .coordinates_idx = 0, .masks_idx = 0}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
-    struct interp_field tgt_field =
+    struct yac_interp_field tgt_field =
       {.location = CELL, .coordinates_idx = 0, .masks_idx = 0};
 
     struct interp_grid * interp_grid =
@@ -924,10 +924,10 @@ int main(void) {
     struct dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
-    struct interp_field src_fields[] =
+    struct yac_interp_field src_fields[] =
       {{.location = CELL, .coordinates_idx = 0, .masks_idx = 0}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
-    struct interp_field tgt_field =
+    struct yac_interp_field tgt_field =
       {.location = CELL, .coordinates_idx = 0, .masks_idx = 0};
 
     struct interp_grid * interp_grid =

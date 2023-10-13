@@ -70,7 +70,7 @@ struct yac_field_data_set {
   struct yac_field_data cell, vertex, edge;
 };
 
-struct interp_field {
+struct yac_interp_field {
   enum yac_location location;
   size_t coordinates_idx;
   size_t masks_idx;
@@ -140,9 +140,9 @@ struct yac_basic_grid * yac_basic_grid_new(
   char const * name, struct yac_basic_grid_data grid_data);
 struct yac_basic_grid * yac_basic_grid_empty_new(char const * name);
 coordinate_pointer yac_basic_grid_get_field_coordinates(
-  struct yac_basic_grid * grid, struct interp_field field);
+  struct yac_basic_grid * grid, struct yac_interp_field field);
 int const * yac_basic_grid_get_field_mask(
-  struct yac_basic_grid * grid, struct interp_field field);
+  struct yac_basic_grid * grid, struct yac_interp_field field);
 int const * yac_basic_grid_get_core_mask(
   struct yac_basic_grid * grid, enum yac_location location);
 char const * yac_basic_grid_get_name(struct yac_basic_grid * grid);

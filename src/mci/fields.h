@@ -83,7 +83,7 @@ struct interpolation;
  */
 struct coupling_field *
 yac_coupling_field_new(char const * field_name, struct component * component,
-  struct yac_basic_grid * grid, struct interp_field * interp_fields,
+  struct yac_basic_grid * grid, struct yac_interp_field * interp_fields,
   unsigned num_interp_fields, size_t collection_size, const char* timestep);
 
 /**
@@ -150,7 +150,7 @@ yac_get_coupling_field_get_interp_field_location(
  * @return interpolation fields
  * @remarks dimensions: [point set idx]
  */
-struct interp_field const * yac_coupling_field_get_interp_fields(
+struct yac_interp_field const * yac_coupling_field_get_interp_fields(
   struct coupling_field * field);
 
 /**

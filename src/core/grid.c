@@ -117,7 +117,7 @@ void yac_basic_grid_delete(struct yac_basic_grid * grid) {
 }
 
 coordinate_pointer yac_basic_grid_get_field_coordinates(
-  struct yac_basic_grid * grid, struct interp_field field) {
+  struct yac_basic_grid * grid, struct yac_interp_field field) {
 
   YAC_ASSERT(
     grid, "ERROR(yac_basic_grid_get_field_coordinates): "
@@ -161,7 +161,7 @@ int const * yac_basic_grid_get_core_mask(
 }
 
 int const * yac_basic_grid_get_field_mask(
-  struct yac_basic_grid * grid, struct interp_field field) {
+  struct yac_basic_grid * grid, struct yac_interp_field field) {
 
   if (field.masks_idx == SIZE_MAX) return NULL;
 

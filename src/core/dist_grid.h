@@ -188,7 +188,7 @@ void yac_dist_grid_pair_do_point_search_gc(
 void yac_dist_grid_pair_do_nnn_search(
   struct dist_grid_pair * grid_pair, char const * grid_name,
   coordinate_pointer search_coords, size_t count, size_t * local_ids,
-  size_t n, struct interp_field field);
+  size_t n, struct yac_interp_field field);
 
 /**
  * search for all cells matching the provided bounding circles
@@ -204,7 +204,7 @@ void yac_dist_grid_pair_do_nnn_search(
 void yac_dist_grid_pair_do_bnd_circle_search(
   struct dist_grid_pair * grid_pair, char const * grid_name,
   const_bounding_circle_pointer bnd_circles, size_t count, size_t ** cells,
-  size_t * num_results_per_bnd_circle, struct interp_field field);
+  size_t * num_results_per_bnd_circle, struct yac_interp_field field);
 
 /**
  * search for matches between cells of the two grids within the grid pair
@@ -223,7 +223,7 @@ void yac_dist_grid_pair_do_cell_search(
   struct dist_grid_pair * grid_pair,
   char const * search_grid_name, char const * result_grid_name,
   size_t * search_cells, size_t count, size_t ** result_cells,
-  size_t * num_results_per_search_cell, struct interp_field result_field);
+  size_t * num_results_per_search_cell, struct yac_interp_field result_field);
 
 /**
  * gets neighbouring grid cells for all provided cells
@@ -277,7 +277,7 @@ size_t yac_dist_grid_get_local_count(
  *         process
  */
 void yac_dist_grid_get_local_unmasked_points(
-  struct dist_grid * grid, struct interp_field field,
+  struct dist_grid * grid, struct yac_interp_field field,
   size_t ** indices, size_t * count);
 
 /**
@@ -423,7 +423,7 @@ void yac_dist_grid_pair_get_aux_grid(
   struct dist_grid_pair * grid_pair, char const * grid_name,
   size_t * cells, size_t count,
   size_t ** vertex_to_cell, size_t ** vertex_to_cell_offsets,
-  int ** num_cells_per_vertex, struct interp_field field);
+  int ** num_cells_per_vertex, struct yac_interp_field field);
 
 /**
  * Each point in a distributed grid has a unique owner rank.\n
@@ -458,7 +458,7 @@ void yac_dist_grid_pair_relocate_point_pairs(
  * @return field mask (NULL if no mask is available/defined)
  */
 int const * yac_dist_grid_get_field_mask(
-  struct dist_grid * dist_grid, struct interp_field field);
+  struct dist_grid * dist_grid, struct yac_interp_field field);
 
 /**
  * returns a pointer to a field coordinates
@@ -470,7 +470,7 @@ int const * yac_dist_grid_get_field_mask(
  *         vertex coordinates of the grid
  */
 coordinate_pointer yac_dist_grid_get_field_coords(
-  struct dist_grid * dist_grid, struct interp_field field);
+  struct dist_grid * dist_grid, struct yac_interp_field field);
 
 /**
  * returns the data for a selected grid cell
@@ -518,6 +518,6 @@ void yac_dist_grid_pair_determine_dist_owner(
 void yac_dist_grid_pair_get_vertex_neighbours(
   struct dist_grid_pair * grid_pair, char const * grid_name,
   size_t * vertices, size_t count, size_t ** neigh_vertices,
-  int * num_neighs_per_vertex, struct interp_field field);
+  int * num_neighs_per_vertex, struct yac_interp_field field);
 
 #endif // DIST_GRID_H
