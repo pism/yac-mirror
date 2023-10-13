@@ -46,7 +46,7 @@
 #ifndef INTERP_WEIGHTS_H
 #define INTERP_WEIGHTS_H
 
-#include "ppm/core.h"
+#include "yac_types.h"
 #include "location.h"
 #include "interpolation.h"
 

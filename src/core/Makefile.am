@@ -163,6 +163,7 @@ libyac_core_a_SOURCES = \
         yac_mpi.h \
         yac_mpi_common.h \
         yac_mpi_internal.h \
+        yac_types.h \
         feenableexcept.h
 
 AM_CFLAGS = \

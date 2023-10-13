@@ -65,10 +65,6 @@
 // #define UNUSED(x) UNUSED_ ## x __attribute__((__unused__))
 #define UNUSED(x) (void)(x)
 
-// idxtype from yaxt as global id type in yac
-typedef Xt_int yac_int;
-#define yac_int_dt Xt_int_dt
-
 /**
  * functions used as error handler must conform to this interface
  */

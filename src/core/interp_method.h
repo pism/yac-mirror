@@ -48,7 +48,7 @@
 
 #include "interp_weights_internal.h"
 #include "interp_grid.h"
-#include "ppm/core.h"
+#include "yac_types.h"
 
 struct interp_method;
 struct interp_method_vtable {
