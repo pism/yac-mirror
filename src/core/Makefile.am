@@ -136,6 +136,8 @@ libyac_core_a_SOURCES = \
         interval_tree.h \
         io_utils.c \
         io_utils.h \
+        location.c \
+        location.h \
         mergesort.c \
         proc_sphere_part.c \
         proc_sphere_part.h \

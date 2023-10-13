@@ -49,16 +49,7 @@
 
 #include "utils_core.h"
 #include "grid_cell.h"
-
-#define YAC_MAX_LOC_STR_LEN 10
-
-enum yac_location {
-
-   CELL =   0,
-   CORNER = 1,
-   EDGE =   2,
-   LOC_UNDEFINED = 3,
-};
+#include "location.h"
 
 /** \example test_grid.c
  */
@@ -178,10 +169,6 @@ size_t yac_basic_grid_add_mask_nocpy(
 void yac_basic_grid_delete(struct yac_basic_grid * grid);
 
 void yac_basic_grid_data_free(struct basic_grid_data grid);
-
-enum yac_location yac_str2loc(char const * location);
-char const * yac_loc2str(enum yac_location location);
-enum yac_location yac_get_location(int const location);
 
 struct yac_field_data yac_field_data_init();
 size_t yac_field_data_add_mask_nocpy(
