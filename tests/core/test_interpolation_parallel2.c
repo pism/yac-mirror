@@ -189,7 +189,7 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
   for (size_t i = 0; i < 40; ++i)
     LLtoXYZ_deg(edge_coordinates_x[i], edge_coordinates_y[i], edge_coords[i]);
 
-  struct basic_grid_data grid_data =
+  struct yac_basic_grid_data grid_data =
     yac_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells,
       local_start[my_rank], local_count[my_rank], with_halo);
@@ -836,7 +836,7 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     for (size_t j = 0; j < num_global_cells[0]; ++j, ++k)
       LLtoXYZ_deg(cell_coordinates_x[j], cell_coordinates_y[i], cell_coords[k]);
 
-  struct basic_grid_data grid_data =
+  struct yac_basic_grid_data grid_data =
     yac_generate_basic_grid_data_reg2d(
       vertex_coordinates_x, vertex_coordinates_y, num_global_cells,
       local_start[my_rank], local_count[my_rank], with_halo);

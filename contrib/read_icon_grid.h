@@ -50,7 +50,7 @@
  * @param[in] filename name of the icon grid netcdf file
  * @returns %grid structure that contains the icon grid
  */
-struct basic_grid_data yac_read_icon_grid(char * filename);
+struct yac_basic_grid_data yac_read_icon_grid(char * filename);
 
 /**
  * reads in an icon grid netcdf file and return the grid information in
@@ -140,7 +140,7 @@ void yac_read_icon_grid_information_parallel(
   double ** x_vertices, double ** y_vertices, double ** x_cells,
   double ** y_cells, int ** cell_mask);
 
-struct basic_grid_data yac_read_icon_grid_information_parallel2(
+struct yac_basic_grid_data yac_read_icon_grid_information_parallel2(
   const char * filename, MPI_Comm comm);
 
 /**

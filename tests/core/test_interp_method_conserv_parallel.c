@@ -260,7 +260,7 @@ static void test1() {
         for (size_t i = 0; i < collection_size; ++i)
           src_data[i] = xmalloc(1 * sizeof(**src_data));
 
-        struct basic_grid_data * src_grid_data =
+        struct yac_basic_grid_data * src_grid_data =
           yac_basic_grid_get_data(src_grid);
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -288,7 +288,7 @@ static void test1() {
       if (is_target) {
         double ref_tgt_field[1] = {2.5};
 
-        struct basic_grid_data * tgt_grid_data =
+        struct yac_basic_grid_data * tgt_grid_data =
           yac_basic_grid_get_data(tgt_grid);
 
         double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
@@ -471,7 +471,7 @@ static void test2() {
         for (size_t i = 0; i < collection_size; ++i)
           src_data[i] = xmalloc(1 * sizeof(**src_data));
 
-        struct basic_grid_data * src_grid_data =
+        struct yac_basic_grid_data * src_grid_data =
           yac_basic_grid_get_data(src_grid);
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -498,7 +498,7 @@ static void test2() {
       if (is_target) {
         double ref_tgt_field[1] = {2.5};
 
-        struct basic_grid_data * tgt_grid_data =
+        struct yac_basic_grid_data * tgt_grid_data =
           yac_basic_grid_get_data(tgt_grid);
 
         double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
@@ -696,7 +696,7 @@ static void test3() {
         for (size_t i = 0; i < collection_size; ++i)
           src_data[i] = xmalloc(1 * sizeof(**src_data));
 
-        struct basic_grid_data * src_grid_data =
+        struct yac_basic_grid_data * src_grid_data =
           yac_basic_grid_get_data(src_grid);
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -723,7 +723,7 @@ static void test3() {
       if (is_target) {
         double ref_tgt_field[4] = {3,4,6,7};
 
-        struct basic_grid_data * tgt_grid_data =
+        struct yac_basic_grid_data * tgt_grid_data =
           yac_basic_grid_get_data(tgt_grid);
 
         double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
@@ -904,7 +904,8 @@ static void test4() {
                               0,0,1,1,
                               0,0,0,1};
 
-    struct basic_grid_data * src_grid_data = yac_basic_grid_get_data(src_grid);
+    struct yac_basic_grid_data * src_grid_data =
+      yac_basic_grid_get_data(src_grid);
 
     src_cell_mask = xmalloc(src_grid_data->num_cells * sizeof(*src_cell_mask));
     for (size_t i = 0; i < src_grid_data->num_cells; ++i)
@@ -960,7 +961,7 @@ static void test4() {
           for (size_t i = 0; i < collection_size; ++i)
             src_data[i] = xmalloc(1 * sizeof(**src_data));
 
-          struct basic_grid_data * src_grid_data =
+          struct yac_basic_grid_data * src_grid_data =
             yac_basic_grid_get_data(src_grid);
 
           for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -992,7 +993,7 @@ static void test4() {
              {{-1,3.5,4.5,-1,-1,8.5,-1,-1,-1},
               {2.0,3.5,4.5,5.0,7.0,8.5,-1,10.0,12.0}}};
 
-          struct basic_grid_data * tgt_grid_data =
+          struct yac_basic_grid_data * tgt_grid_data =
             yac_basic_grid_get_data(tgt_grid);
 
           double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
@@ -1189,7 +1190,8 @@ static void test5() {
                               0,0,1,1,
                               0,0,0,1};
 
-    struct basic_grid_data * src_grid_data = yac_basic_grid_get_data(src_grid);
+    struct yac_basic_grid_data * src_grid_data =
+      yac_basic_grid_get_data(src_grid);
 
     src_cell_mask = xmalloc(src_grid_data->num_cells * sizeof(*src_cell_mask));
     for (size_t i = 0; i < src_grid_data->num_cells; ++i)
@@ -1203,7 +1205,8 @@ static void test5() {
     double coordinates_x [] = {1.0,2.0,3.0};
     double coordinates_y [] = {1.0,2.0,3.0};
 
-    struct basic_grid_data * tgt_grid_data = yac_basic_grid_get_data(tgt_grid);
+    struct yac_basic_grid_data * tgt_grid_data =
+      yac_basic_grid_get_data(tgt_grid);
 
     tgt_cell_mask = xmalloc(tgt_grid_data->num_cells * sizeof(*tgt_cell_mask));
     coordinate_pointer tgt_cell_coords =
@@ -1267,7 +1270,7 @@ static void test5() {
           for (size_t i = 0; i < collection_size; ++i)
             src_data[i] = xmalloc(1 * sizeof(**src_data));
 
-          struct basic_grid_data * src_grid_data =
+          struct yac_basic_grid_data * src_grid_data =
             yac_basic_grid_get_data(src_grid);
 
           for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -1299,7 +1302,7 @@ static void test5() {
              {{-1,3.5,4.5,-1,-1,-1,-1,-1,-1},
               {2.0,3.5,4.5,-1,-1,-1,-1,-1,-1}}};
 
-          struct basic_grid_data * tgt_grid_data =
+          struct yac_basic_grid_data * tgt_grid_data =
             yac_basic_grid_get_data(tgt_grid);
 
           double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
@@ -1513,7 +1516,7 @@ static void test6() {
         for (size_t i = 0; i < collection_size; ++i)
           src_data[i] = xmalloc(1 * sizeof(**src_data));
 
-        struct basic_grid_data * src_grid_data =
+        struct yac_basic_grid_data * src_grid_data =
           yac_basic_grid_get_data(src_grid);
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -1547,7 +1550,7 @@ static void test6() {
           {1.5,2.0,
            2.0,2.5}};
 
-        struct basic_grid_data * tgt_grid_data =
+        struct yac_basic_grid_data * tgt_grid_data =
           yac_basic_grid_get_data(tgt_grid);
 
         double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
@@ -1754,7 +1757,7 @@ static void test7() {
         for (size_t i = 0; i < collection_size; ++i)
           src_data[i] = xmalloc(1 * sizeof(**src_data));
 
-        struct basic_grid_data * src_grid_data =
+        struct yac_basic_grid_data * src_grid_data =
           yac_basic_grid_get_data(src_grid);
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -1787,7 +1790,7 @@ static void test7() {
           {1.5,2.0,
            2.0,2.5}};
 
-        struct basic_grid_data * tgt_grid_data =
+        struct yac_basic_grid_data * tgt_grid_data =
           yac_basic_grid_get_data(tgt_grid);
 
         double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
@@ -2009,7 +2012,7 @@ static void test8() {
         for (size_t i = 0; i < collection_size; ++i)
           src_data[i] = xmalloc(1 * sizeof(**src_data));
 
-        struct basic_grid_data * src_grid_data =
+        struct yac_basic_grid_data * src_grid_data =
           yac_basic_grid_get_data(src_grid);
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -2054,7 +2057,7 @@ static void test8() {
            0.71875,1.0    ,1.250  ,1.53125,0.8125,
            1.0    ,1.28125,1.53125,1.78125,0.9375}};
 
-        struct basic_grid_data * tgt_grid_data =
+        struct yac_basic_grid_data * tgt_grid_data =
           yac_basic_grid_get_data(tgt_grid);
 
         double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
@@ -2306,7 +2309,7 @@ static void test9() {
         for (size_t i = 0; i < collection_size; ++i)
           src_data[i] = xmalloc(1 * sizeof(**src_data));
 
-        struct basic_grid_data * src_grid_data =
+        struct yac_basic_grid_data * src_grid_data =
           yac_basic_grid_get_data(src_grid);
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -2343,7 +2346,7 @@ static void test9() {
           -1,-1,-1,-1,-1,
           -1,-1,-1,-1,-1,};
 
-        struct basic_grid_data * tgt_grid_data =
+        struct yac_basic_grid_data * tgt_grid_data =
           yac_basic_grid_get_data(tgt_grid);
 
         double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
@@ -2538,7 +2541,7 @@ static void test10() {
           for (size_t i = 0; i < collection_size; ++i)
             src_data[i] = xmalloc(1 * sizeof(**src_data));
 
-          struct basic_grid_data * src_grid_data =
+          struct yac_basic_grid_data * src_grid_data =
             yac_basic_grid_get_data(src_grid);
 
           for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -2566,7 +2569,7 @@ static void test10() {
         if (is_target) {
           double ref_tgt_field[4] = {-2.0, -2.0, -2.0, -2.0};
 
-          struct basic_grid_data * tgt_grid_data =
+          struct yac_basic_grid_data * tgt_grid_data =
             yac_basic_grid_get_data(tgt_grid);
 
           double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
@@ -2761,7 +2764,7 @@ static void test11() {
           for (size_t i = 0; i < collection_size; ++i)
             src_data[i] = xmalloc(1 * sizeof(**src_data));
 
-          struct basic_grid_data * src_grid_data =
+          struct yac_basic_grid_data * src_grid_data =
             yac_basic_grid_get_data(src_grid);
 
           for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -2789,7 +2792,7 @@ static void test11() {
         if (is_target) {
           double ref_tgt_field[1] = {-2.0};
 
-          struct basic_grid_data * tgt_grid_data =
+          struct yac_basic_grid_data * tgt_grid_data =
             yac_basic_grid_get_data(tgt_grid);
 
           double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
@@ -2957,7 +2960,8 @@ static void test12() {
                               1,0,1,
                               1,1,1};
 
-    struct basic_grid_data * src_grid_data = yac_basic_grid_get_data(src_grid);
+    struct yac_basic_grid_data * src_grid_data =
+      yac_basic_grid_get_data(src_grid);
 
     int * src_cell_mask =
       xmalloc(src_grid_data->num_cells * sizeof(*src_cell_mask));
@@ -2974,7 +2978,8 @@ static void test12() {
     double coordinates_x[] = {-2.5,-1.75,-0.75,0.25};
     double coordinates_y[] = {-2.5,-1.75,-0.75,0.25};
 
-    struct basic_grid_data * tgt_grid_data = yac_basic_grid_get_data(tgt_grid);
+    struct yac_basic_grid_data * tgt_grid_data =
+      yac_basic_grid_get_data(tgt_grid);
 
     int * tgt_cell_mask =
       xmalloc(tgt_grid_data->num_cells * sizeof(*tgt_cell_mask));
@@ -3044,7 +3049,7 @@ static void test12() {
         for (size_t i = 0; i < collection_size; ++i)
           src_data[i] = xmalloc(1 * sizeof(**src_data));
 
-        struct basic_grid_data * src_grid_data =
+        struct yac_basic_grid_data * src_grid_data =
           yac_basic_grid_get_data(src_grid);
 
         for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -3085,7 +3090,7 @@ static void test12() {
            -2.0,-2.0,(0.0+1.0+1.0)/3.0,1.0,
            -2.0,-2.0,1.0,-1.0}};
 
-        struct basic_grid_data * tgt_grid_data =
+        struct yac_basic_grid_data * tgt_grid_data =
           yac_basic_grid_get_data(tgt_grid);
 
         double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
@@ -3231,7 +3236,7 @@ static void test13() {
       {{0,1,6,5}, {1,2,7,6}, {2,3,8,7}, {3,4,9,8},
        {5,6,11,10}, {6,7,12,11}, {7,8,13,12}, {8,9,14,13}};
 
-    struct basic_grid_data tgt_grid_data =
+    struct yac_basic_grid_data tgt_grid_data =
       yac_generate_basic_grid_data_unstruct_deg(
         NBR_VERTICES, NBR_CELLS, num_vertices_per_cell,
         coordinates_x, coordinates_y, &cell_to_vertex[0][0]);
@@ -3281,7 +3286,7 @@ static void test13() {
     for (size_t i = 0; i < collection_size; ++i)
       src_data[i] = xmalloc(1 * sizeof(**src_data));
 
-    struct basic_grid_data * src_grid_data =
+    struct yac_basic_grid_data * src_grid_data =
       yac_basic_grid_get_data(src_grid);
 
     for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -3308,7 +3313,7 @@ static void test13() {
   if (is_target) {
     double ref_tgt_field[8] = {-1,1,1,-1,-1,1,1,-1};
 
-    struct basic_grid_data * tgt_grid_data =
+    struct yac_basic_grid_data * tgt_grid_data =
       yac_basic_grid_get_data(tgt_grid);
 
     double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));

@@ -165,7 +165,7 @@ static void source_main(MPI_Comm global_comm,
     for (size_t i = 0; i <= num_global_cells[1]; ++i)
       coordinates_y[i] *= YAC_RAD;
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start[my_source_rank], local_count[my_source_rank], with_halo);
@@ -342,7 +342,7 @@ static void source_main(MPI_Comm global_comm,
     for (size_t i = 0; i <= num_global_cells[1]; ++i)
       coordinates_y[i] *= YAC_RAD;
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start[my_source_rank], local_count[my_source_rank], with_halo);
@@ -518,7 +518,7 @@ static void source_main(MPI_Comm global_comm,
     for (size_t i = 0; i <= num_global_cells[1]; ++i)
       coordinates_y[i] *= YAC_RAD;
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start[my_source_rank], local_count[my_source_rank], with_halo);
@@ -672,7 +672,7 @@ static void source_main(MPI_Comm global_comm,
     for (size_t i = 0; i <= num_global_cells[1]; ++i)
       coordinates_y[i] *= YAC_RAD;
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start[my_source_rank], local_count[my_source_rank], with_halo);
@@ -815,7 +815,7 @@ static void source_main(MPI_Comm global_comm,
     for (size_t i = 0; i <= num_global_cells[1]; ++i)
       coordinates_y[i] *= YAC_RAD;
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start[my_source_rank], local_count[my_source_rank], with_halo);
@@ -958,7 +958,7 @@ static void source_main(MPI_Comm global_comm,
     for (size_t i = 0; i <= num_global_cells[1]; ++i)
       coordinates_y[i] *= YAC_RAD;
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start[my_source_rank], local_count[my_source_rank], with_halo);
@@ -1138,7 +1138,7 @@ static void source_main(MPI_Comm global_comm,
       for (size_t i = 0; i <= num_global_cells[1]; ++i)
         coordinates_y[i] *= YAC_RAD;
 
-      struct basic_grid_data grid_data =
+      struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_global_cells,
           local_start[my_source_rank], local_count[my_source_rank], with_halo);
@@ -1350,7 +1350,7 @@ static void source_main(MPI_Comm global_comm,
     for (size_t i = 0; i <= num_global_cells[1]; ++i)
       coordinates_y[i] *= YAC_RAD;
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start[my_source_rank], local_count[my_source_rank], with_halo);
@@ -1531,7 +1531,7 @@ static void target_main(MPI_Comm global_comm,
     for (size_t i = 0; i <= num_global_cells[1]; ++i)
       coordinates_y[i] *= YAC_RAD;
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start, local_count, with_halo);
@@ -1664,7 +1664,7 @@ static void target_main(MPI_Comm global_comm,
     for (size_t i = 0; i <= num_global_cells[1]; ++i)
       coordinates_y[i] *= YAC_RAD;
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start, local_count, with_halo);
@@ -1795,7 +1795,7 @@ static void target_main(MPI_Comm global_comm,
     for (size_t i = 0; i <= num_global_cells[1]; ++i)
       coordinates_y[i] *= YAC_RAD;
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start, local_count, with_halo);
@@ -1925,7 +1925,7 @@ static void target_main(MPI_Comm global_comm,
     for (size_t i = 0; i <= num_global_cells[1]; ++i)
       coordinates_y[i] *= YAC_RAD;
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start, local_count, with_halo);
@@ -2042,7 +2042,7 @@ static void target_main(MPI_Comm global_comm,
     for (size_t i = 0; i <= num_global_cells[1]; ++i)
       coordinates_y[i] *= YAC_RAD;
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start, local_count, with_halo);
@@ -2161,7 +2161,7 @@ static void target_main(MPI_Comm global_comm,
     for (size_t i = 0; i <= num_global_cells[1]; ++i)
       coordinates_y[i] *= YAC_RAD;
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start, local_count, with_halo);
@@ -2281,7 +2281,7 @@ static void target_main(MPI_Comm global_comm,
       for (size_t i = 0; i <= num_global_cells[1]; ++i)
         coordinates_y[i] *= YAC_RAD;
 
-      struct basic_grid_data grid_data =
+      struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_global_cells,
           local_start, local_count, with_halo);
@@ -2455,7 +2455,7 @@ static void target_main(MPI_Comm global_comm,
     for (size_t i = 0; i <= num_global_cells[1]; ++i)
       coordinates_y[i] *= YAC_RAD;
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start, local_count, with_halo);

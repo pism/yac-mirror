@@ -105,7 +105,7 @@ int main(int argc, char** argv) {
             malloc(strlen(argv[1]) + strlen(grid_filenames[i]) + 2), argv[1]),
           grid_filenames[i]);
 
-    struct basic_grid_data grid_data[2];
+    struct yac_basic_grid_data grid_data[2];
     char const * grid_names[2] = {"grid_1", "grid2"};
 
     for (int i = 0; i < 2; ++i)
@@ -133,7 +133,7 @@ int main(int argc, char** argv) {
     for (int k = 0; k < 8; ++k) {
 
       for (int i = 0; i < 2; ++i) {
-        struct basic_grid_data * curr_basic_grid_data =
+        struct yac_basic_grid_data * curr_basic_grid_data =
           yac_basic_grid_get_data(grids[i]);
         if (k & (1 << 0)) {
           curr_basic_grid_data->cell_ids = NULL;
@@ -211,7 +211,7 @@ int main(int argc, char** argv) {
       yac_dist_grid_pair_delete(grid_pair);
 
       for (int i = 0; i < 2; ++i) {
-        struct basic_grid_data * curr_basic_grid_data =
+        struct yac_basic_grid_data * curr_basic_grid_data =
           yac_basic_grid_get_data(grids[i]);
         if (k & (1 << 0)) {
           free(curr_basic_grid_data->cell_ids);
@@ -284,7 +284,7 @@ int main(int argc, char** argv) {
         for (int j = 0; j < 4; ++j) coordinates_y[i][j] *= YAC_RAD;
       }
 
-      struct basic_grid_data grid_data =
+      struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg2d(
           coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
           local_start[comm_rank], local_count[comm_rank], with_halo);
@@ -469,7 +469,7 @@ int main(int argc, char** argv) {
 
       int is_tgt = comm_rank == 2;
 
-      struct basic_grid_data grid_data;
+      struct yac_basic_grid_data grid_data;
       if (is_tgt) {
         size_t nbr_vertices[2] = {5, 2};
         int cyclic[2] = {0,0};
@@ -556,7 +556,7 @@ int main(int argc, char** argv) {
         for (int j = 0; j < 4; ++j) coordinates_y[i][j] *= YAC_RAD;
       }
 
-      struct basic_grid_data grid_data[2] =
+      struct yac_basic_grid_data grid_data[2] =
         {yac_generate_basic_grid_data_reg2d(
            coordinates_x[0], coordinates_y[0], num_cells[0],
            local_start[0], local_count[0], with_halo),

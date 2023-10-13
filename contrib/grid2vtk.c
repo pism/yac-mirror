@@ -96,7 +96,7 @@ get_equator_point_data(size_t num_points, double * points) {
 }
 
 void yac_write_basic_grid_to_file(
-  struct basic_grid_data * grid, char * name) {
+  struct yac_basic_grid_data * grid, char * name) {
 
   size_t num_grid_corners = grid->num_vertices;
   size_t num_grid_cells = grid->num_cells;

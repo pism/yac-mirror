@@ -1053,7 +1053,7 @@ static int compare_n_ids_reorder_reorder (
 // distributed grid
 static void determine_dist_cell_ranks(
   struct proc_sphere_part_node * proc_sphere_part,
-  struct basic_grid_data * grid, MPI_Comm comm, int ** dist_cell_ranks,
+  struct yac_basic_grid_data * grid, MPI_Comm comm, int ** dist_cell_ranks,
   int * dist_cell_rank_counts, size_t * dist_cell_rank_offsets) {
 
   int comm_size;
@@ -1185,7 +1185,7 @@ static int compare_id_reorder_coord_reorder_idx (
 // grid data
 static int * generate_vertex_ids(
   struct proc_sphere_part_node * proc_sphere_part,
-  struct basic_grid_data * grid, MPI_Comm comm) {
+  struct yac_basic_grid_data * grid, MPI_Comm comm) {
 
   int * vertex_ranks = xmalloc(grid->num_vertices * sizeof(*vertex_ranks));
 
@@ -1342,7 +1342,7 @@ static int * generate_vertex_ids(
 // generates global cell/edge ids if they are not provied by the user
 static void generate_ce_ids(
   struct proc_sphere_part_node * proc_sphere_part,
-  struct basic_grid_data * grid, int * vertex_ranks, MPI_Comm comm) {
+  struct yac_basic_grid_data * grid, int * vertex_ranks, MPI_Comm comm) {
 
   int comm_rank, comm_size;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
@@ -1643,7 +1643,7 @@ static void generate_ce_ids(
 // generates global cell/vertex/edge ids if they are not provided by the user
 static void generate_global_ids(
   struct proc_sphere_part_node * proc_sphere_part,
-  struct basic_grid_data * grid, MPI_Comm comm) {
+  struct yac_basic_grid_data * grid, MPI_Comm comm) {
 
   // generate global ids for all vertices (if non-existent)
   int * vertex_ranks = generate_vertex_ids(proc_sphere_part, grid,  comm);
@@ -1699,10 +1699,10 @@ static void get_vertex_cells(
   void * grid, size_t vertex_idx, size_t ** cells, int * num_cells) {
 
   *cells =
-    ((struct basic_grid_data *)grid)->vertex_to_cell +
-    ((struct basic_grid_data *)grid)->vertex_to_cell_offsets[vertex_idx];
+    ((struct yac_basic_grid_data *)grid)->vertex_to_cell +
+    ((struct yac_basic_grid_data *)grid)->vertex_to_cell_offsets[vertex_idx];
   *num_cells =
-    ((struct basic_grid_data *)grid)->num_cells_per_vertex[vertex_idx];
+    ((struct yac_basic_grid_data *)grid)->num_cells_per_vertex[vertex_idx];
 }
 
 static void get_edge_cells(
@@ -1765,7 +1765,7 @@ static void get_ve_ranks(
 // one of the distributed grid
 static struct remote_points ** generate_dist_remote_points(
   struct proc_sphere_part_node * proc_sphere_part,
-  struct basic_grid_data * grid, MPI_Comm comm) {
+  struct yac_basic_grid_data * grid, MPI_Comm comm) {
 
   // generate global ids if they are missing
   generate_global_ids(proc_sphere_part, grid, comm);
@@ -2366,7 +2366,7 @@ static struct dist_grid generate_dist_grid(
   struct proc_sphere_part_node * proc_sphere_part,
   struct yac_basic_grid * grid, MPI_Comm comm) {
 
-  struct basic_grid_data * grid_data = yac_basic_grid_get_data(grid);
+  struct yac_basic_grid_data * grid_data = yac_basic_grid_get_data(grid);
 
   int comm_rank;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
@@ -2694,7 +2694,7 @@ static void setup_search_data(struct dist_grid_pair * dist_grid_pair) {
 static void get_grid_cells(
   struct yac_basic_grid * grid, struct dist_cell * cells, MPI_Comm comm) {
 
-  struct basic_grid_data * grid_data = yac_basic_grid_get_data(grid);
+  struct yac_basic_grid_data * grid_data = yac_basic_grid_get_data(grid);
 
   size_t num_cells = grid_data->num_cells;
   for (size_t i = 0; i < num_cells; ++i) {

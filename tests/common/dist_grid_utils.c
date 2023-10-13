@@ -79,7 +79,7 @@ struct temp_cell {
   struct temp_cell_data * data;
 };
 
-static struct basic_grid_data generate_local_grid_data(
+static struct yac_basic_grid_data generate_local_grid_data(
   size_t num_global_cells, struct temp_cell * global_cells,
   size_t num_global_vertices, struct temp_corner * global_vertices,
   size_t num_global_edges, struct temp_edge * global_edges,
@@ -207,7 +207,7 @@ static struct basic_grid_data generate_local_grid_data(
     for (int j = 0; j < num_vertices_per_cell[i]; ++j, ++k)
       vertex_to_cell[vertex_to_cell_offsets[cell_to_vertex[k]+1]++] = i;
 
-  struct basic_grid_data grid_data;
+  struct yac_basic_grid_data grid_data;
 
   grid_data.vertex_coordinates = vertex_coordinates;
   grid_data.cell_ids = cell_ids;
@@ -236,7 +236,7 @@ static struct basic_grid_data generate_local_grid_data(
   return grid_data;
 }
 
-struct basic_grid_data yac_generate_basic_grid_data_reg2d(
+struct yac_basic_grid_data yac_generate_basic_grid_data_reg2d(
   double * global_coords_x, double * global_coords_y,
   size_t num_global_cells_[2], size_t local_start[2], size_t local_count[2],
   int with_halo) {
@@ -313,7 +313,7 @@ struct basic_grid_data yac_generate_basic_grid_data_reg2d(
       local_cell_indices[k] =
         j + local_start[0] + (i + local_start[1]) * num_global_cells_[0];
 
-  struct basic_grid_data grid_data =
+  struct yac_basic_grid_data grid_data =
     generate_local_grid_data(
       num_global_cells, global_cells,
       num_global_vertices, global_corners,

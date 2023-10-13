@@ -270,7 +270,7 @@ int main(int argc, char *argv[]) {
       // do the interpolation
       //---------------------
 
-      struct basic_grid_data * src_grid_data =
+      struct yac_basic_grid_data * src_grid_data =
         is_source?yac_basic_grid_get_data(src_grid):NULL;
       double * source_data_field =
         is_source?
@@ -278,7 +278,7 @@ int main(int argc, char *argv[]) {
       double * source_data_pointset[1] = {source_data_field};  // num_pointset == 1
       double ** source_data[1] = {source_data_pointset}; // collection_size == 1
 
-      struct basic_grid_data * tgt_grid_data =
+      struct yac_basic_grid_data * tgt_grid_data =
         is_target?yac_basic_grid_get_data(tgt_grid):NULL;
       double * target_data_field =
         is_target?

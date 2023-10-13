@@ -47,7 +47,7 @@
 #include "grid_reg2d_common.h"
 #include "geometry.h"
 
-static struct basic_grid_data yac_generate_basic_grid_data_curve_2d_(
+static struct yac_basic_grid_data yac_generate_basic_grid_data_curve_2d_(
   size_t nbr_vertices[2], int cyclic[2],
   double *lon_vertices, double *lat_vertices,
   void (*LLtoXYZ_ptr)(double, double, double[])) {
@@ -74,14 +74,14 @@ static struct basic_grid_data yac_generate_basic_grid_data_curve_2d_(
   enum yac_edge_type * edge_type = xmalloc(num_edges * sizeof(*edge_type));
   for (size_t i = 0; i < num_edges; ++i) edge_type[i] = GREAT_CIRCLE_EDGE;
 
-  struct basic_grid_data grid =
+  struct yac_basic_grid_data grid =
     yac_generate_basic_grid_data_reg2d_common(nbr_vertices, cyclic);
   grid.vertex_coordinates = vertex_coordinates;
   grid.edge_type = edge_type;
   return grid;
 }
 
-struct basic_grid_data yac_generate_basic_grid_data_curve_2d(
+struct yac_basic_grid_data yac_generate_basic_grid_data_curve_2d(
   size_t nbr_vertices[2], int cyclic[2],
   double *lon_vertices, double *lat_vertices) {
 
@@ -90,7 +90,7 @@ struct basic_grid_data yac_generate_basic_grid_data_curve_2d(
       nbr_vertices, cyclic, lon_vertices, lat_vertices, LLtoXYZ);
 }
 
-struct basic_grid_data yac_generate_basic_grid_data_curve_2d_deg(
+struct yac_basic_grid_data yac_generate_basic_grid_data_curve_2d_deg(
   size_t nbr_vertices[2], int cyclic[2],
   double *lon_vertices, double *lat_vertices) {
 

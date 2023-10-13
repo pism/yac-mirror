@@ -91,7 +91,7 @@ int main(int argc, char** argv) {
             malloc(strlen(argv[1]) + strlen(grid_filenames[i]) + 2), argv[1]),
           grid_filenames[i]);
 
-    struct basic_grid_data grid_data[2];
+    struct yac_basic_grid_data grid_data[2];
     char const * grid_names[2] = {"R02B02", "R02B03"};
 
     for (int i = 0; i < 2; ++i)
@@ -159,7 +159,7 @@ int main(int argc, char** argv) {
           for (int j = 0; j < 4; ++j) coordinates_y[i][j] *= YAC_RAD;
         }
 
-        struct basic_grid_data grid_data =
+        struct yac_basic_grid_data grid_data =
           yac_generate_basic_grid_data_reg2d(
             coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
             local_start[comm_rank], local_count[comm_rank], with_halo);
@@ -383,7 +383,7 @@ int main(int argc, char** argv) {
             for (int j = 0; j < 4; ++j) coordinates_y[i][j] *= YAC_RAD;
           }
 
-          struct basic_grid_data grid_data =
+          struct yac_basic_grid_data grid_data =
             yac_generate_basic_grid_data_reg2d(
               coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
               local_start[comm_rank], local_count[comm_rank], with_halo);

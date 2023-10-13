@@ -82,7 +82,7 @@ int main(int argc, char** argv) {
           malloc(strlen(argv[1]) + strlen(grid_filenames[i]) + 2), argv[1]),
         grid_filenames[i]);
 
-  struct basic_grid_data grid_data[2];
+  struct yac_basic_grid_data grid_data[2];
 
   for (int i = 0; i < 2; ++i)
     grid_data[i] =

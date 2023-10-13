@@ -900,7 +900,7 @@ static size_t * generate_offsets(size_t N, int * counts) {
   return offsets;
 }
 
-struct basic_grid_data yac_read_icon_grid_information_parallel2(
+struct yac_basic_grid_data yac_read_icon_grid_information_parallel2(
   const char * filename, MPI_Comm comm) {
 
   int comm_rank, comm_size;
@@ -1420,7 +1420,7 @@ struct basic_grid_data yac_read_icon_grid_information_parallel2(
   enum yac_edge_type * edge_type = xmalloc(num_core_edges * sizeof(*edge_type));
   for (size_t i = 0; i < num_core_edges; ++i) edge_type[i] = GREAT_CIRCLE_EDGE;
 
-  struct basic_grid_data grid_data;
+  struct yac_basic_grid_data grid_data;
   grid_data.vertex_coordinates      = vertex_coordinates;
   grid_data.cell_ids                = cell_ids;
   grid_data.vertex_ids              = core_vertices;
@@ -1448,7 +1448,7 @@ struct basic_grid_data yac_read_icon_grid_information_parallel2(
   return grid_data;
 }
 
-struct basic_grid_data yac_read_icon_grid (char * filename) {
+struct yac_basic_grid_data yac_read_icon_grid (char * filename) {
 
   int nbr_vertices;
   int nbr_cells;
@@ -1471,7 +1471,7 @@ struct basic_grid_data yac_read_icon_grid (char * filename) {
   free(y_cells);
   free(cell_mask);
 
-  struct basic_grid_data grid =
+  struct yac_basic_grid_data grid =
     yac_generate_basic_grid_data_unstruct(
       (size_t)nbr_vertices, (int)nbr_cells, num_vertices_per_cell,
       x_vertices, y_vertices, cell_to_vertex);

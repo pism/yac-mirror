@@ -63,7 +63,7 @@ int main(int argc, char** argv) {
       strcpy(
         malloc(strlen(argv[1]) + 32), argv[1]), "cube_10x10.csv");
 
-  struct basic_grid_data cube_grid =
+  struct yac_basic_grid_data cube_grid =
     yac_read_cube_csv_grid(grid_filename);
 
   free(grid_filename);

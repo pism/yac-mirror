@@ -176,7 +176,7 @@ struct remote_point * yac_interp_grid_get_tgt_remote_points(
 static yac_int const * get_tgt_grid_global_ids(
   struct interp_grid * interp_grid) {
 
-  struct const_basic_grid_data * basic_grid_data =
+  struct const_basic_grid_data * yac_basic_grid_data =
     yac_dist_grid_get_basic_grid_data(
       yac_dist_grid_pair_get_dist_grid(
         interp_grid->grid_pair, interp_grid->tgt_grid_name));
@@ -186,7 +186,7 @@ static yac_int const * get_tgt_grid_global_ids(
     (location == CELL) || (location == CORNER) || (location == EDGE),
     "ERROR(get_tgt_grid_global_ids): invalide target location")
 
-  return basic_grid_data->ids[location];
+  return yac_basic_grid_data->ids[location];
 }
 
 enum yac_location yac_interp_grid_get_tgt_field_location(
@@ -269,7 +269,7 @@ const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
     src_field_idx < interp_grid->num_src_fields,
     "ERROR(yac_interp_grid_get_src_field_global_ids): invalid src_field_idx")
 
-  struct const_basic_grid_data * basic_grid_data =
+  struct const_basic_grid_data * yac_basic_grid_data =
     yac_dist_grid_get_basic_grid_data(
       yac_dist_grid_pair_get_dist_grid(
         interp_grid->grid_pair, interp_grid->src_grid_name));
@@ -282,7 +282,7 @@ const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
     (location == EDGE),
     "ERROR(yac_interp_grid_get_src_field_global_ids): "
     "invalid source field location")
-  return basic_grid_data->ids[location];
+  return yac_basic_grid_data->ids[location];
 }
 
 const_coordinate_pointer yac_interp_grid_get_src_field_coords(

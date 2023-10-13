@@ -176,13 +176,13 @@ static void read_link_data(char const * weight_filename, int src_address_offset,
                            enum yac_location * tgt_location, unsigned * max_src_idx,
                            unsigned * max_tgt_idx);
 static void write_data_to_file(char const * filename,
-                               struct basic_grid_data src_grid,
-                               struct basic_grid_data tgt_grid,
+                               struct yac_basic_grid_data src_grid,
+                               struct yac_basic_grid_data tgt_grid,
                                struct link_data * links,
                                unsigned num_links,
                                enum yac_location * src_locations,
                                enum yac_location tgt_location);
-static struct basic_grid_data create_grid(struct grid_config grid_config);
+static struct yac_basic_grid_data create_grid(struct grid_config grid_config);
 
 int main(int argc, char ** argv) {
 
@@ -197,8 +197,8 @@ int main(int argc, char ** argv) {
   //-------------------------------------
   // read/generate source and target grid
   //-------------------------------------
-  struct basic_grid_data src_grid = create_grid(src_grid_config);
-  struct basic_grid_data tgt_grid = create_grid(tgt_grid_config);
+  struct yac_basic_grid_data src_grid = create_grid(src_grid_config);
+  struct yac_basic_grid_data tgt_grid = create_grid(tgt_grid_config);
 
   //-----------------
   // read weight file
@@ -387,7 +387,7 @@ static void read_link_data(
 }
 
 static void get_cell_middle_point(
-  struct basic_grid_data * grid, size_t cell_index, double * point) {
+  struct yac_basic_grid_data * grid, size_t cell_index, double * point) {
 
   int num_cell_corners = grid->num_vertices_per_cell[cell_index];
   size_t * cell_to_vertex = grid->cell_to_vertex +
@@ -405,7 +405,7 @@ static void get_cell_middle_point(
 }
 
 static void get_edge_middle_point(
-  struct basic_grid_data * grid, size_t edge_index, double * point) {
+  struct yac_basic_grid_data * grid, size_t edge_index, double * point) {
 
   size_t * edge_to_vertex = grid->edge_to_vertex[edge_index];
   coordinate_pointer vertex_coordinates = grid->vertex_coordinates;
@@ -421,7 +421,7 @@ static void get_edge_middle_point(
 }
 
 static void get_point_coordinates(
-  struct basic_grid_data * grid, size_t point_index,
+  struct yac_basic_grid_data * grid, size_t point_index,
   enum yac_location location, double * point) {
 
   YAC_ASSERT(
@@ -444,7 +444,7 @@ static void get_point_coordinates(
 
 static void get_link_xyz_coordinates(
   struct link_data * links, unsigned num_links,
-  struct basic_grid_data * src_grid, struct basic_grid_data * tgt_grid,
+  struct yac_basic_grid_data * src_grid, struct yac_basic_grid_data * tgt_grid,
   enum yac_location * src_locations, enum yac_location tgt_location,
   coordinate_pointer points) {
 
@@ -459,7 +459,7 @@ static void get_link_xyz_coordinates(
 }
 
 static void get_grid_cell_data(
-  struct basic_grid_data * grid, unsigned * cell_data, unsigned offset) {
+  struct yac_basic_grid_data * grid, unsigned * cell_data, unsigned offset) {
 
    for (size_t i = 0, k = 0; i < grid->num_cells; ++i) {
 
@@ -480,8 +480,8 @@ static void get_link_address_data(
 }
 
 static void write_data_to_file(char const * filename,
-                               struct basic_grid_data src_grid,
-                               struct basic_grid_data tgt_grid,
+                               struct yac_basic_grid_data src_grid,
+                               struct yac_basic_grid_data tgt_grid,
                                struct link_data * links, unsigned num_links,
                                enum yac_location * src_locations,
                                enum yac_location tgt_location) {
@@ -773,7 +773,7 @@ static double * generate_vertices(double start, double end, size_t count) {
   return vertices;
 }
 
-static struct basic_grid_data generate_gauss_grid(
+static struct yac_basic_grid_data generate_gauss_grid(
   double * first_corner, double * last_corner, size_t * num_cells) {
 
   size_t num_vertices[2] = {num_cells[0] + 1, num_cells[1] + 1};
@@ -783,7 +783,7 @@ static struct basic_grid_data generate_gauss_grid(
   double * lat_vertices =
     generate_vertices(first_corner[1], last_corner[1], num_vertices[1]);
 
-  struct basic_grid_data grid_data =
+  struct yac_basic_grid_data grid_data =
     yac_generate_basic_grid_data_reg_2d_deg(
       num_vertices, cyclic, lon_vertices, lat_vertices);
 
@@ -793,7 +793,7 @@ static struct basic_grid_data generate_gauss_grid(
   return grid_data;
 }
 
-static struct basic_grid_data create_grid(struct grid_config grid_config) {
+static struct yac_basic_grid_data create_grid(struct grid_config grid_config) {
 
   YAC_ASSERT(
     (grid_config.type == CUBE) ||

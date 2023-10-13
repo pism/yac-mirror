@@ -65,7 +65,7 @@ void yac_generate_part_cube_grid_information(
   double ** y_cells, int ** global_cell_id, int ** cell_core_mask,
   int ** global_corner_id, int ** corner_core_mask, int rank, int size);
 
-struct basic_grid_data yac_generate_cubed_sphere_grid(unsigned n);
+struct yac_basic_grid_data yac_generate_cubed_sphere_grid(unsigned n);
 
 #endif // GENERATE_CUBED_SPHERE_H
 

@@ -50,7 +50,7 @@
 
 #include "grid.h"
 
-struct basic_grid_data yac_generate_basic_grid_data_reg2d_common(
+struct yac_basic_grid_data yac_generate_basic_grid_data_reg2d_common(
   size_t nbr_vertices[2], int cyclic[2]);
 
 #endif // GRID_REG2D_COMMON_H

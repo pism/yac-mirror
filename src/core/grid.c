@@ -56,10 +56,10 @@ struct yac_basic_grid {
   char * name;
   int is_empty;
   struct yac_field_data_set field_data_set;
-  struct basic_grid_data data;
+  struct yac_basic_grid_data data;
 };
 
-static struct basic_grid_data basic_grid_data_empty = {
+static struct yac_basic_grid_data yac_basic_grid_data_empty = {
   .vertex_coordinates = NULL,
   .cell_ids = NULL,
   .vertex_ids = NULL,
@@ -86,7 +86,7 @@ static struct basic_grid_data basic_grid_data_empty = {
 };
 
 struct yac_basic_grid * yac_basic_grid_new(
-  char const * name, struct basic_grid_data grid_data) {
+  char const * name, struct yac_basic_grid_data grid_data) {
 
   struct yac_basic_grid * grid = xmalloc(1 * sizeof(*grid));
 
@@ -100,7 +100,7 @@ struct yac_basic_grid * yac_basic_grid_new(
 
 struct yac_basic_grid * yac_basic_grid_empty_new(char const * name) {
   struct yac_basic_grid * grid =
-    yac_basic_grid_new(name, basic_grid_data_empty);
+    yac_basic_grid_new(name, yac_basic_grid_data_empty);
   grid->is_empty = 1;
   return grid;
 }
@@ -184,7 +184,8 @@ char const * yac_basic_grid_get_name(struct yac_basic_grid * grid) {
   return grid->name;
 }
 
-struct basic_grid_data * yac_basic_grid_get_data(struct yac_basic_grid * grid) {
+struct yac_basic_grid_data * yac_basic_grid_get_data(
+  struct yac_basic_grid * grid) {
 
   YAC_ASSERT(
     grid, "ERROR(yac_basic_grid_get_data): "
@@ -334,7 +335,7 @@ struct yac_field_data * yac_basic_grid_get_field_data(
     return get_field_data(&(grid->field_data_set), location);
 }
 
-void yac_basic_grid_data_free(struct basic_grid_data grid) {
+void yac_basic_grid_data_free(struct yac_basic_grid_data grid) {
 
   free(grid.vertex_coordinates);
   free(grid.cell_ids);

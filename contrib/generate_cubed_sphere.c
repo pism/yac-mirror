@@ -481,7 +481,7 @@ void yac_generate_cubed_sphere_grid_information(
   free(F);
 }
 
-struct basic_grid_data yac_generate_cubed_sphere_grid(unsigned n) {
+struct yac_basic_grid_data yac_generate_cubed_sphere_grid(unsigned n) {
 
   unsigned num_cells, num_vertices;
   double * x_vertices, * y_vertices, * z_vertices;
@@ -498,7 +498,7 @@ struct basic_grid_data yac_generate_cubed_sphere_grid(unsigned n) {
     xmalloc(num_cells * sizeof(*num_vertices_per_cell));
   for (unsigned i = 0; i < num_cells; ++i) num_vertices_per_cell[i] = 4;
 
-  struct basic_grid_data grid_data =
+  struct yac_basic_grid_data grid_data =
     yac_generate_basic_grid_data_unstruct(
       (size_t)num_vertices, (size_t)num_cells, num_vertices_per_cell,
       x_vertices, y_vertices, (int *)cell_to_vertex);

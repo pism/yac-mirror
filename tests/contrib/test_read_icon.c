@@ -66,7 +66,8 @@ int main(int argc, char** argv) {
    if (!yac_file_exists(grid_filename))
       return EXIT_SKIP_TEST;
 
-   struct basic_grid_data icon_grid = yac_read_icon_grid(grid_filename);
+   struct yac_basic_grid_data icon_grid =
+      yac_read_icon_grid(grid_filename);
 
    free(grid_filename);
 

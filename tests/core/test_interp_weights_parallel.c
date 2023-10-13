@@ -71,12 +71,13 @@ static void get_basic_grid_data(
   char * filename, size_t * num_cells, size_t * num_vertices,
   size_t * num_edges);
 static int check_fixed_results(
-  struct basic_grid_data * grid, int is_src,
+  struct yac_basic_grid_data * grid, int is_src,
   struct interp_weights * weights,
   enum interp_weights_reorder_type reorder_type,
   double * field_data);
 static int check_direct_results(
-  struct basic_grid_data * grid, int is_src, struct interp_weights * weights,
+  struct yac_basic_grid_data * grid, int is_src,
+  struct interp_weights * weights,
   enum interp_weights_reorder_type reorder_type, size_t collection_size,
   double *** src_data, double *** src_frac_masks, double ** tgt_data);
 static int check_results_ref(
@@ -84,7 +85,7 @@ static int check_results_ref(
   enum interp_weights_reorder_type reorder_type, double * src_data,
   double * tgt_data, double * ref_tgt_data, size_t tgt_size);
 
-static struct basic_grid_data
+static struct yac_basic_grid_data
   generate_dummy_grid_data(
     size_t num_cells, size_t global_num_cells, size_t num_cells_offset);
 
@@ -194,7 +195,7 @@ int main(int argc, char** argv) {
     double * ref_in_data =
       (is_src)?NULL:xmalloc((global_size / tgt_proc_count) * sizeof(*ref_in_data));
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       generate_dummy_grid_data(
         global_size / ((is_src)?src_proc_count:tgt_proc_count), global_size,
         (size_t)comm_rank - ((is_src)?0:src_proc_count));
@@ -369,7 +370,7 @@ int main(int argc, char** argv) {
             malloc(strlen(argv[1]) + strlen(grid_filenames[i]) + 2), argv[1]),
           grid_filenames[i]);
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_read_icon_grid_information_parallel2(
         filenames[is_src], local_grid_comm);
     struct yac_basic_grid * grids[2] =
@@ -509,7 +510,7 @@ int main(int argc, char** argv) {
             malloc(strlen(argv[1]) + strlen(grid_filenames[i]) + 2), argv[1]),
           grid_filenames[i]);
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_read_icon_grid_information_parallel2(
         filenames[is_src], local_grid_comm);
     struct yac_basic_grid * grids[2] =
@@ -697,7 +698,7 @@ int main(int argc, char** argv) {
             malloc(strlen(argv[1]) + strlen(grid_filenames[i]) + 2), argv[1]),
           grid_filenames[i]);
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_read_icon_grid_information_parallel2(
         filenames[is_src], local_grid_comm);
     struct yac_basic_grid * grids[2] =
@@ -2244,7 +2245,7 @@ int main(int argc, char** argv) {
 }
 
 static int check_fixed_results(
-  struct basic_grid_data * grid, int is_src,
+  struct yac_basic_grid_data * grid, int is_src,
   struct interp_weights * weights,
   enum interp_weights_reorder_type reorder_type,
   double * field_data) {
@@ -2292,7 +2293,8 @@ static int check_fixed_results(
 }
 
 static int check_direct_results(
-  struct basic_grid_data * grid, int is_src, struct interp_weights * weights,
+  struct yac_basic_grid_data * grid, int is_src,
+  struct interp_weights * weights,
   enum interp_weights_reorder_type reorder_type, size_t collection_size,
   double *** src_data, double *** src_frac_masks, double ** tgt_data) {
 
@@ -2432,7 +2434,7 @@ static void get_basic_grid_data(
   HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, num_edges));
 }
 
-static struct basic_grid_data
+static struct yac_basic_grid_data
   generate_dummy_grid_data(
     size_t local_num_cells, size_t global_num_cells, size_t num_cells_offset) {
 

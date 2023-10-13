@@ -206,7 +206,7 @@ static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
   size_t local_start[4][2] = {{0,0},{3,0},{0,3},{3,3}};
   size_t local_count[4][2] = {{3,3},{3,3},{3,3},{3,3}};
 
-  struct basic_grid_data grid_data =
+  struct yac_basic_grid_data grid_data =
     yac_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells,
       local_start[my_rank], local_count[my_rank], with_halo);
@@ -339,7 +339,7 @@ static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
   size_t local_start[4][2] = {{0,0},{1,0},{3,0},{5,0}};
   size_t local_count[4][2] = {{1,6},{2,6},{2,6},{1,6}};
 
-  struct basic_grid_data grid_data =
+  struct yac_basic_grid_data grid_data =
     yac_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells,
       local_start[my_rank], local_count[my_rank], with_halo);

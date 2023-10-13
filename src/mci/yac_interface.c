@@ -236,7 +236,7 @@ static void yac_free_pointer_unique_lookup() {
 /* ---------------------------------------------------------------------- */
 
 static int yac_add_grid(
-  const char * grid_name, struct basic_grid_data grid_data) {
+  const char * grid_name, struct yac_basic_grid_data grid_data) {
 
   for (size_t i = 0; i < num_grids; ++i)
     YAC_ASSERT(
@@ -3195,7 +3195,7 @@ void yac_cdef_grid_unstruct_ll(
 void yac_cset_global_index(
   int const * global_index, int location, int grid_id) {
 
-  struct basic_grid_data * grid_data =
+  struct yac_basic_grid_data * grid_data =
     yac_basic_grid_get_data(yac_unique_id_to_pointer(grid_id, "grid_id"));
 
   yac_int ** grid_global_ids;
@@ -3234,7 +3234,7 @@ void yac_cset_global_index(
 void yac_cset_core_mask(
   int const * is_core, int location, int grid_id) {
 
-  struct basic_grid_data * grid_data =
+  struct yac_basic_grid_data * grid_data =
     yac_basic_grid_get_data(yac_unique_id_to_pointer(grid_id, "grid_id"));
 
   int ** grid_core_mask;

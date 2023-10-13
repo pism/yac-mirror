@@ -247,7 +247,7 @@ int main(void) {
 
   {
     set_even_io_rank_list(MPI_COMM_WORLD);
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_read_icon_grid_information_parallel2(filename, MPI_COMM_WORLD);
     yac_basic_grid_data_free(grid_data);
     clear_yac_io_env();

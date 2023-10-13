@@ -189,7 +189,7 @@ int main(void) {
     for (size_t i = 0; i <= num_cells[1]; ++i)
       coordinates_y[i] *= YAC_RAD;
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start[is_tgt][split_comm_rank],
@@ -393,7 +393,7 @@ int main(void) {
     for (size_t i = 0; i <= num_cells[1]; ++i)
       coordinates_y[i] *= YAC_RAD;
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start[is_tgt][split_comm_rank],
@@ -625,7 +625,7 @@ int main(void) {
     for (size_t i = 0; i <= num_cells[1]; ++i)
       coordinates_y[i] *= YAC_RAD;
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start[is_tgt][split_comm_rank],
@@ -887,7 +887,7 @@ int main(void) {
     for (size_t i = 0; i <= num_cells[1]; ++i)
       coordinates_y[i] *= YAC_RAD;
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start[is_tgt][split_comm_rank],

@@ -55,13 +55,14 @@
 #include "io_utils.h"
 
 static void write_dummy_grid_file(char * name);
-static void check_grid(struct basic_grid_data grid);
+static void check_grid(struct yac_basic_grid_data grid);
 
 int main(void) {
 
    write_dummy_grid_file("fesom_grid.nc");
 
-   struct basic_grid_data fesom_grid = yac_read_fesom_grid("fesom_grid.nc");
+   struct yac_basic_grid_data fesom_grid =
+     yac_read_fesom_grid("fesom_grid.nc");
 
    unlink("fesom_grid.nc");
 
@@ -139,7 +140,7 @@ static void write_dummy_grid_file(char * file_name) {
   HANDLE_ERROR(nc_close(ncid));
 }
 
-static void check_grid(struct basic_grid_data grid) {
+static void check_grid(struct yac_basic_grid_data grid) {
 
   size_t ref_num_cells = 8;
 

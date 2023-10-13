@@ -76,7 +76,7 @@ struct interp_field {
   size_t masks_idx;
 };
 
-struct basic_grid_data {
+struct yac_basic_grid_data {
   coordinate_pointer vertex_coordinates;
   yac_int * cell_ids;
   yac_int * vertex_ids;
@@ -104,40 +104,40 @@ struct basic_grid_data {
 
 struct yac_basic_grid;
 
-struct basic_grid_data yac_generate_basic_grid_data_reg_2d(
+struct yac_basic_grid_data yac_generate_basic_grid_data_reg_2d(
   size_t nbr_vertices[2], int cyclic[2],
   double *lon_vertices, double *lat_vertices);
 
-struct basic_grid_data yac_generate_basic_grid_data_reg_2d_deg(
+struct yac_basic_grid_data yac_generate_basic_grid_data_reg_2d_deg(
   size_t nbr_vertices[2], int cyclic[2],
   double *lon_vertices, double *lat_vertices);
 
-struct basic_grid_data yac_generate_basic_grid_data_curve_2d(
+struct yac_basic_grid_data yac_generate_basic_grid_data_curve_2d(
   size_t nbr_vertices[2], int cyclic[2],
   double *lon_vertices, double *lat_vertices);
 
-struct basic_grid_data yac_generate_basic_grid_data_curve_2d_deg(
+struct yac_basic_grid_data yac_generate_basic_grid_data_curve_2d_deg(
   size_t nbr_vertices[2], int cyclic[2],
   double *lon_vertices, double *lat_vertices);
 
-struct basic_grid_data yac_generate_basic_grid_data_unstruct(
+struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct(
   size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell,
   double *x_vertices, double *y_vertices, int *cell_to_vertex);
 
-struct basic_grid_data yac_generate_basic_grid_data_unstruct_deg(
+struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_deg(
   size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell,
   double *x_vertices, double *y_vertices, int *cell_to_vertex);
 
-struct basic_grid_data yac_generate_basic_grid_data_unstruct_ll(
+struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_ll(
   size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell,
   double *x_vertices, double *y_vertices, int *cell_to_vertex);
 
-struct basic_grid_data yac_generate_basic_grid_data_unstruct_ll_deg(
+struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_ll_deg(
   size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell,
   double *x_vertices, double *y_vertices, int *cell_to_vertex);
 
 struct yac_basic_grid * yac_basic_grid_new(
-  char const * name, struct basic_grid_data grid_data);
+  char const * name, struct yac_basic_grid_data grid_data);
 struct yac_basic_grid * yac_basic_grid_empty_new(char const * name);
 coordinate_pointer yac_basic_grid_get_field_coordinates(
   struct yac_basic_grid * grid, struct interp_field field);
@@ -146,7 +146,7 @@ int const * yac_basic_grid_get_field_mask(
 int const * yac_basic_grid_get_core_mask(
   struct yac_basic_grid * grid, enum yac_location location);
 char const * yac_basic_grid_get_name(struct yac_basic_grid * grid);
-struct basic_grid_data * yac_basic_grid_get_data(struct yac_basic_grid * grid);
+struct yac_basic_grid_data * yac_basic_grid_get_data(struct yac_basic_grid * grid);
 struct yac_field_data * yac_basic_grid_get_field_data(
   struct yac_basic_grid * grid, enum yac_location location);
 size_t yac_basic_grid_get_data_size(
@@ -168,7 +168,7 @@ size_t yac_basic_grid_add_mask_nocpy(
   int const * mask, char const * mask_name);
 void yac_basic_grid_delete(struct yac_basic_grid * grid);
 
-void yac_basic_grid_data_free(struct basic_grid_data grid);
+void yac_basic_grid_data_free(struct yac_basic_grid_data grid);
 
 struct yac_field_data yac_field_data_init();
 size_t yac_field_data_add_mask_nocpy(

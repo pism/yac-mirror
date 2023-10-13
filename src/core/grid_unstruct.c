@@ -62,7 +62,7 @@ static int compare_temp_edges(void const * a, void const * b) {
          (edge_a->vertex[1] < edge_b->vertex[1]);
 }
 
-static struct basic_grid_data yac_generate_basic_grid_data_unstruct_(
+static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_(
   size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell_,
   double *x_vertices, double *y_vertices, int *cell_to_vertex_,
   void (*LLtoXYZ_ptr)(double, double, double[])) {
@@ -165,7 +165,7 @@ static struct basic_grid_data yac_generate_basic_grid_data_unstruct_(
   enum yac_edge_type * edge_type = xmalloc(nbr_edges * sizeof(*edge_type));
   for (size_t i = 0; i < nbr_edges; ++i) edge_type[i] = GREAT_CIRCLE_EDGE;
 
-  struct basic_grid_data grid;
+  struct yac_basic_grid_data grid;
   grid.vertex_coordinates = vertex_coordinates;
   grid.cell_ids = NULL;
   grid.vertex_ids = NULL;
@@ -192,7 +192,7 @@ static struct basic_grid_data yac_generate_basic_grid_data_unstruct_(
   return grid;
 }
 
-struct basic_grid_data yac_generate_basic_grid_data_unstruct(
+struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct(
   size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell_,
   double *x_vertices, double *y_vertices, int *cell_to_vertex_) {
 
@@ -202,7 +202,7 @@ struct basic_grid_data yac_generate_basic_grid_data_unstruct(
       x_vertices, y_vertices, cell_to_vertex_, LLtoXYZ);
 }
 
-struct basic_grid_data yac_generate_basic_grid_data_unstruct_deg(
+struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_deg(
   size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell_,
   double *x_vertices, double *y_vertices, int *cell_to_vertex_) {
 
@@ -212,12 +212,12 @@ struct basic_grid_data yac_generate_basic_grid_data_unstruct_deg(
       x_vertices, y_vertices, cell_to_vertex_, LLtoXYZ_deg);
 }
 
-struct basic_grid_data yac_generate_basic_grid_data_unstruct_ll_(
+struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_ll_(
   size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell_,
   double *x_vertices, double *y_vertices, int *cell_to_vertex_,
   void (*LLtoXYZ_ptr)(double, double, double[])) {
 
-  struct basic_grid_data grid_data =
+  struct yac_basic_grid_data grid_data =
     yac_generate_basic_grid_data_unstruct_(
       nbr_vertices, nbr_cells, num_vertices_per_cell_,
       x_vertices, y_vertices, cell_to_vertex_, LLtoXYZ_ptr);
@@ -247,7 +247,7 @@ struct basic_grid_data yac_generate_basic_grid_data_unstruct_ll_(
   return grid_data;
 }
 
-struct basic_grid_data yac_generate_basic_grid_data_unstruct_ll(
+struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_ll(
   size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell_,
   double *x_vertices, double *y_vertices, int *cell_to_vertex_) {
 
@@ -257,7 +257,7 @@ struct basic_grid_data yac_generate_basic_grid_data_unstruct_ll(
       x_vertices, y_vertices, cell_to_vertex_, LLtoXYZ);
 }
 
-struct basic_grid_data yac_generate_basic_grid_data_unstruct_ll_deg(
+struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_ll_deg(
   size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell_,
   double *x_vertices, double *y_vertices, int *cell_to_vertex_) {
 

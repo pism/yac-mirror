@@ -81,7 +81,7 @@ int main(void) {
   if (!yac_file_exists(grid_filename)) return EXIT_FAILURE;
   if (!yac_file_exists(mask_filename)) return EXIT_FAILURE;
 
-  struct basic_grid_data scrip_grid =
+  struct yac_basic_grid_data scrip_grid =
     yac_read_scrip_grid(
       grid_filename, mask_filename, gridname, valid_mask_value);
 

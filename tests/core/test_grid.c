@@ -86,7 +86,7 @@ static int check_indices(
 }
 
 static void check_basic_grid_data(
-  struct basic_grid_data grid_a, struct basic_grid_data grid_b,
+  struct yac_basic_grid_data grid_a, struct yac_basic_grid_data grid_b,
   char const * grid_name) {
 
 #ifdef VERBOSE
@@ -169,7 +169,7 @@ static void check_basic_grid_data(
 }
 
 static void test_grid_data_1x1(
-  struct basic_grid_data grid, char * grid_name, enum grid_type type) {
+  struct yac_basic_grid_data grid, char * grid_name, enum grid_type type) {
 
   double ref_coords_x[4] = {0.5,1.5,0.5,1.5};
   double ref_coords_y[4] = {0.5,0.5,1.5,1.5};
@@ -184,7 +184,7 @@ static void test_grid_data_1x1(
   enum yac_edge_type * ref_edge_type =
     (type == REG2D)?reg2d_edge_type:unstruct_edge_type;
 
-  struct basic_grid_data ref_grid_data = {
+  struct yac_basic_grid_data ref_grid_data = {
     .vertex_coordinates = vertex_coordinates,
     .cell_ids = NULL,
     .vertex_ids = NULL,
@@ -213,7 +213,7 @@ static void test_grid_data_1x1(
 }
 
 static void test_grid_data_2x2(
-  struct basic_grid_data grid, char * grid_name, enum grid_type type) {
+  struct yac_basic_grid_data grid, char * grid_name, enum grid_type type) {
 
   double ref_coords_x[9] = {0,1,2,0,1,2,0,1,2};
   double ref_coords_y[9] = {0,0,0,1,1,1,2,2,2};
@@ -232,7 +232,7 @@ static void test_grid_data_2x2(
   enum yac_edge_type * ref_edge_type =
     (type == REG2D)?reg2d_edge_type:unstruct_edge_type;
 
-  struct basic_grid_data ref_grid_data = {
+  struct yac_basic_grid_data ref_grid_data = {
     .vertex_coordinates = vertex_coordinates,
     .cell_ids = NULL,
     .vertex_ids = NULL,
@@ -263,7 +263,7 @@ static void test_grid_data_2x2(
 }
 
 static void test_grid_data_2x3(
-  struct basic_grid_data grid, char * grid_name, enum grid_type type) {
+  struct yac_basic_grid_data grid, char * grid_name, enum grid_type type) {
 
   double ref_coords_x[12] = {0,1,2,0,1,2,0,1,2,0,1,2};
   double ref_coords_y[12] = {0,0,0,1,1,1,2,2,2,3,3,3};
@@ -286,7 +286,7 @@ static void test_grid_data_2x3(
   enum yac_edge_type * ref_edge_type =
     (type == REG2D)?reg2d_edge_type:unstruct_edge_type;
 
-  struct basic_grid_data ref_grid_data = {
+  struct yac_basic_grid_data ref_grid_data = {
     .vertex_coordinates = vertex_coordinates,
     .cell_ids = NULL,
     .vertex_ids = NULL,
@@ -321,7 +321,7 @@ static void test_grid_data_2x3(
 }
 
 static void test_grid_data_3x3(
-  struct basic_grid_data grid, char * grid_name, enum grid_type type) {
+  struct yac_basic_grid_data grid, char * grid_name, enum grid_type type) {
 
   double ref_coords_x[16] = {0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3};
   double ref_coords_y[16] = {0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3};
@@ -346,7 +346,7 @@ static void test_grid_data_3x3(
   enum yac_edge_type * ref_edge_type =
     (type == REG2D)?reg2d_edge_type:unstruct_edge_type;
 
-  struct basic_grid_data ref_grid_data = {
+  struct yac_basic_grid_data ref_grid_data = {
     .vertex_coordinates = vertex_coordinates,
     .cell_ids = NULL,
     .vertex_ids = NULL,
@@ -388,7 +388,7 @@ static void test_grid_data_3x3(
 }
 
 static void test_grid_data_3x2(
-  struct basic_grid_data grid, char * grid_name, enum grid_type type) {
+  struct yac_basic_grid_data grid, char * grid_name, enum grid_type type) {
 
   double ref_coords_x[12] = {0,1,2,3,0,1,2,3,0,1,2,3};
   double ref_coords_y[12] = {0,0,0,0,1,1,1,1,2,2,2,2};
@@ -411,7 +411,7 @@ static void test_grid_data_3x2(
   enum yac_edge_type * ref_edge_type =
     (type == REG2D)?reg2d_edge_type:unstruct_edge_type;
 
-  struct basic_grid_data ref_grid_data = {
+  struct yac_basic_grid_data ref_grid_data = {
     .vertex_coordinates = vertex_coordinates,
     .cell_ids = NULL,
     .vertex_ids = NULL,
@@ -448,7 +448,7 @@ static void test_grid_data_3x2(
 }
 
 static void test_grid_data_1x4(
-  struct basic_grid_data grid, char * grid_name, enum grid_type type) {
+  struct yac_basic_grid_data grid, char * grid_name, enum grid_type type) {
 
   double ref_coords_x[10] = {0,1,0,1,0,1,0,1,0,1};
   double ref_coords_y[10] = {0,0,1,1,2,2,3,3,4,4};
@@ -471,7 +471,7 @@ static void test_grid_data_1x4(
   enum yac_edge_type * ref_edge_type =
     (type == REG2D)?reg2d_edge_type:unstruct_edge_type;
 
-  struct basic_grid_data ref_grid_data = {
+  struct yac_basic_grid_data ref_grid_data = {
     .vertex_coordinates = vertex_coordinates,
     .cell_ids = NULL,
     .vertex_ids = NULL,
@@ -504,7 +504,7 @@ static void test_grid_data_1x4(
 }
 
 static void test_grid_data_4x1(
-  struct basic_grid_data grid, char * grid_name, enum grid_type type) {
+  struct yac_basic_grid_data grid, char * grid_name, enum grid_type type) {
 
   double ref_coords_x[10] = {0,1,2,3,4,0,1,2,3,4};
   double ref_coords_y[10] = {0,0,0,0,0,1,1,1,1,1};
@@ -525,7 +525,7 @@ static void test_grid_data_4x1(
   enum yac_edge_type * ref_edge_type =
     (type == REG2D)?reg2d_edge_type:unstruct_edge_type;
 
-  struct basic_grid_data ref_grid_data = {
+  struct yac_basic_grid_data ref_grid_data = {
     .vertex_coordinates = vertex_coordinates,
     .cell_ids = NULL,
     .vertex_ids = NULL,
@@ -556,7 +556,7 @@ static void test_grid_data_4x1(
 }
 
 static void test_grid_data_6x4_cyclic(
-  struct basic_grid_data grid, char * grid_name) {
+  struct yac_basic_grid_data grid, char * grid_name) {
 
   double ref_coords_x[6] = {0,60,120,180,240,300};
   double ref_coords_y[5] = {-89,-45,0,45,89};
@@ -587,7 +587,7 @@ static void test_grid_data_6x4_cyclic(
   for (size_t i = 6; i < 24; ++i) vertex_to_cell_offsets[i] = 4 * (i - 6) + 6 * 2;
   for (size_t i = 24; i < 30; ++i) vertex_to_cell_offsets[i] = 2 * (i - 24) + 6 * 2 + 18 * 4 ;
 
-  struct basic_grid_data ref_grid_data = {
+  struct yac_basic_grid_data ref_grid_data = {
     .vertex_coordinates = vertex_coordinates,
     .cell_ids = NULL,
     .vertex_ids = NULL,
@@ -723,7 +723,7 @@ int main (void) {
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
 
-      struct basic_grid_data reg_grid =
+      struct yac_basic_grid_data reg_grid =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
@@ -741,7 +741,7 @@ int main (void) {
       int num_vertices_per_cell[] = {4};
       int cell_to_vertex[] = {0,1,3,2};
 
-      struct basic_grid_data unstruct_grid =
+      struct yac_basic_grid_data unstruct_grid =
         yac_generate_basic_grid_data_unstruct_deg(
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
@@ -759,7 +759,7 @@ int main (void) {
       size_t num_vertices[2] = {2,2};
       int cyclic[2] = {0,0};
 
-      struct basic_grid_data curvi_grid =
+      struct yac_basic_grid_data curvi_grid =
         yac_generate_basic_grid_data_curve_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
@@ -777,7 +777,7 @@ int main (void) {
       int num_vertices_per_cell[] = {4};
       int cell_to_vertex[] = {0,1,3,2};
 
-      struct basic_grid_data unstruct_grid =
+      struct yac_basic_grid_data unstruct_grid =
         yac_generate_basic_grid_data_unstruct_ll_deg(
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
@@ -795,7 +795,7 @@ int main (void) {
       size_t num_vertices[2] = {3,3};
       int cyclic[2] = {0,0};
 
-      struct basic_grid_data reg_grid =
+      struct yac_basic_grid_data reg_grid =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
@@ -813,7 +813,7 @@ int main (void) {
       int num_vertices_per_cell[4] = {4,4,4,4};
       int cell_to_vertex[16] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7};
 
-      struct basic_grid_data unstruct_grid =
+      struct yac_basic_grid_data unstruct_grid =
         yac_generate_basic_grid_data_unstruct_deg(
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
@@ -831,7 +831,7 @@ int main (void) {
       size_t num_vertices[2] = {3,3};
       int cyclic[2] = {0,0};
 
-      struct basic_grid_data curvi_grid =
+      struct yac_basic_grid_data curvi_grid =
         yac_generate_basic_grid_data_curve_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
@@ -849,7 +849,7 @@ int main (void) {
       int num_vertices_per_cell[4] = {4,4,4,4};
       int cell_to_vertex[16] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7};
 
-      struct basic_grid_data unstruct_grid =
+      struct yac_basic_grid_data unstruct_grid =
         yac_generate_basic_grid_data_unstruct_ll_deg(
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
@@ -867,7 +867,7 @@ int main (void) {
       size_t num_vertices[2] = {3,4};
       int cyclic[2] = {0,0};
 
-      struct basic_grid_data reg_grid =
+      struct yac_basic_grid_data reg_grid =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
@@ -887,7 +887,7 @@ int main (void) {
                                 3,4,7,6, 4,5,8,7,
                                 6,7,10,9, 7,8,11,10};
 
-      struct basic_grid_data unstruct_grid =
+      struct yac_basic_grid_data unstruct_grid =
         yac_generate_basic_grid_data_unstruct_deg(
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
@@ -905,7 +905,7 @@ int main (void) {
       size_t num_vertices[2] = {3,4};
       int cyclic[2] = {0,0};
 
-      struct basic_grid_data curvi_grid =
+      struct yac_basic_grid_data curvi_grid =
         yac_generate_basic_grid_data_curve_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
@@ -925,7 +925,7 @@ int main (void) {
                                 3,4,7,6, 4,5,8,7,
                                 6,7,10,9, 7,8,11,10};
 
-      struct basic_grid_data unstruct_grid =
+      struct yac_basic_grid_data unstruct_grid =
         yac_generate_basic_grid_data_unstruct_ll_deg(
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
@@ -943,7 +943,7 @@ int main (void) {
       size_t num_vertices[2] = {4,4};
       int cyclic[2] = {0,0};
 
-      struct basic_grid_data reg_grid =
+      struct yac_basic_grid_data reg_grid =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
@@ -963,7 +963,7 @@ int main (void) {
                               4,5,9,8, 5,6,10,9, 6,7,11,10,
                               8,9,13,12, 9,10,14,13, 10,11,15,14};
 
-      struct basic_grid_data unstruct_grid =
+      struct yac_basic_grid_data unstruct_grid =
         yac_generate_basic_grid_data_unstruct_deg(
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
@@ -981,7 +981,7 @@ int main (void) {
       size_t num_vertices[2] = {4,4};
       int cyclic[2] = {0,0};
 
-      struct basic_grid_data curvi_grid =
+      struct yac_basic_grid_data curvi_grid =
         yac_generate_basic_grid_data_curve_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
@@ -1001,7 +1001,7 @@ int main (void) {
                               4,5,9,8, 5,6,10,9, 6,7,11,10,
                               8,9,13,12, 9,10,14,13, 10,11,15,14};
 
-      struct basic_grid_data unstruct_grid =
+      struct yac_basic_grid_data unstruct_grid =
         yac_generate_basic_grid_data_unstruct_ll_deg(
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
@@ -1019,7 +1019,7 @@ int main (void) {
       size_t num_vertices[2] = {4,3};
       int cyclic[2] = {0,0};
 
-      struct basic_grid_data reg_grid =
+      struct yac_basic_grid_data reg_grid =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
@@ -1038,7 +1038,7 @@ int main (void) {
       int cell_to_vertex[] = {0,1,5,4, 1,2,6,5, 2,3,7,6,
                               4,5,9,8, 5,6,10,9, 6,7,11,10};
 
-      struct basic_grid_data unstruct_grid =
+      struct yac_basic_grid_data unstruct_grid =
         yac_generate_basic_grid_data_unstruct_deg(
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
@@ -1056,7 +1056,7 @@ int main (void) {
       size_t num_vertices[2] = {4,3};
       int cyclic[2] = {0,0};
 
-      struct basic_grid_data curvi_grid =
+      struct yac_basic_grid_data curvi_grid =
         yac_generate_basic_grid_data_curve_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
@@ -1075,7 +1075,7 @@ int main (void) {
       int cell_to_vertex[] = {0,1,5,4, 1,2,6,5, 2,3,7,6,
                               4,5,9,8, 5,6,10,9, 6,7,11,10};
 
-      struct basic_grid_data unstruct_grid =
+      struct yac_basic_grid_data unstruct_grid =
         yac_generate_basic_grid_data_unstruct_ll_deg(
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
@@ -1093,7 +1093,7 @@ int main (void) {
       size_t num_vertices[2] = {2,5};
       int cyclic[2] = {0,0};
 
-      struct basic_grid_data reg_grid =
+      struct yac_basic_grid_data reg_grid =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
@@ -1111,7 +1111,7 @@ int main (void) {
       int num_vertices_per_cell[] = {4,4,4,4};
       int cell_to_vertex[] = {0,1,3,2, 2,3,5,4, 4,5,7,6, 6,7,9,8};
 
-      struct basic_grid_data unstruct_grid =
+      struct yac_basic_grid_data unstruct_grid =
         yac_generate_basic_grid_data_unstruct_deg(
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
@@ -1129,7 +1129,7 @@ int main (void) {
       size_t num_vertices[2] = {2,5};
       int cyclic[2] = {0,0};
 
-      struct basic_grid_data curvi_grid =
+      struct yac_basic_grid_data curvi_grid =
         yac_generate_basic_grid_data_curve_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
@@ -1147,7 +1147,7 @@ int main (void) {
       int num_vertices_per_cell[] = {4,4,4,4};
       int cell_to_vertex[] = {0,1,3,2, 2,3,5,4, 4,5,7,6, 6,7,9,8};
 
-      struct basic_grid_data unstruct_grid =
+      struct yac_basic_grid_data unstruct_grid =
         yac_generate_basic_grid_data_unstruct_ll_deg(
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
@@ -1165,7 +1165,7 @@ int main (void) {
       size_t num_vertices[2] = {5,2};
       int cyclic[2] = {0,0};
 
-      struct basic_grid_data reg_grid =
+      struct yac_basic_grid_data reg_grid =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
@@ -1182,7 +1182,7 @@ int main (void) {
       size_t num_vertices[2] = {6,5};
       int cyclic[2] = {1,0};
 
-      struct basic_grid_data reg_grid =
+      struct yac_basic_grid_data reg_grid =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
@@ -1199,7 +1199,7 @@ int main (void) {
       size_t num_vertices[2] = {5,4};
       int cyclic[2] = {1,0};
 
-      struct basic_grid_data reg_grid =
+      struct yac_basic_grid_data reg_grid =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
@@ -1217,7 +1217,7 @@ int main (void) {
       int num_vertices_per_cell[] = {4,4,4,4};
       int cell_to_vertex[] = {0,1,6,5, 1,2,7,6, 2,3,8,7, 3,4,9,8};
 
-      struct basic_grid_data unstruct_grid =
+      struct yac_basic_grid_data unstruct_grid =
         yac_generate_basic_grid_data_unstruct_deg(
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
@@ -1235,7 +1235,7 @@ int main (void) {
       size_t num_vertices[2] = {5,2};
       int cyclic[2] = {0,0};
 
-      struct basic_grid_data curvi_grid =
+      struct yac_basic_grid_data curvi_grid =
         yac_generate_basic_grid_data_curve_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
@@ -1253,7 +1253,7 @@ int main (void) {
       int num_vertices_per_cell[] = {4,4,4,4};
       int cell_to_vertex[] = {0,1,6,5, 1,2,7,6, 2,3,8,7, 3,4,9,8};
 
-      struct basic_grid_data unstruct_grid =
+      struct yac_basic_grid_data unstruct_grid =
         yac_generate_basic_grid_data_unstruct_ll_deg(
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);

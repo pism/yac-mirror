@@ -378,7 +378,7 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
       sprintf(
         grid_name, "grid_%d_%d_%s", comp_idx+1,
         grid_idx+1, str_direction[direction]);
-      struct basic_grid_data grid_data =
+      struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x, coordinates_y[grid_idx]);
       grid_data.cell_ids = TO_POINTER(global_cell_ids);

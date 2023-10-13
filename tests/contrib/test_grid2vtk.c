@@ -58,7 +58,7 @@ int main(void) {
     size_t nbr_vertices[2] = {sizeof(lon_vertices) / sizeof(lon_vertices[0]),
                               sizeof(lat_vertices) / sizeof(lat_vertices[0])};
     int cyclic[2] = {0, 0};
-    struct basic_grid_data reg2d_grid =
+    struct yac_basic_grid_data reg2d_grid =
       yac_generate_basic_grid_data_reg_2d_deg(
         nbr_vertices, cyclic, lon_vertices, lat_vertices);
 
@@ -81,7 +81,7 @@ int main(void) {
     size_t nbr_vertices[2] = {sizeof(lon_vertices) / sizeof(lon_vertices[0]),
                               sizeof(lat_vertices) / sizeof(lat_vertices[0])};
     int cyclic[2] = {0, 0};
-    struct basic_grid_data reg2d_grid =
+    struct yac_basic_grid_data reg2d_grid =
       yac_generate_basic_grid_data_reg_2d_deg(
         nbr_vertices, cyclic, lon_vertices, lat_vertices);
 

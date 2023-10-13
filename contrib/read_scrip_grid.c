@@ -270,7 +270,7 @@ void yac_read_scrip_grid_information(
   *cell_core_mask = cell_mask;
 }
 
-struct basic_grid_data yac_read_scrip_grid(
+struct yac_basic_grid_data yac_read_scrip_grid(
   char const * grid_filename, char const * mask_filename,
   char const * grid_name, int valid_mask_value) {
 
@@ -291,7 +291,7 @@ struct basic_grid_data yac_read_scrip_grid(
     &x_vertices, &y_vertices, &x_cells, &y_cells,
     &cell_to_vertex, &cell_core_mask);
 
-  struct basic_grid_data grid_data =
+  struct yac_basic_grid_data grid_data =
     yac_generate_basic_grid_data_unstruct(
       num_vertices, num_cells, num_vertices_per_cell,
       x_vertices, y_vertices, cell_to_vertex);

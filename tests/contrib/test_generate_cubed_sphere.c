@@ -52,7 +52,8 @@ int main(void) {
   {
     unsigned n = 20;
 
-    struct basic_grid_data cube_grid = yac_generate_cubed_sphere_grid(n);
+    struct yac_basic_grid_data cube_grid =
+      yac_generate_cubed_sphere_grid(n);
 
     if (cube_grid.num_cells != n * n * 6)
       PUT_ERR("ERROR: wrong number of cells\n");

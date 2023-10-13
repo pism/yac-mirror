@@ -49,7 +49,8 @@
 #include "tests.h"
 
 static void check_basic_grid_data(
-  struct basic_grid_data grid_data, struct basic_grid_data ref_grid_data);
+  struct yac_basic_grid_data grid_data,
+  struct yac_basic_grid_data ref_grid_data);
 
 int main (void) {
 
@@ -116,7 +117,7 @@ int main (void) {
                 coordinates_y[local_start[1]+i],
                 &(ref_vertex_coordinates[k][0]));
 
-    struct basic_grid_data ref_grid_data = {
+    struct yac_basic_grid_data ref_grid_data = {
       .vertex_coordinates     = ref_vertex_coordinates,
       .cell_ids               = ref_cell_ids,
       .vertex_ids             = ref_vertex_ids,
@@ -144,7 +145,7 @@ int main (void) {
 
     // generate basic grid data
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(coordinates_x, coordinates_y,
                                          num_cells, local_start, local_count,
                                          with_halo);
@@ -262,7 +263,7 @@ int main (void) {
                 coordinates_y[local_start[1]-1+i],
                 &(ref_vertex_coordinates[k][0]));
 
-    struct basic_grid_data ref_grid_data = {
+    struct yac_basic_grid_data ref_grid_data = {
       .vertex_coordinates     = ref_vertex_coordinates,
       .cell_ids               = ref_cell_ids,
       .vertex_ids             = ref_vertex_ids,
@@ -290,7 +291,7 @@ int main (void) {
 
     // generate basic grid data
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(coordinates_x, coordinates_y,
                                          num_cells, local_start, local_count,
                                          with_halo);
@@ -386,7 +387,7 @@ int main (void) {
                 coordinates_y[local_start[1]+i],
                 &(ref_vertex_coordinates[k][0]));
 
-    struct basic_grid_data ref_grid_data = {
+    struct yac_basic_grid_data ref_grid_data = {
       .vertex_coordinates     = ref_vertex_coordinates,
       .cell_ids               = ref_cell_ids,
       .vertex_ids             = ref_vertex_ids,
@@ -414,7 +415,7 @@ int main (void) {
 
     // generate basic grid data
 
-    struct basic_grid_data grid_data =
+    struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(coordinates_x, coordinates_y,
                                          num_cells, local_start, local_count,
                                          with_halo);
@@ -428,7 +429,8 @@ int main (void) {
 
 
 static void check_basic_grid_data(
-  struct basic_grid_data grid_data, struct basic_grid_data ref_grid_data) {
+  struct yac_basic_grid_data grid_data,
+  struct yac_basic_grid_data ref_grid_data) {
 
   if (grid_data.num_cells != ref_grid_data.num_cells)
     PUT_ERR("wrong num_cells");

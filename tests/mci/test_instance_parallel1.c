@@ -137,7 +137,7 @@ int main(int argc, char** argv) {
       int cell_core_mask[1] = {1};
       int corner_core_mask[3][4] = {{1,1,1,0},{0,1,1,1},{1,1,1,1}};
 
-      struct basic_grid_data grid_data =
+      struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
       grid_data.cell_ids = TO_POINTER(global_cell_ids[rank]);
@@ -195,7 +195,7 @@ int main(int argc, char** argv) {
       int cell_core_mask[1] = {1};
       int corner_core_mask[4] = {1,1,1,1};
 
-      struct basic_grid_data grid_data =
+      struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x, coordinates_y);
       grid_data.cell_ids = TO_POINTER(global_cell_ids);
@@ -257,7 +257,7 @@ int main(int argc, char** argv) {
       int cell_core_mask[1] = {1};
       int corner_core_mask[4] = {1,1,1,1};
 
-      struct basic_grid_data grid_data =
+      struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x, coordinates_y);
       grid_data.cell_ids = TO_POINTER(global_cell_ids);
@@ -327,7 +327,7 @@ int main(int argc, char** argv) {
       int cell_core_mask[1] = {1};
       int corner_core_mask[4] = {1,1,1,1};
 
-      struct basic_grid_data grid_data =
+      struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x, coordinates_y);
       grid_data.cell_ids = TO_POINTER(global_cell_ids);
@@ -382,7 +382,7 @@ int main(int argc, char** argv) {
       double coordinates_x[5] = {0,1,2,3,4};
       double coordinates_y[5] = {0,1,2,3,4};
 
-      struct basic_grid_data grid_data =
+      struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x, coordinates_y);
 
@@ -435,7 +435,7 @@ int main(int argc, char** argv) {
       int cell_core_mask[1] = {1};
       int corner_core_mask[3][4] = {{1,1,1,0},{0,1,1,1},{1,1,1,1}};
 
-      struct basic_grid_data grid_data =
+      struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
       grid_data.cell_ids = TO_POINTER(global_cell_ids[rank]);
@@ -508,7 +508,7 @@ int main(int argc, char** argv) {
       int cell_core_mask[1] = {1};
       int corner_core_mask[3][4] = {{1,1,1,0},{0,1,1,1},{1,1,1,1}};
 
-      struct basic_grid_data grid_data =
+      struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
       grid_data.cell_ids = TO_POINTER(global_cell_ids[rank]);
@@ -590,7 +590,7 @@ int main(int argc, char** argv) {
       int cell_core_mask[1] = {1};
       int corner_core_mask[3][4] = {{1,1,1,0},{0,1,1,0},{0,1,1,1}};
 
-      struct basic_grid_data grid_data =
+      struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
       grid_data.cell_ids = TO_POINTER(global_cell_ids[rank]);
@@ -651,7 +651,7 @@ int main(int argc, char** argv) {
       for (size_t i = 0; i < 5; ++i) coordinates_x[i] *= YAC_RAD;
       for (size_t i = 0; i < 5; ++i) coordinates_y[i] *= YAC_RAD;
 
-      struct basic_grid_data grid_data =
+      struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[rank], local_count[rank], with_halo);
@@ -786,7 +786,7 @@ int main(int argc, char** argv) {
       int cell_core_mask[1] = {1};
       int corner_core_mask[3][4] = {{1,1,1,0},{0,1,1,1},{1,1,1,1}};
 
-      struct basic_grid_data grid_data =
+      struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coordinates_x[rank], coordinates_y[rank]);
       grid_data.cell_ids = TO_POINTER(global_cell_ids[rank]);
