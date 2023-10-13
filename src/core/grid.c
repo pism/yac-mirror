@@ -117,33 +117,24 @@ void yac_basic_grid_delete(struct yac_basic_grid * grid) {
   free(grid);
 }
 
-yac_coordinate_pointer yac_basic_grid_get_field_coordinates(
+yac_const_coordinate_pointer yac_basic_grid_get_field_coordinates(
   struct yac_basic_grid * grid, struct yac_interp_field field) {
 
   YAC_ASSERT(
     grid, "ERROR(yac_basic_grid_get_field_coordinates): "
     "NULL is not a valid value for argument grid")
 
-  yac_coordinate_pointer coords = NULL;
-
-  if (field.coordinates_idx != SIZE_MAX) {
-
-    struct yac_field_data * data =
-      yac_basic_grid_get_field_data(grid, field.location);
-
-    YAC_ASSERT(
-      field.coordinates_idx < data->coordinates_count,
-      "ERROR(yac_basic_grid_get_field_coordinates): invalid coord_idx")
-
-    coords = data->coordinates[field.coordinates_idx];
-  }
+  yac_const_coordinate_pointer coords =
+    (field.coordinates_idx != SIZE_MAX)?
+      yac_field_data_get_coordinates_data(
+        yac_basic_grid_get_field_data(grid, field.location),
+        field.coordinates_idx):NULL;
 
   // if no field coordinates are defined, but the location is at the corners of
   // of the grid cells, return coordinates of them
-  if ((coords == NULL) && (field.location == CORNER))
-    coords = grid->data.vertex_coordinates;
-
-  return coords;
+  return
+    ((coords != NULL) || (field.location != CORNER))?
+      coords:grid->data.vertex_coordinates;
 }
 
 int const * yac_basic_grid_get_core_mask(
@@ -166,14 +157,9 @@ int const * yac_basic_grid_get_field_mask(
 
   if (field.masks_idx == SIZE_MAX) return NULL;
 
-  struct yac_field_data * data =
-    yac_basic_grid_get_field_data(grid, field.location);
-
-  YAC_ASSERT(
-    field.masks_idx < data->masks_count,
-    "ERROR(yac_basic_grid_get_field_mask): invalid mask_idx")
-
-  return data->masks[field.masks_idx].data;
+  return
+    yac_field_data_get_mask_data(
+      yac_basic_grid_get_field_data(grid, field.location), field.masks_idx);
 }
 
 char const * yac_basic_grid_get_name(struct yac_basic_grid * grid) {
@@ -228,11 +214,15 @@ size_t yac_basic_grid_get_named_mask_idx(
   if (data == NULL) return SIZE_MAX;
 
   size_t mask_idx = SIZE_MAX;
+  size_t masks_count = yac_field_data_get_masks_count(data);
 
-  for (size_t i = 0; (i < data->masks_count) && (mask_idx == SIZE_MAX); ++i)
-    if ((data->masks[i].name != NULL) &&
-        (!strcmp(mask_name, data->masks[i].name)))
+  for (size_t i = 0; (i < masks_count) && (mask_idx == SIZE_MAX); ++i) {
+    char const * curr_mask_name =
+      yac_field_data_get_mask_name(data, i);
+    if ((curr_mask_name != NULL) &&
+        (!strcmp(mask_name, curr_mask_name)))
       mask_idx = i;
+  }
 
   YAC_ASSERT_F(
     mask_idx != SIZE_MAX,

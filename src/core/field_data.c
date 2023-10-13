@@ -51,11 +51,23 @@
 #include "field_data.h"
 #include "ppm/core.h"
 
-struct yac_field_data yac_field_data_init() {
-  struct yac_field_data field_data = {.masks_count = 0,
-                                      .masks = NULL,
-                                      .coordinates_count = 0,
-                                      .coordinates = NULL};
+struct yac_field_data {
+  struct {
+    char * name;
+    int * data;
+  } * masks;
+  size_t masks_count;
+  yac_coordinate_pointer * coordinates;
+  size_t coordinates_count;
+};
+
+struct yac_field_data * yac_field_data_empty_new() {
+
+  struct yac_field_data * field_data = xmalloc(1 * sizeof(*field_data));
+  field_data->masks_count = 0;
+  field_data->masks = NULL;
+  field_data->coordinates_count = 0;
+  field_data->coordinates = NULL;
   return field_data;
 }
 
@@ -86,14 +98,76 @@ size_t yac_field_data_add_coordinates_nocpy(
   return coordinates_idx;
 }
 
-void yac_field_data_free(struct yac_field_data field_data) {
+size_t yac_field_data_get_masks_count(struct yac_field_data * field_data) {
 
-  for (size_t i = 0; i < field_data.masks_count; ++i) {
-    free(field_data.masks[i].name);
-    free(field_data.masks[i].data);
+  return field_data->masks_count;
+}
+
+int const * yac_field_data_get_mask_data(
+  struct yac_field_data * field_data, size_t mask_idx) {
+
+  YAC_ASSERT(
+    mask_idx < field_data->masks_count,
+    "ERROR(yac_field_data_get_mask_data): invalid mask index");
+
+  return field_data->masks[mask_idx].data;
+}
+
+void yac_field_data_set_mask_data(
+  struct yac_field_data * field_data, size_t mask_idx, int * mask_data) {
+
+  YAC_ASSERT(
+    mask_idx < field_data->masks_count,
+    "ERROR(yac_field_data_set_mask_data): invalid mask index");
+
+  field_data->masks[mask_idx].data = mask_data;
+}
+
+char const * yac_field_data_get_mask_name(
+  struct yac_field_data * field_data, size_t mask_idx) {
+
+  YAC_ASSERT(
+    mask_idx < field_data->masks_count,
+    "ERROR(yac_field_data_get_mask_name): invalid mask index");
+
+  return field_data->masks[mask_idx].name;
+}
+
+size_t yac_field_data_get_coordinates_count(struct yac_field_data * field_data) {
+
+  return field_data->coordinates_count;
+}
+
+yac_const_coordinate_pointer yac_field_data_get_coordinates_data(
+  struct yac_field_data * field_data, size_t coordinates_idx) {
+
+  YAC_ASSERT(
+    coordinates_idx < field_data->coordinates_count,
+    "ERROR(yac_field_data_get_coordinates_data): invalid coordinates index");
+
+  return field_data->coordinates[coordinates_idx];
+}
+
+void yac_field_data_set_coordinates_data(
+  struct yac_field_data * field_data, size_t coordinates_idx,
+  yac_coordinate_pointer coordinates_data) {
+
+  YAC_ASSERT(
+    coordinates_idx < field_data->coordinates_count,
+    "ERROR(yac_field_data_set_coordinates_data): invalid coordinates index");
+
+  field_data->coordinates[coordinates_idx] = coordinates_data;
+}
+
+void yac_field_data_delete(struct yac_field_data * field_data) {
+
+  for (size_t i = 0; i < field_data->masks_count; ++i) {
+    free(field_data->masks[i].name);
+    free(field_data->masks[i].data);
   }
-  free(field_data.masks);
-  for (size_t i = 0; i < field_data.coordinates_count; ++i)
-    free(field_data.coordinates[i]);
-  free(field_data.coordinates);
+  free(field_data->masks);
+  for (size_t i = 0; i < field_data->coordinates_count; ++i)
+    free(field_data->coordinates[i]);
+  free(field_data->coordinates);
+  free(field_data);
 }

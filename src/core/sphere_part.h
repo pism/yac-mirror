@@ -115,10 +115,11 @@
 struct point_sphere_part_search;
 
 struct point_sphere_part_search * yac_point_sphere_part_search_new (
-  size_t num_points, yac_coordinate_pointer coordinates_xyz, yac_int const * ids);
+  size_t num_points, yac_const_coordinate_pointer coordinates_xyz,
+  yac_int const * ids);
 
 struct point_sphere_part_search * yac_point_sphere_part_search_mask_new (
-  size_t num_points, yac_coordinate_pointer coordinates_xyz,
+  size_t num_points, yac_const_coordinate_pointer coordinates_xyz,
   yac_int const * ids, int const * mask);
 
 void yac_delete_point_sphere_part_search(

@@ -445,7 +445,7 @@ static inline struct sin_cos_angle sin_cos_angle_new(double sin, double cos) {
 }
 
 static inline struct sin_cos_angle get_vector_angle_2(
-  double a[3], double b[3]) {
+  double const a[3], double const b[3]) {
 
   double cross_ab[3];
   crossproduct_kahan(a, b, cross_ab);

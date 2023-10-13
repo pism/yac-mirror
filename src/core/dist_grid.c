@@ -2250,16 +2250,16 @@ static MPI_Datatype yac_get_coordinate_mpi_datatype(MPI_Comm comm) {
   return coord_dt;
 }
 
-static struct yac_field_data field_data_init(
+static struct yac_field_data * field_data_init(
   struct yac_field_data * orig_field_data, size_t dist_size,
   Xt_redist redist_mask, Xt_redist redist_coords, MPI_Comm comm) {
 
-  struct yac_field_data dist_field_data = yac_field_data_init();
+  struct yac_field_data * dist_field_data = yac_field_data_empty_new();
 
   uint64_t counts[2], max_counts[2];
   if (orig_field_data != NULL) {
-    counts[0] = orig_field_data->masks_count;
-    counts[1] = orig_field_data->coordinates_count;
+    counts[0] = yac_field_data_get_masks_count(orig_field_data);
+    counts[1] = yac_field_data_get_coordinates_count(orig_field_data);
   } else {
     counts[0] = 0;
     counts[1] = 0;
@@ -2275,50 +2275,49 @@ static struct yac_field_data field_data_init(
   int * data_available_flag =
     xcalloc(2 * max_counts[0] + max_counts[1], sizeof(*data_available_flag));
 
-  if (orig_field_data != NULL) {
-    for (size_t i = 0; i < orig_field_data->masks_count; ++i) {
-      data_available_flag[i] = orig_field_data->masks[i].data != NULL;
-      data_available_flag[i + orig_field_data->masks_count] =
-        (orig_field_data->masks[i].name != NULL)?
-          ((int)strlen(orig_field_data->masks[i].name)+1):0;
-    }
-    for (size_t i = 0; i < orig_field_data->coordinates_count; ++i)
-      data_available_flag[i + 2 * orig_field_data->masks_count] =
-        orig_field_data->coordinates[i] != NULL;
+  for (size_t i = 0; i < counts[0]; ++i) {
+    data_available_flag[i] =
+      yac_field_data_get_mask_data(orig_field_data, i) != NULL;
+    data_available_flag[i + counts[0]] =
+      (yac_field_data_get_mask_name(orig_field_data, i) != NULL)?
+        ((int)strlen(yac_field_data_get_mask_name(orig_field_data, i))+1):0;
   }
+  for (size_t i = 0; i < counts[1]; ++i)
+    data_available_flag[i + 2 * counts[0]] =
+      yac_field_data_get_coordinates_data(orig_field_data, i) != NULL;
 
   yac_mpi_call(
     MPI_Allreduce(
       MPI_IN_PLACE, data_available_flag,
       (int)(2 * max_counts[0] + max_counts[1]), MPI_INT, MPI_MAX, comm), comm);
 
-  if (orig_field_data != NULL) {
-    for (size_t i = 0; i < orig_field_data->masks_count; ++i) {
-      YAC_ASSERT(
-        data_available_flag[i] == (orig_field_data->masks[i].data != NULL),
-        "ERROR(field_data_init): inconsistent availability of masks")
-      int mask_name_len =
-        (orig_field_data->masks[i].name != NULL)?
-          ((int)strlen(orig_field_data->masks[i].name)+1):0;
-      YAC_ASSERT(
-        data_available_flag[i + orig_field_data->masks_count] ==
-          mask_name_len,
-        "ERROR(field_data_init): inconsistent mask names")
-    }
-
-    for (size_t i = 0; i < orig_field_data->coordinates_count; ++i)
-      YAC_ASSERT(
-        data_available_flag[i + 2 * orig_field_data->masks_count] ==
-        (orig_field_data->coordinates[i] != NULL),
-        "ERROR(field_data_init): inconsistent availability of coordinates")
+  for (size_t i = 0; i < counts[0]; ++i) {
+    YAC_ASSERT(
+      data_available_flag[i] ==
+        (yac_field_data_get_mask_data(orig_field_data, i) != NULL),
+      "ERROR(field_data_init): inconsistent availability of masks")
+    int mask_name_len =
+      (yac_field_data_get_mask_name(orig_field_data, i) != NULL)?
+        ((int)strlen(yac_field_data_get_mask_name(orig_field_data, i))+1):0;
+    YAC_ASSERT(
+      data_available_flag[i + counts[0]] ==
+        mask_name_len,
+      "ERROR(field_data_init): inconsistent mask names")
   }
+
+  for (size_t i = 0; i < counts[1]; ++i)
+    YAC_ASSERT(
+      data_available_flag[i + 2 * counts[0]] ==
+      (yac_field_data_get_coordinates_data(orig_field_data, i) != NULL),
+      "ERROR(field_data_init): inconsistent availability of coordinates")
 
   for (uint64_t i = 0; i < max_counts[0]; ++i) {
     int * dist_mask = NULL;
     if (data_available_flag[i]) {
       dist_mask = xmalloc(dist_size * sizeof(*dist_mask));
-      int * orig_mask =
-        (orig_field_data != NULL)?orig_field_data->masks[i].data:NULL;
+      int const * orig_mask =
+        (orig_field_data != NULL)?
+          yac_field_data_get_mask_data(orig_field_data, i):NULL;
       xt_redist_s_exchange1(redist_mask, orig_mask, dist_mask);
     }
 
@@ -2327,9 +2326,10 @@ static struct yac_field_data field_data_init(
     if (mask_name_len > 0) {
       mask_name = xmalloc((size_t)mask_name_len * sizeof(*mask_name));
       if ((orig_field_data != NULL) &&
-          (orig_field_data->masks[i].name != NULL))
+          (yac_field_data_get_mask_name(orig_field_data, i) != NULL))
         memcpy(
-          mask_name, orig_field_data->masks[i].name, (size_t)mask_name_len);
+          mask_name, yac_field_data_get_mask_name(orig_field_data, i),
+          (size_t)mask_name_len);
       else
         memset(mask_name, 0, (size_t)mask_name_len * sizeof(*mask_name));
       yac_mpi_call(
@@ -2338,24 +2338,25 @@ static struct yac_field_data field_data_init(
         comm);
       YAC_ASSERT(
         (orig_field_data == NULL) ||
-        (orig_field_data->masks[i].name == NULL) ||
+        (yac_field_data_get_mask_name(orig_field_data, i) == NULL) ||
         !memcmp(
-           orig_field_data->masks[i].name, mask_name,
+           yac_field_data_get_mask_name(orig_field_data, i), mask_name,
            (size_t)mask_name_len * sizeof(*mask_name)),
         "ERROR(field_data_init): inconsistent mask names")
     }
-    yac_field_data_add_mask_nocpy(&dist_field_data, dist_mask, mask_name);
+    yac_field_data_add_mask_nocpy(dist_field_data, dist_mask, mask_name);
   }
 
   for (uint64_t i = 0; i < max_counts[1]; ++i) {
     yac_coordinate_pointer dist_coordinates = NULL;
     if (data_available_flag[i + 2 * max_counts[0]]) {
       dist_coordinates = xmalloc(dist_size * sizeof(*dist_coordinates));
-      yac_coordinate_pointer orig_coordinates =
-        (orig_field_data != NULL)?orig_field_data->coordinates[i]:NULL;
+      yac_const_coordinate_pointer orig_coordinates =
+        (orig_field_data != NULL)?
+          yac_field_data_get_coordinates_data(orig_field_data, i):NULL;
       xt_redist_s_exchange1(redist_coords, orig_coordinates, dist_coordinates);
     }
-    yac_field_data_add_coordinates_nocpy(&dist_field_data, dist_coordinates);
+    yac_field_data_add_coordinates_nocpy(dist_field_data, dist_coordinates);
   }
 
   free(data_available_flag);
@@ -2453,7 +2454,7 @@ static struct dist_grid generate_dist_grid(
     redist_cell_corner_point_data,
     local_cell_edge_point_data, cell_edge_point_data);
 
-  struct yac_field_data cell_field_data =
+  struct yac_field_data * cell_field_data =
     field_data_init(
       yac_basic_grid_get_field_data(grid, CELL), num_cells,
       redist_cell_int, redist_cell_coords, comm);
@@ -2503,7 +2504,7 @@ static struct dist_grid generate_dist_grid(
   xt_redist_s_exchange1(
     redist_vertex_coords, grid_data->vertex_coordinates, vertex_coordinates);
 
-  struct yac_field_data vertex_field_data =
+  struct yac_field_data * vertex_field_data =
     field_data_init(
       yac_basic_grid_get_field_data(grid, CORNER), num_vertices,
       redist_vertex_int, redist_vertex_coords, comm);
@@ -2559,7 +2560,7 @@ static struct dist_grid generate_dist_grid(
     }
   }
 
-  struct yac_field_data edge_field_data =
+  struct yac_field_data * edge_field_data =
     field_data_init(
       yac_basic_grid_get_field_data(grid, EDGE), num_edges,
       redist_edge_int, redist_edge_coords, comm);
@@ -2899,39 +2900,27 @@ int const * yac_dist_grid_get_field_mask(
 
   if (field.masks_idx == SIZE_MAX) return NULL;
 
-  struct yac_field_data * data =
-    yac_dist_grid_get_field_data(dist_grid, field.location);
-
-  YAC_ASSERT(
-    field.masks_idx < data->masks_count,
-    "ERROR(yac_dist_grid_get_field_mask): invalid mask_idx")
-
-  return data->masks[field.masks_idx].data;
+  return
+    (field.masks_idx != SIZE_MAX)?
+      yac_field_data_get_mask_data(
+        yac_dist_grid_get_field_data(dist_grid, field.location),
+        field.masks_idx):NULL;
 }
 
-yac_coordinate_pointer yac_dist_grid_get_field_coords(
+yac_const_coordinate_pointer yac_dist_grid_get_field_coords(
   struct dist_grid * dist_grid, struct yac_interp_field field) {
 
-  yac_coordinate_pointer coords = NULL;
-
-  if (field.coordinates_idx != SIZE_MAX) {
-
-    struct yac_field_data * data =
-      yac_dist_grid_get_field_data(dist_grid, field.location);
-
-    YAC_ASSERT(
-      field.coordinates_idx < data->coordinates_count,
-      "ERROR(yac_dist_grid_get_field_coords): invalid coord_idx")
-
-    coords = data->coordinates[field.coordinates_idx];
-  }
+  yac_const_coordinate_pointer coords =
+    (field.coordinates_idx != SIZE_MAX)?
+      yac_field_data_get_coordinates_data(
+        yac_dist_grid_get_field_data(dist_grid, field.location),
+        field.coordinates_idx):NULL;
 
   // if no field coordinates are defined, but the location is at the corners of
   // of the grid cells, return coordinates of them
-  if ((coords == NULL) && (field.location == CORNER))
-    coords = dist_grid->vertex_coordinates;
-
-  return coords;
+  return
+    ((coords != NULL) || (field.location != CORNER))?
+      coords:dist_grid->vertex_coordinates;
 }
 
 size_t yac_dist_grid_get_unmasked_local_count(
@@ -3159,23 +3148,25 @@ static void lookup_single_remote_point_reorder_locally(
 }
 
 static int get_pack_size_field_data(
-  struct yac_field_data field_data, MPI_Comm comm) {
+  struct yac_field_data * field_data, MPI_Comm comm) {
 
   int pack_size_field_coord, pack_size_field_mask;
 
   yac_mpi_call(
     MPI_Pack_size(3, MPI_DOUBLE, comm, &pack_size_field_coord), comm);
-  pack_size_field_coord *= (int)field_data.coordinates_count;
+  pack_size_field_coord *=
+    (int)yac_field_data_get_coordinates_count(field_data);
 
   yac_mpi_call(
     MPI_Pack_size(1, MPI_INT, comm, &pack_size_field_mask), comm);
-  pack_size_field_mask *= (int)field_data.masks_count;
+  pack_size_field_mask *=
+    (int)yac_field_data_get_masks_count(field_data);
 
   return pack_size_field_coord + pack_size_field_mask;
 }
 
 static int get_pack_size_base_cell(
-  struct yac_field_data cell_field_data,
+  struct yac_field_data * cell_field_data,
   MPI_Datatype bnd_circle_dt, MPI_Comm comm) {
 
   int pack_size_id,
@@ -3195,7 +3186,7 @@ static int get_pack_size_base_cell(
 }
 
 static int get_pack_size_base_vertex(
-  struct yac_field_data vertex_field_data, MPI_Comm comm) {
+  struct yac_field_data * vertex_field_data, MPI_Comm comm) {
 
   int pack_size_id,
       pack_size_vertex_coords;
@@ -3210,7 +3201,7 @@ static int get_pack_size_base_vertex(
 }
 
 static int get_pack_size_base_edge(
-  struct yac_field_data edge_field_data, MPI_Comm comm) {
+  struct yac_field_data * edge_field_data, MPI_Comm comm) {
 
   int pack_size_id,
       pack_size_edge_to_vertex,
@@ -3233,14 +3224,14 @@ static void get_pack_sizes_cell(
 
   int pack_size_base_cell =
     get_pack_size_base_cell(
-      *yac_field_data_set_get_field_data(dist_grid->field_data, CELL),
+      yac_field_data_set_get_field_data(dist_grid->field_data, CELL),
       bnd_circle_dt, comm);
   int pack_size_base_vertex =
     get_pack_size_base_vertex(
-      *yac_field_data_set_get_field_data(dist_grid->field_data, CORNER), comm);
+      yac_field_data_set_get_field_data(dist_grid->field_data, CORNER), comm);
   int pack_size_base_edge =
     get_pack_size_base_edge(
-      *yac_field_data_set_get_field_data(dist_grid->field_data, EDGE), comm);
+      yac_field_data_set_get_field_data(dist_grid->field_data, EDGE), comm);
 
   for (size_t i = 0; i < count; ++i) {
     size_t idx = (size_t)(pos[i]);
@@ -3271,7 +3262,7 @@ static void get_pack_sizes_vertex(
 
   int pack_size_base_vertex =
     get_pack_size_base_vertex(
-      *yac_field_data_set_get_field_data(dist_grid->field_data, CORNER), comm);
+      yac_field_data_set_get_field_data(dist_grid->field_data, CORNER), comm);
   for (size_t i = 0; i < count; ++i)
     pack_sizes[i] =
       pack_size_base_vertex +
@@ -3285,11 +3276,11 @@ static void get_pack_sizes_edge(
 
   int pack_size_base_vertex =
     get_pack_size_base_vertex(
-      *yac_field_data_set_get_field_data(
+      yac_field_data_set_get_field_data(
         dist_grid->field_data, CORNER), comm);
   int pack_size_base_edge =
     get_pack_size_base_edge(
-      *yac_field_data_set_get_field_data(dist_grid->field_data, EDGE), comm);
+      yac_field_data_set_get_field_data(dist_grid->field_data, EDGE), comm);
   for (size_t i = 0; i < count; ++i) {
     size_t * curr_vertices = dist_grid->edge_to_vertex[pos[i]];
     pack_sizes[i] =
@@ -3332,19 +3323,26 @@ static void get_pack_sizes(
 
 static void pack_field_data(
   size_t idx, void * buffer, int buffer_size, int * position,
-  struct yac_field_data field_data, MPI_Comm comm) {
+  struct yac_field_data * field_data, MPI_Comm comm) {
+
+  size_t coordinates_count =
+    yac_field_data_get_coordinates_count(field_data);
+  size_t masks_count =
+    yac_field_data_get_masks_count(field_data);
 
   // coordinates
-  for (size_t i = 0; i < field_data.coordinates_count; ++i)
+  for (size_t i = 0; i < coordinates_count; ++i)
     yac_mpi_call(
-      MPI_Pack(field_data.coordinates[i][idx], 3, MPI_DOUBLE, buffer,
-               buffer_size, position, comm), comm);
+      MPI_Pack(
+        yac_field_data_get_coordinates_data(field_data, i)[idx],
+        3, MPI_DOUBLE, buffer, buffer_size, position, comm), comm);
 
   // masks
-  for (size_t i = 0; i < field_data.masks_count; ++i)
+  for (size_t i = 0; i < masks_count; ++i)
     yac_mpi_call(
-      MPI_Pack(field_data.masks[i].data + idx, 1, MPI_INT, buffer,
-               buffer_size, position, comm), comm);
+      MPI_Pack(
+        yac_field_data_get_mask_data(field_data, i) + idx, 1, MPI_INT, buffer,
+        buffer_size, position, comm), comm);
 }
 
 static void pack_grid_data_vertex(
@@ -3369,7 +3367,7 @@ static void pack_grid_data_vertex(
   // pack field data
   pack_field_data(
     idx, buffer, buffer_size, position,
-    *yac_field_data_set_get_field_data(dist_grid->field_data, CORNER), comm);
+    yac_field_data_set_get_field_data(dist_grid->field_data, CORNER), comm);
 }
 
 static void pack_grid_data_edge_(
@@ -3405,7 +3403,7 @@ static void pack_grid_data_edge_(
   // pack field data
   pack_field_data(
     idx, buffer, buffer_size, position,
-    *yac_field_data_set_get_field_data(dist_grid->field_data, EDGE), comm);
+    yac_field_data_set_get_field_data(dist_grid->field_data, EDGE), comm);
 }
 
 static void pack_grid_data_edge(
@@ -3439,7 +3437,7 @@ static void pack_grid_data_cell(
   // pack field data
   pack_field_data(
     idx, buffer, buffer_size, position,
-    *yac_field_data_set_get_field_data(dist_grid->field_data, CELL), comm);
+    yac_field_data_set_get_field_data(dist_grid->field_data, CELL), comm);
   // num_vertices
   yac_mpi_call(
     MPI_Pack(&num_vertices, 1, MPI_INT, buffer,
@@ -3586,8 +3584,10 @@ static void add_field_data(
   for (size_t i = 0; i < temp_field_data.masks_count; ++i) {
     int * temp_mask = temp_field_data.masks[i];
     int * mask =
-      ((field_data->masks[i].data =
-         xrealloc(field_data->masks[i].data, new_count * sizeof(*mask))));
+      xrealloc(
+        (void*)yac_field_data_get_mask_data(field_data, i),
+        new_count * sizeof(*mask));
+    yac_field_data_set_mask_data(field_data, i, mask);
     for (size_t i = 0, j = old_count; i < add_count; ++i, ++j) {
       size_t idx =
         *(size_t*)((unsigned char*)reorder_idx + i * reorder_idx_size);
@@ -3598,9 +3598,10 @@ static void add_field_data(
   for (size_t i = 0; i < temp_field_data.coordinates_count; ++i) {
     yac_coordinate_pointer temp_coordinates = temp_field_data.coordinates[i];
     yac_coordinate_pointer coordinates =
-      ((field_data->coordinates[i] =
-         xrealloc(
-          field_data->coordinates[i], new_count * sizeof(*coordinates))));
+      xrealloc(
+        (void*)yac_field_data_get_coordinates_data(field_data, i),
+        new_count * sizeof(*coordinates));
+    yac_field_data_set_coordinates_data(field_data, i, coordinates);
     for (size_t i = 0, j = old_count; i < add_count; ++i, ++j) {
       size_t idx =
         *(size_t*)((unsigned char*)reorder_idx + i * reorder_idx_size);
@@ -4010,17 +4011,18 @@ static void ensure_temp_field_data_sizes(
 }
 
 static struct temp_field_data temp_field_data_init(
-  struct yac_field_data field_data, size_t count) {
+  struct yac_field_data * field_data, size_t count) {
 
   struct temp_field_data temp_field_data;
+  size_t masks_count = yac_field_data_get_masks_count(field_data);
+  size_t coordinates_count = yac_field_data_get_coordinates_count(field_data);
 
   temp_field_data.masks =
-    xmalloc(field_data.masks_count * sizeof(*temp_field_data.masks));
+    xmalloc(masks_count * sizeof(*temp_field_data.masks));
   temp_field_data.masks_array_sizes =
-    xmalloc(
-      field_data.masks_count * sizeof(*temp_field_data.masks_array_sizes));
-  temp_field_data.masks_count = field_data.masks_count;
-  for (size_t i = 0; i < field_data.masks_count; ++i) {
+    xmalloc(masks_count * sizeof(*temp_field_data.masks_array_sizes));
+  temp_field_data.masks_count = masks_count;
+  for (size_t i = 0; i < masks_count; ++i) {
     temp_field_data.masks[i] =
       xmalloc(count * sizeof(**temp_field_data.masks));
     temp_field_data.masks_array_sizes[i] = count;
@@ -4028,13 +4030,13 @@ static struct temp_field_data temp_field_data_init(
 
   temp_field_data.coordinates =
     xmalloc(
-      field_data.coordinates_count * sizeof(*temp_field_data.coordinates));
+      coordinates_count * sizeof(*temp_field_data.coordinates));
   temp_field_data.coordinates_array_sizes =
     xmalloc(
-      field_data.coordinates_count *
+      coordinates_count *
       sizeof(*temp_field_data.coordinates_array_sizes));
-  temp_field_data.coordinates_count = field_data.coordinates_count;
-  for (size_t i = 0; i < field_data.coordinates_count; ++i) {
+  temp_field_data.coordinates_count = coordinates_count;
+  for (size_t i = 0; i < coordinates_count; ++i) {
     temp_field_data.coordinates[i] =
       xmalloc(count * sizeof(**temp_field_data.coordinates));
     temp_field_data.coordinates_array_sizes[i] = count;
@@ -4075,14 +4077,14 @@ static void unpack_grid_data_cells(
 
   struct temp_field_data temp_cell_field_data =
     temp_field_data_init(
-      *yac_field_data_set_get_field_data(dist_grid->field_data, CELL), count);
+      yac_field_data_set_get_field_data(dist_grid->field_data, CELL), count);
   struct temp_field_data temp_vertex_field_data =
     temp_field_data_init(
-      *yac_field_data_set_get_field_data(dist_grid->field_data, CORNER),
+      yac_field_data_set_get_field_data(dist_grid->field_data, CORNER),
       3 * count);
   struct temp_field_data temp_edge_field_data =
     temp_field_data_init(
-      *yac_field_data_set_get_field_data(dist_grid->field_data, EDGE),
+      yac_field_data_set_get_field_data(dist_grid->field_data, EDGE),
       3 * count);
 
   for (size_t i = 0, buffer_offset = 0; i < count; ++i) {
@@ -4171,7 +4173,7 @@ static void unpack_grid_data_vertices(
 
   struct temp_field_data temp_vertex_field_data =
     temp_field_data_init(
-      *yac_field_data_set_get_field_data(dist_grid->field_data, CORNER),
+      yac_field_data_set_get_field_data(dist_grid->field_data, CORNER),
       count);
 
   for (size_t i = 0, buffer_offset = 0; i < count; ++i) {
@@ -4206,11 +4208,11 @@ static void unpack_grid_data_edges(
 
   struct temp_field_data temp_edge_field_data =
     temp_field_data_init(
-      *yac_field_data_set_get_field_data(dist_grid->field_data, EDGE),
+      yac_field_data_set_get_field_data(dist_grid->field_data, EDGE),
       count);
   struct temp_field_data temp_vertex_field_data =
     temp_field_data_init(
-      *yac_field_data_set_get_field_data(dist_grid->field_data, CORNER),
+      yac_field_data_set_get_field_data(dist_grid->field_data, CORNER),
       2 * count);
 
   for (size_t i = 0, buffer_offset = 0; i < count; ++i) {
@@ -4551,7 +4553,7 @@ void yac_dist_grid_pair_do_point_search_gc(
 static struct point_sphere_part_search * yac_dist_grid_get_field_sphere_part(
   struct dist_grid * dist_grid, struct yac_interp_field field) {
 
-  yac_coordinate_pointer field_coords =
+  yac_const_coordinate_pointer field_coords =
     yac_dist_grid_get_field_coords(dist_grid, field);
   yac_int const * global_ids =
     yac_dist_grid_get_global_ids(dist_grid, field.location);
@@ -4837,7 +4839,7 @@ void yac_dist_grid_pair_do_nnn_search(
     insert_nnn_result_points(curr_results, n, temp_results, num_results[i] - n);
   }
 
-  yac_coordinate_pointer field_coords =
+  yac_const_coordinate_pointer field_coords =
     yac_dist_grid_get_field_coords(dist_grid, field);
   int * request_ranks = NULL;
   size_t request_ranks_array_size = 0;

@@ -469,7 +469,7 @@ int const * yac_dist_grid_get_field_mask(
  *         available/defined, this routine will return a pointer to the
  *         vertex coordinates of the grid
  */
-yac_coordinate_pointer yac_dist_grid_get_field_coords(
+yac_const_coordinate_pointer yac_dist_grid_get_field_coords(
   struct dist_grid * dist_grid, struct yac_interp_field field);
 
 /**

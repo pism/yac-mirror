@@ -52,14 +52,16 @@
 #include "field_data_set.h"
 
 struct yac_field_data_set {
-  struct yac_field_data cell, vertex, edge;
+  struct yac_field_data * cell;
+  struct yac_field_data * vertex;
+  struct yac_field_data * edge;
 };
 
 struct yac_field_data_set *
   yac_field_data_set_new(
-    struct yac_field_data cell_field_data,
-    struct yac_field_data vertex_field_data,
-    struct yac_field_data edge_field_data) {
+    struct yac_field_data * cell_field_data,
+    struct yac_field_data * vertex_field_data,
+    struct yac_field_data * edge_field_data) {
 
   struct yac_field_data_set * field_data_set =
     xmalloc(1 * sizeof(*field_data_set));
@@ -75,7 +77,9 @@ struct yac_field_data_set * yac_field_data_set_empty_new() {
 
   return
     yac_field_data_set_new(
-      yac_field_data_init(), yac_field_data_init(), yac_field_data_init());
+      yac_field_data_empty_new(),
+      yac_field_data_empty_new(),
+      yac_field_data_empty_new());
 }
 
 struct yac_field_data * yac_field_data_set_get_field_data(
@@ -87,9 +91,9 @@ struct yac_field_data * yac_field_data_set_get_field_data(
 
   switch (location) {
     default:
-    case (CELL): return &field_data_set->cell;
-    case (CORNER): return &field_data_set->vertex;
-    case (EDGE): return &field_data_set->edge;
+    case (CELL): return field_data_set->cell;
+    case (CORNER): return field_data_set->vertex;
+    case (EDGE): return field_data_set->edge;
   };
 }
 
@@ -146,8 +150,8 @@ size_t yac_field_data_set_add_coordinates(
 }
 
 void yac_field_data_set_delete(struct yac_field_data_set * field_data_set) {
-  yac_field_data_free(field_data_set->cell);
-  yac_field_data_free(field_data_set->vertex);
-  yac_field_data_free(field_data_set->edge);
+  yac_field_data_delete(field_data_set->cell);
+  yac_field_data_delete(field_data_set->vertex);
+  yac_field_data_delete(field_data_set->edge);
   free(field_data_set);
 }

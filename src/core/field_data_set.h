@@ -57,9 +57,9 @@ struct yac_field_data_set;
 struct yac_field_data_set * yac_field_data_set_empty_new();
 struct yac_field_data_set *
   yac_field_data_set_new(
-    struct yac_field_data cell_field_data,
-    struct yac_field_data vertex_field_data,
-    struct yac_field_data edge_field_data);
+    struct yac_field_data * cell_field_data,
+    struct yac_field_data * vertex_field_data,
+    struct yac_field_data * edge_field_data);
 size_t yac_field_data_set_add_mask(
   struct yac_field_data_set * field_data_set,
   enum yac_location location, int const * mask, size_t count,
