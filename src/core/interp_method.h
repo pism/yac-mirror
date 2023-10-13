@@ -46,7 +46,7 @@
 #ifndef INTERP_METHOD_H
 #define INTERP_METHOD_H
 
-#include "interp_weights.h"
+#include "interp_weights_internal.h"
 #include "interp_grid.h"
 #include "ppm/core.h"
 

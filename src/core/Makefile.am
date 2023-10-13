@@ -121,6 +121,7 @@ libyac_core_a_SOURCES = \
         interp_stack_config.h \
         interp_weights.c \
         interp_weights.h \
+        interp_weights_internal.h \
         interpolation.c \
         interpolation.h \
         interpolation_exchange.c \

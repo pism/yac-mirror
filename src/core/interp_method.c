@@ -49,7 +49,6 @@
 #endif
 
 #include "interp_method.h"
-#include "interp_weights.h"
 
 struct yac_interp_weights * yac_interp_method_do_search(
   struct interp_method ** method, struct interp_grid * interp_grid) {
