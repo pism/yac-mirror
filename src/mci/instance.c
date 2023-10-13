@@ -959,7 +959,7 @@ static void generate_interpolations(struct yac_instance * instance) {
   struct dist_grid_pair * dist_grid_pair = NULL;
   struct interp_grid * interp_grid = NULL;
   struct interp_weights * interp_weights = NULL;
-  struct interpolation * interp = NULL;
+  struct yac_interpolation * interp = NULL;
   struct comp_grid_pair_config * prev_comp_grid_pair = NULL;
   MPI_Comm comp_pair_comm = MPI_COMM_NULL;
   int is_active = 0;
@@ -1145,7 +1145,7 @@ static void generate_interpolations(struct yac_instance * instance) {
       int is_source = curr_field_config->src_interp_config.field != NULL;
       int is_target = curr_field_config->tgt_interp_config.field != NULL;
 
-      struct interpolation * interp_copy = yac_interpolation_copy(interp);
+      struct yac_interpolation * interp_copy = yac_interpolation_copy(interp);
 
       if (is_source) {
         yac_set_coupling_field_put_op(

@@ -51,6 +51,7 @@
 #include <string.h>
 #include <math.h>
 
+#include "ppm/core.h"
 #include "utils_core.h"
 #include "interpolation.h"
 #include "interpolation_fixed.h"
@@ -63,9 +64,9 @@
 double const YAC_FRAC_MASK_NO_VALUE = 133713371337.0;
 double const YAC_FRAC_MASK_UNDEF = -133713371337.0;
 
-struct interpolation {
+struct yac_interpolation {
 
-  struct interpolation_type ** interps;
+  struct yac_interpolation_type ** interps;
   size_t interp_count;
 
   int is_source, is_target;
@@ -79,11 +80,11 @@ struct interpolation {
   double scale_summand;
 };
 
-struct interpolation * yac_interpolation_new(
+struct yac_interpolation * yac_interpolation_new(
   size_t collection_size, double frac_mask_fallback_value,
   double scale_factor, double scale_summand) {
 
-  struct interpolation * interp = xmalloc(1 * sizeof(*interp));
+  struct yac_interpolation * interp = xmalloc(1 * sizeof(*interp));
 
   interp->interps = NULL;
   interp->interp_count = 0;
@@ -112,7 +113,8 @@ struct interpolation * yac_interpolation_new(
 }
 
 static void yac_interpolation_add(
-  struct interpolation * interp, struct interpolation_type * interp_type) {
+  struct yac_interpolation * interp,
+  struct yac_interpolation_type * interp_type) {
 
   if (interp_type == NULL) return;
 
@@ -128,7 +130,8 @@ static void yac_interpolation_add(
 }
 
 void yac_interpolation_add_fixed(
-  struct interpolation * interp, double value, size_t count, size_t * pos) {
+  struct yac_interpolation * interp, double value, size_t count,
+  size_t * pos) {
 
   yac_interpolation_add(
     interp,
@@ -136,14 +139,15 @@ void yac_interpolation_add_fixed(
 }
 
 void yac_interpolation_add_direct(
-  struct interpolation * interp, Xt_redist redist) {
+  struct yac_interpolation * interp, Xt_redist redist) {
 
   yac_interpolation_add(
     interp, yac_interpolation_direct_new(interp->collection_size, redist));
 }
 
 void yac_interpolation_add_direct_mf(
-  struct interpolation * interp, Xt_redist * redists, size_t num_src_fields) {
+  struct yac_interpolation * interp, Xt_redist * redists,
+  size_t num_src_fields) {
 
   yac_interpolation_add(
     interp,
@@ -152,7 +156,7 @@ void yac_interpolation_add_direct_mf(
 }
 
 void yac_interpolation_add_sum_at_src(
-  struct interpolation * interp, Xt_redist * halo_redists,
+  struct yac_interpolation * interp, Xt_redist * halo_redists,
   size_t tgt_count, size_t * num_src_per_tgt,
   size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields, Xt_redist result_redist) {
@@ -166,7 +170,7 @@ void yac_interpolation_add_sum_at_src(
 }
 
 void yac_interpolation_add_sum_at_tgt(
-  struct interpolation * interp, Xt_redist * src_redists,
+  struct yac_interpolation * interp, Xt_redist * src_redists,
   size_t * tgt_pos, size_t tgt_count, size_t * num_src_per_tgt,
   size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields) {
@@ -180,7 +184,7 @@ void yac_interpolation_add_sum_at_tgt(
 }
 
 void yac_interpolation_add_weight_sum_mvp_at_src(
-  struct interpolation * interp, Xt_redist * halo_redists,
+  struct yac_interpolation * interp, Xt_redist * halo_redists,
   size_t tgt_count, size_t * num_src_per_tgt, double * weights,
   size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields, Xt_redist result_redist) {
@@ -194,7 +198,7 @@ void yac_interpolation_add_weight_sum_mvp_at_src(
 };
 
 void yac_interpolation_add_weight_sum_mvp_at_tgt(
-  struct interpolation * interp, Xt_redist * src_redists, size_t * tgt_pos,
+  struct yac_interpolation * interp, Xt_redist * src_redists, size_t * tgt_pos,
   size_t tgt_count, size_t * num_src_per_tgt, double * weights,
   size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields) {
@@ -207,9 +211,10 @@ void yac_interpolation_add_weight_sum_mvp_at_tgt(
       interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE));
 }
 
-struct interpolation * yac_interpolation_copy(struct interpolation * interp) {
+struct yac_interpolation * yac_interpolation_copy(
+  struct yac_interpolation * interp) {
 
-  struct interpolation * interp_copy =
+  struct yac_interpolation * interp_copy =
     yac_interpolation_new(
       interp->collection_size, interp->frac_mask_fallback_value,
       interp->scale_factor, interp->scale_summand);
@@ -237,7 +242,7 @@ struct interpolation * yac_interpolation_copy(struct interpolation * interp) {
 // tgt_field dimensions [collection_idx]
 //                      [local_idx]
 void yac_interpolation_execute_frac(
-  struct interpolation * interp, double *** src_fields,
+  struct yac_interpolation * interp, double *** src_fields,
   double *** src_frac_masks, double ** tgt_field) {
 
   YAC_ASSERT(
@@ -260,7 +265,8 @@ void yac_interpolation_execute_frac(
 // tgt_field dimensions [collection_idx]
 //                      [local_idx]
 void yac_interpolation_execute(
-  struct interpolation * interp, double *** src_fields, double ** tgt_field) {
+  struct yac_interpolation * interp, double *** src_fields,
+  double ** tgt_field) {
 
   YAC_ASSERT(
     interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE,
@@ -278,7 +284,7 @@ void yac_interpolation_execute(
 //                           [field index]
 //                           [local_idx]
 void yac_interpolation_execute_put_frac(
-  struct interpolation * interp, double *** src_fields,
+  struct yac_interpolation * interp, double *** src_fields,
   double *** src_frac_masks) {
 
   YAC_ASSERT(
@@ -301,7 +307,7 @@ void yac_interpolation_execute_put_frac(
 //                       [field index]
 //                       [local_idx]
 void yac_interpolation_execute_put(
-  struct interpolation * interp, double *** src_fields) {
+  struct yac_interpolation * interp, double *** src_fields) {
 
   YAC_ASSERT(
     interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE,
@@ -315,7 +321,7 @@ void yac_interpolation_execute_put(
 // tgt_field dimensions [collection_idx]
 //                      [local_idx]
 void yac_interpolation_execute_get(
-  struct interpolation * interp, double ** tgt_field) {
+  struct yac_interpolation * interp, double ** tgt_field) {
 
   if (!interp->is_target) return;
 
@@ -325,7 +331,7 @@ void yac_interpolation_execute_get(
       interp->scale_factor, interp->scale_summand);
 }
 
-int yac_interpolation_execute_test(struct interpolation * interp) {
+int yac_interpolation_execute_test(struct yac_interpolation * interp) {
 
   int test = 0;
 
@@ -337,17 +343,17 @@ int yac_interpolation_execute_test(struct interpolation * interp) {
   return test;
 }
 
-void yac_interpolation_inc_ref_count(struct interpolation * interpolation) {
+void yac_interpolation_inc_ref_count(struct yac_interpolation * interpolation) {
 
   interpolation->ref_count++;
 }
 
-int yac_interpolation_with_frac_mask(struct interpolation * interpolation) {
+int yac_interpolation_with_frac_mask(struct yac_interpolation * interpolation) {
 
   return interpolation->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
 }
 
-void yac_interpolation_delete(struct interpolation * interp) {
+void yac_interpolation_delete(struct yac_interpolation * interp) {
 
   if (interp == NULL) return;
 

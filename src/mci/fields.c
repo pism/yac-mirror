@@ -76,7 +76,7 @@ struct coupling_field {
     struct {
       struct {
         struct event * event;
-        struct interpolation * interpolation;
+        struct yac_interpolation * interpolation;
         int time_accumulation_count;
         double *** send_field_acc;
         double *** send_frac_mask_acc;
@@ -86,7 +86,7 @@ struct coupling_field {
     } put;
     struct {
       struct event * event;
-      struct interpolation * interpolation;
+      struct yac_interpolation * interpolation;
       int * mask;
     } get;
   } exchange_data;
@@ -442,7 +442,7 @@ struct event * yac_get_coupling_field_put_op_event(
   return field->exchange_data.put.puts[put_idx].event;
 }
 
-struct interpolation * yac_get_coupling_field_put_op_interpolation(
+struct yac_interpolation * yac_get_coupling_field_put_op_interpolation(
   struct coupling_field * field, unsigned put_idx) {
 
   YAC_ASSERT(
@@ -496,7 +496,7 @@ struct event * yac_get_coupling_field_get_op_event(
   return field->exchange_data.get.event;
 }
 
-struct interpolation *
+struct yac_interpolation *
 yac_get_coupling_field_get_op_interpolation(struct coupling_field * field) {
 
   YAC_ASSERT(
@@ -507,7 +507,7 @@ yac_get_coupling_field_get_op_interpolation(struct coupling_field * field) {
 
 void yac_set_coupling_field_put_op(
   struct coupling_field * field, struct event * event,
-  struct interpolation * interpolation) {
+  struct yac_interpolation * interpolation) {
 
   YAC_ASSERT_F(
     field->exchange_type != TARGET,
@@ -537,7 +537,7 @@ void yac_set_coupling_field_put_op(
 
 void yac_set_coupling_field_get_op(
   struct coupling_field * field, struct event * event,
-  struct interpolation * interpolation) {
+  struct yac_interpolation * interpolation) {
 
   YAC_ASSERT_F(
     field->exchange_type == NOTHING,
@@ -584,7 +584,7 @@ void yac_coupling_field_delete(struct coupling_field * cpl_field) {
          ++put_idx) {
 
       struct event * event = cpl_field->exchange_data.put.puts[put_idx].event;
-      struct interpolation * interpolation =
+      struct yac_interpolation * interpolation =
         cpl_field->exchange_data.put.puts[put_idx].interpolation;
       double ***send_field_acc =
         cpl_field->exchange_data.put.puts[put_idx].send_field_acc;

@@ -48,7 +48,7 @@
 
 #include "interpolation.h"
 
-struct interpolation_type * yac_interpolation_sum_mvp_at_src_new(
+struct yac_interpolation_type * yac_interpolation_sum_mvp_at_src_new(
   size_t collection_size, Xt_redist * halo_redists,
   size_t tgt_count, size_t * num_src_per_tgt, double * weights,
   size_t * src_field_idx, size_t * src_idx,

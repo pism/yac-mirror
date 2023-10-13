@@ -46,8 +46,6 @@
 #ifndef INTERPOLATION_H
 #define INTERPOLATION_H
 
-#include "ppm/core.h"
-
 /** \example test_interpolation_parallel1.c
  * A test for internal interpolation routines.
  */
@@ -72,63 +70,66 @@
  * A test for internal interpolation routines.
  */
 
+#include <yaxt.h>
+
 extern double const YAC_FRAC_MASK_NO_VALUE;
 extern double const YAC_FRAC_MASK_UNDEF;
 
-struct interpolation_type;
-struct interpolation_type_vtable {
-  int (*is_source)(struct interpolation_type * interp);
-  int (*is_target)(struct interpolation_type * interp);
-  void (*execute)(struct interpolation_type * interp,
+struct yac_interpolation_type;
+struct yac_interpolation_type_vtable {
+  int (*is_source)(struct yac_interpolation_type * interp);
+  int (*is_target)(struct yac_interpolation_type * interp);
+  void (*execute)(struct yac_interpolation_type * interp,
                   double *** src_fields, double *** src_frac_masks,
                   double ** tgt_field, double frac_mask_fallback_value,
                   double scale_factor, double scale_summand);
-  void (*execute_put)(struct interpolation_type * interp,
+  void (*execute_put)(struct yac_interpolation_type * interp,
                       double *** src_fields, double *** src_frac_masks,
                       int is_target, double frac_mask_fallback_value,
                       double scale_factor, double scale_summand);
-  void (*execute_get)(struct interpolation_type * interp, double ** tgt_field,
-                      double frac_mask_fallback_value, double scale_factor,
-                      double scale_summand);
-  int (*execute_test)(struct interpolation_type * interp);
-  struct interpolation_type * (*copy)(struct interpolation_type * interp);
-  void (*delete)(struct interpolation_type * interp);
+  void (*execute_get)(struct yac_interpolation_type * interp,
+                      double ** tgt_field, double frac_mask_fallback_value,
+                      double scale_factor, double scale_summand);
+  int (*execute_test)(struct yac_interpolation_type * interp);
+  struct yac_interpolation_type * (*copy)(
+    struct yac_interpolation_type * interp);
+  void (*delete)(struct yac_interpolation_type * interp);
 };
-struct interpolation_type {
-  struct interpolation_type_vtable const * const vtable;
+struct yac_interpolation_type {
+  struct yac_interpolation_type_vtable const * const vtable;
 };
 
-struct interpolation;
+struct yac_interpolation;
 
-struct interpolation * yac_interpolation_new(
+struct yac_interpolation * yac_interpolation_new(
   size_t collection_size, double frac_mask_fallback_value,
   double scale_factor, double scale_summand);
 
-void yac_interpolation_inc_ref_count(struct interpolation * interpolation);
+void yac_interpolation_inc_ref_count(struct yac_interpolation * interpolation);
 
-int yac_interpolation_with_frac_mask(struct interpolation * interpolation);
+int yac_interpolation_with_frac_mask(struct yac_interpolation * interpolation);
 
 void yac_interpolation_add_fixed(
-  struct interpolation * interp, double value, size_t count, size_t * pos);
+  struct yac_interpolation * interp, double value, size_t count, size_t * pos);
 
 void yac_interpolation_add_direct(
-  struct interpolation * interp, Xt_redist redist);
+  struct yac_interpolation * interp, Xt_redist redist);
 
 void yac_interpolation_add_direct_mf(
-  struct interpolation * interp, Xt_redist * redists, size_t num_src_fields);
+  struct yac_interpolation * interp, Xt_redist * redists, size_t num_src_fields);
 
 /*
  * The target points consist of the sum of a number of source points. The sum
  * can be computed on the source or target processes.
  */
 void yac_interpolation_add_sum_at_src(
-  struct interpolation * interp, Xt_redist * halo_redists,
+  struct yac_interpolation * interp, Xt_redist * halo_redists,
   size_t tgt_count, size_t * num_src_per_tgt,
   size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields, Xt_redist result_redist);
 
 void yac_interpolation_add_sum_at_tgt(
-  struct interpolation * interp, Xt_redist * src_redists,
+  struct yac_interpolation * interp, Xt_redist * src_redists,
   size_t * tgt_pos, size_t tgt_count, size_t * num_src_per_tgt,
   size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields);
@@ -139,18 +140,19 @@ void yac_interpolation_add_sum_at_tgt(
  * Product can be computed on the source or target processes.
  */
 void yac_interpolation_add_weight_sum_mvp_at_src(
-  struct interpolation * interp, Xt_redist * halo_redists,
+  struct yac_interpolation * interp, Xt_redist * halo_redists,
   size_t tgt_count, size_t * num_src_per_tgt, double * weights,
   size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields, Xt_redist result_redist);
 
 void yac_interpolation_add_weight_sum_mvp_at_tgt(
-  struct interpolation * interp, Xt_redist * src_redists,
-  size_t * tgt_pos, size_t tgt_count, size_t * num_src_per_tgt, double * weights,
-  size_t * src_field_idx, size_t * src_idx,
+  struct yac_interpolation * interp, Xt_redist * src_redists,
+  size_t * tgt_pos, size_t tgt_count, size_t * num_src_per_tgt,
+  double * weights, size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields);
 
-struct interpolation * yac_interpolation_copy(struct interpolation * interp);
+struct yac_interpolation * yac_interpolation_copy(
+  struct yac_interpolation * interp);
 
 // src_fields dimensions [collection_idx]
 //                       [field index]
@@ -158,27 +160,28 @@ struct interpolation * yac_interpolation_copy(struct interpolation * interp);
 // tgt_field dimensions [collection_idx]
 //                      [local_idx]
 void yac_interpolation_execute(
-  struct interpolation * interp, double *** src_fields, double ** tgt_field);
+  struct yac_interpolation * interp, double *** src_fields,
+  double ** tgt_field);
 void yac_interpolation_execute_frac(
-  struct interpolation * interp, double *** src_fields,
+  struct yac_interpolation * interp, double *** src_fields,
   double *** src_frac_masks, double ** tgt_field);
 
 // src_fields dimensions [collection_idx]
 //                       [field index]
 //                       [local_idx]
 void yac_interpolation_execute_put(
-  struct interpolation * interp, double *** src_fields);
+  struct yac_interpolation * interp, double *** src_fields);
 void yac_interpolation_execute_put_frac(
-  struct interpolation * interp, double *** src_fields,
+  struct yac_interpolation * interp, double *** src_fields,
   double *** src_frac_masks);
 
 // tgt_field dimensions [collection_idx]
 //                      [local_idx]
 void yac_interpolation_execute_get(
-  struct interpolation * interp, double ** tgt_field);
+  struct yac_interpolation * interp, double ** tgt_field);
 
-int yac_interpolation_execute_test(struct interpolation * interp);
+int yac_interpolation_execute_test(struct yac_interpolation * interp);
 
-void yac_interpolation_delete(struct interpolation * interp);
+void yac_interpolation_delete(struct yac_interpolation * interp);
 
 #endif // INTERPOLATION_H

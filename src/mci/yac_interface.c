@@ -1779,7 +1779,7 @@ void yac_cget_ ( int const field_id,
 
 /* ---------------------------------------------------------------------- */
 
-static struct interpolation * yac_cget_pre_processing(
+static struct yac_interpolation * yac_cget_pre_processing(
   int const field_id, int collection_size, int *info, int *ierr) {
 
   *info = (int)NONE;
@@ -1839,7 +1839,7 @@ void yac_cget ( int const field_id,
 
   yac_ccheck_field_dimensions(field_id, collection_size, 1, NULL);
 
-  struct interpolation * interpolation =
+  struct yac_interpolation * interpolation =
     yac_cget_pre_processing(field_id, collection_size, info, ierr);
 
   if ((*ierr == 0) && (interpolation != NULL))
@@ -2083,7 +2083,7 @@ void * yac_get_field_get_mask_c2f(int field_id) {
 
 /* ---------------------------------------------------------------------- */
 
-static struct interpolation * yac_cput_pre_processing(
+static struct yac_interpolation * yac_cput_pre_processing(
   struct coupling_field * cpl_field, unsigned put_idx,
   int const collection_size, double *** send_field,
   double **** send_field_acc_, double *** send_frac_mask,
@@ -2403,7 +2403,7 @@ void yac_cput_frac ( int const field_id,
     int curr_ierr;
     double *** send_field_acc;
     double *** send_frac_mask_acc;
-    struct interpolation * interpolation =
+    struct yac_interpolation * interpolation =
       yac_cput_pre_processing(
         cpl_field, put_idx, collection_size,
         send_field, &send_field_acc,
@@ -2656,7 +2656,7 @@ void yac_cexchange_frac ( int const send_field_id,
   int send_ierr;
   double *** send_field_acc;
   double *** send_frac_mask_acc;
-  struct interpolation * put_interpolation =
+  struct yac_interpolation * put_interpolation =
     yac_cput_pre_processing(
       send_cpl_field, 0, collection_size, send_field,
       &send_field_acc, send_frac_mask, &send_frac_mask_acc,
@@ -2680,7 +2680,7 @@ void yac_cexchange_frac ( int const send_field_id,
      check the get
      ------------------------------------------------------------------ */
 
-  struct interpolation * get_interpolation =
+  struct yac_interpolation * get_interpolation =
     yac_cget_pre_processing(recv_field_id, collection_size, recv_info, ierr);
 
   /* ------------------------------------------------------------------

@@ -58,11 +58,11 @@
    scaling_summand[scaling_summand_idx])
 
 static int check_interpolation(
-  struct interpolation * interp,
+  struct yac_interpolation * interp,
   double * src_data_raw, size_t num_src_fields, size_t src_field_size,
   double * ref_tgt_data_raw, size_t tgt_field_size, size_t collection_size);
 static int check_interpolation_frac(
-  struct interpolation * interp,
+  struct yac_interpolation * interp,
   double * src_data_raw, double * src_frac_mask_raw,
   size_t num_src_fields, size_t src_field_size,
   double * ref_tgt_data_raw, size_t tgt_field_size, size_t collection_size);
@@ -107,7 +107,7 @@ int main(int argc, char *argv[]) {
            scaling_summand_idx < NUM_SCALING_SUMMAND; ++scaling_summand_idx) {
 
         enum {collection_size = 1};
-        struct interpolation * interp =
+        struct yac_interpolation * interp =
           yac_interpolation_new(
             collection_size, YAC_FRAC_MASK_NO_VALUE,
             scaling_factors[scaling_factor_idx],
@@ -163,7 +163,7 @@ int main(int argc, char *argv[]) {
            scaling_summand_idx < NUM_SCALING_SUMMAND; ++scaling_summand_idx) {
 
         enum {collection_size = 1};
-        struct interpolation * interp =
+        struct yac_interpolation * interp =
           yac_interpolation_new(
             collection_size, YAC_FRAC_MASK_NO_VALUE,
             scaling_factors[scaling_factor_idx],
@@ -227,7 +227,7 @@ int main(int argc, char *argv[]) {
            scaling_summand_idx < NUM_SCALING_SUMMAND; ++scaling_summand_idx) {
 
         enum {collection_size = 1};
-        struct interpolation * interp =
+        struct yac_interpolation * interp =
           yac_interpolation_new(
             collection_size, FRAC_MASK_VALUE,
             scaling_factors[scaling_factor_idx],
@@ -310,7 +310,7 @@ int main(int argc, char *argv[]) {
            scaling_summand_idx < NUM_SCALING_SUMMAND; ++scaling_summand_idx) {
 
         enum {collection_size = 1};
-        struct interpolation * interp =
+        struct yac_interpolation * interp =
           yac_interpolation_new(
             collection_size, YAC_FRAC_MASK_NO_VALUE,
             scaling_factors[scaling_factor_idx],
@@ -392,7 +392,7 @@ int main(int argc, char *argv[]) {
            scaling_summand_idx < NUM_SCALING_SUMMAND; ++scaling_summand_idx) {
 
         enum {collection_size = 1};
-        struct interpolation * interp =
+        struct yac_interpolation * interp =
           yac_interpolation_new(
             collection_size, FRAC_MASK_VALUE,
             scaling_factors[scaling_factor_idx],
@@ -551,7 +551,7 @@ int main(int argc, char *argv[]) {
         for (int with_weights = 0; with_weights < 2; ++with_weights) {
 
           enum {collection_size = 1};
-          struct interpolation * interp =
+          struct yac_interpolation * interp =
             yac_interpolation_new(
               collection_size, YAC_FRAC_MASK_NO_VALUE,
               scaling_factors[scaling_factor_idx],
@@ -726,7 +726,7 @@ int main(int argc, char *argv[]) {
         for (int with_weights = 0; with_weights < 2; ++with_weights) {
 
           enum {collection_size = 1};
-          struct interpolation * interp =
+          struct yac_interpolation * interp =
             yac_interpolation_new(
               collection_size, FRAC_MASK_VALUE,
               scaling_factors[scaling_factor_idx],
@@ -897,7 +897,7 @@ int main(int argc, char *argv[]) {
         for (int with_weights = 0; with_weights < 2; ++with_weights) {
 
           enum {collection_size = 1};
-          struct interpolation * interp =
+          struct yac_interpolation * interp =
             yac_interpolation_new(
               collection_size, YAC_FRAC_MASK_NO_VALUE,
               scaling_factors[scaling_factor_idx],
@@ -1054,7 +1054,7 @@ int main(int argc, char *argv[]) {
         for (int with_weights = 0; with_weights < 2; ++with_weights) {
 
           enum {collection_size = 1};
-          struct interpolation * interp =
+          struct yac_interpolation * interp =
             yac_interpolation_new(
               collection_size, FRAC_MASK_VALUE,
               scaling_factors[scaling_factor_idx],
@@ -1156,7 +1156,7 @@ static int check_tgt_data(
 }
 
 static int check_interpolation_execute(
-  struct interpolation * interp, double *** src_data, double ** tgt_data,
+  struct yac_interpolation * interp, double *** src_data, double ** tgt_data,
   double * ref_tgt_data_raw, size_t tgt_field_size, size_t collection_size) {
 
   int diff_count = 0;
@@ -1193,9 +1193,9 @@ static int check_interpolation_execute(
 }
 
 static int check_interpolation_execute_frac(
-  struct interpolation * interp, double *** src_data, double *** src_frac_mask,
-  double ** tgt_data, double * ref_tgt_data_raw, size_t tgt_field_size,
-  size_t collection_size) {
+  struct yac_interpolation * interp, double *** src_data,
+  double *** src_frac_mask, double ** tgt_data, double * ref_tgt_data_raw,
+  size_t tgt_field_size, size_t collection_size) {
 
   int diff_count = 0;
 
@@ -1230,7 +1230,7 @@ static int check_interpolation_execute_frac(
 }
 
 static int check_interpolation(
-  struct interpolation * interp,
+  struct yac_interpolation * interp,
   double * src_data_raw, size_t num_src_fields, size_t src_field_size,
   double * ref_tgt_data_raw, size_t tgt_field_size, size_t collection_size) {
 
@@ -1267,7 +1267,7 @@ static int check_interpolation(
       interp, src_data, tgt_data, ref_tgt_data_raw,
       tgt_field_size, collection_size);
 
-  struct interpolation * interp_copy = yac_interpolation_copy(interp);
+  struct yac_interpolation * interp_copy = yac_interpolation_copy(interp);
   diff_count +=
     check_interpolation_execute(
       interp, src_data, tgt_data, ref_tgt_data_raw,
@@ -1288,7 +1288,7 @@ static int check_interpolation(
 }
 
 static int check_interpolation_frac(
-  struct interpolation * interp,
+  struct yac_interpolation * interp,
   double * src_data_raw, double * src_frac_mask_raw,
   size_t num_src_fields, size_t src_field_size,
   double * ref_tgt_data_raw, size_t tgt_field_size, size_t collection_size) {
@@ -1348,7 +1348,7 @@ static int check_interpolation_frac(
       interp, src_data, src_frac_data, tgt_data, ref_tgt_data_raw,
       tgt_field_size, collection_size);
 
-  struct interpolation * interp_copy = yac_interpolation_copy(interp);
+  struct yac_interpolation * interp_copy = yac_interpolation_copy(interp);
   diff_count +=
     check_interpolation_execute_frac(
       interp, src_data, src_frac_data, tgt_data, ref_tgt_data_raw,

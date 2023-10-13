@@ -50,29 +50,29 @@
 #include "interpolation_utils.h"
 
 static int yac_interpolation_fixed_is_source(
-  struct interpolation_type * interp);
+  struct yac_interpolation_type * interp);
 static int yac_interpolation_fixed_is_target(
-  struct interpolation_type * interp);
+  struct yac_interpolation_type * interp);
 static void yac_interpolation_fixed_execute(
-  struct interpolation_type * interp,
+  struct yac_interpolation_type * interp,
   double *** src_fields, double *** src_frac_masks, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand);
 static void yac_interpolation_fixed_execute_put(
-  struct interpolation_type * interp,
+  struct yac_interpolation_type * interp,
   double *** src_fields, double *** src_frac_masks,
   int is_target, double frac_mask_fallback_value,
   double scale_factor, double scale_summand);
 static void yac_interpolation_fixed_execute_get(
-  struct interpolation_type * interp, double ** tgt_field,
+  struct yac_interpolation_type * interp, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand);
 static int yac_interpolation_fixed_execute_test(
-  struct interpolation_type * interp);
-static struct interpolation_type * yac_interpolation_fixed_copy(
-  struct interpolation_type * interp);
+  struct yac_interpolation_type * interp);
+static struct yac_interpolation_type * yac_interpolation_fixed_copy(
+  struct yac_interpolation_type * interp);
 static void yac_interpolation_fixed_delete(
-  struct interpolation_type * interp);
+  struct yac_interpolation_type * interp);
 
-static struct interpolation_type_vtable const interpolation_fixed_vtable = {
+static struct yac_interpolation_type_vtable const interpolation_fixed_vtable = {
   .is_source        = yac_interpolation_fixed_is_source,
   .is_target        = yac_interpolation_fixed_is_target,
   .execute          = yac_interpolation_fixed_execute,
@@ -83,9 +83,9 @@ static struct interpolation_type_vtable const interpolation_fixed_vtable = {
   .delete           = yac_interpolation_fixed_delete,
 };
 
-struct interpolation_fixed {
+struct yac_interpolation_fixed {
 
-  struct interpolation_type_vtable const * vtable;
+  struct yac_interpolation_type_vtable const * vtable;
 
   size_t collection_size;
 
@@ -96,10 +96,10 @@ struct interpolation_fixed {
   int ref_count;
 };
 
-struct interpolation_type * yac_interpolation_fixed_new(
+struct yac_interpolation_type * yac_interpolation_fixed_new(
   size_t collection_size, double value, size_t count, size_t const * pos) {
 
-  struct interpolation_fixed * fixed = xmalloc(1 * sizeof(*fixed));
+  struct yac_interpolation_fixed * fixed = xmalloc(1 * sizeof(*fixed));
 
   fixed->vtable = &interpolation_fixed_vtable;
   fixed->collection_size = collection_size;
@@ -108,25 +108,26 @@ struct interpolation_type * yac_interpolation_fixed_new(
   fixed->pos = COPY_DATA(pos, count);
   fixed->ref_count = 1;
 
-  return (struct interpolation_type *)fixed;
+  return (struct yac_interpolation_type *)fixed;
 }
 
 static int yac_interpolation_fixed_is_source(
-  struct interpolation_type * interp) {
+  struct yac_interpolation_type * interp) {
 
   return 0;
 }
 
 static int yac_interpolation_fixed_is_target(
-  struct interpolation_type * interp) {
+  struct yac_interpolation_type * interp) {
 
-  return ((struct interpolation_fixed*)interp)->count > 0;
+  return ((struct yac_interpolation_fixed*)interp)->count > 0;
 }
 
 static void yac_interpolation_fixed_execute_get_(
-  struct interpolation_type * interp, double ** tgt_field) {
+  struct yac_interpolation_type * interp, double ** tgt_field) {
 
-  struct interpolation_fixed * fixed = (struct interpolation_fixed*)interp;
+  struct yac_interpolation_fixed * fixed =
+    (struct yac_interpolation_fixed*)interp;
 
   double const value           = fixed->value;
   size_t * restrict pos    = fixed->pos;
@@ -139,7 +140,7 @@ static void yac_interpolation_fixed_execute_get_(
 }
 
 static void yac_interpolation_fixed_execute_get(
-  struct interpolation_type * interp, double ** tgt_field,
+  struct yac_interpolation_type * interp, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand) {
 
   UNUSED(frac_mask_fallback_value);
@@ -150,7 +151,7 @@ static void yac_interpolation_fixed_execute_get(
 }
 
 static void yac_interpolation_fixed_execute(
-  struct interpolation_type * interp,
+  struct yac_interpolation_type * interp,
   double *** src_fields, double *** src_frac_masks, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand) {
 
@@ -164,7 +165,7 @@ static void yac_interpolation_fixed_execute(
 }
 
 static void yac_interpolation_fixed_execute_put(
-  struct interpolation_type * interp,
+  struct yac_interpolation_type * interp,
   double *** src_fields, double *** src_frac_masks,
   int is_target, double frac_mask_fallback_value,
   double scale_factor, double scale_summand) {
@@ -180,16 +181,17 @@ static void yac_interpolation_fixed_execute_put(
 }
 
 static int yac_interpolation_fixed_execute_test(
-  struct interpolation_type * interp) {
+  struct yac_interpolation_type * interp) {
 
   UNUSED(interp);
   return 1;
 }
 
-static struct interpolation_type * yac_interpolation_fixed_copy(
-  struct interpolation_type * interp) {
+static struct yac_interpolation_type * yac_interpolation_fixed_copy(
+  struct yac_interpolation_type * interp) {
 
-  struct interpolation_fixed * fixed = (struct interpolation_fixed*)interp;
+  struct yac_interpolation_fixed * fixed =
+    (struct yac_interpolation_fixed*)interp;
 
   fixed->ref_count++;
 
@@ -197,11 +199,12 @@ static struct interpolation_type * yac_interpolation_fixed_copy(
 }
 
 static void yac_interpolation_fixed_delete(
-  struct interpolation_type * interp) {
+  struct yac_interpolation_type * interp) {
 
   if (interp == NULL) return;
 
-  struct interpolation_fixed * fixed = (struct interpolation_fixed*)interp;
+  struct yac_interpolation_fixed * fixed =
+    (struct yac_interpolation_fixed*)interp;
 
   if(--(fixed->ref_count)) return;
 

@@ -66,7 +66,7 @@ enum yac_field_exchange_type {
 // forward declaration
 
 struct coupling_field;
-struct interpolation;
+struct yac_interpolation;
 
 // generation of a field
 
@@ -210,7 +210,7 @@ struct event * yac_get_coupling_field_put_op_event(
  *          undefined results
  * @see get_coupling_field_num_puts
  */
-struct interpolation *
+struct yac_interpolation *
 yac_get_coupling_field_put_op_interpolation(struct coupling_field * field,
                                             unsigned put_idx);
 
@@ -340,7 +340,7 @@ struct event * yac_get_coupling_field_get_op_event(
  *          has a different exchange type than TARGET yields
  *          undefined results
  */
-struct interpolation *
+struct yac_interpolation *
 yac_get_coupling_field_get_op_interpolation(struct coupling_field * field);
 
 /**
@@ -353,7 +353,7 @@ yac_get_coupling_field_get_op_interpolation(struct coupling_field * field);
  */
 void yac_set_coupling_field_put_op(
   struct coupling_field * field, struct event * event,
-  struct interpolation * interpolation);
+  struct yac_interpolation * interpolation);
 
 /**
  * set the get operation for the coupling field
@@ -365,7 +365,7 @@ void yac_set_coupling_field_put_op(
  */
 void yac_set_coupling_field_get_op(
   struct coupling_field * field, struct event * event,
-  struct interpolation * interpolation);
+  struct yac_interpolation * interpolation);
 
 
 /**

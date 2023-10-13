@@ -717,7 +717,7 @@ static MPI_Datatype get_fixed_stencil_mpi_datatype(MPI_Comm comm) {
 static void yac_interp_weights_redist_fixed(
   MPI_Comm comm, uint64_t count,
   struct interp_weight_stencil * fixed_stencils,
-  struct interpolation * interp) {
+  struct yac_interpolation * interp) {
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -1086,7 +1086,7 @@ static int compare_stencils_direct(const void * a, const void * b) {
 static void yac_interp_weights_redist_direct(
   MPI_Comm comm, uint64_t count,
   struct interp_weight_stencil * direct_stencils,
-  struct interpolation * interp) {
+  struct yac_interpolation * interp) {
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -1235,7 +1235,7 @@ static int compare_stencils_direct_mf(const void * a, const void * b) {
 static void yac_interp_weights_redist_direct_mf(
   MPI_Comm comm, uint64_t count,
   struct interp_weight_stencil * direct_mf_stencils,
-  struct interpolation * interp) {
+  struct yac_interpolation * interp) {
 
   // determine the number of source fields
   uint64_t num_src_fields = 0;
@@ -3448,7 +3448,8 @@ static Xt_redist generate_redist_put_double(
 static void yac_interp_weights_redist_w_sum_mf(
   MPI_Comm comm, enum yac_location tgt_location,
   struct interp_weight_stencils_wsum_mf * wsum_mf_stencils_data,
-  struct interpolation * interp, enum interp_weights_reorder_type reorder,
+  struct yac_interpolation * interp,
+  enum interp_weights_reorder_type reorder,
   enum yac_interp_weight_stencil_type stencil_type) {
 
   int comm_rank;
@@ -3674,7 +3675,7 @@ static int compare_stencils(const void * a, const void * b) {
          (int)(((struct interp_weight_stencil *)b)->type);
 }
 
-struct interpolation * yac_interp_weights_get_interpolation(
+struct yac_interpolation * yac_interp_weights_get_interpolation(
   struct interp_weights * weights, enum interp_weights_reorder_type reorder,
   size_t collection_size, double frac_mask_fallback_value,
   double scaling_factor, double scaling_summand) {
@@ -3718,7 +3719,7 @@ struct interpolation * yac_interp_weights_get_interpolation(
       "mismatching collection sizes")
   }
 
-  struct interpolation * interp =
+  struct yac_interpolation * interp =
     yac_interpolation_new(
       collection_size, frac_mask_fallback_value,
       scaling_factor, scaling_summand);

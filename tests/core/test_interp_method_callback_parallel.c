@@ -200,7 +200,7 @@ int main(void) {
 
         for (size_t reorder_idx = 0; reorder_idx < 2; ++reorder_idx) {
 
-          struct interpolation * interpolation =
+          struct yac_interpolation * interpolation =
             yac_interp_weights_get_interpolation(
               weights, reorder_type[reorder_idx], collection_size,
               YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
@@ -354,7 +354,7 @@ int main(void) {
     struct interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
-    struct interpolation * interpolation =
+    struct yac_interpolation * interpolation =
       yac_interp_weights_get_interpolation(
         weights, MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 

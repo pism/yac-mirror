@@ -526,7 +526,7 @@ DEF_INTERP_METHOD(user_callback,
      sizeof(interp_method_parameters_ ## NAME ) / \
      sizeof(interp_method_parameters_ ## NAME [0])}
 
-struct interpolation_method {
+struct yac_interpolation_method {
   char const * name;
   enum yac_interpolation_list type;
   void(*add_interpolation)(
@@ -877,7 +877,7 @@ static void yaml_parse_interp_method_parameter(
 
 static void yaml_parse_interp_method_parameters(
   interp_method_parameter_value * parameter_values,
-  struct interpolation_method const * interp_method,
+  struct yac_interpolation_method const * interp_method,
   fy_node_t parameter_node, char const * yaml_filename) {
   char const * routine_name = "yaml_parse_interp_method_parameters";
 
@@ -917,7 +917,7 @@ static void yaml_parse_interp_method(
     &interpolation_type_str, &parameter_node,
     interp_method_node, yaml_filename);
 
-  struct interpolation_method const * interp_method = NULL;
+  struct yac_interpolation_method const * interp_method = NULL;
 
   for (int i = 0; (i < num_interpolation_methods) && (!interp_method); ++i)
     if (!strcmp(interpolation_type_str, interpolation_methods[i].name))
@@ -1661,7 +1661,7 @@ static fy_node_t yac_yaml_create_interpolation_node(
   enum yac_interpolation_list interp_type =
     yac_interp_stack_config_entry_get_type(interp_stack_entry);
 
-  struct interpolation_method const * interp_method = NULL;
+  struct yac_interpolation_method const * interp_method = NULL;
   for (size_t i = 0;
        (i < num_interpolation_methods) && !interp_method; ++i)
     if (interpolation_methods[i].type == interp_type)

@@ -214,7 +214,7 @@ void yac_interp_weights_write_to_file(
  *         not a fixed value will by scaled by the following formula:\n
  *         y = scaling_factor * x + scaling_summand
  */
-struct interpolation * yac_interp_weights_get_interpolation(
+struct yac_interpolation * yac_interp_weights_get_interpolation(
   struct interp_weights * weights, enum interp_weights_reorder_type reorder,
   size_t collection_size, double frac_mask_fallback_value,
   double scaling_factor, double scaling_summand);

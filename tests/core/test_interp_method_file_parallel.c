@@ -222,7 +222,7 @@ static void source_main(MPI_Comm global_comm,
       for (size_t collection_size = 1; collection_size < 4;
            collection_size += 2) {
 
-        struct interpolation * interpolation =
+        struct yac_interpolation * interpolation =
           yac_interp_weights_get_interpolation(
             weights, reorder_type[i], collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -390,7 +390,7 @@ static void source_main(MPI_Comm global_comm,
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
 
-      struct interpolation * interpolation =
+      struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type[i], 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -577,7 +577,7 @@ static void source_main(MPI_Comm global_comm,
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
 
-      struct interpolation * interpolation =
+      struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type[i], 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -722,7 +722,7 @@ static void source_main(MPI_Comm global_comm,
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
 
-      struct interpolation * interpolation =
+      struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type[i], 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -865,7 +865,7 @@ static void source_main(MPI_Comm global_comm,
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
 
-      struct interpolation * interpolation =
+      struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type[i], 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -1007,7 +1007,7 @@ static void source_main(MPI_Comm global_comm,
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
 
-      struct interpolation * interpolation =
+      struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type[i], 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -1206,7 +1206,7 @@ static void source_main(MPI_Comm global_comm,
           for (size_t collection_size = 1; collection_size <= 16;
                collection_size *= 2) {
 
-            struct interpolation * interpolation =
+            struct yac_interpolation * interpolation =
               yac_interp_weights_get_interpolation(
                 (from_file)?weights_from_file:weights,
                 reorder_type[i], collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
@@ -1419,7 +1419,7 @@ static void source_main(MPI_Comm global_comm,
         for (size_t collection_size = 1; collection_size <= 16;
              collection_size *= 2) {
 
-          struct interpolation * interpolation =
+          struct yac_interpolation * interpolation =
             yac_interp_weights_get_interpolation(
               (from_file)?weights_from_file:weights,
               reorder_type[i], collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
@@ -1585,7 +1585,7 @@ static void target_main(MPI_Comm global_comm,
       for (size_t collection_size = 1; collection_size < 4;
            collection_size += 2) {
 
-        struct interpolation * interpolation =
+        struct yac_interpolation * interpolation =
           yac_interp_weights_get_interpolation(
             weights, reorder_type[i], collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -1716,7 +1716,7 @@ static void target_main(MPI_Comm global_comm,
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
 
-      struct interpolation * interpolation =
+      struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type[i], 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -1847,7 +1847,7 @@ static void target_main(MPI_Comm global_comm,
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
 
-      struct interpolation * interpolation =
+      struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type[i], 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -1977,7 +1977,7 @@ static void target_main(MPI_Comm global_comm,
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
 
-      struct interpolation * interpolation =
+      struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type[i], 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -2094,7 +2094,7 @@ static void target_main(MPI_Comm global_comm,
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
 
-      struct interpolation * interpolation =
+      struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type[i], 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -2212,7 +2212,7 @@ static void target_main(MPI_Comm global_comm,
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
 
-      struct interpolation * interpolation =
+      struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type[i], 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -2349,7 +2349,7 @@ static void target_main(MPI_Comm global_comm,
           for (size_t collection_size = 1; collection_size <= 16;
                collection_size *= 2) {
 
-            struct interpolation * interpolation =
+            struct yac_interpolation * interpolation =
               yac_interp_weights_get_interpolation(
                 (from_file)?weights_from_file:weights,
                 reorder_type[i], collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
@@ -2523,7 +2523,7 @@ static void target_main(MPI_Comm global_comm,
         for (size_t collection_size = 1; collection_size <= 16;
              collection_size *= 2) {
 
-          struct interpolation * interpolation =
+          struct yac_interpolation * interpolation =
             yac_interp_weights_get_interpolation(
               (from_file)?weights_from_file:weights,
               reorder_type[i], collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);

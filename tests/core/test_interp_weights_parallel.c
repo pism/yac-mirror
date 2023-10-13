@@ -756,7 +756,7 @@ int main(int argc, char** argv) {
 
     for (size_t i = 1; i <= 16; i *= 2) {
 
-      struct interpolation * interpolation =
+      struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, MAPPING_ON_SRC, i, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -1082,7 +1082,7 @@ int main(int argc, char** argv) {
       }
     }
 
-    struct interpolation * interpolation =
+    struct yac_interpolation * interpolation =
       yac_interp_weights_get_interpolation(
         weights, MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -1352,7 +1352,7 @@ int main(int argc, char** argv) {
     }
     for (size_t i = 0; i < reorder_type_count; ++i) {
 
-      struct interpolation * interpolation =
+      struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_types[i], 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -1608,7 +1608,7 @@ int main(int argc, char** argv) {
 
     for (size_t i = 0; i < reorder_type_count; ++i) {
 
-      struct interpolation * interpolation =
+      struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_types[i], 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -1739,7 +1739,7 @@ int main(int argc, char** argv) {
       default: break;
     };
 
-    struct interpolation * interpolation =
+    struct yac_interpolation * interpolation =
       yac_interp_weights_get_interpolation(
         weights, MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -1881,7 +1881,7 @@ int main(int argc, char** argv) {
       default: break;
     };
 
-    struct interpolation * interpolation =
+    struct yac_interpolation * interpolation =
       yac_interp_weights_get_interpolation(
         weights, MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -1963,7 +1963,7 @@ int main(int argc, char** argv) {
 
     for (size_t i = 0; i < reorder_type_count; ++i) {
 
-      struct interpolation * interpolation =
+      struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_types[i], 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -2257,7 +2257,7 @@ static int check_fixed_results(
 
   int err_count = 0;
 
-  struct interpolation * interpolation =
+  struct yac_interpolation * interpolation =
     yac_interp_weights_get_interpolation(
       weights, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -2307,7 +2307,7 @@ static int check_direct_results(
 
   { // test without fractional mask
 
-    struct interpolation * interpolation =
+    struct yac_interpolation * interpolation =
       yac_interp_weights_get_interpolation(
         weights, reorder_type, collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
@@ -2360,7 +2360,7 @@ static int check_direct_results(
 
     double inf = strtod("Inf", NULL);;
 
-    struct interpolation * interpolation =
+    struct yac_interpolation * interpolation =
       yac_interp_weights_get_interpolation(
         weights, reorder_type, collection_size, inf, 1.0, 0.0);
 
@@ -2473,7 +2473,7 @@ static int check_results_ref(
          scale_summand_idx < sizeof(scale_summands) / sizeof(scale_summands[0]);
          ++scale_summand_idx) {
 
-      struct interpolation * interpolation =
+      struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE,
           scale_factors[scale_factor_idx], scale_summands[scale_summand_idx]);

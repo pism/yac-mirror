@@ -52,29 +52,29 @@
 #include "interpolation_exchange.h"
 
 static int yac_interpolation_sum_mvp_at_tgt_is_source(
-  struct interpolation_type * interp);
+  struct yac_interpolation_type * interp);
 static int yac_interpolation_sum_mvp_at_tgt_is_target(
-  struct interpolation_type * interp);
+  struct yac_interpolation_type * interp);
 static void yac_interpolation_sum_mvp_at_tgt_execute(
-  struct interpolation_type * interp,
+  struct yac_interpolation_type * interp,
   double *** src_fields, double *** src_frac_masks, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand);
 static void yac_interpolation_sum_mvp_at_tgt_execute_put(
-  struct interpolation_type * interp,
+  struct yac_interpolation_type * interp,
   double *** src_fields, double *** src_frac_masks,
   int is_target, double frac_mask_fallback_value,
   double scale_factor, double scale_summand);
 static void yac_interpolation_sum_mvp_at_tgt_execute_get(
-  struct interpolation_type * interp, double ** tgt_field,
+  struct yac_interpolation_type * interp, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand);
 static int yac_interpolation_sum_mvp_at_tgt_execute_test(
-  struct interpolation_type * interp);
-static struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_copy(
-  struct interpolation_type * interp);
+  struct yac_interpolation_type * interp);
+static struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_copy(
+  struct yac_interpolation_type * interp);
 static void yac_interpolation_sum_mvp_at_tgt_delete(
-  struct interpolation_type * interp);
+  struct yac_interpolation_type * interp);
 
-static struct interpolation_type_vtable const interpolation_sum_mvp_at_tgt_vtable = {
+static struct yac_interpolation_type_vtable const interpolation_sum_mvp_at_tgt_vtable = {
   .is_source        = yac_interpolation_sum_mvp_at_tgt_is_source,
   .is_target        = yac_interpolation_sum_mvp_at_tgt_is_target,
   .execute          = yac_interpolation_sum_mvp_at_tgt_execute,
@@ -85,9 +85,9 @@ static struct interpolation_type_vtable const interpolation_sum_mvp_at_tgt_vtabl
   .delete           = yac_interpolation_sum_mvp_at_tgt_delete,
 };
 
-struct interpolation_sum_mvp_at_tgt {
+struct yac_interpolation_sum_mvp_at_tgt {
 
-  struct interpolation_type_vtable const * vtable;
+  struct yac_interpolation_type_vtable const * vtable;
 
   size_t collection_size;
   int with_frac_mask;
@@ -133,7 +133,7 @@ struct interpolation_sum_mvp_at_tgt {
   int * ref_count;
 };
 
-static struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_new_(
+static struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_new_(
   size_t collection_size,
   struct yac_interpolation_buffer src_send_data,
   struct yac_interpolation_buffer src_recv_data,
@@ -142,7 +142,7 @@ static struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_new_(
   double * weights, size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields, int with_frac_mask, int * ref_count) {
 
-  struct interpolation_sum_mvp_at_tgt * mvp_at_tgt =
+  struct yac_interpolation_sum_mvp_at_tgt * mvp_at_tgt =
     xmalloc(1 * sizeof(*mvp_at_tgt));
 
   mvp_at_tgt->vtable = &interpolation_sum_mvp_at_tgt_vtable;
@@ -182,10 +182,10 @@ static struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_new_(
     (ref_count == NULL)?xcalloc(1, sizeof(*mvp_at_tgt->ref_count)):ref_count;
   ++*(mvp_at_tgt->ref_count);
 
-  return (struct interpolation_type *)mvp_at_tgt;
+  return (struct yac_interpolation_type *)mvp_at_tgt;
 }
 
-struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_new(
+struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_new(
   size_t collection_size, Xt_redist * src_redists, size_t * tgt_pos,
   size_t tgt_count, size_t * num_src_per_tgt, double * weights,
   size_t * src_field_idx, size_t * src_idx,
@@ -211,7 +211,7 @@ struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_new(
     }
   }
 
-  struct interpolation_type * interp =
+  struct yac_interpolation_type * interp =
     yac_interpolation_sum_mvp_at_tgt_new_(
       collection_size,
       yac_interpolation_buffer_init_2(
@@ -235,30 +235,30 @@ struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_new(
 }
 
 static int yac_interpolation_sum_mvp_at_tgt_is_source(
-  struct interpolation_type * interp) {
+  struct yac_interpolation_type * interp) {
 
-  struct interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
-    (struct interpolation_sum_mvp_at_tgt *)interp;
+  struct yac_interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
+    (struct yac_interpolation_sum_mvp_at_tgt *)interp;
 
   return sum_mvp_at_tgt->is_source;
 }
 
 static int yac_interpolation_sum_mvp_at_tgt_is_target(
-  struct interpolation_type * interp) {
+  struct yac_interpolation_type * interp) {
 
-  struct interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
-    (struct interpolation_sum_mvp_at_tgt *)interp;
+  struct yac_interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
+    (struct yac_interpolation_sum_mvp_at_tgt *)interp;
 
   return sum_mvp_at_tgt->is_target;
 }
 
 static void yac_interpolation_sum_mvp_at_tgt_execute(
-  struct interpolation_type * interp,
+  struct yac_interpolation_type * interp,
   double *** src_fields, double *** src_frac_masks, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand) {
 
-  struct interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
-    (struct interpolation_sum_mvp_at_tgt *)interp;
+  struct yac_interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
+    (struct yac_interpolation_sum_mvp_at_tgt *)interp;
 
   int with_frac_mask = sum_mvp_at_tgt->with_frac_mask;
   CHECK_WITH_FRAC_MASK("yac_interpolation_sum_mvp_at_tgt_execute")
@@ -302,12 +302,12 @@ static void yac_interpolation_sum_mvp_at_tgt_execute(
 }
 
 static void yac_interpolation_sum_mvp_at_tgt_execute_put(
-  struct interpolation_type * interp,
+  struct yac_interpolation_type * interp,
   double *** src_fields, double *** src_frac_masks, int is_target,
   double frac_mask_fallback_value, double scale_factor, double scale_summand) {
 
-  struct interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
-    (struct interpolation_sum_mvp_at_tgt *)interp;
+  struct yac_interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
+    (struct yac_interpolation_sum_mvp_at_tgt *)interp;
 
   double ** src_send_buffer = NULL;
 
@@ -346,11 +346,11 @@ static void yac_interpolation_sum_mvp_at_tgt_execute_put(
 }
 
 static void yac_interpolation_sum_mvp_at_tgt_execute_get(
-  struct interpolation_type * interp, double ** tgt_field,
+  struct yac_interpolation_type * interp, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand) {
 
-  struct interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
-    (struct interpolation_sum_mvp_at_tgt*)interp;
+  struct yac_interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
+    (struct yac_interpolation_sum_mvp_at_tgt*)interp;
 
   int with_frac_mask = sum_mvp_at_tgt->with_frac_mask;
   CHECK_WITH_FRAC_MASK("yac_interpolation_sum_mvp_at_tgt_execute_get")
@@ -379,10 +379,10 @@ static void yac_interpolation_sum_mvp_at_tgt_execute_get(
 }
 
 static int yac_interpolation_sum_mvp_at_tgt_execute_test(
-  struct interpolation_type * interp) {
+  struct yac_interpolation_type * interp) {
 
-  struct interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
-    (struct interpolation_sum_mvp_at_tgt*)interp;
+  struct yac_interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
+    (struct yac_interpolation_sum_mvp_at_tgt*)interp;
 
   return
     yac_interpolation_exchange_test(
@@ -390,11 +390,11 @@ static int yac_interpolation_sum_mvp_at_tgt_execute_test(
       "yac_interpolation_sum_mvp_at_tgt_execute_test");
 }
 
-static struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_copy(
-  struct interpolation_type * interp) {
+static struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_copy(
+  struct yac_interpolation_type * interp) {
 
-  struct interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
-    (struct interpolation_sum_mvp_at_tgt*)interp;
+  struct yac_interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
+    (struct yac_interpolation_sum_mvp_at_tgt*)interp;
 
   return
     yac_interpolation_sum_mvp_at_tgt_new_(
@@ -414,12 +414,12 @@ static struct interpolation_type * yac_interpolation_sum_mvp_at_tgt_copy(
 }
 
 static void yac_interpolation_sum_mvp_at_tgt_delete(
-  struct interpolation_type * interp) {
+  struct yac_interpolation_type * interp) {
 
   if (interp == NULL) return;
 
-  struct interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
-    (struct interpolation_sum_mvp_at_tgt*)interp;
+  struct yac_interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
+    (struct yac_interpolation_sum_mvp_at_tgt*)interp;
 
   free(sum_mvp_at_tgt->src_fields);
   if (sum_mvp_at_tgt->src_frac_masks != NULL)

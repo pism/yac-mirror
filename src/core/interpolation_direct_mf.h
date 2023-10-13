@@ -48,7 +48,7 @@
 
 #include "interpolation.h"
 
-struct interpolation_type * yac_interpolation_direct_mf_new(
+struct yac_interpolation_type * yac_interpolation_direct_mf_new(
   size_t collection_size, Xt_redist * redists, size_t num_src_fields);
 
 #endif // INTERPOLATION_DIRECT_MF_H
