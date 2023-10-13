@@ -172,7 +172,7 @@ int main(int argc, char** argv) {
 
         get_basic_grid_data(filenames[i], &counts[0], &counts[1], &counts[2]);
 
-        const struct const_basic_grid_data * grid_data =
+        const struct yac_const_basic_grid_data * grid_data =
           yac_dist_grid_get_basic_grid_data(dist_grid);
 
         const_yac_int_pointer ids[] =
@@ -351,7 +351,7 @@ int main(int argc, char** argv) {
 
         for (int i = 0; i < 2; ++i) {
 
-          struct const_basic_grid_data * grid_data =
+          struct yac_const_basic_grid_data * grid_data =
             yac_dist_grid_get_basic_grid_data(
               yac_dist_grid_pair_get_dist_grid(grid_pair, grid_names[i]));
 
@@ -426,7 +426,7 @@ int main(int argc, char** argv) {
               yac_dist_grid_pair_get_dist_grid(grid_pair, grid_names[i]), EDGE,
               global_edge_ids, edge_count, local_edge_ids);
 
-            struct const_basic_grid_data * grid_data =
+            struct yac_const_basic_grid_data * grid_data =
               yac_dist_grid_get_basic_grid_data(
                 yac_dist_grid_pair_get_dist_grid(grid_pair, grid_names[i]));
 
@@ -610,7 +610,7 @@ int main(int argc, char** argv) {
 
          for (int i = 0; i < 2; ++i) {
 
-           struct const_basic_grid_data * grid_data =
+           struct yac_const_basic_grid_data * grid_data =
              yac_dist_grid_get_basic_grid_data(
                yac_dist_grid_pair_get_dist_grid(grid_pair, grid_names[i]));
 
@@ -759,7 +759,7 @@ static void check_dist_owner(
   struct dist_grid_pair * grid_pair, char const * grid_name,
   enum yac_location location, size_t global_size, MPI_Comm comm) {
 
-  struct const_basic_grid_data * grid_data =
+  struct yac_const_basic_grid_data * grid_data =
     yac_dist_grid_get_basic_grid_data(
       yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name));
 

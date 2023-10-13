@@ -199,7 +199,7 @@ static size_t do_search_avg (struct interp_method * method,
       (size_t**)&src_field_cell_to_vertex_offsets,
       (int**)&src_field_num_vertices_per_cell);
 
-    struct const_basic_grid_data * src_grid_data =
+    struct yac_const_basic_grid_data * src_grid_data =
       yac_interp_grid_get_basic_grid_data_src(interp_grid);
     const_coordinate_pointer src_field_coordinates =
       yac_interp_grid_get_src_field_coords(interp_grid, 0);
@@ -248,7 +248,7 @@ static size_t do_search_avg (struct interp_method * method,
     src_field_cell_to_edge_offsets = NULL;
   } else {
 
-    struct const_basic_grid_data * grid_data =
+    struct yac_const_basic_grid_data * grid_data =
       yac_interp_grid_get_basic_grid_data_src(interp_grid);
     src_field_cell_to_vertex = grid_data->cell_to_vertex;
     src_field_cell_to_vertex_offsets = grid_data->cell_to_vertex_offsets;

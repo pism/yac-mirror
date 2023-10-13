@@ -1880,7 +1880,7 @@ static int check_polygon(
 
 static int get_matching_vertex_triangle(
   double * tgt_coord, size_t src_cell,
-  struct const_basic_grid_data * src_grid_data,
+  struct yac_const_basic_grid_data * src_grid_data,
   const_coordinate_pointer src_point_coords,
   size_t * src_triangle_vertices, double * sb_coords) {
 
@@ -1911,7 +1911,7 @@ static int get_matching_vertex_triangle(
 
 static int get_matching_aux_cell_triangle(
   double * tgt_coord, size_t src_cell,
-  struct const_basic_grid_data * src_grid_data,
+  struct yac_const_basic_grid_data * src_grid_data,
   const_coordinate_pointer src_point_coords,
   size_t * vertex_to_cell, size_t * vertex_to_cell_offsets,
   int * num_cells_per_vertex, size_t * src_triangle, double * sb_coords) {
@@ -1970,7 +1970,7 @@ static struct tgt_point_search_data * init_tgt_point_data (
   // Remark: you have to get the pointers after the call to
   // yac_dist_grid_get_aux_grid_cells, because the routine might change
   // the underlying memory
-  struct const_basic_grid_data * src_grid_data =
+  struct yac_const_basic_grid_data * src_grid_data =
     yac_interp_grid_get_basic_grid_data_src(interp_grid);
   const_coordinate_pointer src_point_coords =
     yac_interp_grid_get_src_field_coords(interp_grid, 0);

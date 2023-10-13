@@ -422,7 +422,7 @@ MPI_Comm yac_interp_grid_get_MPI_Comm(struct interp_grid * interp_grid);
  * @remark the contents of the basic grid data may change by some calls
  *         (for example by \ref yac_interp_grid_do_bnd_circle_search_src)
  */
-struct const_basic_grid_data * yac_interp_grid_get_basic_grid_data_src(
+struct yac_const_basic_grid_data * yac_interp_grid_get_basic_grid_data_src(
   struct interp_grid * interp_grid);
 
 /**
@@ -432,7 +432,7 @@ struct const_basic_grid_data * yac_interp_grid_get_basic_grid_data_src(
  * @remark the contents of the basic grid data may change by some calls
  *         (for example by \ref yac_interp_grid_do_bnd_circle_search_src)
  */
-struct const_basic_grid_data * yac_interp_grid_get_basic_grid_data_tgt(
+struct yac_const_basic_grid_data * yac_interp_grid_get_basic_grid_data_tgt(
   struct interp_grid * interp_grid);
 
 /**

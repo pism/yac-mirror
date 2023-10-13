@@ -123,7 +123,7 @@ struct temp_field_data {
   size_t coordinates_count;
 };
 
-// warning: when changing this, ensure that struct const_basic_grid_data is
+// warning: when changing this, ensure that struct yac_const_basic_grid_data is
 // changed accordingly
 struct dist_grid {
   coordinate_pointer vertex_coordinates;
@@ -2814,10 +2814,10 @@ struct dist_grid * yac_dist_grid_pair_get_dist_grid(
   return dist_grid;
 }
 
-struct const_basic_grid_data * yac_dist_grid_get_basic_grid_data(
+struct yac_const_basic_grid_data * yac_dist_grid_get_basic_grid_data(
   struct dist_grid * dist_grid) {
 
-  return (struct const_basic_grid_data *)dist_grid;
+  return (struct yac_const_basic_grid_data *)dist_grid;
 }
 
 size_t yac_dist_grid_get_local_count(
@@ -3006,7 +3006,7 @@ static int coord_in_cell(double coord[3], struct dist_grid * dist_grid,
                          size_t cell_idx, struct grid_cell * buffer_cell) {
 
   yac_const_basic_grid_data_get_grid_cell(
-    (struct const_basic_grid_data *)dist_grid, cell_idx, buffer_cell);
+    (struct yac_const_basic_grid_data *)dist_grid, cell_idx, buffer_cell);
 
   return
     yac_point_in_cell2(
@@ -3017,7 +3017,7 @@ static int coord_in_cell_gc(double coord[3], struct dist_grid * dist_grid,
                          size_t cell_idx, struct grid_cell * buffer_cell) {
 
   yac_const_basic_grid_data_get_grid_cell(
-    (struct const_basic_grid_data *)dist_grid, cell_idx, buffer_cell);
+    (struct yac_const_basic_grid_data *)dist_grid, cell_idx, buffer_cell);
   for (size_t i = 0; i < buffer_cell->num_corners; ++i)
     buffer_cell->edge_type[i] = GREAT_CIRCLE_EDGE;
 
@@ -3027,7 +3027,7 @@ static int coord_in_cell_gc(double coord[3], struct dist_grid * dist_grid,
 }
 
 void yac_const_basic_grid_data_get_grid_cell(
-  struct const_basic_grid_data * grid_data, size_t cell_idx,
+  struct yac_const_basic_grid_data * grid_data, size_t cell_idx,
   struct grid_cell * buffer_cell) {
 
   size_t num_vertices = (size_t)(grid_data->num_vertices_per_cell[cell_idx]);
@@ -5326,7 +5326,7 @@ void yac_dist_grid_pair_do_cell_search(
     offset += curr_num_results_per_bnd_circle;
 
     // yac_const_basic_grid_data_get_grid_cell(
-      // (struct const_basic_grid_data *)search_dist_grid,
+      // (struct yac_const_basic_grid_data *)search_dist_grid,
       // search_cells[i], &search_cell);
 
     for (size_t j = 0; j < curr_num_results_per_bnd_circle; ++j) {
@@ -5334,7 +5334,7 @@ void yac_dist_grid_pair_do_cell_search(
       size_t curr_result_cell = curr_result_cells[j];
 
       // yac_const_basic_grid_data_get_grid_cell(
-        // (struct const_basic_grid_data *)result_dist_grid,
+        // (struct yac_const_basic_grid_data *)result_dist_grid,
         // curr_result_cell, &result_cell);
 
       // if (yac_check_overlap_cells2(

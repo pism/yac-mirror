@@ -113,7 +113,7 @@ struct supermesh_cell {
 };
 
 static int get_max_num_vertices_per_cell(
-  struct const_basic_grid_data * basic_grid_data) {
+  struct yac_const_basic_grid_data * basic_grid_data) {
 
   int max_num_vertices_per_cell = 0;
   for (size_t i = 0; i < basic_grid_data->count[CELL]; ++i)
@@ -128,9 +128,9 @@ static void get_cell_buffers(
   struct interp_grid * interp_grid, size_t max_num_src_per_tgt,
   struct grid_cell * tgt_grid_cell, struct grid_cell ** src_grid_cells) {
 
-  struct const_basic_grid_data * src_basic_grid_data =
+  struct yac_const_basic_grid_data * src_basic_grid_data =
     yac_interp_grid_get_basic_grid_data_src(interp_grid);
-  struct const_basic_grid_data * tgt_basic_grid_data =
+  struct yac_const_basic_grid_data * tgt_basic_grid_data =
     yac_interp_grid_get_basic_grid_data_tgt(interp_grid);
 
   *src_grid_cells = xmalloc(max_num_src_per_tgt * sizeof(**src_grid_cells));
@@ -167,9 +167,9 @@ static void get_cell_buffers_(
   struct interp_grid * interp_grid,
   struct grid_cell * tgt_grid_cell, struct grid_cell * src_grid_cell) {
 
-  struct const_basic_grid_data * src_basic_grid_data =
+  struct yac_const_basic_grid_data * src_basic_grid_data =
     yac_interp_grid_get_basic_grid_data_src(interp_grid);
-  struct const_basic_grid_data * tgt_basic_grid_data =
+  struct yac_const_basic_grid_data * tgt_basic_grid_data =
     yac_interp_grid_get_basic_grid_data_tgt(interp_grid);
 
   int max_num_vertices_per_cell =
@@ -195,8 +195,8 @@ static void get_cell_buffers_(
 }
 
 static int compute_1st_order_weights(
-  struct const_basic_grid_data * tgt_basic_grid_data, size_t tgt_cell,
-  struct const_basic_grid_data * src_basic_grid_data, size_t src_count,
+  struct yac_const_basic_grid_data * tgt_basic_grid_data, size_t tgt_cell,
+  struct yac_const_basic_grid_data * src_basic_grid_data, size_t src_count,
   size_t * src_cells, struct grid_cell tgt_grid_cell_buffer,
   struct grid_cell * src_grid_cell_buffer,
   double * weights, size_t * num_weights, int partial_coverage,
@@ -295,9 +295,9 @@ static size_t do_search_conserv_1st_order (struct interp_method * method,
 
   // we did a search on the interp_grid, therefore we have to re-get the basic
   // grid data
-  struct const_basic_grid_data * tgt_basic_grid_data =
+  struct yac_const_basic_grid_data * tgt_basic_grid_data =
     yac_interp_grid_get_basic_grid_data_tgt(interp_grid);
-  struct const_basic_grid_data * src_basic_grid_data =
+  struct yac_const_basic_grid_data * src_basic_grid_data =
     yac_interp_grid_get_basic_grid_data_src(interp_grid);
 
   size_t total_num_weights = 0;
@@ -559,7 +559,7 @@ static size_t compute_2nd_order_tgt_cell_weights(
 }
 
 static void compute_cell_barycenter(
-  struct const_basic_grid_data * grid_data, size_t cell_idx,
+  struct yac_const_basic_grid_data * grid_data, size_t cell_idx,
   double barycenter[3]) {
 
   size_t num_vertices = grid_data->num_vertices_per_cell[cell_idx];
@@ -622,9 +622,9 @@ static void compute_super_cells(
   struct supermesh_cell * super_cells =
     xmalloc(total_num_overlaps * sizeof(*super_cells));
 
-  struct const_basic_grid_data * src_basic_grid_data =
+  struct yac_const_basic_grid_data * src_basic_grid_data =
     yac_interp_grid_get_basic_grid_data_src(interp_grid);
-  struct const_basic_grid_data * tgt_basic_grid_data =
+  struct yac_const_basic_grid_data * tgt_basic_grid_data =
     yac_interp_grid_get_basic_grid_data_tgt(interp_grid);
 
   for (size_t i = 0, j = 0; i < *num_src_cells; ++i) {
@@ -768,7 +768,7 @@ static coordinate_pointer compute_src_cell_centroids(
   struct grid_cell src_grid_cell, dummy;
   get_cell_buffers_(interp_grid, &src_grid_cell, &dummy);
 
-  struct const_basic_grid_data * src_basic_grid_data =
+  struct yac_const_basic_grid_data * src_basic_grid_data =
     yac_interp_grid_get_basic_grid_data_src(interp_grid);
 
   // compute centroids of source cells
@@ -833,7 +833,7 @@ static struct weight_vector_3d * compute_src_cell_gradients(
   struct weight_vector_3d * src_cell_gradients =
     xmalloc(num_src_cells * sizeof(*src_cell_gradients));
 
-  struct const_basic_grid_data * src_basic_grid_data =
+  struct yac_const_basic_grid_data * src_basic_grid_data =
     yac_interp_grid_get_basic_grid_data_src(interp_grid);
 
   size_t total_num_gradient_weights = 0;
@@ -1134,7 +1134,7 @@ static size_t do_search_conserv_2nd_order (struct interp_method * method,
     method_conserv->normalisation, method_conserv->partial_coverage);
 
   size_t total_num_src_cell_neighbours = 0;
-  struct const_basic_grid_data * src_basic_grid_data =
+  struct yac_const_basic_grid_data * src_basic_grid_data =
     yac_interp_grid_get_basic_grid_data_src(interp_grid);
   for (size_t i = 0; i < num_src_cells; ++i)
     total_num_src_cell_neighbours +=

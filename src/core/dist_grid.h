@@ -67,7 +67,7 @@ typedef enum yac_edge_type const * const const_yac_edge_type_pointer;
 typedef struct bounding_circle const * const const_bounding_circle_pointer;
 typedef struct remote_point_infos const * const const_remote_point_infos_pointer;
 
-struct const_basic_grid_data {
+struct yac_const_basic_grid_data {
   const_coordinate_pointer vertex_coordinates;
   const_yac_int_pointer ids[3];
   const_int_pointer num_vertices_per_cell;
@@ -255,7 +255,7 @@ void yac_dist_grid_pair_get_cell_neighbours(
  * @remark the contents of the basic grid data may change by some calls
  *         (for example by \ref yac_dist_grid_pair_do_bnd_circle_search)
  */
-struct const_basic_grid_data *
+struct yac_const_basic_grid_data *
 yac_dist_grid_get_basic_grid_data(struct dist_grid * dist_grid);
 
 /**
@@ -482,7 +482,7 @@ coordinate_pointer yac_dist_grid_get_field_coords(
  *         (see \ref yac_free_grid_cell)
  */
 void yac_const_basic_grid_data_get_grid_cell(
-  struct const_basic_grid_data * grid_data, size_t cell_idx,
+  struct yac_const_basic_grid_data * grid_data, size_t cell_idx,
   struct grid_cell * cell);
 
 /**

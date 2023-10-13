@@ -176,7 +176,7 @@ struct remote_point * yac_interp_grid_get_tgt_remote_points(
 static yac_int const * get_tgt_grid_global_ids(
   struct interp_grid * interp_grid) {
 
-  struct const_basic_grid_data * yac_basic_grid_data =
+  struct yac_const_basic_grid_data * yac_basic_grid_data =
     yac_dist_grid_get_basic_grid_data(
       yac_dist_grid_pair_get_dist_grid(
         interp_grid->grid_pair, interp_grid->tgt_grid_name));
@@ -269,7 +269,7 @@ const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
     src_field_idx < interp_grid->num_src_fields,
     "ERROR(yac_interp_grid_get_src_field_global_ids): invalid src_field_idx")
 
-  struct const_basic_grid_data * yac_basic_grid_data =
+  struct yac_const_basic_grid_data * yac_basic_grid_data =
     yac_dist_grid_get_basic_grid_data(
       yac_dist_grid_pair_get_dist_grid(
         interp_grid->grid_pair, interp_grid->src_grid_name));
@@ -458,7 +458,7 @@ MPI_Comm yac_interp_grid_get_MPI_Comm(struct interp_grid * interp_grid) {
   return yac_dist_grid_pair_get_MPI_Comm(interp_grid->grid_pair);
 }
 
-struct const_basic_grid_data * yac_interp_grid_get_basic_grid_data_src(
+struct yac_const_basic_grid_data * yac_interp_grid_get_basic_grid_data_src(
   struct interp_grid * interp_grid) {
 
   return
@@ -467,7 +467,7 @@ struct const_basic_grid_data * yac_interp_grid_get_basic_grid_data_src(
         interp_grid->grid_pair, interp_grid->src_grid_name));
 }
 
-struct const_basic_grid_data * yac_interp_grid_get_basic_grid_data_tgt(
+struct yac_const_basic_grid_data * yac_interp_grid_get_basic_grid_data_tgt(
   struct interp_grid * interp_grid) {
 
   return

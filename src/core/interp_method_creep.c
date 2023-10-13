@@ -672,7 +672,7 @@ static void get_tgt_neigh_info_cell(
 
   // get neighbour cells for all target cells
   size_t total_num_neighbours = 0;
-  struct const_basic_grid_data * tgt_basic_grid_data =
+  struct yac_const_basic_grid_data * tgt_basic_grid_data =
     yac_interp_grid_get_basic_grid_data_tgt(interp_grid);
   for (size_t i = 0; i < count; ++i)
     total_num_neighbours +=

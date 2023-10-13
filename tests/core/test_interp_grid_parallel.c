@@ -276,7 +276,7 @@ int main(int argc, char** argv) {
           struct grid_cell cell;
           yac_init_grid_cell(&cell);
 
-          struct const_basic_grid_data * src_grid_data =
+          struct yac_const_basic_grid_data * src_grid_data =
             yac_interp_grid_get_basic_grid_data_src(interp_grid);
 
           // check search results

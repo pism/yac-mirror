@@ -142,7 +142,7 @@ static void remove_disconnected_points(
   size_t * count, int * flag, size_t * temp_cell_edges,
   size_t ** edges_buffer, size_t * edges_buffer_array_size) {
 
-  struct const_basic_grid_data * tgt_grid_data =
+  struct yac_const_basic_grid_data * tgt_grid_data =
     yac_interp_grid_get_basic_grid_data_tgt(interp_grid);
   const_size_t_pointer cell_to_edge = tgt_grid_data->cell_to_edge;
   const_size_t_pointer cell_to_edge_offsets =
