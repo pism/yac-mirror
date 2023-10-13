@@ -44,13 +44,9 @@
 #ifndef YAC_CORE_H
 #define YAC_CORE_H
 
-// for typedef of yac_func_compute_weights
 #include "interp_method_callback.h"
-
 #include "utils_common.h"
-
 #include "interp_stack_config.h"
-
 #include "yac_mpi.h"
 
 #endif // YAC_CORE_H

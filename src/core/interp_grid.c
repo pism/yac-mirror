@@ -54,7 +54,6 @@
 #include <yaxt.h>
 
 #include "dist_grid.h"
-#include "dist_grid_utils.h"
 #include "interp_grid.h"
 #include "geometry.h"
 #include "yac_mpi_internal.h"
