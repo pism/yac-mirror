@@ -75,14 +75,6 @@
 #include "grid.h"
 #include "utils_core.h"
 
-#ifndef M_SQRT1_2
-#define M_SQRT1_2 (0.707106781186547524401) /* sqrt(0.5) */
-#endif
-
-#ifndef M_SQRT3_4
-#define M_SQRT3_4 (0.866025403784438646764) /* sqrt(0.75) */
-#endif
-
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
 // angle tolerance

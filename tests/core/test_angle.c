@@ -45,6 +45,10 @@
 #include "geometry.h"
 #include "tests.h"
 
+#ifndef M_SQRT3_4
+#define M_SQRT3_4 (0.866025403784438646764) /* sqrt(0.75) */
+#endif
+
 #define NUM_TESTS (1000)
 
 static void generate_rand_angle(
