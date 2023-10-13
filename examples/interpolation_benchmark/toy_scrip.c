@@ -291,9 +291,9 @@ int main (int argc, char *argv[]) {
     xmalloc(num_vertices * sizeof(*global_vertex_ids));
   for (size_t i = 0; i < num_cells; ++i) global_cell_ids[i] = i;
   for (size_t i = 0; i < num_vertices; ++i) global_vertex_ids[i] = i;
-  yac_cset_global_index(global_cell_ids, CELL, grid_id);
-  yac_cset_core_mask(cell_core_mask, CELL, grid_id);
-  yac_cset_global_index(global_vertex_ids, CORNER, grid_id);
+  yac_cset_global_index(global_cell_ids, YAC_LOCATION_CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_id);
+  yac_cset_global_index(global_vertex_ids, YAC_LOCATION_CORNER, grid_id);
 
   int * nogt_mask = read_mask("./input/masks_nogt_yac.nc", comp_name, 0);
   int * torc_mask = read_mask("./input/masks_torc_yac.nc", comp_name, 0);
@@ -303,15 +303,18 @@ int main (int argc, char *argv[]) {
       cell_point_id_nogt_mask,
       cell_point_id_torc_mask;
   yac_cdef_points_unstruct(
-    grid_id, (int)num_cells, CELL, x_cell, y_cell, &cell_point_id_no_mask);
+    grid_id, (int)num_cells, YAC_LOCATION_CELL, x_cell, y_cell,
+    &cell_point_id_no_mask);
   if (nogt_mask != NULL) {
     yac_cdef_points_unstruct(
-      grid_id, (int)num_cells, CELL, x_cell, y_cell, &cell_point_id_nogt_mask);
+      grid_id, (int)num_cells, YAC_LOCATION_CELL, x_cell, y_cell,
+      &cell_point_id_nogt_mask);
     yac_cset_mask(nogt_mask, cell_point_id_nogt_mask);
   } else cell_point_id_nogt_mask = cell_point_id_no_mask;
   if (torc_mask != NULL) {
     yac_cdef_points_unstruct(
-      grid_id, (int)num_cells, CELL, x_cell, y_cell, &cell_point_id_torc_mask);
+      grid_id, (int)num_cells, YAC_LOCATION_CELL, x_cell, y_cell,
+      &cell_point_id_torc_mask);
     yac_cset_mask(torc_mask, cell_point_id_torc_mask);
   } else cell_point_id_torc_mask = cell_point_id_no_mask;
 

@@ -134,10 +134,10 @@ int main (int argc, char *argv[]) {
   yac_cdef_grid_unstruct(grid_name, nbr_vertices, nbr_cells, num_vertices_per_cell,
                          x_vertices, y_vertices, cell_to_vertex, &grid_id);
 
-  yac_cset_global_index(global_cell_id, CELL, grid_id);
-  yac_cset_core_mask(cell_core_mask, CELL, grid_id);
-  yac_cset_global_index(global_corner_id, CORNER, grid_id);
-  yac_cset_core_mask(corner_core_mask, CORNER, grid_id);
+  yac_cset_global_index(global_cell_id, YAC_LOCATION_CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_id);
+  yac_cset_global_index(global_corner_id, YAC_LOCATION_CORNER, grid_id);
+  yac_cset_core_mask(corner_core_mask, YAC_LOCATION_CORNER, grid_id);
 
   int cell_point_id;
   int corner_point_id;

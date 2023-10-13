@@ -365,12 +365,13 @@ int main (int argc, char *argv[]) {
   for (int i = 0; i < nbr_points[1]*nbr_points[0]; ++i)
     corner_core_mask[i] = local_global_corner_id_rank[i] == -1;
 
-  yac_cset_global_index(local_global_cell_id, CELL, grid_id);
-  yac_cset_core_mask(cell_core_mask, CELL, grid_id);
-  yac_cset_global_index(local_global_corner_id, CORNER, grid_id);
-  yac_cset_core_mask(corner_core_mask, CORNER, grid_id);
+  yac_cset_global_index(local_global_cell_id, YAC_LOCATION_CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_id);
+  yac_cset_global_index(local_global_corner_id, YAC_LOCATION_CORNER, grid_id);
+  yac_cset_core_mask(corner_core_mask, YAC_LOCATION_CORNER, grid_id);
 
-  yac_cdef_points_reg2d ( grid_id, nbr_cells, CELL, x_points, y_points, &point_id );
+  yac_cdef_points_reg2d(
+    grid_id, nbr_cells, YAC_LOCATION_CELL, x_points, y_points, &point_id);
 
   /* Field definition for toy-reg2d-atmosphere */
 

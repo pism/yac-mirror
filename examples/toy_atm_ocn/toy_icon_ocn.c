@@ -168,10 +168,11 @@ int main (int argc, char *argv[]) {
   yac_cdef_grid_unstruct ( "grid2", num_vertices, num_cells, num_vertices_per_cell,
                            x_vertices, y_vertices, cell_to_vertex, &grid_id );
 
-  yac_cset_global_index(global_cell_id, CELL, grid_id);
-  yac_cset_core_mask(cell_core_mask, CELL, grid_id);
+  yac_cset_global_index(global_cell_id, YAC_LOCATION_CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_id);
 
-  yac_cdef_points_unstruct ( grid_id, num_cells, CELL, x_center, y_center, &point_id );
+  yac_cdef_points_unstruct(
+    grid_id, num_cells, YAC_LOCATION_CELL, x_center, y_center, &point_id );
 
   cell_mask_own = xmalloc (num_cells * sizeof(*cell_mask_own));
 

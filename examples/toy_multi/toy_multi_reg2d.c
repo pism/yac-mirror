@@ -283,17 +283,18 @@ int main (int argc, char *argv[]) {
     }
   }
 
-  yac_cset_global_index(local_global_cell_id, CELL, grid_id);
-  yac_cset_core_mask(cell_core_mask, CELL, grid_id);
-  yac_cset_global_index(local_global_corner_id, CORNER, grid_id);
-  yac_cset_core_mask(corner_core_mask, CORNER, grid_id);
+  yac_cset_global_index(local_global_cell_id, YAC_LOCATION_CELL, grid_id);
+  yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_id);
+  yac_cset_global_index(local_global_corner_id, YAC_LOCATION_CORNER, grid_id);
+  yac_cset_core_mask(corner_core_mask, YAC_LOCATION_CORNER, grid_id);
 
   int cell_point_id, corner_point_id;
 
   yac_cdef_points_reg2d(
-    grid_id, nbr_cells, CELL, x_cell_points, y_cell_points, &cell_point_id);
+    grid_id, nbr_cells, YAC_LOCATION_CELL, x_cell_points, y_cell_points,
+    &cell_point_id);
   yac_cdef_points_reg2d(
-    grid_id, nbr_points, CORNER, x_corner_points, y_corner_points,
+    grid_id, nbr_points, YAC_LOCATION_CORNER, x_corner_points, y_corner_points,
     &corner_point_id);
 
   unsigned num_cells = nbr_cells[0] * nbr_cells[1];
