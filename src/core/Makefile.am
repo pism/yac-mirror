@@ -96,6 +96,7 @@ libyac_core_a_SOURCES = \
         grid_unstruct.c \
         interp_grid.c \
         interp_grid.h \
+        interp_grid_internal.h \
         interp_method.c \
         interp_method.h \
         interp_method_avg.c \

@@ -47,7 +47,7 @@
 #define INTERP_METHOD_H
 
 #include "interp_weights_internal.h"
-#include "interp_grid.h"
+#include "interp_grid_internal.h"
 #include "yac_types.h"
 
 struct interp_method;
