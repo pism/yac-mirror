@@ -59,7 +59,7 @@ struct tgt_request_data {
 };
 
 static size_t do_search_callback(struct interp_method * method,
-                                 struct interp_grid * interp_grid,
+                                 struct yac_interp_grid * interp_grid,
                                  size_t * tgt_points, size_t count,
                                  struct yac_interp_weights * weights);
 static void delete_callback(struct interp_method * method);
@@ -157,7 +157,7 @@ static size_t get_valid_results(
 }
 
 static size_t do_search_callback (struct interp_method * method,
-                                  struct interp_grid * interp_grid,
+                                  struct yac_interp_grid * interp_grid,
                                   size_t * tgt_points, size_t count,
                                   struct yac_interp_weights * weights) {
 

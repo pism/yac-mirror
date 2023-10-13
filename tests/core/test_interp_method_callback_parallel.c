@@ -158,7 +158,7 @@ int main(void) {
     struct yac_interp_field tgt_field =
       {.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
-    struct interp_grid * interp_grid =
+    struct yac_interp_grid * interp_grid =
       yac_interp_grid_new(grid_pair, grid_names[0], grid_names[1],
                           num_src_fields, src_fields, tgt_field);
 
@@ -343,7 +343,7 @@ int main(void) {
     struct yac_interp_field tgt_field =
       {.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
-    struct interp_grid * interp_grid =
+    struct yac_interp_grid * interp_grid =
       yac_interp_grid_new(grid_pair, grid_names[0], grid_names[1],
                           num_src_fields, src_fields, tgt_field);
 

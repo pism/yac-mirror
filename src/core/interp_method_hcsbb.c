@@ -110,7 +110,7 @@
 #define SB_COORD_TOL (1.0e-6)
 
 static size_t do_search_hcsbb(struct interp_method * method,
-                              struct interp_grid * interp_grid,
+                              struct yac_interp_grid * interp_grid,
                               size_t * tgt_points, size_t count,
                               struct yac_interp_weights * weights);
 static void delete_hcsbb(struct interp_method * method);
@@ -1615,9 +1615,9 @@ static void free_gauss_nnn_patches(
 // size of the triangle scales with the resolution of the source grid in the
 // area around the coordinate.
 static void generate_d_data_triangle(
-  size_t count, yac_coordinate_pointer coords, struct interp_grid * interp_grid,
-  size_t * num_unique_triangles_, double (**unique_bnd_triangles_)[3][3],
-  size_t ** coord_to_triangle) {
+  size_t count, yac_coordinate_pointer coords,
+  struct yac_interp_grid * interp_grid, size_t * num_unique_triangles_,
+  double (**unique_bnd_triangles_)[3][3], size_t ** coord_to_triangle) {
 
   // for all points at which we need to estimate the derivative, do a nearest
   // neighbour search
@@ -1743,7 +1743,7 @@ static void generate_d_data_triangle(
 static void generate_derivative_data(
   size_t num_vertices, struct vertex_interp_data * vertex_data,
   size_t num_edges, struct edge_interp_data * edge_data,
-  struct interp_grid * interp_grid, size_t * num_gauss_nnn_patches_,
+  struct yac_interp_grid * interp_grid, size_t * num_gauss_nnn_patches_,
   struct gauss_nnn_patch ** gauss_nnn_patches_) {
 
   // coordinates at which we will need to estimate a derivative
@@ -1949,7 +1949,7 @@ static int get_matching_aux_cell_triangle(
 static struct tgt_point_search_data * init_tgt_point_data (
   size_t num_tgt_points, size_t * selected_tgt, size_t * tgt_points,
   yac_coordinate_pointer tgt_coords, size_t * src_cells,
-  struct interp_grid * interp_grid) {
+  struct yac_interp_grid * interp_grid) {
 
   enum yac_location src_location =
     yac_interp_grid_get_src_field_location(interp_grid, 0);
@@ -2036,7 +2036,7 @@ static struct tgt_point_search_data * init_tgt_point_data (
 
 static struct vertex_interp_data * init_vertex_interp_data(
   size_t num_vertices, size_t * vertices,
-  struct interp_grid * interp_grid) {
+  struct yac_interp_grid * interp_grid) {
 
   yac_const_coordinate_pointer src_point_coords =
     yac_interp_grid_get_src_field_coords(interp_grid, 0);
@@ -2116,7 +2116,7 @@ static struct triangle_interp_data * init_triangle_interp_data(
 }
 
 static size_t do_search_hcsbb (struct interp_method * method,
-                               struct interp_grid * interp_grid,
+                               struct yac_interp_grid * interp_grid,
                                size_t * tgt_points, size_t count,
                                struct yac_interp_weights * weights) {
 

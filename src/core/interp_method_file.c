@@ -51,7 +51,7 @@
 #include "io_utils.h"
 
 static size_t do_search_file(struct interp_method * method,
-                              struct interp_grid * interp_grid,
+                              struct yac_interp_grid * interp_grid,
                               size_t * tgt_points, size_t count,
                               struct yac_interp_weights * weights);
 static void delete_file(struct interp_method * method);
@@ -849,7 +849,7 @@ static void unpack_temp_result(
 }
 
 static void redist_weight_file_data(
-  struct interp_grid * interp_grid, size_t * tgt_points, size_t tgt_count,
+  struct yac_interp_grid * interp_grid, size_t * tgt_points, size_t tgt_count,
   size_t * num_interpolated_points,
   struct link_data ** links, size_t * num_links,
   struct fixed_data ** fixed, size_t * num_fixed) {
@@ -1285,7 +1285,7 @@ static int compare_link_data_tgt_src_field_src_id(void const *a, void const *b) 
 
 
 static size_t do_search_file(struct interp_method * method,
-                             struct interp_grid * interp_grid,
+                             struct yac_interp_grid * interp_grid,
                              size_t * tgt_points, size_t count,
                              struct yac_interp_weights * weights) {
 

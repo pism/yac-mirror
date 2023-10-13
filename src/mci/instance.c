@@ -802,7 +802,7 @@ int compare_field_config_ids(const void * a, const void * b) {
 
 static struct yac_interp_weights * generate_interp_weights(
   struct src_field_config src_interp_config,
-  struct interp_grid * interp_grid) {
+  struct yac_interp_grid * interp_grid) {
 
   struct interp_method ** method_stack =
     yac_interp_stack_config_generate(src_interp_config.interp_stack);
@@ -957,7 +957,7 @@ static void generate_interpolations(struct yac_instance * instance) {
         compare_field_config_ids);
 
   struct dist_grid_pair * dist_grid_pair = NULL;
-  struct interp_grid * interp_grid = NULL;
+  struct yac_interp_grid * interp_grid = NULL;
   struct yac_interp_weights * interp_weights = NULL;
   struct yac_interpolation * interp = NULL;
   struct comp_grid_pair_config * prev_comp_grid_pair = NULL;

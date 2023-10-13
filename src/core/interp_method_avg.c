@@ -55,7 +55,7 @@
 #define SWAP(x, y, T) do { T SWAP = x; x = y; y = SWAP; } while (0)
 
 static size_t do_search_avg(struct interp_method * method,
-                            struct interp_grid * interp_grid,
+                            struct yac_interp_grid * interp_grid,
                             size_t * tgt_points, size_t count,
                             struct yac_interp_weights * weights);
 static void delete_avg(struct interp_method * method);
@@ -152,7 +152,7 @@ static enum yac_cell_type determine_cell_type(
 #undef IS_GC
 
 static size_t do_search_avg (struct interp_method * method,
-                             struct interp_grid * interp_grid,
+                             struct yac_interp_grid * interp_grid,
                              size_t * tgt_points, size_t count,
                              struct yac_interp_weights * weights) {
 

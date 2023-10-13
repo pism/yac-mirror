@@ -225,7 +225,7 @@ static void test1() {
   struct yac_interp_field tgt_field =
     {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
-  struct interp_grid * interp_grid =
+  struct yac_interp_grid * interp_grid =
     yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
@@ -436,7 +436,7 @@ static void test2() {
   struct yac_interp_field tgt_field =
     {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
-  struct interp_grid * interp_grid =
+  struct yac_interp_grid * interp_grid =
     yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
@@ -661,7 +661,7 @@ static void test3() {
   struct yac_interp_field tgt_field =
     {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
-  struct interp_grid * interp_grid =
+  struct yac_interp_grid * interp_grid =
     yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
@@ -922,7 +922,7 @@ static void test4() {
   struct yac_interp_field tgt_field =
     {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
-  struct interp_grid * interp_grid =
+  struct yac_interp_grid * interp_grid =
     yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
@@ -1233,7 +1233,7 @@ static void test5() {
   struct yac_interp_field tgt_field =
     {.location = YAC_LOC_CELL, .coordinates_idx = 0, .masks_idx = 0};
 
-  struct interp_grid * interp_grid =
+  struct yac_interp_grid * interp_grid =
     yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
@@ -1474,7 +1474,7 @@ static void test6() {
   struct yac_interp_field tgt_field =
     {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
-  struct interp_grid * interp_grid =
+  struct yac_interp_grid * interp_grid =
     yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
@@ -1716,7 +1716,7 @@ static void test7() {
   struct yac_interp_field tgt_field =
     {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
-  struct interp_grid * interp_grid =
+  struct yac_interp_grid * interp_grid =
     yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
@@ -1955,7 +1955,7 @@ static void test8() {
   struct yac_interp_field tgt_field =
     {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
-  struct interp_grid * interp_grid =
+  struct yac_interp_grid * interp_grid =
     yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
@@ -2276,7 +2276,7 @@ static void test9() {
   struct yac_interp_field tgt_field =
     {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
-  struct interp_grid * interp_grid =
+  struct yac_interp_grid * interp_grid =
     yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
@@ -2502,7 +2502,7 @@ static void test10() {
   struct yac_interp_field tgt_field =
     {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
-  struct interp_grid * interp_grid =
+  struct yac_interp_grid * interp_grid =
     yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
@@ -2725,7 +2725,7 @@ static void test11() {
   struct yac_interp_field tgt_field =
     {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
-  struct interp_grid * interp_grid =
+  struct yac_interp_grid * interp_grid =
     yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
@@ -3010,7 +3010,7 @@ static void test12() {
   struct yac_interp_field tgt_field =
     {.location = YAC_LOC_CELL, .coordinates_idx = 0, .masks_idx = 0};
 
-  struct interp_grid * interp_grid =
+  struct yac_interp_grid * interp_grid =
     yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
@@ -3262,7 +3262,7 @@ static void test13() {
   struct yac_interp_field tgt_field =
     {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
-  struct interp_grid * interp_grid =
+  struct yac_interp_grid * interp_grid =
     yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 

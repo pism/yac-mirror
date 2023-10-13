@@ -57,11 +57,11 @@
 #define AREA_TOL_FACTOR (1e-6)
 
 static size_t do_search_conserv_1st_order(struct interp_method * method,
-                                          struct interp_grid * interp_grid,
+                                          struct yac_interp_grid * interp_grid,
                                           size_t * tgt_points, size_t count,
                                           struct yac_interp_weights * weights);
 static size_t do_search_conserv_2nd_order(struct interp_method * method,
-                                          struct interp_grid * interp_grid,
+                                          struct yac_interp_grid * interp_grid,
                                           size_t * tgt_points, size_t count,
                                           struct yac_interp_weights * weights);
 static void delete_conserv(struct interp_method * method);
@@ -125,7 +125,7 @@ static int get_max_num_vertices_per_cell(
 }
 
 static void get_cell_buffers(
-  struct interp_grid * interp_grid, size_t max_num_src_per_tgt,
+  struct yac_interp_grid * interp_grid, size_t max_num_src_per_tgt,
   struct grid_cell * tgt_grid_cell, struct grid_cell ** src_grid_cells) {
 
   struct yac_const_basic_grid_data * src_basic_grid_data =
@@ -164,7 +164,7 @@ static void get_cell_buffers(
 }
 
 static void get_cell_buffers_(
-  struct interp_grid * interp_grid,
+  struct yac_interp_grid * interp_grid,
   struct grid_cell * tgt_grid_cell, struct grid_cell * src_grid_cell) {
 
   struct yac_const_basic_grid_data * src_basic_grid_data =
@@ -266,7 +266,7 @@ static int compute_1st_order_weights(
 }
 
 static size_t do_search_conserv_1st_order (struct interp_method * method,
-                                           struct interp_grid * interp_grid,
+                                           struct yac_interp_grid * interp_grid,
                                            size_t * tgt_points, size_t count,
                                            struct yac_interp_weights * weights) {
 
@@ -581,7 +581,7 @@ static void compute_cell_barycenter(
 }
 
 static void compute_super_cells(
-  struct interp_grid * interp_grid, size_t * tgt_points, size_t count,
+  struct yac_interp_grid * interp_grid, size_t * tgt_points, size_t count,
   struct supermesh_cell ** super_cells_, size_t * num_super_cells,
   int * interp_fail_flag, size_t ** src_cells, size_t * num_src_cells,
   enum yac_interp_method_conserv_normalisation normalisation,
@@ -753,7 +753,7 @@ static void compute_super_cells(
 }
 
 static yac_coordinate_pointer compute_src_cell_centroids(
-  struct interp_grid * interp_grid,
+  struct yac_interp_grid * interp_grid,
   size_t * src_cells, int * skip_src_cell, size_t num_src_cells,
   struct supermesh_cell * super_cells, size_t num_super_cells) {
 
@@ -826,7 +826,7 @@ static yac_coordinate_pointer compute_src_cell_centroids(
 }
 
 static struct weight_vector_3d * compute_src_cell_gradients(
-  struct interp_grid * interp_grid, size_t * src_cells,
+  struct yac_interp_grid * interp_grid, size_t * src_cells,
   yac_coordinate_pointer src_cell_centroids, int * skip_src_cell,
   size_t num_src_cells, size_t * src_cell_neighbours) {
 
@@ -1002,10 +1002,10 @@ static struct weight_vector_3d * compute_src_cell_gradients(
 }
 
 static size_t compute_2nd_order_weights(
-  struct interp_grid * interp_grid, size_t * tgt_cells, int * interp_fail_flag,
-  size_t num_tgt_cells, struct supermesh_cell * super_cells,
-  size_t num_super_cells, size_t ** src_per_tgt, double ** weights,
-  size_t * num_src_per_tgt) {
+  struct yac_interp_grid * interp_grid, size_t * tgt_cells,
+  int * interp_fail_flag, size_t num_tgt_cells,
+  struct supermesh_cell * super_cells, size_t num_super_cells,
+  size_t ** src_per_tgt, double ** weights, size_t * num_src_per_tgt) {
 
   size_t num_interpolated_tgt = 0;
 
@@ -1101,7 +1101,7 @@ static size_t compute_2nd_order_weights(
 }
 
 static size_t do_search_conserv_2nd_order (struct interp_method * method,
-                                           struct interp_grid * interp_grid,
+                                           struct yac_interp_grid * interp_grid,
                                            size_t * tgt_points, size_t count,
                                            struct yac_interp_weights * weights) {
 

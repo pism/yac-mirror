@@ -54,7 +54,7 @@
 #include "ensure_array_size.h"
 
 static size_t do_search_spmap(struct interp_method * method,
-                              struct interp_grid * interp_grid,
+                              struct yac_interp_grid * interp_grid,
                               size_t * tgt_points, size_t count,
                               struct yac_interp_weights * weights);
 static void delete_spmap(struct interp_method * method);
@@ -137,7 +137,7 @@ static void check_distances(
 }
 
 static void remove_disconnected_points(
-  struct interp_grid * interp_grid, size_t tgt_start_point,
+  struct yac_interp_grid * interp_grid, size_t tgt_start_point,
   size_t * from_tgt_points, size_t * to_tgt_points,
   size_t * count, int * flag, size_t * temp_cell_edges,
   size_t ** edges_buffer, size_t * edges_buffer_array_size) {
@@ -209,7 +209,7 @@ static void remove_disconnected_points(
 }
 
 static size_t do_search_spmap (struct interp_method * method,
-                               struct interp_grid * interp_grid,
+                               struct yac_interp_grid * interp_grid,
                                size_t * tgt_points, size_t count,
                                struct yac_interp_weights * weights) {
 

@@ -52,7 +52,7 @@
 #include "interp_method_check.h"
 
 static size_t do_search_check(struct interp_method * method,
-                              struct interp_grid * interp_grid,
+                              struct yac_interp_grid * interp_grid,
                               size_t * tgt_points, size_t count,
                               struct yac_interp_weights * weights);
 static void delete_check(struct interp_method * method);
@@ -70,7 +70,7 @@ struct interp_method_check {
 };
 
 static size_t do_search_check (struct interp_method * method,
-                               struct interp_grid * interp_grid,
+                               struct yac_interp_grid * interp_grid,
                                size_t * tgt_points, size_t count,
                                struct yac_interp_weights * weights) {
 

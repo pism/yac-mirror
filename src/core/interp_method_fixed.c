@@ -51,7 +51,7 @@
 #include "interp_method_fixed.h"
 
 static size_t do_search_fixed(struct interp_method * method,
-                              struct interp_grid * interp_grid,
+                              struct yac_interp_grid * interp_grid,
                               size_t * tgt_points, size_t count,
                               struct yac_interp_weights * weights);
 static void delete_fixed(struct interp_method * method);
@@ -68,7 +68,7 @@ struct interp_method_fixed {
 };
 
 static size_t do_search_fixed (struct interp_method * method,
-                               struct interp_grid * interp_grid,
+                               struct yac_interp_grid * interp_grid,
                                size_t * tgt_points, size_t count,
                                struct yac_interp_weights * weights) {
 

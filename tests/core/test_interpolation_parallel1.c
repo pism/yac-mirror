@@ -172,7 +172,7 @@ static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
   struct yac_interp_field tgt_field =
     {.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
-  struct interp_grid * interp_grid =
+  struct yac_interp_grid * interp_grid =
     yac_interp_grid_new(grid_pair, grid_name_src, grid_name_tgt,
                         num_src_fields, src_fields, tgt_field);
 
@@ -297,7 +297,7 @@ static void target_main(MPI_Comm global_comm, MPI_Comm target_comm,
   struct yac_interp_field tgt_field =
     {.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
 
-  struct interp_grid * interp_grid =
+  struct yac_interp_grid * interp_grid =
     yac_interp_grid_new(grid_pair, grid_name_src, grid_name_tgt,
                         num_src_fields, src_fields, tgt_field);
 

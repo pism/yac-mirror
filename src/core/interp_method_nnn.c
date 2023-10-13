@@ -53,11 +53,11 @@
 #include "yac_lapack_interface.h"
 
 static size_t do_search_nnn(struct interp_method * method,
-                            struct interp_grid * interp_grid,
+                            struct yac_interp_grid * interp_grid,
                             size_t * tgt_points, size_t count,
                             struct yac_interp_weights * weights);
 static size_t do_search_1nn(struct interp_method * method,
-                            struct interp_grid * interp_grid,
+                            struct yac_interp_grid * interp_grid,
                             size_t * tgt_points, size_t count,
                             struct yac_interp_weights * weights);
 static void delete_nnn(struct interp_method * method);
@@ -266,7 +266,7 @@ static void compute_weights_rbf(
 }
 
 static size_t do_search_nnn (struct interp_method * method,
-                             struct interp_grid * interp_grid,
+                             struct yac_interp_grid * interp_grid,
                              size_t * tgt_points, size_t count,
                              struct yac_interp_weights * weights) {
 
@@ -366,7 +366,7 @@ static size_t do_search_nnn (struct interp_method * method,
 }
 
 static size_t do_search_1nn(struct interp_method * method,
-                            struct interp_grid * interp_grid,
+                            struct yac_interp_grid * interp_grid,
                             size_t * tgt_points, size_t count,
                             struct yac_interp_weights * weights) {
 

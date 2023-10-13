@@ -51,7 +51,7 @@
 #include "interp_method.h"
 
 struct yac_interp_weights * yac_interp_method_do_search(
-  struct interp_method ** method, struct interp_grid * interp_grid) {
+  struct interp_method ** method, struct yac_interp_grid * interp_grid) {
 
   size_t num_src_fields = yac_interp_grid_get_num_src_fields(interp_grid);
   enum yac_location src_field_locations[num_src_fields];
