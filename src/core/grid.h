@@ -63,14 +63,6 @@ enum yac_location {
 /** \example test_grid.c
  */
 
-#ifndef  M_PI
-#define  M_PI        3.14159265358979323846264338327950288  /* pi */
-#endif
-
-#ifndef  M_PI_2
-#define  M_PI_2      1.57079632679489661923132169163975144  /* pi/2 */
-#endif
-
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
 typedef size_t (* size_t_2_pointer)[2];
