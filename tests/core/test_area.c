@@ -49,6 +49,8 @@
 #include "geometry.h"
 #include "test_common.h"
 
+#define YAC_EARTH_RADIUS (6371.2290)
+
 //#define VERBOSE
 
 static int compare_area(double a, double b);

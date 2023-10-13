@@ -71,8 +71,6 @@ enum yac_location {
 #define  M_PI_2      1.57079632679489661923132169163975144  /* pi/2 */
 #endif
 
-#define YAC_EARTH_RADIUS (6371.2290)
-#define YAC_EARTH_RADIUS2 ((6371.2290 * 6371.2290) * 0.5)
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
 typedef size_t (* size_t_2_pointer)[2];
