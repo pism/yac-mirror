@@ -57,9 +57,6 @@
 
 #include "yac_core.h"
 
-#define MAX_ROUTINE_NAME_LENGTH (256)
-#define MAX_FILE_NAME_LENGTH (512)
-
 enum yac_time_unit_type {
    C_MILLISECOND = 0,
    C_SECOND      = 1,

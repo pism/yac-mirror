@@ -90,9 +90,9 @@ union yac_interp_stack_config_entry {
   } hcsbb;
   struct {
     enum yac_interpolation_list type;
-    char filename[MAX_FILE_NAME_LENGTH];
-    char src_grid_name[MAX_FILE_NAME_LENGTH];
-    char tgt_grid_name[MAX_FILE_NAME_LENGTH];
+    char filename[YAC_MAX_FILE_NAME_LENGTH];
+    char src_grid_name[YAC_MAX_FILE_NAME_LENGTH];
+    char tgt_grid_name[YAC_MAX_FILE_NAME_LENGTH];
   } user_file;
   struct {
     enum yac_interpolation_list type;
@@ -100,8 +100,8 @@ union yac_interp_stack_config_entry {
   } fixed;
   struct {
     enum yac_interpolation_list type;
-    char constructor_key[MAX_ROUTINE_NAME_LENGTH];
-    char do_search_key[MAX_ROUTINE_NAME_LENGTH];
+    char constructor_key[YAC_MAX_ROUTINE_NAME_LENGTH];
+    char do_search_key[YAC_MAX_ROUTINE_NAME_LENGTH];
   } check;
   struct {
     enum yac_interpolation_list type;
@@ -109,7 +109,7 @@ union yac_interp_stack_config_entry {
   } creep;
   struct {
     enum yac_interpolation_list type;
-    char func_compute_weights_key[MAX_ROUTINE_NAME_LENGTH];
+    char func_compute_weights_key[YAC_MAX_ROUTINE_NAME_LENGTH];
   } user_callback;
 };
 
@@ -136,18 +136,18 @@ static void inline check_interpolation_type(
   enum yac_interpolation_list type, char const * routine) {
 
   YAC_ASSERT_F(
-    (type == AVERAGE) ||
-    (type == RADIAL_BASIS_FUNCTION) ||
-    (type == N_NEAREST_NEIGHBOR) ||
-    (type == CONSERVATIVE) ||
-    (type == SOURCE_TO_TARGET_MAP) ||
-    (type == FIXED_VALUE) ||
-    (type == BERNSTEIN_BEZIER) ||
-    (type == USER_FILE) ||
-    (type == CHECK) ||
-    (type == CREEP) ||
-    (type == USER_CALLBACK) ||
-    (type == UNDEFINED),
+    (type == YAC_AVERAGE) ||
+    (type == YAC_RADIAL_BASIS_FUNCTION) ||
+    (type == YAC_N_NEAREST_NEIGHBOR) ||
+    (type == YAC_CONSERVATIVE) ||
+    (type == YAC_SOURCE_TO_TARGET_MAP) ||
+    (type == YAC_FIXED_VALUE) ||
+    (type == YAC_BERNSTEIN_BEZIER) ||
+    (type == YAC_USER_FILE) ||
+    (type == YAC_CHECK) ||
+    (type == YAC_CREEP) ||
+    (type == YAC_USER_CALLBACK) ||
+    (type == YAC_UNDEFINED),
     "ERROR(%s): invalid interpolation type", routine)
 }
 
@@ -169,32 +169,32 @@ static int yac_interp_stack_config_entry_compare(
            (a->general.type < b->general.type);
 
   YAC_ASSERT(
-    (a->general.type == AVERAGE) ||
-    (a->general.type == N_NEAREST_NEIGHBOR) ||
-    (a->general.type == CONSERVATIVE) ||
-    (a->general.type == SOURCE_TO_TARGET_MAP) ||
-    (a->general.type == FIXED_VALUE) ||
-    (a->general.type == USER_FILE) ||
-    (a->general.type == CHECK) ||
-    (a->general.type == BERNSTEIN_BEZIER) ||
-    (a->general.type == RADIAL_BASIS_FUNCTION) ||
-    (a->general.type == CREEP) ||
-    (a->general.type == USER_CALLBACK),
+    (a->general.type == YAC_AVERAGE) ||
+    (a->general.type == YAC_N_NEAREST_NEIGHBOR) ||
+    (a->general.type == YAC_CONSERVATIVE) ||
+    (a->general.type == YAC_SOURCE_TO_TARGET_MAP) ||
+    (a->general.type == YAC_FIXED_VALUE) ||
+    (a->general.type == YAC_USER_FILE) ||
+    (a->general.type == YAC_CHECK) ||
+    (a->general.type == YAC_BERNSTEIN_BEZIER) ||
+    (a->general.type == YAC_RADIAL_BASIS_FUNCTION) ||
+    (a->general.type == YAC_CREEP) ||
+    (a->general.type == YAC_USER_CALLBACK),
     "ERROR(yac_interp_stack_config_entry_compare): invalid interpolation type")
 
   switch(a->general.type) {
     default:
-    case (BERNSTEIN_BEZIER):
+    case (YAC_BERNSTEIN_BEZIER):
       return 0;
-    case (AVERAGE): {
+    case (YAC_AVERAGE): {
       if (a->average.reduction_type != b->average.reduction_type)
         return (a->average.reduction_type > b->average.reduction_type) -
                (a->average.reduction_type < b->average.reduction_type);
       return (a->average.partial_coverage > b->average.partial_coverage) -
              (a->average.partial_coverage < b->average.partial_coverage);
     }
-    case (RADIAL_BASIS_FUNCTION):
-    case (N_NEAREST_NEIGHBOR): {
+    case (YAC_RADIAL_BASIS_FUNCTION):
+    case (YAC_N_NEAREST_NEIGHBOR): {
       if (a->n_nearest_neighbor.config.n !=
           b->n_nearest_neighbor.config.n)
         return (a->n_nearest_neighbor.config.n >
@@ -222,7 +222,7 @@ static int yac_interp_stack_config_entry_compare(
           return 0;
       };
     }
-    case (CONSERVATIVE): {
+    case (YAC_CONSERVATIVE): {
       if (a->conservative.order !=
           b->conservative.order)
         return (a->conservative.order >
@@ -246,7 +246,7 @@ static int yac_interp_stack_config_entry_compare(
               (a->conservative.normalisation <
               b->conservative.normalisation);
     }
-    case (SOURCE_TO_TARGET_MAP): {
+    case (YAC_SOURCE_TO_TARGET_MAP): {
       if (fabs(a->spmap.spread_distance -
                b->spmap.spread_distance) > yac_angle_tol)
         return (a->spmap.spread_distance >
@@ -264,13 +264,13 @@ static int yac_interp_stack_config_entry_compare(
              (a->spmap.weight_type <
               b->spmap.weight_type);
     }
-    case (FIXED_VALUE): {
+    case (YAC_FIXED_VALUE): {
       return (a->fixed.value >
               b->fixed.value) -
              (a->fixed.value <
               b->fixed.value);
     }
-    case (USER_FILE): {
+    case (YAC_USER_FILE): {
       int ret;
       if ((ret = strcmp(a->user_file.filename, b->user_file.filename)))
         return ret;
@@ -278,7 +278,7 @@ static int yac_interp_stack_config_entry_compare(
         return ret;
       return strcmp(a->user_file.tgt_grid_name, b->user_file.tgt_grid_name);
     }
-    case (CHECK): {
+    case (YAC_CHECK): {
       int ret;
       if ((ret = strncmp(a->check.constructor_key, b->check.constructor_key,
                          sizeof(a->check.constructor_key)))) return ret;
@@ -287,12 +287,12 @@ static int yac_interp_stack_config_entry_compare(
           a->check.do_search_key, b->check.do_search_key,
           sizeof(a->check.do_search_key));
     };
-    case (CREEP): {
+    case (YAC_CREEP): {
       return
         (a->creep.creep_distance > b->creep.creep_distance) -
         (a->creep.creep_distance < b->creep.creep_distance);
     }
-    case (USER_CALLBACK): {
+    case (YAC_USER_CALLBACK): {
       return strcmp(a->user_callback.func_compute_weights_key,
                     b->user_callback.func_compute_weights_key);
     }
@@ -331,12 +331,12 @@ struct interp_method ** yac_interp_stack_config_generate(
     check_interpolation_type(
       interp_stack->config[i].general.type, "yac_interp_stack_config_generate");
     YAC_ASSERT(
-      interp_stack->config[i].general.type != UNDEFINED,
+      interp_stack->config[i].general.type != YAC_UNDEFINED,
       "ERROR(yac_interp_stack_config_generate): "
       "unsupported interpolation method")
     switch((int)(interp_stack->config[i].general.type)) {
       default:
-      case(AVERAGE): {
+      case(YAC_AVERAGE): {
         enum yac_interp_avg_weight_type weight_type =
           interp_stack->config[i].average.reduction_type;
         int partial_coverage =
@@ -345,7 +345,7 @@ struct interp_method ** yac_interp_stack_config_generate(
           yac_interp_method_avg_new(weight_type, partial_coverage);
         break;
       }
-      case(CONSERVATIVE): {
+      case(YAC_CONSERVATIVE): {
         int order =
           interp_stack->config[i].conservative.order;
         int enforced_conserv =
@@ -360,13 +360,13 @@ struct interp_method ** yac_interp_stack_config_generate(
             order, enforced_conserv, partial_coverage, normalisation);
         break;
       }
-      case(FIXED_VALUE): {
+      case(YAC_FIXED_VALUE): {
         double fixed_value =
           interp_stack->config[i].fixed.value;
         method_stack[i] = yac_interp_method_fixed_new(fixed_value);
         break;
       }
-      case(USER_FILE): {
+      case(YAC_USER_FILE): {
         char const * weight_file_name =
           interp_stack->config[i].user_file.filename;
         char const * src_grid_name =
@@ -378,7 +378,7 @@ struct interp_method ** yac_interp_stack_config_generate(
             weight_file_name, src_grid_name, tgt_grid_name);
         break;
       }
-      case(CHECK): {
+      case(YAC_CHECK): {
         func_constructor constructor_callback;
         void * constructor_user_data;
         func_do_search do_search_callback;
@@ -397,26 +397,26 @@ struct interp_method ** yac_interp_stack_config_generate(
             do_search_callback, do_search_user_data);
         break;
       }
-      case (N_NEAREST_NEIGHBOR): {
+      case (YAC_N_NEAREST_NEIGHBOR): {
         method_stack[i] =
           yac_interp_method_nnn_new(
             interp_stack->config[i].
               n_nearest_neighbor.config);
         break;
       }
-      case (BERNSTEIN_BEZIER): {
+      case (YAC_BERNSTEIN_BEZIER): {
         method_stack[i] =
           yac_interp_method_hcsbb_new();
         break;
       }
-      case (RADIAL_BASIS_FUNCTION): {
+      case (YAC_RADIAL_BASIS_FUNCTION): {
         method_stack[i] =
           yac_interp_method_nnn_new(
             interp_stack->config[i].
               radial_basis_function.config);
         break;
       }
-      case (SOURCE_TO_TARGET_MAP): {
+      case (YAC_SOURCE_TO_TARGET_MAP): {
         method_stack[i] =
           yac_interp_method_spmap_new(
             interp_stack->config[i].spmap.spread_distance,
@@ -424,13 +424,13 @@ struct interp_method ** yac_interp_stack_config_generate(
             interp_stack->config[i].spmap.weight_type);
         break;
       }
-      case (CREEP): {
+      case (YAC_CREEP): {
         method_stack[i] =
           yac_interp_method_creep_new(
             interp_stack->config[i].creep.creep_distance);
         break;
       }
-      case(USER_CALLBACK): {
+      case(YAC_USER_CALLBACK): {
         yac_func_compute_weights compute_weights_callback;
         void * user_data;
         yac_interp_method_callback_get_compute_weights_callback(
@@ -475,38 +475,38 @@ static size_t yac_interp_stack_config_get_entry_pack_size(
     entry->general.type,
     "yac_interp_stack_config_get_entry_pack_size");
   YAC_ASSERT(
-    entry->general.type != UNDEFINED,
+    entry->general.type != YAC_UNDEFINED,
     "ERROR(yac_interp_stack_config_get_entry_pack_size): "
     "invalid interpolation type")
   switch (entry->general.type) {
     default:
-    case (AVERAGE):
+    case (YAC_AVERAGE):
       return (size_t)int_pack_size + // type
              (size_t)int_pack_size + // reduction_type
              (size_t)int_pack_size;  // partial_coverage
-    case (RADIAL_BASIS_FUNCTION):
-    case (N_NEAREST_NEIGHBOR):
+    case (YAC_RADIAL_BASIS_FUNCTION):
+    case (YAC_N_NEAREST_NEIGHBOR):
       return (size_t)int_pack_size + // type
              (size_t)int_pack_size + // weight_type
              (size_t)int_pack_size + // n
              (size_t)dbl_pack_size;  // scale
-    case (CONSERVATIVE):
+    case (YAC_CONSERVATIVE):
       return (size_t)int_pack_size + // type
              (size_t)int_pack_size + // order
              (size_t)int_pack_size + // enforced_conserv
              (size_t)int_pack_size + // partial_coverage
              (size_t)int_pack_size;  // normalisation
-    case (SOURCE_TO_TARGET_MAP):
+    case (YAC_SOURCE_TO_TARGET_MAP):
       return (size_t)int_pack_size + // type
              (size_t)dbl_pack_size + // spread_distance
              (size_t)dbl_pack_size + // max_search_distance
              (size_t)int_pack_size;  // weight_type
-    case (FIXED_VALUE):
+    case (YAC_FIXED_VALUE):
       return (size_t)int_pack_size + // type
              (size_t)dbl_pack_size;  // value
-    case (BERNSTEIN_BEZIER):
+    case (YAC_BERNSTEIN_BEZIER):
       return (size_t)int_pack_size;  // type
-    case (USER_FILE):
+    case (YAC_USER_FILE):
       return (size_t)int_pack_size + // type
              yac_interp_stack_config_get_string_pack_size(
                entry->user_file.filename, comm) +
@@ -514,16 +514,16 @@ static size_t yac_interp_stack_config_get_entry_pack_size(
                entry->user_file.src_grid_name, comm) +
              yac_interp_stack_config_get_string_pack_size(
                entry->user_file.tgt_grid_name, comm);
-    case (CHECK):
+    case (YAC_CHECK):
       return (size_t)int_pack_size + // type
              yac_interp_stack_config_get_string_pack_size(
                entry->check.constructor_key, comm) + // constructor_key
              yac_interp_stack_config_get_string_pack_size(
                entry->check.do_search_key, comm);    // do_search_key
-    case (CREEP):
+    case (YAC_CREEP):
       return (size_t)int_pack_size + // type
              (size_t)int_pack_size;  // creep_distance
-    case (USER_CALLBACK):
+    case (YAC_USER_CALLBACK):
       return (size_t)int_pack_size + // type
              yac_interp_stack_config_get_string_pack_size(
                entry->user_callback.func_compute_weights_key, comm);
@@ -581,12 +581,12 @@ static void yac_interp_stack_config_pack_entry(
     entry->general.type,
     "yac_interp_stack_config_pack_entry");
   YAC_ASSERT(
-    entry->general.type != UNDEFINED,
+    entry->general.type != YAC_UNDEFINED,
     "ERROR(yac_interp_stack_config_pack_entry): "
     "invalid interpolation type")
   switch (entry->general.type) {
     default:
-    case (AVERAGE): {
+    case (YAC_AVERAGE): {
       int reduction_type = (int)(entry->average.reduction_type);
       yac_mpi_call(
         MPI_Pack(
@@ -598,8 +598,8 @@ static void yac_interp_stack_config_pack_entry(
           buffer, buffer_size, position, comm), comm);
       break;
     }
-    case (RADIAL_BASIS_FUNCTION):
-    case (N_NEAREST_NEIGHBOR): {
+    case (YAC_RADIAL_BASIS_FUNCTION):
+    case (YAC_N_NEAREST_NEIGHBOR): {
       YAC_ASSERT(
         entry->n_nearest_neighbor.config.n <= INT_MAX,
         "ERROR(yac_interp_stack_config_pack_entry): "
@@ -618,7 +618,7 @@ static void yac_interp_stack_config_pack_entry(
           buffer, buffer_size, position, comm), comm);
       break;
     }
-    case (CONSERVATIVE): {
+    case (YAC_CONSERVATIVE): {
       yac_mpi_call(
         MPI_Pack(
           &(entry->conservative.order), 1, MPI_INT,
@@ -638,7 +638,7 @@ static void yac_interp_stack_config_pack_entry(
         comm);
       break;
     }
-    case (SOURCE_TO_TARGET_MAP): {
+    case (YAC_SOURCE_TO_TARGET_MAP): {
       yac_mpi_call(
         MPI_Pack(
           &(entry->spmap.spread_distance), 1, MPI_DOUBLE,
@@ -654,16 +654,16 @@ static void yac_interp_stack_config_pack_entry(
         comm);
       break;
     }
-    case (FIXED_VALUE): {
+    case (YAC_FIXED_VALUE): {
       yac_mpi_call(
         MPI_Pack(
           &(entry->fixed.value), 1, MPI_DOUBLE,
           buffer, buffer_size, position, comm), comm);
       break;
     }
-    case (BERNSTEIN_BEZIER):
+    case (YAC_BERNSTEIN_BEZIER):
       break;
-    case (USER_FILE): {
+    case (YAC_USER_FILE): {
       yac_interp_stack_config_pack_string(
         entry->user_file.filename, buffer, buffer_size, position, comm);
       yac_interp_stack_config_pack_string(
@@ -672,21 +672,21 @@ static void yac_interp_stack_config_pack_entry(
         entry->user_file.tgt_grid_name, buffer, buffer_size, position, comm);
       break;
     }
-    case (CHECK): {
+    case (YAC_CHECK): {
       yac_interp_stack_config_pack_string(
         entry->check.constructor_key, buffer, buffer_size, position, comm);
       yac_interp_stack_config_pack_string(
         entry->check.do_search_key, buffer, buffer_size, position, comm);
       break;
     }
-    case (CREEP): {
+    case (YAC_CREEP): {
       yac_mpi_call(
         MPI_Pack(
           &(entry->creep.creep_distance), 1, MPI_INT,
           buffer, buffer_size, position, comm), comm);
       break;
     }
-    case (USER_CALLBACK): {
+    case (YAC_USER_CALLBACK): {
       yac_interp_stack_config_pack_string(
         entry->user_callback.func_compute_weights_key,
         buffer, buffer_size, position, comm);
@@ -750,12 +750,12 @@ static void yac_interp_stack_config_unpack_entry(
     entry->general.type,
     "yac_interp_stack_config_unpack_entry");
   YAC_ASSERT(
-    entry->general.type != UNDEFINED,
+    entry->general.type != YAC_UNDEFINED,
     "ERROR(yac_interp_stack_config_unpack_entry): "
     "invalid interpolation type")
   switch (type) {
     default:
-    case (AVERAGE): {
+    case (YAC_AVERAGE): {
       int reduction_type;
       yac_mpi_call(
         MPI_Unpack(
@@ -769,8 +769,8 @@ static void yac_interp_stack_config_unpack_entry(
           1, MPI_INT, comm), comm);
       break;
     }
-    case (RADIAL_BASIS_FUNCTION):
-    case (N_NEAREST_NEIGHBOR): {
+    case (YAC_RADIAL_BASIS_FUNCTION):
+    case (YAC_N_NEAREST_NEIGHBOR): {
       int type;
       yac_mpi_call(
         MPI_Unpack(
@@ -793,7 +793,7 @@ static void yac_interp_stack_config_unpack_entry(
           1, MPI_DOUBLE, comm), comm);
       break;
     }
-    case (CONSERVATIVE): {
+    case (YAC_CONSERVATIVE): {
       yac_mpi_call(
         MPI_Unpack(
           buffer, buffer_size, position,
@@ -815,7 +815,7 @@ static void yac_interp_stack_config_unpack_entry(
         (enum yac_interp_method_conserv_normalisation)normalisation;
       break;
     }
-    case (SOURCE_TO_TARGET_MAP): {
+    case (YAC_SOURCE_TO_TARGET_MAP): {
       yac_mpi_call(
         MPI_Unpack(
           buffer, buffer_size, position,
@@ -833,48 +833,48 @@ static void yac_interp_stack_config_unpack_entry(
         (enum yac_interp_spmap_weight_type)weight_type;
       break;
     }
-    case (FIXED_VALUE): {
+    case (YAC_FIXED_VALUE): {
       yac_mpi_call(
         MPI_Unpack(
           buffer, buffer_size, position,
           &(entry->fixed.value), 1, MPI_DOUBLE, comm), comm);
       break;
     }
-    case (BERNSTEIN_BEZIER):
+    case (YAC_BERNSTEIN_BEZIER):
       break;
-    case (USER_FILE): {
+    case (YAC_USER_FILE): {
       yac_interp_stack_config_unpack_n_string(
         buffer, buffer_size, position,
-        entry->user_file.filename, MAX_FILE_NAME_LENGTH, comm);
+        entry->user_file.filename, YAC_MAX_FILE_NAME_LENGTH, comm);
       yac_interp_stack_config_unpack_n_string(
         buffer, buffer_size, position,
-        entry->user_file.src_grid_name, MAX_FILE_NAME_LENGTH, comm);
+        entry->user_file.src_grid_name, YAC_MAX_FILE_NAME_LENGTH, comm);
       yac_interp_stack_config_unpack_n_string(
         buffer, buffer_size, position,
-        entry->user_file.tgt_grid_name, MAX_FILE_NAME_LENGTH, comm);
-      break;
-    }
-    case (CHECK): {
-      yac_interp_stack_config_unpack_n_string(
-        buffer, buffer_size, position,
-        entry->check.constructor_key, MAX_ROUTINE_NAME_LENGTH, comm);
-      yac_interp_stack_config_unpack_n_string(
-        buffer, buffer_size, position,
-        entry->check.do_search_key, MAX_ROUTINE_NAME_LENGTH, comm);
+        entry->user_file.tgt_grid_name, YAC_MAX_FILE_NAME_LENGTH, comm);
       break;
     }
-    case (CREEP): {
+    case (YAC_CHECK): {
+      yac_interp_stack_config_unpack_n_string(
+        buffer, buffer_size, position,
+        entry->check.constructor_key, YAC_MAX_ROUTINE_NAME_LENGTH, comm);
+      yac_interp_stack_config_unpack_n_string(
+        buffer, buffer_size, position,
+        entry->check.do_search_key, YAC_MAX_ROUTINE_NAME_LENGTH, comm);
+      break;
+    }
+    case (YAC_CREEP): {
       yac_mpi_call(
         MPI_Unpack(
           buffer, buffer_size, position,
           &(entry->creep.creep_distance), 1, MPI_INT, comm), comm);
       break;
     }
-    case (USER_CALLBACK): {
+    case (YAC_USER_CALLBACK): {
       yac_interp_stack_config_unpack_n_string(
         buffer, buffer_size, position,
         entry->user_callback.func_compute_weights_key,
-        MAX_ROUTINE_NAME_LENGTH, comm);
+        YAC_MAX_ROUTINE_NAME_LENGTH, comm);
       break;
     }
   }
@@ -941,7 +941,7 @@ void yac_interp_stack_config_add_average(
   union yac_interp_stack_config_entry * entry =
     yac_interp_stack_config_add_entry(interp_stack_config);
 
-  entry->average.type = AVERAGE;
+  entry->average.type = YAC_AVERAGE;
   entry->average.reduction_type = reduction_type;
   entry->average.partial_coverage = partial_coverage;
 }
@@ -954,12 +954,12 @@ void yac_interp_stack_config_add_nnn(
     yac_interp_stack_config_add_entry(interp_stack_config);
 
   if (type == NNN_RBF) {
-    entry->radial_basis_function.type = RADIAL_BASIS_FUNCTION;
+    entry->radial_basis_function.type = YAC_RADIAL_BASIS_FUNCTION;
     entry->radial_basis_function.config =
       (struct yac_nnn_config){
         .type = NNN_RBF, .n = n, .data.rbf_scale = scale};
   } else {
-    entry->n_nearest_neighbor.type = N_NEAREST_NEIGHBOR;
+    entry->n_nearest_neighbor.type = YAC_N_NEAREST_NEIGHBOR;
     entry->n_nearest_neighbor.config =
       (struct yac_nnn_config){
         .type = type, .n = n, .data.rbf_scale = scale};
@@ -974,7 +974,7 @@ void yac_interp_stack_config_add_conservative(
   union yac_interp_stack_config_entry * entry =
     yac_interp_stack_config_add_entry(interp_stack_config);
 
-  entry->conservative.type = CONSERVATIVE;
+  entry->conservative.type = YAC_CONSERVATIVE;
   entry->conservative.order = order;
   entry->conservative.enforced_conserv = enforced_conserv;
   entry->conservative.partial_coverage = partial_coverage;
@@ -989,7 +989,7 @@ void yac_interp_stack_config_add_spmap(
   union yac_interp_stack_config_entry * entry =
     yac_interp_stack_config_add_entry(interp_stack_config);
 
-  entry->spmap.type = SOURCE_TO_TARGET_MAP;
+  entry->spmap.type = YAC_SOURCE_TO_TARGET_MAP;
   entry->spmap.spread_distance = spread_distance;
   entry->spmap.max_search_distance = max_search_distance;
   entry->spmap.weight_type = weight_type;
@@ -1001,7 +1001,7 @@ void yac_interp_stack_config_add_hcsbb(
   union yac_interp_stack_config_entry * entry =
     yac_interp_stack_config_add_entry(interp_stack_config);
 
-  entry->hcsbb.type = BERNSTEIN_BEZIER;
+  entry->hcsbb.type = YAC_BERNSTEIN_BEZIER;
 }
 
 static void check_string(
@@ -1012,8 +1012,8 @@ static void check_string(
     string != NULL, "ERROR(%s:%d:%s): %s is NULL",
     file, line, routine, variable)
   YAC_ASSERT_F(
-    strlen(string) < MAX_FILE_NAME_LENGTH, "ERROR(%s:%d:%s): %s is too long",
-    file, line, routine, variable)
+    strlen(string) < YAC_MAX_FILE_NAME_LENGTH,
+    "ERROR(%s:%d:%s): %s is too long", file, line, routine, variable)
 }
 
 void yac_interp_stack_config_add_user_file(
@@ -1034,7 +1034,7 @@ void yac_interp_stack_config_add_user_file(
   union yac_interp_stack_config_entry * entry =
     yac_interp_stack_config_add_entry(interp_stack_config);
 
-  entry->user_file.type = USER_FILE;
+  entry->user_file.type = YAC_USER_FILE;
   strcpy(entry->user_file.filename, filename);
   strcpy(entry->user_file.src_grid_name, src_grid_name);
   strcpy(entry->user_file.tgt_grid_name, tgt_grid_name);
@@ -1046,7 +1046,7 @@ void yac_interp_stack_config_add_fixed(
   union yac_interp_stack_config_entry * entry =
     yac_interp_stack_config_add_entry(interp_stack_config);
 
-  entry->fixed.type = FIXED_VALUE;
+  entry->fixed.type = YAC_FIXED_VALUE;
   entry->fixed.value = value;
 }
 
@@ -1055,20 +1055,20 @@ void yac_interp_stack_config_add_check(
   char const * constructor_key, char const * do_search_key) {
 
   YAC_ASSERT_F(
-    !constructor_key || strlen(constructor_key) < MAX_ROUTINE_NAME_LENGTH,
+    !constructor_key || strlen(constructor_key) < YAC_MAX_ROUTINE_NAME_LENGTH,
     "ERROR(yac_interp_stack_config_add_check): "
     "constructor_key name \"%s\" is too long "
-    "(has to be smaller than %d)", constructor_key, MAX_ROUTINE_NAME_LENGTH);
+    "(has to be smaller than %d)", constructor_key, YAC_MAX_ROUTINE_NAME_LENGTH);
   YAC_ASSERT_F(
-    !do_search_key || strlen(do_search_key) < MAX_ROUTINE_NAME_LENGTH,
+    !do_search_key || strlen(do_search_key) < YAC_MAX_ROUTINE_NAME_LENGTH,
     "ERROR(yac_interp_stack_config_add_check): "
     "do_search_key name \"%s\" is too long "
-    "(has to be smaller than %d)", do_search_key, MAX_ROUTINE_NAME_LENGTH);
+    "(has to be smaller than %d)", do_search_key, YAC_MAX_ROUTINE_NAME_LENGTH);
 
   union yac_interp_stack_config_entry * entry =
     yac_interp_stack_config_add_entry(interp_stack_config);
 
-  entry->check.type = CHECK;
+  entry->check.type = YAC_CHECK;
   if (constructor_key) {
     strcpy(entry->check.constructor_key, constructor_key);
   } else {
@@ -1089,7 +1089,7 @@ void yac_interp_stack_config_add_creep(
   union yac_interp_stack_config_entry * entry =
     yac_interp_stack_config_add_entry(interp_stack_config);
 
-  entry->creep.type = CREEP;
+  entry->creep.type = YAC_CREEP;
   entry->creep.creep_distance = creep_distance;
 }
 
@@ -1105,7 +1105,7 @@ void yac_interp_stack_config_add_user_callback(
   union yac_interp_stack_config_entry * entry =
     yac_interp_stack_config_add_entry(interp_stack_config);
 
-  entry->user_callback.type = USER_CALLBACK;
+  entry->user_callback.type = YAC_USER_CALLBACK;
   strcpy(
     entry->user_callback.func_compute_weights_key, func_compute_weights_key);
 }
@@ -1142,7 +1142,7 @@ void yac_interp_stack_config_entry_get_average(
   int * partial_coverage) {
 
   YAC_ASSERT(
-    interp_stack_entry->general.type == AVERAGE,
+    interp_stack_entry->general.type == YAC_AVERAGE,
     "ERROR(yac_interp_stack_config_entry_get_average): "
     "wrong interpolation stack entry type");
 
@@ -1155,8 +1155,8 @@ void yac_interp_stack_config_entry_get_nnn(
   enum yac_interp_nnn_weight_type * type, size_t * n, double * scale) {
 
   YAC_ASSERT(
-    (interp_stack_entry->general.type == N_NEAREST_NEIGHBOR) ||
-    (interp_stack_entry->general.type == RADIAL_BASIS_FUNCTION),
+    (interp_stack_entry->general.type == YAC_N_NEAREST_NEIGHBOR) ||
+    (interp_stack_entry->general.type == YAC_RADIAL_BASIS_FUNCTION),
     "ERROR(yac_interp_stack_config_entry_get_nnn): "
     "wrong interpolation stack entry type");
 
@@ -1172,7 +1172,7 @@ void yac_interp_stack_config_entry_get_conservative(
   enum yac_interp_method_conserv_normalisation * normalisation) {
 
   YAC_ASSERT(
-    interp_stack_entry->general.type == CONSERVATIVE,
+    interp_stack_entry->general.type == YAC_CONSERVATIVE,
     "ERROR(yac_interp_stack_config_entry_get_conservative): "
     "wrong interpolation stack entry type");
 
@@ -1188,7 +1188,7 @@ void yac_interp_stack_config_entry_get_spmap(
   enum yac_interp_spmap_weight_type * weight_type) {
 
   YAC_ASSERT(
-    interp_stack_entry->general.type == SOURCE_TO_TARGET_MAP,
+    interp_stack_entry->general.type == YAC_SOURCE_TO_TARGET_MAP,
     "ERROR(yac_interp_stack_config_entry_get_spmap): "
     "wrong interpolation stack entry type");
 
@@ -1203,7 +1203,7 @@ void yac_interp_stack_config_entry_get_user_file(
   char const ** tgt_grid_name) {
 
   YAC_ASSERT(
-    interp_stack_entry->general.type == USER_FILE,
+    interp_stack_entry->general.type == YAC_USER_FILE,
     "ERROR(yac_interp_stack_config_entry_get_user_file): "
     "wrong interpolation stack entry type");
 
@@ -1217,7 +1217,7 @@ void yac_interp_stack_config_entry_get_fixed(
   double * value) {
 
   YAC_ASSERT(
-    interp_stack_entry->general.type == FIXED_VALUE,
+    interp_stack_entry->general.type == YAC_FIXED_VALUE,
     "ERROR(yac_interp_stack_config_entry_get_fixed): "
     "wrong interpolation stack entry type");
 
@@ -1229,7 +1229,7 @@ void yac_interp_stack_config_entry_get_check(
   char const ** constructor_key, char const ** do_search_key) {
 
   YAC_ASSERT(
-    interp_stack_entry->general.type == CHECK,
+    interp_stack_entry->general.type == YAC_CHECK,
     "ERROR(yac_interp_stack_config_entry_get_check): "
     "wrong interpolation stack entry type");
 
@@ -1242,7 +1242,7 @@ void yac_interp_stack_config_entry_get_creep(
   int * creep_distance) {
 
   YAC_ASSERT(
-    interp_stack_entry->general.type == CREEP,
+    interp_stack_entry->general.type == YAC_CREEP,
     "ERROR(yac_interp_stack_config_entry_get_creep): "
     "wrong interpolation stack entry type");
 
@@ -1254,7 +1254,7 @@ void yac_interp_stack_config_entry_get_user_callback(
   char const ** func_compute_weights_key) {
 
   YAC_ASSERT(
-    interp_stack_entry->general.type == USER_CALLBACK,
+    interp_stack_entry->general.type == YAC_USER_CALLBACK,
     "ERROR(yac_interp_stack_config_entry_get_user_callback): "
     "wrong interpolation stack entry type");
 

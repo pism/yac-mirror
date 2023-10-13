@@ -59,22 +59,22 @@
 #include "interp_method_spmap.h"
 #include "interp_method_callback.h"
 
-#define MAX_ROUTINE_NAME_LENGTH (256)
-#define MAX_FILE_NAME_LENGTH (512)
+#define YAC_MAX_ROUTINE_NAME_LENGTH (256)
+#define YAC_MAX_FILE_NAME_LENGTH (512)
 
 enum yac_interpolation_list {
-   UNDEFINED             = 0,
-   AVERAGE               = 1,
-   N_NEAREST_NEIGHBOR    = 2,
-   CONSERVATIVE          = 3,
-   SOURCE_TO_TARGET_MAP  = 4,
-   FIXED_VALUE           = 5,
-   USER_FILE             = 6,
-   CHECK                 = 7,
-   BERNSTEIN_BEZIER      = 8,
-   RADIAL_BASIS_FUNCTION = 9,
-   CREEP                 = 10,
-   USER_CALLBACK         = 11,
+   YAC_UNDEFINED             = 0,
+   YAC_AVERAGE               = 1,
+   YAC_N_NEAREST_NEIGHBOR    = 2,
+   YAC_CONSERVATIVE          = 3,
+   YAC_SOURCE_TO_TARGET_MAP  = 4,
+   YAC_FIXED_VALUE           = 5,
+   YAC_USER_FILE             = 6,
+   YAC_CHECK                 = 7,
+   YAC_BERNSTEIN_BEZIER      = 8,
+   YAC_RADIAL_BASIS_FUNCTION = 9,
+   YAC_CREEP                 = 10,
+   YAC_USER_CALLBACK         = 11,
 };
 
 /** \example test_interp_stack_config.c

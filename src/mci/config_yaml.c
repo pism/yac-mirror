@@ -464,7 +464,7 @@ DEF_INTERP_METHOD(user_file,
   DEF_INTERP_STACK_GET(user_file,
     &parameter_values[0].str_value,
     &src_grid_name, &tgt_grid_name),
-  DEF_STR_PARAM(filename, NULL, MAX_FILE_NAME_LENGTH));
+  DEF_STR_PARAM(filename, NULL, YAC_MAX_FILE_NAME_LENGTH));
 
 // interpolation method check
 DEF_INTERP_METHOD(check,
@@ -474,8 +474,8 @@ DEF_INTERP_METHOD(check,
   DEF_INTERP_STACK_GET(check,
     &parameter_values[0].str_value,
     &parameter_values[1].str_value),
-  DEF_STR_PARAM(constructor_key, "", MAX_ROUTINE_NAME_LENGTH),
-  DEF_STR_PARAM(do_search_key, "", MAX_ROUTINE_NAME_LENGTH));
+  DEF_STR_PARAM(constructor_key, "", YAC_MAX_ROUTINE_NAME_LENGTH),
+  DEF_STR_PARAM(do_search_key, "", YAC_MAX_ROUTINE_NAME_LENGTH));
 
 // interpolation method Bernstein Bezier
 DEF_INTERP_METHOD(bernstein_bezier,
@@ -515,7 +515,7 @@ DEF_INTERP_METHOD(user_callback,
   DEF_INTERP_STACK_ADD(user_callback, (char*)(parameters[0].str_value)),
   DEF_INTERP_STACK_GET(user_callback,
     &parameter_values[0].str_value),
-  DEF_STR_PARAM(func_compute_weights, NULL, MAX_ROUTINE_NAME_LENGTH));
+  DEF_STR_PARAM(func_compute_weights, NULL, YAC_MAX_ROUTINE_NAME_LENGTH));
 
 
 #define ADD_INTERPOLATION(NAME, TYPE) \
@@ -541,17 +541,17 @@ struct yac_interpolation_method {
   struct interp_method_parameter const * parameters;
   size_t num_parameters;
 } const interpolation_methods[] =
-  {ADD_INTERPOLATION(average, AVERAGE),
-   ADD_INTERPOLATION(nnn, N_NEAREST_NEIGHBOR),
-   ADD_INTERPOLATION(conservative, CONSERVATIVE),
-   ADD_INTERPOLATION(source_to_target_map, SOURCE_TO_TARGET_MAP),
-   ADD_INTERPOLATION(fixed, FIXED_VALUE),
-   ADD_INTERPOLATION(user_file, USER_FILE),
-   ADD_INTERPOLATION(check, CHECK),
-   ADD_INTERPOLATION(bernstein_bezier, BERNSTEIN_BEZIER),
-   ADD_INTERPOLATION(rbf, RADIAL_BASIS_FUNCTION),
-   ADD_INTERPOLATION(creep, CREEP),
-   ADD_INTERPOLATION(user_callback, USER_CALLBACK)};
+  {ADD_INTERPOLATION(average, YAC_AVERAGE),
+   ADD_INTERPOLATION(nnn, YAC_N_NEAREST_NEIGHBOR),
+   ADD_INTERPOLATION(conservative, YAC_CONSERVATIVE),
+   ADD_INTERPOLATION(source_to_target_map, YAC_SOURCE_TO_TARGET_MAP),
+   ADD_INTERPOLATION(fixed, YAC_FIXED_VALUE),
+   ADD_INTERPOLATION(user_file, YAC_USER_FILE),
+   ADD_INTERPOLATION(check, YAC_CHECK),
+   ADD_INTERPOLATION(bernstein_bezier, YAC_BERNSTEIN_BEZIER),
+   ADD_INTERPOLATION(rbf, YAC_RADIAL_BASIS_FUNCTION),
+   ADD_INTERPOLATION(creep, YAC_CREEP),
+   ADD_INTERPOLATION(user_callback, YAC_USER_CALLBACK)};
 size_t num_interpolation_methods =
   sizeof(interpolation_methods)/sizeof(interpolation_methods[0]);
 
