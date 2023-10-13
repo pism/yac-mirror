@@ -51,6 +51,7 @@
 
 #include "grid.h"
 #include "grid_cell.h"
+#include "field_data_set.h"
 
 struct yac_basic_grid {
   char * name;
@@ -194,21 +195,6 @@ struct yac_basic_grid_data * yac_basic_grid_get_data(
   return &(grid->data);
 }
 
-static struct yac_field_data * get_field_data(
-  struct yac_field_data_set * field_data_set, enum yac_location location) {
-
-  YAC_ASSERT(
-    (location == CELL) || (location == CORNER) || (location == EDGE),
-    "ERROR(get_field_data): invalid location")
-
-  switch (location) {
-    default:
-    case (CELL): return &field_data_set->cell;
-    case (CORNER): return &field_data_set->vertex;
-    case (EDGE): return &field_data_set->edge;
-  };
-}
-
 size_t yac_basic_grid_get_data_size(
   struct yac_basic_grid * grid, enum yac_location location) {
 
@@ -332,7 +318,9 @@ struct yac_field_data * yac_basic_grid_get_field_data(
   if (grid->is_empty)
     return NULL;
   else
-    return get_field_data(&(grid->field_data_set), location);
+    return
+      yac_field_data_set_get_field_data(
+        &(grid->field_data_set), location);
 }
 
 void yac_basic_grid_data_free(struct yac_basic_grid_data grid) {
@@ -392,66 +380,7 @@ size_t yac_field_data_add_coordinates_nocpy(
   return coordinates_idx;
 }
 
-struct yac_field_data_set yac_field_data_set_init() {
-  struct yac_field_data_set field_data_set =
-    {.cell = yac_field_data_init(),
-     .vertex = yac_field_data_init(),
-     .edge = yac_field_data_init()};
-  return field_data_set;
-}
-
-size_t yac_field_data_set_add_mask_nocpy(
-  struct yac_field_data_set * field_data_set,
-  enum yac_location location, int const * mask,
-  char const * mask_name) {
-
-  return
-    yac_field_data_add_mask_nocpy(
-      get_field_data(
-        field_data_set, location), mask, mask_name);
-}
-
-size_t yac_field_data_set_add_mask(
-  struct yac_field_data_set * field_data_set,
-  enum yac_location location, int const * mask,
-  size_t count, char const * mask_name) {
-
-  int * mask_cpy = xmalloc(count * sizeof(*mask_cpy));
-  memcpy(mask_cpy, mask, count * sizeof(*mask));
-
-  char * mask_name_cpy =
-    (mask_name != NULL)?strdup(mask_name):NULL;
-
-  return
-    yac_field_data_set_add_mask_nocpy(
-      field_data_set, location, mask_cpy,
-      mask_name_cpy);
-}
-
-size_t yac_field_data_set_add_coordinates_nocpy(
-  struct yac_field_data_set * field_data_set,
-  enum yac_location location, yac_coordinate_pointer coordinates) {
-
-  return
-    yac_field_data_add_coordinates_nocpy(
-      get_field_data(field_data_set, location), coordinates);
-}
-
-size_t yac_field_data_set_add_coordinates(
-  struct yac_field_data_set * field_data_set,
-  enum yac_location location, yac_coordinate_pointer coordinates,
-  size_t count) {
-
-  yac_coordinate_pointer coordinates_cpy =
-    xmalloc(count * sizeof(*coordinates_cpy));
-  memcpy(coordinates_cpy, coordinates, count * sizeof(*coordinates));
-
-  return
-    yac_field_data_set_add_coordinates_nocpy(
-      field_data_set, location, coordinates_cpy);
-}
-
-static void yac_field_data_free(struct yac_field_data field_data) {
+void yac_field_data_free(struct yac_field_data field_data) {
 
   for (size_t i = 0; i < field_data.masks_count; ++i) {
     free(field_data.masks[i].name);
@@ -461,10 +390,4 @@ static void yac_field_data_free(struct yac_field_data field_data) {
   for (size_t i = 0; i < field_data.coordinates_count; ++i)
     free(field_data.coordinates[i]);
   free(field_data.coordinates);
-}
-
-void yac_field_data_set_free(struct yac_field_data_set field_data_set) {
-  yac_field_data_free(field_data_set.cell);
-  yac_field_data_free(field_data_set.vertex);
-  yac_field_data_free(field_data_set.edge);
 }

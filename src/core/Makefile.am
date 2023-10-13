@@ -77,6 +77,8 @@ libyac_core_a_SOURCES = \
         dist_grid.h \
         ensure_array_size.c \
         ensure_array_size.h \
+        field_data_set.c \
+        field_data_set.h \
         geometry.h \
         grid.c \
         grid.h \

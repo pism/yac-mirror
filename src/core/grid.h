@@ -66,10 +66,6 @@ struct yac_field_data {
   size_t coordinates_count;
 };
 
-struct yac_field_data_set {
-  struct yac_field_data cell, vertex, edge;
-};
-
 struct yac_interp_field {
   enum yac_location location;
   size_t coordinates_idx;
@@ -176,23 +172,7 @@ size_t yac_field_data_add_mask_nocpy(
   char const * mask_name);
 size_t yac_field_data_add_coordinates_nocpy(
   struct yac_field_data * field_data, yac_coordinate_pointer coordinates);
-
-struct yac_field_data_set yac_field_data_set_init();
-size_t yac_field_data_set_add_mask(
-  struct yac_field_data_set * field_data_set,
-  enum yac_location location, int const * mask, size_t count,
-  char const * mask_name);
-size_t yac_field_data_set_add_coordinates(
-  struct yac_field_data_set * field_data_set,
-  enum yac_location location, yac_coordinate_pointer coordinates,
-  size_t count);
-size_t yac_field_data_set_add_mask_nocpy(
-  struct yac_field_data_set * field_data_set,
-  enum yac_location location, int const * mask, char const * mask_name);
-size_t yac_field_data_set_add_coordinates_nocpy(
-  struct yac_field_data_set * field_data_set,
-  enum yac_location location, yac_coordinate_pointer coordinates);
-void yac_field_data_set_free(struct yac_field_data_set field_data_set);
+void yac_field_data_free(struct yac_field_data field_data);
 
 #endif // GRID_H
 

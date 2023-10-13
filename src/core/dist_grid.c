@@ -62,6 +62,7 @@
 #include "sphere_part.h"
 #include "ensure_array_size.h"
 #include "interp_grid.h"
+#include "field_data_set.h"
 
 struct single_remote_point {
   yac_int global_id;
