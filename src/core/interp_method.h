@@ -56,7 +56,7 @@ struct interp_method_vtable {
    size_t (*do_search)(struct interp_method * method,
                        struct interp_grid * grid,
                        size_t * tgt_points, size_t count,
-                       struct interp_weights * weights);
+                       struct yac_interp_weights * weights);
    void (*delete)(struct interp_method * method);
 };
 
@@ -65,7 +65,7 @@ struct interp_method {
    struct interp_method_vtable *vtable;
 };
 
-struct interp_weights * yac_interp_method_do_search(
+struct yac_interp_weights * yac_interp_method_do_search(
   struct interp_method ** method, struct interp_grid * grid);
 
 void yac_interp_method_delete(struct interp_method ** method);

@@ -236,7 +236,7 @@ static void source_main(MPI_Comm global_comm,
          .data.gauss_scale = YAC_DEFAULT_GAUSS_SCALE}),
      yac_interp_method_fixed_new(-1), NULL}};
 
-  struct interp_weights * weights[4];
+  struct yac_interp_weights * weights[4];
   for (size_t i = 0; i < num_stacks; ++i) {
     weights[i] = yac_interp_method_do_search(method_stack[i], interp_grid);
     yac_interp_method_delete(method_stack[i]);
@@ -434,7 +434,7 @@ static void target_main(MPI_Comm global_comm,
      yac_interp_method_fixed_new(-1), NULL}};
 
 
-  struct interp_weights * weights[4];
+  struct yac_interp_weights * weights[4];
   for (size_t i = 0; i < num_stacks; ++i) {
     weights[i] = yac_interp_method_do_search(method_stack[i], interp_grid);
     yac_interp_method_delete(method_stack[i]);

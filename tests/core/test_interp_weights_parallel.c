@@ -72,16 +72,16 @@ static void get_basic_grid_data(
   size_t * num_edges);
 static int check_fixed_results(
   struct yac_basic_grid_data * grid, int is_src,
-  struct interp_weights * weights,
+  struct yac_interp_weights * weights,
   enum interp_weights_reorder_type reorder_type,
   double * field_data);
 static int check_direct_results(
   struct yac_basic_grid_data * grid, int is_src,
-  struct interp_weights * weights,
+  struct yac_interp_weights * weights,
   enum interp_weights_reorder_type reorder_type, size_t collection_size,
   double *** src_data, double *** src_frac_masks, double ** tgt_data);
 static int check_results_ref(
-  int is_src, struct interp_weights * weights,
+  int is_src, struct yac_interp_weights * weights,
   enum interp_weights_reorder_type reorder_type, double * src_data,
   double * tgt_data, double * ref_tgt_data, size_t tgt_size);
 
@@ -299,7 +299,7 @@ int main(int argc, char** argv) {
 
       for (int j = MAX(max_weight_type, DIRECT); j <= (int)WSUM; ++j) {
 
-        struct interp_weights * weights =
+        struct yac_interp_weights * weights =
           yac_interp_weights_new(
             MPI_COMM_WORLD, YAC_LOC_CELL,
             (enum yac_location[]){YAC_LOC_CELL}, 1);
@@ -391,7 +391,7 @@ int main(int argc, char** argv) {
       yac_interp_grid_new(grid_pair, filenames[1], filenames[0],
                           num_src_fields, src_fields, tgt_field);
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_weights_new(
         MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
@@ -461,7 +461,7 @@ int main(int argc, char** argv) {
       struct interp_method * method_stack[2] = {
         yac_interp_method_file_new(
           weight_file_name, src_grid_name, tgt_grid_name), NULL};
-      struct interp_weights * weights_from_file =
+      struct yac_interp_weights * weights_from_file =
         yac_interp_method_do_search(method_stack, interp_grid);
       yac_interp_method_delete(method_stack);
 
@@ -531,7 +531,7 @@ int main(int argc, char** argv) {
       yac_interp_grid_new(grid_pair, filenames[1], filenames[0],
                           num_src_fields, src_fields, tgt_field);
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_weights_new(
         MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
@@ -637,7 +637,7 @@ int main(int argc, char** argv) {
       struct interp_method * method_stack[2] = {
         yac_interp_method_file_new(
           weight_file_name, src_grid_name, tgt_grid_name), NULL};
-      struct interp_weights * weights_from_file =
+      struct yac_interp_weights * weights_from_file =
         yac_interp_method_do_search(method_stack, interp_grid);
       yac_interp_method_delete(method_stack);
 
@@ -719,7 +719,7 @@ int main(int argc, char** argv) {
       yac_interp_grid_new(grid_pair, filenames[1], filenames[0],
                           num_src_fields, src_fields, tgt_field);
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_weights_new(
         MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
@@ -775,7 +775,7 @@ int main(int argc, char** argv) {
 
   { // test yac_interp_weights_wcopy_weights
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_weights_new(
         MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
@@ -1128,7 +1128,7 @@ int main(int argc, char** argv) {
   { // test yac_interp_weights_wcopy_weights, sources are distributed among
     // processes and partially available on multiple ones
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_weights_new(
         MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
@@ -1401,7 +1401,7 @@ int main(int argc, char** argv) {
 
   { // test weights using multiple source fields
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_weights_new(
         MPI_COMM_WORLD, YAC_LOC_CELL,
         (enum yac_location[]){YAC_LOC_CELL, YAC_LOC_CORNER, YAC_LOC_EDGE}, 3);
@@ -1663,7 +1663,7 @@ int main(int argc, char** argv) {
   { // test interfaces for multiple source fields but only using
     // a single source field
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_weights_new(
         MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
@@ -1777,7 +1777,7 @@ int main(int argc, char** argv) {
   { // test interfaces for multiple source fields,
     // the target points are available on all processes
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_weights_new(
         MPI_COMM_WORLD, YAC_LOC_CELL,
         (enum yac_location[]){YAC_LOC_CELL, YAC_LOC_CORNER}, 2);
@@ -1913,7 +1913,7 @@ int main(int argc, char** argv) {
 
   { // test with stencil that writes to multiple locations on a single process
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_weights_new(
         MPI_COMM_WORLD, YAC_LOC_CELL,
         (enum yac_location[]){YAC_LOC_CELL, YAC_LOC_CORNER}, 2);
@@ -2002,7 +2002,7 @@ int main(int argc, char** argv) {
 
   { // test writing empty stencil data to file
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_weights_new(
         MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
@@ -2030,7 +2030,7 @@ int main(int argc, char** argv) {
 
   { // test writing empty stencil data to file
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_weights_new(
         MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
@@ -2058,7 +2058,7 @@ int main(int argc, char** argv) {
 
   { // test writing empty stencil data to file
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_weights_new(
         MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
@@ -2087,7 +2087,7 @@ int main(int argc, char** argv) {
 
   { // test writing empty stencil data to file
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_weights_new(
         MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
@@ -2119,7 +2119,7 @@ int main(int argc, char** argv) {
 
   { // test writing empty stencil data to file
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_weights_new(
         MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
@@ -2151,7 +2151,7 @@ int main(int argc, char** argv) {
 
   { // test writing empty stencil data to file
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_weights_new(
         MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
@@ -2180,7 +2180,7 @@ int main(int argc, char** argv) {
 
   { // checking for a bug that occured then writing weights to file
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_weights_new(
         MPI_COMM_WORLD, YAC_LOC_CELL,
         (enum yac_location[]){YAC_LOC_CELL, YAC_LOC_CORNER}, 2);
@@ -2251,7 +2251,7 @@ int main(int argc, char** argv) {
 
 static int check_fixed_results(
   struct yac_basic_grid_data * grid, int is_src,
-  struct interp_weights * weights,
+  struct yac_interp_weights * weights,
   enum interp_weights_reorder_type reorder_type,
   double * field_data) {
 
@@ -2299,7 +2299,7 @@ static int check_fixed_results(
 
 static int check_direct_results(
   struct yac_basic_grid_data * grid, int is_src,
-  struct interp_weights * weights,
+  struct yac_interp_weights * weights,
   enum interp_weights_reorder_type reorder_type, size_t collection_size,
   double *** src_data, double *** src_frac_masks, double ** tgt_data) {
 
@@ -2457,7 +2457,7 @@ static struct yac_basic_grid_data
 }
 
 static int check_results_ref(
-  int is_src, struct interp_weights * weights,
+  int is_src, struct yac_interp_weights * weights,
   enum interp_weights_reorder_type reorder_type, double * src_data,
   double * tgt_data, double * ref_tgt_data, size_t tgt_size) {
 

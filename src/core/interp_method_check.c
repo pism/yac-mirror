@@ -54,7 +54,7 @@
 static size_t do_search_check(struct interp_method * method,
                               struct interp_grid * interp_grid,
                               size_t * tgt_points, size_t count,
-                              struct interp_weights * weights);
+                              struct yac_interp_weights * weights);
 static void delete_check(struct interp_method * method);
 
 static struct interp_method_vtable
@@ -72,7 +72,7 @@ struct interp_method_check {
 static size_t do_search_check (struct interp_method * method,
                                struct interp_grid * interp_grid,
                                size_t * tgt_points, size_t count,
-                               struct interp_weights * weights) {
+                               struct yac_interp_weights * weights) {
 
   struct interp_method_check * method_check =
     (struct interp_method_check *)method;

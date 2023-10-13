@@ -263,9 +263,9 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
        yac_interp_method_fixed_new(1337 + 1),
        NULL};
 
-    struct interp_weights * weights_out =
+    struct yac_interp_weights * weights_out =
       yac_interp_method_do_search(method_stack_out, interp_grid_out);
-    struct interp_weights * weights_in =
+    struct yac_interp_weights * weights_in =
       yac_interp_method_do_search(method_stack_in, interp_grid_in);
 
     yac_interp_method_delete(method_stack_in);
@@ -363,9 +363,9 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
        yac_interp_method_fixed_new(1337 + 1),
        NULL};
 
-    struct interp_weights * weights_out =
+    struct yac_interp_weights * weights_out =
       yac_interp_method_do_search(method_stack_out, interp_grid_out);
-    struct interp_weights * weights_in =
+    struct yac_interp_weights * weights_in =
       yac_interp_method_do_search(method_stack_in, interp_grid_in);
 
     yac_interp_method_delete(method_stack_in);
@@ -463,9 +463,9 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
        yac_interp_method_fixed_new(1337 + 1),
        NULL};
 
-    struct interp_weights * weights_out =
+    struct yac_interp_weights * weights_out =
       yac_interp_method_do_search(method_stack_out, interp_grid_out);
-    struct interp_weights * weights_in =
+    struct yac_interp_weights * weights_in =
       yac_interp_method_do_search(method_stack_in, interp_grid_in);
 
     yac_interp_method_delete(method_stack_in);
@@ -576,9 +576,9 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
        yac_interp_method_fixed_new(1337 + 1),
        NULL};
 
-    struct interp_weights * weights_out =
+    struct yac_interp_weights * weights_out =
       yac_interp_method_do_search(method_stack_out, interp_grid_out);
-    struct interp_weights * weights_in =
+    struct yac_interp_weights * weights_in =
       yac_interp_method_do_search(method_stack_in, interp_grid_in);
 
     yac_interp_method_delete(method_stack_in);
@@ -685,9 +685,9 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
        yac_interp_method_fixed_new(1337 + 1),
        NULL};
 
-    struct interp_weights * weights_out =
+    struct yac_interp_weights * weights_out =
       yac_interp_method_do_search(method_stack_out, interp_grid_out);
-    struct interp_weights * weights_in =
+    struct yac_interp_weights * weights_in =
       yac_interp_method_do_search(method_stack_in, interp_grid_in);
 
     yac_interp_method_delete(method_stack_in);
@@ -913,9 +913,9 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
        yac_interp_method_fixed_new(1337 + 1),
        NULL};
 
-    struct interp_weights * weights_in =
+    struct yac_interp_weights * weights_in =
       yac_interp_method_do_search(method_stack_in, interp_grid_in);
-    struct interp_weights * weights_out =
+    struct yac_interp_weights * weights_out =
       yac_interp_method_do_search(method_stack_out, interp_grid_out);
 
     yac_interp_method_delete(method_stack_out);
@@ -1013,9 +1013,9 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
        yac_interp_method_fixed_new(1337 + 1),
        NULL};
 
-    struct interp_weights * weights_in =
+    struct yac_interp_weights * weights_in =
       yac_interp_method_do_search(method_stack_in, interp_grid_in);
-    struct interp_weights * weights_out =
+    struct yac_interp_weights * weights_out =
       yac_interp_method_do_search(method_stack_out, interp_grid_out);
 
     yac_interp_method_delete(method_stack_out);
@@ -1113,9 +1113,9 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
        yac_interp_method_fixed_new(1337 + 1),
        NULL};
 
-    struct interp_weights * weights_in =
+    struct yac_interp_weights * weights_in =
       yac_interp_method_do_search(method_stack_in, interp_grid_in);
-    struct interp_weights * weights_out =
+    struct yac_interp_weights * weights_out =
       yac_interp_method_do_search(method_stack_out, interp_grid_out);
 
     yac_interp_method_delete(method_stack_out);
@@ -1226,9 +1226,9 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
        yac_interp_method_fixed_new(1337 + 1),
        NULL};
 
-    struct interp_weights * weights_in =
+    struct yac_interp_weights * weights_in =
       yac_interp_method_do_search(method_stack_in, interp_grid_in);
-    struct interp_weights * weights_out =
+    struct yac_interp_weights * weights_out =
       yac_interp_method_do_search(method_stack_out, interp_grid_out);
 
     yac_interp_method_delete(method_stack_out);
@@ -1335,9 +1335,9 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
        yac_interp_method_fixed_new(1337 + 1),
        NULL};
 
-    struct interp_weights * weights_in =
+    struct yac_interp_weights * weights_in =
       yac_interp_method_do_search(method_stack_in, interp_grid_in);
-    struct interp_weights * weights_out =
+    struct yac_interp_weights * weights_out =
       yac_interp_method_do_search(method_stack_out, interp_grid_out);
 
     yac_interp_method_delete(method_stack_out);

@@ -208,7 +208,7 @@ static void source_main(MPI_Comm global_comm,
        (struct yac_nnn_config){.type = NNN_RBF, .n = 9,
                                .data.rbf_scale = YAC_DEFAULT_RBF_SCALE}), NULL};
 
-  struct interp_weights * weights =
+  struct yac_interp_weights * weights =
     yac_interp_method_do_search(method_stack, interp_grid);
 
   yac_interp_method_delete(method_stack);
@@ -313,7 +313,7 @@ static void target_main(MPI_Comm global_comm,
        (struct yac_nnn_config){.type = NNN_RBF, .n = 9,
                                .data.rbf_scale = YAC_DEFAULT_RBF_SCALE}), NULL};
 
-  struct interp_weights * weights =
+  struct yac_interp_weights * weights =
     yac_interp_method_do_search(method_stack, interp_grid);
 
   yac_interp_method_delete(method_stack);

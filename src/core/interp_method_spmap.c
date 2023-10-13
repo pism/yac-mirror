@@ -56,7 +56,7 @@
 static size_t do_search_spmap(struct interp_method * method,
                               struct interp_grid * interp_grid,
                               size_t * tgt_points, size_t count,
-                              struct interp_weights * weights);
+                              struct yac_interp_weights * weights);
 static void delete_spmap(struct interp_method * method);
 
 static struct interp_method_vtable
@@ -211,7 +211,7 @@ static void remove_disconnected_points(
 static size_t do_search_spmap (struct interp_method * method,
                                struct interp_grid * interp_grid,
                                size_t * tgt_points, size_t count,
-                               struct interp_weights * weights) {
+                               struct yac_interp_weights * weights) {
 
   YAC_ASSERT(
     yac_interp_grid_get_num_src_fields(interp_grid) == 1,

@@ -148,7 +148,7 @@ int main(void) {
         {yac_interp_method_avg_new(AVG_ARITHMETIC, partial_coverage),
         yac_interp_method_fixed_new(-1.0), NULL};
 
-      struct interp_weights * weights =
+      struct yac_interp_weights * weights =
         yac_interp_method_do_search(method_stack, interp_grid);
 
       for (size_t i = 0; i < num_reorder_types; ++i) {
@@ -280,7 +280,7 @@ int main(void) {
       {yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
        yac_interp_method_fixed_new(-1.0), NULL};
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
     for (size_t i = 0; i < num_reorder_types; ++i) {
@@ -434,7 +434,7 @@ int main(void) {
       {yac_interp_method_avg_new(AVG_DIST, 0),
        yac_interp_method_fixed_new(-1.0), NULL};
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
     for (size_t i = 0; i < num_reorder_types; ++i) {
@@ -596,7 +596,7 @@ int main(void) {
       {yac_interp_method_avg_new(AVG_DIST, 1),
        yac_interp_method_fixed_new(-1.0), NULL};
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
     for (size_t i = 0; i < num_reorder_types; ++i) {
@@ -735,7 +735,7 @@ int main(void) {
       {yac_interp_method_avg_new(AVG_DIST, 1),
        yac_interp_method_fixed_new(-1.0), NULL};
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
     for (size_t i = 0; i < num_reorder_types; ++i) {
@@ -884,7 +884,7 @@ int main(void) {
       {yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
        yac_interp_method_fixed_new(-1.0), NULL};
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
     for (size_t i = 0; i < num_reorder_types; ++i) {
@@ -1057,7 +1057,7 @@ int main(void) {
                   {yac_interp_method_avg_new(AVG_BARY, partial_coverage),
                    yac_interp_method_fixed_new(-1.0), NULL};
 
-                struct interp_weights * weights =
+                struct yac_interp_weights * weights =
                   yac_interp_method_do_search(method_stack, interp_grid);
 
                 for (size_t i = 0; i < num_reorder_types; ++i) {
@@ -1304,7 +1304,7 @@ int main(void) {
           {yac_interp_method_avg_new(AVG_BARY, partial_coverage),
            yac_interp_method_fixed_new(-1.0), NULL};
 
-        struct interp_weights * weights =
+        struct yac_interp_weights * weights =
           yac_interp_method_do_search(method_stack, interp_grid);
 
         for (size_t i = 0; i < num_reorder_types; ++i) {
@@ -1559,7 +1559,7 @@ int main(void) {
                  weight_types[weight_types_idx], partial_coverage),
                yac_interp_method_fixed_new(-1.0), NULL};
 
-            struct interp_weights * weights =
+            struct yac_interp_weights * weights =
               yac_interp_method_do_search(method_stack, interp_grid);
 
             for (size_t i = 0; i < num_reorder_types; ++i) {

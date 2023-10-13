@@ -59,7 +59,7 @@ enum interp_weights_reorder_type {
   MAPPING_ON_TGT, //!< weights will be applied at target processes
 };
 
-struct interp_weights;
+struct yac_interp_weights;
 
 /**
  * Constructor for interpolation weights.
@@ -69,7 +69,7 @@ struct interp_weights;
  * @param[in] num_src_fields number of source fields
  * @return interpolation weights
  */
-struct interp_weights * yac_interp_weights_new(
+struct yac_interp_weights * yac_interp_weights_new(
   MPI_Comm comm, enum yac_location tgt_location,
   enum yac_location * src_locations, size_t num_src_fields);
 
@@ -81,7 +81,7 @@ struct interp_weights * yac_interp_weights_new(
  *                        the provided targets
  */
 void yac_interp_weights_add_fixed(
-  struct interp_weights * weights, struct remote_points * tgts,
+  struct yac_interp_weights * weights, struct remote_points * tgts,
   double fixed_value);
 
 /**
@@ -93,7 +93,7 @@ void yac_interp_weights_add_fixed(
  * @param[in] w               weights
  */
 void yac_interp_weights_add_wsum(
-  struct interp_weights * weights, struct remote_points * tgts,
+  struct yac_interp_weights * weights, struct remote_points * tgts,
   size_t * num_src_per_tgt, struct remote_point * srcs, double * w);
 
 /**
@@ -104,7 +104,7 @@ void yac_interp_weights_add_wsum(
  * @param[in] srcs            sources
  */
 void yac_interp_weights_add_sum(
-  struct interp_weights * weights, struct remote_points * tgts,
+  struct yac_interp_weights * weights, struct remote_points * tgts,
   size_t * num_src_per_tgt, struct remote_point * srcs);
 
 /**
@@ -114,7 +114,7 @@ void yac_interp_weights_add_sum(
  * @param[in] srcs    sources
  */
 void yac_interp_weights_add_direct(
-  struct interp_weights * weights, struct remote_points * tgts,
+  struct yac_interp_weights * weights, struct remote_points * tgts,
   struct remote_point * srcs);
 
 /**
@@ -131,7 +131,7 @@ void yac_interp_weights_add_direct(
  *         num_src_per_field_per_tgt[tgts->count][num_src_fields]
  */
 void yac_interp_weights_add_wsum_mf(
-  struct interp_weights * weights, struct remote_points * tgts,
+  struct yac_interp_weights * weights, struct remote_points * tgts,
   size_t * num_src_per_field_per_tgt, struct remote_point ** srcs_per_field,
   double * w, size_t num_src_fields);
 
@@ -148,7 +148,7 @@ void yac_interp_weights_add_wsum_mf(
  *         num_src_per_field_per_tgt[tgts->count][num_src_fields]
  */
 void yac_interp_weights_add_sum_mf(
-  struct interp_weights * weights, struct remote_points * tgts,
+  struct yac_interp_weights * weights, struct remote_points * tgts,
   size_t * num_src_per_field_per_tgt, struct remote_point ** srcs_per_field,
   size_t num_src_fields);
 
@@ -162,7 +162,7 @@ void yac_interp_weights_add_sum_mf(
  * @param[in] num_src_fields    number of input source fields
  */
 void yac_interp_weights_add_direct_mf(
-  struct interp_weights * weights, struct remote_points * tgts,
+  struct yac_interp_weights * weights, struct remote_points * tgts,
   size_t * src_field_indices, struct remote_point ** srcs_per_field,
   size_t num_src_fields);
 
@@ -179,7 +179,7 @@ void yac_interp_weights_add_direct_mf(
  * @remark this call is collective
  */
 void yac_interp_weights_wcopy_weights(
-  struct interp_weights * weights, struct remote_points * tgts,
+  struct yac_interp_weights * weights, struct remote_points * tgts,
   size_t * num_stencils_per_tgt, size_t * stencil_indices,
   int * stencil_ranks, double * w);
 
@@ -192,7 +192,7 @@ void yac_interp_weights_wcopy_weights(
  * @remark this call is collective
  */
 void yac_interp_weights_write_to_file(
-  struct interp_weights * weights, char const * filename,
+  struct yac_interp_weights * weights, char const * filename,
   char const * src_grid_name, char const * tgt_grid_name);
 
 /**
@@ -215,7 +215,7 @@ void yac_interp_weights_write_to_file(
  *         y = scaling_factor * x + scaling_summand
  */
 struct yac_interpolation * yac_interp_weights_get_interpolation(
-  struct interp_weights * weights, enum interp_weights_reorder_type reorder,
+  struct yac_interp_weights * weights, enum interp_weights_reorder_type reorder,
   size_t collection_size, double frac_mask_fallback_value,
   double scaling_factor, double scaling_summand);
 
@@ -224,7 +224,8 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
  * @param[in] weights interpolation weights
  * @return count of all targets in weights with a stencil
  */
-size_t yac_interp_weights_get_interp_count(struct interp_weights * weights);
+size_t yac_interp_weights_get_interp_count(
+  struct yac_interp_weights * weights);
 
 /**
  * returns the global ids of all targets for which the weights contain a
@@ -232,12 +233,13 @@ size_t yac_interp_weights_get_interp_count(struct interp_weights * weights);
  * @param[in] weights interpolation weights
  * @return global ids of all targets in weights with a stencil
  */
-yac_int * yac_interp_weights_get_interp_tgt(struct interp_weights * weights);
+yac_int * yac_interp_weights_get_interp_tgt(
+  struct yac_interp_weights * weights);
 
 /**
  * Destructor for interpolation weights.
  * @param[inout] weights interpolation weights
  */
-void yac_interp_weights_delete(struct interp_weights * weights);
+void yac_interp_weights_delete(struct yac_interp_weights * weights);
 
 #endif // INTERP_WEIGHTS_H

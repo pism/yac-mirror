@@ -55,11 +55,11 @@
 static size_t do_search_nnn(struct interp_method * method,
                             struct interp_grid * interp_grid,
                             size_t * tgt_points, size_t count,
-                            struct interp_weights * weights);
+                            struct yac_interp_weights * weights);
 static size_t do_search_1nn(struct interp_method * method,
                             struct interp_grid * interp_grid,
                             size_t * tgt_points, size_t count,
-                            struct interp_weights * weights);
+                            struct yac_interp_weights * weights);
 static void delete_nnn(struct interp_method * method);
 
 static struct interp_method_vtable
@@ -268,7 +268,7 @@ static void compute_weights_rbf(
 static size_t do_search_nnn (struct interp_method * method,
                              struct interp_grid * interp_grid,
                              size_t * tgt_points, size_t count,
-                             struct interp_weights * weights) {
+                             struct yac_interp_weights * weights) {
 
   struct interp_method_nnn * method_nnn = (struct interp_method_nnn *)method;
 
@@ -368,7 +368,7 @@ static size_t do_search_nnn (struct interp_method * method,
 static size_t do_search_1nn(struct interp_method * method,
                             struct interp_grid * interp_grid,
                             size_t * tgt_points, size_t count,
-                            struct interp_weights * weights) {
+                            struct yac_interp_weights * weights) {
 
   YAC_ASSERT(
     yac_interp_grid_get_num_src_fields(interp_grid) == 1,

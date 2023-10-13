@@ -61,7 +61,7 @@
 static size_t do_search_creep(struct interp_method * method,
                               struct interp_grid * interp_grid,
                               size_t * tgt_points, size_t count,
-                              struct interp_weights * weights);
+                              struct yac_interp_weights * weights);
 static void delete_creep(struct interp_method * method);
 
 static struct interp_method_vtable
@@ -437,7 +437,7 @@ static struct result_stencils * relocate_interp_results(
 
 static void get_initial_results(
   struct interp_grid * interp_grid, struct comm_stuff comm,
-  struct interp_weights * interp_weights,
+  struct yac_interp_weights * interp_weights,
   struct interp_result ** interp_results, size_t * result_count) {
 
   // get list of all already interpolated target points
@@ -1070,7 +1070,7 @@ static void free_comm_stuff(struct comm_stuff comm) {
 static void do_search_creep_2(
   struct interp_grid * interp_grid, int const max_creep_distance,
   size_t * tgt_points, yac_int * tgt_global_ids, size_t count,
-  int * interp_flag, struct interp_weights * weights) {
+  int * interp_flag, struct yac_interp_weights * weights) {
 
   struct comm_stuff comm = init_comm_stuff(interp_grid);
 
@@ -1187,7 +1187,7 @@ static void do_search_creep_2(
 static size_t do_search_creep (struct interp_method * method,
                                struct interp_grid * interp_grid,
                                size_t * tgt_points, size_t count,
-                               struct interp_weights * weights) {
+                               struct yac_interp_weights * weights) {
 
   struct interp_method_creep * creep_method =
     (struct interp_method_creep *)method;

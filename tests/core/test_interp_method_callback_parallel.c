@@ -189,7 +189,7 @@ int main(void) {
            test_functions[test_idx], user_data[test_idx]),
          yac_interp_method_fixed_new(-1.0), NULL};
 
-      struct interp_weights * weights =
+      struct yac_interp_weights * weights =
         yac_interp_method_do_search(method_stack, interp_grid);
 
       enum interp_weights_reorder_type reorder_type[2] =
@@ -351,7 +351,7 @@ int main(void) {
       {yac_interp_method_callback_new(test3_callback, NULL),
        yac_interp_method_fixed_new(-1.0), NULL};
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
     struct yac_interpolation * interpolation =

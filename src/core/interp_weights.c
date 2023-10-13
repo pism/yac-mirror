@@ -143,7 +143,7 @@ struct interp_weight_stencil_direct_mf {
   uint64_t orig_pos;
 };
 
-struct interp_weights {
+struct yac_interp_weights {
 
   MPI_Comm comm;
 
@@ -162,11 +162,11 @@ struct remote_point_info_reorder {
   size_t reorder_idx;
 };
 
-struct interp_weights * yac_interp_weights_new(
+struct yac_interp_weights * yac_interp_weights_new(
   MPI_Comm comm, enum yac_location tgt_location,
   enum yac_location * src_locations, size_t num_src_fields) {
 
-  struct interp_weights * weights = xmalloc(1 * sizeof(*weights));
+  struct yac_interp_weights * weights = xmalloc(1 * sizeof(*weights));
 
   weights->comm = comm;
   weights->tgt_location = tgt_location;
@@ -274,7 +274,7 @@ static inline struct remote_points * copy_remote_points_mf(
 }
 
 void yac_interp_weights_add_fixed(
-  struct interp_weights * weights, struct remote_points * tgts,
+  struct yac_interp_weights * weights, struct remote_points * tgts,
   double fixed_value) {
 
   struct interp_weight_stencil * stencils = weights->stencils;
@@ -296,7 +296,7 @@ void yac_interp_weights_add_fixed(
 }
 
 void yac_interp_weights_add_wsum(
-  struct interp_weights * weights, struct remote_points * tgts,
+  struct yac_interp_weights * weights, struct remote_points * tgts,
   size_t * num_src_per_tgt, struct remote_point * srcs, double * w) {
 
   if (tgts->count == 0) return;
@@ -402,7 +402,7 @@ void yac_interp_weights_add_wsum(
 }
 
 void yac_interp_weights_add_sum(
-  struct interp_weights * weights, struct remote_points * tgts,
+  struct yac_interp_weights * weights, struct remote_points * tgts,
   size_t * num_src_per_tgt, struct remote_point * srcs) {
 
   if (tgts->count == 0) return;
@@ -449,7 +449,7 @@ void yac_interp_weights_add_sum(
 }
 
 void yac_interp_weights_add_direct(
-  struct interp_weights * weights, struct remote_points * tgts,
+  struct yac_interp_weights * weights, struct remote_points * tgts,
   struct remote_point * srcs) {
 
   if (tgts->count == 0) return;
@@ -473,7 +473,7 @@ void yac_interp_weights_add_direct(
 }
 
 void yac_interp_weights_add_direct_mf(
-  struct interp_weights * weights, struct remote_points * tgts,
+  struct yac_interp_weights * weights, struct remote_points * tgts,
   size_t * src_field_indices, struct remote_point ** srcs_per_field,
   size_t num_src_fields) {
 
@@ -512,7 +512,7 @@ void yac_interp_weights_add_direct_mf(
 }
 
 void yac_interp_weights_add_sum_mf(
-  struct interp_weights * weights, struct remote_points * tgts,
+  struct yac_interp_weights * weights, struct remote_points * tgts,
   size_t * num_src_per_field_per_tgt, struct remote_point ** srcs_per_field,
   size_t num_src_fields) {
 
@@ -599,7 +599,7 @@ void yac_interp_weights_add_sum_mf(
 }
 
 void yac_interp_weights_add_wsum_mf(
-  struct interp_weights * weights, struct remote_points * tgts,
+  struct yac_interp_weights * weights, struct remote_points * tgts,
   size_t * num_src_per_field_per_tgt, struct remote_point ** srcs_per_field,
   double * w, size_t num_src_fields) {
 
@@ -2400,7 +2400,7 @@ static struct interp_weight_stencil * exchange_stencils(
 }
 
 static struct interp_weight_stencil *  yac_interp_weights_get_stencils(
-  struct interp_weights * weights, size_t * stencil_indices,
+  struct yac_interp_weights * weights, size_t * stencil_indices,
   int * stencil_ranks, size_t count) {
 
   MPI_Comm comm = weights->comm;
@@ -2463,7 +2463,7 @@ static void yac_interp_weight_stencils_delete(
   struct interp_weight_stencil * stencils, size_t count);
 
 void yac_interp_weights_wcopy_weights(
-  struct interp_weights * weights, struct remote_points * tgts,
+  struct yac_interp_weights * weights, struct remote_points * tgts,
   size_t * num_stencils_per_tgt, size_t * stencil_indices,
   int * stencil_ranks, double * w) {
 
@@ -3676,7 +3676,7 @@ static int compare_stencils(const void * a, const void * b) {
 }
 
 struct yac_interpolation * yac_interp_weights_get_interpolation(
-  struct interp_weights * weights, enum interp_weights_reorder_type reorder,
+  struct yac_interp_weights * weights, enum interp_weights_reorder_type reorder,
   size_t collection_size, double frac_mask_fallback_value,
   double scaling_factor, double scaling_summand) {
 
@@ -4462,7 +4462,7 @@ static void stencil_get_link_data(
 }
 
 void yac_interp_weights_write_to_file(
-  struct interp_weights * weights, char const * filename,
+  struct yac_interp_weights * weights, char const * filename,
   char const * src_grid_name, char const * tgt_grid_name) {
 
 #ifndef YAC_NETCDF_ENABLED
@@ -4679,12 +4679,14 @@ void yac_interp_weights_write_to_file(
 #endif
 }
 
-size_t yac_interp_weights_get_interp_count(struct interp_weights * weights) {
+size_t yac_interp_weights_get_interp_count(
+  struct yac_interp_weights * weights) {
 
   return weights->stencils_size;
 }
 
-yac_int * yac_interp_weights_get_interp_tgt(struct interp_weights * weights) {
+yac_int * yac_interp_weights_get_interp_tgt(
+  struct yac_interp_weights * weights) {
 
   struct interp_weight_stencil * stencils = weights->stencils;
   size_t stencils_size = weights->stencils_size;
@@ -4697,7 +4699,7 @@ yac_int * yac_interp_weights_get_interp_tgt(struct interp_weights * weights) {
   return global_ids;
 }
 
-void yac_interp_weights_delete(struct interp_weights * weights) {
+void yac_interp_weights_delete(struct yac_interp_weights * weights) {
 
   if (weights  == NULL) return;
 

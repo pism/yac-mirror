@@ -219,7 +219,7 @@ int main(void) {
         {yac_interp_method_hcsbb_new(),
         yac_interp_method_fixed_new(-1.0), NULL};
 
-      struct interp_weights * weights =
+      struct yac_interp_weights * weights =
         yac_interp_method_do_search(method_stack, interp_grid);
 
       for (size_t i = 0; i < num_reorder_types; ++i) {
@@ -389,7 +389,7 @@ int main(void) {
       {yac_interp_method_hcsbb_new(),
        yac_interp_method_fixed_new(-1.0), NULL};
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
     for (size_t i = 0; i < num_reorder_types; ++i) {
@@ -562,7 +562,7 @@ int main(void) {
       {yac_interp_method_hcsbb_new(),
        yac_interp_method_fixed_new(-1.0), NULL};
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
     for (size_t i = 0; i < num_reorder_types; ++i) {
@@ -736,7 +736,7 @@ int main(void) {
       {yac_interp_method_hcsbb_new(),
        yac_interp_method_fixed_new(-1.0), NULL};
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
     for (size_t i = 0; i < num_reorder_types; ++i) {

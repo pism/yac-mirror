@@ -238,7 +238,7 @@ static void test1() {
     yac_interp_method_conserv_new(
       order, enforced_conserv, partial_coverage, normalisation), NULL};
 
-  struct interp_weights * weights =
+  struct yac_interp_weights * weights =
     yac_interp_method_do_search(method_stack, interp_grid);
 
   yac_interp_method_delete(method_stack);
@@ -449,7 +449,7 @@ static void test2() {
     yac_interp_method_conserv_new(
       order, enforced_conserv, partial_coverage, normalisation), NULL};
 
-  struct interp_weights * weights =
+  struct yac_interp_weights * weights =
     yac_interp_method_do_search(method_stack, interp_grid);
 
   yac_interp_method_delete(method_stack);
@@ -674,7 +674,7 @@ static void test3() {
     yac_interp_method_conserv_new(
       order, enforced_conserv, partial_coverage, normalisation), NULL};
 
-  struct interp_weights * weights =
+  struct yac_interp_weights * weights =
     yac_interp_method_do_search(method_stack, interp_grid);
 
   yac_interp_method_delete(method_stack);
@@ -940,7 +940,7 @@ static void test4() {
           order, enforced_conserv, partial_coverage,
           normalisation[norm_idx]), NULL};
 
-      struct interp_weights * weights =
+      struct yac_interp_weights * weights =
         yac_interp_method_do_search(method_stack, interp_grid);
 
       yac_interp_method_delete(method_stack);
@@ -1251,7 +1251,7 @@ static void test5() {
           order, enforced_conserv, partial_coverage,
           normalisation[norm_idx]), NULL};
 
-      struct interp_weights * weights =
+      struct yac_interp_weights * weights =
         yac_interp_method_do_search(method_stack, interp_grid);
 
       yac_interp_method_delete(method_stack);
@@ -1487,7 +1487,7 @@ static void test6() {
     yac_interp_method_conserv_new(
       order, enforced_conserv, partial_coverage, normalisation), NULL};
 
-  struct interp_weights * weights =
+  struct yac_interp_weights * weights =
     yac_interp_method_do_search(method_stack, interp_grid);
 
   yac_interp_method_delete(method_stack);
@@ -1729,7 +1729,7 @@ static void test7() {
     yac_interp_method_conserv_new(
       order, enforced_conserv, partial_coverage, normalisation), NULL};
 
-  struct interp_weights * weights =
+  struct yac_interp_weights * weights =
     yac_interp_method_do_search(method_stack, interp_grid);
 
   yac_interp_method_delete(method_stack);
@@ -1968,7 +1968,7 @@ static void test8() {
     yac_interp_method_conserv_new(
       order, enforced_conserv, partial_coverage, normalisation), NULL};
 
-  struct interp_weights * weights =
+  struct yac_interp_weights * weights =
     yac_interp_method_do_search(method_stack, interp_grid);
 
   yac_interp_method_delete(method_stack);
@@ -2289,7 +2289,7 @@ static void test9() {
     yac_interp_method_conserv_new(
       order, enforced_conserv, partial_coverage, normalisation), NULL};
 
-  struct interp_weights * weights =
+  struct yac_interp_weights * weights =
     yac_interp_method_do_search(method_stack, interp_grid);
 
   yac_interp_method_delete(method_stack);
@@ -2521,7 +2521,7 @@ static void test10() {
         order, enforced_conserv, partial_coverage, normalisation),
       yac_interp_method_fixed_new(-2.0), NULL};
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
     yac_interp_method_delete(method_stack);
@@ -2744,7 +2744,7 @@ static void test11() {
         order, enforced_conserv, partial_coverage, normalisation),
       yac_interp_method_fixed_new(-2.0), NULL};
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
     yac_interp_method_delete(method_stack);
@@ -3024,7 +3024,7 @@ static void test12() {
       order, enforced_conserv, partial_coverage, normalisation),
     yac_interp_method_fixed_new(-2.0), NULL};
 
-  struct interp_weights * weights =
+  struct yac_interp_weights * weights =
     yac_interp_method_do_search(method_stack, interp_grid);
 
   yac_interp_method_delete(method_stack);
@@ -3275,7 +3275,7 @@ static void test13() {
     yac_interp_method_conserv_new(
       order, enforced_conserv, partial_coverage, normalisation), NULL};
 
-  struct interp_weights * weights =
+  struct yac_interp_weights * weights =
     yac_interp_method_do_search(method_stack, interp_grid);
 
   yac_interp_method_delete(method_stack);

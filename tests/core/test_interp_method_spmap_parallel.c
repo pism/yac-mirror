@@ -245,7 +245,7 @@ int main(void) {
          SPMAP_AVG),
        yac_interp_method_fixed_new(-2.0), NULL};
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
     for (size_t i = 0; i < num_reorder_types; ++i) {
@@ -449,7 +449,7 @@ int main(void) {
          YAC_RAD * 1.1, YAC_DEFAULT_MAX_SEARCH_DISTANCE, SPMAP_AVG),
        yac_interp_method_fixed_new(-2.0), NULL};
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
     for (size_t i = 0; i < num_reorder_types; ++i) {
@@ -687,7 +687,7 @@ int main(void) {
            weight_types[weight_type_idx]),
          yac_interp_method_fixed_new(-2.0), NULL};
 
-      struct interp_weights * weights =
+      struct yac_interp_weights * weights =
         yac_interp_method_do_search(method_stack, interp_grid);
 
       for (size_t i = 0; i < num_reorder_types; ++i) {
@@ -947,7 +947,7 @@ int main(void) {
          YAC_DEFAULT_SPREAD_DISTANCE, YAC_RAD * 3.0, SPMAP_AVG),
        yac_interp_method_fixed_new(-2.0), NULL};
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
     for (size_t i = 0; i < num_reorder_types; ++i) {

@@ -51,7 +51,7 @@
 #include "interp_method.h"
 #include "interp_weights.h"
 
-struct interp_weights * yac_interp_method_do_search(
+struct yac_interp_weights * yac_interp_method_do_search(
   struct interp_method ** method, struct interp_grid * interp_grid) {
 
   size_t num_src_fields = yac_interp_grid_get_num_src_fields(interp_grid);
@@ -59,7 +59,7 @@ struct interp_weights * yac_interp_method_do_search(
   for (size_t i = 0; i < num_src_fields; ++i)
     src_field_locations[i] =
       yac_interp_grid_get_src_field_location(interp_grid, i);
-  struct interp_weights * weights =
+  struct yac_interp_weights * weights =
     yac_interp_weights_new(
       yac_interp_grid_get_MPI_Comm(interp_grid),
       yac_interp_grid_get_tgt_field_location(interp_grid),

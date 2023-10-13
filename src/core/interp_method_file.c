@@ -53,7 +53,7 @@
 static size_t do_search_file(struct interp_method * method,
                               struct interp_grid * interp_grid,
                               size_t * tgt_points, size_t count,
-                              struct interp_weights * weights);
+                              struct yac_interp_weights * weights);
 static void delete_file(struct interp_method * method);
 
 static struct interp_method_vtable
@@ -1287,7 +1287,7 @@ static int compare_link_data_tgt_src_field_src_id(void const *a, void const *b) 
 static size_t do_search_file(struct interp_method * method,
                              struct interp_grid * interp_grid,
                              size_t * tgt_points, size_t count,
-                             struct interp_weights * weights) {
+                             struct yac_interp_weights * weights) {
 
   struct interp_method_file * method_file =
     (struct interp_method_file*)(method);

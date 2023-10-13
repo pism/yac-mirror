@@ -216,7 +216,7 @@ static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
        yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
        NULL};
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
     yac_interp_method_delete(method_stack);
@@ -345,7 +345,7 @@ static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
        yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
        NULL};
 
-    struct interp_weights * weights =
+    struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
     yac_interp_method_delete(method_stack);

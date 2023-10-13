@@ -800,13 +800,13 @@ int compare_field_config_ids(const void * a, const void * b) {
   return a_->id - b_->id;
 }
 
-static struct interp_weights * generate_interp_weights(
+static struct yac_interp_weights * generate_interp_weights(
   struct src_field_config src_interp_config,
   struct interp_grid * interp_grid) {
 
   struct interp_method ** method_stack =
     yac_interp_stack_config_generate(src_interp_config.interp_stack);
-  struct interp_weights * weights =
+  struct yac_interp_weights * weights =
     yac_interp_method_do_search(method_stack, interp_grid);
 
   yac_interp_method_delete(method_stack);
@@ -958,7 +958,7 @@ static void generate_interpolations(struct yac_instance * instance) {
 
   struct dist_grid_pair * dist_grid_pair = NULL;
   struct interp_grid * interp_grid = NULL;
-  struct interp_weights * interp_weights = NULL;
+  struct yac_interp_weights * interp_weights = NULL;
   struct yac_interpolation * interp = NULL;
   struct comp_grid_pair_config * prev_comp_grid_pair = NULL;
   MPI_Comm comp_pair_comm = MPI_COMM_NULL;

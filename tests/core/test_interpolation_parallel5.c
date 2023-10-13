@@ -252,7 +252,7 @@ int main(int argc, char *argv[]) {
     for (size_t method_stack_index = 0;
          method_stack_index < num_method_stacks; ++method_stack_index) {
 
-      struct interp_weights * weights =
+      struct yac_interp_weights * weights =
         yac_interp_method_do_search(
           method_stacks[method_stack_index], interp_grid);
 

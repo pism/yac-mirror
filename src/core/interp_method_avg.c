@@ -57,7 +57,7 @@
 static size_t do_search_avg(struct interp_method * method,
                             struct interp_grid * interp_grid,
                             size_t * tgt_points, size_t count,
-                            struct interp_weights * weights);
+                            struct yac_interp_weights * weights);
 static void delete_avg(struct interp_method * method);
 
 typedef int (*func_compute_weights)(
@@ -154,7 +154,7 @@ static enum yac_cell_type determine_cell_type(
 static size_t do_search_avg (struct interp_method * method,
                              struct interp_grid * interp_grid,
                              size_t * tgt_points, size_t count,
-                             struct interp_weights * weights) {
+                             struct yac_interp_weights * weights) {
 
   struct interp_method_avg * method_avg = (struct interp_method_avg *)method;
   func_compute_weights compute_weights = method_avg->compute_weights;

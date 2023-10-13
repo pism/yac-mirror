@@ -59,11 +59,11 @@
 static size_t do_search_conserv_1st_order(struct interp_method * method,
                                           struct interp_grid * interp_grid,
                                           size_t * tgt_points, size_t count,
-                                          struct interp_weights * weights);
+                                          struct yac_interp_weights * weights);
 static size_t do_search_conserv_2nd_order(struct interp_method * method,
                                           struct interp_grid * interp_grid,
                                           size_t * tgt_points, size_t count,
-                                          struct interp_weights * weights);
+                                          struct yac_interp_weights * weights);
 static void delete_conserv(struct interp_method * method);
 
 static struct interp_method_vtable
@@ -268,7 +268,7 @@ static int compute_1st_order_weights(
 static size_t do_search_conserv_1st_order (struct interp_method * method,
                                            struct interp_grid * interp_grid,
                                            size_t * tgt_points, size_t count,
-                                           struct interp_weights * weights) {
+                                           struct yac_interp_weights * weights) {
 
   struct interp_method_conserv * method_conserv =
     (struct interp_method_conserv *)method;
@@ -1103,7 +1103,7 @@ static size_t compute_2nd_order_weights(
 static size_t do_search_conserv_2nd_order (struct interp_method * method,
                                            struct interp_grid * interp_grid,
                                            size_t * tgt_points, size_t count,
-                                           struct interp_weights * weights) {
+                                           struct yac_interp_weights * weights) {
 
   struct interp_method_conserv * method_conserv =
     (struct interp_method_conserv *)method;

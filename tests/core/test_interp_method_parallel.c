@@ -109,7 +109,7 @@ int main(int argc, char** argv) {
   struct interp_method * method_stack[] =
     {yac_interp_method_fixed_new(-1.0), NULL};
 
-  struct interp_weights * weights =
+  struct yac_interp_weights * weights =
     yac_interp_method_do_search(method_stack, interp_grid);
 
   struct yac_interpolation * interpolation_src =
