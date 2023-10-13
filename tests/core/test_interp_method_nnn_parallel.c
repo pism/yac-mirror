@@ -380,7 +380,7 @@ static void target_main(MPI_Comm global_comm,
   double coordinates_y[] = {0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0};
   double cell_coordinates_x[] = {0.75,1.75,2.75,3.75,4.75,5.75,6.75};
   double cell_coordinates_y[] = {0.75,1.75,2.75,3.75,4.75,5.75,6.75};
-  coordinate_pointer cell_coordinates = xmalloc(49 * sizeof(*cell_coordinates));
+  yac_coordinate_pointer cell_coordinates = xmalloc(49 * sizeof(*cell_coordinates));
   size_t const num_cells[2] = {7,7};
   size_t local_start[2] = {0,0};
   size_t local_count[2] = {7,7};

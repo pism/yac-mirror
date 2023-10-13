@@ -116,14 +116,14 @@ void yac_basic_grid_delete(struct yac_basic_grid * grid) {
   free(grid);
 }
 
-coordinate_pointer yac_basic_grid_get_field_coordinates(
+yac_coordinate_pointer yac_basic_grid_get_field_coordinates(
   struct yac_basic_grid * grid, struct yac_interp_field field) {
 
   YAC_ASSERT(
     grid, "ERROR(yac_basic_grid_get_field_coordinates): "
     "NULL is not a valid value for argument grid")
 
-  coordinate_pointer coords = NULL;
+  yac_coordinate_pointer coords = NULL;
 
   if (field.coordinates_idx != SIZE_MAX) {
 
@@ -259,7 +259,7 @@ size_t yac_basic_grid_get_named_mask_idx(
 
 size_t yac_basic_grid_add_coordinates_nocpy(
   struct yac_basic_grid * grid,
-  enum yac_location location, coordinate_pointer coordinates) {
+  enum yac_location location, yac_coordinate_pointer coordinates) {
 
   YAC_ASSERT(
     grid, "ERROR(yac_basic_grid_add_coordinates_nocpy): "
@@ -275,7 +275,7 @@ size_t yac_basic_grid_add_coordinates_nocpy(
 
 size_t yac_basic_grid_add_coordinates(
   struct yac_basic_grid * grid, enum yac_location location,
-  coordinate_pointer coordinates, size_t count) {
+  yac_coordinate_pointer coordinates, size_t count) {
 
   YAC_ASSERT(
     grid, "ERROR(yac_basic_grid_add_coordinates): "
@@ -380,7 +380,7 @@ size_t yac_field_data_add_mask_nocpy(
 }
 
 size_t yac_field_data_add_coordinates_nocpy(
-  struct yac_field_data * field_data, coordinate_pointer coordinates) {
+  struct yac_field_data * field_data, yac_coordinate_pointer coordinates) {
 
   size_t coordinates_idx = field_data->coordinates_count++;
   field_data->coordinates =
@@ -430,7 +430,7 @@ size_t yac_field_data_set_add_mask(
 
 size_t yac_field_data_set_add_coordinates_nocpy(
   struct yac_field_data_set * field_data_set,
-  enum yac_location location, coordinate_pointer coordinates) {
+  enum yac_location location, yac_coordinate_pointer coordinates) {
 
   return
     yac_field_data_add_coordinates_nocpy(
@@ -439,10 +439,10 @@ size_t yac_field_data_set_add_coordinates_nocpy(
 
 size_t yac_field_data_set_add_coordinates(
   struct yac_field_data_set * field_data_set,
-  enum yac_location location, coordinate_pointer coordinates,
+  enum yac_location location, yac_coordinate_pointer coordinates,
   size_t count) {
 
-  coordinate_pointer coordinates_cpy =
+  yac_coordinate_pointer coordinates_cpy =
     xmalloc(count * sizeof(*coordinates_cpy));
   memcpy(coordinates_cpy, coordinates, count * sizeof(*coordinates));
 

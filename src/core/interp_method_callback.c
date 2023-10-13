@@ -170,7 +170,7 @@ static size_t do_search_callback (struct interp_method * method,
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
   // get coordinates of target points
-  coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
+  yac_coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
   yac_interp_grid_get_tgt_coordinates(
     interp_grid, tgt_points, count, tgt_coords);
 
@@ -225,7 +225,7 @@ static size_t do_search_callback (struct interp_method * method,
   size_t request_count = recvcounts[comm_size - 1] + rdispls[comm_size - 1];
 
   // pack target request data
-  const_coordinate_pointer tgt_field_coords =
+  yac_const_coordinate_pointer tgt_field_coords =
     yac_interp_grid_get_tgt_field_coords(interp_grid);
   struct tgt_request_data * request_buffer =
     xmalloc((temp_result_count + request_count) * sizeof(*request_buffer));

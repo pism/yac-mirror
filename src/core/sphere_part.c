@@ -626,7 +626,7 @@ static inline int compare_points_int32_coord(
 
 static struct point_id_xyz *
   get_unique_points(
-    size_t * num_points, coordinate_pointer coordinates_xyz,
+    size_t * num_points, yac_coordinate_pointer coordinates_xyz,
     yac_int const * ids, int const * mask) {
 
   struct point_id_xyz_int32 * points_int32 =
@@ -699,7 +699,7 @@ static struct point_id_xyz *
 }
 
 struct point_sphere_part_search * yac_point_sphere_part_search_new (
-  size_t num_points, coordinate_pointer coordinates_xyz, yac_int const * ids) {
+  size_t num_points, yac_coordinate_pointer coordinates_xyz, yac_int const * ids) {
 
   if (num_points == 0) return NULL;
 
@@ -724,7 +724,7 @@ struct point_sphere_part_search * yac_point_sphere_part_search_new (
 }
 
 struct point_sphere_part_search * yac_point_sphere_part_search_mask_new (
-  size_t num_points, coordinate_pointer coordinates_xyz,
+  size_t num_points, yac_coordinate_pointer coordinates_xyz,
   yac_int const * ids, int const * mask) {
 
   if (num_points == 0) return NULL;
@@ -1862,7 +1862,7 @@ static void search_point(struct sphere_part_node * node,
 }
 
 void yac_bnd_sphere_part_search_do_point_search(
-  struct bnd_sphere_part_search * search, coordinate_pointer coordinates_xyz,
+  struct bnd_sphere_part_search * search, yac_coordinate_pointer coordinates_xyz,
   size_t count, size_t ** cells, size_t * num_cells_per_coordinate) {
 
   struct sphere_part_node * base_node = &(search->base_node);

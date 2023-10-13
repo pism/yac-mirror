@@ -61,7 +61,7 @@ static size_t do_search_avg(struct interp_method * method,
 static void delete_avg(struct interp_method * method);
 
 typedef int (*func_compute_weights)(
-  double[3], size_t, const_coordinate_pointer, int*, double*,
+  double[3], size_t, yac_const_coordinate_pointer, int*, double*,
   enum yac_cell_type cell_type);
 
 static struct interp_method_vtable
@@ -78,13 +78,14 @@ struct interp_method_avg {
 static int check_src_field_cell(
   double * point, size_t field_cell, size_t cell_size,
   size_t const * vertex_to_cell, size_t const * vertex_to_cell_offsets,
-  const_coordinate_pointer field_coordinates, struct grid_cell * cell_buffer) {
+  yac_const_coordinate_pointer field_coordinates,
+  struct grid_cell * cell_buffer) {
 
   if (cell_size == 0) return 0;
 
   cell_buffer->num_corners = cell_size;
 
-  coordinate_pointer coordinates_xyz;
+  yac_coordinate_pointer coordinates_xyz;
 
   if (cell_size > cell_buffer->array_size) {
     cell_buffer->coordinates_xyz =
@@ -170,7 +171,7 @@ static size_t do_search_avg (struct interp_method * method,
     "ERROR(do_search_avg): unsupported source field location type")
 
   // get coordinates of target points
-  coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
+  yac_coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
   yac_interp_grid_get_tgt_coordinates(
     interp_grid, tgt_points, count, tgt_coords);
 
@@ -201,7 +202,7 @@ static size_t do_search_avg (struct interp_method * method,
 
     struct yac_const_basic_grid_data * src_grid_data =
       yac_interp_grid_get_basic_grid_data_src(interp_grid);
-    const_coordinate_pointer src_field_coordinates =
+    yac_const_coordinate_pointer src_field_coordinates =
       yac_interp_grid_get_src_field_coords(interp_grid, 0);
 
     struct grid_cell cell_buffer;
@@ -257,7 +258,7 @@ static size_t do_search_avg (struct interp_method * method,
     src_field_cell_to_edge = grid_data->cell_to_edge;
     src_field_cell_to_edge_offsets = grid_data->cell_to_edge_offsets;
   }
-  const_coordinate_pointer src_field_coordinates =
+  yac_const_coordinate_pointer src_field_coordinates =
     yac_interp_grid_get_src_field_coords(interp_grid, 0);
   const_yac_int_pointer src_global_ids =
     yac_interp_grid_get_src_field_global_ids(interp_grid, 0);
@@ -292,7 +293,7 @@ static size_t do_search_avg (struct interp_method * method,
   const_int_pointer src_field_mask =
     yac_interp_grid_get_src_field_mask(interp_grid, 0);
 
-  coordinate_pointer src_coord_buffer =
+  yac_coordinate_pointer src_coord_buffer =
     xmalloc(max_num_vertices_per_cell * sizeof(*src_coord_buffer));
   int * mask_buffer =
     (src_field_mask != NULL)?
@@ -351,8 +352,8 @@ static size_t do_search_avg (struct interp_method * method,
 
     // compute the weights
     if (compute_weights(tgt_coords[reorder_idx[i]], curr_num_vertices,
-                        (const_coordinate_pointer)src_coord_buffer, mask_buffer,
-                        curr_weights, cell_type)) {
+                        (yac_const_coordinate_pointer)src_coord_buffer,
+                        mask_buffer, curr_weights, cell_type)) {
 
       // if weight computation was successful
       num_weights_per_tgt[i] = curr_num_vertices;
@@ -406,7 +407,7 @@ static size_t do_search_avg (struct interp_method * method,
 
 static int compute_weights_avg_yes(
   double tgt_coords[3], size_t num_vertices,
-  const_coordinate_pointer src_coords, int * src_mask, double * weights,
+  yac_const_coordinate_pointer src_coords, int * src_mask, double * weights,
   enum yac_cell_type cell_type) {
 
   UNUSED(cell_type);
@@ -433,7 +434,7 @@ static int compute_weights_avg_yes(
 
 static int compute_weights_avg_no(
   double tgt_coords[3], size_t num_vertices,
-  const_coordinate_pointer src_coords, int * src_mask, double * weights,
+  yac_const_coordinate_pointer src_coords, int * src_mask, double * weights,
   enum yac_cell_type cell_type) {
 
   UNUSED(cell_type);
@@ -452,7 +453,7 @@ static int compute_weights_avg_no(
 
 static int compute_weights_dist_yes(
   double tgt_coords[3], size_t num_vertices,
-  const_coordinate_pointer src_coords, int * src_mask, double * weights,
+  yac_const_coordinate_pointer src_coords, int * src_mask, double * weights,
   enum yac_cell_type cell_type) {
 
   UNUSED(cell_type);
@@ -514,7 +515,7 @@ static int compute_weights_dist_yes(
 
 static int compute_weights_dist_no(
   double tgt_coords[3], size_t num_vertices,
-  const_coordinate_pointer src_coords, int * src_mask, double * weights,
+  yac_const_coordinate_pointer src_coords, int * src_mask, double * weights,
   enum yac_cell_type cell_type) {
 
   UNUSED(cell_type);
@@ -556,7 +557,7 @@ static int compute_weights_dist_no(
 // respect to the given triangle
 static void compute_barycentric_coords(
   double * barycentric_coords, size_t triangle_indices[3],
-  const_coordinate_pointer grid_coords) {
+  yac_const_coordinate_pointer grid_coords) {
 
   double A[3][3];
   lapack_int n = 3, nrhs = 1, lda = n, ldx = n, ipiv[3];
@@ -583,7 +584,7 @@ static int inline get_lat_edge_ordering(double const * a, double const * b) {
 }
 
 static void get_cell_lon_lat_bounds(
-  const_coordinate_pointer coords,
+  yac_const_coordinate_pointer coords,
   double lon[2], double lat[2], int reorder[4]) {
 
   // determine whether the lat neighbour to vertex 0 is at position 1 or 3
@@ -650,7 +651,7 @@ static int determine_triangle_idx(
 
 static void compute_weights_bary_reg(
   double tgt_coords[3],
-  const_coordinate_pointer src_coords, double * weights) {
+  yac_const_coordinate_pointer src_coords, double * weights) {
 
   // get lon lat bounds of the cell and the target point
   double src_lon[2], src_lat[2], tgt_lon, tgt_lat;
@@ -689,7 +690,7 @@ static void compute_weights_bary_reg(
 
 static int compute_weights_bary_yes(
   double tgt_coords[3], size_t num_vertices,
-  const_coordinate_pointer src_coords, int * src_mask, double * weights,
+  yac_const_coordinate_pointer src_coords, int * src_mask, double * weights,
   enum yac_cell_type cell_type) {
 
   // if all source points are masked
@@ -797,7 +798,7 @@ static int compute_weights_bary_yes(
 
 static int compute_weights_bary_no(
   double tgt_coords[3], size_t num_vertices,
-  const_coordinate_pointer src_coords, int * src_mask, double * weights,
+  yac_const_coordinate_pointer src_coords, int * src_mask, double * weights,
   enum yac_cell_type cell_type) {
 
   // if all source points are masked

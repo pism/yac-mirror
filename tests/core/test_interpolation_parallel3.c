@@ -212,7 +212,7 @@ static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
       local_start[my_rank], local_count[my_rank], with_halo);
   size_t num_cells = grid_data.num_cells;
 
-  coordinate_pointer cell_field_coords =
+  yac_coordinate_pointer cell_field_coords =
     xmalloc(num_cells * sizeof(*cell_field_coords));
   for (size_t i = 0; i < num_cells; ++i)
     memcpy(cell_field_coords[i], cell_coords[grid_data.cell_ids[i]],

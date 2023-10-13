@@ -417,7 +417,7 @@ static void compute_gauss_nnn_patch(
   struct gauss_nnn_patch * gauss_nnn_patch,
   double (*gauss_points)[3], size_t * nnn_search_results,
   double w_nnn[][HCSBB_NUM_GAUSS_POINTS], size_t * src_point_buffer,
-  yac_int * global_id_buffer, const_coordinate_pointer src_point_coords,
+  yac_int * global_id_buffer, yac_const_coordinate_pointer src_point_coords,
   const_yac_int_pointer src_point_global_ids) {
 
   // get all unique nnn_search result points
@@ -1294,7 +1294,7 @@ static inline int compare_tgt_point_search_data(
 }
 
 static void generate_bnd_triangle(
-  size_t * points, const_coordinate_pointer coords,
+  size_t * points, yac_const_coordinate_pointer coords,
   double bnd_triangle[][3]) {
 
   double point_coords[HCSBB_D_NNN][3];
@@ -1615,7 +1615,7 @@ static void free_gauss_nnn_patches(
 // size of the triangle scales with the resolution of the source grid in the
 // area around the coordinate.
 static void generate_d_data_triangle(
-  size_t count, coordinate_pointer coords, struct interp_grid * interp_grid,
+  size_t count, yac_coordinate_pointer coords, struct interp_grid * interp_grid,
   size_t * num_unique_triangles_, double (**unique_bnd_triangles_)[3][3],
   size_t ** coord_to_triangle) {
 
@@ -1676,7 +1676,7 @@ static void generate_d_data_triangle(
   // Remark: we have to call yac_interp_grid_get_src_field_coords after the call
   // to yac_interp_grid_do_nnn_search_src, because the source grid might have been
   // changed by the search
-  const_coordinate_pointer src_point_coords =
+  yac_const_coordinate_pointer src_point_coords =
     yac_interp_grid_get_src_field_coords(interp_grid, 0);
 
   // generate bnd_triangles for all unique search results
@@ -1747,7 +1747,7 @@ static void generate_derivative_data(
   struct gauss_nnn_patch ** gauss_nnn_patches_) {
 
   // coordinates at which we will need to estimate a derivative
-  coordinate_pointer coords =
+  yac_coordinate_pointer coords =
     xmalloc((num_vertices + num_edges) * sizeof(*coords));
 
   // get coordinates of all vertices and all edge middle points
@@ -1800,7 +1800,7 @@ static void generate_derivative_data(
     xmalloc(HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS * num_gauss_nnn_patches *
             sizeof(*nnn_search_results));
   yac_interp_grid_do_nnn_search_src(
-    interp_grid, (coordinate_pointer)&(gauss_points[0][0][0]),
+    interp_grid, (yac_coordinate_pointer)&(gauss_points[0][0][0]),
     HCSBB_NUM_GAUSS_POINTS * num_gauss_nnn_patches,
     HCSBB_GAUSS_NNN, nnn_search_results);
 
@@ -1815,7 +1815,7 @@ static void generate_derivative_data(
     xmalloc(
       HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS * sizeof(*global_id_buffer));
   {
-    const_coordinate_pointer src_point_coords =
+    yac_const_coordinate_pointer src_point_coords =
       yac_interp_grid_get_src_field_coords(interp_grid, 0);
     const_yac_int_pointer src_point_global_ids =
       yac_interp_grid_get_src_field_global_ids(interp_grid, 0);
@@ -1836,7 +1836,7 @@ static void generate_derivative_data(
 static int check_polygon(
   double * check_coord, int num_vertices, size_t const * vertices,
   size_t vertex_start_idx, const_yac_int_pointer global_ids,
-  const_coordinate_pointer point_coords,
+  yac_const_coordinate_pointer point_coords,
   size_t * triangle, double * sb_coords) {
 
   // number of triangle the current source cell can be split into
@@ -1881,7 +1881,7 @@ static int check_polygon(
 static int get_matching_vertex_triangle(
   double * tgt_coord, size_t src_cell,
   struct yac_const_basic_grid_data * src_grid_data,
-  const_coordinate_pointer src_point_coords,
+  yac_const_coordinate_pointer src_point_coords,
   size_t * src_triangle_vertices, double * sb_coords) {
 
   size_t const * src_vertices =
@@ -1912,7 +1912,7 @@ static int get_matching_vertex_triangle(
 static int get_matching_aux_cell_triangle(
   double * tgt_coord, size_t src_cell,
   struct yac_const_basic_grid_data * src_grid_data,
-  const_coordinate_pointer src_point_coords,
+  yac_const_coordinate_pointer src_point_coords,
   size_t * vertex_to_cell, size_t * vertex_to_cell_offsets,
   int * num_cells_per_vertex, size_t * src_triangle, double * sb_coords) {
 
@@ -1948,7 +1948,7 @@ static int get_matching_aux_cell_triangle(
 
 static struct tgt_point_search_data * init_tgt_point_data (
   size_t num_tgt_points, size_t * selected_tgt, size_t * tgt_points,
-  coordinate_pointer tgt_coords, size_t * src_cells,
+  yac_coordinate_pointer tgt_coords, size_t * src_cells,
   struct interp_grid * interp_grid) {
 
   enum yac_location src_location =
@@ -1972,7 +1972,7 @@ static struct tgt_point_search_data * init_tgt_point_data (
   // the underlying memory
   struct yac_const_basic_grid_data * src_grid_data =
     yac_interp_grid_get_basic_grid_data_src(interp_grid);
-  const_coordinate_pointer src_point_coords =
+  yac_const_coordinate_pointer src_point_coords =
     yac_interp_grid_get_src_field_coords(interp_grid, 0);
   const_int_pointer src_mask =
     yac_interp_grid_get_src_field_mask(interp_grid, 0);
@@ -2038,7 +2038,7 @@ static struct vertex_interp_data * init_vertex_interp_data(
   size_t num_vertices, size_t * vertices,
   struct interp_grid * interp_grid) {
 
-  const_coordinate_pointer src_point_coords =
+  yac_const_coordinate_pointer src_point_coords =
     yac_interp_grid_get_src_field_coords(interp_grid, 0);
 
   struct vertex_interp_data * vertex_data =
@@ -2130,7 +2130,7 @@ static size_t do_search_hcsbb (struct interp_method * method,
     "ERROR(do_search_hcsbb): unsupported source field location type")
 
   // get coordinates of target points
-  coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
+  yac_coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
   yac_interp_grid_get_tgt_coordinates(
     interp_grid, tgt_points, count, tgt_coords);
 

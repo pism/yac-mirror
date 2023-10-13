@@ -61,7 +61,7 @@ struct grid_cell generate_cell_rad(
   double * lon, double * lat, enum yac_edge_type * edge_type,
   size_t num_corners);
 struct grid_cell generate_cell_3d(
-  coordinate_pointer coords, enum yac_edge_type * edge_type,
+  yac_coordinate_pointer coords, enum yac_edge_type * edge_type,
   size_t num_corners);
 struct grid_cell generate_cell(
   double * lon, double * lat, enum yac_edge_type * edge_type,

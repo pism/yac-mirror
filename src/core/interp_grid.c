@@ -217,8 +217,8 @@ void yac_interp_grid_get_tgt_global_ids(
 }
 
 static void yac_interp_grid_get_coordinates(
-  size_t * points, size_t count, coordinate_pointer coordinates,
-  const_coordinate_pointer grid_coordinates) {
+  size_t * points, size_t count, yac_coordinate_pointer coordinates,
+  yac_const_coordinate_pointer grid_coordinates) {
 
   YAC_ASSERT(
     (grid_coordinates != NULL) || (count == 0),
@@ -231,7 +231,7 @@ static void yac_interp_grid_get_coordinates(
 
 void yac_interp_grid_get_src_coordinates(
   struct interp_grid * interp_grid, size_t * src_points, size_t count,
-  size_t src_field_idx, coordinate_pointer src_coordinates) {
+  size_t src_field_idx, yac_coordinate_pointer src_coordinates) {
 
   yac_interp_grid_get_coordinates(
     src_points, count, src_coordinates,
@@ -240,7 +240,7 @@ void yac_interp_grid_get_src_coordinates(
 
 void yac_interp_grid_get_tgt_coordinates(
   struct interp_grid * interp_grid, size_t * tgt_points, size_t count,
-  coordinate_pointer tgt_coordinates) {
+  yac_coordinate_pointer tgt_coordinates) {
 
   yac_interp_grid_get_coordinates(
     tgt_points, count, tgt_coordinates,
@@ -285,7 +285,7 @@ const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
   return yac_basic_grid_data->ids[location];
 }
 
-const_coordinate_pointer yac_interp_grid_get_src_field_coords(
+yac_const_coordinate_pointer yac_interp_grid_get_src_field_coords(
   struct interp_grid * interp_grid, size_t src_field_idx) {
 
   YAC_ASSERT(
@@ -297,12 +297,12 @@ const_coordinate_pointer yac_interp_grid_get_src_field_coords(
       interp_grid->grid_pair, interp_grid->src_grid_name);
 
   return
-    (const_coordinate_pointer)
+    (yac_const_coordinate_pointer)
       yac_dist_grid_get_field_coords(
         dist_grid, interp_grid->src_fields[src_field_idx]);
 }
 
-const_coordinate_pointer yac_interp_grid_get_tgt_field_coords(
+yac_const_coordinate_pointer yac_interp_grid_get_tgt_field_coords(
   struct interp_grid * interp_grid) {
 
   struct dist_grid * dist_grid =
@@ -310,7 +310,7 @@ const_coordinate_pointer yac_interp_grid_get_tgt_field_coords(
       interp_grid->grid_pair, interp_grid->tgt_grid_name);
 
   return
-    (const_coordinate_pointer)
+    (yac_const_coordinate_pointer)
       yac_dist_grid_get_field_coords(dist_grid, interp_grid->tgt_field);
 }
 
@@ -331,7 +331,7 @@ const_int_pointer yac_interp_grid_get_src_field_mask(
 }
 
 void yac_interp_grid_do_points_search(
-  struct interp_grid * interp_grid, coordinate_pointer search_coords,
+  struct interp_grid * interp_grid, yac_coordinate_pointer search_coords,
   size_t count, size_t * src_cells) {
 
   yac_dist_grid_pair_do_point_search(
@@ -340,7 +340,7 @@ void yac_interp_grid_do_points_search(
 }
 
 void yac_interp_grid_do_points_search_gc(
-  struct interp_grid * interp_grid, coordinate_pointer search_coords,
+  struct interp_grid * interp_grid, yac_coordinate_pointer search_coords,
   size_t count, size_t * src_cells) {
 
   yac_dist_grid_pair_do_point_search_gc(
@@ -349,7 +349,7 @@ void yac_interp_grid_do_points_search_gc(
 }
 
 void yac_interp_grid_do_nnn_search_src(
-  struct interp_grid * interp_grid, coordinate_pointer search_coords,
+  struct interp_grid * interp_grid, yac_coordinate_pointer search_coords,
   size_t count, size_t n, size_t * src_points) {
 
   YAC_ASSERT(
@@ -362,7 +362,7 @@ void yac_interp_grid_do_nnn_search_src(
 }
 
 void yac_interp_grid_do_nnn_search_tgt(
-  struct interp_grid * interp_grid, coordinate_pointer search_coords,
+  struct interp_grid * interp_grid, yac_coordinate_pointer search_coords,
   size_t count, size_t n, size_t * tgt_points) {
 
   yac_dist_grid_pair_do_nnn_search(

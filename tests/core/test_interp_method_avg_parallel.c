@@ -404,7 +404,7 @@ int main(void) {
       yac_basic_grid_add_mask_nocpy(grids[0], CORNER, src_mask, NULL);
     }
 
-    coordinate_pointer tgt_cell_coordinates = NULL;
+    yac_coordinate_pointer tgt_cell_coordinates = NULL;
     if (is_tgt) {
       double cell_coordinates_x[3] = {0.75,1.75,2.75};
       double cell_coordinates_y[3] = {0.75,1.75,2.75};
@@ -566,7 +566,7 @@ int main(void) {
       yac_basic_grid_add_mask_nocpy(grids[0], CORNER, src_mask, NULL);
     }
 
-    coordinate_pointer tgt_cell_coordinates = NULL;
+    yac_coordinate_pointer tgt_cell_coordinates = NULL;
     if (is_tgt) {
       double cell_coordinates_x[3] = {0.75,1.75,2.75};
       double cell_coordinates_y[3] = {0.75,1.75,2.75};
@@ -705,7 +705,7 @@ int main(void) {
       {yac_basic_grid_new(grid_names[is_tgt], grid_data),
        yac_basic_grid_empty_new(grid_names[is_tgt^1])};
 
-    coordinate_pointer tgt_cell_coordinates = NULL;
+    yac_coordinate_pointer tgt_cell_coordinates = NULL;
     if (is_tgt) {
       double cell_coordinates_x[3] = {1.0,2.0,3.0};
       double cell_coordinates_y[3] = {1.0,2.0,3.0};
@@ -847,7 +847,7 @@ int main(void) {
       {yac_basic_grid_new(grid_names[is_tgt], grid_data),
        yac_basic_grid_empty_new(grid_names[is_tgt^1])};
 
-    coordinate_pointer src_point_coordinates = NULL;
+    yac_coordinate_pointer src_point_coordinates = NULL;
     if (!is_tgt) {
       src_point_coordinates =
         xmalloc(grid_data.num_cells * sizeof(*src_point_coordinates));

@@ -107,7 +107,7 @@ void yac_write_basic_grid_to_file(
   // generate point data for the vtk file
   // it will contain data for all corners of the grid and the points for the equator
   //-------------------------------------
-  coordinate_pointer points =
+  yac_coordinate_pointer points =
     xmalloc((num_grid_corners + num_points_per_great_circle) *sizeof(*points));
 
   // get the point data of the grid

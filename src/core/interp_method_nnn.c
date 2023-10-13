@@ -74,7 +74,7 @@ struct interp_method_nnn {
 
   struct interp_method_vtable * vtable;
   void (*compute_weights)(
-    double[3], coordinate_pointer, size_t const, double *, double const);
+    double[3], yac_coordinate_pointer, size_t const, double *, double const);
   size_t n;
   double scale;
 };
@@ -85,7 +85,7 @@ struct interp_method_1nn {
 };
 
 static void compute_weights_avg(
-  double tgt_coord[3], coordinate_pointer src_coords, size_t const n,
+  double tgt_coord[3], yac_coordinate_pointer src_coords, size_t const n,
   double * weights, double const dummy) {
 
   UNUSED(dummy);
@@ -95,7 +95,7 @@ static void compute_weights_avg(
 }
 
 static void compute_weights_dist(
-  double tgt_coord[3], coordinate_pointer src_coords, size_t const n,
+  double tgt_coord[3], yac_coordinate_pointer src_coords, size_t const n,
   double * weights, double const dummy) {
 
   UNUSED(dummy);
@@ -123,7 +123,7 @@ static void compute_weights_dist(
 }
 
 static void compute_weights_gauss(
-  double tgt_coord[3], coordinate_pointer src_coords, size_t const n,
+  double tgt_coord[3], yac_coordinate_pointer src_coords, size_t const n,
   double * weights, double const gauss_scale) {
 
   for (size_t i = 0; i < n; ++i) {
@@ -203,7 +203,7 @@ static void inverse(double * A, int n) {
 }
 
 static void compute_weights_rbf(
-  double tgt_coord[3], coordinate_pointer src_coords, size_t const n,
+  double tgt_coord[3], yac_coordinate_pointer src_coords, size_t const n,
   double * weights, double const rbf_scale) {
 
   double A[n][n];
@@ -277,7 +277,7 @@ static size_t do_search_nnn (struct interp_method * method,
     "ERROR(do_search_nnn): invalid number of source fields")
 
   // get coordinates of target points
-  coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
+  yac_coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
   yac_interp_grid_get_tgt_coordinates(
     interp_grid, tgt_points, count, tgt_coords);
 
@@ -310,14 +310,14 @@ static size_t do_search_nnn (struct interp_method * method,
   free(successful_flag);
 
   void (*compute_weights)(
-    double[3], coordinate_pointer, size_t, double *, double const) =
+    double[3], yac_coordinate_pointer, size_t, double *, double const) =
       method_nnn->compute_weights;
   double scale = method_nnn->scale;
   double * w = xmalloc(n * result_count * sizeof(*w));
   size_t * num_weights_per_tgt =
     xmalloc(result_count * sizeof(*num_weights_per_tgt));
-  coordinate_pointer src_coord_buffer = xmalloc(n * sizeof(*src_coord_buffer));
-  const_coordinate_pointer src_field_coordinates =
+  yac_coordinate_pointer src_coord_buffer = xmalloc(n * sizeof(*src_coord_buffer));
+  yac_const_coordinate_pointer src_field_coordinates =
     yac_interp_grid_get_src_field_coords(interp_grid, 0);
 
   // compute the weights
@@ -375,7 +375,7 @@ static size_t do_search_1nn(struct interp_method * method,
     "ERROR(do_search_1nn): invalid number of source fields")
 
   // get coordinates of target points
-  coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
+  yac_coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
   yac_interp_grid_get_tgt_coordinates(
     interp_grid, tgt_points, count, tgt_coords);
 

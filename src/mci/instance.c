@@ -344,9 +344,9 @@ static int compare_field_config_fields(
     if ((ret = (location_a > location_b) -
                (location_a < location_b))) return ret;
 
-    coordinate_pointer coordinates_a =
+    yac_coordinate_pointer coordinates_a =
       yac_basic_grid_get_field_coordinates(grid[0], interp_fields[0][i]);
-    coordinate_pointer coordinates_b =
+    yac_coordinate_pointer coordinates_b =
       yac_basic_grid_get_field_coordinates(grid[1], interp_fields[1][i]);
 
     if ((ret = (coordinates_a > coordinates_b) -

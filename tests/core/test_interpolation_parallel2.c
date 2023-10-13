@@ -223,7 +223,7 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
       if (grid_data.edge_ids[i] == masked_edge_ids[j]) edge_mask[i] = 0;
   }
 
-  coordinate_pointer edge_field_coords =
+  yac_coordinate_pointer edge_field_coords =
     xmalloc(num_edges * sizeof(*edge_field_coords));
   for (size_t i = 0; i < num_edges; ++i)
     memcpy(edge_field_coords[i], edge_coords[grid_data.edge_ids[i]],
@@ -870,7 +870,7 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
       if (grid_data.cell_ids[i] == masked_cell_ids[j]) cell_mask[i] = 0;
   }
 
-  coordinate_pointer cell_field_coords =
+  yac_coordinate_pointer cell_field_coords =
     xmalloc(num_cells * sizeof(*cell_field_coords));
   for (size_t i = 0; i < num_cells; ++i)
     memcpy(cell_field_coords[i], cell_coords[grid_data.cell_ids[i]],

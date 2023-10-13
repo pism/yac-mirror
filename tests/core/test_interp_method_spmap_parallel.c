@@ -201,7 +201,7 @@ int main(void) {
 
     {
       int valid_mask_value = (is_tgt)?2:1;
-      coordinate_pointer point_coordinates =
+      yac_coordinate_pointer point_coordinates =
         xmalloc(grid_data.num_cells * sizeof(*point_coordinates));
       int * mask = xmalloc(grid_data.num_cells * sizeof(*mask));
       for (size_t i = 0; i < grid_data.num_cells; ++i) {
@@ -405,7 +405,7 @@ int main(void) {
 
     {
       int valid_mask_value = (is_tgt)?2:1;
-      coordinate_pointer point_coordinates =
+      yac_coordinate_pointer point_coordinates =
         xmalloc(grid_data.num_cells * sizeof(*point_coordinates));
       int * mask = xmalloc(grid_data.num_cells * sizeof(*mask));
       for (size_t i = 0; i < grid_data.num_cells; ++i) {
@@ -635,7 +635,7 @@ int main(void) {
       {yac_basic_grid_new(grid_names[is_tgt], grid_data),
        yac_basic_grid_empty_new(grid_names[is_tgt^1])};
 
-    coordinate_pointer point_coordinates =
+    yac_coordinate_pointer point_coordinates =
       xmalloc(grid_data.num_cells * sizeof(*point_coordinates));
     {
       int valid_mask_value = (is_tgt)?2:1;
@@ -897,7 +897,7 @@ int main(void) {
       {yac_basic_grid_new(grid_names[is_tgt], grid_data),
        yac_basic_grid_empty_new(grid_names[is_tgt^1])};
 
-    coordinate_pointer point_coordinates =
+    yac_coordinate_pointer point_coordinates =
       xmalloc(grid_data.num_cells * sizeof(*point_coordinates));
     {
       int valid_mask_value = (is_tgt)?2:1;

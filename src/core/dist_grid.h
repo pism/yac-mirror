@@ -68,7 +68,7 @@ typedef struct bounding_circle const * const const_bounding_circle_pointer;
 typedef struct remote_point_infos const * const const_remote_point_infos_pointer;
 
 struct yac_const_basic_grid_data {
-  const_coordinate_pointer vertex_coordinates;
+  yac_const_coordinate_pointer vertex_coordinates;
   const_yac_int_pointer ids[3];
   const_int_pointer num_vertices_per_cell;
   const_size_t_pointer cell_to_vertex;
@@ -157,7 +157,7 @@ struct dist_grid * yac_dist_grid_pair_get_dist_grid(
  */
 void yac_dist_grid_pair_do_point_search(
   struct dist_grid_pair * grid_pair, char const * grid_name,
-  coordinate_pointer search_coords, size_t count, size_t * cells);
+  yac_coordinate_pointer search_coords, size_t count, size_t * cells);
 
 /**
  * search for cells that map to the provided search coordinates
@@ -172,7 +172,7 @@ void yac_dist_grid_pair_do_point_search(
  */
 void yac_dist_grid_pair_do_point_search_gc(
   struct dist_grid_pair * grid_pair, char const * grid_name,
-  coordinate_pointer search_coords, size_t count, size_t * cells);
+  yac_coordinate_pointer search_coords, size_t count, size_t * cells);
 
 /**
  * does a n-nearest-neighbour search
@@ -187,7 +187,7 @@ void yac_dist_grid_pair_do_point_search_gc(
  */
 void yac_dist_grid_pair_do_nnn_search(
   struct dist_grid_pair * grid_pair, char const * grid_name,
-  coordinate_pointer search_coords, size_t count, size_t * local_ids,
+  yac_coordinate_pointer search_coords, size_t count, size_t * local_ids,
   size_t n, struct yac_interp_field field);
 
 /**
@@ -469,7 +469,7 @@ int const * yac_dist_grid_get_field_mask(
  *         available/defined, this routine will return a pointer to the
  *         vertex coordinates of the grid
  */
-coordinate_pointer yac_dist_grid_get_field_coords(
+yac_coordinate_pointer yac_dist_grid_get_field_coords(
   struct dist_grid * dist_grid, struct yac_interp_field field);
 
 /**

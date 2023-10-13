@@ -827,7 +827,7 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
 
 static int user_input_data_add_points(
   struct yac_basic_grid * grid, enum yac_location location,
-  coordinate_pointer coordinates) {
+  yac_coordinate_pointer coordinates) {
 
   struct user_input_data_points * curr_points = xmalloc(1 * sizeof(*curr_points));
   curr_points->default_mask_id = INT_MAX;
@@ -888,7 +888,7 @@ void yac_cdef_points_reg2d ( int const grid_id,
   check_y_vertices(
     y_points, (size_t)(nbr_points[1]), "yac_cdef_points_reg2d");
 
-  coordinate_pointer coordinates =
+  yac_coordinate_pointer coordinates =
     xmalloc(num_points * sizeof(*coordinates));
   for (int i = 0, k = 0; i < nbr_points[1]; ++i)
     for (int j = 0; j < nbr_points[0]; ++j, ++k)
@@ -921,7 +921,7 @@ void yac_cdef_points_curve2d ( int const grid_id,
   check_y_vertices(
     y_points, (size_t)(nbr_points[1]), "yac_cdef_points_curve2d");
 
-  coordinate_pointer coordinates =
+  yac_coordinate_pointer coordinates =
     xmalloc(num_points * sizeof(*coordinates));
   for (int i = 0, k = 0; i < nbr_points[1]; ++i)
     for (int j = 0; j < nbr_points[0]; ++j, ++k)
@@ -949,7 +949,7 @@ void yac_cdef_points_unstruct ( int const grid_id,
   check_x_vertices(x_points, (size_t)nbr_points, "yac_cdef_points_unstruct");
   check_y_vertices(y_points, (size_t)nbr_points, "yac_cdef_points_unstruct");
 
-  coordinate_pointer coordinates =
+  yac_coordinate_pointer coordinates =
     xmalloc((size_t)nbr_points * sizeof(*coordinates));
   for (int i = 0; i < nbr_points; ++i)
     LLtoXYZ(x_points[i], y_points[i], coordinates[i]);

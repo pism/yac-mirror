@@ -179,7 +179,7 @@ static void get_cell_buffers_(
   enum yac_edge_type * edge_type_buffer =
     xmalloc(2 * (size_t)max_num_vertices_per_cell *
             sizeof(*edge_type_buffer));
-  coordinate_pointer coordinates_xyz_buffer =
+  yac_coordinate_pointer coordinates_xyz_buffer =
     xmalloc(2 * (size_t)max_num_vertices_per_cell *
             sizeof(*coordinates_xyz_buffer));
 
@@ -752,12 +752,12 @@ static void compute_super_cells(
   free(tgt_grid_cell.edge_type);
 }
 
-static coordinate_pointer compute_src_cell_centroids(
+static yac_coordinate_pointer compute_src_cell_centroids(
   struct interp_grid * interp_grid,
   size_t * src_cells, int * skip_src_cell, size_t num_src_cells,
   struct supermesh_cell * super_cells, size_t num_super_cells) {
 
-  coordinate_pointer src_cell_centroids =
+  yac_coordinate_pointer src_cell_centroids =
     xmalloc(num_src_cells * sizeof(*src_cell_centroids));
 
   // sort supermesh cells first by source local id and second by
@@ -827,7 +827,7 @@ static coordinate_pointer compute_src_cell_centroids(
 
 static struct weight_vector_3d * compute_src_cell_gradients(
   struct interp_grid * interp_grid, size_t * src_cells,
-  coordinate_pointer src_cell_centroids, int * skip_src_cell,
+  yac_coordinate_pointer src_cell_centroids, int * skip_src_cell,
   size_t num_src_cells, size_t * src_cell_neighbours) {
 
   struct weight_vector_3d * src_cell_gradients =
@@ -1168,7 +1168,7 @@ static size_t do_search_conserv_2nd_order (struct interp_method * method,
   }
 
   // compute the centroids of all required source cells
-  coordinate_pointer src_cell_centroids =
+  yac_coordinate_pointer src_cell_centroids =
     compute_src_cell_centroids(interp_grid, src_cells, skip_src_cell,
                                num_src_cells, super_cells, num_super_cells);
 

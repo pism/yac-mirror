@@ -392,7 +392,7 @@ static void get_cell_middle_point(
   int num_cell_corners = grid->num_vertices_per_cell[cell_index];
   size_t * cell_to_vertex = grid->cell_to_vertex +
                             grid->cell_to_vertex_offsets[cell_index];
-  coordinate_pointer vertex_coordinates = grid->vertex_coordinates;
+  yac_coordinate_pointer vertex_coordinates = grid->vertex_coordinates;
 
   point[0] = 0;
   point[1] = 0;
@@ -408,7 +408,7 @@ static void get_edge_middle_point(
   struct yac_basic_grid_data * grid, size_t edge_index, double * point) {
 
   size_t * edge_to_vertex = grid->edge_to_vertex[edge_index];
-  coordinate_pointer vertex_coordinates = grid->vertex_coordinates;
+  yac_coordinate_pointer vertex_coordinates = grid->vertex_coordinates;
 
   point[0] = vertex_coordinates[edge_to_vertex[0]][0] +
              vertex_coordinates[edge_to_vertex[1]][0];
@@ -446,7 +446,7 @@ static void get_link_xyz_coordinates(
   struct link_data * links, unsigned num_links,
   struct yac_basic_grid_data * src_grid, struct yac_basic_grid_data * tgt_grid,
   enum yac_location * src_locations, enum yac_location tgt_location,
-  coordinate_pointer points) {
+  yac_coordinate_pointer points) {
 
   for (unsigned i = 0; i < num_links; ++i) {
 
@@ -499,7 +499,7 @@ static void write_data_to_file(char const * filename,
   size_t total_num_polygons =
     num_polygons[0] + num_polygons[1] + num_polygons[2];
 
-  coordinate_pointer points = xmalloc(total_num_points * sizeof(*points));
+  yac_coordinate_pointer points = xmalloc(total_num_points * sizeof(*points));
 
   // get the point data of the grids
   memcpy(points, src_grid.vertex_coordinates,

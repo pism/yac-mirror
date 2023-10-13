@@ -52,8 +52,8 @@
 #include "ppm/ppm_xfuncs.h"
 #include "ppm/core.h"
 
-typedef double(*coordinate_pointer)[3];
-typedef double const (* const const_coordinate_pointer)[3] ;
+typedef double(*yac_coordinate_pointer)[3];
+typedef double const (* const yac_const_coordinate_pointer)[3] ;
 
 int yac_file_exists(const char * filename);
 
@@ -104,7 +104,7 @@ int yac_name_type_pair_get_type(
 
 #ifndef MIN
 #define MIN(a,b) ((a) < (b) ? (a) : (b))
-#define MIN
+#endif
 
 #define YAC_ASSERT(exp, msg) \
   {if(!((exp))) die(((msg)));}

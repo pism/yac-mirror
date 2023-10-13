@@ -1209,7 +1209,7 @@ static void test5() {
       yac_basic_grid_get_data(tgt_grid);
 
     tgt_cell_mask = xmalloc(tgt_grid_data->num_cells * sizeof(*tgt_cell_mask));
-    coordinate_pointer tgt_cell_coords =
+    yac_coordinate_pointer tgt_cell_coords =
       xmalloc(tgt_grid_data->num_cells * sizeof(*tgt_cell_coords));
     for (size_t i = 0; i < tgt_grid_data->num_cells; ++i) {
       tgt_cell_mask[i] = global_tgt_mask[tgt_grid_data->cell_ids[i]];
@@ -2983,7 +2983,7 @@ static void test12() {
 
     int * tgt_cell_mask =
       xmalloc(tgt_grid_data->num_cells * sizeof(*tgt_cell_mask));
-    coordinate_pointer tgt_cell_coords =
+    yac_coordinate_pointer tgt_cell_coords =
       xmalloc(tgt_grid_data->num_cells * sizeof(*tgt_cell_coords));
     for (size_t i = 0; i < tgt_grid_data->num_cells; ++i) {
       tgt_cell_mask[i] = global_tgt_mask[tgt_grid_data->cell_ids[i]];

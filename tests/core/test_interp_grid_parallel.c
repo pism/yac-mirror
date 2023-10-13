@@ -395,7 +395,7 @@ int main(int argc, char** argv) {
 
           if (!is_tgt) {
 
-            coordinate_pointer src_cell_coordinates =
+            yac_coordinate_pointer src_cell_coordinates =
               malloc(grid_data.num_cells * sizeof(*src_cell_coordinates));
             for (size_t i = 0; i < grid_data.num_cells; ++i) {
               for (int j = 0; j < 3; ++j) src_cell_coordinates[i][j] = 0.0;
@@ -437,7 +437,7 @@ int main(int argc, char** argv) {
             interp_grid, tgt_points, tgt_count, tgt_global_ids);
 
           // get local tgt coordinates
-          coordinate_pointer tgt_coordinates =
+          yac_coordinate_pointer tgt_coordinates =
             malloc(tgt_count * sizeof(*tgt_coordinates));
           yac_interp_grid_get_tgt_coordinates(
             interp_grid, tgt_points, tgt_count, tgt_coordinates);

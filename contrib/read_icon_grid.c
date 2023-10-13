@@ -1249,7 +1249,7 @@ struct yac_basic_grid_data yac_read_icon_grid_information_parallel2(
   }
 
   // generate vertex coordinate data
-  coordinate_pointer vertex_coordinates =
+  yac_coordinate_pointer vertex_coordinates =
     xmalloc(num_core_vertices * sizeof(*vertex_coordinates));
   {
     double * local_vertex_lon =

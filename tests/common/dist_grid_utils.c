@@ -133,7 +133,7 @@ static struct yac_basic_grid_data generate_local_grid_data(
   for (size_t i = 0; i < num_global_edges; ++i)
     if (global_edges[i].mask != 2) ++num_edges;
 
-  coordinate_pointer vertex_coordinates =
+  yac_coordinate_pointer vertex_coordinates =
     xmalloc(num_vertices * sizeof(*vertex_coordinates));
   yac_int * cell_ids = xmalloc(num_cells * sizeof(*cell_ids));
   yac_int * vertex_ids = xmalloc(num_vertices * sizeof(*vertex_ids));

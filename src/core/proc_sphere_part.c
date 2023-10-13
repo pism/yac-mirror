@@ -673,7 +673,7 @@ static int is_serial_node(struct proc_sphere_part_node * node) {
 }
 
 void yac_proc_sphere_part_do_point_search(
-  struct proc_sphere_part_node * node, coordinate_pointer search_coords,
+  struct proc_sphere_part_node * node, yac_coordinate_pointer search_coords,
   size_t count, int * ranks) {
 
   if (is_serial_node(node)) {

@@ -67,7 +67,7 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_(
   double *x_vertices, double *y_vertices, int *cell_to_vertex_,
   void (*LLtoXYZ_ptr)(double, double, double[])) {
 
-  coordinate_pointer vertex_coordinates =
+  yac_coordinate_pointer vertex_coordinates =
     xmalloc(nbr_vertices * sizeof(*vertex_coordinates));
   for (size_t i = 0; i < nbr_vertices; ++i)
     LLtoXYZ_ptr(

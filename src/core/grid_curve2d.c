@@ -65,7 +65,7 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_curve_2d_(
     (num_cells_2d[0] + 1) * num_cells_2d[1] +
     num_cells_2d[0] * (num_cells_2d[1] + 1);
 
-  coordinate_pointer vertex_coordinates =
+  yac_coordinate_pointer vertex_coordinates =
     xmalloc(num_vertices * sizeof(*vertex_coordinates));
   for (size_t i = 0; i < num_vertices; ++i)
     LLtoXYZ_ptr(lon_vertices[i], lat_vertices[i],

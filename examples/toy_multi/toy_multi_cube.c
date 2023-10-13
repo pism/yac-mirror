@@ -166,7 +166,7 @@ int main (int argc, char *argv[]) {
   char vtk_filename[32];
   sprintf(vtk_filename, "%s_out_%d.vtk", comp_name, comp_rank);
 
-  coordinate_pointer point_data =
+  yac_coordinate_pointer point_data =
     xmalloc(nbr_vertices * sizeof(*point_data));
   for (unsigned i = 0; i < nbr_vertices; ++i)
     LLtoXYZ(x_vertices[i], y_vertices[i], point_data[i]);

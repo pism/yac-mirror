@@ -120,7 +120,7 @@ static void merge_lists(
 }
 
 static void check_distances(
-  const_coordinate_pointer tgt_field_coords, double max_distance,
+  yac_const_coordinate_pointer tgt_field_coords, double max_distance,
   size_t tgt_start_point, size_t * tgt_points, size_t * count) {
 
   double const * start_coord = tgt_field_coords[tgt_start_point];
@@ -228,7 +228,7 @@ static size_t do_search_spmap (struct interp_method * method,
   size_t num_src_points;
   yac_interp_grid_get_src_points(
     interp_grid, 0, &src_points, &num_src_points);
-  coordinate_pointer src_coords = xmalloc(num_src_points * sizeof(*src_coords));
+  yac_coordinate_pointer src_coords = xmalloc(num_src_points * sizeof(*src_coords));
   yac_interp_grid_get_src_coordinates(
     interp_grid, src_points, num_src_points, 0, src_coords);
 
@@ -248,7 +248,7 @@ static size_t do_search_spmap (struct interp_method * method,
   double max_search_distance =
     ((struct interp_method_spmap*)method)->max_search_distance;
   if (max_search_distance > 0.0) {
-    const_coordinate_pointer tgt_field_coords =
+    yac_const_coordinate_pointer tgt_field_coords =
       yac_interp_grid_get_tgt_field_coords(interp_grid);
     size_t new_num_src_points = 0;
     for (size_t i = 0; i < num_src_points; ++i) {
@@ -275,7 +275,7 @@ static size_t do_search_spmap (struct interp_method * method,
 
     struct sin_cos_angle inc_angle =
       sin_cos_angle_new(sin(spread_distance), cos(spread_distance));
-    const_coordinate_pointer tgt_field_coords =
+    yac_const_coordinate_pointer tgt_field_coords =
       yac_interp_grid_get_tgt_field_coords(interp_grid);
 
     struct bounding_circle * search_bnd_circles =
@@ -320,7 +320,7 @@ static size_t do_search_spmap (struct interp_method * method,
     {
       // the call to yac_interp_grid_do_bnd_circle_search_tgt might have
       // changed the target field coordinate pointer array
-      const_coordinate_pointer tgt_field_coords =
+      yac_const_coordinate_pointer tgt_field_coords =
         yac_interp_grid_get_tgt_field_coords(interp_grid);
 
       // for all source points
@@ -383,9 +383,9 @@ static size_t do_search_spmap (struct interp_method * method,
       default:
       case (SPMAP_DIST): {
 
-        const_coordinate_pointer src_field_coords =
+        yac_const_coordinate_pointer src_field_coords =
           yac_interp_grid_get_src_field_coords(interp_grid, 0);
-        const_coordinate_pointer tgt_field_coords =
+        yac_const_coordinate_pointer tgt_field_coords =
           yac_interp_grid_get_tgt_field_coords(interp_grid);
 
         for (size_t i = 0, offset = 0; i < num_src_points; ++i) {

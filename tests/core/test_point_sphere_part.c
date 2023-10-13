@@ -303,7 +303,7 @@ static void zero_point_test() {
 
 static void empty_branch_test(size_t num_points_a) {
 
-  coordinate_pointer xyz_coordinates_a =
+  yac_coordinate_pointer xyz_coordinates_a =
     malloc(num_points_a * sizeof(*xyz_coordinates_a));
   yac_int * global_ids = malloc(num_points_a * sizeof(*global_ids));
   for (size_t i = 0; i < num_points_a; ++i) {

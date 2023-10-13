@@ -65,7 +65,7 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_reg_2d_(
     (num_cells_2d[0] + (cyclic[0]?0:1)) * num_cells_2d[1] +
     num_cells_2d[0] * (num_cells_2d[1] + 1);
 
-  coordinate_pointer vertex_coordinates =
+  yac_coordinate_pointer vertex_coordinates =
     xmalloc(num_vertices * sizeof(*vertex_coordinates));
   for (size_t i = 0, k = 0; i < num_vertices_2d[1]; ++i) {
     for (size_t j = 0; j < num_vertices_2d[0]; ++j, ++k) {

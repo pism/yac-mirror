@@ -660,7 +660,7 @@ int main(int argc, char** argv) {
       struct yac_basic_grid * grid =
         yac_basic_grid_new(grid_name[comp_idx], grid_data);
 
-      coordinate_pointer cell_middle_points =
+      yac_coordinate_pointer cell_middle_points =
         xmalloc(grid_data.num_cells * sizeof(*cell_middle_points));
       for (size_t i = 0; i < grid_data.num_cells; ++i) {
         for (size_t j = 0; j < 3; ++j) cell_middle_points[i][j] = 0.0;

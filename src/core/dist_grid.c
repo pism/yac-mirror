@@ -118,7 +118,7 @@ struct temp_field_data {
   int ** masks;
   size_t * masks_array_sizes;
   size_t masks_count;
-  coordinate_pointer * coordinates;
+  yac_coordinate_pointer * coordinates;
   size_t * coordinates_array_sizes;
   size_t coordinates_count;
 };
@@ -126,7 +126,7 @@ struct temp_field_data {
 // warning: when changing this, ensure that struct yac_const_basic_grid_data is
 // changed accordingly
 struct dist_grid {
-  coordinate_pointer vertex_coordinates;
+  yac_coordinate_pointer vertex_coordinates;
   yac_int * ids[3];
   int * num_vertices_per_cell;
   size_t * cell_to_vertex;
@@ -759,7 +759,7 @@ static void generate_dist_grid_remote_point_infos(
     }
   }
 
-  coordinate_pointer search_coords =
+  yac_coordinate_pointer search_coords =
     xmalloc(num_unique_idxs * sizeof(*search_coords));
   int * search_ranks = xmalloc(num_unique_idxs * sizeof(*search_ranks));
 
@@ -1082,7 +1082,7 @@ static void determine_dist_cell_ranks(
   size_t * cell_to_vertex_offsets = grid->cell_to_vertex_offsets;
   size_t * cell_to_edge = grid->cell_to_edge;
   size_t * cell_to_edge_offsets = grid->cell_to_edge_offsets;
-  coordinate_pointer vertex_coordinates = grid->vertex_coordinates;
+  yac_coordinate_pointer vertex_coordinates = grid->vertex_coordinates;
   enum yac_edge_type * edge_type = grid->edge_type;
   int * num_vertices_per_cell = grid->num_vertices_per_cell;
 
@@ -1097,7 +1097,7 @@ static void determine_dist_cell_ranks(
     size_t * curr_cell_to_edge =
       cell_to_edge + cell_to_edge_offsets[i];
     for (int j = 0; j < num_vertices_per_cell[i]; ++j) {
-      coordinate_pointer curr_vertex_coords =
+      yac_coordinate_pointer curr_vertex_coords =
         vertex_coordinates + curr_cell_to_vertex[j];
       for (int k = 0; k < 3; ++k)
         cell.coordinates_xyz[j][k] = (*curr_vertex_coords)[k];
@@ -2347,10 +2347,10 @@ static struct yac_field_data field_data_init(
   }
 
   for (uint64_t i = 0; i < max_counts[1]; ++i) {
-    coordinate_pointer dist_coordinates = NULL;
+    yac_coordinate_pointer dist_coordinates = NULL;
     if (data_available_flag[i + 2 * max_counts[0]]) {
       dist_coordinates = xmalloc(dist_size * sizeof(*dist_coordinates));
-      coordinate_pointer orig_coordinates =
+      yac_coordinate_pointer orig_coordinates =
         (orig_field_data != NULL)?orig_field_data->coordinates[i]:NULL;
       xt_redist_s_exchange1(redist_coords, orig_coordinates, dist_coordinates);
     }
@@ -2497,7 +2497,7 @@ static struct dist_grid generate_dist_grid(
   xt_xmap_delete(xmap_vertex_orig_to_dist);
 
   // get vertex coordinates
-  coordinate_pointer vertex_coordinates =
+  yac_coordinate_pointer vertex_coordinates =
     xmalloc(num_vertices * sizeof(*vertex_coordinates));
   xt_redist_s_exchange1(
     redist_vertex_coords, grid_data->vertex_coordinates, vertex_coordinates);
@@ -2581,7 +2581,7 @@ static struct dist_grid generate_dist_grid(
       size_t * curr_cell_to_edge =
         cell_to_edge + cell_to_edge_offsets[i];
       for (int j = 0; j < num_vertices_per_cell[i]; ++j) {
-        coordinate_pointer curr_vertex_coords =
+        yac_coordinate_pointer curr_vertex_coords =
           vertex_coordinates + curr_cell_to_vertex[j];
         for (int k = 0; k < 3; ++k)
           cell.coordinates_xyz[j][k] = (*curr_vertex_coords)[k];
@@ -2708,7 +2708,7 @@ static void get_grid_cells(
       grid_data->cell_to_vertex + grid_data->cell_to_vertex_offsets[i];
     // compute the middle point of the cell
     for (int j = 0; j < grid_data->num_vertices_per_cell[i]; ++j) {
-      coordinate_pointer curr_vertex_coords =
+      yac_coordinate_pointer curr_vertex_coords =
         grid_data->vertex_coordinates + curr_cell_to_vertex[j];
       for (int k = 0; k < 3; ++k)
         cell_coord[k] += (*curr_vertex_coords)[k];
@@ -2916,10 +2916,10 @@ int const * yac_dist_grid_get_field_mask(
   return data->masks[field.masks_idx].data;
 }
 
-coordinate_pointer yac_dist_grid_get_field_coords(
+yac_coordinate_pointer yac_dist_grid_get_field_coords(
   struct dist_grid * dist_grid, struct yac_interp_field field) {
 
-  coordinate_pointer coords = NULL;
+  yac_coordinate_pointer coords = NULL;
 
   if (field.coordinates_idx != SIZE_MAX) {
 
@@ -3074,7 +3074,7 @@ static struct bnd_sphere_part_search * dist_grid_pair_get_cell_sphere_part(
 
 static void dist_grid_pair_do_point_search_local(
   struct dist_grid_pair * grid_pair, char const * grid_name,
-  coordinate_pointer search_coords, size_t count, size_t * cells,
+  yac_coordinate_pointer search_coords, size_t count, size_t * cells,
   int (*coord_in_cell)(
     double coord[3], struct dist_grid * dist_grid, size_t cell_idx,
     struct grid_cell * buffer_cell)) {
@@ -3592,8 +3592,8 @@ static void add_field_data(
   }
 
   for (size_t i = 0; i < temp_field_data.coordinates_count; ++i) {
-    coordinate_pointer temp_coordinates = temp_field_data.coordinates[i];
-    coordinate_pointer coordinates =
+    yac_coordinate_pointer temp_coordinates = temp_field_data.coordinates[i];
+    yac_coordinate_pointer coordinates =
       ((field_data->coordinates[i] =
          xrealloc(
           field_data->coordinates[i], new_count * sizeof(*coordinates))));
@@ -3669,7 +3669,7 @@ static void yac_dist_grid_add_vertices(
   }
 
   size_t new_num_total_vertices = num_total_vertices + add_count;
-  coordinate_pointer vertex_coordinates =
+  yac_coordinate_pointer vertex_coordinates =
     xrealloc(dist_grid->vertex_coordinates, new_num_total_vertices *
              sizeof(*vertex_coordinates));
   yac_int * vertex_ids =
@@ -4383,7 +4383,7 @@ static void yac_dist_grid_single_remote_point_to_local(
 
 void yac_dist_grid_pair_do_point_search_(
   struct dist_grid_pair * grid_pair, char const * grid_name,
-  coordinate_pointer search_coords, size_t count, size_t * cells,
+  yac_coordinate_pointer search_coords, size_t count, size_t * cells,
   int (*coord_in_cell)(
     double coord[3], struct dist_grid * dist_grid, size_t cell_idx,
     struct grid_cell * buffer_cell)) {
@@ -4413,12 +4413,12 @@ void yac_dist_grid_pair_do_point_search_(
   size_t remote_count = sdispls[comm_size] + sendcounts[comm_size-1];
   size_t request_count = rdispls[comm_size-1] + recvcounts[comm_size-1];
 
-  coordinate_pointer coord_buffer =
+  yac_coordinate_pointer coord_buffer =
     xmalloc((remote_count + request_count + local_count) *
             sizeof(*coord_buffer));
-  coordinate_pointer coord_send_buffer = coord_buffer + 0;
-  coordinate_pointer coord_recv_buffer = coord_buffer + remote_count;
-  coordinate_pointer coord_local_buffer =
+  yac_coordinate_pointer coord_send_buffer = coord_buffer + 0;
+  yac_coordinate_pointer coord_recv_buffer = coord_buffer + remote_count;
+  yac_coordinate_pointer coord_local_buffer =
     coord_buffer + remote_count + request_count;
 
   // pack search coordinates
@@ -4518,7 +4518,7 @@ void yac_dist_grid_pair_do_point_search_(
 
 void yac_dist_grid_pair_do_point_search(
   struct dist_grid_pair * grid_pair, char const * grid_name,
-  coordinate_pointer search_coords, size_t count, size_t * cells) {
+  yac_coordinate_pointer search_coords, size_t count, size_t * cells) {
 
   yac_dist_grid_pair_do_point_search_(
     grid_pair, grid_name, search_coords, count, cells, coord_in_cell);
@@ -4526,7 +4526,7 @@ void yac_dist_grid_pair_do_point_search(
 
 void yac_dist_grid_pair_do_point_search_gc(
   struct dist_grid_pair * grid_pair, char const * grid_name,
-  coordinate_pointer search_coords, size_t count, size_t * cells) {
+  yac_coordinate_pointer search_coords, size_t count, size_t * cells) {
 
   yac_dist_grid_pair_do_point_search_(
     grid_pair, grid_name, search_coords, count, cells, coord_in_cell_gc);
@@ -4535,7 +4535,7 @@ void yac_dist_grid_pair_do_point_search_gc(
 static struct point_sphere_part_search * yac_dist_grid_get_field_sphere_part(
   struct dist_grid * dist_grid, struct yac_interp_field field) {
 
-  coordinate_pointer field_coords =
+  yac_coordinate_pointer field_coords =
     yac_dist_grid_get_field_coords(dist_grid, field);
   yac_int const * global_ids =
     yac_dist_grid_get_global_ids(dist_grid, field.location);
@@ -4667,7 +4667,7 @@ static void insert_nnn_result_points(
 
 void yac_dist_grid_pair_do_nnn_search(
   struct dist_grid_pair * grid_pair, char const * grid_name,
-  coordinate_pointer search_coords, size_t count, size_t * local_ids,
+  yac_coordinate_pointer search_coords, size_t count, size_t * local_ids,
   size_t n, struct yac_interp_field field) {
 
   MPI_Comm comm = grid_pair->comm;
@@ -4776,7 +4776,7 @@ void yac_dist_grid_pair_do_nnn_search(
 
   double * cos_angles = NULL;
   size_t cos_angles_array_size = 0;
-  coordinate_pointer result_coords = NULL;
+  yac_coordinate_pointer result_coords = NULL;
   size_t result_coords_array_size = 0;
   size_t * result_points = NULL;
   size_t result_points_array_size = 0;
@@ -4821,7 +4821,7 @@ void yac_dist_grid_pair_do_nnn_search(
     insert_nnn_result_points(curr_results, n, temp_results, num_results[i] - n);
   }
 
-  coordinate_pointer field_coords =
+  yac_coordinate_pointer field_coords =
     yac_dist_grid_get_field_coords(dist_grid, field);
   int * request_ranks = NULL;
   size_t request_ranks_array_size = 0;
@@ -4873,10 +4873,10 @@ void yac_dist_grid_pair_do_nnn_search(
 
   size_t recv_count = rdispls[comm_size-1] + recvcounts[comm_size-1];
 
-  coordinate_pointer coord_buffer =
+  yac_coordinate_pointer coord_buffer =
     xmalloc((num_request_ranks + recv_count) * sizeof(*coord_buffer));
-  coordinate_pointer send_request_coords = coord_buffer;
-  coordinate_pointer recv_request_coords = coord_buffer + num_request_ranks;
+  yac_coordinate_pointer send_request_coords = coord_buffer;
+  yac_coordinate_pointer recv_request_coords = coord_buffer + num_request_ranks;
 
   // pack bounding circles
   for (size_t i = 0, k = 0; i < count; ++i)
@@ -6496,8 +6496,8 @@ void yac_dist_grid_determine_dist_vertex_owner(
     }
   }
 
-  coordinate_pointer grid_coords = dist_grid->vertex_coordinates;
-  coordinate_pointer search_coords =
+  yac_coordinate_pointer grid_coords = dist_grid->vertex_coordinates;
+  yac_coordinate_pointer search_coords =
     xmalloc(unique_count * sizeof(*search_coords));
 
   prev_vertex = SIZE_MAX;

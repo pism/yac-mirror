@@ -78,7 +78,7 @@ static size_t do_search_check (struct interp_method * method,
     (struct interp_method_check *)method;
 
   yac_int * tgt_global_ids = xmalloc(count * sizeof(*tgt_global_ids));
-  coordinate_pointer tgt_coordinates =
+  yac_coordinate_pointer tgt_coordinates =
     xmalloc(count * sizeof(*tgt_coordinates));
 
   yac_interp_grid_get_tgt_global_ids(
@@ -88,7 +88,7 @@ static size_t do_search_check (struct interp_method * method,
 
   if (method_check->do_search_callback != NULL)
     method_check->do_search_callback(
-      tgt_global_ids, (const_coordinate_pointer)tgt_coordinates, count,
+      tgt_global_ids, (yac_const_coordinate_pointer)tgt_coordinates, count,
       method_check->do_search_user_data);
 
   free(tgt_coordinates);

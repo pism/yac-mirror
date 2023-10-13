@@ -519,7 +519,7 @@ int main(void) {
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
 
-    coordinate_pointer src_point_coordinates = NULL;
+    yac_coordinate_pointer src_point_coordinates = NULL;
     if (!is_tgt) {
       src_point_coordinates =
         xmalloc(grid_data.num_cells * sizeof(*src_point_coordinates));
@@ -693,7 +693,7 @@ int main(void) {
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
 
-    coordinate_pointer src_point_coordinates = NULL;
+    yac_coordinate_pointer src_point_coordinates = NULL;
     if (!is_tgt) {
       src_point_coordinates =
         xmalloc(grid_data.num_cells * sizeof(*src_point_coordinates));
