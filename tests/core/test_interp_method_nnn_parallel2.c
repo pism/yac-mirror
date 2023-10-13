@@ -229,7 +229,7 @@ static void source_main(MPI_Comm global_comm,
     src_grid, YAC_LOC_CORNER, src_corner_mask, NULL);
   struct yac_basic_grid * tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
-  struct dist_grid_pair * grid_pair =
+  struct yac_dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(src_grid, tgt_grid, MPI_COMM_WORLD);
 
   struct yac_interp_field src_fields[] =
@@ -330,7 +330,7 @@ static void target_main(MPI_Comm global_comm,
     tgt_grid, YAC_LOC_CELL, cell_coordinates);
   struct yac_basic_grid * src_grid = yac_basic_grid_empty_new(src_grid_name);
 
-  struct dist_grid_pair * grid_pair =
+  struct yac_dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(tgt_grid, src_grid, MPI_COMM_WORLD);
 
   struct yac_interp_field src_fields[] =

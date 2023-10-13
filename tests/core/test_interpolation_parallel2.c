@@ -236,7 +236,7 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
   yac_basic_grid_add_coordinates_nocpy(
     local_grid, YAC_LOC_EDGE, edge_field_coords);
 
-  struct dist_grid_pair * grid_pair =
+  struct yac_dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(local_grid, remote_grid, MPI_COMM_WORLD);
 
   { // test interpolation without using a mask
@@ -886,7 +886,7 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
   yac_basic_grid_add_coordinates_nocpy(
     local_grid, YAC_LOC_CELL, cell_field_coords);
 
-  struct dist_grid_pair * grid_pair =
+  struct yac_dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(local_grid, remote_grid, MPI_COMM_WORLD);
 
   { // test interpolation without using a mask

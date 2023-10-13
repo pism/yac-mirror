@@ -185,7 +185,7 @@ int main(int argc, char *argv[]) {
           tgt_local_start[comm_rank], tgt_local_count, tgt_with_halo)):
       yac_basic_grid_empty_new(target_grid_name);
 
-  struct dist_grid_pair * grid_pair =
+  struct yac_dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(src_grid, tgt_grid, MPI_COMM_WORLD);
 
   { // test interpolation

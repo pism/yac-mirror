@@ -209,7 +209,7 @@ int main(int argc, char** argv) {
       tgt_grid = yac_basic_grid_new(tgt_grid_name, grid_data);
     }
 
-    struct dist_grid_pair * grid_pair =
+    struct yac_dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(src_grid, tgt_grid, MPI_COMM_WORLD);
 
     struct yac_interp_field src_fields[] =
@@ -378,7 +378,7 @@ int main(int argc, char** argv) {
       {yac_basic_grid_new(filenames[is_src], grid_data),
        yac_basic_grid_empty_new(filenames[is_src^1])};
 
-    struct dist_grid_pair * grid_pair =
+    struct yac_dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
     struct yac_interp_field src_fields[] =
@@ -518,7 +518,7 @@ int main(int argc, char** argv) {
       {yac_basic_grid_new(filenames[is_src], grid_data),
        yac_basic_grid_empty_new(filenames[is_src^1])};
 
-    struct dist_grid_pair * grid_pair =
+    struct yac_dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
     struct yac_interp_field src_fields[] =
@@ -706,7 +706,7 @@ int main(int argc, char** argv) {
       {yac_basic_grid_new(filenames[is_src], grid_data),
        yac_basic_grid_empty_new(filenames[is_src^1])};
 
-    struct dist_grid_pair * grid_pair =
+    struct yac_dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
     struct yac_interp_field src_fields[] =

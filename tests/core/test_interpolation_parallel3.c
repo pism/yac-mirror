@@ -225,7 +225,7 @@ static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
   struct yac_basic_grid * src_grid =
     yac_basic_grid_empty_new(src_grid_name);
 
-  struct dist_grid_pair * grid_pair =
+  struct yac_dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(tgt_grid, src_grid, MPI_COMM_WORLD);
 
   { // test interpolation
@@ -352,7 +352,7 @@ static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
   struct yac_basic_grid * tgt_grid =
     yac_basic_grid_empty_new(tgt_grid_name);
 
-  struct dist_grid_pair * grid_pair =
+  struct yac_dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(src_grid, tgt_grid, MPI_COMM_WORLD);
 
   { // test interpolation

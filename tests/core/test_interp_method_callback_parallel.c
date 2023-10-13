@@ -148,7 +148,7 @@ int main(void) {
       {yac_basic_grid_new(grid_names[is_tgt], grid_data),
        yac_basic_grid_empty_new(grid_names[is_tgt^1])};
 
-    struct dist_grid_pair * grid_pair =
+    struct yac_dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
     struct yac_interp_field src_fields[] =
@@ -334,7 +334,7 @@ int main(void) {
     else
       tgt_grid = yac_basic_grid_empty_new(grid_names[1]);
 
-    struct dist_grid_pair * grid_pair =
+    struct yac_dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(src_grid, tgt_grid, MPI_COMM_WORLD);
 
     struct yac_interp_field src_fields[] =

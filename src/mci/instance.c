@@ -956,7 +956,7 @@ static void generate_interpolations(struct yac_instance * instance) {
   qsort(field_configs, field_count, sizeof(*field_configs),
         compare_field_config_ids);
 
-  struct dist_grid_pair * dist_grid_pair = NULL;
+  struct yac_dist_grid_pair * dist_grid_pair = NULL;
   struct yac_interp_grid * interp_grid = NULL;
   struct yac_interp_weights * interp_weights = NULL;
   struct yac_interpolation * interp = NULL;

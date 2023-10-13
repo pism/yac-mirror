@@ -72,7 +72,7 @@ static void check_unmasked_global_ids(yac_int const * ids, size_t count,
                                       int * global_core_mask, MPI_Comm comm);
 
 static void check_dist_owner(
-  struct dist_grid_pair * grid_pair, char const * grid_name,
+  struct yac_dist_grid_pair * grid_pair, char const * grid_name,
   enum yac_location location, size_t global_size, MPI_Comm comm);
 
 int main(int argc, char** argv) {
@@ -158,13 +158,13 @@ int main(int argc, char** argv) {
         }
       }
 
-      struct dist_grid_pair * grid_pair =
+      struct yac_dist_grid_pair * grid_pair =
         yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
       for (int i = 0; i < 2; ++i) {
 
         // test yac_dist_grid_pair_get_dist_grid
-        struct dist_grid * dist_grid =
+        struct yac_dist_grid * dist_grid =
           yac_dist_grid_pair_get_dist_grid(grid_pair, grid_names[i]);
 
         enum yac_location locations[] =
@@ -303,7 +303,7 @@ int main(int argc, char** argv) {
          yac_basic_grid_empty_new(grid_names[is_tgt^1])};
 
 
-      struct dist_grid_pair * grid_pair =
+      struct yac_dist_grid_pair * grid_pair =
         yac_dist_grid_pair_new(grids[is_tgt], grids[is_tgt^1], comm);
 
       // check dist owner information
@@ -515,7 +515,7 @@ int main(int argc, char** argv) {
          yac_basic_grid_empty_new(grid_names[is_tgt^1])};
 
 
-      struct dist_grid_pair * grid_pair =
+      struct yac_dist_grid_pair * grid_pair =
         yac_dist_grid_pair_new(grids[is_tgt], grids[is_tgt^1], comm);
 
       // check dist owner information
@@ -578,7 +578,7 @@ int main(int argc, char** argv) {
          yac_basic_grid_new(grid_names[1], grid_data[1])};
 
 
-      struct dist_grid_pair * grid_pair =
+      struct yac_dist_grid_pair * grid_pair =
         yac_dist_grid_pair_new(grids[0], grids[1], comm);
 
       // check basic grid data of local part of the grid
@@ -768,7 +768,7 @@ static void check_unmasked_global_ids(yac_int const * ids, size_t count,
 }
 
 static void check_dist_owner(
-  struct dist_grid_pair * grid_pair, char const * grid_name,
+  struct yac_dist_grid_pair * grid_pair, char const * grid_name,
   enum yac_location location, size_t global_size, MPI_Comm comm) {
 
   struct yac_const_basic_grid_data * grid_data =

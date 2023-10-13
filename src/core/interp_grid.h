@@ -63,7 +63,7 @@
  * @return interpolation grid
  */
 struct yac_interp_grid * yac_interp_grid_new(
-  struct dist_grid_pair * grid_pair,
+  struct yac_dist_grid_pair * grid_pair,
   char const * src_grid_name, char const * tgt_grid_name,
   size_t num_src_fields, struct yac_interp_field const * src_fields,
   struct yac_interp_field const tgt_field);

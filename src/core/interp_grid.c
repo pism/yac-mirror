@@ -63,14 +63,14 @@
 struct yac_interp_grid {
   char * src_grid_name;
   char * tgt_grid_name;
-  struct dist_grid_pair * grid_pair;
+  struct yac_dist_grid_pair * grid_pair;
   struct yac_interp_field tgt_field;
   size_t num_src_fields;
   struct yac_interp_field src_fields[];
 };
 
 struct yac_interp_grid * yac_interp_grid_new(
-  struct dist_grid_pair * grid_pair,
+  struct yac_dist_grid_pair * grid_pair,
   char const * src_grid_name, char const * tgt_grid_name,
   size_t num_src_fields, struct yac_interp_field const * src_fields,
   struct yac_interp_field const tgt_field) {
@@ -93,7 +93,7 @@ void yac_interp_grid_get_src_points(
   struct yac_interp_grid * interp_grid, size_t src_field_idx,
   size_t ** src_indices, size_t * count) {
 
-  struct dist_grid * dist_grid =
+  struct yac_dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(
       interp_grid->grid_pair, interp_grid->src_grid_name);
   yac_dist_grid_get_local_unmasked_points(
@@ -105,7 +105,7 @@ void yac_interp_grid_get_tgt_points(
   struct yac_interp_grid * interp_grid, size_t ** tgt_indices,
   size_t * count) {
 
-  struct dist_grid * dist_grid =
+  struct yac_dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(
       interp_grid->grid_pair, interp_grid->tgt_grid_name);
   yac_dist_grid_get_local_unmasked_points(
@@ -116,7 +116,7 @@ struct remote_point * yac_interp_grid_get_src_remote_points2(
   struct yac_interp_grid * interp_grid, enum yac_location location,
   size_t * src_points, size_t count) {
 
-  struct dist_grid * dist_grid =
+  struct yac_dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(
       interp_grid->grid_pair, interp_grid->src_grid_name);
 
@@ -138,7 +138,7 @@ void yac_interp_grid_src_global_to_local(
   struct yac_interp_grid * interp_grid, size_t src_field_idx,
   yac_int * src_global_ids, size_t count, size_t * src_local_ids) {
 
-  struct dist_grid * dist_grid =
+  struct yac_dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(
       interp_grid->grid_pair, interp_grid->src_grid_name);
 
@@ -152,7 +152,7 @@ void yac_interp_grid_tgt_global_to_local(
   struct yac_interp_grid * interp_grid, yac_int * tgt_global_ids,
   size_t count, size_t * tgt_local_ids) {
 
-  struct dist_grid * dist_grid =
+  struct yac_dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(
       interp_grid->grid_pair, interp_grid->tgt_grid_name);
 
@@ -165,7 +165,7 @@ void yac_interp_grid_tgt_global_to_local(
 struct remote_point * yac_interp_grid_get_tgt_remote_points(
   struct yac_interp_grid * interp_grid, size_t * tgt_points, size_t count) {
 
-  struct dist_grid * dist_grid =
+  struct yac_dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(
       interp_grid->grid_pair, interp_grid->tgt_grid_name);
 
@@ -296,7 +296,7 @@ yac_const_coordinate_pointer yac_interp_grid_get_src_field_coords(
     src_field_idx < interp_grid->num_src_fields,
     "ERROR(yac_interp_grid_get_src_field_coords): invalid src_field_idx")
 
-  struct dist_grid * dist_grid =
+  struct yac_dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(
       interp_grid->grid_pair, interp_grid->src_grid_name);
 
@@ -309,7 +309,7 @@ yac_const_coordinate_pointer yac_interp_grid_get_src_field_coords(
 yac_const_coordinate_pointer yac_interp_grid_get_tgt_field_coords(
   struct yac_interp_grid * interp_grid) {
 
-  struct dist_grid * dist_grid =
+  struct yac_dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(
       interp_grid->grid_pair, interp_grid->tgt_grid_name);
 
@@ -325,7 +325,7 @@ const_int_pointer yac_interp_grid_get_src_field_mask(
     src_field_idx < interp_grid->num_src_fields,
     "ERROR(yac_interp_grid_get_src_field_mask): invalid src_field_idx")
 
-  struct dist_grid * dist_grid =
+  struct yac_dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(
       interp_grid->grid_pair, interp_grid->src_grid_name);
 

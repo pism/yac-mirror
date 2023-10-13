@@ -129,7 +129,7 @@ int main(void) {
       {yac_basic_grid_new(grid_names[is_tgt], grid_data),
        yac_basic_grid_empty_new(grid_names[is_tgt^1])};
 
-    struct dist_grid_pair * grid_pair =
+    struct yac_dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
     struct yac_interp_field src_fields[] =
@@ -264,7 +264,7 @@ int main(void) {
       yac_basic_grid_add_mask_nocpy(grids[0], YAC_LOC_CORNER, src_mask, NULL);
     }
 
-    struct dist_grid_pair * grid_pair =
+    struct yac_dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
     struct yac_interp_field src_fields[] =
       {{.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = 0}};
@@ -417,7 +417,7 @@ int main(void) {
       yac_basic_grid_add_coordinates_nocpy(grids[0], YAC_LOC_CELL, tgt_cell_coordinates);
     }
 
-    struct dist_grid_pair * grid_pair =
+    struct yac_dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
     struct yac_interp_field src_fields[] =
@@ -579,7 +579,7 @@ int main(void) {
       yac_basic_grid_add_coordinates_nocpy(grids[0], YAC_LOC_CELL, tgt_cell_coordinates);
     }
 
-    struct dist_grid_pair * grid_pair =
+    struct yac_dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
     struct yac_interp_field src_fields[] =
@@ -718,7 +718,7 @@ int main(void) {
       yac_basic_grid_add_coordinates_nocpy(grids[0], YAC_LOC_CELL, tgt_cell_coordinates);
     }
 
-    struct dist_grid_pair * grid_pair =
+    struct yac_dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
     struct yac_interp_field src_fields[] =
@@ -868,7 +868,7 @@ int main(void) {
       yac_basic_grid_add_coordinates_nocpy(grids[0], YAC_LOC_CELL, src_point_coordinates);
     }
 
-    struct dist_grid_pair * grid_pair =
+    struct yac_dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
     struct yac_interp_field src_fields[] =
       {{.location = YAC_LOC_CELL, .coordinates_idx = 0, .masks_idx = SIZE_MAX}};
@@ -1037,7 +1037,7 @@ int main(void) {
                   yac_basic_grid_add_mask_nocpy(grids[0], YAC_LOC_CORNER, mask, NULL);
                 }
 
-                struct dist_grid_pair * grid_pair =
+                struct yac_dist_grid_pair * grid_pair =
                   yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
                 struct yac_interp_field src_fields[] =
@@ -1283,7 +1283,7 @@ int main(void) {
         yac_basic_grid_add_mask_nocpy(grids[0], YAC_LOC_CORNER, mask, NULL);
       }
 
-      struct dist_grid_pair * grid_pair =
+      struct yac_dist_grid_pair * grid_pair =
         yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
       struct yac_interp_field src_fields[] =
@@ -1524,7 +1524,7 @@ int main(void) {
     yac_basic_grid_add_mask(
       grids[0], YAC_LOC_CORNER, field_mask, grid_data.num_vertices, NULL);
 
-    struct dist_grid_pair * grid_pair =
+    struct yac_dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
     for (int with_src_mask = 0; with_src_mask < 2; ++with_src_mask) {

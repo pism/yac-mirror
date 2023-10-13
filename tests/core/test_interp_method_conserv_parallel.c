@@ -216,7 +216,7 @@ static void test1() {
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
-  struct dist_grid_pair * grid_pair =
+  struct yac_dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct yac_interp_field src_fields[] =
@@ -427,7 +427,7 @@ static void test2() {
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
-  struct dist_grid_pair * grid_pair =
+  struct yac_dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct yac_interp_field src_fields[] =
@@ -652,7 +652,7 @@ static void test3() {
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
-  struct dist_grid_pair * grid_pair =
+  struct yac_dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct yac_interp_field src_fields[] =
@@ -913,7 +913,7 @@ static void test4() {
     yac_basic_grid_add_mask_nocpy(src_grid, YAC_LOC_CELL, src_cell_mask, NULL);
   }
 
-  struct dist_grid_pair * grid_pair =
+  struct yac_dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct yac_interp_field src_fields[] =
@@ -1224,7 +1224,7 @@ static void test5() {
       tgt_grid, YAC_LOC_CELL, tgt_cell_coords);
   }
 
-  struct dist_grid_pair * grid_pair =
+  struct yac_dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct yac_interp_field src_fields[] =
@@ -1465,7 +1465,7 @@ static void test6() {
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
-  struct dist_grid_pair * grid_pair =
+  struct yac_dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct yac_interp_field src_fields[] =
@@ -1707,7 +1707,7 @@ static void test7() {
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
-  struct dist_grid_pair * grid_pair =
+  struct yac_dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct yac_interp_field src_fields[] =
@@ -1946,7 +1946,7 @@ static void test8() {
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
-  struct dist_grid_pair * grid_pair =
+  struct yac_dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct yac_interp_field src_fields[] =
@@ -2267,7 +2267,7 @@ static void test9() {
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
-  struct dist_grid_pair * grid_pair =
+  struct yac_dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct yac_interp_field src_fields[] =
@@ -2493,7 +2493,7 @@ static void test10() {
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
-  struct dist_grid_pair * grid_pair =
+  struct yac_dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct yac_interp_field src_fields[] =
@@ -2716,7 +2716,7 @@ static void test11() {
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
-  struct dist_grid_pair * grid_pair =
+  struct yac_dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct yac_interp_field src_fields[] =
@@ -3001,7 +3001,7 @@ static void test12() {
       tgt_grid, YAC_LOC_CELL, tgt_cell_coords);
   }
 
-  struct dist_grid_pair * grid_pair =
+  struct yac_dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct yac_interp_field src_fields[] =
@@ -3253,7 +3253,7 @@ static void test13() {
       yac_basic_grid_new(tgt_grid_name, tgt_grid_data);
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
-  struct dist_grid_pair * grid_pair =
+  struct yac_dist_grid_pair * grid_pair =
     yac_dist_grid_pair_new(src_grid, tgt_grid, global_comm);
 
   struct yac_interp_field src_fields[] =

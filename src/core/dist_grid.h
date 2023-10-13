@@ -54,7 +54,7 @@
  * A test for distributed grid pairs.
  */
 
-struct dist_grid_pair;
+struct yac_dist_grid_pair;
 
 /**
  * generate a distributed grid pair
@@ -65,7 +65,7 @@ struct dist_grid_pair;
  * @return distributed grid pair
  * @remark this routine is collective for all processes in comm
  */
-struct dist_grid_pair * yac_dist_grid_pair_new(
+struct yac_dist_grid_pair * yac_dist_grid_pair_new(
   struct yac_basic_grid * grid_a, struct yac_basic_grid * grid_b,
   MPI_Comm comm);
 
@@ -73,6 +73,6 @@ struct dist_grid_pair * yac_dist_grid_pair_new(
  * delete all memory associated to the provided grid pair
  * @param[inout] grid_pair
  */
-void yac_dist_grid_pair_delete(struct dist_grid_pair * grid_pair);
+void yac_dist_grid_pair_delete(struct yac_dist_grid_pair * grid_pair);
 
 #endif // DIST_GRID_H
