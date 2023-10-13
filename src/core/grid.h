@@ -50,21 +50,12 @@
 #include "utils_core.h"
 #include "grid_cell.h"
 #include "location.h"
+#include "field_data.h"
 
 /** \example test_grid.c
  */
 
 typedef size_t (* yac_size_t_2_pointer)[2];
-
-struct yac_field_data {
-  struct {
-    char * name;
-    int * data;
-  } * masks;
-  size_t masks_count;
-  yac_coordinate_pointer * coordinates;
-  size_t coordinates_count;
-};
 
 struct yac_interp_field {
   enum yac_location location;
@@ -165,14 +156,6 @@ size_t yac_basic_grid_add_mask_nocpy(
 void yac_basic_grid_delete(struct yac_basic_grid * grid);
 
 void yac_basic_grid_data_free(struct yac_basic_grid_data grid);
-
-struct yac_field_data yac_field_data_init();
-size_t yac_field_data_add_mask_nocpy(
-  struct yac_field_data * field_data, int const * mask,
-  char const * mask_name);
-size_t yac_field_data_add_coordinates_nocpy(
-  struct yac_field_data * field_data, yac_coordinate_pointer coordinates);
-void yac_field_data_free(struct yac_field_data field_data);
 
 #endif // GRID_H
 

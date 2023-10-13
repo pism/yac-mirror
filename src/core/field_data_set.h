@@ -50,6 +50,7 @@
 #include "grid.h"
 #include "utils_common.h"
 #include "location.h"
+#include "field_data.h"
 
 struct yac_field_data_set;
 
