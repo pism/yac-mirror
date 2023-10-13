@@ -70,10 +70,10 @@ int main(int argc, char *argv[]) {
     return TEST_EXIT_CODE;
   }
 
-  enum interp_weights_reorder_type reorder_type =
-   (strcmp(argv[1], "src") == 0)?MAPPING_ON_SRC:MAPPING_ON_TGT;
+  enum yac_interp_weights_reorder_type reorder_type =
+   (strcmp(argv[1], "src") == 0)?YAC_MAPPING_ON_SRC:YAC_MAPPING_ON_TGT;
 
-  if ((reorder_type != MAPPING_ON_SRC) && strcmp(argv[1], "tgt")) {
+  if ((reorder_type != YAC_MAPPING_ON_SRC) && strcmp(argv[1], "tgt")) {
     PUT_ERR("invalid argument (has to be either \"src\" or \"tgt\")\n");
     return TEST_EXIT_CODE;
   }

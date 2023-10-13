@@ -73,16 +73,16 @@ static void get_basic_grid_data(
 static int check_fixed_results(
   struct yac_basic_grid_data * grid, int is_src,
   struct yac_interp_weights * weights,
-  enum interp_weights_reorder_type reorder_type,
+  enum yac_interp_weights_reorder_type reorder_type,
   double * field_data);
 static int check_direct_results(
   struct yac_basic_grid_data * grid, int is_src,
   struct yac_interp_weights * weights,
-  enum interp_weights_reorder_type reorder_type, size_t collection_size,
+  enum yac_interp_weights_reorder_type reorder_type, size_t collection_size,
   double *** src_data, double *** src_frac_masks, double ** tgt_data);
 static int check_results_ref(
   int is_src, struct yac_interp_weights * weights,
-  enum interp_weights_reorder_type reorder_type, double * src_data,
+  enum yac_interp_weights_reorder_type reorder_type, double * src_data,
   double * tgt_data, double * ref_tgt_data, size_t tgt_size);
 
 static struct yac_basic_grid_data
@@ -109,9 +109,9 @@ int main(int argc, char** argv) {
     return TEST_EXIT_CODE;
   }
 
-  enum interp_weights_reorder_type reorder_types[] = {
-    MAPPING_ON_SRC,
-    MAPPING_ON_TGT
+  enum yac_interp_weights_reorder_type reorder_types[] = {
+    YAC_MAPPING_ON_SRC,
+    YAC_MAPPING_ON_TGT
   };
   size_t reorder_type_count =
     sizeof(reorder_types) / sizeof(reorder_types[0]);
@@ -466,7 +466,7 @@ int main(int argc, char** argv) {
       yac_interp_method_delete(method_stack);
 
       if (check_fixed_results(
-            &grid_data, is_src, weights_from_file, MAPPING_ON_SRC, field_data))
+            &grid_data, is_src, weights_from_file, YAC_MAPPING_ON_SRC, field_data))
         PUT_ERR("ERROR(yac_interp_weights_add_fixed): "
                 "invalid interpolation result (read from file)");
       if (comm_rank == 0) unlink(weight_file_name);
@@ -643,7 +643,7 @@ int main(int argc, char** argv) {
 
       // check results
       if (check_direct_results(
-            &grid_data, is_src, weights, MAPPING_ON_SRC, 1,
+            &grid_data, is_src, weights, YAC_MAPPING_ON_SRC, 1,
             src_data, src_frac_masks, tgt_data))
         PUT_ERR("ERROR(yac_interp_weights_add_direct): "
                 "invalid interpolation result (read from file)");
@@ -758,7 +758,7 @@ int main(int argc, char** argv) {
 
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
-          weights, MAPPING_ON_SRC, i, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
+          weights, YAC_MAPPING_ON_SRC, i, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
       yac_interpolation_delete(interpolation);
     }
@@ -1084,7 +1084,7 @@ int main(int argc, char** argv) {
 
     struct yac_interpolation * interpolation =
       yac_interp_weights_get_interpolation(
-        weights, MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
+        weights, YAC_MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
     if (comm_rank == 0) {
 
@@ -1741,7 +1741,7 @@ int main(int argc, char** argv) {
 
     struct yac_interpolation * interpolation =
       yac_interp_weights_get_interpolation(
-        weights, MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
+        weights, YAC_MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
     if (comm_rank == 0) {
 
@@ -1883,7 +1883,7 @@ int main(int argc, char** argv) {
 
     struct yac_interpolation * interpolation =
       yac_interp_weights_get_interpolation(
-        weights, MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
+        weights, YAC_MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
     double src_field_data[2][10] =
       {{1,2,3,4,5,6,7,8,9,10},{10,20,30,40,50,60,70,80,90,100}};
@@ -2252,7 +2252,7 @@ int main(int argc, char** argv) {
 static int check_fixed_results(
   struct yac_basic_grid_data * grid, int is_src,
   struct yac_interp_weights * weights,
-  enum interp_weights_reorder_type reorder_type,
+  enum yac_interp_weights_reorder_type reorder_type,
   double * field_data) {
 
   int err_count = 0;
@@ -2300,7 +2300,7 @@ static int check_fixed_results(
 static int check_direct_results(
   struct yac_basic_grid_data * grid, int is_src,
   struct yac_interp_weights * weights,
-  enum interp_weights_reorder_type reorder_type, size_t collection_size,
+  enum yac_interp_weights_reorder_type reorder_type, size_t collection_size,
   double *** src_data, double *** src_frac_masks, double ** tgt_data) {
 
   int err_count = 0;
@@ -2458,7 +2458,7 @@ static struct yac_basic_grid_data
 
 static int check_results_ref(
   int is_src, struct yac_interp_weights * weights,
-  enum interp_weights_reorder_type reorder_type, double * src_data,
+  enum yac_interp_weights_reorder_type reorder_type, double * src_data,
   double * tgt_data, double * ref_tgt_data, size_t tgt_size) {
 
   int err_count = 0;

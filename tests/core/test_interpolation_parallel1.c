@@ -63,10 +63,10 @@ char const grid_name_src[] = "src_grid";
 char const grid_name_tgt[] = "tgt_grid";
 
 static void target_main(MPI_Comm global_comm, MPI_Comm target_comm,
-                        enum interp_weights_reorder_type reorder_type);
+                        enum yac_interp_weights_reorder_type reorder_type);
 
 static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
-                        enum interp_weights_reorder_type reorder_type);
+                        enum yac_interp_weights_reorder_type reorder_type);
 
 int main(int argc, char *argv[]) {
 
@@ -75,10 +75,10 @@ int main(int argc, char *argv[]) {
     return TEST_EXIT_CODE;
   }
 
-  enum interp_weights_reorder_type reorder_type =
-   (strcmp(argv[1], "src") == 0)?MAPPING_ON_SRC:MAPPING_ON_TGT;
+  enum yac_interp_weights_reorder_type reorder_type =
+   (strcmp(argv[1], "src") == 0)?YAC_MAPPING_ON_SRC:YAC_MAPPING_ON_TGT;
 
-  if ((reorder_type != MAPPING_ON_SRC) && strcmp(argv[1], "tgt")) {
+  if ((reorder_type != YAC_MAPPING_ON_SRC) && strcmp(argv[1], "tgt")) {
     PUT_ERR("invalid argument (has to be either \"src\" or \"tgt\")\n");
     return TEST_EXIT_CODE;
   }
@@ -140,7 +140,7 @@ int main(int argc, char *argv[]) {
  *    00--01--01--02--02--04--03--06--04--08--05
  */
 static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
-                        enum interp_weights_reorder_type reorder_type) {
+                        enum yac_interp_weights_reorder_type reorder_type) {
 
   int my_source_rank;
   MPI_Comm_rank(source_comm, &my_source_rank);
@@ -265,7 +265,7 @@ static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
  *    00--00--01--02--02--04--03--06--04--08--05--10--06
  */
 static void target_main(MPI_Comm global_comm, MPI_Comm target_comm,
-                        enum interp_weights_reorder_type reorder_type) {
+                        enum yac_interp_weights_reorder_type reorder_type) {
 
   int my_target_rank;
   MPI_Comm_rank(target_comm, &my_target_rank);

@@ -184,7 +184,7 @@ struct field_config {
   struct src_field_config src_interp_config;
   struct tgt_field_config tgt_interp_config;
 
-  enum interp_weights_reorder_type reorder_type;
+  enum yac_interp_weights_reorder_type reorder_type;
 
   double frac_mask_fallback_value;
 
@@ -657,7 +657,7 @@ static void get_field_configuration(
       field_configs[field_config_idx].reorder_type =
         (yac_couple_config_mapping_on_source(
            couple_config, couple_idx, field_couple_idx))?
-        (MAPPING_ON_SRC):(MAPPING_ON_TGT);
+        (YAC_MAPPING_ON_SRC):(YAC_MAPPING_ON_TGT);
       field_configs[field_config_idx].src_interp_config.event_data =
         get_event_data(instance, couple_idx, field_couple_idx, SRC);
       field_configs[field_config_idx].tgt_interp_config.event_data =

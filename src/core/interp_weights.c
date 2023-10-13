@@ -3449,7 +3449,7 @@ static void yac_interp_weights_redist_w_sum_mf(
   MPI_Comm comm, enum yac_location tgt_location,
   struct interp_weight_stencils_wsum_mf * wsum_mf_stencils_data,
   struct yac_interpolation * interp,
-  enum interp_weights_reorder_type reorder,
+  enum yac_interp_weights_reorder_type reorder,
   enum yac_interp_weight_stencil_type stencil_type) {
 
   int comm_rank;
@@ -3459,10 +3459,10 @@ static void yac_interp_weights_redist_w_sum_mf(
   struct interp_weight_stencils_wsum_mf * (*redist_wsum_mf_stencils)(
     MPI_Comm comm, struct interp_weight_stencils_wsum_mf * wsum_mf_stencils_data);
   YAC_ASSERT(
-    (reorder == MAPPING_ON_SRC) || (reorder == MAPPING_ON_TGT),
+    (reorder == YAC_MAPPING_ON_SRC) || (reorder == YAC_MAPPING_ON_TGT),
     "ERROR(yac_interp_weights_redist_w_sum_mf): invalid reorder type")
   redist_wsum_mf_stencils =
-    (reorder == MAPPING_ON_SRC)?
+    (reorder == YAC_MAPPING_ON_SRC)?
       redist_wsum_mf_stencils_src:redist_wsum_mf_stencils_tgt;
   struct interp_weight_stencils_wsum_mf * new_wsum_mf_stencils_data =
     redist_wsum_mf_stencils(comm, wsum_mf_stencils_data);
@@ -3553,7 +3553,7 @@ static void yac_interp_weights_redist_w_sum_mf(
 
   // sort stencils by their memory access pattern on the local process
   qsort(wsum_mf_stencils, wsum_mf_count, sizeof(*wsum_mf_stencils),
-        (reorder == MAPPING_ON_SRC)?
+        (reorder == YAC_MAPPING_ON_SRC)?
           compare_interp_weight_stencil_wsum_mf_src_orig_pos:
           compare_interp_weight_stencil_wsum_mf_tgt_orig_pos);
 
@@ -3588,7 +3588,7 @@ static void yac_interp_weights_redist_w_sum_mf(
     "ERROR(yac_interp_weights_redist_w_sum_mf): unsupported stencil type");
 
   // add weights to interpolation
-  if (reorder == MAPPING_ON_SRC) {
+  if (reorder == YAC_MAPPING_ON_SRC) {
 
     // generate result redist
     struct remote_point_infos * tgt_infos =
@@ -3676,7 +3676,8 @@ static int compare_stencils(const void * a, const void * b) {
 }
 
 struct yac_interpolation * yac_interp_weights_get_interpolation(
-  struct yac_interp_weights * weights, enum interp_weights_reorder_type reorder,
+  struct yac_interp_weights * weights,
+  enum yac_interp_weights_reorder_type reorder,
   size_t collection_size, double frac_mask_fallback_value,
   double scaling_factor, double scaling_summand) {
 
@@ -3741,7 +3742,7 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
         weights->stencils + stencils_offsets[SUM],
         (size_t)(local_stencil_counts[SUM]), SUM);
     YAC_ASSERT(
-      (reorder == MAPPING_ON_SRC) || (reorder == MAPPING_ON_TGT),
+      (reorder == YAC_MAPPING_ON_SRC) || (reorder == YAC_MAPPING_ON_TGT),
       "ERROR(yac_interp_weights_get_interpolation): invalid reorder type")
     yac_interp_weights_redist_w_sum_mf(
       weights->comm, weights->tgt_location,
@@ -3759,7 +3760,7 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
         weights->stencils + stencils_offsets[WEIGHT_SUM],
         (size_t)(local_stencil_counts[WEIGHT_SUM]), WEIGHT_SUM);
     YAC_ASSERT(
-      (reorder == MAPPING_ON_SRC) || (reorder == MAPPING_ON_TGT),
+      (reorder == YAC_MAPPING_ON_SRC) || (reorder == YAC_MAPPING_ON_TGT),
       "ERROR(yac_interp_weights_get_interpolation): invalid reorder type")
     yac_interp_weights_redist_w_sum_mf(
       weights->comm, weights->tgt_location,
@@ -3782,7 +3783,7 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
         weights->stencils + stencils_offsets[SUM_MF],
         (size_t)(local_stencil_counts[SUM_MF]), SUM_MF);
     YAC_ASSERT(
-      (reorder == MAPPING_ON_SRC) || (reorder == MAPPING_ON_TGT),
+      (reorder == YAC_MAPPING_ON_SRC) || (reorder == YAC_MAPPING_ON_TGT),
       "ERROR(yac_interp_weights_get_interpolation): invalid reorder type")
     yac_interp_weights_redist_w_sum_mf(
       weights->comm, weights->tgt_location,
@@ -3800,7 +3801,7 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
         weights->stencils + stencils_offsets[WEIGHT_SUM_MF],
         (size_t)(local_stencil_counts[WEIGHT_SUM_MF]), WEIGHT_SUM_MF);
     YAC_ASSERT(
-      (reorder == MAPPING_ON_SRC) || (reorder == MAPPING_ON_TGT),
+      (reorder == YAC_MAPPING_ON_SRC) || (reorder == YAC_MAPPING_ON_TGT),
       "ERROR(yac_interp_weights_get_interpolation): invalid reorder type")
     yac_interp_weights_redist_w_sum_mf(
       weights->comm, weights->tgt_location,

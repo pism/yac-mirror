@@ -214,8 +214,8 @@ static void source_main(MPI_Comm global_comm,
 
     yac_interp_method_delete(method_stack);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+    enum yac_interp_weights_reorder_type reorder_type[2] =
+      {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
@@ -384,8 +384,8 @@ static void source_main(MPI_Comm global_comm,
 
     yac_interp_method_delete(method_stack);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+    enum yac_interp_weights_reorder_type reorder_type[2] =
+      {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
@@ -571,8 +571,8 @@ static void source_main(MPI_Comm global_comm,
 
     yac_interp_method_delete(method_stack);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+    enum yac_interp_weights_reorder_type reorder_type[2] =
+      {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
@@ -716,8 +716,8 @@ static void source_main(MPI_Comm global_comm,
 
     yac_interp_method_delete(method_stack);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+    enum yac_interp_weights_reorder_type reorder_type[2] =
+      {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
@@ -859,8 +859,8 @@ static void source_main(MPI_Comm global_comm,
 
     yac_interp_method_delete(method_stack);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+    enum yac_interp_weights_reorder_type reorder_type[2] =
+      {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
@@ -1001,8 +1001,8 @@ static void source_main(MPI_Comm global_comm,
 
     yac_interp_method_delete(method_stack);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+    enum yac_interp_weights_reorder_type reorder_type[2] =
+      {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
@@ -1195,8 +1195,8 @@ static void source_main(MPI_Comm global_comm,
         yac_interp_method_do_search(method_stack_file, interp_grid);
       yac_interp_method_delete(method_stack_file);
 
-      enum interp_weights_reorder_type reorder_type[2] =
-        {MAPPING_ON_SRC, MAPPING_ON_TGT};
+      enum yac_interp_weights_reorder_type reorder_type[2] =
+        {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
       for (int from_file = 0; from_file <= 1; ++from_file) {
 
@@ -1408,8 +1408,8 @@ static void source_main(MPI_Comm global_comm,
       yac_interp_method_do_search(method_stack_file, interp_grid);
     yac_interp_method_delete(method_stack_file);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+    enum yac_interp_weights_reorder_type reorder_type[2] =
+      {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
     for (int from_file = 0; from_file <= 1; ++from_file) {
 
@@ -1577,8 +1577,8 @@ static void target_main(MPI_Comm global_comm,
 
     yac_interp_method_delete(method_stack);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+    enum yac_interp_weights_reorder_type reorder_type[2] =
+      {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
@@ -1710,8 +1710,8 @@ static void target_main(MPI_Comm global_comm,
 
     yac_interp_method_delete(method_stack);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+    enum yac_interp_weights_reorder_type reorder_type[2] =
+      {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
@@ -1841,8 +1841,8 @@ static void target_main(MPI_Comm global_comm,
 
     yac_interp_method_delete(method_stack);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+    enum yac_interp_weights_reorder_type reorder_type[2] =
+      {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
@@ -1971,8 +1971,8 @@ static void target_main(MPI_Comm global_comm,
 
     yac_interp_method_delete(method_stack);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+    enum yac_interp_weights_reorder_type reorder_type[2] =
+      {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
@@ -2088,8 +2088,8 @@ static void target_main(MPI_Comm global_comm,
 
     yac_interp_method_delete(method_stack);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+    enum yac_interp_weights_reorder_type reorder_type[2] =
+      {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
@@ -2206,8 +2206,8 @@ static void target_main(MPI_Comm global_comm,
 
     yac_interp_method_delete(method_stack);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+    enum yac_interp_weights_reorder_type reorder_type[2] =
+      {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
     for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
          ++i) {
@@ -2338,8 +2338,8 @@ static void target_main(MPI_Comm global_comm,
         yac_interp_method_do_search(method_stack_file, interp_grid);
       yac_interp_method_delete(method_stack_file);
 
-      enum interp_weights_reorder_type reorder_type[2] =
-        {MAPPING_ON_SRC, MAPPING_ON_TGT};
+      enum yac_interp_weights_reorder_type reorder_type[2] =
+        {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
       for (int from_file = 0; from_file <= 1; ++from_file) {
 
@@ -2512,8 +2512,8 @@ static void target_main(MPI_Comm global_comm,
       yac_interp_method_do_search(method_stack_file, interp_grid);
     yac_interp_method_delete(method_stack_file);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+    enum yac_interp_weights_reorder_type reorder_type[2] =
+      {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
     for (int from_file = 0; from_file <= 1; ++from_file) {
 

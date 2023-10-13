@@ -192,8 +192,8 @@ int main(void) {
       struct yac_interp_weights * weights =
         yac_interp_method_do_search(method_stack, interp_grid);
 
-      enum interp_weights_reorder_type reorder_type[2] =
-        {MAPPING_ON_SRC, MAPPING_ON_TGT};
+      enum yac_interp_weights_reorder_type reorder_type[2] =
+        {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
       for (size_t collection_size = 1; collection_size <= 16;
            collection_size *= 2) {
@@ -356,7 +356,7 @@ int main(void) {
 
     struct yac_interpolation * interpolation =
       yac_interp_weights_get_interpolation(
-        weights, MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
+        weights, YAC_MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
     // check generated interpolation
     {

@@ -55,8 +55,8 @@
 #include <yaxt.h>
 #include <netcdf.h>
 
-enum interp_weights_reorder_type reorder_types[] =
-  {MAPPING_ON_SRC, MAPPING_ON_TGT};
+enum yac_interp_weights_reorder_type reorder_types[] =
+  {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 size_t num_reorder_types = sizeof(reorder_types) / sizeof(reorder_types[0]);
 
 static void compute_field_data_XYZ(

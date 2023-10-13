@@ -243,8 +243,8 @@ static void test1() {
 
   yac_interp_method_delete(method_stack);
 
-  enum interp_weights_reorder_type reorder_type[2] =
-    {MAPPING_ON_SRC, MAPPING_ON_TGT};
+  enum yac_interp_weights_reorder_type reorder_type[2] =
+    {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
   for (size_t j = 0; j < 2; ++j) {
     for (size_t collection_size = 1; collection_size < 4;
@@ -454,8 +454,8 @@ static void test2() {
 
   yac_interp_method_delete(method_stack);
 
-  enum interp_weights_reorder_type reorder_type[2] =
-    {MAPPING_ON_SRC, MAPPING_ON_TGT};
+  enum yac_interp_weights_reorder_type reorder_type[2] =
+    {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
   for (size_t j = 0; j < 2; ++j) {
     for (size_t collection_size = 1; collection_size < 4;
@@ -679,8 +679,8 @@ static void test3() {
 
   yac_interp_method_delete(method_stack);
 
-  enum interp_weights_reorder_type reorder_type[2] =
-    {MAPPING_ON_SRC, MAPPING_ON_TGT};
+  enum yac_interp_weights_reorder_type reorder_type[2] =
+    {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
   for (size_t j = 0; j < 2; ++j) {
     for (size_t collection_size = 1; collection_size < 4;
@@ -945,8 +945,8 @@ static void test4() {
 
       yac_interp_method_delete(method_stack);
 
-      enum interp_weights_reorder_type reorder_type[2] =
-        {MAPPING_ON_SRC, MAPPING_ON_TGT};
+      enum yac_interp_weights_reorder_type reorder_type[2] =
+        {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
       for (size_t j = 0; j < 2; ++j) {
 
@@ -1256,8 +1256,8 @@ static void test5() {
 
       yac_interp_method_delete(method_stack);
 
-      enum interp_weights_reorder_type reorder_type[2] =
-        {MAPPING_ON_SRC, MAPPING_ON_TGT};
+      enum yac_interp_weights_reorder_type reorder_type[2] =
+        {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
       for (size_t j = 0; j < 2; ++j) {
 
@@ -1492,8 +1492,8 @@ static void test6() {
 
   yac_interp_method_delete(method_stack);
 
-  enum interp_weights_reorder_type reorder_type[2] =
-    {MAPPING_ON_SRC, MAPPING_ON_TGT};
+  enum yac_interp_weights_reorder_type reorder_type[2] =
+    {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
 #define NUM_TESTS (4)
 
@@ -1734,8 +1734,8 @@ static void test7() {
 
   yac_interp_method_delete(method_stack);
 
-  enum interp_weights_reorder_type reorder_type[2] =
-    {MAPPING_ON_SRC, MAPPING_ON_TGT};
+  enum yac_interp_weights_reorder_type reorder_type[2] =
+    {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
 #define NUM_TESTS (4)
 
@@ -1973,8 +1973,8 @@ static void test8() {
 
   yac_interp_method_delete(method_stack);
 
-  enum interp_weights_reorder_type reorder_type[2] =
-    {MAPPING_ON_SRC, MAPPING_ON_TGT};
+  enum yac_interp_weights_reorder_type reorder_type[2] =
+    {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
 #define NUM_TESTS (4)
 
@@ -2294,8 +2294,8 @@ static void test9() {
 
   yac_interp_method_delete(method_stack);
 
-  enum interp_weights_reorder_type reorder_type[2] =
-    {MAPPING_ON_SRC, MAPPING_ON_TGT};
+  enum yac_interp_weights_reorder_type reorder_type[2] =
+    {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
   for (size_t j = 0; j < 2; ++j) {
     for (size_t collection_size = 1; collection_size < 4;
@@ -2526,8 +2526,8 @@ static void test10() {
 
     yac_interp_method_delete(method_stack);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+    enum yac_interp_weights_reorder_type reorder_type[2] =
+      {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
     for (size_t j = 0; j < 2; ++j) {
       for (size_t collection_size = 1; collection_size < 4;
@@ -2749,8 +2749,8 @@ static void test11() {
 
     yac_interp_method_delete(method_stack);
 
-    enum interp_weights_reorder_type reorder_type[2] =
-      {MAPPING_ON_SRC, MAPPING_ON_TGT};
+    enum yac_interp_weights_reorder_type reorder_type[2] =
+      {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
     for (size_t j = 0; j < 2; ++j) {
       for (size_t collection_size = 1; collection_size < 4;
@@ -3029,8 +3029,8 @@ static void test12() {
 
   yac_interp_method_delete(method_stack);
 
-  enum interp_weights_reorder_type reorder_type[2] =
-    {MAPPING_ON_SRC, MAPPING_ON_TGT};
+  enum yac_interp_weights_reorder_type reorder_type[2] =
+    {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
 #define NUM_TESTS (4)
 
@@ -3283,7 +3283,7 @@ static void test13() {
   size_t collection_size = 1;
   struct yac_interpolation * interpolation =
     yac_interp_weights_get_interpolation(
-      weights, MAPPING_ON_SRC, collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
+      weights, YAC_MAPPING_ON_SRC, collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
   // check generated interpolation
   if (is_source) {

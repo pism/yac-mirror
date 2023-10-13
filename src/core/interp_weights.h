@@ -54,9 +54,9 @@
  * This contains some examples on how to use interp_weights.
  */
 
-enum interp_weights_reorder_type {
-  MAPPING_ON_SRC, //!< weights will be appied at source processes
-  MAPPING_ON_TGT, //!< weights will be applied at target processes
+enum yac_interp_weights_reorder_type {
+  YAC_MAPPING_ON_SRC, //!< weights will be appied at source processes
+  YAC_MAPPING_ON_TGT, //!< weights will be applied at target processes
 };
 
 struct yac_interp_weights;
@@ -215,7 +215,8 @@ void yac_interp_weights_write_to_file(
  *         y = scaling_factor * x + scaling_summand
  */
 struct yac_interpolation * yac_interp_weights_get_interpolation(
-  struct yac_interp_weights * weights, enum interp_weights_reorder_type reorder,
+  struct yac_interp_weights * weights,
+  enum yac_interp_weights_reorder_type reorder,
   size_t collection_size, double frac_mask_fallback_value,
   double scaling_factor, double scaling_summand);
 

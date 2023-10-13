@@ -170,8 +170,8 @@ int main(void) {
       struct yac_interp_weights * weights =
         yac_interp_method_do_search(method_stack, interp_grid);
 
-      enum interp_weights_reorder_type reorder_type[2] =
-        {MAPPING_ON_SRC, MAPPING_ON_TGT};
+      enum yac_interp_weights_reorder_type reorder_type[2] =
+        {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
       for (size_t i = 0; i < 2; ++i) {
 
@@ -376,8 +376,8 @@ int main(void) {
       struct yac_interp_weights * weights =
         yac_interp_method_do_search(method_stack, interp_grid);
 
-      enum interp_weights_reorder_type reorder_type[2] =
-        {MAPPING_ON_SRC, MAPPING_ON_TGT};
+      enum yac_interp_weights_reorder_type reorder_type[2] =
+        {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
       for (size_t i = 0; i < 2; ++i) {
 
@@ -532,8 +532,8 @@ int main(void) {
       struct yac_interp_weights * weights =
         yac_interp_method_do_search(method_stack, interp_grid);
 
-      enum interp_weights_reorder_type reorder_type[2] =
-        {MAPPING_ON_SRC, MAPPING_ON_TGT};
+      enum yac_interp_weights_reorder_type reorder_type[2] =
+        {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
       for (size_t i = 0; i < 2; ++i) {
 

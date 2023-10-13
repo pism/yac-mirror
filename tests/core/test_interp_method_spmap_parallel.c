@@ -61,9 +61,9 @@ enum yac_interp_spmap_weight_type weight_types[] = {
 };
 size_t num_weight_types = sizeof(weight_types) / sizeof(weight_types[0]);
 
-enum interp_weights_reorder_type reorder_types[] = {
-  MAPPING_ON_SRC,
-  MAPPING_ON_TGT
+enum yac_interp_weights_reorder_type reorder_types[] = {
+  YAC_MAPPING_ON_SRC,
+  YAC_MAPPING_ON_TGT
 };
 size_t num_reorder_types = sizeof(reorder_types) / sizeof(reorder_types[0]);
 
