@@ -809,6 +809,7 @@ AC_CONFIG_FILES([
         tests/mci/test_dynamic_config.sh
         tests/mci/test_query_routines.sh
         tests/mci/test_multithreading.sh
+        tests/contrib/test_duplicate_stencils_parallel.sh
         tests/contrib/test_read_cube_csv.sh
         tests/contrib/test_read_fesom.sh
         tests/contrib/test_read_icon.sh

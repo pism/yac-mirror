@@ -13,6 +13,7 @@ xfail_test_PROGRAMS_ =
 check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ =                                        \
+        test_duplicate_stencils_parallel.sh            \
         test_read_cube_csv.sh                          \
         test_read_fesom.sh                             \
         test_read_icon_parallel.sh                     \
@@ -40,6 +41,7 @@ if TEST_MPI
 
 if TEST_NETCDF
 check_PROGRAMS +=                             \
+        test_duplicate_stencils_parallel.x    \
         test_read_icon_parallel.x
 endif
 
@@ -57,6 +59,7 @@ XFAIL_TESTS =                   \
 
 if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests ony by one:
+test_read_cube_csv.log: test_duplicate_stencils_parallel.log
 test_read_fesom.log: test_read_cube_csv.log
 test_read_icon_parallel.log: test_read_fesom.log
 test_read_icon.log: test_read_icon_parallel.log

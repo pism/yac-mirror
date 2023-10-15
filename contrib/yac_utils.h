@@ -56,5 +56,6 @@
 #include "read_mpiom_grid.h"
 #include "read_scrip_grid.h"
 #include "read_woa_data.h"
+#include "duplicate_stencils.h"
 
 #endif // YAC_UTILS_H

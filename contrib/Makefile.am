@@ -13,9 +13,12 @@ include_HEADERS =               \
         read_icon_grid.h        \
         read_mpiom_grid.h       \
         read_scrip_grid.h       \
-        read_woa_data.h
+        read_woa_data.h         \
+        duplicate_stencils.h
 
 libyac_utils_a_SOURCES =        \
+        duplicate_stencils.c    \
+        duplicate_stencils.h    \
         generate_cubed_sphere.c \
         generate_cubed_sphere.h \
         generate_reg2d.c        \
