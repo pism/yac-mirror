@@ -50,19 +50,13 @@
 #include <mpi.h>
 
 #include "tests.h"
-
-#include "tests.h"
-#include "interp_method.h"
-#include "interp_method_avg.h"
-#include "interp_method_nnn.h"
-#include "interp_method_file.h"
-#include "interp_method_fixed.h"
-#include "dist_grid_utils.h"
-#include "yac_mpi.h"
-#include "interpolation.h"
 #include "test_common.h"
 #include "weight_file_common.h"
+#include "dist_grid_utils.h"
+#include "yac_core.h"
 #include "geometry.h"
+
+#define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
 int main(int argc, char *argv[]) {
 

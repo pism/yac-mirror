@@ -50,14 +50,12 @@
 #include <mpi.h>
 
 #include "tests.h"
-#include "interp_method.h"
-#include "interp_method_avg.h"
-#include "interp_method_fixed.h"
-#include "dist_grid_utils.h"
-#include "yac_mpi.h"
-#include "interpolation.h"
 #include "test_common.h"
+#include "dist_grid_utils.h"
+#include "yac_core.h"
 #include "geometry.h"
+
+#define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
 static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
                       enum yac_interp_weights_reorder_type reorder_type);

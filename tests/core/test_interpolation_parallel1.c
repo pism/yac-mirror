@@ -49,14 +49,11 @@
 #include <mpi.h>
 
 #include "tests.h"
-#include "interp_method.h"
-#include "interp_method_avg.h"
-#include "interp_method_fixed.h"
-#include "dist_grid_utils.h"
-#include "yac_mpi.h"
-#include "interpolation.h"
 #include "test_common.h"
-#include "geometry.h"
+#include "dist_grid_utils.h"
+#include "yac_core.h"
+
+#define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
 #define MAX_COLLECTION_SIZE (10)
 
