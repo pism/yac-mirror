@@ -432,12 +432,14 @@ struct interp_method * yac_interp_method_nnn_new(struct yac_nnn_config config) {
   method->n = config.n;
 
   YAC_ASSERT(
-    (config.type == NNN_AVG) || (config.type == NNN_DIST) ||
-    (config.type == NNN_GAUSS) || (config.type == NNN_RBF),
+    (config.type == YAC_INTERP_NNN_AVG) ||
+    (config.type == YAC_INTERP_NNN_DIST) ||
+    (config.type == YAC_INTERP_NNN_GAUSS) ||
+    (config.type == YAC_INTERP_NNN_RBF),
     "ERROR(yac_interp_method_nnn_new): invalid NNN type")
 
   switch (config.type) {
-    case(NNN_AVG):
+    case(YAC_INTERP_NNN_AVG):
       YAC_ASSERT(
         config.n >= 1,
         "ERROR(yac_interp_method_nnn_new): n needs to be at least 1 for "
@@ -445,7 +447,7 @@ struct interp_method * yac_interp_method_nnn_new(struct yac_nnn_config config) {
       method->scale = 0.0;
       method->compute_weights = compute_weights_avg;
       break;
-    case(NNN_DIST):
+    case(YAC_INTERP_NNN_DIST):
       YAC_ASSERT(
         config.n >= 2,
         "ERROR(yac_interp_method_nnn_new): n needs to be at least 2 for "
@@ -453,7 +455,7 @@ struct interp_method * yac_interp_method_nnn_new(struct yac_nnn_config config) {
       method->scale = 0.0;
       method->compute_weights = compute_weights_dist;
       break;
-    case(NNN_GAUSS):
+    case(YAC_INTERP_NNN_GAUSS):
       YAC_ASSERT(
         config.n >= 2,
         "ERROR(yac_interp_method_nnn_new): n needs to be at least 2 for gauss")
@@ -461,7 +463,7 @@ struct interp_method * yac_interp_method_nnn_new(struct yac_nnn_config config) {
       method->compute_weights = compute_weights_gauss;
       break;
     default:
-    case(NNN_RBF):
+    case(YAC_INTERP_NNN_RBF):
       YAC_ASSERT(
         config.n >= 2,
         "ERROR(yac_interp_method_nnn_new): n needs to be at least 2 for RBF")

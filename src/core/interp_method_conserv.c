@@ -232,15 +232,16 @@ static int compute_1st_order_weights(
   double norm_factor;
 
   YAC_ASSERT(
-    (normalisation == CONSERV_DESTAREA) || (normalisation == CONSERV_FRACAREA),
+    (normalisation == YAC_INTERP_CONSERV_DESTAREA) ||
+    (normalisation == YAC_INTERP_CONSERV_FRACAREA),
     "ERROR(compute_weights_order_first_conserv_no_partial): "
     "invalid normalisation option in conservative remapping")
   switch(normalisation) {
-    case(CONSERV_DESTAREA):
+    case(YAC_INTERP_CONSERV_DESTAREA):
       norm_factor = 1.0 / tgt_cell_area;
       break;
     default:
-    case(CONSERV_FRACAREA): {
+    case(YAC_INTERP_CONSERV_FRACAREA): {
       double fracarea = 0.0;
       for (size_t i = 0; i < num_valid_weights; ++i) fracarea += area[i];
       norm_factor = 1.0 / fracarea;
@@ -589,7 +590,8 @@ static void compute_super_cells(
   int partial_coverage) {
 
   YAC_ASSERT(
-    (normalisation == CONSERV_DESTAREA) || (normalisation == CONSERV_FRACAREA),
+    (normalisation == YAC_INTERP_CONSERV_DESTAREA) ||
+    (normalisation == YAC_INTERP_CONSERV_FRACAREA),
     "ERROR(compute_super_cells): "
     "invalid normalisation option in conservative remapping")
 
@@ -709,15 +711,15 @@ static void compute_super_cells(
 
       double norm_factor;
       YAC_ASSERT(
-        (normalisation == CONSERV_DESTAREA) ||
-        (normalisation == CONSERV_FRACAREA),
+        (normalisation == YAC_INTERP_CONSERV_DESTAREA) ||
+        (normalisation == YAC_INTERP_CONSERV_FRACAREA),
         "ERROR(compute_super_cells): invalid normalisation")
       switch (normalisation) {
         default:
-        case (CONSERV_DESTAREA):
+        case (YAC_INTERP_CONSERV_DESTAREA):
           norm_factor = 1.0 / curr_tgt_cell_area;
           break;
-        case (CONSERV_FRACAREA):
+        case (YAC_INTERP_CONSERV_FRACAREA):
           norm_factor = 1.0 / curr_tgt_cell_coverage;
           break;
       }

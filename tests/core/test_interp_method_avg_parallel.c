@@ -145,7 +145,8 @@ int main(void) {
     for (int partial_coverage = 0; partial_coverage <= 1; ++partial_coverage) {
 
       struct interp_method * method_stack[] =
-        {yac_interp_method_avg_new(AVG_ARITHMETIC, partial_coverage),
+        {yac_interp_method_avg_new(
+           YAC_INTERP_AVG_ARITHMETIC, partial_coverage),
         yac_interp_method_fixed_new(-1.0), NULL};
 
       struct yac_interp_weights * weights =
@@ -277,7 +278,7 @@ int main(void) {
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack[] =
-      {yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
+      {yac_interp_method_avg_new(YAC_INTERP_AVG_ARITHMETIC, 0),
        yac_interp_method_fixed_new(-1.0), NULL};
 
     struct yac_interp_weights * weights =
@@ -431,7 +432,7 @@ int main(void) {
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack[] =
-      {yac_interp_method_avg_new(AVG_DIST, 0),
+      {yac_interp_method_avg_new(YAC_INTERP_AVG_DIST, 0),
        yac_interp_method_fixed_new(-1.0), NULL};
 
     struct yac_interp_weights * weights =
@@ -593,7 +594,7 @@ int main(void) {
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack[] =
-      {yac_interp_method_avg_new(AVG_DIST, 1),
+      {yac_interp_method_avg_new(YAC_INTERP_AVG_DIST, 1),
        yac_interp_method_fixed_new(-1.0), NULL};
 
     struct yac_interp_weights * weights =
@@ -732,7 +733,7 @@ int main(void) {
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack[] =
-      {yac_interp_method_avg_new(AVG_DIST, 1),
+      {yac_interp_method_avg_new(YAC_INTERP_AVG_DIST, 1),
        yac_interp_method_fixed_new(-1.0), NULL};
 
     struct yac_interp_weights * weights =
@@ -881,7 +882,7 @@ int main(void) {
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack[] =
-      {yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
+      {yac_interp_method_avg_new(YAC_INTERP_AVG_ARITHMETIC, 0),
        yac_interp_method_fixed_new(-1.0), NULL};
 
     struct yac_interp_weights * weights =
@@ -1054,7 +1055,8 @@ int main(void) {
                                       num_src_fields, src_fields, tgt_field);
 
                 struct interp_method * method_stack[] =
-                  {yac_interp_method_avg_new(AVG_BARY, partial_coverage),
+                  {yac_interp_method_avg_new(
+                     YAC_INTERP_AVG_BARY, partial_coverage),
                    yac_interp_method_fixed_new(-1.0), NULL};
 
                 struct yac_interp_weights * weights =
@@ -1301,7 +1303,7 @@ int main(void) {
       for (int partial_coverage = 0; partial_coverage < 2; ++partial_coverage) {
 
         struct interp_method * method_stack[] =
-          {yac_interp_method_avg_new(AVG_BARY, partial_coverage),
+          {yac_interp_method_avg_new(YAC_INTERP_AVG_BARY, partial_coverage),
            yac_interp_method_fixed_new(-1.0), NULL};
 
         struct yac_interp_weights * weights =
@@ -1545,7 +1547,9 @@ int main(void) {
                               num_src_fields, src_fields, tgt_field);
 
         enum yac_interp_avg_weight_type weight_types[] =
-          {AVG_ARITHMETIC, AVG_DIST, AVG_BARY};
+          {YAC_INTERP_AVG_ARITHMETIC,
+           YAC_INTERP_AVG_DIST,
+           YAC_INTERP_AVG_BARY};
         size_t const num_weight_types =
           sizeof(weight_types) / sizeof(weight_types[0]);
 
@@ -1659,7 +1663,8 @@ int main(void) {
 
                     // some special cases
                     if (with_src_mask && partial_coverage &&
-                        (weight_types[weight_types_idx] == AVG_DIST) &&
+                        (weight_types[weight_types_idx] ==
+                         YAC_INTERP_AVG_DIST) &&
                         (!with_tgt_mask || global_mask[1][tgt_idx])) {
                       switch (tgt_idx) {
                         case(10):

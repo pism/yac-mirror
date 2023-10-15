@@ -208,12 +208,12 @@ static int yac_interp_stack_config_entry_compare(
                (a->n_nearest_neighbor.config.type <
                 b->n_nearest_neighbor.config.type);
       switch (a->n_nearest_neighbor.config.type) {
-        case (NNN_GAUSS):
+        case (YAC_INTERP_NNN_GAUSS):
           return (a->n_nearest_neighbor.config.data.gauss_scale >
                   b->n_nearest_neighbor.config.data.gauss_scale) -
                  (a->n_nearest_neighbor.config.data.gauss_scale <
                   b->n_nearest_neighbor.config.data.gauss_scale);
-        case (NNN_RBF):
+        case (YAC_INTERP_NNN_RBF):
           return (a->n_nearest_neighbor.config.data.rbf_scale >
                   b->n_nearest_neighbor.config.data.rbf_scale) -
                  (a->n_nearest_neighbor.config.data.rbf_scale <
@@ -953,11 +953,11 @@ void yac_interp_stack_config_add_nnn(
   union yac_interp_stack_config_entry * entry =
     yac_interp_stack_config_add_entry(interp_stack_config);
 
-  if (type == NNN_RBF) {
+  if (type == YAC_INTERP_NNN_RBF) {
     entry->radial_basis_function.type = YAC_RADIAL_BASIS_FUNCTION;
     entry->radial_basis_function.config =
       (struct yac_nnn_config){
-        .type = NNN_RBF, .n = n, .data.rbf_scale = scale};
+        .type = YAC_INTERP_NNN_RBF, .n = n, .data.rbf_scale = scale};
   } else {
     entry->n_nearest_neighbor.type = YAC_N_NEAREST_NEIGHBOR;
     entry->n_nearest_neighbor.config =

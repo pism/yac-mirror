@@ -178,7 +178,7 @@ static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
                         num_src_fields, src_fields, tgt_field);
 
   struct interp_method * method_stack[] =
-    {yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
+    {yac_interp_method_avg_new(YAC_INTERP_AVG_ARITHMETIC, 0),
      yac_interp_method_fixed_new(1337),
      NULL};
 
@@ -303,7 +303,7 @@ static void target_main(MPI_Comm global_comm, MPI_Comm target_comm,
                         num_src_fields, src_fields, tgt_field);
 
   struct interp_method * method_stack[] =
-    {yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
+    {yac_interp_method_avg_new(YAC_INTERP_AVG_ARITHMETIC, 0),
      yac_interp_method_fixed_new(1337),
      NULL};
 

@@ -370,11 +370,13 @@ static size_t do_search_spmap (struct interp_method * method,
     // compute weight data
     weight_data = xmalloc(new_offset * sizeof(*weight_data));
     YAC_ASSERT(
-      (((struct interp_method_spmap*)method)->weight_type == SPMAP_AVG) ||
-      (((struct interp_method_spmap*)method)->weight_type == SPMAP_DIST),
+      (((struct interp_method_spmap*)method)->weight_type ==
+         YAC_INTERP_SPMAP_AVG) ||
+      (((struct interp_method_spmap*)method)->weight_type ==
+         YAC_INTERP_SPMAP_DIST),
       "ERROR(do_search_spmap): invalid weight_type")
     switch (((struct interp_method_spmap*)method)->weight_type) {
-      case (SPMAP_AVG): {
+      case (YAC_INTERP_SPMAP_AVG): {
         for (size_t i = 0, offset = 0; i < num_src_points; ++i) {
           double curr_weight_data = 1.0 / (double)(num_tgt_per_src[i]);
           for (size_t j = 0; j < num_tgt_per_src[i]; ++j, ++offset) {
@@ -384,7 +386,7 @@ static size_t do_search_spmap (struct interp_method * method,
         break;
       }
       default:
-      case (SPMAP_DIST): {
+      case (YAC_INTERP_SPMAP_DIST): {
 
         yac_const_coordinate_pointer src_field_coords =
           yac_interp_grid_get_src_field_coords(interp_grid, 0);

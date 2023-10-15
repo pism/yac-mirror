@@ -223,17 +223,17 @@ static void source_main(MPI_Comm global_comm,
   size_t num_stacks = 4;
   struct interp_method * method_stack[4][3] = {
     {yac_interp_method_nnn_new(
-       (struct yac_nnn_config){.type = NNN_AVG, .n = 1}),
+       (struct yac_nnn_config){.type = YAC_INTERP_NNN_AVG, .n = 1}),
      yac_interp_method_fixed_new(-1), NULL},
     {yac_interp_method_nnn_new(
-       (struct yac_nnn_config){.type = NNN_AVG, .n = 5}),
+       (struct yac_nnn_config){.type = YAC_INTERP_NNN_AVG, .n = 5}),
      yac_interp_method_fixed_new(-1), NULL},
     {yac_interp_method_nnn_new(
-       (struct yac_nnn_config){.type = NNN_DIST, .n = 5}),
+       (struct yac_nnn_config){.type = YAC_INTERP_NNN_DIST, .n = 5}),
      yac_interp_method_fixed_new(-1), NULL},
     {yac_interp_method_nnn_new(
        (struct yac_nnn_config){
-         .type = NNN_GAUSS, .n = 5,
+         .type = YAC_INTERP_NNN_GAUSS, .n = 5,
          .data.gauss_scale = YAC_DEFAULT_GAUSS_SCALE}),
      yac_interp_method_fixed_new(-1), NULL}};
 
@@ -420,17 +420,17 @@ static void target_main(MPI_Comm global_comm,
   size_t num_stacks = 4;
   struct interp_method * method_stack[4][3] = {
     {yac_interp_method_nnn_new(
-       (struct yac_nnn_config){.type = NNN_AVG, .n = 1}),
+       (struct yac_nnn_config){.type = YAC_INTERP_NNN_AVG, .n = 1}),
      yac_interp_method_fixed_new(-1), NULL},
     {yac_interp_method_nnn_new(
-       (struct yac_nnn_config){.type = NNN_AVG, .n = 5}),
+       (struct yac_nnn_config){.type = YAC_INTERP_NNN_AVG, .n = 5}),
      yac_interp_method_fixed_new(-1), NULL},
     {yac_interp_method_nnn_new(
-       (struct yac_nnn_config){.type = NNN_DIST, .n = 5}),
+       (struct yac_nnn_config){.type = YAC_INTERP_NNN_DIST, .n = 5}),
      yac_interp_method_fixed_new(-1), NULL},
     {yac_interp_method_nnn_new(
        (struct yac_nnn_config){
-         .type = NNN_GAUSS, .n = 5,
+         .type = YAC_INTERP_NNN_GAUSS, .n = 5,
          .data.gauss_scale = YAC_DEFAULT_GAUSS_SCALE}),
      yac_interp_method_fixed_new(-1), NULL}};
 

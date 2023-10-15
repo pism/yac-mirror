@@ -56,8 +56,8 @@
 #include <netcdf.h>
 
 enum yac_interp_spmap_weight_type weight_types[] = {
-  SPMAP_AVG,
-  SPMAP_DIST
+  YAC_INTERP_SPMAP_AVG,
+  YAC_INTERP_SPMAP_DIST
 };
 size_t num_weight_types = sizeof(weight_types) / sizeof(weight_types[0]);
 
@@ -242,7 +242,7 @@ int main(void) {
       {yac_interp_method_spmap_new(
          YAC_DEFAULT_SPREAD_DISTANCE,
          YAC_DEFAULT_MAX_SEARCH_DISTANCE,
-         SPMAP_AVG),
+         YAC_INTERP_SPMAP_AVG),
        yac_interp_method_fixed_new(-2.0), NULL};
 
     struct yac_interp_weights * weights =
@@ -446,7 +446,7 @@ int main(void) {
 
     struct interp_method * method_stack[] =
       {yac_interp_method_spmap_new(
-         YAC_RAD * 1.1, YAC_DEFAULT_MAX_SEARCH_DISTANCE, SPMAP_AVG),
+         YAC_RAD * 1.1, YAC_DEFAULT_MAX_SEARCH_DISTANCE, YAC_INTERP_SPMAP_AVG),
        yac_interp_method_fixed_new(-2.0), NULL};
 
     struct yac_interp_weights * weights =
@@ -745,7 +745,7 @@ int main(void) {
 
             switch (weight_types[weight_type_idx]) {
               default:
-              case(SPMAP_AVG): {
+              case(YAC_INTERP_SPMAP_AVG): {
                 for (size_t i = 0, k = 0; i < num_coast_points; ++i) {
                   size_t curr_num_tgt = num_tgt_per_coast[i];
                   double curr_data = (double)(coast_point[i]) / (double)curr_num_tgt;
@@ -754,7 +754,7 @@ int main(void) {
                 }
                 break;
               }
-              case(SPMAP_DIST): {
+              case(YAC_INTERP_SPMAP_DIST): {
                 size_t * curr_tgts = tgts;
                 for (size_t i = 0; i < num_coast_points; ++i) {
                   size_t curr_num_tgt = num_tgt_per_coast[i];
@@ -944,7 +944,7 @@ int main(void) {
 
     struct interp_method * method_stack[] =
       {yac_interp_method_spmap_new(
-         YAC_DEFAULT_SPREAD_DISTANCE, YAC_RAD * 3.0, SPMAP_AVG),
+         YAC_DEFAULT_SPREAD_DISTANCE, YAC_RAD * 3.0, YAC_INTERP_SPMAP_AVG),
        yac_interp_method_fixed_new(-2.0), NULL};
 
     struct yac_interp_weights * weights =

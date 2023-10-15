@@ -112,9 +112,9 @@ int main (void) {
   { // stack with different sizes
     struct yac_interp_stack_config * a = yac_interp_stack_config_new();
     struct yac_interp_stack_config * b = yac_interp_stack_config_new();
-    yac_interp_stack_config_add_average(a, AVG_ARITHMETIC, 1);
+    yac_interp_stack_config_add_average(a, YAC_INTERP_AVG_ARITHMETIC, 1);
     yac_interp_stack_config_add_fixed(a, -1.0);
-    yac_interp_stack_config_add_average(a, AVG_ARITHMETIC, 1);
+    yac_interp_stack_config_add_average(a, YAC_INTERP_AVG_ARITHMETIC, 1);
     check_compare_stacks(a, b, 1);
   }
 
@@ -127,16 +127,17 @@ int main (void) {
   // compare average config
   FOREACH_ENUM(
     interp_avg_weight_type,
-    ARGS(AVG_ARITHMETIC, AVG_DIST, AVG_BARY),
+    ARGS(YAC_INTERP_AVG_ARITHMETIC, YAC_INTERP_AVG_DIST, YAC_INTERP_AVG_BARY),
     FOREACH_BOOL(
       partial_coverage,
       CHECK_STACKS(average, interp_avg_weight_type, partial_coverage)))
 
   // compare nnn config
-  //  for NNN_AVG and NNN_DIST the scale parameter is being ignored
+  //  for YAC_INTERP_NNN_AVG and YAC_INTERP_NNN_DIST the scale parameter
+  //  is being ignored
   FOREACH_ENUM(
     interp_nnn_weight_type,
-    ARGS(NNN_AVG, NNN_DIST),
+    ARGS(YAC_INTERP_NNN_AVG, YAC_INTERP_NNN_DIST),
     FOREACH_INT(
       counts, ARGS(1,3,9),
       FOREACH_DBLE(
@@ -144,10 +145,11 @@ int main (void) {
         CHECK_STACKS(nnn, interp_nnn_weight_type, counts, scales))))
 
   // compare nnn config
-  //   for NNN_GAUSS and NNN_RBF the scale parameter is being interpreted
+  //   for YAC_INTERP_NNN_GAUSS and YAC_INTERP_NNN_RBF the scale
+  //   parameter is being interpreted
   FOREACH_ENUM(
     interp_nnn_weight_type,
-    ARGS(NNN_GAUSS, NNN_RBF),
+    ARGS(YAC_INTERP_NNN_GAUSS, YAC_INTERP_NNN_RBF),
     FOREACH_INT(
       counts, ARGS(1,3,9),
       FOREACH_DBLE(
@@ -163,7 +165,7 @@ int main (void) {
         partial_coverage,
         FOREACH_ENUM(
           interp_method_conserv_normalisation,
-          ARGS(CONSERV_DESTAREA, CONSERV_FRACAREA),
+          ARGS(YAC_INTERP_CONSERV_DESTAREA, YAC_INTERP_CONSERV_FRACAREA),
           CHECK_STACKS(conservative,
             order, enforced_conserv, partial_coverage,
             interp_method_conserv_normalisation)))))
@@ -175,7 +177,7 @@ int main (void) {
       max_search_distance, ARGS(0.0, 1.0, 2.0),
       FOREACH_ENUM(
         interp_spmap_weight_type,
-        ARGS(SPMAP_AVG, SPMAP_DIST),
+        ARGS(YAC_INTERP_SPMAP_AVG, YAC_INTERP_SPMAP_DIST),
         CHECK_STACKS(spmap,
           spread_distance, max_search_distance, interp_spmap_weight_type))))
 

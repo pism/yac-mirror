@@ -233,7 +233,8 @@ static void test1() {
   int order = 1;
   int enforced_conserv = 0;
   int partial_coverage = 0;
-  enum yac_interp_method_conserv_normalisation normalisation = CONSERV_DESTAREA;
+  enum yac_interp_method_conserv_normalisation normalisation =
+    YAC_INTERP_CONSERV_DESTAREA;
 
   struct interp_method * method_stack[] = {
     yac_interp_method_conserv_new(
@@ -444,7 +445,8 @@ static void test2() {
   int order = 1;
   int enforced_conserv = 1;
   int partial_coverage = 0;
-  enum yac_interp_method_conserv_normalisation normalisation = CONSERV_DESTAREA;
+  enum yac_interp_method_conserv_normalisation normalisation =
+    YAC_INTERP_CONSERV_DESTAREA;
 
   struct interp_method * method_stack[] = {
     yac_interp_method_conserv_new(
@@ -669,7 +671,8 @@ static void test3() {
   int order = 1;
   int enforced_conserv = 0;
   int partial_coverage = 0;
-  enum yac_interp_method_conserv_normalisation normalisation = CONSERV_DESTAREA;
+  enum yac_interp_method_conserv_normalisation normalisation =
+    YAC_INTERP_CONSERV_DESTAREA;
 
   struct interp_method * method_stack[] = {
     yac_interp_method_conserv_new(
@@ -928,7 +931,8 @@ static void test4() {
                         num_src_fields, src_fields, tgt_field);
 
   enum yac_interp_method_conserv_normalisation
-     normalisation[2] = {CONSERV_DESTAREA, CONSERV_FRACAREA};
+     normalisation[2] = {YAC_INTERP_CONSERV_DESTAREA,
+                         YAC_INTERP_CONSERV_FRACAREA};
 
   for (int partial_coverage = 0; partial_coverage <= 1; ++partial_coverage) {
     for (int norm_idx = 0; norm_idx <= 1; ++norm_idx) {
@@ -1239,7 +1243,8 @@ static void test5() {
                         num_src_fields, src_fields, tgt_field);
 
   enum yac_interp_method_conserv_normalisation
-     normalisation[2] = {CONSERV_DESTAREA, CONSERV_FRACAREA};
+     normalisation[2] = {YAC_INTERP_CONSERV_DESTAREA,
+                         YAC_INTERP_CONSERV_FRACAREA};
 
   for (int partial_coverage = 0; partial_coverage <= 1; ++partial_coverage) {
     for (int norm_idx = 0; norm_idx <= 1; ++norm_idx) {
@@ -1482,7 +1487,8 @@ static void test6() {
   int order = 2;
   int enforced_conserv = 0;
   int partial_coverage = 0;
-  enum yac_interp_method_conserv_normalisation normalisation = CONSERV_DESTAREA;
+  enum yac_interp_method_conserv_normalisation normalisation =
+    YAC_INTERP_CONSERV_DESTAREA;
 
   struct interp_method * method_stack[] = {
     yac_interp_method_conserv_new(
@@ -1724,7 +1730,8 @@ static void test7() {
   int order = 2;
   int enforced_conserv = 0;
   int partial_coverage = 0;
-  enum yac_interp_method_conserv_normalisation normalisation = CONSERV_DESTAREA;
+  enum yac_interp_method_conserv_normalisation normalisation =
+    YAC_INTERP_CONSERV_DESTAREA;
 
   struct interp_method * method_stack[] = {
     yac_interp_method_conserv_new(
@@ -1963,7 +1970,8 @@ static void test8() {
   int order = 2;
   int enforced_conserv = 0;
   int partial_coverage = 1;
-  enum yac_interp_method_conserv_normalisation normalisation = CONSERV_DESTAREA;
+  enum yac_interp_method_conserv_normalisation normalisation =
+    YAC_INTERP_CONSERV_DESTAREA;
 
   struct interp_method * method_stack[] = {
     yac_interp_method_conserv_new(
@@ -2284,7 +2292,8 @@ static void test9() {
   int order = 1;
   int enforced_conserv = 0;
   int partial_coverage = 0;
-  enum yac_interp_method_conserv_normalisation normalisation = CONSERV_DESTAREA;
+  enum yac_interp_method_conserv_normalisation normalisation =
+    YAC_INTERP_CONSERV_DESTAREA;
 
   struct interp_method * method_stack[] = {
     yac_interp_method_conserv_new(
@@ -3018,7 +3027,8 @@ static void test12() {
   int order = 2;
   int enforced_conserv = 0;
   int partial_coverage = 1;
-  enum yac_interp_method_conserv_normalisation normalisation = CONSERV_FRACAREA;
+  enum yac_interp_method_conserv_normalisation normalisation =
+    YAC_INTERP_CONSERV_FRACAREA;
 
   struct interp_method * method_stack[] = {
     yac_interp_method_conserv_new(
@@ -3270,7 +3280,8 @@ static void test13() {
   int order = 1;
   int enforced_conserv = 0;
   int partial_coverage = 1;
-  enum yac_interp_method_conserv_normalisation normalisation = CONSERV_FRACAREA;
+  enum yac_interp_method_conserv_normalisation normalisation =
+    YAC_INTERP_CONSERV_FRACAREA;
 
   struct interp_method * method_stack[] = {
     yac_interp_method_conserv_new(

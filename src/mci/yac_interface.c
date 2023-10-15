@@ -104,20 +104,20 @@ int const YAC_PROLEPTIC_GREGORIAN = PROLEPTIC_GREGORIAN;
 int const YAC_YEAR_OF_365_DAYS = YEAR_OF_365_DAYS;
 int const YAC_YEAR_OF_360_DAYS = YEAR_OF_360_DAYS;
 
-int const YAC_AVG_ARITHMETIC = AVG_ARITHMETIC;
-int const YAC_AVG_DIST = AVG_DIST;
-int const YAC_AVG_BARY = AVG_BARY;
+int const YAC_AVG_ARITHMETIC = YAC_INTERP_AVG_ARITHMETIC;
+int const YAC_AVG_DIST = YAC_INTERP_AVG_DIST;
+int const YAC_AVG_BARY = YAC_INTERP_AVG_BARY;
 
-int const YAC_NNN_AVG = NNN_AVG;
-int const YAC_NNN_DIST = NNN_DIST;
-int const YAC_NNN_GAUSS = NNN_GAUSS;
-int const YAC_NNN_RBF = NNN_RBF;
+int const YAC_NNN_AVG = YAC_INTERP_NNN_AVG;
+int const YAC_NNN_DIST = YAC_INTERP_NNN_DIST;
+int const YAC_NNN_GAUSS = YAC_INTERP_NNN_GAUSS;
+int const YAC_NNN_RBF = YAC_INTERP_NNN_RBF;
 
-int const YAC_CONSERV_DESTAREA = CONSERV_DESTAREA;
-int const YAC_CONSERV_FRACAREA = CONSERV_FRACAREA;
+int const YAC_CONSERV_DESTAREA = YAC_INTERP_CONSERV_DESTAREA;
+int const YAC_CONSERV_FRACAREA = YAC_INTERP_CONSERV_FRACAREA;
 
-int const YAC_SPMAP_AVG = SPMAP_AVG;
-int const YAC_SPMAP_DIST = SPMAP_DIST;
+int const YAC_SPMAP_AVG = YAC_INTERP_SPMAP_AVG;
+int const YAC_SPMAP_DIST = YAC_INTERP_SPMAP_DIST;
 
 struct user_input_data_component {
   struct yac_instance * instance;
@@ -3340,9 +3340,9 @@ void yac_cadd_interp_stack_config_average(
       interp_stack_config_id, "interp_stack_config_id");
 
   YAC_ASSERT(
-    (reduction_type == AVG_ARITHMETIC) ||
-    (reduction_type == AVG_DIST) ||
-    (reduction_type == AVG_BARY),
+    (reduction_type == YAC_INTERP_AVG_ARITHMETIC) ||
+    (reduction_type == YAC_INTERP_AVG_DIST) ||
+    (reduction_type == YAC_INTERP_AVG_BARY),
     "ERROR(yac_add_interp_stack_config_average): invalid reduction type")
 
   yac_interp_stack_config_add_average(
@@ -3359,10 +3359,10 @@ void yac_cadd_interp_stack_config_nnn(
       interp_stack_config_id, "interp_stack_config_id");
 
   YAC_ASSERT(
-    (type == NNN_AVG) ||
-    (type == NNN_DIST) ||
-    (type == NNN_GAUSS) ||
-    (type == NNN_RBF),
+    (type == YAC_INTERP_NNN_AVG) ||
+    (type == YAC_INTERP_NNN_DIST) ||
+    (type == YAC_INTERP_NNN_GAUSS) ||
+    (type == YAC_INTERP_NNN_RBF),
     "ERROR(yac_add_interp_stack_config_nnn): invalid weightening type")
 
   yac_interp_stack_config_add_nnn(
@@ -3378,8 +3378,8 @@ void yac_cadd_interp_stack_config_conservative(
       interp_stack_config_id, "interp_stack_config_id");
 
   YAC_ASSERT(
-    (normalisation == CONSERV_DESTAREA) ||
-    (normalisation == CONSERV_FRACAREA),
+    (normalisation == YAC_INTERP_CONSERV_DESTAREA) ||
+    (normalisation == YAC_INTERP_CONSERV_FRACAREA),
     "ERROR(yac_add_interp_stack_config_conservative):"
     "invalid normalisation type")
 
@@ -3397,8 +3397,8 @@ void yac_cadd_interp_stack_config_spmap(
       interp_stack_config_id, "interp_stack_config_id");
 
   YAC_ASSERT(
-    (weight_type == SPMAP_AVG) ||
-    (weight_type == SPMAP_DIST),
+    (weight_type == YAC_INTERP_SPMAP_AVG) ||
+    (weight_type == YAC_INTERP_SPMAP_DIST),
     "ERROR(yac_add_interp_stack_config_spmap):"
     "invalid weightening type")
 

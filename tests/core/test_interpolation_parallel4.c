@@ -214,7 +214,7 @@ static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
     struct interp_method * method_stack[] =
       {yac_interp_method_file_new(
          weight_file_in, src_grid_name, tgt_grid_name),
-       yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
+       yac_interp_method_avg_new(YAC_INTERP_AVG_ARITHMETIC, 0),
        NULL};
 
     struct yac_interp_weights * weights =
@@ -343,7 +343,7 @@ static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
     struct interp_method * method_stack[] =
       {yac_interp_method_file_new(
          weight_file_in, src_grid_name, tgt_grid_name),
-       yac_interp_method_avg_new(AVG_ARITHMETIC, 0),
+       yac_interp_method_avg_new(YAC_INTERP_AVG_ARITHMETIC, 0),
        NULL};
 
     struct yac_interp_weights * weights =

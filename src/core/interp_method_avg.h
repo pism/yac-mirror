@@ -52,9 +52,9 @@
  */
 
 enum yac_interp_avg_weight_type {
-  AVG_ARITHMETIC  = 0,  // simple average
-  AVG_DIST = 1, // distance weighted
-  AVG_BARY = 2, // barycentric coordinate based
+  YAC_INTERP_AVG_ARITHMETIC  = 0,  // simple average
+  YAC_INTERP_AVG_DIST = 1, // distance weighted
+  YAC_INTERP_AVG_BARY = 2, // barycentric coordinate based
 };
 
 struct interp_method * yac_interp_method_avg_new(

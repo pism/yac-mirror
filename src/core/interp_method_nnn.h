@@ -64,10 +64,10 @@
 #define YAC_DEFAULT_GAUSS_SCALE (0.1)
 
 enum yac_interp_nnn_weight_type {
-  NNN_AVG   = 0, //!< average of n source points
-  NNN_DIST  = 1, //!< distance weighted average of n source points
-  NNN_GAUSS = 2, //!< distance with Gauss weights of n source points
-  NNN_RBF   = 3, //!< radial basis functions
+  YAC_INTERP_NNN_AVG   = 0, //!< average of n source points
+  YAC_INTERP_NNN_DIST  = 1, //!< distance weighted average of n source points
+  YAC_INTERP_NNN_GAUSS = 2, //!< distance with Gauss weights of n source points
+  YAC_INTERP_NNN_RBF   = 3, //!< radial basis functions
 };
 
 struct yac_nnn_config {

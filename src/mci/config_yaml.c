@@ -366,10 +366,10 @@ DEF_INTERP_METHOD(average,
     &reduction_type, &parameter_values[1].bool_value)
   parameter_values[1].enum_value = (int)reduction_type;,
   DEF_ENUM_PARAM(
-    weighted, AVG_ARITHMETIC,
-    DEF_NAME_TYPE_PAIR(distance_weighted, AVG_DIST),
-    DEF_NAME_TYPE_PAIR(arithmetic_average, AVG_ARITHMETIC),
-    DEF_NAME_TYPE_PAIR(barycentric_coordinate, AVG_BARY)),
+    weighted, YAC_INTERP_AVG_ARITHMETIC,
+    DEF_NAME_TYPE_PAIR(distance_weighted, YAC_INTERP_AVG_DIST),
+    DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_AVG_ARITHMETIC),
+    DEF_NAME_TYPE_PAIR(barycentric_coordinate, YAC_INTERP_AVG_BARY)),
   DEF_BOOL_PARAM(partial_coverage, false));
 
 // interpolation method n-nearest neighbor
@@ -384,10 +384,10 @@ DEF_INTERP_METHOD(nnn,
   parameter_values[0].enum_value = (int)type;
   parameter_values[1].int_value = (int)n;,
   DEF_ENUM_PARAM(
-    weighted, NNN_AVG,
-    DEF_NAME_TYPE_PAIR(distance_weighted,  NNN_DIST),
-    DEF_NAME_TYPE_PAIR(gauss_weighted,     NNN_GAUSS),
-    DEF_NAME_TYPE_PAIR(arithmetic_average, NNN_AVG)),
+    weighted, YAC_INTERP_NNN_AVG,
+    DEF_NAME_TYPE_PAIR(distance_weighted,  YAC_INTERP_NNN_DIST),
+    DEF_NAME_TYPE_PAIR(gauss_weighted,     YAC_INTERP_NNN_GAUSS),
+    DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_NNN_AVG)),
   DEF_INT_PARAM(n, 1, 1, INT_MAX),
   DEF_DBLE_PARAM(gauss_scale, YAC_DEFAULT_GAUSS_SCALE, -DBL_MAX, DBL_MAX));
 
@@ -408,9 +408,9 @@ DEF_INTERP_METHOD(conservative,
   DEF_BOOL_PARAM(enforced_conservation, false),
   DEF_BOOL_PARAM(partial_coverage, false),
   DEF_ENUM_PARAM(
-    normalisation, CONSERV_DESTAREA,
-    DEF_NAME_TYPE_PAIR(fracarea, CONSERV_FRACAREA),
-    DEF_NAME_TYPE_PAIR(destarea, CONSERV_DESTAREA)));
+    normalisation, YAC_INTERP_CONSERV_DESTAREA,
+    DEF_NAME_TYPE_PAIR(fracarea, YAC_INTERP_CONSERV_FRACAREA),
+    DEF_NAME_TYPE_PAIR(destarea, YAC_INTERP_CONSERV_DESTAREA)));
 
 // interpolation method source to target mapping
 DEF_INTERP_METHOD(source_to_target_map,
@@ -428,9 +428,9 @@ DEF_INTERP_METHOD(source_to_target_map,
   DEF_DEG_PARAM(spread_distance, YAC_DEFAULT_SPREAD_DISTANCE, 0.0, 89.9999),
   DEF_DEG_PARAM(max_search_distance, YAC_DEFAULT_MAX_SEARCH_DISTANCE, 0.0, 179.9999),
   DEF_ENUM_PARAM(
-    weighted, SPMAP_AVG,
-    DEF_NAME_TYPE_PAIR(distance_weighted, SPMAP_DIST),
-    DEF_NAME_TYPE_PAIR(arithmetic_average, SPMAP_AVG)));
+    weighted, YAC_INTERP_SPMAP_AVG,
+    DEF_NAME_TYPE_PAIR(distance_weighted, YAC_INTERP_SPMAP_DIST),
+    DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_SPMAP_AVG)));
 
 // interpolation method fixed
 DEF_INTERP_METHOD(fixed,
@@ -485,13 +485,14 @@ DEF_INTERP_METHOD(bernstein_bezier,
 // interpolation method radial basis function
 DEF_INTERP_METHOD(rbf,
   DEF_INTERP_STACK_ADD(nnn,
-    NNN_RBF, (size_t)parameters[0].int_value, parameters[1].dble_value),
+    YAC_INTERP_NNN_RBF, (size_t)parameters[0].int_value,
+    parameters[1].dble_value),
   enum yac_interp_nnn_weight_type type;
   size_t n;
   DEF_INTERP_STACK_GET(nnn,
     &type, &n, &parameter_values[1].dble_value)
   YAC_ASSERT(
-    type == NNN_RBF,
+    type == YAC_INTERP_NNN_RBF,
     "ERROR(get_interp_method_nnn): n-nearest-neighbor type missmatch");
   parameter_values[0].int_value = (int)n;
   parameter_values[2].enum_value = (int)0;,

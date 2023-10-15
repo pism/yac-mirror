@@ -898,17 +898,17 @@ static func_compute_weights select_compute_weight_routine(
   enum yac_interp_avg_weight_type weight_type, int partial_coverage) {
 
   YAC_ASSERT(
-    (weight_type == AVG_ARITHMETIC) ||
-    (weight_type == AVG_DIST) ||
-    (weight_type == AVG_BARY),
+    (weight_type == YAC_INTERP_AVG_ARITHMETIC) ||
+    (weight_type == YAC_INTERP_AVG_DIST) ||
+    (weight_type == YAC_INTERP_AVG_BARY),
     "ERROR(select_compute_weight_routine): invalid weight type")
 
   switch(weight_type) {
-    case(AVG_ARITHMETIC):
+    case(YAC_INTERP_AVG_ARITHMETIC):
       return (partial_coverage)?compute_weights_avg_yes:compute_weights_avg_no;
-    case(AVG_DIST):
+    case(YAC_INTERP_AVG_DIST):
       return (partial_coverage)?compute_weights_dist_yes:compute_weights_dist_no;
-    case(AVG_BARY):
+    case(YAC_INTERP_AVG_BARY):
     default:
       return (partial_coverage)?compute_weights_bary_yes:compute_weights_bary_no;
   };
