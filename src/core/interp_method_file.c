@@ -680,7 +680,8 @@ static int compare_temp_fixed_data_tgt (void const * a, void const * b) {
          (fixed_a->tgt.global_id < fixed_b->tgt.global_id);
 }
 
-int get_temp_result_pack_size(struct temp_result * result, MPI_Comm comm) {
+static int get_temp_result_pack_size(
+  struct temp_result * result, MPI_Comm comm) {
 
   int type_pack_size;
   int data_pack_size;
