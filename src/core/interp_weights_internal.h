@@ -47,6 +47,7 @@
 #define INTERP_WEIGHTS_INTERNAL_H
 
 #include "interp_weights.h"
+#include "interpolation_internal.h"
 #include "dist_grid_internal.h"
 
 /**

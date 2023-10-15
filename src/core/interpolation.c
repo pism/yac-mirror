@@ -53,7 +53,7 @@
 
 #include "ppm/core.h"
 #include "utils_core.h"
-#include "interpolation.h"
+#include "interpolation_internal.h"
 #include "interpolation_fixed.h"
 #include "interpolation_direct.h"
 #include "interpolation_direct_mf.h"

@@ -46,7 +46,7 @@
 #ifndef INTERPOLATION_SUM_MVP_AT_TGT_H
 #define INTERPOLATION_SUM_MVP_AT_TGT_H
 
-#include "interpolation.h"
+#include "interpolation_internal.h"
 
 struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_new(
   size_t collection_size, Xt_redist * src_redists, size_t * tgt_pos,

@@ -75,30 +75,6 @@
 extern double const YAC_FRAC_MASK_NO_VALUE;
 extern double const YAC_FRAC_MASK_UNDEF;
 
-struct yac_interpolation_type;
-struct yac_interpolation_type_vtable {
-  int (*is_source)(struct yac_interpolation_type * interp);
-  int (*is_target)(struct yac_interpolation_type * interp);
-  void (*execute)(struct yac_interpolation_type * interp,
-                  double *** src_fields, double *** src_frac_masks,
-                  double ** tgt_field, double frac_mask_fallback_value,
-                  double scale_factor, double scale_summand);
-  void (*execute_put)(struct yac_interpolation_type * interp,
-                      double *** src_fields, double *** src_frac_masks,
-                      int is_target, double frac_mask_fallback_value,
-                      double scale_factor, double scale_summand);
-  void (*execute_get)(struct yac_interpolation_type * interp,
-                      double ** tgt_field, double frac_mask_fallback_value,
-                      double scale_factor, double scale_summand);
-  int (*execute_test)(struct yac_interpolation_type * interp);
-  struct yac_interpolation_type * (*copy)(
-    struct yac_interpolation_type * interp);
-  void (*delete)(struct yac_interpolation_type * interp);
-};
-struct yac_interpolation_type {
-  struct yac_interpolation_type_vtable const * const vtable;
-};
-
 struct yac_interpolation;
 
 struct yac_interpolation * yac_interpolation_new(
