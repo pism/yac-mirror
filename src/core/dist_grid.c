@@ -2805,6 +2805,14 @@ struct yac_dist_grid_pair * yac_dist_grid_pair_new(
   return grid_pair;
 }
 
+struct yac_dist_grid_pair * yac_dist_grid_pair_new_f2c(
+  struct yac_basic_grid * grid_a, struct yac_basic_grid * grid_b,
+  MPI_Fint comm) {
+
+  return
+    yac_dist_grid_pair_new(grid_a, grid_b, MPI_Comm_f2c(comm));
+}
+
 MPI_Comm yac_dist_grid_pair_get_MPI_Comm(
   struct yac_dist_grid_pair * grid_pair) {
   return grid_pair->comm;
