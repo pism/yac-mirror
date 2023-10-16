@@ -316,3 +316,99 @@ struct yac_field_data * yac_basic_grid_get_field_data(
       yac_field_data_set_get_field_data(
         grid->field_data_set, location);
 }
+
+struct yac_basic_grid * yac_basic_grid_reg_2d_new(
+  char const * name, size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices) {
+
+  return
+    yac_basic_grid_new(
+      name,
+      yac_generate_basic_grid_data_reg_2d(
+        nbr_vertices, cyclic, lon_vertices, lat_vertices));
+}
+
+struct yac_basic_grid * yac_basic_grid_reg_2d_deg_new(
+  char const * name, size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices) {
+
+  return
+    yac_basic_grid_new(
+      name,
+      yac_generate_basic_grid_data_reg_2d_deg(
+        nbr_vertices, cyclic, lon_vertices, lat_vertices));
+}
+
+struct yac_basic_grid * yac_basic_grid_curve_2d_new(
+  char const * name, size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices) {
+
+  return
+    yac_basic_grid_new(
+      name,
+      yac_generate_basic_grid_data_curve_2d(
+        nbr_vertices, cyclic, lon_vertices, lat_vertices));
+}
+
+struct yac_basic_grid * yac_basic_grid_curve_2d_deg_new(
+  char const * name, size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices) {
+
+  return
+    yac_basic_grid_new(
+      name,
+      yac_generate_basic_grid_data_curve_2d_deg(
+        nbr_vertices, cyclic, lon_vertices, lat_vertices));
+}
+
+struct yac_basic_grid * yac_basic_grid_unstruct_new(
+  char const * name, size_t nbr_vertices, size_t nbr_cells,
+  int *num_vertices_per_cell, double *x_vertices, double *y_vertices,
+  int *cell_to_vertex) {
+
+  return
+    yac_basic_grid_new(
+      name,
+      yac_generate_basic_grid_data_unstruct(
+        nbr_vertices, nbr_cells, num_vertices_per_cell,
+        x_vertices, y_vertices, cell_to_vertex));
+}
+
+struct yac_basic_grid * yac_basic_grid_unstruct_deg_new(
+  char const * name, size_t nbr_vertices, size_t nbr_cells,
+  int *num_vertices_per_cell, double *x_vertices, double *y_vertices,
+  int *cell_to_vertex) {
+
+  return
+    yac_basic_grid_new(
+      name,
+      yac_generate_basic_grid_data_unstruct_deg(
+        nbr_vertices, nbr_cells, num_vertices_per_cell,
+        x_vertices, y_vertices, cell_to_vertex));
+}
+
+struct yac_basic_grid * yac_basic_grid_unstruct_ll_new(
+  char const * name, size_t nbr_vertices, size_t nbr_cells,
+  int *num_vertices_per_cell, double *x_vertices, double *y_vertices,
+  int *cell_to_vertex) {
+
+  return
+    yac_basic_grid_new(
+      name,
+      yac_generate_basic_grid_data_unstruct_ll(
+        nbr_vertices, nbr_cells, num_vertices_per_cell,
+        x_vertices, y_vertices, cell_to_vertex));
+}
+
+struct yac_basic_grid * yac_basic_grid_unstruct_ll_deg_new(
+  char const * name, size_t nbr_vertices, size_t nbr_cells,
+  int *num_vertices_per_cell, double *x_vertices, double *y_vertices,
+  int *cell_to_vertex) {
+
+  return
+    yac_basic_grid_new(
+      name,
+      yac_generate_basic_grid_data_unstruct_ll_deg(
+        nbr_vertices, nbr_cells, num_vertices_per_cell,
+        x_vertices, y_vertices, cell_to_vertex));
+}

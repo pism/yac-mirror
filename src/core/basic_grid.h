@@ -94,4 +94,40 @@ size_t yac_basic_grid_add_mask_nocpy(
   int const * mask, char const * mask_name);
 void yac_basic_grid_delete(struct yac_basic_grid * grid);
 
+struct yac_basic_grid * yac_basic_grid_reg_2d_new(
+  char const * name, size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices);
+
+struct yac_basic_grid * yac_basic_grid_reg_2d_deg_new(
+  char const * name, size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices);
+
+struct yac_basic_grid * yac_basic_grid_curve_2d_new(
+  char const * name, size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices);
+
+struct yac_basic_grid * yac_basic_grid_curve_2d_deg_new(
+  char const * name, size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices);
+
+struct yac_basic_grid * yac_basic_grid_unstruct_new(
+  char const * name, size_t nbr_vertices, size_t nbr_cells,
+  int *num_vertices_per_cell, double *x_vertices, double *y_vertices,
+  int *cell_to_vertex);
+
+struct yac_basic_grid * yac_basic_grid_unstruct_deg_new(
+  char const * name, size_t nbr_vertices, size_t nbr_cells,
+  int *num_vertices_per_cell, double *x_vertices, double *y_vertices,
+  int *cell_to_vertex);
+
+struct yac_basic_grid * yac_basic_grid_unstruct_ll_new(
+  char const * name, size_t nbr_vertices, size_t nbr_cells,
+  int *num_vertices_per_cell, double *x_vertices, double *y_vertices,
+  int *cell_to_vertex);
+
+struct yac_basic_grid * yac_basic_grid_unstruct_ll_deg_new(
+  char const * name, size_t nbr_vertices, size_t nbr_cells,
+  int *num_vertices_per_cell, double *x_vertices, double *y_vertices,
+  int *cell_to_vertex);
+
 #endif // BASIC_GRID_H
