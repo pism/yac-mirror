@@ -89,6 +89,32 @@ struct yac_interp_grid * yac_interp_grid_new(
   return interp_grid;
 }
 
+struct yac_interp_grid * yac_interp_grid_new_f2c(
+  struct yac_dist_grid_pair * grid_pair,
+  char const * src_grid_name, char const * tgt_grid_name,
+  size_t num_src_fields, int const * src_field_locations,
+  size_t const * src_field_coordinate_idxs,
+  size_t const * src_field_masks_idxs,
+  int tgt_field_location, size_t tgt_field_coordinate_idx,
+  size_t tgt_field_masks_idx) {
+
+  struct yac_interp_field src_fields[num_src_fields];
+  struct yac_interp_field tgt_field;
+  for (size_t i = 0; i < num_src_fields; ++i) {
+    src_fields[i].location = yac_get_location(src_field_locations[i]);
+    src_fields[i].coordinates_idx = src_field_coordinate_idxs[i];
+    src_fields[i].masks_idx = src_field_masks_idxs[i];
+  }
+  tgt_field.location = yac_get_location(tgt_field_location);
+  tgt_field.coordinates_idx = tgt_field_coordinate_idx;
+  tgt_field.masks_idx = tgt_field_masks_idx;
+
+  return
+    yac_interp_grid_new(
+      grid_pair, src_grid_name, tgt_grid_name, num_src_fields,
+      src_fields, tgt_field);
+}
+
 void yac_interp_grid_get_src_points(
   struct yac_interp_grid * interp_grid, size_t src_field_idx,
   size_t ** src_indices, size_t * count) {
