@@ -946,6 +946,23 @@ void yac_interp_stack_config_add_average(
   entry->average.partial_coverage = partial_coverage;
 }
 
+void yac_interp_stack_config_add_average_f2c(
+  struct yac_interp_stack_config * interp_stack_config,
+  int reduction_type, int partial_coverage) {
+
+  YAC_ASSERT(
+    (reduction_type == YAC_INTERP_AVG_ARITHMETIC) ||
+    (reduction_type == YAC_INTERP_AVG_DIST) ||
+    (reduction_type == YAC_INTERP_AVG_BARY),
+    "ERROR(yac_interp_stack_config_add_average_f2c): "
+    "reduction_type must ob one of "
+    "YAC_INTERP_AVG_ARITHMETIC/YAC_INTERP_AVG_DIST/YAC_INTERP_AVG_BARY");
+
+  yac_interp_stack_config_add_average(
+    interp_stack_config, (enum yac_interp_avg_weight_type)reduction_type,
+    partial_coverage);
+}
+
 void yac_interp_stack_config_add_nnn(
   struct yac_interp_stack_config * interp_stack_config,
   enum yac_interp_nnn_weight_type type, size_t n, double scale) {
@@ -966,6 +983,23 @@ void yac_interp_stack_config_add_nnn(
   }
 }
 
+void yac_interp_stack_config_add_nnn_f2c(
+  struct yac_interp_stack_config * interp_stack_config,
+  int type, size_t n, double scale) {
+
+  YAC_ASSERT(
+    (type == YAC_INTERP_NNN_AVG) ||
+    (type == YAC_INTERP_NNN_DIST) ||
+    (type == YAC_INTERP_NNN_GAUSS) ||
+    (type == YAC_INTERP_NNN_RBF),
+    "ERROR(yac_interp_stack_config_add_nnn_f2c): "
+    "type must be one of YAC_INTERP_NNN_AVG/YAC_INTERP_NNN_DIST/"
+    "YAC_INTERP_NNN_GAUSS/YAC_INTERP_NNN_RBF.")
+
+  yac_interp_stack_config_add_nnn(
+    interp_stack_config, (enum yac_interp_nnn_weight_type)type, n, scale);
+}
+
 void yac_interp_stack_config_add_conservative(
   struct yac_interp_stack_config * interp_stack_config,
   int order, int enforced_conserv, int partial_coverage,
@@ -981,6 +1015,23 @@ void yac_interp_stack_config_add_conservative(
   entry->conservative.normalisation = normalisation;
 }
 
+void yac_interp_stack_config_add_conservative_f2c(
+  struct yac_interp_stack_config * interp_stack_config,
+  int order, int enforced_conserv, int partial_coverage,
+  int normalisation) {
+
+  YAC_ASSERT(
+    (normalisation == YAC_INTERP_CONSERV_DESTAREA) ||
+    (normalisation == YAC_INTERP_CONSERV_FRACAREA),
+    "ERROR(yac_interp_stack_config_add_conservative_f2c): "
+    "type must be one of "
+    "YAC_INTERP_CONSERV_DESTAREA/YAC_INTERP_CONSERV_FRACAREA.")
+
+  yac_interp_stack_config_add_conservative(
+    interp_stack_config, order, enforced_conserv, partial_coverage,
+    (enum yac_interp_method_conserv_normalisation)normalisation);
+}
+
 void yac_interp_stack_config_add_spmap(
   struct yac_interp_stack_config * interp_stack_config,
   double spread_distance, double max_search_distance,
@@ -993,6 +1044,22 @@ void yac_interp_stack_config_add_spmap(
   entry->spmap.spread_distance = spread_distance;
   entry->spmap.max_search_distance = max_search_distance;
   entry->spmap.weight_type = weight_type;
+}
+
+void yac_interp_stack_config_add_spmap_f2c(
+  struct yac_interp_stack_config * interp_stack_config,
+  double spread_distance, double max_search_distance, int weight_type) {
+
+  YAC_ASSERT(
+    (weight_type == YAC_INTERP_SPMAP_AVG) ||
+    (weight_type == YAC_INTERP_SPMAP_DIST),
+    "ERROR(yac_interp_stack_config_add_spmap_f2c): "
+    "weight_type must be one of "
+    "YAC_INTERP_SPMAP_AVG/YAC_INTERP_SPMAP_DIST.")
+
+  yac_interp_stack_config_add_spmap(
+    interp_stack_config, spread_distance, max_search_distance,
+    (enum yac_interp_spmap_weight_type)weight_type);
 }
 
 void yac_interp_stack_config_add_hcsbb(
