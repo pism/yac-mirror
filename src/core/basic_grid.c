@@ -253,6 +253,14 @@ size_t yac_basic_grid_add_coordinates_nocpy(
       grid->field_data_set, location, coordinates);
 }
 
+size_t yac_basic_grid_add_coordinates_nocpy_f2c(
+  struct yac_basic_grid * grid, int location, double * coordinates) {
+
+  return
+    yac_basic_grid_add_coordinates_nocpy(
+      grid, yac_get_location(location), (yac_coordinate_pointer)coordinates);
+}
+
 size_t yac_basic_grid_add_coordinates(
   struct yac_basic_grid * grid, enum yac_location location,
   yac_coordinate_pointer coordinates, size_t count) {
@@ -267,6 +275,16 @@ size_t yac_basic_grid_add_coordinates(
   return
     yac_field_data_set_add_coordinates(
       grid->field_data_set, location, coordinates, count);
+}
+
+size_t yac_basic_grid_add_coordinates_f2c(
+  struct yac_basic_grid * grid, int location,
+  double * coordinates, size_t count) {
+
+  return
+    yac_basic_grid_add_coordinates(
+      grid, yac_get_location(location),
+      (yac_coordinate_pointer)coordinates, count);
 }
 
 size_t yac_basic_grid_add_mask_nocpy(
@@ -286,6 +304,15 @@ size_t yac_basic_grid_add_mask_nocpy(
       grid->field_data_set, location, mask, mask_name);
 }
 
+size_t yac_basic_grid_add_mask_nocpy_f2c(
+  struct yac_basic_grid * grid, int location,
+  int const * mask, char const * mask_name) {
+
+  return
+    yac_basic_grid_add_mask_nocpy(
+      grid, yac_get_location(location), mask, mask_name);
+}
+
 size_t yac_basic_grid_add_mask(
   struct yac_basic_grid * grid, enum yac_location location,
   int const * mask, size_t count, char const * mask_name) {
@@ -300,6 +327,15 @@ size_t yac_basic_grid_add_mask(
   return
     yac_field_data_set_add_mask(
       grid->field_data_set, location, mask, count, mask_name);
+}
+
+size_t yac_basic_grid_add_mask_f2c(
+  struct yac_basic_grid * grid, int location,
+  int const * mask, size_t count, char const * mask_name) {
+
+  return
+    yac_basic_grid_add_mask(
+      grid, yac_get_location(location), mask, count, mask_name);
 }
 
 struct yac_field_data * yac_basic_grid_get_field_data(
