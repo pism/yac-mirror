@@ -206,6 +206,13 @@ size_t yac_basic_grid_get_data_size(
   };
 }
 
+size_t yac_basic_grid_get_data_size_f2c(
+  struct yac_basic_grid * grid, int location) {
+
+  return
+    yac_basic_grid_get_data_size(grid, yac_get_location(location));
+}
+
 size_t yac_basic_grid_get_named_mask_idx(
   struct yac_basic_grid * grid, enum yac_location location,
   char const * mask_name) {
