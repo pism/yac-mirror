@@ -96,6 +96,11 @@ void yac_yaxt_init(MPI_Comm comm) {
   yaxt_init_count++;
 }
 
+void yac_yaxt_init_f2c(MPI_Fint comm) {
+
+  yac_yaxt_init(MPI_Comm_f2c(comm));
+}
+
 static void yac_yaxt_cleanup() {
 
   if ((yaxt_init_count == 1) && yaxt_initialised_by_yac) {
