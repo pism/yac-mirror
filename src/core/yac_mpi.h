@@ -48,9 +48,9 @@
 
 #include <mpi.h>
 
+void yac_mpi_init();
 void yac_yaxt_init(MPI_Comm comm);
 int yac_mpi_is_initialised();
-void yac_mpi_init();
 void yac_mpi_cleanup();
 void yac_mpi_finalize();
 

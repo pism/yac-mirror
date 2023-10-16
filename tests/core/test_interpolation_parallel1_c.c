@@ -97,7 +97,7 @@ int main(int argc, char *argv[]) {
     return TEST_EXIT_CODE;
   }
 
-  // split processes into source an target
+  // split processes into source and target
 
   int tgt_flag = comm_rank < 2;
 

@@ -77,6 +77,14 @@ include_HEADERS = \
         interp_weights.h \
         yac_core.h
 
+if FCMODUC
+mo_yac_core_mod = MO_YAC_CORE.$(FCMODEXT)
+else
+mo_yac_core_mod = mo_yac_core.$(FCMODEXT)
+endif
+
+nodist_include_HEADERS = $(mo_yac_core_mod)
+
 libyac_core_a_SOURCES = \
         area.c \
         area.h \
@@ -167,6 +175,7 @@ libyac_core_a_SOURCES = \
         location.c \
         location.h \
         mergesort.c \
+        mo_yac_core.F90 \
         proc_sphere_part.c \
         proc_sphere_part.h \
         quicksort.c \
@@ -194,12 +203,15 @@ AM_CFLAGS = \
         $(NETCDF_CFLAGS) \
         $(LAPACK_CFLAGS)
 
+$(mo_yac_core_mod): mo_yac_core.$(OBJEXT)
+	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
+
 mostlyclean-local:
 	-rm -f *.$(FCMODEXT) i.*.L *.i
 
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
 # and might not be compatible with the Fortran compiler:
 FCDEFS = $(FCPPDEF)HAVE_CONFIG_H
-DEFAULT_FCINCLUDES = $(FCPPINC).@yac_fcisrc@
+DEFAULT_FCINCLUDES = $(FCPPINC).@yac_fcisrc@ $(FCPPINC)..
 PPFCCOMPILE = $(FC) $(FCDEFS) $(DEFAULT_FCINCLUDES) $(FCINCLUDES) \
 	$(AM_FCFLAGS) $(FCFLAGS)

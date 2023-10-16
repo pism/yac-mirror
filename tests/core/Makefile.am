@@ -66,6 +66,7 @@ if TEST_MPI
 check_PROGRAMS +=                        \
         test_group_comm.x                \
         test_interpolation_exchange.x    \
+        test_interpolation_parallel1_c.x \
         test_interpolation_parallel1.x   \
         test_interpolation_parallel2.x   \
         test_interpolation_parallel6.x   \
@@ -143,13 +144,29 @@ AM_CFLAGS = \
         $(YAXT_CFLAGS) \
         $(NETCDF_CFLAGS)
 
-LDADD = \
+AM_FCFLAGS = $(FCPPDEF)VERBOSE \
+        $(FCPPINC)$(top_srcdir)/tests/common \
+        $(FCMODINC)$(top_builddir)/tests/common \
+        $(FCPPINC)$(top_builddir)/tests/common \
+        $(FCMODINC)$(top_builddir)/src/core \
+        $(FCPPINC)$(top_builddir)/src/core \
+        $(MPI_FCFLAGS) \
+        $(YAXT_FCFLAGS)
+
+LDADD_COMMON = \
         $(top_builddir)/tests/common/libtest.a \
         $(top_builddir)/src/core/libyac_core.a \
         $(LAPACK_CLIBS) \
-        $(NETCDF_CLIBS) \
-        $(YAXT_CLIBS) \
-        $(MPI_CLIBS)
+        $(NETCDF_CLIBS)
+
+LDADD = $(LDADD_COMMON) $(YAXT_CLIBS) $(MPI_CLIBS)
+FCLDADD = $(LDADD_COMMON)
+if TEST_YAXT_FC
+FCLDADD += $(YAXT_FCLIBS)
+else
+FCLDADD += $(YAXT_CLIBS)
+endif
+FCLDADD += $(MPI_FCLIBS)
 
 test_dist_grid_pair_parallel_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
 
@@ -162,6 +179,10 @@ test_interp_grid_parallel_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDA
 test_interp_method_parallel_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
 
 test_interp_weights_parallel_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
+
+test_interpolation_parallel1_x_LDADD = $(FCLDADD)
+test_interpolation_parallel1_x_SOURCES = test_interpolation_parallel1.F90
+test_interpolation_parallel1.$(OBJEXT): $(utest_FCDEPS)
 
 test_latcxlatc_x_SOURCES = test_latcxlatc.c test_cxc.c test_cxc.h
 
