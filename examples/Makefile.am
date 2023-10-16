@@ -49,8 +49,7 @@ AM_FCFLAGS = \
         $(MPI_FCFLAGS)
 
 LDADD_COMMON = \
-        $(top_builddir)/src/mci/libyac_mci.a \
-        $(top_builddir)/src/core/libyac_core.a \
+        $(top_builddir)/src/libyac.a \
         $(LAPACK_CLIBS) \
         $(MTIME_CLIBS) \
         $(FYAML_CLIBS) \
