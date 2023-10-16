@@ -77,9 +77,8 @@ stages:
     - pip install mpi4py
 
 .install_gcovr: &install_gcovr
-# 'jinja2<3.1' is required to avoid bug, which was fixed in gcovr 5.1
-# gcovr 5.0 is required because newer version had other issues
-  - pip install 'jinja2<3.1' gcovr==5.0
+# These versions of jinja2 and gcovr seem to work
+  - pip install 'jinja2<3.1' gcovr==5.2
 
 .build_external: &build_external
     - cd $EXTERNALS_BUILD_DIR
@@ -416,8 +415,10 @@ gen_cov_rep_html:
       --print-summary
       -o coverage/index.html
       --root .
-      -f src
       -f contrib
+      -f python
+      -f src
+      -f tools
   coverage: /^\s*lines:\s*\d+.\d+\%/
   artifacts:
     paths:
