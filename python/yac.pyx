@@ -1074,6 +1074,7 @@ class Field:
                                 collection_size, timestep.encode(), TimeUnit(timeunit).value, &field_id)
         return Field(field_id, size)
 
+    @cython.boundscheck(False)
     def get(self, buf = None):
         """
         @see yac_cget_
@@ -1094,6 +1095,7 @@ class Field:
             raise RuntimeError("yac_cget returned error number " + str(ierror))
         return buf, Action(info)
 
+    @cython.boundscheck(False)
     def put(self, buf, frac_mask = None):
         """
         @see yac_cput_
