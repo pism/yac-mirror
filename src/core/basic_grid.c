@@ -134,7 +134,7 @@ yac_const_coordinate_pointer yac_basic_grid_get_field_coordinates(
   // of the grid cells, return coordinates of them
   return
     ((coords != NULL) || (field.location != YAC_LOC_CORNER))?
-      coords:grid->data.vertex_coordinates;
+       coords:((yac_const_coordinate_pointer)(grid->data.vertex_coordinates));
 }
 
 int const * yac_basic_grid_get_core_mask(

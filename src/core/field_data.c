@@ -145,7 +145,8 @@ yac_const_coordinate_pointer yac_field_data_get_coordinates_data(
     coordinates_idx < field_data->coordinates_count,
     "ERROR(yac_field_data_get_coordinates_data): invalid coordinates index");
 
-  return field_data->coordinates[coordinates_idx];
+  return
+    (yac_const_coordinate_pointer)(field_data->coordinates[coordinates_idx]);
 }
 
 void yac_field_data_set_coordinates_data(

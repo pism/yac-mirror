@@ -194,7 +194,8 @@ static void random_test(size_t const num_points) {
 
   struct point_sphere_part_search * search =
     yac_point_sphere_part_search_new(
-      num_points, coordinates_xyz_a, global_ids);
+      num_points, (yac_const_coordinate_pointer)coordinates_xyz_a,
+      global_ids);
 
   for (size_t n = 1; n < 16; ++n)
     point_sphere_test_NNN(
@@ -235,7 +236,9 @@ static void single_point_test() {
     double xyz_coordinate[1][3];
     yac_int global_id[1] = {0};
     LLtoXYZ(x_coordinate, y_coordinate, xyz_coordinate[0]);
-    search = yac_point_sphere_part_search_new(1, xyz_coordinate, global_id);
+    search =
+      yac_point_sphere_part_search_new(
+        1, (yac_const_coordinate_pointer)xyz_coordinate, global_id);
   }
 
   double x_coordinates[] = {0.0,90.0,180.0,-90.0, 0.0,  0.0};
@@ -314,7 +317,8 @@ static void empty_branch_test(size_t num_points_a) {
 
   struct point_sphere_part_search * search =
     yac_point_sphere_part_search_new(
-      num_points_a, xyz_coordinates_a, global_ids);
+      num_points_a, (yac_const_coordinate_pointer)xyz_coordinates_a,
+      global_ids);
   free(global_ids);
 
   double x_coordinates_b[] = {-1.0,-1.0, 1.0,1.0};
@@ -394,7 +398,9 @@ static void zero_balance_point() {
        {0,0,1}, {0,0,-1}};
     yac_int global_ids[6] = {0,1,2,3,4,5};
     LLtoXYZ(x_coordinate, y_coordinate, xyz_coordinate[0]);
-    search = yac_point_sphere_part_search_new(6, xyz_coordinate, global_ids);
+    search =
+      yac_point_sphere_part_search_new(
+        6, (yac_const_coordinate_pointer)xyz_coordinate, global_ids);
   }
   yac_delete_point_sphere_part_search(search);
 }
@@ -430,7 +436,8 @@ static void duplicated_point_test() {
     }
     search =
       yac_point_sphere_part_search_new(
-        num_points, xyz_coordinates, global_ids);
+        num_points, (yac_const_coordinate_pointer)xyz_coordinates,
+        global_ids);
   }
 
   double x_coordinates[] = {1.0,1.0,2.0,2.0,2.0,3.0,3.0,2.1,0.1};

@@ -2686,7 +2686,8 @@ static void setup_search_data(struct yac_dist_grid_pair * dist_grid_pair) {
     dist_grid_pair->vertex_sphere_part[i] =
       yac_point_sphere_part_search_new(
         dist_grid_pair->dist_grid[i].count[YAC_LOC_CORNER],
-        dist_grid_pair->dist_grid[i].vertex_coordinates,
+        (yac_const_coordinate_pointer)
+          (dist_grid_pair->dist_grid[i].vertex_coordinates),
         dist_grid_pair->dist_grid[i].ids[YAC_LOC_CORNER]);
 
   // build sphere part for bounding circle of cells
@@ -2942,7 +2943,7 @@ yac_const_coordinate_pointer yac_dist_grid_get_field_coords(
   // of the grid cells, return coordinates of them
   return
     ((coords != NULL) || (field.location != YAC_LOC_CORNER))?
-      coords:dist_grid->vertex_coordinates;
+      coords:((yac_const_coordinate_pointer)(dist_grid->vertex_coordinates));
 }
 
 size_t yac_dist_grid_get_unmasked_local_count(
