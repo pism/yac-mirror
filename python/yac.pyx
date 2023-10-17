@@ -260,18 +260,33 @@ cdef extern from "yac_interface.h":
                              int timeunit,
                              int * field_id )
   void yac_csync_def_instance ( int yac_instance_id )
-  void yac_cdef_couple_instance_( int instance_id,
-                                  const char * src_comp, const char * src_grid,
-                                  const char * src_field, const char * tgt_comp,
-                                  const char * tgt_grid, const char * tgt_field,
-                                  const char * coupling_timestep, int timeunit,
-                                  int time_reduction, int interp_stack_config_id,
-                                  int src_lag, int tgt_lag,
-                                  const char * weight_file, int mapping_on_source,
-                                  double scale_factor, double scale_summand,
-                                  int num_src_mask_names,
-                                  const char * const * src_mask_names,
-                                  const char * tgt_mask_name)
+  void yac_cget_ext_couple_config(int * ext_couple_config_id)
+  void yac_cset_ext_couple_config_weight_file(int ext_couple_config_id,
+                                              const char * weight_file)
+  void yac_cset_ext_couple_config_mapping_side(int ext_couple_config_id,
+                                               int mapping_side)
+  void yac_cset_ext_couple_config_scale_factor(int ext_couple_config_id,
+                                               double scale_factor)
+  void yac_cset_ext_couple_config_scale_summand(int ext_couple_config_id,
+                                                double scale_summand)
+  void yac_cset_ext_couple_config_src_mask_names(
+      int ext_couple_config_id, size_t num_src_mask_names,
+      const const char * * src_mask_names)
+  void yac_cset_ext_couple_config_tgt_mask_name(
+      int ext_couple_config_id, const char * tgt_mask_name)
+  void yac_cfree_ext_couple_config(int ext_couple_config_id)
+  void yac_cdef_couple_custom_instance(int yac_instance_id,
+                                       const char * src_comp_name,
+                                       const char * src_grid_name,
+                                       const char * src_field_name,
+                                       const char * tgt_comp_name,
+                                       const char * tgt_grid_name,
+                                       const char * tgt_field_name,
+                                       const char * coupling_timestep,
+                                       int time_unit, int time_reduction,
+                                       int interp_stack_config_id,
+                                       int src_lag, int tgt_lag,
+                                       int ext_couple_config_id)
   void yac_cget_ ( const int field_id,
                    const int collection_size,
                    double *recv_field,
@@ -593,27 +608,42 @@ class YAC:
         else:
             weight_file_bytes = weight_file.encode()
             weight_file_ptr = weight_file_bytes
-        cdef char ** src_mask_names_ptr = NULL
-        cdef char * tgt_mask_name_ptr = NULL
+        cdef const char ** src_mask_names_ptr = NULL
+        cdef const char * tgt_mask_name_ptr = NULL
+        if tgt_mask_name is not None:
+            tgt_mask_enc = tgt_mask_name.encode()
+            tgt_mask_name = tgt_mask_enc
+        cdef int couple_config_id
+        yac_cget_ext_couple_config(&couple_config_id)
+        yac_cset_ext_couple_config_weight_file(couple_config_id,
+                                               weight_file_ptr)
+        yac_cset_ext_couple_config_mapping_side(couple_config_id,
+                                                mapping_on_source)
+        yac_cset_ext_couple_config_scale_factor(couple_config_id,
+                                                scale_factor)
+        yac_cset_ext_couple_config_scale_summand(couple_config_id,
+                                                 scale_summand)
         if src_masks_names is not None:
             if type(src_masks_names) is str:
                 src_masks = [src_masks_names]
             src_masks_enc = [s.encode() for s in src_masks_names]
-            src_mask_names_ptr = <char**>malloc(len(src_masks_enc) * sizeof(char*))
+            src_mask_names_ptr = <const char **>malloc(len(src_masks_enc) * sizeof(char*))
             for i in range(len(src_masks_enc)):
                 src_mask_names_ptr[i] = src_masks_enc[i]
+            yac_cset_ext_couple_config_src_mask_names(couple_config_id,
+                                                      len(src_masks_enc),
+                                                      src_mask_names_ptr)
+            free(src_mask_names_ptr)
         if tgt_mask_name is not None:
-            tgt_mask_enc = tgt_mask_name.encode()
-            tgt_mask_name = tgt_mask_enc
-        yac_cdef_couple_instance_(self.instance_id,
-                                  src_comp.encode(), src_grid.encode(), src_field.encode(),
-                                  tgt_comp.encode(), tgt_grid.encode(), tgt_field.encode(),
-                                  coupling_timestep.encode(), TimeUnit(timeunit).value,
-                                  Reduction(time_reduction).value,
-                                  interp_stack.interp_stack_id, src_lag, tgt_lag,
-                                  weight_file_ptr, mapping_on_source,
-                                  scale_factor, scale_summand,
-                                  0, src_mask_names_ptr, tgt_mask_name_ptr)
+            yac_cset_ext_couple_config_tgt_mask_name(couple_config_id, tgt_mask_name.encode());
+        yac_cdef_couple_custom_instance(self.instance_id,
+                                        src_comp.encode(), src_grid.encode(), src_field.encode(),
+                                        tgt_comp.encode(), tgt_grid.encode(), tgt_field.encode(),
+                                        coupling_timestep.encode(), TimeUnit(timeunit).value,
+                                        Reduction(time_reduction).value,
+                                        interp_stack.interp_stack_id, src_lag, tgt_lag,
+                                        couple_config_id)
+        yac_cfree_ext_couple_config(couple_config_id)
 
     def enddef(self):
         """
