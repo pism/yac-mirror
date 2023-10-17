@@ -364,3 +364,11 @@ void yac_interpolation_delete(struct yac_interpolation * interp) {
   free(interp->interps);
   free(interp);
 }
+
+double yac_interpolation_get_const_frac_mask_no_value_c2f() {
+  return YAC_FRAC_MASK_NO_VALUE;
+}
+
+double yac_interpolation_get_const_frac_mask_undef_c2f() {
+  return YAC_FRAC_MASK_UNDEF;
+}
