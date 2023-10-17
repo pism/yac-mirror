@@ -240,9 +240,9 @@ static struct yac_basic_grid_data generate_local_grid_data(
 }
 
 struct yac_basic_grid_data yac_generate_basic_grid_data_reg2d(
-  double * global_coords_x, double * global_coords_y,
-  size_t num_global_cells_[2], size_t local_start[2], size_t local_count[2],
-  int with_halo) {
+  double const * global_coords_x, double const * global_coords_y,
+  size_t const num_global_cells_[2], size_t const local_start[2],
+  size_t const local_count[2], int with_halo) {
 
   size_t num_global_cells = num_global_cells_[0] * num_global_cells_[1];
   size_t num_global_vertices =
@@ -330,4 +330,17 @@ struct yac_basic_grid_data yac_generate_basic_grid_data_reg2d(
   free(cell_data);
 
   return grid_data;
+}
+
+struct yac_basic_grid * yac_generate_basic_grid_reg2d(
+  char const * name, double const * coordinates_x,
+  double const * coordinates_y, size_t const num_cells[2],
+  size_t const local_start[2], size_t const local_count[2], int with_halo) {
+
+  return
+    yac_basic_grid_new(
+      name,
+      yac_generate_basic_grid_data_reg2d(
+        coordinates_x, coordinates_y, num_cells,
+        local_start, local_count, with_halo));
 }
