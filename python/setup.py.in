@@ -106,7 +106,7 @@ yac_extension = Extension(
     sources=["yac.pyx"],
     extra_link_args=extra_link_args,
     include_dirs=[numpy.get_include()],
-    define_macros=[('NPY_NO_DEPRECATED_API', 'NPY_1_7_API_VERSION')],
+    define_macros=[('NPY_NO_DEPRECATED_API', 'NPY_1_7_API_VERSION'), ('YAC_CYTHON', None)],
     depends=depends,
     runtime_library_dirs=rpaths,
 )

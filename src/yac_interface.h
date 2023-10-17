@@ -2072,12 +2072,22 @@ int yac_cget_field_role_instance ( int yac_instance_id, const char* comp_name,
 #  define  __attribute__(x)  /*NOTHING*/
 #endif
 
+// prevent warning if compile with cython
+#ifdef YAC_CYTHON
+#  define  __attribute__(x)  /*NOTHING*/
+#endif
+
 /**
  * functions used as error handler must conform to this interface
  */
 typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
                                const char *source, int line)
   __attribute__((noreturn));
+
+
+#ifdef YAC_CYTHON
+#  undef  __attribute__
+#endif
 
 /**
  * redirect stderr and stdout into files with names depending on the process ID
