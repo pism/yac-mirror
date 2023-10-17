@@ -3815,6 +3815,24 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
   return interp;
 }
 
+struct yac_interpolation * yac_interp_weights_get_interpolation_f2c(
+  struct yac_interp_weights * weights, int reorder,
+  size_t collection_size, double frac_mask_fallback_value,
+  double scaling_factor, double scaling_summand) {
+
+  YAC_ASSERT(
+    (reorder == YAC_MAPPING_ON_SRC) ||
+    (reorder == YAC_MAPPING_ON_TGT),
+    "ERROR(yac_interp_weights_get_interpolation_f2c): "
+    "reorder type must be of YAC_MAPPING_ON_SRC/YAC_MAPPING_ON_TGT");
+
+  return
+    yac_interp_weights_get_interpolation(
+      weights, (enum yac_interp_weights_reorder_type)reorder,
+      collection_size, frac_mask_fallback_value,
+      scaling_factor, scaling_summand);
+}
+
 static void free_remote_points(struct remote_points * points) {
 
   free(points->data);
