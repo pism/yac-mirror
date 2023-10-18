@@ -87,7 +87,7 @@ int main(void) {
 
 // #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
-   yac_write_basic_grid_to_file(&scrip_grid, gridname);
+   yac_write_basic_grid_data_to_file(&scrip_grid, gridname);
 #endif // WRITE_VTK_GRID_FILE
 
   yac_basic_grid_data_free(scrip_grid);

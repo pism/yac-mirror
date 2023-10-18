@@ -63,7 +63,7 @@ int main(void) {
 
 #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
-    yac_write_basic_grid_to_file(&cube_grid, "cubed_sphere");
+    yac_write_basic_grid_data_to_file(&cube_grid, "cubed_sphere");
 #endif // WRITE_VTK_GRID_FILE
 
     yac_basic_grid_data_free(cube_grid);

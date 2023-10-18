@@ -70,7 +70,7 @@ int main(void) {
 
 #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
-   yac_write_basic_grid_to_file(&fesom_grid, "fesom");
+   yac_write_basic_grid_data_to_file(&fesom_grid, "fesom");
 #endif // WRITE_VTK_GRID_FILE
 
    yac_basic_grid_data_free(fesom_grid);

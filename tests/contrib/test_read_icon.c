@@ -76,7 +76,7 @@ int main(int argc, char** argv) {
 
 #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
-   yac_write_basic_grid_to_file(&icon_grid, "icon");
+   yac_write_basic_grid_data_to_file(&icon_grid, "icon");
 #endif // WRITE_VTK_GRID_FILE
 
    yac_basic_grid_data_free(icon_grid);

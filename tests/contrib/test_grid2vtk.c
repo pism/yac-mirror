@@ -62,12 +62,12 @@ int main(void) {
       yac_generate_basic_grid_data_reg_2d_deg(
         nbr_vertices, cyclic, lon_vertices, lat_vertices);
 
-    yac_write_basic_grid_to_file(&reg2d_grid, "test_grid2vtk_1");
+    yac_write_basic_grid_data_to_file(&reg2d_grid, "test_grid2vtk_1");
 
     yac_basic_grid_data_free(reg2d_grid);
 
     if (!yac_file_exists("test_grid2vtk_1.vtk")) {
-      PUT_ERR("ERROR in yac_write_basic_grid_to_file");
+      PUT_ERR("ERROR in yac_write_basic_grid_data_to_file");
     } else {
       unlink("test_grid2vtk_1.vtk");
     }
@@ -85,10 +85,10 @@ int main(void) {
       yac_generate_basic_grid_data_reg_2d_deg(
         nbr_vertices, cyclic, lon_vertices, lat_vertices);
 
-    yac_write_basic_grid_to_file(&reg2d_grid, "test_grid2vtk_2");
+    yac_write_basic_grid_data_to_file(&reg2d_grid, "test_grid2vtk_2");
 
     if (!yac_file_exists("test_grid2vtk_2.vtk")) {
-      PUT_ERR("ERROR in yac_write_basic_grid_to_file");
+      PUT_ERR("ERROR in yac_write_basic_grid_data_to_file");
     } else {
       unlink("test_grid2vtk_2.vtk");
     }
@@ -99,10 +99,10 @@ int main(void) {
     for (size_t i = 0; i < reg2d_grid.num_cells; ++i)
       reg2d_grid.core_cell_mask[i] = (i & 1) == 1;
 
-    yac_write_basic_grid_to_file(&reg2d_grid, "test_grid2vtk_3");
+    yac_write_basic_grid_data_to_file(&reg2d_grid, "test_grid2vtk_3");
 
     if (!yac_file_exists("test_grid2vtk_3.vtk")) {
-      PUT_ERR("ERROR in yac_write_basic_grid_to_file");
+      PUT_ERR("ERROR in yac_write_basic_grid_data_to_file");
     } else {
       unlink("test_grid2vtk_3.vtk");
     }

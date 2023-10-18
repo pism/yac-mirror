@@ -53,18 +53,19 @@
 
 /** \example test_grid2vtk.c
  * This contains some examples on how to use the
- * \ref yac_write_basic_grid_to_file and
+ * \ref yac_write_basic_grid_data_to_file and
  * \ref yac_write_grid_cells_to_file routine.
  */
 
 
 /**
- * writes a \ref yac_basic_grid_data "basic grid" to file
+ * writes a \ref yac_basic_grid_data "basic grid data" to file
  * @param[in] grid basic grid data
  * @param[in] name file name (".vtk" will be added to this)
  * @remark as a reference, the equator will be included in the file
  */
-void yac_write_basic_grid_to_file(struct yac_basic_grid_data * grid, char * name);
+void yac_write_basic_grid_data_to_file(
+  struct yac_basic_grid_data * grid, char const * name);
 
 /**
  * writes a list of cells into a vtk file, which can be visualised by paraview

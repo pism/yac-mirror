@@ -74,7 +74,7 @@ int main(int argc, char** argv) {
 
 #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
-  yac_write_basic_grid_to_file(&mpiom_grid, "mpiom");
+  yac_write_basic_grid_data_to_file(&mpiom_grid, "mpiom");
 #endif // WRITE_VTK_GRID_FILE
 
   yac_basic_grid_data_free(mpiom_grid);
