@@ -381,7 +381,7 @@ int main(int argc, char** argv) {
           grid_filenames[i]);
 
     struct yac_basic_grid_data grid_data =
-      yac_read_icon_grid_information_parallel2(
+      yac_read_icon_basic_grid_data_parallel(
         filenames[is_src], local_grid_comm);
     struct yac_basic_grid * grids[2] =
       {yac_basic_grid_new(filenames[is_src], grid_data),
@@ -521,7 +521,7 @@ int main(int argc, char** argv) {
           grid_filenames[i]);
 
     struct yac_basic_grid_data grid_data =
-      yac_read_icon_grid_information_parallel2(
+      yac_read_icon_basic_grid_data_parallel(
         filenames[is_src], local_grid_comm);
     struct yac_basic_grid * grids[2] =
       {yac_basic_grid_new(filenames[is_src], grid_data),
@@ -709,7 +709,7 @@ int main(int argc, char** argv) {
           grid_filenames[i]);
 
     struct yac_basic_grid_data grid_data =
-      yac_read_icon_grid_information_parallel2(
+      yac_read_icon_basic_grid_data_parallel(
         filenames[is_src], local_grid_comm);
     struct yac_basic_grid * grids[2] =
       {yac_basic_grid_new(filenames[is_src], grid_data),

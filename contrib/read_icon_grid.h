@@ -85,8 +85,6 @@ void yac_read_icon_grid_information(const char * filename, int * num_vertices,
                                     double ** y_vertices, double ** x_cells,
                                     double ** y_cells, int ** cell_mask);
 
-
-
 /**
  * reads in an icon grid netcdf file and return the grid information in
  * a format that is supported by the YAC user interface.
@@ -152,7 +150,7 @@ void yac_read_icon_grid_information_parallel(
   double ** x_vertices, double ** y_vertices, double ** x_cells,
   double ** y_cells, int ** cell_mask);
 
-struct yac_basic_grid_data yac_read_icon_grid_information_parallel2(
+struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
   const char * filename, MPI_Comm comm);
 
 /**

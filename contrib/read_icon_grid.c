@@ -900,7 +900,7 @@ static size_t * generate_offsets(size_t N, int * counts) {
   return offsets;
 }
 
-struct yac_basic_grid_data yac_read_icon_grid_information_parallel2(
+struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
   const char * filename, MPI_Comm comm) {
 
   int comm_rank, comm_size;
@@ -1393,7 +1393,7 @@ struct yac_basic_grid_data yac_read_icon_grid_information_parallel2(
       while ((j < nvertices) && (core_vertices[j] < curr_vertex)) ++j;
       YAC_ASSERT(
         (j < nvertices) && (core_vertices[j] == curr_vertex),
-        "ERROR(yac_read_icon_grid_information_parallel2): vertex id missmatch")
+        "ERROR(yac_read_icon_basic_grid_data_parallel): vertex id missmatch")
       edge_to_vertex[permutation[i]] = j;
     }
 
