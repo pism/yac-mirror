@@ -270,7 +270,7 @@ void yac_read_scrip_grid_information(
   *cell_core_mask = cell_mask;
 }
 
-struct yac_basic_grid_data yac_read_scrip_grid(
+struct yac_basic_grid_data yac_read_scrip_basic_grid_data(
   char const * grid_filename, char const * mask_filename,
   char const * grid_name, int valid_mask_value) {
 

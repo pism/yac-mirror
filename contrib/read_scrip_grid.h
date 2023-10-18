@@ -36,7 +36,7 @@
 #include "basic_grid.h"
 
 /** \example test_read_scrip.c
- * This contains examples for yac_read_scrip_grid.
+ * This contains examples for yac_read_scrip_basic_grid_data.
  */
 
 /**
@@ -45,9 +45,9 @@
  * @param[in] mask_filename    name of the SCRIP mask netcdf file
  * @param[in] grid_name        name of the grid in the file
  * @param[in] valid_mask_value value that marks cells as valid
- * @returns %basic_grid_data structure that contains the grid
+ * @returns %yac_basic_grid_data structure that contains the grid
  */
-struct yac_basic_grid_data yac_read_scrip_grid(
+struct yac_basic_grid_data yac_read_scrip_basic_grid_data(
   char const * grid_filename, char const * mask_filename,
   char const * grid_name, int valid_mask_value);
 
