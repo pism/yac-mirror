@@ -46,12 +46,23 @@
  */
 
 /**
- * reads in an icon grid netcdf file and generates a struct %grid from it
+ * reads in an icon grid netcdf file and generates a struct
+ * %yac_basic_grid_data from it
  * @param[in] filename name of the icon grid netcdf file
- * @returns %grid structure that contains the icon grid
+ * @returns %basic_grid_data structure that contains the icon grid
  */
 struct yac_basic_grid_data yac_read_icon_basic_grid_data(
   char const * filename);
+
+/**
+ * reads in an icon grid netcdf file and generates a struct
+ * %basic_grid from it
+ * @param[in] filename name of the icon grid netcdf file
+ * @param[in] gridname name of the grid
+ * @returns %yac_basic_grid structure that contains the icon grid
+ */
+struct yac_basic_grid * yac_read_icon_basic_grid(
+  char const * filename, char const * gridname);
 
 /**
  * reads in an icon grid netcdf file and return the grid information in

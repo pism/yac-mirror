@@ -1484,6 +1484,14 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data (
   return grid;
 }
 
+struct yac_basic_grid * yac_read_icon_basic_grid(
+  char const * filename, char const * gridname) {
+
+  return
+    yac_basic_grid_new(
+      gridname, yac_read_icon_basic_grid_data(filename));
+}
+
 /* ---------------------------------------------------------------- */
 
 static int * get_icon_cell_mask ( int ncid, size_t nbr_cells ) {
