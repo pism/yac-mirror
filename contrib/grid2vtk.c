@@ -324,3 +324,9 @@ void yac_write_grid_cells_to_file(
   free(points);
 }
 
+void yac_write_basic_grid_to_file(
+  struct yac_basic_grid * grid, char const * name) {
+
+  yac_write_basic_grid_data_to_file(
+    yac_basic_grid_get_data(grid), name);
+}

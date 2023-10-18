@@ -68,6 +68,15 @@ void yac_write_basic_grid_data_to_file(
   struct yac_basic_grid_data * grid, char const * name);
 
 /**
+ * writes a \ref yac_basic_grid "basic grid" to file
+ * @param[in] grid basic grid
+ * @param[in] name file name (".vtk" will be added to this)
+ * @remark as a reference, the equator will be included in the file
+ */
+void yac_write_basic_grid_to_file(
+  struct yac_basic_grid * grid, char const * name);
+
+/**
  * writes a list of cells into a vtk file, which can be visualised by paraview
  * @param[in] cells               list of cells
  * @param[in] num_cells           number of entries in cells
