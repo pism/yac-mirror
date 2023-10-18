@@ -816,6 +816,7 @@ AC_CONFIG_FILES([
         tests/contrib/test_read_icon_parallel.sh
         tests/contrib/test_read_mpiom.sh
         tests/contrib/test_read_scrip.sh
+        tests/contrib/test_read_scrip_parallel.sh
         tests/contrib/test_read_woa_data.sh
         tests/tools/test_weights2vtk.sh
 ],

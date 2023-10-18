@@ -477,6 +477,32 @@ module mo_yac_utils
       type(c_ptr) :: yac_read_scrip_basic_grid_c ! struct yac_basic_grid *
     end function yac_read_scrip_basic_grid_c
 
+    function yac_read_scrip_basic_grid_parallel_c( &
+      grid_filename, mask_filename, comm, grid_name, valid_mask_value, name, &
+      use_ll_edges, cell_coord_idx, duplicated_cell_idx, &
+      orig_cell_global_id, nbr_duplicated_cells) &
+      bind ( c, name='yac_read_scrip_basic_grid_parallel_f2c' )
+
+      use, intrinsic :: iso_c_binding
+      import :: YAC_MPI_FINT_KIND
+
+      character(kind=c_char)                 :: grid_filename(*)
+      character(kind=c_char)                 :: mask_filename(*)
+      integer(kind=YAC_MPI_FINT_KIND), value :: comm
+      character(kind=c_char)                 :: grid_name(*)
+      integer(kind=c_int), value             :: valid_mask_value
+      character(kind=c_char)                 :: name(*)
+      integer(kind=c_int), value             :: use_ll_edges
+
+      integer(kind=c_size_t)                 :: cell_coord_idx
+      type(c_ptr)                            :: duplicated_cell_idx ! size_t **
+      type(c_ptr)                            :: orig_cell_global_id ! yac_int **
+      integer(kind=c_size_t)                 :: nbr_duplicated_cells
+
+      ! struct yac_basic_grid *
+      type(c_ptr) :: yac_read_scrip_basic_grid_parallel_c
+    end function yac_read_scrip_basic_grid_parallel_c
+
     subroutine yac_read_scrip_grid_information_c( &
       grid_filename, mask_filename, grid_name, valid_mask_value, &
       num_vertices, num_cells, num_vertices_per_cell, cell_to_vertex, &
