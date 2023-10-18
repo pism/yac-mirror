@@ -67,5 +67,8 @@ void yac_generate_part_cube_grid_information(
 
 struct yac_basic_grid_data yac_generate_cubed_sphere_grid(unsigned n);
 
+struct yac_basic_grid * yac_generate_cubed_sphere_basic_grid(
+  char const * name, size_t n);
+
 #endif // GENERATE_CUBED_SPHERE_H
 

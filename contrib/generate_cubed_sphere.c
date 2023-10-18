@@ -527,6 +527,15 @@ struct yac_basic_grid_data yac_generate_cubed_sphere_grid(unsigned n) {
   return grid_data;
 }
 
+struct yac_basic_grid * yac_generate_cubed_sphere_basic_grid(
+  char const * name, size_t n) {
+
+  return
+    yac_basic_grid_new(
+      name,
+      yac_generate_cubed_sphere_grid((unsigned)n));
+}
+
 static void decompose_domain_simple(unsigned n, int size, int * cell_owner) {
 
   unsigned nbr_cells = n * n * 6;
