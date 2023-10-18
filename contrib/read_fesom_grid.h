@@ -36,15 +36,17 @@
 #include "basic_grid.h"
 
 /** \example test_read_fesom.c
- * This contains examples for yac_read_fesom_grid.
+ * This contains examples for yac_read_fesom_basic_grid_data.
  */
 
 /**
- * reads in an fesom grid netcdf file and generates a struct %grid from it
+ * reads in an fesom grid netcdf file and generates a struct
+ * %yac_basic_grid_data from it
  * @param[in] filename name of the fesom grid netcdf file
- * @returns %grid structure that contains the fesom grid
+ * @returns %yac_basic_grid_data structure that contains the fesom grid
  */
-struct yac_basic_grid_data yac_read_fesom_grid(char * filename);
+struct yac_basic_grid_data yac_read_fesom_basic_grid_data(
+  char const * filename);
 
 /**
  * reads in an fesom grid netcdf file and return the grid information in

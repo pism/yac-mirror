@@ -72,7 +72,8 @@ int const * yac_basic_grid_get_field_mask(
 int const * yac_basic_grid_get_core_mask(
   struct yac_basic_grid * grid, enum yac_location location);
 char const * yac_basic_grid_get_name(struct yac_basic_grid * grid);
-struct yac_basic_grid_data * yac_basic_grid_get_data(struct yac_basic_grid * grid);
+struct yac_basic_grid_data * yac_basic_grid_get_data(
+  struct yac_basic_grid * grid);
 struct yac_field_data * yac_basic_grid_get_field_data(
   struct yac_basic_grid * grid, enum yac_location location);
 size_t yac_basic_grid_get_data_size(

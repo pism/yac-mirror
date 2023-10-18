@@ -142,7 +142,8 @@ void yac_read_fesom_grid_information(const char * filename, int * nbr_vertices,
    HANDLE_ERROR(nc_close(ncid));
 }
 
-struct yac_basic_grid_data yac_read_fesom_grid(char * filename) {
+struct yac_basic_grid_data yac_read_fesom_basic_grid_data(
+  char const * filename) {
 
   int nbr_vertices;
   int nbr_cells;
