@@ -183,4 +183,3 @@ void yac_delete_icon_grid_data( int ** cell_mask,
                                 double ** y_cells,
                                 double ** x_vertices,
                                 double ** y_vertices);
-

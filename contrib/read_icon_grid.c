@@ -884,6 +884,20 @@ void yac_read_icon_grid_information_parallel(
   *cell_msk = cell_mask;
 }
 
+void yac_read_icon_grid_information_parallel_f2c(
+  const char * filename, MPI_Fint comm, int * nbr_vertices, int * nbr_cells,
+  int ** num_vertices_per_cell, int ** cell_to_vertex, int ** global_cell_ids,
+  int ** cell_owner, int ** global_vertex_ids, int ** vertex_owner,
+  double ** x_vertices, double ** y_vertices,
+  double ** x_cells, double ** y_cells, int ** cell_msk) {
+
+  yac_read_icon_grid_information_parallel(
+    filename, MPI_Comm_f2c(comm), nbr_vertices, nbr_cells,
+    num_vertices_per_cell, cell_to_vertex, global_cell_ids,
+    cell_owner, global_vertex_ids, vertex_owner,
+    x_vertices, y_vertices, x_cells, y_cells, cell_msk);
+}
+
 static int * generate_simple_core_mask(size_t N) {
   int * mask = xmalloc(N * sizeof(*mask));
   for (size_t i = 0; i < N; ++i) mask[i] = 1;
