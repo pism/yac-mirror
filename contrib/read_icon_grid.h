@@ -153,6 +153,9 @@ void yac_read_icon_grid_information_parallel(
 struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
   const char * filename, MPI_Comm comm);
 
+struct yac_basic_grid * yac_read_icon_basic_grid_parallel(
+  char const * filename, char const * gridname, MPI_Comm comm);
+
 /**
  * destroys remaining icon grid data
  *
