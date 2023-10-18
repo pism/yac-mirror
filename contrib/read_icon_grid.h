@@ -38,11 +38,11 @@
 #include <mpi.h>
 
 /** \example test_read_icon.c
- * This contains examples for yac_read_icon_grid.
+ * This contains examples for yac_read_icon_basic_grid_data.
  */
 
 /** \example test_read_icon_parallel.c
- * This contains examples for parallel use of yac_read_icon_grid.
+ * This contains examples for parallel use of yac_read_icon_basic_grid_data.
  */
 
 /**
@@ -50,7 +50,8 @@
  * @param[in] filename name of the icon grid netcdf file
  * @returns %grid structure that contains the icon grid
  */
-struct yac_basic_grid_data yac_read_icon_grid(char * filename);
+struct yac_basic_grid_data yac_read_icon_basic_grid_data(
+  char const * filename);
 
 /**
  * reads in an icon grid netcdf file and return the grid information in

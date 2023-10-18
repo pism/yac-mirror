@@ -816,7 +816,9 @@ static struct yac_basic_grid_data create_grid(struct grid_config grid_config) {
       YAC_ASSERT_F(
         yac_file_exists(grid_config.config.unstruct.filename),
         "File %s does not exist.", grid_config.config.unstruct.filename);
-      return yac_read_icon_grid((char*)(grid_config.config.unstruct.filename));
+      return
+        yac_read_icon_basic_grid_data(
+          (char*)(grid_config.config.unstruct.filename));
     case GAUSS:
       return
         generate_gauss_grid(

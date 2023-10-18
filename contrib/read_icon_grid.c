@@ -1448,7 +1448,8 @@ struct yac_basic_grid_data yac_read_icon_grid_information_parallel2(
   return grid_data;
 }
 
-struct yac_basic_grid_data yac_read_icon_grid (char * filename) {
+struct yac_basic_grid_data yac_read_icon_basic_grid_data (
+  char const * filename) {
 
   int nbr_vertices;
   int nbr_cells;

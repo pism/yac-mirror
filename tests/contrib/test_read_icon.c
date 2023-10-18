@@ -67,7 +67,7 @@ int main(int argc, char** argv) {
       return EXIT_SKIP_TEST;
 
    struct yac_basic_grid_data icon_grid =
-      yac_read_icon_grid(grid_filename);
+      yac_read_icon_basic_grid_data(grid_filename);
 
    free(grid_filename);
 
