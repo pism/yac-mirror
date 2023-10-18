@@ -175,6 +175,15 @@ struct yac_basic_grid_data yac_read_fesom_basic_grid_data(
   return grid_data;
 }
 
+struct yac_basic_grid * yac_read_fesom_basic_grid(
+  char const * filename, char const * gridname) {
+
+  return
+    yac_basic_grid_new(
+      gridname,
+      yac_read_fesom_basic_grid_data(filename));
+}
+
 /* ---------------------------------------------------------------- */
 
 static void get_fesom_vertices ( int ncid,

@@ -49,6 +49,16 @@ struct yac_basic_grid_data yac_read_fesom_basic_grid_data(
   char const * filename);
 
 /**
+ * reads in an fesom grid netcdf file and generates a struct
+ * %yac_basic_grid from it
+ * @param[in] filename name of the fesom grid netcdf file
+ * @param[in] gridname name of the grid
+ * @returns %yac_basic_grid structure that contains the fesom grid
+ */
+struct yac_basic_grid * yac_read_fesom_basic_grid(
+  char const * filename, char const * gridname);
+
+/**
  * reads in an fesom grid netcdf file and return the grid information in
  * a format that is supported by the YAC user interface.
  * @param[in]  filename              name of the fesom grid netcdf file
