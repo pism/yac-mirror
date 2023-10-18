@@ -1457,6 +1457,14 @@ struct yac_basic_grid * yac_read_icon_basic_grid_parallel(
       yac_read_icon_basic_grid_data_parallel(filename, comm));
 }
 
+struct yac_basic_grid * yac_read_icon_basic_grid_parallel_f2c(
+  char const * filename, char const * gridname, MPI_Fint comm) {
+
+  return
+    yac_read_icon_basic_grid_parallel(
+      filename, gridname, MPI_Comm_f2c(comm));
+}
+
 struct yac_basic_grid_data yac_read_icon_basic_grid_data (
   char const * filename) {
 
