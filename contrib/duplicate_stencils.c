@@ -330,3 +330,13 @@ void yac_duplicate_stencils(
   free(int_buffer);
   free(duplicated_global_ids);
 }
+
+void yac_duplicate_stencils_f2c(
+  struct yac_interp_weights * weights, struct yac_basic_grid * tgt_grid,
+  yac_int * tgt_orig_global_id, size_t * tgt_duplicated_idx,
+  size_t nbr_duplicated, int location) {
+
+  yac_duplicate_stencils(
+    weights, tgt_grid, tgt_orig_global_id, tgt_duplicated_idx,
+    nbr_duplicated, yac_get_location(location));
+}
