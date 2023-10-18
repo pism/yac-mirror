@@ -314,7 +314,8 @@ void yac_read_part_mpiom_grid_information(
 }
 
 
-struct yac_basic_grid_data yac_read_mpiom_grid(char * filename) {
+struct yac_basic_grid_data yac_read_mpiom_basic_grid_data(
+  char const * filename) {
 
   int nbr_vertices;
   int nbr_cells;

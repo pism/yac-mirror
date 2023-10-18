@@ -36,15 +36,17 @@
 #include "basic_grid.h"
 
 /** \example test_read_mpiom.c
- * This contains examples for yac_read_mpiom_grid.
+ * This contains examples for yac_read_mpiom_basic_grid_data.
  */
 
 /**
- * reads in an mpiom grid netcdf file and generates a struct %grid from it
+ * reads in an mpiom grid netcdf file and generates a struct
+ * %yac_basic_grid_data from it
  * @param[in] filename name of the mpiom grid netcdf file
- * @returns %grid structure that contains the mpiom grid
+ * @returns %yac_basic_grid_data structure that contains the mpiom grid
  */
-struct yac_basic_grid_data yac_read_mpiom_grid(char * filename);
+struct yac_basic_grid_data yac_read_mpiom_basic_grid_data(
+  char const * filename);
 
 /**
  * reads in an mpiom grid netcdf file and return the grid information in

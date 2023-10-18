@@ -65,7 +65,7 @@ int main(int argc, char** argv) {
   if (!yac_file_exists(grid_filename)) return EXIT_SKIP_TEST;
 
   struct yac_basic_grid_data mpiom_grid =
-    yac_read_mpiom_grid(grid_filename);
+    yac_read_mpiom_basic_grid_data(grid_filename);
 
   free(grid_filename);
 
