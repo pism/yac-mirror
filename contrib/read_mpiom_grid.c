@@ -349,6 +349,14 @@ struct yac_basic_grid_data yac_read_mpiom_basic_grid_data(
   return grid;
 }
 
+struct yac_basic_grid * yac_read_mpiom_basic_grid(
+  char const * filename, char const * gridname) {
+
+  return
+    yac_basic_grid_new(
+      gridname, yac_read_mpiom_basic_grid_data(filename));
+}
+
 /* ---------------------------------------------------------------- */
 
 static void get_mpiom_vertices(
