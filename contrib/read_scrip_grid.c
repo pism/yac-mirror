@@ -309,6 +309,17 @@ struct yac_basic_grid_data yac_read_scrip_basic_grid_data(
   return grid_data;
 }
 
+struct yac_basic_grid * yac_read_scrip_basic_grid(
+  char const * grid_filename, char const * mask_filename,
+  char const * grid_name, int valid_mask_value, char const * name) {
+
+  return
+    yac_basic_grid_new(
+      name,
+      yac_read_scrip_basic_grid_data(
+        grid_filename, mask_filename, grid_name, valid_mask_value));
+}
+
 /* ---------------------------------------------------------------- */
 
 struct point_with_index {
