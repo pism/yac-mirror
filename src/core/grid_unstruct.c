@@ -213,7 +213,7 @@ struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_deg(
       x_vertices, y_vertices, cell_to_vertex_, LLtoXYZ_deg);
 }
 
-struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_ll_(
+static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_ll_(
   size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell_,
   double *x_vertices, double *y_vertices, int *cell_to_vertex_,
   void (*LLtoXYZ_ptr)(double, double, double[])) {
