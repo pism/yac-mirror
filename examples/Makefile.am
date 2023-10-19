@@ -1,4 +1,5 @@
 noinst_PROGRAMS =              \
+        access_core/access_core.x \
         OASIS3_MCT_example/OASIS3_MCT_example.x   \
         toy_dummy/dummy_atmosphere.x     \
         toy_dummy/dummy_atmosphere_c.x   \
@@ -46,6 +47,8 @@ AM_FCFLAGS = \
         $(FCPPINC)$(top_builddir)/src/mci \
         $(FCMODINC)$(top_builddir)/src/core \
         $(FCPPINC)$(top_builddir)/src/core \
+        $(FCMODINC)$(top_builddir)/contrib \
+        $(FCPPINC)$(top_builddir)/contrib \
         $(MPI_FCFLAGS)
 
 LDADD_COMMON = \
@@ -61,6 +64,9 @@ FCLDADD = $(LDADD_COMMON) $(MPI_FCLIBS)
 
 AM_DEFAULT_SOURCE_EXT = .c
 EXTRA_DIST = toy_atm_ocn/toy_common.h
+
+access_core_access_core_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(FCLDADD)
+access_core_access_core_x_SOURCES = access_core/access_core.F90
 
 OASIS3_MCT_example_OASIS3_MCT_example_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
 
