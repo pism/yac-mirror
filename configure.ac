@@ -51,6 +51,29 @@ m4_popdef([AC_PROG_CC_C_O])dnl
 ACX_COMPILER_CC_VENDOR
 AC_C_RESTRICT
 
+dnl Tests for static library generation tools:
+AC_ARG_VAR([AR], [archiver command])
+AC_CHECK_TOOL([AR], [ar], [:])
+AS_VAR_IF([AR], [:], [AC_MSG_ERROR([the archiver command not found])])
+AC_ARG_VAR([ARFLAGS], [archiver flags])
+ARFLAGS=${ARFLAGS-cr}
+AC_ARG_VAR([RANLIB], [archive indexer command])
+AC_PROG_RANLIB
+
+AC_ARG_VAR([MPI_LAUNCH], [MPI launcher command])
+
+AC_ARG_ENABLE([lib-only],
+  [AS_HELP_STRING([--enable-lib-only],
+     [omit building examples and utility programs @<:@default=no@:>@])], [],
+  [enable_lib_only=no])
+AM_CONDITIONAL([ENABLE_LIB_ONLY], [test x"$enable_lib_only" = xyes])
+
+AC_ARG_ENABLE([lib-core-only],
+  [AS_HELP_STRING([--enable-lib-core-only],
+     [omit building model coupling interface (libyac_mci), examples, and utility programs @<:@default=no@:>@])], [],
+  [enable_lib_core_only=no])
+AM_CONDITIONAL([ENABLE_LIB_CORE_ONLY], [test x"$enable_lib_core_only" = xyes])
+
 dnl Tests for the Fortran compiler:
 AC_PROG_FC
 AC_LANG_PUSH([Fortran])
@@ -76,64 +99,42 @@ AS_IF([test "`cd $srcdir && pwd`" != "`pwd`"],
   [AC_SUBST([yac_fcisrc], [" ${FCPPINC}\$(srcdir)"])dnl
    AM_SUBST_NOTMAKE([yac_fcisrc])])
 
-AC_CACHE_CHECK([whether $FC can properly detect non-contiguous data],
-  [yac_cv_fc_is_contiguous_works],
-  [AC_RUN_IFELSE([AC_LANG_PROGRAM([], [[
-      type dbl_ptr
-      double precision, pointer :: ptr(:)
-      end type
-      double precision, contiguous, pointer :: mem(:,:)
-      integer :: nproma = 8, nblks = 1000, psize
-      type(dbl_ptr) :: ptrs(3)
-      allocate(mem(nproma,nblks))
-      psize=nproma*nblks
-      ptrs(1)%ptr(1:psize) => mem
-      ptrs(2)%ptr(1:nproma) => mem(:,2)
-      ptrs(3)%ptr(1:nblks) => mem(2,:)
-      call check_cont(ptrs)
-      contains
-      subroutine check_cont(ptrs)
-      type(dbl_ptr), intent(in) :: ptrs(:)
-      if (.not. is_contiguous(ptrs(1)%ptr) .or. &
-      .not. is_contiguous(ptrs(2)%ptr) .or. &
-      is_contiguous(ptrs(3)%ptr)) then
-      stop 1
-      end if
-      end subroutine check_cont]])],
-     [yac_cv_fc_is_contiguous_works=yes],
-     [yac_cv_fc_is_contiguous_works=no],
-     [yac_cv_fc_is_contiguous_works=unknown])])
-AS_IF(
-  [test "x$yac_cv_fc_is_contiguous_works" = xno],
-  [AC_MSG_FAILURE([$FC cannot properly detect non-contiguous data])],
-  [test "x$yac_cv_fc_is_contiguous_works" = xunknown],
-  [AC_MSG_WARN([unable to check whether $FC can properly detect dnl
-non-contiguous data: this might result into a non-working YAC build])])
+AS_VAR_IF([enable_lib_core_only], [no],
+  AC_CACHE_CHECK([whether $FC can properly detect non-contiguous data],
+    [yac_cv_fc_is_contiguous_works],
+    [AC_RUN_IFELSE([AC_LANG_PROGRAM([], [[
+        type dbl_ptr
+        double precision, pointer :: ptr(:)
+        end type
+        double precision, contiguous, pointer :: mem(:,:)
+        integer :: nproma = 8, nblks = 1000, psize
+        type(dbl_ptr) :: ptrs(3)
+        allocate(mem(nproma,nblks))
+        psize=nproma*nblks
+        ptrs(1)%ptr(1:psize) => mem
+        ptrs(2)%ptr(1:nproma) => mem(:,2)
+        ptrs(3)%ptr(1:nblks) => mem(2,:)
+        call check_cont(ptrs)
+        contains
+        subroutine check_cont(ptrs)
+        type(dbl_ptr), intent(in) :: ptrs(:)
+        if (.not. is_contiguous(ptrs(1)%ptr) .or. &
+        .not. is_contiguous(ptrs(2)%ptr) .or. &
+        is_contiguous(ptrs(3)%ptr)) then
+        stop 1
+        end if
+        end subroutine check_cont]])],
+       [yac_cv_fc_is_contiguous_works=yes],
+       [yac_cv_fc_is_contiguous_works=no],
+       [yac_cv_fc_is_contiguous_works=unknown])])
+  AS_IF(
+    [test "x$yac_cv_fc_is_contiguous_works" = xno],
+    [AC_MSG_FAILURE([$FC cannot properly detect non-contiguous data])],
+    [test "x$yac_cv_fc_is_contiguous_works" = xunknown],
+    [AC_MSG_WARN([unable to check whether $FC can properly detect dnl
+  non-contiguous data: this might result into a non-working YAC build])]))
 
 AC_LANG_POP([Fortran])
-
-dnl Tests for static library generation tools:
-AC_ARG_VAR([AR], [archiver command])
-AC_CHECK_TOOL([AR], [ar], [:])
-AS_VAR_IF([AR], [:], [AC_MSG_ERROR([the archiver command not found])])
-AC_ARG_VAR([ARFLAGS], [archiver flags])
-ARFLAGS=${ARFLAGS-cr}
-AC_ARG_VAR([RANLIB], [archive indexer command])
-AC_PROG_RANLIB
-
-AC_ARG_VAR([MPI_LAUNCH], [MPI launcher command])
-
-AC_ARG_ENABLE([lib-only],
-  [AS_HELP_STRING([--enable-lib-only],
-     [omit building examples and utility programs @<:@default=no@:>@])], [],
-  [enable_lib_only=no])
-AM_CONDITIONAL([ENABLE_LIB_ONLY], [test x"$enable_lib_only" = xyes])
-
-AC_ARG_ENABLE([lib-core-only],
-  [AS_HELP_STRING([--enable-lib-core-only],
-     [omit building model coupling interface (libyac_mci), examples, and utility programs @<:@default=no@:>@])], [],
-  [enable_lib_core_only=no])
-AM_CONDITIONAL([ENABLE_LIB_CORE_ONLY], [test x"$enable_lib_core_only" = xyes])
 
 dnl Variables for pkg-config file generation:
 AC_SUBST([YAC_PKGCONF_CLIBS], [''])
