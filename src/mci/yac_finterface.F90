@@ -3376,7 +3376,6 @@ subroutine yac_fput_dble ( field_id,        &
   call yac_fcheck_field_dimensions(           &
     field_id, collection_size, nbr_pointsets, &
     (/(nbr_hor_points,i=1,nbr_pointsets)/) )
-  YAC_FASSERT(is_contiguous(send_field), "ERROR(yac_fput_dble): send_field is not contiguous")
 
   call yac_cput__c ( field_id,         &
                      collection_size,  &
@@ -3449,7 +3448,6 @@ subroutine yac_fput_frac_dble ( field_id,        &
   call yac_fcheck_field_dimensions(           &
     field_id, collection_size, nbr_pointsets, &
     (/(nbr_hor_points,i=1,nbr_pointsets)/) )
-  YAC_FASSERT(is_contiguous(send_field), "ERROR(yac_fput_frac_dble): send_field is not contiguous")
 
   call yac_cput_frac__c ( field_id,         &
                           collection_size,  &
@@ -3655,7 +3653,6 @@ subroutine yac_fput_single_pointset_dble ( field_id,        &
 
   call yac_fcheck_field_dimensions( &
     field_id, collection_size, 1, (/nbr_hor_points/) )
-  YAC_FASSERT(is_contiguous(send_field), "ERROR(yac_fput_single_pointset_dble): send_field is not contiguous")
 
   call yac_cput__c ( field_id,        &
                      collection_size, &
@@ -3720,8 +3717,6 @@ subroutine yac_fput_frac_single_pointset_dble ( field_id,        &
 
   call yac_fcheck_field_dimensions( &
     field_id, collection_size, 1, (/nbr_hor_points/) )
-  YAC_FASSERT(is_contiguous(send_field), "ERROR(yac_fput_frac_single_pointset_dble): send_field is not contiguous")
-  YAC_FASSERT(is_contiguous(send_frac_mask), "ERROR(yac_fput_frac_single_pointset_dble): send_frac_mask is not contiguous")
 
   call yac_cput_frac__c ( field_id,        &
                           collection_size, &
@@ -3861,7 +3856,6 @@ subroutine yac_fget_dble ( field_id,        &
 
   call yac_fcheck_field_dimensions( &
     field_id, collection_size, 1, (/nbr_hor_points/) )
-  YAC_FASSERT(is_contiguous(recv_field), "ERROR(yac_fget_dble): recv_field is not contiguous")
 
   call yac_cget__c ( field_id,        &
                      collection_size, &
@@ -4479,10 +4473,8 @@ subroutine yac_fexchange_dble ( send_field_id,       &
   call yac_fcheck_field_dimensions( &
     send_field_id, collection_size, send_nbr_pointsets, &
     (/(send_nbr_hor_points,i=1,send_nbr_pointsets)/) )
-  YAC_FASSERT(is_contiguous(send_field), "ERROR(yac_fexchange_dble): send_field is not contiguous")
   call yac_fcheck_field_dimensions( &
     recv_field_id, collection_size, 1, (/recv_nbr_hor_points/) )
-  YAC_FASSERT(is_contiguous(recv_field), "ERROR(yac_fexchange_dble): recv_field is not contiguous")
 
   call yac_cexchange__c ( send_field_id,   &
                           recv_field_id,   &
@@ -4583,11 +4575,8 @@ subroutine yac_fexchange_frac_dble ( send_field_id,       &
   call yac_fcheck_field_dimensions( &
     send_field_id, collection_size, send_nbr_pointsets, &
     (/(send_nbr_hor_points,i=1,send_nbr_pointsets)/) )
-  YAC_FASSERT(is_contiguous(send_field), "ERROR(yac_fexchange_frac_dble): send_field is not contiguous")
-  YAC_FASSERT(is_contiguous(send_frac_mask), "ERROR(yac_fexchange_frac_dble): send_frac_mask is not contiguous")
   call yac_fcheck_field_dimensions( &
     recv_field_id, collection_size, 1, (/recv_nbr_hor_points/) )
-  YAC_FASSERT(is_contiguous(recv_field), "ERROR(yac_fexchange_frac_dble): recv_field is not contiguous")
 
   call yac_cexchange_frac__c ( send_field_id,   &
                                recv_field_id,   &
@@ -4877,10 +4866,8 @@ subroutine yac_fexchange_single_pointset_dble ( send_field_id,       &
 
   call yac_fcheck_field_dimensions( &
     send_field_id, collection_size, 1, (/send_nbr_hor_points/) )
-  YAC_FASSERT(is_contiguous(send_field), "ERROR(yac_fexchange_single_pointset_dble): send_field is not contiguous")
   call yac_fcheck_field_dimensions( &
     recv_field_id, collection_size, 1, (/recv_nbr_hor_points/) )
-  YAC_FASSERT(is_contiguous(recv_field), "ERROR(yac_fexchange_single_pointset_dble): recv_field is not contiguous")
 
   call yac_cexchange__c ( send_field_id,   &
                           recv_field_id,   &
@@ -4970,11 +4957,8 @@ subroutine yac_fexchange_frac_single_pointset_dble ( send_field_id,       &
 
   call yac_fcheck_field_dimensions( &
     send_field_id, collection_size, 1, (/send_nbr_hor_points/) )
-  YAC_FASSERT(is_contiguous(send_field), "ERROR(yac_fexchange_frac_single_pointset_dble): send_field is not contiguous")
-  YAC_FASSERT(is_contiguous(send_frac_mask), "ERROR(yac_fexchange_frac_single_pointset_dble): send_frac_mask is not contiguous")
   call yac_fcheck_field_dimensions( &
     recv_field_id, collection_size, 1, (/recv_nbr_hor_points/) )
-  YAC_FASSERT(is_contiguous(recv_field), "ERROR(yac_fexchange_frac_single_pointset_dble): recv_field is not contiguous")
 
   call yac_cexchange_frac__c ( send_field_id,   &
                                recv_field_id,   &
