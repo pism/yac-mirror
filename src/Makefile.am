@@ -66,14 +66,16 @@ SUBDIRS += mci
 
 lib_LIBRARIES = libyac.a
 
-libyac.a: core/libyac_core.a mci/libyac_mci.a
-	-rm -f $@
-	(echo "CREATE $@" && \
-	 echo "ADDLIB core/libyac_core.a" && \
-	 echo "ADDLIB mci/libyac_mci.a" && \
-	 echo "SAVE" && echo "END") | ar -M
-	$(RANLIB) $@
+%_manifest.txt: %/manifest.txt
+	sed "s/ / $*\//g" $< > $@
+
+manifests = core_manifest.txt mci_manifest.txt
+
+libyac.a: $(manifests)
+	$(AM_V_at)-rm -f $@
+	$(AM_V_AR)$(AR) $(ARFLAGS) $@ `cat $(manifests)`
+	$(AM_V_at)$(RANLIB) $@
 endif
 
 mostlyclean-local:
-	-rm -f *.$(FCMODEXT) i.*.L *.i
+	-rm -f *.$(FCMODEXT) i.*.L *.i $(manifests)

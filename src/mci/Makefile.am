@@ -97,8 +97,13 @@ yac_finterface.$(OBJEXT): $(mo_yac_finterface_mod)
 $(mo_yac_finterface_mod): mo_yac_finterface.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
 
+all-local: manifest.txt
+
+manifest.txt: $(libyac_mci_a_OBJECTS)
+	$(AM_V_GEN)echo " $(libyac_mci_a_OBJECTS)" > $@
+
 mostlyclean-local:
-	-rm -f *.$(FCMODEXT) i.*.L *.i
+	-rm -f *.$(FCMODEXT) i.*.L *.i manifest.txt
 
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
 # and might not be compatible with the Fortran compiler:
