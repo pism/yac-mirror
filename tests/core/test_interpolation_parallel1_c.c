@@ -214,13 +214,17 @@ static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
     struct yac_interpolation * interpolation =
       yac_interp_weights_get_interpolation(
         weights, reorder_type, collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
+    struct yac_interpolation * interpolation_copy =
+      yac_interpolation_copy(interpolation);
 
     //---------------------
     // do the interpolation
     //---------------------
 
     yac_interpolation_execute_put(interpolation, src_data);
+    yac_interpolation_execute_put(interpolation_copy, src_data);
 
+    yac_interpolation_delete(interpolation_copy);
     yac_interpolation_delete(interpolation);
   }
 
@@ -325,46 +329,52 @@ static void target_main(MPI_Comm global_comm, MPI_Comm target_comm,
     // set up field interpolation
     //---------------------------
 
-    struct yac_interpolation * interpolation =
+    struct yac_interpolation * interpolation[2];
+    interpolation[0] =
       yac_interp_weights_get_interpolation(
         weights, reorder_type, collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
+    interpolation[1] = yac_interpolation_copy(interpolation[0]);
 
-    for (unsigned i = 0; i < collection_size; ++i)
-      for (unsigned j = 0; j < 16; ++j)
-        target_field[i][j] = -1;
+    for (size_t k = 0; k < 2; ++k) {
 
-    yac_interpolation_execute_get(interpolation, target_data);
+      for (unsigned i = 0; i < collection_size; ++i)
+        for (unsigned j = 0; j < 16; ++j)
+          target_field[i][j] = -1;
 
-    //----------------------------
-    // check interpolation results
-    //----------------------------
+      yac_interpolation_execute_get(interpolation[k], target_data);
 
-    double ref_target_data[2][16] = {{3.5,4.5,5.5,6.5,
-                                      9.5,10.5,11.5,12.5,
-                                      15.5,16.5,17.5,18.5,
-                                      21.5,22.5,23.5,24.5},
-                                     {6.5,7.5,1337,1337,
-                                      12.5,13.5,1337,1337,
-                                      18.5,19.5,1337,1337,
-                                      24.5,25.5,1337,1337}};
+      //----------------------------
+      // check interpolation results
+      //----------------------------
 
-    for (unsigned i = 0; i < collection_size; ++i) {
-      for (unsigned j = 0; j < 16; ++j) {
-        if ((double_are_equal(ref_target_data[my_target_rank][j], -1.0)) ||
-            (double_are_equal(ref_target_data[my_target_rank][j], 1337.0))) {
-          if (double_are_unequal(target_data[i][j],
-                                 ref_target_data[my_target_rank][j]))
-             PUT_ERR("error in interpolated data on target side\n");
-        } else {
-          if (double_are_unequal(
-                target_data[i][j],
-                ref_target_data[my_target_rank][j] + (double)(i * 30)))
-             PUT_ERR("error in interpolated data on target side\n");
+      double ref_target_data[2][16] = {{3.5,4.5,5.5,6.5,
+                                        9.5,10.5,11.5,12.5,
+                                        15.5,16.5,17.5,18.5,
+                                        21.5,22.5,23.5,24.5},
+                                      {6.5,7.5,1337,1337,
+                                        12.5,13.5,1337,1337,
+                                        18.5,19.5,1337,1337,
+                                        24.5,25.5,1337,1337}};
+
+      for (unsigned i = 0; i < collection_size; ++i) {
+        for (unsigned j = 0; j < 16; ++j) {
+          if ((double_are_equal(ref_target_data[my_target_rank][j], -1.0)) ||
+              (double_are_equal(ref_target_data[my_target_rank][j], 1337.0))) {
+            if (double_are_unequal(target_data[i][j],
+                                  ref_target_data[my_target_rank][j]))
+              PUT_ERR("error in interpolated data on target side\n");
+          } else {
+            if (double_are_unequal(
+                  target_data[i][j],
+                  ref_target_data[my_target_rank][j] + (double)(i * 30)))
+              PUT_ERR("error in interpolated data on target side\n");
+          }
         }
       }
     }
 
-    yac_interpolation_delete(interpolation);
+    for (int i = 0; i < 2; ++i)
+      yac_interpolation_delete(interpolation[i]);
   }
 
   //---------
