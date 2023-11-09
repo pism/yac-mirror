@@ -100,7 +100,11 @@ $(mo_yac_finterface_mod): mo_yac_finterface.$(OBJEXT)
 all-local: manifest.txt
 
 manifest.txt: $(libyac_mci_a_OBJECTS)
-	$(AM_V_GEN)echo " $(libyac_mci_a_OBJECTS)" > $@
+	$(AM_V_GEN):;{ \
+	  for obj in $(libyac_mci_a_OBJECTS); do \
+	    echo "$(abs_builddir)/$$obj"; \
+	  done; \
+	} >$@
 
 mostlyclean-local:
 	-rm -f *.$(FCMODEXT) i.*.L *.i manifest.txt

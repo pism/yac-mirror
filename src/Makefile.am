@@ -66,10 +66,7 @@ SUBDIRS += mci
 
 lib_LIBRARIES = libyac.a
 
-%_manifest.txt: %/manifest.txt
-	sed "s/ / $*\//g" $< > $@
-
-manifests = core_manifest.txt mci_manifest.txt
+manifests = core/manifest.txt mci/manifest.txt
 
 libyac.a: $(manifests)
 	$(AM_V_at)-rm -f $@
@@ -78,4 +75,4 @@ libyac.a: $(manifests)
 endif
 
 mostlyclean-local:
-	-rm -f *.$(FCMODEXT) i.*.L *.i $(manifests)
+	-rm -f *.$(FCMODEXT) i.*.L *.i
