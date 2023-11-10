@@ -159,6 +159,9 @@ int main(int argc, char** argv) {
         instance, "field_1", 0, grid, interp_fields, 1,
         collection_size, timestep_iso8601);
 
+      yac_couple_config_set_redirect_stdout(
+        yac_instance_get_couple_config(instance), 0);
+
       char * yaml_filename =
         strcat(
           strcpy(
@@ -173,6 +176,15 @@ int main(int argc, char** argv) {
       yac_instance_delete(instance);
 
       yac_basic_grid_delete(grid);
+
+      MPI_Barrier(MPI_COMM_WORLD);
+      if (rank == 0) {
+        unlink("comp_1.err");
+        unlink("comp_2.err");
+        unlink("comp_1.log");
+        unlink("comp_2.log");
+      }
+      MPI_Barrier(MPI_COMM_WORLD);
     }
   }
 
