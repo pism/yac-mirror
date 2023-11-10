@@ -643,6 +643,27 @@ static void get_field_configuration(
           couple_config, src_config.comp_name, src_config.grid_name,
           src_field_name);
 
+      YAC_ASSERT_F(
+        collection_size ==
+        yac_couple_config_get_collection_size(
+          couple_config, tgt_config.comp_name, tgt_config.grid_name,
+          tgt_field_name),
+        "ERROR: collection sizes do not match for coupled fields (%zu != %zu): \n"
+        "  source:\n"
+        "    component name: %s\n"
+        "    grid name:      %s\n"
+        "    field name:     %s\n"
+        "  target:\n"
+        "    component name: %s\n"
+        "    grid name:      %s\n"
+        "    field name:     %s\n",
+        collection_size,
+        yac_couple_config_get_collection_size(
+          couple_config, tgt_config.comp_name, tgt_config.grid_name,
+          tgt_field_name),
+        src_config.comp_name, src_config.grid_name, src_field_name,
+        tgt_config.comp_name, tgt_config.grid_name, tgt_field_name);
+
       field_configs[field_config_idx].comp_grid_pair.config[src_comp_idx] =
         src_config;
       field_configs[field_config_idx].comp_grid_pair.config[src_comp_idx^1] =
