@@ -318,9 +318,6 @@ test_query_routines.$(OBJEXT): $(utest_FCDEPS)
 
 AUTOMAKE_OPTIONS = color-tests
 
-clean-local:
-	-rm -rf *.0 *.1 *.2 *.err *.log *.vtk
-
 mostlyclean-local:
 	-rm -f *.$(FCMODEXT) i.*.L *.i
 	-rm -rf *.x.dSYM

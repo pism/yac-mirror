@@ -194,9 +194,6 @@ test_pxgc_x_SOURCES = test_pxgc.c test_cxc.c test_cxc.h
 
 AUTOMAKE_OPTIONS = color-tests
 
-clean-local:
-	-rm -rf *.0 *.1 *.2 *.err *.log *.vtk
-
 mostlyclean-local:
 	-rm -f *.$(FCMODEXT) i.*.L *.i
 	-rm -rf *.x.dSYM
