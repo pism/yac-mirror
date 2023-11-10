@@ -39,10 +39,11 @@ check_PROGRAMS +=                        \
 endif
 
 if TEST_MPI
+check_PROGRAMS +=                             \
+        test_duplicate_stencils_parallel.x
 
 if TEST_NETCDF
 check_PROGRAMS +=                             \
-        test_duplicate_stencils_parallel.x    \
         test_read_icon_parallel.x             \
         test_read_scrip_parallel.x
 endif
