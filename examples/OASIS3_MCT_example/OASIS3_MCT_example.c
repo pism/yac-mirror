@@ -107,10 +107,6 @@ struct {
 
 /* -------------------------------------------------------------------- */
 
-static void setup_process_config();
-
-/* -------------------------------------------------------------------- */
-
 // redefine YAC assert macros
 #undef YAC_ASSERT
 #define STR_USAGE "Usage: %s -c configFilename -x num_cells_x -y num_cells_y\n"
@@ -122,11 +118,23 @@ static void setup_process_config();
     } \
   }
 
+#ifndef YAC_NETCDF_ENABLED
+
+int main (int argc, char *argv[]) {
+  fprintf(stderr, "YAC configured without NetCDF\n");
+  exit(EXIT_FAILURE);
+}
+
+#else
+
+/* -------------------------------------------------------------------- */
+
+static void setup_process_config();
 static void parse_arguments(
   int argc, char ** argv, char const ** configFilename);
 
+
 int main (int argc, char *argv[]) {
-#ifdef YAC_NETCDF_ENABLED
 
   setup_process_config();
 
@@ -292,13 +300,6 @@ int main (int argc, char *argv[]) {
       free(field_data[i][j]);
 
   yac_cfinalize();
-
-#else
-
-  fprintf(stderr, "YAC configured without NetCDF\n");
-  exit(EXIT_FAILURE);
-
-#endif
 }
 
 /* -------------------------------------------------------------------- */
@@ -368,3 +369,5 @@ static void parse_arguments(
     }
   }
 }
+
+#endif // YAC_NETCDF_ENABLED
