@@ -2559,38 +2559,6 @@ void yac_interp_weights_wcopy_weights(
   yac_interp_weight_stencils_delete(missing_stencils, num_missing_stencils);
 }
 
-static void yac_interp_weights_redist_stencils(
-  MPI_Comm comm, size_t count, struct interp_weight_stencil * stencils,
-  int * owner_ranks, size_t * new_count,
-  struct interp_weight_stencil ** new_stencils) {
-
-  int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
-  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
-
-  size_t * sendcounts, * recvcounts, * sdispls, *rdispls;
-  yac_get_comm_buffers(
-    1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
-
-  size_t * stencil_indices = xmalloc(count * sizeof(*stencil_indices));
-  for (size_t i = 0; i < count; ++i) {
-    stencil_indices[i] = i;
-    sendcounts[owner_ranks[i]]++;
-  }
-
-  yac_generate_alltoallv_args(
-    1, sendcounts, recvcounts, sdispls, rdispls, comm);
-
-  // sort the stencil indices by owner rank
-  yac_quicksort_index_int_size_t(owner_ranks, count, stencil_indices);
-
-  *new_count = recvcounts[comm_size - 1] + rdispls[comm_size - 1];
-  *new_stencils =
-    exchange_stencils(comm, stencils, stencil_indices, sendcounts, recvcounts);
-  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
-  free(stencil_indices);
-}
-
 static int compute_owner(int * ranks, size_t count) {
 
   YAC_ASSERT(count != 0, "ERROR(compute_owner): count == 0")
@@ -3902,6 +3870,7 @@ static void yac_interp_weight_stencils_delete(
   free(stencils);
 }
 
+#ifdef YAC_NETCDF_ENABLED
 static int compare_double(void const * a, void const * b) {
 
   return (*(double const *)a > *(double const *)b) -
@@ -3919,24 +3888,6 @@ static void create_weight_file(
   size_t * num_links_per_src_field,
   enum yac_location * src_locations, enum yac_location tgt_location,
   size_t src_grid_size, size_t tgt_grid_size) {
-
-#ifndef YAC_NETCDF_ENABLED
-
-  UNUSED(filename);
-  UNUSED(src_grid_name);
-  UNUSED(tgt_grid_name);
-  UNUSED(num_fixed_values);
-  UNUSED(fixed_values);
-  UNUSED(num_links);
-  UNUSED(num_weights_per_link);
-  UNUSED(num_tgt_per_fixed_value);
-  UNUSED(num_src_fields);
-  UNUSED(num_links_per_src_field);
-  UNUSED(src_locations);
-  UNUSED(tgt_location);
-  die("ERROR(create_weight_file): NETCDF not available");
-
-#else
 
   int ncid;
 
@@ -4101,7 +4052,6 @@ static void create_weight_file(
 
   // close file
   HANDLE_ERROR(nc_close(ncid));
-#endif // YAC_NETCDF_ENABLED
 }
 
 static int compare_interp_weight_stencil(const void * a, const void * b) {
@@ -4390,7 +4340,6 @@ static void stencil_get_tgt_address(
     tgt_address[i] = global_id_to_address(stencils[i].tgt.global_id);
 }
 
-
 static void stencil_get_link_data(
   struct interp_weight_stencil * stencils, size_t stencil_count,
   size_t * num_links_per_src_field, size_t num_src_fields,
@@ -4504,6 +4453,40 @@ static void stencil_get_link_data(
   }
   free(src_field_offsets);
 }
+
+static void yac_interp_weights_redist_stencils(
+  MPI_Comm comm, size_t count, struct interp_weight_stencil * stencils,
+  int * owner_ranks, size_t * new_count,
+  struct interp_weight_stencil ** new_stencils) {
+
+  int comm_rank, comm_size;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  size_t * sendcounts, * recvcounts, * sdispls, *rdispls;
+  yac_get_comm_buffers(
+    1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
+
+  size_t * stencil_indices = xmalloc(count * sizeof(*stencil_indices));
+  for (size_t i = 0; i < count; ++i) {
+    stencil_indices[i] = i;
+    sendcounts[owner_ranks[i]]++;
+  }
+
+  yac_generate_alltoallv_args(
+    1, sendcounts, recvcounts, sdispls, rdispls, comm);
+
+  // sort the stencil indices by owner rank
+  yac_quicksort_index_int_size_t(owner_ranks, count, stencil_indices);
+
+  *new_count = recvcounts[comm_size - 1] + rdispls[comm_size - 1];
+  *new_stencils =
+    exchange_stencils(comm, stencils, stencil_indices, sendcounts, recvcounts);
+  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
+  free(stencil_indices);
+}
+
+#endif // YAC_NETCDF_ENABLED
 
 void yac_interp_weights_write_to_file(
   struct yac_interp_weights * weights, char const * filename,
