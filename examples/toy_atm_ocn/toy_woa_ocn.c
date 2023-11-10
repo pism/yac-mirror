@@ -75,13 +75,22 @@
     } \
   }
 
+#ifndef YAC_NETCDF_ENABLED
+
+int main (int argc, char *argv[]) {
+
+  fprintf(stderr, "ERROR: toy-woa-ocean requires NETCDF\n");
+
+  return EXIT_FAILURE;
+}
+
+#else
+
 static void parse_arguments(
   int argc, char ** argv,
   char const ** configFilename, size_t * num_cells_x, size_t * num_cells_y);
 
 int main (int argc, char *argv[]) {
-
-#ifdef YAC_NETCDF_ENABLED
 
   // Initialisation of MPI
 
@@ -625,13 +634,6 @@ int main (int argc, char *argv[]) {
 
   return EXIT_SUCCESS;
 
-#else
-
-  fprintf(stderr, "ERROR: toy-woa-ocean requires NETCDF\n");
-
-  return EXIT_FAILURE;
-
-#endif // YAC_NETCDF_ENABLED
 }
 
 static void parse_arguments(
@@ -657,3 +659,5 @@ static void parse_arguments(
     }
   }
 }
+
+#endif // YAC_NETCDF_ENABLED
