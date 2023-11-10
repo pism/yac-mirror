@@ -61,7 +61,7 @@ int main(void) {
     if (cube_grid.num_vertices != n * n * 6 + 2)
       PUT_ERR("ERROR: wrong number of grid vertices\n")
 
-#define WRITE_VTK_GRID_FILE
+// #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
     yac_write_basic_grid_data_to_file(&cube_grid, "cubed_sphere");
 #endif // WRITE_VTK_GRID_FILE

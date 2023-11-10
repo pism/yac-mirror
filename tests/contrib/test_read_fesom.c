@@ -68,7 +68,7 @@ int main(void) {
 
    check_grid(fesom_grid);
 
-#define WRITE_VTK_GRID_FILE
+// #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
    yac_write_basic_grid_data_to_file(&fesom_grid, "fesom");
 #endif // WRITE_VTK_GRID_FILE

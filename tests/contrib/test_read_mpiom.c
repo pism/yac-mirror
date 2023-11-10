@@ -72,7 +72,7 @@ int main(int argc, char** argv) {
   if (mpiom_grid.num_cells != 12120)
     PUT_ERR("wrong number of grid cells");
 
-#define WRITE_VTK_GRID_FILE
+// #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
   yac_write_basic_grid_data_to_file(&mpiom_grid, "mpiom");
 #endif // WRITE_VTK_GRID_FILE

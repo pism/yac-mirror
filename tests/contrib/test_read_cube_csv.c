@@ -74,7 +74,7 @@ int main(int argc, char** argv) {
   if (cube_grid.num_vertices != 602)
     PUT_ERR("ERROR: wrong number of grid vertices\n")
 
-#define WRITE_VTK_GRID_FILE
+// #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
   yac_write_basic_grid_data_to_file(&cube_grid, "cube");
 #endif // WRITE_VTK_GRID_FILE

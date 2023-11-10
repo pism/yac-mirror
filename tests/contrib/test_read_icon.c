@@ -74,7 +74,7 @@ int main(int argc, char** argv) {
    if (icon_grid.num_cells != 80)
       PUT_ERR("wrong number of grid cells");
 
-#define WRITE_VTK_GRID_FILE
+// #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
    yac_write_basic_grid_data_to_file(&icon_grid, "icon");
 #endif // WRITE_VTK_GRID_FILE
