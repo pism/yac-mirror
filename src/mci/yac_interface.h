@@ -547,8 +547,8 @@ void yac_cpredef_comp_instance(int yac_instance_id,
      @param[in]  grid_id    handle to the grid struct (returned from yac_cdef_grid)
      @param[in]  nbr_points number of points
      @param[in]  location   location of points [edge|vertex|center]
-     @param[in]  x_points   array of point longitudes (in rad)
-     @param[in]  y_points   array of point latitudes (in rad)
+     @param[in]  x_points   array of point longitudes, in radians
+     @param[in]  y_points   array of point latitudes, in radians
      @param[out] point_id   returned handle to the points struct
 */
 
@@ -566,8 +566,8 @@ void yac_cpredef_comp_instance(int yac_instance_id,
      @param[in]  grid_id    handle to the grid struct (returned from yac_cdef_grid)
      @param[in]  nbr_points number of points
      @param[in]  location   location of points [edge|vertex|center]
-     @param[in]  x_points   array of point longitudes (in rad)
-     @param[in]  y_points   array of point latitudes (in rad)
+     @param[in]  x_points   array of point longitudes, in radians
+     @param[in]  y_points   array of point latitudes, in radians
      @param[out] point_id   returned handle to the points struct
      @remark The array x_points and y_points are expected to be of size
              nbr_points[0] * nbr_points[1].
@@ -587,8 +587,8 @@ void yac_cpredef_comp_instance(int yac_instance_id,
      @param[in]  grid_id    handle to the grid struct (returned from yac_cdef_grid)
      @param[in]  nbr_points number of points
      @param[in]  location   location of points [edge|vertex|center]
-     @param[in]  x_points   array of point longitudes (in rad)
-     @param[in]  y_points   array of point latitudes (in rad)
+     @param[in]  x_points   array of point longitudes, in radians
+     @param[in]  y_points   array of point latitudes, in radians
      @param[out] point_id   returned handle to the points struct
 */
 
@@ -606,8 +606,8 @@ void yac_cpredef_comp_instance(int yac_instance_id,
      @param[in]  grid_name    name of the grid
      @param[in]  nbr_vertices 2d array containing the number of vertices in each dimension
      @param[in]  cyclic       2d array containing information about cyclic behaviour in each dimension
-     @param[in]  x_vertices   array of vertex longitudes (in rad)
-     @param[in]  y_vertices   array of vertex latitudes (in rad)
+     @param[in]  x_vertices   array of vertex longitudes, in radians
+     @param[in]  y_vertices   array of vertex latitudes, in radians
      @param[out] grid_id      id of generated grid
      @remark on the local order of edges:
              generate for each edge a tuple containing the local indices of the
@@ -628,8 +628,8 @@ void yac_cpredef_comp_instance(int yac_instance_id,
      @param[in]  grid_name    name of the grid
      @param[in]  nbr_vertices 2d array containing the number of vertices in each dimension
      @param[in]  cyclic       2d array containing information about cyclic behaviour in each dimension
-     @param[in]  x_vertices   array of vertex longitudes (in rad)
-     @param[in]  y_vertices   array of vertex latitudes (in rad)
+     @param[in]  x_vertices   array of vertex longitudes, in radians
+     @param[in]  y_vertices   array of vertex latitudes, in radians
      @param[out] grid_id      id of generated grid
      @remark on the local order of edges:
              generate for each edge a tuple containing the local indices of the
@@ -653,8 +653,8 @@ void yac_cpredef_comp_instance(int yac_instance_id,
      @param[in]  nbr_vertices          number of vertices
      @param[in]  nbr_cells             number of cells
      @param[in]  num_vertices_per_cell array containing the number of vertices for each cell
-     @param[in]  x_vertices            array of vertex longitudes (in rad)
-     @param[in]  y_vertices            array of vertex latitudes (in rad)
+     @param[in]  x_vertices            array of vertex longitudes, in radians
+     @param[in]  y_vertices            array of vertex latitudes, in radians
      @param[in]  cell_to_vertex        connectivity of vertices belonging to cells\n
                                        (the vertex indices per cell have to be in clockwise or counterclockwise ordering)
      @param[out] grid_id               id of generated grid
@@ -676,8 +676,8 @@ void yac_cpredef_comp_instance(int yac_instance_id,
      @param[in]  nbr_vertices          number of vertices
      @param[in]  nbr_cells             number of cells
      @param[in]  num_vertices_per_cell array containing the number of vertices for each cell
-     @param[in]  x_vertices            array of vertex longitudes (in rad)
-     @param[in]  y_vertices            array of vertex latitudes (in rad)
+     @param[in]  x_vertices            array of vertex longitudes, in radians
+     @param[in]  y_vertices            array of vertex latitudes, in radians
      @param[in]  cell_to_vertex        connectivity of vertices belonging to cells\n
                                        (the vertex indices per cell have to be in clockwise or counterclockwise ordering)
      @param[out] grid_id               id of generated grid
