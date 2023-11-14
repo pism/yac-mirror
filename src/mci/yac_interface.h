@@ -2193,7 +2193,7 @@ void yac_cget_interp_stack_config(int * interp_stack_config_id);
 */
 void yac_cfree_interp_stack_config(int interp_stack_config_id);
 
-/** adds average interpolation to the buttom of a interpolation stack
+/** adds average interpolation to the bottom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] reduction_type         reduction type
      @param[in] partial_coverage       allow partial coverage
@@ -2201,7 +2201,7 @@ void yac_cfree_interp_stack_config(int interp_stack_config_id);
 void yac_cadd_interp_stack_config_average(
   int interp_stack_config_id, int reduction_type, int partial_coverage);
 
-/** adds n-nearest-neighbour interpolation to the buttom of a
+/** adds n-nearest-neighbour interpolation to the bottom of a
     interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] type                   reduction type
@@ -2212,7 +2212,7 @@ void yac_cadd_interp_stack_config_average(
 void yac_cadd_interp_stack_config_nnn(
   int interp_stack_config_id, int type, size_t n, double scale);
 
-/** adds conservative interpolation to the buttom of a interpolation stack
+/** adds conservative interpolation to the bottom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] order                  first or second order
      @param[in] enforced_conserv       enforce local conservation
@@ -2223,7 +2223,7 @@ void yac_cadd_interp_stack_config_conservative(
   int interp_stack_config_id, int order, int enforced_conserv,
   int partial_coverage, int normalisation);
 
-/** adds source point mapping interpolation to the buttom
+/** adds source point mapping interpolation to the bottom
     of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] spread_distance        spread distance
@@ -2234,12 +2234,12 @@ void yac_cadd_interp_stack_config_spmap(
   int interp_stack_config_id, double spread_distance,
   double max_search_distance, int weight_type);
 
-/** adds HCSBB interpolation to the buttom of a interpolation stack
+/** adds HCSBB interpolation to the bottom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
 */
 void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id);
 
-/** adds user weight file interpolation to the buttom
+/** adds user weight file interpolation to the bottom
     of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] filename               weight file name
@@ -2253,14 +2253,14 @@ void yac_cadd_interp_stack_config_user_file(
   int interp_stack_config_id, char const * filename, char const * src_grid_name,
   char const * tgt_grid_name);
 
-/** adds fixed interpolation to the buttom of a interpolation stack
+/** adds fixed interpolation to the bottom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] value                  fixed value
 */
 void yac_cadd_interp_stack_config_fixed(
   int interp_stack_config_id, double value);
 
-/** adds fixed interpolation to the buttom of a interpolation stack
+/** adds fixed interpolation to the bottom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] constructor_key        key provided to
                                        \ref yac_interp_method_check_add_constructor_callback
@@ -2273,14 +2273,14 @@ void yac_cadd_interp_stack_config_check(
   int interp_stack_config_id, char const * constructor_key,
   char const * do_search_key);
 
-/** adds creep interpolation to the buttom of a interpolation stack
+/** adds creep interpolation to the bottom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] creep_distance         creep distance
 */
 void yac_cadd_interp_stack_config_creep(
   int interp_stack_config_id, int creep_distance);
 
-/** adds user callback interpolation to the buttom of a interpolation stack
+/** adds user callback interpolation to the bottom of a interpolation stack
      @param[in] interp_stack_config_id   interpolation stack
      @param[in] func_compute_weights_key key provided to
                                          \ref yac_cadd_compute_weights_callback
