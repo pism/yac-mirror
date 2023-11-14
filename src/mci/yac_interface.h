@@ -162,12 +162,12 @@ extern int YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
 
 /** \example test_restart_c.c
  * This example simulates a restart of a
- * coupled configuration with a grid redefiniton.
+ * coupled configuration with a grid redefinition.
  */
 
 /** \example test_restart2.c
  * This example simulates a bit more complex restart
- * of a coupled configuration with a grid redefiniton.
+ * of a coupled configuration with a grid redefinition.
  */
 
 /** \example test_mpi_error.c
@@ -222,7 +222,7 @@ void yac_cmpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
     Returns the instance id of the default instance.
 
     @remark The default instance needs to be initialised before calling this function
-    @returns The instance id of the default isntance
+    @returns The instance id of the default instance
 
  */
 int yac_cget_default_instance_id();
@@ -232,7 +232,7 @@ int yac_cget_default_instance_id();
      @remark this call initialises the default YAC instance
      @remark This call executes a MPI handshake (\ref mpi_handshake_detail) on
      MPI_COMM_WORLD with the group name "yac" and uses the created communicator
-     for the initialization. If you dont want to execute a MPI Handshake on
+     for the initialization. If you don't want to execute a MPI Handshake on
      MPI_COMM_WORLD you can call yac_cinit_comm with MPI_COMM_WORLD directly.
 */
     void yac_cinit (void);
@@ -243,7 +243,7 @@ int yac_cget_default_instance_id();
                                  this call
      @remark This call executes a MPI handshake (\ref mpi_handshake_detail) on
      MPI_COMM_WORLD with the group name "yac" and uses the created communicator
-     for the initialization. If you dont want to execute a MPI Handshake on
+     for the initialization. If you don't want to execute a MPI Handshake on
      MPI_COMM_WORLD you can call yac_cinit_comm_instance with MPI_COMM_WORLD directly.
 */
     void yac_cinit_instance ( int * yac_instance_id );
@@ -409,7 +409,7 @@ void yac_cread_config_json(const char * json_file);
 
      @param[in]  comp_name name of the component
      @param[out] comp_id   component Id
-     @remark this call does not finish the component defintiion phase. I.e. the
+     @remark this call does not finish the component definition phase. I.e. the
      component communicators are not set up after this call.
 */
 
@@ -420,7 +420,7 @@ void yac_cpredef_comp(char const * comp_name, int * comp_id);
     @param[in]  yac_instance_id id of the YAC instance
     @param[in]  comp_name name of the component
     @param[out] comp_id   component Id
-    @remark this call does not finish the component defintiion phase. I.e. the
+    @remark this call does not finish the component definition phase. I.e. the
     component communicators are not set up after this call.
 */
 
@@ -683,7 +683,7 @@ void yac_cpredef_comp_instance(int yac_instance_id,
      @param[out] grid_id               id of generated grid
      @remark YAC will check all edges of the grid and determine whether they are on
              circles of longitudes (same x coordinate) or latitudes (same y coordinate).
-             An edge that does not fullfill this condition will cause an error.
+             An edge that does not fulfill this condition will cause an error.
 */
      void yac_cdef_grid_unstruct_ll ( const char * grid_name,
                                       int nbr_vertices,
@@ -1560,13 +1560,13 @@ void yac_csync_def ( void );
 void yac_csync_def_instance ( int yac_instance_id );
 
 /** End of the definition phase for the default YAC instance and
- *  setup of internal data structers for coupling (communication matricies
+ *  setup of internal data structures for coupling (communication matrices
  *  and interpolation weights)
  */
 void yac_cenddef ( void );
 
 /** End of the definition phase, invocation of the search and
- *  setup of internal data structers for coupling (communication matricies
+ *  setup of internal data structures for coupling (communication matrices
  *  and interpolation weights)
  *
  *  @param[in]  yac_instance_id id of the YAC instance
@@ -1575,7 +1575,7 @@ void yac_cenddef_instance ( int yac_instance_id );
 
 /** End of the definition phase for the default YAC instance,
  *  invocation of the search and
- *  setup of internal data structers for coupling (communication matricies
+ *  setup of internal data structures for coupling (communication matrices
  *  and interpolation weights). In addition, the collected coupling configuration
  *  from all processes is emitted.
  *
@@ -1591,7 +1591,7 @@ void yac_cenddef_instance ( int yac_instance_id );
 void yac_cenddef_and_emit_config ( int emit_flags, char ** config );
 
 /** End of the definition phase, invocation of the search and
- *  setup of internal data structers for coupling (communication matricies
+ *  setup of internal data structures for coupling (communication matrices
  *  and interpolation weights). In addition, the collected coupling configuration
  *  from all processes is emitted.
  *
@@ -2289,7 +2289,7 @@ void yac_cadd_interp_stack_config_creep(
 void yac_cadd_interp_stack_config_user_callback(
   int interp_stack_config_id, char const * func_compute_weights_key);
 
-/** method signature for weight compuation function used by
+/** method signature for weight computation function used by
     \ref interp_method_callback
 
   If the field value of a target point, whose weights have been computed
@@ -2374,7 +2374,7 @@ typedef void (*yac_func_compute_weights)(
      @param[in] compute_weights_callback pointer to a weight computation routine
      @param[in] user_data                data pointer that will be passed to
                                          compute_weights_callback
-     @param[in] key                      key for identifing the callback routine
+     @param[in] key                      key for identifying the callback routine
      @remark the callback has to be set on all source processes taking part in
              respective coupling
      @remark the key has to match the one provided in coupling configuration
