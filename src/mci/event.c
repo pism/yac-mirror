@@ -139,16 +139,16 @@ void yac_event_add ( struct event * event,
   calendarType set_calender = getCalendarType ();
 
   YAC_ASSERT(
-    set_calender != CALENDAR_NOT_SET, "ERROR: Calender is not set.")
+    set_calender != CALENDAR_NOT_SET, "ERROR: Calendar is not set.")
 
   event->startdate = newDateTime(startdate);
-  YAC_ASSERT(event->startdate != NULL, "ERROR in event definition")
+  YAC_ASSERT(event->startdate != NULL, "ERROR in event definition: failed to parse startdate")
 
   event->currentdate = newDateTime(startdate);
-  YAC_ASSERT(event->currentdate != NULL, "ERROR in event definition")
+  YAC_ASSERT(event->currentdate != NULL, "ERROR in event definition: failed to parse startdate")
 
   event->stopdate = newDateTime(stopdate);
-  YAC_ASSERT(event->stopdate != NULL, "ERROR in event definition")
+  YAC_ASSERT(event->stopdate != NULL, "ERROR in event definition: failed to parse stopdate")
 
   char timedelta_str[MAX_TIMEDELTA_STR_LEN];
 
@@ -174,7 +174,7 @@ void yac_event_add ( struct event * event,
           timedeltaToString(event->coupling_time_step,timedelta_str) );
 #endif
 
-  YAC_ASSERT(event->lag >= 0, "ERROR: lag has to be greater than zero")
+  YAC_ASSERT(event->lag >= 0, "ERROR: lag has to be positive or zero")
 
   /* add lag times delta(t) to the current date such that we can detect
      a restart event which has to be performed lag times delta(t) before
