@@ -30,7 +30,7 @@ III.) Examples
 --------------
 
 See the README in the examples directory learn how to
-use the Fortran and c user interface. We also provide
+use the Fortran and C user interface. We also provide
 examples to test the coupling between realistic grids.
 These examples can also be used to study the behaviour
 of the various interpolations and the interpolation
