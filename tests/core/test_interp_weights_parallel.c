@@ -1408,6 +1408,99 @@ int main(int argc, char** argv) {
     yac_interp_weights_delete(weights);
   }
 
+  { // test yac_interp_weights_wcopy_weights, with multiple stencils
+    // containing the same sources
+
+    struct yac_interp_weights * weights =
+      yac_interp_weights_new(
+        MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
+
+    if (comm_rank == 0) {
+
+      // predefined stencil
+      {
+        struct remote_point remote_tgt_points[] =
+          {{.global_id = 0,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 0}}}};
+        struct remote_points tgts = {
+          .data = remote_tgt_points,
+          .count = sizeof(remote_tgt_points) / sizeof(remote_tgt_points[0]),
+        };
+        size_t num_src_per_tgt[] = {1};
+        struct remote_point srcs[] =
+          {{.global_id = 0,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 0}}}};
+        double w[] = {1.0};
+        yac_interp_weights_add_wsum(weights, &tgts, num_src_per_tgt, srcs, w);
+      }
+
+      // copy stencil
+      {
+        struct remote_point remote_tgt_points[] =
+          {{.global_id = 1,
+            .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 1}}}};
+        struct remote_points tgts = {
+          .data = remote_tgt_points,
+          .count = sizeof(remote_tgt_points) / sizeof(remote_tgt_points[0]),
+        };
+
+#define N (20)
+        size_t num_stencils_per_tgt[] = {1 + 9 * N};
+        size_t stencil_indices[1 + 9 * N];
+        int stencil_ranks[1 + 9 * N];
+        double w[1 + 9 * N];
+
+        for (size_t i = 0; i < (1 + 9 * N); ++i) {
+          stencil_indices[i] = 0;
+          stencil_ranks[i] = 0;
+        }
+        for (int i = 0, k = 0; i < N; ++i)
+          for (int j = 0; j < 9; ++j, ++k)
+            w[k] = pow(10.0, (double)(-i));
+        w[9 * N] = pow(10.0, (double)(-N+1));
+
+        // copy stencil
+        yac_interp_weights_wcopy_weights(
+          weights, &tgts, num_stencils_per_tgt, stencil_indices,
+          stencil_ranks, w);
+      }
+    } else {
+      yac_interp_weights_wcopy_weights(
+          weights, NULL, NULL, NULL, NULL, NULL);
+    }
+    for (size_t i = 0; i < reorder_type_count; ++i) {
+
+      struct yac_interpolation * interpolation =
+        yac_interp_weights_get_interpolation(
+          weights, reorder_types[i], 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
+
+      double src_field_data[1][1] = {{1}};
+      double * src_field[5] = {src_field_data[0],NULL,NULL,NULL,NULL};
+      double ** src_fields = &(src_field[comm_rank]);
+      double tgt_field_data[] = {-1,-1};
+      double * tgt_field = tgt_field_data;
+
+      yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
+
+      if (comm_rank == 0) {
+
+        double ref_tgt_field_data[] = {1.0, 10.0};
+
+        if (sizeof(tgt_field_data) != sizeof(ref_tgt_field_data))
+          PUT_ERR("invalid reference data");
+
+        for (size_t i = 0;
+            i < sizeof(tgt_field_data)/sizeof(tgt_field_data[0]); ++i)
+          if (fabs(tgt_field_data[i] - ref_tgt_field_data[i]) > 0.0)
+            PUT_ERR("ERROR in yac_interp_weights_wcopy_weights");
+      }
+
+      yac_interpolation_delete(interpolation);
+    }
+
+    yac_interp_weights_delete(weights);
+  }
+
   { // test weights using multiple source fields
 
     struct yac_interp_weights * weights =

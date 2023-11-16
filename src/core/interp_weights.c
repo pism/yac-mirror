@@ -143,6 +143,11 @@ struct interp_weight_stencil_direct_mf {
   uint64_t orig_pos;
 };
 
+struct weighted_global_id {
+  yac_int global_id;
+  double weight;
+};
+
 struct yac_interp_weights {
 
   MPI_Comm comm;
@@ -1645,6 +1650,75 @@ static struct interp_weight_stencil wcopy_interp_weight_stencil(
   return stencil_wcopy;
 }
 
+static int compare_w_global_id(const void * a, const void * b) {
+
+  int ret = (((struct weighted_global_id *)a)->global_id >
+             ((struct weighted_global_id *)b)->global_id) -
+            (((struct weighted_global_id *)a)->global_id <
+             ((struct weighted_global_id *)b)->global_id);
+
+  if (ret) return ret;
+
+  return (((struct weighted_global_id *)a)->weight >
+          ((struct weighted_global_id *)b)->weight) -
+         (((struct weighted_global_id *)a)->weight <
+          ((struct weighted_global_id *)b)->weight);
+}
+
+static int compare_remote_point(const void * a, const void * b) {
+
+  return ((const struct remote_point*)a)->global_id -
+         ((const struct remote_point*)b)->global_id;
+}
+
+static void compact_srcs_w(
+  struct remote_points * srcs, double ** w) {
+
+  struct remote_point * data = srcs->data;
+  size_t count = srcs->count;
+
+  struct weighted_global_id * w_global_id =
+    xmalloc(count * sizeof(*w_global_id));
+
+  // extract global ids and weights
+  for (size_t i = 0; i < count; ++i) {
+    w_global_id[i].global_id = data[i].global_id;
+    w_global_id[i].weight = (*w)[i];
+  }
+
+  // sort by global ids and weights
+  qsort(w_global_id, count, sizeof(*w_global_id), compare_w_global_id);
+
+  // sort sources by global ids
+  qsort(data, count, sizeof(*data), compare_remote_point);
+
+  size_t new_count = 0;
+
+  // compact sources
+  for (size_t i = 0; i < count;) {
+
+    data[new_count] = data[i];
+
+    yac_int curr_global_id = w_global_id[i].global_id;
+    double curr_weight = w_global_id[i].weight;
+
+    ++i;
+
+    while((i < count) && (curr_global_id == w_global_id[i].global_id)) {
+
+      curr_weight += w_global_id[i].weight;
+      ++i;
+    }
+
+    (*w)[new_count] = curr_weight;
+    ++new_count;
+  }
+
+  srcs->data = xrealloc(data, new_count * sizeof(*data));
+  srcs->count = new_count;
+  *w = xrealloc(*w, new_count * sizeof(**w));
+}
+
 static struct interp_weight_stencil stencils_merge_wsum(
   struct interp_weight_stencil ** stencils, double * w, size_t num_stencils) {
 
@@ -1725,6 +1799,8 @@ static struct interp_weight_stencil stencils_merge_wsum(
         new_w[offset] = w[i] * stencil_w[j];
   }
 
+  compact_srcs_w(srcs, &new_w);
+
   struct interp_weight_stencil merge_stencil;
   merge_stencil.type = WEIGHT_SUM;
   merge_stencil.data.weight_sum.srcs = srcs;
@@ -1796,6 +1872,8 @@ static struct interp_weight_stencil stencils_merge_sum(
       srcs->data + offset, curr_srcs, curr_src_count, &point_info_buffer);
     offset += curr_src_count;
   }
+
+  qsort(srcs->data, srcs->count, sizeof(*(srcs->data)), compare_remote_point);
 
   struct interp_weight_stencil merge_stencil;
   merge_stencil.type = SUM;
