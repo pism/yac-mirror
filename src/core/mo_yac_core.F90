@@ -50,7 +50,8 @@
 
 module mo_yac_core
   use, intrinsic :: iso_c_binding, only : c_int, c_long, &
-                                        & c_long_long, c_short, c_char
+                                        & c_long_long, c_short, c_char, &
+                                        & c_size_t, c_double
 
   implicit none
 
@@ -98,6 +99,41 @@ module mo_yac_core
      enumerator :: YAC_INTERP_SPMAP_AVG  = 0
      enumerator :: YAC_INTERP_SPMAP_DIST = 1
   end enum
+
+  !------------------------------------
+  ! Interpolation method default values
+  !------------------------------------
+
+  ! average
+  integer(kind=c_int), parameter :: YAC_INTERP_AVG_WEIGHT_TYPE_DEFAULT_F = 0_c_int
+  integer(kind=c_int), parameter :: YAC_INTERP_AVG_PARTIAL_COVERAGE_DEFAULT_F = 0_c_int
+
+  ! conserv
+  integer(kind=c_int), parameter :: YAC_INTERP_CONSERV_ORDER_DEFAULT_F = 1_c_int
+  integer(kind=c_int), parameter :: YAC_INTERP_CONSERV_ENFORCED_CONSERV_DEFAULT_F = 0_c_int
+  integer(kind=c_int), parameter :: YAC_INTERP_CONSERV_PARTIAL_COVERAGE_DEFAULT_F = 0_c_int
+  integer(kind=c_int), parameter :: YAC_INTERP_CONSERV_NORMALISATION_DEFAULT_F = 0_c_int
+
+  ! creep
+  integer(kind=c_int), parameter :: YAC_INTERP_CREEP_DISTANCE_DEFAULT_F = -1_c_int
+
+  ! fixed
+  real(kind=c_double), parameter :: YAC_INTERP_FIXED_VALUE_DEFAULT_F = HUGE(1.0_c_double)
+
+  ! n-nearest-neighbour
+  integer(kind=c_int), parameter :: YAC_INTERP_NNN_WEIGHTED_DEFAULT_F = 0_c_int
+  integer(kind=c_size_t), parameter :: YAC_INTERP_NNN_N_DEFAULT_F = 1_c_size_t
+  real(kind=c_double), parameter :: YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT_F = 0.1_c_double
+
+  ! rbf
+  integer(kind=c_int), parameter :: YAC_INTERP_RBF_N_DEFAULT_F = 9_c_int
+  real(kind=c_double), parameter :: YAC_INTERP_RBF_SCALE_DEFAULT_F = 1.487973e+01_c_double
+  integer(kind=c_int), parameter :: YAC_INTERP_RBF_KERNEL_DEFAULT_F = 0_c_int
+
+  ! source-point mapping
+  real(kind=c_double), parameter :: YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT_F = 0.0_c_double
+  real(kind=c_double), parameter :: YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT_F = 0.0_c_double
+  integer(kind=c_int), parameter :: YAC_INTERP_SPMAP_WEIGHTED_DEFAULT_F = 0_c_int
 
   !---------------------------
   ! Interpolation weight enums

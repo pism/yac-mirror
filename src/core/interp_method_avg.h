@@ -57,6 +57,9 @@ enum yac_interp_avg_weight_type {
   YAC_INTERP_AVG_BARY = 2, // barycentric coordinate based
 };
 
+#define YAC_INTERP_AVG_WEIGHT_TYPE_DEFAULT (0)
+#define YAC_INTERP_AVG_PARTIAL_COVERAGE_DEFAULT (0)
+
 struct interp_method * yac_interp_method_avg_new(
   enum yac_interp_avg_weight_type weight_type,
   int partial_coverage);

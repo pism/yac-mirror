@@ -59,16 +59,20 @@
  * A test for the parallel radial basis function interpolation method.
  */
 
-
-#define YAC_DEFAULT_RBF_SCALE (1.487973e+01)
-#define YAC_DEFAULT_GAUSS_SCALE (0.1)
-
 enum yac_interp_nnn_weight_type {
   YAC_INTERP_NNN_AVG   = 0, //!< average of n source points
   YAC_INTERP_NNN_DIST  = 1, //!< distance weighted average of n source points
   YAC_INTERP_NNN_GAUSS = 2, //!< distance with Gauss weights of n source points
   YAC_INTERP_NNN_RBF   = 3, //!< radial basis functions
 };
+
+#define YAC_INTERP_NNN_WEIGHTED_DEFAULT (0)
+#define YAC_INTERP_NNN_N_DEFAULT (1)
+#define YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT (0.1)
+
+#define YAC_INTERP_RBF_N_DEFAULT (9)
+#define YAC_INTERP_RBF_SCALE_DEFAULT (1.487973e+01)
+#define YAC_INTERP_RBF_KERNEL_DEFAULT (0)
 
 struct yac_nnn_config {
   enum yac_interp_nnn_weight_type type;

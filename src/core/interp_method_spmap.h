@@ -51,13 +51,14 @@
  * A test for the parallel source point mapping interpolation method.
  */
 
-#define YAC_DEFAULT_SPREAD_DISTANCE (0.0)
-#define YAC_DEFAULT_MAX_SEARCH_DISTANCE (0.0)
-
 enum yac_interp_spmap_weight_type {
   YAC_INTERP_SPMAP_AVG  = 0, // simple average
   YAC_INTERP_SPMAP_DIST = 1, // distance weighted
 };
+
+#define YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT (0.0)
+#define YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT (0.0)
+#define YAC_INTERP_SPMAP_WEIGHTED_DEFAULT (0)
 
 /**
  * Constructor for a interpolation method of type interp_method_spmap\n

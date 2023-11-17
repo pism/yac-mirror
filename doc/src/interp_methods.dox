@@ -376,7 +376,7 @@ interpolation method.
 
     This method has an additional optional scaling parameter.\n
     Through empirical tests a good default value has be determined.
-    (default: `gauss_scale: YAC_DEFAULT_GAUSS_SCALE`)
+    (default: `gauss_scale: YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT`)
 
     <table>
     <caption>Target field</caption>
@@ -425,7 +425,7 @@ the selected radial basis functions.
 
 - Number of source points per target point (default: `n: 9`)
 
-- Scaling factor (default: `rbf_scale: YAC_DEFAULT_RBF_SCALE`)
+- Scaling factor (default: `rbf_scale: YAC_INTERP_RBF_SCALE_DEFAULT`)
 
 - Radial basis function (default: `rbf_kernel: gauss_kernel`)
 

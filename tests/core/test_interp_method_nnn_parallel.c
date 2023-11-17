@@ -234,7 +234,7 @@ static void source_main(MPI_Comm global_comm,
     {yac_interp_method_nnn_new(
        (struct yac_nnn_config){
          .type = YAC_INTERP_NNN_GAUSS, .n = 5,
-         .data.gauss_scale = YAC_DEFAULT_GAUSS_SCALE}),
+         .data.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT}),
      yac_interp_method_fixed_new(-1), NULL}};
 
   struct yac_interp_weights * weights[4];
@@ -358,7 +358,7 @@ static double compute_gauss_result(
     double tgt_distance = get_vector_angle(src_coords[i], tgt_coord);
     weights[i] =
       exp(-1.0 * (tgt_distance * tgt_distance) /
-                 (YAC_DEFAULT_GAUSS_SCALE * src_distance_mean_sq));
+                 (YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT * src_distance_mean_sq));
   }
 
   // compute sum of weights
@@ -431,7 +431,7 @@ static void target_main(MPI_Comm global_comm,
     {yac_interp_method_nnn_new(
        (struct yac_nnn_config){
          .type = YAC_INTERP_NNN_GAUSS, .n = 5,
-         .data.gauss_scale = YAC_DEFAULT_GAUSS_SCALE}),
+         .data.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT}),
      yac_interp_method_fixed_new(-1), NULL}};
 
 

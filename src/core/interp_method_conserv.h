@@ -64,6 +64,11 @@ enum yac_interp_method_conserv_normalisation {
                                     //!< non-masked target cells
 };
 
+#define YAC_INTERP_CONSERV_ORDER_DEFAULT (1)
+#define YAC_INTERP_CONSERV_ENFORCED_CONSERV_DEFAULT (0)
+#define YAC_INTERP_CONSERV_PARTIAL_COVERAGE_DEFAULT (0)
+#define YAC_INTERP_CONSERV_NORMALISATION_DEFAULT (0)
+
 /**
  * constructor for a interpolation method of type interp_method_conserv
  * @param[in] order            1st or 2nd order remapping

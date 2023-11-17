@@ -279,7 +279,7 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
   ref_interp_stack_config[0][0] = yac_interp_stack_config_new();
   yac_interp_stack_config_add_nnn(
     ref_interp_stack_config[0][0], YAC_INTERP_NNN_AVG, 16,
-    YAC_DEFAULT_GAUSS_SCALE);
+    YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT);
   yac_interp_stack_config_add_average(
     ref_interp_stack_config[0][0], YAC_INTERP_AVG_ARITHMETIC, 0);
   yac_interp_stack_config_add_conservative(
@@ -296,7 +296,7 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
     ref_interp_stack_config[0][1], YAC_INTERP_AVG_ARITHMETIC, 0);
   yac_interp_stack_config_add_nnn(
     ref_interp_stack_config[0][1], YAC_INTERP_NNN_DIST, 2,
-    YAC_DEFAULT_GAUSS_SCALE);
+    YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT);
   yac_interp_stack_config_add_conservative(
     ref_interp_stack_config[0][1], 2, 1, 1, YAC_INTERP_CONSERV_FRACAREA);
 
@@ -311,14 +311,14 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
     ref_interp_stack_config[0][2], "check_constructor", "check_do_search");
   yac_interp_stack_config_add_nnn(
     ref_interp_stack_config[0][2], YAC_INTERP_NNN_RBF, 4,
-    YAC_DEFAULT_RBF_SCALE);
+    YAC_INTERP_RBF_SCALE_DEFAULT);
 
   ref_interp_stack_config[0][3] = yac_interp_stack_config_new();
   yac_interp_stack_config_add_nnn(
     ref_interp_stack_config[0][3], YAC_INTERP_NNN_GAUSS, 8, 0.2);
   yac_interp_stack_config_add_spmap(
     ref_interp_stack_config[0][3], 5.0 * YAC_RAD,
-    YAC_DEFAULT_MAX_SEARCH_DISTANCE, YAC_INTERP_SPMAP_DIST);
+    YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT, YAC_INTERP_SPMAP_DIST);
 
   ref_interp_stack_config[0][4] = yac_interp_stack_config_new();
   yac_interp_stack_config_add_creep(

@@ -366,11 +366,12 @@ DEF_INTERP_METHOD(average,
     &reduction_type, &parameter_values[1].bool_value)
   parameter_values[1].enum_value = (int)reduction_type;,
   DEF_ENUM_PARAM(
-    weighted, YAC_INTERP_AVG_ARITHMETIC,
+    weighted, YAC_INTERP_AVG_WEIGHT_TYPE_DEFAULT,
     DEF_NAME_TYPE_PAIR(distance_weighted, YAC_INTERP_AVG_DIST),
     DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_AVG_ARITHMETIC),
     DEF_NAME_TYPE_PAIR(barycentric_coordinate, YAC_INTERP_AVG_BARY)),
-  DEF_BOOL_PARAM(partial_coverage, false));
+  DEF_BOOL_PARAM(
+    partial_coverage, YAC_INTERP_AVG_PARTIAL_COVERAGE_DEFAULT));
 
 // interpolation method n-nearest neighbor
 DEF_INTERP_METHOD(nnn,
@@ -384,12 +385,13 @@ DEF_INTERP_METHOD(nnn,
   parameter_values[0].enum_value = (int)type;
   parameter_values[1].int_value = (int)n;,
   DEF_ENUM_PARAM(
-    weighted, YAC_INTERP_NNN_AVG,
+    weighted, YAC_INTERP_NNN_WEIGHTED_DEFAULT,
     DEF_NAME_TYPE_PAIR(distance_weighted,  YAC_INTERP_NNN_DIST),
     DEF_NAME_TYPE_PAIR(gauss_weighted,     YAC_INTERP_NNN_GAUSS),
     DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_NNN_AVG)),
-  DEF_INT_PARAM(n, 1, 1, INT_MAX),
-  DEF_DBLE_PARAM(gauss_scale, YAC_DEFAULT_GAUSS_SCALE, -DBL_MAX, DBL_MAX));
+  DEF_INT_PARAM(n, YAC_INTERP_NNN_N_DEFAULT, 1, INT_MAX),
+  DEF_DBLE_PARAM(
+    gauss_scale, YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT, -DBL_MAX, DBL_MAX));
 
 // interpolation method conservative
 DEF_INTERP_METHOD(conservative,
@@ -404,11 +406,13 @@ DEF_INTERP_METHOD(conservative,
     &parameter_values[1].bool_value,
     &parameter_values[2].bool_value, &normalisation)
   parameter_values[3].enum_value = (int)normalisation;,
-  DEF_INT_PARAM(order, 1, 1, 2),
-  DEF_BOOL_PARAM(enforced_conservation, false),
-  DEF_BOOL_PARAM(partial_coverage, false),
+  DEF_INT_PARAM(order, YAC_INTERP_CONSERV_ORDER_DEFAULT, 1, 2),
+  DEF_BOOL_PARAM(
+    enforced_conservation, YAC_INTERP_CONSERV_ENFORCED_CONSERV_DEFAULT),
+  DEF_BOOL_PARAM(
+    partial_coverage, YAC_INTERP_CONSERV_PARTIAL_COVERAGE_DEFAULT),
   DEF_ENUM_PARAM(
-    normalisation, YAC_INTERP_CONSERV_DESTAREA,
+    normalisation, YAC_INTERP_CONSERV_NORMALISATION_DEFAULT,
     DEF_NAME_TYPE_PAIR(fracarea, YAC_INTERP_CONSERV_FRACAREA),
     DEF_NAME_TYPE_PAIR(destarea, YAC_INTERP_CONSERV_DESTAREA)));
 
@@ -425,10 +429,13 @@ DEF_INTERP_METHOD(source_to_target_map,
   parameter_values[0].dble_value /= YAC_RAD;
   parameter_values[1].dble_value /= YAC_RAD;
   parameter_values[2].enum_value = (int)weight_type;,
-  DEF_DEG_PARAM(spread_distance, YAC_DEFAULT_SPREAD_DISTANCE, 0.0, 89.9999),
-  DEF_DEG_PARAM(max_search_distance, YAC_DEFAULT_MAX_SEARCH_DISTANCE, 0.0, 179.9999),
+  DEF_DEG_PARAM(
+    spread_distance, YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT, 0.0, 89.9999),
+  DEF_DEG_PARAM(
+    max_search_distance,
+    YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT, 0.0, 179.9999),
   DEF_ENUM_PARAM(
-    weighted, YAC_INTERP_SPMAP_AVG,
+    weighted, YAC_INTERP_SPMAP_WEIGHTED_DEFAULT,
     DEF_NAME_TYPE_PAIR(distance_weighted, YAC_INTERP_SPMAP_DIST),
     DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_SPMAP_AVG)));
 
@@ -440,7 +447,8 @@ DEF_INTERP_METHOD(fixed,
   DEF_INTERP_STACK_ADD(fixed, parameters[0].dble_value),
   DEF_INTERP_STACK_GET(fixed,
     &parameter_values[0].dble_value),
-  DEF_DBLE_PARAM(user_value, DBL_MAX, -DBL_MAX, DBL_MAX));
+  DEF_DBLE_PARAM(
+    user_value, YAC_INTERP_FIXED_VALUE_DEFAULT, -DBL_MAX, DBL_MAX));
 
 // interpolation method user file
 DEF_INTERP_METHOD(user_file,
@@ -464,7 +472,9 @@ DEF_INTERP_METHOD(user_file,
   DEF_INTERP_STACK_GET(user_file,
     &parameter_values[0].str_value,
     &src_grid_name, &tgt_grid_name),
-  DEF_STR_PARAM(filename, NULL, YAC_MAX_FILE_NAME_LENGTH));
+  DEF_STR_PARAM(
+    filename, YAC_INTERP_FILE_WEIGHT_FILE_NAME_DEFAULT,
+    YAC_MAX_FILE_NAME_LENGTH));
 
 // interpolation method check
 DEF_INTERP_METHOD(check,
@@ -474,8 +484,12 @@ DEF_INTERP_METHOD(check,
   DEF_INTERP_STACK_GET(check,
     &parameter_values[0].str_value,
     &parameter_values[1].str_value),
-  DEF_STR_PARAM(constructor_key, "", YAC_MAX_ROUTINE_NAME_LENGTH),
-  DEF_STR_PARAM(do_search_key, "", YAC_MAX_ROUTINE_NAME_LENGTH));
+  DEF_STR_PARAM(
+    constructor_key, YAC_INTERP_CHECK_CONSTRUCTOR_KEY_DEFAULT,
+    YAC_MAX_ROUTINE_NAME_LENGTH),
+  DEF_STR_PARAM(
+    do_search_key, YAC_INTERP_CHECK_DO_SEARCH_KEY_DEFAULT,
+    YAC_MAX_ROUTINE_NAME_LENGTH));
 
 // interpolation method Bernstein Bezier
 DEF_INTERP_METHOD(bernstein_bezier,
@@ -496,16 +510,19 @@ DEF_INTERP_METHOD(rbf,
     "ERROR(get_interp_method_nnn): n-nearest-neighbor type missmatch");
   parameter_values[0].int_value = (int)n;
   parameter_values[2].enum_value = (int)0;,
-  DEF_INT_PARAM(n, 9, 1, INT_MAX),
-  DEF_DBLE_PARAM(rbf_scale, YAC_DEFAULT_RBF_SCALE, -DBL_MAX, DBL_MAX),
-  DEF_ENUM_PARAM(rbf_kernel, 0, DEF_NAME_TYPE_PAIR(gauss_kernel, 0)));
+  DEF_INT_PARAM(n, YAC_INTERP_RBF_N_DEFAULT, 1, INT_MAX),
+  DEF_DBLE_PARAM(rbf_scale, YAC_INTERP_RBF_SCALE_DEFAULT, -DBL_MAX, DBL_MAX),
+  DEF_ENUM_PARAM(
+    rbf_kernel, YAC_INTERP_RBF_KERNEL_DEFAULT,
+    DEF_NAME_TYPE_PAIR(gauss_kernel, 0)));
 
 // interpolation method creep
 DEF_INTERP_METHOD(creep,
   DEF_INTERP_STACK_ADD(creep, parameters[0].int_value),
   DEF_INTERP_STACK_GET(creep,
     &parameter_values[0].int_value),
-  DEF_INT_PARAM(creep_distance, -1, -1, INT_MAX));
+  DEF_INT_PARAM(
+    creep_distance, YAC_INTERP_CREEP_DISTANCE_DEFAULT, -1, INT_MAX));
 
 // interpolation method user_callback
 DEF_INTERP_METHOD(user_callback,
@@ -516,7 +533,9 @@ DEF_INTERP_METHOD(user_callback,
   DEF_INTERP_STACK_ADD(user_callback, (char*)(parameters[0].str_value)),
   DEF_INTERP_STACK_GET(user_callback,
     &parameter_values[0].str_value),
-  DEF_STR_PARAM(func_compute_weights, NULL, YAC_MAX_ROUTINE_NAME_LENGTH));
+  DEF_STR_PARAM(
+    func_compute_weights, YAC_INTERP_CALLBACK_COMPUTE_WEIGHTS_KEY_DEFAULT,
+    YAC_MAX_ROUTINE_NAME_LENGTH));
 
 
 #define ADD_INTERPOLATION(NAME, TYPE) \

@@ -46,6 +46,9 @@
 
 #include "interp_method.h"
 
+#define YAC_INTERP_CHECK_CONSTRUCTOR_KEY_DEFAULT ("")
+#define YAC_INTERP_CHECK_DO_SEARCH_KEY_DEFAULT ("")
+
 typedef void (*func_constructor)(void * user_data);
 typedef void (*func_do_search)(yac_int const * global_ids,
   double const (*coordinates_xyz)[3], size_t count, void * user_data);

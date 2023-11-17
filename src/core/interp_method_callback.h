@@ -56,6 +56,8 @@ typedef void (*yac_func_compute_weights)(
   size_t * result_count, void * user_data);
 #endif
 
+#define YAC_INTERP_CALLBACK_COMPUTE_WEIGHTS_KEY_DEFAULT (NULL)
+
 /** \example test_interp_method_callback_parallel.c
  * A test for the parallel callback interpolation method.
  */

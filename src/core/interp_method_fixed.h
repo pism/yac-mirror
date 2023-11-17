@@ -48,6 +48,8 @@
 
 #include "interp_method.h"
 
+#define YAC_INTERP_FIXED_VALUE_DEFAULT (DBL_MAX)
+
 struct interp_method * yac_interp_method_fixed_new(double value);
 
 #endif // INTERP_METHOD_FIXED_H
