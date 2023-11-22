@@ -815,9 +815,8 @@ static int compute_weights_bary_no(
 
   YAC_ASSERT(
     (cell_type == LON_LAT_CELL) || (cell_type == GREAT_CIRCLE_CELL),
-    "ERROR(compute_weights_bary_yes): barycentric coordinates "
+    "ERROR(compute_weights_bary_no): barycentric coordinates "
     "are only supported for great circle edge cells and lon lat cells")
-
 
   if (cell_type == LON_LAT_CELL) {
 
