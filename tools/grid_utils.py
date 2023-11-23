@@ -303,9 +303,9 @@ class ScripGrid(GridBase):
             y_size = dataset.dimensions["y_"+grid].size
             self.no_cells = x_size * y_size
             self.no_crn = dataset.dimensions["crn_"+grid].size
-            self.clon = np.asfortranarray(dataset[grid+".lon"]).flatten()
+            self.clon = (((180 + np.asfortranarray(dataset[grid+".lon"]).flatten()) % 360) - 180)
             self.clat = np.asfortranarray(dataset[grid+".lat"]).flatten()
-            self.vlon = np.asfortranarray(dataset[grid+".clo"]).flatten()
+            self.vlon = (((180 + np.asfortranarray(dataset[grid+".clo"]).flatten()) % 360) - 180)
             self.vlat = np.asfortranarray(dataset[grid+".cla"]).flatten()
 
         self.vertex_of_cell = np.arange(self.no_cells*self.no_crn).reshape(self.no_crn,-1)
