@@ -753,49 +753,58 @@ static int compute_weights_bary_yes(
       for (size_t i = 0; i < 3; ++i) triangle_indices[0][i] = i;
     }
 
-    int ret = 0;
+    // find the best matching triangle
+    double min_barycentric_coord = -DBL_MAX;
+    double barycentric_coords[3];
+    size_t match_index;
 
-    for (size_t i = 0; !ret && (i < num_vertices - 2); ++i) {
+    for (size_t i = 0; i < num_vertices - 2; ++i) {
 
-      double barycentric_coords[3];
-      memcpy(barycentric_coords, tgt_coords, 3 * sizeof(double));
+      double temp_barycentric_coords[3];
+      memcpy(temp_barycentric_coords, tgt_coords, 3 * sizeof(double));
 
       // compute barycentric coordinates for the current triangle
       compute_barycentric_coords(
-        barycentric_coords, triangle_indices[i], src_coords);
+        temp_barycentric_coords, triangle_indices[i], src_coords);
 
-      // if the current triangle matches with the target point
-      if ((barycentric_coords[0] > - tol) &&
-          (barycentric_coords[1] > - tol) &&
-          (barycentric_coords[2] > - tol)) {
+      double curr_min_barycentric_coord =
+        MIN(temp_barycentric_coords[0],
+            MIN(temp_barycentric_coords[1],
+                temp_barycentric_coords[2]));
 
-        // initialise weights
-        if (num_vertices > 3)
-          for (size_t j = 0; j < num_vertices; ++j) weights[j] = 0.0;
-
-        // apply mask
-        if (src_mask != NULL)
-          for (int j = 0; j < 3; ++j)
-            if (src_mask[triangle_indices[i][j]] == 0)
-              barycentric_coords[j] = 0.0;
-
-        double weight_sum = 0.0;
-        for (int j = 0; j < 3; ++j) {
-          if (barycentric_coords[j] < 1e-4) barycentric_coords[j] = 0.0;
-          else weight_sum += barycentric_coords[j];
-        }
-
-        if (weight_sum < tol) return 0;
-
-        double scale = 1.0 / weight_sum;
-
+      if (curr_min_barycentric_coord > min_barycentric_coord) {
+        min_barycentric_coord = curr_min_barycentric_coord;
+        match_index = i;
         for (int j = 0; j < 3; ++j)
-          weights[triangle_indices[i][j]] = barycentric_coords[j] * scale;
-
-        ret = 1;
+          barycentric_coords[j] = MAX(0.0, temp_barycentric_coords[j]);
       }
     }
-    return ret;
+
+    // initialise weights
+    if (num_vertices > 3)
+      for (size_t j = 0; j < num_vertices; ++j) weights[j] = 0.0;
+
+    // apply mask
+    if (src_mask != NULL)
+      for (int j = 0; j < 3; ++j)
+        if (src_mask[triangle_indices[match_index][j]] == 0)
+          barycentric_coords[j] = 0.0;
+
+    double weight_sum = 0.0;
+    for (int j = 0; j < 3; ++j) {
+      if (barycentric_coords[j] < 1e-4) barycentric_coords[j] = 0.0;
+      else weight_sum += barycentric_coords[j];
+    }
+
+    if (weight_sum < tol) return 0;
+
+    double scale = 1.0 / weight_sum;
+
+    for (int j = 0; j < 3; ++j)
+      weights[triangle_indices[match_index][j]] =
+        barycentric_coords[j] * scale;
+
+    return 1;
   }
 }
 
@@ -847,49 +856,58 @@ static int compute_weights_bary_no(
       for (size_t i = 0; i < 3; ++i) triangle_indices[0][i] = i;
     }
 
-    int ret = 0;
+    // find the best matching triangle
+    double min_barycentric_coord = -DBL_MAX;
+    double barycentric_coords[3];
+    size_t match_index;
 
-    for (size_t i = 0; !ret && (i < num_vertices - 2); ++i) {
+    for (size_t i = 0; i < num_vertices - 2; ++i) {
 
-      double barycentric_coords[3];
-      memcpy(barycentric_coords, tgt_coords, 3 * sizeof(double));
+      double temp_barycentric_coords[3];
+      memcpy(temp_barycentric_coords, tgt_coords, 3 * sizeof(double));
 
       // compute barycentric coordinates for the current triangle
       compute_barycentric_coords(
-        barycentric_coords, triangle_indices[i], src_coords);
+        temp_barycentric_coords, triangle_indices[i], src_coords);
 
-      // if the current triangle matches with the target point
-      if ((barycentric_coords[0] > - tol) &&
-          (barycentric_coords[1] > - tol) &&
-          (barycentric_coords[2] > - tol)) {
+      double curr_min_barycentric_coord =
+        MIN(temp_barycentric_coords[0],
+            MIN(temp_barycentric_coords[1],
+                temp_barycentric_coords[2]));
 
-        // initialise weights
-        if (num_vertices > 3)
-          for (size_t j = 0; j < num_vertices; ++j) weights[j] = 0.0;
-
-        // apply mask
-        if (src_mask != NULL)
-          for (int j = 0; j < 3; ++j)
-            if (!src_mask[triangle_indices[i][j]] &&
-                (barycentric_coords[j] >= 1e-4)) return 0;
-
-        double weight_sum = 0.0;
-        for (int j = 0; j < 3; ++j) {
-          if (barycentric_coords[j] < 1e-4) barycentric_coords[j] = 0.0;
-          else weight_sum += barycentric_coords[j];
-        }
-
-        if (weight_sum < tol) return 0;
-
-        double scale = 1.0 / weight_sum;
-
+      if (curr_min_barycentric_coord > min_barycentric_coord) {
+        min_barycentric_coord = curr_min_barycentric_coord;
+        match_index = i;
         for (int j = 0; j < 3; ++j)
-          weights[triangle_indices[i][j]] = barycentric_coords[j] * scale;
-
-        ret = 1;
+          barycentric_coords[j] = MAX(0.0, temp_barycentric_coords[j]);
       }
     }
-    return ret;
+
+    // initialise weights
+    if (num_vertices > 3)
+      for (size_t j = 0; j < num_vertices; ++j) weights[j] = 0.0;
+
+    // apply mask
+    if (src_mask != NULL)
+      for (int j = 0; j < 3; ++j)
+        if (!src_mask[triangle_indices[match_index][j]] &&
+            (barycentric_coords[j] >= 1e-4)) return 0;
+
+    double weight_sum = 0.0;
+    for (int j = 0; j < 3; ++j) {
+      if (barycentric_coords[j] < 1e-4) barycentric_coords[j] = 0.0;
+      else weight_sum += barycentric_coords[j];
+    }
+
+    if (weight_sum < tol) return 0;
+
+    double scale = 1.0 / weight_sum;
+
+    for (int j = 0; j < 3; ++j)
+      weights[triangle_indices[match_index][j]] =
+        barycentric_coords[j] * scale;
+
+    return 1;
   }
 }
 
