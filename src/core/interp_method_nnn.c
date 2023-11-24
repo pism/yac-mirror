@@ -83,6 +83,9 @@ struct interp_method_nnn {
 struct interp_method_1nn {
 
   struct interp_method_vtable * vtable;
+  void (*interp_weights_add)(
+    struct yac_interp_weights * weights, struct remote_points * tgts,
+    struct remote_point * srcs);
 };
 
 static void compute_weights_avg(
@@ -407,7 +410,8 @@ static size_t do_search_1nn(struct interp_method * method,
     .count = result_count};
 
   // store weights
-  yac_interp_weights_add_direct(weights, &tgts, srcs);
+  ((struct interp_method_1nn *)method)->interp_weights_add(
+    weights, &tgts, srcs);
 
   free(src_points);
   free(tgts.data);
@@ -416,12 +420,43 @@ static size_t do_search_1nn(struct interp_method * method,
   return result_count;
 }
 
+static void interp_weights_add_zero(
+    struct yac_interp_weights * weights, struct remote_points * tgts,
+    struct remote_point * srcs) {
+
+  size_t * num_src_per_tgt = xmalloc(tgts->count * sizeof(*num_src_per_tgt));
+  double * w = xmalloc(tgts->count * sizeof(*w));
+
+  for (size_t i = 0; i < tgts->count; ++i) {
+    num_src_per_tgt[i] = 1;
+    w[i] = 0.0;
+  }
+
+  yac_interp_weights_add_wsum(weights, tgts, num_src_per_tgt, srcs, w);
+
+  free(w);
+  free(num_src_per_tgt);
+}
+
 struct interp_method * yac_interp_method_nnn_new(struct yac_nnn_config config) {
+
+  if (config.type == YAC_INTERP_NNN_ZERO) {
+
+    YAC_ASSERT(
+      config.n == 1,
+      "ERROR(yac_interp_method_nnn_new): n != 1 does not make sense for zero")
+
+    struct interp_method_1nn * method = xmalloc(1 * sizeof(*method));
+    method->vtable = &interp_method_1nn_vtable;
+    method->interp_weights_add = interp_weights_add_zero;
+    return (struct interp_method*)method;
+  }
 
   if (config.n == 1) {
 
     struct interp_method_1nn * method = xmalloc(1 * sizeof(*method));
     method->vtable = &interp_method_1nn_vtable;
+    method->interp_weights_add = yac_interp_weights_add_direct;
     return (struct interp_method*)method;
   }
 

@@ -64,6 +64,7 @@ enum yac_interp_nnn_weight_type {
   YAC_INTERP_NNN_DIST  = 1, //!< distance weighted average of n source points
   YAC_INTERP_NNN_GAUSS = 2, //!< distance with Gauss weights of n source points
   YAC_INTERP_NNN_RBF   = 3, //!< radial basis functions
+  YAC_INTERP_NNN_ZERO  = 4, //!< all weights are set to zero
 };
 
 #define YAC_INTERP_NNN_WEIGHTED_DEFAULT (0)

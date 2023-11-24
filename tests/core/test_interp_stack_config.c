@@ -133,11 +133,11 @@ int main (void) {
       CHECK_STACKS(average, interp_avg_weight_type, partial_coverage)))
 
   // compare nnn config
-  //  for YAC_INTERP_NNN_AVG and YAC_INTERP_NNN_DIST the scale parameter
-  //  is being ignored
+  //  for YAC_INTERP_NNN_AVG, YAC_INTERP_NNN_DIST, and YAC_INTERP_NNN_ZERO
+  //  the scale parameter is being ignored
   FOREACH_ENUM(
     interp_nnn_weight_type,
-    ARGS(YAC_INTERP_NNN_AVG, YAC_INTERP_NNN_DIST),
+    ARGS(YAC_INTERP_NNN_AVG, YAC_INTERP_NNN_DIST, YAC_INTERP_NNN_ZERO),
     FOREACH_INT(
       counts, ARGS(1,3,9),
       FOREACH_DBLE(

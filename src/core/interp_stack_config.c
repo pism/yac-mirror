@@ -991,10 +991,11 @@ void yac_interp_stack_config_add_nnn_f2c(
     (type == YAC_INTERP_NNN_AVG) ||
     (type == YAC_INTERP_NNN_DIST) ||
     (type == YAC_INTERP_NNN_GAUSS) ||
-    (type == YAC_INTERP_NNN_RBF),
+    (type == YAC_INTERP_NNN_RBF) ||
+    (type == YAC_INTERP_NNN_ZERO),
     "ERROR(yac_interp_stack_config_add_nnn_f2c): "
     "type must be one of YAC_INTERP_NNN_AVG/YAC_INTERP_NNN_DIST/"
-    "YAC_INTERP_NNN_GAUSS/YAC_INTERP_NNN_RBF.")
+    "YAC_INTERP_NNN_GAUSS/YAC_INTERP_NNN_RBF/YAC_INTERP_NNN_ZERO.")
 
   yac_interp_stack_config_add_nnn(
     interp_stack_config, (enum yac_interp_nnn_weight_type)type, n, scale);

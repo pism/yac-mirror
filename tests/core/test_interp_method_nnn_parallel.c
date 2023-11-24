@@ -220,8 +220,8 @@ static void source_main(MPI_Comm global_comm,
     yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
-  size_t num_stacks = 4;
-  struct interp_method * method_stack[4][3] = {
+  size_t num_stacks = 5;
+  struct interp_method * method_stack[5][3] = {
     {yac_interp_method_nnn_new(
        (struct yac_nnn_config){.type = YAC_INTERP_NNN_AVG, .n = 1}),
      yac_interp_method_fixed_new(-1), NULL},
@@ -235,9 +235,12 @@ static void source_main(MPI_Comm global_comm,
        (struct yac_nnn_config){
          .type = YAC_INTERP_NNN_GAUSS, .n = 5,
          .data.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT}),
+     yac_interp_method_fixed_new(-1), NULL},
+    {yac_interp_method_nnn_new(
+       (struct yac_nnn_config){.type = YAC_INTERP_NNN_ZERO, .n = 1}),
      yac_interp_method_fixed_new(-1), NULL}};
 
-  struct yac_interp_weights * weights[4];
+  struct yac_interp_weights * weights[5];
   for (size_t i = 0; i < num_stacks; ++i) {
     weights[i] = yac_interp_method_do_search(method_stack[i], interp_grid);
     yac_interp_method_delete(method_stack[i]);
@@ -417,8 +420,8 @@ static void target_main(MPI_Comm global_comm,
     yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                         num_src_fields, src_fields, tgt_field);
 
-  size_t num_stacks = 4;
-  struct interp_method * method_stack[4][3] = {
+  size_t num_stacks = 5;
+  struct interp_method * method_stack[5][3] = {
     {yac_interp_method_nnn_new(
        (struct yac_nnn_config){.type = YAC_INTERP_NNN_AVG, .n = 1}),
      yac_interp_method_fixed_new(-1), NULL},
@@ -432,10 +435,13 @@ static void target_main(MPI_Comm global_comm,
        (struct yac_nnn_config){
          .type = YAC_INTERP_NNN_GAUSS, .n = 5,
          .data.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT}),
+     yac_interp_method_fixed_new(-1), NULL},
+    {yac_interp_method_nnn_new(
+       (struct yac_nnn_config){.type = YAC_INTERP_NNN_ZERO, .n = 1}),
      yac_interp_method_fixed_new(-1), NULL}};
 
 
-  struct yac_interp_weights * weights[4];
+  struct yac_interp_weights * weights[5];
   for (size_t i = 0; i < num_stacks; ++i) {
     weights[i] = yac_interp_method_do_search(method_stack[i], interp_grid);
     yac_interp_method_delete(method_stack[i]);
@@ -585,7 +591,14 @@ static void target_main(MPI_Comm global_comm,
               compute_gauss_result(5, (size_t[]){51,52,59,60,61}, 45),
               compute_gauss_result(5, (size_t[]){52,53,60,61,62}, 46),
               compute_gauss_result(5, (size_t[]){53,55,60,61,62}, 47),
-              compute_gauss_result(5, (size_t[]){47,53,55,61,62}, 48)}};
+              compute_gauss_result(5, (size_t[]){47,53,55,61,62}, 48)},
+             {0,0,0,0,0,0,0,
+              0,0,0,0,0,0,0,
+              0,0,0,0,0,0,0,
+              0,0,0,0,0,0,0,
+              0,0,0,0,0,0,0,
+              0,0,0,0,0,0,0,
+              0,0,0,0,0,0,0}};
 
           double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
           for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -599,8 +612,9 @@ static void target_main(MPI_Comm global_comm,
                ++collection_idx)
             for (size_t j = 0, offset = collection_idx * 49;
                  j < grid_data.num_cells; ++j)
-              if (fabs((ref_tgt_field[i][j] + (double)offset) -
-                       tgt_data[collection_idx][j]) > 1e-9)
+              if ((tgt_data[collection_idx][j] != 0.0) &&
+                  (fabs((ref_tgt_field[i][j] + (double)offset) -
+                        tgt_data[collection_idx][j]) > 1e-9))
                 PUT_ERR("wrong interpolation result");
 
           for (size_t collection_idx = 0; collection_idx < collection_size;

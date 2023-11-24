@@ -88,6 +88,7 @@ module mo_yac_core
      enumerator :: YAC_INTERP_NNN_DIST   = 1
      enumerator :: YAC_INTERP_NNN_GAUSS  = 2
      enumerator :: YAC_INTERP_NNN_RBF    = 3
+     enumerator :: YAC_INTERP_NNN_ZERO   = 4
   end enum
 
   enum, bind(c)

@@ -112,6 +112,7 @@ int const YAC_NNN_AVG = YAC_INTERP_NNN_AVG;
 int const YAC_NNN_DIST = YAC_INTERP_NNN_DIST;
 int const YAC_NNN_GAUSS = YAC_INTERP_NNN_GAUSS;
 int const YAC_NNN_RBF = YAC_INTERP_NNN_RBF;
+int const YAC_NNN_ZERO = YAC_INTERP_NNN_ZERO;
 
 int const YAC_CONSERV_DESTAREA = YAC_INTERP_CONSERV_DESTAREA;
 int const YAC_CONSERV_FRACAREA = YAC_INTERP_CONSERV_FRACAREA;
@@ -3362,7 +3363,8 @@ void yac_cadd_interp_stack_config_nnn(
     (type == YAC_INTERP_NNN_AVG) ||
     (type == YAC_INTERP_NNN_DIST) ||
     (type == YAC_INTERP_NNN_GAUSS) ||
-    (type == YAC_INTERP_NNN_RBF),
+    (type == YAC_INTERP_NNN_RBF) ||
+    (type == YAC_INTERP_NNN_ZERO),
     "ERROR(yac_add_interp_stack_config_nnn): invalid weightening type")
 
   yac_interp_stack_config_add_nnn(

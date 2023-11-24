@@ -110,6 +110,7 @@ extern int const YAC_NNN_AVG;
 extern int const YAC_NNN_DIST;
 extern int const YAC_NNN_GAUSS;
 extern int const YAC_NNN_RBF;
+extern int const YAC_NNN_ZERO;
 
 extern int const YAC_CONSERV_DESTAREA;
 extern int const YAC_CONSERV_FRACAREA;
