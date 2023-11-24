@@ -214,7 +214,7 @@ as described here: \ref io_config_detail.
 
 \section file_opt Options
 
-- filename (maximum length is \ref MAX_FILE_NAME_LENGTH)
+- filename (maximum length is \ref YAC_MAX_FILE_NAME_LENGTH)
 
   Path to the weight file.
 

@@ -64,7 +64,7 @@ struct yac_basic_grid_data yac_read_scrip_basic_grid_data(
  *                                  lon/lat circles
  * @param[out] cell_coord_idx       index at which cell centers are registerd
  *                                  in the basic grid
- * @param[ouŧ] duplicated_cell_idx  indices of all duplicated cells
+ * @param[out] duplicated_cell_idx  indices of all duplicated cells
  * @param[out] orig_cell_global_ids global ids of the original cells
  * @param[out] nbr_duplicated_cells number of duplicated cells
  * @return basic grid
@@ -94,7 +94,7 @@ struct yac_basic_grid * yac_read_scrip_basic_grid(
  *                                  lon/lat circles
  * @param[out] cell_coord_idx       index at which cell centers are registerd
  *                                  in the basic grid
- * @param[ouŧ] duplicated_cell_idx  indices of all duplicated cells
+ * @param[out] duplicated_cell_idx  indices of all duplicated cells
  * @param[out] orig_cell_global_ids global ids of the original cells
  * @param[out] nbr_duplicated_cells number of duplicated cells
  * @return basic grid
@@ -125,7 +125,7 @@ struct yac_basic_grid * yac_read_scrip_basic_grid_parallel(
  * @param[out] y_cells               latitude coordinates of cell points
  * @param[out] cell_to_vertex        vertices indices per cell
  * @param[out] cell_core_mask        cell core mask
- * @param[ouŧ] duplicated_cell_idx  indices of all duplicated cells
+ * @param[out] duplicated_cell_idx  indices of all duplicated cells
  * @param[out] orig_cell_idx        indices of the original cells
  * @param[out] nbr_duplicated_cells number of duplicated cells
  * @remark NULL is a valid argument for duplicated_cell_idx,

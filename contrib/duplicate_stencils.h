@@ -49,8 +49,8 @@
 #include "interp_weights.h"
 #include "basic_grid.h"
 
-/** \example test_duplicate_stencils.c
- * A test for the generation of cubed sphere grids used in several toy models.
+/** \example test_duplicate_stencils_parallel.c
+ * Test for stencil duplication.
  */
 
 /**

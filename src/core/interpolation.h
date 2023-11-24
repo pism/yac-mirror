@@ -46,7 +46,11 @@
 #ifndef INTERPOLATION_H
 #define INTERPOLATION_H
 
-/** \example test_interpolation_parallel1.c
+/** \example test_interpolation_parallel1_c.c
+ * A test for internal interpolation routines.
+ */
+
+/** \example test_interpolation_parallel1.F90
  * A test for internal interpolation routines.
  */
 

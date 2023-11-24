@@ -49,10 +49,6 @@
 #include "dist_grid.h"
 #include "geometry.h"
 
-/** \example test_dist_grid_pair_parallel.c
- * A test for distributed grid pairs.
- */
-
 struct yac_dist_grid;
 typedef size_t const (* const const_size_t_2_pointer)[2];
 typedef int const * const const_int_pointer;
