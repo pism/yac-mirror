@@ -51,7 +51,7 @@
 module mo_yac_core
   use, intrinsic :: iso_c_binding, only : c_int, c_long, &
                                         & c_long_long, c_short, c_char, &
-                                        & c_size_t, c_double
+                                        & c_size_t, c_double, c_null_char
 
   implicit none
 
@@ -135,6 +135,9 @@ module mo_yac_core
   real(kind=c_double), parameter :: YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT_F = 0.0_c_double
   real(kind=c_double), parameter :: YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT_F = 0.0_c_double
   integer(kind=c_int), parameter :: YAC_INTERP_SPMAP_WEIGHTED_DEFAULT_F = 0_c_int
+
+  character(kind=c_char,len=*), parameter :: YAC_INTERP_CHECK_CONSTRUCTOR_KEY_DEFAULT_F = "" // c_null_char
+  character(kind=c_char,len=*), parameter :: YAC_INTERP_CHECK_DO_SEARCH_KEY_DEFAULT_F = "" // c_null_char
 
   !---------------------------
   ! Interpolation weight enums
@@ -606,6 +609,17 @@ module mo_yac_core
       integer(kind=c_int), value :: n
     end subroutine yac_interp_stack_config_add_creep_c
 
+    subroutine yac_interp_stack_config_add_check_c( &
+      interp_stack_config, constructor_key, do_search_key) &
+      bind ( C, name='yac_interp_stack_config_add_check' )
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr), value     :: interp_stack_config
+      character(kind=c_char) :: constructor_key(*)
+      character(kind=c_char) :: do_search_key(*)
+    end subroutine yac_interp_stack_config_add_check_c
+
     function yac_interp_stack_config_compare_c(a, b) &
       bind ( C, name='yac_interp_stack_config_compare' )
 
@@ -817,6 +831,39 @@ module mo_yac_core
        integer ( kind=c_int ), value           :: line       !< [IN] line number
 
      end subroutine yac_abort_message_c
+
+  end interface
+
+  !---------------------------------
+  ! Setting of callback routines for
+  ! check interpolation method
+  !---------------------------------
+
+  interface
+
+     subroutine yac_interp_method_check_add_constructor_callback_c ( &
+       constructor_callback, user_data, key ) &
+       bind ( c, name='yac_interp_method_check_add_constructor_callback' )
+
+       use, intrinsic :: iso_c_binding, only : c_funptr, c_ptr, c_char
+
+       type(c_funptr), value                   :: constructor_callback
+       type(c_ptr), value                      :: user_data
+       character ( kind=c_char ), dimension(*) :: key
+
+     end subroutine yac_interp_method_check_add_constructor_callback_c
+
+     subroutine yac_interp_method_check_add_do_search_callback_c ( &
+       do_search_callback, user_data, key ) &
+       bind ( c, name='yac_interp_method_check_add_do_search_callback' )
+
+       use, intrinsic :: iso_c_binding, only : c_funptr, c_ptr, c_char
+
+       type(c_funptr), value                   :: do_search_callback
+       type(c_ptr), value                      :: user_data
+       character ( kind=c_char ), dimension(*) :: key
+
+     end subroutine yac_interp_method_check_add_do_search_callback_c
 
   end interface
 
