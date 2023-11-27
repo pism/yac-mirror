@@ -113,7 +113,7 @@ int main(int argc, char** argv) {
 
     for (int i = 0; i < NUM_FORMATS; ++i) {
       sprintf(config_filename,
-               "%stemp_couple_config_test.%s", argv[1], formats[i].ext);
+               "temp_couple_config_test.%s", formats[i].ext);
       write_couple_config_to_YAML(
         couple_config, config_filename, formats[i].emit_flags);
 
