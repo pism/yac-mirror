@@ -6,3 +6,11 @@ Source: https://dkrz-sw.gitlab-pages.dkrz.de/yac/
 Files: config/checkdoc/*.txt
 Copyright: 2024 The YAC Authors
 License: BSD-3-Clause
+
+Files: doc/Figures/*.png
+Copyright: 2024 The YAC Authors
+License: CC-BY-4.0
+
+Files: doc/Figures/*.jpg
+Copyright: 2024 The YAC Authors
+License: CC-BY-4.0

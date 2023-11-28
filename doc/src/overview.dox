@@ -1,3 +1,7 @@
+# Copyright (c) 2024 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+
 /*! @page overview Interface Overview
 
 <p>The coupling and associated tasks can be grouped into four different phases, the
