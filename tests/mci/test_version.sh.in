@@ -1,5 +1,9 @@
 #!@SHELL@
 
+# Copyright (c) 2024 The YAC Authors
+#
+# SPDX-License-Identifier: CC0-1.0
+
 expected=' YAC Version: v@PACKAGE_VERSION@'
 
 # Filter out VERBOSE output:

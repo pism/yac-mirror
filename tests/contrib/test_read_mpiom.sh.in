@@ -1,5 +1,8 @@
 #!@SHELL@
 
+# Copyright (c) 2024 The YAC Authors
+#
+# SPDX-License-Identifier: CC0-1.0
 
 GRID_DIR=@top_srcdir@/grids/
 

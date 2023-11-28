@@ -1,4 +1,7 @@
 #!@SHELL@
 
+# Copyright (c) 2024 The YAC Authors
+#
+# SPDX-License-Identifier: CC0-1.0
 
 ./test_read_woa_data.x
