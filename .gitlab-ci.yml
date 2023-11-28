@@ -1,3 +1,7 @@
+# Copyright (c) 2024 The YAC Authors
+#
+# SPDX-License-Identifier: CC0-1.0
+
 #run for all commits to the master branch and for merge requests
 workflow:
   rules:
