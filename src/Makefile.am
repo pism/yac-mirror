@@ -65,6 +65,8 @@ if !ENABLE_LIB_CORE_ONLY
 SUBDIRS += mci
 
 lib_LIBRARIES = libyac.a
+# Keep 'make dist' working:
+nodist_libyac_a_SOURCES = libyac.c
 
 manifests = core/manifest.txt mci/manifest.txt
 

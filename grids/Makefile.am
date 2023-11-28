@@ -16,3 +16,6 @@ $(icon_grids):
 
 distclean-local:
 	rm -f $(icon_grids)
+
+EXTRA_DIST = \
+        GR30_lsm.nc

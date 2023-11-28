@@ -197,7 +197,8 @@ libyac_core_a_SOURCES = \
         yac_mpi_common.h \
         yac_mpi_internal.h \
         yac_types.h \
-        feenableexcept.h
+        feenableexcept.h \
+        interpolation_internal.h
 
 AM_CFLAGS = \
         $(PIC_CFLAGS) \

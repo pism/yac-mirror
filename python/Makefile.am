@@ -39,28 +39,35 @@ install-exec-local:
 mostlyclean-local:
 	-rm -f yac.c
 
+generated_scripts = \
+        tests/multithreading.py \
+        tests/par_nc2plot_test.py \
+        tests/par_noise2nc_test.py \
+        tests/par_plot_noise_test.py \
+        tests/seq_nc2plot_test.py \
+        tests/seq_noise2nc_test.py \
+        tests/seq_plot_noise_test.py
+
 clean-local:
-	-rm -rf tests/seq_noise
-	-rm -rf tests/par_noise
-	-rm -rf tests/seq_nc_noise
-	-rm -rf tests/par_nc_noise
-	-rm -f tests/seq_noise.nc
-	-rm -f tests/par_noise.nc
+	-rm -f $(generated_scripts)
+	-rm -f tests/*.nc
 	-rm -rf tests/noise_0
 	-rm -rf build yac.egg-info yac
 
 TEST_EXTENSIONS = .sh
 
 EXTRA_DIST = \
-        __init__.py \
-        examples/__init__.py \
-        examples/driver.py \
-        examples/netcdf_reader.py \
-        examples/netcdf_writer.py \
-        examples/noisegenerator.py \
-        examples/plotter.py \
-        utils/__init__.py \
-        utils/grid_utils.py \
+        src/__init__.py \
+        src/examples/__init__.py \
+        src/examples/driver.py \
+        src/examples/netcdf_reader.py \
+        src/examples/netcdf_writer.py \
+        src/examples/noisegenerator.py \
+        src/examples/plotter.py \
+        src/utils/__init__.py \
+        src/utils/__init__.py \
+        src/utils/grid_utils.py \
+        tests/test_interface.py \
         yac.pyx
 
 TESTS = \
