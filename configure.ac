@@ -1,3 +1,7 @@
+# Copyright (c) 2024 The YAC Authors
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 AC_PREREQ([2.69])
 AC_INIT([yac], [3.0.3], [hanke@dkrz.de], [],
   [https://dkrz-sw.gitlab-pages.dkrz.de/yac/])

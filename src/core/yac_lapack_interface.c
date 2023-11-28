@@ -1,3 +1,7 @@
+// Copyright (c) 2024 The YAC Authors
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
 #include "yac_lapack_interface.h"
 
 #if YAC_LAPACK_INTERFACE_ID == 3 // ATLAS CLAPACK

@@ -1,3 +1,7 @@
+! Copyright (c) 2024 The YAC Authors
+!
+! SPDX-License-Identifier: BSD-3-Clause
+
 ! Main test program
 PROGRAM access_core
 

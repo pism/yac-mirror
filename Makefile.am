@@ -1,3 +1,7 @@
+# Copyright (c) 2024 The YAC Authors
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 SUBDIRS = src grids
 
 if !ENABLE_LIB_CORE_ONLY

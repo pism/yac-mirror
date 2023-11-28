@@ -1,3 +1,7 @@
+# Copyright (c) 2024 The YAC Authors
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 noinst_PROGRAMS = \
     OASIS3_MCT_example/OASIS3_MCT_example.x \
     access_core/access_core.x \
