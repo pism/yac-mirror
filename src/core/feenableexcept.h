@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: David N. Williams
+//
+// SPDX-License-Identifier: CC0-1.0
+
 /*   Title:  Floating-point exception handling example
     Author:  David N. Williams
       File:  fe-handlng-example.c
