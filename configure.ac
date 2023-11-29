@@ -192,6 +192,9 @@ yac_abs_top_builddir=$ac_abs_top_builddir
 dnl Check for libm.
 AC_SEARCH_LIBS([cos], [m])
 
+dnl Check for curl
+AM_MISSING_PROG([CURL], [curl])
+
 dnl Check for pthread.
 dnl We build and run the multithreading tests if pthread is found and does not
 dnl require switching the compiler executable (i.e. $PTHREAD_CC = $CC):
@@ -827,6 +830,7 @@ AC_CONFIG_FILES([
         clapack/Makefile
         contrib/Makefile
         examples/Makefile
+        grids/Makefile
         mtime/Makefile
         python/Makefile
         python/setup.py

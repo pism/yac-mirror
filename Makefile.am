@@ -1,4 +1,4 @@
-SUBDIRS = src
+SUBDIRS = src grids
 
 if !ENABLE_LIB_CORE_ONLY
 if !EXTERNAL_MTIME
