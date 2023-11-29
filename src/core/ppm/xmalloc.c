@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: Thomas Jahns <jahns@dkrz.de>
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
 /**
  * @file xmalloc.c
  * @brief fail-safe [cm]alloc wrappers

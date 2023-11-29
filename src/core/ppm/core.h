@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: Thomas Jahns <jahns@dkrz.de>
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
 /**
  * @file core.h --- interface to user-adjustable core routines of scales ppm
  *
@@ -50,6 +54,7 @@
  *
  * Code:
  */
+
 #ifndef PPM_CORE_H
 #define PPM_CORE_H
 

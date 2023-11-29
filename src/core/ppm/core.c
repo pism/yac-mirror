@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: Thomas Jahns <jahns@dkrz.de>
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
 /**
  * @file core.c
  * @brief interface to user-adjustable core routines of scales ppm

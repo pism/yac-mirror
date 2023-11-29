@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: Thomas Jahns <jahns@dkrz.de>
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
 /**
  * @file symprefix.h
  * @brief Define library-specific symbol prefix macros

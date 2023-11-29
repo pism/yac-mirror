@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: Thomas Jahns <jahns@dkrz.de>
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
 /**
  * @file ppm_xfuncs.h
  * @brief add versions of standard API functions not returning on error
