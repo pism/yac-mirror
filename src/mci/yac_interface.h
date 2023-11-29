@@ -2091,25 +2091,6 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
 #endif
 
 /**
- * redirect stderr and stdout into files with names depending on the process ID
- *
- * The original version was part of the OASIS4 coupler and has been adjusted to
- * work for yac.
- *
- * @param[in]  filestem   basename of stdout/stderr files
- * @param[in]  parallel   flag for direction of output
-                             parallel = 1 : Create single output files for each process
-                             otherwise    : Create output files only for process 0.
-                                           The output of other processes is not redirected.
- * @param[in]  my_pe      local rank
- * @param[in]  npes       total number of processes in set
- */
-
-void yac_redirstdout ( const char *filestem,
-                       int parallel, int my_pe,
-                       int npes );
-
-/**
  * Calls the currently set abort handler (\ref abort_default "yac_abort_default" by default)
  * @param[in] comm   MPI communicator used to call MPI_Abort
  * @param[in] msg    message text to print

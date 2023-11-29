@@ -91,10 +91,6 @@ char const * yac_couple_config_get_end_datetime(
 void yac_couple_config_set_datetime(
   struct yac_couple_config * couple_config,
   char const * start, char const * end);
-int yac_couple_config_get_redirect_stdout(
-  struct yac_couple_config * couple_config);
-void yac_couple_config_set_redirect_stdout(
-  struct yac_couple_config * couple_config, int redirect_stdout);
 
 // components
 size_t yac_couple_config_get_num_components(

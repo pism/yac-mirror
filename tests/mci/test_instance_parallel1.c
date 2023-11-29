@@ -123,8 +123,6 @@ int main(int argc, char** argv) {
         yac_instance_new(MPI_COMM_WORLD);
       yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
 
-      yac_couple_config_set_redirect_stdout(
-        yac_instance_get_couple_config(instance), 1);
       char const * component_names[2] = {"comp_1", "comp_2"};
       yac_instance_def_components(
         instance, &(component_names[rank >> 1]), 1);
@@ -158,9 +156,6 @@ int main(int argc, char** argv) {
       yac_instance_add_field(
         instance, "field_1", 0, grid, interp_fields, 1,
         collection_size, timestep_iso8601);
-
-      yac_couple_config_set_redirect_stdout(
-        yac_instance_get_couple_config(instance), 0);
 
       char * yaml_filename =
         strcat(

@@ -803,7 +803,6 @@ AC_CONFIG_FILES([
         tests/mci/test_instance_parallel2.sh
         tests/mci/test_instance_parallel3.sh
         tests/mci/test_instance_parallel4.sh
-        tests/mci/test_redirstdout.sh
         tests/mci/test_restart.sh
         tests/mci/test_restart2.sh
         tests/mci/test_version.sh

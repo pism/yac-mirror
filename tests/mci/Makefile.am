@@ -42,7 +42,6 @@ test_SCRIPTS_ =                                        \
         test_mpi_handshake_c.sh                        \
         test_multithreading.sh                         \
         test_query_routines.sh                         \
-        test_redirstdout.sh                            \
         test_restart.sh                                \
         test_restart2.sh                               \
         test_version.sh
@@ -81,8 +80,6 @@ check_PROGRAMS +=                        \
         test_dummy_coupling8_c.x         \
         test_dummy_coupling9.x           \
         test_dummy_coupling9_c.x         \
-        test_redirstdout.x               \
-        test_redirstdout_c.x             \
         test_restart2.x
 
 if TEST_PTHREAD
@@ -161,8 +158,7 @@ test_mpi_handshake.log: test_instance_parallel4.log
 test_mpi_handshake_c.log: test_mpi_handshake.log
 test_multithreading.log: test_mpi_handshake_c.log
 test_query_routines.log: test_multithreading.log
-test_redirstdout.log: test_query_routines.log
-test_restart.log: test_redirstdout.log
+test_restart.log: test_query_routines.log
 test_restart2.log: test_restart.log
 test_version.log: test_restart2.log
 endif
@@ -273,10 +269,6 @@ test_dummy_coupling7_dble.$(OBJEXT): $(utest_FCDEPS) test_dummy_coupling7.inc
 test_dummy_coupling7_real_x_LDADD = $(FCLDADD)
 test_dummy_coupling7_real_x_SOURCES = test_dummy_coupling7_real.F90 test_dummy_coupling7.inc
 test_dummy_coupling7_real.$(OBJEXT): $(utest_FCDEPS) test_dummy_coupling7.inc
-
-test_redirstdout_x_LDADD = $(FCLDADD)
-test_redirstdout_x_SOURCES = test_redirstdout.F90
-test_redirstdout.$(OBJEXT): $(utest_FCDEPS)
 
 test_restart_c_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
 

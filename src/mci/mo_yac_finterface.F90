@@ -2679,22 +2679,7 @@ module mo_yac_finterface
 
  end interface
 
-! ---------------------------------------------------------------------
-
-  interface yac_redirstdout
-
-     subroutine yac_redirstdout_f ( filestem, parallel, my_pe, npes )
-
-       character(len=*), intent (in) :: filestem
-       integer, intent(in) :: parallel
-       integer, intent(in) :: my_pe
-       integer, intent(in) :: npes
-
-     end subroutine yac_redirstdout_f
-
-  end interface yac_redirstdout
-
-  ! --- ISO_C interface -------------------------------------------------
+! --- ISO_C interface -------------------------------------------------
 
   !> \example test_abort.F90
   !! This contains an example on how to use yac_abort_message.

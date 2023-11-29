@@ -82,8 +82,7 @@ libyac_mci_a_SOURCES = \
         version.h \
         yac_finterface.F90 \
         yac_interface.c \
-        yac_interface.h \
-        yac_redirstdout.c
+        yac_interface.h
 
 AM_CFLAGS = \
         $(PIC_CFLAGS) \

@@ -128,8 +128,6 @@ struct yac_couple_config {
 
   struct yac_couple_config_couple * couples;
   size_t num_couples;
-
-  int redirect_stdout;
 };
 
 struct yac_couple_config * yac_couple_config_new() {
@@ -148,8 +146,6 @@ struct yac_couple_config * yac_couple_config_new() {
 
   couple_config->couples = NULL;
   couple_config->num_couples = 0;
-
-  couple_config->redirect_stdout = 0;
 
   return couple_config;
 }
@@ -1596,23 +1592,6 @@ char const * yac_couple_config_get_tgt_mask_name(
       couples[couple_idx].
         field_couples[field_couple_idx].
           tgt_mask_name;
-}
-
-int yac_couple_config_get_redirect_stdout(
-  struct yac_couple_config * couple_config) {
-
-  return couple_config->redirect_stdout;
-}
-
-void yac_couple_config_set_redirect_stdout(
-  struct yac_couple_config * couple_config, int redirect_stdout) {
-
-  YAC_ASSERT(
-    (redirect_stdout >= 0) && (redirect_stdout <= 2),
-    "ERROR(yac_couple_config_set_redirect_stdout): "
-    "invalid redirect_stdout out value (has to be 0 <= x <= 2)");
-
-  couple_config->redirect_stdout = redirect_stdout;
 }
 
 int yac_couple_config_contains_grid_name(

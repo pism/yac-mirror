@@ -666,7 +666,6 @@
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac_redirstdout
         <li> \ref yac_abort_message
         <li> \ref yac_abort
         <li> \ref yac_restore_default_abort_handler
@@ -676,7 +675,6 @@
         <li> \ref yac_set_default_comm
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac_redirstdout
         <li> \ref yac_abort_message
   <tr>
     <td style="vertical-align:top;width:33%">
@@ -945,31 +943,6 @@
     <td style="vertical-align:top;width:33%">
       \code{.py}
         oce_atm_comm = yac.get_comps_comm(["ocean", "atmosphere"])
-      \endcode
-  <tr>
-    <td colspan="3" style="padding-top:10px;padding-bottom:10px">
-      Once the components are defined, it is possibile to redirect the standard
-      out and standard error output. (Since this can result in the generation
-      of a lot of files, which can cause problems for some file systems, the user
-      should be cautious with this!)
-  <tr>
-    <td style="vertical-align:top;width:33%">
-      \code{.c}
-        int rank, size;
-
-        MPI_Comm_rank ( comp_communicator, &rank );
-        MPI_Comm_size ( comp_communicator, &size );
-
-        yac_redirstdout ( comp_name, 1, rank, size );
-      \endcode
-    <td style="vertical-align:top;width:33%">
-      \code{.f90}
-        INTEGER :: rank, npes, ierror
-
-        CALL mpi_comm_rank ( comp_comm, rank, ierror )
-        CALL mpi_comm_size ( comp_comm, npes, ierror )
-
-        CALL yac_redirstdout ( TRIM(comp_name), 1, rank, npes )
       \endcode
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
