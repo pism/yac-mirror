@@ -114,7 +114,8 @@ noinst_PROGRAMS = OASIS3_MCT_example/OASIS3_MCT_example.x$(EXEEXT) \
 	toy_atm_ocn/toy_mpiom_ocn.x$(EXEEXT) \
 	toy_atm_ocn/toy_woa_ocn.x$(EXEEXT) $(am__EXEEXT_1)
 @HAVE_NETCDF_TRUE@am__append_1 = \
-@HAVE_NETCDF_TRUE@        interpolation_benchmark/generate_OASIS_mask_file.x
+@HAVE_NETCDF_TRUE@        interpolation_benchmark/generate_OASIS_mask_file.x          \
+@HAVE_NETCDF_TRUE@        toy_output/toy_output.x
 
 subdir = examples
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
@@ -144,7 +145,8 @@ CONFIG_HEADER = $(top_builddir)/src/config.h \
 CONFIG_CLEAN_FILES = GR30_lsm.nc icon_grid_R02B03_G.nc \
 	icon_grid_R02B03_O.nc
 CONFIG_CLEAN_VPATH_FILES =
-@HAVE_NETCDF_TRUE@am__EXEEXT_1 = interpolation_benchmark/generate_OASIS_mask_file.x$(EXEEXT)
+@HAVE_NETCDF_TRUE@am__EXEEXT_1 = interpolation_benchmark/generate_OASIS_mask_file.x$(EXEEXT) \
+@HAVE_NETCDF_TRUE@	toy_output/toy_output.x$(EXEEXT)
 PROGRAMS = $(noinst_PROGRAMS)
 OASIS3_MCT_example_OASIS3_MCT_example_x_SOURCES =  \
 	OASIS3_MCT_example/OASIS3_MCT_example.c
@@ -302,6 +304,12 @@ toy_multi_toy_multi_unstruct_2_x_OBJECTS =  \
 	$(am_toy_multi_toy_multi_unstruct_2_x_OBJECTS)
 toy_multi_toy_multi_unstruct_2_x_DEPENDENCIES =  \
 	$(top_builddir)/contrib/libgridio.a $(am__DEPENDENCIES_3)
+am_toy_output_toy_output_x_OBJECTS = toy_output/toy_output.$(OBJEXT)
+toy_output_toy_output_x_OBJECTS =  \
+	$(am_toy_output_toy_output_x_OBJECTS)
+toy_output_toy_output_x_LDADD = $(LDADD)
+toy_output_toy_output_x_DEPENDENCIES = $(am__DEPENDENCIES_2) \
+	$(am__DEPENDENCIES_1)
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
 am__v_P_0 = false
@@ -342,7 +350,8 @@ am__depfiles_remade =  \
 	toy_multi/$(DEPDIR)/toy_multi_cube.Po \
 	toy_multi/$(DEPDIR)/toy_multi_reg2d.Po \
 	toy_multi/$(DEPDIR)/toy_multi_unstruct.Po \
-	toy_multi/$(DEPDIR)/toy_multi_unstruct_2.Po
+	toy_multi/$(DEPDIR)/toy_multi_unstruct_2.Po \
+	toy_output/$(DEPDIR)/toy_output.Po
 am__mv = mv -f
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
@@ -386,7 +395,8 @@ SOURCES = OASIS3_MCT_example/OASIS3_MCT_example.c \
 	$(toy_multi_toy_multi_cube_x_SOURCES) \
 	$(toy_multi_toy_multi_reg2d_x_SOURCES) \
 	$(toy_multi_toy_multi_unstruct_x_SOURCES) \
-	$(toy_multi_toy_multi_unstruct_2_x_SOURCES)
+	$(toy_multi_toy_multi_unstruct_2_x_SOURCES) \
+	$(toy_output_toy_output_x_SOURCES)
 DIST_SOURCES = OASIS3_MCT_example/OASIS3_MCT_example.c \
 	dynamic_config/dynamic_config.c \
 	interpolation_benchmark/generate_OASIS_mask_file.c \
@@ -405,7 +415,8 @@ DIST_SOURCES = OASIS3_MCT_example/OASIS3_MCT_example.c \
 	$(toy_multi_toy_multi_cube_x_SOURCES) \
 	$(toy_multi_toy_multi_reg2d_x_SOURCES) \
 	$(toy_multi_toy_multi_unstruct_x_SOURCES) \
-	$(toy_multi_toy_multi_unstruct_2_x_SOURCES)
+	$(toy_multi_toy_multi_unstruct_2_x_SOURCES) \
+	$(toy_output_toy_output_x_SOURCES)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -617,6 +628,7 @@ toy_multi_toy_multi_unstruct_2_x_SOURCES = toy_multi/toy_multi_unstruct_2.c toy_
 toy_multi_toy_multi_unstruct_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
 toy_multi_toy_multi_unstruct_x_SOURCES = toy_multi/toy_multi_unstruct.c toy_multi/toy_multi_common.c toy_multi/toy_multi_common.h
 interpolation_benchmark_toy_scrip_x_LDADD = $(top_builddir)/contrib/libgridio.a $(LDADD)
+toy_output_toy_output_x_SOURCES = toy_output/toy_output.c
 all: all-am
 
 .SUFFIXES:
@@ -885,6 +897,18 @@ toy_multi/toy_multi_unstruct_2.$(OBJEXT): toy_multi/$(am__dirstamp) \
 toy_multi/toy_multi_unstruct_2.x$(EXEEXT): $(toy_multi_toy_multi_unstruct_2_x_OBJECTS) $(toy_multi_toy_multi_unstruct_2_x_DEPENDENCIES) $(EXTRA_toy_multi_toy_multi_unstruct_2_x_DEPENDENCIES) toy_multi/$(am__dirstamp)
 	@rm -f toy_multi/toy_multi_unstruct_2.x$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(toy_multi_toy_multi_unstruct_2_x_OBJECTS) $(toy_multi_toy_multi_unstruct_2_x_LDADD) $(LIBS)
+toy_output/$(am__dirstamp):
+	@$(MKDIR_P) toy_output
+	@: > toy_output/$(am__dirstamp)
+toy_output/$(DEPDIR)/$(am__dirstamp):
+	@$(MKDIR_P) toy_output/$(DEPDIR)
+	@: > toy_output/$(DEPDIR)/$(am__dirstamp)
+toy_output/toy_output.$(OBJEXT): toy_output/$(am__dirstamp) \
+	toy_output/$(DEPDIR)/$(am__dirstamp)
+
+toy_output/toy_output.x$(EXEEXT): $(toy_output_toy_output_x_OBJECTS) $(toy_output_toy_output_x_DEPENDENCIES) $(EXTRA_toy_output_toy_output_x_DEPENDENCIES) toy_output/$(am__dirstamp)
+	@rm -f toy_output/toy_output.x$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(toy_output_toy_output_x_OBJECTS) $(toy_output_toy_output_x_LDADD) $(LIBS)
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT)
@@ -898,6 +922,7 @@ mostlyclean-compile:
 	-rm -f toy_dummy/*.$(OBJEXT)
 	-rm -f toy_icon_runoff/*.$(OBJEXT)
 	-rm -f toy_multi/*.$(OBJEXT)
+	-rm -f toy_output/*.$(OBJEXT)
 
 distclean-compile:
 	-rm -f *.tab.c
@@ -927,6 +952,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@toy_multi/$(DEPDIR)/toy_multi_reg2d.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@toy_multi/$(DEPDIR)/toy_multi_unstruct.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@toy_multi/$(DEPDIR)/toy_multi_unstruct_2.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@toy_output/$(DEPDIR)/toy_output.Po@am__quote@ # am--include-marker
 
 $(am__depfiles_remade):
 	@$(MKDIR_P) $(@D)
@@ -1090,6 +1116,8 @@ distclean-generic:
 	-rm -f toy_icon_runoff/$(am__dirstamp)
 	-rm -f toy_multi/$(DEPDIR)/$(am__dirstamp)
 	-rm -f toy_multi/$(am__dirstamp)
+	-rm -f toy_output/$(DEPDIR)/$(am__dirstamp)
+	-rm -f toy_output/$(am__dirstamp)
 
 maintainer-clean-generic:
 	@echo "This command is intended for maintainers to use"
@@ -1125,6 +1153,7 @@ distclean: distclean-am
 	-rm -f toy_multi/$(DEPDIR)/toy_multi_reg2d.Po
 	-rm -f toy_multi/$(DEPDIR)/toy_multi_unstruct.Po
 	-rm -f toy_multi/$(DEPDIR)/toy_multi_unstruct_2.Po
+	-rm -f toy_output/$(DEPDIR)/toy_output.Po
 	-rm -f Makefile
 distclean-am: clean-am distclean-compile distclean-generic \
 	distclean-tags
@@ -1195,6 +1224,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f toy_multi/$(DEPDIR)/toy_multi_reg2d.Po
 	-rm -f toy_multi/$(DEPDIR)/toy_multi_unstruct.Po
 	-rm -f toy_multi/$(DEPDIR)/toy_multi_unstruct_2.Po
+	-rm -f toy_output/$(DEPDIR)/toy_output.Po
 	-rm -f Makefile
 maintainer-clean-am: distclean-am maintainer-clean-generic
 
