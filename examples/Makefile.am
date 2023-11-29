@@ -29,7 +29,8 @@ noinst_PROGRAMS =              \
 
 if HAVE_NETCDF
 noinst_PROGRAMS +=                 \
-        interpolation_benchmark/generate_OASIS_mask_file.x
+        interpolation_benchmark/generate_OASIS_mask_file.x          \
+        toy_output/toy_output.x
 endif
 
 AM_CFLAGS = \
@@ -105,6 +106,8 @@ toy_multi_toy_multi_unstruct_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(
 toy_multi_toy_multi_unstruct_x_SOURCES = toy_multi/toy_multi_unstruct.c toy_multi/toy_multi_common.c toy_multi/toy_multi_common.h
 
 interpolation_benchmark_toy_scrip_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
+
+toy_output_toy_output_x_SOURCES = toy_output/toy_output.c
 
 clean-local:
 	-rm -rf *.x.dSYM *.vtk *.0 *.i
