@@ -3,6 +3,6 @@
 @TEST_NETCDF_FALSE@exit 77
 @TEST_MPI_FALSE@exit 77
 
-GRID_DIR=@top_srcdir@/grids/
+GRID_DIR=@top_builddir@/grids/
 
 @MPI_LAUNCH@ -n 4 ./test_interp_grid_parallel.x $GRID_DIR

@@ -252,7 +252,8 @@ static void generate_icon_grid(
 
   char const * grid_filename =
     strcat(
-      strcpy(malloc(strlen(grid_dir) + 32), grid_dir), "icon_grid_R02B02.nc");
+      strcpy(malloc(strlen(grid_dir) + 32), grid_dir),
+      "icon_grid_0030_R02B03_G.nc");
 
   yac_read_part_icon_grid_information(
     grid_filename, &nbr_vertices, &nbr_cells, &num_vertices_per_cell,

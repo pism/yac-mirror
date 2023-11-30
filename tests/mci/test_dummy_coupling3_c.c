@@ -250,7 +250,7 @@ int main(int argc, char** argv) {
         }
         case('c'): {
           comp_grid_data[comp_idx] =
-            generate_mpiom_grid_data(default_comp_comms[comp_idx], argv[2]);
+            generate_mpiom_grid_data(default_comp_comms[comp_idx], argv[3]);
           break;
         }
         default:
@@ -773,7 +773,7 @@ static struct grid_data generate_icon_grid_data(
   char * grid_filename =
     strcat(
       strcpy(
-        malloc(strlen(grid_dir) + 32), grid_dir), "icon_grid_R02B02.nc");
+        malloc(strlen(grid_dir) + 32), grid_dir), "icon_grid_0030_R02B03_G.nc");
 
   yac_read_part_icon_grid_information(
     grid_filename, &grid_data.nbr_vertices, &grid_data.nbr_cells,

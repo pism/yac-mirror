@@ -61,7 +61,7 @@ int main(int argc, char** argv) {
    char * grid_filename =
       strcat(
          strcpy(
-           malloc(strlen(argv[1]) + 32), argv[1]), "icon_grid_R02B00.nc");
+           malloc(strlen(argv[1]) + 32), argv[1]), "icon_grid_0030_R02B03_G.nc");
 
    if (!yac_file_exists(grid_filename))
       return EXIT_SKIP_TEST;
@@ -71,7 +71,7 @@ int main(int argc, char** argv) {
 
    free(grid_filename);
 
-   if (icon_grid.num_cells != 80)
+   if (icon_grid.num_cells != 5120)
       PUT_ERR("wrong number of grid cells");
 
 // #define WRITE_VTK_GRID_FILE

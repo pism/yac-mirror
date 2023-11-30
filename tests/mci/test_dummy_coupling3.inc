@@ -194,7 +194,8 @@ PROGRAM main
 
   INTEGER, PARAMETER :: max_opt_arg_len = 1024
   CHARACTER(max_opt_arg_len) :: config_dir
-  CHARACTER(max_opt_arg_len) :: grid_dir
+  CHARACTER(max_opt_arg_len) :: icon_grid_dir
+  CHARACTER(max_opt_arg_len) :: mpiom_grid_dir
   INTEGER :: arg_len
 
   ! ===================================================================
@@ -223,9 +224,10 @@ PROGRAM main
     STOP
   END IF
 
-  CALL test(COMMAND_ARGUMENT_COUNT() == 2)
+  CALL test(COMMAND_ARGUMENT_COUNT() == 3)
   CALL GET_COMMAND_ARGUMENT(1, config_dir, arg_len)
-  CALL GET_COMMAND_ARGUMENT(2, grid_dir, arg_len)
+  CALL GET_COMMAND_ARGUMENT(2, icon_grid_dir, arg_len)
+  CALL GET_COMMAND_ARGUMENT(3, mpiom_grid_dir, arg_len)
 
   global_comp_names = (/ 'comp_a', 'comp_b', 'comp_c', 'dummy ' /)
 
@@ -278,14 +280,14 @@ PROGRAM main
       CASE ("a")
         CALL generate_icon_grid_data ( default_comp_comms(comp_idx), &
                                        comp_grid_data(comp_idx),     &
-                                       grid_dir )
+                                       icon_grid_dir )
       CASE ("b")
         CALL generate_cube_grid_data ( default_comp_comms(comp_idx), &
                                        comp_grid_data(comp_idx) )
       CASE ("c")
         CALL generate_mpiom_grid_data ( default_comp_comms(comp_idx), &
                                         comp_grid_data(comp_idx),     &
-                                        grid_dir )
+                                        mpiom_grid_dir )
       CASE DEFAULT
         WRITE ( * , * ) ' Unknown component!'
         CALL error_exit ()
@@ -1086,7 +1088,7 @@ SUBROUTINE generate_icon_grid_data ( comm, grid, grid_dir )
   grid%name = "icon_grid";
 
   CALL yac_read_part_icon_grid_information (         &
-    TRIM(grid_dir) // "icon_grid_R02B02.nc",         &
+    TRIM(grid_dir) // "icon_grid_0030_R02B03_G.nc",  &
     grid%nbr_vertices, grid%nbr_cells,               &
     grid%num_vertices_per_cell, grid%cell_to_vertex, &
     x_vertices, y_vertices, x_cells, y_cells,        &

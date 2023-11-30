@@ -2,6 +2,6 @@
 
 @TEST_NETCDF_FALSE@exit 77
 
-GRID_DIR=@top_srcdir@/grids/
+GRID_DIR=@top_builddir@/grids/
 
 ./test_read_icon.x $GRID_DIR

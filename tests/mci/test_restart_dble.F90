@@ -360,10 +360,10 @@ SUBROUTINE generate_icon_grid(comm_rank, comm_size, grid_dir)
 
   LOGICAL, ALLOCATABLE :: cell_mask(:)
 
-  CALL yac_read_part_icon_grid_information(                                &
-    TRIM(grid_dir) // 'icon_grid_R02B02.nc', nbr_vertices, nbr_cells,      &
-    num_vertices_per_cell, cell_to_vertex, x_vertices, y_vertices,         &
-    x_cells, y_cells, global_cell_id, cell_mask_int, cell_core_mask,       &
+  CALL yac_read_part_icon_grid_information(                                  &
+    TRIM(grid_dir) // 'icon_grid_0030_R02B03_G.nc', nbr_vertices, nbr_cells, &
+    num_vertices_per_cell, cell_to_vertex, x_vertices, y_vertices,           &
+    x_cells, y_cells, global_cell_id, cell_mask_int, cell_core_mask,         &
     global_corner_id, corner_core_mask, comm_rank, comm_size)
 
   ALLOCATE(cell_mask(nbr_cells))

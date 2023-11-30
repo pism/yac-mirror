@@ -17,7 +17,7 @@ yac = YAC(default_instance=True)
 
 driver = Driver()
 driver.run(
-  NetCDF_Reader("seq_noise.nc", gridfile="@abs_top_srcdir@/grids/icon_grid_R02B00.nc"),
+  NetCDF_Reader("seq_noise.nc", gridfile="@abs_top_builddir@/grids/icon_grid_0030_R02B03_G.nc"),
   Plotter(variables=[("netcdf_reader","netcdf_reader_grid","noise")])
 )
 

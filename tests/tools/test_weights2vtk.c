@@ -59,7 +59,7 @@ static void write_scrip_grid(
 
 int main (int argc, char* argv[]) {
 
-  if (argc != 3) {
+  if (argc != 4) {
     PUT_ERR("ERROR: wrong number of arguments");
     return TEST_EXIT_CODE;
   }
@@ -135,13 +135,13 @@ int main (int argc, char* argv[]) {
 
     {
       char const * format =
-        "%s -S m -T i -s %sGR30_lsm.nc -t %sicon_grid_R02B02.nc -w %s -o %s";
+        "%s -S m -T i -s %sGR30_lsm.nc -t %sicon_grid_0030_R02B03_G.nc -w %s -o %s";
       char * cmd =
         malloc(strlen(format) + strlen(weights2vtk_exec) + 2 * strlen(argv[2]) +
                strlen(weight_file_name) + strlen(vtk_file_name));
       sprintf(
         cmd, format,
-        weights2vtk_exec, argv[2], argv[2], weight_file_name, vtk_file_name);
+        weights2vtk_exec, argv[2], argv[3], weight_file_name, vtk_file_name);
       if (system(cmd)) PUT_ERR("failed to execute");
       unlink(weight_file_name);
       unlink(vtk_file_name);
