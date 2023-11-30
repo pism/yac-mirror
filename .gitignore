@@ -59,6 +59,7 @@ Makefile
 /python/test-suite.log
 /tests/**/*.log
 /tests/**/*.trs
+/grids/icon_grid_*.nc
 
 # Install stage files
 /python/yac.egg-info
