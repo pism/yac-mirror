@@ -12,7 +12,7 @@ check-local: $(icon_grids)
 
 $(icon_grids):
 	echo "Fetching grid files..."
-	$(CURL) -sL $(TEST_DATA_URL)/$(shell echo $@ | cut -c 11-14)/$@ -o $@
+	$(CURL) -sL "$(TEST_DATA_URL)/`echo $@ | cut -c 11-14`/$@" -o $@
 
 distclean-local:
 	rm -f $(icon_grids)
