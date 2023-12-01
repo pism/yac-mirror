@@ -66,6 +66,7 @@ include_HEADERS = \
         interp_method_check.h \
         interp_method_conserv.h \
         interp_method_creep.h \
+        interp_method_ncc.h \
         interp_method_nnn.h \
         interp_method_fixed.h \
         interp_method_file.h \
@@ -142,6 +143,8 @@ libyac_core_a_SOURCES = \
         interp_method_fixed.h \
         interp_method_hcsbb.c \
         interp_method_hcsbb.h \
+        interp_method_ncc.c \
+        interp_method_ncc.h \
         interp_method_nnn.c \
         interp_method_nnn.h \
         interp_method_spmap.c \

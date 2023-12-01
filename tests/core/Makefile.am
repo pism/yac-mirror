@@ -45,6 +45,7 @@ test_SCRIPTS_ =                                        \
         test_interp_method_creep_parallel.sh           \
         test_interp_method_file_parallel.sh            \
         test_interp_method_hcsbb_parallel.sh           \
+        test_interp_method_ncc_parallel.sh             \
         test_interp_method_nnn_parallel.sh             \
         test_interp_method_nnn_parallel2.sh            \
         test_interp_method_rbf_parallel.sh             \
@@ -63,15 +64,16 @@ test_SCRIPTS_ =                                        \
 # Build programs associated with test scripts:
 
 if TEST_MPI
-check_PROGRAMS +=                        \
-        test_group_comm.x                \
-        test_interpolation_exchange.x    \
-        test_interpolation_parallel1_c.x \
-        test_interpolation_parallel1.x   \
-        test_interpolation_parallel2.x   \
-        test_interpolation_parallel6.x   \
-        test_io_config.x                 \
-        test_mpi_error.x                 \
+check_PROGRAMS +=                         \
+        test_group_comm.x                 \
+        test_interpolation_exchange.x     \
+        test_interpolation_parallel1_c.x  \
+        test_interpolation_parallel1.x    \
+        test_interpolation_parallel2.x    \
+        test_interpolation_parallel6.x    \
+        test_interp_method_ncc_parallel.x \
+        test_io_config.x                  \
+        test_mpi_error.x                  \
         test_proc_sphere_part_parallel.x
 
 if TEST_NETCDF
@@ -118,7 +120,8 @@ test_interp_method_conserv_parallel.log: test_interp_method_callback_parallel.lo
 test_interp_method_creep_parallel.log: test_interp_method_conserv_parallel.log
 test_interp_method_file_parallel.log: test_interp_method_creep_parallel.log
 test_interp_method_hcsbb_parallel.log: test_interp_method_file_parallel.log
-test_interp_method_nnn_parallel.log: test_interp_method_hcsbb_parallel.log
+test_interp_method_ncc_parallel.log: test_interp_method_hcsbb_parallel.log
+test_interp_method_nnn_parallel.log: test_interp_method_ncc_parallel.log
 test_interp_method_nnn_parallel2.log: test_interp_method_nnn_parallel.log
 test_interp_method_rbf_parallel.log: test_interp_method_nnn_parallel2.log
 test_interp_method_spmap_parallel.log: test_interp_method_rbf_parallel.log

@@ -57,6 +57,7 @@
 #include "interp_method_check.h"
 #include "interp_method_conserv.h"
 #include "interp_method_creep.h"
+#include "interp_method_ncc.h"
 #include "interp_method_nnn.h"
 #include "interp_method_fixed.h"
 #include "interp_method_file.h"
