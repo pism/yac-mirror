@@ -6109,6 +6109,71 @@ void yac_dist_grid_global_to_local(
   free(point_info_buffer);
 }
 
+static void get_dist_vertex_cells(
+  struct yac_dist_grid_pair * grid_pair, char const * grid_name,
+  size_t * vertices, size_t count, size_t ** cells,
+  size_t * num_cells_per_vertex, struct yac_interp_field field) {
+
+  struct yac_dist_grid * dist_grid =
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name);
+
+  // generate small bounding circle for all vertices
+  struct bounding_circle * vertex_bnd_circles =
+    xmalloc(count * sizeof(*vertex_bnd_circles));
+
+  struct sin_cos_angle sin_cos_high_tol =
+    {yac_angle_tol*100.0, cos(yac_angle_tol*100.0)};
+
+  for (size_t i = 0; i < count; ++i) {
+    memcpy(vertex_bnd_circles[i].base_vector,
+           dist_grid->vertex_coordinates[vertices[i]], 3 * sizeof(double));
+    vertex_bnd_circles[i].inc_angle = sin_cos_high_tol;
+    vertex_bnd_circles[i].sq_crd = DBL_MAX;
+  }
+
+  // do bounding circle search
+  yac_dist_grid_pair_do_bnd_circle_search(
+    grid_pair, grid_name, vertex_bnd_circles, count,
+    cells, num_cells_per_vertex, field);
+  free(vertex_bnd_circles);
+
+  // for all vertices
+  size_t total_num_cells = 0;
+  for (size_t i = 0, k = 0; i < count; ++i) {
+
+    size_t curr_vertex = vertices[i];
+    size_t curr_num_cells_per_vertex = num_cells_per_vertex[i];
+
+    size_t new_num_cells_per_vertex = 0;
+
+    // remove all cells that do not contain the current vertex
+    for (size_t j = 0; j < curr_num_cells_per_vertex; ++j, ++k) {
+
+      size_t curr_cell = (*cells)[k];
+      size_t * curr_cell_vertices =
+        dist_grid->cell_to_vertex +
+        dist_grid->cell_to_vertex_offsets[curr_cell];
+      size_t curr_cell_size = dist_grid->num_vertices_per_cell[curr_cell];
+
+      size_t vertex_idx = 0;
+      for (; vertex_idx < curr_cell_size; ++vertex_idx)
+        if (curr_cell_vertices[vertex_idx] == curr_vertex) break;
+
+      // if the current cell is not linked to the current vertex
+      if (vertex_idx == curr_cell_size) continue;
+
+      if (total_num_cells != k)
+        (*cells)[total_num_cells] = curr_cell;
+      ++new_num_cells_per_vertex;
+      ++total_num_cells;
+    }
+
+    num_cells_per_vertex[i] = new_num_cells_per_vertex;
+  }
+
+  *cells = xrealloc(*cells, total_num_cells * sizeof(**cells));
+}
+
 /**
  * returns for each selected vertex the list of all cells surrounding
  * this vertex
@@ -6138,29 +6203,13 @@ static void yac_dist_grid_pair_get_aux_grid_cells(
   struct yac_dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name);
 
-  // generate small bounding circle for all vertices
-  struct bounding_circle * vertex_bnd_circles =
-    xmalloc(count * sizeof(*vertex_bnd_circles));
-
-  struct sin_cos_angle sin_cos_high_tol =
-    {yac_angle_tol*100.0, cos(yac_angle_tol*100.0)};
-
-  for (size_t i = 0; i < count; ++i) {
-    memcpy(vertex_bnd_circles[i].base_vector,
-           dist_grid->vertex_coordinates[vertices[i]], 3 * sizeof(double));
-    vertex_bnd_circles[i].inc_angle = sin_cos_high_tol;
-    vertex_bnd_circles[i].sq_crd = DBL_MAX;
-  }
-
-  size_t * bnd_result_cells;
+  // get all cells connected to the provided vertices
+  size_t * result_cells;
   size_t * num_result_per_vertex =
     xmalloc(count * sizeof(*num_result_per_vertex));
-
-  // do bounding circle search
-  yac_dist_grid_pair_do_bnd_circle_search(
-    grid_pair, grid_name, vertex_bnd_circles, count, &bnd_result_cells,
-    num_result_per_vertex, field);
-  free(vertex_bnd_circles);
+  get_dist_vertex_cells(
+    grid_pair, grid_name, vertices, count,
+    &result_cells, num_result_per_vertex, field);
 
   size_t max_num_cell_per_vertex = 0;
   for (size_t i = 0; i < count; ++i)
@@ -6177,9 +6226,8 @@ static void yac_dist_grid_pair_get_aux_grid_cells(
   for (size_t i = 0, offset = 0, new_offset = 0; i < count; ++i) {
 
     size_t curr_vertex = vertices[i];
-    size_t * curr_cells = bnd_result_cells + offset;
+    size_t * curr_cells = result_cells + offset;
     size_t curr_num_cells_per_vertex = num_result_per_vertex[i];
-    size_t new_num_cell_per_vertex = 0;
 
     // remove all cells that do not contain the current vertex
     for (size_t j = 0; j < curr_num_cells_per_vertex; ++j) {
@@ -6193,36 +6241,26 @@ static void yac_dist_grid_pair_get_aux_grid_cells(
       for (; vertex_idx < curr_cell_size; ++vertex_idx)
         if (curr_cell_vertices[vertex_idx] == curr_vertex) break;
 
-      // if the current cell is not linked to the current vertex
-      if (vertex_idx == curr_cell_size) continue;
-
       // get the vertex adjacent to the current vertex
-      neigh_vertices[new_num_cell_per_vertex][0] =
+      neigh_vertices[j][0] =
         curr_cell_vertices[((vertex_idx + curr_cell_size) - 1)%curr_cell_size];
-      neigh_vertices[new_num_cell_per_vertex][1] =
+      neigh_vertices[j][1] =
         curr_cell_vertices[(vertex_idx + 1)%curr_cell_size];
 
-      if (new_offset + new_num_cell_per_vertex != offset + j)
-        bnd_result_cells[new_offset + new_num_cell_per_vertex] = curr_cell;
-      ++new_num_cell_per_vertex;
+      if (new_offset != offset) result_cells[new_offset + j] = curr_cell;
     }
 
     offset += curr_num_cells_per_vertex;
-    curr_cells = bnd_result_cells + new_offset;
+    curr_cells = result_cells + new_offset;
 
-    if (new_num_cell_per_vertex == 0) {
-      num_cells_per_vertex[i] = 0;
-      continue;
-    }
-
-    // determin order of cell around the current vertex
+    // determine order of cell around the current vertex
     temp_vertex_cell[0] = curr_cells[0];
     size_t start_neigh_vertex = neigh_vertices[0][0];
     size_t prev_vertex = neigh_vertices[0][1];
-    for (size_t j = 1, prev_cell_idx = 0; j < new_num_cell_per_vertex; ++j) {
+    for (size_t j = 1, prev_cell_idx = 0; j < curr_num_cells_per_vertex; ++j) {
 
       size_t k;
-      for (k = 0; k < new_num_cell_per_vertex; ++k) {
+      for (k = 0; k < curr_num_cells_per_vertex; ++k) {
 
         if (k == prev_cell_idx) continue;
 
@@ -6237,23 +6275,24 @@ static void yac_dist_grid_pair_get_aux_grid_cells(
 
       // if we could not find the next neighbour
       // (vertex is at an edge of the grid)
-      if (k == new_num_cell_per_vertex) {
-        new_num_cell_per_vertex = 0;
+      if (k == curr_num_cells_per_vertex) {
+        curr_num_cells_per_vertex = 0;
         break;
       }
     }
-    if ((prev_vertex != start_neigh_vertex) || (new_num_cell_per_vertex < 3))
-      new_num_cell_per_vertex = 0;
+    if ((prev_vertex != start_neigh_vertex) ||
+        (curr_num_cells_per_vertex < 3))
+      curr_num_cells_per_vertex = 0;
 
-    new_offset += new_num_cell_per_vertex;
-    num_cells_per_vertex[i] = (int)new_num_cell_per_vertex;
+    new_offset += curr_num_cells_per_vertex;
+    num_cells_per_vertex[i] = (int)curr_num_cells_per_vertex;
 
-    if (new_num_cell_per_vertex == 0) continue;
+    if (curr_num_cells_per_vertex == 0) continue;
 
     // get global ids of all cells
     yac_int min_global_cell_id = XT_INT_MAX;
     size_t min_global_cell_id_idx = SIZE_MAX;
-    for (size_t j = 0; j < new_num_cell_per_vertex; ++j) {
+    for (size_t j = 0; j < curr_num_cells_per_vertex; ++j) {
       yac_int curr_global_cell_id =
         ((global_cell_ids[j] =
             dist_grid->ids[YAC_LOC_CELL][temp_vertex_cell[j]]));
@@ -6266,19 +6305,20 @@ static void yac_dist_grid_pair_get_aux_grid_cells(
     // determine order in which to store the cells
     int order =
       (global_cell_ids[
-        ((min_global_cell_id_idx + new_num_cell_per_vertex) - 1)%
-          new_num_cell_per_vertex] >
-       global_cell_ids[(min_global_cell_id_idx + 1)%new_num_cell_per_vertex])?-1:1;
+        ((min_global_cell_id_idx + curr_num_cells_per_vertex) - 1)%
+          curr_num_cells_per_vertex] >
+       global_cell_ids[
+         (min_global_cell_id_idx + 1)%curr_num_cells_per_vertex])?-1:1;
 
     // store cells in a partition-independent order
-    for (size_t j = 0; j < new_num_cell_per_vertex; ++j)
+    for (size_t j = 0; j < curr_num_cells_per_vertex; ++j)
       curr_cells[j] =
         temp_vertex_cell[
-          ((int)(min_global_cell_id_idx + new_num_cell_per_vertex) +
-           (int)j * order)%(int)new_num_cell_per_vertex];
+          ((int)(min_global_cell_id_idx + curr_num_cells_per_vertex) +
+           (int)j * order)%(int)curr_num_cells_per_vertex];
   }
 
-  *cells = bnd_result_cells;
+  *cells = result_cells;
   free(num_result_per_vertex);
   free(global_cell_ids);
   free(temp_vertex_cell);
