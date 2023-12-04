@@ -6340,33 +6340,12 @@ void yac_dist_grid_pair_get_vertex_neighbours(
   struct yac_dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name);
 
-  // generate small bounding circle for all vertices
-  struct bounding_circle * vertex_bnd_circles =
-    xmalloc(count * sizeof(*vertex_bnd_circles));
-
-  struct sin_cos_angle sin_cos_high_tol =
-    {yac_angle_tol*100.0, cos(yac_angle_tol*100.0)};
-
-  for (size_t i = 0; i < count; ++i) {
-    memcpy(vertex_bnd_circles[i].base_vector,
-           dist_grid->vertex_coordinates[vertices[i]], 3 * sizeof(double));
-    vertex_bnd_circles[i].inc_angle = sin_cos_high_tol;
-    vertex_bnd_circles[i].sq_crd = DBL_MAX;
-  }
-
-  size_t * bnd_result_cells;
+  size_t * result_cells;
   size_t * num_result_per_vertex =
     xmalloc(count * sizeof(*num_result_per_vertex));
-
-  // do bounding circle search
-  struct yac_interp_field dummy_interp_field =
-    {.location = YAC_LOC_CELL,
-     .coordinates_idx = SIZE_MAX,
-     .masks_idx = SIZE_MAX};
-  yac_dist_grid_pair_do_bnd_circle_search(
-    grid_pair, grid_name, vertex_bnd_circles, count,
-    &bnd_result_cells, num_result_per_vertex, dummy_interp_field);
-  free(vertex_bnd_circles);
+  get_dist_vertex_cells(
+    grid_pair, grid_name, vertices, count, &result_cells,
+    num_result_per_vertex, field);
 
   size_t total_num_neigh = 0;
   size_t max_num_neigh = 0;
@@ -6390,7 +6369,7 @@ void yac_dist_grid_pair_get_vertex_neighbours(
   for (size_t i = 0, offset = 0; i < count; ++i) {
 
     size_t curr_vertex = vertices[i];
-    size_t * curr_cells = bnd_result_cells + offset;
+    size_t * curr_cells = result_cells + offset;
     size_t curr_num_cells_per_vertex = num_result_per_vertex[i];
 
     size_t curr_num_neigh_vertices = 0;
@@ -6407,10 +6386,6 @@ void yac_dist_grid_pair_get_vertex_neighbours(
       size_t vertex_idx = 0;
       for (; vertex_idx < curr_cell_size; ++vertex_idx)
         if (curr_cell_vertices[vertex_idx] == curr_vertex) break;
-
-      // if the current cell is not linked to the current vertex
-      if (vertex_idx == curr_cell_size) continue;
-
 
       // get the vertex adjacent to the current vertex
       size_t neigh_vertex_idx =
@@ -6437,7 +6412,7 @@ void yac_dist_grid_pair_get_vertex_neighbours(
   }
   free(temp_neigh_vertices);
 
-  free(bnd_result_cells);
+  free(result_cells);
   free(num_result_per_vertex);
 
   *neigh_vertices_ = neigh_vertices;
