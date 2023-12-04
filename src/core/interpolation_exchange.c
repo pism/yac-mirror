@@ -303,7 +303,7 @@ void yac_interpolation_exchange_execute_get(
     // if we are source, we should be in waiting state
     YAC_ASSERT_F(
       (!exchange->is_source) ||
-      (exchange->state = EXCHANGE_WAIT),
+      (exchange->state == EXCHANGE_WAIT),
       "ERROR(%s): send buffer has not yet been set for \"%s\" exchange",
       routine_name, exchange->name);
 
