@@ -493,4 +493,25 @@ void yac_dist_grid_pair_get_vertex_neighbours(
   size_t * vertices, size_t count, size_t ** neigh_vertices,
   int * num_neighs_per_vertex, struct yac_interp_field field);
 
+/**
+ * Determines for all provided vertices the cells surrouding them.
+ * @param[in]  grid_pair            distributed grid pair
+ * @param[in]  grid_name            grid name of the grid on which this
+ *                                  routine is supposed to work on
+ * @param[in]  vertices             local ids of selected vertices
+ * @param[in]  count                number of entries in vertices
+ * @param[out] vertex_to_cell       list of result cells for all vertices
+ *                                  associated to the selected cells
+ * @param[out] num_cells_per_vertex number of result cells for each vertex
+ * @remark the result cells for a vertex is sorted by their global id
+ * @remark the user is responsible for free the memory of the vertex_to_cell
+ *         array
+ * @remark the user has to make sure that the array num_cells_per_vertex is
+ *         at least of size "count"
+ */
+void yac_dist_grid_pair_get_corner_cells(
+  struct yac_dist_grid_pair * grid_pair, char const * grid_name,
+  size_t * vertices, size_t count, size_t ** vertex_to_cell,
+  size_t * num_cells_per_vertex);
+
 #endif // DIST_GRID_INTERNAL_H

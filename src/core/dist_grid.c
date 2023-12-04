@@ -6418,6 +6418,56 @@ void yac_dist_grid_pair_get_vertex_neighbours(
   *neigh_vertices_ = neigh_vertices;
 }
 
+void yac_dist_grid_pair_get_corner_cells(
+  struct yac_dist_grid_pair * grid_pair, char const * grid_name,
+  size_t * vertices, size_t count, size_t ** vertex_to_cell,
+  size_t * num_cells_per_vertex) {
+
+  struct yac_dist_grid * dist_grid =
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name);
+
+  // get for each vertex all cells surrounding it
+  struct yac_interp_field dummy_interp_field =
+    {.location = YAC_LOC_CELL,
+     .coordinates_idx = SIZE_MAX,
+     .masks_idx = SIZE_MAX};
+  get_dist_vertex_cells(
+    grid_pair, grid_name, vertices, count, vertex_to_cell,
+    num_cells_per_vertex, dummy_interp_field);
+
+  size_t max_num_cells_per_vertex = 0;
+  for (size_t i = 0; i < count; ++i)
+    if (num_cells_per_vertex[i] > max_num_cells_per_vertex)
+      max_num_cells_per_vertex = num_cells_per_vertex[i];
+
+  yac_int * global_id_buffer =
+    xmalloc(max_num_cells_per_vertex * sizeof(*global_id_buffer));
+
+  yac_int const * global_cell_ids = dist_grid->ids[YAC_LOC_CELL];
+
+  YAC_ASSERT(
+    (count == 0) || (global_cell_ids != NULL),
+    "ERROR(yac_dist_grid_pair_get_corner_cells): no global cell ids")
+
+  // for all vertices
+  for (size_t i = 0, offset = 0; i < count; ++i) {
+
+    size_t curr_num_cells_per_vertex = num_cells_per_vertex[i];
+    size_t * curr_vertex_to_cell = *vertex_to_cell + offset;
+    offset += curr_num_cells_per_vertex;
+
+    // get global ids of all cells surrounding the current vertex
+    for (size_t j = 0; j < curr_num_cells_per_vertex; ++j)
+      global_id_buffer[j] = global_cell_ids[curr_vertex_to_cell[j]];
+
+    // sort cells by their global ids
+    yac_quicksort_index_yac_int_size_t(
+      global_id_buffer, curr_num_cells_per_vertex, curr_vertex_to_cell);
+  }
+
+  free(global_id_buffer);
+}
+
 void yac_dist_grid_pair_get_aux_grid(
   struct yac_dist_grid_pair * grid_pair, char const * grid_name,
   size_t * cells, size_t count,

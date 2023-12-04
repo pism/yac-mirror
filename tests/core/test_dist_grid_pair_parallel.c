@@ -87,7 +87,6 @@ int main(int argc, char** argv) {
   MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
   MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
-
   {
     if (argc != 2) {
       PUT_ERR("ERROR: missing grid file directory");
@@ -448,6 +447,61 @@ int main(int argc, char** argv) {
                   grid_data->edge_type[local_edge_ids[j]])
                 PUT_ERR("ERROR in yac_dist_grid_global_to_local");
             }
+          }
+
+          // check yac_dist_grid_pair_get_corner_cells
+          {
+            size_t * local_vertex_indices, local_vertex_count;
+            yac_dist_grid_get_local_unmasked_points(
+              yac_dist_grid_pair_get_dist_grid(grid_pair, grid_names[i]),
+              (struct yac_interp_field){.location = YAC_LOC_CORNER,
+                                        .coordinates_idx = SIZE_MAX,
+                                        .masks_idx = SIZE_MAX},
+              &local_vertex_indices, &local_vertex_count);
+
+            size_t * vertex_to_cell;
+            size_t num_cells_per_vertex[20];
+            yac_dist_grid_pair_get_corner_cells(
+              grid_pair, grid_names[i], local_vertex_indices,
+              local_vertex_count, &vertex_to_cell, num_cells_per_vertex);
+
+            yac_int const * global_corner_ids =
+              yac_dist_grid_get_basic_grid_data(
+                yac_dist_grid_pair_get_dist_grid(
+                  grid_pair, grid_names[i]))->ids[YAC_LOC_CORNER];
+            yac_int const * global_cell_ids =
+              yac_dist_grid_get_basic_grid_data(
+                yac_dist_grid_pair_get_dist_grid(
+                  grid_pair, grid_names[i]))->ids[YAC_LOC_CELL];
+
+            yac_int ref_corner_cells[2][20][4] =
+              {{{0}, {0,1}, {1,2}, {2,3}, {3},
+                {0,4}, {0,1,4,5}, {1,2,5,6}, {2,3,6,7}, {3,7},
+                {4,8}, {4,5,8,9}, {5,6,9,10}, {6,7,10,11}, {7,11},
+                {8}, {8,9}, {9,10}, {10,11}, {11}},
+               {{0}, {0,1}, {1,2}, {2},
+                {0,3}, {0,1,3,4}, {1,2,4,5}, {2,5},
+                {3}, {3,4}, {4,5}, {5}}};
+            size_t ref_num_cells_per_corner[2][20] =
+              {{1,2,2,2,1, 2,4,4,4,2, 2,4,4,4,2, 1,2,2,2,1},
+               {1,2,2,1, 2,4,4,2, 1,2,2,1}};
+
+            for (size_t j = 0, l = 0; j < local_vertex_count; ++j) {
+              if (ref_num_cells_per_corner[i][
+                    global_corner_ids[local_vertex_indices[j]]] !=
+                  num_cells_per_vertex[j])
+                PUT_ERR("ERROR in yac_dist_grid_pair_get_corner_cells");
+
+              for (int k = 0; k < num_cells_per_vertex[j]; ++k, ++l)
+                if (ref_corner_cells[i][
+                      global_corner_ids[
+                        local_vertex_indices[j]]][k] !=
+                    global_cell_ids[vertex_to_cell[l]])
+                  PUT_ERR("ERROR in yac_dist_grid_pair_get_corner_cells");
+            }
+
+            free(local_vertex_indices);
+            free(vertex_to_cell);
           }
         }
       }
