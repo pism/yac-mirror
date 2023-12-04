@@ -358,6 +358,102 @@ int main(int argc, char** argv) {
           free(cells);
         }
 
+        {
+          size_t * tgt_cells, num_tgt_cells_per_corner[12];
+          yac_interp_grid_get_tgt_corner_cells(
+            interp_grid, tgt_indices, tgt_count,
+            &tgt_cells, num_tgt_cells_per_corner);
+
+          size_t total_num_tgt_cells = 0;
+          for (size_t i = 0; i < tgt_count; ++i)
+            total_num_tgt_cells += num_tgt_cells_per_corner[i];
+
+          yac_int const * tgt_global_corner_ids =
+            yac_interp_grid_get_basic_grid_data_tgt(
+              interp_grid)->ids[YAC_LOC_CORNER];
+          yac_int const * tgt_global_cell_ids =
+            yac_interp_grid_get_basic_grid_data_tgt(
+              interp_grid)->ids[YAC_LOC_CELL];
+
+          yac_int ref_tgt_corner_cells[12][4] =
+            {{0}, {0,1}, {1,2}, {2},
+             {0,3}, {0,1,3,4}, {1,2,4,5}, {2,5},
+             {3}, {3,4}, {4,5}, {5}};
+          size_t ref_num_tgt_cells_per_corner[12] =
+            {1,2,2,1, 2,4,4,2, 1,2,2,1};
+
+          for (size_t i = 0, k = 0; i < tgt_count; ++i) {
+            if (ref_num_tgt_cells_per_corner[
+                  tgt_global_corner_ids[tgt_indices[i]]] !=
+                num_tgt_cells_per_corner[i])
+              PUT_ERR("ERROR in yac_interp_grid_get_tgt_corner_cells");
+
+            for (size_t j = 0; j < num_tgt_cells_per_corner[i]; ++j, ++k)
+              if (ref_tgt_corner_cells[
+                    tgt_global_corner_ids[tgt_indices[i]]][j] !=
+                  tgt_global_cell_ids[tgt_cells[k]])
+                PUT_ERR("ERROR in yac_interp_grid_get_tgt_corner_cells");
+          }
+
+          free(tgt_cells);
+        }
+
+        {
+          for (size_t src_field_idx = 0; src_field_idx < 3; ++src_field_idx) {
+
+            if (yac_interp_grid_get_src_field_location(
+                  interp_grid, src_field_idx) != YAC_LOC_CORNER) continue;
+
+            size_t * src_indices, src_count;
+            yac_interp_grid_get_src_points(
+              interp_grid, src_field_idx, &src_indices, &src_count);
+
+            yac_int src_global_ids[31];
+            yac_interp_grid_get_src_global_ids(
+              interp_grid, src_indices, src_count, src_field_idx, src_global_ids);
+
+            size_t * src_cells, num_src_cells_per_corner[12];
+            yac_interp_grid_get_src_corner_cells(
+              interp_grid, src_indices, src_count,
+              &src_cells, num_src_cells_per_corner);
+
+            size_t total_num_src_cells = 0;
+            for (size_t i = 0; i < src_count; ++i)
+              total_num_src_cells += num_src_cells_per_corner[i];
+
+            yac_int const * src_global_corner_ids =
+              yac_interp_grid_get_basic_grid_data_src(
+                interp_grid)->ids[YAC_LOC_CORNER];
+            yac_int const * src_global_cell_ids =
+              yac_interp_grid_get_basic_grid_data_src(
+                interp_grid)->ids[YAC_LOC_CELL];
+
+            yac_int ref_src_corner_cells[20][4] =
+              {{0}, {0,1}, {1,2}, {2,3}, {3},
+               {0,4}, {0,1,4,5}, {1,2,5,6}, {2,3,6,7}, {3,7},
+               {4,8}, {4,5,8,9}, {5,6,9,10}, {6,7,10,11}, {7,11},
+               {8}, {8,9}, {9,10}, {10,11}, {11}};
+            size_t ref_num_src_cells_per_corner[20] =
+              {1,2,2,2,1, 2,4,4,4,2, 2,4,4,4,2, 1,2,2,2,1};
+
+            for (size_t i = 0, k = 0; i < src_count; ++i) {
+              if (ref_num_src_cells_per_corner[
+                    src_global_corner_ids[src_indices[i]]] !=
+                  num_src_cells_per_corner[i])
+                PUT_ERR("ERROR in yac_interp_grid_get_src_corner_cells");
+
+              for (size_t j = 0; j < num_src_cells_per_corner[i]; ++j, ++k)
+                if (ref_src_corner_cells[
+                      src_global_corner_ids[src_indices[i]]][j] !=
+                    src_global_cell_ids[src_cells[k]])
+                  PUT_ERR("ERROR in yac_interp_grid_get_src_corner_cells");
+            }
+
+            free(src_cells);
+            free(src_indices);
+          }
+        }
+
         free(tgt_indices);
         yac_interp_grid_delete(interp_grid);
         yac_dist_grid_pair_delete(grid_pair);

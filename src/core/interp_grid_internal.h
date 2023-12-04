@@ -461,6 +461,47 @@ void yac_interp_grid_get_tgt_cell_neighbours(
   size_t * neighbours);
 
 /**
+ * gets for each provided source corner all cells connected to them
+ * @param[in]  interp_grid          interpolation grid
+ * @param[in]  src_corners          local ids of source corners for which the
+ *                                  connected cells are to be determined
+ * @param[in]  count                number of entries in src_corners
+ * @param[out] src_cells            source cells connected to the provided
+ *                                  source corners
+ * @param[out] num_cells_per_corner number of cells per corner
+ * @remark the user has to ensure that the num_cells_per_corner is at least of
+ *         size "count"
+ * @remark the source cells returned for each source corner are sorted by their
+ *         global ids
+ * @remark the user is responsible for freeing the src_cells array
+ */
+void yac_interp_grid_get_src_corner_cells(
+  struct yac_interp_grid * interp_grid,
+  size_t * src_corners, size_t count, size_t ** src_cells,
+  size_t * num_cells_per_corner);
+
+/**
+ * gets for each provided target corner all cells connected to them
+ * @param[in]  interp_grid          interpolation grid
+ * @param[in]  tgt_corners          local ids of target corners for which the
+ *                                  connected cells are to be determined
+ * @param[in]  count                number of entries in tgt_corners
+ * @param[out] tgt_cells            target cells connected to the provided
+ *                                  target corners
+ * @param[out] num_cells_per_corner number of cells per corner
+ * @remark the user has to ensure that the num_cells_per_corner is at least of
+ *         size "count"
+ * @remark the target cells returned for each target corner are sorted by their
+ *         global ids
+ * @remark the user is responsible for freeing the tgt_cells array
+ */
+
+void yac_interp_grid_get_tgt_corner_cells(
+  struct yac_interp_grid * interp_grid,
+  size_t * tgt_corners, size_t count, size_t ** tgt_cells,
+  size_t * num_cells_per_corner);
+
+/**
  * generates for all vertices of the source grid the list of all cells
  * surrounding the vertices\n
  * vertices not belonging to the selected cells will have a zero entry in

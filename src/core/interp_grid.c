@@ -526,6 +526,26 @@ void yac_interp_grid_get_tgt_cell_neighbours(
     neighbours);
 }
 
+void yac_interp_grid_get_src_corner_cells(
+  struct yac_interp_grid * interp_grid,
+  size_t * src_corners, size_t count, size_t ** src_cells,
+  size_t * num_cells_per_corner) {
+
+  yac_dist_grid_pair_get_corner_cells(
+    interp_grid->grid_pair, interp_grid->src_grid_name,
+    src_corners, count, src_cells, num_cells_per_corner);
+}
+
+void yac_interp_grid_get_tgt_corner_cells(
+  struct yac_interp_grid * interp_grid,
+  size_t * tgt_corners, size_t count, size_t ** tgt_cells,
+  size_t * num_cells_per_corner) {
+
+  yac_dist_grid_pair_get_corner_cells(
+    interp_grid->grid_pair, interp_grid->tgt_grid_name,
+    tgt_corners, count, tgt_cells, num_cells_per_corner);
+}
+
 void yac_interp_grid_get_aux_grid_src(
   struct yac_interp_grid * interp_grid, size_t * cells, size_t count,
   size_t ** vertex_to_cell, size_t ** vertex_to_cell_offsets,
