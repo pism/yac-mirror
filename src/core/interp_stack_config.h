@@ -52,6 +52,7 @@
 #include "interp_method_check.h"
 #include "interp_method_conserv.h"
 #include "interp_method_creep.h"
+#include "interp_method_ncc.h"
 #include "interp_method_nnn.h"
 #include "interp_method_fixed.h"
 #include "interp_method_file.h"
@@ -75,6 +76,7 @@ enum yac_interpolation_list {
    YAC_RADIAL_BASIS_FUNCTION = 9,
    YAC_CREEP                 = 10,
    YAC_USER_CALLBACK         = 11,
+   YAC_NEAREST_CORNER_CELLS  = 12,
 };
 
 /** \example test_interp_stack_config.c
@@ -93,6 +95,9 @@ struct yac_interp_stack_config * yac_interp_stack_config_copy(
 void yac_interp_stack_config_add_average(
   struct yac_interp_stack_config * interp_stack_config,
   enum yac_interp_avg_weight_type reduction_type, int partial_coverage);
+void yac_interp_stack_config_add_ncc(
+  struct yac_interp_stack_config * interp_stack_config,
+  enum yac_interp_ncc_weight_type type, int partial_coverage);
 void yac_interp_stack_config_add_nnn(
   struct yac_interp_stack_config * interp_stack_config,
   enum yac_interp_nnn_weight_type type, size_t n, double scale);
@@ -147,6 +152,9 @@ void yac_interp_stack_config_entry_get_average(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   enum yac_interp_avg_weight_type * reduction_type,
   int * partial_coverage);
+void yac_interp_stack_config_entry_get_ncc(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  enum yac_interp_ncc_weight_type * type, int * partial_coverage);
 void yac_interp_stack_config_entry_get_nnn(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   enum yac_interp_nnn_weight_type * type, size_t * n, double * scale);

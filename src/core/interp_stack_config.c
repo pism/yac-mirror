@@ -111,6 +111,11 @@ union yac_interp_stack_config_entry {
     enum yac_interpolation_list type;
     char func_compute_weights_key[YAC_MAX_ROUTINE_NAME_LENGTH];
   } user_callback;
+  struct {
+    enum yac_interpolation_list type;
+    enum yac_interp_ncc_weight_type weight_type;
+    int partial_coverage;
+  } nearest_corner_cells;
 };
 
 struct yac_interp_stack_config {
@@ -147,6 +152,7 @@ static void inline check_interpolation_type(
     (type == YAC_CHECK) ||
     (type == YAC_CREEP) ||
     (type == YAC_USER_CALLBACK) ||
+    (type == YAC_NEAREST_CORNER_CELLS) ||
     (type == YAC_UNDEFINED),
     "ERROR(%s): invalid interpolation type", routine)
 }
@@ -163,24 +169,14 @@ static int yac_interp_stack_config_entry_compare(
     a->general.type, "yac_interp_stack_config_entry_compare");
   check_interpolation_type(
     b->general.type, "yac_interp_stack_config_entry_compare");
+  YAC_ASSERT(
+    (a->general.type != YAC_UNDEFINED) && (b->general.type != YAC_UNDEFINED),
+    "ERROR(yac_interp_stack_config_entry_compare): "
+    "interpolation type is undefined");
 
   if (a->general.type != b->general.type)
     return (a->general.type > b->general.type) -
            (a->general.type < b->general.type);
-
-  YAC_ASSERT(
-    (a->general.type == YAC_AVERAGE) ||
-    (a->general.type == YAC_N_NEAREST_NEIGHBOR) ||
-    (a->general.type == YAC_CONSERVATIVE) ||
-    (a->general.type == YAC_SOURCE_TO_TARGET_MAP) ||
-    (a->general.type == YAC_FIXED_VALUE) ||
-    (a->general.type == YAC_USER_FILE) ||
-    (a->general.type == YAC_CHECK) ||
-    (a->general.type == YAC_BERNSTEIN_BEZIER) ||
-    (a->general.type == YAC_RADIAL_BASIS_FUNCTION) ||
-    (a->general.type == YAC_CREEP) ||
-    (a->general.type == YAC_USER_CALLBACK),
-    "ERROR(yac_interp_stack_config_entry_compare): invalid interpolation type")
 
   switch(a->general.type) {
     default:
@@ -295,6 +291,18 @@ static int yac_interp_stack_config_entry_compare(
     case (YAC_USER_CALLBACK): {
       return strcmp(a->user_callback.func_compute_weights_key,
                     b->user_callback.func_compute_weights_key);
+    }
+    case (YAC_NEAREST_CORNER_CELLS): {
+      if (a->nearest_corner_cells.weight_type !=
+          b->nearest_corner_cells.weight_type)
+        return (a->nearest_corner_cells.weight_type >
+                b->nearest_corner_cells.weight_type) -
+               (a->nearest_corner_cells.weight_type <
+                b->nearest_corner_cells.weight_type);
+      return (a->nearest_corner_cells.partial_coverage >
+              b->nearest_corner_cells.partial_coverage) -
+             (a->nearest_corner_cells.partial_coverage <
+              b->nearest_corner_cells.partial_coverage);
     }
   };
 }
@@ -441,6 +449,13 @@ struct interp_method ** yac_interp_stack_config_generate(
           yac_interp_method_callback_new(compute_weights_callback, user_data);
         break;
       }
+      case(YAC_NEAREST_CORNER_CELLS): {
+        method_stack[i] =
+          yac_interp_method_ncc_new(
+            interp_stack->config[i].nearest_corner_cells.weight_type,
+            interp_stack->config[i].nearest_corner_cells.partial_coverage);
+        break;
+      }
     };
   }
 
@@ -528,6 +543,10 @@ static size_t yac_interp_stack_config_get_entry_pack_size(
              yac_interp_stack_config_get_string_pack_size(
                entry->user_callback.func_compute_weights_key, comm);
                // func_compute_weights_key
+    case (YAC_NEAREST_CORNER_CELLS):
+      return (size_t)int_pack_size + // type
+             (size_t)int_pack_size + // weight_type
+             (size_t)int_pack_size;  // partial_coverage
   }
 }
 
@@ -690,6 +709,18 @@ static void yac_interp_stack_config_pack_entry(
       yac_interp_stack_config_pack_string(
         entry->user_callback.func_compute_weights_key,
         buffer, buffer_size, position, comm);
+      break;
+    }
+    case (YAC_NEAREST_CORNER_CELLS): {
+      int weight_type = (int)(entry->nearest_corner_cells.weight_type);
+      yac_mpi_call(
+        MPI_Pack(
+          &weight_type, 1, MPI_INT, buffer, buffer_size, position, comm),
+        comm);
+      yac_mpi_call(
+        MPI_Pack(
+          &(entry->nearest_corner_cells.partial_coverage), 1, MPI_INT,
+          buffer, buffer_size, position, comm), comm);
       break;
     }
   }
@@ -877,6 +908,21 @@ static void yac_interp_stack_config_unpack_entry(
         YAC_MAX_ROUTINE_NAME_LENGTH, comm);
       break;
     }
+    case (YAC_NEAREST_CORNER_CELLS): {
+      int weight_type;
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position, &weight_type, 1, MPI_INT, comm),
+        comm);
+      entry->nearest_corner_cells.weight_type =
+        (enum yac_interp_ncc_weight_type)weight_type;
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position,
+          &(entry->nearest_corner_cells.partial_coverage),
+          1, MPI_INT, comm), comm);
+      break;
+    }
   }
 }
 
@@ -955,11 +1001,39 @@ void yac_interp_stack_config_add_average_f2c(
     (reduction_type == YAC_INTERP_AVG_DIST) ||
     (reduction_type == YAC_INTERP_AVG_BARY),
     "ERROR(yac_interp_stack_config_add_average_f2c): "
-    "reduction_type must ob one of "
+    "reduction_type must be one of "
     "YAC_INTERP_AVG_ARITHMETIC/YAC_INTERP_AVG_DIST/YAC_INTERP_AVG_BARY");
 
   yac_interp_stack_config_add_average(
     interp_stack_config, (enum yac_interp_avg_weight_type)reduction_type,
+    partial_coverage);
+}
+
+void yac_interp_stack_config_add_ncc(
+  struct yac_interp_stack_config * interp_stack_config,
+  enum yac_interp_ncc_weight_type weight_type, int partial_coverage) {
+
+  union yac_interp_stack_config_entry * entry =
+    yac_interp_stack_config_add_entry(interp_stack_config);
+
+  entry->nearest_corner_cells.type = YAC_NEAREST_CORNER_CELLS;
+  entry->nearest_corner_cells.weight_type = weight_type;
+  entry->nearest_corner_cells.partial_coverage = partial_coverage;
+}
+
+void yac_interp_stack_config_add_ncc_f2c(
+  struct yac_interp_stack_config * interp_stack_config,
+  int weight_type, int partial_coverage) {
+
+  YAC_ASSERT(
+    (weight_type == YAC_INTERP_NCC_AVG) ||
+    (weight_type == YAC_INTERP_NCC_DIST),
+    "ERROR(yac_interp_stack_config_add_ncc_f2c): "
+    "weight_type must be one of "
+    "YAC_INTERP_NCC_AVG/YAC_INTERP_NCC_DIST");
+
+  yac_interp_stack_config_add_ncc(
+    interp_stack_config, (enum yac_interp_ncc_weight_type)weight_type,
     partial_coverage);
 }
 
@@ -1218,6 +1292,20 @@ void yac_interp_stack_config_entry_get_average(
   *partial_coverage = interp_stack_entry->average.partial_coverage;
 }
 
+void yac_interp_stack_config_entry_get_ncc(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  enum yac_interp_ncc_weight_type * type, int * partial_coverage) {
+
+  YAC_ASSERT(
+    (interp_stack_entry->general.type == YAC_NEAREST_CORNER_CELLS),
+    "ERROR(yac_interp_stack_config_entry_get_ncc): "
+    "wrong interpolation stack entry type");
+
+  *type = interp_stack_entry->nearest_corner_cells.weight_type;
+  *partial_coverage =
+    interp_stack_entry->nearest_corner_cells.partial_coverage;
+}
+
 void yac_interp_stack_config_entry_get_nnn(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   enum yac_interp_nnn_weight_type * type, size_t * n, double * scale) {
@@ -1232,7 +1320,6 @@ void yac_interp_stack_config_entry_get_nnn(
   *n = interp_stack_entry->n_nearest_neighbor.config.n;
   *scale = interp_stack_entry->n_nearest_neighbor.config.data.rbf_scale;
 }
-
 
 void yac_interp_stack_config_entry_get_conservative(
   union yac_interp_stack_config_entry const * interp_stack_entry,

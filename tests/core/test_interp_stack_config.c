@@ -132,6 +132,14 @@ int main (void) {
       partial_coverage,
       CHECK_STACKS(average, interp_avg_weight_type, partial_coverage)))
 
+  // compare ncc config
+  FOREACH_ENUM(
+    interp_ncc_weight_type,
+    ARGS(YAC_INTERP_NCC_AVG, YAC_INTERP_NCC_DIST),
+    FOREACH_BOOL(
+      partial_coverage,
+      CHECK_STACKS(ncc, interp_ncc_weight_type, partial_coverage)))
+
   // compare nnn config
   //  for YAC_INTERP_NNN_AVG, YAC_INTERP_NNN_DIST, and YAC_INTERP_NNN_ZERO
   //  the scale parameter is being ignored
