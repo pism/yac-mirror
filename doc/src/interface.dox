@@ -108,6 +108,7 @@
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac_cadd_interp_stack_config_average
+        <li> \ref yac_cadd_interp_stack_config_ncc
         <li> \ref yac_cadd_interp_stack_config_nnn
         <li> \ref yac_cadd_interp_stack_config_conservative
         <li> \ref yac_cadd_interp_stack_config_spmap
@@ -118,6 +119,7 @@
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref mo_yac_finterface::yac_fadd_interp_stack_config_average "yac_fadd_interp_stack_config_average"
+        <li> \ref mo_yac_finterface::yac_fadd_interp_stack_config_ncc "yac_fadd_interp_stack_config_ncc"
         <li> \ref mo_yac_finterface::yac_fadd_interp_stack_config_nnn "yac_fadd_interp_stack_config_nnn"
         <li> \ref mo_yac_finterface::yac_fadd_interp_stack_config_conservative "yac_fadd_interp_stack_config_conservative"
         <li> \ref mo_yac_finterface::yac_fadd_interp_stack_config_spmap "yac_fadd_interp_stack_config_spmap"
@@ -128,6 +130,7 @@
     <td style="vertical-align:top;width:33%">
       <ul style="margin-top:0px;margin-bottom:5px">
         <li> \ref yac.InterpolationStack.add_average
+        <li> \ref yac.InterpolationStack.add_ncc
         <li> \ref yac.InterpolationStack.add_nnn
         <li> \ref yac.InterpolationStack.add_conservative
         <li> \ref yac.InterpolationStack.add_spmap

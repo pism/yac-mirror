@@ -14,6 +14,7 @@ interpolation methods.
 \section method_list List of interpolation methods
 
 - \subpage interp_method_avg
+- \subpage interp_method_ncc
 - \subpage interp_method_conserv
 - \subpage interp_method_file
 - \subpage interp_method_fixed
@@ -48,7 +49,7 @@ corners of the matching source cells.
 \image html corner_out_cube_high_coarse_with_icon_fine.png "Source field"
 
 \section avg_opt Options
- 
+
 - Weighting type (default: `weighted: arithmetic_average`)
 
   - arithmetic_average
@@ -84,6 +85,57 @@ corners of the matching source cells.
 interpolation:
   - average:
       weighted: barycentric_coordinate
+      partial_coverage: true
+\endcode
+
+ */
+
+/**
+ * \page interp_method_ncc Nearest Corner Cells interpolation
+   \tableofcontents
+
+\section ncc_desc Description
+
+This method only supports source fields that are defined on grid cells.
+
+For each target point, this method first searches for a matching source
+cell. Afterwards it determines the corner of this cell, which is the closest
+to the target point. And finally all unmasked source cells connected to this
+corner are selected.
+
+The method will then apply the selected weighting method to compute
+the interpolation stencil for all target points using the selected cells.
+
+This method produces results that are very similar to \ref interp_method_avg for
+cell-based source fields. The major differences occure close to grid or mask
+edges, where the \ref interp_method_avg would fail. This property makes the Nearest
+Corner Cells interpolation method a good fallback option for point-based
+interpolation methods (e.g. \ref interp_method_avg or \ref interp_method_hcsbb).
+
+\section ncc_opt Options
+
+- Weighting type (default: `weighted: arithmetic_average`)
+
+  - arithmetic_average
+
+    Simple average
+
+  - distance_weighted
+
+    Inverse distance weighting
+
+- Partial coverage (default: `partial_coverage: false`)
+
+  Target points for which at least one of the selected source cells is
+  masked, will not be interpolated by this interpolation
+  method, if partial_coverage is set to false.
+
+\section ncc_yaml YAML example
+
+\code{.yaml}
+interpolation:
+  - ncc:
+      weighted: distance_weighted
       partial_coverage: true
 \endcode
 
