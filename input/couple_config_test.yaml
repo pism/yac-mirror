@@ -91,6 +91,9 @@ coupling:
       - source_to_target_map:
           spread_distance: 5.0
           weighted: distance_weighted
+      - ncc:
+          weighted: distance_weighted
+          partial_coverage: TRUE
     field: grid_eastward_wind
   - <<: *ocn2atm
     src_grid: grid2
