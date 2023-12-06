@@ -1,3 +1,7 @@
+# Copyright (c) 2024 The YAC Authors
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 lib_LIBRARIES = libyac_clapack.a
 
 BUILT_SOURCES = sysdep1.h
