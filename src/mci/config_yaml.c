@@ -364,7 +364,7 @@ DEF_INTERP_METHOD(average,
   enum yac_interp_avg_weight_type reduction_type;
   DEF_INTERP_STACK_GET(average,
     &reduction_type, &parameter_values[1].bool_value)
-  parameter_values[1].enum_value = (int)reduction_type;,
+  parameter_values[0].enum_value = (int)reduction_type;,
   DEF_ENUM_PARAM(
     weighted, YAC_INTERP_AVG_WEIGHT_TYPE_DEFAULT,
     DEF_NAME_TYPE_PAIR(distance_weighted, YAC_INTERP_AVG_DIST),

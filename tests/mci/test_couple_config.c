@@ -290,7 +290,7 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
 
   ref_interp_stack_config[0][1] = yac_interp_stack_config_new();
   yac_interp_stack_config_add_average(
-    ref_interp_stack_config[0][1], YAC_INTERP_AVG_ARITHMETIC, 0);
+    ref_interp_stack_config[0][1], YAC_INTERP_AVG_DIST, 1);
   yac_interp_stack_config_add_nnn(
     ref_interp_stack_config[0][1], YAC_INTERP_NNN_DIST, 2,
     YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT);
