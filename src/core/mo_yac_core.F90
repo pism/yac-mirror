@@ -84,6 +84,11 @@ module mo_yac_core
   end enum
 
   enum, bind(c)
+     enumerator :: YAC_INTERP_NCC_AVG  = 0
+     enumerator :: YAC_INTERP_NCC_DIST = 1
+  end enum
+
+  enum, bind(c)
      enumerator :: YAC_INTERP_NNN_AVG    = 0
      enumerator :: YAC_INTERP_NNN_DIST   = 1
      enumerator :: YAC_INTERP_NNN_GAUSS  = 2
@@ -108,6 +113,10 @@ module mo_yac_core
   ! average
   integer(kind=c_int), parameter :: YAC_INTERP_AVG_WEIGHT_TYPE_DEFAULT_F = 0_c_int
   integer(kind=c_int), parameter :: YAC_INTERP_AVG_PARTIAL_COVERAGE_DEFAULT_F = 0_c_int
+
+  ! nearest corner cells
+  integer(kind=c_int), parameter :: YAC_INTERP_NCC_WEIGHT_TYPE_DEFAULT_F = 0_c_int
+  integer(kind=c_int), parameter :: YAC_INTERP_NCC_PARTIAL_COVERAGE_DEFAULT_F = 0_c_int
 
   ! conserv
   integer(kind=c_int), parameter :: YAC_INTERP_CONSERV_ORDER_DEFAULT_F = 1_c_int
@@ -529,6 +538,17 @@ module mo_yac_core
       integer(kind=c_int), value :: reduction_type
       integer(kind=c_int), value :: partial_coverage
     end subroutine yac_interp_stack_config_add_average_c
+
+    subroutine yac_interp_stack_config_add_ncc_c( &
+      interp_stack_config, weight_type, partial_coverage) &
+      bind ( C, name='yac_interp_stack_config_add_ncc_f2c' )
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr), value         :: interp_stack_config
+      integer(kind=c_int), value :: weight_type
+      integer(kind=c_int), value :: partial_coverage
+    end subroutine yac_interp_stack_config_add_ncc_c
 
     subroutine yac_interp_stack_config_add_nnn_c( &
       interp_stack_config, type, n, scale) &
