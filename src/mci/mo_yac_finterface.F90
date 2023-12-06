@@ -203,6 +203,11 @@ module mo_yac_finterface
   end enum
 
   enum, bind(c)
+     enumerator :: YAC_NCC_AVG  = 0
+     enumerator :: YAC_NCC_DIST = 1
+  end enum
+
+  enum, bind(c)
      enumerator :: YAC_NNN_AVG    = 0
      enumerator :: YAC_NNN_DIST   = 1
      enumerator :: YAC_NNN_GAUSS  = 2
@@ -2047,6 +2052,13 @@ module mo_yac_finterface
       integer, intent(in)     :: reduction_type
       integer, intent(in)     :: partial_coverage
     end subroutine yac_fadd_interp_stack_config_average
+
+    subroutine yac_fadd_interp_stack_config_ncc(interp_stack_config_id, &
+         weight_type, partial_coverage)
+      integer, intent(in)     :: interp_stack_config_id
+      integer, intent(in)     :: weight_type
+      integer, intent(in)     :: partial_coverage
+    end subroutine yac_fadd_interp_stack_config_ncc
 
     subroutine yac_fadd_interp_stack_config_nnn(interp_stack_config_id, &
          type, n, scale)

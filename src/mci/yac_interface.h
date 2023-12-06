@@ -106,6 +106,9 @@ extern int const YAC_AVG_ARITHMETIC;
 extern int const YAC_AVG_DIST;
 extern int const YAC_AVG_BARY;
 
+extern int const YAC_NCC_AVG;
+extern int const YAC_NCC_DIST;
+
 extern int const YAC_NNN_AVG;
 extern int const YAC_NNN_DIST;
 extern int const YAC_NNN_GAUSS;
@@ -2182,6 +2185,15 @@ void yac_cfree_interp_stack_config(int interp_stack_config_id);
 */
 void yac_cadd_interp_stack_config_average(
   int interp_stack_config_id, int reduction_type, int partial_coverage);
+
+/** adds nearest corner cells interpolation to the bottom of a
+    interpolation stack
+     @param[in] interp_stack_config_id interpolation stack
+     @param[in] weight_type            reduction type
+     @param[in] partial_coverage       allow partial coverage
+*/
+void yac_cadd_interp_stack_config_ncc(
+  int interp_stack_config_id, int weight_type, int partial_coverage);
 
 /** adds n-nearest-neighbour interpolation to the bottom of a
     interpolation stack

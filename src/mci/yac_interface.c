@@ -108,6 +108,9 @@ int const YAC_AVG_ARITHMETIC = YAC_INTERP_AVG_ARITHMETIC;
 int const YAC_AVG_DIST = YAC_INTERP_AVG_DIST;
 int const YAC_AVG_BARY = YAC_INTERP_AVG_BARY;
 
+int const YAC_NCC_AVG = YAC_INTERP_NCC_AVG;
+int const YAC_NCC_DIST = YAC_INTERP_NCC_DIST;
+
 int const YAC_NNN_AVG = YAC_INTERP_NNN_AVG;
 int const YAC_NNN_DIST = YAC_INTERP_NNN_DIST;
 int const YAC_NNN_GAUSS = YAC_INTERP_NNN_GAUSS;
@@ -3348,6 +3351,24 @@ void yac_cadd_interp_stack_config_average(
 
   yac_interp_stack_config_add_average(
     interp_stack_config, (enum yac_interp_avg_weight_type)reduction_type,
+    partial_coverage);
+}
+
+void yac_cadd_interp_stack_config_ncc(
+  int interp_stack_config_id,
+  int weight_type, int partial_coverage) {
+
+  struct yac_interp_stack_config * interp_stack_config =
+    yac_unique_id_to_pointer(
+      interp_stack_config_id, "interp_stack_config_id");
+
+  YAC_ASSERT(
+    (weight_type == YAC_INTERP_NCC_AVG) ||
+    (weight_type == YAC_INTERP_NCC_DIST),
+    "ERROR(yac_add_interp_stack_config_ncc): invalid reduction type")
+
+  yac_interp_stack_config_add_ncc(
+    interp_stack_config, (enum yac_interp_ncc_weight_type)weight_type,
     partial_coverage);
 }
 

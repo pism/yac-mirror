@@ -99,6 +99,9 @@ cdef extern from "yac_interface.h":
   cdef const int _AVG_DIST "YAC_AVG_DIST"
   cdef const int _AVG_BARY "YAC_AVG_BARY"
 
+  cdef const int _NCC_AVG "YAC_NCC_AVG"
+  cdef const int _NCC_DIST "YAC_NCC_DIST"
+
   cdef const int _NNN_AVG "YAC_NNN_AVG"
   cdef const int _NNN_DIST "YAC_NNN_DIST"
   cdef const int _NNN_GAUSS "YAC_NNN_GAUSS"
@@ -313,6 +316,8 @@ cdef extern from "yac_interface.h":
   void yac_cget_interp_stack_config(int * interp_stack_config_id)
   void yac_cadd_interp_stack_config_average(
   int interp_stack_config_id, int reduction_type, int partial_coverage)
+  void yac_cadd_interp_stack_config_ncc(
+  int interp_stack_config_id, int weight_type, int partial_coverage)
   void yac_cadd_interp_stack_config_nnn(int interp_stack_config_id, int type,
                                        unsigned int n, double scale)
   void yac_cadd_interp_stack_config_conservative(
@@ -434,6 +439,15 @@ class AverageReductionType(Enum):
     AVG_ARITHMETIC = _AVG_ARITHMETIC
     AVG_DIST = _AVG_DIST
     AVG_BARY = _AVG_BARY
+
+class NCCReductionType(Enum):
+    """
+    Reduction type for ncc interpolation
+
+    Refers to @ref YAC_NCC_AVG and @ref YAC_NCC_DIST
+    """
+    AVG = _NCC_AVG
+    DIST = _NCC_DIST
 
 class NNNReductionType(Enum):
     """
@@ -1177,6 +1191,14 @@ class InterpolationStack:
         yac_cadd_interp_stack_config_average(self.interp_stack_id,
                                              AverageReductionType(reduction_type).value,
                                              partial_coverage)
+
+    def add_ncc(self, reduction_type : NCCReductionType, partial_coverage):
+        """
+        @see yac_cadd_interp_stack_config_average
+        """
+        yac_cadd_interp_stack_config_ncc(self.interp_stack_id,
+                                         NCCReductionType(reduction_type).value,
+                                         partial_coverage)
 
     def add_nnn(self, reduction_type : NNNReductionType, n : int, scale : _np.float64):
         """

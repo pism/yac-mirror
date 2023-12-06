@@ -7582,6 +7582,37 @@ subroutine yac_fadd_interp_stack_config_average ( interp_stack_config_id, &
 
 end subroutine yac_fadd_interp_stack_config_average
 
+subroutine yac_fadd_interp_stack_config_ncc ( interp_stack_config_id, &
+     weight_type, partial_coverage)
+
+  use mo_yac_finterface, dummy => yac_fadd_interp_stack_config_ncc
+
+  implicit none
+
+  interface
+
+     subroutine yac_cadd_interp_stack_config_ncc_c (              &
+          interp_stack_config_id, weight_type, partial_coverage ) &
+        bind ( c, name='yac_cadd_interp_stack_config_ncc' )
+        use, intrinsic :: iso_c_binding, only : c_int
+
+        integer ( kind=c_int ), value :: interp_stack_config_id
+        integer ( kind=c_int ), value :: weight_type
+        integer ( kind=c_int ), value :: partial_coverage
+
+      end subroutine yac_cadd_interp_stack_config_ncc_c
+
+   end interface
+
+   integer, intent(in)          :: interp_stack_config_id
+   integer, intent(in)          :: weight_type
+   integer, intent(in)          :: partial_coverage
+
+  call yac_cadd_interp_stack_config_ncc_c ( &
+         interp_stack_config_id, weight_type, partial_coverage )
+
+end subroutine yac_fadd_interp_stack_config_ncc
+
 subroutine yac_fadd_interp_stack_config_nnn(interp_stack_config_id, &
      type, n, scale)
 

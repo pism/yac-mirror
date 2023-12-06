@@ -59,6 +59,7 @@ static void gen_weight_file(void);
 static void comp1_main(void);
 static void comp2_main(void);
 static int gen_field_avg(int yac_id);
+static int gen_field_ncc(int yac_id);
 static int gen_field_nnn(int yac_id);
 static int gen_field_conserv(int yac_id);
 static int gen_field_spmap(int yac_id);
@@ -256,6 +257,7 @@ static void comp2_main(void) {
   // check all interpolation methods
   int field_in[] =
     {gen_field_avg(yac_id),
+     gen_field_ncc(yac_id),
      gen_field_nnn(yac_id),
      gen_field_conserv(yac_id),
      gen_field_spmap(yac_id),
@@ -310,6 +312,14 @@ static int gen_field_avg(int yac_id) {
   yac_cadd_interp_stack_config_average(
     interp_stack, YAC_AVG_ARITHMETIC, 1);
   return gen_field(yac_id, "avg", interp_stack);
+}
+
+static int gen_field_ncc(int yac_id) {
+  int interp_stack;
+  yac_cget_interp_stack_config(&interp_stack);
+  yac_cadd_interp_stack_config_ncc(
+    interp_stack, YAC_NCC_AVG, 1);
+  return gen_field(yac_id, "ncc", interp_stack);
 }
 
 static int gen_field_nnn(int yac_id) {

@@ -242,7 +242,7 @@ CONTAINS
 
   SUBROUTINE comp2_main()
     IMPLICIT NONE
-    INTEGER :: yac_id, avg_interp, i, field_in(8)
+    INTEGER :: yac_id, avg_interp, i, field_in(9)
     CHARACTER (LEN=:), ALLOCATABLE :: config
 
     CALL yac_finit(yac_id)
@@ -289,13 +289,14 @@ CONTAINS
 
     ! check all interpolation methods
     field_in(1) = gen_field_avg(yac_id)
-    field_in(2) = gen_field_nnn(yac_id)
-    field_in(3) = gen_field_conserv(yac_id)
-    field_in(4) = gen_field_spmap(yac_id)
-    field_in(5) = gen_field_hcsbb(yac_id)
-    field_in(6) = gen_field_user_file(yac_id)
-    field_in(7) = gen_field_fixed(yac_id)
-    field_in(8) = gen_field_creep(yac_id)
+    field_in(2) = gen_field_ncc(yac_id)
+    field_in(3) = gen_field_nnn(yac_id)
+    field_in(4) = gen_field_conserv(yac_id)
+    field_in(5) = gen_field_spmap(yac_id)
+    field_in(6) = gen_field_hcsbb(yac_id)
+    field_in(7) = gen_field_user_file(yac_id)
+    field_in(8) = gen_field_fixed(yac_id)
+    field_in(9) = gen_field_creep(yac_id)
 
     CALL yac_fenddef( &
       yac_id, YAC_YAML_EMITTER_DEFAULT_F, config)
@@ -349,6 +350,16 @@ CONTAINS
       interp_stack, YAC_AVG_ARITHMETIC, 1)
     gen_field_avg = gen_field(yac_id, "avg", interp_stack)
   END FUNCTION gen_field_avg
+
+  FUNCTION gen_field_ncc(yac_id)
+    INTEGER, INTENT(IN) :: yac_id
+    INTEGER :: gen_field_ncc
+    INTEGER :: interp_stack
+    CALL yac_fget_interp_stack_config(interp_stack)
+    CALL yac_fadd_interp_stack_config_ncc( &
+      interp_stack, YAC_NCC_AVG, 1)
+    gen_field_ncc = gen_field(yac_id, "ncc", interp_stack)
+  END FUNCTION gen_field_ncc
 
   FUNCTION gen_field_nnn(yac_id)
     INTEGER, INTENT(IN) :: yac_id
