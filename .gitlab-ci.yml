@@ -158,7 +158,7 @@ gen_cov_data:
     - test -f ./configure || ./autogen.sh
     - >
       ./configure
-      FCFLAGS="-O0 -g -cpp -fprofile-arcs -ftest-coverage"
+      FCFLAGS="-O0 -g -fprofile-arcs -ftest-coverage"
       CFLAGS="-O0 -g -Wall -fprofile-arcs -ftest-coverage"
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-external-mtime=yes
@@ -196,7 +196,7 @@ run_test_gcc:
     - >
       ./configure
       CFLAGS="-O0 -g -Wall -fsignaling-nans"
-      FCFLAGS="-O0 -g -cpp -Wall -ffpe-trap=invalid -fcheck=bounds"
+      FCFLAGS="-O0 -g -Wall -ffpe-trap=invalid -fcheck=bounds"
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-external-mtime=yes
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
@@ -228,7 +228,7 @@ run_test_intel:
     - test -f ./configure || ./autogen.sh
     - >
       ./configure
-      FCFLAGS="-O0 -g -cpp -warn all,noerrors,nostderrors -fpe0"
+      FCFLAGS="-O0 -g -warn all,noerrors,nostderrors -fpe0"
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-f7hh57
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
@@ -260,7 +260,7 @@ run_test_gcc_long_double_64:
     - >
       ./configure
       CFLAGS="-O0 -g -Wall -mlong-double-64"
-      FCFLAGS="-O0 -g -cpp"
+      FCFLAGS="-O0 -g"
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-external-mtime=yes
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
@@ -293,7 +293,7 @@ run_test_gcc_core_only:
     - >
       ./configure
       CFLAGS="-O0 -g -Wall"
-      FCFLAGS="-O0 -g -cpp"
+      FCFLAGS="-O0 -g"
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-external-mtime=yes
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
@@ -327,7 +327,7 @@ run_test_gcc_O3:
     - >
       ./configure
       CFLAGS="-O3 -g -Wall -fsignaling-nans"
-      FCFLAGS="-O3 -g -cpp -ffpe-trap=invalid"
+      FCFLAGS="-O3 -g -ffpe-trap=invalid"
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-external-mtime=yes
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
