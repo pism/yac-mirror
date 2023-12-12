@@ -147,6 +147,7 @@ gen_cov_data:
   script:
     - export OMPI_MCA_btl_sm_use_knem=0
     - export OMPI_MCA_btl_vader_single_copy_mechanism=none
+    - export OMPI_MCA_rmaps_base_oversubscribe=1
     - autoreconf -i
     - >
       ./configure
@@ -163,7 +164,6 @@ gen_cov_data:
       --enable-python-bindings
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
-      MPI_LAUNCH="mpirun --oversubscribe"
     - make -j8 check
   artifacts:
     when: always
@@ -189,6 +189,7 @@ run_test_gcc:
   script:
     - export OMPI_MCA_btl_sm_use_knem=0
     - export OMPI_MCA_btl_vader_single_copy_mechanism=none
+    - export OMPI_MCA_rmaps_base_oversubscribe=1
     - autoreconf -i
     - >
       ./configure
@@ -205,7 +206,6 @@ run_test_gcc:
       --enable-python-bindings
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
-      MPI_LAUNCH="mpirun --oversubscribe"
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
 # run tests
@@ -227,6 +227,7 @@ run_test_intel:
   script:
     - export OMPI_MCA_btl_sm_use_knem=0
     - export OMPI_MCA_btl_vader_single_copy_mechanism=none
+    - export OMPI_MCA_rmaps_base_oversubscribe=1
     - autoreconf -i
     - >
       ./configure
@@ -238,7 +239,6 @@ run_test_intel:
       --enable-python-bindings
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
-      MPI_LAUNCH="mpirun --oversubscribe"
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
 # run tests
@@ -261,6 +261,7 @@ run_test_gcc_long_double_64:
   script:
     - export OMPI_MCA_btl_sm_use_knem=0
     - export OMPI_MCA_btl_vader_single_copy_mechanism=none
+    - export OMPI_MCA_rmaps_base_oversubscribe=1
     - autoreconf -i
     - >
       ./configure
@@ -277,7 +278,6 @@ run_test_gcc_long_double_64:
       --enable-python-bindings
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
-      MPI_LAUNCH="mpirun --oversubscribe"
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
 # run tests
@@ -299,6 +299,7 @@ run_test_gcc_core_only:
   script:
     - export OMPI_MCA_btl_sm_use_knem=0
     - export OMPI_MCA_btl_vader_single_copy_mechanism=none
+    - export OMPI_MCA_rmaps_base_oversubscribe=1
     - autoreconf -i
     - >
       ./configure
@@ -316,7 +317,6 @@ run_test_gcc_core_only:
       --enable-lib-core-only
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
-      MPI_LAUNCH="mpirun --oversubscribe"
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
 # run tests
@@ -338,6 +338,7 @@ run_test_gcc_O3:
   script:
     - export OMPI_MCA_btl_sm_use_knem=0
     - export OMPI_MCA_btl_vader_single_copy_mechanism=none
+    - export OMPI_MCA_rmaps_base_oversubscribe=1
     - autoreconf -i
     - >
       ./configure
@@ -354,7 +355,6 @@ run_test_gcc_O3:
       --enable-python-bindings
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
-      MPI_LAUNCH="mpirun --oversubscribe"
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
 #debug
