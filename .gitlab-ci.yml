@@ -42,8 +42,16 @@ stages:
   tags:
     - levante, xen
 
+.init_openmpi:
+  variables:
+    OMPI_MCA_btl_sm_use_knem: 0
+    OMPI_MCA_btl_vader_single_copy_mechanism: none
+    OMPI_MCA_rmaps_base_oversubscribe: 1
+
 .init_build_gcc:
-  extends: .init_build
+  extends:
+    - .init_build
+    - .init_openmpi
   before_script:
     - *load_basic_modules
     - >
@@ -56,7 +64,9 @@ stages:
     - pip install mpi4py
 
 .init_build_intel:
-  extends: .init_build
+  extends:
+    - .init_build
+    - .init_openmpi
   variables:
     CC: mpicc
     CXX: mpicxx
@@ -145,9 +155,6 @@ gen_cov_data:
     - build_externals_gcc
   extends: .init_build_gcc
   script:
-    - export OMPI_MCA_btl_sm_use_knem=0
-    - export OMPI_MCA_btl_vader_single_copy_mechanism=none
-    - export OMPI_MCA_rmaps_base_oversubscribe=1
     - autoreconf -i
     - >
       ./configure
@@ -187,9 +194,6 @@ run_test_gcc:
     - .init_build_gcc
     - .check_warnings
   script:
-    - export OMPI_MCA_btl_sm_use_knem=0
-    - export OMPI_MCA_btl_vader_single_copy_mechanism=none
-    - export OMPI_MCA_rmaps_base_oversubscribe=1
     - autoreconf -i
     - >
       ./configure
@@ -225,9 +229,6 @@ run_test_intel:
     - .init_build_intel
     - .check_warnings
   script:
-    - export OMPI_MCA_btl_sm_use_knem=0
-    - export OMPI_MCA_btl_vader_single_copy_mechanism=none
-    - export OMPI_MCA_rmaps_base_oversubscribe=1
     - autoreconf -i
     - >
       ./configure
@@ -259,9 +260,6 @@ run_test_gcc_long_double_64:
     - .init_build_gcc
     - .check_warnings
   script:
-    - export OMPI_MCA_btl_sm_use_knem=0
-    - export OMPI_MCA_btl_vader_single_copy_mechanism=none
-    - export OMPI_MCA_rmaps_base_oversubscribe=1
     - autoreconf -i
     - >
       ./configure
@@ -297,9 +295,6 @@ run_test_gcc_core_only:
     - .init_build_gcc
     - .check_warnings
   script:
-    - export OMPI_MCA_btl_sm_use_knem=0
-    - export OMPI_MCA_btl_vader_single_copy_mechanism=none
-    - export OMPI_MCA_rmaps_base_oversubscribe=1
     - autoreconf -i
     - >
       ./configure
@@ -336,9 +331,6 @@ run_test_gcc_O3:
     - .init_build_gcc
     - .check_warnings
   script:
-    - export OMPI_MCA_btl_sm_use_knem=0
-    - export OMPI_MCA_btl_vader_single_copy_mechanism=none
-    - export OMPI_MCA_rmaps_base_oversubscribe=1
     - autoreconf -i
     - >
       ./configure
