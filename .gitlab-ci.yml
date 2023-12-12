@@ -47,6 +47,9 @@ stages:
     OMPI_MCA_btl_sm_use_knem: 0
     OMPI_MCA_btl_vader_single_copy_mechanism: none
     OMPI_MCA_rmaps_base_oversubscribe: 1
+    CC: mpicc
+    CXX: mpicxx
+    FC: mpif90
 
 .init_build_gcc:
   extends:
@@ -68,9 +71,6 @@ stages:
     - .init_build
     - .init_openmpi
   variables:
-    CC: mpicc
-    CXX: mpicxx
-    FC: mpif90
     CFLAGS: -O0 -g -Wall
     LDFLAGS: -L/sw/spack-levante/openmpi-4.1.2-yfwe6t/lib/ -lmpi -Wl,-rpath,/lib64
     LD_LIBRARY_PATH: /sw/spack-levante/openmpi-4.1.2-yfwe6t/lib/ /lib64
@@ -158,7 +158,6 @@ gen_cov_data:
     - autoreconf -i
     - >
       ./configure
-      CC=mpicc FC=mpif90
       FCFLAGS="-O0 -g -cpp -fprofile-arcs -ftest-coverage"
       CFLAGS="-O0 -g -Wall -fprofile-arcs -ftest-coverage"
       LDFLAGS=-lm
@@ -197,7 +196,6 @@ run_test_gcc:
     - autoreconf -i
     - >
       ./configure
-      CC=mpicc FC=mpif90
       CFLAGS="-O0 -g -Wall -fsignaling-nans"
       FCFLAGS="-O0 -g -cpp -Wall -ffpe-trap=invalid -fcheck=bounds"
       LDFLAGS=-lm
@@ -263,7 +261,6 @@ run_test_gcc_long_double_64:
     - autoreconf -i
     - >
       ./configure
-      CC=mpicc FC=mpif90
       CFLAGS="-O0 -g -Wall -mlong-double-64"
       FCFLAGS="-O0 -g -cpp"
       LDFLAGS=-lm
@@ -298,7 +295,6 @@ run_test_gcc_core_only:
     - autoreconf -i
     - >
       ./configure
-      CC=mpicc FC=mpif90
       CFLAGS="-O0 -g -Wall"
       FCFLAGS="-O0 -g -cpp"
       LDFLAGS=-lm
@@ -334,7 +330,6 @@ run_test_gcc_O3:
     - autoreconf -i
     - >
       ./configure
-      CC=mpicc FC=mpif90
       CFLAGS="-O3 -g -Wall -fsignaling-nans"
       FCFLAGS="-O3 -g -cpp -ffpe-trap=invalid"
       LDFLAGS=-lm
