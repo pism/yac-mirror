@@ -9,22 +9,22 @@ workflow:
       when: always
     - when: never
 
-# build:
+# prepare:
 #   - builds externals (mtime and yaxt)
 #   - generates the coverage report data
-# tests:
+# test:
 #   - run_test_*: build and test YAC
 #   - check_warning_*: checks output of run_test_* compiler outputs
 #     - fails if it contains warings -> pipeline can still run
 #       successfully, but with warning
-# documentation:
+# document:
 #   - generate html doxygen documentation and html coverage report
-# publish
+# publish:
 #   - uploads html pages
 stages:
-  - build
-  - tests
-  - documentation
+  - prepare
+  - test
+  - document
   - publish
 
 .load_basic_modules: &load_basic_modules
@@ -103,7 +103,7 @@ stages:
     - make -j8 install
 
 .build_externals:
-  stage: build
+  stage: prepare
   variables:
     GIT_STRATEGY: none
   script:
@@ -150,7 +150,7 @@ build_externals_intel:
     - .build_externals
 
 gen_cov_data:
-  stage: build
+  stage: prepare
   needs:
     - build_externals_gcc
   extends: .init_build_gcc
@@ -186,7 +186,7 @@ gen_cov_data:
     expire_in: 30min
 
 run_test_gcc:
-  stage: tests
+  stage: test
   needs:
     - build_externals_gcc
   extends:
@@ -220,7 +220,7 @@ run_test_gcc:
     expire_in: 30min
 
 run_test_intel:
-  stage: tests
+  stage: test
   needs:
     - build_externals_intel
   extends:
@@ -251,7 +251,7 @@ run_test_intel:
     expire_in: 120min
 
 run_test_gcc_long_double_64:
-  stage: tests
+  stage: test
   needs:
     - build_externals_gcc
   extends:
@@ -285,7 +285,7 @@ run_test_gcc_long_double_64:
     expire_in: 30min
 
 run_test_gcc_core_only:
-  stage: tests
+  stage: test
   needs:
     - build_externals_gcc
   extends:
@@ -320,7 +320,7 @@ run_test_gcc_core_only:
     expire_in: 30min
 
 run_test_gcc_O3:
-  stage: tests
+  stage: test
   needs:
     - build_externals_gcc
   extends:
@@ -359,7 +359,7 @@ run_test_gcc_O3:
     expire_in: 30min
 
 gen_doxy_html:
-  stage: documentation
+  stage: document
   extends: .check_warnings
   variables:
     PLANTUML_JAR: '/usr/share/java/plantuml.jar'
@@ -380,7 +380,7 @@ gen_doxy_html:
     - doxygen
 
 gen_cov_rep_html:
-  stage: documentation
+  stage: document
   needs:
     - gen_cov_data
   extends: .init_build_gcc
@@ -437,7 +437,7 @@ pages:
 
 #generate coverage report for diff view of merge request
 gen_cov_rep_xml:
-  stage: documentation
+  stage: document
   needs:
     - gen_cov_data
   extends: .init_build_gcc
