@@ -150,11 +150,17 @@ build_externals_gcc:
   extends:
     - .init_build_gcc
     - .build_externals
+  before_script:
+    - *load_basic_modules
+    - *load_gcc_modules
 
 build_externals_intel:
   extends:
     - .init_build_intel
     - .build_externals
+  before_script:
+    - *load_basic_modules
+    - *load_intel_modules
 
 gen_cov_data:
   stage: prepare
