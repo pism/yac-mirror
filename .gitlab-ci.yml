@@ -33,6 +33,7 @@ stages:
   - module load git
 
 .load_gcc_modules: &load_gcc_modules
+  - *load_basic_modules
   - >
     module load
     gcc/11.2.0-gcc-11.2.0
@@ -42,6 +43,7 @@ stages:
     intel-oneapi-mkl/2022.0.1-gcc-11.2.0
 
 .load_intel_modules: &load_intel_modules
+  - *load_basic_modules
   - >
     module load
     gcc/11.2.0-gcc-11.2.0
@@ -79,7 +81,6 @@ stages:
     - .init_build
     - .init_openmpi
   before_script:
-    - *load_basic_modules
     - *load_gcc_modules
     - *setup_python
 
@@ -88,7 +89,6 @@ stages:
     - .init_build
     - .init_openmpi
   before_script:
-    - *load_basic_modules
     - *load_intel_modules
     - *setup_python
 
@@ -151,7 +151,6 @@ build_externals_gcc:
     - .init_build_gcc
     - .build_externals
   before_script:
-    - *load_basic_modules
     - *load_gcc_modules
 
 build_externals_intel:
@@ -159,7 +158,6 @@ build_externals_intel:
     - .init_build_intel
     - .build_externals
   before_script:
-    - *load_basic_modules
     - *load_intel_modules
 
 gen_cov_data:
