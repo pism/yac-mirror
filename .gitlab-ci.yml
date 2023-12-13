@@ -153,12 +153,13 @@ gen_cov_data:
   needs:
     - build_externals_gcc
   extends: .init_build_gcc
+  variables:
+    CFLAGS: -O0 -g -Wall -fprofile-arcs -ftest-coverage
+    FCFLAGS: -O0 -g -fprofile-arcs -ftest-coverage
   script:
     - test -f ./configure || ./autogen.sh
     - >
       ./configure
-      FCFLAGS="-O0 -g -fprofile-arcs -ftest-coverage"
-      CFLAGS="-O0 -g -Wall -fprofile-arcs -ftest-coverage"
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-external-mtime=yes
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
@@ -190,12 +191,13 @@ run_test_gcc:
   extends:
     - .init_build_gcc
     - .check_warnings
+  variables:
+    CFLAGS: -O0 -g -Wall -fsignaling-nans
+    FCFLAGS: -O0 -g -Wall -ffpe-trap=invalid -fcheck=bounds
   script:
     - test -f ./configure || ./autogen.sh
     - >
       ./configure
-      CFLAGS="-O0 -g -Wall -fsignaling-nans"
-      FCFLAGS="-O0 -g -Wall -ffpe-trap=invalid -fcheck=bounds"
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-external-mtime=yes
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
@@ -223,11 +225,12 @@ run_test_intel:
   extends:
     - .init_build_intel
     - .check_warnings
+  variables:
+    FCFLAGS: -O0 -g -warn all,noerrors,nostderrors -fpe0
   script:
     - test -f ./configure || ./autogen.sh
     - >
       ./configure
-      FCFLAGS="-O0 -g -warn all,noerrors,nostderrors -fpe0"
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-f7hh57
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
@@ -254,12 +257,13 @@ run_test_gcc_long_double_64:
   extends:
     - .init_build_gcc
     - .check_warnings
+  variables:
+    CFLAGS: -O0 -g -Wall -mlong-double-64
+    FCFLAGS: -O0 -g
   script:
     - test -f ./configure || ./autogen.sh
     - >
       ./configure
-      CFLAGS="-O0 -g -Wall -mlong-double-64"
-      FCFLAGS="-O0 -g"
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-external-mtime=yes
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
@@ -287,12 +291,13 @@ run_test_gcc_core_only:
   extends:
     - .init_build_gcc
     - .check_warnings
+  variables:
+    CFLAGS: -O0 -g -Wall
+    FCFLAGS: -O0 -g
   script:
     - test -f ./configure || ./autogen.sh
     - >
       ./configure
-      CFLAGS="-O0 -g -Wall"
-      FCFLAGS="-O0 -g"
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-external-mtime=yes
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
@@ -321,12 +326,13 @@ run_test_gcc_O3:
   extends:
     - .init_build_gcc
     - .check_warnings
+  variables:
+    CFLAGS: -O3 -g -Wall -fsignaling-nans
+    FCFLAGS: -O3 -g -ffpe-trap=invalid
   script:
     - test -f ./configure || ./autogen.sh
     - >
       ./configure
-      CFLAGS="-O3 -g -Wall -fsignaling-nans"
-      FCFLAGS="-O3 -g -ffpe-trap=invalid"
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-external-mtime=yes
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
