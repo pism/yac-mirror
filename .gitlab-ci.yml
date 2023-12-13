@@ -41,8 +41,6 @@ stages:
   variables:
     CFLAGS: -O2 -g
     FCFLAGS: -O2 -g
-  before_script:
-    - *load_basic_modules
   tags:
     - levante, xen
 
