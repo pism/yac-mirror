@@ -94,7 +94,7 @@ stages:
     - cd $EXTERNALS_BUILD_DIR
     - git clone --depth 1 --branch $EXTERNAL_TAG $EXTERNAL_URL $EXTERNAL_NAME
     - cd $EXTERNAL_NAME
-    - autoreconf -i
+    - test -f ./configure || eval "$EXTERNAL_AUTORECONF_CMD"
     - >
       ./configure $EXTERNAL_CONFIGURE_ARG
       --disable-silent-rules
@@ -115,12 +115,14 @@ stages:
       EXTERNAL_NAME=yaxt
       EXTERNAL_URL=https://gitlab.dkrz.de/dkrz-sw/yaxt.git
       EXTERNAL_TAG=v0.9.1
+      EXTERNAL_AUTORECONF_CMD='./scripts/reconfigure'
       EXTERNAL_CONFIGURE_ARG="$TEMP_EXTERNAL_CONFIGURE_ARG $EXTERNAL_CONFIGURE_ARG_YAXT"
     - *build_external
     - |
       EXTERNAL_NAME=mtime
       EXTERNAL_URL=https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.dkrz.de/icon-libraries/libmtime.git
       EXTERNAL_TAG=1.0.10
+      EXTERNAL_AUTORECONF_CMD='autoreconf -fi'
       EXTERNAL_CONFIGURE_ARG="$TEMP_EXTERNAL_CONFIGURE_ARG $EXTERNAL_CONFIGURE_ARG_MTIME"
     - *build_external
   artifacts:
