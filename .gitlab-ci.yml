@@ -31,7 +31,8 @@ stages:
   - . /sw/etc/profile.levante
   - module purge
   - module load git
-  - spack load /fwv /6fs7izz /3bl6rja /kslwl5a
+# Load python, py-pip, py-numpy and py-cython, respectively
+  - spack load /fwvsvi6 /6fs7izz /3bl6rja /kslwl5a
   - python3 -m venv $CI_PROJECT_DIR/install_dir/python-venv/yac-ci
   - . $CI_PROJECT_DIR/install_dir/python-venv/yac-ci/bin/activate
   - pip install netcdf4 matplotlib
