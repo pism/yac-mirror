@@ -96,7 +96,7 @@ stages:
     - cd $EXTERNAL_NAME
     - test -f ./configure || eval "$EXTERNAL_AUTORECONF_CMD"
     - >
-      ./configure $EXTERNAL_CONFIGURE_ARG
+      ./configure $EXTERNAL_CONFIGURE_ARGS
       --disable-silent-rules
       --prefix=$EXTERNALS_DIR/$EXTERNAL_NAME
     - cat config.log
@@ -110,20 +110,19 @@ stages:
     - EXTERNALS_BUILD_DIR=$CI_PROJECT_DIR/externals_build
     - EXTERNALS_DIR=$CI_PROJECT_DIR/externals
     - mkdir $EXTERNALS_BUILD_DIR
-    - TEMP_EXTERNAL_CONFIGURE_ARG=$EXTERNAL_CONFIGURE_ARG
     - |
       EXTERNAL_NAME=yaxt
       EXTERNAL_URL=https://gitlab.dkrz.de/dkrz-sw/yaxt.git
       EXTERNAL_TAG=v0.9.1
       EXTERNAL_AUTORECONF_CMD='./scripts/reconfigure'
-      EXTERNAL_CONFIGURE_ARG="$TEMP_EXTERNAL_CONFIGURE_ARG $EXTERNAL_CONFIGURE_ARG_YAXT"
+      EXTERNAL_CONFIGURE_ARGS=
     - *build_external
     - |
       EXTERNAL_NAME=mtime
       EXTERNAL_URL=https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.dkrz.de/icon-libraries/libmtime.git
       EXTERNAL_TAG=1.0.10
       EXTERNAL_AUTORECONF_CMD='autoreconf -fi'
-      EXTERNAL_CONFIGURE_ARG="$TEMP_EXTERNAL_CONFIGURE_ARG $EXTERNAL_CONFIGURE_ARG_MTIME"
+      EXTERNAL_CONFIGURE_ARGS=
     - *build_external
   artifacts:
     when: always
