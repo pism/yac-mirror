@@ -340,11 +340,6 @@ run_test_gcc_O3:
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
-#debug
-    - export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/builds/YAC/YAC-dev/externals/mtime/lib:/usr/lib64/:/builds/YAC/YAC-dev/externals/yaxt/lib:/sw/spack-levante/netcdf-c-4.8.1-6qheqr/lib
-    - cd tests
-    - ./test_grid.x && echo okay || echo error
-    - cd ..
 # run tests
     - make check
   artifacts:
