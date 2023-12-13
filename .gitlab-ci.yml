@@ -37,6 +37,9 @@ stages:
   - pip install netcdf4 matplotlib
 
 .init_build:
+  variables:
+    CFLAGS: -O2 -g
+    FCFLAGS: -O2 -g
   before_script:
     - *load_basic_modules
   tags:
@@ -70,8 +73,6 @@ stages:
   extends:
     - .init_build
     - .init_openmpi
-  variables:
-    CFLAGS: -O0 -g -Wall
   before_script:
     - *load_basic_modules
     - >
@@ -226,6 +227,7 @@ run_test_intel:
     - .init_build_intel
     - .check_warnings
   variables:
+    CFLAGS: -O0 -g -Wall
     FCFLAGS: -O0 -g -warn all,noerrors,nostderrors -fpe0
   script:
     - test -f ./configure || ./autogen.sh
