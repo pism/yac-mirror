@@ -346,29 +346,32 @@ run_test_gcc_O3:
     CFLAGS: -O3 -g -Wall -fsignaling-nans
     FCFLAGS: -O3 -g -ffpe-trap=invalid
   script:
-    - test -f ./configure || ./autogen.sh
+    - enable_maintainer_mode='no'
+    - test -f ./configure || { ./autogen.sh && enable_maintainer_mode='yes'; }
     - >
       ./configure
-      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-external-mtime=yes
-      --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
-      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
-      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --disable-mpi-checks
-      --enable-python-bindings
+      --disable-netcdf
+      --disable-python-bindings
+      --enable-lib-core-only
+      --enable-lib-only
+      --enable-maintainer-mode="${enable_maintainer_mode}"
+      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
+    - ulimit -c 0
+    - >
+      make -j8 distcheck DISTCHECK_CONFIGURE_FLAGS="
       --disable-silent-rules
-      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-      MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
-# build YAC and unit tests without running tests
-    - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
-# run tests
-    - make check
-  artifacts:
-    when: always
-    paths:
-      - make.err
-      - ./*/test-suite.log
-    expire_in: 30min
+      --enable-maintainer-mode
+      --enable-netcdf
+      --enable-option-checking=fatal
+      --enable-python-bindings
+      --with-external-mtime
+      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
+      --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
+      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
+      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
+      MKL_CFLAGS='`pkg-config --cflags mkl-static-lp64-seq`'
+      MKL_CLIBS='`pkg-config --libs mkl-static-lp64-seq`'"
 
 gen_doxy_html:
   stage: document
