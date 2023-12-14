@@ -311,6 +311,8 @@ run_test_gcc_core_only:
   variables:
     CFLAGS: -O0 -g -Wall
     FCFLAGS: -O0 -g
+  before_script:
+    - *load_gcc_modules
   script:
     - test -f ./configure || ./autogen.sh
     - >
