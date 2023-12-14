@@ -274,7 +274,7 @@ cdef extern from "yac_interface.h":
                                                 double scale_summand)
   void yac_cset_ext_couple_config_src_mask_names(
       int ext_couple_config_id, size_t num_src_mask_names,
-      const const char * * src_mask_names)
+      const char * const * src_mask_names)
   void yac_cset_ext_couple_config_tgt_mask_name(
       int ext_couple_config_id, const char * tgt_mask_name)
   void yac_cfree_ext_couple_config(int ext_couple_config_id)
