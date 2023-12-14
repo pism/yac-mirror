@@ -318,12 +318,8 @@ run_test_gcc_core_only:
     - >
       ./configure
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-external-mtime=yes
-      --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
-      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --disable-mpi-checks
-      --enable-python-bindings
       --enable-lib-core-only
       --disable-silent-rules
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
