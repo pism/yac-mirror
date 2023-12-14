@@ -848,8 +848,18 @@ AC_CONFIG_FILES([
         tools/Makefile
 ])
 
-AC_CONFIG_LINKS([
-        python/yac.pyx:python/yac.pyx
-])
+dnl Older versions of pip copy source files to a temporary directory when
+dnl installing the extensions. As long as we support those, the created symlink
+dnl should reference python/yac.pyx by the absolute path, therefore, we use
+dnl AC_CONFIG_COMMANDS instead of AC_CONFIG_LINKS:
+AC_CONFIG_COMMANDS([python/yac.pyx],
+  [if test "$srcdir" != '.'; then
+     rm -f "$ac_file"
+     ac_source="$ac_abs_top_srcdir/$ac_file"
+     ln -s "$ac_source" "$ac_file" 2>/dev/null ||
+       ln "$ac_source" "$ac_file" 2>/dev/null ||
+       cp -p "$ac_source" "$ac_file" ||
+       AC_MSG_ERROR([cannot link or copy $ac_source to $ac_file])
+   fi])
 
 AC_OUTPUT

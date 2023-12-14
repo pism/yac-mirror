@@ -1,6 +1,6 @@
-AM_CFLAGS = -I$(top_srcdir)/src/mci $(MPI_CFLAGS)
-LDADD = $(top_builddir)/src/mci/libyac_mci.a \
-        $(top_builddir)/src/core/libyac_core.a \
+AM_CFLAGS = -I$(abs_top_srcdir)/src/mci $(MPI_CFLAGS)
+LDADD = $(abs_top_builddir)/src/mci/libyac_mci.a \
+        $(abs_top_builddir)/src/core/libyac_core.a \
         $(LAPACK_CLIBS) \
         $(MTIME_CLIBS) \
         $(FYAML_CLIBS) \
@@ -60,7 +60,8 @@ EXTRA_DIST = \
         examples/noisegenerator.py \
         examples/plotter.py \
         utils/__init__.py \
-        utils/grid_utils.py
+        utils/grid_utils.py \
+        yac.pyx
 
 TESTS = \
         tests/seq_plot_noise_test.sh \
