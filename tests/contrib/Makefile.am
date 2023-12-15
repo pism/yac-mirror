@@ -61,7 +61,7 @@ XFAIL_TESTS = \
     $(xfail_test_SCRIPTS_)
 
 if !ENABLE_CONCURRENT_MPI_TESTS
-# Run MPI tests ony by one:
+# Run MPI tests one by one:
 test_read_cube_csv.log: test_duplicate_stencils_parallel.log
 test_read_fesom.log: test_read_cube_csv.log
 test_read_icon_parallel.log: test_read_fesom.log

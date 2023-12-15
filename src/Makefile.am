@@ -58,7 +58,6 @@ nodist_pkgconfig_DATA = pkgconfig/yac.pc
 
 nodist_include_HEADERS = yac_config.h config.h
 
-# add current directory (".") first, to ensure that nothing is built twice
 SUBDIRS = core
 
 if !ENABLE_LIB_CORE_ONLY

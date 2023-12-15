@@ -110,7 +110,7 @@ XFAIL_TESTS = \
     $(xfail_test_SCRIPTS_)
 
 if !ENABLE_CONCURRENT_MPI_TESTS
-# Run MPI tests ony by one:
+# Run MPI tests one by one:
 test_group_comm.log: test_dist_grid_pair_parallel.log
 test_interp_grid_parallel.log: test_group_comm.log
 test_interp_method_parallel.log: test_interp_grid_parallel.log

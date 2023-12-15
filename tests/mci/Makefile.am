@@ -127,7 +127,7 @@ XFAIL_TESTS = \
     $(xfail_test_SCRIPTS_)
 
 if !ENABLE_CONCURRENT_MPI_TESTS
-# Run MPI tests ony by one:
+# Run MPI tests one by one:
 test_component_config.log: test_abort.log
 test_couple_config.log: test_component_config.log
 test_def_comps.log: test_couple_config.log
