@@ -66,6 +66,10 @@ class GridBase:
         def add_label_in_extent(x, y, txt):
             mask = ((x >= extent[0]) * (x <= extent[1]) *
                     (y >= extent[2]) * (y <= extent[3]))
+
+            if hasattr(self,'slmsk'):
+                mask = mask * self.slmsk
+
             for xx, yy, tt in zip(x[mask], y[mask], txt[mask]):
                 ax.text(xx, yy, tt, ha="center", va="center", transform=ccrs.PlateCarree(),
                         **text_kwargs)
@@ -296,8 +300,13 @@ class FesomGrid(GridBase):
 class ScripGrid(GridBase):
     def __init__(self, string):
         super().__init__()
+        has_masks = string.count(':') == 3
         path = string[6:].split(':')[0]
-        grid = string[6:].split(':')[1]
+        if has_masks:
+            mpath = string[6:].split(':')[1]
+            grid = string[6:].split(':')[2]
+        else:
+            grid = string[6:].split(':')[1]
         with Dataset(path, "r") as dataset:
             x_size = dataset.dimensions["x_"+grid].size
             y_size = dataset.dimensions["y_"+grid].size
@@ -307,8 +316,13 @@ class ScripGrid(GridBase):
             self.clat = np.asfortranarray(dataset[grid+".lat"]).flatten()
             self.vlon = (((180 + np.asfortranarray(dataset[grid+".clo"]).flatten()) % 360) - 180)
             self.vlat = np.asfortranarray(dataset[grid+".cla"]).flatten()
-
         self.vertex_of_cell = np.arange(self.no_cells*self.no_crn).reshape(self.no_crn,-1)
+        if has_masks:
+            with Dataset(mpath, "r") as dataset:
+                self.slmsk = np.asfortranarray(dataset[grid+".msk"]).flatten()
+            self.slmsk = self.slmsk == 0
+            self.vertex_of_cell = np.delete(self.vertex_of_cell,
+                                            np.where(self.slmsk == False)[0].tolist(), axis = 1)
         edges = np.hstack([self.vertex_of_cell[(i, (i+1) % self.no_crn), :] for i in range(self.no_crn)])
         edges = np.sort(edges, axis=0)
         self.edge_vertices = np.unique(edges, axis=1)
