@@ -2,9 +2,9 @@ AM_TESTS_ENVIRONMENT = $(SHLIB_ENVIRONMENT_MAKE)
 
 TEST_EXTENSIONS = .x .sh
 
-test_PROGRAMS_ =                                    \
-    test_generate_cubed_sphere.x                \
-    test_grid2vtk.x                             \
+test_PROGRAMS_ = \
+    test_generate_cubed_sphere.x \
+    test_grid2vtk.x \
     test_vtk_output.x
 
 xfail_test_PROGRAMS_ =
@@ -12,15 +12,15 @@ xfail_test_PROGRAMS_ =
 # Build test programs:
 check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
-test_SCRIPTS_ =                                        \
-    test_duplicate_stencils_parallel.sh            \
-    test_read_cube_csv.sh                          \
-    test_read_fesom.sh                             \
-    test_read_icon_parallel.sh                     \
-    test_read_icon.sh                              \
-    test_read_mpiom.sh                             \
-    test_read_scrip.sh                             \
-    test_read_scrip_parallel.sh                    \
+test_SCRIPTS_ = \
+    test_duplicate_stencils_parallel.sh \
+    test_read_cube_csv.sh \
+    test_read_fesom.sh \
+    test_read_icon_parallel.sh \
+    test_read_icon.sh \
+    test_read_mpiom.sh \
+    test_read_scrip.sh \
+    test_read_scrip_parallel.sh \
     test_read_woa_data.sh
 
 xfail_test_SCRIPTS_ =
@@ -30,33 +30,33 @@ check_PROGRAMS += \
     test_read_cube_csv.x
 
 if TEST_NETCDF
-check_PROGRAMS +=                        \
-    test_read_fesom.x                \
-    test_read_icon.x                 \
-    test_read_mpiom.x                \
-    test_read_scrip.x                \
+check_PROGRAMS += \
+    test_read_fesom.x \
+    test_read_icon.x \
+    test_read_mpiom.x \
+    test_read_scrip.x \
     test_read_woa_data.x
 endif
 
 if TEST_MPI
-check_PROGRAMS +=                             \
+check_PROGRAMS += \
     test_duplicate_stencils_parallel.x
 
 if TEST_NETCDF
-check_PROGRAMS +=                             \
-    test_read_icon_parallel.x             \
+check_PROGRAMS += \
+    test_read_icon_parallel.x \
     test_read_scrip_parallel.x
 endif
 
 endif
 
-TESTS =                         \
-    $(test_PROGRAMS_)       \
-    $(test_SCRIPTS_)        \
+TESTS = \
+    $(test_PROGRAMS_) \
+    $(test_SCRIPTS_) \
     $(xfail_test_PROGRAMS_) \
     $(xfail_test_SCRIPTS_)
 
-XFAIL_TESTS =                   \
+XFAIL_TESTS = \
     $(xfail_test_PROGRAMS_) \
     $(xfail_test_SCRIPTS_)
 

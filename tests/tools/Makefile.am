@@ -9,7 +9,7 @@ xfail_test_PROGRAMS_ =
 # Build test programs:
 check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
-test_SCRIPTS_ =                                        \
+test_SCRIPTS_ = \
     test_weights2vtk.sh
 
 xfail_test_SCRIPTS_ =
@@ -17,17 +17,17 @@ xfail_test_SCRIPTS_ =
 # Build programs associated with test scripts:
 
 if TEST_NETCDF
-check_PROGRAMS +=                        \
+check_PROGRAMS += \
     test_weights2vtk.x
 endif
 
-TESTS =                         \
-    $(test_PROGRAMS_)       \
-    $(test_SCRIPTS_)        \
+TESTS = \
+    $(test_PROGRAMS_) \
+    $(test_SCRIPTS_) \
     $(xfail_test_PROGRAMS_) \
     $(xfail_test_SCRIPTS_)
 
-XFAIL_TESTS =                   \
+XFAIL_TESTS = \
     $(xfail_test_PROGRAMS_) \
     $(xfail_test_SCRIPTS_)
 

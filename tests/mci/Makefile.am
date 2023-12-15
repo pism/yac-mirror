@@ -2,7 +2,7 @@ AM_TESTS_ENVIRONMENT = $(SHLIB_ENVIRONMENT_MAKE)
 
 TEST_EXTENSIONS = .x .sh
 
-test_PROGRAMS_ =                                    \
+test_PROGRAMS_ = \
     test_events.x
 
 xfail_test_PROGRAMS_ =
@@ -10,76 +10,76 @@ xfail_test_PROGRAMS_ =
 # Build test programs:
 check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
-test_SCRIPTS_ =                                        \
-    test_abort.sh                                  \
-    test_component_config.sh                       \
-    test_couple_config.sh                          \
-    test_def_comps.sh                              \
-    test_def_datetime.sh                           \
-    test_def_grid.sh                               \
-    test_def_mask.sh                               \
-    test_def_points.sh                             \
-    test_dummy_coupling.sh                         \
-    test_dummy_coupling2_c.sh                      \
-    test_dummy_coupling3.sh                        \
-    test_dummy_coupling3_c.sh                      \
-    test_dummy_coupling4_c.sh                      \
-    test_dummy_coupling5.sh                        \
-    test_dummy_coupling6.sh                        \
-    test_dummy_coupling6_c.sh                      \
-    test_dummy_coupling7.sh                        \
-    test_dummy_coupling7_c.sh                      \
-    test_dummy_coupling8_c.sh                      \
-    test_dummy_coupling9.sh                        \
-    test_dynamic_config.sh                         \
-    test_init_comm_final.sh                        \
-    test_init_final.sh                             \
-    test_instance_parallel1.sh                     \
-    test_instance_parallel2.sh                     \
-    test_instance_parallel3.sh                     \
-    test_instance_parallel4.sh                     \
-    test_mpi_handshake.sh                          \
-    test_mpi_handshake_c.sh                        \
-    test_multithreading.sh                         \
-    test_query_routines.sh                         \
-    test_restart.sh                                \
-    test_restart2.sh                               \
+test_SCRIPTS_ = \
+    test_abort.sh \
+    test_component_config.sh \
+    test_couple_config.sh \
+    test_def_comps.sh \
+    test_def_datetime.sh \
+    test_def_grid.sh \
+    test_def_mask.sh \
+    test_def_points.sh \
+    test_dummy_coupling.sh \
+    test_dummy_coupling2_c.sh \
+    test_dummy_coupling3.sh \
+    test_dummy_coupling3_c.sh \
+    test_dummy_coupling4_c.sh \
+    test_dummy_coupling5.sh \
+    test_dummy_coupling6.sh \
+    test_dummy_coupling6_c.sh \
+    test_dummy_coupling7.sh \
+    test_dummy_coupling7_c.sh \
+    test_dummy_coupling8_c.sh \
+    test_dummy_coupling9.sh \
+    test_dynamic_config.sh \
+    test_init_comm_final.sh \
+    test_init_final.sh \
+    test_instance_parallel1.sh \
+    test_instance_parallel2.sh \
+    test_instance_parallel3.sh \
+    test_instance_parallel4.sh \
+    test_mpi_handshake.sh \
+    test_mpi_handshake_c.sh \
+    test_multithreading.sh \
+    test_query_routines.sh \
+    test_restart.sh \
+    test_restart2.sh \
     test_version.sh
 
 
 # Build programs associated with test scripts:
-check_PROGRAMS +=                      \
-    test_abort_c.x                 \
-    test_abort.x                   \
-    test_def_comps.x               \
-    test_def_datetime.x            \
-    test_def_grid.x                \
-    test_def_mask.x                \
-    test_def_points.x              \
-    test_init_final.x              \
-    test_init_comm_final.x         \
+check_PROGRAMS += \
+    test_abort_c.x \
+    test_abort.x \
+    test_def_comps.x \
+    test_def_datetime.x \
+    test_def_grid.x \
+    test_def_mask.x \
+    test_def_points.x \
+    test_init_final.x \
+    test_init_comm_final.x \
     test_version.x
 
 if TEST_MPI
-check_PROGRAMS +=                        \
-    test_component_config.x          \
-    test_couple_config.x             \
-    test_mpi_handshake_c.x           \
-    test_instance_parallel2.x        \
-    test_instance_parallel3.x        \
-    test_instance_parallel4.x        \
-    test_dummy_coupling_dble.x       \
-    test_dummy_coupling_real.x       \
-    test_dummy_coupling_c.x          \
-    test_dummy_coupling4_c.x         \
-    test_dummy_coupling5_dble.x      \
-    test_dummy_coupling5_real.x      \
-    test_dummy_coupling5_c.x         \
-    test_dummy_coupling6_c.x         \
-    test_dummy_coupling7_c.x         \
-    test_dummy_coupling8_c.x         \
-    test_dummy_coupling9.x           \
-    test_dummy_coupling9_c.x         \
+check_PROGRAMS += \
+    test_component_config.x \
+    test_couple_config.x \
+    test_mpi_handshake_c.x \
+    test_instance_parallel2.x \
+    test_instance_parallel3.x \
+    test_instance_parallel4.x \
+    test_dummy_coupling_dble.x \
+    test_dummy_coupling_real.x \
+    test_dummy_coupling_c.x \
+    test_dummy_coupling4_c.x \
+    test_dummy_coupling5_dble.x \
+    test_dummy_coupling5_real.x \
+    test_dummy_coupling5_c.x \
+    test_dummy_coupling6_c.x \
+    test_dummy_coupling7_c.x \
+    test_dummy_coupling8_c.x \
+    test_dummy_coupling9.x \
+    test_dummy_coupling9_c.x \
     test_restart2.x
 
 if TEST_PTHREAD
@@ -88,27 +88,27 @@ check_PROGRAMS += \
 endif
 
 if TEST_YAXT_FC
-check_PROGRAMS +=                   \
+check_PROGRAMS += \
     test_dummy_coupling6_dble.x \
     test_dummy_coupling6_real.x \
     test_dummy_coupling7_dble.x \
     test_dummy_coupling7_real.x \
-    test_mpi_handshake.x        \
-    test_query_routines_c.x     \
+    test_mpi_handshake.x \
+    test_query_routines_c.x \
     test_query_routines.x
 endif
 
 if TEST_NETCDF
-check_PROGRAMS +=                             \
-    test_instance_parallel1.x             \
-    test_dummy_coupling2_c.x              \
-    test_dummy_coupling3_c.x              \
-    test_restart_c.x                      \
-    test_restart_dble.x                   \
+check_PROGRAMS += \
+    test_instance_parallel1.x \
+    test_dummy_coupling2_c.x \
+    test_dummy_coupling3_c.x \
+    test_restart_c.x \
+    test_restart_dble.x \
     test_dynamic_config_c.x
 
 if TEST_YAXT_FC
-check_PROGRAMS +=                   \
+check_PROGRAMS += \
     test_dummy_coupling3_dble.x \
     test_dummy_coupling3_real.x \
     test_dynamic_config.x
@@ -116,13 +116,13 @@ endif
 endif
 endif
 
-TESTS =                         \
-    $(test_PROGRAMS_)       \
-    $(test_SCRIPTS_)        \
+TESTS = \
+    $(test_PROGRAMS_) \
+    $(test_SCRIPTS_) \
     $(xfail_test_PROGRAMS_) \
     $(xfail_test_SCRIPTS_)
 
-XFAIL_TESTS =                   \
+XFAIL_TESTS = \
     $(xfail_test_PROGRAMS_) \
     $(xfail_test_SCRIPTS_)
 
