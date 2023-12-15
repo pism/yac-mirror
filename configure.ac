@@ -62,17 +62,48 @@ AC_PROG_RANLIB
 
 AC_ARG_VAR([MPI_LAUNCH], [MPI launcher command])
 
-AC_ARG_ENABLE([lib-only],
-  [AS_HELP_STRING([--enable-lib-only],
-     [omit building examples and utility programs @<:@default=no@:>@])], [],
-  [enable_lib_only=no])
-AM_CONDITIONAL([ENABLE_LIB_ONLY], [test x"$enable_lib_only" = xyes])
-
 AC_ARG_ENABLE([lib-core-only],
   [AS_HELP_STRING([--enable-lib-core-only],
-     [omit building model coupling interface (libyac_mci), examples, and utility programs @<:@default=no@:>@])], [],
+     [omit building model coupling interface (libyac_mci), examples, and utility
+programs @<:@default=no@:>@])], [],
   [enable_lib_core_only=no])
 AM_CONDITIONAL([ENABLE_LIB_CORE_ONLY], [test x"$enable_lib_core_only" = xyes])
+
+AC_ARG_ENABLE([examples],
+  [AS_HELP_STRING([--enable-examples],
+     [build the example programs @<:@default=auto@:>@])], [],
+  [enable_examples=auto])
+AS_VAR_IF([enable_examples], [auto],
+  [AS_VAR_IF([enable_lib_core_only], [no], [enable_examples=yes])],
+dnl Options --enable-lib-core-only and --enable-examples are incompatible. If
+dnl both of them equal to 'yes', it is the user's choice and we can stop with
+dnl an error:
+  [AS_IF([test x"${enable_lib_core_only}${enable_examples}" = xyesyes],
+     [AC_MSG_ERROR([options '--enable-lib-core-only' and dnl
+'--enable-examples' are incompatible])])])
+
+AM_CONDITIONAL([ENABLE_EXAMPLES], [test x"$enable_examples" = xyes])
+
+AC_ARG_ENABLE([tools],
+  [AS_HELP_STRING([--enable-tools],
+     [build the utility programs @<:@default=auto@:>@])], [],
+  [enable_tools=auto])
+
+AS_VAR_IF([enable_tools], [auto],
+dnl We do not have tools that can be built without NetCDF, therefore, we should
+dnl postpone the decision until we check for the library. However, we keep
+dnl things simple because we do not install the tools (i.e. do not make any
+dnl promises) and we might actually have some tools that will not require NetCDF
+dnl in the future.
+  [AS_VAR_IF([enable_lib_core_only], [no], [enable_tools=yes])],
+dnl Options --enable-lib-core-only and --enable-tools are incompatible. If
+dnl both of them equal to 'yes', it is the user's choice and we can stop with
+dnl an error:
+  [AS_IF([test x"${enable_lib_core_only}${enable_tools}" = xyesyes],
+     [AC_MSG_ERROR([options '--enable-lib-core-only' and dnl
+'--enable-tools' are incompatible])])])
+
+AM_CONDITIONAL([ENABLE_TOOLS], [test x"$enable_tools" = xyes])
 
 dnl Tests for the Fortran compiler:
 AC_PROG_FC
@@ -631,8 +662,8 @@ AC_ARG_ENABLE([python-bindings],
   [enable_python_bindings=no])
 
 dnl Options --enable-lib-core-only and --enable-python-bindings are
-dnl incompatible. Both of them are disabled by default. Therefore, if both of
-dnl them equal to 'yes', it is the user's choice and we can stop with an error:
+dnl incompatible. If both of them equal to 'yes', it is the user's choice and we
+dnl can stop with an error:
 AS_IF([test x"${enable_lib_core_only}${enable_python_bindings}" = xyesyes],
   [AC_MSG_ERROR([options '--enable-lib-core-only' and dnl
 '--enable-python-bindings' are incompatible])])
@@ -773,25 +804,30 @@ AS_VAR_IF([enable_lib_core_only], [no],
      tests/mci/test_dynamic_config.sh
      tests/mci/test_query_routines.sh
      tests/mci/test_multithreading.sh
-], [chmod a+x "$ac_file"])
-   AS_VAR_IF([enable_lib_only], [no],
-     [AC_CONFIG_FILES([
-        examples/OASIS3_MCT_example/OASIS3_MCT_example.sh
-        examples/dynamic_config/dynamic_config.sh
-        examples/interpolation_benchmark/toy_scrip_GEN_MASK.sh
-        examples/interpolation_benchmark/toy_scrip_ICOS_ICOH.sh
-        examples/interpolation_benchmark/toy_scrip_NOGT_ICOH.sh
-        examples/interpolation_benchmark/toy_scrip_NOICOH.sh
-        examples/perf_toy/perf_toy.sh
-        examples/toy_atm_ocn/toy_atm_ocn.sh
-        examples/toy_callback/toy_callback.sh
-        examples/toy_coupling/toy_coupling.sh
-        examples/toy_dummy/dummy.sh
-        examples/toy_dummy/dummy_c.sh
-        examples/toy_icon_runoff/toy_icon_runoff.sh
-        examples/toy_multi/toy_multi.sh
-        tests/tools/test_weights2vtk.sh
-], [chmod a+x "$ac_file"])])])
+], [chmod a+x "$ac_file"])])
+
+AS_VAR_IF([enable_examples], [yes],
+  [AC_CONFIG_FILES([
+     examples/OASIS3_MCT_example/OASIS3_MCT_example.sh
+     examples/dynamic_config/dynamic_config.sh
+     examples/interpolation_benchmark/toy_scrip_GEN_MASK.sh
+     examples/interpolation_benchmark/toy_scrip_ICOS_ICOH.sh
+     examples/interpolation_benchmark/toy_scrip_NOGT_ICOH.sh
+     examples/interpolation_benchmark/toy_scrip_NOICOH.sh
+     examples/perf_toy/perf_toy.sh
+     examples/toy_atm_ocn/toy_atm_ocn.sh
+     examples/toy_callback/toy_callback.sh
+     examples/toy_coupling/toy_coupling.sh
+     examples/toy_dummy/dummy.sh
+     examples/toy_dummy/dummy_c.sh
+     examples/toy_icon_runoff/toy_icon_runoff.sh
+     examples/toy_multi/toy_multi.sh
+], [chmod a+x "$ac_file"])])
+
+AS_VAR_IF([enable_tools], [yes],
+  [AC_CONFIG_FILES([
+     tests/tools/test_weights2vtk.sh
+], [chmod a+x "$ac_file"])])
 
 AS_VAR_IF([enable_python_bindings], [yes],
   [AC_CONFIG_FILES([

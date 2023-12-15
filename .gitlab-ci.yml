@@ -354,17 +354,18 @@ run_test_gcc_O3:
       --disable-netcdf
       --disable-python-bindings
       --enable-lib-core-only
-      --enable-lib-only
       --enable-maintainer-mode="${enable_maintainer_mode}"
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
     - ulimit -c 0
     - >
       make -j8 distcheck DISTCHECK_CONFIGURE_FLAGS="
       --disable-silent-rules
+      --enable-examples
       --enable-maintainer-mode
       --enable-netcdf
       --enable-option-checking=fatal
       --enable-python-bindings
+      --enable-tools
       --with-external-mtime
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime

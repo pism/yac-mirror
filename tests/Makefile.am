@@ -9,8 +9,6 @@ endif
 
 SUBDIRS += contrib
 
-if !ENABLE_LIB_CORE_ONLY
-if !ENABLE_LIB_ONLY
+if ENABLE_TOOLS
 SUBDIRS += tools
-endif
 endif
