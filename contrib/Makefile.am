@@ -110,12 +110,12 @@ libyac_utils_a_SOURCES +=       \
 endif
 
 AM_CFLAGS = \
-	-I$(top_srcdir)/src \
-	-I$(top_srcdir)/src/core \
+        -I$(top_srcdir)/src \
+        -I$(top_srcdir)/src/core \
         $(PIC_CFLAGS) \
-	$(MPI_CFLAGS) \
-	$(YAXT_CFLAGS) \
-	$(NETCDF_CFLAGS)
+        $(MPI_CFLAGS) \
+        $(YAXT_CFLAGS) \
+        $(NETCDF_CFLAGS)
 
 $(mo_yac_utils_mod): mo_yac_utils.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
