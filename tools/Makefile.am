@@ -1,11 +1,5 @@
-if !ENABLE_LIB_ONLY
-if !ENABLE_LIB_CORE_ONLY
-
 if HAVE_NETCDF
 noinst_PROGRAMS = weights2vtk.x
-endif
-
-endif
 endif
 
 AM_CFLAGS = \

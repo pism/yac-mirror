@@ -737,136 +737,148 @@ AS_IF([test -n "$YAC_PKGCONF_CLIBS"],
 AS_VAR_IF([enable_lib_core_only],[no],
   [YAC_PKGCONF_CLIBS="-lyac_mci $YAC_PKGCONF_CLIBS"])
 
-AC_CONFIG_FILES([
+AS_VAR_IF([enable_lib_core_only], [no],
+  [AC_CONFIG_FILES([
+     tests/mci/test_abort.sh
+     tests/mci/test_component_config.sh
+     tests/mci/test_couple_config.sh
+     tests/mci/test_def_comps.sh
+     tests/mci/test_def_datetime.sh
+     tests/mci/test_def_grid.sh
+     tests/mci/test_def_mask.sh
+     tests/mci/test_def_points.sh
+     tests/mci/test_dummy_coupling.sh
+     tests/mci/test_dummy_coupling2_c.sh
+     tests/mci/test_dummy_coupling3.sh
+     tests/mci/test_dummy_coupling3_c.sh
+     tests/mci/test_dummy_coupling4_c.sh
+     tests/mci/test_dummy_coupling5.sh
+     tests/mci/test_dummy_coupling6.sh
+     tests/mci/test_dummy_coupling6_c.sh
+     tests/mci/test_dummy_coupling7.sh
+     tests/mci/test_dummy_coupling7_c.sh
+     tests/mci/test_dummy_coupling8_c.sh
+     tests/mci/test_dummy_coupling9.sh
+     tests/mci/test_init_comm_final.sh
+     tests/mci/test_init_final.sh
+     tests/mci/test_mpi_handshake.sh
+     tests/mci/test_mpi_handshake_c.sh
+     tests/mci/test_instance_parallel1.sh
+     tests/mci/test_instance_parallel2.sh
+     tests/mci/test_instance_parallel3.sh
+     tests/mci/test_instance_parallel4.sh
+     tests/mci/test_restart.sh
+     tests/mci/test_restart2.sh
+     tests/mci/test_version.sh
+     tests/mci/test_dynamic_config.sh
+     tests/mci/test_query_routines.sh
+     tests/mci/test_multithreading.sh
+], [chmod a+x "$ac_file"])
+   AS_VAR_IF([enable_lib_only], [no],
+     [AC_CONFIG_FILES([
         examples/OASIS3_MCT_example/OASIS3_MCT_example.sh
-        examples/toy_coupling/toy_coupling.sh
-        examples/toy_icon_runoff/toy_icon_runoff.sh
-        examples/toy_multi/toy_multi.sh
-        examples/perf_toy/perf_toy.sh
-        examples/toy_atm_ocn/toy_atm_ocn.sh
-        examples/toy_dummy/dummy_c.sh
-        examples/toy_dummy/dummy.sh
-        examples/toy_callback/toy_callback.sh
         examples/dynamic_config/dynamic_config.sh
         examples/interpolation_benchmark/toy_scrip_GEN_MASK.sh
         examples/interpolation_benchmark/toy_scrip_ICOS_ICOH.sh
         examples/interpolation_benchmark/toy_scrip_NOGT_ICOH.sh
         examples/interpolation_benchmark/toy_scrip_NOICOH.sh
-        python/tests/seq_plot_noise_test.sh
-        python/tests/par_plot_noise_test.sh
-        python/tests/seq_noise2nc_test.sh
-        python/tests/par_noise2nc_test.sh
-        python/tests/seq_nc2plot_test.sh
-        python/tests/par_nc2plot_test.sh
-        python/tests/multithreading.sh
-        python/tests/test_interface.sh
-        tests/core/test_dist_grid_pair_parallel.sh
-        tests/core/test_group_comm.sh
-        tests/core/test_interp_grid_parallel.sh
-        tests/core/test_interp_method_avg_parallel.sh
-        tests/core/test_interp_method_callback_parallel.sh
-        tests/core/test_interp_method_conserv_parallel.sh
-        tests/core/test_interp_method_creep_parallel.sh
-        tests/core/test_interp_method_file_parallel.sh
-        tests/core/test_interp_method_hcsbb_parallel.sh
-        tests/core/test_interp_method_ncc_parallel.sh
-        tests/core/test_interp_method_nnn_parallel.sh
-        tests/core/test_interp_method_nnn_parallel2.sh
-        tests/core/test_interp_method_parallel.sh
-        tests/core/test_interp_method_rbf_parallel.sh
-        tests/core/test_interp_method_spmap_parallel.sh
-        tests/core/test_interp_weights_parallel.sh
-        tests/core/test_interpolation_exchange.sh
-        tests/core/test_interpolation_parallel1.sh
-        tests/core/test_interpolation_parallel2.sh
-        tests/core/test_interpolation_parallel3.sh
-        tests/core/test_interpolation_parallel4.sh
-        tests/core/test_interpolation_parallel5.sh
-        tests/core/test_interpolation_parallel6.sh
-        tests/core/test_mpi_error.sh
-        tests/core/test_proc_sphere_part_parallel.sh
-        tests/core/test_io_config.sh
-        tests/mci/test_abort.sh
-        tests/mci/test_component_config.sh
-        tests/mci/test_couple_config.sh
-        tests/mci/test_def_comps.sh
-        tests/mci/test_def_datetime.sh
-        tests/mci/test_def_grid.sh
-        tests/mci/test_def_mask.sh
-        tests/mci/test_def_points.sh
-        tests/mci/test_dummy_coupling.sh
-        tests/mci/test_dummy_coupling2_c.sh
-        tests/mci/test_dummy_coupling3.sh
-        tests/mci/test_dummy_coupling3_c.sh
-        tests/mci/test_dummy_coupling4_c.sh
-        tests/mci/test_dummy_coupling5.sh
-        tests/mci/test_dummy_coupling6.sh
-        tests/mci/test_dummy_coupling6_c.sh
-        tests/mci/test_dummy_coupling7.sh
-        tests/mci/test_dummy_coupling7_c.sh
-        tests/mci/test_dummy_coupling8_c.sh
-        tests/mci/test_dummy_coupling9.sh
-        tests/mci/test_init_comm_final.sh
-        tests/mci/test_init_final.sh
-        tests/mci/test_mpi_handshake.sh
-        tests/mci/test_mpi_handshake_c.sh
-        tests/mci/test_instance_parallel1.sh
-        tests/mci/test_instance_parallel2.sh
-        tests/mci/test_instance_parallel3.sh
-        tests/mci/test_instance_parallel4.sh
-        tests/mci/test_restart.sh
-        tests/mci/test_restart2.sh
-        tests/mci/test_version.sh
-        tests/mci/test_dynamic_config.sh
-        tests/mci/test_query_routines.sh
-        tests/mci/test_multithreading.sh
-        tests/contrib/test_duplicate_stencils_parallel.sh
-        tests/contrib/test_read_cube_csv.sh
-        tests/contrib/test_read_fesom.sh
-        tests/contrib/test_read_icon.sh
-        tests/contrib/test_read_icon_parallel.sh
-        tests/contrib/test_read_mpiom.sh
-        tests/contrib/test_read_scrip.sh
-        tests/contrib/test_read_scrip_parallel.sh
-        tests/contrib/test_read_woa_data.sh
+        examples/perf_toy/perf_toy.sh
+        examples/toy_atm_ocn/toy_atm_ocn.sh
+        examples/toy_callback/toy_callback.sh
+        examples/toy_coupling/toy_coupling.sh
+        examples/toy_dummy/dummy.sh
+        examples/toy_dummy/dummy_c.sh
+        examples/toy_icon_runoff/toy_icon_runoff.sh
+        examples/toy_multi/toy_multi.sh
         tests/tools/test_weights2vtk.sh
-],
-[chmod a+x "$ac_file"])
+], [chmod a+x "$ac_file"])])])
 
-AC_CONFIG_FILES([
-        Makefile
-        clapack/Makefile
-        contrib/Makefile
-        examples/Makefile
-        grids/Makefile
-        mtime/Makefile
-        python/Makefile
-        python/setup.py
-        src/Makefile
-        src/core/Makefile
-        src/mci/Makefile
-        src/pkgconfig/yac.pc
-        tests/Makefile
-        tests/common/Makefile
-        tests/contrib/Makefile
-        tests/core/Makefile
-        tests/mci/Makefile
-        tests/tools/Makefile
-        tools/Makefile
+AS_VAR_IF([enable_python_bindings], [yes],
+  [AC_CONFIG_FILES([
+     python/tests/seq_plot_noise_test.sh
+     python/tests/par_plot_noise_test.sh
+     python/tests/seq_noise2nc_test.sh
+     python/tests/par_noise2nc_test.sh
+     python/tests/seq_nc2plot_test.sh
+     python/tests/par_nc2plot_test.sh
+     python/tests/multithreading.sh
+     python/tests/test_interface.sh
+], [chmod a+x "$ac_file"])
+   AC_CONFIG_FILES([
+     python/setup.py
 ])
-
 dnl Older versions of pip copy source files to a temporary directory when
 dnl installing the extensions. As long as we support those, the created symlink
 dnl should reference python/yac.pyx by the absolute path, therefore, we use
 dnl AC_CONFIG_COMMANDS instead of AC_CONFIG_LINKS:
-AC_CONFIG_COMMANDS([python/yac.pyx],
-  [if test "$srcdir" != '.'; then
-     rm -f "$ac_file"
-     ac_source="$ac_abs_top_srcdir/$ac_file"
-     ln -s "$ac_source" "$ac_file" 2>/dev/null ||
-       ln "$ac_source" "$ac_file" 2>/dev/null ||
-       cp -p "$ac_source" "$ac_file" ||
-       AC_MSG_ERROR([cannot link or copy $ac_source to $ac_file])
-   fi])
+   AC_CONFIG_COMMANDS([python/yac.pyx],
+     [if test "$srcdir" != '.'; then
+        rm -f "$ac_file"
+        ac_source="$ac_abs_top_srcdir/$ac_file"
+        ln -s "$ac_source" "$ac_file" 2>/dev/null ||
+          ln "$ac_source" "$ac_file" 2>/dev/null ||
+          cp -p "$ac_source" "$ac_file" ||
+          AC_MSG_ERROR([cannot link or copy $ac_source to $ac_file])
+      fi])])
+
+AC_CONFIG_FILES([
+  tests/core/test_dist_grid_pair_parallel.sh
+  tests/core/test_group_comm.sh
+  tests/core/test_interp_grid_parallel.sh
+  tests/core/test_interp_method_avg_parallel.sh
+  tests/core/test_interp_method_callback_parallel.sh
+  tests/core/test_interp_method_conserv_parallel.sh
+  tests/core/test_interp_method_creep_parallel.sh
+  tests/core/test_interp_method_file_parallel.sh
+  tests/core/test_interp_method_hcsbb_parallel.sh
+  tests/core/test_interp_method_ncc_parallel.sh
+  tests/core/test_interp_method_nnn_parallel.sh
+  tests/core/test_interp_method_nnn_parallel2.sh
+  tests/core/test_interp_method_parallel.sh
+  tests/core/test_interp_method_rbf_parallel.sh
+  tests/core/test_interp_method_spmap_parallel.sh
+  tests/core/test_interp_weights_parallel.sh
+  tests/core/test_interpolation_exchange.sh
+  tests/core/test_interpolation_parallel1.sh
+  tests/core/test_interpolation_parallel2.sh
+  tests/core/test_interpolation_parallel3.sh
+  tests/core/test_interpolation_parallel4.sh
+  tests/core/test_interpolation_parallel5.sh
+  tests/core/test_interpolation_parallel6.sh
+  tests/core/test_mpi_error.sh
+  tests/core/test_proc_sphere_part_parallel.sh
+  tests/core/test_io_config.sh
+  tests/contrib/test_duplicate_stencils_parallel.sh
+  tests/contrib/test_read_cube_csv.sh
+  tests/contrib/test_read_fesom.sh
+  tests/contrib/test_read_icon.sh
+  tests/contrib/test_read_icon_parallel.sh
+  tests/contrib/test_read_mpiom.sh
+  tests/contrib/test_read_scrip.sh
+  tests/contrib/test_read_scrip_parallel.sh
+  tests/contrib/test_read_woa_data.sh
+],
+[chmod a+x "$ac_file"])
+
+AC_CONFIG_FILES([
+  Makefile
+  clapack/Makefile
+  contrib/Makefile
+  examples/Makefile
+  grids/Makefile
+  mtime/Makefile
+  python/Makefile
+  src/Makefile
+  src/core/Makefile
+  src/mci/Makefile
+  src/pkgconfig/yac.pc
+  tests/Makefile
+  tests/common/Makefile
+  tests/contrib/Makefile
+  tests/core/Makefile
+  tests/mci/Makefile
+  tests/tools/Makefile
+  tools/Makefile
+])
 
 AC_OUTPUT
