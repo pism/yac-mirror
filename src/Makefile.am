@@ -50,8 +50,6 @@
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 
-AUTOMAKE_OPTIONS = subdir-objects
-
 pkgconfigdir = $(libdir)/pkgconfig
 dist_noinst_DATA = pkgconfig/yac.pc.in
 nodist_pkgconfig_DATA = pkgconfig/yac.pc
