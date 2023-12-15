@@ -1,12 +1,12 @@
 AM_CFLAGS = -I$(abs_top_srcdir)/src/mci $(MPI_CFLAGS)
 LDADD = $(abs_top_builddir)/src/mci/libyac_mci.a \
-        $(abs_top_builddir)/src/core/libyac_core.a \
-        $(LAPACK_CLIBS) \
-        $(MTIME_CLIBS) \
-        $(FYAML_CLIBS) \
-        $(NETCDF_CLIBS) \
-        $(YAXT_CLIBS) \
-        $(MPI_CLIBS)
+    $(abs_top_builddir)/src/core/libyac_core.a \
+    $(LAPACK_CLIBS) \
+    $(MTIME_CLIBS) \
+    $(FYAML_CLIBS) \
+    $(NETCDF_CLIBS) \
+    $(YAXT_CLIBS) \
+    $(MPI_CLIBS)
 
 all-local: python-bindings
 
@@ -40,13 +40,13 @@ mostlyclean-local:
 	-rm -f yac.c
 
 generated_scripts = \
-        tests/multithreading.py \
-        tests/par_nc2plot_test.py \
-        tests/par_noise2nc_test.py \
-        tests/par_plot_noise_test.py \
-        tests/seq_nc2plot_test.py \
-        tests/seq_noise2nc_test.py \
-        tests/seq_plot_noise_test.py
+    tests/multithreading.py \
+    tests/par_nc2plot_test.py \
+    tests/par_noise2nc_test.py \
+    tests/par_plot_noise_test.py \
+    tests/seq_nc2plot_test.py \
+    tests/seq_noise2nc_test.py \
+    tests/seq_plot_noise_test.py
 
 clean-local:
 	-rm -f $(generated_scripts)
@@ -57,28 +57,28 @@ clean-local:
 TEST_EXTENSIONS = .sh
 
 EXTRA_DIST = \
-        src/__init__.py \
-        src/examples/__init__.py \
-        src/examples/driver.py \
-        src/examples/netcdf_reader.py \
-        src/examples/netcdf_writer.py \
-        src/examples/noisegenerator.py \
-        src/examples/plotter.py \
-        src/utils/__init__.py \
-        src/utils/__init__.py \
-        src/utils/grid_utils.py \
-        tests/test_interface.py \
-        yac.pyx
+    src/__init__.py \
+    src/examples/__init__.py \
+    src/examples/driver.py \
+    src/examples/netcdf_reader.py \
+    src/examples/netcdf_writer.py \
+    src/examples/noisegenerator.py \
+    src/examples/plotter.py \
+    src/utils/__init__.py \
+    src/utils/__init__.py \
+    src/utils/grid_utils.py \
+    tests/test_interface.py \
+    yac.pyx
 
 TESTS = \
-        tests/seq_plot_noise_test.sh \
-        tests/par_plot_noise_test.sh \
-        tests/seq_noise2nc_test.sh \
-        tests/par_noise2nc_test.sh \
-        tests/seq_nc2plot_test.sh \
-        tests/par_nc2plot_test.sh \
-        tests/multithreading.sh \
-        tests/test_interface.sh
+    tests/seq_plot_noise_test.sh \
+    tests/par_plot_noise_test.sh \
+    tests/seq_noise2nc_test.sh \
+    tests/par_noise2nc_test.sh \
+    tests/seq_nc2plot_test.sh \
+    tests/par_nc2plot_test.sh \
+    tests/multithreading.sh \
+    tests/test_interface.sh
 
 tests/seq_nc2plot_test.log: tests/seq_noise2nc_test.log
 if !ENABLE_CONCURRENT_MPI_TESTS

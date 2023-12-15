@@ -63,34 +63,34 @@ endif
 nodist_include_HEADERS = $(mo_yac_finterface_mod)
 
 libyac_mci_a_SOURCES = \
-        component.c \
-        component.h \
-        config_yaml.c \
-        config_yaml.h \
-        couple_config.c \
-        couple_config.h \
-        event.c \
-        event.h \
-        fields.c \
-        fields.h \
-        instance.c \
-        instance.h \
-        mo_yac_finterface.F90 \
-        mpi_handshake.c \
-        mpi_handshake.h \
-        utils_mci.h \
-        version.h \
-        yac_finterface.F90 \
-        yac_interface.c \
-        yac_interface.h
+    component.c \
+    component.h \
+    config_yaml.c \
+    config_yaml.h \
+    couple_config.c \
+    couple_config.h \
+    event.c \
+    event.h \
+    fields.c \
+    fields.h \
+    instance.c \
+    instance.h \
+    mo_yac_finterface.F90 \
+    mpi_handshake.c \
+    mpi_handshake.h \
+    utils_mci.h \
+    version.h \
+    yac_finterface.F90 \
+    yac_interface.c \
+    yac_interface.h
 
 AM_CFLAGS = \
-        $(PIC_CFLAGS) \
-        $(MPI_CFLAGS) \
-        $(YAXT_CFLAGS) \
-        $(FYAML_CFLAGS) \
-        $(MTIME_CFLAGS) \
-        -I$(top_srcdir)/src/core
+    $(PIC_CFLAGS) \
+    $(MPI_CFLAGS) \
+    $(YAXT_CFLAGS) \
+    $(FYAML_CFLAGS) \
+    $(MTIME_CFLAGS) \
+    -I$(top_srcdir)/src/core
 
 yac_finterface.$(OBJEXT): $(mo_yac_finterface_mod)
 $(mo_yac_finterface_mod): mo_yac_finterface.$(OBJEXT)

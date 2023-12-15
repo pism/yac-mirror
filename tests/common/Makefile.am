@@ -3,25 +3,25 @@ check_LIBRARIES = libtest.a
 noinst_LIBRARIES = libtest.a
 
 libtest_a_SOURCES = \
-        dist_grid_utils.c \
-        dist_grid_utils.h \
-        test_common.c \
-        test_common.h \
-        test_macros.inc \
-        tests.c \
-        tests.h \
-        utest.F90
+    dist_grid_utils.c \
+    dist_grid_utils.h \
+    test_common.c \
+    test_common.h \
+    test_macros.inc \
+    tests.c \
+    tests.h \
+    utest.F90
 
 if HAVE_NETCDF
 libtest_a_SOURCES += \
-        weight_file_common.c \
-        weight_file_common.h
+    weight_file_common.c \
+    weight_file_common.h
 endif
 
 AM_CFLAGS = \
-        -I$(top_srcdir)/src/core \
-        $(YAXT_CFLAGS) \
-        $(NETCDF_CFLAGS)
+    -I$(top_srcdir)/src/core \
+    $(YAXT_CFLAGS) \
+    $(NETCDF_CFLAGS)
 
 if FCMODUC
 utest_mod = UTEST.$(FCMODEXT)
