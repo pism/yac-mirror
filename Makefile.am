@@ -10,10 +10,8 @@ if !EXTERNAL_LAPACK
 SUBDIRS += clapack
 endif
 
-if !ENABLE_LIB_CORE_ONLY
 if ENABLE_PYTHON_BINDINGS
 SUBDIRS += python
-endif
 endif
 
 SUBDIRS += contrib

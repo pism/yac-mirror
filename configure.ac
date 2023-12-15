@@ -629,7 +629,14 @@ AC_ARG_ENABLE([python-bindings],
   [AS_HELP_STRING([--enable-python-bindings],
      [enable Python bindings @<:@default=no@:>@])], [],
   [enable_python_bindings=no])
-AS_VAR_IF([enable_lib_core_only], [yes], [enable_python_bindings=no])
+
+dnl Options --enable-lib-core-only and --enable-python-bindings are
+dnl incompatible. Both of them are disabled by default. Therefore, if both of
+dnl them equal to 'yes', it is the user's choice and we can stop with an error:
+AS_IF([test x"${enable_lib_core_only}${enable_python_bindings}" = xyesyes],
+  [AC_MSG_ERROR([options '--enable-lib-core-only' and dnl
+'--enable-python-bindings' are incompatible])])
+
 AM_CONDITIONAL([ENABLE_PYTHON_BINDINGS],
   [test x"$enable_python_bindings" = xyes])
 yac_have_py_runtime_deps=$enable_python_bindings
