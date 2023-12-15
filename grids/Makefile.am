@@ -11,8 +11,14 @@ TEST_DATA_URL = http://icon-downloads.mpimet.mpg.de/grids/public/mpim
 check-local: $(icon_grids)
 
 $(icon_grids):
-	echo "Fetching grid files..."
-	$(CURL) -sL "$(TEST_DATA_URL)/`echo $@ | cut -c 11-14`/$@" -o $@
+	@url="$(TEST_DATA_URL)/`echo $@ | cut -c 11-14`/$@"; \
+	cmd="$(CURL) -sL '$$url' -o $@"; \
+	if test -n '$(AM_V_GEN)'; then \
+	  echo "  FETCH   " $@; \
+	else \
+	  echo "$$cmd"; \
+	fi; \
+	eval "$$cmd"
 
 distclean-local:
 	rm -f $(icon_grids)
