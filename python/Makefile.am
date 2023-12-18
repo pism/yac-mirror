@@ -6,7 +6,8 @@ LDADD = $(abs_top_builddir)/src/mci/libyac_mci.a \
     $(FYAML_CLIBS) \
     $(NETCDF_CLIBS) \
     $(YAXT_CLIBS) \
-    $(MPI_CLIBS)
+    $(MPI_CLIBS) \
+    $(RPATH_CFLAGS)
 
 all-local: python-bindings
 

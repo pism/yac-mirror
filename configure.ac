@@ -20,13 +20,16 @@ dnl headers are included:
 AC_DEFINE([YAC_CONFIG_H], [], [do not include yac_config.h])
 AC_DEFINE_UNQUOTED([YAC_VERSION], ["$PACKAGE_VERSION"], [YAC version])
 
-AC_CANONICAL_HOST
-
 dnl Enable silent rules by default with a workaround for the case when the
 dnl version constraint above is relaxed:
 m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES([yes])])
 AM_INIT_AUTOMAKE([1.16.1 foreign subdir-objects])
 AM_MAINTAINER_MODE
+
+AC_ARG_ENABLE([rpaths],
+  [AS_HELP_STRING([--enable-rpaths],
+     [link with automatically generated RPATH flags @<:@default=yes@:>@])], [],
+  [enable_rpaths=yes])
 
 dnl Tests for the C compiler:
 dnl   Make sure conftest.dSYM is removed when configured on MacOS with
@@ -48,8 +51,10 @@ dnl   Fix a bug in Autoconf 2.70 (see https://savannah.gnu.org/support/?110396):
 AS_VAR_IF([ac_cv_prog_cc_c99], [no],
   [AC_MSG_FAILURE([unable to detect C compiler flag needed to accept ISO C99])])
 m4_popdef([AC_PROG_CC_C_O])dnl
-ACX_COMPILER_CC_VENDOR
 AC_C_RESTRICT
+AS_VAR_IF([enable_rpaths], [yes],
+  [ACX_COMPILER_CC_VENDOR_SIMPLE
+   ACX_SHLIB_CC_RPATH_FLAG])
 
 dnl Tests for static library generation tools:
 AC_ARG_VAR([AR], [archiver command])
@@ -120,6 +125,9 @@ ACX_FC_INCLUDE_FLAG_PP([AC_SUBST([FCPPINC], ["$acx_cv_fc_pp_include_flag"])])
 ACX_LANG_MACRO_FLAG([AC_SUBST([FCPPDEF], ["$acx_cv_fc_macro_flag"])])
 ACX_FC_MODULE_CHECK([ISO_C_BINDING])
 ACX_FC_PP_COMMENTS([], [:])
+AS_VAR_IF([enable_rpaths], [yes],
+  [ACX_COMPILER_FC_VENDOR_SIMPLE
+   ACX_SHLIB_FC_RPATH_FLAG])
 
 AS_IF([test "`cd $srcdir && pwd`" != "`pwd`"],
   [AC_SUBST([yac_fcisrc], [" ${FCPPINC}\$(srcdir)"])dnl
@@ -507,7 +515,6 @@ AM_SUBST_NOTMAKE([FORTRAN_LAPACK_CLIBS])
 
 AC_SUBST([LAPACK_CFLAGS])
 AC_SUBST([LAPACK_CLIBS])
-AC_SUBST([LAPACK_FCLIBS])
 
 AS_CASE([$with_external_lapack],
   [yes|auto], [external_lapack_options='mkl lapacke atlas clapack fortran'],
@@ -701,40 +708,28 @@ skipped])])])
 AM_CONDITIONAL([TEST_PYTHON_BINDINGS],
   [test x"$yac_have_py_runtime_deps" = xyes])
 
-dnl Extract all paths provided with -L flag and prepend them to the
-dnl LD_LIBRARY_PATH (or its analogue) environment variable when running tests:
-dnl   variable for the shell scripts
-AC_SUBST([SHLIB_ENVIRONMENT_SHELL], [''])
-AM_SUBST_NOTMAKE([SHLIB_ENVIRONMENT_SHELL])
-dnl   variable for the makefiles (see also Automake docs for the description of
-dnl   the TESTS_ENVIRONMENT variable)
-AC_SUBST([SHLIB_ENVIRONMENT_MAKE], [''])
-AS_CASE([$host_os],
-  [darwin*],
-  [dnl
-dnl We should not do this for MacOS for the following reasons:
-dnl   1) the linker puts all the information required for locating the dynamic
-dnl      libraries into the executables by default;
-dnl   2) setting DYLD_LIBRARY_PATH (even if the System Integrity Protection is
-dnl      enabled) might break the dynamic linking due to incompatibilities of
-dnl      the system libraries and the libraries provided with MacPorts (e.g.
-dnl      see https://trac.macports.org/ticket/57821).
-  ],
-  [yac_libdirs=
-   ASX_EXTRACT_ARGS([yac_L_args],
-     ["$LDFLAGS $YAC_PKGCONF_CLIBS $MPI_FCLIBS $LIBS"], ['-L@<:@ @:>@*'])
+AC_SUBST([RPATH_CFLAGS], [''])
+AC_SUBST([RPATH_FCFLAGS], [''])
+
+AS_VAR_IF([enable_rpaths], [yes],
+  [link_vars="$LDFLAGS $PTHREAD_LIBS $MTIME_CLIBS $FYAML_CLIBS $NETCDF_CLIBS"
+   link_vars="$link_vars $YAXT_CLIBS $MPI_CLIBS $LIBS"
+   ASX_EXTRACT_ARGS([yac_L_args], ["$link_vars"], ['-L@<:@ @:>@*'])
    for yac_L_arg in $yac_L_args; do
-     if test -d "$yac_L_arg"; then
-       ASX_VAR_APPEND_UNIQ([yac_libdirs], ["$yac_L_arg"], ["$PATH_SEPARATOR"])
-     fi
+     ASX_VAR_APPEND_UNIQ([RPATH_CFLAGS],
+       ["$acx_cv_c_rpath_flag$yac_L_arg"], [' '])
    done
-   AS_IF([test -n "$yac_libdirs"],
-     [ACX_SHLIB_PATH_VAR
-      AS_VAR_SET([SHLIB_ENVIRONMENT_SHELL],
-        ["$acx_cv_shlib_path_var=dnl
-\"$yac_libdirs:\$$acx_cv_shlib_path_var\"; export $acx_cv_shlib_path_var;"])
-      AS_VAR_SET([SHLIB_ENVIRONMENT_MAKE],
-        [`echo "$SHLIB_ENVIRONMENT_SHELL" | sed 's/\\$/$$/g'`])])])
+   ACX_SHLIB_RPATH_FLAGS_CHECK([$RPATH_CFLAGS])
+   link_vars="$LDFLAGS $MTIME_CLIBS $FYAML_CLIBS $NETCDF_CLIBS"
+   link_vars="$link_vars $YAXT_FCLIBS $MPI_FCLIBS $LIBS"
+   ASX_EXTRACT_ARGS([yac_L_args], ["$link_vars"], ['-L@<:@ @:>@*'])
+   for yac_L_arg in $yac_L_args; do
+     ASX_VAR_APPEND_UNIQ([RPATH_FCFLAGS],
+       ["$acx_cv_fc_rpath_flag$yac_L_arg"], [' '])
+   done
+   AC_LANG_PUSH([Fortran])
+   ACX_SHLIB_RPATH_FLAGS_CHECK([$RPATH_FCFLAGS])
+   AC_LANG_POP([Fortran])])
 
 AS_IF([test -n "$LDFLAGS"], [YAC_PKGCONF_CLIBS="$LDFLAGS $YAC_PKGCONF_CLIBS"])
 AS_IF([test -n "$LIBS"], [AS_VAR_APPEND([YAC_PKGCONF_CLIBS], [" $LIBS"])])

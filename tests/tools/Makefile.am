@@ -1,5 +1,3 @@
-AM_TESTS_ENVIRONMENT = $(SHLIB_ENVIRONMENT_MAKE)
-
 TEST_EXTENSIONS = .x .sh
 
 test_PROGRAMS_ =
@@ -37,21 +35,18 @@ endif
 AM_CPPFLAGS = -DVERBOSE
 AM_CFLAGS = \
     -I$(top_srcdir)/src/core \
-    -I$(top_srcdir)/contrib \
     -I$(top_srcdir)/tests/common \
     $(MPI_CFLAGS) \
     $(YAXT_CFLAGS) \
     $(NETCDF_CFLAGS)
 
 LDADD = \
-    $(top_builddir)/contrib/libyac_utils.a \
     $(top_builddir)/tests/common/libtest.a \
     $(top_builddir)/src/core/libyac_core.a \
-    $(LAPACK_CLIBS) \
-    $(FYAML_CLIBS) \
     $(NETCDF_CLIBS) \
     $(YAXT_CLIBS) \
-    $(MPI_CLIBS)
+    $(MPI_CLIBS) \
+    $(RPATH_CFLAGS)
 
 AUTOMAKE_OPTIONS = color-tests
 

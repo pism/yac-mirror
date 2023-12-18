@@ -1,5 +1,3 @@
-AM_TESTS_ENVIRONMENT = $(SHLIB_ENVIRONMENT_MAKE)
-
 TEST_EXTENSIONS = .x .sh
 
 test_PROGRAMS_ = \
@@ -76,7 +74,8 @@ LDADD = \
     $(FYAML_CLIBS) \
     $(NETCDF_CLIBS) \
     $(YAXT_CLIBS) \
-    $(MPI_CLIBS)
+    $(MPI_CLIBS) \
+    $(RPATH_CFLAGS)
 
 AUTOMAKE_OPTIONS = color-tests
 
