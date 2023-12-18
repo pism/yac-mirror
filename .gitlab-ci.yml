@@ -54,11 +54,10 @@ stages:
     intel-oneapi-mkl/2022.0.1-gcc-11.2.0
 
 .setup_python: &setup_python
-# Load python, py-pip, py-numpy and py-cython, respectively
-  - spack load /fwvsvi6 /6fs7izz /3bl6rja /kslwl5a
-  - python3 -m venv $CI_PROJECT_DIR/install_dir/python-venv/yac-ci
+  - /sw/spack-levante/python-3.9.9-fwvsvi/bin/python -m venv $CI_PROJECT_DIR/install_dir/python-venv/yac-ci
   - . $CI_PROJECT_DIR/install_dir/python-venv/yac-ci/bin/activate
-  - pip install netcdf4 matplotlib mpi4py
+  - pip install --upgrade pip setuptools
+  - pip install cython matplotlib mpi4py netcdf4 numpy wheel
 
 .init_build:
   variables:
