@@ -418,11 +418,12 @@ AS_VAR_IF([enable_lib_core_only], [no],
        [fy_node_mapping_lookup_scalar0_by_simple_key],
        [ASX_PREPEND_LDFLAGS([$acx_c_fyaml_lib_search_args], [-lfyaml])],
        [FYAML_CLIBS=$acx_cv_c_lib_func_fy_node_mapping_lookup_scalar0_by_simple_key
-         AS_IF([test -n "$FYAML_CLIBS"],
-           [YAC_PKGCONF_CLIBS="$FYAML_CLIBS $YAC_PKGCONF_CLIBS"])],
+        AS_IF([test -n "$FYAML_CLIBS"],
+          [YAC_PKGCONF_CLIBS="$FYAML_CLIBS $YAC_PKGCONF_CLIBS"])],
        [AC_MSG_FAILURE([cannot link to libfyaml library])])],
      [AC_MSG_FAILURE([libfyaml.h not found])], [//])
-   CFLAGS=$yac_save_CFLAGS])
+   CFLAGS=$yac_save_CFLAGS],
+  [FYAML_CLIBS=;FYAML_CFLAGS=])
 
 dnl Checks for mtime library.
 
@@ -431,22 +432,23 @@ ACX_LANG_PACKAGE_INIT([mtime], [-I], [-L])
 AS_VAR_IF([enable_lib_core_only], [no],
   [AS_VAR_IF([with_external_mtime], [yes],
     [yac_save_CFLAGS=$CFLAGS
-    MTIME_CFLAGS=${MTIME_CFLAGS-$acx_c_mtime_inc_search_args}
-    CFLAGS="$MTIME_CFLAGS $CFLAGS"
-    AC_CHECK_HEADER([mtime_datetime.h],
-      [ACX_LANG_LIB_SEARCH([MTIME_CLIBS], [datetimeToString],
+     MTIME_CFLAGS=${MTIME_CFLAGS-$acx_c_mtime_inc_search_args}
+     CFLAGS="$MTIME_CFLAGS $CFLAGS"
+     AC_CHECK_HEADER([mtime_datetime.h],
+       [ACX_LANG_LIB_SEARCH([MTIME_CLIBS], [datetimeToString],
           [ASX_PREPEND_LDFLAGS([$acx_c_mtime_lib_search_args], [-lmtime])],
           [MTIME_CLIBS=$acx_cv_c_lib_func_datetimeToString
-          AS_IF([test -n "$MTIME_CLIBS"],
-            [YAC_PKGCONF_CLIBS="$MTIME_CLIBS $YAC_PKGCONF_CLIBS"])],
+           AS_IF([test -n "$MTIME_CLIBS"],
+             [YAC_PKGCONF_CLIBS="$MTIME_CLIBS $YAC_PKGCONF_CLIBS"])],
           [AC_MSG_FAILURE([cannot link to mtime library])])],
-      [AC_MSG_FAILURE([mtime_datetime.h not found, enable usage of the dnl
+       [AC_MSG_FAILURE([mtime_datetime.h not found, enable usage of the dnl
 bundled mtime library by re-configuring with the argument dnl
 --without-external-mtime])], [//])
-    CFLAGS=$yac_save_CFLAGS],
+     CFLAGS=$yac_save_CFLAGS],
     [MTIME_CFLAGS="-I$yac_abs_top_srcdir/mtime/include"
-    MTIME_CLIBS="$yac_abs_top_builddir/mtime/libyac_mtime.a"
-    YAC_PKGCONF_CLIBS="-lyac_mtime $YAC_PKGCONF_CLIBS"])])
+     MTIME_CLIBS="$yac_abs_top_builddir/mtime/libyac_mtime.a"
+     YAC_PKGCONF_CLIBS="-lyac_mtime $YAC_PKGCONF_CLIBS"])],
+  [MTIME_CLIBS=;MTIME_CFLAGS=])
 AM_CONDITIONAL([EXTERNAL_MTIME], [test x"$with_external_mtime" = xyes])
 
 dnl Checks for LAPACK library functions LAPACKE_dgels/dgels.
