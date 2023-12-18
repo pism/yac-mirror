@@ -44,8 +44,6 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "yac_config.h"
-
 #include <assert.h>
 #include <stdlib.h>
 #include <stdio.h>

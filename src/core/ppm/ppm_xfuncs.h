@@ -43,8 +43,6 @@
 #ifndef PPM_XFUNCS_INCLUDED
 #define PPM_XFUNCS_INCLUDED
 
-#include "yac_config.h"
-
 #include <stdio.h>
 #include <stdlib.h>
 

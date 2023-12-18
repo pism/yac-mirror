@@ -1,5 +1,3 @@
-#include "yac_config.h"
-
 ! Main test program
 PROGRAM access_core
 

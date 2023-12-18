@@ -46,8 +46,6 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "yac_config.h"
-
 #define EXACT
 
 #include <mpi.h>

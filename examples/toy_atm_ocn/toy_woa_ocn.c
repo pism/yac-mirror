@@ -43,8 +43,6 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "yac_config.h"
-
 #undef VERBOSE
 
 #include <mpi.h>
