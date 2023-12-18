@@ -56,7 +56,7 @@ Makefile
 /python/examples/**/*.log
 /python/examples/**/*.png
 /python/examples/**/*.trs
-/python/test-suite.log
+/python/tests/test-suite.log
 /tests/**/*.log
 /tests/**/*.trs
 /grids/icon_grid_*.nc

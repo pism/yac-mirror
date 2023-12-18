@@ -803,14 +803,14 @@ AS_VAR_IF([enable_tools], [yes],
 
 AS_VAR_IF([enable_python_bindings], [yes],
   [AC_CONFIG_FILES([
-     python/tests/seq_plot_noise_test.sh
-     python/tests/par_plot_noise_test.sh
-     python/tests/seq_noise2nc_test.sh
-     python/tests/par_noise2nc_test.sh
-     python/tests/seq_nc2plot_test.sh
-     python/tests/par_nc2plot_test.sh
-     python/tests/multithreading.sh
      python/tests/test_interface.sh
+     python/tests/test_multithreading.sh
+     python/tests/test_nc2plot.sh
+     python/tests/test_nc2plot_parallel.sh
+     python/tests/test_noise2nc.sh
+     python/tests/test_noise2nc_parallel.sh
+     python/tests/test_noise2plot.sh
+     python/tests/test_noise2plot_parallel.sh
 ], [chmod a+x "$ac_file"])
    AC_CONFIG_FILES([
      python/setup.py

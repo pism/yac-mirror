@@ -18,22 +18,22 @@ EXTRA_DIST = \
     test_interface.py
 
 TESTS = \
-    multithreading.sh \
-    par_nc2plot_test.sh \
-    par_noise2nc_test.sh \
-    par_plot_noise_test.sh \
-    seq_nc2plot_test.sh \
-    seq_noise2nc_test.sh \
-    seq_plot_noise_test.sh \
-    test_interface.sh
+    test_interface.sh \
+    test_multithreading.sh \
+    test_nc2plot.sh \
+    test_nc2plot_parallel.sh \
+    test_noise2nc.sh \
+    test_noise2nc_parallel.sh \
+    test_noise2plot.sh \
+    test_noise2plot_parallel.sh
 
-seq_nc2plot_test.log: seq_noise2nc_test.log
+test_nc2plot.log: test_noise2nc.log
 if TEST_MPI
-par_nc2plot_test.log: par_noise2nc_test.log
+test_nc2plot_parallel.log: test_noise2nc_parallel.log
 if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests one by one:
-test_interface.log: par_plot_noise_test.log
-par_plot_noise_test.log: par_nc2plot_test.log
-par_noise2nc_test.log: multithreading.log
+test_interface.log: test_noise2plot_parallel.log
+test_noise2plot_parallel.log: test_nc2plot_parallel.log
+test_noise2nc_parallel.log: test_multithreading.log
 endif
 endif
