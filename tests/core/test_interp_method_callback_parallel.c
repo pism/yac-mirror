@@ -52,8 +52,6 @@
 #include "dist_grid_utils.h"
 #include "yac_mpi.h"
 
-#if defined(YAC_NETCDF_ENABLED)
-
 #include <mpi.h>
 #include <yaxt.h>
 #include <netcdf.h>
@@ -475,8 +473,3 @@ static void test3_callback(
   result_weights[0] = weight;
   result_count[0] = 1;
 }
-
-#else
-int main(void) {return EXIT_SKIP_TEST;}
-#endif // YAC_NETCDF_ENABLED
-

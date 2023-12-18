@@ -27,27 +27,18 @@ xfail_test_SCRIPTS_ =
 
 # Build programs associated with test scripts:
 check_PROGRAMS += \
-    test_read_cube_csv.x
-
-if TEST_NETCDF
-check_PROGRAMS += \
+    test_read_cube_csv.x \
     test_read_fesom.x \
     test_read_icon.x \
     test_read_mpiom.x \
     test_read_scrip.x \
     test_read_woa_data.x
-endif
 
 if TEST_MPI
 check_PROGRAMS += \
-    test_duplicate_stencils_parallel.x
-
-if TEST_NETCDF
-check_PROGRAMS += \
+    test_duplicate_stencils_parallel.x \
     test_read_icon_parallel.x \
     test_read_scrip_parallel.x
-endif
-
 endif
 
 TESTS = \

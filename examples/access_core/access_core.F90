@@ -3,7 +3,6 @@
 ! Main test program
 PROGRAM access_core
 
-#ifdef YAC_NETCDF_ENABLED
   USE, INTRINSIC :: iso_c_binding
   USE mpi
   USE mo_yac_core
@@ -236,10 +235,5 @@ CONTAINS
     get_global_grid_size = INT(global_grid_size(1), c_size_t)
 
   END FUNCTION get_global_grid_size
-
-#else
-  print *, "Examples requires compiling with NetCDF"
-  stop 1
-#endif
 
 END PROGRAM access_core

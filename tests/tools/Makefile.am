@@ -16,10 +16,8 @@ xfail_test_SCRIPTS_ =
 
 # Build programs associated with test scripts:
 
-if TEST_NETCDF
 check_PROGRAMS += \
     test_weights2vtk.x
-endif
 
 TESTS = \
     $(test_PROGRAMS_) \

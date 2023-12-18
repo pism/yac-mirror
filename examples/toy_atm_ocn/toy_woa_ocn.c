@@ -75,17 +75,6 @@
     } \
   }
 
-#ifndef YAC_NETCDF_ENABLED
-
-int main (int argc, char *argv[]) {
-
-  fprintf(stderr, "ERROR: toy-woa-ocean requires NETCDF\n");
-
-  return EXIT_FAILURE;
-}
-
-#else
-
 static void parse_arguments(
   int argc, char ** argv,
   char const ** configFilename, size_t * num_cells_x, size_t * num_cells_y);
@@ -659,5 +648,3 @@ static void parse_arguments(
     }
   }
 }
-
-#endif // YAC_NETCDF_ENABLED

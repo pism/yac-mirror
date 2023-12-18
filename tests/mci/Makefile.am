@@ -64,23 +64,29 @@ if TEST_MPI
 check_PROGRAMS += \
     test_component_config.x \
     test_couple_config.x \
-    test_mpi_handshake_c.x \
-    test_instance_parallel2.x \
-    test_instance_parallel3.x \
-    test_instance_parallel4.x \
-    test_dummy_coupling_dble.x \
-    test_dummy_coupling_real.x \
-    test_dummy_coupling_c.x \
+    test_dummy_coupling2_c.x \
+    test_dummy_coupling3_c.x \
     test_dummy_coupling4_c.x \
+    test_dummy_coupling5_c.x \
     test_dummy_coupling5_dble.x \
     test_dummy_coupling5_real.x \
-    test_dummy_coupling5_c.x \
     test_dummy_coupling6_c.x \
     test_dummy_coupling7_c.x \
     test_dummy_coupling8_c.x \
     test_dummy_coupling9.x \
     test_dummy_coupling9_c.x \
-    test_restart2.x
+    test_dummy_coupling_c.x \
+    test_dummy_coupling_dble.x \
+    test_dummy_coupling_real.x \
+    test_dynamic_config_c.x \
+    test_instance_parallel1.x \
+    test_instance_parallel2.x \
+    test_instance_parallel3.x \
+    test_instance_parallel4.x \
+    test_mpi_handshake_c.x \
+    test_restart2.x \
+    test_restart_c.x \
+    test_restart_dble.x
 
 if TEST_PTHREAD
 check_PROGRAMS += \
@@ -89,31 +95,18 @@ endif
 
 if TEST_YAXT_FC
 check_PROGRAMS += \
+    test_dummy_coupling3_dble.x \
+    test_dummy_coupling3_real.x \
     test_dummy_coupling6_dble.x \
     test_dummy_coupling6_real.x \
     test_dummy_coupling7_dble.x \
     test_dummy_coupling7_real.x \
+    test_dynamic_config.x \
     test_mpi_handshake.x \
-    test_query_routines_c.x \
-    test_query_routines.x
+    test_query_routines.x \
+    test_query_routines_c.x
 endif
 
-if TEST_NETCDF
-check_PROGRAMS += \
-    test_instance_parallel1.x \
-    test_dummy_coupling2_c.x \
-    test_dummy_coupling3_c.x \
-    test_restart_c.x \
-    test_restart_dble.x \
-    test_dynamic_config_c.x
-
-if TEST_YAXT_FC
-check_PROGRAMS += \
-    test_dummy_coupling3_dble.x \
-    test_dummy_coupling3_real.x \
-    test_dynamic_config.x
-endif
-endif
 endif
 
 TESTS = \

@@ -137,8 +137,6 @@ static void def_default_fields(
  * instances.
  */
 int main(int argc, char** argv) {
-#ifdef YAC_NETCDF_ENABLED
-
   MPI_Init(NULL, NULL);
   xt_initialize(MPI_COMM_WORLD);
 
@@ -572,12 +570,6 @@ int main(int argc, char** argv) {
 
   xt_finalize();
   MPI_Finalize();
-
-#else
-
-  PUT_ERR("YAC configured without YAML or NetCDF\n");
-
-#endif
 
   return TEST_EXIT_CODE;
 }

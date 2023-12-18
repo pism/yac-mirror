@@ -65,38 +65,33 @@ test_SCRIPTS_ = \
 
 if TEST_MPI
 check_PROGRAMS += \
-    test_group_comm.x \
-    test_interpolation_exchange.x \
-    test_interpolation_parallel1_c.x \
-    test_interpolation_parallel1.x \
-    test_interpolation_parallel2.x \
-    test_interpolation_parallel6.x \
-    test_interp_method_ncc_parallel.x \
-    test_io_config.x \
-    test_mpi_error.x \
-    test_proc_sphere_part_parallel.x
-
-if TEST_NETCDF
-check_PROGRAMS += \
     test_dist_grid_pair_parallel.x \
+    test_group_comm.x \
     test_interp_grid_parallel.x \
-    test_interpolation_parallel3.x \
-    test_interpolation_parallel4.x \
-    test_interpolation_parallel5.x \
-    test_interp_method_parallel.x \
     test_interp_method_avg_parallel.x \
     test_interp_method_callback_parallel.x \
     test_interp_method_conserv_parallel.x \
     test_interp_method_creep_parallel.x \
     test_interp_method_file_parallel.x \
     test_interp_method_hcsbb_parallel.x \
+    test_interp_method_ncc_parallel.x \
     test_interp_method_nnn_parallel.x \
     test_interp_method_nnn_parallel2.x \
+    test_interp_method_parallel.x \
     test_interp_method_rbf_parallel.x \
     test_interp_method_spmap_parallel.x \
-    test_interp_weights_parallel.x
-
-endif
+    test_interp_weights_parallel.x \
+    test_interpolation_exchange.x \
+    test_interpolation_parallel1.x \
+    test_interpolation_parallel1_c.x \
+    test_interpolation_parallel2.x \
+    test_interpolation_parallel3.x \
+    test_interpolation_parallel4.x \
+    test_interpolation_parallel5.x \
+    test_interpolation_parallel6.x \
+    test_io_config.x \
+    test_mpi_error.x \
+    test_proc_sphere_part_parallel.x
 endif
 
 TESTS = \

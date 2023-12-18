@@ -46,8 +46,6 @@
 
 #include "yac_config.h"
 
-#if defined YAC_NETCDF_ENABLED
-
 #include <assert.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -202,12 +200,3 @@ int main(int argc, char** argv){
 
   return 0;
 }
-
-#else
-#include <stdlib.h>
-#include <stdio.h>
-int main () {
-  printf ("Example requires compiling with NetCDF.\n");
-  return EXIT_FAILURE;
-}
-#endif

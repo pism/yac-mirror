@@ -130,20 +130,6 @@ static void read_weight_file(
   *fixed = NULL;
   *num_fixed = 0;
 
-#ifndef YAC_NETCDF_ENABLED
-  UNUSED(weight_file_name);
-  UNUSED(comm);
-  UNUSED(src_grid_name);
-  UNUSED(tgt_grid_name);
-  UNUSED(src_locations);
-  UNUSED(tgt_location);
-  UNUSED(num_src_fields);
-  UNUSED(links);
-  UNUSED(num_links);
-
-  die("ERROR(read_weight_file): YAC_NETCDF_ENABLED not defined");
-#else
-
   int rank;
   yac_mpi_call(MPI_Comm_rank(comm, &rank), comm);
 
@@ -494,8 +480,6 @@ static void read_weight_file(
     free(global_tgt_indices);
     free(num_tgt_indices_per_fixed_value);
   }
-
-#endif
 }
 
 static inline int

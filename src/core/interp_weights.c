@@ -3948,7 +3948,6 @@ static void yac_interp_weight_stencils_delete(
   free(stencils);
 }
 
-#ifdef YAC_NETCDF_ENABLED
 static int compare_double(void const * a, void const * b) {
 
   return (*(double const *)a > *(double const *)b) -
@@ -4564,22 +4563,10 @@ static void yac_interp_weights_redist_stencils(
   free(stencil_indices);
 }
 
-#endif // YAC_NETCDF_ENABLED
-
 void yac_interp_weights_write_to_file(
   struct yac_interp_weights * weights, char const * filename,
   char const * src_grid_name, char const * tgt_grid_name,
   size_t src_grid_size, size_t tgt_grid_size) {
-
-#ifndef YAC_NETCDF_ENABLED
-
-  UNUSED(weights);
-  UNUSED(filename);
-
-  die(
-    "ERROR(yac_interp_weights_write_to_file): YAC_NETCDF_ENABLED not defined");
-
-#else
 
   MPI_Comm comm = weights->comm;
   int comm_rank, comm_size;
@@ -4791,7 +4778,6 @@ void yac_interp_weights_write_to_file(
 
   free(size_t_buffer);
   yac_interp_weight_stencils_delete(io_stencils, io_stencil_count);
-#endif
 }
 
 size_t yac_interp_weights_get_interp_count(

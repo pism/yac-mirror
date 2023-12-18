@@ -50,9 +50,7 @@
 #include "config.h"
 #endif
 
-#ifdef YAC_NETCDF_ENABLED
 #include <netcdf.h>
-#endif
 
 #include <mpi.h>
 
@@ -65,7 +63,6 @@ void yac_nc_open(const char * path, int omode, int * ncidp);
 void yac_nc_create(const char * path, int cmode, int * ncidp);
 void yac_nc_inq_varid(int ncid, char const * name, int * varidp);
 
-#ifdef YAC_NETCDF_ENABLED
 #define HANDLE_ERROR(exp) \
   do { \
     int handle_error_status = (exp); \
@@ -73,11 +70,5 @@ void yac_nc_inq_varid(int ncid, char const * name, int * varidp);
       (handle_error_status) == NC_NOERR, \
       "%s", nc_strerror(handle_error_status)) \
   } while(0)
-#else
-#define HANDLE_ERROR(exp) \
-  YAC_ASSERT( \
-    0, \
-    "YAC was compiled without support for NETCDF"))
-#endif
 
 #endif // IO_UTILS_H

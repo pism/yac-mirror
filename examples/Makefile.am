@@ -1,37 +1,33 @@
 noinst_PROGRAMS = \
-    access_core/access_core.x \
     OASIS3_MCT_example/OASIS3_MCT_example.x \
+    access_core/access_core.x \
+    dynamic_config/dynamic_config.x \
+    interpolation_benchmark/generate_OASIS_mask_file.x \
+    interpolation_benchmark/toy_scrip.x \
+    perf_toy/perf_toy_cube.x \
+    perf_toy/perf_toy_icon.x \
+    toy_atm_ocn/toy_icon_atm.x \
+    toy_atm_ocn/toy_icon_ocn.x \
+    toy_atm_ocn/toy_mpiom_ocn.x \
+    toy_atm_ocn/toy_reg2d_atm.x \
+    toy_atm_ocn/toy_reg2d_ocn.x \
+    toy_atm_ocn/toy_woa_ocn.x \
+    toy_callback/toy_cube_callback.x \
+    toy_callback/toy_icon_callback.x \
+    toy_coupling/toy_coupling.x \
     toy_dummy/dummy_atmosphere.x \
     toy_dummy/dummy_atmosphere_c.x \
     toy_dummy/dummy_io.x \
     toy_dummy/dummy_io_c.x \
     toy_dummy/dummy_ocean.x \
     toy_dummy/dummy_ocean_c.x \
-    dynamic_config/dynamic_config.x \
-    perf_toy/perf_toy_cube.x \
-    perf_toy/perf_toy_icon.x \
-    toy_coupling/toy_coupling.x \
-    toy_callback/toy_icon_callback.x \
-    toy_callback/toy_cube_callback.x \
     toy_icon_runoff/toy_icon_runoff_atm.x \
     toy_icon_runoff/toy_icon_runoff_ocn.x \
     toy_multi/toy_multi_cube.x \
     toy_multi/toy_multi_reg2d.x \
     toy_multi/toy_multi_unstruct.x \
     toy_multi/toy_multi_unstruct_2.x \
-    interpolation_benchmark/toy_scrip.x \
-    toy_atm_ocn/toy_icon_atm.x \
-    toy_atm_ocn/toy_icon_ocn.x \
-    toy_atm_ocn/toy_reg2d_atm.x \
-    toy_atm_ocn/toy_reg2d_ocn.x \
-    toy_atm_ocn/toy_mpiom_ocn.x \
-    toy_atm_ocn/toy_woa_ocn.x
-
-if HAVE_NETCDF
-noinst_PROGRAMS += \
-    interpolation_benchmark/generate_OASIS_mask_file.x \
     toy_output/toy_output.x
-endif
 
 AM_CFLAGS = \
     -I$(top_srcdir)/src/mci \

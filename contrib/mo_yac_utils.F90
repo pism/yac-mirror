@@ -44,8 +44,7 @@
 !
 
 #ifdef HAVE_CONFIG_H
-! Get the definition of the 'YAC_MPI_FINT_FC_KIND' and
-! 'YAC_NETCDF_ENABLED' macros.
+! Get the definition of the 'YAC_MPI_FINT_FC_KIND':
 #include "config.h"
 #endif
 
@@ -214,7 +213,6 @@ module mo_yac_utils
   ! Reading FESOM grid
   !-------------------
 
-#ifdef YAC_NETCDF_ENABLED
   interface
 
     function yac_read_fesom_basic_grid_c(filename, gridname) &
@@ -247,13 +245,11 @@ module mo_yac_utils
     end subroutine yac_read_fesom_grid_information_c
 
   end interface
-#endif
 
   !------------------
   ! Reading ICON grid
   !------------------
 
-#ifdef YAC_NETCDF_ENABLED
   interface
 
     function yac_read_icon_basic_grid_c(filename, gridname) &
@@ -377,13 +373,11 @@ module mo_yac_utils
     end subroutine yac_delete_icon_grid_data_c
 
   end interface
-#endif
 
   !-------------------
   ! Reading MPIOM grid
   !-------------------
 
-#ifdef YAC_NETCDF_ENABLED
   interface
 
     function yac_read_mpiom_basic_grid_c(filename, gridname) &
@@ -445,13 +439,11 @@ module mo_yac_utils
     end subroutine yac_read_part_mpiom_grid_information_c
 
   end interface
-#endif
 
   !-------------------
   ! Reading MPIOM grid
   !-------------------
 
-#ifdef YAC_NETCDF_ENABLED
   interface
 
     function yac_read_scrip_basic_grid_c( &
@@ -527,7 +519,6 @@ module mo_yac_utils
     end subroutine yac_read_scrip_grid_information_c
 
   end interface
-#endif
 
   !-----------------------
   ! Generating test fields

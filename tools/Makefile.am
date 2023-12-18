@@ -1,6 +1,4 @@
-if HAVE_NETCDF
 noinst_PROGRAMS = weights2vtk.x
-endif
 
 AM_CFLAGS = \
     -I$(top_srcdir)/contrib \

@@ -118,15 +118,6 @@ struct {
     } \
   }
 
-#ifndef YAC_NETCDF_ENABLED
-
-int main (int argc, char *argv[]) {
-  fprintf(stderr, "YAC configured without NetCDF\n");
-  exit(EXIT_FAILURE);
-}
-
-#else
-
 /* -------------------------------------------------------------------- */
 
 static void setup_process_config();
@@ -369,5 +360,3 @@ static void parse_arguments(
     }
   }
 }
-
-#endif // YAC_NETCDF_ENABLED

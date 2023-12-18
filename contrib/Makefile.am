@@ -88,17 +88,10 @@ libyac_utils_a_SOURCES = \
     mo_yac_utils.F90 \
     read_cube_csv_grid.c \
     read_cube_csv_grid.h \
-    test_function.c \
-    test_function.h \
-    vtk_output.c \
-    vtk_output.h
-
-if HAVE_NETCDF
-libyac_utils_a_SOURCES += \
-    read_grid.c \
-    read_grid.h \
     read_fesom_grid.c \
     read_fesom_grid.h \
+    read_grid.c \
+    read_grid.h \
     read_icon_grid.c \
     read_icon_grid.h \
     read_mpiom_grid.c \
@@ -106,8 +99,11 @@ libyac_utils_a_SOURCES += \
     read_scrip_grid.c \
     read_scrip_grid.h \
     read_woa_data.c \
-    read_woa_data.h
-endif
+    read_woa_data.h \
+    test_function.c \
+    test_function.h \
+    vtk_output.c \
+    vtk_output.h
 
 AM_CFLAGS = \
     -I$(top_srcdir)/src \

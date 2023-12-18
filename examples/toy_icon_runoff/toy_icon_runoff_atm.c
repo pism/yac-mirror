@@ -46,7 +46,6 @@
 
 #include "yac_config.h"
 
-#if defined YAC_NETCDF_ENABLED
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -443,12 +442,3 @@ static void parse_arguments(
     }
   }
 }
-
-#else
-#include <stdlib.h>
-#include <stdio.h>
-int main () {
-  printf ("Examples requires compiling with NetCDF.\n");
-  return EXIT_FAILURE;
-}
-#endif

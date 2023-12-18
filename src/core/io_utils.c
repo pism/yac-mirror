@@ -387,35 +387,20 @@ void yac_nc_open(const char * path, int omode, int * ncidp) {
   YAC_ASSERT_F(
     yac_file_exists(path),
     "ERROR(yac_nc_open): file \"%s\" does not exist", path);
-#ifdef YAC_NETCDF_ENABLED
   HANDLE_ERROR(nc_open(path, omode, ncidp));
-#else
-  UNUSED(path);
-  UNUSED(omode);
-  UNUSED(ncidp);
-  die("ERROR(yac_nc_open): YAC was compiled without support for NETCDF");
-#endif
 }
 
 void yac_nc_create(const char * path, int cmode, int * ncidp) {
 
-#ifdef YAC_NETCDF_ENABLED
   int status = nc_create(path, cmode, ncidp);
   YAC_ASSERT_F(
     status == NC_NOERR,
     "ERROR(yac_nc_create): failed to create file \"%s\" "
     "(NetCDF error message: \"%s\")", path, nc_strerror(status));
-#else
-  UNUSED(path);
-  UNUSED(cmode);
-  UNUSED(ncidp);
-  die("ERROR(yac_nc_create): YAC was compiled without support for NETCDF");
-#endif
 }
 
 void yac_nc_inq_varid(int ncid, char const * name, int * varidp) {
 
-#ifdef YAC_NETCDF_ENABLED
   int status = nc_inq_varid(ncid, name, varidp);
 
   if (status == NC_ENOTVAR) {
@@ -426,11 +411,4 @@ void yac_nc_inq_varid(int ncid, char const * name, int * varidp) {
       0, "ERROR(yac_nc_inq_varid): variable \"%s\" could not be found in file \"%s\"",
       name, path);
   }
-#else
-  UNUSED(ncid);
-  UNUSED(name);
-  UNUSED(varidp);
-  die("ERROR(yac_nc_inq_varid): YAC was compiled without support for NETCDF");
-#endif
 }
-
