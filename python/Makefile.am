@@ -1,3 +1,5 @@
+SUBDIRS = . tests
+
 AM_CFLAGS = -I$(abs_top_srcdir)/src/mci $(MPI_CFLAGS)
 LDADD = $(abs_top_builddir)/src/mci/libyac_mci.a \
     $(abs_top_builddir)/src/core/libyac_core.a \
@@ -40,22 +42,8 @@ install-exec-local:
 mostlyclean-local:
 	-rm -f yac.c
 
-generated_scripts = \
-    tests/multithreading.py \
-    tests/par_nc2plot_test.py \
-    tests/par_noise2nc_test.py \
-    tests/par_plot_noise_test.py \
-    tests/seq_nc2plot_test.py \
-    tests/seq_noise2nc_test.py \
-    tests/seq_plot_noise_test.py
-
 clean-local:
-	-rm -f $(generated_scripts)
-	-rm -f tests/*.nc
-	-rm -rf tests/noise_0
 	-rm -rf build yac.egg-info yac
-
-TEST_EXTENSIONS = .sh
 
 EXTRA_DIST = \
     src/__init__.py \
@@ -68,47 +56,4 @@ EXTRA_DIST = \
     src/utils/__init__.py \
     src/utils/__init__.py \
     src/utils/grid_utils.py \
-    tests/test_interface.py \
     yac.pyx
-
-TESTS = \
-    tests/seq_plot_noise_test.sh \
-    tests/par_plot_noise_test.sh \
-    tests/seq_noise2nc_test.sh \
-    tests/par_noise2nc_test.sh \
-    tests/seq_nc2plot_test.sh \
-    tests/par_nc2plot_test.sh \
-    tests/multithreading.sh \
-    tests/test_interface.sh
-
-tests/seq_nc2plot_test.log: tests/seq_noise2nc_test.log
-if TEST_MPI
-tests/par_nc2plot_test.log: tests/par_noise2nc_test.log
-if !ENABLE_CONCURRENT_MPI_TESTS
-# Run MPI tests one by one:
-tests/test_interface.log: tests/par_plot_noise_test.log
-tests/par_plot_noise_test.log: tests/par_nc2plot_test.log
-tests/par_noise2nc_test.log: tests/multithreading.log
-endif
-endif
-
-# The test script reside in subdirectories that do not have their own makefiles
-# and Automake generates the update rules for them in the root Makefile.
-# However, the root Makefile does not know that we need the files for the
-# testing and does not update them before running. Therefore, we have to
-# duplicate the rules here (with some modifications, see the automatically
-# generated rules in $(top_srcdir)/tests/Makefile.in):
-tests/seq_plot_noise_test.sh: $(top_builddir)/config.status $(srcdir)/tests/seq_plot_noise_test.sh.in
-	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
-tests/par_plot_noise_test.sh: $(top_builddir)/config.status $(srcdir)/tests/par_plot_noise_test.sh.in
-	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
-tests/seq_noise2nc_test.sh: $(top_builddir)/config.status $(srcdir)/tests/seq_noise2nc_test.sh.in
-	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
-tests/par_noise2nc_test.sh: $(top_builddir)/config.status $(srcdir)/tests/par_noise2nc_test.sh.in
-	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
-tests/seq_nc2plot_test.sh: $(top_builddir)/config.status $(srcdir)/tests/seq_nc2plot_test.sh.in
-	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
-tests/par_nc2plot_test.sh: $(top_builddir)/config.status $(srcdir)/tests/par_nc2plot_test.sh.in
-	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
-tests/multithreading.sh: $(top_builddir)/config.status $(srcdir)/tests/multithreading.sh.in
-	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@

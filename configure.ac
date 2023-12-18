@@ -876,6 +876,7 @@ AC_CONFIG_FILES([
   grids/Makefile
   mtime/Makefile
   python/Makefile
+  python/tests/Makefile
   src/Makefile
   src/core/Makefile
   src/mci/Makefile
