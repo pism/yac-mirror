@@ -8,6 +8,8 @@ icon_grids = \
     icon_grid_0043_R02B04_G.nc
 TEST_DATA_URL = http://icon-downloads.mpimet.mpg.de/grids/public/mpim
 
+all-local: @ENABLE_EXAMPLES_TRUE@ $(icon_grids)
+
 check-local: $(icon_grids)
 
 $(icon_grids):
