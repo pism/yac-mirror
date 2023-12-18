@@ -16,8 +16,8 @@ test_SCRIPTS_ = \
     test_duplicate_stencils_parallel.sh \
     test_read_cube_csv.sh \
     test_read_fesom.sh \
-    test_read_icon_parallel.sh \
     test_read_icon.sh \
+    test_read_icon_parallel.sh \
     test_read_mpiom.sh \
     test_read_scrip.sh \
     test_read_scrip_parallel.sh \
@@ -60,16 +60,12 @@ XFAIL_TESTS = \
     $(xfail_test_PROGRAMS_) \
     $(xfail_test_SCRIPTS_)
 
+if TEST_MPI
 if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests one by one:
-test_read_cube_csv.log: test_duplicate_stencils_parallel.log
-test_read_fesom.log: test_read_cube_csv.log
-test_read_icon_parallel.log: test_read_fesom.log
-test_read_icon.log: test_read_icon_parallel.log
-test_read_mpiom.log: test_read_icon.log
-test_read_scrip.log: test_read_mpiom.log
-test_read_scrip_parallel.log: test_read_scrip.log
-test_read_woa_data.log: test_read_scrip_parallel.log
+test_read_scrip_parallel.log: test_read_icon_parallel.log
+test_read_icon_parallel.log: test_duplicate_stencils_parallel.log
+endif
 endif
 
 AM_CPPFLAGS = -DVERBOSE

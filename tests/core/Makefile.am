@@ -38,7 +38,6 @@ test_SCRIPTS_ = \
     test_dist_grid_pair_parallel.sh \
     test_group_comm.sh \
     test_interp_grid_parallel.sh \
-    test_interp_method_parallel.sh \
     test_interp_method_avg_parallel.sh \
     test_interp_method_callback_parallel.sh \
     test_interp_method_conserv_parallel.sh \
@@ -48,6 +47,7 @@ test_SCRIPTS_ = \
     test_interp_method_ncc_parallel.sh \
     test_interp_method_nnn_parallel.sh \
     test_interp_method_nnn_parallel2.sh \
+    test_interp_method_parallel.sh \
     test_interp_method_rbf_parallel.sh \
     test_interp_method_spmap_parallel.sh \
     test_interp_weights_parallel.sh \
@@ -109,33 +109,35 @@ XFAIL_TESTS = \
     $(xfail_test_PROGRAMS_) \
     $(xfail_test_SCRIPTS_)
 
+if TEST_MPI
 if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests one by one:
-test_group_comm.log: test_dist_grid_pair_parallel.log
-test_interp_grid_parallel.log: test_group_comm.log
-test_interp_method_parallel.log: test_interp_grid_parallel.log
-test_interp_method_avg_parallel.log: test_interp_method_parallel.log
-test_interp_method_callback_parallel.log: test_interp_method_avg_parallel.log
-test_interp_method_conserv_parallel.log: test_interp_method_callback_parallel.log
-test_interp_method_creep_parallel.log: test_interp_method_conserv_parallel.log
-test_interp_method_file_parallel.log: test_interp_method_creep_parallel.log
-test_interp_method_hcsbb_parallel.log: test_interp_method_file_parallel.log
-test_interp_method_ncc_parallel.log: test_interp_method_hcsbb_parallel.log
-test_interp_method_nnn_parallel.log: test_interp_method_ncc_parallel.log
-test_interp_method_nnn_parallel2.log: test_interp_method_nnn_parallel.log
-test_interp_method_rbf_parallel.log: test_interp_method_nnn_parallel2.log
-test_interp_method_spmap_parallel.log: test_interp_method_rbf_parallel.log
-test_interp_weights_parallel.log: test_interp_method_spmap_parallel.log
-test_interpolation_exchange.log: test_interp_weights_parallel.log
-test_interpolation_parallel1.log: test_interpolation_exchange.log
-test_interpolation_parallel2.log: test_interpolation_parallel1.log
-test_interpolation_parallel3.log: test_interpolation_parallel2.log
-test_interpolation_parallel4.log: test_interpolation_parallel3.log
-test_interpolation_parallel5.log: test_interpolation_parallel4.log
-test_interpolation_parallel6.log: test_interpolation_parallel5.log
-test_io_config.log: test_interpolation_parallel6.log
-test_mpi_error.log: test_io_config.log
 test_proc_sphere_part_parallel.log: test_mpi_error.log
+test_mpi_error.log: test_io_config.log
+test_io_config.log: test_interpolation_parallel6.log
+test_interpolation_parallel6.log: test_interpolation_parallel5.log
+test_interpolation_parallel5.log: test_interpolation_parallel4.log
+test_interpolation_parallel4.log: test_interpolation_parallel3.log
+test_interpolation_parallel3.log: test_interpolation_parallel2.log
+test_interpolation_parallel2.log: test_interpolation_parallel1.log
+test_interpolation_parallel1.log: test_interpolation_exchange.log
+test_interpolation_exchange.log: test_interp_weights_parallel.log
+test_interp_weights_parallel.log: test_interp_method_spmap_parallel.log
+test_interp_method_spmap_parallel.log: test_interp_method_rbf_parallel.log
+test_interp_method_rbf_parallel.log: test_interp_method_parallel.log
+test_interp_method_parallel.log: test_interp_method_nnn_parallel2.log
+test_interp_method_nnn_parallel2.log: test_interp_method_nnn_parallel.log
+test_interp_method_nnn_parallel.log: test_interp_method_ncc_parallel.log
+test_interp_method_ncc_parallel.log: test_interp_method_hcsbb_parallel.log
+test_interp_method_hcsbb_parallel.log: test_interp_method_file_parallel.log
+test_interp_method_file_parallel.log: test_interp_method_creep_parallel.log
+test_interp_method_creep_parallel.log: test_interp_method_conserv_parallel.log
+test_interp_method_conserv_parallel.log: test_interp_method_callback_parallel.log
+test_interp_method_callback_parallel.log: test_interp_method_avg_parallel.log
+test_interp_method_avg_parallel.log: test_interp_grid_parallel.log
+test_interp_grid_parallel.log: test_group_comm.log
+test_group_comm.log: test_dist_grid_pair_parallel.log
+endif
 endif
 
 AM_CPPFLAGS = -DVERBOSE

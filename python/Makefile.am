@@ -81,11 +81,14 @@ TESTS = \
     tests/test_interface.sh
 
 tests/seq_nc2plot_test.log: tests/seq_noise2nc_test.log
+if TEST_MPI
+tests/par_nc2plot_test.log: tests/par_noise2nc_test.log
 if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests one by one:
-tests/par_nc2plot_test.log: tests/par_noise2nc_test.log
-tests/par_noise2nc_test.log: tests/par_plot_noise_test.log
-tests/multithreading.log: tests/par_noise2nc_test.log
+tests/test_interface.log: tests/par_plot_noise_test.log
+tests/par_plot_noise_test.log: tests/par_nc2plot_test.log
+tests/par_noise2nc_test.log: tests/multithreading.log
+endif
 endif
 
 # The test script reside in subdirectories that do not have their own makefiles
