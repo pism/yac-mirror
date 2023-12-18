@@ -31,7 +31,7 @@ AM_MAINTAINER_MODE
 dnl Tests for the C compiler:
 dnl   Make sure conftest.dSYM is removed when configured on MacOS with
 dnl   CFLAGS='-g':
-m4_pushdef([_AM_PROG_CC_C_O], m4_bpatsubst(m4_dquote(m4_defn([_AM_PROG_CC_C_O])),
+m4_pushdef([_AM_PROG_CC_C_O], m4_bpatsubst(m4_dquote(_AM_PROG_CC_C_O),
   [rm -f\(.* conftest\*.*\)], [rm -rf\1]))dnl
 dnl   Check for ISO C99 support
 dnl   (Autoconf 2.69- and 2.70+ have different documented ways for this):
