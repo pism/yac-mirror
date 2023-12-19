@@ -86,11 +86,11 @@ libyac_mci_a_SOURCES = \
 
 AM_CFLAGS = \
     $(PIC_CFLAGS) \
+    -I$(top_srcdir)/src/core \
     $(MPI_CFLAGS) \
     $(YAXT_CFLAGS) \
     $(FYAML_CFLAGS) \
-    $(MTIME_CFLAGS) \
-    -I$(top_srcdir)/src/core
+    $(MTIME_CFLAGS)
 
 yac_finterface.$(OBJEXT): $(mo_yac_finterface_mod)
 $(mo_yac_finterface_mod): mo_yac_finterface.$(OBJEXT)

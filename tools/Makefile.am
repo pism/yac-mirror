@@ -13,8 +13,8 @@ weights2vtk_x_LDADD = \
     $(top_builddir)/src/mci/libyac_mci.a \
     $(top_builddir)/src/core/libyac_core.a \
     $(NETCDF_CLIBS) \
-    $(MPI_CLIBS) \
     $(YAXT_CLIBS) \
+    $(MPI_CLIBS) \
     $(RPATH_CFLAGS)
 
 clean-local:

@@ -142,7 +142,8 @@ AM_CFLAGS = \
     $(YAXT_CFLAGS) \
     $(NETCDF_CFLAGS)
 
-AM_FCFLAGS = $(FCPPDEF)VERBOSE \
+AM_FCFLAGS = \
+    $(FCPPDEF)VERBOSE \
     $(FCPPINC)$(top_srcdir)/tests/common \
     $(FCMODINC)$(top_builddir)/tests/common \
     $(FCPPINC)$(top_builddir)/tests/common \
