@@ -23,10 +23,22 @@ setup_env = \
 
 .PHONY: python-bindings
 python-bindings: setup.py yac.c
-	$(AM_V_GEN)$(setup_env) $(PYTHON) $< `test -z '$(AM_V_GEN)' && echo '-v' || echo '-q'` build --build-lib $(builddir)
+	@cmd="$(setup_env) $(PYTHON) $< `test -z '$(AM_V_GEN)' && echo '-v' || echo '-q'` build --build-lib $(builddir)"; \
+	if test -n '$(AM_V_GEN)'; then \
+	  echo "  GEN     " $@; \
+	else \
+	  echo "$$cmd"; \
+	fi; \
+	eval "$$cmd"
 
 yac.c: yac.pyx
-	$(AM_V_GEN)$(PYTHON) -m cython `test -z '$(AM_V_GEN)' && echo '-v'` -o $@ -3 --cleanup 3 --module-name='yac._yac' $<
+	@cmd="$(PYTHON) -m cython `test -z '$(AM_V_GEN)' && echo '-v'` -o $@ -3 --cleanup 3 --module-name='yac._yac' $<"; \
+	if test -n '$(AM_V_GEN)'; then \
+	  echo "  GEN     " $@; \
+	else \
+	  echo "$$cmd"; \
+	fi; \
+	eval "$$cmd"
 
 pip_install_args = \
   --disable-pip-version-check \
