@@ -2,7 +2,6 @@ import os
 from sysconfig import get_config_vars
 
 from setuptools import setup, Extension
-import numpy
 
 # This script is normally called from the Makefile and, while supporting the
 # direct execution of the script, we want the compiler command and compiler
@@ -105,8 +104,7 @@ yac_extension = Extension(
     name="yac._yac",
     sources=["yac.c"],
     extra_link_args=extra_link_args,
-    include_dirs=[numpy.get_include()],
-    define_macros=[('NPY_NO_DEPRECATED_API', 'NPY_1_7_API_VERSION'), ('YAC_CYTHON', None)],
+    define_macros=[('YAC_CYTHON', None)],
     depends=depends,
     runtime_library_dirs=rpaths,
 )
