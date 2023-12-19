@@ -1,7 +1,3 @@
-clean-local:
-	-rm -f *.nc
-	-rm -rf noise_0
-
 TEST_EXTENSIONS = .sh
 
 TESTS = \
@@ -27,3 +23,6 @@ endif
 
 EXTRA_DIST = \
     test_interface.py
+
+clean-local:
+	-rm -rf *.nc *.plots

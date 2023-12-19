@@ -53,13 +53,13 @@ Makefile
 # Test stage files
 /examples/*.0
 /examples/*.vtk
-/python/examples/**/*.log
-/python/examples/**/*.png
-/python/examples/**/*.trs
-/python/tests/test-suite.log
+/grids/icon_grid_*.nc
+/python/tests/*.log
+/python/tests/*.nc
+/python/tests/*.plots/*
+/python/tests/*.trs
 /tests/**/*.log
 /tests/**/*.trs
-/grids/icon_grid_*.nc
 
 # Install stage files
 /python/yac.egg-info
