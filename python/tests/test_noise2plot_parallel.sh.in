@@ -23,7 +23,7 @@ if sys.argv[1] == "noisegenerator":
   )
 elif sys.argv[1] == "plotter":
   driver.run(
-    Plotter(variables=[("noisegenerator","noise_grid","noise")])
+    Plotter(variables=[("noisegenerator","noise_grid","noise")], outdir="test_noise2plot_parallel.plots")
   )
 else:
   raise Exception("Unknown component!")

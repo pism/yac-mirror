@@ -23,9 +23,9 @@ if sys.argv[1] == "noisegenerator":
   )
 elif sys.argv[1] == "netcdf_writer":
   driver.run(
-    NetCDF_Writer("mt_noise1.nc", timestep=timedelta(hours=1), gridfile="@abs_top_builddir@/grids/icon_grid_0030_R02B03_G.nc",
+    NetCDF_Writer("test_multithreading.noise1.nc", timestep=timedelta(hours=1), gridfile="@abs_top_builddir@/grids/icon_grid_0030_R02B03_G.nc",
                   variables=[("noisegenerator","noise_grid","noise")]),
-    NetCDF_Writer("mt_noise2.nc", timestep=timedelta(hours=3), gridfile="@abs_top_builddir@/grids/icon_grid_0030_R02B03_G.nc",
+    NetCDF_Writer("test_multithreading.noise2.nc", timestep=timedelta(hours=3), gridfile="@abs_top_builddir@/grids/icon_grid_0030_R02B03_G.nc",
                   variables=[("noisegenerator","noise_grid","noise")], compname="netcdf_writer2", gridname = "netcdf_writer2_grid")
   )
 
