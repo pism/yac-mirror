@@ -12,22 +12,25 @@ exec @MPI_LAUNCH@ -n 1 @PYTHON@ "$0" noisegenerator : \
                   -n 1 @PYTHON@ "$0" netcdf_writer
 ":"""
 
-from yac.examples import Driver, NoiseGenerator, NetCDF_Writer
-from yac import YAC
 import sys
 from datetime import timedelta
+
+from yac import YAC
+from yac.examples import Driver, NoiseGenerator, NetCDF_Writer
 
 yac = YAC(default_instance=True)
 
 driver = Driver(start="2020-01-01T00:00", end="2020-01-02T00:00")
 if sys.argv[1] == "noisegenerator":
-  driver.run(
-    NoiseGenerator(timestep="PT1H")
-  )
+    driver.run(NoiseGenerator(timestep="PT1H"))
 elif sys.argv[1] == "netcdf_writer":
-  driver.run(
-    NetCDF_Writer("test_noise2nc_parallel.noise.nc", timestep=timedelta(hours=1), gridfile="@top_builddir@/grids/icon_grid_0030_R02B03_G.nc",
-                  variables=[("noisegenerator","noise_grid","noise")])
-  )
+    driver.run(
+        NetCDF_Writer(
+            "test_noise2nc_parallel.noise.nc",
+            timestep=timedelta(hours=1),
+            gridfile="@top_builddir@/grids/icon_grid_0030_R02B03_G.nc",
+            variables=[("noisegenerator", "noise_grid", "noise")],
+        )
+    )
 else:
-  raise Exception("Unknown component")
+    raise Exception("Unknown component")

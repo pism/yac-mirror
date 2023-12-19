@@ -11,13 +11,13 @@ export PYTHONPATH
 exec @MPI_LAUNCH@ -n 1 @PYTHON@ "$0"
 ":"""
 
-from yac.examples import Driver, NoiseGenerator, Plotter
 from yac import YAC
+from yac.examples import Driver, NoiseGenerator, Plotter
 
 yac = YAC(default_instance=True)
 
 driver = Driver(start="2020-01-01T00:00", end="2020-01-02T00:00")
 driver.run(
-  NoiseGenerator(timestep="PT1H"),
-  Plotter(variables=[("noisegenerator","noise_grid","noise")], outdir="test_noise2plot.plots")
+    NoiseGenerator(timestep="PT1H"),
+    Plotter(variables=[("noisegenerator", "noise_grid", "noise")], outdir="test_noise2plot.plots"),
 )
