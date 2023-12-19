@@ -1,15 +1,17 @@
 #!@SHELL@
+# -*- python -*-
 
+""":"
 @TEST_PYTHON_BINDINGS_FALSE@exit 77
 @TEST_MPI_FALSE@exit 77
 
 PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"
-export PYTHONPATH;
+export PYTHONPATH
 
-cd "@abs_builddir@"
+exec @MPI_LAUNCH@ -n 1 @PYTHON@ "$0" noisegenerator :\
+                  -n 1 @PYTHON@ "$0" plotter
+":"""
 
-cat <<EOF > par_plot_noise_test.py
-#!/usr/bin/env python3
 from yac.examples import Driver, NoiseGenerator, Plotter
 from yac import YAC
 import sys
@@ -27,8 +29,3 @@ elif sys.argv[1] == "plotter":
   )
 else:
   raise Exception("Unknown component!")
-
-EOF
-
-@MPI_LAUNCH@ -n 1 @PYTHON@ par_plot_noise_test.py noisegenerator :\
-             -n 1 @PYTHON@ par_plot_noise_test.py plotter

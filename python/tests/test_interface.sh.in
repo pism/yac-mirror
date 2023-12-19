@@ -4,6 +4,6 @@
 @TEST_MPI_FALSE@exit 77
 
 PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"
-export PYTHONPATH;
+export PYTHONPATH
 
-@MPI_LAUNCH@ -n 2 @PYTHON@ "@abs_srcdir@/test_interface.py"
+@MPI_LAUNCH@ -n 2 @PYTHON@ '@srcdir@/test_interface.py'

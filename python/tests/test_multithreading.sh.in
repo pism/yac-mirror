@@ -1,14 +1,16 @@
 #!@SHELL@
+# -*- python -*-
 
+""":"
 @TEST_PYTHON_BINDINGS_FALSE@exit 77
 
 PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"
-export PYTHONPATH;
+export PYTHONPATH
 
-cd "@abs_builddir@"
+exec @MPI_LAUNCH@ -n 1 @PYTHON@ "$0" noisegenerator : \
+                  -n 1 @PYTHON@ "$0" netcdf_writer
+":"""
 
-cat <<EOF > multithreading.py
-#!/usr/bin/env python3
 from yac.examples import Driver, NoiseGenerator, NetCDF_Writer
 from yac import YAC
 import sys
@@ -23,13 +25,8 @@ if sys.argv[1] == "noisegenerator":
   )
 elif sys.argv[1] == "netcdf_writer":
   driver.run(
-    NetCDF_Writer("test_multithreading.noise1.nc", timestep=timedelta(hours=1), gridfile="@abs_top_builddir@/grids/icon_grid_0030_R02B03_G.nc",
+    NetCDF_Writer("test_multithreading.noise1.nc", timestep=timedelta(hours=1), gridfile="@top_builddir@/grids/icon_grid_0030_R02B03_G.nc",
                   variables=[("noisegenerator","noise_grid","noise")]),
-    NetCDF_Writer("test_multithreading.noise2.nc", timestep=timedelta(hours=3), gridfile="@abs_top_builddir@/grids/icon_grid_0030_R02B03_G.nc",
+    NetCDF_Writer("test_multithreading.noise2.nc", timestep=timedelta(hours=3), gridfile="@top_builddir@/grids/icon_grid_0030_R02B03_G.nc",
                   variables=[("noisegenerator","noise_grid","noise")], compname="netcdf_writer2", gridname = "netcdf_writer2_grid")
   )
-
-EOF
-
-@MPI_LAUNCH@ -n 1 @PYTHON@ multithreading.py noisegenerator : \
-             -n 1 @PYTHON@ multithreading.py netcdf_writer

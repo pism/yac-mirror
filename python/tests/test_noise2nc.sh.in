@@ -1,15 +1,16 @@
 #!@SHELL@
+# -*- python -*-
 
+""":"
 @TEST_PYTHON_BINDINGS_FALSE@exit 77
 @TEST_MPI_FALSE@exit 77
 
 PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"
-export PYTHONPATH;
+export PYTHONPATH
 
-cd "@abs_builddir@"
+exec @MPI_LAUNCH@ -n 1 @PYTHON@ "$0"
+":"""
 
-cat <<EOF > seq_noise2nc_test.py
-#!/usr/bin/env python3
 from yac.examples import Driver, NoiseGenerator, NetCDF_Writer
 from yac import YAC
 from datetime import timedelta
@@ -19,10 +20,6 @@ yac = YAC(default_instance=True)
 driver = Driver(start="2020-01-01T00:00", end="2020-01-02T00:00")
 driver.run(
   NoiseGenerator(timestep="PT1H"),
-  NetCDF_Writer("test_noise2nc.noise.nc", timestep=timedelta(hours=1), gridfile="@abs_top_builddir@/grids/icon_grid_0030_R02B03_G.nc",
+  NetCDF_Writer("test_noise2nc.noise.nc", timestep=timedelta(hours=1), gridfile="@top_builddir@/grids/icon_grid_0030_R02B03_G.nc",
                 variables=[("noisegenerator","noise_grid","noise")])
 )
-
-EOF
-
-@MPI_LAUNCH@ -n 1 @PYTHON@ seq_noise2nc_test.py
