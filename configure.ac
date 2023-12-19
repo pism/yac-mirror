@@ -654,7 +654,6 @@ AS_IF([test x"${enable_lib_core_only}${enable_python_bindings}" = xyesyes],
 
 AM_CONDITIONAL([ENABLE_PYTHON_BINDINGS],
   [test x"$enable_python_bindings" = xyes])
-yac_have_py_runtime_deps=$enable_python_bindings
 
 AS_VAR_IF([enable_python_bindings], [yes],
   [ACX_SHLIB_CC_PIC_FLAG
@@ -670,14 +669,16 @@ dnl
      [PYTHON=$acx_cv_prog_PYTHON],
      [AC_MSG_FAILURE([unable to find Python interpreter with version >= 3.6])])
 dnl
-   yac_have_py_runtime_deps=yes
-   set 'setuptools' 'from setuptools import setup'       'build'     \
-       'pip'        'import pip'                         'build'     \
-       'cython'     'from Cython.Build import cythonize' 'build'     \
-       'numpy'      'import numpy'                       'build'     \
-       'mpi4py'     'import mpi4py'                      'run-extra' \
-       'netCDF4'    'import netCDF4'                     'test'      \
-       'matplotlib' 'import matplotlib.pyplot as plt'    'test-extra'
+   set 'setuptools' 'from setuptools import setup' 'build' \
+       'cython' 'from Cython.Build import cythonize' 'build' \
+       'numpy' 'import numpy' 'build' \
+       'mpi4py' 'import mpi4py' 'run-extra' \
+       'netCDF4' 'import netCDF4' 'test-extra' \
+       'matplotlib' 'import matplotlib.pyplot as plt' 'test-extra' \
+       'pip' 'import pip' 'install' \
+       'wheel' 'import wheel' 'install'
+   yac_pymodule_warn_extra_issued=no
+   yac_pymodule_warn_install_issued=no
    while test $[]@%:@ -gt 1; do
      m4_pushdef([yac_cache_var], [yac_cv_has_pymodule_[]AS_TR_SH([$][1])])dnl
      AC_CACHE_CHECK([whether Python module '$[]1' is available],
@@ -692,21 +693,27 @@ dnl
           [AC_MSG_FAILURE(
              [Python module '$[]1' needed to build the Python bindings is dnl
 not available])],
-          [run],
-          [AC_MSG_WARN([Python module '$[]1' needed to run the Python dnl
-bindings is not available, all Python tests will be skipped])
-           yac_have_py_runtime_deps=no
-           break],
-          [test],
-          [AC_MSG_WARN([Python module '$[]1' needed to test certain features dnl
-of the Python bindings is not available, the respective tests will be dnl
-skipped])])])
+          [install],
+          [AS_VAR_IF([yac_pymodule_warn_install_issued], [no],
+             [yac_pymodule_warn_install=yes
+              AS_VAR_IF([1], [wheel],
+                [yac_pymodule_try="$PYTHON -c '"'import pip
+exit(tuple(map(int, pip.__version__.split("."))) >= (23, 1))'"'"
+                 _AC_DO_VAR([yac_pymodule_try])
+                 AS_IF([test $? -eq 0], [yac_pymodule_warn_install=no])])
+              AS_VAR_IF([yac_pymodule_warn_install], [yes],
+                [AC_MSG_WARN([Python module '$[]1' needed to install the dnl
+Python bindings is not available])
+                 yac_pymodule_warn_install_issued=yes])])],
+          [AS_VAR_IF([yac_pymodule_warn_extra_issued], [no],
+             [AC_MSG_WARN([Python module '$[]1' needed to test certain dnl
+features of the Python bindings is not available, the respective tests will dnl
+be skipped])
+              yac_pymodule_warn_extra_issued=yes])])])
      shift; shift; shift
      m4_popdef([yac_cache_var])dnl
    done
    set dummy; shift])
-AM_CONDITIONAL([TEST_PYTHON_BINDINGS],
-  [test x"$yac_have_py_runtime_deps" = xyes])
 
 AC_SUBST([RPATH_CFLAGS], [''])
 AC_SUBST([RPATH_FCFLAGS], [''])

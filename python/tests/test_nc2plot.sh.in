@@ -2,8 +2,8 @@
 # -*- python -*-
 
 """:"
-@TEST_PYTHON_BINDINGS_FALSE@exit 77
 @TEST_MPI_FALSE@exit 77
+@PYTHON@ -c 'import matplotlib, netCDF4' || exit 77
 
 PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"
 export PYTHONPATH
