@@ -2,7 +2,6 @@ import os
 from sysconfig import get_config_vars
 
 from setuptools import setup, Extension
-from Cython.Build import cythonize
 import numpy
 
 # This script is normally called from the Makefile and, while supporting the
@@ -104,7 +103,7 @@ rpaths = [flag[2:] for flag in os.environ["LDFLAGS"].split()
 
 yac_extension = Extension(
     name="yac._yac",
-    sources=["yac.pyx"],
+    sources=["yac.c"],
     extra_link_args=extra_link_args,
     include_dirs=[numpy.get_include()],
     define_macros=[('NPY_NO_DEPRECATED_API', 'NPY_1_7_API_VERSION'), ('YAC_CYTHON', None)],
@@ -115,7 +114,7 @@ yac_extension = Extension(
 setup(
     name="yac",
     version="@VERSION@",
-    ext_modules=cythonize([yac_extension], language_level=3),
+    ext_modules=[yac_extension],
     packages=["yac", "yac.examples", "yac.utils"],
     package_dir={"yac": "@abs_top_srcdir@/python/src"},
     zip_safe=False,

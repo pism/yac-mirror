@@ -670,7 +670,7 @@ dnl
      [AC_MSG_FAILURE([unable to find Python interpreter with version >= 3.6])])
 dnl
    set 'setuptools' 'from setuptools import setup' 'build' \
-       'cython' 'from Cython.Build import cythonize' 'build' \
+       'cython' 'import cython' 'build' \
        'numpy' 'import numpy' 'build' \
        'mpi4py' 'import mpi4py' 'run-extra' \
        'netCDF4' 'import netCDF4' 'test-extra' \
@@ -821,20 +821,7 @@ AS_VAR_IF([enable_python_bindings], [yes],
 ], [chmod a+x "$ac_file"])
    AC_CONFIG_FILES([
      python/setup.py
-])
-dnl Older versions of pip copy source files to a temporary directory when
-dnl installing the extensions. As long as we support those, the created symlink
-dnl should reference python/yac.pyx by the absolute path, therefore, we use
-dnl AC_CONFIG_COMMANDS instead of AC_CONFIG_LINKS:
-   AC_CONFIG_COMMANDS([python/yac.pyx],
-     [if test "$srcdir" != '.'; then
-        rm -f "$ac_file"
-        ac_source="$ac_abs_top_srcdir/$ac_file"
-        ln -s "$ac_source" "$ac_file" 2>/dev/null ||
-          ln "$ac_source" "$ac_file" 2>/dev/null ||
-          cp -p "$ac_source" "$ac_file" ||
-          AC_MSG_ERROR([cannot link or copy $ac_source to $ac_file])
-      fi])])
+])])
 
 AC_CONFIG_FILES([
   tests/core/test_dist_grid_pair_parallel.sh

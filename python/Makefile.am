@@ -22,8 +22,11 @@ setup_env = \
   LIBS='$(LDADD) $(LIBS)'
 
 .PHONY: python-bindings
-python-bindings: setup.py
+python-bindings: setup.py yac.c
 	$(AM_V_GEN)$(setup_env) $(PYTHON) $< `test -z '$(AM_V_GEN)' && echo '-v' || echo '-q'` build --build-lib $(builddir)
+
+yac.c: yac.pyx
+	$(AM_V_GEN)$(PYTHON) -m cython `test -z '$(AM_V_GEN)' && echo '-v'` -o $@ -3 --cleanup 3 --module-name='yac._yac' $<
 
 pip_install_args = \
   --disable-pip-version-check \
