@@ -1,6 +1,7 @@
 SUBDIRS = . tests
 
-AM_CFLAGS = -I$(abs_top_srcdir)/src/mci $(MPI_CFLAGS)
+AM_CPPFLAGS = -DYAC_CYTHON
+AM_CFLAGS = $(PIC_CFLAGS) -I$(top_srcdir)/src/mci $(MPI_CFLAGS) $(PYTHON_CFLAGS)
 LDADD = $(abs_top_builddir)/src/mci/libyac_mci.a \
     $(abs_top_builddir)/src/core/libyac_core.a \
     $(LAPACK_CLIBS) \
@@ -11,18 +12,20 @@ LDADD = $(abs_top_builddir)/src/mci/libyac_mci.a \
     $(MPI_CLIBS) \
     $(RPATH_CFLAGS)
 
+# A dummy library just to trigger Automake to inject all required rules:
+EXTRA_LIBRARIES = libdummypyyac.a
+nodist_libdummypyyac_a_SOURCES = yac.c
+
 all-local: python-bindings
 
 setup_env = \
   CC='$(CC)' \
   LDSHARED='' \
-  CPPFLAGS='$(CPPFLAGS)' \
-  CFLAGS='$(AM_CFLAGS) $(CFLAGS)' \
   LDFLAGS='$(LDFLAGS)' \
   LIBS='$(LDADD) $(LIBS)'
 
 .PHONY: python-bindings
-python-bindings: setup.py yac.c
+python-bindings: setup.py yac.$(OBJEXT)
 	@cmd="$(setup_env) $(PYTHON) $< `test -z '$(AM_V_GEN)' && echo '-v' || echo '-q'` build --build-lib $(builddir)"; \
 	if test -n '$(AM_V_GEN)'; then \
 	  echo "  GEN     " $@; \

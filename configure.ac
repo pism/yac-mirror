@@ -669,6 +669,23 @@ dnl
      [PYTHON=$acx_cv_prog_PYTHON],
      [AC_MSG_FAILURE([unable to find Python interpreter with version >= 3.6])])
 dnl
+   AC_ARG_VAR([PYTHON_CFLAGS],
+     [exact C compiler flags enabling compilation of a Python extension])
+   AS_VAR_SET_IF([PYTHON_CFLAGS], [],
+     [yac_python_include_cmd="$PYTHON -c '"'import sysconfig
+i = sysconfig.get_path("include")
+if i:
+    pi = sysconfig.get_path("platinclude")
+    print(" ".join("-I{0}".format(p) for p in ((i, pi) if i != pi else (i,))))
+'"' 2>&AS_MESSAGE_LOG_FD"
+      _AC_DO_ECHO([PYTHON_CFLAGS=\`$yac_python_include_cmd\`]) >&AS_MESSAGE_LOG_FD
+      PYTHON_CFLAGS=`eval "$yac_python_include_cmd"`])
+    yac_save_CFLAGS=$CFLAGS
+    CFLAGS="$PYTHON_CFLAGS $CFLAGS"
+    AC_CHECK_HEADER([Python.h], [],
+      [AC_MSG_FAILURE([Python.h not found])], [//])
+    CFLAGS=$yac_save_CFLAGS
+dnl
    set 'setuptools' 'from setuptools import setup' 'build' \
        'cython' 'import cython' 'build' \
        'numpy' 'import numpy' 'build' \

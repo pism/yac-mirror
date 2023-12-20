@@ -102,9 +102,10 @@ rpaths = [flag[2:] for flag in os.environ["LDFLAGS"].split()
 
 yac_extension = Extension(
     name="yac._yac",
-    sources=["yac.c"],
+    sources=[],
+    language="c",
+    extra_objects=["yac.@OBJEXT@"],
     extra_link_args=extra_link_args,
-    define_macros=[('YAC_CYTHON', None)],
     depends=depends,
     runtime_library_dirs=rpaths,
 )
