@@ -20,9 +20,10 @@ all-local: python-bindings
 
 setup_env = \
   CC='$(CC)' \
-  LDSHARED='' \
   LDFLAGS='$(LDFLAGS)' \
-  LIBS='$(LDADD) $(LIBS)'
+  LDADD='$(LDADD)' \
+  LIBS='$(LIBS)' \
+  YAC_OVERRIDE_PY_BUILD=$${YAC_OVERRIDE_PY_BUILD-yes}
 
 .PHONY: python-bindings
 python-bindings: setup.py yac.$(OBJEXT)
