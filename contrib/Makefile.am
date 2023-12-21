@@ -117,7 +117,7 @@ $(mo_yac_utils_mod): mo_yac_utils.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
 
 mostlyclean-local:
-	-rm -f *.$(FCMODEXT) i.*.L *.i
+	-rm -f *.$(FCMODEXT)
 
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
 # and might not be compatible with the Fortran compiler:

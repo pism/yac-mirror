@@ -78,7 +78,3 @@ LDADD = \
     $(RPATH_CFLAGS)
 
 AUTOMAKE_OPTIONS = color-tests
-
-mostlyclean-local:
-	-rm -f *.$(FCMODEXT) i.*.L *.i
-	-rm -rf *.x.dSYM

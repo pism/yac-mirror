@@ -31,9 +31,5 @@ utest_FCDEPS = $(utest_mod) test_macros.inc
 $(utest_mod): utest.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
 
-clean-local:
-	-rm -rf *.x.dSYM
-
 mostlyclean-local:
-	-rm -f *.$(FCMODEXT) i.*.L *.i
-	-rm -rf *.x.dSYM
+	-rm -f *.$(FCMODEXT)

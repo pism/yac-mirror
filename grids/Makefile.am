@@ -23,7 +23,7 @@ $(icon_grids):
 	eval "$$cmd"
 
 distclean-local:
-	rm -f $(icon_grids)
+	-rm -f $(icon_grids)
 
 EXTRA_DIST = \
     GR30_lsm.nc

@@ -220,7 +220,7 @@ manifest.txt: $(libyac_core_a_OBJECTS)
 	} >$@
 
 mostlyclean-local:
-	-rm -f *.$(FCMODEXT) i.*.L *.i manifest.txt
+	-rm -f *.$(FCMODEXT) manifest.txt
 
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
 # and might not be compatible with the Fortran compiler:

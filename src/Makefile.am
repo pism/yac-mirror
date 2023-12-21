@@ -72,6 +72,3 @@ libyac.a: $(manifests)
 	$(AM_V_AR)$(AR) $(ARFLAGS) $@ `cat $(manifests)`
 	$(AM_V_at)$(RANLIB) $@
 endif
-
-mostlyclean-local:
-	-rm -f *.$(FCMODEXT) i.*.L *.i

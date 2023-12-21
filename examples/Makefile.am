@@ -106,4 +106,4 @@ interpolation_benchmark_toy_scrip_x_LDADD = $(top_builddir)/contrib/libyac_utils
 toy_output_toy_output_x_SOURCES = toy_output/toy_output.c
 
 clean-local:
-	-rm -rf *.x.dSYM *.vtk *.0 *.i
+	-rm -f */*.vtk

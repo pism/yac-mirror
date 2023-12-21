@@ -304,8 +304,7 @@ test_query_routines.$(OBJEXT): $(utest_FCDEPS)
 AUTOMAKE_OPTIONS = color-tests
 
 mostlyclean-local:
-	-rm -f *.$(FCMODEXT) i.*.L *.i
-	-rm -rf *.x.dSYM
+	-rm -f *.$(FCMODEXT)
 
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
 # and might not be compatible with the Fortran compiler:
