@@ -16,53 +16,44 @@ Makefile.in
 
 # Configure stage files
 .deps
-/config.cache
-/config.log
-/config.status
-/examples/*.csv
-/examples/*.nc
-/examples/*/*.sh
-!/examples/toy_slurm_batch.sh
-/examples/mesh_compA_convex.txt
-/examples/mesh_compA_exact.txt
-/python/setup.py
-/python/tests/*.sh
-/src/config.h
-/src/pkgconfig/yac.pc
-/src/stamp-h1
-/src/stamp-h2
-/src/yac_config.h
-/tests/*/*.sh
+/**/examples/**/*.sh
+/**/python/setup.py
+/**/src/config.h
+/**/src/pkgconfig/yac.pc
+/**/src/stamp-h1
+/**/src/stamp-h2
+/**/src/yac_config.h
+/**/tests/**/*.sh
 Makefile
+config.cache
+config.log
+config.status
 
 # Build stage files
 *.L
 *.a
-*.i
 *.mod
 *.o
 *.so
 *.x
 .dirstamp
-/clapack/sysdep1.h
-/python/yac.c
-/python/build
-/python/yac
-/src/*/manifest.txt
+/**/clapack/sysdep1.h
+/**/grids/icon_grid_*.nc
+/**/python/yac/*
+/**/python/yac.c
+/**/src/*/manifest.txt
 
 # Test stage files
-/examples/*.0
-/examples/*.vtk
-/grids/icon_grid_*.nc
-/python/tests/*.log
-/python/tests/*.nc
-/python/tests/*.plots/*
-/python/tests/*.trs
-/tests/**/*.log
-/tests/**/*.trs
+/**/examples/**/*.nc
+/**/examples/**/*.vtk
+/**/python/tests/*.plots/*
+/**/tests/**/*.log
+/**/tests/**/*.nc
+/**/tests/**/*.trs
 
 # Install stage files
-/python/yac.egg-info
+/**/python/build/*
+/**/python/yac.egg-info/*
 
 # Files of additional manual stages
 /doc/doxygen_sqlite3.db
@@ -75,6 +66,7 @@ tags
 
 # Core dump files
 core
+!/src/core
 core.[0-9]
 core.[0-9][0-9]
 core.[0-9][0-9][0-9]
@@ -84,8 +76,7 @@ core.[0-9][0-9][0-9][0-9][0-9][0-9]
 core.[0-9][0-9][0-9][0-9][0-9][0-9][0-9]
 
 # Mac OS generated files
-*.x.dSYM
 .DS_Store
 
 # Dist stage files
-/yac-*.tar.gz
+yac-*.tar.gz
