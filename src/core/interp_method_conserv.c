@@ -852,16 +852,11 @@ static struct weight_vector_3d * compute_src_cell_gradients(
 
   size_t total_num_gradient_weights = 0;
   size_t max_num_neigh_per_src = 0;
-  for (size_t i = 0, offset = 0; i < num_src_cells; ++i) {
+  for (size_t i = 0; i < num_src_cells; ++i) {
     src_cell_gradients[i].data = NULL;
     src_cell_gradients[i].n = 0;
     size_t curr_num_neigh =
       src_basic_grid_data->num_vertices_per_cell[src_cells[i]];
-    size_t * curr_neighs = src_cell_neighbours + offset;
-    offset += curr_num_neigh;
-    for (size_t j = 0; (!skip_src_cell[i]) && (j < curr_num_neigh); ++j)
-      skip_src_cell[i] |= curr_neighs[j] == SIZE_MAX;
-    if (skip_src_cell[i]) continue;
     total_num_gradient_weights += curr_num_neigh + 1;
     if (max_num_neigh_per_src < curr_num_neigh)
       max_num_neigh_per_src = curr_num_neigh;
@@ -917,9 +912,17 @@ static struct weight_vector_3d * compute_src_cell_gradients(
     G_i->data[0].global_id =
       src_basic_grid_data->ids[YAC_LOC_CELL][src_cells[i]];
     for (size_t j = 0; j < curr_num_neigh; ++j) {
-      G_i->data[j+1].local_id = curr_neighs[j];
-      G_i->data[j+1].global_id =
-        src_basic_grid_data->ids[YAC_LOC_CELL][curr_neighs[j]];
+      size_t curr_neigh = curr_neighs[j];
+      // if the current edge has a neighbour
+      if (curr_neigh != SIZE_MAX) {
+        G_i->data[j+1].local_id = curr_neigh;
+        G_i->data[j+1].global_id =
+            src_basic_grid_data->ids[YAC_LOC_CELL][curr_neigh];
+      } else {
+        // if the current edge has no neighbour, use current cell instead
+        G_i->data[j+1].local_id = G_i->data[0].local_id;
+        G_i->data[j+1].global_id = G_i->data[0].global_id;
+      }
     }
 
     // area of the polygon that is formed by connecting the barycenters of
@@ -946,20 +949,21 @@ static struct weight_vector_3d * compute_src_cell_gradients(
     for (size_t k = 0; k < 3; ++k)
       M[k][k] += 1.0;
 
+    double edge_direction = 0.0;
+
     // We split the cell that is comprised of the barycenters of the edge
     // neigbours into triangles, which has the centroid of the current cell
     // as one corner. The sum of the areas of these triangles is A_C_K.
     for (size_t j = 0; j < curr_num_neigh; ++j) {
 
-      size_t curr_neighbours[2];
-      curr_neighbours[0] = curr_neighs[j];
-      curr_neighbours[1] = curr_neighs[(j+1)%curr_num_neigh];
-
+      size_t neigh_idx[2] = {j + 1, (j+1)%curr_num_neigh+1};
       double neigh_cell_barycenters[2][3];
       compute_cell_barycenter(
-        src_basic_grid_data, curr_neighbours[0], neigh_cell_barycenters[0]);
+        src_basic_grid_data, G_i->data[neigh_idx[0]].local_id,
+        neigh_cell_barycenters[0]);
       compute_cell_barycenter(
-        src_basic_grid_data, curr_neighbours[1], neigh_cell_barycenters[1]);
+        src_basic_grid_data, G_i->data[neigh_idx[1]].local_id,
+        neigh_cell_barycenters[1]);
 
       centroid_triangle.coordinates_xyz[1][0] = neigh_cell_barycenters[0][0];
       centroid_triangle.coordinates_xyz[1][1] = neigh_cell_barycenters[0][1];
@@ -974,14 +978,14 @@ static struct weight_vector_3d * compute_src_cell_gradients(
       double C_j_x_C_k[3];
       crossproduct_kahan(
         neigh_cell_barycenters[0], neigh_cell_barycenters[1], C_j_x_C_k);
-      // this factor ensures that C_j_x_C_k points outwards of the centroid
-      // cell
-      double factor =
-        -copysign(1.0, C_j_x_C_k[0] * centroid_triangle.coordinates_xyz[0][0] +
-                       C_j_x_C_k[1] * centroid_triangle.coordinates_xyz[0][1] +
-                       C_j_x_C_k[2] * centroid_triangle.coordinates_xyz[0][2]);
 
-      for (size_t l = 0; l < 3; ++l) C_j_x_C_k[l] *= factor;
+      double curr_edge_direction =
+        C_j_x_C_k[0] * centroid_triangle.coordinates_xyz[0][0] +
+        C_j_x_C_k[1] * centroid_triangle.coordinates_xyz[0][1] +
+        C_j_x_C_k[2] * centroid_triangle.coordinates_xyz[0][2];
+
+      if (fabs(curr_edge_direction) > fabs(edge_direction))
+        edge_direction = curr_edge_direction;
 
       // -I_i * (C_j x C_k)
       G_i->data[0].weight[0] -= C_j_x_C_k[0];
@@ -991,24 +995,31 @@ static struct weight_vector_3d * compute_src_cell_gradients(
       for (size_t l = 0; l < 3; ++l) C_j_x_C_k[l] *= 0.5;
 
       // 0.5 * I_j * (C_j x C_k)
-      G_i->data[j+1].weight[0] += C_j_x_C_k[0];
-      G_i->data[j+1].weight[1] += C_j_x_C_k[1];
-      G_i->data[j+1].weight[2] += C_j_x_C_k[2];
+      G_i->data[neigh_idx[0]].weight[0] += C_j_x_C_k[0];
+      G_i->data[neigh_idx[0]].weight[1] += C_j_x_C_k[1];
+      G_i->data[neigh_idx[0]].weight[2] += C_j_x_C_k[2];
 
       // 0.5 * I_k * (C_j x C_k)
-      size_t j_ = (j + 1) % curr_num_neigh + 1;
-      G_i->data[j_].weight[0] += C_j_x_C_k[0];
-      G_i->data[j_].weight[1] += C_j_x_C_k[1];
-      G_i->data[j_].weight[2] += C_j_x_C_k[2];
+      G_i->data[neigh_idx[1]].weight[0] += C_j_x_C_k[0];
+      G_i->data[neigh_idx[1]].weight[1] += C_j_x_C_k[1];
+      G_i->data[neigh_idx[1]].weight[2] += C_j_x_C_k[2];
     }
 
-    // ((I_j + I_k) * 0.5 - I_i) * (C_j x C_k) / A_(C_k)
-    double inv_A_C_K = 1.0 / A_C_k;
-    for (size_t k = 0; k <= curr_num_neigh; ++k)
-      for (size_t l = 0; l < 3; ++l)
-        G_i->data[k].weight[l] *= inv_A_C_K;
+    // if the neighbours were ordered in the wrong direction
+    if (edge_direction > 0.0)
+      for (size_t j = 0; j <= curr_num_neigh; ++j)
+        for (size_t k = 0; k < 3; ++k)
+          G_i->data[j].weight[k] *= -1.0;
 
-    orthogonalise_weight_vector(M, G_i, orth_buffer);
+    if (A_C_k != 0.0) {
+      // ((I_j + I_k) * 0.5 - I_i) * (C_j x C_k) / A_(C_k)
+      double inv_A_C_K = 1.0 / A_C_k;
+      for (size_t k = 0; k <= curr_num_neigh; ++k)
+        for (size_t l = 0; l < 3; ++l)
+          G_i->data[k].weight[l] *= inv_A_C_K;
+
+      orthogonalise_weight_vector(M, G_i, orth_buffer);
+    }
   }
   free(orth_buffer);
 
@@ -1158,7 +1169,7 @@ static size_t do_search_conserv_2nd_order (struct interp_method * method,
   size_t * src_cell_neighbours =
     xmalloc(total_num_src_cell_neighbours * sizeof(*src_cell_neighbours));
 
-  // get the neighbours for all soure cells overlapping with a target cell
+  // get the neighbours for all source cells overlapping with a target cell
   yac_interp_grid_get_src_cell_neighbours(
     interp_grid, src_cells, num_src_cells, src_cell_neighbours);
 
@@ -1167,6 +1178,7 @@ static size_t do_search_conserv_2nd_order (struct interp_method * method,
   int * skip_src_cell = xmalloc(num_src_cells * sizeof(*skip_src_cell));
 
   // check whether any required source cell or any of its neighbours is masked
+  // out in the field mask (deactivate respective cells)
   if (src_cell_mask != NULL) {
     for (size_t i = 0, offset = 0; i < num_src_cells; ++i) {
       size_t curr_src_cell = src_cells[i];
@@ -1176,8 +1188,9 @@ static size_t do_search_conserv_2nd_order (struct interp_method * method,
         src_basic_grid_data->num_vertices_per_cell[curr_src_cell];
       offset += curr_num_neigh;
       for (size_t j = 0; j < curr_num_neigh; ++j)
-        skip_src_cell[i] |=
-          (curr_neighbours[j] == SIZE_MAX) || (!src_cell_mask[curr_neighbours[j]]);
+        if ((curr_neighbours[j] != SIZE_MAX) &&
+            (!src_cell_mask[curr_neighbours[j]]))
+          curr_neighbours[j] = SIZE_MAX;
     }
   } else {
     memset(skip_src_cell, 0, num_src_cells * sizeof(*skip_src_cell));
