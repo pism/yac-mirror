@@ -527,6 +527,17 @@ static void compact_weight_vector_data(
     }
   }
 
+  n_ = new_n;
+  new_n = 0;
+
+  // check for zero-weights
+  for (size_t i = 0; i < n_; ++i) {
+
+    if (weights[i].weight == 0.0) continue;
+    if (i != new_n) weights[new_n] = weights[i];
+    ++new_n;
+  }
+
   *n = new_n;
 }
 
