@@ -54,8 +54,6 @@ char const * ref_source = __FILE__;
 int const ref_line = __LINE__;
 MPI_Comm ref_comm_world;
 
-static int custom_error_handler_call_count = 0;
-
 int main (void) {
 
   MPI_Init(NULL, NULL);
@@ -72,32 +70,22 @@ int main (void) {
   if (yac_get_abort_handler() != custom_error_handler)
     PUT_ERR("error in yac_get_abort_handler");
 
-  yac_abort_message(ref_msg, ref_source, ref_line);
-  if (custom_error_handler_call_count != 1)
-    PUT_ERR("error in yac_abort_message");
-
-  yac_abort(ref_comm_world, ref_msg, ref_source, ref_line);
-  if (custom_error_handler_call_count != 2)
-    PUT_ERR("error in yac_abort_message");
-
-  yac_set_default_comm(MPI_COMM_WORLD);
+  yac_restore_default_abort_handler();
 
   if (yac_get_abort_handler() !=
       yac_get_default_abort_handler())
     PUT_ERR("error in yac_get_abort_handler/yac_get_default_abort_handler");
 
-  yac_mpi_call(MPI_Comm_free(&ref_comm_world), MPI_COMM_WORLD);
+  yac_set_abort_handler((yac_abort_func)custom_error_handler);
 
-  yac_restore_default_abort_handler();
-
-  yac_abort_message("some error message", __FILE__, __LINE__);
+  yac_abort_message(ref_msg, ref_source, ref_line);
 
   // test should never reach this point
   PUT_ERR("yac_abort_default did not abort program");
 
   MPI_Finalize();
 
-  return EXIT_SUCCESS;
+  return TEST_EXIT_CODE;
 }
 
 static void custom_error_handler(
@@ -115,5 +103,5 @@ static void custom_error_handler(
 
   if (line != ref_line) PUT_ERR("error in yac_abort_message (line)");
 
-  custom_error_handler_call_count++;
+  MPI_Abort(comm, TEST_EXIT_CODE);
 }
