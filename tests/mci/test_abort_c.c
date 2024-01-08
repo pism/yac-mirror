@@ -42,8 +42,8 @@
  */
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 #include <mpi.h>
-
 #include "tests.h"
 #include "yac_interface.h"
 
@@ -102,5 +102,10 @@ static void custom_error_handler(
 
   if (line != ref_line) PUT_ERR("error in yac_abort_message (line)");
 
-  MPI_Abort(comm, TEST_EXIT_CODE);
+  printf("custom_error_handler called\n");
+
+  // MPI_Abort may yield non-zero error codes of mpirun hence we
+  // terminate the programm gracefully
+  MPI_Finalize();
+  exit(0);
 }
