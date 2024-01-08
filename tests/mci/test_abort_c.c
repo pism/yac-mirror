@@ -107,5 +107,5 @@ static void custom_error_handler(
   // MPI_Abort may yield non-zero error codes of mpirun hence we
   // terminate the programm gracefully
   MPI_Finalize();
-  exit(0);
+  exit(TEST_EXIT_CODE);
 }
