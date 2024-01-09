@@ -2,6 +2,9 @@ AC_PREREQ([2.69])
 AC_INIT([yac], [3.0.3], [hanke@dkrz.de], [],
   [https://dkrz-sw.gitlab-pages.dkrz.de/yac/])
 AC_CONFIG_MACRO_DIR([m4])
+dnl Make sure all required m4 files are in place:
+m4_pattern_forbid([^(A[SC]?X|TJ)_])dnl
+m4_pattern_allow([^AX_PTHREAD_])
 AC_CONFIG_AUX_DIR([config])
 AC_CONFIG_SRCDIR([src/config.h.in])
 
