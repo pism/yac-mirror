@@ -820,17 +820,10 @@ static yac_coordinate_pointer compute_src_cell_centroids(
       src_cell_area_diff -= super_cell_area;
     }
 
-    if (!(skip_src_cell[i] =
-          (fabs(src_cell_area_diff) > src_cell_area * AREA_TOL_FACTOR))) {
-
-      normalise_vector(src_cell_centroid);
-      src_cell_centroids[i][0] = src_cell_centroid[0];
-      src_cell_centroids[i][1] = src_cell_centroid[1];
-      src_cell_centroids[i][2] = src_cell_centroid[2];
-    } /* else {
-      MoHa: Does it make sense to compute a centroid only based on the vertices
-            of the source cell as a fallback?
-    }*/
+    normalise_vector(src_cell_centroid);
+    src_cell_centroids[i][0] = src_cell_centroid[0];
+    src_cell_centroids[i][1] = src_cell_centroid[1];
+    src_cell_centroids[i][2] = src_cell_centroid[2];
 
   }
   free(src_grid_cell.coordinates_xyz);
@@ -961,7 +954,7 @@ static struct weight_vector_3d * compute_src_cell_gradients(
         {G_i->data[neigh_idx[0]].local_id,
          G_i->data[neigh_idx[1]].local_id};
 
-      // if (neigh_local_ids[0] == neigh_local_ids[1]) continue;
+      if (neigh_local_ids[0] == neigh_local_ids[1]) continue;
 
       double neigh_cell_barycenters[2][3];
       compute_cell_barycenter(
