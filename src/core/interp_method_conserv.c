@@ -1117,9 +1117,9 @@ static size_t compute_2nd_order_weights(
 
     num_src_per_tgt[i] = weight_buffer_offset;
 
-    for (size_t j = 0; j < weight_buffer_offset; ++j, ++w_idx) {
-      (*weights)[w_idx] = weight_buffer[j].weight;
-      (*src_per_tgt)[w_idx] = weight_buffer[j].local_id;
+    for (size_t k = 0; k < weight_buffer_offset; ++k, ++w_idx) {
+      (*weights)[w_idx] = weight_buffer[k].weight;
+      (*src_per_tgt)[w_idx] = weight_buffer[k].local_id;
     }
   }
   free(weight_buffer);
