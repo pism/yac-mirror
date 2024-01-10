@@ -692,7 +692,7 @@ dnl
        'mpi4py' 'import mpi4py' 'run-extra' \
        'netCDF4' 'import netCDF4' 'test-extra' \
        'matplotlib' 'import matplotlib.pyplot as plt' 'test-extra' \
-       'pip' 'import pip' 'install' \
+       'pip>=21.3' 'import pip; exit(tuple(map(int, pip.__version__.split("."))) < (21, 3))' 'install' \
        'wheel' 'import wheel' 'install'
    yac_pymodule_warn_extra_issued=no
    yac_pymodule_warn_install_issued=no

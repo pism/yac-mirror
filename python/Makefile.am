@@ -2,8 +2,8 @@ SUBDIRS = . tests
 
 AM_CPPFLAGS = -DYAC_CYTHON
 AM_CFLAGS = $(PIC_CFLAGS) -I$(top_srcdir)/src/mci $(MPI_CFLAGS) $(PYTHON_CFLAGS)
-LDADD = $(abs_top_builddir)/src/mci/libyac_mci.a \
-    $(abs_top_builddir)/src/core/libyac_core.a \
+LDADD = $(top_builddir)/src/mci/libyac_mci.a \
+    $(top_builddir)/src/core/libyac_core.a \
     $(LAPACK_CLIBS) \
     $(MTIME_CLIBS) \
     $(FYAML_CLIBS) \
