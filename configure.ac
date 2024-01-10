@@ -687,7 +687,7 @@ if i:
     CFLAGS=$yac_save_CFLAGS
 dnl
    set 'setuptools' 'from setuptools import setup' 'build' \
-       'cython' 'import cython' 'build' \
+       'cython>=0.29.31' 'import cython; exit(tuple(map(int, cython.__version__.split("."))) < (0, 29, 31))' 'build' \
        'numpy' 'import numpy' 'build' \
        'mpi4py' 'import mpi4py' 'run-extra' \
        'netCDF4' 'import netCDF4' 'test-extra' \
