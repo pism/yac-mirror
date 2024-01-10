@@ -957,13 +957,17 @@ static struct weight_vector_3d * compute_src_cell_gradients(
     for (size_t j = 0; j < curr_num_neigh; ++j) {
 
       size_t neigh_idx[2] = {j + 1, (j+1)%curr_num_neigh+1};
+      size_t neigh_local_ids[2] =
+        {G_i->data[neigh_idx[0]].local_id,
+         G_i->data[neigh_idx[1]].local_id};
+
+      // if (neigh_local_ids[0] == neigh_local_ids[1]) continue;
+
       double neigh_cell_barycenters[2][3];
       compute_cell_barycenter(
-        src_basic_grid_data, G_i->data[neigh_idx[0]].local_id,
-        neigh_cell_barycenters[0]);
+        src_basic_grid_data, neigh_local_ids[0], neigh_cell_barycenters[0]);
       compute_cell_barycenter(
-        src_basic_grid_data, G_i->data[neigh_idx[1]].local_id,
-        neigh_cell_barycenters[1]);
+        src_basic_grid_data, neigh_local_ids[1], neigh_cell_barycenters[1]);
 
       centroid_triangle.coordinates_xyz[1][0] = neigh_cell_barycenters[0][0];
       centroid_triangle.coordinates_xyz[1][1] = neigh_cell_barycenters[0][1];
@@ -1011,15 +1015,13 @@ static struct weight_vector_3d * compute_src_cell_gradients(
         for (size_t k = 0; k < 3; ++k)
           G_i->data[j].weight[k] *= -1.0;
 
-    if (A_C_k != 0.0) {
-      // ((I_j + I_k) * 0.5 - I_i) * (C_j x C_k) / A_(C_k)
-      double inv_A_C_K = 1.0 / A_C_k;
-      for (size_t k = 0; k <= curr_num_neigh; ++k)
-        for (size_t l = 0; l < 3; ++l)
-          G_i->data[k].weight[l] *= inv_A_C_K;
+    double inv_A_C_K = (A_C_k > YAC_AREA_TOL)?(1.0/A_C_k):0.0;
+    // ((I_j + I_k) * 0.5 - I_i) * (C_j x C_k) / A_(C_k)
+    for (size_t k = 0; k <= curr_num_neigh; ++k)
+      for (size_t l = 0; l < 3; ++l)
+        G_i->data[k].weight[l] *= inv_A_C_K;
 
-      orthogonalise_weight_vector(M, G_i, orth_buffer);
-    }
+    orthogonalise_weight_vector(M, G_i, orth_buffer);
   }
   free(orth_buffer);
 
