@@ -376,6 +376,19 @@ run_test_gcc_O3:
       MKL_CFLAGS='`pkg-config --cflags mkl-static-lp64-seq`'
       MKL_CLIBS='`pkg-config --libs mkl-static-lp64-seq`'"
 
+check_license:
+  stage: test
+  needs: []
+  extends: .init_build_gcc
+  script:
+    - pip install reuse
+    - reuse --version
+    - reuse lint 2> >(tee reuse.err)
+  artifacts:
+    expire_in: 30min
+    paths:
+      - reuse.err
+
 gen_doxy_html:
   stage: document
   extends: .check_warnings
