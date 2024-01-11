@@ -439,7 +439,7 @@ compare_supermesh_cell_tgt_local_ids(const void * a, const void * b) {
 }
 
 static inline void orthogonalise_weight_vector(
-  double M[3][3], struct weight_vector_3d * G_i,
+  double * src_cell_centroid, struct weight_vector_3d * G_i,
   struct weight_vector_data_3d * buffer) {
 
   // This routine computes: (I_3 - C_i * C_i^-1) * G_i
@@ -455,6 +455,13 @@ static inline void orthogonalise_weight_vector(
   // where: I_3 is the identity matrix of size 3 x 3
   //
   // M = I_3 - C_i * C_i^-1
+
+  double M[3][3];
+  for (size_t k = 0; k < 3; ++k)
+    for (size_t l = 0; l < 3; ++l)
+      M[k][l] = - src_cell_centroid[k] * src_cell_centroid[l];
+  for (size_t k = 0; k < 3; ++k)
+    M[k][k] += 1.0;
 
   struct weight_vector_data_3d * G_i_data = G_i->data;
 
@@ -931,17 +938,6 @@ static struct weight_vector_3d * compute_src_cell_gradients(
     centroid_triangle.coordinates_xyz[0][1] = src_cell_centroids[i][1];
     centroid_triangle.coordinates_xyz[0][2] = src_cell_centroids[i][2];
 
-    // the following matrix is used by the routine
-    // orthogonalise_weight_vector
-    // M = I_3 - C_i * C_i^-1
-    double M[3][3];
-    for (size_t k = 0; k < 3; ++k)
-      for (size_t l = 0; l < 3; ++l)
-        M[k][l] = - centroid_triangle.coordinates_xyz[0][k] *
-                    centroid_triangle.coordinates_xyz[0][l];
-    for (size_t k = 0; k < 3; ++k)
-      M[k][k] += 1.0;
-
     double edge_direction = 0.0;
 
     // We split the cell that is comprised of the barycenters of the edge
@@ -1000,7 +996,7 @@ static struct weight_vector_3d * compute_src_cell_gradients(
       G_i->data[neigh_idx[1]].weight[0] += C_j_x_C_k[0];
       G_i->data[neigh_idx[1]].weight[1] += C_j_x_C_k[1];
       G_i->data[neigh_idx[1]].weight[2] += C_j_x_C_k[2];
-    }
+    } // curr_num_neigh
 
     // if the neighbours were ordered in the wrong direction
     if (edge_direction > 0.0)
@@ -1014,8 +1010,9 @@ static struct weight_vector_3d * compute_src_cell_gradients(
       for (size_t l = 0; l < 3; ++l)
         G_i->data[k].weight[l] *= inv_A_C_K;
 
-    orthogonalise_weight_vector(M, G_i, orth_buffer);
-  }
+    orthogonalise_weight_vector(
+      src_cell_centroids[i], G_i, orth_buffer);
+  } // num_src_cells
   free(orth_buffer);
 
   return src_cell_gradients;
