@@ -1406,7 +1406,7 @@ struct coupling_field * yac_instance_add_field(
       (yac_get_coupling_field_component(cpl_field) != component) ||
       (yac_coupling_field_get_basic_grid(cpl_field) != grid) ||
       (yac_coupling_field_get_num_interp_fields(cpl_field) != num_interp_fields) ||
-      memcpy(
+      memcmp(
         (void*)yac_coupling_field_get_interp_fields(cpl_field),
         (void*)interp_fields, num_interp_fields * sizeof(*interp_fields)),
       "ERROR(yac_instance_add_field): "
