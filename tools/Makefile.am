@@ -4,10 +4,12 @@
 
 noinst_PROGRAMS = weights2vtk.x
 
-AM_CFLAGS = \
+AM_CPPFLAGS = \
     -I$(top_srcdir)/contrib \
     -I$(top_srcdir)/src \
-    -I$(top_srcdir)/src/core \
+    -I$(top_srcdir)/src/core
+
+AM_CFLAGS = \
     $(MPI_CFLAGS) \
     $(YAXT_CFLAGS) \
     $(NETCDF_CFLAGS)

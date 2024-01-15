@@ -137,11 +137,13 @@ test_group_comm.log: test_dist_grid_pair_parallel.log
 endif
 endif
 
-AM_CPPFLAGS = -DVERBOSE
-AM_CFLAGS = \
+AM_CPPFLAGS = \
+    -DVERBOSE \
     -I$(top_srcdir)/src/core \
     -I$(top_srcdir)/contrib \
-    -I$(top_srcdir)/tests/common \
+    -I$(top_srcdir)/tests/common
+
+AM_CFLAGS = \
     $(MPI_CFLAGS) \
     $(YAXT_CFLAGS) \
     $(NETCDF_CFLAGS)

@@ -18,8 +18,8 @@ libtest_a_SOURCES = \
     weight_file_common.c \
     weight_file_common.h
 
+AM_CPPFLAGS = -I$(top_srcdir)/src/core
 AM_CFLAGS = \
-    -I$(top_srcdir)/src/core \
     $(YAXT_CFLAGS) \
     $(NETCDF_CFLAGS)
 

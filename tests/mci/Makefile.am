@@ -159,12 +159,14 @@ test_component_config.log: test_abort.log
 endif
 endif
 
-AM_CPPFLAGS = -DVERBOSE
-AM_CFLAGS = \
+AM_CPPFLAGS = \
+    -DVERBOSE \
     -I$(top_srcdir)/src/mci \
     -I$(top_srcdir)/src/core \
     -I$(top_srcdir)/contrib \
-    -I$(top_srcdir)/tests/common \
+    -I$(top_srcdir)/tests/common
+
+AM_CFLAGS = \
     $(MPI_CFLAGS) \
     $(YAXT_CFLAGS) \
     $(NETCDF_CFLAGS) \

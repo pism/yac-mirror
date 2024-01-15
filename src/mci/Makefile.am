@@ -36,9 +36,9 @@ libyac_mci_a_SOURCES = \
     yac_interface.c \
     yac_interface.h
 
+AM_CPPFLAGS = -I$(top_srcdir)/src/core
 AM_CFLAGS = \
     $(PIC_CFLAGS) \
-    -I$(top_srcdir)/src/core \
     $(MPI_CFLAGS) \
     $(YAXT_CFLAGS) \
     $(FYAML_CFLAGS) \
