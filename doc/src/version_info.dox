@@ -5,6 +5,53 @@
 /**
  * \page version_info Condensed release information
 
+\section version_310 Version 3.1.0 (Jan 2024)
+
+- various fixes
+- rework of directory structure
+  - code from src and tests directory is now moved to new subdirectories:
+    - core (all code required for execution of weight computation
+            and basic exchanges)
+    - mci (model coupling interface; all code related to the user
+           interface)
+  - new tools directory
+- change to configure
+  - new option `--enable-lib-core-only`
+    - builds core functionality into `libyac_core`
+    - removes the dependency on `libfyaml`, since mci is not built
+  - new option `--with-pic`
+  - `--enable-lib-only` replaced by `--disable-examples` and
+    `--disable-tools`
+  - removed `--enable-netcdf`
+- more consistent naming in YAC
+  - all exposed routines and objects have a `yac_` prefix
+  - functionality from libgridio is now in `libyac_utils`
+- adds functionality that allows the duplication of stencils stored
+  in \ref yac_interp_weights "struct yac_interp_weights" for other
+  target points (\ref yac_duplicate_stencils)
+- adds Fortran interface for core functionality (\ref mo_yac_core)
+- adds Fortran interface for utility functionality (\ref mo_yac_utils)
+- additional functionality for SCRIP grid file reader
+  (see \ref yac_read_scrip_basic_grid)
+  - support for lon/lat edges
+  - detection of duplicated cells
+  - parallel reading (\ref yac_read_scrip_basic_grid_parallel)
+- additional functionality for writing weight files
+  - optional global grid sizes in weight files
+    (see \ref yac_interp_weights_write_to_file)
+  - 64-bit offset weight files
+- removes redirstdout functionality
+- new weighting option for \ref interp_method_nnn (\ref YAC_INTERP_NNN_ZERO)
+- new interpolation method \ref interp_method_ncc
+- improved \ref interp_method_conserv "2nd order conservative"
+  weight computation at mask and grid edges
+- new examples
+  - `access_core`
+    - demonstrates access of core functionality from fortran
+  - `toy_output`
+    - basic output server
+- YAC is now <a href="https://reuse.software/">REUSE-compliant</a>
+
 \section version_303 Version 3.0.3 (Oct 2023)
 
 - various fixes

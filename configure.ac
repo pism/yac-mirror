@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 AC_PREREQ([2.69])
-AC_INIT([yac], [3.0.3], [hanke@dkrz.de], [],
+AC_INIT([yac], [3.1.0], [hanke@dkrz.de], [],
   [https://dkrz-sw.gitlab-pages.dkrz.de/yac/])
 AC_CONFIG_MACRO_DIR([m4])
 dnl Make sure all required m4 files are in place:
