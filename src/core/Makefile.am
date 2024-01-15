@@ -159,6 +159,8 @@ AM_CFLAGS = \
     $(NETCDF_CFLAGS) \
     $(LAPACK_CFLAGS)
 
+AM_FCFLAGS = $(PIC_FCFLAGS)
+
 $(mo_yac_core_mod): mo_yac_core.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
 

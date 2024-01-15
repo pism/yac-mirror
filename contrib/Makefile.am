@@ -67,6 +67,8 @@ AM_CFLAGS = \
     $(YAXT_CFLAGS) \
     $(NETCDF_CFLAGS)
 
+AM_FCFLAGS = $(PIC_FCFLAGS)
+
 $(mo_yac_utils_mod): mo_yac_utils.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
 

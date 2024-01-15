@@ -44,6 +44,8 @@ AM_CFLAGS = \
     $(FYAML_CFLAGS) \
     $(MTIME_CFLAGS)
 
+AM_FCFLAGS = $(PIC_FCFLAGS)
+
 yac_finterface.$(OBJEXT): $(mo_yac_finterface_mod)
 $(mo_yac_finterface_mod): mo_yac_finterface.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
