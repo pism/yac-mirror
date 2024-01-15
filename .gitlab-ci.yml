@@ -13,6 +13,8 @@ workflow:
       when: always
     - when: never
 
+# lint:
+#   - check license compliance
 # prepare:
 #   - builds externals (mtime and yaxt)
 #   - generates the coverage report data
@@ -26,10 +28,22 @@ workflow:
 # publish:
 #   - uploads html pages
 stages:
+  - lint
   - prepare
   - test
   - document
   - publish
+
+check_license:
+  stage: lint
+  before_script:
+    - pip install --upgrade pip
+    - pip install reuse
+    - reuse --version
+  script:
+    - reuse lint
+  tags:
+    - sphinx
 
 .load_basic_modules: &load_basic_modules
   - . /sw/etc/profile.levante
@@ -375,19 +389,6 @@ run_test_gcc_O3:
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
       MKL_CFLAGS='`pkg-config --cflags mkl-static-lp64-seq`'
       MKL_CLIBS='`pkg-config --libs mkl-static-lp64-seq`'"
-
-check_license:
-  stage: test
-  needs: []
-  extends: .init_build_gcc
-  script:
-    - pip install reuse
-    - reuse --version
-    - reuse lint 2> >(tee reuse.err)
-  artifacts:
-    expire_in: 30min
-    paths:
-      - reuse.err
 
 gen_doxy_html:
   stage: document
