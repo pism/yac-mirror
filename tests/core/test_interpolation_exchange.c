@@ -137,7 +137,6 @@ static void check_exchange(
       exchange, &recv_data, "check_exchange");
   if (is_target && ((recv_data_[0] != 0.0) || (recv_data_[1] != 1.0)))
     PUT_ERR("ERROR in yac_interpolation_exchange_execute_get");
-
   if (is_source) yac_interpolation_exchange_wait(exchange, "check_exchange");
 
   // simple put/get exchange with testing for completion
@@ -156,4 +155,44 @@ static void check_exchange(
     PUT_ERR("ERROR in yac_interpolation_exchange_execute_get");
   if (!optional_put_get || is_source)
     yac_interpolation_exchange_wait(exchange, "check_exchange");
+
+  for (int put_get_order = 0; put_get_order < 2; ++put_get_order) {
+
+    // async get
+    for (int i = 0; i < 2; ++i) {
+      if (put_get_order == i) {
+        if (!optional_put_get || is_source)
+          yac_interpolation_exchange_execute_put(
+            exchange, &send_data, "check_exchange");
+      }
+      if (put_get_order != i) {
+        recv_data_[0] = -1.0, recv_data_[1] = -1.0;
+        if (!optional_put_get || is_target)
+          yac_interpolation_exchange_execute_get_async(
+            exchange, &recv_data, "check_exchange");
+      }
+    }
+    yac_interpolation_exchange_wait(exchange, "check_exchange");
+    if (is_target && ((recv_data_[0] != 0.0) || (recv_data_[1] != 1.0)))
+      PUT_ERR("ERROR in yac_interpolation_exchange_execute_get");
+
+    // async get with testing for completion
+    for (int i = 0; i < 2; ++i) {
+      if (put_get_order == i) {
+        if (!optional_put_get || is_source)
+          yac_interpolation_exchange_execute_put(
+            exchange, &send_data, "check_exchange");
+      }
+      if (put_get_order != i) {
+        recv_data_[0] = -1.0, recv_data_[1] = -1.0;
+        if (!optional_put_get || is_target)
+          yac_interpolation_exchange_execute_get_async(
+            exchange, &recv_data, "check_exchange");
+      }
+    }
+    // this should return at some point
+    while (!yac_interpolation_exchange_test(exchange, "check_exchange"));
+    if (is_target && ((recv_data_[0] != 0.0) || (recv_data_[1] != 1.0)))
+      PUT_ERR("ERROR in yac_interpolation_exchange_execute_get");
+  }
 }

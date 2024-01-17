@@ -37,6 +37,9 @@ int yac_interpolation_exchange_test(
 void yac_interpolation_exchange_execute_get(
   struct yac_interpolation_exchange * exchange, double ** recv_data,
   char const * routine_name);
+void yac_interpolation_exchange_execute_get_async(
+  struct yac_interpolation_exchange * exchange, double ** recv_data,
+  char const * routine_name);
 
 void yac_interpolation_exchange_delete(
   struct yac_interpolation_exchange * exchange, char const * routine_name);
