@@ -766,13 +766,15 @@ module mo_yac_core
       type(c_ptr), value :: tgt_field
     end subroutine yac_interpolation_execute_get_c
 
-    subroutine yac_interpolation_execute_test_c(interp) &
+    function yac_interpolation_execute_test_c(interp) &
       bind ( C, name='yac_interpolation_execute_test' )
 
       use, intrinsic :: iso_c_binding
 
       type(c_ptr), value :: interp
-    end subroutine yac_interpolation_execute_test_c
+
+      integer(kind=c_int) :: yac_interpolation_execute_test_c
+    end function yac_interpolation_execute_test_c
 
     function yac_interpolation_get_const_frac_mask_no_value_c() &
       bind ( C, name='yac_interpolation_get_const_frac_mask_no_value_c2f' )
