@@ -290,6 +290,17 @@ void yac_interpolation_execute_get(
       interp->scale_factor, interp->scale_summand);
 }
 
+void yac_interpolation_execute_get_async(
+  struct yac_interpolation * interp, double ** tgt_field) {
+
+  if (!interp->is_target) return;
+
+  for (int i = 0; i < interp->interp_count; ++i)
+    interp->interps[i]->vtable->execute_get_async(
+      interp->interps[i], tgt_field, interp->frac_mask_fallback_value,
+      interp->scale_factor, interp->scale_summand);
+}
+
 int yac_interpolation_execute_test(struct yac_interpolation * interp) {
 
   int test = 0;
@@ -300,6 +311,12 @@ int yac_interpolation_execute_test(struct yac_interpolation * interp) {
         interp->interps[i]);
 
   return test;
+}
+
+void yac_interpolation_execute_wait(struct yac_interpolation * interp) {
+
+  for (int i = 0; i < interp->interp_count; ++i)
+    interp->interps[i]->vtable->execute_wait(interp->interps[i]);
 }
 
 void yac_interpolation_inc_ref_count(struct yac_interpolation * interpolation) {

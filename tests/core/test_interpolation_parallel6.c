@@ -1150,6 +1150,25 @@ static int check_interpolation_execute(
   diff_count +=
     check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
 
+  // first async get then put
+  if (tgt_data != NULL)
+    yac_interpolation_execute_get_async(interp, tgt_data);
+  if (src_data != NULL)
+    yac_interpolation_execute_put(interp, src_data);
+  // this should return at some point
+  while (!yac_interpolation_execute_test(interp));
+  diff_count +=
+    check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
+
+  // first async get then put
+  if (tgt_data != NULL)
+    yac_interpolation_execute_get_async(interp, tgt_data);
+  if (src_data != NULL)
+    yac_interpolation_execute_put(interp, src_data);
+  // this should return at some point
+  yac_interpolation_execute_wait(interp);
+  check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
+
   return diff_count;
 }
 

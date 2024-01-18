@@ -22,7 +22,11 @@ struct yac_interpolation_type_vtable {
   void (*execute_get)(struct yac_interpolation_type * interp,
                       double ** tgt_field, double frac_mask_fallback_value,
                       double scale_factor, double scale_summand);
+  void (*execute_get_async)(struct yac_interpolation_type * interp,
+                            double ** tgt_field, double frac_mask_fallback_value,
+                            double scale_factor, double scale_summand);
   int (*execute_test)(struct yac_interpolation_type * interp);
+  void (*execute_wait)(struct yac_interpolation_type * interp);
   struct yac_interpolation_type * (*copy)(
     struct yac_interpolation_type * interp);
   void (*delete)(struct yac_interpolation_type * interp);

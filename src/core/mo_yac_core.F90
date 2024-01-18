@@ -766,6 +766,15 @@ module mo_yac_core
       type(c_ptr), value :: tgt_field
     end subroutine yac_interpolation_execute_get_c
 
+    subroutine yac_interpolation_execute_get_async_c(interp, tgt_field) &
+      bind ( C, name='yac_interpolation_execute_get_async' )
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr), value :: interp
+      type(c_ptr), value :: tgt_field
+    end subroutine yac_interpolation_execute_get_async_c
+
     function yac_interpolation_execute_test_c(interp) &
       bind ( C, name='yac_interpolation_execute_test' )
 
@@ -775,6 +784,14 @@ module mo_yac_core
 
       integer(kind=c_int) :: yac_interpolation_execute_test_c
     end function yac_interpolation_execute_test_c
+
+    subroutine yac_interpolation_execute_wait_c(interp) &
+      bind ( C, name='yac_interpolation_execute_wait' )
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr), value :: interp
+    end subroutine yac_interpolation_execute_wait_c
 
     function yac_interpolation_get_const_frac_mask_no_value_c() &
       bind ( C, name='yac_interpolation_get_const_frac_mask_no_value_c2f' )

@@ -118,8 +118,12 @@ void yac_interpolation_execute_put_frac(
 //                      [local_idx]
 void yac_interpolation_execute_get(
   struct yac_interpolation * interp, double ** tgt_field);
+void yac_interpolation_execute_get_async(
+  struct yac_interpolation * interp, double ** tgt_field);
 
 int yac_interpolation_execute_test(struct yac_interpolation * interp);
+
+void yac_interpolation_execute_wait(struct yac_interpolation * interp);
 
 void yac_interpolation_delete(struct yac_interpolation * interp);
 
