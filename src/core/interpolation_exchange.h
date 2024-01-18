@@ -11,6 +11,13 @@
  * This example show how to use interpolation exchanges.
  */
 
+enum YAC_INTERP_EXCH_STATUS {
+  YAC_INTERP_EXCH_IDLE     = 0,
+  YAC_INTERP_EXCH_WAIT_PUT = 1,
+  YAC_INTERP_EXCH_WAIT_GET = 2,
+  YAC_INTERP_EXCH_ACTIVE   = 3,
+};
+
 struct yac_interpolation_exchange;
 
 struct yac_interpolation_exchange * yac_interpolation_exchange_new(
@@ -33,6 +40,8 @@ void yac_interpolation_exchange_execute_put(
 void yac_interpolation_exchange_wait(
   struct yac_interpolation_exchange * exchange, char const * routine_name);
 int yac_interpolation_exchange_test(
+  struct yac_interpolation_exchange * exchange, char const * routine_name);
+enum YAC_INTERP_EXCH_STATUS yac_interpolation_exchange_status(
   struct yac_interpolation_exchange * exchange, char const * routine_name);
 void yac_interpolation_exchange_execute_get(
   struct yac_interpolation_exchange * exchange, double ** recv_data,
