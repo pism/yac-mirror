@@ -3841,7 +3841,7 @@ subroutine yac_fget_dble_ptr ( field_id,        &
 
   integer, intent (in)  :: field_id        !< [IN] field identifier
   integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
-  type(yac_dble_ptr)      :: recv_field(collection_size) !< [OUT] returned field
+  type(yac_dble_ptr)    :: recv_field(collection_size) !< [OUT] returned field
   integer, intent (out) :: info            !< [OUT] returned info
   integer, intent (out) :: ierror          !< [OUT] returned error handler
 
@@ -3863,6 +3863,64 @@ subroutine yac_fget_dble_ptr ( field_id,        &
                     ierror )
 
 end subroutine yac_fget_dble_ptr
+
+! ---------------------------------- get_async -------------------------------
+
+subroutine yac_fget_async_dble_ptr ( field_id,        &
+                                     collection_size, &
+                                     recv_field,      &
+                                     info,            &
+                                     ierror )
+
+  use mo_yac_finterface, dummy => yac_fget_async_dble_ptr
+  use iso_c_binding, only: c_ptr, c_loc
+
+  implicit none
+
+  interface
+
+     subroutine yac_cget_async_c ( field_id,        &
+                                   collection_size, &
+                                   recv_field,      &
+                                   info,            &
+                                   ierror ) bind ( c, name='yac_cget_async' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
+       integer ( kind=c_int ), value :: collection_size     !< [IN] collection size
+       type(c_ptr)                   :: recv_field(*)       !< [OUT] returned field
+       integer ( kind=c_int )        :: info                !< [OUT] returned info
+       integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
+
+     end subroutine yac_cget_async_c
+
+  end interface
+
+  integer, intent (in)  :: field_id        !< [IN] field identifier
+  integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
+  type(yac_dble_ptr)    :: recv_field(collection_size) !< [OUT] returned field
+  integer, intent (out) :: info            !< [OUT] returned info
+  integer, intent (out) :: ierror          !< [OUT] returned error handler
+
+  integer :: i
+  type(c_ptr) :: recv_field_(collection_size)
+
+  call yac_fcheck_field_dimensions( &
+    field_id, collection_size, 1, (/SIZE(recv_field(1)%p)/) )
+
+  do i = 1, collection_size
+    recv_field_(i) = c_loc(recv_field(i)%p(1))
+    YAC_FASSERT(is_contiguous(recv_field(i)%p), "ERROR(yac_fget_async_dble_ptr): recv_field is not contiguous")
+  end do
+
+  call yac_cget_async_c ( field_id,        &
+                          collection_size, &
+                          recv_field_,     &
+                          info,            &
+                          ierror )
+
+end subroutine yac_fget_async_dble_ptr
 
 ! ---------------------------------- exchange --------------------------------
 
@@ -4974,6 +5032,33 @@ subroutine yac_ftest_l ( field_id, flag )
   flag = iflag /= 0
 
 end subroutine yac_ftest_l
+
+! ----------------------------------------------------------------------
+
+subroutine yac_fwait ( field_id )
+
+  use mo_yac_finterface, dummy => yac_fwait
+
+  implicit none
+
+  interface
+
+     subroutine yac_cwait_c ( field_id ) &
+         bind ( c, name='yac_cwait' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ), value :: field_id
+
+     end subroutine yac_cwait_c
+
+  end interface
+
+  integer, intent (in)  :: field_id
+
+  call yac_cwait_c ( field_id )
+
+end subroutine yac_fwait
 
 ! ----------------------------------------------------------------------
 

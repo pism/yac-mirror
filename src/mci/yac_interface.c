@@ -1708,25 +1708,6 @@ static double ** get_recv_field_pointers(
   return recv_field_;
 }
 
-void yac_cget_ ( int const field_id,
-                 int const collection_size,
-                 double *recv_field,   // recv_field[collection_size][Points]
-                 int    *info,
-                 int    *ierr ) {
-
-  yac_ccheck_field_dimensions(field_id, collection_size, 1, NULL);
-
-  /* Needed to transfer from Fortran data structure to C */
-  double ** recv_field_ =
-    get_recv_field_pointers(field_id, collection_size, recv_field);
-
-  yac_cget ( field_id, collection_size, recv_field_, info, ierr );
-
-  free(recv_field_);
-}
-
-/* ---------------------------------------------------------------------- */
-
 static struct yac_interpolation * yac_cget_pre_processing(
   int const field_id, int collection_size, int *info, int *ierr) {
 
@@ -1779,19 +1760,81 @@ static struct yac_interpolation * yac_cget_pre_processing(
   return yac_get_coupling_field_get_op_interpolation(cpl_field);
 }
 
-void yac_cget ( int const field_id,
-                int collection_size,
-                double ** recv_field, // recv_field[collection_size][Points]
-                int    *info,
-                int    *ierr ) {
+static void yac_get ( int const field_id,
+                      int collection_size,
+                      double ** recv_field,
+                      int is_async,
+                      int    *info,
+                      int    *ierr ) {
 
   yac_ccheck_field_dimensions(field_id, collection_size, 1, NULL);
 
   struct yac_interpolation * interpolation =
     yac_cget_pre_processing(field_id, collection_size, info, ierr);
 
-  if ((*ierr == 0) && (interpolation != NULL))
-    yac_interpolation_execute_get(interpolation, recv_field);
+  if ((*ierr == 0) && (interpolation != NULL)) {
+    if (is_async)
+      yac_interpolation_execute_get_async(interpolation, recv_field);
+    else
+      yac_interpolation_execute_get(interpolation, recv_field);
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_get_ ( int const field_id,
+                int const collection_size,
+                double *recv_field,
+                int is_async,
+                int    *info,
+                int    *ierr ) {
+
+  yac_ccheck_field_dimensions(field_id, collection_size, 1, NULL);
+
+  /* Needed to transfer from Fortran data structure to C */
+  double ** recv_field_ =
+    get_recv_field_pointers(field_id, collection_size, recv_field);
+
+  yac_get(field_id, collection_size, recv_field_, is_async, info, ierr);
+
+  free(recv_field_);
+}
+
+void yac_cget_ ( int const field_id,
+                 int const collection_size,
+                 double *recv_field,   // recv_field[collection_size][Points]
+                 int    *info,
+                 int    *ierr ) {
+
+  yac_get_(field_id, collection_size, recv_field, 0, info, ierr);
+}
+
+void yac_cget_async_ ( int const field_id,
+                       int const collection_size,
+                       double *recv_field,   // recv_field[collection_size][Points]
+                       int    *info,
+                       int    *ierr ) {
+
+  yac_get_(field_id, collection_size, recv_field, 1, info, ierr);
+}
+
+void yac_cget ( int const field_id,
+                int collection_size,
+                double ** recv_field, // recv_field[collection_size][Points]
+                int    *info,
+                int    *ierr ) {
+
+  yac_get(field_id, collection_size, recv_field, 0, info, ierr);
+}
+
+void yac_cget_async ( int const field_id,
+                      int collection_size,
+                      double ** recv_field, // recv_field[collection_size][Points]
+                      int    *info,
+                      int    *ierr ) {
+
+
+  yac_get(field_id, collection_size, recv_field, 1, info, ierr);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1996,19 +2039,41 @@ void yac_ctest(int field_id, int * flag) {
   struct coupling_field * cpl_field =
     yac_unique_id_to_pointer(field_id, "field_id");
 
-  if (yac_get_coupling_field_exchange_type(cpl_field) != SOURCE) {
-    *flag = 1;
-    return;
+  *flag = 1;
+  if (yac_get_coupling_field_exchange_type(cpl_field) == SOURCE) {
+    for (
+      unsigned put_idx = 0;
+      (put_idx < yac_get_coupling_field_num_puts(cpl_field)) && *flag;
+      ++put_idx)
+      *flag &=
+        yac_interpolation_execute_test(
+          yac_get_coupling_field_put_op_interpolation(cpl_field, put_idx));
   }
 
-  *flag = 0;
-  for (
-    unsigned put_idx = 0;
-    (put_idx < yac_get_coupling_field_num_puts(cpl_field)) && !*flag;
-    ++put_idx)
+  if (*flag && yac_get_coupling_field_exchange_type(cpl_field) == TARGET)
     *flag =
       yac_interpolation_execute_test(
-        yac_get_coupling_field_put_op_interpolation(cpl_field, put_idx));
+        yac_get_coupling_field_get_op_interpolation(cpl_field));
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cwait(int field_id) {
+
+  struct coupling_field * cpl_field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+
+  if (yac_get_coupling_field_exchange_type(cpl_field) == SOURCE) {
+    for (
+      unsigned put_idx = 0;
+      (put_idx < yac_get_coupling_field_num_puts(cpl_field)); ++put_idx)
+        yac_interpolation_execute_wait(
+          yac_get_coupling_field_put_op_interpolation(cpl_field, put_idx));
+  }
+
+  if (yac_get_coupling_field_exchange_type(cpl_field) == TARGET)
+    yac_interpolation_execute_wait(
+      yac_get_coupling_field_get_op_interpolation(cpl_field));
 }
 
 /* ---------------------------------------------------------------------- */

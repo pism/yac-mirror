@@ -11,6 +11,8 @@
 ! for each module using the module name as file name
 MODULE MOD_NAME
 
+  USE mo_yac_finterface
+
   IMPLICIT NONE
 
   PUBLIC
@@ -46,10 +48,13 @@ MODULE MOD_NAME
   INTEGER :: core_mask(nbr_cells)
   INTEGER :: nbr_vertices_per_cell
 
-  REAL(wp), ALLOCATABLE :: buffer(:,:)
+  REAL(wp), TARGET, ALLOCATABLE :: buffer(:,:)
   REAL(wp), ALLOCATABLE :: buffer_lon(:)
   REAL(wp), ALLOCATABLE :: buffer_lat(:)
   INTEGER, ALLOCATABLE  :: cell_to_vertex(:,:)
+#ifdef TEST_GET_ASYNC
+  TYPE(yac_dble_ptr), ALLOCATABLE :: buffer_ptr(:)
+#endif
 
   INTEGER, ALLOCATABLE  :: cell_mask(:)
   INTEGER, ALLOCATABLE  :: field_id(:)
@@ -324,6 +329,12 @@ SUBROUTINE dummy_atmosphere ( )
 
   ALLOCATE(buffer(nbr_cells,5))
   buffer(:,:) = 0.0_wp
+#ifdef TEST_GET_ASYNC
+  ALLOCATE(buffer_ptr(5))
+  DO i = 1, 5
+   buffer_ptr(i)%p => buffer(:,i)
+  END DO
+#endif
 
   !   field_id(1) represents "TAUX"   wind stress component
   !   field_id(2) represents "TAUY"   wind stress component
@@ -427,7 +438,12 @@ SUBROUTINE dummy_atmosphere ( )
 
   ! Ice thickness, concentration, T1 and T2
 
+#ifdef TEST_GET_ASYNC
+  CALL yac_fget_async ( field_id(10), 5, buffer_ptr(1:5), info, ierror )
+  CALL yac_fwait ( field_id(10) )
+#else
   CALL yac_fget ( field_id(10), nbr_cells, 5, buffer(1:nbr_cells,1:5), info, ierror )
+#endif
 
   IF ( info > 0 ) THEN
      IF ( buffer(1,1) /= 140.1_wp ) THEN
@@ -459,6 +475,9 @@ SUBROUTINE dummy_atmosphere ( )
   CALL yac_ftest ( field_id(10), iflag )
   CALL test ( iflag == 1 )
 
+#ifdef TEST_GET_ASYNC
+  DEALLOCATE(buffer_ptr)
+#endif
   DEALLOCATE(buffer)
   DEALLOCATE(field_id)
 

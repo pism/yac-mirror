@@ -1460,8 +1460,6 @@ module mo_yac_finterface
 
      end subroutine yac_fget_dble
 
-
-
      subroutine yac_fget_dble_ptr ( field_id,         &
                                     collection_size,  &
                                     recv_field,       &
@@ -1479,6 +1477,32 @@ module mo_yac_finterface
      end subroutine yac_fget_dble_ptr
 
   end interface yac_fget
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for asynchronous receiving coupling fields
+  !!
+  !----------------------------------------------------------------------
+
+  interface yac_fget_async
+
+     subroutine yac_fget_async_dble_ptr ( field_id,         &
+                                          collection_size,  &
+                                          recv_field,       &
+                                          info,             &
+                                          ierror )
+
+       import :: yac_dble_ptr
+
+       integer, intent (in)  :: field_id        !< [IN] field identifier
+       integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
+       type(yac_dble_ptr)    :: recv_field(collection_size) !< [OUT] returned field
+       integer, intent (out) :: info            !< [OUT] returned info
+       integer, intent (out) :: ierror          !< [OUT] returned error handler
+
+     end subroutine yac_fget_async_dble_ptr
+
+  end interface yac_fget_async
 
   !----------------------------------------------------------------------
   !>
@@ -1903,6 +1927,22 @@ module mo_yac_finterface
      end subroutine yac_ftest_l
 
   end interface yac_ftest
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for testing fields for active communicaitons
+  !!
+  !----------------------------------------------------------------------
+
+  interface yac_fwait
+
+     subroutine yac_fwait ( field_id )
+
+       integer, intent (in)  :: field_id !< [IN]  field identifier
+
+     end subroutine yac_fwait
+
+  end interface yac_fwait
 
   !----------------------------------------------------------------------
   !>

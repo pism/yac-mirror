@@ -44,7 +44,8 @@ PROGRAM main
   CHARACTER(LEN=YAC_MAX_CHARLEN) :: tgt_mask_name
 
   DOUBLE PRECISION :: send_field(NUM_POINTS, NUM_POINTSETS, COLLECTION_SIZE)
-  DOUBLE PRECISION :: recv_field(NUM_POINTS, COLLECTION_SIZE)
+  DOUBLE PRECISION, TARGET :: recv_field(NUM_POINTS, COLLECTION_SIZE)
+  TYPE(yac_dble_ptr) :: recv_field_ptr(COLLECTION_SIZE)
 
   LOGICAL :: check_recv_field
 
@@ -261,6 +262,10 @@ PROGRAM main
         21,22,23,24,25,26,27,28,29/), &
       (/NUM_POINTS, NUM_POINTSETS, COLLECTION_SIZE/))
 
+  DO j = 1, COLLECTION_SIZE
+    recv_field_ptr(j)%p => recv_field(:,j)
+  END DO
+
   ! do time steps
   DO t = 1, 4
 
@@ -294,11 +299,21 @@ PROGRAM main
               ! initialise recv_field
               recv_field = -1
 
-              CALL yac_fget(                                  &
-                field_ids(target_mask_type, source_mask_type, &
-                          with_field_mask, config_from_file), &
-                NUM_POINTS, COLLECTION_SIZE,                  &
-                recv_field, info, ierror)
+              IF (IAND(t, 1) == 1) THEN
+                CALL yac_fget(                                  &
+                  field_ids(target_mask_type, source_mask_type, &
+                            with_field_mask, config_from_file), &
+                  NUM_POINTS, COLLECTION_SIZE,                  &
+                  recv_field, info, ierror)
+              ELSE
+                CALL yac_fget_async(                            &
+                  field_ids(target_mask_type, source_mask_type, &
+                            with_field_mask, config_from_file), &
+                  COLLECTION_SIZE, recv_field_ptr, info, ierror)
+                CALL yac_fwait(                                 &
+                  field_ids(target_mask_type, source_mask_type, &
+                            with_field_mask, config_from_file))
+              END IF
               CALL test(ierror == 0)
               CALL test(info == YAC_ACTION_COUPLING)
 

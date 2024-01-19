@@ -351,7 +351,8 @@ static void dummy_atmosphere () {
 
     // Ice thickness, concentration, T1 and T2
 
-    yac_cget ( field_id[9], 5, collection_data, &info, &ierror );
+    yac_cget_async ( field_id[9], 5, collection_data, &info, &ierror );
+    yac_cwait ( field_id[9] );
 
     for (int i = 0; i < nbr_cells; ++i) {
       if ( info > 0 ) {

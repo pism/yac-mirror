@@ -1170,6 +1170,45 @@ void yac_cdef_couple(
                      int    *info,
                      int    *ierror );
 
+/** Receiving of the coupling fields
+
+     @param[in]  field_id           -
+     @param[in]  collection_size    -
+     @param[in]  recv_field         - receive buffer (all data is stored in one
+                                                      contiguous part of the memory)
+                                      dimensions: recv_field[collection_size][nbr_points]
+     @param[in]  info               - returned info argument indicating the action performed
+     @param[out] ierror             - returned error
+     @remark This routine returns immediately without waiting for the receive
+             operation to be completed. The user should not access the memory
+             associated with recv_field until this is the case. This can be
+             achieved by calling \ref yac_cwait.
+*/
+     void yac_cget_async_ ( int const field_id,
+                            int const collection_size,
+                            double *recv_field,
+                            int    *info,
+                            int    *ierror );
+
+/** Receiving of the coupling fields
+
+     @param[in]  field_id           -
+     @param[in]  collection_size    -
+     @param[in]  recv_field         - receive buffer
+                                      dimensions: recv_field[collection_size][nbr_points]
+     @param[out] info               - returned info argument indicating the action performed
+     @param[out] ierror             - returned error
+     @remark This routine returns immediately without waiting for the receive
+             operation to be completed. The user should not access the memory
+             associated with recv_field until this is the case. This can be
+             achieved by calling \ref yac_cwait.
+*/
+     void yac_cget_async ( int const field_id,
+                           int const collection_size,
+                           double **recv_field,
+                           int    *info,
+                           int    *ierror );
+
 /* -------------------------------------------------------------------------------- */
 
 /** Sending of the coupling fields
@@ -1490,6 +1529,16 @@ void yac_cdef_couple(
 */
 
      void yac_ctest ( int field_id, int * flag );
+
+/* -------------------------------------------------------------------------------- */
+
+/** Waits until all previous asynchronous communication associated with
+    a field is completed (for example by a previous put)
+
+     @param[in]   field_id
+*/
+
+     void yac_cwait ( int field_id );
 
 /* -------------------------------------------------------------------------------- */
 
