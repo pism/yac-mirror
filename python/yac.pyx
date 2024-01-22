@@ -5,6 +5,7 @@
 import cython
 from enum import Enum
 import numpy as _np
+from types import coroutine
 
 from libc.stdlib cimport malloc, free
 
@@ -253,6 +254,11 @@ cdef extern from "yac_interface.h":
                    double *recv_field,
                    int    *info,
                    int    *ierror ) nogil
+  void yac_cget_async_ ( const int field_id,
+                         const int collection_size,
+                         double *recv_field,
+                         int    *info,
+                         int    *ierror );
   void yac_cput_ ( const int field_id,
                    const int collection_size,
                    const double * send_field,
@@ -264,6 +270,7 @@ cdef extern from "yac_interface.h":
                         double *send_frac_mask,
                         int    *info,
                         int    *ierr ) nogil
+  void yac_ctest ( int field_id, int * flag )
   const char* yac_cget_field_name_from_field_id ( int field_id )
   int yac_cget_role_from_field_id ( int field_id )
   const char* yac_cget_timestep_from_field_id ( int field_id )
@@ -1068,6 +1075,32 @@ class Field:
         return buf, Action(info)
 
     @cython.boundscheck(False)
+    @coroutine
+    def get_async(self, buf=None):
+        """
+        @see yac_cget_async_
+
+        @param[out] buf    receive buffer, if `None` a numpy array of correct size is allocated
+        """
+        cdef int info
+        cdef int ierror
+        if buf is None:
+            buf = _np.empty((self.collection_size, self.size), dtype=_np.double)
+        buf = _np.ascontiguousarray(buf.reshape(self.collection_size, self.size), dtype=_np.double)
+        cdef double[:,::1] buf_view = buf
+        cdef int field_id = self.field_id
+        cdef int collection_size = self.collection_size
+        yac_cget_async_(field_id, collection_size, &buf_view[0,0], &info, &ierror)
+        if ierror != 0:
+            raise RuntimeError("yac_cget_async_ returned error number " + str(ierror))
+        cdef int flag = 0
+        while flag == 0:
+            yac_ctest ( field_id, &flag )
+            if flag == 1:
+                return buf, Action(info)
+            yield
+
+    @cython.boundscheck(False)
     def put(self, buf, frac_mask = None):
         """
         @see yac_cput_
@@ -1090,6 +1123,22 @@ class Field:
         if ierror != 0:
             raise RuntimeError("yac_cput returned error number " + str(ierror))
         return Action(info)
+
+    @cython.boundscheck(False)
+    @coroutine
+    def put_async(self, buf, frac_mask = None):
+        """
+        @see yac_cput_
+        """
+        cdef int field_id = self.field_id
+        cdef int flag = 0
+        while True:
+            yac_ctest ( field_id, &flag )
+            if flag == 1:
+                break
+            yield
+
+        return self.put(buf, frac_mask)
 
     @property
     def name(self):

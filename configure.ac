@@ -677,11 +677,11 @@ AS_VAR_IF([enable_python_bindings], [yes],
   [AC_ARG_VAR([PYTHON], [Python interpreter command])dnl
    ACX_PROG_SEARCH([PYTHON], [python3 python],
      [yac_python_try=dnl
-"$acx_candidate -c 'import sys; exit(sys.version_info@<:@0:2@:>@ < (3, 6))' dnl
+"$acx_candidate -c 'import sys; exit(sys.version_info@<:@0:2@:>@ < (3, 9))' dnl
 >&AS_MESSAGE_LOG_FD"
       _AC_DO_VAR([yac_python_try])],
      [PYTHON=$acx_cv_prog_PYTHON],
-     [AC_MSG_FAILURE([unable to find Python interpreter with version >= 3.6])])
+     [AC_MSG_FAILURE([unable to find Python interpreter with version >= 3.9])])
 dnl
    AC_ARG_VAR([PYTHON_CFLAGS],
      [exact C compiler flags enabling compilation of a Python extension])
@@ -857,6 +857,7 @@ AS_VAR_IF([enable_python_bindings], [yes],
      python/tests/test_noise2nc_parallel.sh
      python/tests/test_noise2plot.sh
      python/tests/test_noise2plot_parallel.sh
+     python/tests/test_coroutines.sh
 ], [chmod a+x "$ac_file"])
    AC_CONFIG_FILES([
      python/setup.py

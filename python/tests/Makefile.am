@@ -12,7 +12,8 @@ TESTS = \
     test_noise2nc.sh \
     test_noise2nc_parallel.sh \
     test_noise2plot.sh \
-    test_noise2plot_parallel.sh
+    test_noise2plot_parallel.sh \
+    test_coroutines.sh
 
 test_nc2plot.log: test_noise2nc.log
 if TEST_MPI
@@ -26,7 +27,8 @@ endif
 endif
 
 EXTRA_DIST = \
-    test_interface.py
+    test_interface.py \
+    test_coroutines.py
 
 clean-local:
 	-rm -rf *.nc *.plots
