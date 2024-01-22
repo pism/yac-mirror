@@ -1108,6 +1108,8 @@ class Field:
 
     async def get_coro(self, buf=None):
         """
+        Coroutine. Executes a get operation.
+
         @see yac_cget_async_
 
         @param[out] buf    receive buffer, if `None` a numpy array of correct size is allocated
@@ -1142,6 +1144,8 @@ class Field:
 
     async def put_coro(self, buf, frac_mask = None):
         """
+        Coroutine. Executes a put operation.
+
         @see yac_cput_
         """
         await self.wait_coro()

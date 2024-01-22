@@ -403,17 +403,22 @@
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac.Field.put
+        <li> \ref yac.Field.put_coro
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac_cget
         <li> \ref yac_cget_
+        <li> \ref yac_cget_async
+        <li> \ref yac_cget_async_
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref mo_yac_finterface::yac_fget "yac_fget (*)"
+        <li> \ref mo_yac_finterface::yac_fget_async "yac_fget_async (*)"
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac.Field.get
+        <li> \ref yac.Field.get_coro
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
@@ -440,9 +445,15 @@
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac_ctest
+        <li> \ref yac_cwait
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref mo_yac_finterface::yac_ftest "yac_ftest"
+        <li> \ref mo_yac_finterface::yac_fwait "yac_fwait"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac.Field.test
+        <li> \ref yac.Field.wait
 </table>
 
 \subsection routine_ref_final Finalisation
@@ -2174,19 +2185,19 @@
 <table style="border: none;border-collapse: collapse;width:1500px">
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
-      For sending of data YAC provides a put operation. If
+      For sending of data YAC provides a \c put operation. If
       `mapping_on_source` is used, this call is collective for all
       source processes. The sending of data to the target processes is
       done using non-blocking MPI function calls. Thus, the routine
       returns even if the data have not been transfered to the
       receiver. The data are buffered internally and the user is free to
-      reuse the send_field buffer for a next message. However, a put will
-      always wait until the previous put for the same field has been
+      reuse the send_field buffer for a next message. However, a \c put will
+      always wait until the previous \c put for the same field has been
       completed.
 
       Depending on the coupling configuration, the data provided through
-      the put operation may received by one or more get operation. In case
-      no couple is defined for the field, the put can even routine without
+      the \c put operation may be received by one or more \c get operations. In case
+      no couple is defined for the field, the \c put can even return without
       any data being sent.
   <tr>
     <td style="vertical-align:top;width:33%">
@@ -2264,10 +2275,16 @@
       \endcode
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
-      The receiving of data is implemented as a get operation,
-      which returns after all required data has been received.
+      The receiving of data is implemented as a \c get operation.
+      YAC provides a sychronous and an asynchronous version.
+      The sychronous one will return after all required data has been
+      received. The asynchronous version will return immediately and will
+      receive the data in the background. Only after the user has made
+      sure that an asynchronous \c get operation has been completed, it
+      is save to access the buffers provided to the respective \c get call
+      (see \ref phase_data_exchange_comp_async).
 
-      If no couple is defined for the field, the get will return
+      If no couple is defined for the field, the \c get will return
       without any changes to the receiving field data array.
   <tr>
     <td style="vertical-align:top;width:33%">
@@ -2317,11 +2334,11 @@
       In that case a buffer in the correct size is allocated.
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
-      In addition to the put and get operation, YAC also provides an exchange
-      operation. This can be used in case of a bi-directional exchange. It
-      executes a put and get operation at the same time and returns after
-      both have been completed. By combining both operations, the internal
-      buffer usage is more efficient.
+      In addition to the \c put and \c get operation, YAC also provides an
+      \c exchange operation. This can be used in case of a bi-directional
+      exchange. It executes a \c put and \c get operation at the same time
+      and returns after both have been completed. By combining both
+      operations, the internal buffer usage is more efficient.
   <tr>
     <td style="vertical-align:top;width:33%">
       \code{.c}
@@ -2402,6 +2419,63 @@
                              send_info,           &    ! [OUT]
                              recv_info,           &    ! [OUT]
                              ierror )                  ! [OUT]
+      \endcode
+</table>
+
+\subsection phase_data_exchange_comp_async Completition of asynchronous data exchanges
+
+<table style="border: none;border-collapse: collapse;width:1500px">
+  <tr>
+    <td colspan="3" style="padding-top:10px;padding-bottom:10px">
+      There are two utility routines that help working with asynchronous
+      data exchanges.
+  <tr>
+    <td colspan="3" style="padding-top:10px;padding-bottom:10px">
+      The \c test operation checks whether for a provided field an
+      asynchronous data exchange operation is still active.
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      \code{.c}
+        int flag;
+
+        yac_ctest(field_id, &flag);
+        if (!flag)
+          fputs("Last async operation is still active.", stdout);
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.f90}
+        LOGICAL :: flag
+
+        ...
+
+        CALL yac_ftest ( field_id, flag )
+        IF (.NOT. flag) print *, "Last async operation is still active."
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.py}
+        TODO: Python example
+      \endcode
+  <tr>
+    <td colspan="3" style="padding-top:10px;padding-bottom:10px">
+      The second utility routine is the \c wait operation. It does not
+      return until all active asynchronous data exchanges associated
+      with the provided field have been completed. (This can easily
+      result in a deadlock. The user has to make sure, that this does
+      not occure.)
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      \code{.c}
+        yac_cwait(field_id);
+        fputs("Last async operation has been completed.", stdout);
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.f90}
+        CALL yac_fwait ( field_id )
+        print *, "Last async operation has been completed."
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.py}
+        TODO: Python example
       \endcode
 </table>
 
