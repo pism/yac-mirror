@@ -271,6 +271,7 @@ cdef extern from "yac_interface.h":
                         int    *info,
                         int    *ierr ) nogil
   void yac_ctest ( int field_id, int * flag )
+  void yac_cwait ( int field_id ) nogil
   const char* yac_cget_field_name_from_field_id ( int field_id )
   int yac_cget_role_from_field_id ( int field_id )
   const char* yac_cget_timestep_from_field_id ( int field_id )
@@ -1053,12 +1054,40 @@ class Field:
                                 collection_size, timestep.encode(), TimeUnit(timeunit).value, &field_id)
         return Field(field_id, size)
 
+    def test(self):
+        """
+        @see yac_ctest
+
+        """
+        cdef int flag
+        yac_ctest ( self.field_id, &flag )
+        return flag
+
+    def wait(self):
+        """
+        @see yac_cwait
+
+        """
+        cdef int field_id = self.field_id
+        with cython.nogil:
+            yac_cwait ( field_id )
+
+    @coroutine
+    def wait_coro(self):
+        """
+        Coroutine. Blocks until the communication is completed.
+        """
+        while self.test() == 0:
+            yield
+
     @cython.boundscheck(False)
-    def get(self, buf = None):
+    def get(self, buf=None, asyn=False):
         """
         @see yac_cget_
 
         @param[out] buf    receive buffer, if `None` a numpy array of correct size is allocated
+        @param[in] asyn    if True the call returns immidiatly and must be completed
+                           with `test` or `wait`
         """
         cdef int info
         cdef int ierror
@@ -1068,37 +1097,24 @@ class Field:
         cdef double[:,::1] buf_view = buf
         cdef int field_id = self.field_id
         cdef int collection_size = self.collection_size
-        with cython.nogil:
-            yac_cget_(field_id, collection_size, &buf_view[0,0], &info, &ierror)
+        if asyn:
+            yac_cget_async_(field_id, collection_size, &buf_view[0,0], &info, &ierror)
+        else:
+            with cython.nogil:
+                yac_cget_(field_id, collection_size, &buf_view[0,0], &info, &ierror)
         if ierror != 0:
             raise RuntimeError("yac_cget returned error number " + str(ierror))
         return buf, Action(info)
 
-    @cython.boundscheck(False)
-    @coroutine
-    def get_async(self, buf=None):
+    async def get_coro(self, buf=None):
         """
         @see yac_cget_async_
 
         @param[out] buf    receive buffer, if `None` a numpy array of correct size is allocated
         """
-        cdef int info
-        cdef int ierror
-        if buf is None:
-            buf = _np.empty((self.collection_size, self.size), dtype=_np.double)
-        buf = _np.ascontiguousarray(buf.reshape(self.collection_size, self.size), dtype=_np.double)
-        cdef double[:,::1] buf_view = buf
-        cdef int field_id = self.field_id
-        cdef int collection_size = self.collection_size
-        yac_cget_async_(field_id, collection_size, &buf_view[0,0], &info, &ierror)
-        if ierror != 0:
-            raise RuntimeError("yac_cget_async_ returned error number " + str(ierror))
-        cdef int flag = 0
-        while flag == 0:
-            yac_ctest ( field_id, &flag )
-            if flag == 1:
-                return buf, Action(info)
-            yield
+        buf, info = self.get(buf, asyn=True)
+        await self.wait_coro()
+        return buf, info
 
     @cython.boundscheck(False)
     def put(self, buf, frac_mask = None):
@@ -1124,20 +1140,11 @@ class Field:
             raise RuntimeError("yac_cput returned error number " + str(ierror))
         return Action(info)
 
-    @cython.boundscheck(False)
-    @coroutine
-    def put_async(self, buf, frac_mask = None):
+    async def put_coro(self, buf, frac_mask = None):
         """
         @see yac_cput_
         """
-        cdef int field_id = self.field_id
-        cdef int flag = 0
-        while True:
-            yac_ctest ( field_id, &flag )
-            if flag == 1:
-                break
-            yield
-
+        await self.wait_coro()
         return self.put(buf, frac_mask)
 
     @property

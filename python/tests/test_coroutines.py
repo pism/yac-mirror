@@ -44,7 +44,7 @@ yac_instance.enddef()
 
 async def recv_loop(field, delay=False):
     while True:
-        buf, info = await field.get_async()
+        buf, info = await field.get_coro()
         print(f"recv (field_id={field.field_id}):", buf, info)
         if delay:
             await asyncio.sleep(.01)
@@ -54,7 +54,7 @@ async def recv_loop(field, delay=False):
 
 async def send_loop(field):
     while True:
-        info = await field.put_async(np.random.rand(4))
+        info = await field.put_coro(np.random.rand(4))
         print(f"send (field_id={field.field_id}):", info)
         if info == yac.Action.PUT_FOR_RESTART:
             break
