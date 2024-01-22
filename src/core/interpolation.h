@@ -121,7 +121,8 @@ void yac_interpolation_execute_get(
 void yac_interpolation_execute_get_async(
   struct yac_interpolation * interp, double ** tgt_field);
 
-int yac_interpolation_execute_test(struct yac_interpolation * interp);
+int yac_interpolation_execute_put_test(struct yac_interpolation * interp);
+int yac_interpolation_execute_get_test(struct yac_interpolation * interp);
 
 void yac_interpolation_execute_wait(struct yac_interpolation * interp);
 

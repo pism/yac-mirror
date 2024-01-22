@@ -2046,13 +2046,13 @@ void yac_ctest(int field_id, int * flag) {
       (put_idx < yac_get_coupling_field_num_puts(cpl_field)) && *flag;
       ++put_idx)
       *flag &=
-        yac_interpolation_execute_test(
+        yac_interpolation_execute_put_test(
           yac_get_coupling_field_put_op_interpolation(cpl_field, put_idx));
   }
 
   if (*flag && yac_get_coupling_field_exchange_type(cpl_field) == TARGET)
     *flag =
-      yac_interpolation_execute_test(
+      yac_interpolation_execute_get_test(
         yac_get_coupling_field_get_op_interpolation(cpl_field));
 }
 

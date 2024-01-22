@@ -183,7 +183,7 @@ void yac_interpolation_exchange_wait(
   }
 }
 
-int yac_interpolation_exchange_test(
+int yac_interpolation_exchange_put_test(
   struct yac_interpolation_exchange * exchange, char const * routine_name) {
 
   YAC_ASSERT_F(
@@ -196,8 +196,34 @@ int yac_interpolation_exchange_test(
   switch (exchange->state) {
     default:
     case (EXCHANGE_IDLE):
+    case (EXCHANGE_WAIT_GET):
       return 1;
     case (EXCHANGE_WAIT_PUT):
+      return 0;
+    case (EXCHANGE_ACTIVE): {
+      int flag;
+      xt_request_test(&(exchange->request), &flag);
+      if (flag) exchange->state = EXCHANGE_IDLE;
+      return flag;
+    }
+  }
+}
+
+int yac_interpolation_exchange_get_test(
+  struct yac_interpolation_exchange * exchange, char const * routine_name) {
+
+  YAC_ASSERT_F(
+    (exchange->state == EXCHANGE_IDLE) ||
+    (exchange->state == EXCHANGE_WAIT_PUT) ||
+    (exchange->state == EXCHANGE_WAIT_GET) ||
+    (exchange->state == EXCHANGE_ACTIVE),
+    "ERROR(%s): invalid exchange state", routine_name);
+
+  switch (exchange->state) {
+    default:
+    case (EXCHANGE_IDLE):
+    case (EXCHANGE_WAIT_PUT):
+      return 1;
     case (EXCHANGE_WAIT_GET):
       return 0;
     case (EXCHANGE_ACTIVE): {
@@ -263,7 +289,7 @@ void yac_interpolation_exchange_execute_put(
           (exchange->state == EXCHANGE_ACTIVE),
           "ERROR(%s): the \"%s\"-exchange is invalid state, "
           "internal error?", routine_name, exchange->name);
-        yac_interpolation_exchange_test(exchange, routine_name);
+        yac_interpolation_exchange_get_test(exchange, routine_name);
         break;
       }
       // only source
@@ -395,7 +421,7 @@ static void yac_interpolation_exchange_execute_get_(
 
           if (is_async) {
 
-            yac_interpolation_exchange_test(exchange, routine_name);
+            yac_interpolation_exchange_get_test(exchange, routine_name);
 
           } else {
 

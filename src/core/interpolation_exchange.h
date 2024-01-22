@@ -39,7 +39,9 @@ void yac_interpolation_exchange_execute_put(
   char const * routine_name);
 void yac_interpolation_exchange_wait(
   struct yac_interpolation_exchange * exchange, char const * routine_name);
-int yac_interpolation_exchange_test(
+int yac_interpolation_exchange_put_test(
+  struct yac_interpolation_exchange * exchange, char const * routine_name);
+int yac_interpolation_exchange_get_test(
   struct yac_interpolation_exchange * exchange, char const * routine_name);
 enum YAC_INTERP_EXCH_STATUS yac_interpolation_exchange_status(
   struct yac_interpolation_exchange * exchange, char const * routine_name);

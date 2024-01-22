@@ -301,13 +301,25 @@ void yac_interpolation_execute_get_async(
       interp->scale_factor, interp->scale_summand);
 }
 
-int yac_interpolation_execute_test(struct yac_interpolation * interp) {
+int yac_interpolation_execute_put_test(struct yac_interpolation * interp) {
 
   int test = 0;
 
   for (int i = 0; (i < interp->interp_count) && !test; ++i)
     test |=
-      interp->interps[i]->vtable->execute_test(
+      interp->interps[i]->vtable->execute_put_test(
+        interp->interps[i]);
+
+  return test;
+}
+
+int yac_interpolation_execute_get_test(struct yac_interpolation * interp) {
+
+  int test = 0;
+
+  for (int i = 0; (i < interp->interp_count) && !test; ++i)
+    test |=
+      interp->interps[i]->vtable->execute_get_test(
         interp->interps[i]);
 
   return test;
