@@ -115,6 +115,10 @@ static struct yac_interpolation_exchange * yac_interpolation_exchange_new_(
     (redist != NULL) && (xt_redist_get_num_send_msg(redist) > 0);
   exchange->is_target =
     (redist != NULL) && (xt_redist_get_num_recv_msg(redist) > 0);
+  exchange->temp_send_buffer =
+    xmalloc(exchange->count * sizeof(*(exchange->temp_send_buffer)));
+  exchange->temp_recv_buffer =
+    xmalloc(exchange->count * sizeof(*(exchange->temp_recv_buffer)));
   exchange->dummy_buffer =
     xcalloc(exchange->count, sizeof(*(exchange->dummy_buffer)));
 
@@ -317,7 +321,9 @@ void yac_interpolation_exchange_execute_put(
 
             // we have to wait for the receive array before we can start the
             // actual exchange, therefore we just buffer the send array
-            exchange->temp_send_buffer = (void const **)send_data;
+            for (size_t i = 0; i < exchange->count; ++i)
+              exchange->temp_send_buffer[i] =
+                (void const *)(send_data[i]);
             exchange->state = EXCHANGE_WAIT_PUT;
           }
         }
@@ -446,7 +452,8 @@ static void yac_interpolation_exchange_execute_get_(
 
             // we have to wait for the send array before we can start the
             // actual exchange, therefore we just buffer the recv array
-            exchange->temp_recv_buffer = (void **)recv_data;
+            for (size_t i = 0; i < exchange->count; ++i)
+              exchange->temp_recv_buffer[i] = (void **)(recv_data[i]);
             exchange->state = EXCHANGE_WAIT_GET;
 
             break;
@@ -515,6 +522,8 @@ void yac_interpolation_exchange_delete(
     xt_request_wait(&(exchange->request));
     xt_redist_delete(exchange->redist);
   }
+  free(exchange->temp_send_buffer);
+  free(exchange->temp_recv_buffer);
   free(exchange->dummy_buffer);
   free(exchange);
 }
