@@ -2332,6 +2332,8 @@
       \endcode
       Preallocating the buffer is optional. Also `None` (default argument) can be passed.
       In that case a buffer in the correct size is allocated.
+      See also \ref python_async for an example how to use the
+      python coroutines interface.
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
       In addition to the \c put and \c get operation, YAC also provides an
@@ -2453,7 +2455,8 @@
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
-        TODO: Python example
+        if field.test() == 0:
+          print("Last async operation is still active")
       \endcode
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
@@ -2475,8 +2478,11 @@
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
-        TODO: Python example
+        field.wait()
+        print("Last async operation has been completed.")
       \endcode
+      See also \ref python_async for an example how to use the
+      python coroutines interface.
 </table>
 
 \subsection phase_data_exchange_advance_with_exchange Advancing internal clock without data exchange operation
