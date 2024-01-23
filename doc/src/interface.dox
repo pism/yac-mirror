@@ -2479,6 +2479,50 @@
       \endcode
 </table>
 
+\subsection phase_data_exchange_advance_with_exchange Advancing internal clock without data exchange operation
+
+<table style="border: none;border-collapse: collapse;width:1500px">
+  <tr>
+    <td colspan="3" style="padding-top:10px;padding-bottom:10px">
+      YAC has for each field an internal event timer. With each \c put,
+      \c get, or \c exchange operation call it is advanced according to
+      the field time step provided in the
+      \ref phase_def_field "field definition".
+
+      However, sometime it may be desirable to advance the internal clock
+      without calling a data exchange operation, if it is save to do so.
+
+      For each field it is possible to check the action that will occure
+      in the next call of a data exchange operation.
+
+      If appropriate, the \c update operation can be executed instead of
+      a data exchange operation.
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      \code{.c}
+        int action;
+
+        yac_cget_action(field_id, action);
+        if (action == YAC_ACTION_NONE) {
+          yac_cupdate(field_id);
+        } else {
+          // do data exchange
+          ...
+        }
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.f90}
+        INTEGER :: action
+
+        CALL yac_fget_action(field_id, action)
+        IF (action == YAC_ACTION_NONE) THEN
+          CALL yac_fupdate(field_id)
+        ELSE
+          ! do data exchange
+          ...
+        END IF
+      \endcode
+
 \section phase_final The Finalisation Phase
 
 <table style="border: none;border-collapse: collapse;width:1500px">
