@@ -172,15 +172,6 @@ void yac_instance_def_couple(
   char const * const * src_mask_names, char const * tgt_mask_name);
 
 /**
- * Gets a component defined in a yac instance
- * @param[in] instance          yac instance
- * @param[in] component_index   component index
- * @return component
- */
-struct component * yac_instance_get_component(
-  struct yac_instance * instance, size_t component_index);
-
-/**
  * synchronizes the grid and field definitions
  @param[in] instance yac instance
 */

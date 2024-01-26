@@ -1296,18 +1296,6 @@ int yac_instance_components_are_defined(
   return instance->phase > INSTANCE_DEFINITION_COMP;
 }
 
-struct component * yac_instance_get_component(
-  struct yac_instance * instance, size_t component_index) {
-  CHECK_MIN_PHASE(yac_instance_get_component, INSTANCE_DEFINITION_COMP);
-  YAC_ASSERT(
-    yac_component_config_get_num_components(instance->comp_config) >
-     component_index,
-    "ERROR(yac_instance_get_component): invalid component_index")
-
-  return
-    yac_component_config_get_components(instance->comp_config)[component_index];
-}
-
 struct coupling_field * yac_instance_add_field(
   struct yac_instance * instance, char const * field_name,
   char const * comp_name, struct yac_basic_grid * grid,
