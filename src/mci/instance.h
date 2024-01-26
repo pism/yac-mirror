@@ -116,7 +116,7 @@ int yac_instance_components_are_defined(
  * Adds a coupling field to a yac instance
  * @param[in] instance          yac instance
  * @param[in] field_name        name of the coupling field
- * @param[in] component_index   component index
+ * @param[in] comp_name         component name
  * @param[in] grid              grid
  * @param[in] interp_fields     interpolation fields
  * @param[in] num_interp_fields number of entries in interp_fields
@@ -127,7 +127,7 @@ int yac_instance_components_are_defined(
  */
 struct coupling_field * yac_instance_add_field(
   struct yac_instance * instance, char const * field_name,
-  size_t component_index, struct yac_basic_grid * grid,
+  char const * comp_name, struct yac_basic_grid * grid,
   struct yac_interp_field * interp_fields, size_t num_interp_fields,
   int collection_size, char const * timestep);
 

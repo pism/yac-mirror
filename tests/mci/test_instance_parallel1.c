@@ -114,8 +114,8 @@ int main(int argc, char** argv) {
       interp_fields[0].masks_idx = SIZE_MAX;
 
       yac_instance_add_field(
-        instance, "field_1", 0, grid, interp_fields, 1,
-        collection_size, timestep_iso8601);
+        instance, "field_1", component_names[rank >> 1], grid,
+        interp_fields, 1, collection_size, timestep_iso8601);
 
       char * yaml_filename =
         strcat(
@@ -182,11 +182,11 @@ int main(int argc, char** argv) {
 
       char * field_name[3] = {"field_1", "field_2", "field_3"};
       yac_instance_add_field(
-        instance, field_name[rank], 0, grid, interp_fields, 1,
-        collection_size, timestep_iso8601);
+        instance, field_name[rank], component_names[0], grid,
+        interp_fields, 1, collection_size, timestep_iso8601);
       yac_instance_add_field(
-        instance, field_name[(rank + 2) % 3], 0, grid, interp_fields, 1,
-        collection_size, timestep_iso8601);
+        instance, field_name[(rank + 2) % 3], component_names[rank], grid,
+        interp_fields, 1, collection_size, timestep_iso8601);
 
       char * yaml_filename =
         strcat(
@@ -245,17 +245,17 @@ int main(int argc, char** argv) {
       char * field_name[6] = {"field_1", "field_2", "field_3",
                               "field_4", "field_5", "field_6"};
       yac_instance_add_field(
-        instance, field_name[rank], 0, grid, interp_fields, 1,
-        collection_size, timestep_iso8601);
+        instance, field_name[rank], component_names[rank], grid,
+        interp_fields, 1, collection_size, timestep_iso8601);
       yac_instance_add_field(
-        instance, field_name[(rank + 2) % 3], 0, grid, interp_fields, 1,
-        collection_size, timestep_iso8601);
+        instance, field_name[(rank + 2) % 3], component_names[rank], grid,
+        interp_fields, 1, collection_size, timestep_iso8601);
       yac_instance_add_field(
-        instance, field_name[rank + 3], 0, grid, interp_fields, 1,
-        collection_size, timestep_iso8601);
+        instance, field_name[rank + 3], component_names[rank], grid,
+        interp_fields, 1, collection_size, timestep_iso8601);
       yac_instance_add_field(
-        instance, field_name[((rank + 2) % 3) + 3], 0, grid, interp_fields, 1,
-        collection_size, timestep_iso8601);
+        instance, field_name[((rank + 2) % 3) + 3], component_names[rank], grid,
+        interp_fields, 1, collection_size, timestep_iso8601);
 
       char * yaml_filename =
         strcat(
@@ -313,8 +313,8 @@ int main(int argc, char** argv) {
       interp_fields[0].masks_idx = SIZE_MAX;
 
       yac_instance_add_field(
-        instance, "field_1", 0, grid, interp_fields, 1,
-        collection_size, timestep_iso8601);
+        instance, "field_1", component_names[rank], grid,
+        interp_fields, 1, collection_size, timestep_iso8601);
 
       char * yaml_filename =
         strcat(
@@ -364,8 +364,8 @@ int main(int argc, char** argv) {
       interp_fields[0].masks_idx = SIZE_MAX;
 
       yac_instance_add_field(
-        instance, "field_1", 0, grid, interp_fields, 1,
-        collection_size, timestep_iso8601);
+        instance, "field_1", component_names[rank], grid,
+        interp_fields, 1, collection_size, timestep_iso8601);
 
       char * yaml_filename =
         strcat(
@@ -426,8 +426,8 @@ int main(int argc, char** argv) {
       if (rank == 0) unlink(weight_file_name);
 
       yac_instance_add_field(
-        instance, "field_1", 0, grid, interp_fields, 1,
-        collection_size, timestep_iso8601);
+        instance, "field_1", component_names[rank >> 1], grid,
+        interp_fields, 1, collection_size, timestep_iso8601);
 
       char * yaml_filename =
         strcat(
@@ -514,8 +514,8 @@ int main(int argc, char** argv) {
           unlink(weight_file_name[i]);
 
         yac_instance_add_field(
-          instance, field_name[i], 0, grid, interp_fields, 1,
-          collection_size, timestep_iso8601);
+          instance, field_name[i], component_names[rank >> 1], grid,
+          interp_fields, 1, collection_size, timestep_iso8601);
       }
 
       yac_instance_setup(instance);
@@ -579,8 +579,8 @@ int main(int argc, char** argv) {
 
       for (unsigned i = 0; i < 3; ++i)
         yac_instance_add_field(
-          instance, field_name[i], 0, grid, interp_fields, 1,
-          collection_size, timestep_iso8601);
+          instance, field_name[i], component_names[0], grid,
+          interp_fields, 1, collection_size, timestep_iso8601);
 
       char * yaml_filename =
         strcat(
@@ -701,24 +701,24 @@ int main(int argc, char** argv) {
 
       for (size_t i = 0; i < 9; ++i)
         yac_instance_add_field(
-          instance, field_name[i], 0, grid, &(interp_fields[0]), 1,
-          collection_size, timestep_iso8601);
+          instance, field_name[i], component_names[comp_idx], grid,
+          &(interp_fields[0]), 1, collection_size, timestep_iso8601);
       for (size_t i = 9; i < 15; ++i)
         yac_instance_add_field(
-          instance, field_name[i], 0, grid, &(interp_fields[1]), 1,
-          collection_size, timestep_iso8601);
+          instance, field_name[i], component_names[comp_idx], grid,
+          &(interp_fields[1]), 1, collection_size, timestep_iso8601);
 
       // two source fields and one target field
       if (comp_idx == 0) {
         for (size_t i = 15; i < field_count; ++i)
           yac_instance_add_field(
-            instance, field_name[i], 0, grid, &(interp_fields[0]), 2,
-            collection_size, timestep_iso8601);
+            instance, field_name[i], component_names[comp_idx], grid,
+            &(interp_fields[0]), 2, collection_size, timestep_iso8601);
       } else {
         for (size_t i = 15; i < field_count; ++i)
           yac_instance_add_field(
-            instance, field_name[i], 0, grid, &(interp_fields[0]), 1,
-            collection_size, timestep_iso8601);
+            instance, field_name[i], component_names[comp_idx], grid,
+            &(interp_fields[0]), 1, collection_size, timestep_iso8601);
       }
 
       char * yaml_filename =
@@ -784,8 +784,8 @@ int main(int argc, char** argv) {
           interp_fields[0].masks_idx = SIZE_MAX;
 
           yac_instance_add_field(
-            instance, "field", 0, grid, interp_fields, 1,
-            collection_size, timestep_iso8601);
+            instance, "field", component_names[rank >> 1], grid,
+            interp_fields, 1, collection_size, timestep_iso8601);
         }
 
       char * yaml_filename =

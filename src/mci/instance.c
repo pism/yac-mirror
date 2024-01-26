@@ -1310,18 +1310,14 @@ struct component * yac_instance_get_component(
 
 struct coupling_field * yac_instance_add_field(
   struct yac_instance * instance, char const * field_name,
-  size_t component_index, struct yac_basic_grid * grid,
+  char const * comp_name, struct yac_basic_grid * grid,
     struct yac_interp_field * interp_fields, size_t num_interp_fields,
     int collection_size, char const * timestep) {
-  CHECK_MIN_PHASE(yac_instance_get_component, INSTANCE_DEFINITION_COMP);
-  CHECK_MAX_PHASE(yac_instance_get_component, INSTANCE_DEFINITION_SYNC);
-
-  struct component * component =
-    yac_instance_get_component(instance, component_index);
+  CHECK_MIN_PHASE(yac_instance_add_field, INSTANCE_DEFINITION_COMP);
+  CHECK_MAX_PHASE(yac_instance_add_field, INSTANCE_DEFINITION_SYNC);
 
   struct yac_couple_config * couple_config = instance->couple_config;
   char const * grid_name = yac_basic_grid_get_name(grid);
-  char const * component_name = yac_component_get_name(component);
   if(!yac_couple_config_contains_grid_name(couple_config, grid_name))
     yac_couple_config_add_grid(couple_config, grid_name);
 
@@ -1336,11 +1332,11 @@ struct coupling_field * yac_instance_add_field(
     (collection_size > 0) && (collection_size < INT_MAX),
     "ERROR(yac_instance_add_field): \"%d\" is not a valid collection size "
     "(component \"%s\" grid \"%s\" field \"%s\")",
-    collection_size, component_name, grid_name, field_name)
+    collection_size, comp_name, grid_name, field_name)
 
   // add field to coupling configuration
   yac_couple_config_component_add_field(
-    couple_config, component_name, grid_name, field_name,
+    couple_config, comp_name, grid_name, field_name,
     timestep, collection_size);
 
   // check whether the field is already defined
@@ -1349,7 +1345,7 @@ struct coupling_field * yac_instance_add_field(
     YAC_ASSERT_F(
       strcmp(yac_get_coupling_field_name(cpl_field), field_name) ||
       (strcmp(
-        yac_get_coupling_field_comp_name(cpl_field), component_name)) ||
+        yac_get_coupling_field_comp_name(cpl_field), comp_name)) ||
       (yac_coupling_field_get_basic_grid(cpl_field) != grid),
       "ERROR(yac_instance_add_field): "
       "field with the name \"%s\" has already been defined",
@@ -1358,7 +1354,7 @@ struct coupling_field * yac_instance_add_field(
 
   struct coupling_field * cpl_field =
     yac_coupling_field_new(
-      field_name, component_name, grid, interp_fields, num_interp_fields,
+      field_name, comp_name, grid, interp_fields, num_interp_fields,
         collection_size, timestep);
 
   instance->cpl_fields =

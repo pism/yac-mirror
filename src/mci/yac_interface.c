@@ -1052,7 +1052,7 @@ void yac_cdef_field_mask ( char const * name,
   *field_id =
     yac_pointer_to_unique_id(
       yac_instance_add_field(
-        comp_info->instance, name, comp_info->component_index,
+        comp_info->instance, name, comp_info->name,
         grid, interp_fields, num_pointsets, collection_size,
         yac_time_to_ISO(timestep, (enum yac_time_unit_type)time_unit)));
 

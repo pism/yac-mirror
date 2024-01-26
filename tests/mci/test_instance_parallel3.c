@@ -152,7 +152,7 @@ int main (void) {
     for (unsigned j = 0; j < 2; ++j)
       for (unsigned k = 0; k < 2; ++k)
         yac_instance_add_field(
-          instance, field_name[i][j][k], (size_t)i,
+          instance, field_name[i][j][k], local_component_names[i],
           grid[i], &interp_fields[i], 1, 1, timestep);
 
   yac_instance_setup(instance);

@@ -378,7 +378,7 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
         int grid_idx = transient_config.grid_idx;
         int point_idx = transient_config.point_idx;
         yac_instance_add_field(
-          instance, field_name, 0, grid[direction][grid_idx],
+          instance, field_name, component_names[comp_idx], grid[direction][grid_idx],
           &interp_fields[direction][grid_idx][point_idx], 1,
           collection_size, timestep[direction]);
       }
