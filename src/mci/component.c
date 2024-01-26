@@ -28,6 +28,7 @@ struct component {
 struct component_groups {
   char const * name;
   MPI_Group group;
+  int is_local;
 };
 
 struct yac_component_config {
@@ -101,6 +102,8 @@ struct yac_component_config * yac_component_config_new(
     // if the local process has the current component
     if (comp) {
 
+      comp_groups[i].is_local = 1;
+
       // generate communicator for all process that defined the current
       // component
       MPI_Comm comp_comm;
@@ -116,6 +119,8 @@ struct yac_component_config * yac_component_config_new(
       comp->comm = comp_comm;
 
     } else {
+
+      comp_groups[i].is_local = 0;
 
       MPI_Comm dummy_comm;
       yac_mpi_call(MPI_Comm_split(comm, 1, 0, &dummy_comm), comm);
@@ -264,11 +269,12 @@ static void yac_component_delete(struct component * comp) {
 int yac_component_config_contains_component(
   struct yac_component_config * comp_config, char const * comp_name) {
 
-  struct component ** comps = comp_config->components;
+  struct component_groups * global_comps = comp_config->comp_groups;
+  size_t num_global_comps = comp_config->num_comp_groups;
 
-  for (size_t i = 0; i < comp_config->num_components; ++i)
-    if (!strcmp(comp_name, comps[i]->name))
-      return 1;
+  for (size_t i = 0; i < num_global_comps; ++i)
+    if (!strcmp(comp_name, global_comps[i].name))
+      return global_comps[i].is_local;
   return 0;
 }
 
