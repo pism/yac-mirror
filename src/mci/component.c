@@ -136,13 +136,6 @@ struct yac_component_config * yac_component_config_new(
   return comp_config;
 }
 
-const char * yac_component_get_name(struct component * comp) {
-
-  YAC_ASSERT(comp != NULL, "ERROR: invalid component pointer")
-
-  return comp->name;
-}
-
 static inline int compare_int(const void * a, const void * b) {
 
   int const * a_ = a, * b_ = b;

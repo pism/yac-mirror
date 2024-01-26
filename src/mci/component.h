@@ -41,7 +41,5 @@ MPI_Comm yac_component_config_get_comps_comm(
   struct yac_component_config * comp_config,
   const char ** names, size_t num_names);
 
-const char * yac_component_get_name(struct component * component);
-
 #endif
 
