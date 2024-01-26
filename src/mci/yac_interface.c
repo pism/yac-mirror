@@ -1541,8 +1541,7 @@ void yac_ccheck_field_dimensions ( int field_id,
     (int)yac_get_coupling_field_collection_size(cpl_field),
     "ERROR(yac_ccheck_field_dimensions): mismatching collection sizes "
     "for component %s grid %s field %s (%d != %d)",
-    yac_component_get_name(
-      yac_get_coupling_field_component(cpl_field)),
+    yac_get_coupling_field_comp_name(cpl_field),
     yac_basic_grid_get_name(
       yac_coupling_field_get_basic_grid(cpl_field)),
     yac_get_coupling_field_name(cpl_field),
@@ -1555,8 +1554,7 @@ void yac_ccheck_field_dimensions ( int field_id,
       yac_coupling_field_get_num_interp_fields(cpl_field),
     "ERROR(yac_ccheck_field_dimensions): mismatching number of interp fields "
     "for component %s grid %s field %s (%d != %zu)",
-    yac_component_get_name(
-      yac_get_coupling_field_component(cpl_field)),
+    yac_get_coupling_field_comp_name(cpl_field),
     yac_basic_grid_get_name(
       yac_coupling_field_get_basic_grid(cpl_field)),
     yac_get_coupling_field_name(cpl_field),
@@ -1574,8 +1572,7 @@ void yac_ccheck_field_dimensions ( int field_id,
               cpl_field, (size_t)interp_field_idx)),
           "ERROR(yac_ccheck_field_dimensions): mismatching interp field size "
           "for component %s grid %s field %s interp_field_idx %d (%d != %zu)",
-          yac_component_get_name(
-            yac_get_coupling_field_component(cpl_field)),
+          yac_get_coupling_field_comp_name(cpl_field),
           yac_basic_grid_get_name(
             yac_coupling_field_get_basic_grid(cpl_field)),
           yac_get_coupling_field_name(cpl_field),
@@ -1651,7 +1648,7 @@ static void inline yac_cupdate_(
     "ERROR(yac_cupdate): current action of %s field \"%s\" of "
     "componente \"%s\" is not YAC_ACTION_NONE",
     ((is_source)?"source":"target"), yac_get_coupling_field_name(cpl_field),
-    yac_component_get_name(yac_get_coupling_field_component(cpl_field)))
+    yac_get_coupling_field_comp_name(cpl_field))
   yac_event_update(event);
 }
 
@@ -2964,8 +2961,7 @@ const char* yac_cget_component_name_from_field_id ( int field_id ) {
   struct coupling_field * field =
     yac_unique_id_to_pointer(field_id, "field_id");
   YAC_ASSERT(field != NULL, "ERROR: field ID not defined!");
-  struct component * component = yac_get_coupling_field_component(field);
-  return yac_component_get_name(component);
+  return yac_get_coupling_field_comp_name(field);
 }
 
 const char* yac_cget_grid_name_from_field_id ( int field_id ) {

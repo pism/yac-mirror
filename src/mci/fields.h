@@ -65,14 +65,6 @@ const char* yac_get_coupling_field_timestep(
 const char * yac_get_coupling_field_name(struct coupling_field * field);
 
 /**
- * gets the component of the coupling field
- * @param[in] field
- * @return component
- */
-struct component * yac_get_coupling_field_component(
-  struct coupling_field * field);
-
-/**
  * gets the component name of the coupling field
  * @param[in] field
  * @return component name

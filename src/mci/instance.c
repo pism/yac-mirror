@@ -1348,7 +1348,8 @@ struct coupling_field * yac_instance_add_field(
     struct coupling_field * cpl_field = instance->cpl_fields[i];
     YAC_ASSERT_F(
       strcmp(yac_get_coupling_field_name(cpl_field), field_name) ||
-      (yac_get_coupling_field_component(cpl_field) != component) ||
+      (strcmp(
+        yac_get_coupling_field_comp_name(cpl_field), component_name)) ||
       (yac_coupling_field_get_basic_grid(cpl_field) != grid),
       "ERROR(yac_instance_add_field): "
       "field with the name \"%s\" has already been defined",

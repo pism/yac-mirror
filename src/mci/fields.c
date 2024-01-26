@@ -123,11 +123,6 @@ char const * yac_get_coupling_field_comp_name(struct coupling_field * field) {
     (field->component != NULL)?yac_component_get_name(field->component):NULL;
 }
 
-struct component * yac_get_coupling_field_component(struct coupling_field * field) {
-
-  return field->component;
-}
-
 enum yac_field_exchange_type
 yac_get_coupling_field_exchange_type(struct coupling_field * field) {
 
