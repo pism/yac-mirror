@@ -303,9 +303,10 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
 
   int comp_rank;
   MPI_Comm component_comm =
-    yac_component_get_communicator(
-      yac_instance_get_component(instance, 0));
+    yac_instance_get_comps_comm(
+      instance, &(component_names[comp_idx]), 1);
   MPI_Comm_rank(component_comm, &comp_rank);
+  MPI_Comm_free(&component_comm);
 
   size_t num_vertices[2] = {2,2};
   int cyclic[2] = {0,0};

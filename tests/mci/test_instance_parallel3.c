@@ -69,7 +69,6 @@ int main (void) {
 
   char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
   char const * local_component_names[2];
-  MPI_Comm component_comms[2];
   int comp_ranks[2];
   int comp_idx[3][2] = {{0,1},{0,2},{1,2}};
 
@@ -79,10 +78,11 @@ int main (void) {
   yac_instance_def_components(instance, local_component_names, 2);
 
   for (unsigned i = 0; i < 2; ++i) {
-    component_comms[i] =
-      yac_component_get_communicator(
-        yac_instance_get_component(instance, (size_t)i));
-    MPI_Comm_rank(component_comms[i], comp_ranks + i);
+    MPI_Comm component_comm =
+      yac_instance_get_comps_comm(
+        instance, &(local_component_names[i]), 1);
+    MPI_Comm_rank(component_comm, comp_ranks + i);
+    MPI_Comm_free(&component_comm);
   }
 
   struct yac_basic_grid * grid[2];

@@ -126,18 +126,9 @@ int main (void) {
   struct component ** components =
     yac_component_config_get_components(comp_config);
 
-  for (size_t i = 0; i < num_local_comps; ++i) {
-
+  for (size_t i = 0; i < num_local_comps; ++i)
     if (strcmp(local_comp_names[i],  yac_component_get_name(components[i])))
       PUT_ERR("error in yac_component_get_name");
-
-    int compare_result;
-    MPI_Comm_compare(
-      ref_comp_comm[local_comp_names[i][5]-'a'],
-      yac_component_get_communicator(components[i]), &compare_result);
-    if (compare_result != MPI_CONGRUENT)
-      PUT_ERR("error in yac_component_get_communicator");
-  }
 
   // encode into a single int which components are defined locally
   int comp_flags = 0;

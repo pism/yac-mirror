@@ -143,13 +143,6 @@ const char * yac_component_get_name(struct component * comp) {
   return comp->name;
 }
 
-MPI_Comm yac_component_get_communicator(struct component * comp) {
-
-  YAC_ASSERT(comp != NULL, "ERROR: invalid component pointer")
-
-   return comp->comm;
-}
-
 static inline int compare_int(const void * a, const void * b) {
 
   int const * a_ = a, * b_ = b;
