@@ -23,6 +23,16 @@ struct yac_component_config * yac_component_config_new(
   size_t num_names, MPI_Comm comm);
 void yac_component_config_delete(struct yac_component_config * comp_config);
 
+/**
+ * Checks whether a component is locally available
+ * @param[in] comp_config component configuration
+ * @param[in] comp_name   component name
+ * @return "1" if comp_name was provided to \ref yac_component_config_new\n
+ *         "0" otherwise
+ */
+int yac_component_config_contains_component(
+  struct yac_component_config * comp_config, char const * comp_name);
+
 struct component ** yac_component_config_get_components(
   struct yac_component_config * comp_config);
 size_t yac_component_config_get_num_components(

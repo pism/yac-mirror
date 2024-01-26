@@ -287,6 +287,17 @@ size_t yac_component_config_get_num_components(
   return comp_config->num_components;
 }
 
+int yac_component_config_contains_component(
+  struct yac_component_config * comp_config, char const * comp_name) {
+
+  struct component ** comps = comp_config->components;
+
+  for (size_t i = 0; i < comp_config->num_components; ++i)
+    if (!strcmp(comp_name, comps[i]->name))
+      return 1;
+  return 0;
+}
+
 void yac_component_config_delete(struct yac_component_config * comp_config) {
 
   if (comp_config == NULL) return;

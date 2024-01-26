@@ -110,6 +110,16 @@ int main (void) {
   // testing
   //----------------------------------------------------------------------------
 
+  for (int i = 0; i < 3; ++i) {
+    int is_local = 0;
+    for (int j = 0; j < num_comp_ranks[i]; ++j)
+      if (comp_ranks[i][j] == rank)
+        is_local = 1;
+    if (yac_component_config_contains_component(
+          comp_config, all_comp_names[i]) != is_local)
+      PUT_ERR("error in yac_component_config_contains_component");
+  }
+
   if (yac_component_config_get_num_components(comp_config) != num_local_comps)
     PUT_ERR("error in yac_component_config_get_num_components");
 
