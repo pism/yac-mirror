@@ -33,8 +33,6 @@ void yac_component_config_delete(struct yac_component_config * comp_config);
 int yac_component_config_contains_component(
   struct yac_component_config * comp_config, char const * comp_name);
 
-struct component ** yac_component_config_get_components(
-  struct yac_component_config * comp_config);
 size_t yac_component_config_get_num_components(
   struct yac_component_config * comp_config);
 

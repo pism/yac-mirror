@@ -123,9 +123,6 @@ int main (void) {
   if (yac_component_config_get_num_components(comp_config) != num_local_comps)
     PUT_ERR("error in yac_component_config_get_num_components");
 
-  struct component ** components =
-    yac_component_config_get_components(comp_config);
-
   // encode into a single int which components are defined locally
   int comp_flags = 0;
   for (size_t i = 0; i < num_local_comps; ++i)
