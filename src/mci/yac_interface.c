@@ -640,10 +640,9 @@ void yac_cget_comp_comm ( int comp_id, MPI_Comm *comp_comm ) {
   struct user_input_data_component * comp_info =
     get_user_input_data_component(comp_id, "yac_cget_comp_comm");
 
-  MPI_Comm_dup(
-    yac_component_get_communicator(
-      yac_instance_get_component(
-        comp_info->instance, comp_info->component_index)), comp_comm);
+  *comp_comm =
+    yac_instance_get_comps_comm(
+      comp_info->instance, (char const **)&(comp_info->name), 1);
 }
 
 /* internal routine to serve the Fortran interface */
