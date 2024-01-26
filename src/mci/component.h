@@ -15,7 +15,6 @@
 */
 
 struct yac_component_config;
-struct yac_couple_config;
 
 struct yac_component_config * yac_component_config_new(
   struct yac_couple_config * couple_config, char const ** names,

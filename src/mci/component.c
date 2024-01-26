@@ -16,16 +16,8 @@
 #include "component.h"
 #include "yac_interface.h"
 
-// general component struct
-struct component {
+struct component_data {
 
-  // general component data
-
-  char * name;
-  MPI_Comm comm;
-};
-
-struct component_groups {
   char const * name;
   MPI_Group group;
   int is_local;
@@ -34,109 +26,93 @@ struct component_groups {
 struct yac_component_config {
 
   MPI_Comm comm;
-
-  struct component ** components;
-  size_t num_components;
-
-  struct component_groups * comp_groups;
-  size_t num_comp_groups;
+  size_t num_comps;
+  struct component_data comps[];
 };
 
-static int compare_component_groups(void const * a, void const * b) {
-  return strcmp(((struct component_groups const *)a)->name,
-                ((struct component_groups const *)b)->name);
+static int compare_component_data(void const * a, void const * b) {
+  return strcmp(((struct component_data const *)a)->name,
+                ((struct component_data const *)b)->name);
 }
 
 struct yac_component_config * yac_component_config_new(
   struct yac_couple_config * couple_config, char const ** names,
-  size_t num_names, MPI_Comm comm) {
+  size_t num_names, MPI_Comm comm_) {
 
+  // get number of globally defined components
   size_t num_global_components =
     yac_couple_config_get_num_components(couple_config);
 
-  struct yac_component_config * comp_config = xmalloc(1 * sizeof(*comp_config));
+  // make a copy of the provided communicator to avoid interference
+  // with other communication
+  MPI_Comm comm;
+  yac_mpi_call(MPI_Comm_dup(comm_, &comm), comm_);
 
-  yac_mpi_call(MPI_Comm_dup(comm, &(comp_config->comm)), comm);
-  comm = comp_config->comm;
+  // allocate and initialise basic component configuration
+  struct yac_component_config * comp_config =
+    xmalloc(
+      1 * sizeof(*comp_config) +
+      num_global_components * sizeof(struct component_data));
+  comp_config->comm = comm;
+  comp_config->num_comps = num_global_components;
+  for (size_t i = 0; i < num_global_components; ++i)
+    comp_config->comps[i].name =
+      strdup(yac_couple_config_get_component_name(couple_config, i));
 
-  // initialise components
-  comp_config->components =
-    xmalloc(num_names * sizeof(*(comp_config->components)));
-  comp_config->num_components = num_names;
-  for (size_t i = 0; i < num_names; ++i) {
-    comp_config->components[i] =
-      xmalloc(1 * sizeof(*(comp_config->components[i])));
-    comp_config->components[i]->name = strdup(names[i]);
-    comp_config->components[i]->comm = MPI_COMM_NULL;
-  }
+  // sort global components by name --> ensure identical processing
+  // order on all processes
+  qsort(
+    comp_config->comps, num_global_components,
+    sizeof(*(comp_config->comps)), compare_component_data);
 
+  // get the MPI group of the provided communicator
   MPI_Group world_group;
   yac_mpi_call(MPI_Comm_group(comm, &world_group), comm);
 
-  struct component_groups * comp_groups =
-    ((comp_config->comp_groups =
-        xmalloc(num_global_components * sizeof(*(comp_config->comp_groups)))));
-  comp_config->num_comp_groups = num_global_components;
+  // allocate temporary data
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+  int * rank_mask = xmalloc(2 * (size_t)comm_size * sizeof(*rank_mask));
+  int * ranks = rank_mask + (size_t)comm_size;
 
-  // get the names of all components in couple_config
-  for (size_t i = 0; i < num_global_components; ++i)
-    comp_groups[i].name =
-      strdup(yac_couple_config_get_component_name(couple_config, i));
-
-  // sort comp_groups by name --> ensure identical processing order of
-  // comp_groups on all processes
-  qsort(comp_groups, num_global_components, sizeof(*comp_groups),
-        compare_component_groups);
-
-  // for all sorted component groups
+  // for all sorted global component
   for (size_t i = 0; i < num_global_components; ++i) {
 
-    char const * comp_name = comp_groups[i].name;
+    struct component_data * comp = &(comp_config->comps[i]);
+    char const * comp_name = comp->name;
 
     // search for current component in list of locally defined components
-    struct component * comp = NULL;
-    for (size_t j = 0; (j < num_names) && !comp; ++j)
-      if (!strcmp(comp_name, names[j]))
-        comp = comp_config->components[j];
+    int is_local = 0;
+    for (size_t j = 0; (j < num_names) && !is_local; ++j)
+      is_local = !strcmp(comp_name, names[j]);
 
-    // if the local process has the current component
-    if (comp) {
+    // determine which ranks are part of the current component
+    yac_mpi_call(
+      MPI_Allgather(
+        &is_local, 1, MPI_INT, rank_mask, 1, MPI_INT, comm), comm);
 
-      comp_groups[i].is_local = 1;
-
-      // generate communicator for all process that defined the current
-      // component
-      MPI_Comm comp_comm;
-      yac_mpi_call(MPI_Comm_split(comm, 0, 0, &comp_comm), comm);
-
-      // create group for all processes in the comp communicator
-      yac_mpi_call(
-        MPI_Comm_group(comp_comm, &(comp_groups[i].group)), comp_comm);
-      int comp_group_size;
-      yac_mpi_call(
-        MPI_Group_size(comp_groups[i].group, &comp_group_size), comp_comm);
-
-      comp->comm = comp_comm;
-
-    } else {
-
-      comp_groups[i].is_local = 0;
-
-      MPI_Comm dummy_comm;
-      yac_mpi_call(MPI_Comm_split(comm, 1, 0, &dummy_comm), comm);
-
-      // create group for all processes in the component communicator
-      MPI_Group non_comp_group;
-      yac_mpi_call(MPI_Comm_group(dummy_comm, &non_comp_group), dummy_comm);
-      yac_mpi_call(
-        MPI_Group_difference(
-          world_group, non_comp_group, &(comp_groups[i].group)), comm);
-      yac_mpi_call(MPI_Group_free(&non_comp_group), dummy_comm);
-      yac_mpi_call(MPI_Comm_free(&dummy_comm), comm);
+    // generate list of all ranks included in the current component
+    int rank_count = 0;
+    for (int rank = 0; rank < comm_size; ++rank) {
+      if (rank_mask[rank]) {
+        ranks[rank_count] = rank;
+        ++rank_count;
+      }
     }
+
+    // generate group containing all ranks from the current component
+    MPI_Group comp_group;
+    yac_mpi_call(
+      MPI_Group_incl(
+        world_group, rank_count, ranks, &comp_group), comm);
+
+    comp->group = comp_group;
+    comp->is_local = is_local;
   }
 
+  // cleanup
   yac_mpi_call(MPI_Group_free(&world_group), comm);
+  free(rank_mask);
 
   return comp_config;
 }
@@ -165,8 +141,8 @@ MPI_Comm yac_component_config_get_comps_comm(
   for (size_t i = 0, comp_idx; i < num_names; ++i) {
     comp_idx = SIZE_MAX;
     for (size_t j = 0;
-         (j < comp_config->num_comp_groups) && (comp_idx == SIZE_MAX); ++j)
-      if (!strcmp(comp_config->comp_groups[j].name, names[i])) comp_idx = j;
+         (j < comp_config->num_comps) && (comp_idx == SIZE_MAX); ++j)
+      if (!strcmp(comp_config->comps[j].name, names[i])) comp_idx = j;
     YAC_ASSERT_F(
       comp_idx != SIZE_MAX,
       "ERROR(yac_component_config_get_comps_comm): "
@@ -181,7 +157,7 @@ MPI_Comm yac_component_config_get_comps_comm(
   MPI_Group comps_group = MPI_GROUP_EMPTY;
   for (size_t i = 0; i < num_names; ++i) {
     int comp_idx = comp_idxs[i];
-    MPI_Group comp_group = comp_config->comp_groups[comp_idx].group;
+    MPI_Group comp_group = comp_config->comps[comp_idx].group;
     MPI_Group union_group;
     yac_mpi_call(
       MPI_Group_union(comps_group, comp_group, &union_group),
@@ -257,20 +233,11 @@ MPI_Comm yac_component_config_get_comps_comm(
   return comps_comm;
 }
 
-static void yac_component_delete(struct component * comp) {
-
-  YAC_ASSERT(comp != NULL, "ERROR: invalid component pointer")
-
-  free(comp->name);
-  yac_mpi_call(MPI_Comm_free(&(comp->comm)), MPI_COMM_WORLD);
-  free(comp);
-}
-
 int yac_component_config_contains_component(
   struct yac_component_config * comp_config, char const * comp_name) {
 
-  struct component_groups * global_comps = comp_config->comp_groups;
-  size_t num_global_comps = comp_config->num_comp_groups;
+  struct component_data * global_comps = comp_config->comps;
+  size_t num_global_comps = comp_config->num_comps;
 
   for (size_t i = 0; i < num_global_comps; ++i)
     if (!strcmp(comp_name, global_comps[i].name))
@@ -282,16 +249,11 @@ void yac_component_config_delete(struct yac_component_config * comp_config) {
 
   if (comp_config == NULL) return;
 
-  for (size_t i = 0; i < comp_config->num_components; ++i)
-    yac_component_delete(comp_config->components[i]);
-  free(comp_config->components);
-
-  for (size_t i = 0; i < comp_config->num_comp_groups; ++i) {
-    free((void*)comp_config->comp_groups[i].name);
+  for (size_t i = 0; i < comp_config->num_comps; ++i) {
+    free((void*)comp_config->comps[i].name);
     yac_mpi_call(
-      MPI_Group_free(&(comp_config->comp_groups[i].group)), comp_config->comm);
+      MPI_Group_free(&(comp_config->comps[i].group)), comp_config->comm);
   }
-  free(comp_config->comp_groups);
 
   yac_mpi_call(MPI_Comm_free(&(comp_config->comm)), MPI_COMM_WORLD);
   free(comp_config);
