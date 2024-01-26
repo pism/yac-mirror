@@ -7,7 +7,6 @@
 #include "event.h"
 #include "utils_mci.h"
 #include "utils_common.h"
-#include "component.h"
 #include "fields.h"
 
 struct coupling_field {
@@ -16,7 +15,7 @@ struct coupling_field {
 
   char * name;
 
-  struct component * component;
+  char * component_name;
 
   struct yac_basic_grid * grid;
 
@@ -52,7 +51,7 @@ struct coupling_field {
 };
 
 struct coupling_field *
-yac_coupling_field_new(char const * field_name, struct component * component,
+yac_coupling_field_new(char const * field_name, char const * component_name,
   struct yac_basic_grid * grid, struct yac_interp_field * interp_fields,
   unsigned num_interp_fields, size_t collection_size, const char* timestep) {
 
@@ -60,7 +59,7 @@ yac_coupling_field_new(char const * field_name, struct component * component,
 
   cpl_field->name              = xmalloc((strlen(field_name) + 1));
   strcpy(cpl_field->name, field_name);
-  cpl_field->component         = component;
+  cpl_field->component_name    = component_name?strdup(component_name):NULL;
   cpl_field->grid              = grid;
   cpl_field->interp_fields     = NULL;
   cpl_field->num_interp_fields = (size_t)num_interp_fields;
@@ -119,8 +118,7 @@ struct yac_basic_grid * yac_coupling_field_get_basic_grid(
 
 char const * yac_get_coupling_field_comp_name(struct coupling_field * field) {
 
-  return
-    (field->component != NULL)?yac_component_get_name(field->component):NULL;
+  return field->component_name;
 }
 
 enum yac_field_exchange_type
@@ -583,6 +581,7 @@ void yac_coupling_field_delete(struct coupling_field * cpl_field) {
   }
 
   free(cpl_field->name);
+  free(cpl_field->component_name);
   free(cpl_field->interp_fields);
   free(cpl_field->timestep);
   free(cpl_field);

@@ -1358,7 +1358,7 @@ struct coupling_field * yac_instance_add_field(
 
   struct coupling_field * cpl_field =
     yac_coupling_field_new(
-      field_name, component, grid, interp_fields, num_interp_fields,
+      field_name, component_name, grid, interp_fields, num_interp_fields,
         collection_size, timestep);
 
   instance->cpl_fields =

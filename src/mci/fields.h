@@ -27,7 +27,7 @@ struct yac_interpolation;
  * Constructs a coupling field
  *
  * @param[in] field_name        name of the coupling field
- * @param[in] component         component
+ * @param[in] component_name    component name
  * @param[in] grid              grid
  * @param[in] interp_fields     interpolation fields
  * @param[in] num_interp_fields number of entries in interp_fields
@@ -35,7 +35,7 @@ struct yac_interpolation;
   * @param[in] timestep
  */
 struct coupling_field *
-yac_coupling_field_new(char const * field_name, struct component * component,
+yac_coupling_field_new(char const * field_name, char const * component_name,
   struct yac_basic_grid * grid, struct yac_interp_field * interp_fields,
   unsigned num_interp_fields, size_t collection_size, const char* timestep);
 
