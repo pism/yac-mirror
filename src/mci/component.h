@@ -37,6 +37,15 @@ struct component ** yac_component_config_get_components(
   struct yac_component_config * comp_config);
 size_t yac_component_config_get_num_components(
   struct yac_component_config * comp_config);
+
+/**
+ * creates a communicator that contains the processes of all
+ * listed components
+ * @param[in] comp_config component configuration
+ * @param[in] names       list of component names
+ * @param[in] num_names   number of component names
+ * @return components communicator
+ */
 MPI_Comm yac_component_config_get_comps_comm(
   struct yac_component_config * comp_config,
   const char ** names, size_t num_names);
