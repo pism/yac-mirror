@@ -261,12 +261,6 @@ static void yac_component_delete(struct component * comp) {
   free(comp);
 }
 
-size_t yac_component_config_get_num_components(
-  struct yac_component_config * comp_config) {
-
-  return comp_config->num_components;
-}
-
 int yac_component_config_contains_component(
   struct yac_component_config * comp_config, char const * comp_name) {
 

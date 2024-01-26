@@ -15,7 +15,6 @@
 */
 
 struct yac_component_config;
-struct component;
 struct yac_couple_config;
 
 struct yac_component_config * yac_component_config_new(
@@ -32,9 +31,6 @@ void yac_component_config_delete(struct yac_component_config * comp_config);
  */
 int yac_component_config_contains_component(
   struct yac_component_config * comp_config, char const * comp_name);
-
-size_t yac_component_config_get_num_components(
-  struct yac_component_config * comp_config);
 
 /**
  * creates a communicator that contains the processes of all
