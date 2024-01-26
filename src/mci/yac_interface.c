@@ -81,7 +81,6 @@ int const YAC_SPMAP_DIST = YAC_INTERP_SPMAP_DIST;
 
 struct user_input_data_component {
   struct yac_instance * instance;
-  size_t component_index;
   char * name;
 };
 
@@ -622,12 +621,6 @@ static struct user_input_data_component * get_user_input_data_component(
     "ERROR(%s): instance of component \"%s\" is already finalized",
     routine, comp_info->name);
 
-  YAC_ASSERT_F(
-    comp_info->component_index != SIZE_MAX,
-    "ERROR(%s): component definition has not yet been completed "
-    "(component name: \"%s\")",
-    routine, comp_info->name);
-
   return comp_info;
 }
 
@@ -727,7 +720,6 @@ void yac_cpredef_comp_instance(
 
   components[num_components] = xmalloc(1 * sizeof(**components));
   components[num_components]->instance = instance;
-  components[num_components]->component_index = SIZE_MAX; // not determined yet
   components[num_components]->name = strdup(name);
   *comp_id = yac_pointer_to_unique_id(components[num_components]);
   num_components++;
@@ -754,7 +746,6 @@ void yac_cdef_comps_instance(
   for(int i = 0; i<num_components; ++i){
     if(components[i]->instance == instance){
       all_comp_names[comp_counter] = components[i]->name;
-      components[i]->component_index = comp_counter;
       comp_counter++;
     }
   }
