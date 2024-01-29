@@ -12,9 +12,13 @@ libtest_a_SOURCES = \
     test_macros.inc \
     tests.c \
     tests.h \
-    utest.F90 \
+    utest.F90
+
+if HAVE_NETCDF
+libtest_a_SOURCES += \
     weight_file_common.c \
     weight_file_common.h
+endif
 
 AM_CPPFLAGS = -I$(top_srcdir)/src/core
 AM_CFLAGS = \

@@ -4,7 +4,10 @@
 
 #include <stdio.h>
 #include <string.h>
+
+#ifdef YAC_NETCDF_ENABLED
 #include <netcdf.h>
+#endif
 
 #include "read_woa_data.h"
 #include "utils_common.h"
@@ -14,21 +17,50 @@
 
 int yac_open_woa_output(char const * input_file) {
 
+#ifndef YAC_NETCDF_ENABLED
+
+   UNUSED(input_file);
+   die(
+     "ERROR(yac_open_woa_output): "
+     "YAC is built without the NetCDF support");
+#else
+
   int ncid;
   yac_nc_open(input_file, NC_NOWRITE, &ncid);
   return ncid;
+#endif
 }
 
 /* ------------------------------------------------ */
 
 void yac_close_woa_output(int ncid) {
+
+#ifndef YAC_NETCDF_ENABLED
+
+   UNUSED(ncid);
+   die(
+     "ERROR(yac_close_woa_output): "
+     "YAC is built without the NetCDF support");
+#else
+
   HANDLE_ERROR(nc_close(ncid));
+#endif
 }
 
 /* ------------------------------------------------ */
 
 void yac_read_woa_dimensions ( int fileId, char const * fieldName,
                                struct yac_fieldMetadata * fieldInfo ) {
+
+#ifndef YAC_NETCDF_ENABLED
+
+   UNUSED(fileId);
+   UNUSED(fieldName);
+   UNUSED(fieldInfo);
+   die(
+     "ERROR(yac_read_woa_dimensions): "
+     "YAC is built without the NetCDF support");
+#else
 
   // set defaults
   fieldInfo->nbrLevels    = 1;
@@ -99,6 +131,7 @@ void yac_read_woa_dimensions ( int fileId, char const * fieldName,
     *count = dim_len;
     *idx = i;
   }
+#endif
 }
 
 /* ------------------------------------------------ */
@@ -120,6 +153,18 @@ void yac_free_woa_memory(double * data) {
 void yac_read_woa_timestep_level(
   int fileId, double * cell_data, struct yac_fieldMetadata fieldInfo,
   int timeStep, int level) {
+
+#ifndef YAC_NETCDF_ENABLED
+
+   UNUSED(fileId);
+   UNUSED(cell_data);
+   UNUSED(fieldInfo);
+   UNUSED(timeStep);
+   UNUSED(level);
+   die(
+     "ERROR(yac_read_woa_timestep_level): "
+     "YAC is built without the NetCDF support");
+#else
 
   size_t start[4] = {0,0,0,0};
   size_t count[4] = {1,1,1,1};
@@ -157,4 +202,5 @@ void yac_read_woa_timestep_level(
   /* ... get data from netcdf file */
   HANDLE_ERROR(
     nc_get_vara_double(fileId, fieldInfo.varId, start, count, cell_data));
+#endif
 }

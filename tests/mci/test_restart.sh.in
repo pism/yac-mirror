@@ -7,6 +7,7 @@
 set -e
 
 @TEST_MPI_FALSE@exit 77
+@HAVE_NETCDF_FALSE@exit 77
 
 GRID_DIR=@top_builddir@/grids/
 

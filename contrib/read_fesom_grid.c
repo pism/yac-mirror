@@ -5,7 +5,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+#ifdef YAC_NETCDF_ENABLED
 #include <netcdf.h>
+#endif
 
 #include "basic_grid.h"
 #include "geometry.h"
@@ -34,6 +36,22 @@ void yac_read_fesom_grid_information(const char * filename, int * nbr_vertices,
                                      int ** cell_to_vertex, double ** x_vertices,
                                      double ** y_vertices, double ** x_cells,
                                      double ** y_cells) {
+
+#ifndef YAC_NETCDF_ENABLED
+
+   UNUSED(filename);
+   UNUSED(nbr_vertices);
+   UNUSED(nbr_cells);
+   UNUSED(num_vertices_per_cell);
+   UNUSED(cell_to_vertex);
+   UNUSED(x_vertices);
+   UNUSED(y_vertices);
+   UNUSED(x_cells);
+   UNUSED(y_cells);
+   die(
+     "ERROR(yac_read_fesom_grid_information): "
+     "YAC is built without the NetCDF support");
+#else
 
    int ncid;
 
@@ -109,6 +127,7 @@ void yac_read_fesom_grid_information(const char * filename, int * nbr_vertices,
       get_fesom_cell_center (ncid, x_cells, y_cells, &temp_nbr_cells);
    }
    HANDLE_ERROR(nc_close(ncid));
+#endif
 }
 
 struct yac_basic_grid_data yac_read_fesom_basic_grid_data(
@@ -155,6 +174,7 @@ struct yac_basic_grid * yac_read_fesom_basic_grid(
 
 /* ---------------------------------------------------------------- */
 
+#ifdef YAC_NETCDF_ENABLED
 static void get_fesom_vertices ( int ncid,
                                  double **vertex_lon,
                                  double **vertex_lat,
@@ -289,6 +309,7 @@ static void get_fesom_cell_center ( int ncid,
     (*cell_lat)[i] *= YAC_RAD;
   }
 }
+#endif
 
 /* ---------------------------------------------------------------- */
 

@@ -368,10 +368,10 @@ run_test_gcc_O3:
     - >
       ./configure
       --disable-mpi-checks
+      --disable-netcdf
       --disable-python-bindings
       --enable-lib-core-only
       --enable-maintainer-mode="${enable_maintainer_mode}"
-      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
     - ulimit -c 0
     - >
@@ -379,6 +379,7 @@ run_test_gcc_O3:
       --disable-silent-rules
       --enable-examples
       --enable-maintainer-mode
+      --enable-netcdf
       --enable-option-checking=fatal
       --enable-python-bindings
       --enable-tools

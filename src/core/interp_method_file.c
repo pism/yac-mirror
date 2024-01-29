@@ -84,6 +84,23 @@ static void read_weight_file(
   struct link_data ** links, size_t * num_links,
   struct fixed_data ** fixed, size_t * num_fixed) {
 
+#ifndef YAC_NETCDF_ENABLED
+
+  UNUSED(weight_file_name);
+  UNUSED(comm);
+  UNUSED(src_grid_name);
+  UNUSED(tgt_grid_name);
+  UNUSED(src_locations);
+  UNUSED(tgt_location);
+  UNUSED(num_src_fields);
+  UNUSED(links);
+  UNUSED(num_links);
+  UNUSED(fixed);
+  UNUSED(num_fixed);
+
+  die("ERROR(read_weight_file): YAC is built without the NetCDF support");
+#else
+
   *links = NULL;
   *num_links = 0;
   *fixed = NULL;
@@ -439,6 +456,7 @@ static void read_weight_file(
     free(global_tgt_indices);
     free(num_tgt_indices_per_fixed_value);
   }
+#endif
 }
 
 static inline int

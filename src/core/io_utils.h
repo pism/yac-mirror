@@ -9,7 +9,9 @@
 #include "config.h"
 #endif
 
+#ifdef YAC_NETCDF_ENABLED
 #include <netcdf.h>
+#endif
 
 #include <mpi.h>
 

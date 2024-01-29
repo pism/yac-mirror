@@ -4,4 +4,6 @@
 #
 # SPDX-License-Identifier: CC0-1.0
 
+@HAVE_NETCDF_FALSE@exit 77
+
 ./test_read_fesom.x

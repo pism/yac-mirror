@@ -109,6 +109,11 @@ AC_ARG_ENABLE([tools],
   [enable_tools=auto])
 
 AS_VAR_IF([enable_tools], [auto],
+dnl We do not have tools that can be built without NetCDF, therefore, we should
+dnl postpone the decision until we check for the library. However, we keep
+dnl things simple because we do not install the tools (i.e. do not make any
+dnl promises) and we might actually have some tools that will not require NetCDF
+dnl in the future.
   [AS_VAR_IF([enable_lib_core_only], [no], [enable_tools=yes])],
 dnl Options --enable-lib-core-only and --enable-tools are incompatible. If
 dnl both of them equal to 'yes', it is the user's choice and we can stop with
@@ -414,20 +419,39 @@ Alternatively, you can disable this test with the configure argument
 
 dnl Checks for NetCDF library.
 
+AC_ARG_ENABLE([netcdf],
+  [AS_HELP_STRING([--enable-netcdf],
+     [enable NetCDF support @<:@default=auto@:>@])], [],
+  [enable_netcdf=auto])
+
 ACX_LANG_PACKAGE_INIT([NetCDF], [-I], [-L])
 
-yac_save_CFLAGS=$CFLAGS
-NETCDF_CFLAGS=${NETCDF_CFLAGS-$acx_c_NetCDF_inc_search_args}
-CFLAGS="$NETCDF_CFLAGS $CFLAGS"
-AC_CHECK_HEADER([netcdf.h],
-  [ACX_LANG_LIB_SEARCH([NETCDF_CLIBS], [nc_open],
-     [ASX_PREPEND_LDFLAGS([$acx_c_NetCDF_lib_search_args], [-lnetcdf])],
-     [NETCDF_CLIBS=$acx_cv_c_lib_func_nc_open
-      AS_IF([test -n "$NETCDF_CLIBS"],
-        [YAC_PKGCONF_CLIBS="$NETCDF_CLIBS $YAC_PKGCONF_CLIBS"])],
-     [AC_MSG_FAILURE([cannot link to NetCDF library])])],
-     [AC_MSG_FAILURE([netcdf.h not found])], [//])
-CFLAGS=$yac_save_CFLAGS
+AS_IF([test x"$enable_netcdf" != xno],
+  [yac_save_CFLAGS=$CFLAGS
+   NETCDF_CFLAGS=${NETCDF_CFLAGS-$acx_c_NetCDF_inc_search_args}
+   CFLAGS="$NETCDF_CFLAGS $CFLAGS"
+   AC_CHECK_HEADER([netcdf.h],
+     [ACX_LANG_LIB_SEARCH([NETCDF_CLIBS], [nc_open],
+        [ASX_PREPEND_LDFLAGS([$acx_c_NetCDF_lib_search_args], [-lnetcdf])],
+        [NETCDF_CLIBS=$acx_cv_c_lib_func_nc_open
+         AS_IF([test -n "$NETCDF_CLIBS"],
+           [YAC_PKGCONF_CLIBS="$NETCDF_CLIBS $YAC_PKGCONF_CLIBS"])
+         AC_DEFINE([YAC_NETCDF_ENABLED], [], [Enable NetCDF support])
+         AC_MSG_NOTICE([NetCDF support is enabled])
+         enable_netcdf=yes],
+        [AS_VAR_IF([enable_netcdf], [auto],
+           [AC_MSG_WARN([cannot link to NetCDF library, dnl
+NetCDF support is disabled])
+            enable_netcdf=no],
+           [AC_MSG_FAILURE([cannot link to NetCDF library])])])],
+     [AS_VAR_IF([enable_netcdf], [auto],
+        [AC_MSG_WARN([netcdf.h not found, NetCDF support is disabled])
+         enable_netcdf=no],
+        [AC_MSG_FAILURE([netcdf.h not found])])], [//])
+   CFLAGS=$yac_save_CFLAGS])
+
+AS_VAR_IF([enable_netcdf], [no], [NETCDF_CLIBS=;NETCDF_CFLAGS=])
+AM_CONDITIONAL([HAVE_NETCDF], [test x"$enable_netcdf" = xyes])
 
 dnl Checks for fyaml.
 

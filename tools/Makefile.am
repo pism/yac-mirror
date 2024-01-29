@@ -2,7 +2,12 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-noinst_PROGRAMS = weights2vtk.x
+noinst_PROGRAMS =
+
+if HAVE_NETCDF
+noinst_PROGRAMS += \
+    weights2vtk.x
+endif
 
 AM_CPPFLAGS = \
     -I$(top_srcdir)/contrib \

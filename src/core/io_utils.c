@@ -343,22 +343,48 @@ void yac_get_io_ranks(
 
 void yac_nc_open(const char * path, int omode, int * ncidp) {
 
+#ifndef YAC_NETCDF_ENABLED
+
+  UNUSED(path);
+  UNUSED(omode);
+  UNUSED(ncidp);
+  die("ERROR(yac_nc_open): YAC is built without the NetCDF support");
+#else
+
   YAC_ASSERT_F(
     yac_file_exists(path),
     "ERROR(yac_nc_open): file \"%s\" does not exist", path);
   HANDLE_ERROR(nc_open(path, omode, ncidp));
+#endif
 }
 
 void yac_nc_create(const char * path, int cmode, int * ncidp) {
+
+#ifndef YAC_NETCDF_ENABLED
+
+  UNUSED(path);
+  UNUSED(cmode);
+  UNUSED(ncidp);
+  die("ERROR(yac_nc_create): YAC is built without the NetCDF support");
+#else
 
   int status = nc_create(path, cmode, ncidp);
   YAC_ASSERT_F(
     status == NC_NOERR,
     "ERROR(yac_nc_create): failed to create file \"%s\" "
     "(NetCDF error message: \"%s\")", path, nc_strerror(status));
+#endif
 }
 
 void yac_nc_inq_varid(int ncid, char const * name, int * varidp) {
+
+#ifndef YAC_NETCDF_ENABLED
+
+  UNUSED(ncid);
+  UNUSED(name);
+  UNUSED(varidp);
+  die("ERROR(yac_nc_inq_varid): YAC is built without the NetCDF support");
+#else
 
   int status = nc_inq_varid(ncid, name, varidp);
 
@@ -370,4 +396,5 @@ void yac_nc_inq_varid(int ncid, char const * name, int * varidp) {
       0, "ERROR(yac_nc_inq_varid): variable \"%s\" could not be found in file \"%s\"",
       name, path);
   }
+#endif
 }

@@ -51,23 +51,22 @@ test_SCRIPTS_ = \
 
 # Build programs associated with test scripts:
 check_PROGRAMS += \
-    test_abort_c.x \
     test_abort.x \
+    test_abort_c.x \
     test_def_comps.x \
     test_def_datetime.x \
     test_def_grid.x \
     test_def_mask.x \
     test_def_points.x \
-    test_init_final.x \
     test_init_comm_final.x \
+    test_init_final.x \
     test_version.x
 
 if TEST_MPI
+
 check_PROGRAMS += \
     test_component_config.x \
     test_couple_config.x \
-    test_dummy_coupling2_c.x \
-    test_dummy_coupling3_c.x \
     test_dummy_coupling4_c.x \
     test_dummy_coupling5_c.x \
     test_dummy_coupling5_dble.x \
@@ -80,15 +79,21 @@ check_PROGRAMS += \
     test_dummy_coupling_c.x \
     test_dummy_coupling_dble.x \
     test_dummy_coupling_real.x \
-    test_dynamic_config_c.x \
-    test_instance_parallel1.x \
     test_instance_parallel2.x \
     test_instance_parallel3.x \
     test_instance_parallel4.x \
     test_mpi_handshake_c.x \
-    test_restart2.x \
+    test_restart2.x
+
+if HAVE_NETCDF
+check_PROGRAMS += \
+    test_dummy_coupling2_c.x \
+    test_dummy_coupling3_c.x \
+    test_dynamic_config_c.x \
+    test_instance_parallel1.x \
     test_restart_c.x \
     test_restart_dble.x
+endif
 
 if TEST_PTHREAD
 check_PROGRAMS += \
@@ -96,17 +101,23 @@ check_PROGRAMS += \
 endif
 
 if TEST_YAXT_FC
+
 check_PROGRAMS += \
-    test_dummy_coupling3_dble.x \
-    test_dummy_coupling3_real.x \
     test_dummy_coupling6_dble.x \
     test_dummy_coupling6_real.x \
     test_dummy_coupling7_dble.x \
     test_dummy_coupling7_real.x \
-    test_dynamic_config.x \
     test_mpi_handshake.x \
     test_query_routines.x \
     test_query_routines_c.x
+
+if HAVE_NETCDF
+check_PROGRAMS += \
+    test_dummy_coupling3_dble.x \
+    test_dummy_coupling3_real.x \
+    test_dynamic_config.x
+endif
+
 endif
 
 endif

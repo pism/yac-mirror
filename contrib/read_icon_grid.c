@@ -8,7 +8,9 @@
 #include <assert.h>
 #include <math.h>
 
+#ifdef YAC_NETCDF_ENABLED
 #include <netcdf.h>
+#endif
 
 #include "basic_grid.h"
 #include "utils_common.h"
@@ -179,7 +181,22 @@ void yac_read_icon_grid_information(const char * filename, int * nbr_vertices,
                                     double ** y_vertices, double ** x_cells,
                                     double ** y_cells, int ** cell_mask) {
 
+#ifndef YAC_NETCDF_ENABLED
 
+   UNUSED(filename);
+   UNUSED(nbr_vertices);
+   UNUSED(nbr_cells);
+   UNUSED(num_vertices_per_cell);
+   UNUSED(cell_to_vertex);
+   UNUSED(x_vertices);
+   UNUSED(y_vertices);
+   UNUSED(x_cells);
+   UNUSED(y_cells);
+   UNUSED(cell_mask);
+   die(
+     "ERROR(yac_read_icon_grid_information): "
+     "YAC is built without the NetCDF support");
+#else
 
    /* Open file */
    int ncid;
@@ -221,6 +238,7 @@ void yac_read_icon_grid_information(const char * filename, int * nbr_vertices,
    }
 
    free(vertex_of_cell);
+#endif
 }
 
 // taken from scales-ppm library
@@ -246,6 +264,28 @@ void yac_read_icon_grid_information_parallel(
   int ** cell_owner, int ** global_vertex_ids, int ** vertex_owner,
   double ** x_vertices, double ** y_vertices,
   double ** x_cells, double ** y_cells, int ** cell_msk) {
+
+#ifndef YAC_NETCDF_ENABLED
+
+   UNUSED(filename);
+   UNUSED(comm);
+   UNUSED(nbr_vertices);
+   UNUSED(nbr_cells);
+   UNUSED(num_vertices_per_cell);
+   UNUSED(cell_to_vertex);
+   UNUSED(global_cell_ids);
+   UNUSED(cell_owner);
+   UNUSED(global_vertex_ids);
+   UNUSED(vertex_owner);
+   UNUSED(x_vertices);
+   UNUSED(y_vertices);
+   UNUSED(x_cells);
+   UNUSED(y_cells);
+   UNUSED(cell_msk);
+   die(
+     "ERROR(yac_read_icon_grid_information_parallel): "
+     "YAC is built without the NetCDF support");
+#else
 
   int comm_rank, comm_size;
 
@@ -851,6 +891,7 @@ void yac_read_icon_grid_information_parallel(
   *x_cells = cell_lon;
   *y_cells = cell_lat;
   *cell_msk = cell_mask;
+#endif
 }
 
 void yac_read_icon_grid_information_parallel_f2c(
@@ -885,6 +926,15 @@ static size_t * generate_offsets(size_t N, int * counts) {
 
 struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
   const char * filename, MPI_Comm comm) {
+
+#ifndef YAC_NETCDF_ENABLED
+
+   UNUSED(filename);
+   UNUSED(comm);
+   die(
+     "ERROR(yac_read_icon_basic_grid_data_parallel): "
+     "YAC is built without the NetCDF support");
+#else
 
   int comm_rank, comm_size;
 
@@ -1429,6 +1479,7 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
   grid_data.num_total_edges         = num_core_edges;
 
   return grid_data;
+#endif
 }
 
 struct yac_basic_grid * yac_read_icon_basic_grid_parallel(
@@ -1494,6 +1545,7 @@ struct yac_basic_grid * yac_read_icon_basic_grid(
 
 /* ---------------------------------------------------------------- */
 
+#ifdef YAC_NETCDF_ENABLED
 static int * get_icon_cell_mask ( int ncid, size_t nbr_cells ) {
 
   // get variable id
@@ -1568,6 +1620,7 @@ static int * get_icon_connect(int ncid, size_t nbr_cells) {
   HANDLE_ERROR(nc_get_var_int (ncid, conn_id, vertex_of_cell));
   return vertex_of_cell;
 }
+#endif
 
 void yac_delete_icon_grid_data( int ** cell_mask,
                                 int ** global_cell_id,

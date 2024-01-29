@@ -7,7 +7,10 @@
 #include <stdint.h>
 #include <string.h>
 
+#ifdef YAC_NETCDF_ENABLED
 #include <netcdf.h>
+#endif
+
 #include <mpi.h>
 
 #include "basic_grid.h"
@@ -156,6 +159,7 @@ static inline int compare_point_with_index_i(
   return (a->i > b->i) - (a->i < b->i);
 }
 
+#ifdef YAC_NETCDF_ENABLED
 static void yac_read_scrip_basic_grid_information(
   const char * filename, const char * grid_name,
   size_t cell_mask_size, int * cell_mask,
@@ -587,10 +591,24 @@ static void yac_read_scrip_mask_information(
 
   *num_cells_ = num_cells;
 }
+#endif
 
 void yac_read_part_scrip_mask_information(
   const char * filename, const char * grid_name, size_t * num_cells_,
   int ** cell_mask, int io_rank_idx, int num_io_ranks) {
+
+#ifndef YAC_NETCDF_ENABLED
+
+   UNUSED(filename);
+   UNUSED(grid_name);
+   UNUSED(num_cells_);
+   UNUSED(cell_mask);
+   UNUSED(io_rank_idx);
+   UNUSED(num_io_ranks);
+   die(
+     "ERROR(yac_read_part_scrip_mask_information): "
+     "YAC is built without the NetCDF support");
+#else
 
   if ((io_rank_idx >= 0) && (io_rank_idx < num_io_ranks)) {
 
@@ -651,6 +669,7 @@ void yac_read_part_scrip_mask_information(
     *cell_mask = NULL;
     *num_cells_ = 0;
   }
+#endif
 }
 
 void yac_read_scrip_grid_information(
@@ -661,6 +680,29 @@ void yac_read_scrip_grid_information(
   double ** x_cells, double ** y_cells,
   int ** cell_to_vertex, int ** cell_core_mask, size_t ** duplicated_cell_idx,
   size_t ** orig_cell_idx, size_t * nbr_duplicated_cells) {
+
+#ifndef YAC_NETCDF_ENABLED
+
+   UNUSED(grid_filename);
+   UNUSED(mask_filename);
+   UNUSED(grid_name);
+   UNUSED(valid_mask_value);
+   UNUSED(num_vertices);
+   UNUSED(num_cells);
+   UNUSED(num_vertices_per_cell);
+   UNUSED(x_vertices);
+   UNUSED(y_vertices);
+   UNUSED(x_cells);
+   UNUSED(y_cells);
+   UNUSED(cell_to_vertex);
+   UNUSED(cell_core_mask);
+   UNUSED(duplicated_cell_idx);
+   UNUSED(orig_cell_idx);
+   UNUSED(nbr_duplicated_cells);
+   die(
+     "ERROR(yac_read_scrip_grid_information): "
+     "YAC is built without the NetCDF support");
+#else
 
   size_t cell_mask_size;
   int * cell_mask;
@@ -697,6 +739,7 @@ void yac_read_scrip_grid_information(
     "too man cells in grid")
 
   *cell_core_mask = cell_mask;
+#endif
 }
 
 void yac_read_part_scrip_grid_information(
@@ -707,6 +750,32 @@ void yac_read_part_scrip_grid_information(
   double ** x_cells, double ** y_cells, yac_int ** cell_ids,
   int ** cell_to_vertex, int ** cell_core_mask, size_t ** duplicated_cell_idx,
   yac_int ** orig_cell_ids, size_t * nbr_duplicated_cells) {
+
+#ifndef YAC_NETCDF_ENABLED
+
+   UNUSED(grid_filename);
+   UNUSED(mask_filename);
+   UNUSED(comm);
+   UNUSED(grid_name);
+   UNUSED(valid_mask_value);
+   UNUSED(num_vertices);
+   UNUSED(num_cells);
+   UNUSED(num_vertices_per_cell);
+   UNUSED(x_vertices);
+   UNUSED(y_vertices);
+   UNUSED(vertex_ids);
+   UNUSED(x_cells);
+   UNUSED(y_cells);
+   UNUSED(cell_ids);
+   UNUSED(cell_to_vertex);
+   UNUSED(cell_core_mask);
+   UNUSED(duplicated_cell_idx);
+   UNUSED(orig_cell_ids);
+   UNUSED(nbr_duplicated_cells);
+   die(
+     "ERROR(yac_read_part_scrip_grid_information): "
+     "YAC is built without the NetCDF support");
+#else
 
   // if no communicator was provided
   if (comm == MPI_COMM_NULL) {
@@ -800,6 +869,7 @@ void yac_read_part_scrip_grid_information(
 
     free(io_ranks);
   }
+#endif
 }
 
 static struct yac_basic_grid_data yac_read_scrip_basic_grid_data_(
