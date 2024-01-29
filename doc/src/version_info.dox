@@ -5,6 +5,17 @@
 /**
  * \page version_info Condensed release information
 
+\section version_311 Version 3.1.1 (Jan 2024)
+
+- adds workaround for performance issue of the OpenMPI
+  implementation of routine \c MPI_Group_difference
+- adds support for asynchronous get operations
+  - adds new routines \ref yac_cget_async and \ref yac_cwait
+  - \ref yac_ctest now supports checking for completition of
+    asynchronous get operations
+  - adds Python Coroutines for put and get operations
+
+
 \section version_310 Version 3.1.0 (Jan 2024)
 
 - various fixes
