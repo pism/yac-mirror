@@ -8,9 +8,21 @@ icon_grids = \
     icon_grid_0043_R02B04_G.nc
 TEST_DATA_URL = http://icon-downloads.mpimet.mpg.de/grids/public/mpim
 
-all-local: @ENABLE_EXAMPLES_TRUE@ $(icon_grids)
+if HAVE_NETCDF
 
+if ENABLE_EXAMPLES
+all-local: $(icon_grids)
+else
 check-local: $(icon_grids)
+endif
+
+else
+
+if ENABLE_PYTHON_BINDINGS
+check-local: $(icon_grids)
+endif
+
+endif
 
 $(icon_grids):
 	@url="$(TEST_DATA_URL)/`echo $@ | cut -c 11-14`/$@"; \
