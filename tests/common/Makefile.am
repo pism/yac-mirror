@@ -4,8 +4,6 @@
 
 check_LIBRARIES = libtest.a
 
-noinst_LIBRARIES = libtest.a
-
 libtest_a_SOURCES = \
     dist_grid_utils.c \
     dist_grid_utils.h \
