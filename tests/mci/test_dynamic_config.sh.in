@@ -8,7 +8,6 @@ set -e
 
 @TEST_MPI_FALSE@exit 77
 @HAVE_NETCDF_FALSE@exit 77
-@TEST_YAXT_FC_FALSE@exit 77
 
 @MPI_LAUNCH@ -n 4 ./test_dynamic_config.x
 @MPI_LAUNCH@ -n 4 ./test_dynamic_config_c.x

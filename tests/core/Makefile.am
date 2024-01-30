@@ -161,8 +161,7 @@ AM_FCFLAGS = \
     $(FCPPINC)$(top_builddir)/tests/common \
     $(FCMODINC)$(top_builddir)/src/core \
     $(FCPPINC)$(top_builddir)/src/core \
-    $(MPI_FCFLAGS) \
-    $(YAXT_FCFLAGS)
+    $(MPI_FCFLAGS)
 
 LDADD_COMMON = \
     $(top_builddir)/tests/common/libtest.a \
@@ -171,13 +170,7 @@ LDADD_COMMON = \
     $(NETCDF_CLIBS)
 
 LDADD = $(LDADD_COMMON) $(YAXT_CLIBS) $(MPI_CLIBS) $(RPATH_CFLAGS)
-FCLDADD = $(LDADD_COMMON)
-if TEST_YAXT_FC
-FCLDADD += $(YAXT_FCLIBS)
-else
-FCLDADD += $(YAXT_CLIBS)
-endif
-FCLDADD += $(MPI_FCLIBS) $(RPATH_FCFLAGS)
+FCLDADD = $(LDADD_COMMON) $(YAXT_CLIBS) $(MPI_FCLIBS) $(RPATH_FCFLAGS)
 
 test_dist_grid_pair_parallel_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
 

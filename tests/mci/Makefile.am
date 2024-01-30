@@ -89,6 +89,7 @@ if HAVE_NETCDF
 check_PROGRAMS += \
     test_dummy_coupling2_c.x \
     test_dummy_coupling3_c.x \
+    test_dynamic_config.x \
     test_dynamic_config_c.x \
     test_instance_parallel1.x \
     test_restart_c.x \
@@ -114,8 +115,7 @@ check_PROGRAMS += \
 if HAVE_NETCDF
 check_PROGRAMS += \
     test_dummy_coupling3_dble.x \
-    test_dummy_coupling3_real.x \
-    test_dynamic_config.x
+    test_dummy_coupling3_real.x
 endif
 
 endif
