@@ -28,6 +28,5 @@
 #include "interp_stack_config.h"
 #include "interpolation.h"
 #include "interp_weights.h"
-#include "yac_core.h"
 
 #endif // YAC_CORE_H
