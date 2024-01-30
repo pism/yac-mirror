@@ -44,6 +44,7 @@ test_SCRIPTS_ = \
     test_mpi_handshake_c.sh \
     test_multithreading.sh \
     test_query_routines.sh \
+    test_query_routines_c.sh \
     test_restart.sh \
     test_restart2.sh \
     test_version.sh
@@ -83,6 +84,7 @@ check_PROGRAMS += \
     test_instance_parallel3.x \
     test_instance_parallel4.x \
     test_mpi_handshake_c.x \
+    test_query_routines_c.x \
     test_restart2.x
 
 if HAVE_NETCDF
@@ -109,8 +111,7 @@ check_PROGRAMS += \
     test_dummy_coupling7_dble.x \
     test_dummy_coupling7_real.x \
     test_mpi_handshake.x \
-    test_query_routines.x \
-    test_query_routines_c.x
+    test_query_routines.x
 
 if HAVE_NETCDF
 check_PROGRAMS += \
@@ -136,7 +137,8 @@ if TEST_MPI
 if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests one by one:
 test_restart2.log: test_restart.log
-test_restart.log: test_query_routines.log
+test_restart.log: test_query_routines_c.log
+test_query_routines_c.log: test_query_routines.log
 test_query_routines.log: test_multithreading.log
 test_multithreading.log: test_mpi_handshake_c.log
 test_mpi_handshake_c.log: test_mpi_handshake.log

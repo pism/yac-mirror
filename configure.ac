@@ -845,6 +845,7 @@ AS_VAR_IF([enable_lib_core_only], [no],
      tests/mci/test_version.sh
      tests/mci/test_dynamic_config.sh
      tests/mci/test_query_routines.sh
+     tests/mci/test_query_routines_c.sh
      tests/mci/test_multithreading.sh
 ], [chmod a+x "$ac_file"])])
 
