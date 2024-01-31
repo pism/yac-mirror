@@ -180,13 +180,33 @@ manifest.txt: $(libyac_core_a_OBJECTS)
 	  done; \
 	} >$@
 
+define header
+// Copyright (c) 2024 The YAC Authors
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+#ifndef YAC_CORE_H
+#define YAC_CORE_H
+
+endef
+export header
+
+define footer
+
+#endif // YAC_CORE_H
+
+endef
+export footer
+
 yac_core.h: $(core_headers)
+	echo "$$header" > $@
 	{ for f in $(core_headers); do \
 	    echo "// $$f"; \
-	    grep -v "#include \"" "$(abs_top_srcdir)/src/core/$$f"; \
+	    sed '1,/^\/\/ YAC PUBLIC HEADER START$$/d;/^\/\/ YAC PUBLIC HEADER STOP$$/,$$d' "$(abs_top_srcdir)/src/core/$$f"; \
 	    echo ""; \
 	  done; \
-	} >$@
+	} >> $@
+	echo "$$footer" >> $@
 
 mostlyclean-local:
 	-rm -f *.$(FCMODEXT) manifest.txt yac_core.h

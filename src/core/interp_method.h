@@ -9,11 +9,15 @@
 #include "interp_grid.h"
 #include "yac_types.h"
 
+// YAC PUBLIC HEADER START
+
 struct interp_method;
 
 struct yac_interp_weights * yac_interp_method_do_search(
   struct interp_method ** method, struct yac_interp_grid * grid);
 
 void yac_interp_method_delete(struct interp_method ** method);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // INTERP_METHOD_H

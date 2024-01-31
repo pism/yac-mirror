@@ -9,6 +9,8 @@
 
 #include "basic_grid.h"
 
+// YAC PUBLIC HEADER START
+
 /** \example test_dist_grid_pair_parallel.c
  * A test for distributed grid pairs.
  */
@@ -33,5 +35,7 @@ struct yac_dist_grid_pair * yac_dist_grid_pair_new(
  * @param[inout] grid_pair
  */
 void yac_dist_grid_pair_delete(struct yac_dist_grid_pair * grid_pair);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // DIST_GRID_H

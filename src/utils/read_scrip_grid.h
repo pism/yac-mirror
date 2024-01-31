@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "yac_core.h"
+#include "basic_grid.h"
 
 /** \example test_read_scrip.c
  * This contains examples for yac_read_scrip_basic_grid

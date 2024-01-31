@@ -7,6 +7,8 @@
 
 #include "interp_method.h"
 
+// YAC PUBLIC HEADER START
+
 /** \example test_interp_method_nnn_parallel.c
  * A test for the parallel nearest neighbour interpolation method.
  */
@@ -45,5 +47,7 @@ struct yac_nnn_config {
 };
 
 struct interp_method * yac_interp_method_nnn_new(struct yac_nnn_config config);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // INTERP_METHOD_NNN_H

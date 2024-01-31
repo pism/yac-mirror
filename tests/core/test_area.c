@@ -5,11 +5,11 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
+#include "test_common.h"
 #include "clipping.h"
 #include "area.h"
 #include "tests.h"
 #include "geometry.h"
-#include "test_common.h"
 
 #define YAC_EARTH_RADIUS (6371.2290)
 

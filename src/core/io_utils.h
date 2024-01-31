@@ -14,6 +14,8 @@
 
 #include "yac_assert.h"
 
+// YAC PUBLIC HEADER START
+
 int yac_file_exists(const char * filename);
 
 void yac_get_io_ranks(
@@ -30,5 +32,7 @@ void yac_nc_inq_varid(int ncid, char const * name, int * varidp);
       (handle_error_status) == NC_NOERR, \
       "%s", nc_strerror(handle_error_status)) \
   } while(0)
+
+// YAC PUBLIC HEADER STOP
 
 #endif // IO_UTILS_H

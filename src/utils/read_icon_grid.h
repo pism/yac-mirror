@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "yac_core.h"
+#include "basic_grid.h"
 
 #include <mpi.h>
 

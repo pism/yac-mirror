@@ -14,8 +14,12 @@
 #include "test_common.h"
 #include "weight_file_common.h"
 #include "dist_grid_utils.h"
-#include "yac_core.h"
+#include "dist_grid.h"
+#include "interp_grid.h"
 #include "geometry.h"
+#include "interp_weights.h"
+#include "interp_method_avg.h"
+#include "interp_method_file.h"
 
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 

@@ -7,6 +7,8 @@
 
 #include "yac_types.h"
 
+// YAC PUBLIC HEADER START
+
 struct yac_field_data;
 
 struct yac_field_data * yac_field_data_empty_new();
@@ -29,5 +31,7 @@ void yac_field_data_set_coordinates_data(
   struct yac_field_data * field_data, size_t coordinates_idx,
   yac_coordinate_pointer coordinates_data);
 void yac_field_data_delete(struct yac_field_data * field_data);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // FIELD_DATA_H

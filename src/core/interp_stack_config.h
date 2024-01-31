@@ -17,6 +17,8 @@
 #include "interp_method_spmap.h"
 #include "interp_method_callback.h"
 
+// YAC PUBLIC HEADER START
+
 #define YAC_MAX_ROUTINE_NAME_LENGTH (256)
 #define YAC_MAX_FILE_NAME_LENGTH (512)
 
@@ -139,5 +141,7 @@ void yac_interp_stack_config_entry_get_creep(
 void yac_interp_stack_config_entry_get_user_callback(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   char const ** func_compute_weights_key);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // INTERP_STACK_CONFIG_H

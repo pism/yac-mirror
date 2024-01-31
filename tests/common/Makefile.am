@@ -21,8 +21,7 @@ libtest_a_SOURCES += \
 endif
 
 AM_CPPFLAGS = \
-    -I$(top_srcdir)/src/core \
-    -I$(top_builddir)/src/core
+    -I$(top_srcdir)/src/core
 
 AM_CFLAGS = \
     $(YAXT_CFLAGS) \

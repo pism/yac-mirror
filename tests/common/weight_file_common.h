@@ -5,7 +5,9 @@
 #ifndef WEIGHT_FILE_COMMON_H
 #define WEIGHT_FILE_COMMON_H
 
-#include "yac_core.h"
+#ifndef YAC_CORE_H
+#include "location.h"
+#endif // YAC_CORE_H
 
 /**
  * creates a weight file

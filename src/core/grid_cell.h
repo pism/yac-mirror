@@ -7,6 +7,8 @@
 #ifndef GRID_CELL_H
 #define GRID_CELL_H
 
+// YAC PUBLIC HEADER START
+
 enum yac_edge_type {
    YAC_GREAT_CIRCLE_EDGE = 0, //!< great circle
    YAC_LAT_CIRCLE_EDGE   = 1, //!< latitude circle
@@ -52,6 +54,8 @@ void yac_copy_grid_cell(struct yac_grid_cell in_cell, struct yac_grid_cell * out
  * @param[in,out] cell
  */
 void yac_free_grid_cell(struct yac_grid_cell * cell);
+
+// YAC PUBLIC HEADER STOP
 
 #ifdef YAC_DEBUG_GRID_CELL
 /**

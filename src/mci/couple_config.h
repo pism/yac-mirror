@@ -9,7 +9,18 @@
 #ifndef COUPLE_CONFIG_H
 #define COUPLE_CONFIG_H
 
-#include "yac_core.h"
+#include "interp_method_avg.h"
+#include "interp_method_callback.h"
+#include "interp_method_check.h"
+#include "interp_method_conserv.h"
+#include "interp_method_creep.h"
+#include "interp_method_file.h"
+#include "interp_method_fixed.h"
+#include "interp_method_hcsbb.h"
+#include "interp_method_ncc.h"
+#include "interp_method_nnn.h"
+#include "interp_method_spmap.h"
+#include "interp_stack_config.h"
 
 enum yac_time_unit_type {
    C_MILLISECOND = 0,

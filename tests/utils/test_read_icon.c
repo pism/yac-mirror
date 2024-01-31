@@ -8,8 +8,8 @@
 #include "tests.h"
 #include "test_common.h"
 #include "read_icon_grid.h"
-#include "yac_core.h"
 #include "grid2vtk.h"
+#include "io_utils.h"
 
 int main(int argc, char** argv) {
 

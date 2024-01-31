@@ -7,6 +7,8 @@
 
 #include "yac_types.h"
 
+// YAC PUBLIC HEADER START
+
 struct yac_basic_grid_data {
   yac_coordinate_pointer vertex_coordinates;
   yac_int * cell_ids;
@@ -66,5 +68,7 @@ struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_ll_deg(
   double *x_vertices, double *y_vertices, int *cell_to_vertex);
 
 void yac_basic_grid_data_free(struct yac_basic_grid_data grid);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // BASIC_GRID_DATA_H

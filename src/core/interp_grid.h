@@ -7,6 +7,8 @@
 
 #include "dist_grid.h"
 
+// YAC PUBLIC HEADER START
+
 struct yac_interp_grid;
 
 /** \example test_interp_grid_parallel.c
@@ -34,5 +36,7 @@ struct yac_interp_grid * yac_interp_grid_new(
  * @param[inout] interp_grid interpolation grid
  */
 void yac_interp_grid_delete(struct yac_interp_grid * interp_grid);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // INTERP_GRID_H

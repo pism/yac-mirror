@@ -9,6 +9,8 @@
 #include "location.h"
 #include "field_data.h"
 
+// YAC PUBLIC HEADER START
+
 /** \example test_grid.c
  */
 
@@ -88,5 +90,7 @@ struct yac_basic_grid * yac_basic_grid_unstruct_ll_deg_new(
   char const * name, size_t nbr_vertices, size_t nbr_cells,
   int *num_vertices_per_cell, double *x_vertices, double *y_vertices,
   int *cell_to_vertex);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // BASIC_GRID_H

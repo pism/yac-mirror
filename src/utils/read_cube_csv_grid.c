@@ -5,9 +5,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-#include "basic_grid.h"
-#include "geometry.h"
 #include "read_cube_csv_grid.h"
+#include "geometry.h"
 #include "utils_common.h"
 
 static FILE * open_cube_csv_file    ( const char *filename);

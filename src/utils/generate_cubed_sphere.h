@@ -5,11 +5,11 @@
 #ifndef GENERATE_CUBED_SPHERE_H
 #define GENERATE_CUBED_SPHERE_H
 
-#include "yac_core.h"
-
 /** \example test_generate_cubed_sphere.c
  * A test for the generation of cubed sphere grids used in several toy models.
  */
+
+#include "basic_grid.h"
 
 void yac_generate_cubed_sphere_grid_information(
   unsigned n, unsigned * num_cells, unsigned * num_vertices,

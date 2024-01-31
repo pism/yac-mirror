@@ -7,6 +7,8 @@
 
 #include "interp_method.h"
 
+// YAC PUBLIC HEADER START
+
 #define YAC_INTERP_CHECK_CONSTRUCTOR_KEY_DEFAULT ("")
 #define YAC_INTERP_CHECK_DO_SEARCH_KEY_DEFAULT ("")
 
@@ -76,5 +78,7 @@ void yac_interp_method_check_add_do_search_callback(
  */
 void yac_interp_method_check_get_do_search_callback(
   char const * key, func_do_search * do_search_callback, void ** user_data);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // INTERP_METHOD_CHECK_H

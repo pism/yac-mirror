@@ -7,6 +7,8 @@
 
 #include "interp_method.h"
 
+// YAC PUBLIC HEADER START
+
 /** \example test_interp_method_conserv_parallel.c
  * A test for the parallel conservative‚ interpolation method.
  */
@@ -45,5 +47,7 @@ enum yac_interp_method_conserv_normalisation {
 struct interp_method * yac_interp_method_conserv_new(
   int order, int enforced_conserv, int partial_coverage,
   enum yac_interp_method_conserv_normalisation normalisation);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // INTERP_METHOD_CONSERV_H

@@ -5,7 +5,6 @@
 #ifndef FIELDS_H
 #define FIELDS_H
 
-#include "yac_core.h"
 #include "component.h"
 
 // general coupling field struct

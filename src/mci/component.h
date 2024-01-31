@@ -7,7 +7,6 @@
 
 #include <mpi.h>
 
-#include "yac_core.h"
 #include "couple_config.h"
 
 /** \example test_component_config.c

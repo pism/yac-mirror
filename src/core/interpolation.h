@@ -5,6 +5,8 @@
 #ifndef INTERPOLATION_H
 #define INTERPOLATION_H
 
+// YAC PUBLIC HEADER START
+
 /** \example test_interpolation_parallel1_c.c
  * A test for internal interpolation routines.
  */
@@ -127,5 +129,7 @@ int yac_interpolation_execute_get_test(struct yac_interpolation * interp);
 void yac_interpolation_execute_wait(struct yac_interpolation * interp);
 
 void yac_interpolation_delete(struct yac_interpolation * interp);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // INTERPOLATION_H

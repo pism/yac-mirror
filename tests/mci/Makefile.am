@@ -178,7 +178,6 @@ AM_CPPFLAGS = \
     -DVERBOSE \
     -I$(top_srcdir)/src/mci \
     -I$(top_srcdir)/src/core \
-    -I$(top_builddir)/src/core \
     -I$(top_srcdir)/src/utils \
     -I$(top_builddir)/src/utils \
     -I$(top_srcdir)/tests/common

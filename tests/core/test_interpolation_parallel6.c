@@ -9,7 +9,7 @@
 #include <mpi.h>
 #include "tests.h"
 #include "test_common.h"
-#include "yac_core.h"
+#include "interpolation.h"
 
 #define UNSET (1337.0)
 #define FRAC_MASK_VALUE (-1337.0)

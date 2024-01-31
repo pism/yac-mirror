@@ -7,6 +7,8 @@
 
 #include "interp_method.h"
 
+// YAC PUBLIC HEADER START
+
 /** \example test_interp_method_ncc_parallel.c
  * A test for the parallel nearest corner cells interpolation method.
  */
@@ -22,5 +24,7 @@ enum yac_interp_ncc_weight_type {
 struct interp_method * yac_interp_method_ncc_new(
   enum yac_interp_ncc_weight_type weight_type,
   int partial_coverage);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // INTERP_METHOD_NCC_H

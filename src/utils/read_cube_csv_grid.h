@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "yac_core.h"
+#include "basic_grid.h"
 
 /** \example test_read_cube_csv.c
  * This contains examples for yac_read_cube_csv_grid.

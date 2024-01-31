@@ -5,6 +5,8 @@
 #ifndef LOCATION_H
 #define LOCATION_H
 
+// YAC PUBLIC HEADER START
+
 #define YAC_MAX_LOC_STR_LEN 10
 
 enum yac_location {
@@ -18,6 +20,8 @@ enum yac_location {
 enum yac_location yac_str2loc(char const * location);
 char const * yac_loc2str(enum yac_location location);
 enum yac_location yac_get_location(int const location);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // LOCATION_H
 

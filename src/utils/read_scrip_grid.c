@@ -14,9 +14,8 @@
 
 #include <mpi.h>
 
-#include "basic_grid.h"
-#include "geometry.h"
 #include "read_scrip_grid.h"
+#include "geometry.h"
 #include "utils_common.h"
 #include "io_utils.h"
 #include "yac_mpi_internal.h"

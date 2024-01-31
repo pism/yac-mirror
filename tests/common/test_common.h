@@ -7,8 +7,8 @@
 
 #include <mpi.h>
 
-#include "yac_core.h"
 #include "utils_common.h"
+#include "grid_cell.h"
 
 /** \example test_common.c
  * A test for test-internal functions - not relevant for the external user.

@@ -9,6 +9,8 @@
 #include "location.h"
 #include "interpolation.h"
 
+// YAC PUBLIC HEADER START
+
 /** \example test_interp_weights_parallel.c
  * This contains some examples on how to use interp_weights.
  */
@@ -97,5 +99,7 @@ yac_int * yac_interp_weights_get_interp_tgt(
  * @param[inout] weights interpolation weights
  */
 void yac_interp_weights_delete(struct yac_interp_weights * weights);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // INTERP_WEIGHTS_H

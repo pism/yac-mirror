@@ -13,11 +13,23 @@
 #include <stdbool.h>
 
 #include "yac_interface.h"
-#include "yac_core.h"
 #include "utils_mci.h"
 #include "config_yaml.h"
 #include "mtime_calendar.h"
 #include "geometry.h"
+#include "io_utils.h"
+#include "interp_method_avg.h"
+#include "interp_method_callback.h"
+#include "interp_method_check.h"
+#include "interp_method_conserv.h"
+#include "interp_method_creep.h"
+#include "interp_method_file.h"
+#include "interp_method_fixed.h"
+#include "interp_method_hcsbb.h"
+#include "interp_method_ncc.h"
+#include "interp_method_nnn.h"
+#include "interp_method_spmap.h"
+#include "interp_stack_config.h"
 
 typedef struct fy_document * fy_document_t;
 typedef struct fy_node * fy_node_t;

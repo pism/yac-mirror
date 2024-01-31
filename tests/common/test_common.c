@@ -7,8 +7,8 @@
 #include <string.h>
 #include <stdlib.h>
 
-#include "geometry.h"
 #include "test_common.h"
+#include "geometry.h"
 
 static struct yac_grid_cell generate_cell_func(
   double * lon, double * lat, enum yac_edge_type * edge_type,

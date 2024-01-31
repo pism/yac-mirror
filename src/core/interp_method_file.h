@@ -7,6 +7,8 @@
 
 #include "interp_method.h"
 
+// YAC PUBLIC HEADER START
+
 /** \example test_interp_method_file_parallel.c
  * A test for the parallel file interpolation method.
  */
@@ -18,5 +20,7 @@
 struct interp_method * yac_interp_method_file_new(
   char const * weight_file_name,
   char const * src_grid_name, char const * tgt_grid_name);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // INTERP_METHOD_FILE_H

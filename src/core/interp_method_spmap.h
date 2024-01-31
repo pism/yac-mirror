@@ -7,6 +7,8 @@
 
 #include "interp_method.h"
 
+// YAC PUBLIC HEADER START
+
 /** \example test_interp_method_spmap_parallel.c
  * A test for the parallel source point mapping interpolation method.
  */
@@ -42,5 +44,7 @@ enum yac_interp_spmap_weight_type {
 struct interp_method * yac_interp_method_spmap_new(
   double spread_distance, double max_search_distance,
   enum yac_interp_spmap_weight_type weight_type);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // INTERP_METHOD_SPMAP_H

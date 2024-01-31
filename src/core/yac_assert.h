@@ -5,6 +5,8 @@
 #ifndef YAC_ASSERT_H
 #define YAC_ASSERT_H
 
+// YAC PUBLIC HEADER START
+
 void yac_abort_message(char const*, char const*, int);
 
 #define die(msg) \
@@ -27,6 +29,8 @@ void yac_abort_message(char const*, char const*, int);
           "generated", __FILE__, __LINE__); \
     } \
   }
+
+// YAC PUBLIC HEADER STOP
 
 #endif // YAC_ASSERT_H
 

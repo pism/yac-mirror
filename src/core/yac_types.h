@@ -5,6 +5,8 @@
 #ifndef YAC_TYPES_H
 #define YAC_TYPES_H
 
+// YAC PUBLIC HEADER START
+
 #include <yaxt.h>
 
 // idxtype from yaxt as global id type in yac
@@ -17,5 +19,7 @@ typedef double const (* const yac_const_coordinate_pointer)[3] ;
 
 // type for storing an array for two indices
 typedef size_t (* yac_size_t_2_pointer)[2];
+
+// YAC PUBLIC HEADER STOP
 
 #endif // YAC_TYPES_H

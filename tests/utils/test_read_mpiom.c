@@ -9,6 +9,7 @@
 #include "test_common.h"
 #include "read_mpiom_grid.h"
 #include "grid2vtk.h"
+#include "io_utils.h"
 
 int main(int argc, char** argv) {
 

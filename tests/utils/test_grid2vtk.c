@@ -7,6 +7,7 @@
 #include "tests.h"
 #include "test_common.h"
 #include "grid2vtk.h"
+#include "io_utils.h"
 
 int main(void) {
 

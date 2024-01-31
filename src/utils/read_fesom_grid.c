@@ -10,9 +10,8 @@
 #include <netcdf.h>
 #endif
 
-#include "basic_grid.h"
-#include "geometry.h"
 #include "read_fesom_grid.h"
+#include "geometry.h"
 #include "utils_common.h"
 #include "io_utils.h"
 

@@ -7,6 +7,8 @@
 
 #include "interp_method.h"
 
+// YAC PUBLIC HEADER START
+
 #ifndef TYPEDEF_YAC_FUNC_COMPUTE_WEIGHTS
 #define TYPEDEF_YAC_FUNC_COMPUTE_WEIGHTS
 
@@ -59,5 +61,7 @@ void yac_interp_method_callback_add_compute_weights_callback(
 void yac_interp_method_callback_get_compute_weights_callback(
   char const * key, yac_func_compute_weights * compute_weights_callback,
   void ** user_data);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // INTERP_METHOD_CALLBACK_H

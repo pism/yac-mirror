@@ -5,7 +5,7 @@
 #ifndef DIST_GRID_UTILS_H
 #define DIST_GRID_UTILS_H
 
-#include "yac_core.h"
+#include "basic_grid.h"
 
 /** \example test_dist_grid_utils.c
  * A test for some basic tools used to generate distributed grids.

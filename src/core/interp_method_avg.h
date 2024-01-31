@@ -7,6 +7,8 @@
 
 #include "interp_method.h"
 
+// YAC PUBLIC HEADER START
+
 /** \example test_interp_method_avg_parallel.c
  * A test for the parallel average interpolation method.
  */
@@ -23,5 +25,7 @@ enum yac_interp_avg_weight_type {
 struct interp_method * yac_interp_method_avg_new(
   enum yac_interp_avg_weight_type weight_type,
   int partial_coverage);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // INTERP_METHOD_AVG_H
