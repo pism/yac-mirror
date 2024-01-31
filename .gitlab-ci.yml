@@ -391,6 +391,41 @@ run_test_gcc_O3:
       MKL_CFLAGS='`pkg-config --cflags mkl-static-lp64-seq`'
       MKL_CLIBS='`pkg-config --libs mkl-static-lp64-seq`'"
 
+run_test_gcc_disable_netcdf:
+  stage: test
+  needs:
+    - build_externals_gcc
+  extends:
+    - .init_build_gcc
+    - .check_warnings
+  variables:
+    CFLAGS: -O2 -g
+    FCFLAGS: -O2 -g
+  script:
+    - test -f ./configure || ./autogen.sh
+    - >
+      ./configure
+      --with-external-mtime=yes
+      --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
+      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
+      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
+      --disable-netcdf
+      --disable-mpi-checks
+      --enable-python-bindings
+      --disable-silent-rules
+      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
+      MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
+# build YAC and unit tests without running tests
+    - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
+# run tests
+    - make check
+  artifacts:
+    when: always
+    paths:
+      - make.err
+      - ./*/test-suite.log
+    expire_in: 30min
+
 gen_doxy_html:
   stage: document
   extends: .check_warnings
