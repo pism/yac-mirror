@@ -4,7 +4,8 @@
 
 lib_LIBRARIES = libyac_utils.a
 
-include_HEADERS = \
+nodist_include_HEADERS = \
+    $(mo_yac_utils_mod) \
     yac_utils.h
 
 if FCMODUC
@@ -12,8 +13,6 @@ mo_yac_utils_mod = MO_YAC_UTILS.$(FCMODEXT)
 else
 mo_yac_utils_mod = mo_yac_utils.$(FCMODEXT)
 endif
-
-nodist_include_HEADERS = $(mo_yac_utils_mod)
 
 libyac_utils_a_SOURCES = \
     duplicate_stencils.c \

@@ -44,6 +44,7 @@ AM_CFLAGS = \
     $(PIC_CFLAGS) \
     $(MPI_CFLAGS) \
     $(YAXT_CFLAGS) \
+    $(NETCDF_CFLAGS) \
     $(FYAML_CFLAGS) \
     $(MTIME_CFLAGS)
 
