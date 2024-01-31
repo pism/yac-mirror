@@ -4,6 +4,8 @@
 
 #include "basic_grid.h"
 
+// YAC PUBLIC HEADER START
+
 /** \example test_read_fesom.c
  * This contains examples for yac_read_fesom_basic_grid_data.
  */
@@ -47,3 +49,4 @@ void yac_read_fesom_grid_information(const char * filename, int * nbr_vertices,
                                      double ** y_vertices, double ** x_cells,
                                      double ** y_cells);
 
+// YAC PUBLIC HEADER STOP

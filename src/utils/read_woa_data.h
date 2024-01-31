@@ -7,6 +7,8 @@
 
 #include <stdlib.h>
 
+// YAC PUBLIC HEADER START
+
 /** \example test_read_woa_data.c
  * This contains examples for read_woa_data.
  */
@@ -90,6 +92,8 @@ void yac_free_woa_memory(double * data);
 void yac_read_woa_timestep_level(
   int fileId, double * cell_data, struct yac_fieldMetadata fieldInfo,
   int timestep, int level);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // WOA_DATA_H
 

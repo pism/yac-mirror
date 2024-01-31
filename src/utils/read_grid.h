@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+// YAC PUBLIC HEADER START
+
 /**
  * reads a coordinate array from a netcdf file, tries to interpret the units
  * attribute of the variable and will convert the coordinates into radiant
@@ -23,3 +25,5 @@ void yac_read_coords(
  * 0 otherwise.
  */
 int yac_check_coord_units(int ncid, int varid);
+
+// YAC PUBLIC HEADER STOP

@@ -75,14 +75,35 @@ $(mo_yac_utils_mod): mo_yac_utils.$(OBJEXT)
 
 all-local: yac_utils.h
 
+define header
+// Copyright (c) 2024 The YAC Authors
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+#ifndef YAC_UTILS_H
+#define YAC_UTILS_H
+
+#include "yac_core.h"
+
+endef
+export header
+
+define footer
+
+#endif // YAC_UTILS_H
+
+endef
+export footer
+
 yac_utils.h: $(utils_headers)
-	echo "#include \"yac_core.h\"" > $@
+	echo "$$header" > $@
 	{ for f in $(utils_headers); do \
 	    echo "// $$f"; \
-	    grep -v "#include \"" "$(abs_top_srcdir)/src/utils/$$f"; \
+	    sed '1,/^\/\/ YAC PUBLIC HEADER START$$/d;/^\/\/ YAC PUBLIC HEADER STOP$$/,$$d' "$(abs_top_srcdir)/src/utils/$$f"; \
 	    echo ""; \
 	  done; \
 	} >> $@
+	echo "$$footer" >> $@
 
 mostlyclean-local:
 	-rm -f *.$(FCMODEXT) yac_utils.h

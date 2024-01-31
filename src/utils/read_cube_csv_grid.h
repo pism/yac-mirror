@@ -4,6 +4,8 @@
 
 #include "basic_grid.h"
 
+// YAC PUBLIC HEADER START
+
 /** \example test_read_cube_csv.c
  * This contains examples for yac_read_cube_csv_grid.
  */
@@ -29,3 +31,4 @@ void yac_read_cube_csv_grid_information(const char * filename, int * nbr_vertice
                                         int * nbr_cells, int ** cell_to_vertex,
                                         double ** x_vertices, double ** y_vertices);
 
+// YAC PUBLIC HEADER STOP

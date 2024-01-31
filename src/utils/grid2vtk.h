@@ -8,6 +8,8 @@
 #include "basic_grid.h"
 #include "grid_cell.h"
 
+// YAC PUBLIC HEADER START
+
 /** \example test_grid2vtk.c
  * This contains some examples on how to use the
  * \ref yac_write_basic_grid_data_to_file and
@@ -46,6 +48,8 @@ void yac_write_basic_grid_to_file(
 void yac_write_grid_cells_to_file(
   struct yac_grid_cell * cells, size_t num_cells, char * name,
   size_t num_points_per_edge);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // GRID2VTK_H
 

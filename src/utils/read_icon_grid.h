@@ -4,6 +4,8 @@
 
 #include "basic_grid.h"
 
+// YAC PUBLIC HEADER START
+
 #include <mpi.h>
 
 /** \example test_read_icon.c
@@ -152,3 +154,5 @@ void yac_delete_icon_grid_data( int ** cell_mask,
                                 double ** y_cells,
                                 double ** x_vertices,
                                 double ** y_vertices);
+
+// YAC PUBLIC HEADER STOP

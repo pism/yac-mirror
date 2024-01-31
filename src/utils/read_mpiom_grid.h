@@ -4,6 +4,8 @@
 
 #include "basic_grid.h"
 
+// YAC PUBLIC HEADER START
+
 /** \example test_read_mpiom.c
  * This contains examples for yac_read_mpiom_basic_grid_data.
  */
@@ -77,3 +79,4 @@ void yac_read_part_mpiom_grid_information(
   int ** cell_mask, int ** cell_core_mask,
   int ** global_corner_id, int ** corner_core_mask, int rank, int size);
 
+// YAC PUBLIC HEADER STOP

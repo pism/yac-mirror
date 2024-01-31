@@ -5,6 +5,8 @@
 #ifndef VTK_OUTPUT_H
 #define VTK_OUTPUT_H
 
+// YAC PUBLIC HEADER START
+
 #include <stdio.h>
 
 /** \example test_vtk_output.c
@@ -212,6 +214,8 @@ void yac_vtk_write_point_scalars_double(
  * @param[in] vtk_file file pointer to an already open file
  */
 void yac_vtk_close(YAC_VTK_FILE * vtk_file);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // VTK_OUTPUT_H
 

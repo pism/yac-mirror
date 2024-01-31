@@ -4,6 +4,8 @@
 
 #include "basic_grid.h"
 
+// YAC PUBLIC HEADER START
+
 /** \example test_read_scrip.c
  * This contains examples for yac_read_scrip_basic_grid
  */
@@ -108,3 +110,5 @@ void yac_read_scrip_grid_information(
   double ** x_cells, double ** y_cells,
   int ** cell_to_vertex, int ** cell_core_mask, size_t ** duplicated_cell_idx,
   size_t ** orig_cell_idx, size_t * nbr_duplicated_cells);
+
+// YAC PUBLIC HEADER STOP

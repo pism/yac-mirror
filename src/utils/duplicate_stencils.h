@@ -7,6 +7,8 @@
 
 #include "interp_weights.h"
 
+// YAC PUBLIC HEADER START
+
 /** \example test_duplicate_stencils_parallel.c
  * Test for stencil duplication.
  */
@@ -31,5 +33,7 @@ void yac_duplicate_stencils(
   struct yac_interp_weights * weights, struct yac_basic_grid * tgt_grid,
   yac_int * tgt_orig_global_id, size_t * tgt_duplicated_idx,
   size_t nbr_duplicated, enum yac_location location);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // DUPLICATE_STENCILS_H

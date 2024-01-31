@@ -179,7 +179,6 @@ AM_CPPFLAGS = \
     -I$(top_srcdir)/src/mci \
     -I$(top_srcdir)/src/core \
     -I$(top_srcdir)/src/utils \
-    -I$(top_builddir)/src/utils \
     -I$(top_srcdir)/tests/common
 
 AM_CFLAGS = \
