@@ -5,20 +5,20 @@
 lib_LIBRARIES = libyac_utils.a
 
 include_HEADERS = \
-    yac_utils.h \
+    duplicate_stencils.h \
     generate_cubed_sphere.h \
     generate_reg2d.h \
     grid2vtk.h \
     read_cube_csv_grid.h \
-    test_function.h \
-    vtk_output.h \
-    read_grid.h \
     read_fesom_grid.h \
+    read_grid.h \
     read_icon_grid.h \
     read_mpiom_grid.h \
     read_scrip_grid.h \
     read_woa_data.h \
-    duplicate_stencils.h
+    test_function.h \
+    vtk_output.h \
+    yac_utils.h
 
 if FCMODUC
 mo_yac_utils_mod = MO_YAC_UTILS.$(FCMODEXT)

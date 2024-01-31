@@ -5,30 +5,30 @@
 lib_LIBRARIES = libyac_core.a
 
 include_HEADERS = \
-    yac_mpi.h \
-    yac_types.h \
-    basic_grid_data.h \
-    location.h \
-    field_data.h \
     basic_grid.h \
+    basic_grid_data.h \
     dist_grid.h \
+    field_data.h \
     interp_grid.h \
     interp_method.h \
     interp_method_avg.h \
+    interp_method_callback.h \
     interp_method_check.h \
     interp_method_conserv.h \
     interp_method_creep.h \
+    interp_method_file.h \
+    interp_method_fixed.h \
+    interp_method_hcsbb.h \
     interp_method_ncc.h \
     interp_method_nnn.h \
-    interp_method_fixed.h \
-    interp_method_file.h \
-    interp_method_hcsbb.h \
     interp_method_spmap.h \
-    interp_method_callback.h \
     interp_stack_config.h \
-    interpolation.h \
     interp_weights.h \
-    yac_core.h
+    interpolation.h \
+    location.h \
+    yac_core.h \
+    yac_mpi.h \
+    yac_types.h
 
 if FCMODUC
 mo_yac_core_mod = MO_YAC_CORE.$(FCMODEXT)
@@ -141,7 +141,6 @@ libyac_core_a_SOURCES = \
     utils_core.c \
     utils_core.h \
     utils_common.h \
-    yac_core.h \
     yac_lapack_interface.c \
     yac_lapack_interface.h \
     yac_mpi.c \

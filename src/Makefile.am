@@ -6,7 +6,7 @@ pkgconfigdir = $(libdir)/pkgconfig
 dist_noinst_DATA = pkgconfig/yac.pc.in
 nodist_pkgconfig_DATA = pkgconfig/yac.pc
 
-nodist_include_HEADERS = yac_config.h config.h
+nodist_include_HEADERS = yac_config.h
 
 SUBDIRS = core
 
