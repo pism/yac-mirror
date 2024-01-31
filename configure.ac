@@ -38,10 +38,99 @@ AC_ARG_ENABLE([rpaths],
      [link with automatically generated RPATH flags @<:@default=yes@:>@])], [],
   [enable_rpaths=yes])
 
+AC_ARG_ENABLE([lib-core-only],
+  [AS_HELP_STRING([--enable-lib-core-only],
+     [omit building model coupling interface (libyac_mci), examples, and utility
+programs @<:@default=no@:>@])], [],
+  [enable_lib_core_only=no])
+AM_CONDITIONAL([ENABLE_LIB_CORE_ONLY], [test x"$enable_lib_core_only" = xyes])
+
+AC_ARG_ENABLE([examples],
+  [AS_HELP_STRING([--enable-examples],
+     [build the example programs @<:@default=auto@:>@])], [],
+  [enable_examples=auto])
+
+AC_ARG_ENABLE([tools],
+  [AS_HELP_STRING([--enable-tools],
+     [build the utility programs @<:@default=auto@:>@])], [],
+  [enable_tools=auto])
+
+AC_ARG_ENABLE([mpi-checks],
+  [AS_HELP_STRING([--enable-mpi-checks],
+     [enable configure-time checks of MPI library for known defects ]dnl
+[@<:@default=yes@:>@])], [],
+  [enable_mpi_checks=yes])
+
+AC_ARG_ENABLE([concurrent-mpi-tests],
+  [AS_HELP_STRING([--enable-concurrent-mpi-tests],
+     [allow for simultaneous runs of MPI tests @<:@default=no@:>@])], [],
+  [enable_concurrent_mpi_tests=no])
+AM_CONDITIONAL([ENABLE_CONCURRENT_MPI_TESTS],
+  [test x"$enable_concurrent_mpi_tests" = xyes])
+
+AC_ARG_ENABLE([netcdf],
+  [AS_HELP_STRING([--enable-netcdf],
+     [enable NetCDF support @<:@default=auto@:>@])], [],
+  [enable_netcdf=auto])
+
+AC_ARG_ENABLE([python-bindings],
+  [AS_HELP_STRING([--enable-python-bindings],
+     [enable Python bindings @<:@default=no@:>@])], [],
+  [enable_python_bindings=no])
+AM_CONDITIONAL([ENABLE_PYTHON_BINDINGS],
+  [test x"$enable_python_bindings" = xyes])
+
 AC_ARG_WITH([pic],
   [AS_HELP_STRING([--with-pic],
      [compile PIC objects @<:@default=auto@:>@])], [],
   [with_pic=auto])
+
+AC_ARG_WITH([external-lapack],
+[  --with-external-lapack  specify the interface to be used for enabling LAPACK
+                          functions. The value of the argument is either 'yes',
+                          'no', 'auto' or a space-separated list of the
+                          following:
+                              'mkl' - Intel MKL LAPACKE interface;
+                              'lapacke' - Netlib LAPACKE interface;
+                              'atlas' - ATLAS CLAPACK interface;
+                              'clapack' - Netlib CLAPACK interface;
+                              'fortran' - Fortran LAPACK interface.
+                          If set to 'no', the bundled (very limited) version of
+                          CLAPACK library is used. @<:@default=auto@:>@], [],
+[with_external_lapack=auto])
+
+AC_ARG_WITH([external-mtime],
+  [AS_HELP_STRING([--with-external-mtime],
+     [use external mtime instead of the bundled one @<:@default=no@:>@])], [],
+  [with_external_mtime=no])
+
+AS_VAR_IF([enable_lib_core_only], [yes],
+  [AS_VAR_IF([enable_examples], [yes],
+     [AC_MSG_ERROR([options '--enable-lib-core-only' and '--enable-examples' dnl
+are incompatible])],
+     [enable_examples=no])
+   AS_VAR_IF([enable_tools], [yes],
+     [AC_MSG_ERROR([options '--enable-lib-core-only' and '--enable-tools' dnl
+are incompatible])],
+     [enable_tools=no])
+   AS_VAR_IF([enable_python_bindings], [yes],
+     [AC_MSG_ERROR([options '--enable-lib-core-only' and dnl
+'--enable-python-bindings' are incompatible])])],
+  [AS_VAR_IF([enable_examples], [auto], [enable_examples=yes])])
+AM_CONDITIONAL([ENABLE_EXAMPLES], [test x"$enable_examples" = xyes])
+
+AS_VAR_IF([enable_netcdf], [no],
+  [AS_VAR_IF([enable_tools], [yes],
+     [AC_MSG_ERROR([options '--enable-tools' and '--disable-netcdf' are dnl
+incompatible])])])
+
+AS_VAR_IF([enable_python_bindings], [yes],
+  [AS_VAR_IF([with_pic], [no],
+     [AC_MSG_ERROR([options '--enable-python-bindings' and '--without-pic' dnl
+are incompatible])],
+     [with_pic=yes])])
+
+AS_VAR_IF([with_pic], [auto], [with_pic=no])
 
 dnl Tests for the C compiler:
 dnl   Make sure conftest.dSYM is removed when configured on MacOS with
@@ -65,10 +154,8 @@ AS_VAR_IF([ac_cv_prog_cc_c99], [no],
 m4_popdef([AC_PROG_CC_C_O])dnl
 AC_C_RESTRICT
 ACX_COMPILER_CC_VENDOR_SIMPLE
-AS_VAR_IF([enable_rpaths], [yes],
-  [ACX_SHLIB_CC_RPATH_FLAG])
-AS_IF([test "x$with_pic" != xno],
-  [ACX_SHLIB_CC_PIC_FLAG])
+AS_VAR_IF([enable_rpaths], [yes], [ACX_SHLIB_CC_RPATH_FLAG])
+AS_VAR_IF([with_pic], [yes], [ACX_SHLIB_CC_PIC_FLAG])
 
 dnl Tests for static library generation tools:
 AC_ARG_VAR([AR], [archiver command])
@@ -80,49 +167,6 @@ AC_ARG_VAR([RANLIB], [archive indexer command])
 AC_PROG_RANLIB
 
 AC_ARG_VAR([MPI_LAUNCH], [MPI launcher command])
-
-AC_ARG_ENABLE([lib-core-only],
-  [AS_HELP_STRING([--enable-lib-core-only],
-     [omit building model coupling interface (libyac_mci), examples, and utility
-programs @<:@default=no@:>@])], [],
-  [enable_lib_core_only=no])
-AM_CONDITIONAL([ENABLE_LIB_CORE_ONLY], [test x"$enable_lib_core_only" = xyes])
-
-AC_ARG_ENABLE([examples],
-  [AS_HELP_STRING([--enable-examples],
-     [build the example programs @<:@default=auto@:>@])], [],
-  [enable_examples=auto])
-AS_VAR_IF([enable_examples], [auto],
-  [AS_VAR_IF([enable_lib_core_only], [no], [enable_examples=yes])],
-dnl Options --enable-lib-core-only and --enable-examples are incompatible. If
-dnl both of them equal to 'yes', it is the user's choice and we can stop with
-dnl an error:
-  [AS_IF([test x"${enable_lib_core_only}${enable_examples}" = xyesyes],
-     [AC_MSG_ERROR([options '--enable-lib-core-only' and dnl
-'--enable-examples' are incompatible])])])
-
-AM_CONDITIONAL([ENABLE_EXAMPLES], [test x"$enable_examples" = xyes])
-
-AC_ARG_ENABLE([tools],
-  [AS_HELP_STRING([--enable-tools],
-     [build the utility programs @<:@default=auto@:>@])], [],
-  [enable_tools=auto])
-
-AS_VAR_IF([enable_tools], [auto],
-dnl We do not have tools that can be built without NetCDF, therefore, we should
-dnl postpone the decision until we check for the library. However, we keep
-dnl things simple because we do not install the tools (i.e. do not make any
-dnl promises) and we might actually have some tools that will not require NetCDF
-dnl in the future.
-  [AS_VAR_IF([enable_lib_core_only], [no], [enable_tools=yes])],
-dnl Options --enable-lib-core-only and --enable-tools are incompatible. If
-dnl both of them equal to 'yes', it is the user's choice and we can stop with
-dnl an error:
-  [AS_IF([test x"${enable_lib_core_only}${enable_tools}" = xyesyes],
-     [AC_MSG_ERROR([options '--enable-lib-core-only' and dnl
-'--enable-tools' are incompatible])])])
-
-AM_CONDITIONAL([ENABLE_TOOLS], [test x"$enable_tools" = xyes])
 
 dnl Tests for the Fortran compiler:
 AC_PROG_FC
@@ -145,10 +189,8 @@ ACX_LANG_MACRO_FLAG([AC_SUBST([FCPPDEF], ["$acx_cv_fc_macro_flag"])])
 ACX_FC_MODULE_CHECK([ISO_C_BINDING])
 ACX_FC_PP_COMMENTS([], [:])
 ACX_COMPILER_FC_VENDOR_SIMPLE
-AS_VAR_IF([enable_rpaths], [yes],
-  [ACX_SHLIB_FC_RPATH_FLAG])
-AS_IF([test "x$with_pic" != xno],
-  [ACX_SHLIB_FC_PIC_FLAG])
+AS_VAR_IF([enable_rpaths], [yes], [ACX_SHLIB_FC_RPATH_FLAG])
+AS_VAR_IF([with_pic], [yes], [ACX_SHLIB_FC_PIC_FLAG])
 
 AS_IF([test "`cd $srcdir && pwd`" != "`pwd`"],
   [AC_SUBST([yac_fcisrc], [" ${FCPPINC}\$(srcdir)"])dnl
@@ -195,25 +237,6 @@ dnl Variables for pkg-config file generation:
 AC_SUBST([YAC_PKGCONF_CLIBS], [''])
 AM_SUBST_NOTMAKE([YAC_PKGCONF_CLIBS])
 
-AC_ARG_WITH([external-lapack],
-[  --with-external-lapack  specify the interface to be used for enabling LAPACK
-                          functions. The value of the argument is either 'yes',
-                          'no', 'auto' or a space-separated list of the
-                          following:
-                              'mkl' - Intel MKL LAPACKE interface;
-                              'lapacke' - Netlib LAPACKE interface;
-                              'atlas' - ATLAS CLAPACK interface;
-                              'clapack' - Netlib CLAPACK interface;
-                              'fortran' - Fortran LAPACK interface.
-                          If set to 'no', the bundled (very limited) version of
-                          CLAPACK library is used. @<:@default=auto@:>@], [],
-[with_external_lapack=auto])
-
-AC_ARG_WITH([external-mtime],
-  [AS_HELP_STRING([--with-external-mtime],
-     [use external mtime instead of the bundled one @<:@default=no@:>@])], [],
-  [with_external_mtime=no])
-
 dnl Check for required libraries. There are several considerations regarding
 dnl how the detection of the required libraries should be implemented:
 dnl   1. A library might directly or indirectly depend on many other libraries.
@@ -257,13 +280,6 @@ yac_have_pthread=no
 AX_PTHREAD([AS_VAR_IF([PTHREAD_CC], ["$CC"], [yac_have_pthread=yes])])
 AS_VAR_IF([yac_have_pthread], [no], [PTHREAD_LIBS=;PTHREAD_CFLAGS=])
 AM_CONDITIONAL([TEST_PTHREAD], [test x"$yac_have_pthread" = xyes])
-
-dnl Checks for MPI libraries.
-AC_ARG_ENABLE([mpi-checks],
-  [AS_HELP_STRING([--enable-mpi-checks],
-     [enable configure-time checks of MPI library for known defects ]dnl
-[@<:@default=yes@:>@])], [],
-  [enable_mpi_checks=yes])
 
 dnl Checks for C MPI headers and libraries.
 
@@ -339,13 +355,6 @@ CFLAGS=$yac_save_CFLAGS; MPI_LAUNCH=$yac_save_MPI_LAUNCH
 FCFLAGS=$yac_save_FCFLAGS; LIBS=$yac_save_LIBS
 AC_LANG_POP([Fortran])
 
-AC_ARG_ENABLE([concurrent-mpi-tests],
-  [AS_HELP_STRING([--enable-concurrent-mpi-tests],
-     [allow for simultaneous runs of MPI tests @<:@default=no@:>@])], [],
-  [enable_concurrent_mpi_tests=no])
-AM_CONDITIONAL([ENABLE_CONCURRENT_MPI_TESTS],
-  [test x"$enable_concurrent_mpi_tests" = xyes])
-
 dnl Checks for YAXT library.
 
 ACX_LANG_PACKAGE_INIT([YAXT], [-I], [-L])
@@ -419,11 +428,6 @@ Alternatively, you can disable this test with the configure argument
 
 dnl Checks for NetCDF library.
 
-AC_ARG_ENABLE([netcdf],
-  [AS_HELP_STRING([--enable-netcdf],
-     [enable NetCDF support @<:@default=auto@:>@])], [],
-  [enable_netcdf=auto])
-
 ACX_LANG_PACKAGE_INIT([NetCDF], [-I], [-L])
 
 AS_IF([test x"$enable_netcdf" != xno],
@@ -439,12 +443,14 @@ AS_IF([test x"$enable_netcdf" != xno],
          AC_DEFINE([YAC_NETCDF_ENABLED], [], [Enable NetCDF support])
          AC_MSG_NOTICE([NetCDF support is enabled])
          enable_netcdf=yes],
-        [AS_VAR_IF([enable_netcdf], [auto],
+        [AS_IF([test "x$enable_netcdf" = xauto && dnl
+test "x$enable_tools" != xyes],
            [AC_MSG_WARN([cannot link to NetCDF library, dnl
 NetCDF support is disabled])
             enable_netcdf=no],
            [AC_MSG_FAILURE([cannot link to NetCDF library])])])],
-     [AS_VAR_IF([enable_netcdf], [auto],
+     [AS_IF([test "x$enable_netcdf" = xauto && dnl
+test "x$enable_tools" != xyes],
         [AC_MSG_WARN([netcdf.h not found, NetCDF support is disabled])
          enable_netcdf=no],
         [AC_MSG_FAILURE([netcdf.h not found])])], [//])
@@ -452,6 +458,9 @@ NetCDF support is disabled])
 
 AS_VAR_IF([enable_netcdf], [no], [NETCDF_CLIBS=;NETCDF_CFLAGS=])
 AM_CONDITIONAL([HAVE_NETCDF], [test x"$enable_netcdf" = xyes])
+
+AS_VAR_IF([enable_tools], [auto], [enable_tools=$enable_netcdf])
+AM_CONDITIONAL([ENABLE_TOOLS], [test x"$enable_tools" = xyes])
 
 dnl Checks for fyaml.
 
@@ -680,23 +689,6 @@ AM_CONDITIONAL([EXTERNAL_LAPACK], [test x"$with_external_lapack" != xno])
 
 dnl Checks for Python bindings.
 
-AC_ARG_ENABLE([python-bindings],
-  [AS_HELP_STRING([--enable-python-bindings],
-     [enable Python bindings @<:@default=no@:>@])], [],
-  [enable_python_bindings=no])
-
-AS_VAR_IF([enable_python_bindings], [yes],
-  [AS_VAR_IF([enable_lib_core_only], [yes],
-     [AC_MSG_ERROR([options '--enable-lib-core-only' and dnl
-'--enable-python-bindings' are incompatible])])
-   AS_VAR_IF([with_pic], [no],
-     [AC_MSG_ERROR([options '--without-pic' and '--enable-python-bindings' dnl
-are incompatible])],
-     [with_pic=yes])])
-
-AM_CONDITIONAL([ENABLE_PYTHON_BINDINGS],
-  [test x"$enable_python_bindings" = xyes])
-
 AS_VAR_IF([enable_python_bindings], [yes],
   [AC_ARG_VAR([PYTHON], [Python interpreter command])dnl
    ACX_PROG_SEARCH([PYTHON], [python3 python],
@@ -807,7 +799,7 @@ AS_IF([test -n "$LIBS"], [AS_VAR_APPEND([YAC_PKGCONF_CLIBS], [" $LIBS"])])
 AS_IF([test -n "$YAC_PKGCONF_CLIBS"],
   [YAC_PKGCONF_CLIBS="-lyac_core $YAC_PKGCONF_CLIBS"],
   [YAC_PKGCONF_CLIBS='-lyac_core'])
-AS_VAR_IF([enable_lib_core_only],[no],
+AS_VAR_IF([enable_lib_core_only], [no],
   [YAC_PKGCONF_CLIBS="-lyac_mci $YAC_PKGCONF_CLIBS"])
 
 AS_VAR_IF([enable_lib_core_only], [no],
