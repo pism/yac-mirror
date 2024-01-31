@@ -22,10 +22,10 @@ struct yac_grid_cell {
 };
 
 enum yac_cell_type {
-  LON_LAT_CELL,
-  LAT_CELL,
-  GREAT_CIRCLE_CELL,
-  MIXED_CELL
+  YAC_LON_LAT_CELL,
+  YAC_LAT_CELL,
+  YAC_GREAT_CIRCLE_CELL,
+  YAC_MIXED_CELL
 };
 
 /**

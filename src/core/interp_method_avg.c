@@ -81,7 +81,7 @@ static enum yac_cell_type determine_cell_type(
   enum yac_edge_type const * edge_types,
   size_t const * edge_indices, size_t num_edges) {
 
-  if (edge_types == NULL) return GREAT_CIRCLE_CELL;
+  if (edge_types == NULL) return YAC_GREAT_CIRCLE_CELL;
 
   int edge_type_flag = 0;
 
@@ -97,17 +97,17 @@ static enum yac_cell_type determine_cell_type(
         (temp_edges[0] == temp_edges[2]) &&
         (temp_edges[1] == temp_edges[3]) &&
         (temp_edges[0] != temp_edges[1]))
-      return LON_LAT_CELL;
+      return YAC_LON_LAT_CELL;
   }
 
   for (size_t i = 0; i < num_edges; ++i)
     edge_type_flag |= (1 << (edge_types[edge_indices[i]] == YAC_LAT_CIRCLE_EDGE));
 
   enum yac_cell_type cell_types[4] =
-    {GREAT_CIRCLE_CELL,
-     GREAT_CIRCLE_CELL,
-     LAT_CELL,
-     MIXED_CELL};
+    {YAC_GREAT_CIRCLE_CELL,
+     YAC_GREAT_CIRCLE_CELL,
+     YAC_LAT_CELL,
+     YAC_MIXED_CELL};
   return cell_types[edge_type_flag];
 }
 #undef IS_LON_LAT
@@ -666,12 +666,12 @@ static int compute_weights_bary_yes(
   double const tol = 1e-9;
 
   YAC_ASSERT(
-    (cell_type == LON_LAT_CELL) ||
-    (cell_type == GREAT_CIRCLE_CELL),
+    (cell_type == YAC_LON_LAT_CELL) ||
+    (cell_type == YAC_GREAT_CIRCLE_CELL),
     "ERROR(compute_weights_bary_yes): barycentric coordinates "
     "are only supported for great circle edge cells and lon lat cells")
 
-  if (cell_type == LON_LAT_CELL) {
+  if (cell_type == YAC_LON_LAT_CELL) {
 
     // compute weights
     compute_weights_bary_reg(tgt_coords, src_coords, weights);
@@ -783,11 +783,11 @@ static int compute_weights_bary_no(
   double const tol = 1e-9;
 
   YAC_ASSERT(
-    (cell_type == LON_LAT_CELL) || (cell_type == GREAT_CIRCLE_CELL),
+    (cell_type == YAC_LON_LAT_CELL) || (cell_type == YAC_GREAT_CIRCLE_CELL),
     "ERROR(compute_weights_bary_no): barycentric coordinates "
     "are only supported for great circle edge cells and lon lat cells")
 
-  if (cell_type == LON_LAT_CELL) {
+  if (cell_type == YAC_LON_LAT_CELL) {
 
     // compute weights
     compute_weights_bary_reg(tgt_coords, src_coords, weights);

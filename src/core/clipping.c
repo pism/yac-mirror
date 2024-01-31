@@ -132,7 +132,7 @@ void yac_compute_overlap_info (size_t N,
 
   // special case: target is a triangle or a lon-lat cell -> no triangulation
   // of the target is required
-  if ( target_cell.num_corners < 4 || target_cell_type == LON_LAT_CELL ) {
+  if ( target_cell.num_corners < 4 || target_cell_type == YAC_LON_LAT_CELL ) {
     yac_cell_clipping ( N, source_cell, target_cell, overlap_buffer);
     for (size_t i = 0; i < N; ++i) {
       if (overlap_buffer[i].num_corners > 1) {
@@ -165,7 +165,7 @@ void yac_compute_overlap_info (size_t N,
   // in order to also support other edge types, additional work would be
   // required
   YAC_ASSERT(
-    target_cell_type == GREAT_CIRCLE_CELL,
+    target_cell_type == YAC_GREAT_CIRCLE_CELL,
     "ERROR(yac_compute_overlap_info): invalid target cell type")
 
   // data structure to hold the triangles of the target cell
@@ -276,7 +276,7 @@ static enum yac_cell_type get_cell_type(struct yac_grid_cell target_cell) {
   YAC_ASSERT(
     target_cell.num_corners > 0, "ERROR(get_cell_type): cell without edge")
 
-  enum yac_cell_type cell_type = MIXED_CELL;
+  enum yac_cell_type cell_type = YAC_MIXED_CELL;
 
   // if the cell is a typical lon-lat cell
   if ((target_cell.num_corners == 4) &&
@@ -289,7 +289,7 @@ static enum yac_cell_type get_cell_type(struct yac_grid_cell target_cell) {
         target_cell.edge_type[2] == YAC_LON_CIRCLE_EDGE &&
         target_cell.edge_type[3] == YAC_LAT_CIRCLE_EDGE))) {
 
-    cell_type = LON_LAT_CELL;
+    cell_type = YAC_LON_LAT_CELL;
 
   } else {
 
@@ -312,17 +312,17 @@ static enum yac_cell_type get_cell_type(struct yac_grid_cell target_cell) {
       for (i = 0; i < 3; ++i) if (target_cell.edge_type[i] == YAC_LAT_CIRCLE_EDGE) break;
       size_t pol_index = (3 + i - 1) % 3;
       if (fabs(fabs(target_cell.coordinates_xyz[pol_index][2])-1.0) <
-          yac_angle_low_tol) cell_type = LON_LAT_CELL;
+          yac_angle_low_tol) cell_type = YAC_LON_LAT_CELL;
 
     // if the cell only consists of great circle edges
-    } else if (count_lat_edges == 0) cell_type = GREAT_CIRCLE_CELL;
+    } else if (count_lat_edges == 0) cell_type = YAC_GREAT_CIRCLE_CELL;
 
     // if the cell only consists of lat circle edges
-    else if (count_great_circle_edges == 0) cell_type = LAT_CELL;
+    else if (count_great_circle_edges == 0) cell_type = YAC_LAT_CELL;
   }
 
   YAC_ASSERT(
-    cell_type != MIXED_CELL,
+    cell_type != YAC_MIXED_CELL,
     "invalid cell type (cell contains edges consisting "
     "of great circles and circles of latitude)")
 
@@ -1088,7 +1088,7 @@ void yac_cell_clipping (size_t N,
   enum yac_cell_type tgt_cell_type = get_cell_type(target_cell);
 
   YAC_ASSERT(
-   tgt_cell_type != MIXED_CELL,
+   tgt_cell_type != YAC_MIXED_CELL,
    "invalid target cell type (cell contains edges consisting "
    "of great circles and circles of latitude)")
 
@@ -1130,7 +1130,7 @@ void yac_cell_clipping (size_t N,
     enum yac_cell_type src_cell_type = get_cell_type(source_cell[n]);
 
     YAC_ASSERT(
-      src_cell_type != MIXED_CELL,
+      src_cell_type != YAC_MIXED_CELL,
       "invalid source cell type (cell contains edges consisting "
       "of great circles and circles of latitude)")
 
@@ -1151,13 +1151,13 @@ void yac_cell_clipping (size_t N,
     double fabs_tgt_coordinate_z = fabs(target_cell.coordinates_xyz[0][2]);
     double fabs_src_coordinate_z = fabs(source_cell[n].coordinates_xyz[0][2]);
 
-    // in the case that source and target cell are both LAT_CELL's, than the
+    // in the case that source and target cell are both YAC_LAT_CELL's, than the
     // bigger one has to be the target cell
-    // a similar problem occurs when the target cell is a LAT_CELL and the
-    // source is a GREAT_CIRCLE_CELL which overlaps with the pole that is also
+    // a similar problem occurs when the target cell is a YAC_LAT_CELL and the
+    // source is a YAC_GREAT_CIRCLE_CELL which overlaps with the pole that is also
     // include in the target cell
-    if (((tgt_cell_type == LAT_CELL) && (src_cell_type == GREAT_CIRCLE_CELL)) ||
-        ((tgt_cell_type == LAT_CELL) && (src_cell_type == LAT_CELL) &&
+    if (((tgt_cell_type == YAC_LAT_CELL) && (src_cell_type == YAC_GREAT_CIRCLE_CELL)) ||
+        ((tgt_cell_type == YAC_LAT_CELL) && (src_cell_type == YAC_LAT_CELL) &&
          (fabs_tgt_coordinate_z > fabs_src_coordinate_z))) {
 
       copy_point_list(target_list, &temp_list);
@@ -1370,11 +1370,11 @@ void yac_cell_lat_clipping (size_t N,
     enum yac_cell_type src_cell_type = get_cell_type(cells[n]);
 
     YAC_ASSERT(
-      src_cell_type != MIXED_CELL,
+      src_cell_type != YAC_MIXED_CELL,
       "invalid source cell type (cell contains edges consisting "
       "of great circles and circles of latitude)\n")
 
-    if (src_cell_type == LON_LAT_CELL) {
+    if (src_cell_type == YAC_LON_LAT_CELL) {
 
       yac_lon_lat_cell_lat_clipping(
         cells + n, z_bounds[upper_bound_idx], z_bounds[lower_bound_idx],
