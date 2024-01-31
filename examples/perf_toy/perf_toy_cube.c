@@ -67,9 +67,9 @@ int main (int argc, char *argv[]) {
     long fsize = ftell(f);
     fseek(f, 0, SEEK_SET);  /* same as rewind(f); */
 
-    char *string = xmalloc(fsize + 1);
+    char *string = malloc(fsize + 1);
     size_t dummy = fread(string, 1, fsize, f);
-    UNUSED(dummy);
+    (void)(dummy); //UNUSED
     fclose(f);
     free(string);
   }
@@ -146,8 +146,8 @@ int main (int argc, char *argv[]) {
     "cube_grid", nbr_vertices, nbr_cells, (int*)num_vertices_per_cell,
     x_vertices, y_vertices, (int*)cell_to_vertex, &grid_id);
 
-  int * cell_core_mask = xmalloc(nbr_cells * sizeof(*cell_core_mask));
-  int * corner_core_mask = xmalloc(nbr_vertices * sizeof(*corner_core_mask));
+  int * cell_core_mask = malloc(nbr_cells * sizeof(*cell_core_mask));
+  int * corner_core_mask = malloc(nbr_vertices * sizeof(*corner_core_mask));
   for (int i = 0; i < nbr_cells; ++i)
     cell_core_mask[i] = global_cell_id_rank[i] == -1;
   for (int i = 0; i < nbr_vertices; ++i)
@@ -192,15 +192,15 @@ int main (int argc, char *argv[]) {
   time = toc-tic;
   printf("CUBE: Time for search %f\n", time ); 
 
-  double * conserv_in = xmalloc(nbr_cells * sizeof(*conserv_in));
-  double * avg_in = xmalloc(nbr_vertices * sizeof(*avg_in));
+  double * conserv_in = malloc(nbr_cells * sizeof(*conserv_in));
+  double * avg_in = malloc(nbr_vertices * sizeof(*avg_in));
 
   for (unsigned i = 0; i < nbr_cells; ++i)
     conserv_in[i] = -10;
   for (unsigned i = 0; i < nbr_vertices; ++i) avg_in[i] = -10;
 
-  double * cell_out = xmalloc(nbr_cells * sizeof(*cell_out));
-  double * vertex_out = xmalloc(nbr_vertices * sizeof(*vertex_out));
+  double * cell_out = malloc(nbr_cells * sizeof(*cell_out));
+  double * vertex_out = malloc(nbr_vertices * sizeof(*vertex_out));
 
   int err;
   int info;

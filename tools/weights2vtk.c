@@ -6,17 +6,15 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <string.h>
+#include <math.h>
 
 #include <netcdf.h>
 
 #include "read_icon_grid.h"
 #include "read_mpiom_grid.h"
 #include "read_scrip_grid.h"
-#include "utils_common.h"
-#include "geometry.h"
 #include "vtk_output.h"
 #include "generate_cubed_sphere.h"
-#include "io_utils.h"
 
 #define YAC_WEIGHT_FILE_VERSION_1_0_STRING "yac weight file 1.0"
 
@@ -81,6 +79,15 @@ static char const * cmd;
       exit(EXIT_FAILURE); \
     } \
   }
+
+static inline void normalise_vector(double v[]) {
+
+   double norm = 1.0 / sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2]);
+
+   v[0] *= norm;
+   v[1] *= norm;
+   v[2] *= norm;
+}
 
 /** \example test_weights2vtk.c
  * A test for weights2vtk utility program.
@@ -209,7 +216,7 @@ static void read_link_data(
   size_t version_len;
   char * version;
   YAC_HANDLE_ERROR(nc_inq_attlen(ncid, NC_GLOBAL, "version", &version_len));
-  version = xmalloc(version_len + 1);
+  version = malloc(version_len + 1);
   version[version_len] = '\0';
   YAC_HANDLE_ERROR(nc_get_att_text(ncid, NC_GLOBAL, "version", version));
   YAC_ASSERT(
@@ -223,7 +230,7 @@ static void read_link_data(
   char * str_link;
   var_id = NC_GLOBAL;
   YAC_HANDLE_ERROR(nc_inq_attlen(ncid, var_id, "contains_links", &str_link_len));
-  str_link = xmalloc(str_link_len + 1);
+  str_link = malloc(str_link_len + 1);
   str_link[str_link_len] = '\0';
   YAC_HANDLE_ERROR(nc_get_att_text(ncid, var_id, "contains_links", str_link));
 
@@ -257,7 +264,7 @@ static void read_link_data(
   YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_links_in_file));
   YAC_ASSERT(num_links_in_file > 0, "no links defined")
   *num_links = num_links_in_file;
-  *links = xmalloc(num_links_in_file * sizeof(**links));
+  *links = malloc(num_links_in_file * sizeof(**links));
 
   // get number of pointsets
   size_t num_pointsets = 0;
@@ -274,7 +281,7 @@ static void read_link_data(
     "wrong max location string length in weight file")
 
   // get source locations
-  *src_locations = xmalloc(num_pointsets * sizeof(**src_locations));
+  *src_locations = malloc(num_pointsets * sizeof(**src_locations));
   yac_nc_inq_varid(ncid, "src_locations", &var_id);
 
   for (unsigned i = 0; i < num_pointsets; ++i) {
@@ -299,7 +306,7 @@ static void read_link_data(
 
   // get number of links per pointset
   unsigned * num_links_per_pointset =
-    xmalloc(num_pointsets * sizeof(*num_links_per_pointset));
+    malloc(num_pointsets * sizeof(*num_links_per_pointset));
   yac_nc_inq_varid(ncid, "num_links_per_src_field", &var_id);
   YAC_HANDLE_ERROR(nc_get_var_uint(ncid, var_id, num_links_per_pointset));
 
@@ -311,7 +318,7 @@ static void read_link_data(
   free(num_links_per_pointset);
 
   // get links
-  int * address = xmalloc(num_links_in_file * sizeof(*address));
+  int * address = malloc(num_links_in_file * sizeof(*address));
   yac_nc_inq_varid(ncid, "src_address", &var_id);
   YAC_HANDLE_ERROR(nc_get_var_int(ncid, var_id, address));
   *max_src_idx = 0;
@@ -333,7 +340,7 @@ static void read_link_data(
   }
   free(address);
 
-  double * weights = xmalloc(num_links_in_file * sizeof(*weights));
+  double * weights = malloc(num_links_in_file * sizeof(*weights));
   yac_nc_inq_varid(ncid, "remap_matrix", &var_id);
   YAC_HANDLE_ERROR(nc_get_var_double(ncid, var_id, weights));
   for (size_t i = 0; i < num_links_in_file; ++i)
@@ -456,7 +463,7 @@ static void write_data_to_file(char const * filename,
   size_t total_num_polygons =
     num_polygons[0] + num_polygons[1] + num_polygons[2];
 
-  yac_coordinate_pointer points = xmalloc(total_num_points * sizeof(*points));
+  yac_coordinate_pointer points = malloc(total_num_points * sizeof(*points));
 
   // get the point data of the grids
   memcpy(points, src_grid.vertex_coordinates,
@@ -468,7 +475,7 @@ static void write_data_to_file(char const * filename,
     points + num_grid_corners[0] + num_grid_corners[1]);
 
   unsigned * num_points_per_polygon =
-    xmalloc(total_num_polygons * sizeof(*num_points_per_polygon));
+    malloc(total_num_polygons * sizeof(*num_points_per_polygon));
   unsigned num_points_per_polygon_sum[3] = {0, 0, 0};
   for (size_t i = 0; i < num_polygons[0]; ++i) {
     num_points_per_polygon_sum[0] +=
@@ -485,7 +492,7 @@ static void write_data_to_file(char const * filename,
   num_points_per_polygon_sum[2] = 2 * num_polygons[2];
 
   unsigned * polygon_data =
-    xmalloc((num_points_per_polygon_sum[0] + num_points_per_polygon_sum[1] +
+    malloc((num_points_per_polygon_sum[0] + num_points_per_polygon_sum[1] +
              num_points_per_polygon_sum[2]) * sizeof(*polygon_data));
   get_grid_cell_data(&src_grid, polygon_data, 0);
   get_grid_cell_data(&tgt_grid, polygon_data + num_points_per_polygon_sum[0],
@@ -498,7 +505,7 @@ static void write_data_to_file(char const * filename,
   // generate scalar data
   //------------------------------------
 
-  unsigned * polygon_type = xmalloc(total_num_polygons * sizeof(*polygon_type));
+  unsigned * polygon_type = malloc(total_num_polygons * sizeof(*polygon_type));
   for (size_t i = 0; i < num_polygons[0]; ++i) polygon_type[i] = 0;
   for (size_t i = 0; i < num_polygons[1]; ++i)
     polygon_type[num_polygons[0] + i] = 1;
@@ -507,14 +514,14 @@ static void write_data_to_file(char const * filename,
 
   double * weights = NULL;
   if (num_links > 0) {
-    weights = xmalloc(total_num_polygons * sizeof(*weights));
+    weights = malloc(total_num_polygons * sizeof(*weights));
     for (size_t i = 0; i < num_polygons[0] + num_polygons[1]; ++i)
       weights[i] = -1;
     for (size_t i = 0; i < num_polygons[2]; ++i)
      weights[i + num_polygons[0] + num_polygons[1]] = links[i].weight;
   }
 
-  int * cell_ids = xmalloc(total_num_polygons * sizeof(*cell_ids));
+  int * cell_ids = malloc(total_num_polygons * sizeof(*cell_ids));
   if (src_grid.cell_ids != NULL) {
     for (size_t i = 0; i < num_polygons[0]; ++i)
       cell_ids[i] = (int)(src_grid.cell_ids[i]);
@@ -531,7 +538,7 @@ static void write_data_to_file(char const * filename,
   for (size_t i = 0; i < num_polygons[2]; ++i)
     cell_ids[num_polygons[0] + num_polygons[1] + i] = (int)i;
 
-  int * vertex_ids = xmalloc(total_num_points * sizeof(*vertex_ids));
+  int * vertex_ids = malloc(total_num_points * sizeof(*vertex_ids));
   if (src_grid.vertex_ids != NULL) {
     for (size_t i = 0; i < src_grid.num_vertices; ++i)
       vertex_ids[i] = (int)(src_grid.vertex_ids[i]);
@@ -719,7 +726,7 @@ void parse_arguments(int argc, char ** argv,
 
 static double * generate_vertices(double start, double end, size_t count) {
 
-  double * vertices = xmalloc(count * sizeof(*vertices));
+  double * vertices = malloc(count * sizeof(*vertices));
 
   double d = (end - start) / (double)(count - 1);
 

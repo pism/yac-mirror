@@ -9,8 +9,8 @@
 #include <string.h>
 #include <netcdf.h>
 
-#include "io_utils.h"
 #include "tests.h"
+#include "yac_core.h"
 #include "weight_file_common.h"
 
 static void write_scrip_grid(

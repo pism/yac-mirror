@@ -13,9 +13,10 @@
 #include <math.h>
 
 #include "yac_interface.h"
+#include "yac_core.h"
 #include "vtk_output.h"
-#include "utils_common.h"
-#include "geometry.h"
+
+#define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
 const char * fieldName[] = { "AtoB",
                              "BtoA"};
@@ -56,6 +57,7 @@ static void dummy_compB (char const * configFilename);
 
 static void parse_arguments(
   int argc, char ** argv, char const ** configFilenamem, char const ** gridPath);
+static inline void LLtoXYZ(double lon, double lat, double p_out[]);
 
 /* -------------------------------------------------------------------- */
 
@@ -118,7 +120,7 @@ static void remove_duplicated_vertices(double * temp_vertex_lon,
                                        int * old_to_new_id) {
 
    struct point_with_index * sort_array =
-      xmalloc(*temp_nbr_vertices * sizeof(*sort_array));
+      malloc(*temp_nbr_vertices * sizeof(*sort_array));
 
    for (int i = 0; i < *temp_nbr_vertices; ++i) {
 
@@ -202,7 +204,7 @@ static void read_compA_grid_data(char const * gridPath,
   "mesh_compA_convex.txt";
 #endif
 
-  char * full_gridFilename = xmalloc(strlen(gridPath) + strlen(gridFilename) + 2);
+  char * full_gridFilename = malloc(strlen(gridPath) + strlen(gridFilename) + 2);
   sprintf(full_gridFilename, "%s/%s", gridPath, gridFilename);
 
   char* inFormat0 = "%s %*s %*s";
@@ -230,10 +232,10 @@ static void read_compA_grid_data(char const * gridPath,
 
   *nbr_vertices = nbr_vertices_per_cell * (*nbr_cells);
 
-  *buffer_lon = xmalloc ( *nbr_cells * sizeof(*buffer_lon) );
-  *buffer_lat = xmalloc ( *nbr_cells * sizeof(*buffer_lat) );
-  *buffer_lonv = xmalloc ( (*nbr_vertices) * sizeof(*buffer_lonv) );
-  *buffer_latv = xmalloc ( (*nbr_vertices) * sizeof(*buffer_latv) );
+  *buffer_lon = malloc ( *nbr_cells * sizeof(*buffer_lon) );
+  *buffer_lat = malloc ( *nbr_cells * sizeof(*buffer_lat) );
+  *buffer_lonv = malloc ( (*nbr_vertices) * sizeof(*buffer_lonv) );
+  *buffer_latv = malloc ( (*nbr_vertices) * sizeof(*buffer_latv) );
 
   for ( int i = 0; i < *nbr_cells; ++i ) {
     YAC_ASSERT(1 == fscanf ( inData, inFormat1, &((*buffer_lon)[i]) ),
@@ -301,11 +303,11 @@ static void read_compA_grid_data(char const * gridPath,
 
   // Connectivity
 
-  (*cell_to_vertex) = xmalloc ( (*nbr_cells) * nbr_vertices_per_cell *
+  (*cell_to_vertex) = malloc ( (*nbr_cells) * nbr_vertices_per_cell *
                                 sizeof(**cell_to_vertex) );
-  (*num_vertices_per_cell) = xmalloc ( *nbr_cells * sizeof(**num_vertices_per_cell) );
+  (*num_vertices_per_cell) = malloc ( *nbr_cells * sizeof(**num_vertices_per_cell) );
 
-  int * old_to_new_id = xmalloc((*nbr_vertices) * sizeof(*old_to_new_id));
+  int * old_to_new_id = malloc((*nbr_vertices) * sizeof(*old_to_new_id));
   remove_duplicated_vertices(*buffer_lonv, *buffer_latv, nbr_vertices,
                              old_to_new_id);
 
@@ -371,8 +373,8 @@ static void dummy_compA (char const * configFilename, char const * gridPath) {
 
   // Decomposition information
 
-  global_index = xmalloc ( nbr_cells * sizeof(*global_index) ) ;
-  cell_core_mask  = xmalloc ( nbr_cells * sizeof(*cell_core_mask) );
+  global_index = malloc ( nbr_cells * sizeof(*global_index) ) ;
+  cell_core_mask  = malloc ( nbr_cells * sizeof(*cell_core_mask) );
 
   for ( int i = 0; i < nbr_cells; ++i ) {
     global_index[i] = i;
@@ -393,7 +395,7 @@ static void dummy_compA (char const * configFilename, char const * gridPath) {
 
   // Define fields
 
-  field_id = xmalloc ( no_of_fields * sizeof(*field_id));
+  field_id = malloc ( no_of_fields * sizeof(*field_id));
 
   for ( int i = 0; i < no_of_fields; ++i )
     yac_cdef_field ( fieldName[i],
@@ -408,8 +410,8 @@ static void dummy_compA (char const * configFilename, char const * gridPath) {
 
   // Data exchange
 
-  recv_buffer = xmalloc (nbr_cells * sizeof (*recv_buffer) );
-  send_buffer = xmalloc (nbr_cells * sizeof (*send_buffer) );
+  recv_buffer = malloc (nbr_cells * sizeof (*recv_buffer) );
+  send_buffer = malloc (nbr_cells * sizeof (*send_buffer) );
 
   for ( int i = 0; i < nbr_cells; ++i ) recv_buffer[i] = 20.0;
   for ( int i = 0; i < nbr_cells; ++i ) send_buffer[i] = (double) i;
@@ -535,8 +537,8 @@ static void dummy_compB (char const * configFilename) {
   nbr_vertices[0] = nbr_cells[0] + 1;
   nbr_vertices[1] = nbr_cells[1] + 1;
 
-  double * buffer_lonv = xmalloc ( nbr_vertices[0] * sizeof(*buffer_lonv) );
-  double * buffer_latv = xmalloc ( nbr_vertices[1] * sizeof(*buffer_latv) );
+  double * buffer_lonv = malloc ( nbr_vertices[0] * sizeof(*buffer_lonv) );
+  double * buffer_latv = malloc ( nbr_vertices[1] * sizeof(*buffer_latv) );
 
   // Description of reg2d elements
 
@@ -560,8 +562,8 @@ static void dummy_compB (char const * configFilename) {
 
   int total_nbr_cells =  nbr_cells[0] * nbr_cells[1];
 
-  global_index = xmalloc ( total_nbr_cells * sizeof(*global_index) ) ;
-  cell_core_mask  = xmalloc ( total_nbr_cells * sizeof(*cell_core_mask) );
+  global_index = malloc ( total_nbr_cells * sizeof(*global_index) ) ;
+  cell_core_mask  = malloc ( total_nbr_cells * sizeof(*cell_core_mask) );
 
   for ( int j = 0; j < nbr_cells[1]; ++j ) {
      for ( int i = 0; i < nbr_cells[0]; ++i ) {
@@ -575,8 +577,8 @@ static void dummy_compB (char const * configFilename) {
 
   // Center points in cells
 
-  double * buffer_lon = xmalloc ( nbr_cells[0] * sizeof(*buffer_lon) );
-  double * buffer_lat = xmalloc ( nbr_cells[1] * sizeof(*buffer_lat) );
+  double * buffer_lon = malloc ( nbr_cells[0] * sizeof(*buffer_lon) );
+  double * buffer_lat = malloc ( nbr_cells[1] * sizeof(*buffer_lat) );
 
   buffer_lon[0] = 265.6 * YAC_RAD;
   buffer_lat[0] =  58.5 * YAC_RAD;
@@ -596,7 +598,7 @@ static void dummy_compB (char const * configFilename) {
 
   // Define fields
 
-  field_id = xmalloc ( no_of_fields * sizeof(*field_id));
+  field_id = malloc ( no_of_fields * sizeof(*field_id));
 
   for ( int i = 0; i < 2; ++i )
     yac_cdef_field ( fieldName[i],
@@ -611,8 +613,8 @@ static void dummy_compB (char const * configFilename) {
 
  // Data exchange
 
-  recv_buffer = xmalloc ( total_nbr_cells * sizeof (*recv_buffer) );
-  send_buffer = xmalloc ( total_nbr_cells * sizeof (*send_buffer) );
+  recv_buffer = malloc ( total_nbr_cells * sizeof (*recv_buffer) );
+  send_buffer = malloc ( total_nbr_cells * sizeof (*send_buffer) );
 
   for ( int j = 0; j < nbr_cells[1]; ++j ) {
      for ( int i = 0; i < nbr_cells[0]; ++i ) {
@@ -658,14 +660,14 @@ static void dummy_compB (char const * configFilename) {
   // write field to vtk output file
   //----------------------------------------------------------
 
-  double * point_data = xmalloc(nbr_vertices[0] * nbr_vertices[1] * 3 * sizeof(*point_data));
+  double * point_data = malloc(nbr_vertices[0] * nbr_vertices[1] * 3 * sizeof(*point_data));
   for (int i = 0; i < nbr_vertices[1]; ++i)
     for (int j = 0; j < nbr_vertices[0]; ++j)
       LLtoXYZ(buffer_lonv[j], buffer_latv[i],
               &point_data[3*(i * nbr_vertices[0] + j)]);
 
-  unsigned * cell_corners = xmalloc(total_nbr_cells * 4 * sizeof(*cell_corners));
-  unsigned * num_points_per_cell = xmalloc(total_nbr_cells * sizeof(*num_points_per_cell));
+  unsigned * cell_corners = malloc(total_nbr_cells * 4 * sizeof(*cell_corners));
+  unsigned * num_points_per_cell = malloc(total_nbr_cells * sizeof(*num_points_per_cell));
 
   for (int i = 0; i < total_nbr_cells; ++i) {
 
@@ -748,4 +750,15 @@ static void parse_arguments(
         break;
     }
   }
+}
+
+static inline void LLtoXYZ(double lon, double lat, double p_out[]) {
+
+   while (lon < -M_PI) lon += 2.0 * M_PI;
+   while (lon >= M_PI) lon -= 2.0 * M_PI;
+
+   double cos_lat = cos(lat);
+   p_out[0] = cos_lat * cos(lon);
+   p_out[1] = cos_lat * sin(lon);
+   p_out[2] = sin(lat);
 }

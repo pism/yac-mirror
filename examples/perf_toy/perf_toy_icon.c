@@ -38,6 +38,8 @@ const char * fieldName[] = {"icon_out", "cube_out"};
 
 static void parse_arguments(
   int argc, char ** argv, char const ** configFilename, char const ** gridFilename);
+static inline void LLtoXYZ(double lon, double lat, double p_out[]);
+static inline void XYZtoLL (double const p_in[], double * lon, double * lat);
 
 int main (int argc, char *argv[]) {
 
@@ -70,9 +72,9 @@ int main (int argc, char *argv[]) {
     long fsize = ftell(f);
     fseek(f, 0, SEEK_SET);  /* same as rewind(f); */
 
-    char *string = xmalloc(fsize + 1);
+    char *string = malloc(fsize + 1);
     size_t dummy = fread(string, 1, fsize, f);
-    UNUSED(dummy);
+    (void)(dummy); // UNUSED
     fclose(f);
     free(string);
   }
@@ -189,15 +191,15 @@ int main (int argc, char *argv[]) {
   time = toc-tic;
   printf ("ICON: Time for search %f\n", time ); 
 
-  double * conserv_in = xmalloc(num_cells * sizeof(*conserv_in));
-  double * avg_in = xmalloc(num_vertices * sizeof(*avg_in));
+  double * conserv_in = malloc(num_cells * sizeof(*conserv_in));
+  double * avg_in = malloc(num_vertices * sizeof(*avg_in));
 
   for (int i = 0; i < num_cells; ++i)
     conserv_in[i] = -10;
   for (int i = 0; i < num_vertices; ++i) avg_in[i] = -10;
 
-  double * cell_out = xmalloc(num_cells * sizeof(*cell_out));
-  double * corner_out = xmalloc(num_vertices * sizeof(*corner_out));
+  double * cell_out = malloc(num_cells * sizeof(*cell_out));
+  double * corner_out = malloc(num_vertices * sizeof(*corner_out));
 
   int err, info;
 
@@ -326,8 +328,6 @@ int main (int argc, char *argv[]) {
   return EXIT_SUCCESS;
 }
 
-
-
 static void parse_arguments(
   int argc, char ** argv,
   char const ** configFilename, char const ** gridFilename) {
@@ -345,4 +345,21 @@ static void parse_arguments(
         break;
     }
   }
+}
+
+static inline void LLtoXYZ(double lon, double lat, double p_out[]) {
+
+   while (lon < -M_PI) lon += 2.0 * M_PI;
+   while (lon >= M_PI) lon -= 2.0 * M_PI;
+
+   double cos_lat = cos(lat);
+   p_out[0] = cos_lat * cos(lon);
+   p_out[1] = cos_lat * sin(lon);
+   p_out[2] = sin(lat);
+}
+
+static inline void XYZtoLL (double const p_in[], double * lon, double * lat) {
+
+   *lon = atan2(p_in[1] , p_in[0]);
+   *lat = M_PI_2 - acos(p_in[2]);
 }

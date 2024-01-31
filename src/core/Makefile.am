@@ -5,30 +5,7 @@
 lib_LIBRARIES = libyac_core.a
 
 include_HEADERS = \
-    basic_grid.h \
-    basic_grid_data.h \
-    dist_grid.h \
-    field_data.h \
-    interp_grid.h \
-    interp_method.h \
-    interp_method_avg.h \
-    interp_method_callback.h \
-    interp_method_check.h \
-    interp_method_conserv.h \
-    interp_method_creep.h \
-    interp_method_file.h \
-    interp_method_fixed.h \
-    interp_method_hcsbb.h \
-    interp_method_ncc.h \
-    interp_method_nnn.h \
-    interp_method_spmap.h \
-    interp_stack_config.h \
-    interp_weights.h \
-    interpolation.h \
-    location.h \
-    yac_core.h \
-    yac_mpi.h \
-    yac_types.h
+    yac_core.h
 
 if FCMODUC
 mo_yac_core_mod = MO_YAC_CORE.$(FCMODEXT)
@@ -152,6 +129,34 @@ libyac_core_a_SOURCES = \
     feenableexcept.h \
     interpolation_internal.h
 
+core_headers = \
+    yac_mpi.h \
+    yac_types.h \
+    basic_grid_data.h \
+    location.h \
+    field_data.h \
+    grid_cell.h \
+    basic_grid.h \
+    dist_grid.h \
+    interp_grid.h \
+    interp_method.h \
+    interp_method_avg.h \
+    interp_method_check.h \
+    interp_method_conserv.h \
+    interp_method_creep.h \
+    interp_method_ncc.h \
+    interp_method_nnn.h \
+    interp_method_fixed.h \
+    interp_method_file.h \
+    interp_method_hcsbb.h \
+    interp_method_spmap.h \
+    interp_method_callback.h \
+    interp_stack_config.h \
+    interpolation.h \
+    interp_weights.h \
+    yac_assert.h \
+    io_utils.h
+
 AM_CPPFLAGS = \
     -I$(top_builddir)/src
 
@@ -167,7 +172,7 @@ AM_FCFLAGS = $(PIC_FCFLAGS)
 $(mo_yac_core_mod): mo_yac_core.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
 
-all-local: manifest.txt
+all-local: manifest.txt yac_core.h
 
 manifest.txt: $(libyac_core_a_OBJECTS)
 	$(AM_V_GEN):;{ \
@@ -176,8 +181,16 @@ manifest.txt: $(libyac_core_a_OBJECTS)
 	  done; \
 	} >$@
 
+yac_core.h: $(core_headers)
+	{ for f in $(core_headers); do \
+	    echo "// $$f"; \
+	    grep -v "#include \"" "$(abs_top_srcdir)/src/core/$$f"; \
+	    echo ""; \
+	  done; \
+	} >$@
+
 mostlyclean-local:
-	-rm -f *.$(FCMODEXT) manifest.txt
+	-rm -f *.$(FCMODEXT) manifest.txt yac_core.h
 
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
 # and might not be compatible with the Fortran compiler:

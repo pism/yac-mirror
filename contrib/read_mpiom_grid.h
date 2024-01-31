@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "basic_grid.h"
+#include "yac_core.h"
 
 /** \example test_read_mpiom.c
  * This contains examples for yac_read_mpiom_basic_grid_data.

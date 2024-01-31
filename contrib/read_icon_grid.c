@@ -13,12 +13,11 @@
 #include <netcdf.h>
 #endif
 
-#include "basic_grid.h"
+#include "read_icon_grid.h"
 #include "utils_common.h"
 #include "io_utils.h"
-#include "read_grid.h"
-#include "read_icon_grid.h"
 #include "geometry.h"
+#include "read_grid.h"
 
 static int * get_icon_cell_mask( int ncid, size_t nbr_cells );
 static int * get_icon_connect(int ncid, size_t nbr_cells);

@@ -11,6 +11,8 @@
 #include <string.h>
 
 #include "yac_interface.h"
+#include "utils_common.h"
+#include "geometry.h"
 #include "read_icon_grid.h"
 #include "read_mpiom_grid.h"
 #include "generate_cubed_sphere.h"

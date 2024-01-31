@@ -5,10 +5,6 @@
 #ifndef IO_UTILS_H
 #define IO_UTILS_H
 
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
 #include "yac_config.h"
 #ifdef YAC_NETCDF_ENABLED
 #include <netcdf.h>
@@ -17,6 +13,8 @@
 #include <mpi.h>
 
 #include "yac_assert.h"
+
+int yac_file_exists(const char * filename);
 
 void yac_get_io_ranks(
   MPI_Comm comm, int * local_is_io, int ** io_ranks, int * num_io_ranks);

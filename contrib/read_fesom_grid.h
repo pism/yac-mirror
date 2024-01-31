@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "basic_grid.h"
+#include "yac_core.h"
 
 /** \example test_read_fesom.c
  * This contains examples for yac_read_fesom_basic_grid_data.

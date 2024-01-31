@@ -10,6 +10,8 @@
 #include <unistd.h>
 
 #include "yac_interface.h"
+#include "utils_common.h"
+#include "geometry.h"
 #include "generate_cubed_sphere.h"
 #include "test_function.h"
 

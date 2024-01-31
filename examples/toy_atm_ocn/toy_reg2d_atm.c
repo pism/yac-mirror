@@ -17,7 +17,7 @@
 #include <unistd.h>
 #include <math.h>
 #include "yac_interface.h"
-#include "utils_common.h"
+#include "yac_core.h"
 #include "vtk_output.h"
 #include "generate_reg2d.h"
 #include "test_function.h"
@@ -193,8 +193,8 @@ int main (int argc, char *argv[]) {
 
   // the grid
 
-  double * global_x_vertices = xmalloc((NUM_CELLS_X+3) * sizeof(*global_x_vertices));
-  double * global_y_vertices = xmalloc((NUM_CELLS_Y+1) * sizeof(*global_y_vertices));;
+  double * global_x_vertices = malloc((NUM_CELLS_X+3) * sizeof(*global_x_vertices));
+  double * global_y_vertices = malloc((NUM_CELLS_Y+1) * sizeof(*global_y_vertices));;
   double * x_vertices;
   double * y_vertices;
   double * x_points;
@@ -222,9 +222,9 @@ int main (int argc, char *argv[]) {
 
   yac_cdef_grid_reg2d ( "grid1", nbr_points, cyclic, x_vertices, y_vertices, &grid_id);
 
-  int * global_global_cell_id = xmalloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id));
-  int * global_global_cell_id_rank = xmalloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id_rank));
-  int * global_global_corner_id = xmalloc((NUM_CELLS_Y + 1) * (NUM_CELLS_X + 3) * sizeof(*global_global_corner_id));
+  int * global_global_cell_id = malloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id));
+  int * global_global_cell_id_rank = malloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id_rank));
+  int * global_global_corner_id = malloc((NUM_CELLS_Y + 1) * (NUM_CELLS_X + 3) * sizeof(*global_global_corner_id));
 
   for (int j = 0, id = 0; j < NUM_CELLS_Y; ++j) {
 
@@ -269,10 +269,10 @@ int main (int argc, char *argv[]) {
   for (int i = 0; i < (NUM_CELLS_Y)*(NUM_CELLS_X + 2); ++i)
     if(global_global_cell_id_rank[i] == rank) global_global_cell_id_rank[i] = -1;
 
-  int * local_global_cell_id = xmalloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id));
-  int * local_global_cell_id_rank = xmalloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id_rank));
-  int * local_global_corner_id = xmalloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id));
-  int * local_global_corner_id_rank = xmalloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id_rank));
+  int * local_global_cell_id = malloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id));
+  int * local_global_cell_id_rank = malloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id_rank));
+  int * local_global_corner_id = malloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id));
+  int * local_global_corner_id_rank = malloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id_rank));
 
   int offset_x, offset_y;
 
@@ -316,8 +316,8 @@ int main (int argc, char *argv[]) {
   local_global_corner_id_rank[(nbr_points[1]-2) * nbr_points[0] + nbr_points[0]-1] = local_global_cell_id_rank[(nbr_cells[1]-2) * nbr_cells[0] + nbr_cells[0]-1];
   local_global_corner_id_rank[(nbr_points[1]-1) * nbr_points[0] + nbr_points[0]-2] = local_global_cell_id_rank[(nbr_cells[1]-1) * nbr_cells[0] + nbr_cells[0]-2];
 
-  int * cell_core_mask = xmalloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_corner_id_rank));
-  int * corner_core_mask = xmalloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id_rank));
+  int * cell_core_mask = malloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_corner_id_rank));
+  int * corner_core_mask = malloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id_rank));
 
   for (int i = 0; i < nbr_cells[1]*nbr_cells[0]; ++i)
     cell_core_mask[i] = local_global_cell_id_rank[i] == -1;
@@ -377,21 +377,21 @@ int main (int argc, char *argv[]) {
 
   unsigned num_cells = nbr_cells[0] * nbr_cells[1];
 
-  double * cell_data_field = xmalloc(num_cells * sizeof(*cell_data_field));
-  double * cell_out_conserv_data = xmalloc(num_cells * sizeof(*cell_out_conserv_data));
-  double * cell_out_hcsbb_data = xmalloc(num_cells * sizeof(*cell_out_hcsbb_data));
-  double * cell_in_conserv_data = xmalloc(num_cells * sizeof(*cell_in_conserv_data));
-  double * cell_in_hcsbb_data = xmalloc(num_cells * sizeof(*cell_in_hcsbb_data));
-  double * cell_in_conserv_err_abs = xmalloc(num_cells * sizeof(*cell_in_conserv_err_abs));
-  double * cell_in_hcsbb_err_abs = xmalloc(num_cells * sizeof(*cell_in_hcsbb_err_abs));
-  double * cell_in_conserv_err_rel = xmalloc(num_cells * sizeof(*cell_in_conserv_err_rel));
-  double * cell_in_hcsbb_err_rel = xmalloc(num_cells * sizeof(*cell_in_hcsbb_err_rel));
+  double * cell_data_field = malloc(num_cells * sizeof(*cell_data_field));
+  double * cell_out_conserv_data = malloc(num_cells * sizeof(*cell_out_conserv_data));
+  double * cell_out_hcsbb_data = malloc(num_cells * sizeof(*cell_out_hcsbb_data));
+  double * cell_in_conserv_data = malloc(num_cells * sizeof(*cell_in_conserv_data));
+  double * cell_in_hcsbb_data = malloc(num_cells * sizeof(*cell_in_hcsbb_data));
+  double * cell_in_conserv_err_abs = malloc(num_cells * sizeof(*cell_in_conserv_err_abs));
+  double * cell_in_hcsbb_err_abs = malloc(num_cells * sizeof(*cell_in_hcsbb_err_abs));
+  double * cell_in_conserv_err_rel = malloc(num_cells * sizeof(*cell_in_conserv_err_rel));
+  double * cell_in_hcsbb_err_rel = malloc(num_cells * sizeof(*cell_in_hcsbb_err_rel));
 
   int err;
   int info;
 
-  unsigned * cell_corners = xmalloc(num_cells * 4 * sizeof(*cell_corners));
-  unsigned * num_points_per_cell = xmalloc(num_cells * sizeof(*num_points_per_cell));
+  unsigned * cell_corners = malloc(num_cells * 4 * sizeof(*cell_corners));
+  unsigned * num_points_per_cell = malloc(num_cells * sizeof(*num_points_per_cell));
 
   for (unsigned i = 0; i < num_cells; ++i) {
 
@@ -445,7 +445,7 @@ int main (int argc, char *argv[]) {
     cell_in_hcsbb_data[i]   = -999;
   }
 
-  double * point_data = xmalloc(nbr_points[0] * nbr_points[1] * 3 * sizeof(*point_data));
+  double * point_data = malloc(nbr_points[0] * nbr_points[1] * 3 * sizeof(*point_data));
   for (int i = 0; i < nbr_points[1]; ++i) {
     for (int j = 0; j < nbr_points[0]; ++j) {
 

@@ -46,6 +46,7 @@ config.status
 /**/python/yac/*
 /**/python/yac.c
 /**/src/*/manifest.txt
+/src/core/yac_core.h
 
 # Test stage files
 /**/examples/**/*.nc

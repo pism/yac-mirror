@@ -104,9 +104,9 @@ int main (int argc, char *argv[]) {
     &corner_point_id);
 
   double * cell_point_data =
-    xmalloc(nbr_cells * sizeof(*cell_point_data));
+    malloc(nbr_cells * sizeof(*cell_point_data));
   double * corner_point_data =
-    xmalloc(nbr_vertices * sizeof(*corner_point_data));
+    malloc(nbr_vertices * sizeof(*corner_point_data));
 
   for (unsigned i = 0; i < nbr_cells; ++i)
     cell_point_data[i] = yac_test_func(x_cells[i], y_cells[i]);
@@ -125,7 +125,7 @@ int main (int argc, char *argv[]) {
   sprintf(vtk_filename, "%s_out_%d.vtk", comp_name, comp_rank);
 
   yac_coordinate_pointer point_data =
-    xmalloc(nbr_vertices * sizeof(*point_data));
+    malloc(nbr_vertices * sizeof(*point_data));
   for (unsigned i = 0; i < nbr_vertices; ++i)
     LLtoXYZ(x_vertices[i], y_vertices[i], point_data[i]);
 

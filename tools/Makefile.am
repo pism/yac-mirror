@@ -12,7 +12,7 @@ endif
 AM_CPPFLAGS = \
     -I$(top_srcdir)/contrib \
     -I$(top_srcdir)/src \
-    -I$(top_srcdir)/src/core
+    -I$(top_builddir)/src/core
 
 AM_CFLAGS = \
     $(MPI_CFLAGS) \

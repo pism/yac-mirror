@@ -7,8 +7,7 @@
 #include <string.h>
 #include <netcdf.h>
 
-#include "utils_common.h"
-#include "io_utils.h"
+#include "yac_core.h"
 
 static void get_grid_dimensions(
   char const * grids_file_name,

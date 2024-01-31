@@ -10,8 +10,9 @@
 #include <unistd.h>
 #include <math.h>
 #include <string.h>
+#include <stdint.h>
 #include "yac_interface.h"
-#include "utils_common.h"
+#include "yac_core.h"
 #include "vtk_output.h"
 
 #include "toy_multi_common.h"
@@ -53,14 +54,14 @@ int run_toy_multi_common (
 
   // get list of all registered components
   int nbr_comps = yac_cget_nbr_comps();
-  char const ** comp_names = xmalloc((size_t)nbr_comps * sizeof(*comp_names));
+  char const ** comp_names = malloc((size_t)nbr_comps * sizeof(*comp_names));
   yac_cget_comp_names(nbr_comps, comp_names);
   size_t local_comp_idx = SIZE_MAX;
   for (int i = 0; i < nbr_comps; ++i) comp_names[i] = strdup(comp_names[i]);
 
   // register fields
   int * field_ids =
-    xmalloc((size_t)nbr_comps * nbr_interpolations * sizeof(*field_ids));
+    malloc((size_t)nbr_comps * nbr_interpolations * sizeof(*field_ids));
   for (int comp_idx = 0, i = 0; comp_idx < nbr_comps; ++comp_idx) {
     if (!strcmp(comp_name, comp_names[comp_idx]))
       local_comp_idx = (size_t)comp_idx;
@@ -165,7 +166,7 @@ int run_toy_multi_common (
   // initialise data
 
   double ** field_buffers =
-    xmalloc((size_t)nbr_comps * nbr_interpolations * sizeof(*field_buffers));
+    malloc((size_t)nbr_comps * nbr_interpolations * sizeof(*field_buffers));
   for (int comp_idx = 0, i = 0; comp_idx < nbr_comps; ++comp_idx) {
     for (size_t interp_idx = 0; interp_idx < nbr_interpolations;
          ++interp_idx, ++i) {
@@ -179,7 +180,7 @@ int run_toy_multi_common (
           (*(interpolations[interp_idx].location) == YAC_LOCATION_CELL)?
             cell_point_id:corner_point_id;
         size_t data_size = yac_get_points_size(point_id);
-        field_buffers[i] = xmalloc(data_size * sizeof(**field_buffers));
+        field_buffers[i] = malloc(data_size * sizeof(**field_buffers));
         for (size_t j = 0; j < data_size; ++j)
           field_buffers[i][j] = -10.0;
       }

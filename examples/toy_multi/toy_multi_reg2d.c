@@ -99,8 +99,8 @@ int main (int argc, char *argv[]) {
 
   nbr_points[1] = nbr_cells[1] + 1;
 
-  double * global_x_vertices = xmalloc((num_cells_x+3) * sizeof(*global_x_vertices));
-  double * global_y_vertices = xmalloc((num_cells_y+1) * sizeof(*global_y_vertices));
+  double * global_x_vertices = malloc((num_cells_x+3) * sizeof(*global_x_vertices));
+  double * global_y_vertices = malloc((num_cells_y+1) * sizeof(*global_y_vertices));
   double * x_vertices;
   double * y_vertices;
   double * x_corner_points;
@@ -126,8 +126,8 @@ int main (int argc, char *argv[]) {
     y_corner_points -= 1;
   }
 
-  double * x_cell_points = xmalloc(nbr_cells[0] * sizeof(*x_cell_points));
-  double * y_cell_points = xmalloc(nbr_cells[1] * sizeof(*y_cell_points));
+  double * x_cell_points = malloc(nbr_cells[0] * sizeof(*x_cell_points));
+  double * y_cell_points = malloc(nbr_cells[1] * sizeof(*y_cell_points));
 
   for (int i = 0; i < nbr_cells[0]; ++i)
     x_cell_points[i] = (x_corner_points[i] + x_corner_points[i + 1]) * 0.5;
@@ -142,9 +142,9 @@ int main (int argc, char *argv[]) {
     grid_name, nbr_points, cyclic, x_vertices, y_vertices, &grid_id);
 
   int * global_global_cell_id =
-    xmalloc(num_cells_y * (num_cells_x + 2) * sizeof(*global_global_cell_id));
+    malloc(num_cells_y * (num_cells_x + 2) * sizeof(*global_global_cell_id));
   int * global_global_corner_id =
-    xmalloc((num_cells_y + 1) * (num_cells_x + 3) * sizeof(*global_global_corner_id));
+    malloc((num_cells_y + 1) * (num_cells_x + 3) * sizeof(*global_global_corner_id));
 
   for (int j = 0, id = 0; j < num_cells_y; ++j)
     for (int i = 1; i <= num_cells_x; ++i)
@@ -179,10 +179,10 @@ int main (int argc, char *argv[]) {
     }
   }
 
-  int * local_global_cell_id = xmalloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id));
-  int * cell_core_mask = xmalloc(nbr_cells[1] * nbr_cells[0] * sizeof(*cell_core_mask));
-  int * local_global_corner_id = xmalloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id));
-  int * corner_core_mask = xmalloc(nbr_points[1] * nbr_points[0] * sizeof(*corner_core_mask));
+  int * local_global_cell_id = malloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id));
+  int * cell_core_mask = malloc(nbr_cells[1] * nbr_cells[0] * sizeof(*cell_core_mask));
+  int * local_global_corner_id = malloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id));
+  int * corner_core_mask = malloc(nbr_points[1] * nbr_points[0] * sizeof(*corner_core_mask));
 
   int offset_x, offset_y;
 
@@ -259,11 +259,11 @@ int main (int argc, char *argv[]) {
   unsigned num_cells = nbr_cells[0] * nbr_cells[1];
   unsigned num_corners = nbr_points[0] * nbr_points[1];
 
-  double * cell_point_data = xmalloc(num_cells * sizeof(*cell_point_data));
-  double * corner_point_data = xmalloc(num_corners * sizeof(*corner_point_data));
+  double * cell_point_data = malloc(num_cells * sizeof(*cell_point_data));
+  double * corner_point_data = malloc(num_corners * sizeof(*corner_point_data));
 
-  unsigned * cell_corners = xmalloc(num_cells * 4 * sizeof(*cell_corners));
-  unsigned * num_points_per_cell = xmalloc(num_cells * sizeof(*num_points_per_cell));
+  unsigned * cell_corners = malloc(num_cells * 4 * sizeof(*cell_corners));
+  unsigned * num_points_per_cell = malloc(num_cells * sizeof(*num_points_per_cell));
   for (unsigned i = 0; i < num_cells; ++i) {
 
     {
@@ -319,7 +319,7 @@ int main (int argc, char *argv[]) {
 
   // initialize VTK file
   double * point_data =
-    xmalloc(nbr_points[0] * nbr_points[1] * 3 * sizeof(*point_data));
+    malloc(nbr_points[0] * nbr_points[1] * 3 * sizeof(*point_data));
   for (int i = 0; i < nbr_points[1]; ++i)
     for (int j = 0; j < nbr_points[0]; ++j)
       LLtoXYZ(

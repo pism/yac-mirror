@@ -58,6 +58,20 @@ void yac_vtk_write_point_data(
   YAC_VTK_FILE * vtk_file, double * point_data, unsigned num_points);
 
 /**
+ * writes the 3d coordinates of all points into the vtk file
+ * @param[in] vtk_file file pointer to an already open file
+ * @param[in] point_data_lon array containing the longitude coordinates of all points (in rad)
+ * @param[in] point_data_lat array containing the latitude coordinates of all points (in rad)
+ * @param[in] num_points number of points to be written
+ *
+ * \remark the array associated to point_data should have the size 3 * num_points
+ * \remark points[i*3+0], points[i*3+1] and points[i*3+2] should contain the x, y and z coordinate of the i'th point
+ */
+void yac_vtk_write_point_data_ll(
+  YAC_VTK_FILE * vtk_file, double * point_data_lon, double * point_data_lat,
+  unsigned num_points);
+
+/**
  * writes the cell data (which cell consists of which points) to the vtk file
  * @param[in] vtk_file file pointer to an already open file
  * @param[in] cell_corners contains for all cells the indices of points the respective cells are made up of

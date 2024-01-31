@@ -11,8 +11,6 @@
 #include "yac_types.h"
 #include "yac_assert.h"
 
-int yac_file_exists(const char * filename);
-
 /**
  * remove duplicated entries from a list of integers
  * @param[in,out] array array containing a sorted (ascending) list of integers

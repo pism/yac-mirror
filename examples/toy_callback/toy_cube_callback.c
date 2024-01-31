@@ -111,7 +111,7 @@ int main (int argc, char *argv[]) {
   /* Search. */
   yac_cenddef( );
 
-  double * callback_in = xmalloc(nbr_vertices * sizeof(*callback_in));
+  double * callback_in = malloc(nbr_vertices * sizeof(*callback_in));
   for (unsigned i = 0; i < nbr_vertices; ++i) callback_in[i] = -10;
 
   int err;
@@ -131,13 +131,9 @@ int main (int argc, char *argv[]) {
 
   sprintf(vtk_filename, "toy_cube_callback_%d.vtk", rank);
 
-  double point_data[nbr_vertices][3];
-  for (int i = 0; i < nbr_vertices; ++i) {
-   LLtoXYZ(x_vertices[i], y_vertices[i], point_data[i]);
-  }
-
   YAC_VTK_FILE *vtk_file = yac_vtk_open(vtk_filename, "cube_out");
-  yac_vtk_write_point_data(vtk_file, (double *)point_data, nbr_vertices);
+  yac_vtk_write_point_data_ll(
+    vtk_file, x_vertices, y_vertices, nbr_vertices);
   yac_vtk_write_cell_data(vtk_file, (unsigned *)cell_to_vertex,
                       (unsigned*)num_vertices_per_cell, nbr_cells);
   yac_vtk_write_point_scalars_int(

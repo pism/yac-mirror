@@ -5,8 +5,7 @@
 #ifndef DUPLICATE_STENCILS_H
 #define DUPLICATE_STENCILS_H
 
-#include "interp_weights.h"
-#include "basic_grid.h"
+#include "yac_core.h"
 
 /** \example test_duplicate_stencils_parallel.c
  * Test for stencil duplication.

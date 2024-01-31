@@ -5,7 +5,8 @@
 #ifndef TEST_FUNCTION
 #define TEST_FUNCTION
 #include <math.h>
-#include "basic_grid.h"
+#include "test_function.h"
+#include "yac_core.h"
 #include "geometry.h"
 
 double yac_test_func(double lon, double lat) {

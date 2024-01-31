@@ -7,6 +7,9 @@
 
 void yac_abort_message(char const*, char const*, int);
 
+#define die(msg) \
+  yac_abort_message((msg), __FILE__, __LINE__)
+
 #define YAC_ASSERT(exp, msg) \
   {if(!((exp))) yac_abort_message(((msg)), __FILE__, __LINE__);}
 

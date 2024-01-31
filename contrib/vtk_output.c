@@ -8,6 +8,7 @@
 
 #include "vtk_output.h"
 #include "utils_common.h"
+#include "geometry.h"
 
 #define WRITE_ASCII
 
@@ -143,6 +144,22 @@ void yac_vtk_write_cell_data(
    fprintf(file, "\n");
 #endif
 
+}
+
+void yac_vtk_write_point_data_ll(
+  YAC_VTK_FILE * vtk_file, double * point_data_lon, double * point_data_lat,
+  unsigned num_points) {
+
+   double * point_data =
+      xmalloc(3 * (size_t)num_points * sizeof(*point_data));
+
+   for (unsigned i = 0; i < num_points; ++i)
+      LLtoXYZ(
+         point_data_lon[i], point_data_lat[i], point_data + (size_t)(3 * i));
+
+   yac_vtk_write_point_data(vtk_file, point_data, num_points);
+
+   free(point_data);
 }
 
 static void yac_vtk_write_cell_scalars(

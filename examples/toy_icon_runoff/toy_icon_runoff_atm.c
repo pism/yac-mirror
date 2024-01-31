@@ -34,6 +34,8 @@ const int num_steps = 1;
 
 static void parse_arguments(
   int argc, char ** argv, char const ** configFilename, char const ** gridFilename);
+static inline void LLtoXYZ(double lon, double lat, double p_out[]);
+static inline void XYZtoLL (double const p_in[], double * lon, double * lat);
 
 int main (int argc, char *argv[]) {
 
@@ -129,7 +131,7 @@ int main (int argc, char *argv[]) {
 
   yac_cdef_points_unstruct ( grid_id, num_cells, YAC_LOCATION_CELL, x_center, y_center, &point_id );
 
-  cell_mask_own = xmalloc (num_cells * sizeof(*cell_mask_own));
+  cell_mask_own = malloc (num_cells * sizeof(*cell_mask_own));
 
   // negative value represent sea, positive values represent land
   // -+2 inner, -+1 boundary
@@ -208,8 +210,8 @@ int main (int argc, char *argv[]) {
   if ( rank == 0 )
     printf ("toy-icon-atmosphere: Time for search         %f %f %f \n", time_min, time_max, time_ave );
 
-  double * cell_out_runoff_data = (double *) xmalloc(num_cells * sizeof(*cell_out_runoff_data));
-  double * cell_in_runoff_data  = (double *) xmalloc(num_cells * sizeof(*cell_in_runoff_data));
+  double * cell_out_runoff_data = (double *) malloc(num_cells * sizeof(*cell_out_runoff_data));
+  double * cell_in_runoff_data  = (double *) malloc(num_cells * sizeof(*cell_in_runoff_data));
 
   int err;
   int info;
@@ -399,4 +401,21 @@ static void parse_arguments(
         break;
     }
   }
+}
+
+static inline void LLtoXYZ(double lon, double lat, double p_out[]) {
+
+   while (lon < -M_PI) lon += 2.0 * M_PI;
+   while (lon >= M_PI) lon -= 2.0 * M_PI;
+
+   double cos_lat = cos(lat);
+   p_out[0] = cos_lat * cos(lon);
+   p_out[1] = cos_lat * sin(lon);
+   p_out[2] = sin(lat);
+}
+
+static inline void XYZtoLL (double const p_in[], double * lon, double * lat) {
+
+   *lon = atan2(p_in[1] , p_in[0]);
+   *lat = M_PI_2 - acos(p_in[2]);
 }

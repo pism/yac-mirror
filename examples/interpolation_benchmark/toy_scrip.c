@@ -15,7 +15,6 @@
 #include "vtk_output.h"
 #include "read_scrip_grid.h"
 #include "test_function.h"
-#include "io_utils.h"
 
 enum interp_stack_type {
   INTERP_STACK_CONSERV_DESTAREA,
@@ -119,6 +118,7 @@ enum{NUM_TEST_FUNCTIONS = sizeof(test_functions)/sizeof(test_functions[0])};
 
 static void generate_interp_stacks(void);
 static void free_interp_stacks(void);
+static void LLtoXYZ(double lon, double lat, double p_out[]);
 
 static int * read_mask(char const * filename, char const * grid_name, int const valid_mask_value);
 
@@ -242,9 +242,9 @@ int main (int argc, char *argv[]) {
     x_vertices, y_vertices, cell_to_vertex, &grid_id);
 
   // set global ids and core masks
-  yac_int * global_cell_ids = xmalloc(num_cells * sizeof(*global_cell_ids));
+  yac_int * global_cell_ids = malloc(num_cells * sizeof(*global_cell_ids));
   yac_int * global_vertex_ids =
-    xmalloc(num_vertices * sizeof(*global_vertex_ids));
+    malloc(num_vertices * sizeof(*global_vertex_ids));
   for (size_t i = 0; i < num_cells; ++i) global_cell_ids[i] = i;
   for (size_t i = 0; i < num_vertices; ++i) global_vertex_ids[i] = i;
   yac_cset_global_index(global_cell_ids, YAC_LOCATION_CELL, grid_id);
@@ -307,7 +307,7 @@ int main (int argc, char *argv[]) {
     char vtk_filename[1024];
     sprintf(vtk_filename, "./output/%s.vtk", comp_name);
 
-    double (*point_data)[3] = xmalloc(num_vertices * sizeof(*point_data));
+    double (*point_data)[3] = malloc(num_vertices * sizeof(*point_data));
     for (size_t i = 0; i < num_vertices; ++i)
       LLtoXYZ(x_vertices[i], y_vertices[i], point_data[i]);
 
@@ -335,8 +335,8 @@ int main (int argc, char *argv[]) {
   if (torc_mask) free(torc_mask);
 
   // allocate memory for field data
-  double * out_data = xmalloc(num_cells * sizeof(*out_data));
-  double * in_data = xmalloc(num_cells * sizeof(*in_data));
+  double * out_data = malloc(num_cells * sizeof(*out_data));
+  double * in_data = malloc(num_cells * sizeof(*in_data));
 
   // "time loop"
   for (size_t test_idx = 0; test_idx < NUM_TEST_FUNCTIONS; ++test_idx) {
@@ -455,7 +455,7 @@ static int * read_mask(
 
   size_t num_cells = x_dim_len * y_dim_len;
 
-  int * cell_mask = xmalloc(num_cells * sizeof(*cell_mask));
+  int * cell_mask = malloc(num_cells * sizeof(*cell_mask));
   YAC_HANDLE_ERROR(nc_get_var_int(ncid, mask_var_id, cell_mask));
   for (size_t i = 0; i < num_cells; ++i)
     cell_mask[i] = cell_mask[i] == valid_mask_value;
@@ -555,4 +555,16 @@ static void free_interp_stacks(void) {
     free((void*)(interp_stacks[interp_stack_type].name));
     yac_cfree_interp_stack_config(interp_stacks[interp_stack_type].id);
   }
+}
+
+
+static void LLtoXYZ(double lon, double lat, double p_out[]) {
+
+   while (lon < -M_PI) lon += 2.0 * M_PI;
+   while (lon >= M_PI) lon -= 2.0 * M_PI;
+
+   double cos_lat = cos(lat);
+   p_out[0] = cos_lat * cos(lon);
+   p_out[1] = cos_lat * sin(lon);
+   p_out[2] = sin(lat);
 }

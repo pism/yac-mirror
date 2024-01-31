@@ -33,6 +33,8 @@ static void compute_weights_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data);
+static inline void LLtoXYZ(double lon, double lat, double p_out[]);
+static inline void XYZtoLL (double const p_in[], double * lon, double * lat);
 
 #define STR_USAGE "Usage: %s -c configFilename -g gridFilename\n"
 #define YAC_ASSERT_ARGS(exp, msg) \
@@ -158,8 +160,8 @@ int main (int argc, char *argv[]) {
   /* Search. */
   yac_cenddef( );
 
-  double * cell_out = xmalloc(num_cells * sizeof(*cell_out));
-  double * corner_out = xmalloc(num_vertices * sizeof(*corner_out));
+  double * cell_out = malloc(num_cells * sizeof(*cell_out));
+  double * corner_out = malloc(num_vertices * sizeof(*corner_out));
 
   int err, info;
 
@@ -215,13 +217,9 @@ int main (int argc, char *argv[]) {
 
   sprintf(vtk_filename, "toy_icon_callback_%d.vtk", rank);
 
-  double point_data[num_vertices][3];
-  for (int i = 0; i < num_vertices; ++i) {
-   LLtoXYZ(x_vertices[i], y_vertices[i], point_data[i]);
-  }
-
   YAC_VTK_FILE *vtk_file = yac_vtk_open(vtk_filename, "unstruct_out");
-  yac_vtk_write_point_data(vtk_file, (double *)point_data, num_vertices);
+  yac_vtk_write_point_data_ll(
+    vtk_file, x_vertices, y_vertices, num_vertices);
   yac_vtk_write_cell_data(vtk_file, (unsigned *)cell_to_vertex,
                           (unsigned*)num_vertices_per_cell, num_cells);
   yac_vtk_write_point_scalars_int(
@@ -323,4 +321,21 @@ static void parse_arguments(
         break;
     }
   }
+}
+
+static inline void LLtoXYZ(double lon, double lat, double p_out[]) {
+
+   while (lon < -M_PI) lon += 2.0 * M_PI;
+   while (lon >= M_PI) lon -= 2.0 * M_PI;
+
+   double cos_lat = cos(lat);
+   p_out[0] = cos_lat * cos(lon);
+   p_out[1] = cos_lat * sin(lon);
+   p_out[2] = sin(lat);
+}
+
+static inline void XYZtoLL (double const p_in[], double * lon, double * lat) {
+
+   *lon = atan2(p_in[1] , p_in[0]);
+   *lat = M_PI_2 - acos(p_in[2]);
 }

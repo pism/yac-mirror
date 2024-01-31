@@ -184,7 +184,7 @@ int main (int argc, char *argv[]) {
           component_ids[i], &cell_point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND,
           &field_ids[num_fields]);
 
-      field_data[i][j] = xmalloc(nbr_cells * sizeof(*(field_data[i][j])));
+      field_data[i][j] = malloc(nbr_cells * sizeof(*(field_data[i][j])));
       for (int k = 0; k < nbr_cells; ++k)
         field_data[i][j][k] =
           yac_test_func_deg(x_cells[k], y_cells[k]);

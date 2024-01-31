@@ -41,10 +41,12 @@ noinst_PROGRAMS += \
     toy_multi/toy_multi_reg2d.x
 endif
 
-AM_CFLAGS = \
+AM_CPPFLAGS = \
     -I$(top_srcdir)/src/mci \
-    -I$(top_srcdir)/src/core \
-    -I$(top_srcdir)/contrib \
+    -I$(top_builddir)/src/core \
+    -I$(top_srcdir)/contrib
+
+AM_CFLAGS = \
     $(MPI_CFLAGS) \
     $(YAXT_CFLAGS) \
     $(NETCDF_CFLAGS) \

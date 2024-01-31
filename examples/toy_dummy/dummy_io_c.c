@@ -9,7 +9,6 @@
 #include <unistd.h>
 #include <string.h>
 #include "yac_interface.h"
-#include "utils_common.h"
 
 #define NBR_CELLS 2
 #define NBR_VERTICES 4
@@ -95,9 +94,9 @@ int main (int argc, char *argv[]) {
 
   for ( int igrid = 0; igrid < 2; igrid++ ) {
 
-    buffer_lon = xmalloc ( nbr_vertices * sizeof(*buffer_lon) );
-    buffer_lat = xmalloc ( nbr_vertices * sizeof(*buffer_lat) );
-    cell_to_vertex = xmalloc ( 3 * nbr_cells * sizeof(*cell_to_vertex) );
+    buffer_lon = malloc ( nbr_vertices * sizeof(*buffer_lon) );
+    buffer_lat = malloc ( nbr_vertices * sizeof(*buffer_lat) );
+    cell_to_vertex = malloc ( 3 * nbr_cells * sizeof(*cell_to_vertex) );
 
     /* Define vertices
 
@@ -163,7 +162,7 @@ int main (int argc, char *argv[]) {
 
     // Mask generation
 
-    cell_mask = xmalloc (nbr_cells * sizeof(*cell_mask));
+    cell_mask = malloc (nbr_cells * sizeof(*cell_mask));
 
     for ( i = 0; i < nbr_cells; ++i )
       cell_mask[i] = 1;
@@ -174,7 +173,7 @@ int main (int argc, char *argv[]) {
     free (cell_mask);
   }
 
-  field_id = xmalloc ( no_of_fields * sizeof(*field_id));
+  field_id = malloc ( no_of_fields * sizeof(*field_id));
 
   // atmosphere output
 
