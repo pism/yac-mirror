@@ -61,7 +61,7 @@ void yac_free_grid_cell(struct yac_grid_cell * cell);
  * @param[in] cell
  * @param[in] name
  */
-void print_grid_cell(FILE * stream, struct yac_grid_cell cell, char * name);
+void yac_print_grid_cell(FILE * stream, struct yac_grid_cell cell, char * name);
 #endif
 
 #endif // GRID_CELL_H

@@ -195,7 +195,7 @@ void yac_triangulate_cell_indices(
 }
 
 #ifdef YAC_DEBUG_GRID_CELL
-void print_grid_cell(FILE * stream, struct yac_grid_cell cell, char * name) {
+void yac_print_grid_cell(FILE * stream, struct yac_grid_cell cell, char * name) {
 
   char * out = NULL;
   size_t out_array_size = 0;
