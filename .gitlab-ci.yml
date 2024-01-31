@@ -49,6 +49,9 @@ check_license:
   - . /sw/etc/profile.levante
   - module purge
 
+.macos_basic_environment: &macos_basic_environment
+  - export PATH="$HOME/gitlab-runner/sw/YAC-dev/bin:$PATH"
+
 .levante_load_gcc_modules: &levante_load_gcc_modules
   - *levante_load_basic_modules
   - >
@@ -86,6 +89,11 @@ check_license:
   tags:
     - levante, xen
 
+.init_build_macos:
+  extends: .init_build
+  tags:
+    - mpim, macos
+
 .init_mpi:
   variables:
     CC: mpicc
@@ -114,6 +122,13 @@ check_license:
   before_script:
     - *levante_load_intel_modules
     - *levante_setup_python
+
+.init_build_macos_gcc:
+  extends:
+    - .init_build_macos
+    - .init_mpi
+  before_script:
+    - *macos_basic_environment
 
 .install_gcovr: &install_gcovr
 # These versions of jinja2 and gcovr seem to work
@@ -179,6 +194,13 @@ build_externals_levante_intel:
     - .build_externals
   before_script:
     - *levante_load_intel_modules
+
+build_externals_macos_gcc:
+  extends:
+    - .init_build_macos_gcc
+    - .build_externals
+  before_script:
+    - *macos_basic_environment
 
 gen_cov_data:
   stage: prepare
@@ -418,6 +440,39 @@ run_test_levante_gcc_disable_netcdf:
       --disable-silent-rules
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
+# build YAC and unit tests without running tests
+    - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
+# run tests
+    - make check
+  artifacts:
+    when: always
+    paths:
+      - make.err
+      - ./*/test-suite.log
+    expire_in: 30min
+
+run_test_macos_gcc:
+  stage: test
+  needs:
+    - build_externals_macos_gcc
+  extends:
+    - .init_build_macos_gcc
+    - .check_warnings
+  script:
+    - test -f ./configure || ./autogen.sh
+    - >
+      ./configure
+      --disable-silent-rules
+      --enable-examples
+      --enable-maintainer-mode
+      --enable-option-checking=fatal
+      --enable-tools
+      --with-external-lapack=fortran
+      --with-external-mtime
+      --with-fyaml-root=/opt/local
+      --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
+      --with-netcdf-root=/opt/local
+      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
 # run tests
