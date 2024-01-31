@@ -83,14 +83,18 @@ check_license:
   tags:
     - levante, xen
 
+.init_mpi:
+  variables:
+    CC: mpicc
+    CXX: mpicxx
+    FC: mpif90
+
 .init_openmpi:
+  extends: .init_mpi
   variables:
     OMPI_MCA_btl_sm_use_knem: 0
     OMPI_MCA_btl_vader_single_copy_mechanism: none
     OMPI_MCA_rmaps_base_oversubscribe: 1
-    CC: mpicc
-    CXX: mpicxx
-    FC: mpif90
 
 .init_build_gcc:
   extends:
