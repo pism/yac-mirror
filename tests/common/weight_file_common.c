@@ -9,6 +9,7 @@
 #include "tests.h"
 #include "weight_file_common.h"
 #include "io_utils.h"
+#include "utils_common.h"
 
 
 void write_weight_file(char const * file_name, int const * src_id,

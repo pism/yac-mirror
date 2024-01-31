@@ -9,6 +9,7 @@
 #include "ppm/ppm_xfuncs.h"
 #include "ppm/core.h"
 #include "yac_types.h"
+#include "yac_assert.h"
 
 int yac_file_exists(const char * filename);
 
@@ -64,22 +65,6 @@ void yac_qsort_index(
 #ifndef MIN
 #define MIN(a,b) ((a) < (b) ? (a) : (b))
 #endif
-
-#define YAC_ASSERT(exp, msg) \
-  {if(!((exp))) die(((msg)));}
-
-#define YAC_ASSERT_F(exp, format, ...) \
-  { \
-    if(!((exp))) { \
-      char msg_buffer[1024]; \
-      int ret = snprintf( \
-        msg_buffer, sizeof(msg_buffer), ((format)), __VA_ARGS__); \
-      if ((ret >= 0) && ((size_t)ret < sizeof(msg_buffer))) \
-        die(((msg_buffer))); \
-      else \
-        die("an error occured, but error message could not be generated"); \
-    } \
-  }
 
 #endif // UTILS_H
 

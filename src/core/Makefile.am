@@ -141,6 +141,7 @@ libyac_core_a_SOURCES = \
     utils_core.c \
     utils_core.h \
     utils_common.h \
+    yac_assert.h \
     yac_lapack_interface.c \
     yac_lapack_interface.h \
     yac_mpi.c \

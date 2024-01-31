@@ -376,7 +376,7 @@ static void write_scrip_grid(
 
   YAC_HANDLE_ERROR(nc_enddef(ncid));
 
-  int * msk = xcalloc(x * y, sizeof(*msk));
+  int * msk = calloc(x * y, sizeof(*msk));
   YAC_HANDLE_ERROR(nc_put_var_int(ncid, msk_var_id, msk));
   free(msk);
 
