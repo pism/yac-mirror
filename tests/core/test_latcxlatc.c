@@ -52,10 +52,10 @@ int main (void) {
 
       double lon_coords[2][2] = {{-80, -70}, {20, 30}};
       get_edge_middle_point(
-        LAT_CIRCLE_EDGE, lon_coords[i][0], 10, lon_coords[i][1], 10,
+        YAC_LAT_CIRCLE_EDGE, lon_coords[i][0], 10, lon_coords[i][1], 10,
         &lon_middle_ab, &lat_middle_ab);
       get_edge_middle_point(
-        LAT_CIRCLE_EDGE, lon_coords[i^1][0], 10, lon_coords[i^1][1], 10,
+        YAC_LAT_CIRCLE_EDGE, lon_coords[i^1][0], 10, lon_coords[i^1][1], 10,
         &lon_middle_cd, &lat_middle_cd);
       test_latcxlatc(lon_coords[i][0],   10, // point a
                      lon_coords[i][1],   10, // point b
@@ -191,7 +191,7 @@ static void test_latcxlatc(double lon_a, double lat_a, double lon_b, double lat_
                            double lon_ref_q, double lat_ref_q, int ref_ret_val) {
 
    test_cxc(lon_a, lat_a, lon_b, lat_b, lon_c, lat_c, lon_d, lat_d,
-            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE,
+            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
             lon_ref_p, lat_ref_p, lon_ref_q, lat_ref_q, ref_ret_val);
 }
 

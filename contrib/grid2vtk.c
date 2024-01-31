@@ -179,7 +179,7 @@ static void get_edge_points(
   ENSURE_ARRAY_SIZE(
     *points, *points_array_size, *num_points + num_points_per_edge);
 
-  if (edge_type == LAT_CIRCLE_EDGE) {
+  if (edge_type == YAC_LAT_CIRCLE_EDGE) {
 
     double a_lon, b_lon, lat;
     XYZtoLL(a, &a_lon, &lat);

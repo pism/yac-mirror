@@ -70,9 +70,9 @@ struct bounding_circle {
  */
 
 enum yac_circle_type {
-   GREAT_CIRCLE = GREAT_CIRCLE_EDGE,
-   LAT_CIRCLE   = LAT_CIRCLE_EDGE,
-   LON_CIRCLE   = LON_CIRCLE_EDGE,
+   GREAT_CIRCLE = YAC_GREAT_CIRCLE_EDGE,
+   LAT_CIRCLE   = YAC_LAT_CIRCLE_EDGE,
+   LON_CIRCLE   = YAC_LON_CIRCLE_EDGE,
    POINT,
 };
 

@@ -8,9 +8,9 @@
 #define GRID_CELL_H
 
 enum yac_edge_type {
-   GREAT_CIRCLE_EDGE = 0, //!< great circle
-   LAT_CIRCLE_EDGE   = 1, //!< latitude circle
-   LON_CIRCLE_EDGE   = 2, //!< longitude circle
+   YAC_GREAT_CIRCLE_EDGE = 0, //!< great circle
+   YAC_LAT_CIRCLE_EDGE   = 1, //!< latitude circle
+   YAC_LON_CIRCLE_EDGE   = 2, //!< longitude circle
 };
 
 struct yac_grid_cell {

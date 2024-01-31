@@ -892,7 +892,7 @@ static struct weight_vector_3d * compute_src_cell_gradients(
     struct yac_grid_cell centroid_triangle = {
       .coordinates_xyz = (double[3][3]){{0}},
       .edge_type =
-        (enum yac_edge_type[]) {GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE},
+        (enum yac_edge_type[]) {YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE},
       .num_corners = 3, .array_size = 0};
     centroid_triangle.coordinates_xyz[0][0] = src_cell_centroids[i][0];
     centroid_triangle.coordinates_xyz[0][1] = src_cell_centroids[i][1];

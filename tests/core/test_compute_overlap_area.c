@@ -9,15 +9,15 @@
 #include "test_common.h"
 
 static enum yac_edge_type gc_edges[] =
-  {GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
-   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
-   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
-   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
-   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
-   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
-   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
-   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
-   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE};
+  {YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+   YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+   YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+   YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+   YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+   YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+   YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+   YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+   YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE};
 
 static void check_overlap(
   double * lon_a, double * lat_a, int count_a,
@@ -62,11 +62,11 @@ int main (void) {
     {
       double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-      if (!intersect(GREAT_CIRCLE_EDGE, 11.5, 30.0, 10.5, 31.0,
-                     GREAT_CIRCLE_EDGE, 11.0, 29.5, 10.5, 31.5,
+      if (!intersect(YAC_GREAT_CIRCLE_EDGE, 11.5, 30.0, 10.5, 31.0,
+                     YAC_GREAT_CIRCLE_EDGE, 11.0, 29.5, 10.5, 31.5,
                      intersection[0]) ||
-          !intersect(GREAT_CIRCLE_EDGE, 9.5, 30.0, 10.5, 31.0,
-                     GREAT_CIRCLE_EDGE, 10.0, 29.5, 10.5, 31.5,
+          !intersect(YAC_GREAT_CIRCLE_EDGE, 9.5, 30.0, 10.5, 31.0,
+                     YAC_GREAT_CIRCLE_EDGE, 10.0, 29.5, 10.5, 31.5,
                      intersection[1]))
         return EXIT_FAILURE;
       for (int i = 0; i < 2; ++i) {
@@ -118,11 +118,11 @@ int main (void) {
     {
       double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-      if (!intersect(GREAT_CIRCLE_EDGE, 0, 6, 4, -4,
-                     GREAT_CIRCLE_EDGE, -5, 5, 5, 5,
+      if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0, 6, 4, -4,
+                     YAC_GREAT_CIRCLE_EDGE, -5, 5, 5, 5,
                      intersection[0]) ||
-          !intersect(GREAT_CIRCLE_EDGE, 0, 6, -4, -4,
-                     GREAT_CIRCLE_EDGE, -5, 5, 5, 5,
+          !intersect(YAC_GREAT_CIRCLE_EDGE, 0, 6, -4, -4,
+                     YAC_GREAT_CIRCLE_EDGE, -5, 5, 5, 5,
                      intersection[1]))
         return EXIT_FAILURE;
       for (int i = 0; i < 2; ++i) {
@@ -501,9 +501,9 @@ int main (void) {
               -0.98472697932740894}},
         .edge_type =
           (enum yac_edge_type[3])
-            {GREAT_CIRCLE_EDGE,
-             GREAT_CIRCLE_EDGE,
-             GREAT_CIRCLE_EDGE},
+            {YAC_GREAT_CIRCLE_EDGE,
+             YAC_GREAT_CIRCLE_EDGE,
+             YAC_GREAT_CIRCLE_EDGE},
         .num_corners = 3,
         .array_size = 3},
        {.coordinates_xyz =
@@ -522,10 +522,10 @@ int main (void) {
               -0.98527764238894122}},
         .edge_type =
           (enum yac_edge_type[4])
-            {LAT_CIRCLE_EDGE,
-             LON_CIRCLE_EDGE,
-             LAT_CIRCLE_EDGE,
-             LON_CIRCLE_EDGE},
+            {YAC_LAT_CIRCLE_EDGE,
+             YAC_LON_CIRCLE_EDGE,
+             YAC_LAT_CIRCLE_EDGE,
+             YAC_LON_CIRCLE_EDGE},
         .num_corners = 4,
         .array_size = 4}};
     struct yac_grid_cell overlap_buffer =
@@ -558,10 +558,10 @@ int main (void) {
               0.99518472667219682}},
         .edge_type =
           (enum yac_edge_type[4])
-            {LAT_CIRCLE_EDGE,
-             LON_CIRCLE_EDGE,
-             LAT_CIRCLE_EDGE,
-             LON_CIRCLE_EDGE},
+            {YAC_LAT_CIRCLE_EDGE,
+             YAC_LON_CIRCLE_EDGE,
+             YAC_LAT_CIRCLE_EDGE,
+             YAC_LON_CIRCLE_EDGE},
         .num_corners = 4,
         .array_size = 4},
        {.coordinates_xyz =
@@ -580,10 +580,10 @@ int main (void) {
                0.99255865810962707}},
         .edge_type =
           (enum yac_edge_type[4])
-            {GREAT_CIRCLE_EDGE,
-             GREAT_CIRCLE_EDGE,
-             GREAT_CIRCLE_EDGE,
-             GREAT_CIRCLE_EDGE},
+            {YAC_GREAT_CIRCLE_EDGE,
+             YAC_GREAT_CIRCLE_EDGE,
+             YAC_GREAT_CIRCLE_EDGE,
+             YAC_GREAT_CIRCLE_EDGE},
         .num_corners = 4,
         .array_size = 4}};
     struct yac_grid_cell overlap_buffer =
@@ -616,10 +616,10 @@ int main (void) {
                0.67155895484701855}},
         .edge_type =
           (enum yac_edge_type[4])
-            {LAT_CIRCLE_EDGE,
-             LON_CIRCLE_EDGE,
-             LAT_CIRCLE_EDGE,
-             LON_CIRCLE_EDGE},
+            {YAC_LAT_CIRCLE_EDGE,
+             YAC_LON_CIRCLE_EDGE,
+             YAC_LAT_CIRCLE_EDGE,
+             YAC_LON_CIRCLE_EDGE},
         .num_corners = 4,
         .array_size = 4},
        {.coordinates_xyz =
@@ -638,10 +638,10 @@ int main (void) {
                 0.67665433063526625}},
         .edge_type =
           (enum yac_edge_type[4])
-            {GREAT_CIRCLE_EDGE,
-             GREAT_CIRCLE_EDGE,
-             GREAT_CIRCLE_EDGE,
-             GREAT_CIRCLE_EDGE},
+            {YAC_GREAT_CIRCLE_EDGE,
+             YAC_GREAT_CIRCLE_EDGE,
+             YAC_GREAT_CIRCLE_EDGE,
+             YAC_GREAT_CIRCLE_EDGE},
         .num_corners = 4,
         .array_size = 4}};
     struct yac_grid_cell overlap_buffer =
@@ -748,10 +748,10 @@ int main (void) {
               6.28960169645094047119e-01}},
         .edge_type =
           (enum yac_edge_type[4])
-            {GREAT_CIRCLE_EDGE,
-             GREAT_CIRCLE_EDGE,
-             GREAT_CIRCLE_EDGE,
-             GREAT_CIRCLE_EDGE},
+            {YAC_GREAT_CIRCLE_EDGE,
+             YAC_GREAT_CIRCLE_EDGE,
+             YAC_GREAT_CIRCLE_EDGE,
+             YAC_GREAT_CIRCLE_EDGE},
         .num_corners = 4,
         .array_size = 4};
     struct yac_grid_cell tgt_cell =
@@ -768,9 +768,9 @@ int main (void) {
               6.92701768642426274347e-01}},
         .edge_type =
           (enum yac_edge_type[3])
-            {GREAT_CIRCLE_EDGE,
-             GREAT_CIRCLE_EDGE,
-             GREAT_CIRCLE_EDGE},
+            {YAC_GREAT_CIRCLE_EDGE,
+             YAC_GREAT_CIRCLE_EDGE,
+             YAC_GREAT_CIRCLE_EDGE},
         .num_corners = 3,
         .array_size = 3};
 

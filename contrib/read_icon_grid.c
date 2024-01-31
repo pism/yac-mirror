@@ -1450,9 +1450,9 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
     xmalloc(num_local_cells * sizeof(*num_vertices_per_cell));
   for (size_t i = 0; i < num_local_cells; ++i) num_vertices_per_cell[i] = 3;
 
-  // generate edge_type (for icon grids this is always GREAT_CIRCLE_EDGE)
+  // generate edge_type (for icon grids this is always YAC_GREAT_CIRCLE_EDGE)
   enum yac_edge_type * edge_type = xmalloc(num_core_edges * sizeof(*edge_type));
-  for (size_t i = 0; i < num_core_edges; ++i) edge_type[i] = GREAT_CIRCLE_EDGE;
+  for (size_t i = 0; i < num_core_edges; ++i) edge_type[i] = YAC_GREAT_CIRCLE_EDGE;
 
   struct yac_basic_grid_data grid_data;
   grid_data.vertex_coordinates      = vertex_coordinates;

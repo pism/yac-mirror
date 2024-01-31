@@ -176,7 +176,7 @@ int main (void) {
       double d[3] = {-0.1772448664054937, -0.5455036073850148, -0.8191520442889918};
       double p[3], q[3];
 
-      yac_intersect_vec(GREAT_CIRCLE_EDGE, a, b, LAT_CIRCLE_EDGE, c, d, p, q);
+      yac_intersect_vec(YAC_GREAT_CIRCLE_EDGE, a, b, YAC_LAT_CIRCLE_EDGE, c, d, p, q);
    }
 
    {
@@ -188,7 +188,7 @@ int main (void) {
       double d[3] = {0.049052896061289972, 0.0012041810087570048, -0.99879545620517241};
       double p[3], q[3];
 
-      yac_intersect_vec(GREAT_CIRCLE_EDGE, a, b, LAT_CIRCLE_EDGE, c, d, p, q);
+      yac_intersect_vec(YAC_GREAT_CIRCLE_EDGE, a, b, YAC_LAT_CIRCLE_EDGE, c, d, p, q);
    }
 
    // both circles are on the equator and they do intersect
@@ -253,7 +253,7 @@ static void test_gcxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
                          double lon_ref_q, double lat_ref_q, int ref_ret_val) {
 
    test_cxc(lon_a, lat_a, lon_b, lat_b, lon_c, lat_c, lon_d, lat_d,
-            GREAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE,
+            YAC_GREAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
             lon_ref_p, lat_ref_p, lon_ref_q, lat_ref_q, ref_ret_val);
 }
 

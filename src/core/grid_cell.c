@@ -58,7 +58,7 @@ static void set_triangle(
     triangle->coordinates_xyz[i][0] = cell.coordinates_xyz[curr_idx][0];
     triangle->coordinates_xyz[i][1] = cell.coordinates_xyz[curr_idx][1];
     triangle->coordinates_xyz[i][2] = cell.coordinates_xyz[curr_idx][2];
-    triangle->edge_type[i] = GREAT_CIRCLE_EDGE;
+    triangle->edge_type[i] = YAC_GREAT_CIRCLE_EDGE;
   }
   triangle->num_corners = 3;
 }
@@ -218,9 +218,9 @@ void print_grid_cell(FILE * stream, struct yac_grid_cell cell, char * name) {
       XYZtoLL(cell.coordinates_xyz[i], &coordinates_x, &coordinates_y);
       sprintf(buffer, "%d x %.16f y %.16f %s\n", i,
               coordinates_x, coordinates_y,
-             (cell.edge_type[i] == LAT_CIRCLE_EDGE)?("LAT_CIRCLE_EDGE"):
-            ((cell.edge_type[i] == LON_CIRCLE_EDGE)?("LON_CIRCLE_EDGE"):
-             ("GREAT_CIRCLE_EDGE")));
+             (cell.edge_type[i] == YAC_LAT_CIRCLE_EDGE)?("YAC_LAT_CIRCLE_EDGE"):
+            ((cell.edge_type[i] == YAC_LON_CIRCLE_EDGE)?("YAC_LON_CIRCLE_EDGE"):
+             ("YAC_GREAT_CIRCLE_EDGE")));
 
       out_size += strlen(buffer);
 

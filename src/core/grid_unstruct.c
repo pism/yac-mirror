@@ -125,7 +125,7 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_(
     xrealloc(edge_to_vertex, nbr_edges * sizeof(*edge_to_vertex));
 
   enum yac_edge_type * edge_type = xmalloc(nbr_edges * sizeof(*edge_type));
-  for (size_t i = 0; i < nbr_edges; ++i) edge_type[i] = GREAT_CIRCLE_EDGE;
+  for (size_t i = 0; i < nbr_edges; ++i) edge_type[i] = YAC_GREAT_CIRCLE_EDGE;
 
   struct yac_basic_grid_data grid;
   grid.vertex_coordinates = vertex_coordinates;
@@ -207,7 +207,7 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_ll_(
       y_vertices[grid_data.edge_to_vertex[i][0]],
       x_vertices[grid_data.edge_to_vertex[i][1]],
       y_vertices[grid_data.edge_to_vertex[i][1]]);
-    grid_data.edge_type[i] = (is_lon_edge)?LON_CIRCLE_EDGE:LAT_CIRCLE_EDGE;
+    grid_data.edge_type[i] = (is_lon_edge)?YAC_LON_CIRCLE_EDGE:YAC_LAT_CIRCLE_EDGE;
   }
 
   return grid_data;

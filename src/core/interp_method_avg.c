@@ -59,7 +59,7 @@ static int check_src_field_cell(
       xrealloc(
         cell_buffer->edge_type, cell_size * sizeof(cell_buffer->edge_type));
     for (size_t i = 0; i < cell_size; ++i)
-      cell_buffer->edge_type[i] = GREAT_CIRCLE_EDGE;
+      cell_buffer->edge_type[i] = YAC_GREAT_CIRCLE_EDGE;
     cell_buffer->array_size = cell_size;
   } else {
     coordinates_xyz = cell_buffer->coordinates_xyz;
@@ -74,8 +74,8 @@ static int check_src_field_cell(
   return yac_point_in_cell(point, *cell_buffer);
 }
 
-#define IS_GC(x) (((x) == GREAT_CIRCLE_EDGE) || ((x) == LON_CIRCLE_EDGE))
-#define IS_LON_LAT(x) (((x) == LAT_CIRCLE_EDGE) || ((x) == LON_CIRCLE_EDGE))
+#define IS_GC(x) (((x) == YAC_GREAT_CIRCLE_EDGE) || ((x) == YAC_LON_CIRCLE_EDGE))
+#define IS_LON_LAT(x) (((x) == YAC_LAT_CIRCLE_EDGE) || ((x) == YAC_LON_CIRCLE_EDGE))
 
 static enum yac_cell_type determine_cell_type(
   enum yac_edge_type const * edge_types,
@@ -101,7 +101,7 @@ static enum yac_cell_type determine_cell_type(
   }
 
   for (size_t i = 0; i < num_edges; ++i)
-    edge_type_flag |= (1 << (edge_types[edge_indices[i]] == LAT_CIRCLE_EDGE));
+    edge_type_flag |= (1 << (edge_types[edge_indices[i]] == YAC_LAT_CIRCLE_EDGE));
 
   enum yac_cell_type cell_types[4] =
     {GREAT_CIRCLE_CELL,

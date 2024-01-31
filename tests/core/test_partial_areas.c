@@ -26,12 +26,12 @@ static void check_partial_areas_rad(
 
 int main (void) {
 
-  enum yac_edge_type gc_edges[] = {GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
-                                   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
-                                   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
-                                   GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE};
-  enum yac_edge_type latlon_edges[] = {LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE,
-                                       LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE};
+  enum yac_edge_type gc_edges[] = {YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+                                   YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+                                   YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+                                   YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE};
+  enum yac_edge_type latlon_edges[] = {YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE,
+                                       YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE};
 
   /* 4 source elements overlapping a target cell
 
@@ -720,8 +720,8 @@ int main (void) {
       ref_area[2] = yac_huiliers_area_info(TargetCells[0], ref_barycenter[2], 1.0);
       {
         double intersection[3], intersection_lon, intersection_lat;
-        if (!intersect(GREAT_CIRCLE_EDGE, -0.5, 0.5, 0.5, 0.5,
-                       GREAT_CIRCLE_EDGE,  0.0, 0.0, 0.0, 1.0, intersection))
+        if (!intersect(YAC_GREAT_CIRCLE_EDGE, -0.5, 0.5, 0.5, 0.5,
+                       YAC_GREAT_CIRCLE_EDGE,  0.0, 0.0, 0.0, 1.0, intersection))
           return EXIT_FAILURE;
         XYZtoLL(intersection, &intersection_lon, &intersection_lat);
         intersection_lon /= YAC_RAD;

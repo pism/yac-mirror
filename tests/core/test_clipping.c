@@ -27,10 +27,10 @@ static void check_weight_correction(
 int main (void) {
 
   enum yac_edge_type gc_edges[] = {
-    GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
-    GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE};
+    YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+    YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE};
   enum yac_edge_type latlon_edges[] = {
-    LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE};
+    YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE};
 
   struct yac_grid_cell overlap_cell[2];
 
@@ -73,8 +73,8 @@ int main (void) {
   {
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(GREAT_CIRCLE_EDGE, 0.0, 0.6, 0.6, 0.0,
-                   GREAT_CIRCLE_EDGE, 0.0, 0.7, 0.5, 0.0, intersection))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0, 0.6, 0.6, 0.0,
+                   YAC_GREAT_CIRCLE_EDGE, 0.0, 0.7, 0.5, 0.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
@@ -127,8 +127,8 @@ int main (void) {
 
   {
     double intersection[3], intersection_lon, intersection_lat;
-    if (!intersect(GREAT_CIRCLE_EDGE, 0.0, 0.6, 0.6, 0.0,
-                   GREAT_CIRCLE_EDGE, 0.0, 0.7, 0.5, 0.0, intersection))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0, 0.6, 0.6, 0.0,
+                   YAC_GREAT_CIRCLE_EDGE, 0.0, 0.7, 0.5, 0.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
@@ -182,11 +182,11 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, 0.0, 0.1, 1.0, 0.1,
-                   GREAT_CIRCLE_EDGE, 0.0, 0.7, 0.5, 0.0, intersection[0]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0, 0.1, 1.0, 0.1,
+                   YAC_GREAT_CIRCLE_EDGE, 0.0, 0.7, 0.5, 0.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, 0.0, 0.1, 0.6, 0.6,
-                   GREAT_CIRCLE_EDGE, 0.0, 0.7, 0.5, 0.0, intersection[1]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0, 0.1, 0.6, 0.6,
+                   YAC_GREAT_CIRCLE_EDGE, 0.0, 0.7, 0.5, 0.0, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
       XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
@@ -242,11 +242,11 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, 0.0,0.6,0.5,0.1,
-                   GREAT_CIRCLE_EDGE, 0.0,0.7,0.5,0.0, intersection[0]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,0.6,0.5,0.1,
+                   YAC_GREAT_CIRCLE_EDGE, 0.0,0.7,0.5,0.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, -0.5,0.1,0.5,0.1,
-                   GREAT_CIRCLE_EDGE,  0.0,0.7,0.5,0.0, intersection[1]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -0.5,0.1,0.5,0.1,
+                   YAC_GREAT_CIRCLE_EDGE,  0.0,0.7,0.5,0.0, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
       XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
@@ -310,8 +310,8 @@ int main (void) {
   // generate reference intersection cells
   {
     double intersection[3], intersection_lon, intersection_lat;
-    if (!intersect(GREAT_CIRCLE_EDGE, 0.0, 0.5, 0.6, 0.0,
-                   GREAT_CIRCLE_EDGE, 0.0, 0.7, 0.5, 0.0, intersection))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0, 0.5, 0.6, 0.0,
+                   YAC_GREAT_CIRCLE_EDGE, 0.0, 0.7, 0.5, 0.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
@@ -668,17 +668,17 @@ int main (void) {
   {
     double intersection[4][3], intersection_lon[4], intersection_lat[4];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, 108.0000, -7.2167, 88.4979, -19.2921,
-                   GREAT_CIRCLE_EDGE, 90.0, 0.0, 90.0, -22.5, intersection[0]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 108.0000, -7.2167, 88.4979, -19.2921,
+                   YAC_GREAT_CIRCLE_EDGE, 90.0, 0.0, 90.0, -22.5, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, 88.4979, -19.2921, 108.0000, -26.5650,
-                   GREAT_CIRCLE_EDGE, 90.0, 0.0, 90.0, -22.5, intersection[1]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 88.4979, -19.2921, 108.0000, -26.5650,
+                   YAC_GREAT_CIRCLE_EDGE, 90.0, 0.0, 90.0, -22.5, intersection[1]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, 88.4979, -19.2921, 108.0000, -26.5650,
-                   GREAT_CIRCLE_EDGE, 90.0, -22.5, 112.5, -22.5, intersection[2]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 88.4979, -19.2921, 108.0000, -26.5650,
+                   YAC_GREAT_CIRCLE_EDGE, 90.0, -22.5, 112.5, -22.5, intersection[2]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, 108.0000, -26.5650, 108.0000, -7.2167,
-                   GREAT_CIRCLE_EDGE, 90.0, -22.5, 112.5, -22.5, intersection[3]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 108.0000, -26.5650, 108.0000, -7.2167,
+                   YAC_GREAT_CIRCLE_EDGE, 90.0, -22.5, 112.5, -22.5, intersection[3]))
       return EXIT_FAILURE;
     for (int i = 0; i < 4; ++i) {
       XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
@@ -736,17 +736,17 @@ int main (void) {
   {
     double intersection[4][3], intersection_lon[4], intersection_lat[4];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, 0.0,0.0,-0.75,0.0,
-                   GREAT_CIRCLE_EDGE, -0.5,0.5,-0.5,-0.5, intersection[0]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,0.0,-0.75,0.0,
+                   YAC_GREAT_CIRCLE_EDGE, -0.5,0.5,-0.5,-0.5, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, -0.75,0.0,0.0,-0.75,
-                   GREAT_CIRCLE_EDGE, -0.5,0.5,-0.5,-0.5, intersection[1]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -0.75,0.0,0.0,-0.75,
+                   YAC_GREAT_CIRCLE_EDGE, -0.5,0.5,-0.5,-0.5, intersection[1]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, -0.75,0.0,0.0,-0.75,
-                   GREAT_CIRCLE_EDGE, -0.5,-0.5,0.5,-0.5, intersection[2]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -0.75,0.0,0.0,-0.75,
+                   YAC_GREAT_CIRCLE_EDGE, -0.5,-0.5,0.5,-0.5, intersection[2]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, 0.0,-0.75,0.0,0.0,
-                   GREAT_CIRCLE_EDGE, -0.5,-0.5,0.5,-0.5, intersection[3]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,-0.75,0.0,0.0,
+                   YAC_GREAT_CIRCLE_EDGE, -0.5,-0.5,0.5,-0.5, intersection[3]))
       return EXIT_FAILURE;
     for (int i = 0; i < 4; ++i) {
       XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
@@ -811,11 +811,11 @@ int main (void) {
                            { 0.7, 0.0,-0.7, 0.0}};
 
     for (int i = 0; i < 8; ++i) {
-      if (!intersect(GREAT_CIRCLE_EDGE, src_data[0][i/2],
+      if (!intersect(YAC_GREAT_CIRCLE_EDGE, src_data[0][i/2],
                                  src_data[1][i/2],
                                  src_data[0][(i/2+1)%4],
                                  src_data[1][(i/2+1)%4],
-                     GREAT_CIRCLE_EDGE, tgt_data[0][((i+1)/2)%4],
+                     YAC_GREAT_CIRCLE_EDGE, tgt_data[0][((i+1)/2)%4],
                                  tgt_data[1][((i+1)/2)%4],
                                  tgt_data[0][((i+1)/2+1)%4],
                                  tgt_data[1][((i+1)/2+1)%4], intersection))
@@ -939,11 +939,11 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, 1.0,-1.0,1.0,1.0,
-                   GREAT_CIRCLE_EDGE, 0.0,-0.5,1.5,0.5, intersection[0]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 1.0,-1.0,1.0,1.0,
+                   YAC_GREAT_CIRCLE_EDGE, 0.0,-0.5,1.5,0.5, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, 1.0,-1.0,1.0,1.0,
-                   GREAT_CIRCLE_EDGE, 1.5,0.5,-1.5,0.5, intersection[1]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 1.0,-1.0,1.0,1.0,
+                   YAC_GREAT_CIRCLE_EDGE, 1.5,0.5,-1.5,0.5, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
       XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
@@ -1132,8 +1132,8 @@ int main (void) {
   {
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(LAT_CIRCLE_EDGE,   -20.0,40.0, 0.0,40.0,
-                   GREAT_CIRCLE_EDGE, -20.0,39.0,20.0,39.0, intersection))
+    if (!intersect(YAC_LAT_CIRCLE_EDGE,   -20.0,40.0, 0.0,40.0,
+                   YAC_GREAT_CIRCLE_EDGE, -20.0,39.0,20.0,39.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
@@ -1151,11 +1151,11 @@ int main (void) {
         generate_cell_deg((double[]){intersection_lon,-intersection_lon},
                           (double[]){intersection_lat,intersection_lat},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 2),
+                            YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 2),
         generate_cell_deg((double[]){intersection_lon,-intersection_lon},
                           (double[]){intersection_lat,intersection_lat},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE}, 2)},
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE}, 2)},
       // number of reference cells
       2);
   }
@@ -1186,8 +1186,8 @@ int main (void) {
   {
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(LAT_CIRCLE_EDGE,   20.0,40.0,-19.0,40.0,
-                   GREAT_CIRCLE_EDGE, 20.0,39.0,-20.0,40.0, intersection))
+    if (!intersect(YAC_LAT_CIRCLE_EDGE,   20.0,40.0,-19.0,40.0,
+                   YAC_GREAT_CIRCLE_EDGE, 20.0,39.0,-20.0,40.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
@@ -1205,11 +1205,11 @@ int main (void) {
         generate_cell_deg((double[]){-20.0,intersection_lon},
                           (double[]){ 40.0,intersection_lat},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 2),
+                            YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 2),
         generate_cell_deg((double[]){-20.0,intersection_lon},
                           (double[]){ 40.0,intersection_lat},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE}, 2)},
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE}, 2)},
       // number of reference cells
       2);
   }
@@ -1240,11 +1240,11 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(GREAT_CIRCLE_EDGE,  19.0,59.0, 0.0,80.0,
-                   LAT_CIRCLE_EDGE, -20.0,60.0,20.0,60.0, intersection[0]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE,  19.0,59.0, 0.0,80.0,
+                   YAC_LAT_CIRCLE_EDGE, -20.0,60.0,20.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, 19.0, 59.0,-19.0, 59.0,
-                   LAT_CIRCLE_EDGE, -20.0, 60.0, 0.0, 60.0, intersection[1]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 19.0, 59.0,-19.0, 59.0,
+                   YAC_LAT_CIRCLE_EDGE, -20.0, 60.0, 0.0, 60.0, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
       XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
@@ -1267,13 +1267,13 @@ int main (void) {
                                    -intersection_lon[0],-19.0},
                           (double[]){59.0,60.0,60.0,60.0,60.0,59.0},
                           (enum yac_edge_type[]){
-                          GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,
-                          LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 6),
+                          YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
+                          YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 6),
         generate_cell_deg((double[]){19.0,intersection_lon[0],-intersection_lon[0],-19.0,-fabs(intersection_lon[1]),fabs(intersection_lon[1])},
                           (double[]){59.0,60.0,60.0,59.0,60.0,60.0},
                           (enum yac_edge_type[]){
-                          GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,
-                          GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 6)},
+                          YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
+                          YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 6)},
       // number of reference cells
       2);
   }
@@ -1305,11 +1305,11 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, -20.0,60.0,21.0,59.0,
-                   LAT_CIRCLE_EDGE,   -19.0,60.0,20.0,60.0, intersection[0]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,60.0,21.0,59.0,
+                   YAC_LAT_CIRCLE_EDGE,   -19.0,60.0,20.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, -20.0,60.0,21.0,59.0,
-                   LON_CIRCLE_EDGE,    20.0,40.0,20.0,60.0, intersection[1]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,60.0,21.0,59.0,
+                   YAC_LON_CIRCLE_EDGE,    20.0,40.0,20.0,60.0, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
       XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
@@ -1329,11 +1329,11 @@ int main (void) {
         generate_cell_deg((double[]){20.0,intersection_lon[0],intersection_lon[1]},
                           (double[]){60.0,intersection_lat[0],intersection_lat[1]},
                           (enum yac_edge_type[]){
-                          LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,LON_CIRCLE_EDGE}, 3),
+                          YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE}, 3),
         generate_cell_deg((double[]){20.0,intersection_lon[0],-20.0,intersection_lon[1]},
                           (double[]){60.0,intersection_lat[0], 60.0,intersection_lat[1]},
                           (enum yac_edge_type[]){
-                          LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,LON_CIRCLE_EDGE}, 4)},
+                          YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE}, 4)},
       // number of reference cells
       2);
   }
@@ -1366,14 +1366,14 @@ int main (void) {
   {
     double intersection[3][3], intersection_lon[3], intersection_lat[3];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, -20.0,60.0,21.0,59.0,
-                   LAT_CIRCLE_EDGE,   -19.0,60.0,20.0,60.0, intersection[0]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,60.0,21.0,59.0,
+                   YAC_LAT_CIRCLE_EDGE,   -19.0,60.0,20.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, -20.0,60.0,21.0,59.0,
-                   LON_CIRCLE_EDGE,    20.0,40.0,20.0,60.0, intersection[1]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,60.0,21.0,59.0,
+                   YAC_LON_CIRCLE_EDGE,    20.0,40.0,20.0,60.0, intersection[1]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, -20.0,60.0,21.0,40.0,
-                   LON_CIRCLE_EDGE,    20.0,40.0,20.0,60.0, intersection[2]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,60.0,21.0,40.0,
+                   YAC_LON_CIRCLE_EDGE,    20.0,40.0,20.0,60.0, intersection[2]))
       return EXIT_FAILURE;
     for (int i = 0; i < 3; ++i) {
       XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
@@ -1393,7 +1393,7 @@ int main (void) {
         generate_cell_deg((double[]){intersection_lon[0],intersection_lon[1],intersection_lon[2],-20.0},
                           (double[]){intersection_lat[0],intersection_lat[1],intersection_lat[2], 60.0},
                           (enum yac_edge_type[]){
-                          GREAT_CIRCLE_EDGE,LON_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE}, 4)},
+                          YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE}, 4)},
       // number of reference cells
       1);
   }
@@ -1424,8 +1424,8 @@ int main (void) {
   {
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(GREAT_CIRCLE_EDGE, -20.0,39.0,20.0,39.0,
-                   LAT_CIRCLE_EDGE,   -20.0,40.0, 0.0,40.0, intersection))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,39.0,20.0,39.0,
+                   YAC_LAT_CIRCLE_EDGE,   -20.0,40.0, 0.0,40.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
@@ -1444,11 +1444,11 @@ int main (void) {
         generate_cell_deg((double[]){intersection_lon,-intersection_lon},
                           (double[]){40.0,40.0},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 2),
+                            YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 2),
         generate_cell_deg((double[]){intersection_lon,-intersection_lon},
                           (double[]){40.0,40.0},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE}, 2)},
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE}, 2)},
       // number of reference cells
       2);
   }
@@ -1479,19 +1479,19 @@ int main (void) {
   {
     double intersection[3][3], intersection_lon[3], intersection_lat[3];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, -20.0,39.0,20.0,39.0,
-                   LAT_CIRCLE_EDGE,   -20.0,40.0, 0.0,40.0, intersection[0]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,39.0,20.0,39.0,
+                   YAC_LAT_CIRCLE_EDGE,   -20.0,40.0, 0.0,40.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE,  20.0,39.0,-20.0,50.0,
-                   LAT_CIRCLE_EDGE,   -20.0,40.0, 20.0,40.0, intersection[1]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE,  20.0,39.0,-20.0,50.0,
+                   YAC_LAT_CIRCLE_EDGE,   -20.0,40.0, 20.0,40.0, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
       XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
       intersection_lon[i] /= YAC_RAD;
       intersection_lat[i] /= YAC_RAD;
     }
-    if (!intersect(GREAT_CIRCLE_EDGE, 20.0,39.0,-20.0,50.0,
-                   LON_CIRCLE_EDGE,   intersection_lon[0],40.0,
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 20.0,39.0,-20.0,50.0,
+                   YAC_LON_CIRCLE_EDGE,   intersection_lon[0],40.0,
                                  intersection_lon[0],60.0, intersection[2]))
       return EXIT_FAILURE;
     XYZtoLL(intersection[2], &intersection_lon[2], &intersection_lat[2]);
@@ -1514,8 +1514,8 @@ int main (void) {
                                    intersection_lon[1],intersection_lon[2]},
                           (double[]){40.0,40.0,40.0,intersection_lat[2]},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE,LON_CIRCLE_EDGE}, 4)},
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE}, 4)},
       // number of reference cells
       1);
   }
@@ -1556,11 +1556,11 @@ int main (void) {
         generate_cell_deg((double[]){-20.0,20.0},
                           (double[]){ 40.0,40.0},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 2),
+                            YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 2),
         generate_cell_deg((double[]){-20.0,20.0},
                           (double[]){ 40.0,40.0},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE}, 2)},
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE}, 2)},
       // number of reference cells
       2);
   }
@@ -1601,7 +1601,7 @@ int main (void) {
         generate_cell_deg((double[]){-20.0,20.0,0.0},
                           (double[]){40.0,40.0,50.0},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 3)},
+                            YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 3)},
       // number of reference cells
       1);
   }
@@ -1642,7 +1642,7 @@ int main (void) {
         generate_cell_deg((double[]){-20.0,20.0,0.0},
                           (double[]){60.0,60.0,50.0},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 3)},
+                            YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 3)},
       // number of reference cells
       1);
   }
@@ -1683,11 +1683,11 @@ int main (void) {
         generate_cell_deg((double[]){-20.0,20.0},
                           (double[]){60.0,60.0},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 2),
+                            YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 2),
         generate_cell_deg((double[]){-20.0,20.0},
                           (double[]){60.0,60.0},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE}, 2)},
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE}, 2)},
       // number of reference cells
       2);
   }
@@ -1757,8 +1757,8 @@ int main (void) {
   {
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(LAT_CIRCLE_EDGE,   -20.0,60.0,14.9,60.0,
-                   GREAT_CIRCLE_EDGE, -15.0,59.0,15.0,60.0, intersection))
+    if (!intersect(YAC_LAT_CIRCLE_EDGE,   -20.0,60.0,14.9,60.0,
+                   YAC_GREAT_CIRCLE_EDGE, -15.0,59.0,15.0,60.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
@@ -1776,8 +1776,8 @@ int main (void) {
         generate_cell_deg((double[]){intersection_lon,15.0,0.0,-15.0},
                           (double[]){intersection_lat,60.0,45.0,59.0},
                           (enum yac_edge_type[]){
-                              LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,
-                              GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 4)},
+                              YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
+                              YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 4)},
       // number of reference cells
       1);
   }
@@ -1805,11 +1805,11 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(LAT_CIRCLE_EDGE,   -20.0, 59.0, 0.0, 59.0,
-                   GREAT_CIRCLE_EDGE, -20.0, 58.5,20.0, 58.5, intersection[0]))
+    if (!intersect(YAC_LAT_CIRCLE_EDGE,   -20.0, 59.0, 0.0, 59.0,
+                   YAC_GREAT_CIRCLE_EDGE, -20.0, 58.5,20.0, 58.5, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(LAT_CIRCLE_EDGE,   -20.0, 60.0, 0.0, 60.0,
-                   GREAT_CIRCLE_EDGE, -20.0, 58.5,20.0, 58.5, intersection[1]))
+    if (!intersect(YAC_LAT_CIRCLE_EDGE,   -20.0, 60.0, 0.0, 60.0,
+                   YAC_GREAT_CIRCLE_EDGE, -20.0, 58.5,20.0, 58.5, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
       XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
@@ -1832,8 +1832,8 @@ int main (void) {
                                      -intersection_lon[0]},
                           (double[]){59.0,60.0,60.0,59.0},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE}, 4)},
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE}, 4)},
       // number of reference cells
       1);
   }
@@ -1864,11 +1864,11 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, 20.0,59.0,0.0,80.0,
-                   LAT_CIRCLE_EDGE,  -20.0, 60.0,20.0,60.0, intersection[0]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 20.0,59.0,0.0,80.0,
+                   YAC_LAT_CIRCLE_EDGE,  -20.0, 60.0,20.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, 20.0, 59.0,-20.0, 59.0,
-                   LAT_CIRCLE_EDGE,  -20.0, 60.0, 0.0, 60.0, intersection[1]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 20.0, 59.0,-20.0, 59.0,
+                   YAC_LAT_CIRCLE_EDGE,  -20.0, 60.0, 0.0, 60.0, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
       XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
@@ -1891,16 +1891,16 @@ int main (void) {
                                      -intersection_lon[0],-20.0},
                           (double[]){59.0,60.0,60.0,60.0,60.0,59.0},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,
-                            LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 6),
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
+                            YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 6),
         generate_cell_deg((double[]){20.0,intersection_lon[0],
                                      -intersection_lon[0],-20.0,
                                      -fabs(intersection_lon[1]),
                                      fabs(intersection_lon[1])},
                           (double[]){59.0,60.0,60.0,59.0,60.0,60.0},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 6)},
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 6)},
       // number of reference cells
       2);
   }
@@ -1931,8 +1931,8 @@ int main (void) {
   {
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(GREAT_CIRCLE_EDGE, 20.0,59.0,-20.0,59.0,
-                   LAT_CIRCLE_EDGE,  -20.0,60.0,0.0,60.0, intersection))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 20.0,59.0,-20.0,59.0,
+                   YAC_LAT_CIRCLE_EDGE,  -20.0,60.0,0.0,60.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
@@ -1951,8 +1951,8 @@ int main (void) {
                                      20.0,0.0,-20.0},
                           (double[]){60.0,60.0,59.0,50.0,59.0},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 5)},
+                            YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 5)},
       // number of reference cells
       1);
   }
@@ -1983,8 +1983,8 @@ int main (void) {
   {
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(GREAT_CIRCLE_EDGE, -19.0,19.0,19.0,19.0,
-                   LAT_CIRCLE_EDGE,   -20.0,20.0, 0.0,20.0, intersection))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -19.0,19.0,19.0,19.0,
+                   YAC_LAT_CIRCLE_EDGE,   -20.0,20.0, 0.0,20.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
@@ -2005,9 +2005,9 @@ int main (void) {
                           (double[]){19.0,20.0,20.0,19.0,
                                      -19.0,-20.0,-20.0,-19.0},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 8)},
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 8)},
       // number of reference cells
       1);
   }
@@ -2038,8 +2038,8 @@ int main (void) {
   {
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(GREAT_CIRCLE_EDGE, -40.0, 45.0, 0.0, 45.0,
-                   LON_CIRCLE_EDGE,   -20.0, 40.0,-20.0, 60.0, intersection))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -40.0, 45.0, 0.0, 45.0,
+                   YAC_LON_CIRCLE_EDGE,   -20.0, 40.0,-20.0, 60.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
@@ -2057,7 +2057,7 @@ int main (void) {
         generate_cell_deg((double[]){-20.0,-20.0,0.0},
                           (double[]){intersection_lat,55.0,45.0},
                           (enum yac_edge_type[]){
-                            LON_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 3)},
+                            YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 3)},
       // number of reference cells
       1);
   }
@@ -2099,7 +2099,7 @@ int main (void) {
         generate_cell_deg((double[]){-10.0,10.0,10.0},
                           (double[]){40.0,50.0,40.0},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE}, 3)},
+                            YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE}, 3)},
       // number of reference cells
       1);
   }
@@ -2131,11 +2131,11 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, -20.0, 61.0,21.0, 59.0,
-                   LAT_CIRCLE_EDGE,   -20.0, 60.0,20.0, 60.0, intersection[0]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -20.0, 61.0,21.0, 59.0,
+                   YAC_LAT_CIRCLE_EDGE,   -20.0, 60.0,20.0, 60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, -20.0, 61.0,21.0, 59.0,
-                   LON_CIRCLE_EDGE,    20.0,40.0,20.0,60.0, intersection[1]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -20.0, 61.0,21.0, 59.0,
+                   YAC_LON_CIRCLE_EDGE,    20.0,40.0,20.0,60.0, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
       XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
@@ -2157,7 +2157,7 @@ int main (void) {
                           (double[]){60.0,intersection_lat[0],
                                      intersection_lat[1]},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,LON_CIRCLE_EDGE}, 3)},
+                            YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE}, 3)},
       // number of reference cells
       1);
   }
@@ -2188,14 +2188,14 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(LON_CIRCLE_EDGE,     0.0,60.0,0.0,30.0,
-                   GREAT_CIRCLE_EDGE, -20.0, 40.0,20.0, 40.0, intersection[0]))
+    if (!intersect(YAC_LON_CIRCLE_EDGE,     0.0,60.0,0.0,30.0,
+                   YAC_GREAT_CIRCLE_EDGE, -20.0, 40.0,20.0, 40.0, intersection[0]))
       return EXIT_FAILURE;
     XYZtoLL(intersection[0], &intersection_lon[0], &intersection_lat[0]);
     intersection_lon[0] /= YAC_RAD;
     intersection_lat[0] /= YAC_RAD;
-    if (!intersect(GREAT_CIRCLE_EDGE, 0.0,intersection_lat[0],20.0,30.0,
-                   LAT_CIRCLE_EDGE, -20.0, 40.0,20.0, 40.0, intersection[1]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,intersection_lat[0],20.0,30.0,
+                   YAC_LAT_CIRCLE_EDGE, -20.0, 40.0,20.0, 40.0, intersection[1]))
       return EXIT_FAILURE;
     XYZtoLL(intersection[1], &intersection_lon[1], &intersection_lat[1]);
     intersection_lon[1] /= YAC_RAD;
@@ -2215,7 +2215,7 @@ int main (void) {
                                      -intersection_lon[1]},
                           (double[]){intersection_lat[0],40.0,40.0},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 3)},
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 3)},
       // number of reference cells
       1);
   }
@@ -2246,17 +2246,17 @@ int main (void) {
   {
     double intersection[4][3], intersection_lon[4], intersection_lat[4];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, -21.0, 59.0,21.0, 59.0,
-                   LON_CIRCLE_EDGE,    20.0,40.0,20.0,60.0, intersection[0]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -21.0, 59.0,21.0, 59.0,
+                   YAC_LON_CIRCLE_EDGE,    20.0,40.0,20.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, 0.0,70.0,21.0,59.0,
-                   LON_CIRCLE_EDGE,  20.0,40.0,20.0,60.0, intersection[1]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,70.0,21.0,59.0,
+                   YAC_LON_CIRCLE_EDGE,  20.0,40.0,20.0,60.0, intersection[1]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, 0.0,70.0,21.0,59.0,
-                   LAT_CIRCLE_EDGE, -20.0, 60.0,20.0, 60.0, intersection[2]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,70.0,21.0,59.0,
+                   YAC_LAT_CIRCLE_EDGE, -20.0, 60.0,20.0, 60.0, intersection[2]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE,-21.0, 59.0,21.0, 59.0,
-                   LAT_CIRCLE_EDGE,    0.0,60.0,20.0,60.0, intersection[3]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE,-21.0, 59.0,21.0, 59.0,
+                   YAC_LAT_CIRCLE_EDGE,    0.0,60.0,20.0,60.0, intersection[3]))
       return EXIT_FAILURE;
     for (int i = 0; i < 4; ++i) {
       XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
@@ -2280,9 +2280,9 @@ int main (void) {
                                      60.0,60.0,60.0,60.0,intersection_lat[1],
                                      intersection_lat[0]},
                           (enum yac_edge_type[]){
-                            LON_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,
-                            LON_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 8),
+                            YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
+                            YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 8),
         generate_cell_deg((double[]){20.0,20.0,intersection_lon[2],
                                      intersection_lon[3],-intersection_lon[3],
                                      -intersection_lon[2],-20.0,-20.0,
@@ -2291,10 +2291,10 @@ int main (void) {
                                      60.0,60.0,60.0,60.0,intersection_lat[1],
                                      intersection_lat[0],60.0,60.0},
                           (enum yac_edge_type[]){
-                            LON_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,
-                            LAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,
-                            LON_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE}, 10),
+                            YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,
+                            YAC_LAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
+                            YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE}, 10),
         generate_cell_deg((double[]){20.0,20.0,intersection_lon[2],
                                      -intersection_lon[2],-20.0,-20.0,
                                      -intersection_lon[3],intersection_lon[3]},
@@ -2302,9 +2302,9 @@ int main (void) {
                                      60.0,60.0,intersection_lat[1],
                                      intersection_lat[0],60.0,60.0},
                           (enum yac_edge_type[]){
-                            LON_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE,LON_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,
-                            LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 8)},
+                            YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
+                            YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 8)},
       // number of reference cells
       3);
   }
@@ -2336,19 +2336,19 @@ int main (void) {
   {
     double intersection[3][3], intersection_lon[3], intersection_lat[3];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, 0.0,70.0,21.0,59.0,
-                   LAT_CIRCLE_EDGE,   0.0,60.0,25.0,60.0, intersection[0]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,70.0,21.0,59.0,
+                   YAC_LAT_CIRCLE_EDGE,   0.0,60.0,25.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE,-21.0,59.0,21.0,59.0,
-                   LAT_CIRCLE_EDGE,    0.0,60.0,25.0,60.0, intersection[1]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE,-21.0,59.0,21.0,59.0,
+                   YAC_LAT_CIRCLE_EDGE,    0.0,60.0,25.0,60.0, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
       XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
       intersection_lon[i] /= YAC_RAD;
       intersection_lat[i] /= YAC_RAD;
     }
-    if (!intersect(GREAT_CIRCLE_EDGE, -21.0, 59.0,21.0, 59.0,
-                   LON_CIRCLE_EDGE,   intersection_lon[0],60.0,intersection_lon[0],
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -21.0, 59.0,21.0, 59.0,
+                   YAC_LON_CIRCLE_EDGE,   intersection_lon[0],60.0,intersection_lon[0],
                                  40.0, intersection[2]))
       return EXIT_FAILURE;
     XYZtoLL(intersection[2], &intersection_lon[2], &intersection_lat[2]);
@@ -2371,8 +2371,8 @@ int main (void) {
                           (double[]){intersection_lat[2],60.0,60.0,60.0,60.0,
                                      intersection_lat[2]},
                           (enum yac_edge_type[]){
-                            LON_CIRCLE_EDGE,LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,
-                            LON_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 6),
+                            YAC_LON_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,
+                            YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 6),
         generate_cell_deg((double[]){intersection_lon[2],intersection_lon[0],
                                      intersection_lon[1],-intersection_lon[1],
                                      -intersection_lon[0],-intersection_lon[2],
@@ -2380,17 +2380,17 @@ int main (void) {
                           (double[]){intersection_lat[2],60.0,60.0,60.0,60.0,
                                      intersection_lat[2],60.0,60.0},
                           (enum yac_edge_type[]){
-                            LON_CIRCLE_EDGE,LAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,
-                            LAT_CIRCLE_EDGE,LON_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,
-                            LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 8),
+                            YAC_LON_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,
+                            YAC_LAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
+                            YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 8),
         generate_cell_deg((double[]){intersection_lon[2],intersection_lon[0],
                                      -intersection_lon[0],-intersection_lon[2],
                                      -intersection_lon[1],intersection_lon[1]},
                           (double[]){intersection_lat[2],60.0,60.0,
                                      intersection_lat[2],60.0,60.0},
                           (enum yac_edge_type[]){
-                            LON_CIRCLE_EDGE,LAT_CIRCLE_EDGE,LON_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 6)},
+                            YAC_LON_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 6)},
       // number of reference cells
       3);
   }
@@ -2421,15 +2421,15 @@ int main (void) {
   {
     double intersection[3][3], intersection_lon[3], intersection_lat[3];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, 21.0,59.0,-21.0,59.0,
-                   LAT_CIRCLE_EDGE,   0.0,60.0,20.0,60.0, intersection[0]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 21.0,59.0,-21.0,59.0,
+                   YAC_LAT_CIRCLE_EDGE,   0.0,60.0,20.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, 21.0, 59.0,-21.0, 59.0,
-                   LON_CIRCLE_EDGE,   20.0,40.0,20.0,60.0, intersection[1]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 21.0, 59.0,-21.0, 59.0,
+                   YAC_LON_CIRCLE_EDGE,   20.0,40.0,20.0,60.0, intersection[1]))
       return EXIT_FAILURE;
 
-    if (!intersect(GREAT_CIRCLE_EDGE, 0.0,50.0,21.0,59.0,
-                   LON_CIRCLE_EDGE,  20.0,40.0,20.0,60.0, intersection[2]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,50.0,21.0,59.0,
+                   YAC_LON_CIRCLE_EDGE,  20.0,40.0,20.0,60.0, intersection[2]))
       return EXIT_FAILURE;
     for (int i = 0; i < 3; ++i) {
       XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
@@ -2453,9 +2453,9 @@ int main (void) {
                                      intersection_lat[2],intersection_lat[1],
                                      60.0},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE,LON_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE,LON_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,
-                            LAT_CIRCLE_EDGE}, 7)},
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
+                            YAC_LAT_CIRCLE_EDGE}, 7)},
       // number of reference cells
       1);
   }
@@ -2488,20 +2488,20 @@ int main (void) {
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE,
-                            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE}, 5),
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE}, 5),
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 80.0,80.0,80.0,80.0,80.0},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE,
-                            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE}, 5)},
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE}, 5)},
       // reference cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE,
-                            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE}, 5)},
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE}, 5)},
       // number of reference cells
       1);
   }
@@ -2535,20 +2535,20 @@ int main (void) {
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE,
-                            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE}, 5),
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE}, 5),
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE,
-                            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE}, 5)},
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE}, 5)},
       // reference cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE,
-                            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE}, 5)},
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE}, 5)},
       // number of reference cells
       1);
   }
@@ -2582,13 +2582,13 @@ int main (void) {
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE,
-                            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE}, 5),
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE}, 5),
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){-85.0,-85.0,-85.0,-85.0,-85.0},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE,
-                            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE}, 5)},
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE}, 5)},
       // reference cells
       (struct yac_grid_cell[]){
         generate_cell_deg(NULL, NULL, NULL, 0)},
@@ -2627,20 +2627,20 @@ int main (void) {
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE,
-                            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE}, 5),
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE}, 5),
         generate_cell_deg((double[]){  0.0,60.0,120.0,180.0,240.0,300.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE}, 6)},
+                            YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE}, 6)},
       // reference cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){  0.0,60.0,120.0,180.0,240.0,300.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 6)},
+                            YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 6)},
       // number of reference cells
       1);
   }
@@ -2672,11 +2672,11 @@ int main (void) {
 
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(LAT_CIRCLE_EDGE,   0.0,85.5,30.0,85.5,
-                   GREAT_CIRCLE_EDGE, 0.0,85.0,60.0,85.0, intersection[0]))
+    if (!intersect(YAC_LAT_CIRCLE_EDGE,   0.0,85.5,30.0,85.5,
+                   YAC_GREAT_CIRCLE_EDGE, 0.0,85.0,60.0,85.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(LAT_CIRCLE_EDGE,  30.0,85.5,60.0,85.5,
-                   GREAT_CIRCLE_EDGE, 0.0,85.0,60.0,85.0, intersection[1]))
+    if (!intersect(YAC_LAT_CIRCLE_EDGE,  30.0,85.5,60.0,85.5,
+                   YAC_GREAT_CIRCLE_EDGE, 0.0,85.0,60.0,85.0, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
       XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
@@ -2690,14 +2690,14 @@ int main (void) {
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.5,85.5,85.5,85.5,85.5},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE,
-                            LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE}, 5),
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE}, 5),
         generate_cell_deg((double[]){  0.0,60.0,120.0,180.0,240.0,300.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
-                          GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE}, 6)},
+                            YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+                          YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE}, 6)},
       // reference cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){intersection_lon[0]+60.0*0.0,
@@ -2715,12 +2715,12 @@ int main (void) {
                           (double[]){85.5,85.5,85.5,85.5,85.5,85.5,85.5,85.5,
                                      85.5,85.5,85.5,85.5},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE},
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE},
                           12)},
       // number of reference cells
       1);
@@ -2811,8 +2811,8 @@ int main (void) {
   {
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(LON_CIRCLE_EDGE,   1.0,90.0,1.0,80.0,
-                   GREAT_CIRCLE_EDGE, 0.0,85.0,5.0,85.0, intersection))
+    if (!intersect(YAC_LON_CIRCLE_EDGE,   1.0,90.0,1.0,80.0,
+                   YAC_GREAT_CIRCLE_EDGE, 0.0,85.0,5.0,85.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
@@ -2830,7 +2830,7 @@ int main (void) {
         generate_cell_deg((double[]){1.0,0.0,0.0},
                           (double[]){intersection_lat,85.0,90.0},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,LON_CIRCLE_EDGE}, 3)},
+                            YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE}, 3)},
       // number of reference cells
       1);
   }
@@ -2843,27 +2843,27 @@ int main (void) {
 
     double intersection[4][3], intersection_lon[4], intersection_lat[4];
 
-    if (!intersect(LAT_CIRCLE_EDGE,   0.46633015951723494341,-0.88357293382212931387,
+    if (!intersect(YAC_LAT_CIRCLE_EDGE,   0.46633015951723494341,-0.88357293382212931387,
                                       0.49087385212340517437,-0.88357293382212931387,
-                   GREAT_CIRCLE_EDGE, 0.47953965147452792817,-0.90109638077934106626,
+                   YAC_GREAT_CIRCLE_EDGE, 0.47953965147452792817,-0.90109638077934106626,
                                       0.46519399935013672209,-0.88122392525212978054,
                    intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(LON_CIRCLE_EDGE,   0.46633015951723494341,-0.88357293382212931387,
+    if (!intersect(YAC_LON_CIRCLE_EDGE,   0.46633015951723494341,-0.88357293382212931387,
                                       0.46633015951723494341,-0.85902924121595902740,
-                   GREAT_CIRCLE_EDGE, 0.47953965147452792817,-0.90109638077934106626,
+                   YAC_GREAT_CIRCLE_EDGE, 0.47953965147452792817,-0.90109638077934106626,
                                       0.46519399935013672209,-0.88122392525212978054,
                    intersection[1]))
       return EXIT_FAILURE;
-    if (!intersect(LON_CIRCLE_EDGE,   0.46633015951723494341,-0.88357293382212931387,
+    if (!intersect(YAC_LON_CIRCLE_EDGE,   0.46633015951723494341,-0.88357293382212931387,
                                       0.46633015951723494341,-0.85902924121595902740,
-                   GREAT_CIRCLE_EDGE, 0.50100250912415544846,-0.88440597750634275531,
+                   YAC_GREAT_CIRCLE_EDGE, 0.50100250912415544846,-0.88440597750634275531,
                                       0.46519399935013672209,-0.88122392525212978054,
                    intersection[2]))
       return EXIT_FAILURE;
-    if (!intersect(LON_CIRCLE_EDGE,   0.49087385212340517437,-0.88357293382212931387,
+    if (!intersect(YAC_LON_CIRCLE_EDGE,   0.49087385212340517437,-0.88357293382212931387,
                                       0.49087385212340517437,-0.85902924121595902740,
-                   GREAT_CIRCLE_EDGE, 0.50100250912415544846,-0.88440597750634275531,
+                   YAC_GREAT_CIRCLE_EDGE, 0.50100250912415544846,-0.88440597750634275531,
                                       0.46519399935013672209,-0.88122392525212978054,
                    intersection[3]))
       return EXIT_FAILURE;
@@ -2903,8 +2903,8 @@ int main (void) {
                                      intersection_lat[2],
                                      intersection_lat[3]},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,LON_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE,LON_CIRCLE_EDGE}, 5)},
+                            YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE}, 5)},
       // number of reference cells
       1);
   }
@@ -2917,17 +2917,17 @@ int main (void) {
 
     double intersection[4][3], intersection_lon[4], intersection_lat[4];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, 180.25,-89.75,180.25,-89.50,
-                   GREAT_CIRCLE_EDGE, 180.2,-89.6,180.3,-89.6, intersection[0]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 180.25,-89.75,180.25,-89.50,
+                   YAC_GREAT_CIRCLE_EDGE, 180.2,-89.6,180.3,-89.6, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, 180.25,-89.75,180.25,-89.50,
-                   GREAT_CIRCLE_EDGE, 180.3,-89.5,180.2,-89.5, intersection[1]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 180.25,-89.75,180.25,-89.50,
+                   YAC_GREAT_CIRCLE_EDGE, 180.3,-89.5,180.2,-89.5, intersection[1]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, 180.25,-89.5,180.00,-89.5,
-                   GREAT_CIRCLE_EDGE, 180.3,-89.5,180.2,-89.5, intersection[2]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 180.25,-89.5,180.00,-89.5,
+                   YAC_GREAT_CIRCLE_EDGE, 180.3,-89.5,180.2,-89.5, intersection[2]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, 180.25,-89.5,180.00,-89.5,
-                   GREAT_CIRCLE_EDGE, 180.2,-89.5,180.2,-89.6, intersection[3]))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 180.25,-89.5,180.00,-89.5,
+                   YAC_GREAT_CIRCLE_EDGE, 180.2,-89.5,180.2,-89.6, intersection[3]))
       return EXIT_FAILURE;
     for (int i = 0; i < 4; ++i) {
       XYZtoLL(intersection[i], &intersection_lon[i], &intersection_lat[i]);
@@ -2960,20 +2960,20 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(LAT_CIRCLE_EDGE,   1.20264093770234/YAC_RAD,
+    if (!intersect(YAC_LAT_CIRCLE_EDGE,   1.20264093770234/YAC_RAD,
                                 -0.76085447079128/YAC_RAD,
                                  1.22718463030851/YAC_RAD,
                                 -0.76085447079128/YAC_RAD,
-                   GREAT_CIRCLE_EDGE, 1.20552692320133/YAC_RAD,
+                   YAC_GREAT_CIRCLE_EDGE, 1.20552692320133/YAC_RAD,
                                 -0.76075226373764/YAC_RAD,
                                  1.30774719967050/YAC_RAD,
                                 -0.76075226373764/YAC_RAD, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(LAT_CIRCLE_EDGE,   1.20264093770234/YAC_RAD,
+    if (!intersect(YAC_LAT_CIRCLE_EDGE,   1.20264093770234/YAC_RAD,
                                 -0.76085447079128/YAC_RAD,
                                  1.22718463030851/YAC_RAD,
                                 -0.76085447079128/YAC_RAD,
-                   GREAT_CIRCLE_EDGE, 1.20552692320133/YAC_RAD,
+                   YAC_GREAT_CIRCLE_EDGE, 1.20552692320133/YAC_RAD,
                                 -0.76075226373764/YAC_RAD,
                                  1.25663706143592/YAC_RAD,
                                 -0.82925269516665/YAC_RAD, intersection[1]))
@@ -3010,7 +3010,7 @@ int main (void) {
                           (double[]){-0.76075226373764/YAC_RAD,
                                      intersection_lat[0], intersection_lat[1]},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 3),
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 3),
         generate_cell_deg((double[]){1.20552692320133/YAC_RAD,
                                      intersection_lon[0],
                                      1.22718463030851/YAC_RAD,
@@ -3020,8 +3020,8 @@ int main (void) {
                                      -0.76085447079128/YAC_RAD,
                                      intersection_lat[1]},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,
-                            LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 4)},
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,
+                            YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 4)},
       // number of reference cells
       2);
   }
@@ -3084,21 +3084,21 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, 0.9682712007396151/YAC_RAD,
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.9682712007396151/YAC_RAD,
                                 -1.5707963262077691/YAC_RAD,
                                  3.1415926372157803/YAC_RAD,
                                 -1.5418135425481947/YAC_RAD,
-                   LAT_CIRCLE_EDGE,   3.1170489609836229/YAC_RAD,
+                   YAC_LAT_CIRCLE_EDGE,   3.1170489609836229/YAC_RAD,
                                 -1.5462526341887264/YAC_RAD,
                                  3.1415926535897931/YAC_RAD,
                                 -1.5462526341887264/YAC_RAD,
                    intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, -1.8849555862661402/YAC_RAD,
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -1.8849555862661402/YAC_RAD,
                                  -1.5418135428532602/YAC_RAD,
                                   3.1415926372157803/YAC_RAD,
                                  -1.5418135425481947/YAC_RAD,
-                   LON_CIRCLE_EDGE,    3.1415926535897931/YAC_RAD,
+                   YAC_LON_CIRCLE_EDGE,    3.1415926535897931/YAC_RAD,
                                  -1.5462526341887264/YAC_RAD,
                                   3.1415926535897931/YAC_RAD,
                                   -1.5217089415825560/YAC_RAD,
@@ -3140,8 +3140,8 @@ int main (void) {
                                      -1.5418135425481947/YAC_RAD,
                                       intersection_lat[1]},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE,LON_CIRCLE_EDGE}, 4),
+                            YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE}, 4),
         generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       2);
@@ -3153,21 +3153,21 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, -1.2564300972590368/YAC_RAD,
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -1.2564300972590368/YAC_RAD,
                                   1.5418206553283160/YAC_RAD,
                                   1.2277260313871721/YAC_RAD,
                                   1.5707871564758291/YAC_RAD,
-                   LON_CIRCLE_EDGE,    0.0000000000000000/YAC_RAD,
+                   YAC_LON_CIRCLE_EDGE,    0.0000000000000000/YAC_RAD,
                                   1.5462526341887264/YAC_RAD,
                                   0.0000000000000000/YAC_RAD,
                                   1.5707963267948966/YAC_RAD,
                    intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, -1.2564300972590368/YAC_RAD,
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -1.2564300972590368/YAC_RAD,
                                   1.5418206553283160/YAC_RAD,
                                   1.2277260313871721/YAC_RAD,
                                   1.5707871564758291/YAC_RAD,
-                   LON_CIRCLE_EDGE,    0.0245436926061703/YAC_RAD,
+                   YAC_LON_CIRCLE_EDGE,    0.0245436926061703/YAC_RAD,
                                   1.5462526341887264/YAC_RAD,
                                   0.0245436926061703/YAC_RAD,
                                   1.5707963267948966/YAC_RAD,
@@ -3203,7 +3203,7 @@ int main (void) {
                           (double[]){90.0,intersection_lat[0],
                                      intersection_lat[1]},
                           (enum yac_edge_type[]){
-                            LON_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,LON_CIRCLE_EDGE}, 3)},
+                            YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE}, 3)},
       // number of reference cells
       1);
   }
@@ -3214,21 +3214,21 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, -2.1798479726998332/YAC_RAD,
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -2.1798479726998332/YAC_RAD,
                                  -0.0311624518327736/YAC_RAD,
                                  -2.1991148570983681/YAC_RAD,
                                   0.0000000043633749/YAC_RAD,
-                   LAT_CIRCLE_EDGE,    4.0742529726242633/YAC_RAD,
+                   YAC_LAT_CIRCLE_EDGE,    4.0742529726242633/YAC_RAD,
                                   0.0000000000000000/YAC_RAD,
                                   4.0987966652304335/YAC_RAD,
                                   0.0000000000000000/YAC_RAD,
                    intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, -2.2190472361409284/YAC_RAD,
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -2.2190472361409284/YAC_RAD,
                                  -0.0338654325037920/YAC_RAD,
                                  -2.1991148570983681/YAC_RAD,
                                   0.0000000043633749/YAC_RAD,
-                   LAT_CIRCLE_EDGE,    4.0742529726242633/YAC_RAD,
+                   YAC_LAT_CIRCLE_EDGE,    4.0742529726242633/YAC_RAD,
                                   0.0000000000000000/YAC_RAD,
                                   4.0987966652304335/YAC_RAD,
                                   0.0000000000000000/YAC_RAD,
@@ -3269,7 +3269,7 @@ int main (void) {
                                      0.0000000000000000/YAC_RAD,
                                      0.0000000000000000/YAC_RAD},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 3)},
+                            YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 3)},
       // number of reference cells
       1);
   }
@@ -3280,21 +3280,21 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, 3.1415926521557882/YAC_RAD,
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 3.1415926521557882/YAC_RAD,
                                 -0.9805860393425995/YAC_RAD,
                                  3.1415926520689506/YAC_RAD,
                                 -1.0172219678978514/YAC_RAD,
-                   LAT_CIRCLE_EDGE,   3.1415926535897931/YAC_RAD,
+                   YAC_LAT_CIRCLE_EDGE,   3.1415926535897931/YAC_RAD,
                                 -1.0062913968529805/YAC_RAD,
                                  3.1170489609836229/YAC_RAD,
                                 -1.0062913968529805/YAC_RAD,
                    intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, 3.1415926521557882/YAC_RAD,
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 3.1415926521557882/YAC_RAD,
                                 -0.9805860393425995/YAC_RAD,
                                  3.1415926520689506/YAC_RAD,
                                 -1.0172219678978514/YAC_RAD,
-                   LAT_CIRCLE_EDGE,   3.1415926535897931/YAC_RAD,
+                   YAC_LAT_CIRCLE_EDGE,   3.1415926535897931/YAC_RAD,
                                 -0.9817477042468103/YAC_RAD,
                                  3.1170489609836229/YAC_RAD,
                                 -0.9817477042468103/YAC_RAD,
@@ -3335,7 +3335,7 @@ int main (void) {
                                      -1.0062913968529805/YAC_RAD,
                                      -0.9817477042468103/YAC_RAD},
                           (enum yac_edge_type[]){
-                            LON_CIRCLE_EDGE,LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE}, 4),
+                            YAC_LON_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE}, 4),
         generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       2);
@@ -3409,21 +3409,21 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, 1.25664579522418/YAC_RAD,
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 1.25664579522418/YAC_RAD,
                                  1.54180416508220/YAC_RAD,
                                  0.00031736492867/YAC_RAD,
                                  1.54181036404629/YAC_RAD,
-                   LAT_CIRCLE_EDGE,   0.90811662642830/YAC_RAD,
+                   YAC_LAT_CIRCLE_EDGE,   0.90811662642830/YAC_RAD,
                                  1.54625263418873/YAC_RAD,
                                  0.93266031903447/YAC_RAD,
                                  1.54625263418873/YAC_RAD,
                    intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, 1.25664579522418/YAC_RAD,
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 1.25664579522418/YAC_RAD,
                                  1.54180416508220/YAC_RAD,
                                  0.00031736492867/YAC_RAD,
                                  1.54181036404629/YAC_RAD,
-                   LON_CIRCLE_EDGE,   0.93266031903447/YAC_RAD,
+                   YAC_LON_CIRCLE_EDGE,   0.93266031903447/YAC_RAD,
                                  1.52170894158256/YAC_RAD,
                                  0.93266031903447/YAC_RAD,
                                  1.54625263418873/YAC_RAD,
@@ -3463,7 +3463,7 @@ int main (void) {
                                      intersection_lat[0],
                                      intersection_lat[1]},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,LON_CIRCLE_EDGE}, 3),
+                            YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE}, 3),
         generate_cell_deg((double[]){0.93266031903447/YAC_RAD,
                                      0.90811662642830/YAC_RAD,
                                      intersection_lon[0],
@@ -3473,7 +3473,7 @@ int main (void) {
                                      intersection_lat[0],
                                      intersection_lat[1]},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,LON_CIRCLE_EDGE}, 4)},
+                            YAC_LAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE}, 4)},
       // number of reference cells
       2);
   }
@@ -3515,7 +3515,7 @@ int main (void) {
                                      -1.2885438618239387/YAC_RAD,
                                      -1.2885438618239387/YAC_RAD},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,LAT_CIRCLE_EDGE,LON_CIRCLE_EDGE}, 4)},
+                            YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE}, 4)},
       // number of reference cells
       1);
   }
@@ -3527,21 +3527,21 @@ int main (void) {
 
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, 2.5132741228718345/YAC_RAD,
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 2.5132741228718345/YAC_RAD,
                                  1.5494144670074232/YAC_RAD,
                                  3.7699111843077517/YAC_RAD,
                                  1.5494144670074232/YAC_RAD,
-                   LAT_CIRCLE_EDGE,   3.2637657012293961/YAC_RAD,
+                   YAC_LAT_CIRCLE_EDGE,   3.2637657012293961/YAC_RAD,
                                  1.5533430342749532/YAC_RAD,
                                  3.2812189937493392/YAC_RAD,
                                  1.5533430342749532/YAC_RAD,
                    intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, 2.5132741228718345/YAC_RAD,
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 2.5132741228718345/YAC_RAD,
                                  1.5494144670074232/YAC_RAD,
                                  3.7699111843077517/YAC_RAD,
                                  1.5494144670074232/YAC_RAD,
-                   LON_CIRCLE_EDGE,   3.2812189937493392/YAC_RAD,
+                   YAC_LON_CIRCLE_EDGE,   3.2812189937493392/YAC_RAD,
                                  1.5533430342749532/YAC_RAD,
                                  3.2812189937493392/YAC_RAD,
                                  1.5358897417550099/YAC_RAD,
@@ -3588,7 +3588,7 @@ int main (void) {
                                      1.5533430342749532/YAC_RAD,
                                      intersection_lat[1]},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE,LON_CIRCLE_EDGE,GREAT_CIRCLE_EDGE}, 3)},
+                            YAC_LAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 3)},
       // number of reference cells
       1);
   }
@@ -3634,11 +3634,11 @@ int main (void) {
   {
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(GREAT_CIRCLE_EDGE, -1.9037843097448526/YAC_RAD,
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -1.9037843097448526/YAC_RAD,
                                  -0.4401294427665800/YAC_RAD,
                                  -1.8849555925510342/YAC_RAD,
                                  -0.4636476094897370/YAC_RAD,
-                   GREAT_CIRCLE_EDGE, -1.8849555921538759/YAC_RAD,
+                   YAC_GREAT_CIRCLE_EDGE, -1.8849555921538759/YAC_RAD,
                                  -0.4636476090008059/YAC_RAD,
                                  -1.9528559331227824/YAC_RAD,
                                  -0.4822665528104840/YAC_RAD,
@@ -3686,21 +3686,21 @@ int main (void) {
 
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(GREAT_CIRCLE_EDGE, -1.2566370614359172/YAC_RAD,
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -1.2566370614359172/YAC_RAD,
                                  -0.5535743588970451/YAC_RAD,
                                  -1.1715639552378114/YAC_RAD,
                                  -0.5519553785110131/YAC_RAD,
-                   GREAT_CIRCLE_EDGE, -1.2566370573287293/YAC_RAD,
+                   YAC_GREAT_CIRCLE_EDGE, -1.2566370573287293/YAC_RAD,
                                  -0.5535743562505872/YAC_RAD,
                                  -1.2346024154180213/YAC_RAD,
                                  -0.5882204740702072/YAC_RAD,
                    intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(GREAT_CIRCLE_EDGE, -1.2566370614359172/YAC_RAD,
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -1.2566370614359172/YAC_RAD,
                                  -0.5535743588970451/YAC_RAD,
                                  -1.1715639552378114/YAC_RAD,
                                  -0.5519553785110131/YAC_RAD,
-                   GREAT_CIRCLE_EDGE, -1.2566370573287293/YAC_RAD,
+                   YAC_GREAT_CIRCLE_EDGE, -1.2566370573287293/YAC_RAD,
                                  -0.5535743562505872/YAC_RAD,
                                  -1.2786717012447690/YAC_RAD,
                                  -0.5882204751704803/YAC_RAD,
@@ -3826,11 +3826,11 @@ int main (void) {
 
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(GREAT_CIRCLE_EDGE, 0/YAC_RAD,
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0/YAC_RAD,
                                 -1.5339807878856395/YAC_RAD,
                                  0.32163005284145374/YAC_RAD,
                                 -1.5319928455462422/YAC_RAD,
-                   LON_CIRCLE_EDGE,   0.024543692606170259/YAC_RAD,
+                   YAC_LON_CIRCLE_EDGE,   0.024543692606170259/YAC_RAD,
                                 -1.5462526341887264/YAC_RAD,
                                  0.024543692606170259/YAC_RAD,
                                 -1.5217089415825564/YAC_RAD,
@@ -3872,7 +3872,7 @@ int main (void) {
                                      intersection_lat,
                                      -1.5339807878856395/YAC_RAD},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE,LON_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,LON_CIRCLE_EDGE}, 4)},
+                            YAC_LAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE}, 4)},
       // number of reference cells
       1);
   }
@@ -3903,18 +3903,18 @@ int main (void) {
         generate_cell_deg((double[]){-5.0, 5.0, 0.0},
                           (double[]){85.0, 85.0, 90.0},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE, LON_CIRCLE_EDGE}, 3),
+                            YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE}, 3),
         generate_cell_deg((double[]){  0.0,60.0,120.0,180.0,240.0,300.0},
                           (double[]){ 84.0,84.0,84.0,84.0,84.0,84.0},
                           (enum yac_edge_type[]){
-                            GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
-                            GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE}, 6)},
+                            YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+                            YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE}, 6)},
       // reference cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-5.0, 5.0, 0.0},
                           (double[]){85.0, 85.0, 90.0},
                           (enum yac_edge_type[]){
-                            LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE, LON_CIRCLE_EDGE}, 3)},
+                            YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE}, 3)},
       // number of reference cells
       1);
   }
@@ -3982,8 +3982,8 @@ int main (void) {
   {
     double touch_point[3], touch_lon, touch_lat;
 
-    if (!intersect(GREAT_CIRCLE_EDGE, -10.0, 80.0, 10.0, 80.0,
-                   LON_CIRCLE_EDGE, 0.0, 70.0, 0.0, 90.0, touch_point))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -10.0, 80.0, 10.0, 80.0,
+                   YAC_LON_CIRCLE_EDGE, 0.0, 70.0, 0.0, 90.0, touch_point))
       return EXIT_FAILURE;
     XYZtoLL(touch_point, &touch_lon, &touch_lat);
     touch_lon /= YAC_RAD;
@@ -4029,8 +4029,8 @@ int main (void) {
   {
     double touch_point[3], touch_lon, touch_lat;
 
-    if (!intersect(GREAT_CIRCLE_EDGE, -10.0, 80.0, 10.0, 80.0,
-                   LON_CIRCLE_EDGE, 0.0, 70.0, 0.0, 90.0, touch_point))
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -10.0, 80.0, 10.0, 80.0,
+                   YAC_LON_CIRCLE_EDGE, 0.0, 70.0, 0.0, 90.0, touch_point))
       return EXIT_FAILURE;
     XYZtoLL(touch_point, &touch_lon, &touch_lat);
     touch_lon /= YAC_RAD;
@@ -4172,10 +4172,10 @@ static int compare_cells(struct yac_grid_cell a, struct yac_grid_cell b) {
         if (get_vector_angle(a.coordinates_xyz[i], b.coordinates_xyz[j]) > tol)
           ++differences;
 
-        else if ((a.edge_type[i] == LAT_CIRCLE_EDGE) !=
+        else if ((a.edge_type[i] == YAC_LAT_CIRCLE_EDGE) !=
                  (b.edge_type[
                     (((int)(a.num_corners))+j-(order<0))%
-                    ((int)(a.num_corners))] == LAT_CIRCLE_EDGE))
+                    ((int)(a.num_corners))] == YAC_LAT_CIRCLE_EDGE))
           ++differences;
       }
 

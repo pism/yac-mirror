@@ -171,9 +171,9 @@ void yac_compute_overlap_info (size_t N,
   // data structure to hold the triangles of the target cell
   struct yac_grid_cell target_partial_cell =
     {.coordinates_xyz = (double[3][3]){{-1}},
-     .edge_type       = (enum yac_edge_type[3]){GREAT_CIRCLE_EDGE,
-                                                GREAT_CIRCLE_EDGE,
-                                                GREAT_CIRCLE_EDGE},
+     .edge_type       = (enum yac_edge_type[3]){YAC_GREAT_CIRCLE_EDGE,
+                                                YAC_GREAT_CIRCLE_EDGE,
+                                                YAC_GREAT_CIRCLE_EDGE},
      .num_corners     = 3};
   // common node point to all partial target cells
   double * base_corner = target_cell.coordinates_xyz[0];
@@ -280,14 +280,14 @@ static enum yac_cell_type get_cell_type(struct yac_grid_cell target_cell) {
 
   // if the cell is a typical lon-lat cell
   if ((target_cell.num_corners == 4) &&
-      ((target_cell.edge_type[0] == LAT_CIRCLE_EDGE &&
-        target_cell.edge_type[1] == LON_CIRCLE_EDGE &&
-        target_cell.edge_type[2] == LAT_CIRCLE_EDGE &&
-        target_cell.edge_type[3] == LON_CIRCLE_EDGE) ||
-       (target_cell.edge_type[0] == LON_CIRCLE_EDGE &&
-        target_cell.edge_type[1] == LAT_CIRCLE_EDGE &&
-        target_cell.edge_type[2] == LON_CIRCLE_EDGE &&
-        target_cell.edge_type[3] == LAT_CIRCLE_EDGE))) {
+      ((target_cell.edge_type[0] == YAC_LAT_CIRCLE_EDGE &&
+        target_cell.edge_type[1] == YAC_LON_CIRCLE_EDGE &&
+        target_cell.edge_type[2] == YAC_LAT_CIRCLE_EDGE &&
+        target_cell.edge_type[3] == YAC_LON_CIRCLE_EDGE) ||
+       (target_cell.edge_type[0] == YAC_LON_CIRCLE_EDGE &&
+        target_cell.edge_type[1] == YAC_LAT_CIRCLE_EDGE &&
+        target_cell.edge_type[2] == YAC_LON_CIRCLE_EDGE &&
+        target_cell.edge_type[3] == YAC_LAT_CIRCLE_EDGE))) {
 
     cell_type = LON_LAT_CELL;
 
@@ -298,8 +298,8 @@ static enum yac_cell_type get_cell_type(struct yac_grid_cell target_cell) {
     // count the number of edges for each type
     // (lon edges are counted as gc ones)
     for (size_t i = 0; i < target_cell.num_corners; ++i)
-      if (target_cell.edge_type[i] == LON_CIRCLE_EDGE ||
-          target_cell.edge_type[i] == GREAT_CIRCLE_EDGE)
+      if (target_cell.edge_type[i] == YAC_LON_CIRCLE_EDGE ||
+          target_cell.edge_type[i] == YAC_GREAT_CIRCLE_EDGE)
         count_great_circle_edges++;
       else
         count_lat_edges++;
@@ -309,7 +309,7 @@ static enum yac_cell_type get_cell_type(struct yac_grid_cell target_cell) {
     if ((count_lat_edges == 1) && (count_great_circle_edges == 2)) {
 
       size_t i;
-      for (i = 0; i < 3; ++i) if (target_cell.edge_type[i] == LAT_CIRCLE_EDGE) break;
+      for (i = 0; i < 3; ++i) if (target_cell.edge_type[i] == YAC_LAT_CIRCLE_EDGE) break;
       size_t pol_index = (3 + i - 1) % 3;
       if (fabs(fabs(target_cell.coordinates_xyz[pol_index][2])-1.0) <
           yac_angle_low_tol) cell_type = LON_LAT_CELL;
@@ -420,22 +420,22 @@ void yac_circle_generate(
     }
 
     YAC_ASSERT(
-      (type == GREAT_CIRCLE_EDGE) ||
-      (type == LON_CIRCLE_EDGE) ||
-      (type == LAT_CIRCLE_EDGE),
+      (type == YAC_GREAT_CIRCLE_EDGE) ||
+      (type == YAC_LON_CIRCLE_EDGE) ||
+      (type == YAC_LAT_CIRCLE_EDGE),
       "ERROR(yac_circle_generate): invalid edge type")
 
     switch (type) {
       default:
-      case(GREAT_CIRCLE_EDGE):
+      case(YAC_GREAT_CIRCLE_EDGE):
         circle->type = GREAT_CIRCLE;
         compute_norm_vector_kahan(a, b, circle->data.gc.norm_vector);
         break;
-      case(LON_CIRCLE_EDGE):
+      case(YAC_LON_CIRCLE_EDGE):
         circle->type = LON_CIRCLE;
         compute_norm_vector_kahan(a, b, circle->data.lon.norm_vector);
         break;
-      case(LAT_CIRCLE_EDGE):
+      case(YAC_LAT_CIRCLE_EDGE):
         circle->type = LAT_CIRCLE;
         circle->data.lat.north_is_out = (a[0] * b[1] - a[1] * b[0]) < 0.0;
         if (circle->data.lat.north_is_out == 1337) exit(EXIT_FAILURE);
@@ -1195,7 +1195,7 @@ static void yac_lon_lat_cell_lat_clipping(
     double temp = cell_upper_bound;
     cell_upper_bound = cell_lower_bound;
     cell_lower_bound = temp;
-    if (cell->edge_type[0] == LAT_CIRCLE_EDGE) {
+    if (cell->edge_type[0] == YAC_LAT_CIRCLE_EDGE) {
       upper_idx[0] = 2;
       upper_idx[1] = 3;
       lower_idx[0] = 1;
@@ -1207,7 +1207,7 @@ static void yac_lon_lat_cell_lat_clipping(
       lower_idx[1] = 0;
     }
   } else {
-    if (cell->edge_type[0] == LAT_CIRCLE_EDGE) {
+    if (cell->edge_type[0] == YAC_LAT_CIRCLE_EDGE) {
       upper_idx[0] = 0;
       upper_idx[1] = 1;
       lower_idx[0] = 3;
@@ -1737,9 +1737,9 @@ static int is_empty_gc_cell(struct point_list * list, size_t num_edges) {
 static inline enum yac_edge_type circle2edge_type(enum yac_circle_type type) {
   switch (type) {
     default:
-    case (GREAT_CIRCLE): return GREAT_CIRCLE_EDGE;
-    case (LON_CIRCLE): return LON_CIRCLE_EDGE;
-    case (LAT_CIRCLE): return LAT_CIRCLE_EDGE;
+    case (GREAT_CIRCLE): return YAC_GREAT_CIRCLE_EDGE;
+    case (LON_CIRCLE): return YAC_LON_CIRCLE_EDGE;
+    case (LAT_CIRCLE): return YAC_LAT_CIRCLE_EDGE;
   }
 }
 
