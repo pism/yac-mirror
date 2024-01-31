@@ -53,7 +53,7 @@ void yac_copy_grid_cell(struct yac_grid_cell in_cell, struct yac_grid_cell * out
  */
 void yac_free_grid_cell(struct yac_grid_cell * cell);
 
-#ifdef YAC_DEBUG_GRIC_CELL
+#ifdef YAC_DEBUG_GRID_CELL
 /**
  * prints out info about a grid_cell object and reinitialised
  * the cell
