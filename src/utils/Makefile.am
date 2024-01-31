@@ -82,7 +82,7 @@ yac_utils.h: $(utils_headers)
 	echo "#include \"yac_core.h\"" > $@
 	{ for f in $(utils_headers); do \
 	    echo "// $$f"; \
-	    grep -v "#include \"" "$(abs_top_srcdir)/contrib/$$f"; \
+	    grep -v "#include \"" "$(abs_top_srcdir)/src/utils/$$f"; \
 	    echo ""; \
 	  done; \
 	} >> $@
@@ -93,6 +93,6 @@ mostlyclean-local:
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
 # and might not be compatible with the Fortran compiler:
 FCDEFS = $(FCPPDEF)HAVE_CONFIG_H
-DEFAULT_FCINCLUDES = $(FCPPINC). $(FCPPINC)../src @yac_fcisrc@
+DEFAULT_FCINCLUDES = $(FCPPINC). $(FCPPINC).. @yac_fcisrc@
 PPFCCOMPILE = $(FC) $(FCDEFS) $(DEFAULT_FCINCLUDES) $(FCINCLUDES) \
 	$(AM_FCFLAGS) $(FCFLAGS)

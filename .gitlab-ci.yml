@@ -527,7 +527,6 @@ gen_cov_rep_html:
       --print-summary
       -o coverage/index.html
       --root .
-      -f contrib
       -f python
       -f src
       -f tools

@@ -26,7 +26,7 @@ coupling:
 
 \endcode
 
-The my_weight_file.nc can be converted to vtk using weights2vtk.x in the contrib directory
+The my_weight_file.nc can be converted to vtk using weights2vtk.x in the src/utils directory
 
 \code{.sh}
 

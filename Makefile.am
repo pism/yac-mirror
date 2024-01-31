@@ -18,8 +18,6 @@ if ENABLE_PYTHON_BINDINGS
 SUBDIRS += python
 endif
 
-SUBDIRS += contrib
-
 if ENABLE_EXAMPLES
 SUBDIRS += examples
 endif

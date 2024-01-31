@@ -8,7 +8,7 @@ nodist_pkgconfig_DATA = pkgconfig/yac.pc
 
 nodist_include_HEADERS = yac_config.h
 
-SUBDIRS = core
+SUBDIRS = core utils
 
 if !ENABLE_LIB_CORE_ONLY
 SUBDIRS += mci

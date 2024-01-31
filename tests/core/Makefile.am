@@ -149,8 +149,8 @@ AM_CPPFLAGS = \
     -DVERBOSE \
     -I$(top_srcdir)/src/core \
     -I$(top_builddir)/src/core \
-    -I$(top_srcdir)/contrib \
-    -I$(top_builddir)/contrib \
+    -I$(top_srcdir)/src/utils \
+    -I$(top_builddir)/src/utils \
     -I$(top_srcdir)/tests/common
 
 AM_CFLAGS = \
@@ -176,17 +176,17 @@ LDADD_COMMON = \
 LDADD = $(LDADD_COMMON) $(YAXT_CLIBS) $(MPI_CLIBS) $(RPATH_CFLAGS)
 FCLDADD = $(LDADD_COMMON) $(YAXT_CLIBS) $(MPI_FCLIBS) $(RPATH_FCFLAGS)
 
-test_dist_grid_pair_parallel_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
+test_dist_grid_pair_parallel_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
 
 test_gcxgc_x_SOURCES = test_gcxgc.c test_cxc.c test_cxc.h
 
 test_gcxlatc_x_SOURCES = test_gcxlatc.c test_cxc.c test_cxc.h
 
-test_interp_grid_parallel_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
+test_interp_grid_parallel_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
 
-test_interp_method_parallel_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
+test_interp_method_parallel_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
 
-test_interp_weights_parallel_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
+test_interp_weights_parallel_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
 
 test_interpolation_parallel1_x_LDADD = $(FCLDADD)
 test_interpolation_parallel1_x_SOURCES = test_interpolation_parallel1.F90

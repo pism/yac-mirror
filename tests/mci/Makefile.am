@@ -179,8 +179,8 @@ AM_CPPFLAGS = \
     -I$(top_srcdir)/src/mci \
     -I$(top_srcdir)/src/core \
     -I$(top_builddir)/src/core \
-    -I$(top_srcdir)/contrib \
-    -I$(top_builddir)/contrib \
+    -I$(top_srcdir)/src/utils \
+    -I$(top_builddir)/src/utils \
     -I$(top_srcdir)/tests/common
 
 AM_CFLAGS = \
@@ -238,9 +238,9 @@ test_def_points_x_LDADD = $(FCLDADD)
 test_def_points_x_SOURCES = test_def_points.F90
 test_def_points.$(OBJEXT): $(utest_FCDEPS)
 
-test_dummy_coupling2_c_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
+test_dummy_coupling2_c_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
 
-test_dummy_coupling3_c_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
+test_dummy_coupling3_c_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
 
 test_dummy_coupling9_x_LDADD = $(FCLDADD)
 test_dummy_coupling9_x_SOURCES = test_dummy_coupling9.F90
@@ -254,11 +254,11 @@ test_dummy_coupling_real_x_LDADD = $(FCLDADD)
 test_dummy_coupling_real_x_SOURCES = test_dummy_coupling_real.F90 test_dummy_coupling.inc
 test_dummy_coupling_real.$(OBJEXT): $(utest_FCDEPS) test_dummy_coupling.inc
 
-test_dummy_coupling3_dble_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(FCLDADD)
+test_dummy_coupling3_dble_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(FCLDADD)
 test_dummy_coupling3_dble_x_SOURCES = test_dummy_coupling3_dble.F90 test_dummy_coupling3.inc
 test_dummy_coupling3_dble.$(OBJEXT): $(utest_FCDEPS) test_dummy_coupling3.inc
 
-test_dummy_coupling3_real_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(FCLDADD)
+test_dummy_coupling3_real_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(FCLDADD)
 test_dummy_coupling3_real_x_SOURCES = test_dummy_coupling3_real.F90 test_dummy_coupling3.inc
 test_dummy_coupling3_real.$(OBJEXT): $(utest_FCDEPS) test_dummy_coupling3.inc
 
@@ -286,13 +286,13 @@ test_dummy_coupling7_real_x_LDADD = $(FCLDADD)
 test_dummy_coupling7_real_x_SOURCES = test_dummy_coupling7_real.F90 test_dummy_coupling7.inc
 test_dummy_coupling7_real.$(OBJEXT): $(utest_FCDEPS) test_dummy_coupling7.inc
 
-test_restart_c_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
+test_restart_c_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
 
-test_restart_dble_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(FCLDADD)
+test_restart_dble_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(FCLDADD)
 test_restart_dble_x_SOURCES = test_restart_dble.F90
 test_restart_dble.$(OBJEXT): $(utest_FCDEPS)
 
-test_restart2_x_LDADD = $(top_builddir)/contrib/libyac_utils.a $(LDADD)
+test_restart2_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
 
 test_mpi_handshake_x_LDADD = $(FCLDADD)
 test_mpi_handshake_x_SOURCES = test_mpi_handshake.F90

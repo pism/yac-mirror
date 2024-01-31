@@ -907,22 +907,21 @@ AC_CONFIG_FILES([
   tests/core/test_mpi_error.sh
   tests/core/test_proc_sphere_part_parallel.sh
   tests/core/test_io_config.sh
-  tests/contrib/test_duplicate_stencils_parallel.sh
-  tests/contrib/test_read_cube_csv.sh
-  tests/contrib/test_read_fesom.sh
-  tests/contrib/test_read_icon.sh
-  tests/contrib/test_read_icon_parallel.sh
-  tests/contrib/test_read_mpiom.sh
-  tests/contrib/test_read_scrip.sh
-  tests/contrib/test_read_scrip_parallel.sh
-  tests/contrib/test_read_woa_data.sh
+  tests/utils/test_duplicate_stencils_parallel.sh
+  tests/utils/test_read_cube_csv.sh
+  tests/utils/test_read_fesom.sh
+  tests/utils/test_read_icon.sh
+  tests/utils/test_read_icon_parallel.sh
+  tests/utils/test_read_mpiom.sh
+  tests/utils/test_read_scrip.sh
+  tests/utils/test_read_scrip_parallel.sh
+  tests/utils/test_read_woa_data.sh
 ],
 [chmod a+x "$ac_file"])
 
 AC_CONFIG_FILES([
   Makefile
   clapack/Makefile
-  contrib/Makefile
   examples/Makefile
   grids/Makefile
   mtime/Makefile
@@ -931,10 +930,11 @@ AC_CONFIG_FILES([
   src/Makefile
   src/core/Makefile
   src/mci/Makefile
+  src/utils/Makefile
   src/pkgconfig/yac.pc
   tests/Makefile
   tests/common/Makefile
-  tests/contrib/Makefile
+  tests/utils/Makefile
   tests/core/Makefile
   tests/mci/Makefile
   tests/tools/Makefile

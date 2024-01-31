@@ -78,8 +78,8 @@ AM_CPPFLAGS = \
     -DVERBOSE \
     -I$(top_srcdir)/src/core \
     -I$(top_builddir)/src/core \
-    -I$(top_srcdir)/contrib \
-    -I$(top_builddir)/contrib \
+    -I$(top_srcdir)/src/utils \
+    -I$(top_builddir)/src/utils \
     -I$(top_srcdir)/tests/common
 
 AM_CFLAGS = \
@@ -88,7 +88,7 @@ AM_CFLAGS = \
     $(NETCDF_CFLAGS)
 
 LDADD = \
-    $(top_builddir)/contrib/libyac_utils.a \
+    $(top_builddir)/src/utils/libyac_utils.a \
     $(top_builddir)/tests/common/libtest.a \
     $(top_builddir)/src/core/libyac_core.a \
     $(LAPACK_CLIBS) \
