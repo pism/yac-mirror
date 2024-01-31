@@ -3935,26 +3935,26 @@ static void create_weight_file(
 
   // define dimensions
   if (num_links > 0) {
-    HANDLE_ERROR(nc_def_dim(ncid, "num_links", num_links, &dim_weight_id[0]));
+    YAC_HANDLE_ERROR(nc_def_dim(ncid, "num_links", num_links, &dim_weight_id[0]));
     YAC_ASSERT_F(
       num_weights_per_link > 0,
       "ERROR(create_weight_file): number of links is %zu but number of "
       "weights per link is zero for weight file %s", num_links, filename)
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_dim(ncid, "num_wgts", num_weights_per_link, &dim_weight_id[1]));
   }
   YAC_ASSERT_F(
     num_src_fields > 0,
     "ERROR(create_weight_file): number of source fields is zero for "
     "weight file %s", filename)
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_dim(ncid, "num_src_fields", num_src_fields, &dim_weight_id[2]));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_dim(
       ncid, "max_loc_str_len", YAC_MAX_LOC_STR_LEN, &dim_weight_id[3]));
 
   if (num_fixed_values > 0) {
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_dim(
         ncid, "num_fixed_values", num_fixed_values, &dim_weight_id[4]));
     size_t num_fixed_dst = 0;
@@ -3965,16 +3965,16 @@ static void create_weight_file(
       "ERROR(create_weight_file): number of fixed values is %zu but number "
       "of fixed destination points is zero for weight file %s",
       num_fixed_dst, filename)
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_dim(ncid, "num_fixed_dst", num_fixed_dst, &dim_weight_id[5]));
   }
 
   if (src_grid_size > 0)
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_dim(ncid, "src_grid_size", src_grid_size, &dim_weight_id[6]));
 
   if (tgt_grid_size > 0)
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_dim(ncid, "dst_grid_size", tgt_grid_size, &dim_weight_id[7]));
 
   int var_src_add_id, var_dst_add_id, var_weight_id, var_num_links_id,
@@ -3983,60 +3983,60 @@ static void create_weight_file(
 
   // define variables
   if (num_links > 0) {
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_var(
         ncid, "src_address", NC_INT, 1, dim_weight_id, &var_src_add_id));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_var(
         ncid, "dst_address", NC_INT, 1, dim_weight_id, &var_dst_add_id));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_var(
         ncid, "remap_matrix", NC_DOUBLE, 2, dim_weight_id, &var_weight_id));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_var(ncid, "num_links_per_src_field", NC_INT, 1,
                  &dim_weight_id[2], &var_num_links_id));
   }
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_var(
       ncid, "src_locations", NC_CHAR, 2, &dim_weight_id[2], &src_var_locs_id));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_var(
       ncid, "dst_location", NC_CHAR, 1, &dim_weight_id[3], &tgt_var_loc_id));
   if (num_fixed_values > 0) {
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_var(ncid, "fixed_values", NC_DOUBLE, 1, &dim_weight_id[4],
                  &var_fixed_values_id));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_var(ncid, "num_dst_per_fixed_value", NC_INT, 1, &dim_weight_id[4],
                  &var_num_dst_per_fixed_value_id));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_var(ncid, "dst_address_fixed", NC_INT, 1, &dim_weight_id[5],
                  &var_dst_add_fixed_id));
   }
 
   // put attributes
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_put_att_text(ncid, NC_GLOBAL, "version",
                     strlen(YAC_WEIGHT_FILE_VERSION_STRING),
                     YAC_WEIGHT_FILE_VERSION_STRING));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_put_att_text(ncid, NC_GLOBAL, "src_grid_name",
                     strlen(src_grid_name), src_grid_name));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_put_att_text(ncid, NC_GLOBAL, "dst_grid_name",
                     strlen(tgt_grid_name), tgt_grid_name));
   {
     char const * str_logical[2] = {"FALSE", "TRUE"};
-    HANDLE_ERROR(nc_put_att_text(ncid, NC_GLOBAL, "contains_links",
+    YAC_HANDLE_ERROR(nc_put_att_text(ncid, NC_GLOBAL, "contains_links",
                                  strlen(str_logical[num_links > 0]),
                                  str_logical[num_links > 0]));
-    HANDLE_ERROR(nc_put_att_text(ncid, NC_GLOBAL, "contains_fixed_dst",
+    YAC_HANDLE_ERROR(nc_put_att_text(ncid, NC_GLOBAL, "contains_fixed_dst",
                                  strlen(str_logical[num_fixed_values > 0]),
                                  str_logical[num_fixed_values > 0]));
   }
 
   // end definition
-  HANDLE_ERROR(nc_enddef(ncid));
+  YAC_HANDLE_ERROR(nc_enddef(ncid));
 
   // write some basic data
 
@@ -4050,7 +4050,7 @@ static void create_weight_file(
         "number of links per source field too big (not yet supported)")
       num_links_per_src_field_int[i] = (int)num_links_per_src_field[i];
     }
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_put_var_int(ncid, var_num_links_id, num_links_per_src_field_int));
     free(num_links_per_src_field_int);
   }
@@ -4059,7 +4059,7 @@ static void create_weight_file(
     char const * loc_str = yac_loc2str(src_locations[i]);
     size_t str_start[2] = {i, 0};
     size_t str_count[2] = {1, strlen(loc_str)};
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_put_vara_text(ncid, src_var_locs_id, str_start, str_count, loc_str));
   }
 
@@ -4067,7 +4067,7 @@ static void create_weight_file(
     char const * loc_str = yac_loc2str(tgt_location);
     size_t str_start[1] = {0};
     size_t str_count[1] = {strlen(loc_str)};
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_put_vara_text(ncid, tgt_var_loc_id, str_start, str_count, loc_str));
   }
   if (num_fixed_values > 0) {
@@ -4081,14 +4081,14 @@ static void create_weight_file(
         "number of targets per fixed value is too big (not yet supported)")
       num_tgt_per_fixed_value_int[i] = (int)num_tgt_per_fixed_value[i];
     }
-    HANDLE_ERROR(nc_put_var_double(ncid, var_fixed_values_id, fixed_values));
-    HANDLE_ERROR(nc_put_var_int(ncid, var_num_dst_per_fixed_value_id,
+    YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_fixed_values_id, fixed_values));
+    YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_num_dst_per_fixed_value_id,
                                 num_tgt_per_fixed_value_int));
     free(num_tgt_per_fixed_value_int);
   }
 
   // close file
-  HANDLE_ERROR(nc_close(ncid));
+  YAC_HANDLE_ERROR(nc_close(ncid));
 }
 
 static int compare_interp_weight_stencil(const void * a, const void * b) {
@@ -4696,7 +4696,7 @@ void yac_interp_weights_write_to_file(
 
       size_t start[1] = {fixed_offsets[i]};
       size_t count[1] = {num_tgt_per_fixed_value[i]};
-      HANDLE_ERROR(
+      YAC_HANDLE_ERROR(
         nc_put_vara_int(
           ncid, var_dst_add_fixed_id, start, count, tgt_address_fixed + offset));
       offset += num_tgt_per_fixed_value[i];
@@ -4727,13 +4727,13 @@ void yac_interp_weights_write_to_file(
       size_t start[2] = {link_offsets[i], 0};
       size_t count[2] = {num_links_per_src_field[i], num_weights_per_link};
 
-      HANDLE_ERROR(
+      YAC_HANDLE_ERROR(
         nc_put_vara_int(
           ncid, var_src_add_id, start, count, src_address_link + offset));
-      HANDLE_ERROR(
+      YAC_HANDLE_ERROR(
         nc_put_vara_int(
           ncid, var_dst_add_id, start, count, tgt_address_link + offset));
-      HANDLE_ERROR(
+      YAC_HANDLE_ERROR(
         nc_put_vara_double(
           ncid, var_weight_id, start, count,
           w + num_weights_per_link * offset));
@@ -4747,7 +4747,7 @@ void yac_interp_weights_write_to_file(
   }
 
   // close weight file
-  HANDLE_ERROR(nc_close(ncid));
+  YAC_HANDLE_ERROR(nc_close(ncid));
 
   // ensure that the writing of the weight file is complete
   yac_mpi_call(MPI_Barrier(comm), comm);

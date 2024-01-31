@@ -104,15 +104,15 @@ static void get_grid_dimensions(
     // get dimension ids
     int x_dim_id;
     int y_dim_id;
-    HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
-    HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
+    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
+    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
 
     // get dimension length
-    HANDLE_ERROR(nc_inq_dimlen(ncid, x_dim_id, grid_size + 0));
-    HANDLE_ERROR(nc_inq_dimlen(ncid, y_dim_id, grid_size + 1));
+    YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, x_dim_id, grid_size + 0));
+    YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, y_dim_id, grid_size + 1));
   }
 
-  HANDLE_ERROR(nc_close(ncid));
+  YAC_HANDLE_ERROR(nc_close(ncid));
 }
 
 static int create_mask_file(
@@ -128,7 +128,7 @@ static int create_mask_file(
   int ncid;
   int dim_ids[atmo_count][2];
 
-  HANDLE_ERROR(nc_create(mask_file_name, NC_CLOBBER, &ncid));
+  YAC_HANDLE_ERROR(nc_create(mask_file_name, NC_CLOBBER, &ncid));
 
   // write dimensions
   for (size_t i = 0; i < atmo_count; ++i) {
@@ -140,9 +140,9 @@ static int create_mask_file(
     snprintf(y_dim_name, 2 + grid_name_len, "y_%s", grid_name);
     snprintf(x_dim_name, 2 + grid_name_len, "x_%s", grid_name);
 
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_dim(ncid, y_dim_name, atmo_grid_sizes[i][1], &(dim_ids[i][0])));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_dim(ncid, x_dim_name, atmo_grid_sizes[i][0], &(dim_ids[i][1])));
   }
 
@@ -156,21 +156,21 @@ static int create_mask_file(
     snprintf(frac_var_name, 5 + grid_name_len, "%s.frc", grid_name);
     snprintf(mask_var_name, 5 + grid_name_len, "%s.msk", grid_name);
 
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_var(
         ncid, frac_var_name, NC_DOUBLE, 2, dim_ids[i], &(var_ids[i][0])));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_put_att_text(
         ncid, var_ids[i][0], "coherent_with_grid",
         strlen(ocean_grid_name), ocean_grid_name));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_var(
         ncid, mask_var_name, NC_INT, 2, dim_ids[i], &(var_ids[i][1])));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_put_att_text(
         ncid, var_ids[i][1], "coherent_with_grid",
         strlen(ocean_grid_name), ocean_grid_name));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_put_att_double(
         ncid, var_ids[i][1], "threshold", NC_DOUBLE, 1, &threshold));
   }
@@ -178,15 +178,15 @@ static int create_mask_file(
   // write global attributes
   char str_description[] = "Created by YAC";
   char str_remapper[] = "YAC";
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_put_att_text(
       ncid, NC_GLOBAL, "description",
       strlen(str_description), str_description));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_put_att_text(
       ncid, NC_GLOBAL, "remapper", strlen(str_remapper), str_remapper));
 
-  HANDLE_ERROR(nc_enddef(ncid));
+  YAC_HANDLE_ERROR(nc_enddef(ncid));
 
   return ncid;
 }
@@ -267,6 +267,6 @@ static void write_mask(
   int ncid, int var_ids[2], char const * atmo_grid_name,
   double * frac, int * mask) {
 
-  HANDLE_ERROR(nc_put_var_double(ncid, var_ids[0], frac));
-  HANDLE_ERROR(nc_put_var_int(ncid, var_ids[1], mask));
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_ids[0], frac));
+  YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_ids[1], mask));
 }

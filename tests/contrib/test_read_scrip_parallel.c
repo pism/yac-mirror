@@ -119,9 +119,9 @@ static void write_dummy_grid_file(
     int dim_y_id;
 
     // define dimensions
-    HANDLE_ERROR(nc_def_dim(ncid, crn_dim_name, 4, &dim_crn_id));
-    HANDLE_ERROR(nc_def_dim(ncid, x_dim_name, 20, &dim_x_id));
-    HANDLE_ERROR(nc_def_dim(ncid, y_dim_name, 10, &dim_y_id));
+    YAC_HANDLE_ERROR(nc_def_dim(ncid, crn_dim_name, 4, &dim_crn_id));
+    YAC_HANDLE_ERROR(nc_def_dim(ncid, x_dim_name, 20, &dim_x_id));
+    YAC_HANDLE_ERROR(nc_def_dim(ncid, y_dim_name, 10, &dim_y_id));
 
     char cla_var_name[128];
     char clo_var_name[128];
@@ -145,41 +145,41 @@ static void write_dummy_grid_file(
     char title[] = "This is a reg lon-lat dummy grid";
 
     // define variable
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_var(
         ncid, cla_var_name, NC_DOUBLE, 3, corner_dim_ids, &var_cla_id));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_put_att_text(ncid, var_cla_id, "units", strlen(degree), degree));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_put_att_text(ncid, var_cla_id, "title", strlen(title), title));
 
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_var(
         ncid, clo_var_name, NC_DOUBLE, 3, corner_dim_ids, &var_clo_id));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_put_att_text(ncid, var_clo_id, "units", strlen(degree), degree));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_put_att_text(ncid, var_clo_id, "title", strlen(title), title));
 
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_var(
         ncid, lat_var_name, NC_DOUBLE, 2, cell_dim_ids, &var_lat_id));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_put_att_text(ncid, var_lat_id, "units", strlen(degree), degree));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_put_att_text(ncid, var_lat_id, "title", strlen(title), title));
 
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_var(
         ncid, lon_var_name, NC_DOUBLE, 2, cell_dim_ids, &var_lon_id));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_put_att_text(ncid, var_lon_id, "units", strlen(degree), degree));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_put_att_text(ncid, var_lon_id, "title", strlen(title), title));
 
 
     // end definition
-    HANDLE_ERROR(nc_enddef(ncid));
+    YAC_HANDLE_ERROR(nc_enddef(ncid));
 
     // write grid data
 
@@ -203,12 +203,12 @@ static void write_dummy_grid_file(
       }
     }
 
-    HANDLE_ERROR(nc_put_var_double(ncid, var_cla_id, &cla[0][0][0]));
-    HANDLE_ERROR(nc_put_var_double(ncid, var_clo_id, &clo[0][0][0]));
-    HANDLE_ERROR(nc_put_var_double(ncid, var_lat_id, &lat[0][0]));
-    HANDLE_ERROR(nc_put_var_double(ncid, var_lon_id, &lon[0][0]));
+    YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_cla_id, &cla[0][0][0]));
+    YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_clo_id, &clo[0][0][0]));
+    YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_lat_id, &lat[0][0]));
+    YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_lon_id, &lon[0][0]));
 
-    HANDLE_ERROR(nc_close(ncid));
+    YAC_HANDLE_ERROR(nc_close(ncid));
   }
 
   { // mask file
@@ -227,8 +227,8 @@ static void write_dummy_grid_file(
     int dim_y_id;
 
     // define dimensions
-    HANDLE_ERROR(nc_def_dim(ncid, x_dim_name, 20, &dim_x_id));
-    HANDLE_ERROR(nc_def_dim(ncid, y_dim_name, 10, &dim_y_id));
+    YAC_HANDLE_ERROR(nc_def_dim(ncid, x_dim_name, 20, &dim_x_id));
+    YAC_HANDLE_ERROR(nc_def_dim(ncid, y_dim_name, 10, &dim_y_id));
 
     char frc_var_name[128];
     char msk_var_name[128];
@@ -244,21 +244,21 @@ static void write_dummy_grid_file(
     char adim[] = "adim";
 
     // define variable
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_var(
         ncid, frc_var_name, NC_DOUBLE, 2, dim_ids, &var_frc_id));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_put_att_text(ncid, var_frc_id, "units", strlen(adim), adim));
 
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_def_var(
         ncid, msk_var_name, NC_INT, 2, dim_ids, &var_msk_id));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_put_att_text(ncid, var_msk_id, "units", strlen(adim), adim));
 
 
     // end definition
-    HANDLE_ERROR(nc_enddef(ncid));
+    YAC_HANDLE_ERROR(nc_enddef(ncid));
 
     // write grid data
 
@@ -272,10 +272,10 @@ static void write_dummy_grid_file(
       }
     }
 
-    HANDLE_ERROR(nc_put_var_double(ncid, var_frc_id, &frc[0][0]));
-    HANDLE_ERROR(nc_put_var_int(ncid, var_msk_id, &msk[0][0]));
+    YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_frc_id, &frc[0][0]));
+    YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_msk_id, &msk[0][0]));
 
-    HANDLE_ERROR(nc_close(ncid));
+    YAC_HANDLE_ERROR(nc_close(ncid));
   }
 }
 #endif // HAVE_OASIS_FILES

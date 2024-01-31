@@ -231,58 +231,58 @@ static void write_test_grid_file(char const * file_name) {
   int dim_cell_id, dim_vertex_id, dim_edge_id, dim_nv_id, dim_ne_id, dim_nc_id;
 
   // define dimensions
-  HANDLE_ERROR(nc_def_dim(ncid, "cell", 16, &dim_cell_id));
-  HANDLE_ERROR(nc_def_dim(ncid, "vertex", 15, &dim_vertex_id));
-  HANDLE_ERROR(nc_def_dim(ncid, "edge", 30, &dim_edge_id));
-  HANDLE_ERROR(nc_def_dim(ncid, "nv", 3, &dim_nv_id));
-  HANDLE_ERROR(nc_def_dim(ncid, "ne", 6, &dim_ne_id));
-  HANDLE_ERROR(nc_def_dim(ncid, "nc", 2, &dim_nc_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "cell", 16, &dim_cell_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "vertex", 15, &dim_vertex_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "edge", 30, &dim_edge_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "nv", 3, &dim_nv_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "ne", 6, &dim_ne_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "nc", 2, &dim_nc_id));
 
 
   int var_vlon_id, var_vlat_id, var_clon_id, var_clat_id, var_mask_id,
       var_v2c_id, var_c2v_id, var_c2e_id, var_v2e_id;
 
   // define variables
-  HANDLE_ERROR(nc_def_var(ncid, "vlon", NC_DOUBLE, 1, &dim_vertex_id,
+  YAC_HANDLE_ERROR(nc_def_var(ncid, "vlon", NC_DOUBLE, 1, &dim_vertex_id,
                           &var_vlon_id));
-  HANDLE_ERROR(nc_def_var(ncid, "vlat", NC_DOUBLE, 1, &dim_vertex_id,
+  YAC_HANDLE_ERROR(nc_def_var(ncid, "vlat", NC_DOUBLE, 1, &dim_vertex_id,
                           &var_vlat_id));
-  HANDLE_ERROR(nc_def_var(ncid, "clon", NC_DOUBLE, 1, &dim_cell_id,
+  YAC_HANDLE_ERROR(nc_def_var(ncid, "clon", NC_DOUBLE, 1, &dim_cell_id,
                           &var_clon_id));
-  HANDLE_ERROR(nc_def_var(ncid, "clat", NC_DOUBLE, 1, &dim_cell_id,
+  YAC_HANDLE_ERROR(nc_def_var(ncid, "clat", NC_DOUBLE, 1, &dim_cell_id,
                           &var_clat_id));
-  HANDLE_ERROR(nc_def_var(ncid, "cell_sea_land_mask", NC_INT, 1, &dim_cell_id,
+  YAC_HANDLE_ERROR(nc_def_var(ncid, "cell_sea_land_mask", NC_INT, 1, &dim_cell_id,
                           &var_mask_id));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_var(
       ncid, "vertex_of_cell", NC_INT, 2, (int[]){dim_nv_id, dim_cell_id},
       &var_c2v_id));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_var(
       ncid, "edge_of_cell", NC_INT, 2, (int[]){dim_nv_id, dim_cell_id},
       &var_c2e_id));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_var(
       ncid, "cells_of_vertex", NC_INT, 2, (int[]){dim_ne_id, dim_vertex_id},
       &var_v2c_id));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_var(
       ncid, "edge_vertices", NC_INT, 2, (int[]){dim_nc_id, dim_edge_id},
       &var_v2e_id));
 
   // end definition
-  HANDLE_ERROR(nc_enddef(ncid));
+  YAC_HANDLE_ERROR(nc_enddef(ncid));
 
   // write grid data
-  HANDLE_ERROR(nc_put_var_double(ncid, var_vlon_id, vlon));
-  HANDLE_ERROR(nc_put_var_double(ncid, var_vlat_id, vlat));
-  HANDLE_ERROR(nc_put_var_double(ncid, var_clon_id, clon));
-  HANDLE_ERROR(nc_put_var_double(ncid, var_clat_id, clat));
-  HANDLE_ERROR(nc_put_var_int(ncid, var_mask_id, mask));
-  HANDLE_ERROR(nc_put_var_int(ncid, var_c2v_id, &(vertex_of_cell[0][0])));
-  HANDLE_ERROR(nc_put_var_int(ncid, var_c2e_id, &(edge_of_cell[0][0])));
-  HANDLE_ERROR(nc_put_var_int(ncid, var_v2c_id, &(cells_of_vertex[0][0])));
-  HANDLE_ERROR(nc_put_var_int(ncid, var_v2e_id, &(vertex_of_edge[0][0])));
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_vlon_id, vlon));
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_vlat_id, vlat));
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_clon_id, clon));
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_clat_id, clat));
+  YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_mask_id, mask));
+  YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_c2v_id, &(vertex_of_cell[0][0])));
+  YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_c2e_id, &(edge_of_cell[0][0])));
+  YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_v2c_id, &(cells_of_vertex[0][0])));
+  YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_v2e_id, &(vertex_of_edge[0][0])));
 
-  HANDLE_ERROR(nc_close(ncid));
+  YAC_HANDLE_ERROR(nc_close(ncid));
 }

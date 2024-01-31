@@ -81,23 +81,23 @@ static void write_test_data_file(char const * file_name) {
   int dim_lon_id, dim_lat_id, dim_depth_id, dim_time_id, dim_nv_id;
 
   // define dimensions
-  HANDLE_ERROR(nc_def_dim(ncid, "lon", LON, &dim_lon_id));
-  HANDLE_ERROR(nc_def_dim(ncid, "lat", LAT, &dim_lat_id));
-  HANDLE_ERROR(nc_def_dim(ncid, "depth", DEPTH, &dim_depth_id));
-  HANDLE_ERROR(nc_def_dim(ncid, "time", TIME, &dim_time_id));
-  HANDLE_ERROR(nc_def_dim(ncid, "nv", NV, &dim_nv_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "lon", LON, &dim_lon_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "lat", LAT, &dim_lat_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "depth", DEPTH, &dim_depth_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "time", TIME, &dim_time_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "nv", NV, &dim_nv_id));
 
   int var_s_an_id;
 
   // define variables
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_var(
       ncid, "s_an", NC_FLOAT, 4,
       (int[]){dim_time_id,dim_depth_id,dim_lat_id,dim_lon_id},
       &var_s_an_id));
 
   // end definition
-  HANDLE_ERROR(nc_enddef(ncid));
+  YAC_HANDLE_ERROR(nc_enddef(ncid));
 
   // write dummy data
   float dummy_data[TIME][DEPTH][LAT][LON];
@@ -106,8 +106,8 @@ static void write_test_data_file(char const * file_name) {
       for (int lat = 0; lat < LAT; ++lat)
         for (int lon = 0; lon < LON; ++lon)
           dummy_data[time][depth][lat][lon] = (float)(time * 100 + depth);
-  HANDLE_ERROR(nc_put_var_float(ncid, var_s_an_id, &dummy_data[0][0][0][0]));
+  YAC_HANDLE_ERROR(nc_put_var_float(ncid, var_s_an_id, &dummy_data[0][0][0][0]));
 
   // close file
-  HANDLE_ERROR(nc_close(ncid));
+  YAC_HANDLE_ERROR(nc_close(ncid));
 }

@@ -194,17 +194,17 @@ static void yac_read_scrip_basic_grid_information(
   int crn_dim_id;
   int x_dim_id;
   int y_dim_id;
-  HANDLE_ERROR(nc_inq_dimid(ncid, crn_dim_name, &crn_dim_id));
-  HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
-  HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
+  YAC_HANDLE_ERROR(nc_inq_dimid(ncid, crn_dim_name, &crn_dim_id));
+  YAC_HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
+  YAC_HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
 
   // get dimension length
   size_t crn_dim_len;
   size_t x_dim_len;
   size_t y_dim_len;
-  HANDLE_ERROR(nc_inq_dimlen(ncid, crn_dim_id, &crn_dim_len));
-  HANDLE_ERROR(nc_inq_dimlen(ncid, x_dim_id, &x_dim_len));
-  HANDLE_ERROR(nc_inq_dimlen(ncid, y_dim_id, &y_dim_len));
+  YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, crn_dim_id, &crn_dim_len));
+  YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, x_dim_id, &x_dim_len));
+  YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, y_dim_id, &y_dim_len));
 
   size_t num_cells = x_dim_len * y_dim_len;
   size_t num_vertices = num_cells * crn_dim_len;
@@ -229,19 +229,19 @@ static void yac_read_scrip_basic_grid_information(
   double * clo = xmalloc(num_vertices * sizeof(*clo));
 
   //read variables
-  HANDLE_ERROR(nc_get_var_double(ncid, cla_var_id, cla));
-  HANDLE_ERROR(nc_get_var_double(ncid, clo_var_id, clo));
+  YAC_HANDLE_ERROR(nc_get_var_double(ncid, cla_var_id, cla));
+  YAC_HANDLE_ERROR(nc_get_var_double(ncid, clo_var_id, clo));
 
   if ((x_cells != NULL) && (y_cells != NULL)) {
     double * lat = xmalloc(num_cells * sizeof(*lat));
     double * lon = xmalloc(num_cells * sizeof(*lon));
-    HANDLE_ERROR(nc_get_var_double(ncid, lat_var_id, lat));
-    HANDLE_ERROR(nc_get_var_double(ncid, lon_var_id, lon));
+    YAC_HANDLE_ERROR(nc_get_var_double(ncid, lat_var_id, lat));
+    YAC_HANDLE_ERROR(nc_get_var_double(ncid, lon_var_id, lon));
     *x_cells = lon;
     *y_cells = lat;
   }
 
-  HANDLE_ERROR(nc_close(ncid));
+  YAC_HANDLE_ERROR(nc_close(ncid));
 
   size_t * reorder_idx = xmalloc(num_vertices * sizeof(*reorder_idx));
   for (size_t y = 0, l = 0; y < y_dim_len; ++y)
@@ -382,15 +382,15 @@ static void yac_read_part_scrip_basic_grid_information(
 
     // get dimension ids
     int crn_dim_id, x_dim_id, y_dim_id;
-    HANDLE_ERROR(nc_inq_dimid(ncid, crn_dim_name, &crn_dim_id));
-    HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
-    HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
+    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, crn_dim_name, &crn_dim_id));
+    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
+    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
 
     // get dimension length
     size_t crn_dim_len, x_dim_len, y_dim_len;
-    HANDLE_ERROR(nc_inq_dimlen(ncid, crn_dim_id, &crn_dim_len));
-    HANDLE_ERROR(nc_inq_dimlen(ncid, x_dim_id, &x_dim_len));
-    HANDLE_ERROR(nc_inq_dimlen(ncid, y_dim_id, &y_dim_len));
+    YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, crn_dim_id, &crn_dim_len));
+    YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, x_dim_id, &x_dim_len));
+    YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, y_dim_id, &y_dim_len));
 
     // decompose x dimension among io ranks
     size_t x_start_local =
@@ -425,9 +425,9 @@ static void yac_read_part_scrip_basic_grid_information(
     //read variables
     size_t start[3] = {0, 0, x_start_local};
     size_t count[3] = {crn_dim_len, y_dim_len, x_count_local};
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_get_vara_double(ncid, clo_var_id, start, count, x_vertices));
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_get_vara_double(ncid, cla_var_id, start, count, y_vertices));
 
     if ((x_cells_ != NULL) && (y_cells_ != NULL)) {
@@ -435,13 +435,13 @@ static void yac_read_part_scrip_basic_grid_information(
       y_cells = xmalloc(num_cells * sizeof(*y_cells));
       size_t start[2] = {0, x_start_local};
       size_t count[2] = {y_dim_len, x_count_local};
-      HANDLE_ERROR(
+      YAC_HANDLE_ERROR(
         nc_get_vara_double(ncid, lon_var_id, start, count, x_cells));
-      HANDLE_ERROR(
+      YAC_HANDLE_ERROR(
         nc_get_vara_double(ncid, lat_var_id, start, count, y_cells));
     }
 
-    HANDLE_ERROR(nc_close(ncid));
+    YAC_HANDLE_ERROR(nc_close(ncid));
 
     reorder_idx = xmalloc(num_vertices * sizeof(*reorder_idx));
     for (size_t y = 0, l = 0; y < y_dim_len; ++y)
@@ -567,14 +567,14 @@ static void yac_read_scrip_mask_information(
   // get dimension ids
   int x_dim_id;
   int y_dim_id;
-  HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
-  HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
+  YAC_HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
+  YAC_HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
 
   // get dimension length
   size_t x_dim_len;
   size_t y_dim_len;
-  HANDLE_ERROR(nc_inq_dimlen(ncid, x_dim_id, &x_dim_len));
-  HANDLE_ERROR(nc_inq_dimlen(ncid, y_dim_id, &y_dim_len));
+  YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, x_dim_id, &x_dim_len));
+  YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, y_dim_id, &y_dim_len));
 
   size_t num_cells = x_dim_len * y_dim_len;
 
@@ -586,9 +586,9 @@ static void yac_read_scrip_mask_information(
   *cell_mask = xmalloc(num_cells * sizeof(**cell_mask));
 
   //read variable
-  HANDLE_ERROR(nc_get_var_int(ncid, msk_var_id, *cell_mask));
+  YAC_HANDLE_ERROR(nc_get_var_int(ncid, msk_var_id, *cell_mask));
 
-  HANDLE_ERROR(nc_close(ncid));
+  YAC_HANDLE_ERROR(nc_close(ncid));
 
   *num_cells_ = num_cells;
 }
@@ -628,14 +628,14 @@ void yac_read_part_scrip_mask_information(
     // get dimension ids
     int x_dim_id;
     int y_dim_id;
-    HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
-    HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
+    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
+    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
 
     // get dimension length
     size_t x_dim_len;
     size_t y_dim_len;
-    HANDLE_ERROR(nc_inq_dimlen(ncid, x_dim_id, &x_dim_len));
-    HANDLE_ERROR(nc_inq_dimlen(ncid, y_dim_id, &y_dim_len));
+    YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, x_dim_id, &x_dim_len));
+    YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, y_dim_id, &y_dim_len));
 
     // decompose x dimension among io ranks
     size_t x_start_local =
@@ -659,10 +659,10 @@ void yac_read_part_scrip_mask_information(
     //read variable
     size_t start[2] = {0, x_start_local};
     size_t count[2] = {y_dim_len, x_count_local};
-    HANDLE_ERROR(
+    YAC_HANDLE_ERROR(
       nc_get_vara_int(ncid, msk_var_id, start, count, *cell_mask));
 
-    HANDLE_ERROR(nc_close(ncid));
+    YAC_HANDLE_ERROR(nc_close(ncid));
 
     *num_cells_ = num_cells;
 

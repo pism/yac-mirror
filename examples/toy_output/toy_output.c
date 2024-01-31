@@ -10,7 +10,7 @@
 #include <netcdf.h>
 #include "yac_interface.h"
 
-#define HANDLE_ERROR(exp) \
+#define YAC_HANDLE_ERROR(exp) \
   do { \
     int handle_error_status = (exp); \
     if (handle_error_status != NC_NOERR) { \
@@ -31,7 +31,7 @@ int main(int argc, char** argv){
   char filename[32];
   int ncid;
   sprintf(filename, "%s.nc", field_name);
-  HANDLE_ERROR(nc_create(filename, NC_CLOBBER, &ncid));
+  YAC_HANDLE_ERROR(nc_create(filename, NC_CLOBBER, &ncid));
 
   printf("Writing file %s", filename);
 
@@ -99,17 +99,17 @@ int main(int argc, char** argv){
                    &field_id );
 
   int lat_dimid, lon_dimid, t_dimid, z_dimid;
-  HANDLE_ERROR(nc_def_dim(ncid, "lat", nbr_cells[1], &lat_dimid));
-  HANDLE_ERROR(nc_def_dim(ncid, "lon", nbr_cells[0], &lon_dimid));
-  HANDLE_ERROR(nc_def_dim(ncid, "time", NC_UNLIMITED, &t_dimid));
-  HANDLE_ERROR(nc_def_dim(ncid, "z", collection_size, &z_dimid));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "lat", nbr_cells[1], &lat_dimid));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "lon", nbr_cells[0], &lon_dimid));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "time", NC_UNLIMITED, &t_dimid));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "z", collection_size, &z_dimid));
 
   free(x_cells);
   free(y_cells);
 
   int varid;
   int dimids[] = {t_dimid, z_dimid, lat_dimid, lon_dimid};
-  HANDLE_ERROR(nc_def_var(ncid, field_name, NC_DOUBLE, 4, dimids, &varid));
+  YAC_HANDLE_ERROR(nc_def_var(ncid, field_name, NC_DOUBLE, 4, dimids, &varid));
 
   int interp_stack_config_id;
   yac_cget_interp_stack_config(&interp_stack_config_id);
@@ -122,7 +122,7 @@ int main(int argc, char** argv){
 
   yac_cfree_interp_stack_config(interp_stack_config_id);
 
-  HANDLE_ERROR(nc_enddef(ncid));
+  YAC_HANDLE_ERROR(nc_enddef(ncid));
 
   yac_cenddef();
 
@@ -140,7 +140,7 @@ int main(int argc, char** argv){
                &ierror );
     size_t start[] = {time_counter, 0, 0, 0};
     size_t count[] = {1, collection_size, nbr_cells[1], nbr_cells[0]};
-    HANDLE_ERROR(nc_put_vara_double (ncid, varid, start, count, data ));
+    YAC_HANDLE_ERROR(nc_put_vara_double (ncid, varid, start, count, data ));
     t = yac_cget_field_datetime(field_id);
     if (strcmp(end, t) == 0)
       break;
@@ -150,7 +150,7 @@ int main(int argc, char** argv){
 
   free(data);
 
-  HANDLE_ERROR(nc_close(ncid));
+  YAC_HANDLE_ERROR(nc_close(ncid));
 
   yac_cfinalize();
 

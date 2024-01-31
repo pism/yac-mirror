@@ -49,8 +49,8 @@ static void write_dummy_grid_file(char * file_name) {
   int dim_ids[2];
 
   // define dimensions
-  HANDLE_ERROR(nc_def_dim(ncid, "ncells", 8, &dim_ncells_id));
-  HANDLE_ERROR(nc_def_dim(ncid, "nv", 9, &dim_nv_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "ncells", 8, &dim_ncells_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "nv", 9, &dim_nv_id));
 
   dim_ids[0] = dim_ncells_id;
   dim_ids[1] = dim_nv_id;
@@ -58,17 +58,17 @@ static void write_dummy_grid_file(char * file_name) {
   int var_lon_id, var_lon_v_id, var_lat_id, var_lat_v_id;
 
   // define grid arrays
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_var(ncid, "lon", NC_DOUBLE, 1, &dim_ncells_id, &var_lon_id));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_var(ncid, "lon_vertices", NC_DOUBLE, 2, dim_ids, &var_lon_v_id));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_var(ncid, "lat", NC_DOUBLE, 1, &dim_ncells_id, &var_lat_id));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_var(ncid, "lat_vertices", NC_DOUBLE, 2, dim_ids, &var_lat_v_id));
 
   // end definition
-  HANDLE_ERROR(nc_enddef(ncid));
+  YAC_HANDLE_ERROR(nc_enddef(ncid));
 
   // write grid data
 
@@ -91,12 +91,12 @@ static void write_dummy_grid_file(char * file_name) {
                               1,1,2,3,3,2,2,2,2,
                               0,1,1,1,1,1,1,1,1};
 
-  HANDLE_ERROR(nc_put_var_double(ncid, var_lon_id, lon));
-  HANDLE_ERROR(nc_put_var_double(ncid, var_lon_v_id, lon_vertices));
-  HANDLE_ERROR(nc_put_var_double(ncid, var_lat_id, lat));
-  HANDLE_ERROR(nc_put_var_double(ncid, var_lat_v_id, lat_vertices));
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_lon_id, lon));
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_lon_v_id, lon_vertices));
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_lat_id, lat));
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_lat_v_id, lat_vertices));
 
-  HANDLE_ERROR(nc_close(ncid));
+  YAC_HANDLE_ERROR(nc_close(ncid));
 }
 
 static void check_grid(struct yac_basic_grid_data grid) {

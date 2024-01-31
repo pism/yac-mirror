@@ -25,7 +25,7 @@ void yac_nc_open(const char * path, int omode, int * ncidp);
 void yac_nc_create(const char * path, int cmode, int * ncidp);
 void yac_nc_inq_varid(int ncid, char const * name, int * varidp);
 
-#define HANDLE_ERROR(exp) \
+#define YAC_HANDLE_ERROR(exp) \
   do { \
     int handle_error_status = (exp); \
     YAC_ASSERT_F( \

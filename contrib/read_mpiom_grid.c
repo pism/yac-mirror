@@ -151,7 +151,7 @@ void yac_read_mpiom_grid_information(const char * filename, int * nbr_vertices,
 
     free(old_to_new_id);
   }
-  HANDLE_ERROR(nc_close(ncid));
+  YAC_HANDLE_ERROR(nc_close(ncid));
 #endif
 }
 
@@ -368,8 +368,8 @@ static void get_mpiom_vertices(
   int glat_ndims;
 
   // get number of dimensions
-  HANDLE_ERROR(nc_inq_varndims(ncid, glon_id, &glon_ndims));
-  HANDLE_ERROR(nc_inq_varndims(ncid, glat_id, &glat_ndims));
+  YAC_HANDLE_ERROR(nc_inq_varndims(ncid, glon_id, &glon_ndims));
+  YAC_HANDLE_ERROR(nc_inq_varndims(ncid, glat_id, &glat_ndims));
   YAC_ASSERT(
     (glon_ndims == 3) && (glat_ndims == 3),
     "ERROR(get_mpiom_vertices): "
@@ -379,16 +379,16 @@ static void get_mpiom_vertices(
   int glat_dimids[3];
 
   // get dimension ids
-  HANDLE_ERROR(nc_inq_vardimid(ncid, glon_id, glon_dimids));
-  HANDLE_ERROR(nc_inq_vardimid(ncid, glat_id, glat_dimids));
+  YAC_HANDLE_ERROR(nc_inq_vardimid(ncid, glon_id, glon_dimids));
+  YAC_HANDLE_ERROR(nc_inq_vardimid(ncid, glat_id, glat_dimids));
 
   size_t dimlen_lat[3];
   size_t dimlen_lon[3];
 
   // get size of arrays
   for (int i = 0; i < 3; ++i) {
-    HANDLE_ERROR(nc_inq_dimlen(ncid, glon_dimids[i], &dimlen_lon[i]));
-    HANDLE_ERROR(nc_inq_dimlen(ncid, glat_dimids[i], &dimlen_lat[i]));
+    YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, glon_dimids[i], &dimlen_lon[i]));
+    YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, glat_dimids[i], &dimlen_lat[i]));
     YAC_ASSERT(
       dimlen_lon[i] == dimlen_lat[i],
       "ERROR(get_mpiom_vertices): dimlen_lon[i] != dimlen_lat[i]")
@@ -401,8 +401,8 @@ static void get_mpiom_vertices(
   *vertex_lon = xmalloc(*nbr_vertices * sizeof(**vertex_lon));
   *vertex_lat = xmalloc(*nbr_vertices * sizeof(**vertex_lat));
 
-  HANDLE_ERROR(nc_get_var_double(ncid, glon_id, *vertex_lon));
-  HANDLE_ERROR(nc_get_var_double(ncid, glat_id, *vertex_lat));
+  YAC_HANDLE_ERROR(nc_get_var_double(ncid, glon_id, *vertex_lon));
+  YAC_HANDLE_ERROR(nc_get_var_double(ncid, glat_id, *vertex_lat));
 }
 
 /* ---------------------------------------------------------------- */
@@ -423,8 +423,8 @@ static void get_mpiom_cell_center ( int ncid,
   int glat_ndims;
 
   // get number of dimensions
-  HANDLE_ERROR(nc_inq_varndims(ncid, glon_id, &glon_ndims));
-  HANDLE_ERROR(nc_inq_varndims(ncid, glat_id, &glat_ndims));
+  YAC_HANDLE_ERROR(nc_inq_varndims(ncid, glon_id, &glon_ndims));
+  YAC_HANDLE_ERROR(nc_inq_varndims(ncid, glat_id, &glat_ndims));
   YAC_ASSERT(
     (glon_ndims == 2) && (glat_ndims == 2),
     "ERROR(get_mpiom_cell_center): (glon_ndims != 2) || (glat_ndims != 2)")
@@ -433,16 +433,16 @@ static void get_mpiom_cell_center ( int ncid,
   int glat_dimids[2];
 
   // get dimension ids
-  HANDLE_ERROR(nc_inq_vardimid(ncid, glon_id, glon_dimids));
-  HANDLE_ERROR(nc_inq_vardimid(ncid, glat_id, glat_dimids));
+  YAC_HANDLE_ERROR(nc_inq_vardimid(ncid, glon_id, glon_dimids));
+  YAC_HANDLE_ERROR(nc_inq_vardimid(ncid, glat_id, glat_dimids));
 
   size_t dimlen_lon[2];
   size_t dimlen_lat[2];
 
   // get size of arrays
   for (int i = 0; i < 2; ++i) {
-    HANDLE_ERROR(nc_inq_dimlen(ncid, glon_dimids[i], &dimlen_lon[i]));
-    HANDLE_ERROR(nc_inq_dimlen(ncid, glat_dimids[i], &dimlen_lat[i]));
+    YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, glon_dimids[i], &dimlen_lon[i]));
+    YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, glat_dimids[i], &dimlen_lat[i]));
     YAC_ASSERT(
       dimlen_lon[i] == dimlen_lat[i],
       "ERROR(get_mpiom_cell_center): dimlen_lon[i] != dimlen_lat[i]")
@@ -453,8 +453,8 @@ static void get_mpiom_cell_center ( int ncid,
   *cell_lon = xmalloc(*nbr_cells * sizeof(**cell_lon));
   *cell_lat = xmalloc(*nbr_cells * sizeof(**cell_lat));
 
-  HANDLE_ERROR(nc_get_var_double(ncid, glon_id, *cell_lon));
-  HANDLE_ERROR(nc_get_var_double(ncid, glat_id, *cell_lat));
+  YAC_HANDLE_ERROR(nc_get_var_double(ncid, glon_id, *cell_lon));
+  YAC_HANDLE_ERROR(nc_get_var_double(ncid, glat_id, *cell_lat));
 }
 
 /* ---------------------------------------------------------------- */
@@ -471,25 +471,25 @@ static void get_mpiom_cell_mask(
 
   // get number of mask dimensions
   int mask_ndims;
-  HANDLE_ERROR(nc_inq_varndims(ncid, mask_id, &mask_ndims));
+  YAC_HANDLE_ERROR(nc_inq_varndims(ncid, mask_id, &mask_ndims));
   YAC_ASSERT(
     (mask_ndims == 3) || (mask_ndims == 4),
     "ERROR(get_mpiom_cell_mask): invalid number of dimensions")
 
   // get dimension ids
   int mask_dimids[4];
-  HANDLE_ERROR(nc_inq_vardimid(ncid, mask_id, mask_dimids));
+  YAC_HANDLE_ERROR(nc_inq_vardimid(ncid, mask_id, mask_dimids));
 
   // get size of mask dimensions
   size_t dimlen_mask[4] = {0, 0, 0, 0};
   for (int i = 0; i < mask_ndims; ++i)
-    HANDLE_ERROR(nc_inq_dimlen(ncid, mask_dimids[i], &dimlen_mask[i]));
+    YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, mask_dimids[i], &dimlen_mask[i]));
 
   *nbr_cells = dimlen_mask[mask_ndims - 2] * dimlen_mask[mask_ndims - 1];
 
   int * temp_cell_mask = xmalloc(*nbr_cells * sizeof(*temp_cell_mask));
 
-  HANDLE_ERROR(nc_get_var_int(ncid, mask_id, temp_cell_mask));
+  YAC_HANDLE_ERROR(nc_get_var_int(ncid, mask_id, temp_cell_mask));
 
   if (mask_ndims == 4)
     for (size_t i = 0; i < *nbr_cells; ++i)

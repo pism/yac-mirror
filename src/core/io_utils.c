@@ -354,7 +354,7 @@ void yac_nc_open(const char * path, int omode, int * ncidp) {
   YAC_ASSERT_F(
     yac_file_exists(path),
     "ERROR(yac_nc_open): file \"%s\" does not exist", path);
-  HANDLE_ERROR(nc_open(path, omode, ncidp));
+  YAC_HANDLE_ERROR(nc_open(path, omode, ncidp));
 #endif
 }
 
@@ -391,7 +391,7 @@ void yac_nc_inq_varid(int ncid, char const * name, int * varidp) {
   if (status == NC_ENOTVAR) {
     size_t pathlen;
     char path[256];
-    HANDLE_ERROR(nc_inq_path(ncid, &pathlen, path));
+    YAC_HANDLE_ERROR(nc_inq_path(ncid, &pathlen, path));
     YAC_ASSERT_F(
       0, "ERROR(yac_nc_inq_varid): variable \"%s\" could not be found in file \"%s\"",
       name, path);

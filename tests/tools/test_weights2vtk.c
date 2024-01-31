@@ -307,78 +307,78 @@ static void write_scrip_grid(
     yac_nc_create(grid_filename, NC_CLOBBER, &ncid);
   } else {
     yac_nc_open(grid_filename, NC_WRITE, &ncid);
-    HANDLE_ERROR(nc_redef(ncid));
+    YAC_HANDLE_ERROR(nc_redef(ncid));
   }
 
   int dim_ids[3], cla_var_id, clo_var_id, lat_var_id, lon_var_id, msk_var_id;
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_dim(
       ncid, strcat(strcpy(buffer, "crn_"), grid_name), crn, &dim_ids[0]));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_dim(
       ncid, strcat(strcpy(buffer, "y_"), grid_name), y, &dim_ids[1]));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_dim(
       ncid, strcat(strcpy(buffer, "x_"), grid_name), x, &dim_ids[2]));
 
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_var(
       ncid, strcat(strcpy(buffer, grid_name), ".cla"), NC_DOUBLE, 3, dim_ids,
       &cla_var_id));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_put_att_text(ncid, cla_var_id, "units", strlen("degrees"), "degrees"));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_var(
       ncid, strcat(strcpy(buffer, grid_name), ".clo"), NC_DOUBLE, 3, dim_ids,
       &clo_var_id));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_put_att_text(ncid, clo_var_id, "units", strlen("degrees"), "degrees"));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_var(
       ncid, strcat(strcpy(buffer, grid_name), ".lat"), NC_DOUBLE, 2,
       &dim_ids[1], &lat_var_id));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_put_att_text(ncid, lat_var_id, "units", strlen("degrees"), "degrees"));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_var(
       ncid, strcat(strcpy(buffer, grid_name), ".lon"), NC_DOUBLE, 2,
       &dim_ids[1], &lon_var_id));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_put_att_text(ncid, lon_var_id, "units", strlen("degrees"), "degrees"));
 
-  HANDLE_ERROR(nc_enddef(ncid));
+  YAC_HANDLE_ERROR(nc_enddef(ncid));
 
-  HANDLE_ERROR(nc_put_var_double(ncid, cla_var_id, cla));
-  HANDLE_ERROR(nc_put_var_double(ncid, clo_var_id, clo));
-  HANDLE_ERROR(nc_put_var_double(ncid, lat_var_id, lat));
-  HANDLE_ERROR(nc_put_var_double(ncid, lon_var_id, lon));
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, cla_var_id, cla));
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, clo_var_id, clo));
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, lat_var_id, lat));
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, lon_var_id, lon));
 
-  HANDLE_ERROR(nc_close(ncid));
+  YAC_HANDLE_ERROR(nc_close(ncid));
 
   if (create_file) {
     yac_nc_create(mask_filename, NC_CLOBBER, &ncid);
   } else {
     yac_nc_open(mask_filename, NC_WRITE, &ncid);
-    HANDLE_ERROR(nc_redef(ncid));
+    YAC_HANDLE_ERROR(nc_redef(ncid));
   }
 
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_dim(
       ncid, strcat(strcpy(buffer, "y_"), grid_name), y, &dim_ids[0]));
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_dim(
       ncid, strcat(strcpy(buffer, "x_"), grid_name), x, &dim_ids[1]));
 
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_def_var(
       ncid, strcat(strcpy(buffer, grid_name), ".msk"), NC_INT, 2, dim_ids,
       &msk_var_id));
 
-  HANDLE_ERROR(nc_enddef(ncid));
+  YAC_HANDLE_ERROR(nc_enddef(ncid));
 
   int * msk = xcalloc(x * y, sizeof(*msk));
-  HANDLE_ERROR(nc_put_var_int(ncid, msk_var_id, msk));
+  YAC_HANDLE_ERROR(nc_put_var_int(ncid, msk_var_id, msk));
   free(msk);
 
-  HANDLE_ERROR(nc_close(ncid));
+  YAC_HANDLE_ERROR(nc_close(ncid));
 }

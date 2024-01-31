@@ -44,7 +44,7 @@ void yac_close_woa_output(int ncid) {
      "YAC is built without the NetCDF support");
 #else
 
-  HANDLE_ERROR(nc_close(ncid));
+  YAC_HANDLE_ERROR(nc_close(ncid));
 #endif
 }
 
@@ -80,7 +80,7 @@ void yac_read_woa_dimensions ( int fileId, char const * fieldName,
 
   // check type of variable
   nc_type varType;
-  HANDLE_ERROR(nc_inq_vartype(fileId, varId, &varType));
+  YAC_HANDLE_ERROR(nc_inq_vartype(fileId, varId, &varType));
   YAC_ASSERT_F(
     (varType == NC_FLOAT) || (varType == NC_DOUBLE),
     "ERROR(yac_read_woa_dimensions): "
@@ -89,7 +89,7 @@ void yac_read_woa_dimensions ( int fileId, char const * fieldName,
 
   // get number of dimensions
   int varNdims;
-  HANDLE_ERROR(nc_inq_varndims(fileId, varId, &varNdims));
+  YAC_HANDLE_ERROR(nc_inq_varndims(fileId, varId, &varNdims));
   YAC_ASSERT_F(
     (varNdims > 0) && (varNdims <= 4),
     "ERROR(read_woa_dimensions): invalid number of dimensions for "
@@ -97,7 +97,7 @@ void yac_read_woa_dimensions ( int fileId, char const * fieldName,
 
   // get dimensions of variable
   int varDimids[NC_MAX_VAR_DIMS];   // dimension NetCDF IDs
-  HANDLE_ERROR(nc_inq_vardimid(fileId, varId, varDimids));
+  YAC_HANDLE_ERROR(nc_inq_vardimid(fileId, varId, varDimids));
 
   // check dimensions
   for (int i = 0; i < varNdims; ++i) {
@@ -105,7 +105,7 @@ void yac_read_woa_dimensions ( int fileId, char const * fieldName,
     // get details of current dimension
     char dim_name[NC_MAX_NAME + 1];
     size_t dim_len;
-    HANDLE_ERROR(nc_inq_dim(fileId, varDimids[i], dim_name, &dim_len));
+    YAC_HANDLE_ERROR(nc_inq_dim(fileId, varDimids[i], dim_name, &dim_len));
 
     size_t * count = NULL;
     int * idx = NULL;
@@ -201,7 +201,7 @@ void yac_read_woa_timestep_level(
   }
 
   /* ... get data from netcdf file */
-  HANDLE_ERROR(
+  YAC_HANDLE_ERROR(
     nc_get_vara_double(fileId, fieldInfo.varId, start, count, cell_data));
 #endif
 }
