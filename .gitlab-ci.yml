@@ -45,12 +45,12 @@ check_license:
   tags:
     - sphinx
 
-.load_basic_modules: &load_basic_modules
+.levante_load_basic_modules: &levante_load_basic_modules
   - . /sw/etc/profile.levante
   - module purge
 
-.load_gcc_modules: &load_gcc_modules
-  - *load_basic_modules
+.levante_load_gcc_modules: &levante_load_gcc_modules
+  - *levante_load_basic_modules
   - >
     module load
     gcc/11.2.0-gcc-11.2.0
@@ -59,8 +59,8 @@ check_license:
     hdf5/1.12.1-openmpi-4.1.2-gcc-11.2.0
     intel-oneapi-mkl/2022.0.1-gcc-11.2.0
 
-.load_intel_modules: &load_intel_modules
-  - *load_basic_modules
+.levante_load_intel_modules: &levante_load_intel_modules
+  - *levante_load_basic_modules
   - >
     module load
     gcc/11.2.0-gcc-11.2.0
@@ -70,7 +70,7 @@ check_license:
     hdf5/1.12.1-intel-2021.5.0
     intel-oneapi-mkl/2022.0.1-gcc-11.2.0
 
-.setup_python: &setup_python
+.levante_setup_python: &levante_setup_python
   - /sw/spack-levante/python-3.9.9-fwvsvi/bin/python -m venv $CI_PROJECT_DIR/install_dir/python-venv/yac-ci
   - . $CI_PROJECT_DIR/install_dir/python-venv/yac-ci/bin/activate
   - pip install --upgrade pip setuptools
@@ -96,21 +96,21 @@ check_license:
     OMPI_MCA_btl_vader_single_copy_mechanism: none
     OMPI_MCA_rmaps_base_oversubscribe: 1
 
-.init_build_gcc:
+.init_build_levante_gcc:
   extends:
     - .init_build
     - .init_openmpi
   before_script:
-    - *load_gcc_modules
-    - *setup_python
+    - *levante_load_gcc_modules
+    - *levante_setup_python
 
-.init_build_intel:
+.init_build_levante_intel:
   extends:
     - .init_build
     - .init_openmpi
   before_script:
-    - *load_intel_modules
-    - *setup_python
+    - *levante_load_intel_modules
+    - *levante_setup_python
 
 .install_gcovr: &install_gcovr
 # These versions of jinja2 and gcovr seem to work
@@ -162,25 +162,25 @@ check_license:
   allow_failure:
     exit_codes: 166
 
-build_externals_gcc:
+build_externals_levante_gcc:
   extends:
-    - .init_build_gcc
+    - .init_build_levante_gcc
     - .build_externals
   before_script:
-    - *load_gcc_modules
+    - *levante_load_gcc_modules
 
-build_externals_intel:
+build_externals_levante_intel:
   extends:
-    - .init_build_intel
+    - .init_build_levante_intel
     - .build_externals
   before_script:
-    - *load_intel_modules
+    - *levante_load_intel_modules
 
 gen_cov_data:
   stage: prepare
   needs:
-    - build_externals_gcc
-  extends: .init_build_gcc
+    - build_externals_levante_gcc
+  extends: .init_build_levante_gcc
   variables:
     CFLAGS: -O0 -g -Wall -fprofile-arcs -ftest-coverage
     FCFLAGS: -O0 -g -fprofile-arcs -ftest-coverage
@@ -213,12 +213,12 @@ gen_cov_data:
       - ./*/test-suite.log
     expire_in: 30min
 
-run_test_gcc:
+run_test_levante_gcc:
   stage: test
   needs:
-    - build_externals_gcc
+    - build_externals_levante_gcc
   extends:
-    - .init_build_gcc
+    - .init_build_levante_gcc
     - .check_warnings
   variables:
     CFLAGS: -O0 -g -Wall -fsignaling-nans
@@ -248,12 +248,12 @@ run_test_gcc:
       - ./*/test-suite.log
     expire_in: 30min
 
-run_test_intel:
+run_test_levante_intel:
   stage: test
   needs:
-    - build_externals_intel
+    - build_externals_levante_intel
   extends:
-    - .init_build_intel
+    - .init_build_levante_intel
     - .check_warnings
   variables:
     CFLAGS: -O0 -g -Wall
@@ -282,12 +282,12 @@ run_test_intel:
       - ./*/test-suite.log
     expire_in: 120min
 
-run_test_gcc_long_double_64:
+run_test_levante_gcc_long_double_64:
   stage: test
   needs:
-    - build_externals_gcc
+    - build_externals_levante_gcc
   extends:
-    - .init_build_gcc
+    - .init_build_levante_gcc
     - .check_warnings
   variables:
     CFLAGS: -O0 -g -Wall -mlong-double-64
@@ -317,18 +317,18 @@ run_test_gcc_long_double_64:
       - ./*/test-suite.log
     expire_in: 30min
 
-run_test_gcc_core_only:
+run_test_levante_gcc_core_only:
   stage: test
   needs:
-    - build_externals_gcc
+    - build_externals_levante_gcc
   extends:
-    - .init_build_gcc
+    - .init_build_levante_gcc
     - .check_warnings
   variables:
     CFLAGS: -O0 -g -Wall
     FCFLAGS: -O0 -g
   before_script:
-    - *load_gcc_modules
+    - *levante_load_gcc_modules
   script:
     - test -f ./configure || ./autogen.sh
     - >
@@ -351,12 +351,12 @@ run_test_gcc_core_only:
       - ./*/test-suite.log
     expire_in: 30min
 
-run_test_gcc_O3:
+run_test_levante_gcc_O3:
   stage: test
   needs:
-    - build_externals_gcc
+    - build_externals_levante_gcc
   extends:
-    - .init_build_gcc
+    - .init_build_levante_gcc
     - .check_warnings
   variables:
     CFLAGS: -O3 -g -Wall -fsignaling-nans
@@ -390,12 +390,12 @@ run_test_gcc_O3:
       MKL_CFLAGS='`pkg-config --cflags mkl-static-lp64-seq`'
       MKL_CLIBS='`pkg-config --libs mkl-static-lp64-seq`'"
 
-run_test_gcc_disable_netcdf:
+run_test_levante_gcc_disable_netcdf:
   stage: test
   needs:
-    - build_externals_gcc
+    - build_externals_levante_gcc
   extends:
-    - .init_build_gcc
+    - .init_build_levante_gcc
     - .check_warnings
   variables:
     CFLAGS: -O2 -g
@@ -450,7 +450,7 @@ gen_cov_rep_html:
   stage: document
   needs:
     - gen_cov_data
-  extends: .init_build_gcc
+  extends: .init_build_levante_gcc
   script:
     - *install_gcovr
     - mkdir coverage_tests
@@ -507,7 +507,7 @@ gen_cov_rep_xml:
   stage: document
   needs:
     - gen_cov_data
-  extends: .init_build_gcc
+  extends: .init_build_levante_gcc
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: always
