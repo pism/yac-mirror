@@ -20,7 +20,7 @@ int main (void) {
      {LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE};
 
    double point_3d[3];
-   struct grid_cell cell;
+   struct yac_grid_cell cell;
 
    { // simple inside test
       LLtoXYZ(0, 0, point_3d);

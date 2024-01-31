@@ -15,12 +15,12 @@
 #include "area.h"
 #include "test_common.h"
 
-static void test_lat_clipping(struct grid_cell cells,
+static void test_lat_clipping(struct yac_grid_cell cells,
                               double deg_lat_bounds[2],
-                              struct grid_cell * ref_cells,
+                              struct yac_grid_cell * ref_cells,
                               unsigned num_ref_cells);
 
-static int compare_cells(struct grid_cell a, struct grid_cell b);
+static int compare_cells(struct yac_grid_cell a, struct yac_grid_cell b);
 
 static double get_intersection(
   enum yac_edge_type edge_type, double points[2][2], double lat) {
@@ -117,7 +117,7 @@ int main (void) {
        (double[4]){-5,5,5,-5},
        (double[4]){-10,-10,10,10}, latlon_edges, 4),
     (double[2]){-5, 5},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){-5,-5,5,5}, latlon_edges, 4)}, 1);
@@ -128,7 +128,7 @@ int main (void) {
        (double[4]){40,45,45,40},
        (double[4]){10,10,20,20}, latlon_edges, 4),
     (double[2]){12, 15},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){12,12,15,15}, latlon_edges, 4)}, 1);
@@ -139,7 +139,7 @@ int main (void) {
        (double[4]){40,45,45,40},
        (double[4]){10,10,20,20}, latlon_edges, 4),
     (double[2]){15, 25},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){15,15,20,20}, latlon_edges, 4)}, 1);
@@ -150,7 +150,7 @@ int main (void) {
        (double[4]){40,45,45,40},
        (double[4]){10,10,20,20}, latlon_edges, 4),
     (double[2]){15, 5},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){15,15,10,10}, latlon_edges, 4)}, 1);
@@ -161,7 +161,7 @@ int main (void) {
        (double[4]){40,45,45,40},
        (double[4]){10,10,20,20}, latlon_edges, 4),
     (double[2]){5, 25},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){10,10,20,20}, latlon_edges, 4)}, 1);
@@ -179,7 +179,7 @@ int main (void) {
        (double[4]){40,45,45,40},
        (double[4]){90,90,70,70}, latlon_edges, 4),
     (double[2]){90, 80},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){90,90,80,80}, latlon_edges, 4)}, 1);
@@ -190,7 +190,7 @@ int main (void) {
        (double[4]){40,45,45,40},
        (double[4]){90,90,85,85}, latlon_edges, 4),
     (double[2]){90, 80},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){90,90,85,85}, latlon_edges, 4)}, 1);
@@ -201,7 +201,7 @@ int main (void) {
        (double[4]){40,45,45,40},
        (double[4]){88,88,83,83}, latlon_edges, 4),
     (double[2]){90, 80},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){88,88,83,83}, latlon_edges, 4)}, 1);
@@ -212,7 +212,7 @@ int main (void) {
        (double[4]){40,45,45,40},
        (double[4]){88,88,83,83}, latlon_edges, 4),
     (double[2]){90, 80},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){88,88,83,83}, latlon_edges, 4)}, 1);
@@ -223,7 +223,7 @@ int main (void) {
        (double[4]){40,45,45,40},
        (double[4]){88,88,70,70}, latlon_edges, 4),
     (double[2]){90, 80},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){88,88,80,80}, latlon_edges, 4)}, 1);
@@ -241,7 +241,7 @@ int main (void) {
        (double[4]){40,45,45,40},
        (double[4]){-90,-90,-70,-70}, latlon_edges, 4),
     (double[2]){-90, -80},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){-90,-90,-80,-80}, latlon_edges, 4)}, 1);
@@ -252,7 +252,7 @@ int main (void) {
        (double[4]){40,45,45,40},
        (double[4]){-90,-90,-85,-85}, latlon_edges, 4),
     (double[2]){-90, -80},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){-90,-90,-85,-85}, latlon_edges, 4)}, 1);
@@ -263,7 +263,7 @@ int main (void) {
        (double[4]){40,45,45,40},
        (double[4]){-88,-88,-83,-83}, latlon_edges, 4),
     (double[2]){-90, -80},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){-88,-88,-83,-83}, latlon_edges, 4)}, 1);
@@ -274,7 +274,7 @@ int main (void) {
        (double[4]){40,45,45,40},
        (double[4]){-88,-88,-83,-83}, latlon_edges, 4),
     (double[2]){-90, -80},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){-88,-88,-83,-83}, latlon_edges, 4)}, 1);
@@ -285,7 +285,7 @@ int main (void) {
        (double[4]){40,45,45,40},
        (double[4]){-88,-88,-70,-70}, latlon_edges, 4),
     (double[2]){-90, -80},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){-88,-88,-80,-80}, latlon_edges, 4)}, 1);
@@ -297,7 +297,7 @@ int main (void) {
        (double[4]){0,5,5,0},
        (double[4]){90,90,85,85}, latlon_edges, 4),
     (double[2]){89.9, 80},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
         (double[4]){0,5,5,0},
         (double[4]){89.9,89.9,85,85}, latlon_edges, 4)}, 1);
@@ -308,7 +308,7 @@ int main (void) {
        (double[3]){10,20,15},
        (double[3]){30,30,40}, gc_edges, 3),
     (double[2]){35, 50},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[]){15,
                   get_intersection(
@@ -327,7 +327,7 @@ int main (void) {
        (double[3]){10,20,15},
        (double[3]){30,30,40}, gc_edges, 3),
     (double[2]){35, 25},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[]){20, 10,
                   get_intersection(
@@ -346,7 +346,7 @@ int main (void) {
        (double[]){10,20,15},
        (double[]){30,30,40}, gc_edges, 3),
     (double[2]){45, 25},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[]){10,20,15},
        (double[]){30,30,40}, gc_edges, 3)}, 1);
@@ -357,7 +357,7 @@ int main (void) {
        (double[3]){10,20,15},
        (double[3]){30,30,40}, gc_edges, 3),
     (double[2]){32, 38},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[]){get_intersection(
                     GREAT_CIRCLE_EDGE,
@@ -381,7 +381,7 @@ int main (void) {
        (double[3]){-20,20,0},
        (double[3]){80,80,85}, gc_edges, 3),
     (double[2]){80.001, 89},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[]){0,
                   get_intersection(
@@ -407,7 +407,7 @@ int main (void) {
        (double[]){10,20,15},
        (double[]){82,82,88}, gc_edges, 3),
     (double[2]){90, 80},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[]){10,20,15},
        (double[]){82,82,88}, gc_edges, 3)}, 1);
@@ -425,7 +425,7 @@ int main (void) {
        (double[]){10,20,15},
        (double[]){-82,-82,-88}, gc_edges, 3),
     (double[2]){-90, -80},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[]){10,20,15},
        (double[]){-82,-82,-88}, gc_edges, 3)}, 1);
@@ -457,7 +457,7 @@ int main (void) {
        (double[]){0,120,240},
        (double[]){80,80,80}, gc_edges, 3),
     (double[2]){90, 70},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[]){0,120,240},
        (double[]){80,80,80}, gc_edges, 3)}, 1);
@@ -479,7 +479,7 @@ int main (void) {
        (double[]){0,120,240},
        (double[]){85,70,70}, gc_edges, 3),
     (double[2]){90, 80},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[]){0,temp_lon[0],temp_lon[1]},
        (double[]){85,80,80},
@@ -501,7 +501,7 @@ int main (void) {
        (double[]){0,120,240},
        (double[]){85,70,70}, gc_edges, 3),
     (double[2]){90, 72},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[]){0,temp_lon[0],temp_lon[1],temp_lon[2],temp_lon[3]},
        (double[]){85,72,72,72,72},
@@ -519,7 +519,7 @@ int main (void) {
        (double[]){0,120,240},
        (double[]){85,70,70}, gc_edges, 3),
     (double[2]){80, 65},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[]){temp_lon[0],120,240,temp_lon[1]},
        (double[]){80,70,70,80},
@@ -541,7 +541,7 @@ int main (void) {
        (double[]){0,120,240},
        (double[]){85,70,70}, gc_edges, 3),
     (double[2]){80, 84},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[]){temp_lon[0],temp_lon[1],temp_lon[2],temp_lon[3]},
        (double[]){84,80,80,84},
@@ -568,7 +568,7 @@ int main (void) {
        (double[]){0,120,240},
        (double[]){85,70,70}, gc_edges, 3),
     (double[2]){80, 72},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[]){temp_lon[0],temp_lon[1],temp_lon[2],
                   temp_lon[3],temp_lon[4],temp_lon[5]},
@@ -587,7 +587,7 @@ int main (void) {
        (double[]){0,120,240},
        (double[]){90,80,80}, gc_edges, 3),
     (double[2]){90, 85},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[]){0,temp_lon[0],temp_lon[1]},
        (double[]){90,85,85},
@@ -608,7 +608,7 @@ int main (void) {
        (double[]){0,10,10},
        (double[]){0,5,-5}, gc_edges, 3),
     (double[2]){2.5, -2.5},
-    (struct grid_cell[]){
+    (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[]){0,temp_lon[0],temp_lon[1],temp_lon[2],temp_lon[3]},
        (double[]){0,2.5,2.5,-2.5,-2.5},
@@ -626,7 +626,7 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static int compare_cells(struct grid_cell a, struct grid_cell b) {
+static int compare_cells(struct yac_grid_cell a, struct yac_grid_cell b) {
 
   // Trigonometric functions can be very inaccurate depending on the compiler
   // and the optimsation level. Therefore, we use angle_tol instead of
@@ -668,9 +668,9 @@ static int compare_cells(struct grid_cell a, struct grid_cell b) {
   return 1;
 }
 
-static void test_lat_clipping(struct grid_cell cell,
+static void test_lat_clipping(struct yac_grid_cell cell,
                               double deg_lat_bounds[2],
-                              struct grid_cell * ref_cells,
+                              struct yac_grid_cell * ref_cells,
                               unsigned num_ref_cells) {
 
   double const area_tol = 1e-8 * yac_huiliers_area(cell);
@@ -680,9 +680,9 @@ static void test_lat_clipping(struct grid_cell cell,
 
   double mem_dummy_[128][3];
   enum yac_edge_type edge_dummy[128];
-  struct grid_cell overlap_cell,
+  struct yac_grid_cell overlap_cell,
                    test_cell =
-        (struct grid_cell){.coordinates_xyz = mem_dummy_,
+        (struct yac_grid_cell){.coordinates_xyz = mem_dummy_,
                            .edge_type = edge_dummy,
                            .num_corners = cell.num_corners};
 

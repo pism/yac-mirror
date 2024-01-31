@@ -166,14 +166,14 @@ int main (void) {
 
   // two cell are very close to each other
   {
-    struct grid_cell TargetCell =
+    struct yac_grid_cell TargetCell =
       generate_cell_rad((double[]){0.098707396293595859,
                                    0.117826295355522680,
                                    0.098174496441371703},
                         (double[]){0.333033372840672190,
                                    0.345484775276814930,
                                    0.353335609258583650}, gc_edges, 3);
-    struct grid_cell SourceCell =
+    struct yac_grid_cell SourceCell =
       generate_cell_rad((double[]){0.073631077818510776,
                                    0.098174770424681035,
                                    0.098174770424681035,
@@ -630,11 +630,11 @@ int main (void) {
 
   { // test the barycenter returned by yac_compute_overlap_info for a
     // target cell with more than 4 edges
-    struct grid_cell TargetCell =
+    struct yac_grid_cell TargetCell =
       generate_cell_deg((double[]){-0.5,  0.5, 0.75, 0.5, -0.5, -0.75},
                         (double[]){-0.5, -0.5, 0.0 , 0.5,  0.5,  0.0},
                         gc_edges, 6);
-    struct grid_cell SourceCells[] = {
+    struct yac_grid_cell SourceCells[] = {
       generate_cell_deg((double[]){0.3, -0.3,  0.0},
                         (double[]){0.3,  0.3, -0.3}, gc_edges, 3),
       generate_cell_deg((double[]){-0.4,  0.4, 0.4, -0.4},
@@ -685,7 +685,7 @@ int main (void) {
   { // test the area and barycenter returned by
     // yac_compute_overlap_info for a triangle target cell
     
-    struct grid_cell TargetCells[] =
+    struct yac_grid_cell TargetCells[] =
        // normal triangle
       {generate_cell_deg((double[]){-0.5, 0.5, -0.5},
                          (double[]){-0.5, 0.5,  0.5}, gc_edges, 3),
@@ -694,7 +694,7 @@ int main (void) {
                          (double[]){-0.5, 0.5,  0.5,  0.5}, gc_edges, 4)};
     enum {nTargetCells = sizeof(TargetCells)/sizeof(TargetCells[0])};
 
-    struct grid_cell SourceCells[] = {
+    struct yac_grid_cell SourceCells[] = {
       generate_cell_deg((double[]){-0.6, 0.7, -0.6},
                         (double[]){-0.7, 0.6,  0.6}, gc_edges, 3),
       generate_cell_deg((double[]){-0.4, 0.3, -0.4},
@@ -726,7 +726,7 @@ int main (void) {
         XYZtoLL(intersection, &intersection_lon, &intersection_lat);
         intersection_lon /= YAC_RAD;
         intersection_lat /= YAC_RAD;
-        struct grid_cell overlap_cell =
+        struct yac_grid_cell overlap_cell =
           generate_cell_deg((double[]){0.0, 0.5, intersection_lon},
                             (double[]){0.0, 0.5, intersection_lat},
                             gc_edges, 3);
@@ -782,7 +782,7 @@ static void check_partial_areas(
   enum yac_edge_type * tgt_edges, int tgt_count,
   double ** src_lons, double ** src_lats,
   enum yac_edge_type ** src_edges, int * src_counts, size_t nSourceCells,
-  struct grid_cell (*generate_cell)(
+  struct yac_grid_cell (*generate_cell)(
     double*, double*, enum yac_edge_type*,size_t)) {
 
   /* For the test at the Equator we cannot get better than 1.0e-11, while
@@ -793,10 +793,10 @@ static void check_partial_areas(
   */
   double const epsilon = 1.0e-10; // relative precision
 
-  struct grid_cell TargetCell =
+  struct yac_grid_cell TargetCell =
     generate_cell(tgt_lon, tgt_lat, tgt_edges, tgt_count);
 
-  struct grid_cell * SourceCells =
+  struct yac_grid_cell * SourceCells =
     xmalloc(nSourceCells * sizeof(*SourceCells));
   for (size_t i = 0; i < nSourceCells; ++i)
     SourceCells[i] =

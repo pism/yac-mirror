@@ -415,7 +415,7 @@ yac_const_coordinate_pointer yac_dist_grid_get_field_coords(
  */
 void yac_const_basic_grid_data_get_grid_cell(
   struct yac_const_basic_grid_data * grid_data, size_t cell_idx,
-  struct grid_cell * cell);
+  struct yac_grid_cell * cell);
 
 /**
  * Determines the ranks of the distributed owners for the selected points

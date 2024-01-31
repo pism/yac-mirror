@@ -22,7 +22,7 @@ static inline int edge_direction(double * a, double * b) {
 }
 
 static int point_in_cell_generic(
-  double point_coords[3], struct grid_cell cell) {
+  double point_coords[3], struct yac_grid_cell cell) {
 
    double second_point[3];
 
@@ -110,7 +110,7 @@ static int point_in_cell_generic(
 }
 
 static int point_in_cell_unstruct_triangle(
-  double point_coords[3], struct grid_cell cell) {
+  double point_coords[3], struct yac_grid_cell cell) {
 
   double * a = cell.coordinates_xyz[0];
   double * b = cell.coordinates_xyz[1];
@@ -214,7 +214,7 @@ static int point_in_cell_unstruct_triangle(
 }
 
 // static int any_point_in_cell_unstruct_triangle(
-  // double * point_coords, size_t num_points, struct grid_cell cell) {
+  // double * point_coords, size_t num_points, struct yac_grid_cell cell) {
 
   // double * a = cell.coordinates_xyz[0];
   // double * b = cell.coordinates_xyz[1];
@@ -335,7 +335,7 @@ static inline double dotproduct(double a[], double b[]) {
 }
 
 static int point_in_cell_unstruct_quad(
-  double point_coords[3], struct grid_cell cell) {
+  double point_coords[3], struct yac_grid_cell cell) {
 
   double * a = cell.coordinates_xyz[0];
   double * b = cell.coordinates_xyz[1];
@@ -395,7 +395,7 @@ static int point_in_cell_unstruct_quad(
 }
 
 // static int any_point_in_cell_unstruct_quad(
-  // double * point_coords, size_t num_points, struct grid_cell cell) {
+  // double * point_coords, size_t num_points, struct yac_grid_cell cell) {
 
   // double * a = cell.coordinates_xyz[0];
   // double * b = cell.coordinates_xyz[1];
@@ -462,7 +462,7 @@ static int point_in_cell_unstruct_quad(
 // }
 
 // checks whether a point is within a cell
-int yac_point_in_cell (double point_coords[3], struct grid_cell cell) {
+int yac_point_in_cell (double point_coords[3], struct yac_grid_cell cell) {
 
    struct bounding_circle bnd_circle;
    yac_get_cell_bounding_circle(cell, &bnd_circle);
@@ -471,7 +471,7 @@ int yac_point_in_cell (double point_coords[3], struct grid_cell cell) {
 }
 
 // checks whether a point is within a cell
-int yac_point_in_cell2 (double point_coords[3], struct grid_cell cell,
+int yac_point_in_cell2 (double point_coords[3], struct yac_grid_cell cell,
                         struct bounding_circle bnd_circle) {
 
    // check whether the point is within the bounding circle of the cell;

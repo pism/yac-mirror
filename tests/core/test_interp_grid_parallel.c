@@ -236,7 +236,7 @@ int main(int argc, char** argv) {
           yac_interp_grid_do_points_search(
             interp_grid, search_coords, 15, src_cells);
 
-          struct grid_cell cell;
+          struct yac_grid_cell cell;
           yac_init_grid_cell(&cell);
 
           struct yac_const_basic_grid_data * src_grid_data =

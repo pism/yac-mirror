@@ -105,7 +105,7 @@ struct yac_circle {
  * @param[in] cell
  * @return 0 if the point is not in the cell
  */
-int yac_point_in_cell (double point_coords[3], struct grid_cell cell);
+int yac_point_in_cell (double point_coords[3], struct yac_grid_cell cell);
 
 /**
  * checks whether a given point is within a given cell \n
@@ -114,7 +114,7 @@ int yac_point_in_cell (double point_coords[3], struct grid_cell cell);
  * @param[in] bnd_circle
  * @return 0 if the point is not in the cell
  */
-int yac_point_in_cell2 (double point_coords[3], struct grid_cell cell,
+int yac_point_in_cell2 (double point_coords[3], struct yac_grid_cell cell,
                         struct bounding_circle bnd_circle);
 
 /**
@@ -185,7 +185,7 @@ int yac_intersect_vec (
  * @param[in] cell grid cell (coordinates have to be in radian)
  * @param[out] bnd_circle bounding circle of the grid cell
  */
-void yac_get_cell_bounding_circle(struct grid_cell cell,
+void yac_get_cell_bounding_circle(struct yac_grid_cell cell,
                                   struct bounding_circle * bnd_circle);
 
 /**
@@ -752,7 +752,7 @@ static inline void rotate_vector(
  *         3 corners and assumes them to be great circle edges
  */
 void yac_triangulate_cell(
-  struct grid_cell cell, size_t start_corner, struct grid_cell * triangles);
+  struct yac_grid_cell cell, size_t start_corner, struct yac_grid_cell * triangles);
 
 /**
  * splits given indices of a cell into triangles

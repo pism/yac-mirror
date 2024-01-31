@@ -1033,7 +1033,7 @@ static void determine_dist_cell_ranks(
     if (grid->num_vertices_per_cell[i] > max_num_vertices_per_cell)
       max_num_vertices_per_cell = grid->num_vertices_per_cell[i];
 
-  struct grid_cell cell;
+  struct yac_grid_cell cell;
   cell.coordinates_xyz =
     xmalloc(
       (size_t)max_num_vertices_per_cell * sizeof(*(cell.coordinates_xyz)));
@@ -2535,7 +2535,7 @@ static struct yac_dist_grid generate_dist_grid(
   struct bounding_circle * cell_bnd_circles =
     xmalloc(num_cells * sizeof(*cell_bnd_circles));
   {
-    struct grid_cell cell;
+    struct yac_grid_cell cell;
     cell.coordinates_xyz = xmalloc((size_t)max_num_vertices_per_cell *
                                    sizeof(*(cell.coordinates_xyz)));
     cell.edge_type = xmalloc((size_t)max_num_vertices_per_cell *
@@ -2970,7 +2970,7 @@ void yac_dist_grid_pair_delete(struct yac_dist_grid_pair * grid_pair) {
 }
 
 static int coord_in_cell(double coord[3], struct yac_dist_grid * dist_grid,
-                         size_t cell_idx, struct grid_cell * buffer_cell) {
+                         size_t cell_idx, struct yac_grid_cell * buffer_cell) {
 
   yac_const_basic_grid_data_get_grid_cell(
     (struct yac_const_basic_grid_data *)dist_grid, cell_idx, buffer_cell);
@@ -2981,7 +2981,7 @@ static int coord_in_cell(double coord[3], struct yac_dist_grid * dist_grid,
 }
 
 static int coord_in_cell_gc(double coord[3], struct yac_dist_grid * dist_grid,
-                         size_t cell_idx, struct grid_cell * buffer_cell) {
+                         size_t cell_idx, struct yac_grid_cell * buffer_cell) {
 
   yac_const_basic_grid_data_get_grid_cell(
     (struct yac_const_basic_grid_data *)dist_grid, cell_idx, buffer_cell);
@@ -2995,11 +2995,11 @@ static int coord_in_cell_gc(double coord[3], struct yac_dist_grid * dist_grid,
 
 void yac_const_basic_grid_data_get_grid_cell(
   struct yac_const_basic_grid_data * grid_data, size_t cell_idx,
-  struct grid_cell * buffer_cell) {
+  struct yac_grid_cell * buffer_cell) {
 
   size_t num_vertices = (size_t)(grid_data->num_vertices_per_cell[cell_idx]);
 
-  struct grid_cell cell = *buffer_cell;
+  struct yac_grid_cell cell = *buffer_cell;
 
   if (cell.array_size < num_vertices) {
     cell.coordinates_xyz =
@@ -3044,7 +3044,7 @@ static void dist_grid_pair_do_point_search_local(
   yac_coordinate_pointer search_coords, size_t count, size_t * cells,
   int (*coord_in_cell)(
     double coord[3], struct yac_dist_grid * dist_grid, size_t cell_idx,
-    struct grid_cell * buffer_cell)) {
+    struct yac_grid_cell * buffer_cell)) {
 
   struct bnd_sphere_part_search * cell_sphere_part =
     dist_grid_pair_get_cell_sphere_part(grid_pair, grid_name);
@@ -3060,7 +3060,7 @@ static void dist_grid_pair_do_point_search_local(
     cell_sphere_part, search_coords, count, &temp_cells,
     num_cells_per_coord);
 
-  struct grid_cell buffer_cell;
+  struct yac_grid_cell buffer_cell;
   yac_init_grid_cell(&buffer_cell);
 
   // if we have multiple source cells for a single search coordinate, get the
@@ -4420,7 +4420,7 @@ void yac_dist_grid_pair_do_point_search_(
   yac_coordinate_pointer search_coords, size_t count, size_t * cells,
   int (*coord_in_cell)(
     double coord[3], struct yac_dist_grid * dist_grid, size_t cell_idx,
-    struct grid_cell * buffer_cell)) {
+    struct yac_grid_cell * buffer_cell)) {
 
   MPI_Comm comm = grid_pair->comm;
   int comm_rank, comm_size;
@@ -5346,7 +5346,7 @@ void yac_dist_grid_pair_do_cell_search(
 
   size_t total_num_result_cells = 0;
 
-  // struct grid_cell search_cell, result_cell;
+  // struct yac_grid_cell search_cell, result_cell;
   // yac_init_grid_cell(&search_cell);
   // yac_init_grid_cell(&result_cell);
 

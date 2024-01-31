@@ -208,7 +208,7 @@ static void get_edge_points(
 }
 
 void yac_write_grid_cells_to_file(
-  struct grid_cell * cells, size_t num_cells, char * name,
+  struct yac_grid_cell * cells, size_t num_cells, char * name,
   size_t num_points_per_edge) {
 
   if (num_cells == 0) return;
@@ -228,7 +228,7 @@ void yac_write_grid_cells_to_file(
 
   for (size_t i = 0; i < num_cells; ++i) {
 
-    struct grid_cell * curr_cell = cells + i;
+    struct yac_grid_cell * curr_cell = cells + i;
     size_t num_edges = curr_cell->num_corners;
 
     size_t prev_num_points = num_points;

@@ -157,7 +157,7 @@ static inline struct sin_cos_angle compute_edge_inc_angle(
   return sum_angles_no_check(t1, t2);
 }
 
-void yac_get_cell_bounding_circle(struct grid_cell cell,
+void yac_get_cell_bounding_circle(struct yac_grid_cell cell,
                                   struct bounding_circle * bnd_circle) {
 
    double middle_point[3];

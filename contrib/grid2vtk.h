@@ -44,7 +44,7 @@ void yac_write_basic_grid_to_file(
  * @remark the edge type will be taken into account
  */
 void yac_write_grid_cells_to_file(
-  struct grid_cell * cells, size_t num_cells, char * name,
+  struct yac_grid_cell * cells, size_t num_cells, char * name,
   size_t num_points_per_edge);
 
 #endif // GRID2VTK_H

@@ -15,11 +15,11 @@
 #include "area.h"
 #include "test_common.h"
 
-static void test_clipping(struct grid_cell cells[2],
-                          struct grid_cell * ref_cells,
+static void test_clipping(struct yac_grid_cell cells[2],
+                          struct yac_grid_cell * ref_cells,
                           unsigned num_ref_cells);
 
-static int compare_cells(struct grid_cell a, struct grid_cell b);
+static int compare_cells(struct yac_grid_cell a, struct yac_grid_cell b);
 
 static void check_weight_correction(
   double * weights, size_t count, double * ref_weights);
@@ -32,7 +32,7 @@ int main (void) {
   enum yac_edge_type latlon_edges[] = {
     LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE};
 
-  struct grid_cell overlap_cell[2];
+  struct yac_grid_cell overlap_cell[2];
 
   yac_init_grid_cell(overlap_cell);
   yac_init_grid_cell(overlap_cell+1);
@@ -82,13 +82,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0, 0.5, 0.0, -0.5},
                           (double[]){-0.5, 0.0, 0.7, 0.0}, gc_edges, 4),
         generate_cell_deg((double[]){0.0, 0.6, 0.0, -0.6},
                           (double[]){0.6, 0.0, -0.6, 0.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0, intersection_lon, 0.5, 0.0, -0.5, -intersection_lon},
                           (double[]){0.6, intersection_lat, 0.0, -0.5, 0.0, intersection_lat}, gc_edges, 6)},
       // number of reference cells
@@ -136,13 +136,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 0.0,-0.5,0.0,0.5},
                           (double[]){-0.5,0.0,0.7,0.0}, gc_edges, 4),
         generate_cell_deg((double[]){0.6,0.0,-0.6},
                           (double[]){0.0,0.6,0.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,intersection_lon,0.5,-0.5,-intersection_lon},
                           (double[]){0.6,intersection_lat,0.0,0.0,intersection_lat}, gc_edges, 5)},
       // number of reference cells
@@ -196,13 +196,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,-0.5,0.0,0.5},
                           (double[]){-0.5,0.0,0.7,0.0}, gc_edges, 4),
         generate_cell_deg((double[]){1.0,0.6,0.0},
                           (double[]){0.1,0.6,0.1}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,intersection_lon[0],intersection_lon[1]},
                           (double[]){0.1,intersection_lat[0],intersection_lat[1]}, gc_edges, 3)},
       // number of reference cells
@@ -256,13 +256,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,-0.5,0.0,0.5},
                           (double[]){-0.5,0.0,0.7,0.0}, gc_edges, 4),
         generate_cell_deg((double[]){0.5,0.0,-0.5},
                           (double[]){0.1,0.6,0.1}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,intersection_lon[0],intersection_lon[1],-intersection_lon[1],-intersection_lon[0]},
                           (double[]){0.6,intersection_lat[0],intersection_lat[1],intersection_lat[1],intersection_lat[0]}, gc_edges, 5)},
       // number of reference cells
@@ -317,7 +317,7 @@ int main (void) {
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    struct grid_cell ref_cells[] = {
+    struct yac_grid_cell ref_cells[] = {
       generate_cell_deg((double[]){0.0,intersection_lon,0.5,-0.5,-intersection_lon},
                         (double[]){0.5,intersection_lat,0.0,0.0,intersection_lat},
                         gc_edges, 5),
@@ -332,12 +332,12 @@ int main (void) {
             for (int src_start_b = 0; src_start_b < 3; ++src_start_b) {
               for (int tgt_start = 0; tgt_start < 4; ++tgt_start) {
 
-                struct grid_cell SourceCells[] = {
+                struct yac_grid_cell SourceCells[] = {
                   generate_cell_deg((double[]){0.6,0.0,-0.6},
                                   (double[]){0.0,0.5,0.0}, gc_edges, 3),
                   generate_cell_deg((double[]){0.6,-0.6,0.0},
                                   (double[]){0.0,0.0,-0.5}, gc_edges, 3)};
-                struct grid_cell TargetCell =
+                struct yac_grid_cell TargetCell =
                   generate_cell_deg((double[]){0.5,0.0,-0.5,0.0},
                                   (double[]){0.0,0.7,0.0,-0.7}, gc_edges, 4);
 
@@ -398,7 +398,7 @@ int main (void) {
 
   // generate reference intersection cells
   {
-    struct grid_cell ref_cells[] = {
+    struct yac_grid_cell ref_cells[] = {
       generate_cell_deg((double[]){0.0,0.6,-0.6},
                         (double[]){0.5,0.0,0.0}, gc_edges, 3),
       generate_cell_deg((double[]){0.0,0.6,-0.6},
@@ -411,12 +411,12 @@ int main (void) {
             for (int src_start_b = 0; src_start_b < 3; ++src_start_b) {
               for (int tgt_start = 0; tgt_start < 4; ++tgt_start) {
 
-                struct grid_cell SourceCells[] = {
+                struct yac_grid_cell SourceCells[] = {
                   generate_cell_deg((double[]){0.6,0.0,-0.6},
                                   (double[]){0.0,0.5,0.0}, gc_edges, 3),
                   generate_cell_deg((double[]){0.6,-0.6,0.0},
                                   (double[]){0.0,0.0,-0.5}, gc_edges, 3)};
-                struct grid_cell TargetCell =
+                struct yac_grid_cell TargetCell =
                   generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
                                   (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4);
 
@@ -477,13 +477,13 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
                           (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4),
         generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
                           (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
                           (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4)},
       // number of reference cells
@@ -528,13 +528,13 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,-0.5,0.0,0.5},
                           (double[]){0.4,0.0,-0.4,0.0}, gc_edges, 4),
         generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
                           (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,-0.5,0.0,0.5},
                           (double[]){0.4,0.0,-0.4,0.0}, gc_edges, 4)},
       // number of reference cells
@@ -579,13 +579,13 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,-0.7,0.0,0.7},
                           (double[]){0.6,0.0,-0.6,0.0}, gc_edges, 4),
         generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
                           (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
                           (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4)},
       // number of reference cells
@@ -629,13 +629,13 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,0.6,1.0,0.5},
                           (double[]){0.5,0.0,0.0,0.5}, gc_edges, 4),
         generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
                           (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
@@ -688,13 +688,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){90.0,112.5,112.5,90.0},
                           (double[]){-22.5,-22.5,0.0,0.0}, gc_edges, 4),
         generate_cell_deg((double[]){108.0000,88.4979,108.0000},
                           (double[]){-7.2167,-19.2921,-26.5650}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){108.0000,
                                    intersection_lon[0],
                                    intersection_lon[1],
@@ -756,13 +756,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-0.5,0.5,0.5,-0.5},
                           (double[]){-0.5,-0.5,0.5,0.5}, gc_edges, 4),
         generate_cell_deg((double[]){0.0,-0.75,0.0},
                           (double[]){0.0,0.0,-0.75}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,
                                      intersection_lon[0],
                                      intersection_lon[1],
@@ -827,13 +827,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-0.5,0.5,0.5,-0.5},
                           (double[]){-0.5,-0.5,0.5,0.5}, gc_edges, 4),
         generate_cell_deg((double[]){0.0,0.7,0.0,-0.7},
                           (double[]){-0.7,0.0,0.7,0.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg(intersection_lon, intersection_lat, gc_edges, 8)},
       // number of reference cells
       1);
@@ -865,13 +865,13 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,1.0,1.0,0.0},
                           (double[]){0.0,0.0,1.0,1.0}, gc_edges, 4),
         generate_cell_deg((double[]){2.0,3.0,3.0,2.0},
                           (double[]){0.0,0.0,1.0,1.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){generate_cell_deg(NULL, NULL, NULL, 0)},
+      (struct yac_grid_cell[]){generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -902,13 +902,13 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,1.0,1.0,0.0},
                           (double[]){0.0,0.0,1.0,1.0}, gc_edges, 4),
         generate_cell_deg((double[]){1.0,2.0,2.0,1.0},
                           (double[]){2.0,2.0,3.0,3.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){generate_cell_deg(NULL, NULL, NULL, 0)},
+      (struct yac_grid_cell[]){generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -953,13 +953,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){1.5,-1.5,0.0},
                           (double[]){0.5,0.5,-0.5}, gc_edges, 3),
         generate_cell_deg((double[]){-1.0,1.0,1.0,-1.0},
                           (double[]){-1.0,-1.0,1.0,1.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,
                                    intersection_lon[0],
                                    intersection_lon[1],
@@ -999,13 +999,13 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,2.0,1.0},
                           (double[]){0.0,0.0,1.0}, gc_edges, 3),
         generate_cell_deg((double[]){0.0,1.0, 0.5},
                           (double[]){0.0,0.0,-0.5}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
@@ -1018,13 +1018,13 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){160.0,180.0,180.0},
                           (double[]){ 65.0, 65.0, 90.0}, gc_edges, 3),
         generate_cell_deg((double[]){180.0,200.0,  0.0},
                           (double[]){ 70.0, 70.0, 90.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
@@ -1055,13 +1055,13 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 0.0, 1.0,1.0,0.0},
                           (double[]){-1.0,-1.0,0.0,0.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-0.5, 0.5,0.5,-0.5},
                           (double[]){-0.5,-0.5,0.5, 0.5}, latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,0.5, 0.5, 0.0},
                           (double[]){0.0,0.0,-0.5,-0.5}, latlon_edges, 4)},
       // number of reference cells
@@ -1093,13 +1093,13 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 0.0,-1.0,-1.0,0.0},
                           (double[]){-1.0,-1.0, 0.0,0.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-0.5, 0.5,0.5,-0.5},
                           (double[]){-0.5,-0.5,0.5, 0.5}, latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,-0.5,-0.5, 0.0},
                           (double[]){0.0, 0.0,-0.5,-0.5}, latlon_edges, 4)},
       // number of reference cells
@@ -1141,13 +1141,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0, 60.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-20.0, 0.0,20.0},
                           (double[]){ 39.0,22.0,39.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){intersection_lon,-intersection_lon},
                           (double[]){intersection_lat,intersection_lat},
                           (enum yac_edge_type[]){
@@ -1195,13 +1195,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0, 60.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-20.0, 0.0,20.0},
                           (double[]){ 40.0,22.0,39.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,intersection_lon},
                           (double[]){ 40.0,intersection_lat},
                           (enum yac_edge_type[]){
@@ -1254,13 +1254,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0, 60.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-19.0, 0.0,19.0},
                           (double[]){ 59.0,80.0,59.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){19.0,intersection_lon[0],
                                    fabs(intersection_lon[1]),
                                    -fabs(intersection_lon[1]),
@@ -1319,13 +1319,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0, 60.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-20.0,21.0,21.0},
                           (double[]){ 60.0,80.0,59.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){20.0,intersection_lon[0],intersection_lon[1]},
                           (double[]){60.0,intersection_lat[0],intersection_lat[1]},
                           (enum yac_edge_type[]){
@@ -1383,13 +1383,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0, 60.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-20.0,21.0,21.0},
                           (double[]){ 60.0,40.0,59.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){intersection_lon[0],intersection_lon[1],intersection_lon[2],-20.0},
                           (double[]){intersection_lat[0],intersection_lat[1],intersection_lat[2], 60.0},
                           (enum yac_edge_type[]){
@@ -1433,14 +1433,14 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){intersection_lon,intersection_lon+40.0,
                                      intersection_lon+40.0,intersection_lon},
                           (double[]){40.0,40.0,60.0,60.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-20.0,20.0, 0.0},
                           (double[]){ 39.0,39.0,20.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){intersection_lon,-intersection_lon},
                           (double[]){40.0,40.0},
                           (enum yac_edge_type[]){
@@ -1500,7 +1500,7 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){intersection_lon[0],
                                      intersection_lon[0]+40.0,
                                      intersection_lon[0]+40.0,
@@ -1509,7 +1509,7 @@ int main (void) {
         generate_cell_deg((double[]){-20.0,20.0,-20.0},
                           (double[]){ 39.0,39.0, 50.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){intersection_lon[0],-intersection_lon[0],
                                    intersection_lon[1],intersection_lon[2]},
                           (double[]){40.0,40.0,40.0,intersection_lat[2]},
@@ -1546,13 +1546,13 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0, 60.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-20.0, 0.0,20.0},
                           (double[]){ 40.0,20.0,40.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0},
                           (double[]){ 40.0,40.0},
                           (enum yac_edge_type[]){
@@ -1591,13 +1591,13 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-20.0, 0.0,20.0},
                           (double[]){ 40.0,50.0,40.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,0.0},
                           (double[]){40.0,40.0,50.0},
                           (enum yac_edge_type[]){
@@ -1632,13 +1632,13 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-20.0, 0.0,20.0},
                           (double[]){ 60.0,50.0,60.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,0.0},
                           (double[]){60.0,60.0,50.0},
                           (enum yac_edge_type[]){
@@ -1673,13 +1673,13 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-20.0, 0.0,20.0},
                           (double[]){ 60.0,70.0,60.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0},
                           (double[]){60.0,60.0},
                           (enum yac_edge_type[]){
@@ -1718,13 +1718,13 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){-40.0,-40.0,-60.0,-60.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-20.0, 0.0,20.0},
                           (double[]){-40.0,-50.0,-40.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,0.0},
                           (double[]){-40.0,-40.0,-50.0}, gc_edges, 3)},
       // number of reference cells
@@ -1766,13 +1766,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){60.0,60.0,40.0,40.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-15.0, 0.0,15.0},
                           (double[]){59.0,45.0,60.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){intersection_lon,15.0,0.0,-15.0},
                           (double[]){intersection_lat,60.0,45.0,59.0},
                           (enum yac_edge_type[]){
@@ -1819,13 +1819,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){60.0,60.0,59.0,59.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-20.0, 0.0,20.0},
                           (double[]){58.5,40.0,58.5}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ intersection_lon[0],
                                       intersection_lon[1],
                                      -intersection_lon[1],
@@ -1878,13 +1878,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-20.0, 0.0,20.0},
                           (double[]){59.0,80.0,59.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){20.0,intersection_lon[0],
                                      fabs(intersection_lon[1]),
                                      -fabs(intersection_lon[1]),
@@ -1940,13 +1940,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-20.0, 0.0,20.0},
                           (double[]){59.0,50.0,59.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){intersection_lon,-intersection_lon,
                                      20.0,0.0,-20.0},
                           (double[]){60.0,60.0,59.0,50.0,59.0},
@@ -1992,13 +1992,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 20.0,20.0,-20.0,-20.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-19.0,-19.0,19.0,19.0},
                           (double[]){ 19.0,-19.0,-19.0,19.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-19.0,intersection_lon,
                                      -intersection_lon,19.0,19.0,
                                      -intersection_lon,intersection_lon,-19.0},
@@ -2047,13 +2047,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-40.0, 0.0,-20.0},
                           (double[]){ 45.0,45.0,55.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,-20.0,0.0},
                           (double[]){intersection_lat,55.0,45.0},
                           (enum yac_edge_type[]){
@@ -2089,13 +2089,13 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-10.0,10.0,10.0},
                           (double[]){ 40.0,30.0,50.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-10.0,10.0,10.0},
                           (double[]){40.0,50.0,40.0},
                           (enum yac_edge_type[]){
@@ -2145,13 +2145,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-20.0,21.0,21.0},
                           (double[]){61.0,80.0,59.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){20.0,intersection_lon[0],
                                      intersection_lon[1]},
                           (double[]){60.0,intersection_lat[0],
@@ -2203,14 +2203,14 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-20.0,20.0, 0.0},
                           (double[]){30.0,30.0,intersection_lat[0]},
                           gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,intersection_lon[1],
                                      -intersection_lon[1]},
                           (double[]){intersection_lat[0],40.0,40.0},
@@ -2266,13 +2266,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-21.0, 0.0,21.0},
                           (double[]){59.0,70.0,59.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){20.0,20.0,intersection_lon[2],
                                      intersection_lon[3],-intersection_lon[3],
                                      -intersection_lon[2],-20.0,-20.0},
@@ -2357,14 +2357,14 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-intersection_lon[0],intersection_lon[0],
                                      intersection_lon[0],-intersection_lon[0]},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-21.0, 0.0,21.0},
                           (double[]){59.0,70.0,59.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){intersection_lon[2],intersection_lon[0],
                                      intersection_lon[1],-intersection_lon[1],
                                      -intersection_lon[0],-intersection_lon[2]},
@@ -2439,13 +2439,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-21.0, 0.0,21.0},
                           (double[]){59.0,50.0,59.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){intersection_lon[0],20.0,20.0,0.0,-20.0,
                                      -20.0,-intersection_lon[0]},
                           (double[]){60.0,intersection_lat[1],
@@ -2484,7 +2484,7 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
@@ -2496,7 +2496,7 @@ int main (void) {
                             LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE,
                             LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE}, 5)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
@@ -2531,7 +2531,7 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
@@ -2543,7 +2543,7 @@ int main (void) {
                             LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE,
                             LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE}, 5)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
@@ -2578,7 +2578,7 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
@@ -2590,7 +2590,7 @@ int main (void) {
                             LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE,
                             LAT_CIRCLE_EDGE, LAT_CIRCLE_EDGE}, 5)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
@@ -2623,7 +2623,7 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
@@ -2635,7 +2635,7 @@ int main (void) {
                             GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
                             GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE}, 6)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){  0.0,60.0,120.0,180.0,240.0,300.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
@@ -2686,7 +2686,7 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.5,85.5,85.5,85.5,85.5},
                           (enum yac_edge_type[]){
@@ -2699,7 +2699,7 @@ int main (void) {
                             GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
                           GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE}, 6)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){intersection_lon[0]+60.0*0.0,
                                      intersection_lon[1]+60.0*0.0,
                                      intersection_lon[0]+60.0*1.0,
@@ -2753,13 +2753,13 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){355.0,360.0,360.0,355.0},
                           (double[]){  0.0, 0.0, 5.0, 5.0}, gc_edges, 4),
         generate_cell_deg((double[]){240.0,250.0,250.0,240.0},
                           (double[]){-10.0,-10.0, 0.0, 0.0}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
@@ -2792,13 +2792,13 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 2.0,2.0,4.0},
                           (double[]){-1.0,1.0,1.0}, gc_edges, 3),
         generate_cell_deg((double[]){0.0,2.0,2.0,0.0},
                           (double[]){0.0,0.0,2.0,2.0}, latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
@@ -2820,13 +2820,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){  0.0,180.0, 5.0},
                           (double[]){85.0,90.0,85.0}, gc_edges, 3),
         generate_cell_deg((double[]){ 1.0,-5.0,-5.0,1.0},
                           (double[]){80.0,80.0,90.0,90.0}, latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){1.0,0.0,0.0},
                           (double[]){intersection_lat,85.0,90.0},
                           (enum yac_edge_type[]){
@@ -2875,7 +2875,7 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 0.46633015951723494341,
                                       0.49087385212340517437,
                                       0.49087385212340517437,
@@ -2891,7 +2891,7 @@ int main (void) {
                                      -0.88440597750634275531,
                                      -0.88122392525212978054}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.49087385212340517437,
                                      intersection_lon[0],
                                      0.46633015951723494341,
@@ -2937,13 +2937,13 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){180.2,180.3,180.3,180.2},
                           (double[]){-89.6,-89.6,-89.5,-89.5}, gc_edges, 4),
         generate_cell_deg((double[]){180.00,180.25,180.25,180.00},
                           (double[]){-89.75,-89.75,-89.50,-89.50}, gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){180.2,180.25,180.25,
                                      intersection_lon[2],180.20},
                           (double[]){-89.6,intersection_lat[0],
@@ -2987,7 +2987,7 @@ int main (void) {
     test_clipping(
       // input cells
 
-      (struct grid_cell[2]){
+      (struct yac_grid_cell[2]){
         generate_cell_deg((double[]){ 1.20264093770234/YAC_RAD,
                                       1.22718463030851/YAC_RAD,
                                       1.22718463030851/YAC_RAD,
@@ -3004,7 +3004,7 @@ int main (void) {
                                      -0.82925269516665/YAC_RAD,
                                      -0.76075226373763/YAC_RAD}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){1.20552692320133/YAC_RAD,
                                      intersection_lon[0], intersection_lon[1]},
                           (double[]){-0.76075226373764/YAC_RAD,
@@ -3035,13 +3035,13 @@ int main (void) {
     test_clipping(
       // input cells
 
-      (struct grid_cell[2]){
+      (struct yac_grid_cell[2]){
         generate_cell_deg((double[]){0, 0, 0, 0},
                           (double[]){0, 0, 0, 0}, latlon_edges, 4),
         generate_cell_deg((double[]){0, 0, 0},
                           (double[]){0, 0, 0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
@@ -3054,7 +3054,7 @@ int main (void) {
     test_clipping(
       // input cells
 
-      (struct grid_cell[2]){
+      (struct yac_grid_cell[2]){
         generate_cell_deg((double[]){3.1415926372157803/YAC_RAD,
                                      0.9682712007396151/YAC_RAD,
                                      -1.8849555862661402/YAC_RAD},
@@ -3072,7 +3072,7 @@ int main (void) {
                                      -1.5462526341887264/YAC_RAD},
                           latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
@@ -3113,7 +3113,7 @@ int main (void) {
     test_clipping(
       // input cells
 
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 3.1415926372157803/YAC_RAD,
                                       0.9682712007396151/YAC_RAD,
                                      -1.8849555862661402/YAC_RAD},
@@ -3130,7 +3130,7 @@ int main (void) {
                                      -1.5217089415825560/YAC_RAD},
                           latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 3.1415926535897931/YAC_RAD,
                                       intersection_lon[0],
                                       3.1415926372157803/YAC_RAD,
@@ -3181,7 +3181,7 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-1.2564300972590368/YAC_RAD,
                                       1.2277260313871721/YAC_RAD,
                                      -2.5134348157836111/YAC_RAD},
@@ -3198,7 +3198,7 @@ int main (void) {
                                       1.5707963267948966/YAC_RAD},
                           latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0,intersection_lon[0],intersection_lon[1]},
                           (double[]){90.0,intersection_lat[0],
                                      intersection_lat[1]},
@@ -3243,7 +3243,7 @@ int main (void) {
     test_clipping(
 
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-2.1798479726998332/YAC_RAD,
                                      -2.1991148570983681/YAC_RAD,
                                      -2.2190472361409284/YAC_RAD},
@@ -3261,7 +3261,7 @@ int main (void) {
                                       0.0245436926061703/YAC_RAD},
                           latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-2.1991148570983681/YAC_RAD,
                                      intersection_lon[0],
                                      intersection_lon[1]},
@@ -3309,7 +3309,7 @@ int main (void) {
     test_clipping(
 
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 3.1415926521557882/YAC_RAD,
                                       3.1415926520689506/YAC_RAD,
                                      -3.0774466652769172/YAC_RAD},
@@ -3326,7 +3326,7 @@ int main (void) {
                                      -0.9817477042468103/YAC_RAD},
                           latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 3.1415926535897931/YAC_RAD,
                                       3.1415926535897931/YAC_RAD,
                                      intersection_lon[0],intersection_lon[1]},
@@ -3349,7 +3349,7 @@ int main (void) {
     test_clipping(
 
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 1.8849555814614660/YAC_RAD,
                                       0.9682712007396151/YAC_RAD,
                                       3.1415926372157803/YAC_RAD},
@@ -3366,7 +3366,7 @@ int main (void) {
                                      -1.5462526341887264/YAC_RAD},
                           latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
@@ -3380,7 +3380,7 @@ int main (void) {
     test_clipping(
 
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 3.1415926372157803/YAC_RAD,
                                       0.9682712007396151/YAC_RAD,
                                      -1.8849555862661402/YAC_RAD},
@@ -3397,7 +3397,7 @@ int main (void) {
                                      -1.5462526341887264/YAC_RAD},
                           latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
@@ -3438,7 +3438,7 @@ int main (void) {
     test_clipping(
 
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){1.25664579522418/YAC_RAD,
                                      1.22772603138717/YAC_RAD,
                                      0.00031736492867/YAC_RAD},
@@ -3455,7 +3455,7 @@ int main (void) {
                                      1.54625263418873/YAC_RAD},
                           latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.93266031903447/YAC_RAD,
                                      intersection_lon[0],
                                      intersection_lon[1]},
@@ -3485,7 +3485,7 @@ int main (void) {
     test_clipping(
 
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 4.9999997254688875/YAC_RAD,
                                       4.9999997254688875/YAC_RAD,
                                       5.0078539201557488/YAC_RAD,
@@ -3505,7 +3505,7 @@ int main (void) {
                                      -1.2885438618239387/YAC_RAD},
                           latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 5.0069132916587327/YAC_RAD,
                                       5.0078539201557488/YAC_RAD,
                                       5.0078539201557488/YAC_RAD,
@@ -3556,7 +3556,7 @@ int main (void) {
     test_clipping(
 
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){3.2637657012293961/YAC_RAD,
                                      3.2812189937493392/YAC_RAD,
                                      3.2812189937493392/YAC_RAD,
@@ -3580,7 +3580,7 @@ int main (void) {
                                      1.5494144670074232/YAC_RAD},
                           gc_edges, 6)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){intersection_lon[0],
                                      3.2812189937493392/YAC_RAD,
                                      3.2812189937493392/YAC_RAD},
@@ -3601,7 +3601,7 @@ int main (void) {
     test_clipping(
 
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 1.8849563731522099/YAC_RAD,
                                       1.8465416851483734/YAC_RAD,
                                       1.8661276404324745/YAC_RAD},
@@ -3617,7 +3617,7 @@ int main (void) {
                                      -0.4121554426487201/YAC_RAD},
                           gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 1.8849563731522099/YAC_RAD,
                                       1.8465416851483734/YAC_RAD,
                                       1.8661276404324745/YAC_RAD},
@@ -3651,7 +3651,7 @@ int main (void) {
     test_clipping(
 
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-1.9037843097448526/YAC_RAD,
                                      -1.8849555925510342/YAC_RAD,
                                      -1.8661268754099334/YAC_RAD},
@@ -3667,7 +3667,7 @@ int main (void) {
                                      -0.4822665528104840/YAC_RAD},
                           gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-1.8849555921538759/YAC_RAD,
                                      -1.8849555921538759/YAC_RAD,
                                      intersection_lon},
@@ -3715,7 +3715,7 @@ int main (void) {
     test_clipping(
 
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-1.2346024154180213/YAC_RAD,
                                      -1.2566370573287293/YAC_RAD,
                                      -1.2786717012447690/YAC_RAD},
@@ -3731,7 +3731,7 @@ int main (void) {
                                      -0.5519553785110131/YAC_RAD},
                           gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg(NULL, NULL, NULL, 0),
         generate_cell_deg((double[]){-1.2566370573287293/YAC_RAD,
                                      intersection_lon[0],
@@ -3750,13 +3750,13 @@ int main (void) {
     test_clipping(
 
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0, 1, 2},
                           (double[]){0, 0, 0}, gc_edges, 3),
         generate_cell_deg((double[]){0, 1, 2},
                           (double[]){0, 0, 0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg(NULL, NULL, NULL, 0),
         generate_cell_deg((double[]){0, 1, 2},
                           (double[]){0, 0, 0}, gc_edges, 3)},
@@ -3771,13 +3771,13 @@ int main (void) {
     test_clipping(
 
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0, 1, 1},
                           (double[]){0, 0, 1}, gc_edges, 3),
         generate_cell_deg((double[]){0, 1, 2},
                           (double[]){0, 0, 0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg(NULL, NULL, NULL, 0),
         generate_cell_deg((double[]){0, 1, 2},
                           (double[]){0, 0, 0}, gc_edges, 3)},
@@ -3793,7 +3793,7 @@ int main (void) {
     test_clipping(
 
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 1.5462526341887264/YAC_RAD,
                                       1.5707963267948966/YAC_RAD,
                                       1.5707963267948966/YAC_RAD,
@@ -3813,7 +3813,7 @@ int main (void) {
                                      -1.5433578475477794/YAC_RAD},
                           gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
@@ -3842,7 +3842,7 @@ int main (void) {
 
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 0/YAC_RAD,
                                       0.024543692606170259/YAC_RAD,
                                       0.024543692606170259/YAC_RAD,
@@ -3862,7 +3862,7 @@ int main (void) {
                                      -1.5217089415825564/YAC_RAD},
                           gc_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 0/YAC_RAD,
                                       0.024543692606170259/YAC_RAD,
                                       0.024543692606170259/YAC_RAD,
@@ -3899,7 +3899,7 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-5.0, 5.0, 0.0},
                           (double[]){85.0, 85.0, 90.0},
                           (enum yac_edge_type[]){
@@ -3910,7 +3910,7 @@ int main (void) {
                             GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
                             GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE}, 6)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-5.0, 5.0, 0.0},
                           (double[]){85.0, 85.0, 90.0},
                           (enum yac_edge_type[]){
@@ -3944,13 +3944,13 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-1.0, 1.0, 1.0,-1.0},
                           (double[]){-1.0,-1.0, 1.0, 1.0}, latlon_edges, 4),
         generate_cell_deg((double[]){-1.0, 1.0, 1.0,-1.0},
                           (double[]){-0.5,-0.5, 0.5, 0.5}, latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-1.0, 1.0, 1.0,-1.0},
                           (double[]){-0.5,-0.5, 0.5, 0.5}, latlon_edges, 4)},
       // number of reference cells
@@ -3992,14 +3992,14 @@ int main (void) {
     test_clipping(
       // input cells
 
-      (struct grid_cell[2]){
+      (struct yac_grid_cell[2]){
         generate_cell_deg((double[]){-10.0, 10.0, 10.0, -10.0},
                           (double[]){touch_lat, touch_lat, 90.0, 90.0},
                           latlon_edges, 4),
         generate_cell_deg((double[]){0.0, 10.0, -10.0},
                           (double[]){0.0, 80.0, 80.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){generate_cell_deg(NULL, NULL, NULL, 0)},
+      (struct yac_grid_cell[]){generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -4039,14 +4039,14 @@ int main (void) {
     test_clipping(
       // input cells
 
-      (struct grid_cell[2]){
+      (struct yac_grid_cell[2]){
         generate_cell_deg((double[]){-15.0, 15.0, 15.0, -15.0},
                           (double[]){60.0, 60.0, touch_lat, touch_lat},
                           latlon_edges, 4),
         generate_cell_deg((double[]){0.0, 10.0, -10.0},
                           (double[]){70.0, 80.0, 80.0}, gc_edges, 3)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0, 10.0, -10.0},
                           (double[]){70.0, 80.0, 80.0}, gc_edges, 3),
         generate_cell_deg((double[]){0.0, 10.0, 0.0, -10.0},
@@ -4071,13 +4071,13 @@ int main (void) {
     test_clipping(
       // input cells
 
-      (struct grid_cell[2]){
+      (struct yac_grid_cell[2]){
         generate_cell_deg((double[]){0.0, 1.0, 1.0, 0.0},
                           (double[]){0.0, 0.0, 1.0, 1.0},
                           latlon_edges, 4),
         generate_cell_deg((double[]){0.0}, (double[]){0.0}, gc_edges, 1)},
       // reference cells
-      (struct grid_cell[]){generate_cell_deg(NULL, NULL, NULL, 0)},
+      (struct yac_grid_cell[]){generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -4105,14 +4105,14 @@ int main (void) {
     test_clipping(
       // input cells
 
-      (struct grid_cell[2]){
+      (struct yac_grid_cell[2]){
         generate_cell_deg((double[]){0.0,0.5,2.0,0.5,0.0,-0.5,-2.0,-0.5},
                           (double[]){2.0,0.5,0.0,-0.5,-2.0,-0.5,0.0,0.5},
                           gc_edges, 8),
         generate_cell_deg((double[]){-0.4,0.4,0.4,-0.4},
                           (double[]){0.4,0.4,-0.4,-0.4}, latlon_edges, 4)},
       // reference cells
-      (struct grid_cell[]){
+      (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-0.4,0.4,0.4,-0.4},
                           (double[]){0.4,0.4,-0.4,-0.4}, latlon_edges, 4)},
       // number of reference cells
@@ -4148,7 +4148,7 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static int compare_cells(struct grid_cell a, struct grid_cell b) {
+static int compare_cells(struct yac_grid_cell a, struct yac_grid_cell b) {
 
   double const tol = 1e-8;
 
@@ -4186,19 +4186,19 @@ static int compare_cells(struct grid_cell a, struct grid_cell b) {
   return 1;
 }
 
-static void test_clipping(struct grid_cell cells[2],
-                          struct grid_cell * ref_cells,
+static void test_clipping(struct yac_grid_cell cells[2],
+                          struct yac_grid_cell * ref_cells,
                           unsigned num_ref_cells) {
 
   int order[2], start[2];
   double mem_dummy_[2][128][3];
   enum yac_edge_type edge_dummy[2][128];
-  struct grid_cell overlap_cell,
+  struct yac_grid_cell overlap_cell,
                    test_cells[2] = {
-        (struct grid_cell){.coordinates_xyz = mem_dummy_[0],
+        (struct yac_grid_cell){.coordinates_xyz = mem_dummy_[0],
                            .edge_type = edge_dummy[0],
                            .num_corners = cells[0].num_corners},
-        (struct grid_cell){.coordinates_xyz = mem_dummy_[1],
+        (struct yac_grid_cell){.coordinates_xyz = mem_dummy_[1],
                            .edge_type = edge_dummy[1],
                            .num_corners = cells[1].num_corners}};
 

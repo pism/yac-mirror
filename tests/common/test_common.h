@@ -16,16 +16,16 @@
 
 #define TO_POINTER(a) (to_pointer(&a, sizeof(a)))
 
-struct grid_cell generate_cell_deg(
+struct yac_grid_cell generate_cell_deg(
   double * lon, double * lat, enum yac_edge_type * edge_type,
   size_t num_corners);
-struct grid_cell generate_cell_rad(
+struct yac_grid_cell generate_cell_rad(
   double * lon, double * lat, enum yac_edge_type * edge_type,
   size_t num_corners);
-struct grid_cell generate_cell_3d(
+struct yac_grid_cell generate_cell_3d(
   yac_coordinate_pointer coords, enum yac_edge_type * edge_type,
   size_t num_corners);
-struct grid_cell generate_cell(
+struct yac_grid_cell generate_cell(
   double * lon, double * lat, enum yac_edge_type * edge_type,
   size_t num_corners);
 int intersect(enum yac_edge_type edge_type_a,

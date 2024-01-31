@@ -16,8 +16,8 @@ static void check_latlon_cell(double * coordinates_x, double * coordinates_y);
 static void check_gc_triangle(double * coordinates_x, double * coordinates_y);
 static void check_gc_quad(double * coordinates_x, double * coordinates_y);
 // tests whether all corners of cell are within the bounding circle
-static void test_circle(struct grid_cell cell, struct bounding_circle circle);
-static void test_cirumscribe_circle(struct grid_cell cell, struct bounding_circle circle);
+static void test_circle(struct yac_grid_cell cell, struct bounding_circle circle);
+static void test_cirumscribe_circle(struct yac_grid_cell cell, struct bounding_circle circle);
 // tests whether a point is within the bounding circle
 static unsigned point_in_circle(double point[3], struct bounding_circle circle);
 
@@ -146,7 +146,7 @@ static void check_gc_triangle(double * coordinates_x, double * coordinates_y) {
                     temp_coordinates_y[i]*YAC_RAD, coords[i]);
          }
 
-         struct grid_cell cell =
+         struct yac_grid_cell cell =
            generate_cell_deg(temp_coordinates_x, temp_coordinates_y, edges, 3);
 
          struct bounding_circle bnd_circle[3];
@@ -195,7 +195,7 @@ static void check_gc_quad(double * coordinates_x, double * coordinates_y) {
             temp_coordinates_y[i] = coordinates_y[(4+i*order+start)%4];
          }
 
-         struct grid_cell cell =
+         struct yac_grid_cell cell =
            generate_cell_deg(temp_coordinates_x, temp_coordinates_y, edges, 4);
 
          struct bounding_circle bnd_circle;
@@ -236,7 +236,7 @@ static void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
             edges[i] = (temp[0])?(LON_CIRCLE_EDGE):(LAT_CIRCLE_EDGE);
          }
 
-         struct grid_cell cell =
+         struct yac_grid_cell cell =
            generate_cell_deg(temp_coordinates_x, temp_coordinates_y, edges, 4);
 
          struct bounding_circle bnd_circle[3];
@@ -264,7 +264,7 @@ static void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
    }
 }
 
-static void test_circle(struct grid_cell cell, struct bounding_circle circle) {
+static void test_circle(struct yac_grid_cell cell, struct bounding_circle circle) {
 
    for (size_t i = 0; i < cell.num_corners; ++i)
       if (!point_in_circle(cell.coordinates_xyz[i], circle))
@@ -272,7 +272,7 @@ static void test_circle(struct grid_cell cell, struct bounding_circle circle) {
 }
 
 static void test_cirumscribe_circle(
-  struct grid_cell cell, struct bounding_circle circle) {
+  struct yac_grid_cell cell, struct bounding_circle circle) {
 
    for (size_t i = 0; i < cell.num_corners; ++i) {
 

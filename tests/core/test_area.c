@@ -16,8 +16,8 @@
 //#define VERBOSE
 
 static int compare_area(double a, double b);
-static void test_area(struct grid_cell cell, double ref_area,
-                      double (*area_func)(struct grid_cell));
+static void test_area(struct yac_grid_cell cell, double ref_area,
+                      double (*area_func)(struct yac_grid_cell));
 
 int main (void) {
 
@@ -48,7 +48,7 @@ int main (void) {
               -0.5         
     */
 
-    struct grid_cell Quad =
+    struct yac_grid_cell Quad =
       generate_cell_deg((double[4]){0.5, 0.0, -0.5, 0.0},
                         (double[4]){0.0, 0.5, 0.0, -0.5}, gc_edges, 4);
 
@@ -67,7 +67,7 @@ int main (void) {
   {
   /* Triangle, half of the above Quad */
 
-    struct grid_cell Tri =
+    struct yac_grid_cell Tri =
       generate_cell_deg((double[3]){0.5, 0.0, -0.5},
                         (double[3]){0.0, 0.5, 0.0}, gc_edges, 3);
 
@@ -103,7 +103,7 @@ int main (void) {
 
     */
 
-    struct grid_cell Quad =
+    struct yac_grid_cell Quad =
       generate_cell_deg((double[4]){-0.5, 0.5, 0.5, -0.5},
                         (double[4]){-0.5, -0.5, 0.5, 0.5}, gc_edges, 4);
 
@@ -128,7 +128,7 @@ int main (void) {
   {
     /* Half of the above Quad */
 
-    struct grid_cell Tri =
+    struct yac_grid_cell Tri =
       generate_cell_deg((double[3]){-0.5, 0.5, 0.5},
                         (double[3]){-0.5, -0.5, 0.5}, gc_edges, 3);
 
@@ -152,7 +152,7 @@ int main (void) {
 
   {
 
-    struct grid_cell Tri =
+    struct yac_grid_cell Tri =
       generate_cell_deg((double[3]){150.0, 180.0, 180.0},
                         (double[3]){-60.0, -60.0, -90.0}, gc_edges, 3);
 
@@ -189,7 +189,7 @@ int main (void) {
 
     */
 
-    struct grid_cell Quad =
+    struct yac_grid_cell Quad =
       generate_cell_deg((double[4]){0.0, 90.0, -180.0, -90.0},
                         (double[4]){89.5, 89.5, 89.5, 89.5}, gc_edges, 4);
 
@@ -207,7 +207,7 @@ int main (void) {
   }
 
   {
-    struct grid_cell Quad =
+    struct yac_grid_cell Quad =
       generate_cell_deg((double[4]){-180.0, -150.0, -150.0, -180.0},
                         (double[4]){60.0, 60.0, 90.0, 90.0}, gc_edges, 4);
 
@@ -225,7 +225,7 @@ int main (void) {
   }
 
   {
-    struct grid_cell Quad =
+    struct yac_grid_cell Quad =
       generate_cell_deg((double[4]){-180.0, -150.0, -150.0, -180.0},
                         (double[4]){-90.0, -90.0, -60.0, -60.0}, gc_edges, 4);
 
@@ -247,7 +247,7 @@ int main (void) {
   }
 
   {
-    struct grid_cell Quin =
+    struct yac_grid_cell Quin =
       generate_cell_deg((double[5]){-180.0, -150.0, 0.0, -150.0, -180.0},
                         (double[5]){60.0, 60.0, 90.0, 90.0, 90.0}, gc_edges, 5);
 
@@ -267,7 +267,7 @@ int main (void) {
   {
     /* Triangle that contains an edge of length zero */
 
-    struct grid_cell Tri =
+    struct yac_grid_cell Tri =
       generate_cell_deg((double[3]){-0.5,  0.5, -0.5},
                         (double[3]){-0.5, -0.5, -0.5}, gc_edges, 3);
 
@@ -293,10 +293,10 @@ int main (void) {
   }
 
   {
-    struct grid_cell Quad =
+    struct yac_grid_cell Quad =
       generate_cell_deg((double[4]){0, 1, 1, 0},
                         (double[4]){0, 0, 1, 1}, gc_edges, 4);
-    struct grid_cell Tri =
+    struct yac_grid_cell Tri =
       generate_cell_deg((double[3]){1, 1, 1},
                         (double[3]){0, 0, 1}, gc_edges, 3);
 
@@ -313,10 +313,10 @@ int main (void) {
     for (size_t i = 0; i < sizeof(dx) / sizeof(dx[0]); ++i) {
 
 
-      struct grid_cell Quad =
+      struct yac_grid_cell Quad =
         generate_cell_deg((double[4]){0, 1.0-dx[i], 1, 0},
                           (double[4]){0, 0, 1, 1}, gc_edges, 4);
-      struct grid_cell Tri =
+      struct yac_grid_cell Tri =
         generate_cell_deg((double[3]){1.0-dx[i], 1, 1},
                           (double[3]){0, 0, 1}, gc_edges, 3);
 
@@ -337,7 +337,7 @@ int main (void) {
   }
 
   {
-    struct grid_cell Tri =
+    struct yac_grid_cell Tri =
       generate_cell_deg(
         (double[3]){0.09817477/YAC_RAD, 0.09817477/YAC_RAD, 0.098174496/YAC_RAD},
         (double[3]){0.353325247/YAC_RAD, 0.353335501/YAC_RAD, 0.353335609/YAC_RAD},
@@ -377,7 +377,7 @@ int main (void) {
         double edge_length_m =
           edge_length_deg * YAC_RAD * YAC_EARTH_RADIUS * 1.0e3;
 
-        struct grid_cell Quad =
+        struct yac_grid_cell Quad =
           generate_cell_deg((double[4]){0, edge_length_deg, edge_length_deg, 0},
                             (double[4]){0, 0, edge_length_deg, edge_length_deg},
                             gc_edges, 4);
@@ -404,7 +404,7 @@ int main (void) {
 
     for (int y = -90; y <= 90; y += 5) {
 
-      struct grid_cell cell =
+      struct yac_grid_cell cell =
         generate_cell_deg((double[2]){0.0, 20.0},
                           (double[2]){(double)y, (double)y},
                           (enum yac_edge_type[]){
@@ -433,7 +433,7 @@ int main (void) {
             coordinates_y[2] = 90.0;
           }
 
-          struct grid_cell tmp_cell =
+          struct yac_grid_cell tmp_cell =
             generate_cell_deg(coordinates_x, coordinates_y, gc_edges, 3);
           // ref_area *= YAC_EARTH_RADIUS * YAC_EARTH_RADIUS;
           ref_area -= yac_huiliers_area(tmp_cell);
@@ -461,7 +461,7 @@ int main (void) {
 
     for (int x = 0; x < 2; ++x) {
       for (int y = 0; y < 2; ++y) {
-        struct grid_cell cell =
+        struct yac_grid_cell cell =
           generate_cell_deg(coordinates_x[x], coordinates_y[y], lat_edges, 4);
 
         test_area(cell, ref_area, yac_pole_area);
@@ -477,7 +477,7 @@ int main (void) {
     double ref_area = (2.0 * sin(0.5 * YAC_RAD)) * (1.0 * YAC_RAD);
     // ref_area *= YAC_EARTH_RADIUS * YAC_EARTH_RADIUS;
 
-    struct grid_cell cell =
+    struct yac_grid_cell cell =
       generate_cell_deg((double[4]){-0.5, 0.5, 0.5, -0.5},
                         (double[4]){-0.5, -0.5, 0.5, 0.5}, lat_edges, 4);
 
@@ -501,7 +501,7 @@ int main (void) {
       enum yac_edge_type edge_types[4] =
         {LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE, LAT_CIRCLE_EDGE, LON_CIRCLE_EDGE};
 
-      struct grid_cell cell =
+      struct yac_grid_cell cell =
         generate_cell_deg(coordinates_x, coordinates_y[i], edge_types, 4);
 
       test_area(cell, ref_area, yac_pole_area);
@@ -529,7 +529,7 @@ int main (void) {
     XYZtoLL(intersections[1], &(intersections_lon[1]), &(intersections_lat[1]));
 
     // this cell is convex
-    struct grid_cell partial_ref_cell =
+    struct yac_grid_cell partial_ref_cell =
       generate_cell_deg(
         (double[]){20.0, intersections_lon[0]/YAC_RAD,
                    intersections_lon[1]/YAC_RAD},
@@ -544,7 +544,7 @@ int main (void) {
 
     double ref_area = 2.0 * partial_area;
 
-    struct grid_cell cells[2] =
+    struct yac_grid_cell cells[2] =
       {generate_cell_deg(
          (double[]){20.0,
                      intersections_lon[0]/YAC_RAD,
@@ -578,7 +578,7 @@ int main (void) {
 
   { // case extracted from ICON example, which requires a high accuracy in the
     // area computation
-    struct grid_cell cells[] = {
+    struct yac_grid_cell cells[] = {
       generate_cell_deg((double[]){-151.1489316535362661,
                                    -151.7087167856307133,
                                    -150.6174180645230933},
@@ -623,7 +623,7 @@ int main (void) {
                                       9.6520960946755832}, gc_edges, 3)};
     size_t num_cells = sizeof(cells) / sizeof(cells[0]);
 
-    struct grid_cell overlap_cells[sizeof(cells) / sizeof(cells[0]) - 1];
+    struct yac_grid_cell overlap_cells[sizeof(cells) / sizeof(cells[0]) - 1];
     for (size_t i = 0; i < num_cells-1; ++i)
       yac_init_grid_cell(&overlap_cells[i]);
 
@@ -647,7 +647,7 @@ int main (void) {
 
   { // check for a bug found by Uwe Schulzweida
 
-    struct grid_cell Tri =
+    struct yac_grid_cell Tri =
       generate_cell_deg((double[3]){0.5, 0.5, -0.5},
                         (double[3]){0.0, 0.0, 0.0}, gc_edges, 3);
 
@@ -673,12 +673,12 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static void test_area(struct grid_cell cell, double ref_area,
-                      double (*area_func)(struct grid_cell)) {
+static void test_area(struct yac_grid_cell cell, double ref_area,
+                      double (*area_func)(struct yac_grid_cell)) {
 
   double mem_dummy_[128][3];
   enum yac_edge_type edge_dummy[128];
-  struct grid_cell test_cell = {.coordinates_xyz = mem_dummy_,
+  struct yac_grid_cell test_cell = {.coordinates_xyz = mem_dummy_,
                                 .edge_type = edge_dummy,
                                 .num_corners = cell.num_corners};
 

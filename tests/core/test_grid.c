@@ -604,18 +604,18 @@ static void check_cell_triangulation(
   for (size_t i = 0; i < num_corners; ++i)
     tmp_edge_type[i] = GREAT_CIRCLE_EDGE;
 
-  struct grid_cell cell =
+  struct yac_grid_cell cell =
     generate_cell_deg(
       coordinates_x, coordinates_y, tmp_edge_type, num_corners);
 
   double cell_area = yac_huiliers_area(cell);
 
-  struct grid_cell triangles[num_corners-2];
+  struct yac_grid_cell triangles[num_corners-2];
   size_t triangle_indices[num_corners-2][3];
   for (size_t j = 0; j < num_corners-2; ++j)
     yac_init_grid_cell(&(triangles[j]));
 
-  struct grid_cell tmp_cell =
+  struct yac_grid_cell tmp_cell =
     {.coordinates_xyz = tmp_coordinates_xyz,
      .edge_type = tmp_edge_type,
      .num_corners = num_corners,

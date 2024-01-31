@@ -24,7 +24,7 @@ static void check_overlap(
   double * lon_b, double * lat_b, int count_b, double ref_area,
   double const * ref_barycenter);
 static void check_overlap_polygons(
-  struct grid_cell * Polygons, double ref_area,
+  struct yac_grid_cell * Polygons, double ref_area,
   double const * ref_barycenter);
 
 //#define VERBOSE
@@ -75,7 +75,7 @@ int main (void) {
         intersection_lat[i] /= YAC_RAD;
       }
 
-      struct grid_cell Polygon =
+      struct yac_grid_cell Polygon =
         generate_cell_deg(
           (double[]){10.5, intersection_lon[0], 10.5, intersection_lon[1]},
           (double[]){31.0, intersection_lat[0], 31.5, intersection_lat[1]},
@@ -131,7 +131,7 @@ int main (void) {
         intersection_lat[i] /= YAC_RAD;
       }
 
-      struct grid_cell Polygon =
+      struct yac_grid_cell Polygon =
         generate_cell_deg(
           (double[]){-4, 4, intersection_lon[0], intersection_lon[1]},
           (double[]){-4, -4, intersection_lat[0], intersection_lat[1]}, gc_edges, 4);
@@ -174,7 +174,7 @@ int main (void) {
     for (int i = 0; i < 3; ++i) {
       double tri_lon[3][3] = {{0,0,90},{90,90,180},{180,180,270}};
       double tri_lat[3] = {90,89,89};
-      struct grid_cell Tri =
+      struct yac_grid_cell Tri =
         generate_cell_deg(tri_lon[i], tri_lat, gc_edges, 3);
       ref_area += yac_huiliers_area_info(Tri, ref_barycenter, 1.0);
       yac_free_grid_cell(&Tri);
@@ -263,11 +263,11 @@ int main (void) {
     double ref_area;
     double ref_barycenter[3] = {0.0, 0.0, 0.0};
     {
-      struct grid_cell Tri_a =
+      struct yac_grid_cell Tri_a =
         generate_cell_deg(
           (double[]){90,180,90},
           (double[]){90,87.5,87.5}, gc_edges, 3);
-      struct grid_cell Tri_b =
+      struct yac_grid_cell Tri_b =
         generate_cell_deg(
           (double[]){90,180,90},
           (double[]){90,88,88}, gc_edges, 3);
@@ -315,7 +315,7 @@ int main (void) {
     double ref_area = 0.0;
     double ref_barycenter[3] = {0.0, 0.0, 0.0};
     {
-      struct grid_cell Quad =
+      struct yac_grid_cell Quad =
         generate_cell_deg(
           (double[]){90,180,180,90},
           (double[]){87.5,87.5,89,89}, gc_edges, 4);
@@ -361,7 +361,7 @@ int main (void) {
       double ref_area = 0.0;
       double ref_barycenter[3] = {0.0, 0.0, 0.0};
       {
-        struct grid_cell Poly =
+        struct yac_grid_cell Poly =
           generate_cell_deg(
             (double[]){0+tri_rotation,90+tri_rotation,180+tri_rotation,
                        180+tri_rotation,135+tri_rotation,90+tri_rotation,
@@ -406,11 +406,11 @@ int main (void) {
     double ref_area = 0.0;
     double ref_barycenter[3];
     {
-      struct grid_cell Square =
+      struct yac_grid_cell Square =
         generate_cell_deg(
           (double[]){0,90,180,270},
           (double[]){87.5,87.5,87.5,87.5}, gc_edges, 4);
-      struct grid_cell Polygon =
+      struct yac_grid_cell Polygon =
         generate_cell_deg(
           (double[]){0,45,90,135,180,225,270,315},
           (double[]){89,89,89,89,89,89,89,89}, gc_edges, 8);
@@ -463,7 +463,7 @@ int main (void) {
     double ref_area;
     double ref_barycenter[3];
     {
-      struct grid_cell Polygon =
+      struct yac_grid_cell Polygon =
         generate_cell_deg(
           (double[]){315,270,225,180,135,90,45,0,315,
                      315,0,45,90,135,180,225,270,315},
@@ -487,7 +487,7 @@ int main (void) {
   }
 
   { // test reproducing an issue found in toy_multi example
-    struct grid_cell cells[2] =
+    struct yac_grid_cell cells[2] =
       {{.coordinates_xyz =
           (double[3][3])
             {{-0.11609962857526578,
@@ -528,7 +528,7 @@ int main (void) {
              LON_CIRCLE_EDGE},
         .num_corners = 4,
         .array_size = 4}};
-    struct grid_cell overlap_buffer =
+    struct yac_grid_cell overlap_buffer =
       {.coordinates_xyz = NULL,
        .edge_type = NULL,
        .num_corners = 0,
@@ -541,7 +541,7 @@ int main (void) {
   }
 
   { // test reproducing an issue found in toy_multi example
-    struct grid_cell cells[2] =
+    struct yac_grid_cell cells[2] =
       {{.coordinates_xyz =
           (double[4][3])
             {{0.12226322617998441,
@@ -586,7 +586,7 @@ int main (void) {
              GREAT_CIRCLE_EDGE},
         .num_corners = 4,
         .array_size = 4}};
-    struct grid_cell overlap_buffer =
+    struct yac_grid_cell overlap_buffer =
       {.coordinates_xyz = NULL,
        .edge_type = NULL,
        .num_corners = 0,
@@ -599,7 +599,7 @@ int main (void) {
   }
 
   { // test reproducing an issue found in toy_multi example
-    struct grid_cell cells[2] =
+    struct yac_grid_cell cells[2] =
       {{.coordinates_xyz =
           (double[4][3])
             {{-0.67635734277981696,
@@ -644,7 +644,7 @@ int main (void) {
              GREAT_CIRCLE_EDGE},
         .num_corners = 4,
         .array_size = 4}};
-    struct grid_cell overlap_buffer =
+    struct yac_grid_cell overlap_buffer =
       {.coordinates_xyz = NULL,
        .edge_type = NULL,
        .num_corners = 0,
@@ -677,7 +677,7 @@ int main (void) {
     double ref_area = 0.0;
     double ref_barycenter[3];
     {
-      struct grid_cell Polygon =
+      struct yac_grid_cell Polygon =
         generate_cell_deg(
           (double[]){0.0,0.5,2.0,0.5,0.0,-0.5,-2.0,-0.5},
           (double[]){2.0,0.5,0.0,-0.5,-2.0,-0.5,0.0,0.5}, gc_edges, 8);
@@ -714,7 +714,7 @@ int main (void) {
     double ref_area = 0.0;
     double ref_barycenter[3];
     {
-      struct grid_cell Polygon =
+      struct yac_grid_cell Polygon =
         generate_cell_deg(
           (double[]){-0.5,0.5,0.5,-0.5},
           (double[]){0.5,0.5,-0.5,-0.5}, gc_edges, 4);
@@ -731,7 +731,7 @@ int main (void) {
   }
 
   {
-    struct grid_cell src_cell =
+    struct yac_grid_cell src_cell =
         {.coordinates_xyz =
           (double[4][3])
             {{5.06731853971386536628e-01,
@@ -754,7 +754,7 @@ int main (void) {
              GREAT_CIRCLE_EDGE},
         .num_corners = 4,
         .array_size = 4};
-    struct grid_cell tgt_cell =
+    struct yac_grid_cell tgt_cell =
         {.coordinates_xyz =
           (double[3][3])
             {{5.26518818746262273756e-01,
@@ -789,7 +789,7 @@ int main (void) {
 }
 
 static void check_overlap_polygons(
-  struct grid_cell * Polygons, double ref_area,
+  struct yac_grid_cell * Polygons, double ref_area,
   double const * ref_barycenter) {
 
   double area_tolerance = MAX(ref_area * 1e-6, 1e-10);
@@ -850,7 +850,7 @@ static void check_overlap(
             curr_lat_b[i] = lat_b[idx];
           }
 
-          struct grid_cell Polygons[2] = {
+          struct yac_grid_cell Polygons[2] = {
             generate_cell_deg(curr_lon_a, curr_lat_a, gc_edges, count_a),
             generate_cell_deg(curr_lon_b, curr_lat_b, gc_edges, count_b)};
 

@@ -87,7 +87,7 @@ static int get_max_num_vertices_per_cell(
 
 static void get_cell_buffers(
   struct yac_interp_grid * interp_grid, size_t max_num_src_per_tgt,
-  struct grid_cell * tgt_grid_cell, struct grid_cell ** src_grid_cells) {
+  struct yac_grid_cell * tgt_grid_cell, struct yac_grid_cell ** src_grid_cells) {
 
   struct yac_const_basic_grid_data * src_basic_grid_data =
     yac_interp_grid_get_basic_grid_data_src(interp_grid);
@@ -126,7 +126,7 @@ static void get_cell_buffers(
 
 static void get_cell_buffers_(
   struct yac_interp_grid * interp_grid,
-  struct grid_cell * tgt_grid_cell, struct grid_cell * src_grid_cell) {
+  struct yac_grid_cell * tgt_grid_cell, struct yac_grid_cell * src_grid_cell) {
 
   struct yac_const_basic_grid_data * src_basic_grid_data =
     yac_interp_grid_get_basic_grid_data_src(interp_grid);
@@ -158,8 +158,8 @@ static void get_cell_buffers_(
 static int compute_1st_order_weights(
   struct yac_const_basic_grid_data * tgt_basic_grid_data, size_t tgt_cell,
   struct yac_const_basic_grid_data * src_basic_grid_data, size_t src_count,
-  size_t * src_cells, struct grid_cell tgt_grid_cell_buffer,
-  struct grid_cell * src_grid_cell_buffer,
+  size_t * src_cells, struct yac_grid_cell tgt_grid_cell_buffer,
+  struct yac_grid_cell * src_grid_cell_buffer,
   double * weights, size_t * num_weights, int partial_coverage,
   enum yac_interp_method_conserv_normalisation normalisation,
   int enforced_conserv) {
@@ -304,8 +304,8 @@ static size_t do_search_conserv_1st_order (struct interp_method * method,
     method_conserv->normalisation;
   int enforced_conserv = method_conserv->enforced_conserv;
 
-  struct grid_cell tgt_grid_cell;
-  struct grid_cell * src_grid_cells;
+  struct yac_grid_cell tgt_grid_cell;
+  struct yac_grid_cell * src_grid_cells;
   get_cell_buffers(
     interp_grid, max_num_src_per_tgt, &tgt_grid_cell, &src_grid_cells);
 
@@ -634,8 +634,8 @@ static void compute_super_cells(
   qsort(super_cells, total_num_overlaps, sizeof(*super_cells),
         compare_supermesh_cell_tgt_local_ids);
 
-  struct grid_cell tgt_grid_cell;
-  struct grid_cell src_grid_cell;
+  struct yac_grid_cell tgt_grid_cell;
+  struct yac_grid_cell src_grid_cell;
   get_cell_buffers_(interp_grid, &tgt_grid_cell, &src_grid_cell);
 
   src_basic_grid_data = yac_interp_grid_get_basic_grid_data_src(interp_grid);
@@ -746,7 +746,7 @@ static yac_coordinate_pointer compute_src_cell_centroids(
   qsort(super_cells, num_super_cells, sizeof(*super_cells),
         compare_supermesh_cell_src_local_ids);
 
-  struct grid_cell src_grid_cell, dummy;
+  struct yac_grid_cell src_grid_cell, dummy;
   get_cell_buffers_(interp_grid, &src_grid_cell, &dummy);
 
   struct yac_const_basic_grid_data * src_basic_grid_data =
@@ -889,7 +889,7 @@ static struct weight_vector_3d * compute_src_cell_gradients(
     // the neighbouring cells
     double A_C_k = 0.0;
 
-    struct grid_cell centroid_triangle = {
+    struct yac_grid_cell centroid_triangle = {
       .coordinates_xyz = (double[3][3]){{0}},
       .edge_type =
         (enum yac_edge_type[]) {GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE,GREAT_CIRCLE_EDGE},

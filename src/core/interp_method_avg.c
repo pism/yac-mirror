@@ -41,7 +41,7 @@ static int check_src_field_cell(
   double * point, size_t field_cell, size_t cell_size,
   size_t const * vertex_to_cell, size_t const * vertex_to_cell_offsets,
   yac_const_coordinate_pointer field_coordinates,
-  struct grid_cell * cell_buffer) {
+  struct yac_grid_cell * cell_buffer) {
 
   if (cell_size == 0) return 0;
 
@@ -168,7 +168,7 @@ static size_t do_search_avg (struct interp_method * method,
     yac_const_coordinate_pointer src_field_coordinates =
       yac_interp_grid_get_src_field_coords(interp_grid, 0);
 
-    struct grid_cell cell_buffer;
+    struct yac_grid_cell cell_buffer;
     yac_init_grid_cell(&cell_buffer);
 
     // for all target point

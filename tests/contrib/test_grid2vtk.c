@@ -82,7 +82,7 @@ int main(void) {
     enum yac_edge_type fesom_cell_edge_types[6] =
       {GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE,
        GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE, GREAT_CIRCLE_EDGE};
-    struct grid_cell cells[] = {
+    struct yac_grid_cell cells[] = {
       generate_cell_deg(
         icon_cell_coords[0], icon_cell_coords[1], icon_cell_edge_types, 3),
       generate_cell_deg(

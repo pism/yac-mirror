@@ -54,7 +54,7 @@
   *
   **/
 
-double yac_triangle_area ( struct grid_cell cell );
+double yac_triangle_area ( struct yac_grid_cell cell );
 
 /** \brief Calculate the area of a cell on a unit sphere
   *
@@ -83,7 +83,7 @@ double yac_triangle_area ( struct grid_cell cell );
   *
   **/
 
-double yac_cell_area ( struct grid_cell cell );
+double yac_cell_area ( struct yac_grid_cell cell );
 
 /** \brief Calculate the area of a cell in a 3d plane on a unit sphere
   *
@@ -101,7 +101,7 @@ double yac_cell_area ( struct grid_cell cell );
   *
   **/
 
-double yac_pole_area ( struct grid_cell cell );
+double yac_pole_area ( struct yac_grid_cell cell );
 
 /**
   * \brief Area calculation on a unit sphere of a planar polygon in 3D
@@ -115,7 +115,7 @@ double yac_pole_area ( struct grid_cell cell );
   *
   */
 
-double yac_planar_3dcell_area (struct grid_cell cell);
+double yac_planar_3dcell_area (struct yac_grid_cell cell);
 
 /**
   * \brief Area calculation on a unit sphere taken from ESMF based on L'Huilier's Theorem
@@ -131,9 +131,9 @@ double yac_planar_3dcell_area (struct grid_cell cell);
   * Earth surface with edge lengths of approx. 100 m and gives results comparable
   * to our implementation of Huilier's algorithm for edge lengths of up to 1 km.
   */
-double yac_huiliers_area(struct grid_cell cell);
+double yac_huiliers_area(struct yac_grid_cell cell);
 double yac_huiliers_area_info(
-  struct grid_cell cell, double * barycenter, double sign);
+  struct yac_grid_cell cell, double * barycenter, double sign);
 
 #endif // AREA_H
 

@@ -18,7 +18,7 @@ static inline double scalar_product(double a[], double b[]);
 
 /* ----------------------------------- */
 
-double yac_triangle_area ( struct grid_cell cell ) {
+double yac_triangle_area ( struct yac_grid_cell cell ) {
 
   /* taken from the ICON code, mo_base_geometry.f90
      provided by Luis Kornblueh, MPI-M. */
@@ -278,7 +278,7 @@ lat_edge_correction(double base_vec[3], double a[3], double b[3]) {
 
 
 
-double yac_pole_area(struct grid_cell cell) {
+double yac_pole_area(struct yac_grid_cell cell) {
 
   size_t const M = cell.num_corners;
 
@@ -363,7 +363,7 @@ double yac_pole_area(struct grid_cell cell) {
   return fabs(area);
 }
 
-double yac_planar_3dcell_area (struct grid_cell cell) {
+double yac_planar_3dcell_area (struct yac_grid_cell cell) {
 
  /*
   * source code is originally based on http://gaim.umbc.edu/2010/06/03/polygon-area/
@@ -395,7 +395,7 @@ double yac_planar_3dcell_area (struct grid_cell cell) {
   * grid cell edges (great circle and circle of latitude)
   *
   */
-double yac_huiliers_area (struct grid_cell cell) {
+double yac_huiliers_area (struct yac_grid_cell cell) {
 
   size_t M = cell.num_corners;
 
@@ -482,7 +482,7 @@ static double tri_area_info(
 }
 
 double yac_huiliers_area_info(
-  struct grid_cell cell, double * barycenter, double sign) {
+  struct yac_grid_cell cell, double * barycenter, double sign) {
 
   size_t M = cell.num_corners;
 

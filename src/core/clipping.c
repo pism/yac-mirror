@@ -43,7 +43,7 @@ static void init_point_list(struct point_list * list);
 static void reset_point_list(struct point_list * list);
 
 static size_t generate_point_list(
-  struct point_list * list, struct grid_cell cell, int cell_ordering,
+  struct point_list * list, struct yac_grid_cell cell, int cell_ordering,
   struct yac_circle * circle_buffer);
 
 static struct point_list_element *
@@ -54,19 +54,19 @@ static size_t remove_zero_length_edges(struct point_list * list);
 
 static void free_point_list(struct point_list * list);
 
-static int get_cell_points_ordering(struct grid_cell cell);
+static int get_cell_points_ordering(struct yac_grid_cell cell);
 
 static void generate_cell(struct point_list * list,
-                          struct grid_cell * cell);
+                          struct yac_grid_cell * cell);
 
-static enum yac_cell_type get_cell_type(struct grid_cell target_cell);
+static enum yac_cell_type get_cell_type(struct yac_grid_cell target_cell);
 
 /* ------------------------- */
 
-static struct grid_cell * overlap_cell_buffer = NULL;
+static struct yac_grid_cell * overlap_cell_buffer = NULL;
 static size_t overlap_cell_buffer_size = 0;
 
-static inline struct grid_cell * get_overlap_cell_buffer(size_t N) {
+static inline struct yac_grid_cell * get_overlap_cell_buffer(size_t N) {
 
   // ensure that there are enough buffer cells
 
@@ -107,8 +107,8 @@ static double get_edge_direction(
 }
 
 void yac_compute_overlap_info (size_t N,
-                               struct grid_cell * source_cell,
-                               struct grid_cell target_cell,
+                               struct yac_grid_cell * source_cell,
+                               struct yac_grid_cell target_cell,
                                double * overlap_areas,
                                double (*overlap_barycenters)[3]) {
 
@@ -117,7 +117,7 @@ void yac_compute_overlap_info (size_t N,
     "ERROR(yac_compute_overlap_info): "
     "target cell has too few corners")
 
-  struct grid_cell * overlap_buffer = get_overlap_cell_buffer(N);
+  struct yac_grid_cell * overlap_buffer = get_overlap_cell_buffer(N);
   enum yac_cell_type target_cell_type;
 
   // initialise barycenter coordinates if available
@@ -169,7 +169,7 @@ void yac_compute_overlap_info (size_t N,
     "ERROR(yac_compute_overlap_info): invalid target cell type")
 
   // data structure to hold the triangles of the target cell
-  struct grid_cell target_partial_cell =
+  struct yac_grid_cell target_partial_cell =
     {.coordinates_xyz = (double[3][3]){{-1}},
      .edge_type       = (enum yac_edge_type[3]){GREAT_CIRCLE_EDGE,
                                                 GREAT_CIRCLE_EDGE,
@@ -261,8 +261,8 @@ static inline double dotproduct(double a[], double b[]) {
 /* ------------------------- */
 
 void yac_compute_overlap_areas (size_t N,
-                                struct grid_cell * source_cell,
-                                struct grid_cell target_cell,
+                                struct yac_grid_cell * source_cell,
+                                struct yac_grid_cell target_cell,
                                 double * partial_areas) {
 
   yac_compute_overlap_info(
@@ -271,7 +271,7 @@ void yac_compute_overlap_areas (size_t N,
 
 /* ------------------------- */
 
-static enum yac_cell_type get_cell_type(struct grid_cell target_cell) {
+static enum yac_cell_type get_cell_type(struct yac_grid_cell target_cell) {
 
   YAC_ASSERT(
     target_cell.num_corners > 0, "ERROR(get_cell_type): cell without edge")
@@ -1076,9 +1076,9 @@ static void copy_point_list(struct point_list in, struct point_list * out) {
 }
 
 void yac_cell_clipping (size_t N,
-                        struct grid_cell * source_cell,
-                        struct grid_cell target_cell,
-                        struct grid_cell * overlap_buffer) {
+                        struct yac_grid_cell * source_cell,
+                        struct yac_grid_cell target_cell,
+                        struct yac_grid_cell * overlap_buffer) {
 
   if (target_cell.num_corners < 2) {
     for (size_t n = 0; n < N; n++ ) overlap_buffer[n].num_corners = 0;
@@ -1183,8 +1183,8 @@ void yac_cell_clipping (size_t N,
 }
 
 static void yac_lon_lat_cell_lat_clipping(
-  struct grid_cell * cell, double z_upper_bound, double z_lower_bound,
-  struct grid_cell * overlap_buffer) {
+  struct yac_grid_cell * cell, double z_upper_bound, double z_lower_bound,
+  struct yac_grid_cell * overlap_buffer) {
 
   double cell_upper_bound = cell->coordinates_xyz[0][2];
   double cell_lower_bound = cell->coordinates_xyz[2][2];
@@ -1313,9 +1313,9 @@ static double get_closest_pole(struct point_list * cell_list) {
 
 /*this routine is potentially being used in the CDO*/
 void yac_cell_lat_clipping (size_t N,
-                            struct grid_cell * cells,
+                            struct yac_grid_cell * cells,
                             double lat_bounds[2], // lat in rad
-                            struct grid_cell * overlap_buffer) {
+                            struct yac_grid_cell * overlap_buffer) {
 
   double z_bounds[2] = {sin(lat_bounds[0]), sin(lat_bounds[1])};
   int upper_bound_idx = lat_bounds[0] < lat_bounds[1];
@@ -1453,7 +1453,7 @@ void yac_correct_weights ( size_t nSourceCells, double * weight ) {
 
 /* ---------------------------------------------------- */
 
-static int get_cell_points_ordering(struct grid_cell cell) {
+static int get_cell_points_ordering(struct yac_grid_cell cell) {
 
   YAC_ASSERT(
     cell.num_corners > 2, "ERROR(get_cell_points_ordering): invalid cell")
@@ -1613,7 +1613,7 @@ static size_t remove_zero_length_edges(struct point_list * list) {
 }
 
 static size_t generate_point_list(
-  struct point_list * list, struct grid_cell cell, int cell_ordering,
+  struct point_list * list, struct yac_grid_cell cell, int cell_ordering,
   struct yac_circle * circle_buffer) {
 
   reset_point_list(list);
@@ -1744,7 +1744,7 @@ static inline enum yac_edge_type circle2edge_type(enum yac_circle_type type) {
 }
 
 static void generate_cell(struct point_list * list,
-                          struct grid_cell * cell) {
+                          struct yac_grid_cell * cell) {
 
   if (list->start == NULL) {
 

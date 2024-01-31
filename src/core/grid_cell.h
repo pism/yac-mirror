@@ -13,7 +13,7 @@ enum yac_edge_type {
    LON_CIRCLE_EDGE   = 2, //!< longitude circle
 };
 
-struct grid_cell {
+struct yac_grid_cell {
    double (*coordinates_xyz)[3];
    enum yac_edge_type * edge_type;
    size_t num_corners;
@@ -35,7 +35,7 @@ enum yac_cell_type {
  * @see free_grid_cell
  * @see get_grid_cell
  */
-void yac_init_grid_cell(struct grid_cell * cell);
+void yac_init_grid_cell(struct yac_grid_cell * cell);
 
 /**
  * copies a given grid cell
@@ -44,14 +44,14 @@ void yac_init_grid_cell(struct grid_cell * cell);
  * @remarks out_cell needs to be a cell that has previously been
  *          initialised or a cell that already contains valid data
  */
-void yac_copy_grid_cell(struct grid_cell in_cell, struct grid_cell * out_cell);
+void yac_copy_grid_cell(struct yac_grid_cell in_cell, struct yac_grid_cell * out_cell);
 
 /**
  * frees all memory associated with a grid_cell object and reinitialised
  * the cell
  * @param[in,out] cell
  */
-void yac_free_grid_cell(struct grid_cell * cell);
+void yac_free_grid_cell(struct yac_grid_cell * cell);
 
 #ifdef YAC_DEBUG_GRIC_CELL
 /**
@@ -61,7 +61,7 @@ void yac_free_grid_cell(struct grid_cell * cell);
  * @param[in] cell
  * @param[in] name
  */
-void print_grid_cell(FILE * stream, struct grid_cell cell, char * name);
+void print_grid_cell(FILE * stream, struct yac_grid_cell cell, char * name);
 #endif
 
 #endif // GRID_CELL_H

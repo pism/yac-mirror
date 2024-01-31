@@ -11,7 +11,7 @@
 #include "ensure_array_size.h"
 #include "geometry.h"
 
-void yac_init_grid_cell(struct grid_cell * cell) {
+void yac_init_grid_cell(struct yac_grid_cell * cell) {
 
    cell->coordinates_xyz = NULL;
    cell->edge_type = NULL;
@@ -20,7 +20,7 @@ void yac_init_grid_cell(struct grid_cell * cell) {
 }
 
 static void ensure_grid_cell_size(
-  struct grid_cell * cell, size_t num_corners) {
+  struct yac_grid_cell * cell, size_t num_corners) {
 
   if (num_corners > cell->array_size) {
     cell->coordinates_xyz = xrealloc(cell->coordinates_xyz, num_corners *
@@ -31,7 +31,7 @@ static void ensure_grid_cell_size(
   }
 }
 
-void yac_copy_grid_cell(struct grid_cell in_cell, struct grid_cell * out_cell) {
+void yac_copy_grid_cell(struct yac_grid_cell in_cell, struct yac_grid_cell * out_cell) {
 
    ensure_grid_cell_size(out_cell, in_cell.num_corners);
    memcpy(out_cell->coordinates_xyz, in_cell.coordinates_xyz,
@@ -41,7 +41,7 @@ void yac_copy_grid_cell(struct grid_cell in_cell, struct grid_cell * out_cell) {
    out_cell->num_corners = in_cell.num_corners;
 }
 
-void yac_free_grid_cell(struct grid_cell * cell) {
+void yac_free_grid_cell(struct yac_grid_cell * cell) {
 
    if (cell->coordinates_xyz != NULL) free(cell->coordinates_xyz);
    if (cell->edge_type != NULL) free(cell->edge_type);
@@ -50,7 +50,7 @@ void yac_free_grid_cell(struct grid_cell * cell) {
 }
 
 static void set_triangle(
-  struct grid_cell cell, struct grid_cell * triangle, size_t idx[3]) {
+  struct yac_grid_cell cell, struct yac_grid_cell * triangle, size_t idx[3]) {
 
   ensure_grid_cell_size(triangle, 3);
   for (size_t i = 0; i < 3; ++i) {
@@ -64,7 +64,7 @@ static void set_triangle(
 }
 
 void yac_triangulate_cell(
-  struct grid_cell cell, size_t start_corner, struct grid_cell * triangles) {
+  struct yac_grid_cell cell, size_t start_corner, struct yac_grid_cell * triangles) {
 
   size_t num_corners = cell.num_corners;
 
@@ -195,7 +195,7 @@ void yac_triangulate_cell_indices(
 }
 
 #ifdef YAC_DEBUG_GRID_CELL
-void print_grid_cell(FILE * stream, struct grid_cell cell, char * name) {
+void print_grid_cell(FILE * stream, struct yac_grid_cell cell, char * name) {
 
   char * out = NULL;
   size_t out_array_size = 0;
