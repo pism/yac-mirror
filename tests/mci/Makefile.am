@@ -136,6 +136,8 @@ XFAIL_TESTS = \
 if TEST_MPI
 if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests one by one:
+#   The following dependencies are generated with
+#   $(top_srcdir)/config/mpi_test_deps.sh.
 test_restart2.log: test_restart.log
 test_restart.log: test_query_routines_c.log
 test_query_routines_c.log: test_query_routines.log

@@ -35,7 +35,8 @@ XFAIL_TESTS = \
 
 if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests one by one:
-
+#   The following dependencies are generated with
+#   $(top_srcdir)/config/mpi_test_deps.sh.
 endif
 
 AM_CPPFLAGS = \
