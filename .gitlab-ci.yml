@@ -140,7 +140,7 @@ check_license:
     - *build_external
     - |
       EXTERNAL_NAME=mtime
-      EXTERNAL_URL=https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.dkrz.de/icon-libraries/libmtime.git
+      EXTERNAL_URL=https://gitlab.dkrz.de/icon-libraries/libmtime.git
       EXTERNAL_TAG=1.0.10
     - *build_external
   artifacts:
