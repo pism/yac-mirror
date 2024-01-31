@@ -5,19 +5,6 @@
 lib_LIBRARIES = libyac_utils.a
 
 include_HEADERS = \
-    duplicate_stencils.h \
-    generate_cubed_sphere.h \
-    generate_reg2d.h \
-    grid2vtk.h \
-    read_cube_csv_grid.h \
-    read_fesom_grid.h \
-    read_grid.h \
-    read_icon_grid.h \
-    read_mpiom_grid.h \
-    read_scrip_grid.h \
-    read_woa_data.h \
-    test_function.h \
-    vtk_output.h \
     yac_utils.h
 
 if FCMODUC
@@ -57,6 +44,21 @@ libyac_utils_a_SOURCES = \
     vtk_output.c \
     vtk_output.h
 
+utils_headers = \
+    generate_cubed_sphere.h \
+    generate_reg2d.h \
+    grid2vtk.h \
+    read_cube_csv_grid.h \
+    test_function.h \
+    vtk_output.h \
+    read_grid.h \
+    read_fesom_grid.h \
+    read_icon_grid.h \
+    read_mpiom_grid.h \
+    read_scrip_grid.h \
+    read_woa_data.h \
+    duplicate_stencils.h
+
 AM_CPPFLAGS = \
     -I$(top_srcdir)/src/core \
     -I$(top_builddir)/src \
@@ -74,8 +76,19 @@ AM_FCFLAGS = $(PIC_FCFLAGS)
 $(mo_yac_utils_mod): mo_yac_utils.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
 
+all-local: yac_utils.h
+
+yac_utils.h: $(utils_headers)
+	echo "#include \"yac_core.h\"" > $@
+	{ for f in $(utils_headers); do \
+	    echo "// $$f"; \
+	    grep -v "#include \"" "$(abs_top_srcdir)/contrib/$$f"; \
+	    echo ""; \
+	  done; \
+	} >> $@
+
 mostlyclean-local:
-	-rm -f *.$(FCMODEXT)
+	-rm -f *.$(FCMODEXT) yac_utils.h
 
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
 # and might not be compatible with the Fortran compiler:

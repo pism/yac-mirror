@@ -14,7 +14,7 @@
 
 #include "yac_interface.h"
 #include "yac_core.h"
-#include "vtk_output.h"
+#include "yac_utils.h"
 
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 

@@ -18,9 +18,7 @@
 #include <math.h>
 #include "yac_interface.h"
 #include "yac_core.h"
-#include "vtk_output.h"
-#include "generate_reg2d.h"
-#include "test_function.h"
+#include "yac_utils.h"
 
 /* ------------------------------------------------- */
 

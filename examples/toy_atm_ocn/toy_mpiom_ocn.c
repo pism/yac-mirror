@@ -10,9 +10,7 @@
 #include <unistd.h>
 #include <math.h>
 #include "yac_interface.h"
-#include "vtk_output.h"
-#include "read_mpiom_grid.h"
-#include "test_function.h"
+#include "yac_utils.h"
 
 /* ------------------------------------------------- */
 

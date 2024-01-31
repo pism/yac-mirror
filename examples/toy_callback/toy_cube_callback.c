@@ -8,13 +8,7 @@
 #include <unistd.h>
 #include <math.h>
 #include "yac_interface.h"
-#include "generate_cubed_sphere.h"
-#include "test_function.h"
-
-#define VTK_OUTPUT
-#ifdef VTK_OUTPUT
-#include "vtk_output.h"
-#endif
+#include "yac_utils.h"
 
 /* ------------------------------------------------- */
 

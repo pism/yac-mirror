@@ -12,11 +12,7 @@
 #include <string.h>
 
 #include "yac_interface.h"
-#include "read_icon_grid.h"
-#include "event.h"
-#include "test_function.h"
-
-#define MIN(a,b) ((a) < (b) ? (a) : (b))
+#include "yac_utils.h"
 
 struct {
 

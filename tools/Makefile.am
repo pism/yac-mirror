@@ -10,8 +10,8 @@ noinst_PROGRAMS += \
 endif
 
 AM_CPPFLAGS = \
-    -I$(top_srcdir)/contrib \
     -I$(top_srcdir)/src \
+    -I$(top_builddir)/contrib \
     -I$(top_builddir)/src/core
 
 AM_CFLAGS = \

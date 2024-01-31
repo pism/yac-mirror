@@ -44,7 +44,7 @@ endif
 AM_CPPFLAGS = \
     -I$(top_srcdir)/src/mci \
     -I$(top_builddir)/src/core \
-    -I$(top_srcdir)/contrib
+    -I$(top_builddir)/contrib
 
 AM_CFLAGS = \
     $(MPI_CFLAGS) \

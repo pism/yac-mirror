@@ -12,9 +12,7 @@
 #include <netcdf.h>
 #include <string.h>
 #include "yac_interface.h"
-#include "vtk_output.h"
-#include "read_scrip_grid.h"
-#include "test_function.h"
+#include "yac_utils.h"
 
 enum interp_stack_type {
   INTERP_STACK_CONSERV_DESTAREA,

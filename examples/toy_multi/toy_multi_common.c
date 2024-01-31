@@ -13,7 +13,7 @@
 #include <stdint.h>
 #include "yac_interface.h"
 #include "yac_core.h"
-#include "vtk_output.h"
+#include "yac_utils.h"
 
 #include "toy_multi_common.h"
 

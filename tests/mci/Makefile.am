@@ -180,6 +180,7 @@ AM_CPPFLAGS = \
     -I$(top_srcdir)/src/core \
     -I$(top_builddir)/src/core \
     -I$(top_srcdir)/contrib \
+    -I$(top_builddir)/contrib \
     -I$(top_srcdir)/tests/common
 
 AM_CFLAGS = \
