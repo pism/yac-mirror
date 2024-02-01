@@ -19,8 +19,8 @@ workflow:
 #   - builds externals (mtime and yaxt)
 #   - generates the coverage report data
 # test:
-#   - run_test_*: build and test YAC
-#   - check_warning_*: checks output of run_test_* compiler outputs
+#   - test_*: build and test YAC
+#   - check_warning_*: checks output of test_* compiler outputs
 #     - fails if it contains warings -> pipeline can still run
 #       successfully, but with warning
 # document:
@@ -233,7 +233,7 @@ gen_cov_data:
       - ./*/test-suite.log
     expire_in: 30min
 
-run_test_levante_gcc:
+test_levante_gcc:
   stage: test
   needs:
     - build_externals_levante_gcc
@@ -268,7 +268,7 @@ run_test_levante_gcc:
       - ./*/test-suite.log
     expire_in: 30min
 
-run_test_levante_intel:
+test_levante_intel:
   stage: test
   needs:
     - build_externals_levante_intel
@@ -302,7 +302,7 @@ run_test_levante_intel:
       - ./*/test-suite.log
     expire_in: 120min
 
-run_test_levante_gcc_long_double_64:
+test_levante_gcc_long_double_64:
   stage: test
   needs:
     - build_externals_levante_gcc
@@ -337,7 +337,7 @@ run_test_levante_gcc_long_double_64:
       - ./*/test-suite.log
     expire_in: 30min
 
-run_test_levante_gcc_core_only:
+test_levante_gcc_core_only:
   stage: test
   needs:
     - build_externals_levante_gcc
@@ -369,7 +369,7 @@ run_test_levante_gcc_core_only:
       - ./*/test-suite.log
     expire_in: 30min
 
-run_test_levante_gcc_O3:
+test_levante_gcc_O3:
   stage: test
   needs:
     - build_externals_levante_gcc
@@ -408,7 +408,7 @@ run_test_levante_gcc_O3:
       MKL_CFLAGS='`pkg-config --cflags mkl-static-lp64-seq`'
       MKL_CLIBS='`pkg-config --libs mkl-static-lp64-seq`'"
 
-run_test_levante_gcc_disable_netcdf:
+test_levante_gcc_disable_netcdf:
   stage: test
   needs:
     - build_externals_levante_gcc
@@ -443,7 +443,7 @@ run_test_levante_gcc_disable_netcdf:
       - ./*/test-suite.log
     expire_in: 30min
 
-run_test_macos_gcc:
+test_macos_gcc:
   stage: test
   needs:
     - build_externals_macos_gcc
