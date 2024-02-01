@@ -120,7 +120,7 @@ check_license:
   - pip install 'jinja2<3.1' gcovr==5.2
 
 .build_external: &build_external
-    - mkdir $EXTERNALS_BUILD_DIR/$EXTERNAL_NAME
+    - mkdir -p $EXTERNALS_BUILD_DIR/$EXTERNAL_NAME
     - cd $EXTERNALS_BUILD_DIR/$EXTERNAL_NAME
     - curl -L $EXTERNAL_URL | tar xz --strip-components=1
     - >
@@ -138,7 +138,8 @@ check_license:
   script:
     - EXTERNALS_BUILD_DIR=$CI_PROJECT_DIR/externals_build
     - EXTERNALS_DIR=$CI_PROJECT_DIR/externals
-    - mkdir $EXTERNALS_BUILD_DIR
+# Some runners do not perform a full clean-up before the job start
+    - rm -rf $EXTERNALS_BUILD_DIR
     - |
       EXTERNAL_NAME=yaxt
       EXTERNAL_TAG=release-0.9.1
