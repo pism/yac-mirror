@@ -136,8 +136,8 @@ check_license:
     - curl -L $EXTERNAL_URL | tar xz --strip-components=1
     - >
       ./configure
-      --disable-silent-rules
       --disable-maintainer-mode
+      --disable-silent-rules
       --prefix=$EXTERNALS_DIR/$EXTERNAL_NAME
     - cat config.log
     - make -j8 install
@@ -204,16 +204,16 @@ gen_cov_data:
     - test -f ./configure || ./autogen.sh
     - >
       ./configure
-      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-external-mtime=yes
-      --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
-      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
-      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --disable-mpi-checks
-      --enable-python-bindings
       --disable-silent-rules
-      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
+      --enable-python-bindings
+      --with-external-mtime=yes
+      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
+      --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
+      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
+      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
+      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
     - make -j8 check
   artifacts:
     when: always
@@ -243,16 +243,16 @@ test_levante_gcc:
     - test -f ./configure || ./autogen.sh
     - >
       ./configure
-      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-external-mtime=yes
-      --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
-      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
-      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --disable-mpi-checks
-      --enable-python-bindings
       --disable-silent-rules
-      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
+      --enable-python-bindings
+      --with-external-mtime=yes
+      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
+      --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
+      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
+      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
+      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
 # run tests
@@ -278,14 +278,14 @@ test_levante_intel:
     - test -f ./configure || ./autogen.sh
     - >
       ./configure
+      --disable-mpi-checks
+      --disable-silent-rules
+      --enable-python-bindings
+      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-f7hh57
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
-      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --disable-mpi-checks
-      --enable-python-bindings
-      --disable-silent-rules
-      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
+      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
 # run tests
@@ -312,16 +312,16 @@ test_levante_gcc_long_double_64:
     - test -f ./configure || ./autogen.sh
     - >
       ./configure
-      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-external-mtime=yes
-      --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
-      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
-      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --disable-mpi-checks
-      --enable-python-bindings
       --disable-silent-rules
-      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
+      --enable-python-bindings
+      --with-external-mtime=yes
+      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
+      --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
+      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
+      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
+      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
 # run tests
@@ -347,13 +347,13 @@ test_levante_gcc_core_only:
     - test -f ./configure || ./autogen.sh
     - >
       ./configure
+      --disable-mpi-checks
+      --disable-silent-rules
+      --enable-lib-core-only
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
-      --disable-mpi-checks
-      --enable-lib-core-only
-      --disable-silent-rules
-      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
+      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
 # run tests
@@ -418,16 +418,16 @@ test_levante_gcc_disable_netcdf:
     - test -f ./configure || ./autogen.sh
     - >
       ./configure
+      --disable-mpi-checks
+      --disable-netcdf
+      --disable-silent-rules
+      --enable-python-bindings
       --with-external-mtime=yes
+      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
       --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
-      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --disable-netcdf
-      --disable-mpi-checks
-      --enable-python-bindings
-      --disable-silent-rules
-      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
+      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
 # run tests
@@ -474,14 +474,14 @@ test_macos_gcc:
 
 gen_doxy_html:
   stage: document
+  needs:
+    - job: gen_cov_data
+      artifacts: false
   extends: .check_warnings
   variables:
     PLANTUML_JAR: '/usr/share/java/plantuml.jar'
     AWK_SCRIPT: '/warning/ && !/doc\/Doxyfile/ && !/doxygen -u/ && !/DOT_GRAPH_MAX_NODES/'
     OUTPUT_FILE: doxy.err
-  needs:
-    - job: gen_cov_data
-      artifacts: false
   script:
     - doxygen --version
     - doxygen doc/Doxyfile 2> >(tee doxy.err)
