@@ -45,15 +45,15 @@ check_license:
   tags:
     - sphinx
 
-.levante_load_basic_modules: &levante_load_basic_modules
+.levante_basic_environment: &levante_basic_environment
   - . /sw/etc/profile.levante
   - module purge
 
 .macos_basic_environment: &macos_basic_environment
   - export PATH="$HOME/gitlab-runner/sw/YAC-dev/bin:$PATH"
 
-.levante_load_gcc_modules: &levante_load_gcc_modules
-  - *levante_load_basic_modules
+.levante_gcc_environment: &levante_gcc_environment
+  - *levante_basic_environment
   - >
     module load
     gcc/11.2.0-gcc-11.2.0
@@ -62,8 +62,8 @@ check_license:
     hdf5/1.12.1-openmpi-4.1.2-gcc-11.2.0
     intel-oneapi-mkl/2022.0.1-gcc-11.2.0
 
-.levante_load_intel_modules: &levante_load_intel_modules
-  - *levante_load_basic_modules
+.levante_intel_environment: &levante_intel_environment
+  - *levante_basic_environment
   - >
     module load
     gcc/11.2.0-gcc-11.2.0
@@ -73,7 +73,7 @@ check_license:
     hdf5/1.12.1-intel-2021.5.0
     intel-oneapi-mkl/2022.0.1-gcc-11.2.0
 
-.levante_setup_python: &levante_setup_python
+.levante_python_environement: &levante_python_environement
   - /sw/spack-levante/python-3.9.9-fwvsvi/bin/python -m venv $CI_PROJECT_DIR/install_dir/python-venv/yac-ci
   - . $CI_PROJECT_DIR/install_dir/python-venv/yac-ci/bin/activate
   - pip install --upgrade pip setuptools
@@ -112,16 +112,16 @@ check_license:
     - .init_build_levante
     - .init_openmpi
   before_script:
-    - *levante_load_gcc_modules
-    - *levante_setup_python
+    - *levante_gcc_environment
+    - *levante_python_environement
 
 .init_build_levante_intel:
   extends:
     - .init_build_levante
     - .init_openmpi
   before_script:
-    - *levante_load_intel_modules
-    - *levante_setup_python
+    - *levante_intel_environment
+    - *levante_python_environement
 
 .init_build_macos_gcc:
   extends:
