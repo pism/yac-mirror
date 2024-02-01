@@ -185,22 +185,16 @@ build_externals_levante_gcc:
   extends:
     - .init_build_levante_gcc
     - .build_externals
-  before_script:
-    - *levante_load_gcc_modules
 
 build_externals_levante_intel:
   extends:
     - .init_build_levante_intel
     - .build_externals
-  before_script:
-    - *levante_load_intel_modules
 
 build_externals_macos_gcc:
   extends:
     - .init_build_macos_gcc
     - .build_externals
-  before_script:
-    - *macos_basic_environment
 
 gen_cov_data:
   stage: prepare
@@ -353,8 +347,6 @@ run_test_levante_gcc_core_only:
   variables:
     CFLAGS: -O0 -g -Wall
     FCFLAGS: -O0 -g
-  before_script:
-    - *levante_load_gcc_modules
   script:
     - test -f ./configure || ./autogen.sh
     - >
