@@ -48,7 +48,6 @@ check_license:
 .load_basic_modules: &load_basic_modules
   - . /sw/etc/profile.levante
   - module purge
-  - module load git
 
 .load_gcc_modules: &load_gcc_modules
   - *load_basic_modules
@@ -114,9 +113,9 @@ check_license:
   - pip install 'jinja2<3.1' gcovr==5.2
 
 .build_external: &build_external
-    - cd $EXTERNALS_BUILD_DIR
-    - git clone --depth 1 --branch $EXTERNAL_TAG $EXTERNAL_URL $EXTERNAL_NAME
-    - cd $EXTERNAL_NAME
+    - mkdir $EXTERNALS_BUILD_DIR/$EXTERNAL_NAME
+    - cd $EXTERNALS_BUILD_DIR/$EXTERNAL_NAME
+    - curl -L $EXTERNAL_URL | tar xz --strip-components=1
     - >
       ./configure
       --disable-silent-rules
@@ -135,13 +134,13 @@ check_license:
     - mkdir $EXTERNALS_BUILD_DIR
     - |
       EXTERNAL_NAME=yaxt
-      EXTERNAL_URL=https://gitlab.dkrz.de/dkrz-sw/yaxt.git
       EXTERNAL_TAG=release-0.9.1
+      EXTERNAL_URL=https://gitlab.dkrz.de/dkrz-sw/yaxt/-/archive/$EXTERNAL_TAG/yaxt-$EXTERNAL_TAG.tar.gz
     - *build_external
     - |
       EXTERNAL_NAME=mtime
-      EXTERNAL_URL=https://gitlab.dkrz.de/icon-libraries/libmtime.git
       EXTERNAL_TAG=1.0.10
+      EXTERNAL_URL=https://gitlab.dkrz.de/icon-libraries/libmtime/-/archive/$EXTERNAL_TAG/libmtime-$EXTERNAL_TAG.tar.gz
     - *build_external
   artifacts:
     when: always
