@@ -6,6 +6,8 @@
 workflow:
   rules:
     - if: $CI_COMMIT_BRANCH == "master"
+    - if: $CI_PROJECT_ID != "413"
+      when: never
     - if: $CI_COMMIT_BRANCH == "to_be_checked"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
@@ -32,6 +34,8 @@ stages:
 
 check_license:
   stage: lint
+  rules:
+    - if: $CI_PROJECT_ID == "413"
   before_script:
     - pip install --upgrade pip
     - pip install reuse
@@ -79,6 +83,8 @@ check_license:
   variables:
     CFLAGS: -O2 -g
     FCFLAGS: -O2 -g
+  rules:
+    - if: $CI_PROJECT_ID == "413"
 
 .init_build_levante:
   extends: .init_build
@@ -477,6 +483,7 @@ gen_doxy_html:
   needs:
     - job: gen_cov_data
       artifacts: false
+      optional: true
   extends: .check_warnings
   variables:
     PLANTUML_JAR: '/usr/share/java/plantuml.jar'
@@ -498,6 +505,8 @@ gen_cov_rep_html:
   needs:
     - gen_cov_data
   extends: .init_build_levante_gcc
+  rules:
+    - if: $CI_PROJECT_ID == "413"
   script:
     - *install_gcovr
     - mkdir coverage_tests
@@ -532,14 +541,15 @@ pages:
   variables:
     GIT_STRATEGY: none
   needs:
-    - gen_cov_rep_html
+    - job: gen_cov_rep_html
+      optional: true
     - gen_doxy_html
   rules:
     - if: $CI_COMMIT_BRANCH == "master"
   script:
     - mv doc/html/ public/
-    - mv coverage/ public/coverage
-    - mv coverage_tests public/coverage_tests
+    - test ! -d coverage || mv coverage/ public/coverage
+    - test ! -d coverate_tests || mv coverage_tests public/coverage_tests
   artifacts:
     expire_in: 30min
     paths:
