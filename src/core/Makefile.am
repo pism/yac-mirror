@@ -151,6 +151,9 @@ libyac_core_a_SOURCES = \
     feenableexcept.h \
     interpolation_internal.h
 
+AM_CPPFLAGS = \
+    -I$(top_builddir)/src
+
 AM_CFLAGS = \
     $(PIC_CFLAGS) \
     $(MPI_CFLAGS) \

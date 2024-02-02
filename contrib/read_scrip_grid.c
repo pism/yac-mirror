@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "yac_config.h"
 #ifdef YAC_NETCDF_ENABLED
 #include <netcdf.h>
 #endif

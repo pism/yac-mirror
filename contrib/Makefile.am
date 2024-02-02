@@ -58,7 +58,7 @@ libyac_utils_a_SOURCES = \
     vtk_output.h
 
 AM_CPPFLAGS = \
-    -I$(top_srcdir)/src \
+    -I$(top_builddir)/src \
     -I$(top_srcdir)/src/core
 
 AM_CFLAGS = \
