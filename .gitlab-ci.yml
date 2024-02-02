@@ -2,7 +2,8 @@
 #
 # SPDX-License-Identifier: CC0-1.0
 
-#run for all commits to the master branch and for merge requests
+# run for all commits to the master branch and for merge requests to the
+# development repository
 workflow:
   rules:
     - if: $CI_COMMIT_BRANCH == "master"
@@ -11,19 +12,20 @@ workflow:
     - if: $CI_COMMIT_BRANCH == "to_be_checked"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-# lint:
+# lint (development repository only):
 #   - check license compliance
-# prepare:
+# prepare (development repository only):
 #   - builds externals (mtime and yaxt)
 #   - generates the coverage report data
-# test:
+# test (development repository only):
 #   - test_*: build and test YAC
 #   - check_warning_*: checks output of test_* compiler outputs
-#     - fails if it contains warings -> pipeline can still run
+#     - fails if it contains warnings -> pipeline can still run
 #       successfully, but with warning
-# document:
-#   - generate html doxygen documentation and html coverage report
-# publish:
+# document (all repositories):
+#   - generate html doxygen documentation
+#   - generate coverage reports (development repository only)
+# publish (all repositories):
 #   - uploads html pages
 stages:
   - lint
