@@ -158,8 +158,10 @@ extern int YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
             called, while not providing the group name "yac, to exclude
             a process from later collective yac-calls.
 */
-void yac_cmpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
-  MPI_Comm * group_comms);
+     void yac_cmpi_handshake( MPI_Comm comm,
+                              size_t n,
+                              char const** group_names,
+                              MPI_Comm * group_comms );
 
 /** Getter function for the default instance
 
@@ -169,7 +171,7 @@ void yac_cmpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
     @returns The instance id of the default instance
 
  */
-int yac_cget_default_instance_id();
+     int yac_cget_default_instance_id();
 
 /** Elementary initialisation of the whole system
 
@@ -212,7 +214,8 @@ int yac_cget_default_instance_id();
      @remark In case the user has multiple YAC instances in parallel, he has
              to initialise YAXT himself.
 */
-    void yac_cinit_comm_instance ( MPI_Comm comm, int * yac_instance_id );
+    void yac_cinit_comm_instance ( MPI_Comm comm,
+                                   int * yac_instance_id );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -241,14 +244,14 @@ int yac_cget_default_instance_id();
      @param[in] yac_instance_id YAC instance id
      @param[in] yaml_file       YAML configuration file
 */
-void yac_cread_config_yaml_instance( int yac_instance_id,
-  const char * yaml_file);
+     void yac_cread_config_yaml_instance( int yac_instance_id,
+                                          const char * yaml_file);
 
 /** Function for reading configuration from YAML configuration file
 
      @param[in] yaml_file       YAML configuration file
 */
-void yac_cread_config_yaml(const char * yaml_file);
+     void yac_cread_config_yaml(const char * yaml_file);
 
 /** Function for reading configuration from JSON configuration file for a specific
  *  YAC instance
@@ -256,14 +259,14 @@ void yac_cread_config_yaml(const char * yaml_file);
      @param[in] yac_instance_id YAC instance id
      @param[in] json_file       JSON configuration file
 */
-void yac_cread_config_json_instance( int yac_instance_id,
-  const char * json_file);
+     void yac_cread_config_json_instance( int yac_instance_id,
+                                          const char * json_file);
 
 /** Function for reading configuration from JSON configuration file
 
      @param[in] json_file       JSON configuration file
 */
-void yac_cread_config_json(const char * json_file);
+     void yac_cread_config_json( const char * json_file );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -320,7 +323,7 @@ void yac_cread_config_json(const char * json_file);
 
 /** Defines the calendar of the default instance
 
-    @param[in] calendar The calendar @see YAC_PROLEPTIC_GREGORIAN etc.
+     @param[in] calendar The calendar @see YAC_PROLEPTIC_GREGORIAN etc.
 */
 
      void yac_cdef_calendar ( int calendar );
@@ -354,23 +357,24 @@ void yac_cread_config_json(const char * json_file);
      @param[in]  comp_name name of the component
      @param[out] comp_id   component Id
      @remark this call does not finish the component definition phase. I.e. the
-     component communicators are not set up after this call.
+             component communicators are not set up after this call.
 */
 
-void yac_cpredef_comp(char const * comp_name, int * comp_id);
+     void yac_cpredef_comp( char const * comp_name,
+                            int * comp_id );
 
 /** Non-blocking pre-definition of a component.
 
-    @param[in]  yac_instance_id id of the YAC instance
-    @param[in]  comp_name name of the component
-    @param[out] comp_id   component Id
-    @remark this call does not finish the component definition phase. I.e. the
-    component communicators are not set up after this call.
+     @param[in]  yac_instance_id id of the YAC instance
+     @param[in]  comp_name name of the component
+     @param[out] comp_id   component Id
+     @remark this call does not finish the component definition phase. I.e. the
+             component communicators are not set up after this call.
 */
 
-void yac_cpredef_comp_instance(int yac_instance_id,
-                               char const * comp_name,
-                               int * comp_id);
+     void yac_cpredef_comp_instance( int yac_instance_id,
+                                     char const * comp_name,
+                                     int * comp_id );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -768,15 +772,15 @@ void yac_cpredef_comp_instance(int yac_instance_id,
              a calendar using \ref yac_csync_def.
 */
 
-       void yac_cdef_field_mask ( char const * field_name,
-                                  int const component_id,
-                                  int const * point_ids,
-                                  int const * mask_ids,
-                                  int const num_pointsets,
-                                  int collection_size,
-                                  const char* timestep,
-                                  int time_unit,
-                                  int * field_id );
+     void yac_cdef_field_mask ( char const * field_name,
+                                int const component_id,
+                                int const * point_ids,
+                                int const * mask_ids,
+                                int const num_pointsets,
+                                int collection_size,
+                                const char* timestep,
+                                int time_unit,
+                                int * field_id );
 
 /* -------------------------------------------------------------------------- */
 
@@ -792,333 +796,377 @@ void yac_cpredef_comp_instance(int yac_instance_id,
              field. (see \ref frac_mask_desc)
 */
 
-     void yac_cenable_field_frac_mask(
-       const char* comp_name, const char* grid_name, const char* field_name,
-       double frac_mask_fallback_value);
+     void yac_cenable_field_frac_mask( const char* comp_name,
+                                       const char* grid_name,
+                                       const char* field_name,
+                                       double frac_mask_fallback_value);
 
 /** Enables fractional masking for a coupling field and sets the fallback value
 
-    @param[in] yac_instance_id
-    @param[in]  comp_name
-    @param[in]  grid_name
-    @param[in]  field_name
-    @param[in]  frac_mask_fallback_value fractional mask fallback value
-    @remark If this field is used as a source in couple, the user will have
-            to provide a fractional mask for all source points along with the
-            source field values in all put/exchange operations of this
-            field. (see \ref frac_mask_desc)
+     @param[in] yac_instance_id
+     @param[in]  comp_name
+     @param[in]  grid_name
+     @param[in]  field_name
+     @param[in]  frac_mask_fallback_value fractional mask fallback value
+     @remark If this field is used as a source in couple, the user will have
+             to provide a fractional mask for all source points along with the
+             source field values in all put/exchange operations of this
+             field. (see \ref frac_mask_desc)
 */
 
      void yac_cenable_field_frac_mask_instance(
-       int yac_instance_id, const char* comp_name, const char* grid_name,
-       const char* field_name, double frac_mask_fallback_value);
+       int yac_instance_id,
+       const char* comp_name,
+       const char* grid_name,
+       const char* field_name,
+       double frac_mask_fallback_value);
 
 /* -------------------------------------------------------------------------- */
 
 /** Define metadata for a component
-    @param[in] comp_name
-    @param[in] metadata
+     @param[in] comp_name
+     @param[in] metadata
 */
-void yac_cdef_component_metadata(const char* comp_name, const char* metadata);
+     void yac_cdef_component_metadata( const char* comp_name,
+                                       const char* metadata);
 
 /** Define metadata for a component
-    @param[in] yac_instance_id
-    @param[in] comp_name
-    @param[in] metadata
+     @param[in] yac_instance_id
+     @param[in] comp_name
+     @param[in] metadata
 */
-void yac_cdef_component_metadata_instance(int yac_instance_id, const char* comp_name,
-  const char* metadata);
+     void yac_cdef_component_metadata_instance( int yac_instance_id,
+                                                const char* comp_name,
+                                                const char* metadata);
 
 /** Define metadata for a grid for the default YAC instance
-    @param[in] grid_name
-    @param[in] metadata
+     @param[in] grid_name
+     @param[in] metadata
 */
-void yac_cdef_grid_metadata(const char* grid_name, const char* metadata);
+     void yac_cdef_grid_metadata( const char* grid_name,
+                                  const char* metadata);
 
 /** Define metadata for a grid
-    @param[in] yac_instance_id
-    @param[in] grid_name
-    @param[in] metadata
+     @param[in] yac_instance_id
+     @param[in] grid_name
+     @param[in] metadata
 */
-void yac_cdef_grid_metadata_instance(int yac_instance_id, const char* grid_name,
-  const char* metadata);
+     void yac_cdef_grid_metadata_instance( int yac_instance_id,
+                                           const char* grid_name,
+                                           const char* metadata);
 
 /** Define metadata for a field
-    @param[in] comp_name
-    @param[in] grid_name
-    @param[in] field_name
-    @param[in] metadata
+     @param[in] comp_name
+     @param[in] grid_name
+     @param[in] field_name
+     @param[in] metadata
 */
-void yac_cdef_field_metadata(const char* comp_name, const char* grid_name,
-  const char* field_name, const char* metadata);
+     void yac_cdef_field_metadata( const char* comp_name,
+                                   const char* grid_name,
+                                   const char* field_name,
+                                   const char* metadata);
 
 /** Define metadata for a field
-    @param[in] yac_instance_id
-    @param[in] comp_name
-    @param[in] grid_name
-    @param[in] field_name
-    @param[in] metadata
+     @param[in] yac_instance_id
+     @param[in] comp_name
+     @param[in] grid_name
+     @param[in] field_name
+     @param[in] metadata
 */
-void yac_cdef_field_metadata_instance(int yac_instance_id,const char* comp_name,
-  const char* grid_name, const char* field_name, const char* metadata);
+     void yac_cdef_field_metadata_instance( int yac_instance_id,
+                                            const char* comp_name,
+                                            const char* grid_name,
+                                            const char* field_name,
+                                            const char* metadata);
 
 /* -------------------------------------------------------------------------- */
 
 /** Returns the action a put/get would return for the current timestep
 
-@param[in]  field_id field id returned by \ref yac_cdef_field
-@param[out] action   action for the current timestep
+     @param[in]  field_id field id returned by \ref yac_cdef_field
+     @param[out] action   action for the current timestep
                           (\ref YAC_ACTION_NONE,
                            \ref YAC_ACTION_REDUCTION,
                            \ref YAC_ACTION_COUPLING,
                            \ref YAC_ACTION_GET_FOR_RESTART,
                            \ref YAC_ACTION_PUT_FOR_RESTART, or
                            \ref YAC_ACTION_OUT_OF_BOUND)
-@remark If the exchange type of the field is \ref YAC_EXCHANGE_TYPE_NONE,
-        this routine will return \ref YAC_ACTION_NONE.
-@remark If this routine is called before \ref yac_cenddef, the behaviour
-        is undefined.
+     @remark If the exchange type of the field is \ref YAC_EXCHANGE_TYPE_NONE,
+             this routine will return \ref YAC_ACTION_NONE.
+     @remark If this routine is called before \ref yac_cenddef, the behaviour
+             is undefined.
 */
 
-void yac_cget_action(int field_id, int * action);
+     void yac_cget_action( int field_id,
+                           int * action);
 
 /** Returns the current datetime of the field
- * @param[in] field_id
- * @returns current datetime of the field
- */
-const char * yac_cget_field_datetime(int field_id);
+
+     @param[in] field_id
+     @returns current datetime of the field
+*/
+     const char * yac_cget_field_datetime(int field_id);
 
 /* -------------------------------------------------------------------------- */
 
 /** If the action for the current timestep is \ref YAC_ACTION_NONE,
     this routine will advance the internal clock to next timestep.
 
-@param[in]  field_id field id returned by \ref yac_cdef_field
-@remark If this routine is called before \ref yac_cenddef, the behaviour
-        is undefined.
-@remark This routine can be called instead of \ref yac_cput or \ref yac_cget,
-        if these routines would not have taken any action for the current
-        timestep, in order to advance the internal clock.
+     @param[in]  field_id field id returned by \ref yac_cdef_field
+     @remark If this routine is called before \ref yac_cenddef, the behaviour
+             is undefined.
+     @remark This routine can be called instead of \ref yac_cput or \ref yac_cget,
+             if these routines would not have taken any action for the current
+             timestep, in order to advance the internal clock.
 */
 
-void yac_cupdate(int field_id);
+     void yac_cupdate(int field_id);
 
 /* -------------------------------------------------------------------------- */
 
 /** Get an extended coupling configuration (all parameters are set
     to the default values)
-    @param[out] ext_couple_config_id extended coupling configuration
+     @param[out] ext_couple_config_id extended coupling configuration
  */
-void yac_cget_ext_couple_config(int * ext_couple_config_id);
+     void yac_cget_ext_couple_config(int * ext_couple_config_id);
 
 /** Frees an extended coupling configuration
-    @param[in] ext_couple_config_id
+     @param[in] ext_couple_config_id
  */
-void yac_cfree_ext_couple_config(int ext_couple_config_id);
+     void yac_cfree_ext_couple_config(int ext_couple_config_id);
 
 /** Sets the weight file name
-    @param[in] ext_couple_config_id extended coupling configuration
-    @param[in] weight_file name of a weight file
-    @remark if (weight_file == NULL) no weight file will be written
-    @remark YAC will write out the wight file in parallel.
-            This parallel output can be configured as described here:
-            \ref io_config_detail
+     @param[in] ext_couple_config_id extended coupling configuration
+     @param[in] weight_file name of a weight file
+     @remark if (weight_file == NULL) no weight file will be written
+     @remark YAC will write out the wight file in parallel.
+             This parallel output can be configured as described here:
+             \ref io_config_detail
  */
-void yac_cset_ext_couple_config_weight_file(int ext_couple_config_id,
-                                            char const * weight_file);
+     void yac_cset_ext_couple_config_weight_file( int ext_couple_config_id,
+                                                  char const * weight_file);
 
 /** Gets the weight file name
-    @param[in]  ext_couple_config_id extended coupling configuration
-    @param[out] weight_file          name of the weight file, if it is set;
-                                     NULL otherwise
+     @param[in]  ext_couple_config_id extended coupling configuration
+     @param[out] weight_file          name of the weight file, if it is set;
+                                      NULL otherwise
  */
-void yac_cget_ext_couple_config_weight_file(int ext_couple_config_id,
-                                            char const ** weight_file);
+     void yac_cget_ext_couple_config_weight_file( int ext_couple_config_id,
+                                                  char const ** weight_file);
 
 /** Sets the mapping side
-    @param[in] ext_couple_config_id extended coupling configuration
-    @param[in] mapping_side mapping side
-    @remark Valid values are: source = 1 and target = 0
+     @param[in] ext_couple_config_id extended coupling configuration
+     @param[in] mapping_side mapping side
+     @remark Valid values are: source = 1 and target = 0
  */
-void yac_cset_ext_couple_config_mapping_side(int ext_couple_config_id,
-                                             int mapping_side);
+     void yac_cset_ext_couple_config_mapping_side( int ext_couple_config_id,
+                                                   int mapping_side);
 
 /** Gets the mapping side
-    @param[in]  ext_couple_config_id extended coupling configuration
-    @param[out] mapping_side         mapping side
+     @param[in]  ext_couple_config_id extended coupling configuration
+     @param[out] mapping_side         mapping side
  */
-void yac_cget_ext_couple_config_mapping_side(int ext_couple_config_id,
-                                             int * mapping_side);
+     void yac_cget_ext_couple_config_mapping_side( int ext_couple_config_id,
+                                                   int * mapping_side);
 
 /** Sets the scale factor
-    @param[in] ext_couple_config_id extended coupling configuration
-    @param[in] scale_factor         scale factor
+     @param[in] ext_couple_config_id extended coupling configuration
+     @param[in] scale_factor         scale factor
  */
-void yac_cset_ext_couple_config_scale_factor(int ext_couple_config_id,
-                                             double scale_factor);
+     void yac_cset_ext_couple_config_scale_factor( int ext_couple_config_id,
+                                                   double scale_factor);
 
 /** Gets the scale factor
-    @param[in]  ext_couple_config_id extended coupling configuration
-    @param[out] scale_factor         scale_factor
+     @param[in]  ext_couple_config_id extended coupling configuration
+     @param[out] scale_factor         scale_factor
  */
-void yac_cget_ext_couple_config_scale_factor(int ext_couple_config_id,
-                                             double * scale_factor);
+     void yac_cget_ext_couple_config_scale_factor( int ext_couple_config_id,
+                                                   double * scale_factor);
 
 /** Sets the scale summand
-    @param[in] ext_couple_config_id extended coupling configuration
-    @param[in] scale_summand        scale summand
+     @param[in] ext_couple_config_id extended coupling configuration
+     @param[in] scale_summand        scale summand
  */
-void yac_cset_ext_couple_config_scale_summand(int ext_couple_config_id,
-                                              double scale_summand);
+     void yac_cset_ext_couple_config_scale_summand( int ext_couple_config_id,
+                                                    double scale_summand);
 
 /** Gets the scale summand
-    @param[in]  ext_couple_config_id extended coupling configuration
-    @param[out] scale_summand        scale_summand
+     @param[in]  ext_couple_config_id extended coupling configuration
+     @param[out] scale_summand        scale_summand
  */
-void yac_cget_ext_couple_config_scale_summand(int ext_couple_config_id,
-                                              double * scale_summand);
+     void yac_cget_ext_couple_config_scale_summand( int ext_couple_config_id,
+                                                    double * scale_summand);
 
 /** Sets source mask names
-    @param[in] ext_couple_config_id extended coupling configuration
-    @param[in] num_src_mask_names   number of source mask names
-    @param[in] src_mask_names       source mask names
+     @param[in] ext_couple_config_id extended coupling configuration
+     @param[in] num_src_mask_names   number of source mask names
+     @param[in] src_mask_names       source mask names
  */
-void yac_cset_ext_couple_config_src_mask_names(
-  int ext_couple_config_id, size_t num_src_mask_names,
-  char const * const * src_mask_names);
+     void yac_cset_ext_couple_config_src_mask_names(
+       int ext_couple_config_id,
+       size_t num_src_mask_names,
+       char const * const * src_mask_names);
 
 /** Gets source mask names
-    @param[in]  ext_couple_config_id extended coupling configuration
-    @param[out] num_src_mask_names   number of source mask names
-    @param[out] src_mask_names       source mask names
+     @param[in]  ext_couple_config_id extended coupling configuration
+     @param[out] num_src_mask_names   number of source mask names
+     @param[out] src_mask_names       source mask names
  */
-void yac_cget_ext_couple_config_src_mask_names(
-  int ext_couple_config_id, size_t * num_src_mask_names,
-  char const * const ** src_mask_names);
+     void yac_cget_ext_couple_config_src_mask_names(
+       int ext_couple_config_id,
+       size_t * num_src_mask_names,
+       char const * const ** src_mask_names);
 
 /** Sets target mask name
-    @param[in] ext_couple_config_id extended coupling configuration
-    @param[in] tgt_mask_name        target mask name
+     @param[in] ext_couple_config_id extended coupling configuration
+     @param[in] tgt_mask_name        target mask name
  */
-void yac_cset_ext_couple_config_tgt_mask_name(
-  int ext_couple_config_id, char const * tgt_mask_name);
+     void yac_cset_ext_couple_config_tgt_mask_name( int ext_couple_config_id,
+                                                    char const * tgt_mask_name);
 
 /** Gets target mask name
-    @param[in]  ext_couple_config_id extended coupling configuration
-    @param[out] tgt_mask_name        target mask name
+     @param[in]  ext_couple_config_id extended coupling configuration
+     @param[out] tgt_mask_name        target mask name
  */
-void yac_cget_ext_couple_config_mask_name(
-  int ext_couple_config_id, char const ** tgt_mask_name);
+     void yac_cget_ext_couple_config_mask_name( int ext_couple_config_id,
+                                                char const ** tgt_mask_name);
 
 /* -------------------------------------------------------------------------- */
 
 /** Define couple using an extended coupling configuration
-    @param[in] yac_instance_id id of the YAC instance for that the couple
-               should be defined
-    @param[in] src_comp_name component name of the source component
-    @param[in] src_grid_name grid name of the source grid
-    @param[in] src_field_name field name of the source field
-    @param[in] tgt_comp_name component name of the target component
-    @param[in] tgt_grid_name grid name of the target grid
-    @param[in] tgt_field_name field name of the target field
-    @param[in] coupling_timestep time step for the coupling
-    @param[in] time_unit unit of coupling_timestep argument
-    @param[in] time_reduction type for reducing multiple timesteps
-               @see YAC_REDUCTION_TIME_NONE etc.
-    @param[in] interp_stack_config_id id of the interpolation stack config to
-               be used
-    @param[in] src_lag lag for this couple on the source component
-    @param[in] tgt_lag lag for this couple on the target component
-    @param[in] ext_couple_config_id extended coupling configuration
+     @param[in] yac_instance_id id of the YAC instance for that the couple
+                should be defined
+     @param[in] src_comp_name component name of the source component
+     @param[in] src_grid_name grid name of the source grid
+     @param[in] src_field_name field name of the source field
+     @param[in] tgt_comp_name component name of the target component
+     @param[in] tgt_grid_name grid name of the target grid
+     @param[in] tgt_field_name field name of the target field
+     @param[in] coupling_timestep time step for the coupling
+     @param[in] time_unit unit of coupling_timestep argument
+     @param[in] time_reduction type for reducing multiple timesteps
+                @see YAC_REDUCTION_TIME_NONE etc.
+     @param[in] interp_stack_config_id id of the interpolation stack config to
+                be used
+     @param[in] src_lag lag for this couple on the source component
+     @param[in] tgt_lag lag for this couple on the target component
+     @param[in] ext_couple_config_id extended coupling configuration
  */
 
-void yac_cdef_couple_custom_instance(
-  int yac_instance_id,
-  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
-  char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
-  char const * coupling_timestep, int time_unit, int time_reduction,
-  int interp_stack_config_id, int src_lag, int tgt_lag,
-  int ext_couple_config_id);
+     void yac_cdef_couple_custom_instance( int yac_instance_id,
+                                           char const * src_comp_name,
+                                           char const * src_grid_name,
+                                           char const * src_field_name,
+                                           char const * tgt_comp_name,
+                                           char const * tgt_grid_name,
+                                           char const * tgt_field_name,
+                                           char const * coupling_timestep,
+                                           int time_unit,
+                                           int time_reduction,
+                                           int interp_stack_config_id,
+                                           int src_lag,
+                                           int tgt_lag,
+                                           int ext_couple_config_id);
 
 /** Define couple in the default yac instance using an extended
     coupling configuration
-    @param[in] src_comp_name component name of the source component
-    @param[in] src_grid_name grid name of the source grid
-    @param[in] src_field_name field name of the source field
-    @param[in] tgt_comp_name component name of the target component
-    @param[in] tgt_grid_name grid name of the target grid
-    @param[in] tgt_field_name field name of the target field
-    @param[in] coupling_timestep time step for the coupling given in the defined
-               timestep unit
-    @param[in] time_unit unit of coupling_timestep argument
-    @param[in] time_reduction type for reducing multiple timesteps
-               @see YAC_REDUCTION_TIME_NONE etc.
-    @param[in] interp_stack_config_id id of the interpolation stack config to
-               be used
-    @param[in] src_lag lag for this couple on the source component
-    @param[in] tgt_lag lag for this couple on the target component
-    @param[in] ext_couple_config_id extended coupling configuration
+     @param[in] src_comp_name component name of the source component
+     @param[in] src_grid_name grid name of the source grid
+     @param[in] src_field_name field name of the source field
+     @param[in] tgt_comp_name component name of the target component
+     @param[in] tgt_grid_name grid name of the target grid
+     @param[in] tgt_field_name field name of the target field
+     @param[in] coupling_timestep time step for the coupling given in the defined
+                timestep unit
+     @param[in] time_unit unit of coupling_timestep argument
+     @param[in] time_reduction type for reducing multiple timesteps
+                @see YAC_REDUCTION_TIME_NONE etc.
+     @param[in] interp_stack_config_id id of the interpolation stack config to
+                be used
+     @param[in] src_lag lag for this couple on the source component
+     @param[in] tgt_lag lag for this couple on the target component
+     @param[in] ext_couple_config_id extended coupling configuration
  */
 
-void yac_cdef_couple_custom(
-  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
-  char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
-  char const * coupling_timestep, int time_unit, int time_reduction,
-  int interp_stack_config_id, int src_lag, int tgt_lag,
-  int ext_couple_config_id);
+     void yac_cdef_couple_custom( char const * src_comp_name,
+                                  char const * src_grid_name,
+                                  char const * src_field_name,
+                                  char const * tgt_comp_name,
+                                  char const * tgt_grid_name,
+                                  char const * tgt_field_name,
+                                  char const * coupling_timestep,
+                                  int time_unit,
+                                  int time_reduction,
+                                  int interp_stack_config_id,
+                                  int src_lag,
+                                  int tgt_lag,
+                                  int ext_couple_config_id);
 
 /* -------------------------------------------------------------------------- */
 
 /** Define couple
-    @param[in] yac_instance_id id of the YAC instance for that the couple
-               should be defined
-    @param[in] src_comp_name component name of the source component
-    @param[in] src_grid_name grid name of the source grid
-    @param[in] src_field_name field name of the source field
-    @param[in] tgt_comp_name component name of the target component
-    @param[in] tgt_grid_name grid name of the target grid
-    @param[in] tgt_field_name field name of the target field
-    @param[in] coupling_timestep time step for the coupling
-    @param[in] time_unit unit of coupling_timestep argument
-    @param[in] time_reduction type for reducing multiple timesteps
-               @see YAC_REDUCTION_TIME_NONE etc.
-    @param[in] interp_stack_config_id id of the interpolation stack config to
-               be used
-    @param[in] src_lag lag for this couple on the source component
-    @param[in] tgt_lag lag for this couple on the target component
+     @param[in] yac_instance_id id of the YAC instance for that the couple
+                should be defined
+     @param[in] src_comp_name component name of the source component
+     @param[in] src_grid_name grid name of the source grid
+     @param[in] src_field_name field name of the source field
+     @param[in] tgt_comp_name component name of the target component
+     @param[in] tgt_grid_name grid name of the target grid
+     @param[in] tgt_field_name field name of the target field
+     @param[in] coupling_timestep time step for the coupling
+     @param[in] time_unit unit of coupling_timestep argument
+     @param[in] time_reduction type for reducing multiple timesteps
+                @see YAC_REDUCTION_TIME_NONE etc.
+     @param[in] interp_stack_config_id id of the interpolation stack config to
+                be used
+     @param[in] src_lag lag for this couple on the source component
+     @param[in] tgt_lag lag for this couple on the target component
  */
 
-void yac_cdef_couple_instance(
-  int yac_instance_id,
-  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
-  char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
-  char const * coupling_timestep, int time_unit, int time_reduction,
-  int interp_stack_config_id, int src_lag, int tgt_lag);
+     void yac_cdef_couple_instance( int yac_instance_id,
+                                    char const * src_comp_name,
+                                    char const * src_grid_name,
+                                    char const * src_field_name,
+                                    char const * tgt_comp_name,
+                                    char const * tgt_grid_name,
+                                    char const * tgt_field_name,
+                                    char const * coupling_timestep,
+                                    int time_unit,
+                                    int time_reduction,
+                                    int interp_stack_config_id,
+                                    int src_lag,
+                                    int tgt_lag);
 
 /** Define couple in the default yac instance
-    @param[in] src_comp_name component name of the source component
-    @param[in] src_grid_name grid name of the source grid
-    @param[in] src_field_name field name of the source field
-    @param[in] tgt_comp_name component name of the target component
-    @param[in] tgt_grid_name grid name of the target grid
-    @param[in] tgt_field_name field name of the target field
-    @param[in] coupling_timestep time step for the coupling given in the defined
-               timestep unit
-    @param[in] time_unit unit of coupling_timestep argument
-    @param[in] time_reduction type for reducing multiple timesteps
-               @see YAC_REDUCTION_TIME_NONE etc.
-    @param[in] interp_stack_config_id id of the interpolation stack config to
-               be used
-    @param[in] src_lag lag for this couple on the source component
-    @param[in] tgt_lag lag for this couple on the target component
+     @param[in] src_comp_name component name of the source component
+     @param[in] src_grid_name grid name of the source grid
+     @param[in] src_field_name field name of the source field
+     @param[in] tgt_comp_name component name of the target component
+     @param[in] tgt_grid_name grid name of the target grid
+     @param[in] tgt_field_name field name of the target field
+     @param[in] coupling_timestep time step for the coupling given in the defined
+                timestep unit
+     @param[in] time_unit unit of coupling_timestep argument
+     @param[in] time_reduction type for reducing multiple timesteps
+                @see YAC_REDUCTION_TIME_NONE etc.
+     @param[in] interp_stack_config_id id of the interpolation stack config to
+                be used
+     @param[in] src_lag lag for this couple on the source component
+     @param[in] tgt_lag lag for this couple on the target component
  */
 
-void yac_cdef_couple(
-  char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
-  char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
-  char const * coupling_timestep, int time_unit, int time_reduction,
-  int interp_stack_config_id, int src_lag, int tgt_lag);
-
+     void yac_cdef_couple( char const * src_comp_name,
+                           char const * src_grid_name,
+                           char const * src_field_name,
+                           char const * tgt_comp_name,
+                           char const * tgt_grid_name,
+                           char const * tgt_field_name,
+                           char const * coupling_timestep,
+                           int time_unit,
+                           int time_reduction,
+                           int interp_stack_config_id,
+                           int src_lag,
+                           int tgt_lag);
 
 /* -------------------------------------------------------------------------------- */
 
@@ -1544,61 +1592,63 @@ void yac_cdef_couple(
 
 /** synchronize grids and fields of the default instance
  */
-void yac_csync_def ( void );
+     void yac_csync_def ( void );
 
 /** synchronize grids and fields
- *
- *  @param[in]  yac_instance_id id of the YAC instance
+
+     @param[in]  yac_instance_id id of the YAC instance
  */
-void yac_csync_def_instance ( int yac_instance_id );
+     void yac_csync_def_instance ( int yac_instance_id );
 
 /** End of the definition phase for the default YAC instance and
- *  setup of internal data structures for coupling (communication matrices
- *  and interpolation weights)
+    setup of internal data structures for coupling (communication matrices
+    and interpolation weights)
  */
-void yac_cenddef ( void );
+     void yac_cenddef ( void );
 
 /** End of the definition phase, invocation of the search and
- *  setup of internal data structures for coupling (communication matrices
- *  and interpolation weights)
- *
- *  @param[in]  yac_instance_id id of the YAC instance
+    setup of internal data structures for coupling (communication matrices
+    and interpolation weights)
+
+     @param[in]  yac_instance_id id of the YAC instance
  */
-void yac_cenddef_instance ( int yac_instance_id );
+     void yac_cenddef_instance ( int yac_instance_id );
 
 /** End of the definition phase for the default YAC instance,
- *  invocation of the search and
- *  setup of internal data structures for coupling (communication matrices
- *  and interpolation weights). In addition, the collected coupling configuration
- *  from all processes is emitted.
- *
- *  @param[in]  emit_flags flags for configuring the generated coupling
- *                         configuration output
- *                         (\ref YAC_YAML_EMITTER_DEFAULT or
- *                          \ref YAC_YAML_EMITTER_JSON)
- *  @param[out] config     coupling configuration
- *  @remark the user is responsible for freeing the returned coupling
- *          configuration
+    invocation of the search and
+    setup of internal data structures for coupling (communication matrices
+    and interpolation weights). In addition, the collected coupling configuration
+    from all processes is emitted.
+
+     @param[in]  emit_flags flags for configuring the generated coupling
+                            configuration output
+                            (\ref YAC_YAML_EMITTER_DEFAULT or
+                             \ref YAC_YAML_EMITTER_JSON)
+     @param[out] config     coupling configuration
+     @remark the user is responsible for freeing the returned coupling
+             configuration
  */
 
-void yac_cenddef_and_emit_config ( int emit_flags, char ** config );
+     void yac_cenddef_and_emit_config ( int emit_flags,
+                                        char ** config );
 
 /** End of the definition phase, invocation of the search and
- *  setup of internal data structures for coupling (communication matrices
- *  and interpolation weights). In addition, the collected coupling configuration
- *  from all processes is emitted.
- *
- *  @param[in]  yac_instance_id id of the YAC instance
- *  @param[in]  emit_flags flags for configuring the generated coupling
- *                         configuration output
- *                         (\ref YAC_YAML_EMITTER_DEFAULT or
- *                          \ref YAC_YAML_EMITTER_JSON)
- *  @param[out] config     coupling configuration
- *  @remark the user is responsible for freeing the returned coupling
- *          configuration
+    setup of internal data structures for coupling (communication matrices
+    and interpolation weights). In addition, the collected coupling configuration
+    from all processes is emitted.
+
+     @param[in]  yac_instance_id id of the YAC instance
+     @param[in]  emit_flags flags for configuring the generated coupling
+                            configuration output
+                            (\ref YAC_YAML_EMITTER_DEFAULT or
+                             \ref YAC_YAML_EMITTER_JSON)
+     @param[out] config     coupling configuration
+     @remark the user is responsible for freeing the returned coupling
+             configuration
  */
-void yac_cenddef_and_emit_config_instance (
-  int yac_instance_id, int emit_flags, char ** config);
+     void yac_cenddef_and_emit_config_instance ( int yac_instance_id,
+                                                 int emit_flags,
+                                                 char ** config);
 
 /* --------------------------------------------------------------------------------
            query routines
@@ -1607,31 +1657,31 @@ void yac_cenddef_and_emit_config_instance (
 /** query routine for the start datetime of the job of the default YAC instance
 */
 
-char * yac_cget_start_datetime ( void );
+     char * yac_cget_start_datetime ( void );
 
 /** query routine for the start datetime of the job
 
      @param[in] yac_instance_id id of the YAC instance
 */
 
-char * yac_cget_start_datetime_instance ( int yac_instance_id );
+     char * yac_cget_start_datetime_instance ( int yac_instance_id );
 
 /** query routine for the end datetime of the job of the default YAC instance
 */
 
-char * yac_cget_end_datetime ( void );
+     char * yac_cget_end_datetime ( void );
 
 /** query routine for the end datetime of the job
 
      @param[in] yac_instance_id id of the YAC instance
 */
 
-char * yac_cget_end_datetime_instance ( int yac_instance_id );
+     char * yac_cget_end_datetime_instance ( int yac_instance_id );
 
 /** query routine for the yac version
 */
 
-char * yac_cget_version ( void );
+     char * yac_cget_version ( void );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -1641,14 +1691,14 @@ char * yac_cget_version ( void );
      @return   number of components
 
 */
-int yac_cget_nbr_comps ( void );
+     int yac_cget_nbr_comps ( void );
 
 /** query routine for number of components
 
-    @param[in] yac_instance_id   id of the YAC instance
-    @return                      number of components
+     @param[in] yac_instance_id   id of the YAC instance
+     @return                      number of components
 */
-int yac_cget_nbr_comps_instance ( int yac_instance_id );
+     int yac_cget_nbr_comps_instance ( int yac_instance_id );
 
 /** query routine for number of grids defined in the default YAC
  *  instance that are referenced by at least one defined field or have
@@ -1657,34 +1707,34 @@ int yac_cget_nbr_comps_instance ( int yac_instance_id );
      @return                  number of fields defined on the calling process
 
 */
-int yac_cget_nbr_grids ( );
+     int yac_cget_nbr_grids ( );
 
 /** query routine for number of grids that are referenced by at least
  *  one defined field or have metadata assigned to it
 
-    @param[in] yac_instance_id   id of the YAC instance
-    @return                      number of fields defined on the calling process
+     @param[in] yac_instance_id   id of the YAC instance
+     @return                      number of fields defined on the calling process
 */
-int yac_cget_nbr_grids_instance ( int yac_instance_id );
+     int yac_cget_nbr_grids_instance ( int yac_instance_id );
 
 /** query routine for number of grids defined in the default YAC
  *  instance for a given components that is referenced by at least
  *  one defined field.
 
-    @param[in] comp_name
-    @return                      number of components
+     @param[in] comp_name
+     @return                      number of components
 */
-int yac_cget_comp_nbr_grids ( const char* comp_name );
+     int yac_cget_comp_nbr_grids ( const char* comp_name );
 
 /** query routine for number of grids defined for a given components
  *  that is referenced by at least one defined field.
 
-    @param[in] yac_instance_id   id of the YAC instance
-    @param[in] comp_name
-    @return                      number of components
+     @param[in] yac_instance_id   id of the YAC instance
+     @param[in] comp_name
+     @return                      number of components
 */
-int yac_cget_comp_nbr_grids_instance ( int yac_instance_id,
-  const char* comp_name );
+     int yac_cget_comp_nbr_grids_instance ( int yac_instance_id,
+                                            const char* comp_name );
 
 /** query routine for number of coupling fields defined in the given component
     and grids of the default YAC instance
@@ -1694,19 +1744,21 @@ int yac_cget_comp_nbr_grids_instance ( int yac_instance_id,
      @return                  number of fields defined on the calling process
 
 */
-int yac_cget_nbr_fields ( const char* comp_name, const char* grid_name );
+     int yac_cget_nbr_fields ( const char* comp_name,
+                               const char* grid_name );
 
 /** query routine for number of coupling fields defined in the given component
     and grids
 
-    @param[in] yac_instance_id   id of the YAC instance
-    @param[in] comp_name         name of the component
-    @param[in] grid_name         name of the grid
-    @return                      number of fields defined on the calling process
+     @param[in] yac_instance_id   id of the YAC instance
+     @param[in] comp_name         name of the component
+     @param[in] grid_name         name of the grid
+     @return                      number of fields defined on the calling process
 
 */
-int yac_cget_nbr_fields_instance ( int yac_instance_id, const char* comp_name,
-  const char* grid_name);
+     int yac_cget_nbr_fields_instance ( int yac_instance_id,
+                                        const char* comp_name,
+                                        const char* grid_name);
 
 /* -------------------------------------------------------------------------------- */
 
@@ -1716,7 +1768,8 @@ int yac_cget_nbr_fields_instance ( int yac_instance_id, const char* comp_name,
      @param[in]  nbr_comps     number of components
      @param[out] comp_names    list of component names
 */
-void yac_cget_comp_names ( int nbr_comps, const char ** comp_names );
+     void yac_cget_comp_names ( int nbr_comps,
+                                const char ** comp_names );
 
 /** query routine to get the list of component names for defined
 
@@ -1725,8 +1778,9 @@ void yac_cget_comp_names ( int nbr_comps, const char ** comp_names );
      @param[out] comp_names  list of component names
 
 */
-void yac_cget_comp_names_instance ( int yac_instance_id, int nbr_comps,
-                                    const char ** comp_names );
+     void yac_cget_comp_names_instance ( int yac_instance_id,
+                                         int nbr_comps,
+                                         const char ** comp_names );
 
 /** query routine to get the list of grid names of
  *  the default YAC instance that are referenced by at least
@@ -1736,7 +1790,8 @@ void yac_cget_comp_names_instance ( int yac_instance_id, int nbr_comps,
      @param[out] grid_names    list of grid names
 
 */
-void yac_cget_grid_names ( int nbr_grids, const char ** grid_names );
+     void yac_cget_grid_names ( int nbr_grids,
+                                const char ** grid_names );
 
 /** query routine to get the list of grid names that are referenced by at least
  *  one defined field or have metadata assigned to it
@@ -1746,33 +1801,37 @@ void yac_cget_grid_names ( int nbr_grids, const char ** grid_names );
      @param[out] grid_names      list of grid names
 
 */
-void yac_cget_grid_names_instance ( int yac_instance_id,
-                                    int nbr_grids, const char ** grid_names );
+     void yac_cget_grid_names_instance ( int yac_instance_id,
+                                         int nbr_grids,
+                                         const char ** grid_names );
 
 /** query routine to get the list of grid names of a given component
  *  that are referenced by at least one defined field or have metadata
  *  assigned to it
 
-    @param[in]  comp_name       name of the component
-    @param[in]  nbr_grids       number of grids
-    @param[out] grid_names      list of grid names
+     @param[in]  comp_name       name of the component
+     @param[in]  nbr_grids       number of grids
+     @param[out] grid_names      list of grid names
 
 */
-void yac_cget_comp_grid_names ( const char* comp_name,
-                                int nbr_grids, const char ** grid_names );
+     void yac_cget_comp_grid_names ( const char* comp_name,
+                                     int nbr_grids,
+                                     const char ** grid_names );
 
 /** query routine to get the list of grid names of a given component
  *  that are referenced by at least one defined field or have metadata
  *  assigned to it
 
-    @param[in]  yac_instance_id id of the YAC instance
-    @param[in]  comp_name       name of the component
-    @param[in]  nbr_grids       number of grids
-    @param[out] grid_names      list of grid names
+     @param[in]  yac_instance_id id of the YAC instance
+     @param[in]  comp_name       name of the component
+     @param[in]  nbr_grids       number of grids
+     @param[out] grid_names      list of grid names
 
 */
-void yac_cget_comp_grid_names_instance ( int yac_instance_id, const char* comp_name,
-                                         int nbr_grids, const char ** grid_names );
+     void yac_cget_comp_grid_names_instance ( int yac_instance_id,
+                                              const char* comp_name,
+                                              int nbr_grids,
+                                              const char ** grid_names );
 
 /** query routine to get the list of field names defined on the given component
     and grid for the default YAC instance.
@@ -1783,8 +1842,10 @@ void yac_cget_comp_grid_names_instance ( int yac_instance_id, const char* comp_n
      @param[out] field_names   list of field names
 
 */
-void yac_cget_field_names ( const char* comp_name, const char* grid_name,
-                            int nbr_fields, const char ** field_names );
+     void yac_cget_field_names ( const char* comp_name,
+                                 const char* grid_name,
+                                 int nbr_fields,
+                                 const char ** field_names );
 
 /** query routine to get the list of field names on the given component and grid
 
@@ -1795,9 +1856,11 @@ void yac_cget_field_names ( const char* comp_name, const char* grid_name,
      @param[out] field_names      list of grid names
 
 */
-void yac_cget_field_names_instance ( int yac_instance_id,
-  const char * comp_name, const char* grid_name, int nbr_fields,
-  const char ** field_names );
+     void yac_cget_field_names_instance ( int yac_instance_id,
+                                          const char * comp_name,
+                                          const char* grid_name,
+                                          int nbr_fields,
+                                          const char ** field_names );
 
 /* ---------------------------------------------------------------------- */
 
@@ -1809,7 +1872,7 @@ void yac_cget_field_names_instance ( int yac_instance_id,
 
 */
 
-const char* yac_cget_component_name_from_field_id ( int field_id );
+     const char* yac_cget_component_name_from_field_id ( int field_id );
 
 /** query routine to get the grid name for a given ID
 
@@ -1819,7 +1882,7 @@ const char* yac_cget_component_name_from_field_id ( int field_id );
 
 */
 
-const char* yac_cget_grid_name_from_field_id ( int field_id );
+     const char* yac_cget_grid_name_from_field_id ( int field_id );
 
 /** query routine to get the field name for a given ID
 
@@ -1829,7 +1892,7 @@ const char* yac_cget_grid_name_from_field_id ( int field_id );
 
 */
 
-const char* yac_cget_field_name_from_field_id ( int field_id );
+     const char* yac_cget_field_name_from_field_id ( int field_id );
 
 /** query routine to get the timestep of a field for a given ID
 
@@ -1840,7 +1903,7 @@ const char* yac_cget_field_name_from_field_id ( int field_id );
 
 */
 
-const char* yac_cget_timestep_from_field_id ( int field_id );
+     const char* yac_cget_timestep_from_field_id ( int field_id );
 
 /** query routine to get the collection_size of a field for a given ID
 
@@ -1849,7 +1912,7 @@ const char* yac_cget_timestep_from_field_id ( int field_id );
 
 */
 
-int yac_cget_collection_size_from_field_id ( int field_id );
+     int yac_cget_collection_size_from_field_id ( int field_id );
 
 /** query routine to get the role of a field for a given ID
 
@@ -1863,7 +1926,7 @@ int yac_cget_collection_size_from_field_id ( int field_id );
 
 */
 
-int yac_cget_role_from_field_id ( int field_id );
+     int yac_cget_role_from_field_id ( int field_id );
 
 /** query routine to get the field_id from component, grid and field
     name (if defined on this process)
@@ -1873,8 +1936,9 @@ int yac_cget_role_from_field_id ( int field_id );
      @param[in] field_name  field name
      @return field_id
 */
-int yac_cget_field_id(const char* comp_name, const char* grid_name,
-                      const char* field_name);
+     int yac_cget_field_id( const char* comp_name,
+                            const char* grid_name,
+                            const char* field_name);
 
 /** query routine to get the field_id from component, grid and field
     name (if defined on this process)
@@ -1885,177 +1949,194 @@ int yac_cget_field_id(const char* comp_name, const char* grid_name,
      @param[in] field_name  field name
      @return field_id
 */
-int yac_cget_field_id_instance(int yac_instance_id, const char* comp_name,
-  const char* grid_name, const char* field_name);
+     int yac_cget_field_id_instance( int yac_instance_id,
+                                     const char* comp_name,
+                                     const char* grid_name,
+                                     const char* field_name);
 
 /* ---------------------------------------------------------------------- */
 
 /** Get metadata for a component
-    @param[in] comp_name
-    @return metadata (NULL if no metadata is defined)
+     @param[in] comp_name
+     @return metadata (NULL if no metadata is defined)
 */
-const char* yac_cget_component_metadata(const char* comp_name);
+     const char* yac_cget_component_metadata(const char* comp_name);
 
 /** Get metadata for a component
-    @param[in] yac_instance_id
-    @param[in] comp_name
-    @return metadata (NULL if no metadata is defined)
+     @param[in] yac_instance_id
+     @param[in] comp_name
+     @return metadata (NULL if no metadata is defined)
 */
-const char* yac_cget_component_metadata_instance(int yac_instance_id,
-  const char* comp_name);
+     const char* yac_cget_component_metadata_instance( int yac_instance_id,
+                                                       const char* comp_name);
 
 /** Get metadata for a grid
-    @param[in] grid_name
-    @return metadata (NULL if no metadata is defined)
+     @param[in] grid_name
+     @return metadata (NULL if no metadata is defined)
 */
-const char* yac_cget_grid_metadata(const char* grid_name);
+     const char* yac_cget_grid_metadata(const char* grid_name);
 
 /** Get metadata for a grid
-    @param[in] yac_instance_id
-    @param[in] grid_name
-    @return metadata (NULL if no metadata is defined)
+     @param[in] yac_instance_id
+     @param[in] grid_name
+     @return metadata (NULL if no metadata is defined)
 */
-const char* yac_cget_grid_metadata_instance(int yac_instance_id,
-  const char* grid_name);
+     const char* yac_cget_grid_metadata_instance( int yac_instance_id,
+                                                  const char* grid_name);
 
 /** Get metadata for a field
-    @param[in] comp_name
-    @param[in] grid_name
-    @param[in] field_name
-    @return metadata (NULL if no metadata is defined)
+     @param[in] comp_name
+     @param[in] grid_name
+     @param[in] field_name
+     @return metadata (NULL if no metadata is defined)
 */
-const char* yac_cget_field_metadata(const char* comp_name, const char* grid_name,
-  const char* field_name);
+     const char* yac_cget_field_metadata( const char* comp_name,
+                                          const char* grid_name,
+                                          const char* field_name);
 
 /** Get metadata for a field
-    @param[in] yac_instance_id
-    @param[in] comp_name
-    @param[in] grid_name
-    @param[in] field_name
-    @return metadata (NULL if no metadata is defined)
+     @param[in] yac_instance_id
+     @param[in] comp_name
+     @param[in] grid_name
+     @param[in] field_name
+     @return metadata (NULL if no metadata is defined)
 */
-const char* yac_cget_field_metadata_instance(int yac_instance_id,
-  const char* comp_name, const char* grid_name, const char* field_name);
+     const char* yac_cget_field_metadata_instance( int yac_instance_id,
+                                                   const char* comp_name,
+                                                   const char* grid_name,
+                                                   const char* field_name);
 
 /* ---------------------------------------------------------------------- */
 
 /** query routine to get the timestep of a field
 
-    @param[in] comp_name
-    @param[in] grid_name
-    @param[in] field_name
-    @return timestep timestep that has been given to yac_cdef_field iso8601 string
-                         (array of length YAC_MAX_CHARLEN)
+     @param[in] comp_name
+     @param[in] grid_name
+     @param[in] field_name
+     @return timestep timestep that has been given to yac_cdef_field
+             iso8601 string (array of length YAC_MAX_CHARLEN)
 
 */
 
-const char* yac_cget_field_timestep ( const char* comp_name, const char* grid_name,
-  const char* field_name );
+     const char* yac_cget_field_timestep ( const char* comp_name,
+                                           const char* grid_name,
+                                           const char* field_name );
 
 /** query routine to get the timestep of a field
 
-    @param[in] yac_instance_id
-    @param[in] comp_name
-    @param[in] grid_name
-    @param[in] field_name
-    @return timestep timestep that has been given to yac_cdef_field iso8601 string
-                         (array of length YAC_MAX_CHARLEN)
+     @param[in] yac_instance_id
+     @param[in] comp_name
+     @param[in] grid_name
+     @param[in] field_name
+     @return timestep timestep that has been given to yac_cdef_field
+             iso8601 string (array of length YAC_MAX_CHARLEN)
 
 */
 
-const char* yac_cget_field_timestep_instance ( int yac_instance_id, const char* comp_name,
-  const char* grid_name, const char* field_name );
+     const char* yac_cget_field_timestep_instance ( int yac_instance_id,
+                                                    const char* comp_name,
+                                                    const char* grid_name,
+                                                    const char* field_name );
 
 /** query routine to get the fractional mask fallback value of a field
 
-    @param[in] comp_name
-    @param[in] grid_name
-    @param[in] field_name
-    @return frac_mask_fallback_value
-    @remark if YAC_FRAC_MASK_NO_VALUE is returned, then no
-            fractional mask fallback value is defined for this field
+     @param[in] comp_name
+     @param[in] grid_name
+     @param[in] field_name
+     @return frac_mask_fallback_value
+     @remark if YAC_FRAC_MASK_NO_VALUE is returned, then no
+             fractional mask fallback value is defined for this field
 
 */
 
-double yac_cget_field_frac_mask_fallback_value(
-  const char* comp_name, const char* grid_name, const char* field_name);
+     double yac_cget_field_frac_mask_fallback_value( const char* comp_name,
+                                                     const char* grid_name,
+                                                     const char* field_name);
 
 /** query routine to get the collection_size of a field
 
-    @param[in] comp_name
-    @param[in] grid_name
-    @param[in] field_name
-    @return collection_size
+     @param[in] comp_name
+     @param[in] grid_name
+     @param[in] field_name
+     @return collection_size
 
 */
 
-int yac_cget_field_collection_size(
-  const char* comp_name, const char* grid_name, const char* field_name);
+     int yac_cget_field_collection_size( const char* comp_name,
+                                         const char* grid_name,
+                                         const char* field_name);
 
 /** query routine to get the fractional mask fallback value of a field
 
-    @param[in] yac_instance_id
-    @param[in] comp_name
-    @param[in] grid_name
-    @param[in] field_name
-    @return frac_mask_fallback_value
-    @remark if \ref YAC_FRAC_MASK_NO_VALUE is returned, then no
-            fractional mask fallback value is defined for this field
+     @param[in] yac_instance_id
+     @param[in] comp_name
+     @param[in] grid_name
+     @param[in] field_name
+     @return frac_mask_fallback_value
+     @remark if \ref YAC_FRAC_MASK_NO_VALUE is returned, then no
+             fractional mask fallback value is defined for this field
 
 */
 
-double yac_cget_field_frac_mask_fallback_value_instance(
-  int yac_instance_id, const char* comp_name, const char* grid_name,
-  const char* field_name );
+     double yac_cget_field_frac_mask_fallback_value_instance(
+       int yac_instance_id,
+       const char* comp_name,
+       const char* grid_name,
+       const char* field_name );
 
 /** query routine to get the collection_size of a field
 
-    @param[in] yac_instance_id
-    @param[in] comp_name
-    @param[in] grid_name
-    @param[in] field_name
-    @return collection_size
+     @param[in] yac_instance_id
+     @param[in] comp_name
+     @param[in] grid_name
+     @param[in] field_name
+     @return collection_size
 
 */
 
-int yac_cget_field_collection_size_instance(
-  int yac_instance_id, const char* comp_name, const char* grid_name,
-  const char* field_name);
+     int yac_cget_field_collection_size_instance(
+       int yac_instance_id,
+       const char* comp_name,
+       const char* grid_name,
+       const char* field_name);
 
 /** query routine to get the role of a field for a given ID
 
-    @param[in] comp_name
-    @param[in] grid_name
-    @param[in] field_name
-    @return role          exchange type of the field\n
-                          (\ref YAC_EXCHANGE_TYPE_NONE,
-                          \ref YAC_EXCHANGE_TYPE_SOURCE, or
-                          \ref YAC_EXCHANGE_TYPE_TARGET)
-    @remark the role is set by the call to \ref yac_cenddef or
-                          \ref yac_cenddef_instance
+     @param[in] comp_name
+     @param[in] grid_name
+     @param[in] field_name
+     @return role          exchange type of the field\n
+                           (\ref YAC_EXCHANGE_TYPE_NONE,
+                           \ref YAC_EXCHANGE_TYPE_SOURCE, or
+                           \ref YAC_EXCHANGE_TYPE_TARGET)
+     @remark the role is set by the call to \ref yac_cenddef or
+                           \ref yac_cenddef_instance
 
 */
 
-int yac_cget_field_role ( const char* comp_name, const char* grid_name,
-  const char* field_name );
+     int yac_cget_field_role ( const char* comp_name,
+                               const char* grid_name,
+                               const char* field_name );
 
 /** query routine to get the role of a field for a given ID
 
-    @param[in] yac_instance_id
-    @param[in] comp_name
-    @param[in] grid_name
-    @param[in] field_name
-    @return role          exchange type of the field\n
-                          (\ref YAC_EXCHANGE_TYPE_NONE,
-                          \ref YAC_EXCHANGE_TYPE_SOURCE, or
-                          \ref YAC_EXCHANGE_TYPE_TARGET)
-    @remark the role is set by the call to \ref yac_cenddef or
-                          \ref yac_cenddef_instance
+     @param[in] yac_instance_id
+     @param[in] comp_name
+     @param[in] grid_name
+     @param[in] field_name
+     @return role          exchange type of the field\n
+                           (\ref YAC_EXCHANGE_TYPE_NONE,
+                           \ref YAC_EXCHANGE_TYPE_SOURCE, or
+                           \ref YAC_EXCHANGE_TYPE_TARGET)
+     @remark the role is set by the call to \ref yac_cenddef or
+                           \ref yac_cenddef_instance
 
 */
 
-int yac_cget_field_role_instance ( int yac_instance_id, const char* comp_name,
-  const char* grid_name, const char* field_name );
+     int yac_cget_field_role_instance ( int yac_instance_id,
+                                        const char* comp_name,
+                                        const char* grid_name,
+                                        const char* field_name );
 
 /* --------------------------------------------------------------------------------
            auxiliary routines
@@ -2082,57 +2163,55 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
 #  undef  __attribute__
 #endif
 
-/**
- * Calls the currently set abort handler (\ref abort_default "yac_abort_default" by default)
- * @param[in] comm   MPI communicator used to call MPI_Abort
- * @param[in] msg    message text to print
- * @param[in] source string describing source file name
- * @param[in] line   line number of caller
+/** Calls the currently set abort handler (\ref abort_default "yac_abort_default"
+    by default)
+     @param[in] comm   MPI communicator used to call MPI_Abort
+     @param[in] msg    message text to print
+     @param[in] source string describing source file name
+     @param[in] line   line number of caller
  */
-void yac_abort(MPI_Comm comm, const char *msg,
-               const char *source, int line)
-  __attribute__((noreturn));
+     void yac_abort( MPI_Comm comm,
+                     const char *msg,
+                     const char *source,
+                     int line)
+     __attribute__((noreturn));
 
-/**
- * Call the \ref yac_abort function (providing the default communicator for
- * the comm argument).
- * @param msg    message text to print
- * @param source string describing source file name
- * @param line   line number of caller
+/** Call the \ref yac_abort function (providing the default communicator for
+    the comm argument).
+     @param msg    message text to print
+     @param source string describing source file name
+     @param line   line number of caller
  */
-void yac_abort_message(char const *msg, const char *source, int line);
+     void yac_abort_message( char const *msg,
+                             const char *source,
+                             int line);
 
-/**
- * Restores default abort handler
+/** Restores default abort handler
  */
-void yac_restore_default_abort_handler(void);
+     void yac_restore_default_abort_handler(void);
 
-/**
- * Sets custom abort handler
- * @param[in] custom_abort custom abort handler
- * @remark This abort handler should call MPI_Abort if possible. Once this
- *         handler was called, the internal state of YAC is undefined and no
- *         YAC functions should be called anymore.
+/**  Sets custom abort handler
+     @param[in] custom_abort custom abort handler
+     @remark This abort handler should call MPI_Abort if possible. Once this
+             handler was called, the internal state of YAC is undefined and no
+             YAC functions should be called anymore.
  */
-void yac_set_abort_handler(yac_abort_func custom_abort);
+     void yac_set_abort_handler(yac_abort_func custom_abort);
 
-/**
- * Gets abort handler
- * @return currently set abort handler
+/** Gets abort handler
+     @return currently set abort handler
  */
-yac_abort_func yac_get_abort_handler(void);
+     yac_abort_func yac_get_abort_handler(void);
 
-/**
- * Gets default abort handler
- * @return default abort handler
+/** Gets default abort handler
+     @return default abort handler
  */
-yac_abort_func yac_get_default_abort_handler(void);
+     yac_abort_func yac_get_default_abort_handler(void);
 
-/**
- * Sets default MPI communicator (MPI_COMM_WORLD by default)
- * @param[in] comm default MPI communicator
+/** Sets default MPI communicator (MPI_COMM_WORLD by default)
+     @param[in] comm default MPI communicator
  */
-void yac_set_default_comm(MPI_Comm comm);
+     void yac_set_default_comm(MPI_Comm comm);
 
 /* -------------------------------------------------------------------------------- */
 
@@ -2143,7 +2222,8 @@ void yac_set_default_comm(MPI_Comm comm);
 
 */
 
-size_t yac_get_grid_size ( int location, int grid_id );
+     size_t yac_get_grid_size ( int location,
+                                int grid_id );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -2153,27 +2233,28 @@ size_t yac_get_grid_size ( int location, int grid_id );
 
 */
 
-size_t yac_get_points_size ( int points_id  );
+     size_t yac_get_points_size ( int points_id  );
 
 /* -------------------------------------------------------------------------------- */
 
 /** gets an empty stack trace
      @param[out] interp_stack_config_id interpolation stack
 */
-void yac_cget_interp_stack_config(int * interp_stack_config_id);
+     void yac_cget_interp_stack_config(int * interp_stack_config_id);
 
 /** frees a stack trace
      @param[in] interp_stack_config_id interpolation stack
 */
-void yac_cfree_interp_stack_config(int interp_stack_config_id);
+     void yac_cfree_interp_stack_config(int interp_stack_config_id);
 
 /** adds average interpolation to the bottom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] reduction_type         reduction type
      @param[in] partial_coverage       allow partial coverage
 */
-void yac_cadd_interp_stack_config_average(
-  int interp_stack_config_id, int reduction_type, int partial_coverage);
+     void yac_cadd_interp_stack_config_average( int interp_stack_config_id,
+                                                int reduction_type,
+                                                int partial_coverage);
 
 /** adds nearest corner cells interpolation to the bottom of a
     interpolation stack
@@ -2181,8 +2262,9 @@ void yac_cadd_interp_stack_config_average(
      @param[in] weight_type            reduction type
      @param[in] partial_coverage       allow partial coverage
 */
-void yac_cadd_interp_stack_config_ncc(
-  int interp_stack_config_id, int weight_type, int partial_coverage);
+     void yac_cadd_interp_stack_config_ncc( int interp_stack_config_id,
+                                            int weight_type,
+                                            int partial_coverage);
 
 /** adds n-nearest-neighbour interpolation to the bottom of a
     interpolation stack
@@ -2192,8 +2274,10 @@ void yac_cadd_interp_stack_config_ncc(
      @param[in] scale                  scale parameter required by some
                                        reduction types
 */
-void yac_cadd_interp_stack_config_nnn(
-  int interp_stack_config_id, int type, size_t n, double scale);
+     void yac_cadd_interp_stack_config_nnn( int interp_stack_config_id,
+                                            int type,
+                                            size_t n,
+                                            double scale);
 
 /** adds conservative interpolation to the bottom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
@@ -2202,9 +2286,12 @@ void yac_cadd_interp_stack_config_nnn(
      @param[in] partial_coverage       allow partial coverage
      @param[in] normalisation          normalisation type
 */
-void yac_cadd_interp_stack_config_conservative(
-  int interp_stack_config_id, int order, int enforced_conserv,
-  int partial_coverage, int normalisation);
+     void yac_cadd_interp_stack_config_conservative(
+       int interp_stack_config_id,
+       int order,
+       int enforced_conserv,
+       int partial_coverage,
+       int normalisation);
 
 /** adds source point mapping interpolation to the bottom
     of a interpolation stack
@@ -2213,14 +2300,16 @@ void yac_cadd_interp_stack_config_conservative(
      @param[in] max_search_distance    maximum search distance
      @param[in] weight_type            reduction type
 */
-void yac_cadd_interp_stack_config_spmap(
-  int interp_stack_config_id, double spread_distance,
-  double max_search_distance, int weight_type);
+     void yac_cadd_interp_stack_config_spmap(
+       int interp_stack_config_id,
+       double spread_distance,
+       double max_search_distance,
+       int weight_type);
 
 /** adds HCSBB interpolation to the bottom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
 */
-void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id);
+     void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id);
 
 /** adds user weight file interpolation to the bottom
     of a interpolation stack
@@ -2232,16 +2321,18 @@ void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id);
              This parallel output can be configured as described here:
              \ref io_config_detail
 */
-void yac_cadd_interp_stack_config_user_file(
-  int interp_stack_config_id, char const * filename, char const * src_grid_name,
-  char const * tgt_grid_name);
+     void yac_cadd_interp_stack_config_user_file(
+       int interp_stack_config_id,
+       char const * filename,
+       char const * src_grid_name,
+       char const * tgt_grid_name);
 
 /** adds fixed interpolation to the bottom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] value                  fixed value
 */
-void yac_cadd_interp_stack_config_fixed(
-  int interp_stack_config_id, double value);
+     void yac_cadd_interp_stack_config_fixed( int interp_stack_config_id,
+                                              double value);
 
 /** adds fixed interpolation to the bottom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
@@ -2252,16 +2343,16 @@ void yac_cadd_interp_stack_config_fixed(
                                        \ref yac_interp_method_check_add_do_search_callback
                                        for a do_search callback routine
 */
-void yac_cadd_interp_stack_config_check(
-  int interp_stack_config_id, char const * constructor_key,
-  char const * do_search_key);
+     void yac_cadd_interp_stack_config_check( int interp_stack_config_id,
+                                              char const * constructor_key,
+                                              char const * do_search_key);
 
 /** adds creep interpolation to the bottom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] creep_distance         creep distance
 */
-void yac_cadd_interp_stack_config_creep(
-  int interp_stack_config_id, int creep_distance);
+     void yac_cadd_interp_stack_config_creep( int interp_stack_config_id,
+                                              int creep_distance);
 
 /** adds user callback interpolation to the bottom of a interpolation stack
      @param[in] interp_stack_config_id   interpolation stack
@@ -2269,8 +2360,9 @@ void yac_cadd_interp_stack_config_creep(
                                          \ref yac_cadd_compute_weights_callback
                                          for a compute_weights callback routine
 */
-void yac_cadd_interp_stack_config_user_callback(
-  int interp_stack_config_id, char const * func_compute_weights_key);
+     void yac_cadd_interp_stack_config_user_callback(
+       int interp_stack_config_id,
+       char const * func_compute_weights_key);
 
 /** method signature for weight computation function used by
     \ref interp_method_callback
@@ -2362,9 +2454,10 @@ typedef void (*yac_func_compute_weights)(
              respective coupling
      @remark the key has to match the one provided in coupling configuration
 */
-void yac_cadd_compute_weights_callback(
-  yac_func_compute_weights compute_weights_callback,
-  void * user_data, char const * key);
+     void yac_cadd_compute_weights_callback(
+       yac_func_compute_weights compute_weights_callback,
+       void * user_data,
+       char const * key);
 
 #endif // YAC_INTERFACE_H
 
