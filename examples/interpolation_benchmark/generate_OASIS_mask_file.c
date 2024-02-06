@@ -103,8 +103,8 @@ static void get_grid_dimensions(
     // get dimension ids
     int x_dim_id;
     int y_dim_id;
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
+    yac_nc_inq_dimid(ncid, x_dim_name, &x_dim_id);
+    yac_nc_inq_dimid(ncid, y_dim_name, &y_dim_id);
 
     // get dimension length
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, x_dim_id, grid_size + 0));

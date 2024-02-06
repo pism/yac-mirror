@@ -322,9 +322,9 @@ void yac_read_icon_grid_information_parallel(
 
     // get number of cells and vertices
     int dim_id;
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "cell", &dim_id));
+    yac_nc_inq_dimid(ncid, "cell", &dim_id);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dim_id, &ncells));
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "vertex", &dim_id));
+    yac_nc_inq_dimid(ncid, "vertex", &dim_id);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dim_id, &nvertices));
 
     // determine local range for cell and vertex data
@@ -971,11 +971,11 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
 
     // get number of cells and vertices
     int dim_id;
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "cell", &dim_id));
+    yac_nc_inq_dimid(ncid, "cell", &dim_id);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dim_id, &ncells));
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "vertex", &dim_id));
+    yac_nc_inq_dimid(ncid, "vertex", &dim_id);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dim_id, &nvertices));
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "edge", &dim_id));
+    yac_nc_inq_dimid(ncid, "edge", &dim_id);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dim_id, &nedges));
 
     // determine local range for cell and vertex data

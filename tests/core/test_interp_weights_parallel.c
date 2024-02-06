@@ -2498,11 +2498,11 @@ static void get_basic_grid_data(
   yac_nc_open(filename, NC_NOWRITE, &ncid);
 
   int dimid;
-  YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "cell", &dimid));
+  yac_nc_inq_dimid(ncid, "cell", &dimid);
   YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, num_cells));
-  YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "vertex", &dimid));
+  yac_nc_inq_dimid(ncid, "vertex", &dimid);
   YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, num_vertices));
-  YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "edge", &dimid));
+  yac_nc_inq_dimid(ncid, "edge", &dimid);
   YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, num_edges));
 }
 

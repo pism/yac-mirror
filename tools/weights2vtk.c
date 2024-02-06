@@ -249,14 +249,14 @@ static void read_link_data(
   }
 
   size_t num_wgts = 0;
-  YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "num_wgts", &dimid));
+  yac_nc_inq_dimid(ncid, "num_wgts", &dimid);
   YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_wgts));
   YAC_ASSERT(
     num_wgts == 1, "YAC only supports num_wgts == 1")
 
   // get number of links from file
   size_t num_links_in_file = 0;
-  YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "num_links", &dimid));
+  yac_nc_inq_dimid(ncid, "num_links", &dimid);
   YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_links_in_file));
   YAC_ASSERT(num_links_in_file > 0, "no links defined")
   *num_links = num_links_in_file;
@@ -264,13 +264,13 @@ static void read_link_data(
 
   // get number of pointsets
   size_t num_pointsets = 0;
-  YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "num_src_fields", &dimid));
+  yac_nc_inq_dimid(ncid, "num_src_fields", &dimid);
   YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_pointsets));
   YAC_ASSERT(num_pointsets > 0, "no point sets in file")
 
   // get max location string length from file
   size_t max_loc_str_len;
-  YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "max_loc_str_len", &dimid));
+  yac_nc_inq_dimid(ncid, "max_loc_str_len", &dimid);
   YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &max_loc_str_len));
   YAC_ASSERT(
     max_loc_str_len == YAC_MAX_LOC_STR_LEN,

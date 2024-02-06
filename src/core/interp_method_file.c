@@ -198,7 +198,7 @@ static void read_weight_file(
 
   size_t num_wgts = 0;
   if (contains_links) {
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "num_wgts", &dimid));
+    yac_nc_inq_dimid(ncid, "num_wgts", &dimid);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_wgts));
     YAC_ASSERT(
       num_wgts == 1, "ERROR(read_weight_file): YAC only supports num_wgts == 1")
@@ -208,7 +208,7 @@ static void read_weight_file(
 
   size_t num_links_in_file = 0;
   if (contains_links) {
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "num_links", &dimid));
+    yac_nc_inq_dimid(ncid, "num_links", &dimid);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_links_in_file));
     YAC_ASSERT(
       num_links_in_file != 0, "ERROR(read_weight_file): no links defined")
@@ -217,7 +217,7 @@ static void read_weight_file(
   // get number of source fields
   size_t tmp_num_src_fields = 0;
   if (contains_links) {
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "num_src_fields", &dimid));
+    yac_nc_inq_dimid(ncid, "num_src_fields", &dimid);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &tmp_num_src_fields));
     YAC_ASSERT(
       tmp_num_src_fields != 0,
@@ -231,7 +231,7 @@ static void read_weight_file(
 
   // get max location string length from file
   size_t max_loc_str_len;
-  YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "max_loc_str_len", &dimid));
+  yac_nc_inq_dimid(ncid, "max_loc_str_len", &dimid);
   YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &max_loc_str_len));
   YAC_ASSERT(
     max_loc_str_len == YAC_MAX_LOC_STR_LEN,
@@ -375,12 +375,12 @@ static void read_weight_file(
 
     // get number of fixed values
     size_t num_fixed_values;
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "num_fixed_values", &dimid));
+    yac_nc_inq_dimid(ncid, "num_fixed_values", &dimid);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_fixed_values));
 
     // get number of fixed target points
     size_t num_fixed_tgt;
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "num_fixed_dst", &dimid));
+    yac_nc_inq_dimid(ncid, "num_fixed_dst", &dimid);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_fixed_tgt));
 
     size_t offset =

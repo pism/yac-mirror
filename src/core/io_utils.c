@@ -376,6 +376,30 @@ void yac_nc_create(const char * path, int cmode, int * ncidp) {
 #endif
 }
 
+void yac_nc_inq_dimid(int ncid, char const * name, int * dimidp) {
+
+#ifndef YAC_NETCDF_ENABLED
+
+  UNUSED(ncid);
+  UNUSED(name);
+  UNUSED(dimidp);
+  die("ERROR(yac_nc_inq_dimid): YAC is built without the NetCDF support");
+#else
+
+  int status = nc_inq_dimid(ncid, name, dimidp);
+
+  if (status == NC_EBADDIM) {
+    size_t pathlen;
+    YAC_HANDLE_ERROR(nc_inq_path(ncid, &pathlen, NULL));
+    char * path = xmalloc(pathlen * sizeof(*path));
+    YAC_HANDLE_ERROR(nc_inq_path(ncid, NULL, path));
+    YAC_ASSERT_F(
+      0, "ERROR(yac_nc_inq_dimid): "
+      "dimension \"%s\" could not be found in file \"%s\"", name, path);
+  }
+#endif
+}
+
 void yac_nc_inq_varid(int ncid, char const * name, int * varidp) {
 
 #ifndef YAC_NETCDF_ENABLED
@@ -390,11 +414,12 @@ void yac_nc_inq_varid(int ncid, char const * name, int * varidp) {
 
   if (status == NC_ENOTVAR) {
     size_t pathlen;
-    char path[256];
-    YAC_HANDLE_ERROR(nc_inq_path(ncid, &pathlen, path));
+    YAC_HANDLE_ERROR(nc_inq_path(ncid, &pathlen, NULL));
+    char * path = xmalloc(pathlen * sizeof(*path));
+    YAC_HANDLE_ERROR(nc_inq_path(ncid, NULL, path));
     YAC_ASSERT_F(
-      0, "ERROR(yac_nc_inq_varid): variable \"%s\" could not be found in file \"%s\"",
-      name, path);
+      0, "ERROR(yac_nc_inq_varid): "
+      "variable \"%s\" could not be found in file \"%s\"", name, path);
   }
 #endif
 }

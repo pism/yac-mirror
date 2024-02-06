@@ -193,9 +193,9 @@ static void yac_read_scrip_basic_grid_information(
   int crn_dim_id;
   int x_dim_id;
   int y_dim_id;
-  YAC_HANDLE_ERROR(nc_inq_dimid(ncid, crn_dim_name, &crn_dim_id));
-  YAC_HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
-  YAC_HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
+  yac_nc_inq_dimid(ncid, crn_dim_name, &crn_dim_id);
+  yac_nc_inq_dimid(ncid, x_dim_name, &x_dim_id);
+  yac_nc_inq_dimid(ncid, y_dim_name, &y_dim_id);
 
   // get dimension length
   size_t crn_dim_len;
@@ -381,9 +381,9 @@ static void yac_read_part_scrip_basic_grid_information(
 
     // get dimension ids
     int crn_dim_id, x_dim_id, y_dim_id;
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, crn_dim_name, &crn_dim_id));
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
+    yac_nc_inq_dimid(ncid, crn_dim_name, &crn_dim_id);
+    yac_nc_inq_dimid(ncid, x_dim_name, &x_dim_id);
+    yac_nc_inq_dimid(ncid, y_dim_name, &y_dim_id);
 
     // get dimension length
     size_t crn_dim_len, x_dim_len, y_dim_len;
@@ -566,8 +566,8 @@ static void yac_read_scrip_mask_information(
   // get dimension ids
   int x_dim_id;
   int y_dim_id;
-  YAC_HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
-  YAC_HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
+  yac_nc_inq_dimid(ncid, x_dim_name, &x_dim_id);
+  yac_nc_inq_dimid(ncid, y_dim_name, &y_dim_id);
 
   // get dimension length
   size_t x_dim_len;
@@ -627,8 +627,8 @@ void yac_read_part_scrip_mask_information(
     // get dimension ids
     int x_dim_id;
     int y_dim_id;
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
+    yac_nc_inq_dimid(ncid, x_dim_name, &x_dim_id);
+    yac_nc_inq_dimid(ncid, y_dim_name, &y_dim_id);
 
     // get dimension length
     size_t x_dim_len;

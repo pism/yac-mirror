@@ -23,6 +23,7 @@ void yac_get_io_ranks(
 
 void yac_nc_open(const char * path, int omode, int * ncidp);
 void yac_nc_create(const char * path, int cmode, int * ncidp);
+void yac_nc_inq_dimid(int ncid, char const * name, int * dimidp);
 void yac_nc_inq_varid(int ncid, char const * name, int * varidp);
 
 #define YAC_HANDLE_ERROR(exp) \

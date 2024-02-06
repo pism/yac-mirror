@@ -188,7 +188,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
 
   int dimid, var_id;
   size_t num_wgts;
-  YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "num_wgts", &dimid));
+  yac_nc_inq_dimid(ncid, "num_wgts", &dimid);
   YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_wgts));
   YAC_ASSERT(
     num_wgts == 1, "ERROR(check_weight_file): test only supports num_wgts == 1")
@@ -253,7 +253,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   // get number of links from file
   size_t num_links = 0;
   if (contains_links) {
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "num_links", &dimid));
+    yac_nc_inq_dimid(ncid, "num_links", &dimid);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_links));
     YAC_ASSERT(num_links != 0, "ERROR(check_weight_file): no links defined")
   }
@@ -263,7 +263,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   // get number of source fields from file
   size_t num_src_fields = 0;
   if (contains_links) {
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "num_src_fields", &dimid));
+    yac_nc_inq_dimid(ncid, "num_src_fields", &dimid);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_src_fields));
     YAC_ASSERT(
       num_src_fields != 0, "ERROR(check_weight_file): no source fields")
@@ -273,7 +273,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
 
   // get max location string length from file
   size_t max_loc_str_len;
-  YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "max_loc_str_len", &dimid));
+  yac_nc_inq_dimid(ncid, "max_loc_str_len", &dimid);
   YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &max_loc_str_len));
   YAC_ASSERT(
     max_loc_str_len == YAC_MAX_LOC_STR_LEN,
@@ -284,11 +284,11 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   if (contains_fixed_dst) {
 
     // get number of fixed values
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "num_fixed_values", &dimid));
+    yac_nc_inq_dimid(ncid, "num_fixed_values", &dimid);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_fixed_values));
 
     // get number for fixed target points
-    YAC_HANDLE_ERROR(nc_inq_dimid(ncid, "num_fixed_dst", &dimid));
+    yac_nc_inq_dimid(ncid, "num_fixed_dst", &dimid);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_fixed_tgt));
   }
 
