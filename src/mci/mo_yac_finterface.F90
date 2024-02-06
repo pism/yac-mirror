@@ -2215,6 +2215,20 @@ module mo_yac_finterface
   !!
   !----------------------------------------------------------------------
 
+  interface yac_fget_grid_size
+
+    function yac_fget_grid_size( location, grid_id ) result (grid_size)
+
+      integer, intent(in) :: location
+      integer, intent(in) :: grid_id
+      integer :: grid_size
+
+    end function yac_fget_grid_size
+
+  end interface yac_fget_grid_size
+
+  ! ---------------------------------------------------------------------
+
   interface yac_fget_field_id
 
      function yac_fget_field_id ( comp_name, grid_name, field_name ) result(field_id)

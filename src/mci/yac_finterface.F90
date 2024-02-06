@@ -5374,6 +5374,39 @@ end subroutine yac_fenddef_and_emit_config_instance
 
 ! ------------------------ query routines -----------------------------
 
+function yac_fget_grid_size( location, grid_id ) result (grid_size)
+
+  use mo_yac_finterface, dummy => yac_fget_grid_size
+
+  use, intrinsic :: iso_c_binding, ONLY: c_size_t, c_int
+  implicit none
+
+  interface
+    function yac_cget_grid_size_c(location, grid_id) result (grid_size) &
+        bind(c, name='yac_cget_grid_size')
+      use, intrinsic :: iso_c_binding, only: c_size_t, c_int
+      integer(kind=c_int), value :: location
+      integer(kind=c_int), value :: grid_id
+      integer(kind=c_size_t) :: grid_size
+    end function yac_cget_grid_size_c
+  end interface
+
+  integer, intent(in) :: location
+  integer, intent(in) :: grid_id
+  integer :: grid_size
+
+  integer(kind=c_size_t) :: c_grid_size
+
+  c_grid_size = yac_cget_grid_size_c(location, grid_id)
+
+  YAC_FASSERT(INT(HUGE(grid_size), c_size_t) >= c_grid_size, "ERROR(yac_fget_grid_size): grid size exceeds HUGE(grid_size)")
+
+  grid_size = INT(c_grid_size)
+
+end function yac_fget_grid_size
+
+! ---------------------------------------------------------------------
+
  function yac_fget_comp_names ( ) result( comp_names )
 
    use mo_yac_finterface, dummy => yac_fget_comp_names

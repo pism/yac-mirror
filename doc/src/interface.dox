@@ -622,6 +622,8 @@
         <li> \ref yac_cget_grid_size "yac_cget_grid_size (**)"
         <li> \ref yac_cget_points_size "yac_cget_points_size (**)"
     <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref mo_yac_finterface::yac_fget_grid_size "yac_fget_grid_size (*)"
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac.Points.size
