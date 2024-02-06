@@ -179,7 +179,7 @@ int run_toy_multi_common (
         int point_id =
           (*(interpolations[interp_idx].location) == YAC_LOCATION_CELL)?
             cell_point_id:corner_point_id;
-        size_t data_size = yac_get_points_size(point_id);
+        size_t data_size = yac_cget_points_size(point_id);
         field_buffers[i] = malloc(data_size * sizeof(**field_buffers));
         for (size_t j = 0; j < data_size; ++j)
           field_buffers[i][j] = -10.0;

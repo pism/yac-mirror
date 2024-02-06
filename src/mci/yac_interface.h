@@ -2233,7 +2233,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
 
 */
 
-     size_t yac_get_points_size ( int points_id  );
+     size_t yac_cget_points_size ( int points_id  );
 
 /* -------------------------------------------------------------------------------- */
 

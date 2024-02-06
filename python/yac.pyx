@@ -276,7 +276,7 @@ cdef extern from "yac_interface.h":
   int yac_cget_role_from_field_id ( int field_id )
   const char* yac_cget_timestep_from_field_id ( int field_id )
   size_t yac_cget_grid_size ( int location, int grid_id )
-  size_t yac_get_points_size ( int points_id  )
+  size_t yac_cget_points_size ( int points_id  )
   int yac_cget_collection_size_from_field_id ( const int field_id )
   const char* yac_cget_field_datetime(int field_id)
   void yac_cget_interp_stack_config(int * interp_stack_config_id)
@@ -904,9 +904,9 @@ class Points:
     @property
     def size(self):
         """
-        @see yac_get_points_size (`int`, read-only)
+        @see yac_cget_points_size (`int`, read-only)
         """
-        return yac_get_points_size ( self.points_id )
+        return yac_cget_points_size ( self.points_id )
 
     def set_mask(self, is_valid):
         """

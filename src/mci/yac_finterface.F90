@@ -2485,20 +2485,20 @@ subroutine yac_fset_lmask ( is_valid,     &
 
   interface
 
-     function yac_get_points_size_c ( points_id ) &
+     function yac_cget_points_size_c ( points_id ) &
            result ( points_size )                 &
-           bind ( c, name='yac_get_points_size' )
+           bind ( c, name='yac_cget_points_size' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_size_t
 
        integer ( kind=c_int ), value :: points_id
        integer ( kind=c_size_t) :: points_size
 
-     end function yac_get_points_size_c
+     end function yac_cget_points_size_c
 
   end interface
 
-  count = yac_get_points_size_c(points_id)
+  count = yac_cget_points_size_c(points_id)
   allocate(int_is_valid(count))
 
   do i = 1, count

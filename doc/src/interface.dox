@@ -620,7 +620,7 @@
     <td style="vertical-align:top;width:33%">
       <ul style="margin-top:5px;margin-bottom:0px">
         <li> \ref yac_cget_grid_size "yac_cget_grid_size (**)"
-        <li> \ref yac_get_points_size "yac_get_points_size (**)"
+        <li> \ref yac_cget_points_size "yac_cget_points_size (**)"
     <td style="vertical-align:top;width:33%">
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">

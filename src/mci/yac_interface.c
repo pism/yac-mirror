@@ -3297,7 +3297,7 @@ size_t yac_cget_grid_size ( int located, int grid_id ) {
 
 /* ---------------------------------------------------------------------- */
 
-size_t yac_get_points_size ( int points_id  ) {
+size_t yac_cget_points_size ( int points_id  ) {
 
   struct user_input_data_points * points =
     yac_unique_id_to_pointer(points_id, "points_id");
