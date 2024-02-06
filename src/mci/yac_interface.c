@@ -3286,7 +3286,7 @@ void yac_cset_core_mask(
 
 /* ---------------------------------------------------------------------- */
 
-size_t yac_get_grid_size ( int located, int grid_id ) {
+size_t yac_cget_grid_size ( int located, int grid_id ) {
 
   struct yac_basic_grid * grid =
     yac_unique_id_to_pointer(grid_id, "grid_id");

@@ -275,7 +275,7 @@ cdef extern from "yac_interface.h":
   const char* yac_cget_field_name_from_field_id ( int field_id )
   int yac_cget_role_from_field_id ( int field_id )
   const char* yac_cget_timestep_from_field_id ( int field_id )
-  size_t yac_get_grid_size ( int location, int grid_id )
+  size_t yac_cget_grid_size ( int location, int grid_id )
   size_t yac_get_points_size ( int points_id  )
   int yac_cget_collection_size_from_field_id ( const int field_id )
   const char* yac_cget_field_datetime(int field_id)
@@ -850,30 +850,30 @@ class Grid:
     @property
     def nbr_cells(self):
         """
-        @see yac_get_grid_size (`int`, read-only)
+        @see yac_cget_grid_size (`int`, read-only)
         """
-        return yac_get_grid_size ( Location.CELL.value, self.grid_id )
+        return yac_cget_grid_size ( Location.CELL.value, self.grid_id )
 
     @property
     def nbr_corners(self):
         """
-        @see yac_get_grid_size (`int`, read-only)
+        @see yac_cget_grid_size (`int`, read-only)
         """
-        return yac_get_grid_size ( Location.CORNER.value, self.grid_id )
+        return yac_cget_grid_size ( Location.CORNER.value, self.grid_id )
 
     @property
     def nbr_edges(self):
         """
-        @see yac_get_grid_size (`int`, read-only)
+        @see yac_cget_grid_size (`int`, read-only)
         """
-        return yac_get_grid_size ( Location.EDGE.value, self.grid_id )
+        return yac_cget_grid_size ( Location.EDGE.value, self.grid_id )
 
     def set_core_mask(self, is_core, location : Location):
         """
         @see yac_cset_core_mask
         """
         cdef size_t len_is_core = len(is_core)
-        assert(len_is_core == yac_get_grid_size( location.value, self.grid_id ) )
+        assert(len_is_core == yac_cget_grid_size( location.value, self.grid_id ) )
         cdef int[::1] np_mask = _np.ascontiguousarray(is_core, dtype=_np.intc)
         yac_cset_core_mask ( &np_mask[0], location.value, self.grid_id)
 

@@ -2222,8 +2222,8 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
 
 */
 
-     size_t yac_get_grid_size ( int location,
-                                int grid_id );
+     size_t yac_cget_grid_size ( int location,
+                                 int grid_id );
 
 /* -------------------------------------------------------------------------------- */
 

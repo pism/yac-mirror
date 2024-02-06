@@ -2395,10 +2395,10 @@ subroutine yac_fset_core_lmask ( is_core,  &
 
   interface
 
-     function yac_get_grid_size_c ( location, &
+     function yac_cget_grid_size_c ( location, &
                                     grid_id ) &
            result ( grid_size )               &
-           bind ( c, name='yac_get_grid_size' )
+           bind ( c, name='yac_cget_grid_size' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_size_t
 
@@ -2406,11 +2406,11 @@ subroutine yac_fset_core_lmask ( is_core,  &
        integer ( kind=c_int ), value :: grid_id
        integer ( kind=c_size_t) :: grid_size
 
-     end function yac_get_grid_size_c
+     end function yac_cget_grid_size_c
 
   end interface
 
-  count = yac_get_grid_size_c(location, grid_id)
+  count = yac_cget_grid_size_c(location, grid_id)
   allocate(int_is_core(count))
 
   do i = 1, count

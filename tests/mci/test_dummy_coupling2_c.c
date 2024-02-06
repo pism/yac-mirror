@@ -232,10 +232,10 @@ static void generate_icon_grid(
     "icon", nbr_vertices, nbr_cells, num_vertices_per_cell,
     x_vertices, y_vertices, cell_to_vertex, grid_id);
 
-  if (yac_get_grid_size(YAC_LOCATION_CORNER, *grid_id) != nbr_vertices)
-    PUT_ERR("error in yac_get_grid_size");
-  if (yac_get_grid_size(YAC_LOCATION_CELL, *grid_id) != nbr_cells)
-    PUT_ERR("error in yac_get_grid_size");
+  if (yac_cget_grid_size(YAC_LOCATION_CORNER, *grid_id) != nbr_vertices)
+    PUT_ERR("error in yac_cget_grid_size");
+  if (yac_cget_grid_size(YAC_LOCATION_CELL, *grid_id) != nbr_cells)
+    PUT_ERR("error in yac_cget_grid_size");
 
   yac_cset_global_index(global_corner_id, YAC_LOCATION_CORNER, *grid_id);
   yac_cset_core_mask(corner_core_mask, YAC_LOCATION_CORNER, *grid_id);
@@ -327,10 +327,10 @@ static void generate_cube_grid(
     "cube", nbr_vertices, nbr_cells, (int*)num_vertices_per_cell,
     x_vertices, y_vertices, (int*)cell_to_vertex, grid_id);
 
-  if (yac_get_grid_size(YAC_LOCATION_CORNER, *grid_id) != nbr_vertices)
-    PUT_ERR("error in yac_get_grid_size");
-  if (yac_get_grid_size(YAC_LOCATION_CELL, *grid_id) != nbr_cells)
-    PUT_ERR("error in yac_get_grid_size");
+  if (yac_cget_grid_size(YAC_LOCATION_CORNER, *grid_id) != nbr_vertices)
+    PUT_ERR("error in yac_cget_grid_size");
+  if (yac_cget_grid_size(YAC_LOCATION_CELL, *grid_id) != nbr_cells)
+    PUT_ERR("error in yac_cget_grid_size");
 
   yac_cset_global_index(global_corner_id, YAC_LOCATION_CORNER, *grid_id);
   yac_cset_core_mask(corner_core_mask, YAC_LOCATION_CORNER, *grid_id);

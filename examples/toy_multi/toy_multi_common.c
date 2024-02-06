@@ -224,10 +224,10 @@ int run_toy_multi_common (
 
   yac_vtk_write_cell_scalars_double(
     vtk_file, cell_point_data,
-    yac_get_grid_size(YAC_LOCATION_CELL, grid_id), "cell_out");
+    yac_cget_grid_size(YAC_LOCATION_CELL, grid_id), "cell_out");
   yac_vtk_write_point_scalars_double(
     vtk_file, corner_point_data,
-    yac_get_grid_size(YAC_LOCATION_CORNER, grid_id), "corner_out");
+    yac_cget_grid_size(YAC_LOCATION_CORNER, grid_id), "corner_out");
 
   for (int comp_idx = 0, i = 0; comp_idx < nbr_comps; ++comp_idx) {
     for (size_t interp_idx = 0; interp_idx < nbr_interpolations;
@@ -243,12 +243,12 @@ int run_toy_multi_common (
         if (*(interpolations[interp_idx].location) == YAC_LOCATION_CELL)
           yac_vtk_write_cell_scalars_double(
             vtk_file, field_buffers[i],
-            yac_get_grid_size(
+            yac_cget_grid_size(
               *(interpolations[interp_idx].location), grid_id), field_name);
         else
           yac_vtk_write_point_scalars_double(
             vtk_file, field_buffers[i],
-            yac_get_grid_size(
+            yac_cget_grid_size(
               *(interpolations[interp_idx].location), grid_id), field_name);
       }
     }
