@@ -2229,6 +2229,19 @@ module mo_yac_finterface
 
   ! ---------------------------------------------------------------------
 
+  interface yac_fget_points_size
+
+    function yac_fget_points_size( point_id ) result (points_size)
+
+      integer, intent(in) :: point_id
+      integer :: points_size
+
+    end function yac_fget_points_size
+
+  end interface yac_fget_points_size
+
+  ! ---------------------------------------------------------------------
+
   interface yac_fget_field_id
 
      function yac_fget_field_id ( comp_name, grid_name, field_name ) result(field_id)

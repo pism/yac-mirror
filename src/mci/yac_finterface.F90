@@ -5407,6 +5407,37 @@ end function yac_fget_grid_size
 
 ! ---------------------------------------------------------------------
 
+function yac_fget_points_size( point_id ) result (points_size)
+
+  use mo_yac_finterface, dummy => yac_fget_points_size
+
+  use, intrinsic :: iso_c_binding, ONLY: c_size_t, c_int
+  implicit none
+
+  interface
+    function yac_cget_points_size_c(point_id) result (points_size) &
+        bind(c, name='yac_cget_points_size')
+      use, intrinsic :: iso_c_binding, only: c_size_t, c_int
+      integer(kind=c_int), value :: point_id
+      integer(kind=c_size_t) :: points_size
+    end function yac_cget_points_size_c
+  end interface
+
+  integer, intent(in) :: point_id
+  integer :: points_size
+
+  integer(kind=c_size_t) :: c_points_size
+
+  c_points_size = yac_cget_points_size_c(point_id)
+
+  YAC_FASSERT(INT(HUGE(points_size), c_size_t) >= c_points_size, "ERROR(yac_fget_point_size): point size exceeds HUGE(point_size)")
+
+  points_size = INT(c_points_size)
+
+end function yac_fget_points_size
+
+! ---------------------------------------------------------------------
+
  function yac_fget_comp_names ( ) result( comp_names )
 
    use mo_yac_finterface, dummy => yac_fget_comp_names
