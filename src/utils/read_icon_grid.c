@@ -2,13 +2,16 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
 #include <math.h>
 
-#include "yac_config.h"
 #ifdef YAC_NETCDF_ENABLED
 #include <netcdf.h>
 #endif

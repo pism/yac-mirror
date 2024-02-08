@@ -5,10 +5,6 @@
 #ifndef YAC_MPI_INTERNAL_H
 #define YAC_MPI_INTERNAL_H
 
-#ifdef HAVE_CONFIG_H
-#include <config.h>
-#endif
-
 #include <stdint.h>
 #include <mpi.h>
 #include "utils_core.h"
