@@ -43,7 +43,7 @@ libyac_utils_a_SOURCES = \
     vtk_output.c \
     vtk_output.h
 
-utils_headers = \
+yac_utils_h_headers = \
     generate_cubed_sphere.h \
     generate_reg2d.h \
     grid2vtk.h \
@@ -75,35 +75,26 @@ $(mo_yac_utils_mod): mo_yac_utils.$(OBJEXT)
 
 all-local: yac_utils.h
 
-define header
-// Copyright (c) 2024 The YAC Authors
-//
-// SPDX-License-Identifier: BSD-3-Clause
-
-#ifndef YAC_UTILS_H
-#define YAC_UTILS_H
-
-#include "yac_core.h"
-
-endef
-export header
-
-define footer
-
-#endif // YAC_UTILS_H
-
-endef
-export footer
-
-yac_utils.h: $(utils_headers)
-	echo "$$header" > $@
-	{ for f in $(utils_headers); do \
-	    echo "// $$f"; \
-	    sed '1,/^\/\/ YAC PUBLIC HEADER START$$/d;/^\/\/ YAC PUBLIC HEADER STOP$$/,$$d' "$(abs_top_srcdir)/src/utils/$$f"; \
-	    echo ""; \
-	  done; \
-	} >> $@
-	echo "$$footer" >> $@
+# REUSE-IgnoreStart
+yac_utils.h: $(yac_utils_h_headers)
+	$(AM_V_GEN):;{ \
+	echo '// Copyright (c) 2024 The YAC Authors'; \
+	echo '//'; \
+	echo '// SPDX-License-Identifier: BSD-3-Clause'; \
+	echo ''; \
+	echo '#ifndef YAC_UTILS_H'; \
+	echo '#define YAC_UTILS_H'; \
+	echo ''; \
+	echo '#include "yac_core.h"'; \
+	echo ''; \
+	for f in $(yac_utils_h_headers); do \
+	  echo "// $$f"; \
+	  sed '1,\|^// YAC PUBLIC HEADER START$$|d;\|^// YAC PUBLIC HEADER STOP$$|,$$d' `test -f "$$f" || echo '$(srcdir)/'`"$$f"; \
+	  echo ''; \
+	done; \
+	echo '#endif // YAC_UTILS_H'; \
+	} >$@
+# REUSE-IgnoreEnd
 
 mostlyclean-local:
 	-rm -f *.$(FCMODEXT) yac_utils.h

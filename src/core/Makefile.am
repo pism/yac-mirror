@@ -128,7 +128,7 @@ libyac_core_a_SOURCES = \
     feenableexcept.h \
     interpolation_internal.h
 
-core_headers = \
+yac_core_h_headers = \
     yac_mpi.h \
     yac_types.h \
     basic_grid_data.h \
@@ -171,7 +171,7 @@ AM_FCFLAGS = $(PIC_FCFLAGS)
 $(mo_yac_core_mod): mo_yac_core.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
 
-all-local: manifest.txt yac_core.h
+all-local: manifest.txt
 
 manifest.txt: $(libyac_core_a_OBJECTS)
 	$(AM_V_GEN):;{ \
@@ -180,33 +180,26 @@ manifest.txt: $(libyac_core_a_OBJECTS)
 	  done; \
 	} >$@
 
-define header
-// Copyright (c) 2024 The YAC Authors
-//
-// SPDX-License-Identifier: BSD-3-Clause
+all-local: yac_core.h
 
-#ifndef YAC_CORE_H
-#define YAC_CORE_H
-
-endef
-export header
-
-define footer
-
-#endif // YAC_CORE_H
-
-endef
-export footer
-
-yac_core.h: $(core_headers)
-	echo "$$header" > $@
-	{ for f in $(core_headers); do \
-	    echo "// $$f"; \
-	    sed '1,/^\/\/ YAC PUBLIC HEADER START$$/d;/^\/\/ YAC PUBLIC HEADER STOP$$/,$$d' "$(abs_top_srcdir)/src/core/$$f"; \
-	    echo ""; \
-	  done; \
-	} >> $@
-	echo "$$footer" >> $@
+# REUSE-IgnoreStart
+yac_core.h: $(yac_core_h_headers)
+	$(AM_V_GEN):;{ \
+	echo '// Copyright (c) 2024 The YAC Authors'; \
+	echo '//'; \
+	echo '// SPDX-License-Identifier: BSD-3-Clause'; \
+	echo ''; \
+	echo '#ifndef YAC_CORE_H'; \
+	echo '#define YAC_CORE_H'; \
+	echo ''; \
+	for f in $(yac_core_h_headers); do \
+	  echo "// $$f"; \
+	  sed '1,\|^// YAC PUBLIC HEADER START$$|d;\|^// YAC PUBLIC HEADER STOP$$|,$$d' `test -f "$$f" || echo '$(srcdir)/'`"$$f"; \
+	  echo ''; \
+	done; \
+	echo '#endif // YAC_CORE_H'; \
+	} >$@
+# REUSE-IgnoreEnd
 
 mostlyclean-local:
 	-rm -f *.$(FCMODEXT) manifest.txt yac_core.h
