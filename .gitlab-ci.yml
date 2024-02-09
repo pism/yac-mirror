@@ -17,6 +17,7 @@ workflow:
 #   - check license compliance
 # prepare (development repository only):
 #   - builds externals (mtime and yaxt)
+#   - sets the Python virtual environment up
 #   - generates the coverage report data
 # test (development repository only):
 #   - test_*: build and test YAC
@@ -76,12 +77,6 @@ check_license:
     hdf5/1.12.1-intel-2021.5.0
     intel-oneapi-mkl/2022.0.1-gcc-11.2.0
 
-.levante_python_environement: &levante_python_environement
-  - /sw/spack-levante/python-3.9.9-fwvsvi/bin/python -m venv $CI_PROJECT_DIR/install_dir/python-venv/yac-ci
-  - . $CI_PROJECT_DIR/install_dir/python-venv/yac-ci/bin/activate
-  - pip install --upgrade pip setuptools
-  - pip install cython matplotlib mpi4py netcdf4 numpy wheel
-
 .init_build:
   variables:
     CFLAGS: -O2 -g
@@ -118,7 +113,6 @@ check_license:
     - .init_openmpi
   before_script:
     - *levante_gcc_environment
-    - *levante_python_environement
 
 .init_build_levante_intel:
   extends:
@@ -126,7 +120,6 @@ check_license:
     - .init_openmpi
   before_script:
     - *levante_intel_environment
-    - *levante_python_environement
 
 .init_build_macos_gcc:
   extends:
@@ -136,6 +129,7 @@ check_license:
     - *macos_basic_environment
 
 .install_gcovr: &install_gcovr
+  - export PATH="$PYVENV/bin:$PATH"
 # These versions of jinja2 and gcovr seem to work
   - pip install 'jinja2<3.1' gcovr==5.2
 
@@ -177,6 +171,30 @@ check_license:
       - $CI_PROJECT_DIR/externals_build/*/config.log
     expire_in: 60min
 
+.init_python:
+  variables:
+    PYVENV: $CI_PROJECT_DIR/install_dir/python-venv
+    PYTHON: $PYVENV/bin/python
+
+.setup_python:
+  stage: prepare
+  extends: .init_python
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - $PYSYSTEM -m venv $PYVENV
+    - $PYVENV/bin/python -m pip install --upgrade pip setuptools
+    - $PYVENV/bin/python -m pip install cython matplotlib mpi4py netcdf4 numpy wheel
+  artifacts:
+    paths:
+      - $PYVENV
+    expire_in: 60min
+
+.setup_python_levante:
+  extends: .setup_python
+  variables:
+    PYSYSTEM: /sw/spack-levante/python-3.9.9-fwvsvi/bin/python
+
 .check_warnings:
   variables:
     AWK_SCRIPT: '/warning/ || /WARNING/ || /Warning/'
@@ -201,11 +219,24 @@ build_externals_macos_gcc:
     - .init_build_macos_gcc
     - .build_externals
 
+setup_python_levante_gcc:
+  extends:
+    - .init_build_levante_gcc
+    - .setup_python_levante
+
+setup_python_levante_intel:
+  extends:
+    - .init_build_levante_intel
+    - .setup_python_levante
+
 gen_cov_data:
   stage: prepare
   needs:
     - build_externals_levante_gcc
-  extends: .init_build_levante_gcc
+    - setup_python_levante_gcc
+  extends:
+    - .init_build_levante_gcc
+    - .init_python
   variables:
     CFLAGS: -O0 -g -Wall -fprofile-arcs -ftest-coverage
     FCFLAGS: -O0 -g -fprofile-arcs -ftest-coverage
@@ -242,8 +273,10 @@ test_levante_gcc:
   stage: test
   needs:
     - build_externals_levante_gcc
+    - setup_python_levante_gcc
   extends:
     - .init_build_levante_gcc
+    - .init_python
     - .check_warnings
   variables:
     CFLAGS: -O0 -g -Wall -fsignaling-nans
@@ -277,8 +310,10 @@ test_levante_intel:
   stage: test
   needs:
     - build_externals_levante_intel
+    - setup_python_levante_intel
   extends:
     - .init_build_levante_intel
+    - .init_python
     - .check_warnings
   variables:
     CFLAGS: -O0 -g -Wall
@@ -311,8 +346,10 @@ test_levante_gcc_long_double_64:
   stage: test
   needs:
     - build_externals_levante_gcc
+    - setup_python_levante_gcc
   extends:
     - .init_build_levante_gcc
+    - .init_python
     - .check_warnings
   variables:
     CFLAGS: -O0 -g -Wall -mlong-double-64
@@ -378,8 +415,10 @@ test_levante_gcc_O3:
   stage: test
   needs:
     - build_externals_levante_gcc
+    - setup_python_levante_gcc
   extends:
     - .init_build_levante_gcc
+    - .init_python
     - .check_warnings
   variables:
     CFLAGS: -O3 -g -Wall -fsignaling-nans
@@ -417,8 +456,10 @@ test_levante_gcc_disable_netcdf:
   stage: test
   needs:
     - build_externals_levante_gcc
+    - setup_python_levante_gcc
   extends:
     - .init_build_levante_gcc
+    - .init_python
     - .check_warnings
   variables:
     CFLAGS: -O2 -g
@@ -506,8 +547,11 @@ gen_doxy_html:
 gen_cov_rep_html:
   stage: document
   needs:
+    - setup_python_levante_gcc
     - gen_cov_data
-  extends: .init_build_levante_gcc
+  extends:
+    - .init_build_levante_gcc
+    - .init_python
   rules:
     - if: $CI_PROJECT_ID == "413"
   script:
@@ -563,8 +607,11 @@ pages:
 gen_cov_rep_xml:
   stage: document
   needs:
+    - setup_python_levante_gcc
     - gen_cov_data
-  extends: .init_build_levante_gcc
+  extends:
+    - .init_build_levante_gcc
+    - .init_python
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   script:
