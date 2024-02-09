@@ -142,7 +142,6 @@ check_license:
       --disable-maintainer-mode
       --disable-silent-rules
       --prefix=$EXTERNALS_DIR/$EXTERNAL_NAME
-    - cat config.log
     - make -j8 install
 
 .build_externals:
@@ -167,7 +166,7 @@ check_license:
   artifacts:
     when: always
     paths:
-      - externals/
+      - externals
       - $CI_PROJECT_DIR/externals_build/*/config.log
     expire_in: 60min
 
@@ -258,15 +257,10 @@ gen_cov_data:
   artifacts:
     when: always
     paths:
-      - ./*.gcno
-      - ./*/*.gcno
-      - ./*/*/*.gcno
-      - ./*/*/*/*.gcno
-      - ./*.gcda
-      - ./*/*.gcda
-      - ./*/*/*.gcda
-      - ./*/*/*/*.gcda
-      - ./*/test-suite.log
+      - config.log
+      - "**/test-suite.log"
+      - "*/**/*.gcno"
+      - "*/**/*.gcda"
       - python/yac.c
     expire_in: 30min
 
@@ -303,8 +297,9 @@ test_levante_gcc:
   artifacts:
     when: always
     paths:
+      - config.log
       - make.err
-      - ./*/test-suite.log
+      - "**/test-suite.log"
     expire_in: 30min
 
 test_levante_intel:
@@ -340,7 +335,7 @@ test_levante_intel:
     paths:
       - config.log
       - make.err
-      - ./*/test-suite.log
+      - "**/test-suite.log"
     expire_in: 120min
 
 test_levante_gcc_long_double_64:
@@ -376,8 +371,9 @@ test_levante_gcc_long_double_64:
   artifacts:
     when: always
     paths:
+      - config.log
       - make.err
-      - ./*/test-suite.log
+      - "**/test-suite.log"
     expire_in: 30min
 
 test_levante_gcc_core_only:
@@ -408,8 +404,9 @@ test_levante_gcc_core_only:
   artifacts:
     when: always
     paths:
+      - config.log
       - make.err
-      - ./*/test-suite.log
+      - "**/test-suite.log"
     expire_in: 30min
 
 test_levante_gcc_O3:
@@ -486,8 +483,9 @@ test_levante_gcc_disable_netcdf:
   artifacts:
     when: always
     paths:
+      - config.log
       - make.err
-      - ./*/test-suite.log
+      - "**/test-suite.log"
     expire_in: 30min
 
 test_macos_gcc:
@@ -519,8 +517,9 @@ test_macos_gcc:
   artifacts:
     when: always
     paths:
+      - config.log
       - make.err
-      - ./*/test-suite.log
+      - "**/test-suite.log"
     expire_in: 30min
 
 gen_doxy_html:
@@ -579,8 +578,8 @@ gen_cov_rep_html:
   coverage: /^\s*lines:\s*\d+.\d+\%/
   artifacts:
     paths:
-      - coverage/
-      - coverage_tests/
+      - coverage
+      - coverage_tests
     expire_in: 120min
 
 pages:
@@ -600,9 +599,9 @@ pages:
   artifacts:
     expire_in: 30min
     paths:
-    - public
+      - public
   tags:
-  - doxygen
+    - doxygen
 
 #generate coverage report for diff view of merge request
 gen_cov_rep_xml:
