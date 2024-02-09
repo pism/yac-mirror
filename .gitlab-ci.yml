@@ -133,6 +133,10 @@ check_license:
 # These versions of jinja2 and gcovr seem to work
   - pip install 'jinja2<3.1' gcovr==5.2
 
+.init_externals:
+  variables:
+    EXTERNALS_DIR: $CI_PROJECT_DIR/externals
+
 .build_external: &build_external
     - mkdir -p $EXTERNALS_BUILD_DIR/$EXTERNAL_NAME
     - cd $EXTERNALS_BUILD_DIR/$EXTERNAL_NAME
@@ -146,11 +150,11 @@ check_license:
 
 .build_externals:
   stage: prepare
+  extends: .init_externals
   variables:
     GIT_STRATEGY: none
+    EXTERNALS_BUILD_DIR: $CI_PROJECT_DIR/externals_build
   script:
-    - EXTERNALS_BUILD_DIR=$CI_PROJECT_DIR/externals_build
-    - EXTERNALS_DIR=$CI_PROJECT_DIR/externals
 # Some runners do not perform a full clean-up before the job start
     - rm -rf $EXTERNALS_BUILD_DIR
     - |
@@ -166,8 +170,8 @@ check_license:
   artifacts:
     when: always
     paths:
-      - externals
-      - $CI_PROJECT_DIR/externals_build/*/config.log
+      - $EXTERNALS_DIR
+      - $EXTERNALS_BUILD_DIR/**/config.log
     expire_in: 60min
 
 .init_python:
@@ -235,6 +239,7 @@ gen_cov_data:
     - setup_python_levante_gcc
   extends:
     - .init_build_levante_gcc
+    - .init_externals
     - .init_python
   variables:
     CFLAGS: -O0 -g -Wall -fprofile-arcs -ftest-coverage
@@ -248,9 +253,9 @@ gen_cov_data:
       --enable-python-bindings
       --with-external-mtime=yes
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
+      --with-mtime-root=$EXTERNALS_DIR/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
+      --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
     - make -j8 check
@@ -272,6 +277,7 @@ test_levante_gcc:
     - setup_python_levante_gcc
   extends:
     - .init_build_levante_gcc
+    - .init_externals
     - .init_python
     - .check_warnings
   variables:
@@ -286,9 +292,9 @@ test_levante_gcc:
       --enable-python-bindings
       --with-external-mtime=yes
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
+      --with-mtime-root=$EXTERNALS_DIR/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
+      --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
@@ -310,6 +316,7 @@ test_levante_intel:
     - setup_python_levante_intel
   extends:
     - .init_build_levante_intel
+    - .init_externals
     - .init_python
     - .check_warnings
   variables:
@@ -324,7 +331,7 @@ test_levante_intel:
       --enable-python-bindings
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-f7hh57
-      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
+      --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
@@ -346,6 +353,7 @@ test_levante_gcc_long_double_64:
     - setup_python_levante_gcc
   extends:
     - .init_build_levante_gcc
+    - .init_externals
     - .init_python
     - .check_warnings
   variables:
@@ -360,9 +368,9 @@ test_levante_gcc_long_double_64:
       --enable-python-bindings
       --with-external-mtime=yes
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
+      --with-mtime-root=$EXTERNALS_DIR/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
+      --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
@@ -383,6 +391,7 @@ test_levante_gcc_core_only:
     - build_externals_levante_gcc
   extends:
     - .init_build_levante_gcc
+    - .init_externals
     - .check_warnings
   variables:
     CFLAGS: -O0 -g -Wall
@@ -395,7 +404,7 @@ test_levante_gcc_core_only:
       --disable-silent-rules
       --enable-lib-core-only
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
+      --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
@@ -417,6 +426,7 @@ test_levante_gcc_O3:
     - setup_python_levante_gcc
   extends:
     - .init_build_levante_gcc
+    - .init_externals
     - .init_python
     - .check_warnings
   variables:
@@ -432,7 +442,7 @@ test_levante_gcc_O3:
       --disable-python-bindings
       --enable-lib-core-only
       --enable-maintainer-mode="${enable_maintainer_mode}"
-      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
+      --with-yaxt-root=$EXTERNALS_DIR/yaxt
     - ulimit -c 0
     - >
       make -j8 distcheck DISTCHECK_CONFIGURE_FLAGS="
@@ -445,9 +455,9 @@ test_levante_gcc_O3:
       --enable-tools
       --with-external-mtime
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
+      --with-mtime-root=$EXTERNALS_DIR/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
+      --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS='`pkg-config --cflags mkl-static-lp64-seq`'
       MKL_CLIBS='`pkg-config --libs mkl-static-lp64-seq`'"
 
@@ -458,6 +468,7 @@ test_levante_gcc_disable_netcdf:
     - setup_python_levante_gcc
   extends:
     - .init_build_levante_gcc
+    - .init_externals
     - .init_python
     - .check_warnings
   variables:
@@ -473,8 +484,8 @@ test_levante_gcc_disable_netcdf:
       --enable-python-bindings
       --with-external-mtime=yes
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
-      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
+      --with-mtime-root=$EXTERNALS_DIR/mtime
+      --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
@@ -495,6 +506,7 @@ test_macos_gcc:
     - build_externals_macos_gcc
   extends:
     - .init_build_macos_gcc
+    - .init_externals
     - .check_warnings
   script:
     - test -f ./configure || ./autogen.sh
@@ -508,9 +520,9 @@ test_macos_gcc:
       --with-external-lapack=fortran
       --with-external-mtime
       --with-fyaml-root=/opt/local
-      --with-mtime-root=$CI_PROJECT_DIR/externals/mtime
+      --with-mtime-root=$EXTERNALS_DIR/mtime
       --with-netcdf-root=/opt/local
-      --with-yaxt-root=$CI_PROJECT_DIR/externals/yaxt
+      --with-yaxt-root=$EXTERNALS_DIR/yaxt
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
 # run tests
