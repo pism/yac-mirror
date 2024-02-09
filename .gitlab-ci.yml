@@ -261,7 +261,8 @@ gen_cov_data:
       - "**/test-suite.log"
       - "*/**/*.gcno"
       - "*/**/*.gcda"
-      - python/yac.c
+    exclude:
+      - python/yac.*
     expire_in: 30min
 
 test_levante_gcc:
