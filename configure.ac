@@ -304,10 +304,6 @@ non-contiguous data: this might result into a non-working YAC build])])])
 
 AC_LANG_POP([Fortran])
 
-dnl Variables for pkg-config file generation:
-AC_SUBST([YAC_PKGCONF_CLIBS], [''])
-AM_SUBST_NOTMAKE([YAC_PKGCONF_CLIBS])
-
 dnl Check for required libraries. There are several considerations regarding
 dnl how the detection of the required libraries should be implemented:
 dnl   1. A library might directly or indirectly depend on many other libraries.
@@ -364,8 +360,6 @@ CFLAGS="$MPI_CFLAGS $CFLAGS"
 AC_CHECK_HEADER([mpi.h],
   [ACX_LANG_LIB_SEARCH([MPI_CLIBS], [MPI_Init], [],
      [MPI_CLIBS=$acx_cv_c_lib_func_MPI_Init
-      AS_IF([test -n "$MPI_CLIBS"],
-        [YAC_PKGCONF_CLIBS="$MPI_CLIBS $YAC_PKGCONF_CLIBS"])
       LIBS="$MPI_CLIBS $LIBS"],
      [AC_MSG_FAILURE([cannot link to MPI C library])])],
   [AC_MSG_FAILURE([mpi.h not found])], [//])
@@ -436,9 +430,7 @@ CFLAGS="$MPI_CFLAGS $YAXT_CFLAGS $CFLAGS"
 AC_CHECK_HEADER([yaxt.h],
   [ACX_LANG_LIB_SEARCH([YAXT_CLIBS], [xt_initialized],
      [ASX_PREPEND_LDFLAGS([$acx_c_YAXT_lib_search_args], [-lyaxt_c])],
-     [YAXT_CLIBS=$acx_cv_c_lib_func_xt_initialized
-      AS_IF([test -n "$YAXT_CLIBS"],
-        [YAC_PKGCONF_CLIBS="$YAXT_CLIBS $YAC_PKGCONF_CLIBS"])],
+     [YAXT_CLIBS=$acx_cv_c_lib_func_xt_initialized],
      [AC_MSG_FAILURE([cannot link to YAXT library])])],
   [AC_MSG_FAILURE([yaxt.h not found])], [//])
 CFLAGS=$yac_save_CFLAGS
@@ -509,8 +501,6 @@ AS_IF([test x"$enable_netcdf" != xno],
      [ACX_LANG_LIB_SEARCH([NETCDF_CLIBS], [nc_open],
         [ASX_PREPEND_LDFLAGS([$acx_c_NetCDF_lib_search_args], [-lnetcdf])],
         [NETCDF_CLIBS=$acx_cv_c_lib_func_nc_open
-         AS_IF([test -n "$NETCDF_CLIBS"],
-           [YAC_PKGCONF_CLIBS="$NETCDF_CLIBS $YAC_PKGCONF_CLIBS"])
          AC_DEFINE([YAC_NETCDF_ENABLED], [], [Enable NetCDF support])
          AC_MSG_NOTICE([NetCDF support is enabled])
          enable_netcdf=yes],
@@ -541,9 +531,7 @@ AS_VAR_IF([enable_mci], [yes],
         [fy_node_mapping_lookup_scalar0_by_simple_key],
         [ASX_PREPEND_LDFLAGS([$acx_c_fyaml_lib_search_args], [-lfyaml])],
         [FYAML_CLIBS=dnl
-$acx_cv_c_lib_func_fy_node_mapping_lookup_scalar0_by_simple_key
-         AS_IF([test -n "$FYAML_CLIBS"],
-           [YAC_PKGCONF_CLIBS="$FYAML_CLIBS $YAC_PKGCONF_CLIBS"])],
+$acx_cv_c_lib_func_fy_node_mapping_lookup_scalar0_by_simple_key],
         [AC_MSG_FAILURE([cannot link to libfyaml library])])],
       [AC_MSG_FAILURE([libfyaml.h not found])], [//])
    CFLAGS=$yac_save_CFLAGS],
@@ -561,19 +549,22 @@ AS_VAR_IF([enable_mci], [yes],
       AC_CHECK_HEADER([mtime_datetime.h],
         [ACX_LANG_LIB_SEARCH([MTIME_CLIBS], [datetimeToString],
            [ASX_PREPEND_LDFLAGS([$acx_c_mtime_lib_search_args], [-lmtime])],
-           [MTIME_CLIBS=$acx_cv_c_lib_func_datetimeToString
-            AS_IF([test -n "$MTIME_CLIBS"],
-              [YAC_PKGCONF_CLIBS="$MTIME_CLIBS $YAC_PKGCONF_CLIBS"])],
+           [MTIME_CLIBS=$acx_cv_c_lib_func_datetimeToString],
            [AC_MSG_FAILURE([cannot link to mtime library])])],
         [AC_MSG_FAILURE([mtime_datetime.h not found, enable usage of the dnl
 bundled mtime library by re-configuring with the argument dnl
 --without-external-mtime])], [//])
       CFLAGS=$yac_save_CFLAGS],
      [MTIME_CFLAGS="-I$yac_abs_top_srcdir/mtime/include"
-      MTIME_CLIBS="$yac_abs_top_builddir/mtime/libyac_mtime.a"
-      YAC_PKGCONF_CLIBS="-lyac_mtime $YAC_PKGCONF_CLIBS"])],
+      MTIME_CLIBS="$yac_abs_top_builddir/mtime/libyac_mtime.a"])],
   [MTIME_CLIBS=;MTIME_CFLAGS=])
 AM_CONDITIONAL([EXTERNAL_MTIME], [test x"$with_external_mtime" = xyes])
+
+dnl Variable for pkg-config file generation:
+AS_VAR_IF([with_external_mtime], [yes],
+  [AC_SUBST([YAC_MTIME_PKGCONF_CLIBS], [$MTIME_CLIBS])],
+  [AC_SUBST([YAC_MTIME_PKGCONF_CLIBS], ['-lyac_mtime'])])
+AM_SUBST_NOTMAKE([YAC_MTIME_PKGCONF_CLIBS])
 
 dnl Checks for LAPACK library functions LAPACKE_dgels/dgels.
 dnl There are several options for enabling LAPACK functions:
@@ -629,8 +620,8 @@ AM_SUBST_NOTMAKE([CLAPACK_CLIBS])
 ACX_LANG_PACKAGE_INIT([Fortran LAPACK], [], [-L])
 AM_SUBST_NOTMAKE([FORTRAN_LAPACK_CLIBS])
 
-AC_SUBST([LAPACK_CFLAGS])
-AC_SUBST([LAPACK_CLIBS])
+AC_SUBST([LAPACK_CFLAGS], [''])
+AC_SUBST([LAPACK_CLIBS], [''])
 
 AS_CASE([$with_external_lapack],
   [yes|auto], [external_lapack_options='mkl lapacke atlas clapack fortran'],
@@ -734,9 +725,7 @@ are 'mkl', 'lapacke', 'atlas', 'fortran', and 'clapack'])],
   AS_VAR_IF([lapack_interface_found], [yes], [break])
 done
 
-AS_VAR_IF([lapack_interface_found], [yes],
-  [AS_IF([test -n "$LAPACK_CLIBS"],
-     [YAC_PKGCONF_CLIBS="$LAPACK_CLIBS $YAC_PKGCONF_CLIBS"])],
+AS_VAR_IF([lapack_interface_found], [no],
   [AS_CASE([$with_external_lapack],
 
      [yes],
@@ -745,7 +734,6 @@ AS_VAR_IF([lapack_interface_found], [yes],
      [no|auto],
      [LAPACK_CFLAGS="-I$yac_abs_top_srcdir/clapack/INCLUDE"
       LAPACK_CLIBS="$yac_abs_top_builddir/clapack/libyac_clapack.a"
-      YAC_PKGCONF_CLIBS="-lyac_clapack $YAC_PKGCONF_CLIBS"
       AC_DEFINE([YAC_LAPACK_INTERFACE_ID], [4])
       AC_MSG_NOTICE([using bundled Netlib CLAPACK])
       with_external_lapack=no],
@@ -753,6 +741,12 @@ AS_VAR_IF([lapack_interface_found], [yes],
      [AC_MSG_FAILURE(
         [none of the requested LAPACK interfaces is available])])])
 AM_CONDITIONAL([EXTERNAL_LAPACK], [test x"$with_external_lapack" != xno])
+
+dnl Variable for pkg-config file generation:
+AS_VAR_IF([with_external_lapack], [no],
+  [AC_SUBST([YAC_LAPACK_PKGCONF_CLIBS], ['-lyac_clapack'])],
+  [AC_SUBST([YAC_LAPACK_PKGCONF_CLIBS], [$LAPACK_CLIBS])])
+AM_SUBST_NOTMAKE([YAC_LAPACK_PKGCONF_CLIBS])
 
 dnl Checks for Python bindings.
 
@@ -860,15 +854,6 @@ AS_VAR_IF([with_pic], [yes],
    AC_SUBST([PIC_FCFLAGS], [$acx_cv_fc_pic_flag])
    AC_LANG_POP([Fortran])])
 
-AS_IF([test -n "$LDFLAGS"], [YAC_PKGCONF_CLIBS="$LDFLAGS $YAC_PKGCONF_CLIBS"])
-AS_IF([test -n "$LIBS"], [AS_VAR_APPEND([YAC_PKGCONF_CLIBS], [" $LIBS"])])
-
-AS_IF([test -n "$YAC_PKGCONF_CLIBS"],
-  [YAC_PKGCONF_CLIBS="-lyac_core $YAC_PKGCONF_CLIBS"],
-  [YAC_PKGCONF_CLIBS='-lyac_core'])
-AS_VAR_IF([enable_mci], [yes],
-  [YAC_PKGCONF_CLIBS="-lyac_mci $YAC_PKGCONF_CLIBS"])
-
 AS_VAR_IF([enable_mci], [yes],
   [AC_CONFIG_FILES([
      tests/mci/test_abort.sh
@@ -944,6 +929,11 @@ AS_VAR_IF([enable_tools], [yes],
      tests/tools/test_weights2vtk.sh
 ], [chmod a+x "$ac_file"])])
 
+AS_VAR_IF([enable_deprecated], [yes],
+  [AC_CONFIG_FILES([
+     src/pkgconfig/yac.pc
+])])
+
 AS_VAR_IF([enable_python_bindings], [yes],
   [AC_CONFIG_FILES([
      python/tests/test_coroutines.sh
@@ -1001,7 +991,6 @@ AC_CONFIG_FILES([
   src/Makefile
   src/core/Makefile
   src/mci/Makefile
-  src/pkgconfig/yac.pc
   src/utils/Makefile
   tests/Makefile
   tests/common/Makefile

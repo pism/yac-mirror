@@ -3,8 +3,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 pkgconfigdir = $(libdir)/pkgconfig
-dist_noinst_DATA = pkgconfig/yac.pc.in
-nodist_pkgconfig_DATA = pkgconfig/yac.pc
+nodist_pkgconfig_DATA =
 
 nodist_include_HEADERS = yac_config.h
 
@@ -14,6 +13,8 @@ if ENABLE_MCI
 SUBDIRS += mci
 
 if ENABLE_DEPRECATED
+nodist_pkgconfig_DATA += pkgconfig/yac.pc
+
 lib_LIBRARIES = libyac.a
 # Keep 'make dist' working:
 nodist_libyac_a_SOURCES = libyac.c
