@@ -129,6 +129,8 @@ check_license:
   extends:
     - .init_build_macos
     - .init_mpi
+  variables:
+    COMPILER_ID: gcc
   before_script:
     - *macos_basic_environment
 
@@ -157,26 +159,35 @@ check_license:
   extends: .init_externals
   variables:
     GIT_STRATEGY: none
+    YAXT_TAG: release-0.9.1
+    MTIME_TAG: 1.0.10
+    CACHE_KEY: runner-$CI_RUNNER_ID-$COMPILER_ID-externals-$YAXT_TAG-$MTIME_TAG
     EXTERNALS_BUILD_DIR: $CI_PROJECT_DIR/externals_build
   script:
-# Some runners do not perform a full clean-up before the job start
+    - test ! -f $EXTERNALS_DIR/$CACHE_KEY || exit 0
     - rm -rf $EXTERNALS_BUILD_DIR
     - |
       EXTERNAL_NAME=yaxt
-      EXTERNAL_TAG=release-0.9.1
+      EXTERNAL_TAG=$YAXT_TAG
       EXTERNAL_URL=https://gitlab.dkrz.de/dkrz-sw/yaxt/-/archive/$EXTERNAL_TAG/yaxt-$EXTERNAL_TAG.tar.gz
     - *build_external
     - |
       EXTERNAL_NAME=mtime
-      EXTERNAL_TAG=1.0.10
+      EXTERNAL_TAG=$MTIME_TAG
       EXTERNAL_URL=https://gitlab.dkrz.de/icon-libraries/libmtime/-/archive/$EXTERNAL_TAG/libmtime-$EXTERNAL_TAG.tar.gz
     - *build_external
+    - touch $EXTERNALS_DIR/$CACHE_KEY
   artifacts:
     when: always
     paths:
       - $EXTERNALS_DIR
       - $EXTERNALS_BUILD_DIR/**/config.log
     expire_in: 60min
+  cache:
+    key: $CACHE_KEY
+    paths:
+      - $EXTERNALS_DIR
+      - $EXTERNALS_BUILD_DIR/**/config.log
 
 .init_python:
   variables:
