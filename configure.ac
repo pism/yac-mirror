@@ -891,7 +891,10 @@ AS_VAR_IF([enable_mci], [yes],
      tests/mci/test_restart.sh
      tests/mci/test_restart2.sh
      tests/mci/test_version.sh
-], [chmod a+x "$ac_file"])])
+], [chmod a+x "$ac_file"])
+   AC_CONFIG_FILES([
+     src/pkgconfig/yac-mci.pc
+])])
 
 AS_VAR_IF([enable_utils], [yes],
   [AC_CONFIG_FILES([
@@ -904,7 +907,10 @@ AS_VAR_IF([enable_utils], [yes],
      tests/utils/test_read_scrip.sh
      tests/utils/test_read_scrip_parallel.sh
      tests/utils/test_read_woa_data.sh
-], [chmod a+x "$ac_file"])])
+], [chmod a+x "$ac_file"])
+   AC_CONFIG_FILES([
+     src/pkgconfig/yac-utils.pc
+])])
 
 AS_VAR_IF([enable_examples], [yes],
   [AC_CONFIG_FILES([
@@ -991,6 +997,7 @@ AC_CONFIG_FILES([
   src/Makefile
   src/core/Makefile
   src/mci/Makefile
+  src/pkgconfig/yac-core.pc
   src/utils/Makefile
   tests/Makefile
   tests/common/Makefile

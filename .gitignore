@@ -23,7 +23,7 @@ Makefile.in
 /**/examples/**/*.sh
 /**/python/setup.py
 /**/src/config.h
-/**/src/pkgconfig/yac.pc
+/**/src/pkgconfig/yac*.pc
 /**/src/stamp-h1
 /**/src/stamp-h2
 /**/src/yac_config.h

@@ -3,13 +3,15 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 pkgconfigdir = $(libdir)/pkgconfig
-nodist_pkgconfig_DATA =
+nodist_pkgconfig_DATA = pkgconfig/yac-core.pc
 
 nodist_include_HEADERS = yac_config.h
 
 SUBDIRS = core utils
 
 if ENABLE_MCI
+nodist_pkgconfig_DATA += pkgconfig/yac-mci.pc
+
 SUBDIRS += mci
 
 if ENABLE_DEPRECATED
@@ -28,3 +30,7 @@ libyac.a: $(manifests)
 endif ENABLE_DEPRECATED
 
 endif ENABLE_MCI
+
+if ENABLE_UTILS
+nodist_pkgconfig_DATA += pkgconfig/yac-utils.pc
+endif ENABLE_UTILS
