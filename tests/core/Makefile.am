@@ -197,5 +197,3 @@ test_loncxlatc_x_SOURCES = test_loncxlatc.c test_cxc.c test_cxc.h
 test_loncxlonc_x_SOURCES = test_loncxlonc.c test_cxc.c test_cxc.h
 
 test_pxgc_x_SOURCES = test_pxgc.c test_cxc.c test_cxc.h
-
-AUTOMAKE_OPTIONS = color-tests

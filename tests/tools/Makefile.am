@@ -56,5 +56,3 @@ LDADD = \
     $(YAXT_CLIBS) \
     $(MPI_CLIBS) \
     $(RPATH_CFLAGS)
-
-AUTOMAKE_OPTIONS = color-tests

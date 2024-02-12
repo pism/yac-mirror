@@ -322,8 +322,6 @@ test_query_routines_x_LDADD = $(FCLDADD)
 test_query_routines_x_SOURCES = test_query_routines.F90
 test_query_routines.$(OBJEXT): $(utest_FCDEPS)
 
-AUTOMAKE_OPTIONS = color-tests
-
 mostlyclean-local:
 	-rm -f *.$(FCMODEXT)
 
