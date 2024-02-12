@@ -329,11 +329,6 @@ dnl      that does not have the NEEDED and RPATH entries for Fortran intrinsic
 dnl      and runtime Fortran libraries. The only exception implemented so far
 dnl      is for PGI compiler.
 
-dnl Get absolute paths to the source and build directories:
-_AC_SRCDIRS([.])
-yac_abs_top_srcdir=$ac_abs_top_srcdir
-yac_abs_top_builddir=$ac_abs_top_builddir
-
 dnl Check for libm.
 AC_SEARCH_LIBS([cos], [m])
 
@@ -555,8 +550,8 @@ AS_VAR_IF([enable_mci], [yes],
 bundled mtime library by re-configuring with the argument dnl
 --without-external-mtime])], [//])
       CFLAGS=$yac_save_CFLAGS],
-     [MTIME_CFLAGS="-I$yac_abs_top_srcdir/mtime/include"
-      MTIME_CLIBS="$yac_abs_top_builddir/mtime/libyac_mtime.a"])],
+     [MTIME_CFLAGS='-I${abs_top_srcdir}/mtime/include'
+      MTIME_CLIBS='${abs_top_builddir}/mtime/libyac_mtime.a'])],
   [MTIME_CLIBS=;MTIME_CFLAGS=])
 AM_CONDITIONAL([EXTERNAL_MTIME], [test x"$with_external_mtime" = xyes])
 
@@ -732,8 +727,8 @@ AS_VAR_IF([lapack_interface_found], [no],
      [AC_MSG_FAILURE([none of the supported LAPACK interfaces is available])],
 
      [no|auto],
-     [LAPACK_CFLAGS="-I$yac_abs_top_srcdir/clapack/INCLUDE"
-      LAPACK_CLIBS="$yac_abs_top_builddir/clapack/libyac_clapack.a"
+     [LAPACK_CFLAGS='-I${abs_top_srcdir}/clapack/INCLUDE'
+      LAPACK_CLIBS='${abs_top_builddir}/clapack/libyac_clapack.a'
       AC_DEFINE([YAC_LAPACK_INTERFACE_ID], [4])
       AC_MSG_NOTICE([using bundled Netlib CLAPACK])
       with_external_lapack=no],
@@ -893,6 +888,7 @@ AS_VAR_IF([enable_mci], [yes],
      tests/mci/test_version.sh
 ], [chmod a+x "$ac_file"])
    AC_CONFIG_FILES([
+     src/pkgconfig/yac-mci-uninstalled.pc
      src/pkgconfig/yac-mci.pc
 ])])
 
@@ -909,6 +905,7 @@ AS_VAR_IF([enable_utils], [yes],
      tests/utils/test_read_woa_data.sh
 ], [chmod a+x "$ac_file"])
    AC_CONFIG_FILES([
+     src/pkgconfig/yac-utils-uninstalled.pc
      src/pkgconfig/yac-utils.pc
 ])])
 
@@ -997,6 +994,7 @@ AC_CONFIG_FILES([
   src/Makefile
   src/core/Makefile
   src/mci/Makefile
+  src/pkgconfig/yac-core-uninstalled.pc
   src/pkgconfig/yac-core.pc
   src/utils/Makefile
   tests/Makefile
