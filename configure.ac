@@ -994,6 +994,7 @@ AC_CONFIG_FILES([
   src/Makefile
   src/core/Makefile
   src/mci/Makefile
+  src/pkgconfig/Makefile
   src/pkgconfig/yac-core-uninstalled.pc
   src/pkgconfig/yac-core.pc
   src/utils/Makefile
