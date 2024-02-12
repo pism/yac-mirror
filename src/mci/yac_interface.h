@@ -5,6 +5,8 @@
 #ifndef YAC_INTERFACE_H
 #define YAC_INTERFACE_H
 
+#include <stddef.h>
+
 #include <mpi.h>
 
 extern int const YAC_LOCATION_CELL;

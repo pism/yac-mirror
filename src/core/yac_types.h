@@ -7,6 +7,8 @@
 
 // YAC PUBLIC HEADER START
 
+#include <stddef.h>
+
 #include <yaxt.h>
 
 // idxtype from yaxt as global id type in yac

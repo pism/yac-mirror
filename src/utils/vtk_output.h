@@ -7,8 +7,6 @@
 
 // YAC PUBLIC HEADER START
 
-#include <stdio.h>
-
 /** \example test_vtk_output.c
  * Test for vtk output utility functions.
  */
