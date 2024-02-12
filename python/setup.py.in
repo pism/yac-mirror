@@ -52,6 +52,7 @@ def extract_mpi_ldflags(mpicc):
                 shlex.split(shell_command)
                 + ["-c", "{0} -show {1}".format(mpicc, link_marker)],
                 stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
                 encoding="utf-8",
             )
             mpicc_proc_out, _ = mpicc_proc.communicate()
