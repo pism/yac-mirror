@@ -280,7 +280,7 @@ gen_cov_data:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-    - make -j8 check
+    - make -j8 check AM_COLOR_TESTS=always
   artifacts:
     when: always
     paths:
@@ -340,7 +340,7 @@ test_levante_gcc:
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
 # run tests
-    - make check
+    - make check AM_COLOR_TESTS=always
   artifacts:
     when: always
     paths:
@@ -377,7 +377,7 @@ test_levante_intel:
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
 # run tests
-    - make check
+    - make check AM_COLOR_TESTS=always
   artifacts:
     when: always
     paths:
@@ -416,7 +416,7 @@ test_levante_gcc_long_double_64:
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
 # run tests
-    - make check
+    - make check AM_COLOR_TESTS=always
   artifacts:
     when: always
     paths:
@@ -450,7 +450,7 @@ test_levante_gcc_core_only:
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
 # run tests
-    - make check
+    - make check AM_COLOR_TESTS=always
   artifacts:
     when: always
     paths:
@@ -485,7 +485,7 @@ test_levante_gcc_O3:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
     - ulimit -c 0
     - >
-      make -j8 distcheck DISTCHECK_CONFIGURE_FLAGS="
+      make -j8 distcheck AM_COLOR_TESTS=always DISTCHECK_CONFIGURE_FLAGS="
       --disable-silent-rules
       --enable-examples
       --enable-maintainer-mode
@@ -531,7 +531,7 @@ test_levante_gcc_disable_netcdf:
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
 # run tests
-    - make check
+    - make check AM_COLOR_TESTS=always
   artifacts:
     when: always
     paths:
@@ -566,7 +566,7 @@ test_macos_gcc:
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
 # run tests
-    - make check
+    - make check AM_COLOR_TESTS=always
   artifacts:
     when: always
     paths:
