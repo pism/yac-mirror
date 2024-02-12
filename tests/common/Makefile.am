@@ -24,6 +24,7 @@ AM_CPPFLAGS = \
     -I$(top_srcdir)/src/core
 
 AM_CFLAGS = \
+    $(MPI_CFLAGS) \
     $(YAXT_CFLAGS) \
     $(NETCDF_CFLAGS)
 

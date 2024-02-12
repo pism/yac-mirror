@@ -77,6 +77,7 @@ FCLDADD = $(LDADD_COMMON) $(MPI_FCLIBS) $(RPATH_FCFLAGS)
 AM_DEFAULT_SOURCE_EXT = .c
 EXTRA_DIST = toy_atm_ocn/toy_common.h
 
+access_core_access_core_x_LDADD = $(FCLDADD)
 access_core_access_core_x_SOURCES = access_core/access_core.F90
 
 toy_dummy_dummy_atmosphere_x_LDADD = $(FCLDADD)
