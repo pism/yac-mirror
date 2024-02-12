@@ -111,6 +111,8 @@ check_license:
   extends:
     - .init_build_levante
     - .init_openmpi
+  variables:
+    COMPILER_ID: gcc
   before_script:
     - *levante_gcc_environment
 
@@ -118,6 +120,8 @@ check_license:
   extends:
     - .init_build_levante
     - .init_openmpi
+  variables:
+    COMPILER_ID: intel
   before_script:
     - *levante_intel_environment
 
@@ -184,14 +188,21 @@ check_license:
   extends: .init_python
   variables:
     GIT_STRATEGY: none
+    CACHE_KEY: runner-$CI_RUNNER_ID-$COMPILER_ID-python
   script:
+    - test ! -f $PYVENV/$CACHE_KEY || exit 0
     - $PYSYSTEM -m venv $PYVENV
     - $PYVENV/bin/python -m pip install --upgrade pip setuptools
     - $PYVENV/bin/python -m pip install cython matplotlib mpi4py netcdf4 numpy wheel
+    - touch $PYVENV/$CACHE_KEY
   artifacts:
     paths:
       - $PYVENV
     expire_in: 60min
+  cache:
+    key: $CACHE_KEY
+    paths:
+      - $PYVENV
 
 .setup_python_levante:
   extends: .setup_python
