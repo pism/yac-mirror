@@ -149,8 +149,12 @@ static void init_put_op_acc(
     for (size_t j = 0; j < num_interp_fields; j++) {
       size_t num_points =
         get_interp_field_size(field->interp_fields[j], field->grid);
-      for (size_t m = 0; m < num_points; m++ ) {
-        acc[h][j][m] = init_value;
+      YAC_OMP_PARALLEL
+      {
+        YAC_OMP_FOR
+        for (size_t m = 0; m < num_points; m++ ) {
+          acc[h][j][m] = init_value;
+        }
       }
     }
   }

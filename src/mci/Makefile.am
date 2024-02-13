@@ -43,6 +43,7 @@ AM_CPPFLAGS = \
 
 AM_CFLAGS = \
     $(PIC_CFLAGS) \
+    $(OPENMP_CFLAGS) \
     $(MPI_CFLAGS) \
     $(YAXT_CFLAGS) \
     $(NETCDF_CFLAGS) \

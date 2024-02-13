@@ -41,28 +41,32 @@ static inline void compute_tgt_field_wgt(
       double const * restrict curr_remote_frac_mask_data = \
         remote_src_frac_masks[l * num_src_fields]; \
       double * restrict curr_tgt_field = tgt_field[l]; \
-      for (size_t i = 0, k = 0; i < tgt_count; ++i) { \
-        size_t curr_num_src_per_tgt = num_src_per_tgt[i]; \
-        double result = 0.0; \
-        double frac_weight_sum = 0.0; \
-        for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) { \
-          double const * restrict frac_mask_data; \
-          double const * restrict src_field_data; \
-          if (src_field_idx[k] == SIZE_MAX) { \
-            frac_mask_data = curr_remote_frac_mask_data; \
-            src_field_data = curr_remote_field_data; \
-          } else { \
-            frac_mask_data = \
-              curr_local_frac_mask_data[src_field_idx[k]]; \
-            src_field_data = curr_local_field_data[src_field_idx[k]]; \
+      YAC_OMP_PARALLEL \
+      { \
+        YAC_OMP_FOR \
+        for (size_t i = 0, k = 0; i < tgt_count; ++i) { \
+          size_t curr_num_src_per_tgt = num_src_per_tgt[i]; \
+          double result = 0.0; \
+          double frac_weight_sum = 0.0; \
+          for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) { \
+            double const * restrict frac_mask_data; \
+            double const * restrict src_field_data; \
+            if (src_field_idx[k] == SIZE_MAX) { \
+              frac_mask_data = curr_remote_frac_mask_data; \
+              src_field_data = curr_remote_field_data; \
+            } else { \
+              frac_mask_data = \
+                curr_local_frac_mask_data[src_field_idx[k]]; \
+              src_field_data = curr_local_field_data[src_field_idx[k]]; \
+            } \
+            result += src_field_data[src_idx[k]] * (WEIGHT); \
+            frac_weight_sum += frac_mask_data[src_idx[k]] * (WEIGHT); \
           } \
-          result += src_field_data[src_idx[k]] * (WEIGHT); \
-          frac_weight_sum += frac_mask_data[src_idx[k]] * (WEIGHT); \
+          curr_tgt_field[(TGT_POS)] = \
+            (fabs(frac_weight_sum) > FRAC_MASK_TOL)? \
+              (SCALE(result / frac_weight_sum)): \
+              frac_mask_fallback_value; \
         } \
-        curr_tgt_field[(TGT_POS)] = \
-          (fabs(frac_weight_sum) > FRAC_MASK_TOL)? \
-            (SCALE(result / frac_weight_sum)): \
-            frac_mask_fallback_value; \
       } \
     } \
   }
@@ -75,19 +79,23 @@ static inline void compute_tgt_field_wgt(
       double const * restrict curr_remote_field_data = \
         remote_src_fields[l * num_src_fields]; \
       double * restrict curr_tgt_field = tgt_field[l]; \
-      for (size_t i = 0, k = 0; i < tgt_count; ++i) { \
-        size_t curr_num_src_per_tgt = num_src_per_tgt[i]; \
-        double result = 0.0; \
-        for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) { \
-          double const * restrict src_field_data; \
-          if (src_field_idx[k] == SIZE_MAX) { \
-            src_field_data = curr_remote_field_data; \
-          } else { \
-            src_field_data = curr_local_field_data[src_field_idx[k]]; \
+      YAC_OMP_PARALLEL \
+      { \
+        YAC_OMP_FOR \
+        for (size_t i = 0, k = 0; i < tgt_count; ++i) { \
+          size_t curr_num_src_per_tgt = num_src_per_tgt[i]; \
+          double result = 0.0; \
+          for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) { \
+            double const * restrict src_field_data; \
+            if (src_field_idx[k] == SIZE_MAX) { \
+              src_field_data = curr_remote_field_data; \
+            } else { \
+              src_field_data = curr_local_field_data[src_field_idx[k]]; \
+            } \
+            result += src_field_data[src_idx[k]] * (WEIGHT); \
           } \
-          result += src_field_data[src_idx[k]] * (WEIGHT); \
+          curr_tgt_field[(TGT_POS)] = SCALE(result); \
         } \
-        curr_tgt_field[(TGT_POS)] = SCALE(result); \
       } \
     } \
   }
@@ -159,16 +167,20 @@ static inline void compute_tgt_field(
       for (size_t j = 0; j < num_src_fields; ++j) { \
         memcpy(tgt_field[i * num_src_fields + j],  \
                 src_fields[i][j], tgt_buffer_sizes[j]); \
-        for (size_t k = 0, offset = 0; offset < tgt_buffer_sizes[j]; \
-            ++k, offset += sizeof(***src_fields)) { \
-          if (src_frac_masks[i][j][k] != 0.0) \
-            tgt_field[i * num_src_fields + j][k] = \
-              SCALE( \
-                tgt_field[i * num_src_fields + j][k] / \
-                src_frac_masks[i][j][k]); \
-          else \
-            tgt_field[i * num_src_fields + j][k] = \
-              frac_mask_fallback_value; \
+        YAC_OMP_PARALLEL \
+        { \
+          YAC_OMP_FOR \
+          for (size_t k = 0, offset = 0; offset < tgt_buffer_sizes[j]; \
+              ++k, offset += sizeof(***src_fields)) { \
+            if (src_frac_masks[i][j][k] != 0.0) \
+              tgt_field[i * num_src_fields + j][k] = \
+                SCALE( \
+                  tgt_field[i * num_src_fields + j][k] / \
+                  src_frac_masks[i][j][k]); \
+            else \
+              tgt_field[i * num_src_fields + j][k] = \
+                frac_mask_fallback_value; \
+          } \
         } \
       } \
     } \
@@ -180,10 +192,14 @@ static inline void compute_tgt_field(
       for (size_t j = 0; j < num_src_fields; ++j) { \
         memcpy(tgt_field[i * num_src_fields + j],  \
                 src_fields[i][j], tgt_buffer_sizes[j]); \
-        for (size_t k = 0, offset = 0; offset < tgt_buffer_sizes[j]; \
-            ++k, offset += sizeof(***src_fields)) \
-          tgt_field[i * num_src_fields + j][k] = \
-            SCALE(tgt_field[i * num_src_fields + j][k]); \
+        YAC_OMP_PARALLEL \
+        { \
+          YAC_OMP_FOR \
+          for (size_t k = 0, offset = 0; offset < tgt_buffer_sizes[j]; \
+              ++k, offset += sizeof(***src_fields)) \
+            tgt_field[i * num_src_fields + j][k] = \
+              SCALE(tgt_field[i * num_src_fields + j][k]); \
+        } \
       } \
     } \
   }

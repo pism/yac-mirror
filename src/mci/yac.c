@@ -22,6 +22,7 @@
 #include "config_yaml.h"
 #include "geometry.h"
 #include "yac_mpi.h"
+#include "utils_common.h"
 
 int const YAC_LOCATION_CELL   = YAC_LOC_CELL;
 int const YAC_LOCATION_CORNER = YAC_LOC_CORNER;
@@ -2277,23 +2278,31 @@ static struct yac_interpolation * yac_cput_pre_processing(
 #define ASSIGN =
 #define AGGREGATE_FRAC(CHECK, EXTRA_CHECK, ACCU_OP) \
   { \
-    for (size_t j = 0; j < num_points; ++j) { \
-      double frac_mask = send_frac_mask[h][i][j]; \
-      double send_field_value = send_field[h][i][j] * frac_mask; \
-      if (CHECK && (EXTRA_CHECK)) { \
-        if (frac_mask != 0.0) { \
-          send_field_acc[h][i][j] ACCU_OP send_field_value; \
-          send_frac_mask_acc[h][i][j] ACCU_OP frac_mask; \
+    YAC_OMP_PARALLEL \
+    { \
+      YAC_OMP_FOR \
+      for (size_t j = 0; j < num_points; ++j) { \
+        double frac_mask = send_frac_mask[h][i][j]; \
+        double send_field_value = send_field[h][i][j] * frac_mask; \
+        if (CHECK && (EXTRA_CHECK)) { \
+          if (frac_mask != 0.0) { \
+            send_field_acc[h][i][j] ACCU_OP send_field_value; \
+            send_frac_mask_acc[h][i][j] ACCU_OP frac_mask; \
+          } \
         } \
       } \
     } \
   }
 #define AGGREATE_NOFRAC(CHECK, EXTRA_CHECK, ACCU_OP) \
   { \
-    for (size_t j = 0; j < num_points; ++j) {\
-      double send_field_value = send_field[h][i][j]; \
-      if (CHECK && (EXTRA_CHECK)) \
-        send_field_acc[h][i][j] ACCU_OP send_field_value; \
+    YAC_OMP_PARALLEL \
+    { \
+      YAC_OMP_FOR \
+      for (size_t j = 0; j < num_points; ++j) {\
+        double send_field_value = send_field[h][i][j]; \
+        if (CHECK && (EXTRA_CHECK)) \
+          send_field_acc[h][i][j] ACCU_OP send_field_value; \
+      } \
     } \
   }
 #define AGGREGATE(EXTRA_CHECK, ACCU_OP) \
