@@ -30,14 +30,14 @@ libyac_mci_a_SOURCES = \
     fields.h \
     instance.c \
     instance.h \
-    mo_yac_finterface.F90 \
     mpi_handshake.c \
     mpi_handshake.h \
     utils_mci.h \
     version.h \
     yac.c \
     yac.h \
-    yac_global.F90
+    yac_global.F90 \
+    yac_module.F90
 
 AM_CPPFLAGS = \
     -I$(top_srcdir)/src/core
@@ -53,7 +53,7 @@ AM_CFLAGS = \
 AM_FCFLAGS = $(PIC_FCFLAGS)
 
 yac_global.$(OBJEXT): $(mo_yac_finterface_mod)
-$(mo_yac_finterface_mod): mo_yac_finterface.$(OBJEXT)
+$(mo_yac_finterface_mod): yac_module.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
 all-local: manifest.txt
