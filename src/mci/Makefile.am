@@ -5,7 +5,8 @@
 lib_LIBRARIES = libyac_mci.a
 
 include_HEADERS = \
-    yac.h
+    yac.h \
+    yac_interface.h
 
 if FCMODUC
 mo_yac_finterface_mod = MO_YAC_FINTERFACE.$(FCMODEXT)
