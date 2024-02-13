@@ -13,7 +13,7 @@
 #include "test_common.h"
 #include "instance.h"
 #include "interp_method_check.h"
-#include "yac_interface.h"
+#include "yac.h"
 #include "yac_mpi.h"
 #include "event.h"
 

@@ -5,7 +5,7 @@
 lib_LIBRARIES = libyac_mci.a
 
 include_HEADERS = \
-    yac_interface.h
+    yac.h
 
 if FCMODUC
 mo_yac_finterface_mod = MO_YAC_FINTERFACE.$(FCMODEXT)
@@ -35,8 +35,8 @@ libyac_mci_a_SOURCES = \
     utils_mci.h \
     version.h \
     yac_finterface.F90 \
-    yac_interface.c \
-    yac_interface.h
+    yac.c \
+    yac.h
 
 AM_CPPFLAGS = \
     -I$(top_srcdir)/src/core

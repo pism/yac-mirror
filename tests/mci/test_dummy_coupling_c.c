@@ -9,7 +9,7 @@
 #include <string.h>
 #include "tests.h"
 #include "test_common.h"
-#include "yac_interface.h"
+#include "yac.h"
 #include "basic_grid.h"
 
 #define NBR_CELLS 2

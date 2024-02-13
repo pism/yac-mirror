@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include <mpi.h>
 #include "tests.h"
-#include "yac_interface.h"
+#include "yac.h"
 
 static void custom_error_handler(
   MPI_Comm comm, const char * msg, const char * source, int line);

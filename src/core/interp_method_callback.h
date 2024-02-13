@@ -12,7 +12,7 @@
 #ifndef TYPEDEF_YAC_FUNC_COMPUTE_WEIGHTS
 #define TYPEDEF_YAC_FUNC_COMPUTE_WEIGHTS
 
-// Remark: make sure that this typedef is consistent with the one in yac_interface.h
+// Remark: make sure that this typedef is consistent with the one in yac.h
 typedef void (*yac_func_compute_weights)(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,

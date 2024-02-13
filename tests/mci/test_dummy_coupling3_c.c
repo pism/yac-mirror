@@ -10,7 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "yac_interface.h"
+#include "yac.h"
 #include "utils_common.h"
 #include "geometry.h"
 #include "read_icon_grid.h"

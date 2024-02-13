@@ -11,7 +11,7 @@
 #include <unistd.h>
 #include <string.h>
 
-#include "yac_interface.h"
+#include "yac.h"
 #include "yac_utils.h"
 
 struct {

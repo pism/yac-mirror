@@ -12,7 +12,7 @@
 #include <string.h>
 #include <math.h>
 
-#include "yac_interface.h"
+#include "yac.h"
 #include "yac_core.h"
 #include "yac_utils.h"
 

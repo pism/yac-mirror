@@ -8,7 +8,7 @@
 #include <math.h>
 #include <yaxt.h>
 #include "tests.h"
-#include "yac_interface.h"
+#include "yac.h"
 
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 

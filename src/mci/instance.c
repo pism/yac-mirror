@@ -11,7 +11,7 @@
 #include <string.h>
 
 #include "utils_core.h"
-#include "yac_interface.h"
+#include "yac.h"
 #include "event.h"
 #include "yac_mpi_common.h"
 #include "fields.h"

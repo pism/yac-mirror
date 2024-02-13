@@ -8,7 +8,7 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <string.h>
-#include "yac_interface.h"
+#include "yac.h"
 
 #define NBR_CELLS 2
 #define NBR_VERTICES 4

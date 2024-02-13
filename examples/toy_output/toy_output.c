@@ -8,7 +8,7 @@
 #include <math.h>
 #include <string.h>
 #include <netcdf.h>
-#include "yac_interface.h"
+#include "yac.h"
 
 #define YAC_HANDLE_ERROR(exp) \
   do { \

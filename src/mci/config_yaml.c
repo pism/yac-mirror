@@ -12,7 +12,7 @@
 #include <string.h>
 #include <stdbool.h>
 
-#include "yac_interface.h"
+#include "yac.h"
 #include "utils_mci.h"
 #include "config_yaml.h"
 #include "mtime_calendar.h"

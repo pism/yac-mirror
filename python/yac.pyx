@@ -19,7 +19,7 @@ cdef import from "<mpi.h>" nogil:
 cdef extern from "Python.h":
     int Py_AtExit(void (*)())
 
-cdef extern from "yac_interface.h":
+cdef extern from "yac.h":
   cdef const int _LOCATION_CELL "YAC_LOCATION_CELL"
   cdef const int _LOCATION_CORNER "YAC_LOCATION_CORNER"
   cdef const int _LOCATION_EDGE "YAC_LOCATION_EDGE"

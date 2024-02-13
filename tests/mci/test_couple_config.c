@@ -10,7 +10,7 @@
 #include <mpi.h>
 
 #include "tests.h"
-#include "yac_interface.h"
+#include "yac.h"
 #include "config_yaml.h"
 #include "instance.h"
 #include "event.h"

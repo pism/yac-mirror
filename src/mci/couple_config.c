@@ -13,7 +13,7 @@
 
 #include "couple_config.h"
 #include "yac_mpi_common.h"
-#include "yac_interface.h"
+#include "yac.h"
 #include "mtime_calendar.h"
 #include "utils_common.h"
 

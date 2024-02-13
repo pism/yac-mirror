@@ -14,7 +14,7 @@
 #include "utils_common.h"
 #include "yac_mpi_common.h"
 #include "component.h"
-#include "yac_interface.h"
+#include "yac.h"
 
 struct component_data {
 

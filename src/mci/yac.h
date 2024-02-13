@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-#ifndef YAC_INTERFACE_H
-#define YAC_INTERFACE_H
+#ifndef YAC_H
+#define YAC_H
 
 #include <stddef.h>
 
@@ -2461,5 +2461,4 @@ typedef void (*yac_func_compute_weights)(
        void * user_data,
        char const * key);
 
-#endif // YAC_INTERFACE_H
-
+#endif // YAC_H

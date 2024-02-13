@@ -10,7 +10,7 @@
 
 #include <yaxt.h>
 
-#include "yac_interface.h"
+#include "yac.h"
 #include "tests.h"
 
 int main (void) {

@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <unistd.h>
-#include "yac_interface.h"
+#include "yac.h"
 #include "yac_utils.h"
 
 #include "toy_multi_common.h"

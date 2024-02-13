@@ -7,7 +7,7 @@
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include "yac_interface.h"
+#include "yac.h"
 
 int main () {
   // Initialisation of MPI

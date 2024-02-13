@@ -8,7 +8,7 @@
 
 #include <mpi.h>
 
-#include "yac_interface.h"
+#include "yac.h"
 
 int comp_id, grid_id, point_id, field_id1, field_id2, interp_stack_id;
 

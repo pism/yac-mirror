@@ -11,7 +11,7 @@
 #include <float.h>
 #include "tests.h"
 #include "test_common.h"
-#include "yac_interface.h"
+#include "yac.h"
 
 enum {
   NUM_FIELDS = 5,

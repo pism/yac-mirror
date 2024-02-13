@@ -9,7 +9,7 @@
 #include <string.h>
 #include <unistd.h>
 
-#include "yac_interface.h"
+#include "yac.h"
 #include "utils_common.h"
 #include "geometry.h"
 #include "generate_cubed_sphere.h"

@@ -12,7 +12,7 @@
 #include "yac_mpi_common.h"
 #include "ensure_array_size.h"
 #include "event.h"
-#include "yac_interface.h"
+#include "yac.h"
 #include "mpi_handshake.h"
 #include "utils_mci.h"
 #include "version.h"

@@ -14,7 +14,7 @@
 #include "tests.h"
 #include "test_common.h"
 #include "instance.h"
-#include "yac_interface.h"
+#include "yac.h"
 #include "yac_mpi.h"
 #include "dist_grid_utils.h"
 #include "weight_file_common.h"
