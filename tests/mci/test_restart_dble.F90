@@ -40,7 +40,7 @@ PROGRAM main
 
   USE mpi
   USE utest
-  USE mo_yac_finterface
+  USE yac
   USE field_data
   USE, INTRINSIC :: iso_c_binding, only : c_null_char
 
@@ -278,7 +278,7 @@ END PROGRAM
 
 SUBROUTINE generate_icon_grid(comm_rank, comm_size, grid_dir)
 
-  USE mo_yac_finterface
+  USE yac
   USE field_data, ONLY: field_out_data, field_in_data, field_data_size, point_id
   USE, INTRINSIC :: iso_c_binding, ONLY : c_loc
 
@@ -500,7 +500,7 @@ END SUBROUTINE generate_icon_grid
 
 SUBROUTINE generate_cube_grid(comm_rank, comm_size)
 
-  USE mo_yac_finterface
+  USE yac
   USE field_data, ONLY: field_out_data, field_in_data, field_data_size, point_id
   USE, INTRINSIC :: iso_c_binding, ONLY : c_loc
 

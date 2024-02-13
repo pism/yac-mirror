@@ -9,7 +9,7 @@ PROGRAM test_query_routines
   USE utest
   USE mpi
   use yaxt
-  USE mo_yac_finterface
+  USE yac
   IMPLICIT NONE
 
   INTEGER :: global_rank, global_size, rank_type, ierror, i, j, rank, idx

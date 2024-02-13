@@ -9,13 +9,13 @@ include_HEADERS = \
     yac_interface.h
 
 if FCMODUC
-mo_yac_finterface_mod = MO_YAC_FINTERFACE.$(FCMODEXT)
+yac_mod = YAC.$(FCMODEXT)
 else
-mo_yac_finterface_mod = mo_yac_finterface.$(FCMODEXT)
+yac_mod = yac.$(FCMODEXT)
 endif
 
 nodist_include_HEADERS = \
-    $(mo_yac_finterface_mod)
+    $(yac_mod)
 
 libyac_mci_a_SOURCES = \
     component.c \
@@ -52,8 +52,8 @@ AM_CFLAGS = \
 
 AM_FCFLAGS = $(PIC_FCFLAGS)
 
-yac_global.$(OBJEXT): $(mo_yac_finterface_mod)
-$(mo_yac_finterface_mod): yac_module.$(OBJEXT)
+yac_global.$(OBJEXT): $(yac_mod)
+$(yac_mod): yac_module.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
 all-local: manifest.txt

@@ -7,7 +7,7 @@
 program test_mpi_handshake
 
   use utest
-  use mo_yac_finterface
+  use yac
   use yaxt
   use mpi
   implicit none

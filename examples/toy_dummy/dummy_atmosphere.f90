@@ -5,7 +5,7 @@
 PROGRAM dummy_atmosphere
 
   USE mpi
-  USE mo_yac_finterface
+  USE yac
 
   IMPLICIT NONE
 

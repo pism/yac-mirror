@@ -7,7 +7,7 @@
 PROGRAM test_def_datetime
 
   USE utest
-  USE mo_yac_finterface
+  USE yac
 
   IMPLICIT NONE
 

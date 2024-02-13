@@ -15,7 +15,7 @@
 PROGRAM main
 
   USE utest
-  USE mo_yac_finterface
+  USE yac
   USE mpi
   USE, INTRINSIC :: ieee_arithmetic
 

@@ -7,7 +7,7 @@
 program test_init_finalize
 
   use utest
-  use mo_yac_finterface
+  use yac
 #ifdef VERBOSE
   use mpi
 #endif

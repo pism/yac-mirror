@@ -7,7 +7,7 @@
 program test_def_points
 
   use utest
-  use mo_yac_finterface
+  use yac
 
   implicit none
 

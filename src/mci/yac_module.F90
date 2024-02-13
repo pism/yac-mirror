@@ -46,7 +46,7 @@
 #include "config.h"
 #endif
 
-module mo_yac_finterface
+module yac
   use, intrinsic :: iso_c_binding, only : c_int, c_long, &
                                         & c_long_long, c_short, c_char
 
@@ -2731,4 +2731,4 @@ module mo_yac_finterface
 
   end interface
 
-end module mo_yac_finterface
+end module yac

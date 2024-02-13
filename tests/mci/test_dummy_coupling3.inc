@@ -85,7 +85,7 @@ PROGRAM main
 
   USE mpi
   USE MOD_NAME
-  USE mo_yac_finterface
+  USE yac
   USE yaxt
   USE utest
 
@@ -633,18 +633,18 @@ CONTAINS
                                   collection_size,   &
                                   config_dir) RESULT ( yac_intra_info )
 
-  USE mo_yac_finterface, ONLY  : yac_finit_comm_instance,    &
-                                 yac_fdef_comps_instance,    &
-                                 yac_fdef_field,             &
-                                 yac_fget_start_datetime,    &
-                                 yac_fget_end_datetime,      &
-                                 yac_fenddef_instance,       &
-                                 yac_fget_timestep_from_field_id,    &
-                                 yac_fget_collection_size_from_field_id,   &
-                                 yac_fsync_def,              &
-                                 yac_fread_config_yaml,      &
-                                 YAC_MAX_CHARLEN,            &
-                                 YAC_TIME_UNIT_SECOND
+  USE yac, ONLY  : yac_finit_comm_instance,    &
+                   yac_fdef_comps_instance,    &
+                   yac_fdef_field,             &
+                   yac_fget_start_datetime,    &
+                   yac_fget_end_datetime,      &
+                   yac_fenddef_instance,       &
+                   yac_fget_timestep_from_field_id,    &
+                   yac_fget_collection_size_from_field_id,   &
+                   yac_fsync_def,              &
+                   yac_fread_config_yaml,      &
+                   YAC_MAX_CHARLEN,            &
+                   YAC_TIME_UNIT_SECOND
 
   USE MOD_NAME, ONLY : intra_comp_yac_info, wp
   USE utest
@@ -743,15 +743,15 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
                                collection_size,    &
                                config_dir) RESULT ( yac_info )
 
-  USE mo_yac_finterface, ONLY  : yac_fget_comps_comm,         &
-                                 yac_finit_comm_instance,     &
-                                 yac_fdef_field,              &
-                                 yac_fdef_comps_instance,     &
-                                 yac_fenddef_instance,        &
-                                 yac_fget_role_from_field_id, &
-                                 yac_fread_config_yaml,       &
-                                 YAC_MAX_CHARLEN,             &
-                                 YAC_TIME_UNIT_SECOND
+  USE yac, ONLY  : yac_fget_comps_comm,         &
+                   yac_finit_comm_instance,     &
+                   yac_fdef_field,              &
+                   yac_fdef_comps_instance,     &
+                   yac_fenddef_instance,        &
+                   yac_fget_role_from_field_id, &
+                   yac_fread_config_yaml,       &
+                   YAC_MAX_CHARLEN,             &
+                   YAC_TIME_UNIT_SECOND
 
   USE MOD_NAME, ONLY : comp_pair_yac_info, wp
 
@@ -898,7 +898,7 @@ SUBROUTINE def_default_fields ( comp_id,       &
                                 out_field_id,  &
                                 collection_size)
 
-  USE mo_yac_finterface, ONLY : yac_fdef_field, YAC_TIME_UNIT_SECOND
+  USE yac, ONLY : yac_fdef_field, YAC_TIME_UNIT_SECOND
 
   IMPLICIT NONE
 

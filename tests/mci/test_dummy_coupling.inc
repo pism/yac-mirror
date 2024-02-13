@@ -11,7 +11,7 @@
 ! for each module using the module name as file name
 MODULE MOD_NAME
 
-  USE mo_yac_finterface
+  USE yac
 
   IMPLICIT NONE
 
@@ -71,7 +71,7 @@ PROGRAM dummy_coupling
 
   USE mpi
   USE MOD_NAME
-  USE mo_yac_finterface
+  USE yac
   USE utest
 
   IMPLICIT NONE
@@ -125,7 +125,7 @@ SUBROUTINE dummy_atmosphere ( )
 
   USE mpi
   USE MOD_NAME
-  USE mo_yac_finterface
+  USE yac
   USE utest
 
   IMPLICIT NONE
@@ -489,7 +489,7 @@ SUBROUTINE dummy_ocean ( )
 
   USE mpi
   USE MOD_NAME
-  USE mo_yac_finterface
+  USE yac
 
   IMPLICIT NONE
 
@@ -734,7 +734,7 @@ END SUBROUTINE dummy_ocean
 SUBROUTINE dummy_io ( )
 
   USE mpi
-  USE mo_yac_finterface
+  USE yac
   USE MOD_NAME
 
   IMPLICIT NONE

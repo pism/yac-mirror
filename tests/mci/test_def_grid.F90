@@ -7,7 +7,7 @@
 program test_def_grid
 
   use utest
-  use mo_yac_finterface
+  use yac
 
   implicit none
 

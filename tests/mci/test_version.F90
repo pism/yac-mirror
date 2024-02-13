@@ -7,7 +7,7 @@
 program test_version
 
   use utest
-  use mo_yac_finterface, only : yac_fget_version
+  use yac, only : yac_fget_version
   implicit none
 
   call start_test("yac_version")

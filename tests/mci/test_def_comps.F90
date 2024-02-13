@@ -7,7 +7,7 @@
 program test_def_comps
 
   use utest
-  use mo_yac_finterface
+  use yac
   implicit none
 
   integer :: comp_ids(2)

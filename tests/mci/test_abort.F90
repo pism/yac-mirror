@@ -4,7 +4,7 @@
 
 program test_abort
 
-  use mo_yac_finterface, only : yac_abort_message
+  use yac, only : yac_abort_message
   implicit none
 
   CALL yac_abort_message("some error message", __FILE__, __LINE__)

@@ -7,7 +7,7 @@
 program test_init_comm_finalize
 
   use utest
-  use mo_yac_finterface
+  use yac
   use mpi
 
   implicit none

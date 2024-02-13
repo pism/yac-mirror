@@ -5,7 +5,7 @@
 PROGRAM dummy_io
 
   USE mpi
-  USE mo_yac_finterface
+  USE yac
 
   IMPLICIT NONE
 

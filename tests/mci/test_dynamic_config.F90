@@ -10,7 +10,7 @@ PROGRAM main
 
   use mpi
   use utest
-  use mo_yac_finterface
+  use yac
   use, intrinsic :: iso_c_binding, only : c_null_char
 
   IMPLICIT NONE

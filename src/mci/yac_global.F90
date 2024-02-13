@@ -45,7 +45,7 @@ module mo_yac_iso_c_helpers
   !! @param[in] in_string Fortran string
   subroutine yac_check_strlength ( in_string )
 
-    use mo_yac_finterface
+    use yac
 
     implicit none
 
@@ -78,7 +78,7 @@ contains
                                 send_frac_mask,  &
                                 send_frac_mask_dble)
 
-    use mo_yac_finterface
+    use yac
     use iso_c_binding, only: c_ptr, c_f_pointer, c_int, c_associated
 
     implicit none
@@ -174,7 +174,7 @@ contains
                                       send_frac_mask,  &
                                       send_frac_mask_dble)
 
-    use mo_yac_finterface
+    use yac
     use iso_c_binding, only: c_ptr, c_f_pointer, c_int, c_associated
 
     implicit none
@@ -261,7 +261,7 @@ contains
                                     send_frac_mask,  &
                                     send_frac_mask_dble)
 
-    use mo_yac_finterface
+    use yac
     use iso_c_binding, only: c_ptr, c_f_pointer, c_int, c_associated
 
     implicit none
@@ -380,7 +380,7 @@ contains
                                 recv_field,      &
                                 recv_field_dble)
 
-    use mo_yac_finterface
+    use yac
     use iso_c_binding, only: c_ptr, c_f_pointer, c_int, c_associated
 
     implicit none
@@ -438,7 +438,7 @@ contains
                                     recv_field,      &
                                     recv_field_dble)
 
-    use mo_yac_finterface
+    use yac
     use iso_c_binding, only: c_ptr, c_f_pointer, c_int, c_associated
 
     implicit none
@@ -507,7 +507,7 @@ contains
                                   recv_field_dble, &
                                   recv_field)
 
-    use mo_yac_finterface
+    use yac
     use iso_c_binding, only: c_ptr, c_f_pointer, c_int, c_associated
 
     implicit none
@@ -561,7 +561,7 @@ contains
                                       recv_field_dble, &
                                       recv_field)
 
-    use mo_yac_finterface
+    use yac
     use iso_c_binding, only: c_ptr, c_f_pointer, c_int, c_associated
 
     implicit none
@@ -619,7 +619,7 @@ end module mo_yac_real_to_dble_utils
 
 subroutine yac_fmpi_handshake ( comm, group_names, group_comms )
   use, intrinsic :: iso_c_binding, only : c_ptr, c_null_char, c_loc
-  use mo_yac_finterface, dummy => yac_fmpi_handshake
+  use yac, dummy => yac_fmpi_handshake
 
   implicit none
 
@@ -627,7 +627,7 @@ subroutine yac_fmpi_handshake ( comm, group_names, group_comms )
      subroutine yac_cmpi_handshake_c (comm, n, group_names, group_comms) &
           bind ( c, name='yac_cmpi_handshake_f2c')
        use, intrinsic :: iso_c_binding, only : c_ptr, c_int
-       use mo_yac_finterface, only : YAC_MPI_FINT_KIND
+       use yac, only : YAC_MPI_FINT_KIND
        integer (kind = YAC_MPI_FINT_KIND ), intent(in), value :: comm
        integer(c_int), intent(in), value :: n
        type (c_ptr) , intent(in) :: group_names(n)
@@ -655,8 +655,8 @@ end subroutine yac_fmpi_handshake
 
 subroutine yac_finit_emitter_flags()
 
-  use mo_yac_finterface, only : YAC_YAML_EMITTER_DEFAULT_F, &
-                                YAC_YAML_EMITTER_JSON_F
+  use yac, only : YAC_YAML_EMITTER_DEFAULT_F, &
+                  YAC_YAML_EMITTER_JSON_F
 
   implicit none
 
@@ -690,7 +690,7 @@ end subroutine
 subroutine yac_finit_comm ( comm )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_finit_comm
+  use yac, dummy => yac_finit_comm
 
   implicit none
 
@@ -700,7 +700,7 @@ subroutine yac_finit_comm ( comm )
         bind ( c, name='yac_cinit_comm_f2c' )
 
         use, intrinsic :: iso_c_binding, only : c_char
-        use mo_yac_finterface, only : YAC_MPI_FINT_KIND
+        use yac, only : YAC_MPI_FINT_KIND
 
         integer ( kind=YAC_MPI_FINT_KIND ), value :: comm
 
@@ -721,7 +721,7 @@ end subroutine yac_finit_comm
 subroutine yac_finit_comm_instance( comm, yac_instance_id)
 
   use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_finit_comm_instance
+  use yac, dummy => yac_finit_comm_instance
 
   implicit none
 
@@ -731,7 +731,7 @@ subroutine yac_finit_comm_instance( comm, yac_instance_id)
         bind ( c, name='yac_cinit_comm_instance_f2c' )
 
         use, intrinsic :: iso_c_binding, only : c_char, c_int
-        use mo_yac_finterface, only : YAC_MPI_FINT_KIND
+        use yac, only : YAC_MPI_FINT_KIND
 
         integer ( kind=YAC_MPI_FINT_KIND ), value :: comm
         integer (kind=c_int)                      :: yac_instance_id
@@ -754,7 +754,7 @@ end subroutine yac_finit_comm_instance
 subroutine yac_finit (  )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_finit
+  use yac, dummy => yac_finit
 
   implicit none
 
@@ -780,7 +780,7 @@ end subroutine yac_finit
 subroutine yac_finit_instance ( yac_instance_id )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_finit_instance
+  use yac, dummy => yac_finit_instance
 
   implicit none
 
@@ -809,7 +809,7 @@ end subroutine yac_finit_instance
 
 subroutine yac_finit_comm_dummy ( world_comm )
 
-  use mo_yac_finterface, dummy => yac_finit_comm_dummy
+  use yac, dummy => yac_finit_comm_dummy
 
   implicit none
 
@@ -818,7 +818,7 @@ subroutine yac_finit_comm_dummy ( world_comm )
       subroutine yac_cinit_comm_dummy_c ( world_comm ) &
         bind ( c, name='yac_cinit_comm_dummy_f2c' )
 
-        use mo_yac_finterface, only : YAC_MPI_FINT_KIND
+        use yac, only : YAC_MPI_FINT_KIND
 
         integer ( kind=YAC_MPI_FINT_KIND ), value :: world_comm
 
@@ -838,7 +838,7 @@ end subroutine yac_finit_comm_dummy
 
 subroutine yac_finit_dummy ( )
 
-  use mo_yac_finterface, dummy => yac_finit_dummy
+  use yac, dummy => yac_finit_dummy
 
   implicit none
 
@@ -863,7 +863,7 @@ end subroutine yac_finit_dummy
 ! -------------------------- reading config file ---------------------------
 
 subroutine yac_fread_config_yaml (yaml_filename)
-  use mo_yac_finterface, dummy => yac_fread_config_yaml
+  use yac, dummy => yac_fread_config_yaml
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_iso_c_helpers
 
@@ -884,7 +884,7 @@ subroutine yac_fread_config_yaml (yaml_filename)
 end subroutine yac_fread_config_yaml
 
 subroutine yac_fread_config_yaml_instance(yac_instance_id, yaml_filename)
-  use mo_yac_finterface, dummy => yac_fread_config_yaml_instance
+  use yac, dummy => yac_fread_config_yaml_instance
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_iso_c_helpers
 
@@ -909,7 +909,7 @@ subroutine yac_fread_config_yaml_instance(yac_instance_id, yaml_filename)
 end subroutine yac_fread_config_yaml_instance
 
 subroutine yac_fread_config_json (json_filename)
-  use mo_yac_finterface, dummy => yac_fread_config_json
+  use yac, dummy => yac_fread_config_json
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_iso_c_helpers
 
@@ -930,7 +930,7 @@ subroutine yac_fread_config_json (json_filename)
 end subroutine yac_fread_config_json
 
 subroutine yac_fread_config_json_instance(yac_instance_id, json_filename)
-  use mo_yac_finterface, dummy => yac_fread_config_json_instance
+  use yac, dummy => yac_fread_config_json_instance
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_iso_c_helpers
 
@@ -958,7 +958,7 @@ end subroutine yac_fread_config_json_instance
 
 subroutine yac_fcleanup ( )
 
-  use mo_yac_finterface, dummy => yac_fcleanup
+  use yac, dummy => yac_fcleanup
 
   implicit none
 
@@ -975,7 +975,7 @@ end subroutine yac_fcleanup
 
 subroutine yac_fcleanup_instance ( yac_instance_id )
 
-  use mo_yac_finterface, dummy => yac_fcleanup_instance
+  use yac, dummy => yac_fcleanup_instance
 
   implicit none
 
@@ -1002,7 +1002,7 @@ end subroutine yac_fcleanup_instance
 
 subroutine yac_ffinalize ( )
 
-  use mo_yac_finterface, dummy => yac_ffinalize
+  use yac, dummy => yac_ffinalize
 
   implicit none
 
@@ -1017,7 +1017,7 @@ end subroutine yac_ffinalize
 
 subroutine yac_ffinalize_instance ( yac_instance_id )
 
-  use mo_yac_finterface, dummy => yac_ffinalize_instance
+  use yac, dummy => yac_ffinalize_instance
 
   implicit none
 
@@ -1043,7 +1043,7 @@ end subroutine yac_ffinalize_instance
 function yac_fget_version () result (version_string)
 
   use, intrinsic :: iso_c_binding, only : c_ptr
-  use mo_yac_finterface, dummy => yac_fget_version
+  use yac, dummy => yac_fget_version
   use mo_yac_iso_c_helpers
 
   implicit none
@@ -1070,7 +1070,7 @@ end function yac_fget_version
 subroutine yac_fdef_datetime ( start_datetime, end_datetime )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_fdef_datetime
+  use yac, dummy => yac_fdef_datetime
   use mo_yac_iso_c_helpers
 
   implicit none
@@ -1126,7 +1126,7 @@ subroutine yac_fdef_datetime_instance ( &
   yac_instance_id, start_datetime, end_datetime )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_fdef_datetime_instance
+  use yac, dummy => yac_fdef_datetime_instance
   use mo_yac_iso_c_helpers
 
   implicit none
@@ -1187,7 +1187,7 @@ end subroutine yac_fdef_datetime_instance
 
 subroutine yac_fdef_calendar ( calendar )
 
-  use mo_yac_finterface, dummy => yac_fdef_calendar
+  use yac, dummy => yac_fdef_calendar
 
   implicit none
 
@@ -1214,7 +1214,7 @@ end subroutine yac_fdef_calendar
 SUBROUTINE yac_fpredef_comp ( comp_name, comp_id )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_fpredef_comp
+  use yac, dummy => yac_fpredef_comp
   use mo_yac_iso_c_helpers
 
   implicit none
@@ -1245,7 +1245,7 @@ END SUBROUTINE yac_fpredef_comp
 SUBROUTINE yac_fpredef_comp_instance ( yac_instance_id, comp_name, comp_id )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_fpredef_comp_instance
+  use yac, dummy => yac_fpredef_comp_instance
   use mo_yac_iso_c_helpers
 
   implicit none
@@ -1284,7 +1284,7 @@ END SUBROUTINE yac_fpredef_comp_instance
 subroutine yac_fdef_comp ( comp_name, comp_id )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_fdef_comp
+  use yac, dummy => yac_fdef_comp
   use mo_yac_iso_c_helpers
 
   implicit none
@@ -1315,7 +1315,7 @@ end subroutine yac_fdef_comp
 subroutine yac_fdef_comp_instance ( yac_instance_id, comp_name, comp_id )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_fdef_comp_instance
+  use yac, dummy => yac_fdef_comp_instance
   use mo_yac_iso_c_helpers
 
   implicit none
@@ -1354,7 +1354,7 @@ end subroutine yac_fdef_comp_instance
 subroutine yac_fdef_comps ( comp_names, num_comps, comp_ids )
 
   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_loc, c_char
-  use mo_yac_finterface, dummy => yac_fdef_comps
+  use yac, dummy => yac_fdef_comps
   use mo_yac_iso_c_helpers
 
   implicit none
@@ -1403,7 +1403,7 @@ subroutine yac_fdef_comps_instance ( yac_instance_id, &
                                     comp_ids )
 
   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_loc, c_char
-  use mo_yac_finterface, dummy => yac_fdef_comps_instance
+  use yac, dummy => yac_fdef_comps_instance
   use mo_yac_iso_c_helpers
 
   implicit none
@@ -1464,7 +1464,7 @@ subroutine yac_fdef_points_reg2d_real ( grid_id,       &
                                         y_points_real, &
                                         point_id )
 
-  use mo_yac_finterface, dummy => yac_fdef_points_reg2d_real
+  use yac, dummy => yac_fdef_points_reg2d_real
 
   implicit none
 
@@ -1497,7 +1497,7 @@ subroutine yac_fdef_points_reg2d_dble ( grid_id,    &
                                         y_points,   &
                                         point_id )
 
-  use mo_yac_finterface, dummy => yac_fdef_points_reg2d_dble
+  use yac, dummy => yac_fdef_points_reg2d_dble
 
   implicit none
 
@@ -1551,7 +1551,7 @@ subroutine yac_fdef_points_curve2d_real ( grid_id,       &
                                           y_points_real, &
                                           point_id )
 
-  use mo_yac_finterface, dummy => yac_fdef_points_curve2d_real
+  use yac, dummy => yac_fdef_points_curve2d_real
 
   implicit none
 
@@ -1586,7 +1586,7 @@ subroutine yac_fdef_points_curve2d_dble ( grid_id,    &
                                           y_points,   &
                                           point_id )
 
-  use mo_yac_finterface, dummy => yac_fdef_points_curve2d_dble
+  use yac, dummy => yac_fdef_points_curve2d_dble
 
   implicit none
 
@@ -1642,7 +1642,7 @@ subroutine yac_fdef_points_unstruct_real ( grid_id,       &
                                            y_points_real, &
                                            point_id )
 
-  use mo_yac_finterface, dummy => yac_fdef_points_unstruct_real
+  use yac, dummy => yac_fdef_points_unstruct_real
 
   implicit none
 
@@ -1677,7 +1677,7 @@ subroutine yac_fdef_points_unstruct_dble ( grid_id,    &
                                            y_points,   &
                                            point_id )
 
-  use mo_yac_finterface, dummy => yac_fdef_points_unstruct_dble
+  use yac, dummy => yac_fdef_points_unstruct_dble
 
   implicit none
 
@@ -1756,7 +1756,7 @@ subroutine yac_fdef_grid_nonuniform_real ( grid_name,             &
                                            grid_id,               &
                                            use_ll_edges)
 
-  use mo_yac_finterface, dummy => yac_fdef_grid_nonuniform_real
+  use yac, dummy => yac_fdef_grid_nonuniform_real
 
   implicit none
 
@@ -1825,7 +1825,7 @@ subroutine yac_fdef_grid_nonuniform_dble ( grid_name,             &
                                            use_ll_edges )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_fdef_grid_nonuniform_dble
+  use yac, dummy => yac_fdef_grid_nonuniform_dble
 
   implicit none
 
@@ -1961,7 +1961,7 @@ subroutine yac_fdef_grid_unstruct_real ( grid_name,                &
                                          grid_id,                  &
                                          use_ll_edges )
 
-  use mo_yac_finterface, dummy => yac_fdef_grid_unstruct_real
+  use yac, dummy => yac_fdef_grid_unstruct_real
 
   implicit none
 
@@ -2026,7 +2026,7 @@ subroutine yac_fdef_grid_unstruct_dble ( grid_name,                &
                                          use_ll_edges )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_fdef_grid_unstruct_dble
+  use yac, dummy => yac_fdef_grid_unstruct_dble
 
   implicit none
 
@@ -2150,7 +2150,7 @@ subroutine yac_fdef_grid_curve2d_real ( grid_name,       &
                                         y_vertices_real, &
                                         grid_id )
 
-  use mo_yac_finterface, dummy => yac_fdef_grid_curve2d_real
+  use yac, dummy => yac_fdef_grid_curve2d_real
 
   implicit none
 
@@ -2193,7 +2193,7 @@ subroutine yac_fdef_grid_curve2d_dble ( grid_name,    &
                                         grid_id )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_fdef_grid_curve2d_dble
+  use yac, dummy => yac_fdef_grid_curve2d_dble
 
   implicit none
 
@@ -2252,7 +2252,7 @@ subroutine yac_fdef_grid_reg2d_real ( grid_name,       &
                                       y_vertices_real, &
                                       grid_id )
 
-  use mo_yac_finterface, dummy => yac_fdef_grid_reg2d_real
+  use yac, dummy => yac_fdef_grid_reg2d_real
 
   implicit none
 
@@ -2293,7 +2293,7 @@ subroutine yac_fdef_grid_reg2d_dble ( grid_name,    &
                                       grid_id )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_fdef_grid_reg2d_dble
+  use yac, dummy => yac_fdef_grid_reg2d_dble
 
   implicit none
 
@@ -2342,7 +2342,7 @@ subroutine yac_fset_global_index ( global_index, &
                                    location,     &
                                    grid_id )
 
-  use mo_yac_finterface, dummy => yac_fset_global_index
+  use yac, dummy => yac_fset_global_index
 
   implicit none
 
@@ -2379,7 +2379,7 @@ subroutine yac_fset_core_lmask ( is_core,  &
                                  location, &
                                  grid_id )
 
-  use mo_yac_finterface, dummy => yac_fset_core_lmask
+  use yac, dummy => yac_fset_core_lmask
   use, intrinsic :: iso_c_binding, only : c_size_t
 
   implicit none
@@ -2431,7 +2431,7 @@ subroutine yac_fset_core_imask ( is_core,  &
                                  location, &
                                  grid_id )
 
-  use mo_yac_finterface, dummy => yac_fset_core_imask
+  use yac, dummy => yac_fset_core_imask
 
   implicit none
 
@@ -2470,7 +2470,7 @@ end subroutine yac_fset_core_imask
 subroutine yac_fset_lmask ( is_valid,     &
                             points_id )
 
-  use mo_yac_finterface, dummy => yac_fset_lmask
+  use yac, dummy => yac_fset_lmask
   use, intrinsic :: iso_c_binding, only : c_size_t
 
   implicit none
@@ -2512,7 +2512,7 @@ end subroutine yac_fset_lmask
 subroutine yac_fset_imask ( is_valid, &
                             points_id )
 
-  use mo_yac_finterface, dummy => yac_fset_imask
+  use yac, dummy => yac_fset_imask
 
   implicit none
 
@@ -2548,7 +2548,7 @@ subroutine yac_fdef_lmask ( grid_id,    &
                             is_valid,   &
                             mask_id )
 
-  use mo_yac_finterface, dummy => yac_fdef_lmask
+  use yac, dummy => yac_fdef_lmask
 
   implicit none
 
@@ -2583,7 +2583,7 @@ subroutine yac_fdef_imask ( grid_id,    &
                             is_valid,   &
                             mask_id )
 
-  use mo_yac_finterface, dummy => yac_fdef_imask
+  use yac, dummy => yac_fdef_imask
 
   implicit none
 
@@ -2633,7 +2633,7 @@ subroutine yac_fdef_lmask_named ( grid_id,    &
                                   name,       &
                                   mask_id )
 
-  use mo_yac_finterface, dummy => yac_fdef_lmask_named
+  use yac, dummy => yac_fdef_lmask_named
 
   implicit none
 
@@ -2672,7 +2672,7 @@ subroutine yac_fdef_imask_named ( grid_id,    &
                                   mask_id )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_fdef_imask_named
+  use yac, dummy => yac_fdef_imask_named
   use mo_yac_iso_c_helpers
 
   implicit none
@@ -2732,7 +2732,7 @@ subroutine yac_fdef_field ( field_name,      &
                             field_id )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_fdef_field
+  use yac, dummy => yac_fdef_field
   use mo_yac_iso_c_helpers
 
   implicit none
@@ -2804,7 +2804,7 @@ subroutine yac_fdef_field_mask ( field_name,      &
                                  field_id )
 
   use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_finterface, dummy => yac_fdef_field_mask
+  use yac, dummy => yac_fdef_field_mask
   use mo_yac_iso_c_helpers
 
   implicit none
@@ -2874,7 +2874,7 @@ subroutine yac_fcheck_field_dimensions( field_id,          &
                                         num_interp_fields, &
                                         interp_field_sizes )
 
-  use mo_yac_finterface, dummy => yac_fcheck_field_dimensions
+  use yac, dummy => yac_fcheck_field_dimensions
   use, intrinsic :: iso_c_binding, only : c_int
 
   implicit none
@@ -2929,7 +2929,7 @@ subroutine yac_fput_real ( field_id,         &
                            info,             &
                            ierror )
 
-  use mo_yac_finterface, dummy => yac_fput_real
+  use yac, dummy => yac_fput_real
   use mo_yac_real_to_dble_utils
 
   implicit none
@@ -2988,7 +2988,7 @@ subroutine yac_fput_frac_real ( field_id,         &
                                 info,             &
                                 ierror )
 
-  use mo_yac_finterface, dummy => yac_fput_frac_real
+  use yac, dummy => yac_fput_frac_real
   use mo_yac_real_to_dble_utils
 
   implicit none
@@ -3052,7 +3052,7 @@ subroutine yac_fput_real_ptr ( field_id,        &
                                info,            &
                                ierror )
 
-  use mo_yac_finterface, dummy => yac_fput_real_ptr
+  use yac, dummy => yac_fput_real_ptr
   use mo_yac_real_to_dble_utils
 
   implicit none
@@ -3110,7 +3110,7 @@ subroutine yac_fput_frac_real_ptr ( field_id,        &
                                     info,            &
                                     ierror )
 
-  use mo_yac_finterface, dummy => yac_fput_frac_real_ptr
+  use yac, dummy => yac_fput_frac_real_ptr
   use mo_yac_real_to_dble_utils
 
   implicit none
@@ -3174,7 +3174,7 @@ subroutine yac_fput_single_pointset_real ( field_id,        &
                                            info,            &
                                            ierror )
 
-  use mo_yac_finterface, dummy => yac_fput_single_pointset_real
+  use yac, dummy => yac_fput_single_pointset_real
   use mo_yac_real_to_dble_utils
 
   implicit none
@@ -3224,7 +3224,7 @@ subroutine yac_fput_frac_single_pointset_real ( field_id,        &
                                                 info,            &
                                                 ierror )
 
-  use mo_yac_finterface, dummy => yac_fput_frac_single_pointset_real
+  use yac, dummy => yac_fput_frac_single_pointset_real
   use mo_yac_real_to_dble_utils
 
   implicit none
@@ -3280,7 +3280,7 @@ subroutine yac_fput_dble ( field_id,        &
                            info,            &
                            ierror )
 
-  use mo_yac_finterface, dummy => yac_fput_dble
+  use yac, dummy => yac_fput_dble
 
   implicit none
 
@@ -3346,7 +3346,7 @@ subroutine yac_fput_frac_dble ( field_id,        &
                                 info,            &
                                 ierror )
 
-  use mo_yac_finterface, dummy => yac_fput_frac_dble
+  use yac, dummy => yac_fput_frac_dble
 
   implicit none
 
@@ -3415,7 +3415,7 @@ subroutine yac_fput_dble_ptr ( field_id,        &
                                info,            &
                                ierror )
 
-  use mo_yac_finterface, dummy => yac_fput_dble_ptr
+  use yac, dummy => yac_fput_dble_ptr
   use iso_c_binding, only: c_ptr, c_loc, c_null_ptr
 
   implicit none
@@ -3490,7 +3490,7 @@ subroutine yac_fput_frac_dble_ptr ( field_id,        &
                                     info,            &
                                     ierror )
 
-  use mo_yac_finterface, dummy => yac_fput_frac_dble_ptr
+  use yac, dummy => yac_fput_frac_dble_ptr
   use iso_c_binding, only: c_ptr, c_loc, c_null_ptr
 
   implicit none
@@ -3574,7 +3574,7 @@ subroutine yac_fput_single_pointset_dble ( field_id,        &
                                            info,            &
                                            ierror )
 
-  use mo_yac_finterface, dummy => yac_fput_single_pointset_dble
+  use yac, dummy => yac_fput_single_pointset_dble
 
   implicit none
 
@@ -3633,7 +3633,7 @@ subroutine yac_fput_frac_single_pointset_dble ( field_id,        &
                                                 info,            &
                                                 ierror )
 
-  use mo_yac_finterface, dummy => yac_fput_frac_single_pointset_dble
+  use yac, dummy => yac_fput_frac_single_pointset_dble
 
   implicit none
 
@@ -3691,7 +3691,7 @@ subroutine yac_fget_real ( field_id,        &
                            info,            &
                            ierror )
 
-  use mo_yac_finterface, dummy => yac_fget_real
+  use yac, dummy => yac_fget_real
   use mo_yac_real_to_dble_utils
 
   implicit none
@@ -3736,7 +3736,7 @@ subroutine yac_fget_real_ptr ( field_id,        &
                                info,            &
                                ierror )
 
-  use mo_yac_finterface, dummy => yac_fget_real_ptr
+  use yac, dummy => yac_fget_real_ptr
   use mo_yac_real_to_dble_utils
 
   implicit none
@@ -3777,7 +3777,7 @@ subroutine yac_fget_dble ( field_id,        &
                            info,            &
                            ierror )
 
-  use mo_yac_finterface, dummy => yac_fget_dble
+  use yac, dummy => yac_fget_dble
 
   implicit none
 
@@ -3826,7 +3826,7 @@ subroutine yac_fget_dble_ptr ( field_id,        &
                                info,            &
                                ierror )
 
-  use mo_yac_finterface, dummy => yac_fget_dble_ptr
+  use yac, dummy => yac_fget_dble_ptr
   use iso_c_binding, only: c_ptr, c_loc, c_null_ptr
 
   implicit none
@@ -3888,7 +3888,7 @@ subroutine yac_fget_async_dble_ptr ( field_id,        &
                                      info,            &
                                      ierror )
 
-  use mo_yac_finterface, dummy => yac_fget_async_dble_ptr
+  use yac, dummy => yac_fget_async_dble_ptr
   use iso_c_binding, only: c_ptr, c_loc, c_null_ptr
 
   implicit none
@@ -3956,7 +3956,7 @@ subroutine yac_fexchange_real ( send_field_id,       &
                                 recv_info,           &
                                 ierror )
 
-  use mo_yac_finterface, dummy => yac_fexchange_real
+  use yac, dummy => yac_fexchange_real
   use mo_yac_real_to_dble_utils
 
   implicit none
@@ -4037,7 +4037,7 @@ subroutine yac_fexchange_frac_real ( send_field_id,       &
                                      recv_info,           &
                                      ierror )
 
-  use mo_yac_finterface, dummy => yac_fexchange_frac_real
+  use yac, dummy => yac_fexchange_frac_real
   use mo_yac_real_to_dble_utils
 
   implicit none
@@ -4125,7 +4125,7 @@ subroutine yac_fexchange_real_ptr ( send_field_id,      &
                                     recv_info,          &
                                     ierror )
 
-  use mo_yac_finterface, dummy => yac_fexchange_real_ptr
+  use yac, dummy => yac_fexchange_real_ptr
   use mo_yac_real_to_dble_utils
 
   implicit none
@@ -4197,7 +4197,7 @@ subroutine yac_fexchange_frac_real_ptr ( send_field_id,      &
                                          recv_info,          &
                                          ierror )
 
-  use mo_yac_finterface, dummy => yac_fexchange_frac_real_ptr
+  use yac, dummy => yac_fexchange_frac_real_ptr
   use mo_yac_real_to_dble_utils
 
   implicit none
@@ -4278,7 +4278,7 @@ subroutine yac_fexchange_single_pointset_real ( send_field_id,       &
                                                 recv_info,           &
                                                 ierror )
 
-  use mo_yac_finterface, dummy => yac_fexchange_single_pointset_real
+  use yac, dummy => yac_fexchange_single_pointset_real
   use mo_yac_real_to_dble_utils
 
   implicit none
@@ -4349,7 +4349,7 @@ subroutine yac_fexchange_frac_single_pointset_real ( send_field_id,       &
                                                      recv_info,           &
                                                      ierror )
 
-  use mo_yac_finterface, dummy => yac_fexchange_frac_single_pointset_real
+  use yac, dummy => yac_fexchange_frac_single_pointset_real
   use mo_yac_real_to_dble_utils
 
   implicit none
@@ -4439,7 +4439,7 @@ subroutine yac_fexchange_dble ( send_field_id,       &
                                 recv_info,           &
                                 ierror )
 
-  use mo_yac_finterface, dummy => yac_fexchange_dble
+  use yac, dummy => yac_fexchange_dble
 
   implicit none
 
@@ -4534,7 +4534,7 @@ subroutine yac_fexchange_frac_dble ( send_field_id,       &
                                      recv_info,           &
                                      ierror )
 
-  use mo_yac_finterface, dummy => yac_fexchange_frac_dble
+  use yac, dummy => yac_fexchange_frac_dble
 
   implicit none
 
@@ -4631,7 +4631,7 @@ subroutine yac_fexchange_dble_ptr ( send_field_id,      &
                                     recv_info,          &
                                     ierror )
 
-  use mo_yac_finterface, dummy => yac_fexchange_dble_ptr
+  use yac, dummy => yac_fexchange_dble_ptr
   use iso_c_binding, only: c_ptr, c_loc, c_null_ptr
 
   implicit none
@@ -4737,7 +4737,7 @@ subroutine yac_fexchange_frac_dble_ptr ( send_field_id,      &
                                          recv_info,          &
                                          ierror )
 
-  use mo_yac_finterface, dummy => yac_fexchange_frac_dble_ptr
+  use yac, dummy => yac_fexchange_frac_dble_ptr
   use iso_c_binding, only: c_ptr, c_loc, c_null_ptr
 
   implicit none
@@ -4859,7 +4859,7 @@ subroutine yac_fexchange_single_pointset_dble ( send_field_id,       &
                                                 recv_info,           &
                                                 ierror )
 
-  use mo_yac_finterface, dummy => yac_fexchange_single_pointset_dble
+  use yac, dummy => yac_fexchange_single_pointset_dble
 
   implicit none
 
@@ -4945,7 +4945,7 @@ subroutine yac_fexchange_frac_single_pointset_dble ( send_field_id,       &
                                                      recv_info,           &
                                                      ierror )
 
-  use mo_yac_finterface, dummy => yac_fexchange_frac_single_pointset_dble
+  use yac, dummy => yac_fexchange_frac_single_pointset_dble
 
   implicit none
 
@@ -5017,7 +5017,7 @@ end subroutine yac_fexchange_frac_single_pointset_dble
 
 subroutine yac_ftest_i ( field_id, flag )
 
-  use mo_yac_finterface, dummy => yac_ftest_i
+  use yac, dummy => yac_ftest_i
 
   implicit none
 
@@ -5044,7 +5044,7 @@ end subroutine yac_ftest_i
 
 subroutine yac_ftest_l ( field_id, flag )
 
-  use mo_yac_finterface, dummy => yac_ftest_l
+  use yac, dummy => yac_ftest_l
 
   implicit none
 
@@ -5077,7 +5077,7 @@ end subroutine yac_ftest_l
 
 subroutine yac_fwait ( field_id )
 
-  use mo_yac_finterface, dummy => yac_fwait
+  use yac, dummy => yac_fwait
 
   implicit none
 
@@ -5104,7 +5104,7 @@ end subroutine yac_fwait
 
 subroutine yac_fget_comp_comm ( comp_id, comp_comm )
 
-   use mo_yac_finterface, dummy => yac_fget_comp_comm
+   use yac, dummy => yac_fget_comp_comm
 
    implicit none
 
@@ -5114,7 +5114,7 @@ subroutine yac_fget_comp_comm ( comp_id, comp_comm )
        bind ( c, name='yac_get_comp_comm_f2c' )
 
        use, intrinsic :: iso_c_binding, only : c_int
-       use mo_yac_finterface, only : YAC_MPI_FINT_KIND
+       use yac, only : YAC_MPI_FINT_KIND
 
        integer ( kind=c_int ), value      :: comp_id
        integer ( kind=YAC_MPI_FINT_KIND ) :: comp_comm
@@ -5135,7 +5135,7 @@ end subroutine yac_fget_comp_comm
 subroutine yac_fget_comps_comm ( comp_names, num_comps, comps_comm )
 
    use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_loc, c_char
-   use mo_yac_finterface, dummy => yac_fget_comps_comm
+   use yac, dummy => yac_fget_comps_comm
    use mo_yac_iso_c_helpers
 
    implicit none
@@ -5148,7 +5148,7 @@ subroutine yac_fget_comps_comm ( comp_names, num_comps, comps_comm )
            bind ( c, name='yac_cget_comps_comm_f2c' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_ptr
-       use mo_yac_finterface, only : YAC_MPI_FINT_KIND
+       use yac, only : YAC_MPI_FINT_KIND
 
        type ( c_ptr )                     :: comp_names(*)
        integer ( kind=c_int ), value      :: num_comps
@@ -5189,7 +5189,7 @@ subroutine yac_fget_comps_comm_instance ( yac_instance_id, &
                                           comps_comm )
 
    use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_loc, c_char
-   use mo_yac_finterface, dummy => yac_fget_comps_comm_instance
+   use yac, dummy => yac_fget_comps_comm_instance
    use mo_yac_iso_c_helpers
 
    implicit none
@@ -5203,7 +5203,7 @@ subroutine yac_fget_comps_comm_instance ( yac_instance_id, &
            bind ( c, name='yac_cget_comps_comm_instance_f2c' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_ptr
-       use mo_yac_finterface, only : YAC_MPI_FINT_KIND
+       use yac, only : YAC_MPI_FINT_KIND
 
        integer   ( kind=c_int ), value    :: yac_instance_id
        type ( c_ptr )                     :: comp_names(*)
@@ -5245,7 +5245,7 @@ end subroutine yac_fget_comps_comm_instance
 
 subroutine yac_fsync_def ( )
 
-   use mo_yac_finterface, dummy => yac_fsync_def
+   use yac, dummy => yac_fsync_def
 
    implicit none
 
@@ -5263,7 +5263,7 @@ end subroutine yac_fsync_def
 
 subroutine yac_fsync_def_instance ( yac_instance_id )
 
-   use mo_yac_finterface, dummy => yac_fsync_def_instance
+   use yac, dummy => yac_fsync_def_instance
 
    implicit none
 
@@ -5289,7 +5289,7 @@ end subroutine yac_fsync_def_instance
 
 subroutine yac_fenddef ( )
 
-   use mo_yac_finterface, dummy => yac_fenddef
+   use yac, dummy => yac_fenddef
 
    implicit none
 
@@ -5307,7 +5307,7 @@ end subroutine yac_fenddef
 
 subroutine yac_fenddef_instance ( yac_instance_id )
 
-   use mo_yac_finterface, dummy => yac_fenddef_instance
+   use yac, dummy => yac_fenddef_instance
 
    implicit none
 
@@ -5333,7 +5333,7 @@ end subroutine yac_fenddef_instance
 subroutine yac_fenddef_and_emit_config(emit_flags, config)
 
   use, intrinsic :: iso_c_binding, only : c_ptr
-  use mo_yac_finterface, dummy => yac_fenddef_and_emit_config
+  use yac, dummy => yac_fenddef_and_emit_config
   use mo_yac_iso_c_helpers
 
   implicit none
@@ -5373,7 +5373,7 @@ subroutine yac_fenddef_and_emit_config_instance( &
   yac_instance_id, emit_flags, config)
 
   use, intrinsic :: iso_c_binding, only : c_ptr
-  use mo_yac_finterface, dummy => yac_fenddef_and_emit_config_instance
+  use yac, dummy => yac_fenddef_and_emit_config_instance
   use mo_yac_iso_c_helpers
 
   implicit none
@@ -5416,7 +5416,7 @@ end subroutine yac_fenddef_and_emit_config_instance
 
 function yac_fget_grid_size( location, grid_id ) result (grid_size)
 
-  use mo_yac_finterface, dummy => yac_fget_grid_size
+  use yac, dummy => yac_fget_grid_size
 
   use, intrinsic :: iso_c_binding, ONLY: c_size_t, c_int
   implicit none
@@ -5449,7 +5449,7 @@ end function yac_fget_grid_size
 
 function yac_fget_points_size( point_id ) result (points_size)
 
-  use mo_yac_finterface, dummy => yac_fget_points_size
+  use yac, dummy => yac_fget_points_size
 
   use, intrinsic :: iso_c_binding, ONLY: c_size_t, c_int
   implicit none
@@ -5480,7 +5480,7 @@ end function yac_fget_points_size
 
  function yac_fget_comp_names ( ) result( comp_names )
 
-   use mo_yac_finterface, dummy => yac_fget_comp_names
+   use yac, dummy => yac_fget_comp_names
    use mo_yac_iso_c_helpers
 
    use, intrinsic :: iso_c_binding, ONLY: c_ptr
@@ -5518,7 +5518,7 @@ end function yac_fget_points_size
 
  function yac_fget_comp_names_instance ( yac_instance_id ) result ( comp_names )
 
-   use mo_yac_finterface, dummy => yac_fget_comp_names_instance
+   use yac, dummy => yac_fget_comp_names_instance
    use mo_yac_iso_c_helpers
    use, intrinsic :: iso_c_binding, ONLY: c_ptr
    implicit none
@@ -5564,7 +5564,7 @@ end function yac_fget_points_size
 
  function yac_fget_grid_names ( ) result ( grid_names )
 
-   use mo_yac_finterface, dummy => yac_fget_grid_names
+   use yac, dummy => yac_fget_grid_names
    use mo_yac_iso_c_helpers
    use, intrinsic :: iso_c_binding, ONLY: c_ptr
 
@@ -5601,7 +5601,7 @@ end function yac_fget_points_size
 
  function yac_fget_grid_names_instance ( yac_instance_id ) result ( grid_names )
 
-   use mo_yac_finterface, dummy => yac_fget_grid_names_instance
+   use yac, dummy => yac_fget_grid_names_instance
    use mo_yac_iso_c_helpers
    use, intrinsic :: iso_c_binding, ONLY: c_ptr
 
@@ -5649,7 +5649,7 @@ end function yac_fget_points_size
 
  function yac_fget_comp_grid_names ( comp_name ) result ( grid_names )
 
-   use mo_yac_finterface, dummy => yac_fget_comp_grid_names
+   use yac, dummy => yac_fget_comp_grid_names
    use mo_yac_iso_c_helpers
    use, intrinsic :: iso_c_binding, ONLY: c_ptr, c_null_char
 
@@ -5694,7 +5694,7 @@ end function yac_fget_points_size
 
  function yac_fget_comp_grid_names_instance ( yac_instance_id, comp_name) result ( grid_names )
 
-   use mo_yac_finterface, dummy => yac_fget_comp_grid_names_instance
+   use yac, dummy => yac_fget_comp_grid_names_instance
    use mo_yac_iso_c_helpers
    use, intrinsic :: iso_c_binding, ONLY: c_ptr, c_null_char
 
@@ -5749,7 +5749,7 @@ end function yac_fget_points_size
 
  function yac_fget_field_names ( comp_name, grid_name ) result( field_names )
 
-   use mo_yac_finterface, dummy => yac_fget_field_names
+   use yac, dummy => yac_fget_field_names
    use mo_yac_iso_c_helpers
    use, intrinsic :: iso_c_binding, ONLY: c_ptr, c_null_char
 
@@ -5803,7 +5803,7 @@ end function yac_fget_points_size
                                           grid_name )      &
       result( field_names )
 
-   use mo_yac_finterface, dummy => yac_fget_field_names_instance
+   use yac, dummy => yac_fget_field_names_instance
    use mo_yac_iso_c_helpers
    use, intrinsic :: iso_c_binding, ONLY: c_ptr, c_null_char
 
@@ -5865,7 +5865,7 @@ end function yac_fget_points_size
 function yac_fget_field_id ( comp_name, grid_name, field_name ) &
      result(field_id)
 
-  use mo_yac_finterface, dummy => yac_fget_field_id
+  use yac, dummy => yac_fget_field_id
   use, intrinsic :: iso_c_binding, only : c_null_char
 
   implicit none
@@ -5904,7 +5904,7 @@ function yac_fget_field_id_instance ( yac_id,      &
                                       field_name ) &
      result(field_id)
 
-  use mo_yac_finterface, dummy => yac_fget_field_id_instance
+  use yac, dummy => yac_fget_field_id_instance
   use, intrinsic :: iso_c_binding, only : c_null_char
 
   implicit none
@@ -5948,7 +5948,7 @@ end function yac_fget_field_id_instance
 
 subroutine yac_fget_action ( field_id, action )
 
-   use mo_yac_finterface, dummy => yac_fget_action
+   use yac, dummy => yac_fget_action
 
    implicit none
 
@@ -5982,7 +5982,7 @@ end subroutine yac_fget_action
 
 subroutine yac_fupdate ( field_id )
 
-   use mo_yac_finterface, dummy => yac_fupdate
+   use yac, dummy => yac_fupdate
 
    implicit none
 
@@ -6012,7 +6012,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   src_mask_names, tgt_mask_name)
 
   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_null_ptr, c_loc
-  use mo_yac_finterface, dummy => yac_fdef_couple
+  use yac, dummy => yac_fdef_couple
   use mo_yac_iso_c_helpers
 
   implicit none
@@ -6196,7 +6196,7 @@ subroutine yac_fdef_couple_instance( instance_id,  &
      scale_summand, src_mask_names, tgt_mask_name )
 
   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_null_ptr, c_loc
-  use mo_yac_finterface, dummy => yac_fdef_couple_instance
+  use yac, dummy => yac_fdef_couple_instance
   use mo_yac_iso_c_helpers
 
   implicit none
@@ -6380,7 +6380,7 @@ end subroutine yac_fdef_couple_instance
 function yac_fget_component_name_from_field_id ( field_id ) &
      result(comp_name)
 
-   use mo_yac_finterface, dummy => yac_fget_component_name_from_field_id
+   use yac, dummy => yac_fget_component_name_from_field_id
    use mo_yac_iso_c_helpers
    use, intrinsic :: iso_c_binding, only: c_null_char
 
@@ -6414,7 +6414,7 @@ function yac_fget_component_name_from_field_id ( field_id ) &
 function yac_fget_grid_name_from_field_id ( field_id ) &
      result(grid_name)
 
-   use mo_yac_finterface, dummy => yac_fget_grid_name_from_field_id
+   use yac, dummy => yac_fget_grid_name_from_field_id
    use mo_yac_iso_c_helpers
    use, intrinsic :: iso_c_binding, only: c_null_char
 
@@ -6448,7 +6448,7 @@ function yac_fget_grid_name_from_field_id ( field_id ) &
 function yac_fget_field_name_from_field_id ( field_id ) &
      result(field_name)
 
-   use mo_yac_finterface, dummy => yac_fget_field_name_from_field_id
+   use yac, dummy => yac_fget_field_name_from_field_id
    use mo_yac_iso_c_helpers
    use, intrinsic :: iso_c_binding, only: c_null_char
 
@@ -6481,7 +6481,7 @@ function yac_fget_field_name_from_field_id ( field_id ) &
 
  function yac_fget_role_from_field_id ( field_id )
 
-   use mo_yac_finterface, dummy => yac_fget_role_from_field_id
+   use yac, dummy => yac_fget_role_from_field_id
    use, intrinsic :: iso_c_binding, only: c_null_char
 
    implicit none
@@ -6511,10 +6511,10 @@ function yac_fget_field_name_from_field_id ( field_id ) &
  ! Note that in contrast to most of the other functions in this file, we have to
  ! introduce a separate result variable below. Otherwise, NVHPC fails to compile
  ! the file due to the fact that the name of the function is also a name of the
- ! interface in mo_yac_finterface.
+ ! interface in the yac module.
  function yac_fget_field_role ( comp_name, grid_name, field_name ) result( res )
 
-   use mo_yac_finterface, dummy => yac_fget_field_role
+   use yac, dummy => yac_fget_field_role
    use, intrinsic :: iso_c_binding, only: c_null_char
 
    implicit none
@@ -6549,7 +6549,7 @@ function yac_fget_field_name_from_field_id ( field_id ) &
 
  function yac_fget_field_role_instance ( yac_instance_id, comp_name, grid_name, field_name )
 
-   use mo_yac_finterface, dummy => yac_fget_field_role_instance
+   use yac, dummy => yac_fget_field_role_instance
    use, intrinsic :: iso_c_binding, only: c_null_char
 
    implicit none
@@ -6593,7 +6593,7 @@ function yac_fget_field_name_from_field_id ( field_id ) &
 
 function yac_fget_timestep_from_field_id ( field_id ) result(string)
 
-   use mo_yac_finterface, dummy => yac_fget_timestep_from_field_id
+   use yac, dummy => yac_fget_timestep_from_field_id
    use mo_yac_iso_c_helpers
 
    implicit none
@@ -6625,7 +6625,7 @@ function yac_fget_timestep_from_field_id ( field_id ) result(string)
   function yac_fget_field_timestep ( comp_name, grid_name, field_name ) &
        result( timestep )
 
-    use mo_yac_finterface, dummy => yac_fget_field_timestep
+    use yac, dummy => yac_fget_field_timestep
     use mo_yac_iso_c_helpers
     use, intrinsic :: iso_c_binding, only: c_ptr, c_null_char
 
@@ -6665,7 +6665,7 @@ function yac_fget_timestep_from_field_id ( field_id ) result(string)
  function yac_fget_field_timestep_instance ( yac_instance_id, comp_name, grid_name, field_name ) &
       result( timestep )
 
-   use mo_yac_finterface, dummy => yac_fget_field_timestep_instance
+   use yac, dummy => yac_fget_field_timestep_instance
    use mo_yac_iso_c_helpers
    use, intrinsic :: iso_c_binding, only: c_ptr, c_null_char
 
@@ -6715,7 +6715,7 @@ function yac_fget_timestep_from_field_id ( field_id ) result(string)
 function yac_fget_field_datetime(field_id) &
      result(datetime)
 
-  use mo_yac_finterface, dummy => yac_fget_field_datetime
+  use yac, dummy => yac_fget_field_datetime
   use mo_yac_iso_c_helpers
   use, intrinsic :: iso_c_binding, only : c_char, c_ptr
 
@@ -6742,7 +6742,7 @@ end function yac_fget_field_datetime
    comp_name, grid_name, field_name, frac_mask_fallback_value)
 
    use, intrinsic :: iso_c_binding, only: c_null_char
-   use mo_yac_finterface, dummy => yac_fenable_field_frac_mask
+   use yac, dummy => yac_fenable_field_frac_mask
 
    implicit none
 
@@ -6776,7 +6776,7 @@ end function yac_fget_field_datetime
       grid_name, field_name, frac_mask_fallback_value)
 
    use, intrinsic :: iso_c_binding, only: c_null_char
-   use mo_yac_finterface, dummy => yac_fenable_field_frac_mask_instance
+   use yac, dummy => yac_fenable_field_frac_mask_instance
 
    implicit none
 
@@ -6813,11 +6813,11 @@ end function yac_fget_field_datetime
  ! Note that in contrast to most of the other functions in this file, we have to
  ! introduce a separate result variable below. Otherwise, NVHPC fails to compile
  ! the file due to the fact that the name of the function is also a name of the
- ! interface in mo_yac_finterface.
+ ! interface in the yac module.
  function yac_fget_field_frac_mask_fallback_value ( &
    comp_name, grid_name, field_name ) result( res )
 
-   use mo_yac_finterface, dummy => yac_fget_field_frac_mask_fallback_value
+   use yac, dummy => yac_fget_field_frac_mask_fallback_value
    use, intrinsic :: iso_c_binding, only: c_null_char
 
    implicit none
@@ -6854,7 +6854,7 @@ end function yac_fget_field_datetime
  function yac_fget_field_frac_mask_fallback_value_instance ( &
    yac_instance_id, comp_name, grid_name, field_name )
 
-   use mo_yac_finterface, dummy => yac_fget_field_frac_mask_fallback_value_instance
+   use yac, dummy => yac_fget_field_frac_mask_fallback_value_instance
    use, intrinsic :: iso_c_binding, only: c_null_char
 
    implicit none
@@ -6897,7 +6897,7 @@ end function yac_fget_field_datetime
 function yac_fget_collection_size_from_field_id ( field_id ) &
      RESULT(collection_size)
 
-   use mo_yac_finterface, dummy => yac_fget_collection_size_from_field_id
+   use yac, dummy => yac_fget_collection_size_from_field_id
    use mo_yac_iso_c_helpers
 
    implicit none
@@ -6928,10 +6928,10 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
  ! Note that in contrast to most of the other functions in this file, we have to
  ! introduce a separate result variable below. Otherwise, NVHPC fails to compile
  ! the file due to the fact that the name of the function is also a name of the
- ! interface in mo_yac_finterface.
+ ! interface in the yac module.
  function yac_fget_field_collection_size ( comp_name, grid_name, field_name ) result( res )
 
-   use mo_yac_finterface, dummy => yac_fget_field_collection_size
+   use yac, dummy => yac_fget_field_collection_size
    use, intrinsic :: iso_c_binding, only: c_null_char
 
    implicit none
@@ -6968,7 +6968,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
 
  function yac_fget_field_collection_size_instance ( yac_instance_id, comp_name, grid_name, field_name )
 
-   use mo_yac_finterface, dummy => yac_fget_field_collection_size_instance
+   use yac, dummy => yac_fget_field_collection_size_instance
    use, intrinsic :: iso_c_binding, only: c_null_char
 
    implicit none
@@ -7013,7 +7013,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
  subroutine yac_fdef_component_metadata(comp_name, metadata)
 
    use, intrinsic :: iso_c_binding, only: c_null_char
-   use mo_yac_finterface, dummy => yac_fdef_component_metadata
+   use yac, dummy => yac_fdef_component_metadata
 
    implicit none
 
@@ -7036,7 +7036,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
       metadata)
 
    use, intrinsic :: iso_c_binding, only: c_null_char
-   use mo_yac_finterface, dummy => yac_fdef_component_metadata_instance
+   use yac, dummy => yac_fdef_component_metadata_instance
 
    implicit none
 
@@ -7064,7 +7064,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
  subroutine yac_fdef_grid_metadata(grid_name, metadata)
 
    use, intrinsic :: iso_c_binding, only: c_null_char
-   use mo_yac_finterface, dummy => yac_fdef_grid_metadata
+   use yac, dummy => yac_fdef_grid_metadata
 
    implicit none
 
@@ -7086,7 +7086,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
  subroutine yac_fdef_grid_metadata_instance(yac_instance_id, grid_name, metadata)
 
    use, intrinsic :: iso_c_binding, only: c_null_char
-   use mo_yac_finterface, dummy => yac_fdef_grid_metadata_instance
+   use yac, dummy => yac_fdef_grid_metadata_instance
 
    implicit none
 
@@ -7114,7 +7114,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
  subroutine yac_fdef_field_metadata(comp_name, grid_name, field_name, metadata)
 
    use, intrinsic :: iso_c_binding, only: c_null_char
-   use mo_yac_finterface, dummy => yac_fdef_field_metadata
+   use yac, dummy => yac_fdef_field_metadata
 
    implicit none
 
@@ -7147,7 +7147,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
       grid_name, field_name, metadata)
 
    use, intrinsic :: iso_c_binding, only: c_null_char
-   use mo_yac_finterface, dummy => yac_fdef_field_metadata_instance
+   use yac, dummy => yac_fdef_field_metadata_instance
 
    implicit none
 
@@ -7182,7 +7182,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
 
  function yac_fcomponent_has_metadata(comp_name) result( has_metadata )
    use, intrinsic :: iso_c_binding, only: c_null_char, c_associated
-   use mo_yac_finterface, dummy => yac_fcomponent_has_metadata
+   use yac, dummy => yac_fcomponent_has_metadata
    use mo_yac_iso_c_helpers
    implicit none
 
@@ -7205,7 +7205,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
  function yac_fcomponent_has_metadata_instance(yac_instance_id, comp_name) &
       result( has_metadata )
    use, intrinsic :: iso_c_binding, only: c_null_char, c_associated
-   use mo_yac_finterface, dummy => yac_fcomponent_has_metadata_instance
+   use yac, dummy => yac_fcomponent_has_metadata_instance
    use mo_yac_iso_c_helpers
    implicit none
 
@@ -7231,7 +7231,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
 
  function yac_fgrid_has_metadata(grid_name) result( has_metadata )
    use, intrinsic :: iso_c_binding, only: c_null_char, c_associated
-   use mo_yac_finterface, dummy => yac_fgrid_has_metadata
+   use yac, dummy => yac_fgrid_has_metadata
    use mo_yac_iso_c_helpers
    implicit none
 
@@ -7252,7 +7252,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
  function yac_fgrid_has_metadata_instance(yac_instance_id, grid_name) &
       result( has_metadata )
    use, intrinsic :: iso_c_binding, only: c_null_char, c_associated
-   use mo_yac_finterface, dummy => yac_fgrid_has_metadata_instance
+   use yac, dummy => yac_fgrid_has_metadata_instance
    use mo_yac_iso_c_helpers
    implicit none
 
@@ -7278,7 +7278,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
  function yac_ffield_has_metadata(comp_name, grid_name, field_name) &
       result( has_metadata )
    use, intrinsic :: iso_c_binding, only: c_null_char, c_associated
-   use mo_yac_finterface, dummy => yac_ffield_has_metadata
+   use yac, dummy => yac_ffield_has_metadata
    use mo_yac_iso_c_helpers
    implicit none
 
@@ -7309,7 +7309,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
       yac_instance_id, comp_name, grid_name, field_name) &
       result( has_metadata )
    use, intrinsic :: iso_c_binding, only: c_null_char, c_associated
-   use mo_yac_finterface, dummy => yac_ffield_has_metadata_instance
+   use yac, dummy => yac_ffield_has_metadata_instance
    use mo_yac_iso_c_helpers
    implicit none
 
@@ -7344,7 +7344,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
 
  function yac_fget_component_metadata(comp_name) result( metadata )
    use, intrinsic :: iso_c_binding, only: c_null_char, c_ptr, c_associated
-   use mo_yac_finterface, dummy => yac_fget_component_metadata
+   use yac, dummy => yac_fget_component_metadata
    use mo_yac_iso_c_helpers
    implicit none
 
@@ -7368,7 +7368,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
       result( metadata )
 
    use, intrinsic :: iso_c_binding, only: c_null_char, c_ptr, c_associated
-   use mo_yac_finterface, dummy => yac_fget_component_metadata_instance
+   use yac, dummy => yac_fget_component_metadata_instance
    use mo_yac_iso_c_helpers
    implicit none
 
@@ -7396,7 +7396,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
 
  function yac_fget_grid_metadata(grid_name) result( metadata )
    use, intrinsic :: iso_c_binding, only: c_null_char, c_ptr, c_associated
-   use mo_yac_finterface, dummy => yac_fget_grid_metadata
+   use yac, dummy => yac_fget_grid_metadata
    use mo_yac_iso_c_helpers
    implicit none
 
@@ -7420,7 +7420,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
       result( metadata )
 
    use, intrinsic :: iso_c_binding, only: c_null_char, c_ptr, c_associated
-   use mo_yac_finterface, dummy => yac_fget_grid_metadata_instance
+   use yac, dummy => yac_fget_grid_metadata_instance
    use mo_yac_iso_c_helpers
    implicit none
 
@@ -7449,7 +7449,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
  function yac_fget_field_metadata(comp_name, grid_name, field_name) &
       result( metadata )
    use, intrinsic :: iso_c_binding, only: c_null_char, c_ptr, c_associated
-   use mo_yac_finterface, dummy => yac_fget_field_metadata
+   use yac, dummy => yac_fget_field_metadata
    use mo_yac_iso_c_helpers
    implicit none
 
@@ -7482,7 +7482,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
       grid_name, field_name) result( metadata )
 
    use, intrinsic :: iso_c_binding, only: c_null_char, c_ptr, c_associated
-   use mo_yac_finterface, dummy => yac_fget_field_metadata_instance
+   use yac, dummy => yac_fget_field_metadata_instance
    use mo_yac_iso_c_helpers
    implicit none
 
@@ -7523,7 +7523,7 @@ function yac_fget_start_datetime () result (start_datetime_string)
 
   use, intrinsic :: iso_c_binding, only : c_ptr
   use mo_yac_iso_c_helpers
-  use mo_yac_finterface, dummy => yac_fget_start_datetime
+  use yac, dummy => yac_fget_start_datetime
 
   implicit none
 
@@ -7550,7 +7550,7 @@ function yac_fget_start_datetime_instance (yac_instance_id) &
 
   use, intrinsic :: iso_c_binding, only : c_ptr
   use mo_yac_iso_c_helpers
-  use mo_yac_finterface, dummy => yac_fget_start_datetime_instance
+  use yac, dummy => yac_fget_start_datetime_instance
 
   implicit none
 
@@ -7581,7 +7581,7 @@ function yac_fget_end_datetime () result (end_datetime_string)
 
   use, intrinsic :: iso_c_binding, only : c_ptr
   use mo_yac_iso_c_helpers
-  use mo_yac_finterface, dummy => yac_fget_end_datetime
+  use yac, dummy => yac_fget_end_datetime
 
   implicit none
 
@@ -7608,7 +7608,7 @@ function yac_fget_end_datetime_instance (yac_instance_id) &
 
   use, intrinsic :: iso_c_binding, only : c_ptr
   use mo_yac_iso_c_helpers
-  use mo_yac_finterface, dummy => yac_fget_end_datetime_instance
+  use yac, dummy => yac_fget_end_datetime_instance
 
   implicit none
 
@@ -7637,7 +7637,7 @@ end function yac_fget_end_datetime_instance
 
 subroutine yac_fget_interp_stack_config ( interp_stack_config_id )
 
-  use mo_yac_finterface, dummy => yac_fget_interp_stack_config
+  use yac, dummy => yac_fget_interp_stack_config
 
   implicit none
 
@@ -7661,7 +7661,7 @@ end subroutine yac_fget_interp_stack_config
 
 subroutine yac_ffree_interp_stack_config ( interp_stack_config_id )
 
-  use mo_yac_finterface, dummy => yac_ffree_interp_stack_config
+  use yac, dummy => yac_ffree_interp_stack_config
 
   implicit none
 
@@ -7686,7 +7686,7 @@ end subroutine yac_ffree_interp_stack_config
 subroutine yac_fadd_interp_stack_config_average ( interp_stack_config_id, &
      reduction_type, partial_coverage)
 
-  use mo_yac_finterface, dummy => yac_fadd_interp_stack_config_average
+  use yac, dummy => yac_fadd_interp_stack_config_average
 
   implicit none
 
@@ -7717,7 +7717,7 @@ end subroutine yac_fadd_interp_stack_config_average
 subroutine yac_fadd_interp_stack_config_ncc ( interp_stack_config_id, &
      weight_type, partial_coverage)
 
-  use mo_yac_finterface, dummy => yac_fadd_interp_stack_config_ncc
+  use yac, dummy => yac_fadd_interp_stack_config_ncc
 
   implicit none
 
@@ -7748,7 +7748,7 @@ end subroutine yac_fadd_interp_stack_config_ncc
 subroutine yac_fadd_interp_stack_config_nnn(interp_stack_config_id, &
      type, n, scale)
 
-  use mo_yac_finterface, dummy => yac_fadd_interp_stack_config_nnn
+  use yac, dummy => yac_fadd_interp_stack_config_nnn
 
   implicit none
 
@@ -7782,7 +7782,7 @@ subroutine yac_fadd_interp_stack_config_conservative( &
      interp_stack_config_id, order, enforced_conserv, &
      partial_coverage, normalization)
 
-  use mo_yac_finterface, dummy => yac_fadd_interp_stack_config_conservative
+  use yac, dummy => yac_fadd_interp_stack_config_conservative
 
   implicit none
 
@@ -7819,7 +7819,7 @@ end subroutine yac_fadd_interp_stack_config_conservative
 subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
      spread_distance, max_search_distance, weight_type)
 
-  use mo_yac_finterface, dummy => yac_fadd_interp_stack_config_spmap
+  use yac, dummy => yac_fadd_interp_stack_config_spmap
 
   implicit none
 
@@ -7853,7 +7853,7 @@ end subroutine yac_fadd_interp_stack_config_spmap
 
 subroutine yac_fadd_interp_stack_config_hcsbb(interp_stack_config_id)
 
-  use mo_yac_finterface, dummy => yac_fadd_interp_stack_config_hcsbb
+  use yac, dummy => yac_fadd_interp_stack_config_hcsbb
 
   implicit none
 
@@ -7879,7 +7879,7 @@ end subroutine yac_fadd_interp_stack_config_hcsbb
 subroutine yac_fadd_interp_stack_config_user_file(interp_stack_config_id, &
      filename, src_grid_name, tgt_grid_name)
 
-  use mo_yac_finterface, dummy => yac_fadd_interp_stack_config_user_file
+  use yac, dummy => yac_fadd_interp_stack_config_user_file
   use, intrinsic :: iso_c_binding, only : c_null_char
 
   implicit none
@@ -7917,7 +7917,7 @@ end subroutine yac_fadd_interp_stack_config_user_file
 subroutine yac_fadd_interp_stack_config_fixed(interp_stack_config_id, &
      val)
 
-  use mo_yac_finterface, dummy => yac_fadd_interp_stack_config_fixed
+  use yac, dummy => yac_fadd_interp_stack_config_fixed
 
   implicit none
 
@@ -7946,7 +7946,7 @@ end subroutine yac_fadd_interp_stack_config_fixed
 subroutine yac_fadd_interp_stack_config_creep(interp_stack_config_id, &
      creep_distance)
 
-  use mo_yac_finterface, dummy => yac_fadd_interp_stack_config_creep
+  use yac, dummy => yac_fadd_interp_stack_config_creep
 
   implicit none
 
