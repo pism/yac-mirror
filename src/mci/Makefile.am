@@ -35,9 +35,9 @@ libyac_mci_a_SOURCES = \
     mpi_handshake.h \
     utils_mci.h \
     version.h \
-    yac_finterface.F90 \
     yac.c \
-    yac.h
+    yac.h \
+    yac_global.F90
 
 AM_CPPFLAGS = \
     -I$(top_srcdir)/src/core
@@ -52,7 +52,7 @@ AM_CFLAGS = \
 
 AM_FCFLAGS = $(PIC_FCFLAGS)
 
-yac_finterface.$(OBJEXT): $(mo_yac_finterface_mod)
+yac_global.$(OBJEXT): $(mo_yac_finterface_mod)
 $(mo_yac_finterface_mod): mo_yac_finterface.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 

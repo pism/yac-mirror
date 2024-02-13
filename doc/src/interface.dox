@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: CC-BY-4.0
 
 /**
- * \page interface The YAC interface (C: yac.h; Fortran: yac_finterface.F90 and mo_yac_finterface.F90; Python: yac.pyx)
+ * \page interface The YAC interface (C: yac.h; Fortran: yac_global.F90 and mo_yac_finterface.F90; Python: yac.pyx)
 
    \tableofcontents
 
