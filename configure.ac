@@ -38,6 +38,11 @@ AC_ARG_ENABLE([rpaths],
      [link with automatically generated RPATH flags @<:@default=yes@:>@])], [],
   [enable_rpaths=yes])
 
+AC_ARG_ENABLE([openmp],
+  [AS_HELP_STRING([--enable-openmp],
+     [enable OpenMP support @<:@default=no@:>@])], [],
+  [enable_openmp=no])
+
 AC_ARG_ENABLE([lib-core-only],
   [AS_HELP_STRING([--enable-lib-core-only],
      [omit building model coupling interface (libyac_mci), examples, and utility
@@ -162,6 +167,14 @@ AC_C_RESTRICT
 ACX_COMPILER_CC_VENDOR_SIMPLE
 AS_VAR_IF([enable_rpaths], [yes], [ACX_SHLIB_CC_RPATH_FLAG])
 AS_VAR_IF([with_pic], [yes], [ACX_SHLIB_CC_PIC_FLAG])
+AS_VAR_IF([enable_openmp], [yes],
+  [ACX_LANG_OPENMP_FLAG(
+     [AC_SUBST([OPENMP_CFLAGS], ["$acx_cv_c_openmp_flag"])])],
+  [OPENMP_CFLAGS=
+   ACX_LANG_MACRO_CHECK_DEFINED([_OPENMP])
+   AS_VAR_IF([acx_macro_defined], [yes],
+     [AC_MSG_ERROR([the OpenMP support is disabled but the C preprocessor dnl
+macro _OPENMP is defined])])])
 
 dnl Tests for static library generation tools:
 AC_ARG_VAR([AR], [archiver command])
@@ -197,6 +210,53 @@ ACX_FC_PP_COMMENTS([], [:])
 ACX_COMPILER_FC_VENDOR_SIMPLE
 AS_VAR_IF([enable_rpaths], [yes], [ACX_SHLIB_FC_RPATH_FLAG])
 AS_VAR_IF([with_pic], [yes], [ACX_SHLIB_FC_PIC_FLAG])
+AS_VAR_IF([enable_openmp], [yes],
+  [AC_MSG_CHECKING([for Fortran compiler flag needed to link C code that dnl
+uses OpenMP])
+   AC_CACHE_VAL(
+     [yac_cv_fc_c_openmp_flag],
+     [yac_cv_fc_c_openmp_flag=unknown
+      yac_save_CFLAGS=$CFLAGS
+      CFLAGS="$CFLAGS $OPENMP_CFLAGS"
+      AC_LANG_PUSH([C])
+      AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
+#include <omp.h>
+void conftest_foo () {omp_get_num_threads();}]])],
+        [mv ./conftest.$ac_objext ./conftest_c.$ac_objext
+         yac_save_LIBS=$LIBS
+         LIBS="./conftest_c.$ac_objext $LIBS"
+         AC_LANG_POP([C])
+         AC_LANG_CONFTEST([AC_LANG_SOURCE([[
+      program conftest
+      implicit none
+      interface
+      subroutine conftest_foo() bind(c)
+      end subroutine
+      end interface
+      call conftest_foo()
+      end program]])])
+         yac_save_FCFLAGS=$FCFLAGS
+         set dummy '' "$OPENMP_CFLAGS" "-Wl,$OPENMP_CFLAGS"; shift
+         for yac_flag in "$[]@"; do
+           FCFLAGS="$yac_save_FCFLAGS $yac_flag"
+           AC_LINK_IFELSE([], [yac_cv_fc_c_openmp_flag=$yac_flag])
+           test "x$yac_cv_fc_c_openmp_flag" != xunknown && break
+         done
+         FCFLAGS=$yac_save_FCFLAGS
+         rm -f conftest.$ac_ext
+         AC_LANG_PUSH([C])
+         LIBS=$yac_save_LIBS
+         rm -f conftest_c.$ac_objext])
+      AC_LANG_POP([C])
+      CFLAGS=$yac_save_CFLAGS])
+   AS_IF([test -n "$yac_cv_fc_c_openmp_flag"],
+     [AC_MSG_RESULT([$yac_cv_fc_c_openmp_flag])],
+     [AC_MSG_RESULT([none needed])])
+   AS_VAR_IF([yac_cv_fc_c_openmp_flag], [unknown],
+     [AC_MSG_FAILURE([unable to detect Fortran compiler flag needed to to dnl
+link C code that uses OpenMP])])
+   AC_SUBST([OPENMP_FCLIBS], ["$yac_cv_fc_c_openmp_flag"])],
+  [OPENMP_FCLIBS=])
 
 AS_IF([test "`cd $srcdir && pwd`" != "`pwd`"],
   [AC_SUBST([yac_fcisrc], [" ${FCPPINC}\$(srcdir)"])dnl
