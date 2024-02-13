@@ -212,7 +212,10 @@ DEF_NAME_TYPE_PAIRS(
 typedef
 #if defined __NVCOMPILER && (__NVCOMPILER_MAJOR__ <= 23 || __NVCOMPILER_MAJOR__ == 24 && __NVCOMPILER_MINOR__ <= 1)
 // Older versions of NVHPC have serious problems with unions that contain
-// pointers that are not the first members.
+// pointers that are not the first members: versions 23.7 and older fail with
+// 'Internal compiler error. unhandled type', the newer versions produce code
+// that fails at the runtime with
+// 'Segmentation fault: address not mapped to object'.
 struct
 #else
 union
@@ -262,7 +265,8 @@ struct interp_method_parameter {
     struct { // string
       size_t max_str_len;
     } str_param;
-    // Note that NVHPC 23.7 and older will not be able to compile this file if
+    // Note that NVHPC 24.1 and older fail to compile this file with
+    // 'Internal compiler error. dinit: initialization of undefined struct' if
     // the following empty structure is not the last member of the parent
     // structure/union.
     struct { // bool
