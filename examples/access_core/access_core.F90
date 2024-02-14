@@ -8,7 +8,7 @@ PROGRAM access_core
   USE, INTRINSIC :: iso_c_binding
   USE mpi
   USE yac_core
-  USE mo_yac_utils
+  USE yac_utils
 
   IMPLICIT NONE
 

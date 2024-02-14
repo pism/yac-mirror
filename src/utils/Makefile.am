@@ -8,13 +8,13 @@ nodist_include_HEADERS = \
     yac_utils.h
 
 if FCMODUC
-mo_yac_utils_mod = MO_YAC_UTILS.$(FCMODEXT)
+yac_utils_mod = YAC_UTILS.$(FCMODEXT)
 else
-mo_yac_utils_mod = mo_yac_utils.$(FCMODEXT)
+yac_utils_mod = yac_utils.$(FCMODEXT)
 endif
 
 nodist_include_HEADERS += \
-    $(mo_yac_utils_mod)
+    $(yac_utils_mod)
 
 libyac_utils_a_SOURCES = \
     duplicate_stencils.c \
@@ -25,7 +25,6 @@ libyac_utils_a_SOURCES = \
     generate_reg2d.h \
     grid2vtk.c \
     grid2vtk.h \
-    mo_yac_utils.F90 \
     read_cube_csv_grid.c \
     read_cube_csv_grid.h \
     read_fesom_grid.c \
@@ -43,7 +42,8 @@ libyac_utils_a_SOURCES = \
     test_function.c \
     test_function.h \
     vtk_output.c \
-    vtk_output.h
+    vtk_output.h \
+    yac_utils.F90
 
 yac_utils_h_headers = \
     generate_cubed_sphere.h \
@@ -72,7 +72,7 @@ AM_CFLAGS = \
 
 AM_FCFLAGS = $(PIC_FCFLAGS)
 
-$(mo_yac_utils_mod): mo_yac_utils.$(OBJEXT)
+$(yac_utils_mod): yac_utils.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
 all-local: yac_utils.h

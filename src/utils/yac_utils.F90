@@ -7,7 +7,7 @@
 #include "config.h"
 #endif
 
-module mo_yac_utils
+module yac_utils
   use, intrinsic :: iso_c_binding, only : &
     c_int, c_long, c_long_long, c_short, c_char
 
@@ -720,4 +720,4 @@ module mo_yac_utils
 
   end interface
 
-end module mo_yac_utils
+end module yac_utils
