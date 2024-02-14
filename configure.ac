@@ -55,6 +55,12 @@ AC_ARG_ENABLE([tools],
      [build the utility programs @<:@default=auto@:>@])], [],
   [enable_tools=auto])
 
+AC_ARG_ENABLE([deprecated],
+  [AS_HELP_STRING([--enable-deprecated],
+     [build the deprecated interfaces @<:@default=yes@:>@])], [],
+  [enable_deprecated=yes])
+AM_CONDITIONAL([ENABLE_DEPRECATED], [test x"$enable_deprecated" = xyes])
+
 AC_ARG_ENABLE([mpi-checks],
   [AS_HELP_STRING([--enable-mpi-checks],
      [enable configure-time checks of MPI library for known defects ]dnl

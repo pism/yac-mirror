@@ -13,6 +13,7 @@ SUBDIRS = core utils
 if !ENABLE_LIB_CORE_ONLY
 SUBDIRS += mci
 
+if ENABLE_DEPRECATED
 lib_LIBRARIES = libyac.a
 # Keep 'make dist' working:
 nodist_libyac_a_SOURCES = libyac.c
@@ -23,4 +24,6 @@ libyac.a: $(manifests)
 	$(AM_V_at)-rm -f $@
 	$(AM_V_AR)$(AR) $(ARFLAGS) $@ `cat $(manifests)`
 	$(AM_V_at)$(RANLIB) $@
+endif ENABLE_DEPRECATED
+
 endif

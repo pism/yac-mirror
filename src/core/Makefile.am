@@ -8,15 +8,12 @@ nodist_include_HEADERS = \
     yac_core.h
 
 if FCMODUC
-mo_yac_core_mod = MO_YAC_CORE.$(FCMODEXT)
 yac_core_mod = YAC_CORE.$(FCMODEXT)
 else
-mo_yac_core_mod = mo_yac_core.$(FCMODEXT)
 yac_core_mod = yac_core.$(FCMODEXT)
 endif
 
 nodist_include_HEADERS += \
-    $(mo_yac_core_mod) \
     $(yac_core_mod)
 
 libyac_core_a_SOURCES = \
@@ -176,7 +173,20 @@ AM_FCFLAGS = $(PIC_FCFLAGS)
 $(yac_core_mod): yac_core.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
-all-local: yac_deprecated.$(OBJEXT)
+all_local =
+
+if ENABLE_DEPRECATED
+
+if FCMODUC
+mo_yac_core_mod = MO_YAC_CORE.$(FCMODEXT)
+else
+mo_yac_core_mod = mo_yac_core.$(FCMODEXT)
+endif
+
+nodist_include_HEADERS += \
+    $(mo_yac_core_mod)
+
+all_local += yac_deprecated.$(OBJEXT)
 
 # A dummy library just to trigger Automake to inject all required rules:
 EXTRA_LIBRARIES = libdummydeprecated.a
@@ -187,7 +197,7 @@ yac_deprecated.$(OBJEXT): $(yac_core_mod)
 $(mo_yac_core_mod): yac_deprecated.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
-all-local: manifest.txt
+all_local += manifest.txt
 
 manifest.txt: $(libyac_core_a_OBJECTS)
 	$(AM_V_GEN):;{ \
@@ -196,7 +206,11 @@ manifest.txt: $(libyac_core_a_OBJECTS)
 	  done; \
 	} >$@
 
-all-local: yac_core.h
+MOSTLYCLEANFILES = manifest.txt
+
+endif ENABLE_DEPRECATED
+
+all_local += yac_core.h
 
 # REUSE-IgnoreStart
 yac_core.h: $(yac_core_h_headers)
@@ -217,8 +231,10 @@ yac_core.h: $(yac_core_h_headers)
 	} >$@
 # REUSE-IgnoreEnd
 
+all-local: $(all_local)
+
 mostlyclean-local:
-	-rm -f *.$(FCMODEXT) manifest.txt yac_core.h
+	-rm -f *.$(FCMODEXT) yac_core.h
 
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
 # and might not be compatible with the Fortran compiler:
