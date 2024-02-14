@@ -7,7 +7,7 @@
 #include "config.h"
 #endif
 
-module mo_yac_core
+module yac_core
   use, intrinsic :: iso_c_binding, only : c_int, c_long, &
                                         & c_long_long, c_short, c_char, &
                                         & c_size_t, c_double, c_null_char
@@ -865,4 +865,4 @@ module mo_yac_core
 
   end interface
 
-end module mo_yac_core
+end module yac_core

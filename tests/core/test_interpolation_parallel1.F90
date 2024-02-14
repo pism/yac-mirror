@@ -7,7 +7,7 @@
 PROGRAM main
 
   USE utest
-  USE mo_yac_core
+  USE yac_core
   USE mpi
   USE, INTRINSIC :: iso_c_binding
 

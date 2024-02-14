@@ -8,42 +8,37 @@ nodist_include_HEADERS = \
     yac_core.h
 
 if FCMODUC
-mo_yac_core_mod = MO_YAC_CORE.$(FCMODEXT)
+yac_core_mod = YAC_CORE.$(FCMODEXT)
 else
-mo_yac_core_mod = mo_yac_core.$(FCMODEXT)
+yac_core_mod = yac_core.$(FCMODEXT)
 endif
 
 nodist_include_HEADERS += \
-    $(mo_yac_core_mod)
+    $(yac_core_mod)
 
 libyac_core_a_SOURCES = \
     area.c \
     area.h \
+    basic_grid.c \
+    basic_grid.h \
+    basic_grid_data.c \
+    basic_grid_data.h \
     bnd_circle.c \
     bnd_triangle.c \
     check_overlap.c \
     clipping.c \
     clipping.h \
-    ppm/core.c \
-    ppm/core.h \
-    ppm/ppm_xfuncs.h \
-    ppm/symprefix.h \
-    ppm/xmalloc.c \
-    ppm/xstdio.c \
     dist_grid.c \
     dist_grid.h \
     dist_grid_internal.h \
     ensure_array_size.c \
     ensure_array_size.h \
+    feenableexcept.h \
     field_data.c \
     field_data.h \
     field_data_set.c \
     field_data_set.h \
     geometry.h \
-    basic_grid_data.c \
-    basic_grid_data.h \
-    basic_grid.c \
-    basic_grid.h \
     grid_cell.c \
     grid_cell.h \
     grid_curve2d.c \
@@ -56,7 +51,6 @@ libyac_core_a_SOURCES = \
     interp_grid_internal.h \
     interp_method.c \
     interp_method.h \
-    interp_method_internal.h \
     interp_method_avg.c \
     interp_method_avg.h \
     interp_method_callback.c \
@@ -73,6 +67,7 @@ libyac_core_a_SOURCES = \
     interp_method_fixed.h \
     interp_method_hcsbb.c \
     interp_method_hcsbb.h \
+    interp_method_internal.h \
     interp_method_ncc.c \
     interp_method_ncc.h \
     interp_method_nnn.c \
@@ -86,20 +81,21 @@ libyac_core_a_SOURCES = \
     interp_weights_internal.h \
     interpolation.c \
     interpolation.h \
-    interpolation_exchange.c \
-    interpolation_exchange.h \
-    interpolation_utils.c \
-    interpolation_utils.h \
     interpolation_direct.c \
     interpolation_direct.h \
     interpolation_direct_mf.c \
     interpolation_direct_mf.h \
+    interpolation_exchange.c \
+    interpolation_exchange.h \
     interpolation_fixed.c \
     interpolation_fixed.h \
+    interpolation_internal.h \
     interpolation_sum_mvp_at_src.c \
     interpolation_sum_mvp_at_src.h \
     interpolation_sum_mvp_at_tgt.c \
     interpolation_sum_mvp_at_tgt.h \
+    interpolation_utils.c \
+    interpolation_utils.h \
     intersection.c \
     interval_tree.c \
     interval_tree.h \
@@ -108,7 +104,12 @@ libyac_core_a_SOURCES = \
     location.c \
     location.h \
     mergesort.c \
-    mo_yac_core.F90 \
+    ppm/core.c \
+    ppm/core.h \
+    ppm/ppm_xfuncs.h \
+    ppm/symprefix.h \
+    ppm/xmalloc.c \
+    ppm/xstdio.c \
     proc_sphere_part.c \
     proc_sphere_part.h \
     quicksort.c \
@@ -116,19 +117,18 @@ libyac_core_a_SOURCES = \
     quicksort_template_2.h \
     sphere_part.c \
     sphere_part.h \
+    utils_common.h \
     utils_core.c \
     utils_core.h \
-    utils_common.h \
     yac_assert.h \
+    yac_core.F90 \
     yac_lapack_interface.c \
     yac_lapack_interface.h \
     yac_mpi.c \
     yac_mpi.h \
     yac_mpi_common.h \
     yac_mpi_internal.h \
-    yac_types.h \
-    feenableexcept.h \
-    interpolation_internal.h
+    yac_types.h
 
 yac_core_h_headers = \
     yac_mpi.h \
@@ -170,7 +170,7 @@ AM_CFLAGS = \
 
 AM_FCFLAGS = $(PIC_FCFLAGS)
 
-$(mo_yac_core_mod): mo_yac_core.$(OBJEXT)
+$(yac_core_mod): yac_core.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
 all-local: manifest.txt

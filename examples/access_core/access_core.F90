@@ -7,7 +7,7 @@ PROGRAM access_core
 
   USE, INTRINSIC :: iso_c_binding
   USE mpi
-  USE mo_yac_core
+  USE yac_core
   USE mo_yac_utils
 
   IMPLICIT NONE
@@ -165,7 +165,7 @@ CONTAINS
     orig_cell_global_id, nbr_duplicated_cells)
 
     USE, INTRINSIC :: iso_c_binding
-    USE mo_yac_core
+    USE yac_core
 
     CHARACTER(len=*), INTENT(IN) :: grid_filename
     CHARACTER(len=*), INTENT(IN) :: mask_filename
@@ -221,7 +221,7 @@ CONTAINS
   FUNCTION get_global_grid_size(grid)
 
     USE, INTRINSIC :: iso_c_binding
-    USE mo_yac_core
+    USE yac_core
 
     TYPE(c_ptr), INTENT(IN) :: grid
 
