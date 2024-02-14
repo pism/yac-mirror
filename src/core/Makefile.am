@@ -5,7 +5,6 @@
 lib_LIBRARIES = libyac_core.a
 
 nodist_include_HEADERS = \
-    $(mo_yac_core_mod) \
     yac_core.h
 
 if FCMODUC
@@ -13,6 +12,9 @@ mo_yac_core_mod = MO_YAC_CORE.$(FCMODEXT)
 else
 mo_yac_core_mod = mo_yac_core.$(FCMODEXT)
 endif
+
+nodist_include_HEADERS += \
+    $(mo_yac_core_mod)
 
 libyac_core_a_SOURCES = \
     area.c \

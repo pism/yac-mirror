@@ -4,7 +4,8 @@
 
 lib_LIBRARIES = libyac_mci.a
 
-include_HEADERS = yac_interface.h
+include_HEADERS = \
+    yac_interface.h
 
 if FCMODUC
 mo_yac_finterface_mod = MO_YAC_FINTERFACE.$(FCMODEXT)
@@ -12,7 +13,8 @@ else
 mo_yac_finterface_mod = mo_yac_finterface.$(FCMODEXT)
 endif
 
-nodist_include_HEADERS = $(mo_yac_finterface_mod)
+nodist_include_HEADERS = \
+    $(mo_yac_finterface_mod)
 
 libyac_mci_a_SOURCES = \
     component.c \
