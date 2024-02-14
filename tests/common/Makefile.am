@@ -38,7 +38,7 @@ EXTRA_DIST = utest.F90 test_macros.inc
 utest_FCDEPS = $(utest_mod) test_macros.inc
 
 $(utest_mod): utest.$(OBJEXT)
-	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
+	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
 mostlyclean-local:
 	-rm -f *.$(FCMODEXT)

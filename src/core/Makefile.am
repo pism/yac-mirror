@@ -169,7 +169,7 @@ AM_CFLAGS = \
 AM_FCFLAGS = $(PIC_FCFLAGS)
 
 $(mo_yac_core_mod): mo_yac_core.$(OBJEXT)
-	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
+	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
 all-local: manifest.txt
 

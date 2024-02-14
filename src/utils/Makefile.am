@@ -71,7 +71,7 @@ AM_CFLAGS = \
 AM_FCFLAGS = $(PIC_FCFLAGS)
 
 $(mo_yac_utils_mod): mo_yac_utils.$(OBJEXT)
-	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
+	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
 all-local: yac_utils.h
 

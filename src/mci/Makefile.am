@@ -51,7 +51,7 @@ AM_FCFLAGS = $(PIC_FCFLAGS)
 
 yac_finterface.$(OBJEXT): $(mo_yac_finterface_mod)
 $(mo_yac_finterface_mod): mo_yac_finterface.$(OBJEXT)
-	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
+	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
 all-local: manifest.txt
 
