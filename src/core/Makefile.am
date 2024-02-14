@@ -8,12 +8,15 @@ nodist_include_HEADERS = \
     yac_core.h
 
 if FCMODUC
+mo_yac_core_mod = MO_YAC_CORE.$(FCMODEXT)
 yac_core_mod = YAC_CORE.$(FCMODEXT)
 else
+mo_yac_core_mod = mo_yac_core.$(FCMODEXT)
 yac_core_mod = yac_core.$(FCMODEXT)
 endif
 
 nodist_include_HEADERS += \
+    $(mo_yac_core_mod) \
     $(yac_core_mod)
 
 libyac_core_a_SOURCES = \
@@ -171,6 +174,17 @@ AM_CFLAGS = \
 AM_FCFLAGS = $(PIC_FCFLAGS)
 
 $(yac_core_mod): yac_core.$(OBJEXT)
+	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
+
+all-local: yac_deprecated.$(OBJEXT)
+
+# A dummy library just to trigger Automake to inject all required rules:
+EXTRA_LIBRARIES = libdummydeprecated.a
+libdummydeprecated_a_SOURCES = yac_deprecated.f90
+
+yac_deprecated.$(OBJEXT): $(yac_core_mod)
+
+$(mo_yac_core_mod): yac_deprecated.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
 all-local: manifest.txt
