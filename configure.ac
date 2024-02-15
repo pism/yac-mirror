@@ -116,11 +116,7 @@ AC_ARG_WITH([external-mtime],
   [with_external_mtime=no])
 
 AS_VAR_IF([enable_mci], [no],
-  [AS_VAR_IF([enable_tools], [yes],
-     [AC_MSG_ERROR([options '--disable-mci' and '--enable-tools' dnl
-are incompatible])],
-     [enable_tools=no])
-   AS_VAR_IF([enable_python_bindings], [yes],
+  [AS_VAR_IF([enable_python_bindings], [yes],
      [AC_MSG_ERROR([options '--disable-mci' and dnl
 '--enable-python-bindings' are incompatible])])])
 
