@@ -49,6 +49,12 @@ AC_ARG_ENABLE([mci],
   [enable_mci=yes])
 AM_CONDITIONAL([ENABLE_MCI], [test x"$enable_mci" = xyes])
 
+AC_ARG_ENABLE([utils],
+  [AS_HELP_STRING([--enable-utils],
+     [build the Utility library @<:@default=yes@:>@])], [],
+  [enable_utils=yes])
+AM_CONDITIONAL([ENABLE_UTILS], [test x"$enable_utils" = xyes])
+
 AC_ARG_ENABLE([examples],
   [AS_HELP_STRING([--enable-examples],
      [build the example programs @<:@default=yes@:>@])], [],
@@ -887,6 +893,19 @@ AS_VAR_IF([enable_mci], [yes],
      tests/mci/test_version.sh
 ], [chmod a+x "$ac_file"])])
 
+AS_VAR_IF([enable_utils], [yes],
+  [AC_CONFIG_FILES([
+     tests/utils/test_duplicate_stencils_parallel.sh
+     tests/utils/test_read_cube_csv.sh
+     tests/utils/test_read_fesom.sh
+     tests/utils/test_read_icon.sh
+     tests/utils/test_read_icon_parallel.sh
+     tests/utils/test_read_mpiom.sh
+     tests/utils/test_read_scrip.sh
+     tests/utils/test_read_scrip_parallel.sh
+     tests/utils/test_read_woa_data.sh
+], [chmod a+x "$ac_file"])])
+
 AS_VAR_IF([enable_examples], [yes],
   [AC_CONFIG_FILES([
      examples/OASIS3_MCT_example/OASIS3_MCT_example.sh
@@ -953,15 +972,6 @@ AC_CONFIG_FILES([
   tests/core/test_io_config.sh
   tests/core/test_mpi_error.sh
   tests/core/test_proc_sphere_part_parallel.sh
-  tests/utils/test_duplicate_stencils_parallel.sh
-  tests/utils/test_read_cube_csv.sh
-  tests/utils/test_read_fesom.sh
-  tests/utils/test_read_icon.sh
-  tests/utils/test_read_icon_parallel.sh
-  tests/utils/test_read_mpiom.sh
-  tests/utils/test_read_scrip.sh
-  tests/utils/test_read_scrip_parallel.sh
-  tests/utils/test_read_woa_data.sh
 ],
 [chmod a+x "$ac_file"])
 

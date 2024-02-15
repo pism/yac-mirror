@@ -4,25 +4,8 @@
 
 noinst_PROGRAMS =
 
-if HAVE_NETCDF
-noinst_PROGRAMS += \
-    access_core/access_core.x \
-    interpolation_benchmark/generate_OASIS_mask_file.x
-endif
-
 if ENABLE_MCI
-noinst_PROGRAMS += \
-    dynamic_config/dynamic_config.x \
-    toy_atm_ocn/toy_reg2d_atm.x \
-    toy_atm_ocn/toy_reg2d_ocn.x \
-    toy_coupling/toy_coupling.x \
-    toy_dummy/dummy_atmosphere.x \
-    toy_dummy/dummy_atmosphere_c.x \
-    toy_dummy/dummy_io.x \
-    toy_dummy/dummy_io_c.x \
-    toy_dummy/dummy_ocean.x \
-    toy_dummy/dummy_ocean_c.x
-
+if ENABLE_UTILS
 if HAVE_NETCDF
 noinst_PROGRAMS += \
     OASIS3_MCT_example/OASIS3_MCT_example.x \
@@ -36,8 +19,7 @@ noinst_PROGRAMS += \
     toy_icon_runoff/toy_icon_runoff_atm.x \
     toy_icon_runoff/toy_icon_runoff_ocn.x \
     toy_multi/toy_multi_unstruct.x \
-    toy_multi/toy_multi_unstruct_2.x \
-    toy_output/toy_output.x
+    toy_multi/toy_multi_unstruct_2.x
 
 # The following executables can be built without NetCDF but do not make sense
 # without the executables from the list above:
@@ -47,8 +29,47 @@ noinst_PROGRAMS += \
     toy_multi/toy_multi_cube.x \
     toy_multi/toy_multi_reg2d.x
 endif
-
+endif ENABLE_UTILS
 endif ENABLE_MCI
+
+if ENABLE_MCI
+if ENABLE_UTILS
+noinst_PROGRAMS += \
+    toy_atm_ocn/toy_reg2d_atm.x \
+    toy_atm_ocn/toy_reg2d_ocn.x \
+    toy_coupling/toy_coupling.x
+endif
+endif
+
+if ENABLE_MCI
+if HAVE_NETCDF
+noinst_PROGRAMS += \
+    toy_output/toy_output.x
+endif
+endif ENABLE_MCI
+
+if ENABLE_MCI
+noinst_PROGRAMS += \
+    dynamic_config/dynamic_config.x \
+    toy_dummy/dummy_atmosphere.x \
+    toy_dummy/dummy_atmosphere_c.x \
+    toy_dummy/dummy_io.x \
+    toy_dummy/dummy_io_c.x \
+    toy_dummy/dummy_ocean.x \
+    toy_dummy/dummy_ocean_c.x
+endif ENABLE_MCI
+
+if ENABLE_UTILS
+if HAVE_NETCDF
+noinst_PROGRAMS += \
+    access_core/access_core.x
+endif
+endif ENABLE_UTILS
+
+if HAVE_NETCDF
+noinst_PROGRAMS += \
+    interpolation_benchmark/generate_OASIS_mask_file.x
+endif
 
 AM_CPPFLAGS = \
     -I$(top_srcdir)/src/mci \
@@ -72,8 +93,12 @@ AM_FCFLAGS = \
     $(FCPPINC)$(top_builddir)/src/utils \
     $(MPI_FCFLAGS)
 
-LDADD_COMMON = \
+LDADD_COMMON =
+
+if ENABLE_UTILS
+LDADD_COMMON += \
     $(top_builddir)/src/utils/libyac_utils.a
+endif ENABLE_UTILS
 
 if ENABLE_MCI
 LDADD_COMMON += \

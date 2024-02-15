@@ -6,6 +6,10 @@ SUBDIRS = common
 
 SUBDIRS += core
 
+if ENABLE_UTILS
+SUBDIRS += utils
+endif ENABLE_UTILS
+
 if ENABLE_MCI
 SUBDIRS += mci
 endif ENABLE_MCI
@@ -13,5 +17,3 @@ endif ENABLE_MCI
 if ENABLE_TOOLS
 SUBDIRS += tools
 endif
-
-SUBDIRS += utils

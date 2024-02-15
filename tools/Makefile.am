@@ -4,10 +4,12 @@
 
 noinst_PROGRAMS =
 
+if ENABLE_UTILS
 if HAVE_NETCDF
 noinst_PROGRAMS += \
     weights2vtk.x
 endif
+endif ENABLE_UTILS
 
 AM_CPPFLAGS = \
     -I$(top_builddir)/src/utils \

@@ -2,19 +2,20 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-lib_LIBRARIES = libyac_utils.a
-
-nodist_include_HEADERS = \
-    yac_utils.h
-
 if FCMODUC
 yac_utils_mod = YAC_UTILS.$(FCMODEXT)
 else
 yac_utils_mod = yac_utils.$(FCMODEXT)
 endif
 
-nodist_include_HEADERS += \
-    $(yac_utils_mod)
+if ENABLE_UTILS
+lib_LIBRARIES = libyac_utils.a
+nodist_include_HEADERS = \
+    $(yac_utils_mod) \
+    yac_utils.h
+else !ENABLE_UTILS
+check_LIBRARIES = libyac_utils.a
+endif !ENABLE_UTILS
 
 libyac_utils_a_SOURCES = \
     duplicate_stencils.c \
@@ -77,6 +78,8 @@ $(yac_utils_mod): yac_utils.$(OBJEXT)
 
 all_local =
 
+if ENABLE_UTILS
+
 if ENABLE_DEPRECATED
 
 if FCMODUC
@@ -124,10 +127,14 @@ yac_utils.h: $(yac_utils_h_headers)
 	} >$@
 # REUSE-IgnoreEnd
 
+MOSTLYCLEANFILES = yac_utils.h
+
+endif ENABLE_UTILS
+
 all-local: $(all_local)
 
 mostlyclean-local:
-	-rm -f *.$(FCMODEXT) yac_utils.h
+	-rm -f *.$(FCMODEXT)
 
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
 # and might not be compatible with the Fortran compiler:

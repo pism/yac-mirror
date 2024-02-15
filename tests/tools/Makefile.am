@@ -18,10 +18,12 @@ xfail_test_SCRIPTS_ =
 
 # Build programs associated with test scripts:
 
+if ENABLE_UTILS
 if HAVE_NETCDF
 check_PROGRAMS += \
     test_weights2vtk.x
 endif
+endif ENABLE_UTILS
 
 TESTS = \
     $(test_PROGRAMS_) \
