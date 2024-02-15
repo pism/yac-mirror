@@ -57,8 +57,9 @@ AM_CONDITIONAL([ENABLE_EXAMPLES], [test x"$enable_examples" = xyes])
 
 AC_ARG_ENABLE([tools],
   [AS_HELP_STRING([--enable-tools],
-     [build the utility programs @<:@default=auto@:>@])], [],
-  [enable_tools=auto])
+     [build the utility programs @<:@default=yes@:>@])], [],
+  [enable_tools=yes])
+AM_CONDITIONAL([ENABLE_TOOLS], [test x"$enable_tools" = xyes])
 
 AC_ARG_ENABLE([deprecated],
   [AS_HELP_STRING([--enable-deprecated],
@@ -119,11 +120,6 @@ AS_VAR_IF([enable_mci], [no],
   [AS_VAR_IF([enable_python_bindings], [yes],
      [AC_MSG_ERROR([options '--disable-mci' and dnl
 '--enable-python-bindings' are incompatible])])])
-
-AS_VAR_IF([enable_netcdf], [no],
-  [AS_VAR_IF([enable_tools], [yes],
-     [AC_MSG_ERROR([options '--enable-tools' and '--disable-netcdf' are dnl
-incompatible])])])
 
 AS_VAR_IF([enable_python_bindings], [yes],
   [AS_VAR_IF([with_pic], [no],
@@ -499,14 +495,12 @@ AS_IF([test x"$enable_netcdf" != xno],
          AC_DEFINE([YAC_NETCDF_ENABLED], [], [Enable NetCDF support])
          AC_MSG_NOTICE([NetCDF support is enabled])
          enable_netcdf=yes],
-        [AS_IF([test "x$enable_netcdf" = xauto && dnl
-test "x$enable_tools" != xyes],
+        [AS_VAR_IF([enable_netcdf], [auto],
            [AC_MSG_WARN([cannot link to NetCDF library, dnl
 NetCDF support is disabled])
             enable_netcdf=no],
            [AC_MSG_FAILURE([cannot link to NetCDF library])])])],
-     [AS_IF([test "x$enable_netcdf" = xauto && dnl
-test "x$enable_tools" != xyes],
+     [AS_VAR_IF([enable_netcdf], [auto],
         [AC_MSG_WARN([netcdf.h not found, NetCDF support is disabled])
          enable_netcdf=no],
         [AC_MSG_FAILURE([netcdf.h not found])])], [//])
@@ -514,9 +508,6 @@ test "x$enable_tools" != xyes],
 
 AS_VAR_IF([enable_netcdf], [no], [NETCDF_CLIBS=;NETCDF_CFLAGS=])
 AM_CONDITIONAL([HAVE_NETCDF], [test x"$enable_netcdf" = xyes])
-
-AS_VAR_IF([enable_tools], [auto], [enable_tools=$enable_netcdf])
-AM_CONDITIONAL([ENABLE_TOOLS], [test x"$enable_tools" = xyes])
 
 dnl Checks for fyaml.
 
