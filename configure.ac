@@ -51,8 +51,9 @@ AM_CONDITIONAL([ENABLE_MCI], [test x"$enable_mci" = xyes])
 
 AC_ARG_ENABLE([examples],
   [AS_HELP_STRING([--enable-examples],
-     [build the example programs @<:@default=auto@:>@])], [],
-  [enable_examples=auto])
+     [build the example programs @<:@default=yes@:>@])], [],
+  [enable_examples=yes])
+AM_CONDITIONAL([ENABLE_EXAMPLES], [test x"$enable_examples" = xyes])
 
 AC_ARG_ENABLE([tools],
   [AS_HELP_STRING([--enable-tools],
@@ -115,19 +116,13 @@ AC_ARG_WITH([external-mtime],
   [with_external_mtime=no])
 
 AS_VAR_IF([enable_mci], [no],
-  [AS_VAR_IF([enable_examples], [yes],
-     [AC_MSG_ERROR([options '--disable-mci' and '--enable-examples' dnl
-are incompatible])],
-     [enable_examples=no])
-   AS_VAR_IF([enable_tools], [yes],
+  [AS_VAR_IF([enable_tools], [yes],
      [AC_MSG_ERROR([options '--disable-mci' and '--enable-tools' dnl
 are incompatible])],
      [enable_tools=no])
    AS_VAR_IF([enable_python_bindings], [yes],
      [AC_MSG_ERROR([options '--disable-mci' and dnl
-'--enable-python-bindings' are incompatible])])],
-  [AS_VAR_IF([enable_examples], [auto], [enable_examples=yes])])
-AM_CONDITIONAL([ENABLE_EXAMPLES], [test x"$enable_examples" = xyes])
+'--enable-python-bindings' are incompatible])])])
 
 AS_VAR_IF([enable_netcdf], [no],
   [AS_VAR_IF([enable_tools], [yes],

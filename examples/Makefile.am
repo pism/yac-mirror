@@ -2,7 +2,16 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-noinst_PROGRAMS = \
+noinst_PROGRAMS =
+
+if HAVE_NETCDF
+noinst_PROGRAMS += \
+    access_core/access_core.x \
+    interpolation_benchmark/generate_OASIS_mask_file.x
+endif
+
+if ENABLE_MCI
+noinst_PROGRAMS += \
     dynamic_config/dynamic_config.x \
     toy_atm_ocn/toy_reg2d_atm.x \
     toy_atm_ocn/toy_reg2d_ocn.x \
@@ -17,8 +26,6 @@ noinst_PROGRAMS = \
 if HAVE_NETCDF
 noinst_PROGRAMS += \
     OASIS3_MCT_example/OASIS3_MCT_example.x \
-    access_core/access_core.x \
-    interpolation_benchmark/generate_OASIS_mask_file.x \
     interpolation_benchmark/toy_scrip.x \
     perf_toy/perf_toy_icon.x \
     toy_atm_ocn/toy_icon_atm.x \
@@ -40,6 +47,8 @@ noinst_PROGRAMS += \
     toy_multi/toy_multi_cube.x \
     toy_multi/toy_multi_reg2d.x
 endif
+
+endif ENABLE_MCI
 
 AM_CPPFLAGS = \
     -I$(top_srcdir)/src/mci \
@@ -64,8 +73,14 @@ AM_FCFLAGS = \
     $(MPI_FCFLAGS)
 
 LDADD_COMMON = \
-    $(top_builddir)/src/utils/libyac_utils.a \
-    $(top_builddir)/src/mci/libyac_mci.a \
+    $(top_builddir)/src/utils/libyac_utils.a
+
+if ENABLE_MCI
+LDADD_COMMON += \
+    $(top_builddir)/src/mci/libyac_mci.a
+endif ENABLE_MCI
+
+LDADD_COMMON += \
     $(top_builddir)/src/core/libyac_core.a \
     $(LAPACK_CLIBS) \
     $(MTIME_CLIBS) \
