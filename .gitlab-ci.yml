@@ -441,12 +441,9 @@ test_levante_gcc_core_only:
     - test -f ./configure || ./autogen.sh
     - >
       ./configure
-      --disable-examples
-      --disable-mci
       --disable-mpi-checks
       --disable-silent-rules
-      --disable-tools
-      --disable-utils
+      --enable-lib-core-only
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"

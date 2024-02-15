@@ -47,24 +47,39 @@ AC_ARG_ENABLE([mci],
   [AS_HELP_STRING([--enable-mci],
      [build the Model Coupling Interface @<:@default=yes@:>@])], [],
   [enable_mci=yes])
-AM_CONDITIONAL([ENABLE_MCI], [test x"$enable_mci" = xyes])
 
 AC_ARG_ENABLE([utils],
   [AS_HELP_STRING([--enable-utils],
      [build the Utility library @<:@default=yes@:>@])], [],
   [enable_utils=yes])
-AM_CONDITIONAL([ENABLE_UTILS], [test x"$enable_utils" = xyes])
 
 AC_ARG_ENABLE([examples],
   [AS_HELP_STRING([--enable-examples],
      [build the example programs @<:@default=yes@:>@])], [],
   [enable_examples=yes])
-AM_CONDITIONAL([ENABLE_EXAMPLES], [test x"$enable_examples" = xyes])
 
 AC_ARG_ENABLE([tools],
   [AS_HELP_STRING([--enable-tools],
      [build the utility programs @<:@default=yes@:>@])], [],
   [enable_tools=yes])
+
+AC_ARG_ENABLE([lib-core-only],
+[  --enable-lib-core-only  omit building (deprecated option):
+                              - the Model Coupling Interface (--disable-mci);
+                              - the Utility library (--disable-utils);
+                              - examples (--disable-examples);
+                              - tools (--disable-tools).
+                          If set to 'yes', overrides the aforementioned
+                          options. Has no effect otherwise. @<:@default=no@:>@],
+[AC_MSG_WARN([option '--enable-lib-core-only' is deprecated: use dnl
+'--disable-mci --disable-utils --disable-examples --disable-tools' instead])],
+[enable_lib_core_only=no])
+
+AS_VAR_IF([enable_lib_core_only], [yes],
+  [enable_mci=no; enable_utils=no; enable_examples=no; enable_tools=no])
+AM_CONDITIONAL([ENABLE_MCI], [test x"$enable_mci" = xyes])
+AM_CONDITIONAL([ENABLE_UTILS], [test x"$enable_utils" = xyes])
+AM_CONDITIONAL([ENABLE_EXAMPLES], [test x"$enable_examples" = xyes])
 AM_CONDITIONAL([ENABLE_TOOLS], [test x"$enable_tools" = xyes])
 
 AC_ARG_ENABLE([deprecated],
