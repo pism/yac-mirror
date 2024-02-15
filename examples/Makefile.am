@@ -99,15 +99,32 @@ access_core_access_core_x_SOURCES = access_core/access_core.F90
 
 toy_dummy_dummy_atmosphere_x_LDADD = $(FCLDADD)
 toy_dummy_dummy_atmosphere_x_SOURCES = toy_dummy/dummy_atmosphere.f90
+
 toy_dummy_dummy_io_x_LDADD = $(FCLDADD)
 toy_dummy_dummy_io_x_SOURCES = toy_dummy/dummy_io.f90
+
 toy_dummy_dummy_ocean_x_LDADD = $(FCLDADD)
 toy_dummy_dummy_ocean_x_SOURCES = toy_dummy/dummy_ocean.f90
 
-toy_multi_toy_multi_cube_x_SOURCES = toy_multi/toy_multi_cube.c toy_multi/toy_multi_common.c toy_multi/toy_multi_common.h
-toy_multi_toy_multi_reg2d_x_SOURCES = toy_multi/toy_multi_reg2d.c toy_multi/toy_multi_common.c toy_multi/toy_multi_common.h
-toy_multi_toy_multi_unstruct_2_x_SOURCES = toy_multi/toy_multi_unstruct_2.c toy_multi/toy_multi_common.c toy_multi/toy_multi_common.h
-toy_multi_toy_multi_unstruct_x_SOURCES = toy_multi/toy_multi_unstruct.c toy_multi/toy_multi_common.c toy_multi/toy_multi_common.h
+toy_multi_toy_multi_cube_x_SOURCES = \
+    toy_multi/toy_multi_common.c \
+    toy_multi/toy_multi_common.h \
+    toy_multi/toy_multi_cube.c
+
+toy_multi_toy_multi_reg2d_x_SOURCES = \
+    toy_multi/toy_multi_common.c \
+    toy_multi/toy_multi_common.h \
+    toy_multi/toy_multi_reg2d.c
+
+toy_multi_toy_multi_unstruct_2_x_SOURCES = \
+    toy_multi/toy_multi_common.c \
+    toy_multi/toy_multi_common.h \
+    toy_multi/toy_multi_unstruct_2.c
+
+toy_multi_toy_multi_unstruct_x_SOURCES = \
+    toy_multi/toy_multi_common.c \
+    toy_multi/toy_multi_common.h \
+    toy_multi/toy_multi_unstruct.c
 
 toy_output_toy_output_x_SOURCES = toy_output/toy_output.c
 

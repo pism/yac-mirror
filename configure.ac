@@ -116,13 +116,11 @@ AC_ARG_WITH([external-mtime],
      [use external mtime instead of the bundled one @<:@default=no@:>@])], [],
   [with_external_mtime=no])
 
-AS_VAR_IF([enable_mci], [no],
-  [AS_VAR_IF([enable_python_bindings], [yes],
-     [AC_MSG_ERROR([options '--disable-mci' and dnl
-'--enable-python-bindings' are incompatible])])])
-
 AS_VAR_IF([enable_python_bindings], [yes],
-  [AS_VAR_IF([with_pic], [no],
+  [AS_VAR_IF([enable_mci], [no],
+     [AC_MSG_ERROR([options '--enable-python-bindings' and '--disable-mci' dnl
+are incompatible])])
+   AS_VAR_IF([with_pic], [no],
      [AC_MSG_ERROR([options '--enable-python-bindings' and '--without-pic' dnl
 are incompatible])],
      [with_pic=yes])])
@@ -249,39 +247,39 @@ AS_IF([test "`cd $srcdir && pwd`" != "`pwd`"],
    AM_SUBST_NOTMAKE([yac_fcisrc])])
 
 AS_VAR_IF([enable_mci], [yes],
-  AC_CACHE_CHECK([whether $FC can properly detect non-contiguous data],
-    [yac_cv_fc_is_contiguous_works],
-    [AC_RUN_IFELSE([AC_LANG_PROGRAM([], [[
-        type dbl_ptr
-        double precision, pointer :: ptr(:)
-        end type
-        double precision, contiguous, pointer :: mem(:,:)
-        integer :: nproma = 8, nblks = 1000, psize
-        type(dbl_ptr) :: ptrs(3)
-        allocate(mem(nproma,nblks))
-        psize=nproma*nblks
-        ptrs(1)%ptr(1:psize) => mem
-        ptrs(2)%ptr(1:nproma) => mem(:,2)
-        ptrs(3)%ptr(1:nblks) => mem(2,:)
-        call check_cont(ptrs)
-        contains
-        subroutine check_cont(ptrs)
-        type(dbl_ptr), intent(in) :: ptrs(:)
-        if (.not. is_contiguous(ptrs(1)%ptr) .or. &
-        .not. is_contiguous(ptrs(2)%ptr) .or. &
-        is_contiguous(ptrs(3)%ptr)) then
-        stop 1
-        end if
-        end subroutine check_cont]])],
-       [yac_cv_fc_is_contiguous_works=yes],
-       [yac_cv_fc_is_contiguous_works=no],
-       [yac_cv_fc_is_contiguous_works=unknown])])
-  AS_IF(
-    [test "x$yac_cv_fc_is_contiguous_works" = xno],
-    [AC_MSG_FAILURE([$FC cannot properly detect non-contiguous data])],
-    [test "x$yac_cv_fc_is_contiguous_works" = xunknown],
-    [AC_MSG_WARN([unable to check whether $FC can properly detect dnl
-  non-contiguous data: this might result into a non-working YAC build])]))
+  [AC_CACHE_CHECK([whether $FC can properly detect non-contiguous data],
+     [yac_cv_fc_is_contiguous_works],
+     [AC_RUN_IFELSE([AC_LANG_PROGRAM([], [[
+      type dbl_ptr
+      double precision, pointer :: ptr(:)
+      end type
+      double precision, contiguous, pointer :: mem(:,:)
+      integer :: nproma = 8, nblks = 1000, psize
+      type(dbl_ptr) :: ptrs(3)
+      allocate(mem(nproma,nblks))
+      psize=nproma*nblks
+      ptrs(1)%ptr(1:psize) => mem
+      ptrs(2)%ptr(1:nproma) => mem(:,2)
+      ptrs(3)%ptr(1:nblks) => mem(2,:)
+      call check_cont(ptrs)
+      contains
+      subroutine check_cont(ptrs)
+      type(dbl_ptr), intent(in) :: ptrs(:)
+      if (.not. is_contiguous(ptrs(1)%ptr) .or. &
+      .not. is_contiguous(ptrs(2)%ptr) .or. &
+      is_contiguous(ptrs(3)%ptr)) then
+      stop 1
+      end if
+      end subroutine check_cont]])],
+        [yac_cv_fc_is_contiguous_works=yes],
+        [yac_cv_fc_is_contiguous_works=no],
+        [yac_cv_fc_is_contiguous_works=unknown])])
+   AS_IF(
+     [test "x$yac_cv_fc_is_contiguous_works" = xno],
+     [AC_MSG_FAILURE([$FC cannot properly detect non-contiguous data])],
+     [test "x$yac_cv_fc_is_contiguous_works" = xunknown],
+     [AC_MSG_WARN([unable to check whether $FC can properly detect dnl
+non-contiguous data: this might result into a non-working YAC build])])])
 
 AC_LANG_POP([Fortran])
 
@@ -519,13 +517,14 @@ AS_VAR_IF([enable_mci], [yes],
    CFLAGS="$FYAML_CFLAGS $CFLAGS"
    AC_CHECK_HEADER([libfyaml.h],
      [ACX_LANG_LIB_SEARCH([FYAML_CLIBS],
-       [fy_node_mapping_lookup_scalar0_by_simple_key],
-       [ASX_PREPEND_LDFLAGS([$acx_c_fyaml_lib_search_args], [-lfyaml])],
-       [FYAML_CLIBS=$acx_cv_c_lib_func_fy_node_mapping_lookup_scalar0_by_simple_key
-        AS_IF([test -n "$FYAML_CLIBS"],
-          [YAC_PKGCONF_CLIBS="$FYAML_CLIBS $YAC_PKGCONF_CLIBS"])],
-       [AC_MSG_FAILURE([cannot link to libfyaml library])])],
-     [AC_MSG_FAILURE([libfyaml.h not found])], [//])
+        [fy_node_mapping_lookup_scalar0_by_simple_key],
+        [ASX_PREPEND_LDFLAGS([$acx_c_fyaml_lib_search_args], [-lfyaml])],
+        [FYAML_CLIBS=dnl
+$acx_cv_c_lib_func_fy_node_mapping_lookup_scalar0_by_simple_key
+         AS_IF([test -n "$FYAML_CLIBS"],
+           [YAC_PKGCONF_CLIBS="$FYAML_CLIBS $YAC_PKGCONF_CLIBS"])],
+        [AC_MSG_FAILURE([cannot link to libfyaml library])])],
+      [AC_MSG_FAILURE([libfyaml.h not found])], [//])
    CFLAGS=$yac_save_CFLAGS],
   [FYAML_CLIBS=;FYAML_CFLAGS=])
 
@@ -533,25 +532,25 @@ dnl Checks for mtime library.
 
 ACX_LANG_PACKAGE_INIT([mtime], [-I], [-L])
 
-AS_VAR_IF([enable_lib_core_only], [no],
+AS_VAR_IF([enable_mci], [yes],
   [AS_VAR_IF([with_external_mtime], [yes],
-    [yac_save_CFLAGS=$CFLAGS
-     MTIME_CFLAGS=${MTIME_CFLAGS-$acx_c_mtime_inc_search_args}
-     CFLAGS="$MTIME_CFLAGS $CFLAGS"
-     AC_CHECK_HEADER([mtime_datetime.h],
-       [ACX_LANG_LIB_SEARCH([MTIME_CLIBS], [datetimeToString],
-          [ASX_PREPEND_LDFLAGS([$acx_c_mtime_lib_search_args], [-lmtime])],
-          [MTIME_CLIBS=$acx_cv_c_lib_func_datetimeToString
-           AS_IF([test -n "$MTIME_CLIBS"],
-             [YAC_PKGCONF_CLIBS="$MTIME_CLIBS $YAC_PKGCONF_CLIBS"])],
-          [AC_MSG_FAILURE([cannot link to mtime library])])],
-       [AC_MSG_FAILURE([mtime_datetime.h not found, enable usage of the dnl
+     [yac_save_CFLAGS=$CFLAGS
+      MTIME_CFLAGS=${MTIME_CFLAGS-$acx_c_mtime_inc_search_args}
+      CFLAGS="$MTIME_CFLAGS $CFLAGS"
+      AC_CHECK_HEADER([mtime_datetime.h],
+        [ACX_LANG_LIB_SEARCH([MTIME_CLIBS], [datetimeToString],
+           [ASX_PREPEND_LDFLAGS([$acx_c_mtime_lib_search_args], [-lmtime])],
+           [MTIME_CLIBS=$acx_cv_c_lib_func_datetimeToString
+            AS_IF([test -n "$MTIME_CLIBS"],
+              [YAC_PKGCONF_CLIBS="$MTIME_CLIBS $YAC_PKGCONF_CLIBS"])],
+           [AC_MSG_FAILURE([cannot link to mtime library])])],
+        [AC_MSG_FAILURE([mtime_datetime.h not found, enable usage of the dnl
 bundled mtime library by re-configuring with the argument dnl
 --without-external-mtime])], [//])
-     CFLAGS=$yac_save_CFLAGS],
-    [MTIME_CFLAGS="-I$yac_abs_top_srcdir/mtime/include"
-     MTIME_CLIBS="$yac_abs_top_builddir/mtime/libyac_mtime.a"
-     YAC_PKGCONF_CLIBS="-lyac_mtime $YAC_PKGCONF_CLIBS"])],
+      CFLAGS=$yac_save_CFLAGS],
+     [MTIME_CFLAGS="-I$yac_abs_top_srcdir/mtime/include"
+      MTIME_CLIBS="$yac_abs_top_builddir/mtime/libyac_mtime.a"
+      YAC_PKGCONF_CLIBS="-lyac_mtime $YAC_PKGCONF_CLIBS"])],
   [MTIME_CLIBS=;MTIME_CFLAGS=])
 AM_CONDITIONAL([EXTERNAL_MTIME], [test x"$with_external_mtime" = xyes])
 
@@ -871,21 +870,21 @@ AS_VAR_IF([enable_mci], [yes],
      tests/mci/test_dummy_coupling7_c.sh
      tests/mci/test_dummy_coupling8_c.sh
      tests/mci/test_dummy_coupling9.sh
+     tests/mci/test_dynamic_config.sh
      tests/mci/test_init_comm_final.sh
      tests/mci/test_init_final.sh
-     tests/mci/test_mpi_handshake.sh
-     tests/mci/test_mpi_handshake_c.sh
      tests/mci/test_instance_parallel1.sh
      tests/mci/test_instance_parallel2.sh
      tests/mci/test_instance_parallel3.sh
      tests/mci/test_instance_parallel4.sh
+     tests/mci/test_mpi_handshake.sh
+     tests/mci/test_mpi_handshake_c.sh
+     tests/mci/test_multithreading.sh
+     tests/mci/test_query_routines.sh
+     tests/mci/test_query_routines_c.sh
      tests/mci/test_restart.sh
      tests/mci/test_restart2.sh
      tests/mci/test_version.sh
-     tests/mci/test_dynamic_config.sh
-     tests/mci/test_query_routines.sh
-     tests/mci/test_query_routines_c.sh
-     tests/mci/test_multithreading.sh
 ], [chmod a+x "$ac_file"])])
 
 AS_VAR_IF([enable_examples], [yes],
@@ -913,6 +912,7 @@ AS_VAR_IF([enable_tools], [yes],
 
 AS_VAR_IF([enable_python_bindings], [yes],
   [AC_CONFIG_FILES([
+     python/tests/test_coroutines.sh
      python/tests/test_interface.sh
      python/tests/test_multithreading.sh
      python/tests/test_nc2plot.sh
@@ -921,7 +921,6 @@ AS_VAR_IF([enable_python_bindings], [yes],
      python/tests/test_noise2nc_parallel.sh
      python/tests/test_noise2plot.sh
      python/tests/test_noise2plot_parallel.sh
-     python/tests/test_coroutines.sh
 ], [chmod a+x "$ac_file"])
    AC_CONFIG_FILES([
      python/setup.py
@@ -951,9 +950,9 @@ AC_CONFIG_FILES([
   tests/core/test_interpolation_parallel4.sh
   tests/core/test_interpolation_parallel5.sh
   tests/core/test_interpolation_parallel6.sh
+  tests/core/test_io_config.sh
   tests/core/test_mpi_error.sh
   tests/core/test_proc_sphere_part_parallel.sh
-  tests/core/test_io_config.sh
   tests/utils/test_duplicate_stencils_parallel.sh
   tests/utils/test_read_cube_csv.sh
   tests/utils/test_read_fesom.sh
@@ -977,14 +976,14 @@ AC_CONFIG_FILES([
   src/Makefile
   src/core/Makefile
   src/mci/Makefile
-  src/utils/Makefile
   src/pkgconfig/yac.pc
+  src/utils/Makefile
   tests/Makefile
   tests/common/Makefile
-  tests/utils/Makefile
   tests/core/Makefile
   tests/mci/Makefile
   tests/tools/Makefile
+  tests/utils/Makefile
   tools/Makefile
 ])
 

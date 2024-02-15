@@ -8,7 +8,7 @@ if ENABLE_MCI
 if !EXTERNAL_MTIME
 SUBDIRS += mtime
 endif
-endif
+endif ENABLE_MCI
 
 if !EXTERNAL_LAPACK
 SUBDIRS += clapack

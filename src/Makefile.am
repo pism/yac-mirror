@@ -26,4 +26,4 @@ libyac.a: $(manifests)
 	$(AM_V_at)$(RANLIB) $@
 endif ENABLE_DEPRECATED
 
-endif
+endif ENABLE_MCI

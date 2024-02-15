@@ -8,7 +8,7 @@ SUBDIRS += core
 
 if ENABLE_MCI
 SUBDIRS += mci
-endif
+endif ENABLE_MCI
 
 if ENABLE_TOOLS
 SUBDIRS += tools
