@@ -4,7 +4,7 @@
 
 SUBDIRS = src grids
 
-if !ENABLE_LIB_CORE_ONLY
+if ENABLE_MCI
 if !EXTERNAL_MTIME
 SUBDIRS += mtime
 endif

@@ -43,12 +43,11 @@ AC_ARG_ENABLE([openmp],
      [enable OpenMP support @<:@default=no@:>@])], [],
   [enable_openmp=no])
 
-AC_ARG_ENABLE([lib-core-only],
-  [AS_HELP_STRING([--enable-lib-core-only],
-     [omit building model coupling interface (libyac_mci), examples, and utility
-programs @<:@default=no@:>@])], [],
-  [enable_lib_core_only=no])
-AM_CONDITIONAL([ENABLE_LIB_CORE_ONLY], [test x"$enable_lib_core_only" = xyes])
+AC_ARG_ENABLE([mci],
+  [AS_HELP_STRING([--enable-mci],
+     [build the Model Coupling Interface @<:@default=yes@:>@])], [],
+  [enable_mci=yes])
+AM_CONDITIONAL([ENABLE_MCI], [test x"$enable_mci" = xyes])
 
 AC_ARG_ENABLE([examples],
   [AS_HELP_STRING([--enable-examples],
@@ -115,17 +114,17 @@ AC_ARG_WITH([external-mtime],
      [use external mtime instead of the bundled one @<:@default=no@:>@])], [],
   [with_external_mtime=no])
 
-AS_VAR_IF([enable_lib_core_only], [yes],
+AS_VAR_IF([enable_mci], [no],
   [AS_VAR_IF([enable_examples], [yes],
-     [AC_MSG_ERROR([options '--enable-lib-core-only' and '--enable-examples' dnl
+     [AC_MSG_ERROR([options '--disable-mci' and '--enable-examples' dnl
 are incompatible])],
      [enable_examples=no])
    AS_VAR_IF([enable_tools], [yes],
-     [AC_MSG_ERROR([options '--enable-lib-core-only' and '--enable-tools' dnl
+     [AC_MSG_ERROR([options '--disable-mci' and '--enable-tools' dnl
 are incompatible])],
      [enable_tools=no])
    AS_VAR_IF([enable_python_bindings], [yes],
-     [AC_MSG_ERROR([options '--enable-lib-core-only' and dnl
+     [AC_MSG_ERROR([options '--disable-mci' and dnl
 '--enable-python-bindings' are incompatible])])],
   [AS_VAR_IF([enable_examples], [auto], [enable_examples=yes])])
 AM_CONDITIONAL([ENABLE_EXAMPLES], [test x"$enable_examples" = xyes])
@@ -262,7 +261,7 @@ AS_IF([test "`cd $srcdir && pwd`" != "`pwd`"],
   [AC_SUBST([yac_fcisrc], [" ${FCPPINC}\$(srcdir)"])dnl
    AM_SUBST_NOTMAKE([yac_fcisrc])])
 
-AS_VAR_IF([enable_lib_core_only], [no],
+AS_VAR_IF([enable_mci], [yes],
   AC_CACHE_CHECK([whether $FC can properly detect non-contiguous data],
     [yac_cv_fc_is_contiguous_works],
     [AC_RUN_IFELSE([AC_LANG_PROGRAM([], [[
@@ -532,7 +531,7 @@ dnl Checks for fyaml.
 
 ACX_LANG_PACKAGE_INIT([fyaml], [-I], [-L])
 
-AS_VAR_IF([enable_lib_core_only], [no],
+AS_VAR_IF([enable_mci], [yes],
   [yac_save_CFLAGS=$CFLAGS
    FYAML_CFLAGS=${FYAML_CFLAGS-$acx_c_fyaml_inc_search_args}
    CFLAGS="$FYAML_CFLAGS $CFLAGS"
@@ -865,10 +864,10 @@ AS_IF([test -n "$LIBS"], [AS_VAR_APPEND([YAC_PKGCONF_CLIBS], [" $LIBS"])])
 AS_IF([test -n "$YAC_PKGCONF_CLIBS"],
   [YAC_PKGCONF_CLIBS="-lyac_core $YAC_PKGCONF_CLIBS"],
   [YAC_PKGCONF_CLIBS='-lyac_core'])
-AS_VAR_IF([enable_lib_core_only], [no],
+AS_VAR_IF([enable_mci], [yes],
   [YAC_PKGCONF_CLIBS="-lyac_mci $YAC_PKGCONF_CLIBS"])
 
-AS_VAR_IF([enable_lib_core_only], [no],
+AS_VAR_IF([enable_mci], [yes],
   [AC_CONFIG_FILES([
      tests/mci/test_abort.sh
      tests/mci/test_component_config.sh

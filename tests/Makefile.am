@@ -6,7 +6,7 @@ SUBDIRS = common
 
 SUBDIRS += core
 
-if !ENABLE_LIB_CORE_ONLY
+if ENABLE_MCI
 SUBDIRS += mci
 endif
 

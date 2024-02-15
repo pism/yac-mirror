@@ -10,7 +10,7 @@ nodist_include_HEADERS = yac_config.h
 
 SUBDIRS = core utils
 
-if !ENABLE_LIB_CORE_ONLY
+if ENABLE_MCI
 SUBDIRS += mci
 
 if ENABLE_DEPRECATED

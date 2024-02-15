@@ -443,7 +443,7 @@ test_levante_gcc_core_only:
       ./configure
       --disable-mpi-checks
       --disable-silent-rules
-      --enable-lib-core-only
+      --disable-mci
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
@@ -480,7 +480,7 @@ test_levante_gcc_O3:
       --disable-mpi-checks
       --disable-netcdf
       --disable-python-bindings
-      --enable-lib-core-only
+      --disable-mci
       --enable-maintainer-mode="${enable_maintainer_mode}"
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
     - ulimit -c 0
@@ -489,6 +489,7 @@ test_levante_gcc_O3:
       --disable-silent-rules
       --enable-examples
       --enable-maintainer-mode
+      --enable-mci
       --enable-netcdf
       --enable-option-checking=fatal
       --enable-python-bindings
@@ -506,6 +507,7 @@ test_levante_gcc_O3:
       --disable-silent-rules
       --enable-examples
       --enable-maintainer-mode
+      --enable-mci
       --enable-netcdf
       --enable-option-checking=fatal
       --enable-python-bindings
