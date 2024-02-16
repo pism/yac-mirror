@@ -172,13 +172,13 @@ cdef extern from "yac_interface.h":
                                int cyclic[2],
                                double *x_vertices,
                                double *y_vertices,
-                               int *grid_id);
+                               int *grid_id)
   void yac_cdef_points_curve2d ( const int grid_id,
                                  int nbr_points[2],
                                  const int location,
                                  const double *x_points,
                                  const double *y_points,
-                                 int *point_id );
+                                 int *point_id )
   void yac_cdef_grid_unstruct ( const char * grid_name,
                                 int nbr_vertices,
                                 int nbr_cells,
@@ -258,7 +258,7 @@ cdef extern from "yac_interface.h":
                          const int collection_size,
                          double *recv_field,
                          int    *info,
-                         int    *ierror );
+                         int    *ierror )
   void yac_cput_ ( const int field_id,
                    const int collection_size,
                    const double * send_field,
@@ -306,7 +306,7 @@ cdef extern from "yac_interface.h":
   void yac_cfree_interp_stack_config(int interp_stack_config_id)
   void yac_cset_core_mask ( const int * is_core,
                             int location,
-                            int grid_id);
+                            int grid_id)
   void yac_cset_mask ( const int * is_valid,
                        int points_id )
   void yac_cdef_mask_named ( const int grid_id,
@@ -314,14 +314,14 @@ cdef extern from "yac_interface.h":
                              const int location,
                              const int * is_valid,
                              const char * name,
-                             int *mask_id );
-  void yac_cfinalize();
+                             int *mask_id )
+  void yac_cfinalize()
   ctypedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
                                   const char *source, int line) except *
-  void yac_set_abort_handler(yac_abort_func custom_abort);
-  yac_abort_func yac_get_abort_handler();
+  void yac_set_abort_handler(yac_abort_func custom_abort)
+  yac_abort_func yac_get_abort_handler()
   void yac_cread_config_yaml_instance( int yac_instance_id,
-                                       const char * yaml_file);
+                                       const char * yaml_file)
   void yac_caction( int field_id, int* action)
 
 class Location(Enum):
@@ -617,7 +617,7 @@ class YAC:
                                                       src_mask_names_ptr)
             free(src_mask_names_ptr)
         if tgt_mask_name is not None:
-            yac_cset_ext_couple_config_tgt_mask_name(couple_config_id, tgt_mask_name.encode());
+            yac_cset_ext_couple_config_tgt_mask_name(couple_config_id, tgt_mask_name.encode())
         yac_cdef_couple_custom_instance(self.instance_id,
                                         src_comp.encode(), src_grid.encode(), src_field.encode(),
                                         tgt_comp.encode(), tgt_grid.encode(), tgt_field.encode(),
@@ -642,7 +642,7 @@ class YAC:
         cdef const char **ret = <const char **>malloc(nbr_components * sizeof(const char *))
         yac_cget_comp_names_instance(self.instance_id, nbr_components, ret)
         comp_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_components) ]
-        free(ret);
+        free(ret)
         return comp_list
 
     @property
@@ -654,7 +654,7 @@ class YAC:
         cdef const char **ret = <const char **>malloc(nbr_grids * sizeof(const char *))
         yac_cget_grid_names_instance(self.instance_id, nbr_grids, ret)
         grid_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_grids) ]
-        free(ret);
+        free(ret)
         return grid_list
 
     def get_comp_grid_names(self, comp_name):
@@ -665,7 +665,7 @@ class YAC:
         cdef const char **ret = <const char **>malloc(nbr_grids * sizeof(const char *))
         yac_cget_comp_grid_names_instance(self.instance_id, comp_name.encode(), nbr_grids, ret)
         grid_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_grids) ]
-        free(ret);
+        free(ret)
         return grid_list
 
     def get_field_names(self, comp_name : str, grid_name : str):
@@ -679,7 +679,7 @@ class YAC:
         yac_cget_field_names_instance(self.instance_id, comp_name.encode(),
                                             grid_name.encode(), nbr_fields, ret)
         field_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_fields) ]
-        free(ret);
+        free(ret)
         return field_list
 
     def get_field_id(self, comp_name : str, grid_name : str, field_name : str):
@@ -893,7 +893,7 @@ class Grid:
                               location.value,
                               &np_mask[0],
                               c_name,
-                              &mask_id );
+                              &mask_id )
         return Mask(mask_id)
 
 class Points:
