@@ -135,3 +135,6 @@ assert yac_instance.get_field_frac_mask_fallback_value("comp1", "grid1", "field1
 
 
 yac_instance.enddef()
+
+print(field1.action)
+field1.update()
