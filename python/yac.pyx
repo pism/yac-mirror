@@ -322,7 +322,7 @@ cdef extern from "yac_interface.h":
   yac_abort_func yac_get_abort_handler()
   void yac_cread_config_yaml_instance( int yac_instance_id,
                                        const char * yaml_file)
-  void yac_caction( int field_id, int* action)
+  void yac_cget_action( int field_id, int* action)
 
 class Location(Enum):
     """
@@ -1157,7 +1157,7 @@ class Field:
         """
         @see yac_cupdate
         """
-        yac_cupdate()
+        yac_cupdate(self.field_id)
 
     @property
     def name(self):

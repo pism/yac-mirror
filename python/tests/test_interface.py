@@ -72,7 +72,7 @@ grid3 = yac.UnstructuredGrid("grid3", [4],
                              use_ll_edges=True)
 
 # class Field
-field1 = yac.Field.create("field1", comp1, points1, 1, "1", yac.TimeUnit.HOUR)
+field1 = yac.Field.create("field1", comp1, points1, 1, "1", yac.TimeUnit.MINUTE)
 yac_instance.def_field_metadata("comp1", "grid1", "field1", "FIELD_METADATA".encode())
 yac_instance.enable_field_frac_mask("comp1", "grid1", "field1", 42.)
 
@@ -95,7 +95,7 @@ yac.InterpolationStack().add_creep(42)
 yac_instance.def_couple("comp1", "grid1", "field1",
                         "comp1", "grid2", "field2",
                         "60", yac.TimeUnit.MINUTE,
-                        yac.Reduction.TIME_ACCUMULATE, interp)
+                        yac.Reduction.TIME_NONE, interp, src_lag=2)
 del interp
 
 if rank == 0:
@@ -104,10 +104,11 @@ if rank == 0:
 coupling:
   - src_component: comp1
     src_grid: grid1
+    src_lag: 2
     tgt_component: comp1
     tgt_grid: grid2
     coupling_period: 60
-    time_reduction: accumulate
+    time_reduction: none
     interpolation:
       - nnn:
           n: 1
@@ -128,7 +129,7 @@ assert "grid1" in yac_instance.grid_names
 assert "grid1" in yac_instance.get_comp_grid_names("comp1")
 assert "field1" in yac_instance.get_field_names("comp1", "grid1")
 field1_id = yac_instance.get_field_id("comp1", "grid1", "field1")
-assert yac_instance.get_field_timestep("comp1", "grid1", "field1") == "PT01H"
+assert yac_instance.get_field_timestep("comp1", "grid1", "field1") == "PT01M"
 assert yac_instance.get_field_role("comp1", "grid1", "field1") == yac.ExchangeType.SOURCE
 assert yac_instance.get_field_collection_size("comp1", "grid1", "field1") == 1
 assert yac_instance.get_field_frac_mask_fallback_value("comp1", "grid1", "field1") == 42.
