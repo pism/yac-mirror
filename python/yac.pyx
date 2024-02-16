@@ -272,6 +272,7 @@ cdef extern from "yac_interface.h":
                         int    *ierr ) nogil
   void yac_ctest ( int field_id, int * flag )
   void yac_cwait ( int field_id ) nogil
+  void yac_cupdate( int field_id )
   const char* yac_cget_field_name_from_field_id ( int field_id )
   int yac_cget_role_from_field_id ( int field_id )
   const char* yac_cget_timestep_from_field_id ( int field_id )
@@ -321,6 +322,7 @@ cdef extern from "yac_interface.h":
   yac_abort_func yac_get_abort_handler();
   void yac_cread_config_yaml_instance( int yac_instance_id,
                                        const char * yaml_file);
+  void yac_caction( int field_id, int* action)
 
 class Location(Enum):
     """
@@ -1151,6 +1153,12 @@ class Field:
         await self.wait_coro()
         return self.put(buf, frac_mask)
 
+    def update(self):
+        """
+        @see yac_cupdate
+        """
+        yac_cupdate()
+
     @property
     def name(self):
         """
@@ -1192,6 +1200,15 @@ class Field:
         @see yac_cget_field_datetime
         """
         return bytes.decode(yac_cget_field_datetime(self.field_id))
+
+    @property
+    def action(self):
+        """
+        @see yac_cget_action
+        """
+        cdef int action
+        yac_cget_action(self.field_id, &action)
+        return Action(action)
 
 class InterpolationStack:
     def __init__(self):
