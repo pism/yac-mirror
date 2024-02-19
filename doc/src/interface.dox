@@ -441,6 +441,10 @@
       <ul style="margin:0px">
         <li> \ref mo_yac_finterface::yac_fget_action "yac_fget_action"
         <li> \ref mo_yac_finterface::yac_fupdate "yac_fupdate"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac.Field.action
+        <li> \ref yac.Field.update
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
@@ -2530,6 +2534,14 @@
           ! do data exchange
           ...
         END IF
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.py}
+        if field.action == yac.Action.NONE:
+          field.update()
+        else:
+          # do data exchange
+          ...
       \endcode
 
 \section phase_final The Finalisation Phase
