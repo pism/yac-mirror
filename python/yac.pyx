@@ -15,6 +15,8 @@ cdef import from "<mpi.h>" nogil:
   ctypedef _mpi_comm_t* MPI_Comm
   int MPI_Comm_c2f(MPI_Comm)
   MPI_Comm MPI_Comm_f2c(int)
+  void MPI_Comm_rank(MPI_Comm, int*)
+  void MPI_Comm_size(MPI_Comm, int*)
 
 cdef extern from "Python.h":
     int Py_AtExit(void (*)())
@@ -851,6 +853,22 @@ class Component:
         yac_cget_comp_comm(self.comp_id, &comm)
         # convert to mpi4py communicator
         return MPI.Comm.f2py(MPI_Comm_c2f(comm))
+
+    @property
+    def comp_comm_size(self):
+        cdef MPI_Comm comm
+        cdef int size
+        yac_cget_comp_comm(self.comp_id, &comm)
+        MPI_Comm_size(comm, &size)
+        return size
+
+    @property
+    def comp_comm_rank(self):
+        cdef MPI_Comm comm
+        cdef int rank
+        yac_cget_comp_comm(self.comp_id, &comm)
+        MPI_Comm_rank(comm, &rank)
+        return rank
 
 class Mask:
     """
