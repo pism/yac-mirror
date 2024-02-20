@@ -94,6 +94,11 @@ coroutines and proceeds where possible.
 Note: The Python binding coroutines do not depend on `asyncio` and can
 also be used with other coroutine frameworks.
 
+\section python_logging Logging
+built-in the python `logging` package into the python bindings.
+Most log records are triggered on the level `DEBUG`.
+Note that due to a limitation in `cython` the stack information that is passed to the logger is wrong (i.e. filename, module, etc.)
+
 \section python_examples Python Examples
 In the examples directory a framework of classes can be found that
 act as model component. To start a configuration with different
