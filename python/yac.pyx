@@ -1141,9 +1141,12 @@ class Field:
         """
         cdef int info
         cdef int ierror
+        buf_in = buf
         if buf is None:
             buf = _np.empty((self.collection_size, self.size), dtype=_np.double)
         buf = _np.ascontiguousarray(buf.reshape(self.collection_size, self.size), dtype=_np.double)
+        if buf_in is not None and buf.base is None:
+            logging.warning("get: non-contiguous buffer passed to get. Reallocated memory.")
         cdef double[:,::1] buf_view = buf
         cdef int field_id = self.field_id
         cdef int collection_size = self.collection_size
