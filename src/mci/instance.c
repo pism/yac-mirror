@@ -1194,6 +1194,24 @@ MPI_Comm yac_instance_get_comps_comm(
       instance->comp_config, comp_names, num_comp_names);
 }
 
+int yac_instance_get_comp_size(
+  struct yac_instance * instance,
+  const char* comp_name){
+  CHECK_MIN_PHASE(yac_instance_get_comp_size, INSTANCE_DEFINITION_COMP);
+  return
+    yac_component_config_comp_size(
+      instance->comp_config, comp_name);
+}
+
+int yac_instance_get_comp_rank(
+  struct yac_instance * instance,
+  const char* comp_name){
+  CHECK_MIN_PHASE(yac_instance_get_comp_rank, INSTANCE_DEFINITION_COMP);
+  return
+    yac_component_config_comp_rank(
+      instance->comp_config, comp_name);
+}
+
 struct yac_instance * yac_instance_new(MPI_Comm comm) {
 
   struct yac_instance * instance = xmalloc(1 * sizeof(*instance));

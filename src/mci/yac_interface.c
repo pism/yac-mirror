@@ -649,6 +649,22 @@ void yac_get_comp_comm_f2c ( int comp_id, MPI_Fint *comp_comm_f ) {
   *comp_comm_f = MPI_Comm_c2f(comp_comm);
 }
 
+/* internal routine to serve the Python interface */
+
+void yac_cget_comp_size_c2py(int comp_id, int* size){
+  struct user_input_data_component * comp_info =
+    get_user_input_data_component(comp_id, "yac_cget_comp_comm");
+
+  *size = yac_instance_get_comp_size(comp_info->instance, comp_info->name);
+}
+
+void yac_cget_comp_rank_c2py(int comp_id, int* rank){
+  struct user_input_data_component * comp_info =
+    get_user_input_data_component(comp_id, "yac_cget_comp_comm");
+
+  *rank = yac_instance_get_comp_rank(comp_info->instance, comp_info->name);
+}
+
 /* ---------------------------------------------------------------------- */
 
 /* c interface routine */

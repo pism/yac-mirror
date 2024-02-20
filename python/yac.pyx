@@ -15,8 +15,6 @@ cdef import from "<mpi.h>" nogil:
   ctypedef _mpi_comm_t* MPI_Comm
   int MPI_Comm_c2f(MPI_Comm)
   MPI_Comm MPI_Comm_f2c(int)
-  void MPI_Comm_rank(MPI_Comm, int*)
-  void MPI_Comm_size(MPI_Comm, int*)
 
 cdef extern from "Python.h":
     int Py_AtExit(void (*)())
@@ -326,6 +324,8 @@ cdef extern from "yac_interface.h":
   void yac_cread_config_yaml_instance( int yac_instance_id,
                                        const char * yaml_file)
   void yac_cget_action( int field_id, int* action)
+  void yac_cget_comp_size_c2py(int comp_id, int* size)
+  void yac_cget_comp_rank_c2py(int comp_id, int* rank)
 
 _logger = logging.getLogger("yac")
 _logger.addHandler(logging.NullHandler())
@@ -855,19 +855,21 @@ class Component:
         return MPI.Comm.f2py(MPI_Comm_c2f(comm))
 
     @property
-    def comp_comm_size(self):
-        cdef MPI_Comm comm
+    def size(self):
+        """
+        number of processes in this component
+        """
         cdef int size
-        yac_cget_comp_comm(self.comp_id, &comm)
-        MPI_Comm_size(comm, &size)
+        yac_cget_comp_size_c2py(self.comp_id, &size)
         return size
 
     @property
-    def comp_comm_rank(self):
-        cdef MPI_Comm comm
+    def rank(self):
+        """
+        process index in the component
+        """
         cdef int rank
-        yac_cget_comp_comm(self.comp_id, &comm)
-        MPI_Comm_rank(comm, &rank)
+        yac_cget_comp_rank_c2py(self.comp_id, &rank)
         return rank
 
 class Mask:

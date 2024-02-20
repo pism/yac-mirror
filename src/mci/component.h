@@ -42,5 +42,10 @@ MPI_Comm yac_component_config_get_comps_comm(
   struct yac_component_config * comp_config,
   const char ** names, size_t num_names);
 
-#endif
+int yac_component_config_comp_size(
+  struct yac_component_config * comp_config, char const * comp_name);
 
+int yac_component_config_comp_rank(
+  struct yac_component_config * comp_config, char const * comp_name);
+
+#endif

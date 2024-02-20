@@ -245,6 +245,52 @@ int yac_component_config_contains_component(
   return 0;
 }
 
+int yac_component_config_comp_size(
+  struct yac_component_config * comp_config, char const * comp_name){
+
+  struct component_data * global_comps = comp_config->comps;
+  size_t num_global_comps = comp_config->num_comps;
+
+  for (size_t i = 0; i < num_global_comps; ++i){
+    if (!strcmp(comp_name, global_comps[i].name)){
+      YAC_ASSERT_F(global_comps[i].is_local,
+                   "ERROR(yac_component_config_comp_size): "
+                   "component %s is defined but not on local process",
+                   comp_name);
+      int size = 0;
+      MPI_Group_size(global_comps[i].group, &size);
+      return size;
+    }
+  }
+  YAC_ASSERT_F(false,
+               "ERROR(yac_component_config_comp_size): "
+               "component %s is not defined", comp_name);
+  return -1;
+}
+
+int yac_component_config_comp_rank(
+  struct yac_component_config * comp_config, char const * comp_name){
+
+  struct component_data * global_comps = comp_config->comps;
+  size_t num_global_comps = comp_config->num_comps;
+
+  for (size_t i = 0; i < num_global_comps; ++i){
+    if (!strcmp(comp_name, global_comps[i].name)){
+      YAC_ASSERT_F(global_comps[i].is_local,
+                   "ERROR(yac_component_config_comp_rank): "
+                   "component %s is defined but not on local process",
+                   comp_name);
+      int rank = 0;
+      MPI_Group_rank(global_comps[i].group, &rank);
+      return rank;
+    }
+  }
+  YAC_ASSERT_F(false,
+               "ERROR(yac_component_config_comp_rank): "
+               "component %s is not defined", comp_name);
+  return -1;
+}
+
 void yac_component_config_delete(struct yac_component_config * comp_config) {
 
   if (comp_config == NULL) return;

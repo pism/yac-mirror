@@ -207,6 +207,14 @@ MPI_Comm yac_instance_get_comps_comm(
   struct yac_instance * instance,
   char const ** comp_names, size_t num_comp_names);
 
+int yac_instance_get_comp_size(
+  struct yac_instance * instance,
+  const char* comp_name);
+
+int yac_instance_get_comp_rank(
+  struct yac_instance * instance,
+  const char* comp_name);
+
 struct coupling_field* yac_instance_get_field(struct yac_instance * instance,
   const char * comp_name, const char* grid_name, const char * field_name);
 
