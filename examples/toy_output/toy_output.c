@@ -130,8 +130,8 @@ int main(int argc, char** argv){
   int info, ierror;
   int time_counter = 0;
   const char* end = yac_cget_end_datetime ( );
-  const char* t = yac_cget_field_datetime(field_id);
   while(1){
+    const char* t = yac_cget_field_datetime(field_id);
     printf("receiving %s at %s\n", field_name, t);
     yac_cget_ ( field_id,
                collection_size,
@@ -141,8 +141,8 @@ int main(int argc, char** argv){
     size_t start[] = {time_counter, 0, 0, 0};
     size_t count[] = {1, collection_size, nbr_cells[1], nbr_cells[0]};
     YAC_HANDLE_ERROR(nc_put_vara_double (ncid, varid, start, count, data ));
-    t = yac_cget_field_datetime(field_id);
-    if (strcmp(end, t) == 0)
+    yac_cget_action(field_id, &info);
+    if (info == YAC_ACTION_OUT_OF_BOUND)
       break;
     time_counter++;
   }
