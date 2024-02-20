@@ -1291,7 +1291,7 @@ class InterpolationStack:
 
     def add_ncc(self, reduction_type : NCCReductionType, partial_coverage):
         """
-        @see yac_cadd_interp_stack_config_average
+        @see yac_cadd_interp_stack_config_ncc
         """
         _logger.debug(f"add_interp_stack_config_ncc {self.interp_stack_id=}")
         yac_cadd_interp_stack_config_ncc(self.interp_stack_id,
