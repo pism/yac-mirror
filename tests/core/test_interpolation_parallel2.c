@@ -722,6 +722,86 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
     yac_interp_grid_delete(interp_grid_in);
   }
 
+  { // test interpolation using a fractional mask
+
+    struct yac_interp_grid * interp_grid;
+    {
+      struct yac_interp_field src_fields[] =
+        {{.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = 0}};
+      size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+      struct yac_interp_field tgt_field =
+        {.location = YAC_LOC_EDGE, .coordinates_idx = 0, .masks_idx = 0};
+      interp_grid =
+        yac_interp_grid_new(grid_pair, remote_grid_name, local_grid_name,
+                            num_src_fields, src_fields, tgt_field);
+    }
+
+    struct interp_method * method_stack[] =
+      {yac_interp_method_avg_new(YAC_INTERP_AVG_ARITHMETIC, 1),
+       yac_interp_method_fixed_new(1337),
+       NULL};
+
+    struct yac_interp_weights * weights =
+      yac_interp_method_do_search(method_stack, interp_grid);
+
+    yac_interp_method_delete(method_stack);
+
+    double frac_mask_value = -1337.0;
+    struct yac_interpolation * interpolations[2];
+    interpolations[0] =
+      yac_interp_weights_get_interpolation(
+        weights, reorder_type, 1, frac_mask_value, 1.0, 0.0);
+    interpolations[1] =
+      yac_interpolation_copy(interpolations[0]);
+
+    double * target_data_field =
+      xmalloc(num_edges * sizeof(*target_data_field));
+    double * target_data[1] = {target_data_field}; // collection_size == 1
+
+    for (int interp_idx = 0; interp_idx < 2; ++interp_idx) {
+
+      //---------------------
+      // do the interpolation
+      //---------------------
+
+      for (size_t i = 0; i < num_edges; ++i) target_data_field[i] = -1.0;
+
+      yac_interpolation_execute_get(interpolations[interp_idx], target_data);
+
+      //----------------------------
+      // check interpolation results
+      //----------------------------
+
+      double ref_global_target_data[] = {
+          1337,1337,1337,1337,    1337,    1337,1337,1337,1337,
+          1337,1337,   3,   3,       3,       3, 2.5, 2.5, 3.5,
+            -1,  -1,  -1,  -1,     8.5,      -1,1337,1337,1337,
+            -1,1337,  -1,  13,44.0/3.0,44.0/3.0,17.5,17.5,18.5,
+          1337,  18,  19,  20};
+
+      for (size_t i = 0; i < num_edges; ++i) {
+        if ((grid_data.core_edge_mask[i]) && edge_mask[i]) {
+          if (fabs(target_data[0][i] -
+                  ref_global_target_data[grid_data.edge_ids[i]]) > 1e-9)
+            PUT_ERR("error in interpolated data on target side\n");
+        } else {
+          if (target_data[0][i] != -1.0)
+            PUT_ERR("error in interpolated data on target side\n");
+        }
+      }
+    }
+
+    //--------
+    // cleanup
+    //--------
+
+    free(target_data_field);
+    for (int interp_idx = 0; interp_idx < 2; ++interp_idx)
+      yac_interpolation_delete(interpolations[interp_idx]);
+    yac_interp_weights_delete(weights);
+    yac_interp_grid_delete(interp_grid);
+  }
+
   //--------
   // cleanup
   //--------
@@ -1368,6 +1448,75 @@ static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
     yac_interp_weights_delete(weights_in);
     yac_interp_grid_delete(interp_grid_out);
     yac_interp_grid_delete(interp_grid_in);
+  }
+
+  { // test interpolation using a fractional mask
+
+    struct yac_interp_grid * interp_grid;
+    {
+      struct yac_interp_field src_fields[] =
+        {{.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = 0}};
+      size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+      struct yac_interp_field tgt_field =
+        {.location = YAC_LOC_EDGE, .coordinates_idx = 0, .masks_idx = 0};
+      interp_grid =
+        yac_interp_grid_new(grid_pair, local_grid_name, remote_grid_name,
+                            num_src_fields, src_fields, tgt_field);
+    }
+
+    struct interp_method * method_stack[] =
+      {yac_interp_method_avg_new(YAC_INTERP_AVG_ARITHMETIC, 1),
+       yac_interp_method_fixed_new(1337),
+       NULL};
+
+    struct yac_interp_weights * weights =
+      yac_interp_method_do_search(method_stack, interp_grid);
+
+    yac_interp_method_delete(method_stack);
+
+    double frac_mask_value = -1337.0;
+    struct yac_interpolation * interpolations[2];
+    interpolations[0] =
+      yac_interp_weights_get_interpolation(
+        weights, reorder_type, 1, frac_mask_value, 1.0, 0.0);
+    interpolations[1] =
+      yac_interpolation_copy(interpolations[0]);
+
+    //---------------------
+    // do the interpolation
+    //---------------------
+
+    // source_data dimensions [collection_idx]
+    //                        [pointset_idx]
+    //                        [local_idx]
+    double * source_data_field =
+      xmalloc(num_vertices * sizeof(*source_data_field));
+    double * source_data_pointset[1] = {source_data_field};  // num_pointset == 1
+    double ** source_data[1] = {source_data_pointset}; // collection_size == 1
+    double * source_frac_mask_data =
+      xmalloc(num_vertices * sizeof(*source_frac_mask_data));
+    double * source_frac_mask_pointset[1] = {source_frac_mask_data};
+    double ** source_frac_mask[1] = {source_frac_mask_pointset};
+    for (size_t i = 0; i < num_vertices; ++i) source_frac_mask_data[i] = 0.5;
+    for (size_t i = 0; i < num_vertices; ++i)
+      source_data_field[i] =
+        (grid_data.core_vertex_mask[i])?
+          ((double)(grid_data.vertex_ids[i])*source_frac_mask_data[i]):(-1.0);
+
+    for (int interp_idx = 0; interp_idx < 2; ++interp_idx)
+      yac_interpolation_execute_put_frac(
+        interpolations[interp_idx], source_data, source_frac_mask);
+
+    //--------
+    // cleanup
+    //--------
+
+    free(source_frac_mask_data);
+    free(source_data_field);
+    for (int interp_idx = 0; interp_idx < 2; ++interp_idx)
+      yac_interpolation_delete(interpolations[interp_idx]);
+    yac_interp_weights_delete(weights);
+    yac_interp_grid_delete(interp_grid);
   }
 
   //---------
