@@ -15,7 +15,7 @@ PROGRAM main
   IMPLICIT NONE
 
   INTEGER :: global_rank, global_size
-  LOGICAL :: is_target
+  LOGICAL :: is_target, is_empty_source
 
   CHARACTER (LEN=*), PARAMETER :: src_comp_name = 'source_comp'
   CHARACTER (LEN=*), PARAMETER :: tgt_comp_name = 'target_comp'
@@ -49,11 +49,14 @@ PROGRAM main
 
   LOGICAL :: check_recv_field
 
-  INTEGER :: j, k, t, info, ierror
+  INTEGER :: i, j, k, t, info, ierror
 
   INTEGER, PARAMETER :: max_opt_arg_len = 1024
   CHARACTER(max_opt_arg_len) :: config_dir
   INTEGER :: arg_len
+  TYPE(yac_dble_ptr) :: buffer_ptr(NUM_POINTSETS, COLLECTION_SIZE)
+  DOUBLE PRECISION, ALLOCATABLE, TARGET :: buffer(:)
+  ALLOCATE(buffer(0))
 
   mask_type_str(1)%string = "even"
   mask_type_str(2)%string = "odd"
@@ -75,12 +78,13 @@ PROGRAM main
   CALL MPI_Comm_rank(MPI_COMM_WORLD, global_rank, ierror)
   CALL MPI_Comm_size(MPI_COMM_WORLD, global_size, ierror)
 
-  IF (global_size /= 2) THEN
-    WRITE ( * , * ) "Wrong number of processes (should be 2)"
+  IF (global_size /= 3) THEN
+    WRITE ( * , * ) "Wrong number of processes (should be 3)"
     CALL error_exit
   ENDIF
 
   is_target = global_rank == 1
+  is_empty_source = global_rank == 2
 
   IF (is_target) THEN
     CALL yac_finit ()
@@ -97,34 +101,53 @@ PROGRAM main
 
   ! define local component
   IF (is_target) THEN
-    CALL yac_fdef_comp( &
-      MERGE(tgt_comp_name, src_comp_name, is_target), comp_id)
+    CALL yac_fdef_comp( tgt_comp_name, comp_id)
   ELSE
-    CALL yac_fdef_comp( &
-      instance_id, MERGE(tgt_comp_name, src_comp_name, is_target), comp_id)
+    CALL yac_fdef_comp( instance_id, src_comp_name, comp_id)
   END IF
 
   ! define grid (both components use an identical grids)
-  CALL yac_fdef_grid(                               &
-    MERGE(tgt_grid_name, src_grid_name, is_target), &
-    (/3,3/), (/0,0/), (/0.0,1.0,2.0/), (/0.0,1.0,2.0/), grid_id)
+  IF (is_empty_source) THEN
+     ! The empty source process defines an empty grid
+     CALL yac_fdef_grid(src_grid_name, &
+          0, 0, 0, [DOUBLE PRECISION :: ], [DOUBLE PRECISION :: ], &
+          RESHAPE([INTEGER :: ], [ 0,0 ]), grid_id)
+     ! define points at the vertices of the grid
+     CALL yac_fdef_points(                    &
+          grid_id, 0, YAC_LOCATION_CORNER, &
+          [REAL :: ], [REAL :: ], point_id)
 
-  ! define points at the vertices of the grid
-  CALL yac_fdef_points(                    &
-    grid_id, (/3,3/), YAC_LOCATION_CORNER, &
-    (/0.0,1.0,2.0/), (/0.0,1.0,2.0/), point_id)
+     ! define masks for vertices
+     CALL yac_fdef_mask(                    &
+          grid_id, 0, YAC_LOCATION_CORNER, &
+          [INTEGER :: ], default_mask_id)
+     CALL yac_fdef_mask_named(              &
+          grid_id, 0, YAC_LOCATION_CORNER, &
+          [INTEGER :: ], even_mask_name, dummy_mask_id)
+     CALL yac_fdef_mask_named(              &
+          grid_id, 0, YAC_LOCATION_CORNER, &
+          [LOGICAL :: ], odd_mask_name, dummy_mask_id)
+  ELSE
+     CALL yac_fdef_grid(                               &
+          MERGE(tgt_grid_name, src_grid_name, is_target), &
+          (/3,3/), (/0,0/), (/0.0,1.0,2.0/), (/0.0,1.0,2.0/), grid_id)
+     ! define points at the vertices of the grid
+     CALL yac_fdef_points(                    &
+          grid_id, (/3,3/), YAC_LOCATION_CORNER, &
+          (/0.0,1.0,2.0/), (/0.0,1.0,2.0/), point_id)
 
-  ! define masks for vertices
-  CALL yac_fdef_mask(                    &
-    grid_id, 3 * 3, YAC_LOCATION_CORNER, &
-    (/1,0,0, 0,0,0, 0,0,0/), default_mask_id)
-  CALL yac_fdef_mask_named(              &
-    grid_id, 3 * 3, YAC_LOCATION_CORNER, &
-    (/0,1,0, 1,0,1, 0,1,0/), even_mask_name, dummy_mask_id)
-  CALL yac_fdef_mask_named(              &
-    grid_id, 3 * 3, YAC_LOCATION_CORNER, &
-    (/.TRUE.,.FALSE.,.TRUE., .FALSE.,.TRUE.,.FALSE., .TRUE.,.FALSE.,.TRUE./), &
-    odd_mask_name, dummy_mask_id)
+     ! define masks for vertices
+     CALL yac_fdef_mask(                    &
+          grid_id, 3 * 3, YAC_LOCATION_CORNER, &
+          (/1,0,0, 0,0,0, 0,0,0/), default_mask_id)
+     CALL yac_fdef_mask_named(              &
+          grid_id, 3 * 3, YAC_LOCATION_CORNER, &
+          (/0,1,0, 1,0,1, 0,1,0/), even_mask_name, dummy_mask_id)
+     CALL yac_fdef_mask_named(              &
+          grid_id, 3 * 3, YAC_LOCATION_CORNER, &
+          (/.TRUE.,.FALSE.,.TRUE., .FALSE.,.TRUE.,.FALSE., .TRUE.,.FALSE.,.TRUE./), &
+          odd_mask_name, dummy_mask_id)
+  ENDIF
 
   ! define field
   DO config_from_file = 1, 2
@@ -266,6 +289,13 @@ PROGRAM main
     recv_field_ptr(j)%p => recv_field(:,j)
   END DO
 
+  ! initalize buffer_ptr with empty pointers (only used for empty_source)
+  DO i=1,NUM_POINTSETS
+     DO j=1,COLLECTION_SIZE
+        buffer_ptr(i,j)%p => buffer
+     END DO
+  END DO
+
   ! do time steps
   DO t = 1, 4
 
@@ -275,12 +305,19 @@ PROGRAM main
         DO with_field_mask = 1, 2
           DO source_mask_type = 1, 3
             DO target_mask_type = 1, 3
-
-              CALL yac_fput(                                  &
-                field_ids(target_mask_type, source_mask_type, &
-                          with_field_mask, config_from_file), &
-                NUM_POINTS, NUM_POINTSETS, COLLECTION_SIZE,   &
-                send_field, info, ierror)
+               IF(is_empty_source)THEN
+                  CALL yac_fput(                                     &
+                       field_ids(target_mask_type, source_mask_type, &
+                       with_field_mask, config_from_file),           &
+                       NUM_POINTSETS, COLLECTION_SIZE,               &
+                       buffer_ptr, info, ierror)
+               ELSE
+                  CALL yac_fput(                                     &
+                       field_ids(target_mask_type, source_mask_type, &
+                       with_field_mask, config_from_file),           &
+                       NUM_POINTS, NUM_POINTSETS, COLLECTION_SIZE,   &
+                       send_field, info, ierror)
+               ENDIF
               CALL test(ierror == 0)
               CALL test(info == YAC_ACTION_COUPLING)
 
