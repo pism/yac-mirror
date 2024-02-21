@@ -453,10 +453,6 @@ extern int YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
      void yac_cget_comp_comm ( int comp_id,
                                MPI_Comm *comp_comm );
 
-void yac_cget_comp_size_c2py(int comp_id, int* size);
-
-void yac_cget_comp_rank_c2py(int comp_id, int* rank);
-
 /* -------------------------------------------------------------------------------- */
 
 /** Generates an MPI communicator that contains all processes of the provided

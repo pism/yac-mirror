@@ -324,8 +324,10 @@ cdef extern from "yac_interface.h":
   void yac_cread_config_yaml_instance( int yac_instance_id,
                                        const char * yaml_file)
   void yac_cget_action( int field_id, int* action)
-  void yac_cget_comp_size_c2py(int comp_id, int* size)
-  void yac_cget_comp_rank_c2py(int comp_id, int* rank)
+
+# helper functions for py interface (not in yac_interface.h)
+cdef extern void yac_cget_comp_size_c2py(int comp_id, int* size)
+cdef extern void yac_cget_comp_rank_c2py(int comp_id, int* rank)
 
 _logger = logging.getLogger("yac")
 _logger.addHandler(logging.NullHandler())
