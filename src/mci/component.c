@@ -124,6 +124,21 @@ static inline int compare_int(const void * a, const void * b) {
   return (*a_ > *b_) - (*b_ > *a_);
 }
 
+static size_t get_comp_idx(
+  char const * caller, struct yac_component_config * comp_config,
+  char const * comp_name) {
+
+  struct component_data * comps = comp_config->comps;
+  size_t num_comps = comp_config->num_comps;
+  size_t comp_idx = SIZE_MAX;
+  for (size_t i = 0; (i < num_comps) && (comp_idx == SIZE_MAX); ++i)
+    if (!strcmp(comps[i].name, comp_name)) comp_idx = i;
+  YAC_ASSERT_F(
+    comp_idx != SIZE_MAX,
+    "ERROR(%s): invalid component name: \"%s\"", caller, comp_name)
+  return comp_idx;
+}
+
 MPI_Comm yac_component_config_get_comps_comm(
   struct yac_component_config * comp_config,
   const char ** names, size_t num_names) {
@@ -138,17 +153,10 @@ MPI_Comm yac_component_config_get_comps_comm(
 
   // get the index of each component
   int * comp_idxs = xmalloc(num_names * sizeof(*comp_idxs));
-  for (size_t i = 0, comp_idx; i < num_names; ++i) {
-    comp_idx = SIZE_MAX;
-    for (size_t j = 0;
-         (j < comp_config->num_comps) && (comp_idx == SIZE_MAX); ++j)
-      if (!strcmp(comp_config->comps[j].name, names[i])) comp_idx = j;
-    YAC_ASSERT_F(
-      comp_idx != SIZE_MAX,
-      "ERROR(yac_component_config_get_comps_comm): "
-      "invalid component name: \"%s\"", names[i]);
-    comp_idxs[i] = (int)comp_idx;
-  }
+  for (size_t i = 0; i < num_names; ++i)
+    comp_idxs[i] =
+      (int)get_comp_idx(
+        "yac_component_config_get_comps_comm", comp_config, names[i]);
 
   // sort and remove duplicated component indices
   qsort(comp_idxs, num_names, sizeof(*comp_idxs), compare_int);
@@ -245,50 +253,39 @@ int yac_component_config_contains_component(
   return 0;
 }
 
+static MPI_Group get_local_comp_group(
+  char const * caller, struct yac_component_config * comp_config,
+  char const * comp_name) {
+
+  size_t comp_idx =
+    get_comp_idx(caller, comp_config, comp_name);
+
+  YAC_ASSERT_F(
+    comp_config->comps[comp_idx].is_local,
+    "ERROR(%s): component \"%s\" is defined but not on local process",
+    caller, comp_name);
+
+  return comp_config->comps[comp_idx].group;
+}
+
 int yac_component_config_comp_size(
   struct yac_component_config * comp_config, char const * comp_name){
 
-  struct component_data * global_comps = comp_config->comps;
-  size_t num_global_comps = comp_config->num_comps;
-
-  for (size_t i = 0; i < num_global_comps; ++i){
-    if (!strcmp(comp_name, global_comps[i].name)){
-      YAC_ASSERT_F(global_comps[i].is_local,
-                   "ERROR(yac_component_config_comp_size): "
-                   "component %s is defined but not on local process",
-                   comp_name);
-      int size = 0;
-      MPI_Group_size(global_comps[i].group, &size);
-      return size;
-    }
-  }
-  YAC_ASSERT_F(false,
-               "ERROR(yac_component_config_comp_size): "
-               "component %s is not defined", comp_name);
-  return -1;
+  int size;
+  MPI_Group_size(
+    get_local_comp_group(
+      "yac_component_config_comp_size", comp_config, comp_name), &size);
+  return size;
 }
 
 int yac_component_config_comp_rank(
   struct yac_component_config * comp_config, char const * comp_name){
 
-  struct component_data * global_comps = comp_config->comps;
-  size_t num_global_comps = comp_config->num_comps;
-
-  for (size_t i = 0; i < num_global_comps; ++i){
-    if (!strcmp(comp_name, global_comps[i].name)){
-      YAC_ASSERT_F(global_comps[i].is_local,
-                   "ERROR(yac_component_config_comp_rank): "
-                   "component %s is defined but not on local process",
-                   comp_name);
-      int rank = 0;
-      MPI_Group_rank(global_comps[i].group, &rank);
-      return rank;
-    }
-  }
-  YAC_ASSERT_F(false,
-               "ERROR(yac_component_config_comp_rank): "
-               "component %s is not defined", comp_name);
-  return -1;
+  int rank;
+  MPI_Group_rank(
+    get_local_comp_group(
+      "yac_component_config_comp_rank", comp_config, comp_name), &rank);
+  return rank;
 }
 
 void yac_component_config_delete(struct yac_component_config * comp_config) {
