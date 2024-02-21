@@ -2164,15 +2164,15 @@ static struct interpolation * yac_cput_pre_processing(
             for (size_t j = 0; j < num_points; ++j) {
               if (put_mask[i][j]) {
                 double frac_mask = send_frac_mask[h][i][j];
-                if (frac_mask != 0.0)
-                  send_field_acc[h][i][j] = send_field[h][i][j] * frac_mask;
+                send_field_acc[h][i][j] =
+                  (frac_mask != 0.0)?(send_field[h][i][j] * frac_mask):0.0;
               }
             }
           } else {
             for (size_t j = 0; j < num_points; ++j) {
               double frac_mask = send_frac_mask[h][i][j];
-              if (frac_mask != 0.0)
-                send_field_acc[h][i][j] = send_field[h][i][j] * frac_mask;
+              send_field_acc[h][i][j] =
+                (frac_mask != 0.0)?(send_field[h][i][j] * frac_mask):0.0;
             }
           }
         }
