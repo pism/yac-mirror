@@ -38,6 +38,9 @@ assert yac_instance.end_datetime == "2020-01-02T00:00:00"
 
 assert yac_instance.get_comps_comm(["comp2", "comp3"]).size == size
 assert comp1.comp_comm.size == size
+assert comp1.size == comp1.comp_comm.size
+assert comp1.rank == comp1.comp_comm.rank
+
 
 yac_instance.def_component_metadata("comp1", "COMP_METADATA".encode())
 
