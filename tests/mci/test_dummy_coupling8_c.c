@@ -25,6 +25,20 @@ enum {
 
 #define FRAC_MASK_VALUE (1337.0)
 
+static void test_aggregation();
+static void test_changing_frac_mask();
+
+int main (void) {
+
+
+  test_aggregation();
+  test_changing_frac_mask();
+
+  yac_cfinalize ();
+
+  return TEST_EXIT_CODE;
+}
+
 static void init_ref_recv_field(
   double ref_recv_field[][COLLECTION_SIZE][NUM_POINTS]) {
 
@@ -49,7 +63,7 @@ static void init_temp_frac_mask(
         temp_frac_mask[i][j][0][k] = 0.0;
 }
 
-int main (void) {
+static void test_aggregation() {
 
   yac_cinit();
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
@@ -70,7 +84,7 @@ int main (void) {
   int comp_id;
   yac_cdef_comp((is_target)?"target_comp":"source_comp", &comp_id);
 
-  // define grid (both components use an identical grid
+  // define grid (both components use an identical grid)
   int grid_id;
   yac_cdef_grid_reg2d(
     (is_target)?"target_grid":"source_grid", (int[2]){3,3}, (int[2]){0,0},
@@ -264,7 +278,121 @@ int main (void) {
     }
   }
 
-  yac_cfinalize ();
+  yac_ccleanup();
+}
 
-  return TEST_EXIT_CODE;
+static void test_changing_frac_mask() {
+
+  yac_cinit();
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+  yac_cdef_datetime("1850-01-01T00:00:00", "1850-01-03T00:00:00");
+
+  int size, rank;
+  MPI_Comm_rank ( MPI_COMM_WORLD, &rank );
+  MPI_Comm_size ( MPI_COMM_WORLD, &size );
+
+  if (size != 2) {
+    fputs("wrong number of processes (has to be 2)\n", stderr);
+    exit(EXIT_FAILURE);
+  }
+
+  int is_target = rank == 1;
+
+  // define local component
+  int comp_id;
+  yac_cdef_comp((is_target)?"target_comp":"source_comp", &comp_id);
+
+  // define grid (source has a 2x2 grid, while the target has a 1x1 grid)
+  int grid_id;
+  if (is_target)
+    yac_cdef_grid_reg2d(
+      "target_grid_2", (int[2]){2,2}, (int[2]){0,0},
+      (double[]){0,2}, (double[]){0,2}, &grid_id);
+  else
+    yac_cdef_grid_reg2d(
+      "source_grid_2", (int[2]){3,3}, (int[2]){0,0},
+      (double[]){0,1,2}, (double[]){0,1,2}, &grid_id);
+
+  // define points at the vertices of the grid
+  int point_id;
+  if (is_target)
+    yac_cdef_points_reg2d(
+      grid_id, (int[2]){1,1}, YAC_LOCATION_CELL,
+      (double[]){1}, (double[]){1}, &point_id);
+  else
+    yac_cdef_points_reg2d(
+      grid_id, (int[2]){2,2}, YAC_LOCATION_CELL,
+      (double[]){0.5,1.5}, (double[]){0.5,1.5}, &point_id);
+
+  // define field
+  int field_id;
+  yac_cdef_field(
+    "field", comp_id, &point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND, &field_id);
+    yac_cenable_field_frac_mask(
+      (is_target)?"target_comp":"source_comp",
+      (is_target)?"target_grid_2":"source_grid_2",
+      "field", FRAC_MASK_VALUE);
+
+  // define interpolation stacks
+  int interp_stack_nnn;
+  yac_cget_interp_stack_config(&interp_stack_nnn);
+  yac_cadd_interp_stack_config_nnn(
+    interp_stack_nnn, YAC_NNN_AVG, 4, 0.0);
+
+  // define couplings
+  yac_cdef_couple(
+    "source_comp", "source_grid_2", "field",
+    "target_comp", "target_grid_2", "field",
+    "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE,
+    interp_stack_nnn, 0, 0);
+  yac_cfree_interp_stack_config(interp_stack_nnn);
+
+  yac_cenddef();
+
+  enum {NUM_TIMESTEP = 5, SRC_FIELD_SIZE = 4};
+
+  double send_field[NUM_TIMESTEP][SRC_FIELD_SIZE] =
+    {{ 1, 2, 3, 4}, {10,11,12,13}, {20,21,22,23},
+     {30,31,32,33}, {40,41,42,43}};
+  double frac_mask[NUM_TIMESTEP][SRC_FIELD_SIZE] =
+    {{1.0,1.0,0.0,0.0}, {1.0,0.0,1.0,0.0}, {1.0,1.0,0.0,0.0},
+     {1.0,1.0,1.0,1.0}, {0.0,0.0,0.0,0.0}};
+
+  for (int t = 0; t < NUM_TIMESTEP; ++t) {
+
+    if (!is_target) {
+
+      int info, ierror;
+      yac_cput_frac_(
+        field_id, 1, &send_field[t][0], &frac_mask[t][0], &info, &ierror);
+      if (info != YAC_ACTION_COUPLING) PUT_ERR("error in yac_cput_: wrong info");
+      if (ierror) PUT_ERR("error in yac_cput_: wrong ierror");
+    }
+
+    if (is_target) {
+
+        double const weight = 0.25;
+        double ref_recv_field = 0.0;
+        double frac_weight_sum = 0.0;
+        for (int i = 0; i < SRC_FIELD_SIZE; ++i) {
+          ref_recv_field += send_field[t][i] * frac_mask[t][i] * weight;
+          frac_weight_sum += weight * frac_mask[t][i];
+        }
+        ref_recv_field =
+          (frac_weight_sum < 1.e-9)?
+            FRAC_MASK_VALUE:(ref_recv_field/frac_weight_sum);
+
+          double recv_field;
+          int info, ierror;
+          yac_cget_(field_id, 1, &recv_field, &info, &ierror);
+
+          if (info != YAC_ACTION_COUPLING)
+            PUT_ERR("error in yac_cget_: wrong info");
+          if (ierror) PUT_ERR("error in yac_cget_: wrong ierror");
+          if (fabs(recv_field - ref_recv_field) > 1.e-9)
+            PUT_ERR("error in yac_cget_: wrong recv_field");
+    }
+  }
+
+  yac_ccleanup();
 }
