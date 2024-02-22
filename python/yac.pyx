@@ -496,13 +496,17 @@ class YAC:
         return yac
 
     def __del__(self):
+        if self.instance_id != -1:
+            self.cleanup()
+
+    def cleanup(self):
         """
-        @see yac_cfinalize_instance
+        @see yac_ccleanup_instance
         """
         if self.initialized:
             _logger.debug(f"cleanup instance_id={self.instance_id}")
             yac_ccleanup_instance(self.instance_id)
-
+            self.instance_id = -1
 
     def def_comp(self, comp_name : str):
         """
