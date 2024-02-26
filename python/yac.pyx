@@ -1183,7 +1183,7 @@ class Field:
                 yac_cget_(field_id, collection_size, &buf_view[0,0], &info, &ierror)
         if ierror != 0:
             raise RuntimeError("yac_cget returned error number " + str(ierror))
-        _logger.debug("info={info}")
+        _logger.debug(f"info={info}")
         return buf, Action(info)
 
     async def get_coro(self, buf=None):
