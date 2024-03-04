@@ -124,6 +124,18 @@ class GridBase:
                 elat = dataset.createVariable("elat", "f8", dimensions=(edim,))
                 elat[:] = self.elon
 
+    def def_yac(self, gridname, locations):
+        import yac
+        # currently only grids with same number of vertices per cell are supported
+        yac_grid = yac.UnstructuredGrid(gridname,
+                                        [self.vertex_of_cell.shape[0]]*self.vertex_of_cell.shape[1],
+                                        np.deg2rad(self.vlon), np.deg2rad(self.vlat),
+                                        self.vertex_of_cell.T.flatten(),
+                                        self.transform == ccrs.PlateCarree())
+        coords = {yac.Location.CELL: (np.deg2rad(self.clon), np.deg2rad(self.clat)),
+                  yac.Location.CORNER: (np.deg2rad(self.vlon), np.deg2rad(self.vlat))}
+        return [yac_grid.def_points(loc, *coords[loc]) for loc in locations]
+
 
 class ICONGrid(GridBase):
     """
@@ -189,6 +201,15 @@ class GaussianGrid(GridBase):
         self.elon = 0.5*np.sum(self.vlon[self.edge_vertices], axis=0)
         self.elat = 0.5*np.sum(self.vlat[self.edge_vertices], axis=0)
         self.transform = ccrs.PlateCarree()
+
+    def def_yac(self, gridname, locations):
+        import yac
+        lon_rad = np.deg2rad(self.lon)
+        lat_rad = np.deg2rad(self.lat)
+        yac_grid = yac.Reg2dGrid(gridname, lon_rad, lat_rad)
+        coords = {yac.Location.CELL: (0.5*(lon_rad[1:]+lon_rad[:-1]), 0.5*(lat_rad[1:]+lat_rad[:-1])),
+                  yac.Location.CORNER: (lon_rad, lat_rad)}
+        return [yac_grid.def_points(loc, *coords[loc]) for loc in locations]
 
 
 class HealPixGrid(GridBase):
