@@ -9,7 +9,7 @@
 
 cmd="@MPI_LAUNCH@ \
   -n 2 ./toy_multi_reg2d.x : \
-  -n 3 ./toy_multi_unstruct.x : \
+  -n 3 ./toy_multi_unstruct.x -g '@abs_top_builddir@/grids/icon_grid_0043_R02B04_G.nc' : \
   -n 3 ./toy_multi_unstruct_2.x -g '@top_srcdir@/grids/GR30_lsm.nc' : \
   -n 6 ./toy_multi_cube.x"
 
