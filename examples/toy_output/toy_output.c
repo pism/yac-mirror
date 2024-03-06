@@ -129,7 +129,6 @@ int main(int argc, char** argv){
   double* data = malloc(nbr_cells[0]*nbr_cells[1]*sizeof(data)*collection_size);
   int info, ierror;
   int time_counter = 0;
-  const char* end = yac_cget_end_datetime ( );
   while(1){
     const char* t = yac_cget_field_datetime(field_id);
     printf("receiving %s at %s\n", field_name, t);
