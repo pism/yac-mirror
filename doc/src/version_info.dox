@@ -137,8 +137,8 @@
   - `yac_cget_localcomm` -> \ref yac_cget_comp_comm
   - `yac_cget_pair_rootcomm` -> \ref yac_cget_comps_comm
   - `yac_csearch` -> \ref yac_cenddef
-  - `yac_r4_ptr` -> \ref mo_yac_finterface::yac_real_ptr "yac_real_ptr"
-  - `yac_r8_ptr` -> \ref mo_yac_finterface::yac_dble_ptr "yac_dble_ptr"
+  - `yac_r4_ptr` -> \ref yac::yac_real_ptr "yac_real_ptr"
+  - `yac_r8_ptr` -> \ref yac::yac_dble_ptr "yac_dble_ptr"
 - new interfaces for
   - \ref routine_ref_config_file "reading configuration files"
     - contents of configuration file is added directly to local configuration
@@ -181,10 +181,10 @@
   to any other component
 - adds new inquiry interface which informs about the action a
   put/get will perform (\ref yac_cget_action and
-  \ref mo_yac_finterface::yac_fget_action "yac_fget_action")
+  \ref yac::yac_fget_action "yac_fget_action")
 - adds interface that allows skipping a put/get call if the action
   would have been \ref YAC_ACTION_NONE
-  (\ref yac_cupdate and \ref mo_yac_finterface::yac_fupdate "yac_fupdate")
+  (\ref yac_cupdate and \ref yac::yac_fupdate "yac_fupdate")
 - reworks overlap computation between cells
   * center point for concave cells is not needed anymore
   * better support for concave cells
@@ -299,7 +299,7 @@
 - rework of internal handling of coupling configurations
 - new dummy initialisation routines for YAC
   (\ref yac_cinit_dummy, \ref yac_cinit_comm_dummy,
-   \ref mo_yac_finterface::yac_finit_dummy "yac_finit_dummy")
+   \ref yac::yac_finit_dummy "yac_finit_dummy")
 - additional documentation on \ref yinstance
 - automatic unit tests by gitlab CI
 - automatic test coverage report by gitlab CI
@@ -329,10 +329,10 @@
 - support for restarting of YAC (\ref phase_restart)
 - new interface that cleans up YAC without finalising MPI, which is
   required for restarting (\ref yac_ccleanup and
-  \ref mo_yac_finterface::yac_fcleanup "yac_fcleanup")
+  \ref yac::yac_fcleanup "yac_fcleanup")
 - new interface that allow YAC to be initialised with MPI communicator other
   than MPI_COMM_WORLD (\ref yac_cinit_comm and
-  \ref mo_yac_finterface::yac_finit_comm "yac_finit_comm")
+  \ref yac::yac_finit_comm "yac_finit_comm")
 - libxml2 is now a mandatory requirement for YAC
 - reduces number of arguments to yac_csearch and yac_fsearch
 - support for multiple YAC instances in parallel
@@ -350,8 +350,8 @@
    yac_cget_model_timestep_name_instance, and Fortran counterparts)
 - removes grid_id from def_field interfaces
   (\ref yac_cdef_field, \ref yac_cdef_field_mask,
-   \ref mo_yac_finterface::yac_fdef_field "yac_fdef_field", and
-   \ref mo_yac_finterface::yac_fdef_field_mask "yac_fdef_field_mask")
+   \ref yac::yac_fdef_field "yac_fdef_field", and
+   \ref yac::yac_fdef_field_mask "yac_fdef_field_mask")
 - various bug fixes
 
 
@@ -359,7 +359,7 @@
 
 - put/get now work on processes that are both source an target
 - adds new interface \ref yac_cexchange
-  (\ref mo_yac_finterface::yac_fexchange "yac_fexchange")
+  (\ref yac::yac_fexchange "yac_fexchange")
 
 \section version_212 Version 2.1.2 (Apr 2021)
 
@@ -456,7 +456,7 @@
   - optional mapping of interpolated data on the target instead of source processes
   - couple_config (yac_setup_couple_config) now supports coupling of domains located on the same process
   - extension of the user interface by \ref yac_cdef_comps and
-    \ref mo_yac_finterface::yac_fdef_comps "yac_fdef_comps"
+    \ref yac::yac_fdef_comps "yac_fdef_comps"
   - example based on OASIS_MCT paper (Craig et al, 2017), their Fig. 1 (see <https://www.geosci-model-dev-discuss.net/gmd-2017-64/>)
   - interface yac_fdef_field_nomask
   - support of ISO format for time steps and coupling period
