@@ -91,7 +91,6 @@ check_license:
 
 .init_build_macos:
   extends: .init_build
-  cache: []
   tags:
     - mpim, macos
 
@@ -165,7 +164,7 @@ check_license:
     CACHE_KEY: runner-$CI_RUNNER_ID-$COMPILER_ID-externals-$YAXT_TAG-$MTIME_TAG
     EXTERNALS_BUILD_DIR: $CI_PROJECT_DIR/externals_build
   script:
-    - test ! -f $EXTERNALS_DIR/$CACHE_KEY || exit 0
+    - test none = $CACHE_KEY || test ! -f $EXTERNALS_DIR/$CACHE_KEY || exit 0
     - rm -rf $EXTERNALS_BUILD_DIR
     - |
       EXTERNAL_NAME=yaxt
@@ -177,7 +176,7 @@ check_license:
       EXTERNAL_TAG=$MTIME_TAG
       EXTERNAL_URL=https://gitlab.dkrz.de/icon-libraries/libmtime/-/archive/$EXTERNAL_TAG/libmtime-$EXTERNAL_TAG.tar.gz
     - *build_external
-    - touch $EXTERNALS_DIR/$CACHE_KEY
+    - test none = $CACHE_KEY || touch $EXTERNALS_DIR/$CACHE_KEY
   artifacts:
     when: always
     paths:
@@ -202,11 +201,11 @@ check_license:
     GIT_STRATEGY: none
     CACHE_KEY: runner-$CI_RUNNER_ID-$COMPILER_ID-python
   script:
-    - test ! -f $PYVENV/$CACHE_KEY || exit 0
+    - test none = $CACHE_KEY || test ! -f $PYVENV/$CACHE_KEY || exit 0
     - $PYSYSTEM -m venv $PYVENV
     - $PYVENV/bin/python -m pip install --upgrade pip setuptools
     - $PYVENV/bin/python -m pip install cython matplotlib mpi4py netcdf4 numpy wheel
-    - touch $PYVENV/$CACHE_KEY
+    - test none = $CACHE_KEY || touch $PYVENV/$CACHE_KEY
   artifacts:
     paths:
       - $PYVENV
@@ -244,6 +243,9 @@ build_externals_macos_gcc:
   extends:
     - .init_build_macos_gcc
     - .build_externals
+  variables:
+    CACHE_KEY: none
+  cache: []
 
 setup_python_levante_gcc:
   extends:
