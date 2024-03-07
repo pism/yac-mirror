@@ -331,6 +331,7 @@ test_levante_gcc:
     - >
       ./configure
       --disable-mpi-checks
+      --disable-openmp
       --disable-silent-rules
       --enable-python-bindings
       --with-external-mtime=yes
@@ -340,7 +341,6 @@ test_levante_gcc:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-      --disable-openmp
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
 # run tests
@@ -574,19 +574,14 @@ test_levante_gcc_openmp:
   variables:
     CFLAGS: -O0 -g -Wall -fsignaling-nans
     FCFLAGS: -O0 -g -Wall -ffpe-trap=invalid -fcheck=bounds
+    OMP_NUM_THREADS: 4
   script:
-    - MPI_WRAPPER=$CC
-    - *extract_mpi_flags
-    - export CC=$MPI_COMPILER; export MPI_CFLAGS=$MPI_FLAGS; export MPI_CLIBS=$MPI_LIBS
-    - MPI_WRAPPER=$FC
-    - *extract_mpi_flags
-    - export FC=$MPI_COMPILER; export MPI_FCFLAGS=$MPI_FLAGS; export MPI_FCLIBS=$MPI_LIBS
     - test -f ./configure || ./autogen.sh
-    - export OMP_NUM_THREADS=4
     - >
       ./configure
       --disable-mpi-checks
       --disable-silent-rules
+      --enable-openmp
       --enable-python-bindings
       --with-external-mtime=yes
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
@@ -595,7 +590,6 @@ test_levante_gcc_openmp:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-      --enable-openmp
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
 # run tests
