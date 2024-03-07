@@ -293,7 +293,7 @@ gen_cov_data:
       - "*/**/*.gcda"
     exclude:
       - python/yac.*
-    expire_in: 30min
+    expire_in: 60min
 
 .extract_mpi_flags: &extract_mpi_flags
   - |
@@ -342,14 +342,13 @@ test_levante_gcc:
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
-    - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
+    - make -j8 check TESTS= XFAIL_TESTS=
 # run tests
     - make check AM_COLOR_TESTS=always
   artifacts:
-    when: always
+    when: on_failure
     paths:
       - config.log
-      - make.err
       - "**/test-suite.log"
     expire_in: 30min
 
@@ -379,16 +378,15 @@ test_levante_intel:
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
-    - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
+    - make -j8 check TESTS= XFAIL_TESTS=
 # run tests
     - make check AM_COLOR_TESTS=always
   artifacts:
-    when: always
+    when: on_failure
     paths:
       - config.log
-      - make.err
       - "**/test-suite.log"
-    expire_in: 120min
+    expire_in: 30min
 
 test_levante_gcc_long_double_64:
   stage: test
@@ -418,14 +416,13 @@ test_levante_gcc_long_double_64:
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
-    - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
+    - make -j8 check TESTS= XFAIL_TESTS=
 # run tests
     - make check AM_COLOR_TESTS=always
   artifacts:
-    when: always
+    when: on_failure
     paths:
       - config.log
-      - make.err
       - "**/test-suite.log"
     expire_in: 30min
 
@@ -452,14 +449,13 @@ test_levante_gcc_core_only:
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
-    - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
+    - make -j8 check TESTS= XFAIL_TESTS=
 # run tests
     - make check AM_COLOR_TESTS=always
   artifacts:
-    when: always
+    when: on_failure
     paths:
       - config.log
-      - make.err
       - "**/test-suite.log"
     expire_in: 30min
 
@@ -521,6 +517,13 @@ test_levante_gcc_O3:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS='`pkg-config --cflags mkl-static-lp64-seq`'
       MKL_CLIBS='`pkg-config --libs mkl-static-lp64-seq`'"
+  artifacts:
+    when: on_failure
+    paths:
+      - config.log
+      - "yac-*/**/config.log"
+      - "**/test-suite.log"
+    expire_in: 30min
 
 test_levante_gcc_disable_netcdf:
   stage: test
@@ -550,14 +553,13 @@ test_levante_gcc_disable_netcdf:
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
-    - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
+    - make -j8 check TESTS= XFAIL_TESTS=
 # run tests
     - make check AM_COLOR_TESTS=always
   artifacts:
-    when: always
+    when: on_failure
     paths:
       - config.log
-      - make.err
       - "**/test-suite.log"
     expire_in: 30min
 
@@ -591,14 +593,13 @@ test_levante_gcc_openmp:
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
-    - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
+    - make -j8 check TESTS= XFAIL_TESTS=
 # run tests
     - make check AM_COLOR_TESTS=always
   artifacts:
-    when: always
+    when: on_failure
     paths:
       - config.log
-      - make.err
       - "**/test-suite.log"
     expire_in: 30min
 
@@ -626,14 +627,13 @@ test_macos_gcc:
       --with-netcdf-root=/opt/local
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
 # build YAC and unit tests without running tests
-    - make -j8 check TESTS= XFAIL_TESTS= 2> >(tee make.err)
+    - make -j8 check TESTS= XFAIL_TESTS=
 # run tests
     - make check AM_COLOR_TESTS=always
   artifacts:
-    when: always
+    when: on_failure
     paths:
       - config.log
-      - make.err
       - "**/test-suite.log"
     expire_in: 30min
 
@@ -695,7 +695,7 @@ gen_cov_rep_html:
     paths:
       - coverage
       - coverage_tests
-    expire_in: 120min
+    expire_in: 30min
 
 pages:
   stage: publish
