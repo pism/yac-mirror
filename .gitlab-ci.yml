@@ -84,10 +84,21 @@ check_license:
   rules:
     - if: $CI_PROJECT_ID == "413"
 
+include:
+  - project: "anw_dienste/ci-templates"
+    file: ".slurm-ci.yml"
+
 .init_build_levante:
-  extends: .init_build
-  tags:
-    - levante-fake, hpc, dkrz
+  extends:
+    - .default
+    - .init_build
+  variables:
+    TIME_LIMIT: "10:00"
+    SCHEDULER_PARAMETERS: >-
+      --account=ka1125
+      --time=$TIME_LIMIT
+      --partition=compute
+      --nodes=1
 
 .init_build_macos:
   extends: .init_build
