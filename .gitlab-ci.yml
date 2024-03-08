@@ -41,8 +41,8 @@ check_license:
   rules:
     - if: $CI_PROJECT_ID == "413"
   before_script:
-    - pip install --upgrade pip
-    - pip install reuse
+    - python -m pip install --upgrade pip
+    - python -m pip install reuse
     - reuse --version
   script:
     - reuse lint
@@ -137,7 +137,7 @@ check_license:
 .install_gcovr: &install_gcovr
   - export PATH="$PYVENV/bin:$PATH"
 # These versions of jinja2 and gcovr seem to work
-  - pip install 'jinja2<3.1' gcovr==5.2
+  - python -m pip install 'jinja2<3.1' gcovr==5.2
 
 .init_externals:
   variables:
