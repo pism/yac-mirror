@@ -286,6 +286,7 @@ gen_cov_data:
       ./configure
       --disable-mpi-checks
       --disable-silent-rules
+      --enable-concurrent-mpi-tests
       --enable-python-bindings
       --with-external-mtime=yes
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
@@ -294,7 +295,10 @@ gen_cov_data:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-    - make -j8 check AM_COLOR_TESTS=always
+# build YAC and unit tests without running tests
+    - make -j check TESTS= XFAIL_TESTS=
+# run tests
+    - make -j check AM_COLOR_TESTS=always
   artifacts:
     when: always
     paths:
@@ -344,6 +348,7 @@ test_levante_gcc:
       --disable-mpi-checks
       --disable-openmp
       --disable-silent-rules
+      --enable-concurrent-mpi-tests
       --enable-python-bindings
       --with-external-mtime=yes
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
@@ -353,9 +358,9 @@ test_levante_gcc:
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
-    - make -j8 check TESTS= XFAIL_TESTS=
+    - make -j check TESTS= XFAIL_TESTS=
 # run tests
-    - make check AM_COLOR_TESTS=always
+    - make -j check AM_COLOR_TESTS=always
   artifacts:
     when: on_failure
     paths:
@@ -382,6 +387,7 @@ test_levante_intel:
       ./configure
       --disable-mpi-checks
       --disable-silent-rules
+      --enable-concurrent-mpi-tests
       --enable-python-bindings
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-f7hh57
@@ -389,9 +395,9 @@ test_levante_intel:
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
-    - make -j8 check TESTS= XFAIL_TESTS=
+    - make -j check TESTS= XFAIL_TESTS=
 # run tests
-    - make check AM_COLOR_TESTS=always
+    - make -j check AM_COLOR_TESTS=always
   artifacts:
     when: on_failure
     paths:
@@ -418,6 +424,7 @@ test_levante_gcc_long_double_64:
       ./configure
       --disable-mpi-checks
       --disable-silent-rules
+      --enable-concurrent-mpi-tests
       --enable-python-bindings
       --with-external-mtime=yes
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
@@ -427,9 +434,9 @@ test_levante_gcc_long_double_64:
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
-    - make -j8 check TESTS= XFAIL_TESTS=
+    - make -j check TESTS= XFAIL_TESTS=
 # run tests
-    - make check AM_COLOR_TESTS=always
+    - make -j check AM_COLOR_TESTS=always
   artifacts:
     when: on_failure
     paths:
@@ -454,15 +461,16 @@ test_levante_gcc_core_only:
       ./configure
       --disable-mpi-checks
       --disable-silent-rules
+      --enable-concurrent-mpi-tests
       --enable-lib-core-only
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
-    - make -j8 check TESTS= XFAIL_TESTS=
+    - make -j check TESTS= XFAIL_TESTS=
 # run tests
-    - make check AM_COLOR_TESTS=always
+    - make -j check AM_COLOR_TESTS=always
   artifacts:
     when: on_failure
     paths:
@@ -499,8 +507,9 @@ test_levante_gcc_O3:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
     - ulimit -c 0
     - >
-      make -j8 distcheck AM_COLOR_TESTS=always DISTCHECK_CONFIGURE_FLAGS="
+      make -j distcheck AM_COLOR_TESTS=always DISTCHECK_CONFIGURE_FLAGS="
       --disable-silent-rules
+      --enable-concurrent-mpi-tests
       --enable-examples
       --enable-maintainer-mode
       --enable-mci
@@ -517,9 +526,10 @@ test_levante_gcc_O3:
       MKL_CFLAGS='`pkg-config --cflags mkl-static-lp64-seq`'
       MKL_CLIBS='`pkg-config --libs mkl-static-lp64-seq`'"
     - >
-      make -j8 distcheck AM_COLOR_TESTS=always DISTCHECK_CONFIGURE_FLAGS="
+      make -j distcheck AM_COLOR_TESTS=always DISTCHECK_CONFIGURE_FLAGS="
       --disable-deprecated
       --disable-silent-rules
+      --enable-concurrent-mpi-tests
       --enable-examples
       --enable-maintainer-mode
       --enable-mci
@@ -563,6 +573,7 @@ test_levante_gcc_disable_netcdf:
       --disable-mpi-checks
       --disable-netcdf
       --disable-silent-rules
+      --enable-concurrent-mpi-tests
       --enable-python-bindings
       --with-external-mtime=yes
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
@@ -571,9 +582,9 @@ test_levante_gcc_disable_netcdf:
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
-    - make -j8 check TESTS= XFAIL_TESTS=
+    - make -j check TESTS= XFAIL_TESTS=
 # run tests
-    - make check AM_COLOR_TESTS=always
+    - make -j check AM_COLOR_TESTS=always
   artifacts:
     when: on_failure
     paths:
@@ -601,6 +612,7 @@ test_levante_gcc_openmp:
       ./configure
       --disable-mpi-checks
       --disable-silent-rules
+      --enable-concurrent-mpi-tests
       --enable-openmp
       --enable-python-bindings
       --with-external-mtime=yes
@@ -611,9 +623,9 @@ test_levante_gcc_openmp:
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
 # build YAC and unit tests without running tests
-    - make -j8 check TESTS= XFAIL_TESTS=
+    - make -j check TESTS= XFAIL_TESTS=
 # run tests
-    - make check AM_COLOR_TESTS=always
+    - make -j check AM_COLOR_TESTS=always
   artifacts:
     when: on_failure
     paths:
@@ -647,7 +659,7 @@ test_macos_gcc:
 # build YAC and unit tests without running tests
     - make -j8 check TESTS= XFAIL_TESTS=
 # run tests
-    - make check AM_COLOR_TESTS=always
+    - make -j8 check AM_COLOR_TESTS=always
   artifacts:
     when: on_failure
     paths:
