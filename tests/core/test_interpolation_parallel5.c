@@ -162,7 +162,8 @@ int main(int argc, char *argv[]) {
                           num_src_fields, src_fields, tgt_field);
 
     // generate a weight file in which all weights are one
-    char const * sum_weight_file_name = "temp_weight_file.nc";
+    char const * sum_weight_file_name =
+      "test_interpolation_parallel5__weight_file.nc";
     if (comm_rank == 0) {
       int src_indices[4*5*4] =
         {0,1,6,7,     1,2,7,8,     2,3,8,9,     3,4,9,10,    4,5,10,11,
@@ -223,7 +224,8 @@ int main(int argc, char *argv[]) {
         yac_interp_weights_get_interpolation(
           weights, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
-      char const weight_file_out[] = "weight_file_out.nc";
+      char const weight_file_out[] =
+        "test_interpolation_parallel3_weight_file_out.nc";
       yac_interp_weights_write_to_file(
         weights, weight_file_out, source_grid_name, target_grid_name, 0, 0);
 

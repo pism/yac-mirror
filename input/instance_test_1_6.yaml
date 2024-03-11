@@ -20,5 +20,5 @@ coupling:
     field: field_1
     interpolation:
       - average
-    weight_file_name: "weight_file.nc"
+    weight_file_name: "test_instance_parallel1_weight_file.nc"
     <<: *time_config

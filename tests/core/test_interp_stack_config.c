@@ -153,7 +153,9 @@ int main (void) {
 
   // compare user file
   FOREACH_STRING(
-    filename, ARGS("file_a.nc", "file_b.nc"),
+    filename, ARGS(
+      "test_interp_stack_config_file_a.nc",
+      "test_interp_stack_config_file_b.nc"),
     FOREACH_STRING(
       src_grid_name, ARGS("src_grid1", "src_grid2"),
       FOREACH_STRING(

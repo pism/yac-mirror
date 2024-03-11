@@ -45,8 +45,10 @@ int src_address_file[NUM_CELLS_Y_2][NUM_CELLS_X_2][4];
 int tgt_address_file[NUM_CELLS_Y_2][NUM_CELLS_X_2][4];
 double weights_file[NUM_CELLS_Y_2][NUM_CELLS_X_2][4];
 
-char const weight_file_in[] = "weight_file_in.nc";
-char const weight_file_out[] = "weight_file_out.nc";
+char const weight_file_in[] =
+  "test_interpolation_parallel4_weight_file_in.nc";
+char const weight_file_out[] =
+  "test_interpolation_parallel4_weight_file_out.nc";
 char const src_grid_name[] = "src_grid";
 char const tgt_grid_name[] = "tgt_grid";
 

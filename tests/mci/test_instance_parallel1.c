@@ -420,7 +420,7 @@ int main(int argc, char** argv) {
       interp_fields[0].coordinates_idx = SIZE_MAX;
       interp_fields[0].masks_idx = SIZE_MAX;
 
-      char * weight_file_name = "weight_file.nc";
+      char * weight_file_name = "test_instance_parallel1_weight_file.nc";
 
       // delete weight file if it extists
       if (rank == 0) unlink(weight_file_name);
@@ -496,7 +496,8 @@ int main(int argc, char** argv) {
       char * field_name[3] = {"field_1", "field_2", "field_3"};
 
       char * weight_file_name[3] =
-        {NULL, "weight_file_1.nc", "weight_file_2.nc"};
+        {NULL, "test_instance_parallel1_weight_file_1.nc",
+         "test_instance_parallel1_weight_file_2.nc"};
 
       char * yaml_filename =
         strcat(

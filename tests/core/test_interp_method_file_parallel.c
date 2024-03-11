@@ -24,8 +24,8 @@ double const err_tol = 1e-14;
 
 char const src_grid_name[] = "src_grid";
 char const tgt_grid_name[] = "tgt_grid";
-char const file_name[] = "weights.nc";
-char const file_name_2[] = "weights_2.nc";
+char const file_name[] = "test_interp_method_file_parallel_weights.nc";
+char const file_name_2[] = "test_interp_method_file_parallel_weights_2.nc";
 
 static void target_main(MPI_Comm global_comm, MPI_Comm target_comm);
 static void source_main(MPI_Comm global_comm, MPI_Comm source_comm);
