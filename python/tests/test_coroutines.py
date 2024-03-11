@@ -27,17 +27,33 @@ field2 = yac.Field.create("field2", comp2, points2, 1, "1", yac.TimeUnit.HOUR)
 field3 = yac.Field.create("field3", comp2, points2, 1, "2", yac.TimeUnit.HOUR)
 
 interp = yac.InterpolationStack()
-interp.add_nnn(yac.NNNReductionType.AVG, 1, 1.)
+interp.add_nnn(yac.NNNReductionType.AVG, 1, 1.0)
 
-yac_instance.def_couple("comp1", "grid1", "field1",
-                        "comp2", "grid2", "field2",
-                        "60", yac.TimeUnit.MINUTE,
-                        yac.Reduction.TIME_NONE, interp)
+yac_instance.def_couple(
+    "comp1",
+    "grid1",
+    "field1",
+    "comp2",
+    "grid2",
+    "field2",
+    "60",
+    yac.TimeUnit.MINUTE,
+    yac.Reduction.TIME_NONE,
+    interp,
+)
 
-yac_instance.def_couple("comp1", "grid1", "field1",
-                        "comp2", "grid2", "field3",
-                        "120", yac.TimeUnit.MINUTE,
-                        yac.Reduction.TIME_NONE, interp)
+yac_instance.def_couple(
+    "comp1",
+    "grid1",
+    "field1",
+    "comp2",
+    "grid2",
+    "field3",
+    "120",
+    yac.TimeUnit.MINUTE,
+    yac.Reduction.TIME_NONE,
+    interp,
+)
 
 yac_instance.enddef()
 
@@ -47,7 +63,7 @@ async def recv_loop(field, delay=False):
         buf, info = await field.get_coro()
         print(f"recv (field_id={field.field_id}):", buf, info)
         if delay:
-            await asyncio.sleep(.01)
+            await asyncio.sleep(0.01)
         if info == yac.Action.GET_FOR_RESTART:
             break
 
@@ -64,10 +80,9 @@ async def send_loop(field):
 async def main():
     # create task group
     await asyncio.gather(
-        send_loop(field1),
-        recv_loop(field2),
-        recv_loop(field3, True)
+        send_loop(field1), recv_loop(field2), recv_loop(field3, True)
     )
+
 
 # entry point
 asyncio.run(main())

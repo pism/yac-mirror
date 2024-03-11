@@ -73,7 +73,7 @@ def fix_ldshared(original_ldshared, overriden_cc):
 
         # Normally, the link command starts with the compilation command:
         if fixed_ldshared.startswith(config_cc):
-            fixed_ldshared = overriden_cc + fixed_ldshared[len(config_cc):]
+            fixed_ldshared = overriden_cc + fixed_ldshared[len(config_cc) :]
         else:
             # Otherwise, we try to replace the compiler command if it appears
             # "in the middle" of the link command; to avoid mistaking some
@@ -147,7 +147,7 @@ if not os.environ.get("YAC_OVERRIDE_PY_BUILD", "no").lower() in ["0", "no"]:
             if arg == flag:
                 break
             elif arg.startswith(flag):
-                dir_to_add = arg[len(flag):]
+                dir_to_add = arg[len(flag) :]
                 break
         library_dirs.append(dir_to_add or arg)
 
