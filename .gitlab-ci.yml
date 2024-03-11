@@ -49,38 +49,15 @@ check_license:
   tags:
     - sphinx
 
-.levante_basic_environment: &levante_basic_environment
-  - . /sw/etc/profile.levante
-  - module purge
-
-.macos_basic_environment: &macos_basic_environment
-  - export PATH="$HOME/gitlab-runner/sw/YAC-dev/bin:$PATH"
-
-.levante_gcc_environment: &levante_gcc_environment
-  - *levante_basic_environment
-  - >
-    module load
-    gcc/11.2.0-gcc-11.2.0
-    openmpi/4.1.2-gcc-11.2.0
-    netcdf-c/4.8.1-openmpi-4.1.2-gcc-11.2.0
-    hdf5/1.12.1-openmpi-4.1.2-gcc-11.2.0
-    intel-oneapi-mkl/2022.0.1-gcc-11.2.0
-
-.levante_intel_environment: &levante_intel_environment
-  - *levante_basic_environment
-  - >
-    module load
-    gcc/11.2.0-gcc-11.2.0
-    intel-oneapi-compilers/2022.0.1-gcc-11.2.0
-    openmpi/4.1.2-intel-2021.5.0
-    netcdf-c/4.8.1-intel-2021.5.0
-    hdf5/1.12.1-intel-2021.5.0
-    intel-oneapi-mkl/2022.0.1-gcc-11.2.0
-
 .init_build:
   variables:
+    CC: mpicc
     CFLAGS: -O2 -g
+    CXX: mpicxx
+    CXXFLAGS: -O2 -g
+    FC: mpif90
     FCFLAGS: -O2 -g
+    AM_COLOR_TESTS: always
   rules:
     - if: $CI_PROJECT_ID == "413"
 
@@ -99,56 +76,52 @@ include:
       --time=$TIME_LIMIT
       --partition=compute
       --nodes=1
+    MAKEFLAGS: -j
+# TODO: drop the OMPI variables once we switch to 'srun'
+    OMPI_MCA_btl_sm_use_knem: 0
+    OMPI_MCA_btl_vader_single_copy_mechanism: none
 
 .init_build_macos:
   extends: .init_build
+  variables:
+    MAKEFLAGS: -j8
   tags:
     - mpim, macos
 
-.init_mpi:
-  variables:
-    CC: mpicc
-    CXX: mpicxx
-    FC: mpif90
-
-.init_openmpi:
-  extends: .init_mpi
-  variables:
-    OMPI_MCA_btl_sm_use_knem: 0
-    OMPI_MCA_btl_vader_single_copy_mechanism: none
-    OMPI_MCA_rmaps_base_oversubscribe: 1
+.levante_basic_environment: &levante_basic_environment
+  - module purge
+  - export PATH="/sw/spack-levante/python-3.9.9-fwvsvi/bin:$PATH"
 
 .init_build_levante_gcc:
-  extends:
-    - .init_build_levante
-    - .init_openmpi
+  extends: .init_build_levante
   variables:
     COMPILER_ID: gcc
   before_script:
-    - *levante_gcc_environment
+    - *levante_basic_environment
+    - >
+      module load
+      gcc/11.2.0-gcc-11.2.0
+      openmpi/4.1.2-gcc-11.2.0
+      intel-oneapi-mkl/2022.0.1-gcc-11.2.0
 
 .init_build_levante_intel:
-  extends:
-    - .init_build_levante
-    - .init_openmpi
+  extends: .init_build_levante
   variables:
     COMPILER_ID: intel
   before_script:
-    - *levante_intel_environment
+    - *levante_basic_environment
+    - >
+      module load
+      gcc/11.2.0-gcc-11.2.0
+      openmpi/4.1.2-intel-2021.5.0
+      intel-oneapi-mkl/2022.0.1-gcc-11.2.0
 
 .init_build_macos_gcc:
-  extends:
-    - .init_build_macos
-    - .init_mpi
+  extends: .init_build_macos
   variables:
     COMPILER_ID: gcc
   before_script:
-    - *macos_basic_environment
-
-.install_gcovr: &install_gcovr
-  - export PATH="$PYVENV/bin:$PATH"
-# These versions of jinja2 and gcovr seem to work
-  - python -m pip install 'jinja2<3.1' gcovr==5.2
+    - export PATH="$HOME/gitlab-runner/sw/YAC-dev/bin:$PATH"
 
 .init_externals:
   variables:
@@ -163,7 +136,7 @@ include:
       --disable-maintainer-mode
       --disable-silent-rules
       --prefix=$EXTERNALS_DIR/$EXTERNAL_NAME
-    - make -j8 install
+    - make install
 
 .build_externals:
   stage: prepare
@@ -213,9 +186,16 @@ include:
     CACHE_KEY: runner-$CI_RUNNER_ID-$COMPILER_ID-python
   script:
     - test none = $CACHE_KEY || test ! -f $PYVENV/$CACHE_KEY || exit 0
-    - $PYSYSTEM -m venv $PYVENV
+    - python3 -m venv $PYVENV
     - $PYVENV/bin/python -m pip install --upgrade pip setuptools
-    - $PYVENV/bin/python -m pip install cython matplotlib mpi4py netcdf4 numpy wheel
+    - >
+      $PYVENV/bin/python -m pip install
+      cython
+      matplotlib
+      mpi4py
+      netcdf4
+      numpy
+      wheel
     - test none = $CACHE_KEY || touch $PYVENV/$CACHE_KEY
   artifacts:
     paths:
@@ -225,11 +205,6 @@ include:
     key: $CACHE_KEY
     paths:
       - $PYVENV
-
-.setup_python_levante:
-  extends: .setup_python
-  variables:
-    PYSYSTEM: /sw/spack-levante/python-3.9.9-fwvsvi/bin/python
 
 .check_warnings:
   variables:
@@ -261,12 +236,12 @@ build_externals_macos_gcc:
 setup_python_levante_gcc:
   extends:
     - .init_build_levante_gcc
-    - .setup_python_levante
+    - .setup_python
 
 setup_python_levante_intel:
   extends:
     - .init_build_levante_intel
-    - .setup_python_levante
+    - .setup_python
 
 gen_cov_data:
   stage: prepare
@@ -288,17 +263,14 @@ gen_cov_data:
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --enable-python-bindings
-      --with-external-mtime=yes
+      --with-external-mtime
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=$EXTERNALS_DIR/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-# build YAC and unit tests without running tests
-    - make -j check TESTS= XFAIL_TESTS=
-# run tests
-    - make -j check AM_COLOR_TESTS=always
+    - make check
   artifacts:
     when: always
     paths:
@@ -350,17 +322,14 @@ test_levante_gcc:
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --enable-python-bindings
-      --with-external-mtime=yes
+      --with-external-mtime
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=$EXTERNALS_DIR/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-# build YAC and unit tests without running tests
-    - make -j check TESTS= XFAIL_TESTS=
-# run tests
-    - make -j check AM_COLOR_TESTS=always
+    - make check
   artifacts:
     when: on_failure
     paths:
@@ -394,10 +363,7 @@ test_levante_intel:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-# build YAC and unit tests without running tests
-    - make -j check TESTS= XFAIL_TESTS=
-# run tests
-    - make -j check AM_COLOR_TESTS=always
+    - make check
   artifacts:
     when: on_failure
     paths:
@@ -426,17 +392,14 @@ test_levante_gcc_long_double_64:
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --enable-python-bindings
-      --with-external-mtime=yes
+      --with-external-mtime
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=$EXTERNALS_DIR/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-# build YAC and unit tests without running tests
-    - make -j check TESTS= XFAIL_TESTS=
-# run tests
-    - make -j check AM_COLOR_TESTS=always
+    - make check
   artifacts:
     when: on_failure
     paths:
@@ -467,10 +430,7 @@ test_levante_gcc_core_only:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-# build YAC and unit tests without running tests
-    - make -j check TESTS= XFAIL_TESTS=
-# run tests
-    - make -j check AM_COLOR_TESTS=always
+    - make check
   artifacts:
     when: on_failure
     paths:
@@ -507,7 +467,7 @@ test_levante_gcc_O3:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
     - ulimit -c 0
     - >
-      make -j distcheck AM_COLOR_TESTS=always DISTCHECK_CONFIGURE_FLAGS="
+      make distcheck DISTCHECK_CONFIGURE_FLAGS="
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --enable-examples
@@ -526,7 +486,7 @@ test_levante_gcc_O3:
       MKL_CFLAGS='`pkg-config --cflags mkl-static-lp64-seq`'
       MKL_CLIBS='`pkg-config --libs mkl-static-lp64-seq`'"
     - >
-      make -j distcheck AM_COLOR_TESTS=always DISTCHECK_CONFIGURE_FLAGS="
+      make distcheck DISTCHECK_CONFIGURE_FLAGS="
       --disable-deprecated
       --disable-silent-rules
       --enable-concurrent-mpi-tests
@@ -575,16 +535,13 @@ test_levante_gcc_disable_netcdf:
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --enable-python-bindings
-      --with-external-mtime=yes
+      --with-external-mtime
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=$EXTERNALS_DIR/mtime
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-# build YAC and unit tests without running tests
-    - make -j check TESTS= XFAIL_TESTS=
-# run tests
-    - make -j check AM_COLOR_TESTS=always
+    - make check
   artifacts:
     when: on_failure
     paths:
@@ -615,17 +572,14 @@ test_levante_gcc_openmp:
       --enable-concurrent-mpi-tests
       --enable-openmp
       --enable-python-bindings
-      --with-external-mtime=yes
+      --with-external-mtime
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=$EXTERNALS_DIR/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-# build YAC and unit tests without running tests
-    - make -j check TESTS= XFAIL_TESTS=
-# run tests
-    - make -j check AM_COLOR_TESTS=always
+    - make check
   artifacts:
     when: on_failure
     paths:
@@ -656,10 +610,7 @@ test_macos_gcc:
       --with-mtime-root=$EXTERNALS_DIR/mtime
       --with-netcdf-root=/opt/local
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
-# build YAC and unit tests without running tests
-    - make -j8 check TESTS= XFAIL_TESTS=
-# run tests
-    - make -j8 check AM_COLOR_TESTS=always
+    - make check
   artifacts:
     when: on_failure
     paths:
@@ -700,18 +651,18 @@ gen_cov_rep_html:
   rules:
     - if: $CI_PROJECT_ID == "413"
   script:
-    - *install_gcovr
     - mkdir coverage_tests
     - mkdir coverage
+    - $PYTHON -m pip install 'jinja2<3.1' gcovr==5.2
     - >
-      gcovr
+      $PYTHON -m gcovr
       --html-details
       --exclude-unreachable-branches
       -o coverage_tests/index.html
       --root .
       -f tests
     - >
-      gcovr
+      $PYTHON -m gcovr
       --html-details
       --exclude-unreachable-branches
       --print-summary
@@ -726,6 +677,33 @@ gen_cov_rep_html:
       - coverage
       - coverage_tests
     expire_in: 30min
+
+#generate coverage report for diff view of merge request
+gen_cov_rep_xml:
+  stage: document
+  needs:
+    - setup_python_levante_gcc
+    - gen_cov_data
+  extends:
+    - .init_build_levante_gcc
+    - .init_python
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - $PYTHON -m pip install 'jinja2<3.1' gcovr==5.2
+    - >
+      $PYTHON -m gcovr
+      --xml-pretty
+      --exclude-unreachable-branches
+      -o coverage.xml
+      --root .
+  coverage: /^\s*lines:\s*\d+.\d+\%/
+  artifacts:
+   expire_in: 1 week
+   reports:
+     coverage_report:
+       coverage_format: cobertura
+       path: coverage.xml
 
 pages:
   stage: publish
@@ -747,25 +725,3 @@ pages:
       - public
   tags:
     - doxygen
-
-#generate coverage report for diff view of merge request
-gen_cov_rep_xml:
-  stage: document
-  needs:
-    - setup_python_levante_gcc
-    - gen_cov_data
-  extends:
-    - .init_build_levante_gcc
-    - .init_python
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-  script:
-    - *install_gcovr
-    - gcovr --xml-pretty --exclude-unreachable-branches -o coverage.xml --root .
-  coverage: /^\s*lines:\s*\d+.\d+\%/
-  artifacts:
-   expire_in: 1 week
-   reports:
-     coverage_report:
-       coverage_format: cobertura
-       path: coverage.xml
