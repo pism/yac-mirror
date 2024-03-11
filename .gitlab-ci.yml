@@ -76,7 +76,7 @@ include:
       --time=$TIME_LIMIT
       --partition=compute
       --nodes=1
-    MAKEFLAGS: -j
+    MAKEFLAGS: -kj
 # TODO: drop the OMPI variables once we switch to 'srun'
     OMPI_MCA_btl_sm_use_knem: 0
     OMPI_MCA_btl_vader_single_copy_mechanism: none
@@ -84,7 +84,7 @@ include:
 .init_build_macos:
   extends: .init_build
   variables:
-    MAKEFLAGS: -j8
+    MAKEFLAGS: -kj8
   tags:
     - mpim, macos
 
