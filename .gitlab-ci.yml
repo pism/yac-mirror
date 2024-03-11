@@ -87,7 +87,7 @@ check_license:
 .init_build_levante:
   extends: .init_build
   tags:
-    - levante, xen
+    - levante-fake, hpc, dkrz
 
 .init_build_macos:
   extends: .init_build
