@@ -244,11 +244,9 @@ gen_cov_data:
   stage: prepare
   needs:
     - build_externals_levante_gcc
-    - setup_python_levante_gcc
   extends:
     - .init_build_levante_gcc
     - .init_externals
-    - .init_python
   variables:
     CFLAGS: -O0 -g -Wall -fprofile-arcs -ftest-coverage
     FCFLAGS: -O0 -g -fprofile-arcs -ftest-coverage
@@ -259,7 +257,6 @@ gen_cov_data:
       --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
-      --enable-python-bindings
       --with-external-mtime
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=$EXTERNALS_DIR/mtime
@@ -275,8 +272,6 @@ gen_cov_data:
       - "**/test-suite.log"
       - "*/**/*.gcno"
       - "*/**/*.gcda"
-    exclude:
-      - python/yac.*
     expire_in: 60min
 
 .extract_mpi_flags: &extract_mpi_flags
@@ -680,7 +675,6 @@ gen_cov_rep_html:
       --print-summary
       -o coverage/index.html
       --root .
-      -f python
       -f src
       -f tools
   coverage: /^\s*lines:\s*\d+.\d+\%/
