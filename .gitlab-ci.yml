@@ -90,6 +90,11 @@ include:
 
 .levante_basic_environment: &levante_basic_environment
   - module purge
+# We need the gcc module for the Intel tests to make icc work against the
+# recommended installation/version of gcc. We do not need the gcc module for the
+# GCC tests (OpenMPI compiler wrappers take the correct gcc/gfortran) but load
+# it for the coverage report generation:
+  - module load gcc/11.2.0-gcc-11.2.0
   - export PATH="/sw/spack-levante/python-3.9.9-fwvsvi/bin:$PATH"
 
 .init_build_levante_gcc:
@@ -98,11 +103,7 @@ include:
     COMPILER_ID: gcc
   before_script:
     - *levante_basic_environment
-    - >
-      module load
-      gcc/11.2.0-gcc-11.2.0
-      openmpi/4.1.2-gcc-11.2.0
-      intel-oneapi-mkl/2022.0.1-gcc-11.2.0
+    - module load openmpi/4.1.2-gcc-11.2.0 intel-oneapi-mkl/2022.0.1-gcc-11.2.0
 
 .init_build_levante_intel:
   extends: .init_build_levante
@@ -110,11 +111,7 @@ include:
     COMPILER_ID: intel
   before_script:
     - *levante_basic_environment
-    - >
-      module load
-      gcc/11.2.0-gcc-11.2.0
-      openmpi/4.1.2-intel-2021.5.0
-      intel-oneapi-mkl/2022.0.1-gcc-11.2.0
+    - module load openmpi/4.1.2-intel-2021.5.0 intel-oneapi-mkl/2022.0.1-gcc-11.2.0
 
 .init_build_macos_gcc:
   extends: .init_build_macos
@@ -640,29 +637,44 @@ gen_doxy_html:
   tags:
     - doxygen
 
-gen_cov_rep_html:
+.gen_cov_rep:
   stage: document
   needs:
-    - setup_python_levante_gcc
     - gen_cov_data
   extends:
-    - .init_build_levante_gcc
-    - .init_python
+    - .default
+  variables:
+    SCHEDULER_PARAMETERS: >-
+      --account=ka1125
+      --time="05:00"
+      --partition=compute
+      --nodes=1
+  before_script:
+    - *levante_basic_environment
+    - python3 -m venv gcovr
+    - gcovr/bin/python -m pip install --upgrade pip setuptools
+# These versions of jinja2 and gcovr seem to work
+    - gcovr/bin/python -m pip install 'jinja2<3.1' gcovr==5.2
+    - export PATH="$(pwd)/gcovr/bin:$PATH"
+# TODO: drop the tags once the levante-fake tags are fixed
+  tags:
+    - levante, hpc, dkrz, jacamar
+
+gen_cov_rep_html:
+  extends: .gen_cov_rep
   rules:
     - if: $CI_PROJECT_ID == "413"
   script:
-    - mkdir coverage_tests
-    - mkdir coverage
-    - $PYTHON -m pip install 'jinja2<3.1' gcovr==5.2
+    - mkdir coverage coverage_tests
     - >
-      $PYTHON -m gcovr
+      gcovr
       --html-details
       --exclude-unreachable-branches
       -o coverage_tests/index.html
       --root .
       -f tests
     - >
-      $PYTHON -m gcovr
+      gcovr
       --html-details
       --exclude-unreachable-branches
       --print-summary
@@ -680,19 +692,12 @@ gen_cov_rep_html:
 
 #generate coverage report for diff view of merge request
 gen_cov_rep_xml:
-  stage: document
-  needs:
-    - setup_python_levante_gcc
-    - gen_cov_data
-  extends:
-    - .init_build_levante_gcc
-    - .init_python
+  extends: .gen_cov_rep
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   script:
-    - $PYTHON -m pip install 'jinja2<3.1' gcovr==5.2
     - >
-      $PYTHON -m gcovr
+      gcovr
       --xml-pretty
       --exclude-unreachable-branches
       -o coverage.xml
