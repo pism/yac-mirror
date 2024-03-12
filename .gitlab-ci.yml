@@ -636,14 +636,6 @@ gen_doxy_html:
   stage: document
   needs:
     - gen_cov_data
-  extends:
-    - .default
-  variables:
-    SCHEDULER_PARAMETERS: >-
-      --account=ka1125
-      --time="05:00"
-      --partition=compute
-      --nodes=1
   before_script:
     - *levante_basic_environment
     - python3 -m venv gcovr
@@ -651,9 +643,8 @@ gen_doxy_html:
 # These versions of jinja2 and gcovr seem to work
     - gcovr/bin/python -m pip install 'jinja2<3.1' gcovr==5.2
     - export PATH="$(pwd)/gcovr/bin:$PATH"
-# TODO: drop the tags once the levante-fake tags are fixed
   tags:
-    - levante, hpc, dkrz, jacamar
+    - levante-fake, hpc, dkrz
 
 gen_cov_rep_html:
   extends: .gen_cov_rep
