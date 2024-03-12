@@ -70,7 +70,7 @@ include:
     - .default
     - .init_build
   variables:
-    TIME_LIMIT: "10:00"
+    TIME_LIMIT: "05:00"
     SCHEDULER_PARAMETERS: >-
       --account=ka1125
       --time=$TIME_LIMIT
@@ -442,6 +442,7 @@ test_levante_gcc_O3:
   variables:
     CFLAGS: -O3 -g -Wall -fsignaling-nans
     FCFLAGS: -O3 -g -ffpe-trap=invalid
+    TIME_LIMIT: "10:00"
   script:
     - enable_maintainer_mode='no'
     - test -f ./configure || { ./autogen.sh && enable_maintainer_mode='yes'; }
