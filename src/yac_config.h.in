@@ -9,5 +9,6 @@ SPDX-License-Identifier: BSD-3-Clause
 
 #undef YAC_VERSION
 #undef YAC_NETCDF_ENABLED
+#undef YAC_OPENMP_ENABLED
 
 #endif
