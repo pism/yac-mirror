@@ -258,6 +258,80 @@ static void check_max_search_distance(
   }
 }
 
+static double * compute_weights(
+  struct yac_interp_grid * interp_grid,
+  enum yac_interp_spmap_weight_type weight_type, size_t num_src_points,
+  size_t const * const src_points, size_t const * const num_tgt_per_src,
+  size_t total_num_tgt, size_t const * const spread_tgt_result_points) {
+
+  double * weights = xmalloc(total_num_tgt * sizeof(*weights));
+  YAC_ASSERT(
+    (weight_type == YAC_INTERP_SPMAP_AVG) ||
+    (weight_type == YAC_INTERP_SPMAP_DIST),
+    "ERROR(do_search_spmap): invalid weight_type")
+  switch (weight_type) {
+    case (YAC_INTERP_SPMAP_AVG): {
+      for (size_t i = 0, offset = 0; i < num_src_points; ++i) {
+        double curr_weight_data = 1.0 / (double)(num_tgt_per_src[i]);
+        for (size_t j = 0; j < num_tgt_per_src[i]; ++j, ++offset) {
+          weights[offset] = curr_weight_data;
+        }
+      }
+      break;
+    }
+    default:
+    case (YAC_INTERP_SPMAP_DIST): {
+
+      yac_const_coordinate_pointer src_field_coords =
+        yac_interp_grid_get_src_field_coords(interp_grid, 0);
+      yac_const_coordinate_pointer tgt_field_coords =
+        yac_interp_grid_get_tgt_field_coords(interp_grid);
+
+      for (size_t i = 0, offset = 0; i < num_src_points; ++i) {
+
+        size_t curr_num_tgt = num_tgt_per_src[i];
+        size_t const * const  curr_result_points =
+          spread_tgt_result_points + offset;
+        double const * curr_src_coord = src_field_coords[src_points[i]];
+        double * curr_weights = weights + offset;
+        offset += curr_num_tgt;
+
+        int match_flag = 0;
+
+        for (size_t j = 0; j < curr_num_tgt; ++j) {
+
+          double distance =
+            get_vector_angle(
+              (double*)curr_src_coord,
+              (double*)tgt_field_coords[curr_result_points[j]]);
+
+          if (distance < yac_angle_tol) {
+            for (size_t k = 0; k < curr_num_tgt; ++k) curr_weights[k] = 0.0;
+            curr_weights[j] = 1.0;
+            match_flag = 1;
+            break;
+          }
+          curr_weights[j] = 1.0 / distance;
+        }
+
+        if (!match_flag) {
+
+          // compute scaling factor for the weights
+          double inv_distance_sum = 0.0;
+          for (size_t j = 0; j < curr_num_tgt; ++j)
+            inv_distance_sum += curr_weights[j];
+          double scale = 1.0 / inv_distance_sum;
+
+          for (size_t j = 0; j < curr_num_tgt; ++j) curr_weights[j] *= scale;
+        }
+      }
+      break;
+    }
+  };
+
+  return weights;
+}
+
 static void spread_src_data(
   struct yac_interp_grid * interp_grid, double spread_distance,
   enum yac_interp_spmap_weight_type weight_type,
@@ -305,80 +379,23 @@ static void spread_src_data(
       interp_grid, spread_distance, num_src_points, tgt_result_points,
       num_tgt_per_src, spread_tgt_result_points);
 
-  // adjust src_points
+  // adjust src_points (one source per target)
   size_t * new_src_points = xmalloc(total_num_tgt * sizeof(*new_src_points));
   for (size_t i = 0, offset = 0; i < num_src_points; ++i)
     for (size_t j = 0, curr_src_point = src_points[i];
           j < num_tgt_per_src[i]; ++j, ++offset)
       new_src_points[offset] = curr_src_point;
 
-  // compute weight data
-  double * weights = xmalloc(total_num_tgt * sizeof(*weights));
-  YAC_ASSERT(
-    (weight_type == YAC_INTERP_SPMAP_AVG) ||
-    (weight_type == YAC_INTERP_SPMAP_DIST),
-    "ERROR(do_search_spmap): invalid weight_type")
-  switch (weight_type) {
-    case (YAC_INTERP_SPMAP_AVG): {
-      for (size_t i = 0, offset = 0; i < num_src_points; ++i) {
-        double curr_weight_data = 1.0 / (double)(num_tgt_per_src[i]);
-        for (size_t j = 0; j < num_tgt_per_src[i]; ++j, ++offset) {
-          weights[offset] = curr_weight_data;
-        }
-      }
-      break;
-    }
-    default:
-    case (YAC_INTERP_SPMAP_DIST): {
-
-      yac_const_coordinate_pointer src_field_coords =
-        yac_interp_grid_get_src_field_coords(interp_grid, 0);
-      yac_const_coordinate_pointer tgt_field_coords =
-        yac_interp_grid_get_tgt_field_coords(interp_grid);
-
-      for (size_t i = 0, offset = 0; i < num_src_points; ++i) {
-
-        size_t curr_num_tgt = num_tgt_per_src[i];
-        size_t * curr_result_points = spread_tgt_result_points + offset;
-        double const * curr_src_coord = src_field_coords[src_points[i]];
-        double * curr_weights = weights + offset;
-        offset += curr_num_tgt;
-
-        int match_flag = 0;
-
-        for (size_t j = 0; j < curr_num_tgt; ++j) {
-
-          double distance =
-            get_vector_angle(
-              (double*)curr_src_coord,
-              (double*)tgt_field_coords[curr_result_points[j]]);
-
-          if (distance < yac_angle_tol) {
-            for (size_t k = 0; k < curr_num_tgt; ++k) curr_weights[k] = 0.0;
-            curr_weights[j] = 1.0;
-            match_flag = 1;
-            break;
-          }
-          curr_weights[j] = 1.0 / distance;
-        }
-
-        if (!match_flag) {
-
-          // compute scaling factor for the weights
-          double inv_distance_sum = 0.0;
-          for (size_t j = 0; j < curr_num_tgt; ++j)
-            inv_distance_sum += curr_weights[j];
-          double scale = 1.0 / inv_distance_sum;
-
-          for (size_t j = 0; j < curr_num_tgt; ++j) curr_weights[j] *= scale;
-        }
-      }
-      break;
-    }
-  };
+  // compute weights
+  double * weights =
+    compute_weights(
+      interp_grid, weight_type, num_src_points, src_points,
+      num_tgt_per_src, total_num_tgt, spread_tgt_result_points);
 
   free(num_tgt_per_src);
   free(*tgt_result_points_);
+
+  // set return values
   *tgt_result_points_ =
     xrealloc(
       spread_tgt_result_points,
