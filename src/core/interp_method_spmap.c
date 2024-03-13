@@ -169,6 +169,31 @@ static void remove_disconnected_points(
   *count = new_count;
 }
 
+static void check_max_search_distance(
+  struct yac_interp_grid * interp_grid, double max_search_distance,
+  size_t * num_src_points_, size_t * src_points,
+  yac_coordinate_pointer src_coords, size_t * tgt_result_points) {
+
+  if (max_search_distance > 0.0) {
+    yac_const_coordinate_pointer tgt_field_coords =
+      yac_interp_grid_get_tgt_field_coords(interp_grid);
+    size_t const num_src_points = *num_src_points_;
+    size_t new_num_src_points = 0;
+    for (size_t i = 0; i < num_src_points; ++i) {
+      if (get_vector_angle(
+            src_coords[i], tgt_field_coords[tgt_result_points[i]]) <=
+          max_search_distance) {
+        if (i != new_num_src_points) {
+          src_points[new_num_src_points] = src_points[i];
+          tgt_result_points[new_num_src_points] = tgt_result_points[i];
+        }
+        new_num_src_points++;
+      }
+    }
+    *num_src_points_ = new_num_src_points;
+  }
+}
+
 static size_t do_search_spmap (struct interp_method * method,
                                struct yac_interp_grid * interp_grid,
                                size_t * tgt_points, size_t count,
@@ -207,26 +232,10 @@ static size_t do_search_spmap (struct interp_method * method,
       tgt_result_points[i] != SIZE_MAX,
       "ERROR(do_search_spmap): could not find matching target point")
 
-  // ensure that all results are within the maximum search distance
-  double max_search_distance =
-    ((struct interp_method_spmap*)method)->max_search_distance;
-  if (max_search_distance > 0.0) {
-    yac_const_coordinate_pointer tgt_field_coords =
-      yac_interp_grid_get_tgt_field_coords(interp_grid);
-    size_t new_num_src_points = 0;
-    for (size_t i = 0; i < num_src_points; ++i) {
-      if (get_vector_angle(
-            src_coords[i], tgt_field_coords[tgt_result_points[i]]) <=
-          max_search_distance) {
-        if (i != new_num_src_points) {
-          src_points[new_num_src_points] = src_points[i];
-          tgt_result_points[new_num_src_points] = tgt_result_points[i];
-        }
-        new_num_src_points++;
-      }
-    }
-    num_src_points = new_num_src_points;
-  }
+  // remove results that exceed the maximum search distance
+  check_max_search_distance(
+    interp_grid, ((struct interp_method_spmap*)method)->max_search_distance,
+    &num_src_points, src_points, src_coords, tgt_result_points);
 
   free(src_coords);
 
