@@ -640,8 +640,9 @@ gen_doxy_html:
     - *levante_basic_environment
     - python3 -m venv gcovr
     - gcovr/bin/python -m pip install --upgrade pip setuptools
-# These versions of jinja2 and gcovr seem to work
-    - gcovr/bin/python -m pip install 'jinja2<3.1' gcovr==5.2
+# Install the exact version of gcovr to avoid uncontrolled changes in the
+# coverage reports when a newer version of the tool is released
+    - gcovr/bin/python -m pip install gcovr==7.2
     - export PATH="$(pwd)/gcovr/bin:$PATH"
   tags:
     - levante-fake, hpc, dkrz
@@ -675,7 +676,7 @@ gen_cov_rep_html:
       - coverage_tests
     expire_in: 30min
 
-#generate coverage report for diff view of merge request
+# generate coverage report for diff view of merge request
 gen_cov_rep_xml:
   extends: .gen_cov_rep
   rules:
