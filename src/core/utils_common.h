@@ -5,7 +5,9 @@
 #ifndef UTILS_COMMON_H
 #define UTILS_COMMON_H
 
-#ifdef _OPENMP
+#include "yac_config.h"
+
+#ifdef YAC_OPENMP_ENABLED
 #include <omp.h>
 #endif
 
@@ -68,7 +70,7 @@ void yac_qsort_index(
 #define MIN(a,b) ((a) < (b) ? (a) : (b))
 #endif
 
-#ifdef _OPENMP
+#ifdef YAC_OPENMP_ENABLED
 #define YAC_OMP_PARALLEL _Pragma("omp parallel")
 #define YAC_OMP_FOR _Pragma("omp for")
 #else
