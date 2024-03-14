@@ -174,13 +174,9 @@ AS_VAR_IF([enable_rpaths], [yes], [ACX_SHLIB_CC_RPATH_FLAG])
 AS_VAR_IF([with_pic], [yes], [ACX_SHLIB_CC_PIC_FLAG])
 AS_VAR_IF([enable_openmp], [yes],
   [ACX_LANG_OPENMP_FLAG(
-     [AC_SUBST([OPENMP_CFLAGS], ["$acx_cv_c_openmp_flag"])
-      AC_DEFINE([YAC_OPENMP_ENABLED], [], [Enable OpenMP support])])],
-  [OPENMP_CFLAGS=
-   ACX_LANG_MACRO_CHECK_DEFINED([_OPENMP])
-   AS_VAR_IF([acx_macro_defined], [yes],
-     [AC_MSG_ERROR([the OpenMP support is disabled but the C preprocessor dnl
-macro _OPENMP is defined])])])
+     [AC_SUBST([OPENMP_CFLAGS], ["$acx_cv_c_openmp_flag"])])
+   AC_DEFINE([YAC_OPENMP_ENABLED], [], [Enable OpenMP support])],
+  [OPENMP_CFLAGS=])
 
 dnl Tests for static library generation tools:
 AC_ARG_VAR([AR], [archiver command])
