@@ -18,9 +18,23 @@ enum yac_interp_spmap_weight_type {
   YAC_INTERP_SPMAP_DIST = 1, // distance weighted
 };
 
+enum yac_interp_spmap_scale_type {
+  YAC_INTERP_SPMAP_NONE       = 0, //!< weights are not scaled
+  YAC_INTERP_SPMAP_SRCAREA    = 1, //!< weights are multiplied by
+                                   //!< the area of the associated source cell
+  YAC_INTERP_SPMAP_INVTGTAREA = 2, //!< weights are muliplied by
+                                   //!< the inverse of the area of the
+                                   //!< associated target cell
+  YAC_INTERP_SPMAP_FRACAREA  = 3,  //!< weights are multiplied by
+                                   //!< the area of the associated source cell
+                                   //!< and the inverse of the area of the
+                                   //!< associated target cell
+};
+
 #define YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT (0.0)
 #define YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT (0.0)
 #define YAC_INTERP_SPMAP_WEIGHTED_DEFAULT (0)
+#define YAC_INTERP_SPMAP_SCALE_DEFAULT (0)
 
 /**
  * Constructor for a interpolation method of type interp_method_spmap\n
@@ -35,15 +49,17 @@ enum yac_interp_spmap_weight_type {
  * list all target cells connected directly or indirectly through other cells
  * from this list to the target cell of the starting are selected for the
  * interpolation. Then a weighting method is applied to the selected target
- * cells to generate the weights.
+ * cells to generate the weights. Afterwards the weights are scaled.
  * @param[in] spread_distance     spreading distance
  * @param[in] max_search_distance maximum search distance
  * @param[in] weight_type         weighting type
+ * @param[in] scale_type          scaling type
  * @remark the unit for the spread and maximum search distance is Radian
  */
 struct interp_method * yac_interp_method_spmap_new(
   double spread_distance, double max_search_distance,
-  enum yac_interp_spmap_weight_type weight_type);
+  enum yac_interp_spmap_weight_type weight_type,
+  enum yac_interp_spmap_scale_type scale_type);
 
 // YAC PUBLIC HEADER STOP
 

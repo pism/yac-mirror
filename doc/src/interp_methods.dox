@@ -531,19 +531,24 @@ interpolation:
 
 \section spmap_desc Description
 
-This method supports source fields that are defined on points at the
-grid corners, cells, or edges.
+This method supports source fields that are defined on cells.
 
-For each source point this method searches for the nearest target point.
-It is possible to limit the search radius for the target points.
-Around the target point a bounding circle is then generated. The field
-value of the source point will then be distributed among all non-masked
-target points within this circle. Weights for each source point are
-computed such that their sum is 1.0. The user can select the method that
-is being used for the computation of these weight. If multiple source
-point contribute to a target point, their contributions are summed up.
-Target points not associated with any source point will not get any
-value.
+For each source cell this method searches for the nearest target cell.
+If set, it will discard any target cells that is further away then the
+user provided maximum search distance. The source cell data is then
+distributed to all non-masked target that are within the user provided
+spread distance around the initially found target cell. If multiple
+source cells contribute to a target cell, their contributions are
+summed up. Target cells not associated with any source cell will not
+get any value.
+
+The user can choose between multiple options how the data from one
+source cell is distributed among the associated target cells.
+
+There are also multiple scaling options available, which can scale the
+source and/or target field based on the cell areas of the associated
+source/target cells. In case river runoff is provided/expected by
+the components as a flux, this can be used to ensure conservation.
 
 This method has been implemented in particular to cover the mapping of
 the hydrological discharge. This quantity is provided on selected
@@ -559,18 +564,23 @@ and not to loose any water from the donor cells.
 
 \section spmap_opt Options
 
-- Radius of bounding circle in degree (default: `spread_distance: 0.0`)
+Remark: Here distances between two points on the surface of a unit sphere
+are defined as the angle between two vectors that point from the center of
+the sphere to the two points. In the configuration file, these distances have
+to be provided in degree.
+
+- Spread distance (default: `spread_distance: 0.0`)
 
   Valid range: 0.0 <= spread_distance < 90.0
 
-  A radius of 0.0 results in the source field values being assigned
+  A distance of 0.0 results in the source field values being assigned
   to the single closest target point.
 
-- Maximum search radius in degree (default: `max_search_distance: 0.0`)
+- Maximum search distance (default: `max_search_distance: 0.0`)
 
   Valid range: 0.0 <= max_search_distance < 180.0
 
-  A radius of 0.0 results in the search radius not being limited.
+  A distance of 0.0 results in an unlimited search distance.
 
 - Weighting type (default: `weighted: arithmetic_average`)
 
@@ -630,12 +640,57 @@ and not to loose any water from the donor cells.
     </tr>
     </table>
 
+- Scaling type (default: `scale: none`)
+
+  - none
+
+    No scaling
+
+    The sum of the weights for each source cell is 1.0.
+
+    This can be used in case the source and target field are not provided
+    as a flux\n
+    (for example: source/target field unit = `m^3/s`).
+
+  - srcarea
+
+    Source cell area
+
+    The sum of the weights for each source cell is equal to its area.
+
+    This can be used in case the source field is provided as a flux
+    while the target field is not\n
+    (for example: source field unit = `m/s`; target field unit = `m^3/s`).
+
+  - invtgtarea
+
+    Inverse target area
+
+    The sum of the weights for each source cell is equal to the inverse
+    target area it is being distributed to.
+
+    This can be used in case the target field is provided as a flux
+    while the source field is not\n
+    (for example: source field unit = `m^3/s`; target field unit = `m/s`).
+
+  - fracarea
+
+    Fractional area
+
+    The sum of the weights for each source cell is equal its area
+    divided by the the inverse target area it is being distributed to.
+
+    This can be used in case the source and target field is provided
+    as a flux\n
+    (for example: source/target field unit = `m/s`).
+
 \section spmap_yaml YAML example
 
 \code{.yaml}
 interpolation:
   - source_to_target_map:
       weighted: arithmetic_average
+      scale: none
       spread_distance: 0.5
       max_search_distance: 3.6
 \endcode

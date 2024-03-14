@@ -73,6 +73,11 @@ cdef extern from "yac.h":
   cdef const int _SPMAP_AVG "YAC_SPMAP_AVG"
   cdef const int _SPMAP_DIST "YAC_SPMAP_DIST"
 
+  cdef const int _SPMAP_NONE "YAC_SPMAP_NONE"
+  cdef const int _SPMAP_SRCAREA "YAC_SPMAP_SRCAREA"
+  cdef const int _SPMAP_INVTGTAREA "YAC_SPMAP_INVTGTAREA"
+  cdef const int _SPMAP_FRACAREA "YAC_SPMAP_FRACAREA"
+
   void yac_cinit ()
   void yac_cinit_instance ( int * yac_instance_id )
   void yac_cinit_comm (MPI_Comm comm )
@@ -293,7 +298,7 @@ cdef extern from "yac.h":
       int partial_coverage, int normalisation)
   void yac_cadd_interp_stack_config_spmap(
       int interp_stack_config_id, double spread_distance,
-      double max_search_distance, int weight_type)
+      double max_search_distance, int weight_type, int scale_type)
   void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id)
   void yac_cadd_interp_stack_config_user_file(
       int interp_stack_config_id, char * filename, char * src_grid_name,
@@ -451,6 +456,16 @@ class SPMAPWeightType(Enum):
     """
     AVG = _SPMAP_AVG
     DIST = _SPMAP_DIST
+
+class SPMAPScaleType(Enum):
+    """
+    Refers to @ref YAC_SPMAP_NONE, YAC_SPMAP_SRCAREA
+    YAC_SPMAP_INVTGTAREA, and @ref YAC_SPMAP_FRACAREA
+    """
+    NONE = _SPMAP_NONE
+    SRCAREA = _SPMAP_SRCAREA
+    INVTGTAREA = _SPMAP_INVTGTAREA
+    FRACAREA = _SPMAP_FRACAREA
 
 class YAC:
     """
@@ -1345,14 +1360,15 @@ class InterpolationStack:
                                                   ConservNormalizationType(normalisation).value)
 
     def add_spmap(self, spread_distance : _np.float64, max_search_distance : _np.float64,
-                  weight_type : SPMAPWeightType):
+                  weight_type : SPMAPWeightType, scale_type : SPMAPScaleType):
         """
         @see yac_cadd_interp_stack_config_spmap
         """
         _logger.debug(f"add_interp_stack_config_spmap interp_stack_id={self.interp_stack_id}")
         yac_cadd_interp_stack_config_spmap(self.interp_stack_id,
                                            spread_distance, max_search_distance,
-                                           SPMAPWeightType(weight_type).value)
+                                           SPMAPWeightType(weight_type).value,
+                                           SPMAPScaleType(scale_type).value)
 
     def add_hcsbb(self):
         """

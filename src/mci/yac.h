@@ -63,6 +63,11 @@ extern int const YAC_CONSERV_FRACAREA;
 extern int const YAC_SPMAP_AVG;
 extern int const YAC_SPMAP_DIST;
 
+extern int const YAC_SPMAP_NONE;
+extern int const YAC_SPMAP_SRCAREA;
+extern int const YAC_SPMAP_INVTGTAREA;
+extern int const YAC_SPMAP_FRACAREA;
+
 extern int YAC_YAML_EMITTER_DEFAULT; //!<  emit to YAML format
 extern int YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
 
@@ -2298,15 +2303,17 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
 /** adds source point mapping interpolation to the bottom
     of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
-     @param[in] spread_distance        spread distance
-     @param[in] max_search_distance    maximum search distance
+     @param[in] spread_distance        spread distance (in rad)
+     @param[in] max_search_distance    maximum search distance (in rad)
      @param[in] weight_type            reduction type
+     @param[in] scale_type             scaling type
 */
      void yac_cadd_interp_stack_config_spmap(
        int interp_stack_config_id,
        double spread_distance,
        double max_search_distance,
-       int weight_type);
+       int weight_type,
+       int scale_type);
 
 /** adds HCSBB interpolation to the bottom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack

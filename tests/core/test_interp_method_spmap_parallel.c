@@ -23,6 +23,14 @@ enum yac_interp_spmap_weight_type weight_types[] = {
 };
 size_t num_weight_types = sizeof(weight_types) / sizeof(weight_types[0]);
 
+enum yac_interp_spmap_scale_type scale_types[] = {
+  YAC_INTERP_SPMAP_NONE,
+  YAC_INTERP_SPMAP_SRCAREA,
+  YAC_INTERP_SPMAP_INVTGTAREA,
+  YAC_INTERP_SPMAP_FRACAREA
+};
+size_t num_scale_types = sizeof(scale_types) / sizeof(scale_types[0]);
+
 enum yac_interp_weights_reorder_type reorder_types[] = {
   YAC_MAPPING_ON_SRC,
   YAC_MAPPING_ON_TGT
@@ -30,6 +38,10 @@ enum yac_interp_weights_reorder_type reorder_types[] = {
 size_t num_reorder_types = sizeof(reorder_types) / sizeof(reorder_types[0]);
 
 static char const * grid_names[2] = {"grid1", "grid2"};
+
+static double compute_scale(
+  enum yac_interp_spmap_scale_type scale_type,
+  double src_cell_area, double tgt_cell_area);
 
 int main(void) {
 
@@ -204,7 +216,7 @@ int main(void) {
       {yac_interp_method_spmap_new(
          YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT,
          YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
-         YAC_INTERP_SPMAP_AVG),
+         YAC_INTERP_SPMAP_AVG, YAC_INTERP_SPMAP_SCALE_DEFAULT),
        yac_interp_method_fixed_new(-2.0), NULL};
 
     struct yac_interp_weights * weights =
@@ -409,7 +421,7 @@ int main(void) {
     struct interp_method * method_stack[] =
       {yac_interp_method_spmap_new(
          YAC_RAD * 1.1, YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
-         YAC_INTERP_SPMAP_AVG),
+         YAC_INTERP_SPMAP_AVG, YAC_INTERP_SPMAP_SCALE_DEFAULT),
        yac_interp_method_fixed_new(-2.0), NULL};
 
     struct yac_interp_weights * weights =
@@ -631,6 +643,15 @@ int main(void) {
     struct yac_dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
+    double grid_cell_areas[7*7];
+    for (int i = 0, k = 0; i < 7; ++i)
+      for (int j = 0; j < 7; ++j, ++k)
+        grid_cell_areas[k] =
+          fabs(
+            (coordinates_x[j+1] - coordinates_x[j+0]) *
+            (cos(M_PI_2 - coordinates_y[i+0]) -
+             cos(M_PI_2 - coordinates_y[i+1])));
+
     struct yac_interp_field src_fields[] =
       {{.location = YAC_LOC_CELL, .coordinates_idx = 0, .masks_idx = 0}};
     size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
@@ -644,116 +665,158 @@ int main(void) {
     for (size_t weight_type_idx = 0; weight_type_idx < num_weight_types;
          ++weight_type_idx) {
 
-      struct interp_method * method_stack[] =
-        {yac_interp_method_spmap_new(
-           YAC_RAD * 3.7, YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
-           weight_types[weight_type_idx]),
-         yac_interp_method_fixed_new(-2.0), NULL};
+      for (size_t scale_type_idx = 0; scale_type_idx < num_scale_types;
+           ++scale_type_idx) {
 
-      struct yac_interp_weights * weights =
-        yac_interp_method_do_search(method_stack, interp_grid);
+        struct interp_method * method_stack[] =
+          {yac_interp_method_spmap_new(
+            YAC_RAD * 3.7, YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
+            weight_types[weight_type_idx], scale_types[scale_type_idx]),
+          yac_interp_method_fixed_new(-2.0), NULL};
 
-      for (size_t i = 0; i < num_reorder_types; ++i) {
+        struct yac_interp_weights * weights =
+          yac_interp_method_do_search(method_stack, interp_grid);
 
-        struct yac_interpolation * interpolation =
-          yac_interp_weights_get_interpolation(
-            weights, reorder_types[i], 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
+        for (size_t i = 0; i < num_reorder_types; ++i) {
 
-        // check generated interpolation
-        {
-          double * src_field = NULL;
-          double ** src_fields = &src_field;
-          double * tgt_field = NULL;
+          struct yac_interpolation * interpolation =
+            yac_interp_weights_get_interpolation(
+              weights, reorder_types[i], 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
-          if (is_tgt) {
-            tgt_field = xmalloc(grid_data.num_cells * sizeof(*tgt_field));
-            for (size_t i = 0; i < grid_data.num_cells; ++i) tgt_field[i] = -1;
-          } else {
-            src_field = xmalloc(grid_data.num_cells * sizeof(*src_field));
-            for (size_t i = 0; i < grid_data.num_cells; ++i)
-              src_field[i] = (double)(grid_data.cell_ids[i]);
-          }
+          // check generated interpolation
+          {
+            double * src_field = NULL;
+            double ** src_fields = &src_field;
+            double * tgt_field = NULL;
 
-          yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
-
-          if (is_tgt) {
-
-            double ref_tgt_field[7*7] = {
-               -1,-1,-1,-1,-1,-1,-1,
-               -1,-1,-1,-1,-1,-1, 0,
-                0,-1,-1,-1,-1, 0, 0,
-                0, 0,-1,-1, 0, 0, 0,
-                0, 0,-1,-1, 0, 0, 0,
-                0,-1,-1,-1,-1, 0, 0,
-               -1,-1,-1,-1,-1,-1, 0};
-            size_t coast_point[] = {7,15,23,30,36,42,
-                                    6,12,18,24,31,39,47};
-            size_t num_coast_points = sizeof(coast_point)/sizeof(coast_point[0]);
-            size_t num_tgt_per_coast[] = {6,6,6,6,6,6,
-                                          9,9,11,12,12,11,9};
-            size_t tgts[] = {14,21,22,28,29,35,
-                             14,21,22,28,29,35,
-                             14,21,22,28,29,35,
-                             14,21,22,28,29,35,
-                             14,21,22,28,29,35,
-                             14,21,22,28,29,35,
-
-                             13,19,20,25,26,27,32,33,34,
-                             13,19,20,25,26,27,32,33,34,
-                             13,19,20,25,26,27,32,33,34,40,41,
-                             13,19,20,25,26,27,32,33,34,40,41,48,
-                             13,19,20,25,26,27,32,33,34,40,41,48,
-                             19,20,25,26,27,32,33,34,40,41,48,
-                             25,26,27,32,33,34,40,41,48};
-
-            switch (weight_types[weight_type_idx]) {
-              default:
-              case(YAC_INTERP_SPMAP_AVG): {
-                for (size_t i = 0, k = 0; i < num_coast_points; ++i) {
-                  size_t curr_num_tgt = num_tgt_per_coast[i];
-                  double curr_data = (double)(coast_point[i]) / (double)curr_num_tgt;
-                  for (size_t j = 0; j < curr_num_tgt; ++j, ++k)
-                    ref_tgt_field[tgts[k]] += curr_data;
-                }
-                break;
-              }
-              case(YAC_INTERP_SPMAP_DIST): {
-                size_t * curr_tgts = tgts;
-                for (size_t i = 0; i < num_coast_points; ++i) {
-                  size_t curr_num_tgt = num_tgt_per_coast[i];
-                  size_t curr_coast_point = coast_point[i];
-                  double curr_src_data = (double)(curr_coast_point);
-                  double inv_distances[curr_num_tgt];
-                  double inv_distances_sum = 0.0;
-                  for (size_t j = 0; j < curr_num_tgt; ++j)
-                    inv_distances_sum +=
-                      ((inv_distances[j] =
-                          1.0 / get_vector_angle(
-                                  point_coordinates[curr_coast_point],
-                                  point_coordinates[curr_tgts[j]])));
-                  for (size_t j = 0; j < curr_num_tgt; ++j)
-                    ref_tgt_field[curr_tgts[j]] +=
-                      curr_src_data * (inv_distances[j] / inv_distances_sum);
-                  curr_tgts += curr_num_tgt;
-                }
-              }
+            if (is_tgt) {
+              tgt_field = xmalloc(grid_data.num_cells * sizeof(*tgt_field));
+              for (size_t i = 0; i < grid_data.num_cells; ++i) tgt_field[i] = -1;
+            } else {
+              src_field = xmalloc(grid_data.num_cells * sizeof(*src_field));
+              for (size_t i = 0; i < grid_data.num_cells; ++i)
+                src_field[i] = (double)(grid_data.cell_ids[i]);
             }
 
-            for (size_t i = 0; i < grid_data.num_cells; ++i)
-              if (fabs(ref_tgt_field[grid_data.cell_ids[i]] -
-                       tgt_field[i]) > 1e-6)
-                PUT_ERR("wrong interpolation result");
+            yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
+
+            if (is_tgt) {
+
+              double ref_tgt_field[7*7] = {
+                -1,-1,-1,-1,-1,-1,-1,
+                -1,-1,-1,-1,-1,-1, 0,
+                 0,-1,-1,-1,-1, 0, 0,
+                 0, 0,-1,-1, 0, 0, 0,
+                 0, 0,-1,-1, 0, 0, 0,
+                 0,-1,-1,-1,-1, 0, 0,
+                -1,-1,-1,-1,-1,-1, 0};
+              size_t coast_point[] = {7,15,23,30,36,42,
+                                      6,12,18,24,31,39,47};
+              size_t num_coast_points = sizeof(coast_point)/sizeof(coast_point[0]);
+              size_t num_tgt_per_coast[] = {6,6,6,6,6,6,
+                                            9,9,11,12,12,11,9};
+              size_t tgts[] = {14,21,22,28,29,35,
+                               14,21,22,28,29,35,
+                               14,21,22,28,29,35,
+                               14,21,22,28,29,35,
+                               14,21,22,28,29,35,
+                               14,21,22,28,29,35,
+
+                               13,19,20,25,26,27,32,33,34,
+                               13,19,20,25,26,27,32,33,34,
+                               13,19,20,25,26,27,32,33,34,40,41,
+                               13,19,20,25,26,27,32,33,34,40,41,48,
+                               13,19,20,25,26,27,32,33,34,40,41,48,
+                               19,20,25,26,27,32,33,34,40,41,48,
+                               25,26,27,32,33,34,40,41,48};
+
+              switch (weight_types[weight_type_idx]) {
+                default:
+                case(YAC_INTERP_SPMAP_AVG): {
+                  for (size_t i = 0, k = 0; i < num_coast_points; ++i) {
+                    size_t curr_num_tgt = num_tgt_per_coast[i];
+                    double curr_data = (double)(coast_point[i]) / (double)curr_num_tgt;
+                    for (size_t j = 0; j < curr_num_tgt; ++j, ++k)
+                      ref_tgt_field[tgts[k]] +=
+                        curr_data *
+                        compute_scale(
+                          scale_types[scale_type_idx],
+                          grid_cell_areas[coast_point[i]],
+                          grid_cell_areas[tgts[k]]);
+                  }
+                  break;
+                }
+                case(YAC_INTERP_SPMAP_DIST): {
+                  size_t * curr_tgts = tgts;
+                  for (size_t i = 0, k = 0; i < num_coast_points; ++i) {
+                    size_t curr_num_tgt = num_tgt_per_coast[i];
+                    size_t curr_coast_point = coast_point[i];
+                    double curr_src_data = (double)(curr_coast_point);
+                    double inv_distances[curr_num_tgt];
+                    double inv_distances_sum = 0.0;
+                    for (size_t j = 0; j < curr_num_tgt; ++j)
+                      inv_distances_sum +=
+                        ((inv_distances[j] =
+                            1.0 / get_vector_angle(
+                                    point_coordinates[curr_coast_point],
+                                    point_coordinates[curr_tgts[j]])));
+                    for (size_t j = 0; j < curr_num_tgt; ++j, ++k)
+                      ref_tgt_field[curr_tgts[j]] +=
+                        curr_src_data
+                        * (inv_distances[j] / inv_distances_sum) *
+                        compute_scale(
+                          scale_types[scale_type_idx],
+                          grid_cell_areas[coast_point[i]],
+                          grid_cell_areas[tgts[k]]);
+                    curr_tgts += curr_num_tgt;
+                  }
+                }
+              }
+
+              for (size_t i = 0; i < grid_data.num_cells; ++i)
+                if (fabs(ref_tgt_field[grid_data.cell_ids[i]] -
+                        tgt_field[i]) > 1.0e-6)
+                  PUT_ERR("wrong interpolation result");
+
+              double src_sum = 0.0;
+              for (size_t i = 0; i < num_coast_points; ++i) {
+                double curr_src_data = (double)(coast_point[i]);
+                if (
+                  (scale_types[scale_type_idx] ==
+                   YAC_INTERP_SPMAP_SRCAREA) ||
+                  (scale_types[scale_type_idx] ==
+                   YAC_INTERP_SPMAP_FRACAREA))
+                  curr_src_data *= grid_cell_areas[coast_point[i]];
+                src_sum += curr_src_data;
+              }
+              double tgt_sum = 0.0;
+              for (size_t i = 0; i < grid_data.num_cells; ++i) {
+                if (tgt_field[i] != -1.0) {
+                  double curr_tgt_data = tgt_field[i];
+                  if (
+                    (scale_types[scale_type_idx] ==
+                     YAC_INTERP_SPMAP_INVTGTAREA) ||
+                    (scale_types[scale_type_idx] ==
+                     YAC_INTERP_SPMAP_FRACAREA))
+                    curr_tgt_data *=
+                      grid_cell_areas[grid_data.cell_ids[i]];
+                  tgt_sum += curr_tgt_data;
+                }
+              }
+              if (fabs(src_sum - tgt_sum) > 1.0e-6)
+                PUT_ERR("wrong interpolation result (not conservative)");
+            }
+
+            free(tgt_field);
+            free(src_field);
           }
 
-          free(tgt_field);
-          free(src_field);
+          yac_interpolation_delete(interpolation);
         }
 
-        yac_interpolation_delete(interpolation);
+        yac_interp_weights_delete(weights);
+        yac_interp_method_delete(method_stack);
       }
-
-      yac_interp_weights_delete(weights);
-      yac_interp_method_delete(method_stack);
     }
     yac_interp_grid_delete(interp_grid);
     yac_dist_grid_pair_delete(grid_pair);
@@ -907,7 +970,8 @@ int main(void) {
 
     struct interp_method * method_stack[] =
       {yac_interp_method_spmap_new(
-         YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT, YAC_RAD * 3.0, YAC_INTERP_SPMAP_AVG),
+         YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT, YAC_RAD * 3.0,
+         YAC_INTERP_SPMAP_AVG, YAC_INTERP_SPMAP_SCALE_DEFAULT),
        yac_interp_method_fixed_new(-2.0), NULL};
 
     struct yac_interp_weights * weights =
@@ -988,4 +1052,20 @@ int main(void) {
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
+}
+
+static double compute_scale(
+  enum yac_interp_spmap_scale_type scale_type,
+  double src_cell_area, double tgt_cell_area) {
+
+  double scale = 1.0;
+
+  if ((scale_type == YAC_INTERP_SPMAP_SRCAREA) ||
+      (scale_type == YAC_INTERP_SPMAP_FRACAREA))
+    scale *= src_cell_area;
+  if ((scale_type == YAC_INTERP_SPMAP_INVTGTAREA) ||
+      (scale_type == YAC_INTERP_SPMAP_FRACAREA))
+    scale /= tgt_cell_area;
+
+  return scale;
 }

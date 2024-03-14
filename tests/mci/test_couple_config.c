@@ -274,7 +274,8 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
     ref_interp_stack_config[0][3], YAC_INTERP_NNN_GAUSS, 8, 0.2);
   yac_interp_stack_config_add_spmap(
     ref_interp_stack_config[0][3], 5.0 * YAC_RAD,
-    YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT, YAC_INTERP_SPMAP_DIST);
+    YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
+    YAC_INTERP_SPMAP_DIST, YAC_INTERP_SPMAP_NONE);
   yac_interp_stack_config_add_ncc(
     ref_interp_stack_config[0][3], YAC_INTERP_NCC_DIST, 1);
 

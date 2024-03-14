@@ -148,8 +148,14 @@ int main (void) {
       FOREACH_ENUM(
         interp_spmap_weight_type,
         ARGS(YAC_INTERP_SPMAP_AVG, YAC_INTERP_SPMAP_DIST),
-        CHECK_STACKS(spmap,
-          spread_distance, max_search_distance, interp_spmap_weight_type))))
+        FOREACH_ENUM(
+          interp_spmap_scale_type,
+          ARGS(
+            YAC_INTERP_SPMAP_NONE, YAC_INTERP_SPMAP_SRCAREA,
+            YAC_INTERP_SPMAP_INVTGTAREA, YAC_INTERP_SPMAP_FRACAREA),
+          CHECK_STACKS(spmap,
+            spread_distance, max_search_distance,
+            interp_spmap_weight_type, interp_spmap_scale_type)))))
 
   // compare user file
   FOREACH_STRING(

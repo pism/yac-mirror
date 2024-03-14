@@ -7817,7 +7817,7 @@ subroutine yac_fadd_interp_stack_config_conservative( &
 end subroutine yac_fadd_interp_stack_config_conservative
 
 subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
-     spread_distance, max_search_distance, weight_type)
+     spread_distance, max_search_distance, weight_type, scale_type)
 
   use yac, dummy => yac_fadd_interp_stack_config_spmap
 
@@ -7827,7 +7827,8 @@ subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
 
      subroutine yac_cadd_interp_stack_config_spmap_c( &
           interp_stack_config_id, spread_distance,    &
-          max_search_distance, weight_type)           &
+          max_search_distance, weight_type,           &
+          scale_type)                                 &
           bind ( c, name='yac_cadd_interp_stack_config_spmap' )
        use, intrinsic :: iso_c_binding, only : c_int, c_double
 
@@ -7835,6 +7836,7 @@ subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
        real ( kind=c_double ), value :: spread_distance
        real ( kind=c_double ), value :: max_search_distance
        integer ( kind=c_int ), value :: weight_type
+       integer ( kind=c_int ), value :: scale_type
 
      end subroutine yac_cadd_interp_stack_config_spmap_c
 
@@ -7844,10 +7846,12 @@ subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
   double precision, intent(in) :: spread_distance
   double precision, intent(in) :: max_search_distance
   integer, intent(in)          :: weight_type
+  integer, intent(in)          :: scale_type
 
   call yac_cadd_interp_stack_config_spmap_c(      &
          interp_stack_config_id, spread_distance, &
-         max_search_distance, weight_type)
+         max_search_distance, weight_type,        &
+         scale_type)
 
 end subroutine yac_fadd_interp_stack_config_spmap
 

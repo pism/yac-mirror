@@ -412,14 +412,18 @@ DEF_INTERP_METHOD(source_to_target_map,
   DEF_INTERP_STACK_ADD(spmap,
     parameters[0].dble_value,
     parameters[1].dble_value,
-    parameters[2].enum_value),
+    parameters[2].enum_value,
+    parameters[3].enum_value),
   enum yac_interp_spmap_weight_type weight_type;
+  enum yac_interp_spmap_scale_type scale_type;
   DEF_INTERP_STACK_GET(spmap,
     &parameter_values[0].dble_value,
-    &parameter_values[1].dble_value, &weight_type)
+    &parameter_values[1].dble_value,
+    &weight_type, &scale_type)
   parameter_values[0].dble_value /= YAC_RAD;
   parameter_values[1].dble_value /= YAC_RAD;
-  parameter_values[2].enum_value = (int)weight_type;,
+  parameter_values[2].enum_value = (int)weight_type;
+  parameter_values[3].enum_value = (int)scale_type;,
   DEF_DEG_PARAM(
     spread_distance, YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT, 0.0, 89.9999),
   DEF_DEG_PARAM(
@@ -428,7 +432,13 @@ DEF_INTERP_METHOD(source_to_target_map,
   DEF_ENUM_PARAM(
     weighted, YAC_INTERP_SPMAP_WEIGHTED_DEFAULT,
     DEF_NAME_TYPE_PAIR(distance_weighted, YAC_INTERP_SPMAP_DIST),
-    DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_SPMAP_AVG)));
+    DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_SPMAP_AVG)),
+  DEF_ENUM_PARAM(
+    scale, YAC_INTERP_SPMAP_SCALE_DEFAULT,
+    DEF_NAME_TYPE_PAIR(none, YAC_INTERP_SPMAP_NONE),
+    DEF_NAME_TYPE_PAIR(srcarea, YAC_INTERP_SPMAP_SRCAREA),
+    DEF_NAME_TYPE_PAIR(invtgtarea, YAC_INTERP_SPMAP_INVTGTAREA),
+    DEF_NAME_TYPE_PAIR(fracarea, YAC_INTERP_SPMAP_FRACAREA)));
 
 // interpolation method fixed
 DEF_INTERP_METHOD(fixed,

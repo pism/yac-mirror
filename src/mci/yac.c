@@ -81,6 +81,11 @@ int const YAC_CONSERV_FRACAREA = YAC_INTERP_CONSERV_FRACAREA;
 int const YAC_SPMAP_AVG = YAC_INTERP_SPMAP_AVG;
 int const YAC_SPMAP_DIST = YAC_INTERP_SPMAP_DIST;
 
+int const YAC_SPMAP_NONE = YAC_INTERP_SPMAP_NONE;
+int const YAC_SPMAP_SRCAREA = YAC_INTERP_SPMAP_SRCAREA;
+int const YAC_SPMAP_INVTGTAREA = YAC_INTERP_SPMAP_INVTGTAREA;
+int const YAC_SPMAP_FRACAREA = YAC_INTERP_SPMAP_FRACAREA;
+
 struct user_input_data_component {
   struct yac_instance * instance;
   char * name;
@@ -3446,7 +3451,7 @@ void yac_cadd_interp_stack_config_conservative(
 
 void yac_cadd_interp_stack_config_spmap(
   int interp_stack_config_id, double spread_distance,
-  double max_search_distance, int weight_type) {
+  double max_search_distance, int weight_type, int scale_type) {
 
   struct yac_interp_stack_config * interp_stack_config =
     yac_unique_id_to_pointer(
@@ -3458,9 +3463,18 @@ void yac_cadd_interp_stack_config_spmap(
     "ERROR(yac_add_interp_stack_config_spmap):"
     "invalid weightening type")
 
+  YAC_ASSERT(
+    (scale_type == YAC_INTERP_SPMAP_NONE) ||
+    (scale_type == YAC_INTERP_SPMAP_SRCAREA) ||
+    (scale_type == YAC_INTERP_SPMAP_INVTGTAREA) ||
+    (scale_type == YAC_INTERP_SPMAP_FRACAREA),
+    "ERROR(yac_add_interp_stack_config_spmap):"
+    "invalid scaling type")
+
   yac_interp_stack_config_add_spmap(
     interp_stack_config, spread_distance, max_search_distance,
-    (enum yac_interp_spmap_weight_type)weight_type);
+    (enum yac_interp_spmap_weight_type)weight_type,
+    (enum yac_interp_spmap_scale_type)scale_type);
 }
 
 void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id) {

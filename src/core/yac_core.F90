@@ -65,6 +65,13 @@ module yac_core
      enumerator :: YAC_INTERP_SPMAP_DIST = 1
   end enum
 
+  enum, bind(c)
+     enumerator :: YAC_INTERP_SPMAP_NONE       = 0
+     enumerator :: YAC_INTERP_SPMAP_SRCAREA    = 1
+     enumerator :: YAC_INTERP_SPMAP_INVTGTAREA = 2
+     enumerator :: YAC_INTERP_SPMAP_FRACAREA   = 3
+  end enum
+
   !------------------------------------
   ! Interpolation method default values
   !------------------------------------
@@ -103,6 +110,7 @@ module yac_core
   real(kind=c_double), parameter :: YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT_F = 0.0_c_double
   real(kind=c_double), parameter :: YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT_F = 0.0_c_double
   integer(kind=c_int), parameter :: YAC_INTERP_SPMAP_WEIGHTED_DEFAULT_F = 0_c_int
+  integer(kind=c_int), parameter :: YAC_INTERP_SPMAP_SCALE_DEFAULT_F = 0_c_int
 
   character(kind=c_char,len=*), parameter :: YAC_INTERP_CHECK_CONSTRUCTOR_KEY_DEFAULT_F = "" // c_null_char
   character(kind=c_char,len=*), parameter :: YAC_INTERP_CHECK_DO_SEARCH_KEY_DEFAULT_F = "" // c_null_char
@@ -537,7 +545,7 @@ module yac_core
 
     subroutine yac_interp_stack_config_add_spmap_c( &
       interp_stack_config, spread_distance, max_search_distance, &
-      weight_type) &
+      weight_type, scale_type) &
       bind ( C, name='yac_interp_stack_config_add_spmap_f2c' )
 
       use, intrinsic :: iso_c_binding
@@ -546,6 +554,7 @@ module yac_core
       real(kind=c_double), value :: spread_distance
       real(kind=c_double), value :: max_search_distance
       integer(kind=c_int), value :: weight_type
+      integer(kind=c_int), value :: scale_type
     end subroutine yac_interp_stack_config_add_spmap_c
 
     subroutine yac_interp_stack_config_add_hcsbb_c(interp_stack_config) &

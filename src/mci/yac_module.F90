@@ -177,6 +177,13 @@ module yac
      enumerator :: YAC_SPMAP_DIST = 1
   end enum
 
+  enum, bind(c)
+     enumerator :: YAC_SPMAP_NONE        = 0
+     enumerator :: YAC_SPMAP_SRCAREA     = 1
+     enumerator :: YAC_SPMAP_INVTGTAREA  = 2
+     enumerator :: YAC_SPMAP_FRACAREA    = 3
+  end enum
+
   !----------------------------------------------------------------------
   !>
   !!   Flag paramters for emitting of coupling configurations
@@ -2071,11 +2078,12 @@ module yac
     end subroutine yac_fadd_interp_stack_config_conservative
 
     subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
-         spread_distance, max_search_distance, weight_type)
+         spread_distance, max_search_distance, weight_type, scale_type)
       integer, intent(in)          :: interp_stack_config_id
       double precision, intent(in) :: spread_distance
       double precision, intent(in) :: max_search_distance
       integer, intent(in)          :: weight_type
+      integer, intent(in)          :: scale_type
     end subroutine yac_fadd_interp_stack_config_spmap
 
     subroutine yac_fadd_interp_stack_config_hcsbb(interp_stack_config_id)
