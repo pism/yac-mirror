@@ -335,15 +335,16 @@ static double * compute_weights(
 static void spread_src_data(
   struct yac_interp_grid * interp_grid, double spread_distance,
   enum yac_interp_spmap_weight_type weight_type,
-  size_t * num_src_points_, size_t ** src_points_,
-  size_t ** tgt_result_points_, double ** weights_) {
+  size_t num_src_points, size_t ** src_points_,
+  size_t ** tgt_result_points_, double ** weights_,
+  size_t * total_num_weights_) {
 
   if (spread_distance <= 0.0) {
     *weights_ = NULL;
+    *total_num_weights_ = num_src_points;
     return;
   }
 
-  size_t const num_src_points = *num_src_points_;
   size_t const * const src_points = *src_points_;
   size_t const * const tgt_result_points = *tgt_result_points_;
 
@@ -374,13 +375,14 @@ static void spread_src_data(
   // remove target points which exceed the spread distance and only keep
   // targets that are connected to the original target point or other
   // target that have already been selected
-  size_t total_num_tgt =
+  size_t total_num_weights =
     check_tgt_result_points(
       interp_grid, spread_distance, num_src_points, tgt_result_points,
       num_tgt_per_src, spread_tgt_result_points);
 
   // adjust src_points (one source per target)
-  size_t * new_src_points = xmalloc(total_num_tgt * sizeof(*new_src_points));
+  size_t * new_src_points =
+    xmalloc(total_num_weights * sizeof(*new_src_points));
   for (size_t i = 0, offset = 0; i < num_src_points; ++i)
     for (size_t j = 0, curr_src_point = src_points[i];
           j < num_tgt_per_src[i]; ++j, ++offset)
@@ -390,7 +392,7 @@ static void spread_src_data(
   double * weights =
     compute_weights(
       interp_grid, weight_type, num_src_points, src_points,
-      num_tgt_per_src, total_num_tgt, spread_tgt_result_points);
+      num_tgt_per_src, total_num_weights, spread_tgt_result_points);
 
   free(num_tgt_per_src);
   free(*tgt_result_points_);
@@ -399,11 +401,11 @@ static void spread_src_data(
   *tgt_result_points_ =
     xrealloc(
       spread_tgt_result_points,
-      total_num_tgt * sizeof(*spread_tgt_result_points));
-  *num_src_points_ = total_num_tgt;
+      total_num_weights * sizeof(*spread_tgt_result_points));
   free(*src_points_);
   *src_points_ = new_src_points;
   *weights_ = weights;
+  *total_num_weights_ = total_num_weights;
 }
 
 static size_t do_search_spmap (struct interp_method * method,
@@ -454,19 +456,20 @@ static size_t do_search_spmap (struct interp_method * method,
   // spread the data from each source point to multiple target points
   // (weight_data is set to NULL if no spreading was applied)
   double * weight_data;
+  size_t total_num_weights;
   spread_src_data(
     interp_grid, ((struct interp_method_spmap*)method)->spread_distance,
-    ((struct interp_method_spmap*)method)->weight_type, &num_src_points,
-    &src_points, &tgt_result_points, &weight_data);
+    ((struct interp_method_spmap*)method)->weight_type, num_src_points,
+    &src_points, &tgt_result_points, &weight_data, &total_num_weights);
 
   // relocate source-target-point-pairs to dist owners of the respective
   // target points
-  size_t result_count = num_src_points;
+  size_t result_count = total_num_weights;
   int to_tgt_owner = 1;
   yac_interp_grid_relocate_src_tgt_pairs(
     interp_grid, to_tgt_owner,
     0, &src_points, &tgt_result_points, &weight_data, &result_count);
-  num_src_points = result_count;
+  total_num_weights = result_count;
 
   // sort source-target-point-pairs by target points
   yac_quicksort_index_size_t_size_t_double(
@@ -513,7 +516,7 @@ static size_t do_search_spmap (struct interp_method * method,
 
   struct remote_point * srcs =
     yac_interp_grid_get_src_remote_points(
-      interp_grid, 0, src_points, num_src_points);
+      interp_grid, 0, src_points, total_num_weights);
   struct remote_points tgts = {
     .data =
       yac_interp_grid_get_tgt_remote_points(
