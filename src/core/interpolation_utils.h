@@ -7,6 +7,7 @@
 
 #include <math.h>
 
+#include "utils_common.h"
 #include "ppm/ppm_xfuncs.h"
 
 static inline void compute_tgt_field_wgt(
@@ -16,7 +17,7 @@ static inline void compute_tgt_field_wgt(
   double const * restrict * remote_src_frac_masks,
   double * restrict * tgt_field,
   size_t const * restrict tgt_pos,
-  size_t tgt_count, size_t const * restrict num_src_per_tgt,
+  size_t tgt_count, size_t const * restrict prefix_num_src_per_tgt,
   double const * restrict weights,
   size_t const * restrict src_field_idx,
   size_t const * restrict src_idx,
@@ -44,11 +45,11 @@ static inline void compute_tgt_field_wgt(
       YAC_OMP_PARALLEL \
       { \
         YAC_OMP_FOR \
-        for (size_t i = 0, k = 0; i < tgt_count; ++i) { \
-          size_t curr_num_src_per_tgt = num_src_per_tgt[i]; \
+        for (size_t i = 0; i < tgt_count; ++i) { \
           double result = 0.0; \
           double frac_weight_sum = 0.0; \
-          for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) { \
+          size_t const k_bound = prefix_num_src_per_tgt[i+1]; \
+          for (size_t k = prefix_num_src_per_tgt[i]; k < k_bound; ++k) { \
             double const * restrict frac_mask_data; \
             double const * restrict src_field_data; \
             if (src_field_idx[k] == SIZE_MAX) { \
@@ -82,10 +83,10 @@ static inline void compute_tgt_field_wgt(
       YAC_OMP_PARALLEL \
       { \
         YAC_OMP_FOR \
-        for (size_t i = 0, k = 0; i < tgt_count; ++i) { \
-          size_t curr_num_src_per_tgt = num_src_per_tgt[i]; \
+        for (size_t i = 0; i < tgt_count; ++i) { \
           double result = 0.0; \
-          for (size_t j = 0; j < curr_num_src_per_tgt; ++j, ++k) { \
+          size_t const k_bound = prefix_num_src_per_tgt[i+1]; \
+          for (size_t k = prefix_num_src_per_tgt[i]; k < k_bound; ++k) { \
             double const * restrict src_field_data; \
             if (src_field_idx[k] == SIZE_MAX) { \
               src_field_data = curr_remote_field_data; \
@@ -167,11 +168,12 @@ static inline void compute_tgt_field(
       for (size_t j = 0; j < num_src_fields; ++j) { \
         memcpy(tgt_field[i * num_src_fields + j],  \
                 src_fields[i][j], tgt_buffer_sizes[j]); \
+        size_t const tgt_count = \
+          tgt_buffer_sizes[j] / sizeof(***src_fields); \
         YAC_OMP_PARALLEL \
         { \
           YAC_OMP_FOR \
-          for (size_t k = 0, offset = 0; offset < tgt_buffer_sizes[j]; \
-              ++k, offset += sizeof(***src_fields)) { \
+          for (size_t k = 0; k < tgt_count; ++k) { \
             if (src_frac_masks[i][j][k] != 0.0) \
               tgt_field[i * num_src_fields + j][k] = \
                 SCALE( \
@@ -192,11 +194,12 @@ static inline void compute_tgt_field(
       for (size_t j = 0; j < num_src_fields; ++j) { \
         memcpy(tgt_field[i * num_src_fields + j],  \
                 src_fields[i][j], tgt_buffer_sizes[j]); \
+        size_t const tgt_count = \
+          tgt_buffer_sizes[j] / sizeof(***src_fields); \
         YAC_OMP_PARALLEL \
         { \
           YAC_OMP_FOR \
-          for (size_t k = 0, offset = 0; offset < tgt_buffer_sizes[j]; \
-              ++k, offset += sizeof(***src_fields)) \
+          for (size_t k = 0; k < tgt_count; ++k) \
             tgt_field[i * num_src_fields + j][k] = \
               SCALE(tgt_field[i * num_src_fields + j][k]); \
         } \

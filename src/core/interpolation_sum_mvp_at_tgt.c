@@ -91,7 +91,7 @@ struct yac_interpolation_sum_mvp_at_tgt {
   double ** src_fields_buffer;
   size_t * tgt_pos;
   size_t tgt_count;
-  size_t * num_src_per_tgt;
+  size_t * prefix_num_src_per_tgt;
   double * weights;
   size_t * src_field_idx;
   size_t * src_idx;
@@ -115,7 +115,7 @@ static struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_new_(
   struct yac_interpolation_buffer src_send_data,
   struct yac_interpolation_buffer src_recv_data,
   struct yac_interpolation_exchange * src2tgt,
-  size_t * tgt_pos,  size_t tgt_count, size_t * num_src_per_tgt,
+  size_t * tgt_pos,  size_t tgt_count, size_t * prefix_num_src_per_tgt,
   double * weights, size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields, int with_frac_mask, int * ref_count) {
 
@@ -146,7 +146,7 @@ static struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_new_(
             num_src_fields, sizeof(*(mvp_at_tgt->src_fields_buffer)));
   mvp_at_tgt->tgt_pos = tgt_pos;
   mvp_at_tgt->tgt_count = tgt_count;
-  mvp_at_tgt->num_src_per_tgt = num_src_per_tgt;
+  mvp_at_tgt->prefix_num_src_per_tgt = prefix_num_src_per_tgt;
   mvp_at_tgt->weights = weights;
   mvp_at_tgt->src_field_idx = src_field_idx;
   mvp_at_tgt->src_idx = src_idx;
@@ -170,7 +170,13 @@ struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_new(
   size_t num_src_fields, int with_frac_mask) {
 
   size_t total_num_src = 0;
-  for (size_t i = 0; i < tgt_count; ++i) total_num_src += num_src_per_tgt[i];
+  size_t * prefix_num_src_per_tgt =
+    xmalloc((tgt_count + 1) * sizeof(*prefix_num_src_per_tgt));
+  for (size_t i = 0; i < tgt_count; ++i) {
+    prefix_num_src_per_tgt[i] = total_num_src;
+    total_num_src += num_src_per_tgt[i];
+  }
+  prefix_num_src_per_tgt[tgt_count] = total_num_src;
 
   // in case a process is both source and target, the send buffer is also used
   // to copy the send field (and send_frac_mask) in the put for the get
@@ -202,7 +208,7 @@ struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_new(
         src_redists, num_src_fields,
         collection_size, with_frac_mask, "source to target"),
       COPY_DATA(tgt_pos, tgt_count), tgt_count,
-      COPY_DATA(num_src_per_tgt, tgt_count),
+      prefix_num_src_per_tgt,
       (weights != NULL)?COPY_DATA(weights, total_num_src):NULL,
       COPY_DATA(src_field_idx, total_num_src),
       COPY_DATA(src_idx, total_num_src),
@@ -271,7 +277,7 @@ static void yac_interpolation_sum_mvp_at_tgt_execute(
     (double const * restrict *)(
       with_frac_mask?(src_recv_buffer + collection_size * num_src_fields):NULL),
     tgt_field, sum_mvp_at_tgt->tgt_pos, sum_mvp_at_tgt->tgt_count,
-    sum_mvp_at_tgt->num_src_per_tgt, sum_mvp_at_tgt->weights,
+    sum_mvp_at_tgt->prefix_num_src_per_tgt, sum_mvp_at_tgt->weights,
     sum_mvp_at_tgt->src_field_idx, sum_mvp_at_tgt->src_idx,
     num_src_fields, collection_size, frac_mask_fallback_value,
     scale_factor, scale_summand);
@@ -346,7 +352,7 @@ static void compute_tgt(
     sum_mvp_at_tgt->tgt_field,
     sum_mvp_at_tgt->tgt_pos,
     sum_mvp_at_tgt->tgt_count,
-    sum_mvp_at_tgt->num_src_per_tgt,
+    sum_mvp_at_tgt->prefix_num_src_per_tgt,
     sum_mvp_at_tgt->weights,
     sum_mvp_at_tgt->src_field_idx,
     sum_mvp_at_tgt->src_idx,
@@ -473,7 +479,7 @@ static struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_copy(
           2*sum_mvp_at_tgt->collection_size:sum_mvp_at_tgt->collection_size),
       yac_interpolation_exchange_copy(sum_mvp_at_tgt->src2tgt),
       sum_mvp_at_tgt->tgt_pos,  sum_mvp_at_tgt->tgt_count,
-      sum_mvp_at_tgt->num_src_per_tgt, sum_mvp_at_tgt->weights,
+      sum_mvp_at_tgt->prefix_num_src_per_tgt, sum_mvp_at_tgt->weights,
       sum_mvp_at_tgt->src_field_idx, sum_mvp_at_tgt->src_idx,
       sum_mvp_at_tgt->num_src_fields, sum_mvp_at_tgt->with_frac_mask,
       sum_mvp_at_tgt->ref_count);
@@ -501,7 +507,7 @@ static void yac_interpolation_sum_mvp_at_tgt_delete(
     free(sum_mvp_at_tgt->src_idx);
     free(sum_mvp_at_tgt->src_field_idx);
     free(sum_mvp_at_tgt->weights);
-    free(sum_mvp_at_tgt->num_src_per_tgt);
+    free(sum_mvp_at_tgt->prefix_num_src_per_tgt);
     free(sum_mvp_at_tgt->ref_count);
   }
   free(sum_mvp_at_tgt);

@@ -91,6 +91,7 @@ LDADD = \
     $(top_builddir)/src/utils/libyac_utils.a \
     $(top_builddir)/tests/common/libtest.a \
     $(top_builddir)/src/core/libyac_core.a \
+    $(OPENMP_CFLAGS) \
     $(LAPACK_CLIBS) \
     $(FYAML_CLIBS) \
     $(NETCDF_CLIBS) \
