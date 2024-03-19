@@ -205,13 +205,12 @@ LDADD_COMMON = \
     $(top_builddir)/tests/common/libtest.a \
     $(top_builddir)/src/mci/libyac_mci.a \
     $(top_builddir)/src/core/libyac_core.a \
-    $(OPENMP_CLIBS) \
     $(LAPACK_CLIBS) \
     $(MTIME_CLIBS) \
     $(FYAML_CLIBS) \
     $(NETCDF_CLIBS)
 
-LDADD = $(OPENMP_CFLAGS) $(LDADD_COMMON) $(YAXT_CLIBS) $(MPI_CLIBS) $(RPATH_CFLAGS)
+LDADD = $(LDADD_COMMON) $(YAXT_CLIBS) $(MPI_CLIBS) $(RPATH_CFLAGS)
 FCLDADD = $(OPENMP_FCLIBS) $(LDADD_COMMON)
 if TEST_YAXT_FC
 FCLDADD += $(YAXT_FCLIBS)

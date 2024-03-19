@@ -64,9 +64,13 @@ test_SCRIPTS_ = \
     test_interpolation_parallel5.sh \
     test_interpolation_parallel6.sh \
     test_io_config.sh \
+    test_openmp.sh \
     test_proc_sphere_part_parallel.sh
 
 # Build programs associated with test scripts:
+
+check_PROGRAMS += \
+    test_openmp.x
 
 if TEST_MPI
 
@@ -155,6 +159,7 @@ AM_CPPFLAGS = \
     -I$(top_srcdir)/tests/common
 
 AM_CFLAGS = \
+    $(OPENMP_CFLAGS) \
     $(MPI_CFLAGS) \
     $(YAXT_CFLAGS) \
     $(NETCDF_CFLAGS)
@@ -174,7 +179,7 @@ LDADD_COMMON = \
     $(LAPACK_CLIBS) \
     $(NETCDF_CLIBS)
 
-LDADD = $(OPENMP_CFLAGS) $(LDADD_COMMON) $(YAXT_CLIBS) $(MPI_CLIBS) $(RPATH_CFLAGS)
+LDADD = $(LDADD_COMMON) $(YAXT_CLIBS) $(MPI_CLIBS) $(RPATH_CFLAGS)
 FCLDADD = $(OPENMP_FCLIBS) $(LDADD_COMMON) $(YAXT_CLIBS) $(MPI_FCLIBS) $(RPATH_FCFLAGS)
 
 test_dist_grid_pair_parallel_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)

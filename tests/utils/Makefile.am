@@ -83,6 +83,7 @@ AM_CPPFLAGS = \
     -I$(top_srcdir)/tests/common
 
 AM_CFLAGS = \
+    $(OPENMP_CFLAGS) \
     $(MPI_CFLAGS) \
     $(YAXT_CFLAGS) \
     $(NETCDF_CFLAGS)

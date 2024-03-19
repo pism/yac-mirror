@@ -983,6 +983,7 @@ AC_CONFIG_FILES([
   tests/core/test_interpolation_parallel6.sh
   tests/core/test_io_config.sh
   tests/core/test_mpi_error.sh
+  tests/core/test_openmp.sh
   tests/core/test_proc_sphere_part_parallel.sh
 ],
 [chmod a+x "$ac_file"])
