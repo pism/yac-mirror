@@ -273,11 +273,10 @@ include:
 .check_warnings:
   variables:
     AWK_SCRIPT: '/warning/ || /WARNING/ || /Warning/'
+    CHECK_WARNINGS_FILE: make.err
   after_script:
-    - awk "$AWK_SCRIPT" $OUTPUT_FILE > awk.out
+    - awk "$AWK_SCRIPT" $CHECK_WARNINGS_FILE > awk.out
     - "if [ -s awk.out ]; then cat awk.out; exit 166; fi"
-  allow_failure:
-    exit_codes: 166
 
 build_externals_levante_gcc:
   extends:
@@ -383,8 +382,9 @@ test_levante_gcc:
     - .init_python
     - .check_warnings
   variables:
-    CFLAGS: -O0 -g -Wall -fsignaling-nans
-    FCFLAGS: -O0 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
+    AWK_SCRIPT: '!/_pyx/ && !/libfyaml.h/ && (/warning/ || /WARNING/ || /Warning/)'
+    CFLAGS: -O2 -g -Wall -fsignaling-nans -Wall -Wextra -Wpedantic
+    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
   script:
     - split_mpi_wrapper_command $CC
     - export CC=$smwc_CC; export MPI_CFLAGS=$smwc_CFLAGS; export MPI_CLIBS=$smwc_LDFLAGS
@@ -404,13 +404,14 @@ test_levante_gcc:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-    - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
   artifacts:
     when: on_failure
     paths:
       - config.log
       - "**/test-suite.log"
+      - $CHECK_WARNINGS_FILE
     expire_in: 30min
 
 test_levante_nvhpc:
@@ -424,6 +425,7 @@ test_levante_nvhpc:
     - .init_python
     - .check_warnings
   variables:
+    AWK_SCRIPT: '!/libfyaml.h/ && !/_pyx/ && !/diag_suppress/ && (/warning/ || /WARNING/ || /Warning/)'
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
   script:
@@ -441,7 +443,7 @@ test_levante_nvhpc:
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       yac_cv_fc_is_contiguous_works=yes
-    - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
   artifacts:
     when: on_failure
@@ -458,6 +460,9 @@ test_levante_nag:
     - .init_build_levante_nag
     - .init_externals
     - .check_warnings
+  variables:
+    CFLAGS: -O0 -g -Wall
+    FCFLAGS: -O0 -g -C=all
   script:
     - test -f ./configure || ./autogen.sh
     - >
@@ -472,7 +477,7 @@ test_levante_nag:
       --with-mtime-root=$EXTERNALS_DIR/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.9.2-ytsqvg
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
-    - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
   artifacts:
     when: on_failure
@@ -492,8 +497,8 @@ test_levante_intel:
     - .init_python
     - .check_warnings
   variables:
-    CFLAGS: -O0 -g -Wall
-    FCFLAGS: -O0 -g -warn all,noerrors,nostderrors -fpe0
+    CFLAGS: -O2 -g -Wall
+    FCFLAGS: -O2 -g -warn all,noerrors,nostderrors -fpe0
   script:
     - test -f ./configure || ./autogen.sh
     - >
@@ -507,7 +512,7 @@ test_levante_intel:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-    - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
   artifacts:
     when: on_failure
@@ -528,7 +533,7 @@ test_levante_gcc_long_double_64:
     - .check_warnings
   variables:
     CFLAGS: -O0 -g -Wall -mlong-double-64
-    FCFLAGS: -O0 -g
+    FCFLAGS: -O0 -g -Wall
   script:
     - test -f ./configure || ./autogen.sh
     - >
@@ -544,7 +549,7 @@ test_levante_gcc_long_double_64:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-    - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
   artifacts:
     when: on_failure
@@ -563,7 +568,7 @@ test_levante_gcc_core_only:
     - .check_warnings
   variables:
     CFLAGS: -O0 -g -Wall
-    FCFLAGS: -O0 -g
+    FCFLAGS: -O0 -g -Wall
   script:
     - test -f ./configure || ./autogen.sh
     - >
@@ -576,7 +581,7 @@ test_levante_gcc_core_only:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-    - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
   artifacts:
     when: on_failure
@@ -597,7 +602,7 @@ test_levante_gcc_O3:
     - .check_warnings
   variables:
     CFLAGS: -O3 -g -Wall -fsignaling-nans
-    FCFLAGS: -O3 -g -ffpe-trap=invalid
+    FCFLAGS: -O3 -g -Wall -ffpe-trap=invalid
     TIME_LIMIT: "10:00"
   script:
     - enable_maintainer_mode='no'
@@ -672,8 +677,8 @@ test_levante_gcc_disable_netcdf:
     - .init_python
     - .check_warnings
   variables:
-    CFLAGS: -O2 -g
-    FCFLAGS: -O2 -g
+    CFLAGS: -O2 -g -Wall
+    FCFLAGS: -O2 -g -Wall
   script:
     - test -f ./configure || ./autogen.sh
     - >
@@ -689,7 +694,7 @@ test_levante_gcc_disable_netcdf:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-    - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
   artifacts:
     when: on_failure
@@ -709,8 +714,8 @@ test_levante_gcc_openmp:
     - .init_python
     - .check_warnings
   variables:
-    CFLAGS: -O0 -g -Wall -fsignaling-nans
-    FCFLAGS: -O0 -g -Wall -ffpe-trap=invalid -fcheck=bounds
+    CFLAGS: -O2 -g -Wall -fsignaling-nans
+    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds
     OMP_NUM_THREADS: 4
   script:
     - test -f ./configure || ./autogen.sh
@@ -728,7 +733,7 @@ test_levante_gcc_openmp:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-    - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
   artifacts:
     when: on_failure
@@ -745,6 +750,9 @@ test_macos_gcc:
     - .init_build_macos_gcc
     - .init_externals
     - .check_warnings
+  variables:
+    CFLAGS: -O2 -g -Wall
+    FCFLAGS: -O2 -g -Wall
   script:
     - test -f ./configure || ./autogen.sh
     - >
@@ -758,7 +766,7 @@ test_macos_gcc:
       --with-mtime-root=$EXTERNALS_DIR/mtime
       --with-netcdf-root=/opt/local
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
-    - make check AM_COLOR_TESTS=no TESTS=
+    - make check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
   artifacts:
     when: on_failure
@@ -777,10 +785,10 @@ gen_doxy_html:
   variables:
     PLANTUML_JAR: '/usr/share/java/plantuml.jar'
     AWK_SCRIPT: '/warning/ && !/doc\/Doxyfile/ && !/doxygen -u/ && !/DOT_GRAPH_MAX_NODES/'
-    OUTPUT_FILE: doxy.err
+    CHECK_WARNINGS_FILE: doxy.err
   script:
     - doxygen --version
-    - doxygen doc/Doxyfile 2> >(tee doxy.err)
+    - doxygen doc/Doxyfile 2> >(tee $CHECK_WARNINGS_FILE)
   artifacts:
     expire_in: 30min
     paths:
