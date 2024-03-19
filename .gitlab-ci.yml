@@ -104,6 +104,14 @@ include:
     - *levante_basic_environment
     - module load openmpi/4.1.2-gcc-11.2.0 intel-oneapi-mkl/2022.0.1-gcc-11.2.0
 
+.init_build_levante_nvhpc:
+  extends: .init_build_levante
+  variables:
+    COMPILER_ID: nvhpc
+  before_script:
+    - *levante_basic_environment
+    - module load openmpi/4.1.6-nvhpc-23.9 intel-oneapi-mkl/2022.0.1-gcc-11.2.0
+
 .init_build_levante_intel:
   extends: .init_build_levante
   variables:
@@ -139,7 +147,7 @@ include:
   extends: .init_externals
   variables:
     GIT_STRATEGY: none
-    YAXT_TAG: release-0.9.1
+    YAXT_TAG: release-0.10.1-preview
     MTIME_TAG: 1.0.10
     CACHE_KEY: runner-$CI_RUNNER_ID-$COMPILER_ID-externals-$YAXT_TAG-$MTIME_TAG
     EXTERNALS_BUILD_DIR: $CI_PROJECT_DIR/externals_build
@@ -216,6 +224,15 @@ build_externals_levante_gcc:
     - .init_build_levante_gcc
     - .build_externals
 
+build_externals_levante_nvhpc:
+  variables:
+    CFLAGS: -fPIC
+    FCFLAGS: -fPIC
+    LDFLAGS: -fPIC
+  extends:
+    - .init_build_levante_nvhpc
+    - .build_externals
+
 build_externals_levante_intel:
   extends:
     - .init_build_levante_intel
@@ -232,6 +249,11 @@ build_externals_macos_gcc:
 setup_python_levante_gcc:
   extends:
     - .init_build_levante_gcc
+    - .setup_python
+
+setup_python_levante_nvhpc:
+  extends:
+    - .init_build_levante_nvhpc
     - .setup_python
 
 setup_python_levante_intel:
@@ -320,6 +342,48 @@ test_levante_gcc:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
+    - make check
+  artifacts:
+    when: on_failure
+    paths:
+      - config.log
+      - "**/test-suite.log"
+    expire_in: 30min
+
+# NVHPC 23.3 and older versions are not able to correctly detect whether
+# an error in Fortran is contiguous or not. This is checked in the configure.
+# In order to still run the test suite, we have to disable this check.
+test_levante_nvhpc:
+  stage: test
+  needs:
+    - build_externals_levante_nvhpc
+    - setup_python_levante_nvhpc
+  extends:
+    - .init_build_levante_nvhpc
+    - .init_externals
+    - .init_python
+    - .check_warnings
+  variables:
+    CFLAGS: -O0 -g -Wall
+    FCFLAGS: -O0 -g -Wall -D'is_contiguous(arg)=.TRUE.'
+  script:
+    - test -f ./configure || ./autogen.sh
+    - >
+      ./configure
+      --disable-mpi-checks
+      --disable-openmp
+      --disable-silent-rules
+      --enable-concurrent-mpi-tests
+      --enable-python-bindings
+      --with-pic
+      --with-external-mtime
+      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
+      --with-mtime-root=$EXTERNALS_DIR/mtime
+      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
+      --with-yaxt-root=$EXTERNALS_DIR/yaxt
+      MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
+      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
+      yac_cv_fc_is_contiguous_works=yes
     - make check
   artifacts:
     when: on_failure
