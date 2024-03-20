@@ -454,7 +454,8 @@ int main(int argc, char *argv[]) {
     // stencil -> we compute it only once)
     size_t tgt_count[num_procs] = {2,5,0,0};
     // number of source points per stencil
-    size_t num_src_per_tgt[num_procs][5] = {{4,4},{4,4,1,2,2},{-1},{-1}};
+    size_t num_src_per_tgt[num_procs][5] =
+      {{4,4},{4,4,1,2,2},{(size_t)-1},{(size_t)-1}};
     double weights[num_procs][13] =
       {{0.1,0.2,0.3,0.4,
         1.4,1.5,1.6,1.7},
@@ -472,7 +473,7 @@ int main(int argc, char *argv[]) {
         0,1,0,1,
         1,
         0,0,
-        1,1},{-1},{-1}};
+        1,1},{(size_t)-1},{(size_t)-1}};
     // source index; position of the respective source point within the source
     // field or halo buffer
     size_t src_idx[num_procs][13] =
@@ -482,7 +483,7 @@ int main(int argc, char *argv[]) {
         2,2,3,3,
         3,
         1,2,
-        1,2},{-1},{-1}};
+        1,2},{(size_t)-1},{(size_t)-1}};
 
     // the results from the stencil computation get send directly to their
     // final location in the destination buffer on the respective process using
@@ -629,7 +630,8 @@ int main(int argc, char *argv[]) {
     // stencil -> we compute it only once)
     size_t tgt_count[num_procs] = {2,5,0,0};
     // number of source points per stencil
-    size_t num_src_per_tgt[num_procs][5] = {{4,4},{4,4,1,2,2},{-1},{-1}};
+    size_t num_src_per_tgt[num_procs][5] =
+      {{4,4},{4,4,1,2,2},{(size_t)-1},{(size_t)-1}};
     double weights[num_procs][13] =
       {{0.1,0.2,0.3,0.4,
         1.4,1.5,1.6,1.7},
@@ -647,7 +649,7 @@ int main(int argc, char *argv[]) {
         0,1,0,1,
         1,
         0,0,
-        1,1},{-1},{-1}};
+        1,1},{(size_t)-1},{(size_t)-1}};
     // source index; position of the respective source point within the source
     // field or halo buffer
     size_t src_idx[num_procs][13] =
@@ -657,7 +659,7 @@ int main(int argc, char *argv[]) {
         2,2,3,3,
         3,
         1,2,
-        1,2},{-1},{-1}};
+        1,2},{(size_t)-1},{(size_t)-1}};
 
     // the results from the stencil computation get send directly to their
     // final location in the destination buffer on the respective process using
@@ -814,11 +816,13 @@ int main(int argc, char *argv[]) {
     }
 
     // positions of target points to be written
-    size_t tgt_pos[num_procs][4] = {{-1},{0,1,2,3},{0,1,2,3},{-1}};
+    size_t tgt_pos[num_procs][4] =
+      {{(size_t)-1},{0,1,2,3},{0,1,2,3},{(size_t)-1}};
     // number of entries in tgt_pos
     size_t tgt_count[num_procs] = {0,4,4,0};
     // number of source points per stencil
-    size_t num_src_per_tgt[num_procs][4] = {{-1},{4,4,4,1},{4,4,2,2},{-1}};
+    size_t num_src_per_tgt[num_procs][4] =
+      {{(size_t)-1},{4,4,4,1},{4,4,2,2},{(size_t)-1}};
     double weights[num_procs][13] =
       {{-1},
        {0.1,0.2,0.3,0.4,
@@ -833,7 +837,7 @@ int main(int argc, char *argv[]) {
     // source field index for each source point used in the stencils (SIZE_MAX
     // indicates that the respective source point is in the halo buffer)
     size_t src_field_idx[num_procs][13] =
-      {{-1},
+      {{(size_t)-1},
        {SIZE_MAX,SIZE_MAX,SIZE_MAX,SIZE_MAX,
         SIZE_MAX,SIZE_MAX,1,0,
         0,1,0,1,
@@ -842,14 +846,14 @@ int main(int argc, char *argv[]) {
         SIZE_MAX,SIZE_MAX,SIZE_MAX,SIZE_MAX,
         SIZE_MAX,SIZE_MAX,
         SIZE_MAX,SIZE_MAX},
-       {-1}};
+       {(size_t)-1}};
     // source index; position of the respective source point within the source
     // field or halo buffer
     size_t src_idx[num_procs][13] =
-      {{-1},
+      {{(size_t)-1},
        {0,2,1,3, 1,3,0,1, 2,2,3,3, 3},
        {1,6,8,4, 0,5,1,6, 2,3, 7,8},
-       {-1}};
+       {(size_t)-1}};
 
     for (int scaling_factor_idx = 0;
          scaling_factor_idx < NUM_SCALING_FACTORS; ++scaling_factor_idx) {
@@ -971,11 +975,13 @@ int main(int argc, char *argv[]) {
     }
 
     // positions of target points to be written
-    size_t tgt_pos[num_procs][4] = {{-1},{0,1,2,3},{0,1,2,3},{-1}};
+    size_t tgt_pos[num_procs][4] =
+      {{(size_t)-1},{0,1,2,3},{0,1,2,3},{(size_t)-1}};
     // number of entries in tgt_pos
     size_t tgt_count[num_procs] = {0,4,4,0};
     // number of source points per stencil
-    size_t num_src_per_tgt[num_procs][4] = {{-1},{4,4,4,1},{4,4,2,2},{-1}};
+    size_t num_src_per_tgt[num_procs][4] =
+      {{(size_t)-1},{4,4,4,1},{4,4,2,2},{(size_t)-1}};
     double weights[num_procs][13] =
       {{-1},
        {0.1,0.2,0.3,0.4,
@@ -990,7 +996,7 @@ int main(int argc, char *argv[]) {
     // source field index for each source point used in the stencils (SIZE_MAX
     // indicates that the respective source point is in the halo buffer)
     size_t src_field_idx[num_procs][13] =
-      {{-1},
+      {{(size_t)-1},
        {SIZE_MAX,SIZE_MAX,SIZE_MAX,SIZE_MAX,
         SIZE_MAX,SIZE_MAX,1,0,
         0,1,0,1,
@@ -999,14 +1005,14 @@ int main(int argc, char *argv[]) {
         SIZE_MAX,SIZE_MAX,SIZE_MAX,SIZE_MAX,
         SIZE_MAX,SIZE_MAX,
         SIZE_MAX,SIZE_MAX},
-       {-1}};
+       {(size_t)-1}};
     // source index; position of the respective source point within the source
     // field or halo buffer
     size_t src_idx[num_procs][13] =
-      {{-1},
+      {{(size_t)-1},
        {0,2,1,3, 1,3,0,1, 2,2,3,3, 3},
        {1,6,8,4, 0,5,1,6, 2,3, 7,8},
-       {-1}};
+       {(size_t)-1}};
 
     for (int scaling_factor_idx = 0;
          scaling_factor_idx < NUM_SCALING_FACTORS; ++scaling_factor_idx) {
