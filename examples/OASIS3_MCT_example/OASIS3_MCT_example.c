@@ -121,7 +121,8 @@ int main (int argc, char *argv[]) {
 
   for (unsigned i = 0; i < num_components; ++i) {
 
-    if (config_per_global_rank[global_rank].grid_idx[i] == -1) {
+    if (config_per_global_rank[global_rank].grid_idx[i] ==
+        (unsigned)-1) {
       num_fields_per_grid[i] = 0;
       continue;
     }
@@ -264,7 +265,7 @@ static void setup_process_config() {
     config_per_global_rank[rank].component_idx[1] = 3;
     config_per_global_rank[rank].component_idx[2] = 5;
     config_per_global_rank[rank].num_components = 3;
-    config_per_global_rank[rank].grid_idx[0] = -1;
+    config_per_global_rank[rank].grid_idx[0] = (unsigned)-1;
     config_per_global_rank[rank].grid_idx[1] = 2;
     config_per_global_rank[rank].grid_idx[2] = 4;
   }
@@ -273,7 +274,7 @@ static void setup_process_config() {
     config_per_global_rank[rank].component_idx[1] = 4;
     config_per_global_rank[rank].component_idx[2] = 5;
     config_per_global_rank[rank].num_components = 3;
-    config_per_global_rank[rank].grid_idx[0] = -1;
+    config_per_global_rank[rank].grid_idx[0] = (unsigned)-1;
     config_per_global_rank[rank].grid_idx[1] = 3;
     config_per_global_rank[rank].grid_idx[2] = 4;
   }
@@ -281,18 +282,18 @@ static void setup_process_config() {
     config_per_global_rank[rank].component_idx[0] = 2;
     config_per_global_rank[rank].component_idx[1] = 4;
     config_per_global_rank[rank].num_components = 2;
-    config_per_global_rank[rank].grid_idx[0] = -1;
+    config_per_global_rank[rank].grid_idx[0] = (unsigned)-1;
     config_per_global_rank[rank].grid_idx[1] = 3;
   }
   for (; rank < 34; ++rank) {
     config_per_global_rank[rank].component_idx[0] = 2;
     config_per_global_rank[rank].num_components = 1;
-    config_per_global_rank[rank].grid_idx[0] = -1;
+    config_per_global_rank[rank].grid_idx[0] = (unsigned)-1;
   }
   for (; rank < 38; ++rank) {
     config_per_global_rank[rank].component_idx[0] = 6;
     config_per_global_rank[rank].num_components = 1;
-    config_per_global_rank[rank].grid_idx[0] = -1;
+    config_per_global_rank[rank].grid_idx[0] = (unsigned)-1;
   }
 }
 
