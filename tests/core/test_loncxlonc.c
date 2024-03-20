@@ -11,11 +11,11 @@ static void test_loncxlonc(double lon_a, double lat_a, double lon_b, double lat_
 
 int main (void) {
 
-   unsigned const p_between_ab = 1 << 0;
-   unsigned const q_between_ab = 1 << 1;
-   unsigned const p_between_cd = 1 << 2;
-   unsigned const q_between_cd = 1 << 3;
-   unsigned const circles_are_identically = 1 << 4;
+   int const p_between_ab = 1 << 0;
+   int const q_between_ab = 1 << 1;
+   int const p_between_cd = 1 << 2;
+   int const q_between_cd = 1 << 3;
+   int const circles_are_identically = 1 << 4;
 
    // two circles of longitude on the same plane that intersect
 
