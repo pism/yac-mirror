@@ -243,7 +243,8 @@ static void zero_point_test() {
   size_t * num_local_point_ids =
     xmalloc(num_points * sizeof(*num_local_point_ids));
 
-  for (size_t i = 0; i < num_points; ++i) num_local_point_ids[i] = -1;
+  for (size_t i = 0; i < num_points; ++i)
+    num_local_point_ids[i] = (size_t)-1;
   yac_point_sphere_part_search_NN(
     search, num_points, xyz_coordinates, NULL, NULL, NULL, &local_point_ids,
     &local_point_ids_array_size, num_local_point_ids);
@@ -251,7 +252,8 @@ static void zero_point_test() {
   for (size_t i = 0; i < num_points; ++i)
     if (num_local_point_ids[i] != 0) PUT_ERR("zero_point_test: wrong result\n");
 
-  for (size_t i = 0; i < num_points; ++i) num_local_point_ids[i] = -1;
+  for (size_t i = 0; i < num_points; ++i)
+    num_local_point_ids[i] = (size_t)-1;
   yac_point_sphere_part_search_NNN(
     search, num_points, xyz_coordinates, 16, NULL, NULL, NULL, NULL,
     &local_point_ids, &local_point_ids_array_size, num_local_point_ids);
@@ -307,7 +309,8 @@ static void empty_branch_test(size_t num_points_a) {
           compare_distance_index);
   }
 
-  for (size_t i = 0; i < num_points_b; ++i) num_local_point_ids[i] = -1;
+  for (size_t i = 0; i < num_points_b; ++i)
+    num_local_point_ids[i] = (size_t)-1;
   yac_point_sphere_part_search_NN(
     search, num_points_b, xyz_coordinates_b, NULL, NULL, NULL,
     &local_point_ids, &local_point_ids_array_size, num_local_point_ids);
