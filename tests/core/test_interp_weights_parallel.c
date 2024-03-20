@@ -88,17 +88,22 @@ int main(int argc, char** argv) {
     //   of the target points
     int is_src = comm_rank < 3;
 
-    int const src_proc_count = 3;
-    int const tgt_proc_count = 2;
+    enum {
+      SRC_PROC_COUNT = 3,
+      TGT_PROC_COUNT = 2,
+      LOCAL_SIZE = 3 * 2 * 2,
+    };
+    int const src_proc_count = SRC_PROC_COUNT;
+    int const tgt_proc_count = TGT_PROC_COUNT;
     size_t const global_size =
       src_proc_count * tgt_proc_count * (src_proc_count + tgt_proc_count) * 2;
     size_t const local_size = global_size / (src_proc_count + tgt_proc_count);
 
-    double wsum_weights[3*local_size];
-    double sum_weights[3*local_size];
-    double direct_weights[local_size];
-    size_t wsum_num_src_per_tgt[local_size];
-    size_t direct_num_src_per_tgt[local_size];
+    double wsum_weights[3*LOCAL_SIZE];
+    double sum_weights[3*LOCAL_SIZE];
+    double direct_weights[LOCAL_SIZE];
+    size_t wsum_num_src_per_tgt[LOCAL_SIZE];
+    size_t direct_num_src_per_tgt[LOCAL_SIZE];
     struct remote_points * default_tgts = xmalloc(1 * sizeof(*default_tgts));
     default_tgts->data = xmalloc(local_size * sizeof(*default_tgts->data));
     struct remote_points none_tgts;
@@ -184,7 +189,7 @@ int main(int argc, char** argv) {
       yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                           num_src_fields, src_fields, tgt_field);
 
-    for (size_t i = 0; i < (1 << (2 * (src_proc_count + tgt_proc_count))); ++i) {
+    for (size_t i = 0; i < (1 << (2 * (SRC_PROC_COUNT + TGT_PROC_COUNT))); ++i) {
 
       enum weight_type weight_type[src_proc_count + tgt_proc_count];
       int max_weight_type = 0;
