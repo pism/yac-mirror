@@ -1346,10 +1346,6 @@ void yac_cget_ext_couple_config_scale_summand(int ext_couple_config_id,
 void yac_cset_ext_couple_config_src_mask_names_(
   struct yac_ext_couple_config * ext_couple_config,
   size_t num_src_mask_names, char const * const * src_mask_names) {
-  YAC_ASSERT_F(num_src_mask_names >= 0,
-    "ERROR(yac_cset_ext_couple_config_src_mask_names_): "
-    "\"%zu\" is not a valid number of source mask names",
-    num_src_mask_names)
   if (ext_couple_config->num_src_mask_names > 0)
     for (size_t i = 0; i < ext_couple_config->num_src_mask_names; ++i)
       free(ext_couple_config->src_mask_names[i]);
