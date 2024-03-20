@@ -335,7 +335,8 @@ struct interp_method_parameter {
 // interpolation method average
 DEF_INTERP_METHOD(average,
   DEF_INTERP_STACK_ADD(average,
-    parameters[0].enum_value, parameters[1].bool_value),
+    (enum yac_interp_avg_weight_type)parameters[0].enum_value,
+    parameters[1].bool_value),
   enum yac_interp_avg_weight_type reduction_type;
   DEF_INTERP_STACK_GET(average,
     &reduction_type, &parameter_values[1].bool_value)
@@ -351,7 +352,8 @@ DEF_INTERP_METHOD(average,
 // interpolation method nearest corner cells
 DEF_INTERP_METHOD(ncc,
   DEF_INTERP_STACK_ADD(ncc,
-    parameters[0].enum_value, parameters[1].bool_value),
+    (enum yac_interp_ncc_weight_type)parameters[0].enum_value,
+    parameters[1].bool_value),
   enum yac_interp_ncc_weight_type weight_type;
   DEF_INTERP_STACK_GET(ncc,
     &weight_type, &parameter_values[1].bool_value)
@@ -366,7 +368,8 @@ DEF_INTERP_METHOD(ncc,
 // interpolation method n-nearest neighbor
 DEF_INTERP_METHOD(nnn,
   DEF_INTERP_STACK_ADD(nnn,
-    parameters[0].enum_value, (size_t)parameters[1].int_value,
+    (enum yac_interp_nnn_weight_type)parameters[0].enum_value,
+    (size_t)parameters[1].int_value,
     parameters[2].dble_value),
   enum yac_interp_nnn_weight_type type;
   size_t n;
@@ -390,7 +393,7 @@ DEF_INTERP_METHOD(conservative,
     parameters[0].int_value,
     parameters[1].bool_value,
     parameters[2].bool_value,
-    parameters[3].enum_value),
+    (enum yac_interp_method_conserv_normalisation)parameters[3].enum_value),
   enum yac_interp_method_conserv_normalisation normalisation;
   DEF_INTERP_STACK_GET(conservative,
     &parameter_values[0].int_value,
@@ -412,8 +415,8 @@ DEF_INTERP_METHOD(source_to_target_map,
   DEF_INTERP_STACK_ADD(spmap,
     parameters[0].dble_value,
     parameters[1].dble_value,
-    parameters[2].enum_value,
-    parameters[3].enum_value),
+    (enum yac_interp_spmap_weight_type)parameters[2].enum_value,
+    (enum yac_interp_spmap_scale_type)parameters[3].enum_value),
   enum yac_interp_spmap_weight_type weight_type;
   enum yac_interp_spmap_scale_type scale_type;
   DEF_INTERP_STACK_GET(spmap,
@@ -500,7 +503,8 @@ DEF_INTERP_METHOD(bernstein_bezier,
 // interpolation method radial basis function
 DEF_INTERP_METHOD(rbf,
   DEF_INTERP_STACK_ADD(nnn,
-    YAC_INTERP_NNN_RBF, (size_t)parameters[0].int_value,
+    (enum yac_interp_nnn_weight_type)YAC_INTERP_NNN_RBF,
+    (size_t)parameters[0].int_value,
     parameters[1].dble_value),
   enum yac_interp_nnn_weight_type type;
   size_t n;
