@@ -276,8 +276,6 @@ lat_edge_correction(double base_vec[3], double a[3], double b[3]) {
   }
 }
 
-
-
 double yac_pole_area(struct yac_grid_cell cell) {
 
   size_t const M = cell.num_corners;

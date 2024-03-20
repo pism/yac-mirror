@@ -107,19 +107,6 @@ static inline int compare_cell_vertex_ids_with_index_ids_id(
   return (a->cell_id > b->cell_id) - (a->cell_id < b->cell_id);
 }
 
-static inline int compare_point_with_index_coord_i(
-  const void * a_, const void * b_) {
-
-  struct point_with_index * a = (struct point_with_index *)a_;
-  struct point_with_index * b = (struct point_with_index *)b_;
-
-  int ret = (a->lon > b->lon) - (a->lon < b->lon);
-  if (ret) return ret;
-  ret = (a->lat > b->lat) - (a->lat < b->lat);
-  if (ret) return ret;
-  return (a->i > b->i) - (a->i < b->i);
-}
-
 static inline int compare_point_with_index_coord_id(
   const void * a_, const void * b_) {
 
