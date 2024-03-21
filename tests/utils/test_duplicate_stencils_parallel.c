@@ -67,7 +67,7 @@ int main(int argc, char** argv) {
 
   // duplicate some stencils
   yac_int tgt_orig_global_id[3][4] = {{8,9},{-1},{0,1,8,9}};
-  size_t tgt_duplicated_idx[3][4] = {{3,4},{-1},{0,1,3,4}};
+  size_t tgt_duplicated_idx[3][4] = {{3,4},{SIZE_MAX},{0,1,3,4}};
   size_t nbr_duplicated[3] = {2,0,4};
   yac_duplicate_stencils(
     weights, grid, tgt_orig_global_id[comm_rank],
