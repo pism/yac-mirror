@@ -110,8 +110,8 @@ PROGRAM main
   IF (is_empty_source) THEN
      ! The empty source process defines an empty grid
      CALL yac_fdef_grid(src_grid_name, &
-          0, 0, 0, [DOUBLE PRECISION :: ], [DOUBLE PRECISION :: ], &
-          RESHAPE([INTEGER :: ], [ 0,0 ]), grid_id)
+          0, 0, 0, [INTEGER :: ], [REAL :: ], &
+          [REAL :: ], [INTEGER :: ], grid_id)
      ! define points at the vertices of the grid
      CALL yac_fdef_points(                    &
           grid_id, 0, YAC_LOCATION_CORNER, &
