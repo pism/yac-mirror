@@ -191,7 +191,7 @@ int main(int argc, char** argv) {
 
     for (size_t i = 0; i < (1 << (2 * (SRC_PROC_COUNT + TGT_PROC_COUNT))); ++i) {
 
-      enum weight_type weight_type[src_proc_count + tgt_proc_count];
+      enum weight_type weight_type[SRC_PROC_COUNT + TGT_PROC_COUNT];
       int max_weight_type = 0;
 
       for (size_t j = 0; j < src_proc_count + tgt_proc_count; ++j) {
