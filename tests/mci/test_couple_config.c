@@ -408,7 +408,7 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
               couple_config, couple_idx, field_couple_idx),
             yac_time_to_ISO(
               ref_coupling_period[ref_couple_idx][ref_field_couple_idx],
-              YAC_TIME_UNIT_SECOND)))
+              C_SECOND)))
         PUT_ERR("ERROR in yac_couple_config_get_coupling_period\n");
 
       if (yac_couple_config_get_coupling_period_operation(
@@ -427,7 +427,7 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
             src_timestep,
             yac_time_to_ISO(
               ref_timestep[ref_couple_idx][ref_field_couple_idx][0],
-              YAC_TIME_UNIT_SECOND)) ||
+              C_SECOND)) ||
           (src_lag != ref_lag[ref_couple_idx][ref_field_couple_idx][0]))
         PUT_ERR("ERROR in yac_couple_config_get_source_timestep\n");
 
@@ -442,7 +442,7 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
             tgt_timestep,
             yac_time_to_ISO(
               ref_timestep[ref_couple_idx][ref_field_couple_idx][1],
-              YAC_TIME_UNIT_SECOND)) ||
+              C_SECOND)) ||
           (tgt_lag != ref_lag[ref_couple_idx][ref_field_couple_idx][1]))
         PUT_ERR("ERROR in yac_couple_config_get_target_timestep\n");
 
@@ -537,19 +537,19 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
   // only rank 0 provides a valid collection size
   yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid1", "sea_surface_temperature",
-    yac_time_to_ISO("1", YAC_TIME_UNIT_SECOND), (rank == 0)?3:SIZE_MAX);
+    yac_time_to_ISO("1", C_SECOND), (rank == 0)?3:SIZE_MAX);
   yac_couple_config_component_add_field(
     couple_config, "ICON-A", "grid3", "sea_surface_temperature",
-    yac_time_to_ISO("10", YAC_TIME_UNIT_SECOND), (rank == 0)?3:SIZE_MAX);
+    yac_time_to_ISO("10", C_SECOND), (rank == 0)?3:SIZE_MAX);
 
   // only rank 1 provides a valid collection size and
   // fractional mask fallback value
   yac_couple_config_component_add_field(
     couple_config, "ICON-A", "grid3", "wind_speed",
-    yac_time_to_ISO("2", YAC_TIME_UNIT_SECOND), (rank == 1)?3:SIZE_MAX);
+    yac_time_to_ISO("2", C_SECOND), (rank == 1)?3:SIZE_MAX);
   yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid1", "wind_speed",
-    yac_time_to_ISO("20", YAC_TIME_UNIT_SECOND), (rank == 1)?3:SIZE_MAX);
+    yac_time_to_ISO("20", C_SECOND), (rank == 1)?3:SIZE_MAX);
   if (rank == 1) {
     yac_couple_config_field_enable_frac_mask(
       couple_config, "ICON-A", "grid3", "wind_speed", 1.0);
@@ -560,10 +560,10 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
   // only rank 0 provides a valid timestep
   yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid1", "water_flux_into_sea_water",
-    (rank == 0)?yac_time_to_ISO("3", YAC_TIME_UNIT_SECOND):NULL, 4);
+    (rank == 0)?yac_time_to_ISO("3", C_SECOND):NULL, 4);
   yac_couple_config_component_add_field(
     couple_config, "ICON-A", "grid3", "water_flux_into_sea_water",
-    (rank == 0)?yac_time_to_ISO("30", YAC_TIME_UNIT_SECOND):NULL, 4);
+    (rank == 0)?yac_time_to_ISO("30", C_SECOND):NULL, 4);
   yac_couple_config_field_enable_frac_mask(
     couple_config, "ICON-O", "grid1", "water_flux_into_sea_water", 0.0);
   yac_couple_config_field_enable_frac_mask(
@@ -572,10 +572,10 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
   // only rank 1 provides a valid timestep
   yac_couple_config_component_add_field(
     couple_config, "ICON-A", "grid3", "grid_eastward_wind",
-    (rank == 1)?yac_time_to_ISO("4", YAC_TIME_UNIT_SECOND):NULL, 4);
+    (rank == 1)?yac_time_to_ISO("4", C_SECOND):NULL, 4);
   yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid2", "grid_eastward_wind",
-    (rank == 1)?yac_time_to_ISO("40", YAC_TIME_UNIT_SECOND):NULL, 4);
+    (rank == 1)?yac_time_to_ISO("40", C_SECOND):NULL, 4);
   yac_couple_config_field_enable_frac_mask(
     couple_config, "ICON-A", "grid3", "grid_eastward_wind", 0.0);
   yac_couple_config_field_enable_frac_mask(
@@ -583,23 +583,23 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
 
   yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid2", "grid_northward_wind",
-    yac_time_to_ISO("5", YAC_TIME_UNIT_SECOND), 5);
+    yac_time_to_ISO("5", C_SECOND), 5);
   yac_couple_config_component_add_field(
     couple_config, "ICON-A", "grid3", "grid_northward_wind",
-    yac_time_to_ISO("50", YAC_TIME_UNIT_SECOND), 5);
+    yac_time_to_ISO("50", C_SECOND), 5);
 
   yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid2", "grid_northward_wind",
-    yac_time_to_ISO("5", YAC_TIME_UNIT_SECOND), 5);
+    yac_time_to_ISO("5", C_SECOND), 5);
   yac_couple_config_component_add_field(
     couple_config, "DUMMY", "grid4", "grid_northward_wind",
-    yac_time_to_ISO("50", YAC_TIME_UNIT_SECOND), 5);
+    yac_time_to_ISO("50", C_SECOND), 5);
 
   // add couple by hand
   if (rank == 0) {
     yac_couple_config_component_add_field(
       couple_config, "ICON-O", "grid2", "manual_field",
-      yac_time_to_ISO("60", YAC_TIME_UNIT_SECOND), 2);
+      yac_time_to_ISO("60", C_SECOND), 2);
     struct yac_interp_stack_config * interp_stack =
       yac_interp_stack_config_new();
     yac_interp_stack_config_add_average(interp_stack, YAC_INTERP_AVG_ARITHMETIC, 0);
@@ -607,7 +607,7 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
     yac_couple_config_def_couple(
       couple_config, "DUMMY", "grid4", "manual_field",
       "ICON-O", "grid2", "manual_field",
-      yac_time_to_ISO("60", YAC_TIME_UNIT_SECOND), TIME_NONE,
+      yac_time_to_ISO("60", C_SECOND), TIME_NONE,
       interp_stack, 0, 0, NULL, 0, 9.0/5.0, 32.0,
       2, (char const *[]){"src_mask1", "src_mask2"},
       "tgt_mask");
@@ -615,7 +615,7 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
   } else if (rank == 1) {
     yac_couple_config_component_add_field(
       couple_config, "DUMMY", "grid4", "manual_field",
-      yac_time_to_ISO("6", YAC_TIME_UNIT_SECOND), 2);
+      yac_time_to_ISO("6", C_SECOND), 2);
   }
 
   // rank zero reads in couplings from YAML configuration file
@@ -658,55 +658,55 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
     couple_config, "grid2", "grid2_meta");
   yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid1", "sea_surface_temperature",
-    yac_time_to_ISO("1", YAC_TIME_UNIT_SECOND), 3);
+    yac_time_to_ISO("1", C_SECOND), 3);
   yac_couple_config_component_add_field(
     couple_config, "ICON-A", "grid3", "sea_surface_temperature",
-    yac_time_to_ISO("10", YAC_TIME_UNIT_SECOND), 3);
+    yac_time_to_ISO("10", C_SECOND), 3);
   yac_couple_config_component_add_field(
     couple_config, "ICON-A", "grid3", "wind_speed",
-    yac_time_to_ISO("2", YAC_TIME_UNIT_SECOND), 3);
+    yac_time_to_ISO("2", C_SECOND), 3);
   yac_couple_config_field_enable_frac_mask(
     couple_config, "ICON-A", "grid3", "wind_speed", 1.0);
   yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid1", "wind_speed",
-    yac_time_to_ISO("20", YAC_TIME_UNIT_SECOND), 3);
+    yac_time_to_ISO("20", C_SECOND), 3);
   yac_couple_config_field_enable_frac_mask(
     couple_config, "ICON-O", "grid1", "wind_speed", 1.0);
   yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid1", "water_flux_into_sea_water",
-    yac_time_to_ISO("3", YAC_TIME_UNIT_SECOND), 4);
+    yac_time_to_ISO("3", C_SECOND), 4);
   yac_couple_config_field_enable_frac_mask(
     couple_config, "ICON-O", "grid1", "water_flux_into_sea_water", 0.0);
   yac_couple_config_component_add_field(
     couple_config, "ICON-A", "grid3", "water_flux_into_sea_water",
-    yac_time_to_ISO("30", YAC_TIME_UNIT_SECOND), 4);
+    yac_time_to_ISO("30", C_SECOND), 4);
   yac_couple_config_field_enable_frac_mask(
     couple_config, "ICON-A", "grid3", "water_flux_into_sea_water", 0.0);
   yac_couple_config_component_add_field(
     couple_config, "ICON-A", "grid3", "grid_eastward_wind",
-    yac_time_to_ISO("4", YAC_TIME_UNIT_SECOND), 4);
+    yac_time_to_ISO("4", C_SECOND), 4);
   yac_couple_config_field_enable_frac_mask(
     couple_config, "ICON-A", "grid3", "grid_eastward_wind", 0.0);
   yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid2", "grid_eastward_wind",
-    yac_time_to_ISO("40", YAC_TIME_UNIT_SECOND), 4);
+    yac_time_to_ISO("40", C_SECOND), 4);
   yac_couple_config_field_enable_frac_mask(
     couple_config, "ICON-O", "grid2", "grid_eastward_wind", 0.0);
   yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid2", "grid_northward_wind",
-    yac_time_to_ISO("5", YAC_TIME_UNIT_SECOND), 5);
+    yac_time_to_ISO("5", C_SECOND), 5);
   yac_couple_config_component_add_field(
     couple_config, "ICON-A", "grid3", "grid_northward_wind",
-    yac_time_to_ISO("50", YAC_TIME_UNIT_SECOND), 5);
+    yac_time_to_ISO("50", C_SECOND), 5);
   yac_couple_config_component_add_field(
     couple_config, "DUMMY", "grid4", "grid_northward_wind",
-    yac_time_to_ISO("50", YAC_TIME_UNIT_SECOND), 5);
+    yac_time_to_ISO("50", C_SECOND), 5);
   yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid2", "manual_field",
-    yac_time_to_ISO("60", YAC_TIME_UNIT_SECOND), 2);
+    yac_time_to_ISO("60", C_SECOND), 2);
   yac_couple_config_component_add_field(
     couple_config, "DUMMY", "grid4", "manual_field",
-    yac_time_to_ISO("6", YAC_TIME_UNIT_SECOND), 2);
+    yac_time_to_ISO("6", C_SECOND), 2);
 
   return couple_config;
 }
