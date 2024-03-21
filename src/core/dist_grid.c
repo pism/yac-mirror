@@ -1465,7 +1465,7 @@ static void generate_ce_ids(
                       total_rdispls[comm_size - 1];
 
   yac_int * yac_int_buffer =
-    xmalloc((local_data_count + recv_count) * sizeof(*yac_int_buffer));
+    xcalloc((local_data_count + recv_count), sizeof(*yac_int_buffer));
   yac_int * send_buffer = yac_int_buffer;
   yac_int * recv_buffer = yac_int_buffer + local_data_count;
 
@@ -1845,7 +1845,7 @@ static struct remote_points ** generate_dist_remote_points(
                       total_rdispls[comm_size - 1];
 
   struct id_pos * id_pos_buffer =
-    xmalloc((local_data_count + recv_count) * sizeof(*id_pos_buffer));
+    xcalloc((local_data_count + recv_count), sizeof(*id_pos_buffer));
   struct id_pos * id_pos_send_buffer = id_pos_buffer;
   struct id_pos * id_pos_recv_buffer =
     id_pos_buffer + local_data_count;
@@ -1892,7 +1892,7 @@ static struct remote_points ** generate_dist_remote_points(
   size_t max_dist_owner_count =
     MAX(MAX(dist_owner_counts[0], dist_owner_counts[1]), dist_owner_counts[2]);
   struct single_remote_point * temp_buffer =
-    xmalloc(max_dist_owner_count * sizeof(*temp_buffer));
+    xcalloc(max_dist_owner_count, sizeof(*temp_buffer));
 
   struct remote_points ** dist_owners = xmalloc(3 * sizeof(*dist_owners));
 

@@ -716,7 +716,7 @@ static int compute_weights_bary_yes(
     // find the best matching triangle
     double min_barycentric_coord = -DBL_MAX;
     double barycentric_coords[3];
-    size_t match_index;
+    size_t match_index = SIZE_MAX;
 
     for (size_t i = 0; i < num_vertices - 2; ++i) {
 
@@ -819,7 +819,7 @@ static int compute_weights_bary_no(
     // find the best matching triangle
     double min_barycentric_coord = -DBL_MAX;
     double barycentric_coords[3];
-    size_t match_index;
+    size_t match_index = SIZE_MAX;
 
     for (size_t i = 0; i < num_vertices - 2; ++i) {
 
