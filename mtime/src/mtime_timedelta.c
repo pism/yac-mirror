@@ -238,191 +238,191 @@ compareTimeDelta(struct _timedelta* td1, struct _timedelta* td2)
        * temporary/-ies, otherwise proceed with normal processing
        */
       if ( (td1->second < 59) && td2->second < 59)
-	{
-	  if(td1->year == td2->year)
-	    {
-	      if(td1->month == td2->month)
-		{
-		  if(td1->day == td2->day)
-		    {
-		      if(td1->hour == td2->hour)
-			{
-			  if(td1->minute == td2->minute)
-			    {
-			      if(td1->second == td2->second)
-				{
-				  if(td1->ms == td2->ms)
-				    {
-				      boolean = equal_to;
-				    }
-				  else if(td1->ms > td2->ms)
-				    {
-				      boolean = greater_than;
-				    }
-				  else if(td1->ms < td2->ms)
-				    {
-				      boolean = less_than;
-				    }
-				}
-			      else if(td1->second > td2->second)
-				{
-				  boolean = greater_than;
-				}
-			      else if(td1->second < td2->second)
-				{
-				  boolean = less_than;
-				}
-			    }
-			  else if(td1->minute > td2->minute)
-			    {
-			      boolean = greater_than;
-			    }
-			  else if(td1->minute < td2->minute)
-			    {
-			      boolean = less_than;
-			    }
-			}
-		      else if(td1->hour > td2->hour)
-			{
-			  boolean = greater_than;
-			}
-		      else if(td1->hour < td2->hour)
-			{
-			  boolean = less_than;
-			}
-		    }
-		  else  if(td1->day > td2->day)
-		    {
-		      boolean = greater_than;
-		    }
-		  else  if(td1->day < td2->day)
-		    {
-		      boolean = less_than;
-		    }
-		}
-	      else if (td1->month > td2->month)
-		{
-		  boolean = greater_than;
-		}
-	      else if (td1->month < td2->month)
-		{
-		  boolean = less_than;
-		}
-	    }
-	  else if (td1->year > td2->year)
-	    {
-	      boolean = greater_than;
-	    }
-	  else if (td1->year < td2->year)
-	    {
-	      boolean = less_than;
-	    }
-	  }
+        {
+          if(td1->year == td2->year)
+            {
+              if(td1->month == td2->month)
+                {
+                  if(td1->day == td2->day)
+                    {
+                      if(td1->hour == td2->hour)
+                        {
+                          if(td1->minute == td2->minute)
+                            {
+                              if(td1->second == td2->second)
+                                {
+                                  if(td1->ms == td2->ms)
+                                    {
+                                      boolean = equal_to;
+                                    }
+                                  else if(td1->ms > td2->ms)
+                                    {
+                                      boolean = greater_than;
+                                    }
+                                  else if(td1->ms < td2->ms)
+                                    {
+                                      boolean = less_than;
+                                    }
+                                }
+                              else if(td1->second > td2->second)
+                                {
+                                  boolean = greater_than;
+                                }
+                              else if(td1->second < td2->second)
+                                {
+                                  boolean = less_than;
+                                }
+                            }
+                          else if(td1->minute > td2->minute)
+                            {
+                              boolean = greater_than;
+                            }
+                          else if(td1->minute < td2->minute)
+                            {
+                              boolean = less_than;
+                            }
+                        }
+                      else if(td1->hour > td2->hour)
+                        {
+                          boolean = greater_than;
+                        }
+                      else if(td1->hour < td2->hour)
+                        {
+                          boolean = less_than;
+                        }
+                    }
+                  else  if(td1->day > td2->day)
+                    {
+                      boolean = greater_than;
+                    }
+                  else  if(td1->day < td2->day)
+                    {
+                      boolean = less_than;
+                    }
+                }
+              else if (td1->month > td2->month)
+                {
+                  boolean = greater_than;
+                }
+              else if (td1->month < td2->month)
+                {
+                  boolean = less_than;
+                }
+            }
+          else if (td1->year > td2->year)
+            {
+              boolean = greater_than;
+            }
+          else if (td1->year < td2->year)
+            {
+              boolean = less_than;
+            }
+          }
       else
-	{
-	  struct _timedelta td1_tmp, td2_tmp;
-	  if ( (td1->year == 0) && (td2->year == 0))
-	    {
-	      if ( (td1->month == 0) && (td2->month == 0))
-		{
-		  int second;
+        {
+          struct _timedelta td1_tmp, td2_tmp;
+          if ( (td1->year == 0) && (td2->year == 0))
+            {
+              if ( (td1->month == 0) && (td2->month == 0))
+                {
+                  int second;
 
-		  td1_tmp.day    = td1->day;
-		  td1_tmp.hour   = td1->hour;
-		  td1_tmp.minute = td1->minute;
-		  td1_tmp.second = td1->second;
-		  td1_tmp.ms     = td1->ms;
+                  td1_tmp.day    = td1->day;
+                  td1_tmp.hour   = td1->hour;
+                  td1_tmp.minute = td1->minute;
+                  td1_tmp.second = td1->second;
+                  td1_tmp.ms     = td1->ms;
 
-		  second = td1_tmp.second;
-		  td1_tmp.day    += second/86400;
-		  td1_tmp.hour   += (second%86400)/3600;
-		  td1_tmp.minute += ((second%86400)%3600)/60;
-		  td1_tmp.second  = (((second%86400)%3600)%60);
+                  second = td1_tmp.second;
+                  td1_tmp.day    += second/86400;
+                  td1_tmp.hour   += (second%86400)/3600;
+                  td1_tmp.minute += ((second%86400)%3600)/60;
+                  td1_tmp.second  = (((second%86400)%3600)%60);
 
-		  td2_tmp.day    = td2->day;
-		  td2_tmp.hour   = td2->hour;
-		  td2_tmp.minute = td2->minute;
-		  td2_tmp.second = td2->second;
-		  td2_tmp.ms     = td2->ms;
+                  td2_tmp.day    = td2->day;
+                  td2_tmp.hour   = td2->hour;
+                  td2_tmp.minute = td2->minute;
+                  td2_tmp.second = td2->second;
+                  td2_tmp.ms     = td2->ms;
 
-		  second = td2_tmp.second;
-		  td2_tmp.day    += second/86400;
-		  td2_tmp.hour   += (second%86400)/3600;
-		  td2_tmp.minute += ((second%86400)%3600)/60;
-		  td2_tmp.second  = (((second%86400)%3600)%60);
+                  second = td2_tmp.second;
+                  td2_tmp.day    += second/86400;
+                  td2_tmp.hour   += (second%86400)/3600;
+                  td2_tmp.minute += ((second%86400)%3600)/60;
+                  td2_tmp.second  = (((second%86400)%3600)%60);
 
-		  if(td1_tmp.day == td2_tmp.day)
-		    {
-		      if(td1_tmp.hour == td2_tmp.hour)
-			{
-			  if(td1_tmp.minute == td2_tmp.minute)
-			    {
-			      if(td1_tmp.second == td2_tmp.second)
-				{
-				  if(td1_tmp.ms == td2_tmp.ms)
-				    {
-				      boolean = equal_to;
-				    }
-				  else if(td1_tmp.ms > td2_tmp.ms)
-				    {
-				      boolean = greater_than;
-				    }
-				  else if(td1_tmp.ms < td2_tmp.ms)
-				    {
-				      boolean = less_than;
-				    }
-				}
-			      else if(td1_tmp.second > td2_tmp.second)
-				{
-				  boolean = greater_than;
-				}
-			      else if(td1_tmp.second < td2_tmp.second)
-				{
-				  boolean = less_than;
-				}
-			    }
-			  else if(td1_tmp.minute > td2_tmp.minute)
-			    {
-			      boolean = greater_than;
-			    }
-			  else if(td1_tmp.minute < td2_tmp.minute)
-			    {
-			      boolean = less_than;
-			    }
-			}
-		      else if(td1_tmp.hour > td2_tmp.hour)
-			{
-			  boolean = greater_than;
-			}
-		      else if(td1_tmp.hour < td2_tmp.hour)
-			{
-			  boolean = less_than;
-			}
-		    }
-		  else  if(td1_tmp.day > td2_tmp.day)
-		    {
-		      boolean = greater_than;
-		    }
-		  else  if(td1_tmp.day < td2_tmp.day)
-		    {
-		      boolean = less_than;
-		    }
-		}
-	      else
-		{
-		  return compare_error;
-		}
-	    }
-	  else
-	    {
-	      return compare_error;
-	    }
-	}
+                  if(td1_tmp.day == td2_tmp.day)
+                    {
+                      if(td1_tmp.hour == td2_tmp.hour)
+                        {
+                          if(td1_tmp.minute == td2_tmp.minute)
+                            {
+                              if(td1_tmp.second == td2_tmp.second)
+                                {
+                                  if(td1_tmp.ms == td2_tmp.ms)
+                                    {
+                                      boolean = equal_to;
+                                    }
+                                  else if(td1_tmp.ms > td2_tmp.ms)
+                                    {
+                                      boolean = greater_than;
+                                    }
+                                  else if(td1_tmp.ms < td2_tmp.ms)
+                                    {
+                                      boolean = less_than;
+                                    }
+                                }
+                              else if(td1_tmp.second > td2_tmp.second)
+                                {
+                                  boolean = greater_than;
+                                }
+                              else if(td1_tmp.second < td2_tmp.second)
+                                {
+                                  boolean = less_than;
+                                }
+                            }
+                          else if(td1_tmp.minute > td2_tmp.minute)
+                            {
+                              boolean = greater_than;
+                            }
+                          else if(td1_tmp.minute < td2_tmp.minute)
+                            {
+                              boolean = less_than;
+                            }
+                        }
+                      else if(td1_tmp.hour > td2_tmp.hour)
+                        {
+                          boolean = greater_than;
+                        }
+                      else if(td1_tmp.hour < td2_tmp.hour)
+                        {
+                          boolean = less_than;
+                        }
+                    }
+                  else  if(td1_tmp.day > td2_tmp.day)
+                    {
+                      boolean = greater_than;
+                    }
+                  else  if(td1_tmp.day < td2_tmp.day)
+                    {
+                      boolean = less_than;
+                    }
+                }
+              else
+                {
+                  return compare_error;
+                }
+            }
+          else
+            {
+              return compare_error;
+            }
+        }
 
       if (td1->sign == '+' && td2->sign == '+' )
-	return boolean;
+        return boolean;
       else if (td1->sign == '-' && td2->sign == '-' )
-	return boolean*(-1);
+        return boolean*(-1);
     }
 
   return compare_error;
@@ -1835,9 +1835,9 @@ elementwiseAddTimeDeltatoTimeDelta(struct _timedelta* td1, struct _timedelta* td
           td_return->second += (td1->second + td2->second);
           if ( td_return->second >= 60 )
             {
-	      int remainder, amount;
-	      remainder = td_return->second % 60;
-	      amount    = td_return->second / 60;
+              int remainder, amount;
+              remainder = td_return->second % 60;
+              amount    = td_return->second / 60;
               td_return->second = remainder;
               td_return->minute = amount;
             }
@@ -1845,9 +1845,9 @@ elementwiseAddTimeDeltatoTimeDelta(struct _timedelta* td1, struct _timedelta* td
           td_return->minute += (td1->minute + td2->minute);
           if ( td_return->minute >= 60 )
             {
-	      int remainder, amount;
-	      remainder = td_return->minute % 60;
-	      amount    = td_return->minute / 60;
+              int remainder, amount;
+              remainder = td_return->minute % 60;
+              amount    = td_return->minute / 60;
               td_return->minute = remainder;
               td_return->hour = amount;
             }
