@@ -852,6 +852,11 @@ void yac_cdef_points_reg2d ( int const grid_id,
   enum yac_location location = yac_get_location(located);
   struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, "grid_id");
 
+  YAC_ASSERT(
+    location != YAC_LOC_EDGE,
+    "ERROR(yac_cdef_points_reg2d): "
+    "edge-location is not supported, use yac_cdef_points_unstruct instead.");
+
   size_t num_points = yac_basic_grid_get_data_size(grid, location);
   YAC_ASSERT(
     ((size_t)nbr_points[0] * (size_t)nbr_points[1]) == num_points,
@@ -882,6 +887,11 @@ void yac_cdef_points_curve2d ( int const grid_id,
 
   enum yac_location location = yac_get_location(located);
   struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, "grid_id");
+
+  YAC_ASSERT(
+    location != YAC_LOC_EDGE,
+    "ERROR(yac_cdef_points_curve2d): "
+    "edge-location is not supported, use yac_cdef_points_unstruct instead.");
 
   size_t num_points = yac_basic_grid_get_data_size(grid, location);
   YAC_ASSERT_F(
