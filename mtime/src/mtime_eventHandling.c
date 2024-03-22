@@ -659,7 +659,7 @@ static
 compare_return_val
 isTriggerTimeInRange(struct _datetime* current_dt, struct _datetime* triggerNextEventDateTime, struct _timedelta* plus_slack, struct _timedelta* minus_slack)
 {
-  int cmp_val_flag = -128;
+  compare_return_val cmp_val_flag = compare_error;
 
   /* Make a local copy of slack to avoid updating the user supplied timedeltas. */
   struct _timedelta minus_slack_local;
@@ -673,8 +673,8 @@ isTriggerTimeInRange(struct _datetime* current_dt, struct _datetime* triggerNext
   if((!plus_slack || plus_slack->sign == '+')
      && (!minus_slack || minus_slack->sign == '+'))
     {
-      int upper_val_flag = -128;
-      int lower_val_flag = -128;
+      compare_return_val upper_val_flag = compare_error;
+      compare_return_val lower_val_flag = compare_error;
 
       struct _datetime dt_upperbound, dt_lowerbound, *pub, *plb;
       if (plus_slack)

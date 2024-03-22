@@ -422,7 +422,7 @@ compareTimeDelta(struct _timedelta* td1, struct _timedelta* td2)
       if (td1->sign == '+' && td2->sign == '+' )
         return boolean;
       else if (td1->sign == '-' && td2->sign == '-' )
-        return boolean*(-1);
+        return (compare_return_val)(-1*(int)boolean);
     }
 
   return compare_error;
