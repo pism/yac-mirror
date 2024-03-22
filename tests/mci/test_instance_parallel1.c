@@ -51,8 +51,7 @@ int main(int argc, char** argv) {
 
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
   int collection_size = 1;
-  char const * timestep_iso8601 =
-    yac_time_to_ISO("1", YAC_TIME_UNIT_SECOND);
+  char const * timestep_iso8601 = yac_time_to_ISO("1", C_SECOND);
 
   { // tests with instance_test_1_1.yaml
 
