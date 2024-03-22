@@ -257,7 +257,7 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
   yac_instance_def_datetime(
     instance, "2008-03-09T16:05:07", "2008-03-10T16:05:07");
   char * coupling_period =
-    strdup(yac_time_to_ISO("60", YAC_TIME_UNIT_SECOND));
+    strdup(yac_time_to_ISO("60", C_SECOND));
   for (size_t src_comp_idx = 0; src_comp_idx < 3; ++src_comp_idx) {
     char src_comp_id = '1' + (char)src_comp_idx;
     for (size_t tgt_comp_idx = 0; tgt_comp_idx < 3; ++tgt_comp_idx) {
@@ -328,8 +328,8 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
   // [direction][grid_idx][field_idx]
   struct yac_interp_field interp_fields[2][4][4];
 
-  char * timestep[2] = {strdup(yac_time_to_ISO("20", YAC_TIME_UNIT_SECOND)),
-                        strdup(yac_time_to_ISO("10", YAC_TIME_UNIT_SECOND))};
+  char * timestep[2] = {strdup(yac_time_to_ISO("20", C_SECOND)),
+                        strdup(yac_time_to_ISO("10", C_SECOND))};
   size_t collection_size = 1;
   char const * str_direction[2] = {"in", "out"};
 
