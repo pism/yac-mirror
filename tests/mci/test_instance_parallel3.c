@@ -42,7 +42,7 @@ int main (void) {
   struct yac_interp_stack_config * interp_stack_config =
     yac_interp_stack_config_new();
   yac_interp_stack_config_add_fixed(interp_stack_config, -1.0);
-  char const * coupling_timestep = yac_time_to_ISO("60", YAC_TIME_UNIT_SECOND);
+  char const * coupling_timestep = yac_time_to_ISO("60", C_SECOND);
   int mapping_side[3][3] = {{-1, 0, 0},
                             { 0,-1, 1},
                             { 1, 1,-1}};
@@ -147,7 +147,7 @@ int main (void) {
     }
   }
 
-  char const * timestep = yac_time_to_ISO("10", YAC_TIME_UNIT_SECOND);
+  char const * timestep = yac_time_to_ISO("10", C_SECOND);
   for (unsigned i = 0; i < 2; ++i)
     for (unsigned j = 0; j < 2; ++j)
       for (unsigned k = 0; k < 2; ++k)
