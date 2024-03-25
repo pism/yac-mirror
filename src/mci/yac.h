@@ -683,6 +683,9 @@ extern int YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
      @param[in]  cell_to_vertex        connectivity of vertices belonging to cells\n
                                        (the vertex indices per cell have to be in clockwise or counterclockwise ordering)
      @param[out] grid_id               id of generated grid
+     @remark
+       - The edges of the grid follow great circles.
+       - See \ref phase_def_grid_edge_ordering
 */
      void yac_cdef_grid_unstruct ( const char * grid_name,
                                    int nbr_vertices,
