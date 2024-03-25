@@ -564,10 +564,46 @@ extern int YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
      @param[in]  x_vertices   array of vertex longitudes, in radians
      @param[in]  y_vertices   array of vertex latitudes, in radians
      @param[out] grid_id      id of generated grid
-     @remark on the local order of edges:
-             generate for each edge a tuple containing the local indices of the
-             adjacent vertices (lowest index first) and sort this list by the
-             vertex indices; this gives the the local order of edges
+     @remark
+       - This call generate a grid with the following basic grid data:
+         \code{.c}
+         size_t internal_nbr_cells_2d[2];
+         size_t internal_nbr_vertices_2d[2];
+
+         if (cyclic[0]) {
+           internal_nbr_cells_2d[0] = nbr_vertices[0];
+           internal_nbr_cells_2d[1] = nbr_vertices[1] - 1;
+           internal_nbr_vertices_2d[0] = nbr_vertices[0];
+           internal_nbr_vertices_2d[1] = nbr_vertices[1];
+         } else {
+           internal_nbr_cells_2d[0] = nbr_vertices[0] - 1;
+           internal_nbr_cells_2d[1] = nbr_vertices[1] - 1;
+           internal_nbr_vertices_2d[0] = nbr_vertices[0];
+           internal_nbr_vertices_2d[1] = nbr_vertices[1];
+         }
+
+         size_t internal_nbr_cells =
+           internal_nbr_cells_2d[0] * internal_nbr_cells_2d[1];
+         size_t internal_nbr_vertices =
+           internal_nbr_vertices_2d[0] * internal_nbr_vertices_2d[1];
+         size_t internal_nbr_edges =
+           internal_nbr_cells_2d[1] * internal_nbr_vertices_2d[0] +
+           internal_nbr_cells_2d[0] * internal_nbr_vertices_2d[1];
+
+         double * internal_x_vertices =
+           malloc(internal_nbr_vertices * sizeof(*internal_x_vertices));
+         double * internal_y_vertices =
+           malloc(internal_nbr_vertices * sizeof(*internal_y_vertices));
+
+         for (size_t i = 0, k = 0; i < nbr_vertices[1]; ++i) {
+           for (size_t j = 0; j < nbr_vertices[0]; ++j, ++k) {
+             internal_x_vertices[k] = x_vertices[j];
+             internal_y_vertices[k] = y_vertices[i];
+           }
+         }
+         \endcode
+       - The edges of the grid either follow circles of longitude or latitude.
+       - See \ref phase_def_grid_edge_ordering
 */
      void yac_cdef_grid_reg2d ( const char * grid_name,
                                 int nbr_vertices[2],
