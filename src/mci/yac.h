@@ -709,6 +709,11 @@ extern int YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
      @param[in]  cell_to_vertex        connectivity of vertices belonging to cells\n
                                        (the vertex indices per cell have to be in clockwise or counterclockwise ordering)
      @param[out] grid_id               id of generated grid
+     @remark
+       - YAC will check all edges of the grid and determine whether they are on
+         circles of longitudes (same x coordinate) or latitudes (same y coordinate).
+         An edge that does not fulfill this condition will cause an error.
+       - See \ref phase_def_grid_edge_ordering
      @remark YAC will check all edges of the grid and determine whether they are on
              circles of longitudes (same x coordinate) or latitudes (same y coordinate).
              An edge that does not fulfill this condition will cause an error.
