@@ -1010,15 +1010,19 @@
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
       \anchor phase_def_grid_desc
-      For each grid the geographical information about the elements (or cells)
-      needs to be provided. The geographical positions of the vertices have
-      to be provided in a simple list, x_vertices(n) and y_vertices(n) contain
-      the longitude and latitude of vertex n in radian. For each cell
-      information has to be provied about the connectivity, i.e. which vertices
-      have to be taken to form a particular cell.
+      YAC requires the user to provide basic informations about the grids used
+      in the coupling. This information consists of the geographical locations
+      of all vertices, connectivity information (i.e. which vertices
+      have to be taken to form a particular cell) and information about which
+      line on the sphere the edges follow (great circles or circles of longitude
+      or latitude). Each process has to provide this information only for its
+      local part of the grid.
 
-      For an unstructed grid this connectivity has to be provided explicitly.
-      Other grid types are also supported.
+      There are grid definition routines available for various grid types.
+
+      For an unstructed grids geographical locations of the vertices and the
+      connectivity has to be provided explicitly. For this grid type it is
+      assumed that all grid edges follow great circles.
   <tr>
     <td style="vertical-align:top;width:33%">
       \code{.c}
@@ -1089,6 +1093,15 @@
       \endcode
 </table>
 
+\subsubsection phase_def_grid_edge_ordering Ordering of edges
+
+Depending on the grid definition routine being used, the local ordering of cells
+and vertices is given implicitly or explicitly by the user. The ordering of
+the edges of the grid on the other hand is defined as follows:
+
+Generate for each edge a tuple containing the local indices of the adjacent
+vertices (lowest index first). Sort this list by the vertex indices; this
+gives the the local order of edges.
 
 \subsection phase_def_point Point Definition
 
@@ -1101,9 +1114,9 @@
       inside of a cell (location can be \ref YAC_LOCATION_CELL,
       \ref YAC_LOCATION_CORNER, or \ref YAC_LOCATION_EDGE).
 
-      The definition of the points depends on the associeated grid type.
-      For an unstructured grid points at the center of each cell may be defined
-      as follows:
+      As for the grid defintion, there are multiple routines for defining
+      points. For an unstructured grid points at the center of each cell may
+      be defined as follows:
   <tr>
     <td style="vertical-align:top;width:33%">
       \code{.c}
