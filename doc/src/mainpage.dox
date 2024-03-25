@@ -23,7 +23,8 @@ Moritz Hanke und Ren&eacute; Redler, 2019: New features with YAC 1.5.0. Reports 
 - @ref rationale
 - @ref version_info
 - @ref overview "User Interface"
-  - @ref interface
+  - @ref reference "The YAC interface reference"
+  - @ref usage
   - @ref pythonbindings
 - <b>Configuration</b>
   - @ref configuration
