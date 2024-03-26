@@ -517,6 +517,7 @@ static void yac_read_part_scrip_basic_grid_information(
   size_t * duplicated_cell_idx;
   yac_int * orig_cell_ids;
   size_t nbr_duplicated_cells;
+
   detect_duplicated_cells_parallel(
     cell_to_vertex, num_vertices_per_cell, cell_mask, cell_ids, num_cells,
     vertex_ids, comm, &duplicated_cell_idx, &orig_cell_ids,
@@ -903,8 +904,7 @@ static struct yac_basic_grid_data yac_read_scrip_basic_grid_data_(
   // --> write out a warning and switch to gc edges
   if (use_ll) {
     for (size_t i = 0; (i < num_cells) && use_ll; ++i)
-      if ((cell_core_mask[i]) && (num_vertices_per_cell[i] > 4))
-        use_ll = 0;
+      use_ll = !cell_core_mask[i] || (num_vertices_per_cell[i] <= 4);
     int comm_rank = 0;
     if (comm != MPI_COMM_NULL) {
       yac_mpi_call(
@@ -912,14 +912,12 @@ static struct yac_basic_grid_data yac_read_scrip_basic_grid_data_(
           MPI_IN_PLACE, &use_ll, 1, MPI_INT, MPI_MIN, comm), comm);
       yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
     }
-    if (!use_ll) {
-      if (comm_rank == 0)
-        fprintf(
-          stderr, "WARNING(yac_read_scrip_basic_grid_data_): "
-          "grid \"%s\" from \"%s\": required LL but stored as GC "
-          "(>4 vertices per cell)\n",
-          grid_name, grid_filename);
-    }
+    if (!use_ll && (comm_rank == 0))
+      fprintf(
+        stderr, "WARNING(yac_read_scrip_basic_grid_data_): "
+        "grid \"%s\" from \"%s\": required LL but stored as GC "
+        "(>4 vertices per cell)\n",
+        grid_name, grid_filename);
   }
 
   struct yac_basic_grid_data
@@ -1007,12 +1005,11 @@ struct yac_basic_grid * yac_read_scrip_basic_grid_parallel_f2c(
   size_t ** duplicated_cell_idx, yac_int ** orig_cell_global_ids,
   size_t * nbr_duplicated_cells) {
 
-  MPI_Comm comm_c = MPI_Comm_f2c(comm);
   return
     yac_read_scrip_basic_grid_parallel(
-      grid_filename, mask_filename, comm_c, grid_name, valid_mask_value,
-      name, use_ll_edges, cell_coord_idx, duplicated_cell_idx,
-      orig_cell_global_ids, nbr_duplicated_cells);
+      grid_filename, mask_filename, MPI_Comm_f2c(comm), grid_name,
+      valid_mask_value, name, use_ll_edges, cell_coord_idx,
+      duplicated_cell_idx, orig_cell_global_ids, nbr_duplicated_cells);
 }
 
 struct yac_basic_grid * yac_read_scrip_basic_grid(
@@ -1066,9 +1063,9 @@ static struct point_with_index * remove_duplicated_vertices_(
 
     } else {
       if (curr_lon <= 0)
-         curr_lon = curr_lon - (((curr_lon - periode) / periode) * periode);
+        curr_lon = curr_lon - (((curr_lon - periode) / periode) * periode);
       else if (curr_lon > periode)
-         curr_lon = curr_lon - ((curr_lon / periode) * periode);
+        curr_lon = curr_lon - ((curr_lon / periode) * periode);
     }
 
     sort_array[i].lon = curr_lon;

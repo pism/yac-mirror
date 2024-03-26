@@ -51,10 +51,20 @@ int main(void) {
     char * gridname = DUMMY_GRID_NAME;
 #endif
 
+    size_t * duplicated_cell_idx = NULL;
+    yac_int * orig_cell_global_ids = NULL;
+    size_t nbr_duplicated_cells = 0;
+
+    size_t cell_coord_idx;
+
     struct yac_basic_grid * scrip_grid =
       yac_read_scrip_basic_grid(
         grid_filename, mask_filename, gridname, valid_mask_value, gridname,
-        0, NULL, NULL, NULL, NULL);
+        0, &cell_coord_idx, &duplicated_cell_idx, &orig_cell_global_ids,
+        &nbr_duplicated_cells);
+
+    free(duplicated_cell_idx);
+    free(orig_cell_global_ids);
 
 #ifdef WRITE_VTK_GRID_FILE
     yac_write_basic_grid_to_file(scrip_grid, gridname);
@@ -102,6 +112,8 @@ int main(void) {
 static void write_dummy_grid_file(
   char * grid_name, char * grid_filename, char * mask_filename) {
 
+  enum {NUM_LAT = 10, NUM_LON = 361};
+
   { // grid file
     int ncid;
 
@@ -122,8 +134,8 @@ static void write_dummy_grid_file(
 
     // define dimensions
     YAC_HANDLE_ERROR(nc_def_dim(ncid, crn_dim_name, 4, &dim_crn_id));
-    YAC_HANDLE_ERROR(nc_def_dim(ncid, x_dim_name, 20, &dim_x_id));
-    YAC_HANDLE_ERROR(nc_def_dim(ncid, y_dim_name, 10, &dim_y_id));
+    YAC_HANDLE_ERROR(nc_def_dim(ncid, x_dim_name, NUM_LON, &dim_x_id));
+    YAC_HANDLE_ERROR(nc_def_dim(ncid, y_dim_name, NUM_LAT, &dim_y_id));
 
     char cla_var_name[128];
     char clo_var_name[128];
@@ -185,22 +197,22 @@ static void write_dummy_grid_file(
 
     // write grid data
 
-    double cla[4][10][20];
-    double clo[4][10][20];
-    double lat[10][20];
-    double lon[10][20];
+    double cla[4][NUM_LAT][NUM_LON];
+    double clo[4][NUM_LAT][NUM_LON];
+    double lat[NUM_LAT][NUM_LON];
+    double lon[NUM_LAT][NUM_LON];
 
-    for (int i = 0; i < 20; ++i) {
-      for (int j = 0; j < 10; ++j) {
-        cla[0][j][i] = (double)(j+0);
-        cla[1][j][i] = (double)(j+0);
-        cla[2][j][i] = (double)(j+1);
-        cla[3][j][i] = (double)(j+1);
+    for (int i = 0; i < NUM_LON; ++i) {
+      for (int j = 0; j < NUM_LAT; ++j) {
+        cla[0][j][i] = (double)(j+0-90);
+        cla[1][j][i] = (double)(j+0-90);
+        cla[2][j][i] = (double)(j+1-90);
+        cla[3][j][i] = (double)(j+1-90);
         clo[0][j][i] = (double)(i+0);
         clo[1][j][i] = (double)(i+1);
         clo[2][j][i] = (double)(i+1);
         clo[3][j][i] = (double)(i+0);
-        lat[j][i] = 0.5 + (double)j;
+        lat[j][i] = 0.5 + (double)(j-90);
         lon[j][i] = 0.5 + (double)i;
       }
     }
@@ -229,8 +241,8 @@ static void write_dummy_grid_file(
     int dim_y_id;
 
     // define dimensions
-    YAC_HANDLE_ERROR(nc_def_dim(ncid, x_dim_name, 20, &dim_x_id));
-    YAC_HANDLE_ERROR(nc_def_dim(ncid, y_dim_name, 10, &dim_y_id));
+    YAC_HANDLE_ERROR(nc_def_dim(ncid, x_dim_name, NUM_LON, &dim_x_id));
+    YAC_HANDLE_ERROR(nc_def_dim(ncid, y_dim_name, NUM_LAT, &dim_y_id));
 
     char frc_var_name[128];
     char msk_var_name[128];
@@ -264,11 +276,11 @@ static void write_dummy_grid_file(
 
     // write grid data
 
-    double frc[10][20];
-    int msk[10][20];
+    double frc[NUM_LAT][NUM_LON];
+    int msk[NUM_LAT][NUM_LON];
 
-    for (int i = 0; i < 20; ++i) {
-      for (int j = 0; j < 10; ++j) {
+    for (int i = 0; i < NUM_LON; ++i) {
+      for (int j = 0; j < NUM_LAT; ++j) {
         frc[j][i] = 1;
         msk[j][i] = 0;
       }
