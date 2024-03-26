@@ -1075,6 +1075,21 @@ class Curve2dGrid(Grid):
         _logger.debug(f"points_id={points_id}")
         return Points(points_id)
 
+    def def_points_unstruct(self, location : Location,
+                   x_vertices, y_vertices):
+        """
+        @see yac_cdef_points_unstruct
+        """
+        assert len(x_vertices) == len(y_vertices)
+        cdef int points_id
+        cdef double[::1] x = _np.ascontiguousarray(x_vertices, dtype=_np.double)
+        cdef double[::1] y = _np.ascontiguousarray(y_vertices, dtype=_np.double)
+        _logger.debug(f"def_points_unstruct grid_id={self.grid_id}")
+        yac_cdef_points_unstruct(self.grid_id, len(x),
+                                 location.value, &x[0], &y[0], &points_id)
+        _logger.debug(f"points_id={points_id}")
+        return Points(points_id)
+
 class UnstructuredGrid(Grid):
     """
     An unstuctured 2d Grid
