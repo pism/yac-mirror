@@ -1029,6 +1029,7 @@ class Reg2dGrid(Grid):
         """
         @see yac_cdef_points_unstruct
         """
+        assert len(x_vertices) == len(y_vertices)
         cdef int points_id
         cdef double[::1] x = _np.ascontiguousarray(x_vertices, dtype=_np.double)
         cdef double[::1] y = _np.ascontiguousarray(y_vertices, dtype=_np.double)
