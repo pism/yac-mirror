@@ -118,6 +118,7 @@
         <li> \ref yac_cadd_interp_stack_config_user_file
         <li> \ref yac_cadd_interp_stack_config_fixed
         <li> \ref yac_cadd_interp_stack_config_creep
+        <li> \ref yac_cadd_interp_stack_config_check
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac::yac_fadd_interp_stack_config_average "yac_fadd_interp_stack_config_average"
@@ -128,7 +129,7 @@
         <li> \ref yac::yac_fadd_interp_stack_config_hcsbb "yac_fadd_interp_stack_config_hcsbb"
         <li> \ref yac::yac_fadd_interp_stack_config_user_file "yac_fadd_interp_stack_config_user_file"
         <li> \ref yac::yac_fadd_interp_stack_config_fixed "yac_fadd_interp_stack_config_fixed"
-        <li> \ref yac::yac_fadd_interp_stack_config_creep "yac_fadd_interp_stack_config_fixed"
+        <li> \ref yac::yac_fadd_interp_stack_config_creep "yac_fadd_interp_stack_config_creep"
     <td style="vertical-align:top;width:33%">
       <ul style="margin-top:0px;margin-bottom:5px">
         <li> \ref yac.InterpolationStack.add_average
@@ -139,8 +140,8 @@
         <li> \ref yac.InterpolationStack.add_hcsbb
         <li> \ref yac.InterpolationStack.add_user_file
         <li> \ref yac.InterpolationStack.add_fixed
-        <li> \ref yac.InterpolationStack.add_check
         <li> \ref yac.InterpolationStack.add_creep
+        <li> \ref yac.InterpolationStack.add_check
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
