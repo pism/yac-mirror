@@ -179,6 +179,7 @@ static void yac_vtk_write_cell_scalars(
    size_t data_size = num_cells;
 
    switch(dt) {
+      default:
       case(INT) :
          data_size *= sizeof(int);
          break;
@@ -217,6 +218,7 @@ static void yac_vtk_write_point_scalars(
    size_t data_size = num_points;
 
    switch(dt) {
+      default:
       case(INT) :
          data_size *= sizeof(int);
          break;
@@ -309,6 +311,7 @@ static void vtk_flush_scalar_data(FILE * file, struct scalars_data * data,
 #ifdef WRITE_ASCII
          switch (data[i].dt) {
 
+            default:
             case (INT) :
                fprintf(file, "%d\n", ((int*)(data[i].data))[j]);
                break;
@@ -327,6 +330,7 @@ static void vtk_flush_scalar_data(FILE * file, struct scalars_data * data,
 #else
          switch (data[i].dt) {
 
+            default:
             case (INT) :
                fwrite(data[i].data, sizeof(int), 1, file);
                break;

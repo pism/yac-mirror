@@ -13,28 +13,32 @@ int main (void) {
 
   {
     // initialise and open vtk file
-    char const filename[] = "test_vtk_output.vtk";
+    char const filename[] = "test_vtk_output_1.vtk";
     YAC_VTK_FILE * vtk_file = yac_vtk_open(filename, "test");
 
-    size_t num_points = 3+4+5;
-    double point_data_lon[] = {45,165,285,
+    size_t num_points = 1+3+4+5;
+    double point_data_lon[] = {0,
+                               45,165,285,
                                0,90,180,270,
                                180,252,324,396,468};
-    double point_data_lat[] = {85,85,85,
+    double point_data_lat[] = {90,
+                               85,85,85,
                                80,80,80,80,
                                75,75,75,75,75};
-    double point_data[3+4+5][3];
-    for (size_t i = 0; i < num_points; ++i)
-      LLtoXYZ_deg(point_data_lon[i], point_data_lat[i], point_data[i]);
-    unsigned cell_corners[] = {0,1,2,
-                               3,4,5,6,
-                               7,8,9,10,11};
-    unsigned num_points_per_cell[] = {3,4,5};
-    unsigned num_cells = 3;
+    for (size_t i = 0; i < num_points; ++i) {
+      point_data_lon[i] *= YAC_RAD;
+      point_data_lat[i] *= YAC_RAD;
+    }
+    unsigned cell_corners[] = {0,
+                               1,2,3,
+                               4,5,6,7,
+                               8,9,10,11,12};
+    unsigned num_points_per_cell[] = {1,3,4,5};
+    unsigned num_cells = 4;
 
     // writes point data to file
-    yac_vtk_write_point_data(
-      vtk_file, &point_data[0][0], num_points);
+    yac_vtk_write_point_data_ll(
+      vtk_file, point_data_lon, point_data_lat, num_points);
     yac_vtk_write_cell_data(
       vtk_file, cell_corners, num_points_per_cell, num_cells);
 
@@ -51,9 +55,9 @@ int main (void) {
     yac_vtk_write_cell_scalars_double(
       vtk_file, cell_scalars_double, num_cells, "cell_scalars_double");
 
-    unsigned point_scalars_uint[] = {0,1,2,3,4,5,6,7,8,9,10,11};
-    int point_scalars_int[] = {0,1,2,3,4,5,6,7,8,9,10,11};
-    float point_scalars_float[] = {0,1,2,3,4,5,6,7,8,9,10,11};
+    unsigned point_scalars_uint[] = {-1, 0,1,2,3,4,5,6,7,8,9,10,11};
+    int point_scalars_int[] = {-1, 0,1,2,3,4,5,6,7,8,9,10,11};
+    float point_scalars_float[] = {-1, 0,1,2,3,4,5,6,7,8,9,10,11};
     double point_scalars_double[12];
     for (size_t i = 0; i < num_points; ++i)
       point_scalars_double[i] =
