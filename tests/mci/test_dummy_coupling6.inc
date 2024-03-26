@@ -102,8 +102,9 @@ CONTAINS
 
     CHARACTER (LEN=*) :: config_dir
 
-    INTEGER :: comp_id, grid_id, cell_point_id, vertex_point_id, &
-               cell_mask_id, vertex_mask_id, field_id, multi_field_id
+    INTEGER :: default_instance_id, comp_id, grid_id, cell_point_id, &
+               vertex_point_id, cell_mask_id, vertex_mask_id, field_id, &
+               multi_field_id
     INTEGER :: pair_comm
 
     INTEGER, PARAMETER :: nbr_vertices = 4
@@ -131,11 +132,12 @@ CONTAINS
 
     ! initialise YAC default instance
     CALL yac_finit()
+    default_instance_id = yac_fget_default_instance_id()
     CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
     CALL yac_fread_config_json(TRIM(config_dir) // 'coupling_test6.json')
 
     ! define local component
-    CALL yac_fdef_comp(comp_A, comp_id)
+    CALL yac_fdef_comp(default_instance_id, comp_A, comp_id)
 
     ! get communicator that contains both components
     CALL yac_fget_comps_comm((/comp_A, comp_B/), 2, pair_comm)

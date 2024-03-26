@@ -286,6 +286,19 @@ module yac
      end subroutine yac_finit_comm_dummy
   end interface yac_finit_dummy
 
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for getting default instance id
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+    function yac_fget_default_instance_id()
+
+      integer :: yac_fget_default_instance_id
+
+    end function yac_fget_default_instance_id
+  end interface
 
   !----------------------------------------------------------------------
   !>

@@ -859,6 +859,31 @@ subroutine yac_finit_dummy ( )
 
 end subroutine yac_finit_dummy
 
+! ----------------------- getting default instance id ------------------------
+
+function yac_fget_default_instance_id()
+
+  use yac, dummy => yac_fget_default_instance_id
+
+  implicit none
+
+  interface
+
+      function yac_cget_default_instance_id_c ( ) &
+          bind ( c, name='yac_cget_default_instance_id' )
+        use, intrinsic :: iso_c_binding, only : c_int
+
+        integer(kind=c_int) :: yac_cget_default_instance_id_c
+
+      end function yac_cget_default_instance_id_c
+
+  end interface
+
+  integer :: yac_fget_default_instance_id
+
+  yac_fget_default_instance_id = yac_cget_default_instance_id_c ( )
+
+end function yac_fget_default_instance_id
 
 ! -------------------------- reading config file ---------------------------
 
