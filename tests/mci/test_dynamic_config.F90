@@ -135,8 +135,7 @@ CONTAINS
 
     IMPLICIT NONE
 
-    INTEGER :: field_out, avg_interp, empty_int_array(0)
-    CHARACTER(len=YAC_MAX_CHARLEN) :: empty_char_array(0)
+    INTEGER :: field_out, avg_interp
 
     CALL yac_finit()
     ! this component defines the datetime
@@ -145,7 +144,7 @@ CONTAINS
 
     ! test yac_fpredef_comp:
     CALL yac_fpredef_comp("comp1", comp_id)
-    CALL yac_fdef_comps(empty_char_array, 0, empty_int_array)
+    CALL yac_fdef_comp_dummy()
 
     CALL yac_fdef_grid("grid1", n_corners, cyclic, &
          & corner_lon, corner_lat, grid_id)
@@ -206,7 +205,8 @@ CONTAINS
 
     CALL yac_finit(yac_id)
     CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
-    CALL yac_fdef_comp(yac_id, "comp2", comp_id)
+    CALL yac_fpredef_comp(yac_id, "comp2", comp_id)
+    CALL yac_fdef_comp_dummy(yac_id)
 
     CALL yac_fsync_def(yac_id)
 

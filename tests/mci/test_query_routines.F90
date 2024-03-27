@@ -16,8 +16,7 @@ PROGRAM test_query_routines
   INTEGER :: yac_id, comp_id, comp_id_instance, grid_id, point_id, &
        field_id, field_id_instance
   INTEGER :: ref_nbr_comps, ref_nbr_grids
-  CHARACTER (LEN=YAC_MAX_CHARLEN) :: comp_name, dummy_comp_names(0)
-  INTEGER :: dummy_comp_ids(0)
+  CHARACTER (LEN=YAC_MAX_CHARLEN) :: comp_name
   CHARACTER (LEN=YAC_MAX_CHARLEN) :: ref_comp_name, ref_grid_names(3), &
                                      ref_field_names(2)
   CHARACTER (LEN=YAC_MAX_CHARLEN) :: grid_name
@@ -55,8 +54,8 @@ PROGRAM test_query_routines
   IF (rank_type == 0) THEN
 
     ! ranks of type 0 define no data
-    CALL yac_fdef_comps(dummy_comp_names, 0, dummy_comp_ids)
-    CALL yac_fdef_comps(yac_id, dummy_comp_names, 0, dummy_comp_ids)
+    CALL yac_fdef_comp_dummy()
+    CALL yac_fdef_comp_dummy(yac_id)
 
   ELSE
 

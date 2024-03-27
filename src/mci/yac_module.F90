@@ -460,6 +460,19 @@ module yac
 
   end interface yac_fdef_comps
 
+  interface yac_fdef_comp_dummy
+
+    subroutine yac_fdef_comp_dummy ( )
+    end subroutine yac_fdef_comp_dummy
+
+    subroutine yac_fdef_comp_dummy_instance ( yac_instance_id )
+
+      integer, intent(in) :: yac_instance_id
+
+    end subroutine yac_fdef_comp_dummy_instance
+
+  end interface yac_fdef_comp_dummy
+
   !> \example test_def_datetime.F90
   !! This shows how to use yac_fdef_datetime.
 

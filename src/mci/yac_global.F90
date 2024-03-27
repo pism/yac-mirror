@@ -1467,6 +1467,67 @@ subroutine yac_fdef_comps_instance ( yac_instance_id, &
 end subroutine yac_fdef_comps_instance
 
 
+! ------------------------- def_comp_dummy ------------------------------
+
+subroutine yac_fdef_comp_dummy ( )
+
+  use, intrinsic :: iso_c_binding, only : c_null_ptr, c_int
+  use yac, dummy => yac_fdef_comp_dummy
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_comps_dummy_c ( comp_names, num_comps, comp_ids ) &
+           bind ( c, name='yac_cdef_comps' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       type ( c_ptr )                :: comp_names
+       integer ( kind=c_int ), value :: num_comps
+       type ( c_ptr )                :: comp_ids
+
+     end subroutine yac_cdef_comps_dummy_c
+
+  end interface
+
+  call yac_cdef_comps_dummy_c ( c_null_ptr, 0_c_int, c_null_ptr )
+
+end subroutine yac_fdef_comp_dummy
+
+subroutine yac_fdef_comp_dummy_instance ( yac_instance_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_ptr, c_int
+  use yac, dummy => yac_fdef_comp_dummy_instance
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+     subroutine yac_cdef_comps_dummy_instance_c ( &
+           yac_instance_id, comp_names, num_comps, comp_ids ) &
+           bind ( c, name='yac_cdef_comps_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       integer (kind=c_int), value   :: yac_instance_id
+       type ( c_ptr )                :: comp_names
+       integer ( kind=c_int ), value :: num_comps
+       type ( c_ptr )                :: comp_ids
+
+     end subroutine yac_cdef_comps_dummy_instance_c
+
+  end interface
+
+  integer, intent(in)          :: yac_instance_id !< [IN]  YAC instance identifier
+
+  call yac_cdef_comps_dummy_instance_c( yac_instance_id, &
+                                        c_null_ptr,      &
+                                        0_c_int,         &
+                                        c_null_ptr )
+
+end subroutine yac_fdef_comp_dummy_instance
+
 ! ------------------------- def_points ----------------------------------
 
 subroutine yac_fdef_points_reg2d_real ( grid_id,       &

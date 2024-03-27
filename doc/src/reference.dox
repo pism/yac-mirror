@@ -184,6 +184,7 @@
       <ul style="margin:0px">
         <li> \ref yac::yac_fpredef_comp "yac_fpredef_comp (*)"
         <li> \ref yac::yac_fdef_comp "yac_fdef_comp (*)"
+        <li> \ref yac::yac_fdef_comp_dummy "yac_fdef_comp_dummy (*)"
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac.YAC.predef_comp
