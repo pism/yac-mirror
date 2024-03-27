@@ -4,11 +4,12 @@
 
 module mo_yac_iso_c_helpers
 
-  public :: yac_internal_cptr2char, yac_check_strlength
+  public :: yac_internal_cptr2char
 
   contains
 
 #define YAC_FASSERT(exp, msg) IF (.NOT. exp) call yac_abort_message(msg, __FILE__, __LINE__)
+#define YAC_CHECK_STRING_LEN(routine, str) YAC_FASSERT(LEN_TRIM(str) < YAC_MAX_CHARLEN, "ERROR(" // TRIM(routine) // "): string " // TRIM(str) // "exceeds length of YAC_MAX_CHARLEN")
 
   !> Convertes a C-pointer to a C-string to a Fortran string
   !! @param[in] cptr C-cointer to C-string
@@ -40,20 +41,6 @@ module mo_yac_iso_c_helpers
       string(i:i) = chars(i)
     END DO
   end function  yac_internal_cptr2char
-
-  !> Checks that a Fortran string does not exceed YAC_MAX_CHARLEN characters
-  !! @param[in] in_string Fortran string
-  subroutine yac_check_strlength ( in_string )
-
-    use yac
-
-    implicit none
-
-    character (len=*), intent (in)  :: in_string
-
-    YAC_FASSERT(LEN_TRIM(in_string) < YAC_MAX_CHARLEN, "ERROR(yac_check_strlength): string " // TRIM(in_string) // "exceeds length of YAC_MAX_CHARLEN")
-
-  end subroutine yac_check_strlength
 
 end module mo_yac_iso_c_helpers
 
@@ -1123,12 +1110,12 @@ subroutine yac_fdef_datetime ( start_datetime, end_datetime )
 
 
   if (present(start_datetime)) then
-    call yac_check_strlength ( start_datetime )
+    YAC_CHECK_STRING_LEN ( "yac_fdef_datetime", start_datetime )
     index = index + 1
   end if
 
   if (present(end_datetime)) then
-    call yac_check_strlength ( end_datetime )
+    YAC_CHECK_STRING_LEN ( "yac_fdef_datetime", end_datetime )
     index = index + 2
   end if
 
@@ -1183,12 +1170,12 @@ subroutine yac_fdef_datetime_instance ( &
 
 
   if (present(start_datetime)) then
-    call yac_check_strlength ( start_datetime )
+    YAC_CHECK_STRING_LEN ( "yac_fdef_datetime_instance", start_datetime )
     index = index + 1
   end if
 
   if (present(end_datetime)) then
-    call yac_check_strlength ( end_datetime )
+    YAC_CHECK_STRING_LEN ( "yac_fdef_datetime_instance", end_datetime )
     index = index + 2
   end if
 
@@ -1261,7 +1248,7 @@ SUBROUTINE yac_fpredef_comp ( comp_name, comp_id )
   character(len=*), intent(in) :: comp_name !< [IN]  component name
   integer, intent(out)         :: comp_id   !< [OUT] returned handle to the component
 
-  call yac_check_strlength ( comp_name )
+  YAC_CHECK_STRING_LEN ( "yac_fpredef_comp", comp_name )
 
   call yac_cpredef_comp_c ( TRIM(comp_name) // c_null_char, comp_id )
 
@@ -1296,7 +1283,7 @@ SUBROUTINE yac_fpredef_comp_instance ( yac_instance_id, comp_name, comp_id )
   character(len=*), intent(in) :: comp_name       !< [IN]  component name
   integer, intent(out)         :: comp_id         !< [OUT] returned handle to the component
 
-  call yac_check_strlength ( comp_name )
+  YAC_CHECK_STRING_LEN ( "yac_fpredef_comp_instance", comp_name )
 
   call yac_cpredef_comp_instance_c( yac_instance_id,                &
        TRIM(comp_name) // c_null_char, &
@@ -1331,7 +1318,7 @@ subroutine yac_fdef_comp ( comp_name, comp_id )
   character(len=*), intent(in) :: comp_name !< [IN]  component name
   integer, intent(out)         :: comp_id   !< [OUT] returned handle to the component
 
-  call yac_check_strlength ( comp_name )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_comp", comp_name )
 
   call yac_cdef_comp_c ( TRIM(comp_name) // c_null_char, comp_id )
 
@@ -1366,7 +1353,7 @@ subroutine yac_fdef_comp_instance ( yac_instance_id, comp_name, comp_id )
   character(len=*), intent(in) :: comp_name       !< [IN]  component name
   integer, intent(out)         :: comp_id         !< [OUT] returned handle to the component
 
-  call yac_check_strlength ( comp_name )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_comp_instance", comp_name )
 
   call yac_cdef_comp_instance_c( yac_instance_id,                &
                                  TRIM(comp_name) // c_null_char, &
@@ -1411,7 +1398,7 @@ subroutine yac_fdef_comps ( comp_names, num_comps, comp_ids )
   comp_names_cpy = c_null_char
 
   do i = 1, num_comps
-     call yac_check_strlength(comp_names(i))
+     YAC_CHECK_STRING_LEN ( "yac_fdef_comps", comp_names(i))
     do j = 1, len_trim(comp_names(i))
       comp_names_cpy(j,i) = comp_names(i)(j:j)
     end do
@@ -1465,7 +1452,7 @@ subroutine yac_fdef_comps_instance ( yac_instance_id, &
   comp_names_cpy = c_null_char
 
   do i = 1, num_comps
-     call yac_check_strlength(comp_names(i))
+     YAC_CHECK_STRING_LEN ( "yac_fdef_comps_instance", comp_names(i))
     do j = 1, len_trim(comp_names(i))
       comp_names_cpy(j,i) = comp_names(i)(j:j)
     end do
@@ -2734,7 +2721,7 @@ subroutine yac_fdef_imask_named ( grid_id,    &
   character(len=*), intent(in) :: name !< [IN] name of the mask
   integer, intent(out) :: mask_id      !< [OUT] mask identifier
 
-  call yac_check_strlength ( name )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_imask_named", name )
 
   call yac_cdef_mask_named_c ( grid_id,                   &
                                nbr_points,                &
@@ -2801,8 +2788,8 @@ subroutine yac_fdef_field ( field_name,      &
   integer, intent (in)          :: time_unit       !< [IN] unit of timestep
   integer, intent (out)         :: field_id        !< [OUT] returned field handle
 
-  call yac_check_strlength ( field_name )
-  call yac_check_strlength ( timestep )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_field", field_name )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_field", timestep )
 
 
   call yac_cdef_field_c ( TRIM(field_name) // c_null_char, &
@@ -2877,8 +2864,8 @@ subroutine yac_fdef_field_mask ( field_name,      &
   integer, intent (in)          :: time_unit       !< [IN] unit of timestep
   integer, intent (out)         :: field_id        !< [OUT] returned field handle
 
-  call yac_check_strlength ( field_name )
-  call yac_check_strlength ( timestep )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_field_mask", field_name )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_field_mask", timestep )
 
   call yac_cdef_field_mask_c ( TRIM(field_name) // c_null_char, &
                                component_id,                    &
@@ -5195,7 +5182,7 @@ subroutine yac_fget_comps_comm ( comp_names, num_comps, comps_comm )
    comp_names_cpy = c_null_char
 
    do i = 1, num_comps
-     call yac_check_strlength(comp_names(i))
+     YAC_CHECK_STRING_LEN ( "yac_fget_comps_comm", comp_names(i))
      do j = 1, len_trim(comp_names(i))
        comp_names_cpy(j,i) = comp_names(i)(j:j)
      end do
@@ -5252,7 +5239,7 @@ subroutine yac_fget_comps_comm_instance ( yac_instance_id, &
    comp_names_cpy = c_null_char
 
    do i = 1, num_comps
-     call yac_check_strlength(comp_names(i))
+     YAC_CHECK_STRING_LEN ( "yac_fget_comps_comm_instance", comp_names(i))
      do j = 1, len_trim(comp_names(i))
        comp_names_cpy(j,i) = comp_names(i)(j:j)
      end do
@@ -6120,13 +6107,13 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   character(kind=c_char), target :: tgt_mask_name_cpy(YAC_MAX_CHARLEN+1)
   type(c_ptr) :: tgt_mask_name_ptr
 
-  call yac_check_strlength ( src_comp_name )
-  call yac_check_strlength ( src_grid_name )
-  call yac_check_strlength ( src_field_name )
-  call yac_check_strlength ( tgt_comp_name )
-  call yac_check_strlength ( tgt_grid_name )
-  call yac_check_strlength ( tgt_field_name )
-  call yac_check_strlength ( coupling_timestep )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_couple", src_comp_name )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_couple", src_grid_name )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_couple", src_field_name )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_couple", tgt_comp_name )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_couple", tgt_grid_name )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_couple", tgt_field_name )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_couple", coupling_timestep )
   if ( present(src_lag) ) then
     src_lag_cpy = src_lag
   else
@@ -6138,7 +6125,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
     tgt_lag_cpy = 0
   end if
   if ( present(weight_file) ) then
-     call yac_check_strlength ( weight_file )
+     YAC_CHECK_STRING_LEN ( "yac_fdef_couple", weight_file )
      weight_file_cpy = c_null_char
      do i = 1, len_trim(weight_file)
        weight_file_cpy(i) = weight_file(i:i)
@@ -6169,7 +6156,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
     src_mask_names_cpy = c_null_char
     do i = 1, num_src_mask_names
       YAC_FASSERT(allocated(src_mask_names(i)%string), "ERROR(yac_fdef_couple): source mask name not allocated")
-      call yac_check_strlength ( src_mask_names(i)%string )
+      YAC_CHECK_STRING_LEN ( "yac_fdef_couple", src_mask_names(i)%string )
       do j = 1, len_trim(src_mask_names(i)%string)
         src_mask_names_cpy(j, i) = src_mask_names(i)%string(j:j)
       end do
@@ -6180,7 +6167,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
     allocate(src_mask_names_ptr(0))
   end if
   if ( present(tgt_mask_name) ) then
-     call yac_check_strlength ( tgt_mask_name )
+     YAC_CHECK_STRING_LEN ( "yac_fdef_couple", tgt_mask_name )
      tgt_mask_name_cpy = c_null_char
      do i = 1, len_trim(tgt_mask_name)
        tgt_mask_name_cpy(i) = tgt_mask_name(i:i)
@@ -6307,13 +6294,13 @@ subroutine yac_fdef_couple_instance( instance_id,  &
   character(kind=c_char), target :: tgt_mask_name_cpy(YAC_MAX_CHARLEN+1)
   type(c_ptr) :: tgt_mask_name_ptr
 
-  call yac_check_strlength ( src_comp_name )
-  call yac_check_strlength ( src_grid_name )
-  call yac_check_strlength ( src_field_name )
-  call yac_check_strlength ( tgt_comp_name )
-  call yac_check_strlength ( tgt_grid_name )
-  call yac_check_strlength ( tgt_field_name )
-  call yac_check_strlength ( coupling_timestep )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_couple_instance", src_comp_name )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_couple_instance", src_grid_name )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_couple_instance", src_field_name )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_couple_instance", tgt_comp_name )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_couple_instance", tgt_grid_name )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_couple_instance", tgt_field_name )
+  YAC_CHECK_STRING_LEN ( "yac_fdef_couple_instance", coupling_timestep )
   if ( present(src_lag) ) then
     src_lag_cpy = src_lag
   else
@@ -6325,7 +6312,7 @@ subroutine yac_fdef_couple_instance( instance_id,  &
     tgt_lag_cpy = 0
   end if
   if ( present(weight_file) ) then
-     call yac_check_strlength ( weight_file )
+     YAC_CHECK_STRING_LEN ( "yac_fdef_couple_instance", weight_file )
      weight_file_cpy = c_null_char
      do i = 1, len_trim(weight_file)
        weight_file_cpy(i) = weight_file(i:i)
@@ -6356,7 +6343,7 @@ subroutine yac_fdef_couple_instance( instance_id,  &
     src_mask_names_cpy = c_null_char
     do i = 1, num_src_mask_names
       YAC_FASSERT(allocated(src_mask_names(i)%string), "ERROR(yac_fdef_couple): source mask name not allocated")
-      call yac_check_strlength ( src_mask_names(i)%string )
+      YAC_CHECK_STRING_LEN ( "yac_fdef_couple_instance", src_mask_names(i)%string )
       do j = 1, len_trim(src_mask_names(i)%string)
         src_mask_names_cpy(j, i) = src_mask_names(i)%string(j:j)
       end do
@@ -6367,7 +6354,7 @@ subroutine yac_fdef_couple_instance( instance_id,  &
     allocate(src_mask_names_ptr(0))
   end if
   if ( present(tgt_mask_name) ) then
-     call yac_check_strlength ( tgt_mask_name )
+     YAC_CHECK_STRING_LEN ( "yac_fdef_couple_instance", tgt_mask_name )
      tgt_mask_name_cpy = c_null_char
      do i = 1, len_trim(tgt_mask_name)
        tgt_mask_name_cpy(i) = tgt_mask_name(i:i)
