@@ -649,8 +649,7 @@ int main(void) {
         grid_cell_areas[k] =
           fabs(
             (coordinates_x[j+1] - coordinates_x[j+0]) *
-            (cos(M_PI_2 - coordinates_y[i+0]) -
-             cos(M_PI_2 - coordinates_y[i+1])));
+            (sin(coordinates_y[i+0]) - sin(coordinates_y[i+1])));
 
     struct yac_interp_field src_fields[] =
       {{.location = YAC_LOC_CELL, .coordinates_idx = 0, .masks_idx = 0}};
