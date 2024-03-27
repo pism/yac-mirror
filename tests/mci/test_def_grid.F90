@@ -92,6 +92,10 @@ program test_def_grid
 #endif
   call test ( grid_id /= -99 )
 
+  call test ( 2 == yac_fget_grid_size(yac_location_cell, grid_id) )
+  call test ( 6 == yac_fget_grid_size(yac_location_corner, grid_id) )
+  call test ( 7 == yac_fget_grid_size(yac_location_edge, grid_id) )
+
   ! uniform unstructured lonlat grid
 
   !  1-------2

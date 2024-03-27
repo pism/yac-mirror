@@ -116,6 +116,8 @@ program test_def_points
 #endif
   call test ( point_id /= -99 )
 
+  call test ( 2 == yac_fget_points_size( point_id ))
+
   call yac_ffinalize ( )
 
   call stop_test
