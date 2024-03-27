@@ -1267,7 +1267,7 @@ SUBROUTINE yac_fpredef_comp_instance ( yac_instance_id, comp_name, comp_id )
      SUBROUTINE yac_cpredef_comp_instance_c ( yac_instance_id, &
           comp_name,       &
           comp_id )        &
-          bind ( c, name='yac_cdef_comp_instance' )
+          bind ( c, name='yac_cpredef_comp_instance' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
