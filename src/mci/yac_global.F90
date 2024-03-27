@@ -42,6 +42,24 @@ module mo_yac_iso_c_helpers
     END DO
   end function  yac_internal_cptr2char
 
+  function yac_dble2cptr(routine, ptr_name, dble_ptr)
+
+    use yac
+    use iso_c_binding, only: c_ptr, c_loc, c_null_ptr
+
+    character(len=*), intent(in) :: routine
+    character(len=*), intent(in) :: ptr_name
+    type(yac_dble_ptr), intent(in) :: dble_ptr
+    type(c_ptr) :: yac_dble2cptr
+
+        if (SIZE(dble_ptr%p) > 0) then
+           YAC_FASSERT(is_contiguous(dble_ptr%p), "ERROR(" // TRIM(routine) // "): " // TRIM(ptr_name) // " is not contiguous")
+           yac_dble2cptr = c_loc(dble_ptr%p(1))
+        else
+           yac_dble2cptr = c_null_ptr
+        endif
+  end function yac_dble2cptr
+
 end module mo_yac_iso_c_helpers
 
 module mo_yac_real_to_dble_utils
@@ -3489,7 +3507,8 @@ subroutine yac_fput_dble_ptr ( field_id,        &
                                ierror )
 
   use yac, dummy => yac_fput_dble_ptr
-  use iso_c_binding, only: c_ptr, c_loc, c_null_ptr
+  use mo_yac_iso_c_helpers
+  use iso_c_binding, only: c_ptr, c_loc
 
   implicit none
 
@@ -3530,12 +3549,7 @@ subroutine yac_fput_dble_ptr ( field_id,        &
 
   do i = 1, collection_size
      do j = 1, nbr_pointsets
-        if(SIZE(send_field(j, i)%p) > 0) then
-           YAC_FASSERT(is_contiguous(send_field(j, i)%p), "ERROR(yac_fput_dble_ptr): send_field is not contiguous")
-           send_field_(j, i) = c_loc(send_field(j, i)%p(1))
-        else
-           send_field_(j, i) = C_NULL_PTR
-        endif
+        send_field_(j, i) = yac_dble2cptr("yac_fput_dble_ptr", "send_field", send_field(j, i))
     end do
   end do
 
@@ -3563,8 +3577,9 @@ subroutine yac_fput_frac_dble_ptr ( field_id,        &
                                     info,            &
                                     ierror )
 
+  use mo_yac_iso_c_helpers
   use yac, dummy => yac_fput_frac_dble_ptr
-  use iso_c_binding, only: c_ptr, c_loc, c_null_ptr
+  use iso_c_binding, only: c_ptr
 
   implicit none
 
@@ -3609,18 +3624,12 @@ subroutine yac_fput_frac_dble_ptr ( field_id,        &
 
   do i = 1, collection_size
      do j = 1, nbr_pointsets
-        if (SIZE(send_field(j, i)%p ) > 0) then
-           YAC_FASSERT(is_contiguous(send_field(j, i)%p), "ERROR(yac_fput_frac_dble_ptr): send_field is not contiguous")
-           send_field_(j, i) = c_loc(send_field(j, i)%p(1))
-        else
-           send_field_(j, i) = C_NULL_PTR
-        endif
-        if (SIZE(send_frac_mask(j, i)%p ) > 0) then
-           YAC_FASSERT(is_contiguous(send_frac_mask(j, i)%p), "ERROR(yac_fput_frac_dble_ptr): send_frac_mask is not contiguous")
-           send_frac_mask_(j, i) = c_loc(send_frac_mask(j, i)%p(1))
-        else
-           send_frac_mask_(j, i) = C_NULL_PTR
-        endif
+        send_field_(j, i) = &
+          yac_dble2cptr(    &
+            "yac_fput_frac_dble_ptr", "send_field", send_field(j, i))
+        send_frac_mask_(j, i) = &
+          yac_dble2cptr(        &
+            "yac_fput_frac_dble_ptr", "send_frac_mask", send_frac_mask(j, i))
     end do
   end do
 
@@ -3899,8 +3908,9 @@ subroutine yac_fget_dble_ptr ( field_id,        &
                                info,            &
                                ierror )
 
+  use mo_yac_iso_c_helpers
   use yac, dummy => yac_fget_dble_ptr
-  use iso_c_binding, only: c_ptr, c_loc, c_null_ptr
+  use iso_c_binding, only: c_ptr
 
   implicit none
 
@@ -3937,12 +3947,7 @@ subroutine yac_fget_dble_ptr ( field_id,        &
     field_id, collection_size, 1, (/SIZE(recv_field(1)%p)/) )
 
   do i = 1, collection_size
-    if (SIZE(recv_field(i)%p) > 0) then
-      recv_field_(i) = c_loc(recv_field(i)%p(1))
-      YAC_FASSERT(is_contiguous(recv_field(i)%p), "ERROR(yac_fget_dble_ptr): recv_field is not contiguous")
-    else
-      recv_field_(i) = C_NULL_PTR
-    endif
+    recv_field_(i) = yac_dble2cptr("yac_fget_dble_ptr", "recv_field", recv_field(i))
   end do
 
   call yac_cget_c ( field_id,        &
@@ -3961,8 +3966,9 @@ subroutine yac_fget_async_dble_ptr ( field_id,        &
                                      info,            &
                                      ierror )
 
+  use mo_yac_iso_c_helpers
   use yac, dummy => yac_fget_async_dble_ptr
-  use iso_c_binding, only: c_ptr, c_loc, c_null_ptr
+  use iso_c_binding, only: c_ptr
 
   implicit none
 
@@ -3999,12 +4005,7 @@ subroutine yac_fget_async_dble_ptr ( field_id,        &
     field_id, collection_size, 1, (/SIZE(recv_field(1)%p)/) )
 
   do i = 1, collection_size
-    if (SIZE(recv_field(i)%p ) > 0) then
-      recv_field_(i) = c_loc(recv_field(i)%p(1))
-      YAC_FASSERT(is_contiguous(recv_field(i)%p), "ERROR(yac_fget_async_dble_ptr): recv_field is not contiguous")
-    else
-      recv_field_(i) = C_NULL_PTR
-    endif
+    recv_field_(i) = yac_dble2cptr("yac_fget_async_dble_ptr", "recv_field", recv_field(i))
   end do
 
   call yac_cget_async_c ( field_id,        &
@@ -4704,8 +4705,9 @@ subroutine yac_fexchange_dble_ptr ( send_field_id,      &
                                     recv_info,          &
                                     ierror )
 
+  use mo_yac_iso_c_helpers
   use yac, dummy => yac_fexchange_dble_ptr
-  use iso_c_binding, only: c_ptr, c_loc, c_null_ptr
+  use iso_c_binding, only: c_ptr
 
   implicit none
 
@@ -4760,21 +4762,11 @@ subroutine yac_fexchange_dble_ptr ( send_field_id,      &
 
   do i = 1, collection_size
     do j = 1, send_nbr_pointsets
-      if (SIZE(send_field(j, i)%p ) > 0) then
-        send_field_(j, i) = c_loc(send_field(j, i)%p(1))
-        YAC_FASSERT(is_contiguous(send_field(j, i)%p), "ERROR(yac_fexchange_dble_ptr): send_field is not contiguous")
-      else
-        send_field_(j, i) = C_NULL_PTR
-      endif
+      send_field_(j, i) = yac_dble2cptr("yac_fexchange_dble_ptr", "send_field", send_field(j, i))
     end do
   end do
   do i = 1, collection_size
-    if (SIZE(recv_field(i)%p ) > 0) then
-      recv_field_(i) = c_loc(recv_field(i)%p(1))
-      YAC_FASSERT(is_contiguous(recv_field(i)%p), "ERROR(yac_fexchange_dble_ptr): recv_field is not contiguous")
-    else
-      recv_field_(i) = C_NULL_PTR
-    endif
+    recv_field_(i) = yac_dble2cptr("yac_fexchange_dble_ptr", "recv_field", recv_field(i))
   end do
 
   call yac_cexchange_ptr__c ( send_field_id,   &
@@ -4810,8 +4802,9 @@ subroutine yac_fexchange_frac_dble_ptr ( send_field_id,      &
                                          recv_info,          &
                                          ierror )
 
+  use mo_yac_iso_c_helpers
   use yac, dummy => yac_fexchange_frac_dble_ptr
-  use iso_c_binding, only: c_ptr, c_loc, c_null_ptr
+  use iso_c_binding, only: c_ptr
 
   implicit none
 
@@ -4875,27 +4868,16 @@ subroutine yac_fexchange_frac_dble_ptr ( send_field_id,      &
 
   do i = 1, collection_size
     do j = 1, send_nbr_pointsets
-      if (SIZE(send_field(j, i)%p ) > 0) then
-        send_field_(j, i) = c_loc(send_field(j, i)%p(1))
-           YAC_FASSERT(is_contiguous(send_field(j, i)%p), "ERROR(yac_fexchange_frac_dble_ptr): send_field is not contiguous")
-      else
-        send_field_(j, i) = C_NULL_PTR
-      endif
-      if (SIZE(send_frac_mask(j, i)%p ) > 0) then
-        send_frac_mask_(j, i) = c_loc(send_frac_mask(j, i)%p(1))
-        YAC_FASSERT(is_contiguous(send_frac_mask(j, i)%p), "ERROR(yac_fexchange_frac_dble_ptr): send_frac_mask is not contiguous")
-      else
-        send_frac_mask_(j, i) = C_NULL_PTR
-      endif
+      send_field_(j, i) = &
+        yac_dble2cptr( &
+          "yac_fexchange_frac_dble_ptr", "send_field", send_field(j, i))
+      send_frac_mask_(j, i) = &
+        yac_dble2cptr( &
+          "yac_fexchange_frac_dble_ptr", "send_frac_mask", send_frac_mask(j, i))
     end do
   end do
   do i = 1, collection_size
-    if (SIZE(recv_field(i)%p ) > 0) then
-      recv_field_(i) = c_loc(recv_field(i)%p(1))
-      YAC_FASSERT(is_contiguous(recv_field(i)%p), "ERROR(yac_fexchange_frac_dble_ptr): recv_field is not contiguous")
-    else
-        recv_field_(i) = C_NULL_PTR
-    endif
+    recv_field_(i) = yac_dble2cptr("yac_fexchange_frac_dble_ptr", "recv_field", recv_field(i))
   end do
 
   call yac_cexchange_frac_ptr__c ( send_field_id,   &
