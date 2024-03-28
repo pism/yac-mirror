@@ -9,6 +9,7 @@
 
 #include "test_common.h"
 #include "geometry.h"
+#include "tests.h"
 
 static struct yac_grid_cell generate_cell_func(
   double * lon, double * lat, enum yac_edge_type * edge_type,
@@ -132,4 +133,115 @@ void clear_yac_io_env() {
   unsetenv("YAC_IO_MAX_NUM_RANKS");
   unsetenv("YAC_IO_RANK_EXCLUDE_LIST");
   unsetenv("YAC_IO_MAX_NUM_RANKS_PER_NODE");
+}
+
+static int check_indices(
+  size_t const * indices_a, size_t const * indices_b, size_t count) {
+
+  if (count == 0) return 1;
+
+  if (count == 1) return *indices_a == *indices_b;
+
+  size_t i;
+  for (i = 0; i < count; ++i) if (indices_a[i] == indices_b[0]) break;
+  if (i == count) return 0;
+
+  if (indices_a[(i+1)%count] == indices_b[1]) {
+
+    for (size_t j = 2; j < count; ++j)
+      if (indices_a[(i+j)%count] !=indices_b[j])
+        return 0;
+
+  } else if (indices_a[(i+1)%count] == indices_b[count - 1]) {
+
+    for (size_t j = 2; j < count; ++j)
+      if (indices_a[(i+j)%count] != indices_b[count - j])
+        return 0;
+
+  } else return 0;
+
+  return 1;
+}
+
+void check_basic_grid_data(
+  struct yac_basic_grid_data grid_a, struct yac_basic_grid_data grid_b,
+  char const * grid_name) {
+
+#ifdef VERBOSE
+  printf("testing grid: %s\n", grid_name);
+#else
+  UNUSED(grid_name);
+#endif
+
+  if ((grid_a.num_cells != grid_b.num_cells) ||
+      (grid_a.num_total_cells != grid_b.num_total_cells))
+    PUT_ERR("error in grid.num_cells or grid.num_total_cells\n")
+  if ((grid_a.num_vertices != grid_b.num_vertices) ||
+      (grid_a.num_total_vertices != grid_b.num_total_vertices))
+    PUT_ERR("error in grid.num_vertices or grid.num_total_vertices\n")
+  if ((grid_a.num_edges != grid_b.num_edges) ||
+      (grid_a.num_total_edges != grid_b.num_total_edges))
+    PUT_ERR("error in grid.num_edges or grid.num_total_edges\n")
+
+  for (size_t i = 0; i < grid_a.num_cells; ++i)
+    if (grid_a.num_vertices_per_cell[i] != grid_b.num_vertices_per_cell[i])
+      PUT_ERR("error in grid.num_vertices_per_cell\n")
+
+  for (size_t i = 0; i < grid_a.num_vertices; ++i) {
+    if (grid_a.num_cells_per_vertex[i] != grid_b.num_cells_per_vertex[i])
+      PUT_ERR("error in grid.num_cells_per_vertex\n")
+
+    if (get_vector_angle(
+          grid_a.vertex_coordinates[i],
+          grid_b.vertex_coordinates[i]) > yac_angle_tol)
+      PUT_ERR("error in grid.coordinates_xyz\n")
+  }
+
+  for (size_t i = 0, offset = 0; i < grid_a.num_cells; ++i) {
+
+    size_t num_vertices = grid_a.num_vertices_per_cell[i];
+
+    if ((grid_a.cell_to_vertex_offsets[i] !=
+         grid_b.cell_to_vertex_offsets[i]) ||
+        (grid_a.cell_to_vertex_offsets[i] != offset))
+      PUT_ERR("error in grid.cell_to_vertex_offsets\n")
+
+    if (!check_indices(grid_a.cell_to_vertex + offset,
+                       grid_b.cell_to_vertex + offset, num_vertices))
+      PUT_ERR("error in grid.cell_to_vertex\n")
+
+    if ((grid_a.cell_to_edge_offsets[i] !=
+         grid_b.cell_to_edge_offsets[i]) ||
+        (grid_a.cell_to_edge_offsets[i] != offset))
+      PUT_ERR("error in grid.cell_to_edge_offsets\n")
+
+    if (!check_indices(grid_a.cell_to_edge + offset,
+                       grid_b.cell_to_edge + offset, num_vertices))
+      PUT_ERR("error in grid.cell_to_edge\n")
+
+    offset += num_vertices;
+  }
+
+  for (size_t i = 0, offset = 0; i < grid_a.num_vertices; ++i) {
+
+    size_t num_cells = grid_a.num_cells_per_vertex[i];
+
+    if ((grid_a.vertex_to_cell_offsets[i] !=
+         grid_b.vertex_to_cell_offsets[i]) ||
+        (grid_a.vertex_to_cell_offsets[i] != offset))
+      PUT_ERR("error in grid.vertex_to_cell_offsets\n")
+
+    if (!check_indices(grid_a.vertex_to_cell + offset,
+                       grid_b.vertex_to_cell + offset, num_cells))
+      PUT_ERR("error in grid.vertex_to_cell\n")
+
+    offset += num_cells;
+  }
+
+  for (size_t i = 0; i < grid_a.num_edges; ++i) {
+    if (!check_indices(grid_a.edge_to_vertex[i], grid_b.edge_to_vertex[i], 2))
+      PUT_ERR("error in grid.vertex_to_cell\n")
+    if (grid_a.edge_type[i] != grid_b.edge_type[i])
+      PUT_ERR("error in grid.edge_type");
+  }
 }

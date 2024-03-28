@@ -9,6 +9,7 @@
 
 #include "utils_common.h"
 #include "grid_cell.h"
+#include "basic_grid_data.h"
 
 /** \example test_common.c
  * A test for test-internal functions - not relevant for the external user.
@@ -38,6 +39,9 @@ int double_are_equal(double a, double b);
 int double_are_unequal(double a, double b);
 void set_even_io_rank_list(MPI_Comm comm);
 void clear_yac_io_env();
+void check_basic_grid_data(
+  struct yac_basic_grid_data grid_a, struct yac_basic_grid_data grid_b,
+  char const * grid_name);
 
 #endif // TEST_COMMON_H
 
