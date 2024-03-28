@@ -7,6 +7,7 @@ TEST_EXTENSIONS = .x .sh
 test_PROGRAMS_ = \
     test_angle.x \
     test_area.x \
+    test_basic_grid.x \
     test_basic_grid_data.x \
     test_bnd_sphere_part.x \
     test_cell_bnd_circle.x \
