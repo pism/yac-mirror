@@ -8,7 +8,7 @@
 #include <string.h>
 
 #include "tests.h"
-#include "basic_grid.h"
+#include "basic_grid_data.h"
 #include "geometry.h"
 #include "ensure_array_size.h"
 #include "area.h"

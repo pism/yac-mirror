@@ -7,6 +7,7 @@ TEST_EXTENSIONS = .x .sh
 test_PROGRAMS_ = \
     test_angle.x \
     test_area.x \
+    test_basic_grid_data.x \
     test_bnd_sphere_part.x \
     test_cell_bnd_circle.x \
     test_circle.x \
@@ -16,7 +17,6 @@ test_PROGRAMS_ = \
     test_gcxgc.x \
     test_gcxlatc.x \
     test_geometry.x \
-    test_grid.x \
     test_interp_stack_config.x \
     test_interval_tree.x \
     test_lat_clipping.x \

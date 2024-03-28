@@ -11,9 +11,6 @@
 
 // YAC PUBLIC HEADER START
 
-/** \example test_grid.c
- */
-
 struct yac_interp_field {
   enum yac_location location;
   size_t coordinates_idx;

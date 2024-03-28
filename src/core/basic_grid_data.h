@@ -9,6 +9,9 @@
 
 // YAC PUBLIC HEADER START
 
+/** \example test_basic_grid_data.c
+ */
+
 struct yac_basic_grid_data {
   yac_coordinate_pointer vertex_coordinates;
   yac_int * cell_ids;
