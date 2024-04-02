@@ -137,9 +137,9 @@ include:
   extends: .init_externals
   variables:
     GIT_STRATEGY: none
-    YAXT_TAG: release-0.10.1-preview
+    YAXT_TAG: release-0.10.0
     YAXT_URL: https://gitlab.dkrz.de/dkrz-sw/yaxt/-/archive/$YAXT_TAG/yaxt-$YAXT_TAG.tar.gz
-    YAXT_EXTRA_ARGS:
+    YAXT_EXTRA_ARGS: --with-on-demand-check-programs
     MTIME_TAG: 1.0.10
     MTIME_URL: https://gitlab.dkrz.de/icon-libraries/libmtime/-/archive/$MTIME_TAG/libmtime-$MTIME_TAG.tar.gz
     MTIME_EXTRA_ARGS:
