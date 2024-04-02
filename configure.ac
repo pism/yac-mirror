@@ -820,16 +820,19 @@ AC_SUBST([RPATH_FCFLAGS], [''])
 
 AS_VAR_IF([enable_rpaths], [yes],
   [link_vars="$LDFLAGS $PTHREAD_LIBS $MTIME_CLIBS $FYAML_CLIBS $NETCDF_CLIBS"
-   link_vars="$link_vars $YAXT_CLIBS $MPI_CLIBS $LIBS"
-   ASX_EXTRACT_ARGS([yac_L_args], ["$link_vars"], ['-L@<:@ @:>@*'])
+   AS_VAR_APPEND([link_vars], [" $YAXT_CLIBS $MPI_CLIBS $LIBS"])
+   ASX_EXTRACT_ARGS([yac_L_args], [$link_vars], ['-L@<:@ @:>@*'])
    for yac_L_arg in $yac_L_args; do
      ASX_VAR_APPEND_UNIQ([RPATH_CFLAGS],
        ["$acx_cv_c_rpath_flag$yac_L_arg"], [' '])
    done
    ACX_SHLIB_RPATH_FLAGS_CHECK([$RPATH_CFLAGS])
    link_vars="$LDFLAGS $MTIME_CLIBS $FYAML_CLIBS $NETCDF_CLIBS"
-   link_vars="$link_vars $YAXT_FCLIBS $MPI_FCLIBS $LIBS"
-   ASX_EXTRACT_ARGS([yac_L_args], ["$link_vars"], ['-L@<:@ @:>@*'])
+   AS_VAR_IF([yac_have_yaxt_fc], [yes],
+     [AS_VAR_APPEND([link_vars], [" $YAXT_FCLIBS"])],
+     [AS_VAR_APPEND([link_vars], [" $YAXT_CLIBS"])])
+   AS_VAR_APPEND([link_vars], [" $MPI_FCLIBS $LIBS"])
+   ASX_EXTRACT_ARGS([yac_L_args], [$link_vars], ['-L@<:@ @:>@*'])
    for yac_L_arg in $yac_L_args; do
      ASX_VAR_APPEND_UNIQ([RPATH_FCFLAGS],
        ["$acx_cv_fc_rpath_flag$yac_L_arg"], [' '])
