@@ -171,6 +171,7 @@ include:
         ./configure \
         --disable-maintainer-mode \
         --disable-silent-rules \
+        --disable-static \
         --prefix=$EXTERNALS_DIR/$external \
         "$@"
 
