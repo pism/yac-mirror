@@ -139,10 +139,13 @@ include:
     GIT_STRATEGY: none
     YAXT_TAG: release-0.10.0
     YAXT_URL: https://gitlab.dkrz.de/dkrz-sw/yaxt/-/archive/$YAXT_TAG/yaxt-$YAXT_TAG.tar.gz
-    YAXT_EXTRA_ARGS: --with-on-demand-check-programs
+    YAXT_EXTRA_ARGS: >-
+      --with-on-demand-check-programs
+      --without-example-programs
+      --without-perf-programs
     MTIME_TAG: 1.0.10
     MTIME_URL: https://gitlab.dkrz.de/icon-libraries/libmtime/-/archive/$MTIME_TAG/libmtime-$MTIME_TAG.tar.gz
-    MTIME_EXTRA_ARGS:
+    MTIME_EXTRA_ARGS: --disable-examples
     CACHE_KEY: runner-$CI_RUNNER_ID-$COMPILER_ID-externals-$YAXT_TAG-$MTIME_TAG
     EXTERNALS_BUILD_DIR: $CI_PROJECT_DIR/externals_build
   script:
@@ -240,7 +243,7 @@ build_externals_levante_nvhpc:
   variables:
 # The vanilla libtool does not know the Fortran compiler flag needed to make
 # nvfortran produce PIC:
-    MTIME_EXTRA_ARGS: "FCFLAGS='$FCFLAGS -fpic'"
+    MTIME_EXTRA_ARGS: --disable-examples FCFLAGS='$FCFLAGS -fpic'
 
 build_externals_levante_intel:
   extends:
