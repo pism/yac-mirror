@@ -131,39 +131,47 @@ include:
   variables:
     EXTERNALS_DIR: $CI_PROJECT_DIR/externals
 
-.build_external: &build_external
-    - mkdir -p $EXTERNALS_BUILD_DIR/$EXTERNAL_NAME
-    - cd $EXTERNALS_BUILD_DIR/$EXTERNAL_NAME
-    - curl -L $EXTERNAL_URL | tar xz --strip-components=1
-    - >
-      ./configure
-      --disable-maintainer-mode
-      --disable-silent-rules
-      --prefix=$EXTERNALS_DIR/$EXTERNAL_NAME
-    - make install
-
 .build_externals:
   stage: prepare
   extends: .init_externals
   variables:
     GIT_STRATEGY: none
     YAXT_TAG: release-0.10.1-preview
+    YAXT_URL: https://gitlab.dkrz.de/dkrz-sw/yaxt/-/archive/$YAXT_TAG/yaxt-$YAXT_TAG.tar.gz
+    YAXT_EXTRA_ARGS:
     MTIME_TAG: 1.0.10
+    MTIME_URL: https://gitlab.dkrz.de/icon-libraries/libmtime/-/archive/$MTIME_TAG/libmtime-$MTIME_TAG.tar.gz
+    MTIME_EXTRA_ARGS:
     CACHE_KEY: runner-$CI_RUNNER_ID-$COMPILER_ID-externals-$YAXT_TAG-$MTIME_TAG
     EXTERNALS_BUILD_DIR: $CI_PROJECT_DIR/externals_build
   script:
     - test none = $CACHE_KEY || test ! -f $EXTERNALS_DIR/$CACHE_KEY || exit 0
     - rm -rf $EXTERNALS_BUILD_DIR
     - |
-      EXTERNAL_NAME=yaxt
-      EXTERNAL_TAG=$YAXT_TAG
-      EXTERNAL_URL=https://gitlab.dkrz.de/dkrz-sw/yaxt/-/archive/$EXTERNAL_TAG/yaxt-$EXTERNAL_TAG.tar.gz
-    - *build_external
-    - |
-      EXTERNAL_NAME=mtime
-      EXTERNAL_TAG=$MTIME_TAG
-      EXTERNAL_URL=https://gitlab.dkrz.de/icon-libraries/libmtime/-/archive/$EXTERNAL_TAG/libmtime-$EXTERNAL_TAG.tar.gz
-    - *build_external
+      # Install externals
+      set -eu
+      for EXTERNAL in YAXT MTIME; do
+        eval "tag=\$${EXTERNAL}_TAG"
+        test none != $tag || continue
+
+        external=`echo $EXTERNAL | tr A-Z a-z`
+        mkdir -p $EXTERNALS_BUILD_DIR/$external
+        cd $EXTERNALS_BUILD_DIR/$external
+
+        eval "url=\$${EXTERNAL}_URL"
+        curl -L $url | tar xz --strip-components=1
+
+        eval "extra_args=\$${EXTERNAL}_EXTRA_ARGS"
+        eval "set dummy $extra_args"; shift
+
+        ./configure \
+        --disable-maintainer-mode \
+        --disable-silent-rules \
+        --prefix=$EXTERNALS_DIR/$external \
+        "$@"
+
+        make install
+      done
     - test none = $CACHE_KEY || touch $EXTERNALS_DIR/$CACHE_KEY
   artifacts:
     when: always
