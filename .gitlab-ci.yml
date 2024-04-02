@@ -79,6 +79,7 @@ include:
     MAKEFLAGS: -kj
     MPI_LAUNCH: srun --exclusive
     OMPI_MCA_btl_vader_single_copy_mechanism: none
+    OMPI_MCA_opal_warn_on_missing_libcuda: disabled
 
 .init_build_macos:
   extends: .init_build
