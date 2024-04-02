@@ -110,7 +110,7 @@ include:
     COMPILER_ID: nvhpc
   before_script:
     - *levante_basic_environment
-    - module load openmpi/4.1.6-nvhpc-23.9 intel-oneapi-mkl/2022.0.1-gcc-11.2.0
+    - module load openmpi/4.1.6-nvhpc-23.9
 
 .init_build_levante_intel:
   extends: .init_build_levante
@@ -378,13 +378,12 @@ test_levante_nvhpc:
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --enable-python-bindings
+      --with-external-lapack=fortran
       --with-external-mtime
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=$EXTERNALS_DIR/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
-      MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
-      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
       yac_cv_fc_is_contiguous_works=yes
     - make check
   artifacts:
