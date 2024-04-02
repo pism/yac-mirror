@@ -692,9 +692,13 @@ for option in $external_lapack_options; do
      ACX_FC_MANGLING_SHVAR([dgels],
        [ACX_LANG_LIB_SEARCH([FORTRAN_LAPACK_CLIBS],
           [$acx_cv_fc_mangling_shvar_DGELS],
-          [ASX_PREPEND_LDFLAGS([$acx_c_Fortran_LAPACK_lib_search_args],
-             [-llapack], [-lopenblas], [-llapack -pgf77libs],
-             [-llapack -lblas -pgf77libs])],
+          [dnl
+dnl We skip the check for '-llapack -pgf77libs' below because it produces a
+dnl false positive result: one of the LAPACK functions (dgesv) of the NVHPC
+dnl implementation is erroneously put to the BLAS library (the combination of
+dnl flags works when using the LAPACKE interface though).
+           ASX_PREPEND_LDFLAGS([$acx_c_Fortran_LAPACK_lib_search_args],
+             [-llapack], [-lopenblas], [-llapack -lblas -pgf77libs])],
           [ACX_FC_MANGLING_DEFINE([YAC_FC],
              [LAPACK_CFLAGS=
               AS_VAR_COPY([LAPACK_CLIBS],
