@@ -368,8 +368,8 @@ test_levante_nvhpc:
     - .init_python
     - .check_warnings
   variables:
-    CFLAGS: -O0 -g -Wall
-    FCFLAGS: -O0 -g -Wall
+    CFLAGS: -O2 -g -Wall
+    FCFLAGS: -O2 -g -Wall
   script:
     - test -f ./configure || ./autogen.sh
     - >
