@@ -226,9 +226,7 @@ build_externals_levante_gcc:
 
 build_externals_levante_nvhpc:
   variables:
-    CFLAGS: -fPIC
     FCFLAGS: -fPIC
-    LDFLAGS: -fPIC
   extends:
     - .init_build_levante_nvhpc
     - .build_externals
@@ -349,9 +347,6 @@ test_levante_gcc:
       - "**/test-suite.log"
     expire_in: 30min
 
-# NVHPC 23.3 and older versions are not able to correctly detect whether
-# an error in Fortran is contiguous or not. This is checked in the configure.
-# In order to still run the test suite, we have to disable this check.
 test_levante_nvhpc:
   stage: test
   needs:
@@ -364,7 +359,7 @@ test_levante_nvhpc:
     - .check_warnings
   variables:
     CFLAGS: -O0 -g -Wall
-    FCFLAGS: -O0 -g -Wall -D'is_contiguous(arg)=.TRUE.'
+    FCFLAGS: -O0 -g -Wall
   script:
     - test -f ./configure || ./autogen.sh
     - >
