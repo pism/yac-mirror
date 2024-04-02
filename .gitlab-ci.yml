@@ -331,7 +331,6 @@ test_levante_gcc:
     - >
       ./configure
       --disable-mpi-checks
-      --disable-openmp
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --enable-python-bindings
@@ -371,11 +370,9 @@ test_levante_nvhpc:
     - >
       ./configure
       --disable-mpi-checks
-      --disable-openmp
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --enable-python-bindings
-      --with-pic
       --with-external-mtime
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=$EXTERNALS_DIR/mtime
@@ -656,10 +653,8 @@ test_macos_gcc:
     - >
       ./configure
       --disable-silent-rules
-      --enable-examples
       --enable-maintainer-mode
       --enable-option-checking=fatal
-      --enable-tools
       --with-external-lapack=fortran
       --with-external-mtime
       --with-fyaml-root=/opt/local
