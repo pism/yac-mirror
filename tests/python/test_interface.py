@@ -102,7 +102,7 @@ yac.InterpolationStack().add_conservative(
     1, 1, 1, yac.ConservNormalizationType.FRACAREA
 )
 yac.InterpolationStack().add_spmap(
-    1.0, 1.0, yac.SPMAPWeightType.AVG, yac.SPMAPScaleType.NONE
+    1.0, 1.0, yac.SPMAPWeightType.AVG, yac.SPMAPScaleType.NONE, 1.0, 1.0,
 )
 yac.InterpolationStack().add_hcsbb()
 #  interp.add_user_file()

@@ -416,13 +416,17 @@ DEF_INTERP_METHOD(source_to_target_map,
     parameters[0].dble_value,
     parameters[1].dble_value,
     (enum yac_interp_spmap_weight_type)parameters[2].enum_value,
-    (enum yac_interp_spmap_scale_type)parameters[3].enum_value),
+    (enum yac_interp_spmap_scale_type)parameters[3].enum_value,
+    parameters[4].dble_value,
+    parameters[5].dble_value),
   enum yac_interp_spmap_weight_type weight_type;
   enum yac_interp_spmap_scale_type scale_type;
   DEF_INTERP_STACK_GET(spmap,
     &parameter_values[0].dble_value,
     &parameter_values[1].dble_value,
-    &weight_type, &scale_type)
+    &weight_type, &scale_type,
+    &parameter_values[4].dble_value,
+    &parameter_values[5].dble_value)
   parameter_values[0].dble_value /= YAC_RAD;
   parameter_values[1].dble_value /= YAC_RAD;
   parameter_values[2].enum_value = (int)weight_type;
@@ -441,7 +445,13 @@ DEF_INTERP_METHOD(source_to_target_map,
     DEF_NAME_TYPE_PAIR(none, YAC_INTERP_SPMAP_NONE),
     DEF_NAME_TYPE_PAIR(srcarea, YAC_INTERP_SPMAP_SRCAREA),
     DEF_NAME_TYPE_PAIR(invtgtarea, YAC_INTERP_SPMAP_INVTGTAREA),
-    DEF_NAME_TYPE_PAIR(fracarea, YAC_INTERP_SPMAP_FRACAREA)));
+    DEF_NAME_TYPE_PAIR(fracarea, YAC_INTERP_SPMAP_FRACAREA)),
+  DEF_DBLE_PARAM(
+    src_sphere_radius,
+    YAC_INTERP_SPMAP_SRC_SPHERE_RADIUS_DEFAULT, DBL_MIN, DBL_MAX),
+  DEF_DBLE_PARAM(
+    tgt_sphere_radius,
+    YAC_INTERP_SPMAP_TGT_SPHERE_RADIUS_DEFAULT, DBL_MIN, DBL_MAX));
 
 // interpolation method fixed
 DEF_INTERP_METHOD(fixed,

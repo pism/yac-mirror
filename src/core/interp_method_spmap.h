@@ -35,6 +35,8 @@ enum yac_interp_spmap_scale_type {
 #define YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT (0.0)
 #define YAC_INTERP_SPMAP_WEIGHTED_DEFAULT (0)
 #define YAC_INTERP_SPMAP_SCALE_DEFAULT (0)
+#define YAC_INTERP_SPMAP_SRC_SPHERE_RADIUS_DEFAULT (1.0)
+#define YAC_INTERP_SPMAP_TGT_SPHERE_RADIUS_DEFAULT (1.0)
 
 /**
  * Constructor for a interpolation method of type interp_method_spmap\n
@@ -54,12 +56,17 @@ enum yac_interp_spmap_scale_type {
  * @param[in] max_search_distance maximum search distance
  * @param[in] weight_type         weighting type
  * @param[in] scale_type          scaling type
+ * @param[in] src_sphere_radius   sphere radius used for
+ *                                source cell area computation
+ * @param[in] tgt_sphere_radius   sphere radius used for
+ *                                target cell area computation
  * @remark the unit for the spread and maximum search distance is Radian
  */
 struct interp_method * yac_interp_method_spmap_new(
   double spread_distance, double max_search_distance,
   enum yac_interp_spmap_weight_type weight_type,
-  enum yac_interp_spmap_scale_type scale_type);
+  enum yac_interp_spmap_scale_type scale_type,
+  double src_sphere_radius, double tgt_sphere_radius);
 
 // YAC PUBLIC HEADER STOP
 

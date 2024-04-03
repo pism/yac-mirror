@@ -43,6 +43,8 @@ union yac_interp_stack_config_entry {
     double max_search_distance;
     enum yac_interp_spmap_weight_type weight_type;
     enum yac_interp_spmap_scale_type scale_type;
+    double src_sphere_radius;
+    double tgt_sphere_radius;
   } spmap;
   struct {
     enum yac_interpolation_list type;
@@ -219,10 +221,20 @@ static int yac_interp_stack_config_entry_compare(
                 b->spmap.weight_type) -
               (a->spmap.weight_type <
                 b->spmap.weight_type);
-      return (a->spmap.scale_type >
-              b->spmap.scale_type) -
-            (a->spmap.scale_type <
-              b->spmap.scale_type);
+      if (a->spmap.scale_type != b->spmap.scale_type)
+        return (a->spmap.scale_type >
+                b->spmap.scale_type) -
+               (a->spmap.scale_type <
+                b->spmap.scale_type);
+      if (a->spmap.src_sphere_radius != b->spmap.src_sphere_radius)
+        return (a->spmap.src_sphere_radius >
+                b->spmap.src_sphere_radius) -
+               (a->spmap.src_sphere_radius <
+                b->spmap.src_sphere_radius);
+      return (a->spmap.tgt_sphere_radius >
+              b->spmap.tgt_sphere_radius) -
+             (a->spmap.tgt_sphere_radius <
+              b->spmap.tgt_sphere_radius);
     }
     case (YAC_FIXED_VALUE): {
       return (a->fixed.value >
@@ -394,7 +406,9 @@ struct interp_method ** yac_interp_stack_config_generate(
             interp_stack->config[i].spmap.spread_distance,
             interp_stack->config[i].spmap.max_search_distance,
             interp_stack->config[i].spmap.weight_type,
-            interp_stack->config[i].spmap.scale_type);
+            interp_stack->config[i].spmap.scale_type,
+            interp_stack->config[i].spmap.src_sphere_radius,
+            interp_stack->config[i].spmap.tgt_sphere_radius);
         break;
       }
       case (YAC_CREEP): {
@@ -481,7 +495,9 @@ static size_t yac_interp_stack_config_get_entry_pack_size(
              (size_t)dbl_pack_size + // spread_distance
              (size_t)dbl_pack_size + // max_search_distance
              (size_t)int_pack_size + // weight_type
-             (size_t)int_pack_size;  // scale_type
+             (size_t)int_pack_size + // scale_type
+             (size_t)dbl_pack_size + // src_sphere_radius
+             (size_t)dbl_pack_size;  // tgt_sphere_radius
     case (YAC_FIXED_VALUE):
       return (size_t)int_pack_size + // type
              (size_t)dbl_pack_size;  // value
@@ -642,6 +658,14 @@ static void yac_interp_stack_config_pack_entry(
         MPI_Pack(
           &scale_type, 1, MPI_INT, buffer, buffer_size, position, comm),
         comm);
+      yac_mpi_call(
+        MPI_Pack(
+          &(entry->spmap.src_sphere_radius), 1, MPI_DOUBLE,
+          buffer, buffer_size, position, comm), comm);
+      yac_mpi_call(
+        MPI_Pack(
+          &(entry->spmap.tgt_sphere_radius), 1, MPI_DOUBLE,
+          buffer, buffer_size, position, comm), comm);
       break;
     }
     case (YAC_FIXED_VALUE): {
@@ -840,6 +864,14 @@ static void yac_interp_stack_config_unpack_entry(
         comm);
       entry->spmap.scale_type =
         (enum yac_interp_spmap_weight_type)scale_type;
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position,
+          &(entry->spmap.src_sphere_radius), 1, MPI_DOUBLE, comm), comm);
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position,
+          &(entry->spmap.tgt_sphere_radius), 1, MPI_DOUBLE, comm), comm);
       break;
     }
     case (YAC_FIXED_VALUE): {
@@ -1089,7 +1121,8 @@ void yac_interp_stack_config_add_spmap(
   struct yac_interp_stack_config * interp_stack_config,
   double spread_distance, double max_search_distance,
   enum yac_interp_spmap_weight_type weight_type,
-  enum yac_interp_spmap_scale_type scale_type) {
+  enum yac_interp_spmap_scale_type scale_type,
+  double src_sphere_radius, double tgt_sphere_radius) {
 
   union yac_interp_stack_config_entry * entry =
     yac_interp_stack_config_add_entry(interp_stack_config);
@@ -1099,12 +1132,15 @@ void yac_interp_stack_config_add_spmap(
   entry->spmap.max_search_distance = max_search_distance;
   entry->spmap.weight_type = weight_type;
   entry->spmap.scale_type = scale_type;
+  entry->spmap.src_sphere_radius = src_sphere_radius;
+  entry->spmap.tgt_sphere_radius = tgt_sphere_radius;
 }
 
 void yac_interp_stack_config_add_spmap_f2c(
   struct yac_interp_stack_config * interp_stack_config,
   double spread_distance, double max_search_distance,
-  int weight_type, int scale_type) {
+  int weight_type, int scale_type,
+  double src_sphere_radius, double tgt_sphere_radius) {
 
   YAC_ASSERT(
     (weight_type == YAC_INTERP_SPMAP_AVG) ||
@@ -1126,7 +1162,8 @@ void yac_interp_stack_config_add_spmap_f2c(
   yac_interp_stack_config_add_spmap(
     interp_stack_config, spread_distance, max_search_distance,
     (enum yac_interp_spmap_weight_type)weight_type,
-    (enum yac_interp_spmap_scale_type)scale_type);
+    (enum yac_interp_spmap_scale_type)scale_type,
+    src_sphere_radius, tgt_sphere_radius);
 }
 
 void yac_interp_stack_config_add_hcsbb(
@@ -1333,7 +1370,8 @@ void yac_interp_stack_config_entry_get_spmap(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   double * spread_distance, double * max_search_distance,
   enum yac_interp_spmap_weight_type * weight_type,
-  enum yac_interp_spmap_scale_type * scale_type) {
+  enum yac_interp_spmap_scale_type * scale_type,
+  double * src_sphere_radius, double * tgt_sphere_radius) {
 
   YAC_ASSERT(
     interp_stack_entry->general.type == YAC_SOURCE_TO_TARGET_MAP,
@@ -1344,6 +1382,8 @@ void yac_interp_stack_config_entry_get_spmap(
   *max_search_distance = interp_stack_entry->spmap.max_search_distance;
   *weight_type = interp_stack_entry->spmap.weight_type;
   *scale_type = interp_stack_entry->spmap.scale_type;
+  *src_sphere_radius = interp_stack_entry->spmap.src_sphere_radius;
+  *tgt_sphere_radius = interp_stack_entry->spmap.tgt_sphere_radius;
 }
 
 void yac_interp_stack_config_entry_get_user_file(

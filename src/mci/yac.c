@@ -3457,7 +3457,8 @@ void yac_cadd_interp_stack_config_conservative(
 
 void yac_cadd_interp_stack_config_spmap(
   int interp_stack_config_id, double spread_distance,
-  double max_search_distance, int weight_type, int scale_type) {
+  double max_search_distance, int weight_type, int scale_type,
+  double src_sphere_radius, double tgt_sphere_radius) {
 
   struct yac_interp_stack_config * interp_stack_config =
     yac_unique_id_to_pointer(
@@ -3480,7 +3481,8 @@ void yac_cadd_interp_stack_config_spmap(
   yac_interp_stack_config_add_spmap(
     interp_stack_config, spread_distance, max_search_distance,
     (enum yac_interp_spmap_weight_type)weight_type,
-    (enum yac_interp_spmap_scale_type)scale_type);
+    (enum yac_interp_spmap_scale_type)scale_type,
+    src_sphere_radius, tgt_sphere_radius);
 }
 
 void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id) {

@@ -68,7 +68,8 @@ void yac_interp_stack_config_add_spmap(
   struct yac_interp_stack_config * interp_stack_config,
   double spread_distance, double max_search_distance,
   enum yac_interp_spmap_weight_type weight_type,
-  enum yac_interp_spmap_scale_type scale_type);
+  enum yac_interp_spmap_scale_type scale_type,
+  double src_sphere_radius, double tgt_sphere_radius);
 void yac_interp_stack_config_add_hcsbb(
   struct yac_interp_stack_config * interp_stack_config);
 void yac_interp_stack_config_add_user_file(
@@ -126,7 +127,8 @@ void yac_interp_stack_config_entry_get_spmap(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   double * spread_distance, double * max_search_distance,
   enum yac_interp_spmap_weight_type * weight_type,
-  enum yac_interp_spmap_scale_type * scale_type);
+  enum yac_interp_spmap_scale_type * scale_type,
+  double * src_sphere_radius, double * tgt_sphere_radius);
 void yac_interp_stack_config_entry_get_user_file(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   char const ** filename, char const ** src_grid_name,

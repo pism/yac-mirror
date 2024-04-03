@@ -2400,13 +2400,19 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
      @param[in] max_search_distance    maximum search distance (in rad)
      @param[in] weight_type            reduction type
      @param[in] scale_type             scaling type
+     @param[in] src_sphere_radius      sphere radius used for
+                                       source cell area computation
+     @param[in] tgt_sphere_radius      sphere radius used for
+                                       target cell area computation
 */
      void yac_cadd_interp_stack_config_spmap(
        int interp_stack_config_id,
        double spread_distance,
        double max_search_distance,
        int weight_type,
-       int scale_type);
+       int scale_type,
+       double src_sphere_radius,
+       double tgt_sphere_radius);
 
 /** adds HCSBB interpolation to the bottom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack

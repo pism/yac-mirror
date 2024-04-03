@@ -95,6 +95,8 @@ coupling:
       - source_to_target_map:
           spread_distance: 5.0
           weighted: distance_weighted
+          src_sphere_radius: 1.0
+          tgt_sphere_radius: 2.0
       - ncc:
           weighted: distance_weighted
           partial_coverage: TRUE

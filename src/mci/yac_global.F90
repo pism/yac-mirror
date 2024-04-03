@@ -7861,7 +7861,8 @@ subroutine yac_fadd_interp_stack_config_conservative( &
 end subroutine yac_fadd_interp_stack_config_conservative
 
 subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
-     spread_distance, max_search_distance, weight_type, scale_type)
+     spread_distance, max_search_distance, weight_type, scale_type, &
+     src_sphere_radius, tgt_sphere_radius)
 
   use yac, dummy => yac_fadd_interp_stack_config_spmap
 
@@ -7872,7 +7873,8 @@ subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
      subroutine yac_cadd_interp_stack_config_spmap_c( &
           interp_stack_config_id, spread_distance,    &
           max_search_distance, weight_type,           &
-          scale_type)                                 &
+          scale_type, src_sphere_radius,              &
+          tgt_sphere_radius)                          &
           bind ( c, name='yac_cadd_interp_stack_config_spmap' )
        use, intrinsic :: iso_c_binding, only : c_int, c_double
 
@@ -7881,6 +7883,8 @@ subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
        real ( kind=c_double ), value :: max_search_distance
        integer ( kind=c_int ), value :: weight_type
        integer ( kind=c_int ), value :: scale_type
+       real ( kind=c_double ), value :: src_sphere_radius
+       real ( kind=c_double ), value :: tgt_sphere_radius
 
      end subroutine yac_cadd_interp_stack_config_spmap_c
 
@@ -7891,11 +7895,14 @@ subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
   double precision, intent(in) :: max_search_distance
   integer, intent(in)          :: weight_type
   integer, intent(in)          :: scale_type
+  double precision, intent(in) :: src_sphere_radius
+  double precision, intent(in) :: tgt_sphere_radius
 
   call yac_cadd_interp_stack_config_spmap_c(      &
          interp_stack_config_id, spread_distance, &
          max_search_distance, weight_type,        &
-         scale_type)
+         scale_type, src_sphere_radius,           &
+         tgt_sphere_radius)
 
 end subroutine yac_fadd_interp_stack_config_spmap
 

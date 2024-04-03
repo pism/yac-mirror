@@ -684,6 +684,14 @@ to be provided in degree.
     as a flux\n
     (for example: source/target field unit = `m/s`).
 
+  - src_sphere_radius (default: `src_sphere_radius: 1.0`)
+
+    Sphere radius used for the area computation of the source cells.
+
+  - tgt_sphere_radius (default: `tgt_sphere_radius: 1.0`)
+
+    Sphere radius used for the area computation of the target cells.
+
 \section spmap_yaml YAML example
 
 \code{.yaml}
@@ -693,6 +701,8 @@ interpolation:
       scale: none
       spread_distance: 0.5
       max_search_distance: 3.6
+      src_sphere_radius: 1.0
+      tgt_sphere_radius: 6371000.0
 \endcode
 
  */

@@ -34,6 +34,8 @@ struct interp_method_spmap {
   double max_search_distance;
   enum yac_interp_spmap_weight_type weight_type;
   enum yac_interp_spmap_scale_type scale_type;
+  double src_area_scale;
+  double tgt_area_scale;
 };
 
 static inline int compare_size_t(const void * a, const void * b) {
@@ -337,6 +339,7 @@ static double * compute_weights(
 static void scale_weights(
   struct yac_interp_grid * interp_grid,
   enum yac_interp_spmap_scale_type scale_type,
+  double src_area_scale, double tgt_area_scale,
   size_t num_src_points, size_t const * src_points,
   size_t const * num_tgt_per_src, size_t const * tgt_points,
   double * weights) {
@@ -362,7 +365,7 @@ static void scale_weights(
 #define COMPUTE_CELL_AREA(PREFIX, IDX) \
   yac_const_basic_grid_data_get_grid_cell( \
     PREFIX ## _basic_grid_data, PREFIX ## _points[IDX], &grid_cell); \
-  double PREFIX ## _cell_area = yac_huiliers_area(grid_cell); \
+  double PREFIX ## _cell_area = yac_huiliers_area(grid_cell) * PREFIX ## _area_scale; \
   YAC_ASSERT_F( \
     PREFIX ## _cell_area > YAC_AREA_TOL, \
     "ERROR(scale_weights): " \
@@ -410,6 +413,7 @@ static void spread_src_data(
   struct yac_interp_grid * interp_grid, double spread_distance,
   enum yac_interp_spmap_weight_type weight_type,
   enum yac_interp_spmap_scale_type scale_type,
+  double src_area_scale, double tgt_area_scale,
   size_t num_src_points, size_t ** src_points_,
   size_t ** tgt_result_points_, double ** weights_,
   size_t * total_num_weights_) {
@@ -471,8 +475,8 @@ static void spread_src_data(
 
   // scale weights
   scale_weights(
-    interp_grid, scale_type, num_src_points, src_points,
-    num_tgt_per_src, spread_tgt_result_points, weights);
+    interp_grid, scale_type, src_area_scale, tgt_area_scale, num_src_points,
+    src_points, num_tgt_per_src, spread_tgt_result_points, weights);
 
   free(num_tgt_per_src);
   free(*tgt_result_points_);
@@ -540,7 +544,9 @@ static size_t do_search_spmap (struct interp_method * method,
   spread_src_data(
     interp_grid, ((struct interp_method_spmap*)method)->spread_distance,
     ((struct interp_method_spmap*)method)->weight_type,
-    ((struct interp_method_spmap*)method)->scale_type, num_src_points,
+    ((struct interp_method_spmap*)method)->scale_type,
+    ((struct interp_method_spmap*)method)->src_area_scale,
+    ((struct interp_method_spmap*)method)->tgt_area_scale, num_src_points,
     &src_points, &tgt_result_points, &weight_data, &total_num_weights);
 
   // relocate source-target-point-pairs to dist owners of the respective
@@ -625,7 +631,8 @@ static size_t do_search_spmap (struct interp_method * method,
 struct interp_method * yac_interp_method_spmap_new(
   double spread_distance, double max_search_distance,
   enum yac_interp_spmap_weight_type weight_type,
-  enum yac_interp_spmap_scale_type scale_type) {
+  enum yac_interp_spmap_scale_type scale_type,
+  double src_sphere_radius, double tgt_sphere_radius) {
 
   struct interp_method_spmap * method = xmalloc(1 * sizeof(*method));
 
@@ -634,6 +641,8 @@ struct interp_method * yac_interp_method_spmap_new(
   method->max_search_distance = max_search_distance;
   method->weight_type = weight_type;
   method->scale_type = scale_type;
+  method->src_area_scale = src_sphere_radius * src_sphere_radius;
+  method->tgt_area_scale = tgt_sphere_radius * tgt_sphere_radius;
 
   YAC_ASSERT(
     (spread_distance >= 0.0) && (spread_distance <= M_PI_2),
@@ -644,6 +653,16 @@ struct interp_method * yac_interp_method_spmap_new(
     (max_search_distance >= 0.0) && (max_search_distance <= M_PI),
     "ERROR(yac_interp_method_spmap_new): invalid max_search_distance "
     "(has to be >= 0 and <= PI")
+
+  YAC_ASSERT(
+    src_sphere_radius > 0.0,
+    "ERROR(yac_interp_method_spmap_new): invalid src_sphere_radius "
+    "(has to be >= 0.0")
+
+  YAC_ASSERT(
+    tgt_sphere_radius > 0.0,
+    "ERROR(yac_interp_method_spmap_new): invalid tgt_sphere_radius "
+    "(has to be >= 0.0")
 
   return (struct interp_method*)method;
 }

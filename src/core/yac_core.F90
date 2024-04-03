@@ -115,6 +115,8 @@ module yac_core
   real(kind=c_double), parameter :: YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT_F = 0.0_c_double
   integer(kind=c_int), parameter :: YAC_INTERP_SPMAP_WEIGHTED_DEFAULT_F = 0_c_int
   integer(kind=c_int), parameter :: YAC_INTERP_SPMAP_SCALE_DEFAULT_F = 0_c_int
+  real(kind=c_double), parameter :: YAC_INTERP_SPMAP_SRC_SPHERE_RADIUS_DEFAULT_F = 1.0_c_double
+  real(kind=c_double), parameter :: YAC_INTERP_SPMAP_TGT_SPHERE_RADIUS_DEFAULT_F = 1.0_c_double
 
   character(kind=c_char,len=*), parameter :: YAC_INTERP_CHECK_CONSTRUCTOR_KEY_DEFAULT_F = "" // c_null_char
   character(kind=c_char,len=*), parameter :: YAC_INTERP_CHECK_DO_SEARCH_KEY_DEFAULT_F = "" // c_null_char
@@ -549,7 +551,7 @@ module yac_core
 
     subroutine yac_interp_stack_config_add_spmap_c( &
       interp_stack_config, spread_distance, max_search_distance, &
-      weight_type, scale_type) &
+      weight_type, scale_type, src_sphere_radius, tgt_sphere_radius) &
       bind ( C, name='yac_interp_stack_config_add_spmap_f2c' )
 
       use, intrinsic :: iso_c_binding
@@ -559,6 +561,8 @@ module yac_core
       real(kind=c_double), value :: max_search_distance
       integer(kind=c_int), value :: weight_type
       integer(kind=c_int), value :: scale_type
+      real(kind=c_double), value :: src_sphere_radius
+      real(kind=c_double), value :: tgt_sphere_radius
     end subroutine yac_interp_stack_config_add_spmap_c
 
     subroutine yac_interp_stack_config_add_hcsbb_c(interp_stack_config) &

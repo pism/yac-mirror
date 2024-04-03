@@ -298,7 +298,8 @@ cdef extern from "yac.h":
       int partial_coverage, int normalisation)
   void yac_cadd_interp_stack_config_spmap(
       int interp_stack_config_id, double spread_distance,
-      double max_search_distance, int weight_type, int scale_type)
+      double max_search_distance, int weight_type, int scale_type,
+      double src_sphere_radius, double tgt_sphere_radius)
   void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id)
   void yac_cadd_interp_stack_config_user_file(
       int interp_stack_config_id, char * filename, char * src_grid_name,
@@ -1390,7 +1391,8 @@ class InterpolationStack:
                                                   ConservNormalizationType(normalisation).value)
 
     def add_spmap(self, spread_distance : _np.float64, max_search_distance : _np.float64,
-                  weight_type : SPMAPWeightType, scale_type : SPMAPScaleType):
+                  weight_type : SPMAPWeightType, scale_type : SPMAPScaleType,
+                  src_sphere_radius : _np.float64, tgt_sphere_radius : _np.float64):
         """
         @see yac_cadd_interp_stack_config_spmap
         """
@@ -1398,7 +1400,8 @@ class InterpolationStack:
         yac_cadd_interp_stack_config_spmap(self.interp_stack_id,
                                            spread_distance, max_search_distance,
                                            SPMAPWeightType(weight_type).value,
-                                           SPMAPScaleType(scale_type).value)
+                                           SPMAPScaleType(scale_type).value,
+                                           src_sphere_radius, tgt_sphere_radius)
 
     def add_hcsbb(self):
         """

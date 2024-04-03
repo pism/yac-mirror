@@ -7,7 +7,7 @@
 #include "interp_stack_config.h"
 
 #define ARGS(...) __VA_ARGS__
-#define _GET_NTH_ARG(_1, _2, _3, _4, N, ...) N
+#define _GET_NTH_ARG(_1, _2, _3, _4, _5, _6, N, ...) N
 #define EXPAND(x) x
 #define FOREACH(name, ...) \
   { \
@@ -56,9 +56,15 @@
   _CONFIG_ARGS1(arg_name), _CONFIG_ARGS2(__VA_ARGS__)
 #define _CONFIG_ARGS4(arg_name, ...) \
   _CONFIG_ARGS1(arg_name), _CONFIG_ARGS3(__VA_ARGS__)
+#define _CONFIG_ARGS5(arg_name, ...) \
+  _CONFIG_ARGS1(arg_name), _CONFIG_ARGS4(__VA_ARGS__)
+#define _CONFIG_ARGS6(arg_name, ...) \
+  _CONFIG_ARGS1(arg_name), _CONFIG_ARGS5(__VA_ARGS__)
 #define CHECK_STACKS(interp_name, ... ) \
   _CHECK_STACKS(interp_name, \
-    EXPAND(_GET_NTH_ARG(__VA_ARGS__, _CONFIG_ARGS4, \
+    EXPAND(_GET_NTH_ARG(__VA_ARGS__, _CONFIG_ARGS6, \
+                                     _CONFIG_ARGS5, \
+                                     _CONFIG_ARGS4, \
                                      _CONFIG_ARGS3, \
                                      _CONFIG_ARGS2, \
                                      _CONFIG_ARGS1)(__VA_ARGS__)))
@@ -153,9 +159,14 @@ int main (void) {
           ARGS(
             YAC_INTERP_SPMAP_NONE, YAC_INTERP_SPMAP_SRCAREA,
             YAC_INTERP_SPMAP_INVTGTAREA, YAC_INTERP_SPMAP_FRACAREA),
-          CHECK_STACKS(spmap,
-            spread_distance, max_search_distance,
-            interp_spmap_weight_type, interp_spmap_scale_type)))))
+          FOREACH_DBLE(
+            src_sphere_radius, ARGS(1.0, 6371000.0),
+            FOREACH_DBLE(
+              tgt_sphere_radius, ARGS(1.0, 6371000.0),
+              CHECK_STACKS(spmap,
+                spread_distance, max_search_distance,
+                interp_spmap_weight_type, interp_spmap_scale_type,
+                src_sphere_radius, tgt_sphere_radius)))))))
 
   // compare user file
   FOREACH_STRING(
