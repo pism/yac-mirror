@@ -203,10 +203,11 @@ include:
     CACHE_KEY: runner-$CI_RUNNER_ID-$COMPILER_ID-python
   script:
     - test none = $CACHE_KEY || test ! -f $PYVENV/$CACHE_KEY || exit 0
+    - rm -rf $PYVENV
     - python3 -m venv $PYVENV
     - $PYVENV/bin/python -m pip install --upgrade pip setuptools
     - >
-      $PYVENV/bin/python -m pip install
+      $PYVENV/bin/python -m pip install --verbose --no-cache-dir
       cython
       matplotlib
       mpi4py
@@ -268,6 +269,9 @@ setup_python_levante_nvhpc:
   extends:
     - .init_build_levante_nvhpc
     - .setup_python
+  variables:
+    TIME_LIMIT: "10:00"
+    CFLAGS: -O2 -g -noswitcherror
 
 setup_python_levante_intel:
   extends:
