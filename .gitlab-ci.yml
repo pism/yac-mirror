@@ -140,6 +140,19 @@ include:
     - export OMPI_CC=nvc
     - export OMPI_FC=nvfortran
 
+.init_build_levante_nag:
+  extends: .init_build_levante
+  variables:
+    COMPILER_ID: nag
+    FCFLAGS: -f2008 -colour -w=uep -g -gline -O0 -float-store -nan -C=all
+# The vanilla libtool chokes if the following flags are provided as FCFLAGS:
+    NON_LIBTOOL_FCFLAGS: -Wc,-g -Wc,-pipe -Wc,--param,max-vartrack-size=200000000 -Wc,-mno-fma
+  before_script:
+    - *levante_basic_environment
+    - module load openmpi/4.1.6-nag-7.2
+# Set the nagfor gcc backend to the same value as in the MPI compiler wrapper:
+    - export FCFLAGS="-Wc=`split_mpi_wrapper_command $CC; echo "$smwc_CC"` $FCFLAGS"
+
 .init_build_levante_intel:
   extends: .init_build_levante
   variables:
@@ -277,6 +290,17 @@ build_externals_levante_nvhpc:
       value: FCFLAGS="$FCFLAGS -fpic"
       expand: false
 
+build_externals_levante_nag:
+  extends:
+    - .init_build_levante_nag
+    - .build_externals
+  variables:
+    YAXT_EXTRA_ARGS: FCFLAGS="$$FCFLAGS $NON_LIBTOOL_FCFLAGS"
+# The vanilla libtool does not recognize NAG behind the MPI compiler wrapper:
+    MTIME_EXTRA_ARGS:
+      value: FC=`split_mpi_wrapper_command $FC; echo "$smwc_CC"`
+      expand: false
+
 build_externals_levante_intel:
   extends:
     - .init_build_levante_intel
@@ -412,6 +436,40 @@ test_levante_nvhpc:
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       yac_cv_fc_is_contiguous_works=yes
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
+    - make --silent --keep-going check
+  artifacts:
+    when: on_failure
+    paths:
+      - config.log
+      - "**/test-suite.log"
+    expire_in: 30min
+
+test_levante_nag:
+  stage: test
+  needs:
+    - build_externals_levante_nag
+  extends:
+    - .init_build_levante_nag
+    - .init_externals
+    - .check_warnings
+  variables:
+    CFLAGS: -g -pipe --param max-vartrack-size=200000000 -mno-fma
+  script:
+    - test -f ./configure || ./autogen.sh
+    - >
+      ./configure
+      --disable-mpi-checks
+      --disable-silent-rules
+      --enable-concurrent-mpi-tests
+      --with-external-lapack=fortran
+      --with-external-mtime
+      --with-fortran-lapack-lib=/sw/spack-levante/netlib-lapack-3.9.1-krseg4/lib64
+      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
+      --with-mtime-root=$EXTERNALS_DIR/mtime
+      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.9.2-ytsqvg
+      --with-yaxt-root=$EXTERNALS_DIR/yaxt
+      FCFLAGS="$FCFLAGS $NON_LIBTOOL_FCFLAGS"
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
     - make --silent --keep-going check
   artifacts:
