@@ -96,6 +96,26 @@ include:
 # it for the coverage report generation:
   - module load gcc/11.2.0-gcc-11.2.0
   - export PATH="/sw/spack-levante/python-3.9.9-fwvsvi/bin:$PATH"
+# A helper shell function that accepts the MPI compiler wrapper command as an
+# argument, extracts the real compilation/linking command line run by the
+# wrapper and splits the command line options into three shell variables:
+#  - smwc_CC - compiler command;
+#  - smwc_CFLAGS - compiler flags;
+#  - smwc_LDFLAGS - linker flags.
+  - |
+    # Declare split_mpi_wrapper_command()
+    split_mpi_wrapper_command()
+    {
+      smwc_CC=; smwc_CFLAGS=; smwc_LDFLAGS=
+      for arg in `$1 --show`; do
+        test -n "$smwc_CC" || { smwc_CC=$arg && continue; }
+        case $arg in
+          -I*) smwc_CFLAGS+="$arg " ;;
+          -L*|-Wl,*|-l*) smwc_LDFLAGS+="$arg " ;;
+          *) smwc_CFLAGS+="$arg "; smwc_LDFLAGS+="$arg " ;;
+        esac
+      done
+    }
 
 .init_build_levante_gcc:
   extends: .init_build_levante
@@ -322,18 +342,6 @@ gen_cov_data:
       - "*/**/*.gcda"
     expire_in: 60min
 
-.extract_mpi_flags: &extract_mpi_flags
-  - |
-    MPI_COMPILER=; MPI_FLAGS=; MPI_LIBS=
-    for arg in `$MPI_WRAPPER --show`; do
-      test -n "$MPI_COMPILER" || { MPI_COMPILER=$arg && continue; }
-      case $arg in
-        -I*) MPI_FLAGS+="$arg " ;;
-        -L*|-Wl,*|-l*) MPI_LIBS+="$arg " ;;
-        *) MPI_FLAGS+="$arg "; MPI_LIBS+="$arg " ;;
-      esac
-    done
-
 test_levante_gcc:
   stage: test
   needs:
@@ -348,12 +356,10 @@ test_levante_gcc:
     CFLAGS: -O0 -g -Wall -fsignaling-nans
     FCFLAGS: -O0 -g -Wall -ffpe-trap=invalid -fcheck=bounds
   script:
-    - MPI_WRAPPER=$CC
-    - *extract_mpi_flags
-    - export CC=$MPI_COMPILER; export MPI_CFLAGS=$MPI_FLAGS; export MPI_CLIBS=$MPI_LIBS
-    - MPI_WRAPPER=$FC
-    - *extract_mpi_flags
-    - export FC=$MPI_COMPILER; export MPI_FCFLAGS=$MPI_FLAGS; export MPI_FCLIBS=$MPI_LIBS
+    - split_mpi_wrapper_command $CC
+    - export CC=$smwc_CC; export MPI_CFLAGS=$smwc_CFLAGS; export MPI_CLIBS=$smwc_LDFLAGS
+    - split_mpi_wrapper_command $FC
+    - export FC=$smwc_CC; export MPI_FCFLAGS=$smwc_CFLAGS; export MPI_FCLIBS=$smwc_LDFLAGS
     - test -f ./configure || ./autogen.sh
     - >
       ./configure
