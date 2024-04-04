@@ -1396,7 +1396,7 @@ subroutine yac_fdef_comps ( comp_names, num_comps, comp_ids )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_ptr
 
-       type ( c_ptr )                :: comp_names(*)
+       type ( c_ptr ), value         :: comp_names
        integer ( kind=c_int ), value :: num_comps
        integer ( kind=c_int )        :: comp_ids(*)
 
@@ -1411,7 +1411,7 @@ subroutine yac_fdef_comps ( comp_names, num_comps, comp_ids )
 
   integer :: i, j
   character(kind=c_char), target :: comp_names_cpy(YAC_MAX_CHARLEN+1, num_comps)
-  type(c_ptr) :: comp_name_ptrs(num_comps)
+  type(c_ptr), target :: comp_name_ptrs(num_comps)
 
   comp_names_cpy = c_null_char
 
@@ -1423,7 +1423,7 @@ subroutine yac_fdef_comps ( comp_names, num_comps, comp_ids )
     comp_name_ptrs(i) = c_loc(comp_names_cpy(1,i))
   end do
 
-  call yac_cdef_comps_c ( comp_name_ptrs, num_comps, comp_ids )
+  call yac_cdef_comps_c ( c_loc(comp_name_ptrs), num_comps, comp_ids )
 
 end subroutine yac_fdef_comps
 
@@ -1449,7 +1449,7 @@ subroutine yac_fdef_comps_instance ( yac_instance_id, &
        use, intrinsic :: iso_c_binding, only : c_int, c_ptr
 
        integer (kind=c_int), value   :: yac_instance_id
-       type ( c_ptr )                :: comp_names(*)
+       type ( c_ptr ), value         :: comp_names
        integer ( kind=c_int ), value :: num_comps
        integer ( kind=c_int )        :: comp_ids(*)
 
@@ -1465,7 +1465,7 @@ subroutine yac_fdef_comps_instance ( yac_instance_id, &
 
   integer :: i, j
   character(kind=c_char), target :: comp_names_cpy(YAC_MAX_CHARLEN+1, num_comps)
-  type(c_ptr) :: comp_name_ptrs(num_comps)
+  type(c_ptr), target :: comp_name_ptrs(num_comps)
 
   comp_names_cpy = c_null_char
 
@@ -1478,7 +1478,7 @@ subroutine yac_fdef_comps_instance ( yac_instance_id, &
   end do
 
   call yac_cdef_comps_instance_c ( yac_instance_id, &
-                                   comp_name_ptrs,  &
+                                   c_loc(comp_name_ptrs),  &
                                    num_comps,       &
                                    comp_ids )
 
@@ -1501,15 +1501,15 @@ subroutine yac_fdef_comp_dummy ( )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_ptr
 
-       type ( c_ptr )                :: comp_names
+       type ( c_ptr ), value         :: comp_names
        integer ( kind=c_int ), value :: num_comps
-       type ( c_ptr )                :: comp_ids
+       integer ( kind=c_int )        :: comp_ids(*)
 
      end subroutine yac_cdef_comps_dummy_c
 
   end interface
 
-  call yac_cdef_comps_dummy_c ( c_null_ptr, 0_c_int, c_null_ptr )
+  call yac_cdef_comps_dummy_c ( c_null_ptr, 0_c_int, [ integer( kind=c_int ) :: ] )
 
 end subroutine yac_fdef_comp_dummy
 
@@ -1529,9 +1529,9 @@ subroutine yac_fdef_comp_dummy_instance ( yac_instance_id )
        use, intrinsic :: iso_c_binding, only : c_int, c_ptr
 
        integer (kind=c_int), value   :: yac_instance_id
-       type ( c_ptr )                :: comp_names
+       type ( c_ptr ), value         :: comp_names
        integer ( kind=c_int ), value :: num_comps
-       type ( c_ptr )                :: comp_ids
+       integer ( kind=c_int )        :: comp_ids(*)
 
      end subroutine yac_cdef_comps_dummy_instance_c
 
@@ -1542,7 +1542,7 @@ subroutine yac_fdef_comp_dummy_instance ( yac_instance_id )
   call yac_cdef_comps_dummy_instance_c( yac_instance_id, &
                                         c_null_ptr,      &
                                         0_c_int,         &
-                                        c_null_ptr )
+                                        [ integer( kind=c_int ) :: ] )
 
 end subroutine yac_fdef_comp_dummy_instance
 
