@@ -943,15 +943,15 @@ AS_VAR_IF([enable_deprecated], [yes],
 
 AS_VAR_IF([enable_python_bindings], [yes],
   [AC_CONFIG_FILES([
-     python/tests/test_coroutines.sh
-     python/tests/test_interface.sh
-     python/tests/test_multithreading.sh
-     python/tests/test_nc2plot.sh
-     python/tests/test_nc2plot_parallel.sh
-     python/tests/test_noise2nc.sh
-     python/tests/test_noise2nc_parallel.sh
-     python/tests/test_noise2plot.sh
-     python/tests/test_noise2plot_parallel.sh
+     tests/python/test_coroutines.sh
+     tests/python/test_interface.sh
+     tests/python/test_multithreading.sh
+     tests/python/test_nc2plot.sh
+     tests/python/test_nc2plot_parallel.sh
+     tests/python/test_noise2nc.sh
+     tests/python/test_noise2nc_parallel.sh
+     tests/python/test_noise2plot.sh
+     tests/python/test_noise2plot_parallel.sh
 ], [chmod a+x "$ac_file"])
    AC_CONFIG_FILES([
      python/setup.py
@@ -994,7 +994,6 @@ AC_CONFIG_FILES([
   grids/Makefile
   mtime/Makefile
   python/Makefile
-  python/tests/Makefile
   src/Makefile
   src/core/Makefile
   src/mci/Makefile
@@ -1006,6 +1005,7 @@ AC_CONFIG_FILES([
   tests/common/Makefile
   tests/core/Makefile
   tests/mci/Makefile
+  tests/python/Makefile
   tests/tools/Makefile
   tests/utils/Makefile
   tools/Makefile

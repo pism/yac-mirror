@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-SUBDIRS = . tests
-
 AM_CPPFLAGS = -DYAC_CYTHON
 AM_CFLAGS = \
     $(PIC_CFLAGS) \

@@ -52,10 +52,10 @@ config.status
 # Test stage files
 /**/examples/**/*.nc
 /**/examples/**/*.vtk
-/**/python/tests/*.plots/*
 /**/tests/**/*.log
 /**/tests/**/*.nc
 /**/tests/**/*.trs
+/**/tests/python/*.plots/*
 
 # Install stage files
 /**/python/build/*
