@@ -76,7 +76,7 @@ include:
       --time=$TIME_LIMIT
       --partition=compute
       --nodes=1
-    MAKEFLAGS: -kj
+    MAKEFLAGS: --jobs
     MPI_LAUNCH: srun --exclusive
     OMPI_MCA_btl_vader_single_copy_mechanism: none
     OMPI_MCA_opal_warn_on_missing_libcuda: disabled
@@ -84,7 +84,7 @@ include:
 .init_build_macos:
   extends: .init_build
   variables:
-    MAKEFLAGS: -kj8
+    MAKEFLAGS: --jobs=8
   tags:
     - mpim, macos
 
@@ -332,7 +332,8 @@ gen_cov_data:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-    - make check
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
+    - make --silent --keep-going check
   artifacts:
     when: always
     paths:
@@ -374,7 +375,8 @@ test_levante_gcc:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-    - make check
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
+    - make --silent --keep-going check
   artifacts:
     when: on_failure
     paths:
@@ -410,7 +412,8 @@ test_levante_nvhpc:
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       yac_cv_fc_is_contiguous_works=yes
-    - make check
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
+    - make --silent --keep-going check
   artifacts:
     when: on_failure
     paths:
@@ -444,7 +447,8 @@ test_levante_intel:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-    - make check
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
+    - make --silent --keep-going check
   artifacts:
     when: on_failure
     paths:
@@ -480,7 +484,8 @@ test_levante_gcc_long_double_64:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-    - make check
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
+    - make --silent --keep-going check
   artifacts:
     when: on_failure
     paths:
@@ -511,7 +516,8 @@ test_levante_gcc_core_only:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-    - make check
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
+    - make --silent --keep-going check
   artifacts:
     when: on_failure
     paths:
@@ -623,7 +629,8 @@ test_levante_gcc_disable_netcdf:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-    - make check
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
+    - make --silent --keep-going check
   artifacts:
     when: on_failure
     paths:
@@ -661,7 +668,8 @@ test_levante_gcc_openmp:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-    - make check
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
+    - make --silent --keep-going check
   artifacts:
     when: on_failure
     paths:
@@ -690,7 +698,8 @@ test_macos_gcc:
       --with-mtime-root=$EXTERNALS_DIR/mtime
       --with-netcdf-root=/opt/local
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
-    - make check
+    - make check AM_COLOR_TESTS=no TESTS=
+    - make --silent --keep-going check
   artifacts:
     when: on_failure
     paths:
