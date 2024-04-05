@@ -40,8 +40,6 @@ contains
 
   subroutine test_fmpi_handshake ()
 
-    integer :: yac_instance_id
-    logical :: is_dummy
     integer :: color
 
     integer :: ref_group_comm, ref_main_comm
@@ -50,8 +48,6 @@ contains
     integer :: group_comms(2)
     CHARACTER(len=YAC_MAX_CHARLEN) :: group_names(2)
 
-    yac_instance_id = -1
-    is_dummy = .false.
     color = mpi_undefined
     main_comm = mpi_comm_null
     group_comm = mpi_comm_null
@@ -81,7 +77,6 @@ contains
       case (5)
         ! rank five does a dummy initialisation
          CALL yac_fmpi_handshake(MPI_COMM_WORLD, group_names(2:1), group_comms(2:1))
-         is_dummy = .true.
     end select
 
     call mpi_comm_split(mpi_comm_world, color, 0, ref_group_comm, ierror)
