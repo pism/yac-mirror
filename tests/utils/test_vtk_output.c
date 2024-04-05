@@ -16,29 +16,33 @@ int main (void) {
     char const filename[] = "test_vtk_output_1.vtk";
     YAC_VTK_FILE * vtk_file = yac_vtk_open(filename, "test");
 
-    size_t num_points = 1+3+4+5;
-    double point_data_lon[] = {0,
-                               45,165,285,
-                               0,90,180,270,
-                               180,252,324,396,468};
-    double point_data_lat[] = {90,
-                               85,85,85,
-                               80,80,80,80,
-                               75,75,75,75,75};
-    for (size_t i = 0; i < num_points; ++i) {
-      point_data_lon[i] *= YAC_RAD;
-      point_data_lat[i] *= YAC_RAD;
+    enum {
+      NUM_POINTS = 13,
+      LON = 0,
+      LAT = 1,
+    };
+    double point_data[2][NUM_POINTS] = {{0,
+                                         45,165,285,
+                                         0,90,180,270,
+                                         180,252,324,396,468},
+                                        {90,
+                                         85,85,85,
+                                         80,80,80,80,
+                                         75,75,75,75,75}};
+    for (size_t i = 0; i < NUM_POINTS; ++i) {
+      point_data[LON][i] *= YAC_RAD;
+      point_data[LAT][i] *= YAC_RAD;
     }
-    unsigned cell_corners[] = {0,
-                               1,2,3,
-                               4,5,6,7,
-                               8,9,10,11,12};
+    unsigned cell_corners[NUM_POINTS] = {0,
+                                         1,2,3,
+                                         4,5,6,7,
+                                         8,9,10,11,12};
     unsigned num_points_per_cell[] = {1,3,4,5};
     unsigned num_cells = 4;
 
     // writes point data to file
     yac_vtk_write_point_data_ll(
-      vtk_file, point_data_lon, point_data_lat, num_points);
+      vtk_file, point_data[LON], point_data[LAT], NUM_POINTS);
     yac_vtk_write_cell_data(
       vtk_file, cell_corners, num_points_per_cell, num_cells);
 
@@ -55,21 +59,21 @@ int main (void) {
     yac_vtk_write_cell_scalars_double(
       vtk_file, cell_scalars_double, num_cells, "cell_scalars_double");
 
-    unsigned point_scalars_uint[] = {-1, 0,1,2,3,4,5,6,7,8,9,10,11};
-    int point_scalars_int[] = {-1, 0,1,2,3,4,5,6,7,8,9,10,11};
-    float point_scalars_float[] = {-1, 0,1,2,3,4,5,6,7,8,9,10,11};
-    double point_scalars_double[12];
-    for (size_t i = 0; i < num_points; ++i)
+    unsigned point_scalars_uint[NUM_POINTS] = {-1, 0,1,2,3,4,5,6,7,8,9,10,11};
+    int point_scalars_int[NUM_POINTS] = {-1, 0,1,2,3,4,5,6,7,8,9,10,11};
+    float point_scalars_float[NUM_POINTS] = {-1, 0,1,2,3,4,5,6,7,8,9,10,11};
+    double point_scalars_double[NUM_POINTS];
+    for (size_t i = 0; i < NUM_POINTS; ++i)
       point_scalars_double[i] =
-        yac_test_func_deg(point_data_lon[i], point_data_lat[i]);
+        yac_test_func_deg(point_data[LON][i], point_data[LAT][i]);
     yac_vtk_write_point_scalars_uint(
-      vtk_file, point_scalars_uint, num_points, "point_scalars_uint");
+      vtk_file, point_scalars_uint, NUM_POINTS, "point_scalars_uint");
     yac_vtk_write_point_scalars_int(
-      vtk_file, point_scalars_int, num_points, "point_scalars_int");
+      vtk_file, point_scalars_int, NUM_POINTS, "point_scalars_int");
     yac_vtk_write_point_scalars_float(
-      vtk_file, point_scalars_float, num_points, "point_scalars_float");
+      vtk_file, point_scalars_float, NUM_POINTS, "point_scalars_float");
     yac_vtk_write_point_scalars_double(
-      vtk_file, point_scalars_double, num_points, "point_scalars_double");
+      vtk_file, point_scalars_double, NUM_POINTS, "point_scalars_double");
 
     // closes vtk file
     yac_vtk_close(vtk_file);
