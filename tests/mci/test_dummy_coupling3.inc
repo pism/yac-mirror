@@ -646,7 +646,7 @@ CONTAINS
                    YAC_MAX_CHARLEN,            &
                    YAC_TIME_UNIT_SECOND
 
-  USE MOD_NAME, ONLY : intra_comp_yac_info, wp
+  USE MOD_NAME, ONLY : intra_comp_yac_info
   USE utest
 
   IMPLICIT NONE
@@ -753,7 +753,7 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
                    YAC_MAX_CHARLEN,             &
                    YAC_TIME_UNIT_SECOND
 
-  USE MOD_NAME, ONLY : comp_pair_yac_info, wp
+  USE MOD_NAME, ONLY : comp_pair_yac_info
 
   IMPLICIT NONE
 
@@ -967,7 +967,7 @@ END SUBROUTINE error_exit
 
 SUBROUTINE grid_data_free ( grid )
 
-  USE MOD_NAME, ONLY : grid_data, wp
+  USE MOD_NAME, ONLY : grid_data
   USE iso_c_binding, ONLY : c_loc
 
   IMPLICIT NONE
