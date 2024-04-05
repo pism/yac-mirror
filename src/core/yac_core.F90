@@ -2,6 +2,10 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \example test_fortran_api.F90
+!! This example tests the usage of the Fortran interface of the
+!! YAC core.
+
 #ifdef HAVE_CONFIG_H
 ! Get the definition of the 'YAC_MPI_FINT_FC_KIND' macro.
 #include "config.h"

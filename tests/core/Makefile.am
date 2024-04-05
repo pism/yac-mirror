@@ -44,6 +44,7 @@ check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ = \
     test_dist_grid_pair_parallel.sh \
+    test_fortran_api.sh \
     test_group_comm.sh \
     test_interp_grid_parallel.sh \
     test_interp_method_avg_parallel.sh \
@@ -92,6 +93,7 @@ check_PROGRAMS += \
 if HAVE_NETCDF
 check_PROGRAMS += \
     test_dist_grid_pair_parallel.x \
+    test_fortran_api.x \
     test_interp_grid_parallel.x \
     test_interp_method_avg_parallel.x \
     test_interp_method_callback_parallel.x \
@@ -152,6 +154,7 @@ test_interp_method_callback_parallel.log: test_interp_method_avg_parallel.log
 test_interp_method_avg_parallel.log: test_interp_grid_parallel.log
 test_interp_grid_parallel.log: test_group_comm.log
 test_group_comm.log: test_dist_grid_pair_parallel.log
+test_fortran_api.log: test_group_comm.log
 endif
 endif
 
@@ -186,6 +189,10 @@ LDADD = $(LDADD_COMMON) $(YAXT_CLIBS) $(MPI_CLIBS) $(RPATH_CFLAGS)
 FCLDADD = $(LDADD_COMMON) $(OPENMP_FCLIBS) $(YAXT_CLIBS) $(MPI_FCLIBS) $(RPATH_FCFLAGS)
 
 test_dist_grid_pair_parallel_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
+
+test_fortran_api_x_LDADD = $(FCLDADD)
+test_fortran_api_x_SOURCES = test_fortran_api.F90
+test_fortran_api.$(OBJEXT): $(utest_FCDEPS)
 
 test_gcxgc_x_SOURCES = test_gcxgc.c test_cxc.c test_cxc.h
 

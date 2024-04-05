@@ -960,6 +960,7 @@ AS_VAR_IF([enable_python_bindings], [yes],
 
 AC_CONFIG_FILES([
   tests/core/test_dist_grid_pair_parallel.sh
+  tests/core/test_fortran_api.sh
   tests/core/test_group_comm.sh
   tests/core/test_interp_grid_parallel.sh
   tests/core/test_interp_method_avg_parallel.sh
