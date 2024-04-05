@@ -6,14 +6,14 @@ cc=@CC@
 yac_cflags=-I${abs_top_builddir}/src/core
 cflags=${yac_cflags} @MPI_CFLAGS@ @YAXT_CFLAGS@
 yac_clibs=${abs_top_builddir}/src/core/libyac_core.a
-clibs=${yac_clibs} @LDFLAGS@ @LAPACK_CLIBS@ @NETCDF_CLIBS@ @YAXT_CLIBS@ @MPI_CLIBS@ @LIBS@
+clibs=${yac_clibs} @LDFLAGS@ @OPENMP_CFLAGS@ @LAPACK_CLIBS@ @NETCDF_CLIBS@ @YAXT_CLIBS@ @MPI_CLIBS@ @LIBS@
 
 # Custom variables (Fortran interface):
 fc=@FC@
 yac_fcflags=@FCMODINC@${abs_top_builddir}/src/core
 fcflags=${yac_fcflags}
 yac_fclibs=${yac_clibs}
-fclibs=${clibs}
+fclibs=${yac_fclibs} @LDFLAGS@ @OPENMP_FCLIBS@ @LAPACK_CLIBS@ @NETCDF_CLIBS@ @YAXT_CLIBS@ @MPI_CLIBS@ @LIBS@
 
 Name: YAC Core
 Description: Yet Another Coupler (Core library)
