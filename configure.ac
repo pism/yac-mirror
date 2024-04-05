@@ -42,6 +42,7 @@ AC_ARG_ENABLE([openmp],
   [AS_HELP_STRING([--enable-openmp],
      [enable OpenMP support @<:@default=no@:>@])], [],
   [enable_openmp=no])
+AM_CONDITIONAL([ENABLE_OPENMP], [test x"$enable_openmp" = xyes])
 
 AC_ARG_ENABLE([mci],
   [AS_HELP_STRING([--enable-mci],
