@@ -323,13 +323,13 @@ module yac_core
 
       use, intrinsic :: iso_c_binding
 
-      character(kind=c_char) :: name(*)
-      integer(kind=c_size_t) :: nbr_vertices
-      integer(kind=c_size_t) :: nbr_cells
-      integer(kind=c_int)    :: num_vertices_per_cell(*)
-      real(kind=c_double)    :: x_vertices(*)
-      real(kind=c_double)    :: y_vertices(*)
-      integer(kind=c_int)    :: cell_to_vertex(*)
+      character(kind=c_char)        :: name(*)
+      integer(kind=c_size_t), value :: nbr_vertices
+      integer(kind=c_size_t), value :: nbr_cells
+      integer(kind=c_int)           :: num_vertices_per_cell(*)
+      real(kind=c_double)           :: x_vertices(*)
+      real(kind=c_double)           :: y_vertices(*)
+      integer(kind=c_int)           :: cell_to_vertex(*)
 
       type(c_ptr) :: yac_basic_grid_unstruct_new_c
     end function yac_basic_grid_unstruct_new_c
@@ -341,13 +341,13 @@ module yac_core
 
       use, intrinsic :: iso_c_binding
 
-      character(kind=c_char) :: name(*)
-      integer(kind=c_size_t) :: nbr_vertices
-      integer(kind=c_size_t) :: nbr_cells
-      integer(kind=c_int)    :: num_vertices_per_cell(*)
-      real(kind=c_double)    :: x_vertices(*)
-      real(kind=c_double)    :: y_vertices(*)
-      integer(kind=c_int)    :: cell_to_vertex(*)
+      character(kind=c_char)        :: name(*)
+      integer(kind=c_size_t), value :: nbr_vertices
+      integer(kind=c_size_t), value :: nbr_cells
+      integer(kind=c_int)           :: num_vertices_per_cell(*)
+      real(kind=c_double)           :: x_vertices(*)
+      real(kind=c_double)           :: y_vertices(*)
+      integer(kind=c_int)           :: cell_to_vertex(*)
 
       type(c_ptr) :: yac_basic_grid_unstruct_deg_new_c
     end function yac_basic_grid_unstruct_deg_new_c
@@ -359,13 +359,13 @@ module yac_core
 
       use, intrinsic :: iso_c_binding
 
-      character(kind=c_char) :: name(*)
-      integer(kind=c_size_t) :: nbr_vertices
-      integer(kind=c_size_t) :: nbr_cells
-      integer(kind=c_int)    :: num_vertices_per_cell(*)
-      real(kind=c_double)    :: x_vertices(*)
-      real(kind=c_double)    :: y_vertices(*)
-      integer(kind=c_int)    :: cell_to_vertex(*)
+      character(kind=c_char)        :: name(*)
+      integer(kind=c_size_t), value :: nbr_vertices
+      integer(kind=c_size_t), value :: nbr_cells
+      integer(kind=c_int)           :: num_vertices_per_cell(*)
+      real(kind=c_double)           :: x_vertices(*)
+      real(kind=c_double)           :: y_vertices(*)
+      integer(kind=c_int)           :: cell_to_vertex(*)
 
       type(c_ptr) :: yac_basic_grid_unstruct_ll_new_c
     end function yac_basic_grid_unstruct_ll_new_c
@@ -377,13 +377,13 @@ module yac_core
 
       use, intrinsic :: iso_c_binding
 
-      character(kind=c_char) :: name(*)
-      integer(kind=c_size_t) :: nbr_vertices
-      integer(kind=c_size_t) :: nbr_cells
-      integer(kind=c_int)    :: num_vertices_per_cell(*)
-      real(kind=c_double)    :: x_vertices(*)
-      real(kind=c_double)    :: y_vertices(*)
-      integer(kind=c_int)    :: cell_to_vertex(*)
+      character(kind=c_char)        :: name(*)
+      integer(kind=c_size_t), value :: nbr_vertices
+      integer(kind=c_size_t), value :: nbr_cells
+      integer(kind=c_int)           :: num_vertices_per_cell(*)
+      real(kind=c_double)           :: x_vertices(*)
+      real(kind=c_double)           :: y_vertices(*)
+      integer(kind=c_int)           :: cell_to_vertex(*)
 
       type(c_ptr) :: yac_basic_grid_unstruct_ll_deg_new_c
     end function yac_basic_grid_unstruct_ll_deg_new_c
