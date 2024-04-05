@@ -694,7 +694,6 @@ end subroutine
 
 subroutine yac_finit_comm ( comm )
 
-  use, intrinsic :: iso_c_binding, only : c_null_char
   use yac, dummy => yac_finit_comm
 
   implicit none
@@ -704,7 +703,6 @@ subroutine yac_finit_comm ( comm )
       subroutine yac_cinit_comm_c ( comm ) &
         bind ( c, name='yac_cinit_comm_f2c' )
 
-        use, intrinsic :: iso_c_binding, only : c_char
         use yac, only : YAC_MPI_FINT_KIND
 
         integer ( kind=YAC_MPI_FINT_KIND ), value :: comm
@@ -725,7 +723,6 @@ end subroutine yac_finit_comm
 
 subroutine yac_finit_comm_instance( comm, yac_instance_id)
 
-  use, intrinsic :: iso_c_binding, only : c_null_char
   use yac, dummy => yac_finit_comm_instance
 
   implicit none
@@ -735,7 +732,7 @@ subroutine yac_finit_comm_instance( comm, yac_instance_id)
       subroutine yac_cinit_comm_instance_c ( comm, yac_instance_id) &
         bind ( c, name='yac_cinit_comm_instance_f2c' )
 
-        use, intrinsic :: iso_c_binding, only : c_char, c_int
+        use, intrinsic :: iso_c_binding, only : c_int
         use yac, only : YAC_MPI_FINT_KIND
 
         integer ( kind=YAC_MPI_FINT_KIND ), value :: comm
@@ -758,7 +755,6 @@ end subroutine yac_finit_comm_instance
 
 subroutine yac_finit (  )
 
-  use, intrinsic :: iso_c_binding, only : c_null_char
   use yac, dummy => yac_finit
 
   implicit none
@@ -767,8 +763,6 @@ subroutine yac_finit (  )
 
     subroutine yac_cinit_c (  ) &
       bind ( c, name='yac_cinit' )
-
-      use, intrinsic :: iso_c_binding, only : c_char
 
     end subroutine yac_cinit_c
 
@@ -784,7 +778,6 @@ end subroutine yac_finit
 
 subroutine yac_finit_instance ( yac_instance_id )
 
-  use, intrinsic :: iso_c_binding, only : c_null_char
   use yac, dummy => yac_finit_instance
 
   implicit none
@@ -794,7 +787,7 @@ subroutine yac_finit_instance ( yac_instance_id )
       subroutine yac_cinit_instance_c ( yac_instance_id ) &
         bind ( c, name='yac_cinit_instance' )
 
-        use, intrinsic :: iso_c_binding, only : c_char, c_int
+        use, intrinsic :: iso_c_binding, only : c_int
 
         integer (kind=c_int)                  :: yac_instance_id
 
@@ -2966,7 +2959,6 @@ subroutine yac_fcheck_field_dimensions( field_id,          &
                                         interp_field_sizes )
 
   use yac, dummy => yac_fcheck_field_dimensions
-  use, intrinsic :: iso_c_binding, only : c_int
 
   implicit none
 
@@ -3508,7 +3500,7 @@ subroutine yac_fput_dble_ptr ( field_id,        &
 
   use yac, dummy => yac_fput_dble_ptr
   use mo_yac_iso_c_helpers
-  use iso_c_binding, only: c_ptr, c_loc
+  use iso_c_binding, only: c_ptr
 
   implicit none
 
@@ -3548,8 +3540,9 @@ subroutine yac_fput_dble_ptr ( field_id,        &
     (/(SIZE(send_field(i, 1)%p),i=1,nbr_pointsets)/) )
 
   do i = 1, collection_size
-     do j = 1, nbr_pointsets
-        send_field_(j, i) = yac_dble2cptr("yac_fput_dble_ptr", "send_field", send_field(j, i))
+    do j = 1, nbr_pointsets
+      send_field_(j, i) = &
+        yac_dble2cptr("yac_fput_dble_ptr", "send_field", send_field(j, i))
     end do
   end do
 
@@ -5492,7 +5485,8 @@ function yac_fget_grid_size( location, grid_id ) result (grid_size)
 
   integer(kind=c_size_t) :: c_grid_size
 
-  c_grid_size = yac_cget_grid_size_c(location, grid_id)
+  c_grid_size = &
+    yac_cget_grid_size_c(int(location, c_int), int(grid_id, c_int))
 
   YAC_FASSERT(INT(HUGE(grid_size), c_size_t) >= c_grid_size, "ERROR(yac_fget_grid_size): grid size exceeds HUGE(grid_size)")
 
@@ -5523,7 +5517,7 @@ function yac_fget_points_size( point_id ) result (points_size)
 
   integer(kind=c_size_t) :: c_points_size
 
-  c_points_size = yac_cget_points_size_c(point_id)
+  c_points_size = yac_cget_points_size_c(int(point_id, c_int))
 
   YAC_FASSERT(INT(HUGE(points_size), c_size_t) >= c_points_size, "ERROR(yac_fget_point_size): point size exceeds HUGE(point_size)")
 
@@ -6437,7 +6431,6 @@ function yac_fget_component_name_from_field_id ( field_id ) &
 
    use yac, dummy => yac_fget_component_name_from_field_id
    use mo_yac_iso_c_helpers
-   use, intrinsic :: iso_c_binding, only: c_null_char
 
    implicit none
 
@@ -6471,7 +6464,6 @@ function yac_fget_grid_name_from_field_id ( field_id ) &
 
    use yac, dummy => yac_fget_grid_name_from_field_id
    use mo_yac_iso_c_helpers
-   use, intrinsic :: iso_c_binding, only: c_null_char
 
    implicit none
 
@@ -6505,7 +6497,6 @@ function yac_fget_field_name_from_field_id ( field_id ) &
 
    use yac, dummy => yac_fget_field_name_from_field_id
    use mo_yac_iso_c_helpers
-   use, intrinsic :: iso_c_binding, only: c_null_char
 
    implicit none
 
@@ -6537,7 +6528,6 @@ function yac_fget_field_name_from_field_id ( field_id ) &
  function yac_fget_role_from_field_id ( field_id )
 
    use yac, dummy => yac_fget_role_from_field_id
-   use, intrinsic :: iso_c_binding, only: c_null_char
 
    implicit none
 
@@ -6546,7 +6536,7 @@ function yac_fget_field_name_from_field_id ( field_id ) &
      function yac_cget_role_from_field_id_c ( field_id ) &
        bind ( c, name='yac_cget_role_from_field_id' )
 
-       use, intrinsic :: iso_c_binding, only : c_int, c_char
+       use, intrinsic :: iso_c_binding, only : c_int
 
        integer ( kind=c_int ), value :: field_id   !< [IN]  field ID
        integer ( kind=c_int )        :: yac_cget_role_from_field_id_c
@@ -6692,7 +6682,7 @@ function yac_fget_timestep_from_field_id ( field_id ) result(string)
            result( timestep ) &
            bind ( c, name='yac_cget_field_timestep' )
 
-        use, intrinsic :: iso_c_binding, only : c_int, c_char, c_ptr
+        use, intrinsic :: iso_c_binding, only : c_char, c_ptr
 
        character( kind=c_char), dimension(*), intent(in)  :: comp_name
        character( kind=c_char), dimension(*), intent(in)  :: grid_name
@@ -6772,7 +6762,6 @@ function yac_fget_field_datetime(field_id) &
 
   use yac, dummy => yac_fget_field_datetime
   use mo_yac_iso_c_helpers
-  use, intrinsic :: iso_c_binding, only : c_char, c_ptr
 
   implicit none
 
@@ -6780,7 +6769,7 @@ function yac_fget_field_datetime(field_id) &
      function yac_cget_field_datetime_c( field_id ) &
           result(datetime) &
           bind ( c, name="yac_cget_field_datetime" )
-       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_ptr
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
        integer (kind=c_int ), intent(in), value :: field_id
        type(c_ptr) :: datetime
      end function yac_cget_field_datetime_c
@@ -7847,7 +7836,7 @@ subroutine yac_fadd_interp_stack_config_conservative( &
          interp_stack_config_id, order, enforced_conserv,    &
          partial_coverage, normalization)                    &
         bind ( c, name='yac_cadd_interp_stack_config_conservative' )
-        use, intrinsic :: iso_c_binding, only : c_int, c_double
+        use, intrinsic :: iso_c_binding, only : c_int
 
         integer ( kind=c_int ), value :: interp_stack_config_id
         integer ( kind=c_int ), value :: order
