@@ -5,6 +5,7 @@
 module mo_yac_iso_c_helpers
 
   public :: yac_internal_cptr2char
+  public :: yac_dble2cptr
 
   contains
 
