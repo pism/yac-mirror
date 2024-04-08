@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
 
 #include <mpi.h>
 
@@ -145,6 +146,8 @@ static void check_exchange(
     if (is_source) {
       if (status != YAC_INTERP_EXCH_WAIT_PUT)
         PUT_ERR("ERROR in yac_interpolation_exchange_status");
+      if (yac_interpolation_exchange_put_test(exchange, "check_exchange"))
+        PUT_ERR("ERROR in yac_interpolation_exchange_execute");
     } else {
       if (status != YAC_INTERP_EXCH_IDLE)
         PUT_ERR("ERROR in yac_interpolation_exchange_status");
@@ -239,4 +242,38 @@ static void check_exchange(
     if (is_target && ((recv_data_[0] != 0.0) || (recv_data_[1] != 1.0)))
       PUT_ERR("ERROR in yac_interpolation_exchange_execute_get");
   }
+
+  // introduce delay to better simulate asynchronous behaviour
+  for (int i = 0; i < 4; ++i) {
+
+    for (int j = 0; j < 2; ++j) {
+      if ((i & 1) == j) {
+        if (!optional_put_get || is_source)
+          yac_interpolation_exchange_execute_put(
+            exchange, &send_data, "check_exchange");
+        if (is_source) sleep(1);
+      }
+      if ((i & 1) != j) {
+        if (!optional_put_get || is_target)
+          yac_interpolation_exchange_execute_get_async(
+                exchange, &recv_data, "check_exchange");
+      }
+    }
+  }
+  yac_interpolation_exchange_wait(exchange, "check_exchange");
+
+  // introduce delay to better simulate asynchronous behaviour
+  for (int i = 0; i < 4; ++i) {
+    if (is_source && is_target && (i & 1)) {
+      yac_interpolation_exchange_execute(
+        exchange, &send_data, &recv_data, "check_exchange");
+    } else {
+      yac_interpolation_exchange_execute_put(
+        exchange, &send_data, "check_exchange");
+      if (is_source) sleep(1);
+      yac_interpolation_exchange_execute_get_async(
+            exchange, &recv_data, "check_exchange");
+    }
+  }
+  yac_interpolation_exchange_wait(exchange, "check_exchange");
 }
