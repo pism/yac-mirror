@@ -510,18 +510,20 @@ void yac_interpolation_exchange_execute(
   double const ** send_data_, double ** recv_data_,
   char const * routine_name) {
 
-  // ensure that the exchange is in idle state
-  YAC_ASSERT_F(
-    exchange->state == EXCHANGE_IDLE, "ERROR(%s): "
-    "the \"%s\"-exchange is not in idle state, are you missing a get or wait?",
-    routine_name, exchange->name);
-
   // if we have to do an exchange
   if (exchange->redist != NULL) {
 
     // if a previous put has not yet been completed
-    if (exchange->state == EXCHANGE_ACTIVE)
+    if (exchange->state == EXCHANGE_ACTIVE) {
       xt_request_wait(&(exchange->request));
+      exchange->state = EXCHANGE_IDLE;
+    }
+
+    // ensure that the exchange is in idle state
+    YAC_ASSERT_F(
+      exchange->state == EXCHANGE_IDLE, "ERROR(%s): "
+      "the \"%s\"-exchange is not in idle state, are you missing a get or wait?",
+      routine_name, exchange->name);
 
     void const ** send_data =
       exchange->is_source?
@@ -533,6 +535,13 @@ void yac_interpolation_exchange_execute(
       exchange->redist, exchange->count, send_data, recv_data);
 
     exchange->state = EXCHANGE_IDLE;
+  } else {
+
+    // ensure that the exchange is in idle state
+    YAC_ASSERT_F(
+      exchange->state == EXCHANGE_IDLE, "ERROR(%s): "
+      "the \"%s\"-exchange is not in idle state",
+      routine_name, exchange->name);
   }
 }
 
