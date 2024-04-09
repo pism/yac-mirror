@@ -244,7 +244,7 @@ static void comp2_main(void) {
     if (fabs(data[0] - 44.0) > 1.0e-14) PUT_ERR("error in data for field_3");
     for (int i = 0; i < n_cells[0] * n_cells[1]; ++i) data[i] = 40.0;
     yac_cput_(field_4, 1, data, &info, &ierror);
-    for (int i = 0; i < sizeof(field_in) / sizeof(field_in[0]); ++i)
+    for (size_t i = 0; i < sizeof(field_in) / sizeof(field_in[0]); ++i)
       yac_cget(field_in[i], 1, &data, &info, &ierror);
   }
 
