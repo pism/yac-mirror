@@ -1479,9 +1479,10 @@ static fy_node_t yac_yaml_create_scalar_dble(
   char str_value[32];
   int value_size = snprintf(str_value, sizeof(str_value), "%g", value);
   YAC_ASSERT_F(
-    value_size < sizeof(str_value),
+    (value_size >= 0) && ((size_t)value_size < sizeof(str_value)),
     "ERROR(yac_yaml_create_scalar_dble): "
-    "value \"%g\" is too big for string buffer", value);
+    "could not write \"%g\" to string buffer of size %zu",
+    value, sizeof(str_value));
 
   return yac_yaml_create_scalar(document, str_value);
 }
