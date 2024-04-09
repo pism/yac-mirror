@@ -3006,7 +3006,7 @@ void yac_cget_comp_grid_names_instance (
     "ERROR(yac_cget_comp_grid_names_instance):"
     "Invalid comp_name. (NULL is not allowed)");
 
-  size_t grid_idx = 0;
+  size_t nbr_comp_grid = 0;
   for(size_t i = 0; i < nbr_couple_config_grids; ++i) {
 
     const char* curr_grid_name =
@@ -3015,10 +3015,22 @@ void yac_cget_comp_grid_names_instance (
     if (yac_cget_nbr_fields_instance(
           yac_instance_id, comp_name, curr_grid_name) > 0) {
 
-      grid_names[grid_idx] = curr_grid_name;
-      grid_idx++;
+      YAC_ASSERT_F(
+        nbr_comp_grid < (size_t)nbr_grids,
+        "ERROR(yac_cget_comp_grid_names_instance):"
+        "invalid array size (nbr_grids = %d; nbr_comp_grid > %zu)",
+        nbr_grids, nbr_comp_grid);
+
+      grid_names[nbr_comp_grid] = curr_grid_name;
+      nbr_comp_grid++;
     }
   }
+
+  YAC_ASSERT_F(
+    nbr_comp_grid == (size_t)nbr_grids,
+    "ERROR(yac_cget_comp_grid_names_instance):"
+    "invalid array size (nbr_grids = %d; nbr_comp_grid = %zu)",
+    nbr_grids, nbr_comp_grid);
 }
 
 void yac_cget_comp_grid_names ( const char* comp_name, int nbr_grids,
