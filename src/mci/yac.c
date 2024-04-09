@@ -2975,15 +2975,16 @@ void yac_cget_comp_names ( int nbr_comps, const char ** comp_names ) {
     comp_names );
 }
 
-void yac_cget_grid_names_instance ( int yac_instance_id,
-                                    int nbr_grids, const char ** grid_names ) {
+void yac_cget_grid_names_instance (
+  int yac_instance_id, int nbr_grids, const char ** grid_names ) {
+
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   struct yac_couple_config * couple_config =
     yac_instance_get_couple_config(instance);
-  for(size_t i=0; i<nbr_grids; ++i){
+
+  for(size_t i = 0; i < nbr_grids; ++i)
     grid_names[i] = yac_couple_config_get_grid_name(couple_config, i);
-  }
 }
 
 void yac_cget_grid_names ( int nbr_grids, const char ** grid_names ) {
