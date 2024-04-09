@@ -59,42 +59,46 @@ void defs(const char* comp_name){
   yac_cenddef();
 }
 
-void put_field_loop(int* ptr_field_id){
+void * put_field_loop(void* ptr_field_id_){
   int info = 0, ierror;
   double buffer[9];
+  int* ptr_field_id = ptr_field_id_;
   for(int i = 0; i<60; ++i){
     printf("put: field_id: %d, i: %d\n", *ptr_field_id, i);
     buffer[5] = *ptr_field_id + i;
     yac_cput_(*ptr_field_id, 1, buffer, &info, &ierror);
   }
+  return NULL;
 }
 
 void compA(){
   defs("compA");
   pthread_t thread1, thread2;
-  pthread_create( &thread1, NULL, (void*(*)(void*)) put_field_loop, (void*) &field_id1);
-  pthread_create( &thread2, NULL, (void*(*)(void*)) put_field_loop, (void*) &field_id2);
+  pthread_create( &thread1, NULL, &put_field_loop, (void*) &field_id1);
+  pthread_create( &thread2, NULL, &put_field_loop, (void*) &field_id2);
 
   pthread_join( thread1, NULL);
   pthread_join( thread2, NULL);
 }
 
-void get_field_loop(int* ptr_field_id){
+void * get_field_loop(void* ptr_field_id_){
   int info = 0, ierror;
   double buffer[9];
+  int* ptr_field_id = ptr_field_id_;
   for(int i = 0; i<60; ++i){
     printf("get: field_id: %d, i: %d\n", *ptr_field_id, i);
     yac_cget_(*ptr_field_id, 1, buffer, &info, &ierror);
     if(buffer[5] != *ptr_field_id + i)
       exit(1);
   }
+  return NULL;
 }
 
 void compB(){
   defs("compB");
   pthread_t thread1, thread2;
-  pthread_create( &thread1, NULL, (void*(*)(void*)) get_field_loop, (void*) &field_id1);
-  pthread_create( &thread2, NULL, (void*(*)(void*)) get_field_loop, (void*) &field_id2);
+  pthread_create( &thread1, NULL, &get_field_loop, (void*) &field_id1);
+  pthread_create( &thread2, NULL, &get_field_loop, (void*) &field_id2);
 
   pthread_join( thread1, NULL);
   pthread_join( thread2, NULL);
