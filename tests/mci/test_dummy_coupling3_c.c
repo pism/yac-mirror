@@ -72,7 +72,7 @@ static struct grid_data generate_mpiom_grid_data(
 static void grid_data_free(struct grid_data grid_data);
 
 static void def_default_fields(
-  int comp_id, char const * comp_name, int grid_id, int cell_point_id,
+  int comp_id, char const * comp_name, int cell_point_id,
   int * in_field_ids, int * out_field_id);
 
 /**
@@ -102,6 +102,11 @@ int main(int argc, char** argv) {
   int global_rank, global_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &global_rank);
   MPI_Comm_size(MPI_COMM_WORLD, &global_size);
+
+  if (argc != 4) {
+    fprintf(stderr, "Wrong number of arguments (should be 4)\n");
+    exit(EXIT_FAILURE);
+  }
 
   if (global_size != 10) {
     fprintf(stderr, "Wrong number of processes (should be 10)\n");
@@ -290,8 +295,8 @@ int main(int argc, char** argv) {
     for (int comp_idx = 0; comp_idx < num_local_comps; ++comp_idx)
       def_default_fields(
         default_comp_ids[comp_idx], local_comp_names[comp_idx],
-        grid_ids[comp_idx], cell_point_ids[comp_idx],
-        default_in_field_ids[comp_idx], &(default_out_field_ids[comp_idx]));
+        cell_point_ids[comp_idx], default_in_field_ids[comp_idx],
+        &(default_out_field_ids[comp_idx]));
 
   yac_csync_def();
 
@@ -425,7 +430,7 @@ int main(int argc, char** argv) {
 
     // clean-up
 
-    for (size_t comp_idx = 0; comp_idx < num_local_comps; ++comp_idx) {
+    for (int comp_idx = 0; comp_idx < num_local_comps; ++comp_idx) {
       free(out_field_data[comp_idx]);
       free(in_field_data[comp_idx]);
       grid_data_free(comp_grid_data[comp_idx]);
@@ -689,7 +694,7 @@ static struct comp_pair_yac_info setup_comp_pair_yac(
 }
 
 static void def_default_fields(
-  int comp_id, char const * comp_name, int grid_id, int cell_point_id,
+  int comp_id, char const * comp_name, int cell_point_id,
   int * in_field_ids, int * out_field_id) {
 
   int num_in_fields = 0;
@@ -737,7 +742,7 @@ static struct grid_data generate_icon_grid_data(
 
   free(grid_filename);
 
-  for (size_t i = 0; i < grid_data.nbr_cells; ++i)
+  for (int i = 0; i < grid_data.nbr_cells; ++i)
     grid_data.cell_mask[i] = grid_data.cell_mask[i] == 0;
 
   return grid_data;
@@ -798,7 +803,7 @@ static struct grid_data generate_mpiom_grid_data(
 
   free(grid_filename);
 
-  for (size_t i = 0; i < grid_data.nbr_cells; ++i)
+  for (int i = 0; i < grid_data.nbr_cells; ++i)
     grid_data.cell_mask[i] = grid_data.cell_mask[i] == 0;
 
   return grid_data;
