@@ -632,7 +632,7 @@ int main(int argc, char** argv) {
         xmalloc(grid_data.num_cells * sizeof(*cell_middle_points));
       for (size_t i = 0; i < grid_data.num_cells; ++i) {
         for (size_t j = 0; j < 3; ++j) cell_middle_points[i][j] = 0.0;
-        for (size_t j = 0; j < grid_data.num_vertices_per_cell[i]; ++j)
+        for (int j = 0; j < grid_data.num_vertices_per_cell[i]; ++j)
           for (size_t k = 0; k < 3; ++k)
             cell_middle_points[i][k] +=
               grid_data.vertex_coordinates[
@@ -816,6 +816,11 @@ static void compute_weights_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data) {
+
+  UNUSED(tgt_coords);
+  UNUSED(src_cell_id);
+  UNUSED(src_cell_idx);
+  UNUSED(user_data);
 
   for (size_t i = 0; i < 2; ++i) {
     global_results_points[i] = NULL;
