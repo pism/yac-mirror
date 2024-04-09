@@ -91,7 +91,9 @@ int main (void) {
       {.grid_idx = 1, .point_idx = 3},
       {.grid_idx = 0, .point_idx = 2},
       {.grid_idx = 1, .point_idx = 3}}};
-  size_t num_test_cases = sizeof(test_cases) / sizeof(test_cases[0]);
+  enum {
+    NUM_TEST_CASES = sizeof(test_cases) / sizeof(test_cases[0]),
+  };
 
   //[direction][other_comp]
   int check_constructor_call_count[2][3];
@@ -127,17 +129,17 @@ int main (void) {
   int test_idx[2][3];
 
   // for all in field configurations
-  for (int test_idx_in = 0; test_idx_in < num_test_cases; ++test_idx_in) {
+  for (int test_idx_in = 0; test_idx_in < NUM_TEST_CASES; ++test_idx_in) {
 
     for (int comp_idx = 0; comp_idx < 3; ++comp_idx)
       test_idx[IN][comp_idx] = test_idx_in;
 
     // check all out configurations agains the current in config
     for (int test_idx_out = 0, test_run_out = 0;
-          test_run_out < (num_test_cases + 2) / 3; ++test_run_out) {
+          test_run_out < (NUM_TEST_CASES + 2) / 3; ++test_run_out) {
 
       for (int comp_idx = 0; comp_idx < 3; ++comp_idx,
-            test_idx_out = (test_idx_out + 1)%num_test_cases)
+            test_idx_out = (test_idx_out + 1)%NUM_TEST_CASES)
         test_idx[OUT][comp_idx] = test_idx_out;
 
       for (int direction = 0; direction < 2; ++direction)
