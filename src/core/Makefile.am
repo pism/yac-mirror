@@ -133,10 +133,10 @@ libyac_core_a_SOURCES = \
 yac_core_h_headers = \
     yac_mpi.h \
     yac_types.h \
+    grid_cell.h \
     basic_grid_data.h \
     location.h \
     field_data.h \
-    grid_cell.h \
     basic_grid.h \
     dist_grid.h \
     interp_grid.h \
