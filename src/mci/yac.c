@@ -1783,7 +1783,8 @@ static struct yac_interpolation * yac_cget_pre_processing(
   if ( action == NONE ) return NULL;
 
   YAC_ASSERT(
-    collection_size == yac_get_coupling_field_collection_size(cpl_field),
+    (size_t)collection_size ==
+    yac_get_coupling_field_collection_size(cpl_field),
     "ERROR: collection size does not match with coupling configuration.")
 
   return yac_get_coupling_field_get_op_interpolation(cpl_field);
@@ -2443,7 +2444,8 @@ void yac_cput_frac ( int const field_id,
     return;
 
   YAC_ASSERT(
-    collection_size == yac_get_coupling_field_collection_size(cpl_field),
+    (size_t)collection_size ==
+    yac_get_coupling_field_collection_size(cpl_field),
     "ERROR: collection size does not match with coupling configuration.")
 
   for (unsigned put_idx = 0;
@@ -2693,7 +2695,8 @@ void yac_cexchange_frac ( int const send_field_id,
   }
 
   YAC_ASSERT(
-    collection_size == yac_get_coupling_field_collection_size(send_cpl_field),
+    (size_t)collection_size ==
+    yac_get_coupling_field_collection_size(send_cpl_field),
     "ERROR(yac_cexchange_frac): "
     "collection size does not match with coupling configuration.")
 
