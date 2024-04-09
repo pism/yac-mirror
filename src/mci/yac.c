@@ -2958,15 +2958,16 @@ int yac_cget_nbr_fields ( const char* comp_name, const char* grid_name ) {
   return yac_cget_nbr_fields_instance(default_instance_id, comp_name, grid_name);
 }
 
-void yac_cget_comp_names_instance ( int yac_instance_id, int nbr_comps,
-  const char ** comp_names ) {
+void yac_cget_comp_names_instance (
+  int yac_instance_id, int nbr_comps, const char ** comp_names) {
+
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   struct yac_couple_config * couple_config =
     yac_instance_get_couple_config(instance);
-  for(size_t i=0;i<nbr_comps;++i) {
+
+  for(size_t i = 0; i < nbr_comps; ++i)
     comp_names[i] = yac_couple_config_get_component_name(couple_config, i);
-  }
 }
 
 void yac_cget_comp_names ( int nbr_comps, const char ** comp_names ) {
