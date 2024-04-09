@@ -3019,27 +3019,40 @@ void yac_cget_comp_grid_names ( const char* comp_name, int nbr_grids,
 void yac_cget_field_names_instance ( int yac_instance_id,
   const char * comp_name, const char* grid_name,
   int nbr_fields, const char ** field_names ) {
+
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   struct yac_couple_config * couple_config =
     yac_instance_get_couple_config(instance);
   size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
-
   size_t nbr_comp_fields =
     yac_couple_config_get_num_fields(couple_config, comp_idx);
 
-  for(size_t field_idx=0; field_idx<nbr_comp_fields; ++field_idx) {
+  size_t nbr_comp_grid_fields = 0;
+  for(size_t field_idx = 0; field_idx < nbr_comp_fields; ++field_idx) {
     if(yac_couple_config_field_is_valid(couple_config, comp_idx, field_idx) &&
        !strcmp(
           grid_name,
           yac_couple_config_get_field_grid_name(
             couple_config, comp_idx, field_idx))) {
-      *field_names =
-        yac_couple_config_get_field_name(
-          couple_config, comp_idx, field_idx);
-      field_names++;
+
+      YAC_ASSERT_F(
+        (size_t)nbr_fields > nbr_comp_grid_fields,
+        "ERROR(yac_cget_field_names_instance): "
+        "invalid array size (nbr_fields = %d; nbr_comp_grid_fields > %zu",
+        nbr_fields, nbr_comp_fields);
+
+      field_names[nbr_comp_grid_fields] =
+        yac_couple_config_get_field_name(couple_config, comp_idx, field_idx);
+      nbr_comp_grid_fields++;
     }
   }
+
+  YAC_ASSERT_F(
+    (size_t)nbr_fields == nbr_comp_grid_fields,
+    "ERROR(yac_cget_field_names_instance): "
+    "invalid array size (nbr_fields = %d; nbr_comp_grid_fields = %zu",
+    nbr_fields, nbr_comp_fields);
 }
 
 void yac_cget_field_names ( const char* comp_name, const char* grid_name,
