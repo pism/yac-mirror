@@ -234,7 +234,7 @@ static void generate_icon_grid(
   yac_cdef_points_unstruct(
     grid_id, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells, &point_id);
 
-  for (size_t i = 0; i < nbr_cells; ++i) cell_mask[i] = cell_mask[i] == 0;
+  for (int i = 0; i < nbr_cells; ++i) cell_mask[i] = cell_mask[i] == 0;
 
   yac_cset_mask(cell_mask, point_id);
 
@@ -299,7 +299,7 @@ static void generate_cube_grid(int comm_rank, int comm_size) {
     grid_id, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells, &point_id);
 
   field_out_data = xmalloc(nbr_cells * sizeof(*field_out_data));
-  for (int i = 0; i < nbr_cells; ++i)
+  for (unsigned i = 0; i < nbr_cells; ++i)
     field_out_data[i] =
       (cell_core_mask[i])?
         (yac_test_harmonic(x_cells[i]*YAC_RAD, y_cells[i]*YAC_RAD)):
