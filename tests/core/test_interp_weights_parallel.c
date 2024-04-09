@@ -91,13 +91,14 @@ int main(int argc, char** argv) {
     enum {
       SRC_PROC_COUNT = 3,
       TGT_PROC_COUNT = 2,
-      LOCAL_SIZE = 3 * 2 * 2,
     };
-    int const src_proc_count = SRC_PROC_COUNT;
-    int const tgt_proc_count = TGT_PROC_COUNT;
-    size_t const global_size =
-      src_proc_count * tgt_proc_count * (src_proc_count + tgt_proc_count) * 2;
-    size_t const local_size = global_size / (src_proc_count + tgt_proc_count);
+    enum {
+      GLOBAL_SIZE =
+        SRC_PROC_COUNT * TGT_PROC_COUNT *
+        (SRC_PROC_COUNT + TGT_PROC_COUNT) * 2,
+      LOCAL_SIZE =
+        SRC_PROC_COUNT * TGT_PROC_COUNT * 2,
+    };
 
     double wsum_weights[3*LOCAL_SIZE];
     double sum_weights[3*LOCAL_SIZE];
@@ -105,15 +106,15 @@ int main(int argc, char** argv) {
     size_t wsum_num_src_per_tgt[LOCAL_SIZE];
     size_t direct_num_src_per_tgt[LOCAL_SIZE];
     struct remote_points * default_tgts = xmalloc(1 * sizeof(*default_tgts));
-    default_tgts->data = xmalloc(local_size * sizeof(*default_tgts->data));
+    default_tgts->data = xmalloc(LOCAL_SIZE * sizeof(*default_tgts->data));
     struct remote_points none_tgts;
     struct remote_point * wsum_srcs =
-      xmalloc(3 * local_size * sizeof(*wsum_srcs));
+      xmalloc(3 * LOCAL_SIZE * sizeof(*wsum_srcs));
     struct remote_point * direct_srcs =
-      xmalloc(local_size * sizeof(*wsum_srcs));
+      xmalloc(LOCAL_SIZE * sizeof(*wsum_srcs));
 
-    default_tgts->count = local_size;
-    for (size_t i = 0; i < local_size; ++i) {
+    default_tgts->count = LOCAL_SIZE;
+    for (size_t i = 0; i < LOCAL_SIZE; ++i) {
       for (size_t j = 0; j < 3; ++j) {
         wsum_weights[3 * i + j] = (double)(j+1);
         sum_weights[3 * i + j] = 1.0;
@@ -122,50 +123,50 @@ int main(int argc, char** argv) {
       wsum_num_src_per_tgt[i] = 3;
       direct_num_src_per_tgt[i] = 1;
 
-      yac_int tgt_global_id = (yac_int)(comm_rank * local_size + i);
+      yac_int tgt_global_id = (yac_int)(comm_rank * LOCAL_SIZE + i);
       default_tgts->data[i].global_id = tgt_global_id;
       default_tgts->data[i].data.count = 1;
       default_tgts->data[i].data.data.single.rank =
-        (int)(tgt_global_id & 1) + (int)src_proc_count;
+        (int)(tgt_global_id & 1) + (int)SRC_PROC_COUNT;
       default_tgts->data[i].data.data.single.orig_pos =
         (uint64_t)(tgt_global_id / 2);
 
       for (size_t j = 0; j < 3; ++j) {
         yac_int src_global_id =
-          (tgt_global_id + (yac_int)j)%((yac_int)global_size);
+          (tgt_global_id + (yac_int)j)%((yac_int)GLOBAL_SIZE);
         wsum_srcs[3 * i + j].global_id = src_global_id;
         wsum_srcs[3 * i + j].data.count = 1;
         wsum_srcs[3 * i + j].data.data.single.rank =
-          (int)src_global_id % (int)src_proc_count;
+          (int)src_global_id % (int)SRC_PROC_COUNT;
         wsum_srcs[3 * i + j].data.data.single.orig_pos =
-          (uint64_t)(src_global_id / src_proc_count);
+          (uint64_t)(src_global_id / SRC_PROC_COUNT);
       }
 
       yac_int src_global_id = tgt_global_id;
       direct_srcs[i].global_id = src_global_id;
       direct_srcs[i].data.count = 1;
       direct_srcs[i].data.data.single.rank =
-        (int)src_global_id % (int)src_proc_count;
+        (int)src_global_id % (int)SRC_PROC_COUNT;
       direct_srcs[i].data.data.single.orig_pos =
-        (uint64_t)(src_global_id / src_proc_count);
+        (uint64_t)(src_global_id / SRC_PROC_COUNT);
     }
     none_tgts.count = 0;
     none_tgts.data = 0;
 
     double * out_data =
-      (is_src)?xmalloc((global_size / src_proc_count) * sizeof(*out_data)):NULL;
+      (is_src)?xmalloc((GLOBAL_SIZE / SRC_PROC_COUNT) * sizeof(*out_data)):NULL;
     if (is_src)
-      for (size_t i = 0; i < global_size / src_proc_count; ++i)
-        out_data[i] = (double)((yac_int)comm_rank + i * src_proc_count);
+      for (size_t i = 0; i < GLOBAL_SIZE / SRC_PROC_COUNT; ++i)
+        out_data[i] = (double)((yac_int)comm_rank + i * SRC_PROC_COUNT);
     double * in_data =
-      (is_src)?NULL:xmalloc((global_size / tgt_proc_count) * sizeof(*in_data));
+      (is_src)?NULL:xmalloc((GLOBAL_SIZE / TGT_PROC_COUNT) * sizeof(*in_data));
     double * ref_in_data =
-      (is_src)?NULL:xmalloc((global_size / tgt_proc_count) * sizeof(*ref_in_data));
+      (is_src)?NULL:xmalloc((GLOBAL_SIZE / TGT_PROC_COUNT) * sizeof(*ref_in_data));
 
     struct yac_basic_grid_data grid_data =
       generate_dummy_grid_data(
-        global_size / ((is_src)?src_proc_count:tgt_proc_count), global_size,
-        (size_t)comm_rank - ((is_src)?0:src_proc_count));
+        GLOBAL_SIZE / ((is_src)?SRC_PROC_COUNT:TGT_PROC_COUNT), GLOBAL_SIZE,
+        (size_t)comm_rank - ((is_src)?0:SRC_PROC_COUNT));
 
     struct yac_basic_grid * src_grid, * tgt_grid;
     if (is_src) {
@@ -194,18 +195,18 @@ int main(int argc, char** argv) {
       enum weight_type weight_type[SRC_PROC_COUNT + TGT_PROC_COUNT];
       int max_weight_type = 0;
 
-      for (size_t j = 0; j < src_proc_count + tgt_proc_count; ++j) {
+      for (size_t j = 0; j < SRC_PROC_COUNT + TGT_PROC_COUNT; ++j) {
         weight_type[j] = (enum weight_type)((i >> (3 * j)) & 3);
         if ((int)(weight_type[j]) > max_weight_type)
           max_weight_type = (int)(weight_type[j]);
       }
 
       if (!is_src) {
-        for (size_t j = 0; j < global_size / tgt_proc_count; ++j) {
+        for (size_t j = 0; j < GLOBAL_SIZE / TGT_PROC_COUNT; ++j) {
           yac_int tgt_global_id =
-            (yac_int)(comm_rank - (int)src_proc_count) + j * tgt_proc_count;
+            (yac_int)(comm_rank - (int)SRC_PROC_COUNT) + j * TGT_PROC_COUNT;
           // which rank generates the weights
-          int weight_rank = (int)(tgt_global_id / (yac_int)local_size);
+          int weight_rank = (int)(tgt_global_id / (yac_int)LOCAL_SIZE);
           double ref_value;
           switch (weight_type[weight_rank]) {
             case(NONE):
@@ -216,14 +217,14 @@ int main(int argc, char** argv) {
               ref_value = (double)tgt_global_id;
               break;
             case(SUM):
-              ref_value = (double)(((tgt_global_id + 0) % global_size) +
-                                   ((tgt_global_id + 1) % global_size) +
-                                   ((tgt_global_id + 2) % global_size));
+              ref_value = (double)(((tgt_global_id + 0) % GLOBAL_SIZE) +
+                                   ((tgt_global_id + 1) % GLOBAL_SIZE) +
+                                   ((tgt_global_id + 2) % GLOBAL_SIZE));
               break;
             case(WSUM):
-              ref_value = (double)(1 * ((tgt_global_id + 0) % global_size) +
-                                   2 * ((tgt_global_id + 1) % global_size) +
-                                   3 * ((tgt_global_id + 2) % global_size));
+              ref_value = (double)(1 * ((tgt_global_id + 0) % GLOBAL_SIZE) +
+                                   2 * ((tgt_global_id + 1) % GLOBAL_SIZE) +
+                                   3 * ((tgt_global_id + 2) % GLOBAL_SIZE));
               break;
           };
           ref_in_data[j] = ref_value;
@@ -292,7 +293,7 @@ int main(int argc, char** argv) {
              ++reorder_type)
           if (check_results_ref(
                 is_src, weights, reorder_types[reorder_type],
-                out_data, in_data, ref_in_data, global_size / tgt_proc_count))
+                out_data, in_data, ref_in_data, GLOBAL_SIZE / TGT_PROC_COUNT))
             PUT_ERR("ERROR(yac_interp_weights_add_*): "
                     "invalid interpolation result");
 
@@ -1875,7 +1876,7 @@ int main(int argc, char** argv) {
         };
         size_t src_field_indices[] = {1};
         struct remote_point srcs_per_field_data[2][1] =
-          {{},
+          {{{.global_id = -1}},
            {{.global_id = 2,
              .data = {.count = 1, .data.single = {.rank = 1, .orig_pos = 2}}}}};
         struct remote_point * srcs_per_field[] =
