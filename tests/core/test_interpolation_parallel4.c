@@ -33,11 +33,11 @@ static void generate_input_weights();
 
 static void generate_ref_weights();
 
-static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
-                        enum yac_interp_weights_reorder_type reorder_type);
+static void submain_src(
+  MPI_Comm comp_comm, enum yac_interp_weights_reorder_type reorder_type);
 
-static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
-                        enum yac_interp_weights_reorder_type reorder_type);
+static void submain_tgt(
+  MPI_Comm comp_comm, enum yac_interp_weights_reorder_type reorder_type);
 
 // link data for input weight file
 unsigned num_links_file = 4*NUM_CELLS_X_2*NUM_CELLS_Y_2;
@@ -118,8 +118,8 @@ int main(int argc, char *argv[]) {
   MPI_Comm_split(
     MPI_COMM_WORLD, comp_flag, 0, &split_comm);
 
-  if (comp_flag) submain_src(MPI_COMM_WORLD, split_comm, reorder_type);
-  else           submain_tgt(MPI_COMM_WORLD, split_comm, reorder_type);
+  if (comp_flag) submain_src(split_comm, reorder_type);
+  else           submain_tgt(split_comm, reorder_type);
 
   MPI_Comm_free(&split_comm);
   xt_finalize();
@@ -128,8 +128,10 @@ int main(int argc, char *argv[]) {
   return TEST_EXIT_CODE;
 }
 
-static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
-                        enum yac_interp_weights_reorder_type reorder_type) {
+static void submain_tgt(
+  MPI_Comm comp_comm, enum yac_interp_weights_reorder_type reorder_type) {
+
+  UNUSED(comp_comm);
 
   size_t local_start[2] = {0,0};
   size_t local_count[2] = {NUM_CELLS_X, NUM_CELLS_Y};
@@ -249,8 +251,8 @@ static void submain_tgt(MPI_Comm global_comm, MPI_Comm comp_comm,
   yac_basic_grid_delete(tgt_grid);
 }
 
-static void submain_src(MPI_Comm global_comm, MPI_Comm comp_comm,
-                        enum yac_interp_weights_reorder_type reorder_type) {
+static void submain_src(
+  MPI_Comm comp_comm, enum yac_interp_weights_reorder_type reorder_type) {
 
   int my_rank;
   MPI_Comm_rank(comp_comm, &my_rank);
