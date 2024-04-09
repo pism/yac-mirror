@@ -18,7 +18,7 @@ typedef struct bounding_circle const * const const_bounding_circle_pointer;
 typedef struct remote_point_infos const * const const_remote_point_infos_pointer;
 
 struct yac_const_basic_grid_data {
-  yac_const_coordinate_pointer vertex_coordinates;
+  const yac_const_coordinate_pointer vertex_coordinates;
   const_yac_int_pointer ids[3];
   const_int_pointer num_vertices_per_cell;
   const_size_t_pointer cell_to_vertex;
