@@ -1659,7 +1659,7 @@ const char* yac_cget_field_datetime(int field_id){
 
 /* ---------------------------------------------------------------------- */
 
-static void inline yac_cupdate_(
+static inline void yac_cupdate_(
   struct coupling_field * cpl_field, struct event * event, int is_source) {
 
   YAC_ASSERT_F(
