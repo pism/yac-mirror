@@ -6,6 +6,7 @@
 #define BASIC_GRID_DATA_H
 
 #include "yac_types.h"
+#include "grid_cell.h"
 
 // YAC PUBLIC HEADER START
 
