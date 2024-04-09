@@ -2991,21 +2991,32 @@ void yac_cget_grid_names ( int nbr_grids, const char ** grid_names ) {
   yac_cget_grid_names_instance(default_instance_id, nbr_grids, grid_names);
 }
 
-void yac_cget_comp_grid_names_instance ( int yac_instance_id, const char* comp_name,
-                                         int nbr_grids, const char ** grid_names ) {
+void yac_cget_comp_grid_names_instance (
+  int yac_instance_id, const char* comp_name,
+  int nbr_grids, const char ** grid_names ) {
+
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   struct yac_couple_config * couple_config =
     yac_instance_get_couple_config(instance);
-  size_t idx = 0;
+  size_t nbr_couple_config_grids =
+    yac_couple_config_get_num_grids(couple_config);
+
   YAC_ASSERT(comp_name != NULL,
     "ERROR(yac_cget_comp_grid_names_instance):"
     "Invalid comp_name. (NULL is not allowed)");
-  for(size_t i=0; i<yac_couple_config_get_num_grids(couple_config); ++i){
-    const char* grid_name = yac_couple_config_get_grid_name(couple_config, i);
-    if (yac_cget_nbr_fields_instance(yac_instance_id, comp_name, grid_name) > 0){
-      grid_names[idx] = grid_name;
-      idx++;
+
+  size_t grid_idx = 0;
+  for(size_t i = 0; i < nbr_couple_config_grids; ++i) {
+
+    const char* curr_grid_name =
+      yac_couple_config_get_grid_name(couple_config, i);
+
+    if (yac_cget_nbr_fields_instance(
+          yac_instance_id, comp_name, curr_grid_name) > 0) {
+
+      grid_names[grid_idx] = curr_grid_name;
+      grid_idx++;
     }
   }
 }
