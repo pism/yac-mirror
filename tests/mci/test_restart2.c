@@ -101,13 +101,13 @@ static void def_grid(
      &yac_test_harmonic};
 
   *field_data_out = xmalloc(nbr_cells * sizeof(**field_data_out));
-  for (int i = 0; i < nbr_cells; ++i)
+  for (unsigned i = 0; i < nbr_cells; ++i)
     (*field_data_out)[i] =
       (cell_core_mask[i])?
         (*(test_func[local_test_func_idx]))(x_cells[i], y_cells[i]):
         DUMMY_VALUE;
   *ref_field_data_in = xmalloc(nbr_cells * sizeof(**ref_field_data_in));
-  for (int i = 0; i < nbr_cells; ++i)
+  for (unsigned i = 0; i < nbr_cells; ++i)
     (*ref_field_data_in)[i] =
       (cell_core_mask[i])?
         (*(test_func[remote_test_func_idx]))(x_cells[i], y_cells[i]):
