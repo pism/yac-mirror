@@ -902,7 +902,7 @@ static void yaml_parse_interp_method_parameter(
       "interpolation method parameter name", yaml_filename);
 
   int found_flag = 0;
-  for (int i = 0; (i < num_parameters) && !found_flag; ++i)
+  for (size_t i = 0; (i < num_parameters) && !found_flag; ++i)
     if ((found_flag = !strcmp(parameter_name, parameters[i].name)))
       parameter_values[i] =
         yaml_parse_interp_method_parameter_value(
