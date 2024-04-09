@@ -186,7 +186,7 @@ int main(int argc, char** argv) {
 
   // clean-up
 
-  for (size_t i = 0; i < num_comps; ++i) {
+  for (int i = 0; i < num_comps; ++i) {
     free(out_field_configs[i].data);
     free(in_field_configs[i].data);
   }
@@ -232,9 +232,9 @@ static void generate_icon_grid(
     "icon", nbr_vertices, nbr_cells, num_vertices_per_cell,
     x_vertices, y_vertices, cell_to_vertex, grid_id);
 
-  if (yac_cget_grid_size(YAC_LOCATION_CORNER, *grid_id) != nbr_vertices)
+  if (yac_cget_grid_size(YAC_LOCATION_CORNER, *grid_id) != (size_t)nbr_vertices)
     PUT_ERR("error in yac_cget_grid_size");
-  if (yac_cget_grid_size(YAC_LOCATION_CELL, *grid_id) != nbr_cells)
+  if (yac_cget_grid_size(YAC_LOCATION_CELL, *grid_id) != (size_t)nbr_cells)
     PUT_ERR("error in yac_cget_grid_size");
 
   yac_cset_global_index(global_corner_id, YAC_LOCATION_CORNER, *grid_id);
@@ -250,12 +250,12 @@ static void generate_icon_grid(
     *grid_id, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells,
     &cell_point_id);
 
-  if (yac_cget_points_size(corner_point_id) != nbr_vertices)
+  if (yac_cget_points_size(corner_point_id) != (size_t)nbr_vertices)
     PUT_ERR("error in yac_cget_points_size");
-  if (yac_cget_points_size(cell_point_id) != nbr_cells)
+  if (yac_cget_points_size(cell_point_id) != (size_t)nbr_cells)
     PUT_ERR("error in yac_cget_points_size");
 
-  for (size_t i = 0; i < nbr_cells; ++i) cell_mask[i] = cell_mask[i] == 0;
+  for (int i = 0; i < nbr_cells; ++i) cell_mask[i] = cell_mask[i] == 0;
 
   yac_cset_mask(cell_mask, cell_point_id);
 
@@ -360,7 +360,7 @@ static void generate_cube_grid(
     1, "1", YAC_TIME_UNIT_SECOND, &(in_config->dummy_id));
 
   out_config->data = xmalloc(nbr_cells * sizeof(*(out_config->data)));
-  for (int i = 0; i < nbr_cells; ++i)
+  for (unsigned i = 0; i < nbr_cells; ++i)
     out_config->data[i] =
       (cell_core_mask[i])?
         (yac_test_harmonic(x_cells[i]*YAC_RAD, y_cells[i]*YAC_RAD)):
