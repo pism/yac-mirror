@@ -588,8 +588,10 @@ struct yac_interpolation_method {
    ADD_INTERPOLATION(rbf, YAC_RADIAL_BASIS_FUNCTION),
    ADD_INTERPOLATION(creep, YAC_CREEP),
    ADD_INTERPOLATION(user_callback, YAC_USER_CALLBACK)};
-size_t num_interpolation_methods =
-  sizeof(interpolation_methods)/sizeof(interpolation_methods[0]);
+enum {
+  NUM_INTERPOLATION_METHODS =
+    sizeof(interpolation_methods)/sizeof(interpolation_methods[0]),
+};
 
 static char const * yaml_parse_string_value(
   fy_node_t value_node, char const * name, char const * yaml_filename) {
@@ -957,7 +959,7 @@ static void yaml_parse_interp_method(
 
   struct yac_interpolation_method const * interp_method = NULL;
 
-  for (int i = 0; (i < num_interpolation_methods) && (!interp_method); ++i)
+  for (int i = 0; (i < NUM_INTERPOLATION_METHODS) && (!interp_method); ++i)
     if (!strcmp(interpolation_type_str, interpolation_methods[i].name))
       interp_method = &interpolation_methods[i];
 
@@ -1703,7 +1705,7 @@ static fy_node_t yac_yaml_create_interpolation_node(
 
   struct yac_interpolation_method const * interp_method = NULL;
   for (size_t i = 0;
-       (i < num_interpolation_methods) && !interp_method; ++i)
+       (i < NUM_INTERPOLATION_METHODS) && !interp_method; ++i)
     if (interpolation_methods[i].type == interp_type)
       interp_method = interpolation_methods + i;
 
