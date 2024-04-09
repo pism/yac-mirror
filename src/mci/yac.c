@@ -2965,8 +2965,16 @@ void yac_cget_comp_names_instance (
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   struct yac_couple_config * couple_config =
     yac_instance_get_couple_config(instance);
+  size_t nbr_couple_config_comps =
+    yac_couple_config_get_num_components(couple_config);
 
-  for(size_t i = 0; i < nbr_comps; ++i)
+  YAC_ASSERT_F(
+    (size_t)nbr_comps == nbr_couple_config_comps,
+    "ERROR(yac_cget_comp_names_instance): "
+    "invalid array size (nbr_comps = %d; nbr_couple_config_comps = %zu)",
+    nbr_comps, nbr_couple_config_comps);
+
+  for(size_t i = 0; i < nbr_couple_config_comps; ++i)
     comp_names[i] = yac_couple_config_get_component_name(couple_config, i);
 }
 

@@ -861,7 +861,6 @@ size_t yac_couple_config_get_num_components(
   return couple_config->num_components;
 }
 
-
 size_t yac_couple_config_get_num_grids(
   struct yac_couple_config * couple_config) {
 
