@@ -508,7 +508,8 @@ DEF_INTERP_METHOD(check,
 // interpolation method Bernstein Bezier
 DEF_INTERP_METHOD(bernstein_bezier,
   DEF_INTERP_STACK_ADD_NO_PARAM(hcsbb),
-  DEF_INTERP_STACK_GET_NO_PARAM(hcsbb))
+  DEF_INTERP_STACK_GET_NO_PARAM(hcsbb),
+  DEF_BOOL_PARAM(dummy, 0))
 
 // interpolation method radial basis function
 DEF_INTERP_METHOD(rbf,
@@ -562,6 +563,13 @@ DEF_INTERP_METHOD(user_callback,
    .num_parameters = \
      sizeof(interp_method_parameters_ ## NAME ) / \
      sizeof(interp_method_parameters_ ## NAME [0])}
+#define ADD_INTERPOLATION_NO_PARAM(NAME, TYPE) \
+  {.name = #NAME , \
+   .type = TYPE , \
+   .add_interpolation = add_interp_method_ ## NAME , \
+   .get_interpolation = get_interp_method_ ## NAME , \
+   .parameters = interp_method_parameters_ ## NAME , \
+   .num_parameters = 0}
 
 struct yac_interpolation_method {
   char const * name;
@@ -584,7 +592,7 @@ struct yac_interpolation_method {
    ADD_INTERPOLATION(fixed, YAC_FIXED_VALUE),
    ADD_INTERPOLATION(user_file, YAC_USER_FILE),
    ADD_INTERPOLATION(check, YAC_CHECK),
-   ADD_INTERPOLATION(bernstein_bezier, YAC_BERNSTEIN_BEZIER),
+   ADD_INTERPOLATION_NO_PARAM(bernstein_bezier, YAC_BERNSTEIN_BEZIER),
    ADD_INTERPOLATION(rbf, YAC_RADIAL_BASIS_FUNCTION),
    ADD_INTERPOLATION(creep, YAC_CREEP),
    ADD_INTERPOLATION(user_callback, YAC_USER_CALLBACK)};
