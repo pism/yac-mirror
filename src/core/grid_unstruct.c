@@ -53,7 +53,7 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_(
       "ERROR(yac_generate_basic_grid_data_unstruct_): "
       "Index %zu in cell_to_vertex (%d) is negative.",
       i, cell_to_vertex_[i])
-      YAC_ASSERT_F(cell_to_vertex_[i] < nbr_vertices,
+      YAC_ASSERT_F((size_t)(cell_to_vertex_[i]) < nbr_vertices,
       "ERROR(yac_generate_basic_grid_data_unstruct_): "
       "Index %zu in cell_to_vertex (%d) is not smaller than nbr_vertices (%zu).",
         i, cell_to_vertex_[i], nbr_vertices)
