@@ -27,6 +27,7 @@ int yac_open_woa_output(char const * input_file) {
    die(
      "ERROR(yac_open_woa_output): "
      "YAC is built without the NetCDF support");
+  return -1;
 #else
 
   int ncid;
@@ -176,7 +177,7 @@ void yac_read_woa_timestep_level(
   /* ... extract one level */
   if ( fieldInfo.levelDimIdx > -1 ) {
     YAC_ASSERT_F(
-      (level > 0) && (level <= fieldInfo.nbrLevels),
+      ((size_t)level > 0) && ((size_t)level <= fieldInfo.nbrLevels),
       "ERROR(yac_read_woa_timestep_level): "
       "invalid level (has to be between 1 and %d)",
       (int)(fieldInfo.nbrLevels));
@@ -187,7 +188,7 @@ void yac_read_woa_timestep_level(
   /* ... extract one timestep */
   if ( fieldInfo.timeDimIdx > -1 ) {
     YAC_ASSERT_F(
-      (timeStep > 0) && (timeStep <= fieldInfo.nbrTimeSteps),
+      ((size_t)timeStep > 0) && ((size_t)timeStep <= fieldInfo.nbrTimeSteps),
       "ERROR(yac_read_woa_timestep_level): "
       "invalid time step (has to be between 1 and %d)",
       (int)(fieldInfo.nbrTimeSteps));
