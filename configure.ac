@@ -2,9 +2,14 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+m4_define([yac_version], [3, 2, 0, _a])
+
 AC_PREREQ([2.69])
-AC_INIT([yac], [3.2.0_a], [hanke@dkrz.de], [],
-  [https://dkrz-sw.gitlab-pages.dkrz.de/yac/])
+AC_INIT([yac],
+  m4_join([],
+    [m4_argn(1, yac_version).m4_argn(2, yac_version).m4_argn(3, yac_version)],
+    [m4_argn([4], yac_version)]),
+  [hanke@dkrz.de], [], [https://dkrz-sw.gitlab-pages.dkrz.de/yac/])
 AC_CONFIG_MACRO_DIR([m4])
 dnl Make sure all required m4 files are in place:
 m4_pattern_forbid([^(A[SC]?X|TJ)_])dnl
