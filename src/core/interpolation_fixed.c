@@ -81,6 +81,8 @@ struct yac_interpolation_type * yac_interpolation_fixed_new(
 static int yac_interpolation_fixed_is_source(
   struct yac_interpolation_type * interp) {
 
+  UNUSED(interp);
+
   return 0;
 }
 
