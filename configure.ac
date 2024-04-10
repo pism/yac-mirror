@@ -262,7 +262,7 @@ link C code that uses OpenMP])])
   [OPENMP_FCLIBS=])
 
 AS_IF([test "`cd $srcdir && pwd`" != "`pwd`"],
-  [AC_SUBST([yac_fcisrc], [" ${FCPPINC}\$(srcdir)"])dnl
+  [AC_SUBST([yac_fcisrc], [" \$(FCPPINC)\$(srcdir)"])dnl
    AM_SUBST_NOTMAKE([yac_fcisrc])])
 
 AS_VAR_IF([enable_mci], [yes],

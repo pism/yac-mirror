@@ -86,11 +86,8 @@ AM_CFLAGS = \
 
 AM_FCFLAGS = \
     $(FCMODINC)$(top_builddir)/src/mci \
-    $(FCPPINC)$(top_builddir)/src/mci \
     $(FCMODINC)$(top_builddir)/src/core \
-    $(FCPPINC)$(top_builddir)/src/core \
     $(FCMODINC)$(top_builddir)/src/utils \
-    $(FCPPINC)$(top_builddir)/src/utils \
     $(MPI_FCFLAGS)
 
 LDADD_COMMON =
@@ -155,3 +152,10 @@ toy_output_toy_output_x_SOURCES = toy_output/toy_output.c
 
 clean-local:
 	-rm -f */*.vtk
+
+# Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
+# and might not be compatible with the Fortran compiler:
+FCDEFS = $(FCPPDEF)HAVE_CONFIG_H
+DEFAULT_FCINCLUDES = $(FCPPINC).@yac_fcisrc@ $(FCPPINC)$(top_builddir)/src
+PPFCCOMPILE = $(FC) $(FCDEFS) $(DEFAULT_FCINCLUDES) $(FCINCLUDES) \
+	$(AM_FCFLAGS) $(FCFLAGS)

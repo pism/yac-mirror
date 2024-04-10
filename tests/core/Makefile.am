@@ -174,9 +174,7 @@ AM_FCFLAGS = \
     $(FCPPDEF)VERBOSE \
     $(FCPPINC)$(top_srcdir)/tests/common \
     $(FCMODINC)$(top_builddir)/tests/common \
-    $(FCPPINC)$(top_builddir)/tests/common \
     $(FCMODINC)$(top_builddir)/src/core \
-    $(FCPPINC)$(top_builddir)/src/core \
     $(MPI_FCFLAGS)
 
 LDADD_COMMON = \
@@ -215,3 +213,10 @@ test_loncxlatc_x_SOURCES = test_loncxlatc.c test_cxc.c test_cxc.h
 test_loncxlonc_x_SOURCES = test_loncxlonc.c test_cxc.c test_cxc.h
 
 test_pxgc_x_SOURCES = test_pxgc.c test_cxc.c test_cxc.h
+
+# Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
+# and might not be compatible with the Fortran compiler:
+FCDEFS = $(FCPPDEF)HAVE_CONFIG_H
+DEFAULT_FCINCLUDES = $(FCPPINC).@yac_fcisrc@ $(FCPPINC)$(top_builddir)/src
+PPFCCOMPILE = $(FC) $(FCDEFS) $(DEFAULT_FCINCLUDES) $(FCINCLUDES) \
+	$(AM_FCFLAGS) $(FCFLAGS)

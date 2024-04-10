@@ -198,9 +198,7 @@ AM_FCFLAGS = \
     $(FCPPDEF)VERBOSE \
     $(FCPPINC)$(top_srcdir)/tests/common \
     $(FCMODINC)$(top_builddir)/tests/common \
-    $(FCPPINC)$(top_builddir)/tests/common \
     $(FCMODINC)$(top_builddir)/src/mci \
-    $(FCPPINC)$(top_builddir)/src/mci \
     $(MPI_FCFLAGS) \
     $(YAXT_FCFLAGS)
 
@@ -334,6 +332,6 @@ mostlyclean-local:
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
 # and might not be compatible with the Fortran compiler:
 FCDEFS = $(FCPPDEF)HAVE_CONFIG_H
-DEFAULT_FCINCLUDES = $(FCPPINC).@yac_fcisrc@
+DEFAULT_FCINCLUDES = $(FCPPINC).@yac_fcisrc@ $(FCPPINC)$(top_builddir)/src
 PPFCCOMPILE = $(FC) $(FCDEFS) $(DEFAULT_FCINCLUDES) $(FCINCLUDES) \
 	$(AM_FCFLAGS) $(FCFLAGS)
