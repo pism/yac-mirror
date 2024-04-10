@@ -98,7 +98,7 @@ struct yac_interp_stack_config * yac_interp_stack_config_copy(
   return interp_stack_copy;
 }
 
-static void inline check_interpolation_type(
+static inline void check_interpolation_type(
   enum yac_interpolation_list type, char const * routine) {
 
   YAC_ASSERT_F(
