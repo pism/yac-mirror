@@ -498,7 +498,7 @@ static inline int compare_yac_int(const void * a, const void * b) {
 }
 
 static void extract_interp_info(
-  struct yac_interp_grid * interp_grid, struct comm_stuff comm,
+  struct yac_interp_grid * interp_grid,
   struct interp_result * interp_results, size_t result_count,
   struct remote_points * interp_tgt_remote_points,
   size_t ** num_stencils_per_tgt_, size_t ** stencil_indices_,
@@ -562,9 +562,8 @@ static struct result_stencil * tgt_request_get_stencil(
 }
 
 static struct result_stencils * update_neigh_requests(
-  struct yac_interp_grid * interp_grid, struct comm_stuff comm,
-  struct tgt_request * neigh_requests, size_t * request_count_,
-  struct result_stencils * interp_stencils) {
+  struct comm_stuff comm, struct tgt_request * neigh_requests,
+  size_t * request_count_, struct result_stencils * interp_stencils) {
 
   size_t request_count = *request_count_;
   size_t match_count = 0;
@@ -1092,8 +1091,7 @@ static void do_search_creep_2(
     // inform origins of requests about matches
     struct result_stencils * neigh_matches =
       update_neigh_requests(
-        interp_grid, comm, neigh_requests, &request_count,
-        interp_stencils);
+        comm, neigh_requests, &request_count, interp_stencils);
 
     // match received neigh request answers with tgts
     result_count =
@@ -1122,7 +1120,7 @@ static void do_search_creep_2(
   int * stencil_ranks;
   double * w;
   extract_interp_info(
-    interp_grid, comm, interp_results + num_open_tgt, count - num_open_tgt,
+    interp_grid, interp_results + num_open_tgt, count - num_open_tgt,
     &interp_tgt_remote_points, &num_stencils_per_tgt, &stencil_indices,
     &stencil_ranks, &w);
   yac_interp_weights_wcopy_weights(
