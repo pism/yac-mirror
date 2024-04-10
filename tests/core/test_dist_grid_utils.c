@@ -417,13 +417,13 @@ static void check_basic_grid_data(
       PUT_ERR("wrong num_vertices_per_cell");
     if (grid_data.cell_to_vertex_offsets[i] != ref_grid_data.cell_to_vertex_offsets[i])
       PUT_ERR("wrong cell_to_vertex_offsets");
-    for (size_t j = 0; j < ref_grid_data.num_vertices_per_cell[i]; ++j)
+    for (int j = 0; j < ref_grid_data.num_vertices_per_cell[i]; ++j)
       if (grid_data.cell_to_vertex[grid_data.cell_to_vertex_offsets[i]+j] !=
           ref_grid_data.cell_to_vertex[ref_grid_data.cell_to_vertex_offsets[i]+j])
         PUT_ERR("wrong cell_to_vertex");
     if (grid_data.cell_to_edge_offsets[i] != ref_grid_data.cell_to_edge_offsets[i])
       PUT_ERR("wrong cell_to_edge_offsets");
-    for (size_t j = 0; j < ref_grid_data.num_vertices_per_cell[i]; ++j)
+    for (int j = 0; j < ref_grid_data.num_vertices_per_cell[i]; ++j)
       if (grid_data.cell_to_edge[grid_data.cell_to_edge_offsets[i]+j] !=
           ref_grid_data.cell_to_edge[ref_grid_data.cell_to_edge_offsets[i]+j])
         PUT_ERR("wrong cell_to_edge");
@@ -438,7 +438,7 @@ static void check_basic_grid_data(
       PUT_ERR("wrong num_cells_per_vertex");
     if (grid_data.vertex_to_cell_offsets[i] != ref_grid_data.vertex_to_cell_offsets[i])
       PUT_ERR("wrong vertex_to_cell_offsets");
-    for (size_t j = 0; j < ref_grid_data.num_cells_per_vertex[i]; ++j)
+    for (int j = 0; j < ref_grid_data.num_cells_per_vertex[i]; ++j)
       if (grid_data.vertex_to_cell[grid_data.vertex_to_cell_offsets[i]+j] !=
           ref_grid_data.vertex_to_cell[ref_grid_data.vertex_to_cell_offsets[i]+j])
         PUT_ERR("wrong vertex_to_cell");
