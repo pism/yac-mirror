@@ -7,6 +7,10 @@ SPDX-License-Identifier: BSD-3-Clause
 #ifndef YAC_CONFIG_H
 #define YAC_CONFIG_H
 
+#undef YAC_VERSION_MAJOR
+#undef YAC_VERSION_MINOR
+#undef YAC_VERSION_PATCH
+#undef YAC_VERSION_TWEAK
 #undef YAC_VERSION
 #undef YAC_NETCDF_ENABLED
 #undef YAC_OPENMP_ENABLED

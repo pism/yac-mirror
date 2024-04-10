@@ -30,6 +30,11 @@ AC_MSG_ERROR([could not postprocess $ac_file])])],
 dnl Prevent yac_config from overriding macros defined in config.h when both
 dnl headers are included:
 AC_DEFINE([YAC_CONFIG_H], [], [do not include yac_config.h])
+AC_DEFINE([YAC_VERSION_MAJOR], [m4_argn([1], yac_version)], [YAC major version])
+AC_DEFINE([YAC_VERSION_MINOR], [m4_argn([2], yac_version)], [YAC minor version])
+AC_DEFINE([YAC_VERSION_PATCH], [m4_argn([3], yac_version)], [YAC patch version])
+AC_DEFINE_UNQUOTED([YAC_VERSION_TWEAK],
+  ["m4_argn([4], yac_version)"], [YAC tweak version])
 AC_DEFINE_UNQUOTED([YAC_VERSION], ["$PACKAGE_VERSION"], [YAC version])
 
 dnl Enable silent rules by default with a workaround for the case when the
