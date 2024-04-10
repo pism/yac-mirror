@@ -863,7 +863,7 @@ static void yac_interp_stack_config_unpack_entry(
           buffer, buffer_size, position, &scale_type, 1, MPI_INT, comm),
         comm);
       entry->spmap.scale_type =
-        (enum yac_interp_spmap_weight_type)scale_type;
+        (enum yac_interp_spmap_scale_type)scale_type;
       yac_mpi_call(
         MPI_Unpack(
           buffer, buffer_size, position,
