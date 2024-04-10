@@ -994,7 +994,7 @@ int main(void) {
 
                 if (with_mask && !is_tgt) {
                   int * mask = xmalloc(grid_data.num_vertices * sizeof(*mask));
-                  for (int i = 0; i < grid_data.num_vertices; ++i)
+                  for (size_t i = 0; i < grid_data.num_vertices; ++i)
                     mask[i] =
                       src_cell_mask[src_reorder[order_x][order_y][i]];
                   yac_basic_grid_add_mask_nocpy(grids[0], YAC_LOC_CORNER, mask, NULL);
@@ -1242,7 +1242,7 @@ int main(void) {
 
       if (with_mask && !is_tgt) {
         int * mask = xmalloc(grid_data.num_vertices * sizeof(*mask));
-        for (int i = 0; i < grid_data.num_vertices; ++i)
+        for (size_t i = 0; i < grid_data.num_vertices; ++i)
           mask[i] = src_cell_mask[i];
         yac_basic_grid_add_mask_nocpy(grids[0], YAC_LOC_CORNER, mask, NULL);
       }
