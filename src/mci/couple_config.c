@@ -466,6 +466,8 @@ static void yac_couple_config_field_merge(
 static void yac_couple_config_field_couple_merge(
   void * a_, void * b_, MPI_Comm comm) {
 
+  UNUSED(comm);
+
   if (b_ == NULL) return;
 
   struct yac_couple_config_field_couple * a = a_;
@@ -1732,6 +1734,8 @@ static size_t yac_couple_config_get_field_couples_pack_size(
 static size_t yac_couple_config_get_couple_pack_size_basic(
   struct yac_couple_config_couple * couple, MPI_Comm comm) {
 
+  UNUSED(couple);
+
   int component_indices_pack_size;
   yac_mpi_call(
     MPI_Pack_size(2, MPI_INT, comm, &component_indices_pack_size), comm);
@@ -2112,7 +2116,7 @@ static void yac_couple_config_unpack_field(
   field->grid_idx = (size_t)grid_idx;
   field->frac_mask_fallback_value = frac_mask_fallback_value;
   field->collection_size =
-    (collection_size == INT_MAX)?SIZE_MAX:((int)collection_size);
+    (collection_size == INT_MAX)?SIZE_MAX:((size_t)collection_size);
   field->name = yac_couple_config_unpack_string(buffer,
     buffer_size, position, comm);
   field->timestep = yac_couple_config_unpack_string(buffer,

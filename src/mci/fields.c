@@ -286,7 +286,7 @@ int ** yac_get_coupling_field_put_mask(struct coupling_field * field) {
     mask = xmalloc(num_interp_fields * sizeof(*mask));
 
     // generate mask from core and field mask
-    for (int i = 0; i < num_interp_fields; ++i) {
+    for (size_t i = 0; i < num_interp_fields; ++i) {
       int const * core_mask =
         yac_basic_grid_get_core_mask(
           field->grid, field->interp_fields[i].location);
