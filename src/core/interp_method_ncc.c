@@ -262,6 +262,7 @@ static int compute_weights_avg_yes(
   double tgt_coords[3], size_t num_src,
   yac_const_coordinate_pointer src_coords, int * src_mask, double * weights) {
 
+  UNUSED(tgt_coords);
   UNUSED(src_coords);
 
   size_t num_unmasked_points = 0;
@@ -287,6 +288,7 @@ static int compute_weights_avg_no(
   double tgt_coords[3], size_t num_src,
   yac_const_coordinate_pointer src_coords, int * src_mask, double * weights) {
 
+  UNUSED(tgt_coords);
   UNUSED(src_coords);
 
   // if we have a source mask, check whether any points is masked
