@@ -154,7 +154,7 @@ void yac_interpolation_add_weight_sum_mvp_at_src(
       interp->collection_size, halo_redists, tgt_count, num_src_per_tgt,
       weights, src_field_idx, src_idx, num_src_fields, result_redist,
       interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE));
-};
+}
 
 void yac_interpolation_add_weight_sum_mvp_at_tgt(
   struct yac_interpolation * interp, Xt_redist * src_redists, size_t * tgt_pos,
@@ -211,7 +211,7 @@ void yac_interpolation_execute_frac(
     "interpolation was not built for dynamic fractional masking, "
     "use yac_interpolation_execute instead");
 
-  for (int i = 0; i < interp->interp_count; ++i)
+  for (size_t i = 0; i < interp->interp_count; ++i)
     interp->interps[i]->vtable->execute(
       interp->interps[i], src_fields, src_frac_masks, tgt_field,
       interp->frac_mask_fallback_value, interp->scale_factor,
@@ -255,7 +255,7 @@ void yac_interpolation_execute_put_frac(
 
   if (!interp->is_source) return;
 
-  for (int i = 0; i < interp->interp_count; ++i)
+  for (size_t i = 0; i < interp->interp_count; ++i)
     interp->interps[i]->vtable->execute_put(
       interp->interps[i], src_fields, src_frac_masks,
       interp->is_target, interp->frac_mask_fallback_value,
@@ -284,7 +284,7 @@ void yac_interpolation_execute_get(
 
   if (!interp->is_target) return;
 
-  for (int i = 0; i < interp->interp_count; ++i)
+  for (size_t i = 0; i < interp->interp_count; ++i)
     interp->interps[i]->vtable->execute_get(
       interp->interps[i], tgt_field, interp->frac_mask_fallback_value,
       interp->scale_factor, interp->scale_summand);
@@ -295,7 +295,7 @@ void yac_interpolation_execute_get_async(
 
   if (!interp->is_target) return;
 
-  for (int i = 0; i < interp->interp_count; ++i)
+  for (size_t i = 0; i < interp->interp_count; ++i)
     interp->interps[i]->vtable->execute_get_async(
       interp->interps[i], tgt_field, interp->frac_mask_fallback_value,
       interp->scale_factor, interp->scale_summand);
@@ -305,7 +305,7 @@ int yac_interpolation_execute_put_test(struct yac_interpolation * interp) {
 
   int test = 0;
 
-  for (int i = 0; (i < interp->interp_count) && !test; ++i)
+  for (size_t i = 0; (i < interp->interp_count) && !test; ++i)
     test |=
       interp->interps[i]->vtable->execute_put_test(
         interp->interps[i]);
@@ -317,7 +317,7 @@ int yac_interpolation_execute_get_test(struct yac_interpolation * interp) {
 
   int test = 0;
 
-  for (int i = 0; (i < interp->interp_count) && !test; ++i)
+  for (size_t i = 0; (i < interp->interp_count) && !test; ++i)
     test |=
       interp->interps[i]->vtable->execute_get_test(
         interp->interps[i]);
@@ -327,7 +327,7 @@ int yac_interpolation_execute_get_test(struct yac_interpolation * interp) {
 
 void yac_interpolation_execute_wait(struct yac_interpolation * interp) {
 
-  for (int i = 0; i < interp->interp_count; ++i)
+  for (size_t i = 0; i < interp->interp_count; ++i)
     interp->interps[i]->vtable->execute_wait(interp->interps[i]);
 }
 
@@ -347,7 +347,7 @@ void yac_interpolation_delete(struct yac_interpolation * interp) {
 
   if(--(interp->ref_count)) return;
 
-  for (int i = 0; i < interp->interp_count; ++i)
+  for (size_t i = 0; i < interp->interp_count; ++i)
     interp->interps[i]->vtable->delete(interp->interps[i]);
   free(interp->interps);
   free(interp);
