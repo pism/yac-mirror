@@ -190,7 +190,7 @@ static size_t check_tgt_result_points(
   size_t cell_edge_buffer_array_size = 0;
   size_t * edge_buffer = NULL;
   size_t edge_buffer_array_size = 0;
-  size_t max_num_vertice_per_tgt = 0;
+  int max_num_vertice_per_tgt = 0;
   const int * num_vertices_per_tgt =
     yac_interp_grid_get_basic_grid_data_tgt(interp_grid)->
       num_vertices_per_cell;
