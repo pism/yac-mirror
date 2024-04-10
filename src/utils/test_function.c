@@ -37,6 +37,8 @@ double yac_test_ana_fcossin(double lon, double lat) {
 }
 
 double yac_test_one(double lon, double lat) {
+  UNUSED(lon);
+  UNUSED(lat);
   return 1.0;
 }
 
