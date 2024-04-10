@@ -9,7 +9,7 @@
 #include "utils_common.h"
 
 struct temp_edge {
-  yac_int vertex[2];
+  size_t vertex[2];
   size_t cell_to_edge_idx;
 };
 
