@@ -20,8 +20,8 @@
 char const src_grid_name[] = "src_grid";
 char const tgt_grid_name[] = "tgt_grid";
 
-static void target_main(MPI_Comm global_comm, MPI_Comm target_comm);
-static void source_main(MPI_Comm global_comm, MPI_Comm source_comm);
+static void target_main(MPI_Comm target_comm);
+static void source_main(MPI_Comm source_comm);
 
 int main (void) {
 
@@ -46,8 +46,8 @@ int main (void) {
   MPI_Comm split_comm;
   MPI_Comm_split(MPI_COMM_WORLD, tgt_flag, 0, &split_comm);
 
-  if (tgt_flag) target_main(MPI_COMM_WORLD, split_comm);
-  else          source_main(MPI_COMM_WORLD, split_comm);
+  if (tgt_flag) target_main(split_comm);
+  else          source_main(split_comm);
 
   MPI_Comm_free(&split_comm);
   xt_finalize();
@@ -56,8 +56,7 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static void source_main(MPI_Comm global_comm,
-                        MPI_Comm source_comm) {
+static void source_main(MPI_Comm source_comm) {
 
   // 1 and 5 nearest neighbours per target point with fixed value fallback
 
@@ -229,8 +228,9 @@ static void source_main(MPI_Comm global_comm,
   yac_basic_grid_delete(grids[0]);
 }
 
-static void target_main(MPI_Comm global_comm,
-                        MPI_Comm target_comm) {
+static void target_main(MPI_Comm target_comm) {
+
+  UNUSED(target_comm);
 
   double coordinates_x[] = {-1.5,-0.5,0.5,1.5};
   double coordinates_y[] = {-1.5,-0.5,0.5,1.5};
