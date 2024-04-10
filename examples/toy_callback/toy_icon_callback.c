@@ -262,6 +262,8 @@ static void compute_weights_callback(
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data) {
 
+  (void)(tgt_coords);
+
   struct grid_info * info = (struct grid_info*)user_data;
 
   for (size_t i = 0; i < 2; ++i) {
@@ -283,7 +285,7 @@ static void compute_weights_callback(
   static int cell_result_points[1];
   static int vertex_result_points[4];
 
-  for (size_t i = 0; i < info->num_vertices_per_cell[src_cell_idx]; ++i)
+  for (int i = 0; i < info->num_vertices_per_cell[src_cell_idx]; ++i)
     vertex_result_points[i] =
       (int)(info->global_corner_id[
               info->cell_to_vertex[
