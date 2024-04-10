@@ -262,6 +262,8 @@ static void yac_interpolation_sum_mvp_at_src_execute_put(
   double *** src_fields, double *** src_frac_masks, int is_target,
   double frac_mask_fallback_value, double scale_factor, double scale_summand) {
 
+  UNUSED(is_target);
+
   struct yac_interpolation_sum_mvp_at_src * sum_mvp_at_src =
     (struct yac_interpolation_sum_mvp_at_src *)interp;
 
@@ -320,6 +322,10 @@ static void yac_interpolation_sum_mvp_at_src_execute_get(
   struct yac_interpolation_type * interp, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand) {
 
+  UNUSED(frac_mask_fallback_value);
+  UNUSED(scale_factor);
+  UNUSED(scale_summand);
+
   struct yac_interpolation_sum_mvp_at_src * sum_mvp_at_src =
     (struct yac_interpolation_sum_mvp_at_src*)interp;
 
@@ -331,6 +337,10 @@ static void yac_interpolation_sum_mvp_at_src_execute_get(
 static void yac_interpolation_sum_mvp_at_src_execute_get_async(
   struct yac_interpolation_type * interp, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand) {
+
+  UNUSED(frac_mask_fallback_value);
+  UNUSED(scale_factor);
+  UNUSED(scale_summand);
 
   struct yac_interpolation_sum_mvp_at_src * sum_mvp_at_src =
     (struct yac_interpolation_sum_mvp_at_src*)interp;
