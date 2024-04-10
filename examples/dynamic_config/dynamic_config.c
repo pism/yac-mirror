@@ -128,11 +128,11 @@ int main () {
   double * data = malloc(sizeof(double) * num_vert[0]*num_vert[1]);
   int info;
   if(global_rank == 0){
-    for(size_t i = 0; i < num_vert[0]*num_vert[1]; ++i)
+    for(int i = 0; i < num_vert[0]*num_vert[1]; ++i)
       data[i] = 42.+i;
     double ** data_ptr = &data;
     yac_cput(t_id, 1, &data_ptr, &info, &ierr);
-    for(size_t i = 0; i < num_vert[0]*num_vert[1]; ++i)
+    for(int i = 0; i < num_vert[0]*num_vert[1]; ++i)
       data[i] = -42.+i;
     yac_cput(t2_id, 1, &data_ptr, &info, &ierr);
   }else{
