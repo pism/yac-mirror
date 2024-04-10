@@ -52,6 +52,8 @@ static void compute_weights_avg(
   double tgt_coord[3], yac_coordinate_pointer src_coords, size_t const n,
   double * weights, double const dummy) {
 
+  UNUSED(tgt_coord);
+  UNUSED(src_coords);
   UNUSED(dummy);
 
   double weight = 1.0 / (double)n;
@@ -127,7 +129,7 @@ static void compute_weights_gauss(
   for (size_t i = 0; i < n; ++i) weights[i] /= weights_sum;
 }
 
-static void inverse(double * A, int n) {
+static void inverse(double * A, size_t n) {
 
 // LAPACKE_dsytrf_work and LAPACKE_dsytri might not be available (see yac_lapack_interface.h).
 #ifdef YAC_LAPACK_NO_DSYTR
@@ -215,7 +217,7 @@ static void compute_weights_rbf(
   //      y => coordinates of target point
   //      d(a, b) => great circle distance between point a and b
   //      rbf(a) => Radial basis function
-  for (int i = 0; i < n; ++i) {
+  for (size_t i = 0; i < n; ++i) {
     double d = get_vector_angle(tgt_coord, src_coords[i]);
     // gauß rbf kernel
     a[i] = exp(-1.0 * d * d * sq_scale_d);
