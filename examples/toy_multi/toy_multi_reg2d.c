@@ -74,8 +74,8 @@ int main (int argc, char *argv[]) {
   block_pos[1] = comp_rank/num_procs[0];
   block_size[0] = (num_cells_x + num_procs[0] - 1)/num_procs[0];
   block_size[1] = (num_cells_y + num_procs[1] - 1)/num_procs[1];
-  nbr_cells[0] = MIN(block_size[0], num_cells_x - block_size[0] * block_pos[0]);
-  nbr_cells[1] = MIN(block_size[1], num_cells_y - block_size[1] * block_pos[1]);
+  nbr_cells[0] = MIN(block_size[0], (int)num_cells_x - block_size[0] * block_pos[0]);
+  nbr_cells[1] = MIN(block_size[1], (int)num_cells_y - block_size[1] * block_pos[1]);
   cyclic[0] = num_procs[0] == 1;
   cyclic[1] = 0;
 
@@ -104,10 +104,10 @@ int main (int argc, char *argv[]) {
   double * x_corner_points;
   double * y_corner_points;
 
-  for (int i = 0; i < num_cells_x+3; ++i)
+  for (size_t i = 0; i < num_cells_x+3; ++i)
     global_x_vertices[i] =
       0.0 + (2.0 * M_PI / ((double)num_cells_x)) * (double)(i-1);
-  for (int i = 0; i < num_cells_y; ++i)
+  for (size_t i = 0; i < num_cells_y; ++i)
     global_y_vertices[i] =
       -M_PI_2 + (M_PI / ((double)num_cells_y)) * (double)i;
   global_y_vertices[num_cells_y] = M_PI_2;
@@ -144,10 +144,10 @@ int main (int argc, char *argv[]) {
   int * global_global_corner_id =
     malloc((num_cells_y + 1) * (num_cells_x + 3) * sizeof(*global_global_corner_id));
 
-  for (int j = 0, id = 0; j < num_cells_y; ++j)
-    for (int i = 1; i <= num_cells_x; ++i)
+  for (size_t j = 0, id = 0; j < num_cells_y; ++j)
+    for (size_t i = 1; i <= num_cells_x; ++i)
       global_global_cell_id[j * (num_cells_x + 2) + i] = id++;
-  for (int i = 0; i < num_cells_y; ++i) {
+  for (size_t i = 0; i < num_cells_y; ++i) {
     global_global_cell_id[i * (num_cells_x + 2) + 0] =
       global_global_cell_id[i * (num_cells_x + 2) + num_cells_x];
     global_global_cell_id[i * (num_cells_x + 2) + num_cells_x+1] =
@@ -156,17 +156,17 @@ int main (int argc, char *argv[]) {
 
   if (num_procs[0] == 1) {
 
-    for (int j = 0, id = 0; j < num_cells_y + 1; ++j)
-      for (int i = 1; i <= num_cells_x; ++i)
+    for (size_t j = 0, id = 0; j < num_cells_y + 1; ++j)
+      for (size_t i = 1; i <= num_cells_x; ++i)
         global_global_corner_id[j * (num_cells_x + 3) + i] = id++;
 
   } else {
 
-    for (int j = 0, id = 0; j < num_cells_y + 1; ++j)
-      for (int i = 0; i < num_cells_x; ++i)
+    for (size_t j = 0, id = 0; j < num_cells_y + 1; ++j)
+      for (size_t i = 0; i < num_cells_x; ++i)
         global_global_corner_id[j * (num_cells_x + 3) + (i + 1)] = id++;
 
-    for (int i = 0; i < num_cells_y + 1; ++i) {
+    for (size_t i = 0; i < num_cells_y + 1; ++i) {
 
       global_global_corner_id[i * (num_cells_x + 3) + 0] =
         global_global_corner_id[i * (num_cells_x + 3) + num_cells_x];
@@ -280,7 +280,7 @@ int main (int argc, char *argv[]) {
       } else {
 
         cell_corners[i*4+0] = y_index * nbr_cells[0] + x_index;
-        if (x_index + 1 != nbr_cells[0]) {
+        if (x_index + 1 != (unsigned)(nbr_cells[0])) {
           cell_corners[i*4+1] =  y_index      * nbr_cells[0] + x_index + 1;
           cell_corners[i*4+2] = (y_index + 1) * nbr_cells[0] + x_index + 1;
         } else {
