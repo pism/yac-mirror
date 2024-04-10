@@ -19,7 +19,7 @@
 
 enum yac_interp_weights_reorder_type reorder_types[] =
   {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
-size_t num_reorder_types = sizeof(reorder_types) / sizeof(reorder_types[0]);
+enum {NUM_REORDER_TYPES = sizeof(reorder_types) / sizeof(reorder_types[0])};
 
 static void compute_field_data_XYZ(
   double (*vertices)[3], size_t num_vertices, double * f_v);
@@ -126,8 +126,8 @@ int main(void) {
     //---------------
 
     enum {NUM_SRC_DECOMP = 2};
-    size_t num_points[NUM_SRC_DECOMP][num_reorder_types];
-    double * tgt_fields[NUM_SRC_DECOMP][num_reorder_types];
+    size_t num_points[NUM_SRC_DECOMP][NUM_REORDER_TYPES];
+    double * tgt_fields[NUM_SRC_DECOMP][NUM_REORDER_TYPES];
     int is_tgt = split_comm_size == 1;
     for (int case_idx = 0; case_idx < NUM_SRC_DECOMP; ++case_idx) {
 
@@ -184,7 +184,7 @@ int main(void) {
       struct yac_interp_weights * weights =
         yac_interp_method_do_search(method_stack, interp_grid);
 
-      for (size_t i = 0; i < num_reorder_types; ++i) {
+      for (size_t i = 0; i < NUM_REORDER_TYPES; ++i) {
 
         struct yac_interpolation * interpolation =
           yac_interp_weights_get_interpolation(
@@ -236,7 +236,7 @@ int main(void) {
 
     if (is_tgt) {
       for (int case_idx = 0; case_idx < NUM_SRC_DECOMP; ++case_idx) {
-        for (int reorder_type = 0; reorder_type < num_reorder_types;
+        for (int reorder_type = 0; reorder_type < NUM_REORDER_TYPES;
             ++reorder_type) {
 
           if (num_points[0][0] != num_points[case_idx][reorder_type])
@@ -248,7 +248,7 @@ int main(void) {
         }
       }
       for (int case_idx = 0; case_idx < NUM_SRC_DECOMP; ++case_idx)
-        for (int reorder_type = 0; reorder_type < num_reorder_types;
+        for (int reorder_type = 0; reorder_type < NUM_REORDER_TYPES;
             ++reorder_type) free(tgt_fields[case_idx][reorder_type]);
     }
   }
@@ -354,7 +354,7 @@ int main(void) {
     struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
-    for (size_t i = 0; i < num_reorder_types; ++i) {
+    for (size_t i = 0; i < NUM_REORDER_TYPES; ++i) {
 
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
@@ -527,7 +527,7 @@ int main(void) {
     struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
-    for (size_t i = 0; i < num_reorder_types; ++i) {
+    for (size_t i = 0; i < NUM_REORDER_TYPES; ++i) {
 
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
@@ -701,7 +701,7 @@ int main(void) {
     struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
-    for (size_t i = 0; i < num_reorder_types; ++i) {
+    for (size_t i = 0; i < NUM_REORDER_TYPES; ++i) {
 
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
