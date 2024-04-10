@@ -2,8 +2,6 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-//#define VERBOSE
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -37,9 +35,7 @@ int main (void) {
   yac_init_grid_cell(overlap_cell);
   yac_init_grid_cell(overlap_cell+1);
 
-#ifdef VERBOSE
   printf ("\n 1.) Simple test case with two quadrangle\n\n");
-#endif
   /* 1.) Simple test case with two quadrangle
 
          source cell test data
@@ -95,9 +91,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 2.a) Simple test case with one quadrangle and one triangle \n\n");
-#endif
   /* 2.a) Simple test case with one quadrangle and one triangle
 
          source cell test data
@@ -149,9 +143,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 2.b) Simple test case with one quadrangle and one triangle \n\n");
-#endif
   /* 2.b) Simple test case with one quadrangle and one triangle
 
          source cell test data
@@ -209,9 +201,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 2.c) Simple test case with one quadrangle and one triangle \n\n");
-#endif
   /* 2.c) Simple test case with one quadrangle and one triangle
 
          source cell test data
@@ -269,9 +259,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 3.) Two source cells overlapping one target cell\n\n");
-#endif
 
   /* 3.) Two source cells overlapping one target cell
 
@@ -358,9 +346,7 @@ int main (void) {
     yac_free_grid_cell(&ref_cells[1]);
   }
 
-#ifdef VERBOSE
   printf ("\n 4.a.1) Simple cases: identity \n\n");
-#endif
 
   /* 4.a.1) Simple cases: identity
 
@@ -439,9 +425,7 @@ int main (void) {
     yac_free_grid_cell(&ref_cells[1]);
   }
 
-#ifdef VERBOSE
   printf ("\n 4.a.2) Simple cases: identity \n\n");
-#endif
 
   /* 4.a.2) Simple cases: identity
 
@@ -490,9 +474,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 4.b) Simple cases: inside cell\n\n");
-#endif
 
   /* 4.b) Simple cases: source inside target cell
 
@@ -541,9 +523,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 4.c) Simple cases: target inside source cell\n\n");
-#endif
 
   /* 4.c) Simple cases: target inside source cell
 
@@ -592,9 +572,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 4.d) Simple cases: degenerated cell \n\n");
-#endif
 
   /* 4.d) Simple cases: degenerated cell
 
@@ -641,9 +619,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 5.) Special case from ICON_toy \n\n");
-#endif
   /* 5.) source cell test data
 
      +------+
@@ -709,9 +685,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 6.) Special case from ICON_toy \n\n");
-#endif
   /* 6.) source cell test data
 
      +------+  0.5
@@ -777,9 +751,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 7.) Special case in which no corner on any square is within the other \n\n");
-#endif
   /* 7.) source cell test data
 
      +------+  0.5
@@ -839,9 +811,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 8.1) Test non intersecting cells \n\n");
-#endif
   /* 8.) source cell test data
 
      +------+ 1
@@ -876,9 +846,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 8.2) Test non intersecting cells \n\n");
-#endif
   /* 8.) source cell test data
 
      +------+ 1
@@ -913,9 +881,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 9.) triangle-square intersection \n\n");
-#endif
   /* 9.) source cell test data
 
     -1.5     1.5
@@ -974,9 +940,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 10.1) touching edges of two triangles \n\n");
-#endif
   /* 10.1) source cell test data
 
        /\     1
@@ -1011,9 +975,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 10.2) touching edges \n\n");
-#endif
 
   {
     test_clipping(
@@ -1030,9 +992,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 11.1) test from test_interpolation_method_conserv.x \n\n");
-#endif
   /* 11.) source cell test data
 
      +------+  0
@@ -1068,9 +1028,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 11.2) test from test_interpolation_method_conserv.x \n\n");
-#endif
   /* 11.) source cell test data
 
     -1      0
@@ -1106,9 +1064,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
     printf ("\n 12.1) some mean tests \n\n");
-#endif
     /* cell a
 
        +------+  60
@@ -1160,9 +1116,7 @@ int main (void) {
       2);
   }
 
-#ifdef VERBOSE
   printf ("\n 12.2) some mean tests \n\n");
-#endif
   /* cell a
 
      +------+  60
@@ -1214,9 +1168,7 @@ int main (void) {
       2);
   }
 
-#ifdef VERBOSE
   printf ("\n 12.3) some mean tests \n\n");
-#endif
   /* cell a
 
      +------+  60
@@ -1278,9 +1230,7 @@ int main (void) {
       2);
   }
 
-#ifdef VERBOSE
   printf ("\n 12.4) some mean tests \n\n");
-#endif
   /* cell a
 
      +------+  60
@@ -1338,9 +1288,7 @@ int main (void) {
       2);
   }
 
-#ifdef VERBOSE
   printf ("\n 12.5) some mean tests \n\n");
-#endif
   /* cell a
 
      +------+  60
@@ -1398,9 +1346,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 12.6) some mean tests \n\n");
-#endif
     /* cell a
 
        +------+  60
@@ -1453,9 +1399,7 @@ int main (void) {
       2);
   }
 
-#ifdef VERBOSE
   printf ("\n 12.7) some mean tests \n\n");
-#endif
     /* cell a
 
        +------+  60
@@ -1520,9 +1464,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
     printf ("\n 12.8) some mean tests \n\n");
-#endif
     /* cell a
 
        +------+  60
@@ -1565,9 +1507,7 @@ int main (void) {
       2);
   }
 
-#ifdef VERBOSE
     printf ("\n 12.9) some mean tests \n\n");
-#endif
     /* cell a
 
        +------+  60
@@ -1606,9 +1546,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
     printf ("\n 12.10) some mean tests \n\n");
-#endif
     /* cell a
 
        +------+  60
@@ -1647,9 +1585,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
     printf ("\n 12.11) some mean tests \n\n");
-#endif
     /* cell a
 
        +------+  60
@@ -1692,9 +1628,7 @@ int main (void) {
       2);
   }
 
-#ifdef VERBOSE
     printf ("\n 12.12) some mean tests \n\n");
-#endif
     /* cell a
 
        +------+ -40
@@ -1731,9 +1665,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
     printf ("\n 12.13) some mean tests \n\n");
-#endif
     /* cell a
 
        +------+  60
@@ -1782,9 +1714,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
     printf ("\n 12.14) some mean tests \n\n");
-#endif
     /* cell a
 
        +------+  60
@@ -1838,9 +1768,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 12.15) some mean tests \n\n");
-#endif
   /* cell a
 
      +------+  60
@@ -1905,9 +1833,7 @@ int main (void) {
       2);
   }
 
-#ifdef VERBOSE
   printf ("\n 12.16) some mean tests \n\n");
-#endif
   /* cell a
 
      +------+  60
@@ -1957,9 +1883,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 12.17) some mean tests \n\n");
-#endif
   /* cell a
 
      +------+  20
@@ -2012,9 +1936,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
     printf ("\n 12.18) some mean tests \n\n");
-#endif
     /* cell a
 
        +------+  60
@@ -2062,9 +1984,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
     printf ("\n 12.20) some mean tests \n\n");
-#endif
     /* cell a
 
        +------+  60
@@ -2104,9 +2024,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 12.21) some mean tests \n\n");
-#endif
   /* cell a
 
      +------+  60
@@ -2162,9 +2080,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
     printf ("\n 12.22) some mean tests \n\n");
-#endif
     /* cell a
 
        +------+  60
@@ -2220,9 +2136,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
     printf ("\n 12.23) some mean tests \n\n");
-#endif
     /* cell a
 
        +------+  60
@@ -2309,9 +2223,7 @@ int main (void) {
       3);
   }
 
-#ifdef VERBOSE
     printf ("\n 12.24) some mean tests \n\n");
-#endif
     /* cell a
 
        +------+  60
@@ -2395,9 +2307,7 @@ int main (void) {
       3);
   }
 
-#ifdef VERBOSE
   printf ("\n 12.25) some mean tests \n\n");
-#endif
   /* cell a
 
      +------+  60
@@ -2460,9 +2370,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 12.26) some mean tests \n\n");
-#endif
   /* cell a (circle around a pole)
 
          .--.
@@ -2506,9 +2414,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 12.27) some mean tests \n\n");
-#endif
   /* cell a (circle around a pole)
 
        .-""-.
@@ -2553,9 +2459,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 12.28) some mean tests \n\n");
-#endif
   /* cell a (circle around a pole)
 
        .-""-.
@@ -2596,9 +2500,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 12.29) some mean tests \n\n");
-#endif
   /* cell a (circle around a pole; made of lat circle edges)
 
        .-""-.
@@ -2645,9 +2547,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 12.30) some mean tests \n\n");
-#endif
   /* cell a (circle around a pole; made of lat circle edges)
 
        .-""-.
@@ -2726,9 +2626,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 13.) example taken from bug report by Uwe \n\n");
-#endif
 
   /* 13.) source cell test data
 
@@ -2765,9 +2663,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 14.1) example taken from icon toy \n\n");
-#endif
 
   /* 14.1) source cell test data
 
@@ -2804,9 +2700,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 14.2) example taken from icon toy \n\n");
-#endif
 
   {
     double intersection[3], intersection_lon, intersection_lat;
@@ -2835,9 +2729,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 14.3) example taken from icon toy \n\n");
-#endif
 
   {
 
@@ -2909,9 +2801,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 14.4) example provided by Uwe \n\n");
-#endif
 
   {
 
@@ -2953,9 +2843,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 14.5) example taken from icon toy \n\n");
-#endif
 
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
@@ -3026,10 +2914,8 @@ int main (void) {
       2);
   }
 
-#ifdef VERBOSE
   printf ("\n 14.6) example in which all coordinates are 0 (occurred in a test"
           " of Uwe due to erroneous input data) \n\n");
-#endif
 
   {
     test_clipping(
@@ -3047,9 +2933,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 14.7) example example take from ICON_toy \n\n");
-#endif
   {
     test_clipping(
       // input cells
@@ -3078,9 +2962,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 14.8) example take from ICON_toy \n\n");
-#endif
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
@@ -3147,9 +3029,7 @@ int main (void) {
       2);
   }
 
-#ifdef VERBOSE
   printf ("\n 14.9) example example take from ICON_toy \n\n");
-#endif
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
@@ -3208,9 +3088,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 14.10) example example take from ICON_toy \n\n");
-#endif
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
@@ -3274,9 +3152,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 14.11) example example take from ICON_toy \n\n");
-#endif
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
@@ -3341,9 +3217,7 @@ int main (void) {
       2);
   }
 
-#ifdef VERBOSE
   printf ("\n 14.12) example example take from ICON_toy \n\n");
-#endif
   {
 
     test_clipping(
@@ -3372,9 +3246,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 14.13) example example take from ICON_toy \n\n");
-#endif
   {
 
     test_clipping(
@@ -3403,9 +3275,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 14.14) example example take from ICON_toy \n\n");
-#endif
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
@@ -3478,9 +3348,7 @@ int main (void) {
       2);
   }
 
-#ifdef VERBOSE
   printf ("\n 14.15) example example take from ICON_toy \n\n");
-#endif
   {
     test_clipping(
 
@@ -3520,9 +3388,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 15) example provided by Uwe \n\n");
-#endif
   {
 
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
@@ -3593,9 +3459,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 16.1) example provided by Rene \n\n");
-#endif
   {
 
     test_clipping(
@@ -3628,9 +3492,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 16.2) example provided by Rene \n\n");
-#endif
   {
     double intersection[3], intersection_lon, intersection_lat;
 
@@ -3679,9 +3541,7 @@ int main (void) {
       2);
   }
 
-#ifdef VERBOSE
   printf ("\n 16.3) example provided by Rene \n\n");
-#endif
   {
 
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
@@ -3743,9 +3603,7 @@ int main (void) {
       2);
   }
 
-#ifdef VERBOSE
   printf ("\n 17.1) handling of 'triangle' in which all corners on on a gc \n\n");
-#endif
   {
     test_clipping(
 
@@ -3764,9 +3622,7 @@ int main (void) {
       2);
   }
 
-#ifdef VERBOSE
   printf ("\n 17.1) handling of 'triangle' in which all corners on on a gc \n\n");
-#endif
   {
     test_clipping(
 
@@ -3785,9 +3641,7 @@ int main (void) {
       2);
   }
 
-#ifdef VERBOSE
   printf ("\n 17.2)\n\n");
-#endif
   {
 
     test_clipping(
@@ -3819,9 +3673,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 17.3)\n\n");
-#endif
   {
 
     double intersection[3], intersection_lon, intersection_lat;
@@ -3877,9 +3729,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 18.1) lon-lat cell that touches the pole \n\n");
-#endif
   /* cell a (circle around a pole; made of lat circle edges)
 
        .-""-.
@@ -3919,9 +3769,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 19.1) two square that partially share two edges \n\n");
-#endif
   /* 11.) source cell test data
 
     -1      1
@@ -3957,9 +3805,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 20.1) two polygons with two edges touch in a single point\n\n");
-#endif
   /* 11.) source cell test data
 
     -10     10
@@ -4004,9 +3850,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 20.2) two polygons with two edges touch in a single point\n\n");
-#endif
   /* 11.) source cell test data
 
     -15     15
@@ -4055,9 +3899,7 @@ int main (void) {
       2);
   }
 
-#ifdef VERBOSE
   printf ("\n 21.1) one cell is empty\n\n");
-#endif
   /* 11.) source cell test data
 
      +------+
@@ -4082,9 +3924,7 @@ int main (void) {
       1);
   }
 
-#ifdef VERBOSE
   printf ("\n 22.1) star-shaped cell\n\n");
-#endif
   /* source cell test data
 
 

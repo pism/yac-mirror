@@ -180,7 +180,6 @@ endif
 endif
 
 AM_CPPFLAGS = \
-    -DVERBOSE \
     -I$(top_srcdir)/src/mci \
     -I$(top_srcdir)/src/core \
     -I$(top_srcdir)/src/utils \
@@ -195,7 +194,6 @@ AM_CFLAGS = \
     $(MTIME_CFLAGS)
 
 AM_FCFLAGS = \
-    $(FCPPDEF)VERBOSE \
     $(FCPPINC)$(top_srcdir)/tests/common \
     $(FCMODINC)$(top_builddir)/tests/common \
     $(FCMODINC)$(top_builddir)/src/mci \

@@ -24,9 +24,7 @@ program test_def_comps
   comp_names(2) = 'ICON-atmosphere'
   call yac_fdef_comps ( comp_names, 2, comp_ids )
 
-#ifdef VERBOSE
   print *, ' def_comps returned comp_ids ', comp_ids
-#endif
 
   result = ALL( comp_ids(:) /= -99 )
 

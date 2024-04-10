@@ -167,11 +167,7 @@ void check_basic_grid_data(
   struct yac_basic_grid_data grid_a, struct yac_basic_grid_data grid_b,
   char const * grid_name) {
 
-#ifdef VERBOSE
   printf("testing grid: %s\n", grid_name);
-#else
-  UNUSED(grid_name);
-#endif
 
   if ((grid_a.num_cells != grid_b.num_cells) ||
       (grid_a.num_total_cells != grid_b.num_total_cells))

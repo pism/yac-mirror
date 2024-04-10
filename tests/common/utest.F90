@@ -20,51 +20,27 @@ contains
       character(len=*), intent(in) :: name
       utest_errorcount = 0
       utest_testcount = 0
-#ifdef VERBOSE
-      if (.true.) then
-#else
-      if (.false.) then
-#endif
-         print *, "testing ", name, ":"
-      endif
+      print *, "testing ", name, ":"
    end subroutine start_test
 
    subroutine stop_test ()
-#ifdef VERBOSE
-      if (.true.) then
-#else
-      if (.false.) then
-#endif
-         if (utest_errorcount == 0) then
-            print *, "all",utest_testcount, "test(s) succeeded"
-         else
-            write(0,*) utest_errorcount, " out of ", &
-                       utest_testcount, " test(s) failed"
-         endif
+      if (utest_errorcount == 0) then
+         print *, "all",utest_testcount, "test(s) succeeded"
+      else
+         write(0,*) utest_errorcount, " out of ", &
+                    utest_testcount, " test(s) failed"
       endif
    end subroutine stop_test
 
    subroutine start_timer (name)
       character(len=*), intent(in) :: name
       call cpu_time(start)
-#ifdef VERBOSE
-      if (.true.) then
-#else
-      if (.false.) then
-#endif
-         print *, "start timing ", name
-      endif
+      print *, "start timing ", name
    end subroutine start_timer
 
    subroutine stop_timer ()
       call cpu_time(end)
-#ifdef VERBOSE
-      if (.true.) then
-#else
-      if (.false.) then
-#endif
-         print '(" elapsed time:",f6.3," seconds.")',end-start
-      endif
+      print '(" elapsed time:",f6.3," seconds.")',end-start
    end subroutine stop_timer
 
    subroutine test_v_r(arg, file, line)
@@ -75,23 +51,11 @@ contains
 
       utest_testcount = utest_testcount + 1
       if (arg) then
-#ifdef VERBOSE
-         if (.true.) then
-#else
-         if (.false.) then
-#endif
-            print *, "- test", utest_testcount, "succeeded"
-         endif
+         print *, "- test", utest_testcount, "succeeded"
          return
       else
          utest_errorcount = utest_errorcount + 1
-#ifdef VERBOSE
-         if (.true.) then
-#else
-         if (.false.) then
-#endif
-            write(0,*) "- test", utest_testcount, "failed (",file," :", line, ")"
-         endif
+         write(0,*) "- test", utest_testcount, "failed (",file," :", line, ")"
       endif
 
    end subroutine test_v_r
@@ -104,23 +68,11 @@ contains
 
       utest_testcount = utest_testcount + 1
       if (arg) then
-#ifdef VERBOSE
-         if (.true.) then
-#else
-         if (.false.) then
-#endif
-            print *, "- test", utest_testcount, "succeeded"
-         endif
+         print *, "- test", utest_testcount, "succeeded"
          return
       else
          utest_errorcount = utest_errorcount + 1
-#ifdef VERBOSE
-         if (.true.) then
-#else
-         if (.false.) then
-#endif
-            write(0,*) "- test", utest_testcount, "failed (",file," :", line, ")"
-         endif
+         write(0,*) "- test", utest_testcount, "failed (",file," :", line, ")"
       endif
 
    end subroutine test_r

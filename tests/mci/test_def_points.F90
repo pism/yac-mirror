@@ -44,9 +44,7 @@ program test_def_points
   ! set up dummy component
   call yac_fdef_comp ( "ICON-ocean", comp_id )
 
-#ifdef VERBOSE
   print *, ' def_comp returned comp_id ', comp_id
-#endif
   call test ( comp_id /= -99 )
 
   ! uniform unstructured grid
@@ -88,9 +86,7 @@ program test_def_points
                        cell_to_vertex,        &
                        grid_id )
 
-#ifdef VERBOSE
   print *, ' def_grid returned grid_id ', grid_id
-#endif
   call test ( grid_id /= -99 )
 
   call start_test("def_points")
@@ -111,9 +107,7 @@ program test_def_points
                          y_points,     &
                          point_id )
 
-#ifdef VERBOSE
   print *, ' def_points returned point_id ', point_id
-#endif
   call test ( point_id /= -99 )
 
   call test ( 2 == yac_fget_points_size( point_id ))

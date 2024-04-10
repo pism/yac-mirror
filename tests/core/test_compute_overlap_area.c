@@ -27,8 +27,6 @@ static void check_overlap_polygons(
   struct yac_grid_cell * Polygons, double ref_area,
   double const * ref_barycenter);
 
-//#define VERBOSE
-
 int main (void) {
 
   {

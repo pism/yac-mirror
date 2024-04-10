@@ -2,8 +2,6 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-//#define VERBOSE
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>

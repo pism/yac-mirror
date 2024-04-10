@@ -13,8 +13,6 @@
 
 #define YAC_EARTH_RADIUS (6371.2290)
 
-//#define VERBOSE
-
 static int compare_area(double a, double b);
 static void test_area(struct yac_grid_cell cell, double ref_area,
                       double (*area_func)(struct yac_grid_cell));
@@ -29,9 +27,7 @@ int main (void) {
 
   double area;
 
-#ifdef VERBOSE
   puts ("----- calculating area -----\n");
-#endif
 
   {
     /* set the test data over the Equator
@@ -53,14 +49,10 @@ int main (void) {
                         (double[4]){0.0, 0.5, 0.0, -0.5}, gc_edges, 4);
 
     area = yac_pole_area ( Quad );
-#ifdef VERBOSE
     printf ( "pole     area of quad   over Equator    is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     area = yac_huiliers_area ( Quad );
-#ifdef VERBOSE
     printf ( "huiliers area of quad   over Equator    is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
     yac_free_grid_cell(&Quad);
   }
 
@@ -72,19 +64,13 @@ int main (void) {
                         (double[3]){0.0, 0.5, 0.0}, gc_edges, 3);
 
     area = yac_triangle_area ( Tri );
-#ifdef VERBOSE
     printf ( "ICON     area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     area = yac_pole_area ( Tri );
-#ifdef VERBOSE
     printf ( "pole     area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     area = yac_huiliers_area ( Tri );
-#ifdef VERBOSE
     printf ( "huiliers area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
     yac_free_grid_cell(&Tri);
   }
 
@@ -108,14 +94,10 @@ int main (void) {
                         (double[4]){-0.5, -0.5, 0.5, 0.5}, gc_edges, 4);
 
     area = yac_pole_area ( Quad );
-#ifdef VERBOSE
     printf ( "pole     area of quad   over Equator    is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     area = yac_huiliers_area ( Quad );
-#ifdef VERBOSE
     printf ( "huiliers area of quad   over Equator    is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     double ref_area = yac_pole_area(Quad);
 
@@ -133,19 +115,13 @@ int main (void) {
                         (double[3]){-0.5, -0.5, 0.5}, gc_edges, 3);
 
     area = yac_triangle_area ( Tri );
-#ifdef VERBOSE
     printf ( "ICON     area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     area = yac_pole_area ( Tri );
-#ifdef VERBOSE
     printf ( "pole     area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     area = yac_huiliers_area ( Tri );
-#ifdef VERBOSE
     printf ( "huiliers area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     yac_free_grid_cell(&Tri);
   }
@@ -157,19 +133,13 @@ int main (void) {
                         (double[3]){-60.0, -60.0, -90.0}, gc_edges, 3);
 
     area = yac_triangle_area ( Tri );
-#ifdef VERBOSE
     printf ( "ICON     area of triangle over South Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     area = yac_pole_area ( Tri );
-#ifdef VERBOSE
     printf ( "pole     area of triangle over South Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     area = yac_huiliers_area ( Tri );
-#ifdef VERBOSE
     printf ( "huiliers area of triangle over South Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     yac_free_grid_cell(&Tri);
   }
@@ -194,14 +164,10 @@ int main (void) {
                         (double[4]){89.5, 89.5, 89.5, 89.5}, gc_edges, 4);
 
     area = yac_pole_area ( Quad );
-#ifdef VERBOSE
     printf ( "pole   area of quad     over North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     area = yac_huiliers_area ( Quad );
-#ifdef VERBOSE
     printf ( "huiliers area of quad   over North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     yac_free_grid_cell(&Quad);
   }
@@ -212,14 +178,10 @@ int main (void) {
                         (double[4]){60.0, 60.0, 90.0, 90.0}, gc_edges, 4);
 
     area = yac_pole_area ( Quad );
-#ifdef VERBOSE
     printf ( "pole     area of quad   near North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     area = yac_huiliers_area ( Quad );
-#ifdef VERBOSE
     printf ( "huiliers area of quad   near North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     yac_free_grid_cell(&Quad);
   }
@@ -229,19 +191,13 @@ int main (void) {
       generate_cell_deg((double[4]){-180.0, -150.0, -150.0, -180.0},
                         (double[4]){-90.0, -90.0, -60.0, -60.0}, gc_edges, 4);
 
-#ifdef VERBOSE
     printf ( "ICON     area of quad   near South Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     area = yac_pole_area ( Quad );
-#ifdef VERBOSE
     printf ( "pole     area of quad   near South Pole is %f sqr Km \n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     area = yac_huiliers_area ( Quad );
-#ifdef VERBOSE
     printf ( "huiliers area of quad   near South Pole is %f sqr Km \n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     yac_free_grid_cell(&Quad);
   }
@@ -252,14 +208,10 @@ int main (void) {
                         (double[5]){60.0, 60.0, 90.0, 90.0, 90.0}, gc_edges, 5);
 
     area = yac_pole_area ( Quin );
-#ifdef VERBOSE
     printf ( "pole     area of quin   near North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     area = yac_huiliers_area ( Quin );
-#ifdef VERBOSE
     printf ( "huiliers area of quin   near North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     yac_free_grid_cell(&Quin);
   }
@@ -272,19 +224,13 @@ int main (void) {
                         (double[3]){-0.5, -0.5, -0.5}, gc_edges, 3);
 
     area = yac_triangle_area ( Tri );
-#ifdef VERBOSE
     printf ( "ICON     area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     area = yac_pole_area ( Tri );
-#ifdef VERBOSE
     printf ( "pole     area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     area = yac_huiliers_area ( Tri );
-#ifdef VERBOSE
     printf ( "huiliers area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     if ((area < 0.0) || (area > 1e-9))
       PUT_ERR("ERROR in yac_huiliers_area for zero size triangle");
@@ -329,10 +275,8 @@ int main (void) {
       if (compare_area(base_area, partial_area))
         PUT_ERR("yac_huiliers_area computed wrong area\n");
 
-#ifdef VERBOSE
       printf ("accuracy check for (base_area - partial_area) %8.1e sqr km for dx %.1e\n",
               base_area - partial_area, dx[i]);
-#endif
     }
   }
 
@@ -348,18 +292,14 @@ int main (void) {
     if (area < 0)
        PUT_ERR("pole_area computed wrong area\n");
 
-#ifdef VERBOSE
     printf ("pole   accuracy check of very small area %.2e sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     area = yac_huiliers_area(Tri);
 
     if (area < 0)
        PUT_ERR("huiliers_area computed wrong area\n");
 
-#ifdef VERBOSE
     printf ("huiliers accuracy check of very small area %.2e sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
-#endif
 
     yac_free_grid_cell(&Tri);
   }
@@ -367,11 +307,9 @@ int main (void) {
   {
     double edge_length_deg = 1.0e-8; // ~1.11 mm
 
-#ifdef VERBOSE
      printf ("\n accuracy check for a unit square\n");
      printf (" edge length [m] |        plain       |       simple       |        pole        |      huiliers\n");
      printf (" ----------------+--------------------+--------------------+--------------------+--------------------\n");
-#endif
      for ( unsigned i = 1; i < 11; ++i ) {
 
         double edge_length_m =
@@ -387,9 +325,7 @@ int main (void) {
         double s_area = yac_pole_area(Quad)          * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS * 1.0e6;
         double h_area = yac_huiliers_area(Quad)      * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS * 1.0e6;
 
-#ifndef VERBOSE
         if (0)
-#endif
           printf (" %.8e m|%.8e sqr m|%.8e sqr m|%.8e sqr m|%.8e sqr m\n",
                   edge_length_m, p_area, t_area, s_area, h_area);
 

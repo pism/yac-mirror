@@ -7,11 +7,7 @@
 
 extern unsigned err_count__;
 
-#ifdef VERBOSE
 #define PUT_ERR(string) err_count__++, fputs((string "\n"), stderr);
-#else
-#define PUT_ERR(string) err_count__++;
-#endif
 
 #define INC_ERR (err_count__++)
 

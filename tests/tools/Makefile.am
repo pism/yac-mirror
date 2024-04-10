@@ -47,7 +47,6 @@ if !ENABLE_CONCURRENT_MPI_TESTS
 endif
 
 AM_CPPFLAGS = \
-    -DVERBOSE \
     -I$(top_builddir)/src/core \
     -I$(top_srcdir)/tests/common
 

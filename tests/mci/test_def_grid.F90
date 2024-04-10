@@ -43,9 +43,7 @@ program test_def_grid
   comp_id = -99
   call yac_fdef_comp ( 'ICON-ocean', comp_id )
 
-#ifdef VERBOSE
   print *, ' def_comp returned comp_id ', comp_id
-#endif
   call test ( comp_id /= -99 )
 
   ! uniform unstructured grid
@@ -87,9 +85,7 @@ program test_def_grid
                        cell_to_vertex,        &
                        grid_id )
 
-#ifdef VERBOSE
   print *, ' def_grid returned grid_id ', grid_id
-#endif
   call test ( grid_id /= -99 )
 
   call test ( 2 == yac_fget_grid_size(yac_location_cell, grid_id) )
@@ -136,9 +132,7 @@ program test_def_grid
                        grid_id,               &
                        .true. )
 
-#ifdef VERBOSE
   print *, ' def_grid returned grid_id ', grid_id
-#endif
   call test ( grid_id /= -99 )
 
   ! non-uniform unstructured grid
@@ -180,9 +174,7 @@ program test_def_grid
                        cell_to_vertex_nu,        &
                        grid_id )
 
-#ifdef VERBOSE
   print *, ' def_grid returned grid_id ', grid_id
-#endif
   call test ( grid_id /= -99 )
 
   ! non-uniform unstructured lonlat grid
@@ -227,9 +219,7 @@ program test_def_grid
                        grid_id,                  &
                        .true. )
 
-#ifdef VERBOSE
   print *, ' def_grid returned grid_id ', grid_id
-#endif
   call test ( grid_id /= -99 )
 
   ! regular 2d grid
@@ -253,9 +243,7 @@ program test_def_grid
                        y_vertices,      &
                        grid_id )
 
-#ifdef VERBOSE
   print *, ' def_grid returned grid_id ', grid_id
-#endif
   call test ( grid_id /= -99 )
 
   call yac_ffinalize

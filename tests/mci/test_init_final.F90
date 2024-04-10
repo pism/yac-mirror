@@ -8,21 +8,15 @@ program test_init_finalize
 
   use utest
   use yac
-#ifdef VERBOSE
   use mpi
-#endif
   implicit none
 
   character(len=YAC_MAX_CHARLEN) :: comp_name
 
   integer  :: comp_id
-#ifdef VERBOSE
   integer  :: npes, mype
-#endif
-#ifdef VERBOSE
   integer  :: ierror
   integer  :: local_communicator
-#endif
 
   call start_test("yac_finit and yac_ffinalize")
 
@@ -31,13 +25,11 @@ program test_init_finalize
   comp_name = 'ICON-ocean'
   call yac_fdef_comp ( comp_name, comp_id )
 
-#ifdef VERBOSE
   call yac_fget_comp_comm ( comp_id, local_communicator )
 
   call MPI_COMM_SIZE ( local_communicator, npes, ierror )
   call MPI_COMM_RANK ( local_communicator, mype, ierror )
   print *, mype, ':', ' we are running on ', npes, ' processors.'
-#endif
 
   call yac_ffinalize ( )
 

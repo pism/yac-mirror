@@ -21,11 +21,9 @@ int main (void) {
       idx[i] = i;
     }
 
-#ifdef VERBOSE
     for (int i = 0; i < LEN; ++i) {
       printf ("Unsorted list is i=%i  a[i]=%i idx[i]=%i\n ", i, a[i], idx[i]);
     }
-#endif
 
     yac_quicksort_index ( a, (size_t)LEN, idx );
 
@@ -33,9 +31,7 @@ int main (void) {
 
       if ((i != a[i]) || (idx[i] != LEN-i-1)) INC_ERR;
 
-#ifdef VERBOSE
       printf ("Sorted list is i=%i  a[i]=%i idx[i]=%i\n ", i, a[i], idx[i]);
-#endif
     }
 #undef LEN
   }
@@ -50,11 +46,9 @@ int main (void) {
       idx[i] = i;
     }
 
-#ifdef VERBOSE
     for (int i = 0; i < LEN; ++i) {
       printf ("Unsorted list is i=%i  a[i]=%i idx[i]=%i\n ", i, a[i], idx[i]);
     }
-#endif
 
     yac_quicksort_index ( a, (size_t)LEN, idx );
 
@@ -62,9 +56,7 @@ int main (void) {
 
       if ((i != a[i]) || (idx[i] != i)) INC_ERR;
 
-#ifdef VERBOSE
       printf ("Sorted list is i=%i  a[i]=%i idx[i]=%i\n ", i, a[i], idx[i]);
-#endif
     }
 #undef LEN
   }
