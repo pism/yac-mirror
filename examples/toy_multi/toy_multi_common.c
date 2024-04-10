@@ -171,7 +171,7 @@ int run_toy_multi_common (
     for (size_t interp_idx = 0; interp_idx < nbr_interpolations;
          ++interp_idx, ++i) {
 
-      if (comp_idx == local_comp_idx) {
+      if ((size_t)comp_idx == local_comp_idx) {
         field_buffers[i] =
           (*(interpolations[interp_idx].location) == YAC_LOCATION_CELL)?
             cell_point_data:corner_point_data;
@@ -205,7 +205,7 @@ int run_toy_multi_common (
     for (size_t interp_idx = 0; interp_idx < nbr_interpolations;
          ++interp_idx, ++i) {
 
-      if (comp_idx == local_comp_idx) continue;
+      if ((size_t)comp_idx == local_comp_idx) continue;
 
       double *collection_data[1];
 
@@ -233,7 +233,7 @@ int run_toy_multi_common (
     for (size_t interp_idx = 0; interp_idx < nbr_interpolations;
          ++interp_idx, ++i) {
 
-      if (comp_idx != local_comp_idx) {
+      if ((size_t)comp_idx != local_comp_idx) {
 
         char field_name[256];
         sprintf(
@@ -265,7 +265,7 @@ int run_toy_multi_common (
   for (int comp_idx = 0, i = 0; comp_idx < nbr_comps; ++comp_idx)
     for (size_t interp_idx = 0; interp_idx < nbr_interpolations;
          ++interp_idx, ++i)
-      if (comp_idx != local_comp_idx) free(field_buffers[i]);
+      if ((size_t)comp_idx != local_comp_idx) free(field_buffers[i]);
   free(field_buffers);
 
   return EXIT_SUCCESS;
