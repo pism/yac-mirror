@@ -964,13 +964,13 @@ static void redist_weight_file_data(
       send_results[recv_tgt_count].owner = i;
       send_results[recv_tgt_count].reorder_idx = recv_tgt_count;
     }
-    for (int j = 0; j < curr_num_links; ++j, ++recv_link_count) {
+    for (size_t j = 0; j < curr_num_links; ++j, ++recv_link_count) {
       unpack_link(
         (void*)((unsigned char *)recv_pack_buffer + unpack_offset),
         link_pack_size, recv_links + recv_link_count, comm);
       unpack_offset += (size_t)link_pack_size;
     }
-    for (int j = 0; j < curr_num_fixed; ++j, ++recv_fixed_count) {
+    for (size_t j = 0; j < curr_num_fixed; ++j, ++recv_fixed_count) {
       unpack_fixed(
         (void*)((unsigned char *)recv_pack_buffer + unpack_offset),
         fixed_pack_size, recv_fixed + recv_fixed_count, comm);
@@ -1265,10 +1265,10 @@ static size_t do_search_file(struct interp_method * method,
   enum yac_location tgt_location =
     yac_interp_grid_get_tgt_field_location(interp_grid);
 
-  struct link_data * links;
-  size_t num_links;
-  struct fixed_data * fixed;
-  size_t num_fixed;
+  struct link_data * links = NULL;
+  size_t num_links = 0;
+  struct fixed_data * fixed = NULL;
+  size_t num_fixed = 0;
 
   // read data from file
   read_weight_file(
