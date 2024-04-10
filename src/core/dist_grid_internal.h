@@ -10,7 +10,7 @@
 
 struct yac_dist_grid;
 typedef size_t const (* const const_size_t_2_pointer)[2];
-typedef int const * const const_int_pointer;
+typedef int const * const_int_pointer;
 typedef size_t const * const const_size_t_pointer;
 typedef yac_int const * const_yac_int_pointer;
 typedef enum yac_edge_type const * const const_yac_edge_type_pointer;
@@ -20,7 +20,7 @@ typedef struct remote_point_infos const * const const_remote_point_infos_pointer
 struct yac_const_basic_grid_data {
   const yac_const_coordinate_pointer vertex_coordinates;
   const const_yac_int_pointer ids[3];
-  const_int_pointer num_vertices_per_cell;
+  const const_int_pointer num_vertices_per_cell;
   const_size_t_pointer cell_to_vertex;
   const_size_t_pointer cell_to_vertex_offsets;
   const_size_t_pointer cell_to_edge;
