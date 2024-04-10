@@ -53,7 +53,7 @@ struct yac_basic_grid * yac_basic_grid_new(
   grid->data = grid_data;
 
   return grid;
-};
+}
 
 struct yac_basic_grid * yac_basic_grid_empty_new(char const * name) {
   struct yac_basic_grid * grid =
