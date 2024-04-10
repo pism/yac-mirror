@@ -400,16 +400,16 @@ int main (int argc, char *argv[]) {
       x_index = i - y_index * nbr_cells[0];
 
       if (!cyclic[0]) {
-      
+
         cell_corners[i*4+0] =  y_index      * (nbr_cells[0] + 1) + x_index;
         cell_corners[i*4+1] =  y_index      * (nbr_cells[0] + 1) + x_index + 1;
         cell_corners[i*4+2] = (y_index + 1) * (nbr_cells[0] + 1) + x_index + 1;
         cell_corners[i*4+3] = (y_index + 1) * (nbr_cells[0] + 1) + x_index;
 
       } else {
-      
+
         cell_corners[i*4+0] = y_index * nbr_cells[0] + x_index;
-        if (x_index + 1 != nbr_cells[0]) {
+        if (x_index + 1 != (unsigned)(nbr_cells[0])) {
           cell_corners[i*4+1] =  y_index      * nbr_cells[0] + x_index + 1;
           cell_corners[i*4+2] = (y_index + 1) * nbr_cells[0] + x_index + 1;
         } else {
