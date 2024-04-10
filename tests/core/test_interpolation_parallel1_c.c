@@ -21,11 +21,11 @@
 char const grid_name_src[] = "src_grid";
 char const grid_name_tgt[] = "tgt_grid";
 
-static void target_main(MPI_Comm global_comm, MPI_Comm target_comm,
-                        enum yac_interp_weights_reorder_type reorder_type);
+static void target_main(
+  MPI_Comm target_comm, enum yac_interp_weights_reorder_type reorder_type);
 
-static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
-                        enum yac_interp_weights_reorder_type reorder_type);
+static void source_main(
+  MPI_Comm source_comm, enum yac_interp_weights_reorder_type reorder_type);
 
 int main(int argc, char *argv[]) {
 
@@ -65,8 +65,8 @@ int main(int argc, char *argv[]) {
   MPI_Comm split_comm;
   MPI_Comm_split(MPI_COMM_WORLD, tgt_flag, 0, &split_comm);
 
-  if (tgt_flag) target_main(MPI_COMM_WORLD, split_comm, reorder_type);
-  else          source_main(MPI_COMM_WORLD, split_comm, reorder_type);
+  if (tgt_flag) target_main(split_comm, reorder_type);
+  else          source_main(split_comm, reorder_type);
 
   MPI_Comm_free(&split_comm);
   xt_finalize();
@@ -98,8 +98,8 @@ int main(int argc, char *argv[]) {
  *    |       |       |       |       |       |
  *    00--01--01--02--02--04--03--06--04--08--05
  */
-static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
-                        enum yac_interp_weights_reorder_type reorder_type) {
+static void source_main(
+  MPI_Comm source_comm, enum yac_interp_weights_reorder_type reorder_type) {
 
   int my_source_rank;
   MPI_Comm_rank(source_comm, &my_source_rank);
@@ -227,8 +227,8 @@ static void source_main(MPI_Comm global_comm, MPI_Comm source_comm,
  *    |       |       |       |       |       |       |
  *    00--00--01--02--02--04--03--06--04--08--05--10--06
  */
-static void target_main(MPI_Comm global_comm, MPI_Comm target_comm,
-                        enum yac_interp_weights_reorder_type reorder_type) {
+static void target_main(
+  MPI_Comm target_comm, enum yac_interp_weights_reorder_type reorder_type) {
 
   int my_target_rank;
   MPI_Comm_rank(target_comm, &my_target_rank);
