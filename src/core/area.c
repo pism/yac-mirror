@@ -210,7 +210,7 @@ static inline int compute_norm_vector(double a[], double b[], double norm[]) {
   return 0;
 }
 
-static double inline XYZtoLon(double a[3]) {
+static inline double XYZtoLon(double a[3]) {
   return atan2(a[1] , a[0]);
 }
 
