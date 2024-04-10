@@ -27,8 +27,8 @@ char const tgt_grid_name[] = "tgt_grid";
 char const file_name[] = "test_interp_method_file_parallel_weights.nc";
 char const file_name_2[] = "test_interp_method_file_parallel_weights_2.nc";
 
-static void target_main(MPI_Comm global_comm, MPI_Comm target_comm);
-static void source_main(MPI_Comm global_comm, MPI_Comm source_comm);
+static void target_main(MPI_Comm target_comm);
+static void source_main(MPI_Comm source_comm);
 
 int main (void) {
 
@@ -53,8 +53,8 @@ int main (void) {
   MPI_Comm split_comm;
   MPI_Comm_split(MPI_COMM_WORLD, tgt_flag, 0, &split_comm);
 
-  if (tgt_flag) target_main(MPI_COMM_WORLD, split_comm);
-  else          source_main(MPI_COMM_WORLD, split_comm);
+  if (tgt_flag) target_main(split_comm);
+  else          source_main(split_comm);
 
   MPI_Comm_free(&split_comm);
   xt_finalize();
@@ -63,8 +63,7 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static void source_main(MPI_Comm global_comm,
-                        MPI_Comm source_comm) {
+static void source_main(MPI_Comm source_comm) {
 
   int my_source_rank;
   MPI_Comm_rank(source_comm, &my_source_rank);
@@ -1460,8 +1459,7 @@ static void source_main(MPI_Comm global_comm,
   }
 }
 
-static void target_main(MPI_Comm global_comm,
-                        MPI_Comm target_comm) {
+static void target_main(MPI_Comm target_comm) {
 
   int my_target_rank;
   MPI_Comm_rank(target_comm, &my_target_rank);
