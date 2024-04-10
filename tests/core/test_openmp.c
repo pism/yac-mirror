@@ -39,6 +39,8 @@ int main (int argc, char** argv) {
 
 #ifdef YAC_OPENMP_ENABLED
   int ref_num_threads = atoi(argv[1]);
+#else
+  UNUSED(argv);
 #endif
 
   size_t prefix_num_src_per_tgt[TGT_COUNT + 1];
