@@ -399,7 +399,7 @@ int main(int argc, char** argv) {
               yac_dist_grid_get_basic_grid_data(
                 yac_dist_grid_pair_get_dist_grid(grid_pair, grid_names[i]));
 
-            for (int j = 0; j < edge_count; ++j) {
+            for (size_t j = 0; j < edge_count; ++j) {
 
               if (grid_data->ids[YAC_LOC_EDGE][local_edge_ids[j]] !=
                   global_edge_ids[j])
@@ -454,7 +454,7 @@ int main(int argc, char** argv) {
                   num_cells_per_vertex[j])
                 PUT_ERR("ERROR in yac_dist_grid_pair_get_corner_cells");
 
-              for (int k = 0; k < num_cells_per_vertex[j]; ++k, ++l)
+              for (size_t k = 0; k < num_cells_per_vertex[j]; ++k, ++l)
                 if (ref_corner_cells[i][
                       global_corner_ids[
                         local_vertex_indices[j]]][k] !=
@@ -829,7 +829,7 @@ static void check_dist_owner(
     if (global_ranks[i] == comm_rank) {
       int found = 0;
       for(size_t j = 0; (j < local_size) && !found; ++j)
-        if (local_ids[j] == (size_t)i) found = 1;
+        if (local_ids[j] == (yac_int)i) found = 1;
       if (!found)
         PUT_ERR("ERROR in yac_dist_grid_pair_determine_dist_owner");
     }
