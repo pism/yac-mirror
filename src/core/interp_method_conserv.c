@@ -979,8 +979,7 @@ static struct weight_vector_3d * compute_src_cell_gradients(
 }
 
 static size_t compute_2nd_order_weights(
-  struct yac_interp_grid * interp_grid, size_t * tgt_cells,
-  int * interp_fail_flag, size_t num_tgt_cells,
+  size_t * tgt_cells, int * interp_fail_flag, size_t num_tgt_cells,
   struct supermesh_cell * super_cells, size_t num_super_cells,
   size_t ** src_per_tgt, double ** weights, size_t * num_src_per_tgt) {
 
@@ -1188,8 +1187,8 @@ static size_t do_search_conserv_2nd_order (struct interp_method * method,
   // compute the weights for the target points
   size_t num_interpolated_tgt =
     compute_2nd_order_weights(
-      interp_grid, tgt_points, interp_fail_flag, count,
-      super_cells, num_super_cells, &src_per_tgt, &w, num_src_per_tgt);
+      tgt_points, interp_fail_flag, count, super_cells, num_super_cells,
+      &src_per_tgt, &w, num_src_per_tgt);
   if (num_src_cells > 0) free(src_cell_gradients->data);
   free(src_cell_gradients);
   free(super_cells);
