@@ -384,58 +384,58 @@ static void duplicated_point_test() {
                               0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,
                               0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,
                               4.0,4.0,4.0};
-    size_t num_points = sizeof(x_coordinates) / sizeof(x_coordinates[0]);
-    double xyz_coordinates[num_points][3];
-    yac_int global_ids[] = {
+    enum {NUM_POINTS = sizeof(x_coordinates) / sizeof(x_coordinates[0])};
+    double xyz_coordinates[NUM_POINTS][3];
+    yac_int global_ids[NUM_POINTS] = {
       0,1,2,3,4,5,6,7,8,9,
       10,11,12,13,14,15,16,17,18,19,
       20,21,22,23,24,25,26,27,28,29,
       30,31,32,33,34,35,36,37,38,39,
       40,41,42,43,44,45,46,47,48,49,
       100,100,101};
-    for (size_t i = 0; i < num_points; ++i) {
+    for (size_t i = 0; i < NUM_POINTS; ++i) {
       LLtoXYZ_deg(x_coordinates[i], y_coordinates[i], xyz_coordinates[i]);
       global_ids[i] = (yac_int)i;
     }
     search =
       yac_point_sphere_part_search_new(
-        num_points, (yac_const_coordinate_pointer)xyz_coordinates,
+        NUM_POINTS, (yac_const_coordinate_pointer)xyz_coordinates,
         global_ids);
   }
 
   double x_coordinates[] = {1.0,1.0,2.0,2.0,2.0,3.0,3.0,2.1,0.1};
   double y_coordinates[] = {1.0,8.0,3.0,4.0,5.0,1.0,8.0,4.0,0.0};
-  size_t num_points = sizeof(x_coordinates) / sizeof(x_coordinates[0]);
-  double xyz_coordinates[num_points][3];
-  for (size_t i = 0; i < num_points; ++i)
+  enum {NUM_POINTS = sizeof(x_coordinates) / sizeof(x_coordinates[0])};
+  double xyz_coordinates[NUM_POINTS][3];
+  for (size_t i = 0; i < NUM_POINTS; ++i)
     LLtoXYZ_deg(x_coordinates[i], y_coordinates[i], xyz_coordinates[i]);
 
   size_t * local_point_ids = NULL;
   size_t local_point_ids_array_size = 0;
-  size_t num_local_point_ids[num_points];
+  size_t num_local_point_ids[NUM_POINTS];
 
   double (*result_coordinates_xyz)[3] = NULL;
   size_t result_coordinates_xyz_array_size = 0;
 
   yac_point_sphere_part_search_NN(
-    search, num_points, xyz_coordinates, NULL,
+    search, NUM_POINTS, xyz_coordinates, NULL,
     &result_coordinates_xyz, &result_coordinates_xyz_array_size,
     &local_point_ids, &local_point_ids_array_size, num_local_point_ids);
 
-  size_t ref_local_point_ids[9][3] =
+  size_t ref_local_point_ids[NUM_POINTS][3] =
     {{11}, {18}, {23}, {52}, {25}, {31}, {38}, {52}, {0}};
-  size_t ref_num_local_point_ids[9] = {1,1,1,1,1,1,1,1,1};
-  double ref_x_coordinates[9] = {1.0,1.0,2.0,2.0,2.0,3.0,3.0,2.0,0.0};
-  double ref_y_coordinates[9] = {1.0,8.0,3.0,4.0,5.0,1.0,8.0,4.0,0.0};
-  double ref_result_coordinates_xyz[9][3][3];
+  size_t ref_num_local_point_ids[NUM_POINTS] = {1,1,1,1,1,1,1,1,1};
+  double ref_x_coordinates[NUM_POINTS] = {1.0,1.0,2.0,2.0,2.0,3.0,3.0,2.0,0.0};
+  double ref_y_coordinates[NUM_POINTS] = {1.0,8.0,3.0,4.0,5.0,1.0,8.0,4.0,0.0};
+  double ref_result_coordinates_xyz[NUM_POINTS][3][3];
 
-  for (int i = 0; i < num_points; ++i)
+  for (size_t i = 0; i < NUM_POINTS; ++i)
     for (size_t j = 0; j < ref_num_local_point_ids[i]; ++j)
       LLtoXYZ_deg(
         ref_x_coordinates[i], ref_y_coordinates[i],
         ref_result_coordinates_xyz[i][j]);
 
-  for (size_t i = 0, offset = 0; i < num_points;
+  for (size_t i = 0, offset = 0; i < NUM_POINTS;
        offset += num_local_point_ids[i++]) {
 
     if (num_local_point_ids[i] != ref_num_local_point_ids[i]) {
