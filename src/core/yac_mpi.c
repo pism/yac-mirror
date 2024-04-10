@@ -582,7 +582,8 @@ void yac_generate_alltoallv_args(
   // sdispls are offset by one position, this is intentional because this is
   // usefull for packing of data
   sdispls[0] = 0;
-  for (size_t i = 0, saccu = 0, raccu = 0; i < count * comm_size; ++i) {
+  size_t iter_count = (size_t)(count * comm_size);
+  for (size_t i = 0, saccu = 0, raccu = 0; i < iter_count; ++i) {
     sdispls[i+1] = saccu;
     rdispls[i] = raccu;
     saccu += sendcounts[i];
@@ -624,6 +625,10 @@ void yac_get_comm_buffers(
 void yac_free_comm_buffers(
   size_t * sendcounts, size_t * recvcounts,
   size_t * sdispls, size_t * rdispls) {
+
+  UNUSED(recvcounts);
+  UNUSED(sdispls);
+  UNUSED(rdispls);
 
   if (sendcounts != comm_buffer) free(sendcounts);
   else comm_buffer_in_use = 0;
