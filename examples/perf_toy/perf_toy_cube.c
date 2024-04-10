@@ -142,9 +142,9 @@ int main (int argc, char *argv[]) {
 
   int * cell_core_mask = malloc(nbr_cells * sizeof(*cell_core_mask));
   int * corner_core_mask = malloc(nbr_vertices * sizeof(*corner_core_mask));
-  for (int i = 0; i < nbr_cells; ++i)
+  for (unsigned i = 0; i < nbr_cells; ++i)
     cell_core_mask[i] = global_cell_id_rank[i] == -1;
-  for (int i = 0; i < nbr_vertices; ++i)
+  for (unsigned i = 0; i < nbr_vertices; ++i)
     corner_core_mask[i] = global_corner_id_rank[i] == -1;
 
   yac_cset_global_index(global_cell_id, YAC_LOCATION_CELL, grid_id);
