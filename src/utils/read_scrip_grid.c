@@ -942,7 +942,7 @@ struct yac_basic_grid_data yac_read_scrip_basic_grid_data(
   return
     yac_read_scrip_basic_grid_data_(
       grid_filename, mask_filename, MPI_COMM_NULL,
-      grid_name, valid_mask_value, 0,
+      grid_name, valid_mask_value, use_ll_edges,
       NULL, NULL, NULL, NULL, NULL);
 }
 
