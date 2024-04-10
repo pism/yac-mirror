@@ -117,7 +117,7 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(end_date,      END_DATE),
   DEF_NAME_TYPE_PAIR(calendar,      CALENDAR),
   DEF_NAME_TYPE_PAIR(timestep_unit, TIMESTEP_UNIT),
-  DEF_NAME_TYPE_PAIR(coupling,      COUPLING));
+  DEF_NAME_TYPE_PAIR(coupling,      COUPLING))
 
 DEF_NAME_TYPE_PAIRS(
   yaml_couple_keys,
@@ -137,7 +137,7 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(interpolation,    INTERPOLATION),
   DEF_NAME_TYPE_PAIR(src_mask_name,    SOURCE_MASK_NAME),
   DEF_NAME_TYPE_PAIR(src_mask_names,   SOURCE_MASK_NAMES),
-  DEF_NAME_TYPE_PAIR(tgt_mask_name,    TARGET_MASK_NAME));
+  DEF_NAME_TYPE_PAIR(tgt_mask_name,    TARGET_MASK_NAME))
 
 DEF_NAME_TYPE_PAIRS(
   bool_names,
@@ -148,7 +148,7 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(false, false),
   DEF_NAME_TYPE_PAIR(FALSE, false),
   DEF_NAME_TYPE_PAIR(no,    false),
-  DEF_NAME_TYPE_PAIR(NO,    false));
+  DEF_NAME_TYPE_PAIR(NO,    false))
 
 DEF_NAME_TYPE_PAIRS(
   timestep_units,
@@ -159,7 +159,7 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(day,         C_DAY),
   DEF_NAME_TYPE_PAIR(month,       C_MONTH),
   DEF_NAME_TYPE_PAIR(year,        C_YEAR),
-  DEF_NAME_TYPE_PAIR(ISO_format,  C_ISO_FORMAT));
+  DEF_NAME_TYPE_PAIR(ISO_format,  C_ISO_FORMAT))
 
 DEF_NAME_TYPE_PAIRS(
   time_operations,
@@ -167,18 +167,18 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(average,    TIME_AVERAGE),
   DEF_NAME_TYPE_PAIR(minimum,    TIME_MINIMUM),
   DEF_NAME_TYPE_PAIR(maximum,    TIME_MAXIMUM),
-  DEF_NAME_TYPE_PAIR(none,       TIME_NONE));
+  DEF_NAME_TYPE_PAIR(none,       TIME_NONE))
 
 DEF_NAME_TYPE_PAIRS(
   calendar_types,
   DEF_NAME_TYPE_PAIR(proleptic-gregorian, PROLEPTIC_GREGORIAN),
   DEF_NAME_TYPE_PAIR(360d, YEAR_OF_360_DAYS),
-  DEF_NAME_TYPE_PAIR(365d, YEAR_OF_365_DAYS));
+  DEF_NAME_TYPE_PAIR(365d, YEAR_OF_365_DAYS))
 
 DEF_NAME_TYPE_PAIRS(
   mapping_sides,
   DEF_NAME_TYPE_PAIR(source, 1),
-  DEF_NAME_TYPE_PAIR(target, 0));
+  DEF_NAME_TYPE_PAIR(target, 0))
 
 typedef
 #if defined __NVCOMPILER && __NVCOMPILER_MAJOR__ <= 24
@@ -236,11 +236,8 @@ struct interp_method_parameter {
     struct { // string
       size_t max_str_len;
     } str_param;
-    // Note that NVHPC 24.1 and older fail to compile this file with
-    // 'Internal compiler error. dinit: initialization of undefined struct' if
-    // the following empty structure is not the last member of the parent
-    // structure/union.
     struct { // bool
+      int dummy;
     } bool_param;
   } data;
   interp_method_parameter_value const default_value;
@@ -328,8 +325,8 @@ struct interp_method_parameter {
   {}
 
 #define DEF_INTERP_METHOD(NAME, FUNC_ADD, FUNC_GET, ...) \
-  DEF_INTERP_METHOD_ADD_FUNC(NAME, FUNC_ADD); \
-  DEF_INTERP_METHOD_GET_FUNC(NAME, FUNC_GET); \
+  DEF_INTERP_METHOD_ADD_FUNC(NAME, FUNC_ADD) \
+  DEF_INTERP_METHOD_GET_FUNC(NAME, FUNC_GET) \
   DEF_INTERP_METHOD_PARAM(NAME, __VA_ARGS__)
 
 // interpolation method average
@@ -347,7 +344,7 @@ DEF_INTERP_METHOD(average,
     DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_AVG_ARITHMETIC),
     DEF_NAME_TYPE_PAIR(barycentric_coordinate, YAC_INTERP_AVG_BARY)),
   DEF_BOOL_PARAM(
-    partial_coverage, YAC_INTERP_AVG_PARTIAL_COVERAGE_DEFAULT));
+    partial_coverage, YAC_INTERP_AVG_PARTIAL_COVERAGE_DEFAULT))
 
 // interpolation method nearest corner cells
 DEF_INTERP_METHOD(ncc,
@@ -363,7 +360,7 @@ DEF_INTERP_METHOD(ncc,
     DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_NCC_AVG),
     DEF_NAME_TYPE_PAIR(distance_weighted, YAC_INTERP_NCC_DIST)),
   DEF_BOOL_PARAM(
-    partial_coverage, YAC_INTERP_NCC_PARTIAL_COVERAGE_DEFAULT));
+    partial_coverage, YAC_INTERP_NCC_PARTIAL_COVERAGE_DEFAULT))
 
 // interpolation method n-nearest neighbor
 DEF_INTERP_METHOD(nnn,
@@ -385,7 +382,7 @@ DEF_INTERP_METHOD(nnn,
     DEF_NAME_TYPE_PAIR(zero, YAC_INTERP_NNN_ZERO)),
   DEF_INT_PARAM(n, YAC_INTERP_NNN_N_DEFAULT, 1, INT_MAX),
   DEF_DBLE_PARAM(
-    gauss_scale, YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT, -DBL_MAX, DBL_MAX));
+    gauss_scale, YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT, -DBL_MAX, DBL_MAX))
 
 // interpolation method conservative
 DEF_INTERP_METHOD(conservative,
@@ -408,7 +405,7 @@ DEF_INTERP_METHOD(conservative,
   DEF_ENUM_PARAM(
     normalisation, YAC_INTERP_CONSERV_NORMALISATION_DEFAULT,
     DEF_NAME_TYPE_PAIR(fracarea, YAC_INTERP_CONSERV_FRACAREA),
-    DEF_NAME_TYPE_PAIR(destarea, YAC_INTERP_CONSERV_DESTAREA)));
+    DEF_NAME_TYPE_PAIR(destarea, YAC_INTERP_CONSERV_DESTAREA)))
 
 // interpolation method source to target mapping
 DEF_INTERP_METHOD(source_to_target_map,
@@ -451,7 +448,7 @@ DEF_INTERP_METHOD(source_to_target_map,
     YAC_INTERP_SPMAP_SRC_SPHERE_RADIUS_DEFAULT, DBL_MIN, DBL_MAX),
   DEF_DBLE_PARAM(
     tgt_sphere_radius,
-    YAC_INTERP_SPMAP_TGT_SPHERE_RADIUS_DEFAULT, DBL_MIN, DBL_MAX));
+    YAC_INTERP_SPMAP_TGT_SPHERE_RADIUS_DEFAULT, DBL_MIN, DBL_MAX))
 
 // interpolation method fixed
 DEF_INTERP_METHOD(fixed,
@@ -462,7 +459,7 @@ DEF_INTERP_METHOD(fixed,
   DEF_INTERP_STACK_GET(fixed,
     &parameter_values[0].dble_value),
   DEF_DBLE_PARAM(
-    user_value, YAC_INTERP_FIXED_VALUE_DEFAULT, -DBL_MAX, DBL_MAX));
+    user_value, YAC_INTERP_FIXED_VALUE_DEFAULT, -DBL_MAX, DBL_MAX))
 
 // interpolation method user file
 DEF_INTERP_METHOD(user_file,
@@ -488,7 +485,7 @@ DEF_INTERP_METHOD(user_file,
     &src_grid_name, &tgt_grid_name),
   DEF_STR_PARAM(
     filename, YAC_INTERP_FILE_WEIGHT_FILE_NAME_DEFAULT,
-    YAC_MAX_FILE_NAME_LENGTH));
+    YAC_MAX_FILE_NAME_LENGTH))
 
 // interpolation method check
 DEF_INTERP_METHOD(check,
@@ -503,7 +500,7 @@ DEF_INTERP_METHOD(check,
     YAC_MAX_ROUTINE_NAME_LENGTH),
   DEF_STR_PARAM(
     do_search_key, YAC_INTERP_CHECK_DO_SEARCH_KEY_DEFAULT,
-    YAC_MAX_ROUTINE_NAME_LENGTH));
+    YAC_MAX_ROUTINE_NAME_LENGTH))
 
 // interpolation method Bernstein Bezier
 DEF_INTERP_METHOD(bernstein_bezier,
@@ -530,7 +527,7 @@ DEF_INTERP_METHOD(rbf,
   DEF_DBLE_PARAM(rbf_scale, YAC_INTERP_RBF_SCALE_DEFAULT, -DBL_MAX, DBL_MAX),
   DEF_ENUM_PARAM(
     rbf_kernel, YAC_INTERP_RBF_KERNEL_DEFAULT,
-    DEF_NAME_TYPE_PAIR(gauss_kernel, 0)));
+    DEF_NAME_TYPE_PAIR(gauss_kernel, 0)))
 
 // interpolation method creep
 DEF_INTERP_METHOD(creep,
@@ -538,7 +535,7 @@ DEF_INTERP_METHOD(creep,
   DEF_INTERP_STACK_GET(creep,
     &parameter_values[0].int_value),
   DEF_INT_PARAM(
-    creep_distance, YAC_INTERP_CREEP_DISTANCE_DEFAULT, -1, INT_MAX));
+    creep_distance, YAC_INTERP_CREEP_DISTANCE_DEFAULT, -1, INT_MAX))
 
 // interpolation method user_callback
 DEF_INTERP_METHOD(user_callback,
@@ -551,7 +548,7 @@ DEF_INTERP_METHOD(user_callback,
     &parameter_values[0].str_value),
   DEF_STR_PARAM(
     func_compute_weights, YAC_INTERP_CALLBACK_COMPUTE_WEIGHTS_KEY_DEFAULT,
-    YAC_MAX_ROUTINE_NAME_LENGTH));
+    YAC_MAX_ROUTINE_NAME_LENGTH))
 
 
 #define ADD_INTERPOLATION(NAME, TYPE) \
