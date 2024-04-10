@@ -402,7 +402,7 @@ int main (int argc, char *argv[]) {
   for (unsigned i = 0; i < num_cells; ++i) {
 
     {
-      unsigned x_index, y_index;
+      int x_index, y_index;
 
       y_index = i / nbr_cells[0];
       x_index = i - y_index * nbr_cells[0];
