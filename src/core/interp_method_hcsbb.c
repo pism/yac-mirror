@@ -2075,6 +2075,8 @@ static size_t do_search_hcsbb (struct interp_method * method,
                                size_t * tgt_points, size_t count,
                                struct yac_interp_weights * weights) {
 
+  UNUSED(method);
+
   YAC_ASSERT(
     yac_interp_grid_get_num_src_fields(interp_grid) == 1,
     "ERROR(do_search_hcsbb): invalid number of source fields")
