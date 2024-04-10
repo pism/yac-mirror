@@ -28,7 +28,7 @@ static int check_interpolation_frac(
   size_t num_src_fields, size_t src_field_size,
   double * ref_tgt_data_raw, size_t tgt_field_size, size_t collection_size);
 
-int main(int argc, char *argv[]) {
+int main(void) {
 
   MPI_Init(NULL, NULL);
   xt_initialize(MPI_COMM_WORLD);
