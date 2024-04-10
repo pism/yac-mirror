@@ -774,7 +774,7 @@ static inline struct remote_point_info select_src(
 
   int min_rank = INT_MAX;
   size_t min_rank_idx = SIZE_MAX;
-  for (size_t i = 0; i < src.count; ++i) {
+  for (int i = 0; i < src.count; ++i) {
     if (src.data.multi[i].rank < min_rank) {
       min_rank = src.data.multi[i].rank;
       min_rank_idx = i;
@@ -1374,6 +1374,9 @@ static int get_stencil_pack_size_fixed(
   struct interp_weight_stencil * stencil, MPI_Datatype point_info_dt,
   MPI_Comm comm) {
 
+  UNUSED(stencil);
+  UNUSED(point_info_dt);
+
   int pack_size_value;
 
   yac_mpi_call(MPI_Pack_size(1, MPI_DOUBLE, comm, &pack_size_value), comm);
@@ -1967,6 +1970,8 @@ static void pack_stencil_fixed(
   struct interp_weight_stencil * stencil, void * buffer, int buffer_size,
   int * position, MPI_Datatype point_info_dt, MPI_Comm comm) {
 
+  UNUSED(point_info_dt);
+
   // fixed value
   yac_mpi_call(
     MPI_Pack(&(stencil->data.fixed.value), 1, MPI_DOUBLE, buffer, buffer_size,
@@ -2155,6 +2160,8 @@ static void pack_stencils(
 static void unpack_stencil_fixed(
   struct interp_weight_stencil * stencil, void * buffer, int buffer_size,
   int * position, MPI_Datatype point_info_dt, MPI_Comm comm) {
+
+  UNUSED(point_info_dt);
 
   // fixed value
   yac_mpi_call(
@@ -3023,7 +3030,7 @@ static struct interp_weight_stencils_wsum_mf * redist_wsum_mf_stencils_tgt(
         tgt_point_infos, stencil_size, sizeof(*tgt_point_infos),
         compare_remote_point_info);
       int prev_rank = INT_MAX;
-      for (size_t j = 0; j < stencil_size; ++j) {
+      for (int j = 0; j < stencil_size; ++j) {
         int curr_rank = tgt_point_infos[j].rank;
         if (curr_rank != prev_rank) {
           ++total_owner_count;
@@ -3369,8 +3376,7 @@ static void free_remote_point(struct remote_point point) {
 }
 
 static Xt_redist generate_redist_put_double(
-  enum yac_location location, struct remote_point_infos * point_infos,
-  size_t count, MPI_Comm comm) {
+  struct remote_point_infos * point_infos, size_t count, MPI_Comm comm) {
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -3467,8 +3473,7 @@ static Xt_redist generate_redist_put_double(
 }
 
 static void yac_interp_weights_redist_w_sum_mf(
-  MPI_Comm comm, enum yac_location tgt_location,
-  struct interp_weight_stencils_wsum_mf * wsum_mf_stencils_data,
+  MPI_Comm comm, struct interp_weight_stencils_wsum_mf * wsum_mf_stencils_data,
   struct yac_interpolation * interp,
   enum yac_interp_weights_reorder_type reorder,
   enum yac_interp_weight_stencil_type stencil_type) {
@@ -3618,7 +3623,7 @@ static void yac_interp_weights_redist_w_sum_mf(
       tgt_infos[i] = wsum_mf_stencils[i].tgt.data;
     Xt_redist result_redist =
       generate_redist_put_double(
-        tgt_location, tgt_infos, wsum_mf_count, comm);
+        tgt_infos, wsum_mf_count, comm);
     free(tgt_infos);
 
     switch(stencil_type) {
@@ -3766,8 +3771,7 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
       (reorder == YAC_MAPPING_ON_SRC) || (reorder == YAC_MAPPING_ON_TGT),
       "ERROR(yac_interp_weights_get_interpolation): invalid reorder type")
     yac_interp_weights_redist_w_sum_mf(
-      weights->comm, weights->tgt_location,
-      wsum_stencils, interp, reorder, SUM);
+      weights->comm, wsum_stencils, interp, reorder, SUM);
     for (size_t i = 0; i < wsum_stencils->count; ++i)
       free_remote_point(wsum_stencils->data[i].tgt);
     free(wsum_stencils->data);
@@ -3784,8 +3788,7 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
       (reorder == YAC_MAPPING_ON_SRC) || (reorder == YAC_MAPPING_ON_TGT),
       "ERROR(yac_interp_weights_get_interpolation): invalid reorder type")
     yac_interp_weights_redist_w_sum_mf(
-      weights->comm, weights->tgt_location,
-      wsum_stencils, interp, reorder, WEIGHT_SUM);
+      weights->comm, wsum_stencils, interp, reorder, WEIGHT_SUM);
     for (size_t i = 0; i < wsum_stencils->count; ++i)
       free_remote_point(wsum_stencils->data[i].tgt);
     free(wsum_stencils->data);
@@ -3807,8 +3810,7 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
       (reorder == YAC_MAPPING_ON_SRC) || (reorder == YAC_MAPPING_ON_TGT),
       "ERROR(yac_interp_weights_get_interpolation): invalid reorder type")
     yac_interp_weights_redist_w_sum_mf(
-      weights->comm, weights->tgt_location,
-      sum_mf_stencils, interp, reorder, SUM_MF);
+      weights->comm, sum_mf_stencils, interp, reorder, SUM_MF);
     for (size_t i = 0; i < sum_mf_stencils->count; ++i)
       free_remote_point(sum_mf_stencils->data[i].tgt);
     free(sum_mf_stencils->data);
@@ -3825,8 +3827,7 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
       (reorder == YAC_MAPPING_ON_SRC) || (reorder == YAC_MAPPING_ON_TGT),
       "ERROR(yac_interp_weights_get_interpolation): invalid reorder type")
     yac_interp_weights_redist_w_sum_mf(
-      weights->comm, weights->tgt_location,
-      wsum_mf_stencils, interp, reorder, WEIGHT_SUM_MF);
+      weights->comm, wsum_mf_stencils, interp, reorder, WEIGHT_SUM_MF);
     for (size_t i = 0; i < wsum_mf_stencils->count; ++i)
       free_remote_point(wsum_mf_stencils->data[i].tgt);
     free(wsum_mf_stencils->data);
