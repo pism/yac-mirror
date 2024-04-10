@@ -487,7 +487,7 @@ static void yac_ccleanup_instance_(int yac_instance_id) {
     default_instance_id = INT_MAX;
 
   // remove dangeling pointers from components
-  for(int i = 0; i<num_components;++i){
+  for(size_t i = 0; i<num_components;++i){
     if(components[i]->instance == instance){
       components[i]->instance = NULL;
     }
@@ -766,7 +766,7 @@ void yac_cdef_comps_instance(
   // count predefined components and set their index
   size_t comp_counter = 0;
   char const ** all_comp_names = xmalloc(num_components * sizeof(*all_comp_names));
-  for(int i = 0; i<num_components; ++i){
+  for(size_t i = 0; i<num_components; ++i){
     if(components[i]->instance == instance){
       all_comp_names[comp_counter] = components[i]->name;
       comp_counter++;
