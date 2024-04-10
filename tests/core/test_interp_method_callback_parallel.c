@@ -375,9 +375,11 @@ static void test1_callback(
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data) {
 
-  size_t num_src_fields = *(size_t*)user_data;
+  UNUSED(tgt_coords);
+  UNUSED(src_cell_id);
+  UNUSED(src_cell_idx);
 
-  UNUSED(user_data);
+  size_t num_src_fields = *(size_t*)user_data;
 
   for (size_t i = 0; i < num_src_fields; ++i) {
     global_results_points[i] = NULL;
@@ -390,6 +392,8 @@ static void test2_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data) {
+
+  UNUSED(tgt_coords);
 
   struct grid_info * info = (struct grid_info *)user_data;
 
@@ -424,6 +428,9 @@ static void test3_callback(
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data) {
 
+  UNUSED(tgt_coords);
+  UNUSED(src_cell_id);
+  UNUSED(src_cell_idx);
   UNUSED(user_data);
 
   static int result_points[1];
