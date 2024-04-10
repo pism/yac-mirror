@@ -20,10 +20,9 @@ static double * read_interp_field(
   char const * path, char const * ocean_grid_name,
   char const * atmo_grid_name, size_t atmo_size, double const threshold);
 static void write_mask(
-  int ncid, int var_ids[2], char const * atmo_grid_name,
-  double * frac, int * mask);
+  int ncid, int var_ids[2], double * frac, int * mask);
 
-int main(int argc, char* argv[]) {
+int main(void) {
 
   char const vtk_path[] = "./output";
   char const grids_file_name[] = "./input/grids.nc";
@@ -69,7 +68,7 @@ int main(int argc, char* argv[]) {
         mask[k] = frac[k] > 0.0 ? 0 : 1;
 
       // write masks
-      write_mask(mask_file_ncid, var_ids[j], atmo_names[i], frac, mask);
+      write_mask(mask_file_ncid, var_ids[j], frac, mask);
 
       free(mask);
       free(frac);
@@ -263,8 +262,7 @@ static double * read_interp_field(
 
 
 static void write_mask(
-  int ncid, int var_ids[2], char const * atmo_grid_name,
-  double * frac, int * mask) {
+  int ncid, int var_ids[2], double * frac, int * mask) {
 
   YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_ids[0], frac));
   YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_ids[1], mask));
