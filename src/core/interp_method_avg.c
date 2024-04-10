@@ -373,6 +373,7 @@ static int compute_weights_avg_yes(
   yac_const_coordinate_pointer src_coords, int * src_mask, double * weights,
   enum yac_cell_type cell_type) {
 
+  UNUSED(tgt_coords);
   UNUSED(cell_type);
   UNUSED(src_coords);
 
@@ -400,6 +401,7 @@ static int compute_weights_avg_no(
   yac_const_coordinate_pointer src_coords, int * src_mask, double * weights,
   enum yac_cell_type cell_type) {
 
+  UNUSED(tgt_coords);
   UNUSED(cell_type);
   UNUSED(src_coords);
 
@@ -541,7 +543,7 @@ static void compute_barycentric_coords(
 }
 
 // returns 0 if edge_direction_vec points south; 1 otherwise
-static int inline get_lat_edge_ordering(double const * a, double const * b) {
+static inline int get_lat_edge_ordering(double const * a, double const * b) {
 
   return (a[0] * b[1] - a[1] * b[0]) < 0.0;
 }
@@ -590,6 +592,8 @@ static void get_cell_lon_lat_bounds(
 static void get_point_lon_lat(
   double point_coord[3], double cell_lon[2], double cell_lat[2],
   double * point_lon, double * point_lat) {
+
+  UNUSED(cell_lat);
 
   double lon, lat;
   XYZtoLL(point_coord, &lon, &lat);
