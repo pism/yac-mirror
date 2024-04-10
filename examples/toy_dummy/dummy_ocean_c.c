@@ -171,7 +171,7 @@ int main (int argc, char *argv[]) {
 
   cell_mask = malloc (nbr_cells * sizeof(*cell_mask));
 
-  for (unsigned i = 0; i < nbr_cells; ++i) cell_mask[i] = 1;
+  for (int i = 0; i < nbr_cells; ++i) cell_mask[i] = 1;
 
   yac_cset_mask(cell_mask, cell_point_ids[0]);
 
