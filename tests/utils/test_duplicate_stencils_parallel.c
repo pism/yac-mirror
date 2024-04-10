@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <limits.h>
 #include <mpi.h>
 #include <yaxt.h>
 
@@ -15,7 +16,7 @@ static struct yac_basic_grid_data
   generate_dummy_grid_data(
     size_t local_num_cells, size_t global_num_cells, size_t num_cells_offset);
 
-int main(int argc, char** argv) {
+int main(void) {
 
   MPI_Init(NULL, NULL);
 
@@ -42,14 +43,15 @@ int main(int argc, char** argv) {
     yac_interp_weights_new(
       MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
-  struct remote_points tgts = {.data = (struct remote_point[5]){}};
+  struct remote_point tgts_data[5];
+  struct remote_points tgts = {.data = tgts_data};
   struct remote_point srcs[5];
 
-  yac_int tgts_global_ids[3][5] = {{0,1,2,5,6},{7,8,9},{}};
-  int tgts_ranks[3][5] = {{0,0,0,1,1},{1,1,1},{}};
-  uint64_t tgts_orig_poses[3][5] = {{0,1,2,0,1},{2,3,4},{}};
-  int srcs_ranks[3][5] = {{1,1,1,1,2},{2,2,2},{}};
-  uint64_t srcs_orig_poses[3][5] = {{0,1,2,3,0},{1,2,3},{}};
+  yac_int tgts_global_ids[3][5] = {{0,1,2,5,6},{7,8,9},{-1}};
+  int tgts_ranks[3][5] = {{0,0,0,1,1},{1,1,1},{-1}};
+  uint64_t tgts_orig_poses[3][5] = {{0,1,2,0,1},{2,3,4},{UINT64_MAX}};
+  int srcs_ranks[3][5] = {{1,1,1,1,2},{2,2,2},{-1}};
+  uint64_t srcs_orig_poses[3][5] = {{0,1,2,3,0},{1,2,3},{UINT64_MAX}};
   size_t num_tgts[3] = {5, 3, 0};
 
   // generate initial weights
