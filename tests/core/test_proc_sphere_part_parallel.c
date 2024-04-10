@@ -57,7 +57,7 @@ int main(void) {
     size_t num_cells[5] = {2,1,1,1,1};
     struct dist_cell * cells = xmalloc(2 * sizeof(*cells));
 
-    for (int i = 0; i < num_cells[comm_rank]; ++i)
+    for (size_t i = 0; i < num_cells[comm_rank]; ++i)
       for (int j = 0; j < 3; ++j)
         cells[i].coord[j] = coords[comm_rank][i][j];
 
