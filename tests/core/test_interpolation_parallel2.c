@@ -20,11 +20,11 @@
 
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
-static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
-                      enum yac_interp_weights_reorder_type reorder_type);
+static void submain_1(
+  MPI_Comm comp_comm, enum yac_interp_weights_reorder_type reorder_type);
 
-static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
-                      enum yac_interp_weights_reorder_type reorder_type);
+static void submain_2(
+  MPI_Comm comp_comm, enum yac_interp_weights_reorder_type reorder_type);
 
 int main(int argc, char *argv[]) {
 
@@ -64,8 +64,8 @@ int main(int argc, char *argv[]) {
   MPI_Comm split_comm;
   MPI_Comm_split(MPI_COMM_WORLD, comp_flag, 0, &split_comm);
 
-  if (comp_flag) submain_1(MPI_COMM_WORLD, split_comm, reorder_type);
-  else           submain_2(MPI_COMM_WORLD, split_comm, reorder_type);
+  if (comp_flag) submain_1(split_comm, reorder_type);
+  else           submain_2(split_comm, reorder_type);
 
   MPI_Comm_free(&split_comm);
   xt_finalize();
@@ -117,8 +117,8 @@ int main(int argc, char *argv[]) {
  *    |       |       |       |       |
  *    +-------+-------+-------+-------+
  */
-static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
-                      enum yac_interp_weights_reorder_type reorder_type) {
+static void submain_2(
+  MPI_Comm comp_comm, enum yac_interp_weights_reorder_type reorder_type) {
 
   char const local_grid_name[] = "grid2";
   char const remote_grid_name[] = "grid1";
@@ -854,8 +854,8 @@ static void submain_2(MPI_Comm global_comm, MPI_Comm comp_comm,
  *    |       |       |       |       |
  *    +-------+-------+-------+-------+
  */
-static void submain_1(MPI_Comm global_comm, MPI_Comm comp_comm,
-                      enum yac_interp_weights_reorder_type reorder_type) {
+static void submain_1(
+  MPI_Comm comp_comm, enum yac_interp_weights_reorder_type reorder_type) {
 
   char const local_grid_name[] = "grid1";
   char const remote_grid_name[] = "grid2";
