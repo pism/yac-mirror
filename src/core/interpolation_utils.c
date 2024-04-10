@@ -70,7 +70,7 @@ static double ** allocate_buffer(
   size_t * buffer_sizes, size_t num_fields, size_t collection_size) {
 
   size_t total_buffer_size = 0;
-  for (int i = 0; i < num_fields; ++i)
+  for (size_t i = 0; i < num_fields; ++i)
     total_buffer_size += buffer_sizes[i];
   double ** buffer_data =
     xmalloc(collection_size * num_fields * sizeof(*buffer_data));
