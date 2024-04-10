@@ -37,6 +37,8 @@ static size_t do_search_check (struct interp_method * method,
                                size_t * tgt_points, size_t count,
                                struct yac_interp_weights * weights) {
 
+  UNUSED(weights);
+
   struct interp_method_check * method_check =
     (struct interp_method_check *)method;
 
