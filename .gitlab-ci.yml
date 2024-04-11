@@ -274,9 +274,10 @@ include:
   variables:
     AWK_SCRIPT: '/warning/ || /WARNING/ || /Warning/'
     CHECK_WARNINGS_FILE: make.err
-  after_script:
-    - awk "$AWK_SCRIPT" $CHECK_WARNINGS_FILE > awk.out
-    - "if [ -s awk.out ]; then cat awk.out; exit 166; fi"
+
+.check_warning_script: &check_warning_script
+  - awk "$AWK_SCRIPT" $CHECK_WARNINGS_FILE > awk.out
+  - "if [ -s awk.out ]; then cat awk.out; exit 166; fi"
 
 build_externals_levante_gcc:
   extends:
@@ -406,6 +407,7 @@ test_levante_gcc:
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
+    - *check_warning_script
   artifacts:
     when: on_failure
     paths:
@@ -445,6 +447,7 @@ test_levante_nvhpc:
       yac_cv_fc_is_contiguous_works=yes
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
+    - *check_warning_script
   artifacts:
     when: on_failure
     paths:
@@ -479,6 +482,7 @@ test_levante_nag:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
+    - *check_warning_script
   artifacts:
     when: on_failure
     paths:
@@ -514,6 +518,7 @@ test_levante_intel:
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
+    - *check_warning_script
   artifacts:
     when: on_failure
     paths:
@@ -551,6 +556,7 @@ test_levante_gcc_long_double_64:
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
+    - *check_warning_script
   artifacts:
     when: on_failure
     paths:
@@ -583,6 +589,7 @@ test_levante_gcc_core_only:
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
+    - *check_warning_script
   artifacts:
     when: on_failure
     paths:
@@ -599,7 +606,6 @@ test_levante_gcc_O3:
     - .init_build_levante_gcc
     - .init_externals
     - .init_python
-    - .check_warnings
   variables:
     CFLAGS: -O3 -g -Wall -fsignaling-nans
     FCFLAGS: -O3 -g -Wall -ffpe-trap=invalid
@@ -696,6 +702,7 @@ test_levante_gcc_disable_netcdf:
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
+    - *check_warning_script
   artifacts:
     when: on_failure
     paths:
@@ -735,6 +742,7 @@ test_levante_gcc_openmp:
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
+    - *check_warning_script
   artifacts:
     when: on_failure
     paths:
@@ -768,6 +776,7 @@ test_macos_gcc:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
     - make check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
+    - *check_warning_script
   artifacts:
     when: on_failure
     paths:
@@ -789,6 +798,7 @@ gen_doxy_html:
   script:
     - doxygen --version
     - doxygen doc/Doxyfile 2> >(tee $CHECK_WARNINGS_FILE)
+    - *check_warning_script
   artifacts:
     expire_in: 30min
     paths:
