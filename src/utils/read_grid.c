@@ -49,6 +49,8 @@ int yac_check_coord_units(int ncid, int varid) {
   UNUSED(ncid);
   UNUSED(varid);
   die("ERROR(yac_check_coord_units): YAC is built without the NetCDF support");
+
+  return -1;
 #else
 
   int is_degree = 0;
