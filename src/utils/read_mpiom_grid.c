@@ -10,14 +10,15 @@
 #include <stdio.h>
 #include <stdint.h>
 
-#ifdef YAC_NETCDF_ENABLED
-#include <netcdf.h>
-#endif
-
 #include "read_mpiom_grid.h"
 #include "geometry.h"
 #include "utils_common.h"
 #include "io_utils.h"
+
+#ifdef YAC_NETCDF_ENABLED
+
+#include <netcdf.h>
+
 
 static void get_mpiom_vertices(int ncid,
                                double **vertex_lon, // longitude of vertex coordinates
@@ -44,23 +45,6 @@ void yac_read_mpiom_grid_information(const char * filename, int * nbr_vertices,
                                      int ** cell_to_vertex, double ** x_vertices,
                                      double ** y_vertices, double ** x_cells,
                                      double ** y_cells, int ** cell_mask) {
-
-#ifndef YAC_NETCDF_ENABLED
-
-   UNUSED(filename);
-   UNUSED(nbr_vertices);
-   UNUSED(nbr_cells);
-   UNUSED(num_vertices_per_cell);
-   UNUSED(cell_to_vertex);
-   UNUSED(x_vertices);
-   UNUSED(y_vertices);
-   UNUSED(x_cells);
-   UNUSED(y_cells);
-   UNUSED(cell_mask);
-   die(
-     "ERROR(yac_read_mpiom_grid_information): "
-     "YAC is built without the NetCDF support");
-#else
 
   int ncid;
 
@@ -154,7 +138,6 @@ void yac_read_mpiom_grid_information(const char * filename, int * nbr_vertices,
     free(old_to_new_id);
   }
   YAC_HANDLE_ERROR(nc_close(ncid));
-#endif
 }
 
 void yac_read_part_mpiom_grid_information(
@@ -351,7 +334,6 @@ struct yac_basic_grid * yac_read_mpiom_basic_grid(
 
 /* ---------------------------------------------------------------- */
 
-#ifdef YAC_NETCDF_ENABLED
 static void get_mpiom_vertices(
   int ncid, double ** vertex_lon, double ** vertex_lat,
   size_t * nbr_vertices) {
@@ -499,7 +481,6 @@ static void get_mpiom_cell_mask(
 
   *cell_mask = temp_cell_mask;
 }
-#endif
 
 /* ---------------------------------------------------------------- */
 
@@ -588,3 +569,82 @@ static void remove_duplicated_coords(
 
   *temp_nbr_coords = new_nbr_coords;
 }
+
+#else
+
+struct yac_basic_grid_data yac_read_mpiom_basic_grid_data(
+  char const * filename) {
+
+   UNUSED(filename);
+   die(
+     "ERROR(yac_read_mpiom_basic_grid_data): "
+     "YAC is built without the NetCDF support");
+
+   return
+    yac_generate_basic_grid_data_reg_2d(
+      (size_t[]){0,0}, (int[]){0,0}, NULL, NULL);
+}
+
+struct yac_basic_grid * yac_read_mpiom_basic_grid(
+  char const * filename, char const * gridname) {
+
+   UNUSED(filename);
+   UNUSED(gridname);
+   die(
+     "ERROR(yac_read_mpiom_basic_grid): "
+     "YAC is built without the NetCDF support");
+
+   return NULL;
+}
+
+void yac_read_mpiom_grid_information(const char * filename, int * nbr_vertices,
+                                     int * nbr_cells, int ** num_vertices_per_cell,
+                                     int ** cell_to_vertex, double ** x_vertices,
+                                     double ** y_vertices, double ** x_cells,
+                                     double ** y_cells, int ** cell_mask) {
+
+   UNUSED(filename);
+   UNUSED(nbr_vertices);
+   UNUSED(nbr_cells);
+   UNUSED(num_vertices_per_cell);
+   UNUSED(cell_to_vertex);
+   UNUSED(x_vertices);
+   UNUSED(y_vertices);
+   UNUSED(x_cells);
+   UNUSED(y_cells);
+   UNUSED(cell_mask);
+   die(
+     "ERROR(yac_read_mpiom_grid_information): "
+     "YAC is built without the NetCDF support");
+}
+
+void yac_read_part_mpiom_grid_information(
+  const char * filename, int * num_vertices, int * num_cells,
+  int ** num_vertices_per_cell, int ** cell_to_vertex, double ** x_vertices,
+  double ** y_vertices, double ** x_cells,
+  double ** y_cells, int ** global_cell_id,
+  int ** cell_mask, int ** cell_core_mask,
+  int ** global_corner_id, int ** corner_core_mask, int rank, int size) {
+
+   UNUSED(filename);
+   UNUSED(num_vertices);
+   UNUSED(num_cells);
+   UNUSED(num_vertices_per_cell);
+   UNUSED(cell_to_vertex);
+   UNUSED(x_vertices);
+   UNUSED(y_vertices);
+   UNUSED(x_cells);
+   UNUSED(y_cells);
+   UNUSED(global_cell_id);
+   UNUSED(cell_mask);
+   UNUSED(cell_core_mask);
+   UNUSED(global_corner_id);
+   UNUSED(corner_core_mask);
+   UNUSED(rank);
+   UNUSED(size);
+   die(
+     "ERROR(yac_read_part_mpiom_grid_information): "
+     "YAC is built without the NetCDF support");
+}
+
+#endif // YAC_NETCDF_ENABLED
