@@ -150,7 +150,7 @@ static struct proc_sphere_part_node_data get_remote_data(
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
 
   int data_size;
-  void * recv_buffer;
+  void * recv_buffer = NULL;
 
   int order = local_group_comm.start < remote_group_comm.start;
 
