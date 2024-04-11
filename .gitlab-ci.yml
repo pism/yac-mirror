@@ -383,7 +383,7 @@ test_levante_gcc:
     - .init_python
     - .check_warnings
   variables:
-    AWK_SCRIPT: '!/_pyx/ && !/libfyaml.h/ && (/warning/ || /WARNING/ || /Warning/)'
+    AWK_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
     CFLAGS: -O2 -g -Wall -fsignaling-nans -Wall -Wextra -Wpedantic
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
   script:
@@ -427,7 +427,7 @@ test_levante_nvhpc:
     - .init_python
     - .check_warnings
   variables:
-    AWK_SCRIPT: '!/libfyaml.h/ && !/_pyx/ && !/diag_suppress/ && (/warning/ || /WARNING/ || /Warning/)'
+    AWK_SCRIPT: '!/_pyx/ && !/diag_suppress/ && (/warning/ || /WARNING/ || /Warning/)'
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
   script:

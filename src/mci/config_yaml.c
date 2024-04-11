@@ -6,7 +6,22 @@
 #include "config.h"
 #endif
 
+// libfyaml is not very clean...so we have to suppress some warnings
+
+#if defined(__NVCOMPILER)
+#  pragma diag_suppress unsigned_compare_with_zero
+#elif defined(__GNUC__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wpedantic"
+#  pragma GCC diagnostic ignored "-Wall"
+#  pragma GCC diagnostic ignored "-Wextra"
+#endif
 #include <libfyaml.h>
+#if defined(__NVCOMPILER)
+#  pragma diag_default unsigned_compare_with_zero
+#elif defined(__GNUC__)
+#  pragma GCC diagnostic pop
+#endif
 
 #include <stdlib.h>
 #include <string.h>
