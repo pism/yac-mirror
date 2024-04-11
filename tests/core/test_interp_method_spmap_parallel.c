@@ -216,7 +216,7 @@ int main(void) {
       {yac_interp_method_spmap_new(
          YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT,
          YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
-         YAC_INTERP_SPMAP_AVG, YAC_INTERP_SPMAP_SCALE_DEFAULT,
+         YAC_INTERP_SPMAP_WEIGHTED_DEFAULT, YAC_INTERP_SPMAP_SCALE_DEFAULT,
          YAC_INTERP_SPMAP_SRC_SPHERE_RADIUS_DEFAULT,
          YAC_INTERP_SPMAP_TGT_SPHERE_RADIUS_DEFAULT),
        yac_interp_method_fixed_new(-2.0), NULL};
@@ -423,7 +423,7 @@ int main(void) {
     struct interp_method * method_stack[] =
       {yac_interp_method_spmap_new(
          YAC_RAD * 1.1, YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
-         YAC_INTERP_SPMAP_AVG, YAC_INTERP_SPMAP_SCALE_DEFAULT,
+         YAC_INTERP_SPMAP_WEIGHTED_DEFAULT, YAC_INTERP_SPMAP_SCALE_DEFAULT,
          YAC_INTERP_SPMAP_SRC_SPHERE_RADIUS_DEFAULT,
          YAC_INTERP_SPMAP_TGT_SPHERE_RADIUS_DEFAULT),
        yac_interp_method_fixed_new(-2.0), NULL};
@@ -999,7 +999,7 @@ int main(void) {
     struct interp_method * method_stack[] =
       {yac_interp_method_spmap_new(
          YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT, YAC_RAD * 3.0,
-         YAC_INTERP_SPMAP_AVG, YAC_INTERP_SPMAP_SCALE_DEFAULT,
+         YAC_INTERP_SPMAP_WEIGHTED_DEFAULT, YAC_INTERP_SPMAP_SCALE_DEFAULT,
          YAC_INTERP_SPMAP_SRC_SPHERE_RADIUS_DEFAULT,
          YAC_INTERP_SPMAP_TGT_SPHERE_RADIUS_DEFAULT),
        yac_interp_method_fixed_new(-2.0), NULL};
