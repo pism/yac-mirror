@@ -5,11 +5,17 @@
 # run for all commits to the master branch and for merge requests to the
 # development repository
 workflow:
+  auto_cancel:
+    on_new_commit: none
+    on_job_failure: none
   rules:
     - if: $CI_COMMIT_BRANCH == "master"
     - if: $CI_PROJECT_ID != "413"
       when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      auto_cancel:
+        on_new_commit: interruptible
+        on_job_failure: all
     - if: $CI_PIPELINE_SOURCE == "web"
 
 # lint (development repository only):
