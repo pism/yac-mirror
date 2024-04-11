@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include <unistd.h>
+#include <limits.h>
 
 #include "vtk_output.h"
 #include "generate_cubed_sphere.h"
@@ -59,7 +60,7 @@ int main (void) {
     yac_vtk_write_cell_scalars_double(
       vtk_file, cell_scalars_double, num_cells, "cell_scalars_double");
 
-    unsigned point_scalars_uint[NUM_POINTS] = {-1, 0,1,2,3,4,5,6,7,8,9,10,11};
+    unsigned point_scalars_uint[NUM_POINTS] = {UINT_MAX, 0,1,2,3,4,5,6,7,8,9,10,11};
     int point_scalars_int[NUM_POINTS] = {-1, 0,1,2,3,4,5,6,7,8,9,10,11};
     float point_scalars_float[NUM_POINTS] = {-1, 0,1,2,3,4,5,6,7,8,9,10,11};
     double point_scalars_double[NUM_POINTS];
