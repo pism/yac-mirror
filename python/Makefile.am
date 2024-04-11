@@ -23,7 +23,7 @@ LDADD = \
 
 # A dummy library just to trigger Automake to inject all required rules:
 EXTRA_LIBRARIES = libdummypyyac.a
-nodist_libdummypyyac_a_SOURCES = yac.c
+nodist_libdummypyyac_a_SOURCES = yac_pyx.c
 
 all-local: python-bindings
 
@@ -35,7 +35,7 @@ setup_env = \
   YAC_OVERRIDE_PY_BUILD=$${YAC_OVERRIDE_PY_BUILD-yes}
 
 .PHONY: python-bindings
-python-bindings: setup.py yac.$(OBJEXT)
+python-bindings: setup.py yac_pyx.$(OBJEXT)
 	@cmd="$(setup_env) $(PYTHON) $< `test -z '$(AM_V_GEN)' && echo '-v' || echo '-q'` build --build-lib $(builddir)"; \
 	if test -n '$(AM_V_GEN)'; then \
 	  echo "  GEN     " $@; \
@@ -44,7 +44,7 @@ python-bindings: setup.py yac.$(OBJEXT)
 	fi; \
 	eval "$$cmd"
 
-yac.c: yac.pyx
+yac_pyx.c: yac.pyx
 	@cmd="$(PYTHON) -m cython `test -z '$(AM_V_GEN)' && echo '-v'` -o $@ -3 --cleanup 3 --module-name='yac._yac' $<"; \
 	if test -n '$(AM_V_GEN)'; then \
 	  echo "  GEN     " $@; \
@@ -68,7 +68,7 @@ install-exec-local:
 	$(setup_env) $(PYTHON) -m pip $(pip_install_args) . --prefix='$(DESTDIR)$(prefix)'
 
 mostlyclean-local:
-	-rm -f yac.c
+	-rm -f yac_pyx.c
 
 clean-local:
 	-rm -rf build yac.egg-info yac

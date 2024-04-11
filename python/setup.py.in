@@ -91,7 +91,7 @@ def fix_ldshared(original_ldshared, overriden_cc):
     return shlex.join(ldshared_prefix), ldshared_suffix
 
 
-extra_objects = [r"yac.@OBJEXT@"]
+extra_objects = [r"yac_pyx.@OBJEXT@"]
 
 # Setuptools does not support the LDADD and LIBS environment variables,
 # therefore, we pass their contents via the extra_link_args argument:
