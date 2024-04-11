@@ -308,8 +308,9 @@ build_externals_macos_gcc:
     - .init_build_macos_gcc
     - .build_externals
   variables:
-    CACHE_KEY: none
-  cache: []
+# Enforce 'git clean -ffdx' before fetching the cache to make sure that there is
+# no mismatch with the leftovers of the previous job:
+    GIT_STRATEGY: fetch
 
 setup_python_levante_gcc:
   extends:
