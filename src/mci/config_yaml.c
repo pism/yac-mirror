@@ -266,26 +266,30 @@ struct interp_method_parameter {
 #define DEF_ENUM_PARAM(NAME, DEFAULT, ...) \
   {.name = #NAME, \
    .type = ENUM_PARAM, \
-   .data.enum_param.valid_values = CAST_NAME_TYPE_PAIRS(__VA_ARGS__), \
-   .data.enum_param.num_valid_values = COUNT_NAME_TYPE_PAIRS(__VA_ARGS__), \
+   .data.enum_param = \
+     {.valid_values = CAST_NAME_TYPE_PAIRS(__VA_ARGS__), \
+      .num_valid_values = COUNT_NAME_TYPE_PAIRS(__VA_ARGS__)}, \
    .default_value.enum_value = (int)(DEFAULT)}
 #define DEF_INT_PARAM(NAME, DEFAULT, VALID_MIN, VALID_MAX) \
   {.name = #NAME, \
    .type = INT_PARAM, \
-   .data.int_param.valid_min = (int)(VALID_MIN), \
-   .data.int_param.valid_max = (int)(VALID_MAX), \
+   .data.int_param = \
+     {.valid_min = (int)(VALID_MIN), \
+      .valid_max = (int)(VALID_MAX)}, \
    .default_value.int_value = (int)(DEFAULT)}
 #define DEF_DBLE_PARAM(NAME, DEFAULT, VALID_MIN, VALID_MAX) \
   {.name = #NAME, \
    .type = DBLE_PARAM, \
-   .data.dble_param.valid_min = (double)(VALID_MIN), \
-   .data.dble_param.valid_max = (double)(VALID_MAX), \
+   .data.dble_param = \
+     {.valid_min = (double)(VALID_MIN), \
+      .valid_max = (double)(VALID_MAX)}, \
    .default_value.dble_value = (double)(DEFAULT)}
 #define DEF_DEG_PARAM(NAME, DEFAULT, VALID_MIN, VALID_MAX) \
   {.name = #NAME, \
    .type = DEG_PARAM, \
-   .data.dble_param.valid_min = (double)(VALID_MIN), \
-   .data.dble_param.valid_max = (double)(VALID_MAX), \
+   .data.dble_param = \
+     {.valid_min = (double)(VALID_MIN), \
+      .valid_max = (double)(VALID_MAX)}, \
    .default_value.dble_value = (double)(DEFAULT)}
 #define DEF_BOOL_PARAM(NAME, DEFAULT) \
   {.name = #NAME, \
