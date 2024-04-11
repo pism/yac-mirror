@@ -498,6 +498,8 @@ CONTAINS
         check_src =                                        &
           check_src_no_mask(                               &
             value, idx, collection_idx, with_field_mask)
+      CASE DEFAULT
+        check_src = .TRUE.
     END SELECT
   END FUNCTION
 
@@ -534,6 +536,8 @@ CONTAINS
             check_src(                                     &
               value, idx, collection_idx, with_field_mask, &
               source_mask_type))
+      CASE DEFAULT
+        check_tgt = .TRUE.
     END SELECT
   END FUNCTION
 
