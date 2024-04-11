@@ -18,19 +18,24 @@ program test_version
 
   call start_test("yac_version")
 
-  function_version = TRIM(yac_fget_version())
+  allocate(character(32) :: function_version)
+  function_version = yac_fget_version()
 
-  write(macro_version, '(A,I0,A,I0,A,I0,A)') &
-    "v", YAC_VERSION_MAJOR, ".", &
-         YAC_VERSION_MINOR, ".", &
-         YAC_VERSION_PATCH, &
-         YAC_VERSION_TWEAK
-  call test(TRIM(macro_version) == function_version)
+  call test(allocated(function_version))
 
-  write(macro_version, '(A,A)') "v", YAC_VERSION
-  call test(TRIM(macro_version) == function_version)
+  if (allocated(function_version)) then
+    write(macro_version, '(A,I0,A,I0,A,I0,A)') &
+      "v", YAC_VERSION_MAJOR, ".", &
+          YAC_VERSION_MINOR, ".", &
+          YAC_VERSION_PATCH, &
+          YAC_VERSION_TWEAK
+    call test(TRIM(macro_version) == TRIM(function_version))
 
-  print *, 'YAC Version: ' // TRIM(yac_fget_version())
+    write(macro_version, '(A,A)') "v", YAC_VERSION
+    call test(TRIM(macro_version) == TRIM(function_version))
+
+    print *, 'YAC Version: ' // TRIM(function_version)
+  end if
 
   call stop_test
 
