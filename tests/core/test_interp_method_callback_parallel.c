@@ -37,6 +37,10 @@ static void test3_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data);
+static void test4_callback(
+  double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
+  int const ** global_results_points, double ** result_weights,
+  size_t * result_count, void * user_data);
 static char const * grid_names[2] = {"src_grid", "tgt_grid"};
 
 int main(void) {
@@ -110,11 +114,11 @@ int main(void) {
     //---------------
 
     int is_tgt = comm_rank == 2;
-    double coordinates_x[2][4] = {{0.0,1.0,2.0,3.0}, {0.5,1.5,2.5}};
-    double coordinates_y[2][3] = {{0.0,1.0,2.0}, {0.5,1.5,2.5}};
-    size_t const num_cells[2][2] = {{3,2}, {2,2}};
+    double coordinates_x[2][5] = {{0.0,1.0,2.0,3.0}, {-0.5,0.5,1.5,2.5,3.5}};
+    double coordinates_y[2][4] = {{0.0,1.0,2.0}, {-0.5,0.5,1.5,2.5}};
+    size_t const num_cells[2][2] = {{3,2}, {4,3}};
     size_t local_start[2][2][2] = {{{0,0},{1,0}}, {{0,0}}};
-    size_t local_count[2][2][2] = {{{1,2},{2,2}}, {{2,2}}};
+    size_t local_count[2][2][2] = {{{1,2},{2,2}}, {{4,3}}};
     int with_halo = 0;
     for (size_t i = 0; i <= num_cells[is_tgt][0]; ++i)
       coordinates_x[is_tgt][i] *= YAC_RAD;
@@ -164,21 +168,28 @@ int main(void) {
       .cell_ids = cell_ids,
       .num_grid_cells = grid_data.num_cells};
     yac_func_compute_weights test_functions[] = {test1_callback,
-                                                 test2_callback};
-    void *user_data[] = {(void*)&num_src_fields,
-                         (void*)&grid_info};
-    double ref_tgt_data[][9] =
-      {{-1.0, -1.0, -1.0,
-        -1.0, -1.0, -1.0,
-        -1.0, -1.0, -1.0},
-       {0.5*0+0.125*(0+1+4+5), 0.5*1+0.125*(1+2+5+6), 0.5*2+0.125*(2+3+6+7),
-        0.5*3+0.125*(4+5+8+9), 0.5*4+0.125*(5+6+9+10), 0.5*5+0.125*(6+7+10+11),
-        -1.0, -1.0, -1.0}};
-    double collection_factor[] = {0.0, 10.0};
-    size_t num_test_functions =
-      sizeof(test_functions) / sizeof(test_functions[0]);
+                                                 test2_callback,
+                                                 test4_callback};
+    enum {
+      NUM_TEST_FUNCTIONS = sizeof(test_functions) / sizeof(test_functions[0])};
+    void *user_data[NUM_TEST_FUNCTIONS] =
+      {(void*)&num_src_fields, (void*)&grid_info, (void*)&grid_info};
+    double ref_tgt_data[NUM_TEST_FUNCTIONS][20] =
+      {{-1.0, -1.0, -1.0, -1.0, -1.0,
+        -1.0, -1.0, -1.0, -1.0, -1.0,
+        -1.0, -1.0, -1.0, -1.0, -1.0,
+        -1.0, -1.0, -1.0, -1.0, -1.0},
+       {-1.0, -1.0, -1.0, -1.0, -1.0,
+        -1.0, 0.5*0+0.125*(0+1+4+5), 0.5*1+0.125*(1+2+5+6), 0.5*2+0.125*(2+3+6+7), -1.0,
+        -1.0, 0.5*3+0.125*(4+5+8+9), 0.5*4+0.125*(5+6+9+10), 0.5*5+0.125*(6+7+10+11), -1.0,
+        -1.0, -1.0, -1.0, -1.0, -1.0},
+       {-1.0, -1.0, -1.0, -1.0, -1.0,
+        -1.0, -1.0, 0.5*1+0.125*(1+2+5+6), -1.0, -1.0,
+        -1.0, 0.5*3+0.125*(4+5+8+9), -1.0, 0.5*5+0.125*(6+7+10+11), -1.0,
+        -1.0, -1.0, -1.0, -1.0, -1.0}};
+    double collection_factor[] = {0.0, 10.0, 10.0};
 
-    for (size_t test_idx = 0; test_idx < num_test_functions; ++test_idx) {
+    for (size_t test_idx = 0; test_idx < NUM_TEST_FUNCTIONS; ++test_idx) {
 
       struct interp_method * method_stack[] =
         {yac_interp_method_callback_new(
@@ -477,4 +488,48 @@ static void test3_callback(
   global_results_points[0] = result_points;
   result_weights[0] = weight;
   result_count[0] = 1;
+}
+
+static void test4_callback(
+  double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
+  int const ** global_results_points, double ** result_weights,
+  size_t * result_count, void * user_data) {
+
+  UNUSED(tgt_coords);
+
+  struct grid_info * info = (struct grid_info *)user_data;
+
+  // consistency check
+  if ((info->num_grid_cells <= src_cell_idx) ||
+      (info->cell_ids[src_cell_idx] != src_cell_id)) {
+    fputs("ERROR(test2_callback): inconsistent data\n", stderr);
+    exit(EXIT_FAILURE);
+  }
+
+  static double vertex_weights[4] = {0.125, 0.125, 0.125, 0.125};
+  static double cell_weight[1] = {0.5};
+
+  static int vertex_result_points[4];
+  static int cell_result_points[1];
+
+  for (size_t i = 0; i < 4; ++i)
+    vertex_result_points[i] =
+      (int)(info->vertex_ids[info->cell_to_vertex[4*src_cell_idx + i]]);
+  cell_result_points[0] = (int)src_cell_id;
+
+  if (src_cell_id&1) {
+    global_results_points[0] = vertex_result_points;
+    global_results_points[1] = cell_result_points;
+    result_weights[0] = vertex_weights;
+    result_weights[1] = cell_weight;
+    result_count[0] = 4;
+    result_count[1] = 1;
+  } else {
+    global_results_points[0] = NULL;
+    global_results_points[1] = NULL;
+    result_weights[0] = NULL;
+    result_weights[1] = NULL;
+    result_count[0] = 0;
+    result_count[1] = 0;
+  }
 }
