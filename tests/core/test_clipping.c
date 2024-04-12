@@ -46,6 +46,22 @@ int main (void) {
   int test_major_idx = 0, test_minor_idx;
 
   TEST_GROUP_START();
+  TEST_START("clipping with an empty source cell");
+  {
+    struct yac_grid_cell SourceCells[] =
+      {generate_cell_deg(NULL, NULL, gc_edges, 0)};
+    struct yac_grid_cell TargetCell =
+      generate_cell_deg((double[]){0.0, 0.5, 0.0, -0.5},
+                        (double[]){-0.5, 0.0, 0.7, 0.0}, gc_edges, 4);
+    yac_cell_clipping(1, SourceCells, TargetCell, overlap_cell);
+    if (compare_cells(overlap_cell[0], SourceCells[0]))
+      PUT_ERR("ERROR: wrong clipping cell\n");
+    yac_free_grid_cell(&SourceCells[0]);
+    yac_free_grid_cell(&TargetCell);
+  }
+
+
+  TEST_GROUP_START();
   TEST_START("Simple test case with two quadrangle");
   /* source cell test data
 
