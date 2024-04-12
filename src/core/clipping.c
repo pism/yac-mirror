@@ -1620,7 +1620,9 @@ static size_t generate_point_list(
 
   reset_point_list(list);
 
-  if (cell.num_corners == 0) return 0;
+  YAC_ASSERT(
+    cell.num_corners >= 2,
+    "ERROR(generate_point_list): too few corners in cell");
 
   struct point_list_element * curr = get_free_point_list_element(list);
 
