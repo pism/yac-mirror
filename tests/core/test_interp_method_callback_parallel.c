@@ -57,6 +57,42 @@ int main(void) {
     return TEST_EXIT_CODE;
   }
 
+  { // test setting and getting callbacks
+
+    struct {
+      yac_func_compute_weights func;
+      char const * key;
+      int user_data;
+    } callbacks[] =
+      {{.func = test1_callback, .key = "test1", .user_data = 1},
+       {.func = test2_callback, .key = "test2", .user_data = 2},
+       {.func = test3_callback, .key = "test3", .user_data = 3}};
+    enum {NUM_CALLBACKS = sizeof(callbacks) / sizeof(callbacks[0])};
+
+    for (size_t i = 0; i < NUM_CALLBACKS; ++i)
+      yac_interp_method_callback_add_compute_weights_callback(
+        callbacks[i].func, (void*)&(callbacks[i].user_data), callbacks[i].key);
+    // add the second key again
+    yac_interp_method_callback_add_compute_weights_callback(
+      callbacks[1].func, (void*)&(callbacks[1].user_data), callbacks[1].key);
+
+    for (size_t i = 0; i < NUM_CALLBACKS; ++i) {
+
+      yac_func_compute_weights func;
+      void * user_data;
+
+      yac_interp_method_callback_get_compute_weights_callback(
+        callbacks[i].key, &func, &user_data);
+
+      if (func != callbacks[i].func)
+        PUT_ERR(
+          "ERROR in yac_interp_method_callback_get_compute_weights_callback");
+      if (user_data != (void*)&(callbacks[i].user_data))
+        PUT_ERR(
+          "ERROR in yac_interp_method_callback_get_compute_weights_callback");
+    }
+  }
+
   { // test with two source processes, one target process and two source fields
     // the global source grid is a 4x2 grid:
     //       08--14--09--15--10--16--11
