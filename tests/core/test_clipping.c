@@ -13,6 +13,14 @@
 #include "area.h"
 #include "test_common.h"
 
+#define TEST_GROUP_START() \
+  {++test_major_idx; test_minor_idx = 0;}
+#define TEST_START(DESC) \
+  { \
+    ++test_minor_idx; \
+    printf("%d.%d) %s\n", test_major_idx, test_minor_idx, (DESC)); \
+  }
+
 static void test_clipping(struct yac_grid_cell cells[2],
                           struct yac_grid_cell * ref_cells,
                           unsigned num_ref_cells);
@@ -35,10 +43,11 @@ int main (void) {
   yac_init_grid_cell(overlap_cell);
   yac_init_grid_cell(overlap_cell+1);
 
-  printf ("\n 1.) Simple test case with two quadrangle\n\n");
-  /* 1.) Simple test case with two quadrangle
+  int test_major_idx = 0, test_minor_idx;
 
-         source cell test data
+  TEST_GROUP_START();
+  TEST_START("Simple test case with two quadrangle");
+  /* source cell test data
 
               0.0 (lon) [2]
               0.7 (lat)
@@ -65,7 +74,6 @@ int main (void) {
              0.0  [2]
             -0.6
   */
-
   {
     double intersection[3], intersection_lon, intersection_lat;
 
@@ -91,10 +99,9 @@ int main (void) {
       1);
   }
 
-  printf ("\n 2.a) Simple test case with one quadrangle and one triangle \n\n");
-  /* 2.a) Simple test case with one quadrangle and one triangle
-
-         source cell test data
+  TEST_GROUP_START();
+  TEST_START("Simple test case with one quadrangle and one triangle");
+  /* source cell test data
 
               0.0 (lon) [2]
               0.7 (lat)
@@ -143,10 +150,8 @@ int main (void) {
       1);
   }
 
-  printf ("\n 2.b) Simple test case with one quadrangle and one triangle \n\n");
-  /* 2.b) Simple test case with one quadrangle and one triangle
-
-         source cell test data
+  TEST_START("Simple test case with one quadrangle and one triangle");
+  /* source cell test data
 
               0.0 (lon) [2]
               0.7 (lat)
@@ -201,10 +206,8 @@ int main (void) {
       1);
   }
 
-  printf ("\n 2.c) Simple test case with one quadrangle and one triangle \n\n");
-  /* 2.c) Simple test case with one quadrangle and one triangle
-
-         source cell test data
+  TEST_START("Simple test case with one quadrangle and one triangle");
+  /* source cell test data
 
               0.0 (lon) [2]
               0.7 (lat)
@@ -259,11 +262,10 @@ int main (void) {
       1);
   }
 
-  printf ("\n 3.) Two source cells overlapping one target cell\n\n");
+  TEST_GROUP_START();
+  TEST_START("Two source cells overlapping one target cell");
 
-  /* 3.) Two source cells overlapping one target cell
-
-     target cell test data
+  /* target cell test data
 
             0.0 (lon)
             0.7 (lat)
@@ -346,11 +348,9 @@ int main (void) {
     yac_free_grid_cell(&ref_cells[1]);
   }
 
-  printf ("\n 4.a.1) Simple cases: identity \n\n");
-
-  /* 4.a.1) Simple cases: identity
-
-     target cell test data
+  TEST_GROUP_START();
+  TEST_START("Simple cases: identity");
+  /* target cell test data
 
             0.0 (lon)
             0.5 (lat)
@@ -425,11 +425,8 @@ int main (void) {
     yac_free_grid_cell(&ref_cells[1]);
   }
 
-  printf ("\n 4.a.2) Simple cases: identity \n\n");
-
-  /* 4.a.2) Simple cases: identity
-
-     target cell test data
+  TEST_START("Simple cases: identity");
+  /* target cell test data
 
             0.0 (lon)
             0.5 (lat)
@@ -474,11 +471,8 @@ int main (void) {
       1);
   }
 
-  printf ("\n 4.b) Simple cases: inside cell\n\n");
-
-  /* 4.b) Simple cases: source inside target cell
-
-     target cell test data
+  TEST_START("Simple cases: source inside target cell");
+  /* target cell test data
 
             0.0 (lon)
             0.5 (lat)
@@ -523,11 +517,8 @@ int main (void) {
       1);
   }
 
-  printf ("\n 4.c) Simple cases: target inside source cell\n\n");
-
-  /* 4.c) Simple cases: target inside source cell
-
-     target cell test data
+  TEST_START("Simple cases: target inside source cell");
+  /* target cell test data
 
             0.0 (lon)
             0.5 (lat)
@@ -572,11 +563,8 @@ int main (void) {
       1);
   }
 
-  printf ("\n 4.d) Simple cases: degenerated cell \n\n");
-
-  /* 4.d) Simple cases: degenerated cell
-
-     target cell test data
+  TEST_START("Simple cases: degenerated cell");
+  /* target cell test data
 
             0.0 (lon)
             0.5 (lat)
@@ -619,7 +607,8 @@ int main (void) {
       1);
   }
 
-  printf ("\n 5.) Special case from ICON_toy \n\n");
+  TEST_GROUP_START();
+  TEST_START("Special case from ICON_toy");
   /* 5.) source cell test data
 
      +------+
@@ -685,7 +674,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 6.) Special case from ICON_toy \n\n");
+  TEST_START("Special case from ICON_toy");
   /* 6.) source cell test data
 
      +------+  0.5
@@ -751,7 +740,8 @@ int main (void) {
       1);
   }
 
-  printf ("\n 7.) Special case in which no corner on any square is within the other \n\n");
+  TEST_GROUP_START();
+  TEST_START("Special case in which no corner on any square is within the other");
   /* 7.) source cell test data
 
      +------+  0.5
@@ -811,7 +801,8 @@ int main (void) {
       1);
   }
 
-  printf ("\n 8.1) Test non intersecting cells \n\n");
+  TEST_GROUP_START();
+  TEST_START("Test non intersecting cells");
   /* 8.) source cell test data
 
      +------+ 1
@@ -846,7 +837,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 8.2) Test non intersecting cells \n\n");
+  TEST_START("Test non intersecting cells");
   /* 8.) source cell test data
 
      +------+ 1
@@ -881,7 +872,8 @@ int main (void) {
       1);
   }
 
-  printf ("\n 9.) triangle-square intersection \n\n");
+  TEST_GROUP_START();
+  TEST_START("triangle-square intersection");
   /* 9.) source cell test data
 
     -1.5     1.5
@@ -940,7 +932,8 @@ int main (void) {
       1);
   }
 
-  printf ("\n 10.1) touching edges of two triangles \n\n");
+  TEST_GROUP_START();
+  TEST_START("touching edges of two triangles");
   /* 10.1) source cell test data
 
        /\     1
@@ -975,8 +968,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 10.2) touching edges \n\n");
-
+  TEST_START("touching edges")
   {
     test_clipping(
       // input cells
@@ -992,7 +984,8 @@ int main (void) {
       1);
   }
 
-  printf ("\n 11.1) test from test_interpolation_method_conserv.x \n\n");
+  TEST_GROUP_START();
+  TEST_START("test from test_interpolation_method_conserv.x");
   /* 11.) source cell test data
 
      +------+  0
@@ -1028,7 +1021,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 11.2) test from test_interpolation_method_conserv.x \n\n");
+  TEST_START("test from test_interpolation_method_conserv.x");
   /* 11.) source cell test data
 
     -1      0
@@ -1064,7 +1057,8 @@ int main (void) {
       1);
   }
 
-    printf ("\n 12.1) some mean tests \n\n");
+  TEST_GROUP_START();
+  TEST_START("some mean tests");
     /* cell a
 
        +------+  60
@@ -1116,7 +1110,7 @@ int main (void) {
       2);
   }
 
-  printf ("\n 12.2) some mean tests \n\n");
+  TEST_START("some mean tests");
   /* cell a
 
      +------+  60
@@ -1168,7 +1162,7 @@ int main (void) {
       2);
   }
 
-  printf ("\n 12.3) some mean tests \n\n");
+  TEST_START("some mean tests");
   /* cell a
 
      +------+  60
@@ -1230,7 +1224,7 @@ int main (void) {
       2);
   }
 
-  printf ("\n 12.4) some mean tests \n\n");
+  TEST_START("some mean tests");
   /* cell a
 
      +------+  60
@@ -1288,7 +1282,7 @@ int main (void) {
       2);
   }
 
-  printf ("\n 12.5) some mean tests \n\n");
+  TEST_START("some mean tests");
   /* cell a
 
      +------+  60
@@ -1346,7 +1340,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 12.6) some mean tests \n\n");
+  TEST_START("some mean tests");
     /* cell a
 
        +------+  60
@@ -1399,7 +1393,7 @@ int main (void) {
       2);
   }
 
-  printf ("\n 12.7) some mean tests \n\n");
+  TEST_START("some mean tests");
     /* cell a
 
        +------+  60
@@ -1464,7 +1458,7 @@ int main (void) {
       1);
   }
 
-    printf ("\n 12.8) some mean tests \n\n");
+  TEST_START("some mean tests");
     /* cell a
 
        +------+  60
@@ -1507,7 +1501,7 @@ int main (void) {
       2);
   }
 
-    printf ("\n 12.9) some mean tests \n\n");
+  TEST_START("some mean tests");
     /* cell a
 
        +------+  60
@@ -1546,7 +1540,7 @@ int main (void) {
       1);
   }
 
-    printf ("\n 12.10) some mean tests \n\n");
+  TEST_START("some mean tests");
     /* cell a
 
        +------+  60
@@ -1585,7 +1579,7 @@ int main (void) {
       1);
   }
 
-    printf ("\n 12.11) some mean tests \n\n");
+  TEST_START("some mean tests");
     /* cell a
 
        +------+  60
@@ -1628,7 +1622,7 @@ int main (void) {
       2);
   }
 
-    printf ("\n 12.12) some mean tests \n\n");
+  TEST_START("some mean tests");
     /* cell a
 
        +------+ -40
@@ -1665,7 +1659,7 @@ int main (void) {
       1);
   }
 
-    printf ("\n 12.13) some mean tests \n\n");
+  TEST_START("some mean tests");
     /* cell a
 
        +------+  60
@@ -1714,7 +1708,7 @@ int main (void) {
       1);
   }
 
-    printf ("\n 12.14) some mean tests \n\n");
+  TEST_START("some mean tests");
     /* cell a
 
        +------+  60
@@ -1768,7 +1762,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 12.15) some mean tests \n\n");
+  TEST_START("some mean tests");
   /* cell a
 
      +------+  60
@@ -1833,7 +1827,7 @@ int main (void) {
       2);
   }
 
-  printf ("\n 12.16) some mean tests \n\n");
+  TEST_START("some mean tests");
   /* cell a
 
      +------+  60
@@ -1883,7 +1877,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 12.17) some mean tests \n\n");
+  TEST_START("some mean tests");
   /* cell a
 
      +------+  20
@@ -1936,7 +1930,7 @@ int main (void) {
       1);
   }
 
-    printf ("\n 12.18) some mean tests \n\n");
+  TEST_START("some mean tests");
     /* cell a
 
        +------+  60
@@ -1984,7 +1978,7 @@ int main (void) {
       1);
   }
 
-    printf ("\n 12.20) some mean tests \n\n");
+  TEST_START("some mean tests");
     /* cell a
 
        +------+  60
@@ -2024,7 +2018,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 12.21) some mean tests \n\n");
+  TEST_START("some mean tests");
   /* cell a
 
      +------+  60
@@ -2080,7 +2074,7 @@ int main (void) {
       1);
   }
 
-    printf ("\n 12.22) some mean tests \n\n");
+  TEST_START("some mean tests");
     /* cell a
 
        +------+  60
@@ -2136,7 +2130,7 @@ int main (void) {
       1);
   }
 
-    printf ("\n 12.23) some mean tests \n\n");
+  TEST_START("some mean tests");
     /* cell a
 
        +------+  60
@@ -2223,7 +2217,7 @@ int main (void) {
       3);
   }
 
-    printf ("\n 12.24) some mean tests \n\n");
+  TEST_START("some mean tests");
     /* cell a
 
        +------+  60
@@ -2307,7 +2301,7 @@ int main (void) {
       3);
   }
 
-  printf ("\n 12.25) some mean tests \n\n");
+  TEST_START("some mean tests");
   /* cell a
 
      +------+  60
@@ -2370,7 +2364,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 12.26) some mean tests \n\n");
+  TEST_START("some mean tests");
   /* cell a (circle around a pole)
 
          .--.
@@ -2414,7 +2408,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 12.27) some mean tests \n\n");
+  TEST_START("some mean tests");
   /* cell a (circle around a pole)
 
        .-""-.
@@ -2459,7 +2453,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 12.28) some mean tests \n\n");
+  TEST_START("some mean tests");
   /* cell a (circle around a pole)
 
        .-""-.
@@ -2500,7 +2494,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 12.29) some mean tests \n\n");
+  TEST_START("some mean tests");
   /* cell a (circle around a pole; made of lat circle edges)
 
        .-""-.
@@ -2547,7 +2541,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 12.30) some mean tests \n\n");
+  TEST_START("some mean tests");
   /* cell a (circle around a pole; made of lat circle edges)
 
        .-""-.
@@ -2626,7 +2620,8 @@ int main (void) {
       1);
   }
 
-  printf ("\n 13.) example taken from bug report by Uwe \n\n");
+  TEST_GROUP_START();
+  TEST_START("example taken from bug report by Uwe");
 
   /* 13.) source cell test data
 
@@ -2663,7 +2658,8 @@ int main (void) {
       1);
   }
 
-  printf ("\n 14.1) example taken from icon toy \n\n");
+  TEST_GROUP_START();
+  TEST_START("example taken from icon toy");
 
   /* 14.1) source cell test data
 
@@ -2700,7 +2696,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 14.2) example taken from icon toy \n\n");
+  TEST_START("example taken from icon toy");
 
   {
     double intersection[3], intersection_lon, intersection_lat;
@@ -2729,7 +2725,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 14.3) example taken from icon toy \n\n");
+  TEST_START("example taken from icon toy");
 
   {
 
@@ -2801,7 +2797,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 14.4) example provided by Uwe \n\n");
+  TEST_START("example provided by Uwe");
 
   {
 
@@ -2843,7 +2839,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 14.5) example taken from icon toy \n\n");
+  TEST_START("example taken from icon toy");
 
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
@@ -2914,9 +2910,8 @@ int main (void) {
       2);
   }
 
-  printf ("\n 14.6) example in which all coordinates are 0 (occurred in a test"
-          " of Uwe due to erroneous input data) \n\n");
-
+  TEST_START("example in which all coordinates are 0 (occurred in a test"
+             " of Uwe due to erroneous input data)")
   {
     test_clipping(
       // input cells
@@ -2933,7 +2928,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 14.7) example example take from ICON_toy \n\n");
+  TEST_START("example example take from ICON_toy");
   {
     test_clipping(
       // input cells
@@ -2962,7 +2957,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 14.8) example take from ICON_toy \n\n");
+  TEST_START("example take from ICON_toy");
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
@@ -3029,7 +3024,7 @@ int main (void) {
       2);
   }
 
-  printf ("\n 14.9) example example take from ICON_toy \n\n");
+  TEST_START("example example take from ICON_toy");
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
@@ -3088,7 +3083,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 14.10) example example take from ICON_toy \n\n");
+  TEST_START("example example take from ICON_toy");
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
@@ -3152,7 +3147,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 14.11) example example take from ICON_toy \n\n");
+  TEST_START("example example take from ICON_toy");
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
@@ -3217,7 +3212,7 @@ int main (void) {
       2);
   }
 
-  printf ("\n 14.12) example example take from ICON_toy \n\n");
+  TEST_START("example example take from ICON_toy");
   {
 
     test_clipping(
@@ -3246,7 +3241,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 14.13) example example take from ICON_toy \n\n");
+  TEST_START("example example take from ICON_toy");
   {
 
     test_clipping(
@@ -3275,7 +3270,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 14.14) example example take from ICON_toy \n\n");
+  TEST_START("example example take from ICON_toy");
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
@@ -3348,7 +3343,7 @@ int main (void) {
       2);
   }
 
-  printf ("\n 14.15) example example take from ICON_toy \n\n");
+  TEST_START("example example take from ICON_toy");
   {
     test_clipping(
 
@@ -3388,7 +3383,8 @@ int main (void) {
       1);
   }
 
-  printf ("\n 15) example provided by Uwe \n\n");
+  TEST_GROUP_START();
+  TEST_START("example provided by Uwe");
   {
 
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
@@ -3459,7 +3455,8 @@ int main (void) {
       1);
   }
 
-  printf ("\n 16.1) example provided by Rene \n\n");
+  TEST_GROUP_START();
+  TEST_START("example provided by Rene");
   {
 
     test_clipping(
@@ -3492,7 +3489,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 16.2) example provided by Rene \n\n");
+  TEST_START("example provided by Rene");
   {
     double intersection[3], intersection_lon, intersection_lat;
 
@@ -3541,7 +3538,7 @@ int main (void) {
       2);
   }
 
-  printf ("\n 16.3) example provided by Rene \n\n");
+  TEST_START("example provided by Rene");
   {
 
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
@@ -3603,7 +3600,8 @@ int main (void) {
       2);
   }
 
-  printf ("\n 17.1) handling of 'triangle' in which all corners on on a gc \n\n");
+  TEST_GROUP_START();
+  TEST_START("handling of 'triangle' in which all corners on on a gc");
   {
     test_clipping(
 
@@ -3622,7 +3620,7 @@ int main (void) {
       2);
   }
 
-  printf ("\n 17.1) handling of 'triangle' in which all corners on on a gc \n\n");
+  TEST_START("handling of 'triangle' in which all corners on on a gc");
   {
     test_clipping(
 
@@ -3641,7 +3639,7 @@ int main (void) {
       2);
   }
 
-  printf ("\n 17.2)\n\n");
+  TEST_START("");
   {
 
     test_clipping(
@@ -3673,7 +3671,7 @@ int main (void) {
       1);
   }
 
-  printf ("\n 17.3)\n\n");
+  TEST_START("");
   {
 
     double intersection[3], intersection_lon, intersection_lat;
@@ -3729,7 +3727,8 @@ int main (void) {
       1);
   }
 
-  printf ("\n 18.1) lon-lat cell that touches the pole \n\n");
+  TEST_GROUP_START();
+  TEST_START("lon-lat cell that touches the pole");
   /* cell a (circle around a pole; made of lat circle edges)
 
        .-""-.
@@ -3769,7 +3768,8 @@ int main (void) {
       1);
   }
 
-  printf ("\n 19.1) two square that partially share two edges \n\n");
+  TEST_GROUP_START();
+  TEST_START("two square that partially share two edges");
   /* 11.) source cell test data
 
     -1      1
@@ -3805,7 +3805,8 @@ int main (void) {
       1);
   }
 
-  printf ("\n 20.1) two polygons with two edges touch in a single point\n\n");
+  TEST_GROUP_START();
+  TEST_START("two polygons with two edges touch in a single point");
   /* 11.) source cell test data
 
     -10     10
@@ -3850,7 +3851,8 @@ int main (void) {
       1);
   }
 
-  printf ("\n 20.2) two polygons with two edges touch in a single point\n\n");
+
+  TEST_START("two polygons with two edges touch in a single point");
   /* 11.) source cell test data
 
     -15     15
@@ -3899,7 +3901,8 @@ int main (void) {
       2);
   }
 
-  printf ("\n 21.1) one cell is empty\n\n");
+  TEST_GROUP_START();
+  TEST_START("one cell is empty");
   /* 11.) source cell test data
 
      +------+
@@ -3924,7 +3927,8 @@ int main (void) {
       1);
   }
 
-  printf ("\n 22.1) star-shaped cell\n\n");
+  TEST_GROUP_START();
+  TEST_START("star-shaped cell");
   /* source cell test data
 
 
