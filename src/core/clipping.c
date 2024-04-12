@@ -274,23 +274,22 @@ void yac_compute_overlap_areas (size_t N,
 
 /* ------------------------- */
 
-static enum yac_cell_type get_cell_type(struct yac_grid_cell target_cell) {
+static enum yac_cell_type get_cell_type(struct yac_grid_cell cell) {
 
-  YAC_ASSERT(
-    target_cell.num_corners > 0, "ERROR(get_cell_type): cell without edge")
+  if (cell.num_corners == 0) return YAC_GREAT_CIRCLE_CELL;
 
   enum yac_cell_type cell_type = YAC_MIXED_CELL;
 
   // if the cell is a typical lon-lat cell
-  if ((target_cell.num_corners == 4) &&
-      ((target_cell.edge_type[0] == YAC_LAT_CIRCLE_EDGE &&
-        target_cell.edge_type[1] == YAC_LON_CIRCLE_EDGE &&
-        target_cell.edge_type[2] == YAC_LAT_CIRCLE_EDGE &&
-        target_cell.edge_type[3] == YAC_LON_CIRCLE_EDGE) ||
-       (target_cell.edge_type[0] == YAC_LON_CIRCLE_EDGE &&
-        target_cell.edge_type[1] == YAC_LAT_CIRCLE_EDGE &&
-        target_cell.edge_type[2] == YAC_LON_CIRCLE_EDGE &&
-        target_cell.edge_type[3] == YAC_LAT_CIRCLE_EDGE))) {
+  if ((cell.num_corners == 4) &&
+      ((cell.edge_type[0] == YAC_LAT_CIRCLE_EDGE &&
+        cell.edge_type[1] == YAC_LON_CIRCLE_EDGE &&
+        cell.edge_type[2] == YAC_LAT_CIRCLE_EDGE &&
+        cell.edge_type[3] == YAC_LON_CIRCLE_EDGE) ||
+       (cell.edge_type[0] == YAC_LON_CIRCLE_EDGE &&
+        cell.edge_type[1] == YAC_LAT_CIRCLE_EDGE &&
+        cell.edge_type[2] == YAC_LON_CIRCLE_EDGE &&
+        cell.edge_type[3] == YAC_LAT_CIRCLE_EDGE))) {
 
     cell_type = YAC_LON_LAT_CELL;
 
@@ -300,9 +299,9 @@ static enum yac_cell_type get_cell_type(struct yac_grid_cell target_cell) {
 
     // count the number of edges for each type
     // (lon edges are counted as gc ones)
-    for (size_t i = 0; i < target_cell.num_corners; ++i)
-      if (target_cell.edge_type[i] == YAC_LON_CIRCLE_EDGE ||
-          target_cell.edge_type[i] == YAC_GREAT_CIRCLE_EDGE)
+    for (size_t i = 0; i < cell.num_corners; ++i)
+      if (cell.edge_type[i] == YAC_LON_CIRCLE_EDGE ||
+          cell.edge_type[i] == YAC_GREAT_CIRCLE_EDGE)
         count_great_circle_edges++;
       else
         count_lat_edges++;
@@ -312,9 +311,9 @@ static enum yac_cell_type get_cell_type(struct yac_grid_cell target_cell) {
     if ((count_lat_edges == 1) && (count_great_circle_edges == 2)) {
 
       size_t i;
-      for (i = 0; i < 3; ++i) if (target_cell.edge_type[i] == YAC_LAT_CIRCLE_EDGE) break;
+      for (i = 0; i < 3; ++i) if (cell.edge_type[i] == YAC_LAT_CIRCLE_EDGE) break;
       size_t pol_index = (3 + i - 1) % 3;
-      if (fabs(fabs(target_cell.coordinates_xyz[pol_index][2])-1.0) <
+      if (fabs(fabs(cell.coordinates_xyz[pol_index][2])-1.0) <
           yac_angle_low_tol) cell_type = YAC_LON_LAT_CELL;
 
     // if the cell only consists of great circle edges
