@@ -891,13 +891,19 @@ int yac_point_on_edge(
     (circle_type == POINT),
     "ERROR(yac_point_on_edge): unknown edge type.")
 
+  YAC_ASSERT(
+    (circle_type != LAT_CIRCLE) || (fabs(a[2] - b[2]) < tol),
+    "ERROR(yac_point_on_edge): "
+    "LAT_CIRCLE but edge vertices do not have the same latitude");
+
   switch (circle_type) {
     default:
     case (GREAT_CIRCLE):
     case (LON_CIRCLE):
       return vector_is_between(a, b, p, sq_len_diff_vec(a, b));
     case (LAT_CIRCLE):
-      return vector_is_between_lat(a, b, p);
+      if (fabs(p[2] - a[2]) < tol) return vector_is_between_lat(a, b, p);
+      return 0;
     case(POINT):
       return points_are_identically(p, a);
   }
