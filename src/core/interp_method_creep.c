@@ -182,9 +182,6 @@ static void pack_result_stencils(
     total_pack_size += (size_t)position;
   }
 
-  if (total_pack_size != temp_total_pack_size)
-    pack_data_ = xrealloc(pack_data_, total_pack_size);
-
   *pack_data = pack_data_;
 }
 
