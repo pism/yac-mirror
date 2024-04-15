@@ -157,6 +157,10 @@ static void pack_result_stencils(
   for (size_t i = 0; i < result_count; ++i)
     temp_total_pack_size += (size_t)(pack_sizes[i]);
 
+  YAC_ASSERT(
+    temp_total_pack_size <= INT_MAX,
+    "ERROR(pack_result_stencils): pack size exceeds INT_MAX")
+
   void * pack_data_ = xmalloc(temp_total_pack_size);
   size_t total_pack_size = 0;
 
