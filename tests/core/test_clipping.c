@@ -4002,6 +4002,65 @@ int main (void) {
     check_weight_correction(weights, num_weights, ref_weights);
   }
 
+//-----------------test yac_point_on_edge------------------------------------
+
+  {
+    double points_LL[][2] = {{0.0,0.0}, {45.0, 45.0}, {45.0+180.0,-45.0}, {90.0,90.0}};
+    struct {
+      union {
+        double ll[2], xyz[3];
+      } a, b;
+      enum yac_circle_type type;
+    } edges[] =
+      {{.a.ll = {-5.0, 0.0}, .b.ll = {5.0, 0.0}, .type = GREAT_CIRCLE},
+       {.a.ll = {0.0, 0.0}, .b.ll = {45.0, 45.0}, .type = GREAT_CIRCLE},
+       {.a.ll = {10.0, 5.0}, .b.ll = {10.0, 10.0}, .type = GREAT_CIRCLE},
+       {.a.ll = {10.0, 85.0}, .b.ll = {10.0+180.0, 88.0}, .type = GREAT_CIRCLE},
+       {.a.ll = {10.0, 85.0}, .b.ll = {10.0+180.0, 90.0}, .type = GREAT_CIRCLE},
+       {.a.ll = {1.0, 1.0}, .b.ll = {1.0, 1.1}, .type = GREAT_CIRCLE},
+       {.a.ll = {-5.0, 0.0}, .b.ll = {5.0, 0.0}, .type = LAT_CIRCLE},
+       {.a.ll = {35.0, 45.0}, .b.ll = {44.0, 45.0}, .type = LAT_CIRCLE},
+       {.a.ll = {44.0, 45.0}, .b.ll = {46.0, 45.0}, .type = LAT_CIRCLE},
+       {.a.ll = {5.0, 90.0}, .b.ll = {10.0, 90.0}, .type = LAT_CIRCLE},
+       {.a.ll = {5.0, 60.0}, .b.ll = {10.0, 60.0}, .type = LAT_CIRCLE},
+       {.a.ll = {0.0, -5.0}, .b.ll = {0.0, 5.0}, .type = LON_CIRCLE},
+       {.a.ll = {45.0, 45.0}, .b.ll = {45.0, 47.0}, .type = LON_CIRCLE},
+       {.a.ll = {10.0, 85.0}, .b.ll = {10.0, 90.0}, .type = LON_CIRCLE},
+       {.a.ll = {20.0, 30.0}, .b.ll = {20.0, 35.0}, .type = LON_CIRCLE},
+       {.a.ll = {0.0, 0.0}, .b.ll = {0.0, 0.0}, .type = POINT},
+       {.a.ll = {1.0, 1.0}, .b.ll = {1.0, 1.0}, .type = POINT},
+       {.a.ll = {15.0, 90.0}, .b.ll = {15.0, 90.0}, .type = POINT}};
+    enum {
+      NUM_POINTS = sizeof(points_LL) / sizeof(points_LL[0]),
+      NUM_EDGES = sizeof(edges) / sizeof(edges[0]),
+    };
+
+    int ref_results[NUM_POINTS][NUM_EDGES] = {
+      {1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0},
+      {0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0},
+      {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+      {0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1}};
+
+    for (size_t i = 0; i < NUM_EDGES; ++i) {
+      LLtoXYZ_deg(edges[i].a.ll[0], edges[i].a.ll[1], edges[i].a.xyz);
+      LLtoXYZ_deg(edges[i].b.ll[0], edges[i].b.ll[1], edges[i].b.xyz);
+    }
+    for (size_t point_idx = 0; point_idx < NUM_POINTS; ++point_idx) {
+
+      double point[3];
+      LLtoXYZ_deg(
+        points_LL[point_idx][0], points_LL[point_idx][1], point);
+
+      for (size_t edge_idx = 0; edge_idx < NUM_EDGES; ++edge_idx)
+        if (yac_point_on_edge(
+              point, edges[edge_idx].a.xyz, edges[edge_idx].b.xyz,
+              edges[edge_idx].type) != ref_results[point_idx][edge_idx]) {
+          fprintf(stderr, "points_idx = %zu, edge_idx = %zu\n", point_idx, edge_idx);
+          PUT_ERR("ERROR in yac_point_on_edge");
+        }
+    }
+  }
+
   yac_free_grid_cell(overlap_cell);
   yac_free_grid_cell(overlap_cell+1);
 
