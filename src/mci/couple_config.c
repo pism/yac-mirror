@@ -16,6 +16,7 @@
 #include "yac.h"
 #include "mtime_calendar.h"
 #include "utils_common.h"
+#include "config_yaml.h"
 
 struct yac_couple_config_grid {
   char const * name;
@@ -78,6 +79,9 @@ struct yac_couple_config {
   char const * start_datetime;
   char const * end_datetime;
 
+  char const * config_filename;
+  enum yac_config_filetype config_filetype;
+
   struct yac_couple_config_grid * grids;
   size_t num_grids;
 
@@ -95,6 +99,9 @@ struct yac_couple_config * yac_couple_config_new() {
 
   couple_config->start_datetime = NULL;
   couple_config->end_datetime = NULL;
+
+  couple_config->config_filename = NULL;
+  couple_config->config_filetype = YAC_CONFIG_FILETYPE_INVALID;
 
   couple_config->grids = NULL;
   couple_config->num_grids = 0;
@@ -280,6 +287,26 @@ static void couple_config_sync_calendar(MPI_Comm comm) {
   // set calendar (if local process has already defined a calendar,
   // the definition is checked for consistency)
   yac_cdef_calendar(calendar);
+}
+
+static void couple_config_sync_config_filetype(
+  enum yac_config_filetype * filetype, MPI_Comm comm) {
+
+  int filetype_ = (int)*filetype;
+
+  // distribute filetype
+  yac_mpi_call(
+    MPI_Allreduce(
+      MPI_IN_PLACE, &filetype_, 1, MPI_INT, MPI_MIN, comm), comm);
+
+  // check for consistency
+  YAC_ASSERT(
+    (*filetype == YAC_CONFIG_FILETYPE_INVALID) ||
+    ((int)*filetype == filetype_),
+    "ERROR(couple_config_sync_config_filetype): "
+    "inconsistent defintion of output configuration filetype");
+
+  *filetype = (enum yac_config_filetype)filetype_;
 }
 
 static void yac_couple_config_component_merge(
@@ -577,6 +604,8 @@ void yac_couple_config_delete(struct yac_couple_config * couple_config) {
 
   free((void*)couple_config->start_datetime);
   free((void*)couple_config->end_datetime);
+
+  free((void*)couple_config->config_filename);
 
   for (size_t i = 0; i < couple_config->num_grids; ++i){
     yac_couple_config_grid_free(couple_config->grids + i);
@@ -2493,6 +2522,14 @@ static void couple_config_sync_time(
     "end_datetime", (char**)&(couple_config->end_datetime), comm);
 }
 
+static void couple_config_sync_config_file(
+  struct yac_couple_config * couple_config, MPI_Comm comm) {
+
+  couple_config_sync_string(
+    "config_filename", (char**)&(couple_config->config_filename), comm);
+  couple_config_sync_config_filetype(&(couple_config->config_filetype), comm);
+}
+
 struct dist_merge_vtable {
   size_t(*get_pack_size)(size_t, void*, MPI_Comm);
   void(*pack)(size_t, void*, void *, int, int *, MPI_Comm);
@@ -2796,7 +2833,94 @@ void yac_couple_config_sync(
   // sync time stuff
   couple_config_sync_time(couple_config, comm);
 
+  // sync output configuration
+  couple_config_sync_config_file(couple_config, comm);
+
   merge_grids(couple_config, comm);
   merge_components(couple_config, comm);
   merge_couples(couple_config, comm);
+
+  if (couple_config->config_filetype != YAC_CONFIG_FILETYPE_INVALID) {
+
+    int rank;
+    MPI_Comm_rank(comm, &rank);
+
+    // rank 0 writes the coupling configuration to file
+    if (rank == 0) {
+
+      FILE * config_file = fopen(couple_config->config_filename, "w");
+
+      YAC_ASSERT_F(
+        config_file != NULL,
+        "ERROR(yac_couple_config_sync): "
+        "failed to create coupling configuration file \"%s\"",
+        couple_config->config_filename);
+
+      YAC_ASSERT_F(
+        (couple_config->config_filetype == YAC_CONFIG_FILETYPE_YAML) ||
+        (couple_config->config_filetype == YAC_CONFIG_FILETYPE_JSON),
+        "ERROR(yac_couple_config_sync): "
+        "invalid coupling configuration filetype (type = %d)",
+        couple_config->config_filetype);
+
+      int emit_flags;
+      switch(couple_config->config_filetype) {
+        default:
+        case(YAC_CONFIG_FILETYPE_YAML):
+          emit_flags = YAC_YAML_EMITTER_DEFAULT;
+          break;
+        case(YAC_CONFIG_FILETYPE_JSON):
+          emit_flags = YAC_YAML_EMITTER_JSON;
+          break;
+      }
+
+      // char * str_couple_config =
+      //   yac_yaml_emit_coupling(couple_config, emit_flags);
+      char * str_couple_config = NULL;
+      str_couple_config =
+        yac_yaml_emit_coupling(couple_config, emit_flags);
+
+      fputs(str_couple_config, config_file);
+      free(str_couple_config);
+      fclose(config_file);
+    }
+    yac_mpi_call(MPI_Barrier(comm), comm);
+  }
+}
+
+void yac_couple_config_enable_output(
+  struct yac_couple_config * couple_config, char const * filename,
+  enum yac_config_filetype filetype) {
+
+  YAC_ASSERT(
+    filename != NULL,
+    "ERROR(yac_couple_config_enable_output): filename is NULL");
+
+  YAC_ASSERT_F(
+    (filetype == YAC_CONFIG_FILETYPE_YAML) ||
+    (filetype == YAC_CONFIG_FILETYPE_JSON) ||
+    (filetype == YAC_CONFIG_FILETYPE_INVALID),
+    "ERROR(yac_couple_config_enable_output): "
+    "unsupported output configuration filetype (type = %d)",
+    (int)filetype);
+
+  YAC_ASSERT_F(
+    (filetype == YAC_CONFIG_FILETYPE_YAML) ||
+    (filetype == YAC_CONFIG_FILETYPE_JSON),
+    "ERROR(yac_couple_config_enable_output): "
+    "invalid output configuration filetype (type = %d)",
+    (int)filetype);
+
+  free((void*)(couple_config->config_filename));
+
+  couple_config->config_filename = strdup(filename);
+  couple_config->config_filetype = filetype;
+}
+
+void yac_couple_config_disable_output(
+  struct yac_couple_config * couple_config) {
+
+  free((void*)(couple_config->config_filename));
+  couple_config->config_filename = NULL;
+  couple_config->config_filetype = YAC_CONFIG_FILETYPE_INVALID;
 }

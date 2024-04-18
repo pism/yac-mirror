@@ -43,6 +43,24 @@ respective components are being ignored.
   time step unit\n
   (available options: *millisecond*, *second*, *minute*, *hour*, *day*, *month*, *year*, and *ISO_format*)
 
+- **debug**
+
+  Debugging options
+
+  - **global_config**
+
+    Write outs configuration after synchronisation between processes (after
+    \ref routine_ref_sync and after the \ref routine_ref_enddef)
+
+    - **filename**
+
+      Name of the configuration file
+
+    - **filetype**
+
+      Format of the configuration file\n
+      (available options: *yaml* and *json*)
+
 - **coupling**
 
   List of fields to be coupled and their configuration.\n
@@ -160,9 +178,9 @@ respective components are being ignored.
 
     Name of target mask (see \ref phase_def_mask_named_desc "Named masks")
 
-  - \b *
+- \b *
 
-    Any unknown root key will be ignored by YAC.
+  Any unknown root key will be ignored by YAC.
 
 \section yaml_file_example Example
 

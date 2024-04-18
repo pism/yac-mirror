@@ -42,6 +42,12 @@ enum yac_reduction_type {
   TIME_MAXIMUM    = 4,
 };
 
+enum yac_config_filetype {
+  YAC_CONFIG_FILETYPE_YAML   = 0, //!< YAML format
+  YAC_CONFIG_FILETYPE_JSON   = 1, //!< JSON format
+  YAC_CONFIG_FILETYPE_INVALID,    //!< invalid format
+};
+
 struct yac_couple_config;
 
 // general couple config routines
@@ -231,8 +237,32 @@ char const * yac_couple_config_get_tgt_mask_name(
  * synchronises the coupling configuration across all processes in comm
  * @param[in] couple_config coupling configuration
  * @param[in] comm          MPI communicator
+ * @remark if enabled by \ref yac_couple_config_enable_output, the coupling
+ *         configuration will be written to file, after is has been
+ *         synchronised between all processes
  */
 void yac_couple_config_sync(
   struct yac_couple_config * couple_config, MPI_Comm comm);
+
+// output configuration
+
+/**
+ * enables the writing of the synchronised coupling configuration to file by
+ * \ref yac_couple_config_sync
+ * @param[in] couple_config coupling configuration
+ * @param[in] filename      name of the output file
+ * @param[in] filetype      type of the output file
+ */
+void yac_couple_config_enable_output(
+  struct yac_couple_config * couple_config, char const * filename,
+  enum yac_config_filetype filetype);
+
+/**
+ * disables the writing of the synchronised coupling configuration to file by
+ * \ref yac_couple_config_sync
+ * @param[in] couple_config coupling configuration
+ */
+void yac_couple_config_disable_output(
+  struct yac_couple_config * couple_config);
 
 #endif // COUPLE_CONFIG_H

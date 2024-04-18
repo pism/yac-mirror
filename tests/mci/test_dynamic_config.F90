@@ -28,6 +28,11 @@ PROGRAM main
     weight_file_name = "test_dynamic_config.nc"
   CHARACTER(len=YAC_MAX_CHARLEN), PARAMETER :: &
     weight_file_name_dummy = "test_dynamic_config_dummy.nc"
+  CHARACTER(len=YAC_MAX_CHARLEN), PARAMETER :: &
+    test_config_filename_yaml = "test_dynamic_config.yaml"
+  CHARACTER(len=YAC_MAX_CHARLEN), PARAMETER :: &
+    test_config_filename_json = "test_dynamic_config.json"
+  LOGICAL :: file_exists
 
   INTERFACE
     SUBROUTINE C_UNLINK ( path ) BIND ( c, name='unlink' )
@@ -73,6 +78,11 @@ PROGRAM main
   END IF
 
   IF (rank == 0) THEN
+    INQUIRE(FILE=test_config_filename_yaml, EXIST=file_exists)
+    CALL test(.NOT. file_exists)
+    INQUIRE(FILE=test_config_filename_json, EXIST=file_exists)
+    CALL test(file_exists)
+    CALL C_UNLINK(TRIM(test_config_filename_json) // c_null_char)
     CALL C_UNLINK(TRIM(weight_file_name) // c_null_char)
     CALL C_UNLINK(TRIM(weight_file_name_dummy) // c_null_char)
   END IF
@@ -174,6 +184,10 @@ CONTAINS
          src_lag = 0, tgt_lag = 0, &
          weight_file = weight_file_name_dummy, mapping_side = 1)
     CALL yac_ffree_interp_stack_config(avg_interp)
+
+    CALL yac_fenable_config_output_yaml(test_config_filename_yaml)
+    CALL yac_fdisable_config_output()
+    CALL yac_fenable_config_output_json(test_config_filename_json)
 
     CALL yac_fenddef( )
 

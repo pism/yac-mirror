@@ -88,6 +88,7 @@ PROGRAM main
   USE yac
   USE yaxt
   USE utest
+  USE iso_c_binding, ONLY: c_null_char
 
   IMPLICIT NONE
 
@@ -156,6 +157,14 @@ PROGRAM main
   CHARACTER(max_opt_arg_len) :: icon_grid_dir
   CHARACTER(max_opt_arg_len) :: mpiom_grid_dir
   INTEGER :: arg_len
+  LOGICAL :: file_exists
+
+  INTERFACE
+    SUBROUTINE C_UNLINK ( path ) BIND ( c, name='unlink' )
+      USE, INTRINSIC :: iso_c_binding, only : c_char
+      CHARACTER(KIND=c_char), DIMENSION(*) :: path
+    END SUBROUTINE C_UNLINK
+  END INTERFACE
 
   ! ===================================================================
 
@@ -373,6 +382,12 @@ PROGRAM main
   ! generate interpolations for the default YAC instance
 
   CALL yac_fenddef ( )
+
+  IF (global_rank == 0) THEN
+    INQUIRE(FILE="coupling_test3_default_enddef.yaml", EXIST=file_exists)
+    CALL test(file_exists)
+    CALL C_UNLINK("coupling_test3_default_enddef.yaml" // c_null_char)
+  END IF
 
   ! setup yac instances that only couple all component combinations
 
@@ -648,6 +663,7 @@ CONTAINS
 
   USE MOD_NAME, ONLY : intra_comp_yac_info
   USE utest
+  use, intrinsic :: iso_c_binding, only : c_null_char
 
   IMPLICIT NONE
 
@@ -672,9 +688,16 @@ CONTAINS
   INTEGER                         :: point_ids(1)
   INTEGER                         :: temp_collection_size
 
+  INTEGER                         :: comp_rank, ierror
+  CHARACTER (LEN=128)             :: yaml_filename_sync
+  CHARACTER (LEN=128)             :: json_filename_enddef
+  LOGICAL                         :: file_exists
+
   WRITE ( yaml_file_name , '(A15,A6,A11)' ) 'coupling_test3_', TRIM(comp_name), '_intra.yaml'
   CALL yac_finit_comm_instance ( comp_comm, yac_id)
   CALL yac_fread_config_yaml(yac_id, TRIM(config_dir) // TRIM(yaml_file_name))
+
+  CALL MPI_Comm_rank(comp_comm, comp_rank, ierror)
 
   ! register component(s) (all processes are part of the base component
   !                        process 0 has an additional component)
@@ -713,14 +736,34 @@ CONTAINS
                          field_ids(2) )
   ENDIF
 
+  WRITE ( yaml_filename_sync , '(A15,A6,A11)' ) 'coupling_test3_', TRIM(comp_name), '_intra_sync.yaml'
+  CALL yac_fenable_config_output_yaml(yac_id, yaml_filename_sync)
+
   CALL yac_fsync_def(yac_id)
+
+  CALL yac_fdisable_config_output(yac_id)
+  IF (comp_rank == 0) THEN
+    INQUIRE(FILE=yaml_filename_sync, EXIST=file_exists)
+    CALL test(file_exists)
+    CALL C_UNLINK(TRIM(yaml_filename_sync) // c_null_char)
+  END IF
 
   CALL test(yac_fget_start_datetime(yac_id) == '+1800-01-01T00:00:00.000')
   CALL test(yac_fget_end_datetime(yac_id) == '+2100-01-01T00:00:00.000')
 
+  WRITE ( json_filename_enddef , '(A15,A6,A11)' ) 'coupling_test3_', TRIM(comp_name), '_intra_enddef.json'
+  CALL yac_fenable_config_output_json(yac_id, json_filename_enddef)
+
   ! generate interpolations for the default YAC instance
 
   CALL yac_fenddef_instance ( yac_id )
+
+  CALL yac_fdisable_config_output(yac_id)
+  IF (comp_rank == 0) THEN
+    INQUIRE(FILE=json_filename_enddef, EXIST=file_exists)
+    CALL test(file_exists)
+    CALL C_UNLINK(TRIM(json_filename_enddef) // c_null_char)
+  END IF
 
   yac_intra_info%yac_id       = yac_id
   yac_intra_info%is_comp_root = regional_point_id /= -1

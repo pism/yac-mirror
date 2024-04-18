@@ -1493,6 +1493,33 @@ gives the the local order of edges.
       \endcode
 </table>
 
+\subsection phase_enddef_write Writing of defintion to file
+
+<table style="border: none;border-collapse: collapse;width:1500px">
+  <tr>
+    <td colspan="3" style="padding-top:10px;padding-bottom:10px">
+      Since the coupling configuration of a run can be configured through
+      various means (multiple configuration files and through the user
+      interface by all participating processes), it may not always be
+      obivous what the final configuration of the run is.
+
+      YAC can be enabled to write out the coupling configuration that
+      is known by all processes after \ref routine_ref_sync and after the
+      \ref routine_ref_enddef. This has to be configured either through
+      the user interface or has to be included in one of the configuration
+      files (see \ref yaml_file).
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      \code{.c}
+        yac_cenable_config_output_yaml("final_coupling_config.yaml");
+        yac_cenddef();
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.f90}
+        CALL yac_fenable_config_output_yaml("final_coupling_config.yaml")
+        CALL yac_fenddef( )
+      \endcode
+
 \section phase_exchange Data Exchange
 
 <table style="border: none;border-collapse: collapse;width:1500px">

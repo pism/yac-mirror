@@ -446,7 +446,7 @@ int yac_cyaml_get_emitter_flag_json_c2f() {
 
 
 void yac_cread_config_yaml_instance( int yac_instance_id,
-  const char * yaml_filename){
+  const char * yaml_filename) {
   struct yac_instance * instance
     = yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   yac_yaml_read_coupling(
@@ -454,13 +454,13 @@ void yac_cread_config_yaml_instance( int yac_instance_id,
     YAC_YAML_PARSER_DEFAULT);
 }
 
-void yac_cread_config_yaml( const char * yaml_filename){
+void yac_cread_config_yaml( const char * yaml_filename) {
   check_default_instance_id("read_config_yaml");
   yac_cread_config_yaml_instance(default_instance_id, yaml_filename);
 }
 
 void yac_cread_config_json_instance( int yac_instance_id,
-  const char * yaml_filename){
+  const char * yaml_filename) {
   struct yac_instance * instance
     = yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   yac_yaml_read_coupling(
@@ -468,9 +468,63 @@ void yac_cread_config_json_instance( int yac_instance_id,
     YAC_YAML_PARSER_JSON_FORCE);
 }
 
-void yac_cread_config_json( const char * yaml_filename){
+void yac_cread_config_json( const char * yaml_filename) {
   check_default_instance_id("read_config_yaml");
   yac_cread_config_json_instance(default_instance_id, yaml_filename);
+}
+
+/* ---------------------------------------------------------------------- */
+
+static void yac_cenable_config_output(
+  int yac_instance_id, const char * filename,
+  enum yac_config_filetype filetype) {
+
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+
+  yac_couple_config_enable_output(
+    yac_instance_get_couple_config(instance), filename, filetype);
+}
+
+void yac_cenable_config_output_yaml_instance(
+  int yac_instance_id, const char * yaml_file) {
+
+  yac_cenable_config_output(
+    yac_instance_id, yaml_file, YAC_CONFIG_FILETYPE_YAML);
+}
+
+void yac_cenable_config_output_yaml(const char * yaml_file) {
+
+  check_default_instance_id("enable_config_output_yaml");
+  yac_cenable_config_output_yaml_instance(default_instance_id, yaml_file);
+}
+
+void yac_cenable_config_output_json_instance(
+  int yac_instance_id, const char * json_file) {
+
+  yac_cenable_config_output(
+    yac_instance_id, json_file, YAC_CONFIG_FILETYPE_JSON);
+}
+
+void yac_cenable_config_output_json( const char * json_file) {
+
+  check_default_instance_id("enable_config_output_json");
+  yac_cenable_config_output_json_instance(default_instance_id, json_file);
+}
+
+void yac_cdisable_config_output_instance( int yac_instance_id ) {
+
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+
+  yac_couple_config_disable_output(
+    yac_instance_get_couple_config(instance));
+}
+
+void yac_cdisable_config_output() {
+
+  check_default_instance_id("disable_config_output");
+  yac_cdisable_config_output_instance(default_instance_id);
 }
 
 /* ---------------------------------------------------------------------- */

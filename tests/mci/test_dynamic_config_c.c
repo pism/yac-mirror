@@ -10,6 +10,7 @@
 #include <string.h>
 #include "tests.h"
 #include "yac.h"
+#include "io_utils.h"
 
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
@@ -36,6 +37,11 @@ int timestep_counter;
 char const * weight_file_name = "test_dynamic_config_c.nc";
 char const * weight_file_name_dummy = "test_dynamic_config_dummy_c.nc";
 int comp_id, point_id;
+
+char const * test_config_filename_yaml =
+  "test_dynamic_config_c.yaml";
+char const * test_config_filename_json =
+  "test_dynamic_config_c.json";
 
 void compute_weights_callback(
   double const tgt_coords[3],
@@ -91,6 +97,11 @@ int main (void) {
   else                        comp2_main();
 
   if (global_rank == 0) {
+    if (yac_file_exists(test_config_filename_yaml))
+      PUT_ERR("error yac_cenable_config_output_yaml");
+    if (!yac_file_exists(test_config_filename_json))
+      PUT_ERR("error yac_cenable_config_output_json");
+    unlink(test_config_filename_json);
     unlink(weight_file_name);
     unlink(weight_file_name_dummy);
   }
@@ -145,7 +156,13 @@ static void comp1_main(void) {
     0, 0);
   yac_cfree_interp_stack_config(avg_interp);
 
+  yac_cenable_config_output_yaml(test_config_filename_yaml);
+  yac_cdisable_config_output();
+  yac_cenable_config_output_json(test_config_filename_json);
+
   yac_cenddef();
+
+  yac_cdisable_config_output();
 
   int info = YAC_ACTION_NONE;
   while (info != YAC_ACTION_PUT_FOR_RESTART) {

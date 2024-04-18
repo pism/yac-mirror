@@ -277,6 +277,56 @@ extern int YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
 
 /* -------------------------------------------------------------------------------- */
 
+/** Function enables the writing of the coupling configuration to a YAML file after
+ *  the synchronizing by yac_csync_def* and yac_cenddef* for a specific YAC instance
+
+     @param[in] yac_instance_id YAC instance id
+     @param[in] yaml_file       YAML configuration file
+     @remark Any existing configuration file will be overwritten.
+*/
+     void yac_cenable_config_output_yaml_instance( int yac_instance_id,
+                                                   const char * yaml_file);
+
+/** Function enables the writing of the coupling configuration to a YAML file after
+ *  the synchronizing by yac_csync_def* and yac_cenddef*
+
+     @param[in] yaml_file       YAML configuration file
+     @remark Any existing configuration file will be overwritten.
+*/
+     void yac_cenable_config_output_yaml( const char * yaml_file);
+
+/** Function enables the writing of the coupling configuration to a JSON file after
+ *  the synchronizing by yac_csync_def* and yac_cenddef* for a specific YAC instance
+
+     @param[in] yac_instance_id YAC instance id
+     @param[in] json_file       JSON configuration file
+     @remark Any existing configuration file will be overwritten.
+*/
+     void yac_cenable_config_output_json_instance( int yac_instance_id,
+                                                   const char * json_file);
+
+/** Function enables the writing of the coupling configuration to a JSON file after
+ *  the synchronizing by yac_csync_def* and yac_cenddef*
+
+     @param[in] json_file       JSON configuration file
+     @remark Any existing configuration file will be overwritten.
+*/
+     void yac_cenable_config_output_json( const char * json_file);
+
+/** Function disables the writing of the coupling configuration after
+ *  the synchronizing by yac_csync_def* and yac_cenddef* for a specific YAC instance
+
+     @param[in] yac_instance_id YAC instance id
+*/
+     void yac_cdisable_config_output_instance( int yac_instance_id );
+
+/** Function disables the writing of the coupling configuration after
+ *  the synchronizing by yac_csync_def* and yac_cenddef*
+*/
+     void yac_cdisable_config_output( );
+
+/* -------------------------------------------------------------------------------- */
+
 /** Clean-up YAC (same as yac_cfinalize but without MPI_Finalize; see
  *  \ref phase_restart)
      @remark In case the user initialised yaxt himself, he has to finalise it after

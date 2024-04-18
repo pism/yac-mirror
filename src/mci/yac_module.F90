@@ -330,6 +330,45 @@ module yac
 
   !----------------------------------------------------------------------
   !>
+  !!   Fortran interface for the writing of configuration files
+  !!
+  !----------------------------------------------------------------------
+
+  interface yac_fenable_config_output_yaml
+     subroutine yac_fenable_config_output_yaml (yaml_filename)
+       character(len=*), intent(in) :: yaml_filename !< [IN] YAML configuration file
+     end subroutine yac_fenable_config_output_yaml
+
+     subroutine yac_fenable_config_output_yaml_instance( &
+       yac_instance_id, yaml_filename)
+       integer, intent(in) :: yac_instance_id        !< [IN] YAC instance id
+       character(len=*), intent(in) :: yaml_filename !< [IN] YAML configuration file
+     end subroutine yac_fenable_config_output_yaml_instance
+  end interface yac_fenable_config_output_yaml
+
+  interface yac_fenable_config_output_json
+     subroutine yac_fenable_config_output_json (json_filename)
+       character(len=*), intent(in) :: json_filename !< [IN] JSON configuration file
+     end subroutine yac_fenable_config_output_json
+
+     subroutine yac_fenable_config_output_json_instance( &
+       yac_instance_id, json_filename)
+       integer, intent(in) :: yac_instance_id        !< [IN] YAC instance id
+       character(len=*), intent(in) :: json_filename !< [IN] JSON configuration file
+     end subroutine yac_fenable_config_output_json_instance
+  end interface yac_fenable_config_output_json
+
+  interface yac_fdisable_config_output
+     subroutine yac_fdisable_config_output ()
+     end subroutine yac_fdisable_config_output
+
+     subroutine yac_fdisable_config_output_instance(yac_instance_id)
+       integer, intent(in) :: yac_instance_id        !< [IN] YAC instance id
+     end subroutine yac_fdisable_config_output_instance
+  end interface yac_fdisable_config_output
+
+  !----------------------------------------------------------------------
+  !>
   !!   Fortran interface for the coupler cleanup before restart
   !!
   !----------------------------------------------------------------------

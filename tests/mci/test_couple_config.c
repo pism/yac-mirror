@@ -18,7 +18,7 @@
 
 static void check_couple_config(struct yac_couple_config * couple_config);
 static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
-  char const * config_filename);
+  char const * config_filename, int parse_flags);
 static struct yac_couple_config * generate_couple_config_from_YAML(
   char const * config_filename, int parse_flags);
 static void write_couple_config_to_YAML(
@@ -52,39 +52,59 @@ int main(int argc, char** argv) {
 
   struct yac_couple_config * couple_config =
     generate_couple_config_from_YAML_parallel(
-      strcat(strcpy(config_filename, argv[1]), filename));
+      strcat(strcpy(config_filename, argv[1]), filename),
+      YAC_YAML_PARSER_DEFAULT);
 
   // check the emitting of coupling configurations (on rank zero only)
-  if (rank == 0) {
+  {
 
     struct {
       int emit_flags;
       int parse_flags;
+      enum yac_config_filetype filetype;
       char const * ext;
     } formats[] =
     {{.emit_flags = YAC_YAML_EMITTER_DEFAULT,
       .parse_flags = YAC_YAML_PARSER_DEFAULT,
+      .filetype = YAC_CONFIG_FILETYPE_YAML,
       .ext = "yaml"},
      {.emit_flags =  YAC_YAML_EMITTER_JSON,
       .parse_flags = YAC_YAML_PARSER_JSON_FORCE,
+      .filetype = YAC_CONFIG_FILETYPE_JSON,
       .ext = "json"}};
     enum {NUM_FORMATS = sizeof(formats) / sizeof(formats[0])};
 
     for (int i = 0; i < NUM_FORMATS; ++i) {
-      sprintf(config_filename,
-               "temp_couple_config_test.%s", formats[i].ext);
-      write_couple_config_to_YAML(
-        couple_config, config_filename, formats[i].emit_flags);
+
+      sprintf(
+        config_filename, "temp_couple_config_test.%s", formats[i].ext);
+
+      if (rank == 0) {
+        write_couple_config_to_YAML(
+          couple_config, config_filename, formats[i].emit_flags);
+
+        check_couple_config(
+          generate_couple_config_from_YAML(
+            config_filename, formats[i].parse_flags));
+
+        unlink(config_filename);
+      }
+      MPI_Barrier(MPI_COMM_WORLD);
+
+      yac_couple_config_enable_output(
+        couple_config, config_filename, formats[i].filetype);
+      yac_couple_config_sync(couple_config, MPI_COMM_WORLD);
+      yac_couple_config_disable_output(couple_config);
+
+      MPI_Barrier(MPI_COMM_WORLD);
 
       check_couple_config(
         generate_couple_config_from_YAML(
-          config_filename, formats[i].parse_flags));
+          config_filename, YAC_YAML_PARSER_JSON_AUTO));
 
-      unlink(config_filename);
+      if (rank == 0) unlink(config_filename);
     }
   }
-
-  free(config_filename);
 
   check_couple_config(couple_config);
 
@@ -510,7 +530,7 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
 }
 
 static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
-  char const * config_filename) {
+  char const * config_filename, int parse_flags) {
 
   int size, rank;
   MPI_Comm_rank ( MPI_COMM_WORLD, &rank );
@@ -622,7 +642,7 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
   // rank zero reads in couplings from YAML configuration file
   if (rank == 0)
     yac_yaml_read_coupling(
-      couple_config, config_filename, YAC_YAML_PARSER_DEFAULT);
+      couple_config, config_filename, parse_flags);
 
   // synchronise coupling configuration across all processes
   yac_couple_config_sync(couple_config, MPI_COMM_WORLD);

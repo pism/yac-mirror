@@ -9,9 +9,11 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
 
 #include "yac.h"
 #include "utils_common.h"
+#include "io_utils.h"
 #include "geometry.h"
 #include "read_icon_grid.h"
 #include "read_mpiom_grid.h"
@@ -178,7 +180,7 @@ int main(int argc, char** argv) {
   char * yaml_filename =
     strcat(
       strcpy(
-        malloc(strlen(argv[1]) + 32), argv[1]), "coupling_test3_default.yaml");
+        malloc(strlen(argv[1]) + 32), argv[1]), "coupling_test3_default_c.yaml");
   yac_cread_config_yaml(yaml_filename);
   free(yaml_filename);
 
@@ -308,6 +310,14 @@ int main(int argc, char** argv) {
 
   // generate interpolations for the default YAC instance
   yac_cenddef();
+
+  if (global_rank == 0) {
+    char yaml_filename_enddef[] = "coupling_test3_default_c_enddef.yaml";
+    if (!yac_file_exists(yaml_filename_enddef))
+      PUT_ERR("error in writing config file");
+    unlink(yaml_filename_enddef);
+  }
+
 
   // setup yac instances that only couple all component combinations
   struct comp_pair_yac_info yac_comp_pair_infos[3];
@@ -544,12 +554,15 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
 
   // initialise intra component YAC instance
   int yac_id;
-  char * yaml_filename = malloc(strlen(config_dir) + strlen(comp_name) + 32);
-  sprintf(
-    yaml_filename, "%scoupling_test3_%s_intra.yaml", config_dir, comp_name);
+  char yaml_filename[256];
+  snprintf(
+    yaml_filename, sizeof(yaml_filename),
+    "%scoupling_test3_%s_intra.yaml", config_dir, comp_name);
   yac_cinit_comm_instance(comp_comm, &yac_id);
   yac_cread_config_yaml_instance(yac_id, yaml_filename);
-  free(yaml_filename);
+
+  int comp_rank;
+  MPI_Comm_rank(comp_comm, &comp_rank);
 
   // register component(s) (all processes are part of the base component
   //                        process 0 has an additional component)
@@ -571,7 +584,20 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
       "base_to_regional", comp_ids[1], &regional_point_id, 1, 1, "1",
       YAC_TIME_UNIT_SECOND, &(field_ids[1]));
 
+  char yaml_filename_sync[256];
+  snprintf(
+    yaml_filename_sync, sizeof(yaml_filename_sync),
+    "coupling_test3_%s_intra_sync.yaml", comp_name);
+  yac_cenable_config_output_yaml_instance(yac_id, yaml_filename_sync);
+
   yac_csync_def_instance(yac_id);
+
+  yac_cdisable_config_output_instance(yac_id);
+  if (comp_rank == 0) {
+    if (!yac_file_exists(yaml_filename_sync))
+      PUT_ERR("error in yac_cenable_config_output_yaml_instance");
+    unlink(yaml_filename_sync);
+  }
 
   if (strcmp(yac_cget_start_datetime_instance(yac_id),
             "+1800-01-01T00:00:00.000"))
@@ -581,8 +607,21 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
             "+2100-01-01T00:00:00.000"))
     PUT_ERR("error in yac_cget_end_datetime_instance");
 
+  char json_filename_enddef[256];
+  snprintf(
+    json_filename_enddef, sizeof(yaml_filename_sync),
+    "coupling_test3_%s_intra_enddef.json", comp_name);
+  yac_cenable_config_output_json_instance(yac_id, json_filename_enddef);
+
   // generate interpolations for the default YAC instance
   yac_cenddef_instance(yac_id);
+
+  yac_cdisable_config_output_instance(yac_id);
+  if (comp_rank == 0) {
+    if (!yac_file_exists(json_filename_enddef))
+      PUT_ERR("error in yac_cenable_config_output_json_instance");
+    unlink(json_filename_enddef);
+  }
 
   struct intra_comp_yac_info yac_intra_info;
   yac_intra_info.yac_id = yac_id;
