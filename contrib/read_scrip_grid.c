@@ -166,17 +166,11 @@ static void yac_read_scrip_basic_grid_information(
   size_t * nbr_duplicated_cells_) {
 
   size_t grid_name_len = strlen(grid_name) + 1;
-  char crn_dim_name[5 + grid_name_len];
-  char x_dim_name[2 + grid_name_len];
-  char y_dim_name[2 + grid_name_len];
   char cla_var_name[4 + grid_name_len];
   char clo_var_name[4 + grid_name_len];
   char lat_var_name[4 + grid_name_len];
   char lon_var_name[4 + grid_name_len];
 
-  snprintf(crn_dim_name, 5 + grid_name_len, "crn_%s", grid_name);
-  snprintf(x_dim_name, 2 + grid_name_len, "x_%s", grid_name);
-  snprintf(y_dim_name, 2 + grid_name_len, "y_%s", grid_name);
   snprintf(cla_var_name, 4 + grid_name_len, "%s.cla", grid_name);
   snprintf(clo_var_name, 4 + grid_name_len, "%s.clo", grid_name);
   snprintf(lat_var_name, 4 + grid_name_len, "%s.lat", grid_name);
@@ -185,13 +179,29 @@ static void yac_read_scrip_basic_grid_information(
   int ncid;
   yac_nc_open(filename, NC_NOWRITE, &ncid);
 
+  // get variable ids
+  int cla_var_id;
+  int clo_var_id;
+  int lat_var_id;
+  int lon_var_id;
+  yac_nc_inq_varid(ncid, cla_var_name, &cla_var_id);
+  yac_nc_inq_varid(ncid, clo_var_name, &clo_var_id);
+  yac_nc_inq_varid(ncid, lat_var_name, &lat_var_id);
+  yac_nc_inq_varid(ncid, lon_var_name, &lon_var_id);
+
   // get dimension ids
-  int crn_dim_id;
-  int x_dim_id;
-  int y_dim_id;
-  HANDLE_ERROR(nc_inq_dimid(ncid, crn_dim_name, &crn_dim_id));
-  HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
-  HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
+  int ndims;
+  int dim_ids[NC_MAX_VAR_DIMS];
+  HANDLE_ERROR(
+    nc_inq_var(ncid, cla_var_id, NULL, NULL, &ndims, dim_ids, NULL));
+  YAC_ASSERT_F(
+    ndims == 3,
+    "ERROR(yac_read_scrip_basic_grid_information): "
+    "invalid number of dimensions for variable \"%s\" (has to be 3 not %d)",
+    cla_var_name, ndims);
+  int crn_dim_id = dim_ids[0];
+  int x_dim_id = dim_ids[2];
+  int y_dim_id = dim_ids[1];
 
   // get dimension length
   size_t crn_dim_len;
@@ -208,16 +218,6 @@ static void yac_read_scrip_basic_grid_information(
     num_cells == cell_mask_size,
     "ERROR(yac_read_scrip_basic_grid_information): "
     "cell mask size is inconsistent with number of grid cells")
-
-  // get variable ids
-  int cla_var_id;
-  int clo_var_id;
-  int lat_var_id;
-  int lon_var_id;
-  yac_nc_inq_varid(ncid, cla_var_name, &cla_var_id);
-  yac_nc_inq_varid(ncid, clo_var_name, &clo_var_id);
-  yac_nc_inq_varid(ncid, lat_var_name, &lat_var_id);
-  yac_nc_inq_varid(ncid, lon_var_name, &lon_var_id);
 
   // allocate variables
   double * cla = xmalloc(num_vertices * sizeof(*cla));
@@ -356,17 +356,11 @@ static void yac_read_part_scrip_basic_grid_information(
   if ((io_rank_idx >= 0) && (io_rank_idx < num_io_ranks)) {
 
     size_t grid_name_len = strlen(grid_name) + 1;
-    char crn_dim_name[5 + grid_name_len];
-    char x_dim_name[2 + grid_name_len];
-    char y_dim_name[2 + grid_name_len];
     char cla_var_name[4 + grid_name_len];
     char clo_var_name[4 + grid_name_len];
     char lat_var_name[4 + grid_name_len];
     char lon_var_name[4 + grid_name_len];
 
-    snprintf(crn_dim_name, 5 + grid_name_len, "crn_%s", grid_name);
-    snprintf(x_dim_name, 2 + grid_name_len, "x_%s", grid_name);
-    snprintf(y_dim_name, 2 + grid_name_len, "y_%s", grid_name);
     snprintf(cla_var_name, 4 + grid_name_len, "%s.cla", grid_name);
     snprintf(clo_var_name, 4 + grid_name_len, "%s.clo", grid_name);
     snprintf(lat_var_name, 4 + grid_name_len, "%s.lat", grid_name);
@@ -375,11 +369,26 @@ static void yac_read_part_scrip_basic_grid_information(
     int ncid;
     yac_nc_open(filename, NC_NOWRITE, &ncid);
 
+    // get variable ids
+    int cla_var_id, clo_var_id, lat_var_id, lon_var_id;
+    yac_nc_inq_varid(ncid, cla_var_name, &cla_var_id);
+    yac_nc_inq_varid(ncid, clo_var_name, &clo_var_id);
+    yac_nc_inq_varid(ncid, lat_var_name, &lat_var_id);
+    yac_nc_inq_varid(ncid, lon_var_name, &lon_var_id);
+
     // get dimension ids
-    int crn_dim_id, x_dim_id, y_dim_id;
-    HANDLE_ERROR(nc_inq_dimid(ncid, crn_dim_name, &crn_dim_id));
-    HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
-    HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
+    int ndims;
+    int dim_ids[NC_MAX_VAR_DIMS];
+    HANDLE_ERROR(
+      nc_inq_var(ncid, cla_var_id, NULL, NULL, &ndims, dim_ids, NULL));
+    YAC_ASSERT_F(
+      ndims == 3,
+      "ERROR(yac_read_part_scrip_basic_grid_information): "
+      "invalid number of dimensions for variable \"%s\" (has to be 3 not %d)",
+      cla_var_name, ndims);
+    int crn_dim_id = dim_ids[0];
+    int x_dim_id = dim_ids[2];
+    int y_dim_id = dim_ids[1];
 
     // get dimension length
     size_t crn_dim_len, x_dim_len, y_dim_len;
@@ -405,13 +414,6 @@ static void yac_read_part_scrip_basic_grid_information(
       num_cells == cell_mask_size,
       "ERROR(yac_read_part_scrip_basic_grid_information): "
       "cell mask size is inconsistent with number of grid cells")
-
-    // get variable ids
-    int cla_var_id, clo_var_id, lat_var_id, lon_var_id;
-    yac_nc_inq_varid(ncid, cla_var_name, &cla_var_id);
-    yac_nc_inq_varid(ncid, clo_var_name, &clo_var_id);
-    yac_nc_inq_varid(ncid, lat_var_name, &lat_var_id);
-    yac_nc_inq_varid(ncid, lon_var_name, &lon_var_id);
 
     // allocate variables
     x_vertices = xmalloc(num_vertices * sizeof(*x_vertices));
@@ -548,22 +550,29 @@ static void yac_read_scrip_mask_information(
   int ** cell_mask) {
 
   size_t grid_name_len = strlen(grid_name) + 1;
-  char x_dim_name[2 + grid_name_len];
-  char y_dim_name[2 + grid_name_len];
   char msk_var_name[4 + grid_name_len];
 
-  snprintf(x_dim_name, 2 + grid_name_len, "x_%s", grid_name);
-  snprintf(y_dim_name, 2 + grid_name_len, "y_%s", grid_name);
   snprintf(msk_var_name, 4 + grid_name_len, "%s.msk", grid_name);
 
   int ncid;
   yac_nc_open(filename, NC_NOWRITE, &ncid);
 
+  // get variable id
+  int msk_var_id;
+  yac_nc_inq_varid(ncid, msk_var_name, &msk_var_id);
+
   // get dimension ids
-  int x_dim_id;
-  int y_dim_id;
-  HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
-  HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
+  int ndims;
+  int dim_ids[NC_MAX_VAR_DIMS];
+  HANDLE_ERROR(
+    nc_inq_var(ncid, msk_var_id, NULL, NULL, &ndims, dim_ids, NULL));
+  YAC_ASSERT_F(
+    ndims == 2,
+    "ERROR(yac_read_scrip_mask_information): "
+    "invalid number of dimensions for variable \"%s\" (has to be 2 not %d)",
+    msk_var_name, ndims);
+  int x_dim_id = dim_ids[1];
+  int y_dim_id = dim_ids[0];
 
   // get dimension length
   size_t x_dim_len;
@@ -572,10 +581,6 @@ static void yac_read_scrip_mask_information(
   HANDLE_ERROR(nc_inq_dimlen(ncid, y_dim_id, &y_dim_len));
 
   size_t num_cells = x_dim_len * y_dim_len;
-
-  // get variable id
-  int msk_var_id;
-  yac_nc_inq_varid(ncid, msk_var_name, &msk_var_id);
 
   // allocate variable
   *cell_mask = xmalloc(num_cells * sizeof(**cell_mask));
@@ -595,22 +600,29 @@ void yac_read_part_scrip_mask_information(
   if ((io_rank_idx >= 0) && (io_rank_idx < num_io_ranks)) {
 
     size_t grid_name_len = strlen(grid_name) + 1;
-    char x_dim_name[2 + grid_name_len];
-    char y_dim_name[2 + grid_name_len];
     char msk_var_name[4 + grid_name_len];
 
-    snprintf(x_dim_name, 2 + grid_name_len, "x_%s", grid_name);
-    snprintf(y_dim_name, 2 + grid_name_len, "y_%s", grid_name);
     snprintf(msk_var_name, 4 + grid_name_len, "%s.msk", grid_name);
 
     int ncid;
     yac_nc_open(filename, NC_NOWRITE, &ncid);
 
+    // get variable id
+    int msk_var_id;
+    yac_nc_inq_varid(ncid, msk_var_name, &msk_var_id);
+
     // get dimension ids
-    int x_dim_id;
-    int y_dim_id;
-    HANDLE_ERROR(nc_inq_dimid(ncid, x_dim_name, &x_dim_id));
-    HANDLE_ERROR(nc_inq_dimid(ncid, y_dim_name, &y_dim_id));
+    int ndims;
+    int dim_ids[NC_MAX_VAR_DIMS];
+    HANDLE_ERROR(
+      nc_inq_var(ncid, msk_var_id, NULL, NULL, &ndims, dim_ids, NULL));
+    YAC_ASSERT_F(
+      ndims == 2,
+      "ERROR(yac_read_part_scrip_mask_information): "
+      "invalid number of dimensions for variable \"%s\" (has to be 2 not %d)",
+      msk_var_name, ndims);
+    int x_dim_id = dim_ids[1];
+    int y_dim_id = dim_ids[0];
 
     // get dimension length
     size_t x_dim_len;
@@ -629,10 +641,6 @@ void yac_read_part_scrip_mask_information(
         (unsigned long)num_io_ranks) - x_start_local;
 
     size_t num_cells = x_count_local * y_dim_len;
-
-    // get variable id
-    int msk_var_id;
-    yac_nc_inq_varid(ncid, msk_var_name, &msk_var_id);
 
     // allocate variable
     *cell_mask = xmalloc(num_cells * sizeof(**cell_mask));
