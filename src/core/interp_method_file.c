@@ -277,7 +277,7 @@ static void read_weight_file(
       "the locations provided through the interface")
   }
 
-    if (contains_links) {
+  if (contains_links) {
 
     // get number of links per source field
     unsigned * num_links_per_src_field =

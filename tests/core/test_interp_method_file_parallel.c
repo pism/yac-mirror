@@ -32,6 +32,8 @@ static void source_main(MPI_Comm source_comm);
 
 int main (void) {
 
+  setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "2", 1);
+
   MPI_Init(NULL, NULL);
 
   xt_initialize(MPI_COMM_WORLD);
