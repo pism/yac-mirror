@@ -150,7 +150,7 @@ static size_t do_search_ncc (struct interp_method * method,
 
   // get all source cells associated with each unique source corner;
   // results cells for each corner are sorted by their global id
-  size_t * src_corner_cells;
+  size_t * src_corner_cells = NULL;
   size_t * num_cells_per_corner =
     xmalloc(num_unique_src_corners * sizeof(*num_cells_per_corner));
   yac_interp_grid_get_src_corner_cells(
@@ -225,6 +225,8 @@ static size_t do_search_ncc (struct interp_method * method,
     }
   }
 
+  free(src_corner_cells);
+  free(num_tgt_per_corner);
   free(num_cells_per_corner);
 
   // move target points for which the interpolation failed to the end of
