@@ -134,7 +134,8 @@ CONTAINS
          YAC_REDUCTION_TIME_NONE, interp_stack, &
          src_lag = 0, tgt_lag = 0, &
          weight_file = weight_file_name, &
-         mapping_side = 1)
+         mapping_side = 1, &
+         scale_factor = 1.0d0, scale_summand = 0.0d0)
     CALL yac_ffree_interp_stack_config(interp_stack)
 
     CALL yac_fenddef(yac_id)
