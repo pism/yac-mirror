@@ -78,8 +78,14 @@ symprefix(xmalloc)(size_t size, const char *source, int line)
 void *
 symprefix(xrealloc)(void *ptr, size_t size, const char *source, int line)
 {
-  void *p = realloc(ptr, size);
-  TEST_POINTER(size)
+  void *p;
+  if (size != 0) {
+    p = realloc(ptr, size);
+    TEST_POINTER(size)
+  } else {
+    free(ptr);
+    p = NULL;
+  }
   return p;
 }
 
