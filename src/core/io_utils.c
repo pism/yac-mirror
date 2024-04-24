@@ -389,6 +389,7 @@ void yac_nc_inq_dimid(int ncid, char const * name, int * dimidp) {
   int status = nc_inq_dimid(ncid, name, dimidp);
 
   if (status == NC_EBADDIM) {
+    // GCOVR_EXCL_START
     size_t pathlen;
     YAC_HANDLE_ERROR(nc_inq_path(ncid, &pathlen, NULL));
     char * path = xmalloc(pathlen * sizeof(*path));
@@ -396,6 +397,7 @@ void yac_nc_inq_dimid(int ncid, char const * name, int * dimidp) {
     YAC_ASSERT_F(
       0, "ERROR(yac_nc_inq_dimid): "
       "dimension \"%s\" could not be found in file \"%s\"", name, path);
+    // GCOVR_EXCL_STOP
   } else YAC_HANDLE_ERROR(status);
 #endif
 }
@@ -413,6 +415,7 @@ void yac_nc_inq_varid(int ncid, char const * name, int * varidp) {
   int status = nc_inq_varid(ncid, name, varidp);
 
   if (status == NC_ENOTVAR) {
+    // GCOVR_EXCL_START
     size_t pathlen;
     YAC_HANDLE_ERROR(nc_inq_path(ncid, &pathlen, NULL));
     char * path = xmalloc(pathlen * sizeof(*path));
@@ -420,6 +423,7 @@ void yac_nc_inq_varid(int ncid, char const * name, int * varidp) {
     YAC_ASSERT_F(
       0, "ERROR(yac_nc_inq_varid): "
       "variable \"%s\" could not be found in file \"%s\"", name, path);
+    // GCOVR_EXCL_STOP
   } else YAC_HANDLE_ERROR(status);
 #endif
 }

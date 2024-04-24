@@ -54,8 +54,9 @@ FILE *
 symprefix(xfopen)(const char *path, const char *mode,
                   const char *source, int line)
 {
-  FILE *fp;
-  if ((fp = fopen(path, mode)) == NULL) {
+  FILE *fp = fopen(path, mode);
+  if (fp == NULL) {
+    // GCOVR_EXCL_START
     char const format_string[] = "%s (path: \"%s\")";
     char const * err_string = strerror(errno);
     char * error_buffer =
@@ -63,6 +64,7 @@ symprefix(xfopen)(const char *path, const char *mode,
     sprintf(error_buffer, "xfopen: %s (path: \"%s\")", err_string, path);
     symprefix(abort_message)(error_buffer, source, line);
     free(error_buffer);
+    // GCOVR_EXCL_STOP
   }
   return fp;
 }
@@ -71,7 +73,7 @@ void
 symprefix(xfclose)(FILE *fp, const char *source, int line)
 {
   if (fclose(fp) != 0)
-    symprefix(abort_message)(strerror(errno), source, line);
+    symprefix(abort_message)(strerror(errno), source, line); // GCOVR_EXCL_LINE
 }
 /*
  * Local Variables:

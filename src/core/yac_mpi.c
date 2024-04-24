@@ -112,6 +112,7 @@ void yac_mpi_finalize() {
     yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
 }
 
+// GCOVR_EXCL_START
 //taken from http://beige.ucs.indiana.edu/I590/node85.html
 void yac_mpi_error(int error_code, MPI_Comm comm) {
   int rank;
@@ -125,6 +126,7 @@ void yac_mpi_error(int error_code, MPI_Comm comm) {
   fprintf(stderr, "%3d: %s\n", rank, error_string);
   MPI_Abort(comm, error_code);
 }
+// GCOVR_EXCL_STOP
 
 void yac_alltoallv_p2p(
   void const * send_buffer, size_t const * sendcounts, size_t const * sdispls,

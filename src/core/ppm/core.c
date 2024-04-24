@@ -74,6 +74,7 @@ symprefix(set_default_comm)(MPI_Comm comm)
   symprefix(default_comm) = comm;
 }
 
+// GCOVR_EXCL_START
 static void
 symprefix(abort_default)(MPI_Comm comm, const char *msg, const char *source, int line)
 {
@@ -85,6 +86,7 @@ symprefix(abort_default)(MPI_Comm comm, const char *msg, const char *source, int
     MPI_Abort(comm, 1);
   abort();
 }
+// GCOVR_EXCL_STOP
 
 static symprefix(abort_func) symprefix(abort_) =
   (symprefix(abort_func))symprefix(abort_default);
