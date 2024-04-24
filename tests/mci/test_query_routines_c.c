@@ -13,6 +13,9 @@
 #include "yac.h"
 #include "yaxt.h"
 
+void yac_cget_comp_size_c2py(int comp_id, int* size);
+void yac_cget_comp_rank_c2py(int comp_id, int* rank);
+
 int main(void) {
 
   MPI_Init(NULL, NULL);
@@ -47,6 +50,17 @@ int main(void) {
     sprintf(comp_name, "comp_%d", global_rank);
     yac_cdef_comp(comp_name, &comp_id);
     yac_cdef_comp_instance(yac_id, comp_name, &comp_id_instance);
+
+    // test C to Python interfaces
+    {
+      int size, rank;
+
+      yac_cget_comp_size_c2py(comp_id, &size);
+      if (size != 1) PUT_ERR("error in yac_cget_comp_size_c2py");
+
+      yac_cget_comp_rank_c2py(comp_id, &rank);
+      if (rank != 0) PUT_ERR("erro in yac_cget_comp_rank_c2py");
+    }
 
     // ranks of type 2 or higher define a grid and attach some
     // meta data to their component
