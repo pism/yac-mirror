@@ -12,6 +12,7 @@ void yac_abort_message(char const*, char const*, int);
 #define die(msg) \
   yac_abort_message((msg), __FILE__, __LINE__)
 
+#ifndef YAC_CODE_COVERAGE_TEST
 #define YAC_ASSERT(exp, msg) \
   {if(!((exp))) yac_abort_message(((msg)), __FILE__, __LINE__);}
 
@@ -29,6 +30,10 @@ void yac_abort_message(char const*, char const*, int);
           "generated", __FILE__, __LINE__); \
     } \
   }
+#else
+#define YAC_ASSERT(exp, msg) {(void)(exp);}
+#define YAC_ASSERT_F(exp, format, ...) {(void)(exp);}
+#endif
 
 // YAC PUBLIC HEADER STOP
 
