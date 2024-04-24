@@ -51,11 +51,15 @@
 
 #include "ppm/symprefix.h"
 
+#ifndef YAC_CODE_COVERAGE_TEST
 #define TEST_POINTER(SIZE) \
   if (p || !(SIZE)) \
     ; \
   else \
     symprefix(abort_message)(strerror(errno), source, line);
+#else
+#define TEST_POINTER(SIZE)
+#endif
 
 void *
 symprefix(xcalloc)(size_t nmemb, size_t size, const char *source, int line)
