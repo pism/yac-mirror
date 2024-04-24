@@ -345,8 +345,8 @@ gen_cov_data:
     - .init_build_levante_gcc
     - .init_externals
   variables:
-    CFLAGS: -O0 -g -Wall -fprofile-arcs -ftest-coverage
-    FCFLAGS: -O0 -g -fprofile-arcs -ftest-coverage
+    CFLAGS: -O0 -g -fprofile-arcs -ftest-coverage -DYAC_CODE_COVERAGE_TEST
+    FCFLAGS: -O0 -g -fprofile-arcs -ftest-coverage -DYAC_CODE_COVERAGE_TEST
   script:
     - test -f ./configure || ./autogen.sh
     - >
