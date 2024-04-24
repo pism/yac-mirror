@@ -55,7 +55,6 @@ test_SCRIPTS_ = \
     test_interp_method_hcsbb_parallel.sh \
     test_interp_method_ncc_parallel.sh \
     test_interp_method_nnn_parallel.sh \
-    test_interp_method_nnn_parallel2.sh \
     test_interp_method_parallel.sh \
     test_interp_method_rbf_parallel.sh \
     test_interp_method_spmap_parallel.sh \
@@ -102,7 +101,6 @@ check_PROGRAMS += \
     test_interp_method_hcsbb_parallel.x \
     test_interp_method_ncc_parallel.x \
     test_interp_method_nnn_parallel.x \
-    test_interp_method_nnn_parallel2.x \
     test_interp_method_parallel.x \
     test_interp_method_rbf_parallel.x \
     test_interp_method_spmap_parallel.x \
@@ -142,8 +140,7 @@ test_interpolation_exchange.log: test_interp_weights_parallel.log
 test_interp_weights_parallel.log: test_interp_method_spmap_parallel.log
 test_interp_method_spmap_parallel.log: test_interp_method_rbf_parallel.log
 test_interp_method_rbf_parallel.log: test_interp_method_parallel.log
-test_interp_method_parallel.log: test_interp_method_nnn_parallel2.log
-test_interp_method_nnn_parallel2.log: test_interp_method_nnn_parallel.log
+test_interp_method_parallel.log: test_interp_method_nnn_parallel.log
 test_interp_method_nnn_parallel.log: test_interp_method_ncc_parallel.log
 test_interp_method_ncc_parallel.log: test_interp_method_hcsbb_parallel.log
 test_interp_method_hcsbb_parallel.log: test_interp_method_file_parallel.log

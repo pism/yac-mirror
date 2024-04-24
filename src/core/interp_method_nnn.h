@@ -13,10 +13,6 @@
  * A test for the parallel nearest neighbour interpolation method.
  */
 
-/** \example test_interp_method_nnn_parallel2.c
- * A test for the parallel nearest neighbour interpolation method.
- */
-
 /** \example test_interp_method_rbf_parallel.c
  * A test for the parallel radial basis function interpolation method.
  */

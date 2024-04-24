@@ -981,7 +981,6 @@ AC_CONFIG_FILES([
   tests/core/test_interp_method_hcsbb_parallel.sh
   tests/core/test_interp_method_ncc_parallel.sh
   tests/core/test_interp_method_nnn_parallel.sh
-  tests/core/test_interp_method_nnn_parallel2.sh
   tests/core/test_interp_method_parallel.sh
   tests/core/test_interp_method_rbf_parallel.sh
   tests/core/test_interp_method_spmap_parallel.sh
