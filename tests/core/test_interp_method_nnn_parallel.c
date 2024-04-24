@@ -164,7 +164,8 @@ static void source_main(MPI_Comm source_comm) {
 
     struct yac_basic_grid * src_grid =
       yac_basic_grid_new(src_grid_name, grid_data);
-    yac_basic_grid_add_mask_nocpy(src_grid, YAC_LOC_CORNER, src_corner_mask, NULL);
+    yac_basic_grid_add_mask_nocpy(
+      src_grid, YAC_LOC_CORNER, src_corner_mask, NULL);
     struct yac_basic_grid * tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
 
     struct yac_dist_grid_pair * grid_pair =
@@ -441,20 +442,115 @@ static void source_main(MPI_Comm source_comm) {
     yac_basic_grid_delete(tgt_grid);
     yac_basic_grid_delete(src_grid);
   }
+
+  { // 4 nearest neighbours per target point with fixed value fallback
+    // with matching vertices between source and target
+
+    double coordinates_x[] = {0.0, 1.0, 2.0, 3.0};
+    double coordinates_y[] = {0.0, 1.0, 2.0, 3.0};
+    size_t const num_cells[2] = {3,3};
+    size_t local_start[2] = {0,0};
+    size_t local_count[2] = {3,3};
+    int with_halo = 0;
+    for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
+    for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
+
+    struct yac_basic_grid_data grid_data =
+      yac_generate_basic_grid_data_reg2d(
+        coordinates_x, coordinates_y, num_cells,
+        local_start, local_count, with_halo);
+
+    struct yac_basic_grid * src_grid =
+      yac_basic_grid_new(src_grid_name, grid_data);
+    struct yac_basic_grid * tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
+
+    struct yac_dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(src_grid, tgt_grid, MPI_COMM_WORLD);
+
+    struct yac_interp_field src_fields[] =
+      {{.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+    size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+    struct yac_interp_field tgt_field =
+      {.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = 0};
+
+    struct yac_interp_grid * interp_grid =
+      yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
+                          num_src_fields, src_fields, tgt_field);
+
+    enum {NUM_STACKS = 2};
+    struct interp_method * method_stack[NUM_STACKS][3] = {
+      {yac_interp_method_nnn_new(
+        (struct yac_nnn_config){.type = YAC_INTERP_NNN_DIST, .n = 4}),
+      yac_interp_method_fixed_new(-1), NULL},
+      {yac_interp_method_nnn_new(
+        (struct yac_nnn_config){
+          .type = YAC_INTERP_NNN_GAUSS, .n = 4,
+          .data.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT}),
+      yac_interp_method_fixed_new(-1), NULL}};
+
+    struct yac_interp_weights * weights[NUM_STACKS];
+    for (size_t i = 0; i < NUM_STACKS; ++i) {
+      weights[i] = yac_interp_method_do_search(method_stack[i], interp_grid);
+      yac_interp_method_delete(method_stack[i]);
+    }
+
+    for (size_t i = 0; i < NUM_STACKS; ++i) {
+      for (size_t collection_size = 1; collection_size < 4;
+          collection_size += 2) {
+
+        struct yac_interpolation * interpolation =
+          yac_interp_weights_get_interpolation(
+            weights[i], YAC_MAPPING_ON_SRC, collection_size,
+            YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
+
+        // check generated interpolation
+        {
+          double *** src_data = xmalloc(collection_size * sizeof(*src_data));
+
+          for (size_t collection_idx = 0; collection_idx < collection_size;
+              ++collection_idx) {
+            // only one field
+            src_data[collection_idx] = xmalloc(1 * sizeof(**src_data));
+            src_data[collection_idx][0] =
+              xmalloc(grid_data.num_vertices * sizeof(***src_data));
+            for (size_t i = 0; i < grid_data.num_vertices; ++i)
+              src_data[collection_idx][0][i] =
+                (double)(grid_data.vertex_ids[i]) +
+                (double)(collection_idx * 16);
+          }
+
+          yac_interpolation_execute(interpolation, src_data, NULL);
+
+          for (size_t collection_idx = 0; collection_idx < collection_size;
+              ++collection_idx) {
+            free(src_data[collection_idx][0]);
+            free(src_data[collection_idx]);
+          }
+          free(src_data);
+        }
+
+        yac_interpolation_delete(interpolation);
+      }
+    }
+
+    for (size_t i = 0; i < NUM_STACKS; ++i)
+      yac_interp_weights_delete(weights[i]);
+    yac_interp_grid_delete(interp_grid);
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(tgt_grid);
+    yac_basic_grid_delete(src_grid);
+  }
 }
 
-static double compute_dist_result(
-  size_t n, size_t * src_indices, size_t tgt_index) {
-
-  double coordinates_x[] = {0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0};
-  double coordinates_y[] = {0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0};
-  double cell_coordinates_x[] = {0.75,1.75,2.75,3.75,4.75,5.75,6.75};
-  double cell_coordinates_y[] = {0.75,1.75,2.75,3.75,4.75,5.75,6.75};
+static double compute_dist_result_(
+  size_t n, size_t * src_indices, size_t tgt_index,
+  double * src_coordinates_x, double * src_coordinates_y, size_t src_size_x,
+  double * tgt_coordinates_x, double * tgt_coordinates_y, size_t tgt_size_x) {
 
   double tgt_coord[3];
   LLtoXYZ_deg(
-    cell_coordinates_x[tgt_index%7],
-    cell_coordinates_y[tgt_index/7], tgt_coord);
+    tgt_coordinates_x[tgt_index%tgt_size_x],
+    tgt_coordinates_y[tgt_index/tgt_size_x], tgt_coord);
 
   double result = 0.0;
   double weights_sum = 0.0;
@@ -462,8 +558,8 @@ static double compute_dist_result(
   for (size_t i = 0; i < n; ++i) {
 
     double src_coord[3];
-    LLtoXYZ_deg(coordinates_x[src_indices[i]%8],
-                coordinates_y[src_indices[i]/8], src_coord);
+    LLtoXYZ_deg(src_coordinates_x[src_indices[i]%src_size_x],
+                src_coordinates_y[src_indices[i]/src_size_x], src_coord);
 
     double weight = 1.0 / get_vector_angle(tgt_coord, src_coord);
     result += weight * (double)src_indices[i];
@@ -472,19 +568,40 @@ static double compute_dist_result(
   return result / weights_sum;
 }
 
-static double compute_gauss_result(
+static double compute_dist_result(
   size_t n, size_t * src_indices, size_t tgt_index) {
 
-  double coordinates_x[] = {0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0};
-  double coordinates_y[] = {0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0};
-  double cell_coordinates_x[] = {0.75,1.75,2.75,3.75,4.75,5.75,6.75};
-  double cell_coordinates_y[] = {0.75,1.75,2.75,3.75,4.75,5.75,6.75};
+  return
+    compute_dist_result_(
+      n, src_indices, tgt_index,
+      (double[]){0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0},
+      (double[]){0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0}, 8,
+      (double[]){0.75,1.75,2.75,3.75,4.75,5.75,6.75},
+      (double[]){0.75,1.75,2.75,3.75,4.75,5.75,6.75}, 7);
+}
+
+static double compute_dist_result_2(
+  size_t n, size_t * src_indices, size_t tgt_index) {
+
+  return
+    compute_dist_result_(
+      n, src_indices, tgt_index,
+      (double[]){0.0,1.0,2.0,3.0},
+      (double[]){0.0,1.0,2.0,3.0}, 4,
+      (double[]){1.0,1.5,2.0},
+      (double[]){1.0,1.5,2.0}, 3);
+}
+
+static double compute_gauss_result_(
+  size_t n, size_t * src_indices, size_t tgt_index,
+  double * src_coordinates_x, double * src_coordinates_y, size_t src_size_x,
+  double * tgt_coordinates_x, double * tgt_coordinates_y, size_t tgt_size_x) {
 
   double src_coords[n][3];
 
   for (size_t i = 0; i < n; ++i)
-    LLtoXYZ_deg(coordinates_x[src_indices[i]%8],
-                coordinates_y[src_indices[i]/8], src_coords[i]);
+    LLtoXYZ_deg(src_coordinates_x[src_indices[i]%src_size_x],
+                src_coordinates_y[src_indices[i]/src_size_x], src_coords[i]);
 
   // "- n" because we do not count the diagonal
   double src_distances_sum = 0.0;
@@ -500,8 +617,8 @@ static double compute_gauss_result(
 
   // compute weights
   double tgt_coord[3];
-  LLtoXYZ_deg(cell_coordinates_x[tgt_index%7],
-              cell_coordinates_y[tgt_index/7], tgt_coord);
+  LLtoXYZ_deg(tgt_coordinates_x[tgt_index%tgt_size_x],
+              tgt_coordinates_y[tgt_index/tgt_size_x], tgt_coord);
   double weights[n];
   for (size_t i = 0; i < n; ++i) {
     double tgt_distance = get_vector_angle(src_coords[i], tgt_coord);
@@ -521,6 +638,30 @@ static double compute_gauss_result(
     result += weights[i] * (double)src_indices[i];
 
   return result;
+}
+
+static double compute_gauss_result(
+  size_t n, size_t * src_indices, size_t tgt_index) {
+
+  return
+    compute_gauss_result_(
+      n, src_indices, tgt_index,
+      (double[]){0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0},
+      (double[]){0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0}, 8,
+      (double[]){0.75,1.75,2.75,3.75,4.75,5.75,6.75},
+      (double[]){0.75,1.75,2.75,3.75,4.75,5.75,6.75}, 7);
+}
+
+static double compute_gauss_result_2(
+  size_t n, size_t * src_indices, size_t tgt_index) {
+
+  return
+    compute_gauss_result_(
+      n, src_indices, tgt_index,
+      (double[]){0.0,1.0,2.0,3.0},
+      (double[]){0.0,1.0,2.0,3.0}, 4,
+      (double[]){1.0,1.5,2.0},
+      (double[]){1.0,1.5,2.0}, 3);
 }
 
 static void target_main(MPI_Comm target_comm) {
@@ -783,6 +924,7 @@ static void target_main(MPI_Comm target_comm) {
     yac_basic_grid_delete(src_grid);
     yac_basic_grid_delete(tgt_grid);
   }
+
   {
     double coordinates_x[] = {0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0};
     double coordinates_y[] = {0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0};
@@ -894,6 +1036,127 @@ static void target_main(MPI_Comm target_comm) {
     }
 
     yac_interp_weights_delete(weights);
+    yac_interp_grid_delete(interp_grid);
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(src_grid);
+    yac_basic_grid_delete(tgt_grid);
+  }
+
+  {
+    double coordinates_x[] = {1.0,1.5,2.0};
+    double coordinates_y[] = {1.0,1.5,2.0};
+    size_t const num_cells[2] = {2,2};
+    size_t local_start[2] = {0,0};
+    size_t local_count[2] = {2,2};
+    int with_halo = 0;
+    int global_corner_mask[3*3] = {1,0,1, 0,1,0, 1,0,1};
+    for (size_t i = 0; i <= num_cells[0]; ++i) coordinates_x[i] *= YAC_RAD;
+    for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
+
+    struct yac_basic_grid_data grid_data =
+      yac_generate_basic_grid_data_reg2d(
+        coordinates_x, coordinates_y, num_cells,
+        local_start, local_count, with_halo);
+
+    int * tgt_corner_mask =
+      xmalloc(grid_data.num_vertices * sizeof(*tgt_corner_mask));
+    for (size_t i = 0; i < grid_data.num_vertices; ++i)
+      tgt_corner_mask[i] = global_corner_mask[grid_data.vertex_ids[i]];
+
+    struct yac_basic_grid * tgt_grid =
+      yac_basic_grid_new(tgt_grid_name, grid_data);
+    yac_basic_grid_add_mask_nocpy(
+      tgt_grid, YAC_LOC_CORNER, tgt_corner_mask, NULL);
+    struct yac_basic_grid * src_grid = yac_basic_grid_empty_new(src_grid_name);
+
+    struct yac_dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(tgt_grid, src_grid, MPI_COMM_WORLD);
+
+    struct yac_interp_field src_fields[] =
+      {{.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+    size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+    struct yac_interp_field tgt_field =
+      {.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = 0};
+
+    struct yac_interp_grid * interp_grid =
+      yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
+                          num_src_fields, src_fields, tgt_field);
+
+    enum {NUM_STACKS = 2};
+    struct interp_method * method_stack[NUM_STACKS][3] = {
+      {yac_interp_method_nnn_new(
+        (struct yac_nnn_config){.type = YAC_INTERP_NNN_DIST, .n = 4}),
+      yac_interp_method_fixed_new(-1), NULL},
+      {yac_interp_method_nnn_new(
+        (struct yac_nnn_config){
+          .type = YAC_INTERP_NNN_GAUSS, .n = 4,
+          .data.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT}),
+      yac_interp_method_fixed_new(-1), NULL}};
+
+
+    struct yac_interp_weights * weights[NUM_STACKS];
+    for (size_t i = 0; i < NUM_STACKS; ++i) {
+      weights[i] = yac_interp_method_do_search(method_stack[i], interp_grid);
+      yac_interp_method_delete(method_stack[i]);
+    }
+
+    for (size_t i = 0; i < NUM_STACKS; ++i) {
+      for (size_t collection_size = 1; collection_size < 4;
+          collection_size += 2) {
+
+        struct yac_interpolation * interpolation =
+          yac_interp_weights_get_interpolation(
+            weights[i], YAC_MAPPING_ON_SRC, collection_size,
+            YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
+
+        // check generated interpolation
+        {
+          double ref_tgt_field[][3*3] =
+            {{5.0,-2.0,6.0,
+              -2.0, compute_dist_result_2(4, (size_t[]){5,6,9,10}, 4),-2.0,
+              9.0,-2.0,10.0},
+             {5.0,-2.0,6.0,
+              -2.0, compute_gauss_result_2(4, (size_t[]){5,6,9,10}, 4),-2.0,
+              9.0,-2.0,10.0}};
+
+          double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
+          for (size_t collection_idx = 0; collection_idx < collection_size;
+              ++collection_idx) {
+            tgt_data[collection_idx] =
+              xmalloc(grid_data.num_vertices * sizeof(**tgt_data));
+            for (size_t i = 0; i < grid_data.num_vertices; ++i)
+              tgt_data[collection_idx][i] = -2.0;
+          }
+
+          yac_interpolation_execute(interpolation, NULL, tgt_data);
+
+          for (size_t collection_idx = 0; collection_idx < collection_size;
+              ++collection_idx)
+            for (size_t j = 0, offset = collection_idx * 16;
+                j < grid_data.num_vertices; ++j) {
+              if (ref_tgt_field[i][j] != -2.0) {
+                if ((fabs(
+                       (ref_tgt_field[i][j] + (double)offset) -
+                       tgt_data[collection_idx][j]) > 1e-9))
+                  PUT_ERR("wrong interpolation result");
+              } else {
+                if (tgt_data[collection_idx][j] != -2.0)
+                  PUT_ERR("wrong interpolation result");
+              }
+            }
+
+          for (size_t collection_idx = 0; collection_idx < collection_size;
+              ++collection_idx)
+            free(tgt_data[collection_idx]);
+          free(tgt_data);
+        }
+
+        yac_interpolation_delete(interpolation);
+      }
+    }
+
+    for (size_t i = 0; i < NUM_STACKS; ++i)
+      yac_interp_weights_delete(weights[i]);
     yac_interp_grid_delete(interp_grid);
     yac_dist_grid_pair_delete(grid_pair);
     yac_basic_grid_delete(src_grid);
