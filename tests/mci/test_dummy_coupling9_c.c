@@ -198,6 +198,9 @@ int main(int argc, char** argv) {
       }
     }
   }
+  char const * dummy_mask_name = "dummy_src_mask";
+  yac_cset_ext_couple_config_src_mask_names(
+    ext_couple_config, 1, &dummy_mask_name);
   yac_cfree_ext_couple_config(ext_couple_config);
   yac_cfree_interp_stack_config(interp_stack_config);
 
