@@ -228,6 +228,11 @@ int main(int argc, char** argv) {
                          [source_mask_type]
                          [target_mask_type],
                 COLLECTION_SIZE, &send_field[0][0][0], &info, &ierror);
+              yac_cwait(
+                field_ids[config_from_file]
+                         [with_field_mask]
+                         [source_mask_type]
+                         [target_mask_type]);
               if (info != YAC_ACTION_COUPLING)
                 PUT_ERR("error in yac_cput_: wrong info");
               if (ierror) PUT_ERR("error in yac_cput_: wrong ierror");

@@ -305,19 +305,22 @@ PROGRAM main
         DO with_field_mask = 1, 2
           DO source_mask_type = 1, 3
             DO target_mask_type = 1, 3
-               IF(is_empty_source)THEN
-                  CALL yac_fput(                                     &
-                       field_ids(target_mask_type, source_mask_type, &
-                       with_field_mask, config_from_file),           &
-                       NUM_POINTSETS, COLLECTION_SIZE,               &
-                       buffer_ptr, info, ierror)
-               ELSE
-                  CALL yac_fput(                                     &
-                       field_ids(target_mask_type, source_mask_type, &
-                       with_field_mask, config_from_file),           &
-                       NUM_POINTS, NUM_POINTSETS, COLLECTION_SIZE,   &
-                       send_field, info, ierror)
-               ENDIF
+              IF(is_empty_source)THEN
+                CALL yac_fput(                                      &
+                      field_ids(target_mask_type, source_mask_type, &
+                      with_field_mask, config_from_file),           &
+                      NUM_POINTSETS, COLLECTION_SIZE,               &
+                      buffer_ptr, info, ierror)
+              ELSE
+                CALL yac_fput(                                      &
+                      field_ids(target_mask_type, source_mask_type, &
+                      with_field_mask, config_from_file),           &
+                      NUM_POINTS, NUM_POINTSETS, COLLECTION_SIZE,   &
+                      send_field, info, ierror)
+              ENDIF
+              CALL yac_fwait(                                      &
+                     field_ids(target_mask_type, source_mask_type, &
+                               with_field_mask, config_from_file))
               CALL test(ierror == 0)
               CALL test(info == YAC_ACTION_COUPLING)
 
