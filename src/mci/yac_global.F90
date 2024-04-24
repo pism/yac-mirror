@@ -9,8 +9,13 @@ module mo_yac_iso_c_helpers
 
   contains
 
+#ifndef YAC_CODE_COVERAGE_TEST
 #define YAC_FASSERT(exp, msg) IF (.NOT. exp) call yac_abort_message(msg, __FILE__, __LINE__)
 #define YAC_CHECK_STRING_LEN(routine, str) YAC_FASSERT(LEN_TRIM(str) < YAC_MAX_CHARLEN, "ERROR(" // TRIM(routine) // "): string " // TRIM(str) // "exceeds length of YAC_MAX_CHARLEN")
+#else
+#define YAC_FASSERT(exp, msg)
+#define YAC_CHECK_STRING_LEN(routine, str)
+#endif
 
   !> Convertes a C-pointer to a C-string to a Fortran string
   !! @param[in] cptr C-cointer to C-string
