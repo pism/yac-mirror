@@ -11,7 +11,7 @@
  * check return code of MPI call and call abort function if needed
  */
 #define yac_mpi_call(call, comm)                \
-  do /*GCOVR_EXCL_LINE*/ {                      \
+  do {                      \
     int error_code = (call);                    \
     if (error_code != MPI_SUCCESS)              \
       yac_mpi_error(error_code, comm);          \

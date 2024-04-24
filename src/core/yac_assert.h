@@ -13,10 +13,10 @@ void yac_abort_message(char const*, char const*, int);
   yac_abort_message((msg), __FILE__, __LINE__)
 
 #define YAC_ASSERT(exp, msg) \
-  {/*GCOVR_EXCL_LINE*/if(!((exp))) yac_abort_message(((msg)), __FILE__, __LINE__);}
+  {if(!((exp))) yac_abort_message(((msg)), __FILE__, __LINE__);}
 
 #define YAC_ASSERT_F(exp, format, ...) \
-  { /*GCOVR_EXCL_LINE*/ \
+  { \
     if(!((exp))) { \
       char msg_buffer[1024]; \
       int ret = snprintf( \
