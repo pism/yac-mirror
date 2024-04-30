@@ -11,6 +11,7 @@
 #include <math.h>
 #include <netcdf.h>
 #include <string.h>
+#include <stdbool.h>
 #include "yac.h"
 #include "yac_utils.h"
 
