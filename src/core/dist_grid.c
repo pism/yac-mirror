@@ -6214,36 +6214,39 @@ static void yac_dist_grid_pair_get_aux_grid_cells(
     offset += curr_num_cells_per_vertex;
     curr_cells = result_cells + new_offset;
 
-    // determine order of cell around the current vertex
-    temp_vertex_cell[0] = curr_cells[0];
-    size_t start_neigh_vertex = neigh_vertices[0][0];
-    size_t prev_vertex = neigh_vertices[0][1];
-    for (size_t j = 1, prev_cell_idx = 0; j < curr_num_cells_per_vertex; ++j) {
+    if (curr_num_cells_per_vertex > 0) {
 
-      size_t k;
-      for (k = 0; k < curr_num_cells_per_vertex; ++k) {
+      // determine order of cell around the current vertex
+      temp_vertex_cell[0] = curr_cells[0];
+      size_t start_neigh_vertex = neigh_vertices[0][0];
+      size_t prev_vertex = neigh_vertices[0][1];
+      for (size_t j = 1, prev_cell_idx = 0; j < curr_num_cells_per_vertex; ++j) {
 
-        if (k == prev_cell_idx) continue;
+        size_t k;
+        for (k = 0; k < curr_num_cells_per_vertex; ++k) {
 
-        int flag = neigh_vertices[k][0] == prev_vertex;
-        if (flag || (neigh_vertices[k][1] == prev_vertex)) {
-          temp_vertex_cell[j] = curr_cells[k];
-          prev_cell_idx = k;
-          prev_vertex = neigh_vertices[k][flag];
+          if (k == prev_cell_idx) continue;
+
+          int flag = neigh_vertices[k][0] == prev_vertex;
+          if (flag || (neigh_vertices[k][1] == prev_vertex)) {
+            temp_vertex_cell[j] = curr_cells[k];
+            prev_cell_idx = k;
+            prev_vertex = neigh_vertices[k][flag];
+            break;
+          }
+        }
+
+        // if we could not find the next neighbour
+        // (vertex is at an edge of the grid)
+        if (k == curr_num_cells_per_vertex) {
+          curr_num_cells_per_vertex = 0;
           break;
         }
       }
-
-      // if we could not find the next neighbour
-      // (vertex is at an edge of the grid)
-      if (k == curr_num_cells_per_vertex) {
+      if ((prev_vertex != start_neigh_vertex) ||
+          (curr_num_cells_per_vertex < 3))
         curr_num_cells_per_vertex = 0;
-        break;
-      }
     }
-    if ((prev_vertex != start_neigh_vertex) ||
-        (curr_num_cells_per_vertex < 3))
-      curr_num_cells_per_vertex = 0;
 
     new_offset += curr_num_cells_per_vertex;
     num_cells_per_vertex[i] = (int)curr_num_cells_per_vertex;
