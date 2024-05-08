@@ -125,6 +125,19 @@ static void compute_weights_gauss(
     weights_sum += weights[i];
   }
 
+  // If the sum of the weights is very low, which can happen in case
+  // the target point is very far away from the group source points.
+  if (fabs(weights_sum) < 1e-9) {
+
+    // Due to limited accuracy the exact contribution of each source
+    // point cannot be computed. Therefore, the normalisation would
+    // generate NaN's. Hence we fall back to inverse distance weighted
+    // averge for this target point.
+    compute_weights_dist(
+      tgt_coord, src_coords, n, weights, gauss_scale);
+    return;
+  }
+
   // d) scale weights such that SUM(w_i) == 1
   for (size_t i = 0; i < n; ++i) weights[i] /= weights_sum;
 }
