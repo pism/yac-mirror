@@ -960,7 +960,7 @@ size_t yac_couple_config_get_field_idx(
       field_idx = i;
 
   YAC_ASSERT_F(
-    field_idx != INT_MAX,
+    field_idx != SIZE_MAX,
     "ERROR(yac_couple_config_get_field_idx): "
     "field not found "
     "(component_idx %zu grid_idx %zu field_name \"%s\"",
