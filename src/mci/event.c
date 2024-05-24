@@ -91,12 +91,16 @@ void yac_event_add ( struct event * event,
     "ERROR(yac_event_add): failed to generate model timestep from \"%s\""
     "(has to be in ISO 8601 format)", delta_coupling_time)
 
+  compare_return_val compare_timestep =
+    compareTimeDelta(event->model_time_step, event->coupling_time_step);
+  YAC_ASSERT_F(
+    compare_timestep != greater_than,
+    "ERROR(yac_event_add): model timestep is bigger than coupling timestep "
+    "(\"%s\" > \"%s\")", delta_model_time, delta_coupling_time)
+
   // if the model time step and the coupling time step are identical, a time
   // operation does not make sense
-  if (compareTimeDelta(event->model_time_step, event->coupling_time_step)
-      == equal_to) {
-    event->time_operation = TIME_NONE;
-  }
+  if (compare_timestep == equal_to) event->time_operation = TIME_NONE;
 
   calendarType set_calender = getCalendarType ();
 
@@ -112,46 +116,53 @@ void yac_event_add ( struct event * event,
   event->stopdate = newDateTime(stopdate);
   YAC_ASSERT(event->stopdate != NULL, "ERROR in event definition: failed to parse stopdate")
 
-  char timedelta_str[MAX_TIMEDELTA_STR_LEN];
 
+  // adjust current date by lag
+  if (lag < 0)  {
+    event->model_time_step->sign='-';
+    lag = -lag;
+  }
+  for (int i = 0; i < lag; ++i)
+    event->currentdate =
+      addTimeDeltaToDateTime (
+        event->currentdate, event->model_time_step, event->currentdate );
+
+  // start date has to be equal or less than the current date
+  if (event->model_time_step->sign == '-') {
+
+    event->coupling_time_step->sign = '-';
+    while (compareDatetime(event->currentdate, event->startdate) == less_than)
+      event->startdate =
+        addTimeDeltaToDateTime (
+          event->startdate, event->coupling_time_step, event->startdate );
+    event->coupling_time_step->sign = '+';
+  }
+  event->model_time_step->sign='+';
+
+  char timedelta_str[MAX_TIMEDELTA_STR_LEN];
+  char datetime_str[MAX_DATETIME_STR_LEN];
+  datetimeToString(event->startdate,datetime_str);
   event->coupling =
     newEvent(
-      "Coupling", (char *) startdate, (char *) startdate, (char *) stopdate,
+      "Coupling", (char *) datetime_str, (char *) datetime_str,
+      (char *) stopdate,
       timedeltaToString(event->coupling_time_step, timedelta_str), NULL );
 
   YAC_ASSERT(event->coupling != NULL, "ERROR in event definition")
 
 #ifdef YAC_VERBOSE_EVENT
-  char datetime_str[MAX_DATETIME_STR_LEN];
-  printf ("event add for event ID %d \n", event_id );
-  printf ("- start   date:    %s\n",
+  printf ("event added\n" );
+  printf ("- start date:         %s\n",
           datetimeToString(event->startdate,datetime_str) );
-  printf ("- current date:    %s\n",
+  printf ("- current date:       %s\n",
           datetimeToString(event->currentdate,datetime_str) );
-  printf ("- stop    date:    %s\n",
+  printf ("- stop date:          %s\n",
           datetimeToString(event->stopdate,datetime_str) );
   printf ("- model    time step: %s\n",
           timedeltaToString(event->model_time_step,timedelta_str) );
   printf ("- coupling time step: %s\n",
           timedeltaToString(event->coupling_time_step,timedelta_str) );
 #endif
-
-  YAC_ASSERT(event->lag >= 0, "ERROR: lag has to be positive or zero")
-
-  /* add lag times delta(t) to the current date such that we can detect
-     a restart event which has to be performed lag times delta(t) before
-     the final date is reached. */
-  if ( event->lag > 0 ) {
-    for ( int i = 0; i < event->lag; ++i )
-      event->currentdate =
-        addTimeDeltaToDateTime (
-          event->currentdate, event->model_time_step, event->currentdate );
-#ifdef YAC_VERBOSE_EVENT
-    printf ("- model   time lag:  %d\n", event->lag );
-    printf ("- new current date:  %s\n",
-            datetimeToString(event->currentdate,datetime_str) );
-#endif
-  }
 }
 
 /* ---------------------------------------------------------------------- */
@@ -205,22 +216,11 @@ enum yac_action_type yac_event_check ( struct event * event ) {
   if (check_stopdate == greater_than) {
 
 #ifdef YAC_VERBOSE_EVENT
-     printf ("event check for event ID %d delivers OUT_OF_BOUND\n", event_id );
+     printf ("event check delivers OUT_OF_BOUND\n");
 #endif
      action = OUT_OF_BOUND;
 
   } else {
-
-    compare_return_val  check_startdate =
-      compareDatetime(event->currentdate,event->startdate);
-    YAC_ASSERT(
-      check_startdate != less_than,
-      "ERROR(yac_event_check): compareDatetime(currentdate,startdate) failed; "
-      "current date is before start date")
-    YAC_ASSERT(
-      (check_startdate == equal_to) ||
-      (check_startdate == greater_than),
-      "ERROR(yac_event_check): compareDatetime(currentdate,startdate) failed")
 
     /* Detect active event */
     if (isCurrentEventActive(event->coupling,
@@ -232,14 +232,14 @@ enum yac_action_type yac_event_check ( struct event * event ) {
       if (check_stopdate == equal_to) {
 
 #ifdef YAC_VERBOSE_EVENT
-        printf ("event check for event ID %d delivers RESTART\n", event_id );
+        printf ("event check delivers RESTART\n" );
 #endif
         action = RESTART;
 
       } else {
 
 #ifdef YAC_VERBOSE_EVENT
-        printf ("event check for event ID %d delivers COUPLING\n", event_id );
+        printf ("event check delivers COUPLING\n" );
 #endif
         action = COUPLING;
       }
