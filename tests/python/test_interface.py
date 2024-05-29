@@ -19,6 +19,9 @@ print(yac.version())
 # class YAC
 yac_def_instance = yac.YAC(default_instance=True)
 yac_def_instance2 = yac.YAC.default_instance
+yac_from_id = yac.YAC.from_id(0)
+
+
 del yac_def_instance, yac_def_instance2
 yac_comm = yac.YAC(comm=MPI.COMM_WORLD)
 del yac_comm

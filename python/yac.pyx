@@ -506,8 +506,12 @@ class YAC:
     @classmethod
     @property
     def default_instance(cls):
+        return cls.from_id(yac_cget_default_instance_id())
+
+    @classmethod
+    def from_id(cls, id):
         yac = cls.__new__(cls)
-        yac.instance_id = yac_cget_default_instance_id()
+        yac.instance_id = id
         yac.initialized = False
         return yac
 
