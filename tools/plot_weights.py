@@ -80,6 +80,9 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
     if tgt_idx is not None:
         mask *= (tgt_adr == (tgt_idx-tgt_grid.idx_offset))
 
+    if not any(mask):
+        raise Exception("All points are mask.")
+
     if src_idx is not None or tgt_idx is not None:
         src_res = src_adr[mask]
         tgt_res = tgt_adr[mask]
@@ -93,6 +96,8 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
         ax.set_extent(extent, crs=ccrs.PlateCarree())
     else:
         extent = ax.get_extent(crs=ccrs.PlateCarree())
+
+    info(f"Extent: {extent}")
 
     # Finalize restriction for arrays
     mask *= (((src_points[0, src_adr] >= extent[0]) * (src_points[0, src_adr] <= extent[1]) *
