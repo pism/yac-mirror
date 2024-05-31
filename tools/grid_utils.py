@@ -326,13 +326,15 @@ class FesomGrid(GridBase):
 class ScripGrid(GridBase):
     def __init__(self, string):
         super().__init__()
-        has_masks = string.count(':') == 3
+        parts = string.split(':')
         path = string[6:].split(':')[0]
-        if has_masks:
-            mpath = string[6:].split(':')[1]
-            grid = string[6:].split(':')[2]
+        if len(parts) == 4:
+            _, path, mpath, grid = parts
+            has_masks = True
+        elif len(parts) == 3:
+            _, path, grid = parts
         else:
-            grid = string[6:].split(':')[1]
+            raise Exception(f"Invalid ScriptGrid definition: {string}")
         with Dataset(path, "r") as dataset:
             x_size = dataset.dimensions["x_"+grid].size
             y_size = dataset.dimensions["y_"+grid].size
@@ -342,13 +344,13 @@ class ScripGrid(GridBase):
             self.clat = np.asfortranarray(dataset[grid+".lat"]).flatten()
             self.vlon = (((180 + np.asfortranarray(dataset[grid+".clo"]).flatten()) % 360) - 180)
             self.vlat = np.asfortranarray(dataset[grid+".cla"]).flatten()
-        self.vertex_of_cell = np.arange(self.no_cells*self.no_crn).reshape(self.no_crn,-1)
+        self.vertex_of_cell = np.arange(self.no_cells*self.no_crn).reshape(self.no_crn, -1)
         if has_masks:
             with Dataset(mpath, "r") as dataset:
                 self.slmsk = np.asfortranarray(dataset[grid+".msk"]).flatten()
             self.slmsk = self.slmsk == 0
             self.vertex_of_cell = np.delete(self.vertex_of_cell,
-                                            np.where(self.slmsk == False)[0].tolist(), axis = 1)
+                                            np.where(not self.slmsk)[0].tolist(), axis=1)
         edges = np.hstack([self.vertex_of_cell[(i, (i+1) % self.no_crn), :] for i in range(self.no_crn)])
         edges = np.sort(edges, axis=0)
         self.edge_vertices = np.unique(edges, axis=1)
