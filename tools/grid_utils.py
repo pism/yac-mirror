@@ -312,6 +312,7 @@ class DualGrid(GridBase):
 class FesomGrid(GridBase):
     def __init__(self, string):
         super().__init__()
+        self.idx_offset = 1 if string[0] == "F" else 0
         path = Path(string[6:]).expanduser()
         nodes = np.fromfile(path / "nod2d.out", sep=" ")[1:].reshape(-1, 4)
         self.vertex_of_cell = np.fromfile(path / "elem2d.out", sep=" ", dtype=int)[1:].reshape(-1, 3).T - 1
@@ -320,7 +321,6 @@ class FesomGrid(GridBase):
         self.vlat = nodes[:, 2]
         self.clon, self.clat = spherical_mean(self.vlon[self.vertex_of_cell].T, self.vlat[self.vertex_of_cell].T)
         self.adjacent_cell_of_edge = np.fromfile(path / "edge_tri.out", sep=" ", dtype=int).reshape(-1, 2).T - 1
-        self.idx_offset = np.min(self.vertex_of_cell)
 
 
 class ScripGrid(GridBase):
