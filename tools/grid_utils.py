@@ -71,7 +71,7 @@ class GridBase:
             mask = ((x >= extent[0]) * (x <= extent[1]) *
                     (y >= extent[2]) * (y <= extent[3]))
 
-            if hasattr(self,'slmsk'):
+            if hasattr(self, 'slmsk'):
                 mask = mask * self.slmsk
 
             for xx, yy, tt in zip(x[mask], y[mask], txt[mask]):

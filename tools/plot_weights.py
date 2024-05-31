@@ -235,9 +235,19 @@ def main(source_grid, target_grid, weights_file, center=None,
 
     # Plot grids
     if src_grid is not None:
-        src_grid.plot(ax, label=label_src_grid, plot_kwargs={"color": "green", "zorder": 1})
+        src_grid.plot(ax, label=label_src_grid,
+                      plot_kwargs={"color": "green",
+                                   "zorder": 1,
+                                   "label": f"Source grid ({type(src_grid).__name__})"})
     if tgt_grid is not None:
-        tgt_grid.plot(ax, label=label_tgt_grid, plot_kwargs={"color": "blue", "zorder": 1})
+        tgt_grid.plot(ax, label=label_tgt_grid,
+                      plot_kwargs={"color": "blue",
+                                   "zorder": 1,
+                                   "label": f"Target grid ({type(tgt_grid).__name__})"})
+
+    handles, labels = plt.gca().get_legend_handles_labels()
+    by_label = dict(zip(labels, handles))
+    plt.legend(by_label.values(), by_label.keys())
 
     if save_as:
         plt.savefig(save_as)
