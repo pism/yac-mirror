@@ -11,22 +11,27 @@ import cartopy.crs as ccrs
 import cartopy.feature as cfeature
 import numpy as np
 from grid_utils import get_grid
+import logging
+from logging import info
 
 
 def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
                  src_idx=None, tgt_idx=None, zoom=1, quiver_kwargs={}):
     weights = Dataset(weightsfile, "r")
     if 'version' in weights.__dict__:
+        info(f"{weights.version=}")
         if weights.version != "yac weight file 1.0":
             print("WARNING: You are using an incompatible weight file version\n" +
                   weights.version + " != yac weight file 1.0")
     src_points = np.empty([2, 0])
     num_src_fields = weights.num_src_fields if "num_src_fields" in weights.variables else 1
+    info(f"{num_src_fields=}")
     for src_field in range(num_src_fields):
         if "src_locations" in weights.variables:
             locstr = bytes(np.array(weights["src_locations"][src_field, :])).decode().rstrip("\0")
         else:
             locstr = "CELL"
+        info(f"source loc: {locstr}")
         if locstr == "CELL":
             src_points = np.hstack([src_points, np.stack([src_grid.clon,
                                                           src_grid.clat])])
@@ -42,6 +47,7 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
         locstr = bytes(np.array(weights["dst_location"])).decode().rstrip("\0")
     else:
         locstr = "CELL"
+    info(f"target loc: {locstr}")
     if locstr == "CELL":
         tgt_points = np.stack([tgt_grid.clon, tgt_grid.clat])
     elif locstr == "CORNER":
@@ -54,6 +60,16 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
     yac_weights_format_address_offset = 1
     src_adr = np.asarray(weights["src_address"])-yac_weights_format_address_offset-src_grid.idx_offset
     tgt_adr = np.asarray(weights["dst_address"])-yac_weights_format_address_offset-tgt_grid.idx_offset
+
+    info(f"Source indices in weight file range from {np.min(src_adr)} to {np.max(src_adr)}")
+    info(f"Number of source points is {src_points.shape[1]}")
+    info(f"Target indices in weight file range from {np.min(tgt_adr)} to {np.max(tgt_adr)}")
+    info(f"Number of target points is {tgt_points.shape[1]}")
+
+    if np.max(src_adr) > src_points.shape[1]:
+        raise Exception(f"Source grid to small. Max index in weight file is {np.max(src_adr)}, number of source points are {src_points.shape[1]}")
+    if np.max(tgt_adr) > tgt_points.shape[1]:
+        raise Exception(f"Target grid to small. Max index in weight file is {np.max(tgt_adr)}, number of source points are {tgt_points.shape[1]}")
 
     # Remove redundant links as in SCRIP bilinear and bicubic weights
     mask = (src_adr >= 0)
@@ -84,6 +100,7 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
              ((tgt_points[0, tgt_adr] >= extent[0]) * (tgt_points[0, tgt_adr] <= extent[1]) *
               (tgt_points[1, tgt_adr] >= extent[2]) * (tgt_points[1, tgt_adr] <= extent[3])))
 
+    info(f"Mask: {sum(mask)}/{len(mask)}")
     src_adr = src_adr[mask]
     tgt_adr = tgt_adr[mask]
 
@@ -171,7 +188,8 @@ def cell_extent(grid, idx, zoom=4):
 def main(source_grid, target_grid, weights_file, center=None,
          source_idx=None, target_idx=None, zoom=1,
          label_src_grid=None, label_tgt_grid=None,
-         coast_res="50m", save_as=None):
+         coast_res="50m", save_as=None, log_level=logging.INFO):
+    logging.basicConfig(level=log_level)
     src_grid = get_grid(source_grid)
     if target_grid is not None:
         tgt_grid = get_grid(target_grid)
@@ -269,5 +287,7 @@ if __name__ == '__main__':
                         choices=("10m", "50m", "110m"),
                         help="Resolution of coastlines (def 50m).\nOmit argument to disable coastlines.")
     parser.add_argument("--save_as", type=str, help="Save to file instead of showing the figure")
+    parser.add_argument("--log-level", default=logging.WARNING, type=lambda x: getattr(logging, x.upper()),
+                        help="Configure the logging level.")
     args = parser.parse_args()
     main(**args.__dict__)
