@@ -320,6 +320,7 @@ class FesomGrid(GridBase):
         self.vlat = nodes[:, 2]
         self.clon, self.clat = spherical_mean(self.vlon[self.vertex_of_cell].T, self.vlat[self.vertex_of_cell].T)
         self.adjacent_cell_of_edge = np.fromfile(path / "edge_tri.out", sep=" ", dtype=int).reshape(-1, 2).T - 1
+        self.idx_offset = np.min(self.vertex_of_cell)
 
 
 class ScripGrid(GridBase):
