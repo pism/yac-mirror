@@ -251,6 +251,7 @@ class DualGrid(GridBase):
         prim_grid = get_grid(string[5:])  # truncate "dual:"
         self.clon = prim_grid.vlon
         self.clat = prim_grid.vlat
+        self.idx_offset = prim_grid.idx_offset
         # compute corners
         if hasattr(prim_grid, "clon") and hasattr(prim_grid, "clat"):
             elem_centers_lon, elem_centers_lat = prim_grid.clon, prim_grid.clat
@@ -263,7 +264,6 @@ class DualGrid(GridBase):
         boundary_nodes, bnodes_inverse = np.unique(
             prim_grid.edge_vertices[:, boundary_edges[0, :] + boundary_edges[1, :]], return_inverse=True)
         bnodes_inverse = bnodes_inverse.reshape(2, -1)
-        self.idx_offset = 1
 
         if self.simple_dual:
             if hasattr(prim_grid, "elon") and hasattr(prim_grid, "elat"):
