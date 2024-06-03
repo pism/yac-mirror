@@ -19,7 +19,8 @@ print(yac.version())
 # class YAC
 yac_def_instance = yac.YAC(default_instance=True)
 yac_def_instance2 = yac.YAC.default_instance
-yac_from_id = yac.YAC.from_id(0)
+yac_from_id = yac.YAC.from_id(yac_def_instance2.instance_id)
+assert yac_def_instance.instance_id == yac_def_instance2.instance_id == yac_from_id.instance_id
 
 
 del yac_def_instance, yac_def_instance2
