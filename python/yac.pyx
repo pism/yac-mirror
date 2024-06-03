@@ -501,7 +501,7 @@ class YAC:
                 yac_cinit_comm_instance(MPI_Comm_f2c(comm), &instance_id)
         _logger.debug(f"instance_id={instance_id}")
         self.instance_id = instance_id
-        self.initialized = True
+        self.owned_instance = True
 
     @classmethod
     @property
@@ -512,7 +512,7 @@ class YAC:
     def from_id(cls, id):
         yac = cls.__new__(cls)
         yac.instance_id = id
-        yac.initialized = False
+        yac.owned_instance = False
         return yac
 
     def __del__(self):
@@ -522,10 +522,10 @@ class YAC:
         """
         @see yac_ccleanup_instance
         """
-        if self.initialized:
+        if self.owned_instance:
             _logger.debug(f"cleanup instance_id={self.instance_id}")
             yac_ccleanup_instance(self.instance_id)
-            self.initialized = False
+            self.owned_instance = False
 
     def def_comp(self, comp_name : str):
         """
