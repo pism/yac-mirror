@@ -16,7 +16,8 @@ from logging import info
 
 
 def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
-                 src_idx=None, tgt_idx=None, zoom=1, quiver_kwargs={}):
+                 src_idx=None, tgt_idx=None, zoom=1, quiver_kwargs={},
+                 label_src_grid=None, label_tgt_grid=None):
     weights = Dataset(weightsfile, "r")
     if 'version' in weights.__dict__:
         info(f"{weights.version=}")
@@ -178,6 +179,23 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
 
         fig.canvas.mpl_connect('motion_notify_event', motion_hover)
 
+    # Plot grids
+    if src_grid is not None:
+        src_grid.plot(ax, label=label_src_grid,
+                      plot_kwargs={"color": "green",
+                                   "zorder": 1,
+                                   "label": f"Source grid: {weights.src_grid_name} ({type(src_grid).__name__})"})
+    if tgt_grid is not None:
+        tgt_grid.plot(ax, label=label_tgt_grid,
+                      plot_kwargs={"color": "blue",
+                                   "zorder": 1,
+                                   "label": f"Target grid: {weights.dst_grid_name} ({type(tgt_grid).__name__})"})
+
+    # remove duplicate legend entry
+    handles, labels = plt.gca().get_legend_handles_labels()
+    by_label = dict(zip(labels, handles))
+    plt.legend(by_label.values(), by_label.keys())
+
 
 def cell_extent(grid, idx, zoom=4):
     print(f"cell {idx}: ", grid.clon[idx-grid.idx_offset],
@@ -236,23 +254,8 @@ def main(source_grid, target_grid, weights_file, center=None,
 
     if weights_file is not None:
         plot_weights(fig, ax, weights_file, src_grid, tgt_grid,
-                     source_idx, target_idx, zoom, quiver_kwargs={"zorder": 2})
-
-    # Plot grids
-    if src_grid is not None:
-        src_grid.plot(ax, label=label_src_grid,
-                      plot_kwargs={"color": "green",
-                                   "zorder": 1,
-                                   "label": f"Source grid ({type(src_grid).__name__})"})
-    if tgt_grid is not None:
-        tgt_grid.plot(ax, label=label_tgt_grid,
-                      plot_kwargs={"color": "blue",
-                                   "zorder": 1,
-                                   "label": f"Target grid ({type(tgt_grid).__name__})"})
-
-    handles, labels = plt.gca().get_legend_handles_labels()
-    by_label = dict(zip(labels, handles))
-    plt.legend(by_label.values(), by_label.keys())
+                     source_idx, target_idx, zoom, quiver_kwargs={"zorder": 2},
+                     label_src_grid=label_src_grid, label_tgt_grid=label_tgt_grid)
 
     if save_as:
         plt.savefig(save_as)
