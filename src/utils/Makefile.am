@@ -91,11 +91,7 @@ endif
 nodist_include_HEADERS += \
     $(mo_yac_utils_mod)
 
-all_local += yac_deprecated.$(OBJEXT)
-
-# A dummy library just to trigger Automake to inject all required rules:
-EXTRA_LIBRARIES = libdummydeprecated.a
-libdummydeprecated_a_SOURCES = yac_deprecated.f90
+libyac_utils_a_SOURCES += yac_deprecated.f90
 
 yac_deprecated.$(OBJEXT): $(yac_utils_mod)
 
