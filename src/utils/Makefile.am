@@ -91,11 +91,11 @@ endif
 nodist_include_HEADERS += \
     $(mo_yac_utils_mod)
 
-libyac_utils_a_SOURCES += yac_deprecated.f90
+libyac_utils_a_SOURCES += yac_utils_deprecated.f90
 
-yac_deprecated.$(OBJEXT): $(yac_utils_mod)
+yac_utils_deprecated.$(OBJEXT): $(yac_utils_mod)
 
-$(mo_yac_utils_mod): yac_deprecated.$(OBJEXT)
+$(mo_yac_utils_mod): yac_utils_deprecated.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
 endif ENABLE_DEPRECATED
