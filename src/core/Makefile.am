@@ -187,11 +187,11 @@ endif
 nodist_include_HEADERS += \
     $(mo_yac_core_mod)
 
-libyac_core_a_SOURCES += yac_deprecated.f90
+libyac_core_a_SOURCES += yac_core_deprecated.f90
 
-yac_deprecated.$(OBJEXT): $(yac_core_mod)
+yac_core_deprecated.$(OBJEXT): $(yac_core_mod)
 
-$(mo_yac_core_mod): yac_deprecated.$(OBJEXT)
+$(mo_yac_core_mod): yac_core_deprecated.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
 all_local += manifest.txt
