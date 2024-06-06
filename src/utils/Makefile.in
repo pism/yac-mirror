@@ -96,7 +96,7 @@ host_triplet = @host@
 @ENABLE_DEPRECATED_TRUE@@ENABLE_UTILS_TRUE@am__append_1 = \
 @ENABLE_DEPRECATED_TRUE@@ENABLE_UTILS_TRUE@    $(mo_yac_utils_mod)
 
-@ENABLE_DEPRECATED_TRUE@@ENABLE_UTILS_TRUE@am__append_2 = yac_deprecated.$(OBJEXT)
+@ENABLE_DEPRECATED_TRUE@@ENABLE_UTILS_TRUE@am__append_2 = yac_utils_deprecated.f90
 @ENABLE_UTILS_TRUE@am__append_3 = yac_utils.h
 subdir = src/utils
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
@@ -159,13 +159,19 @@ AM_V_AR = $(am__v_AR_@AM_V@)
 am__v_AR_ = $(am__v_AR_@AM_DEFAULT_V@)
 am__v_AR_0 = @echo "  AR      " $@;
 am__v_AR_1 = 
-libdummydeprecated_a_AR = $(AR) $(ARFLAGS)
-libdummydeprecated_a_LIBADD =
-am__libdummydeprecated_a_SOURCES_DIST = yac_deprecated.f90
-@ENABLE_DEPRECATED_TRUE@@ENABLE_UTILS_TRUE@am_libdummydeprecated_a_OBJECTS = yac_deprecated.$(OBJEXT)
-libdummydeprecated_a_OBJECTS = $(am_libdummydeprecated_a_OBJECTS)
 libyac_utils_a_AR = $(AR) $(ARFLAGS)
 libyac_utils_a_LIBADD =
+am__libyac_utils_a_SOURCES_DIST = duplicate_stencils.c \
+	duplicate_stencils.h generate_cubed_sphere.c \
+	generate_cubed_sphere.h generate_reg2d.c generate_reg2d.h \
+	grid2vtk.c grid2vtk.h read_cube_csv_grid.c \
+	read_cube_csv_grid.h read_fesom_grid.c read_fesom_grid.h \
+	read_grid.c read_grid.h read_icon_grid.c read_icon_grid.h \
+	read_mpiom_grid.c read_mpiom_grid.h read_scrip_grid.c \
+	read_scrip_grid.h read_woa_data.c read_woa_data.h \
+	test_function.c test_function.h vtk_output.c vtk_output.h \
+	yac_utils.F90 yac_utils_deprecated.f90
+@ENABLE_DEPRECATED_TRUE@@ENABLE_UTILS_TRUE@am__objects_1 = yac_utils_deprecated.$(OBJEXT)
 am_libyac_utils_a_OBJECTS = duplicate_stencils.$(OBJEXT) \
 	generate_cubed_sphere.$(OBJEXT) generate_reg2d.$(OBJEXT) \
 	grid2vtk.$(OBJEXT) read_cube_csv_grid.$(OBJEXT) \
@@ -173,7 +179,7 @@ am_libyac_utils_a_OBJECTS = duplicate_stencils.$(OBJEXT) \
 	read_icon_grid.$(OBJEXT) read_mpiom_grid.$(OBJEXT) \
 	read_scrip_grid.$(OBJEXT) read_woa_data.$(OBJEXT) \
 	test_function.$(OBJEXT) vtk_output.$(OBJEXT) \
-	yac_utils.$(OBJEXT)
+	yac_utils.$(OBJEXT) $(am__objects_1)
 libyac_utils_a_OBJECTS = $(am_libyac_utils_a_OBJECTS)
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
@@ -227,9 +233,8 @@ AM_V_FC = $(am__v_FC_@AM_V@)
 am__v_FC_ = $(am__v_FC_@AM_DEFAULT_V@)
 am__v_FC_0 = @echo "  FC      " $@;
 am__v_FC_1 = 
-SOURCES = $(libdummydeprecated_a_SOURCES) $(libyac_utils_a_SOURCES)
-DIST_SOURCES = $(am__libdummydeprecated_a_SOURCES_DIST) \
-	$(libyac_utils_a_SOURCES)
+SOURCES = $(libyac_utils_a_SOURCES)
+DIST_SOURCES = $(am__libyac_utils_a_SOURCES_DIST)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -405,35 +410,15 @@ top_srcdir = @top_srcdir@
 @ENABLE_UTILS_TRUE@nodist_include_HEADERS = $(yac_utils_mod) \
 @ENABLE_UTILS_TRUE@	yac_utils.h $(am__append_1)
 @ENABLE_UTILS_FALSE@check_LIBRARIES = libyac_utils.a
-libyac_utils_a_SOURCES = \
-    duplicate_stencils.c \
-    duplicate_stencils.h \
-    generate_cubed_sphere.c \
-    generate_cubed_sphere.h \
-    generate_reg2d.c \
-    generate_reg2d.h \
-    grid2vtk.c \
-    grid2vtk.h \
-    read_cube_csv_grid.c \
-    read_cube_csv_grid.h \
-    read_fesom_grid.c \
-    read_fesom_grid.h \
-    read_grid.c \
-    read_grid.h \
-    read_icon_grid.c \
-    read_icon_grid.h \
-    read_mpiom_grid.c \
-    read_mpiom_grid.h \
-    read_scrip_grid.c \
-    read_scrip_grid.h \
-    read_woa_data.c \
-    read_woa_data.h \
-    test_function.c \
-    test_function.h \
-    vtk_output.c \
-    vtk_output.h \
-    yac_utils.F90
-
+libyac_utils_a_SOURCES = duplicate_stencils.c duplicate_stencils.h \
+	generate_cubed_sphere.c generate_cubed_sphere.h \
+	generate_reg2d.c generate_reg2d.h grid2vtk.c grid2vtk.h \
+	read_cube_csv_grid.c read_cube_csv_grid.h read_fesom_grid.c \
+	read_fesom_grid.h read_grid.c read_grid.h read_icon_grid.c \
+	read_icon_grid.h read_mpiom_grid.c read_mpiom_grid.h \
+	read_scrip_grid.c read_scrip_grid.h read_woa_data.c \
+	read_woa_data.h test_function.c test_function.h vtk_output.c \
+	vtk_output.h yac_utils.F90 $(am__append_2)
 yac_utils_h_headers = \
     generate_cubed_sphere.h \
     generate_reg2d.h \
@@ -460,13 +445,9 @@ AM_CFLAGS = \
     $(NETCDF_CFLAGS)
 
 AM_FCFLAGS = $(PIC_FCFLAGS)
-all_local = $(am__append_2) $(am__append_3)
+all_local = $(am__append_3)
 @ENABLE_DEPRECATED_TRUE@@ENABLE_UTILS_TRUE@@FCMODUC_FALSE@mo_yac_utils_mod = mo_yac_utils.$(FCMODEXT)
 @ENABLE_DEPRECATED_TRUE@@ENABLE_UTILS_TRUE@@FCMODUC_TRUE@mo_yac_utils_mod = MO_YAC_UTILS.$(FCMODEXT)
-
-# A dummy library just to trigger Automake to inject all required rules:
-@ENABLE_DEPRECATED_TRUE@@ENABLE_UTILS_TRUE@EXTRA_LIBRARIES = libdummydeprecated.a
-@ENABLE_DEPRECATED_TRUE@@ENABLE_UTILS_TRUE@libdummydeprecated_a_SOURCES = yac_deprecated.f90
 # REUSE-IgnoreEnd
 @ENABLE_UTILS_TRUE@MOSTLYCLEANFILES = yac_utils.h
 
@@ -544,11 +525,6 @@ uninstall-libLIBRARIES:
 
 clean-libLIBRARIES:
 	-test -z "$(lib_LIBRARIES)" || rm -f $(lib_LIBRARIES)
-
-libdummydeprecated.a: $(libdummydeprecated_a_OBJECTS) $(libdummydeprecated_a_DEPENDENCIES) $(EXTRA_libdummydeprecated_a_DEPENDENCIES) 
-	$(AM_V_at)-rm -f libdummydeprecated.a
-	$(AM_V_AR)$(libdummydeprecated_a_AR) libdummydeprecated.a $(libdummydeprecated_a_OBJECTS) $(libdummydeprecated_a_LIBADD)
-	$(AM_V_at)$(RANLIB) libdummydeprecated.a
 
 libyac_utils.a: $(libyac_utils_a_OBJECTS) $(libyac_utils_a_DEPENDENCIES) $(EXTRA_libyac_utils_a_DEPENDENCIES) 
 	$(AM_V_at)-rm -f libyac_utils.a
@@ -872,9 +848,9 @@ uninstall-am: uninstall-libLIBRARIES uninstall-nodist_includeHEADERS
 $(yac_utils_mod): yac_utils.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
-@ENABLE_DEPRECATED_TRUE@@ENABLE_UTILS_TRUE@yac_deprecated.$(OBJEXT): $(yac_utils_mod)
+@ENABLE_DEPRECATED_TRUE@@ENABLE_UTILS_TRUE@yac_utils_deprecated.$(OBJEXT): $(yac_utils_mod)
 
-@ENABLE_DEPRECATED_TRUE@@ENABLE_UTILS_TRUE@$(mo_yac_utils_mod): yac_deprecated.$(OBJEXT)
+@ENABLE_DEPRECATED_TRUE@@ENABLE_UTILS_TRUE@$(mo_yac_utils_mod): yac_utils_deprecated.$(OBJEXT)
 @ENABLE_DEPRECATED_TRUE@@ENABLE_UTILS_TRUE@	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
 # REUSE-IgnoreStart

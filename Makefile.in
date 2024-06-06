@@ -212,7 +212,7 @@ am__DIST_COMMON = $(srcdir)/Makefile.in $(top_srcdir)/config/compile \
 	$(top_srcdir)/examples/toy_icon_runoff/toy_icon_runoff.sh.in \
 	$(top_srcdir)/examples/toy_multi/toy_multi.sh.in README \
 	config/compile config/config.guess config/config.sub \
-	config/install-sh config/missing
+	config/depcomp config/install-sh config/missing
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
 distdir = $(PACKAGE)-$(VERSION)
 top_distdir = $(distdir)

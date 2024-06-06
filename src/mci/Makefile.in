@@ -99,8 +99,8 @@ host_triplet = @host@
 @ENABLE_DEPRECATED_TRUE@am__append_2 = \
 @ENABLE_DEPRECATED_TRUE@    $(mo_yac_finterface_mod)
 
-@ENABLE_DEPRECATED_TRUE@am__append_3 = yac_deprecated.$(OBJEXT) \
-@ENABLE_DEPRECATED_TRUE@	manifest.txt
+@ENABLE_DEPRECATED_TRUE@am__append_3 = yac_mci_deprecated.f90
+@ENABLE_DEPRECATED_TRUE@am__append_4 = manifest.txt
 subdir = src/mci
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/m4/acx_compiler_simple.m4 \
@@ -164,18 +164,18 @@ AM_V_AR = $(am__v_AR_@AM_V@)
 am__v_AR_ = $(am__v_AR_@AM_DEFAULT_V@)
 am__v_AR_0 = @echo "  AR      " $@;
 am__v_AR_1 = 
-libdummydeprecated_a_AR = $(AR) $(ARFLAGS)
-libdummydeprecated_a_LIBADD =
-am__libdummydeprecated_a_SOURCES_DIST = yac_deprecated.f90
-@ENABLE_DEPRECATED_TRUE@am_libdummydeprecated_a_OBJECTS =  \
-@ENABLE_DEPRECATED_TRUE@	yac_deprecated.$(OBJEXT)
-libdummydeprecated_a_OBJECTS = $(am_libdummydeprecated_a_OBJECTS)
 libyac_mci_a_AR = $(AR) $(ARFLAGS)
 libyac_mci_a_LIBADD =
+am__libyac_mci_a_SOURCES_DIST = component.c component.h config_yaml.c \
+	config_yaml.h couple_config.c couple_config.h event.c event.h \
+	fields.c fields.h instance.c instance.h mpi_handshake.c \
+	mpi_handshake.h utils_mci.h version.h yac.c yac.h \
+	yac_global.F90 yac_module.F90 yac_mci_deprecated.f90
+@ENABLE_DEPRECATED_TRUE@am__objects_1 = yac_mci_deprecated.$(OBJEXT)
 am_libyac_mci_a_OBJECTS = component.$(OBJEXT) config_yaml.$(OBJEXT) \
 	couple_config.$(OBJEXT) event.$(OBJEXT) fields.$(OBJEXT) \
 	instance.$(OBJEXT) mpi_handshake.$(OBJEXT) yac.$(OBJEXT) \
-	yac_global.$(OBJEXT) yac_module.$(OBJEXT)
+	yac_global.$(OBJEXT) yac_module.$(OBJEXT) $(am__objects_1)
 libyac_mci_a_OBJECTS = $(am_libyac_mci_a_OBJECTS)
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
@@ -226,9 +226,8 @@ AM_V_FC = $(am__v_FC_@AM_V@)
 am__v_FC_ = $(am__v_FC_@AM_DEFAULT_V@)
 am__v_FC_0 = @echo "  FC      " $@;
 am__v_FC_1 = 
-SOURCES = $(libdummydeprecated_a_SOURCES) $(libyac_mci_a_SOURCES)
-DIST_SOURCES = $(am__libdummydeprecated_a_SOURCES_DIST) \
-	$(libyac_mci_a_SOURCES)
+SOURCES = $(libyac_mci_a_SOURCES)
+DIST_SOURCES = $(am__libyac_mci_a_SOURCES_DIST)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -404,28 +403,11 @@ include_HEADERS = yac.h $(am__append_1)
 @FCMODUC_FALSE@yac_mod = yac.$(FCMODEXT)
 @FCMODUC_TRUE@yac_mod = YAC.$(FCMODEXT)
 nodist_include_HEADERS = $(yac_mod) $(am__append_2)
-libyac_mci_a_SOURCES = \
-    component.c \
-    component.h \
-    config_yaml.c \
-    config_yaml.h \
-    couple_config.c \
-    couple_config.h \
-    event.c \
-    event.h \
-    fields.c \
-    fields.h \
-    instance.c \
-    instance.h \
-    mpi_handshake.c \
-    mpi_handshake.h \
-    utils_mci.h \
-    version.h \
-    yac.c \
-    yac.h \
-    yac_global.F90 \
-    yac_module.F90
-
+libyac_mci_a_SOURCES = component.c component.h config_yaml.c \
+	config_yaml.h couple_config.c couple_config.h event.c event.h \
+	fields.c fields.h instance.c instance.h mpi_handshake.c \
+	mpi_handshake.h utils_mci.h version.h yac.c yac.h \
+	yac_global.F90 yac_module.F90 $(am__append_3)
 AM_CPPFLAGS = \
     -I$(top_srcdir)/src/core
 
@@ -439,13 +421,9 @@ AM_CFLAGS = \
     $(MTIME_CFLAGS)
 
 AM_FCFLAGS = $(PIC_FCFLAGS)
-all_local = $(am__append_3)
+all_local = $(am__append_4)
 @ENABLE_DEPRECATED_TRUE@@FCMODUC_FALSE@mo_yac_finterface_mod = mo_yac_finterface.$(FCMODEXT)
 @ENABLE_DEPRECATED_TRUE@@FCMODUC_TRUE@mo_yac_finterface_mod = MO_YAC_FINTERFACE.$(FCMODEXT)
-
-# A dummy library just to trigger Automake to inject all required rules:
-@ENABLE_DEPRECATED_TRUE@EXTRA_LIBRARIES = libdummydeprecated.a
-@ENABLE_DEPRECATED_TRUE@libdummydeprecated_a_SOURCES = yac_deprecated.f90
 @ENABLE_DEPRECATED_TRUE@MOSTLYCLEANFILES = manifest.txt
 
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
@@ -519,11 +497,6 @@ uninstall-libLIBRARIES:
 
 clean-libLIBRARIES:
 	-test -z "$(lib_LIBRARIES)" || rm -f $(lib_LIBRARIES)
-
-libdummydeprecated.a: $(libdummydeprecated_a_OBJECTS) $(libdummydeprecated_a_DEPENDENCIES) $(EXTRA_libdummydeprecated_a_DEPENDENCIES) 
-	$(AM_V_at)-rm -f libdummydeprecated.a
-	$(AM_V_AR)$(libdummydeprecated_a_AR) libdummydeprecated.a $(libdummydeprecated_a_OBJECTS) $(libdummydeprecated_a_LIBADD)
-	$(AM_V_at)$(RANLIB) libdummydeprecated.a
 
 libyac_mci.a: $(libyac_mci_a_OBJECTS) $(libyac_mci_a_DEPENDENCIES) $(EXTRA_libyac_mci_a_DEPENDENCIES) 
 	$(AM_V_at)-rm -f libyac_mci.a
@@ -854,9 +827,9 @@ yac_global.$(OBJEXT): $(yac_mod)
 $(yac_mod): yac_module.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
-@ENABLE_DEPRECATED_TRUE@yac_deprecated.$(OBJEXT): $(yac_mod)
+@ENABLE_DEPRECATED_TRUE@yac_mci_deprecated.$(OBJEXT): $(yac_mod)
 
-@ENABLE_DEPRECATED_TRUE@$(mo_yac_finterface_mod): yac_deprecated.$(OBJEXT)
+@ENABLE_DEPRECATED_TRUE@$(mo_yac_finterface_mod): yac_mci_deprecated.$(OBJEXT)
 @ENABLE_DEPRECATED_TRUE@	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
 @ENABLE_DEPRECATED_TRUE@manifest.txt: $(libyac_mci_a_OBJECTS)
