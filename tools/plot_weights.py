@@ -267,23 +267,13 @@ if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(prog="plot_weights.py",
                                      description="""
-                                     plot grids and yac weights file.
-
-                                     Grids can be specified either a filename.
-                                     This is iterpreted like an ICON grid file or
-                                     a string like "g360,180" from which a structured
-                                     grid is generated. Use a capital G for 1-based
-                                     indexing and a small g for 0-basid indexing
-                                     followed by the resolution (lon,lat). Optionally
-                                     you can add an extent by adding further 4 numbers
-                                     (min_lon, max_lon, min_lat, max_lat). E.g.
-                                     g100,100,-50,-45,-5,5
+                                     Plot grids and yac weights file.
                                      """)
     parser.add_argument("source_grid", type=str,
-                        help="source grid (netCDF file or [gG]lon,lat[,min_lon,max_lon,min_lat,max_lat])")
+                        help="source grid (for an overview of grids and how they are specified here see grid_utils.py)")
     parser.add_argument("target_grid", type=str, nargs='?',
                         default=None,
-                        help="target grid (netCDF file or [gG]lon,lat[,min_lon,max_lon,min_lat,max_lat])")
+                        help="target grid (for an overview of grids and how they are specified here see grid_utils.py)")
     parser.add_argument("weights_file", type=str, help="YAC weights file", nargs='?',
                         default=None)
     parser.add_argument("--center", "-c", type=float, nargs=2, help="center of the orthografic projection",
