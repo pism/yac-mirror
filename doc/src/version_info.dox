@@ -5,7 +5,7 @@
 /**
  * \page version_info Condensed release information
 
-\section version_320_b Version 3.2.0 beta (Jun 2024)
+\section version_320 Version 3.2.0 (Jun 2024)
 
 - various fixes
 - significant reduction in compiler warnings
