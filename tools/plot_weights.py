@@ -294,7 +294,7 @@ if __name__ == '__main__':
                         nargs='?',
                         choices=("10m", "50m", "110m"),
                         help="Resolution of coastlines (def 50m).\nOmit argument to disable coastlines.")
-    parser.add_argument("--save_as", type=str, help="Save to file instead of showing the figure")
+    parser.add_argument("--save_as", type=argparse.FileType("wb"), help="Save to file instead of showing the figure")
     parser.add_argument("--log-level", default=logging.WARNING, type=lambda x: getattr(logging, x.upper()),
                         help="Configure the logging level.")
     args = parser.parse_args()
