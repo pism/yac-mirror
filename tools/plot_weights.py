@@ -104,13 +104,17 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
 
     # Finalize restriction for arrays
     extent = ax.get_extent()
-    info(f"Extent: {extent} (transformed)")
     mask *= (((src_t[:, 0] >= extent[0]) * (src_t[:, 0] <= extent[1]) *
               (src_t[:, 1] >= extent[2]) * (src_t[:, 1] <= extent[3])) +
              ((tgt_t[:, 0] >= extent[0]) * (tgt_t[:, 0] <= extent[1]) *
               (tgt_t[:, 1] >= extent[2]) * (tgt_t[:, 1] <= extent[3])))
 
     info(f"Mask: {sum(mask)}/{len(mask)}")
+    if sum(mask) > 3000:
+        logging.warning(f"Trying to display a lot of points ({sum(mask)}). "
+                        "This may take some time. "
+                        "Consider a smaller --zoom parameter to reduce the number of points")
+
     src_adr = src_adr[mask, ...]
     tgt_adr = tgt_adr[mask, ...]
     src_t = src_t[mask, ...]

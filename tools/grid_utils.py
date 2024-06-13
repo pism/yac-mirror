@@ -47,16 +47,21 @@ class GridBase:
         self.transform = ccrs.Geodetic()
 
     def plot(self, ax, label=None, plot_kwargs={}):
-        edge_vertices = self.edge_vertices
-        x = self.vlon[edge_vertices]
-        y = self.vlat[edge_vertices]
+        x = self.vlon[self.edge_vertices]
+        y = self.vlat[self.edge_vertices]
 
         # exclude edges outside the extent
-        extent = ax.get_extent(crs=ccrs.PlateCarree())
-        mask = ((x[0, :] >= extent[0]) * (x[0, :] <= extent[1]) *
-                (y[0, :] >= extent[2]) * (y[0, :] <= extent[3])) + \
-               ((x[1, :] >= extent[0]) * (x[1, :] <= extent[1]) *
-                (y[1, :] >= extent[2]) * (y[1, :] <= extent[3]))
+        # transform points to check the extent in the ax crs
+        p1 = ax.projection.transform_points(ccrs.PlateCarree(),
+                                            x[0, :], y[0, :])
+        p2 = ax.projection.transform_points(ccrs.PlateCarree(),
+                                            x[1, :], y[1, :])
+
+        extent = ax.get_extent()
+        mask = ((p1[:, 0] >= extent[0]) * (p1[:, 0] <= extent[1]) *
+                (p1[:, 1] >= extent[2]) * (p1[:, 1] <= extent[3])) + \
+               ((p2[:, 0] >= extent[0]) * (p2[:, 0] <= extent[1]) *
+                (p2[:, 1] >= extent[2]) * (p2[:, 1] <= extent[3]))
 
         ax.plot(x[:, mask], y[:, mask], transform=self.transform,
                 **plot_kwargs)
