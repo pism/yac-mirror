@@ -33,14 +33,11 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
             locstr = "CELL"
         info(f"source loc: {locstr}")
         if locstr == "CELL":
-            src_points = np.hstack([src_points, np.stack([src_grid.clon,
-                                                          src_grid.clat])])
+            src_points = np.stack([src_grid.clon, src_grid.clat])
         elif locstr == "CORNER":
-            src_points = np.hstack([src_points, np.stack([src_grid.vlon,
-                                                          src_grid.vlat])])
+            src_points = np.stack([src_grid.vlon, src_grid.vlat])
         elif locstr == "EDGE":
-            src_points = np.hstack([src_points, np.stack([src_grid.vlon,
-                                                          src_grid.vlat])])
+            src_points = np.stack([src_grid.vlon, src_grid.vlat])
         else:
             raise f"Unknown location string {locstr}"
     if "dst_locations" in weights.variables:
@@ -99,22 +96,27 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
 
     info(f"Extent: {extent}")
 
+    # transform to the projection that is used
+    src_t = ax.projection.transform_points(ccrs.PlateCarree(),
+                                           src_points[0, src_adr], src_points[1, src_adr])
+    tgt_t = ax.projection.transform_points(ccrs.PlateCarree(),
+                                           tgt_points[0, tgt_adr], tgt_points[1, tgt_adr])
+
     # Finalize restriction for arrays
-    mask *= (((src_points[0, src_adr] >= extent[0]) * (src_points[0, src_adr] <= extent[1]) *
-              (src_points[1, src_adr] >= extent[2]) * (src_points[1, src_adr] <= extent[3])) +
-             ((tgt_points[0, tgt_adr] >= extent[0]) * (tgt_points[0, tgt_adr] <= extent[1]) *
-              (tgt_points[1, tgt_adr] >= extent[2]) * (tgt_points[1, tgt_adr] <= extent[3])))
+    extent = ax.get_extent()
+    info(f"Extent: {extent} (transformed)")
+    mask *= (((src_t[:, 0] >= extent[0]) * (src_t[:, 0] <= extent[1]) *
+              (src_t[:, 1] >= extent[2]) * (src_t[:, 1] <= extent[3])) +
+             ((tgt_t[:, 0] >= extent[0]) * (tgt_t[:, 0] <= extent[1]) *
+              (tgt_t[:, 1] >= extent[2]) * (tgt_t[:, 1] <= extent[3])))
 
     info(f"Mask: {sum(mask)}/{len(mask)}")
-    src_adr = src_adr[mask]
-    tgt_adr = tgt_adr[mask]
+    src_adr = src_adr[mask, ...]
+    tgt_adr = tgt_adr[mask, ...]
+    src_t = src_t[mask, ...]
+    tgt_t = tgt_t[mask, ...]
 
-    ax_proj = ax.projection
-    src_t = ax_proj.transform_points(ccrs.PlateCarree(),
-                                     src_points[0, src_adr], src_points[1, src_adr])
-    tgt_t = ax_proj.transform_points(ccrs.PlateCarree(),
-                                     tgt_points[0, tgt_adr], tgt_points[1, tgt_adr])
-    uv = tgt_t-src_t
+    uv = tgt_t - src_t
 
     c = weights["remap_matrix"][mask, 0]
 
