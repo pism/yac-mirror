@@ -24,7 +24,6 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
         if weights.version != "yac weight file 1.0":
             print("WARNING: You are using an incompatible weight file version\n" +
                   weights.version + " != yac weight file 1.0")
-    src_points = np.empty([2, 0])
     num_src_fields = weights.num_src_fields if "num_src_fields" in weights.variables else 1
     info(f"{num_src_fields=}")
     for src_field in range(num_src_fields):
@@ -234,6 +233,7 @@ def main(source_grid, target_grid, weights_file, center=None,
                                                edgecolor='#000000',
                                                facecolor='#cbe7be')
         ax.add_feature(feature, zorder=-999)
+    ax.gridlines(draw_labels=True, alpha=0)
 
     if weights_file is not None:
         plot_weights(fig, ax, weights_file, src_grid, tgt_grid,
