@@ -345,7 +345,7 @@ void yac_interp_grid_do_nnn_search_src(
 
   yac_dist_grid_pair_do_nnn_search(
     interp_grid->grid_pair, interp_grid->src_grid_name, search_coords, count,
-    src_points, n, interp_grid->src_fields[0]);
+    src_points, n, interp_grid->src_fields[0], M_PI);
 }
 
 void yac_interp_grid_do_nnn_search_tgt(
@@ -354,7 +354,7 @@ void yac_interp_grid_do_nnn_search_tgt(
 
   yac_dist_grid_pair_do_nnn_search(
     interp_grid->grid_pair, interp_grid->tgt_grid_name, search_coords, count,
-    tgt_points, n, interp_grid->tgt_field);
+    tgt_points, n, interp_grid->tgt_field, M_PI);
 }
 
 void yac_interp_grid_do_bnd_circle_search_src(

@@ -108,19 +108,24 @@ void yac_dist_grid_pair_do_point_search_gc(
 
 /**
  * does a n-nearest-neighbour search
- * @param[in]  grid_pair     distributed grid pair
- * @param[in]  grid_name     grid name of the grid for which the search is to
- *                           be performed
- * @param[in]  search_coords search coordinates
- * @param[in]  count         number of search coordinates
- * @param[out] local_ids     local ids of results points
- * @param[in]  n             number of points per search coordinate
- * @param[in]  field         field description
+ * @param[in]  grid_pair           distributed grid pair
+ * @param[in]  grid_name           grid name of the grid for which the search
+ *                                 is to be performed
+ * @param[in]  search_coords       search coordinates
+ * @param[in]  count               number of search coordinates
+ * @param[out] local_ids           local ids of results points
+ * @param[in]  n                   number of points per search coordinate
+ * @param[in]  field               field description
+ * @param[in]  max_search_distance routine does not return further away then
+ *                                 this value (valid range: [0;M_PI])
+ * @remark This routine tries to find up to "count" result points. The
+ *         "local_ids" array can contain "SIZE_MAX" in case this routine is
+ *         unable to find the sufficient number of points.
  */
 void yac_dist_grid_pair_do_nnn_search(
   struct yac_dist_grid_pair * grid_pair, char const * grid_name,
   yac_coordinate_pointer search_coords, size_t count, size_t * local_ids,
-  size_t n, struct yac_interp_field field);
+  size_t n, struct yac_interp_field field, double max_search_distance);
 
 /**
  * search for all cells matching the provided bounding circles
