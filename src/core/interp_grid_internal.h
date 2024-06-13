@@ -274,27 +274,31 @@ void yac_interp_grid_do_points_search_gc(
 
 /**
  * does a n-nearest-neighbour search on the source grid
- * @param[in]  interp_grid   interpolation grid
- * @param[in]  search_coords search coordinates
- * @param[in]  count         number of search coordinates
- * @param[in]  n             number of source points per search coordinate
- * @param[out] src_points    local ids of result source points
+ * @param[in]  interp_grid         interpolation grid
+ * @param[in]  search_coords       search coordinates
+ * @param[in]  count               number of search coordinates
+ * @param[in]  n                   number of source points per search coordinate
+ * @param[out] src_points          local ids of result source points
+ * @param[in]  max_search_distance routine does not return further away then
+ *                                 this value (valid range: [0;M_PI])
  */
 void yac_interp_grid_do_nnn_search_src(
   struct yac_interp_grid * interp_grid, yac_coordinate_pointer search_coords,
-  size_t count, size_t n, size_t * src_points);
+  size_t count, size_t n, size_t * src_points, double max_search_distance);
 
 /**
  * does a n-nearest-neighbour search on the target grid
- * @param[in]  interp_grid   interpolation grid
- * @param[in]  search_coords search coordinates
- * @param[in]  count         number of search coordinates
- * @param[in]  n             number of target points per search coordinate
- * @param[out] tgt_points    local ids of result target points
+ * @param[in]  interp_grid         interpolation grid
+ * @param[in]  search_coords       search coordinates
+ * @param[in]  count               number of search coordinates
+ * @param[in]  n                   number of target points per search coordinate
+ * @param[out] tgt_points          local ids of result target points
+ * @param[in]  max_search_distance routine does not return further away then
+ *                                 this value (valid range: [0;M_PI])
  */
 void yac_interp_grid_do_nnn_search_tgt(
   struct yac_interp_grid * interp_grid, yac_coordinate_pointer search_coords,
-  size_t count, size_t n, size_t * tgt_points);
+  size_t count, size_t n, size_t * tgt_points, double max_search_distance);
 
 /**
  * search for all source cells matching the provided bounding circles

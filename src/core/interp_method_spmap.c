@@ -522,7 +522,7 @@ static size_t do_search_spmap (struct interp_method * method,
   size_t * tgt_result_points =
     xmalloc(num_src_points * sizeof(*tgt_result_points));
   yac_interp_grid_do_nnn_search_tgt(
-    interp_grid, src_coords, num_src_points, 1, tgt_result_points);
+    interp_grid, src_coords, num_src_points, 1, tgt_result_points, M_PI);
 
   // check that we found a target for each source point
   for (size_t i = 0; i < num_src_points; ++i)

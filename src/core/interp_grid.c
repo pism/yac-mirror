@@ -337,7 +337,7 @@ void yac_interp_grid_do_points_search_gc(
 
 void yac_interp_grid_do_nnn_search_src(
   struct yac_interp_grid * interp_grid, yac_coordinate_pointer search_coords,
-  size_t count, size_t n, size_t * src_points) {
+  size_t count, size_t n, size_t * src_points, double max_search_distance) {
 
   YAC_ASSERT(
     interp_grid->num_src_fields == 1,
@@ -345,16 +345,16 @@ void yac_interp_grid_do_nnn_search_src(
 
   yac_dist_grid_pair_do_nnn_search(
     interp_grid->grid_pair, interp_grid->src_grid_name, search_coords, count,
-    src_points, n, interp_grid->src_fields[0], M_PI);
+    src_points, n, interp_grid->src_fields[0], max_search_distance);
 }
 
 void yac_interp_grid_do_nnn_search_tgt(
   struct yac_interp_grid * interp_grid, yac_coordinate_pointer search_coords,
-  size_t count, size_t n, size_t * tgt_points) {
+  size_t count, size_t n, size_t * tgt_points, double max_search_distance) {
 
   yac_dist_grid_pair_do_nnn_search(
     interp_grid->grid_pair, interp_grid->tgt_grid_name, search_coords, count,
-    tgt_points, n, interp_grid->tgt_field, M_PI);
+    tgt_points, n, interp_grid->tgt_field, max_search_distance);
 }
 
 void yac_interp_grid_do_bnd_circle_search_src(

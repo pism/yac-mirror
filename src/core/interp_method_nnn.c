@@ -270,7 +270,7 @@ static size_t do_search_nnn (struct interp_method * method,
 
   // search for the n nearest source points
   yac_interp_grid_do_nnn_search_src(
-    interp_grid, tgt_coords, count, n, src_points);
+    interp_grid, tgt_coords, count, n, src_points, M_PI);
 
   size_t result_count = 0;
 
@@ -362,7 +362,7 @@ static size_t do_search_1nn(struct interp_method * method,
 
   // search for the nearest source points
   yac_interp_grid_do_nnn_search_src(
-    interp_grid, tgt_coords, count, 1, src_points);
+    interp_grid, tgt_coords, count, 1, src_points, M_PI);
 
   // move the non-interpolated target points to the end
   // (source points == SIZE_MAX if no source point was found)

@@ -1579,7 +1579,7 @@ static void generate_d_data_triangle(
   size_t * nnn_search_results =
     xmalloc((HCSBB_D_NNN + 1) * count * sizeof(*nnn_search_results));
   yac_interp_grid_do_nnn_search_src(
-    interp_grid, coords, count, HCSBB_D_NNN, nnn_search_results);
+    interp_grid, coords, count, HCSBB_D_NNN, nnn_search_results, M_PI);
 
   // sort the results for each search coordinate by the global ids of the
   // result ids (we do not actually care about the distance to the search
@@ -1757,7 +1757,7 @@ static void generate_derivative_data(
   yac_interp_grid_do_nnn_search_src(
     interp_grid, (yac_coordinate_pointer)&(gauss_points[0][0][0]),
     HCSBB_NUM_GAUSS_POINTS * num_gauss_nnn_patches,
-    HCSBB_GAUSS_NNN, nnn_search_results);
+    HCSBB_GAUSS_NNN, nnn_search_results, M_PI);
 
   // generate the nnn weights for the interpolation of the gauss integration
   // points which are required for the derivative estimates

@@ -504,7 +504,7 @@ int main(int argc, char** argv) {
           // get matching source cells for each local tgt point
           size_t * src_points = malloc(tgt_count * sizeof(*src_points));
           yac_interp_grid_do_nnn_search_src(
-            interp_grid, tgt_coordinates, tgt_count, 1, src_points);
+            interp_grid, tgt_coordinates, tgt_count, 1, src_points, M_PI);
           free(tgt_coordinates);
 
           // generate dummy weights
