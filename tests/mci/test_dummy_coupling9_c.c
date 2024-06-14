@@ -150,7 +150,8 @@ int main(int argc, char** argv) {
   // define manual couples
   int interp_stack_config;
   yac_cget_interp_stack_config(&interp_stack_config);
-  yac_cadd_interp_stack_config_nnn(interp_stack_config, YAC_NNN_AVG, 1, 0.0);
+  yac_cadd_interp_stack_config_nnn(
+    interp_stack_config, YAC_NNN_AVG, 1, 0.0, 0.0);
   int ext_couple_config;
   yac_cget_ext_couple_config(&ext_couple_config);
   for (int with_field_mask = 0; with_field_mask < 2; ++with_field_mask) {

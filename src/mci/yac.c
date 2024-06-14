@@ -3534,7 +3534,7 @@ void yac_cadd_interp_stack_config_ncc(
 
 void yac_cadd_interp_stack_config_nnn(
   int interp_stack_config_id,
-  int type, size_t n, double scale) {
+  int type, size_t n, double max_search_distance, double scale) {
 
   struct yac_interp_stack_config * interp_stack_config =
     yac_unique_id_to_pointer(
@@ -3549,7 +3549,8 @@ void yac_cadd_interp_stack_config_nnn(
     "ERROR(yac_add_interp_stack_config_nnn): invalid weightening type")
 
   yac_interp_stack_config_add_nnn(
-    interp_stack_config, (enum yac_interp_nnn_weight_type)type, n, scale);
+    interp_stack_config, (enum yac_interp_nnn_weight_type)type, n,
+    max_search_distance, scale);
 }
 
 void yac_cadd_interp_stack_config_conservative(

@@ -27,7 +27,7 @@ field2 = yac.Field.create("field2", comp2, points2, 1, "1", yac.TimeUnit.HOUR)
 field3 = yac.Field.create("field3", comp2, points2, 1, "2", yac.TimeUnit.HOUR)
 
 interp = yac.InterpolationStack()
-interp.add_nnn(yac.NNNReductionType.AVG, 1, 1.0)
+interp.add_nnn(yac.NNNReductionType.AVG, 1, 0.0, 1.0)
 
 yac_instance.def_couple(
     "comp1",

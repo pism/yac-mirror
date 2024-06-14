@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include <stdio.h>
+#include <math.h>
 #include "tests.h"
 #include "interp_stack_config.h"
 
@@ -117,8 +118,12 @@ int main (void) {
     FOREACH_INT(
       counts, ARGS(1,3,9),
       FOREACH_DBLE(
-        scales, -1.0,
-        CHECK_STACKS(nnn, interp_nnn_weight_type, counts, scales))))
+        max_search_distance, ARGS(0.0, M_PI_2),
+        FOREACH_DBLE(
+          scales, -1.0,
+          CHECK_STACKS(
+            nnn, interp_nnn_weight_type, counts,
+            max_search_distance, scales)))))
 
   // compare nnn config
   //   for YAC_INTERP_NNN_GAUSS and YAC_INTERP_NNN_RBF the scale
@@ -129,8 +134,12 @@ int main (void) {
     FOREACH_INT(
       counts, ARGS(1,3,9),
       FOREACH_DBLE(
-        scales, ARGS(0.5, 1.0),
-        CHECK_STACKS(nnn, interp_nnn_weight_type, counts, scales))))
+        max_search_distance, ARGS(0.0, M_PI_2),
+        FOREACH_DBLE(
+          scales, ARGS(0.5, 1.0),
+          CHECK_STACKS(
+            nnn, interp_nnn_weight_type, counts,
+            max_search_distance, scales)))))
 
   // compare conservative config
   FOREACH_INT(

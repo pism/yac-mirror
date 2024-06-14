@@ -150,7 +150,7 @@ static void run_component(
   int interp_stack_config_id;
   yac_cget_interp_stack_config(&interp_stack_config_id);
   yac_cadd_interp_stack_config_nnn(
-    interp_stack_config_id, YAC_NNN_AVG, 1, -1.0);
+    interp_stack_config_id, YAC_NNN_AVG, 1, 0.0, -1.0);
   yac_cdef_couple(
     local_comp_name, local_grid_name, field_out_name,
     remote_comp_name, remote_grid_name, field_out_name,

@@ -180,7 +180,7 @@ PROGRAM main
   ! define manual couples
   CALL yac_fget_interp_stack_config(interp_stack_config)
   CALL yac_fadd_interp_stack_config_nnn( &
-    interp_stack_config, YAC_NNN_AVG, 1, 0.0D0)
+    interp_stack_config, YAC_NNN_AVG, 1, 0.0D0, 0.0D0)
   DO with_field_mask = 1, 2
     DO source_mask_type = 1, 3
       IF (source_mask_type == 1) THEN

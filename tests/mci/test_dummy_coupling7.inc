@@ -377,7 +377,7 @@ CONTAINS
     ! define interpolation stacks
     CALL yac_fget_interp_stack_config(interp_stack_nnn)
     CALL yac_fadd_interp_stack_config_nnn( &
-      interp_stack_nnn, YAC_NNN_AVG, 1, 0.0_dp)
+      interp_stack_nnn, YAC_NNN_AVG, 1, 0.0_dp, 0.0_dp)
     CALL yac_fget_interp_stack_config(interp_stack_fixed)
     CALL yac_fadd_interp_stack_config_fixed(interp_stack_fixed, -2.0_dp)
 
@@ -495,7 +495,7 @@ CONTAINS
       ! define interpolation stacks
       CALL yac_fget_interp_stack_config(interp_stack_nnn)
       CALL yac_fadd_interp_stack_config_nnn( &
-        interp_stack_nnn, YAC_NNN_AVG, 1, 0.0_dp)
+        interp_stack_nnn, YAC_NNN_AVG, 1, 0.0_dp, 0.0_dp)
 
       ! define couplings
       CALL yac_fdef_couple( &

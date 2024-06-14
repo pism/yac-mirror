@@ -2126,10 +2126,11 @@ module yac
     end subroutine yac_fadd_interp_stack_config_ncc
 
     subroutine yac_fadd_interp_stack_config_nnn(interp_stack_config_id, &
-         type, n, scale)
+         type, n, max_search_distance, scale)
       integer, intent(in)          :: interp_stack_config_id
       integer, intent(in)          :: type
       integer, intent(in)          :: n
+      double precision, intent(in) :: max_search_distance
       double precision, intent(in) :: scale
     end subroutine yac_fadd_interp_stack_config_nnn
 

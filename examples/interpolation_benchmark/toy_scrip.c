@@ -519,20 +519,23 @@ static void generate_interp_stacks(void) {
         interp_stacks[interp_stack_type].name = strdup("DISTWGT_4");
         yac_cget_interp_stack_config(&(interp_stacks[interp_stack_type].id));
         yac_cadd_interp_stack_config_nnn(
-          interp_stacks[interp_stack_type].id, YAC_NNN_DIST, 4, -1.0);
+          interp_stacks[interp_stack_type].id, YAC_NNN_DIST, 4,
+          YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT, -1.0);
         break;
       case(INTERP_STACK_DISTWGT_1):
         interp_stacks[interp_stack_type].name = strdup("DISTWGT_1");
         yac_cget_interp_stack_config(&(interp_stacks[interp_stack_type].id));
         yac_cadd_interp_stack_config_nnn(
-          interp_stacks[interp_stack_type].id, YAC_NNN_AVG, 1, -1.0);
+          interp_stacks[interp_stack_type].id, YAC_NNN_AVG, 1,
+          YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT, -1.0);
         break;
       case(INTERP_STACK_HCSBB):
         interp_stacks[interp_stack_type].name = strdup("HCSBB");
         yac_cget_interp_stack_config(&(interp_stacks[interp_stack_type].id));
         yac_cadd_interp_stack_config_hcsbb(interp_stacks[interp_stack_type].id);
         yac_cadd_interp_stack_config_nnn(
-          interp_stacks[interp_stack_type].id, YAC_NNN_DIST, 4, -1.0);
+          interp_stacks[interp_stack_type].id, YAC_NNN_DIST, 4,
+          YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT, -1.0);
         yac_cadd_interp_stack_config_fixed(
           interp_stacks[interp_stack_type].id, 0.0);
         break;
@@ -542,7 +545,8 @@ static void generate_interp_stacks(void) {
         yac_cadd_interp_stack_config_average(
           interp_stacks[interp_stack_type].id, YAC_AVG_ARITHMETIC, 1);
         yac_cadd_interp_stack_config_nnn(
-          interp_stacks[interp_stack_type].id, YAC_NNN_DIST, 2, -1.0);
+          interp_stacks[interp_stack_type].id, YAC_NNN_DIST, 2,
+          YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT, -1.0);
         break;
     }
   }

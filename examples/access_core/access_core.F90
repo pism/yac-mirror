@@ -103,7 +103,8 @@ PROGRAM access_core
   CALL yac_interp_stack_config_add_conservative_c( &
     interp_stack_config, 1, 0, 1, YAC_INTERP_CONSERV_DESTAREA)
   CALL yac_interp_stack_config_add_nnn_c( &
-    interp_stack_config, YAC_INTERP_NNN_AVG, INT(1, c_size_t), -1.0_c_double)
+    interp_stack_config, YAC_INTERP_NNN_AVG, INT(1, c_size_t), &
+    YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT_F, -1.0_c_double)
 
   ! generate the actual interpolation stack
   interp_method_stack = &

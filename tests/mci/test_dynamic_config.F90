@@ -341,7 +341,7 @@ CONTAINS
     INTEGER :: interp_stack
     CALL yac_fget_interp_stack_config(interp_stack)
     CALL yac_fadd_interp_stack_config_nnn( &
-      interp_stack, YAC_NNN_AVG, 3, 1.0d0)
+      interp_stack, YAC_NNN_AVG, 3, 0.0d0, 1.0d0)
     gen_field_nnn = gen_field(yac_id, "nnn", interp_stack)
   END FUNCTION gen_field_nnn
 

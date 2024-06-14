@@ -27,15 +27,18 @@ enum yac_interp_nnn_weight_type {
 
 #define YAC_INTERP_NNN_WEIGHTED_DEFAULT (0)
 #define YAC_INTERP_NNN_N_DEFAULT (1)
+#define YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT (0.0)
 #define YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT (0.1)
 
 #define YAC_INTERP_RBF_N_DEFAULT (9)
+#define YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT (0.0)
 #define YAC_INTERP_RBF_SCALE_DEFAULT (1.487973e+01)
 #define YAC_INTERP_RBF_KERNEL_DEFAULT (0)
 
 struct yac_nnn_config {
   enum yac_interp_nnn_weight_type type;
   size_t n;
+  double max_search_distance;
   union {
     double rbf_scale;
     double gauss_scale;

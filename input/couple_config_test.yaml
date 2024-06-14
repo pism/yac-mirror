@@ -91,6 +91,7 @@ coupling:
       - nnn:
           n: 8
           weighted: gauss_weighted
+          max_search_distance: 90.0
           gauss_scale: 0.2
       - source_to_target_map:
           spread_distance: 5.0
@@ -100,6 +101,10 @@ coupling:
       - ncc:
           weighted: distance_weighted
           partial_coverage: TRUE
+      - rbf:
+          n: 4
+          max_search_distance: 90.0
+          rbf_kernel: gauss_kernel
     field: grid_eastward_wind
   - <<: *ocn2atm
     src_grid: grid2

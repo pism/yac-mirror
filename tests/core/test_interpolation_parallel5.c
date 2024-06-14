@@ -203,7 +203,10 @@ int main(int argc, char *argv[]) {
         yac_interp_method_fixed_new(1337),
         NULL},
        {yac_interp_method_nnn_new(
-          (struct yac_nnn_config){.type = YAC_INTERP_NNN_AVG, .n = 1}),
+          (struct yac_nnn_config){
+            .type = YAC_INTERP_NNN_AVG, .n = 1,
+            .max_search_distance =
+              YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
         yac_interp_method_fixed_new(1337),
         NULL},
        {yac_interp_method_file_new(

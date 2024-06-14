@@ -181,27 +181,45 @@ static void source_main(MPI_Comm source_comm) {
       yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                           num_src_fields, src_fields, tgt_field);
 
-    size_t num_stacks = 5;
-    struct interp_method * method_stack[5][3] = {
+    size_t num_stacks = 7;
+    struct interp_method * method_stack[7][3] = {
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){.type = YAC_INTERP_NNN_AVG, .n = 1}),
-      yac_interp_method_fixed_new(-1), NULL},
+        (struct yac_nnn_config){
+          .type = YAC_INTERP_NNN_AVG, .n = 1,
+          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
+       yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){.type = YAC_INTERP_NNN_AVG, .n = 5}),
-      yac_interp_method_fixed_new(-1), NULL},
+        (struct yac_nnn_config){
+          .type = YAC_INTERP_NNN_AVG, .n = 5,
+          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
+       yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){.type = YAC_INTERP_NNN_DIST, .n = 5}),
-      yac_interp_method_fixed_new(-1), NULL},
+        (struct yac_nnn_config){
+          .type = YAC_INTERP_NNN_DIST, .n = 5,
+          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
+       yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
         (struct yac_nnn_config){
           .type = YAC_INTERP_NNN_GAUSS, .n = 5,
+          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
           .data.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT}),
-      yac_interp_method_fixed_new(-1), NULL},
+       yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){.type = YAC_INTERP_NNN_ZERO, .n = 1}),
-      yac_interp_method_fixed_new(-1), NULL}};
+        (struct yac_nnn_config){
+          .type = YAC_INTERP_NNN_ZERO, .n = 1,
+          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
+       yac_interp_method_fixed_new(-1), NULL},
+      {yac_interp_method_nnn_new(
+        (struct yac_nnn_config){
+          .type = YAC_INTERP_NNN_AVG, .n = 1,
+          .max_search_distance = 0.4 * YAC_RAD}),
+       yac_interp_method_fixed_new(-1), NULL},
+      {yac_interp_method_nnn_new(
+        (struct yac_nnn_config){
+          .type = YAC_INTERP_NNN_AVG, .n = 5, .max_search_distance = 1.3 * YAC_RAD}),
+       yac_interp_method_fixed_new(-1), NULL}};
 
-    struct yac_interp_weights * weights[5];
+    struct yac_interp_weights * weights[7];
     for (size_t i = 0; i < num_stacks; ++i) {
       weights[i] = yac_interp_method_do_search(method_stack[i], interp_grid);
       yac_interp_method_delete(method_stack[i]);
@@ -403,7 +421,10 @@ static void source_main(MPI_Comm source_comm) {
 
     struct interp_method * method_stack[2] = {
       yac_interp_method_nnn_new(
-        (struct yac_nnn_config){.type = YAC_INTERP_NNN_AVG, .n = 4}), NULL};
+        (struct yac_nnn_config){
+          .type = YAC_INTERP_NNN_AVG, .n = 4,
+          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
+      NULL};
 
     struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
@@ -480,11 +501,14 @@ static void source_main(MPI_Comm source_comm) {
     enum {NUM_STACKS = 2};
     struct interp_method * method_stack[NUM_STACKS][3] = {
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){.type = YAC_INTERP_NNN_DIST, .n = 4}),
+        (struct yac_nnn_config){
+          .type = YAC_INTERP_NNN_DIST, .n = 4,
+          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
       yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
         (struct yac_nnn_config){
           .type = YAC_INTERP_NNN_GAUSS, .n = 4,
+          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
           .data.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT}),
       yac_interp_method_fixed_new(-1), NULL}};
 
@@ -578,11 +602,14 @@ static void source_main(MPI_Comm source_comm) {
     enum {NUM_STACKS = 2};
     struct interp_method * method_stack[NUM_STACKS][3] = {
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){.type = YAC_INTERP_NNN_DIST, .n = 4}),
+        (struct yac_nnn_config){
+          .type = YAC_INTERP_NNN_DIST, .n = 4,
+          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
       yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
         (struct yac_nnn_config){
           .type = YAC_INTERP_NNN_GAUSS, .n = 4,
+          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
           .data.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT}),
       yac_interp_method_fixed_new(-1), NULL}};
 
@@ -819,28 +846,47 @@ static void target_main(MPI_Comm target_comm) {
       yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                           num_src_fields, src_fields, tgt_field);
 
-    size_t num_stacks = 5;
-    struct interp_method * method_stack[5][3] = {
+    size_t num_stacks = 7;
+    struct interp_method * method_stack[7][3] = {
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){.type = YAC_INTERP_NNN_AVG, .n = 1}),
-      yac_interp_method_fixed_new(-1), NULL},
+        (struct yac_nnn_config){
+          .type = YAC_INTERP_NNN_AVG, .n = 1,
+          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
+       yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){.type = YAC_INTERP_NNN_AVG, .n = 5}),
-      yac_interp_method_fixed_new(-1), NULL},
+        (struct yac_nnn_config){
+          .type = YAC_INTERP_NNN_AVG, .n = 5,
+          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
+       yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){.type = YAC_INTERP_NNN_DIST, .n = 5}),
-      yac_interp_method_fixed_new(-1), NULL},
+        (struct yac_nnn_config){
+          .type = YAC_INTERP_NNN_DIST, .n = 5,
+          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
+       yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
         (struct yac_nnn_config){
           .type = YAC_INTERP_NNN_GAUSS, .n = 5,
+          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
           .data.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT}),
-      yac_interp_method_fixed_new(-1), NULL},
+       yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){.type = YAC_INTERP_NNN_ZERO, .n = 1}),
-      yac_interp_method_fixed_new(-1), NULL}};
+        (struct yac_nnn_config){
+          .type = YAC_INTERP_NNN_ZERO, .n = 1,
+          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
+       yac_interp_method_fixed_new(-1), NULL},
+      {yac_interp_method_nnn_new(
+        (struct yac_nnn_config){
+          .type = YAC_INTERP_NNN_AVG, .n = 1,
+          .max_search_distance = 0.4 * YAC_RAD}),
+       yac_interp_method_fixed_new(-1), NULL},
+      {yac_interp_method_nnn_new(
+        (struct yac_nnn_config){
+          .type = YAC_INTERP_NNN_AVG, .n = 5,
+          .max_search_distance = 1.3 * YAC_RAD}),
+       yac_interp_method_fixed_new(-1), NULL}};
 
 
-    struct yac_interp_weights * weights[5];
+    struct yac_interp_weights * weights[7];
     for (size_t i = 0; i < num_stacks; ++i) {
       weights[i] = yac_interp_method_do_search(method_stack[i], interp_grid);
       yac_interp_method_delete(method_stack[i]);
@@ -997,7 +1043,39 @@ static void target_main(MPI_Comm target_comm) {
                 0,0,0,0,0,0,0,
                 0,0,0,0,0,0,0,
                 0,0,0,0,0,0,0,
-                0,0,0,0,0,0,0}};
+                0,0,0,0,0,0,0},
+              {-1,10,11,12,13,14,15,
+                17,-1,19,20,21,22,23,
+                25,26,-1,28,29,30,31,
+                33,34,35,-1,37,38,39,
+                41,42,43,44,-1,46,47,
+                49,50,51,52,53,-1,55,
+                57,58,59,60,61,62,-1},
+              {-1.0,-1.0,
+                (2+3+10+11+12)/5.0,(3+4+11+12+13)/5.0,
+                (4+5+12+13+14)/5.0,(5+6+13+14+15)/5.0,
+                (6+7+14+15+23)/5.0,-1.0,
+                -1.0,-1.0,
+                (11+12+19+20+21)/5.0,(12+13+20+21+22)/5.0,
+                (13+14+21+22+23)/5.0,(14+15+22+23+31)/5.0,
+                (16+17+24+25+26)/5.0,-1.0,
+                -1.0,-1.0,
+                (20+21+28+29+30)/5.0,(21+22+29+30+31)/5.0,
+                (22+23+30+31+39)/5.0,(24+25+32+33+34)/5.0,
+                (25+26+33+34+35)/5.0,-1.0,
+                -1.0,-1.0,
+                (29+30+37+38+39)/5.0,(30+31+38+39+47)/5.0,
+                (32+33+40+41+42)/5.0,(33+34+41+42+43)/5.0,
+                (34+35+42+43+44)/5.0,-1.0,
+                -1.0,-1.0,
+                (38+39+46+47+55)/5.0,(40+41+48+49+50)/5.0,
+                (41+42+49+50+51)/5.0,(42+43+50+51+52)/5.0,
+                (43+44+51+52+53)/5.0,-1.0,
+                -1.0,-1.0,
+                (48+49+56+57+58)/5.0,(49+50+57+58+59)/5.0,
+                (50+51+58+59+60)/5.0,(51+52+59+60+61)/5.0,
+                (52+53+60+61+62)/5.0,-1.0,
+                -1.0}};
 
             double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
             for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -1010,11 +1088,17 @@ static void target_main(MPI_Comm target_comm) {
             for (size_t collection_idx = 0; collection_idx < collection_size;
                 ++collection_idx)
               for (size_t j = 0, offset = collection_idx * 49;
-                  j < grid_data.num_cells; ++j)
-                if ((tgt_data[collection_idx][j] != 0.0) &&
-                    (fabs((ref_tgt_field[i][j] + (double)offset) -
-                          tgt_data[collection_idx][j]) > 1e-9))
-                  PUT_ERR("wrong interpolation result");
+                  j < grid_data.num_cells; ++j) {
+                if (ref_tgt_field[i][j] == -1.0) {
+                  if (tgt_data[collection_idx][j] != -1.0)
+                    PUT_ERR("wrong interpolation result (fallback)");
+                } else {
+                  if ((tgt_data[collection_idx][j] != 0.0) &&
+                      (fabs((ref_tgt_field[i][j] + (double)offset) -
+                            tgt_data[collection_idx][j]) > 1e-9))
+                    PUT_ERR("wrong interpolation result");
+                }
+              }
 
             for (size_t collection_idx = 0; collection_idx < collection_size;
                 ++collection_idx)
@@ -1094,7 +1178,9 @@ static void target_main(MPI_Comm target_comm) {
 
     struct interp_method * method_stack[2] = {
       yac_interp_method_nnn_new(
-        (struct yac_nnn_config){.type = YAC_INTERP_NNN_AVG, .n = 4}), NULL};
+        (struct yac_nnn_config){
+          .type = YAC_INTERP_NNN_AVG, .n = 4,
+          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}), NULL};
 
     struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
@@ -1195,11 +1281,14 @@ static void target_main(MPI_Comm target_comm) {
     enum {NUM_STACKS = 2};
     struct interp_method * method_stack[NUM_STACKS][3] = {
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){.type = YAC_INTERP_NNN_DIST, .n = 4}),
+        (struct yac_nnn_config){
+          .type = YAC_INTERP_NNN_DIST, .n = 4,
+          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
       yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
         (struct yac_nnn_config){
           .type = YAC_INTERP_NNN_GAUSS, .n = 4,
+          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
           .data.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT}),
       yac_interp_method_fixed_new(-1), NULL}};
 
@@ -1316,11 +1405,14 @@ static void target_main(MPI_Comm target_comm) {
     enum {NUM_STACKS = 2};
     struct interp_method * method_stack[NUM_STACKS][3] = {
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){.type = YAC_INTERP_NNN_DIST, .n = 4}),
+        (struct yac_nnn_config){
+          .type = YAC_INTERP_NNN_DIST, .n = 4,
+          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
       yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
         (struct yac_nnn_config){
           .type = YAC_INTERP_NNN_GAUSS, .n = 4,
+          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
           .data.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT}),
       yac_interp_method_fixed_new(-1), NULL}};
 

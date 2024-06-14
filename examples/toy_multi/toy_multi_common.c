@@ -107,7 +107,8 @@ int run_toy_multi_common (
         yac_cadd_interp_stack_config_hcsbb(interp_config);
       } else if (!strcmp(interp_name, "rbf")) {
         yac_cadd_interp_stack_config_nnn(
-          interp_config, YAC_NNN_RBF, 9, 1.487973e+01);
+          interp_config, YAC_NNN_RBF, 9,
+          YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT, 1.487973e+01);
       } else {
         fprintf(
           stderr, "unsupported interpolation type: \"%s\"\n", interp_name);

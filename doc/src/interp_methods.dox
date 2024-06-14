@@ -382,6 +382,11 @@ interpolation method.
 
 \section nnn_opt Options
 
+Remark: Here distances between two points on the surface of a unit sphere
+are defined as the angle between two vectors that point from the center of
+the sphere to the two points. In the configuration file, these distances have
+to be provided in degree.
+
 - Number of source points per target point (mandatory)
 
 - Weighting method (default: `weighted: arithmetic_average`)
@@ -459,6 +464,16 @@ interpolation method.
     be used by another software that does not support the \ref interp_method_fixed.
     In this case this option can be used to set target points to "0.0".
 
+- Maximum search distance (default: `max_search_distance: 0.0`)
+
+  Valid range: 0.0 <= max_search_distance < 180.0
+
+  A distance of 0.0 results in an unlimited search distance.
+
+  If there are less than the specified number of source points within the
+  maximum search distance, then the respective target point will not be
+  interpolated by this method.
+
 \section nnn_yaml YAML example
 
 \code{.yaml}
@@ -466,6 +481,7 @@ interpolation:
   - nnn:
       n: 4
       weighted: arithmetic_average
+      max_search_distance: 5.0
 \endcode
 
  */
@@ -514,6 +530,16 @@ the selected radial basis functions.
     </tr>
     </table>
 
+- Maximum search distance (default: `max_search_distance: 0.0`)
+
+  Valid range: 0.0 <= max_search_distance < 180.0
+
+  A distance of 0.0 results in an unlimited search distance.
+
+  If there are less than the specified number of source points within the
+  maximum search distance, then the respective target point will not be
+  interpolated by this method.
+
 \section rbf_yaml YAML example
 
 \code{.yaml}
@@ -521,6 +547,7 @@ interpolation:
   - rbf
       n: 4
       rbf_kernel: gauss_kernel
+      max_search_distance: 5.0
 \endcode
 
  */

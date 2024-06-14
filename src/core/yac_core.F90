@@ -103,10 +103,12 @@ module yac_core
   ! n-nearest-neighbour
   integer(kind=c_int), parameter :: YAC_INTERP_NNN_WEIGHTED_DEFAULT_F = 0_c_int
   integer(kind=c_size_t), parameter :: YAC_INTERP_NNN_N_DEFAULT_F = 1_c_size_t
+  real(kind=c_double), parameter :: YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT_F = 0.0_c_double
   real(kind=c_double), parameter :: YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT_F = 0.1_c_double
 
   ! rbf
   integer(kind=c_int), parameter :: YAC_INTERP_RBF_N_DEFAULT_F = 9_c_int
+  real(kind=c_double), parameter :: YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT_F = 0.0_c_double
   real(kind=c_double), parameter :: YAC_INTERP_RBF_SCALE_DEFAULT_F = 1.487973e+01_c_double
   integer(kind=c_int), parameter :: YAC_INTERP_RBF_KERNEL_DEFAULT_F = 0_c_int
 
@@ -524,7 +526,7 @@ module yac_core
     end subroutine yac_interp_stack_config_add_ncc_c
 
     subroutine yac_interp_stack_config_add_nnn_c( &
-      interp_stack_config, type, n, scale) &
+      interp_stack_config, type, n, max_search_distance, scale) &
       bind ( C, name='yac_interp_stack_config_add_nnn_f2c' )
 
       use, intrinsic :: iso_c_binding
@@ -532,6 +534,7 @@ module yac_core
       type(c_ptr), value            :: interp_stack_config
       integer(kind=c_int), value    :: type
       integer(kind=c_size_t), value :: n
+      real(kind=c_double), value    :: max_search_distance
       real(kind=c_double), value    :: scale
     end subroutine yac_interp_stack_config_add_nnn_c
 

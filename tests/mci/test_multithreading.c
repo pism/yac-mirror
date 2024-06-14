@@ -46,7 +46,7 @@ void defs(const char* comp_name){
 
   yac_cget_interp_stack_config(&interp_stack_id);
   yac_cadd_interp_stack_config_nnn(
-    interp_stack_id, YAC_NNN_AVG, 1, 1.0);
+    interp_stack_id, YAC_NNN_AVG, 1, 0.0, 1.0);
 
   yac_cdef_couple("compA", "compA", "field1",
     "compB", "compB", "field1",

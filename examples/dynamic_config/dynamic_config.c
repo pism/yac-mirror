@@ -88,8 +88,8 @@ int main () {
   if(global_rank == 0){
     int interp_stack_config_id;
     yac_cget_interp_stack_config(&interp_stack_config_id);
-    yac_cadd_interp_stack_config_nnn(interp_stack_config_id,
-		YAC_NNN_AVG, 1,1.);
+    yac_cadd_interp_stack_config_nnn(
+      interp_stack_config_id, YAC_NNN_AVG, 1, 0.0, 1.);
     if(global_size > 1){
       yac_cdef_couple("ICON-atmosphere", "ICON-atmosphere", "t", // source (comp, grid, field)
         "ICON-ocean", "ICON-ocean", "t", // target (comp, grid, field)
@@ -108,8 +108,8 @@ int main () {
   }else if (global_rank == 2){
     int interp_stack_config_id;
     yac_cget_interp_stack_config(&interp_stack_config_id);
-    yac_cadd_interp_stack_config_nnn(interp_stack_config_id,
-		YAC_NNN_AVG, 1,1.);
+    yac_cadd_interp_stack_config_nnn(
+      interp_stack_config_id, YAC_NNN_AVG, 1, 0.0, 1.);
     yac_cdef_couple("ICON-atmosphere", "ICON-atmosphere", "t", // source (comp, grid, field)
       "VIZ", "VIZ", "t", // target (comp, grid, field)
       "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_AVERAGE,

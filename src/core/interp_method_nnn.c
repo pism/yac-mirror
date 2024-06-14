@@ -37,6 +37,7 @@ struct interp_method_nnn {
   void (*compute_weights)(
     double[3], yac_coordinate_pointer, size_t const, double *, double const);
   size_t n;
+  double max_search_distance;
   double scale;
 };
 
@@ -46,6 +47,7 @@ struct interp_method_1nn {
   void (*interp_weights_add)(
     struct yac_interp_weights * weights, struct remote_points * tgts,
     struct remote_point * srcs);
+  double max_search_distance;
 };
 
 static void compute_weights_avg(
@@ -266,27 +268,28 @@ static size_t do_search_nnn (struct interp_method * method,
   size_t * src_points = size_t_buffer;
   size_t * src_points_reorder = size_t_buffer + n * count;
   size_t * reorder_idx = size_t_buffer + 2 * n * count;
-  int * successful_flag = xmalloc(count * sizeof(*successful_flag));
+  int * fail_flag = xmalloc(count * sizeof(*fail_flag));
 
   // search for the n nearest source points
   yac_interp_grid_do_nnn_search_src(
-    interp_grid, tgt_coords, count, n, src_points, M_PI);
+    interp_grid, tgt_coords, count, n, src_points,
+    method_nnn->max_search_distance);
 
   size_t result_count = 0;
 
   // check for which cells the search was successful
   for (size_t i = 0, k = 0; i < count; ++i) {
-    int flag = 1;
-    for (size_t j = 0; j < n; ++j, ++k) flag &= src_points[k] != SIZE_MAX;
-    result_count += (size_t)(successful_flag[i] = flag);
+    int flag = 0;
+    for (size_t j = 0; j < n; ++j, ++k) flag |= src_points[k] == SIZE_MAX;
+    result_count += !(size_t)(fail_flag[i] = flag);
     reorder_idx[i] = i;
   }
 
   // sort target points, for which the search was successful to the beginning of
   // the array
   for (size_t i = 0; i < count; ++i) reorder_idx[i] = i;
-  yac_quicksort_index_int_size_t(successful_flag, count, reorder_idx);
-  free(successful_flag);
+  yac_quicksort_index_int_size_t(fail_flag, count, reorder_idx);
+  free(fail_flag);
 
   void (*compute_weights)(
     double[3], yac_coordinate_pointer, size_t, double *, double const) =
@@ -362,7 +365,8 @@ static size_t do_search_1nn(struct interp_method * method,
 
   // search for the nearest source points
   yac_interp_grid_do_nnn_search_src(
-    interp_grid, tgt_coords, count, 1, src_points, M_PI);
+    interp_grid, tgt_coords, count, 1, src_points,
+    ((struct interp_method_1nn *)method)->max_search_distance);
 
   // move the non-interpolated target points to the end
   // (source points == SIZE_MAX if no source point was found)
@@ -415,23 +419,38 @@ static void interp_weights_add_zero(
 
 struct interp_method * yac_interp_method_nnn_new(struct yac_nnn_config config) {
 
+  YAC_ASSERT_F(
+    (config.max_search_distance >= 0.0) &&
+    (config.max_search_distance <= M_PI),
+    "ERROR(yac_interp_method_nnn_new): "
+    "unsupported value for max_search_distance (%lf), has to be in [0.0,0.0]",
+    config.max_search_distance)
+
   if (config.type == YAC_INTERP_NNN_ZERO) {
 
     YAC_ASSERT(
       config.n == 1,
       "ERROR(yac_interp_method_nnn_new): n != 1 does not make sense for zero")
+    YAC_ASSERT(
+      config.max_search_distance == 0.0, "ERROR(yac_interp_method_nnn_new): "
+      "max_search_distance != 0.0 does not make sense for zero")
 
     struct interp_method_1nn * method = xmalloc(1 * sizeof(*method));
     method->vtable = &interp_method_1nn_vtable;
     method->interp_weights_add = interp_weights_add_zero;
+    method->max_search_distance = M_PI;
     return (struct interp_method*)method;
   }
+
+  double max_search_distance =
+    (config.max_search_distance == 0.0)?M_PI:config.max_search_distance;
 
   if (config.n == 1) {
 
     struct interp_method_1nn * method = xmalloc(1 * sizeof(*method));
     method->vtable = &interp_method_1nn_vtable;
     method->interp_weights_add = yac_interp_weights_add_direct;
+    method->max_search_distance = max_search_distance;
     return (struct interp_method*)method;
   }
 
@@ -439,6 +458,7 @@ struct interp_method * yac_interp_method_nnn_new(struct yac_nnn_config config) {
 
   method->vtable = &interp_method_nnn_vtable;
 
+  method->max_search_distance = max_search_distance;
   method->n = config.n;
 
   YAC_ASSERT(

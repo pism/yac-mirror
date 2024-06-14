@@ -158,6 +158,12 @@ static int yac_interp_stack_config_entry_compare(
                 b->n_nearest_neighbor.config.n) -
                (a->n_nearest_neighbor.config.n <
                 b->n_nearest_neighbor.config.n);
+      if (fabs(a->n_nearest_neighbor.config.max_search_distance -
+               b->n_nearest_neighbor.config.max_search_distance) > yac_angle_tol)
+        return (a->n_nearest_neighbor.config.max_search_distance >
+                b->n_nearest_neighbor.config.max_search_distance) -
+               (a->n_nearest_neighbor.config.max_search_distance <
+                b->n_nearest_neighbor.config.max_search_distance);
       if (a->n_nearest_neighbor.config.type !=
           b->n_nearest_neighbor.config.type)
         return (a->n_nearest_neighbor.config.type >
@@ -483,6 +489,7 @@ static size_t yac_interp_stack_config_get_entry_pack_size(
       return (size_t)int_pack_size + // type
              (size_t)int_pack_size + // weight_type
              (size_t)int_pack_size + // n
+             (size_t)dbl_pack_size + // max_search_distance
              (size_t)dbl_pack_size;  // scale
     case (YAC_CONSERVATIVE):
       return (size_t)int_pack_size + // type
@@ -613,6 +620,10 @@ static void yac_interp_stack_config_pack_entry(
       yac_mpi_call(
         MPI_Pack(
           &n, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+      yac_mpi_call(
+        MPI_Pack(
+          &(entry->n_nearest_neighbor.config.max_search_distance), 1,
+          MPI_DOUBLE, buffer, buffer_size, position, comm), comm);
       yac_mpi_call(
         MPI_Pack(
           &(entry->n_nearest_neighbor.config.data.rbf_scale), 1, MPI_DOUBLE,
@@ -812,6 +823,11 @@ static void yac_interp_stack_config_unpack_entry(
         "ERROR(yac_interp_stack_config_unpack_entry): "
         "invalid n_nearest_neighbor.config.n")
       entry->n_nearest_neighbor.config.n = (size_t)n;
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position,
+          &(entry->n_nearest_neighbor.config.max_search_distance),
+          1, MPI_DOUBLE, comm), comm);
       yac_mpi_call(
         MPI_Unpack(
           buffer, buffer_size, position,
@@ -1049,7 +1065,8 @@ void yac_interp_stack_config_add_ncc_f2c(
 
 void yac_interp_stack_config_add_nnn(
   struct yac_interp_stack_config * interp_stack_config,
-  enum yac_interp_nnn_weight_type type, size_t n, double scale) {
+  enum yac_interp_nnn_weight_type type, size_t n,
+  double max_search_distance, double scale) {
 
   union yac_interp_stack_config_entry * entry =
     yac_interp_stack_config_add_entry(interp_stack_config);
@@ -1058,18 +1075,21 @@ void yac_interp_stack_config_add_nnn(
     entry->radial_basis_function.type = YAC_RADIAL_BASIS_FUNCTION;
     entry->radial_basis_function.config =
       (struct yac_nnn_config){
-        .type = YAC_INTERP_NNN_RBF, .n = n, .data.rbf_scale = scale};
+        .type = YAC_INTERP_NNN_RBF, .n = n,
+        .max_search_distance = max_search_distance,
+        .data.rbf_scale = scale};
   } else {
     entry->n_nearest_neighbor.type = YAC_N_NEAREST_NEIGHBOR;
     entry->n_nearest_neighbor.config =
       (struct yac_nnn_config){
-        .type = type, .n = n, .data.rbf_scale = scale};
+        .type = type, .n = n, .max_search_distance = max_search_distance,
+        .data.rbf_scale = scale};
   }
 }
 
 void yac_interp_stack_config_add_nnn_f2c(
   struct yac_interp_stack_config * interp_stack_config,
-  int type, size_t n, double scale) {
+  int type, size_t n, double max_search_distance, double scale) {
 
   YAC_ASSERT(
     (type == YAC_INTERP_NNN_AVG) ||
@@ -1082,7 +1102,8 @@ void yac_interp_stack_config_add_nnn_f2c(
     "YAC_INTERP_NNN_GAUSS/YAC_INTERP_NNN_RBF/YAC_INTERP_NNN_ZERO.")
 
   yac_interp_stack_config_add_nnn(
-    interp_stack_config, (enum yac_interp_nnn_weight_type)type, n, scale);
+    interp_stack_config, (enum yac_interp_nnn_weight_type)type, n,
+    max_search_distance, scale);
 }
 
 void yac_interp_stack_config_add_conservative(
@@ -1337,7 +1358,8 @@ void yac_interp_stack_config_entry_get_ncc(
 
 void yac_interp_stack_config_entry_get_nnn(
   union yac_interp_stack_config_entry const * interp_stack_entry,
-  enum yac_interp_nnn_weight_type * type, size_t * n, double * scale) {
+  enum yac_interp_nnn_weight_type * type, size_t * n,
+  double * max_search_distance, double * scale) {
 
   YAC_ASSERT(
     (interp_stack_entry->general.type == YAC_N_NEAREST_NEIGHBOR) ||
@@ -1347,6 +1369,8 @@ void yac_interp_stack_config_entry_get_nnn(
 
   *type = interp_stack_entry->n_nearest_neighbor.config.type;
   *n = interp_stack_entry->n_nearest_neighbor.config.n;
+  *max_search_distance =
+    interp_stack_entry->n_nearest_neighbor.config.max_search_distance;
   *scale = interp_stack_entry->n_nearest_neighbor.config.data.rbf_scale;
 }
 

@@ -119,7 +119,7 @@ static void test_aggregation() {
   int interp_stack_nnn;
   yac_cget_interp_stack_config(&interp_stack_nnn);
   yac_cadd_interp_stack_config_nnn(
-    interp_stack_nnn, YAC_NNN_AVG, 1, 0.0);
+    interp_stack_nnn, YAC_NNN_AVG, 1, 0.0, 0.0);
 
   // define couplings
   int reduction_type[NUM_FIELDS] =
@@ -337,7 +337,7 @@ static void test_changing_frac_mask() {
   int interp_stack_nnn;
   yac_cget_interp_stack_config(&interp_stack_nnn);
   yac_cadd_interp_stack_config_nnn(
-    interp_stack_nnn, YAC_NNN_AVG, 4, 0.0);
+    interp_stack_nnn, YAC_NNN_AVG, 4, 0.0, 0.0);
 
   // define couplings
   yac_cdef_couple(

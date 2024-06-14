@@ -55,7 +55,7 @@ class NetCDF_Writer:
 
     def def_couples(self):
         nnn = InterpolationStack()
-        nnn.add_nnn(NNNReductionType.AVG, 1, 1.)
+        nnn.add_nnn(NNNReductionType.AVG, 1, 0., 1.)
 
         self.fields = []
         for var in self.variables:

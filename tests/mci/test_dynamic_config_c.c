@@ -301,7 +301,7 @@ static int gen_field_nnn(int yac_id) {
   int interp_stack;
   yac_cget_interp_stack_config(&interp_stack);
   yac_cadd_interp_stack_config_nnn(
-    interp_stack, YAC_NNN_AVG, 3, 1.0);
+    interp_stack, YAC_NNN_AVG, 3, 0.0, 1.0);
   return gen_field(yac_id, "nn", interp_stack);
 }
 

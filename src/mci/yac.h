@@ -2421,12 +2421,16 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
      @param[in] interp_stack_config_id interpolation stack
      @param[in] type                   reduction type
      @param[in] n                      number of nearest neighbour points
+     @param[in] max_search_distance    maximum search distance for each point
      @param[in] scale                  scale parameter required by some
                                        reduction types
+     @remark a max_search_distance of 0.0 results in the search distance not
+             being restricted
 */
      void yac_cadd_interp_stack_config_nnn( int interp_stack_config_id,
                                             int type,
                                             size_t n,
+                                            double max_search_distance,
                                             double scale);
 
 /** adds conservative interpolation to the bottom of a interpolation stack

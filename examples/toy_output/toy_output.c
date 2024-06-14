@@ -113,7 +113,8 @@ int main(int argc, char** argv){
 
   int interp_stack_config_id;
   yac_cget_interp_stack_config(&interp_stack_config_id);
-  yac_cadd_interp_stack_config_nnn(interp_stack_config_id, YAC_NNN_AVG, 1, 1.0);
+  yac_cadd_interp_stack_config_nnn(
+    interp_stack_config_id, YAC_NNN_AVG, 1, 0.0, 1.0);
 
   yac_cdef_couple( source_comp, source_grid, field_name,
                    comp_name, grid_name, field_name,

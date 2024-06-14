@@ -420,13 +420,16 @@ DEF_INTERP_METHOD(nnn,
   DEF_INTERP_STACK_ADD(nnn,
     (enum yac_interp_nnn_weight_type)parameters[0].enum_value,
     (size_t)parameters[1].int_value,
-    parameters[2].dble_value),
+    parameters[2].dble_value,
+    parameters[3].dble_value),
   enum yac_interp_nnn_weight_type type;
   size_t n;
   DEF_INTERP_STACK_GET(nnn,
-    &type, &n, &parameter_values[2].dble_value)
+    &type, &n, &parameter_values[2].dble_value,
+    &parameter_values[3].dble_value)
   parameter_values[0].enum_value = (int)type;
-  parameter_values[1].int_value = (int)n;,
+  parameter_values[1].int_value = (int)n;
+  parameter_values[2].dble_value /= YAC_RAD;,
   DEF_ENUM_PARAM(
     weighted, YAC_INTERP_NNN_WEIGHTED_DEFAULT,
     DEF_NAME_TYPE_PAIR(distance_weighted,  YAC_INTERP_NNN_DIST),
@@ -434,6 +437,9 @@ DEF_INTERP_METHOD(nnn,
     DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_NNN_AVG),
     DEF_NAME_TYPE_PAIR(zero, YAC_INTERP_NNN_ZERO)),
   DEF_INT_PARAM(n, YAC_INTERP_NNN_N_DEFAULT, 1, INT_MAX),
+  DEF_DEG_PARAM(
+    max_search_distance, YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
+    0.0, 179.9999),
   DEF_DBLE_PARAM(
     gauss_scale, YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT, -DBL_MAX, DBL_MAX))
 
@@ -566,17 +572,23 @@ DEF_INTERP_METHOD(rbf,
   DEF_INTERP_STACK_ADD(nnn,
     (enum yac_interp_nnn_weight_type)YAC_INTERP_NNN_RBF,
     (size_t)parameters[0].int_value,
-    parameters[1].dble_value),
+    parameters[1].dble_value,
+    parameters[2].dble_value),
   enum yac_interp_nnn_weight_type type;
   size_t n;
   DEF_INTERP_STACK_GET(nnn,
-    &type, &n, &parameter_values[1].dble_value)
+    &type, &n, &parameter_values[1].dble_value,
+    &parameter_values[2].dble_value)
   YAC_ASSERT(
     type == YAC_INTERP_NNN_RBF,
     "ERROR(get_interp_method_nnn): n-nearest-neighbor type missmatch");
   parameter_values[0].int_value = (int)n;
-  parameter_values[2].enum_value = (int)0;,
+  parameter_values[1].dble_value /= YAC_RAD;
+  parameter_values[3].enum_value = (int)0;,
   DEF_INT_PARAM(n, YAC_INTERP_RBF_N_DEFAULT, 1, INT_MAX),
+  DEF_DEG_PARAM(
+    max_search_distance, YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT,
+    0.0, 179.9999),
   DEF_DBLE_PARAM(rbf_scale, YAC_INTERP_RBF_SCALE_DEFAULT, -DBL_MAX, DBL_MAX),
   DEF_ENUM_PARAM(
     rbf_kernel, YAC_INTERP_RBF_KERNEL_DEFAULT,
@@ -909,12 +921,12 @@ static interp_method_parameter_value
     case (DEG_PARAM):
       parameter_value.dble_value =
         yaml_parse_double_value(
-          value_node, "interpolation method double parameter value",
+          value_node, "interpolation method degree parameter value",
           yaml_filename);
       YAML_ASSERT_F(
         (parameter_value.dble_value >= parameter->data.dble_param.valid_min) &&
         (parameter_value.dble_value <= parameter->data.dble_param.valid_max),
-        "\"%lf\" is not a valid double parameter value for parameter \"%s\" "
+        "\"%lf\" is not a valid degree parameter value for parameter \"%s\" "
         "of interpolation method \"%s\" "
         "(valid range: %e <= value <= %e)",
         parameter_value.dble_value, parameter->name, interpolation_name,

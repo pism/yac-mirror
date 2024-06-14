@@ -292,7 +292,9 @@ cdef extern from "yac.h":
   void yac_cadd_interp_stack_config_ncc(
   int interp_stack_config_id, int weight_type, int partial_coverage)
   void yac_cadd_interp_stack_config_nnn(int interp_stack_config_id, int type,
-                                       unsigned int n, double scale)
+                                        unsigned int n,
+                                        double max_search_distance,
+                                        double scale)
   void yac_cadd_interp_stack_config_conservative(
       int interp_stack_config_id, int order, int enforced_conserv,
       int partial_coverage, int normalisation)
@@ -1374,14 +1376,15 @@ class InterpolationStack:
                                          NCCReductionType(reduction_type).value,
                                          partial_coverage)
 
-    def add_nnn(self, reduction_type : NNNReductionType, n : int, scale : _np.float64):
+    def add_nnn(self, reduction_type : NNNReductionType, n : int,
+                max_search_distance : _np.float64, scale : _np.float64):
         """
         @see yac_cadd_interp_stack_config_nnn
         """
         _logger.debug(f"add_interp_stack_config_nnn interp_stack_id={self.interp_stack_id}")
         yac_cadd_interp_stack_config_nnn(self.interp_stack_id,
                                          NNNReductionType(reduction_type).value,
-                                         n, scale)
+                                         n, max_search_distance, scale)
 
     def add_conservative(self, order : int, enforced_conserv : int,
                          partial_coverage : int, normalisation : ConservNormalizationType):

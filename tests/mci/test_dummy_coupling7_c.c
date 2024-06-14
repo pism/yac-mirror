@@ -288,7 +288,7 @@ static void run_comp_b(int with_field_mask, int exchange_type) {
   int interp_stack_nnn, interp_stack_fixed;
   yac_cget_interp_stack_config(&interp_stack_nnn);
   yac_cadd_interp_stack_config_nnn(
-    interp_stack_nnn, YAC_NNN_AVG, 1, 0.0);
+    interp_stack_nnn, YAC_NNN_AVG, 1, 0.0, 0.0);
   yac_cget_interp_stack_config(&interp_stack_fixed);
   yac_cadd_interp_stack_config_fixed(interp_stack_fixed, -2.0);
 
@@ -397,7 +397,7 @@ static void run_comp_b(int with_field_mask, int exchange_type) {
     int interp_stack_nnn;
     yac_cget_interp_stack_config(&interp_stack_nnn);
     yac_cadd_interp_stack_config_nnn(
-      interp_stack_nnn, YAC_NNN_AVG, 1, 0.0);
+      interp_stack_nnn, YAC_NNN_AVG, 1, 0.0, 0.0);
 
     // define coupling
     int ext_couple_config;

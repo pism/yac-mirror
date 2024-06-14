@@ -228,7 +228,8 @@ PROGRAM main
     "do_search_callback" // c_null_char)
   CALL yac_interp_stack_config_add_nnn_c( &
     interp_stack_config, YAC_INTERP_NNN_WEIGHTED_DEFAULT_F, &
-    YAC_INTERP_NNN_N_DEFAULT_F, YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT_F)
+    YAC_INTERP_NNN_N_DEFAULT_F, YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT_F, &
+    YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT_F)
   interp_stack_config_cpy = &
     yac_interp_stack_config_copy_c(interp_stack_config)
   CALL yac_interp_stack_config_add_average_c( &
@@ -239,7 +240,8 @@ PROGRAM main
     YAC_INTERP_NCC_PARTIAL_COVERAGE_DEFAULT_F)
   CALL yac_interp_stack_config_add_nnn_c( &
     interp_stack_config, YAC_INTERP_NNN_WEIGHTED_DEFAULT_F, &
-    YAC_INTERP_NNN_N_DEFAULT_F, YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT_F)
+    YAC_INTERP_NNN_N_DEFAULT_F, YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT_F, &
+    YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT_F)
   CALL yac_interp_stack_config_add_conservative_c( &
     interp_stack_config, YAC_INTERP_CONSERV_ORDER_DEFAULT_F, &
     YAC_INTERP_CONSERV_ENFORCED_CONSERV_DEFAULT_F, &
