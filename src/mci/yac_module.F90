@@ -358,15 +358,6 @@ module yac
      end subroutine yac_fenable_config_output_json_instance
   end interface yac_fenable_config_output_json
 
-  interface yac_fdisable_config_output
-     subroutine yac_fdisable_config_output ()
-     end subroutine yac_fdisable_config_output
-
-     subroutine yac_fdisable_config_output_instance(yac_instance_id)
-       integer, intent(in) :: yac_instance_id        !< [IN] YAC instance id
-     end subroutine yac_fdisable_config_output_instance
-  end interface yac_fdisable_config_output
-
   !----------------------------------------------------------------------
   !>
   !!   Fortran interface for the coupler cleanup before restart

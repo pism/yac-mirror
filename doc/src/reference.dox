@@ -737,14 +737,6 @@
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac::yac_fenable_config_output_json "yac_fenable_config_output_json (*)"
-  <tr>
-    <td style="vertical-align:top;width:33%">
-      <ul style="margin:0px">
-        <li> \ref yac_cdisable_config_output
-        <li> \ref yac_cdisable_config_output_instance
-    <td style="vertical-align:top;width:33%">
-      <ul style="margin:0px">
-        <li> \ref yac::yac_fdisable_config_output "yac_fdisable_config_output (*)"
 </table>
 
 \remark Functions marked with (*) are overloaded with respect to the data type.

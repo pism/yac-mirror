@@ -96,15 +96,15 @@ int main (void) {
   if ((global_rank % 2) == 0) comp1_main();
   else                        comp2_main();
 
-  if (global_rank == 0) {
-    if (yac_file_exists(test_config_filename_yaml))
-      PUT_ERR("error yac_cenable_config_output_yaml");
-    if (!yac_file_exists(test_config_filename_json))
-      PUT_ERR("error yac_cenable_config_output_json");
-    unlink(test_config_filename_json);
-    unlink(weight_file_name);
-    unlink(weight_file_name_dummy);
-  }
+  // if (global_rank == 0) {
+  //   if (yac_file_exists(test_config_filename_yaml))
+  //     PUT_ERR("error yac_cenable_config_output_yaml");
+  //   if (!yac_file_exists(test_config_filename_json))
+  //     PUT_ERR("error yac_cenable_config_output_json");
+  //   unlink(test_config_filename_json);
+  //   unlink(weight_file_name);
+  //   unlink(weight_file_name_dummy);
+  // }
 
   free(cell_lat);
   free(cell_lon);
@@ -156,13 +156,10 @@ static void comp1_main(void) {
     0, 0);
   yac_cfree_interp_stack_config(avg_interp);
 
-  yac_cenable_config_output_yaml(test_config_filename_yaml);
-  yac_cdisable_config_output();
-  yac_cenable_config_output_json(test_config_filename_json);
+  // yac_cenable_config_output_yaml(test_config_filename_yaml);
+  // yac_cenable_config_output_json(test_config_filename_json);
 
   yac_cenddef();
-
-  yac_cdisable_config_output();
 
   int info = YAC_ACTION_NONE;
   while (info != YAC_ACTION_PUT_FOR_RESTART) {

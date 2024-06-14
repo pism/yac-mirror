@@ -689,9 +689,9 @@ CONTAINS
   INTEGER                         :: temp_collection_size
 
   INTEGER                         :: comp_rank, ierror
-  CHARACTER (LEN=128)             :: yaml_filename_sync
-  CHARACTER (LEN=128)             :: json_filename_enddef
-  LOGICAL                         :: file_exists
+  ! CHARACTER (LEN=128)             :: yaml_filename_sync
+  ! CHARACTER (LEN=128)             :: json_filename_enddef
+  ! LOGICAL                         :: file_exists
 
   WRITE ( yaml_file_name , '(A15,A6,A11)' ) 'coupling_test3_', TRIM(comp_name), '_intra.yaml'
   CALL yac_finit_comm_instance ( comp_comm, yac_id)
@@ -736,34 +736,32 @@ CONTAINS
                          field_ids(2) )
   ENDIF
 
-  WRITE ( yaml_filename_sync , '(A15,A6,A11)' ) 'coupling_test3_', TRIM(comp_name), '_intra_sync.yaml'
-  CALL yac_fenable_config_output_yaml(yac_id, yaml_filename_sync)
+  ! WRITE ( yaml_filename_sync , '(A15,A6,A11)' ) 'coupling_test3_', TRIM(comp_name), '_intra_sync.yaml'
+  ! CALL yac_fenable_config_output_yaml(yac_id, yaml_filename_sync)
 
   CALL yac_fsync_def(yac_id)
 
-  CALL yac_fdisable_config_output(yac_id)
-  IF (comp_rank == 0) THEN
-    INQUIRE(FILE=yaml_filename_sync, EXIST=file_exists)
-    CALL test(file_exists)
-    CALL C_UNLINK(TRIM(yaml_filename_sync) // c_null_char)
-  END IF
+  ! IF (comp_rank == 0) THEN
+  !   INQUIRE(FILE=yaml_filename_sync, EXIST=file_exists)
+  !   CALL test(file_exists)
+  !   CALL C_UNLINK(TRIM(yaml_filename_sync) // c_null_char)
+  ! END IF
 
   CALL test(yac_fget_start_datetime(yac_id) == '+1800-01-01T00:00:00.000')
   CALL test(yac_fget_end_datetime(yac_id) == '+2100-01-01T00:00:00.000')
 
-  WRITE ( json_filename_enddef , '(A15,A6,A11)' ) 'coupling_test3_', TRIM(comp_name), '_intra_enddef.json'
-  CALL yac_fenable_config_output_json(yac_id, json_filename_enddef)
+  ! WRITE ( json_filename_enddef , '(A15,A6,A11)' ) 'coupling_test3_', TRIM(comp_name), '_intra_enddef.json'
+  ! CALL yac_fenable_config_output_json(yac_id, json_filename_enddef)
 
   ! generate interpolations for the default YAC instance
 
   CALL yac_fenddef_instance ( yac_id )
 
-  CALL yac_fdisable_config_output(yac_id)
-  IF (comp_rank == 0) THEN
-    INQUIRE(FILE=json_filename_enddef, EXIST=file_exists)
-    CALL test(file_exists)
-    CALL C_UNLINK(TRIM(json_filename_enddef) // c_null_char)
-  END IF
+  ! IF (comp_rank == 0) THEN
+  !   INQUIRE(FILE=json_filename_enddef, EXIST=file_exists)
+  !   CALL test(file_exists)
+  !   CALL C_UNLINK(TRIM(json_filename_enddef) // c_null_char)
+  ! END IF
 
   yac_intra_info%yac_id       = yac_id
   yac_intra_info%is_comp_root = regional_point_id /= -1

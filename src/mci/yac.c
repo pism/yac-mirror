@@ -512,21 +512,6 @@ void yac_cenable_config_output_json( const char * json_file) {
   yac_cenable_config_output_json_instance(default_instance_id, json_file);
 }
 
-void yac_cdisable_config_output_instance( int yac_instance_id ) {
-
-  struct yac_instance * instance =
-    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
-
-  yac_couple_config_disable_output(
-    yac_instance_get_couple_config(instance));
-}
-
-void yac_cdisable_config_output() {
-
-  check_default_instance_id("disable_config_output");
-  yac_cdisable_config_output_instance(default_instance_id);
-}
-
 /* ---------------------------------------------------------------------- */
 
 static void yac_ccleanup_instance_(int yac_instance_id) {

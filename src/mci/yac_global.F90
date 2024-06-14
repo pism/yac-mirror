@@ -1079,42 +1079,6 @@ subroutine yac_fenable_config_output_json_instance ( &
 
 end subroutine yac_fenable_config_output_json_instance
 
-subroutine yac_fdisable_config_output_instance (yac_instance_id)
-  use yac, dummy => yac_fdisable_config_output_instance
-  use mo_yac_iso_c_helpers
-
-  implicit none
-
-  interface
-     subroutine yac_cdisable_config_output_instance_c(yac_instance_id) &
-          bind ( c, name='yac_cdisable_config_output_instance' )
-       use, intrinsic :: iso_c_binding, only : c_int
-       integer (kind=c_int), value           :: yac_instance_id
-     end subroutine yac_cdisable_config_output_instance_c
-  end interface
-
-  integer, intent(in)          :: yac_instance_id
-
-  call yac_cdisable_config_output_instance_c(yac_instance_id)
-
-end subroutine yac_fdisable_config_output_instance
-
-subroutine yac_fdisable_config_output ()
-  use yac, dummy => yac_fdisable_config_output
-  use mo_yac_iso_c_helpers
-
-  implicit none
-
-  interface
-     subroutine yac_cdisable_config_output_c() &
-          bind ( c, name='yac_cdisable_config_output' )
-     end subroutine yac_cdisable_config_output_c
-  end interface
-
-  call yac_cdisable_config_output_c()
-
-end subroutine yac_fdisable_config_output
-
 ! -------------------------- cleanup -----------------------------------
 
 subroutine yac_fcleanup ( )
