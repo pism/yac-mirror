@@ -2916,11 +2916,3 @@ void yac_couple_config_enable_output(
   couple_config->config_filename = strdup(filename);
   couple_config->config_filetype = filetype;
 }
-
-void yac_couple_config_disable_output(
-  struct yac_couple_config * couple_config) {
-
-  free((void*)(couple_config->config_filename));
-  couple_config->config_filename = NULL;
-  couple_config->config_filetype = YAC_CONFIG_FILETYPE_INVALID;
-}

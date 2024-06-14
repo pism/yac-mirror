@@ -257,12 +257,4 @@ void yac_couple_config_enable_output(
   struct yac_couple_config * couple_config, char const * filename,
   enum yac_config_filetype filetype);
 
-/**
- * disables the writing of the synchronised coupling configuration to file by
- * \ref yac_couple_config_sync
- * @param[in] couple_config coupling configuration
- */
-void yac_couple_config_disable_output(
-  struct yac_couple_config * couple_config);
-
 #endif // COUPLE_CONFIG_H

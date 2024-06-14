@@ -94,7 +94,6 @@ int main(int argc, char** argv) {
       yac_couple_config_enable_output(
         couple_config, config_filename, formats[i].filetype);
       yac_couple_config_sync(couple_config, MPI_COMM_WORLD);
-      yac_couple_config_disable_output(couple_config);
 
       MPI_Barrier(MPI_COMM_WORLD);
 

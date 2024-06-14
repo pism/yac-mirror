@@ -1446,8 +1446,6 @@ static void yaml_parse_debug_global_config(
     yac_couple_config_enable_output(
       couple_config, global_config_buffer.filename,
       global_config_buffer.filetype);
-  else
-    yac_couple_config_disable_output(couple_config);
 }
 
 static void yaml_parse_debug_map_pair(
