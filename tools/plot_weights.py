@@ -15,7 +15,7 @@ import logging
 from logging import info
 
 
-def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
+def plot_weights(ax, weightsfile, src_grid, tgt_grid,
                  src_idx=None, tgt_idx=None, zoom=1, quiver_kwargs={}):
     weights = Dataset(weightsfile, "r")
     if 'version' in weights.__dict__:
@@ -168,13 +168,13 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
                     text_label = f"src: {wlabel[0, idx] + src_grid.idx_offset:.0f} tgt: {wlabel[1, idx] + tgt_grid.idx_offset:.0f}\nweight: {wlabel[2, idx]:.3f}"
                     annotation.set_text(text_label)
                     annotation.set_visible(True)
-                    fig.canvas.draw_idle()
+                    ax.figure.canvas.draw_idle()
                 else:
                     if annotation_visible:
                         annotation.set_visible(False)
-                        fig.canvas.draw_idle()
+                        ax.figure.canvas.draw_idle()
 
-        fig.canvas.mpl_connect('motion_notify_event', motion_hover)
+        ax.figure.canvas.mpl_connect('motion_notify_event', motion_hover)
 
 
 def cell_extent(grid, idx, zoom=4):
@@ -234,7 +234,7 @@ def main(source_grid, target_grid, weights_file, center=None,
     ax.gridlines(draw_labels=True, alpha=0)
 
     if weights_file is not None:
-        plot_weights(fig, ax, weights_file, src_grid, tgt_grid,
+        plot_weights(ax, weights_file, src_grid, tgt_grid,
                      source_idx, target_idx, zoom, quiver_kwargs={"zorder": 2})
 
     # Plot grids
