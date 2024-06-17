@@ -16,8 +16,7 @@ from logging import info
 
 
 def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
-                 src_idx=None, tgt_idx=None, zoom=1, quiver_kwargs={},
-                 label_src_grid=None, label_tgt_grid=None):
+                 src_idx=None, tgt_idx=None, zoom=1, quiver_kwargs={}):
     weights = Dataset(weightsfile, "r")
     if 'version' in weights.__dict__:
         info(f"{weights.version=}")
@@ -243,8 +242,7 @@ def main(source_grid, target_grid, weights_file, center=None,
 
     if weights_file is not None:
         plot_weights(fig, ax, weights_file, src_grid, tgt_grid,
-                     source_idx, target_idx, zoom, quiver_kwargs={"zorder": 2},
-                     label_src_grid=label_src_grid, label_tgt_grid=label_tgt_grid)
+                     source_idx, target_idx, zoom, quiver_kwargs={"zorder": 2})
 
     # Plot grids
     if src_grid is not None:
