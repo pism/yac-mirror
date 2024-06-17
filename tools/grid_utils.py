@@ -9,6 +9,7 @@ import numpy as np
 import re
 import cartopy.crs as ccrs
 from pathlib import Path
+import matplotlib.patheffects as PathEffects
 
 
 def to_numpy_deg(var):
@@ -46,7 +47,8 @@ class GridBase:
     def __init__(self):
         self.transform = ccrs.Geodetic()
 
-    def plot(self, ax, label=None, plot_kwargs={}):
+    def plot(self, ax, label=None, plot_kwargs={},
+             key=None):
         x = self.vlon[self.edge_vertices]
         y = self.vlat[self.edge_vertices]
 
@@ -69,8 +71,6 @@ class GridBase:
         text_kwargs = {}
         if "color" in plot_kwargs:
             text_kwargs["color"] = plot_kwargs["color"]
-        if "zorder" in plot_kwargs:
-            text_kwargs["zorder"] = plot_kwargs["zorder"]
 
         def add_label_in_extent(x, y, txt):
             p_t = ax.projection.transform_points(ccrs.PlateCarree(), x, y)
@@ -80,19 +80,57 @@ class GridBase:
             if hasattr(self, 'slmsk'):
                 mask = mask * self.slmsk
 
-            for xx, yy, tt in zip(x[mask], y[mask], txt[mask]):
-                ax.text(xx, yy, tt, ha="center", va="center", transform=ccrs.PlateCarree(),
-                        **text_kwargs)
+            return [ax.text(xx, yy, tt, ha="center", va="center", transform=ccrs.PlateCarree(),
+                            path_effects=[PathEffects.withStroke(linewidth=2, foreground='black')],
+                            zorder=999,
+                            **text_kwargs)
+                    for xx, yy, tt in zip(x[mask], y[mask], txt[mask])]
 
+        def show_cell_labels(visibility):
+            if visibility and not hasattr(self, "cells_labels"):
+                self.cell_labels = add_label_in_extent(self.clon, self.clat,
+                                                       np.arange(len(self.clon))+self.idx_offset)
+            if hasattr(self, "cell_labels"):
+                for label in self.cell_labels:
+                    label.set_visible(visibility)
+
+        def show_edge_labels(visibility):
+            if visibility and not hasattr(self, "edge_labels"):
+                self.edge_labels = add_label_in_extent(self.elon, self.elat,
+                                                       np.arange(len(self.elon))+self.idx_offset)
+            if hasattr(self, "edge_labels"):
+                for label in self.edge_labels:
+                    label.set_visible(visibility)
+
+        def show_verts_labels(visibility):
+            if visibility and not hasattr(self, "verts_labels"):
+                self.verts_labels = add_label_in_extent(self.vlon, self.vlat,
+                                                       np.arange(len(self.vlon))+self.idx_offset)
+            if hasattr(self, "verts_labels"):
+                for label in self.verts_labels:
+                    label.set_visible(visibility)
+
+        self.label_state = 0
         if label == "cell":
-            add_label_in_extent(self.clon, self.clat,
-                                np.arange(len(self.clon))+self.idx_offset)
+            show_cell_labels(True)
+            self.label_state = 1
         elif label == "edge":
-            add_label_in_extent(self.elon, self.elat,
-                                np.arange(len(self.elon))+self.idx_offset)
+            show_edge_labels(True)
+            self.label_state = 2
         elif label == "vertex":
-            add_label_in_extent(self.vlon, self.vlat,
-                                np.arange(len(self.vlon))+self.idx_offset)
+            show_verts_labels(True)
+            self.label_state = 3
+
+        def handle_key_press_event(event):
+            if event.key == key:
+                self.label_state = (self.label_state + 1) % 4
+                show_cell_labels(self.label_state == 1)
+                show_edge_labels(self.label_state == 2)
+                show_verts_labels(self.label_state == 3)
+                ax.figure.canvas.draw_idle()
+
+        if key:
+            ax.figure.canvas.mpl_connect('key_press_event', handle_key_press_event)
 
     def save_netcdf(self, filename):
         with Dataset(filename, "w") as dataset:
@@ -248,6 +286,7 @@ class HealPixGrid(GridBase):
         edges = np.hstack([self.vertex_of_cell[(i, (i+1) % 4), :] for i in range(4)])
         edges = np.sort(edges, axis=0)
         self.edge_vertices = np.unique(edges, axis=1)
+        self.elon, self.elat = spherical_mean(self.vlon[self.edge_vertices].T, self.vlat[self.edge_vertices].T)
 
 
 class DualGrid(GridBase):
@@ -314,6 +353,8 @@ class DualGrid(GridBase):
                     np.stack([boundary_nodes[bnodes_inverse[1, :]], -1*np.ones(bnodes_inverse[1, :].shape, dtype=int)]),
                 ])
 
+        self.elon, self.elat = spherical_mean(self.vlon[self.edge_vertices].T, self.vlat[self.edge_vertices].T)
+
 
 class FesomGrid(GridBase):
     def __init__(self, string):
@@ -326,6 +367,7 @@ class FesomGrid(GridBase):
         self.vlon = (((180 + nodes[:, 1]) % 360) - 180)
         self.vlat = nodes[:, 2]
         self.clon, self.clat = spherical_mean(self.vlon[self.vertex_of_cell].T, self.vlat[self.vertex_of_cell].T)
+        self.elon, self.elat = spherical_mean(self.vlon[self.edge_vertices].T, self.vlat[self.edge_vertices].T)
         self.adjacent_cell_of_edge = np.fromfile(path / "edge_tri.out", sep=" ", dtype=int).reshape(-1, 2).T - 1
 
 

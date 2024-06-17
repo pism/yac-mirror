@@ -170,9 +170,7 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
                         break
                 if is_on:
                     annotation.xy = (wcenter[0, idx], wcenter[1, idx])
-                    text_label = 'src: {} tgt: {}\nweight: {:.3f}'.format(int(wlabel[0, idx]),
-                                                                          int(wlabel[1, idx]),
-                                                                          wlabel[2, idx])
+                    text_label = f"src: {wlabel[0, idx]} tgt: {wlabel[1, idx]}\nweight: {wlabel[2, idx]:.3f}"
                     annotation.set_text(text_label)
                     annotation.set_visible(True)
                     fig.canvas.draw_idle()
@@ -250,13 +248,15 @@ def main(source_grid, target_grid, weights_file, center=None,
                       plot_kwargs={"color": "green",
                                    "zorder": 1,
                                    "linewidth": 3,
-                                   "label": f"Source grid: {type(src_grid).__name__}"})
+                                   "label": f"Source grid: {type(src_grid).__name__}"},
+                      key="S")
     if tgt_grid is not None:
         tgt_grid.plot(ax, label=label_tgt_grid,
                       plot_kwargs={"color": "blue",
                                    "zorder": 2,
                                    "linewidth": 2,
-                                   "label": f"Target grid: {type(tgt_grid).__name__}"})
+                                   "label": f"Target grid: {type(tgt_grid).__name__}"},
+                      key="T")
 
     # remove duplicate legend entry
     handles, labels = plt.gca().get_legend_handles_labels()
