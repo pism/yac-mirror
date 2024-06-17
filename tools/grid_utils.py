@@ -73,8 +73,9 @@ class GridBase:
             text_kwargs["zorder"] = plot_kwargs["zorder"]
 
         def add_label_in_extent(x, y, txt):
-            mask = ((x >= extent[0]) * (x <= extent[1]) *
-                    (y >= extent[2]) * (y <= extent[3]))
+            p_t = ax.projection.transform_points(ccrs.PlateCarree(), x, y)
+            mask = ((p_t[:, 0] >= extent[0]) * (p_t[:, 0] <= extent[1]) *
+                    (p_t[:, 1] >= extent[2]) * (p_t[:, 1] <= extent[3]))
 
             if hasattr(self, 'slmsk'):
                 mask = mask * self.slmsk
