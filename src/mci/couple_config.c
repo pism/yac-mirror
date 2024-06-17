@@ -18,6 +18,12 @@
 #include "utils_common.h"
 #include "config_yaml.h"
 
+struct yac_couple_config_config_output {
+  char const * name;
+  enum yac_config_filetype type;
+  char const * ref;
+};
+
 struct yac_couple_config_grid {
   char const * name;
   char* metadata;
@@ -79,8 +85,8 @@ struct yac_couple_config {
   char const * start_datetime;
   char const * end_datetime;
 
-  char const * config_filename;
-  enum yac_config_filetype config_filetype;
+  struct yac_couple_config_config_output * config_outputs;
+  size_t num_config_outputs;
 
   struct yac_couple_config_grid * grids;
   size_t num_grids;
@@ -100,8 +106,8 @@ struct yac_couple_config * yac_couple_config_new() {
   couple_config->start_datetime = NULL;
   couple_config->end_datetime = NULL;
 
-  couple_config->config_filename = NULL;
-  couple_config->config_filetype = YAC_CONFIG_FILETYPE_INVALID;
+  couple_config->config_outputs = NULL;
+  couple_config->num_config_outputs = 0;
 
   couple_config->grids = NULL;
   couple_config->num_grids = 0;
@@ -168,6 +174,15 @@ static void yac_couple_config_grid_free(void * grid_) {
   free(grid->metadata);
 }
 
+static void yac_couple_config_config_output_free(
+  void * config_output_) {
+
+  struct yac_couple_config_config_output * config_output = config_output_;
+
+  free((void*)config_output->name);
+  free((void*)config_output->ref);
+}
+
 static int yac_couple_config_grid_compare(void const * a, void const * b) {
   YAC_ASSERT(((struct yac_couple_config_grid const *)a)->name != NULL &&
              ((struct yac_couple_config_grid const *)b)->name != NULL,
@@ -229,6 +244,17 @@ static int yac_couple_config_couple_compare_basic(
          (a->component_indices[1] < b->component_indices[1]);
 }
 
+static int yac_couple_config_config_output_compare(
+  void const * a, void const * b) {
+  YAC_ASSERT(
+    ((struct yac_couple_config_config_output const *)a)->ref != NULL &&
+    ((struct yac_couple_config_config_output const *)b)->ref != NULL,
+    "ERROR(yac_couple_config_config_output_compare): "
+    "invalid ref (NULL is not allowed)");
+  return strcmp(((struct yac_couple_config_config_output const *)a)->ref,
+                ((struct yac_couple_config_config_output const *)b)->ref);
+}
+
 static void couple_config_sync_string(
   char const * string_name, char ** string, MPI_Comm comm) {
 
@@ -287,26 +313,6 @@ static void couple_config_sync_calendar(MPI_Comm comm) {
   // set calendar (if local process has already defined a calendar,
   // the definition is checked for consistency)
   yac_cdef_calendar(calendar);
-}
-
-static void couple_config_sync_config_filetype(
-  enum yac_config_filetype * filetype, MPI_Comm comm) {
-
-  int filetype_ = (int)*filetype;
-
-  // distribute filetype
-  yac_mpi_call(
-    MPI_Allreduce(
-      MPI_IN_PLACE, &filetype_, 1, MPI_INT, MPI_MIN, comm), comm);
-
-  // check for consistency
-  YAC_ASSERT(
-    (*filetype == YAC_CONFIG_FILETYPE_INVALID) ||
-    ((int)*filetype == filetype_),
-    "ERROR(couple_config_sync_config_filetype): "
-    "inconsistent defintion of output configuration filetype");
-
-  *filetype = (enum yac_config_filetype)filetype_;
 }
 
 static void yac_couple_config_component_merge(
@@ -600,12 +606,37 @@ static void yac_couple_config_couple_merge(
   merge_field_couples(&(a->num_field_couples), &(a->field_couples), comm);
 }
 
+static void yac_couple_config_config_output_merge(
+  void * a_, void * b_, MPI_Comm comm) {
+
+  UNUSED(comm);
+
+  if (b_ == NULL) return;
+
+  struct yac_couple_config_config_output * a = a_;
+  struct yac_couple_config_config_output * b = b_;
+
+  YAC_ASSERT_F(
+    !strcmp(a->name, b->name),
+    "ERROR(yac_couple_config_config_output_merge): "
+    "inconsistent file names for ref \"%s\" (\"%s\" != \"%s\")",
+    a->ref, a->name, b->name)
+  YAC_ASSERT_F(
+    a->type == b->type,
+    "ERROR(yac_couple_config_config_output_merge): "
+    "inconsistent file types for ref \"%s\" (%d != %d)",
+    a->ref, a->type, b->type)
+}
+
 void yac_couple_config_delete(struct yac_couple_config * couple_config) {
 
   free((void*)couple_config->start_datetime);
   free((void*)couple_config->end_datetime);
 
-  free((void*)couple_config->config_filename);
+  for (size_t i = 0; i < couple_config->num_config_outputs; ++i)
+    yac_couple_config_config_output_free(
+      couple_config->config_outputs + i);
+  free((void*)couple_config->config_outputs);
 
   for (size_t i = 0; i < couple_config->num_grids; ++i){
     yac_couple_config_grid_free(couple_config->grids + i);
@@ -1789,6 +1820,37 @@ static size_t yac_couple_config_get_couples_pack_size_basic(
   return (size_t)num_couples_pack_size + couples_pack_size;
 }
 
+static size_t yac_couple_config_get_config_output_pack_size(
+  void * config_output_, MPI_Comm comm) {
+
+  struct yac_couple_config_config_output * config_output = config_output_;
+
+  int filetype_pack_size;
+  yac_mpi_call(
+    MPI_Pack_size(1, MPI_INT, comm, &filetype_pack_size), comm);
+
+  return
+    filetype_pack_size +
+    yac_couple_config_get_string_pack_size(config_output->name, comm) +
+    yac_couple_config_get_string_pack_size(config_output->ref, comm);
+}
+
+static size_t yac_couple_config_get_config_outputs_pack_size(
+  size_t num_config_outputs, void * config_outputs_, MPI_Comm comm) {
+
+  struct yac_couple_config_config_output * config_outputs = config_outputs_;
+
+  int num_config_outputs_pack_size;
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &num_config_outputs_pack_size), comm);
+
+  size_t config_outputs_pack_size = 0;
+  for (size_t i = 0; i < num_config_outputs; ++i)
+    config_outputs_pack_size +=
+      yac_couple_config_get_config_output_pack_size(config_outputs + i, comm);
+
+  return (size_t)num_config_outputs_pack_size + config_outputs_pack_size;
+}
+
 static void yac_couple_config_pack_string(
   char const * string, void * buffer, int buffer_size, int * position,
   MPI_Comm comm) {
@@ -2063,6 +2125,42 @@ static void yac_couple_config_pack_couples_basic(
   for (size_t i = 0; i < num_couples; ++i)
     yac_couple_config_pack_couple_basic(
       couples + i, buffer, buffer_size, position, comm);
+}
+
+static void yac_couple_config_pack_config_output(
+  struct yac_couple_config_config_output * config_output,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  yac_couple_config_pack_string(
+    config_output->name, buffer, buffer_size, position, comm);
+  int filetype_int = (int)config_output->type;
+  yac_mpi_call(
+    MPI_Pack(
+      &filetype_int, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+  yac_couple_config_pack_string(
+    config_output->ref, buffer, buffer_size, position, comm);
+}
+
+static void yac_couple_config_pack_config_outputs(
+  size_t num_config_outputs, void * config_outputs_,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  struct yac_couple_config_config_output * config_outputs = config_outputs_;
+
+  YAC_ASSERT(
+    num_config_outputs <= INT_MAX,
+    "ERROR(yac_couple_config_pack_config_outputs): "
+    "num_config_outputs bigger than INT_MAX")
+
+  int num_config_outputs_int = (int)num_config_outputs;
+  yac_mpi_call(
+    MPI_Pack(
+      &num_config_outputs_int, 1, MPI_INT, buffer, buffer_size, position,
+      comm), comm);
+
+  for (size_t i = 0; i < num_config_outputs; ++i)
+    yac_couple_config_pack_config_output(
+      config_outputs + i, buffer, buffer_size, position, comm);
 }
 
 static char * yac_couple_config_unpack_string(
@@ -2376,6 +2474,46 @@ static void yac_couple_config_unpack_couples_basic(
       buffer, buffer_size, position, *couples + i, comm);
 }
 
+static void yac_couple_config_unpack_config_output(
+  void * buffer, int buffer_size, int * position,
+  struct yac_couple_config_config_output * config_output, MPI_Comm comm) {
+
+  config_output->name =
+    yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
+  int filetype_int;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &filetype_int, 1, MPI_INT, comm),
+    comm);
+  config_output->type = (enum yac_config_filetype)filetype_int;
+  config_output->ref =
+    yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
+}
+
+static void yac_couple_config_unpack_config_outputs(
+  void * buffer, int buffer_size, int * position,
+  size_t * num_config_outputs, void * config_outputs_, MPI_Comm comm) {
+
+  struct yac_couple_config_config_output ** config_outputs =
+    config_outputs_;
+
+  int num_config_outputs_int;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &num_config_outputs_int, 1, MPI_INT, comm), comm);
+
+  YAC_ASSERT(
+    num_config_outputs_int >= 0,
+    "ERROR(yac_couple_config_unpack_config_outputs): invalid number of config_outputs")
+
+  *num_config_outputs = (size_t)num_config_outputs_int;
+  *config_outputs = xmalloc(*num_config_outputs * sizeof(**config_outputs));
+
+  for (size_t i = 0; i < *num_config_outputs; ++i)
+    yac_couple_config_unpack_config_output(
+      buffer, buffer_size, position, *config_outputs + i, comm);
+}
+
 void yac_couple_config_def_couple(
   struct yac_couple_config * couple_config,
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
@@ -2522,14 +2660,6 @@ static void couple_config_sync_time(
     "end_datetime", (char**)&(couple_config->end_datetime), comm);
 }
 
-static void couple_config_sync_config_file(
-  struct yac_couple_config * couple_config, MPI_Comm comm) {
-
-  couple_config_sync_string(
-    "config_filename", (char**)&(couple_config->config_filename), comm);
-  couple_config_sync_config_filetype(&(couple_config->config_filetype), comm);
-}
-
 struct dist_merge_vtable {
   size_t(*get_pack_size)(size_t, void*, MPI_Comm);
   void(*pack)(size_t, void*, void *, int, int *, MPI_Comm);
@@ -2571,7 +2701,14 @@ struct dist_merge_vtable {
      .unpack = yac_couple_config_unpack_couples_basic,
      .compare = yac_couple_config_couple_compare_basic,
      .merge = yac_couple_config_couple_merge,
-     .free_data = yac_couple_config_couple_free};
+     .free_data = yac_couple_config_couple_free},
+  dist_merge_vtable_config_output =
+    {.get_pack_size = yac_couple_config_get_config_outputs_pack_size,
+     .pack = yac_couple_config_pack_config_outputs,
+     .unpack = yac_couple_config_unpack_config_outputs,
+     .compare = yac_couple_config_config_output_compare,
+     .merge = yac_couple_config_config_output_merge,
+     .free_data = yac_couple_config_config_output_free};
 
 static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm comm,
   struct dist_merge_vtable* vtable, size_t** idx_old_to_new){
@@ -2827,20 +2964,41 @@ static void merge_couples(
   free(old_to_new_idx);
 }
 
+static void merge_config_output(
+  struct yac_couple_config * couple_config, MPI_Comm comm) {
+
+  // distribute and merge basic couple information while keeping the
+  // individual field couples
+  size_t* old_to_new_idx;
+  void * p_config_outputs = couple_config->config_outputs;
+  dist_merge(
+    &couple_config->num_config_outputs, &p_config_outputs,
+    sizeof(couple_config->config_outputs[0]),
+    comm, &dist_merge_vtable_config_output, &old_to_new_idx);
+  couple_config->config_outputs = p_config_outputs;
+  free(old_to_new_idx);
+}
+
 void yac_couple_config_sync(
-  struct yac_couple_config * couple_config, MPI_Comm comm){
+  struct yac_couple_config * couple_config, MPI_Comm comm,
+  char const * output_ref){
 
   // sync time stuff
   couple_config_sync_time(couple_config, comm);
 
-  // sync output configuration
-  couple_config_sync_config_file(couple_config, comm);
-
+  merge_config_output(couple_config, comm);
   merge_grids(couple_config, comm);
   merge_components(couple_config, comm);
   merge_couples(couple_config, comm);
 
-  if (couple_config->config_filetype != YAC_CONFIG_FILETYPE_INVALID) {
+  struct yac_couple_config_config_output * config_output = NULL;
+  if (output_ref != NULL)
+    for (size_t i = 0; (i < couple_config->num_config_outputs) &&
+         (config_output == NULL); ++i)
+      if (!strcmp(output_ref, couple_config->config_outputs[i].ref))
+        config_output = couple_config->config_outputs + i;
+
+  if (config_output != NULL) {
 
     int rank;
     MPI_Comm_rank(comm, &rank);
@@ -2848,23 +3006,23 @@ void yac_couple_config_sync(
     // rank 0 writes the coupling configuration to file
     if (rank == 0) {
 
-      FILE * config_file = fopen(couple_config->config_filename, "w");
+      FILE * config_file = fopen(config_output->name, "w");
 
       YAC_ASSERT_F(
         config_file != NULL,
         "ERROR(yac_couple_config_sync): "
         "failed to create coupling configuration file \"%s\"",
-        couple_config->config_filename);
+        config_output->name);
 
       YAC_ASSERT_F(
-        (couple_config->config_filetype == YAC_CONFIG_FILETYPE_YAML) ||
-        (couple_config->config_filetype == YAC_CONFIG_FILETYPE_JSON),
+        (config_output->type == YAC_CONFIG_FILETYPE_YAML) ||
+        (config_output->type == YAC_CONFIG_FILETYPE_JSON),
         "ERROR(yac_couple_config_sync): "
         "invalid coupling configuration filetype (type = %d)",
-        couple_config->config_filetype);
+        config_output->type);
 
       int emit_flags;
-      switch(couple_config->config_filetype) {
+      switch(config_output->type) {
         default:
         case(YAC_CONFIG_FILETYPE_YAML):
           emit_flags = YAC_YAML_EMITTER_DEFAULT;
@@ -2874,10 +3032,7 @@ void yac_couple_config_sync(
           break;
       }
 
-      // char * str_couple_config =
-      //   yac_yaml_emit_coupling(couple_config, emit_flags);
-      char * str_couple_config = NULL;
-      str_couple_config =
+      char * str_couple_config =
         yac_yaml_emit_coupling(couple_config, emit_flags);
 
       fputs(str_couple_config, config_file);
@@ -2888,31 +3043,52 @@ void yac_couple_config_sync(
   }
 }
 
-void yac_couple_config_enable_output(
-  struct yac_couple_config * couple_config, char const * filename,
-  enum yac_config_filetype filetype) {
+void yac_couple_config_set_output_filename(
+  struct yac_couple_config * couple_config,
+  char const * filename, enum yac_config_filetype filetype, char const * ref) {
 
   YAC_ASSERT(
     filename != NULL,
-    "ERROR(yac_couple_config_enable_output): filename is NULL");
-
-  YAC_ASSERT_F(
-    (filetype == YAC_CONFIG_FILETYPE_YAML) ||
-    (filetype == YAC_CONFIG_FILETYPE_JSON) ||
-    (filetype == YAC_CONFIG_FILETYPE_INVALID),
-    "ERROR(yac_couple_config_enable_output): "
-    "unsupported output configuration filetype (type = %d)",
-    (int)filetype);
+    "ERROR(yac_couple_config_set_output_filename): filename is NULL");
 
   YAC_ASSERT_F(
     (filetype == YAC_CONFIG_FILETYPE_YAML) ||
     (filetype == YAC_CONFIG_FILETYPE_JSON),
-    "ERROR(yac_couple_config_enable_output): "
+    "ERROR(yac_couple_config_set_output_filename): "
     "invalid output configuration filetype (type = %d)",
     (int)filetype);
 
-  free((void*)(couple_config->config_filename));
+  YAC_ASSERT(
+    ref != NULL,
+    "ERROR(yac_couple_config_set_output_filename): ref is NULL");
 
-  couple_config->config_filename = strdup(filename);
-  couple_config->config_filetype = filetype;
+  // check whether there already exists a config output with the same reference
+  for (size_t i = 0; i < couple_config->num_config_outputs; ++i) {
+    if (!strcmp(couple_config->config_outputs[i].ref, ref)) {
+      YAC_ASSERT_F(
+        !strcmp(couple_config->config_outputs[i].name, filename) &&
+        couple_config->config_outputs[i].type == filetype,
+        "ERROR(yac_couple_config_set_output_filename): "
+        "an filename has already been set for reference "
+        "(ref \"%s\" curr filename \"%s\" filetype %d; "
+        "new filename \"%s\" filetype %d",
+        ref, couple_config->config_outputs[i].name,
+        couple_config->config_outputs[i].type, filename, filetype);
+      return;
+    }
+  }
+
+  couple_config->config_outputs =
+    xrealloc(
+      couple_config->config_outputs,
+      (couple_config->num_config_outputs + 1) *
+      sizeof(*(couple_config->config_outputs)));
+
+  couple_config->config_outputs[
+    couple_config->num_config_outputs].name = strdup(filename);
+  couple_config->config_outputs[
+    couple_config->num_config_outputs].type = filetype;
+  couple_config->config_outputs[
+    couple_config->num_config_outputs].ref = strdup(ref);
+  couple_config->num_config_outputs++;
 }

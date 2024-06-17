@@ -30,6 +30,10 @@
  * processes.
  */
 
+#define YAC_INSTANCE_CONFIG_OUTPUT_REF_COMP "comp"
+#define YAC_INSTANCE_CONFIG_OUTPUT_REF_SYNC "sync"
+#define YAC_INSTANCE_CONFIG_OUTPUT_REF_ENDDEF "enddef"
+
 struct yac_instance;
 /**
  * Constructor for a yac instance.

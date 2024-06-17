@@ -45,6 +45,7 @@
 #include "interp_method_nnn.h"
 #include "interp_method_spmap.h"
 #include "interp_stack_config.h"
+#include "instance.h"
 
 typedef struct fy_document * fy_document_t;
 typedef struct fy_node * fy_node_t;
@@ -1423,7 +1424,7 @@ static void yaml_parse_debug_global_config(
 
   struct debug_global_config_buffer global_config_buffer = {
     .filename = NULL,
-    .filetype = YAC_CONFIG_FILETYPE_INVALID};
+    .filetype = YAC_CONFIG_FILETYPE_YAML};
 
   // parse couplings
   void * iter = NULL;
@@ -1432,20 +1433,16 @@ static void yaml_parse_debug_global_config(
     yaml_parse_debug_global_config_map_pair(
       &global_config_buffer, pair, yaml_filename);
 
-  YAML_ASSERT(
-    (global_config_buffer.filename == NULL) ||
-    (global_config_buffer.filetype != YAC_CONFIG_FILETYPE_INVALID),
-    "ERROR(yaml_parse_debug_global_config): filename is set but type is not");
-
-  YAML_ASSERT(
-    (global_config_buffer.filetype == YAC_CONFIG_FILETYPE_INVALID) ||
-    (global_config_buffer.filename != NULL),
-    "ERROR(yaml_parse_debug_global_config): filetype is set but name is not");
-
-  if (global_config_buffer.filetype != YAC_CONFIG_FILETYPE_INVALID)
-    yac_couple_config_enable_output(
+  if (global_config_buffer.filename != NULL) {
+    yac_couple_config_set_output_filename(
       couple_config, global_config_buffer.filename,
-      global_config_buffer.filetype);
+      global_config_buffer.filetype,
+      YAC_INSTANCE_CONFIG_OUTPUT_REF_SYNC);
+    yac_couple_config_set_output_filename(
+      couple_config, global_config_buffer.filename,
+      global_config_buffer.filetype,
+      YAC_INSTANCE_CONFIG_OUTPUT_REF_ENDDEF);
+  }
 }
 
 static void yaml_parse_debug_map_pair(

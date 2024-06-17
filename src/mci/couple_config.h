@@ -45,7 +45,6 @@ enum yac_reduction_type {
 enum yac_config_filetype {
   YAC_CONFIG_FILETYPE_YAML   = 0, //!< YAML format
   YAC_CONFIG_FILETYPE_JSON   = 1, //!< JSON format
-  YAC_CONFIG_FILETYPE_INVALID,    //!< invalid format
 };
 
 struct yac_couple_config;
@@ -237,12 +236,15 @@ char const * yac_couple_config_get_tgt_mask_name(
  * synchronises the coupling configuration across all processes in comm
  * @param[in] couple_config coupling configuration
  * @param[in] comm          MPI communicator
- * @remark if enabled by \ref yac_couple_config_enable_output, the coupling
- *         configuration will be written to file, after is has been
- *         synchronised between all processes
+ * @param[in] ref           The coupling configuration will be written
+ *                          to file after it has been synchronised between
+ *                          all processes, if a filename and -type have been
+ *                          set for the provided reference
+ *                          (see \ref yac_couple_config_set_output_filename)
  */
 void yac_couple_config_sync(
-  struct yac_couple_config * couple_config, MPI_Comm comm);
+  struct yac_couple_config * couple_config, MPI_Comm comm,
+  char const * output_ref);
 
 // output configuration
 
@@ -252,9 +254,12 @@ void yac_couple_config_sync(
  * @param[in] couple_config coupling configuration
  * @param[in] filename      name of the output file
  * @param[in] filetype      type of the output file
+ * @param[in] ref           reference, which has to be provided to
+ *                          \ref yac_couple_config_sync in order to select
+ *                          the filename
  */
-void yac_couple_config_enable_output(
-  struct yac_couple_config * couple_config, char const * filename,
-  enum yac_config_filetype filetype);
+void yac_couple_config_set_output_filename(
+  struct yac_couple_config * couple_config,
+  char const * filename, enum yac_config_filetype filetype, char const * ref);
 
 #endif // COUPLE_CONFIG_H

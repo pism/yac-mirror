@@ -12,6 +12,7 @@
 
 #include "utils_core.h"
 #include "yac.h"
+#include "instance.h"
 #include "event.h"
 #include "yac_mpi_common.h"
 #include "fields.h"
@@ -1151,7 +1152,9 @@ void yac_instance_sync_def(struct yac_instance * instance) {
     yac_instance_sync_def, INSTANCE_DEFINITION_COMP, INSTANCE_DEFINITION_SYNC);
   YAC_ASSERT(instance->comp_config,
     "ERROR(yac_instance_sync_def): no components have been defined");
-  yac_couple_config_sync(instance->couple_config, instance->comm);
+  yac_couple_config_sync(
+    instance->couple_config, instance->comm,
+    YAC_INSTANCE_CONFIG_OUTPUT_REF_SYNC);
 }
 
 void yac_instance_setup(struct yac_instance * instance) {
@@ -1165,14 +1168,11 @@ void yac_instance_setup(struct yac_instance * instance) {
     instance->comp_config,
     "ERROR(yac_instance_setup): no components have been defined");
 
-  // if not all precesses have synced the definitions in this function
-  // -> sync again
-  yac_mpi_call(
-    MPI_Allreduce(
-      MPI_IN_PLACE, &requires_def_sync, 1, MPI_INT, MPI_MIN, instance->comm),
-      instance->comm);
-  if(requires_def_sync == 0)
-    yac_couple_config_sync(instance->couple_config, instance->comm);
+  // sync again, in case a process has done additional definitions
+  // after the yac_instance_sync_def call
+  yac_couple_config_sync(
+    instance->couple_config, instance->comm,
+    YAC_INSTANCE_CONFIG_OUTPUT_REF_ENDDEF);
 
   generate_interpolations(instance);
 }
@@ -1302,7 +1302,9 @@ void yac_instance_def_components(
     yac_couple_config_add_component(instance->couple_config, comp_names[i]);
 
   // synchronise coupling configuration
-  yac_couple_config_sync(instance->couple_config, instance->comm);
+  yac_couple_config_sync(
+    instance->couple_config, instance->comm,
+    YAC_INSTANCE_CONFIG_OUTPUT_REF_COMP);
 
   instance->comp_config =
     yac_component_config_new(

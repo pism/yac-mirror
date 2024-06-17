@@ -482,8 +482,12 @@ static void yac_cenable_config_output(
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
 
-  yac_couple_config_enable_output(
-    yac_instance_get_couple_config(instance), filename, filetype);
+  yac_couple_config_set_output_filename(
+    yac_instance_get_couple_config(instance), filename, filetype,
+    YAC_INSTANCE_CONFIG_OUTPUT_REF_SYNC);
+  yac_couple_config_set_output_filename(
+    yac_instance_get_couple_config(instance), filename, filetype,
+    YAC_INSTANCE_CONFIG_OUTPUT_REF_ENDDEF);
 }
 
 void yac_cenable_config_output_yaml_instance(

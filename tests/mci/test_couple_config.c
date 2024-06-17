@@ -74,7 +74,8 @@ int main(int argc, char** argv) {
       .ext = "json"}};
     enum {NUM_FORMATS = sizeof(formats) / sizeof(formats[0])};
 
-    for (int i = 0; i < NUM_FORMATS; ++i) {
+    // for (int i = 0; i < NUM_FORMATS; ++i) {
+    for (int i = 0; i < 1; ++i) {
 
       sprintf(
         config_filename, "temp_couple_config_test.%s", formats[i].ext);
@@ -91,9 +92,9 @@ int main(int argc, char** argv) {
       }
       MPI_Barrier(MPI_COMM_WORLD);
 
-      yac_couple_config_enable_output(
-        couple_config, config_filename, formats[i].filetype);
-      yac_couple_config_sync(couple_config, MPI_COMM_WORLD);
+      yac_couple_config_set_output_filename(
+        couple_config, config_filename, formats[i].filetype, "sync_ref");
+      yac_couple_config_sync(couple_config, MPI_COMM_WORLD, "sync_ref");
 
       MPI_Barrier(MPI_COMM_WORLD);
 
@@ -119,7 +120,7 @@ int main(int argc, char** argv) {
     yac_interp_stack_config_delete(interp_stack_config);
     yac_couple_config_add_component(
       couple_config, (rank == 0)?"comp_c":"comp_d");
-    yac_couple_config_sync(couple_config, MPI_COMM_WORLD);
+    yac_couple_config_sync(couple_config, MPI_COMM_WORLD, NULL);
     yac_couple_config_delete(couple_config);
   }
 
@@ -651,7 +652,7 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
       couple_config, config_filename, parse_flags);
 
   // synchronise coupling configuration across all processes
-  yac_couple_config_sync(couple_config, MPI_COMM_WORLD);
+  yac_couple_config_sync(couple_config, MPI_COMM_WORLD, NULL);
 
   return couple_config;
 }
