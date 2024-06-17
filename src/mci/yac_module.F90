@@ -186,6 +186,23 @@ module yac
 
   !----------------------------------------------------------------------
   !>
+  !!   Flag paramters for writing of coupling configurations files
+  !!
+  !----------------------------------------------------------------------
+
+  enum, bind(c)
+     enumerator :: YAC_CONFIG_OUTPUT_FORMAT_YAML = 0
+     enumerator :: YAC_CONFIG_OUTPUT_FORMAT_JSON = 1
+  end enum
+
+  enum, bind(c)
+     enumerator :: YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP = 0
+     enumerator :: YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF = 1
+     enumerator :: YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF   = 2
+  end enum
+
+  !----------------------------------------------------------------------
+  !>
   !!   Flag paramters for emitting of coupling configurations
   !!
   !----------------------------------------------------------------------
@@ -334,29 +351,22 @@ module yac
   !!
   !----------------------------------------------------------------------
 
-  interface yac_fenable_config_output_yaml
-     subroutine yac_fenable_config_output_yaml (yaml_filename)
-       character(len=*), intent(in) :: yaml_filename !< [IN] YAML configuration file
-     end subroutine yac_fenable_config_output_yaml
+  interface yac_fset_config_output_file
+     subroutine yac_fset_config_output_file ( &
+       filename, fileformat, sync_location)
+       character(len=*), intent(in) :: filename !< [IN] file name
+       integer, intent(in) :: fileformat        !< [IN] file format
+       integer, intent(in) :: sync_location     !< [IN] synchronisation point
+     end subroutine yac_fset_config_output_file
 
-     subroutine yac_fenable_config_output_yaml_instance( &
-       yac_instance_id, yaml_filename)
-       integer, intent(in) :: yac_instance_id        !< [IN] YAC instance id
-       character(len=*), intent(in) :: yaml_filename !< [IN] YAML configuration file
-     end subroutine yac_fenable_config_output_yaml_instance
-  end interface yac_fenable_config_output_yaml
-
-  interface yac_fenable_config_output_json
-     subroutine yac_fenable_config_output_json (json_filename)
-       character(len=*), intent(in) :: json_filename !< [IN] JSON configuration file
-     end subroutine yac_fenable_config_output_json
-
-     subroutine yac_fenable_config_output_json_instance( &
-       yac_instance_id, json_filename)
-       integer, intent(in) :: yac_instance_id        !< [IN] YAC instance id
-       character(len=*), intent(in) :: json_filename !< [IN] JSON configuration file
-     end subroutine yac_fenable_config_output_json_instance
-  end interface yac_fenable_config_output_json
+     subroutine yac_fset_config_output_file_instance ( &
+       yac_instance_id, filename, fileformat, sync_location)
+       integer, intent(in) :: yac_instance_id   !< [IN] YAC instance id
+       character(len=*), intent(in) :: filename !< [IN] file name
+       integer, intent(in) :: fileformat        !< [IN] file format
+       integer, intent(in) :: sync_location     !< [IN] synchronisation point
+     end subroutine yac_fset_config_output_file_instance
+  end interface yac_fset_config_output_file
 
   !----------------------------------------------------------------------
   !>

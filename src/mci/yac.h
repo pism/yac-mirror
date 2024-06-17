@@ -68,8 +68,15 @@ extern int const YAC_SPMAP_SRCAREA;
 extern int const YAC_SPMAP_INVTGTAREA;
 extern int const YAC_SPMAP_FRACAREA;
 
-extern int YAC_YAML_EMITTER_DEFAULT; //!<  emit to YAML format
-extern int YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
+extern int const YAC_YAML_EMITTER_DEFAULT; //!<  emit to YAML format
+extern int const YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
+
+extern int const YAC_CONFIG_OUTPUT_FORMAT_YAML;
+extern int const YAC_CONFIG_OUTPUT_FORMAT_JSON;
+
+extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP; // after component definition
+extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF; // after synchronization of definition
+extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definitions
 
 #define YAC_MAX_CHARLEN (132)
 
@@ -277,41 +284,35 @@ extern int YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
 
 /* -------------------------------------------------------------------------------- */
 
-/** Function enables the writing of the coupling configuration to a YAML file after
- *  the synchronizing by yac_csync_def* and yac_cenddef* for a specific YAC instance
+/** Activates writing out of the coupling configuration
 
-     @param[in] yac_instance_id YAC instance id
-     @param[in] yaml_file       YAML configuration file
-     @remark Any existing configuration file will be overwritten.
+     @param[in] yac_instance_id YAC instance_id
+     @param[in] filename        name of the file to be written
+     @param[in] fileformat      file format (YAC_CONFIG_OUTPUT_FORMAT_YAML or
+                                YAC_CONFIG_OUTPUT_FORMAT_JSON)
+     @param[in] sync_location   synchronisation point after which the file
+                                is to be written (YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP,
+                                YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF, or
+                                YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF)
 */
-     void yac_cenable_config_output_yaml_instance( int yac_instance_id,
-                                                   const char * yaml_file);
+     void yac_cset_config_output_file_instance( int yac_instance_id,
+                                                const char * filename,
+                                                int fileformat,
+                                                int sync_location);
 
-/** Function enables the writing of the coupling configuration to a YAML file after
- *  the synchronizing by yac_csync_def* and yac_cenddef*
+/** Activates writing out of the coupling configuration
 
-     @param[in] yaml_file       YAML configuration file
-     @remark Any existing configuration file will be overwritten.
+     @param[in] filename        name of the file to be written
+     @param[in] fileformat      file format (YAC_CONFIG_OUTPUT_FILETYPE_YAML or
+                                YAC_CONFIG_OUTPUT_FILETYPE_JSON)
+     @param[in] sync_location   synchronisation point after which the file
+                                is to be written (YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP,
+                                YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF, or
+                                YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF)
 */
-     void yac_cenable_config_output_yaml( const char * yaml_file);
-
-/** Function enables the writing of the coupling configuration to a JSON file after
- *  the synchronizing by yac_csync_def* and yac_cenddef* for a specific YAC instance
-
-     @param[in] yac_instance_id YAC instance id
-     @param[in] json_file       JSON configuration file
-     @remark Any existing configuration file will be overwritten.
-*/
-     void yac_cenable_config_output_json_instance( int yac_instance_id,
-                                                   const char * json_file);
-
-/** Function enables the writing of the coupling configuration to a JSON file after
- *  the synchronizing by yac_csync_def* and yac_cenddef*
-
-     @param[in] json_file       JSON configuration file
-     @remark Any existing configuration file will be overwritten.
-*/
-     void yac_cenable_config_output_json( const char * json_file);
+     void yac_cset_config_output_file( const char * filename,
+                                       int fileformat,
+                                       int sync_location);
 
 /* -------------------------------------------------------------------------------- */
 

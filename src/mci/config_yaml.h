@@ -7,10 +7,10 @@
 
 #include "couple_config.h"
 
-extern int YAC_YAML_PARSER_DEFAULT;    //!<  default parse flags (YAML format)
-extern int YAC_YAML_PARSER_JSON_AUTO;  //!<  switch to JSON format,
-                                       //!<  if indicated by file extension
-extern int YAC_YAML_PARSER_JSON_FORCE; //!<  assume JSON format
+extern int const YAC_YAML_PARSER_DEFAULT;    //!<  default parse flags (YAML format)
+extern int const YAC_YAML_PARSER_JSON_AUTO;  //!<  switch to JSON format,
+                                             //!<  if indicated by file extension
+extern int const YAC_YAML_PARSER_JSON_FORCE; //!<  assume JSON format
 
 /**
  * Reader for yaml while, which parses the given yaml file and adds the

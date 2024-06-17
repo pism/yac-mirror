@@ -86,6 +86,22 @@ int const YAC_SPMAP_SRCAREA = YAC_INTERP_SPMAP_SRCAREA;
 int const YAC_SPMAP_INVTGTAREA = YAC_INTERP_SPMAP_INVTGTAREA;
 int const YAC_SPMAP_FRACAREA = YAC_INTERP_SPMAP_FRACAREA;
 
+int const YAC_CONFIG_OUTPUT_FORMAT_YAML = YAC_CONFIG_FILETYPE_YAML;
+int const YAC_CONFIG_OUTPUT_FORMAT_JSON = YAC_CONFIG_FILETYPE_JSON;
+
+enum {
+  YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP_ = 0,
+  YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF_ = 1,
+  YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF_   = 2,
+};
+
+int const YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP =
+  YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP_;
+int const YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF =
+  YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF_;
+int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF =
+  YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF_;
+
 struct user_input_data_component {
   struct yac_instance * instance;
   char * name;
@@ -475,45 +491,52 @@ void yac_cread_config_json( const char * yaml_filename) {
 
 /* ---------------------------------------------------------------------- */
 
-static void yac_cenable_config_output(
-  int yac_instance_id, const char * filename,
-  enum yac_config_filetype filetype) {
+void yac_cset_config_output_file_instance(
+  int yac_instance_id, const char * filename, int fileformat,
+  int sync_location) {
 
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
 
+  YAC_ASSERT(
+    filename != NULL,
+    "ERROR(yac_cset_config_output_file_instance): filename is NULL")
+  YAC_ASSERT(
+    (fileformat == YAC_CONFIG_FILETYPE_YAML) ||
+    (fileformat == YAC_CONFIG_FILETYPE_JSON),
+    "ERROR(yac_cset_config_output_file_instance): invalid file format")
+  YAC_ASSERT(
+    (sync_location == YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP) ||
+    (sync_location == YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF) ||
+    (sync_location == YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF),
+    "ERROR(yac_cset_config_output_file_instance): invalid file format")
+
+
+  char const * output_ref;
+  switch (sync_location) {
+    default:
+    case (YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP_):
+      output_ref = YAC_INSTANCE_CONFIG_OUTPUT_REF_COMP;
+      break;
+    case (YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF_):
+      output_ref = YAC_INSTANCE_CONFIG_OUTPUT_REF_SYNC;
+      break;
+    case (YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF_):
+      output_ref = YAC_INSTANCE_CONFIG_OUTPUT_REF_ENDDEF;
+      break;
+  };
+
   yac_couple_config_set_output_filename(
-    yac_instance_get_couple_config(instance), filename, filetype,
-    YAC_INSTANCE_CONFIG_OUTPUT_REF_SYNC);
-  yac_couple_config_set_output_filename(
-    yac_instance_get_couple_config(instance), filename, filetype,
-    YAC_INSTANCE_CONFIG_OUTPUT_REF_ENDDEF);
+    yac_instance_get_couple_config(instance), filename,
+    (enum yac_config_filetype)fileformat, output_ref);
 }
 
-void yac_cenable_config_output_yaml_instance(
-  int yac_instance_id, const char * yaml_file) {
+void yac_cset_config_output_file(
+  const char * filename, int filetype, int sync_location) {
 
-  yac_cenable_config_output(
-    yac_instance_id, yaml_file, YAC_CONFIG_FILETYPE_YAML);
-}
-
-void yac_cenable_config_output_yaml(const char * yaml_file) {
-
-  check_default_instance_id("enable_config_output_yaml");
-  yac_cenable_config_output_yaml_instance(default_instance_id, yaml_file);
-}
-
-void yac_cenable_config_output_json_instance(
-  int yac_instance_id, const char * json_file) {
-
-  yac_cenable_config_output(
-    yac_instance_id, json_file, YAC_CONFIG_FILETYPE_JSON);
-}
-
-void yac_cenable_config_output_json( const char * json_file) {
-
-  check_default_instance_id("enable_config_output_json");
-  yac_cenable_config_output_json_instance(default_instance_id, json_file);
+  check_default_instance_id("yac_cset_config_output_file");
+  yac_cset_config_output_file_instance(
+    default_instance_id, filename, filetype, sync_location);
 }
 
 /* ---------------------------------------------------------------------- */

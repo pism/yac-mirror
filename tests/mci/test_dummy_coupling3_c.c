@@ -584,19 +584,21 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
       "base_to_regional", comp_ids[1], &regional_point_id, 1, 1, "1",
       YAC_TIME_UNIT_SECOND, &(field_ids[1]));
 
-  // char yaml_filename_sync[256];
-  // snprintf(
-  //   yaml_filename_sync, sizeof(yaml_filename_sync),
-  //   "coupling_test3_%s_intra_sync.yaml", comp_name);
-  // yac_cenable_config_output_yaml_instance(yac_id, yaml_filename_sync);
+  char yaml_filename_sync[256];
+  snprintf(
+    yaml_filename_sync, sizeof(yaml_filename_sync),
+    "coupling_test3_%s_intra_sync.yaml", comp_name);
+  yac_cset_config_output_file_instance(
+    yac_id, yaml_filename_sync, YAC_CONFIG_OUTPUT_FORMAT_YAML,
+    YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF);
 
   yac_csync_def_instance(yac_id);
 
-  // if (comp_rank == 0) {
-  //   if (!yac_file_exists(yaml_filename_sync))
-  //     PUT_ERR("error in yac_cenable_config_output_yaml_instance");
-  //   unlink(yaml_filename_sync);
-  // }
+  if (comp_rank == 0) {
+    if (!yac_file_exists(yaml_filename_sync))
+      PUT_ERR("error in yac_cset_config_output_file_instance");
+    unlink(yaml_filename_sync);
+  }
 
   if (strcmp(yac_cget_start_datetime_instance(yac_id),
             "+1800-01-01T00:00:00.000"))
@@ -606,20 +608,22 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
             "+2100-01-01T00:00:00.000"))
     PUT_ERR("error in yac_cget_end_datetime_instance");
 
-  // char json_filename_enddef[256];
-  // snprintf(
-  //   json_filename_enddef, sizeof(yaml_filename_sync),
-  //   "coupling_test3_%s_intra_enddef.json", comp_name);
-  // yac_cenable_config_output_json_instance(yac_id, json_filename_enddef);
+  char json_filename_enddef[256];
+  snprintf(
+    json_filename_enddef, sizeof(yaml_filename_sync),
+    "coupling_test3_%s_intra_enddef.json", comp_name);
+  yac_cset_config_output_file_instance(
+    yac_id, json_filename_enddef, YAC_CONFIG_OUTPUT_FORMAT_JSON,
+    YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF);
 
   // generate interpolations for the default YAC instance
   yac_cenddef_instance(yac_id);
 
-  // if (comp_rank == 0) {
-  //   if (!yac_file_exists(json_filename_enddef))
-  //     PUT_ERR("error in yac_cenable_config_output_json_instance");
-  //   unlink(json_filename_enddef);
-  // }
+  if (comp_rank == 0) {
+    if (!yac_file_exists(json_filename_enddef))
+      PUT_ERR("error in yac_cset_config_output_file_instance");
+    unlink(json_filename_enddef);
+  }
 
   struct intra_comp_yac_info yac_intra_info;
   yac_intra_info.yac_id = yac_id;

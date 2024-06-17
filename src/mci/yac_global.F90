@@ -985,99 +985,63 @@ end subroutine yac_fread_config_json_instance
 
 ! -------------------------- writing config file ---------------------------
 
-subroutine yac_fenable_config_output_yaml (yaml_filename)
-  use yac, dummy => yac_fenable_config_output_yaml
+subroutine yac_fset_config_output_file ( &
+  filename, fileformat, sync_location)
+  use yac, dummy => yac_fset_config_output_file
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_iso_c_helpers
 
   implicit none
 
   interface
-     subroutine yac_cenable_config_output_yaml_c(yaml_filename) &
-          bind ( c, name='yac_cenable_config_output_yaml' )
-       use, intrinsic :: iso_c_binding, only : c_char
-       character (kind=c_char), dimension(*) :: yaml_filename
-     end subroutine yac_cenable_config_output_yaml_c
+     subroutine yac_cset_config_output_file_c(&
+          filename, fileformat, sync_location) &
+          bind ( c, name='yac_cset_config_output_file' )
+       use, intrinsic :: iso_c_binding, only : c_char, c_int
+       character (kind=c_char), dimension(*) :: filename
+       integer (kind=c_int), value           :: fileformat
+       integer (kind=c_int), value           :: sync_location
+     end subroutine yac_cset_config_output_file_c
   end interface
 
-  character(len=*), intent(in) :: yaml_filename
+  character(len=*), intent(in) :: filename
+  integer, intent(in) :: fileformat
+  integer, intent(in) :: sync_location
 
-  call yac_cenable_config_output_yaml_c(TRIM(yaml_filename) // c_null_char)
+  call yac_cset_config_output_file_c( &
+    TRIM(filename) // c_null_char, fileformat, sync_location)
 
-end subroutine yac_fenable_config_output_yaml
+end subroutine yac_fset_config_output_file
 
-subroutine yac_fenable_config_output_yaml_instance ( &
-  yac_instance_id, yaml_filename)
-  use yac, dummy => yac_fenable_config_output_yaml_instance
+subroutine yac_fset_config_output_file_instance ( &
+  yac_instance_id, filename, fileformat, sync_location)
+  use yac, dummy => yac_fset_config_output_file_instance
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_iso_c_helpers
 
   implicit none
 
   interface
-     subroutine yac_cenable_config_output_yaml_instance_c( &
-          yac_instance_id, yaml_filename) &
-          bind ( c, name='yac_cenable_config_output_yaml_instance' )
+     subroutine yac_cset_config_output_file_instance_c(&
+          yac_instance_id, filename, fileformat, sync_location) &
+          bind ( c, name='yac_cset_config_output_file_instance' )
        use, intrinsic :: iso_c_binding, only : c_char, c_int
        integer (kind=c_int), value           :: yac_instance_id
-       character (kind=c_char), dimension(*) :: yaml_filename
-     end subroutine yac_cenable_config_output_yaml_instance_c
+       character (kind=c_char), dimension(*) :: filename
+       integer (kind=c_int), value           :: fileformat
+       integer (kind=c_int), value           :: sync_location
+     end subroutine yac_cset_config_output_file_instance_c
   end interface
 
-  integer, intent(in)          :: yac_instance_id
-  character(len=*), intent(in) :: yaml_filename
+  integer, intent(in) :: yac_instance_id
+  character(len=*), intent(in) :: filename
+  integer, intent(in) :: fileformat
+  integer, intent(in) :: sync_location
 
-  call yac_cenable_config_output_yaml_instance_c( &
-    yac_instance_id, TRIM(yaml_filename) // c_null_char)
+  call yac_cset_config_output_file_instance_c( &
+    yac_instance_id, TRIM(filename) // c_null_char, fileformat, sync_location)
 
-end subroutine yac_fenable_config_output_yaml_instance
-
-subroutine yac_fenable_config_output_json (json_filename)
-  use yac, dummy => yac_fenable_config_output_json
-  use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_iso_c_helpers
-
-  implicit none
-
-  interface
-     subroutine yac_cenable_config_output_json_c(json_filename) &
-          bind ( c, name='yac_cenable_config_output_json' )
-       use, intrinsic :: iso_c_binding, only : c_char
-       character (kind=c_char), dimension(*) :: json_filename
-     end subroutine yac_cenable_config_output_json_c
-  end interface
-
-  character(len=*), intent(in) :: json_filename
-
-  call yac_cenable_config_output_json_c(TRIM(json_filename) // c_null_char)
-
-end subroutine yac_fenable_config_output_json
-
-subroutine yac_fenable_config_output_json_instance ( &
-  yac_instance_id, json_filename)
-  use yac, dummy => yac_fenable_config_output_json_instance
-  use, intrinsic :: iso_c_binding, only : c_null_char
-  use mo_yac_iso_c_helpers
-
-  implicit none
-
-  interface
-     subroutine yac_cenable_config_output_json_instance_c( &
-          yac_instance_id, json_filename) &
-          bind ( c, name='yac_cenable_config_output_json_instance' )
-       use, intrinsic :: iso_c_binding, only : c_char, c_int
-       integer (kind=c_int), value           :: yac_instance_id
-       character (kind=c_char), dimension(*) :: json_filename
-     end subroutine yac_cenable_config_output_json_instance_c
-  end interface
-
-  integer, intent(in)          :: yac_instance_id
-  character(len=*), intent(in) :: json_filename
-
-  call yac_cenable_config_output_json_instance_c( &
-    yac_instance_id, TRIM(json_filename) // c_null_char)
-
-end subroutine yac_fenable_config_output_json_instance
+end subroutine yac_fset_config_output_file_instance
 
 ! -------------------------- cleanup -----------------------------------
 

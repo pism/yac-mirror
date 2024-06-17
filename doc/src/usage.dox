@@ -1503,20 +1503,27 @@ gives the the local order of edges.
       interface by all participating processes), it may not always be
       obivous what the final configuration of the run is.
 
-      YAC can be enabled to write out the coupling configuration that
-      is known by all processes after \ref routine_ref_sync and after the
+      YAC can write out the coupling configuration that
+      is known by all processes after the \ref routine_ref_def "component definition",
+      after the \ref routine_ref_sync, and after the
       \ref routine_ref_enddef. This has to be configured either through
       the user interface or has to be included in one of the configuration
       files (see \ref yaml_file).
   <tr>
     <td style="vertical-align:top;width:33%">
       \code{.c}
-        yac_cenable_config_output_yaml("final_coupling_config.yaml");
+        yac_cset_config_output_file(
+          "final_coupling_config.yaml",
+          YAC_CONFIG_OUTPUT_FILETYPE_YAML,
+          YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF);
         yac_cenddef();
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.f90}
-        CALL yac_fenable_config_output_yaml("final_coupling_config.yaml")
+        CALL yac_fset_config_output_file( &
+          "final_coupling_config.yaml", &
+          YAC_CONFIG_OUTPUT_FILETYPE_YAML, &
+          YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF);
         CALL yac_fenddef( )
       \endcode
 

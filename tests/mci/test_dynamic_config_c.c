@@ -96,15 +96,16 @@ int main (void) {
   if ((global_rank % 2) == 0) comp1_main();
   else                        comp2_main();
 
-  // if (global_rank == 0) {
-  //   if (yac_file_exists(test_config_filename_yaml))
-  //     PUT_ERR("error yac_cenable_config_output_yaml");
-  //   if (!yac_file_exists(test_config_filename_json))
-  //     PUT_ERR("error yac_cenable_config_output_json");
-  //   unlink(test_config_filename_json);
-  //   unlink(weight_file_name);
-  //   unlink(weight_file_name_dummy);
-  // }
+  if (global_rank == 0) {
+    if (!yac_file_exists(test_config_filename_yaml))
+      PUT_ERR("error yac_cset_config_output_file (sync)");
+    if (!yac_file_exists(test_config_filename_json))
+      PUT_ERR("error yac_cset_config_output_file (enddef)");
+    unlink(test_config_filename_yaml);
+    unlink(test_config_filename_json);
+    unlink(weight_file_name);
+    unlink(weight_file_name_dummy);
+  }
 
   free(cell_lat);
   free(cell_lon);
@@ -123,6 +124,7 @@ static void comp1_main(void) {
   int grid_id;
 
   yac_cinit();
+
   // this component defines the datetime
   yac_cdef_datetime("2000-01-01T00:00:00", "2000-01-01T00:00:10");
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
@@ -156,8 +158,12 @@ static void comp1_main(void) {
     0, 0);
   yac_cfree_interp_stack_config(avg_interp);
 
-  // yac_cenable_config_output_yaml(test_config_filename_yaml);
-  // yac_cenable_config_output_json(test_config_filename_json);
+  yac_cset_config_output_file(
+    test_config_filename_yaml, YAC_CONFIG_OUTPUT_FORMAT_YAML,
+    YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF);
+  yac_cset_config_output_file(
+    test_config_filename_json, YAC_CONFIG_OUTPUT_FORMAT_JSON,
+    YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF);
 
   yac_cenddef();
 

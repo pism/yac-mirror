@@ -724,19 +724,11 @@
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac_cenable_config_output_yaml
-        <li> \ref yac_cenable_config_output_yaml_instance
+        <li> \ref yac_cset_config_output_file
+        <li> \ref yac_cset_config_output_file_instance
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac::yac_fenable_config_output_yaml "yac_fenable_config_output_yaml (*)"
-  <tr>
-    <td style="vertical-align:top;width:33%">
-      <ul style="margin:0px">
-        <li> \ref yac_cenable_config_output_json
-        <li> \ref yac_cenable_config_output_json_instance
-    <td style="vertical-align:top;width:33%">
-      <ul style="margin:0px">
-        <li> \ref yac::yac_fenable_config_output_json "yac_fenable_config_output_json (*)"
+        <li> \ref yac::yac_fset_config_output_file "yac_fset_config_output_file (*)"
 </table>
 
 \remark Functions marked with (*) are overloaded with respect to the data type.
