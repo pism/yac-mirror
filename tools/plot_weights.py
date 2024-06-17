@@ -163,14 +163,9 @@ def plot_weights(fig, ax, weightsfile, src_grid, tgt_grid,
         def motion_hover(event):
             annotation_visible = annotation.get_visible()
             if event.inaxes == ax:
-                is_on = False
-                for idx, wl in enumerate(wlines):
-                    if wl.contains(event)[0]:
-                        is_on = True
-                        break
-                if is_on:
+                if idx := next((idx for idx, wl in enumerate(wlines) if wl.contains(event)[0]), None):
                     annotation.xy = (wcenter[0, idx], wcenter[1, idx])
-                    text_label = f"src: {wlabel[0, idx]} tgt: {wlabel[1, idx]}\nweight: {wlabel[2, idx]:.3f}"
+                    text_label = f"src: {wlabel[0, idx] + src_grid.idx_offset:.0f} tgt: {wlabel[1, idx] + tgt_grid.idx_offset:.0f}\nweight: {wlabel[2, idx]:.3f}"
                     annotation.set_text(text_label)
                     annotation.set_visible(True)
                     fig.canvas.draw_idle()
