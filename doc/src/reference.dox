@@ -437,14 +437,17 @@
       <ul style="margin:0px">
         <li> \ref yac_cget_action
         <li> \ref yac_cupdate
+        <li> \ref yac_cget_field_datetime
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac::yac_fget_action "yac_fget_action"
         <li> \ref yac::yac_fupdate "yac_fupdate"
+        <li> \ref yac::yac_fget_field_datetime "yac_fget_field_datetime"
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac.Field.action
         <li> \ref yac.Field.update
+        <li> \ref yac.Field.datetime
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
