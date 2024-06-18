@@ -4825,6 +4825,13 @@ void yac_dist_grid_pair_do_nnn_search(
   struct yac_dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name);
 
+  //---------------------------------------------------------------------------
+  // At first we have to make sure that each process has at least N unmasked
+  // points locally available. This enables each process to locally perform a
+  // first rough nnn search, which is an upper bound for searching on other
+  // processes.
+  //---------------------------------------------------------------------------
+
   uint64_t unmasked_local_count =
     yac_dist_grid_get_unmasked_local_count(dist_grid, field);
 
@@ -4918,6 +4925,13 @@ void yac_dist_grid_pair_do_nnn_search(
   }
   free(unmasked_local_counts);
 
+  //---------------------------------------------------------------------------
+  // The first search step consists of a local nnn search for all target
+  // points. Due to the properties of the decomposition of the distributed
+  // grid pairs, this should already generate most of the final results. In
+  // addition, this produces an upper bound for search on other processes.
+  //---------------------------------------------------------------------------
+
   // temporary arrays
   double * cos_angles = NULL;
   size_t cos_angles_array_size = 0;
@@ -4937,6 +4951,13 @@ void yac_dist_grid_pair_do_nnn_search(
     comm_rank, &cos_angles, &cos_angles_array_size,
     &result_coords, &result_coords_array_size,
     &result_points, &result_points_array_size, results, num_results);
+
+  //---------------------------------------------------------------------------
+  // At this point, we have a first result for all targets. Using the initial
+  // search results, we determine for each target point all processes that
+  // could have better results. This is done by querying the proc_sphere_part,
+  // which contains the information about the global decomposition.
+  //---------------------------------------------------------------------------
 
   yac_const_coordinate_pointer field_coords =
     yac_dist_grid_get_field_coords(dist_grid, field);
@@ -4985,6 +5006,11 @@ void yac_dist_grid_pair_do_nnn_search(
     num_request_ranks += (size_t)(num_requests[i] = new_num_requests);
   }
 
+  //---------------------------------------------------------------------------
+  // The target points are now sent to all processes, which may have better
+  // results.
+  //---------------------------------------------------------------------------
+
   size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
   yac_get_comm_buffers(
     1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
@@ -5016,6 +5042,11 @@ void yac_dist_grid_pair_do_nnn_search(
     sizeof(*send_request_coords), coord_dt, comm);
 
   yac_mpi_call(MPI_Type_free(&coord_dt), comm);
+
+  //---------------------------------------------------------------------------
+  // Each process does a local nnn search for all received target points and
+  // returns the results to the original sender.
+  //---------------------------------------------------------------------------
 
   // extracted results (only the local core points)
   struct nnn_search_result * request_results =
@@ -5052,6 +5083,11 @@ void yac_dist_grid_pair_do_nnn_search(
     n * sizeof(*send_request_results), nnn_search_result_dt, comm);
 
   yac_mpi_call(MPI_Type_free(&nnn_search_result_dt), comm);
+
+  //---------------------------------------------------------------------------
+  // The received results are merged with the initial results to generate the
+  // result.
+  //---------------------------------------------------------------------------
 
   // unpack results of remote search and integrate them into local results
   for (size_t i = 0, k = 0; i < count; ++i) {
