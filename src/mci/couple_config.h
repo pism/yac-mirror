@@ -236,7 +236,7 @@ char const * yac_couple_config_get_tgt_mask_name(
  * synchronises the coupling configuration across all processes in comm
  * @param[in] couple_config coupling configuration
  * @param[in] comm          MPI communicator
- * @param[in] ref           The coupling configuration will be written
+ * @param[in] output_ref    The coupling configuration will be written
  *                          to file after it has been synchronised between
  *                          all processes, if a filename and -type have been
  *                          set for the provided reference

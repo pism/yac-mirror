@@ -13,6 +13,14 @@ predef:
     src_grid: grid3
     tgt_component: ICON-O
 
+debug:
+  global_config:
+    def_comp: test_couple_config_def_comp.yaml
+    sync_def:
+      filename: test_couple_config_sync_def.json
+      filetype: json
+    enddef: test_couple_config_enddef.yaml
+
 start_date: 2008-03-09T16:05:07
 end_date: 2008-03-10T16:05:07
 timestep_unit: second

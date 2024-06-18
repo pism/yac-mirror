@@ -512,23 +512,15 @@ void yac_cset_config_output_file_instance(
     "ERROR(yac_cset_config_output_file_instance): invalid file format")
 
 
-  char const * output_ref;
-  switch (sync_location) {
-    default:
-    case (YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP_):
-      output_ref = YAC_INSTANCE_CONFIG_OUTPUT_REF_COMP;
-      break;
-    case (YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF_):
-      output_ref = YAC_INSTANCE_CONFIG_OUTPUT_REF_SYNC;
-      break;
-    case (YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF_):
-      output_ref = YAC_INSTANCE_CONFIG_OUTPUT_REF_ENDDEF;
-      break;
-  };
+  char const * output_refs[] =
+    {YAC_INSTANCE_CONFIG_OUTPUT_REF_COMP,
+     YAC_INSTANCE_CONFIG_OUTPUT_REF_SYNC,
+     YAC_INSTANCE_CONFIG_OUTPUT_REF_ENDDEF};
 
   yac_couple_config_set_output_filename(
     yac_instance_get_couple_config(instance), filename,
-    (enum yac_config_filetype)fileformat, output_ref);
+    (enum yac_config_filetype)fileformat,
+    output_refs[sync_location]);
 }
 
 void yac_cset_config_output_file(

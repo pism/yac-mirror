@@ -49,17 +49,27 @@ respective components are being ignored.
 
   - **global_config**
 
-    Write outs configuration after synchronisation between processes (after
-    \ref routine_ref_sync and after the \ref routine_ref_enddef)
+    Write out configuration to a file after synchronisation between processes
 
-    - **filename**
+    - <b><i>sync_location</i></b>
 
-      Name of the configuration file
+      `sync_location` has to be replaced with a valid synchronisation location in the
+      YAC initialisation (valid values are \ref phase_def_comp "def_comp",
+      \ref phase_sync_def "sync_def", and \ref phase_enddef "enddef")
 
-    - **filetype**
+      \code{.yaml}
+        enddef: coupling_config_after_enddef.yaml
+      \endcode
 
-      Format of the configuration file\n
-      (available options: *yaml* and *json*)
+      By default, the configuration will be in the YAML format. But it is also
+      possible to explicitly set the filetype
+      (valid filetypes are: *yaml* and *json*):
+
+      \code{.yaml}
+        enddef:
+          filename: coupling_config_after_enddef.json
+          filetype: json
+      \endcode
 
 - **coupling**
 
@@ -148,19 +158,25 @@ respective components are being ignored.
 
     Name of the field to be coupled.
 
-        field: TAUX
+    \code{.yaml}
+      field: TAUX
+    \endcode
 
     If multiple fields have the same coupling configuration, a\n
     list of field names can be provided.
 
-        field: [TAUX, TAUY]
+    \code{.yaml}
+      field: [TAUX, TAUY]
+    \endcode
 
     If the source and target component use a different field name,
     the names are specified as follows:
 
-        field:
-          src: TAUX_out
-          tgt: TAUX_in
+    \code{.yaml}
+      field:
+        src: TAUX_out
+        tgt: TAUX_in
+    \endcode
 
   - **interpolation**
 
@@ -268,6 +284,9 @@ start_date: 2008-03-09T16:05:07
 end_date: 2008-03-10T16:05:07
 timestep_unit: second
 calendar: proleptic-gregorian
+debug:
+  global_config:
+    enddef: coupling_config_after_enddef.yaml
 coupling:
   - src_component: dummy_atmosphere
     src_grid: dummy_atmosphere_grid

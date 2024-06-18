@@ -15,6 +15,7 @@
 #include "instance.h"
 #include "event.h"
 #include "geometry.h"
+#include "io_utils.h"
 
 static void check_couple_config(struct yac_couple_config * couple_config);
 static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
@@ -74,8 +75,7 @@ int main(int argc, char** argv) {
       .ext = "json"}};
     enum {NUM_FORMATS = sizeof(formats) / sizeof(formats[0])};
 
-    // for (int i = 0; i < NUM_FORMATS; ++i) {
-    for (int i = 0; i < 1; ++i) {
+    for (int i = 0; i < NUM_FORMATS; ++i) {
 
       sprintf(
         config_filename, "temp_couple_config_test.%s", formats[i].ext);
@@ -90,19 +90,90 @@ int main(int argc, char** argv) {
 
         unlink(config_filename);
       }
+
       MPI_Barrier(MPI_COMM_WORLD);
 
+      char const * debug_global_config_file_def_comp = "test_couple_config_def_comp.yaml";
+      char const * debug_global_config_file_sync_def = "test_couple_config_sync_def.json";
+      char const * debug_global_config_file_enddef = "test_couple_config_enddef.yaml";
+
+      if (yac_file_exists(config_filename))
+        PUT_ERR("ERROR config file should not exist");
+      if (yac_file_exists(debug_global_config_file_def_comp))
+        PUT_ERR("ERROR config file should not exist");
+      if (yac_file_exists(debug_global_config_file_sync_def))
+        PUT_ERR("ERROR config file should not exist");
+      if (yac_file_exists(debug_global_config_file_enddef))
+        PUT_ERR("ERROR config file should not exist");
+
+      char test_reference[32];
+      sprintf(test_reference, "test_ref_%s", formats[i].ext);
       yac_couple_config_set_output_filename(
-        couple_config, config_filename, formats[i].filetype, "sync_ref");
-      yac_couple_config_sync(couple_config, MPI_COMM_WORLD, "sync_ref");
+        couple_config, config_filename, formats[i].filetype, test_reference);
+      yac_couple_config_set_output_filename(
+        couple_config, debug_global_config_file_def_comp,
+        YAC_CONFIG_FILETYPE_YAML, YAC_INSTANCE_CONFIG_OUTPUT_REF_COMP);
+      yac_couple_config_sync(couple_config, MPI_COMM_WORLD, test_reference);
 
-      MPI_Barrier(MPI_COMM_WORLD);
+      if (rank == 0) {
 
-      check_couple_config(
-        generate_couple_config_from_YAML(
-          config_filename, YAC_YAML_PARSER_JSON_AUTO));
+        if (!yac_file_exists(config_filename))
+          PUT_ERR("ERROR config file should not exist");
+        if (yac_file_exists(debug_global_config_file_def_comp))
+          PUT_ERR("ERROR config file should not exist");
+        if (yac_file_exists(debug_global_config_file_sync_def))
+          PUT_ERR("ERROR config file should not exist");
+        if (yac_file_exists(debug_global_config_file_enddef))
+          PUT_ERR("ERROR config file should not exist");
 
-      if (rank == 0) unlink(config_filename);
+        check_couple_config(
+          generate_couple_config_from_YAML(
+            config_filename, YAC_YAML_PARSER_JSON_AUTO));
+
+        unlink(config_filename);
+      }
+
+      yac_couple_config_sync(
+        couple_config, MPI_COMM_WORLD, YAC_INSTANCE_CONFIG_OUTPUT_REF_SYNC);
+
+      if (rank == 0) {
+
+        if (yac_file_exists(config_filename))
+            PUT_ERR("ERROR config file should not exist");
+        if (yac_file_exists(debug_global_config_file_def_comp))
+          PUT_ERR("ERROR config file should not exist");
+        if (!yac_file_exists(debug_global_config_file_sync_def))
+          PUT_ERR("ERROR config file should not exist");
+        if (yac_file_exists(debug_global_config_file_enddef))
+          PUT_ERR("ERROR config file should not exist");
+
+        check_couple_config(
+          generate_couple_config_from_YAML(
+            debug_global_config_file_sync_def, YAC_CONFIG_FILETYPE_JSON));
+
+        unlink(debug_global_config_file_sync_def);
+      }
+
+      yac_couple_config_sync(
+        couple_config, MPI_COMM_WORLD, YAC_INSTANCE_CONFIG_OUTPUT_REF_ENDDEF);
+
+      if (rank == 0) {
+
+        if (yac_file_exists(config_filename))
+          PUT_ERR("ERROR config file should not exist");
+        if (yac_file_exists(debug_global_config_file_def_comp))
+          PUT_ERR("ERROR config file should not exist");
+        if (yac_file_exists(debug_global_config_file_sync_def))
+          PUT_ERR("ERROR config file should not exist");
+        if (!yac_file_exists(debug_global_config_file_enddef))
+          PUT_ERR("ERROR config file should not exist");
+
+        check_couple_config(
+          generate_couple_config_from_YAML(
+            debug_global_config_file_enddef, YAC_CONFIG_FILETYPE_YAML));
+
+        unlink(debug_global_config_file_enddef);
+      }
     }
   }
 

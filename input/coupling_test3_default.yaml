@@ -21,8 +21,7 @@ predef:
 
 debug:
   global_config:
-    filename: coupling_test3_default_enddef.yaml
-    filetype: yaml
+    enddef: coupling_test3_default_enddef.yaml
 start_date: +1800-01-01T00:00:00.000
 end_date: +2100-01-01T00:00:00.000
 timestep_unit: second
