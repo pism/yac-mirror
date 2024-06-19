@@ -256,12 +256,15 @@ def main(source_grid, target_grid, weights_file, center=None,
     # remove duplicate legend entry
     handles, labels = plt.gca().get_legend_handles_labels()
     by_label = dict(zip(labels, handles))
-    plt.legend(by_label.values(), by_label.keys(), loc='upper center', bbox_to_anchor=(0.5, -0.05),
+    plt.legend(by_label.values(), by_label.keys(), loc='upper center',
                fancybox=True, shadow=True, ncol=2)
 
     if save_as:
         plt.savefig(save_as)
     else:
+        ax.text(0.0, 0.0, "Press 'S' or 'T' to show source or target grid indices",
+                verticalalignment='bottom', horizontalalignment='left',
+                transform=fig.transFigure)
         plt.show()
 
 
