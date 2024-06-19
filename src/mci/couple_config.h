@@ -79,8 +79,16 @@ void yac_couple_config_component_set_metadata(
 const char * yac_couple_config_component_get_metadata(
   struct yac_couple_config * couple_config,
   char const * comp_name);
+int yac_couple_config_component_name_is_valid(
+  struct yac_couple_config * couple_config, char const * component_name);
+size_t yac_couple_config_get_num_components(
+  struct yac_couple_config * couple_config);
+size_t yac_couple_config_get_num_fields(
+  struct yac_couple_config * couple_config, size_t component_idx);
 
 // grids
+size_t yac_couple_config_get_num_grids(
+  struct yac_couple_config * couple_config);
 int yac_couple_config_contains_grid_name(
   struct yac_couple_config * couple_config, char const * grid_name);
 void yac_couple_config_add_grid(
@@ -129,6 +137,10 @@ char const * yac_couple_config_get_field_timestep(
   struct yac_couple_config * couple_config,
   char const * component_name, char const * grid_name,
   char const * field_name);
+size_t yac_couple_config_get_field_collection_size(
+  struct yac_couple_config * couple_config,
+  char const * component_name, char const * grid_name,
+  char const * field_name);
 int yac_couple_config_get_field_role(
   struct yac_couple_config * couple_config,
   char const * component_name, char const * grid_name,
@@ -138,13 +150,6 @@ int yac_couple_config_field_is_valid(
   size_t component_idx, size_t field_idx);
 
 // couples
-size_t yac_couple_config_get_num_couples(
-  struct yac_couple_config * couple_config);
-size_t yac_couple_config_get_num_couple_fields(
-  struct yac_couple_config * couple_config, size_t couple_idx);
-void yac_couple_config_get_couple_component_names(
-  struct yac_couple_config * couple_config, size_t couple_idx,
-  char const * couple_component_names[2]);
 void yac_couple_config_def_couple(
   struct yac_couple_config * couple_config,
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
@@ -156,37 +161,28 @@ void yac_couple_config_def_couple(
   double scale_factor, double scale_summand,
   size_t num_src_mask_names, char const * const * src_mask_names,
   char const * tgt_mask_name);
-int yac_couple_config_component_name_is_valid(
-  struct yac_couple_config * couple_config, char const * component_name);
-size_t yac_couple_config_get_num_components(
+size_t yac_couple_config_get_num_couples(
   struct yac_couple_config * couple_config);
-size_t yac_couple_config_get_component_idx(
-  struct yac_couple_config * couple_config, char const * component_name);
-size_t yac_couple_config_get_num_grids(
-  struct yac_couple_config * couple_config);
-size_t yac_couple_config_get_num_fields(
-  struct yac_couple_config * couple_config, size_t component_idx);
-char const * yac_couple_config_get_component_name(
-  struct yac_couple_config * couple_config, size_t component_idx);
-struct yac_interp_stack_config * yac_couple_config_get_interp_stack(
-  struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t field_couple_idx);
-void yac_couple_config_get_field_grid_names(
-  struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t field_couple_idx,
-  char const ** src_grid_name, char const ** tgt_grid_name);
+size_t yac_couple_config_get_num_couple_fields(
+  struct yac_couple_config * couple_config, size_t couple_idx);
+void yac_couple_config_get_couple_component_names(
+  struct yac_couple_config * couple_config, size_t couple_idx,
+  char const * couple_component_names[2]);
 void yac_couple_config_get_field_couple_component_names(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t field_couple_idx,
   char const ** src_component_name, char const ** tgt_component_name);
-size_t yac_couple_config_get_field_collection_size(
+void yac_couple_config_get_field_grid_names(
   struct yac_couple_config * couple_config,
-  char const * component_name, char const * grid_name,
-  char const * field_name);
+  size_t couple_idx, size_t field_couple_idx,
+  char const ** src_grid_name, char const ** tgt_grid_name);
 void yac_couple_config_get_field_names(
   struct yac_couple_config * couple_config,
     size_t couple_idx, size_t field_couple_idx,
     const char ** src_field_name, const char ** tgt_field_name);
+struct yac_interp_stack_config * yac_couple_config_get_interp_stack(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t field_couple_idx);
 int yac_couple_config_mapping_on_source(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t field_couple_idx);
@@ -208,10 +204,6 @@ char const * yac_couple_config_get_target_timestep(
 enum yac_reduction_type yac_couple_config_get_coupling_period_operation(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t field_couple_idx);
-char const * yac_couple_config_get_start_datetime(
-  struct yac_couple_config * couple_config);
-char const * yac_couple_config_get_end_datetime(
-  struct yac_couple_config * couple_config);
 int yac_couple_config_enforce_write_weight_file(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t field_couple_idx);

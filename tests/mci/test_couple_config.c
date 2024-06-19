@@ -18,6 +18,7 @@
 #include "io_utils.h"
 
 static void check_couple_config(struct yac_couple_config * couple_config);
+static void check_couple_config_no_delete(struct yac_couple_config * couple_config);
 static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
   char const * config_filename, int parse_flags);
 static struct yac_couple_config * generate_couple_config_from_YAML(
@@ -25,6 +26,20 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
 static void write_couple_config_to_YAML(
   struct yac_couple_config * couple_config, char const * config_filename,
   int emit_flags);
+static int compare_string(char const * a, char const * b);
+
+#define DEF_INTERP_STACK(IDX, ...) \
+  { \
+    struct yac_interp_stack_config * interp_stack = \
+      ((ref_field_couple_data[IDX].interp_stack_config = \
+          yac_interp_stack_config_new())); \
+    __VA_ARGS__ \
+  }
+#define ADD_INTERP(NAME, ...) \
+  yac_interp_stack_config_add_ ## NAME( \
+    interp_stack, __VA_ARGS__);
+#define ADD_INTERP_NO_PARAM(NAME) \
+  yac_interp_stack_config_add_ ## NAME(interp_stack);
 
 int main(int argc, char** argv) {
 
@@ -55,6 +70,8 @@ int main(int argc, char** argv) {
     generate_couple_config_from_YAML_parallel(
       strcat(strcpy(config_filename, argv[1]), filename),
       YAC_YAML_PARSER_DEFAULT);
+
+  check_couple_config_no_delete(couple_config);
 
   // check the emitting of coupling configurations (on rank zero only)
   {
@@ -177,6 +194,8 @@ int main(int argc, char** argv) {
     }
   }
 
+  free(config_filename);
+
   check_couple_config(couple_config);
 
   { // reproduces a bug in routine dist_merge
@@ -200,230 +219,577 @@ int main(int argc, char** argv) {
   return TEST_EXIT_CODE;
 }
 
-static void check_couple_config(struct yac_couple_config * couple_config) {
+static void check_couple_config_no_delete(struct yac_couple_config * couple_config) {
 
-  if (yac_couple_config_get_num_components(couple_config) != 4)
-    PUT_ERR("ERROR in yac_couple_config_get_num_components\n");
+  //---------------------------------------------------------------------------
+  // setting up reference data
+  //---------------------------------------------------------------------------
 
-  if (!yac_couple_config_component_name_is_valid(couple_config, "ICON-O"))
-    PUT_ERR("ERROR in yac_couple_config_component_name_is_valid\n");
-  if (!yac_couple_config_component_name_is_valid(couple_config, "ICON-A"))
-    PUT_ERR("ERROR in yac_couple_config_component_name_is_valid\n");
-  if (!yac_couple_config_component_name_is_valid(couple_config, "DUMMY"))
-    PUT_ERR("ERROR in yac_couple_config_component_name_is_valid\n");
-  if (!yac_couple_config_component_name_is_valid(couple_config, "DUMMY_2"))
-    PUT_ERR("ERROR in yac_couple_config_component_name_is_valid\n");
+  char const * ref_start_datetime ="2008-03-09T16:05:07";
+  char const * ref_end_datetime = "2008-03-10T16:05:07";
+
+  struct {
+    char const * name;
+    char const * metadata;
+  } ref_comp_data[] =
+  {{.name = "ICON-O",
+    .metadata = "a lot of water"},
+   {.name = "ICON-A",
+    .metadata = "a lot of hot air"},
+   {.name = "DUMMY",
+    .metadata = NULL},
+   {.name = "DUMMY_2",
+    .metadata = NULL}};
+  enum {REF_NUM_COMPS = sizeof(ref_comp_data) / sizeof(ref_comp_data[0])};
+
+  struct {
+    char const * name;
+    char const * metadata;
+  } ref_grid_data[] =
+  {{.name = "grid1", .metadata = "grid1_meta"},
+   {.name = "grid2", .metadata = "grid2_meta"},
+   {.name = "grid3", .metadata = NULL},
+   {.name = "grid4", .metadata = NULL}};
+  enum {REF_NUM_GRIDS = sizeof(ref_grid_data) / sizeof(ref_grid_data[0])};
+
+  struct {
+    char const * name;
+    char const * metadata;
+    size_t ref_comp_data_idx;
+    size_t ref_grid_data_idx;
+    size_t ref_couple_data_idx;
+    double frac_mask_value;
+    char const * timestep;
+    size_t collection_size;
+    int role;
+  } ref_field_data[] =
+  {{.name = "sea_surface_temperature",
+    .metadata = "T in C",
+    .ref_comp_data_idx = 0,
+    .ref_grid_data_idx = 0,
+    .ref_couple_data_idx = 0,
+    .frac_mask_value = YAC_FRAC_MASK_NO_VALUE,
+    .timestep = "1",
+    .collection_size = 3,
+    .role = YAC_EXCHANGE_TYPE_SOURCE},
+   {.name = "sea_surface_temperature",
+    .metadata = "T in K",
+    .ref_comp_data_idx = 1,
+    .ref_grid_data_idx = 2,
+    .ref_couple_data_idx = 0,
+    .frac_mask_value = YAC_FRAC_MASK_NO_VALUE,
+    .timestep = "10",
+    .collection_size = 3,
+    .role = YAC_EXCHANGE_TYPE_TARGET},
+   {.name = "wind_speed",
+    .metadata = "v in km/h",
+    .ref_comp_data_idx = 0,
+    .ref_grid_data_idx = 0,
+    .ref_couple_data_idx = 0,
+    .frac_mask_value = 1.0,
+    .timestep = "20",
+    .collection_size = 3,
+    .role = YAC_EXCHANGE_TYPE_TARGET},
+   {.name = "wind_speed",
+    .metadata = "v in m/s",
+    .ref_comp_data_idx = 1,
+    .ref_grid_data_idx = 2,
+    .ref_couple_data_idx = 0,
+    .frac_mask_value = NAN,
+    .timestep = "2",
+    .collection_size = 3,
+    .role = YAC_EXCHANGE_TYPE_SOURCE},
+   {.name = "water_flux_into_sea_water",
+    .metadata = NULL,
+    .ref_comp_data_idx = 0,
+    .ref_grid_data_idx = 0,
+    .ref_couple_data_idx = 0,
+    .frac_mask_value = 0.0,
+    .timestep = "3",
+    .collection_size = 4,
+    .role = YAC_EXCHANGE_TYPE_SOURCE},
+   {.name = "water_flux_into_sea_water",
+    .metadata = NULL,
+    .ref_comp_data_idx = 1,
+    .ref_grid_data_idx = 2,
+    .ref_couple_data_idx = 0,
+    .frac_mask_value = 0.0,
+    .timestep = "30",
+    .collection_size = 4,
+    .role = YAC_EXCHANGE_TYPE_TARGET},
+   {.name = "grid_eastward_wind",
+    .metadata = NULL,
+    .ref_comp_data_idx = 0,
+    .ref_grid_data_idx = 1,
+    .ref_couple_data_idx = 0,
+    .frac_mask_value = YAC_FRAC_MASK_NO_VALUE,
+    .timestep = "40",
+    .collection_size = 4,
+    .role = YAC_EXCHANGE_TYPE_TARGET},
+   {.name = "grid_eastward_wind",
+    .metadata = NULL,
+    .ref_comp_data_idx = 1,
+    .ref_grid_data_idx = 2,
+    .ref_couple_data_idx = 0,
+    .frac_mask_value = 0.0,
+    .timestep = "4",
+    .collection_size = 4,
+    .role = YAC_EXCHANGE_TYPE_SOURCE},
+   {.name = "grid_northward_wind",
+    .metadata = NULL,
+    .ref_comp_data_idx = 0,
+    .ref_grid_data_idx = 1,
+    .ref_couple_data_idx = 0,
+    .frac_mask_value = YAC_FRAC_MASK_NO_VALUE,
+    .timestep = "5",
+    .collection_size = 5,
+    .role = YAC_EXCHANGE_TYPE_SOURCE},
+   {.name = "grid_northward_wind",
+    .metadata = NULL,
+    .ref_comp_data_idx = 1,
+    .ref_grid_data_idx = 2,
+    .ref_couple_data_idx = 0,
+    .frac_mask_value = YAC_FRAC_MASK_NO_VALUE,
+    .timestep = "50",
+    .collection_size = 5,
+    .role = YAC_EXCHANGE_TYPE_TARGET},
+   {.name = "grid_northward_wind",
+    .metadata = NULL,
+    .ref_comp_data_idx = 2,
+    .ref_grid_data_idx = 3,
+    .ref_couple_data_idx = 1,
+    .frac_mask_value = YAC_FRAC_MASK_NO_VALUE,
+    .timestep = "50",
+    .collection_size = 5,
+    .role = YAC_EXCHANGE_TYPE_TARGET},
+   {.name = "manual_field",
+    .metadata = NULL,
+    .ref_comp_data_idx = 0,
+    .ref_grid_data_idx = 1,
+    .ref_couple_data_idx = 1,
+    .frac_mask_value = YAC_FRAC_MASK_NO_VALUE,
+    .timestep = "60",
+    .collection_size = 2,
+    .role = YAC_EXCHANGE_TYPE_TARGET},
+   {.name = "manual_field",
+    .metadata = NULL,
+    .ref_comp_data_idx = 2,
+    .ref_grid_data_idx = 3,
+    .ref_couple_data_idx = 1,
+    .frac_mask_value = YAC_FRAC_MASK_NO_VALUE,
+    .timestep = "6",
+    .collection_size = 2,
+    .role = YAC_EXCHANGE_TYPE_SOURCE},
+   {.name = "manual_field_uncoupled_a",
+    .metadata = NULL,
+    .ref_comp_data_idx = 2,
+    .ref_grid_data_idx = 3,
+    .ref_couple_data_idx = 1,
+    .frac_mask_value = YAC_FRAC_MASK_NO_VALUE,
+    .timestep = "6",
+    .collection_size = 2,
+    .role = YAC_EXCHANGE_TYPE_NONE},
+   {.name = "manual_field_uncoupled_b",
+    .metadata = NULL,
+    .ref_comp_data_idx = 2,
+    .ref_grid_data_idx = 3,
+    .ref_couple_data_idx = 1,
+    .frac_mask_value = YAC_FRAC_MASK_NO_VALUE,
+    .timestep = "6",
+    .collection_size = SIZE_MAX,
+    .role = YAC_EXCHANGE_TYPE_NONE},
+   {.name = "manual_field_uncoupled_c",
+    .metadata = NULL,
+    .ref_comp_data_idx = 2,
+    .ref_grid_data_idx = 3,
+    .ref_couple_data_idx = 1,
+    .frac_mask_value = YAC_FRAC_MASK_NO_VALUE,
+    .timestep = NULL,
+    .collection_size = 2,
+    .role = YAC_EXCHANGE_TYPE_NONE}};
+  enum {REF_NUM_FIELDS = sizeof(ref_field_data) / sizeof(ref_field_data[0])};
+
+  struct {
+    size_t ref_comp_data_idxs[2];
+  } ref_couple_data[] =
+  {{.ref_comp_data_idxs = {0, 1}},
+   {.ref_comp_data_idxs = {0, 2}}};
+  enum {REF_NUM_COUPLES = sizeof(ref_couple_data) / sizeof(ref_couple_data[0])};
+
+  struct {
+    size_t ref_src_field_data_idx;
+    size_t ref_tgt_field_data_idx;
+    struct yac_interp_stack_config * interp_stack_config;
+    int mapping_on_source;
+    int src_lag;
+    int tgt_lag;
+    char const * src_timestep;
+    char const * tgt_timestep;
+    char const * coupling_period;
+    enum yac_reduction_type coupling_period_operation;
+    int enforce_write_weight_file;
+    char const * weight_file_name;
+    double scale_factor;
+    double scale_summand;
+    size_t num_src_mask_names;
+    char const * const * src_mask_names;
+    char const * tgt_mask_name;
+  } ref_field_couple_data[] =
+  {{.ref_src_field_data_idx = 0,
+    .ref_tgt_field_data_idx = 1,
+    .interp_stack_config = NULL,
+    .mapping_on_source = 1,
+    .src_lag = 0,
+    .tgt_lag = 4,
+    .src_timestep = "1",
+    .tgt_timestep = "10",
+    .coupling_period = "10",
+    .coupling_period_operation = TIME_NONE,
+    .enforce_write_weight_file = 1,
+    .weight_file_name = "weights1.nc",
+    .scale_factor = 1.0,
+    .scale_summand = 0.0,
+    .num_src_mask_names = 1,
+    .src_mask_names = (char const*[]){"src_sst_mask"},
+    .tgt_mask_name = "tgt_sst_mask"},
+   {.ref_src_field_data_idx = 3,
+    .ref_tgt_field_data_idx = 2,
+    .interp_stack_config = NULL,
+    .mapping_on_source = 1,
+    .src_lag = 1,
+    .tgt_lag = 3,
+    .src_timestep = "2",
+    .tgt_timestep = "20",
+    .coupling_period = "20",
+    .coupling_period_operation = TIME_ACCUMULATE,
+    .enforce_write_weight_file = 0,
+    .weight_file_name = "\0",
+    .scale_factor = 10.0,
+    .scale_summand = 0.0,
+    .num_src_mask_names = 3,
+    .src_mask_names = (char const*[]){"src_wind_mask1", "src_wind_mask2", "src_wind_mask3"},
+    .tgt_mask_name = NULL},
+   {.ref_src_field_data_idx = 4,
+    .ref_tgt_field_data_idx = 5,
+    .interp_stack_config = NULL,
+    .mapping_on_source = 0,
+    .src_lag = 2,
+    .tgt_lag = 2,
+    .src_timestep = "3",
+    .tgt_timestep = "30",
+    .coupling_period = "30",
+    .coupling_period_operation = TIME_AVERAGE,
+    .enforce_write_weight_file = 1,
+    .weight_file_name = "weights3.nc",
+    .scale_factor = 1.0,
+    .scale_summand = -1.0,
+    .num_src_mask_names = 0,
+    .src_mask_names = NULL,
+    .tgt_mask_name = NULL},
+   {.ref_src_field_data_idx = 7,
+    .ref_tgt_field_data_idx = 6,
+    .interp_stack_config = NULL,
+    .mapping_on_source = 0,
+    .src_lag = 3,
+    .tgt_lag = 1,
+    .src_timestep = "4",
+    .tgt_timestep = "40",
+    .coupling_period = "40",
+    .coupling_period_operation = TIME_MINIMUM,
+    .enforce_write_weight_file = 0,
+    .weight_file_name = "\0",
+    .scale_factor = 0.5,
+    .scale_summand = -0.5,
+    .num_src_mask_names = 0,
+    .src_mask_names = NULL,
+    .tgt_mask_name = NULL},
+   {.ref_src_field_data_idx = 8,
+    .ref_tgt_field_data_idx = 9,
+    .interp_stack_config = NULL,
+    .mapping_on_source = 1,
+    .src_lag = 4,
+    .tgt_lag = 0,
+    .src_timestep = "5",
+    .tgt_timestep = "50",
+    .coupling_period = "50",
+    .coupling_period_operation = TIME_MAXIMUM,
+    .enforce_write_weight_file = 1,
+    .weight_file_name = "weights5.nc",
+    .scale_factor = 1.0,
+    .scale_summand = 0.0,
+    .num_src_mask_names = 0,
+    .src_mask_names = NULL,
+    .tgt_mask_name = NULL},
+   {.ref_src_field_data_idx = 8,
+    .ref_tgt_field_data_idx = 10,
+    .interp_stack_config = NULL,
+    .mapping_on_source = 1,
+    .src_lag = 4,
+    .tgt_lag = 0,
+    .src_timestep = "5",
+    .tgt_timestep = "50",
+    .coupling_period = "50",
+    .coupling_period_operation = TIME_MAXIMUM,
+    .enforce_write_weight_file = 1,
+    .weight_file_name = "weights6.nc",
+    .scale_factor = 1.0,
+    .scale_summand = 0.0,
+    .num_src_mask_names = 0,
+    .src_mask_names = NULL,
+    .tgt_mask_name = NULL},
+   {.ref_src_field_data_idx = 12,
+    .ref_tgt_field_data_idx = 11,
+    .interp_stack_config = NULL,
+    .mapping_on_source = 0,
+    .src_lag = 0,
+    .tgt_lag = 0,
+    .src_timestep = "6",
+    .tgt_timestep = "60",
+    .coupling_period = "60",
+    .coupling_period_operation = TIME_NONE,
+    .enforce_write_weight_file = 0,
+    .weight_file_name = "\0",
+    .scale_factor = 9.0/5.0,
+    .scale_summand = 32.0,
+    .num_src_mask_names = 2,
+    .src_mask_names = (char const*[]){"src_mask1", "src_mask2"},
+    .tgt_mask_name = "tgt_mask"}};
+  enum {
+    REF_NUM_FIELD_COUPLES =
+      sizeof(ref_field_couple_data) / sizeof(ref_field_couple_data[0])};
+
+  DEF_INTERP_STACK(0,
+    ADD_INTERP(nnn,
+      YAC_INTERP_NNN_AVG, 16,
+      YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
+      YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT)
+    ADD_INTERP(average, YAC_INTERP_AVG_ARITHMETIC, 0)
+    ADD_INTERP(conservative, 1, 0, 0, YAC_INTERP_CONSERV_DESTAREA)
+    ADD_INTERP_NO_PARAM(hcsbb)
+    ADD_INTERP(user_file, "weights.nc", "grid1", "grid3")
+    ADD_INTERP(fixed, -1.0))
+
+  DEF_INTERP_STACK(1,
+    ADD_INTERP(average, YAC_INTERP_AVG_DIST, 1)
+    ADD_INTERP(nnn,
+      YAC_INTERP_NNN_DIST, 2, YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
+      YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT)
+    ADD_INTERP(conservative, 2, 1, 1, YAC_INTERP_CONSERV_FRACAREA))
+
+  DEF_INTERP_STACK(2,
+    ADD_INTERP(check, "", "")
+    ADD_INTERP(check, "check_constructor", "")
+    ADD_INTERP(check, "", "check_do_search")
+    ADD_INTERP(check, "check_constructor", "check_do_search")
+    ADD_INTERP(nnn,
+      YAC_INTERP_NNN_RBF, 4, YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT,
+      YAC_INTERP_RBF_SCALE_DEFAULT))
+
+  DEF_INTERP_STACK(3,
+    ADD_INTERP(nnn, YAC_INTERP_NNN_GAUSS, 8, M_PI_2, 0.2)
+    ADD_INTERP(spmap,
+      5.0 * YAC_RAD, YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
+      YAC_INTERP_SPMAP_DIST, YAC_INTERP_SPMAP_NONE,
+      YAC_INTERP_SPMAP_SRC_SPHERE_RADIUS_DEFAULT, 2.0)
+    ADD_INTERP(ncc, YAC_INTERP_NCC_DIST, 1)
+    ADD_INTERP(nnn,
+      YAC_INTERP_NNN_RBF, 4, M_PI_2, YAC_INTERP_RBF_SCALE_DEFAULT))
+
+  DEF_INTERP_STACK(4,
+    ADD_INTERP(creep, 5)
+    ADD_INTERP(user_callback, "compute_weights")
+    ADD_INTERP(fixed, -2.0))
+
+  DEF_INTERP_STACK(5,
+    ADD_INTERP(creep, -1)
+    ADD_INTERP(user_callback, "compute_weights")
+    ADD_INTERP(fixed, -1.0))
+
+  DEF_INTERP_STACK(6,
+    ADD_INTERP(average, YAC_INTERP_AVG_ARITHMETIC, 0)
+    ADD_INTERP(fixed, -1.0))
+
+  //---------------------------------------------------------------------------
+  // testing date stuff
+  //---------------------------------------------------------------------------
+
+  if (compare_string(
+    yac_couple_config_get_start_datetime(couple_config), ref_start_datetime))
+    PUT_ERR("ERROR in yac_couple_config_get_start_datetime\n");
+
+  if (compare_string(
+        yac_couple_config_get_end_datetime(couple_config), ref_end_datetime))
+    PUT_ERR("ERROR in yac_couple_config_get_end_datetime\n");
+
+  if (yac_couple_config_get_num_components(couple_config) != REF_NUM_COMPS)
+    PUT_ERR("ERROR in yac_couple_config_get_num_components");
+
+  //---------------------------------------------------------------------------
+  // testing component stuff
+  //---------------------------------------------------------------------------
+
+  for (size_t i = 0; i < REF_NUM_COMPS; ++i) {
+
+    if (!yac_couple_config_component_name_is_valid(
+           couple_config, ref_comp_data[i].name))
+      PUT_ERR("ERROR in yac_couple_config_component_name_is_valid");
+
+    if (compare_string(
+          yac_couple_config_component_get_metadata(
+            couple_config, ref_comp_data[i].name),
+            ref_comp_data[i].metadata))
+      PUT_ERR("ERROR in yac_couple_config_component_get_metadata");
+
+    size_t comp_idx =
+      yac_couple_config_get_component_idx(
+        couple_config, ref_comp_data[i].name);
+    if (compare_string(
+          yac_couple_config_get_component_name(couple_config, comp_idx),
+          ref_comp_data[i].name))
+      PUT_ERR("ERROR in yac_couple_config_get_component_name");
+
+    // count number of associated fields
+    size_t ref_num_comp_fields = 0;
+    for (size_t j = 0; j < REF_NUM_FIELDS; ++j)
+      if (ref_field_data[j].ref_comp_data_idx == i)
+        ++ref_num_comp_fields;
+
+    if (yac_couple_config_get_num_fields(couple_config, comp_idx) !=
+        ref_num_comp_fields)
+      PUT_ERR("ERROR in yac_couple_config_get_num_fields");
+  }
+
   if (yac_couple_config_component_name_is_valid(couple_config, "INVALID"))
-    PUT_ERR("ERROR in yac_couple_config_component_name_is_valid\n");
+    PUT_ERR("ERROR in yac_couple_config_component_name_is_valid");
 
-  if (!yac_couple_config_contains_grid_name(couple_config, "grid1"))
-    PUT_ERR("ERROR in yac_couple_config_contains_grid_name\n");
-  if (!yac_couple_config_contains_grid_name(couple_config, "grid2"))
-    PUT_ERR("ERROR in yac_couple_config_contains_grid_name\n");
-  if (!yac_couple_config_contains_grid_name(couple_config, "grid3"))
-    PUT_ERR("ERROR in yac_couple_config_contains_grid_name\n");
-  if (!yac_couple_config_contains_grid_name(couple_config, "grid4"))
-    PUT_ERR("ERROR in yac_couple_config_contains_grid_name\n");
+  //---------------------------------------------------------------------------
+  // testing grid stuff
+  //---------------------------------------------------------------------------
+
+  if (yac_couple_config_get_num_grids(couple_config) != REF_NUM_GRIDS)
+    PUT_ERR("ERROR in yac_couple_config_get_num_grids");
+
+  for (size_t i = 0; i < REF_NUM_GRIDS; ++i) {
+
+    if (!yac_couple_config_contains_grid_name(
+           couple_config, ref_grid_data[i].name))
+      PUT_ERR("ERROR in yac_couple_config_contains_grid_name\n");
+
+    if (compare_string(
+          yac_couple_config_grid_get_metadata(
+            couple_config, ref_grid_data[i].name), ref_grid_data[i].metadata))
+      PUT_ERR("ERROR in yac_couple_config_grid_get_metadata");
+
+    size_t grid_idx =
+      yac_couple_config_get_grid_idx(
+        couple_config, ref_grid_data[i].name);
+    if (compare_string(
+          yac_couple_config_get_grid_name(couple_config, grid_idx),
+          ref_grid_data[i].name))
+      PUT_ERR("ERROR in yac_couple_config_get_grid_name");
+  }
+
   if (yac_couple_config_contains_grid_name(couple_config, "grid5"))
     PUT_ERR("ERROR in yac_couple_config_contains_grid_name\n");
 
-  if (strcmp("grid1_meta",
-             yac_couple_config_grid_get_metadata(couple_config, "grid1")))
-    PUT_ERR("ERROR in yac_couple_config_grid_get_metadata\n");
+  //---------------------------------------------------------------------------
+  // testing field stuff
+  //---------------------------------------------------------------------------
 
-  if (strcmp("grid2_meta",
-             yac_couple_config_grid_get_metadata(couple_config, "grid2")))
-    PUT_ERR("ERROR in yac_couple_config_grid_get_metadata\n");
+  for (size_t i = 0; i < REF_NUM_FIELDS; ++i) {
 
-  char const * start_datetime =
-    yac_couple_config_get_start_datetime(couple_config);
-  if (!start_datetime || strcmp(start_datetime, "2008-03-09T16:05:07"))
-    PUT_ERR("ERROR in yac_couple_config_get_start_datetime\n");
+    char const * field_comp_name =
+      ref_comp_data[ref_field_data[i].ref_comp_data_idx].name;
+    char const * field_grid_name =
+      ref_grid_data[ref_field_data[i].ref_grid_data_idx].name;
+    char const * field_name = ref_field_data[i].name;
 
-  char const * end_datetime =
-    yac_couple_config_get_end_datetime(couple_config);
-  if (!end_datetime || strcmp(end_datetime, "2008-03-10T16:05:07"))
-    PUT_ERR("ERROR in yac_couple_config_get_end_datetime\n");
+    if (compare_string(
+          yac_couple_config_field_get_metadata(
+            couple_config, field_comp_name, field_grid_name, field_name),
+          ref_field_data[i].metadata))
+      PUT_ERR("ERROR in yac_couple_config_field_get_metadata");
 
-  yac_couple_config_set_datetime(
-    couple_config, "2009-03-09T16:05:07", "2009-03-10T16:05:07");
+    // use memcmp to compare the values because they can be nan
+    double frac_mask_fallback_value =
+      yac_couple_config_get_frac_mask_fallback_value(
+        couple_config, field_comp_name, field_grid_name, field_name);
+    if (memcmp(
+          &frac_mask_fallback_value, &ref_field_data[i].frac_mask_value,
+          sizeof(frac_mask_fallback_value)))
+      PUT_ERR("ERROR in yac_couple_config_get_frac_mask_fallback_value");
 
-  if (strcmp(yac_couple_config_get_start_datetime(couple_config),
-             "2009-03-09T16:05:07"))
-    PUT_ERR("ERROR in yac_couple_config_get_start_datetime\n");
+    size_t comp_idx =
+      yac_couple_config_get_component_idx(
+        couple_config, ref_comp_data[ref_field_data[i].ref_comp_data_idx].name);
+    size_t grid_idx =
+      yac_couple_config_get_grid_idx(
+        couple_config, ref_grid_data[ref_field_data[i].ref_grid_data_idx].name);
+    size_t field_idx =
+      yac_couple_config_get_field_idx(
+        couple_config, comp_idx, grid_idx, ref_field_data[i].name);
 
-  if (strcmp(yac_couple_config_get_end_datetime(couple_config),
-             "2009-03-10T16:05:07"))
-    PUT_ERR("ERROR in yac_couple_config_get_end_datetime\n");
+    if (compare_string(
+          yac_couple_config_get_field_grid_name(
+            couple_config, comp_idx, field_idx), field_grid_name))
+      PUT_ERR("ERROR in yac_couple_config_get_field_grid_name");
 
-  size_t ref_num_couples = 2;
-  if (ref_num_couples !=
-      yac_couple_config_get_num_couples(couple_config))
+    if (compare_string(
+          yac_couple_config_get_field_name(
+            couple_config, comp_idx, field_idx), field_name))
+      PUT_ERR("ERROR in yac_couple_config_get_field_name");
+
+    // timestep can only be queried if it is valid
+    if (ref_field_data[i].timestep != NULL)
+      if (compare_string(
+            yac_couple_config_get_field_timestep(
+              couple_config, field_comp_name, field_grid_name, field_name),
+            yac_time_to_ISO(ref_field_data[i].timestep, C_SECOND)))
+        PUT_ERR("ERROR in yac_couple_config_get_field_timestep");
+
+    // collection size can only be queried if it is valid
+    if (ref_field_data[i].collection_size != SIZE_MAX)
+      if (yac_couple_config_get_field_collection_size(
+            couple_config, field_comp_name, field_grid_name, field_name) !=
+          ref_field_data[i].collection_size)
+        PUT_ERR("ERROR in yac_couple_config_get_field_collection_size");
+
+    if (yac_couple_config_get_field_role(
+          couple_config, field_comp_name, field_grid_name, field_name) !=
+        ref_field_data[i].role)
+      PUT_ERR("ERROR in yac_couple_config_get_field_role");
+
+    if (yac_couple_config_field_is_valid(couple_config, comp_idx, field_idx) !=
+        ((ref_field_data[i].timestep != NULL) &&
+         (ref_field_data[i].collection_size != SIZE_MAX)))
+      PUT_ERR("ERROR in yac_couple_config_field_is_valid");
+  }
+
+  //---------------------------------------------------------------------------
+  // testing couple stuff
+  //---------------------------------------------------------------------------
+
+  if (yac_couple_config_get_num_couples(couple_config) != REF_NUM_COUPLES)
     PUT_ERR("ERROR in yac_couple_config_get_num_couples\n");
 
-  char const * ref_component_names[2][2] =
-    {{"ICON-A", "ICON-O"}, {"ICON-O", "DUMMY"}};
-  size_t ref_num_field_couples[2] = {5, 2};
-  char const * ref_field_grid_names[2][5][2] =
-    {{{"grid1","grid3"},
-      {"grid3","grid1"},
-      {"grid1","grid3"},
-      {"grid3","grid2"},
-      {"grid2","grid3"}},
-     {{"grid2","grid4"},
-      {"grid4","grid2"}}};
-  char const * ref_field_component_names[2][5][2] =
-    {{{"ICON-O","ICON-A"},
-      {"ICON-A","ICON-O"},
-      {"ICON-O","ICON-A"},
-      {"ICON-A","ICON-O"},
-      {"ICON-O","ICON-A"}},
-     {{"ICON-O", "DUMMY"},
-      {"DUMMY", "ICON-O"}}};
-  double ref_frac_mask_fallback_value[2][5] =
-    {{YAC_FRAC_MASK_NO_VALUE,NAN,0.0,0.0,YAC_FRAC_MASK_NO_VALUE},
-     {YAC_FRAC_MASK_NO_VALUE, YAC_FRAC_MASK_NO_VALUE}};
-  double ref_scale_factor[2][5] =  {{1.0,10.0, 1.0, 0.5,1.0}, {1.0,9.0/5.0}};
-  double ref_scale_summand[2][5] = {{0.0, 0.0,-1.0,-0.5,0.0}, {0.0,32.0}};
-  size_t ref_field_collection_size[2][5] = {{3,3,4,4,5},{5, 2}};
-  char const * ref_field_name[2][5] =
-    {{"sea_surface_temperature",
-      "wind_speed",
-      "water_flux_into_sea_water",
-      "grid_eastward_wind",
-      "grid_northward_wind"},
-     {"grid_northward_wind",
-      "manual_field"}};
-  int ref_mapping_on_source[2][5] = {{1,1,0,0,1},{1, 0}};
-  char const * ref_coupling_period[2][5] =
-    {{"10","20","30","40","50"},{"50", "60"}};
-  enum yac_reduction_type ref_coupling_period_operation[2][5] =
-    {{TIME_NONE, TIME_ACCUMULATE, TIME_AVERAGE, TIME_MINIMUM, TIME_MAXIMUM},
-     {TIME_MAXIMUM, TIME_NONE}};
-  char const * ref_timestep[2][5][2] =
-    {{{"1","10"},{"2","20"},{"3","30"},{"4","40"},{"5","50"}},
-     {{"5","50"}, {"6", "60"}}};
-  int ref_lag[2][5][2] = {{{0,4},{1,3},{2,2},{3,1},{4,0}},{{4,0},{0,0}}};
-  int ref_enforce_write_weight_file[2][5] = {{1,0,1,0,1},{1,0}};
-  char const * ref_weight_file_name[2][5] =
-    {{"weights1.nc",
-      "weights2.nc",
-      "weights3.nc",
-      "weights4.nc",
-      "weights5.nc"},
-     {"weights6.nc",
-      "weights7.nc"}};
-  struct yac_interp_stack_config * ref_interp_stack_config[2][5];
-  size_t ref_num_src_mask_names[2][5] = {{1,3,0,0,0}, {0,2}};
-  char const * const * ref_src_mask_names[2][5] =
-    {{(char const*[]){"src_sst_mask"},
-      (char const*[]){"src_wind_mask1", "src_wind_mask2", "src_wind_mask3"},
-      NULL, NULL, NULL},
-     {NULL, (char const*[]){"src_mask1", "src_mask2"}}};
-  char const * ref_tgt_mask_name[2][5] =
-    {{"tgt_sst_mask", NULL, NULL, NULL, NULL}, {NULL, "tgt_mask"}};
+  for (size_t i = 0; i < REF_NUM_COUPLES; ++i) {
 
-  ref_interp_stack_config[0][0] = yac_interp_stack_config_new();
-  yac_interp_stack_config_add_nnn(
-    ref_interp_stack_config[0][0], YAC_INTERP_NNN_AVG, 16,
-    YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
-    YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT);
-  yac_interp_stack_config_add_average(
-    ref_interp_stack_config[0][0], YAC_INTERP_AVG_ARITHMETIC, 0);
-  yac_interp_stack_config_add_conservative(
-    ref_interp_stack_config[0][0], 1, 0, 0, YAC_INTERP_CONSERV_DESTAREA);
-  yac_interp_stack_config_add_hcsbb(
-    ref_interp_stack_config[0][0]);
-  yac_interp_stack_config_add_user_file(
-    ref_interp_stack_config[0][0], "weights.nc", "grid1", "grid3");
-  yac_interp_stack_config_add_fixed(
-    ref_interp_stack_config[0][0], -1.0);
-
-  ref_interp_stack_config[0][1] = yac_interp_stack_config_new();
-  yac_interp_stack_config_add_average(
-    ref_interp_stack_config[0][1], YAC_INTERP_AVG_DIST, 1);
-  yac_interp_stack_config_add_nnn(
-    ref_interp_stack_config[0][1], YAC_INTERP_NNN_DIST, 2,
-    YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
-    YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT);
-  yac_interp_stack_config_add_conservative(
-    ref_interp_stack_config[0][1], 2, 1, 1, YAC_INTERP_CONSERV_FRACAREA);
-
-  ref_interp_stack_config[0][2] = yac_interp_stack_config_new();
-  yac_interp_stack_config_add_check(
-    ref_interp_stack_config[0][2], "", "");
-  yac_interp_stack_config_add_check(
-    ref_interp_stack_config[0][2], "check_constructor", "");
-  yac_interp_stack_config_add_check(
-    ref_interp_stack_config[0][2], "", "check_do_search");
-  yac_interp_stack_config_add_check(
-    ref_interp_stack_config[0][2], "check_constructor", "check_do_search");
-  yac_interp_stack_config_add_nnn(
-    ref_interp_stack_config[0][2], YAC_INTERP_NNN_RBF, 4,
-    YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT,
-    YAC_INTERP_RBF_SCALE_DEFAULT);
-
-  ref_interp_stack_config[0][3] = yac_interp_stack_config_new();
-  yac_interp_stack_config_add_nnn(
-    ref_interp_stack_config[0][3], YAC_INTERP_NNN_GAUSS, 8,
-    M_PI_2, 0.2);
-  yac_interp_stack_config_add_spmap(
-    ref_interp_stack_config[0][3], 5.0 * YAC_RAD,
-    YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
-    YAC_INTERP_SPMAP_DIST, YAC_INTERP_SPMAP_NONE,
-    YAC_INTERP_SPMAP_SRC_SPHERE_RADIUS_DEFAULT, 2.0);
-  yac_interp_stack_config_add_ncc(
-    ref_interp_stack_config[0][3], YAC_INTERP_NCC_DIST, 1);
-  yac_interp_stack_config_add_nnn(
-    ref_interp_stack_config[0][3], YAC_INTERP_NNN_RBF, 4,
-    M_PI_2, YAC_INTERP_RBF_SCALE_DEFAULT);
-
-  ref_interp_stack_config[0][4] = yac_interp_stack_config_new();
-  yac_interp_stack_config_add_creep(
-    ref_interp_stack_config[0][4], 5);
-  yac_interp_stack_config_add_user_callback(
-    ref_interp_stack_config[0][4], "compute_weights");
-  yac_interp_stack_config_add_fixed(
-    ref_interp_stack_config[0][4], -2.0);
-
-  ref_interp_stack_config[1][0] = yac_interp_stack_config_new();
-  yac_interp_stack_config_add_creep(
-    ref_interp_stack_config[1][0], -1);
-  yac_interp_stack_config_add_user_callback(
-    ref_interp_stack_config[1][0], "compute_weights");
-  yac_interp_stack_config_add_fixed(
-    ref_interp_stack_config[1][0], -1.0);
-
-  ref_interp_stack_config[1][1] = yac_interp_stack_config_new();
-  yac_interp_stack_config_add_average(
-    ref_interp_stack_config[1][1], YAC_INTERP_AVG_ARITHMETIC, 0);
-  yac_interp_stack_config_add_fixed(
-    ref_interp_stack_config[1][1], -1.0);
-
-  for (size_t ref_couple_idx = 0; ref_couple_idx < ref_num_couples;
-       ++ref_couple_idx) {
+    char const * ref_comp_names[2];
+    ref_comp_names[0] = ref_comp_data[ref_couple_data[i].ref_comp_data_idxs[0]].name;
+    ref_comp_names[1] = ref_comp_data[ref_couple_data[i].ref_comp_data_idxs[1]].name;
 
     // find matching couple
     size_t couple_idx = SIZE_MAX;
-    for (size_t i = 0; (i < ref_num_couples) && (couple_idx == SIZE_MAX);
-         ++i) {
+    for (size_t j = 0; (j < REF_NUM_COUPLES) && (couple_idx == SIZE_MAX); ++j) {
 
       char const * couple_comp_names[2];
       yac_couple_config_get_couple_component_names(
-        couple_config, i, couple_comp_names);
-      if ((!strcmp(
-              couple_comp_names[0],
-              ref_component_names[ref_couple_idx][0]) &&
-           !strcmp(
-              couple_comp_names[1],
-              ref_component_names[ref_couple_idx][1])) ||
-          (!strcmp(
-              couple_comp_names[0],
-              ref_component_names[ref_couple_idx][1]) &&
-           !strcmp(
-              couple_comp_names[1],
-              ref_component_names[ref_couple_idx][0])))
-        couple_idx = i;
+        couple_config, j, couple_comp_names);
+      if ((!compare_string(couple_comp_names[0], ref_comp_names[0]) &&
+           !compare_string(couple_comp_names[1], ref_comp_names[1])) ||
+          (!compare_string(couple_comp_names[0], ref_comp_names[1]) &&
+           !compare_string(couple_comp_names[1], ref_comp_names[0])))
+        couple_idx = j;
     }
 
     if (couple_idx == SIZE_MAX) {
@@ -431,182 +797,230 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
       continue;
     }
 
-    size_t num_field_couples =
+    size_t num_couple_fields = 0;
+    for (size_t j = 0; j < REF_NUM_FIELD_COUPLES; ++j)
+      if (((ref_field_data[ref_field_couple_data[j].ref_src_field_data_idx].ref_comp_data_idx ==
+            ref_couple_data[i].ref_comp_data_idxs[0]) &&
+           (ref_field_data[ref_field_couple_data[j].ref_tgt_field_data_idx].ref_comp_data_idx ==
+            ref_couple_data[i].ref_comp_data_idxs[1])) ||
+          ((ref_field_data[ref_field_couple_data[j].ref_src_field_data_idx].ref_comp_data_idx ==
+            ref_couple_data[i].ref_comp_data_idxs[1]) &&
+           (ref_field_data[ref_field_couple_data[j].ref_tgt_field_data_idx].ref_comp_data_idx ==
+            ref_couple_data[i].ref_comp_data_idxs[0])))
+        ++num_couple_fields;
+
+    if (yac_couple_config_get_num_couple_fields(couple_config, couple_idx) !=
+        num_couple_fields)
+      PUT_ERR("ERROR in yac_couple_config_get_num_couple_fields");
+  }
+
+  //-------------------------------------------------------------------------
+  // testing field couple stuff
+  //-------------------------------------------------------------------------
+
+  for (size_t i = 0; i < REF_NUM_FIELD_COUPLES; ++i) {
+
+    // find reference couple data
+    size_t ref_couple_data_idx;
+    for (ref_couple_data_idx = 0; ref_couple_data_idx < REF_NUM_COUPLES; ++ref_couple_data_idx)
+      if (((ref_field_data[ref_field_couple_data[i].ref_src_field_data_idx].ref_comp_data_idx ==
+            ref_couple_data[ref_couple_data_idx].ref_comp_data_idxs[0]) &&
+           (ref_field_data[ref_field_couple_data[i].ref_tgt_field_data_idx].ref_comp_data_idx ==
+            ref_couple_data[ref_couple_data_idx].ref_comp_data_idxs[1])) ||
+          ((ref_field_data[ref_field_couple_data[i].ref_src_field_data_idx].ref_comp_data_idx ==
+            ref_couple_data[ref_couple_data_idx].ref_comp_data_idxs[1]) &&
+           (ref_field_data[ref_field_couple_data[i].ref_tgt_field_data_idx].ref_comp_data_idx ==
+            ref_couple_data[ref_couple_data_idx].ref_comp_data_idxs[0]))) break;
+
+    char const * ref_comp_names[2];
+    ref_comp_names[0] =
+      ref_comp_data[ref_couple_data[ref_couple_data_idx].ref_comp_data_idxs[0]].name;
+    ref_comp_names[1] =
+      ref_comp_data[ref_couple_data[ref_couple_data_idx].ref_comp_data_idxs[1]].name;
+
+    // find matching couple
+    size_t couple_idx = SIZE_MAX;
+    for (size_t j = 0; (j < REF_NUM_COUPLES) && (couple_idx == SIZE_MAX); ++j) {
+
+      char const * couple_comp_names[2];
+      yac_couple_config_get_couple_component_names(
+        couple_config, j, couple_comp_names);
+      if ((!compare_string(couple_comp_names[0], ref_comp_names[0]) &&
+           !compare_string(couple_comp_names[1], ref_comp_names[1])) ||
+          (!compare_string(couple_comp_names[0], ref_comp_names[1]) &&
+           !compare_string(couple_comp_names[1], ref_comp_names[0])))
+        couple_idx = j;
+    }
+
+    if (couple_idx == SIZE_MAX) {
+      PUT_ERR("ERROR: no matching couple found\n");
+      continue;
+    }
+
+    size_t num_couples =
       yac_couple_config_get_num_couple_fields(couple_config, couple_idx);
 
-    if (ref_num_field_couples[ref_couple_idx] !=
-        yac_couple_config_get_num_couple_fields(couple_config, couple_idx))
-      PUT_ERR("ERROR in yac_couple_config_get_num_couple_fields\n");
+    char const * src_comp_name, * tgt_comp_name;
+    char const * src_grid_name, * tgt_grid_name;
+    char const * src_field_name, * tgt_field_name;
 
-    for (size_t ref_field_couple_idx = 0;
-         ref_field_couple_idx < num_field_couples; ++ref_field_couple_idx) {
+    // find matching field couple index
+    size_t field_couple_idx = SIZE_MAX;
+    for (size_t j = 0; (j < num_couples) && (field_couple_idx == SIZE_MAX); ++j) {
 
-      // find matching field couple
-      size_t field_couple_idx = SIZE_MAX;
-      char const * src_component_name, * tgt_component_name;
-      char const * src_grid_name, * tgt_grid_name;
-      char const * src_field_name, * tgt_field_name;
-      char const * ref_src_component_name = ref_field_component_names[ref_couple_idx][ref_field_couple_idx][0];
-      char const * ref_tgt_component_name = ref_field_component_names[ref_couple_idx][ref_field_couple_idx][1];
-      char const * ref_src_grid_name = ref_field_grid_names[ref_couple_idx][ref_field_couple_idx][0];
-      char const * ref_tgt_grid_name = ref_field_grid_names[ref_couple_idx][ref_field_couple_idx][1];
-      char const * ref_src_field_name = ref_field_name[ref_couple_idx][ref_field_couple_idx];
-      char const * ref_tgt_field_name = ref_field_name[ref_couple_idx][ref_field_couple_idx];
-      for (size_t i = 0;
-           (i < num_field_couples) && (field_couple_idx == SIZE_MAX); ++i) {
+      yac_couple_config_get_field_couple_component_names(
+        couple_config, couple_idx, j, &src_comp_name, &tgt_comp_name);
+      yac_couple_config_get_field_grid_names(
+        couple_config, couple_idx, j, &src_grid_name, &tgt_grid_name);
+      yac_couple_config_get_field_names(
+        couple_config, couple_idx, j, &src_field_name, &tgt_field_name);
 
-        yac_couple_config_get_field_grid_names(
-          couple_config, couple_idx, i, &src_grid_name, &tgt_grid_name);
-        yac_couple_config_get_field_couple_component_names(
-          couple_config, couple_idx, i, &src_component_name, &tgt_component_name);
-        yac_couple_config_get_field_names(
-          couple_config, couple_idx, i, &src_field_name, &tgt_field_name);
+      if (!compare_string(
+             src_comp_name,
+               ref_comp_data[
+                 ref_field_data[
+                   ref_field_couple_data[i].
+                    ref_src_field_data_idx].ref_comp_data_idx].name) &&
+          !compare_string(
+             tgt_comp_name,
+               ref_comp_data[
+                 ref_field_data[
+                   ref_field_couple_data[i].
+                    ref_tgt_field_data_idx].ref_comp_data_idx].name) &&
+          !compare_string(
+             src_grid_name,
+               ref_grid_data[
+                 ref_field_data[
+                   ref_field_couple_data[i].
+                    ref_src_field_data_idx].ref_grid_data_idx].name) &&
+          !compare_string(
+             tgt_grid_name,
+               ref_grid_data[
+                 ref_field_data[
+                   ref_field_couple_data[i].
+                    ref_tgt_field_data_idx].ref_grid_data_idx].name) &&
+          !compare_string(
+             src_field_name,
+               ref_field_data[
+                 ref_field_couple_data[i].ref_src_field_data_idx].name) &&
+          !compare_string(
+             tgt_field_name,
+               ref_field_data[
+                 ref_field_couple_data[i].ref_tgt_field_data_idx].name))
+        field_couple_idx = j;
+    }
 
-        if (!strcmp(src_component_name, ref_src_component_name) &&
-            !strcmp(tgt_component_name, ref_tgt_component_name) &&
-            !strcmp(src_grid_name, ref_src_grid_name) &&
-            !strcmp(tgt_grid_name, ref_tgt_grid_name) &&
-            !strcmp(src_field_name, ref_src_field_name) &&
-            !strcmp(tgt_field_name, ref_tgt_field_name))
-          field_couple_idx = i;
-      }
-      if (field_couple_idx == SIZE_MAX) {
-          PUT_ERR("ERROR: no matching field couple found\n");
-          continue;
-      }
+    if (field_couple_idx == SIZE_MAX) {
+      PUT_ERR("ERROR: no matching field couple found\n");
+      continue;
+    }
 
-      // use memcmp to compare the values because they can be nan
-      double frac_mask_fallback_value =
-        yac_couple_config_get_frac_mask_fallback_value(
-          couple_config, src_component_name, src_grid_name, src_field_name);
-      if (memcmp(
-            &frac_mask_fallback_value,
-            &ref_frac_mask_fallback_value[ref_couple_idx][ref_field_couple_idx],
-            sizeof(frac_mask_fallback_value)))
-        PUT_ERR("ERROR in yac_couple_config_get_frac_mask_fallback_value\n");
+    if (yac_interp_stack_config_compare(
+            ref_field_couple_data[i].interp_stack_config,
+            yac_couple_config_get_interp_stack(
+              couple_config, couple_idx, field_couple_idx)))
+      PUT_ERR("ERROR in yac_interp_stack_config");
 
-      if (yac_couple_config_get_field_collection_size(
-            couple_config, src_component_name,
-            src_grid_name, src_field_name) !=
-          ref_field_collection_size[ref_couple_idx][ref_field_couple_idx])
-        PUT_ERR("ERROR in yac_couple_config_get_field_collection_size\n");
+    yac_interp_stack_config_delete(
+      ref_field_couple_data[i].interp_stack_config);
 
-      if (yac_couple_config_get_field_role(
-            couple_config, src_component_name,
-            src_grid_name, src_field_name) != YAC_EXCHANGE_TYPE_SOURCE)
-        PUT_ERR("ERROR in yac_couple_config_get_field_role\n");
+    if (yac_couple_config_mapping_on_source(
+          couple_config, couple_idx, field_couple_idx) !=
+        ref_field_couple_data[i].mapping_on_source)
+      PUT_ERR("ERROR in yac_couple_config_mapping_on_source");
 
-      if (yac_couple_config_get_field_role(
-            couple_config, tgt_component_name,
-            tgt_grid_name, tgt_field_name) != YAC_EXCHANGE_TYPE_TARGET)
-        PUT_ERR("ERROR in yac_couple_config_get_field_role\n");
+    if (yac_couple_config_get_source_lag(
+          couple_config, couple_idx, field_couple_idx) !=
+        ref_field_couple_data[i].src_lag)
+      PUT_ERR("ERROR in yac_couple_config_get_source_lag");
 
-      if (yac_couple_config_mapping_on_source(
-            couple_config, couple_idx, field_couple_idx) !=
-          ref_mapping_on_source[ref_couple_idx][ref_field_couple_idx])
-        PUT_ERR("ERROR in yac_couple_config_mapping_on_source\n");
+    if (yac_couple_config_get_target_lag(
+          couple_config, couple_idx, field_couple_idx) !=
+        ref_field_couple_data[i].tgt_lag)
+      PUT_ERR("ERROR in yac_couple_config_get_target_lag");
 
-      if (strcmp(
-            yac_couple_config_get_coupling_period(
-              couple_config, couple_idx, field_couple_idx),
-            yac_time_to_ISO(
-              ref_coupling_period[ref_couple_idx][ref_field_couple_idx],
-              C_SECOND)))
-        PUT_ERR("ERROR in yac_couple_config_get_coupling_period\n");
+    if (compare_string(
+          yac_couple_config_get_source_timestep(
+            couple_config, couple_idx, field_couple_idx),
+          yac_time_to_ISO(ref_field_couple_data[i].src_timestep, C_SECOND)))
+      PUT_ERR("ERROR in yac_couple_config_get_source_timestep");
 
-      if (yac_couple_config_get_coupling_period_operation(
-            couple_config, couple_idx, field_couple_idx) !=
-          ref_coupling_period_operation[ref_couple_idx][ref_field_couple_idx])
-        PUT_ERR("ERROR in yac_couple_config_get_coupling_period_operation\n");
+    if (compare_string(
+          yac_couple_config_get_target_timestep(
+            couple_config, couple_idx, field_couple_idx),
+          yac_time_to_ISO(ref_field_couple_data[i].tgt_timestep, C_SECOND)))
+      PUT_ERR("ERROR in yac_couple_config_get_target_timestep");
 
-      char const * src_timestep =
-        yac_couple_config_get_source_timestep(
-          couple_config, couple_idx, field_couple_idx);
-      int src_lag =
-        yac_couple_config_get_source_lag(
-          couple_config, couple_idx, field_couple_idx);
+    if (compare_string(
+          yac_couple_config_get_coupling_period(
+            couple_config, couple_idx, field_couple_idx),
+          yac_time_to_ISO(ref_field_couple_data[i].coupling_period, C_SECOND)))
+      PUT_ERR("ERROR in yac_couple_config_get_coupling_period");
 
-      if (strcmp(
-            src_timestep,
-            yac_time_to_ISO(
-              ref_timestep[ref_couple_idx][ref_field_couple_idx][0],
-              C_SECOND)) ||
-          (src_lag != ref_lag[ref_couple_idx][ref_field_couple_idx][0]))
-        PUT_ERR("ERROR in yac_couple_config_get_source_timestep\n");
+    if (yac_couple_config_get_coupling_period_operation(
+          couple_config, couple_idx, field_couple_idx) !=
+        ref_field_couple_data[i].coupling_period_operation)
+      PUT_ERR("ERROR in yac_couple_config_get_coupling_period_operation");
 
-      char const * tgt_timestep =
-        yac_couple_config_get_target_timestep(
-          couple_config, couple_idx, field_couple_idx);
-      int tgt_lag =
-        yac_couple_config_get_target_lag(
-          couple_config, couple_idx, field_couple_idx);
+    if (yac_couple_config_enforce_write_weight_file(
+          couple_config, couple_idx, field_couple_idx) !=
+        ref_field_couple_data[i].enforce_write_weight_file)
+      PUT_ERR("ERROR in yac_couple_config_enforce_write_weight_file");
 
-      if (strcmp(
-            tgt_timestep,
-            yac_time_to_ISO(
-              ref_timestep[ref_couple_idx][ref_field_couple_idx][1],
-              C_SECOND)) ||
-          (tgt_lag != ref_lag[ref_couple_idx][ref_field_couple_idx][1]))
-        PUT_ERR("ERROR in yac_couple_config_get_target_timestep\n");
-
-      if (yac_couple_config_get_scale_factor(
-            couple_config, couple_idx, field_couple_idx) !=
-          ref_scale_factor[ref_couple_idx][ref_field_couple_idx])
-        PUT_ERR("ERROR in yac_couple_config_get_scale_factor");
-
-      if (yac_couple_config_get_scale_summand(
-            couple_config, couple_idx, field_couple_idx) !=
-          ref_scale_summand[ref_couple_idx][ref_field_couple_idx])
-        PUT_ERR("ERROR in yac_couple_config_get_scale_summand");
-
-      if (yac_couple_config_enforce_write_weight_file(
-            couple_config, couple_idx, field_couple_idx) !=
-          ref_enforce_write_weight_file[ref_couple_idx][ref_field_couple_idx])
-        PUT_ERR("ERROR in yac_couple_config_enforce_write_weight_file\n");
-
-      if (ref_enforce_write_weight_file[ref_couple_idx][ref_field_couple_idx]) {
-        char const * weight_file_name =
+    if (compare_string(
           yac_couple_config_get_weight_file_name(
-            couple_config, couple_idx, field_couple_idx);
-        if (strcmp(
-              weight_file_name, ref_weight_file_name[ref_couple_idx][ref_field_couple_idx]))
-          PUT_ERR("ERROR in yac_couple_config_get_weight_file_name\n");
-      }
+            couple_config, couple_idx, field_couple_idx),
+          ref_field_couple_data[i].weight_file_name))
+      PUT_ERR("ERROR in yac_couple_config_get_weight_file_name");
 
-      if (yac_interp_stack_config_compare(
-             ref_interp_stack_config[ref_couple_idx][ref_field_couple_idx],
-             yac_couple_config_get_interp_stack(
-                couple_config, couple_idx, field_couple_idx)))
-        PUT_ERR("ERROR in yac_interp_stack_config");
+    if (yac_couple_config_get_scale_factor(
+          couple_config, couple_idx, field_couple_idx) !=
+        ref_field_couple_data[i].scale_factor)
+      PUT_ERR("ERROR in yac_couple_config_get_scale_factor");
 
-      yac_interp_stack_config_delete(
-        ref_interp_stack_config[ref_couple_idx][ref_field_couple_idx]);
+    if (yac_couple_config_get_scale_summand(
+          couple_config, couple_idx, field_couple_idx) !=
+        ref_field_couple_data[i].scale_summand)
+      PUT_ERR("ERROR in yac_couple_config_get_scale_summand");
 
-      char const * const * src_mask_names;
-      size_t num_src_mask_names;
-      yac_couple_config_get_src_mask_names(
-        couple_config, couple_idx, field_couple_idx,
-        &src_mask_names, &num_src_mask_names);
-      if (ref_num_src_mask_names[ref_couple_idx][ref_field_couple_idx] !=
-          num_src_mask_names)
-        PUT_ERR("ERROR in yac_couple_config_get_src_mask_names");
-      for (size_t i = 0; i < num_src_mask_names; ++i)
-        if (strcmp(ref_src_mask_names[ref_couple_idx][ref_field_couple_idx][i],
-                   src_mask_names[i]))
+    char const * const * src_mask_names;
+    size_t num_src_mask_names;
+    yac_couple_config_get_src_mask_names(
+      couple_config, couple_idx, field_couple_idx,
+      &src_mask_names, &num_src_mask_names);
+    if (ref_field_couple_data[i].num_src_mask_names != num_src_mask_names)
+      PUT_ERR("ERROR in yac_couple_config_get_src_mask_names");
+    if (ref_field_couple_data[i].num_src_mask_names == num_src_mask_names)
+      for (size_t j = 0; j < num_src_mask_names; ++j)
+        if (compare_string(
+              ref_field_couple_data[i].src_mask_names[j], src_mask_names[j]))
           PUT_ERR("ERROR in yac_couple_config_get_src_mask_names");
 
-      char const * tgt_mask_name =
-        yac_couple_config_get_tgt_mask_name(
-          couple_config, couple_idx, field_couple_idx);
-      if ((ref_tgt_mask_name[ref_couple_idx][ref_field_couple_idx] == NULL) !=
-          (tgt_mask_name == NULL))
-        PUT_ERR("ERROR in yac_couple_config_get_tgt_mask_name");
-      if (tgt_mask_name != NULL)
-        if (strcmp(ref_tgt_mask_name[ref_couple_idx][ref_field_couple_idx],
-                   tgt_mask_name))
-          PUT_ERR("ERROR in yac_couple_config_get_tgt_mask_name");
-    }
+    char const * tgt_mask_name =
+      yac_couple_config_get_tgt_mask_name(
+        couple_config, couple_idx, field_couple_idx);
+    if (compare_string(
+          ref_field_couple_data[i].tgt_mask_name, tgt_mask_name))
+      PUT_ERR("ERROR in yac_couple_config_get_tgt_mask_name");
   }
+}
+
+static void check_couple_config(struct yac_couple_config * couple_config) {
+
+  check_couple_config_no_delete(couple_config);
+
+  yac_couple_config_set_datetime(
+    couple_config, "2009-03-09T16:05:07", "2009-03-10T16:05:07");
+
+  if (compare_string(
+        yac_couple_config_get_start_datetime(couple_config),
+        "2009-03-09T16:05:07"))
+    PUT_ERR("ERROR in yac_couple_config_get_start_datetime\n");
+
+  if (compare_string(
+        yac_couple_config_get_end_datetime(couple_config),
+        "2009-03-10T16:05:07"))
+    PUT_ERR("ERROR in yac_couple_config_get_end_datetime\n");
 
   yac_couple_config_delete(couple_config);
 }
@@ -637,16 +1051,30 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
   yac_couple_config_add_component(couple_config, "DUMMY");
   yac_couple_config_add_component(couple_config, "DUMMY_2");
 
-  // only rank 0 provides a valid collection size
+  // add metadata to some components
+  if (rank == 0)
+    yac_couple_config_component_set_metadata(
+      couple_config, "ICON-O", "a lot of water");
+  if (rank == 1)
+    yac_couple_config_component_set_metadata(
+      couple_config, "ICON-A", "a lot of hot air");
+
+  // only rank 0 provides a valid collection size and metadata
   yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid1", "sea_surface_temperature",
     yac_time_to_ISO("1", C_SECOND), (rank == 0)?3:SIZE_MAX);
   yac_couple_config_component_add_field(
     couple_config, "ICON-A", "grid3", "sea_surface_temperature",
     yac_time_to_ISO("10", C_SECOND), (rank == 0)?3:SIZE_MAX);
+  if (rank == 0) {
+    yac_couple_config_field_set_metadata(
+      couple_config, "ICON-O", "grid1", "sea_surface_temperature", "T in C");
+    yac_couple_config_field_set_metadata(
+      couple_config, "ICON-A", "grid3", "sea_surface_temperature", "T in K");
+  }
 
-  // only rank 1 provides a valid collection size and
-  // fractional mask fallback value
+  // only rank 1 provides a valid collection size,
+  // fractional mask fallback value, and metadata
   yac_couple_config_component_add_field(
     couple_config, "ICON-A", "grid3", "wind_speed",
     yac_time_to_ISO("2", C_SECOND), (rank == 1)?3:SIZE_MAX);
@@ -660,6 +1088,10 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
       couple_config, "ICON-A", "grid3", "wind_speed", NAN);
     yac_couple_config_field_enable_frac_mask(
       couple_config, "ICON-O", "grid1", "wind_speed", 1.0);
+    yac_couple_config_field_set_metadata(
+      couple_config, "ICON-A", "grid3", "wind_speed", "v in m/s");
+    yac_couple_config_field_set_metadata(
+      couple_config, "ICON-O", "grid1", "wind_speed", "v in km/h");
   }
 
   // only rank 0 provides a valid timestep
@@ -683,8 +1115,6 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
     (rank == 1)?yac_time_to_ISO("40", C_SECOND):NULL, 4);
   yac_couple_config_field_enable_frac_mask(
     couple_config, "ICON-A", "grid3", "grid_eastward_wind", 0.0);
-  yac_couple_config_field_enable_frac_mask(
-    couple_config, "ICON-O", "grid2", "grid_eastward_wind", 0.0);
 
   yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid2", "grid_northward_wind",
@@ -723,6 +1153,19 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
       yac_time_to_ISO("6", C_SECOND), 2);
   }
 
+  // rank 1 adds some uncoupled fields to component DUMMY
+  if (rank == 1) {
+    yac_couple_config_component_add_field(
+      couple_config, "DUMMY", "grid4", "manual_field_uncoupled_a",
+      yac_time_to_ISO("6", C_SECOND), 2);
+    yac_couple_config_component_add_field(
+      couple_config, "DUMMY", "grid4", "manual_field_uncoupled_b",
+      yac_time_to_ISO("6", C_SECOND), SIZE_MAX);
+    yac_couple_config_component_add_field(
+      couple_config, "DUMMY", "grid4", "manual_field_uncoupled_c",
+      NULL, 2);
+  }
+
   // rank zero reads in couplings from YAML configuration file
   if (rank == 0)
     yac_yaml_read_coupling(
@@ -757,6 +1200,10 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
 
   // add stuff not included in the configuration file
   yac_couple_config_add_component(couple_config, "DUMMY_2");
+  yac_couple_config_component_set_metadata(
+    couple_config, "ICON-O", "a lot of water");
+  yac_couple_config_component_set_metadata(
+    couple_config, "ICON-A", "a lot of hot air");
   yac_couple_config_grid_set_metadata(
     couple_config, "grid1", "grid1_meta");
   yac_couple_config_grid_set_metadata(
@@ -767,6 +1214,10 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
   yac_couple_config_component_add_field(
     couple_config, "ICON-A", "grid3", "sea_surface_temperature",
     yac_time_to_ISO("10", C_SECOND), 3);
+  yac_couple_config_field_set_metadata(
+    couple_config, "ICON-O", "grid1", "sea_surface_temperature", "T in C");
+  yac_couple_config_field_set_metadata(
+    couple_config, "ICON-A", "grid3", "sea_surface_temperature", "T in K");
   yac_couple_config_component_add_field(
     couple_config, "ICON-A", "grid3", "wind_speed",
     yac_time_to_ISO("2", C_SECOND), 3);
@@ -777,6 +1228,10 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
     yac_time_to_ISO("20", C_SECOND), 3);
   yac_couple_config_field_enable_frac_mask(
     couple_config, "ICON-O", "grid1", "wind_speed", 1.0);
+  yac_couple_config_field_set_metadata(
+    couple_config, "ICON-A", "grid3", "wind_speed", "v in m/s");
+  yac_couple_config_field_set_metadata(
+    couple_config, "ICON-O", "grid1", "wind_speed", "v in km/h");
   yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid1", "water_flux_into_sea_water",
     yac_time_to_ISO("3", C_SECOND), 4);
@@ -795,8 +1250,6 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
   yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid2", "grid_eastward_wind",
     yac_time_to_ISO("40", C_SECOND), 4);
-  yac_couple_config_field_enable_frac_mask(
-    couple_config, "ICON-O", "grid2", "grid_eastward_wind", 0.0);
   yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid2", "grid_northward_wind",
     yac_time_to_ISO("5", C_SECOND), 5);
@@ -812,6 +1265,22 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
   yac_couple_config_component_add_field(
     couple_config, "DUMMY", "grid4", "manual_field",
     yac_time_to_ISO("6", C_SECOND), 2);
+  yac_couple_config_component_add_field(
+    couple_config, "DUMMY", "grid4", "manual_field_uncoupled_a",
+    yac_time_to_ISO("6", C_SECOND), 2);
+  yac_couple_config_component_add_field(
+    couple_config, "DUMMY", "grid4", "manual_field_uncoupled_b",
+    yac_time_to_ISO("6", C_SECOND), SIZE_MAX);
+  yac_couple_config_component_add_field(
+    couple_config, "DUMMY", "grid4", "manual_field_uncoupled_c",
+    NULL, 2);
 
   return couple_config;
+}
+
+static int compare_string(char const * a, char const * b) {
+
+  int ret = (a == NULL) - (b == NULL);
+  if (ret || (a == NULL)) return ret;
+  return strcmp((void*)a,(void*)b);
 }
