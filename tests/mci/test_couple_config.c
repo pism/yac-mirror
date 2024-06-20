@@ -210,7 +210,7 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
      {{"ICON-O", "DUMMY"},
       {"DUMMY", "ICON-O"}}};
   double ref_frac_mask_fallback_value[2][5] =
-    {{YAC_FRAC_MASK_NO_VALUE,1.0,0.0,0.0,YAC_FRAC_MASK_NO_VALUE},
+    {{YAC_FRAC_MASK_NO_VALUE,NAN,0.0,0.0,YAC_FRAC_MASK_NO_VALUE},
      {YAC_FRAC_MASK_NO_VALUE, YAC_FRAC_MASK_NO_VALUE}};
   double ref_scale_factor[2][5] =  {{1.0,10.0, 1.0, 0.5,1.0}, {1.0,9.0/5.0}};
   double ref_scale_summand[2][5] = {{0.0, 0.0,-1.0,-0.5,0.0}, {0.0,32.0}};
@@ -397,10 +397,14 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
           continue;
       }
 
-      if (yac_couple_config_get_frac_mask_fallback_value(
-            couple_config, src_component_name,
-            src_grid_name, src_field_name) !=
-          ref_frac_mask_fallback_value[ref_couple_idx][ref_field_couple_idx])
+      // use memcmp to compare the values because they can be nan
+      double frac_mask_fallback_value =
+        yac_couple_config_get_frac_mask_fallback_value(
+          couple_config, src_component_name, src_grid_name, src_field_name);
+      if (memcmp(
+            &frac_mask_fallback_value,
+            &ref_frac_mask_fallback_value[ref_couple_idx][ref_field_couple_idx],
+            sizeof(frac_mask_fallback_value)))
         PUT_ERR("ERROR in yac_couple_config_get_frac_mask_fallback_value\n");
 
       if (yac_couple_config_get_collection_size(
@@ -573,7 +577,9 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
     yac_time_to_ISO("20", C_SECOND), (rank == 1)?3:SIZE_MAX);
   if (rank == 1) {
     yac_couple_config_field_enable_frac_mask(
-      couple_config, "ICON-A", "grid3", "wind_speed", 1.0);
+      couple_config, "ICON-A", "grid3", "wind_speed", NAN);
+    yac_couple_config_field_enable_frac_mask(
+      couple_config, "ICON-A", "grid3", "wind_speed", NAN);
     yac_couple_config_field_enable_frac_mask(
       couple_config, "ICON-O", "grid1", "wind_speed", 1.0);
   }
@@ -687,7 +693,7 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
     couple_config, "ICON-A", "grid3", "wind_speed",
     yac_time_to_ISO("2", C_SECOND), 3);
   yac_couple_config_field_enable_frac_mask(
-    couple_config, "ICON-A", "grid3", "wind_speed", 1.0);
+    couple_config, "ICON-A", "grid3", "wind_speed", NAN);
   yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid1", "wind_speed",
     yac_time_to_ISO("20", C_SECOND), 3);
