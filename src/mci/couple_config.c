@@ -1118,6 +1118,9 @@ int yac_couple_config_field_is_valid(
   struct yac_couple_config * couple_config,
   size_t component_idx, size_t field_idx) {
 
+  check_component_idx(
+    couple_config, component_idx,
+      "yac_couple_config_field_is_valid", __LINE__);
   check_field_idx(
     couple_config, component_idx, field_idx,
       "yac_couple_config_field_is_valid", __LINE__);
