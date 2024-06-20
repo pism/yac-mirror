@@ -819,9 +819,9 @@ gives the the local order of edges.
       masking (see \ref frac_mask_desc).
 
       When enabling dynamic fractional masking a fallback value has to
-      be provided. If in an exchange operation the mask for all source
-      points used to interpolate a target point is zero, then this value
-      will be assigned.
+      be provided for the source field. If in an exchange operation the
+      mask for all source points used to interpolate a target point is
+      zero, then this value will be assigned.
   <tr>
     <td style="vertical-align:top;width:33%">
       \code{.c}
