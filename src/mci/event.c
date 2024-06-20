@@ -329,6 +329,7 @@ static int64_t str2int64(char const * time) {
 char const * yac_time_to_ISO(
   char const * time, enum yac_time_unit_type time_unit) {
 
+  YAC_ASSERT(time, "ERROR(yac_time_to_ISO): time is NULL");
   YAC_ASSERT(
     (time_unit == C_MILLISECOND) ||
     (time_unit == C_SECOND) ||
