@@ -469,7 +469,7 @@ static void yac_couple_config_field_merge(
       (b == NULL) || (b->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE) ||
       !memcmp(
         &b->frac_mask_fallback_value, &frac_mask_fallback_value,
-        sizeof(double)),
+        sizeof(frac_mask_fallback_value)),
       "ERROR(yac_couple_config_field_merge): "
       "inconsistent fractional mask fallback value definition "
       "(%lf != %lf)",
@@ -1219,10 +1219,13 @@ void yac_couple_config_field_enable_frac_mask(
     couple_config->components[comp_idx].fields[field_idx].
       frac_mask_fallback_value;
 
+  // (use memcmp for comparison, because it can be nan)
   YAC_ASSERT_F(
     (old_frac_mask_fallback_value == YAC_FRAC_MASK_UNDEF) ||
     (old_frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE) ||
-    (old_frac_mask_fallback_value == frac_mask_fallback_value),
+    !memcmp(
+      &old_frac_mask_fallback_value, &frac_mask_fallback_value,
+      sizeof(frac_mask_fallback_value)),
     "ERROR(yac_couple_config_field_enable_frac_mask): "
     "fractional mask fallback value was already set:\n"
     "\told value \"%lf\" new value \"%lf\" "
