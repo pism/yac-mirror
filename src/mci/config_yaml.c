@@ -1341,6 +1341,7 @@ static void yaml_parse_couple(
   free((void*)field_buffer.field_names);
   free((void*)field_buffer.coupling_period);
   yac_interp_stack_config_delete(field_buffer.interp_stack);
+  free((void*)field_buffer.src_mask_names);
 }
 
 static void yaml_parse_coupling(
