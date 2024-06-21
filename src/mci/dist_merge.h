@@ -67,9 +67,10 @@ struct yac_dist_merge_vtable {
  * @param[in]    comm           communicator
  * @param[in]    vtable         virtual method table that is to be used for
  *                              the synchronisation
- * @param[out]   idx_old_to_new array that has the original size of the input
- *                              array. After the call the i'th element of the
- *                              input array will be at position
+ * @param[out]   idx_old_to_new if idx_old_to_new != NULL this routine will
+ *                              allocate an array that has the original size
+ *                              of the input array. After the call the i'th
+ *                              element of the input array will be at position
  *                              idx_old_to_new[i] in the new array.
  * @remark This routine can be applied recursively: The \c merge function may
  *         itself call \c yac_dist_merge to synchronise some of the additional

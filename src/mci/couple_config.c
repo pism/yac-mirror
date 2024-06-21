@@ -2765,12 +2765,10 @@ static void merge_field_couples(
   size_t * num_field_couples,
   struct yac_couple_config_field_couple ** field_couples, MPI_Comm comm) {
 
-  size_t* old_to_new_idx;
   void * p_field_couples = *field_couples;
   yac_dist_merge(
     num_field_couples, &p_field_couples, sizeof(**field_couples),
-    comm, &dist_merge_vtable_field_couple, &old_to_new_idx);
-  free(old_to_new_idx);
+    comm, &dist_merge_vtable_field_couple, NULL);
   *field_couples = p_field_couples;
 }
 
@@ -2779,14 +2777,12 @@ static void merge_couples(
 
   // distribute and merge basic couple information while keeping the
   // individual field couples
-  size_t* old_to_new_idx;
   void * p_couples = couple_config->couples;
   yac_dist_merge(
     &couple_config->num_couples, &p_couples,
     sizeof(couple_config->couples[0]),
-    comm, &dist_merge_vtable_couple, &old_to_new_idx);
+    comm, &dist_merge_vtable_couple, NULL);
   couple_config->couples = p_couples;
-  free(old_to_new_idx);
 }
 
 static void merge_config_output(
@@ -2794,14 +2790,12 @@ static void merge_config_output(
 
   // distribute and merge basic couple information while keeping the
   // individual field couples
-  size_t* old_to_new_idx;
   void * p_config_outputs = couple_config->config_outputs;
   yac_dist_merge(
     &couple_config->num_config_outputs, &p_config_outputs,
     sizeof(couple_config->config_outputs[0]),
-    comm, &dist_merge_vtable_config_output, &old_to_new_idx);
+    comm, &dist_merge_vtable_config_output, NULL);
   couple_config->config_outputs = p_config_outputs;
-  free(old_to_new_idx);
 }
 
 void yac_couple_config_sync(

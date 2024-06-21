@@ -17,14 +17,20 @@ void yac_dist_merge(
   // initialise
   unsigned char * input = *array;
   size_t input_len = *count;
-  *idx_old_to_new = xmalloc(input_len * sizeof(size_t));
-  size_t* idx = xmalloc(input_len * sizeof(size_t));
-  for(size_t i = 0;i<input_len;++i) idx[i] = i;
+  size_t* idx = NULL;
+  if (idx_old_to_new) {
+    *idx_old_to_new = xmalloc(input_len * sizeof(**idx_old_to_new));
+    idx = xmalloc(input_len * sizeof(*idx));
+    for(size_t i = 0;i<input_len;++i) idx[i] = i;
+  }
   unsigned char * arr_new = NULL;
   size_t len_new = 0;
 
   // sort input data
-  yac_qsort_index(input, input_len, element_size, vtable->compare, idx);
+  if (idx)
+    yac_qsort_index(input, input_len, element_size, vtable->compare, idx);
+  else
+    qsort((void*)input, input_len, element_size, vtable->compare);
 
   void * buffer = NULL;
   while(1){
@@ -87,7 +93,7 @@ void yac_dist_merge(
           memcpy(
             input + input_len_new * element_size,
             input_element, element_size);
-          idx[input_len_new] = idx[input_idx];
+          if (idx) idx[input_len_new] = idx[input_idx];
         }
         ++input_len_new;
         ++input_idx;
@@ -105,7 +111,7 @@ void yac_dist_merge(
         // remove element
         vtable->free_data(input_element);
         // update index
-        (*idx_old_to_new)[idx[input_idx]] = i;
+        if (idx_old_to_new) (*idx_old_to_new)[idx[input_idx]] = i;
         // upate input idx
         input_idx++;
 
@@ -126,7 +132,7 @@ void yac_dist_merge(
         memcpy(
           input + input_len_new * element_size,
           input + input_idx * element_size, element_size);
-        idx[input_len_new] = idx[input_idx];
+        if (idx) idx[input_len_new] = idx[input_idx];
       }
     }
     // update length of input list
