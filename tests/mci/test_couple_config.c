@@ -481,11 +481,11 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
           ref_frac_mask_fallback_value[ref_couple_idx][ref_field_couple_idx])
         PUT_ERR("ERROR in yac_couple_config_get_frac_mask_fallback_value\n");
 
-      if (yac_couple_config_get_collection_size(
+      if (yac_couple_config_get_field_collection_size(
             couple_config, src_component_name,
             src_grid_name, src_field_name) !=
           ref_field_collection_size[ref_couple_idx][ref_field_couple_idx])
-        PUT_ERR("ERROR in yac_couple_config_get_collection_size\n");
+        PUT_ERR("ERROR in yac_couple_config_get_field_collection_size\n");
 
       if (yac_couple_config_get_field_role(
             couple_config, src_component_name,

@@ -1261,7 +1261,7 @@ double yac_couple_config_get_frac_mask_fallback_value(
   return field->frac_mask_fallback_value;
 }
 
-size_t yac_couple_config_get_collection_size(
+size_t yac_couple_config_get_field_collection_size(
   struct yac_couple_config * couple_config,
   char const * component_name, char const * grid_name,
   char const * field_name) {
@@ -1280,7 +1280,7 @@ size_t yac_couple_config_get_collection_size(
 
   YAC_ASSERT_F(
     field->collection_size != SIZE_MAX,
-    "ERROR(yac_couple_config_get_collection_size): "
+    "ERROR(yac_couple_config_get_field_collection_size): "
     "no valid collection size defined "
     "(component: \"%s\" grid: \"%s\" field \"%s\")",
     couple_config->components[component_idx].name, grid_name, field->name);

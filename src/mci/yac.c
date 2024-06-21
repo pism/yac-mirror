@@ -3249,7 +3249,7 @@ int yac_cget_field_collection_size_instance ( int yac_instance_id,
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   return
-    yac_couple_config_get_collection_size(
+    yac_couple_config_get_field_collection_size(
       yac_instance_get_couple_config(instance),
       comp_name, grid_name, field_name);
 }
