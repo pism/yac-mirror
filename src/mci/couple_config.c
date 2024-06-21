@@ -233,7 +233,7 @@ static int yac_couple_config_field_couple_compare(
          (a->target.field_idx < b->target.field_idx);
 }
 
-static int yac_couple_config_couple_compare_basic(
+static int yac_couple_config_couple_compare(
   void const * a_, void const * b_) {
   struct yac_couple_config_couple const * a = a_;
   struct yac_couple_config_couple const * b = b_;
@@ -1726,7 +1726,7 @@ static size_t yac_couple_config_get_field_couple_pack_size(
       field_couple->tgt_mask_name, comm);
 }
 
-static size_t yac_couple_config_get_couple_pack_size_basic(
+static size_t yac_couple_config_get_couple_pack_size(
   void * couple_, MPI_Comm comm) {
 
   UNUSED(couple_);
@@ -1893,7 +1893,7 @@ static void yac_couple_config_pack_field_couple(
     field_couple->tgt_mask_name, buffer, buffer_size, position, comm);
 }
 
-static void yac_couple_config_pack_couple_basic(
+static void yac_couple_config_pack_couple(
   void * couple_, void * buffer, int buffer_size, int * position, MPI_Comm comm) {
 
   struct yac_couple_config_couple * couple =
@@ -1902,7 +1902,7 @@ static void yac_couple_config_pack_couple_basic(
   YAC_ASSERT(
     (couple->component_indices[0] <= INT_MAX) &&
     (couple->component_indices[1] <= INT_MAX),
-    "ERROR(yac_couple_config_pack_couple_basic): "
+    "ERROR(yac_couple_config_pack_couple): "
     "component_indices bigger than INT_MAX")
 
   int component_indices[2] = {(int)(couple->component_indices[0]),
@@ -2091,7 +2091,7 @@ static void yac_couple_config_unpack_field_couple(
       buffer, buffer_size, position, comm);
 }
 
-static void yac_couple_config_unpack_couple_basic(
+static void yac_couple_config_unpack_couple(
   void * buffer, int buffer_size, int * position, void * couple_,
   MPI_Comm comm) {
 
@@ -2106,7 +2106,7 @@ static void yac_couple_config_unpack_couple_basic(
 
   YAC_ASSERT(
     (component_indices[0] >= 0) && (component_indices[1] >= 0),
-    "ERROR(yac_couple_config_unpack_couple_basic): invalid component indices")
+    "ERROR(yac_couple_config_unpack_couple): invalid component indices")
 
   couple->component_indices[0] = (size_t)(component_indices[0]);
   couple->component_indices[1] = (size_t)(component_indices[1]);
@@ -2309,10 +2309,10 @@ struct yac_dist_merge_vtable
      .merge = yac_couple_config_field_couple_merge,
      .free_data = yac_couple_config_field_couple_free},
   dist_merge_vtable_couple =
-    {.get_pack_size = yac_couple_config_get_couple_pack_size_basic,
-     .pack = yac_couple_config_pack_couple_basic,
-     .unpack = yac_couple_config_unpack_couple_basic,
-     .compare = yac_couple_config_couple_compare_basic,
+    {.get_pack_size = yac_couple_config_get_couple_pack_size,
+     .pack = yac_couple_config_pack_couple,
+     .unpack = yac_couple_config_unpack_couple,
+     .compare = yac_couple_config_couple_compare,
      .merge = yac_couple_config_couple_merge,
      .free_data = yac_couple_config_couple_free},
   dist_merge_vtable_config_output =
