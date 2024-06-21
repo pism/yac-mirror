@@ -23,6 +23,8 @@ libyac_mci_a_SOURCES = \
     config_yaml.h \
     couple_config.c \
     couple_config.h \
+    dist_merge.c \
+    dist_merge.h \
     event.c \
     event.h \
     fields.c \

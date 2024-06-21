@@ -17,6 +17,7 @@
 #include "mtime_calendar.h"
 #include "utils_common.h"
 #include "config_yaml.h"
+#include "dist_merge.h"
 
 struct yac_couple_config_config_output {
   char const * name;
@@ -2620,14 +2621,8 @@ static void couple_config_sync_time(
     "end_datetime", (char**)&(couple_config->end_datetime), comm);
 }
 
-struct dist_merge_vtable {
-  size_t(*get_pack_size)(size_t, void*, MPI_Comm);
-  void(*pack)(size_t, void*, void *, int, int *, MPI_Comm);
-  void(*unpack)(void *, int, int *, size_t *, void *, MPI_Comm);
-  int(*compare)(void const*, void const*);
-  void(*merge)(void*, void *, MPI_Comm);
-  void(*free_data)(void*);
-} dist_merge_vtable_grid =
+struct yac_dist_merge_vtable
+  dist_merge_vtable_grid =
     {.get_pack_size = yac_couple_config_get_grids_pack_size,
      .pack = yac_couple_config_pack_grids,
      .unpack = yac_couple_config_unpack_grids,
@@ -2670,142 +2665,12 @@ struct dist_merge_vtable {
      .merge = yac_couple_config_config_output_merge,
      .free_data = yac_couple_config_config_output_free};
 
-static void dist_merge(size_t* len, void** arr, size_t element_size, MPI_Comm comm,
-  struct dist_merge_vtable* vtable, size_t** idx_old_to_new){
-  int rank;
-  MPI_Comm_rank(comm, &rank);
-
-  // initialise
-  unsigned char * input = *arr;
-  size_t input_len = *len;
-  *idx_old_to_new = xmalloc(input_len * sizeof(size_t));
-  size_t* idx = xmalloc(input_len * sizeof(size_t));
-  for(size_t i = 0;i<input_len;++i) idx[i] = i;
-  unsigned char * arr_new = NULL;
-  size_t len_new = 0;
-
-  // sort input data
-  yac_qsort_index(input, input_len, element_size, vtable->compare, idx);
-
-  void * buffer = NULL;
-  while(1){
-
-    // determine pack size of local data
-    size_t pack_size =
-      (input_len > 0)?vtable->get_pack_size(input_len, input, comm):0;
-    YAC_ASSERT(
-      pack_size <= LONG_MAX, "ERROR(dist_merge): packing size too big");
-
-    // determine rank with most amount of data
-    struct {
-      long pack_size;
-      int rank;
-    } data_pair = {.pack_size = (long)pack_size, .rank = rank};
-    yac_mpi_call(
-      MPI_Allreduce(
-        MPI_IN_PLACE, &data_pair, 1, MPI_LONG_INT, MPI_MAXLOC, comm), comm);
-
-    // if there is no more data to exchange
-    if (data_pair.pack_size == 0) break;
-
-    // pack data into buffer buffer
-    pack_size = (size_t)data_pair.pack_size;
-    if (!buffer) buffer = xmalloc(pack_size);
-    int position = 0;
-    if(data_pair.rank == rank)
-      vtable->pack(input_len, input, buffer, pack_size, &position, comm);
-
-    // broadcast and unpack data
-    yac_mpi_call(
-      MPI_Bcast(buffer, pack_size, MPI_PACKED, data_pair.rank, comm), comm);
-    void * recved = NULL;
-    size_t num_recved;
-    position = 0;
-    vtable->unpack(buffer, pack_size, &position, &num_recved, &recved, comm);
-
-    // add received elements to list
-    arr_new = xrealloc(arr_new, (len_new + num_recved)*element_size);
-    memcpy(
-      arr_new + len_new*element_size, recved, num_recved*element_size);
-    free(recved);
-
-    // for all received elements
-    size_t input_idx, input_len_new, i = len_new;
-    len_new += num_recved;
-    for(input_idx = 0, input_len_new = 0; i < len_new; ++i) {
-      void* recved_element = arr_new + i*element_size;
-
-      // search for matching element in input list
-      int cmp = 0;
-      void * input_element = NULL;
-      while ((input_idx < input_len) &&
-             (((cmp =
-                  vtable->compare(
-                    ((input_element = input + input_idx * element_size)),
-                    recved_element))) < 0)) {
-
-        if (input_idx != input_len_new) {
-          memcpy(
-            input + input_len_new * element_size,
-            input_element, element_size);
-          idx[input_len_new] = idx[input_idx];
-        }
-        ++input_len_new;
-        ++input_idx;
-      }
-
-      // if the end of the local input list was reached
-      if (input_idx == input_len) break;
-
-      // if a matching element was found in the input list
-      if (!cmp) {
-
-        // merge input list element with received element
-        if (vtable->merge)
-          vtable->merge(recved_element, input_element, comm);
-        // remove element
-        vtable->free_data(input_element);
-        // update index
-        (*idx_old_to_new)[idx[input_idx]] = i;
-        // upate input idx
-        input_idx++;
-
-      // if no matching element was found in the input list
-      } else if (vtable->merge) {
-        // since the merge operation can potentially be collective, we have
-        // to call it, even if no matching element was found
-        vtable->merge(recved_element, NULL, comm);
-      }
-    }
-    // process remaining received elements
-    if (vtable->merge)
-      for(; i < len_new; ++i)
-        vtable->merge(arr_new + i*element_size, NULL, comm);
-    // pack remaining elements in input list
-    for (; input_idx < input_len; ++input_idx, ++input_len_new) {
-      if (input_idx != input_len_new) {
-        memcpy(
-          input + input_len_new * element_size,
-          input + input_idx * element_size, element_size);
-        idx[input_len_new] = idx[input_idx];
-      }
-    }
-    // update length of input list
-    input_len = input_len_new;
-  }
-  free(buffer);
-  free(input);
-  free(idx);
-  *arr = arr_new;
-  *len = len_new;
-}
-
 static void merge_grids(
   struct yac_couple_config * couple_config, MPI_Comm comm) {
 
   size_t* old_to_new_idx;
   void * p_grids = couple_config->grids;
-  dist_merge(
+  yac_dist_merge(
     &couple_config->num_grids, &p_grids,
       sizeof(couple_config->grids[0]),
       comm, &dist_merge_vtable_grid, &old_to_new_idx);
@@ -2832,7 +2697,7 @@ static void merge_fields(
 
   size_t* old_to_new_idx;
   void * p_fields = component->fields;
-  dist_merge(
+  yac_dist_merge(
     &component->num_fields, &p_fields,
     sizeof(component->fields[0]),
     comm, &dist_merge_vtable_field, &old_to_new_idx);
@@ -2866,7 +2731,7 @@ static void merge_components(
   // individual fields
   size_t* old_to_new_idx;
   void * p_components = couple_config->components;
-  dist_merge(
+  yac_dist_merge(
     &couple_config->num_components, &p_components,
       sizeof(couple_config->components[0]),
       comm, &dist_merge_vtable_component, &old_to_new_idx);
@@ -2902,7 +2767,7 @@ static void merge_field_couples(
 
   size_t* old_to_new_idx;
   void * p_field_couples = *field_couples;
-  dist_merge(
+  yac_dist_merge(
     num_field_couples, &p_field_couples, sizeof(**field_couples),
     comm, &dist_merge_vtable_field_couple, &old_to_new_idx);
   free(old_to_new_idx);
@@ -2916,7 +2781,7 @@ static void merge_couples(
   // individual field couples
   size_t* old_to_new_idx;
   void * p_couples = couple_config->couples;
-  dist_merge(
+  yac_dist_merge(
     &couple_config->num_couples, &p_couples,
     sizeof(couple_config->couples[0]),
     comm, &dist_merge_vtable_couple, &old_to_new_idx);
@@ -2931,7 +2796,7 @@ static void merge_config_output(
   // individual field couples
   size_t* old_to_new_idx;
   void * p_config_outputs = couple_config->config_outputs;
-  dist_merge(
+  yac_dist_merge(
     &couple_config->num_config_outputs, &p_config_outputs,
     sizeof(couple_config->config_outputs[0]),
     comm, &dist_merge_vtable_config_output, &old_to_new_idx);
