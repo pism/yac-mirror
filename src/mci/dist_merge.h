@@ -49,6 +49,9 @@ struct yac_dist_merge_vtable {
    * information to the element in the first argument. He also has to check
    * the consistency of the additional information between the processes.
    * The second argument will be freed after this call.
+   *
+   * This pointer can be zero, if an element only contains basic
+   * information.
    */
   void(*merge)(void * to, void * from, MPI_Comm comm);
 
