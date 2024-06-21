@@ -1681,21 +1681,11 @@ static size_t yac_couple_config_get_field_pack_size(
 
   int int_pack_size;
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
-  int double_pack_size;
-  yac_mpi_call(MPI_Pack_size(1, MPI_DOUBLE, comm, &double_pack_size), comm);
   size_t name_pack_size = yac_couple_config_get_string_pack_size(
     field->name, comm);
-  size_t timestep_pack_size = yac_couple_config_get_string_pack_size(
-    field->timestep, comm);
-  size_t metadata_pack_size = yac_couple_config_get_string_pack_size(
-    field->metadata, comm);
 
   return int_pack_size + // grid_idx
-         int_pack_size + // collection_size
-         double_pack_size + // frac_mask_fallback_value
-         name_pack_size +
-         timestep_pack_size +
-         metadata_pack_size;
+         name_pack_size;
 }
 
 static size_t yac_couple_config_get_fields_pack_size(
@@ -1914,32 +1904,13 @@ static void yac_couple_config_pack_field(
   YAC_ASSERT(
     field->grid_idx <= INT_MAX,
     "ERROR(yac_couple_config_pack_field): grid_idx is too big")
-  YAC_ASSERT(
-    (field->collection_size < INT_MAX) ||
-    (field->collection_size == SIZE_MAX),
-    "ERROR(yac_couple_config_pack_field): invalid collection size")
 
   int grid_idx = (int)field->grid_idx;
-  double frac_mask_fallback_value = field->frac_mask_fallback_value;
-  int collection_size =
-    (field->collection_size == SIZE_MAX)?
-      INT_MAX:(int)(field->collection_size);
 
   yac_mpi_call(
     MPI_Pack(
       &grid_idx, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
-  yac_mpi_call(
-    MPI_Pack(
-      &frac_mask_fallback_value, 1, MPI_DOUBLE, buffer, buffer_size,
-      position, comm), comm);
-  yac_mpi_call(
-    MPI_Pack(
-      &collection_size, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
   yac_couple_config_pack_string(field->name, buffer,
-    buffer_size, position, comm);
-  yac_couple_config_pack_string(field->timestep, buffer,
-    buffer_size, position, comm);
-  yac_couple_config_pack_string(field->metadata, buffer,
     buffer_size, position, comm);
 }
 
@@ -2223,39 +2194,22 @@ static void yac_couple_config_unpack_field(
   void * buffer, int buffer_size, int * position,
   struct yac_couple_config_field * field, MPI_Comm comm) {
 
-  int grid_idx;
-  double frac_mask_fallback_value;
-  int collection_size;
-
+  int grid_idx_int;
   yac_mpi_call(
     MPI_Unpack(
-      buffer, buffer_size, position, &grid_idx, 1, MPI_INT, comm), comm);
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, position, &frac_mask_fallback_value, 1,
-      MPI_DOUBLE, comm), comm);
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, position, &collection_size, 1, MPI_INT, comm),
-    comm);
+      buffer, buffer_size, position, &grid_idx_int, 1, MPI_INT, comm), comm);
 
   YAC_ASSERT(
-    grid_idx >= 0,
-    "ERROR(yac_couple_config_unpack_field): invalid number of grid_idx")
-  YAC_ASSERT(
-    collection_size >= 0,
-    "ERROR(yac_couple_config_unpack_field): invalid collection_size")
+    grid_idx_int >= 0,
+    "ERROR(yac_couple_config_unpack_field): invalid number of grid_idx_int")
 
-  field->grid_idx = (size_t)grid_idx;
-  field->frac_mask_fallback_value = frac_mask_fallback_value;
-  field->collection_size =
-    (collection_size == INT_MAX)?SIZE_MAX:((size_t)collection_size);
+  field->grid_idx = (size_t)grid_idx_int;
+  field->frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE;
+  field->collection_size = SIZE_MAX;
   field->name = yac_couple_config_unpack_string(buffer,
     buffer_size, position, comm);
-  field->timestep = yac_couple_config_unpack_string(buffer,
-    buffer_size, position, comm);
-  field->metadata = yac_couple_config_unpack_string(buffer,
-    buffer_size, position, comm);
+  field->timestep = NULL;
+  field->metadata = NULL;
 }
 
 static void yac_couple_config_unpack_fields(
