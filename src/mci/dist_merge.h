@@ -13,25 +13,25 @@
 struct yac_dist_merge_vtable {
 
   /**
-   * Determines pack size for an array of elements.
+   * Determines pack size of an element.
    * The data to be packed only has to include the basic information that
-   * is required to identify each element. Additional data is exchanged
-   * at a later stage.
+   * is required to the element. Additional data is exchanged at a later stage.
    */
-  size_t(*get_pack_size)(size_t count, void * array, MPI_Comm comm);
+  size_t(*get_pack_size)(void * element, MPI_Comm comm);
 
   /**
-   * Packs an array of elements (only basic information).
+   * Packs an element (only basic information).
    */
-  void(*pack)(size_t count, void * array, void * buffer,
-              int buffer_size, int * position, MPI_Comm);
+  void(*pack)(
+    void * element, void * buffer, int buffer_size, int * position, MPI_Comm);
 
   /**
-   * Unpacks an array of elements (only basic information). The non-basic data of
-   * the elements is also to be initialised by this routine using dummy values.
+   * Unpacks an element (only basic information). The non-basic data of
+   * the element is also to be initialised by this routine using dummy values.
    */
-  void(*unpack)(void * buffer, int buffer_size, int * position,
-                size_t * count, void * array, MPI_Comm);
+  void(*unpack)(
+    void * buffer, int buffer_size, int * position, void * element,
+    MPI_Comm comm);
 
   /**
    * Compares the basic information of two elements.

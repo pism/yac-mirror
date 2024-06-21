@@ -7,6 +7,60 @@
 #include "dist_merge.h"
 #include "utils_common.h"
 
+static size_t get_pack_size(
+  size_t count, unsigned char * array, size_t element_size, MPI_Comm comm,
+  size_t(*element_get_pack_size)(void * element, MPI_Comm comm)) {
+
+  if (count == 0) return 0;
+
+  int count_pack_size;
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &count_pack_size), comm);
+
+  size_t array_pack_size = 0;
+  for (size_t i = 0; i < count; ++i)
+    array_pack_size +=
+      element_get_pack_size((void*)(array + i * element_size), comm);
+
+  return (size_t)count_pack_size + array_pack_size;
+}
+
+static void pack(
+  size_t count, unsigned char * array, size_t element_size, void * buffer,
+  int buffer_size, int * position, MPI_Comm comm,
+  void(*element_pack)(
+    void * element, void * buffer, int buffer_size,
+    int * position, MPI_Comm)) {
+
+  int count_int = (int)count;
+  yac_mpi_call(
+    MPI_Pack(
+      &count_int, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+
+  for (size_t i = 0; i < count; ++i)
+    element_pack(
+      (void*)(array + i * element_size), buffer, buffer_size, position, comm);
+}
+
+static void unpack(
+  void * buffer, int buffer_size, int * position, size_t * count,
+  unsigned char ** array, size_t element_size, MPI_Comm comm,
+  void(*element_unpack)(
+    void * buffer, int buffer_size, int * position,
+    void * element, MPI_Comm comm)) {
+
+  int count_int;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &count_int, 1, MPI_INT, comm), comm);
+
+  *count = (size_t)count_int;
+  *array = xmalloc(*count * element_size);
+
+  for (size_t i = 0; i < *count; ++i)
+    element_unpack(
+      buffer, buffer_size, position, (void*)(*array + i * element_size), comm);
+}
+
 void yac_dist_merge(
   size_t * count, void ** array, size_t element_size, MPI_Comm comm,
   struct yac_dist_merge_vtable * vtable, size_t ** idx_old_to_new) {
@@ -26,6 +80,9 @@ void yac_dist_merge(
   unsigned char * arr_new = NULL;
   size_t len_new = 0;
 
+  YAC_ASSERT(
+    input_len < INT_MAX, "ERROR(yac_dist_merge): too many elements");
+
   // sort input data so that the processing order on all processes is identical
   if (idx)
     yac_qsort_index(input, input_len, element_size, vtable->compare, idx);
@@ -38,9 +95,10 @@ void yac_dist_merge(
 
     // determine pack size of all remaining local data
     size_t pack_size =
-      (input_len > 0)?vtable->get_pack_size(input_len, input, comm):0;
+      get_pack_size(
+        input_len, input, element_size, comm, vtable->get_pack_size);
     YAC_ASSERT(
-      pack_size <= LONG_MAX, "ERROR(dist_merge): packing size too big");
+      pack_size <= LONG_MAX, "ERROR(yac_dist_merge): packing size too big");
 
     // determine rank with most amount of data
     struct {
@@ -62,20 +120,25 @@ void yac_dist_merge(
 
     // the process with the most amount of data packs it
     if(data_pair.rank == rank)
-      vtable->pack(input_len, input, buffer, pack_size, &position, comm);
+      pack(
+        input_len, input, element_size, buffer, pack_size, &position, comm,
+        vtable->pack);
 
     // broadcast and unpack data (this only contains the basic information
     // required to identify an element)
     yac_mpi_call(
       MPI_Bcast(buffer, pack_size, MPI_PACKED, data_pair.rank, comm), comm);
-    void * recved = NULL;
+    unsigned char * recved = NULL;
     size_t num_recved;
     position = 0;
-    vtable->unpack(buffer, pack_size, &position, &num_recved, &recved, comm);
+    unpack(
+      buffer, pack_size, &position, &num_recved, &recved, element_size, comm,
+      vtable->unpack);
 
     // copy the received elements into the result array
     arr_new = xrealloc(arr_new, (len_new + num_recved)*element_size);
-    memcpy(arr_new + len_new*element_size, recved, num_recved*element_size);
+    memcpy(
+      arr_new + len_new*element_size, (void*)recved, num_recved*element_size);
     free(recved);
 
     // merge received elements into the result array
