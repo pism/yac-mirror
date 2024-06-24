@@ -2,32 +2,70 @@
 #
 # SPDX-License-Identifier: CC-BY-4.0
 
-config: &config
-  coupling_period: 2
-  time_reduction: accumulate
-  interpolation:
-    - conservative:
-        order: 1
-        enforced_conservation: true
-        partial_coverage: false
-    - fixed:
-        user_value: -1.0
+## This part contains a couple of definitions which are not read directly by
+## YAC but can be referenced later on
+definitions:
+  # List of of components and their grids
+  components:
+    icon: &icon
+      component: ICON
+      grid: icon_grid
+    cube: &cube
+      component: CUBE
+      grid: cube_grid
+  # Time configuration for the coupling
+  time_config: &time_config
+    coupling_period: 2
+    time_reduction: accumulate
+  # List of interpolation stack configurations.
+  interp_stacks:
+    # Conservative interpolation stack with fixed value for missing data
+    interp_stack_conserv: &interp_stack_conserv
+      interpolation:
+        - conservative:
+            order: 1
+            enforced_conservation: true
+            partial_coverage: false
+        - fixed:
+            user_value: -1.0
+    # 4-Nearest-Neighbor interpolation stack
+    interp_stack_nnn: &interp_stack_nnn
+      interpolation:
+        - nnn:
+            n: 4
+    # Hybrid Cubical Bernstein-Bézier interpolation stack
+    interp_stack_hcsbb: &interp_stack_hcsbb
+      interpolation:
+        - hcsbb
+  # The following is a configuration for the interpolation stack to be used in
+  # the coupling. (comment out the ones you don't want to use)
+  interp_config: &interp_config
+    <<: *interp_stack_conserv
+    # <<: *interp_stack_nnn
+    # <<: *interp_stack_hcsbb
+
+# Debugging options
+debug:
+  # Write out grids (incl. decomposition information) to NetCDF files
+  output_grids:
+    - grid_name: icon_grid
+      file_name: icon_grid.nc
+    - grid_name: cube_grid
+      file_name: cube_grid.nc
 
 start_date: 2008-03-09T16:05:07
 end_date: 2008-03-10T16:05:07
 timestep_unit: second
 calendar: proleptic-gregorian
 coupling:
-  - src_component: ICON
-    src_grid: icon_grid
-    tgt_component: CUBE
-    tgt_grid: cube_grid
+  # ICON -> CUBE
+  - <<: [*time_config, *interp_config]
+    source: *icon
+    target: *cube
     field: icon_out
-    <<: *config
-  - src_component: CUBE
-    src_grid: cube_grid
-    tgt_component: ICON
-    tgt_grid: icon_grid
-    field: cube_out
-    <<: *config
+  # # CUBE -> ICON
+  # - <<: [*time_config, *interp_config]
+  #   source: *cube
+  #   target: *icon
+  #   field: cube_out
 

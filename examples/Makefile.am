@@ -6,7 +6,7 @@ if HAVE_NETCDF
 noinst_PROGRAMS += \
     OASIS3_MCT_example/OASIS3_MCT_example.x \
     interpolation_benchmark/toy_scrip.x \
-    perf_toy/perf_toy_icon.x \
+    perf_toy/perf_toy.x \
     toy_atm_ocn/toy_icon_atm.x \
     toy_atm_ocn/toy_icon_ocn.x \
     toy_atm_ocn/toy_mpiom_ocn.x \
@@ -20,7 +20,6 @@ noinst_PROGRAMS += \
 # The following executables can be built without NetCDF but do not make sense
 # without the executables from the list above:
 noinst_PROGRAMS += \
-    perf_toy/perf_toy_cube.x \
     toy_callback/toy_cube_callback.x \
     toy_multi/toy_multi_cube.x \
     toy_multi/toy_multi_reg2d.x
@@ -152,6 +151,15 @@ toy_multi_toy_multi_unstruct_x_SOURCES = \
     toy_multi/toy_multi_common.c \
     toy_multi/toy_multi_common.h \
     toy_multi/toy_multi_unstruct.c
+
+perf_toy_perf_toy_x_SOURCES = \
+    perf_toy/perf_toy_common.c \
+    perf_toy/perf_toy_common.h \
+    perf_toy/perf_toy_cube.c \
+    perf_toy/perf_toy_cube.h \
+    perf_toy/perf_toy_icon.c \
+    perf_toy/perf_toy_icon.h \
+    perf_toy/perf_toy_main.c
 
 toy_output_toy_output_x_SOURCES = toy_output/toy_output.c
 

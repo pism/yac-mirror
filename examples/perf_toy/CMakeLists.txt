@@ -3,15 +3,15 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 if(YAC_ENABLE_MCI)
-  add_executable(perf_toy_cube.x perf_toy_cube.c)
+  add_library(
+    perf_toy_common OBJECT perf_toy_common.c perf_toy_cube.c perf_toy_icon.c
+  )
   target_link_libraries(
-    perf_toy_cube.x MPI::MPI_C yaxt::yaxt_c yac_mci yac_utils
+    perf_toy_common PRIVATE MPI::MPI_C yaxt::yaxt_c yac_mci yac_core yac_utils
   )
 
-  add_executable(perf_toy_icon.x perf_toy_icon.c)
-  target_link_libraries(
-    perf_toy_icon.x MPI::MPI_C yaxt::yaxt_c yac_mci yac_utils
-  )
+  add_executable(perf_toy.x perf_toy_main.c)
+  target_link_libraries(perf_toy.x yac_mci yac_utils perf_toy_common)
 endif()
 
 configure_file(

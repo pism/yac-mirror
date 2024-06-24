@@ -9,9 +9,13 @@
 @HAVE_NETCDF_FALSE@exit 77
 @TEST_MPI_FALSE@exit 77
 
-CONFIG_FILE=@top_srcdir@/input/perf_toy.yaml
-GRID_FILE=@top_srcdir@/grids/icon_grid_R02B01.nc
+# default values for the configuration file, ICON grid file, and cubed grid size
+: "${CONFIG_FILE:=@top_srcdir@/input/perf_toy.yaml}"
+: "${ICON_GRID_FILE:=@top_srcdir@/grids/icon_grid_R02B01.nc}"
+: "${CUBE_N:=7}"
 
 @TEST_MPI_TRUE@@MPI_LAUNCH@ \
-  -n 2 ./perf_toy_icon.x -c $CONFIG_FILE -g $GRID_FILE : \
-  -n 2 ./perf_toy_cube.x -c $CONFIG_FILE
+  -n 4 ./perf_toy.x \
+    -c $CONFIG_FILE \
+    -i $ICON_GRID_FILE \
+    -n $CUBE_N
