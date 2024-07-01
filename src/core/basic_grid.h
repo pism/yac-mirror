@@ -91,6 +91,9 @@ struct yac_basic_grid * yac_basic_grid_unstruct_ll_deg_new(
   int *num_vertices_per_cell, double *x_vertices, double *y_vertices,
   int *cell_to_vertex);
 
+void yac_basic_grid_to_file_parallel(
+  struct yac_basic_grid * grid, char const * filename, MPI_Comm comm);
+
 // YAC PUBLIC HEADER STOP
 
 #endif // BASIC_GRID_H

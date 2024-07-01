@@ -43,6 +43,7 @@ xfail_test_SCRIPTS_ = \
 check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ = \
+    test_basic_grid_parallel.sh \
     test_dist_grid_pair_parallel.sh \
     test_fortran_api.sh \
     test_group_comm.sh \
@@ -91,6 +92,7 @@ check_PROGRAMS += \
 
 if HAVE_NETCDF
 check_PROGRAMS += \
+    test_basic_grid_parallel.x \
     test_dist_grid_pair_parallel.x \
     test_fortran_api.x \
     test_interp_grid_parallel.x \
@@ -151,7 +153,8 @@ test_interp_method_callback_parallel.log: test_interp_method_avg_parallel.log
 test_interp_method_avg_parallel.log: test_interp_grid_parallel.log
 test_interp_grid_parallel.log: test_group_comm.log
 test_group_comm.log: test_dist_grid_pair_parallel.log
-test_fortran_api.log: test_group_comm.log
+test_dist_grid_pair_parallel.log: test_basic_grid_parallel.log
+test_basic_grid_parallel.log: test_fortran_api.log
 endif
 endif
 
@@ -208,6 +211,8 @@ test_loncxlatc_x_SOURCES = test_loncxlatc.c test_cxc.c test_cxc.h
 test_loncxlonc_x_SOURCES = test_loncxlonc.c test_cxc.c test_cxc.h
 
 test_pxgc_x_SOURCES = test_pxgc.c test_cxc.c test_cxc.h
+
+test_basic_grid_parallel_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
 
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
 # and might not be compatible with the Fortran compiler:
