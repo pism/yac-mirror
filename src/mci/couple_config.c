@@ -28,6 +28,7 @@ struct yac_couple_config_config_output {
 struct yac_couple_config_grid {
   char const * name;
   char* metadata;
+  char const * output_filename;
 };
 
 struct yac_couple_config_field {
@@ -172,6 +173,7 @@ static void yac_couple_config_grid_free(void * grid_) {
   struct yac_couple_config_grid * grid = grid_;
 
   free((void*)grid->name);
+  free((void*)grid->output_filename);
   free(grid->metadata);
 }
 
@@ -342,10 +344,14 @@ static void yac_couple_config_grid_merge(
   struct yac_couple_config_grid * b = b_;
 
   if (b!= NULL) {
+    a->output_filename = b->output_filename;
+    b->output_filename = NULL;
     a->metadata = b->metadata;
     b->metadata = NULL;
   }
 
+  couple_config_sync_string(
+    "grid output_filename", (char **)&(a->output_filename), comm);
   couple_config_sync_string("grid metadata", (char **)&(a->metadata), comm);
 }
 
@@ -674,6 +680,7 @@ static size_t yac_couple_config_add_grid_(
       couple_config->grids,
       couple_config->num_grids * sizeof(*(couple_config->grids)));
   couple_config->grids[grid_idx].name = string_dup(name);
+  couple_config->grids[grid_idx].output_filename = NULL;
   couple_config->grids[grid_idx].metadata = NULL;
   return grid_idx;
 }
@@ -723,6 +730,27 @@ void yac_couple_config_component_set_metadata(
     = metadata==NULL?NULL:strdup(metadata);
 }
 
+void yac_couple_config_grid_set_output_filename(
+  struct yac_couple_config * couple_config,
+    char const * grid_name, const char* output_filename) {
+  if(!yac_couple_config_contains_grid_name(couple_config, grid_name))
+    yac_couple_config_add_grid(couple_config, grid_name);
+  size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
+  YAC_ASSERT_F(
+    output_filename != NULL,
+    "ERROR(yac_couple_config_grid_set_output_filename): invalid output filename "
+    "for grid \"%s\" (NULL is not allowed)",
+    grid_name);
+  YAC_ASSERT_F(
+    (couple_config->grids[grid_idx].output_filename == NULL) ||
+    (!strcmp(couple_config->grids[grid_idx].output_filename, output_filename)),
+    "ERROR(yac_couple_config_grid_set_output_filename): output file name for grid "
+    "\"%s\" has already been set (\"%s\" != \"%s\")",
+    grid_name, couple_config->grids[grid_idx].output_filename, output_filename);
+  if (couple_config->grids[grid_idx].output_filename == NULL)
+    couple_config->grids[grid_idx].output_filename = strdup(output_filename);
+}
+
 void yac_couple_config_grid_set_metadata(
   struct yac_couple_config * couple_config,
     char const * grid_name, const char* metadata) {
@@ -752,6 +780,13 @@ const char* yac_couple_config_component_get_metadata(
     const char * comp_name) {
   size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
   return couple_config->components[comp_idx].metadata;
+}
+
+const char* yac_couple_config_grid_get_output_filename(
+  struct yac_couple_config * couple_config,
+    const char * grid_name) {
+  size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
+  return couple_config->grids[grid_idx].output_filename;
 }
 
 const char* yac_couple_config_grid_get_metadata(
@@ -1958,6 +1993,7 @@ static void yac_couple_config_unpack_grid(
 
   grid->name =
     yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
+  grid->output_filename = NULL;
   grid->metadata = NULL;
 }
 

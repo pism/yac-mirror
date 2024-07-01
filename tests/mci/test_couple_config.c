@@ -271,12 +271,13 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
 
   struct {
     char const * name;
+    char const * output_filename;
     char const * metadata;
   } ref_grid_data[] =
-  {{.name = "grid1", .metadata = "grid1_meta"},
-   {.name = "grid2", .metadata = "grid2_meta"},
-   {.name = "grid3", .metadata = NULL},
-   {.name = "grid4", .metadata = NULL}};
+  {{.name = "grid1", .output_filename = NULL, .metadata = "grid1_meta"},
+   {.name = "grid2", .output_filename = NULL, .metadata = "grid2_meta"},
+   {.name = "grid3", .output_filename = NULL, .metadata = NULL},
+   {.name = "grid4", .output_filename = "grid4.nc", .metadata = NULL}};
   enum {REF_NUM_GRIDS = sizeof(ref_grid_data) / sizeof(ref_grid_data[0])};
 
   struct {
@@ -703,6 +704,12 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
       PUT_ERR("ERROR in yac_couple_config_contains_grid_name\n");
 
     if (compare_string(
+          yac_couple_config_grid_get_output_filename(
+            couple_config, ref_grid_data[i].name),
+          ref_grid_data[i].output_filename))
+      PUT_ERR("ERROR in yac_couple_config_grid_get_output_filename");
+
+    if (compare_string(
           yac_couple_config_grid_get_metadata(
             couple_config, ref_grid_data[i].name), ref_grid_data[i].metadata))
       PUT_ERR("ERROR in yac_couple_config_grid_get_metadata");
@@ -1072,6 +1079,9 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
   if (rank == 1)
     yac_couple_config_grid_set_metadata(
       couple_config, "grid2", "grid2_meta");
+  if (rank == 0)
+    yac_couple_config_grid_set_output_filename(
+      couple_config, "grid4", "grid4.nc");
 
   yac_couple_config_add_component(couple_config, "ICON-O");
   yac_couple_config_add_component(couple_config, "ICON-A");
@@ -1235,6 +1245,8 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
     couple_config, "grid1", "grid1_meta");
   yac_couple_config_grid_set_metadata(
     couple_config, "grid2", "grid2_meta");
+  yac_couple_config_grid_set_output_filename(
+    couple_config, "grid4", "grid4.nc");
   yac_couple_config_component_add_field(
     couple_config, "ICON-O", "grid1", "sea_surface_temperature",
     yac_time_to_ISO("1", C_SECOND), 3);

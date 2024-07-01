@@ -103,6 +103,11 @@ size_t yac_couple_config_get_grid_idx(
   struct yac_couple_config * couple_config, char const * grid_name);
 char const * yac_couple_config_get_grid_name(
   struct yac_couple_config * couple_config, size_t grid_idx);
+void yac_couple_config_grid_set_output_filename(
+  struct yac_couple_config * couple_config, const char * grid_name,
+  char const * output_filename);
+const char* yac_couple_config_grid_get_output_filename(
+  struct yac_couple_config * couple_config, const char * grid_name);
 
 // fields
 void yac_couple_config_component_add_field(
