@@ -152,6 +152,12 @@ struct field_config {
   size_t collection_size;
 };
 
+struct output_grid {
+  char const * grid_name;
+  char const * filename;
+  struct yac_basic_grid * grid;
+};
+
 static struct yac_basic_grid * get_basic_grid(
   const char * grid_name, struct yac_basic_grid ** grids, size_t num_grids,
   int * delete_flag) {
@@ -897,6 +903,96 @@ static void get_interp_fields_from_coupling_field(
   *num_fields = num_fields_;
 }
 
+static void get_output_grids(
+  struct yac_instance * instance, struct yac_basic_grid ** local_grids,
+  size_t num_local_grids, struct output_grid ** output_grids,
+  size_t * output_grid_count) {
+
+  struct yac_couple_config * couple_config = instance->couple_config;
+
+  // count number of output grids
+  size_t num_grids = yac_couple_config_get_num_grids(couple_config);
+  *output_grid_count = 0;
+  for (size_t grid_idx = 0; grid_idx < num_grids; ++grid_idx)
+    if (yac_couple_config_grid_get_output_filename(
+          couple_config,
+          yac_couple_config_get_grid_name(couple_config, grid_idx)) != NULL)
+      ++*output_grid_count;
+
+  *output_grids = xmalloc(*output_grid_count * sizeof(**output_grids));
+
+  // extract output grids and check whether the respective grids are
+  // locally available
+  for (size_t grid_idx = 0, output_grid_idx = 0; grid_idx < num_grids; ++grid_idx) {
+    char const * grid_name =
+      yac_couple_config_get_grid_name(couple_config, grid_idx);
+    char const * filename =
+      yac_couple_config_grid_get_output_filename(couple_config, grid_name);
+    if (filename != NULL) {
+      struct yac_basic_grid * local_grid = NULL;
+      for (size_t i = 0; (i < num_local_grids) && (local_grid == NULL); ++i)
+        if (!strcmp(grid_name, yac_basic_grid_get_name(local_grids[i])))
+          local_grid = local_grids[i];
+      (*output_grids)[output_grid_idx].grid_name = grid_name;
+      (*output_grids)[output_grid_idx].filename = filename;
+      (*output_grids)[output_grid_idx].grid = local_grid;
+      ++output_grid_idx;
+    }
+  }
+}
+
+static int compare_output_grids(const void * a, const void * b) {
+
+  return
+    strcmp(
+      ((struct output_grid*)a)->grid_name,
+      ((struct output_grid*)b)->grid_name);
+}
+
+static void write_grids_to_file(
+  struct yac_instance * instance, struct yac_basic_grid ** grids, size_t num_grids) {
+
+  MPI_Comm comm = instance->comm;
+
+  // get information about all grids that have to be written to file
+  struct output_grid * output_grids;
+  size_t output_grid_count;
+  get_output_grids(
+    instance, grids, num_grids, &output_grids, &output_grid_count);
+
+  // sort output grids
+  qsort(
+    output_grids, output_grid_count, sizeof(*output_grids),
+    compare_output_grids);
+
+  // for all grids that have to be written to file
+  for (size_t i = 0; i < output_grid_count; ++i) {
+
+    struct yac_basic_grid * grid = output_grids[i].grid;
+    int split_key = (grid != NULL)?1:MPI_UNDEFINED;
+
+    // generate a communicator containing all processes that
+    // have parts of the current grid locally available
+    MPI_Comm output_comm;
+    yac_mpi_call(MPI_Comm_split(comm, split_key, 0, &output_comm), comm);
+
+    // if the local process has some data of the grid locally available
+    if (grid != NULL) {
+
+      // write grid to file in parallel
+      yac_basic_grid_to_file_parallel(
+        grid, output_grids[i].filename, output_comm);
+
+      yac_mpi_call(MPI_Comm_free(&output_comm), comm);
+    }
+  }
+
+  free(output_grids);
+
+  // wait until all grids have been written
+  yac_mpi_call(MPI_Barrier(comm), comm);
+}
+
 static void generate_interpolations(
   struct yac_instance * instance, struct yac_basic_grid ** grids, size_t num_grids) {
 
@@ -1157,6 +1253,9 @@ void yac_instance_setup(
   yac_couple_config_sync(
     instance->couple_config, instance->comm,
     YAC_INSTANCE_CONFIG_OUTPUT_REF_ENDDEF);
+
+  // write grids to file (if enabled in coupling configuration)
+  write_grids_to_file(instance, grids, num_grids);
 
   generate_interpolations(instance, grids, num_grids);
 }

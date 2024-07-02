@@ -18,6 +18,7 @@
 #include "yac_mpi.h"
 #include "dist_grid_utils.h"
 #include "weight_file_common.h"
+#include "grid_file_common.h"
 #include "config_yaml.h"
 #include "interp_method_callback.h"
 #include "event.h"
@@ -120,9 +121,12 @@ int main(int argc, char** argv) {
         strcat(
           strcpy(
             malloc(strlen(argv[1]) + 32), argv[1]), "instance_test_1_1.yaml");
+      char const * grid_filename = "instance_test_1_1_grid2.nc";
       yac_yaml_read_coupling(
         yac_instance_get_couple_config(instance), yaml_filename,
         YAC_YAML_PARSER_DEFAULT);
+      yac_couple_config_grid_set_output_filename(
+        yac_instance_get_couple_config(instance), "grid2", grid_filename);
       free(yaml_filename);
 
       yac_instance_setup(instance, &grid, 1);
@@ -133,10 +137,17 @@ int main(int argc, char** argv) {
 
       MPI_Barrier(MPI_COMM_WORLD);
       if (rank == 0) {
+
         unlink("comp_1.err");
         unlink("comp_2.err");
         unlink("comp_1.log");
         unlink("comp_2.log");
+
+        check_grid_file(
+          grid_filename, "grid2", 1, 4,
+          (double[]){0,0,1,1}, (double[]){0.5,1.5,1.5,0.5}, NULL, NULL,
+          (yac_int[]){0}, (int[]){1});
+        unlink(grid_filename);
       }
       MPI_Barrier(MPI_COMM_WORLD);
     }
