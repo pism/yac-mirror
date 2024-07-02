@@ -235,6 +235,7 @@ void check_grid_file(
 
   if (match_count != ref_num_cells) PUT_ERR("missing cells");
 
+  free(cmk);
   free(gid);
   free(lat);
   free(lon);
