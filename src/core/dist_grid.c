@@ -5072,6 +5072,7 @@ void yac_dist_grid_pair_do_nnn_search(
   free(result_coords);
   free(result_points);
   free(num_request_results);
+  free(coord_buffer);
 
   MPI_Datatype nnn_search_result_dt =
     yac_get_nnn_search_result_mpi_datatype(n, comm);
