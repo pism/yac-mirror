@@ -4720,6 +4720,8 @@ static void do_nnn_search_local(
     result_coords, result_coords_array_size, result_points,
     result_points_array_size, num_results);
 
+  yac_delete_point_sphere_part_search(sphere_part);
+
   // get the maximum number of results found per search point (can be more
   // than n, if multiple result distances are identical)
   size_t max_num_results = 0;
