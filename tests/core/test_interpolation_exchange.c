@@ -19,6 +19,12 @@ static void check_exchange(
   struct yac_interpolation_exchange * exchange,
   int is_source, int is_target, int optional_put_get);
 
+#if defined __NVCOMPILER && __NVCOMPILER_MAJOR__ == 24 && __NVCOMPILER_MINOR__ >= 3
+// Starting version 24.3, NVHPC generates invalid code for the main function
+// when the optimization level is set to 2 or higher. To circumvent the issue,
+// we override whatever optimization level set on the command line with 0:
+#  pragma routine opt 0
+#endif
 int main(void) {
 
   MPI_Init(NULL, NULL);
