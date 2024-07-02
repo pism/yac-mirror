@@ -16,6 +16,8 @@ libtest_a_SOURCES = \
 
 if HAVE_NETCDF
 libtest_a_SOURCES += \
+    grid_file_common.c \
+    grid_file_common.h \
     weight_file_common.c \
     weight_file_common.h
 endif
