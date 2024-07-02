@@ -541,6 +541,7 @@ static void create_grid_file(
   char lon_var_name[4 + grid_name_len];
   char gid_var_name[4 + grid_name_len];
   char cmk_var_name[4 + grid_name_len];
+  char rnk_var_name[4 + grid_name_len];
   char const * unit_att = "units";
   char const * coord_unit = "degree";
 
@@ -554,6 +555,7 @@ static void create_grid_file(
   snprintf(lon_var_name, 4 + grid_name_len, "%s.lon", grid_name);
   snprintf(gid_var_name, 4 + grid_name_len, "%s.gid", grid_name);
   snprintf(cmk_var_name, 4 + grid_name_len, "%s.cmk", grid_name);
+  snprintf(rnk_var_name, 4 + grid_name_len, "%s.rnk", grid_name);
 
   int ncid;
 
@@ -597,6 +599,8 @@ static void create_grid_file(
   if (core_cell_mask_available)
     def_var(
       filename, ncid, cmk_var_name, NC_INT, 2, cell_dims, NULL, NULL, file_is_new);
+  def_var(
+    filename, ncid, rnk_var_name, NC_INT, 2, cell_dims, NULL, NULL, file_is_new);
 
   time_t now = time(NULL);
   char str_now_UTC[32];
@@ -881,7 +885,15 @@ void yac_basic_grid_to_file_parallel(
       sendbuffer_dble, sendcounts, sdispls, MPI_DOUBLE,
       recvbuffer_dble, recvcounts, rdispls, MPI_DOUBLE, comm), comm);
 
-  free(int_buffer);
+  for (int i = 0,
+       mult = 2 * (max_num_vertices_per_cell + cell_center_coords_avaiable);
+       i < comm_size; ++i) {
+    sendcounts[i] /= mult;
+    recvcounts[i] /= mult;
+    sdispls[i] /= mult;
+    rdispls[i] /= mult;
+  }
+
   free(sendbuffer_dble);
   free(sendbuffer_int);
 
@@ -909,6 +921,7 @@ void yac_basic_grid_to_file_parallel(
     char lon_var_name[4 + grid_name_len];
     char gid_var_name[4 + grid_name_len];
     char cmk_var_name[4 + grid_name_len];
+    char rnk_var_name[4 + grid_name_len];
 
     snprintf(cla_var_name, 4 + grid_name_len, "%s.cla", grid->name);
     snprintf(clo_var_name, 4 + grid_name_len, "%s.clo", grid->name);
@@ -916,6 +929,7 @@ void yac_basic_grid_to_file_parallel(
     snprintf(lon_var_name, 4 + grid_name_len, "%s.lon", grid->name);
     snprintf(gid_var_name, 4 + grid_name_len, "%s.gid", grid->name);
     snprintf(cmk_var_name, 4 + grid_name_len, "%s.cmk", grid->name);
+    snprintf(rnk_var_name, 4 + grid_name_len, "%s.rnk", grid->name);
 
     int cla_var_id, clo_var_id;
     yac_nc_inq_varid(ncid, cla_var_name, &cla_var_id);
@@ -977,9 +991,7 @@ void yac_basic_grid_to_file_parallel(
 
     free(write_buffer_dble);
 
-    int * write_buffer_int =
-      (cell_global_ids_available || core_cell_mask_available)?
-        xmalloc(recv_count * sizeof(*write_buffer_int)):NULL;
+    int * write_buffer_int = xmalloc(recv_count * sizeof(*write_buffer_int));
 
     if (cell_global_ids_available) {
 
@@ -1012,12 +1024,29 @@ void yac_basic_grid_to_file_parallel(
         nc_put_vara_int(ncid, cmk_var_id, start, count, write_buffer_int));
     }
 
+    {
+      int rnk_var_id;
+      yac_nc_inq_varid(ncid, rnk_var_name, &rnk_var_id);
+
+      size_t start[2] = {0, io_start_idx};
+      size_t count[2] = {1, recv_count};
+
+      // owner ranks
+      size_t i = 0;
+      for (int rank = 0; rank < comm_size; ++rank)
+        for (int j = 0; j < recvcounts[rank]; ++j, ++i)
+          write_buffer_int[i] = rank;
+      YAC_HANDLE_ERROR(
+        nc_put_vara_int(ncid, rnk_var_id, start, count, write_buffer_int));
+    }
+
     free(write_buffer_int);
 
     // close weight file
     YAC_HANDLE_ERROR(nc_close(ncid));
   }
 
+  free(int_buffer);
   free(recvbuffer_int);
   free(recvbuffer_dble);
 
