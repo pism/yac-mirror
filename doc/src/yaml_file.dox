@@ -71,6 +71,20 @@ respective components are being ignored.
           filetype: json
       \endcode
 
+  - **output_grids**
+
+    Write out grids defined by the user to file in parallel (see \ref io_config_detail).
+    The user can provide a list of grids to be written to file
+
+    - **grid_name**
+
+      Name of the grid (as provided in the \ref phase_def_grid)
+
+    - **file_name**
+
+      Name of the grid file\n
+      Multiple grids can be written to the same file
+
 - **coupling**
 
   List of fields to be coupled and their configuration.\n
