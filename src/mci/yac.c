@@ -2895,7 +2895,8 @@ void yac_csync_def ( void ){
 void yac_cenddef_instance(int yac_instance_id) {
 
   yac_instance_setup(
-    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"));
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
+    grids, num_grids);
 }
 
 void yac_cenddef (void) {
@@ -2910,7 +2911,7 @@ void yac_cenddef_and_emit_config_instance(
   *config =
     yac_instance_setup_and_emit_config(
       yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
-      emit_flags);
+      grids, num_grids, emit_flags);
 }
 
 void yac_cenddef_and_emit_config ( int emit_flags, char ** config ) {

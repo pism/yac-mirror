@@ -152,28 +152,17 @@ struct field_config {
   size_t collection_size;
 };
 
-static struct yac_basic_grid *
-  get_basic_grid(const char * grid_name, char const * component_name,
-                 size_t num_fields, struct coupling_field ** coupling_fields,
-                 int * delete_flag) {
+static struct yac_basic_grid * get_basic_grid(
+  const char * grid_name, struct yac_basic_grid ** grids, size_t num_grids,
+  int * delete_flag) {
 
-  *delete_flag = 0;
+  struct yac_basic_grid * grid = NULL;
+  for (size_t i = 0; (i < num_grids) && (grid == NULL); ++i)
+    if (!strcmp(grid_name, yac_basic_grid_get_name(grids[i])))
+      grid = grids[i];
 
-  for (size_t i = 0; i < num_fields; ++i) {
-
-    struct coupling_field * field = coupling_fields[i];
-
-    if (strcmp(component_name, yac_get_coupling_field_comp_name(field)))
-      continue;
-
-    struct yac_basic_grid * grid = yac_coupling_field_get_basic_grid(field);
-
-    if (strcmp(grid_name, yac_basic_grid_get_name(grid)) == 0)
-      return grid;
-  }
-
-  *delete_flag = 1;
-  return yac_basic_grid_empty_new(grid_name);
+  *delete_flag = grid == NULL;
+  return (grid == NULL)?yac_basic_grid_empty_new(grid_name):grid;
 }
 
 static
@@ -908,7 +897,8 @@ static void get_interp_fields_from_coupling_field(
   *num_fields = num_fields_;
 }
 
-static void generate_interpolations(struct yac_instance * instance) {
+static void generate_interpolations(
+  struct yac_instance * instance, struct yac_basic_grid ** grids, size_t num_grids) {
 
   MPI_Comm comm = instance->comm;
 
@@ -986,18 +976,11 @@ static void generate_interpolations(struct yac_instance * instance) {
       char const * grid_names[2] =
         {curr_comp_grid_pair->config[0].grid_name,
          curr_comp_grid_pair->config[1].grid_name};
-      char const * component_names[2] =
-        {curr_comp_grid_pair->config[0].comp_name,
-         curr_comp_grid_pair->config[1].comp_name};
 
       int delete_flags[2];
       struct yac_basic_grid * basic_grid[2] =
-        {get_basic_grid(
-           grid_names[0], component_names[0], instance->num_cpl_fields,
-           instance->cpl_fields, &delete_flags[0]),
-         get_basic_grid(
-           grid_names[1], component_names[1], instance->num_cpl_fields,
-           instance->cpl_fields, &delete_flags[1])};
+        {get_basic_grid(grid_names[0], grids, num_grids, &delete_flags[0]),
+         get_basic_grid(grid_names[1], grids, num_grids, &delete_flags[1])};
 
       dist_grid_pair =
         yac_dist_grid_pair_new(basic_grid[0], basic_grid[1], comp_pair_comm);
@@ -1157,7 +1140,8 @@ void yac_instance_sync_def(struct yac_instance * instance) {
     YAC_INSTANCE_CONFIG_OUTPUT_REF_SYNC);
 }
 
-void yac_instance_setup(struct yac_instance * instance) {
+void yac_instance_setup(
+  struct yac_instance * instance, struct yac_basic_grid ** grids, size_t num_grids) {
   // if definitions have not yet been synced
   int requires_def_sync = (instance->phase == INSTANCE_DEFINITION_COMP);
   if (requires_def_sync)
@@ -1174,13 +1158,14 @@ void yac_instance_setup(struct yac_instance * instance) {
     instance->couple_config, instance->comm,
     YAC_INSTANCE_CONFIG_OUTPUT_REF_ENDDEF);
 
-  generate_interpolations(instance);
+  generate_interpolations(instance, grids, num_grids);
 }
 
 char * yac_instance_setup_and_emit_config(
-  struct yac_instance * instance, int emit_flags) {
+  struct yac_instance * instance, struct yac_basic_grid ** grids,
+  size_t num_grids, int emit_flags) {
 
-  yac_instance_setup(instance);
+  yac_instance_setup(instance, grids, num_grids);
 
   return yac_yaml_emit_coupling(instance->couple_config, emit_flags);
 }

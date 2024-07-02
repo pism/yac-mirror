@@ -390,7 +390,7 @@ static void run_test_configuration(struct field_config test_config[2][3][4]) {
   free(timestep[1]);
   free(timestep[0]);
 
-  yac_instance_setup(instance);
+  yac_instance_setup(instance, &grid[0][0], 2 * 4);
 
   yac_instance_delete(instance);
 

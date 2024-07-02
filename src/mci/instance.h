@@ -183,14 +183,19 @@ void yac_instance_sync_def(struct yac_instance * instance);
 /**
  * initiates the generation of all data structures required for
  * interpolation
- * @param[in] instance yac instance
+ * @param[in] instance  yac instance
+ * @param[in] grids     all locally available basic grids
+ * @param[in] num_grids number of locally available basic grids
  */
-void yac_instance_setup(struct yac_instance * instance);
+void yac_instance_setup(
+  struct yac_instance * instance, struct yac_basic_grid ** grids, size_t num_grids);
 
 /**
  * initiates the generation of all data structures required for
  * interpolation
  * @param[in] instance   yac instance
+ * @param[in] grids     all locally available basic grids
+ * @param[in] num_grids number of locally available basic grids
  * @param[in] emit_flags flags for configuring the generated coupling
  *                       configuration output
  *                       (\ref YAC_YAML_EMITTER_DEFAULT or
@@ -198,7 +203,8 @@ void yac_instance_setup(struct yac_instance * instance);
  * @return string containing coupling configuration
  */
 char * yac_instance_setup_and_emit_config(
-  struct yac_instance * instance, int emit_flags);
+  struct yac_instance * instance, struct yac_basic_grid ** grids,
+  size_t num_grids, int emit_flags);
 
 /**
  * returns a communicator containing all processes of the provided components

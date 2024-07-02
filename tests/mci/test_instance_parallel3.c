@@ -155,7 +155,7 @@ int main (void) {
           instance, field_name[i][j][k], local_component_names[i],
           grid[i], &interp_fields[i], 1, 1, timestep);
 
-  yac_instance_setup(instance);
+  yac_instance_setup(instance, grid, sizeof(grid) / sizeof(grid[0]));
 
   yac_instance_delete(instance);
 

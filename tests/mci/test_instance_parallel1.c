@@ -72,7 +72,7 @@ int main(int argc, char** argv) {
 
       yac_instance_def_components(instance, NULL, 0);
 
-      yac_instance_setup(instance);
+      yac_instance_setup(instance, NULL, 0);
 
       yac_instance_delete(instance);
     }
@@ -125,7 +125,7 @@ int main(int argc, char** argv) {
         YAC_YAML_PARSER_DEFAULT);
       free(yaml_filename);
 
-      yac_instance_setup(instance);
+      yac_instance_setup(instance, &grid, 1);
 
       yac_instance_delete(instance);
 
@@ -196,7 +196,7 @@ int main(int argc, char** argv) {
         YAC_YAML_PARSER_DEFAULT);
       free(yaml_filename);
 
-      yac_instance_setup(instance);
+      yac_instance_setup(instance, &grid, 1);
 
       yac_instance_delete(instance);
 
@@ -265,7 +265,7 @@ int main(int argc, char** argv) {
         YAC_YAML_PARSER_DEFAULT);
       free(yaml_filename);
 
-      yac_instance_setup(instance);
+      yac_instance_setup(instance, &grid, 1);
 
       yac_instance_delete(instance);
 
@@ -324,7 +324,7 @@ int main(int argc, char** argv) {
         YAC_YAML_PARSER_DEFAULT);
       free(yaml_filename);
 
-      yac_instance_setup(instance);
+      yac_instance_setup(instance, &grid, 1);
 
       yac_instance_delete(instance);
 
@@ -375,7 +375,7 @@ int main(int argc, char** argv) {
         YAC_YAML_PARSER_DEFAULT);
       free(yaml_filename);
 
-      yac_instance_setup(instance);
+      yac_instance_setup(instance, &grid, 1);
 
       yac_instance_delete(instance);
 
@@ -437,7 +437,7 @@ int main(int argc, char** argv) {
         YAC_YAML_PARSER_DEFAULT);
       free(yaml_filename);
 
-      yac_instance_setup(instance);
+      yac_instance_setup(instance, &grid, 1);
 
       // ensure that the weight file has been written
       MPI_Barrier(MPI_COMM_WORLD);
@@ -518,7 +518,7 @@ int main(int argc, char** argv) {
           interp_fields, 1, collection_size, timestep_iso8601);
       }
 
-      yac_instance_setup(instance);
+      yac_instance_setup(instance, &grid, 1);
 
       // ensure that the weight file has been written
       MPI_Barrier(MPI_COMM_WORLD);
@@ -591,7 +591,7 @@ int main(int argc, char** argv) {
         YAC_YAML_PARSER_DEFAULT);
       free(yaml_filename);
 
-      yac_instance_setup(instance);
+      yac_instance_setup(instance, &grid, 1);
 
       yac_instance_delete(instance);
 
@@ -730,7 +730,7 @@ int main(int argc, char** argv) {
         YAC_YAML_PARSER_DEFAULT);
       free(yaml_filename);
 
-      yac_instance_setup(instance);
+      yac_instance_setup(instance, &grid, 1);
 
       yac_instance_delete(instance);
       if (rank == 0) unlink(weight_file_name);
@@ -797,7 +797,7 @@ int main(int argc, char** argv) {
           YAC_YAML_PARSER_DEFAULT);
         free(yaml_filename);
 
-        yac_instance_setup(instance);
+        yac_instance_setup(instance, &grid, 1);
 
         yac_instance_delete(instance);
       }
