@@ -129,13 +129,18 @@ enum yaml_couple_key_types {
 
 enum yaml_debug_key_types {
   GLOBAL_CONFIG,
+  OUTPUT_GRIDS,
 };
 
 enum yaml_debug_global_config_sync_loc_key_types {
-
   GLOBAL_CONFIG_SYNC_LOC_DEF_COMP,
   GLOBAL_CONFIG_SYNC_LOC_SYNC_DEF,
   GLOBAL_CONFIG_SYNC_LOC_ENDDEF,
+};
+
+enum yaml_debug_output_grid_key_types{
+  OUTPUT_GRID_GRID_NAME,
+  OUTPUT_GRID_FILE_NAME
 };
 
 #define CAST_NAME_TYPE_PAIRS(...) (struct yac_name_type_pair[]) {__VA_ARGS__}
@@ -187,6 +192,11 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(ENDDEF, GLOBAL_CONFIG_SYNC_LOC_ENDDEF))
 
 DEF_NAME_TYPE_PAIRS(
+  yaml_debug_output_grid_keys,
+  DEF_NAME_TYPE_PAIR(grid_name, OUTPUT_GRID_GRID_NAME),
+  DEF_NAME_TYPE_PAIR(file_name, OUTPUT_GRID_FILE_NAME))
+
+DEF_NAME_TYPE_PAIRS(
   bool_names,
   DEF_NAME_TYPE_PAIR(true,  true),
   DEF_NAME_TYPE_PAIR(TRUE,  true),
@@ -229,7 +239,8 @@ DEF_NAME_TYPE_PAIRS(
 
 DEF_NAME_TYPE_PAIRS(
   yaml_debug_keys,
-  DEF_NAME_TYPE_PAIR(global_config, GLOBAL_CONFIG))
+  DEF_NAME_TYPE_PAIR(global_config, GLOBAL_CONFIG),
+  DEF_NAME_TYPE_PAIR(output_grids, OUTPUT_GRIDS))
 
 DEF_NAME_TYPE_PAIRS(
   config_filetypes,
@@ -1480,7 +1491,7 @@ static void yaml_parse_debug_global_config(
   YAML_ASSERT(
     fy_node_is_mapping(global_config_node),
     "unsupported debug global config node type "
-    "(debug global config is expected to be defined as a mapping");
+    "(debug global config is expected to be defined as a mapping)");
 
   struct debug_global_config_buffer global_config_buffer = {
     .def_comp = {.filename = NULL, .filetype = YAC_CONFIG_FILETYPE_YAML},
@@ -1513,6 +1524,84 @@ static void yaml_parse_debug_global_config(
       YAC_INSTANCE_CONFIG_OUTPUT_REF_ENDDEF);
 }
 
+static void yaml_parse_output_grid_pair(
+  char const ** grid_name, char const ** file_name,
+  fy_node_pair_t output_grid_pair, char const * yaml_filename) {
+
+  enum yaml_debug_output_grid_key_types output_grid_key_type =
+    (enum yaml_debug_output_grid_key_types)
+      yaml_parse_enum_value(
+        yaml_debug_output_grid_keys, num_yaml_debug_output_grid_keys,
+        fy_node_pair_key(output_grid_pair),
+        "output grid parameter name", yaml_filename);
+  char const * debug_output_key_name =
+    yac_name_type_pair_get_name(
+      yaml_debug_output_grid_keys, num_yaml_debug_output_grid_keys,
+      output_grid_key_type);
+
+  fy_node_t value_node = fy_node_pair_value(output_grid_pair);
+
+  switch(output_grid_key_type) {
+    default:
+    case(OUTPUT_GRID_GRID_NAME): {
+      *grid_name =
+        yaml_parse_string_value(value_node, debug_output_key_name, yaml_filename);
+      break;
+    }
+    case(OUTPUT_GRID_FILE_NAME): {
+      *file_name =
+        yaml_parse_string_value(value_node, debug_output_key_name, yaml_filename);
+      break;
+    }
+  };
+}
+
+static void yaml_parse_output_grid(
+  struct yac_couple_config * couple_config, fy_node_t output_grid_node,
+  char const * yaml_filename) {
+  char const * routine_name = "yaml_parse_output_grid";
+
+  YAML_ASSERT(
+    fy_node_is_mapping(output_grid_node),
+    "unsupported output grid node type "
+    "(output grids are expected to be defined as a mapping)");
+
+  char const * grid_name = NULL;
+  char const * file_name = NULL;
+
+  // parse output grid
+  void * iter = NULL;
+  fy_node_pair_t pair;
+  while ((pair = fy_node_mapping_iterate(output_grid_node, &iter)))
+    yaml_parse_output_grid_pair(&grid_name, &file_name, pair, yaml_filename);
+
+  YAML_ASSERT(grid_name, "missing grid name");
+  YAML_ASSERT_F(file_name, "missing file name for grid \"%s\"", grid_name);
+
+  yac_couple_config_add_grid(couple_config, grid_name);
+  yac_couple_config_grid_set_output_filename(
+    couple_config, grid_name, file_name);
+}
+
+static void yaml_parse_debug_output_grids(
+  struct yac_couple_config * couple_config, fy_node_t output_grids_node,
+  char const * yaml_filename) {
+  char const * routine_name = "yaml_parse_debug_output_grids";
+
+  YAML_ASSERT(
+    fy_node_is_sequence(output_grids_node),
+    "unsupported debug output grids node type "
+    "(debug output grids is expected to be defined as a sequence)");
+
+  // parse output grids
+  void * iter = NULL;
+  fy_node_t output_grid_node;
+  while ((output_grid_node =
+            fy_node_sequence_iterate(output_grids_node, &iter)))
+    yaml_parse_output_grid(
+      couple_config, output_grid_node, yaml_filename);
+}
+
 static void yaml_parse_debug_map_pair(
   struct yac_couple_config * couple_config, fy_node_pair_t debug_pair,
   const char * yaml_filename) {
@@ -1530,6 +1619,10 @@ static void yaml_parse_debug_map_pair(
     default:
     case(GLOBAL_CONFIG):
       yaml_parse_debug_global_config(
+        couple_config, value_node, yaml_filename);
+      break;
+    case(OUTPUT_GRIDS):
+      yaml_parse_debug_output_grids(
         couple_config, value_node, yaml_filename);
       break;
   };
@@ -2296,6 +2389,103 @@ static void yac_yaml_append_couple_nodes(
       coupling_node, couple_config, couple_idx, field_couple_idx);
 }
 
+static fy_node_t yac_yaml_create_output_grid_node(
+  fy_document_t document, char const * grid_name, char const * file_name) {
+
+  fy_node_t output_grid_node = fy_node_create_mapping(document);
+  YAC_ASSERT(
+    output_grid_node, "ERROR(yac_yaml_create_output_grid_node): "
+    "failed to create mapping node");
+
+  yac_yaml_map_append_scalar(
+    output_grid_node,
+    yac_name_type_pair_get_name(
+      yaml_debug_output_grid_keys, num_yaml_debug_output_grid_keys,
+      OUTPUT_GRID_GRID_NAME),
+    grid_name);
+  yac_yaml_map_append_scalar(
+    output_grid_node,
+    yac_name_type_pair_get_name(
+      yaml_debug_output_grid_keys, num_yaml_debug_output_grid_keys,
+      OUTPUT_GRID_FILE_NAME),
+    file_name);
+
+  return output_grid_node;
+}
+
+static fy_node_t yac_yaml_create_output_grids_node(
+  fy_document_t document, struct yac_couple_config * couple_config) {
+
+  // count the number of output grids
+  size_t num_output_grids = 0;
+  size_t num_grids =
+    yac_couple_config_get_num_grids(couple_config);
+  for (size_t grid_idx = 0; grid_idx < num_grids; ++grid_idx)
+    if (yac_couple_config_grid_get_output_filename(
+          couple_config,
+          yac_couple_config_get_grid_name(couple_config, grid_idx)) != NULL)
+      ++num_output_grids;
+
+  fy_node_t output_grids_node = NULL;
+
+  if (num_output_grids > 0) {
+
+    // create output grids node
+    output_grids_node = fy_node_create_sequence(document);
+    YAC_ASSERT(
+      output_grids_node, "ERROR(yac_yaml_create_output_grids_node): "
+      "failed to create sequence node");
+
+    // for all output grids
+    for (size_t grid_idx = 0; grid_idx < num_grids; ++grid_idx) {
+
+      char const * grid_name =
+        yac_couple_config_get_grid_name(couple_config, grid_idx);
+      char const * file_name =
+        yac_couple_config_grid_get_output_filename(couple_config, grid_name);
+
+      if (file_name != NULL) {
+        int appending_failed =
+          fy_node_sequence_append(
+            output_grids_node,
+            yac_yaml_create_output_grid_node(document, grid_name, file_name));
+        YAC_ASSERT(
+          !appending_failed, "ERROR(yac_yaml_create_output_grids_node): "
+          "failed to append output grid node");
+      }
+    }
+  }
+
+  return output_grids_node;
+}
+
+static fy_node_t yac_yaml_create_debug_node(
+  fy_document_t document, struct yac_couple_config * couple_config) {
+
+  fy_node_t debug_node = NULL;
+
+  fy_node_t output_grids_node =
+    yac_yaml_create_output_grids_node(document, couple_config);
+
+  if (output_grids_node != NULL) {
+
+    // create debug node
+    debug_node = fy_node_create_mapping(document);
+    YAC_ASSERT(
+      debug_node, "ERROR(yac_yaml_create_debug_node): "
+      "failed to create mapping node");
+
+    // add output grids node
+    yac_yaml_map_append(
+      debug_node,
+      yac_name_type_pair_get_name(
+        yaml_debug_keys, num_yaml_debug_keys, OUTPUT_GRIDS),
+      output_grids_node);
+  }
+
+  return debug_node;
+}
+
 static fy_node_t yac_yaml_create_coupling_node(
   fy_document_t document, struct yac_couple_config * couple_config) {
 
@@ -2333,6 +2523,13 @@ char * yac_yaml_emit_coupling(
   YAC_ASSERT(
     root_node,
     "ERROR(yac_yaml_write_coupling): failed to create mapping node");
+
+  // add debug
+  yac_yaml_map_append(
+    root_node,
+    yac_name_type_pair_get_name(
+      yaml_base_keys, num_yaml_base_keys, DEBUG),
+    yac_yaml_create_debug_node(document, couple_config));
 
   // add start datetime
   yac_yaml_map_append_scalar(
