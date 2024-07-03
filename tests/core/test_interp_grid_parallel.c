@@ -79,6 +79,14 @@ int main(int argc, char** argv) {
       yac_interp_grid_new(grid_pair, grid_names[0], grid_names[1],
                           num_src_fields, src_fields, tgt_field);
 
+    if (strcmp(
+          yac_interp_grid_get_src_grid_name(interp_grid), grid_names[0]))
+      PUT_ERR("error in yac_interp_grid_get_src_grid_name");
+
+    if (strcmp(
+          yac_interp_grid_get_tgt_grid_name(interp_grid), grid_names[1]))
+      PUT_ERR("error in yac_interp_grid_get_tgt_grid_name");
+
     if (yac_interp_grid_get_num_src_fields(interp_grid) != 1)
       PUT_ERR("error in yac_interp_grid_get_num_src_fields");
 

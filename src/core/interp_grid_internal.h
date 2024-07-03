@@ -9,6 +9,20 @@
 #include "dist_grid_internal.h"
 
 /**
+ * gets the name of the source grid
+ * @param[in] interp_grid interpolation grid
+ */
+char const * yac_interp_grid_get_src_grid_name(
+  struct yac_interp_grid * interp_grid);
+
+/**
+ * gets the name of the target grid
+ * @param[in] interp_grid interpolation grid
+ */
+char const * yac_interp_grid_get_tgt_grid_name(
+  struct yac_interp_grid * interp_grid);
+
+/**
  * gets all unmasked points available in the local part of the
  * distributed source grids
  * @param[in]  interp_grid   interpolation grid

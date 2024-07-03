@@ -74,6 +74,16 @@ struct yac_interp_grid * yac_interp_grid_new_f2c(
       src_fields, tgt_field);
 }
 
+char const * yac_interp_grid_get_src_grid_name(
+  struct yac_interp_grid * interp_grid) {
+  return interp_grid->src_grid_name;
+}
+
+char const * yac_interp_grid_get_tgt_grid_name(
+  struct yac_interp_grid * interp_grid) {
+  return interp_grid->tgt_grid_name;
+}
+
 void yac_interp_grid_get_src_points(
   struct yac_interp_grid * interp_grid, size_t src_field_idx,
   size_t ** src_indices, size_t * count) {
