@@ -336,7 +336,7 @@ static int gen_field_user_file(int yac_id) {
   int interp_stack;
   yac_cget_interp_stack_config(&interp_stack);
   yac_cadd_interp_stack_config_user_file(
-      interp_stack, weight_file_name, "grid1", "grid2");
+      interp_stack, weight_file_name);
   return gen_field(yac_id, "user_file", interp_stack);
 }
 

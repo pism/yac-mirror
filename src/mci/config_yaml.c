@@ -534,23 +534,10 @@ DEF_INTERP_METHOD(user_file,
   YAML_ASSERT(
     parameters[0].str_value,
     "parameter \"filename\" of interpolation method \"user file\" is unset")
-  YAML_ASSERT(
-    field_buffer->src.grid_name,
-    "source grid name has to be defined before "
-    "the definition of interpolation method \"user_file\"")
-  YAML_ASSERT(
-    field_buffer->tgt.grid_name,
-    "target grid name has to be defined before "
-    "the definition of interpolation method \"user_file\"")
   DEF_INTERP_STACK_ADD(user_file,
-    (char*)(parameters[0].str_value),
-    (char*)(field_buffer->src.grid_name),
-    (char*)(field_buffer->tgt.grid_name)),
-  char const * src_grid_name;
-  char const * tgt_grid_name;
+    (char*)(parameters[0].str_value)),
   DEF_INTERP_STACK_GET(user_file,
-    &parameter_values[0].str_value,
-    &src_grid_name, &tgt_grid_name),
+    &parameter_values[0].str_value),
   DEF_STR_PARAM(
     filename, YAC_INTERP_FILE_WEIGHT_FILE_NAME_DEFAULT,
     YAC_MAX_FILE_NAME_LENGTH))

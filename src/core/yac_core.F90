@@ -577,15 +577,13 @@ module yac_core
     end subroutine yac_interp_stack_config_add_hcsbb_c
 
     subroutine yac_interp_stack_config_add_user_file_c( &
-      interp_stack_config, filename, src_grid_name, tgt_grid_name) &
+      interp_stack_config, filename) &
       bind ( C, name='yac_interp_stack_config_add_user_file' )
 
       use, intrinsic :: iso_c_binding
 
       type(c_ptr), value     :: interp_stack_config
       character(kind=c_char) :: filename(*)
-      character(kind=c_char) :: src_grid_name(*)
-      character(kind=c_char) :: tgt_grid_name(*)
     end subroutine yac_interp_stack_config_add_user_file_c
 
     subroutine yac_interp_stack_config_add_fixed_c( &

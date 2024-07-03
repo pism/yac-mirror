@@ -52,8 +52,6 @@ union yac_interp_stack_config_entry {
   struct {
     enum yac_interpolation_list type;
     char filename[YAC_MAX_FILE_NAME_LENGTH];
-    char src_grid_name[YAC_MAX_FILE_NAME_LENGTH];
-    char tgt_grid_name[YAC_MAX_FILE_NAME_LENGTH];
   } user_file;
   struct {
     enum yac_interpolation_list type;
@@ -249,12 +247,7 @@ static int yac_interp_stack_config_entry_compare(
               b->fixed.value);
     }
     case (YAC_USER_FILE): {
-      int ret;
-      if ((ret = strcmp(a->user_file.filename, b->user_file.filename)))
-        return ret;
-      if ((ret = strcmp(a->user_file.src_grid_name, b->user_file.src_grid_name)))
-        return ret;
-      return strcmp(a->user_file.tgt_grid_name, b->user_file.tgt_grid_name);
+      return strcmp(a->user_file.filename, b->user_file.filename);
     }
     case (YAC_CHECK): {
       int ret;
@@ -359,10 +352,6 @@ struct interp_method ** yac_interp_stack_config_generate(
       case(YAC_USER_FILE): {
         char const * weight_file_name =
           interp_stack->config[i].user_file.filename;
-        char const * src_grid_name =
-          interp_stack->config[i].user_file.src_grid_name;
-        char const * tgt_grid_name =
-          interp_stack->config[i].user_file.tgt_grid_name;
         method_stack[i] =
           yac_interp_method_file_new(weight_file_name);
         break;
@@ -512,11 +501,7 @@ static size_t yac_interp_stack_config_get_entry_pack_size(
     case (YAC_USER_FILE):
       return (size_t)int_pack_size + // type
              yac_interp_stack_config_get_string_pack_size(
-               entry->user_file.filename, comm) +
-             yac_interp_stack_config_get_string_pack_size(
-               entry->user_file.src_grid_name, comm) +
-             yac_interp_stack_config_get_string_pack_size(
-               entry->user_file.tgt_grid_name, comm);
+               entry->user_file.filename, comm);
     case (YAC_CHECK):
       return (size_t)int_pack_size + // type
              yac_interp_stack_config_get_string_pack_size(
@@ -690,10 +675,6 @@ static void yac_interp_stack_config_pack_entry(
     case (YAC_USER_FILE): {
       yac_interp_stack_config_pack_string(
         entry->user_file.filename, buffer, buffer_size, position, comm);
-      yac_interp_stack_config_pack_string(
-        entry->user_file.src_grid_name, buffer, buffer_size, position, comm);
-      yac_interp_stack_config_pack_string(
-        entry->user_file.tgt_grid_name, buffer, buffer_size, position, comm);
       break;
     }
     case (YAC_CHECK): {
@@ -902,12 +883,6 @@ static void yac_interp_stack_config_unpack_entry(
       yac_interp_stack_config_unpack_n_string(
         buffer, buffer_size, position,
         entry->user_file.filename, YAC_MAX_FILE_NAME_LENGTH, comm);
-      yac_interp_stack_config_unpack_n_string(
-        buffer, buffer_size, position,
-        entry->user_file.src_grid_name, YAC_MAX_FILE_NAME_LENGTH, comm);
-      yac_interp_stack_config_unpack_n_string(
-        buffer, buffer_size, position,
-        entry->user_file.tgt_grid_name, YAC_MAX_FILE_NAME_LENGTH, comm);
       break;
     }
     case (YAC_CHECK): {
@@ -1209,26 +1184,17 @@ static void check_string(
 
 void yac_interp_stack_config_add_user_file(
   struct yac_interp_stack_config * interp_stack_config,
-  char const * filename, char const * src_grid_name,
-  char const * tgt_grid_name) {
+  char const * filename) {
 
   check_string(
     filename, __FILE__, __LINE__,
     "yac_interp_stack_config_add_user_file", "filename");
-  check_string(
-    src_grid_name, __FILE__, __LINE__,
-    "yac_interp_stack_config_add_user_file", "src_grid_name");
-  check_string(
-    tgt_grid_name, __FILE__, __LINE__,
-    "yac_interp_stack_config_add_user_file", "tgt_grid_name");
 
   union yac_interp_stack_config_entry * entry =
     yac_interp_stack_config_add_entry(interp_stack_config);
 
   entry->user_file.type = YAC_USER_FILE;
   strcpy(entry->user_file.filename, filename);
-  strcpy(entry->user_file.src_grid_name, src_grid_name);
-  strcpy(entry->user_file.tgt_grid_name, tgt_grid_name);
 }
 
 void yac_interp_stack_config_add_fixed(
@@ -1411,8 +1377,7 @@ void yac_interp_stack_config_entry_get_spmap(
 
 void yac_interp_stack_config_entry_get_user_file(
   union yac_interp_stack_config_entry const * interp_stack_entry,
-  char const ** filename, char const ** src_grid_name,
-  char const ** tgt_grid_name) {
+  char const ** filename) {
 
   YAC_ASSERT(
     interp_stack_entry->general.type == YAC_USER_FILE,
@@ -1420,8 +1385,6 @@ void yac_interp_stack_config_entry_get_user_file(
     "wrong interpolation stack entry type");
 
   *filename = interp_stack_entry->user_file.filename;
-  *src_grid_name = interp_stack_entry->user_file.src_grid_name;
-  *tgt_grid_name = interp_stack_entry->user_file.tgt_grid_name;
 }
 
 void yac_interp_stack_config_entry_get_fixed(

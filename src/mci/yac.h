@@ -2466,17 +2466,12 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
     of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] filename               weight file name
-     @param[in] src_grid_name          name of source grid
-     @param[in] tgt_grid_name          name of target grid
-     @remark YAC will read the wight file in parallel.
+     @remark YAC will read the weight file in parallel.
              This parallel output can be configured as described here:
              \ref io_config_detail
 */
      void yac_cadd_interp_stack_config_user_file(
-       int interp_stack_config_id,
-       char const * filename,
-       char const * src_grid_name,
-       char const * tgt_grid_name);
+       int interp_stack_config_id, char const * filename);
 
 /** adds fixed interpolation to the bottom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack

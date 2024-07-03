@@ -3616,16 +3616,14 @@ void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id) {
 }
 
 void yac_cadd_interp_stack_config_user_file(
-  int interp_stack_config_id, char const * filename, char const * src_grid_name,
-  char const * tgt_grid_name) {
+  int interp_stack_config_id, char const * filename) {
 
   struct yac_interp_stack_config * interp_stack_config =
     yac_unique_id_to_pointer(
       interp_stack_config_id, "interp_stack_config_id");
 
   yac_interp_stack_config_add_user_file(
-    interp_stack_config, filename, src_grid_name,
-    tgt_grid_name);
+    interp_stack_config, filename);
 }
 
 void yac_cadd_interp_stack_config_fixed(

@@ -2161,11 +2161,9 @@ module yac
     end subroutine yac_fadd_interp_stack_config_hcsbb
 
     subroutine yac_fadd_interp_stack_config_user_file(interp_stack_config_id, &
-         filename, src_grid_name, tgt_grid_name)
+         filename)
       integer, intent(in)     :: interp_stack_config_id
       character (len=*), intent(in) :: filename
-      character (len=*), intent(in) :: src_grid_name
-      character (len=*), intent(in) :: tgt_grid_name
     end subroutine yac_fadd_interp_stack_config_user_file
 
     subroutine yac_fadd_interp_stack_config_fixed(interp_stack_config_id, &

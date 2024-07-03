@@ -304,8 +304,7 @@ cdef extern from "yac.h":
       double src_sphere_radius, double tgt_sphere_radius)
   void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id)
   void yac_cadd_interp_stack_config_user_file(
-      int interp_stack_config_id, char * filename, char * src_grid_name,
-      char * tgt_grid_name)
+      int interp_stack_config_id, char * filename)
   void yac_cadd_interp_stack_config_fixed(
       int interp_stack_config_id, double value)
   void yac_cadd_interp_stack_config_check(
@@ -1417,15 +1416,13 @@ class InterpolationStack:
         _logger.debug(f"add_interp_stack_config_hcsbb interp_stack_id={self.interp_stack_id}")
         yac_cadd_interp_stack_config_hcsbb(self.interp_stack_id)
 
-    def add_user_file(self, filename : str, src_grid_name : str,
-                      tgt_grid_name : str):
+    def add_user_file(self, filename : str):
         """
         @see yac_cadd_interp_stack_config_user_file
         """
         _logger.debug(f"add_interp_stack_config_user_file interp_stack_id={self.interp_stack_id}")
         yac_cadd_interp_stack_config_user_file(self.interp_stack_id,
-                                               filename.encode(), src_grid_name.encode(),
-                                               tgt_grid_name.encode())
+                                               filename.encode())
 
     def add_fixed(self, value : _np.float64):
         """

@@ -255,8 +255,7 @@ PROGRAM main
     YAC_INTERP_SPMAP_TGT_SPHERE_RADIUS_DEFAULT_F)
   CALL yac_interp_stack_config_add_hcsbb_c(interp_stack_config)
   CALL yac_interp_stack_config_add_user_file_c( &
-    interp_stack_config, "test_fortran_api_weights.nc" // c_null_char, &
-    "unstruct_grid" // c_null_char, "unstruct_grid_ll" // c_null_char)
+    interp_stack_config, "test_fortran_api_weights.nc" // c_null_char)
   CALL yac_interp_stack_config_add_fixed_c( &
     interp_stack_config, -1.0_c_double)
   CALL yac_interp_stack_config_add_creep_c( &

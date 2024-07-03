@@ -7999,8 +7999,8 @@ subroutine yac_fadd_interp_stack_config_hcsbb(interp_stack_config_id)
 
 end subroutine yac_fadd_interp_stack_config_hcsbb
 
-subroutine yac_fadd_interp_stack_config_user_file(interp_stack_config_id, &
-     filename, src_grid_name, tgt_grid_name)
+subroutine yac_fadd_interp_stack_config_user_file( &
+     interp_stack_config_id, filename)
 
   use yac, dummy => yac_fadd_interp_stack_config_user_file
   use, intrinsic :: iso_c_binding, only : c_null_char
@@ -8010,15 +8010,12 @@ subroutine yac_fadd_interp_stack_config_user_file(interp_stack_config_id, &
   interface
 
      subroutine yac_cadd_interp_stack_config_user_file_c(  &
-          interp_stack_config_id, filename, src_grid_name, &
-          tgt_grid_name)                                   &
+          interp_stack_config_id, filename)                &
           bind ( c, name='yac_cadd_interp_stack_config_user_file' )
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
        integer ( kind=c_int ), value :: interp_stack_config_id
        character (kind=c_char), dimension(*) :: filename
-       character (kind=c_char), dimension(*) :: src_grid_name
-       character (kind=c_char), dimension(*) :: tgt_grid_name
 
      end subroutine yac_cadd_interp_stack_config_user_file_c
 
@@ -8026,14 +8023,10 @@ subroutine yac_fadd_interp_stack_config_user_file(interp_stack_config_id, &
 
   integer, intent(in)           :: interp_stack_config_id
   character (len=*), intent(in) :: filename
-  character (len=*), intent(in) :: src_grid_name
-  character (len=*), intent(in) :: tgt_grid_name
 
   call yac_cadd_interp_stack_config_user_file_c( &
          interp_stack_config_id,                 &
-         TRIM(filename) // c_null_char,          &
-         TRIM(src_grid_name) // c_null_char,     &
-         TRIM(tgt_grid_name) // c_null_char)
+         TRIM(filename) // c_null_char)
 
 end subroutine yac_fadd_interp_stack_config_user_file
 

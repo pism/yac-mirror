@@ -182,12 +182,7 @@ int main (void) {
     filename, ARGS(
       "test_interp_stack_config_file_a.nc",
       "test_interp_stack_config_file_b.nc"),
-    FOREACH_STRING(
-      src_grid_name, ARGS("src_grid1", "src_grid2"),
-      FOREACH_STRING(
-        tgt_grid_name, ARGS("tgt_grid1", "tgt_grid2"),
-        CHECK_STACKS(user_file,
-          filename, src_grid_name, tgt_grid_name))))
+    CHECK_STACKS(user_file, filename))
 
   // compare fixes
   FOREACH_DBLE(

@@ -566,7 +566,7 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     ADD_INTERP(average, YAC_INTERP_AVG_ARITHMETIC, 0)
     ADD_INTERP(conservative, 1, 0, 0, YAC_INTERP_CONSERV_DESTAREA)
     ADD_INTERP_NO_PARAM(hcsbb)
-    ADD_INTERP(user_file, "weights.nc", "grid1", "grid3")
+    ADD_INTERP(user_file, "weights.nc")
     ADD_INTERP(fixed, -1.0))
 
   DEF_INTERP_STACK(1,

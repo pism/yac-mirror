@@ -384,7 +384,7 @@ CONTAINS
     INTEGER :: interp_stack
     CALL yac_fget_interp_stack_config(interp_stack)
     CALL yac_fadd_interp_stack_config_user_file( &
-      interp_stack, weight_file_name, "grid1", "grid2")
+      interp_stack, weight_file_name)
     gen_field_user_file = gen_field(yac_id, "user_file", interp_stack)
   END FUNCTION gen_field_user_file
 
