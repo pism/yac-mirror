@@ -303,7 +303,7 @@ struct interp_method_parameter {
 
 #define DEF_INTERP_METHOD_ADD_FUNC(NAME, FUNC) \
   static void add_interp_method_ ## NAME ( \
-    struct field_couple_buffer * field_buffer, \
+    struct yac_interp_stack_config * interp_stack, \
     interp_method_parameter_value * parameters, \
     char const * yaml_filename) { \
     char const * routine_name = "add_interp_method_" #NAME; \
@@ -373,11 +373,11 @@ struct interp_method_parameter {
 
 #define DEF_INTERP_STACK_ADD(NAME, ...) \
   yac_interp_stack_config_add_ ## NAME ( \
-    field_buffer->interp_stack, __VA_ARGS__);
+    interp_stack, __VA_ARGS__);
 
 #define DEF_INTERP_STACK_ADD_NO_PARAM(NAME) \
   yac_interp_stack_config_add_ ## NAME ( \
-    field_buffer->interp_stack);
+    interp_stack);
 
 #define DEF_INTERP_STACK_GET(NAME, ...) \
   yac_interp_stack_config_entry_get_ ## NAME ( \
@@ -633,7 +633,7 @@ struct yac_interpolation_method {
   char const * name;
   enum yac_interpolation_list type;
   void(*add_interpolation)(
-    struct field_couple_buffer * field_buffer,
+    struct yac_interp_stack_config * interp_stack,
     interp_method_parameter_value * parameters,
     char const * yaml_filename);
   void(*get_interpolation)(
@@ -1012,7 +1012,7 @@ static void yaml_parse_interp_method_parameters(
 }
 
 static void yaml_parse_interp_method(
-  struct field_couple_buffer * field_buffer,
+  struct yac_interp_stack_config * interp_stack,
   fy_node_t interp_method_node, char const * yaml_filename) {
   char const * routine_name = "yaml_parse_interp_method";
 
@@ -1040,11 +1040,11 @@ static void yaml_parse_interp_method(
     interp_method_paramter_values, interp_method,
     parameter_node, yaml_filename);
   interp_method->add_interpolation(
-    field_buffer, interp_method_paramter_values, yaml_filename);
+    interp_stack, interp_method_paramter_values, yaml_filename);
 }
 
 static void yaml_parse_interp_stack_value(
-  struct field_couple_buffer * field_buffer,
+  struct yac_interp_stack_config * interp_stack,
   fy_node_t interp_stack_node, char const * yaml_filename) {
   char const * routine_name = "yaml_parse_interp_stack_value";
 
@@ -1059,7 +1059,7 @@ static void yaml_parse_interp_stack_value(
   while ((interp_stack_item =
             fy_node_sequence_iterate(interp_stack_node, &iter)))
     yaml_parse_interp_method(
-      field_buffer, interp_stack_item, yaml_filename);
+      interp_stack, interp_stack_item, yaml_filename);
 }
 
 static struct field_couple_field_names yaml_parse_field_name(
@@ -1240,7 +1240,7 @@ static void yaml_parse_couple_map_pair(
       break;
     case (INTERPOLATION):
       yaml_parse_interp_stack_value(
-        field_buffer, value_node, yaml_filename);
+        field_buffer->interp_stack, value_node, yaml_filename);
       break;
     case (SOURCE_MASK_NAME):
     case (SOURCE_MASK_NAMES):
