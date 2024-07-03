@@ -178,8 +178,7 @@ static void submain_tgt(
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack[] =
-      {yac_interp_method_file_new(
-         weight_file_in, src_grid_name, tgt_grid_name),
+      {yac_interp_method_file_new(weight_file_in),
        yac_interp_method_avg_new(YAC_INTERP_AVG_ARITHMETIC, 0),
        NULL};
 
@@ -307,8 +306,7 @@ static void submain_src(
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack[] =
-      {yac_interp_method_file_new(
-         weight_file_in, src_grid_name, tgt_grid_name),
+      {yac_interp_method_file_new(weight_file_in),
        yac_interp_method_avg_new(YAC_INTERP_AVG_ARITHMETIC, 0),
        NULL};
 

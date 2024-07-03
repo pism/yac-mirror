@@ -364,8 +364,7 @@ struct interp_method ** yac_interp_stack_config_generate(
         char const * tgt_grid_name =
           interp_stack->config[i].user_file.tgt_grid_name;
         method_stack[i] =
-          yac_interp_method_file_new(
-            weight_file_name, src_grid_name, tgt_grid_name);
+          yac_interp_method_file_new(weight_file_name);
         break;
       }
       case(YAC_CHECK): {

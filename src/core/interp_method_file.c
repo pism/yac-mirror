@@ -25,8 +25,6 @@ struct interp_method_file {
 
   struct interp_method_vtable * vtable;
   char const * weight_file_name;
-  char const * src_grid_name;
-  char const * tgt_grid_name;
 };
 
 struct link_data {
@@ -1273,7 +1271,8 @@ static size_t do_search_file(struct interp_method * method,
   // read data from file
   read_weight_file(
     method_file->weight_file_name, comm,
-    method_file->src_grid_name, method_file->tgt_grid_name,
+    yac_interp_grid_get_src_grid_name(interp_grid),
+    yac_interp_grid_get_tgt_grid_name(interp_grid),
     src_locations, tgt_location, num_src_fields,
     &links, &num_links, &fixed, &num_fixed);
 
@@ -1515,19 +1514,12 @@ static size_t do_search_file(struct interp_method * method,
 }
 
 struct interp_method * yac_interp_method_file_new(
-  char const * weight_file_name,
-  char const * src_grid_name, char const * tgt_grid_name) {
+  char const * weight_file_name) {
 
   struct interp_method_file * method = xmalloc(1 * sizeof(*method));
 
   method->vtable = &interp_method_file_vtable;
-  method->weight_file_name = xmalloc(strlen(weight_file_name) + 1);
-  strcpy((char*)(method->weight_file_name), weight_file_name);
-  method->src_grid_name = xmalloc(strlen(src_grid_name) + 1);
-  strcpy((char*)(method->src_grid_name), src_grid_name);
-  method->tgt_grid_name = xmalloc(strlen(tgt_grid_name) + 1);
-  strcpy((char*)(method->tgt_grid_name), tgt_grid_name);
-
+  method->weight_file_name = strdup(weight_file_name);
 
   return (struct interp_method*)method;
 }
@@ -1537,7 +1529,5 @@ static void delete_file(struct interp_method * method) {
   struct interp_method_file * method_file =
     (struct interp_method_file *)method;
   free((void*)(method_file->weight_file_name));
-  free((void*)(method_file->src_grid_name));
-  free((void*)(method_file->tgt_grid_name));
   free(method_file);
 }

@@ -209,8 +209,7 @@ int main(int argc, char *argv[]) {
               YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
         yac_interp_method_fixed_new(1337),
         NULL},
-       {yac_interp_method_file_new(
-          sum_weight_file_name, source_grid_name, target_grid_name),
+       {yac_interp_method_file_new(sum_weight_file_name),
         yac_interp_method_fixed_new(1337),
         NULL}};
 
