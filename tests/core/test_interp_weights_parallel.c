@@ -635,8 +635,11 @@ int main(int argc, char** argv) {
       for (size_t collection_idx = 0; collection_idx < 4; ++collection_idx) {
         free(src_data[collection_idx][0]);
         free(src_data[collection_idx]);
+        free(src_frac_masks[collection_idx][0]);
+        free(src_frac_masks[collection_idx]);
       }
       free(src_data);
+      free(src_frac_masks);
     } else {
       for (size_t collection_idx = 0; collection_idx < 4; ++collection_idx)
         free(tgt_data[collection_idx]);
