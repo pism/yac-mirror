@@ -1676,6 +1676,8 @@ static void compact_srcs_w(
     ++new_count;
   }
 
+  free(w_global_id);
+
   srcs->data = xrealloc(data, new_count * sizeof(*data));
   srcs->count = new_count;
   *w = xrealloc(*w, new_count * sizeof(**w));
