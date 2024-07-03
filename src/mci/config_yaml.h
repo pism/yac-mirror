@@ -36,5 +36,18 @@ void yac_yaml_read_coupling(
 char * yac_yaml_emit_coupling(
   struct yac_couple_config * couple_config, int emit_flags);
 
+/**
+ * Parse a "0"-terminated string that contains a interpolation stack
+ * configuration
+ *
+ * @param[in] interp_stack_config string containing interpolation stack
+ *                                configuration
+ * @param[in] parse_flags         flags to be used for parsing the
+ *                                string
+ */
+struct yac_interp_stack_config *
+  yac_yaml_parse_interp_stack_config_string(
+    char const * interp_stack_config, int parse_flags);
+
 #endif /* CONFIG_YAML_H */
 

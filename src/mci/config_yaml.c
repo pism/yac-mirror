@@ -1700,6 +1700,55 @@ void yac_yaml_read_coupling(
   return;
 }
 
+struct yac_interp_stack_config *
+  yac_yaml_parse_interp_stack_config_string(
+    char const * str_interp_stack_config, int parse_flags) {
+  char const * routine_name =
+    "yac_yaml_parse_interp_stack_config_string";
+  char const * yaml_filename =
+    "user provided interp stack config string";
+
+  YAC_ASSERT(
+    str_interp_stack_config != NULL,
+    "ERROR(%s): interpolation stack string is NULL");
+
+  // parse string into document
+  struct fy_parse_cfg parse_config =
+    {.search_path = ".",
+     .userdata = NULL,
+     .diag = NULL};
+  parse_config.flags =
+    (enum fy_parse_cfg_flags)parse_flags;
+
+  fy_document_t document =
+    fy_document_build_from_string(
+      &parse_config, str_interp_stack_config, (size_t)-1);
+  YAC_ASSERT_F(
+    document,
+    "ERROR(%s): could not parse YAML configuration file \"%s\"",
+    routine_name, yaml_filename);
+
+  // resolve anchors and merge keys
+  YAML_ASSERT(
+    !fy_document_resolve(document),
+    "could not resolve anchors and merge keys");
+
+  fy_node_t interp_stack_config_node = fy_document_root(document);
+  YAML_ASSERT(interp_stack_config_node, "invalid root node");
+
+  struct yac_interp_stack_config * interp_stack_config =
+    yac_interp_stack_config_new();
+
+  yaml_parse_interp_stack_value(
+    interp_stack_config, interp_stack_config_node,
+    yaml_filename);
+
+  // cleanup
+  fy_document_destroy(document);
+
+  return interp_stack_config;
+}
+
 static fy_node_t yac_yaml_create_scalar(
   fy_document_t document, char const * value) {
 

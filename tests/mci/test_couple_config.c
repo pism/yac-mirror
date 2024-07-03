@@ -214,6 +214,33 @@ int main(int argc, char** argv) {
     yac_couple_config_delete(couple_config);
   }
 
+  {
+    char const * str_interp_stack_config =
+      "- conservative:\n"
+      "    enforced_conservation: false\n"
+      "    normalisation: fracarea\n"
+      "    partial_coverage: false\n"
+      "- fixed:\n"
+      "    user_value: -999.0\n";
+    struct yac_interp_stack_config * interp_stack_config =
+      yac_yaml_parse_interp_stack_config_string(
+        str_interp_stack_config, YAC_YAML_PARSER_DEFAULT);
+
+    struct yac_interp_stack_config * ref_interp_stack_config =
+      yac_interp_stack_config_new();
+    yac_interp_stack_config_add_conservative(
+      ref_interp_stack_config, 1, 0, 0, YAC_INTERP_CONSERV_FRACAREA);
+    yac_interp_stack_config_add_fixed(
+      ref_interp_stack_config, -999.0);
+
+    if (yac_interp_stack_config_compare(
+          ref_interp_stack_config, interp_stack_config))
+      PUT_ERR("ERROR in yac_yaml_parse_interp_stack_config_string");
+
+    yac_interp_stack_config_delete(interp_stack_config);
+    yac_interp_stack_config_delete(ref_interp_stack_config);
+  }
+
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
