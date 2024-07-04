@@ -531,9 +531,8 @@ static void create_grid_file(
 
   size_t grid_name_len = strlen(grid_name) + 1;
 
-  char crn_dim_name[4 + grid_name_len];
-  char x_dim_name[2 + grid_name_len];
-  char y_dim_name[2 + grid_name_len];
+  char nv_dim_name[3 + grid_name_len];
+  char nc_dim_name[3 + grid_name_len];
 
   char cla_var_name[4 + grid_name_len];
   char clo_var_name[4 + grid_name_len];
@@ -545,9 +544,8 @@ static void create_grid_file(
   char const * unit_att = "units";
   char const * coord_unit = "degree";
 
-  snprintf(crn_dim_name, 4 + grid_name_len, "crn_%s", grid_name);
-  snprintf(x_dim_name, 4 + grid_name_len, "x_%s", grid_name);
-  snprintf(y_dim_name, 4 + grid_name_len, "y_%s", grid_name);
+  snprintf(nv_dim_name, 3 + grid_name_len, "nv_%s", grid_name);
+  snprintf(nc_dim_name, 3 + grid_name_len, "nc_%s", grid_name);
 
   snprintf(cla_var_name, 4 + grid_name_len, "%s.cla", grid_name);
   snprintf(clo_var_name, 4 + grid_name_len, "%s.clo", grid_name);
@@ -569,38 +567,36 @@ static void create_grid_file(
   }
 
   // define dimensions
-  int crn_dim_id =
-    def_dim(filename, ncid, crn_dim_name, (size_t)num_vertices_per_cell, file_is_new);
-  int x_dim_id =
-    def_dim(filename, ncid, x_dim_name, (size_t)num_cells, file_is_new);
-  int y_dim_id =
-    def_dim(filename, ncid, y_dim_name, (size_t)1, file_is_new);
+  int nv_dim_id =
+    def_dim(filename, ncid, nv_dim_name, (size_t)num_vertices_per_cell, file_is_new);
+  int nc_dim_id =
+    def_dim(filename, ncid, nc_dim_name, (size_t)num_cells, file_is_new);
 
   // define variables
-  int corner_dims[3] = {crn_dim_id, y_dim_id, x_dim_id};
-  int cell_dims[2] = {y_dim_id, x_dim_id};
+  int corner_dims[2] = {nc_dim_id, nv_dim_id};
+  int cell_dims[1] = {nc_dim_id};
   def_var(
-    filename, ncid, cla_var_name, NC_DOUBLE, 3, corner_dims,
+    filename, ncid, cla_var_name, NC_DOUBLE, 2, corner_dims,
     unit_att, coord_unit, file_is_new);
   def_var(
-    filename, ncid, clo_var_name, NC_DOUBLE, 3, corner_dims,
+    filename, ncid, clo_var_name, NC_DOUBLE, 2, corner_dims,
     unit_att, coord_unit, file_is_new);
   if (cell_center_coords_avaiable) {
     def_var(
-      filename, ncid, lat_var_name, NC_DOUBLE, 2, cell_dims,
+      filename, ncid, lat_var_name, NC_DOUBLE, 1, cell_dims,
       unit_att, coord_unit, file_is_new);
     def_var(
-      filename, ncid, lon_var_name, NC_DOUBLE, 2, cell_dims,
+      filename, ncid, lon_var_name, NC_DOUBLE, 1, cell_dims,
       unit_att, coord_unit, file_is_new);
   }
   if (cell_global_ids_available)
     def_var(
-      filename, ncid, gid_var_name, NC_INT, 2, cell_dims, NULL, NULL, file_is_new);
+      filename, ncid, gid_var_name, NC_INT, 1, cell_dims, NULL, NULL, file_is_new);
   if (core_cell_mask_available)
     def_var(
-      filename, ncid, cmk_var_name, NC_INT, 2, cell_dims, NULL, NULL, file_is_new);
+      filename, ncid, cmk_var_name, NC_INT, 1, cell_dims, NULL, NULL, file_is_new);
   def_var(
-    filename, ncid, rnk_var_name, NC_INT, 2, cell_dims, NULL, NULL, file_is_new);
+    filename, ncid, rnk_var_name, NC_INT, 1, cell_dims, NULL, NULL, file_is_new);
 
   time_t now = time(NULL);
   char str_now_UTC[32];
@@ -938,13 +934,13 @@ void yac_basic_grid_to_file_parallel(
     double * write_buffer_dble =
       xmalloc(recv_count * (size_t)max_num_vertices_per_cell * sizeof(*write_buffer_dble));
 
-    size_t start[3] = {0, 0, io_start_idx};
-    size_t count[3] = {max_num_vertices_per_cell, 1, recv_count};
+    size_t start[2] = {io_start_idx, 0};
+    size_t count[2] = {recv_count, max_num_vertices_per_cell};
 
     // clo data
     for (size_t i = 0, offset = 0; i < recv_count; ++i) {
       for (size_t j = 0; j < (size_t)max_num_vertices_per_cell; ++j)
-        write_buffer_dble[i + j * recv_count] =
+        write_buffer_dble[i * (size_t)max_num_vertices_per_cell + j] =
           recvbuffer_dble[offset + 2 * j + 0];
       offset += 2 * (max_num_vertices_per_cell + cell_center_coords_avaiable);
     }
@@ -954,7 +950,7 @@ void yac_basic_grid_to_file_parallel(
     // cla data
     for (size_t i = 0, offset = 0; i < recv_count; ++i) {
       for (size_t j = 0; j < (size_t)max_num_vertices_per_cell; ++j)
-        write_buffer_dble[i + j * recv_count] =
+        write_buffer_dble[i * (size_t)max_num_vertices_per_cell + j] =
           recvbuffer_dble[offset + 2 * j + 1];
       offset += 2 * (max_num_vertices_per_cell + cell_center_coords_avaiable);
     }
@@ -966,9 +962,6 @@ void yac_basic_grid_to_file_parallel(
       int lat_var_id, lon_var_id;
       yac_nc_inq_varid(ncid, lat_var_name, &lat_var_id);
       yac_nc_inq_varid(ncid, lon_var_name, &lon_var_id);
-
-      size_t start[2] = {0, io_start_idx};
-      size_t count[2] = {1, recv_count};
 
       // lon data
       for (size_t i = 0, offset = 2 * max_num_vertices_per_cell;
@@ -998,9 +991,6 @@ void yac_basic_grid_to_file_parallel(
       int gid_var_id;
       yac_nc_inq_varid(ncid, gid_var_name, &gid_var_id);
 
-      size_t start[2] = {0, io_start_idx};
-      size_t count[2] = {1, recv_count};
-
       // global cell id data
       for (size_t i = 0; i < recv_count; ++i)
         write_buffer_int[i] = recvbuffer_int[i * ints_mult + 0];
@@ -1013,9 +1003,6 @@ void yac_basic_grid_to_file_parallel(
       int cmk_var_id;
       yac_nc_inq_varid(ncid, cmk_var_name, &cmk_var_id);
 
-      size_t start[2] = {0, io_start_idx};
-      size_t count[2] = {1, recv_count};
-
       // global core cell mask data
       for (size_t i = 0; i < recv_count; ++i)
         write_buffer_int[i] =
@@ -1027,9 +1014,6 @@ void yac_basic_grid_to_file_parallel(
     {
       int rnk_var_id;
       yac_nc_inq_varid(ncid, rnk_var_name, &rnk_var_id);
-
-      size_t start[2] = {0, io_start_idx};
-      size_t count[2] = {1, recv_count};
 
       // owner ranks
       size_t i = 0;

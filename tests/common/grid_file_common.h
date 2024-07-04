@@ -8,21 +8,21 @@
 /**
  * checks whether data in a scrip formated grid file is identical to a
  * reference data provided
- * @param[in] filename           name of the grid file to be checked
- * @param[in] grid_name          name of the grid
- * @param[in] ref_num_cells      reference number of cells
- * @param[in] ref_num_crn        reference number of corners per cell
- * @param[in] ref_cla            reference latitude coordinates in degree
- * @param[in] ref_clo            reference longitude coordinates in degree
- * @param[in] ref_lat            reference latitude cell center coordinates in degree
- * @param[in] ref_lon            reference longitude cell center coordinates in degree
- * @param[in] ref_global_ids     reference global cell ids
- * @param[in] ref_core_cell_mask reference core cell mask
+ * @param[in] filename                 name of the grid file to be checked
+ * @param[in] grid_name                name of the grid
+ * @param[in] ref_num_cells            reference number of cells
+ * @param[in] ref_num_corners_per_cell reference number of corners per cell
+ * @param[in] ref_cla                  reference latitude coordinates in degree
+ * @param[in] ref_clo                  reference longitude coordinates in degree
+ * @param[in] ref_lat                  reference latitude cell center coordinates in degree
+ * @param[in] ref_lon                  reference longitude cell center coordinates in degree
+ * @param[in] ref_global_ids           reference global cell ids
+ * @param[in] ref_core_cell_mask       reference core cell mask
  * @remark arguments ref_lat, ref_lon, ref_global_ids, ref_core_cell_mask can be NULL
  */
 void check_grid_file(
   char const * filename, char const * grid_name,
-  size_t ref_num_cells, size_t ref_num_crn,
+  size_t ref_num_cells, size_t ref_num_corners_per_cell,
   double * ref_cla, double * ref_clo, double * ref_lat, double * ref_lon,
   int * ref_global_ids, int * ref_core_cell_mask);
 

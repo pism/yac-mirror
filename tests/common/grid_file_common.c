@@ -33,7 +33,7 @@ static int compare_cell_coords(double * a, double * b, int count) {
 
 void check_grid_file(
   char const * filename, char const * grid_name,
-  size_t ref_num_cells, size_t ref_num_crn,
+  size_t ref_num_cells, size_t ref_num_corners_per_cell,
   double * ref_cla, double * ref_clo, double * ref_lat, double * ref_lon,
   int * ref_global_ids,int * ref_core_cell_mask) {
 
@@ -44,9 +44,8 @@ void check_grid_file(
 
   size_t grid_name_len = strlen(grid_name) + 1;
 
-  char crn_dim_name[4 + grid_name_len];
-  char x_dim_name[2 + grid_name_len];
-  char y_dim_name[2 + grid_name_len];
+  char nv_dim_name[3 + grid_name_len];
+  char nc_dim_name[3 + grid_name_len];
 
   char cla_var_name[4 + grid_name_len];
   char clo_var_name[4 + grid_name_len];
@@ -55,9 +54,8 @@ void check_grid_file(
   char gid_var_name[4 + grid_name_len];
   char cmk_var_name[4 + grid_name_len];
 
-  snprintf(crn_dim_name, 4 + grid_name_len, "crn_%s", grid_name);
-  snprintf(x_dim_name, 4 + grid_name_len, "x_%s", grid_name);
-  snprintf(y_dim_name, 4 + grid_name_len, "y_%s", grid_name);
+  snprintf(nv_dim_name, 3 + grid_name_len, "nv_%s", grid_name);
+  snprintf(nc_dim_name, 3 + grid_name_len, "nc_%s", grid_name);
 
   snprintf(cla_var_name, 4 + grid_name_len, "%s.cla", grid_name);
   snprintf(clo_var_name, 4 + grid_name_len, "%s.clo", grid_name);
@@ -69,10 +67,9 @@ void check_grid_file(
   int ncid;
   yac_nc_open(filename, NC_NOWRITE, &ncid);
 
-  int crn_dim_id, x_dim_id, y_dim_id;
-  yac_nc_inq_dimid(ncid, crn_dim_name, &crn_dim_id);
-  yac_nc_inq_dimid(ncid, x_dim_name, &x_dim_id);
-  yac_nc_inq_dimid(ncid, y_dim_name, &y_dim_id);
+  int nv_dim_id, nc_dim_id;
+  yac_nc_inq_dimid(ncid, nv_dim_name, &nv_dim_id);
+  yac_nc_inq_dimid(ncid, nc_dim_name, &nc_dim_id);
 
   int cla_var_id, clo_var_id, lat_var_id, lon_var_id, gid_var_id, cmk_var_id;
   yac_nc_inq_varid(ncid, cla_var_name, &cla_var_id);
@@ -86,14 +83,13 @@ void check_grid_file(
   if (ref_core_cell_mask)
     yac_nc_inq_varid(ncid, cmk_var_name, &cmk_var_id);
 
-  size_t crn_dim_len, x_dim_len, y_dim_len;
-  YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, crn_dim_id, &crn_dim_len));
-  YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, x_dim_id, &x_dim_len));
-  YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, y_dim_id, &y_dim_len));
+  size_t nv_dim_len, nc_dim_len;
+  YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, nv_dim_id, &nv_dim_len));
+  YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, nc_dim_id, &nc_dim_len));
 
-  if (crn_dim_len != ref_num_crn) PUT_ERR("wrong crn dim size");
-  if (y_dim_len != 1) PUT_ERR("wrong y dim size");
-  if (x_dim_len < ref_num_cells) PUT_ERR("wrong x dim size");
+  if (nv_dim_len != ref_num_corners_per_cell)
+    PUT_ERR("wrong nv dim size");
+  if (nc_dim_len < ref_num_cells) PUT_ERR("wrong nc dim size");
 
   nc_type type;
   int ndims;
@@ -102,62 +98,55 @@ void check_grid_file(
   YAC_HANDLE_ERROR(
     nc_inq_var(ncid, cla_var_id, NULL, &type, &ndims, dimids, NULL));
   if (type != NC_DOUBLE) PUT_ERR("wrong type for cla");
-  if (ndims != 3) PUT_ERR("wrong ndims for cla");
-  if ((dimids[0] != crn_dim_id) ||
-      (dimids[1] != y_dim_id) ||
-      (dimids[2] != x_dim_id)) PUT_ERR("wrong dimensions for cla");
+  if (ndims != 2) PUT_ERR("wrong ndims for cla");
+  if ((dimids[0] != nc_dim_id) ||
+      (dimids[1] != nv_dim_id)) PUT_ERR("wrong dimensions for cla");
 
   YAC_HANDLE_ERROR(
     nc_inq_var(ncid, clo_var_id, NULL, &type, &ndims, dimids, NULL));
   if (type != NC_DOUBLE) PUT_ERR("wrong type for clo");
-  if (ndims != 3) PUT_ERR("wrong ndims for clo");
-  if ((dimids[0] != crn_dim_id) ||
-      (dimids[1] != y_dim_id) ||
-      (dimids[2] != x_dim_id)) PUT_ERR("wrong dimensions for clo");
+  if (ndims != 2) PUT_ERR("wrong ndims for clo");
+  if ((dimids[0] != nc_dim_id) ||
+      (dimids[1] != nv_dim_id)) PUT_ERR("wrong dimensions for clo");
 
   if (ref_lat) {
     YAC_HANDLE_ERROR(
       nc_inq_var(ncid, lat_var_id, NULL, &type, &ndims, dimids, NULL));
     if (type != NC_DOUBLE) PUT_ERR("wrong type for lat");
-    if (ndims != 2) PUT_ERR("wrong ndims for lat");
-    if ((dimids[0] != y_dim_id) ||
-        (dimids[1] != x_dim_id)) PUT_ERR("wrong dimensions for lat");
+    if (ndims != 1) PUT_ERR("wrong ndims for lat");
+    if (dimids[0] != nc_dim_id) PUT_ERR("wrong dimensions for lat");
   }
 
   if (ref_lon) {
     YAC_HANDLE_ERROR(
       nc_inq_var(ncid, lon_var_id, NULL, &type, &ndims, dimids, NULL));
     if (type != NC_DOUBLE) PUT_ERR("wrong type for lon");
-    if (ndims != 2) PUT_ERR("wrong ndims for lon");
-    if ((dimids[0] != y_dim_id) ||
-        (dimids[1] != x_dim_id)) PUT_ERR("wrong dimensions for lon");
+    if (ndims != 1) PUT_ERR("wrong ndims for lon");
+    if (dimids[0] != nc_dim_id) PUT_ERR("wrong dimensions for lon");
   }
 
   if (ref_global_ids) {
     YAC_HANDLE_ERROR(
       nc_inq_var(ncid, gid_var_id, NULL, &type, &ndims, dimids, NULL));
     if (type != NC_INT) PUT_ERR("wrong type for gid");
-    if (ndims != 2) PUT_ERR("wrong ndims for gid");
-    if ((dimids[0] != y_dim_id) ||
-        (dimids[1] != x_dim_id)) PUT_ERR("wrong dimensions for gid");
+    if (ndims != 1) PUT_ERR("wrong ndims for gid");
+    if (dimids[0] != nc_dim_id) PUT_ERR("wrong dimensions for gid");
   }
 
   if (ref_core_cell_mask) {
     YAC_HANDLE_ERROR(
       nc_inq_var(ncid, cmk_var_id, NULL, &type, &ndims, dimids, NULL));
     if (type != NC_INT) PUT_ERR("wrong type for cmk");
-    if (ndims != 2) PUT_ERR("wrong ndims for cmk");
-    if ((dimids[0] != y_dim_id) ||
-        (dimids[1] != x_dim_id)) PUT_ERR("wrong dimensions for cmk");
+    if (ndims != 1) PUT_ERR("wrong ndims for cmk");
+    if (dimids[0] != nc_dim_id) PUT_ERR("wrong dimensions for cmk");
   }
 
-  double * clo = malloc(x_dim_len * crn_dim_len * sizeof(*clo));
-  double * cla = malloc(x_dim_len * crn_dim_len * sizeof(*cla));
-  double * lon = ref_lon?malloc(x_dim_len * sizeof(*lon)):NULL;
-  double * lat = ref_lat?malloc(x_dim_len * sizeof(*lat)):NULL;
-  int * gid = ref_global_ids?malloc(x_dim_len * sizeof(*gid)):NULL;
-  int * cmk = ref_core_cell_mask?malloc(x_dim_len * sizeof(*cmk)):NULL;
-  double temp_clon[crn_dim_len], temp_clat[crn_dim_len];
+  double * clo = malloc(nc_dim_len * nv_dim_len * sizeof(*clo));
+  double * cla = malloc(nc_dim_len * nv_dim_len * sizeof(*cla));
+  double * lon = ref_lon?malloc(nc_dim_len * sizeof(*lon)):NULL;
+  double * lat = ref_lat?malloc(nc_dim_len * sizeof(*lat)):NULL;
+  int * gid = ref_global_ids?malloc(nc_dim_len * sizeof(*gid)):NULL;
+  int * cmk = ref_core_cell_mask?malloc(nc_dim_len * sizeof(*cmk)):NULL;
 
   YAC_HANDLE_ERROR(nc_get_var_double(ncid, cla_var_id, cla));
   YAC_HANDLE_ERROR(nc_get_var_double(ncid, clo_var_id, clo));
@@ -173,13 +162,11 @@ void check_grid_file(
   int * ref_cell_flag = calloc(ref_num_cells, sizeof(*ref_cell_flag));
 
   // for all cells in the grid file
-  for (size_t i = 0; i < x_dim_len; ++i) {
+  for (size_t i = 0; i < nc_dim_len; ++i) {
 
     // get the coordinates of the current cell
-    for (size_t j = 0; j < ref_num_crn; ++j) {
-      temp_clat[j] = cla[i + j * x_dim_len];
-      temp_clon[j] = clo[i + j * x_dim_len];
-    }
+    double * curr_cla = cla + i * nv_dim_len;
+    double * curr_clo = clo + i * nv_dim_len;
 
     // match the current cell with the reference cells
     size_t match_idx = SIZE_MAX;
@@ -196,9 +183,11 @@ void check_grid_file(
       } else {
         for (size_t j = 0; (j < ref_num_cells) && (match_idx == SIZE_MAX); ++j)
           if (!compare_cell_coords(
-                temp_clat, ref_cla + j * ref_num_crn, ref_num_crn) &&
+                curr_cla, ref_cla + j * ref_num_corners_per_cell,
+                ref_num_corners_per_cell) &&
               !compare_cell_coords(
-                temp_clon, ref_clo + j * ref_num_crn, ref_num_crn))
+                curr_clo, ref_clo + j * ref_num_corners_per_cell,
+                ref_num_corners_per_cell))
             match_idx = j;
       }
     }
@@ -212,10 +201,12 @@ void check_grid_file(
       ref_cell_flag[match_idx] = 1;
 
       if (compare_cell_coords(
-            temp_clat, ref_cla + match_idx * ref_num_crn, ref_num_crn))
+            curr_cla, ref_cla + match_idx * ref_num_corners_per_cell,
+            ref_num_corners_per_cell))
         PUT_ERR("wrong cla");
       if (compare_cell_coords(
-            temp_clon, ref_clo + match_idx * ref_num_crn, ref_num_crn))
+            curr_clo, ref_clo + match_idx * ref_num_corners_per_cell,
+            ref_num_corners_per_cell))
         PUT_ERR("wrong clo");
       if (ref_lat)
         if (fabs(lat[i] - ref_lat[match_idx]) > 1e-3) PUT_ERR("wrong lat");
