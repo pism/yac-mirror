@@ -93,12 +93,12 @@ module yac
   !----------------------------------------------------------------------
 
   enum, bind(c)
-   enumerator :: YAC_ACTION_NONE               = 0
-   enumerator :: YAC_ACTION_REDUCTION          = 1
-   enumerator :: YAC_ACTION_COUPLING           = 2
-   enumerator :: YAC_ACTION_GET_FOR_RESTART    = 4
-   enumerator :: YAC_ACTION_PUT_FOR_RESTART    = 5
-   enumerator :: YAC_ACTION_OUT_OF_BOUND       = 8
+   enumerator :: YAC_ACTION_NONE               = 0 !< no data exchanges
+   enumerator :: YAC_ACTION_REDUCTION          = 1 !< data reduction, but data exchange
+   enumerator :: YAC_ACTION_COUPLING           = 2 !< data exchange
+   enumerator :: YAC_ACTION_GET_FOR_RESTART    = 4 !< last valid get
+   enumerator :: YAC_ACTION_PUT_FOR_RESTART    = 5 !< last valid put
+   enumerator :: YAC_ACTION_OUT_OF_BOUND       = 8 !< put/get is outside of the valid range
   end enum
 
   !----------------------------------------------------------------------

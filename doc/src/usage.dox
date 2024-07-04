@@ -1672,10 +1672,10 @@ gives the the local order of edges.
             malloc((size_t)nbr_hor_points * sizeof(**recv_field));
 
         yac_cget ( field_id,
-                        collection_size,
-                        recv_field,
-                        &info,
-                        &ierror );
+                   collection_size,
+                   recv_field,
+                   &info,
+                   &ierror );
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.f90}
@@ -1854,6 +1854,41 @@ gives the the local order of edges.
       \endcode
       See also \ref python_async for an example how to use the
       python coroutines interface.
+</table>
+
+\subsection phase_data_exchange_info Exchange info argument
+
+<table style="border: none;border-collapse: collapse;width:1500px">
+  <tr>
+    <td colspan="3" style="padding-top:10px;padding-bottom:10px">
+      All exchange routines return an \c info argument, which can be used
+      by the user to determine which action was performed by the respective
+      exchange call. The possible values are as follows:
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      <ul>
+        <li> \ref YAC_ACTION_NONE
+        <li> \ref YAC_ACTION_REDUCTION
+        <li> \ref YAC_ACTION_COUPLING
+        <li> \ref YAC_ACTION_GET_FOR_RESTART
+        <li> \ref YAC_ACTION_PUT_FOR_RESTART
+        <li> \ref YAC_ACTION_OUT_OF_BOUND
+    <td style="vertical-align:top;width:33%">
+      <ul>
+        <li> \ref yac::yac_action_none "YAC_ACTION_NONE"
+        <li> \ref yac::yac_action_reduction "YAC_ACTION_REDUCTION"
+        <li> \ref yac::yac_action_coupling "YAC_ACTION_COUPLING"
+        <li> \ref yac::yac_action_get_for_restart "YAC_ACTION_GET_FOR_RESTART"
+        <li> \ref yac::yac_action_put_for_restart "YAC_ACTION_PUT_FOR_RESTART"
+        <li> \ref yac::yac_action_out_of_bound "YAC_ACTION_OUT_OF_BOUND"
+    <td style="vertical-align:top;width:33%">
+      <ul>
+        <li> \ref yac.Action.NONE
+        <li> \ref yac.Action.REDUCTION
+        <li> \ref yac.Action.COUPLING
+        <li> \ref yac.Action.GET_FOR_RESTART
+        <li> \ref yac.Action.PUT_FOR_RESTART
+        <li> \ref yac.Action.OUT_OF_BOUND
 </table>
 
 \subsection phase_data_exchange_advance_with_exchange Advancing internal clock without data exchange operation
