@@ -1708,9 +1708,8 @@ struct yac_interp_stack_config *
   char const * yaml_filename =
     "user provided interp stack config string";
 
-  YAC_ASSERT(
-    str_interp_stack_config != NULL,
-    "ERROR(%s): interpolation stack string is NULL");
+  YAML_ASSERT(
+    str_interp_stack_config != NULL, "interpolation stack string is NULL");
 
   // parse string into document
   struct fy_parse_cfg parse_config =
@@ -1723,10 +1722,7 @@ struct yac_interp_stack_config *
   fy_document_t document =
     fy_document_build_from_string(
       &parse_config, str_interp_stack_config, (size_t)-1);
-  YAC_ASSERT_F(
-    document,
-    "ERROR(%s): could not parse YAML configuration file \"%s\"",
-    routine_name, yaml_filename);
+  YAML_ASSERT(document, "failed parsing");
 
   // resolve anchors and merge keys
   YAML_ASSERT(

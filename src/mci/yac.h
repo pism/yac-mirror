@@ -2605,4 +2605,22 @@ typedef void (*yac_func_compute_weights)(
        void * user_data,
        char const * key);
 
+/** generate a interpolation stack from a "0" terminated string that contains a
+ *  YAML formated description of the stack
+
+     @param[in]  interp_stack_config    interpolation stack description
+     @param[out] interp_stack_config_id interpolation stack
+*/
+     void yac_cget_interp_stack_config_from_string_yaml(
+       char const * interp_stack_config, int * interp_stack_config_id);
+
+/** generate a interpolation stack from a "0" terminated string that contains a
+ *  JSON formated description of the stack
+
+     @param[in]  interp_stack_config    interpolation stack description
+     @param[out] interp_stack_config_id interpolation stack
+*/
+     void yac_cget_interp_stack_config_from_string_json(
+       char const * interp_stack_config, int * interp_stack_config_id);
+
 #endif // YAC_H

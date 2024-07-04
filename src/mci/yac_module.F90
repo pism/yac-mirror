@@ -2178,6 +2178,18 @@ module yac
       integer, intent(in) :: creep_distance
     end subroutine yac_fadd_interp_stack_config_creep
 
+    subroutine yac_fget_interp_stack_config_from_string_yaml(&
+        interp_stack_config, interp_stack_config_id)
+      character ( len=* ), intent(in) :: interp_stack_config
+      integer, intent(out) :: interp_stack_config_id
+    end subroutine yac_fget_interp_stack_config_from_string_yaml
+
+    subroutine yac_fget_interp_stack_config_from_string_json(&
+        interp_stack_config, interp_stack_config_id)
+      character ( len=* ), intent(in) :: interp_stack_config
+      integer, intent(out) :: interp_stack_config_id
+    end subroutine yac_fget_interp_stack_config_from_string_json
+
  end interface
 
  !----------------------------------------------------------------------

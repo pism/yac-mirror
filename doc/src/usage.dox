@@ -997,6 +997,30 @@ gives the the local order of edges.
       \endcode
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
+      Alternatively, the interpolation stack can be generated from a string:
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      \code{.c}
+        int interp_stack_nnn;
+        yac_cget_interp_stack_config_from_string_yaml(
+          "- nnn:\n"
+          "    n: 1", &interp_stack_nnn);
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.f90}
+        INTEGER :: interp_stack_nnn
+
+        CALL yac_fget_interp_stack_config_from_string_yaml( &
+              "- nnn:" // ACHAR(10) // &
+              "    n: 1", interp_stack_nnn)
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.py}
+        interp_stack_nnn =
+          yac.InterpolationStack.from_string_yaml("- nnn:\n    n: 1")
+      \endcode
+  <tr>
+    <td colspan="3" style="padding-top:10px;padding-bottom:10px">
     If a coupling stack is not needed anymore, it can be freed.
   <tr>
     <td style="vertical-align:top;width:33%">

@@ -311,6 +311,10 @@ cdef extern from "yac.h":
       int interp_stack_config_id, char * constructor_key, char * do_search_key)
   void yac_cadd_interp_stack_config_creep(
       int interp_stack_config_id, int creep_distance)
+  void yac_cget_interp_stack_config_from_string_yaml(char * interp_stack_config,
+                                                     int * interp_stack_config_id)
+  void yac_cget_interp_stack_config_from_string_json(char * interp_stack_config,
+                                                     int * interp_stack_config_id)
   void yac_cfree_interp_stack_config(int interp_stack_config_id)
   void yac_cset_core_mask ( const int * is_core,
                             int location,
@@ -1356,6 +1360,26 @@ class InterpolationStack:
         yac_cget_interp_stack_config(&interp_stack_config_id)
         _logger.debug(f"interp_stack_config_id={interp_stack_config_id}")
         self.interp_stack_id = interp_stack_config_id
+
+    @classmethod
+    def from_string_yaml(cls, interp_stack_string : str):
+        interp_stack = cls.__new__(cls)
+        cdef int interp_stack_config_id
+        _logger.debug(f"get_interp_stack_config_from_string_yaml: interp_stack_string={interp_stack_string}")
+        yac_cget_interp_stack_config_from_string_yaml(interp_stack_string.encode(), &interp_stack_config_id)
+        _logger.debug(f"interp_stack_config_id_from_string_yaml={interp_stack_config_id}")
+        interp_stack.interp_stack_id = interp_stack_config_id
+        return interp_stack
+
+    @classmethod
+    def from_string_json(cls, interp_stack_string : str):
+        interp_stack = cls.__new__(cls)
+        cdef int interp_stack_config_id
+        _logger.debug(f"get_interp_stack_config_from_string_json: interp_stack_string={interp_stack_string}")
+        yac_cget_interp_stack_config_from_string_json(interp_stack_string.encode(), &interp_stack_config_id)
+        _logger.debug(f"interp_stack_config_id_from_string_json={interp_stack_config_id}")
+        interp_stack.interp_stack_id = interp_stack_config_id
+        return interp_stack
 
     def add_average(self, reduction_type : AverageReductionType, partial_coverage):
         """

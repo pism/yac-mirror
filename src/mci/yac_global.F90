@@ -8087,3 +8087,65 @@ subroutine yac_fadd_interp_stack_config_creep(interp_stack_config_id, &
          interp_stack_config_id, creep_distance)
 
 end subroutine yac_fadd_interp_stack_config_creep
+
+subroutine yac_fget_interp_stack_config_from_string_yaml ( &
+    interp_stack_config, interp_stack_config_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use yac, dummy => yac_fget_interp_stack_config_from_string_yaml
+
+  implicit none
+
+  interface
+
+      subroutine yac_cget_interp_stack_config_from_string_yaml_c ( &
+        interp_stack_config, interp_stack_config_id ) &
+        bind ( c, name='yac_cget_interp_stack_config_from_string_yaml' )
+        use, intrinsic :: iso_c_binding, only : c_char, c_int
+
+        character (kind=c_char), dimension(*) :: interp_stack_config
+        integer ( kind=c_int ) :: interp_stack_config_id
+
+      end subroutine yac_cget_interp_stack_config_from_string_yaml_c
+
+   end interface
+
+  character ( len=* ), intent(in) :: interp_stack_config
+  integer, intent(out) :: interp_stack_config_id
+
+  call yac_cget_interp_stack_config_from_string_yaml_c ( &
+         TRIM(interp_stack_config) // c_null_char, &
+         interp_stack_config_id )
+
+end subroutine yac_fget_interp_stack_config_from_string_yaml
+
+subroutine yac_fget_interp_stack_config_from_string_json ( &
+    interp_stack_config, interp_stack_config_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use yac, dummy => yac_fget_interp_stack_config_from_string_json
+
+  implicit none
+
+  interface
+
+      subroutine yac_cget_interp_stack_config_from_string_json_c ( &
+        interp_stack_config, interp_stack_config_id ) &
+        bind ( c, name='yac_cget_interp_stack_config_from_string_json' )
+        use, intrinsic :: iso_c_binding, only : c_char, c_int
+
+        character (kind=c_char), dimension(*) :: interp_stack_config
+        integer ( kind=c_int ) :: interp_stack_config_id
+
+      end subroutine yac_cget_interp_stack_config_from_string_json_c
+
+   end interface
+
+  character ( len=* ), intent(in) :: interp_stack_config
+  integer, intent(out) :: interp_stack_config_id
+
+  call yac_cget_interp_stack_config_from_string_json_c ( &
+         TRIM(interp_stack_config) // c_null_char, &
+         interp_stack_config_id )
+
+end subroutine yac_fget_interp_stack_config_from_string_json

@@ -3678,3 +3678,41 @@ void yac_cadd_compute_weights_callback(
   yac_interp_method_callback_add_compute_weights_callback(
     compute_weights_callback, user_data, key);
 }
+
+/* ---------------------------------------------------------------------- */
+
+static int yac_cget_interp_stack_config_from_string(
+  char const * interp_stack_config, int parse_flags) {
+
+
+  interp_stack_configs =
+    xrealloc(
+      interp_stack_configs,
+      (num_interp_stack_configs + 1) * sizeof(*interp_stack_configs));
+
+  interp_stack_configs[num_interp_stack_configs] =
+    yac_yaml_parse_interp_stack_config_string(
+      interp_stack_config, parse_flags);
+
+  int interp_stack_config_id =
+    yac_pointer_to_unique_id(interp_stack_configs[num_interp_stack_configs]);
+  num_interp_stack_configs++;
+
+  return interp_stack_config_id;
+}
+
+void yac_cget_interp_stack_config_from_string_yaml(
+  char const * interp_stack_config, int * interp_stack_config_id) {
+
+  *interp_stack_config_id =
+    yac_cget_interp_stack_config_from_string(
+      interp_stack_config, YAC_YAML_PARSER_DEFAULT);
+}
+
+void yac_cget_interp_stack_config_from_string_json(
+  char const * interp_stack_config, int * interp_stack_config_id) {
+
+  *interp_stack_config_id =
+    yac_cget_interp_stack_config_from_string(
+      interp_stack_config, YAC_YAML_PARSER_JSON_FORCE);
+}

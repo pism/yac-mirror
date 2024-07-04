@@ -375,11 +375,11 @@ CONTAINS
       dummy_field_id)
 
     ! define interpolation stacks
-    CALL yac_fget_interp_stack_config(interp_stack_nnn)
-    CALL yac_fadd_interp_stack_config_nnn( &
-      interp_stack_nnn, YAC_NNN_AVG, 1, 0.0_dp, 0.0_dp)
-    CALL yac_fget_interp_stack_config(interp_stack_fixed)
-    CALL yac_fadd_interp_stack_config_fixed(interp_stack_fixed, -2.0_dp)
+    CALL yac_fget_interp_stack_config_from_string_yaml( &
+           "- nnn:" // ACHAR(10) // &
+           "    n: 1", interp_stack_nnn)
+    CALL yac_fget_interp_stack_config_from_string_json( &
+           '[{"fixed": {"user_value": -2}}]', interp_stack_fixed)
 
     ! define couplings
     CALL yac_fdef_couple( &

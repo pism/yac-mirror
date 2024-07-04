@@ -129,6 +129,16 @@ yac_instance.def_couple(
 )
 del interp
 
+interp_yaml = yac.InterpolationStack.from_string_yaml(
+    "- nnn:\n    n: 1"
+)
+del interp_yaml
+
+interp_json = yac.InterpolationStack.from_string_json(
+    "[{\"nnn\": {\"n\": 1}}]"
+)
+del interp_json
+
 if rank == 0:
     with open("config.yaml", "w") as f:
         f.write(

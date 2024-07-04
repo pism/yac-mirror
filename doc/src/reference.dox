@@ -147,6 +147,19 @@
       <ul style="margin:0px">
         <li> \ref yac_cadd_interp_stack_config_user_callback "yac_cadd_interp_stack_config_user_callback (**)"
         <li> \ref yac_cadd_compute_weights_callback "yac_cadd_compute_weights_callback (**)"
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac_cget_interp_stack_config_from_string_yaml
+        <li> \ref yac_cget_interp_stack_config_from_string_json
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac::yac_fget_interp_stack_config_from_string_yaml "yac_fget_interp_stack_config_from_string_yaml"
+        <li> \ref yac::yac_fget_interp_stack_config_from_string_json "yac_fget_interp_stack_config_from_string_json"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin-top:0px;margin-bottom:5px">
+        <li> \ref yac.InterpolationStack.from_string_yaml
+        <li> \ref yac.InterpolationStack.from_string_json
 </table>
 
 \section routine_ref_def Definition
