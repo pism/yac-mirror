@@ -43,6 +43,8 @@ char const * test_config_filename_yaml =
 char const * test_config_filename_json =
   "test_dynamic_config_c.json";
 
+char const * grid_output_filename = "test_dynamic_config_c_grids.nc";
+
 void compute_weights_callback(
   double const tgt_coords[3],
   int src_cell_id, size_t src_cell_idx,
@@ -101,6 +103,9 @@ int main (void) {
       PUT_ERR("error yac_cset_config_output_file (sync)");
     if (!yac_file_exists(test_config_filename_json))
       PUT_ERR("error yac_cset_config_output_file (enddef)");
+    if (!yac_file_exists("test_dynamic_config_c_grids.nc"))
+      PUT_ERR("error yac_cset_grid_output_file");
+    unlink(grid_output_filename);
     unlink(test_config_filename_yaml);
     unlink(test_config_filename_json);
     unlink(weight_file_name);
@@ -128,6 +133,9 @@ static void comp1_main(void) {
   // this component defines the datetime
   yac_cdef_datetime("2000-01-01T00:00:00", "2000-01-01T00:00:10");
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+
+  yac_cset_grid_output_file("grid1", grid_output_filename);
+
   // test yac_cpredef_comp:
   yac_cpredef_comp("comp1", &comp_id);
   yac_cdef_comps(NULL, 0, NULL);
@@ -203,6 +211,8 @@ static void comp2_main(void) {
     "grid2", n_corners, cyclic, corner_lon, corner_lat, &grid_id);
   yac_cdef_points_reg2d(
     grid_id, n_cells, YAC_LOCATION_CELL, cell_lon, cell_lat, &point_id);
+
+  yac_cset_grid_output_file_instance(yac_id, "grid2", grid_output_filename);
 
   int field_1, field_2, field_3, field_4;
   yac_cdef_field(

@@ -32,6 +32,8 @@ PROGRAM main
     test_config_filename_yaml = "test_dynamic_config.yaml"
   CHARACTER(len=YAC_MAX_CHARLEN), PARAMETER :: &
     test_config_filename_json = "test_dynamic_config.json"
+  CHARACTER(len=YAC_MAX_CHARLEN), PARAMETER :: &
+    grid_output_filename = "test_dynamic_config_grids.nc"
   LOGICAL :: file_exists
 
   INTERFACE
@@ -82,6 +84,9 @@ PROGRAM main
     CALL test(file_exists)
     INQUIRE(FILE=test_config_filename_json, EXIST=file_exists)
     CALL test(file_exists)
+    INQUIRE(FILE=grid_output_filename, EXIST=file_exists)
+    CALL test(file_exists)
+    CALL C_UNLINK(TRIM(grid_output_filename) // c_null_char)
     CALL C_UNLINK(TRIM(test_config_filename_json) // c_null_char)
     CALL C_UNLINK(TRIM(test_config_filename_yaml) // c_null_char)
     CALL C_UNLINK(TRIM(weight_file_name) // c_null_char)
@@ -153,6 +158,8 @@ CONTAINS
     ! this component defines the datetime
     CALL yac_fdef_datetime("2000-01-01T00:00:00", "2000-01-01T00:00:10")
     CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
+
+    CALL yac_fset_grid_output_file("grid1", grid_output_filename)
 
     ! test yac_fpredef_comp:
     CALL yac_fpredef_comp("comp1", comp_id)
@@ -234,6 +241,9 @@ CONTAINS
          & corner_lon, corner_lat, grid_id)
     CALL yac_fdef_points(grid_id, n_cells, YAC_LOCATION_CELL, &
          & cell_lon, cell_lat, points_id)
+
+    CALL yac_fset_grid_output_file(yac_id, "grid2", grid_output_filename)
+
     CALL yac_fdef_field( &
       "1", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_1)
     CALL yac_fdef_field( &

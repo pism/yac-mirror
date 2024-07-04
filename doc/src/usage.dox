@@ -1517,7 +1517,7 @@ gives the the local order of edges.
       \endcode
 </table>
 
-\subsection phase_enddef_write Writing of defintion to file
+\subsection phase_enddef_write_config Writing of defintion to file
 
 <table style="border: none;border-collapse: collapse;width:1500px">
   <tr>
@@ -1557,6 +1557,32 @@ gives the the local order of edges.
           ConfigOutputFormat.YAML,
           ConfigOutputSyncLoc.ENDDEF)
         yac.enddef()
+      \endcode
+
+\subsection phase_enddef_write_grid Writing of grid data to file
+
+<table style="border: none;border-collapse: collapse;width:1500px">
+  <tr>
+    <td colspan="3" style="padding-top:10px;padding-bottom:10px">
+      For debugging purposes it is possible to write grid data passed to YAC
+      into a netCDF file.
+
+      This feature can either be enabled via a configuration file
+      (see \ref yaml_file) or via the user interface. If it is activated
+      YAC will write out the grid data of the specified grid
+      \ref phase_enddef.
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      \code{.c}
+        yac_cset_grid_output_file(
+          "ocean_grid", "ocean_grid.nc");
+        yac_cenddef();
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.f90}
+        CALL yac_fset_grid_output_file( &
+          "ocean_grid", "ocean_grid.nc")
+        CALL yac_fenddef( )
       \endcode
 
 \section phase_exchange Data Exchange

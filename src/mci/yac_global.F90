@@ -1043,6 +1043,63 @@ subroutine yac_fset_config_output_file_instance ( &
 
 end subroutine yac_fset_config_output_file_instance
 
+! -------------------------- writing grid file ---------------------------
+
+subroutine yac_fset_grid_output_file ( &
+  gridname, filename)
+  use yac, dummy => yac_fset_grid_output_file
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+     subroutine yac_cset_grid_output_file_c(&
+          gridname, filename) &
+          bind ( c, name='yac_cset_grid_output_file' )
+       use, intrinsic :: iso_c_binding, only : c_char
+       character (kind=c_char), dimension(*) :: gridname
+       character (kind=c_char), dimension(*) :: filename
+     end subroutine yac_cset_grid_output_file_c
+  end interface
+
+  character(len=*), intent(in) :: gridname
+  character(len=*), intent(in) :: filename
+
+  call yac_cset_grid_output_file_c( &
+    TRIM(gridname) // c_null_char, TRIM(filename) // c_null_char)
+
+end subroutine yac_fset_grid_output_file
+
+subroutine yac_fset_grid_output_file_instance ( &
+  yac_instance_id, gridname, filename)
+  use yac, dummy => yac_fset_grid_output_file_instance
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+     subroutine yac_cset_grid_output_file_instance_c(&
+          yac_instance_id, gridname, filename) &
+          bind ( c, name='yac_cset_grid_output_file_instance' )
+       use, intrinsic :: iso_c_binding, only : c_char, c_int
+       integer (kind=c_int), value           :: yac_instance_id
+       character (kind=c_char), dimension(*) :: gridname
+       character (kind=c_char), dimension(*) :: filename
+     end subroutine yac_cset_grid_output_file_instance_c
+  end interface
+
+  integer, intent(in) :: yac_instance_id
+  character(len=*), intent(in) :: gridname
+  character(len=*), intent(in) :: filename
+
+  call yac_cset_grid_output_file_instance_c( &
+    yac_instance_id, TRIM(gridname) // c_null_char, &
+    TRIM(filename) // c_null_char)
+
+end subroutine yac_fset_grid_output_file_instance
+
 ! -------------------------- cleanup -----------------------------------
 
 subroutine yac_fcleanup ( )

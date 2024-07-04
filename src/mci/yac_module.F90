@@ -370,6 +370,27 @@ module yac
 
   !----------------------------------------------------------------------
   !>
+  !!   Fortran interface for the writing of grid files
+  !!
+  !----------------------------------------------------------------------
+
+  interface yac_fset_grid_output_file
+     subroutine yac_fset_grid_output_file ( &
+       gridname, filename)
+       character(len=*), intent(in) :: gridname !< [IN] grid name
+       character(len=*), intent(in) :: filename !< [IN] file name
+     end subroutine yac_fset_grid_output_file
+
+     subroutine yac_fset_grid_output_file_instance ( &
+       yac_instance_id, gridname, filename)
+       integer, intent(in) :: yac_instance_id   !< [IN] YAC instance id
+       character(len=*), intent(in) :: gridname !< [IN] grid name
+       character(len=*), intent(in) :: filename !< [IN] file name
+     end subroutine yac_fset_grid_output_file_instance
+  end interface yac_fset_grid_output_file
+
+  !----------------------------------------------------------------------
+  !>
   !!   Fortran interface for the coupler cleanup before restart
   !!
   !----------------------------------------------------------------------

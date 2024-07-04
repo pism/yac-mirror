@@ -511,7 +511,6 @@ void yac_cset_config_output_file_instance(
     (sync_location == YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF),
     "ERROR(yac_cset_config_output_file_instance): invalid file format")
 
-
   char const * output_refs[] =
     {YAC_INSTANCE_CONFIG_OUTPUT_REF_COMP,
      YAC_INSTANCE_CONFIG_OUTPUT_REF_SYNC,
@@ -529,6 +528,31 @@ void yac_cset_config_output_file(
   check_default_instance_id("yac_cset_config_output_file");
   yac_cset_config_output_file_instance(
     default_instance_id, filename, filetype, sync_location);
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cset_grid_output_file_instance(
+  int yac_instance_id, const char * gridname, const char * filename) {
+
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+
+  YAC_ASSERT(
+    gridname != NULL,
+    "ERROR(yac_cset_grid_output_file_instance): gridname is NULL")
+  YAC_ASSERT(
+    filename != NULL,
+    "ERROR(yac_cset_grid_output_file_instance): filename is NULL")
+
+  yac_couple_config_grid_set_output_filename(
+    yac_instance_get_couple_config(instance), gridname, filename);
+}
+
+void yac_cset_grid_output_file(const char * gridname, const char * filename) {
+
+  check_default_instance_id("yac_cset_grid_output_file");
+  yac_cset_grid_output_file_instance(default_instance_id, gridname, filename);
 }
 
 /* ---------------------------------------------------------------------- */

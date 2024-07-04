@@ -316,6 +316,28 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definition
 
 /* -------------------------------------------------------------------------------- */
 
+/** Activates writing out of the grid data
+
+     @param[in] yac_instance_id YAC instance_id
+     @param[in] gridname        name of the grid to be written
+     @param[in] filename        name of the file to be written
+     @remark the writing is done in parallel (see \ref io_config_detail)
+*/
+     void yac_cset_grid_output_file_instance( int yac_instance_id,
+                                              const char * gridname,
+                                              const char * filename);
+
+/** Activates writing out of the grid data
+
+     @param[in] gridname        name of the grid to be written
+     @param[in] filename        name of the file to be written
+     @remark the writing is done in parallel (see \ref io_config_detail)
+*/
+     void yac_cset_grid_output_file( const char * gridname,
+                                     const char * filename);
+
+/* -------------------------------------------------------------------------------- */
+
 /** Clean-up YAC (same as yac_cfinalize but without MPI_Finalize; see
  *  \ref phase_restart)
      @remark In case the user initialised yaxt himself, he has to finalise it after

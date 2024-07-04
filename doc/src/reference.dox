@@ -745,6 +745,14 @@
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac.YAC.set_config_output_file
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac_cset_grid_output_file
+        <li> \ref yac_cset_grid_output_file_instance
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac::yac_fset_grid_output_file "yac_fset_grid_output_file (*)"
 </table>
 
 \remark Functions marked with (*) are overloaded with respect to the data type.
