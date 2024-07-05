@@ -78,6 +78,13 @@ cdef extern from "yac.h":
   cdef const int _SPMAP_INVTGTAREA "YAC_SPMAP_INVTGTAREA"
   cdef const int _SPMAP_FRACAREA "YAC_SPMAP_FRACAREA"
 
+  cdef const int _CONFIG_OUTPUT_FORMAT_YAML "YAC_CONFIG_OUTPUT_FORMAT_YAML"
+  cdef const int _CONFIG_OUTPUT_FORMAT_JSON "YAC_CONFIG_OUTPUT_FORMAT_JSON"
+
+  cdef const int _CONFIG_OUTPUT_SYNC_LOC_DEF_COMP "YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP"
+  cdef const int _CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF "YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF"
+  cdef const int _CONFIG_OUTPUT_SYNC_LOC_ENDDEF "YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF"
+
   void yac_cinit ()
   void yac_cinit_instance ( int * yac_instance_id )
   void yac_cinit_comm (MPI_Comm comm )
@@ -335,6 +342,10 @@ cdef extern from "yac.h":
   void yac_cread_config_yaml_instance( int yac_instance_id,
                                        const char * yaml_file)
   void yac_cget_action( int field_id, int* action)
+  void yac_cset_config_output_file_instance( int yac_instance_id,
+                                             const char * filename,
+                                             int fileformat,
+                                             int sync_location);
 
 # helper functions for py interface (not in yac_interface.h)
 cdef extern void yac_cget_comp_size_c2py(int comp_id, int* size)
@@ -472,6 +483,15 @@ class SPMAPScaleType(Enum):
     SRCAREA = _SPMAP_SRCAREA
     INVTGTAREA = _SPMAP_INVTGTAREA
     FRACAREA = _SPMAP_FRACAREA
+
+class ConfigOutputFormat(Enum):
+    YAML = _CONFIG_OUTPUT_FORMAT_YAML
+    JSON = _CONFIG_OUTPUT_FORMAT_JSON
+
+class ConfigOutputSyncLoc(Enum):
+    DEF_COMP = _CONFIG_OUTPUT_SYNC_LOC_DEF_COMP # after component definition
+    SYNC_DEF = _CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF # after synchronization of definition
+    ENDDEF   = _CONFIG_OUTPUT_SYNC_LOC_ENDDEF # after end of definitions
 
 class YAC:
     """
@@ -866,6 +886,17 @@ class YAC:
         """
         _logger.debug(f"read_config_yaml yaml_file={yaml_file}")
         yac_cread_config_yaml_instance(self.instance_id, yaml_file.encode())
+
+    def set_config_output_file(self, filename : str,
+                               fileformat : ConfigOutputFormat,
+                               sync_location : ConfigOutputSyncLoc):
+        """
+        @see yac_cset_config_output_file_instance
+        """
+        yac_cset_config_output_file_instance(self.instance_id,
+                                             filename.encode(),
+                                             fileformat.value,
+                                             sync_location.value)
 
 class Component:
     """
