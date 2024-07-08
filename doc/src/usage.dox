@@ -1550,6 +1550,14 @@ gives the the local order of edges.
           YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF);
         CALL yac_fenddef( )
       \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.py}
+        yac.set_config_output_file(
+          "final_couple_config.yaml",
+          ConfigOutputFormat.YAML,
+          ConfigOutputSyncLoc.ENDDEF)
+        yac.enddef()
+      \endcode
 
 \section phase_exchange Data Exchange
 
