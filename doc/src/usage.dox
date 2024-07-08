@@ -19,10 +19,12 @@
   <tr>
     <td style="vertical-align:top;width:33%">
       \code{.c}
+        #include "yac.h"
         yac_cinit ( );
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.f90}
+        USE yac
         CALL yac_finit ( )
       \endcode
     <td style="vertical-align:top;width:33%">
@@ -120,8 +122,8 @@
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.f90}
-        character(len=YAC_MAX_CHARLEN) :: start_datetime
-        character(len=YAC_MAX_CHARLEN) :: end_datetime
+        CHARACTER(LEN=YAC_MAX_CHARLEN) :: start_datetime
+        CHARACTER(LEN=YAC_MAX_CHARLEN) :: end_datetime
 
         start_datetime = '01-01-1850T00:00:00'
         end_datetime = '31-12-1851T00:00:00'
@@ -651,7 +653,7 @@ gives the the local order of edges.
                               &coast_mask_id );
       \endcode
     <td style="vertical-align:top;width:33%">
-      \code{.f90}`
+      \code{.f90}
         INTEGER :: coast_mask_id
         INTEGER :: is_coast_cell(nbr_cells)
         CHARACTER(LEN=YAC_MAX_CHARLEN) :: mask_name
@@ -659,12 +661,12 @@ gives the the local order of edges.
         ...
 
         mask_name = 'ocean mask'
-        CALL yac_fdef_mask_name ( grid_id,           & ! [IN]
-                                  nbr_cells,         & ! [IN]
-                                  YAC_LOCATION_CELL, & ! [IN]
-                                  is_coast_cell,     & ! [IN]
-                                  mask_name,         & ! [IN]
-                                  coast_mask_id )      ! [OUT]
+        CALL yac_fdef_mask_named ( grid_id,           & ! [IN]
+                                   nbr_cells,         & ! [IN]
+                                   YAC_LOCATION_CELL, & ! [IN]
+                                   is_coast_cell,     & ! [IN]
+                                   mask_name,         & ! [IN]
+                                   coast_mask_id )      ! [OUT]
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
@@ -847,7 +849,7 @@ gives the the local order of edges.
         comp_name  = 'ocean'
         grid_name  = 'grid_name'
         field_name = 'sea_surface_temperature'
-        frac_mask_fallback_value = 0.0;
+        frac_mask_fallback_value = 0.0
 
         CALL yac_fenable_field_frac_mask ( &
            comp_name,                      & ! [IN]
@@ -1547,7 +1549,7 @@ gives the the local order of edges.
         CALL yac_fset_config_output_file( &
           "final_coupling_config.yaml", &
           YAC_CONFIG_OUTPUT_FILETYPE_YAML, &
-          YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF);
+          YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF)
         CALL yac_fenddef( )
       \endcode
     <td style="vertical-align:top;width:33%">

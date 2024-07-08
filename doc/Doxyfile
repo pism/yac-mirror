@@ -336,8 +336,8 @@ OPTIMIZE_OUTPUT_SLICE  = NO
 #
 # Note see also the list of default file extension mappings.
 
-EXTENSION_MAPPING      = inc=Fortran \
-                         F90=Fortran \
+EXTENSION_MAPPING      = inc=FortranFree \
+                         F90=FortranFree \
                          pyx=Python
 
 # If the MARKDOWN_SUPPORT tag is enabled then doxygen pre-processes all comments
@@ -1129,7 +1129,7 @@ USE_MDFILE_AS_MAINPAGE =
 # be processed before the automatic comment starts.
 # Minimum value: 7, maximum value: 10000, default value: 72.
 
-FORTRAN_COMMENT_AFTER  = 72
+FORTRAN_COMMENT_AFTER  = 256
 
 #---------------------------------------------------------------------------
 # Configuration options related to source browsing
