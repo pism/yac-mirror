@@ -29,8 +29,8 @@
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
-        from yac import *
-        yac = YAC()
+        import yac
+        yac = yac.YAC()
       \endcode
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
@@ -101,7 +101,7 @@
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
-        def_calendar(Calendar.PROLEPTIC_GREGORIAN)
+        yac.def_calendar(Calendar.PROLEPTIC_GREGORIAN)
       \endcode
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
@@ -993,7 +993,7 @@ gives the the local order of edges.
       \endcode
     <td style="vertical-align:top;width:33%">
       \code{.py}
-        interp_stack = InterpolationStack()
+        interp_stack = yac.InterpolationStack()
         interp_stack.add_average(AverageReductionType.YAC_AVG, 1)
         interp_stack.add_fixed( -1.0 )
       \endcode
