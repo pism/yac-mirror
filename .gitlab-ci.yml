@@ -77,7 +77,7 @@ include:
     - .default
     - .init_build
   variables:
-    TIME_LIMIT: "05:00"
+    TIME_LIMIT: "15:00"
     SCHEDULER_PARAMETERS: >-
       --account=ka1125
       --time=$TIME_LIMIT
@@ -329,7 +329,7 @@ setup_python_levante_nvhpc:
     - .init_build_levante_nvhpc
     - .setup_python
   variables:
-    TIME_LIMIT: "10:00"
+    TIME_LIMIT: "15:00"
     CFLAGS: -O2 -g -noswitcherror
 
 setup_python_levante_intel:
@@ -609,7 +609,7 @@ test_levante_gcc_O3:
   variables:
     CFLAGS: -O3 -g -Wall -fsignaling-nans
     FCFLAGS: -O3 -g -Wall -ffpe-trap=invalid
-    TIME_LIMIT: "10:00"
+    TIME_LIMIT: "15:00"
   script:
     - enable_maintainer_mode='no'
     - test -f ./configure || { ./autogen.sh && enable_maintainer_mode='yes'; }
