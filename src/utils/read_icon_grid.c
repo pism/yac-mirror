@@ -22,7 +22,8 @@
 #include <netcdf.h>
 
 static int * get_icon_cell_mask( int ncid, size_t nbr_cells );
-static int * get_icon_connect(int ncid, size_t nbr_cells);
+static void get_icon_connect(
+  int ncid, size_t nbr_cells, int ** vertex_of_cell, size_t * nv);
 
 void yac_read_part_icon_grid_information(
   const char * filename, int * nbr_vertices, int * nbr_cells,
@@ -202,7 +203,9 @@ void yac_read_icon_grid_information(const char * filename, int * nbr_vertices,
    *cell_mask = get_icon_cell_mask ( ncid, *nbr_cells );
 
    /* Get relations between vertices and cells */
-   int * vertex_of_cell = get_icon_connect(ncid, *nbr_cells);
+   int * vertex_of_cell;
+   size_t nv;
+   get_icon_connect(ncid, *nbr_cells, &vertex_of_cell, &nv);
 
    /* Close file */
    YAC_HANDLE_ERROR(nc_close(ncid));
@@ -210,16 +213,16 @@ void yac_read_icon_grid_information(const char * filename, int * nbr_vertices,
    //-------------------------------------------------------------------------//
 
    *num_vertices_per_cell = xmalloc(*nbr_cells * sizeof(**num_vertices_per_cell));
-   for (int i = 0; i < *nbr_cells; (*num_vertices_per_cell)[i++] = 3);
+   for (int i = 0; i < *nbr_cells; (*num_vertices_per_cell)[i++] = (int)nv);
 
-   *cell_to_vertex = xmalloc(*nbr_cells * 3 * sizeof(**cell_to_vertex));
+   *cell_to_vertex = xmalloc(*nbr_cells * nv * sizeof(**cell_to_vertex));
 
    // Unfortunately the data is only available in Fortran order
    for (int i = 0; i < *nbr_cells; ++i) {
 
-      (*cell_to_vertex)[3*i+0] = vertex_of_cell[i+0*(*nbr_cells)] - 1;
-      (*cell_to_vertex)[3*i+1] = vertex_of_cell[i+1*(*nbr_cells)] - 1;
-      (*cell_to_vertex)[3*i+2] = vertex_of_cell[i+2*(*nbr_cells)] - 1;
+     for (size_t j = 0; j < nv; ++j)
+       (*cell_to_vertex)[nv * i + j] =
+         vertex_of_cell[i + j * (*nbr_cells)] - 1;
    }
 
    free(vertex_of_cell);
@@ -257,7 +260,7 @@ void yac_read_icon_grid_information_parallel(
   int local_is_io, * io_ranks, num_io_ranks;
   yac_get_io_ranks(comm, &local_is_io, &io_ranks, &num_io_ranks);
 
-  size_t ncells, nvertices;
+  size_t ncells, nvertices, nv, ne;
 
   size_t read_local_start_cell = 0;
   size_t read_num_local_cells = 0;
@@ -288,6 +291,10 @@ void yac_read_icon_grid_information_parallel(
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dim_id, &ncells));
     yac_nc_inq_dimid(ncid, "vertex", &dim_id);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dim_id, &nvertices));
+    yac_nc_inq_dimid(ncid, "nv", &dim_id);
+    YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dim_id, &nv));
+    yac_nc_inq_dimid(ncid, "ne", &dim_id);
+    YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dim_id, &ne));
 
     // determine local range for cell and vertex data
     read_local_start_cell =
@@ -308,9 +315,9 @@ void yac_read_icon_grid_information_parallel(
     read_vertex_lon = xmalloc(read_num_local_vertices * sizeof(*read_vertex_lon));
     read_vertex_lat = xmalloc(read_num_local_vertices * sizeof(*read_vertex_lat));
     read_dist_vertex_of_cell =
-      xmalloc(read_num_local_cells * 3 * sizeof(*read_dist_vertex_of_cell));
+      xmalloc(read_num_local_cells * nv * sizeof(*read_dist_vertex_of_cell));
     read_dist_cells_of_vertex =
-      xmalloc(read_num_local_vertices * 6 * sizeof(*read_dist_cells_of_vertex));
+      xmalloc(read_num_local_vertices * ne * sizeof(*read_dist_cells_of_vertex));
     int varid;
     yac_nc_inq_varid(ncid, "clon", &varid);
     YAC_HANDLE_ERROR(nc_get_vara_double(ncid, varid, &read_local_start_cell,
@@ -332,34 +339,34 @@ void yac_read_icon_grid_information_parallel(
                                     &read_num_local_vertices, read_vertex_lat));
     convert_to_rad(ncid, varid, read_vertex_lat, read_num_local_vertices);
     {
-      int * buffer = xmalloc(MAX(3*read_num_local_cells,
-                                 6*read_num_local_vertices) * sizeof(*buffer));
+      int * buffer = xmalloc(MAX(nv*read_num_local_cells,
+                                 ne*read_num_local_vertices) * sizeof(*buffer));
       {
         size_t tmp_start[2] = {0, read_local_start_cell};
-        size_t tmp_count[2] = {3, read_num_local_cells};
+        size_t tmp_count[2] = {nv, read_num_local_cells};
         yac_nc_inq_varid(ncid, "vertex_of_cell", &varid);
         YAC_HANDLE_ERROR(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
         for (size_t i = 0; i < read_num_local_cells; ++i)
-          for (int j = 0; j < 3; ++j)
-            read_dist_vertex_of_cell[i * 3 + j] =
+          for (size_t j = 0; j < nv; ++j)
+            read_dist_vertex_of_cell[i * nv + j] =
               buffer[i + j * read_num_local_cells];
       }
       {
         size_t tmp_start[2] = {0, read_local_start_vertex};
-        size_t tmp_count[2] = {6, read_num_local_vertices};
+        size_t tmp_count[2] = {ne, read_num_local_vertices};
         yac_nc_inq_varid(ncid, "cells_of_vertex", &varid);
         YAC_HANDLE_ERROR(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
         for (size_t i = 0; i < read_num_local_vertices; ++i)
-          for (int j = 0; j < 6; ++j)
-            read_dist_cells_of_vertex[i * 6 + j] =
+          for (size_t j = 0; j < ne; ++j)
+            read_dist_cells_of_vertex[i * ne + j] =
               buffer[i + j * read_num_local_vertices];
       }
       free(buffer);
 
       // adjust for c indices
-      for (size_t i = 0; i < read_num_local_cells * 3; ++i)
+      for (size_t i = 0; i < read_num_local_cells * nv; ++i)
         if (read_dist_vertex_of_cell[i] > 0) read_dist_vertex_of_cell[i]--;
-      for (size_t i = 0; i < read_num_local_vertices * 6; ++i)
+      for (size_t i = 0; i < read_num_local_vertices * ne; ++i)
         read_dist_cells_of_vertex[i]--;
     }
 
@@ -384,6 +391,12 @@ void yac_read_icon_grid_information_parallel(
     if (comm_rank == 0) tmp = (int)nvertices;
     MPI_Bcast(&tmp, 1, MPI_INT, 0, comm);
     nvertices = (size_t)tmp;
+    if (comm_rank == 0) tmp = (int)nv;
+    MPI_Bcast(&tmp, 1, MPI_INT, 0, comm);
+    nv = (size_t)tmp;
+    if (comm_rank == 0) tmp = (int)ne;
+    MPI_Bcast(&tmp, 1, MPI_INT, 0, comm);
+    ne = (size_t)tmp;
   }
 
   // determine local range for cell and vertex data
@@ -405,7 +418,7 @@ void yac_read_icon_grid_information_parallel(
   double * cell_lat = xmalloc(num_local_cells * sizeof(*cell_lat));
   int * cell_mask = xmalloc(num_local_cells * sizeof(*cell_mask));
   int * dist_vertex_of_cell =
-    xmalloc(num_local_cells * 3 * sizeof(*dist_vertex_of_cell));
+    xmalloc(num_local_cells * nv * sizeof(*dist_vertex_of_cell));
   {
     int * send_count = xcalloc(comm_size, sizeof(*send_count));
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
@@ -435,10 +448,10 @@ void yac_read_icon_grid_information_parallel(
                   cell_mask, recv_count, recv_displ, MPI_INT, comm);
 
     for (int i = 0; i < comm_size; ++i) {
-      send_count[i] *= 3;
-      send_displ[i] *= 3;
-      recv_count[i] *= 3;
-      recv_displ[i] *= 3;
+      send_count[i] *= nv;
+      send_displ[i] *= nv;
+      recv_count[i] *= nv;
+      recv_displ[i] *= nv;
     }
 
     MPI_Alltoallv(read_dist_vertex_of_cell, send_count, send_displ, MPI_INT,
@@ -458,7 +471,7 @@ void yac_read_icon_grid_information_parallel(
   double * vertex_lon = xmalloc(num_local_vertices * sizeof(*vertex_lon));
   double * vertex_lat = xmalloc(num_local_vertices * sizeof(*vertex_lat));
   int * dist_cells_of_vertex =
-    xmalloc(num_local_vertices * 6 * sizeof(*dist_cells_of_vertex));
+    xmalloc(num_local_vertices * ne * sizeof(*dist_cells_of_vertex));
   {
     int * send_count = xcalloc(comm_size, sizeof(*send_count));
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
@@ -486,10 +499,10 @@ void yac_read_icon_grid_information_parallel(
                   vertex_lat, recv_count, recv_displ, MPI_DOUBLE, comm);
 
     for (int i = 0; i < comm_size; ++i) {
-      send_count[i] *= 6;
-      send_displ[i] *= 6;
-      recv_count[i] *= 6;
-      recv_displ[i] *= 6;
+      send_count[i] *= ne;
+      send_displ[i] *= ne;
+      recv_count[i] *= ne;
+      recv_displ[i] *= ne;
     }
 
     MPI_Alltoallv(read_dist_cells_of_vertex, send_count, send_displ, MPI_INT,
@@ -505,7 +518,7 @@ void yac_read_icon_grid_information_parallel(
   }
 
   // determine required vertices for core cells
-  size_t num_core_vertices = num_local_cells * 3;
+  size_t num_core_vertices = num_local_cells * nv;
   int * core_vertices = xmalloc(num_core_vertices * sizeof(*core_vertices));
   {
     memcpy(core_vertices, dist_vertex_of_cell,
@@ -518,7 +531,7 @@ void yac_read_icon_grid_information_parallel(
 
   // get cells_of_vertex for core vertices and compute dist_vertex_owner
   int * cells_of_vertex_core =
-    xmalloc(num_core_vertices * 6 * sizeof(*cells_of_vertex_core));
+    xmalloc(num_core_vertices * ne * sizeof(*cells_of_vertex_core));
   int * dist_vertex_owner =
     xmalloc(num_local_vertices * sizeof(*dist_vertex_owner));
   {
@@ -559,22 +572,22 @@ void yac_read_icon_grid_information_parallel(
         dist_vertex_owner[remote_vertex_buffer[j] - local_start_vertex] = i;
 
     int * send_cell_of_vertex =
-      xmalloc(num_core_vertices_remote * 6 * sizeof(*send_cell_of_vertex));
+      xmalloc(num_core_vertices_remote * ne * sizeof(*send_cell_of_vertex));
 
     for (int i = 0, l = 0, m = 0; i < comm_size; ++i) {
       for (int j = 0; j < recv_count[i]; ++j, ++l) {
         int idx = remote_vertex_buffer[l] - local_start_vertex;
-        for (int k = 0; k < 6; ++k, ++m)
-          send_cell_of_vertex[m] = dist_cells_of_vertex[idx * 6 + k];
+        for (size_t k = 0; k < ne; ++k, ++m)
+          send_cell_of_vertex[m] = dist_cells_of_vertex[idx * ne + k];
       }
     }
     free(dist_cells_of_vertex);
 
     for (int i = 0; i < comm_size; ++i) {
-      send_count[i] *= 6;
-      send_displ[i] *= 6;
-      recv_count[i] *= 6;
-      recv_displ[i] *= 6;
+      send_count[i] *= ne;
+      send_displ[i] *= ne;
+      recv_count[i] *= ne;
+      recv_displ[i] *= ne;
     }
 
     MPI_Alltoallv(send_cell_of_vertex, recv_count, recv_displ, MPI_INT,
@@ -593,7 +606,7 @@ void yac_read_icon_grid_information_parallel(
   size_t num_halo_cells = 0;
   {
     int * tmp_cells = cells_of_vertex_core;
-    size_t num_tmp_cells = num_core_vertices * 6;
+    size_t num_tmp_cells = num_core_vertices * ne;
 
     yac_quicksort_index(tmp_cells, num_tmp_cells, NULL);
     yac_remove_duplicates_int(tmp_cells, &num_tmp_cells);
@@ -617,7 +630,7 @@ void yac_read_icon_grid_information_parallel(
   }
 
   // determine all vertices and get coordinates of halo cells
-  size_t num_all_local_vertices = num_halo_cells * 3 + num_core_vertices;
+  size_t num_all_local_vertices = num_halo_cells * nv + num_core_vertices;
   int * all_cell_to_vertex;
   int * all_local_vertices = xrealloc(core_vertices, num_all_local_vertices *
                                       sizeof(*all_local_vertices));
@@ -660,7 +673,7 @@ void yac_read_icon_grid_information_parallel(
                   comm);
 
     int * send_halo_cell_vertices =
-      xmalloc(num_halo_cells_remote * 3 * sizeof(*send_halo_cell_vertices));
+      xmalloc(num_halo_cells_remote * nv * sizeof(*send_halo_cell_vertices));
     double * send_cell_lon =
       xmalloc(num_halo_cells_remote * sizeof(*send_cell_lon));
     double * send_cell_lat =
@@ -671,8 +684,8 @@ void yac_read_icon_grid_information_parallel(
     for (int i = 0, l = 0, m = 0; i < comm_size; ++i) {
       for (int j = 0; j < recv_count[i]; ++j, ++l) {
         int idx = remote_halo_cell_buffer[l] - local_start_cell;
-        for (int k = 0; k < 3; ++k, ++m)
-          send_halo_cell_vertices[m] = dist_vertex_of_cell[idx * 3 + k];
+        for (size_t k = 0; k < nv; ++k, ++m)
+          send_halo_cell_vertices[m] = dist_vertex_of_cell[idx * nv + k];
         send_cell_lon[l] = cell_lon[idx];
         send_cell_lat[l] = cell_lat[idx];
         send_cell_mask[l] = cell_mask[idx];
@@ -690,23 +703,23 @@ void yac_read_icon_grid_information_parallel(
                   MPI_INT, comm);
 
     for (int i = 0; i < comm_size; ++i) {
-      send_count[i] *= 3;
-      send_displ[i] *= 3;
-      recv_count[i] *= 3;
-      recv_displ[i] *= 3;
+      send_count[i] *= nv;
+      send_displ[i] *= nv;
+      recv_count[i] *= nv;
+      recv_displ[i] *= nv;
     }
 
     all_cell_to_vertex =
-      xrealloc(dist_vertex_of_cell, (num_local_cells + num_halo_cells) * 3 *
+      xrealloc(dist_vertex_of_cell, (num_local_cells + num_halo_cells) * nv *
                sizeof(*all_cell_to_vertex));
 
     MPI_Alltoallv(send_halo_cell_vertices, recv_count, recv_displ, MPI_INT,
-                  all_cell_to_vertex + num_local_cells * 3, send_count,
+                  all_cell_to_vertex + num_local_cells * nv, send_count,
                   send_displ, MPI_INT, comm);
 
     memcpy(all_local_vertices + num_core_vertices,
-           all_cell_to_vertex + num_local_cells * 3,
-           num_halo_cells * 3 * sizeof(*all_local_vertices));
+           all_cell_to_vertex + num_local_cells * nv,
+           num_halo_cells * nv * sizeof(*all_local_vertices));
 
     free(send_cell_mask);
     free(send_cell_lat);
@@ -799,7 +812,7 @@ void yac_read_icon_grid_information_parallel(
 
   // convert global ids within all_cell_to_vertex into local ids
   {
-    size_t vertex_count = 3 * (num_local_cells + num_halo_cells);
+    size_t vertex_count = nv * (num_local_cells + num_halo_cells);
     int * permutation = xmalloc(vertex_count * sizeof(*permutation));
     for (size_t i = 0; i < vertex_count; ++i) permutation[i] = (int)i;
 
@@ -820,7 +833,7 @@ void yac_read_icon_grid_information_parallel(
   *num_vertices_per_cell =
     xmalloc((num_local_cells + num_halo_cells) * sizeof(**num_vertices_per_cell));
   for (size_t i = 0; i < num_local_cells + num_halo_cells; ++i)
-    (*num_vertices_per_cell)[i] = 3;
+    (*num_vertices_per_cell)[i] = nv;
 
   *cell_to_vertex = all_cell_to_vertex;
 
@@ -896,7 +909,7 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
   int local_is_io, * io_ranks, num_io_ranks;
   yac_get_io_ranks(comm, &local_is_io, &io_ranks, &num_io_ranks);
 
-  size_t ncells, nvertices, nedges;
+  size_t ncells, nvertices, nedges, nv, ne;
 
   size_t read_local_start_cell = 0;
   size_t read_num_local_cells = 0;
@@ -929,6 +942,10 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dim_id, &nvertices));
     yac_nc_inq_dimid(ncid, "edge", &dim_id);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dim_id, &nedges));
+    yac_nc_inq_dimid(ncid, "nv", &dim_id);
+    YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dim_id, &nv));
+    yac_nc_inq_dimid(ncid, "ne", &dim_id);
+    YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dim_id, &ne));
 
     // determine local range for cell and vertex data
     read_local_start_cell =
@@ -951,9 +968,9 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
     read_vertex_lon = xmalloc(read_num_local_vertices * sizeof(*read_vertex_lon));
     read_vertex_lat = xmalloc(read_num_local_vertices * sizeof(*read_vertex_lat));
     read_dist_vertex_of_cell =
-      xmalloc(read_num_local_cells * 3 * sizeof(*read_dist_vertex_of_cell));
+      xmalloc(read_num_local_cells * nv * sizeof(*read_dist_vertex_of_cell));
     read_dist_edge_of_cell =
-      xmalloc(read_num_local_cells * 3 * sizeof(*read_dist_edge_of_cell));
+      xmalloc(read_num_local_cells * nv * sizeof(*read_dist_edge_of_cell));
     read_dist_edge_vertices =
       xmalloc(read_num_local_edges * 2 * sizeof(*read_dist_edge_vertices));
     int varid;
@@ -968,22 +985,22 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
     {
       int * buffer =
         xmalloc(
-          MAX(3*read_num_local_cells, 2*read_num_local_edges) *
+          MAX(nv*read_num_local_cells, 2*read_num_local_edges) *
           sizeof(*buffer));
       {
         size_t tmp_start[2] = {0, read_local_start_cell};
-        size_t tmp_count[2] = {3, read_num_local_cells};
+        size_t tmp_count[2] = {nv, read_num_local_cells};
         yac_nc_inq_varid(ncid, "vertex_of_cell", &varid);
         YAC_HANDLE_ERROR(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
         for (size_t i = 0; i < read_num_local_cells; ++i)
-          for (int j = 0; j < 3; ++j)
-            read_dist_vertex_of_cell[i * 3 + j] =
+          for (size_t j = 0; j < nv; ++j)
+            read_dist_vertex_of_cell[i * nv + j] =
               buffer[i + j * read_num_local_cells];
         yac_nc_inq_varid(ncid, "edge_of_cell", &varid);
         YAC_HANDLE_ERROR(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
         for (size_t i = 0; i < read_num_local_cells; ++i)
-          for (int j = 0; j < 3; ++j)
-            read_dist_edge_of_cell[i * 3 + j] =
+          for (size_t j = 0; j < nv; ++j)
+            read_dist_edge_of_cell[i * nv + j] =
               buffer[i + j * read_num_local_cells];
       }
       {
@@ -999,9 +1016,9 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
       free(buffer);
 
       // adjust for c indices
-      for (size_t i = 0; i < read_num_local_cells * 3; ++i)
+      for (size_t i = 0; i < read_num_local_cells * nv; ++i)
         if (read_dist_vertex_of_cell[i] > 0) read_dist_vertex_of_cell[i]--;
-      for (size_t i = 0; i < read_num_local_cells * 3; ++i)
+      for (size_t i = 0; i < read_num_local_cells * nv; ++i)
         if (read_dist_edge_of_cell[i] > 0) read_dist_edge_of_cell[i]--;
       for (size_t i = 0; i < read_num_local_edges * 2; ++i)
         if (read_dist_edge_vertices[i] > 0) read_dist_edge_vertices[i]--;
@@ -1029,6 +1046,12 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
     if (comm_rank == 0) tmp = (int)nedges;
     MPI_Bcast(&tmp, 1, MPI_INT, 0, comm);
     nedges = (size_t)tmp;
+    if (comm_rank == 0) tmp = (int)nv;
+    MPI_Bcast(&tmp, 1, MPI_INT, 0, comm);
+    nv = (size_t)tmp;
+    if (comm_rank == 0) tmp = (int)ne;
+    MPI_Bcast(&tmp, 1, MPI_INT, 0, comm);
+    ne = (size_t)tmp;
   }
 
   // determine local range for cell and vertex data
@@ -1053,9 +1076,9 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
 
   // redistribute basic cell data (from io decomposition)
   int * dist_vertex_of_cell =
-    xmalloc(num_local_cells * 3 * sizeof(*dist_vertex_of_cell));
+    xmalloc(num_local_cells * nv * sizeof(*dist_vertex_of_cell));
   int * dist_edge_of_cell =
-    xmalloc(num_local_cells * 3 * sizeof(*dist_edge_of_cell));
+    xmalloc(num_local_cells * nv * sizeof(*dist_edge_of_cell));
   {
     int * send_count = xcalloc(comm_size, sizeof(*send_count));
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
@@ -1063,7 +1086,7 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
     for (unsigned i = 0; i < read_num_local_cells; ++i)
       send_count[
         partition_idx_from_element_idx(
-          read_local_start_cell + i, ncells, comm_size)] += 3;
+          read_local_start_cell + i, ncells, comm_size)] += nv;
 
     MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
 
@@ -1170,7 +1193,7 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
   size_t * vertex_to_cell;
   size_t * cell_to_vertex;
   {
-    size_t N = num_local_cells * 3;
+    size_t N = num_local_cells * nv;
     core_vertices = xmalloc(N * sizeof(*core_vertices));
     num_cells_per_vertex = xmalloc(N * sizeof(*num_cells_per_vertex));
     vertex_to_cell = xmalloc(N * sizeof(*vertex_to_cell));
@@ -1193,7 +1216,7 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
         ++num_core_vertices;
       }
       cell_to_vertex[permutation[i]] = num_core_vertices-1;
-      permutation[i] /= 3;
+      permutation[i] /= nv;
     }
     core_vertices =
       xrealloc(core_vertices, num_core_vertices * sizeof(*core_vertices));
@@ -1209,7 +1232,7 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
   yac_int * core_edges;
   size_t * cell_to_edge;
   {
-    size_t N = num_local_cells * 3;
+    size_t N = num_local_cells * nv;
     core_edges = xmalloc(N * sizeof(*core_edges));
     size_t * permutation = xmalloc(N * sizeof(*permutation));
     cell_to_edge = xmalloc(N * sizeof(*cell_to_edge));
@@ -1225,7 +1248,7 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
       if (prev_edge_id != curr_edge_id)
         core_edges[num_core_edges++] = (prev_edge_id = curr_edge_id);
       cell_to_edge[permutation[i]] = num_core_edges-1;
-      permutation[i] /= 3;
+      permutation[i] /= nv;
     }
     free(permutation);
     core_edges =
@@ -1396,10 +1419,10 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
   for (size_t i = 0; i < num_local_cells; ++i)
     cell_ids[i] = (yac_int)(local_start_cell + i);
 
-  // generate num_vertices_per_cell (for icon grids this is always 3)
+  // generate num_vertices_per_cell
   int * num_vertices_per_cell =
     xmalloc(num_local_cells * sizeof(*num_vertices_per_cell));
-  for (size_t i = 0; i < num_local_cells; ++i) num_vertices_per_cell[i] = 3;
+  for (size_t i = 0; i < num_local_cells; ++i) num_vertices_per_cell[i] = nv;
 
   // generate edge_type (for icon grids this is always YAC_GREAT_CIRCLE_EDGE)
   enum yac_edge_type * edge_type = xmalloc(num_core_edges * sizeof(*edge_type));
@@ -1534,7 +1557,8 @@ static int * get_icon_cell_mask ( int ncid, size_t nbr_cells ) {
 
 /* ---------------------------------------------------------------- */
 
-static int * get_icon_connect(int ncid, size_t nbr_cells) {
+static void get_icon_connect(
+  int ncid, size_t nbr_cells, int ** vertex_of_cell, size_t * nv) {
 
   // get variable id
   int conn_id;
@@ -1554,11 +1578,7 @@ static int * get_icon_connect(int ncid, size_t nbr_cells) {
 
   // check size of dimensions
   size_t dimlen;
-  YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimids[0], &dimlen));
-  YAC_ASSERT(
-    dimlen == 3,
-    "ERROR(get_icon_connect): invalid size of first dimension of "
-    "connectivity array (has to be 3)")
+  YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimids[0], nv));
   YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimids[1], &dimlen));
   YAC_ASSERT(
     dimlen == nbr_cells,
@@ -1566,9 +1586,8 @@ static int * get_icon_connect(int ncid, size_t nbr_cells) {
     "connectivity array (has to be nbr_cells)")
 
   // get and return connectivity array
-  int * vertex_of_cell = xmalloc(3 * nbr_cells * sizeof(*vertex_of_cell));
-  YAC_HANDLE_ERROR(nc_get_var_int (ncid, conn_id, vertex_of_cell));
-  return vertex_of_cell;
+  *vertex_of_cell = xmalloc(*nv * nbr_cells * sizeof(**vertex_of_cell));
+  YAC_HANDLE_ERROR(nc_get_var_int (ncid, conn_id, *vertex_of_cell));
 }
 
 void yac_delete_icon_grid_data( int ** cell_mask,
