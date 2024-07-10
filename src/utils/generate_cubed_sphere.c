@@ -11,6 +11,11 @@
 #include "geometry.h"
 #include "ppm/ppm_xfuncs.h"
 
+#ifdef YAC_NETCDF_ENABLED
+#include "io_utils.h"
+#include <netcdf.h>
+#endif
+
 // This routine is based on Mathlab code provided by Mike Hobson and written by
 // Mike Rezny (both from MetOffice)
 void yac_generate_cubed_sphere_grid_information(
@@ -747,3 +752,125 @@ void yac_generate_part_cube_grid_information(
   free(required_cells);
   free(global_to_local_vertex);
 }
+
+#ifdef YAC_NETCDF_ENABLED
+void yac_write_cubed_sphere_grid(unsigned n, char const * filename) {
+
+  // generate basic grid information
+  unsigned num_cells, num_vertices;
+  double * x_vertices, * y_vertices, * z_vertices;
+  unsigned * vertices_of_cell, * dummy;
+  yac_generate_cubed_sphere_grid_information(
+    n, &num_cells, &num_vertices, &x_vertices, &y_vertices, &z_vertices,
+    &vertices_of_cell, &dummy);
+  free(dummy);
+
+  // create file and define dimensions and variables
+  size_t nv = 4, ne = 4;
+  int ncid;
+  int dim_cell_id, dim_vertex_id, dim_nv_id, dim_ne_id;
+  int var_vlon_id, var_vlat_id, var_clon_id, var_clat_id, var_mask_id,
+      var_v2c_id, var_c2v_id;
+  yac_nc_create(filename, NC_CLOBBER, &ncid);
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "cell", (size_t)num_cells, &dim_cell_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "vertex", (size_t)num_vertices, &dim_vertex_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "nv", 4, &dim_nv_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "ne", 4, &dim_ne_id));
+  YAC_HANDLE_ERROR(
+    nc_def_var(ncid, "vlon", NC_DOUBLE, 1, &dim_vertex_id, &var_vlon_id));
+  YAC_HANDLE_ERROR(
+    nc_def_var(ncid, "vlat", NC_DOUBLE, 1, &dim_vertex_id, &var_vlat_id));
+  YAC_HANDLE_ERROR(
+    nc_def_var(ncid, "clon", NC_DOUBLE, 1, &dim_cell_id, &var_clon_id));
+  YAC_HANDLE_ERROR(
+    nc_def_var(ncid, "clat", NC_DOUBLE, 1, &dim_cell_id, &var_clat_id));
+  YAC_HANDLE_ERROR(
+    nc_def_var(
+      ncid, "cell_sea_land_mask", NC_INT, 1, &dim_cell_id, &var_mask_id));
+  YAC_HANDLE_ERROR(
+    nc_def_var(
+      ncid, "vertex_of_cell", NC_INT, 2, (int[]){dim_nv_id, dim_cell_id},
+      &var_c2v_id));
+  YAC_HANDLE_ERROR(
+    nc_def_var(
+      ncid, "cells_of_vertex", NC_INT, 2, (int[]){dim_ne_id, dim_vertex_id},
+      &var_v2c_id));
+  YAC_HANDLE_ERROR(nc_enddef(ncid));
+
+    // generate and write grid data
+
+  double * lon_buffer =
+    xmalloc(MAX(num_cells, num_vertices) * sizeof(*lon_buffer));
+  double * lat_buffer =
+    xmalloc(MAX(num_cells, num_vertices) * sizeof(*lat_buffer));
+
+  for (unsigned i = 0; i < num_vertices; ++i) {
+    double coord_3d[3] = {x_vertices[i], y_vertices[i], z_vertices[i]};
+    XYZtoLL(coord_3d, lon_buffer + i, lat_buffer + i);
+  }
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_vlon_id, lon_buffer));
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_vlat_id, lat_buffer));
+
+  for (unsigned i = 0; i < num_cells; ++i) {
+    double coord_3d[3] = {0.0, 0.0, 0.0};
+    for (unsigned j = 0; j < 4; ++j) {
+      unsigned vertex_idx = vertices_of_cell[4 * i + j];
+      coord_3d[0] += x_vertices[vertex_idx];
+      coord_3d[1] += y_vertices[vertex_idx];
+      coord_3d[2] += z_vertices[vertex_idx];
+    }
+    normalise_vector(coord_3d);
+    XYZtoLL(coord_3d, lon_buffer + i, lat_buffer + i);
+  }
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_clon_id, lon_buffer));
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_clat_id, lat_buffer));
+
+  free(lat_buffer);
+  free(lon_buffer);
+  free(z_vertices);
+  free(y_vertices);
+  free(x_vertices);
+
+  int * int_buffer =
+    xmalloc(MAX(nv, ne) * MAX(num_cells, num_vertices) * sizeof(*int_buffer));
+
+  for (unsigned i = 0; i < num_cells; ++i) int_buffer[i] = 1;
+  YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_mask_id, int_buffer));
+
+  for (unsigned i = 0; i < ne * num_vertices; ++i)
+    int_buffer[i] = INT_MAX;
+  for (unsigned i = 0; i < num_cells; ++i) {
+    int cell_id = (int)(i + 1);
+    for (unsigned j = 0; j < ne; ++j) {
+      unsigned vertex_idx = vertices_of_cell[ne * i + j];
+      for (unsigned k = 0; k < ne; ++k) {
+        if (int_buffer[k * num_vertices + vertex_idx] == INT_MAX) {
+          int_buffer[k * num_vertices + vertex_idx] = cell_id;
+          break;
+        }
+      }
+    }
+  }
+  YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_v2c_id, int_buffer));
+
+  for (unsigned i = 0; i < num_cells; ++i)
+    for (unsigned j = 0; j < nv; ++j)
+      int_buffer[j * num_cells + i] =
+        vertices_of_cell[nv * i + j] + 1;
+  YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_c2v_id, int_buffer));
+
+  free(int_buffer);
+  free(vertices_of_cell);
+
+  YAC_HANDLE_ERROR(nc_close(ncid));
+}
+#else
+void yac_write_cubed_sphere_grid(unsigned n, char const * filename) {
+
+   UNUSED(n);
+   UNUSED(filename);
+   die(
+     "ERROR(yac_write_cubed_sphere_grid): "
+     "YAC is built without the NetCDF support");
+}
+#endif // YAC_NETCDF_ENABLED

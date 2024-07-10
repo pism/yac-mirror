@@ -10,7 +10,6 @@ endif
 TEST_EXTENSIONS = .x .sh
 
 test_PROGRAMS_ = \
-    test_generate_cubed_sphere.x \
     test_grid2vtk.x \
     test_vtk_output.x
 
@@ -21,6 +20,7 @@ check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ = \
     test_duplicate_stencils_parallel.sh \
+    test_generate_cubed_sphere.sh \
     test_read_cube_csv.sh \
     test_read_fesom.sh \
     test_read_icon.sh \
@@ -38,6 +38,7 @@ check_PROGRAMS += \
 
 if HAVE_NETCDF
 check_PROGRAMS += \
+    test_generate_cubed_sphere.x \
     test_read_fesom.x \
     test_read_icon.x \
     test_read_mpiom.x \

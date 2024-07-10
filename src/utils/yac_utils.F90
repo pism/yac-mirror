@@ -121,6 +121,15 @@ module yac_utils
       type(c_ptr) :: yac_generate_cubed_sphere_basic_grid_c
     end function yac_generate_cubed_sphere_basic_grid_c
 
+    subroutine yac_write_cubed_sphere_grid_c(n, filename) &
+      bind ( c, name='yac_write_cubed_sphere_grid' )
+
+      use, intrinsic :: iso_c_binding
+
+      integer(kind=c_int), value :: n
+      character(kind=c_char) :: filename(*)
+    end subroutine yac_write_cubed_sphere_grid_c
+
   end interface
 
   !----------------------------

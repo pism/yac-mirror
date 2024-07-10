@@ -31,6 +31,8 @@ struct yac_basic_grid_data yac_generate_cubed_sphere_grid(unsigned n);
 struct yac_basic_grid * yac_generate_cubed_sphere_basic_grid(
   char const * name, size_t n);
 
+void yac_write_cubed_sphere_grid(unsigned n, char const * filename);
+
 // YAC PUBLIC HEADER STOP
 
 #endif // GENERATE_CUBED_SPHERE_H
