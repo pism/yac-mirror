@@ -836,14 +836,13 @@ void yac_write_cubed_sphere_grid(unsigned n, char const * filename) {
   for (unsigned i = 0; i < num_cells; ++i) int_buffer[i] = 1;
   YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_mask_id, int_buffer));
 
-  for (unsigned i = 0; i < ne * num_vertices; ++i)
-    int_buffer[i] = INT_MAX;
+  for (unsigned i = 0; i < ne * num_vertices; ++i) int_buffer[i] = 0;
   for (unsigned i = 0; i < num_cells; ++i) {
     int cell_id = (int)(i + 1);
-    for (unsigned j = 0; j < ne; ++j) {
-      unsigned vertex_idx = vertices_of_cell[ne * i + j];
+    for (unsigned j = 0; j < nv; ++j) {
+      unsigned vertex_idx = vertices_of_cell[nv * i + j];
       for (unsigned k = 0; k < ne; ++k) {
-        if (int_buffer[k * num_vertices + vertex_idx] == INT_MAX) {
+        if (int_buffer[k * num_vertices + vertex_idx] == 0) {
           int_buffer[k * num_vertices + vertex_idx] = cell_id;
           break;
         }
