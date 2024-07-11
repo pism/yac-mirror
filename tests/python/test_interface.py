@@ -54,7 +54,9 @@ yac_instance.def_component_metadata("comp1", "COMP_METADATA".encode())
 assert set(yac_instance.component_names) == {"comp1", "comp2", "comp3"}
 
 # class Grid
-grid1 = yac.Reg2dGrid("grid1", [-1, 0, 1], [-1, 0, 1])
+x = np.array([-1., 0., 1.])
+x.setflags(write=0)  # require a const memoryview in Reg2d
+grid1 = yac.Reg2dGrid("grid1", x, x)
 grid1.set_global_index(range(9), yac.Location.CORNER)
 grid1.set_global_index(np.arange(4, dtype=np.intc), yac.Location.CORNER)
 assert grid1.nbr_cells == 4

@@ -274,7 +274,7 @@ cdef extern from "yac.h":
                          int    *ierror )
   void yac_cput_ ( const int field_id,
                    const int collection_size,
-                   const double * send_field,
+                   double * send_field,
                    int *info,
                    int *ierror ) nogil
   void yac_cput_frac_ ( const int field_id,
@@ -954,7 +954,7 @@ class Grid:
         """
         @see yac_cset_global_index
         """
-        cdef int[::1] global_index_view = _np.ascontiguousarray(global_index, dtype=_np.intc)
+        cdef const int[::1] global_index_view = _np.ascontiguousarray(global_index, dtype=_np.intc)
         _logger.debug(f"set_global_index grid_id={self.grid_id}")
         yac_cset_global_index(&global_index_view[0], location.value, self.grid_id)
 
@@ -985,14 +985,14 @@ class Grid:
         """
         cdef size_t len_is_core = len(is_core)
         assert(len_is_core == yac_cget_grid_size( location.value, self.grid_id ) )
-        cdef int[::1] np_mask = _np.ascontiguousarray(is_core, dtype=_np.intc)
+        cdef const int[::1] np_mask = _np.ascontiguousarray(is_core, dtype=_np.intc)
         _logger.debug(f"set_core_mask grid_id={self.grid_id}")
         yac_cset_core_mask ( &np_mask[0], location.value, self.grid_id)
 
     def def_mask(self, location : Location,
                  is_valid, name = None):
         cdef int len_is_valid = len(is_valid)
-        cdef int[::1] np_mask = _np.ascontiguousarray(is_valid, dtype=_np.int32)
+        cdef const int[::1] np_mask = _np.ascontiguousarray(is_valid, dtype=_np.int32)
         cdef int mask_id
         cdef char* c_name = NULL
         if name is not None:
@@ -1027,7 +1027,7 @@ class Points:
         """
         cdef size_t len_is_valid = len(is_valid)
         assert len_is_valid==self.size
-        cdef int[::1] np_mask = _np.ascontiguousarray(is_valid, dtype=_np.intc)
+        cdef const int[::1] np_mask = _np.ascontiguousarray(is_valid, dtype=_np.intc)
         _logger.debug(f"set_mask points_id={self.points_id}")
         yac_cset_mask ( &np_mask[0],
                         self.points_id )
@@ -1042,12 +1042,12 @@ class Reg2dGrid(Grid):
         @see yac_cdef_grid_reg2d
         """
         cdef int grid_id
-        cdef double[::1] x = _np.ascontiguousarray(x_vertices, dtype=_np.double)
-        cdef double[::1] y = _np.ascontiguousarray(y_vertices, dtype=_np.double)
+        cdef const double[::1] x = _np.ascontiguousarray(x_vertices, dtype=_np.double)
+        cdef const double[::1] y = _np.ascontiguousarray(y_vertices, dtype=_np.double)
         cdef int[2] cyclic_view = cyclic
         _logger.debug(f"def_grid_reg2d grid_name={grid_name}")
         yac_cdef_grid_reg2d(grid_name.encode(), [len(x),len(y)],
-                            cyclic_view, &x[0], &y[0], &grid_id)
+                            cyclic_view, <double*>&x[0], <double*>&y[0], &grid_id)
         _logger.debug(f"grid_id={grid_id}")
         super().__init__(grid_id)
 
@@ -1057,8 +1057,8 @@ class Reg2dGrid(Grid):
         @see yac_cdef_points_reg2d
         """
         cdef int points_id
-        cdef double[::1] x = _np.ascontiguousarray(x_vertices, dtype=_np.double)
-        cdef double[::1] y = _np.ascontiguousarray(y_vertices, dtype=_np.double)
+        cdef const double[::1] x = _np.ascontiguousarray(x_vertices, dtype=_np.double)
+        cdef const double[::1] y = _np.ascontiguousarray(y_vertices, dtype=_np.double)
         _logger.debug(f"def_points_reg2d grid_id={self.grid_id}")
         yac_cdef_points_reg2d(self.grid_id, [len(x), len(y)],
                               location.value, &x[0], &y[0], &points_id)
@@ -1072,8 +1072,8 @@ class Reg2dGrid(Grid):
         """
         assert len(x_vertices) == len(y_vertices)
         cdef int points_id
-        cdef double[::1] x = _np.ascontiguousarray(x_vertices, dtype=_np.double)
-        cdef double[::1] y = _np.ascontiguousarray(y_vertices, dtype=_np.double)
+        cdef const double[::1] x = _np.ascontiguousarray(x_vertices, dtype=_np.double)
+        cdef const double[::1] y = _np.ascontiguousarray(y_vertices, dtype=_np.double)
         _logger.debug(f"def_points_unstruct grid_id={self.grid_id}")
         yac_cdef_points_unstruct(self.grid_id, len(x),
                                  location.value, &x[0], &y[0], &points_id)
@@ -1090,13 +1090,13 @@ class Curve2dGrid(Grid):
         @see yac_cdef_grid_curve2d
         """
         cdef int grid_id
-        cdef double[::1] x = _np.ascontiguousarray(x_vertices.flatten(), dtype=_np.double)
-        cdef double[::1] y = _np.ascontiguousarray(y_vertices.flatten(), dtype=_np.double)
+        cdef const double[::1] x = _np.ascontiguousarray(x_vertices.flatten(), dtype=_np.double)
+        cdef const double[::1] y = _np.ascontiguousarray(y_vertices.flatten(), dtype=_np.double)
         cdef int[2] cyclic_view = cyclic
         _logger.debug(f"def_grid_curve2d grid_name={grid_name}")
         yac_cdef_grid_curve2d(grid_name.encode(),
                               [_np.shape(x_vertices)[1], _np.shape(y_vertices)[0]],
-                              cyclic_view, &x[0], &y[0], &grid_id)
+                              cyclic_view, <double*>&x[0], <double*>&y[0], &grid_id)
         _logger.debug(f"grid_id={grid_id}")
         super().__init__(grid_id)
 
@@ -1107,8 +1107,8 @@ class Curve2dGrid(Grid):
         """
         assert x_vertices.shape == y_vertices.shape
         cdef int points_id
-        cdef double[::1] x = _np.ascontiguousarray(x_vertices.flatten(), dtype=_np.double)
-        cdef double[::1] y = _np.ascontiguousarray(y_vertices.flatten(), dtype=_np.double)
+        cdef const double[::1] x = _np.ascontiguousarray(x_vertices.flatten(), dtype=_np.double)
+        cdef const double[::1] y = _np.ascontiguousarray(y_vertices.flatten(), dtype=_np.double)
         _logger.debug(f"def_points_curve2d grid_id={self.grid_id}")
         yac_cdef_points_curve2d(self.grid_id,
                                 [_np.shape(x_vertices)[1], _np.shape(x_vertices)[0]],
@@ -1123,8 +1123,8 @@ class Curve2dGrid(Grid):
         """
         assert len(x_vertices) == len(y_vertices)
         cdef int points_id
-        cdef double[::1] x = _np.ascontiguousarray(x_vertices, dtype=_np.double)
-        cdef double[::1] y = _np.ascontiguousarray(y_vertices, dtype=_np.double)
+        cdef const double[::1] x = _np.ascontiguousarray(x_vertices, dtype=_np.double)
+        cdef const double[::1] y = _np.ascontiguousarray(y_vertices, dtype=_np.double)
         _logger.debug(f"def_points_unstruct grid_id={self.grid_id}")
         yac_cdef_points_unstruct(self.grid_id, len(x),
                                  location.value, &x[0], &y[0], &points_id)
@@ -1141,24 +1141,26 @@ class UnstructuredGrid(Grid):
         @see yac_cdef_grid_unstruct and @see yac_cdef_grid_unstruct_ll
         """
         cdef int grid_id
-        cdef int[::1] num_vertices_per_cell_view = _np.ascontiguousarray(num_vertices_per_cell, dtype=_np.intc)
-        cdef double[::1] x_vertices_view = _np.ascontiguousarray(x_vertices, dtype=_np.double)
-        cdef double[::1] y_vertices_view = _np.ascontiguousarray(y_vertices, dtype=_np.double)
-        cdef int[::1] cell_to_vertex_view = _np.ascontiguousarray(cell_to_vertex, dtype=_np.intc)
+        cdef const int[::1] num_vertices_per_cell_view = _np.ascontiguousarray(num_vertices_per_cell, dtype=_np.intc)
+        cdef const double[::1] x_vertices_view = _np.ascontiguousarray(x_vertices, dtype=_np.double)
+        cdef const double[::1] y_vertices_view = _np.ascontiguousarray(y_vertices, dtype=_np.double)
+        cdef const int[::1] cell_to_vertex_view = _np.ascontiguousarray(cell_to_vertex, dtype=_np.intc)
         if not use_ll_edges:
             _logger.debug(f"def_grid_unstruct grid_name={grid_name}")
             yac_cdef_grid_unstruct(grid_name.encode(), len(x_vertices_view),
                                    len(num_vertices_per_cell_view),
-                                   &num_vertices_per_cell_view[0],
-                                   &x_vertices_view[0], &y_vertices_view[0],
-                                   &cell_to_vertex_view[0], &grid_id)
+                                   <int*>&num_vertices_per_cell_view[0],
+                                   <double*>&x_vertices_view[0],
+                                   <double*>&y_vertices_view[0],
+                                   <int*>&cell_to_vertex_view[0], &grid_id)
         else:
             _logger.debug(f"def_grid_unstruct_ll grid_name={grid_name}")
             yac_cdef_grid_unstruct_ll(grid_name.encode(), len(x_vertices_view),
                                       len(num_vertices_per_cell_view),
-                                      &num_vertices_per_cell_view[0],
-                                      &x_vertices_view[0], &y_vertices_view[0],
-                                      &cell_to_vertex_view[0], &grid_id)
+                                      <int*>&num_vertices_per_cell_view[0],
+                                      <double*>&x_vertices_view[0],
+                                      <double*>&y_vertices_view[0],
+                                      <int*>&cell_to_vertex_view[0], &grid_id)
         _logger.debug(f"grid_id={grid_id}")
         super().__init__(grid_id)
 
@@ -1168,8 +1170,8 @@ class UnstructuredGrid(Grid):
         @see yac_cdef_points_unstruct
         """
         cdef int points_id
-        cdef double[::1] x_points_view = _np.ascontiguousarray(x_points, dtype=_np.double)
-        cdef double[::1] y_points_view = _np.ascontiguousarray(y_points, dtype=_np.double)
+        cdef const double[::1] x_points_view = _np.ascontiguousarray(x_points, dtype=_np.double)
+        cdef const double[::1] y_points_view = _np.ascontiguousarray(y_points, dtype=_np.double)
         _logger.debug(f"yac_cdef_points_unstruct grid_id={self.grid_id}")
         yac_cdef_points_unstruct(self.grid_id, len(x_points_view), location.value,
                                  &x_points_view[0], &y_points_view[0], &points_id)
@@ -1194,9 +1196,9 @@ class Field:
         cdef int field_id
         if not isinstance(points, Iterable):
             points = [points]
-        cdef int[:] point_ids_array = _np.array([p.points_id for p in points], dtype=_np.intc)
+        cdef const int[:] point_ids_array = _np.array([p.points_id for p in points], dtype=_np.intc)
         size = sum(p.size for p in points)
-        cdef int[:] mask_ids_array
+        cdef const int[:] mask_ids_array
         if masks is None:
             _logger.debug(f"def_field field_name={field_name}, comp_id={comp.comp_id}, point_ids={[p.points_id for p in points]}")
             yac_cdef_field(field_name.encode(), comp.comp_id,
@@ -1294,8 +1296,8 @@ class Field:
         """
         cdef int info
         cdef int ierror
-        cdef double[:,:,::1] buf_view = _np.ascontiguousarray(buf.reshape(-1,self.collection_size,self.size), dtype=_np.double)
-        cdef double[:,:,::1] frac_mask_view
+        cdef const double[:,:,::1] buf_view = _np.ascontiguousarray(buf.reshape(-1,self.collection_size,self.size), dtype=_np.double)
+        cdef const double[:,:,::1] frac_mask_view
         cdef int field_id = self.field_id
         cdef int collection_size = self.collection_size
         if frac_mask is not None:
@@ -1303,12 +1305,12 @@ class Field:
                 frac_mask.reshape(-1,self.collection_size,self.size), dtype=_np.double)
             _logger.debug(f"put_frac_ field_id={self.field_id}")
             with cython.nogil:
-                yac_cput_frac_(field_id, collection_size, &buf_view[0,0,0],
-                               &frac_mask_view[0,0,0], &info, &ierror)
+                yac_cput_frac_(field_id, collection_size, <double*>&buf_view[0,0,0],
+                               <double*>&frac_mask_view[0,0,0], &info, &ierror)
         else:
             _logger.debug(f"put_ field_id={self.field_id}")
             with cython.nogil:
-                yac_cput_(field_id, collection_size, &buf_view[0,0,0], &info, &ierror)
+                yac_cput_(field_id, collection_size, <double*>&buf_view[0,0,0], &info, &ierror)
         if ierror != 0:
             raise RuntimeError("yac_cput returned error number " + str(ierror))
         _logger.debug(f"info={info}")
