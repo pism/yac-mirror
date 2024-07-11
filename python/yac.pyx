@@ -1350,6 +1350,7 @@ class Field:
         yac_cupdate(self.field_id)
 
     @classmethod
+    @cython.boundscheck(False)
     def exchange(cls, send_field, recv_field, send_buf, recv_buf=None, send_frac_mask=None):
         """
         @see yac_cexchange_frac_
