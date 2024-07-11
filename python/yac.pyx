@@ -283,6 +283,23 @@ cdef extern from "yac.h":
                         double *send_frac_mask,
                         int    *info,
                         int    *ierr ) nogil
+  void yac_cexchange_ ( const int send_field_id,
+                        const int recv_field_id,
+                        const int collection_size,
+                        double *send_field ,
+                        double *recv_field,
+                        int    *send_info,
+                        int    *recv_info,
+                        int    *ierror ) nogil
+  void yac_cexchange_frac_ ( const int send_field_id,
+                             const int recv_field_id,
+                             const int collection_size,
+                             double *send_field,
+                             double *send_frac_mask,
+                             double *recv_field,
+                             int    *send_info,
+                             int    *recv_info,
+                             int    *ierror ) nogil
   void yac_ctest ( int field_id, int * flag )
   void yac_cwait ( int field_id ) nogil
   void yac_cupdate( int field_id )
@@ -1331,6 +1348,46 @@ class Field:
         """
         _logger.debug(f"update field_id={self.field_id}")
         yac_cupdate(self.field_id)
+
+    @classmethod
+    def exchange(cls, send_field, recv_field, send_buf, recv_buf=None, send_frac_mask=None):
+        """
+        @see yac_cexchange_frac_
+        """
+        assert send_field.collection_size == recv_field.collection_size, "exchange can only be used with fields of the same collection_size"
+        cdef int collection_size = send_field.collection_size
+        cdef int send_info
+        cdef int recv_info
+        cdef int ierror
+        cdef const double[:,:,::1] send_buf_view = _np.ascontiguousarray(send_buf.reshape(-1,collection_size,send_field.size), dtype=_np.double)
+        cdef const double[:,:,::1] frac_mask_view
+        if recv_buf is None:
+            recv_buf = _np.empty((collection_size, recv_field.size), dtype=_np.double)
+        recv_buf = _np.ascontiguousarray(recv_buf.reshape(collection_size, recv_field.size), dtype=_np.double)
+        cdef double[:,::1] recv_buf_view = recv_buf
+        cdef int send_field_id = send_field.field_id
+        cdef int recv_field_id = recv_field.field_id
+        if send_frac_mask is None:
+            _logger.debug(f"exchange_ with {send_field.field_id=} and {recv_field.field_id=}")
+            with cython.nogil:
+                yac_cexchange_(send_field_id, recv_field_id, collection_size,
+                               <double*>&send_buf_view[0,0,0],
+                               <double*>&recv_buf_view[0,0],
+                               &send_info, &recv_info, &ierror)
+        else:
+            _logger.debug(f"exchange_frac_ with {send_field.field_id=} and {recv_field.field_id=}")
+            frac_mask_view = _np.ascontiguousarray(
+                send_frac_mask.reshape(-1,collection_size,send_field.size), dtype=_np.double)
+            with cython.nogil:
+                yac_cexchange_frac_(send_field_id, recv_field_id, collection_size,
+                                    <double*>&send_buf_view[0,0,0],
+                                    <double*>&frac_mask_view[0,0,0],
+                                    <double*>&recv_buf_view[0,0],
+                                    &send_info, &recv_info, &ierror)
+        if ierror != 0:
+            raise RuntimeError("yac_cexchange_frac_ returned error number " + str(ierror))
+
+        return recv_buf, send_info, recv_info
 
     @property
     def name(self):

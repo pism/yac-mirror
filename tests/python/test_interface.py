@@ -58,7 +58,7 @@ x = np.array([-1., 0., 1.])
 x.setflags(write=0)  # require a const memoryview in Reg2d
 grid1 = yac.Reg2dGrid("grid1", x, x)
 grid1.set_global_index(range(9), yac.Location.CORNER)
-grid1.set_global_index(np.arange(4, dtype=np.intc), yac.Location.CORNER)
+grid1.set_global_index(np.arange(4, dtype=np.intc), yac.Location.CELL)
 assert grid1.nbr_cells == 4
 assert grid1.nbr_corners == 9
 assert grid1.nbr_edges == 12
@@ -100,7 +100,10 @@ field2 = yac.Field.create(
     "field2", comp1, points2, 1, "1", yac.TimeUnit.HOUR, mask1
 )
 field3 = yac.Field.create(
-    "field3", comp1, points2, 1, "1", yac.TimeUnit.HOUR, mask1
+    "field3", comp1, points1, 1, "1", yac.TimeUnit.HOUR
+)
+field4 = yac.Field.create(
+    "field4", comp1, points2, 1, "1", yac.TimeUnit.HOUR, mask1
 )
 
 # class InterpolationStack
@@ -151,7 +154,7 @@ if rank == 0:
 coupling:
   - src_component: comp1
     src_grid: grid1
-    src_lag: 2
+    src_lag: 0
     tgt_component: comp1
     tgt_grid: grid2
     coupling_period: 60
@@ -160,8 +163,8 @@ coupling:
       - nnn:
           n: 1
     field:
-      src: field1
-      tgt: field3
+      src: field3
+      tgt: field4
 """
         )
     yac_instance.read_config_yaml("config.yaml")
@@ -194,5 +197,5 @@ assert (
 
 yac_instance.enddef()
 
-print(field1.action)
+data, send_info, recv_info = yac.Field.exchange(field3, field4, np.random.rand(2, 2))
 field1.update()
