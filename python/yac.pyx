@@ -972,6 +972,7 @@ class Grid:
         @see yac_cset_global_index
         """
         cdef const int[::1] global_index_view = _np.ascontiguousarray(global_index, dtype=_np.intc)
+        assert len(global_index_view) == yac_cget_grid_size ( location.value, self.grid_id ), "Wrong number of indices provided"
         _logger.debug(f"set_global_index grid_id={self.grid_id}")
         yac_cset_global_index(&global_index_view[0], location.value, self.grid_id)
 
@@ -1585,10 +1586,9 @@ if Py_AtExit(yac_cfinalize) < 0:
 cdef yac_abort_func _prev_abort_func = yac_get_abort_handler()
 
 cdef void yac_python_abort(MPI_Comm comm, const char* msg,
-                           const char* source, int line) except *:
+                           const char* source, int line) noexcept with gil:
     import traceback
     traceback.print_stack()
     _prev_abort_func(comm, msg, source, line)
-    #raise Exception(msg)
 
 yac_set_abort_handler(yac_python_abort)
