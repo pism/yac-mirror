@@ -99,6 +99,27 @@ static void point_sphere_test_NNN(
   }
 }
 
+static void point_sphere_test_NNN_ubound(
+  struct point_sphere_part_search * search, size_t num_points,
+  yac_coordinate_pointer xyz_coordinates, size_t n,
+  struct distance_index * distances) {
+
+  struct sin_cos_angle angles[num_points];
+
+  yac_point_sphere_part_search_NNN_ubound(
+    search, num_points, xyz_coordinates, n, angles);
+
+  for (size_t i = 0; i < num_points; ++i) {
+    double ref_ubound =
+      distances[i * num_points + n - 1].distance;
+
+    if (compare_angles(
+          sin_cos_angle_new(sin(ref_ubound), cos(ref_ubound)),
+          angles[i]) > 0)
+      PUT_ERR("wrong result");
+  }
+}
+
 static void gen_random_point(double * point) {
 
   double x_coordinate = 2.0 * M_PI * (((double)rand()) / ((double)RAND_MAX));
@@ -178,6 +199,10 @@ static void random_test(size_t const num_points) {
     }
   }
 
+  for (size_t n = 1; n < MIN(num_points,16); ++n)
+    point_sphere_test_NNN_ubound(
+      search, num_points, coordinates_xyz_b, n, distances);
+
   yac_delete_point_sphere_part_search(search);
 
   free(distances);
@@ -191,9 +216,9 @@ static void random_test(size_t const num_points) {
 static void single_point_test() {
 
   struct point_sphere_part_search * search;
+  double xyz_coordinate[1][3];
   {
     double x_coordinate = 0, y_coordinate = 0;
-    double xyz_coordinate[1][3];
     yac_int global_id[1] = {0};
     LLtoXYZ(x_coordinate, y_coordinate, xyz_coordinate[0]);
     search =
@@ -220,6 +245,17 @@ static void single_point_test() {
   for (size_t i = 0; i < num_points; ++i)
     if ((num_local_point_ids[i] != 1) || (local_point_ids[i] != 0))
       PUT_ERR("single_point_test: wrong result\n");
+
+  struct sin_cos_angle angles[num_points];
+  yac_point_sphere_part_search_NNN_ubound(
+    search, num_points, xyz_coordinates, 1, angles);
+
+  for (size_t i = 0; i < num_points; ++i)
+    if (compare_angles(
+          angles[i],
+          get_vector_angle_2(
+            xyz_coordinate[0], xyz_coordinates[i])) != 0)
+      PUT_ERR("wrong ubound");
 
   free(local_point_ids);
   free(num_local_point_ids);
@@ -343,10 +379,35 @@ static void empty_branch_test(size_t num_points_a) {
 
     offset += ref_num_local_points;
   }
-
-  free(xyz_coordinates_a);
   free(local_point_ids);
   free(num_local_point_ids);
+
+  struct sin_cos_angle angles[num_points_b];
+
+  yac_point_sphere_part_search_NNN_ubound(
+    search, num_points_b, xyz_coordinates_b, 1, angles);
+
+  // check results
+  for (size_t j = 0; j < num_points_b; ++j) {
+
+    struct sin_cos_angle min_angle = SIN_COS_M_PI;
+
+    for (size_t i = 0; i < num_points_a; ++i) {
+
+      struct sin_cos_angle curr_angle =
+        get_vector_angle_2(
+          xyz_coordinates_a[i], xyz_coordinates_b[j]);
+
+      if (compare_angles(curr_angle, min_angle) < 0)
+        min_angle = curr_angle;
+    }
+
+    if (compare_angles(min_angle, angles[j]))
+      PUT_ERR("wrong results");
+  }
+
+  free(xyz_coordinates_a);
+
   yac_delete_point_sphere_part_search(search);
 }
 

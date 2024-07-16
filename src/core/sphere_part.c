@@ -1710,6 +1710,124 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
   free(dot_stack);
 }
 
+static int compare_angles_(void const * a, void const * b) {
+  struct sin_cos_angle * a_ = (struct sin_cos_angle *)a;
+  struct sin_cos_angle * b_ = (struct sin_cos_angle *)b;
+  return compare_angles(*a_, *b_);
+}
+
+void yac_point_sphere_part_search_NNN_ubound(
+  struct point_sphere_part_search * search,
+  size_t num_points, yac_coordinate_pointer coordinates_xyz,
+  size_t n, struct sin_cos_angle * angles) {
+
+  YAC_ASSERT(
+    search != NULL,
+    "ERRROR(yac_point_sphere_part_search_NNN_ubound): "
+    "invalid point sphere part search (has to be != NULL)");
+  YAC_ASSERT(
+    n > 0, "ERROR(yac_point_sphere_part_search_NNN_ubound): "
+    "invalid n (has to be > 0)")
+
+  struct sin_cos_angle * temp_angles = NULL;
+  size_t temp_angles_array_size = 0;
+
+  struct point_sphere_part_node * base_node = &(search->base_node);
+
+  for (size_t i = 0; i < num_points; ++i) {
+
+    struct point_sphere_part_node * curr_node = base_node;
+
+    double * curr_coordinates_xyz = coordinates_xyz[i];
+
+    struct point_id_xyz * points = search->points;
+    size_t curr_num_points = 0;
+
+    // get the matching leaf for the current point
+    do {
+
+      double dot = curr_node->gc_norm_vector[0]*curr_coordinates_xyz[0] +
+                   curr_node->gc_norm_vector[1]*curr_coordinates_xyz[1] +
+                   curr_node->gc_norm_vector[2]*curr_coordinates_xyz[2];
+
+      // angle >= M_PI_2
+      if (dot <= 0.0) {
+
+        if (curr_node->U_size < n) {
+
+          curr_num_points = curr_node->U_size + curr_node->T_size;
+          break;
+        } else if (curr_node->flags & U_IS_LEAF) {
+
+          curr_num_points = curr_node->U_size;
+          break;
+        } else {
+
+          curr_node = curr_node->U;
+        }
+
+      } else {
+
+        if (curr_node->T_size < n) {
+
+          curr_num_points = curr_node->U_size + curr_node->T_size;
+          break;
+        } else if (curr_node->flags & T_IS_LEAF) {
+
+          points += curr_node->U_size;
+          curr_num_points = curr_node->T_size;
+          break;
+        } else {
+
+          points += curr_node->U_size;
+          curr_node = curr_node->T;
+        }
+      }
+    } while (1);
+
+    YAC_ASSERT(
+      curr_num_points >= n,
+      "ERROR(yac_point_sphere_part_search_NNN_ubound): "
+      "failed to find a sufficient number of points");
+
+    // search of the closest "n" points in the current
+    // list of points
+
+    if (n == 1) {
+
+      struct sin_cos_angle best_angle =
+        get_vector_angle_2(
+          curr_coordinates_xyz, points[0].coordinates_xyz);
+      for (size_t j = 1; j < curr_num_points; ++j) {
+        struct sin_cos_angle curr_angle =
+          get_vector_angle_2(
+            curr_coordinates_xyz, points[j].coordinates_xyz);
+        if (compare_angles(best_angle, curr_angle) > 0)
+          best_angle = curr_angle;
+      }
+      angles[i] = best_angle;
+
+    } else {
+
+      // compute the angles for all current points
+      ENSURE_ARRAY_SIZE(
+        temp_angles, temp_angles_array_size, curr_num_points);
+      for (size_t j = 0; j < curr_num_points; ++j)
+        temp_angles[j] =
+          get_vector_angle_2(
+            curr_coordinates_xyz, points[j].coordinates_xyz);
+
+      qsort(
+        temp_angles, curr_num_points, sizeof(*temp_angles),
+        compare_angles_);
+
+      angles[i] = temp_angles[n-1];
+    }
+  }
+
+  free(temp_angles);
+}
+
 int yac_point_sphere_part_search_bnd_circle_contains_points(
   struct point_sphere_part_search * search, struct bounding_circle circle) {
 

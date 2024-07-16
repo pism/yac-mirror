@@ -114,6 +114,15 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
                                       size_t * num_local_point_ids);
 
 /**
+ * This routine does a n nearest neighbour search and returns the
+ * angle for the furthest point.
+ */
+void yac_point_sphere_part_search_NNN_ubound(
+  struct point_sphere_part_search * search,
+  size_t num_points, yac_coordinate_pointer coordinates_xyz,
+  size_t n, struct sin_cos_angle * angles);
+
+/**
  * This routine returns true if the provided point_sphere_part_search contains
  * a point that is within the provided bounding circle.
  */
