@@ -114,6 +114,17 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
                                       size_t * num_local_point_ids);
 
 /**
+ * This routine does a n nearest neighbour search between the points provided to
+ * this routine and the matching yac_point_sphere_part_search_new call. The search
+ * for each provided point is limited for each point, by the bounding circle.
+ */
+void yac_point_sphere_part_search_NNN_bnd_circle(
+  struct point_sphere_part_search * search,
+  size_t num_bnd_circles, struct bounding_circle * bnd_circles,
+  size_t n, size_t ** local_point_ids, size_t * local_point_ids_array_size,
+  size_t * num_local_point_ids);
+
+/**
  * This routine does a n nearest neighbour search and returns the
  * angle for the furthest point.
  */

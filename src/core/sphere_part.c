@@ -1710,6 +1710,134 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
   free(dot_stack);
 }
 
+void yac_point_sphere_part_search_NNN_bnd_circle(
+  struct point_sphere_part_search * search,
+  size_t num_bnd_circles, struct bounding_circle * bnd_circles,
+  size_t n, size_t ** local_point_ids, size_t * local_point_ids_array_size,
+  size_t * num_local_point_ids) {
+
+  if (num_bnd_circles == 0) return;
+
+  if (search == NULL) {
+    memset(
+      num_local_point_ids, 0, num_bnd_circles * sizeof(*num_local_point_ids));
+    return;
+  }
+
+  struct point_sphere_part_node * base_node = &(search->base_node);
+
+  size_t total_num_local_point_ids = 0;
+
+  double * dot_stack = xmalloc(search->max_tree_depth * sizeof(*dot_stack));
+  struct point_sphere_part_node ** node_stack =
+    xmalloc(search->max_tree_depth * sizeof(*node_stack));
+  int * flags = xmalloc(search->max_tree_depth * sizeof(*flags));
+
+  struct point_id_xyz_angle * results = NULL;
+  size_t results_array_size = 0;
+
+  for (size_t i = 0; i < num_bnd_circles; ++i) {
+
+    struct point_sphere_part_node * curr_node = base_node;
+
+    double * curr_coordinates_xyz = bnd_circles[i].base_vector;
+
+    size_t curr_tree_depth = 0;
+    struct point_id_xyz * points = search->points;
+    size_t curr_num_points = 0;
+
+    // get the matching leaf for the current point
+    do {
+
+      double dot = curr_node->gc_norm_vector[0]*curr_coordinates_xyz[0] +
+                   curr_node->gc_norm_vector[1]*curr_coordinates_xyz[1] +
+                   curr_node->gc_norm_vector[2]*curr_coordinates_xyz[2];
+
+      dot_stack[curr_tree_depth] = dot;
+      node_stack[curr_tree_depth] = curr_node;
+      flags[curr_tree_depth] = 0;
+
+      // angle >= M_PI_2
+      if (dot <= 0.0) {
+
+        if (curr_node->U_size < n) {
+
+          flags[curr_tree_depth] = U_FLAG + T_FLAG;
+          curr_num_points = curr_node->U_size + curr_node->T_size;
+          break;
+        } else if (curr_node->flags & U_IS_LEAF) {
+
+          flags[curr_tree_depth] = U_FLAG;
+          curr_num_points = curr_node->U_size;
+          break;
+        } else {
+
+          flags[curr_tree_depth] = U_FLAG;
+          curr_node = curr_node->U;
+        }
+
+      } else {
+
+        if (curr_node->T_size < n) {
+
+          flags[curr_tree_depth] = U_FLAG + T_FLAG;
+          curr_num_points = curr_node->U_size + curr_node->T_size;
+          break;
+        } else if (curr_node->flags & T_IS_LEAF) {
+
+          points += curr_node->U_size;
+          flags[curr_tree_depth] = T_FLAG;
+          curr_num_points = curr_node->T_size;
+          break;
+        } else {
+
+          points += curr_node->U_size;
+          flags[curr_tree_depth] = T_FLAG;
+          curr_node = curr_node->T;
+        }
+      }
+
+      curr_tree_depth++;
+    } while (1);
+
+    YAC_ASSERT(
+      curr_num_points > 0,
+    "ERROR(yac_point_sphere_part_search_NNN_bnd_circle): "
+    "insufficient number of points");
+
+    size_t num_results =
+      initial_point_bnd_search_NNN(
+        n, points, curr_num_points, curr_coordinates_xyz,
+        &results, &results_array_size);
+
+    // do a detailed search
+    point_search_NNN(
+      n, curr_coordinates_xyz, &results, &results_array_size, &num_results,
+      dot_stack, node_stack, flags, curr_tree_depth);
+
+    for (; num_results > 0; --num_results)
+      if (results[num_results-1].cos_angle >= bnd_circles[i].inc_angle.cos)
+        break;
+
+    // extract the results
+    ENSURE_ARRAY_SIZE(*local_point_ids, *local_point_ids_array_size,
+                      total_num_local_point_ids + num_results);
+    size_t * local_point_ids_ =
+      (*local_point_ids) + total_num_local_point_ids;
+
+    for (size_t j = 0; j < num_results; ++j)
+      local_point_ids_[j] = results[j].point.idx;
+
+    num_local_point_ids[i] = num_results;
+    total_num_local_point_ids += num_results;
+  }
+
+  free(results);
+  free(flags);
+  free(node_stack);
+  free(dot_stack);
+}
+
 static int compare_angles_(void const * a, void const * b) {
   struct sin_cos_angle * a_ = (struct sin_cos_angle *)a;
   struct sin_cos_angle * b_ = (struct sin_cos_angle *)b;
