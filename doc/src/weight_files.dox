@@ -42,7 +42,7 @@ weights.vtk can be visualised with paraview.
 
 \subsection visualisation_plot_weights plot_weights.py
 
-In the tools subdirectory you can find the python progam
+In the tools subdirectory you can find the python program
 `plot_weights.py` that can be used to visualise grids and weights files.
 It can be called as follows
 ```bash
