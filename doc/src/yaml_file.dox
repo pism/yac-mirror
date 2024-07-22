@@ -47,7 +47,7 @@ respective components are being ignored.
 
   Debugging options
 
-  - **global_config**
+  - **global_config** \anchor yaml_file_desc_global_config
 
     Write out configuration to a file after synchronisation between processes
 
@@ -71,7 +71,7 @@ respective components are being ignored.
           filetype: json
       \endcode
 
-  - **output_grids**
+  - **output_grids** \anchor yaml_file_desc_output_grids
 
     Write out grids defined by the user to file in parallel (see \ref io_config_detail).
     The user can provide a list of grids to be written to file

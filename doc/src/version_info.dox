@@ -5,6 +5,35 @@
 /**
  * \page version_info Condensed release information
 
+\section version_330 Version 3.3.0 (Jul 2024)
+
+- various fixes
+- adds new `max_search_distance`-Option to \ref interp_method_nnn
+- reworks writing out of configurations files
+  - removes `yac_cdisable_config_output`/`yac_cdisable_config_output_instance`
+  - removes `yac_cenable_config_output_yaml`/`yac_cenable_config_output_yaml_instance`
+  - adds \ref yac_cset_config_output_file / \ref yac_cset_config_output_file_instance
+  - changes how this feature is set up in
+    \ref yaml_file_desc_global_config "YAML configuration file"
+- removes source/target grid name from interfaces for setting up
+  \ref interp_method_file
+- adds functionality that
+  \ref phase_def_couple_stack_from_string "generates an interpolation stack from string"
+- adds functionality that writes grid data provided in \ref phase_def_grid
+  to file, which can be configured via:
+  - \ref yaml_file_desc_output_grids "YAML configuration file"
+  - user interface: \ref phase_enddef_write_grid
+- YAC utility ICON grid file reader can now handle arbitrary number of
+  vertices per cell
+- adds YAC utility function for writing a cubed sphere grid to file
+  (can be read in using ICON grid file reader)
+  - \ref yac_write_cubed_sphere_grid
+- Improve \ref plot_weights.py script for weight visualisation
+  - add documentation
+  - add a legend
+  - interactive label visibility
+  - fixes for the extent computation for label visualisation
+
 \section version_320 Version 3.2.0 (Jun 2024)
 
 - various fixes

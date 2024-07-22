@@ -999,6 +999,7 @@ gives the the local order of edges.
       \endcode
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
+      \anchor phase_def_couple_stack_from_string
       Alternatively, the interpolation stack can be generated from a string:
   <tr>
     <td style="vertical-align:top;width:33%">
