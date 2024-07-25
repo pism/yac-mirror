@@ -78,13 +78,15 @@ include:
     - .init_build
   variables:
     PARTITION: compute
+    TASK_COUNT: 256
     TIME_LIMIT: "15:00"
     SCHEDULER_PARAMETERS: >-
       --account=ka1125
       --partition=$PARTITION
+      --ntasks=$TASK_COUNT
       --time=$TIME_LIMIT
       --nodes=1
-    MAKEFLAGS: --jobs
+    MAKEFLAGS: --jobs=${TASK_COUNT}
     MPI_LAUNCH: srun --exclusive
     OMPI_MCA_btl_vader_single_copy_mechanism: none
     OMPI_MCA_opal_warn_on_missing_libcuda: disabled
@@ -330,7 +332,6 @@ setup_python_levante_nvhpc:
     - .init_build_levante_nvhpc
     - .setup_python
   variables:
-    TIME_LIMIT: "15:00"
     CFLAGS: -O2 -g -noswitcherror
 
 setup_python_levante_intel:
@@ -610,7 +611,6 @@ test_levante_gcc_O3:
   variables:
     CFLAGS: -O3 -g -Wall -fsignaling-nans
     FCFLAGS: -O3 -g -Wall -ffpe-trap=invalid
-    TIME_LIMIT: "15:00"
   script:
     - enable_maintainer_mode='no'
     - test -f ./configure || { ./autogen.sh && enable_maintainer_mode='yes'; }
@@ -813,6 +813,8 @@ gen_doxy_html:
   extends: .init_build_levante_gcc
   variables:
     PARTITION: shared
+    TASK_COUNT: 1
+    TIME_LIMIT: "05:00"
   needs:
     - gen_cov_data
   interruptible: true
