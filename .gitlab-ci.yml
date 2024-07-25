@@ -809,6 +809,7 @@ gen_doxy_html:
 
 .gen_cov_rep:
   stage: document
+  extends: .init_build_levante_gcc
   needs:
     - gen_cov_data
   interruptible: true
@@ -818,10 +819,8 @@ gen_doxy_html:
     - gcovr/bin/python -m pip install --upgrade pip setuptools
 # Install the exact version of gcovr to avoid uncontrolled changes in the
 # coverage reports when a newer version of the tool is released
-    - gcovr/bin/python -m pip install gcovr==7.2
+    - gcovr/bin/python -m pip install --verbose --no-cache-dir gcovr==7.2
     - export PATH="$(pwd)/gcovr/bin:$PATH"
-  tags:
-    - levante-fake, hpc, dkrz
 
 gen_cov_rep_html:
   extends: .gen_cov_rep
