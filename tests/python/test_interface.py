@@ -183,19 +183,28 @@ assert "grid1" in yac_instance.grid_names
 assert "grid1" in yac_instance.get_comp_grid_names("comp1")
 assert "field1" in yac_instance.get_field_names("comp1", "grid1")
 field1_id = yac_instance.get_field_id("comp1", "grid1", "field1")
-assert yac_instance.get_field_timestep("comp1", "grid1", "field1") == "PT01M"
+assert (field1.component_name == "comp1")
+assert (field1.grid_name == "grid1")
+assert (
+    yac_instance.get_field_timestep("comp1", "grid1", "field1")
+    == field1.timestep
+    == "PT01M"
+)
 assert (
     yac_instance.get_field_role("comp1", "grid1", "field1")
     == yac.ExchangeType.SOURCE
 )
-assert yac_instance.get_field_collection_size("comp1", "grid1", "field1") == 1
+assert (yac_instance.get_field_collection_size("comp1", "grid1", "field1")
+        == field1.collection_size
+        == 1)
 assert (
     yac_instance.get_field_frac_mask_fallback_value("comp1", "grid1", "field1")
     == 42.0
 )
 
-
 yac_instance.enddef()
+
+assert (field1.role == yac.ExchangeType.SOURCE ) # it is set only after enddef
 
 data, send_info, recv_info = yac.Field.exchange(field3, field4, np.random.rand(2, 2))
 field1.update()

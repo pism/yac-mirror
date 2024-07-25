@@ -304,6 +304,8 @@ cdef extern from "yac.h":
   void yac_cwait ( int field_id ) nogil
   void yac_cupdate( int field_id )
   const char* yac_cget_field_name_from_field_id ( int field_id )
+  const char* yac_cget_component_name_from_field_id ( int field_id )
+  const char* yac_cget_grid_name_from_field_id ( int field_id )
   int yac_cget_role_from_field_id ( int field_id )
   const char* yac_cget_timestep_from_field_id ( int field_id )
   size_t yac_cget_grid_size ( int location, int grid_id )
@@ -1397,6 +1399,20 @@ class Field:
         @see yac_cget_field_name_from_field_id
         """
         return bytes.decode(yac_cget_field_name_from_field_id ( self.field_id ))
+
+    @property
+    def grid_name(self):
+        """
+        @see yac_cget_grid_name_from_field_id
+        """
+        return bytes.decode(yac_cget_grid_name_from_field_id ( self.field_id ))
+
+    @property
+    def component_name(self):
+        """
+        @see yac_cget_component_name_from_field_id
+        """
+        return bytes.decode(yac_cget_component_name_from_field_id ( self.field_id ))
 
     @property
     def role(self):
