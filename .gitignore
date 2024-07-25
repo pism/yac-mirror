@@ -44,7 +44,7 @@ config.status
 /**/clapack/sysdep1.h
 /**/grids/icon_grid_*.nc
 /**/python/yac/*
-/**/python/yac.c
+/**/python/yac_pyx.c
 /**/src/*/manifest.txt
 /**/src/core/yac_core.h
 /**/src/utils/yac_utils.h
