@@ -266,6 +266,10 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
    {.name = "DUMMY",
     .metadata = NULL},
    {.name = "DUMMY_2",
+    .metadata = NULL},
+   {.name = "src_comp",
+    .metadata = NULL},
+   {.name = "tgt_comp",
     .metadata = NULL}};
   enum {REF_NUM_COMPS = sizeof(ref_comp_data) / sizeof(ref_comp_data[0])};
 
@@ -277,7 +281,11 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
   {{.name = "grid1", .output_filename = "debug_grid.nc", .metadata = "grid1_meta"},
    {.name = "grid2", .output_filename = NULL, .metadata = "grid2_meta"},
    {.name = "grid3", .output_filename = NULL, .metadata = NULL},
-   {.name = "grid4", .output_filename = "debug_grid.nc", .metadata = NULL}};
+   {.name = "grid4", .output_filename = "debug_grid.nc", .metadata = NULL},
+   {.name = "src_grid_1", .output_filename = NULL, .metadata = NULL},
+   {.name = "src_grid_2", .output_filename = NULL, .metadata = NULL},
+   {.name = "tgt_grid_1", .output_filename = NULL, .metadata = NULL},
+   {.name = "tgt_grid_2", .output_filename = NULL, .metadata = NULL}};
   enum {REF_NUM_GRIDS = sizeof(ref_grid_data) / sizeof(ref_grid_data[0])};
 
   struct {
@@ -434,14 +442,51 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .frac_mask_value = YAC_FRAC_MASK_NO_VALUE,
     .timestep = NULL,
     .collection_size = 2,
-    .role = YAC_EXCHANGE_TYPE_NONE}};
+    .role = YAC_EXCHANGE_TYPE_NONE},
+   {.name = "multi_grid_field",
+    .metadata = NULL,
+    .ref_comp_data_idx = 4,
+    .ref_grid_data_idx = 4,
+    .ref_couple_data_idx = 2,
+    .frac_mask_value = YAC_FRAC_MASK_NO_VALUE,
+    .timestep = "1",
+    .collection_size = 1,
+    .role = YAC_EXCHANGE_TYPE_SOURCE},
+   {.name = "multi_grid_field",
+    .metadata = NULL,
+    .ref_comp_data_idx = 4,
+    .ref_grid_data_idx = 5,
+    .ref_couple_data_idx = 2,
+    .frac_mask_value = YAC_FRAC_MASK_NO_VALUE,
+    .timestep = "1",
+    .collection_size = 1,
+    .role = YAC_EXCHANGE_TYPE_SOURCE},
+   {.name = "multi_grid_field",
+    .metadata = NULL,
+    .ref_comp_data_idx = 5,
+    .ref_grid_data_idx = 6,
+    .ref_couple_data_idx = 2,
+    .frac_mask_value = YAC_FRAC_MASK_NO_VALUE,
+    .timestep = "1",
+    .collection_size = 1,
+    .role = YAC_EXCHANGE_TYPE_TARGET},
+   {.name = "multi_grid_field",
+    .metadata = NULL,
+    .ref_comp_data_idx = 5,
+    .ref_grid_data_idx = 7,
+    .ref_couple_data_idx = 2,
+    .frac_mask_value = YAC_FRAC_MASK_NO_VALUE,
+    .timestep = "1",
+    .collection_size = 1,
+    .role = YAC_EXCHANGE_TYPE_TARGET}};
   enum {REF_NUM_FIELDS = sizeof(ref_field_data) / sizeof(ref_field_data[0])};
 
   struct {
     size_t ref_comp_data_idxs[2];
   } ref_couple_data[] =
   {{.ref_comp_data_idxs = {0, 1}},
-   {.ref_comp_data_idxs = {0, 2}}};
+   {.ref_comp_data_idxs = {0, 2}},
+   {.ref_comp_data_idxs = {4, 5}}};
   enum {REF_NUM_COUPLES = sizeof(ref_couple_data) / sizeof(ref_couple_data[0])};
 
   struct {
@@ -581,7 +626,75 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .scale_summand = 32.0,
     .num_src_mask_names = 2,
     .src_mask_names = (char const*[]){"src_mask1", "src_mask2"},
-    .tgt_mask_name = "tgt_mask"}};
+    .tgt_mask_name = "tgt_mask"},
+   {.ref_src_field_data_idx = 16,
+    .ref_tgt_field_data_idx = 18,
+    .interp_stack_config = NULL,
+    .mapping_on_source = 1,
+    .src_lag = 0,
+    .tgt_lag = 0,
+    .src_timestep = "1",
+    .tgt_timestep = "1",
+    .coupling_period = "1",
+    .coupling_period_operation = TIME_NONE,
+    .enforce_write_weight_file = 0,
+    .weight_file_name = "\0",
+    .scale_factor = 1.0,
+    .scale_summand = 0.0,
+    .num_src_mask_names = 0,
+    .src_mask_names = NULL,
+    .tgt_mask_name = NULL},
+   {.ref_src_field_data_idx = 16,
+    .ref_tgt_field_data_idx = 19,
+    .interp_stack_config = NULL,
+    .mapping_on_source = 1,
+    .src_lag = 0,
+    .tgt_lag = 0,
+    .src_timestep = "1",
+    .tgt_timestep = "1",
+    .coupling_period = "1",
+    .coupling_period_operation = TIME_NONE,
+    .enforce_write_weight_file = 0,
+    .weight_file_name = "\0",
+    .scale_factor = 1.0,
+    .scale_summand = 0.0,
+    .num_src_mask_names = 0,
+    .src_mask_names = NULL,
+    .tgt_mask_name = NULL},
+   {.ref_src_field_data_idx = 17,
+    .ref_tgt_field_data_idx = 18,
+    .interp_stack_config = NULL,
+    .mapping_on_source = 1,
+    .src_lag = 0,
+    .tgt_lag = 0,
+    .src_timestep = "1",
+    .tgt_timestep = "1",
+    .coupling_period = "1",
+    .coupling_period_operation = TIME_NONE,
+    .enforce_write_weight_file = 0,
+    .weight_file_name = "\0",
+    .scale_factor = 1.0,
+    .scale_summand = 0.0,
+    .num_src_mask_names = 0,
+    .src_mask_names = NULL,
+    .tgt_mask_name = NULL},
+   {.ref_src_field_data_idx = 17,
+    .ref_tgt_field_data_idx = 19,
+    .interp_stack_config = NULL,
+    .mapping_on_source = 1,
+    .src_lag = 0,
+    .tgt_lag = 0,
+    .src_timestep = "1",
+    .tgt_timestep = "1",
+    .coupling_period = "1",
+    .coupling_period_operation = TIME_NONE,
+    .enforce_write_weight_file = 0,
+    .weight_file_name = "\0",
+    .scale_factor = 1.0,
+    .scale_summand = 0.0,
+    .num_src_mask_names = 0,
+    .src_mask_names = NULL,
+    .tgt_mask_name = NULL}};
   enum {
     REF_NUM_FIELD_COUPLES =
       sizeof(ref_field_couple_data) / sizeof(ref_field_couple_data[0])};
@@ -635,6 +748,15 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
 
   DEF_INTERP_STACK(6,
     ADD_INTERP(average, YAC_INTERP_AVG_ARITHMETIC, 0)
+    ADD_INTERP(fixed, -1.0))
+
+  DEF_INTERP_STACK(7,
+    ADD_INTERP(fixed, -1.0))
+  DEF_INTERP_STACK(8,
+    ADD_INTERP(fixed, -1.0))
+  DEF_INTERP_STACK(9,
+    ADD_INTERP(fixed, -1.0))
+  DEF_INTERP_STACK(10,
     ADD_INTERP(fixed, -1.0))
 
   //---------------------------------------------------------------------------
@@ -1072,6 +1194,10 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
   yac_couple_config_add_grid(couple_config, "grid2");
   yac_couple_config_add_grid(couple_config, "grid3");
   yac_couple_config_add_grid(couple_config, "grid4");
+  yac_couple_config_add_grid(couple_config, "src_grid_1");
+  yac_couple_config_add_grid(couple_config, "src_grid_2");
+  yac_couple_config_add_grid(couple_config, "tgt_grid_1");
+  yac_couple_config_add_grid(couple_config, "tgt_grid_2");
 
   if (rank == 0)
     yac_couple_config_grid_set_metadata(
@@ -1087,6 +1213,8 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
   yac_couple_config_add_component(couple_config, "ICON-A");
   yac_couple_config_add_component(couple_config, "DUMMY");
   yac_couple_config_add_component(couple_config, "DUMMY_2");
+  yac_couple_config_add_component(couple_config, "src_comp");
+  yac_couple_config_add_component(couple_config, "tgt_comp");
 
   // add metadata to some components
   if (rank == 0)
@@ -1166,6 +1294,19 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
   yac_couple_config_component_add_field(
     couple_config, "DUMMY", "grid4", "grid_northward_wind",
     yac_time_to_ISO("50", C_SECOND), 5);
+
+  yac_couple_config_component_add_field(
+    couple_config, "src_comp", "src_grid_1", "multi_grid_field",
+    yac_time_to_ISO("1", C_SECOND), 1);
+  yac_couple_config_component_add_field(
+    couple_config, "src_comp", "src_grid_2", "multi_grid_field",
+    yac_time_to_ISO("1", C_SECOND), 1);
+  yac_couple_config_component_add_field(
+    couple_config, "tgt_comp", "tgt_grid_1", "multi_grid_field",
+    yac_time_to_ISO("1", C_SECOND), 1);
+  yac_couple_config_component_add_field(
+    couple_config, "tgt_comp", "tgt_grid_2", "multi_grid_field",
+    yac_time_to_ISO("1", C_SECOND), 1);
 
   // add couple by hand
   if (rank == 0) {
@@ -1313,6 +1454,18 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
   yac_couple_config_component_add_field(
     couple_config, "DUMMY", "grid4", "manual_field_uncoupled_c",
     NULL, 2);
+  yac_couple_config_component_add_field(
+    couple_config, "src_comp", "src_grid_1", "multi_grid_field",
+    yac_time_to_ISO("1", C_SECOND), 1);
+  yac_couple_config_component_add_field(
+    couple_config, "src_comp", "src_grid_2", "multi_grid_field",
+    yac_time_to_ISO("1", C_SECOND), 1);
+  yac_couple_config_component_add_field(
+    couple_config, "tgt_comp", "tgt_grid_1", "multi_grid_field",
+    yac_time_to_ISO("1", C_SECOND), 1);
+  yac_couple_config_component_add_field(
+    couple_config, "tgt_comp", "tgt_grid_2", "multi_grid_field",
+    yac_time_to_ISO("1", C_SECOND), 1);
 
   return couple_config;
 }

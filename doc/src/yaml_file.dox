@@ -103,9 +103,31 @@ respective components are being ignored.
 
     Name of the source grid
 
+    \code{.yaml}
+      src_grid: atmosphere_grid
+    \endcode
+
+    If multiple source grids have the same coupling configuration, a\n
+    list of grid names can be provided.
+
+    \code{.yaml}
+      src_grid: [atmosphere_grid_dom1, atmosphere_grid_dom2]
+    \endcode
+
   - **tgt_grid**
 
     Name of the target grid
+
+    \code{.yaml}
+      tgt_grid: ocean_grid
+    \endcode
+
+    If multiple target grids have the same coupling configuration, a\n
+    list of grid names can be provided.
+
+    \code{.yaml}
+      tgt_grid: [ocean_grid_dom1, ocean_grid_dom2]
+    \endcode
 
   - **src_lag** (optional; default value: *0*)
 

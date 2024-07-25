@@ -71,7 +71,10 @@ char const * yac_time_to_ISO(
 struct field_couple_buffer {
   struct {
     char const * comp_name;
-    char const * grid_name;
+    struct {
+      char const ** name;
+      size_t count;
+    } grid;
     int lag;
   } src, tgt;
   char const * coupling_period;
@@ -1191,16 +1194,18 @@ static void yaml_parse_couple_map_pair(
         yaml_parse_string_value(value_node, couple_key_name, yaml_filename);
       break;
     case (SOURCE_GRID):
-      field_buffer->src.grid_name =
-        yaml_parse_string_value(value_node, couple_key_name, yaml_filename);
+      yaml_parse_string_sequence(
+        &field_buffer->src.grid.name, &field_buffer->src.grid.count,
+        value_node, couple_key_name, yaml_filename);
       break;
     case (TARGET_COMPONENT):
       field_buffer->tgt.comp_name =
         yaml_parse_string_value(value_node, couple_key_name, yaml_filename);
       break;
     case (TARGET_GRID):
-      field_buffer->tgt.grid_name =
-        yaml_parse_string_value(value_node, couple_key_name, yaml_filename);
+      yaml_parse_string_sequence(
+        &field_buffer->tgt.grid.name, &field_buffer->tgt.grid.count,
+        value_node, couple_key_name, yaml_filename);
       break;
     case (FIELD):
       yaml_parse_field_names(
@@ -1281,9 +1286,11 @@ static void yaml_parse_couple(
   // initialise field configuration buffer with default values
   struct field_couple_buffer field_buffer = {
     .src.comp_name = NULL,
-    .src.grid_name = NULL,
+    .src.grid.name = NULL,
+    .src.grid.count = 0,
     .tgt.comp_name = NULL,
-    .tgt.grid_name = NULL,
+    .tgt.grid.name = NULL,
+    .tgt.grid.count = 0,
     .field_names = NULL,
     .num_field_names = 0,
     .coupling_period = NULL,
@@ -1309,14 +1316,16 @@ static void yaml_parse_couple(
   YAML_ASSERT(
     field_buffer.src.comp_name, "missing source component name");
   YAML_ASSERT_F(
-    field_buffer.src.grid_name,
+    (field_buffer.src.grid.name != NULL) &&
+    (field_buffer.src.grid.count > 0),
     "missing source grid name (component \"%s\")",
     field_buffer.src.comp_name);
   YAML_ASSERT(
     field_buffer.tgt.comp_name,
     "missing target component name");
   YAML_ASSERT_F(
-    field_buffer.tgt.grid_name,
+    (field_buffer.tgt.grid.name != NULL) &&
+    (field_buffer.tgt.grid.count > 0),
     "missing target grid name (component \"%s\")",
     field_buffer.tgt.comp_name);
   YAML_ASSERT_F(
@@ -1324,39 +1333,43 @@ static void yaml_parse_couple(
     "missing field names "
     "(source component \"%s\" source grid \"%s\" "
     "target component \"%s\" target grid \"%s\")",
-    field_buffer.src.comp_name, field_buffer.src.grid_name,
-    field_buffer.tgt.comp_name, field_buffer.tgt.grid_name);
+    field_buffer.src.comp_name, field_buffer.src.grid.name[0],
+    field_buffer.tgt.comp_name, field_buffer.tgt.grid.name[0]);
   YAML_ASSERT_F(
     field_buffer.coupling_period,
     "missing coupling period "
     "(source component \"%s\" source grid \"%s\" "
     "target component \"%s\" target grid \"%s\")",
-    field_buffer.src.comp_name, field_buffer.src.grid_name,
-    field_buffer.tgt.comp_name, field_buffer.tgt.grid_name);
+    field_buffer.src.comp_name, field_buffer.src.grid.name[0],
+    field_buffer.tgt.comp_name, field_buffer.tgt.grid.name[0]);
 
   for (size_t i = 0; i < field_buffer.num_field_names; ++i)
-    yac_couple_config_def_couple(
-      couple_config,
-      field_buffer.src.comp_name,
-      field_buffer.src.grid_name,
-      field_buffer.field_names[i].src,
-      field_buffer.tgt.comp_name,
-      field_buffer.tgt.grid_name,
-      field_buffer.field_names[i].tgt,
-      field_buffer.coupling_period,
-      field_buffer.time_reduction,
-      field_buffer.interp_stack,
-      field_buffer.src.lag,
-      field_buffer.tgt.lag,
-      field_buffer.weight_file_name,
-      field_buffer.mapping_on_source,
-      field_buffer.scale_factor,
-      field_buffer.scale_summand,
-      field_buffer.num_src_mask_names,
-      field_buffer.src_mask_names,
-      field_buffer.tgt_mask_name);
+    for (size_t j = 0; j < field_buffer.src.grid.count; ++j)
+      for (size_t k = 0; k < field_buffer.tgt.grid.count; ++k)
+        yac_couple_config_def_couple(
+          couple_config,
+          field_buffer.src.comp_name,
+          field_buffer.src.grid.name[j],
+          field_buffer.field_names[i].src,
+          field_buffer.tgt.comp_name,
+          field_buffer.tgt.grid.name[k],
+          field_buffer.field_names[i].tgt,
+          field_buffer.coupling_period,
+          field_buffer.time_reduction,
+          field_buffer.interp_stack,
+          field_buffer.src.lag,
+          field_buffer.tgt.lag,
+          field_buffer.weight_file_name,
+          field_buffer.mapping_on_source,
+          field_buffer.scale_factor,
+          field_buffer.scale_summand,
+          field_buffer.num_src_mask_names,
+          field_buffer.src_mask_names,
+          field_buffer.tgt_mask_name);
 
   // cleanup
+  free((void*)field_buffer.src.grid.name);
+  free((void*)field_buffer.tgt.grid.name);
   free((void*)field_buffer.field_names);
   free((void*)field_buffer.coupling_period);
   yac_interp_stack_config_delete(field_buffer.interp_stack);
