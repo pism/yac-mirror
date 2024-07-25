@@ -1316,18 +1316,28 @@ static void yaml_parse_couple(
   YAML_ASSERT(
     field_buffer.src.comp_name, "missing source component name");
   YAML_ASSERT_F(
-    (field_buffer.src.grid.name != NULL) &&
-    (field_buffer.src.grid.count > 0),
+    field_buffer.src.grid.count > 0,
     "missing source grid name (component \"%s\")",
     field_buffer.src.comp_name);
+  for (size_t i = 0; i < field_buffer.src.grid.count; ++i)
+    YAML_ASSERT_F(
+      (field_buffer.src.grid.name[i] != NULL) &&
+      (field_buffer.src.grid.name[i][0] != '\0'),
+      "invalid source grid name (component \"%s\" grid idx %zu)",
+      field_buffer.src.comp_name, i);
   YAML_ASSERT(
     field_buffer.tgt.comp_name,
     "missing target component name");
   YAML_ASSERT_F(
-    (field_buffer.tgt.grid.name != NULL) &&
-    (field_buffer.tgt.grid.count > 0),
+    field_buffer.tgt.grid.count > 0,
     "missing target grid name (component \"%s\")",
     field_buffer.tgt.comp_name);
+  for (size_t i = 0; i < field_buffer.tgt.grid.count; ++i)
+    YAML_ASSERT_F(
+      (field_buffer.tgt.grid.name[i] != NULL) &&
+      (field_buffer.tgt.grid.name[i][0] != '\0'),
+      "invalid target grid name (component \"%s\" grid idx %zu)",
+      field_buffer.tgt.comp_name, i);
   YAML_ASSERT_F(
     field_buffer.num_field_names > 0,
     "missing field names "
