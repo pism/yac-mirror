@@ -77,11 +77,12 @@ include:
     - .default
     - .init_build
   variables:
+    PARTITION: compute
     TIME_LIMIT: "15:00"
     SCHEDULER_PARAMETERS: >-
       --account=ka1125
+      --partition=$PARTITION
       --time=$TIME_LIMIT
-      --partition=compute
       --nodes=1
     MAKEFLAGS: --jobs
     MPI_LAUNCH: srun --exclusive
@@ -810,6 +811,8 @@ gen_doxy_html:
 .gen_cov_rep:
   stage: document
   extends: .init_build_levante_gcc
+  variables:
+    PARTITION: shared
   needs:
     - gen_cov_data
   interruptible: true
