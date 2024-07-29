@@ -25,13 +25,9 @@
 #include "mtime_datetime.h"
 #include "mtime_iso8601.h"
 
-
-
 /* MIN allowed year : -2147483648
    MAX allowed year :  2147483647
    Upto MilliSecond resolution supported. */
-
-
 
 /**
  * @brief Construct new TimeDelta using an ISO 8601 conforming string.
@@ -43,54 +39,50 @@
  *         A pointer to a filled TimeDelta.
  */
 
-struct _timedelta*
-newTimeDelta(const char* tds)
+struct _timedelta *
+newTimeDelta(const char *tds)
 {
   if ((tds != NULL) && (getCalendarType()))
     {
       char duration_type_flag = 0;
       /* Verify string is ISO8601 compliant. */
-      struct iso8601_duration* isoDuration = new_iso8601_duration('+', 0, 0, 0, 0, 0, 0, 0);
-      if (isoDuration == NULL )
-        return NULL ;
+      struct iso8601_duration *isoDuration = new_iso8601_duration('+', 0, 0, 0, 0, 0, 0, 0);
+      if (isoDuration == NULL) return NULL;
 
-      if (
-           ((duration_type_flag = verify_string_duration(tds, isoDuration)) != DURATION_MATCH_STD)
-           &&
-           (duration_type_flag != DURATION_MATCH_LONG)
-         )
+      if (((duration_type_flag = verify_string_duration(tds, isoDuration)) != DURATION_MATCH_STD)
+          && (duration_type_flag != DURATION_MATCH_LONG))
         {
           deallocate_iso8601_duration(isoDuration);
           isoDuration = NULL;
-          return NULL ;
+          return NULL;
         }
 
       /* Create TimeDelta object. */
-      struct _timedelta* td = (struct _timedelta *)calloc(1,sizeof(struct _timedelta));
+      struct _timedelta *td = (struct _timedelta *) calloc(1, sizeof(struct _timedelta));
       if (td != NULL)
         {
           td->flag_std_form = duration_type_flag == 2;
-          /* IMPORTANT: Negative/Positive time delta is indicated using td->sign (-/+). year,month,day..etc are always positive integers or 0. */
-          td->sign          = isoDuration->sign;
-          td->year          = isoDuration->year;
-          td->month         = isoDuration->month;
-          td->day           = isoDuration->day;
-          td->hour          = isoDuration->hour;
-          td->minute        = isoDuration->minute;
-          td->second        = isoDuration->second;
-          td->ms            = isoDuration->ms;
+          /* IMPORTANT: Negative/Positive time delta is indicated using td->sign (-/+). year,month,day..etc are always positive
+           * integers or 0. */
+          td->sign = isoDuration->sign;
+          td->year = isoDuration->year;
+          td->month = isoDuration->month;
+          td->day = isoDuration->day;
+          td->hour = isoDuration->hour;
+          td->minute = isoDuration->minute;
+          td->second = isoDuration->second;
+          td->ms = isoDuration->ms;
         }
 
-      //Cleanup.
+      // Cleanup.
       deallocate_iso8601_duration(isoDuration);
       isoDuration = NULL;
 
       return td;
     }
   else
-    return NULL ;
+    return NULL;
 }
-
 
 /**
  * @brief Construct new TimeDelta using 'raw' numerical values.
@@ -119,14 +111,13 @@ newTimeDelta(const char* tds)
 struct _timedelta *
 newRawTimeDelta(char _sign, int64_t _year, int _month, int _day, int _hour, int _minute, int _second, int _ms)
 {
-  struct _timedelta* td
-    = (struct _timedelta *) calloc(1, sizeof(struct _timedelta));
-  if (td == NULL )
+  struct _timedelta *td = (struct _timedelta *) calloc(1, sizeof(struct _timedelta));
+  if (td == NULL)
     {
-      return NULL ;
+      return NULL;
     }
 
-  if ( (_day < 32) && (_second < 60) && (_minute < 60) && (_hour < 24) )
+  if ((_day < 32) && (_second < 60) && (_minute < 60) && (_hour < 24))
     {
       td->flag_std_form = true;
     }
@@ -135,14 +126,14 @@ newRawTimeDelta(char _sign, int64_t _year, int _month, int _day, int _hour, int 
       td->flag_std_form = false;
     }
 
-  td->sign   = _sign;
-  td->year   = _year;
-  td->month  = _month;
-  td->day    = _day;
-  td->hour   = _hour;
+  td->sign = _sign;
+  td->year = _year;
+  td->month = _month;
+  td->day = _day;
+  td->hour = _hour;
   td->minute = _minute;
   td->second = _second;
-  td->ms     = _ms;
+  td->ms = _ms;
 
   return td;
 }
@@ -157,34 +148,32 @@ newRawTimeDelta(char _sign, int64_t _year, int _month, int _day, int _hour, int 
  *         A pointer to an initialized TimeDelta object.
  */
 
-struct _timedelta*
-constructAndCopyTimeDelta(struct _timedelta* td)
+struct _timedelta *
+constructAndCopyTimeDelta(struct _timedelta *td)
 {
-  if ( td != NULL )
+  if (td != NULL)
     {
-      struct _timedelta* td_new
-        = (struct _timedelta *) calloc(1, sizeof(struct _timedelta));
-      if (td_new == NULL )
+      struct _timedelta *td_new = (struct _timedelta *) calloc(1, sizeof(struct _timedelta));
+      if (td_new == NULL)
         {
-          return NULL ;
+          return NULL;
         }
 
       td_new->flag_std_form = td->flag_std_form;
-      td_new->sign          = td->sign;
-      td_new->year          = td->year;
-      td_new->month         = td->month;
-      td_new->day           = td->day;
-      td_new->hour          = td->hour;
-      td_new->minute        = td->minute;
-      td_new->second        = td->second;
-      td_new->ms            = td->ms;
+      td_new->sign = td->sign;
+      td_new->year = td->year;
+      td_new->month = td->month;
+      td_new->day = td->day;
+      td_new->hour = td->hour;
+      td_new->minute = td->minute;
+      td_new->second = td->second;
+      td_new->ms = td->ms;
 
       return td_new;
     }
   else
     return NULL;
 }
-
 
 /**
  * @brief Destructor of TimeDelta.
@@ -194,15 +183,14 @@ constructAndCopyTimeDelta(struct _timedelta* td)
  */
 
 void
-deallocateTimeDelta(struct _timedelta* td)
+deallocateTimeDelta(struct _timedelta *td)
 {
-  if (td != NULL )
+  if (td != NULL)
     {
       free(td);
       td = NULL;
     }
 }
-
 
 /**
  * @brief Compare two timedelta and return (td1 > td2) OR (td1 = td2) OR (td1 < td2).
@@ -219,17 +207,17 @@ deallocateTimeDelta(struct _timedelta* td)
  */
 
 compare_return_val
-compareTimeDelta(struct _timedelta* td1, struct _timedelta* td2)
+compareTimeDelta(struct _timedelta *td1, struct _timedelta *td2)
 {
 
   if ((td1 != NULL) && (td2 != NULL))
     {
 
       /* If signs are different, we already know the order. */
-      if (td1->sign == '+' && td2->sign == '-' )
+      if (td1->sign == '+' && td2->sign == '-')
         return greater_than;
-      else if (td1->sign == '-' && td2->sign == '+' )
-         return less_than;
+      else if (td1->sign == '-' && td2->sign == '+')
+        return less_than;
 
       compare_return_val boolean = compare_error;
 
@@ -237,65 +225,65 @@ compareTimeDelta(struct _timedelta* td1, struct _timedelta* td2)
        * add special case for seconds larger than 59 by creating
        * temporary/-ies, otherwise proceed with normal processing
        */
-      if ( (td1->second < 59) && td2->second < 59)
+      if ((td1->second < 59) && td2->second < 59)
         {
-          if(td1->year == td2->year)
+          if (td1->year == td2->year)
             {
-              if(td1->month == td2->month)
+              if (td1->month == td2->month)
                 {
-                  if(td1->day == td2->day)
+                  if (td1->day == td2->day)
                     {
-                      if(td1->hour == td2->hour)
+                      if (td1->hour == td2->hour)
                         {
-                          if(td1->minute == td2->minute)
+                          if (td1->minute == td2->minute)
                             {
-                              if(td1->second == td2->second)
+                              if (td1->second == td2->second)
                                 {
-                                  if(td1->ms == td2->ms)
+                                  if (td1->ms == td2->ms)
                                     {
                                       boolean = equal_to;
                                     }
-                                  else if(td1->ms > td2->ms)
+                                  else if (td1->ms > td2->ms)
                                     {
                                       boolean = greater_than;
                                     }
-                                  else if(td1->ms < td2->ms)
+                                  else if (td1->ms < td2->ms)
                                     {
                                       boolean = less_than;
                                     }
                                 }
-                              else if(td1->second > td2->second)
+                              else if (td1->second > td2->second)
                                 {
                                   boolean = greater_than;
                                 }
-                              else if(td1->second < td2->second)
+                              else if (td1->second < td2->second)
                                 {
                                   boolean = less_than;
                                 }
                             }
-                          else if(td1->minute > td2->minute)
+                          else if (td1->minute > td2->minute)
                             {
                               boolean = greater_than;
                             }
-                          else if(td1->minute < td2->minute)
+                          else if (td1->minute < td2->minute)
                             {
                               boolean = less_than;
                             }
                         }
-                      else if(td1->hour > td2->hour)
+                      else if (td1->hour > td2->hour)
                         {
                           boolean = greater_than;
                         }
-                      else if(td1->hour < td2->hour)
+                      else if (td1->hour < td2->hour)
                         {
                           boolean = less_than;
                         }
                     }
-                  else  if(td1->day > td2->day)
+                  else if (td1->day > td2->day)
                     {
                       boolean = greater_than;
                     }
-                  else  if(td1->day < td2->day)
+                  else if (td1->day < td2->day)
                     {
                       boolean = less_than;
                     }
@@ -317,93 +305,93 @@ compareTimeDelta(struct _timedelta* td1, struct _timedelta* td2)
             {
               boolean = less_than;
             }
-          }
+        }
       else
         {
           struct _timedelta td1_tmp, td2_tmp;
-          if ( (td1->year == 0) && (td2->year == 0))
+          if ((td1->year == 0) && (td2->year == 0))
             {
-              if ( (td1->month == 0) && (td2->month == 0))
+              if ((td1->month == 0) && (td2->month == 0))
                 {
                   int second;
 
-                  td1_tmp.day    = td1->day;
-                  td1_tmp.hour   = td1->hour;
+                  td1_tmp.day = td1->day;
+                  td1_tmp.hour = td1->hour;
                   td1_tmp.minute = td1->minute;
                   td1_tmp.second = td1->second;
-                  td1_tmp.ms     = td1->ms;
+                  td1_tmp.ms = td1->ms;
 
                   second = td1_tmp.second;
-                  td1_tmp.day    += second/86400;
-                  td1_tmp.hour   += (second%86400)/3600;
-                  td1_tmp.minute += ((second%86400)%3600)/60;
-                  td1_tmp.second  = (((second%86400)%3600)%60);
+                  td1_tmp.day += second / 86400;
+                  td1_tmp.hour += (second % 86400) / 3600;
+                  td1_tmp.minute += ((second % 86400) % 3600) / 60;
+                  td1_tmp.second = (((second % 86400) % 3600) % 60);
 
-                  td2_tmp.day    = td2->day;
-                  td2_tmp.hour   = td2->hour;
+                  td2_tmp.day = td2->day;
+                  td2_tmp.hour = td2->hour;
                   td2_tmp.minute = td2->minute;
                   td2_tmp.second = td2->second;
-                  td2_tmp.ms     = td2->ms;
+                  td2_tmp.ms = td2->ms;
 
                   second = td2_tmp.second;
-                  td2_tmp.day    += second/86400;
-                  td2_tmp.hour   += (second%86400)/3600;
-                  td2_tmp.minute += ((second%86400)%3600)/60;
-                  td2_tmp.second  = (((second%86400)%3600)%60);
+                  td2_tmp.day += second / 86400;
+                  td2_tmp.hour += (second % 86400) / 3600;
+                  td2_tmp.minute += ((second % 86400) % 3600) / 60;
+                  td2_tmp.second = (((second % 86400) % 3600) % 60);
 
-                  if(td1_tmp.day == td2_tmp.day)
+                  if (td1_tmp.day == td2_tmp.day)
                     {
-                      if(td1_tmp.hour == td2_tmp.hour)
+                      if (td1_tmp.hour == td2_tmp.hour)
                         {
-                          if(td1_tmp.minute == td2_tmp.minute)
+                          if (td1_tmp.minute == td2_tmp.minute)
                             {
-                              if(td1_tmp.second == td2_tmp.second)
+                              if (td1_tmp.second == td2_tmp.second)
                                 {
-                                  if(td1_tmp.ms == td2_tmp.ms)
+                                  if (td1_tmp.ms == td2_tmp.ms)
                                     {
                                       boolean = equal_to;
                                     }
-                                  else if(td1_tmp.ms > td2_tmp.ms)
+                                  else if (td1_tmp.ms > td2_tmp.ms)
                                     {
                                       boolean = greater_than;
                                     }
-                                  else if(td1_tmp.ms < td2_tmp.ms)
+                                  else if (td1_tmp.ms < td2_tmp.ms)
                                     {
                                       boolean = less_than;
                                     }
                                 }
-                              else if(td1_tmp.second > td2_tmp.second)
+                              else if (td1_tmp.second > td2_tmp.second)
                                 {
                                   boolean = greater_than;
                                 }
-                              else if(td1_tmp.second < td2_tmp.second)
+                              else if (td1_tmp.second < td2_tmp.second)
                                 {
                                   boolean = less_than;
                                 }
                             }
-                          else if(td1_tmp.minute > td2_tmp.minute)
+                          else if (td1_tmp.minute > td2_tmp.minute)
                             {
                               boolean = greater_than;
                             }
-                          else if(td1_tmp.minute < td2_tmp.minute)
+                          else if (td1_tmp.minute < td2_tmp.minute)
                             {
                               boolean = less_than;
                             }
                         }
-                      else if(td1_tmp.hour > td2_tmp.hour)
+                      else if (td1_tmp.hour > td2_tmp.hour)
                         {
                           boolean = greater_than;
                         }
-                      else if(td1_tmp.hour < td2_tmp.hour)
+                      else if (td1_tmp.hour < td2_tmp.hour)
                         {
                           boolean = less_than;
                         }
                     }
-                  else  if(td1_tmp.day > td2_tmp.day)
+                  else if (td1_tmp.day > td2_tmp.day)
                     {
                       boolean = greater_than;
                     }
-                  else  if(td1_tmp.day < td2_tmp.day)
+                  else if (td1_tmp.day < td2_tmp.day)
                     {
                       boolean = less_than;
                     }
@@ -419,15 +407,14 @@ compareTimeDelta(struct _timedelta* td1, struct _timedelta* td2)
             }
         }
 
-      if (td1->sign == '+' && td2->sign == '+' )
+      if (td1->sign == '+' && td2->sign == '+')
         return boolean;
-      else if (td1->sign == '-' && td2->sign == '-' )
-        return (compare_return_val)(-1*(int)boolean);
+      else if (td1->sign == '-' && td2->sign == '-')
+        return (compare_return_val) (-1 * (int) boolean);
     }
 
   return compare_error;
 }
-
 
 /**
  * @brief COPY a TimeDelta object.
@@ -444,77 +431,75 @@ compareTimeDelta(struct _timedelta* td1, struct _timedelta* td2)
  *         A pointer to 'copied' TimeDelta Object.
  */
 
-struct _timedelta*
-replaceTimeDelta(struct _timedelta* tdsrc, struct _timedelta* tddest)
+struct _timedelta *
+replaceTimeDelta(struct _timedelta *tdsrc, struct _timedelta *tddest)
 {
-  if ((tddest != NULL) && (tdsrc != NULL)){
+  if ((tddest != NULL) && (tdsrc != NULL))
+    {
 
-  tddest->flag_std_form = tdsrc->flag_std_form;
+      tddest->flag_std_form = tdsrc->flag_std_form;
 
-  tddest->sign          = tdsrc->sign;
+      tddest->sign = tdsrc->sign;
 
-  tddest->year          = tdsrc->year;
-  tddest->month         = tdsrc->month;
-  tddest->day           = tdsrc->day;
-  tddest->hour          = tdsrc->hour;
-  tddest->minute        = tdsrc->minute;
-  tddest->second        = tdsrc->second;
-  tddest->ms            = tdsrc->ms;
+      tddest->year = tdsrc->year;
+      tddest->month = tdsrc->month;
+      tddest->day = tdsrc->day;
+      tddest->hour = tdsrc->hour;
+      tddest->minute = tdsrc->minute;
+      tddest->second = tdsrc->second;
+      tddest->ms = tdsrc->ms;
 
-  return tddest;
+      return tddest;
+    }
+  else
+    return NULL;
 }
-else
-  return NULL;
-}
 
-
-static
-struct _juliandelta*
-localTimeDeltaToJulianDelta_NonStandardTimeDelta(struct _timedelta* td, struct _datetime* base_dt, struct _juliandelta* jd_return)
+static struct _juliandelta *
+localTimeDeltaToJulianDelta_NonStandardTimeDelta(struct _timedelta *td, struct _datetime *base_dt, struct _juliandelta *jd_return)
 {
-  (void)base_dt;
+  (void) base_dt;
   int64_t sign_apply = td->sign == '-' ? -1 : (td->sign == '+' ? 1 : 0);
-  if (sign_apply) {
-    /* Positive or negative timedelta can be handled symmetrically. */
-    /* Negative TimeDelta.  A negative juliandelta is represented in the following
-       way: -P01DT00.500S  = jd2->sign = '-', jd2->day = -30, jd2->ms = -500. */
+  if (sign_apply)
+    {
+      /* Positive or negative timedelta can be handled symmetrically. */
+      /* Negative TimeDelta.  A negative juliandelta is represented in the following
+         way: -P01DT00.500S  = jd2->sign = '-', jd2->day = -30, jd2->ms = -500. */
 
       jd_return->sign = sign_apply < 0 ? '-' : '+';
 
       /* Non standard Months not supported. */
 
       /* Day. */
-      int64_t day = sign_apply * (int64_t)td->day;
+      int64_t day = sign_apply * (int64_t) td->day;
       /* Rest. */
-      int64_t ms  = sign_apply * (int64_t)td->hour   * NO_OF_MS_IN_A_HOUR
-                  + sign_apply * (int64_t)td->minute * NO_OF_MS_IN_A_MINUTE
-                  + sign_apply * (int64_t)td->second * NO_OF_MS_IN_A_SECOND
-                  + sign_apply * td->ms; /* No need to promote ms to int64_t; ms greater than 999 not supported even in non std long form. */
+      int64_t ms
+          = sign_apply * (int64_t) td->hour * NO_OF_MS_IN_A_HOUR + sign_apply * (int64_t) td->minute * NO_OF_MS_IN_A_MINUTE
+            + sign_apply * (int64_t) td->second * NO_OF_MS_IN_A_SECOND
+            + sign_apply
+                  * td->ms; /* No need to promote ms to int64_t; ms greater than 999 not supported even in non std long form. */
 
       day += ms / NO_OF_MS_IN_A_DAY;
       ms = ms % NO_OF_MS_IN_A_DAY;
 
       jd_return->day = day;
       jd_return->ms = ms;
-
-  }
+    }
   else
     return NULL; /* ERROR: TD sign not defined. Should never happen. */
 
   return jd_return;
 }
 
-
-static
-struct _juliandelta*
-localTimeDeltaToJulianDelta_StandardTimeDelta_CalType360OR365(struct _timedelta* td, struct _datetime* base_dt, struct _juliandelta* jd_return)
+static struct _juliandelta *
+localTimeDeltaToJulianDelta_StandardTimeDelta_CalType360OR365(struct _timedelta *td, struct _datetime *base_dt,
+                                                              struct _juliandelta *jd_return)
 {
   /* No of days in a year. */
   int ndiny;
 
   /* Pointer to an array of month_specific_delta_in_months. */
-  const int (*msdinm)[NO_OF_MONTHS_IN_A_YEAR+1];
-
+  const int(*msdinm)[NO_OF_MONTHS_IN_A_YEAR + 1];
 
   /* Initialize delta to 0.*/
   jd_return->day = 0;
@@ -522,25 +507,22 @@ localTimeDeltaToJulianDelta_StandardTimeDelta_CalType360OR365(struct _timedelta*
 
   switch (getCalendarType())
     {
-      case YEAR_OF_365_DAYS:
+    case YEAR_OF_365_DAYS:
 
       msdinm = monthSpecificDeltaInMonths365;
       ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
       break;
 
-
-      case YEAR_OF_360_DAYS:
+    case YEAR_OF_360_DAYS:
 
       msdinm = monthSpecificDeltaInMonths360;
       ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE360;
       break;
 
-
-      default:
-      break;
+    default: return NULL;
     }
 
-  if ( td->sign == '-' )
+  if (td->sign == '-')
     {
       /* Negative TimeDelta.  A negative juliandelta is represented in the following
          way: -P01DT00.500S  = jd2->sign = '-', jd2->day = -30, jd2->ms = -500. */
@@ -549,16 +531,14 @@ localTimeDeltaToJulianDelta_StandardTimeDelta_CalType360OR365(struct _timedelta*
       /* Year. */
       jd_return->day = (-1) * td->year * ndiny;
       /* Month. */
-      jd_return->day = jd_return->day + (-1) * ( ndiny - (msdinm[base_dt->date.month - 1][NO_OF_MONTHS_IN_A_YEAR - td->month]) );
+      jd_return->day = jd_return->day + (-1) * (ndiny - (msdinm[base_dt->date.month - 1][NO_OF_MONTHS_IN_A_YEAR - td->month]));
       /* Day. */
       jd_return->day = jd_return->day + (-1) * td->day;
       /* Rest. */
-      jd_return->ms     = (-1) * (int64_t)td->hour   * NO_OF_MS_IN_A_HOUR
-                        + (-1) * (int64_t)td->minute * NO_OF_MS_IN_A_MINUTE
-                        + (-1) * (int64_t)td->second * NO_OF_MS_IN_A_SECOND
-                        + (-1) * td->ms;
+      jd_return->ms = (-1) * (int64_t) td->hour * NO_OF_MS_IN_A_HOUR + (-1) * (int64_t) td->minute * NO_OF_MS_IN_A_MINUTE
+                      + (-1) * (int64_t) td->second * NO_OF_MS_IN_A_SECOND + (-1) * td->ms;
     }
-  else if ( td->sign == '+' )
+  else if (td->sign == '+')
     {
       /* Positive TimeDelta. */
 
@@ -566,14 +546,12 @@ localTimeDeltaToJulianDelta_StandardTimeDelta_CalType360OR365(struct _timedelta*
       /* Year.  */
       jd_return->day = td->year * ndiny;
       /* Month. No of days in a TimeDelta depends on Base date.*/
-      jd_return->day = jd_return->day + msdinm[base_dt->date.month - 1][ td->month ] ;
+      jd_return->day = jd_return->day + msdinm[base_dt->date.month - 1][td->month];
       /* Day. */
       jd_return->day = jd_return->day + td->day;
       /* Rest. */
-      jd_return->ms     = (int64_t)td->hour   * NO_OF_MS_IN_A_HOUR
-                        + (int64_t)td->minute * NO_OF_MS_IN_A_MINUTE
-                        + (int64_t)td->second * NO_OF_MS_IN_A_SECOND
-                        + td->ms;
+      jd_return->ms = (int64_t) td->hour * NO_OF_MS_IN_A_HOUR + (int64_t) td->minute * NO_OF_MS_IN_A_MINUTE
+                      + (int64_t) td->second * NO_OF_MS_IN_A_SECOND + td->ms;
     }
   else
     return NULL; /* ERROR: TD sign not defined. Should never happen. */
@@ -581,167 +559,132 @@ localTimeDeltaToJulianDelta_StandardTimeDelta_CalType360OR365(struct _timedelta*
   return jd_return;
 }
 
-
-static
-struct _juliandelta*
-localTimeDeltaToJulianDelta_StandardTimeDelta_CalTypeGREGORIAN(struct _timedelta* td, struct _datetime* base_dt, struct _juliandelta* jd_return)
+static struct _juliandelta *
+localTimeDeltaToJulianDelta_StandardTimeDelta_CalTypeGREGORIAN(struct _timedelta *td, struct _datetime *base_dt,
+                                                               struct _juliandelta *jd_return)
 {
   /* Gregorian will have 366 days or 365 days depending on Leap year or Non-Leap year. */
-
 
   /* No of days in a year. */
   int ndiny;
 
   /* Pointer to an array of month_specific_delta_in_months. */
-  const int (*msdinm)[NO_OF_MONTHS_IN_A_YEAR+1];
-
+  const int(*msdinm)[NO_OF_MONTHS_IN_A_YEAR + 1];
 
   /* Initialize delta to 0.*/
   jd_return->day = 0;
   jd_return->ms = 0;
 
-      if ( td->sign == '+' )
+  if (td->sign == '+')
+    {
+      jd_return->sign = '+';
+
+      /* In final year, the crucial point is the month of february. */
+      if (((testYearIsLeapYear(base_dt->date.year + td->year + 1)) && (base_dt->date.month >= 3))
+          || ((testYearIsLeapYear(base_dt->date.year + td->year)) && (base_dt->date.month < 3)))
         {
-          jd_return->sign = '+';
-
-          /* In final year, the crucial point is the month of february. */
-          if (
-                (
-                        (testYearIsLeapYear(base_dt->date.year + td->year + 1) )
-                        &&
-                        (base_dt->date.month >= 3)
-                )
-                ||
-                (
-                        (testYearIsLeapYear(base_dt->date.year + td->year))
-                        &&
-                        (base_dt->date.month < 3)
-                )
-            )
-            {
-              /* If the (base year + delta year) is a year before a leap year and base month is >= 3
-               OR
-               base year + delta year is a leap year and month is < 3
-               => An addition of leap-year specific delta for each month.
-              */
-              msdinm = monthSpecificDeltaInMonthsLeapyear;
-              ndiny = NO_OF_DAYS_IN_A_LEAP_YEAR;
-            }
-          else
-            {
-              /* Otherwise addition of non-leap year specific month. */
-              msdinm = monthSpecificDeltaInMonths365;
-              ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
-            }
-
-          /* Fast-Fwd >= 400 */
-          int64_t numberOf400YearPeriods = td->year / 400;
-          int64_t i =  base_dt->date.year + numberOf400YearPeriods * 400;
-          jd_return->day = jd_return->day + numberOf400YearPeriods * NO_OF_DAYS_IN_400_YEARS;
-
-
-          /* The year from (target date - 399) to base_date + delta years - 1 */
-          for (; i < base_dt->date.year + td->year; i++)
-            {
-              if (
-                        ((testYearIsLeapYear(i + 1)) && (base_dt->date.month >= 3))
-                        ||
-                        ((testYearIsLeapYear(i)) && (base_dt->date.month < 3))
-                 )
-                {
-                  /* If the next year is a leap year and month is >= 3 OR
-                   this year is a leap year and month is less than 3
-                   => delta of 1 year corresponds to 366 day julian delta.
-                  */
-                  jd_return->day = jd_return->day + NO_OF_DAYS_IN_A_LEAP_YEAR;
-                }
-              else
-                {
-                  /* Otherwise. */
-                  jd_return->day = jd_return->day + NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
-                }
-            }
-
-          jd_return->day = jd_return->day + msdinm[base_dt->date.month - 1][td->month]
-                                          + td->day;
-
-          jd_return->ms =  (int64_t)td->hour   * NO_OF_MS_IN_A_HOUR
-                        +  (int64_t)td->minute * NO_OF_MS_IN_A_MINUTE
-                        +  (int64_t)td->second * NO_OF_MS_IN_A_SECOND
-                        + td->ms;
+          /* If the (base year + delta year) is a year before a leap year and base month is >= 3
+           OR
+           base year + delta year is a leap year and month is < 3
+           => An addition of leap-year specific delta for each month.
+          */
+          msdinm = monthSpecificDeltaInMonthsLeapyear;
+          ndiny = NO_OF_DAYS_IN_A_LEAP_YEAR;
         }
-      else if ( td->sign == '-' )
+      else
         {
-          /* A negative juliandelta is represented in the following way:
-             -P01DT00.500S  = jd2->sign = '-', jd2->day = -30, jd2->ms = -500.  */
+          /* Otherwise addition of non-leap year specific month. */
+          msdinm = monthSpecificDeltaInMonths365;
+          ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
+        }
 
-          jd_return->sign = '-';
+      /* Fast-Fwd >= 400 */
+      int64_t numberOf400YearPeriods = td->year / 400;
+      int64_t i = base_dt->date.year + numberOf400YearPeriods * 400;
+      jd_return->day = jd_return->day + numberOf400YearPeriods * NO_OF_DAYS_IN_400_YEARS;
 
-          /* In final year, the crucial point is the month of february. */
-          if (
-                ((testYearIsLeapYear(base_dt->date.year - td->year - 1)) && (base_dt->date.month < 3))
-                ||
-                ((testYearIsLeapYear(base_dt->date.year - td->year)) && (base_dt->date.month >= 3)))
+      /* The year from (target date - 399) to base_date + delta years - 1 */
+      for (; i < base_dt->date.year + td->year; i++)
+        {
+          if (((testYearIsLeapYear(i + 1)) && (base_dt->date.month >= 3)) || ((testYearIsLeapYear(i)) && (base_dt->date.month < 3)))
             {
-              /* If the (base year - delta year) is a year after leap year and base month is < 3
-               OR
-               base year - delta year is a leap year and month is >= 3
-               => A subtraction of leap-year specific delta for each month.
+              /* If the next year is a leap year and month is >= 3 OR
+               this year is a leap year and month is less than 3
+               => delta of 1 year corresponds to 366 day julian delta.
               */
-              msdinm = monthSpecificDeltaInMonthsLeapyear;
-              ndiny = NO_OF_DAYS_IN_A_LEAP_YEAR;
+              jd_return->day = jd_return->day + NO_OF_DAYS_IN_A_LEAP_YEAR;
             }
           else
             {
               /* Otherwise. */
-              msdinm = monthSpecificDeltaInMonths365;
-              ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
+              jd_return->day = jd_return->day + NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
             }
+        }
 
-          /* Fast-Fwd >= 400 */
-          int64_t numberOf400YearPeriods = td->year / 400;
-          int64_t i =  base_dt->date.year - numberOf400YearPeriods * 400;
-          jd_return->day = jd_return->day - numberOf400YearPeriods * NO_OF_DAYS_IN_400_YEARS;
+      jd_return->day = jd_return->day + msdinm[base_dt->date.month - 1][td->month] + td->day;
 
+      jd_return->ms = (int64_t) td->hour * NO_OF_MS_IN_A_HOUR + (int64_t) td->minute * NO_OF_MS_IN_A_MINUTE
+                      + (int64_t) td->second * NO_OF_MS_IN_A_SECOND + td->ms;
+    }
+  else if (td->sign == '-')
+    {
+      /* A negative juliandelta is represented in the following way:
+         -P01DT00.500S  = jd2->sign = '-', jd2->day = -30, jd2->ms = -500.  */
 
-          /* The year from (target date + 399) to base_date - delta years + 1 */
-          for (; i > base_dt->date.year - td->year; i--)
-            {
-              if (
-                        ((testYearIsLeapYear(i - 1)) && (base_dt->date.month < 3))
-                        ||
-                        ((testYearIsLeapYear(i)) && (base_dt->date.month >= 3))
-                 )
-                {
-                  /* If the previous year is a leap year and month is < 3 OR
-                   this year is a leap year and month is >= 3
-                   => delta of 1 year corresponds to 366 day julian delta.
-                   */
-                  jd_return->day = jd_return->day - NO_OF_DAYS_IN_A_LEAP_YEAR;
-                }
-              else
-                {
-                  /* Otherwise. */
-                  jd_return->day = jd_return->day - NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
-                }
-            }
-          jd_return->day = jd_return->day + (-1) * (ndiny - msdinm[base_dt->date.month - 1][NO_OF_MONTHS_IN_A_YEAR - td->month])
-                                          + (-1) * td->day;
+      jd_return->sign = '-';
 
-          jd_return->ms = (-1) *  (int64_t)td->hour * NO_OF_MS_IN_A_HOUR
-                        + (-1) *  (int64_t)td->minute * NO_OF_MS_IN_A_MINUTE
-                        + (-1) *  (int64_t)td->second * NO_OF_MS_IN_A_SECOND
-                        + (-1) * td->ms;
-
+      /* In final year, the crucial point is the month of february. */
+      if (((testYearIsLeapYear(base_dt->date.year - td->year - 1)) && (base_dt->date.month < 3))
+          || ((testYearIsLeapYear(base_dt->date.year - td->year)) && (base_dt->date.month >= 3)))
+        {
+          /* If the (base year - delta year) is a year after leap year and base month is < 3
+           OR
+           base year - delta year is a leap year and month is >= 3
+           => A subtraction of leap-year specific delta for each month.
+          */
+          msdinm = monthSpecificDeltaInMonthsLeapyear;
+          ndiny = NO_OF_DAYS_IN_A_LEAP_YEAR;
         }
       else
-        return NULL; /* ERROR: Sign not set. Should never happen. */
+        {
+          /* Otherwise. */
+          msdinm = monthSpecificDeltaInMonths365;
+          ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
+        }
 
-   return jd_return;
+      /* Fast-Fwd >= 400 */
+      int64_t numberOf400YearPeriods = td->year / 400;
+      int64_t i = base_dt->date.year - numberOf400YearPeriods * 400;
+      jd_return->day = jd_return->day - numberOf400YearPeriods * NO_OF_DAYS_IN_400_YEARS;
+
+      /* The year from (target date + 399) to base_date - delta years + 1 */
+      for (; i > base_dt->date.year - td->year; i--)
+        {
+          if (((testYearIsLeapYear(i - 1)) && (base_dt->date.month < 3)) || ((testYearIsLeapYear(i)) && (base_dt->date.month >= 3)))
+            {
+              /* If the previous year is a leap year and month is < 3 OR
+               this year is a leap year and month is >= 3
+               => delta of 1 year corresponds to 366 day julian delta.
+               */
+              jd_return->day = jd_return->day - NO_OF_DAYS_IN_A_LEAP_YEAR;
+            }
+          else
+            {
+              /* Otherwise. */
+              jd_return->day = jd_return->day - NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
+            }
+        }
+      jd_return->day
+          = jd_return->day + (-1) * (ndiny - msdinm[base_dt->date.month - 1][NO_OF_MONTHS_IN_A_YEAR - td->month]) + (-1) * td->day;
+
+      jd_return->ms = (-1) * (int64_t) td->hour * NO_OF_MS_IN_A_HOUR + (-1) * (int64_t) td->minute * NO_OF_MS_IN_A_MINUTE
+                      + (-1) * (int64_t) td->second * NO_OF_MS_IN_A_SECOND + (-1) * td->ms;
+    }
+  else
+    return NULL; /* ERROR: Sign not set. Should never happen. */
+
+  return jd_return;
 }
-
-
-
 
 /* Internal function. */
 /* Converts TimeDelta value to a lib defined juliandelta value. Juliadelta depends on the calendar type.
@@ -767,44 +710,33 @@ localTimeDeltaToJulianDelta_StandardTimeDelta_CalTypeGREGORIAN(struct _timedelta
  days in months according to current calendar type.)
  */
 
-struct _juliandelta*
-timeDeltaToJulianDelta(struct _timedelta* td, struct _datetime* base_dt, struct _juliandelta* jd_return)
+struct _juliandelta *
+timeDeltaToJulianDelta(struct _timedelta *td, struct _datetime *base_dt, struct _juliandelta *jd_return)
 {
-  if ((td != NULL) && (base_dt != NULL) && (jd_return != NULL)){
+  if ((td != NULL) && (base_dt != NULL) && (jd_return != NULL))
+    {
 
-    if ( !td->flag_std_form ) /* Non standard long string: PT2000S */
-      {
-        localTimeDeltaToJulianDelta_NonStandardTimeDelta(td, base_dt, jd_return);
-      }
-    else /* Standard Form eg. PT20M30S  */
-      {
-        switch (getCalendarType())
-          {
+      if (!td->flag_std_form) /* Non standard long string: PT2000S */
+        {
+          localTimeDeltaToJulianDelta_NonStandardTimeDelta(td, base_dt, jd_return);
+        }
+      else /* Standard Form eg. PT20M30S  */
+        {
+          switch (getCalendarType())
+            {
             case YEAR_OF_365_DAYS:
-            case YEAR_OF_360_DAYS:
+            case YEAR_OF_360_DAYS: localTimeDeltaToJulianDelta_StandardTimeDelta_CalType360OR365(td, base_dt, jd_return); break;
 
-            localTimeDeltaToJulianDelta_StandardTimeDelta_CalType360OR365(td, base_dt, jd_return);
-            break;
+            case PROLEPTIC_GREGORIAN: localTimeDeltaToJulianDelta_StandardTimeDelta_CalTypeGREGORIAN(td, base_dt, jd_return); break;
 
-
-            case PROLEPTIC_GREGORIAN:
-
-            localTimeDeltaToJulianDelta_StandardTimeDelta_CalTypeGREGORIAN(td, base_dt, jd_return);
-            break;
-
-
-            default:
-            return NULL; /* ERROR: Calendar type not set. */
-
-          }
-
-      }
-    return jd_return;
-  }
+            default: return NULL; /* ERROR: Calendar type not set. */
+            }
+        }
+      return jd_return;
+    }
   else
     return NULL;
 }
-
 
 /* Internal function. */
 /* Converts a lib defined Julian delta value to a TimeDelta value. TimeDelta depends on the calendar type.
@@ -830,310 +762,316 @@ timeDeltaToJulianDelta(struct _timedelta* td, struct _datetime* base_dt, struct 
  days in months according to current calendar type).
 */
 
-struct _timedelta*
-julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struct _timedelta* td_return)
+struct _timedelta *
+julianDeltaToTimeDelta(struct _juliandelta *jd, struct _datetime *base_dt, struct _timedelta *td_return)
 {
-  if ((jd != NULL) && (base_dt != NULL) && (td_return != NULL)){
-
-  /* No of days in a year. */
-  int ndiny;
-
-  /* Pointer to an array of no of days in month. */
-  /* Pointer to an array of month_specific_delta_in_months. */
-  const int (*msdinm)[NO_OF_MONTHS_IN_A_YEAR+1];
-
-  /* We simply assume this routines returns a "normalized" timedelta. */
-  td_return->flag_std_form = 1;
-
-  /* Set parameter according to calender. */
-  switch (getCalendarType())
+  if ((jd != NULL) && (base_dt != NULL) && (td_return != NULL))
     {
-    case YEAR_OF_365_DAYS:
 
-      msdinm = monthSpecificDeltaInMonths365;
-      ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
-      break;
+      /* No of days in a year. */
+      int ndiny;
 
-    case YEAR_OF_360_DAYS:
+      /* Pointer to an array of no of days in month. */
+      /* Pointer to an array of month_specific_delta_in_months. */
+      const int(*msdinm)[NO_OF_MONTHS_IN_A_YEAR + 1];
 
-      msdinm = monthSpecificDeltaInMonths360;
-      ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE360;
-      break;
+      /* We simply assume this routines returns a "normalized" timedelta. */
+      td_return->flag_std_form = 1;
 
-    case PROLEPTIC_GREGORIAN:
-      /* Handle all Gregorian related code here. */
+      /* Set parameter according to calender. */
+      switch (getCalendarType())
+        {
+        case YEAR_OF_365_DAYS:
 
-      /* Gregorian will have 366 days and 365 days depending on Leap year. */
+          msdinm = monthSpecificDeltaInMonths365;
+          ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
+          break;
 
-      if ( jd->sign == '-' )
+        case YEAR_OF_360_DAYS:
+
+          msdinm = monthSpecificDeltaInMonths360;
+          ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE360;
+          break;
+
+        case PROLEPTIC_GREGORIAN:
+          /* Handle all Gregorian related code here. */
+
+          /* Gregorian will have 366 days and 365 days depending on Leap year. */
+
+          if (jd->sign == '-')
+            {
+              /* Negative TimeDelta.  A negative juliandelta is represented in the following
+                 way: -P01DT00.500S  = jd2->sign = '-', jd2->day = -30, jd2->ms = -500. */
+
+              td_return->sign = '-';
+
+              /* No of days in the final year */
+              int64_t delta_final_year;
+              int64_t days = (-1) * jd->day;
+              /* Set counter to base year and then iterate backward to get to the final year.
+                 For each loop forward, increment year by 1.
+              */
+              int64_t j = base_dt->date.year;
+
+              /* Fast-Fwd >= 400 */
+              if (days >= NO_OF_DAYS_IN_400_YEARS)
+                {
+                  int64_t numberOf400YearPeriods = days / NO_OF_DAYS_IN_400_YEARS;
+                  j -= numberOf400YearPeriods * 400;
+                  days -= numberOf400YearPeriods * NO_OF_DAYS_IN_400_YEARS;
+                }
+
+              int year_offset = -(base_dt->date.month < 3);
+              do
+                {
+
+                  /* Loop over and get to the final year by subtracting 366/365 days depending
+                     on leap/non-leap year. For each subtraction, increment year by 1.
+                  */
+
+                  /* The crucial point is month of february. */
+                  delta_final_year = days;
+                  /* If year is leap year and base month is >= 3
+                     OR
+                     next year is a leap year and month is < 3
+                     => delta of 1 year corresponds to 366 day julian delta.
+                  */
+                  days -= testYearIsLeapYear(j + year_offset) ? NO_OF_DAYS_IN_A_LEAP_YEAR : NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
+                  j--;
+                }
+              while (days >= 0);
+
+              /* Step back if the loop ran one time too much. */
+              j += (days < 0);
+
+              td_return->year = base_dt->date.year - j;
+
+              /* In final year, the crucial point is the month of february. */
+
+              if (testYearIsLeapYear(j + year_offset))
+                {
+                  /* If final year is a leap year and base month is >= 3
+                     OR
+                     year preceding final year is a leap year and month is < 3
+                     => An addition of leap-year specific delta for each month.
+                  */
+                  msdinm = monthSpecificDeltaInMonthsLeapyear;
+                  ndiny = NO_OF_DAYS_IN_A_LEAP_YEAR;
+                }
+              else
+                {
+                  /* Otherwise. */
+                  msdinm = monthSpecificDeltaInMonths365;
+                  ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
+                }
+
+              for (int i = 1; i <= NO_OF_MONTHS_IN_A_YEAR; i++)
+                {
+                  if (delta_final_year < msdinm[base_dt->date.month - 1][i])
+                    {
+                      /* Month  */
+                      td_return->month = i - 1;
+                      /* Day. */
+                      td_return->day = (int) delta_final_year - msdinm[base_dt->date.month - 1][i - 1];
+                      break;
+                    }
+                }
+
+              /* Time. */
+              td_return->hour = ((-1) * (int) jd->ms) / NO_OF_MS_IN_A_HOUR;
+              td_return->minute = ((-1) * (int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
+              td_return->second
+                  = ((-1) * (int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE)
+                    / NO_OF_MS_IN_A_SECOND;
+              td_return->ms = (-1) * (int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE
+                              - td_return->second * NO_OF_MS_IN_A_SECOND;
+            }
+          else if (jd->sign == '+')
+            {
+              td_return->sign = '+';
+
+              /* No days in the final year. */
+              int64_t delta_final_year;
+              int64_t days = jd->day;
+              /* Set counter to base year and then loop back to get to the final year.
+                 For each loop back, increment year by 1.
+              */
+              int64_t j = base_dt->date.year;
+
+              /* Fast-Fwd >= 400 */
+              if (days >= NO_OF_DAYS_IN_400_YEARS)
+                {
+                  int64_t numberOf400YearPeriods = days / NO_OF_DAYS_IN_400_YEARS;
+                  j += numberOf400YearPeriods * 400;
+                  days -= numberOf400YearPeriods * NO_OF_DAYS_IN_400_YEARS;
+                }
+
+              int year_offset = base_dt->date.month >= 3;
+              do
+                {
+                  /* Loop over and get the year by subtracting 366/365 days depending
+                     on leap/non-leap year. For each subtraction, increment year by 1.
+                  */
+
+                  /* The crucial point is month of february. */
+                  delta_final_year = days;
+                  /* If next year is leap year and base month is < 3
+                     OR
+                     this year is a leap year and month is < 3
+                     => delta of 1 year corresponds to 366 day julian delta.
+                  */
+                  days -= testYearIsLeapYear(j + year_offset) ? NO_OF_DAYS_IN_A_LEAP_YEAR : NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
+                  j++;
+                }
+              while (days >= 0);
+
+              /* The loop ran one time too much. */
+              j -= (days < 0);
+              td_return->year = -(base_dt->date.year - j);
+
+              /* In final year, the crucial point is the month of february. */
+              if (testYearIsLeapYear(j + year_offset))
+                {
+                  /* If final year is a leap year and base month is >= 3
+                     OR
+                     final year's previous year is a leap year and month is < 3
+                     => An addition of leap-year specific delta for each month.
+                  */
+                  msdinm = monthSpecificDeltaInMonthsLeapyear;
+                  ndiny = NO_OF_DAYS_IN_A_LEAP_YEAR;
+                }
+              else
+                {
+                  /* Otherwise. */
+                  msdinm = monthSpecificDeltaInMonths365;
+                  ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
+                }
+
+              td_return->month = 0;
+              td_return->day = (int) delta_final_year;
+              for (int i = NO_OF_MONTHS_IN_A_YEAR; i > 0; i--)
+                {
+                  if (delta_final_year >= msdinm[base_dt->date.month - 1][i])
+                    {
+                      td_return->month = i;
+                      td_return->day = (int) delta_final_year - msdinm[base_dt->date.month - 1][i];
+                      break;
+                    }
+                }
+
+              /* Time */
+              td_return->hour = (int) jd->ms / NO_OF_MS_IN_A_HOUR;
+              td_return->minute = ((int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
+              td_return->second = ((int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE)
+                                  / NO_OF_MS_IN_A_SECOND;
+              td_return->ms = (int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE
+                              - td_return->second * NO_OF_MS_IN_A_SECOND;
+            }
+          td_return->flag_std_form = 1;
+
+          return td_return;
+
+        default: return NULL; /* Calender type not defined. */
+        }
+
+      /* Handle 360 and 365 calendar type here as they are similar. */
+
+      /* 360 and 365 day calendars */
+      if (jd->sign == '+')
+        {
+          /* Positive delta. */
+          td_return->sign = '+';
+
+          /* Year. */
+          td_return->year = jd->day / ndiny;
+
+          int delta_final_year = jd->day % ndiny;
+
+          for (int i = NO_OF_MONTHS_IN_A_YEAR; i > 0; i--)
+            {
+              if ((int) delta_final_year < (ndiny - msdinm[base_dt->date.month - 1][i - 1]))
+                {
+                  /* Month. */
+                  td_return->month = NO_OF_MONTHS_IN_A_YEAR - i;
+                  /* Day. */
+                  td_return->day = (int) delta_final_year - (ndiny - msdinm[base_dt->date.month - 1][i]);
+                  break;
+                }
+            }
+
+          /* Time. */
+          td_return->hour = (int) jd->ms / NO_OF_MS_IN_A_HOUR;
+          td_return->minute = ((int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
+          td_return->second = ((int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE)
+                              / NO_OF_MS_IN_A_SECOND;
+          td_return->ms = (int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE
+                          - td_return->second * NO_OF_MS_IN_A_SECOND;
+        }
+      else if (jd->sign == '-')
         {
           /* Negative TimeDelta.  A negative juliandelta is represented in the following
              way: -P01DT00.500S  = jd2->sign = '-', jd2->day = -30, jd2->ms = -500. */
 
+          /* Negative delta. */
           td_return->sign = '-';
 
-          /* No of days in the final year */
-          int64_t delta_final_year;
-          int64_t days = (-1)*jd->day;
-          /* Set counter to base year and then iterate backward to get to the final year.
-             For each loop forward, increment year by 1.
-          */
-          int64_t j = base_dt->date.year;
+          /* Year. */
+          td_return->year = ((-1) * jd->day) / ndiny;
 
-          /* Fast-Fwd >= 400 */
-          if (days >= NO_OF_DAYS_IN_400_YEARS)
-            {
-              int64_t numberOf400YearPeriods = days / NO_OF_DAYS_IN_400_YEARS;
-              j -= numberOf400YearPeriods * 400;
-              days -= numberOf400YearPeriods * NO_OF_DAYS_IN_400_YEARS;
-            }
-
-          int year_offset = -(base_dt->date.month < 3);
-          do
-            {
-
-              /* Loop over and get to the final year by subtracting 366/365 days depending
-                 on leap/non-leap year. For each subtraction, increment year by 1.
-              */
-
-              /* The crucial point is month of february. */
-              delta_final_year = days;
-              /* If year is leap year and base month is >= 3
-                 OR
-                 next year is a leap year and month is < 3
-                 => delta of 1 year corresponds to 366 day julian delta.
-              */
-              days -= testYearIsLeapYear(j+year_offset) ? NO_OF_DAYS_IN_A_LEAP_YEAR
-                : NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
-              j--;
-            } while (days >= 0);
-
-          /* Step back if the loop ran one time too much. */
-          j += (days < 0);
-
-          td_return->year = base_dt->date.year - j;
-
-          /* In final year, the crucial point is the month of february. */
-
-          if (testYearIsLeapYear(j+year_offset))
-            {
-              /* If final year is a leap year and base month is >= 3
-                 OR
-                 year preceding final year is a leap year and month is < 3
-                 => An addition of leap-year specific delta for each month.
-              */
-              msdinm = monthSpecificDeltaInMonthsLeapyear;
-              ndiny = NO_OF_DAYS_IN_A_LEAP_YEAR;
-            }
-          else
-            {
-              /* Otherwise. */
-              msdinm = monthSpecificDeltaInMonths365;
-              ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
-            }
+          int delta_final_year = ((-1) * jd->day) % ndiny;
 
           for (int i = 1; i <= NO_OF_MONTHS_IN_A_YEAR; i++)
             {
-              if (delta_final_year < msdinm[base_dt->date.month - 1][i])
+              if ((int) delta_final_year < msdinm[base_dt->date.month - 1][i])
                 {
-                  /* Month  */
+                  /* Month. */
                   td_return->month = i - 1;
-                  /* Day. */
+                  /* Day.  */
                   td_return->day = (int) delta_final_year - msdinm[base_dt->date.month - 1][i - 1];
                   break;
                 }
             }
 
           /* Time. */
-          td_return->hour       = ((-1)*(int) jd->ms) / NO_OF_MS_IN_A_HOUR;
-          td_return->minute     = ((-1)*(int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
-          td_return->second     = ((-1)*(int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
-          td_return->ms         =  (-1)*(int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
+          td_return->hour = (-1) * (int) jd->ms / NO_OF_MS_IN_A_HOUR;
+          td_return->minute = ((-1) * (int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
+          td_return->second
+              = ((-1) * (int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE)
+                / NO_OF_MS_IN_A_SECOND;
+          td_return->ms = (-1) * (int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE
+                          - td_return->second * NO_OF_MS_IN_A_SECOND;
         }
-      else if (jd->sign == '+')
-        {
-          td_return->sign = '+';
-
-          /* No days in the final year. */
-          int64_t delta_final_year;
-          int64_t days = jd->day;
-          /* Set counter to base year and then loop back to get to the final year.
-             For each loop back, increment year by 1.
-          */
-          int64_t j = base_dt->date.year;
-
-          /* Fast-Fwd >= 400 */
-          if (days >= NO_OF_DAYS_IN_400_YEARS)
-            {
-              int64_t numberOf400YearPeriods = days / NO_OF_DAYS_IN_400_YEARS;
-              j += numberOf400YearPeriods * 400;
-              days -= numberOf400YearPeriods * NO_OF_DAYS_IN_400_YEARS;
-            }
-
-          int year_offset = base_dt->date.month >= 3;
-          do
-            {
-              /* Loop over and get the year by subtracting 366/365 days depending
-                 on leap/non-leap year. For each subtraction, increment year by 1.
-              */
-
-              /* The crucial point is month of february. */
-              delta_final_year = days;
-              /* If next year is leap year and base month is < 3
-                 OR
-                 this year is a leap year and month is < 3
-                 => delta of 1 year corresponds to 366 day julian delta.
-              */
-              days -= testYearIsLeapYear(j+year_offset) ? NO_OF_DAYS_IN_A_LEAP_YEAR
-                : NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
-              j++;
-            } while (days >= 0);
-
-          /* The loop ran one time too much. */
-          j -= (days < 0);
-          td_return->year = -(base_dt->date.year - j);
-
-          /* In final year, the crucial point is the month of february. */
-          if (testYearIsLeapYear(j+year_offset))
-            {
-              /* If final year is a leap year and base month is >= 3
-                 OR
-                 final year's previous year is a leap year and month is < 3
-                 => An addition of leap-year specific delta for each month.
-              */
-              msdinm = monthSpecificDeltaInMonthsLeapyear;
-              ndiny = NO_OF_DAYS_IN_A_LEAP_YEAR;
-            }
-          else
-            {
-              /* Otherwise. */
-              msdinm = monthSpecificDeltaInMonths365;
-              ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
-            }
-
-          td_return->month = 0;
-          td_return->day = (int) delta_final_year;
-          for (int i = NO_OF_MONTHS_IN_A_YEAR; i > 0; i--)
-            {
-              if (delta_final_year >= msdinm[base_dt->date.month - 1][i])
-                {
-                  td_return->month = i;
-                  td_return->day = (int) delta_final_year - msdinm[base_dt->date.month - 1][i];
-                  break;
-                }
-            }
-
-          /* Time */
-          td_return->hour       =  (int) jd->ms / NO_OF_MS_IN_A_HOUR;
-          td_return->minute     = ((int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
-          td_return->second     = ((int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
-          td_return->ms         =  (int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
-        }
-        td_return->flag_std_form = 1;
+      else
+        return NULL; /* ERROR: Sign of julian delta not defined. */
 
       return td_return;
-
-      default:
-      return NULL; /* Calender type not defined. */
-    }
-
-  /* Handle 360 and 365 calendar type here as they are similar. */
-
-  /* 360 and 365 day calendars */
-  if (jd->sign == '+')
-    {
-      /* Positive delta. */
-      td_return->sign = '+';
-
-      /* Year. */
-      td_return->year = jd->day / ndiny;
-
-      int delta_final_year = jd->day % ndiny;
-
-      for (int i = NO_OF_MONTHS_IN_A_YEAR; i > 0; i--)
-        {
-          if ((int) delta_final_year < (ndiny - msdinm[base_dt->date.month - 1][i - 1]))
-            {
-              /* Month. */
-              td_return->month = NO_OF_MONTHS_IN_A_YEAR - i;
-              /* Day. */
-              td_return->day = (int) delta_final_year - (ndiny - msdinm[base_dt->date.month - 1][i]);
-              break;
-            }
-        }
-
-      /* Time. */
-      td_return->hour   =  (int) jd->ms / NO_OF_MS_IN_A_HOUR;
-      td_return->minute = ((int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
-      td_return->second = ((int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
-      td_return->ms     =  (int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
-    }
-  else if (jd->sign == '-')
-    {
-      /* Negative TimeDelta.  A negative juliandelta is represented in the following
-         way: -P01DT00.500S  = jd2->sign = '-', jd2->day = -30, jd2->ms = -500. */
-
-      /* Negative delta. */
-      td_return->sign = '-';
-
-      /* Year. */
-      td_return->year = ((-1)*jd->day) / ndiny;
-
-      int delta_final_year = ((-1)*jd->day) % ndiny;
-
-      for (int i = 1; i <= NO_OF_MONTHS_IN_A_YEAR; i++)
-        {
-          if ((int)delta_final_year < msdinm[base_dt->date.month - 1][i])
-            {
-              /* Month. */
-              td_return->month = i - 1;
-              /* Day.  */
-              td_return->day = (int) delta_final_year - msdinm[base_dt->date.month - 1][i - 1];
-              break;
-            }
-        }
-
-      /* Time. */
-      td_return->hour   =  (-1)*(int) jd->ms / NO_OF_MS_IN_A_HOUR;
-      td_return->minute = ((-1)*(int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
-      td_return->second = ((-1)*(int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
-      td_return->ms     =  (-1)*(int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
     }
   else
-  return NULL; /* ERROR: Sign of julian delta not defined. */
-
-  return td_return;
-}
-else
-  return NULL;
+    return NULL;
 }
 /*! \endcond */
 
-
-struct _divisionquotienttimespan*
-divideTimeDeltaInSeconds(struct _timedelta* dividend, struct _timedelta* divisor, struct _divisionquotienttimespan* quo_ret)
+struct _divisionquotienttimespan *
+divideTimeDeltaInSeconds(struct _timedelta *dividend, struct _timedelta *divisor, struct _divisionquotienttimespan *quo_ret)
 {
   if ((dividend != NULL) && (divisor != NULL) && (quo_ret != NULL))
     {
-      if ((dividend->year == 0) && (dividend->month == 0) &&  (divisor->year == 0) && (divisor->month == 0))
+      if ((dividend->year == 0) && (dividend->month == 0) && (divisor->year == 0) && (divisor->month == 0))
         {
-          intmax_t numerator   = (intmax_t) (((int64_t) dividend->day * 86400 +
-                                                        dividend->hour * 3600 +
-                                                        dividend->minute * 60 +
-                                                        dividend->second) * 1000 +
-                                                        dividend->ms);
-          intmax_t denominator = (intmax_t) (((int64_t) divisor->day * 86400 +
-                                                        divisor->hour * 3600 +
-                                                        divisor->minute * 60 +
-                                                        divisor->second ) * 1000 +
-                                                        divisor->ms);
+          intmax_t numerator
+              = (intmax_t) (((int64_t) dividend->day * 86400 + dividend->hour * 3600 + dividend->minute * 60 + dividend->second)
+                                * 1000
+                            + dividend->ms);
+          intmax_t denominator
+              = (intmax_t) (((int64_t) divisor->day * 86400 + divisor->hour * 3600 + divisor->minute * 60 + divisor->second) * 1000
+                            + divisor->ms);
 
           if (denominator == 0) /* Division by zero is illegal. */
             return NULL;
 
           imaxdiv_t div = imaxdiv(numerator, denominator);
 
-          quo_ret->quotient        = (int64_t) div.quot;
+          quo_ret->quotient = (int64_t) div.quot;
           quo_ret->remainder_in_ms = (int64_t) div.rem;
           return quo_ret;
         }
@@ -1153,8 +1091,9 @@ divideTimeDeltaInSeconds(struct _timedelta* dividend, struct _timedelta* divisor
  *
  * @return result of division. NULL indicates error.
  */
-struct _divisionquotienttimespan*
-divideDatetimeDifferenceInSeconds(struct _datetime* dt1, struct _datetime* dt2, struct _timedelta* divisor, struct _divisionquotienttimespan* quo_ret)
+struct _divisionquotienttimespan *
+divideDatetimeDifferenceInSeconds(struct _datetime *dt1, struct _datetime *dt2, struct _timedelta *divisor,
+                                  struct _divisionquotienttimespan *quo_ret)
 {
   if ((dt1 != NULL) && (dt2 != NULL) && (divisor != NULL) && (quo_ret != NULL))
     {
@@ -1166,7 +1105,9 @@ divideDatetimeDifferenceInSeconds(struct _datetime* dt1, struct _datetime* dt2, 
           struct _julianday jd2;
           date2julian(dt2, &jd2);
 
-          intmax_t denominator = (intmax_t) (((int64_t) divisor->day  * 86400 + divisor->hour * 3600 +divisor->minute  * 60 + divisor->second ) * 1000 + divisor->ms);
+          intmax_t denominator
+              = (intmax_t) (((int64_t) divisor->day * 86400 + divisor->hour * 3600 + divisor->minute * 60 + divisor->second) * 1000
+                            + divisor->ms);
 
           if (denominator == 0) /* Division by zero is illegal. */
             return NULL;
@@ -1177,7 +1118,7 @@ divideDatetimeDifferenceInSeconds(struct _datetime* dt1, struct _datetime* dt2, 
 
           imaxdiv_t div = imaxdiv(numerator, denominator);
 
-          quo_ret->quotient        = (int64_t) div.quot;
+          quo_ret->quotient = (int64_t) div.quot;
           quo_ret->remainder_in_ms = (int64_t) div.rem;
 
           return quo_ret;
@@ -1197,41 +1138,41 @@ divideDatetimeDifferenceInSeconds(struct _datetime* dt1, struct _datetime* dt2, 
  *
  * @return result of division. NULL indicates error.
  */
-struct _divisionquotienttimespan*
-divideTwoDatetimeDiffsInSeconds(struct _datetime* dt1_dividend, struct _datetime* dt2_dividend, struct _datetime* dt1_divisor, struct _datetime* dt2_divisor, int64_t* denominator_ret,  struct _divisionquotienttimespan* quo_ret)
+struct _divisionquotienttimespan *
+divideTwoDatetimeDiffsInSeconds(struct _datetime *dt1_dividend, struct _datetime *dt2_dividend, struct _datetime *dt1_divisor,
+                                struct _datetime *dt2_divisor, int64_t *denominator_ret, struct _divisionquotienttimespan *quo_ret)
 {
-  if ((dt1_dividend != NULL) && (dt2_dividend != NULL) &&
-      (dt1_divisor != NULL) && (dt2_divisor != NULL) && (quo_ret != NULL))
+  if ((dt1_dividend != NULL) && (dt2_dividend != NULL) && (dt1_divisor != NULL) && (dt2_divisor != NULL) && (quo_ret != NULL))
     {
-          // dividend
-          struct _julianday jd1_dividend;
-          date2julian(dt1_dividend, &jd1_dividend);
+      // dividend
+      struct _julianday jd1_dividend;
+      date2julian(dt1_dividend, &jd1_dividend);
 
-          struct _julianday jd2_dividend;
-          date2julian(dt2_dividend, &jd2_dividend);
+      struct _julianday jd2_dividend;
+      date2julian(dt2_dividend, &jd2_dividend);
 
-          struct _juliandelta jd_dividend;
-          subtractJulianDay(&jd1_dividend, &jd2_dividend, &jd_dividend);
-          intmax_t numerator = (intmax_t) (jd_dividend.day * 86400000 + jd_dividend.ms);
+      struct _juliandelta jd_dividend;
+      subtractJulianDay(&jd1_dividend, &jd2_dividend, &jd_dividend);
+      intmax_t numerator = (intmax_t) (jd_dividend.day * 86400000 + jd_dividend.ms);
 
-          // divisor
-          struct _julianday jd1_divisor;
-          date2julian(dt1_divisor, &jd1_divisor);
+      // divisor
+      struct _julianday jd1_divisor;
+      date2julian(dt1_divisor, &jd1_divisor);
 
-          struct _julianday jd2_divisor;
-          date2julian(dt2_divisor, &jd2_divisor);
+      struct _julianday jd2_divisor;
+      date2julian(dt2_divisor, &jd2_divisor);
 
-          struct _juliandelta jd_divisor;
-          subtractJulianDay(&jd1_divisor, &jd2_divisor, &jd_divisor);
-          intmax_t denominator = (intmax_t) (jd_divisor.day * 86400000 + jd_divisor.ms);
+      struct _juliandelta jd_divisor;
+      subtractJulianDay(&jd1_divisor, &jd2_divisor, &jd_divisor);
+      intmax_t denominator = (intmax_t) (jd_divisor.day * 86400000 + jd_divisor.ms);
 
-          imaxdiv_t div = imaxdiv(numerator, denominator);
+      imaxdiv_t div = imaxdiv(numerator, denominator);
 
-          quo_ret->quotient        = (int64_t) div.quot;
-          quo_ret->remainder_in_ms = (int64_t) div.rem;
-          *denominator_ret = (int64_t) (denominator / 1000);
+      quo_ret->quotient = (int64_t) div.quot;
+      quo_ret->remainder_in_ms = (int64_t) div.rem;
+      *denominator_ret = (int64_t) (denominator / 1000);
 
-          return quo_ret;
+      return quo_ret;
     }
   else
     return NULL;
@@ -1263,27 +1204,27 @@ divideTwoDatetimeDiffsInSeconds(struct _datetime* dt1_dividend, struct _datetime
  *         A pointer to TimeDelta containing the result of subtraction.
  */
 
-struct _timedelta*
-getTimeDeltaFromDate(struct _date* d1, struct _date* d2, struct _timedelta* td_return)
+struct _timedelta *
+getTimeDeltaFromDate(struct _date *d1, struct _date *d2, struct _timedelta *td_return)
 {
-  if ((d1 != NULL )&& (d2 != NULL) && (td_return != NULL) ){
+  if ((d1 != NULL) && (d2 != NULL) && (td_return != NULL))
+    {
 
-  /* Convert Date to datetime and resuse the DateTime interface to calculate time delta. */
-  struct _datetime dt1;
-  convertDateToDateTime(d1, &dt1);
+      /* Convert Date to datetime and resuse the DateTime interface to calculate time delta. */
+      struct _datetime dt1;
+      convertDateToDateTime(d1, &dt1);
 
-  struct _datetime dt2;
-  convertDateToDateTime(d2, &dt2);
+      struct _datetime dt2;
+      convertDateToDateTime(d2, &dt2);
 
-  /* Call the Datetime function to get TD. dt1 - dt2 */
-  td_return = getTimeDeltaFromDateTime(&dt1, &dt2, td_return);
+      /* Call the Datetime function to get TD. dt1 - dt2 */
+      td_return = getTimeDeltaFromDateTime(&dt1, &dt2, td_return);
 
-  return td_return;
+      return td_return;
+    }
+  else
+    return NULL;
 }
-else
-  return NULL;
-}
-
 
 /**
  * @brief Get the TimeDelta between two DateTimes dt1 and dt2 as (dt1-dt2).
@@ -1312,34 +1253,34 @@ else
  *        A pointer to TimeDelta containing the result of subtraction.
  */
 
-struct _timedelta*
-getTimeDeltaFromDateTime(struct _datetime* dt1, struct _datetime* dt2, struct _timedelta* td_return)
+struct _timedelta *
+getTimeDeltaFromDateTime(struct _datetime *dt1, struct _datetime *dt2, struct _timedelta *td_return)
 {
-  if ((dt1 != NULL )&& (dt2 != NULL) && (td_return != NULL) ){
+  if ((dt1 != NULL) && (dt2 != NULL) && (td_return != NULL))
+    {
 
-  /* Convert dt1 to Julian. */
-  struct _julianday jd1;
-  date2julian(dt1, &jd1);
+      /* Convert dt1 to Julian. */
+      struct _julianday jd1;
+      date2julian(dt1, &jd1);
 
-  /* Convert dt2 to Julian. */
-  struct _julianday jd2;
-  date2julian(dt2, &jd2);
+      /* Convert dt2 to Julian. */
+      struct _julianday jd2;
+      date2julian(dt2, &jd2);
 
-  /* Calculate Delta on Julian axis. "RULE: A - B = Delta". If A > B, Delta is positive. */
-  struct _juliandelta jd;
+      /* Calculate Delta on Julian axis. "RULE: A - B = Delta". If A > B, Delta is positive. */
+      struct _juliandelta jd;
 
-  /* Subtract the 2 dates on julian axis. */
-  subtractJulianDay(&jd1, &jd2, &jd);
+      /* Subtract the 2 dates on julian axis. */
+      subtractJulianDay(&jd1, &jd2, &jd);
 
-  /* Convert Julian-delta to TimeDelta. */
-  td_return = julianDeltaToTimeDelta(&jd, dt2, td_return);
+      /* Convert Julian-delta to TimeDelta. */
+      td_return = julianDeltaToTimeDelta(&jd, dt2, td_return);
 
-  return td_return;
+      return td_return;
+    }
+  else
+    return NULL;
 }
-else
-  return NULL;
-}
-
 
 /**
  * @brief Get total number of milliseconds in timedelta.
@@ -1361,18 +1302,17 @@ else
  */
 
 int64_t
-getTotalMilliSecondsTimeDelta(struct _timedelta* td, struct _datetime* base_dt)
+getTotalMilliSecondsTimeDelta(struct _timedelta *td, struct _datetime *base_dt)
 {
   int64_t totalmilliSeconds = 0;
-  if ((td != NULL )&& (base_dt != NULL) ){
-    struct _juliandelta jd, *pjd;
-    pjd = timeDeltaToJulianDelta(td, base_dt, &jd);
-    if ( pjd != NULL )
-      totalmilliSeconds = jd.day * NO_OF_MS_IN_A_DAY + jd.ms;
-  }
+  if ((td != NULL) && (base_dt != NULL))
+    {
+      struct _juliandelta jd, *pjd;
+      pjd = timeDeltaToJulianDelta(td, base_dt, &jd);
+      if (pjd != NULL) totalmilliSeconds = jd.day * NO_OF_MS_IN_A_DAY + jd.ms;
+    }
   return totalmilliSeconds;
 }
-
 
 /**
  * @brief Get total number of seconds in timedelta.
@@ -1393,14 +1333,13 @@ getTotalMilliSecondsTimeDelta(struct _timedelta* td, struct _datetime* base_dt)
  */
 
 int64_t
-getTotalSecondsTimeDelta(struct _timedelta* td, struct _datetime* base_dt)
+getTotalSecondsTimeDelta(struct _timedelta *td, struct _datetime *base_dt)
 {
-  if ((td != NULL ) && (base_dt != NULL))
+  if ((td != NULL) && (base_dt != NULL))
     return getTotalMilliSecondsTimeDelta(td, base_dt) / NO_OF_MS_IN_A_SECOND;
   else
     return 0;
 }
-
 
 /**
  * @brief Get TimeDelta as an extended string.
@@ -1418,113 +1357,104 @@ getTotalSecondsTimeDelta(struct _timedelta* td, struct _datetime* base_dt)
  */
 
 char *
-timedeltaToString(struct _timedelta* td, char* toStr)
+timedeltaToString(struct _timedelta *td, char *toStr)
 {
-  if ((td != NULL )&& (toStr != NULL) && (td->sign == '+' || td->sign == '-')){
-  memset(toStr,'\0',MAX_TIMEDELTA_STR_LEN);
-
-  int pos = 0;
-  if (td->sign == '-')
-    toStr[pos++] = '-';
-  toStr[pos++] = 'P';
-
-  if (td->second > 59)
+  if ((td != NULL) && (toStr != NULL) && (td->sign == '+' || td->sign == '-'))
     {
-      /* generate string with seconds only */
+      memset(toStr, '\0', MAX_TIMEDELTA_STR_LEN);
+
+      int pos = 0;
+      if (td->sign == '-') toStr[pos++] = '-';
+      toStr[pos++] = 'P';
+
+      if (td->second > 59)
+        {
+          /* generate string with seconds only */
+          toStr[pos++] = 'T';
+          sprintf(toStr + pos, "%d.%03dS", td->second, td->ms);
+          return toStr;
+        }
+
+      if (td->year != 0) pos += sprintf(toStr + pos, "%" PRIi64 "Y", td->year);
+
+      if (td->month != 0) pos += sprintf(toStr + pos, "%02dM", td->month);
+
+      if (td->day != 0) pos += sprintf(toStr + pos, "%02dD", td->day);
+
       toStr[pos++] = 'T';
-      sprintf(toStr+pos,"%d.%03dS",td->second, td->ms);
+
+      if (td->hour != 0) pos += sprintf(toStr + pos, "%02dH", td->hour);
+
+      if (td->minute != 0) pos += sprintf(toStr + pos, "%02dM", td->minute);
+
+      if ((td->second != 0) || (td->ms != 0))
+        {
+          pos += sprintf(toStr + pos, "%02d.%03dS", td->second, td->ms);
+        }
+
+      // Discard T if all time values are 0.
+      if (toStr[pos - 1] == 'T') toStr[--pos] = '\0';
+
+      // Return PT00.000S if all delta values are 0.
+      if (toStr[pos - 1] == 'P') strcpy(toStr + pos, "T00.000S");
+
       return toStr;
     }
-
-  if (td->year != 0)
-    pos += sprintf(toStr+pos,"%" PRIi64 "Y",td->year);
-
-  if (td->month != 0)
-    pos += sprintf(toStr+pos,"%02dM",td->month);
-
-  if (td->day != 0)
-    pos += sprintf(toStr+pos,"%02dD",td->day);
-
-  toStr[pos++] = 'T';
-
-  if (td->hour != 0)
-    pos += sprintf(toStr+pos,"%02dH",td->hour);
-
-  if (td->minute != 0)
-    pos += sprintf(toStr+pos,"%02dM",td->minute);
-
-  if ((td->second != 0) || (td->ms != 0))
-    {
-      pos += sprintf(toStr+pos,"%02d.%03dS",td->second,td->ms);
-    }
-
-
-  //Discard T if all time values are 0.
-  if(toStr[pos-1] == 'T')
-    toStr[--pos] = '\0';
-
-  //Return PT00.000S if all delta values are 0.
-  if(toStr[pos-1] == 'P')
-    strcpy(toStr+pos,"T00.000S");
-
-  return toStr;
-}
-else
-  return NULL;
-}
-
-
-/**
-* @brief Add timedelta to Date.
-*
-* Routine addTimeDeltaToDate adds a timedelta to a Date and returns the new Date. Both Date
-* and TimeDetla are first converted to corresponding values on the Julian axis. Addition is performed on
-* the julian axis and the resulting Julian Date is converted back to the corrsponding Date.
-*
-* The library assumes the following definition: Let A denote an anchor date and P a timedelta. For a
-* positive P, A + P = B where date B > A. Consequently, for a negative P, A + P = B where A > B.
-* Also, when P is positive, a delta of 1 month has as many days as in the month of anchor DateTime;
-* a delta of 2 months corresponds to the number of days in the anchor date month and the next month and
-* so on. When P is negative, a delta of 1 month corresponds to as many days as in the month before the
-* anchor date month; a delta of 2 month corresponds to as many days as in the month before the
-* anchor date month and the month before that and so on.
-*
-* @param  d
-*         A pointer to struct _date. The base date.
-*
-* @param  td
-*         A pointer to struct _timedelta. The time delta to be added to d.
-*
-* @param  d_return
-*         A pointer to struct _date. The result of addition is copied here.
-*
-* @return d_return
-*         A pointer to the struct _date contianing the result of addition.
-*/
-
-struct _date *
-addTimeDeltaToDate(struct _date* d, struct _timedelta* td, struct _date* d_return)
-{
-  if ((d != NULL )&& (td != NULL) && (d_return != NULL) ){
-
-  /* Convert Date to Datetime and reuse the DateTime interface for Calculating the sum.*/
-  struct _datetime dt;
-
-  convertDateToDateTime(d, &dt);
-
-  struct _datetime dt_return;
-
-  /* Call the DateTime interface to calculate the new Datetime. */
-  addTimeDeltaToDateTime(&dt,td, &dt_return);
-
-  /* Get Date from Datetime. */
-  d_return = convertDateTimeToDate(&dt_return, d_return);
-  return d_return;
-  }
   else
     return NULL;
 }
 
+/**
+ * @brief Add timedelta to Date.
+ *
+ * Routine addTimeDeltaToDate adds a timedelta to a Date and returns the new Date. Both Date
+ * and TimeDetla are first converted to corresponding values on the Julian axis. Addition is performed on
+ * the julian axis and the resulting Julian Date is converted back to the corrsponding Date.
+ *
+ * The library assumes the following definition: Let A denote an anchor date and P a timedelta. For a
+ * positive P, A + P = B where date B > A. Consequently, for a negative P, A + P = B where A > B.
+ * Also, when P is positive, a delta of 1 month has as many days as in the month of anchor DateTime;
+ * a delta of 2 months corresponds to the number of days in the anchor date month and the next month and
+ * so on. When P is negative, a delta of 1 month corresponds to as many days as in the month before the
+ * anchor date month; a delta of 2 month corresponds to as many days as in the month before the
+ * anchor date month and the month before that and so on.
+ *
+ * @param  d
+ *         A pointer to struct _date. The base date.
+ *
+ * @param  td
+ *         A pointer to struct _timedelta. The time delta to be added to d.
+ *
+ * @param  d_return
+ *         A pointer to struct _date. The result of addition is copied here.
+ *
+ * @return d_return
+ *         A pointer to the struct _date contianing the result of addition.
+ */
+
+struct _date *
+addTimeDeltaToDate(struct _date *d, struct _timedelta *td, struct _date *d_return)
+{
+  if ((d != NULL) && (td != NULL) && (d_return != NULL))
+    {
+
+      /* Convert Date to Datetime and reuse the DateTime interface for Calculating the sum.*/
+      struct _datetime dt;
+
+      convertDateToDateTime(d, &dt);
+
+      struct _datetime dt_return;
+
+      /* Call the DateTime interface to calculate the new Datetime. */
+      addTimeDeltaToDateTime(&dt, td, &dt_return);
+
+      /* Get Date from Datetime. */
+      d_return = convertDateTimeToDate(&dt_return, d_return);
+      return d_return;
+    }
+  else
+    return NULL;
+}
 
 /**
  * @brief Add timedelta to DateTime.
@@ -1554,50 +1484,49 @@ addTimeDeltaToDate(struct _date* d, struct _timedelta* td, struct _date* d_retur
  *         A pointer to the struct _datetime contianing the result of addition.
  */
 
-struct _datetime*
-addTimeDeltaToDateTime(struct _datetime* dt, struct _timedelta* td, struct _datetime* dt_return)
+struct _datetime *
+addTimeDeltaToDateTime(struct _datetime *dt, struct _timedelta *td, struct _datetime *dt_return)
 {
-  if ((dt != NULL ) && (td != NULL) && (dt_return != NULL)) {
+  if ((dt != NULL) && (td != NULL) && (dt_return != NULL))
+    {
 
-    /* Convert base datetime to Julian. */
-    struct _julianday jday;
-    if (!date2julian(dt, &jday))
-      return NULL;
+      /* Convert base datetime to Julian. */
+      struct _julianday jday;
+      if (!date2julian(dt, &jday)) return NULL;
 
-    /* Get julian delta. */
-    struct _juliandelta jdelt;
-    timeDeltaToJulianDelta(td, dt, &jdelt);
+      /* Get julian delta. */
+      struct _juliandelta jdelt;
+      timeDeltaToJulianDelta(td, dt, &jdelt);
 
-    struct _julianday jd;
+      struct _julianday jd;
 
-    if ( td->sign == '+' )
-      {
-        addJulianDeltaToJulianDay(&jday, &jdelt, &jd);
-      }
-    else if ( td->sign == '-' )
-      {
-        subtractJulianDeltaFromJulianDay(&jday, &jdelt, &jd);
-      }
-    else
-      return NULL; /* ERROR: Sign of timedelta is not defined. Should never happen. */
+      if (td->sign == '+')
+        {
+          addJulianDeltaToJulianDay(&jday, &jdelt, &jd);
+        }
+      else if (td->sign == '-')
+        {
+          subtractJulianDeltaFromJulianDay(&jday, &jdelt, &jd);
+        }
+      else
+        return NULL; /* ERROR: Sign of timedelta is not defined. Should never happen. */
 
-    /* Get the Datetime */
-    dt_return = julian2date(&jd, dt_return);
+      /* Get the Datetime */
+      dt_return = julian2date(&jd, dt_return);
 
-    return dt_return;
-  }
+      return dt_return;
+    }
   else
     return NULL;
 }
 
-
 /**
  * @brief Get the timedelta between current_dt and start_dt plus next integral-multiple-of-timestep (timedelta).
  *
- * Routine moduloTimeDeltaFromDateTime returns the timedelta between the current DateTime (current_dt) and the event's next-trigger time.
- * The next trigger time is defined as the the Anchor DateTime (start_dt) + N * TimeDelta(timestep)
- * where N is the minimum positive integer for which this sum is >= Current DateTime. In case
- * Anchor DateTime > Current DateTime, TimeDelta is calculated as start_dt - current_dt.
+ * Routine moduloTimeDeltaFromDateTime returns the timedelta between the current DateTime (current_dt) and the event's next-trigger
+ * time. The next trigger time is defined as the the Anchor DateTime (start_dt) + N * TimeDelta(timestep) where N is the minimum
+ * positive integer for which this sum is >= Current DateTime. In case Anchor DateTime > Current DateTime, TimeDelta is calculated
+ * as start_dt - current_dt.
  *
  * Notice that this TimeDelta will always be positive.
  *
@@ -1615,39 +1544,40 @@ addTimeDeltaToDateTime(struct _datetime* dt, struct _timedelta* td, struct _date
  *         integral-multiple-of-timestep' is copied here.
  *
  * @return modulo_td
- *         A pointer to the struct _timedelta contianing the modulo timedelta. If Start time is in the future, returns on start_time - current_time.
+ *         A pointer to the struct _timedelta contianing the modulo timedelta. If Start time is in the future, returns on start_time
+ * - current_time.
  */
 
-struct _timedelta*
-moduloTimeDeltaFromDateTime(struct _datetime* start_dt, struct _timedelta* timestep, struct _datetime* current_dt, struct _timedelta* modulo_td)
+struct _timedelta *
+moduloTimeDeltaFromDateTime(struct _datetime *start_dt, struct _timedelta *timestep, struct _datetime *current_dt,
+                            struct _timedelta *modulo_td)
 {
-  if ((start_dt != NULL )&& (timestep != NULL) && (current_dt != NULL) && (modulo_td != NULL) ){
-
-  struct _datetime dt_tmp, *base_dt;
-
-  if (compareDatetime(start_dt,current_dt)==(less_than))
+  if ((start_dt != NULL) && (timestep != NULL) && (current_dt != NULL) && (modulo_td != NULL))
     {
-      /* Loop over */
-      addTimeDeltaToDateTime(start_dt,timestep,&dt_tmp);
-      while(compareDatetime(&dt_tmp,current_dt) == less_than)
-        addTimeDeltaToDateTime(&dt_tmp,timestep,&dt_tmp);
 
-      /* Return n*timestep+start_dt - current_dt */
-      base_dt = &dt_tmp;
-    }
-  else
-    {
-      /* Start time is in the future, return start_time - current_time. */
-      base_dt = start_dt;
-    }
-  modulo_td = getTimeDeltaFromDateTime(base_dt,current_dt,modulo_td);
+      struct _datetime dt_tmp, *base_dt;
 
-  return modulo_td;
-  }
+      if (compareDatetime(start_dt, current_dt) == (less_than))
+        {
+          /* Loop over */
+          addTimeDeltaToDateTime(start_dt, timestep, &dt_tmp);
+          while (compareDatetime(&dt_tmp, current_dt) == less_than) addTimeDeltaToDateTime(&dt_tmp, timestep, &dt_tmp);
+
+          /* Return n*timestep+start_dt - current_dt */
+          base_dt = &dt_tmp;
+        }
+      else
+        {
+          /* Start time is in the future, return start_time - current_time. */
+          base_dt = start_dt;
+        }
+      modulo_td = getTimeDeltaFromDateTime(base_dt, current_dt, modulo_td);
+
+      return modulo_td;
+    }
   else
     return NULL;
 }
-
 
 /**
  * @brief Return the element-wise product of a scalar and a timedelta.
@@ -1669,17 +1599,16 @@ moduloTimeDeltaFromDateTime(struct _datetime* start_dt, struct _timedelta* times
  * @return scaled_td
  *        A pointer to struct _timedelta. The filled structure containing the scaled timedelta values.
  */
-struct _timedelta*
-elementwiseScalarMultiplyTimeDelta(struct _timedelta* base_td, int64_t lambda, struct _timedelta* scaled_td)
+struct _timedelta *
+elementwiseScalarMultiplyTimeDelta(struct _timedelta *base_td, int64_t lambda, struct _timedelta *scaled_td)
 {
-  if ((base_td != NULL) && (scaled_td != NULL) )
+  if ((base_td != NULL) && (scaled_td != NULL))
     {
       /* Scalar multiplication not supported for TimeDeltas consisting of day/month/year. */
-      if ( base_td->day > 0 || base_td->month > 0 || base_td->year > 0 )
-        return NULL;
+      if (base_td->day > 0 || base_td->month > 0 || base_td->year > 0) return NULL;
 
       /* Reset scaled_td to 0. */
-      memset(scaled_td,0,sizeof(struct _timedelta));
+      memset(scaled_td, 0, sizeof(struct _timedelta));
 
       /* Scalar can be positive or negative. */
       if (((lambda < 0) && (base_td->sign == '+')) || ((lambda > 0) && (base_td->sign == '-')))
@@ -1688,38 +1617,36 @@ elementwiseScalarMultiplyTimeDelta(struct _timedelta* base_td, int64_t lambda, s
         scaled_td->sign = '+';
 
       /* Sign already handled above. Make lambda positive. */
-      lambda = (int64_t)(llabs(lambda));
+      lambda = (int64_t) (llabs(lambda));
 
       /* Multiply each element by scalar. */
-      int64_t ms_temp = lambda * base_td->ms;
-      scaled_td->ms = (int)(ms_temp % NO_OF_MS_IN_A_SECOND);
-      int64_t s_temp = lambda*base_td->second + ms_temp / NO_OF_MS_IN_A_SECOND;
-      scaled_td->second = (int)(s_temp % 60);
+      int64_t ms_temp = scaled_td->ms + lambda * base_td->ms;
+      scaled_td->ms = (int) (ms_temp % NO_OF_MS_IN_A_SECOND);
 
-      int64_t m_temp = lambda*base_td->minute + s_temp / 60;
-      scaled_td->minute = (int)(m_temp % 60);
+      int64_t s_temp = scaled_td->second + lambda * base_td->second + ms_temp / NO_OF_MS_IN_A_SECOND;
+      scaled_td->second = (int) (s_temp % 60);
 
-      int64_t h_temp = lambda*base_td->hour + m_temp / 60;
-      scaled_td->hour = (int)(h_temp % NO_OF_HOURS_IN_A_DAY);
+      int64_t m_temp = scaled_td->minute + lambda * base_td->minute + s_temp / 60;
+      scaled_td->minute = (int) (m_temp % 60);
+
+      scaled_td->hour += (int) (lambda * base_td->hour + m_temp / 60);
 
       /* Scalar multiplication must not give a value in excess of 24 hours. */
-      if ( h_temp >= NO_OF_HOURS_IN_A_DAY )
+      if (scaled_td->hour >= NO_OF_HOURS_IN_A_DAY)
         {
           /* ERROR: Return on NULL. */
           return NULL;
         }
 
-      scaled_td->day    = 0;
-      scaled_td->month  = 0;
-      scaled_td->year   = 0;
+      scaled_td->day = 0;
+      scaled_td->month = 0;
+      scaled_td->year = 0;
 
       return scaled_td;
-
     }
   else
     return NULL;
 }
-
 
 /**
  * @brief Return the element-wise product of a REAL scalar and a timedelta.
@@ -1744,16 +1671,15 @@ elementwiseScalarMultiplyTimeDelta(struct _timedelta* base_td, int64_t lambda, s
  * @return scaled_td
  *        A pointer to struct _timedelta. The filled structure containing the scaled timedelta values.
  */
-struct _timedelta*
-elementwiseScalarMultiplyTimeDeltaDP(struct _timedelta* base_td, double lambda, struct _timedelta* scaled_td)
+struct _timedelta *
+elementwiseScalarMultiplyTimeDeltaDP(struct _timedelta *base_td, double lambda, struct _timedelta *scaled_td)
 {
-  if ((base_td != NULL) && (scaled_td != NULL) )
+  if ((base_td != NULL) && (scaled_td != NULL))
     {
       /* Scalar multiplication not supported for TimeDeltas consisting of day/month/year. */
-      if ( base_td->day > 0 || base_td->month > 0 || base_td->year > 0 )
-        return NULL;
+      if (base_td->day > 0 || base_td->month > 0 || base_td->year > 0) return NULL;
       /* Reset scaled_td to 0. */
-      memset(scaled_td,0,sizeof(struct _timedelta));
+      memset(scaled_td, 0, sizeof(struct _timedelta));
       /* Scalar can be positive or negative. */
       if (((lambda < 0.) && (base_td->sign == '+')) || ((lambda > 0.) && (base_td->sign == '-')))
         scaled_td->sign = '-';
@@ -1764,28 +1690,27 @@ elementwiseScalarMultiplyTimeDeltaDP(struct _timedelta* base_td, double lambda, 
 
       /* Multiply each element by scalar. */
 
-      scaled_td->hour = (int) lambda*base_td->hour;
+      scaled_td->hour = (int) lambda * base_td->hour;
       /* Scalar multiplication can not give a value in excess of 24 hours. */
-      if ( scaled_td->hour >= NO_OF_HOURS_IN_A_DAY )
+      if (scaled_td->hour >= NO_OF_HOURS_IN_A_DAY)
         {
           /* ERROR: Return on NULL. */
           return NULL;
         }
-      double remainder_minutes = 60.*(lambda*base_td->hour - scaled_td->hour);
-      scaled_td->minute = (int) (lambda*base_td->minute + remainder_minutes);
-      double remainder_seconds = 60.*(lambda*base_td->minute + remainder_minutes - scaled_td->minute);
-      scaled_td->second += (int) (lambda*base_td->second + remainder_seconds);
-      double remainder_ms      = 1000.*((lambda*base_td->second + remainder_seconds) - scaled_td->second);
-      scaled_td->ms = (int) (lambda*base_td->ms + remainder_ms);
-      scaled_td->day    = 0;
-      scaled_td->month  = 0;
-      scaled_td->year   = 0;
+      double remainder_minutes = 60. * (lambda * base_td->hour - scaled_td->hour);
+      scaled_td->minute = (int) (lambda * base_td->minute + remainder_minutes);
+      double remainder_seconds = 60. * (lambda * base_td->minute + remainder_minutes - scaled_td->minute);
+      scaled_td->second += (int) (lambda * base_td->second + remainder_seconds);
+      double remainder_ms = 1000. * ((lambda * base_td->second + remainder_seconds) - scaled_td->second);
+      scaled_td->ms = (int) (lambda * base_td->ms + remainder_ms);
+      scaled_td->day = 0;
+      scaled_td->month = 0;
+      scaled_td->year = 0;
       return scaled_td;
     }
   else
     return NULL;
 }
-
 
 /**
  * @brief Return the element-wise sum of two timedeltas.
@@ -1808,60 +1733,59 @@ elementwiseScalarMultiplyTimeDeltaDP(struct _timedelta* base_td, double lambda, 
  * @return td_return
  *         A pointer to struct _timedelta. The filled structure containing the added timedelta values.
  */
-struct _timedelta*
-elementwiseAddTimeDeltatoTimeDelta(struct _timedelta* td1, struct _timedelta* td2,  struct _timedelta* td_return)
+struct _timedelta *
+elementwiseAddTimeDeltatoTimeDelta(struct _timedelta *td1, struct _timedelta *td2, struct _timedelta *td_return)
 {
-  if ( (td1 != NULL) && (td2 != NULL) && (td_return != NULL) )
+  if ((td1 != NULL) && (td2 != NULL) && (td_return != NULL))
     {
       /* TD addition not supported for TimeDeltas consisting of day/month/year. */
-      if ( td1->day > 0 || td1->month > 0 || td1->year > 0 || td2->day > 0 || td2->month > 0 || td2->year > 0)
-        return NULL;
+      if (td1->day > 0 || td1->month > 0 || td1->year > 0 || td2->day > 0 || td2->month > 0 || td2->year > 0) return NULL;
 
       /*Reset td_return to 0.*/
-      memset(td_return,0,sizeof(struct _timedelta));
+      memset(td_return, 0, sizeof(struct _timedelta));
 
-      if(td1->sign == td2->sign)
+      if (td1->sign == td2->sign)
         {
           /* If signs match, do add. */
           td_return->sign = td1->sign;
 
           td_return->ms += (td1->ms + td2->ms);
-          if ( td_return->ms >= NO_OF_MS_IN_A_SECOND )
+          if (td_return->ms >= NO_OF_MS_IN_A_SECOND)
             {
               td_return->ms -= NO_OF_MS_IN_A_SECOND;
               td_return->second += 1;
             }
 
           td_return->second += (td1->second + td2->second);
-          if ( td_return->second >= 60 )
+          if (td_return->second >= 60)
             {
               int remainder, amount;
               remainder = td_return->second % 60;
-              amount    = td_return->second / 60;
+              amount = td_return->second / 60;
               td_return->second = remainder;
               td_return->minute = amount;
             }
 
           td_return->minute += (td1->minute + td2->minute);
-          if ( td_return->minute >= 60 )
+          if (td_return->minute >= 60)
             {
               int remainder, amount;
               remainder = td_return->minute % 60;
-              amount    = td_return->minute / 60;
+              amount = td_return->minute / 60;
               td_return->minute = remainder;
               td_return->hour = amount;
             }
 
           td_return->hour += (td1->hour + td2->hour);
-          if ( td_return->hour >= NO_OF_HOURS_IN_A_DAY )
+          if (td_return->hour >= NO_OF_HOURS_IN_A_DAY)
             {
               /* Hour-sum can not be allowed to exceed 24 hours. */
               return NULL;
             }
 
-          td_return->day        = 0;
-          td_return->month      = 0;
-          td_return->year       = 0;
+          td_return->day = 0;
+          td_return->month = 0;
+          td_return->year = 0;
         }
       else
         {
@@ -1873,7 +1797,6 @@ elementwiseAddTimeDeltatoTimeDelta(struct _timedelta* td1, struct _timedelta* td
     }
   else
     return NULL;
-
 }
 
 /**
@@ -1933,35 +1856,33 @@ moduloTimedelta(struct _timedelta *a, struct _timedelta *p, int64_t *quot)
  *         A pointer to char. The translated TimeDelta string.
  */
 
-char*
-getPTStringFromMS(int64_t _ms, char* PTstr)
+char *
+getPTStringFromMS(int64_t _ms, char *PTstr)
 {
-   /* Reuse the juliandelta to TimeDelta conversion routine. */
+  /* Reuse the juliandelta to TimeDelta conversion routine. */
 
-   /* Create a _juliandelta object and copy the _ms to the jd->ms. */
-   struct _juliandelta* jd = NULL;
-   /* if ((_ms >= NO_OF_MS_IN_A_DAY) || (_ms <= ((-1)*NO_OF_MS_IN_A_DAY))) */
-   /*   { */
-   /*     /\* ERROR: Conversion greater than 23:59:59:999 not supported. *\/ */
-   /*     return NULL; */
-   /*   } */
+  /* Create a _juliandelta object and copy the _ms to the jd->ms. */
+  struct _juliandelta *jd = NULL;
+  /* if ((_ms >= NO_OF_MS_IN_A_DAY) || (_ms <= ((-1)*NO_OF_MS_IN_A_DAY))) */
+  /*   { */
+  /*     /\* ERROR: Conversion greater than 23:59:59:999 not supported. *\/ */
+  /*     return NULL; */
+  /*   } */
 
-   jd = newJulianDelta(_ms >= 0 ? '+' : '-', 0, _ms);
+  jd = newJulianDelta(_ms >= 0 ? '+' : '-', 0, _ms);
 
-   /* Create dummy variables for julianDeltaToTimeDelta() */
-   struct _datetime* dumm_base_dt       = newDateTime(initDummyDTString);
-   struct _timedelta dummy_td;
+  /* Create dummy variables for julianDeltaToTimeDelta() */
+  struct _datetime *dumm_base_dt = newDateTime(initDummyDTString);
+  struct _timedelta dummy_td;
 
-   /* Get the translated TimeDelta and return the corresponding string. */
-   PTstr = timedeltaToString(julianDeltaToTimeDelta(jd, dumm_base_dt, &dummy_td), PTstr);
+  /* Get the translated TimeDelta and return the corresponding string. */
+  PTstr = timedeltaToString(julianDeltaToTimeDelta(jd, dumm_base_dt, &dummy_td), PTstr);
 
-   deallocateDateTime(dumm_base_dt);
-   if(jd)
-     deallocateJulianDelta(jd);
+  deallocateDateTime(dumm_base_dt);
+  if (jd) deallocateJulianDelta(jd);
 
-   return PTstr;
+  return PTstr;
 }
-
 
 /**
  * @brief Return a PT String corresponding to arbitrary number of seconds.
@@ -1979,12 +1900,11 @@ getPTStringFromMS(int64_t _ms, char* PTstr)
  *         A pointer to char. The translated TimeDelta string.
  */
 
-char*
-getPTStringFromSeconds(int64_t _s, char* PTstr)
+char *
+getPTStringFromSeconds(int64_t _s, char *PTstr)
 {
-  return getPTStringFromMS( _s * NO_OF_MS_IN_A_SECOND, PTstr);
+  return getPTStringFromMS(_s * NO_OF_MS_IN_A_SECOND, PTstr);
 }
-
 
 /**
  * @brief Return a PT String corresponding to arbitrary number of seconds.
@@ -2003,12 +1923,11 @@ getPTStringFromSeconds(int64_t _s, char* PTstr)
  *         A pointer to char. The translated TimeDelta string.
  */
 
-char*
-getPTStringFromSecondsFloat(float _s, char* PTstr)
+char *
+getPTStringFromSecondsFloat(float _s, char *PTstr)
 {
-  return getPTStringFromMS( roundf(_s * NO_OF_MS_IN_A_SECOND), PTstr);
+  return getPTStringFromMS(roundf(_s * NO_OF_MS_IN_A_SECOND), PTstr);
 }
-
 
 /**
  * @brief Return a PT String corresponding to arbitrary number of seconds.
@@ -2026,12 +1945,11 @@ getPTStringFromSecondsFloat(float _s, char* PTstr)
  *         A pointer to char. The translated TimeDelta string.
  */
 
-char*
-getPTStringFromSecondsDouble(double _s, char* PTstr)
+char *
+getPTStringFromSecondsDouble(double _s, char *PTstr)
 {
-  return getPTStringFromMS( round(_s * NO_OF_MS_IN_A_SECOND), PTstr);
+  return getPTStringFromMS(round(_s * NO_OF_MS_IN_A_SECOND), PTstr);
 }
-
 
 /**
  * @brief Return a PT String corresponding to arbitrary number of minutes.
@@ -2049,12 +1967,11 @@ getPTStringFromSecondsDouble(double _s, char* PTstr)
  *         A pointer to char. The translated TimeDelta string.
  */
 
-char*
-getPTStringFromMinutes(int64_t _m, char* PTstr)
+char *
+getPTStringFromMinutes(int64_t _m, char *PTstr)
 {
-  return getPTStringFromMS( _m * NO_OF_MS_IN_A_MINUTE, PTstr);
+  return getPTStringFromMS(_m * NO_OF_MS_IN_A_MINUTE, PTstr);
 }
-
 
 /**
  * @brief Return a PT String corresponding to arbitrary number of Hours.
@@ -2072,8 +1989,8 @@ getPTStringFromMinutes(int64_t _m, char* PTstr)
  *         A pointer to char. The translated TimeDelta string.
  */
 
-char*
-getPTStringFromHours(int64_t _h, char* PTstr)
+char *
+getPTStringFromHours(int64_t _h, char *PTstr)
 {
-  return getPTStringFromMS( _h * NO_OF_MS_IN_A_HOUR, PTstr);
+  return getPTStringFromMS(_h * NO_OF_MS_IN_A_HOUR, PTstr);
 }
