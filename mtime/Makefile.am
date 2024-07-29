@@ -17,6 +17,7 @@ libyac_mtime_a_SOURCES = \
     include/mtime_julianDay.h \
     include/mtime_time.h \
     include/mtime_timedelta.h \
+    include/mtime_utilities.h \
     src/mtime_calendar.c \
     src/mtime_calendar360day.c \
     src/mtime_calendar365day.c \
