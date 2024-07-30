@@ -386,7 +386,7 @@ test_levante_gcc:
     - .check_warnings
   variables:
     AWK_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
-    CFLAGS: -O2 -g -Wall -fsignaling-nans -Wall -Wextra -Wpedantic
+    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
   script:
     - split_mpi_wrapper_command $CC
