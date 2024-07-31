@@ -296,39 +296,41 @@ static void compute_redist_sendcounts_sdispls(
   }
 }
 
-static int compare_dist_cells_coord(const void * a, const void * b) {
+static int compare_dist_vertices_coord(const void * a, const void * b) {
 
-  return memcmp(&(((const struct dist_cell *)a)->coord[0]),
-                &(((const struct dist_cell *)b)->coord[0]), 3 * sizeof(double));
+  return
+    memcmp(&(((const struct dist_vertex *)a)->coord[0]),
+           &(((const struct dist_vertex *)b)->coord[0]), 3 * sizeof(double));
 }
 
-static void remove_duplicated_cells(
-  struct dist_cell * cells, size_t * num_cells) {
+static void remove_duplicated_vertices(
+  struct dist_vertex * vertices, size_t * num_vertices) {
 
-  if (*num_cells == 0) return;
+  if (*num_vertices == 0) return;
 
-  //------------------------------------
-  // sort cells by grid id and global id
-  //------------------------------------
+  //---------------------------------------
+  // sort vertices by grid id and global id
+  //---------------------------------------
 
-  qsort(cells, *num_cells, sizeof(*cells), compare_dist_cells_coord);
+  qsort(
+    vertices, *num_vertices, sizeof(*vertices), compare_dist_vertices_coord);
 
-  size_t old_num_cells = *num_cells;
-  struct dist_cell * last_new_cell = cells;
-  for (size_t i = 1; i < old_num_cells; ++i) {
-    struct dist_cell * curr_cell = cells + i;
-    if (compare_dist_cells_coord(last_new_cell, curr_cell)) {
-      ++last_new_cell;
-      if (last_new_cell != curr_cell) *last_new_cell = *curr_cell;
+  size_t old_num_vertices = *num_vertices;
+  struct dist_vertex * last_new_vertex = vertices;
+  for (size_t i = 1; i < old_num_vertices; ++i) {
+    struct dist_vertex * curr_vertex = vertices + i;
+    if (compare_dist_vertices_coord(last_new_vertex, curr_vertex)) {
+      ++last_new_vertex;
+      if (last_new_vertex != curr_vertex) *last_new_vertex = *curr_vertex;
     }
   }
-  *num_cells = (size_t)(last_new_cell - cells) + 1;
+  *num_vertices = (size_t)(last_new_vertex - vertices) + 1;
 }
 
-static struct proc_sphere_part_node * redistribute_cells_recursive(
-  struct dist_cell ** cells, size_t * num_cells,
+static struct proc_sphere_part_node * redistribute_vertices_recursive(
+  struct dist_vertex ** vertices, size_t * num_vertices,
   struct yac_group_comm group_comm, double prev_gc_norm_vector[3],
-  MPI_Datatype dist_cell_dt) {
+  MPI_Datatype dist_vertex_dt) {
 
 #ifdef SCOREP_USER_ENABLE
 SCOREP_USER_REGION_DEFINE( local_balance_point_region )
@@ -341,7 +343,7 @@ SCOREP_USER_REGION_DEFINE( redist_data_region )
   int group_rank = yac_group_comm_get_rank(group_comm);
   int group_size = yac_group_comm_get_size(group_comm);
 
-  remove_duplicated_cells(*cells, num_cells);
+  remove_duplicated_vertices(*vertices, num_vertices);
 
   //--------------------
   // compute split plane
@@ -353,9 +355,9 @@ SCOREP_USER_REGION_BEGIN(
 #endif
   // compute local balance point
   double balance_point[3] = {0.0, 0.0, 0.0};
-  for (size_t i = 0; i < *num_cells; ++i) {
-    double * cell_coord = (*cells)[i].coord;
-    for (int j = 0; j < 3; ++j) balance_point[j] += cell_coord[j];
+  for (size_t i = 0; i < *num_vertices; ++i) {
+    double * vertex_coord = (*vertices)[i].coord;
+    for (int j = 0; j < 3; ++j) balance_point[j] += vertex_coord[j];
   }
 #ifdef SCOREP_USER_ENABLE
 SCOREP_USER_REGION_END( local_balance_point_region )
@@ -403,16 +405,16 @@ SCOREP_USER_REGION_END( global_balance_point_region )
 SCOREP_USER_REGION_BEGIN( splitting_region, "splitting data", SCOREP_USER_REGION_TYPE_COMMON )
 #endif
 
-  // angle between a cell coord and the great circle plane:
-  // acos(dot(gc_norm_vector, cell_coord)) = angle(gc_norm_vector, cell_coord)
-  // acos(dot(gc_norm_vector, cell_coord)) - PI/2 = angle(gc_plane, cell_coord)
+  // angle between a vertex coord and the great circle plane:
+  // acos(dot(gc_norm_vector, vertex_coord)) = angle(gc_norm_vector, vertex_coord)
+  // acos(dot(gc_norm_vector, vertex_coord)) - PI/2 = angle(gc_plane, vertex_coord)
   // dot <= 0.0    -> U list
   // dot >  0.0    -> T list
 
-  struct dist_cell * left = *cells, * right = *cells + *num_cells - 1;
+  struct dist_vertex * left = *vertices, * right = *vertices+ *num_vertices - 1;
 
-  // sort such that all cells for the U list come first, followed by the
-  // cells of the T list
+  // sort such that all vertices for the U list come first, followed by the
+  // vertices of the T list
   while (1) {
     // find a cell that does not belong into U-list
     while (left <= right) {
@@ -439,7 +441,7 @@ SCOREP_USER_REGION_BEGIN( splitting_region, "splitting data", SCOREP_USER_REGION
     }
 
     if (left < right) {
-      struct dist_cell tmp_cell = *left;
+      struct dist_vertex tmp_cell = *left;
       *left = *right;
       *right = tmp_cell;
       ++left;
@@ -450,8 +452,8 @@ SCOREP_USER_REGION_BEGIN( splitting_region, "splitting data", SCOREP_USER_REGION
   }
 
 
-  uint64_t U_size = (uint64_t)(left - *cells);
-  uint64_t T_size = (uint64_t)(*num_cells) - U_size;
+  uint64_t U_size = (uint64_t)(left - *vertices);
+  uint64_t T_size = (uint64_t)(*num_vertices) - U_size;
 
 #ifdef SCOREP_USER_ENABLE
 SCOREP_USER_REGION_END( splitting_region )
@@ -471,7 +473,8 @@ SCOREP_USER_REGION_END( splitting_region )
   for (int i = 0; i < group_size; ++i)
     for (int j = 0; j < 2; ++j)
       global_bucket_sizes[j] += all_bucket_sizes[i][j];
-  uint64_t global_num_cells = global_bucket_sizes[0] + global_bucket_sizes[1];
+  uint64_t global_num_vertices =
+    global_bucket_sizes[0] + global_bucket_sizes[1];
 
   //----------------------
   // split into two groups
@@ -484,8 +487,8 @@ SCOREP_USER_REGION_BEGIN(
   int split_rank =
     MIN(
       (int)MAX(
-        ((global_bucket_sizes[0] * (uint64_t)group_size + global_num_cells/2) /
-         global_num_cells), 1),
+        ((global_bucket_sizes[0] * (uint64_t)group_size +
+          global_num_vertices/2) / global_num_vertices), 1),
       group_size - 1);
 
   // generate processor groups
@@ -515,22 +518,24 @@ SCOREP_USER_REGION_BEGIN(
   compute_redist_sendcounts_sdispls(
     (uint64_t)group_rank, (uint64_t)split_rank, (uint64_t)group_size,
     global_bucket_sizes, all_bucket_sizes, (uint64_t)U_size, sendcounts, sdispls);
-  size_t new_num_cells;
+  size_t new_num_vertices;
   compute_redist_recvcounts_rdispls(
     (uint64_t)group_rank, (uint64_t)split_rank, (uint64_t)group_size,
-    global_bucket_sizes, all_bucket_sizes, recvcounts, rdispls, &new_num_cells);
+    global_bucket_sizes, all_bucket_sizes, recvcounts, rdispls,
+    &new_num_vertices);
 
   // exchange data between both groups
-  struct dist_cell * new_cells = xmalloc(new_num_cells * sizeof(*new_cells));
+  struct dist_vertex * new_vertices =
+    xmalloc(new_num_vertices * sizeof(*new_vertices));
   yac_alltoallv_p2p_group(
-    *cells, sendcounts, sdispls, new_cells, recvcounts, rdispls,
-    sizeof(**cells), dist_cell_dt, group_comm);
+    *vertices, sendcounts, sdispls, new_vertices, recvcounts, rdispls,
+    sizeof(**vertices), dist_vertex_dt, group_comm);
 #ifdef SCOREP_USER_ENABLE
 SCOREP_USER_REGION_END( redist_data_region )
 #endif
-  free(*cells);
-  *cells = new_cells;
-  *num_cells = new_num_cells;
+  free(*vertices);
+  *vertices = new_vertices;
+  *num_vertices = new_num_vertices;
 
   free(int_buffer);
   free(all_bucket_sizes);
@@ -544,12 +549,13 @@ SCOREP_USER_REGION_END( redist_data_region )
 
   if (yac_group_comm_get_size(local_group_comm) > 1) {
     local_data.data.node =
-      redistribute_cells_recursive(
-        cells, num_cells, local_group_comm, gc_norm_vector, dist_cell_dt);
+      redistribute_vertices_recursive(
+        vertices, num_vertices, local_group_comm, gc_norm_vector,
+        dist_vertex_dt);
     local_data.is_leaf = 0;
   } else {
 
-    remove_duplicated_cells(*cells, num_cells);
+    remove_duplicated_vertices(*vertices, num_vertices);
     local_data.data.rank = yac_group_comm_get_global_rank(group_comm);
     local_data.is_leaf = 1;
   }
@@ -572,15 +578,15 @@ SCOREP_USER_REGION_END( redist_data_region )
   return node;
 }
 
-static MPI_Datatype yac_get_dist_cell_mpi_datatype(MPI_Comm comm) {
+static MPI_Datatype yac_get_dist_vertex_mpi_datatype(MPI_Comm comm) {
 
   MPI_Datatype coord_dt;
   yac_mpi_call(MPI_Type_contiguous(3, MPI_DOUBLE, &coord_dt), comm);
-  return yac_create_resized(coord_dt, sizeof(struct dist_cell), comm);
+  return yac_create_resized(coord_dt, sizeof(struct dist_vertex), comm);
 }
 
-struct proc_sphere_part_node * yac_redistribute_cells(
-  struct dist_cell ** cells, size_t * num_cells, MPI_Comm comm) {
+struct proc_sphere_part_node * yac_redistribute_vertices(
+  struct dist_vertex ** vertices, size_t * num_vertices, MPI_Comm comm) {
 
   double base_gc_norm_vector[3] = {0.0,0.0,1.0};
 
@@ -588,23 +594,24 @@ struct proc_sphere_part_node * yac_redistribute_cells(
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  uint64_t global_num_cells = (uint64_t)*num_cells;
+  uint64_t global_num_vertices = (uint64_t)*num_vertices;
   yac_mpi_call(
     MPI_Allreduce(
-      MPI_IN_PLACE, &global_num_cells, 1, MPI_UINT64_T, MPI_SUM, comm), comm);
+      MPI_IN_PLACE, &global_num_vertices, 1, MPI_UINT64_T, MPI_SUM, comm), comm);
 
   struct proc_sphere_part_node * proc_sphere_part;
 
-  if ((comm_size > 1) && (global_num_cells > 0)) {
+  if ((comm_size > 1) && (global_num_vertices > 0)) {
 
-    MPI_Datatype dist_cell_dt = yac_get_dist_cell_mpi_datatype(comm);
+    MPI_Datatype dist_vertex_dt = yac_get_dist_vertex_mpi_datatype(comm);
     struct yac_group_comm group_comm = yac_group_comm_new(comm);
     proc_sphere_part =
-      redistribute_cells_recursive(cells, num_cells, group_comm,
-                                   base_gc_norm_vector, dist_cell_dt);
+      redistribute_vertices_recursive(
+        vertices, num_vertices, group_comm, base_gc_norm_vector,
+        dist_vertex_dt);
     yac_group_comm_delete(group_comm);
 
-    yac_mpi_call(MPI_Type_free(&dist_cell_dt), comm);
+    yac_mpi_call(MPI_Type_free(&dist_vertex_dt), comm);
   } else {
     proc_sphere_part = xmalloc(1 * sizeof(*proc_sphere_part));
     proc_sphere_part->U.data.rank = 0;

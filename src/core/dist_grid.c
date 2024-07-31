@@ -2661,52 +2661,30 @@ static void setup_search_data(struct yac_dist_grid_pair * dist_grid_pair) {
   }
 }
 
-static void get_grid_cells(
-  struct yac_basic_grid * grid, struct dist_cell * cells) {
-
-  struct yac_basic_grid_data * grid_data = yac_basic_grid_get_data(grid);
-
-  size_t num_cells = grid_data->num_cells;
-  for (size_t i = 0; i < num_cells; ++i) {
-
-    double * cell_coord = cells[i].coord;
-    for (int j = 0; j < 3; ++j) cell_coord[j] = 0.0;
-
-    if (grid_data->num_vertices_per_cell[i] == 0) continue;
-
-    size_t * curr_cell_to_vertex =
-      grid_data->cell_to_vertex + grid_data->cell_to_vertex_offsets[i];
-    // compute the middle point of the cell
-    for (int j = 0; j < grid_data->num_vertices_per_cell[i]; ++j) {
-      yac_coordinate_pointer curr_vertex_coords =
-        grid_data->vertex_coordinates + curr_cell_to_vertex[j];
-      for (int k = 0; k < 3; ++k)
-        cell_coord[k] += (*curr_vertex_coords)[k];
-    }
-    normalise_vector(cell_coord);
-  }
-}
-
 static struct proc_sphere_part_node *
 generate_dist_grid_decomposition(
   struct yac_basic_grid * grid_a, struct yac_basic_grid * grid_b,
   MPI_Comm comm) {
 
-  size_t num_cells_a = yac_basic_grid_get_data(grid_a)->num_cells;
-  size_t num_cells_b = yac_basic_grid_get_data(grid_b)->num_cells;
+  struct yac_basic_grid_data * grid_data[2] =
+    {yac_basic_grid_get_data(grid_a), yac_basic_grid_get_data(grid_b)};
 
   // gather cell centers from both grids into single array
-  size_t num_cells = num_cells_a + num_cells_b;
-  struct dist_cell * cells = xmalloc(num_cells * sizeof(*cells));
-  get_grid_cells(grid_a, cells);
-  get_grid_cells(grid_b, cells + num_cells_a);
+  size_t num_vertices = grid_data[0]->num_vertices + grid_data[1]->num_vertices;
+  struct dist_vertex * vertices = xmalloc(num_vertices * sizeof(*vertices));
+  for (size_t i = 0, k = 0; i < 2; ++i) {
+    yac_coordinate_pointer vertex_coordinates = grid_data[i]->vertex_coordinates;
+    for (size_t j = 0; j < grid_data[i]->num_vertices; ++j, ++k)
+      memcpy(
+        vertices[k].coord, vertex_coordinates[j], sizeof(*vertex_coordinates));
+  }
 
   // redistribute all cell centers and build parallel sphere
   // part for vertices
   struct proc_sphere_part_node * proc_sphere_part =
-    yac_redistribute_cells(&cells, &num_cells, comm);
+    yac_redistribute_vertices(&vertices, &num_vertices, comm);
 
-  free(cells);
+  free(vertices);
 
   return proc_sphere_part;
 }
