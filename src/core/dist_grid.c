@@ -1732,9 +1732,6 @@ static struct remote_points ** generate_dist_remote_points(
   struct proc_sphere_part_node * proc_sphere_part,
   struct yac_basic_grid_data * grid, MPI_Comm comm) {
 
-  // generate global ids if they are missing
-  generate_global_ids(proc_sphere_part, grid, comm);
-
   // determine dist ranks for all cells based on their bounding circles
   int * rank_buffer;
   int * num_ranks_buffer =
@@ -2337,8 +2334,9 @@ static struct yac_dist_grid generate_dist_grid(
   int comm_rank;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
 
+  // compute the global maximum number of vertices per cell
   int max_num_vertices_per_cell = 0;
-  { // compute the global maximum number of vertices per cell
+  {
     for (size_t i = 0; i < grid_data->num_cells; ++i)
       if (grid_data->num_vertices_per_cell[i] > max_num_vertices_per_cell)
         max_num_vertices_per_cell = grid_data->num_vertices_per_cell[i];
@@ -2346,6 +2344,11 @@ static struct yac_dist_grid generate_dist_grid(
                                MPI_INT, MPI_MAX, comm), comm);
   }
 
+  // generate global ids for cells vertices and edges (if they are missing)
+  generate_global_ids(proc_sphere_part, grid_data, comm);
+
+  // generate mapping from the user decomposition to the YAC internal decomposition
+  // for cells, vertices and edges
   struct remote_points ** dist_owner =
     generate_dist_remote_points(proc_sphere_part, grid_data, comm);
 
