@@ -1670,13 +1670,6 @@ static void get_vertex_cells(
     ((struct yac_basic_grid_data *)grid)->num_cells_per_vertex[vertex_idx];
 }
 
-static void get_edge_cells(
-  void * edge_to_cell, size_t edge_idx, size_t ** cells, int * num_cells) {
-
-  *cells = ((yac_size_t_2_pointer)edge_to_cell)[edge_idx];
-  *num_cells = 2;
-}
-
 static void get_ve_ranks(
   int ** rank_buffer, size_t * rank_buffer_size,
   size_t * rank_buffer_array_size, int * num_ve_ranks,
@@ -1726,6 +1719,106 @@ static void get_ve_ranks(
   }
 }
 
+static struct bounding_circle compute_edge_bnd_circle(
+  yac_size_t_2_pointer edge_to_vertex,
+  const yac_coordinate_pointer vertex_coordinates, size_t edge_id) {
+
+  struct bounding_circle bnd_circle;
+
+  size_t * curr_edge_to_vertex = edge_to_vertex[edge_id];
+  double * vertices[2] =
+    {vertex_coordinates[curr_edge_to_vertex[0]],
+     vertex_coordinates[curr_edge_to_vertex[1]]};
+
+  bnd_circle.base_vector[0] = vertices[0][0] + vertices[1][0];
+  bnd_circle.base_vector[1] = vertices[0][1] + vertices[1][1];
+  bnd_circle.base_vector[2] = vertices[0][2] + vertices[1][2];
+  normalise_vector(bnd_circle.base_vector);
+  bnd_circle.inc_angle =
+    half_angle(get_vector_angle_2(vertices[0], vertices[1]));
+  bnd_circle.sq_crd = DBL_MAX;
+
+  return bnd_circle;
+}
+
+static void determine_dist_edge_ranks(
+  struct proc_sphere_part_node * proc_sphere_part,
+  struct yac_basic_grid_data * grid, MPI_Comm comm,
+  size_t * dist_cell_rank_offsets, size_t * dist_edge_rank_offsets,
+  int * num_cell_ranks, int * num_edge_ranks,
+  int ** rank_buffer, size_t * rank_buffer_array_size) {
+
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  size_t num_cells = grid->num_cells;
+  size_t num_edges = grid->num_edges;
+  size_t dist_edge_rank_offset = dist_cell_rank_offsets[num_cells];
+
+  // compute mapping from edge to cell
+  yac_size_t_2_pointer edge_to_cell =
+    generate_edge_to_cell(
+      grid->cell_to_edge, grid->num_vertices_per_cell, NULL, num_cells, num_edges);
+
+  // for all edges
+  for (size_t i = 0; i < num_edges; ++i) {
+
+    int cell_rank_counts[2] = {0, 0};
+    int edge_rank_count = 0;
+    size_t * curr_edge_cells = edge_to_cell[i];
+
+    for (int j = 0; j < 2; ++j)
+      if (curr_edge_cells[j] != SIZE_MAX)
+        edge_rank_count +=
+          ((cell_rank_counts[j] = num_cell_ranks[curr_edge_cells[j]]));
+
+    // if the edge is connected to at least one cell
+    if (edge_rank_count > 0) {
+
+      ENSURE_ARRAY_SIZE(
+        *rank_buffer, *rank_buffer_array_size,
+        dist_edge_rank_offset + edge_rank_count);
+
+      int * curr_edge_ranks = *rank_buffer + dist_edge_rank_offset;
+
+      // get ranks of connected cells
+      edge_rank_count = 0;
+      for (int j = 0; j < 2; ++j) {
+        if (cell_rank_counts[j] > 0) {
+          int * cell_ranks =
+            *rank_buffer + dist_cell_rank_offsets[curr_edge_cells[j]];
+          for (int k = 0; k < cell_rank_counts[j]; ++k)
+            insert_rank(
+              curr_edge_ranks, &edge_rank_count, cell_ranks[k]);
+        }
+      }
+
+    } else { // if this is a "hanging edge" (not connected to any cell)
+
+      ENSURE_ARRAY_SIZE(
+        *rank_buffer, *rank_buffer_array_size,
+        dist_edge_rank_offset + comm_size);
+
+      int * curr_edge_ranks = *rank_buffer + dist_edge_rank_offset;
+
+      // set up a bounding circle around the edge and search for all matching
+      // ranks based on the YAC internal decomposition
+      yac_proc_sphere_part_do_bnd_circle_search(
+        proc_sphere_part,
+        compute_edge_bnd_circle(
+          grid->edge_to_vertex, grid->vertex_coordinates, i),
+        curr_edge_ranks, &edge_rank_count);
+    }
+
+    dist_edge_rank_offset += (size_t)edge_rank_count;
+    num_edge_ranks[i] = edge_rank_count;
+
+    dist_edge_rank_offsets[i+1] = dist_edge_rank_offset;
+  }
+
+  free(edge_to_cell);
+}
+
 // generates mapping information from the decomposition provided by the user to
 // one of the distributed grid
 static struct remote_points ** generate_dist_remote_points(
@@ -1741,33 +1834,35 @@ static struct remote_points ** generate_dist_remote_points(
   int * num_vertex_ranks = num_ranks_buffer + grid->num_cells;
   int * num_edge_ranks =
     num_ranks_buffer + grid->num_cells + grid->num_vertices;
-  size_t * dist_cell_rank_offsets =
-    xmalloc((grid->num_cells + 1) * sizeof(*dist_cell_rank_offsets));
+  size_t * dist_rank_offsets =
+    xmalloc((grid->num_cells + grid->num_edges + 1) * sizeof(*dist_rank_offsets));
+  size_t * dist_cell_rank_offsets = dist_rank_offsets;
+  size_t * dist_edge_rank_offsets = dist_rank_offsets + grid->num_cells;
+
+  // determine for all cells the ranks of the processes whose YAC internal
+  // partition overlaps with the respective cell
   determine_dist_cell_ranks(
     proc_sphere_part, grid, comm,
     &rank_buffer, num_cell_ranks, dist_cell_rank_offsets);
 
-  size_t rank_buffer_size = dist_cell_rank_offsets[grid->num_cells];
   size_t rank_buffer_array_size = dist_cell_rank_offsets[grid->num_cells];
+
+  // determine for all edges the ranks of the processes whose YAC internal
+  // partition overlaps with the respective edge
+  determine_dist_edge_ranks(
+    proc_sphere_part, grid, comm, dist_cell_rank_offsets, dist_edge_rank_offsets,
+    num_cell_ranks, num_edge_ranks, &rank_buffer, &rank_buffer_array_size);
+
 
   // determine dist ranks for all vertices based on the dist ranks of
   // adjacent cells
+  size_t rank_buffer_size = dist_edge_rank_offsets[grid->num_edges];
   get_ve_ranks(
     &rank_buffer, &rank_buffer_size, &rank_buffer_array_size, num_vertex_ranks,
     grid->core_vertex_mask, grid->num_vertices, get_vertex_cells,
     (void*)grid, num_cell_ranks, dist_cell_rank_offsets);
 
-  // determine dist ranks for all edges based on the dist ranks of
-  // adjacent cells
-  yac_size_t_2_pointer edge_to_cell =
-    generate_edge_to_cell(
-      grid->cell_to_edge, grid->num_vertices_per_cell,
-      grid->core_cell_mask, grid->num_cells, grid->num_edges);
-  get_ve_ranks(
-    &rank_buffer, &rank_buffer_size, &rank_buffer_array_size, num_edge_ranks,
-    grid->core_edge_mask, grid->num_edges, get_edge_cells,
-    (void*)edge_to_cell, num_cell_ranks, dist_cell_rank_offsets);
-  free(edge_to_cell);
+  free(dist_rank_offsets);
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -1792,14 +1887,14 @@ static struct remote_points ** generate_dist_remote_points(
       .num_ranks = num_cell_ranks,
       .core_mask = grid->core_cell_mask,
       .ids = grid->cell_ids},
-     {.count = grid->num_vertices,
-      .num_ranks = num_vertex_ranks,
-      .core_mask = grid->core_vertex_mask,
-      .ids = grid->vertex_ids},
      {.count = grid->num_edges,
       .num_ranks = num_edge_ranks,
       .core_mask = grid->core_edge_mask,
-      .ids = grid->edge_ids}};
+      .ids = grid->edge_ids},
+     {.count = grid->num_vertices,
+      .num_ranks = num_vertex_ranks,
+      .core_mask = grid->core_vertex_mask,
+      .ids = grid->vertex_ids}};
   size_t offset = 0;
 
   // determine number of cells/vertices/edges that have to be
@@ -1847,7 +1942,7 @@ static struct remote_points ** generate_dist_remote_points(
   struct id_pos * id_pos_recv_buffer =
     id_pos_buffer + local_data_count;
 
-  // pack cell/vertex/edge information for distributed owners
+  // pack cell/edge/vertex information for distributed owners
   offset = 0;
   for (int location = 0; location < 3; ++location) {
     size_t count = cve_data[location].count;
@@ -1870,7 +1965,6 @@ static struct remote_points ** generate_dist_remote_points(
   }
   free(num_ranks_buffer);
   free(rank_buffer);
-  free(dist_cell_rank_offsets);
 
   MPI_Datatype id_pos_dt = yac_get_id_pos_mpi_datatype(comm);
 
@@ -1964,6 +2058,11 @@ static struct remote_points ** generate_dist_remote_points(
   free(temp_buffer);
   free(size_t_buffer);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
+
+  // switch from cell/edge/vertex order to cell/vertex/edge
+  struct remote_points * temp_dist_owners = dist_owners[1];
+  dist_owners[1] = dist_owners[2];
+  dist_owners[2] = temp_dist_owners;
 
   return dist_owners;
 }
@@ -2344,11 +2443,11 @@ static struct yac_dist_grid generate_dist_grid(
                                MPI_INT, MPI_MAX, comm), comm);
   }
 
-  // generate global ids for cells vertices and edges (if they are missing)
+  // generate global ids for cells/vertices/edges (if they are missing)
   generate_global_ids(proc_sphere_part, grid_data, comm);
 
-  // generate mapping from the user decomposition to the YAC internal decomposition
-  // for cells, vertices and edges
+  // generate owner information for all cell/vertices/edges that may be
+  // assigned to the local process in the YAC internal decomposition
   struct remote_points ** dist_owner =
     generate_dist_remote_points(proc_sphere_part, grid_data, comm);
 
@@ -5378,25 +5477,12 @@ void yac_dist_grid_pair_do_cell_search(
   free(search_bnd_circles);
 }
 
-static struct bounding_circle compute_edge_bnd_circle(
+static struct bounding_circle compute_dist_edge_bnd_circle(
   struct yac_dist_grid * dist_grid, size_t edge_id) {
 
-  struct bounding_circle bnd_circle;
-
-  size_t * edge_to_vertex = &(dist_grid->edge_to_vertex[edge_id][0]);
-  double * vertices[2] =
-    {&(dist_grid->vertex_coordinates[edge_to_vertex[0]][0]),
-     &(dist_grid->vertex_coordinates[edge_to_vertex[1]][0])};
-
-  bnd_circle.base_vector[0] = vertices[0][0] + vertices[1][0];
-  bnd_circle.base_vector[1] = vertices[0][1] + vertices[1][1];
-  bnd_circle.base_vector[2] = vertices[0][2] + vertices[1][2];
-  normalise_vector(bnd_circle.base_vector);
-  bnd_circle.inc_angle =
-    half_angle(get_vector_angle_2(vertices[0], vertices[1]));
-  bnd_circle.sq_crd = DBL_MAX;
-
-  return bnd_circle;
+  return
+    compute_edge_bnd_circle(
+      dist_grid->edge_to_vertex, dist_grid->vertex_coordinates, edge_id);
 }
 
 static void yac_dist_grid_get_cell_neighbours(
@@ -5523,7 +5609,8 @@ static void yac_dist_grid_get_cell_neighbours(
       int curr_num_ranks;
       yac_proc_sphere_part_do_bnd_circle_search(
         proc_sphere_part,
-        compute_edge_bnd_circle(dist_grid, missing_edge_neighbour[i].edge.local_id),
+        compute_dist_edge_bnd_circle(
+          dist_grid, missing_edge_neighbour[i].edge.local_id),
         temp_ranks, &curr_num_ranks);
 
       ENSURE_ARRAY_SIZE(rank_buffer, rank_buffer_array_size,
