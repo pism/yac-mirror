@@ -1660,65 +1660,6 @@ static yac_size_t_2_pointer generate_edge_to_cell(
   return edge_to_cell;
 }
 
-static void get_vertex_cells(
-  void * grid, size_t vertex_idx, size_t ** cells, int * num_cells) {
-
-  *cells =
-    ((struct yac_basic_grid_data *)grid)->vertex_to_cell +
-    ((struct yac_basic_grid_data *)grid)->vertex_to_cell_offsets[vertex_idx];
-  *num_cells =
-    ((struct yac_basic_grid_data *)grid)->num_cells_per_vertex[vertex_idx];
-}
-
-static void get_ve_ranks(
-  int ** rank_buffer, size_t * rank_buffer_size,
-  size_t * rank_buffer_array_size, int * num_ve_ranks,
-  int * core_mask, size_t count,
-  void(*get_cells)(
-    void * ve_to_cell_data, size_t idx, size_t ** cells, int * num_cells),
-  void * ve_to_cell_data, int * num_cell_ranks,
-  size_t * dist_cell_rank_offsets) {
-
-  // determine dist ranks for all vertices/edges based on the dist ranks of
-  // adjacent cells
-  for (size_t i = 0; i < count; ++i) {
-
-    if (core_mask[i]) {
-
-      size_t * cells;
-      int num_cells;
-      get_cells(ve_to_cell_data, i, &cells, &num_cells);
-
-      size_t max_num_ranks = 0;
-      for (int j = 0; j < num_cells; ++j)
-        if (cells[j] != SIZE_MAX)
-          max_num_ranks += (size_t)(num_cell_ranks[cells[j]]);
-
-      ENSURE_ARRAY_SIZE(*rank_buffer, *rank_buffer_array_size,
-                        *rank_buffer_size + (size_t)max_num_ranks);
-
-      int * curr_ranks = *rank_buffer + *rank_buffer_size;
-      int curr_num_ranks = 0;
-
-      for (int j = 0; j < num_cells; ++j) {
-
-        size_t curr_cell_idx = cells[j];
-        if (curr_cell_idx == SIZE_MAX) continue;
-
-        int curr_num_cell_ranks = num_cell_ranks[curr_cell_idx];
-        int * curr_cell_ranks =
-          *rank_buffer + dist_cell_rank_offsets[curr_cell_idx];
-
-        for (int k = 0; k < curr_num_cell_ranks; ++k)
-          insert_rank(curr_ranks, &curr_num_ranks, curr_cell_ranks[k]);
-      }
-      *rank_buffer_size += (size_t)(num_ve_ranks[i] = curr_num_ranks);
-    } else {
-      num_ve_ranks[i] = 0;
-    }
-  }
-}
-
 static struct bounding_circle compute_edge_bnd_circle(
   yac_size_t_2_pointer edge_to_vertex,
   const yac_coordinate_pointer vertex_coordinates, size_t edge_id) {
@@ -1819,6 +1760,113 @@ static void determine_dist_edge_ranks(
   free(edge_to_cell);
 }
 
+static void generate_vertex_to_edge(
+  yac_size_t_2_pointer edge_to_vertex, size_t num_edges, size_t num_vertices,
+  size_t * vertex_to_edge, int * num_edges_per_vertex) {
+
+  memset(
+    num_edges_per_vertex, 0, num_vertices * sizeof(*num_edges_per_vertex));
+
+  for (size_t i = 0; i < num_edges; ++i) {
+    num_edges_per_vertex[edge_to_vertex[i][0]]++;
+    num_edges_per_vertex[edge_to_vertex[i][1]]++;
+  }
+
+  size_t * vertex_edges_offsets =
+    xmalloc((num_vertices + 1) * sizeof(*vertex_edges_offsets));
+
+  vertex_edges_offsets[0] = 0;
+  for (size_t i = 0, offset = 0; i < num_vertices; ++i) {
+    vertex_edges_offsets[i + 1] = offset;
+    offset += (size_t)(num_edges_per_vertex[i]);
+  }
+
+  for (size_t i = 0; i < num_edges; ++i) {
+    for (int j = 0; j < 2; ++j) {
+      size_t curr_vertex = edge_to_vertex[i][j];
+      vertex_to_edge[vertex_edges_offsets[curr_vertex+1]] = i;
+      vertex_edges_offsets[curr_vertex+1]++;
+    }
+  }
+
+  free(vertex_edges_offsets);
+}
+
+static void determine_dist_vertex_ranks(
+  struct proc_sphere_part_node * proc_sphere_part,
+  struct yac_basic_grid_data * grid, MPI_Comm comm,
+  size_t * dist_edge_rank_offsets, int * num_edge_ranks, int * num_vertex_ranks,
+  int ** rank_buffer, size_t * rank_buffer_array_size) {
+
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  size_t num_edges = grid->num_edges;
+  size_t num_vertices = grid->num_vertices;
+  size_t vertex_rank_offset = dist_edge_rank_offsets[num_edges];
+
+  // compute mapping from vertex to edge
+  size_t * vertex_to_edge = xmalloc(2 * num_edges * sizeof(*vertex_to_edge));
+  int * num_edges_per_vertex =
+    xmalloc(num_vertices * sizeof(*num_edges_per_vertex));
+  generate_vertex_to_edge(
+    grid->edge_to_vertex, num_edges, num_vertices,
+    vertex_to_edge, num_edges_per_vertex);
+  size_t * curr_edges = vertex_to_edge;
+
+  // for all vertices
+  for (size_t i = 0; i < num_vertices; ++i) {
+
+    int vertex_rank_count = 0;
+    int curr_num_edges = num_edges_per_vertex[i];
+
+    for (int j = 0; j < curr_num_edges; ++j)
+      vertex_rank_count += num_edge_ranks[curr_edges[j]];
+
+    // if the vertex is connected to at least one edge
+    if (vertex_rank_count > 0) {
+
+      ENSURE_ARRAY_SIZE(
+        *rank_buffer, *rank_buffer_array_size,
+        vertex_rank_offset + vertex_rank_count);
+
+      int * curr_vertex_ranks = *rank_buffer + vertex_rank_offset;
+
+      // get ranks of connected edges
+      vertex_rank_count = 0;
+      for (int j = 0; j < curr_num_edges; ++j) {
+        size_t curr_edge = curr_edges[j];
+        int curr_num_edge_ranks = num_edge_ranks[curr_edge];
+        int * curr_edge_ranks =
+          *rank_buffer + dist_edge_rank_offsets[curr_edge];
+        for (int k = 0; k < curr_num_edge_ranks; ++k)
+          insert_rank(
+            curr_vertex_ranks, &vertex_rank_count, curr_edge_ranks[k]);
+      }
+
+    } else { // if this is a "hanging vertex" (not connected to any edge)
+
+      ENSURE_ARRAY_SIZE(
+        *rank_buffer, *rank_buffer_array_size, vertex_rank_offset + 1);
+
+      int * curr_vertex_ranks = *rank_buffer + vertex_rank_offset;
+
+      // search for the matching rank in the YAC internal decomposition
+      yac_proc_sphere_part_do_point_search(
+        proc_sphere_part, grid->vertex_coordinates + i,
+        1, curr_vertex_ranks);
+      vertex_rank_count = 1;
+    }
+
+    vertex_rank_offset += (size_t)vertex_rank_count;
+    num_vertex_ranks[i] = vertex_rank_count;
+    curr_edges += curr_num_edges;
+  }
+
+  free(num_edges_per_vertex);
+  free(vertex_to_edge);
+}
+
 // generates mapping information from the decomposition provided by the user to
 // one of the distributed grid
 static struct remote_points ** generate_dist_remote_points(
@@ -1853,14 +1901,11 @@ static struct remote_points ** generate_dist_remote_points(
     proc_sphere_part, grid, comm, dist_cell_rank_offsets, dist_edge_rank_offsets,
     num_cell_ranks, num_edge_ranks, &rank_buffer, &rank_buffer_array_size);
 
-
-  // determine dist ranks for all vertices based on the dist ranks of
-  // adjacent cells
-  size_t rank_buffer_size = dist_edge_rank_offsets[grid->num_edges];
-  get_ve_ranks(
-    &rank_buffer, &rank_buffer_size, &rank_buffer_array_size, num_vertex_ranks,
-    grid->core_vertex_mask, grid->num_vertices, get_vertex_cells,
-    (void*)grid, num_cell_ranks, dist_cell_rank_offsets);
+  // determine for all vertices the ranks of the processes whose YAC internal
+  // partition overlaps with the respective vertex
+  determine_dist_vertex_ranks(
+    proc_sphere_part, grid, comm, dist_edge_rank_offsets,
+    num_edge_ranks, num_vertex_ranks, &rank_buffer, &rank_buffer_array_size);
 
   free(dist_rank_offsets);
 
