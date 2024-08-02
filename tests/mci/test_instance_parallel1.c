@@ -94,7 +94,6 @@ int main(int argc, char** argv) {
       yac_int global_cell_ids [3][1] = {{0},{1},{0}};
       yac_int global_corner_ids[3][4] = {{0,1,3,4},{1,2,4,5},{0,1,2,3}};
       int cell_core_mask[1] = {1};
-      int corner_core_mask[3][4] = {{1,1,1,0},{0,1,1,1},{1,1,1,1}};
 
       struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
@@ -102,7 +101,6 @@ int main(int argc, char** argv) {
       grid_data.cell_ids = TO_POINTER(global_cell_ids[rank]);
       grid_data.vertex_ids = TO_POINTER(global_corner_ids[rank]);
       grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
-      grid_data.core_vertex_mask = TO_POINTER(corner_core_mask[rank]);
 
       char * grid_name[2] = {"grid1", "grid2"};
       struct yac_basic_grid * grid =
@@ -171,7 +169,6 @@ int main(int argc, char** argv) {
       yac_int global_cell_ids [1] = {0};
       yac_int global_corner_ids[4] = {0,1,2,3};
       int cell_core_mask[1] = {1};
-      int corner_core_mask[4] = {1,1,1,1};
 
       struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
@@ -179,7 +176,6 @@ int main(int argc, char** argv) {
       grid_data.cell_ids = TO_POINTER(global_cell_ids);
       grid_data.vertex_ids = TO_POINTER(global_corner_ids);
       grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
-      grid_data.core_vertex_mask = TO_POINTER(corner_core_mask);
 
       char * grid_name[3] = {"grid1", "grid2", "grid3"};
       struct yac_basic_grid * grid =
@@ -233,7 +229,6 @@ int main(int argc, char** argv) {
       yac_int global_cell_ids [1] = {0};
       yac_int global_corner_ids[4] = {0,1,2,3};
       int cell_core_mask[1] = {1};
-      int corner_core_mask[4] = {1,1,1,1};
 
       struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
@@ -241,7 +236,6 @@ int main(int argc, char** argv) {
       grid_data.cell_ids = TO_POINTER(global_cell_ids);
       grid_data.vertex_ids = TO_POINTER(global_corner_ids);
       grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
-      grid_data.core_vertex_mask = TO_POINTER(corner_core_mask);
 
       char * grid_name[3] = {"grid1", "grid2", "grid3"};
       struct yac_basic_grid * grid =
@@ -303,7 +297,6 @@ int main(int argc, char** argv) {
       yac_int global_cell_ids [1] = {0};
       yac_int global_corner_ids[4] = {0,1,2,3};
       int cell_core_mask[1] = {1};
-      int corner_core_mask[4] = {1,1,1,1};
 
       struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
@@ -311,7 +304,6 @@ int main(int argc, char** argv) {
       grid_data.cell_ids = TO_POINTER(global_cell_ids);
       grid_data.vertex_ids = TO_POINTER(global_corner_ids);
       grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
-      grid_data.core_vertex_mask = TO_POINTER(corner_core_mask);
 
       char * grid_name[3] = {"grid1", "grid2", "grid3"};
       struct yac_basic_grid * grid =
@@ -411,7 +403,6 @@ int main(int argc, char** argv) {
       yac_int global_cell_ids [3][1] = {{0},{1},{0}};
       yac_int global_corner_ids[3][4] = {{0,1,3,4},{1,2,4,5},{0,1,2,3}};
       int cell_core_mask[1] = {1};
-      int corner_core_mask[3][4] = {{1,1,1,0},{0,1,1,1},{1,1,1,1}};
 
       struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
@@ -419,7 +410,6 @@ int main(int argc, char** argv) {
       grid_data.cell_ids = TO_POINTER(global_cell_ids[rank]);
       grid_data.vertex_ids = TO_POINTER(global_corner_ids[rank]);
       grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
-      grid_data.core_vertex_mask = TO_POINTER(corner_core_mask[rank]);
 
       char * grid_name[2] = {"grid1", "grid2"};
       struct yac_basic_grid * grid =
@@ -484,7 +474,6 @@ int main(int argc, char** argv) {
       yac_int global_cell_ids [3][1] = {{0},{1},{0}};
       yac_int global_corner_ids[3][4] = {{0,1,3,4},{1,2,4,5},{0,1,2,3}};
       int cell_core_mask[1] = {1};
-      int corner_core_mask[3][4] = {{1,1,1,0},{0,1,1,1},{1,1,1,1}};
 
       struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
@@ -492,7 +481,6 @@ int main(int argc, char** argv) {
       grid_data.cell_ids = TO_POINTER(global_cell_ids[rank]);
       grid_data.vertex_ids = TO_POINTER(global_corner_ids[rank]);
       grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
-      grid_data.core_vertex_mask = TO_POINTER(corner_core_mask[rank]);
 
       char * grid_name[2] = {"grid1", "grid2"};
       struct yac_basic_grid * grid =
@@ -567,7 +555,6 @@ int main(int argc, char** argv) {
       yac_int global_cell_ids [3][1] = {{0},{1},{2}};
       yac_int global_corner_ids[3][4] = {{0,1,4,5},{1,2,5,6},{2,3,6,7}};
       int cell_core_mask[1] = {1};
-      int corner_core_mask[3][4] = {{1,1,1,0},{0,1,1,0},{0,1,1,1}};
 
       struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
@@ -575,7 +562,6 @@ int main(int argc, char** argv) {
       grid_data.cell_ids = TO_POINTER(global_cell_ids[rank]);
       grid_data.vertex_ids = TO_POINTER(global_corner_ids[rank]);
       grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
-      grid_data.core_vertex_mask = TO_POINTER(corner_core_mask[rank]);
 
       char * grid_name[1] = {"grid1"};
       struct yac_basic_grid * grid =
@@ -763,7 +749,6 @@ int main(int argc, char** argv) {
       yac_int global_cell_ids [3][1] = {{0},{1},{0}};
       yac_int global_corner_ids[3][4] = {{0,1,3,4},{1,2,4,5},{0,1,2,3}};
       int cell_core_mask[1] = {1};
-      int corner_core_mask[3][4] = {{1,1,1,0},{0,1,1,1},{1,1,1,1}};
 
       struct yac_basic_grid_data grid_data =
         yac_generate_basic_grid_data_reg_2d_deg(
@@ -771,7 +756,6 @@ int main(int argc, char** argv) {
       grid_data.cell_ids = TO_POINTER(global_cell_ids[rank]);
       grid_data.vertex_ids = TO_POINTER(global_corner_ids[rank]);
       grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
-      grid_data.core_vertex_mask = TO_POINTER(corner_core_mask[rank]);
 
       char * grid_name[2] = {"grid1", "grid2"};
       struct yac_basic_grid * grid =

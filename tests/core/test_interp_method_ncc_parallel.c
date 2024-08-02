@@ -141,6 +141,10 @@ int main(void) {
       for (size_t i = 0; i < grid_data.num_vertices; ++i)
         grid_data.core_vertex_mask[i] =
           global_core_mask[is_tgt][grid_data.vertex_ids[i]];
+      free(grid_data.core_edge_mask);
+      free(grid_data.core_cell_mask);
+      grid_data.core_edge_mask = NULL;
+      grid_data.core_cell_mask = NULL;
     } else {
       for (size_t i = 0; i < grid_data.num_cells; ++i)
         grid_data.core_cell_mask[i] =

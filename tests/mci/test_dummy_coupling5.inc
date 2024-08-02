@@ -135,10 +135,10 @@ PROGRAM main
       cell_core_mask = RESHAPE((/1,1,1,0, 0,1,1,1/), SHAPE(cell_core_mask))
       corner_core_mask = &
         RESHAPE(         &
-          (/1,1,0, 0,1,0, 1,1,0, 0,1,1, 0,1,1, 0,1,1/), SHAPE(corner_core_mask))
+          (/1,1,1, 1,1,1, 1,1,0, 0,1,1, 1,1,1, 1,1,1/), SHAPE(corner_core_mask))
       edge_core_mask = &
         RESHAPE(       &
-          (/1,1,1,1,0, 1,1,1,1,0, 1,0, 0,0,1,1,1, 0,0,1,1,1, 1,1/), &
+          (/1,1,1,1,1, 1,1,1,1,0, 1,0, 0,0,1,1,1, 1,1,1,1,1, 1,1/), &
           SHAPE(edge_core_mask))
       corner_field_mask = &
         RESHAPE(         &
