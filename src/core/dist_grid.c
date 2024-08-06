@@ -143,7 +143,7 @@ struct missing_edge_neighbour {
 
 // looks up positions of ids in an array of sorted ids
 static void id2idx(
-  yac_int * ids, size_t * idx, size_t num_ids,
+  char const * caller, yac_int * ids, size_t * idx, size_t num_ids,
   yac_int * ref_sorted_ids, size_t * ref_sorted_reorder_idx,
   size_t num_sorted_ids) {
 
@@ -156,9 +156,9 @@ static void id2idx(
 
     yac_int curr_id = ids[i];
     while ((j < num_sorted_ids) && (ref_sorted_ids[j] < curr_id)) ++j;
-    YAC_ASSERT(
+    YAC_ASSERT_F(
       (j < num_sorted_ids) && (ref_sorted_ids[j] == curr_id),
-      "ERROR(id2idx): id not found")
+      "ERROR(%s): id %" XT_INT_FMT " not found", caller, curr_id)
     idx[reorder[i]] = ref_sorted_reorder_idx[j];
   }
 
@@ -2209,7 +2209,8 @@ static void redistribute_edge_data(
       redist_edge_2yac_int, grid_edge_vertex_ids, edge_vertex_ids);
 
     id2idx(
-      edge_vertex_ids, &(edge_to_vertex[0][0]), 2 * num_edges,
+      "redistribute_edge_data", edge_vertex_ids,
+      &(edge_to_vertex[0][0]), 2 * num_edges,
       sorted_vertex_ids, sorted_vertex_reorder_idx, num_vertices);
 
     free(vertex_id_buffer);
@@ -2335,7 +2336,7 @@ static void redistribute_cell_data(
       size_t * cell_to_ve =
         ((*cell_to_ve_ = xmalloc(total_num_ids * sizeof(*cell_to_ve))));
       id2idx(
-        id_buffer, cell_to_ve, total_num_ids,
+        "redistribute_cell_data", id_buffer, cell_to_ve, total_num_ids,
         sorted_ve_ids, sorted_ve_reorder_idx, num_ve);
 
       // switch to edge
@@ -4947,7 +4948,7 @@ void yac_dist_grid_pair_do_bnd_circle_search(
 
     // finds all processes whose core area overlaps with the bounding circle
     // of the current cell
-    // beware: even if the core are of a process does not overlap with the
+    // beware: even if the core area of a process does not overlap with the
     // bounding circle, it may have core cells that overlap nevertheless
     yac_proc_sphere_part_do_bnd_circle_search(
       grid_pair->proc_sphere_part, bnd_circles[i],
