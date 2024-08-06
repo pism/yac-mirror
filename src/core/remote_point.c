@@ -94,21 +94,19 @@ void yac_remote_point_infos_unpack(
 
   infos->count = count;
 
-  if (count > 0) {
-    struct remote_point_info * point_infos;
-    if (count == 1)
-      point_infos = &(infos->data.single);
-    else
-      point_infos =
-        (infos->data.multi = xmalloc((size_t)count * sizeof(*point_infos)));
+  YAC_ASSERT(
+    count > 0, "ERROR(yac_remote_point_infos_unpack): invalid count")
 
-    yac_mpi_call(
-      MPI_Unpack(buffer, buffer_size, position, point_infos, count,
-                 point_info_dt, comm), comm);
-  } else {
-    infos->data.single.rank = INT_MAX;
-    infos->data.single.orig_pos = UINT64_MAX;
-  }
+  struct remote_point_info * point_infos;
+  if (count == 1)
+    point_infos = &(infos->data.single);
+  else
+    point_infos =
+      (infos->data.multi = xmalloc((size_t)count * sizeof(*point_infos)));
+
+  yac_mpi_call(
+    MPI_Unpack(buffer, buffer_size, position, point_infos, count,
+                point_info_dt, comm), comm);
 }
 
 void yac_remote_point_unpack(
