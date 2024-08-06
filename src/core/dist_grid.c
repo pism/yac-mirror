@@ -259,35 +259,6 @@ static void generate_owner_masks(
     determine_edge_owner_mask(dist_grid, vertex_owner_mask);
 }
 
-static MPI_Datatype yac_get_single_remote_point_mpi_datatype(MPI_Comm comm) {
-
-  struct single_remote_point dummy;
-  MPI_Datatype single_id_owner_dt;
-  int array_of_blocklengths[] = {1, 1, 1};
-  const MPI_Aint array_of_displacements[] =
-    {(MPI_Aint)(intptr_t)(const void *)&(dummy.global_id) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy,
-     (MPI_Aint)(intptr_t)(const void *)&(dummy.data.rank) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy,
-     (MPI_Aint)(intptr_t)(const void *)&(dummy.data.orig_pos) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy};
-  const MPI_Datatype array_of_types[] =
-    {yac_int_dt, MPI_INT, MPI_UINT64_T};
-  yac_mpi_call(
-    MPI_Type_create_struct(3, array_of_blocklengths, array_of_displacements,
-                           array_of_types, &single_id_owner_dt), comm);
-  return yac_create_resized(single_id_owner_dt, sizeof(dummy), comm);
-}
-
-static int compare_single_remote_point_global_id (
-  const void * a, const void * b) {
-
-  return (((const struct single_remote_point *)a)->global_id >
-          ((const struct single_remote_point *)b)->global_id) -
-         (((const struct single_remote_point *)a)->global_id <
-          ((const struct single_remote_point *)b)->global_id);
-}
-
 static MPI_Datatype yac_get_id_pos_mpi_datatype(MPI_Comm comm) {
 
   struct id_pos dummy;
@@ -1357,6 +1328,15 @@ static void determine_dist_vertex_ranks(
 
   free(num_edges_per_vertex);
   free(vertex_to_edge);
+}
+
+static int compare_single_remote_point_global_id (
+  const void * a, const void * b) {
+
+  return (((const struct single_remote_point *)a)->global_id >
+          ((const struct single_remote_point *)b)->global_id) -
+         (((const struct single_remote_point *)a)->global_id <
+          ((const struct single_remote_point *)b)->global_id);
 }
 
 // generate owner information for all cell/vertices/edges that may be
@@ -4110,6 +4090,26 @@ static void yac_dist_grid_single_remote_point_to_local(
   free(packed_recv_data);
   free(packed_send_data);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
+}
+
+static MPI_Datatype yac_get_single_remote_point_mpi_datatype(MPI_Comm comm) {
+
+  struct single_remote_point dummy;
+  MPI_Datatype single_id_owner_dt;
+  int array_of_blocklengths[] = {1, 1, 1};
+  const MPI_Aint array_of_displacements[] =
+    {(MPI_Aint)(intptr_t)(const void *)&(dummy.global_id) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.data.rank) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.data.orig_pos) -
+       (MPI_Aint)(intptr_t)(const void *)&dummy};
+  const MPI_Datatype array_of_types[] =
+    {yac_int_dt, MPI_INT, MPI_UINT64_T};
+  yac_mpi_call(
+    MPI_Type_create_struct(3, array_of_blocklengths, array_of_displacements,
+                           array_of_types, &single_id_owner_dt), comm);
+  return yac_create_resized(single_id_owner_dt, sizeof(dummy), comm);
 }
 
 void yac_dist_grid_pair_do_point_search_(
