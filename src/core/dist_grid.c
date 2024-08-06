@@ -684,6 +684,11 @@ static void generate_ce_ids(
 
   struct yac_basic_grid_data * grid_data = yac_basic_grid_get_data(grid);
 
+  size_t num_cells = grid_data->num_cells;
+  size_t num_edges = grid_data->num_edges;
+
+  yac_int * vertex_ids = grid_data->vertex_ids;
+
   int comm_rank, comm_size;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -692,19 +697,19 @@ static void generate_ce_ids(
   // their global ids, which is not supported
   int ids_available_local[2], ids_available_global[2];
   ids_available_local[0] =
-    (grid_data->num_cells > 0) && (grid_data->cell_ids != NULL);
+    (num_cells > 0) && (grid_data->cell_ids != NULL);
   ids_available_local[1] =
-    (grid_data->num_edges > 0) && (grid_data->edge_ids != NULL);
+    (num_edges > 0) && (grid_data->edge_ids != NULL);
   yac_mpi_call(MPI_Allreduce(ids_available_local, ids_available_global, 2,
                              MPI_INT, MPI_MAX, comm), comm);
 
   YAC_ASSERT(
-    (grid_data->num_edges == 0) ||
+    (num_edges == 0) ||
     (ids_available_local[1] == ids_available_global[1]),
     "ERROR(generate_ce_ids): inconsistent global ids")
 
   YAC_ASSERT(
-    (grid_data->num_cells == 0) ||
+    (num_cells == 0) ||
     (ids_available_local[0] == ids_available_global[0]),
     "ERROR(generate_ce_ids): inconsistent global ids")
 
@@ -713,12 +718,12 @@ static void generate_ce_ids(
 
   int * rank_buffer =
     xmalloc(
-      (((ids_available_global[0])?0:(grid_data->num_cells)) +
-       ((ids_available_global[1])?0:(grid_data->num_edges))) *
+      (((ids_available_global[0])?0:(num_cells)) +
+       ((ids_available_global[1])?0:(num_edges))) *
       sizeof(*rank_buffer));
   int * cell_ranks = rank_buffer;
   int * edge_ranks =
-    rank_buffer + ((ids_available_global[0])?0:(grid_data->num_cells));
+    rank_buffer + ((ids_available_global[0])?0:(num_cells));
 
   size_t * size_t_buffer =
     xmalloc((8 * (size_t)comm_size + 1) * sizeof(*size_t_buffer));
@@ -735,33 +740,37 @@ static void generate_ce_ids(
 
   if (!ids_available_global[0]) {
 
+    int * num_vertices_per_cell = grid_data->num_vertices_per_cell;
+    size_t * cell_to_vertex = grid_data->cell_to_vertex;
+    size_t * cell_to_vertex_offsets = grid_data->cell_to_vertex_offsets;
+
     { // compute the global maximum number of vertices per cell
-      for (size_t i = 0; i < grid_data->num_cells; ++i)
-        if (grid_data->num_vertices_per_cell[i] > max_num_vertices_per_cell)
-          max_num_vertices_per_cell = grid_data->num_vertices_per_cell[i];
+      for (size_t i = 0; i < num_cells; ++i)
+        if (num_vertices_per_cell[i] > max_num_vertices_per_cell)
+          max_num_vertices_per_cell = num_vertices_per_cell[i];
       yac_mpi_call(MPI_Allreduce(MPI_IN_PLACE, &max_num_vertices_per_cell, 1,
                                  MPI_INT, MPI_MAX, comm), comm);
     }
 
     cell_to_vertex_ids =
-      xmalloc(grid_data->num_cells * max_num_vertices_per_cell *
+      xmalloc(num_cells * max_num_vertices_per_cell *
               sizeof(*cell_to_vertex_ids));
 
-    for (size_t i = 0; i < grid_data->num_cells; ++i) {
+    for (size_t i = 0; i < num_cells; ++i) {
 
-      int curr_num_vertices = grid_data->num_vertices_per_cell[i];
+      int curr_num_vertices = num_vertices_per_cell[i];
       yac_int * curr_cell_to_vertex_ids =
         cell_to_vertex_ids + i * max_num_vertices_per_cell;
 
       int cell_rank;
       if (curr_num_vertices > 0) {
         size_t * curr_cell_vertices =
-          grid_data->cell_to_vertex + grid_data->cell_to_vertex_offsets[i];
+          cell_to_vertex + cell_to_vertex_offsets[i];
         size_t min_vertex = curr_cell_vertices[0];
-        curr_cell_to_vertex_ids[0] = grid_data->vertex_ids[min_vertex];
+        curr_cell_to_vertex_ids[0] = vertex_ids[min_vertex];
         for (int j = 1; j < curr_num_vertices; ++j) {
           size_t curr_vertex_idx = curr_cell_vertices[j];
-          yac_int curr_vertex_id = grid_data->vertex_ids[curr_vertex_idx];
+          yac_int curr_vertex_id = vertex_ids[curr_vertex_idx];
           insert_global_id(curr_cell_to_vertex_ids, j, curr_vertex_id);
           if (curr_cell_to_vertex_ids[0] == curr_vertex_id)
             min_vertex = curr_vertex_idx;
@@ -782,14 +791,15 @@ static void generate_ce_ids(
   if (!ids_available_global[1]) {
 
     edge_to_vertex_ids =
-      xmalloc(2 * grid_data->num_edges * sizeof(*edge_to_vertex_ids));
+      xmalloc(2 * num_edges * sizeof(*edge_to_vertex_ids));
+    yac_size_t_2_pointer edge_to_vertex = grid_data->edge_to_vertex;
 
-    for (size_t i = 0; i < grid_data->num_edges; ++i) {
+    for (size_t i = 0; i < num_edges; ++i) {
 
-      size_t * curr_edge_to_vertex = &(grid_data->edge_to_vertex[i][0]);
+      size_t * curr_edge_to_vertex = edge_to_vertex[i];
       yac_int * curr_edge_vertex_ids = edge_to_vertex_ids + 2 * i;
-      curr_edge_vertex_ids[0] = grid_data->vertex_ids[curr_edge_to_vertex[0]];
-      curr_edge_vertex_ids[1] = grid_data->vertex_ids[curr_edge_to_vertex[1]];
+      curr_edge_vertex_ids[0] = vertex_ids[curr_edge_to_vertex[0]];
+      curr_edge_vertex_ids[1] = vertex_ids[curr_edge_to_vertex[1]];
 
       if (curr_edge_vertex_ids[0] > curr_edge_vertex_ids[1]) {
         yac_int temp = curr_edge_vertex_ids[0];
@@ -837,12 +847,12 @@ static void generate_ce_ids(
 
   // pack send buffer
   if (!ids_available_global[0])
-    for (size_t i = 0; i < grid_data->num_cells; ++i)
+    for (size_t i = 0; i < num_cells; ++i)
       for (int j = 0; j < max_num_vertices_per_cell; ++j)
         send_buffer[total_sdispls[cell_ranks[i] + 1]++] =
           cell_to_vertex_ids[i * max_num_vertices_per_cell + j];
   if (!ids_available_global[1])
-    for (size_t i = 0; i < grid_data->num_edges; ++i)
+    for (size_t i = 0; i < num_edges; ++i)
       for (int j = 0; j < 2; ++j)
         send_buffer[total_sdispls[edge_ranks[i] + 1]++] =
           edge_to_vertex_ids[2 * i + j];
@@ -924,8 +934,8 @@ static void generate_ce_ids(
 
   yac_int * global_ids_buffer =
     xmalloc((recv_counts[0] + recv_counts[1] +
-             ((ids_available_global[0])?0:(grid_data->num_cells)) +
-             ((ids_available_global[1])?0:(grid_data->num_edges))) *
+             ((ids_available_global[0])?0:(num_cells)) +
+             ((ids_available_global[1])?0:(num_edges))) *
              sizeof(*global_ids_buffer));
   yac_int * send_global_ids = global_ids_buffer;
   yac_int * recv_global_ids =
@@ -951,20 +961,20 @@ static void generate_ce_ids(
     send_global_ids, total_sendcounts, total_sdispls,
     recv_global_ids, total_recvcounts, total_rdispls, comm);
 
-  if ((!ids_available_global[0]) && (grid_data->num_cells > 0))
+  if ((!ids_available_global[0]) && (num_cells > 0))
     grid_data->cell_ids =
-      xmalloc(grid_data->num_cells * sizeof(*grid_data->cell_ids));
-  if ((!ids_available_global[1]) && (grid_data->num_edges > 0))
+      xmalloc(num_cells * sizeof(*grid_data->cell_ids));
+  if ((!ids_available_global[1]) && (num_edges > 0))
     grid_data->edge_ids =
-      xmalloc(grid_data->num_edges * sizeof(grid_data->edge_ids));
+      xmalloc(num_edges * sizeof(grid_data->edge_ids));
 
   // unpack generated global ids
   if (!ids_available_global[0])
-    for (size_t i = 0; i < grid_data->num_cells; ++i)
+    for (size_t i = 0; i < num_cells; ++i)
       grid_data->cell_ids[i] =
         recv_global_ids[total_rdispls[cell_ranks[i]]++];
   if (!ids_available_global[1])
-    for (size_t i = 0; i < grid_data->num_edges; ++i)
+    for (size_t i = 0; i < num_edges; ++i)
       grid_data->edge_ids[i] =
         recv_global_ids[total_rdispls[edge_ranks[i]]++];
 
