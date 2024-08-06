@@ -115,6 +115,8 @@ libyac_core_a_SOURCES = \
     quicksort.c \
     quicksort_template.h \
     quicksort_template_2.h \
+    remote_point.c \
+    remote_point.h \
     sphere_part.c \
     sphere_part.h \
     utils_common.h \

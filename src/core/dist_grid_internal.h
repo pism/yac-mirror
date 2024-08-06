@@ -6,6 +6,7 @@
 #define DIST_GRID_INTERNAL_H
 
 #include "dist_grid.h"
+#include "remote_point.h"
 #include "geometry.h"
 
 struct yac_dist_grid;
@@ -32,31 +33,6 @@ struct yac_const_basic_grid_data {
   const_remote_point_infos_pointer vertex_owners;
   const_remote_point_infos_pointer edge_owners;
   const size_t count[3];
-};
-
-// information about a point on a remote process
-struct remote_point_info {
-  int rank;          // MPI rank
-  uint64_t orig_pos; // local id on the remote process
-};
-
-struct remote_point_infos {
-  int count;
-  union {
-    struct remote_point_info single; // valid if count == 1;
-    struct remote_point_info * multi; // valid if count != -1;
-  } data;
-};
-
-struct remote_point {
-  yac_int global_id;
-  struct remote_point_infos data;
-};
-
-struct remote_points {
-  struct remote_point * data;
-  size_t count;
-  struct remote_point_info buffer[];
 };
 
 /**
@@ -216,90 +192,6 @@ size_t yac_dist_grid_get_local_count(
 void yac_dist_grid_get_local_unmasked_points(
   struct yac_dist_grid * grid, struct yac_interp_field field,
   size_t ** indices, size_t * count);
-
-/**
- * generates an MPI Datatype for struct remote_point_info
- * @param[in] comm communicator
- * @return MPI Datatype for struct remote_point_info
- * @remark the user has to free the returned MPI Datatype using MPI_Type_free
- */
-MPI_Datatype yac_get_remote_point_info_mpi_datatype(MPI_Comm comm);
-
-/**
- * computes the maximum size required by MPI to pack the provided point
- * of type struct remote_point
- * @param[in] point         point for which the pack size is to be determined
- * @param[in] point_info_dt MPI Datatype for packing struct point_info
- * @param[in] comm          communicator
- * @return maximum packing size
- */
-int yac_remote_point_get_pack_size(
-  struct remote_point * point, MPI_Datatype point_info_dt, MPI_Comm comm);
-
-/**
- * packs a provided remote_point; this is simlar to MPI_Pack
- * @param[in]    point         remote_point to be packed
- * @param[inout] buffer        packing buffer
- * @param[in]    buffer_size   size of packing buffer
- * @param[inout] position      packing position
- * @param[in]    point_info_dt MPI Datatype for packing struct point_info
- * @param[in]    comm          communicator
- */
-void yac_remote_point_pack(
-  struct remote_point * point, void * buffer, int buffer_size, int * position,
-  MPI_Datatype point_info_dt, MPI_Comm comm);
-
-/**
- * unpacks and allocates a remote_point from a buffer; this is similar to
- * MPI_Unpack
- * @param[in]    buffer        packing buffer
- * @param[in]    buffer_size   size of packing buffer
- * @param[inout] position      unpacking position
- * @param[out]   point         unpacked point
- * @param[in]    point_info_dt MPI Datatype for unpacking struct point_info
- * @param[in]    comm          communicator
- */
-void yac_remote_point_unpack(
-  void * buffer, int buffer_size, int * position, struct remote_point * point,
-  MPI_Datatype point_info_dt, MPI_Comm comm);
-
-/**
- * computes the maximum size required by MPI to pack the provided points
- * of type struct remote_points
- * @param[in] points        points for which the pack size is to be determined
- * @param[in] point_info_dt MPI Datatype for unpacking struct point_info
- * @param[in] comm          communicator
- * @return maximum packing size
- */
-int yac_remote_points_get_pack_size(
-  struct remote_points * points, MPI_Datatype point_info_dt, MPI_Comm comm);
-
-/**
- * packs provided remote_points; this is simlar to MPI_Pack
- * @param[in]    points        remote_points to be packed
- * @param[inout] buffer        packing buffer
- * @param[in]    buffer_size   size of packing buffer
- * @param[inout] position      packing position
- * @param[in]    point_info_dt MPI Datatype for packing struct point_info
- * @param[in]    comm          communicator
- */
-void yac_remote_points_pack(
-  struct remote_points * points, void * buffer, int buffer_size, int * position,
-  MPI_Datatype point_info_dt, MPI_Comm comm);
-
-/**
- * unpacks and allocates remote_points from a buffer; this is similar to
- * MPI_Unpack
- * @param[in]    buffer        packing buffer
- * @param[in]    buffer_size   size of packing buffer
- * @param[inout] position      unpacking position
- * @param[out]   points        unpacked points
- * @param[in]    point_info_dt MPI Datatype for unpacking struct point_info
- * @param[in]    comm          communicator
- */
-void yac_remote_points_unpack(
-  void * buffer, int buffer_size, int * position,
-  struct remote_points ** points, MPI_Datatype point_info_dt, MPI_Comm comm);
 
 /**
  * allocates and returns remote_point informations for a list of selected points
