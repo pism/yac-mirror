@@ -3344,7 +3344,8 @@ static void test13() {
           ++collection_idx) {
       for (size_t j = 0, offset = collection_idx * 9;
             j < tgt_grid_data->num_cells; ++j) {
-        if (tgt_grid_data->core_cell_mask[j] &&
+        if (((tgt_grid_data->core_cell_mask == NULL) ||
+             tgt_grid_data->core_cell_mask[j]) &&
             (ref_tgt_field[tgt_grid_data->cell_ids[j]] != -1.0)) {
           if (fabs((ref_tgt_field[tgt_grid_data->cell_ids[j]] +
                     (double)offset) - tgt_data[collection_idx][j]) > 1e-3)
