@@ -375,7 +375,8 @@ static int compare_n_ids_reorder_reorder (
 static void determine_dist_cell_ranks(
   struct proc_sphere_part_node * proc_sphere_part,
   struct yac_basic_grid_data * grid_data, MPI_Comm comm, int ** dist_cell_ranks,
-  int * dist_cell_rank_counts, size_t * dist_cell_rank_offsets) {
+  int * dist_cell_rank_counts, size_t * dist_cell_rank_offsets,
+  int max_num_vertices_per_cell) {
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -387,13 +388,6 @@ static void determine_dist_cell_ranks(
   size_t offset = 0;
 
   int * core_cell_mask = grid_data->core_cell_mask;
-
-  // determine maximum number of vertices per cell
-  int max_num_vertices_per_cell = 0;
-  for (size_t i = 0; i < num_cells; ++i)
-    if (((core_cell_mask == NULL) || grid_data->core_cell_mask[i]) &&
-        (grid_data->num_vertices_per_cell[i] > max_num_vertices_per_cell))
-      max_num_vertices_per_cell = grid_data->num_vertices_per_cell[i];
 
   // set up a cell buffer required to compute the bounding circle of a cell
   struct yac_grid_cell cell;
@@ -680,7 +674,8 @@ static int * generate_vertex_ids(
 
 // generate global ids for all cells and edges (if non-existent)
 static void generate_ce_ids(
-  struct yac_basic_grid * grid, int * vertex_ranks, MPI_Comm comm) {
+  struct yac_basic_grid * grid, int * vertex_ranks,
+  int max_num_vertices_per_cell, MPI_Comm comm) {
 
   struct yac_basic_grid_data * grid_data = yac_basic_grid_get_data(grid);
 
@@ -704,13 +699,13 @@ static void generate_ce_ids(
                              MPI_INT, MPI_MAX, comm), comm);
 
   YAC_ASSERT(
-    (num_edges == 0) ||
-    (ids_available_local[1] == ids_available_global[1]),
+    (num_cells == 0) ||
+    (ids_available_local[0] == ids_available_global[0]),
     "ERROR(generate_ce_ids): inconsistent global ids")
 
   YAC_ASSERT(
-    (num_cells == 0) ||
-    (ids_available_local[0] == ids_available_global[0]),
+    (num_edges == 0) ||
+    (ids_available_local[1] == ids_available_global[1]),
     "ERROR(generate_ce_ids): inconsistent global ids")
 
   // if no ids have to be generated
@@ -736,21 +731,12 @@ static void generate_ce_ids(
   memset(sendcounts, 0, 2 * (size_t)comm_size * sizeof(*sendcounts));
 
   yac_int * cell_to_vertex_ids = NULL;
-  int max_num_vertices_per_cell = 0;
 
   if (!ids_available_global[0]) {
 
     int * num_vertices_per_cell = grid_data->num_vertices_per_cell;
     size_t * cell_to_vertex = grid_data->cell_to_vertex;
     size_t * cell_to_vertex_offsets = grid_data->cell_to_vertex_offsets;
-
-    { // compute the global maximum number of vertices per cell
-      for (size_t i = 0; i < num_cells; ++i)
-        if (num_vertices_per_cell[i] > max_num_vertices_per_cell)
-          max_num_vertices_per_cell = num_vertices_per_cell[i];
-      yac_mpi_call(MPI_Allreduce(MPI_IN_PLACE, &max_num_vertices_per_cell, 1,
-                                 MPI_INT, MPI_MAX, comm), comm);
-    }
 
     cell_to_vertex_ids =
       xmalloc(num_cells * max_num_vertices_per_cell *
@@ -1097,7 +1083,8 @@ static void check_core_masks(struct yac_basic_grid * grid) {
 // generate global ids for cells/vertices/edges (if they are missing)
 static void generate_global_ids(
   struct proc_sphere_part_node * proc_sphere_part,
-  struct yac_basic_grid * grid, int ** vertex_ranks_, MPI_Comm comm) {
+  struct yac_basic_grid * grid, int ** vertex_ranks_,
+  int max_num_vertices_per_cell, MPI_Comm comm) {
 
   // generate global ids for all vertices (if non-existent)
   int * vertex_ranks =
@@ -1106,7 +1093,7 @@ static void generate_global_ids(
 
   // generate global ids and core masks for all cell and edge
   // (if non-existent and required)
-  generate_ce_ids(grid, vertex_ranks, comm);
+  generate_ce_ids(grid, vertex_ranks, max_num_vertices_per_cell, comm);
 
   *vertex_ranks_ = vertex_ranks;
 }
@@ -1388,7 +1375,8 @@ static int compare_single_remote_point_global_id (
 // assigned to the local process in the YAC internal decomposition
 static struct remote_points ** generate_dist_remote_points(
   struct proc_sphere_part_node * proc_sphere_part,
-  struct yac_basic_grid * grid, int * vertex_ranks, MPI_Comm comm) {
+  struct yac_basic_grid * grid, int * vertex_ranks,
+  int max_num_vertices_per_cell, MPI_Comm comm) {
 
   struct yac_basic_grid_data * grid_data =
     yac_basic_grid_get_data(grid);
@@ -1411,7 +1399,7 @@ static struct remote_points ** generate_dist_remote_points(
   // partition overlaps with the respective cell
   determine_dist_cell_ranks(
     proc_sphere_part, grid_data, comm,
-    &rank_buffer, num_cell_ranks, dist_cell_rank_offsets);
+    &rank_buffer, num_cell_ranks, dist_cell_rank_offsets, max_num_vertices_per_cell);
 
   size_t rank_buffer_array_size = dist_cell_rank_offsets[grid_data->num_cells];
 
@@ -2221,6 +2209,39 @@ static struct bounding_circle * generate_cell_bounding_circles(
   return cell_bnd_circles;
 }
 
+// compute the global maximum number of vertices per cell
+// (this is requied by various operations that require the exchange of
+//  cell data; using varying number of vertices per cell would make
+//  these exchanges much more complicated)
+static int get_max_num_vertices_per_cell(
+  struct yac_basic_grid_data * grid_data, MPI_Comm comm) {
+
+  size_t num_cells = grid_data->num_cells;
+  int * num_vertices_per_cell = grid_data->num_vertices_per_cell;
+  int * core_cell_mask = grid_data->core_cell_mask;
+
+  int max_num_vertices_per_cell = 0;
+
+  // if there is a core mask for cells
+  if (core_cell_mask) {
+    for (size_t i = 0; i < num_cells; ++i)
+      if (core_cell_mask[i] &&
+          (num_vertices_per_cell[i] > max_num_vertices_per_cell))
+        max_num_vertices_per_cell = num_vertices_per_cell[i];
+  } else {
+    for (size_t i = 0; i < num_cells; ++i)
+      if (num_vertices_per_cell[i] > max_num_vertices_per_cell)
+        max_num_vertices_per_cell = num_vertices_per_cell[i];
+  }
+
+  yac_mpi_call(
+    MPI_Allreduce(
+      MPI_IN_PLACE, &max_num_vertices_per_cell, 1, MPI_INT, MPI_MAX, comm),
+    comm);
+
+  return max_num_vertices_per_cell;
+}
+
 static struct yac_dist_grid generate_dist_grid(
   struct proc_sphere_part_node * proc_sphere_part,
   struct yac_basic_grid * grid, MPI_Comm comm) {
@@ -2231,14 +2252,8 @@ static struct yac_dist_grid generate_dist_grid(
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
 
   // compute the global maximum number of vertices per cell
-  int max_num_vertices_per_cell = 0;
-  {
-    for (size_t i = 0; i < grid_data->num_cells; ++i)
-      if (grid_data->num_vertices_per_cell[i] > max_num_vertices_per_cell)
-        max_num_vertices_per_cell = grid_data->num_vertices_per_cell[i];
-    yac_mpi_call(MPI_Allreduce(MPI_IN_PLACE, &max_num_vertices_per_cell, 1,
-                               MPI_INT, MPI_MAX, comm), comm);
-  }
+  int max_num_vertices_per_cell =
+    get_max_num_vertices_per_cell(grid_data, comm);
 
   // check core masks for consistency
   // (should contain no valid cell/edge connected to an invalid edge/vertex)
@@ -2247,12 +2262,14 @@ static struct yac_dist_grid generate_dist_grid(
 
   // generate global ids for cells/vertices/edges (if they are missing)
   int * vertex_ranks;
-  generate_global_ids(proc_sphere_part, grid, &vertex_ranks, comm);
+  generate_global_ids(
+    proc_sphere_part, grid, &vertex_ranks, max_num_vertices_per_cell, comm);
 
   // generate owner information for all cell/vertices/edges that may be
   // assigned to the local process in the YAC internal decomposition
   struct remote_points ** dist_owner =
-    generate_dist_remote_points(proc_sphere_part, grid, vertex_ranks, comm);
+    generate_dist_remote_points(
+      proc_sphere_part, grid, vertex_ranks, max_num_vertices_per_cell, comm);
   free(vertex_ranks);
 
   // generate global ids data from distributed owner information
