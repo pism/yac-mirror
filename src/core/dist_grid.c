@@ -2718,7 +2718,8 @@ static size_t yac_dist_grid_get_total_count(
     (location == YAC_LOC_CORNER) ||
     (location == YAC_LOC_EDGE),
     "ERROR(yac_dist_grid_get_total_count): invalid location")
-  return dist_grid->total_count[location];
+  size_t * total_count = dist_grid->total_count;
+  return total_count[location];
 }
 
 // returns the original number of cells/vertices/edges in the local
@@ -2731,7 +2732,8 @@ static size_t yac_dist_grid_get_count(
     (location == YAC_LOC_CORNER) ||
     (location == YAC_LOC_EDGE),
     "ERROR(yac_dist_grid_get_count): invalid location")
-  return dist_grid->count[location];
+  size_t * count = dist_grid->count;
+  return count[location];
 }
 
 static int const * yac_dist_grid_get_owner_mask(
