@@ -2718,8 +2718,20 @@ static size_t yac_dist_grid_get_total_count(
     (location == YAC_LOC_CORNER) ||
     (location == YAC_LOC_EDGE),
     "ERROR(yac_dist_grid_get_total_count): invalid location")
-  size_t * total_count = dist_grid->total_count;
-  return total_count[location];
+  return dist_grid->total_count[location];
+}
+
+// returns the original number of cells/vertices/edges in the local
+// part of the distributed directory
+static size_t yac_dist_grid_get_count(
+  struct yac_dist_grid * dist_grid, enum yac_location location) {
+
+  YAC_ASSERT(
+    (location == YAC_LOC_CELL) ||
+    (location == YAC_LOC_CORNER) ||
+    (location == YAC_LOC_EDGE),
+    "ERROR(yac_dist_grid_get_count): invalid location")
+  return dist_grid->count[location];
 }
 
 static int const * yac_dist_grid_get_owner_mask(
@@ -2751,29 +2763,28 @@ static yac_int const * yac_dist_grid_get_global_ids(
 // out by the field
 void yac_dist_grid_get_local_unmasked_points(
   struct yac_dist_grid * dist_grid, struct yac_interp_field field,
-  size_t ** indices, size_t * count) {
+  size_t ** indices, size_t * num_indices) {
 
   int const * field_mask = yac_dist_grid_get_field_mask(dist_grid, field);
 
-  size_t total_count =
-    yac_dist_grid_get_total_count(dist_grid, field.location);
+  size_t count = yac_dist_grid_get_count(dist_grid, field.location);
   int const * owner_mask =
     yac_dist_grid_get_owner_mask(dist_grid, field.location);
 
-  size_t * temp_indices = xmalloc(total_count * sizeof(*temp_indices));
+  size_t * temp_indices = xmalloc(count * sizeof(*temp_indices));
 
-  size_t count_ = 0;
+  size_t num_indices_ = 0;
 
   if (field_mask != NULL) {
-    for (size_t i = 0; i < total_count; ++i)
-      if (owner_mask[i] && field_mask[i]) temp_indices[count_++] = i;
+    for (size_t i = 0; i < count; ++i)
+      if (owner_mask[i] && field_mask[i]) temp_indices[num_indices_++] = i;
   } else {
-    for (size_t i = 0; i < total_count; ++i)
-      if (owner_mask[i]) temp_indices[count_++] = i;
+    for (size_t i = 0; i < count; ++i)
+      if (owner_mask[i]) temp_indices[num_indices_++] = i;
   }
 
-  *indices = xrealloc(temp_indices, count_ * sizeof(**indices));
-  *count = count_;
+  *indices = xrealloc(temp_indices, num_indices_ * sizeof(**indices));
+  *num_indices = num_indices_;
 }
 
 static struct yac_field_data * yac_dist_grid_get_field_data(
@@ -2814,8 +2825,8 @@ yac_const_coordinate_pointer yac_dist_grid_get_field_coords(
 size_t yac_dist_grid_get_unmasked_local_count(
   struct yac_dist_grid * dist_grid, struct yac_interp_field field) {
 
-  size_t total_count =
-    yac_dist_grid_get_total_count(dist_grid, field.location);
+  size_t count =
+    yac_dist_grid_get_count(dist_grid, field.location);
 
   int const * field_mask = yac_dist_grid_get_field_mask(dist_grid, field);
   if (field_mask == NULL)
@@ -2825,7 +2836,7 @@ size_t yac_dist_grid_get_unmasked_local_count(
     yac_dist_grid_get_owner_mask(dist_grid, field.location);
 
   size_t unmasked_local_count = 0;
-  for (size_t i = 0; i < total_count; ++i)
+  for (size_t i = 0; i < count; ++i)
     if (owner_mask[i] && field_mask[i]) ++unmasked_local_count;
   return unmasked_local_count;
 }
@@ -4495,8 +4506,8 @@ static void yac_dist_grid_get_n_unmasked_local_points(
   struct yac_dist_grid * dist_grid, struct yac_interp_field field,
   int comm_rank, size_t n, struct single_remote_point * points) {
 
-  size_t total_count =
-    yac_dist_grid_get_total_count(dist_grid, field.location);
+  size_t count =
+    yac_dist_grid_get_count(dist_grid, field.location);
   int const * field_mask = yac_dist_grid_get_field_mask(dist_grid, field);
   int const * owner_mask =
     yac_dist_grid_get_owner_mask(dist_grid, field.location);
@@ -4505,7 +4516,7 @@ static void yac_dist_grid_get_n_unmasked_local_points(
 
   if (field_mask == NULL) {
 
-    for (size_t i = 0, j = 0; i < total_count; ++i) {
+    for (size_t i = 0, j = 0; i < count; ++i) {
       if (owner_mask[i]) {
         points[j].global_id = global_ids[i];
         points[j].data.rank = comm_rank;
@@ -4516,7 +4527,7 @@ static void yac_dist_grid_get_n_unmasked_local_points(
 
   } else {
 
-    for (size_t i = 0, j = 0; i < total_count; ++i) {
+    for (size_t i = 0, j = 0; i < count; ++i) {
       if (owner_mask[i] && field_mask[i]) {
         points[j].global_id = global_ids[i];
         points[j].data.rank = comm_rank;
