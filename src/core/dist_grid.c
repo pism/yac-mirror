@@ -236,17 +236,12 @@ static int * determine_edge_owner_mask(
 // mask sure that each cell/vertex/edge is owned by only one process of
 // the distributed directory
 static void generate_owner_masks(
-  struct yac_dist_grid * dist_grid,
-  struct proc_sphere_part_node * proc_sphere_part, int comm_rank) {
+  struct yac_dist_grid * dist_grid, int comm_rank, int * vertex_owner) {
 
   // determine distributed owner for vertices in the local part of the
   // distributed grid
   int * vertex_owner_mask =
-    ((dist_grid->owner_mask[YAC_LOC_CORNER] =
-        xmalloc(dist_grid->count[YAC_LOC_CORNER] * sizeof(*vertex_owner_mask))));
-  yac_proc_sphere_part_do_point_search(
-    proc_sphere_part, dist_grid->vertex_coordinates,
-    dist_grid->count[YAC_LOC_CORNER], vertex_owner_mask);
+    (dist_grid->owner_mask[YAC_LOC_CORNER] = vertex_owner);
   for (size_t i = 0; i < dist_grid->count[YAC_LOC_CORNER]; ++i)
     vertex_owner_mask[i] = vertex_owner_mask[i] == comm_rank;
 
@@ -1898,8 +1893,8 @@ static struct yac_field_data * field_data_init(
 static void redistribute_vertex_data(
   struct yac_basic_grid * grid,
   struct remote_points * dist_vertex_owner, MPI_Comm comm,
-  MPI_Datatype dt_coord,
-  yac_coordinate_pointer * vertex_coordinates_,
+  MPI_Datatype dt_coord, int * vertex_ranks,
+  yac_coordinate_pointer * vertex_coordinates_, int ** vertex_owner_,
   struct yac_field_data ** vertex_field_data_) {
 
   struct yac_basic_grid_data * grid_data = yac_basic_grid_get_data(grid);
@@ -1924,6 +1919,10 @@ static void redistribute_vertex_data(
   xt_redist_s_exchange1(
     redist_vertex_coords, grid_data->vertex_coordinates, vertex_coordinates);
 
+  // get owners of all vertices
+  int * vertex_owner = xmalloc(num_vertices * sizeof(*vertex_owner));
+  xt_redist_s_exchange1(redist_vertex_int, vertex_ranks, vertex_owner);
+
   // get field data
   struct yac_field_data * vertex_field_data =
     field_data_init(
@@ -1934,6 +1933,7 @@ static void redistribute_vertex_data(
   xt_redist_delete(redist_vertex_coords);
 
   *vertex_coordinates_ = vertex_coordinates;
+  *vertex_owner_ = vertex_owner;
   *vertex_field_data_ = vertex_field_data;
 }
 
@@ -2270,10 +2270,11 @@ static struct yac_dist_grid generate_dist_grid(
   // and generate it if required
   check_core_masks(grid);
 
-  // generate global ids for cells/vertices/edges (if they are missing)
   int * vertex_ranks; // for each vertex in the user-provided grid data this
                       // array contains the owner in the YAC internal
                       // decomposition
+
+  // generate global ids for cells/vertices/edges (if they are missing)
   generate_global_ids(
     proc_sphere_part, grid, &vertex_ranks, max_num_vertices_per_cell, comm);
 
@@ -2282,7 +2283,6 @@ static struct yac_dist_grid generate_dist_grid(
   struct remote_points ** dist_owner =
     generate_dist_remote_points(
       proc_sphere_part, grid, vertex_ranks, max_num_vertices_per_cell, comm);
-  free(vertex_ranks);
 
   // extract global ids data from distributed owner information
   size_t num_cells, num_vertices, num_edges;
@@ -2305,10 +2305,12 @@ static struct yac_dist_grid generate_dist_grid(
   // redistribute vertex information from user to
   // YAC internal decomposition
   yac_coordinate_pointer vertex_coordinates;
+  int * vertex_owner;
   struct yac_field_data * vertex_field_data;
   redistribute_vertex_data(
-    grid, dist_owner[YAC_LOC_CORNER], comm, dt_coord,
-    &vertex_coordinates, &vertex_field_data);
+    grid, dist_owner[YAC_LOC_CORNER], comm, dt_coord, vertex_ranks,
+    &vertex_coordinates, &vertex_owner, &vertex_field_data);
+  free(vertex_ranks);
 
   // redistribute edge information from user to
   // YAC internal decomposition
@@ -2379,7 +2381,7 @@ static struct yac_dist_grid generate_dist_grid(
         dist_grid.count[location], dist_owner[location]);
 
   // mask sure that each cell/vertex/edge is valid only on one process
-  generate_owner_masks(&dist_grid, proc_sphere_part, comm_rank);
+  generate_owner_masks(&dist_grid, comm_rank, vertex_owner);
 
   for (int i = 0; i < 3; ++i) {
     free(dist_owner[i]->data);
