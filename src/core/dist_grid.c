@@ -1419,6 +1419,12 @@ static struct remote_points ** generate_dist_remote_points(
     vertex_ranks, grid, comm, dist_edge_rank_offsets,
     num_edge_ranks, num_vertex_ranks, &rank_buffer, &rank_buffer_array_size);
 
+  int * dist_cell_ranks = rank_buffer;
+  int * dist_vertex_ranks =
+    rank_buffer + dist_edge_rank_offsets[grid_data->num_edges];
+  int * dist_edge_ranks =
+    rank_buffer + dist_cell_rank_offsets[grid_data->num_cells];
+
   free(dist_rank_offsets);
 
   //-------------------------------------------------------------------
@@ -1441,31 +1447,33 @@ static struct remote_points ** generate_dist_remote_points(
 
   struct {
     size_t count;
+    int * ranks;
     int * num_ranks;
     yac_int * ids;
   } cve_data[3] =
     {{.count = grid_data->num_cells,
+      .ranks = dist_cell_ranks,
       .num_ranks = num_cell_ranks,
       .ids = grid_data->cell_ids},
-     {.count = grid_data->num_edges,
-      .num_ranks = num_edge_ranks,
-      .ids = grid_data->edge_ids},
      {.count = grid_data->num_vertices,
+      .ranks = dist_vertex_ranks,
       .num_ranks = num_vertex_ranks,
-      .ids = grid_data->vertex_ids}};
-  size_t offset = 0;
+      .ids = grid_data->vertex_ids},
+     {.count = grid_data->num_edges,
+      .ranks = dist_edge_ranks,
+      .num_ranks = num_edge_ranks,
+      .ids = grid_data->edge_ids}};
 
   // determine number of cells/vertices/edges that have to be
   // sent to other processes
   for (int location = 0; location < 3; ++location) {
     size_t count = cve_data[location].count;
+    int * ranks = cve_data[location].ranks;
     int * num_ranks = cve_data[location].num_ranks;
-    for (size_t i = 0; i < count; ++i) {
+    for (size_t i = 0, k = 0; i < count; ++i) {
       int curr_num_ranks = num_ranks[i];
-      int * ranks = rank_buffer + offset;
-      offset += (size_t)curr_num_ranks;
-      for (int j = 0; j < curr_num_ranks; ++j)
-        sendcounts[3 * ranks[j] + location]++;
+      for (int j = 0; j < curr_num_ranks; ++j, ++k)
+        sendcounts[3 * ranks[k] + location]++;
     }
   }
 
@@ -1499,18 +1507,16 @@ static struct remote_points ** generate_dist_remote_points(
     id_pos_buffer + local_data_count;
 
   // pack cell/edge/vertex information for distributed owners
-  offset = 0;
   for (int location = 0; location < 3; ++location) {
     size_t count = cve_data[location].count;
+    int * ranks = cve_data[location].ranks;
     int * num_ranks = cve_data[location].num_ranks;
     yac_int * ids = cve_data[location].ids;
-    for (size_t i = 0; i < count; ++i) {
+    for (size_t i = 0, k = 0; i < count; ++i) {
       int curr_num_ranks = num_ranks[i];
-      int * ranks = rank_buffer + offset;
-      offset += (size_t)curr_num_ranks;
       yac_int global_id = ids[i];
-      for (int j = 0; j < curr_num_ranks; ++j) {
-        size_t pos = sdispls[3 * ranks[j] + location + 1]++;
+      for (int j = 0; j < curr_num_ranks; ++j, ++k) {
+        size_t pos = sdispls[3 * ranks[k] + location + 1]++;
         id_pos_send_buffer[pos].global_id = global_id;
         id_pos_send_buffer[pos].orig_pos = i;
       }
@@ -1611,11 +1617,6 @@ static struct remote_points ** generate_dist_remote_points(
   free(temp_buffer);
   free(size_t_buffer);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
-
-  // switch from cell/edge/vertex order to cell/vertex/edge
-  struct remote_points * temp_dist_owners = dist_owners[1];
-  dist_owners[1] = dist_owners[2];
-  dist_owners[2] = temp_dist_owners;
 
   return dist_owners;
 }
