@@ -87,22 +87,33 @@ struct temp_field_data {
 // warning: when changing this, ensure that struct yac_const_basic_grid_data is
 // changed accordingly
 struct yac_dist_grid {
-  yac_coordinate_pointer vertex_coordinates;
-  yac_int * ids[3];
+  yac_coordinate_pointer vertex_coordinates; // Cartesian coordinates of all edges
+  yac_int * ids[3];                          // global cell/vertex/edge ids
   int * num_vertices_per_cell;
-  size_t * cell_to_vertex;
+  size_t * cell_to_vertex;                   // vertices of cell i:
+                                             // cell_to_vertex[cell_to_vertex_offsets[i]]@num_vertices_per_cell[i]
   size_t * cell_to_vertex_offsets;
-  size_t * cell_to_edge;
+  size_t * cell_to_edge;                     // edges of cell i:
+                                             // cell_to_edge[cell_to_edge_offsets[i]]@num_vertices_per_cell[i]
   size_t * cell_to_edge_offsets;
   yac_size_t_2_pointer edge_to_vertex;
-  struct bounding_circle * cell_bnd_circles;
+  struct bounding_circle * cell_bnd_circles; // bounding circle for all cells
   enum yac_edge_type * edge_type;
-  struct remote_point_infos * owners[3];   // original owner(s)
-  size_t total_count[3];
-  size_t count[3];
-  int * core_mask[3];
-  yac_int * sorted_ids[3];
-  size_t * sorted_reorder_idx[3];
+  struct remote_point_infos * owners[3];     // information for cells/vertices/edges about
+                                             // their position in the user decomposition
+  size_t total_count[3];                     // current number of cells/vertices/edges in the
+                                             // distributed grid (can increase over time if
+                                             // for example a NNN search results contains
+                                             // data from other processes)
+  size_t count[3];                           // number of cells/vertices/edges after the initial
+                                             // generation of the distributed grid
+  int * core_mask[3];                        // each cell/vertex/edge is owned by exactly one
+                                             // process in the distributed grid
+  yac_int * sorted_ids[3];                   // sorted copy of "ids" arrays
+  size_t * sorted_reorder_idx[3];            // sorted_ids[i][j] = ids[i][sorted_reorder_idx[j]]
+                                             // with:
+                                             //   i in [0;2]
+                                             //   j in [0;total_count(i)[
   struct yac_field_data_set * field_data;
   MPI_Comm comm;
 };
