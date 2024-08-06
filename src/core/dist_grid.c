@@ -1193,6 +1193,7 @@ static void determine_dist_edge_ranks(
 
     int edge_rank_count = 0;
 
+    // only distribute valid edges
     if ((core_edge_mask == NULL) || grid_data->core_edge_mask[i]) {
 
       int cell_rank_counts[2] = {0, 0};
@@ -1378,10 +1379,8 @@ static struct remote_points ** generate_dist_remote_points(
   struct yac_basic_grid * grid, int * vertex_ranks,
   int max_num_vertices_per_cell, MPI_Comm comm) {
 
-  struct yac_basic_grid_data * grid_data =
-    yac_basic_grid_get_data(grid);
+  struct yac_basic_grid_data * grid_data = yac_basic_grid_get_data(grid);
 
-  // determine dist ranks for all cells based on their bounding circles
   int * rank_buffer;
   int * num_ranks_buffer =
     xmalloc((grid_data->num_cells + grid_data->num_vertices + grid_data->num_edges) *
@@ -1395,8 +1394,13 @@ static struct remote_points ** generate_dist_remote_points(
   size_t * dist_cell_rank_offsets = dist_rank_offsets;
   size_t * dist_edge_rank_offsets = dist_rank_offsets + grid_data->num_cells;
 
+  //-------------------------------------------------------------------
+  // determine for all cells/vertices/edges that ranks of the processes
+  // that require them according to the YAC internal decomposition
+  //-------------------------------------------------------------------
+
   // determine for all cells the ranks of the processes whose YAC internal
-  // partition overlaps with the respective cell
+  // partition overlaps with the bounding circle of the respective cell
   determine_dist_cell_ranks(
     proc_sphere_part, grid_data, comm,
     &rank_buffer, num_cell_ranks, dist_cell_rank_offsets, max_num_vertices_per_cell);
@@ -1405,17 +1409,28 @@ static struct remote_points ** generate_dist_remote_points(
 
   // determine for all edges the ranks of the processes whose YAC internal
   // partition overlaps with the respective edge
+  // (edges connected to a cell use the ranks of the cell;
+  //  edges not connected to any cell use a bounding circle to determine
+  //  the ranks)
   determine_dist_edge_ranks(
     proc_sphere_part, grid, comm, dist_cell_rank_offsets, dist_edge_rank_offsets,
     num_cell_ranks, num_edge_ranks, &rank_buffer, &rank_buffer_array_size);
 
   // determine for all vertices the ranks of the processes whose YAC internal
   // partition overlaps with the respective vertex
+  // (vertices connected to an edge use the ranks of the edge;
+  //  vertices not connected to any edge directly determine the rank using
+  //  the YAC internal decomposition)
   determine_dist_vertex_ranks(
     vertex_ranks, grid, comm, dist_edge_rank_offsets,
     num_edge_ranks, num_vertex_ranks, &rank_buffer, &rank_buffer_array_size);
 
   free(dist_rank_offsets);
+
+  //-------------------------------------------------------------------
+  // inform all processes about the cells/vertices/edges that they
+  // require according to the YAC internal decomposition
+  //-------------------------------------------------------------------
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -1581,6 +1596,9 @@ static struct remote_points ** generate_dist_remote_points(
       (unique_ids = xrealloc(unique_ids, num_unique_ids * sizeof(*unique_ids)));
     dist_owners[location]->count = num_unique_ids;
 
+    // compact received information
+    // (each global id is only stored once and can have multiple
+    //  original owners)
     for (size_t i = 0, l = 0, offset = 0; i < num_unique_ids; ++i) {
       int curr_count = unique_ids[i].data.count;
       if (curr_count == 1) {
@@ -2261,7 +2279,9 @@ static struct yac_dist_grid generate_dist_grid(
   check_core_masks(grid);
 
   // generate global ids for cells/vertices/edges (if they are missing)
-  int * vertex_ranks;
+  int * vertex_ranks; // for each vertex in the user-provided grid data this
+                      // array contains the owner in the YAC internal
+                      // decomposition
   generate_global_ids(
     proc_sphere_part, grid, &vertex_ranks, max_num_vertices_per_cell, comm);
 
@@ -2272,7 +2292,7 @@ static struct yac_dist_grid generate_dist_grid(
       proc_sphere_part, grid, vertex_ranks, max_num_vertices_per_cell, comm);
   free(vertex_ranks);
 
-  // generate global ids data from distributed owner information
+  // extract global ids data from distributed owner information
   size_t num_cells, num_vertices, num_edges;
   yac_int * cell_ids, * vertex_ids, * edge_ids;
   yac_int * sorted_cell_ids, * sorted_vertex_ids, * sorted_edge_ids;
