@@ -374,13 +374,13 @@ static int compare_n_ids_reorder_reorder (
 // distributed grid
 static void determine_dist_cell_ranks(
   struct proc_sphere_part_node * proc_sphere_part,
-  struct yac_basic_grid_data * grid, MPI_Comm comm, int ** dist_cell_ranks,
+  struct yac_basic_grid_data * grid_data, MPI_Comm comm, int ** dist_cell_ranks,
   int * dist_cell_rank_counts, size_t * dist_cell_rank_offsets) {
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  size_t num_cells = grid->num_cells;
+  size_t num_cells = grid_data->num_cells;
   int * ranks_buffer = xmalloc((size_t)comm_size * sizeof(*ranks_buffer));
   size_t dist_cell_ranks_array_size = num_cells;
   int * dist_cell_ranks_ = xmalloc(num_cells * sizeof(*dist_cell_ranks_));
@@ -389,10 +389,11 @@ static void determine_dist_cell_ranks(
   // determine maximum number of vertices per cell
   int max_num_vertices_per_cell = 0;
   for (size_t i = 0; i < num_cells; ++i)
-    if (grid->core_cell_mask[i] &&
-        (grid->num_vertices_per_cell[i] > max_num_vertices_per_cell))
-      max_num_vertices_per_cell = grid->num_vertices_per_cell[i];
+    if (grid_data->core_cell_mask[i] &&
+        (grid_data->num_vertices_per_cell[i] > max_num_vertices_per_cell))
+      max_num_vertices_per_cell = grid_data->num_vertices_per_cell[i];
 
+  // set up a cell buffer required to compute the bounding circle of a cell
   struct yac_grid_cell cell;
   cell.coordinates_xyz =
     xmalloc(
@@ -400,13 +401,13 @@ static void determine_dist_cell_ranks(
   cell.edge_type =
     xmalloc((size_t)max_num_vertices_per_cell * sizeof(*(cell.edge_type)));
 
-  size_t * cell_to_vertex = grid->cell_to_vertex;
-  size_t * cell_to_vertex_offsets = grid->cell_to_vertex_offsets;
-  size_t * cell_to_edge = grid->cell_to_edge;
-  size_t * cell_to_edge_offsets = grid->cell_to_edge_offsets;
-  yac_coordinate_pointer vertex_coordinates = grid->vertex_coordinates;
-  enum yac_edge_type * edge_type = grid->edge_type;
-  int * num_vertices_per_cell = grid->num_vertices_per_cell;
+  size_t * cell_to_vertex = grid_data->cell_to_vertex;
+  size_t * cell_to_vertex_offsets = grid_data->cell_to_vertex_offsets;
+  size_t * cell_to_edge = grid_data->cell_to_edge;
+  size_t * cell_to_edge_offsets = grid_data->cell_to_edge_offsets;
+  yac_coordinate_pointer vertex_coordinates = grid_data->vertex_coordinates;
+  enum yac_edge_type * edge_type = grid_data->edge_type;
+  int * num_vertices_per_cell = grid_data->num_vertices_per_cell;
 
   // generate a bounding circle for each cell and use it to determine
   // ranks of the processes that require this cell
@@ -414,34 +415,44 @@ static void determine_dist_cell_ranks(
 
     int rank_count;
 
-    if (grid->core_cell_mask[i]) {
+    // we only have to consider valid cells
+    if (grid_data->core_cell_mask[i]) {
 
-      // get bounding circle for current cell
       cell.num_corners = num_vertices_per_cell[i];
-      size_t * curr_cell_to_vertex =
-        cell_to_vertex + cell_to_vertex_offsets[i];
-      size_t * curr_cell_to_edge =
-        cell_to_edge + cell_to_edge_offsets[i];
-      for (int j = 0; j < num_vertices_per_cell[i]; ++j) {
-        yac_coordinate_pointer curr_vertex_coords =
-          vertex_coordinates + curr_cell_to_vertex[j];
-        for (int k = 0; k < 3; ++k)
-          cell.coordinates_xyz[j][k] = (*curr_vertex_coords)[k];
-        cell.edge_type[j] = edge_type[curr_cell_to_edge[j]];
-      }
 
+      // if the cell actually has corners
       if (cell.num_corners > 0) {
 
+        // extract single cell from the grid_data data
+        size_t * curr_cell_to_vertex =
+          cell_to_vertex + cell_to_vertex_offsets[i];
+        size_t * curr_cell_to_edge =
+          cell_to_edge + cell_to_edge_offsets[i];
+        for (int j = 0; j < num_vertices_per_cell[i]; ++j) {
+          yac_coordinate_pointer curr_vertex_coords =
+            vertex_coordinates + curr_cell_to_vertex[j];
+          for (int k = 0; k < 3; ++k)
+            cell.coordinates_xyz[j][k] = (*curr_vertex_coords)[k];
+          cell.edge_type[j] = edge_type[curr_cell_to_edge[j]];
+        }
+
+        // generate bounding circle for the current cell
         struct bounding_circle bnd_circle;
         yac_get_cell_bounding_circle(cell, &bnd_circle);
 
+        // determine all processes whose part of the YAC internal
+        // decomposition overlaps with the bounding circle of the
+        // current cell
         yac_proc_sphere_part_do_bnd_circle_search(
           proc_sphere_part, bnd_circle, ranks_buffer, &rank_count);
-      } else {
+
+      } else { // cells without corners are all assigned to process 0
+
         ranks_buffer[0] = 0;
         rank_count = 1;
       }
-    } else {
+
+    } else { // invalid cells are not distributed
       rank_count = 0;
     }
 
@@ -455,6 +466,7 @@ static void determine_dist_cell_ranks(
     offset += (size_t)rank_count;
   }
 
+  // the (n+1)'th entry contains the total number ranks (SUM(dist_cell_rank_counts))
   dist_cell_rank_offsets[num_cells] = offset;
 
   free(cell.edge_type);
