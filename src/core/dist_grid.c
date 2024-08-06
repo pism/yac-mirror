@@ -24,6 +24,14 @@
 #include "interp_grid.h"
 #include "field_data_set.h"
 
+#define CHECK_LOCATION(caller) \
+  YAC_ASSERT_F( \
+    (location == YAC_LOC_CELL) || \
+    (location == YAC_LOC_CORNER) || \
+    (location == YAC_LOC_EDGE), \
+    "ERROR(%s): \"%d\" is not a invalid location", \
+    caller, (int)location)
+
 struct single_remote_point {
   yac_int global_id;
   struct remote_point_info data;
@@ -2412,8 +2420,7 @@ static void setup_search_data(struct yac_dist_grid_pair * dist_grid_pair) {
   }
 }
 
-static struct proc_sphere_part_node *
-generate_dist_grid_decomposition(
+static struct proc_sphere_part_node * generate_dist_grid_decomposition(
   struct yac_basic_grid * grid_a, struct yac_basic_grid * grid_b,
   MPI_Comm comm) {
 
@@ -2533,11 +2540,7 @@ struct yac_const_basic_grid_data * yac_dist_grid_get_basic_grid_data(
 size_t yac_dist_grid_get_local_count(
   struct yac_dist_grid * dist_grid, enum yac_location location) {
 
-  YAC_ASSERT(
-    (location == YAC_LOC_CELL) ||
-    (location == YAC_LOC_CORNER) ||
-    (location == YAC_LOC_EDGE),
-    "ERROR(yac_dist_grid_get_local_count): invalid location")
+  CHECK_LOCATION("yac_dist_grid_get_local_count")
   size_t local_count = 0;
   size_t count = dist_grid->count[location];
   int * owner_mask = dist_grid->owner_mask[location];
@@ -2551,11 +2554,7 @@ size_t yac_dist_grid_get_local_count(
 static size_t yac_dist_grid_get_total_count(
   struct yac_dist_grid * dist_grid, enum yac_location location) {
 
-  YAC_ASSERT(
-    (location == YAC_LOC_CELL) ||
-    (location == YAC_LOC_CORNER) ||
-    (location == YAC_LOC_EDGE),
-    "ERROR(yac_dist_grid_get_total_count): invalid location")
+  CHECK_LOCATION("yac_dist_grid_get_total_count")
   size_t * total_count = dist_grid->total_count;
   return total_count[location];
 }
@@ -2565,11 +2564,7 @@ static size_t yac_dist_grid_get_total_count(
 static size_t yac_dist_grid_get_count(
   struct yac_dist_grid * dist_grid, enum yac_location location) {
 
-  YAC_ASSERT(
-    (location == YAC_LOC_CELL) ||
-    (location == YAC_LOC_CORNER) ||
-    (location == YAC_LOC_EDGE),
-    "ERROR(yac_dist_grid_get_count): invalid location")
+  CHECK_LOCATION("yac_dist_grid_get_count")
   size_t * count = dist_grid->count;
   return count[location];
 }
@@ -2577,11 +2572,7 @@ static size_t yac_dist_grid_get_count(
 static int const * yac_dist_grid_get_owner_mask(
   struct yac_dist_grid * dist_grid, enum yac_location location) {
 
-  YAC_ASSERT(
-    (location == YAC_LOC_CELL) ||
-    (location == YAC_LOC_CORNER) ||
-    (location == YAC_LOC_EDGE),
-    "ERROR(yac_dist_grid_get_owner_mask): invalid location")
+  CHECK_LOCATION("yac_dist_grid_get_owner_mask")
   int ** owner_mask = dist_grid->owner_mask;
   return owner_mask[location];
 }
@@ -2589,11 +2580,7 @@ static int const * yac_dist_grid_get_owner_mask(
 static yac_int const * yac_dist_grid_get_global_ids(
   struct yac_dist_grid * dist_grid, enum yac_location location) {
 
-  YAC_ASSERT(
-    (location == YAC_LOC_CELL) ||
-    (location == YAC_LOC_CORNER) ||
-    (location == YAC_LOC_EDGE),
-    "ERROR(yac_dist_grid_get_global_ids): invalid location")
+  CHECK_LOCATION("yac_dist_grid_get_global_ids")
   yac_int ** ids = dist_grid->ids;
   return ids[location];
 }
@@ -2858,11 +2845,7 @@ static void lookup_single_remote_point_reorder_locally(
   struct yac_dist_grid * dist_grid, enum yac_location location,
   struct single_remote_point_reorder * ids, size_t * count, size_t * idx) {
 
-  YAC_ASSERT(
-    (location == YAC_LOC_CELL) ||
-    (location == YAC_LOC_CORNER) ||
-    (location == YAC_LOC_EDGE),
-    "ERROR(lookup_single_remote_point_reorder_locally): invalid location")
+  CHECK_LOCATION("lookup_single_remote_point_reorder_locally")
 
   yac_int * sorted_ids = dist_grid->sorted_ids[location];
   size_t * reorder_idx = dist_grid->sorted_reorder_idx[location];
@@ -3051,11 +3034,7 @@ static void get_pack_sizes(
   size_t count, int * pack_sizes, MPI_Datatype bnd_circle_dt,
   MPI_Datatype point_info_dt, MPI_Comm comm) {
 
-  YAC_ASSERT(
-    (location == YAC_LOC_CELL) ||
-    (location == YAC_LOC_CORNER) ||
-    (location == YAC_LOC_EDGE),
-    "ERROR(get_pack_sizes): invalid location")
+  CHECK_LOCATION("get_pack_sizes")
 
   switch(location) {
     default:
@@ -3229,11 +3208,7 @@ static void pack_grid_data(
 
   void * pack_data_ = xmalloc(pack_size);
 
-  YAC_ASSERT(
-    (location == YAC_LOC_CELL) ||
-    (location == YAC_LOC_CORNER) ||
-    (location == YAC_LOC_EDGE),
-    "ERROR(pack_grid_data): invalid location")
+  CHECK_LOCATION("pack_grid_data")
 
   void (*func_pack[3])(
     struct yac_dist_grid * dist_grid, size_t idx, void * buffer,
@@ -4020,11 +3995,7 @@ static void unpack_grid_data(
   void * buffer, int buffer_size, MPI_Datatype bnd_circle_dt,
   MPI_Datatype point_info_dt, MPI_Comm comm) {
 
-  YAC_ASSERT(
-    (location == YAC_LOC_CELL) ||
-    (location == YAC_LOC_CORNER) ||
-    (location == YAC_LOC_EDGE),
-    "ERROR(unpack_grid_data): invalid location")
+  CHECK_LOCATION("unpack_grid_data")
 
   switch(location) {
     default:
@@ -5525,11 +5496,7 @@ struct remote_point * yac_dist_grid_get_remote_points(
 
   struct remote_point * remote_points = xmalloc(count * sizeof(*remote_points));
 
-  YAC_ASSERT(
-    (location == YAC_LOC_CELL) ||
-    (location == YAC_LOC_CORNER) ||
-    (location == YAC_LOC_EDGE),
-    "ERROR(yac_dist_grid_get_remote_points): invalid location")
+  CHECK_LOCATION("yac_dist_grid_get_remote_points")
   yac_int * global_ids = dist_grid->ids[location];
   struct remote_point_infos * point_infos = dist_grid->owners[location];
 
@@ -6479,11 +6446,7 @@ void yac_dist_grid_pair_determine_dist_owner(
   struct yac_dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name);
 
-  YAC_ASSERT(
-    (location == YAC_LOC_CELL) ||
-    (location == YAC_LOC_CORNER) ||
-    (location == YAC_LOC_EDGE),
-    "ERROR(yac_dist_grid_pair_determine_dist_owner): invalid location")
+  CHECK_LOCATION("yac_dist_grid_pair_determine_dist_owner")
 
   void (*determine_dist_owner[3])(
     struct yac_dist_grid * dist_grid,
@@ -6505,11 +6468,7 @@ void yac_dist_grid_pair_determine_orig_owner(
 
   struct remote_point_infos * orig_owners;
 
-  YAC_ASSERT(
-    (location == YAC_LOC_CELL) ||
-    (location == YAC_LOC_CORNER) ||
-    (location == YAC_LOC_EDGE),
-    "ERROR(yac_dist_grid_pair_determine_orig_owner): invalid location");
+  CHECK_LOCATION("yac_dist_grid_pair_determine_orig_owner")
   orig_owners = dist_grid->owners[location];
 
   for (size_t i = 0; i < count; ++i) {
