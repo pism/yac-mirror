@@ -313,12 +313,6 @@ static struct remote_point_infos * generate_remote_point_infos(
   return point_infos;
 }
 
-static int compare_remote_point(const void * a, const void * b) {
-
-  return ((const struct remote_point*)a)->global_id -
-         ((const struct remote_point*)b)->global_id;
-}
-
 // inserts an element into an array and increases the corresponding size
 static void insert_global_id(yac_int * ids, size_t n, yac_int id) {
 
@@ -1611,9 +1605,6 @@ static struct remote_points ** generate_dist_remote_points(
         }
       }
     }
-
-    qsort(
-      unique_ids, num_unique_ids, sizeof(*unique_ids), compare_remote_point);
   }
 
   free(id_pos_buffer);
