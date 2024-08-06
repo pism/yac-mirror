@@ -107,7 +107,7 @@ struct yac_dist_grid {
                                              // data from other processes)
   size_t count[3];                           // number of cells/vertices/edges after the initial
                                              // generation of the distributed grid
-  int * core_mask[3];                        // each cell/vertex/edge is owned by exactly one
+  int * owner_mask[3];                       // each cell/vertex/edge is owned by exactly one
                                              // process in the distributed grid
   yac_int * sorted_ids[3];                   // sorted copy of "ids" arrays
   size_t * sorted_reorder_idx[3];            // sorted_ids[i][j] = ids[i][sorted_reorder_idx[j]]
@@ -188,24 +188,24 @@ static size_t get_cell_reference_vertex(
   return min_idx;
 }
 
-// generate cell core mask (true for all cells belonging to the local part of
-// the distributed directory and the have a valid original owner)
-static int * determine_cell_core_mask(
-  struct yac_dist_grid * dist_grid, int is_root, int * core_vertex_mask) {
+// generate cell owner mask (true for all cells belonging to the local part of
+// the distributed directory)
+static int * determine_cell_owner_mask(
+  struct yac_dist_grid * dist_grid, int is_root, int * vertex_owner_mask) {
 
   size_t num_cells = dist_grid->count[YAC_LOC_CELL];
-  int * core_cell_mask = xmalloc(num_cells * sizeof(*core_cell_mask));
+  int * cell_owner_mask = xmalloc(num_cells * sizeof(*cell_owner_mask));
 
-  //-------------------------
-  // determine cell core mask
-  //-------------------------
+  //--------------------------
+  // determine cell owner mask
+  //--------------------------
   for (size_t i = 0; i < num_cells; ++i) {
     size_t ref_vertex = get_cell_reference_vertex(dist_grid, i);
-    core_cell_mask[i] =
-      (ref_vertex != SIZE_MAX)?(core_vertex_mask[ref_vertex]):is_root;
+    cell_owner_mask[i] =
+      (ref_vertex != SIZE_MAX)?(vertex_owner_mask[ref_vertex]):is_root;
   }
 
-  return core_cell_mask;
+  return cell_owner_mask;
 }
 
 // returns the index of the edge vertex with the lowest global id
@@ -219,47 +219,49 @@ static inline size_t get_edge_reference_vertex(
           (vertex_ids[edge_vertices[0]] > vertex_ids[edge_vertices[1]])?1:0];
 }
 
-// generate edge core mask (true for all edge belonging to the local part of
-// the distributed directory and the have a valid original owner)
-static int * determine_edge_core_mask(
-  struct yac_dist_grid * dist_grid, int * core_vertex_mask) {
+// generate edge owner mask
+// (each edge is owned by exactly one process in the distributed
+//  directory, but may be located on more than one)
+static int * determine_edge_owner_mask(
+  struct yac_dist_grid * dist_grid, int * vertex_owner_mask) {
 
   size_t num_edges = dist_grid->count[YAC_LOC_EDGE];
-  int * core_edge_mask = xmalloc(num_edges * sizeof(*core_edge_mask));
+  int * edge_owner_mask = xmalloc(num_edges * sizeof(*edge_owner_mask));
 
   //-------------------------
-  // determine edge core mask
+  // determine edge owner mask
   //-------------------------
   for (size_t i = 0; i < num_edges; ++i)
-    core_edge_mask[i] =
-      core_vertex_mask[get_edge_reference_vertex(dist_grid, i)];
+    edge_owner_mask[i] =
+      vertex_owner_mask[get_edge_reference_vertex(dist_grid, i)];
 
-  return core_edge_mask;
+  return edge_owner_mask;
 }
 
-// mask sure that each cell/vertex/edge is valid only on one process
-static void generate_core_masks(
+// mask sure that each cell/vertex/edge is owned by only one process of
+// the distributed directory
+static void generate_owner_masks(
   struct yac_dist_grid * dist_grid,
   struct proc_sphere_part_node * proc_sphere_part, int comm_rank) {
 
   // determine distributed owner for vertices in the local part of the
   // distributed grid
-  int * core_vertex_mask =
-    ((dist_grid->core_mask[YAC_LOC_CORNER] =
-        xmalloc(dist_grid->count[YAC_LOC_CORNER] * sizeof(*core_vertex_mask))));
+  int * vertex_owner_mask =
+    ((dist_grid->owner_mask[YAC_LOC_CORNER] =
+        xmalloc(dist_grid->count[YAC_LOC_CORNER] * sizeof(*vertex_owner_mask))));
   yac_proc_sphere_part_do_point_search(
     proc_sphere_part, dist_grid->vertex_coordinates,
-    dist_grid->count[YAC_LOC_CORNER], core_vertex_mask);
+    dist_grid->count[YAC_LOC_CORNER], vertex_owner_mask);
   for (size_t i = 0; i < dist_grid->count[YAC_LOC_CORNER]; ++i)
-    core_vertex_mask[i] = core_vertex_mask[i] == comm_rank;
+    vertex_owner_mask[i] = vertex_owner_mask[i] == comm_rank;
 
-  // generate core mask for cells
-  dist_grid->core_mask[YAC_LOC_CELL] =
-    determine_cell_core_mask(dist_grid, comm_rank == 0, core_vertex_mask);
+  // generate owner mask for cells based on the vertex owner mask
+  dist_grid->owner_mask[YAC_LOC_CELL] =
+    determine_cell_owner_mask(dist_grid, comm_rank == 0, vertex_owner_mask);
 
-  // generate core mask for edges
-  dist_grid->core_mask[YAC_LOC_EDGE] =
-    determine_edge_core_mask(dist_grid, core_vertex_mask);
+  // generate owner mask for edges based on the vertex owner mask
+  dist_grid->owner_mask[YAC_LOC_EDGE] =
+    determine_edge_owner_mask(dist_grid, vertex_owner_mask);
 }
 
 static MPI_Datatype yac_get_single_remote_point_mpi_datatype(MPI_Comm comm) {
@@ -757,7 +759,7 @@ static int compare_id_reorder_coord_reorder_idx (
           ((const struct id_reorder_coord *)b)->reorder_idx);
 }
 
-// generates global vertex ids if they are not provied by the user
+// generates global vertex ids (if they are not provied by the user)
 // and returns the distributed owners for each vertex in the provided
 // grid data
 static int * generate_vertex_ids(
@@ -919,7 +921,7 @@ static int * generate_vertex_ids(
   return vertex_ranks;
 }
 
-// generate global ids and core masks for all cell and edge (if non-existent)
+// generate global ids and core masks for all cells and edges (if non-existent)
 static void generate_ce_ids(
   struct yac_basic_grid * grid, int * vertex_ranks, MPI_Comm comm) {
 
@@ -929,7 +931,7 @@ static void generate_ce_ids(
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  // check whether only of subset of the processes have defined
+  // check whether only a subset of the processes have defined
   // their global ids, which is not supported
   int ids_available_local[2], ids_available_global[2];
   ids_available_local[0] =
@@ -945,7 +947,7 @@ static void generate_ce_ids(
       "ERROR(generate_ce_ids): inconsistent global ids")
 
     // generate core mask if not available
-    // (mask out edge that contain a masked out vertex)
+    // (mask out edges that contain at least one masked out vertex)
     if (grid_data->core_edge_mask == NULL) {
       int * core_edge_mask =
         (grid_data->core_edge_mask =
@@ -984,8 +986,9 @@ static void generate_ce_ids(
     YAC_ASSERT(
       ids_available_local[0] == ids_available_global[0],
       "ERROR(generate_ce_ids): inconsistent global ids")
-    // generate core mask if not available (mask out cells
-    // that contain a masked out edge)
+
+    // generate core mask if not available
+    // (mask out cells that contain at least one masked out edge)
     if (grid_data->core_cell_mask == NULL) {
       int * core_cell_mask =
         (grid_data->core_cell_mask =
@@ -2523,7 +2526,7 @@ static struct yac_dist_grid generate_dist_grid(
          cell_to_vertex, cell_to_vertex_offsets, vertex_coordinates,
          cell_to_edge, cell_to_edge_offsets, edge_type),
      .edge_type = edge_type,
-     .core_mask = {NULL, NULL, NULL},
+     .owner_mask = {NULL, NULL, NULL},
      .sorted_ids = {sorted_cell_ids, sorted_vertex_ids, sorted_edge_ids},
      .sorted_reorder_idx =
        {sorted_cell_reorder_idx, sorted_vertex_reorder_idx,
@@ -2540,7 +2543,7 @@ static struct yac_dist_grid generate_dist_grid(
         dist_grid.count[location], dist_owner[location]);
 
   // mask sure that each cell/vertex/edge is valid only on one process
-  generate_core_masks(&dist_grid, proc_sphere_part, comm_rank);
+  generate_owner_masks(&dist_grid, proc_sphere_part, comm_rank);
 
   for (int i = 0; i < 3; ++i) {
     free(dist_owner[i]->data);
@@ -2687,6 +2690,8 @@ struct yac_const_basic_grid_data * yac_dist_grid_get_basic_grid_data(
   return (struct yac_const_basic_grid_data *)dist_grid;
 }
 
+// return the number of cells/vertex/edges in the distributed directoy that
+// are owned by the local process
 size_t yac_dist_grid_get_local_count(
   struct yac_dist_grid * dist_grid, enum yac_location location) {
 
@@ -2697,8 +2702,8 @@ size_t yac_dist_grid_get_local_count(
     "ERROR(yac_dist_grid_get_local_count): invalid location")
   size_t local_count = 0;
   size_t count = dist_grid->count[location];
-  int * core_mask = dist_grid->core_mask[location];
-  for (size_t i = 0; i < count; ++i) if (core_mask[i]) ++local_count;
+  int * owner_mask = dist_grid->owner_mask[location];
+  for (size_t i = 0; i < count; ++i) if (owner_mask[i]) ++local_count;
   return local_count;
 }
 
@@ -2714,16 +2719,16 @@ static size_t yac_dist_grid_get_count(
   return total_count[location];
 }
 
-static int const * yac_dist_grid_get_core_mask(
+static int const * yac_dist_grid_get_owner_mask(
   struct yac_dist_grid * dist_grid, enum yac_location location) {
 
   YAC_ASSERT(
     (location == YAC_LOC_CELL) ||
     (location == YAC_LOC_CORNER) ||
     (location == YAC_LOC_EDGE),
-    "ERROR(yac_dist_grid_get_core_mask): invalid location")
-  int ** core_mask = dist_grid->core_mask;
-  return core_mask[location];
+    "ERROR(yac_dist_grid_get_owner_mask): invalid location")
+  int ** owner_mask = dist_grid->owner_mask;
+  return owner_mask[location];
 }
 
 static yac_int const * yac_dist_grid_get_global_ids(
@@ -2738,26 +2743,29 @@ static yac_int const * yac_dist_grid_get_global_ids(
   return ids[location];
 }
 
+// returns local ids of all points in the distributed directory of the
+// provided fields that are owned by the local process and are not masked
+// out by the field
 void yac_dist_grid_get_local_unmasked_points(
   struct yac_dist_grid * dist_grid, struct yac_interp_field field,
   size_t ** indices, size_t * count) {
 
-  int const * mask = yac_dist_grid_get_field_mask(dist_grid, field);
+  int const * field_mask = yac_dist_grid_get_field_mask(dist_grid, field);
 
   size_t total_count = yac_dist_grid_get_count(dist_grid, field.location);
-  int const * core_mask =
-    yac_dist_grid_get_core_mask(dist_grid, field.location);
+  int const * owner_mask =
+    yac_dist_grid_get_owner_mask(dist_grid, field.location);
 
   size_t * temp_indices = xmalloc(total_count * sizeof(*temp_indices));
 
   size_t count_ = 0;
 
-  if (mask != NULL) {
+  if (field_mask != NULL) {
     for (size_t i = 0; i < total_count; ++i)
-      if (core_mask[i] && mask[i]) temp_indices[count_++] = i;
+      if (owner_mask[i] && field_mask[i]) temp_indices[count_++] = i;
   } else {
     for (size_t i = 0; i < total_count; ++i)
-      if (core_mask[i]) temp_indices[count_++] = i;
+      if (owner_mask[i]) temp_indices[count_++] = i;
   }
 
   *indices = xrealloc(temp_indices, count_ * sizeof(**indices));
@@ -2804,16 +2812,16 @@ size_t yac_dist_grid_get_unmasked_local_count(
 
   size_t total_count = yac_dist_grid_get_count(dist_grid, field.location);
 
-  int const * mask = yac_dist_grid_get_field_mask(dist_grid, field);
-  if (mask == NULL)
+  int const * field_mask = yac_dist_grid_get_field_mask(dist_grid, field);
+  if (field_mask == NULL)
     return yac_dist_grid_get_local_count(dist_grid, field.location);
 
-  int const * core_mask =
-    yac_dist_grid_get_core_mask(dist_grid, field.location);
+  int const * owner_mask =
+    yac_dist_grid_get_owner_mask(dist_grid, field.location);
 
   size_t unmasked_local_count = 0;
   for (size_t i = 0; i < total_count; ++i)
-    if (core_mask[i] && mask[i]) ++unmasked_local_count;
+    if (owner_mask[i] && field_mask[i]) ++unmasked_local_count;
   return unmasked_local_count;
 }
 
@@ -2837,7 +2845,7 @@ static void yac_dist_grid_free(struct yac_dist_grid grid) {
   free(grid.edge_to_vertex);
   for (int i = 0; i < 3; ++i) {
     free(grid.ids[i]);
-    free(grid.core_mask[i]);
+    free(grid.owner_mask[i]);
     free(grid.sorted_ids[i]);
     free(grid.sorted_reorder_idx[i]);
     yac_remote_point_infos_free(grid.owners[i], grid.total_count[i]);
@@ -3573,9 +3581,9 @@ static void yac_dist_grid_add_vertices(
   yac_int * vertex_ids =
     xrealloc(dist_grid->ids[YAC_LOC_CORNER],
              new_num_total_vertices * sizeof(*vertex_ids));
-  int * core_vertex_mask =
-    xrealloc(dist_grid->core_mask[YAC_LOC_CORNER], new_num_total_vertices *
-             sizeof(*core_vertex_mask));
+  int * vertex_owner_mask =
+    xrealloc(dist_grid->owner_mask[YAC_LOC_CORNER], new_num_total_vertices *
+             sizeof(*vertex_owner_mask));
   struct remote_point_infos * vertex_owners =
     xrealloc(dist_grid->owners[YAC_LOC_CORNER], new_num_total_vertices *
              sizeof(*vertex_owners));
@@ -3594,7 +3602,7 @@ static void yac_dist_grid_add_vertices(
     vertex_coordinates[j][1] = vertices[i].coord[1];
     vertex_coordinates[j][2] = vertices[i].coord[2];
     vertex_ids[j] = vertices[i].global_id;
-    core_vertex_mask[j] = 0;
+    vertex_owner_mask[j] = 0;
     vertex_owners[j] = vertices[i].owners;
     sorted_vertex_ids[j] = vertices[i].global_id;
     sorted_vertex_reorder_idx[j] = j;
@@ -3609,7 +3617,7 @@ static void yac_dist_grid_add_vertices(
 
   dist_grid->vertex_coordinates = vertex_coordinates;
   dist_grid->ids[YAC_LOC_CORNER] = vertex_ids;
-  dist_grid->core_mask[YAC_LOC_CORNER] = core_vertex_mask;
+  dist_grid->owner_mask[YAC_LOC_CORNER] = vertex_owner_mask;
   dist_grid->owners[YAC_LOC_CORNER] = vertex_owners;
   dist_grid->sorted_ids[YAC_LOC_CORNER] = sorted_vertex_ids;
   dist_grid->sorted_reorder_idx[YAC_LOC_CORNER] = sorted_vertex_reorder_idx;
@@ -3690,9 +3698,9 @@ static void yac_dist_grid_add_edges(
   struct remote_point_infos * edge_owners =
     xrealloc(dist_grid->owners[YAC_LOC_EDGE],
              new_num_total_edges * sizeof(*edge_owners));
-  int * core_edge_mask =
-    xrealloc(dist_grid->core_mask[YAC_LOC_EDGE], new_num_total_edges *
-             sizeof(*core_edge_mask));
+  int * edge_owner_mask =
+    xrealloc(dist_grid->owner_mask[YAC_LOC_EDGE], new_num_total_edges *
+             sizeof(*edge_owner_mask));
   sorted_edge_ids =
     xrealloc(
       sorted_edge_ids, new_num_total_edges * sizeof(*sorted_edge_ids));
@@ -3709,7 +3717,7 @@ static void yac_dist_grid_add_edges(
 
     edge_ids[j] = edges[i].global_id;
     edge_type[j] = edges[i].edge_type;
-    core_edge_mask[j] = 0;
+    edge_owner_mask[j] = 0;
     edge_owners[j] = edges[i].owners;
     sorted_edge_ids[j] = edges[i].global_id;
     sorted_edge_reorder_idx[j] = j;
@@ -3752,7 +3760,7 @@ static void yac_dist_grid_add_edges(
   dist_grid->edge_type = edge_type;
   dist_grid->edge_to_vertex = edge_to_vertex;
   dist_grid->owners[YAC_LOC_EDGE] = edge_owners;
-  dist_grid->core_mask[YAC_LOC_EDGE] = core_edge_mask;
+  dist_grid->owner_mask[YAC_LOC_EDGE] = edge_owner_mask;
   dist_grid->sorted_ids[YAC_LOC_EDGE] = sorted_edge_ids;
   dist_grid->sorted_reorder_idx[YAC_LOC_EDGE] = sorted_edge_reorder_idx;
   dist_grid->total_count[YAC_LOC_EDGE] = new_num_total_edges;
@@ -3839,9 +3847,9 @@ static void yac_dist_grid_add_cells(
   struct bounding_circle * new_cell_bnd_circles =
     xrealloc(dist_grid->cell_bnd_circles, new_num_total_cells *
              sizeof(*new_cell_bnd_circles));
-  int * core_cell_mask =
-    xrealloc(dist_grid->core_mask[YAC_LOC_CELL],
-             new_num_total_cells * sizeof(*core_cell_mask));
+  int * cell_owner_mask =
+    xrealloc(dist_grid->owner_mask[YAC_LOC_CELL],
+             new_num_total_cells * sizeof(*cell_owner_mask));
   struct remote_point_infos * new_cell_owners =
     xrealloc(dist_grid->owners[YAC_LOC_CELL],
              new_num_total_cells * sizeof(*cell_owners));
@@ -3870,7 +3878,7 @@ static void yac_dist_grid_add_cells(
         cell_to_vertex[curr_relation_idx];
       new_cell_to_edge[num_total_relations] = cell_to_edge[curr_relation_idx];
     }
-    core_cell_mask[j] = 0;
+    cell_owner_mask[j] = 0;
     sorted_cell_ids[j] = cell_ids[i];
     sorted_cell_reorder_idx[j] = j;
     new_cell_bnd_circles[j] = cell_bnd_circles[curr_reorder_idx];
@@ -3890,7 +3898,7 @@ static void yac_dist_grid_add_cells(
   dist_grid->cell_to_vertex_offsets = cell_to_vertex_offsets;
   dist_grid->cell_to_edge = new_cell_to_edge;
   dist_grid->cell_to_edge_offsets = cell_to_vertex_offsets;
-  dist_grid->core_mask[YAC_LOC_CELL] = core_cell_mask;
+  dist_grid->owner_mask[YAC_LOC_CELL] = cell_owner_mask;
   dist_grid->owners[YAC_LOC_CELL] = new_cell_owners;
   dist_grid->sorted_ids[YAC_LOC_CELL] = sorted_cell_ids;
   dist_grid->sorted_reorder_idx[YAC_LOC_CELL] = sorted_cell_reorder_idx;
@@ -4482,16 +4490,16 @@ static void yac_dist_grid_get_n_unmasked_local_points(
   int comm_rank, size_t n, struct single_remote_point * points) {
 
   size_t total_count = yac_dist_grid_get_count(dist_grid, field.location);
-  int const * mask = yac_dist_grid_get_field_mask(dist_grid, field);
-  int const * core_mask =
-    yac_dist_grid_get_core_mask(dist_grid, field.location);
+  int const * field_mask = yac_dist_grid_get_field_mask(dist_grid, field);
+  int const * owner_mask =
+    yac_dist_grid_get_owner_mask(dist_grid, field.location);
   yac_int const * global_ids =
     yac_dist_grid_get_global_ids(dist_grid, field.location);
 
-  if (mask == NULL) {
+  if (field_mask == NULL) {
 
     for (size_t i = 0, j = 0; i < total_count; ++i) {
-      if (core_mask[i]) {
+      if (owner_mask[i]) {
         points[j].global_id = global_ids[i];
         points[j].data.rank = comm_rank;
         points[j].data.orig_pos = i;
@@ -4502,7 +4510,7 @@ static void yac_dist_grid_get_n_unmasked_local_points(
   } else {
 
     for (size_t i = 0, j = 0; i < total_count; ++i) {
-      if (core_mask[i] && mask[i]) {
+      if (owner_mask[i] && field_mask[i]) {
         points[j].global_id = global_ids[i];
         points[j].data.rank = comm_rank;
         points[j].data.orig_pos = i;
