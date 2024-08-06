@@ -2707,14 +2707,17 @@ size_t yac_dist_grid_get_local_count(
   return local_count;
 }
 
-static size_t yac_dist_grid_get_count(
+// returns the current number of cells/vertices/edges in the local
+// part of the distributed directory (may increase over time, if the local
+// has to be extended in order to contain external search results)
+static size_t yac_dist_grid_get_total_count(
   struct yac_dist_grid * dist_grid, enum yac_location location) {
 
   YAC_ASSERT(
     (location == YAC_LOC_CELL) ||
     (location == YAC_LOC_CORNER) ||
     (location == YAC_LOC_EDGE),
-    "ERROR(yac_dist_grid_get_count): invalid location")
+    "ERROR(yac_dist_grid_get_total_count): invalid location")
   size_t * total_count = dist_grid->total_count;
   return total_count[location];
 }
@@ -2752,7 +2755,8 @@ void yac_dist_grid_get_local_unmasked_points(
 
   int const * field_mask = yac_dist_grid_get_field_mask(dist_grid, field);
 
-  size_t total_count = yac_dist_grid_get_count(dist_grid, field.location);
+  size_t total_count =
+    yac_dist_grid_get_total_count(dist_grid, field.location);
   int const * owner_mask =
     yac_dist_grid_get_owner_mask(dist_grid, field.location);
 
@@ -2810,7 +2814,8 @@ yac_const_coordinate_pointer yac_dist_grid_get_field_coords(
 size_t yac_dist_grid_get_unmasked_local_count(
   struct yac_dist_grid * dist_grid, struct yac_interp_field field) {
 
-  size_t total_count = yac_dist_grid_get_count(dist_grid, field.location);
+  size_t total_count =
+    yac_dist_grid_get_total_count(dist_grid, field.location);
 
   int const * field_mask = yac_dist_grid_get_field_mask(dist_grid, field);
   if (field_mask == NULL)
@@ -4473,7 +4478,8 @@ static struct point_sphere_part_search * yac_dist_grid_get_field_sphere_part(
   yac_int const * global_ids =
     yac_dist_grid_get_global_ids(dist_grid, field.location);
   int const * mask = yac_dist_grid_get_field_mask(dist_grid, field);
-  size_t total_count = yac_dist_grid_get_count(dist_grid, field.location);
+  size_t total_count =
+    yac_dist_grid_get_total_count(dist_grid, field.location);
 
   if (mask == NULL)
     return
@@ -4489,7 +4495,8 @@ static void yac_dist_grid_get_n_unmasked_local_points(
   struct yac_dist_grid * dist_grid, struct yac_interp_field field,
   int comm_rank, size_t n, struct single_remote_point * points) {
 
-  size_t total_count = yac_dist_grid_get_count(dist_grid, field.location);
+  size_t total_count =
+    yac_dist_grid_get_total_count(dist_grid, field.location);
   int const * field_mask = yac_dist_grid_get_field_mask(dist_grid, field);
   int const * owner_mask =
     yac_dist_grid_get_owner_mask(dist_grid, field.location);
