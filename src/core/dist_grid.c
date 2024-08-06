@@ -1283,8 +1283,7 @@ static void determine_dist_vertex_ranks(
   size_t * dist_edge_rank_offsets, int * num_edge_ranks, int * num_vertex_ranks,
   int ** rank_buffer, size_t * rank_buffer_array_size) {
 
-  struct yac_basic_grid_data * grid_data =
-    yac_basic_grid_get_data(grid);
+  struct yac_basic_grid_data * grid_data = yac_basic_grid_get_data(grid);
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -1310,7 +1309,7 @@ static void determine_dist_vertex_ranks(
     int curr_num_edges = num_edges_per_vertex[i];
 
     // if this is a valid vertex (not masked out by the core mask)
-    if ((core_vertex_mask == NULL) || grid_data->core_vertex_mask[i]) {
+    if ((core_vertex_mask == NULL) || core_vertex_mask[i]) {
 
       for (int j = 0; j < curr_num_edges; ++j)
         vertex_rank_count += num_edge_ranks[curr_edges[j]];
@@ -1375,18 +1374,21 @@ static struct remote_points ** generate_dist_remote_points(
 
   struct yac_basic_grid_data * grid_data = yac_basic_grid_get_data(grid);
 
+  size_t num_cells = grid_data->num_cells;
+  size_t num_vertices = grid_data->num_vertices;
+  size_t num_edges = grid_data->num_edges;
+
   int * rank_buffer;
   int * num_ranks_buffer =
-    xmalloc((grid_data->num_cells + grid_data->num_vertices + grid_data->num_edges) *
-             sizeof(*num_ranks_buffer));
+    xmalloc(
+      (num_cells + num_vertices + num_edges) * sizeof(*num_ranks_buffer));
   int * num_cell_ranks = num_ranks_buffer;
-  int * num_vertex_ranks = num_ranks_buffer + grid_data->num_cells;
-  int * num_edge_ranks =
-    num_ranks_buffer + grid_data->num_cells + grid_data->num_vertices;
+  int * num_vertex_ranks = num_ranks_buffer + num_cells;
+  int * num_edge_ranks = num_ranks_buffer + num_cells + num_vertices;
   size_t * dist_rank_offsets =
-    xmalloc((grid_data->num_cells + grid_data->num_edges + 1) * sizeof(*dist_rank_offsets));
+    xmalloc((num_cells + num_edges + 1) * sizeof(*dist_rank_offsets));
   size_t * dist_cell_rank_offsets = dist_rank_offsets;
-  size_t * dist_edge_rank_offsets = dist_rank_offsets + grid_data->num_cells;
+  size_t * dist_edge_rank_offsets = dist_rank_offsets + num_cells;
 
   //-------------------------------------------------------------------
   // determine for all cells/vertices/edges that ranks of the processes
@@ -1399,7 +1401,7 @@ static struct remote_points ** generate_dist_remote_points(
     proc_sphere_part, grid_data, comm,
     &rank_buffer, num_cell_ranks, dist_cell_rank_offsets, max_num_vertices_per_cell);
 
-  size_t rank_buffer_array_size = dist_cell_rank_offsets[grid_data->num_cells];
+  size_t rank_buffer_array_size = dist_cell_rank_offsets[num_cells];
 
   // determine for all edges the ranks of the processes whose YAC internal
   // partition overlaps with the respective edge
@@ -1420,10 +1422,8 @@ static struct remote_points ** generate_dist_remote_points(
     num_edge_ranks, num_vertex_ranks, &rank_buffer, &rank_buffer_array_size);
 
   int * dist_cell_ranks = rank_buffer;
-  int * dist_vertex_ranks =
-    rank_buffer + dist_edge_rank_offsets[grid_data->num_edges];
-  int * dist_edge_ranks =
-    rank_buffer + dist_cell_rank_offsets[grid_data->num_cells];
+  int * dist_vertex_ranks = rank_buffer + dist_edge_rank_offsets[num_edges];
+  int * dist_edge_ranks = rank_buffer + dist_cell_rank_offsets[num_cells];
 
   free(dist_rank_offsets);
 
@@ -1451,15 +1451,15 @@ static struct remote_points ** generate_dist_remote_points(
     int * num_ranks;
     yac_int * ids;
   } cve_data[3] =
-    {{.count = grid_data->num_cells,
+    {{.count = num_cells,
       .ranks = dist_cell_ranks,
       .num_ranks = num_cell_ranks,
       .ids = grid_data->cell_ids},
-     {.count = grid_data->num_vertices,
+     {.count = num_vertices,
       .ranks = dist_vertex_ranks,
       .num_ranks = num_vertex_ranks,
       .ids = grid_data->vertex_ids},
-     {.count = grid_data->num_edges,
+     {.count = num_edges,
       .ranks = dist_edge_ranks,
       .num_ranks = num_edge_ranks,
       .ids = grid_data->edge_ids}};
