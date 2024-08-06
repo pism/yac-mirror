@@ -698,120 +698,17 @@ static void generate_ce_ids(
   yac_mpi_call(MPI_Allreduce(ids_available_local, ids_available_global, 2,
                              MPI_INT, MPI_MAX, comm), comm);
 
-  if (grid_data->num_edges > 0) {
-    YAC_ASSERT(
-      ids_available_local[1] == ids_available_global[1],
-      "ERROR(generate_ce_ids): inconsistent global ids")
+  YAC_ASSERT(
+    (grid_data->num_edges == 0) ||
+    (ids_available_local[1] == ids_available_global[1]),
+    "ERROR(generate_ce_ids): inconsistent global ids")
 
-    int * core_vertex_mask = grid_data->core_vertex_mask;
-    int * core_edge_mask = grid_data->core_edge_mask;
+  YAC_ASSERT(
+    (grid_data->num_cells == 0) ||
+    (ids_available_local[0] == ids_available_global[0]),
+    "ERROR(generate_ce_ids): inconsistent global ids")
 
-    //-------------------------------------------------------------
-    // generate edge core mask if not available and required
-    // (mask out edges that contain at least one masked out vertex)
-    // (only required if there is a core mask for vertices)
-    //-------------------------------------------------------------
-
-    // if there is a core mask for vertices available
-    if (core_vertex_mask != NULL) {
-
-      // if there is no core mask for edges --> generate one
-      if (core_edge_mask == NULL) {
-
-        core_edge_mask =
-          (grid_data->core_edge_mask =
-            xmalloc(grid_data->num_edges * sizeof(*core_edge_mask)));
-        for (size_t j = 0; j < grid_data->num_edges; ++j) {
-          size_t * curr_vertices = grid_data->edge_to_vertex[j];
-          core_edge_mask[j] =
-            core_vertex_mask[curr_vertices[0]] &
-            core_vertex_mask[curr_vertices[1]];
-        }
-
-      // if there is a core mask for edges -->
-      //   check consistency of the mask (no valid edge can be connected
-      //                                  to a masked out vertex)
-      } else {
-
-        for (size_t j = 0; j < grid_data->num_edges; ++j) {
-
-          size_t * curr_vertices = grid_data->edge_to_vertex[j];
-
-          YAC_ASSERT_F(
-            (!core_edge_mask[j]) ||
-            (core_vertex_mask[curr_vertices[0]] &&
-            core_vertex_mask[curr_vertices[1]]),
-            "ERROR: inconsistent edge core mask for grid \"%s\" "
-            "(edge %" XT_INT_FMT " is valid but one of its vertices is not)",
-            yac_basic_grid_get_name(grid),
-            (grid_data->edge_ids != NULL)?grid_data->edge_ids[j]:XT_INT_MAX);
-        }
-      }
-    }
-  }
-
-  if (grid_data->num_cells > 0) {
-    YAC_ASSERT(
-      ids_available_local[0] == ids_available_global[0],
-      "ERROR(generate_ce_ids): inconsistent global ids")
-
-    int * core_edge_mask = grid_data->core_edge_mask;
-    int * core_cell_mask = grid_data->core_cell_mask;
-
-    //-------------------------------------------------------------
-    // generate cell core mask if not available and required
-    // (mask out cells that contain at least one masked out edge)
-    // (only required if there is a core mask for edges)
-    //-------------------------------------------------------------
-
-    // if there is core mask for edges available
-    if (core_edge_mask != NULL) {
-
-      // if there is no core mask for cells --> generate one
-      if (core_cell_mask == NULL) {
-
-        core_cell_mask =
-          (grid_data->core_cell_mask =
-            xmalloc(grid_data->num_cells * sizeof(*core_cell_mask)));
-        for (size_t j = 0; j < grid_data->num_cells; ++j) {
-          int curr_num_edges = grid_data->num_vertices_per_cell[j];
-          size_t * curr_edges =
-            grid_data->cell_to_edge + grid_data->cell_to_edge_offsets[j];
-          int mask = 1;
-          for (int k = 0; k < curr_num_edges; ++k)
-            mask &= core_edge_mask[curr_edges[k]];
-          core_cell_mask[j] = mask;
-        }
-
-      // if there is a core mask for cells -->
-      //   check consistency of the mask (no valid cell can be connected
-      //                                  to a masked out edge)
-      } else {
-
-        for (size_t j = 0; j < grid_data->num_cells; ++j) {
-
-          if (!core_cell_mask[j]) continue;
-
-          size_t * curr_edges =
-            grid_data->cell_to_edge + grid_data->cell_to_edge_offsets[j];
-          int curr_num_edges = grid_data->num_vertices_per_cell[j];
-
-          for (int k = 0; k < curr_num_edges; ++k) {
-            YAC_ASSERT_F(
-              core_edge_mask[curr_edges[k]],
-              "ERROR: inconsistent cell core mask for grid \"%s\" "
-              "(cell %" XT_INT_FMT " is valid but edge %" XT_INT_FMT " is not)",
-              yac_basic_grid_get_name(grid),
-              (grid_data->cell_ids != NULL)?grid_data->cell_ids[j]:XT_INT_MAX,
-              (grid_data->edge_ids != NULL)?
-                grid_data->edge_ids[curr_edges[k]]:XT_INT_MAX);
-          }
-        }
-      }
-    }
-  }
-
-  // if no ids need to be generated
+  // if no ids have to be generated
   if (ids_available_global[0] && ids_available_global[1]) return;
 
   int * rank_buffer =
@@ -1076,10 +973,118 @@ static void generate_ce_ids(
   free(global_ids_buffer);
 }
 
-// generate global ids and core masks for cells/vertices/edges
-// (if they are missing) and check for consistency (if they are
-// missing) and check for consistency (not valid cell with masked
-// out edges and no valid edges with masked out vertices)
+// check core masks for consistency
+// (contains no valid cell/edge connected to an invalid edge/vertex)
+// and generate it if required
+static void check_core_masks(struct yac_basic_grid * grid) {
+
+  struct yac_basic_grid_data * grid_data = yac_basic_grid_get_data(grid);
+
+  int * core_vertex_mask = grid_data->core_vertex_mask;
+  int * core_edge_mask = grid_data->core_edge_mask;
+  int * core_cell_mask = grid_data->core_cell_mask;
+
+  size_t num_edges = grid_data->num_edges;
+  size_t num_cells = grid_data->num_cells;
+
+  //---------------------------------------------------------------
+  // the core mask for vertices is optional and does not have to be
+  // generated if it is missing
+  //---------------------------------------------------------------
+
+  //---------------------------------------------------------------
+  // a core mask for vertices is required if the grid contains
+  // edges and a core mask for vertices
+  //---------------------------------------------------------------
+
+  if (core_vertex_mask && (num_edges > 0)) {
+
+    yac_size_t_2_pointer edge_to_vertex = grid_data->edge_to_vertex;
+
+    // if the grid already contains a core mask for edges -->
+    //   check consistency of the mask
+    //   (no valid edge can be connected to a masked out vertex)
+    if (core_edge_mask) {
+
+      for (size_t j = 0; j < num_edges; ++j) {
+
+        size_t * curr_vertices = edge_to_vertex[j];
+
+        YAC_ASSERT_F(
+          (!core_edge_mask[j]) ||
+          (core_vertex_mask[curr_vertices[0]] &&
+           core_vertex_mask[curr_vertices[1]]),
+          "ERROR: inconsistent edge core mask for grid \"%s\" "
+          "(edge %" XT_INT_FMT " is valid but one of its vertices is not)",
+          yac_basic_grid_get_name(grid),
+          grid_data->edge_ids?grid_data->edge_ids[j]:XT_INT_MAX);
+      }
+
+    } else { // if there is no core mask for edges --> generate one
+
+      core_edge_mask =
+        (grid_data->core_edge_mask =
+          xmalloc(num_edges * sizeof(*core_edge_mask)));
+      for (size_t j = 0; j < num_edges; ++j) {
+        size_t * curr_vertices = edge_to_vertex[j];
+        core_edge_mask[j] =
+          core_vertex_mask[curr_vertices[0]] &
+          core_vertex_mask[curr_vertices[1]];
+      }
+    }
+  }
+
+  //---------------------------------------------------------------
+  // a core mask for cells is required if the grid contains
+  // cells and a core mask for edges
+  //---------------------------------------------------------------
+
+  if (core_edge_mask && (num_cells > 0)) {
+
+    size_t * cell_to_edge = grid_data->cell_to_edge;
+    size_t * cell_to_edge_offsets = grid_data->cell_to_edge_offsets;
+    int * num_vertices_per_cell = grid_data->num_vertices_per_cell;
+
+    // if there is a core mask for cells -->
+    //   check consistency of the mask
+    //   (no valid cell can be connected to a masked out edge)
+    if (core_cell_mask) {
+
+      for (size_t j = 0; j < num_cells; ++j) {
+
+        if (!core_cell_mask[j]) continue;
+
+        size_t * curr_edges = cell_to_edge + cell_to_edge_offsets[j];
+        int curr_num_edges = num_vertices_per_cell[j];
+
+        for (int k = 0; k < curr_num_edges; ++k) {
+          YAC_ASSERT_F(
+            core_edge_mask[curr_edges[k]],
+            "ERROR: inconsistent cell core mask for grid \"%s\" "
+            "(cell %" XT_INT_FMT " is valid but edge %" XT_INT_FMT " is not)",
+            yac_basic_grid_get_name(grid),
+            grid_data->cell_ids?grid_data->cell_ids[j]:XT_INT_MAX,
+            grid_data->edge_ids?grid_data->edge_ids[curr_edges[k]]:XT_INT_MAX);
+        }
+      }
+    } else { // if there is no core mask for cells --> generate one
+
+      core_cell_mask =
+        (grid_data->core_cell_mask =
+          xmalloc(grid_data->num_cells * sizeof(*core_cell_mask)));
+      for (size_t j = 0; j < num_cells; ++j) {
+        int curr_num_edges = num_vertices_per_cell[j];
+        size_t * curr_edges = cell_to_edge + cell_to_edge_offsets[j];
+        int mask = 1;
+        for (int k = 0; k < curr_num_edges; ++k)
+          mask &= core_edge_mask[curr_edges[k]];
+        core_cell_mask[j] = mask;
+      }
+    }
+  }
+}
+
+// generate global ids for cells/vertices/edges (if they are missing)
 static void generate_global_ids(
   struct proc_sphere_part_node * proc_sphere_part,
   struct yac_basic_grid * grid, int ** vertex_ranks_, MPI_Comm comm) {
@@ -2225,10 +2230,12 @@ static struct yac_dist_grid generate_dist_grid(
                                MPI_INT, MPI_MAX, comm), comm);
   }
 
-  // generate global ids and core masks for cells/vertices/edges
-  // (if they are missing) and check for consistency (if they are
-  // missing) and check for consistency (not valid cell with masked
-  // out edges and no valid edges with masked out vertices)
+  // check core masks for consistency
+  // (should contain no valid cell/edge connected to an invalid edge/vertex)
+  // and generate it if required
+  check_core_masks(grid);
+
+  // generate global ids for cells/vertices/edges (if they are missing)
   int * vertex_ranks;
   generate_global_ids(proc_sphere_part, grid, &vertex_ranks, comm);
 
