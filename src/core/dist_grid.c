@@ -4835,6 +4835,10 @@ void yac_dist_grid_pair_do_bnd_circle_search(
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
+  //---------------------------------------------------------------------------
+  // match bounding circles with YAC internal decomposition
+  //---------------------------------------------------------------------------
+
   struct yac_dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name);
 
@@ -4857,6 +4861,10 @@ void yac_dist_grid_pair_do_bnd_circle_search(
       rank_buffer + rank_buffer_size, num_ranks + i);
     rank_buffer_size += (size_t)(num_ranks[i]);
   }
+
+  //---------------------------------------------------------------------------
+  // relocate bounding circles according to YAC internal decomposition
+  //---------------------------------------------------------------------------
 
   size_t * size_t_buffer =
     xmalloc(4 * (size_t)comm_size * sizeof(*size_t_buffer));
@@ -4916,6 +4924,10 @@ void yac_dist_grid_pair_do_bnd_circle_search(
     send_buffer, sendcounts, sdispls, recv_buffer, recvcounts, rdispls,
     sizeof(*send_buffer), bnd_circle_dt, comm);
 
+  //---------------------------------------------------------------------------
+  // match bounding circles with the locally stored cells
+  //---------------------------------------------------------------------------
+
   yac_mpi_call(MPI_Type_free(&bnd_circle_dt), comm);
 
   struct bnd_sphere_part_search * cell_sphere_part =
@@ -4937,6 +4949,11 @@ void yac_dist_grid_pair_do_bnd_circle_search(
   yac_bnd_sphere_part_search_do_bnd_circle_search(
     cell_sphere_part, recv_buffer, recv_count + local_count, &local_cells,
     num_local_cells_per_bnd_circle);
+
+  //---------------------------------------------------------------------------
+  // check results (apply cell field mask, if available, and check actual
+  // overlap of cells with the bounding circle
+  //---------------------------------------------------------------------------
 
   int const * field_mask =
     (field.location == YAC_LOC_CELL)?
@@ -4967,6 +4984,10 @@ void yac_dist_grid_pair_do_bnd_circle_search(
   }
   free(num_local_cells_per_bnd_circle);
   free(bnd_circle_buffer);
+
+  //---------------------------------------------------------------------------
+  // return results
+  //---------------------------------------------------------------------------
 
   // exchange number of results per bounding circle
   yac_alltoallv_p2p(
@@ -5042,6 +5063,11 @@ void yac_dist_grid_pair_do_bnd_circle_search(
          local_cells + result_send_count,
          result_local_count * sizeof(*new_local_cells));
   free(local_cells);
+
+  //---------------------------------------------------------------------------
+  // convert results into local ids and update local part of the distributed
+  // grid if necessary
+  //---------------------------------------------------------------------------
 
   // convert all remote ids to local ones, extend local dist_grid data,
   // if necessary
