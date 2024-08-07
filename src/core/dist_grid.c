@@ -4502,13 +4502,6 @@ static inline int compare_size_t(const void * a, const void * b) {
   return (*a_ > *b_) - (*b_ > *a_);
 }
 
-static inline int compare_yac_int(const void * a, const void * b) {
-
-  yac_int const * a_ = a, * b_ = b;
-
-  return (*a_ > *b_) - (*b_ > *a_);
-}
-
 void yac_dist_grid_pair_do_nnn_search(
   struct yac_dist_grid_pair * grid_pair, char const * grid_name,
   yac_coordinate_pointer search_coords, size_t count, size_t * local_ids,
