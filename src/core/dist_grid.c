@@ -4736,7 +4736,7 @@ void yac_dist_grid_pair_do_nnn_search(
 
   //---------------------------------------------------------------------------
   // do n nearest neighbour search for the received coordinates and return
-  // list of global ids potentially required by original process
+  // results potentially required by original process
   //---------------------------------------------------------------------------
 
   size_t * result_points = NULL;
@@ -4780,38 +4780,41 @@ void yac_dist_grid_pair_do_nnn_search(
   yac_int const * global_ids =
     yac_dist_grid_get_global_ids(dist_grid, field.location);
 
-  yac_int * global_id_buffer =
-    xmalloc(
-      (total_num_result_points + recv_count) * sizeof(*global_id_buffer));
-  yac_int * global_id_send_buffer = global_id_buffer;
-  yac_int * global_id_recv_buffer = global_id_buffer + total_num_result_points;
-  for (size_t i = 0; i < total_num_result_points; ++i)
-    global_id_send_buffer[i] = global_ids[result_points[i]];
+  struct single_remote_point * single_remote_point_buffer =
+    xmalloc((total_num_result_points + recv_count) *
+            sizeof(*single_remote_point_buffer));
+  struct single_remote_point * id_send_buffer = single_remote_point_buffer;
+  struct single_remote_point * id_recv_buffer = single_remote_point_buffer +
+                                                total_num_result_points;
+  for (size_t i = 0; i < total_num_result_points; ++i) {
+    size_t orig_pos = result_points[i];
+    id_send_buffer[i].global_id = global_ids[orig_pos];
+    id_send_buffer[i].data.rank = comm_rank;
+    id_send_buffer[i].data.orig_pos = (uint64_t)orig_pos;
+  }
   free(result_points);
 
+  MPI_Datatype single_remote_point_dt =
+    yac_get_single_remote_point_mpi_datatype(comm);
 
   // exchange results to other processes
   yac_alltoallv_p2p(
-    global_id_send_buffer, sendcounts, sdispls+1,
-    global_id_recv_buffer, recvcounts, rdispls,
-    sizeof(*global_id_send_buffer), yac_int_dt, comm);
+    id_send_buffer, sendcounts, sdispls+1, id_recv_buffer, recvcounts, rdispls,
+    sizeof(*id_send_buffer), single_remote_point_dt, comm);
+  yac_mpi_call(MPI_Type_free(&single_remote_point_dt), comm);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
 
   //---------------------------------------------------------------------------
   // integrate potential results into local part of the distributed grid
   //---------------------------------------------------------------------------
 
-  // update local partition with received points
-  qsort(
-    global_id_recv_buffer, recv_count, sizeof(*global_id_recv_buffer),
-    compare_yac_int);
-  yac_remove_duplicates_yac_int(global_id_recv_buffer, &recv_count);
-  size_t * temp_local_ids = xmalloc(recv_count * sizeof(*temp_local_ids));
-  yac_dist_grid_global_to_local(
-    dist_grid, field.location, global_id_recv_buffer, recv_count,
-    temp_local_ids);
-  free(temp_local_ids);
-  free(global_id_buffer);
+  // convert all remote ids to local ones, extend local dist_grid data,
+  // if necessary
+  size_t * temp_idx = xmalloc(recv_count * sizeof(*temp_idx));
+  yac_dist_grid_single_remote_point_to_local(
+    dist_grid, id_recv_buffer, recv_count, field.location, temp_idx);
+  free(temp_idx);
+  free(single_remote_point_buffer);
 
   //---------------------------------------------------------------------------
   // do the actual nnn search
