@@ -4341,6 +4341,9 @@ void yac_dist_grid_pair_do_point_search_gc(
     grid_pair, grid_name, search_coords, count, cells, coord_in_cell_gc);
 }
 
+// generates search data structure for the points of a field
+// (has to be regenerated for each use, because the local part of
+//  the distributed grid may have been extend by a previous search call)
 static struct point_sphere_part_search * yac_dist_grid_get_field_sphere_part(
   struct yac_dist_grid * dist_grid, struct yac_interp_field field) {
 
@@ -4362,6 +4365,10 @@ static struct point_sphere_part_search * yac_dist_grid_get_field_sphere_part(
         total_count, field_coords, global_ids, mask);
 }
 
+// returns n points from the list of locally owned unmasked points;
+// the data is returned in a format that can be sent to other processes
+// (remark: this routine assumes the local part actually contains the
+//  required number of points, which is not checked)
 static void yac_dist_grid_get_n_unmasked_local_points(
   struct yac_dist_grid * dist_grid, struct yac_interp_field field,
   int comm_rank, size_t n, struct single_remote_point * points) {
@@ -4413,7 +4420,7 @@ static int compare_nnn_search_results_cos_angle(
          (result_a->global_id < result_b->global_id);
 }
 
-// search a local nnn search
+// searches for the n nearest points in the locally available data
 static void do_nnn_search_local(
   struct yac_dist_grid * dist_grid, struct yac_interp_field field,
   size_t count, yac_coordinate_pointer search_coords, size_t n,
@@ -4624,8 +4631,8 @@ void yac_dist_grid_pair_do_nnn_search(
   free(unmasked_local_counts);
 
   //---------------------------------------------------------------------------
-  // At first we determine locally the upper bound for the distance for
-  // all search points
+  // The actual search starts by determining locally the upper bound for
+  // the distance for all search points
   //---------------------------------------------------------------------------
 
   struct sin_cos_angle * ubounds = xmalloc(count * sizeof(*ubounds));
@@ -4637,8 +4644,8 @@ void yac_dist_grid_pair_do_nnn_search(
     sphere_part, count, search_coords, n, ubounds);
 
   //---------------------------------------------------------------------------
-  // Now for each search the global decomposition is checked to determine
-  // whether other processes may contribute data
+  // Now for each search points the global decomposition is checked to
+  // determine whether other processes may contribute data
   //---------------------------------------------------------------------------
 
   int * request_ranks = NULL;
@@ -4682,6 +4689,8 @@ void yac_dist_grid_pair_do_nnn_search(
 
   //---------------------------------------------------------------------------
   // send bounding circles to remote processes and receive potential results
+  // (center of the bounding circle is the actual search point and the radius
+  //  is the upper bound for the search distance for each point)
   //---------------------------------------------------------------------------
 
   size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
@@ -4727,7 +4736,7 @@ void yac_dist_grid_pair_do_nnn_search(
 
   //---------------------------------------------------------------------------
   // do n nearest neighbour search for the received coordinates and return
-  // list of global ids potentielly required by original process
+  // list of global ids potentially required by original process
   //---------------------------------------------------------------------------
 
   size_t * result_points = NULL;
@@ -4787,6 +4796,10 @@ void yac_dist_grid_pair_do_nnn_search(
     global_id_recv_buffer, recvcounts, rdispls,
     sizeof(*global_id_send_buffer), yac_int_dt, comm);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
+
+  //---------------------------------------------------------------------------
+  // integrate potential results into local part of the distributed grid
+  //---------------------------------------------------------------------------
 
   // update local partition with received points
   qsort(
