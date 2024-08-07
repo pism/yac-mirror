@@ -2711,8 +2711,9 @@ void yac_dist_grid_pair_delete(struct yac_dist_grid_pair * grid_pair) {
   free(grid_pair);
 }
 
-static int coord_in_cell(double coord[3], struct yac_dist_grid * dist_grid,
-                         size_t cell_idx, struct yac_grid_cell * buffer_cell) {
+static int coord_in_cell(
+  double coord[3], struct yac_dist_grid * dist_grid,
+  size_t cell_idx, struct yac_grid_cell * buffer_cell) {
 
   yac_const_basic_grid_data_get_grid_cell(
     (struct yac_const_basic_grid_data *)dist_grid, cell_idx, buffer_cell);
@@ -2722,8 +2723,9 @@ static int coord_in_cell(double coord[3], struct yac_dist_grid * dist_grid,
       coord, *buffer_cell, dist_grid->cell_bnd_circles[cell_idx]);
 }
 
-static int coord_in_cell_gc(double coord[3], struct yac_dist_grid * dist_grid,
-                         size_t cell_idx, struct yac_grid_cell * buffer_cell) {
+static int coord_in_cell_gc(
+  double coord[3], struct yac_dist_grid * dist_grid,
+  size_t cell_idx, struct yac_grid_cell * buffer_cell) {
 
   yac_const_basic_grid_data_get_grid_cell(
     (struct yac_const_basic_grid_data *)dist_grid, cell_idx, buffer_cell);
@@ -4161,6 +4163,7 @@ static MPI_Datatype yac_get_single_remote_point_mpi_datatype(MPI_Comm comm) {
   return yac_create_resized(single_id_owner_dt, sizeof(dummy), comm);
 }
 
+// determines for each search point the matching cell
 void yac_dist_grid_pair_do_point_search_(
   struct yac_dist_grid_pair * grid_pair, char const * grid_name,
   yac_coordinate_pointer search_coords, size_t count, size_t * cells,
@@ -4175,9 +4178,18 @@ void yac_dist_grid_pair_do_point_search_(
 
   int * ranks = xmalloc(count * sizeof(ranks));
 
-  // search for every point in the process tree
+  //----------------------------------------------------
+  // match search points with YAC internal decomposition
+  //----------------------------------------------------
+
+  // search for the matching process (according to the YAC
+  // internal decomposition) for each search point
   yac_proc_sphere_part_do_point_search(
     grid_pair->proc_sphere_part, search_coords, count, ranks);
+
+  //---------------------------------------------------------------
+  // relocate search points according to YAC internal decomposition
+  //---------------------------------------------------------------
 
   size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
   yac_get_comm_buffers(
@@ -4231,10 +4243,21 @@ void yac_dist_grid_pair_do_point_search_(
   size_t * local_cells =
     xmalloc((request_count + local_count) * sizeof(*local_cells));
 
+  //-----------------------------------------------
+  // match search points with locally stored cells,
+  // which should contain the matching cell
+  //-----------------------------------------------
+
   // do local search
   dist_grid_pair_do_point_search_local(
     grid_pair, grid_name, coord_recv_buffer, request_count + local_count,
     local_cells, coord_in_cell);
+
+  //--------------------------------------------------------------
+  // return search results (global and local id of matching cells)
+  // (unmatched points:
+  //    global_id = XT_INT_MAX, local_id = UINT64_MAX)
+  //--------------------------------------------------------------
 
   struct single_remote_point * single_remote_point_buffer =
     xmalloc((remote_count + request_count) *
@@ -4271,6 +4294,12 @@ void yac_dist_grid_pair_do_point_search_(
 
   size_t * new_local_cells =
     xmalloc(remote_count * sizeof(*new_local_cells));
+
+  //------------------------------------------------------------------
+  // extend local part of the distributed grid, such that it contains
+  // all matching cells and afterwards convert all search results into
+  // from global ids to local ones
+  //------------------------------------------------------------------
 
   // convert all remote ids to local ones, extend local dist_grid data,
   // if necessary
