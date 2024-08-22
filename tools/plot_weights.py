@@ -79,44 +79,52 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
         raise Exception("All points are mask.")
 
     if src_idx is not None or tgt_idx is not None:
-        src_res = src_adr[mask]
-        tgt_res = tgt_adr[mask]
-        e = np.array([min(np.min(src_points[0, src_res]), np.min(tgt_points[0, tgt_res])),
-                      max(np.max(src_points[0, src_res]), np.max(tgt_points[0, tgt_res])),
-                      min(np.min(src_points[1, src_res]), np.min(tgt_points[1, tgt_res])),
-                      max(np.max(src_points[1, src_res]), np.max(tgt_points[1, tgt_res]))])
+        info(f"Mask: {sum(mask)}/{len(mask)}")
+        src_adr = src_adr[mask, ...]
+        tgt_adr = tgt_adr[mask, ...]
+        # transform to the projection that is used
+        src_t = ax.projection.transform_points(ccrs.PlateCarree(),
+                                               src_points[0, src_adr], src_points[1, src_adr])
+        info(f"src: {src_points[0, src_adr], src_points[1, src_adr]} -> {src_t[:, 0], src_t[:, 1]}")
+        tgt_t = ax.projection.transform_points(ccrs.PlateCarree(),
+                                               tgt_points[0, tgt_adr], tgt_points[1, tgt_adr])
+        info(f"tgt: {tgt_points[0, tgt_adr], tgt_points[1, tgt_adr]} -> {tgt_t[:, 0], tgt_t[:, 1]}")
+        e = np.array([min(np.min(src_t[:, 0]), np.min(tgt_t[:, 0])),
+                      max(np.max(src_t[:, 0]), np.max(tgt_t[:, 0])),
+                      min(np.min(src_t[:, 1]), np.min(tgt_t[:, 1])),
+                      max(np.max(src_t[:, 1]), np.max(tgt_t[:, 1]))])
         c = np.array([0.5*(e[0]+e[1]), 0.5*(e[0]+e[1]),
                       0.5*(e[2]+e[3]), 0.5*(e[2]+e[3])])
         extent = (e-c)*1.15*zoom + c
-        ax.set_extent(extent, crs=ccrs.PlateCarree())
+        info(f"{c=}")
+        info(f"{e=}")
+        info(f"{extent=}")
+        ax.set_extent(extent, crs=ax.projection)
     else:
-        extent = ax.get_extent(crs=ccrs.PlateCarree())
+        # transform to the projection that is used
+        src_t = ax.projection.transform_points(ccrs.PlateCarree(),
+                                               src_points[0, src_adr], src_points[1, src_adr])
+        tgt_t = ax.projection.transform_points(ccrs.PlateCarree(),
+                                               tgt_points[0, tgt_adr], tgt_points[1, tgt_adr])
 
-    info(f"Extent: {extent}")
+        extent = ax.get_extent()
+        info(f"Extent: {extent}")
+        # Finalize restriction for arrays
+        mask *= (((src_t[:, 0] >= extent[0]) * (src_t[:, 0] <= extent[1]) *
+                  (src_t[:, 1] >= extent[2]) * (src_t[:, 1] <= extent[3])) +
+                 ((tgt_t[:, 0] >= extent[0]) * (tgt_t[:, 0] <= extent[1]) *
+                  (tgt_t[:, 1] >= extent[2]) * (tgt_t[:, 1] <= extent[3])))
+        info(f"Mask: {sum(mask)}/{len(mask)}")
 
-    # transform to the projection that is used
-    src_t = ax.projection.transform_points(ccrs.PlateCarree(),
-                                           src_points[0, src_adr], src_points[1, src_adr])
-    tgt_t = ax.projection.transform_points(ccrs.PlateCarree(),
-                                           tgt_points[0, tgt_adr], tgt_points[1, tgt_adr])
+        src_adr = src_adr[mask, ...]
+        tgt_adr = tgt_adr[mask, ...]
+        src_t = src_t[mask, ...]
+        tgt_t = tgt_t[mask, ...]
 
-    # Finalize restriction for arrays
-    extent = ax.get_extent()
-    mask *= (((src_t[:, 0] >= extent[0]) * (src_t[:, 0] <= extent[1]) *
-              (src_t[:, 1] >= extent[2]) * (src_t[:, 1] <= extent[3])) +
-             ((tgt_t[:, 0] >= extent[0]) * (tgt_t[:, 0] <= extent[1]) *
-              (tgt_t[:, 1] >= extent[2]) * (tgt_t[:, 1] <= extent[3])))
-
-    info(f"Mask: {sum(mask)}/{len(mask)}")
     if sum(mask) > 3000:
         logging.warning(f"Trying to display a lot of points ({sum(mask)}). "
                         "This may take some time. "
                         "Consider a smaller --zoom parameter to reduce the number of points")
-
-    src_adr = src_adr[mask, ...]
-    tgt_adr = tgt_adr[mask, ...]
-    src_t = src_t[mask, ...]
-    tgt_t = tgt_t[mask, ...]
 
     uv = tgt_t - src_t
 
