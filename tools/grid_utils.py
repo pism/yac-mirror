@@ -398,7 +398,7 @@ class ScripGrid(GridBase):
                 self.slmsk = np.asfortranarray(dataset[grid+".msk"]).flatten()
             self.slmsk = self.slmsk == 0
             self.vertex_of_cell = np.delete(self.vertex_of_cell,
-                                            np.where(not self.slmsk)[0].tolist(), axis=1)
+                                            np.where(~self.slmsk)[0].tolist(), axis=1)
         edges = np.hstack([self.vertex_of_cell[(i, (i+1) % self.no_crn), :] for i in range(self.no_crn)])
         edges = np.sort(edges, axis=0)
         self.edge_vertices = np.unique(edges, axis=1)
