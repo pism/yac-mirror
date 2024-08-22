@@ -198,7 +198,8 @@ def cell_extent(grid, idx, zoom=4):
 def main(source_grid, target_grid, weights_file, center=None,
          source_idx=None, target_idx=None, zoom=1,
          label_src_grid=None, label_tgt_grid=None,
-         coast_res="50m", save_as=None, log_level=logging.INFO):
+         coast_res="50m", projection="orthografic",
+         save_as=None, log_level=logging.INFO):
     logging.basicConfig(level=log_level)
     src_grid = get_grid(source_grid)
     if target_grid is not None:
@@ -215,7 +216,11 @@ def main(source_grid, target_grid, weights_file, center=None,
         center = [tgt_grid.clon[target_idx-tgt_grid.idx_offset],
                   tgt_grid.clat[target_idx-tgt_grid.idx_offset]]
 
-    proj = ccrs.Orthographic(*center)
+    if projection == "orthographic":
+        proj = ccrs.Orthographic(*center)
+    elif projection == "stereographic":
+        proj = ccrs.Stereographic(*center[::-1])
+    info(f"{center=}")
     ax = fig.add_subplot(1, 1, 1, projection=proj)
 
     if weights_file is None:
@@ -306,6 +311,8 @@ if __name__ == '__main__':
                         nargs='?',
                         choices=("10m", "50m", "110m"),
                         help="Resolution of coastlines (def 50m).\nOmit argument to disable coastlines.")
+    parser.add_argument("--projection", type=str, default="orthographic", choices=("orthographic", "stereographic"),
+                        nargs="?", help="Type of projection")
     parser.add_argument("--save_as", type=argparse.FileType("wb"), help="Save to file instead of showing the figure")
     parser.add_argument("--log-level", default=logging.WARNING, type=lambda x: getattr(logging, x.upper()),
                         help="Configure the logging level.")
