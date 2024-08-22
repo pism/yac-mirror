@@ -26,31 +26,31 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
     info(f"{num_src_fields=}")
     for src_field in range(num_src_fields):
         if "src_locations" in weights.variables:
-            locstr = bytes(np.array(weights["src_locations"][src_field, :])).decode().rstrip("\0")
+            src_locstr = bytes(np.array(weights["src_locations"][src_field, :])).decode().rstrip("\0")
         else:
-            locstr = "CELL"
-        info(f"source loc: {locstr}")
-        if locstr == "CELL":
+            src_locstr = "CELL"
+        info(f"source loc: {src_locstr}")
+        if src_locstr == "CELL":
             src_points = np.stack([src_grid.clon, src_grid.clat])
-        elif locstr == "CORNER":
+        elif src_locstr == "CORNER":
             src_points = np.stack([src_grid.vlon, src_grid.vlat])
-        elif locstr == "EDGE":
+        elif src_locstr == "EDGE":
             src_points = np.stack([src_grid.vlon, src_grid.vlat])
         else:
-            raise f"Unknown location string {locstr}"
+            raise f"Unknown location string {src_locstr}"
     if "dst_locations" in weights.variables:
-        locstr = bytes(np.array(weights["dst_location"])).decode().rstrip("\0")
+        tgt_locstr = bytes(np.array(weights["dst_location"])).decode().rstrip("\0")
     else:
-        locstr = "CELL"
-    info(f"target loc: {locstr}")
-    if locstr == "CELL":
+        tgt_locstr = "CELL"
+    info(f"target loc: {tgt_locstr}")
+    if tgt_locstr == "CELL":
         tgt_points = np.stack([tgt_grid.clon, tgt_grid.clat])
-    elif locstr == "CORNER":
+    elif tgt_locstr == "CORNER":
         tgt_points = np.stack([tgt_grid.vlon, tgt_grid.vlat])
-    elif locstr == "EDGE":
+    elif tgt_locstr == "EDGE":
         tgt_points = np.stack([tgt_grid.elon, tgt_grid.elat])
     else:
-        raise f"Unknown location string {locstr}"
+        raise f"Unknown location string {tgt_locstr}"
 
     yac_weights_format_address_offset = 1
     src_adr = np.asarray(weights["src_address"])-yac_weights_format_address_offset-src_grid.idx_offset
@@ -183,6 +183,11 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
 
         ax.figure.canvas.mpl_connect('motion_notify_event', motion_hover)
 
+    src_mask = {f"{src_locstr.lower()}_idx": src_adr}
+    tgt_mask = {f"{tgt_locstr.lower()}_idx": tgt_adr}
+
+    return src_mask, tgt_mask
+
 
 def cell_extent(grid, idx, zoom=4):
     print(f"cell {idx}: ", grid.clon[idx-grid.idx_offset],
@@ -199,6 +204,7 @@ def main(source_grid, target_grid, weights_file, center=None,
          source_idx=None, target_idx=None, zoom=1,
          label_src_grid=None, label_tgt_grid=None,
          coast_res="50m", projection="orthografic",
+         stencil_only=False,
          save_as=None, log_level=logging.INFO):
     logging.basicConfig(level=log_level)
     src_grid = get_grid(source_grid)
@@ -220,6 +226,8 @@ def main(source_grid, target_grid, weights_file, center=None,
         proj = ccrs.Orthographic(*center)
     elif projection == "stereographic":
         proj = ccrs.Stereographic(*center[::-1])
+    elif projection == "platecarree":
+        proj = ccrs.PlateCarree(center[0])
     info(f"{center=}")
     ax = fig.add_subplot(1, 1, 1, projection=proj)
 
@@ -246,8 +254,8 @@ def main(source_grid, target_grid, weights_file, center=None,
     ax.gridlines(draw_labels=True, alpha=0)
 
     if weights_file is not None:
-        plot_weights(ax, weights_file, src_grid, tgt_grid,
-                     source_idx, target_idx, zoom, quiver_kwargs={"zorder": 2})
+        src_mask, tgt_mask = plot_weights(ax, weights_file, src_grid, tgt_grid,
+                                          source_idx, target_idx, zoom, quiver_kwargs={"zorder": 2})
 
     # Plot grids
     if src_grid is not None:
@@ -256,14 +264,16 @@ def main(source_grid, target_grid, weights_file, center=None,
                                    "zorder": 1,
                                    "linewidth": 3,
                                    "label": f"Source grid: {type(src_grid).__name__}"},
-                      key="S")
+                      key="S",
+                      **(src_mask if stencil_only else {}))
     if tgt_grid is not None:
         tgt_grid.plot(ax, label=label_tgt_grid,
                       plot_kwargs={"color": "blue",
                                    "zorder": 2,
                                    "linewidth": 2,
                                    "label": f"Target grid: {type(tgt_grid).__name__}"},
-                      key="T")
+                      key="T",
+                      **(tgt_mask if stencil_only else {}))
 
     # remove duplicate legend entry
     handles, labels = plt.gca().get_legend_handles_labels()
@@ -311,8 +321,9 @@ if __name__ == '__main__':
                         nargs='?',
                         choices=("10m", "50m", "110m"),
                         help="Resolution of coastlines (def 50m).\nOmit argument to disable coastlines.")
-    parser.add_argument("--projection", type=str, default="orthographic", choices=("orthographic", "stereographic"),
+    parser.add_argument("--projection", type=str, default="orthographic", choices=("orthographic", "stereographic", "platecarree"),
                         nargs="?", help="Type of projection")
+    parser.add_argument("--stencil-only", action="store_true")
     parser.add_argument("--save_as", type=argparse.FileType("wb"), help="Save to file instead of showing the figure")
     parser.add_argument("--log-level", default=logging.WARNING, type=lambda x: getattr(logging, x.upper()),
                         help="Configure the logging level.")

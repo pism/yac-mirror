@@ -48,9 +48,21 @@ class GridBase:
         self.transform = ccrs.Geodetic()
 
     def plot(self, ax, label=None, plot_kwargs={},
-             key=None):
-        x = self.vlon[self.edge_vertices]
-        y = self.vlat[self.edge_vertices]
+             key=None, cell_idx=None, edge_idx=None, corner_idx=None):
+        assert sum([cell_idx is not None, edge_idx is not None, corner_idx is not None]) <= 1
+        if cell_idx is not None:
+            edge_idx = np.where(np.isin(self.adjacent_cell_of_edge, cell_idx))
+        if corner_idx is not None:
+            edge_idx = np.where(np.isin(self.edge_vertices, corner_idx))
+
+        if edge_idx is None:
+            edge_idx = slice(None)
+        else:
+            edge_idx = np.unique(edge_idx)
+
+        edges = self.edge_vertices[:, edge_idx]
+        x = self.vlon[edges]
+        y = self.vlat[edges]
 
         # exclude edges outside the extent
         # transform points to check the extent in the ax crs
@@ -401,7 +413,8 @@ class ScripGrid(GridBase):
                                             np.where(~self.slmsk)[0].tolist(), axis=1)
         edges = np.hstack([self.vertex_of_cell[(i, (i+1) % self.no_crn), :] for i in range(self.no_crn)])
         edges = np.sort(edges, axis=0)
-        self.edge_vertices = np.unique(edges, axis=1)
+        self.edge_vertices, counts = np.unique(edges, axis=1, return_counts=True)
+        self.adjacent_cell_of_edge = self.edge_vertices[0, :] % self.no_cells
         self.elon = 0.5*np.sum(self.vlon[self.edge_vertices], axis=0)
         self.elat = 0.5*np.sum(self.vlat[self.edge_vertices], axis=0)
         self.idx_offset = 0
