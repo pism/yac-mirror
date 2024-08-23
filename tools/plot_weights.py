@@ -62,9 +62,9 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
     info(f"Number of target points is {tgt_points.shape[1]}")
 
     if np.max(src_adr) > src_points.shape[1]:
-        raise Exception(f"Source grid to small. Max index in weight file is {np.max(src_adr)}, number of source points are {src_points.shape[1]}")
+        raise Exception(f"Source grid too small. Max index in weight file is {np.max(src_adr)}, number of source points are {src_points.shape[1]}")
     if np.max(tgt_adr) > tgt_points.shape[1]:
-        raise Exception(f"Target grid to small. Max index in weight file is {np.max(tgt_adr)}, number of source points are {tgt_points.shape[1]}")
+        raise Exception(f"Target grid too small. Max index in weight file is {np.max(tgt_adr)}, number of source points are {tgt_points.shape[1]}")
 
     # Remove redundant links as in SCRIP bilinear and bicubic weights
     mask = (src_adr >= 0)
