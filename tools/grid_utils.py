@@ -84,13 +84,14 @@ class GridBase:
         if "color" in plot_kwargs:
             text_kwargs["color"] = plot_kwargs["color"]
 
-        def add_label_in_extent(x, y, txt):
+        def add_label_in_extent(x, y, txt, label):
             p_t = ax.projection.transform_points(ccrs.PlateCarree(), x, y)
             mask = ((p_t[:, 0] >= extent[0]) * (p_t[:, 0] <= extent[1]) *
                     (p_t[:, 1] >= extent[2]) * (p_t[:, 1] <= extent[3]))
 
             if hasattr(self, 'slmsk'):
-                mask = mask * self.slmsk
+                if label in self.slmsk:
+                    mask = mask * self.slmsk[label]
 
             return [ax.text(xx, yy, tt, ha="center", va="center", transform=ccrs.PlateCarree(),
                             path_effects=[PathEffects.withStroke(linewidth=2, foreground='black')],
@@ -101,7 +102,8 @@ class GridBase:
         def show_cell_labels(visibility):
             if visibility and not hasattr(self, "cells_labels"):
                 self.cell_labels = add_label_in_extent(self.clon, self.clat,
-                                                       np.arange(len(self.clon))+self.idx_offset)
+                                                       np.arange(len(self.clon))+self.idx_offset,
+                                                       'cell')
             if hasattr(self, "cell_labels"):
                 for label in self.cell_labels:
                     label.set_visible(visibility)
@@ -109,7 +111,8 @@ class GridBase:
         def show_edge_labels(visibility):
             if visibility and not hasattr(self, "edge_labels"):
                 self.edge_labels = add_label_in_extent(self.elon, self.elat,
-                                                       np.arange(len(self.elon))+self.idx_offset)
+                                                       np.arange(len(self.elon))+self.idx_offset,
+                                                       'edge')
             if hasattr(self, "edge_labels"):
                 for label in self.edge_labels:
                     label.set_visible(visibility)
@@ -117,7 +120,8 @@ class GridBase:
         def show_verts_labels(visibility):
             if visibility and not hasattr(self, "verts_labels"):
                 self.verts_labels = add_label_in_extent(self.vlon, self.vlat,
-                                                       np.arange(len(self.vlon))+self.idx_offset)
+                                                        np.arange(len(self.vlon))+self.idx_offset,
+                                                        'vertex')
             if hasattr(self, "verts_labels"):
                 for label in self.verts_labels:
                     label.set_visible(visibility)
@@ -407,10 +411,10 @@ class ScripGrid(GridBase):
         self.vertex_of_cell = np.arange(self.no_cells*self.no_crn).reshape(self.no_crn, -1)
         if has_masks:
             with Dataset(mpath, "r") as dataset:
-                self.slmsk = np.asfortranarray(dataset[grid+".msk"]).flatten()
-            self.slmsk = self.slmsk == 0
+                self.slmsk = {'cell':np.asfortranarray(dataset[grid+".msk"]).flatten()}
+            self.slmsk['cell'] = self.slmsk['cell'] == 0
             self.vertex_of_cell = np.delete(self.vertex_of_cell,
-                                            np.where(~self.slmsk)[0].tolist(), axis=1)
+                                            np.where(~self.slmsk['cell'])[0].tolist(), axis=1)
         edges = np.hstack([self.vertex_of_cell[(i, (i+1) % self.no_crn), :] for i in range(self.no_crn)])
         edges = np.sort(edges, axis=0)
         self.edge_vertices, counts = np.unique(edges, axis=1, return_counts=True)
