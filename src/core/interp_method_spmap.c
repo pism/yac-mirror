@@ -241,7 +241,7 @@ static double * compute_weights(
   struct yac_interp_grid * interp_grid,
   enum yac_interp_spmap_weight_type weight_type, size_t num_src_points,
   size_t const * const src_points, size_t const * const num_tgt_per_src,
-  size_t total_num_tgt, size_t const * const spread_tgt_result_points) {
+  size_t total_num_tgt, size_t const * const tgt_result_points) {
 
   double * weights = xmalloc(total_num_tgt * sizeof(*weights));
   YAC_ASSERT(
@@ -251,9 +251,16 @@ static double * compute_weights(
   switch (weight_type) {
     case (YAC_INTERP_SPMAP_AVG): {
       for (size_t i = 0, offset = 0; i < num_src_points; ++i) {
-        double curr_weight_data = 1.0 / (double)(num_tgt_per_src[i]);
-        for (size_t j = 0; j < num_tgt_per_src[i]; ++j, ++offset) {
-          weights[offset] = curr_weight_data;
+        size_t curr_num_tgt = num_tgt_per_src[i];
+        if (curr_num_tgt == 0) continue;
+        if (curr_num_tgt > 1) {
+          double curr_weight_data = 1.0 / (double)(curr_num_tgt);
+          for (size_t j = 0; j < curr_num_tgt; ++j, ++offset) {
+            weights[offset] = curr_weight_data;
+          }
+        } else {
+          weights[offset] = 1.0;
+          ++offset;
         }
       }
       break;
@@ -269,39 +276,49 @@ static double * compute_weights(
       for (size_t i = 0, offset = 0; i < num_src_points; ++i) {
 
         size_t curr_num_tgt = num_tgt_per_src[i];
-        size_t const * const  curr_result_points =
-          spread_tgt_result_points + offset;
-        double const * curr_src_coord = src_field_coords[src_points[i]];
+
+        if (curr_num_tgt == 0) continue;
+
         double * curr_weights = weights + offset;
-        offset += curr_num_tgt;
 
-        int match_flag = 0;
+        if (curr_num_tgt > 1) {
 
-        for (size_t j = 0; j < curr_num_tgt; ++j) {
+          size_t const * const  curr_result_points =
+            tgt_result_points + offset;
+          double const * curr_src_coord = src_field_coords[src_points[offset]];
+          offset += curr_num_tgt;
 
-          double distance =
-            get_vector_angle(
-              (double*)curr_src_coord,
-              (double*)tgt_field_coords[curr_result_points[j]]);
+          int match_flag = 0;
 
-          if (distance < yac_angle_tol) {
-            for (size_t k = 0; k < curr_num_tgt; ++k) curr_weights[k] = 0.0;
-            curr_weights[j] = 1.0;
-            match_flag = 1;
-            break;
+          for (size_t j = 0; j < curr_num_tgt; ++j) {
+
+            double distance =
+              get_vector_angle(
+                (double*)curr_src_coord,
+                (double*)tgt_field_coords[curr_result_points[j]]);
+
+            if (distance < yac_angle_tol) {
+              for (size_t k = 0; k < curr_num_tgt; ++k) curr_weights[k] = 0.0;
+              curr_weights[j] = 1.0;
+              match_flag = 1;
+              break;
+            }
+            curr_weights[j] = 1.0 / distance;
           }
-          curr_weights[j] = 1.0 / distance;
-        }
 
-        if (!match_flag) {
+          if (!match_flag) {
 
-          // compute scaling factor for the weights
-          double inv_distance_sum = 0.0;
-          for (size_t j = 0; j < curr_num_tgt; ++j)
-            inv_distance_sum += curr_weights[j];
-          double scale = 1.0 / inv_distance_sum;
+            // compute scaling factor for the weights
+            double inv_distance_sum = 0.0;
+            for (size_t j = 0; j < curr_num_tgt; ++j)
+              inv_distance_sum += curr_weights[j];
+            double scale = 1.0 / inv_distance_sum;
 
-          for (size_t j = 0; j < curr_num_tgt; ++j) curr_weights[j] *= scale;
+            for (size_t j = 0; j < curr_num_tgt; ++j) curr_weights[j] *= scale;
+          }
+        } else {
+          *curr_weights = 1.0;
+          ++offset;
         }
       }
       break;
@@ -356,7 +373,7 @@ static void scale_weights(
   SRC_CELL_AREA, TGT_CELL_AREA) \
 { \
   for (size_t i = 0, offset = 0; i < num_src_points; ++i) { \
-    COMPUTE_SRC_CELL_AREA(src, i) \
+    COMPUTE_SRC_CELL_AREA(src, offset) \
     size_t curr_num_tgt = num_tgt_per_src[i]; \
     for (size_t j = 0; j < curr_num_tgt; ++j, ++offset) { \
       COMPUTE_TGT_CELL_AREA(tgt, offset) \
@@ -393,76 +410,91 @@ static void spread_src_data(
   size_t ** tgt_result_points_, double ** weights_,
   size_t * total_num_weights_) {
 
-  if (spread_distance <= 0.0) {
+  // shortcut in case there is only a single "1.0" weight for all source points
+  if ((spread_distance <= 0) && (scale_type == YAC_INTERP_SPMAP_NONE)) {
+
     *weights_ = NULL;
     *total_num_weights_ = num_src_points;
     return;
   }
 
-  size_t const * const src_points = *src_points_;
-  size_t const * const tgt_result_points = *tgt_result_points_;
+  size_t * src_points = *src_points_;
+  size_t * tgt_result_points = *tgt_result_points_;
 
-  struct sin_cos_angle inc_angle =
-    sin_cos_angle_new(sin(spread_distance), cos(spread_distance));
-  yac_const_coordinate_pointer tgt_field_coords =
-    yac_interp_grid_get_tgt_field_coords(interp_grid);
-
-  struct bounding_circle * search_bnd_circles =
-    xmalloc(num_src_points * sizeof(*search_bnd_circles));
-  for (size_t i = 0; i < num_src_points; ++i) {
-    memcpy(
-      search_bnd_circles[i].base_vector,
-      tgt_field_coords[tgt_result_points[i]], sizeof(*tgt_field_coords));
-    search_bnd_circles[i].inc_angle = inc_angle;
-    search_bnd_circles[i].sq_crd = DBL_MAX;
-  }
-  size_t * spread_tgt_result_points = NULL;
-
-  // do bounding circle search around found tgt points
   size_t * num_tgt_per_src =
     xmalloc(num_src_points * sizeof(*num_tgt_per_src));
-  yac_interp_grid_do_bnd_circle_search_tgt(
-    interp_grid, search_bnd_circles, num_src_points,
-    &spread_tgt_result_points, num_tgt_per_src);
-  free(search_bnd_circles);
+  size_t total_num_weights;
 
-  // remove target points which exceed the spread distance and only keep
-  // targets that are connected to the original target point or other
-  // target that have already been selected
-  size_t total_num_weights =
-    check_tgt_result_points(
-      interp_grid, spread_distance, num_src_points, tgt_result_points,
-      num_tgt_per_src, spread_tgt_result_points);
+  // search for additional target points if spread distance is bigger than 0.0
+  if (spread_distance > 0.0) {
 
-  // adjust src_points (one source per target)
-  size_t * new_src_points =
-    xmalloc(total_num_weights * sizeof(*new_src_points));
-  for (size_t i = 0, offset = 0; i < num_src_points; ++i)
-    for (size_t j = 0, curr_src_point = src_points[i];
-          j < num_tgt_per_src[i]; ++j, ++offset)
-      new_src_points[offset] = curr_src_point;
+    struct sin_cos_angle inc_angle =
+      sin_cos_angle_new(sin(spread_distance), cos(spread_distance));
+    yac_const_coordinate_pointer tgt_field_coords =
+      yac_interp_grid_get_tgt_field_coords(interp_grid);
+
+    struct bounding_circle * search_bnd_circles =
+      xmalloc(num_src_points * sizeof(*search_bnd_circles));
+    for (size_t i = 0; i < num_src_points; ++i) {
+      memcpy(
+        search_bnd_circles[i].base_vector,
+        tgt_field_coords[tgt_result_points[i]], sizeof(*tgt_field_coords));
+      search_bnd_circles[i].inc_angle = inc_angle;
+      search_bnd_circles[i].sq_crd = DBL_MAX;
+    }
+    size_t * spread_tgt_result_points = NULL;
+
+    // do bounding circle search around found tgt points
+    yac_interp_grid_do_bnd_circle_search_tgt(
+      interp_grid, search_bnd_circles, num_src_points,
+      &spread_tgt_result_points, num_tgt_per_src);
+    free(search_bnd_circles);
+
+    // remove target points which exceed the spread distance and only keep
+    // targets that are connected to the original target point or other
+    // target that have already been selected
+    total_num_weights =
+      check_tgt_result_points(
+        interp_grid, spread_distance, num_src_points, tgt_result_points,
+        num_tgt_per_src, spread_tgt_result_points);
+    free((void*)tgt_result_points);
+    tgt_result_points =
+      xrealloc(
+        spread_tgt_result_points,
+        total_num_weights * sizeof(*spread_tgt_result_points));
+
+    // adjust src_points (one source per target)
+    size_t * new_src_points =
+      xmalloc(total_num_weights * sizeof(*new_src_points));
+    for (size_t i = 0, offset = 0; i < num_src_points; ++i)
+      for (size_t j = 0, curr_src_point = src_points[i];
+            j < num_tgt_per_src[i]; ++j, ++offset)
+        new_src_points[offset] = curr_src_point;
+    free((void*)src_points);
+    src_points = new_src_points;
+
+  } else {
+
+    for (size_t i = 0; i < num_src_points; ++i) num_tgt_per_src[i] = 1;
+    total_num_weights = num_src_points;
+  }
 
   // compute weights
   double * weights =
     compute_weights(
       interp_grid, weight_type, num_src_points, src_points,
-      num_tgt_per_src, total_num_weights, spread_tgt_result_points);
+      num_tgt_per_src, total_num_weights, tgt_result_points);
 
   // scale weights
   scale_weights(
     interp_grid, scale_type, src_area_scale, tgt_area_scale, num_src_points,
-    src_points, num_tgt_per_src, spread_tgt_result_points, weights);
+    src_points, num_tgt_per_src, tgt_result_points, weights);
 
   free(num_tgt_per_src);
-  free(*tgt_result_points_);
 
   // set return values
-  *tgt_result_points_ =
-    xrealloc(
-      spread_tgt_result_points,
-      total_num_weights * sizeof(*spread_tgt_result_points));
-  free(*src_points_);
-  *src_points_ = new_src_points;
+  *tgt_result_points_ = tgt_result_points;
+  *src_points_ = src_points;
   *weights_ = weights;
   *total_num_weights_ = total_num_weights;
 }
