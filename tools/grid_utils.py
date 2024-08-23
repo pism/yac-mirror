@@ -230,6 +230,7 @@ class GaussianGrid(GridBase):
         m = re.match(r"([gG])([0-9]+),([0-9]+)(,(-?[0-9]+(\.[0-9]+)?),(-?[0-9]+(\.[0-9]+)?),(-?[0-9]+(\.[0-9]+)?),(-?[0-9]+(\.[0-9]+)?))?", string)
         if not m:
             raise Exception(f"Defintion of Gaussian grid {string} does not match regular expression.")
+        self.gridname = string
         self.idx_offset = 0 if m.groups()[0] == "g" else 1
         if m.groups()[3] is not None:
             extent = [float(m.groups()[4]), float(m.groups()[6]), float(m.groups()[8]), float(m.groups()[10])]
@@ -399,6 +400,7 @@ class ScripGrid(GridBase):
             _, path, grid = parts
         else:
             raise Exception(f"Invalid ScriptGrid definition: {string}")
+        self.gridname = grid
         with Dataset(path, "r") as dataset:
             x_size = dataset.dimensions["x_"+grid].size
             y_size = dataset.dimensions["y_"+grid].size

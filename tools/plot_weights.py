@@ -259,19 +259,21 @@ def main(source_grid, target_grid, weights_file, center=None,
 
     # Plot grids
     if src_grid is not None:
+        gridname = src_grid.gridname if hasattr(src_grid,'gridname') else type(src_grid).__name__
         src_grid.plot(ax, label=label_src_grid,
                       plot_kwargs={"color": "green",
                                    "zorder": 1,
                                    "linewidth": 3,
-                                   "label": f"Source grid: {type(src_grid).__name__}"},
+                                   "label": f"Source grid: {gridname}"},
                       key="S",
                       **(src_mask if stencil_only else {}))
     if tgt_grid is not None:
+        gridname = tgt_grid.gridname if hasattr(tgt_grid,'gridname') else type(tgt_grid).__name__
         tgt_grid.plot(ax, label=label_tgt_grid,
                       plot_kwargs={"color": "blue",
                                    "zorder": 2,
                                    "linewidth": 2,
-                                   "label": f"Target grid: {type(tgt_grid).__name__}"},
+                                   "label": f"Target grid: {gridname}"},
                       key="T",
                       **(tgt_mask if stencil_only else {}))
 
