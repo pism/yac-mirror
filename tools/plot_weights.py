@@ -138,7 +138,8 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
               **quiver_kwargs)
     sm = matplotlib.cm.ScalarMappable(cmap=cm, norm=norm)
     sm.set_array([])
-    plt.colorbar(sm, ax=ax)
+    clb = plt.colorbar(sm, ax=ax)
+    clb.ax.zorder = -1
 
     if src_idx is not None:
         ax.set_title(f"Interpolation for source index {src_idx}\nSum of weights: {sum(c):.8f}")
