@@ -241,6 +241,26 @@ int main(int argc, char** argv) {
     yac_interp_stack_config_delete(ref_interp_stack_config);
   }
 
+  { // reproduces a bug in routine merge_components
+    struct yac_couple_config * couple_config = yac_couple_config_new();
+    struct yac_interp_stack_config * interp_stack_config =
+      yac_interp_stack_config_new();
+    yac_interp_stack_config_add_fixed(interp_stack_config, -1.0);
+    yac_couple_config_add_component(
+      couple_config, (rank == 0)?"comp_a":"comp_b");
+    yac_couple_config_add_component(
+      couple_config, (rank == 0)?"comp_b":"comp_a");
+    yac_couple_config_def_couple(
+      couple_config, "comp_a", "grid_a", "field_a",
+      "comp_b", "grid_b", "field_b", "1", YAC_REDUCTION_TIME_NONE,
+      interp_stack_config, 0, 0, NULL, 0, 1.0, 0.0, 0, NULL, NULL);
+    yac_interp_stack_config_delete(interp_stack_config);
+    yac_couple_config_sync(couple_config, MPI_COMM_WORLD, NULL);
+    if (yac_couple_config_get_num_couples(couple_config) != 1)
+      PUT_ERR("ERROR in yac_couple_config_get_num_couples\n");
+    yac_couple_config_delete(couple_config);
+  }
+
   MPI_Finalize();
 
   return TEST_EXIT_CODE;

@@ -2440,6 +2440,11 @@ static void merge_components(
       couple_config->couples + couple_idx;
     couple->component_indices[0] = old_to_new_idx[couple->component_indices[0]];
     couple->component_indices[1] = old_to_new_idx[couple->component_indices[1]];
+    if (couple->component_indices[1] < couple->component_indices[0]) {
+      size_t temp_component_index = couple->component_indices[0];
+      couple->component_indices[0] = couple->component_indices[1];
+      couple->component_indices[1] = temp_component_index;
+    }
     for(size_t field_couple_idx = 0;
         field_couple_idx < couple->num_field_couples; ++field_couple_idx) {
       couple->field_couples[field_couple_idx].source.component_idx =
