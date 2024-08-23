@@ -249,7 +249,8 @@ def main(source_grid, target_grid, weights_file, center=None,
                                                facecolor='#cbe7be')
         ax.add_feature(feature, zorder=-999)
     glin = ax.gridlines(draw_labels=True, alpha=0)
-    glin.top_labels = False
+    if source_idx is not None or target_idx is not None:
+        glin.top_labels = False
 
     if weights_file is not None:
         src_mask, tgt_mask = plot_weights(ax, weights_file, src_grid, tgt_grid,
