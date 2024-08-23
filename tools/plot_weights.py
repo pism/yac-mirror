@@ -153,18 +153,14 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
             ax.text(x, y, f"{t:.3}",
                     horizontalalignment='center', verticalalignment='center')
 
-        wlines = ax.plot([src_points[0, src_adr], tgt_points[0, tgt_adr]],
-                         [src_points[1, src_adr], tgt_points[1, tgt_adr]],
-                         color='white', alpha=0.,
-                         transform=ccrs.PlateCarree())
-        wcenter = np.vstack([0.5*(src_points[0, src_adr]+tgt_points[0, tgt_adr]),
-                             0.5*(src_points[1, src_adr]+tgt_points[1, tgt_adr])])
+        wlines = ax.plot([src_t[:,0], tgt_t[:,0]],
+                         [src_t[:,1], tgt_t[:,1]],
+                         color='white', alpha=0.)
         wlabel = np.vstack([src_adr, tgt_adr, c.data])
         annotation = ax.annotate(text='', xy=(0, 0), xytext=(15, 15),
                                  textcoords='offset points',
                                  bbox={'boxstyle': 'round', 'fc': 'w'},
                                  arrowprops={'arrowstyle': '->'},
-                                 transform=ccrs.PlateCarree(),
                                  zorder=9999)
         annotation.set_visible('False')
 
@@ -172,7 +168,7 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
             annotation_visible = annotation.get_visible()
             if event.inaxes == ax:
                 if idx := next((idx+1 for idx, wl in enumerate(wlines) if wl.contains(event)[0]), None):
-                    annotation.xy = (wcenter[0, idx-1], wcenter[1, idx-1])
+                    annotation.xy = (event.xdata, event.ydata)
                     text_label = f"src: {wlabel[0, idx-1] + src_grid.idx_offset:.0f} tgt: {wlabel[1, idx-1] + tgt_grid.idx_offset:.0f}\nweight: {wlabel[2, idx-1]:.3f}"
                     annotation.set_text(text_label)
                     annotation.set_visible(True)
