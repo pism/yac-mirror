@@ -2258,51 +2258,53 @@ void yac_couple_config_def_couple(
       couple_config, tgt_comp_idx, tgt_grid_idx,
       tgt_field_name, NULL, SIZE_MAX);
 
-  // check if field_couple exists
-  for(size_t i = 0; i < couple->num_field_couples; ++i)
-    YAC_ASSERT_F(
-      !(couple->field_couples[i].source.component_idx == src_comp_idx &&
-        couple->field_couples[i].target.component_idx == tgt_comp_idx &&
-        couple->field_couples[i].source.field_idx == src_field_idx &&
-        couple->field_couples[i].target.field_idx == tgt_field_idx),
-      "ERROR(yac_couple_config_def_couple): Coupling is already defined \n"
-      "source (comp_name: \"%s\" grid_name: \"%s\" field_name: \"%s\")\n"
-      "target (comp_name: \"%s\" grid_name: \"%s\" field_name: \"%s\")\n",
-      src_comp_name, src_grid_name, src_field_name,
-      tgt_comp_name, tgt_grid_name, tgt_field_name);
-
-  couple->field_couples = xrealloc(couple->field_couples,
-    (couple->num_field_couples + 1) * sizeof(*couple->field_couples));
-  struct yac_couple_config_field_couple * field_couple =
-    couple->field_couples + couple->num_field_couples;
-  couple->num_field_couples++;
-  field_couple->source.component_idx = src_comp_idx;
-  field_couple->source.field_idx = src_field_idx;
-  field_couple->source.lag = src_lag;
-  field_couple->target.component_idx = tgt_comp_idx;
-  field_couple->target.field_idx = tgt_field_idx;
-  field_couple->target.lag = tgt_lag;
-  field_couple->coupling_period = strdup(coupling_period);
-  field_couple->coupling_period_operation =
+  struct yac_couple_config_field_couple field_couple;
+  field_couple.source.component_idx = src_comp_idx;
+  field_couple.source.field_idx = src_field_idx;
+  field_couple.source.lag = src_lag;
+  field_couple.target.component_idx = tgt_comp_idx;
+  field_couple.target.field_idx = tgt_field_idx;
+  field_couple.target.lag = tgt_lag;
+  field_couple.coupling_period = strdup(coupling_period);
+  field_couple.coupling_period_operation =
     (enum yac_reduction_type)time_reduction;
-  field_couple->interp_stack = yac_interp_stack_config_copy(interp_stack);
-  field_couple->mapping_on_source = mapping_on_source;
-  field_couple->weight_file_name =
+  field_couple.interp_stack = yac_interp_stack_config_copy(interp_stack);
+  field_couple.mapping_on_source = mapping_on_source;
+  field_couple.weight_file_name =
     weight_file_name?strdup(weight_file_name):NULL;
-  field_couple->scale_factor = scale_factor;
-  field_couple->scale_summand = scale_summand;
-  field_couple->enforce_write_weight_file = weight_file_name != NULL;
-  field_couple->num_src_mask_names = num_src_mask_names;
+  field_couple.scale_factor = scale_factor;
+  field_couple.scale_summand = scale_summand;
+  field_couple.enforce_write_weight_file = weight_file_name != NULL;
+  field_couple.num_src_mask_names = num_src_mask_names;
   if (num_src_mask_names > 0) {
-    field_couple->src_mask_names =
+    field_couple.src_mask_names =
       xmalloc(num_src_mask_names * sizeof(*src_mask_names));
     for (size_t i = 0; i < num_src_mask_names; ++i)
-      field_couple->src_mask_names[i] = strdup(src_mask_names[i]);
+      field_couple.src_mask_names[i] = strdup(src_mask_names[i]);
   } else {
-    field_couple->src_mask_names = NULL;
+    field_couple.src_mask_names = NULL;
   }
-  field_couple->tgt_mask_name =
+  field_couple.tgt_mask_name =
     (tgt_mask_name != NULL)?strdup(tgt_mask_name):NULL;
+
+  // check if field_couple exists
+  int found_flag = 0;
+  for(size_t i = 0; (i < couple->num_field_couples) && !found_flag; ++i) {
+    if (!yac_couple_config_field_couple_compare(
+           couple->field_couples + i, &field_couple)) {
+      yac_couple_config_field_couple_merge(
+        couple->field_couples + i, &field_couple, MPI_COMM_SELF);
+      yac_couple_config_field_couple_free(&field_couple);
+      found_flag = 1;
+    }
+  }
+
+  if (!found_flag) {
+    couple->field_couples = xrealloc(couple->field_couples,
+      (couple->num_field_couples + 1) * sizeof(*couple->field_couples));
+    couple->field_couples[couple->num_field_couples] = field_couple;
+    couple->num_field_couples++;
+  }
 }
 
 static void couple_config_sync_time(

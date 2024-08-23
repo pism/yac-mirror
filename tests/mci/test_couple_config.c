@@ -1345,9 +1345,13 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
   }
 
   // rank zero reads in couplings from YAML configuration file
-  if (rank == 0)
+  if (rank == 0) {
+    // reading the file twice should not cause any issues
     yac_yaml_read_coupling(
       couple_config, config_filename, parse_flags);
+    yac_yaml_read_coupling(
+      couple_config, config_filename, parse_flags);
+  }
 
   // synchronise coupling configuration across all processes
   yac_couple_config_sync(couple_config, MPI_COMM_WORLD, NULL);
