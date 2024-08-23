@@ -4714,6 +4714,7 @@ void yac_dist_grid_pair_do_nnn_search(
     }
   }
 
+  free(num_requests);
   free(request_ranks);
   free(ubounds);
 
