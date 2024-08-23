@@ -94,7 +94,7 @@ class GridBase:
                     mask = mask * self.slmsk[label]
 
             return [ax.text(xx, yy, tt, ha="center", va="center", transform=ccrs.PlateCarree(),
-                            path_effects=[PathEffects.withStroke(linewidth=2, foreground='black')],
+                            #path_effects=[PathEffects.withStroke(linewidth=2, foreground='black')],
                             zorder=999,
                             **text_kwargs)
                     for xx, yy, tt in zip(x[mask], y[mask], txt[mask])]
