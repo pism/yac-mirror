@@ -12,12 +12,17 @@
 #include "interp_method_internal.h"
 #include "interp_method_nnn.h"
 #include "yac_lapack_interface.h"
+#include "yac_mpi_internal.h"
 
 static size_t do_search_nnn(struct interp_method * method,
                             struct yac_interp_grid * interp_grid,
                             size_t * tgt_points, size_t count,
                             struct yac_interp_weights * weights);
 static size_t do_search_1nn(struct interp_method * method,
+                            struct yac_interp_grid * interp_grid,
+                            size_t * tgt_points, size_t count,
+                            struct yac_interp_weights * weights);
+static size_t do_search_zero(struct interp_method * method,
                             struct yac_interp_grid * interp_grid,
                             size_t * tgt_points, size_t count,
                             struct yac_interp_weights * weights);
@@ -29,6 +34,9 @@ static struct interp_method_vtable
     .delete = delete_nnn},
   interp_method_1nn_vtable = {
     .do_search = do_search_1nn,
+    .delete = delete_nnn},
+  interp_method_zero_vtable = {
+    .do_search = do_search_zero,
     .delete = delete_nnn};
 
 struct interp_method_nnn {
@@ -48,6 +56,11 @@ struct interp_method_1nn {
     struct yac_interp_weights * weights, struct remote_points * tgts,
     struct remote_point * srcs);
   double max_search_distance;
+};
+
+struct interp_method_zero {
+
+  struct interp_method_vtable * vtable;
 };
 
 static void compute_weights_avg(
@@ -401,20 +414,85 @@ static size_t do_search_1nn(struct interp_method * method,
 
 static void interp_weights_add_zero(
     struct yac_interp_weights * weights, struct remote_points * tgts,
-    struct remote_point * srcs) {
+    struct remote_point src) {
 
   size_t * num_src_per_tgt = xmalloc(tgts->count * sizeof(*num_src_per_tgt));
   double * w = xmalloc(tgts->count * sizeof(*w));
+  struct remote_point * srcs = xmalloc(tgts->count * sizeof(*srcs));
 
   for (size_t i = 0; i < tgts->count; ++i) {
     num_src_per_tgt[i] = 1;
     w[i] = 0.0;
+    srcs[i] = src;
   }
 
   yac_interp_weights_add_wsum(weights, tgts, num_src_per_tgt, srcs, w);
 
   free(w);
   free(num_src_per_tgt);
+}
+
+static size_t do_search_zero(struct interp_method * method,
+                             struct yac_interp_grid * interp_grid,
+                             size_t * tgt_points, size_t count,
+                             struct yac_interp_weights * weights) {
+
+  YAC_ASSERT(
+    yac_interp_grid_get_num_src_fields(interp_grid) == 1,
+    "ERROR(do_search_zero): invalid number of source fields")
+
+  UNUSED(method);
+
+  // get global ids of all valid local source points
+  size_t * src_points, src_count;
+  yac_interp_grid_get_src_points(interp_grid, 0, &src_points, &src_count);
+  yac_int * src_global_ids = xmalloc(src_count * sizeof(*src_global_ids));
+  if (src_count > 0)
+    yac_interp_grid_get_src_global_ids(
+      interp_grid, src_points, src_count, 0, src_global_ids);
+  free(src_points);
+
+  // determine smallest global id of all unmasked source points in the
+  // local data
+  yac_int min_src_global_id = XT_INT_MAX;
+  for (size_t i = 0; i < src_count; ++i)
+    if (src_global_ids[i] < min_src_global_id)
+      min_src_global_id = src_global_ids[i];
+  free(src_global_ids);
+
+  // determine smallest global id of all unmasked source points in the
+  // global data
+  MPI_Comm comm = yac_interp_grid_get_MPI_Comm(interp_grid);
+  yac_mpi_call(
+    MPI_Allreduce(
+      MPI_IN_PLACE, &min_src_global_id, 1, yac_int_dt, MPI_MIN, comm), comm);
+  YAC_ASSERT(
+    min_src_global_id != XT_INT_MAX,
+    "ERROR(do_search_zero): unable to find unmasked source points");
+
+  // get the local id of the source point with the smallest global ids
+  // (add it to the local data if it does not yet exist there)
+  size_t min_src_local_id;
+  yac_interp_grid_src_global_to_local(
+    interp_grid, 0, &min_src_global_id, 1, &min_src_local_id);
+
+  struct remote_point * src =
+    yac_interp_grid_get_src_remote_points(
+      interp_grid, 0, &min_src_local_id, 1);
+
+  struct remote_points tgts = {
+    .data =
+      yac_interp_grid_get_tgt_remote_points(
+        interp_grid, tgt_points, count),
+    .count = count};
+
+  // store weights
+  interp_weights_add_zero(weights, &tgts, *src);
+
+  free(tgts.data);
+  free(src);
+
+  return count;
 }
 
 struct interp_method * yac_interp_method_nnn_new(struct yac_nnn_config config) {
@@ -435,10 +513,8 @@ struct interp_method * yac_interp_method_nnn_new(struct yac_nnn_config config) {
       config.max_search_distance == 0.0, "ERROR(yac_interp_method_nnn_new): "
       "max_search_distance != 0.0 does not make sense for zero")
 
-    struct interp_method_1nn * method = xmalloc(1 * sizeof(*method));
-    method->vtable = &interp_method_1nn_vtable;
-    method->interp_weights_add = interp_weights_add_zero;
-    method->max_search_distance = M_PI;
+    struct interp_method_zero * method = xmalloc(1 * sizeof(*method));
+    method->vtable = &interp_method_zero_vtable;
     return (struct interp_method*)method;
   }
 
