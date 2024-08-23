@@ -814,7 +814,7 @@ gen_doxy_html:
   variables:
     PARTITION: shared
     TASK_COUNT: 1
-    TIME_LIMIT: "05:00"
+    TIME_LIMIT: "20:00"
   needs:
     - gen_cov_data
   interruptible: true
