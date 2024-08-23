@@ -402,6 +402,31 @@ static void get_point_coordinates(
   };
 }
 
+static int get_point_id(
+  struct yac_basic_grid_data * grid, size_t point_index,
+  enum yac_location location) {
+
+  YAC_ASSERT(
+    (location == YAC_LOC_CELL) ||
+    (location == YAC_LOC_CORNER) ||
+    (location == YAC_LOC_EDGE), "unsupported point location")
+  yac_int * ids;
+  switch (location) {
+    case(YAC_LOC_CELL):
+      ids = grid->cell_ids;
+      break;
+    case(YAC_LOC_CORNER):
+      ids = grid->vertex_ids;
+      break;
+    default:
+    case(YAC_LOC_EDGE):
+      ids = grid->edge_ids;
+      break;
+  };
+
+  return (ids != NULL)?((int)ids[point_index]):((int)point_index);
+}
+
 static void get_link_xyz_coordinates(
   struct link_data * links, unsigned num_links,
   struct yac_basic_grid_data * src_grid, struct yac_basic_grid_data * tgt_grid,
@@ -514,7 +539,7 @@ static void write_data_to_file(char const * filename,
     for (size_t i = 0; i < num_polygons[0] + num_polygons[1]; ++i)
       weights[i] = -1;
     for (size_t i = 0; i < num_polygons[2]; ++i)
-     weights[i + num_polygons[0] + num_polygons[1]] = links[i].weight;
+      weights[i + num_polygons[0] + num_polygons[1]] = links[i].weight;
   }
 
   int * cell_ids = malloc(total_num_polygons * sizeof(*cell_ids));
@@ -533,6 +558,22 @@ static void write_data_to_file(char const * filename,
   }
   for (size_t i = 0; i < num_polygons[2]; ++i)
     cell_ids[num_polygons[0] + num_polygons[1] + i] = (int)i;
+
+  int * src_ids = malloc(total_num_polygons * sizeof(*src_ids));
+  for (size_t i = 0; i < num_polygons[0] + num_polygons[1]; ++i)
+    src_ids[i] = -1;
+  for (size_t i = 0; i < num_polygons[2]; ++i)
+    src_ids[i + num_polygons[0] + num_polygons[1]] =
+      get_point_id(
+        &src_grid, links[i].src_idx, src_locations[links[i].points_idx]);
+
+  int * tgt_ids = malloc(total_num_polygons * sizeof(*tgt_ids));
+  for (size_t i = 0; i < num_polygons[0] + num_polygons[1]; ++i)
+    tgt_ids[i] = -1;
+  for (size_t i = 0; i < num_polygons[2]; ++i)
+    tgt_ids[i + num_polygons[0] + num_polygons[1]] =
+      get_point_id(
+        &tgt_grid, links[i].tgt_idx, tgt_location);
 
   int * vertex_ids = malloc(total_num_points * sizeof(*vertex_ids));
   if (src_grid.vertex_ids != NULL) {
@@ -563,6 +604,10 @@ static void write_data_to_file(char const * filename,
     file, polygon_data, num_points_per_polygon, total_num_polygons);
   yac_vtk_write_cell_scalars_int(
     file, cell_ids, total_num_polygons, "cell_ids");
+  yac_vtk_write_cell_scalars_int(
+    file, src_ids, total_num_polygons, "src_ids");
+  yac_vtk_write_cell_scalars_int(
+    file, tgt_ids, total_num_polygons, "tgt_ids");
   yac_vtk_write_cell_scalars_uint(
     file, polygon_type, total_num_polygons, "polygon_type");
   if (num_links > 0)
@@ -578,6 +623,8 @@ static void write_data_to_file(char const * filename,
 
   free(weights);
   free(polygon_type);
+  free(tgt_ids);
+  free(src_ids);
   free(cell_ids);
   free(vertex_ids);
   free(polygon_data);
