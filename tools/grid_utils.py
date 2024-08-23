@@ -50,15 +50,25 @@ class GridBase:
     def plot(self, ax, label=None, plot_kwargs={},
              key=None, cell_idx=None, edge_idx=None, corner_idx=None):
         assert sum([cell_idx is not None, edge_idx is not None, corner_idx is not None]) <= 1
+        cell_sel = None
+        corner_sel = None
         if cell_idx is not None:
             edge_idx = np.where(np.isin(self.adjacent_cell_of_edge, cell_idx))
+            cell_sel = np.unique(cell_idx)
         if corner_idx is not None:
             edge_idx = np.where(np.isin(self.edge_vertices, corner_idx))
-
+            corner_sel = np.unique(corner_idx)
         if edge_idx is None:
             edge_idx = slice(None)
         else:
             edge_idx = np.unique(edge_idx)
+        edge_sel = edge_idx
+        if cell_sel is None:
+            cell_sel = slice(None) if edge_idx is None else \
+                       self.adjacent_cell_of_edge[edge_sel]
+        if corner_sel is None:
+            corner_sel = slice(None) if edge_idx is None else \
+                       np.unique(self.edge_vertices[:,edge_sel].flatten())
 
         edges = self.edge_vertices[:, edge_idx]
         x = self.vlon[edges]
@@ -84,14 +94,17 @@ class GridBase:
         if "color" in plot_kwargs:
             text_kwargs["color"] = plot_kwargs["color"]
 
-        def add_label_in_extent(x, y, txt, label):
+        def add_label_in_extent(x, y, txt, label, pt_sel):
+            x = x[pt_sel]
+            y = y[pt_sel]
+            txt = txt[pt_sel]
             p_t = ax.projection.transform_points(ccrs.PlateCarree(), x, y)
             mask = ((p_t[:, 0] >= extent[0]) * (p_t[:, 0] <= extent[1]) *
                     (p_t[:, 1] >= extent[2]) * (p_t[:, 1] <= extent[3]))
 
             if hasattr(self, 'slmsk'):
                 if label in self.slmsk:
-                    mask = mask * self.slmsk[label]
+                    mask = mask * self.slmsk[label][pt_sel]
 
             return [ax.text(xx, yy, tt, ha="center", va="center", transform=ccrs.PlateCarree(),
                             #path_effects=[PathEffects.withStroke(linewidth=2, foreground='black')],
@@ -103,7 +116,7 @@ class GridBase:
             if visibility and not hasattr(self, "cells_labels"):
                 self.cell_labels = add_label_in_extent(self.clon, self.clat,
                                                        np.arange(len(self.clon))+self.idx_offset,
-                                                       'cell')
+                                                       'cell', cell_sel)
             if hasattr(self, "cell_labels"):
                 for label in self.cell_labels:
                     label.set_visible(visibility)
@@ -112,7 +125,7 @@ class GridBase:
             if visibility and not hasattr(self, "edge_labels"):
                 self.edge_labels = add_label_in_extent(self.elon, self.elat,
                                                        np.arange(len(self.elon))+self.idx_offset,
-                                                       'edge')
+                                                       'edge', edge_sel)
             if hasattr(self, "edge_labels"):
                 for label in self.edge_labels:
                     label.set_visible(visibility)
@@ -121,7 +134,7 @@ class GridBase:
             if visibility and not hasattr(self, "verts_labels"):
                 self.verts_labels = add_label_in_extent(self.vlon, self.vlat,
                                                         np.arange(len(self.vlon))+self.idx_offset,
-                                                        'vertex')
+                                                        'vertex', corner_sel)
             if hasattr(self, "verts_labels"):
                 for label in self.verts_labels:
                     label.set_visible(visibility)
