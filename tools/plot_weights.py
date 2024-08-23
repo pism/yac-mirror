@@ -327,7 +327,7 @@ if __name__ == '__main__':
                         help="Resolution of coastlines (def 50m).\nOmit argument to disable coastlines.")
     parser.add_argument("--projection", type=str, default="orthographic", choices=("orthographic", "stereographic", "platecarree"),
                         nargs="?", help="Type of projection")
-    parser.add_argument("--stencil-only", action="store_true")
+    parser.add_argument("--stencil_only", action="store_true")
     parser.add_argument("--save_as", type=argparse.FileType("wb"), help="Save to file instead of showing the figure")
     parser.add_argument("--log-level", default=logging.WARNING, type=lambda x: getattr(logging, x.upper()),
                         help="Configure the logging level.")
