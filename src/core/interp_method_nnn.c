@@ -501,7 +501,7 @@ struct interp_method * yac_interp_method_nnn_new(struct yac_nnn_config config) {
     (config.max_search_distance >= 0.0) &&
     (config.max_search_distance <= M_PI),
     "ERROR(yac_interp_method_nnn_new): "
-    "unsupported value for max_search_distance (%lf), has to be in [0.0,0.0]",
+    "unsupported value for max_search_distance (%lf), has to be in [0.0,PI]",
     config.max_search_distance)
 
   if (config.type == YAC_INTERP_NNN_ZERO) {
