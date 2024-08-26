@@ -170,7 +170,7 @@ int main(int argc, char ** argv) {
   struct link_data * links;
   unsigned num_links, max_src_idx, max_tgt_idx;
   enum yac_location * src_locations;
-  enum yac_location tgt_location;
+  enum yac_location tgt_location = YAC_LOC_UNDEFINED;
   read_link_data(weight_filename, src_grid_config.address_offset,
                  tgt_grid_config.address_offset, &links, &num_links,
                  &src_locations, &tgt_location, &max_src_idx, &max_tgt_idx);
