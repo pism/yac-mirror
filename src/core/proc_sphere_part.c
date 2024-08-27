@@ -710,6 +710,31 @@ static void bnd_circle_search(
   }
 }
 
+static void bnd_circle_search_big_angle(
+  struct proc_sphere_part_node * node, struct bounding_circle bnd_circle,
+  int * ranks, int * rank_count) {
+
+  if (node->T.is_leaf) {
+
+    ranks[*rank_count] = node->T.data.rank;
+    ++*rank_count;
+
+  } else {
+    bnd_circle_search_big_angle(
+      node->T.data.node, bnd_circle, ranks, rank_count);
+  }
+
+  if (node->U.is_leaf) {
+
+    ranks[*rank_count] = node->U.data.rank;
+    ++*rank_count;
+
+  } else {
+    bnd_circle_search_big_angle(
+      node->U.data.node, bnd_circle, ranks, rank_count);
+  }
+}
+
 void yac_proc_sphere_part_do_bnd_circle_search(
   struct proc_sphere_part_node * node, struct bounding_circle bnd_circle,
   int * ranks, int * rank_count) {
@@ -723,6 +748,9 @@ void yac_proc_sphere_part_do_bnd_circle_search(
   if (is_serial_node(node)) {
     ranks[0] = 0;
     *rank_count = 1;
+  } if (bnd_circle.inc_angle.cos <= 0.0) {
+    *rank_count = 0;
+    bnd_circle_search_big_angle(node, bnd_circle, ranks, rank_count);
   } else {
     *rank_count = 0;
     bnd_circle_search(node, bnd_circle, ranks, rank_count);
