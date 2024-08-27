@@ -256,7 +256,7 @@ static void partition_data (
      prev_gc_norm_vector, parent_node->gc_norm_vector);
 
    // partition data into cells that overlap with the great circle and cells
-   // that are on side of the circle
+   // that are one side of the circle
 
    size_t I_FULL_size = 0;
    size_t I_size = 0;
@@ -284,7 +284,8 @@ static void partition_data (
       if (compare_angles(diff_angle_gc, curr_bnd_circle.inc_angle) <= 0) {
 
          // if gc_norm_vector or -gc_norm_vector is in the bounding circle
-         if (angle.sin < curr_bnd_circle.inc_angle.sin) {
+         if ((angle.sin < curr_bnd_circle.inc_angle.sin) ||
+             (0.0 >= curr_bnd_circle.inc_angle.cos)) {
 
             // set node type for current cell
             part_data[i].node_type = I_NODE_FULL;
