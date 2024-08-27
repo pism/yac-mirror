@@ -64,7 +64,7 @@ class GridBase:
             edge_idx = np.unique(edge_idx)
         edge_sel = edge_idx
         if cell_sel is None:
-            cell_sel = slice(None) if edge_idx is None else \
+            cell_sel = slice(None) if edge_idx == slice(None) else \
                        self.adjacent_cell_of_edge[edge_sel]
         if corner_sel is None:
             corner_sel = slice(None) if edge_idx is None else \
