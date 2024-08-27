@@ -133,13 +133,6 @@ void yac_point_sphere_part_search_NNN_ubound(
   size_t num_points, yac_coordinate_pointer coordinates_xyz,
   size_t n, struct sin_cos_angle * angles);
 
-/**
- * This routine returns true if the provided point_sphere_part_search contains
- * a point that is within the provided bounding circle.
- */
-int yac_point_sphere_part_search_bnd_circle_contains_points(
-  struct point_sphere_part_search * search, struct bounding_circle circle);
-
 struct bnd_sphere_part_search;
 struct bnd_sphere_part_search * yac_bnd_sphere_part_search_new(
   struct bounding_circle * circles, size_t num_circles);

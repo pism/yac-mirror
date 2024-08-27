@@ -1096,57 +1096,6 @@ static void point_search_NN(
   bnd_circle->inc_angle = best_angle;
 }
 
-static int point_check_bnd_circle(
-   struct point_sphere_part_node * node, struct bounding_circle bnd_circle) {
-
-   double dot = node->gc_norm_vector[0]*bnd_circle.base_vector[0] +
-                node->gc_norm_vector[1]*bnd_circle.base_vector[1] +
-                node->gc_norm_vector[2]*bnd_circle.base_vector[2];
-
-   int ret = 0;
-
-   // angle + inc_angle >= M_PI_2
-   if (dot <= bnd_circle.inc_angle.sin) {
-
-      if (node->flags & U_IS_LEAF) {
-
-         struct point_id_xyz * U = (struct point_id_xyz *)(node->U);
-         size_t U_size = node->U_size;
-         for (size_t i = 0; i < U_size; ++i) {
-            double cos_angle =
-               U[i].coordinates_xyz[0] * bnd_circle.base_vector[0] +
-               U[i].coordinates_xyz[1] * bnd_circle.base_vector[1] +
-               U[i].coordinates_xyz[2] * bnd_circle.base_vector[2];
-            if (cos_angle > bnd_circle.inc_angle.cos) return 1;
-         }
-
-      } else {
-         ret = point_check_bnd_circle(node->U, bnd_circle);
-      }
-   }
-
-   // angle - inc_angle < M_PI_2
-   if ((!ret) && (dot > - bnd_circle.inc_angle.sin)) {
-
-      if (node->flags & T_IS_LEAF) {
-
-         struct point_id_xyz * T = (struct point_id_xyz *)(node->T);
-         size_t T_size = node->T_size;
-         for (size_t i = 0; i < T_size; ++i) {
-            double cos_angle =
-               T[i].coordinates_xyz[0] * bnd_circle.base_vector[0] +
-               T[i].coordinates_xyz[1] * bnd_circle.base_vector[1] +
-               T[i].coordinates_xyz[2] * bnd_circle.base_vector[2];
-            if (cos_angle > bnd_circle.inc_angle.cos) return 1;
-         }
-
-      } else {
-         ret = point_check_bnd_circle(node->T, bnd_circle);
-      }
-   }
-
-   return ret;
-}
 
 static inline int leaf_contains_matching_point(
   struct point_id_xyz * points, size_t num_points, double coordinate_xyz[3],
@@ -1955,14 +1904,6 @@ void yac_point_sphere_part_search_NNN_ubound(
   }
 
   free(temp_angles);
-}
-
-int yac_point_sphere_part_search_bnd_circle_contains_points(
-  struct point_sphere_part_search * search, struct bounding_circle circle) {
-
-  if (search == NULL) return 0;
-
-  return point_check_bnd_circle(&(search->base_node), circle);
 }
 
 static void search_point(struct sphere_part_node * node,

@@ -246,22 +246,6 @@ static void random_test(size_t const num_points) {
       search, n, coordinates_xyz_b, num_points, &local_point_ids,
       &local_point_ids_array_size, num_local_point_ids,  distances);
 
-
-  { // yac_point_sphere_part_search_bnd_circle_contains_points
-    for (size_t i = 0; i < num_points; ++i) {
-      int ref_flag = 0;
-      for (size_t j = 0; (j < num_points) && !ref_flag; ++j)
-        ref_flag =
-          yac_point_in_bounding_circle_vec(
-            coordinates_xyz_a[j], bnd_circles + i);
-      if (ref_flag !=
-          yac_point_sphere_part_search_bnd_circle_contains_points(
-            search, bnd_circles[i]))
-        PUT_ERR(
-          "ERROR in yac_point_sphere_part_search_bnd_circle_contains_points");
-    }
-  }
-
   for (size_t n = 1; n < MIN(num_points,16); ++n)
     point_sphere_test_NNN_ubound(
       search, num_points, coordinates_xyz_b, n, distances);
