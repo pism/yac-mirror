@@ -630,6 +630,11 @@ void yac_cdef_calendar ( int calendar ) {
   initCalendar((calendarType)calendar);
 }
 
+int yac_cget_calendar ( ) {
+
+  return (int)getCalendarType();
+}
+
 /* ---------------------------------------------------------------------- */
 
 char * yac_cget_start_datetime_instance(int yac_instance_id) {

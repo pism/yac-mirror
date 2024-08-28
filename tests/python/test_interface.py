@@ -14,6 +14,7 @@ size = MPI.COMM_WORLD.size
 assert size > 1
 
 yac.def_calendar(yac.Calendar.PROLEPTIC_GREGORIAN)
+assert yac.get_calendar() == yac.Calendar.PROLEPTIC_GREGORIAN
 print(yac.version())
 
 # class YAC

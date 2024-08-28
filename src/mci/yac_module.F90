@@ -550,6 +550,14 @@ module yac
 
   end interface yac_fdef_calendar
 
+  interface yac_fget_calendar
+
+    subroutine yac_fget_calendar( calendar )
+      integer, intent(out) :: calendar
+    end subroutine yac_fget_calendar
+
+  end interface yac_fget_calendar
+
   !----------------------------------------------------------------------
   !>
   !!   Fortran interface for getting the start- and end datetime

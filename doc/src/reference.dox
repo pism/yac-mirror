@@ -500,6 +500,19 @@
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
+        <li> \ref yac_cget_calendar
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac::yac_fget_calendar "yac_fget_calendar"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac::yac_fget_calendar "yac_fget_calendar"
+   <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac.get_calendar
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
         <li> \ref yac_cget_field_id
         <li> \ref yac_cget_field_id_instance
     <td style="vertical-align:top;width:33%">

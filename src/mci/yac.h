@@ -385,6 +385,11 @@ extern int YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
 
      void yac_cdef_calendar ( int calendar );
 
+/** Gets the calendar of the default instance
+ */
+
+     int yac_cget_calendar ( );
+
 /* -------------------------------------------------------------------------------- */
 
 /** Providing a group communicator for the default YAC instance
