@@ -110,9 +110,9 @@ CONTAINS
     INTEGER :: interp_stack
 
     CALL yac_finit_comm(MPI_COMM_SELF, yac_id)
+    CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
     CALL yac_fdef_datetime( &
       yac_id, "2000-01-01T00:00:00", "2000-01-01T00:00:10")
-    CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
     CALL yac_fdef_comp(yac_id, "comp", comp_id)
     CALL yac_fdef_grid("grid1", n_corners, cyclic, &
          & corner_lon, corner_lat, grid_id_out)
@@ -156,8 +156,8 @@ CONTAINS
 
     CALL yac_finit()
     ! this component defines the datetime
-    CALL yac_fdef_datetime("2000-01-01T00:00:00", "2000-01-01T00:00:10")
     CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
+    CALL yac_fdef_datetime("2000-01-01T00:00:00", "2000-01-01T00:00:10")
 
     CALL yac_fset_grid_output_file("grid1", grid_output_filename)
 

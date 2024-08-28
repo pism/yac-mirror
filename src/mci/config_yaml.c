@@ -1673,7 +1673,8 @@ static void yaml_parse_debug(
 
 static void yaml_parse_base_map_pair(
   struct yac_couple_config * couple_config, fy_node_pair_t base_pair,
-  const char * yaml_filename, enum yac_time_unit_type * time_unit) {
+  const char * yaml_filename, enum yac_time_unit_type * time_unit,
+  char const ** start_datetime, char const ** end_datetime) {
   char const * routine_name = "yaml_parse_base_map_pair";
 
   fy_node_t key_node = fy_node_pair_key(base_pair);
@@ -1703,16 +1704,14 @@ static void yaml_parse_base_map_pair(
 
   switch (base_key_type) {
     case (START_DATE):
-      yac_couple_config_set_datetime(
-        couple_config,
+      *start_datetime =
         yaml_parse_string_value(
-          value_node, base_key_name, yaml_filename), NULL);
+          value_node, base_key_name, yaml_filename);
       break;
     case (END_DATE):
-      yac_couple_config_set_datetime(
-        couple_config, NULL,
+      *end_datetime =
         yaml_parse_string_value(
-          value_node, base_key_name, yaml_filename));
+          value_node, base_key_name, yaml_filename);
       break;
     case (CALENDAR):
       yac_cdef_calendar(
@@ -1760,12 +1759,28 @@ static void yaml_parse_document(
     fy_node_is_mapping(root_node),
     "unsupported root node type (root node is expected to be a mapping node)");
 
+  char const * start_datetime = NULL;
+  char const * end_datetime = NULL;
+
   // parse base root mappings
   enum yac_time_unit_type time_unit = TIME_UNIT_UNDEFINED;
   void * iter = NULL;
   fy_node_pair_t pair;
   while ((pair = fy_node_mapping_iterate(root_node, &iter)))
-    yaml_parse_base_map_pair(couple_config, pair, yaml_filename, &time_unit);
+    yaml_parse_base_map_pair(
+      couple_config, pair, yaml_filename, &time_unit,
+      &start_datetime, &end_datetime);
+
+  if ((start_datetime != NULL) || (end_datetime != NULL)) {
+
+    YAC_ASSERT(
+      yac_cget_calendar() != YAC_CALENDAR_NOT_SET,
+      "ERROR(yaml_parse_document): "
+      "cannot set start/end datetime because calendar has not yet been set");
+
+    yac_couple_config_set_datetime(
+      couple_config, start_datetime, end_datetime);
+  }
 }
 
 void yac_yaml_read_coupling(
@@ -2555,18 +2570,20 @@ char * yac_yaml_emit_coupling(
     yac_yaml_create_debug_node(document, couple_config));
 
   // add start datetime
+  char * start_datetime = yac_couple_config_get_start_datetime(couple_config);
   yac_yaml_map_append_scalar(
     root_node,
     yac_name_type_pair_get_name(
-      yaml_base_keys, num_yaml_base_keys, START_DATE),
-    yac_couple_config_get_start_datetime(couple_config));
+      yaml_base_keys, num_yaml_base_keys, START_DATE), start_datetime);
+  free(start_datetime);
 
   // add end datetime
+  char * end_datetime = yac_couple_config_get_end_datetime(couple_config);
   yac_yaml_map_append_scalar(
     root_node,
     yac_name_type_pair_get_name(
-      yaml_base_keys, num_yaml_base_keys, END_DATE),
-    yac_couple_config_get_end_datetime(couple_config));
+      yaml_base_keys, num_yaml_base_keys, END_DATE), end_datetime);
+  free(end_datetime);
 
   // add calendar
   yac_yaml_map_append_scalar(

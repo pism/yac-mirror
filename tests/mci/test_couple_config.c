@@ -17,6 +17,9 @@
 #include "geometry.h"
 #include "io_utils.h"
 
+char const * ref_start_datetime ="2008-03-09T16:05:07.000";
+char const * ref_end_datetime = "2008-03-10T16:05:07.000";
+
 static void check_couple_config(struct yac_couple_config * couple_config);
 static void check_couple_config_no_delete(struct yac_couple_config * couple_config);
 static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
@@ -271,9 +274,6 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
   //---------------------------------------------------------------------------
   // setting up reference data
   //---------------------------------------------------------------------------
-
-  char const * ref_start_datetime ="2008-03-09T16:05:07";
-  char const * ref_end_datetime = "2008-03-10T16:05:07";
 
   struct {
     char const * name;
@@ -783,13 +783,17 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
   // testing date stuff
   //---------------------------------------------------------------------------
 
-  if (compare_string(
-    yac_couple_config_get_start_datetime(couple_config), ref_start_datetime))
+  char * start_datetime =
+    yac_couple_config_get_start_datetime(couple_config);
+  if (compare_string(start_datetime, ref_start_datetime))
     PUT_ERR("ERROR in yac_couple_config_get_start_datetime\n");
+  free(start_datetime);
 
-  if (compare_string(
-        yac_couple_config_get_end_datetime(couple_config), ref_end_datetime))
+  char * end_datetime =
+    yac_couple_config_get_end_datetime(couple_config);
+  if (compare_string(end_datetime, ref_end_datetime))
     PUT_ERR("ERROR in yac_couple_config_get_end_datetime\n");
+  free(end_datetime);
 
   if (yac_couple_config_get_num_components(couple_config) != REF_NUM_COMPS)
     PUT_ERR("ERROR in yac_couple_config_get_num_components");
@@ -1186,17 +1190,19 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
   check_couple_config_no_delete(couple_config);
 
   yac_couple_config_set_datetime(
-    couple_config, "2009-03-09T16:05:07", "2009-03-10T16:05:07");
+    couple_config, "2008-03-09T16:05:07", "2008-03-10T16:05:07");
 
-  if (compare_string(
-        yac_couple_config_get_start_datetime(couple_config),
-        "2009-03-09T16:05:07"))
+  char * start_datetime =
+    yac_couple_config_get_start_datetime(couple_config);
+  if (compare_string(start_datetime, ref_start_datetime))
     PUT_ERR("ERROR in yac_couple_config_get_start_datetime\n");
+  free(start_datetime);
 
-  if (compare_string(
-        yac_couple_config_get_end_datetime(couple_config),
-        "2009-03-10T16:05:07"))
+  char * end_datetime =
+    yac_couple_config_get_end_datetime(couple_config);
+  if (compare_string(end_datetime, ref_end_datetime))
     PUT_ERR("ERROR in yac_couple_config_get_end_datetime\n");
+  free(end_datetime);
 
   yac_couple_config_delete(couple_config);
 }
@@ -1209,6 +1215,14 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
   MPI_Comm_size ( MPI_COMM_WORLD, &size );
 
   struct yac_couple_config * couple_config = yac_couple_config_new();
+
+  // same datetime but with additional ".000" at the end
+  if (rank == 0)
+    yac_couple_config_set_datetime(
+      couple_config, "2008-03-09T16:05:07.000", "2008-03-10T16:05:07.000");
+  if (rank == 1)
+    yac_couple_config_set_datetime(
+      couple_config, "2008-03-09T16:05:07", "2008-03-10T16:05:07");
 
   yac_couple_config_add_grid(couple_config, "grid1");
   yac_couple_config_add_grid(couple_config, "grid2");

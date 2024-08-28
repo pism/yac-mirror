@@ -131,8 +131,8 @@ static void comp1_main(void) {
   yac_cinit();
 
   // this component defines the datetime
-  yac_cdef_datetime("2000-01-01T00:00:00", "2000-01-01T00:00:10");
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+  yac_cdef_datetime("2000-01-01T00:00:00", "2000-01-01T00:00:10");
 
   yac_cset_grid_output_file("grid1", grid_output_filename);
 
@@ -387,8 +387,8 @@ static void gen_weight_file(void) {
   double scale_factor = 10.0;
   double scale_summand = 0.5;
   yac_cinit_comm_instance(MPI_COMM_SELF, &yac_id);
-  yac_cdef_datetime_instance(yac_id, "2000-01-01T00:00:00", "2000-01-01T00:00:10");
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+  yac_cdef_datetime_instance(yac_id, "2000-01-01T00:00:00", "2000-01-01T00:00:10");
   yac_cdef_comp_instance(yac_id, "comp", &comp_id);
   yac_cdef_grid_reg2d(
     "grid1", n_corners, cyclic, corner_lon, corner_lat, &grid_id_out);

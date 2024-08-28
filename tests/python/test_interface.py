@@ -41,8 +41,8 @@ if rank % 2 == 0:
 else:
     comp1, comp3 = yac_instance.def_comps(["comp1", "comp3"])
 
-assert yac_instance.start_datetime == "2020-01-01T00:00:00"
-assert yac_instance.end_datetime == "2020-01-02T00:00:00"
+assert yac_instance.start_datetime == "2020-01-01T00:00:00.000"
+assert yac_instance.end_datetime == "2020-01-02T00:00:00.000"
 
 assert yac_instance.get_comps_comm(["comp2", "comp3"]).size == size
 assert comp1.comp_comm.size == size

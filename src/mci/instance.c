@@ -1223,6 +1223,12 @@ static void generate_interpolations(
   yac_dist_grid_pair_delete(dist_grid_pair);
   if (comp_pair_comm != MPI_COMM_NULL)
     yac_mpi_call(MPI_Comm_free(&comp_pair_comm), comm);
+  for (size_t i = 0; i < field_count; ++i) {
+    free((void*)(field_configs[i].src_interp_config.event_data.start_datetime));
+    free((void*)(field_configs[i].src_interp_config.event_data.end_datetime));
+    free((void*)(field_configs[i].tgt_interp_config.event_data.start_datetime));
+    free((void*)(field_configs[i].tgt_interp_config.event_data.end_datetime));
+  }
   free(field_configs);
 }
 

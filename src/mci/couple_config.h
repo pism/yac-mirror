@@ -54,9 +54,9 @@ struct yac_couple_config * yac_couple_config_new();
 void yac_couple_config_delete(struct yac_couple_config * couple_config);
 
 // basic run parameters
-char const * yac_couple_config_get_start_datetime(
+char * yac_couple_config_get_start_datetime(
   struct yac_couple_config * couple_config);
-char const * yac_couple_config_get_end_datetime(
+char * yac_couple_config_get_end_datetime(
   struct yac_couple_config * couple_config);
 void yac_couple_config_set_datetime(
   struct yac_couple_config * couple_config,
