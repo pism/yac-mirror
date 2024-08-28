@@ -302,10 +302,10 @@ int main(int argc, char** argv) {
 
   yac_csync_def();
 
-  if (strcmp(yac_cget_start_datetime(), "+1800-01-01T00:00:00.000"))
+  if (strcmp(yac_cget_start_datetime(), "1800-01-01T00:00:00.000"))
     PUT_ERR("error in yac_cget_start_datetime");
 
-  if (strcmp(yac_cget_end_datetime(), "+2100-01-01T00:00:00.000"))
+  if (strcmp(yac_cget_end_datetime(), "2100-01-01T00:00:00.000"))
     PUT_ERR("error in yac_cget_end_datetime");
 
   // generate interpolations for the default YAC instance
@@ -600,11 +600,11 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
   }
 
   if (strcmp(yac_cget_start_datetime_instance(yac_id),
-            "+1800-01-01T00:00:00.000"))
+            "1800-01-01T00:00:00.000"))
     PUT_ERR("error in yac_cget_start_datetime_instance");
 
   if (strcmp(yac_cget_end_datetime_instance(yac_id),
-            "+2100-01-01T00:00:00.000"))
+            "2100-01-01T00:00:00.000"))
     PUT_ERR("error in yac_cget_end_datetime_instance");
 
   char json_filename_enddef[256];

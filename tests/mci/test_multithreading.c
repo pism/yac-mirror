@@ -114,10 +114,10 @@ int main(void) {
   }
 
   yac_cinit();
+  yac_cdef_calendar (YAC_PROLEPTIC_GREGORIAN);
   yac_cdef_datetime (
     "2023-01-09T14:20:00",
     "2023-01-09T14:21:00" );
-  yac_cdef_calendar (YAC_PROLEPTIC_GREGORIAN);
   int rank;
   MPI_Comm_rank(MPI_COMM_WORLD, &rank);
   if(rank%2 == 0)

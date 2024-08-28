@@ -55,9 +55,9 @@ struct yac_couple_config * yac_couple_config_new();
 void yac_couple_config_delete(struct yac_couple_config * couple_config);
 
 // basic run parameters
-char const * yac_couple_config_get_start_datetime(
+char * yac_couple_config_get_start_datetime(
   struct yac_couple_config * couple_config);
-char const * yac_couple_config_get_end_datetime(
+char * yac_couple_config_get_end_datetime(
   struct yac_couple_config * couple_config);
 void yac_couple_config_set_datetime(
   struct yac_couple_config * couple_config,
@@ -209,10 +209,6 @@ char const * yac_couple_config_get_target_timestep(
 enum yac_reduction_type yac_couple_config_get_coupling_period_operation(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t field_couple_idx);
-char const * yac_couple_config_get_start_datetime(
-  struct yac_couple_config * couple_config);
-char const * yac_couple_config_get_end_datetime(
-  struct yac_couple_config * couple_config);
 int yac_couple_config_enforce_write_weight_file(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t field_couple_idx);

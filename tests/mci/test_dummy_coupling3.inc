@@ -376,8 +376,8 @@ PROGRAM main
 
   CALL yac_fsync_def()
 
-  CALL test(yac_fget_start_datetime() == '+1800-01-01T00:00:00.000')
-  CALL test(yac_fget_end_datetime() == '+2100-01-01T00:00:00.000')
+  CALL test(yac_fget_start_datetime() == '1800-01-01T00:00:00.000')
+  CALL test(yac_fget_end_datetime() == '2100-01-01T00:00:00.000')
 
   ! generate interpolations for the default YAC instance
 
@@ -748,8 +748,8 @@ CONTAINS
     CALL C_UNLINK(TRIM(yaml_filename_sync) // c_null_char)
   END IF
 
-  CALL test(yac_fget_start_datetime(yac_id) == '+1800-01-01T00:00:00.000')
-  CALL test(yac_fget_end_datetime(yac_id) == '+2100-01-01T00:00:00.000')
+  CALL test(yac_fget_start_datetime(yac_id) == '1800-01-01T00:00:00.000')
+  CALL test(yac_fget_end_datetime(yac_id) == '2100-01-01T00:00:00.000')
 
   WRITE ( json_filename_enddef , '(A15,A6,A11)' ) 'coupling_test3_', TRIM(comp_name), '_intra_enddef.json'
   CALL yac_fenable_config_output_json(yac_id, json_filename_enddef)

@@ -17,6 +17,7 @@
 #include "mtime_calendar.h"
 #include "utils_common.h"
 #include "config_yaml.h"
+#include "mtime_datetime.h"
 
 struct yac_couple_config_grid {
   char const * name;
@@ -76,8 +77,8 @@ struct yac_couple_config_couple {
 
 struct yac_couple_config {
 
-  char const * start_datetime;
-  char const * end_datetime;
+  struct _datetime * start_datetime;
+  struct _datetime * end_datetime;
 
   char const * config_filename;
   enum yac_config_filetype config_filetype;
@@ -602,8 +603,8 @@ static void yac_couple_config_couple_merge(
 
 void yac_couple_config_delete(struct yac_couple_config * couple_config) {
 
-  free((void*)couple_config->start_datetime);
-  free((void*)couple_config->end_datetime);
+  deallocateDateTime((void*)couple_config->start_datetime);
+  deallocateDateTime((void*)couple_config->end_datetime);
 
   free((void*)couple_config->config_filename);
 
@@ -1431,47 +1432,68 @@ enum yac_reduction_type yac_couple_config_get_coupling_period_operation(
           coupling_period_operation;
 }
 
+static void set_datetime(
+  char const * type_datetime, struct _datetime ** old, char const * str_new) {
+
+  if ((str_new == NULL) || (strlen(str_new) == 0)) return;
+
+  YAC_ASSERT(
+    yac_cget_calendar() != YAC_CALENDAR_NOT_SET,
+    "ERROR(set_datetime): calendar has not yet been set");
+
+  struct _datetime * new = newDateTime(str_new);
+
+  YAC_ASSERT_F(
+    new != NULL,
+    "ERROR(set_datetime): failed to parse datetime \"%s\"", str_new);
+
+  char old_datetime_buffer[MAX_DATETIME_STR_LEN],
+       new_datetime_buffer[MAX_DATETIME_STR_LEN];
+
+  YAC_ASSERT_F(
+    (*old == NULL) || (equal_to == compareDatetime(*old, new)),
+    "ERROR(set_datetime): inconsistent %s datetime "
+    "(old: \"%s\" new: \"%s\")", type_datetime,
+    datetimeToString(*old, old_datetime_buffer),
+    datetimeToString(new, new_datetime_buffer));
+
+  deallocateDateTime(*old);
+
+  *old = new;
+}
+
 void yac_couple_config_set_datetime(
   struct yac_couple_config * couple_config,
   char const * start, char const * end) {
 
-  if ((start != NULL) && (strlen(start) > 0)) {
-
-    // in case start points to couple_config->start_datetime,
-    // we have to first strdup start, before freeing it
-    char const * old_start = couple_config->start_datetime;
-    couple_config->start_datetime = strdup(start);
-    free((void*)old_start);
-  }
-
-  if ((end != NULL) && (strlen(end) > 0)) {
-
-    // in case end points to couple_config->end_datetime,
-    // we have to first strdup end, before freeing it
-    char const * old_end = couple_config->end_datetime;
-    couple_config->end_datetime = strdup(end);
-    free((void*)old_end);
-  }
+  set_datetime("start", &(couple_config->start_datetime), start);
+  set_datetime("end", &(couple_config->end_datetime), end);
 }
 
-char const * yac_couple_config_get_start_datetime(
+char * yac_couple_config_get_start_datetime(
   struct yac_couple_config * couple_config) {
 
   YAC_ASSERT(couple_config->start_datetime,
     "ERROR(yac_couple_config_get_start_datetime): "
     "start_datetime not yet defined");
 
-  return couple_config->start_datetime;
+  char datetime_buffer[MAX_DATETIME_STR_LEN];
+
+  return
+    strdup(datetimeToString(couple_config->start_datetime, datetime_buffer));
 }
 
-char const * yac_couple_config_get_end_datetime(
+char * yac_couple_config_get_end_datetime(
   struct yac_couple_config * couple_config) {
 
   YAC_ASSERT(couple_config->end_datetime,
     "ERROR(yac_couple_config_get_start_datetime): "
     "start_datetime not yet defined");
 
-  return couple_config->end_datetime;
+  char datetime_buffer[MAX_DATETIME_STR_LEN];
+
+  return
+    strdup(datetimeToString(couple_config->end_datetime, datetime_buffer));
 }
 
 char const * yac_couple_config_get_grid_name(
@@ -2517,14 +2539,36 @@ void yac_couple_config_def_couple(
   }
 }
 
+static void couple_config_sync_datetime(
+  char const * type_datetime, struct _datetime ** datetime, MPI_Comm comm) {
+
+  // convert datetime to string
+  char datetime_buffer[MAX_DATETIME_STR_LEN];
+  char * str_datetime = datetimeToString(*datetime, datetime_buffer);
+
+  // copy from static to dynamic memory
+  if (str_datetime != NULL) str_datetime = strdup(str_datetime);
+
+  // delete old datetime
+  deallocateDateTime(*datetime);
+
+  // synchronize datetime string across processes
+  couple_config_sync_string(type_datetime, &str_datetime, comm);
+
+  // convert datetime string to _datetime struct
+  *datetime = newDateTime(str_datetime);
+
+  free(str_datetime);
+}
+
 static void couple_config_sync_time(
   struct yac_couple_config * couple_config, MPI_Comm comm) {
 
   couple_config_sync_calendar(comm);
-  couple_config_sync_string(
-    "start_datetime", (char**)&(couple_config->start_datetime), comm);
-  couple_config_sync_string(
-    "end_datetime", (char**)&(couple_config->end_datetime), comm);
+  couple_config_sync_datetime(
+    "start_datetime", &(couple_config->start_datetime), comm);
+  couple_config_sync_datetime(
+    "end_datetime", &(couple_config->end_datetime), comm);
 }
 
 static void couple_config_sync_config_file(

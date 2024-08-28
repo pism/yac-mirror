@@ -157,9 +157,9 @@ CONTAINS
     CALL MPI_Comm_rank(MPI_COMM_WORLD, global_rank, ierror)
     CALL MPI_Comm_size(MPI_COMM_WORLD, global_size, ierror)
 
+    CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
     CALL yac_fdef_datetime( &
       "+1800-01-01T00:00:00.000", "+2100-01-01T00:00:00.000")
-    CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
 
     IF (global_size < 3) THEN
       WRITE ( * , * ) "Wrong number of processes (should be at least 3)"

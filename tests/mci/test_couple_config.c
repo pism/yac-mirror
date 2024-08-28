@@ -16,6 +16,9 @@
 #include "event.h"
 #include "geometry.h"
 
+char const * ref_start_datetime ="2008-03-09T16:05:07.000";
+char const * ref_end_datetime = "2008-03-10T16:05:07.000";
+
 static void check_couple_config(struct yac_couple_config * couple_config);
 static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
   char const * config_filename, int parse_flags);
@@ -164,26 +167,17 @@ static void check_couple_config(struct yac_couple_config * couple_config) {
              yac_couple_config_grid_get_metadata(couple_config, "grid2")))
     PUT_ERR("ERROR in yac_couple_config_grid_get_metadata\n");
 
-  char const * start_datetime =
+  char * start_datetime =
     yac_couple_config_get_start_datetime(couple_config);
-  if (!start_datetime || strcmp(start_datetime, "2008-03-09T16:05:07"))
+  if (!start_datetime || strcmp(start_datetime, ref_start_datetime))
     PUT_ERR("ERROR in yac_couple_config_get_start_datetime\n");
+  free(start_datetime);
 
-  char const * end_datetime =
+  char * end_datetime =
     yac_couple_config_get_end_datetime(couple_config);
-  if (!end_datetime || strcmp(end_datetime, "2008-03-10T16:05:07"))
+  if (!end_datetime || strcmp(end_datetime, ref_end_datetime))
     PUT_ERR("ERROR in yac_couple_config_get_end_datetime\n");
-
-  yac_couple_config_set_datetime(
-    couple_config, "2009-03-09T16:05:07", "2009-03-10T16:05:07");
-
-  if (strcmp(yac_couple_config_get_start_datetime(couple_config),
-             "2009-03-09T16:05:07"))
-    PUT_ERR("ERROR in yac_couple_config_get_start_datetime\n");
-
-  if (strcmp(yac_couple_config_get_end_datetime(couple_config),
-             "2009-03-10T16:05:07"))
-    PUT_ERR("ERROR in yac_couple_config_get_end_datetime\n");
+  free(end_datetime);
 
   size_t ref_num_couples = 2;
   if (ref_num_couples !=

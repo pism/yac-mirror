@@ -7741,6 +7741,14 @@ function yac_fget_start_datetime () result (start_datetime_string)
      type(c_ptr) :: yac_cget_start_datetime_c
 
      end function yac_cget_start_datetime_c
+
+     subroutine free_c ( ptr ) BIND ( c, NAME='free' )
+
+       use, intrinsic :: iso_c_binding, only : c_ptr
+
+       type ( c_ptr ), intent(in), value :: ptr
+
+     end subroutine free_c
   end interface
 
   type (c_ptr)                   :: c_string_ptr
@@ -7748,6 +7756,7 @@ function yac_fget_start_datetime () result (start_datetime_string)
 
   c_string_ptr = yac_cget_start_datetime_c()
   start_datetime_string = yac_internal_cptr2char(c_string_ptr)
+  CALL free_c(c_string_ptr)
 
 end function yac_fget_start_datetime
 
@@ -7769,6 +7778,14 @@ function yac_fget_start_datetime_instance (yac_instance_id) &
      type(c_ptr)                   :: yac_cget_start_datetime_instance_c
 
      end function yac_cget_start_datetime_instance_c
+
+     subroutine free_c ( ptr ) BIND ( c, NAME='free' )
+
+       use, intrinsic :: iso_c_binding, only : c_ptr
+
+       type ( c_ptr ), intent(in), value :: ptr
+
+     end subroutine free_c
   end interface
 
   integer, intent(in) :: yac_instance_id !< [IN]  YAC instance identifier
@@ -7778,6 +7795,7 @@ function yac_fget_start_datetime_instance (yac_instance_id) &
 
   c_string_ptr = yac_cget_start_datetime_instance_c(yac_instance_id)
   start_datetime_string = yac_internal_cptr2char(c_string_ptr)
+  CALL free_c(c_string_ptr)
 
 end function yac_fget_start_datetime_instance
 
@@ -7799,6 +7817,14 @@ function yac_fget_end_datetime () result (end_datetime_string)
      type(c_ptr) :: yac_cget_end_datetime_c
 
      end function yac_cget_end_datetime_c
+
+     subroutine free_c ( ptr ) BIND ( c, NAME='free' )
+
+       use, intrinsic :: iso_c_binding, only : c_ptr
+
+       type ( c_ptr ), intent(in), value :: ptr
+
+     end subroutine free_c
   end interface
 
   type (c_ptr)                   :: c_string_ptr
@@ -7806,6 +7832,7 @@ function yac_fget_end_datetime () result (end_datetime_string)
 
   c_string_ptr = yac_cget_end_datetime_c()
   end_datetime_string = yac_internal_cptr2char(c_string_ptr)
+  CALL free_c(c_string_ptr)
 
 end function yac_fget_end_datetime
 
@@ -7827,6 +7854,14 @@ function yac_fget_end_datetime_instance (yac_instance_id) &
      type(c_ptr)                   :: yac_cget_end_datetime_instance_c
 
      end function yac_cget_end_datetime_instance_c
+
+     subroutine free_c ( ptr ) BIND ( c, NAME='free' )
+
+       use, intrinsic :: iso_c_binding, only : c_ptr
+
+       type ( c_ptr ), intent(in), value :: ptr
+
+     end subroutine free_c
   end interface
 
   integer, intent(in) :: yac_instance_id !< [IN]  YAC instance identifier
@@ -7836,6 +7871,7 @@ function yac_fget_end_datetime_instance (yac_instance_id) &
 
   c_string_ptr = yac_cget_end_datetime_instance_c(yac_instance_id)
   end_datetime_string = yac_internal_cptr2char(c_string_ptr)
+  CALL free_c(c_string_ptr)
 
 end function yac_fget_end_datetime_instance
 

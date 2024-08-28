@@ -30,41 +30,41 @@ PROGRAM test_def_datetime
   CALL yac_fdef_comp("dummy", comp_id)
   CALL yac_fsync_def()
 
-  CALL test(yac_fget_start_datetime() == '2008-03-09T16:05:07')
-  CALL test(yac_fget_end_datetime() ==   '2008-03-10T16:05:07')
+  CALL test(yac_fget_start_datetime() == '2008-03-09T16:05:07.000')
+  CALL test(yac_fget_end_datetime() ==   '2008-03-10T16:05:07.000')
 
   CALL yac_fcleanup()
   CALL yac_finit()
 
-  CALL yac_fdef_datetime(start_datetime = '2008-03-09T00:00:00')
+  CALL yac_fdef_datetime(start_datetime = '2008-03-09T00:00:00.000')
 
   CALL yac_fdef_comp("dummy", comp_id)
   CALL yac_fsync_def()
 
-  CALL test(yac_fget_start_datetime() == '2008-03-09T00:00:00')
+  CALL test(yac_fget_start_datetime() == '2008-03-09T00:00:00.000')
 
   CALL yac_fcleanup()
   CALL yac_finit()
 
-  CALL yac_fdef_datetime(end_datetime = '2008-03-10T00:00:00')
+  CALL yac_fdef_datetime(end_datetime = '2008-03-10T00:00:00.000')
 
   CALL yac_fdef_comp("dummy", comp_id)
   CALL yac_fsync_def()
 
-  CALL test(yac_fget_end_datetime() ==   '2008-03-10T00:00:00')
+  CALL test(yac_fget_end_datetime() ==   '2008-03-10T00:00:00.000')
 
   CALL yac_fcleanup()
   CALL yac_finit()
 
   CALL yac_fdef_datetime( &
-    start_datetime = '2008-03-09T16:05:07', &
-    end_datetime = '2008-03-10T16:05:07')
+    start_datetime = '2008-03-09T16:05:07.000', &
+    end_datetime = '2008-03-10T16:05:07.000')
 
   CALL yac_fdef_comp("dummy", comp_id)
   CALL yac_fsync_def()
 
-  CALL test(yac_fget_start_datetime() == '2008-03-09T16:05:07')
-  CALL test(yac_fget_end_datetime() ==   '2008-03-10T16:05:07')
+  CALL test(yac_fget_start_datetime() == '2008-03-09T16:05:07.000')
+  CALL test(yac_fget_end_datetime() ==   '2008-03-10T16:05:07.000')
 
   CALL yac_fcleanup()
 
@@ -77,43 +77,43 @@ PROGRAM test_def_datetime
 
   CALL yac_fsync_def(instance_id)
 
-  CALL test(yac_fget_start_datetime_instance(instance_id) == '2008-03-09T16:05:07')
-  CALL test(yac_fget_end_datetime_instance(instance_id) == '2008-03-10T16:05:07')
+  CALL test(yac_fget_start_datetime_instance(instance_id) == '2008-03-09T16:05:07.000')
+  CALL test(yac_fget_end_datetime_instance(instance_id) == '2008-03-10T16:05:07.000')
 
   CALL yac_fcleanup_instance(instance_id)
   CALL yac_finit_instance(instance_id)
 
   CALL yac_fdef_datetime_instance( &
-       instance_id, start_datetime = '2008-03-09T00:00:00')
+       instance_id, start_datetime = '2008-03-09T00:00:00.000')
 
   CALL yac_fdef_comp(instance_id, "dummy", comp_id)
   CALL yac_fsync_def(instance_id)
 
-  CALL test(yac_fget_start_datetime_instance(instance_id) == '2008-03-09T00:00:00')
+  CALL test(yac_fget_start_datetime_instance(instance_id) == '2008-03-09T00:00:00.000')
 
   CALL yac_fcleanup_instance(instance_id)
   CALL yac_finit_instance(instance_id)
 
   CALL yac_fdef_datetime_instance( &
-       instance_id, end_datetime = '2008-03-10T00:00:00')
+       instance_id, end_datetime = '2008-03-10T00:00:00.000')
 
   CALL yac_fdef_comp(instance_id, "dummy", comp_id)
   CALL yac_fsync_def(instance_id)
 
-  CALL test(yac_fget_end_datetime_instance(instance_id) == '2008-03-10T00:00:00')
+  CALL test(yac_fget_end_datetime_instance(instance_id) == '2008-03-10T00:00:00.000')
 
   CALL yac_fcleanup_instance(instance_id)
   CALL yac_finit_instance(instance_id)
 
-  CALL yac_fdef_datetime_instance(                        &
-    instance_id,  start_datetime = '2008-03-09T16:05:07', &
-    end_datetime = '2008-03-10T16:05:07')
+  CALL yac_fdef_datetime_instance(                            &
+    instance_id,  start_datetime = '2008-03-09T16:05:07.000', &
+    end_datetime = '2008-03-10T16:05:07.000')
 
   CALL yac_fdef_comp(instance_id, "dummy", comp_id)
   CALL yac_fsync_def(instance_id)
 
-  CALL test(yac_fget_start_datetime_instance(instance_id) == '2008-03-09T16:05:07')
-  CALL test(yac_fget_end_datetime_instance(instance_id) == '2008-03-10T16:05:07')
+  CALL test(yac_fget_start_datetime_instance(instance_id) == '2008-03-09T16:05:07.000')
+  CALL test(yac_fget_end_datetime_instance(instance_id) == '2008-03-10T16:05:07.000')
 
   CALL yac_fcleanup_instance(instance_id)
 
