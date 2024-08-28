@@ -396,6 +396,11 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definition
 
      void yac_cdef_calendar ( int calendar );
 
+/** Gets the calendar of the default instance
+ */
+
+     int yac_cget_calendar ( );
+
 /* -------------------------------------------------------------------------------- */
 
 /** Providing a group communicator for the default YAC instance

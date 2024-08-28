@@ -1355,6 +1355,30 @@ subroutine yac_fdef_calendar ( calendar )
 
 end subroutine yac_fdef_calendar
 
+subroutine yac_fget_calendar ( calendar )
+
+  use yac, dummy => yac_fget_calendar
+
+  implicit none
+
+  interface
+
+      function yac_cget_calendar_c ( ) &
+        bind ( c, name='yac_cget_calendar' )
+        use, intrinsic :: iso_c_binding, only : c_int
+
+        integer ( kind=c_int ) :: yac_cget_calendar_c
+
+      end function yac_cget_calendar_c
+
+   end interface
+
+  integer, intent(out) :: calendar
+
+  calendar = yac_cget_calendar_c()
+
+end subroutine yac_fget_calendar
+
 ! ------------------------ predef_comp ------------------------------------
 
 SUBROUTINE yac_fpredef_comp ( comp_name, comp_id )

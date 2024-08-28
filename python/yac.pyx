@@ -110,6 +110,7 @@ cdef extern from "yac.h":
                                      int num_comps,
                                      MPI_Comm * comps_comm)
   void yac_cdef_calendar ( int calendar )
+  int yac_cget_calendar ( )
   void yac_cenddef_instance ( int yac_instance_id )
   int yac_cget_nbr_comps_instance ( int yac_instance_id )
   int yac_cget_nbr_grids_instance ( int yac_instance_id )
@@ -432,6 +433,12 @@ def def_calendar(calendar : Calendar):
     @see yac_cdef_calendar
     """
     yac_cdef_calendar(Calendar(calendar).value)
+
+def get_calendar():
+    """
+    @see yac_cget_calendar
+    """
+    return Calendar(yac_cget_calendar())
 
 
 class TimeUnit(Enum):

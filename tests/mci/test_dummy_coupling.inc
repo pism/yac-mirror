@@ -133,6 +133,7 @@ SUBROUTINE dummy_atmosphere ( )
   INTEGER :: role
   INTEGER :: i, ierror
   INTEGER :: local_comm, npes, rank
+  INTEGER :: calendar
 
   INTEGER :: iflag
   LOGICAL :: lflag
@@ -241,6 +242,8 @@ SUBROUTINE dummy_atmosphere ( )
   DEALLOCATE (cell_mask)
 
   CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
+  CALL yac_fget_calendar(calendar)
+  CALL test(calendar == YAC_PROLEPTIC_GREGORIAN)
 
   field_name( 1) = "TAUX"   ! bundled field containing two components
   field_name( 2) = "TAUY"   ! bundled field containing two components

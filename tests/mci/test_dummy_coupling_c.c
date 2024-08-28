@@ -201,6 +201,9 @@ static void dummy_atmosphere () {
 
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
 
+  if (yac_cget_calendar() != YAC_PROLEPTIC_GREGORIAN)
+    PUT_ERR("ERROR in yac_cget_calendar");
+
   field_id = xmalloc ( NO_OF_FIELDS * sizeof(*field_id));
 
   for (unsigned i = 0; i < NO_OF_FIELDS/2; ++i )
