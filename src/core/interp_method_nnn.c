@@ -141,7 +141,7 @@ static void compute_weights_gauss(
   }
 
   // If the sum of the weights is very low, which can happen in case
-  // the target point is very far away from the group source points.
+  // the target point is very far away from the group of source points.
   if (fabs(weights_sum) < 1e-9) {
 
     // Due to limited accuracy the exact contribution of each source
