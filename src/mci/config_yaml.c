@@ -133,6 +133,7 @@ enum yaml_couple_key_types {
 enum yaml_debug_key_types {
   GLOBAL_CONFIG,
   OUTPUT_GRIDS,
+  MISSING_DEF
 };
 
 enum yaml_debug_global_config_sync_loc_key_types {
@@ -243,7 +244,8 @@ DEF_NAME_TYPE_PAIRS(
 DEF_NAME_TYPE_PAIRS(
   yaml_debug_keys,
   DEF_NAME_TYPE_PAIR(global_config, GLOBAL_CONFIG),
-  DEF_NAME_TYPE_PAIR(output_grids, OUTPUT_GRIDS))
+  DEF_NAME_TYPE_PAIR(output_grids, OUTPUT_GRIDS),
+  DEF_NAME_TYPE_PAIR(missing_definition_is_fatal, MISSING_DEF))
 
 DEF_NAME_TYPE_PAIRS(
   config_filetypes,
@@ -1648,6 +1650,13 @@ static void yaml_parse_debug_map_pair(
       yaml_parse_debug_output_grids(
         couple_config, value_node, yaml_filename);
       break;
+    case(MISSING_DEF):
+      yac_couple_config_set_missing_definition_is_fatal(
+        couple_config,
+        yaml_parse_enum_value(
+          bool_names, num_bool_names, value_node,
+          "\"missing definition is fatal\" bool value", yaml_filename));
+    break;
   };
 }
 
@@ -2500,26 +2509,27 @@ static fy_node_t yac_yaml_create_output_grids_node(
 static fy_node_t yac_yaml_create_debug_node(
   fy_document_t document, struct yac_couple_config * couple_config) {
 
-  fy_node_t debug_node = NULL;
+  // create debug node
+  fy_node_t debug_node = fy_node_create_mapping(document);
+  YAC_ASSERT(
+    debug_node, "ERROR(yac_yaml_create_debug_node): "
+    "failed to create mapping node");
 
-  fy_node_t output_grids_node =
-    yac_yaml_create_output_grids_node(document, couple_config);
+  // add output grids node
+  yac_yaml_map_append(
+    debug_node,
+    yac_name_type_pair_get_name(
+      yaml_debug_keys, num_yaml_debug_keys, OUTPUT_GRIDS),
+    yac_yaml_create_output_grids_node(document, couple_config));
 
-  if (output_grids_node != NULL) {
-
-    // create debug node
-    debug_node = fy_node_create_mapping(document);
-    YAC_ASSERT(
-      debug_node, "ERROR(yac_yaml_create_debug_node): "
-      "failed to create mapping node");
-
-    // add output grids node
-    yac_yaml_map_append(
-      debug_node,
-      yac_name_type_pair_get_name(
-        yaml_debug_keys, num_yaml_debug_keys, OUTPUT_GRIDS),
-      output_grids_node);
-  }
+  // add "missing_definition_is_fatal" node
+  yac_yaml_map_append_scalar(
+    debug_node,
+    yac_name_type_pair_get_name(
+      yaml_debug_keys, num_yaml_debug_keys, MISSING_DEF),
+    yac_name_type_pair_get_name(
+      bool_names, num_bool_names,
+      yac_couple_config_get_missing_definition_is_fatal(couple_config)));
 
   return debug_node;
 }

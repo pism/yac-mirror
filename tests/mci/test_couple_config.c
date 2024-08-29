@@ -1520,9 +1520,6 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
     couple_config, "tgt_comp", "tgt_grid_2", "multi_grid_field",
     yac_time_to_ISO("1", C_SECOND), 1);
 
-  yac_couple_config_set_missing_definition_is_fatal(
-    couple_config, !MISSING_DEFINITION_IS_FATAL_DEFAULT_VALUE);
-
   return couple_config;
 }
 

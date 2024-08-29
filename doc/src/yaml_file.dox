@@ -85,6 +85,11 @@ respective components are being ignored.
       Name of the grid file\n
       Multiple grids can be written to the same file
 
+  - **missing_definition_is_fatal**  (optional; default value: *true*)
+
+    Determines whether YAC aborts if for a defined couple at least one
+    associated field was not defined by the user
+
 - **coupling**
 
   List of fields to be coupled and their configuration.\n
@@ -323,6 +328,7 @@ calendar: proleptic-gregorian
 debug:
   global_config:
     enddef: coupling_config_after_enddef.yaml
+  missing_definition_is_fatal: false
 coupling:
   - src_component: dummy_atmosphere
     src_grid: dummy_atmosphere_grid
