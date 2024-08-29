@@ -495,6 +495,8 @@ static void get_field_configuration(
       if (fields_available[i][0] && fields_available[i][1]) {
         ++new_total_num_fields;
       } else if (comm_rank == 0) {
+        int missing_definition_is_fatal =
+          yac_couple_config_get_missing_definition_is_fatal(couple_config);
         char const * src_component_name;
         char const * tgt_component_name;
         char const * src_grid_name;
@@ -510,7 +512,7 @@ static void get_field_configuration(
         yac_couple_config_get_field_names(
           couple_config, couple_idx, field_couple_idx,
             &src_field_name, &tgt_field_name);
-        fprintf(stderr, "WARNING: couple defined for field: \n"
+        fprintf(stderr, "%s: couple defined for field: \n"
                         "  source (%s):\n"
                         "    component name: \"%s\"\n"
                         "    grid name:      \"%s\"\n"
@@ -519,10 +521,14 @@ static void get_field_configuration(
                         "    component name: \"%s\"\n"
                         "    grid name:      \"%s\"\n"
                         "    field name:     \"%s\"\n",
+                missing_definition_is_fatal?"ERROR":"WARNING",
                 (fields_available[i][0])?"defined":"not defined",
                 src_component_name, src_grid_name, src_field_name,
                 (fields_available[i][1])?"defined":"not defined",
                 tgt_component_name, tgt_grid_name, tgt_field_name);
+        YAC_ASSERT(
+          !missing_definition_is_fatal,
+          "ERROR(get_field_configuration): missing definition")
       }
     }
   }
