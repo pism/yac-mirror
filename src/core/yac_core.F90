@@ -396,6 +396,15 @@ module yac_core
       type(c_ptr) :: yac_basic_grid_unstruct_ll_deg_new_c
     end function yac_basic_grid_unstruct_ll_deg_new_c
 
+    subroutine yac_basic_grid_compute_cell_areas_c(grid, cell_areas) &
+      bind ( C, name='yac_basic_grid_compute_cell_areas')
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr), value  :: grid
+      real(kind=c_double) :: cell_areas(*)
+    end subroutine yac_basic_grid_compute_cell_areas_c
+
   end interface
 
   !------------------------------

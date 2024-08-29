@@ -112,6 +112,33 @@ static void test_grid_data_2x2(
     .num_total_vertices = 9,
     .num_total_edges = 12};
 
+  double ref_cell_areas[4];
+  {
+    double cell_coords_x[2][4] = {{0,1,1,0},{1,2,2,1}};
+    double cell_coords_y[2][4] = {{0,0,1,1},{1,1,2,2}};
+    enum yac_edge_type edge_types[2][4] =
+      {{YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+        YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE},
+       {YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE,
+        YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE}};
+    for (size_t i = 0, k = 0; i < 2; ++i) {
+      for (size_t j = 0; j < 2; ++j, ++k) {
+        struct yac_grid_cell cell =
+          generate_cell_deg(
+            cell_coords_x[j], cell_coords_y[i], edge_types[type == REG2D], 4);
+        ref_cell_areas[k] = yac_huiliers_area(cell);
+        yac_free_grid_cell(&cell);
+      }
+    }
+  }
+
+  double cell_areas[4];
+  yac_basic_grid_data_compute_cell_areas(grid, cell_areas);
+
+  for (size_t i = 0; i < 4; ++i)
+    if (fabs(ref_cell_areas[i] - cell_areas[i]) > YAC_AREA_TOL)
+      PUT_ERR("ERROR in yac_basic_grid_data_compute_cell_areas");
+
   check_basic_grid_data(grid, ref_grid_data, grid_name);
 }
 

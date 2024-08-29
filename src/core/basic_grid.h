@@ -94,6 +94,9 @@ struct yac_basic_grid * yac_basic_grid_unstruct_ll_deg_new(
 void yac_basic_grid_to_file_parallel(
   struct yac_basic_grid * grid, char const * filename, MPI_Comm comm);
 
+void yac_basic_grid_compute_cell_areas(
+  struct yac_basic_grid * grid, double * cell_areas);
+
 // YAC PUBLIC HEADER STOP
 
 #endif // BASIC_GRID_H

@@ -29,6 +29,7 @@ PROGRAM main
   INTEGER(kind=c_size_t) :: num_cells
   INTEGER(kind=c_size_t) :: num_corners
   INTEGER(kind=c_size_t) :: num_edges
+  REAL(kind=c_double), ALLOCATABLE :: cell_areas(:)
 
   REAL(kind=c_double) :: &
     cell_coords(3) = (/1.0_c_double, 0.0_c_double, 0.0_c_double/)
@@ -94,6 +95,16 @@ PROGRAM main
     yac_basic_grid_get_data_size_c( &
       basic_grid_reg_2d, INT(YAC_LOC_CORNER, c_int))
   CALL test(num_corners == 4_c_int)
+
+  ALLOCATE( &
+    cell_areas( &
+      INT( &
+        yac_basic_grid_get_data_size_c( &
+          basic_grid_reg_2d, INT(YAC_LOC_CELL, c_int)))))
+  cell_areas(:) = -1.0_c_double
+  CALL yac_basic_grid_compute_cell_areas_c(basic_grid_reg_2d, cell_areas)
+  CALL test(ALL(cell_areas(:) /= -1.0_c_double))
+  DEALLOCATE(cell_areas)
 
   ! regular 2d grid (deg coords)
   basic_grid_reg_2d_deg = &

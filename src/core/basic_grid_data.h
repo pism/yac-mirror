@@ -71,6 +71,9 @@ struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_ll_deg(
   size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell,
   double *x_vertices, double *y_vertices, int *cell_to_vertex);
 
+void yac_basic_grid_data_compute_cell_areas(
+  struct yac_basic_grid_data grid, double * cell_areas);
+
 void yac_basic_grid_data_free(struct yac_basic_grid_data grid);
 
 // YAC PUBLIC HEADER STOP

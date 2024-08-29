@@ -1041,3 +1041,10 @@ void yac_basic_grid_to_file_parallel(
 
 #endif // YAC_NETCDF_ENABLED
 }
+
+void yac_basic_grid_compute_cell_areas(
+  struct yac_basic_grid * grid, double * cell_areas) {
+
+  yac_basic_grid_data_compute_cell_areas(
+    grid->data, cell_areas);
+}

@@ -607,6 +607,15 @@ static void check_basic_grid(
         yac_basic_grid_get_data_size(grid, locations[loc_idx]))
       PUT_ERR("ERROR in yac_basic_grid_get_data_size");
   }
+
+  size_t num_cells = ref_grid_data.num_cells;
+  double * cell_areas = malloc(num_cells * sizeof(*cell_areas));
+  for (size_t i = 0; i < num_cells; ++i) cell_areas[i] = DBL_MAX;
+  yac_basic_grid_compute_cell_areas(grid, cell_areas);
+  for (size_t i = 0; i < num_cells; ++i)
+    if (cell_areas[i] == DBL_MAX)
+      PUT_ERR("ERROR in yac_basic_grid_compute_cell_areas");
+  free(cell_areas);
 }
 
 static void check_interp_field(
