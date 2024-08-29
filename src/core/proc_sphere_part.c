@@ -748,7 +748,7 @@ void yac_proc_sphere_part_do_bnd_circle_search(
   if (is_serial_node(node)) {
     ranks[0] = 0;
     *rank_count = 1;
-  } if (bnd_circle.inc_angle.cos <= 0.0) {
+  } else if (bnd_circle.inc_angle.cos <= 0.0) {
     *rank_count = 0;
     bnd_circle_search_big_angle(node, bnd_circle, ranks, rank_count);
   } else {

@@ -276,7 +276,8 @@ PROGRAM main
     YAC_INTERP_CHECK_DO_SEARCH_KEY_DEFAULT_F)
 
   compare_value = &
-    yac_interp_stack_config_compare_c(interp_stack_config, interp_stack_config_cpy)
+    yac_interp_stack_config_compare_c( &
+      interp_stack_config, interp_stack_config_cpy)
   CALL test(compare_value /= 0_c_int)
 
   ! interpolation method stack
