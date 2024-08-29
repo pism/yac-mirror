@@ -561,9 +561,9 @@ interpolation:
 This method supports source fields that are defined on cells.
 
 For each source cell this method searches for the nearest target cell.
-If set, it will discard any target cells that is further away then the
+If set, it will discard all target cells that are further away then the
 user provided maximum search distance. The source cell data is then
-distributed to all non-masked target that are within the user provided
+distributed to all non-masked targets that are within the user provided
 spread distance around the initially found target cell. If multiple
 source cells contribute to a target cell, their contributions are
 summed up. Target cells not associated with any source cell will not
@@ -693,8 +693,8 @@ to be provided in degree.
 
     Inverse target area
 
-    The sum of the weights for each source cell is equal to the inverse
-    target area it is being distributed to.
+    The sum of the weights for each source cell is equal to the sum of the
+    inverse target areas it is being distributed to.
 
     This can be used in case the target field is provided as a flux
     while the source field is not\n
@@ -704,8 +704,8 @@ to be provided in degree.
 
     Fractional area
 
-    The sum of the weights for each source cell is equal its area
-    divided by the the inverse target area it is being distributed to.
+    The sum of the weights for each source cell is equal its area multiplied
+    by the sum of the inverse target areas it is being distributed to.
 
     This can be used in case the source and target field is provided
     as a flux\n
