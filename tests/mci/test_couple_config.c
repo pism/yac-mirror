@@ -779,6 +779,9 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
   DEF_INTERP_STACK(10,
     ADD_INTERP(fixed, -1.0))
 
+  int ref_missing_definition_is_fatal =
+    !MISSING_DEFINITION_IS_FATAL_DEFAULT_VALUE;
+
   //---------------------------------------------------------------------------
   // testing date stuff
   //---------------------------------------------------------------------------
@@ -1183,6 +1186,14 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
           ref_field_couple_data[i].tgt_mask_name, tgt_mask_name))
       PUT_ERR("ERROR in yac_couple_config_get_tgt_mask_name");
   }
+
+  //-------------------------------------------------------------------------
+  // testing missing_definition_is_fatal-flag
+  //-------------------------------------------------------------------------
+
+  if (yac_couple_config_get_missing_definition_is_fatal(couple_config) !=
+      ref_missing_definition_is_fatal)
+    PUT_ERR("ERROR in yac_couple_config_get_missing_definition_is_fatal");
 }
 
 static void check_couple_config(struct yac_couple_config * couple_config) {
@@ -1387,6 +1398,10 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
       couple_config, config_filename, parse_flags);
   }
 
+  if (rank == 1)
+    yac_couple_config_set_missing_definition_is_fatal(
+      couple_config, !MISSING_DEFINITION_IS_FATAL_DEFAULT_VALUE);
+
   // synchronise coupling configuration across all processes
   yac_couple_config_sync(couple_config, MPI_COMM_WORLD, NULL);
 
@@ -1504,6 +1519,9 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
   yac_couple_config_component_add_field(
     couple_config, "tgt_comp", "tgt_grid_2", "multi_grid_field",
     yac_time_to_ISO("1", C_SECOND), 1);
+
+  yac_couple_config_set_missing_definition_is_fatal(
+    couple_config, !MISSING_DEFINITION_IS_FATAL_DEFAULT_VALUE);
 
   return couple_config;
 }

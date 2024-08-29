@@ -47,6 +47,8 @@ enum yac_config_filetype {
   YAC_CONFIG_FILETYPE_JSON   = 1, //!< JSON format
 };
 
+#define MISSING_DEFINITION_IS_FATAL_DEFAULT_VALUE (1)
+
 struct yac_couple_config;
 
 // general couple config routines
@@ -258,5 +260,24 @@ void yac_couple_config_sync(
 void yac_couple_config_set_output_filename(
   struct yac_couple_config * couple_config,
   char const * filename, enum yac_config_filetype filetype, char const * ref);
+
+/**
+ * returns whether YAC aborts if for a defined couple at least one
+ * associated field was not defined by the user
+ * @param[in] couple_config coupling configuration
+ * @return `missing_definition_is_fatal` flag
+ */
+int yac_couple_config_get_missing_definition_is_fatal(
+  struct yac_couple_config * couple_config);
+
+/**
+ * sets whether YAC aborts if for a defined couple at least one
+ * associated field was not defined by the user
+ * @param[in] couple_config               coupling configuration
+ * @param[in] missing_definition_is_fatal `missing_definition_is_fatal` flag
+ */
+void yac_couple_config_set_missing_definition_is_fatal(
+  struct yac_couple_config * couple_config,
+  int missing_definition_is_fatal);
 
 #endif // COUPLE_CONFIG_H

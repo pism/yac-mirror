@@ -20,6 +20,12 @@
 #include "dist_merge.h"
 #include "mtime_datetime.h"
 
+enum flag_value {
+  FLAG_FALSE,
+  FLAG_TRUE,
+  FLAG_UNSET,
+};
+
 struct yac_couple_config_config_output {
   char const * name;
   enum yac_config_filetype type;
@@ -99,6 +105,10 @@ struct yac_couple_config {
 
   struct yac_couple_config_couple * couples;
   size_t num_couples;
+
+  // this flag indicates whether YAC aborts if for a defined couple at least
+  // one associated field was not defined by the user
+  enum flag_value missing_definition_is_fatal;
 };
 
 struct yac_couple_config * yac_couple_config_new() {
@@ -120,6 +130,8 @@ struct yac_couple_config * yac_couple_config_new() {
 
   couple_config->couples = NULL;
   couple_config->num_couples = 0;
+
+  couple_config->missing_definition_is_fatal = FLAG_UNSET;
 
   return couple_config;
 }
@@ -299,6 +311,30 @@ static void couple_config_sync_string(
       "(\"%s\" != \"%s\")", string_name, string_bak, *string);
     free((void*)string_bak);
   }
+}
+
+static void couple_config_sync_flag_value(
+  char const * flag_value_name, enum flag_value * flag, MPI_Comm comm) {
+
+  int int_flag = (*flag == FLAG_UNSET)?INT_MAX:((int)*flag);
+
+  // broadcast flag value
+  yac_mpi_call(
+    MPI_Allreduce(
+      MPI_IN_PLACE, &int_flag, 1, MPI_INT, MPI_MIN, comm), comm);
+
+  // if no process has defined a flag value
+  if (int_flag == INT_MAX) return;
+
+  // check for consistency
+  YAC_ASSERT_F(
+    (*flag == FLAG_UNSET) || ((int)(*flag) == int_flag),
+    "ERROR(couple_config_sync_flag_value): inconsistent \"%s\"-flag definition "
+    "(%s != %s)", flag_value_name, ((int_flag == FLAG_TRUE)?"TRUE":"FALSE"),
+    ((*flag == FLAG_TRUE)?"TRUE":"FALSE"));
+
+  // update flag
+  *flag = (enum flag_value)int_flag;
 }
 
 static void couple_config_sync_calendar(MPI_Comm comm) {
@@ -901,6 +937,36 @@ size_t yac_couple_config_get_num_couples(
   struct yac_couple_config * couple_config) {
 
   return couple_config->num_couples;
+}
+
+int yac_couple_config_get_missing_definition_is_fatal(
+  struct yac_couple_config * couple_config) {
+
+  switch(couple_config->missing_definition_is_fatal) {
+    case(FLAG_FALSE): return 0;
+    case(FLAG_TRUE): return 1;
+    default:
+    case(FLAG_UNSET): return MISSING_DEFINITION_IS_FATAL_DEFAULT_VALUE;
+  }
+}
+
+void yac_couple_config_set_missing_definition_is_fatal(
+  struct yac_couple_config * couple_config,
+  int missing_definition_is_fatal) {
+
+  enum flag_value user_value =
+    (missing_definition_is_fatal != 0)?FLAG_TRUE:FLAG_FALSE;
+
+  YAC_ASSERT_F(
+    (couple_config->missing_definition_is_fatal == FLAG_UNSET) ||
+    (couple_config->missing_definition_is_fatal == user_value),
+    "ERROR(yac_couple_config_set_missing_definition_is_fatal): "
+    "inconsistent setting of \"missing_definition_is_fatal\"-flag "
+    "(old: %s new: %s)",
+    (couple_config->missing_definition_is_fatal == FLAG_TRUE)?"TRUE":"FALSE",
+    (user_value == FLAG_TRUE)?"TRUE":"FALSE");
+
+  couple_config->missing_definition_is_fatal = user_value;
 }
 
 static void check_couple_idx(
@@ -2554,6 +2620,10 @@ void yac_couple_config_sync(
   merge_grids(couple_config, comm);
   merge_components(couple_config, comm);
   merge_couples(couple_config, comm);
+
+  couple_config_sync_flag_value(
+    "missing_definition_is_fatal",
+    &(couple_config->missing_definition_is_fatal), comm);
 
   struct yac_couple_config_config_output * config_output = NULL;
   if (output_ref != NULL)
