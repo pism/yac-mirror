@@ -2346,6 +2346,28 @@ module yac
 
   ! ---------------------------------------------------------------------
 
+  interface yac_fcompute_grid_cell_areas
+
+    subroutine yac_fcompute_grid_cell_areas_real( &
+      grid_id, nbr_cells, cell_areas )
+
+      integer, intent(in) :: grid_id
+      integer, intent(in) :: nbr_cells
+      real, intent(out)   :: cell_areas(nbr_cells)
+    end subroutine yac_fcompute_grid_cell_areas_real
+
+    subroutine yac_fcompute_grid_cell_areas_dble( &
+      grid_id, nbr_cells, cell_areas )
+
+      integer, intent(in)           :: grid_id
+      integer, intent(in)           :: nbr_cells
+      double precision, intent(out) :: cell_areas(nbr_cells)
+    end subroutine yac_fcompute_grid_cell_areas_dble
+
+  end interface
+
+  ! ---------------------------------------------------------------------
+
   interface yac_fget_points_size
 
     function yac_fget_points_size( point_id ) result (points_size)

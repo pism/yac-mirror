@@ -166,6 +166,14 @@ static void dummy_atmosphere () {
     grid_name, NBR_VERTICES, NBR_CELLS, nbr_vertices_per_cell,
     buffer_lon, buffer_lat, cell_to_vertex, &grid_id);
 
+  // Test computation of cell areas
+  double * cell_areas = xmalloc(NBR_CELLS * sizeof(*cell_areas));
+  for (unsigned i = 0; i < NBR_CELLS; ++i) cell_areas[i] = -1.0;
+  yac_ccompute_grid_cell_areas(grid_id, cell_areas);
+  for (unsigned i = 0; i < NBR_CELLS; ++i)
+    if (cell_areas[i] == -1.0)
+      PUT_ERR("ERROR in yac_ccompute_grid_cell_areas");
+
   // Decomposition information
 
   for (int i = 0; i < NBR_CELLS; ++i ) {

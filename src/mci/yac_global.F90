@@ -5643,6 +5643,95 @@ end function yac_fget_grid_size
 
 ! ---------------------------------------------------------------------
 
+subroutine yac_fcompute_grid_cell_areas_real( &
+  grid_id, nbr_cells, cell_areas )
+
+  use, intrinsic :: iso_c_binding, only: c_int, c_double
+  use yac, dummy => yac_fcompute_grid_cell_areas_real
+
+  implicit none
+
+  interface
+
+    subroutine yac_ccompute_grid_cell_areas_c ( grid_id, cell_areas )&
+        bind ( c, name='yac_ccompute_grid_cell_areas' )
+
+      use, intrinsic :: iso_c_binding, only : c_int, c_double
+
+      integer ( kind=c_int), value :: grid_id
+      real    ( kind=c_double)     :: cell_areas(*)
+
+    end subroutine yac_ccompute_grid_cell_areas_c
+
+  end interface
+
+  integer, intent(in) :: grid_id
+  integer, intent(in) :: nbr_cells
+  real, intent(out)   :: cell_areas(nbr_cells)
+
+  real(kind=c_double), allocatable :: c_cell_areas(:)
+  integer :: ref_nbr_cells
+
+  ref_nbr_cells = yac_fget_grid_size(YAC_LOCATION_CELL, grid_id)
+
+  YAC_FASSERT(nbr_cells == ref_nbr_cells, "ERROR(yac_fcompute_grid_cell_areas_real): wrong number of cells for provided grid")
+
+  allocate(c_cell_areas(nbr_cells))
+
+  CALL yac_ccompute_grid_cell_areas_c(int(grid_id, c_int), c_cell_areas)
+
+  cell_areas(:) = REAL(c_cell_areas(:))
+
+  deallocate(c_cell_areas)
+
+end subroutine yac_fcompute_grid_cell_areas_real
+
+
+subroutine yac_fcompute_grid_cell_areas_dble( &
+  grid_id, nbr_cells, cell_areas )
+
+  use, intrinsic :: iso_c_binding, only: c_int, c_double
+  use yac, dummy => yac_fcompute_grid_cell_areas_dble
+
+  implicit none
+
+  interface
+
+    subroutine yac_ccompute_grid_cell_areas_c ( grid_id, cell_areas )&
+        bind ( c, name='yac_ccompute_grid_cell_areas' )
+
+      use, intrinsic :: iso_c_binding, only : c_int, c_double
+
+      integer ( kind=c_int), value :: grid_id
+      real    ( kind=c_double)     :: cell_areas(*)
+
+    end subroutine yac_ccompute_grid_cell_areas_c
+
+  end interface
+
+  integer, intent(in) :: grid_id
+  integer, intent(in) :: nbr_cells
+  double precision, intent(out)   :: cell_areas(nbr_cells)
+
+  real(kind=c_double), allocatable :: c_cell_areas(:)
+  integer :: ref_nbr_cells
+
+  ref_nbr_cells = yac_fget_grid_size(YAC_LOCATION_CELL, grid_id)
+
+  YAC_FASSERT(nbr_cells == ref_nbr_cells, "ERROR(yac_fcompute_grid_cell_areas_dble): wrong number of cells for provided grid")
+
+  allocate(c_cell_areas(nbr_cells))
+
+  CALL yac_ccompute_grid_cell_areas_c(int(grid_id, c_int), c_cell_areas)
+
+  cell_areas(:) = DBLE(c_cell_areas(:))
+
+  deallocate(c_cell_areas)
+
+end subroutine yac_fcompute_grid_cell_areas_dble
+
+! ---------------------------------------------------------------------
+
 function yac_fget_points_size( point_id ) result (points_size)
 
   use yac, dummy => yac_fget_points_size

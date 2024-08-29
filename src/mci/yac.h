@@ -2393,6 +2393,19 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
 
 /* -------------------------------------------------------------------------------- */
 
+/** computes the areas of all cells in a grid (an earth radius of 1.0 is assumed)
+
+     @param[in]  grid_id
+     @param[out] cell_areas
+
+*/
+
+     void yac_ccompute_grid_cell_areas ( int grid_id,
+                                         double * cell_areas );
+
+
+/* -------------------------------------------------------------------------------- */
+
 /** query routine to get the number of points in a pointset
 
      @param[in] points_id

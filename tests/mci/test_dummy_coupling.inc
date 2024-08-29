@@ -51,6 +51,7 @@ MODULE MOD_NAME
   REAL(wp), TARGET, ALLOCATABLE :: buffer(:,:)
   REAL(wp), ALLOCATABLE :: buffer_lon(:)
   REAL(wp), ALLOCATABLE :: buffer_lat(:)
+  REAL(wp), ALLOCATABLE :: cell_areas(:)
   INTEGER, ALLOCATABLE  :: cell_to_vertex(:,:)
 #ifdef TEST_GET_ASYNC
   TYPE(yac_dble_ptr), ALLOCATABLE :: buffer_ptr(:)
@@ -189,6 +190,13 @@ SUBROUTINE dummy_atmosphere ( )
        & buffer_lat,            &
        & cell_to_vertex,        &
        & grid_id )
+
+  ! Test computation of cell areas
+  ALLOCATE(cell_areas(nbr_cells))
+  cell_areas(:) = -1.0_wp
+  CALL yac_fcompute_grid_cell_areas(grid_id, nbr_cells, cell_areas)
+  CALL test(ALL(cell_areas(:) /= -1.0_wp))
+  DEALLOCATE(cell_areas)
 
   ! Decomposition information
 

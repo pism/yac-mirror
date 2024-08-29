@@ -3483,6 +3483,15 @@ size_t yac_cget_grid_size ( int located, int grid_id ) {
 
 /* ---------------------------------------------------------------------- */
 
+void yac_ccompute_grid_cell_areas ( int grid_id, double * cell_areas) {
+
+  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, "grid_id");
+
+  yac_basic_grid_compute_cell_areas(grid, cell_areas);
+}
+
+/* ---------------------------------------------------------------------- */
+
 size_t yac_cget_points_size ( int points_id  ) {
 
   struct user_input_data_points * points =
