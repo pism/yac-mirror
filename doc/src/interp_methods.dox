@@ -683,7 +683,8 @@ to be provided in degree.
 
     Source cell area
 
-    The sum of the weights for each source cell is equal to its area.
+    All weights are scaled by the area of the associated source cell.
+    Therefore, weights for each source cell sum to its area.
 
     This can be used in case the source field is provided as a flux
     while the target field is not\n
@@ -693,8 +694,7 @@ to be provided in degree.
 
     Inverse target area
 
-    The sum of the weights for each source cell is equal to the sum of the
-    inverse target areas it is being distributed to.
+    All weights are scaled by the inverse area of the associated target cell.
 
     This can be used in case the target field is provided as a flux
     while the source field is not\n
@@ -704,8 +704,8 @@ to be provided in degree.
 
     Fractional area
 
-    The sum of the weights for each source cell is equal its area multiplied
-    by the sum of the inverse target areas it is being distributed to.
+    All weights are scaled by the area of the associated source cell and the
+    inverse area of the associated target cell.
 
     This can be used in case the source and target field is provided
     as a flux\n
