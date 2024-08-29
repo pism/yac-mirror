@@ -512,13 +512,13 @@ static void get_field_configuration(
             &src_field_name, &tgt_field_name);
         fprintf(stderr, "WARNING: couple defined for field: \n"
                         "  source (%s):\n"
-                        "    component name: %s\n"
-                        "    grid name:      %s\n"
-                        "    field name:     %s\n"
+                        "    component name: \"%s\"\n"
+                        "    grid name:      \"%s\"\n"
+                        "    field name:     \"%s\"\n"
                         "  target(%s):\n"
-                        "    component name: %s\n"
-                        "    grid name:      %s\n"
-                        "    field name:     %s\n",
+                        "    component name: \"%s\"\n"
+                        "    grid name:      \"%s\"\n"
+                        "    field name:     \"%s\"\n",
                 (fields_available[i][0])?"defined":"not defined",
                 src_component_name, src_grid_name, src_field_name,
                 (fields_available[i][1])?"defined":"not defined",
@@ -594,13 +594,13 @@ static void get_field_configuration(
           tgt_field_name),
         "ERROR: collection sizes do not match for coupled fields (%zu != %zu): \n"
         "  source:\n"
-        "    component name: %s\n"
-        "    grid name:      %s\n"
-        "    field name:     %s\n"
+        "    component name: \"%s\"\n"
+        "    grid name:      \"%s\"\n"
+        "    field name:     \"%s\"\n"
         "  target:\n"
-        "    component name: %s\n"
-        "    grid name:      %s\n"
-        "    field name:     %s\n",
+        "    component name: \"%s\"\n"
+        "    grid name:      \"%s\"\n"
+        "    field name:     \"%s\"\n",
         collection_size,
         yac_couple_config_get_field_collection_size(
           couple_config, tgt_config.comp_name, tgt_config.grid_name,
