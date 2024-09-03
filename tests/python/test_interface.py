@@ -60,6 +60,7 @@ x.setflags(write=0)  # require a const memoryview in Reg2d
 grid1 = yac.Reg2dGrid("grid1", x, x)
 grid1.set_global_index(range(9), yac.Location.CORNER)
 grid1.set_global_index(np.arange(4, dtype=np.intc), yac.Location.CELL)
+print(f"{grid1.compute_grid_cell_areas()=}")
 assert grid1.nbr_cells == 4
 assert grid1.nbr_corners == 9
 assert grid1.nbr_edges == 12

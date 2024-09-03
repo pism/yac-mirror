@@ -366,6 +366,7 @@ cdef extern from "yac.h":
                                              const char * filename,
                                              int fileformat,
                                              int sync_location);
+  void yac_ccompute_grid_cell_areas(int grid_id, double* cell_areas);
 
 # helper functions for py interface (not in yac_interface.h)
 cdef extern void yac_cget_comp_size_c2py(int comp_id, int* size)
@@ -1033,6 +1034,16 @@ class Grid:
                               c_name,
                               &mask_id )
         return Mask(mask_id)
+
+    def compute_grid_cell_areas(self, cell_areas = None):
+        """
+        @see yac_ccompute_grid_cell_areas
+        """
+        if cell_areas is None:
+            cell_areas = _np.empty(self.nbr_cells)
+        cdef double[::1] np_cell_areas = _np.ascontiguousarray(cell_areas, dtype=_np.double)
+        yac_ccompute_grid_cell_areas(self.grid_id, &np_cell_areas[0])
+        return cell_areas
 
 class Points:
     """
