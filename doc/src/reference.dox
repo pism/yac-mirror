@@ -758,7 +758,7 @@
         <li> \ref yac::yac_fcompute_grid_cell_areas "yac_fcompute_grid_cell_areas (*)"
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac.YAC.Grid.compute_gril_cell_areas
+        <li> \ref yac.Grid.compute_grid_cell_areas
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
