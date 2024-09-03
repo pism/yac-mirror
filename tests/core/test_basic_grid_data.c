@@ -267,6 +267,43 @@ static void test_grid_data_3x3(
   check_basic_grid_data(grid, ref_grid_data, grid_name);
 }
 
+static void test_grid_data_3x3_cloud(
+  struct yac_basic_grid_data grid, char * grid_name) {
+
+  double ref_coords_x[16] = {0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3};
+  double ref_coords_y[16] = {0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3};
+  double vertex_coordinates[16][3];
+  for (size_t i = 0; i < 16; ++i)
+    LLtoXYZ_deg(ref_coords_x[i], ref_coords_y[i], vertex_coordinates[i]);
+
+  struct yac_basic_grid_data ref_grid_data = {
+    .vertex_coordinates = vertex_coordinates,
+    .cell_ids = NULL,
+    .vertex_ids = NULL,
+    .edge_ids = NULL,
+    .num_cells = 0,
+    .num_vertices = 16,
+    .num_edges = 0,
+    .core_cell_mask = NULL,
+    .core_vertex_mask = NULL,
+    .core_edge_mask = NULL,
+    .num_vertices_per_cell = NULL,
+    .num_cells_per_vertex = (int[]){0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0},
+    .cell_to_vertex = NULL,
+    .cell_to_vertex_offsets = NULL,
+    .cell_to_edge = NULL,
+    .cell_to_edge_offsets = NULL,
+    .vertex_to_cell = NULL,
+    .vertex_to_cell_offsets = (size_t[]){0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0},
+    .edge_to_vertex = NULL,
+    .edge_type = NULL,
+    .num_total_cells = 0,
+    .num_total_vertices = 16,
+    .num_total_edges = 0};
+
+  check_basic_grid_data(grid, ref_grid_data, grid_name);
+}
+
 static void test_grid_data_3x2(
   struct yac_basic_grid_data grid, char * grid_name, enum grid_type type) {
 
@@ -1174,6 +1211,39 @@ int main (void) {
       check_cell_triangulation(
         (double[]){-0.25,0, 0.5,1,1.25,1,0.5,0},
         (double[]){ 0.5 ,0,-0.5,0,0.5 ,1,1.5,1}, 8);
+   }
+
+   { // test setting up of unstructured 3x3 grids without cells
+
+      size_t num_vertices = 16;
+      size_t num_cells = 0;
+      double coord_x[] = {0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3};
+      double coord_y[] = {0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3};
+      int * num_vertices_per_cell = NULL;
+      int * cell_to_vertex = NULL;
+
+      struct yac_basic_grid_data unstruct_grid =
+        yac_generate_basic_grid_data_unstruct_deg(
+          num_vertices, num_cells, num_vertices_per_cell,
+          coord_x, coord_y, cell_to_vertex);
+
+      test_grid_data_3x3_cloud(unstruct_grid, "unstructured 2d grid cloud");
+
+      yac_basic_grid_data_free(unstruct_grid);
+   }
+
+   { // test setting up of unstructured 3x3 grids without cells
+
+      size_t num_coords = 16;
+      double coord_x[] = {0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3};
+      double coord_y[] = {0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3};
+
+      struct yac_basic_grid_data cloud_grid =
+        yac_generate_basic_grid_data_cloud_deg(num_coords, coord_x, coord_y);
+
+      test_grid_data_3x3_cloud(cloud_grid, "cloud 2d grid");
+
+      yac_basic_grid_data_free(cloud_grid);
    }
 
    return TEST_EXIT_CODE;

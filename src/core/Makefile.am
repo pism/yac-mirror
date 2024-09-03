@@ -42,6 +42,7 @@ libyac_core_a_SOURCES = \
     grid_cell.c \
     grid_cell.h \
     grid_curve2d.c \
+    grid_cloud.c \
     grid_reg2d.c \
     grid_reg2d_common.c \
     grid_reg2d_common.h \
