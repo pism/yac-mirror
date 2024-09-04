@@ -91,6 +91,13 @@ grid3 = yac.UnstructuredGrid(
     use_ll_edges=True,
 )
 
+grid4 = yac.CloudGrid("grid4",
+                      [0.0, 1.0, 1.0, 0.0],
+                      [0.0, 0.0, 1.0, 1.0])
+
+points4 = grid4.def_points([0.0, 1.0, 1.0, 0.0],
+                           [0.0, 0.0, 1.0, 1.0])
+
 # class Field
 field1 = yac.Field.create("field1", comp1, points1, 1, "1", yac.TimeUnit.MINUTE)
 yac_instance.def_field_metadata(

@@ -193,6 +193,11 @@ cdef extern from "yac.h":
                                  const double *x_points,
                                  const double *y_points,
                                  int *point_id )
+  void yac_cdef_grid_cloud ( const char * grid_name,
+                             int nbr_points,
+                             double *x_points,
+                             double *y_points,
+                             int *grid_id)
   void yac_cdef_grid_unstruct ( const char * grid_name,
                                 int nbr_vertices,
                                 int nbr_cells,
@@ -1186,7 +1191,14 @@ class UnstructuredGrid(Grid):
         cdef const double[::1] x_vertices_view = _np.ascontiguousarray(x_vertices, dtype=_np.double)
         cdef const double[::1] y_vertices_view = _np.ascontiguousarray(y_vertices, dtype=_np.double)
         cdef const int[::1] cell_to_vertex_view = _np.ascontiguousarray(cell_to_vertex, dtype=_np.intc)
-        if not use_ll_edges:
+        if len(num_vertices_per_cell_view) == 0:
+            _logger.debug(f"def_grid_cloud grid_name={grid_name}")
+            yac_cdef_grid_cloud (grid_name.encode(),
+                                 len(x_vertices_view),
+                                 <double*>&x_vertices_view[0],
+                                 <double*>&y_vertices_view[0],
+                                 &grid_id)
+        elif not use_ll_edges:
             _logger.debug(f"def_grid_unstruct grid_name={grid_name}")
             yac_cdef_grid_unstruct(grid_name.encode(), len(x_vertices_view),
                                    len(num_vertices_per_cell_view),
@@ -1219,9 +1231,23 @@ class UnstructuredGrid(Grid):
         _logger.debug(f"points_id={points_id}")
         return Points(points_id)
 
+class CloudGrid(UnstructuredGrid):
+    """
+    @see yac_cdef_grid_cloud
+    """
+    def __init__(self, grid_name : str, x_vertices, y_vertices):
+        super().__init__(grid_name, [], x_vertices, y_vertices, [])
+
+    def def_points(self, x_points, y_points):
+        """
+        @see yac_cdef_points_unstruct
+        Uses YAC_LOCATION_CORNER as location
+        """
+        return super().def_points(Location.CORNER, x_points, y_points)
+
 class Field:
     """
-    Stored the field_id
+    Store the field_id
     """
     def __init__(self, field_id, size=None):
         self.field_id = field_id
