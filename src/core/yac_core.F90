@@ -396,6 +396,34 @@ module yac_core
       type(c_ptr) :: yac_basic_grid_unstruct_ll_deg_new_c
     end function yac_basic_grid_unstruct_ll_deg_new_c
 
+    function yac_basic_grid_cloud_new_c( &
+      name, nbr_points, x_points, y_points) &
+      bind ( C, name='yac_basic_grid_cloud_new')
+
+      use, intrinsic :: iso_c_binding
+
+      character(kind=c_char)        :: name(*)
+      integer(kind=c_size_t), value :: nbr_points
+      real(kind=c_double)           :: x_points(*)
+      real(kind=c_double)           :: y_points(*)
+
+      type(c_ptr) :: yac_basic_grid_cloud_new_c
+    end function yac_basic_grid_cloud_new_c
+
+    function yac_basic_grid_cloud_deg_new_c( &
+      name, nbr_points, x_points, y_points) &
+      bind ( C, name='yac_basic_grid_cloud_deg_new')
+
+      use, intrinsic :: iso_c_binding
+
+      character(kind=c_char)        :: name(*)
+      integer(kind=c_size_t), value :: nbr_points
+      real(kind=c_double)           :: x_points(*)
+      real(kind=c_double)           :: y_points(*)
+
+      type(c_ptr) :: yac_basic_grid_cloud_deg_new_c
+    end function yac_basic_grid_cloud_deg_new_c
+
     subroutine yac_basic_grid_compute_cell_areas_c(grid, cell_areas) &
       bind ( C, name='yac_basic_grid_compute_cell_areas')
 

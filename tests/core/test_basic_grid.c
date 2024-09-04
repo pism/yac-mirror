@@ -310,6 +310,54 @@ int main (void) {
     yac_basic_grid_delete(grid);
   }
 
+  { // test yac_basic_grid_cloud_new
+
+    size_t nbr_points = 6;
+    double x_points[] = {0.0,0.1,0.0,0.1,0.0,0.1};
+    double y_points[] = {0.0,0.0,0.1,0.1,0.2,0.2};
+
+    struct yac_basic_grid * grid =
+      yac_basic_grid_cloud_new(
+        grid_name, nbr_points, x_points, y_points);
+
+    struct yac_basic_grid_data ref_grid_data =
+      yac_generate_basic_grid_data_cloud(nbr_points, x_points, y_points);
+    int const * ref_core_masks[NUM_LOCACTIONS] = {NULL, NULL, NULL};
+    size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {0, 6, 0};
+
+    // some basic checks
+    check_basic_grid(
+      grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
+
+    // cleanup
+    yac_basic_grid_data_free(ref_grid_data);
+    yac_basic_grid_delete(grid);
+  }
+
+  { // test yac_basic_grid_cloud_deg_new
+
+    size_t nbr_points = 6;
+    double x_points[] = {0.0,0.1,0.0,0.1,0.0,0.1};
+    double y_points[] = {0.0,0.0,0.1,0.1,0.2,0.2};
+
+    struct yac_basic_grid * grid =
+      yac_basic_grid_cloud_deg_new(
+        grid_name, nbr_points, x_points, y_points);
+
+    struct yac_basic_grid_data ref_grid_data =
+      yac_generate_basic_grid_data_cloud_deg(nbr_points, x_points, y_points);
+    int const * ref_core_masks[NUM_LOCACTIONS] = {NULL, NULL, NULL};
+    size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {0, 6, 0};
+
+    // some basic checks
+    check_basic_grid(
+      grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
+
+    // cleanup
+    yac_basic_grid_data_free(ref_grid_data);
+    yac_basic_grid_delete(grid);
+  }
+
   { // test yac_interp_fields
 
     size_t nbr_vertices[2] = {2,3};

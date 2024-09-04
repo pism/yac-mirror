@@ -26,6 +26,8 @@ PROGRAM main
   TYPE(c_ptr) :: basic_grid_unstruct_deg
   TYPE(c_ptr) :: basic_grid_unstruct_ll
   TYPE(c_ptr) :: basic_grid_unstruct_ll_deg
+  TYPE(c_ptr) :: basic_grid_cloud
+  TYPE(c_ptr) :: basic_grid_cloud_deg
   INTEGER(kind=c_size_t) :: num_cells
   INTEGER(kind=c_size_t) :: num_corners
   INTEGER(kind=c_size_t) :: num_edges
@@ -192,6 +194,44 @@ PROGRAM main
     yac_basic_grid_get_data_size_c( &
       basic_grid_unstruct_ll_deg, INT(YAC_LOC_EDGE, c_int))
   CALL test(num_edges == 4_c_int)
+
+  ! cloud grid (rad coords)
+  basic_grid_cloud = &
+    yac_basic_grid_cloud_new_c( &
+      "cloud_grid" // c_null_char, 4_c_size_t, &
+      (/-0.1_c_double, 0.1_c_double, 0.1_c_double, -0.1_c_double/), &
+      (/-0.1_c_double, -0.1_c_double, 0.1_c_double, 0.1_c_double/))
+  num_cells = &
+    yac_basic_grid_get_data_size_c( &
+      basic_grid_cloud, INT(YAC_LOC_CELL, c_int))
+  num_corners = &
+    yac_basic_grid_get_data_size_c( &
+      basic_grid_cloud, INT(YAC_LOC_CORNER, c_int))
+  num_edges = &
+    yac_basic_grid_get_data_size_c( &
+      basic_grid_cloud, INT(YAC_LOC_EDGE, c_int))
+  CALL test(num_cells == 0_c_int)
+  CALL test(num_corners == 4_c_int)
+  CALL test(num_edges == 0_c_int)
+
+  ! cloud grid (deg coords)
+  basic_grid_cloud_deg = &
+    yac_basic_grid_cloud_deg_new_c( &
+      "cloud_grid" // c_null_char, 4_c_size_t, &
+      (/-0.1_c_double, 0.1_c_double, 0.1_c_double, -0.1_c_double/), &
+      (/-0.1_c_double, -0.1_c_double, 0.1_c_double, 0.1_c_double/))
+  num_cells = &
+    yac_basic_grid_get_data_size_c( &
+      basic_grid_cloud_deg, INT(YAC_LOC_CELL, c_int))
+  num_corners = &
+    yac_basic_grid_get_data_size_c( &
+      basic_grid_cloud_deg, INT(YAC_LOC_CORNER, c_int))
+  num_edges = &
+    yac_basic_grid_get_data_size_c( &
+      basic_grid_cloud_deg, INT(YAC_LOC_EDGE, c_int))
+  CALL test(num_cells == 0_c_int)
+  CALL test(num_corners == 4_c_int)
+  CALL test(num_edges == 0_c_int)
 
   ! adding field coordinates and masks
   cell_coord_idx = &
@@ -362,6 +402,7 @@ PROGRAM main
   CALL yac_interp_stack_config_delete_c(interp_stack_config)
   CALL yac_interp_grid_delete_c(interp_grid)
   CALL yac_dist_grid_pair_delete_c(grid_pair)
+  CALL yac_basic_grid_delete_c(basic_grid_cloud)
   CALL yac_basic_grid_delete_c(basic_grid_unstruct_ll_deg)
   CALL yac_basic_grid_delete_c(basic_grid_unstruct_ll)
   CALL yac_basic_grid_delete_c(basic_grid_unstruct_deg)

@@ -417,6 +417,24 @@ struct yac_basic_grid * yac_basic_grid_unstruct_ll_deg_new(
         x_vertices, y_vertices, cell_to_vertex));
 }
 
+struct yac_basic_grid * yac_basic_grid_cloud_new(
+  char const * name, size_t nbr_points, double *x_points, double *y_points) {
+
+  return
+    yac_basic_grid_new(
+      name,
+      yac_generate_basic_grid_data_cloud(nbr_points, x_points, y_points));
+}
+
+struct yac_basic_grid * yac_basic_grid_cloud_deg_new(
+  char const * name, size_t nbr_points, double *x_points, double *y_points) {
+
+  return
+    yac_basic_grid_new(
+      name,
+      yac_generate_basic_grid_data_cloud_deg(nbr_points, x_points, y_points));
+}
+
 #ifdef YAC_NETCDF_ENABLED
 
 static int def_dim(

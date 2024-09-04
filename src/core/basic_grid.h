@@ -91,6 +91,12 @@ struct yac_basic_grid * yac_basic_grid_unstruct_ll_deg_new(
   int *num_vertices_per_cell, double *x_vertices, double *y_vertices,
   int *cell_to_vertex);
 
+struct yac_basic_grid * yac_basic_grid_cloud_new(
+  char const * name, size_t nbr_points, double *x_points, double *y_points);
+
+struct yac_basic_grid * yac_basic_grid_cloud_deg_new(
+  char const * name, size_t nbr_points, double *x_points, double *y_points);
+
 void yac_basic_grid_to_file_parallel(
   struct yac_basic_grid * grid, char const * filename, MPI_Comm comm);
 
