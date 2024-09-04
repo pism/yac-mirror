@@ -224,6 +224,7 @@
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac.Reg2dGrid
+        <li> \ref yac.Curve2dGrid
         <li> \ref yac.UnstructuredGrid
   <tr>
     <td style="vertical-align:top;width:33%">

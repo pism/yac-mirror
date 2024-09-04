@@ -850,7 +850,7 @@ module yac
 
      !> Definition of a 2d regular grid
      !! @param[in]  grid_name    grid name
-     !! @param[in]  nbr_vertices number of cells in each dimension
+     !! @param[in]  nbr_vertices number of vertices in each dimension
      !! @param[in]  cyclic       cyclic behavior of cells in each dimension
      !! @param[in]  x_vertices   longitudes of vertices
      !! @param[in]  y_vertices   latitudes of vertices
@@ -873,7 +873,7 @@ module yac
 
      !> Definition of a 2d regular grid
      !! @param[in]  grid_name    grid name
-     !! @param[in]  nbr_vertices number of cells in each dimension
+     !! @param[in]  nbr_vertices number of vertices in each dimension
      !! @param[in]  cyclic       cyclic behavior of cells in each dimension
      !! @param[in]  x_vertices   longitudes of vertices
      !! @param[in]  y_vertices   latitudes of vertices
