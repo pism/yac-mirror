@@ -349,8 +349,7 @@ static void run_comp_b(int with_field_mask, int exchange_type) {
     int internal_comp_id;
     yac_cdef_comp_instance(internal_instance_id, "comp_B", &internal_comp_id);
 
-    int nbr_vertices[2] = {2,3};
-    int cyclic[2] = {0,0};
+    int nbr_vertices = 2*3;
     double x_vertices[2*3] = {-0.4 * YAC_RAD, 0.4 * YAC_RAD,
                               -0.4 * YAC_RAD, 0.4 * YAC_RAD,
                               -0.4 * YAC_RAD, 0.4 * YAC_RAD};
@@ -372,12 +371,12 @@ static void run_comp_b(int with_field_mask, int exchange_type) {
 
     */
     int grid_id_C;
-    yac_cdef_grid_curve2d(
-      "grid_C", nbr_vertices, cyclic, x_vertices, y_vertices, &grid_id_C);
+    yac_cdef_grid_cloud(
+      "grid_C", nbr_vertices, x_vertices, y_vertices, &grid_id_C);
 
     // vertices points (needed e.g. for nearest neighbour)
     int point_id_C;
-    yac_cdef_points_curve2d(
+    yac_cdef_points_unstruct(
       grid_id_C, nbr_vertices, YAC_LOCATION_CORNER,
       x_vertices, y_vertices, &point_id_C);
 

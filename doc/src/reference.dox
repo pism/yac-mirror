@@ -217,6 +217,7 @@
         <li> \ref yac_cdef_grid_curve2d
         <li> \ref yac_cdef_grid_unstruct
         <li> \ref yac_cdef_grid_unstruct_ll
+        <li> \ref yac_cdef_grid_cloud
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac::yac_fdef_grid "yac_fdef_grid (*)"

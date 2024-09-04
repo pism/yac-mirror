@@ -294,16 +294,16 @@ CONTAINS
     REAL(wp), DIMENSION(2), PARAMETER :: &
       y_cells = (/-0.5 * YAC_RAD, 0.5 * YAC_RAD/)
 
-    REAL(wp), DIMENSION(2,3), PARAMETER :: &
+    REAL(wp), DIMENSION(6), PARAMETER :: &
       internal_x_vertices = &
-        RESHAPE((/-0.4 * YAC_RAD, 0.4 * YAC_RAD, &
-                  -0.4 * YAC_RAD, 0.4 * YAC_RAD, &
-                  -0.4 * YAC_RAD, 0.4 * YAC_RAD/), (/2,3/))
-    REAL(wp), DIMENSION(2,3), PARAMETER :: &
+        (/-0.4 * YAC_RAD, 0.4 * YAC_RAD, &
+          -0.4 * YAC_RAD, 0.4 * YAC_RAD, &
+          -0.4 * YAC_RAD, 0.4 * YAC_RAD/)
+    REAL(wp), DIMENSION(6), PARAMETER :: &
       internal_y_vertices = &
-        RESHAPE((/-0.7 * YAC_RAD, -0.7 * YAC_RAD, &
-                   0.0 * YAC_RAD,  0.0 * YAC_RAD, &
-                   0.8 * YAC_RAD,  0.8 * YAC_RAD/), (/2,3/))
+        (/-0.7 * YAC_RAD, -0.7 * YAC_RAD, &
+          0.0 * YAC_RAD,  0.0 * YAC_RAD, &
+          0.8 * YAC_RAD,  0.8 * YAC_RAD/)
 
     INTEGER, PARAMETER :: nbr_hor_points = 2
     DOUBLE PRECISION :: frac_mask_fallback_value
@@ -473,12 +473,12 @@ CONTAINS
       !   |       |
       !   0-------1
       CALL yac_fdef_grid(               &
-        'grid_C', nbr_vertices, cyclic, &
+        'grid_C', nbr_vertices(1) * nbr_vertices(2), &
         internal_x_vertices, internal_y_vertices, grid_id_C)
 
       ! vertices points (needed e.g. for nearest neighbour)
       CALL yac_fdef_points(                           &
-        grid_id_C, nbr_vertices, YAC_LOCATION_CORNER, &
+        grid_id_C, nbr_vertices(1) * nbr_vertices(2), YAC_LOCATION_CORNER, &
         internal_x_vertices, internal_y_vertices, point_id_C)
 
       ! define field

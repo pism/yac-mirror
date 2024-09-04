@@ -894,6 +894,46 @@ module yac
 
      end subroutine yac_fdef_grid_reg2d_dble
 
+     !> Definition of a grid consisting of a cloud of points
+     !! @param[in]  grid_name  grid name
+     !! @param[in]  nbr_points number of points in each dimension
+     !! @param[in]  x_points   longitudes of points
+     !! @param[in]  y_points   latitudes of points
+     !! @param[out] grid_id    grid identifier
+     subroutine yac_fdef_grid_cloud_real ( grid_name,  &
+                                           nbr_points, &
+                                           x_points,   &
+                                           y_points,   &
+                                           grid_id)
+
+       character(len=*), intent(in) :: grid_name
+       integer, intent(in)          :: nbr_points
+       real, intent(in)             :: x_points(nbr_points)
+       real, intent(in)             :: y_points(nbr_points)
+       integer, intent(out)         :: grid_id
+
+     end subroutine yac_fdef_grid_cloud_real
+
+     !> Definition of a grid consisting of a cloud of points
+     !! @param[in]  grid_name  grid name
+     !! @param[in]  nbr_points number of points in each dimension
+     !! @param[in]  x_points   longitudes of points
+     !! @param[in]  y_points   latitudes of points
+     !! @param[out] grid_id    grid identifier
+     subroutine yac_fdef_grid_cloud_dble ( grid_name,  &
+                                           nbr_points, &
+                                           x_points,   &
+                                           y_points,   &
+                                           grid_id)
+
+       character(len=*), intent(in) :: grid_name
+       integer, intent(in)          :: nbr_points
+       double precision, intent(in) :: x_points(nbr_points)
+       double precision, intent(in) :: y_points(nbr_points)
+       integer, intent(out)         :: grid_id
+
+     end subroutine yac_fdef_grid_cloud_dble
+
   end interface yac_fdef_grid
 
   !> \example test_def_points.F90

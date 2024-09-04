@@ -3419,6 +3419,22 @@ void yac_cdef_grid_unstruct_ll(
 
 /* ---------------------------------------------------------------------- */
 
+void yac_cdef_grid_cloud(
+  const char * grid_name, int nbr_points,
+  double *x_points, double *y_points, int *grid_id) {
+
+  check_x_vertices(x_points, nbr_points, "yac_cdef_grid_cloud");
+  check_y_vertices(y_points, nbr_points, "yac_cdef_grid_cloud");
+
+  *grid_id =
+    yac_add_grid(
+      grid_name,
+      yac_generate_basic_grid_data_cloud(
+        (size_t)nbr_points, x_points, y_points));
+}
+
+/* ---------------------------------------------------------------------- */
+
 void yac_cset_global_index(
   int const * global_index, int location, int grid_id) {
 

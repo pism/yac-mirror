@@ -2590,6 +2590,94 @@ subroutine yac_fdef_grid_reg2d_dble ( grid_name,    &
 
 end subroutine yac_fdef_grid_reg2d_dble
 
+!> Definition of a grid consisting of a cloud of points
+!! @param[in]  grid_name     grid name
+!! @param[in]  nbr_points    number of points in each dimension
+!! @param[in]  x_points_real longitudes of points
+!! @param[in]  y_points_real latitudes of points
+!! @param[out] grid_id       grid identifier
+subroutine yac_fdef_grid_cloud_real ( grid_name,     &
+                                      nbr_points,    &
+                                      x_points_real, &
+                                      y_points_real, &
+                                      grid_id)
+
+  use yac, dummy => yac_fdef_grid_cloud_real
+
+  implicit none
+
+  character(len=*), intent(in) :: grid_name
+  integer, intent(in)  :: nbr_points
+  real, intent(in)     :: x_points_real(nbr_points)
+  real, intent(in)     :: y_points_real(nbr_points)
+  integer, intent(out) :: grid_id
+
+  double precision     ::  x_points(nbr_points)
+  double precision     ::  y_points(nbr_points)
+
+  x_points(:) = dble(x_points_real(:))
+  y_points(:) = dble(y_points_real(:))
+
+  call yac_fdef_grid_cloud_dble ( grid_name,  &
+                                  nbr_points, &
+                                  x_points,   &
+                                  y_points,   &
+                                  grid_id )
+
+end subroutine yac_fdef_grid_cloud_real
+
+!> Definition of a grid consisting of a cloud of points
+!! @param[in]  grid_name  grid name
+!! @param[in]  nbr_points number of points in each dimension
+!! @param[in]  x_points   longitudes of points
+!! @param[in]  y_points   latitudes of points
+!! @param[out] grid_id    grid identifier
+subroutine yac_fdef_grid_cloud_dble ( grid_name,  &
+                                      nbr_points, &
+                                      x_points,   &
+                                      y_points,   &
+                                      grid_id)
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use yac, dummy => yac_fdef_grid_cloud_dble
+
+  implicit none
+
+  interface
+
+     subroutine yac_fdef_grid_cloud_c ( grid_name,  &
+                                        nbr_points, &
+                                        x_points,   &
+                                        y_points,   &
+                                        grid_id )   &
+           bind ( c, name='yac_cdef_grid_cloud' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_double
+
+       character ( kind=c_char ), dimension(*) :: grid_name
+       integer ( kind=c_int    ), value        :: nbr_points
+       real    ( kind=c_double )               :: x_points(nbr_points)
+       real    ( kind=c_double )               :: y_points(nbr_points)
+       integer ( kind=c_int    )               :: grid_id
+
+     end subroutine yac_fdef_grid_cloud_c
+
+  end interface
+
+  character(len=*), intent(in) :: grid_name
+  integer, intent(in)          :: nbr_points
+  double precision, intent(in) :: x_points(nbr_points)
+  double precision, intent(in) :: y_points(nbr_points)
+  integer, intent(out)         :: grid_id
+
+  call yac_fdef_grid_cloud_c ( TRIM(grid_name) // c_null_char, &
+                               nbr_points,                     &
+                               x_points,                       &
+                               y_points,                       &
+                               grid_id )
+
+end subroutine yac_fdef_grid_cloud_dble
+
 ! ------------------------- set global_index ------------------------------
 
 subroutine yac_fset_global_index ( global_index, &

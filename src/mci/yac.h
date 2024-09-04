@@ -818,6 +818,22 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definition
 
 /* -------------------------------------------------------------------------------- */
 
+/** Definition of grid consisting of a cloud of points
+
+     @param[in]  grid_name  name of the grid
+     @param[in]  nbr_points number of points
+     @param[in]  x_points   array of point longitudes, in radians
+     @param[in]  y_points   array of point latitudes, in radians
+     @param[out] grid_id    id of generated grid
+*/
+     void yac_cdef_grid_cloud ( const char * grid_name,
+                                int nbr_points,
+                                double *x_points,
+                                double *y_points,
+                                int *grid_id);
+
+/* -------------------------------------------------------------------------------- */
+
 /** Set global ids for a grid
 
      @param[in] global_index array of global indices
