@@ -923,8 +923,28 @@ static void check_y_vertices(
     YAC_ASSERT_F(
       (y_vertices[i] >= -90.00001) && (y_vertices[i] <= 90.00001),
       "ERROR(%s): y_vertices[%zu] = %lf "
-      "outside of valid range [90.00001;90.00001]",
+      "outside of valid range [-90.00001;90.00001]",
       routine_name, i, y_vertices[i]);
+}
+
+static void check_cell_to_vertex(
+  int *cell_to_vertex, int *num_vertices_per_cell, int nbr_cells,
+  int nbr_vertices, char const * routine_name) {
+
+  size_t count = 0;
+  for (int i = 0; i < nbr_cells; ++i) {
+    YAC_ASSERT_F(
+      num_vertices_per_cell[i] >= 0,
+      "ERROR(%s): num_vertices_per_cell[%d] = %d ",
+      routine_name, i, num_vertices_per_cell[i]);
+    count += num_vertices_per_cell[i];
+  }
+  for (size_t i = 0; i < count; ++i)
+    YAC_ASSERT_F(
+      (cell_to_vertex[i] >= 0) && (cell_to_vertex[i] < nbr_vertices),
+      "ERROR(%s): cell_to_vertex[%zu] = %d "
+      "invalid value (nbr_vertices = %d)",
+      routine_name, i, cell_to_vertex[i], nbr_vertices);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -3362,6 +3382,9 @@ void yac_cdef_grid_unstruct(
 
   check_x_vertices(x_vertices, nbr_vertices, "yac_cdef_grid_unstruct");
   check_y_vertices(y_vertices, nbr_vertices, "yac_cdef_grid_unstruct");
+  check_cell_to_vertex(
+    cell_to_vertex, num_vertices_per_cell, nbr_cells, nbr_vertices,
+    "yac_cdef_grid_unstruct");
 
   *grid_id =
     yac_add_grid(
@@ -3380,6 +3403,9 @@ void yac_cdef_grid_unstruct_ll(
 
   check_x_vertices(x_vertices, nbr_vertices, "yac_cdef_grid_unstruct_ll");
   check_y_vertices(y_vertices, nbr_vertices, "yac_cdef_grid_unstruct_ll");
+  check_cell_to_vertex(
+    cell_to_vertex, num_vertices_per_cell, nbr_cells, nbr_vertices,
+    "yac_cdef_grid_unstruct_ll");
 
   *grid_id =
     yac_add_grid(
