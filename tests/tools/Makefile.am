@@ -17,7 +17,8 @@ xfail_test_PROGRAMS_ =
 check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ = \
-    test_weights2vtk.sh
+    test_weights2vtk.sh \
+    test_debug_grid2vtk.sh
 
 xfail_test_SCRIPTS_ =
 
@@ -26,7 +27,8 @@ xfail_test_SCRIPTS_ =
 if ENABLE_UTILS
 if HAVE_NETCDF
 check_PROGRAMS += \
-    test_weights2vtk.x
+    test_weights2vtk.x \
+    test_debug_grid2vtk.x
 endif
 endif ENABLE_UTILS
 

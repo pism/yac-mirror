@@ -7,7 +7,8 @@ noinst_PROGRAMS =
 if ENABLE_UTILS
 if HAVE_NETCDF
 noinst_PROGRAMS += \
-    weights2vtk.x
+    weights2vtk.x \
+    debug_grid2vtk.x
 endif
 endif ENABLE_UTILS
 
@@ -21,6 +22,14 @@ AM_CFLAGS = \
     $(NETCDF_CFLAGS)
 
 weights2vtk_x_LDADD = \
+    $(top_builddir)/src/utils/libyac_utils.a \
+    $(top_builddir)/src/core/libyac_core.a \
+    $(NETCDF_CLIBS) \
+    $(YAXT_CLIBS) \
+    $(MPI_CLIBS) \
+    $(RPATH_CFLAGS)
+
+debug_grid2vtk_x_LDADD = \
     $(top_builddir)/src/utils/libyac_utils.a \
     $(top_builddir)/src/core/libyac_core.a \
     $(NETCDF_CLIBS) \

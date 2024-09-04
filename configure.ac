@@ -946,6 +946,7 @@ AS_VAR_IF([enable_examples], [yes],
 AS_VAR_IF([enable_tools], [yes],
   [AC_CONFIG_FILES([
      tests/tools/test_weights2vtk.sh
+     tests/tools/test_debug_grid2vtk.sh
 ], [chmod a+x "$ac_file"])])
 
 AS_VAR_IF([enable_deprecated], [yes],
