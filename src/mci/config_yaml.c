@@ -94,11 +94,13 @@ struct field_couple_buffer {
   char const * tgt_mask_name;
 };
 
-struct debug_global_config_buffer {
-  struct debug_global_config_file {
+struct debug_config_file {
     char const * filename;
     enum yac_config_filetype filetype;
-  } def_comp, sync_def, enddef;
+};
+
+struct debug_global_config_buffer {
+  struct debug_config_file def_comp, sync_def, enddef;
 };
 
 enum yaml_base_key_types {
@@ -1409,61 +1411,66 @@ static void yaml_parse_coupling(
     yaml_parse_couple(couple_config, couple_node, yaml_filename, time_unit);
 }
 
-static struct debug_global_config_file yaml_parse_global_config_file_value(
-  fy_node_t global_config_file_node, char const * sync_loc_name,
+static struct debug_config_file yaml_parse_config_file_value(
+  fy_node_t config_file_node, char const * file_type_name,
   const char * yaml_filename) {
-  char const * routine_name = "yaml_parse_global_config_file_value";
+  char const * routine_name = "yaml_parse_config_file_value";
 
-  YAML_ASSERT(
-    fy_node_is_scalar(global_config_file_node) ||
-    fy_node_is_mapping(global_config_file_node),
-    "unsupported global config file node type "
-    "(global config file is either scalar or a map)");
+  YAML_ASSERT_F(
+    fy_node_is_scalar(config_file_node) ||
+    fy_node_is_mapping(config_file_node),
+    "unsupported config file node type "
+    "(%s is either scalar or a map)", file_type_name);
 
-  struct debug_global_config_file global_config_file =
+  struct debug_config_file config_file =
     {.filename = NULL, .filetype = YAC_CONFIG_FILETYPE_YAML};
 
-  // if the node contains only the name
-  if (fy_node_is_scalar(global_config_file_node)) {
+  char * str_buffer = xmalloc(strlen(file_type_name) + 8);
 
-    global_config_file.filename =
+  // if the node contains only the filename
+  if (fy_node_is_scalar(config_file_node)) {
+
+    config_file.filename =
       yaml_parse_string_value(
-        global_config_file_node, "global config file name", yaml_filename);
+        config_file_node,
+        strcat(strcpy(str_buffer, file_type_name), " name"),
+        yaml_filename);
 
   // if the node contains the name and the type
   } else {
 
     fy_node_t filename_node =
       fy_node_mapping_lookup_by_string(
-        global_config_file_node, "filename", (size_t)-1);
+        config_file_node, "filename", (size_t)-1);
     fy_node_t filetype_node =
       fy_node_mapping_lookup_by_string(
-        global_config_file_node, "filetype", (size_t)-1);
+        config_file_node, "filetype", (size_t)-1);
 
-    YAML_ASSERT(
+    YAML_ASSERT_F(
       filename_node && filetype_node &&
-      (fy_node_mapping_item_count(global_config_file_node) == 2),
-      "invalid global config field mapping node "
+      (fy_node_mapping_item_count(config_file_node) == 2),
+      "invalid %s mapping node "
       "(global config file mapping node has to contain two maps "
-      "with the keys \"filename\" and \"filetype\")")
+      "with the keys \"filename\" and \"filetype\")", file_type_name)
 
-    global_config_file.filename =
+    config_file.filename =
       yaml_parse_string_value(
-        filename_node, "global config file name", yaml_filename);
-    global_config_file.filetype =
+        filename_node, strcat(strcpy(str_buffer, file_type_name), " name"),
+        yaml_filename);
+    config_file.filetype =
       (enum yac_config_filetype)
         yaml_parse_enum_value(
           config_filetypes, num_config_filetypes,
-          filetype_node, "global config file type", yaml_filename);
+          filetype_node, strcat(strcpy(str_buffer, file_type_name), " type"),
+          yaml_filename);
   }
 
   YAML_ASSERT_F(
-    global_config_file.filename,
-    "missing filename for debug global config file "
-    "(synchronisation location \"%s\")",
-    sync_loc_name);
+    config_file.filename, "missing filename for %s", file_type_name);
 
-  return global_config_file;
+  free(str_buffer);
+
+  return config_file;
 }
 
 static void yaml_parse_debug_global_config_map_pair(
@@ -1488,30 +1495,36 @@ static void yaml_parse_debug_global_config_map_pair(
 
   fy_node_t value_node = fy_node_pair_value(global_config_pair);
 
+
+  char const file_type_base_format[] = "global config file (%s)";
+  char file_type_name[sizeof(file_type_base_format) + 16];
+  snprintf(
+    file_type_name, sizeof(file_type_name), file_type_base_format,
+    debug_global_config_sync_loc_key_name);
+
+  struct debug_config_file * config_file;
   switch (debug_global_config_sync_loc_key_type) {
     default:
     case(GLOBAL_CONFIG_SYNC_LOC_DEF_COMP):
-      global_config_buffer->def_comp =
-        yaml_parse_global_config_file_value(
-          value_node, debug_global_config_sync_loc_key_name, yaml_filename);
+      config_file = &global_config_buffer->def_comp;
       break;
     case(GLOBAL_CONFIG_SYNC_LOC_SYNC_DEF):
-      global_config_buffer->sync_def =
-        yaml_parse_global_config_file_value(
-          value_node, debug_global_config_sync_loc_key_name, yaml_filename);
+      config_file = &global_config_buffer->sync_def;
       break;
     case(GLOBAL_CONFIG_SYNC_LOC_ENDDEF):
-      global_config_buffer->enddef =
-        yaml_parse_global_config_file_value(
-          value_node, debug_global_config_sync_loc_key_name, yaml_filename);
+      config_file = &global_config_buffer->enddef;
       break;
   };
+
+  *config_file =
+    yaml_parse_config_file_value(
+      value_node, file_type_name, yaml_filename);
 }
 
 static void yaml_parse_debug_global_config(
   struct yac_couple_config * couple_config, fy_node_t global_config_node,
   char const * yaml_filename) {
-  char const * routine_name = "yaml_parse_debug_global_config_value";
+  char const * routine_name = "yaml_parse_debug_global_config";
 
   YAML_ASSERT(
     fy_node_is_mapping(global_config_node),
