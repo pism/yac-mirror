@@ -9,14 +9,14 @@ import numpy as np
 import re
 import cartopy.crs as ccrs
 from pathlib import Path
-import matplotlib.patheffects as PathEffects
+# import matplotlib.patheffects as PathEffects
 
 
 def to_numpy_deg(var):
     if "rad" in var.units:
         return np.rad2deg(var)
     else:
-        return var   # assuming rad else
+        return np.asarray(var)   # assuming rad else
 
 
 def lonlat2xyz(lon, lat):
@@ -205,6 +205,8 @@ class GridBase:
                                         np.deg2rad(self.vlon), np.deg2rad(self.vlat),
                                         self.vertex_of_cell.T.flatten(),
                                         self.transform == ccrs.PlateCarree())
+        yac_grid.set_global_index(np.arange(len(self.clon), dtype=int), yac.Location.CELL)
+        yac_grid.set_core_mask(np.zeros(len(self.clon), dtype=int), yac.Location.CELL)
         coords = {yac.Location.CELL: (np.deg2rad(self.clon), np.deg2rad(self.clat)),
                   yac.Location.CORNER: (np.deg2rad(self.vlon), np.deg2rad(self.vlat))}
         return [yac_grid.def_points(loc, *coords[loc]) for loc in locations]
@@ -426,7 +428,7 @@ class ScripGrid(GridBase):
         self.vertex_of_cell = np.arange(self.no_cells*self.no_crn).reshape(self.no_crn, -1)
         if has_masks:
             with Dataset(mpath, "r") as dataset:
-                self.slmsk = {'cell':np.asfortranarray(dataset[grid+".msk"]).flatten()}
+                self.slmsk = {'cell': np.asfortranarray(dataset[grid+".msk"]).flatten()}
             self.slmsk['cell'] = self.slmsk['cell'] == 0
             self.vertex_of_cell = np.delete(self.vertex_of_cell,
                                             np.where(~self.slmsk['cell'])[0].tolist(), axis=1)
@@ -437,6 +439,32 @@ class ScripGrid(GridBase):
         self.elon = 0.5*np.sum(self.vlon[self.edge_vertices], axis=0)
         self.elat = 0.5*np.sum(self.vlat[self.edge_vertices], axis=0)
         self.idx_offset = 0
+
+
+class YacDebugGrid(GridBase):
+    """
+    Read grid from netCDF file like it is stored by the YAC debug_grid feature
+    """
+    def __init__(self, string):
+        super().__init__()
+        prefix, filename, grid_name = string.split(":")
+        filename = Path(filename).expanduser()  # truncate "yac_debug_grid:"
+        with Dataset(filename, "r") as dataset:
+            self.no_cells = dataset.dimensions["nc_"+grid_name].size
+            nv = dataset.dimensions["nv_"+grid_name].size
+            print(f"{self.no_cells=}, {nv=}")
+            self.clon = to_numpy_deg(dataset[grid_name+".lon"]).T
+            self.clat = to_numpy_deg(dataset[grid_name+".lat"]).T
+            cla = to_numpy_deg(dataset[grid_name+".cla"])
+            clo = to_numpy_deg(dataset[grid_name+".clo"])
+            self.vlon = clo.flatten()
+            self.vlat = cla.flatten()
+            self.vertex_of_cell = np.arange(self.no_cells*nv, dtype=int).reshape(-1, nv).T
+            #self.edge_vertices = np.stack([self.vertex_of_cell, self.vertex_of_cell[[*range(1, nv), 0], :]]).transpose(2, 1, 0).reshape(-1, 2).T
+            self.edge_vertices = np.stack([self.vertex_of_cell, self.vertex_of_cell[[*range(1, nv), 0], :]]).transpose(0, 2, 1).reshape(2, -1)
+            self.elon, self.elat = spherical_mean(self.vlon[self.edge_vertices].T, self.vlat[self.edge_vertices].T)
+            self.adjacent_cell_of_edge = self.edge_vertices[0, :] // self.no_cells
+            self.idx_offset = 0
 
 
 def get_grid(grid):
@@ -452,6 +480,8 @@ def get_grid(grid):
         return DualGrid(grid)
     if grid.lower().startswith("scrip:"):
         return ScripGrid(grid)
+    if grid.lower().startswith("yac_debug_grid:"):
+        return YacDebugGrid(grid)
     else:
         raise Exception(f"cannot parse grid description: {grid}")
 
