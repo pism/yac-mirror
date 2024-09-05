@@ -28,7 +28,7 @@ enum flag_value {
 
 struct yac_couple_config_config_output {
   char const * name;
-  enum yac_config_filetype type;
+  enum yac_text_filetype type;
   char const * ref;
 };
 
@@ -2252,7 +2252,7 @@ static void yac_couple_config_unpack_config_output(
     MPI_Unpack(
       buffer, buffer_size, position, &filetype_int, 1, MPI_INT, comm),
     comm);
-  config_output->type = (enum yac_config_filetype)filetype_int;
+  config_output->type = (enum yac_text_filetype)filetype_int;
   config_output->ref =
     yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
 }
@@ -2677,24 +2677,24 @@ void yac_couple_config_sync(
   }
 }
 
-void yac_couple_config_set_output_filename(
+void yac_couple_config_set_config_output_filename(
   struct yac_couple_config * couple_config,
-  char const * filename, enum yac_config_filetype filetype, char const * ref) {
+  char const * filename, enum yac_text_filetype filetype, char const * ref) {
 
   YAC_ASSERT(
     filename != NULL,
-    "ERROR(yac_couple_config_set_output_filename): filename is NULL");
+    "ERROR(yac_couple_config_set_config_output_filename): filename is NULL");
 
   YAC_ASSERT_F(
     (filetype == YAC_CONFIG_FILETYPE_YAML) ||
     (filetype == YAC_CONFIG_FILETYPE_JSON),
-    "ERROR(yac_couple_config_set_output_filename): "
+    "ERROR(yac_couple_config_set_config_output_filename): "
     "invalid output configuration filetype (type = %d)",
     (int)filetype);
 
   YAC_ASSERT(
     ref != NULL,
-    "ERROR(yac_couple_config_set_output_filename): ref is NULL");
+    "ERROR(yac_couple_config_set_config_output_filename): ref is NULL");
 
   // check whether there already exists a config output with the same reference
   for (size_t i = 0; i < couple_config->num_config_outputs; ++i) {
@@ -2702,7 +2702,7 @@ void yac_couple_config_set_output_filename(
       YAC_ASSERT_F(
         !strcmp(couple_config->config_outputs[i].name, filename) &&
         couple_config->config_outputs[i].type == filetype,
-        "ERROR(yac_couple_config_set_output_filename): "
+        "ERROR(yac_couple_config_set_config_output_filename): "
         "an filename has already been set for reference "
         "(ref \"%s\" curr filename \"%s\" filetype %d; "
         "new filename \"%s\" filetype %d",

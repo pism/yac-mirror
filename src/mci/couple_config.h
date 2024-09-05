@@ -42,7 +42,7 @@ enum yac_reduction_type {
   TIME_MAXIMUM    = 4,
 };
 
-enum yac_config_filetype {
+enum yac_text_filetype {
   YAC_CONFIG_FILETYPE_YAML   = 0, //!< YAML format
   YAC_CONFIG_FILETYPE_JSON   = 1, //!< JSON format
 };
@@ -239,7 +239,7 @@ char const * yac_couple_config_get_tgt_mask_name(
  *                          to file after it has been synchronised between
  *                          all processes, if a filename and -type have been
  *                          set for the provided reference
- *                          (see \ref yac_couple_config_set_output_filename)
+ *                          (see \ref yac_couple_config_set_config_output_filename)
  */
 void yac_couple_config_sync(
   struct yac_couple_config * couple_config, MPI_Comm comm,
@@ -257,9 +257,9 @@ void yac_couple_config_sync(
  *                          \ref yac_couple_config_sync in order to select
  *                          the filename
  */
-void yac_couple_config_set_output_filename(
+void yac_couple_config_set_config_output_filename(
   struct yac_couple_config * couple_config,
-  char const * filename, enum yac_config_filetype filetype, char const * ref);
+  char const * filename, enum yac_text_filetype filetype, char const * ref);
 
 /**
  * returns whether YAC aborts if for a defined couple at least one

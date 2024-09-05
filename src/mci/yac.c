@@ -516,9 +516,9 @@ void yac_cset_config_output_file_instance(
      YAC_INSTANCE_CONFIG_OUTPUT_REF_SYNC,
      YAC_INSTANCE_CONFIG_OUTPUT_REF_ENDDEF};
 
-  yac_couple_config_set_output_filename(
+  yac_couple_config_set_config_output_filename(
     yac_instance_get_couple_config(instance), filename,
-    (enum yac_config_filetype)fileformat,
+    (enum yac_text_filetype)fileformat,
     output_refs[sync_location]);
 }
 

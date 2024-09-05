@@ -140,7 +140,7 @@ enum yaml_debug_sync_loc_key_types {
 struct debug_config_file_buffer {
   struct debug_config_file {
     char const * name;
-    enum yac_config_filetype type;
+    enum yac_text_filetype type;
   } config_file[SYNC_LOC_COUNT];
   char const * sync_loc_ref[SYNC_LOC_COUNT];
 };
@@ -1459,7 +1459,7 @@ static struct debug_config_file yaml_parse_config_file_value(
         filename_node, strcat(strcpy(str_buffer, file_type_name), " name"),
         yaml_filename);
     config_file.type =
-      (enum yac_config_filetype)
+      (enum yac_text_filetype)
         yaml_parse_enum_value(
           config_filetypes, num_config_filetypes,
           filetype_node, strcat(strcpy(str_buffer, file_type_name), " type"),
@@ -1562,7 +1562,7 @@ static void yaml_parse_debug_global_config(
 
   for (int i = 0; i < SYNC_LOC_COUNT; ++i)
     if (global_config_buffer.config_file[i].name != NULL)
-      yac_couple_config_set_output_filename(
+      yac_couple_config_set_config_output_filename(
         couple_config, global_config_buffer.config_file[i].name,
         global_config_buffer.config_file[i].type,
         global_config_buffer.sync_loc_ref[i]);
