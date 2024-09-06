@@ -1567,12 +1567,14 @@ static void yaml_parse_debug_global_config(
     yaml_parse_debug_config_file_buffer(
       global_config_node, config_file_type_name, yaml_filename);
 
+  int include_definitions = 0;
+
   for (int i = 0; i < SYNC_LOC_COUNT; ++i)
     if (global_config_buffer.config_file[i].name != NULL)
       yac_couple_config_set_config_output_filename(
         couple_config, global_config_buffer.config_file[i].name,
         global_config_buffer.config_file[i].type,
-        global_config_buffer.sync_loc_ref[i]);
+        global_config_buffer.sync_loc_ref[i], include_definitions);
 }
 
 static void yaml_parse_output_grid_pair(
@@ -2815,7 +2817,8 @@ static fy_node_t yac_yaml_create_definitions_node(
 }
 
 static fy_node_t yac_yaml_create_couple_config_nodes(
-  fy_document_t document, struct yac_couple_config * couple_config) {
+  fy_document_t document, struct yac_couple_config * couple_config,
+  int include_definitions) {
 
   // create root node
   fy_node_t root_node = fy_node_create_mapping(document);
@@ -2832,9 +2835,10 @@ static fy_node_t yac_yaml_create_couple_config_nodes(
     yac_yaml_create_debug_node(document, couple_config));
 
   // add user definitions (components, grids, and fields)
-  yac_yaml_map_append(
-    root_node, "definitions",
-    yac_yaml_create_definitions_node(document, couple_config));
+  if (include_definitions)
+    yac_yaml_map_append(
+      root_node, "definitions",
+      yac_yaml_create_definitions_node(document, couple_config));
 
   // add start datetime
   char * start_datetime = yac_couple_config_get_start_datetime(couple_config);
@@ -2879,8 +2883,8 @@ static fy_node_t yac_yaml_create_couple_config_nodes(
 }
 
 char * yac_yaml_emit_coupling(
-  struct yac_couple_config * couple_config,
-  int emit_flags) {
+  struct yac_couple_config * couple_config, int emit_flags,
+  int include_definitions) {
 
   // create an empty document
   fy_document_t document = fy_document_create(NULL);
@@ -2889,7 +2893,8 @@ char * yac_yaml_emit_coupling(
 
   // create nodes from coupling configuration
   fy_node_t root_node =
-    yac_yaml_create_couple_config_nodes(document, couple_config);
+    yac_yaml_create_couple_config_nodes(
+      document, couple_config, include_definitions);
 
   // set root node of the document
   int setting_root_failed =

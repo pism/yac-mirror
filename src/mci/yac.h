@@ -286,33 +286,41 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definition
 
 /** Activates writing out of the coupling configuration
 
-     @param[in] yac_instance_id YAC instance_id
-     @param[in] filename        name of the file to be written
-     @param[in] fileformat      file format (YAC_CONFIG_OUTPUT_FORMAT_YAML or
-                                YAC_CONFIG_OUTPUT_FORMAT_JSON)
-     @param[in] sync_location   synchronisation point after which the file
-                                is to be written (YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP,
-                                YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF, or
-                                YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF)
+     @param[in] yac_instance_id     YAC instance_id
+     @param[in] filename            name of the file to be written
+     @param[in] fileformat          file format (YAC_CONFIG_OUTPUT_FORMAT_YAML
+                                    or YAC_CONFIG_OUTPUT_FORMAT_JSON)
+     @param[in] sync_location       synchronisation point after which the file
+                                    is to be written
+                                    (YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP,
+                                    YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF, or
+                                    YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF)
+     @param[in] include_definitions include user definitions (components, grids,
+                                    and fields)
 */
      void yac_cset_config_output_file_instance( int yac_instance_id,
                                                 const char * filename,
                                                 int fileformat,
-                                                int sync_location);
+                                                int sync_location,
+                                                int include_definitions);
 
 /** Activates writing out of the coupling configuration
 
-     @param[in] filename        name of the file to be written
-     @param[in] fileformat      file format (YAC_CONFIG_OUTPUT_FILETYPE_YAML or
-                                YAC_CONFIG_OUTPUT_FILETYPE_JSON)
-     @param[in] sync_location   synchronisation point after which the file
-                                is to be written (YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP,
-                                YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF, or
-                                YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF)
+     @param[in] filename            name of the file to be written
+     @param[in] fileformat          file format (YAC_CONFIG_OUTPUT_FORMAT_YAML
+                                    or YAC_CONFIG_OUTPUT_FORMAT_JSON)
+     @param[in] sync_location       synchronisation point after which the file
+                                    is to be written
+                                    (YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP,
+                                    YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF, or
+                                    YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF)
+     @param[in] include_definitions include user definitions (components, grids,
+                                    and fields)
 */
      void yac_cset_config_output_file( const char * filename,
                                        int fileformat,
-                                       int sync_location);
+                                       int sync_location,
+                                       int include_definitions);
 
 /* -------------------------------------------------------------------------------- */
 

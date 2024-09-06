@@ -21,16 +21,19 @@
 #include "mtime_datetime.h"
 
 enum flag_value {
-  FLAG_FALSE,
-  FLAG_TRUE,
+  FLAG_FALSE = 0,
+  FLAG_TRUE = 1,
   FLAG_UNSET,
 };
 
 struct yac_couple_config_config_output {
-  char const * name;           //< name of the file
-  enum yac_text_filetype type; //< type of the file
-  char const * ref;            //< name of the synchronization location at
-                               //< which this file is to be written out
+  char const * name;                   //< name of the file
+  enum yac_text_filetype type;         //< type of the file
+  char const * ref;                    //< name of the synchronization location
+                                       //< at which this file is to be written
+                                       //< out
+  enum flag_value include_definitions; //< include user definitions (components,
+                                       //< grids, and fields)
 };
 
 struct yac_couple_config_grid {
@@ -654,23 +657,27 @@ static void yac_couple_config_couple_merge(
 static void yac_couple_config_config_output_merge(
   void * a_, void * b_, MPI_Comm comm) {
 
-  UNUSED(comm);
-
-  if (b_ == NULL) return;
-
   struct yac_couple_config_config_output * a = a_;
   struct yac_couple_config_config_output * b = b_;
 
-  YAC_ASSERT_F(
-    !strcmp(a->name, b->name),
-    "ERROR(yac_couple_config_config_output_merge): "
-    "inconsistent file names for ref \"%s\" (\"%s\" != \"%s\")",
-    a->ref, a->name, b->name)
-  YAC_ASSERT_F(
-    a->type == b->type,
-    "ERROR(yac_couple_config_config_output_merge): "
-    "inconsistent file types for ref \"%s\" (%d != %d)",
-    a->ref, a->type, b->type)
+  if (b) {
+
+    YAC_ASSERT_F(
+      !strcmp(a->name, b->name),
+      "ERROR(yac_couple_config_config_output_merge): "
+      "inconsistent file names for ref \"%s\" (\"%s\" != \"%s\")",
+      a->ref, a->name, b->name)
+    YAC_ASSERT_F(
+      a->type == b->type,
+      "ERROR(yac_couple_config_config_output_merge): "
+      "inconsistent file types for ref \"%s\" (%d != %d)",
+      a->ref, a->type, b->type)
+
+    a->include_definitions = b->include_definitions;
+  }
+
+  couple_config_sync_flag_value(
+    "include definitions", &(a->include_definitions), comm);
 }
 
 void yac_couple_config_delete(struct yac_couple_config * couple_config) {
@@ -2235,6 +2242,7 @@ static void yac_couple_config_unpack_config_output(
   config_output->type = (enum yac_text_filetype)filetype_int;
   config_output->ref =
     yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
+  config_output->include_definitions = FLAG_UNSET;
 }
 
 void yac_couple_config_def_couple(
@@ -2646,8 +2654,12 @@ void yac_couple_config_sync(
           break;
       }
 
+      enum flag_value include_definitions = FLAG_FALSE; // default value
+      if (config_output->include_definitions != FLAG_UNSET)
+        include_definitions = config_output->include_definitions;
       char * str_couple_config =
-        yac_yaml_emit_coupling(couple_config, emit_flags);
+        yac_yaml_emit_coupling(
+          couple_config, emit_flags, (int)include_definitions);
 
       fputs(str_couple_config, config_file);
       free(str_couple_config);
@@ -2659,7 +2671,8 @@ void yac_couple_config_sync(
 
 void yac_couple_config_set_config_output_filename(
   struct yac_couple_config * couple_config,
-  char const * filename, enum yac_text_filetype filetype, char const * ref) {
+  char const * filename, enum yac_text_filetype filetype, char const * ref,
+  int include_definitions) {
 
   YAC_ASSERT(
     filename != NULL,
@@ -2704,5 +2717,8 @@ void yac_couple_config_set_config_output_filename(
     couple_config->num_config_outputs].type = filetype;
   couple_config->config_outputs[
     couple_config->num_config_outputs].ref = strdup(ref);
+  couple_config->config_outputs[
+    couple_config->num_config_outputs].include_definitions =
+      (enum flag_value)(include_definitions != 0);
   couple_config->num_config_outputs++;
 }

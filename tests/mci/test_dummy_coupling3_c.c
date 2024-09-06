@@ -592,9 +592,10 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
   snprintf(
     yaml_filename_sync, sizeof(yaml_filename_sync),
     "coupling_test3_%s_intra_sync.yaml", comp_name);
+  int include_definitions = 0;
   yac_cset_config_output_file_instance(
     yac_id, yaml_filename_sync, YAC_CONFIG_OUTPUT_FORMAT_YAML,
-    YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF);
+    YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF, include_definitions);
 
   yac_csync_def_instance(yac_id);
 
@@ -620,7 +621,7 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
     "coupling_test3_%s_intra_enddef.json", comp_name);
   yac_cset_config_output_file_instance(
     yac_id, json_filename_enddef, YAC_CONFIG_OUTPUT_FORMAT_JSON,
-    YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF);
+    YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF, include_definitions);
 
   // generate interpolations for the default YAC instance
   yac_cenddef_instance(yac_id);

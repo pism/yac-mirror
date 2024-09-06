@@ -493,7 +493,7 @@ void yac_cread_config_json( const char * yaml_filename) {
 
 void yac_cset_config_output_file_instance(
   int yac_instance_id, const char * filename, int fileformat,
-  int sync_location) {
+  int sync_location, int include_definitions) {
 
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
@@ -519,15 +519,17 @@ void yac_cset_config_output_file_instance(
   yac_couple_config_set_config_output_filename(
     yac_instance_get_couple_config(instance), filename,
     (enum yac_text_filetype)fileformat,
-    output_refs[sync_location]);
+    output_refs[sync_location], include_definitions);
 }
 
 void yac_cset_config_output_file(
-  const char * filename, int filetype, int sync_location) {
+  const char * filename, int filetype, int sync_location,
+  int include_definitions) {
 
   check_default_instance_id("yac_cset_config_output_file");
   yac_cset_config_output_file_instance(
-    default_instance_id, filename, filetype, sync_location);
+    default_instance_id, filename, filetype, sync_location,
+    include_definitions);
 }
 
 /* ---------------------------------------------------------------------- */

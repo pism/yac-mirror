@@ -248,16 +248,19 @@ void yac_couple_config_sync(
 /**
  * enables the writing of the synchronised coupling configuration to file by
  * \ref yac_couple_config_sync
- * @param[in] couple_config coupling configuration
- * @param[in] filename      name of the output file
- * @param[in] filetype      type of the output file
- * @param[in] ref           reference, which has to be provided to
- *                          \ref yac_couple_config_sync in order to select
- *                          the filename
+ * @param[in] couple_config       coupling configuration
+ * @param[in] filename            name of the output file
+ * @param[in] filetype            type of the output file
+ * @param[in] ref                 reference, which has to be provided to
+ *                                \ref yac_couple_config_sync in order to select
+ *                                the filename
+ * @param[in] include_definitions include user definitions (components, grids,
+ *                                and fields) in the output file
  */
 void yac_couple_config_set_config_output_filename(
   struct yac_couple_config * couple_config,
-  char const * filename, enum yac_text_filetype filetype, char const * ref);
+  char const * filename, enum yac_text_filetype filetype, char const * ref,
+  int include_definitions);
 
 /**
  * returns whether YAC aborts if for a defined couple at least one

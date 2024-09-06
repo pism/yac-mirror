@@ -365,7 +365,8 @@ cdef extern from "yac.h":
   void yac_cset_config_output_file_instance( int yac_instance_id,
                                              const char * filename,
                                              int fileformat,
-                                             int sync_location);
+                                             int sync_location,
+                                             int include_definitions);
   void yac_ccompute_grid_cell_areas(int grid_id, double* cell_areas);
 
 # helper functions for py interface (not in yac_interface.h)
@@ -916,14 +917,16 @@ class YAC:
 
     def set_config_output_file(self, filename : str,
                                fileformat : ConfigOutputFormat,
-                               sync_location : ConfigOutputSyncLoc):
+                               sync_location : ConfigOutputSyncLoc,
+                               include_definitions = 0):
         """
         @see yac_cset_config_output_file_instance
         """
         yac_cset_config_output_file_instance(self.instance_id,
                                              filename.encode(),
                                              fileformat.value,
-                                             sync_location.value)
+                                             sync_location.value,
+                                             include_definitions)
 
 class Component:
     """

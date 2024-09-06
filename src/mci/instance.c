@@ -1278,7 +1278,10 @@ char * yac_instance_setup_and_emit_config(
 
   yac_instance_setup(instance, grids, num_grids);
 
-  return yac_yaml_emit_coupling(instance->couple_config, emit_flags);
+  int include_definitions = 0;
+  return
+    yac_yaml_emit_coupling(
+      instance->couple_config, emit_flags, include_definitions);
 }
 
 MPI_Comm yac_instance_get_comps_comm(

@@ -166,12 +166,13 @@ static void comp1_main(void) {
     0, 0);
   yac_cfree_interp_stack_config(avg_interp);
 
+  int include_definitions = 0;
   yac_cset_config_output_file(
     test_config_filename_yaml, YAC_CONFIG_OUTPUT_FORMAT_YAML,
-    YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF);
+    YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF, include_definitions);
   yac_cset_config_output_file(
     test_config_filename_json, YAC_CONFIG_OUTPUT_FORMAT_JSON,
-    YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF);
+    YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF, include_definitions);
 
   yac_cenddef();
 

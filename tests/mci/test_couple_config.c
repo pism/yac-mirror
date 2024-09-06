@@ -128,11 +128,14 @@ int main(int argc, char** argv) {
 
       char test_reference[32];
       sprintf(test_reference, "test_ref_%s", formats[i].ext);
+      int include_definitions = 0;
       yac_couple_config_set_config_output_filename(
-        couple_config, config_filename, formats[i].filetype, test_reference);
+        couple_config, config_filename, formats[i].filetype, test_reference,
+        include_definitions);
       yac_couple_config_set_config_output_filename(
         couple_config, debug_global_config_file_def_comp,
-        YAC_TEXT_FILETYPE_YAML, YAC_INSTANCE_CONFIG_OUTPUT_REF_COMP);
+        YAC_TEXT_FILETYPE_YAML, YAC_INSTANCE_CONFIG_OUTPUT_REF_COMP,
+        include_definitions);
       yac_couple_config_sync(couple_config, MPI_COMM_WORLD, test_reference);
 
       if (rank == 0) {
@@ -1414,8 +1417,9 @@ static void write_couple_config_to_YAML(
 
   FILE * yaml_file = fopen(config_filename, "w");
 
+  int include_definitions = 0;
   char * str_couple_config =
-    yac_yaml_emit_coupling(couple_config, emit_flags);
+    yac_yaml_emit_coupling(couple_config, emit_flags, include_definitions);
 
   fputs(str_couple_config, yaml_file);
   free(str_couple_config);

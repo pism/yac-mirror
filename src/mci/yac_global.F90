@@ -986,35 +986,46 @@ end subroutine yac_fread_config_json_instance
 ! -------------------------- writing config file ---------------------------
 
 subroutine yac_fset_config_output_file ( &
-  filename, fileformat, sync_location)
+  filename, fileformat, sync_location, include_definitions)
   use yac, dummy => yac_fset_config_output_file
-  use, intrinsic :: iso_c_binding, only : c_null_char
+  use, intrinsic :: iso_c_binding, only : c_null_char, c_int
   use mo_yac_iso_c_helpers
 
   implicit none
 
   interface
      subroutine yac_cset_config_output_file_c(&
-          filename, fileformat, sync_location) &
+          filename, fileformat, sync_location, include_definitions) &
           bind ( c, name='yac_cset_config_output_file' )
        use, intrinsic :: iso_c_binding, only : c_char, c_int
        character (kind=c_char), dimension(*) :: filename
        integer (kind=c_int), value           :: fileformat
        integer (kind=c_int), value           :: sync_location
+       integer (kind=c_int), value           :: include_definitions
      end subroutine yac_cset_config_output_file_c
   end interface
 
   character(len=*), intent(in) :: filename
   integer, intent(in) :: fileformat
   integer, intent(in) :: sync_location
+  logical, intent(in), optional :: include_definitions
+
+  integer(kind=c_int) :: c_include_definitions
+
+  if (present(include_definitions)) then
+    c_include_definitions = MERGE(1_c_int, 0_c_int, include_definitions)
+  else
+    c_include_definitions = 0_c_int
+  end if
 
   call yac_cset_config_output_file_c( &
-    TRIM(filename) // c_null_char, fileformat, sync_location)
+    TRIM(filename) // c_null_char, fileformat, sync_location, &
+    c_include_definitions)
 
 end subroutine yac_fset_config_output_file
 
 subroutine yac_fset_config_output_file_instance ( &
-  yac_instance_id, filename, fileformat, sync_location)
+  yac_instance_id, filename, fileformat, sync_location, include_definitions)
   use yac, dummy => yac_fset_config_output_file_instance
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_iso_c_helpers
@@ -1023,13 +1034,15 @@ subroutine yac_fset_config_output_file_instance ( &
 
   interface
      subroutine yac_cset_config_output_file_instance_c(&
-          yac_instance_id, filename, fileformat, sync_location) &
+          yac_instance_id, filename, fileformat, sync_location, &
+          include_definitions) &
           bind ( c, name='yac_cset_config_output_file_instance' )
        use, intrinsic :: iso_c_binding, only : c_char, c_int
        integer (kind=c_int), value           :: yac_instance_id
        character (kind=c_char), dimension(*) :: filename
        integer (kind=c_int), value           :: fileformat
        integer (kind=c_int), value           :: sync_location
+       integer (kind=c_int), value           :: include_definitions
      end subroutine yac_cset_config_output_file_instance_c
   end interface
 
@@ -1037,9 +1050,19 @@ subroutine yac_fset_config_output_file_instance ( &
   character(len=*), intent(in) :: filename
   integer, intent(in) :: fileformat
   integer, intent(in) :: sync_location
+  logical, intent(in), optional :: include_definitions
+
+  integer(kind=c_int) :: c_include_definitions
+
+  if (present(include_definitions)) then
+    c_include_definitions = MERGE(1_c_int, 0_c_int, include_definitions)
+  else
+    c_include_definitions = 0_c_int
+  end if
 
   call yac_cset_config_output_file_instance_c( &
-    yac_instance_id, TRIM(filename) // c_null_char, fileformat, sync_location)
+    yac_instance_id, TRIM(filename) // c_null_char, fileformat, sync_location, &
+    c_include_definitions)
 
 end subroutine yac_fset_config_output_file_instance
 

@@ -353,18 +353,23 @@ module yac
 
   interface yac_fset_config_output_file
      subroutine yac_fset_config_output_file ( &
-       filename, fileformat, sync_location)
+       filename, fileformat, sync_location, include_definitions)
        character(len=*), intent(in) :: filename !< [IN] file name
        integer, intent(in) :: fileformat        !< [IN] file format
        integer, intent(in) :: sync_location     !< [IN] synchronisation point
+       logical, intent(in), optional :: include_definitions !< [IN] include user
+                                                            !< definitions
      end subroutine yac_fset_config_output_file
 
      subroutine yac_fset_config_output_file_instance ( &
-       yac_instance_id, filename, fileformat, sync_location)
+       yac_instance_id, filename, fileformat, sync_location, &
+       include_definitions)
        integer, intent(in) :: yac_instance_id   !< [IN] YAC instance id
        character(len=*), intent(in) :: filename !< [IN] file name
        integer, intent(in) :: fileformat        !< [IN] file format
        integer, intent(in) :: sync_location     !< [IN] synchronisation point
+       logical, intent(in), optional :: include_definitions !< [IN] include user
+                                                            !< definitions
      end subroutine yac_fset_config_output_file_instance
   end interface yac_fset_config_output_file
 
