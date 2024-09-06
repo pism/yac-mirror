@@ -43,8 +43,8 @@ enum yac_reduction_type {
 };
 
 enum yac_text_filetype {
-  YAC_CONFIG_FILETYPE_YAML   = 0, //!< YAML format
-  YAC_CONFIG_FILETYPE_JSON   = 1, //!< JSON format
+  YAC_TEXT_FILETYPE_YAML   = 0, //!< YAML format
+  YAC_TEXT_FILETYPE_JSON   = 1, //!< JSON format
 };
 
 #define MISSING_DEFINITION_IS_FATAL_DEFAULT_VALUE (1)

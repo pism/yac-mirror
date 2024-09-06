@@ -252,10 +252,10 @@ DEF_NAME_TYPE_PAIRS(
 
 DEF_NAME_TYPE_PAIRS(
   config_filetypes,
-  DEF_NAME_TYPE_PAIR(yaml, YAC_CONFIG_FILETYPE_YAML),
-  DEF_NAME_TYPE_PAIR(YAML, YAC_CONFIG_FILETYPE_YAML),
-  DEF_NAME_TYPE_PAIR(json, YAC_CONFIG_FILETYPE_JSON),
-  DEF_NAME_TYPE_PAIR(JSON, YAC_CONFIG_FILETYPE_JSON))
+  DEF_NAME_TYPE_PAIR(yaml, YAC_TEXT_FILETYPE_YAML),
+  DEF_NAME_TYPE_PAIR(YAML, YAC_TEXT_FILETYPE_YAML),
+  DEF_NAME_TYPE_PAIR(json, YAC_TEXT_FILETYPE_JSON),
+  DEF_NAME_TYPE_PAIR(JSON, YAC_TEXT_FILETYPE_JSON))
 
 typedef
 #if defined __NVCOMPILER && (__NVCOMPILER_MAJOR__ <= 23 || __NVCOMPILER_MAJOR__ == 24 && __NVCOMPILER_MINOR__ <= 3)
@@ -1424,7 +1424,7 @@ static struct debug_config_file yaml_parse_config_file_value(
     "(%s is either scalar or a map)", file_type_name);
 
   struct debug_config_file config_file =
-    {.name = NULL, .type = YAC_CONFIG_FILETYPE_YAML};
+    {.name = NULL, .type = YAC_TEXT_FILETYPE_YAML};
 
   char * str_buffer = xmalloc(strlen(file_type_name) + 8);
 
@@ -1526,7 +1526,7 @@ static struct debug_config_file_buffer yaml_parse_debug_config_file_buffer(
     YAC_INSTANCE_CONFIG_OUTPUT_REF_ENDDEF;
   for (int i = 0; i < SYNC_LOC_COUNT; ++i) {
     config_file_buffer.config_file[i].name = NULL;
-    config_file_buffer.config_file[i].name = YAC_CONFIG_FILETYPE_YAML;
+    config_file_buffer.config_file[i].name = YAC_TEXT_FILETYPE_YAML;
     YAML_ASSERT_F(
       config_file_buffer.sync_loc_ref[i] != NULL,
       "invalid unsupported synchronisation location (%d) for %s",

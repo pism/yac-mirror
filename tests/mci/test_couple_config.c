@@ -87,11 +87,11 @@ int main(int argc, char** argv) {
     } formats[] =
     {{.emit_flags = YAC_YAML_EMITTER_DEFAULT,
       .parse_flags = YAC_YAML_PARSER_DEFAULT,
-      .filetype = YAC_CONFIG_FILETYPE_YAML,
+      .filetype = YAC_TEXT_FILETYPE_YAML,
       .ext = "yaml"},
      {.emit_flags =  YAC_YAML_EMITTER_JSON,
       .parse_flags = YAC_YAML_PARSER_JSON_FORCE,
-      .filetype = YAC_CONFIG_FILETYPE_JSON,
+      .filetype = YAC_TEXT_FILETYPE_JSON,
       .ext = "json"}};
     enum {NUM_FORMATS = sizeof(formats) / sizeof(formats[0])};
 
@@ -132,7 +132,7 @@ int main(int argc, char** argv) {
         couple_config, config_filename, formats[i].filetype, test_reference);
       yac_couple_config_set_config_output_filename(
         couple_config, debug_global_config_file_def_comp,
-        YAC_CONFIG_FILETYPE_YAML, YAC_INSTANCE_CONFIG_OUTPUT_REF_COMP);
+        YAC_TEXT_FILETYPE_YAML, YAC_INSTANCE_CONFIG_OUTPUT_REF_COMP);
       yac_couple_config_sync(couple_config, MPI_COMM_WORLD, test_reference);
 
       if (rank == 0) {
@@ -169,7 +169,7 @@ int main(int argc, char** argv) {
 
         check_couple_config(
           generate_couple_config_from_YAML(
-            debug_global_config_file_sync_def, YAC_CONFIG_FILETYPE_JSON));
+            debug_global_config_file_sync_def, YAC_TEXT_FILETYPE_JSON));
 
         unlink(debug_global_config_file_sync_def);
       }
@@ -190,7 +190,7 @@ int main(int argc, char** argv) {
 
         check_couple_config(
           generate_couple_config_from_YAML(
-            debug_global_config_file_enddef, YAC_CONFIG_FILETYPE_YAML));
+            debug_global_config_file_enddef, YAC_TEXT_FILETYPE_YAML));
 
         unlink(debug_global_config_file_enddef);
       }

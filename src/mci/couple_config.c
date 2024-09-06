@@ -2649,8 +2649,8 @@ void yac_couple_config_sync(
         config_output->name);
 
       YAC_ASSERT_F(
-        (config_output->type == YAC_CONFIG_FILETYPE_YAML) ||
-        (config_output->type == YAC_CONFIG_FILETYPE_JSON),
+        (config_output->type == YAC_TEXT_FILETYPE_YAML) ||
+        (config_output->type == YAC_TEXT_FILETYPE_JSON),
         "ERROR(yac_couple_config_sync): "
         "invalid coupling configuration filetype (type = %d)",
         config_output->type);
@@ -2658,10 +2658,10 @@ void yac_couple_config_sync(
       int emit_flags;
       switch(config_output->type) {
         default:
-        case(YAC_CONFIG_FILETYPE_YAML):
+        case(YAC_TEXT_FILETYPE_YAML):
           emit_flags = YAC_YAML_EMITTER_DEFAULT;
           break;
-        case(YAC_CONFIG_FILETYPE_JSON):
+        case(YAC_TEXT_FILETYPE_JSON):
           emit_flags = YAC_YAML_EMITTER_JSON;
           break;
       }
@@ -2686,8 +2686,8 @@ void yac_couple_config_set_config_output_filename(
     "ERROR(yac_couple_config_set_config_output_filename): filename is NULL");
 
   YAC_ASSERT_F(
-    (filetype == YAC_CONFIG_FILETYPE_YAML) ||
-    (filetype == YAC_CONFIG_FILETYPE_JSON),
+    (filetype == YAC_TEXT_FILETYPE_YAML) ||
+    (filetype == YAC_TEXT_FILETYPE_JSON),
     "ERROR(yac_couple_config_set_config_output_filename): "
     "invalid output configuration filetype (type = %d)",
     (int)filetype);

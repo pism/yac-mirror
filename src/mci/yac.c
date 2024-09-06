@@ -86,8 +86,8 @@ int const YAC_SPMAP_SRCAREA = YAC_INTERP_SPMAP_SRCAREA;
 int const YAC_SPMAP_INVTGTAREA = YAC_INTERP_SPMAP_INVTGTAREA;
 int const YAC_SPMAP_FRACAREA = YAC_INTERP_SPMAP_FRACAREA;
 
-int const YAC_CONFIG_OUTPUT_FORMAT_YAML = YAC_CONFIG_FILETYPE_YAML;
-int const YAC_CONFIG_OUTPUT_FORMAT_JSON = YAC_CONFIG_FILETYPE_JSON;
+int const YAC_CONFIG_OUTPUT_FORMAT_YAML = YAC_TEXT_FILETYPE_YAML;
+int const YAC_CONFIG_OUTPUT_FORMAT_JSON = YAC_TEXT_FILETYPE_JSON;
 
 enum {
   YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP_ = 0,
@@ -502,8 +502,8 @@ void yac_cset_config_output_file_instance(
     filename != NULL,
     "ERROR(yac_cset_config_output_file_instance): filename is NULL")
   YAC_ASSERT(
-    (fileformat == YAC_CONFIG_FILETYPE_YAML) ||
-    (fileformat == YAC_CONFIG_FILETYPE_JSON),
+    (fileformat == YAC_TEXT_FILETYPE_YAML) ||
+    (fileformat == YAC_TEXT_FILETYPE_JSON),
     "ERROR(yac_cset_config_output_file_instance): invalid file format")
   YAC_ASSERT(
     (sync_location == YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP) ||
