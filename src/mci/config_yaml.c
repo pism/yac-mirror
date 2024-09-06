@@ -1526,7 +1526,7 @@ static struct debug_config_file_buffer yaml_parse_debug_config_file_buffer(
     YAC_INSTANCE_CONFIG_OUTPUT_REF_ENDDEF;
   for (int i = 0; i < SYNC_LOC_COUNT; ++i) {
     config_file_buffer.config_file[i].name = NULL;
-    config_file_buffer.config_file[i].name = YAC_TEXT_FILETYPE_YAML;
+    config_file_buffer.config_file[i].type = YAC_TEXT_FILETYPE_YAML;
     YAML_ASSERT_F(
       config_file_buffer.sync_loc_ref[i] != NULL,
       "invalid unsupported synchronisation location (%d) for %s",
