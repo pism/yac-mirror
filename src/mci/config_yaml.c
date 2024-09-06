@@ -2575,21 +2575,48 @@ static fy_node_t yac_yaml_create_coupling_node(
   return coupling_node;
 }
 
-char * yac_yaml_emit_coupling(
-  struct yac_couple_config * couple_config,
-  int emit_flags) {
+static char * yac_yaml_emit(
+  struct yac_couple_config * couple_config, int emit_flags,
+  fy_node_t(*create_nodes)(
+    struct yac_couple_config * couple_config, fy_document_t document)) {
 
   // create an empty document
   fy_document_t document = fy_document_create(NULL);
   YAC_ASSERT(
-    document,
-    "ERROR(yac_yaml_write_coupling): failed to create document");
+    document, "ERROR(yac_yaml_emit): failed to create document");
+
+  // create nodes from coupling configuration
+  fy_node_t root_node = create_nodes(couple_config, document);
+
+  // set root node of the document
+  int setting_root_failed =
+    fy_document_set_root(document, root_node);
+  YAC_ASSERT(
+    !setting_root_failed,
+    "ERROR(yac_yaml_emit): failed to add root node to document");
+
+  // emit document to string
+  char * str_document =
+    fy_emit_document_to_string(
+      document, (enum fy_emitter_cfg_flags)emit_flags);
+
+  YAC_ASSERT(
+    str_document, "ERROR(yac_yaml_emit): failed to emit document to string");
+
+  // destroy document
+  fy_document_destroy(document);
+
+  return str_document;
+}
+
+static fy_node_t yac_yaml_create_couple_config_nodes(
+  struct yac_couple_config * couple_config, fy_document_t document) {
 
   // create root node
   fy_node_t root_node = fy_node_create_mapping(document);
   YAC_ASSERT(
     root_node,
-    "ERROR(yac_yaml_write_coupling): failed to create mapping node");
+    "ERROR(yac_yaml_create_couple_config_nodes): failed to create mapping node");
 
   // add debug
   yac_yaml_map_append(
@@ -2637,25 +2664,13 @@ char * yac_yaml_emit_coupling(
       yaml_base_keys, num_yaml_base_keys, COUPLING),
     yac_yaml_create_coupling_node(document, couple_config));
 
-  // set root node of the document
-  int setting_root_failed =
-    fy_document_set_root(document, root_node);
-  YAC_ASSERT(
-    !setting_root_failed, "ERROR(yac_yaml_write_coupling): "
-    "failed to add root node to document");
+  return root_node;
+}
 
+char * yac_yaml_emit_coupling(
+  struct yac_couple_config * couple_config,
+  int emit_flags) {
 
-  // emit document to string
-  char * str_couple_config =
-    fy_emit_document_to_string(
-      document, (enum fy_emitter_cfg_flags)emit_flags);
-
-  YAC_ASSERT(
-    str_couple_config, "ERROR(yac_yaml_write_coupling): "
-    "failed to emit document to string");
-
-  // destroy document
-  fy_document_destroy(document);
-
-  return str_couple_config;
+  return yac_yaml_emit(
+    couple_config, emit_flags, yac_yaml_create_couple_config_nodes);
 }
