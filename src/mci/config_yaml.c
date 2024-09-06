@@ -46,6 +46,7 @@
 #include "interp_method_spmap.h"
 #include "interp_stack_config.h"
 #include "instance.h"
+#include "fields.h"
 
 typedef struct fy_document * fy_document_t;
 typedef struct fy_node * fy_node_t;
@@ -256,6 +257,12 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(YAML, YAC_TEXT_FILETYPE_YAML),
   DEF_NAME_TYPE_PAIR(json, YAC_TEXT_FILETYPE_JSON),
   DEF_NAME_TYPE_PAIR(JSON, YAC_TEXT_FILETYPE_JSON))
+
+DEF_NAME_TYPE_PAIRS(
+  role_types,
+  DEF_NAME_TYPE_PAIR(target, TARGET),
+  DEF_NAME_TYPE_PAIR(source, SOURCE),
+  DEF_NAME_TYPE_PAIR(nothing, NOTHING))
 
 typedef
 #if defined __NVCOMPILER && (__NVCOMPILER_MAJOR__ <= 23 || __NVCOMPILER_MAJOR__ == 24 && __NVCOMPILER_MINOR__ <= 3)
@@ -2575,48 +2582,247 @@ static fy_node_t yac_yaml_create_coupling_node(
   return coupling_node;
 }
 
-static char * yac_yaml_emit(
-  struct yac_couple_config * couple_config, int emit_flags,
-  fy_node_t(*create_nodes)(
-    struct yac_couple_config * couple_config, fy_document_t document)) {
+static fy_node_t yac_yaml_create_field_node(
+  fy_document_t document, struct yac_couple_config * couple_config,
+  size_t component_idx, size_t field_idx) {
 
-  // create an empty document
-  fy_document_t document = fy_document_create(NULL);
+  fy_node_t field_node = fy_node_create_mapping(document);
   YAC_ASSERT(
-    document, "ERROR(yac_yaml_emit): failed to create document");
+    field_node, "ERROR(yac_yaml_create_field_node): "
+    "failed to create mapping node");
 
-  // create nodes from coupling configuration
-  fy_node_t root_node = create_nodes(couple_config, document);
+  // get field parameters
+  char const * component_name =
+    yac_couple_config_get_component_name(
+      couple_config, component_idx);
+  char const * field_name =
+    yac_couple_config_get_field_name(
+      couple_config, component_idx, field_idx);
+  char const * grid_name =
+    yac_couple_config_get_field_grid_name(
+      couple_config, component_idx, field_idx);
+  char const * metadata =
+    yac_couple_config_field_get_metadata(
+      couple_config, component_name, grid_name, field_name);
+  size_t collection_size =
+    yac_couple_config_get_field_collection_size(
+      couple_config, component_name, grid_name, field_name);
+  char const * timestep =
+    yac_couple_config_get_field_timestep(
+      couple_config, component_name, grid_name, field_name);
+  int role =
+    yac_couple_config_get_field_role(
+      couple_config, component_name, grid_name, field_name);
+  double frac_mask_fallback_value =
+    yac_couple_config_get_frac_mask_fallback_value(
+      couple_config, component_name, grid_name, field_name);
 
-  // set root node of the document
-  int setting_root_failed =
-    fy_document_set_root(document, root_node);
+  // add field name
+  yac_yaml_map_append_scalar(field_node, "name", field_name);
+
+  // add grid name
+  yac_yaml_map_append_scalar(field_node, "grid_name", grid_name);
+
+  // add metadata
+  if (metadata)
+    yac_yaml_map_append_scalar(field_node, "metadata", metadata);
+
+  // add collection_size
+  if (collection_size != SIZE_MAX)
+    yac_yaml_map_append_scalar_int(
+      field_node, "collection_size", (int)collection_size);
+
+  // add timestep
+  if (timestep)
+    yac_yaml_map_append_scalar(field_node, "timestep", timestep);
+
+  // add role
+  yac_yaml_map_append_scalar(
+    field_node, "role",
+    yac_name_type_pair_get_name(
+      role_types, num_role_types, (enum yac_field_exchange_type)role));
+
+  // add fractional fallback value
+  if (frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE)
+    yac_yaml_map_append_scalar_dble(
+      field_node, "frac_mask_fallback_value", frac_mask_fallback_value);
+
+  return field_node;
+}
+
+static fy_node_t yac_yaml_create_fields_node(
+  fy_document_t document, struct yac_couple_config * couple_config,
+  size_t component_idx) {
+
+  size_t num_fields =
+    yac_couple_config_get_num_fields(couple_config, component_idx);
+
+  if (num_fields == 0) return (fy_node_t)NULL;
+
+  fy_node_t fields_node = fy_node_create_sequence(document);
   YAC_ASSERT(
-    !setting_root_failed,
-    "ERROR(yac_yaml_emit): failed to add root node to document");
+    fields_node, "ERROR(yac_yaml_create_fields_node): "
+    "failed to create sequence node");
 
-  // emit document to string
-  char * str_document =
-    fy_emit_document_to_string(
-      document, (enum fy_emitter_cfg_flags)emit_flags);
+  for (size_t field_idx = 0; field_idx < num_fields; ++field_idx) {
 
+    int appending_failed =
+      fy_node_sequence_append(
+        fields_node,
+        yac_yaml_create_field_node(
+          document, couple_config, component_idx, field_idx));
+    YAC_ASSERT(
+      !appending_failed, "ERROR(yac_yaml_create_fields_node): "
+      "failed to append field node");
+  }
+
+  return fields_node;
+}
+
+static fy_node_t yac_yaml_create_component_node(
+  fy_document_t document, struct yac_couple_config * couple_config,
+  size_t component_idx) {
+
+  fy_node_t component_node = fy_node_create_mapping(document);
   YAC_ASSERT(
-    str_document, "ERROR(yac_yaml_emit): failed to emit document to string");
+    component_node, "ERROR(yac_yaml_create_component_node): "
+    "failed to create mapping node");
 
-  // destroy document
-  fy_document_destroy(document);
+  // get component name, component metadata, and fields
+  char const * component_name =
+    yac_couple_config_get_component_name(couple_config, component_idx);
+  char const * metadata =
+    yac_couple_config_component_get_metadata(couple_config, component_name);
+  fy_node_t fields_node =
+    yac_yaml_create_fields_node(
+      document, couple_config, component_idx);
 
-  return str_document;
+  // add component name
+  yac_yaml_map_append_scalar(component_node, "name", component_name);
+
+  // add metadata
+  if (metadata)
+    yac_yaml_map_append_scalar(component_node, "metadata", metadata);
+
+  // add fields
+  yac_yaml_map_append(component_node, "fields", fields_node);
+
+  return component_node;
+}
+
+static fy_node_t yac_yaml_create_components_node(
+  fy_document_t document, struct yac_couple_config * couple_config) {
+
+  // get number of components in coupling configuration
+  size_t num_components = yac_couple_config_get_num_components(couple_config);
+
+  if (num_components == 0) return (fy_node_t)NULL;
+
+  // create sequence node
+  fy_node_t components_node = fy_node_create_sequence(document);
+  YAC_ASSERT(
+    components_node, "ERROR(yac_yaml_create_components_node): "
+    "failed to create sequence node");
+
+  for (size_t component_idx = 0; component_idx < num_components;
+      ++component_idx) {
+
+    int appending_failed =
+      fy_node_sequence_append(
+        components_node,
+        yac_yaml_create_component_node(document, couple_config, component_idx));
+    YAC_ASSERT(
+      !appending_failed, "ERROR(yac_yaml_create_components_node): "
+      "failed to append component node");
+  }
+
+  return components_node;
+}
+
+static fy_node_t yac_yaml_create_grid_node(
+  fy_document_t document, struct yac_couple_config * couple_config,
+  size_t grid_idx) {
+
+  fy_node_t grid_node = fy_node_create_mapping(document);
+  YAC_ASSERT(
+    grid_node, "ERROR(yac_yaml_create_grid_node): "
+    "failed to create mapping node");
+
+  // get grid name and metadata
+  char const * grid_name =
+    yac_couple_config_get_grid_name(couple_config, grid_idx);
+  char const * metadata =
+    yac_couple_config_grid_get_metadata(couple_config, grid_name);
+
+  // add grid name
+  yac_yaml_map_append_scalar(grid_node, "name", grid_name);
+
+  // add metadata
+  if (metadata)
+    yac_yaml_map_append_scalar(grid_node, "metadata", metadata);
+
+  return grid_node;
+}
+
+static fy_node_t yac_yaml_create_grids_node(
+  fy_document_t document, struct yac_couple_config * couple_config) {
+
+  // get number of grids in coupling configuration
+  size_t num_grids = yac_couple_config_get_num_grids(couple_config);
+
+  if (num_grids == 0) return (fy_node_t)NULL;
+
+  // create sequence node
+  fy_node_t grids_node = fy_node_create_sequence(document);
+  YAC_ASSERT(
+    grids_node, "ERROR(yac_yaml_create_grids_node): "
+    "failed to create sequence node");
+
+  for (size_t grids_idx = 0; grids_idx < num_grids; ++grids_idx) {
+
+    int appending_failed =
+      fy_node_sequence_append(
+        grids_node,
+        yac_yaml_create_grid_node(document, couple_config, grids_idx));
+    YAC_ASSERT(
+      !appending_failed, "ERROR(yac_yaml_create_grids_node): "
+      "failed to append grid node");
+  }
+
+  return grids_node;
+}
+
+static fy_node_t yac_yaml_create_definitions_node(
+  fy_document_t document, struct yac_couple_config * couple_config) {
+
+  // create definition
+  fy_node_t definition_node = fy_node_create_mapping(document);
+  YAC_ASSERT(
+    definition_node,
+    "ERROR(yac_yaml_create_definitions_node): "
+    "failed to create mapping node");
+
+  // add components
+  yac_yaml_map_append(
+    definition_node,
+    "components", yac_yaml_create_components_node(document, couple_config));
+
+  // add grids
+  yac_yaml_map_append(
+    definition_node, "grids", yac_yaml_create_grids_node(document, couple_config));
+
+  return definition_node;
 }
 
 static fy_node_t yac_yaml_create_couple_config_nodes(
-  struct yac_couple_config * couple_config, fy_document_t document) {
+  fy_document_t document, struct yac_couple_config * couple_config) {
 
   // create root node
   fy_node_t root_node = fy_node_create_mapping(document);
   YAC_ASSERT(
     root_node,
-    "ERROR(yac_yaml_create_couple_config_nodes): failed to create mapping node");
+    "ERROR(yac_yaml_create_couple_config_nodes): "
+    "failed to create mapping node");
 
   // add debug
   yac_yaml_map_append(
@@ -2624,6 +2830,11 @@ static fy_node_t yac_yaml_create_couple_config_nodes(
     yac_name_type_pair_get_name(
       yaml_base_keys, num_yaml_base_keys, DEBUG),
     yac_yaml_create_debug_node(document, couple_config));
+
+  // add user definitions (components, grids, and fields)
+  yac_yaml_map_append(
+    root_node, "definitions",
+    yac_yaml_create_definitions_node(document, couple_config));
 
   // add start datetime
   char * start_datetime = yac_couple_config_get_start_datetime(couple_config);
@@ -2671,6 +2882,32 @@ char * yac_yaml_emit_coupling(
   struct yac_couple_config * couple_config,
   int emit_flags) {
 
-  return yac_yaml_emit(
-    couple_config, emit_flags, yac_yaml_create_couple_config_nodes);
+  // create an empty document
+  fy_document_t document = fy_document_create(NULL);
+  YAC_ASSERT(
+    document, "ERROR(yac_yaml_emit): failed to create document");
+
+  // create nodes from coupling configuration
+  fy_node_t root_node =
+    yac_yaml_create_couple_config_nodes(document, couple_config);
+
+  // set root node of the document
+  int setting_root_failed =
+    fy_document_set_root(document, root_node);
+  YAC_ASSERT(
+    !setting_root_failed,
+    "ERROR(yac_yaml_emit): failed to add root node to document");
+
+  // emit document to string
+  char * str_document =
+    fy_emit_document_to_string(
+      document, (enum fy_emitter_cfg_flags)emit_flags);
+
+  YAC_ASSERT(
+    str_document, "ERROR(yac_yaml_emit): failed to emit document to string");
+
+  // destroy document
+  fy_document_destroy(document);
+
+  return str_document;
 }
