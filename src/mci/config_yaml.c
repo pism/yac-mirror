@@ -142,6 +142,7 @@ struct debug_config_file_buffer {
   struct debug_config_file {
     char const * name;
     enum yac_text_filetype type;
+    int include_definitions;
   } config_file[SYNC_LOC_COUNT];
   char const * sync_loc_ref[SYNC_LOC_COUNT];
 };
@@ -1431,9 +1432,9 @@ static struct debug_config_file yaml_parse_config_file_value(
     "(%s is either scalar or a map)", file_type_name);
 
   struct debug_config_file config_file =
-    {.name = NULL, .type = YAC_TEXT_FILETYPE_YAML};
+    {.name = NULL, .type = YAC_TEXT_FILETYPE_YAML, .include_definitions = 0};
 
-  char * str_buffer = xmalloc(strlen(file_type_name) + 8);
+  char * str_buffer = xmalloc(strlen(file_type_name) + 32);
 
   // if the node contains only the filename
   if (fy_node_is_scalar(config_file_node)) {
@@ -1453,24 +1454,34 @@ static struct debug_config_file yaml_parse_config_file_value(
     fy_node_t filetype_node =
       fy_node_mapping_lookup_by_string(
         config_file_node, "filetype", (size_t)-1);
+    fy_node_t include_definitions_node =
+      fy_node_mapping_lookup_by_string(
+        config_file_node, "include_definitions", (size_t)-1);
 
     YAML_ASSERT_F(
-      filename_node && filetype_node &&
-      (fy_node_mapping_item_count(config_file_node) == 2),
+      filename_node,
       "invalid %s mapping node "
-      "(global config file mapping node has to contain two maps "
-      "with the keys \"filename\" and \"filetype\")", file_type_name)
+      "(global config file mapping node has to include a map "
+      "with the keys \"filename\")", file_type_name)
 
     config_file.name =
       yaml_parse_string_value(
         filename_node, strcat(strcpy(str_buffer, file_type_name), " name"),
         yaml_filename);
     config_file.type =
-      (enum yac_text_filetype)
+      (filetype_node)?
+        (enum yac_text_filetype)
+          yaml_parse_enum_value(
+            config_filetypes, num_config_filetypes,
+            filetype_node, strcat(strcpy(str_buffer, file_type_name), " type"),
+            yaml_filename):YAC_TEXT_FILETYPE_YAML;
+    config_file.include_definitions =
+      (include_definitions_node)?
         yaml_parse_enum_value(
-          config_filetypes, num_config_filetypes,
-          filetype_node, strcat(strcpy(str_buffer, file_type_name), " type"),
-          yaml_filename);
+          bool_names, num_bool_names,
+          include_definitions_node,
+          strcat(strcpy(str_buffer, file_type_name), " include definitions"),
+          yaml_filename):0;
   }
 
   YAML_ASSERT_F(
@@ -1534,6 +1545,7 @@ static struct debug_config_file_buffer yaml_parse_debug_config_file_buffer(
   for (int i = 0; i < SYNC_LOC_COUNT; ++i) {
     config_file_buffer.config_file[i].name = NULL;
     config_file_buffer.config_file[i].type = YAC_TEXT_FILETYPE_YAML;
+    config_file_buffer.config_file[i].include_definitions = 0;
     YAML_ASSERT_F(
       config_file_buffer.sync_loc_ref[i] != NULL,
       "invalid unsupported synchronisation location (%d) for %s",
@@ -1567,14 +1579,14 @@ static void yaml_parse_debug_global_config(
     yaml_parse_debug_config_file_buffer(
       global_config_node, config_file_type_name, yaml_filename);
 
-  int include_definitions = 0;
 
   for (int i = 0; i < SYNC_LOC_COUNT; ++i)
     if (global_config_buffer.config_file[i].name != NULL)
       yac_couple_config_set_config_output_filename(
         couple_config, global_config_buffer.config_file[i].name,
         global_config_buffer.config_file[i].type,
-        global_config_buffer.sync_loc_ref[i], include_definitions);
+        global_config_buffer.sync_loc_ref[i],
+        global_config_buffer.config_file[i].include_definitions);
 }
 
 static void yaml_parse_output_grid_pair(

@@ -71,6 +71,15 @@ respective components are being ignored.
           filetype: json
       \endcode
 
+      The configuration file can also include the user definitions
+      (information about defined components, grids, and fields):
+
+      \code{.yaml}
+        enddef:
+          filename: coupling_config_after_enddef.json
+          include_definitions: true
+      \endcode
+
   - **output_grids** \anchor yaml_file_desc_output_grids
 
     Write out grids defined by the user to file in parallel (see \ref io_config_detail).
