@@ -918,7 +918,7 @@ class YAC:
     def set_config_output_file(self, filename : str,
                                fileformat : ConfigOutputFormat,
                                sync_location : ConfigOutputSyncLoc,
-                               include_definitions = 0):
+                               include_definitions : bool = False):
         """
         @see yac_cset_config_output_file_instance
         """
@@ -926,7 +926,7 @@ class YAC:
                                              filename.encode(),
                                              fileformat.value,
                                              sync_location.value,
-                                             include_definitions)
+                                             1 if include_definitions else 0)
 
 class Component:
     """
