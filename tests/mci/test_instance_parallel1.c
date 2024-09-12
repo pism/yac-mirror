@@ -144,7 +144,7 @@ int main(int argc, char** argv) {
         check_grid_file(
           grid_filename, "grid2", 1, 4,
           (double[]){0,0,1,1}, (double[]){0.5,1.5,1.5,0.5}, NULL, NULL,
-          (yac_int[]){0}, (int[]){1});
+          (yac_int[]){0}, (int[]){1}, NULL, NULL, NULL, NULL);
         unlink(grid_filename);
       }
       MPI_Barrier(MPI_COMM_WORLD);

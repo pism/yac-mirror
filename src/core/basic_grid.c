@@ -545,7 +545,9 @@ static void def_var(
 static void create_grid_file(
   char const * filename, char const * grid_name, size_t num_cells,
   int num_vertices_per_cell, int cell_center_coords_avaiable,
-  int cell_global_ids_available, int core_cell_mask_available) {
+  int cell_global_ids_available, int core_cell_mask_available,
+  int vertex_global_ids_available, int core_vertex_mask_available,
+  int edge_global_ids_available, int core_edge_mask_available) {
 
   size_t grid_name_len = strlen(grid_name) + 1;
 
@@ -556,9 +558,13 @@ static void create_grid_file(
   char clo_var_name[4 + grid_name_len];
   char lat_var_name[4 + grid_name_len];
   char lon_var_name[4 + grid_name_len];
-  char gid_var_name[4 + grid_name_len];
-  char cmk_var_name[4 + grid_name_len];
   char rnk_var_name[4 + grid_name_len];
+  char cmk_var_name[4 + grid_name_len];
+  char gid_var_name[4 + grid_name_len];
+  char vcmk_var_name[5 + grid_name_len];
+  char vgid_var_name[5 + grid_name_len];
+  char ecmk_var_name[5 + grid_name_len];
+  char egid_var_name[5 + grid_name_len];
   char const * unit_att = "units";
   char const * coord_unit = "degree";
 
@@ -569,9 +575,13 @@ static void create_grid_file(
   snprintf(clo_var_name, 4 + grid_name_len, "%s.clo", grid_name);
   snprintf(lat_var_name, 4 + grid_name_len, "%s.lat", grid_name);
   snprintf(lon_var_name, 4 + grid_name_len, "%s.lon", grid_name);
-  snprintf(gid_var_name, 4 + grid_name_len, "%s.gid", grid_name);
-  snprintf(cmk_var_name, 4 + grid_name_len, "%s.cmk", grid_name);
   snprintf(rnk_var_name, 4 + grid_name_len, "%s.rnk", grid_name);
+  snprintf(cmk_var_name, 4 + grid_name_len, "%s.cmk", grid_name);
+  snprintf(gid_var_name, 4 + grid_name_len, "%s.gid", grid_name);
+  snprintf(vcmk_var_name, 5 + grid_name_len, "%s.vcmk", grid_name);
+  snprintf(vgid_var_name, 5 + grid_name_len, "%s.vgid", grid_name);
+  snprintf(ecmk_var_name, 5 + grid_name_len, "%s.ecmk", grid_name);
+  snprintf(egid_var_name, 5 + grid_name_len, "%s.egid", grid_name);
 
   int ncid;
 
@@ -613,6 +623,18 @@ static void create_grid_file(
   if (core_cell_mask_available)
     def_var(
       filename, ncid, cmk_var_name, NC_INT, 1, cell_dims, NULL, NULL, file_is_new);
+  if (vertex_global_ids_available)
+    def_var(
+      filename, ncid, vgid_var_name, NC_INT, 2, corner_dims, NULL, NULL, file_is_new);
+  if (core_vertex_mask_available)
+    def_var(
+      filename, ncid, vcmk_var_name, NC_INT, 2, corner_dims, NULL, NULL, file_is_new);
+  if (edge_global_ids_available)
+    def_var(
+      filename, ncid, egid_var_name, NC_INT, 2, corner_dims, NULL, NULL, file_is_new);
+  if (core_edge_mask_available)
+    def_var(
+      filename, ncid, ecmk_var_name, NC_INT, 2, corner_dims, NULL, NULL, file_is_new);
   def_var(
     filename, ncid, rnk_var_name, NC_INT, 1, cell_dims, NULL, NULL, file_is_new);
 
@@ -640,6 +662,27 @@ static void create_grid_file(
 
   // close file
   YAC_HANDLE_ERROR(nc_close(ncid));
+}
+
+static void put_vara(
+  int ncid, char const * grid_name, char const * var_ext,
+  size_t * start, size_t * count, void const * buffer) {
+
+  if (count[0] == 0) return;
+
+  char * var_name =
+    xmalloc((strlen(grid_name) + strlen(var_ext) + 2) * sizeof(*var_name));
+
+  sprintf(var_name, "%s.%s", grid_name, var_ext);
+
+  int var_id;
+
+  yac_nc_inq_varid(ncid, var_name, &var_id);
+
+  free(var_name);
+
+  YAC_HANDLE_ERROR(
+    nc_put_vara(ncid, var_id, start, count, buffer));
 }
 
 #endif // YAC_NETCDF_ENABLED
@@ -697,6 +740,14 @@ void yac_basic_grid_to_file_parallel(
     (grid_data->num_cells == 0) || (grid_data->cell_ids != NULL);
   int core_cell_mask_available =
     (grid_data->num_cells == 0) || (grid_data->core_cell_mask != NULL);
+  int vertex_global_ids_available =
+    (grid_data->num_vertices == 0) || (grid_data->vertex_ids != NULL);
+  int core_vertex_mask_available =
+    (grid_data->num_vertices == 0) || (grid_data->core_vertex_mask != NULL);
+  int edge_global_ids_available =
+    (grid_data->num_edges == 0) || (grid_data->edge_ids != NULL);
+  int core_edge_mask_available =
+    (grid_data->num_edges == 0) || (grid_data->core_edge_mask != NULL);
 
   for (size_t i = 0; i < grid->data.num_cells; ++i)
     if (grid->data.num_vertices_per_cell[i] > max_num_vertices_per_cell)
@@ -710,14 +761,24 @@ void yac_basic_grid_to_file_parallel(
     MPI_Allreduce(
       MPI_IN_PLACE, &max_num_vertices_per_cell, 1, MPI_INT, MPI_MAX, comm),
     comm);
-  int ints[3] = {cell_center_coords_avaiable,
+  int ints[7] = {cell_center_coords_avaiable,
                  cell_global_ids_available,
-                 core_cell_mask_available};
+                 core_cell_mask_available,
+                 vertex_global_ids_available,
+                 core_vertex_mask_available,
+                 edge_global_ids_available,
+                 core_edge_mask_available};
   yac_mpi_call(
-    MPI_Allreduce(MPI_IN_PLACE, ints, 3, MPI_INT, MPI_MIN, comm), comm);
+    MPI_Allreduce(
+      MPI_IN_PLACE, ints, sizeof(ints)/sizeof(ints[0]),
+      MPI_INT, MPI_MIN, comm), comm);
   cell_center_coords_avaiable = ints[0];
   cell_global_ids_available = ints[1];
   core_cell_mask_available = ints[2];
+  vertex_global_ids_available = ints[3];
+  core_vertex_mask_available = ints[4];
+  edge_global_ids_available = ints[5];
+  core_edge_mask_available = ints[6];
 
   size_t global_cell_count = 0;
   for (int i = 0; i < comm_size; ++i)
@@ -732,8 +793,10 @@ void yac_basic_grid_to_file_parallel(
   if (comm_rank == 0)
     create_grid_file(
       filename, grid->name, global_cell_count, max_num_vertices_per_cell,
-      cell_center_coords_avaiable, cell_global_ids_available,
-      core_cell_mask_available);
+      cell_center_coords_avaiable,
+      cell_global_ids_available, core_cell_mask_available,
+      vertex_global_ids_available, core_vertex_mask_available,
+      edge_global_ids_available, core_edge_mask_available);
   yac_mpi_call(MPI_Barrier(comm), comm);
 
   // determine processes that will do output
@@ -742,181 +805,8 @@ void yac_basic_grid_to_file_parallel(
   int num_io_ranks;
   yac_get_io_ranks(comm, &io_flag, &io_ranks, &num_io_ranks);
 
-  // redistribute data
-  int * int_buffer = xcalloc(4 * (size_t)comm_size, sizeof(*int_buffer));
-  int * sendcounts = int_buffer + 0 * comm_size;
-  int * recvcounts = int_buffer + 1 * comm_size;
-  int * sdispls =    int_buffer + 2 * comm_size;
-  int * rdispls =    int_buffer + 3 * comm_size;
-
-  size_t io_start_idx, io_end_idx = 0;
-  size_t global_count_accu = 0;
   size_t recv_count = 0;
-  size_t curr_send_size = 0;
-  for (int io_rank_idx = 0, curr_rank = 0; io_rank_idx < num_io_ranks;
-       ++io_rank_idx) {
-
-    int curr_io_rank = io_ranks[io_rank_idx];
-    io_start_idx = io_end_idx;
-    io_end_idx =
-      (size_t)(
-        ((long long)(io_rank_idx + 1) * (long long)global_cell_count)/
-        (long long)num_io_ranks);
-    size_t io_size = io_end_idx - io_start_idx;
-    size_t curr_recv_size = 0;
-
-    if (curr_io_rank == comm_rank) recv_count = io_size;
-
-    while(global_count_accu < io_end_idx) {
-
-      size_t sendcount =
-        MIN(
-          (global_count_accu + global_cell_counts[curr_rank]) - (io_start_idx + curr_recv_size),
-          io_size - curr_recv_size);
-
-      if (curr_rank == comm_rank) {
-        sendcounts[curr_io_rank] = (int)sendcount;
-        sdispls[curr_io_rank] = (int)curr_send_size;
-        curr_send_size += sendcount;
-      }
-
-      if (curr_io_rank == comm_rank) {
-        recvcounts[curr_rank] = (int)sendcount;
-        rdispls[curr_rank] = (int)curr_recv_size;
-      }
-
-      if ((global_count_accu + global_cell_counts[curr_rank]) <=
-          io_end_idx) {
-        global_count_accu += global_cell_counts[curr_rank];
-        curr_rank++;
-        curr_send_size = 0;
-      }
-
-      curr_recv_size += sendcount;
-
-      if (curr_recv_size >= io_size) break;
-    }
-  }
-
-  free(global_cell_counts);
-
-  // set up send and recv buffers
-  double * sendbuffer_dble =
-    xmalloc(
-      (2 * grid->data.num_cells * (size_t)max_num_vertices_per_cell + // corner lon/lat
-      2 * (cell_center_coords_avaiable?grid->data.num_cells:0)) * // cell lon/lat
-      sizeof(*sendbuffer_dble));
-  double * recvbuffer_dble =
-    xmalloc(
-      (2 * recv_count * (size_t)max_num_vertices_per_cell + // corner lon/lat
-      2 * (cell_center_coords_avaiable?recv_count:0)) * // cell lon/lat
-      sizeof(*recvbuffer_dble));
-  int * sendbuffer_int =
-    xmalloc(
-      (cell_global_ids_available + core_cell_mask_available) *
-      grid->data.num_cells * sizeof(*sendbuffer_int));
-  int * recvbuffer_int =
-    xmalloc(
-      (cell_global_ids_available + core_cell_mask_available) *
-      recv_count * sizeof(*recvbuffer_int));
-
-  // fill send buffer
-  for (size_t i = 0, offset = 0; i < grid->data.num_cells; ++i) {
-    if (grid->data.num_vertices_per_cell[i] > 0) {
-      int j;
-      for (j = 0; j < grid->data.num_vertices_per_cell[i]; ++j) {
-        XYZtoLL(
-          grid->data.vertex_coordinates[
-            grid->data.cell_to_vertex[
-              grid->data.cell_to_vertex_offsets[i] + j]],
-          sendbuffer_dble + offset + 2 * j + 0,
-          sendbuffer_dble + offset + 2 * j + 1);
-        sendbuffer_dble[offset + 2 * j + 0] /= YAC_RAD;
-        sendbuffer_dble[offset + 2 * j + 1] /= YAC_RAD;
-      }
-      for (; j < max_num_vertices_per_cell; ++j) {
-        sendbuffer_dble[offset + 2 * j + 0] = sendbuffer_dble[offset + 0];
-        sendbuffer_dble[offset + 2 * j + 1] = sendbuffer_dble[offset + 1];
-      }
-    } else {
-      for (int j = 0; j < max_num_vertices_per_cell; ++j) {
-        sendbuffer_dble[offset + 2 * j + 0] = DBL_MAX;
-        sendbuffer_dble[offset + 2 * j + 1] = DBL_MAX;
-      }
-    }
-    offset += 2 * (size_t)max_num_vertices_per_cell;
-
-    if (cell_center_coords_avaiable) {
-      XYZtoLL(
-        cell_center_coords[i],
-        sendbuffer_dble + offset + 0,
-        sendbuffer_dble + offset + 1);
-      sendbuffer_dble[offset + 0] /= YAC_RAD;
-      sendbuffer_dble[offset + 1] /= YAC_RAD;
-      offset += 2;
-    }
-  }
-
-  int ints_mult = cell_global_ids_available + core_cell_mask_available;
-
-  if (ints_mult > 0) {
-
-    for (size_t i = 0; i < grid->data.num_cells; ++i) {
-      if (cell_global_ids_available)
-        sendbuffer_int[i * ints_mult + 0] = (int)(grid_data->cell_ids[i]);
-      if (core_cell_mask_available)
-        sendbuffer_int[i * ints_mult + cell_global_ids_available] =
-          (int)(grid_data->core_cell_mask[i]);
-    }
-
-    for (int i = 0; i < comm_size; ++i) {
-      sendcounts[i] *= ints_mult;
-      recvcounts[i] *= ints_mult;
-      sdispls[i] *= ints_mult;
-      rdispls[i] *= ints_mult;
-    }
-
-    // redistribute grid data
-    yac_mpi_call(
-      MPI_Alltoallv(
-        sendbuffer_int, sendcounts, sdispls, MPI_INT,
-        recvbuffer_int, recvcounts, rdispls, MPI_INT, comm),
-      comm);
-
-    for (int i = 0; i < comm_size; ++i) {
-      sendcounts[i] /= ints_mult;
-      recvcounts[i] /= ints_mult;
-      sdispls[i] /= ints_mult;
-      rdispls[i] /= ints_mult;
-    }
-  }
-
-  for (int i = 0,
-       mult = 2 * (max_num_vertices_per_cell + cell_center_coords_avaiable);
-       i < comm_size; ++i) {
-    sendcounts[i] *= mult;
-    recvcounts[i] *= mult;
-    sdispls[i] *= mult;
-    rdispls[i] *= mult;
-  }
-
-  // redistribute grid data
-  yac_mpi_call(
-    MPI_Alltoallv(
-      sendbuffer_dble, sendcounts, sdispls, MPI_DOUBLE,
-      recvbuffer_dble, recvcounts, rdispls, MPI_DOUBLE, comm), comm);
-
-  for (int i = 0,
-       mult = 2 * (max_num_vertices_per_cell + cell_center_coords_avaiable);
-       i < comm_size; ++i) {
-    sendcounts[i] /= mult;
-    recvcounts[i] /= mult;
-    sdispls[i] /= mult;
-    rdispls[i] /= mult;
-  }
-
-  free(sendbuffer_dble);
-  free(sendbuffer_int);
+  size_t io_start_idx = SIZE_MAX;
 
   if (io_flag) {
 
@@ -924,141 +814,389 @@ void yac_basic_grid_to_file_parallel(
     for (io_rank_idx = 0; io_rank_idx < num_io_ranks; ++io_rank_idx)
       if (io_ranks[io_rank_idx] == comm_rank) break;
 
-    size_t io_start_idx =
+    io_start_idx =
       (size_t)(
         ((long long)(io_rank_idx) * (long long)global_cell_count)/
         (long long)num_io_ranks);
-
-    int ncid;
-
-    // open weight file
-    yac_nc_open(filename, NC_WRITE | NC_SHARE, &ncid);
-
-    size_t grid_name_len = strlen(grid->name) + 1;
-
-    char cla_var_name[4 + grid_name_len];
-    char clo_var_name[4 + grid_name_len];
-    char lat_var_name[4 + grid_name_len];
-    char lon_var_name[4 + grid_name_len];
-    char gid_var_name[4 + grid_name_len];
-    char cmk_var_name[4 + grid_name_len];
-    char rnk_var_name[4 + grid_name_len];
-
-    snprintf(cla_var_name, 4 + grid_name_len, "%s.cla", grid->name);
-    snprintf(clo_var_name, 4 + grid_name_len, "%s.clo", grid->name);
-    snprintf(lat_var_name, 4 + grid_name_len, "%s.lat", grid->name);
-    snprintf(lon_var_name, 4 + grid_name_len, "%s.lon", grid->name);
-    snprintf(gid_var_name, 4 + grid_name_len, "%s.gid", grid->name);
-    snprintf(cmk_var_name, 4 + grid_name_len, "%s.cmk", grid->name);
-    snprintf(rnk_var_name, 4 + grid_name_len, "%s.rnk", grid->name);
-
-    int cla_var_id, clo_var_id;
-    yac_nc_inq_varid(ncid, cla_var_name, &cla_var_id);
-    yac_nc_inq_varid(ncid, clo_var_name, &clo_var_id);
-
-    double * write_buffer_dble =
-      xmalloc(recv_count * (size_t)max_num_vertices_per_cell * sizeof(*write_buffer_dble));
-
-    size_t start[2] = {io_start_idx, 0};
-    size_t count[2] = {recv_count, max_num_vertices_per_cell};
-
-    // clo data
-    for (size_t i = 0, offset = 0; i < recv_count; ++i) {
-      for (size_t j = 0; j < (size_t)max_num_vertices_per_cell; ++j)
-        write_buffer_dble[i * (size_t)max_num_vertices_per_cell + j] =
-          recvbuffer_dble[offset + 2 * j + 0];
-      offset += 2 * (max_num_vertices_per_cell + cell_center_coords_avaiable);
-    }
-    YAC_HANDLE_ERROR(
-      nc_put_vara_double(ncid, clo_var_id, start, count, write_buffer_dble));
-
-    // cla data
-    for (size_t i = 0, offset = 0; i < recv_count; ++i) {
-      for (size_t j = 0; j < (size_t)max_num_vertices_per_cell; ++j)
-        write_buffer_dble[i * (size_t)max_num_vertices_per_cell + j] =
-          recvbuffer_dble[offset + 2 * j + 1];
-      offset += 2 * (max_num_vertices_per_cell + cell_center_coords_avaiable);
-    }
-    YAC_HANDLE_ERROR(
-      nc_put_vara_double(ncid, cla_var_id, start, count, write_buffer_dble));
-
-    if (cell_center_coords_avaiable) {
-
-      int lat_var_id, lon_var_id;
-      yac_nc_inq_varid(ncid, lat_var_name, &lat_var_id);
-      yac_nc_inq_varid(ncid, lon_var_name, &lon_var_id);
-
-      // lon data
-      for (size_t i = 0, offset = 2 * max_num_vertices_per_cell;
-           i < recv_count; ++i) {
-        write_buffer_dble[i] = recvbuffer_dble[offset];
-        offset += 2 * (max_num_vertices_per_cell + 1);
-      }
-      YAC_HANDLE_ERROR(
-        nc_put_vara_double(ncid, lon_var_id, start, count, write_buffer_dble));
-
-      // lat data
-      for (size_t i = 0, offset = 2 * max_num_vertices_per_cell + 1;
-           i < recv_count; ++i) {
-        write_buffer_dble[i] = recvbuffer_dble[offset];
-        offset += 2 * (max_num_vertices_per_cell + 1);
-      }
-      YAC_HANDLE_ERROR(
-        nc_put_vara_double(ncid, lat_var_id, start, count, write_buffer_dble));
-    }
-
-    free(write_buffer_dble);
-
-    int * write_buffer_int = xmalloc(recv_count * sizeof(*write_buffer_int));
-
-    if (cell_global_ids_available) {
-
-      int gid_var_id;
-      yac_nc_inq_varid(ncid, gid_var_name, &gid_var_id);
-
-      // global cell id data
-      for (size_t i = 0; i < recv_count; ++i)
-        write_buffer_int[i] = recvbuffer_int[i * ints_mult + 0];
-      YAC_HANDLE_ERROR(
-        nc_put_vara_int(ncid, gid_var_id, start, count, write_buffer_int));
-    }
-
-    if (core_cell_mask_available) {
-
-      int cmk_var_id;
-      yac_nc_inq_varid(ncid, cmk_var_name, &cmk_var_id);
-
-      // global core cell mask data
-      for (size_t i = 0; i < recv_count; ++i)
-        write_buffer_int[i] =
-          recvbuffer_int[i * ints_mult + cell_global_ids_available];
-      YAC_HANDLE_ERROR(
-        nc_put_vara_int(ncid, cmk_var_id, start, count, write_buffer_int));
-    }
-
-    {
-      int rnk_var_id;
-      yac_nc_inq_varid(ncid, rnk_var_name, &rnk_var_id);
-
-      // owner ranks
-      size_t i = 0;
-      for (int rank = 0; rank < comm_size; ++rank)
-        for (int j = 0; j < recvcounts[rank]; ++j, ++i)
-          write_buffer_int[i] = rank;
-      YAC_HANDLE_ERROR(
-        nc_put_vara_int(ncid, rnk_var_id, start, count, write_buffer_int));
-    }
-
-    free(write_buffer_int);
-
-    // close weight file
-    YAC_HANDLE_ERROR(nc_close(ncid));
+    recv_count =
+      (size_t)(
+        ((long long)(io_rank_idx + 1) * (long long)global_cell_count)/
+        (long long)num_io_ranks - (long long)io_start_idx);
   }
 
-  free(int_buffer);
-  free(recvbuffer_int);
-  free(recvbuffer_dble);
+  // generate transfer positions
+  struct Xt_com_pos * com_pos_buffer =
+    xmalloc(5 * (size_t)comm_size * sizeof(*com_pos_buffer));
+  struct Xt_com_pos * cell_src_com = com_pos_buffer;
+  struct Xt_com_pos * cell_dst_com = com_pos_buffer + (size_t)comm_size;
+  struct Xt_com_pos * vertex_src_com = com_pos_buffer + 2 * (size_t)comm_size;
+  struct Xt_com_pos * vertex_dst_com = com_pos_buffer + 3 * (size_t)comm_size;
+  struct Xt_com_pos * edge_src_com = com_pos_buffer + 4 * (size_t)comm_size;
+  struct Xt_com_pos * edge_dst_com = vertex_dst_com;
+  int num_src_msg = 0, num_dst_msg = 0;
+  int * transfer_pos_buffer =
+    xmalloc(
+      (size_t)(2 * max_num_vertices_per_cell + 1) *
+      (grid->data.num_cells + recv_count) * sizeof(*transfer_pos_buffer));
+  int * cell_send_pos = transfer_pos_buffer;
+  int * cell_recv_pos = transfer_pos_buffer + grid->data.num_cells;
+  int * vertex_send_pos =
+    transfer_pos_buffer + grid->data.num_cells + recv_count;
+  int * vertex_recv_pos =
+    transfer_pos_buffer + grid->data.num_cells + recv_count +
+    (size_t)max_num_vertices_per_cell * grid->data.num_cells;
+  int * edge_send_pos =
+    transfer_pos_buffer + grid->data.num_cells + recv_count +
+    (size_t)max_num_vertices_per_cell * grid->data.num_cells +
+    (size_t)max_num_vertices_per_cell * recv_count;
 
+  for (size_t i = 0; i < grid->data.num_cells; ++i) {
+
+    size_t * cell_to_vertex =
+      grid->data.cell_to_vertex + grid->data.cell_to_vertex_offsets[i];
+    size_t * cell_to_edge =
+      grid->data.cell_to_edge + grid->data.cell_to_edge_offsets[i];
+    int num_vertices = grid->data.num_vertices_per_cell[i];
+
+    cell_send_pos[i] = (int)i;
+    for (int j = 0; j < num_vertices; ++j)
+      vertex_send_pos[i * (size_t)max_num_vertices_per_cell + (size_t)j] =
+        cell_to_vertex[j];
+    for (int j = num_vertices; j < max_num_vertices_per_cell; ++j)
+      vertex_send_pos[i * (size_t)max_num_vertices_per_cell + (size_t)j] = 0;
+    for (int j = 0; j < num_vertices; ++j)
+      edge_send_pos[i * (size_t)max_num_vertices_per_cell + (size_t)j] =
+        cell_to_edge[j];
+    for (int j = num_vertices; j < max_num_vertices_per_cell; ++j)
+      edge_send_pos[i * (size_t)max_num_vertices_per_cell + (size_t)j] = 0;
+  }
+
+  for (size_t i = 0, k = 0; i < recv_count; ++i) {
+    cell_recv_pos[i] = (int)i;
+    for (int j = 0; j < max_num_vertices_per_cell; ++j, ++k)
+      vertex_recv_pos[k] = k;
+  }
+
+  size_t io_end_idx = 0;
+  size_t global_count_accu = 0;
+  for (int io_rank_idx = 0, curr_rank = 0; io_rank_idx < num_io_ranks;
+       ++io_rank_idx) {
+
+    int curr_io_rank = io_ranks[io_rank_idx];
+    size_t io_start_idx = io_end_idx;
+    io_end_idx =
+      (size_t)(
+        ((long long)(io_rank_idx + 1) * (long long)global_cell_count)/
+        (long long)num_io_ranks);
+    size_t io_size = io_end_idx - io_start_idx;
+    size_t curr_recv_size = 0;
+
+    while(global_count_accu < io_end_idx) {
+
+      size_t count =
+        MIN(
+          (global_count_accu + global_cell_counts[curr_rank]) -
+          (io_start_idx + curr_recv_size), io_size - curr_recv_size);
+
+      if (curr_rank == comm_rank) {
+        cell_src_com[num_src_msg].transfer_pos = cell_send_pos;
+        cell_src_com[num_src_msg].num_transfer_pos = (int)count;
+        cell_src_com[num_src_msg].rank = curr_io_rank;
+        cell_send_pos += count;
+
+        vertex_src_com[num_src_msg].transfer_pos = vertex_send_pos;
+        vertex_src_com[num_src_msg].num_transfer_pos =
+          (int)count * max_num_vertices_per_cell;
+        vertex_src_com[num_src_msg].rank = curr_io_rank;
+        vertex_send_pos +=
+          count * (size_t)max_num_vertices_per_cell;
+
+        edge_src_com[num_src_msg].transfer_pos = edge_send_pos;
+        edge_src_com[num_src_msg].num_transfer_pos =
+          (int)count * max_num_vertices_per_cell;
+        edge_src_com[num_src_msg].rank = curr_io_rank;
+        edge_send_pos +=
+          count * (size_t)max_num_vertices_per_cell;
+
+        num_src_msg++;
+      }
+
+      if (curr_io_rank == comm_rank) {
+        cell_dst_com[num_dst_msg].transfer_pos = cell_recv_pos;
+        cell_dst_com[num_dst_msg].num_transfer_pos = (int)count;
+        cell_dst_com[num_dst_msg].rank = curr_rank;
+        cell_recv_pos += count;
+
+        vertex_dst_com[num_dst_msg].transfer_pos = vertex_recv_pos;
+        vertex_dst_com[num_dst_msg].num_transfer_pos =
+          (int)count * max_num_vertices_per_cell;
+        vertex_dst_com[num_dst_msg].rank = curr_rank;
+        vertex_recv_pos += count * (size_t)max_num_vertices_per_cell;
+
+        num_dst_msg++;
+      }
+
+      if ((global_count_accu + global_cell_counts[curr_rank]) <=
+          io_end_idx) {
+        global_count_accu += global_cell_counts[curr_rank];
+        curr_rank++;
+      }
+
+      curr_recv_size += count;
+
+      if (curr_recv_size >= io_size) break;
+    }
+  }
+
+  free(global_cell_counts);
+
+  // open grid file
+  int ncid;
+  size_t start[2], count[2];
+  if (io_flag) {
+
+    int io_rank_idx;
+    for (io_rank_idx = 0; io_rank_idx < num_io_ranks; ++io_rank_idx)
+      if (io_ranks[io_rank_idx] == comm_rank) break;
+
+    start[0] = io_start_idx;
+    start[1] = 0;
+    count[0] = recv_count;
+    count[1] = max_num_vertices_per_cell;
+
+    yac_nc_open(filename, NC_WRITE | NC_SHARE, &ncid);
+  } else {
+    count[0] = 0;
+    count[1] = 0;
+  }
+
+  void * recv_buffer =
+    xmalloc(
+      (size_t)max_num_vertices_per_cell * recv_count *
+      MAX(MAX(sizeof(double), sizeof(int)), sizeof(yac_int)));
+
+  //----------------------------------------------------------------------------
+  // redistribute cell based data
+  //----------------------------------------------------------------------------
+
+  Xt_xmap cell_xmap =
+    xt_xmap_intersection_pos_new(
+      num_src_msg, cell_src_com, num_dst_msg, cell_dst_com, comm);
+
+  Xt_redist cell_redist_int = xt_redist_p2p_new(cell_xmap, MPI_INT);
+
+  // number of vertices per cell
+  int * num_vertices_per_cell =
+    xmalloc(recv_count * sizeof(*num_vertices_per_cell));
+  xt_redist_s_exchange1(
+    cell_redist_int, grid->data.num_vertices_per_cell, num_vertices_per_cell);
+
+  // cell center coordinates (if available)
+  if (cell_center_coords_avaiable) {
+
+    // generate cell center lon/lat data
+    double * send_buffer_dble =
+      xmalloc(2 * grid->data.num_cells * sizeof(*send_buffer_dble));;
+    double * send_buffer_lon = send_buffer_dble;
+    double * send_buffer_lat = send_buffer_dble + grid->data.num_cells;
+    for (size_t i = 0; i < grid->data.num_cells; ++i) {
+      XYZtoLL(
+        cell_center_coords[i], send_buffer_lon + i, send_buffer_lat + i);
+      send_buffer_lon[i] /= YAC_RAD;
+      send_buffer_lat[i] /= YAC_RAD;
+    }
+
+    // exchange cell center lon/lat data and write it to file
+    Xt_redist cell_redist_dble = xt_redist_p2p_new(cell_xmap, MPI_DOUBLE);
+    xt_redist_s_exchange1(cell_redist_dble, send_buffer_lon, recv_buffer);
+    put_vara(ncid, grid->name, "lon", start, count, recv_buffer);
+    xt_redist_s_exchange1(cell_redist_dble, send_buffer_lat, recv_buffer);
+    put_vara(ncid, grid->name, "lat", start, count, recv_buffer);
+    xt_redist_delete(cell_redist_dble);
+    free(send_buffer_dble);
+  }
+
+  int * cell_send_buffer_int =
+    xmalloc(grid->data.num_cells * sizeof(*cell_send_buffer_int));
+
+  // cell ranks
+  {
+    // generate cell owner rank data
+    for (size_t i = 0; i < grid->data.num_cells; ++i)
+      cell_send_buffer_int[i] = comm_rank;
+
+    // exchange cell owner ranks and write it to file
+    xt_redist_s_exchange1(cell_redist_int, cell_send_buffer_int, recv_buffer);
+    put_vara(ncid, grid->name, "rnk", start, count, recv_buffer);
+  }
+
+  // cell core mask (if available)
+  if (core_cell_mask_available) {
+
+    // exchange core cell mask and write to file
+    xt_redist_s_exchange1(
+      cell_redist_int, grid->data.core_cell_mask, recv_buffer);
+    put_vara(ncid, grid->name, "cmk", start, count, recv_buffer);
+  }
+
+  // cell global ids (if available)
+  if (cell_global_ids_available) {
+
+    // convert global ids to int
+    for (size_t i = 0; i < grid->data.num_cells; ++i)
+      cell_send_buffer_int[i] = (int)(grid->data.cell_ids[i]);
+
+    // exchange cell global ids and write to file
+    xt_redist_s_exchange1(
+      cell_redist_int, cell_send_buffer_int, recv_buffer);
+    put_vara(ncid, grid->name, "gid", start, count, recv_buffer);
+  }
+
+  xt_redist_delete(cell_redist_int);
+  free(cell_send_buffer_int);
+
+  xt_xmap_delete(cell_xmap);
+
+  //----------------------------------------------------------------------------
+  // redistribute vertex based data
+  //----------------------------------------------------------------------------
+
+  Xt_xmap vertex_xmap =
+    xt_xmap_intersection_pos_new(
+      num_src_msg, vertex_src_com, num_dst_msg, vertex_dst_com, comm);
+
+  // vertex coordinates
+  {
+    // generate vertex lon/lat data
+    double * send_buffer_dble =
+      xmalloc(2 * grid->data.num_vertices * sizeof(*send_buffer_dble));
+    double * send_buffer_lon = send_buffer_dble;
+    double * send_buffer_lat = send_buffer_dble + grid->data.num_vertices;
+    for (size_t i = 0; i < grid->data.num_vertices; ++i) {
+      XYZtoLL(
+        grid->data.vertex_coordinates[i],
+        send_buffer_lon + i, send_buffer_lat + i);
+      send_buffer_lon[i] /= YAC_RAD;
+      send_buffer_lat[i] /= YAC_RAD;
+    }
+
+    // exchange vertex lon/lat data and write it to file
+    Xt_redist vertex_redist_dble = xt_redist_p2p_new(vertex_xmap, MPI_DOUBLE);
+    xt_redist_s_exchange1(vertex_redist_dble, send_buffer_lon, recv_buffer);
+    for (size_t i = 0, k = 0; i < recv_count;
+         ++i, k += (size_t)max_num_vertices_per_cell)
+      for (size_t j = (size_t)num_vertices_per_cell[i];
+           j < (size_t)max_num_vertices_per_cell; ++j)
+        ((double*)recv_buffer)[k+j] = DBL_MAX;
+    put_vara(ncid, grid->name, "clo", start, count, recv_buffer);
+    xt_redist_s_exchange1(vertex_redist_dble, send_buffer_lat, recv_buffer);
+    free(send_buffer_dble);
+    for (size_t i = 0, k = 0; i < recv_count;
+         ++i, k += (size_t)max_num_vertices_per_cell)
+      for (size_t j = (size_t)num_vertices_per_cell[i];
+           j < (size_t)max_num_vertices_per_cell; ++j)
+        ((double*)recv_buffer)[k+j] = DBL_MAX;
+    put_vara(ncid, grid->name, "cla", start, count, recv_buffer);
+    xt_redist_delete(vertex_redist_dble);
+  }
+
+  Xt_redist vertex_redist_int = xt_redist_p2p_new(vertex_xmap, MPI_INT);
+  int * vertex_send_buffer_int =
+    xmalloc(grid->data.num_vertices * sizeof(*vertex_send_buffer_int));
+
+  // core vertex mask (if available)
+  if (core_vertex_mask_available) {
+
+    // exchange core vertex mask and write to file
+    xt_redist_s_exchange1(
+      vertex_redist_int, grid->data.core_vertex_mask, recv_buffer);
+    for (size_t i = 0, k = 0; i < recv_count;
+         ++i, k += (size_t)max_num_vertices_per_cell)
+      for (size_t j = (size_t)num_vertices_per_cell[i];
+           j < (size_t)max_num_vertices_per_cell; ++j)
+        ((int*)recv_buffer)[k+j] = INT_MAX;
+    put_vara(ncid, grid->name, "vcmk", start, count, recv_buffer);
+  }
+
+  // vertex global ids (if available)
+  if (vertex_global_ids_available) {
+
+    // convert global ids to int
+    for (size_t i = 0; i < grid->data.num_vertices; ++i)
+      vertex_send_buffer_int[i] = (int)(grid->data.vertex_ids[i]);
+
+    // exchange vertex global ids and write to file
+    xt_redist_s_exchange1(
+      vertex_redist_int, vertex_send_buffer_int, recv_buffer);
+    for (size_t i = 0, k = 0; i < recv_count;
+         ++i, k += (size_t)max_num_vertices_per_cell)
+      for (size_t j = (size_t)num_vertices_per_cell[i];
+           j < (size_t)max_num_vertices_per_cell; ++j)
+        ((int*)recv_buffer)[k+j] = INT_MAX;
+    put_vara(ncid, grid->name, "vgid", start, count, recv_buffer);
+  }
+
+  free(vertex_send_buffer_int);
+  xt_redist_delete(vertex_redist_int);
+
+  xt_xmap_delete(vertex_xmap);
+
+  //----------------------------------------------------------------------------
+  // redistribute edge based data
+  //----------------------------------------------------------------------------
+
+  if (core_edge_mask_available || edge_global_ids_available) {
+
+    Xt_xmap edge_xmap =
+      xt_xmap_intersection_pos_new(
+        num_src_msg, edge_src_com, num_dst_msg, edge_dst_com, comm);
+
+    Xt_redist edge_redist_int = xt_redist_p2p_new(edge_xmap, MPI_INT);
+    int * edge_send_buffer_int =
+      xmalloc(grid->data.num_edges * sizeof(*edge_send_buffer_int));
+
+    // core edge mask (if available)
+    if (core_edge_mask_available) {
+
+      // exchange core edge mask and write to file
+      xt_redist_s_exchange1(
+        edge_redist_int, grid->data.core_edge_mask, recv_buffer);
+      for (size_t i = 0, k = 0; i < recv_count;
+          ++i, k += (size_t)max_num_vertices_per_cell)
+        for (size_t j = (size_t)num_vertices_per_cell[i];
+            j < (size_t)max_num_vertices_per_cell; ++j)
+          ((int*)recv_buffer)[k+j] = INT_MAX;
+      put_vara(ncid, grid->name, "ecmk", start, count, recv_buffer);
+    }
+
+    // edge global ids (if available)
+    if (edge_global_ids_available) {
+
+      // convert global ids to int
+      for (size_t i = 0; i < grid->data.num_edges; ++i)
+        edge_send_buffer_int[i] = (int)(grid->data.edge_ids[i]);
+
+      // exchange edge global ids and write to file
+      xt_redist_s_exchange1(
+        edge_redist_int, edge_send_buffer_int, recv_buffer);
+      for (size_t i = 0, k = 0; i < recv_count;
+          ++i, k += (size_t)max_num_vertices_per_cell)
+        for (size_t j = (size_t)num_vertices_per_cell[i];
+            j < (size_t)max_num_vertices_per_cell; ++j)
+          ((int*)recv_buffer)[k+j] = INT_MAX;
+      put_vara(ncid, grid->name, "egid", start, count, recv_buffer);
+    }
+
+    free(edge_send_buffer_int);
+    xt_redist_delete(edge_redist_int);
+
+    xt_xmap_delete(edge_xmap);
+  }
+
+  free(num_vertices_per_cell);
+  free(recv_buffer);
+  free(com_pos_buffer);
+  free(transfer_pos_buffer);
   free(io_ranks);
 
   // ensure that the writing of the weight file is complete
