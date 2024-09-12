@@ -72,7 +72,7 @@ respective components are being ignored.
       \endcode
 
       The configuration file can also include the user definitions
-      (information about defined components, grids, and fields):
+      (information about defined components, grids, and fields): \anchor yaml_include_definitions
 
       \code{.yaml}
         enddef:
@@ -94,7 +94,7 @@ respective components are being ignored.
       Name of the grid file\n
       Multiple grids can be written to the same file
 
-  - **missing_definition_is_fatal**  (optional; default value: *true*)
+  - **missing_definition_is_fatal**  (optional; default value: *true*) \anchor yaml_missing_definition_is_fatal
 
     Determines whether YAC aborts if for a defined couple at least one
     associated field was not defined by the user
