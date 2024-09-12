@@ -203,10 +203,9 @@ class GridBase:
         yac_grid = yac.UnstructuredGrid(gridname,
                                         [self.vertex_of_cell.shape[0]]*self.vertex_of_cell.shape[1],
                                         np.deg2rad(self.vlon), np.deg2rad(self.vlat),
-                                        self.vertex_of_cell.T.flatten(),
-                                        self.transform == ccrs.PlateCarree())
-        yac_grid.set_global_index(np.arange(len(self.clon), dtype=int), yac.Location.CELL)
-        yac_grid.set_core_mask(np.zeros(len(self.clon), dtype=int), yac.Location.CELL)
+                                        self.vertex_of_cell.T.flatten())
+        yac_grid.set_global_index(self.idx_offset+np.arange(len(self.clon), dtype=int), yac.Location.CELL)
+        yac_grid.set_global_index(self.idx_offset+np.arange(len(self.vlon), dtype=int), yac.Location.CORNER)
         coords = {yac.Location.CELL: (np.deg2rad(self.clon), np.deg2rad(self.clat)),
                   yac.Location.CORNER: (np.deg2rad(self.vlon), np.deg2rad(self.vlat))}
         return [yac_grid.def_points(loc, *coords[loc]) for loc in locations]
@@ -452,19 +451,28 @@ class YacDebugGrid(GridBase):
         with Dataset(filename, "r") as dataset:
             self.no_cells = dataset.dimensions["nc_"+grid_name].size
             nv = dataset.dimensions["nv_"+grid_name].size
-            print(f"{self.no_cells=}, {nv=}")
             self.clon = to_numpy_deg(dataset[grid_name+".lon"]).T
             self.clat = to_numpy_deg(dataset[grid_name+".lat"]).T
             cla = to_numpy_deg(dataset[grid_name+".cla"])
             clo = to_numpy_deg(dataset[grid_name+".clo"])
-            self.vlon = clo.flatten()
-            self.vlat = cla.flatten()
-            self.vertex_of_cell = np.arange(self.no_cells*nv, dtype=int).reshape(-1, nv).T
-            #self.edge_vertices = np.stack([self.vertex_of_cell, self.vertex_of_cell[[*range(1, nv), 0], :]]).transpose(2, 1, 0).reshape(-1, 2).T
-            self.edge_vertices = np.stack([self.vertex_of_cell, self.vertex_of_cell[[*range(1, nv), 0], :]]).transpose(0, 2, 1).reshape(2, -1)
-            self.elon, self.elat = spherical_mean(self.vlon[self.edge_vertices].T, self.vlat[self.edge_vertices].T)
-            self.adjacent_cell_of_edge = self.edge_vertices[0, :] // self.no_cells
-            self.idx_offset = 0
+            if grid_name+".vgid" in dataset.variables:
+                vgid = dataset[grid_name+".vgid"]
+                _, vidx, voc = np.unique(np.asarray(vgid).T, return_index=True, return_inverse=True)
+                self.vlon = clo.T.flatten()[vidx]
+                self.vlat = cla.T.flatten()[vidx]
+                self.vertex_of_cell = voc.reshape([nv, -1])
+                edges = np.stack([self.vertex_of_cell, self.vertex_of_cell[[*range(1, nv), 0], :]]).transpose(0, 2, 1).reshape(2, -1)
+                edges = np.sort(edges, axis=0)
+                self.edge_vertices, self.adjacent_cell_of_edge = np.unique(edges, return_inverse=True, axis=1)
+                self.elon, self.elat = spherical_mean(self.vlon[self.edge_vertices].T, self.vlat[self.edge_vertices].T)
+            else:  # no chance to distinguish vertices:
+                self.vlon = clo
+                self.vlat = cla
+                self.vertex_of_cell = np.arange(self.no_cells*nv, dtype=int).reshape(-1, nv).T
+                self.edge_vertices = np.stack([self.vertex_of_cell, self.vertex_of_cell[[*range(1, nv), 0], :]]).transpose(0, 2, 1).reshape(2, -1)
+                self.elon, self.elat = spherical_mean(self.vlon[self.edge_vertices].T, self.vlat[self.edge_vertices].T)
+                self.adjacent_cell_of_edge = self.edge_vertices[0, :] // self.no_cells
+            self.idx_offset = 1
 
 
 def get_grid(grid):
