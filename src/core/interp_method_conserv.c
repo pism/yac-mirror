@@ -764,9 +764,6 @@ static yac_coordinate_pointer compute_src_cell_centroids(
     if (skip_src_cell[i]) continue;
 
     size_t curr_src_cell = src_cells[i];
-    yac_const_basic_grid_data_get_grid_cell(
-      src_basic_grid_data, curr_src_cell, &src_grid_cell);
-    double src_cell_area = yac_huiliers_area(src_grid_cell);
 
     struct supermesh_cell * curr_super_cells = super_cells + offset;
     size_t curr_num_super_cells = offset;
@@ -774,17 +771,25 @@ static yac_coordinate_pointer compute_src_cell_centroids(
            (super_cells[offset].src.local_id == curr_src_cell)) ++offset;
     curr_num_super_cells = offset - curr_num_super_cells;
 
-    double src_cell_area_diff = src_cell_area;
     double src_cell_centroid[3] = {0.0, 0.0, 0.0};
 
-    for (size_t j = 0; j < curr_num_super_cells; ++j) {
+    if (curr_num_super_cells > 0) {
+      for (size_t j = 0; j < curr_num_super_cells; ++j) {
 
-      double super_cell_area = curr_super_cells[j].area;
-      double * super_cell_barycenter = curr_super_cells[j].barycenter;
-      src_cell_centroid[0] += super_cell_area * super_cell_barycenter[0];
-      src_cell_centroid[1] += super_cell_area * super_cell_barycenter[1];
-      src_cell_centroid[2] += super_cell_area * super_cell_barycenter[2];
-      src_cell_area_diff -= super_cell_area;
+        double super_cell_area = curr_super_cells[j].area;
+        double * super_cell_barycenter = curr_super_cells[j].barycenter;
+        src_cell_centroid[0] += super_cell_area * super_cell_barycenter[0];
+        src_cell_centroid[1] += super_cell_area * super_cell_barycenter[1];
+        src_cell_centroid[2] += super_cell_area * super_cell_barycenter[2];
+      }
+    } else {
+      yac_const_basic_grid_data_get_grid_cell(
+        src_basic_grid_data, curr_src_cell, &src_grid_cell);
+      for (size_t j = 0; j < src_grid_cell.num_corners; ++j) {
+        src_cell_centroid[0] += src_grid_cell.coordinates_xyz[j][0];
+        src_cell_centroid[1] += src_grid_cell.coordinates_xyz[j][1];
+        src_cell_centroid[2] += src_grid_cell.coordinates_xyz[j][2];
+      }
     }
 
     normalise_vector(src_cell_centroid);
