@@ -435,6 +435,12 @@ int main(void) {
                     LLtoXYZ_deg(
                       field_coordiantes_x[0][src_id],
                       field_coordiantes_y[0][src_id], src_coord);
+                    double angle = get_vector_angle(src_coord, tgt_coord);
+                    if (angle < yac_angle_tol) {
+                      ref_tgt_value[j] = (double)(src_id + 1);
+                      inv_distance_sum = 1.0;
+                      break;
+                    }
                     double inv_distance =
                       1.0 / get_vector_angle(src_coord, tgt_coord);
                     inv_distance_sum += inv_distance;
