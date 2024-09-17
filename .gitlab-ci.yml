@@ -503,7 +503,7 @@ test_levante_intel:
     - .init_python
     - .check_warnings
   variables:
-    CFLAGS: -O2 -g -Wall
+    CFLAGS: -O2 -g -Wall -no-vec -fp-trap=divzero
     FCFLAGS: -O2 -g -warn all,noerrors,nostderrors -fpe0
   script:
     - test -f ./configure || ./autogen.sh
