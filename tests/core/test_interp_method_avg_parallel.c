@@ -988,6 +988,15 @@ int main(void) {
                   }
                 }
 
+                if (!is_tgt) {
+
+                  yac_int * vertex_ids =
+                    xmalloc(grid_data.num_vertices * sizeof(*vertex_ids));
+                  for (size_t i = 0; i < grid_data.num_vertices; ++i)
+                    vertex_ids[i] = (yac_int)(src_reorder[order_x][order_y][i]);
+                  grid_data.vertex_ids = vertex_ids;
+                }
+
                 struct yac_basic_grid * grids[2] =
                   {yac_basic_grid_new(grid_names[is_tgt], grid_data),
                    yac_basic_grid_empty_new(grid_names[is_tgt^1])};
