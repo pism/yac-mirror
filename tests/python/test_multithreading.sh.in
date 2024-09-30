@@ -21,7 +21,7 @@ from datetime import timedelta
 from mpi4py import MPI
 
 from yac import YAC
-from yac.examples import Driver, NoiseGenerator, NetCDF_Writer
+from yac.examples import Driver, NoiseGenerator, Plotter, NetCDF_Writer
 
 yac = YAC(default_instance=True)
 
@@ -42,12 +42,8 @@ elif rank == 1:
             gridfile="@top_builddir@/grids/icon_grid_0030_R02B03_G.nc",
             variables=[("noisegenerator", "noise_grid", "noise")],
         ),
-        NetCDF_Writer(
-            "test_multithreading.noise2.nc",
-            timestep=timedelta(hours=3),
-            gridfile="@top_builddir@/grids/icon_grid_0030_R02B03_G.nc",
-            variables=[("noisegenerator", "noise_grid", "noise")],
-            compname="netcdf_writer2",
-            gridname="netcdf_writer2_grid",
+        Plotter(
+        variables=[("noisegenerator", "noise_grid", "noise")],
+        outdir="test_multithreading.plots",
         ),
     )
