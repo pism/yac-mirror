@@ -412,6 +412,7 @@ class ScripGrid(GridBase):
             has_masks = True
         elif len(parts) == 3:
             _, path, grid = parts
+            has_masks = False
         else:
             raise Exception(f"Invalid ScriptGrid definition: {string}")
         self.gridname = grid
