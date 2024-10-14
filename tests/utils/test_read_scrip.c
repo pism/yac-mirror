@@ -68,6 +68,16 @@ int main(void) {
 
 #ifdef WRITE_VTK_GRID_FILE
     yac_write_basic_grid_to_file(scrip_grid, gridname);
+#else
+    char const * vtk_gridname = "test_read_scrip_grid";
+    char const * vtk_filename = "test_read_scrip_grid.vtk";
+
+    yac_write_basic_grid_to_file(scrip_grid, vtk_gridname);
+
+    if (!yac_file_exists(vtk_filename))
+      PUT_ERR("ERROR in yac_write_basic_grid_to_file");
+
+    unlink(vtk_filename);
 #endif // WRITE_VTK_GRID_FILE
 
     yac_basic_grid_delete(scrip_grid);
