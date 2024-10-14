@@ -2722,3 +2722,70 @@ void yac_couple_config_set_config_output_filename(
       (enum flag_value)(include_definitions != 0);
   couple_config->num_config_outputs++;
 }
+
+void yac_couple_config_get_field_source(
+  struct yac_couple_config * couple_config,
+  char const * tgt_component_name, char const * tgt_grid_name,
+  char const * tgt_field_name, char const ** src_component_name,
+  char const ** src_grid_name, char const ** src_field_name) {
+
+  size_t tgt_comp_idx =
+    yac_couple_config_get_component_idx(couple_config, tgt_component_name);
+  size_t tgt_grid_idx =
+    yac_couple_config_get_grid_idx(couple_config, tgt_grid_name);
+  size_t tgt_field_idx =
+    yac_couple_config_get_field_idx(
+      couple_config, tgt_comp_idx, tgt_grid_idx, tgt_field_name);
+
+  struct yac_couple_config_field_couple * field_couple = NULL;
+  for (size_t couple_idx = 0; couple_idx < couple_config->num_couples;
+       ++couple_idx) {
+
+    struct yac_couple_config_couple * couple =
+      couple_config->couples + couple_idx;
+
+    if ((couple->component_indices[0] != tgt_comp_idx) &&
+        (couple->component_indices[1] != tgt_comp_idx))
+      continue;
+
+    for (size_t temp_field_couple_idx = 0;
+         temp_field_couple_idx < couple->num_field_couples;
+         ++temp_field_couple_idx) {
+
+      struct yac_couple_config_field_couple * temp_field_couple =
+        couple->field_couples + temp_field_couple_idx;
+
+      if ((temp_field_couple->target.component_idx == tgt_comp_idx) &&
+          (temp_field_couple->target.field_idx == tgt_field_idx)) {
+
+        YAC_ASSERT_F(
+          field_couple == NULL,
+          "ERROR(yac_couple_config_get_field_source): "
+          "multiple couples with the same target field is not supported by "
+          "this routine (target component: \"%s\" target grid: \"%s\""
+          "target field: \"%s\")", tgt_component_name, tgt_grid_name,
+          tgt_field_name);
+
+        field_couple = temp_field_couple;
+      }
+    }
+  }
+
+  YAC_ASSERT_F(
+    field_couple != NULL,
+    "ERROR(yac_couple_config_get_field_source): "
+    "provided field is not defined as a target in any coupling "
+    "(target component: \"%s\" target grid: \"%s\" target field: \"%s\")",
+    tgt_component_name, tgt_grid_name, tgt_field_name);
+
+  struct yac_couple_config_component * src_component =
+    couple_config->components + field_couple->source.component_idx;
+  struct yac_couple_config_field * src_field =
+    src_component->fields + field_couple->source.field_idx;
+  struct yac_couple_config_grid * src_grid =
+    couple_config->grids + src_field->grid_idx;
+
+  *src_component_name = src_component->name;
+  *src_grid_name = src_grid->name;
+  *src_field_name = src_field->name;
+}

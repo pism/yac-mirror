@@ -1187,6 +1187,19 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     if (compare_string(
           ref_field_couple_data[i].tgt_mask_name, tgt_mask_name))
       PUT_ERR("ERROR in yac_couple_config_get_tgt_mask_name");
+
+    if (compare_string("multi_grid_field", tgt_field_name)) {
+      char const * src_comp_name_, * src_grid_name_, * src_field_name_;
+
+      yac_couple_config_get_field_source(
+        couple_config, tgt_comp_name, tgt_grid_name, tgt_field_name,
+        &src_comp_name_, &src_grid_name_, &src_field_name_);
+
+      if (compare_string(src_comp_name, src_comp_name_) ||
+          compare_string(src_grid_name, src_grid_name_) ||
+          compare_string(src_field_name, src_field_name_))
+        PUT_ERR("ERROR in yac_couple_config_get_field_source");
+    }
   }
 
   //-------------------------------------------------------------------------

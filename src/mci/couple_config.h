@@ -228,6 +228,11 @@ void yac_couple_config_get_src_mask_names(
 char const * yac_couple_config_get_tgt_mask_name(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t field_couple_idx);
+void yac_couple_config_get_field_source(
+  struct yac_couple_config * couple_config,
+  char const * tgt_component_name, char const * tgt_grid_name,
+  char const * tgt_field_name, char const ** src_component_name,
+  char const ** src_grid_name, char const ** src_field_name);
 
 /**
  * synchronises the coupling configuration across all processes in comm
