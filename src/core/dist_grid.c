@@ -4653,8 +4653,8 @@ void yac_dist_grid_pair_do_nnn_search(
   size_t * num_results_points =
     xmalloc(recv_count * sizeof(*num_results_points));
   yac_point_sphere_part_search_NNN_bnd_circle(
-    sphere_part, recv_count, recv_bnd_circles, n, &result_points, &result_points_array_size,
-    num_results_points);
+    sphere_part, recv_count, recv_bnd_circles, n, &result_points,
+    &result_points_array_size, num_results_points);
 
   free(bnd_circles);
   yac_delete_point_sphere_part_search(sphere_part);

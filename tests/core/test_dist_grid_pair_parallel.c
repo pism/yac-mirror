@@ -75,9 +75,51 @@ int main(int argc, char** argv) {
       grid_data[i] =
         yac_read_icon_basic_grid_data_parallel(filenames[i], MPI_COMM_WORLD);
 
+    // generate edge coordinates
+    yac_coordinate_pointer edge_coordinates[2];
+    for (int i = 0; i < 2; ++i) {
+
+      edge_coordinates[i] =
+        xmalloc(grid_data[i].num_edges * sizeof(**edge_coordinates));
+      for (size_t j = 0; j < grid_data[i].num_edges; ++j) {
+
+        for (size_t k = 0; k < 3; ++k)
+          edge_coordinates[i][j][k] =
+            grid_data[i].vertex_coordinates[
+              grid_data[i].edge_to_vertex[j][0]][k] +
+            grid_data[i].vertex_coordinates[
+              grid_data[i].edge_to_vertex[j][1]][k];
+        normalise_vector(edge_coordinates[i][j]);
+      }
+    }
+
     struct yac_basic_grid * grids[2] =
       {yac_basic_grid_new(grid_names[0], grid_data[0]),
        yac_basic_grid_new(grid_names[1], grid_data[1])};
+
+    struct yac_interp_field edge_field[2];
+    for (int i = 0; i < 2; ++i) {
+      edge_field[i].location = YAC_LOC_EDGE;
+      edge_field[i].coordinates_idx =
+        yac_basic_grid_add_coordinates(
+          grids[i], YAC_LOC_EDGE, edge_coordinates[i], grid_data[i].num_edges);
+      edge_field[i].masks_idx = SIZE_MAX;
+    }
+
+    yac_coordinate_pointer search_coordinates[2];
+    size_t num_search_coords[2];
+    for (int i = 0; i < 2; ++i) {
+      search_coordinates[i] = edge_coordinates[i];
+      num_search_coords[i] = grid_data[i].num_edges / 32;
+      for (size_t j = 0; j < num_search_coords[i]; ++j)
+        for (int k = 0; k < 3; ++k)
+          search_coordinates[i][j][k] =
+            search_coordinates[i][32 * j][k];
+      search_coordinates[i] =
+        realloc(
+          search_coordinates[i],
+          num_search_coords[i] * sizeof(*search_coordinates[i]));
+    }
 
     struct {
       yac_int * global_ids;
@@ -136,13 +178,13 @@ int main(int argc, char** argv) {
 
         get_basic_grid_data(filenames[i], &counts[0], &counts[1], &counts[2]);
 
-        const struct yac_const_basic_grid_data * grid_data =
+        const struct yac_const_basic_grid_data * dist_grid_data =
           yac_dist_grid_get_basic_grid_data(dist_grid);
 
         const_yac_int_pointer ids[] =
-          {grid_data->ids[YAC_LOC_CELL],
-           grid_data->ids[YAC_LOC_CORNER],
-           grid_data->ids[YAC_LOC_EDGE]};
+          {dist_grid_data->ids[YAC_LOC_CELL],
+           dist_grid_data->ids[YAC_LOC_CORNER],
+           dist_grid_data->ids[YAC_LOC_EDGE]};
 
         for (size_t j = 0; j < 3; ++j) {
 
@@ -172,6 +214,14 @@ int main(int argc, char** argv) {
 
           free(indices);
         }
+
+        // test yac_dist_grid_pair_do_nnn_search
+        size_t * result_ids =
+          malloc(1 * num_search_coords[i^1] * sizeof(*result_ids));
+        yac_dist_grid_pair_do_nnn_search(
+          grid_pair, grid_names[i], search_coordinates[i^1],
+          num_search_coords[i^1], result_ids, 1, edge_field[i], M_PI);
+        free(result_ids);
       }
 
       yac_dist_grid_pair_delete(grid_pair);
@@ -207,6 +257,7 @@ int main(int argc, char** argv) {
         free(global_ids[i][j].core_mask);
       }
       free(filenames[i]);
+      free(search_coordinates[i]);
     }
   }
 
