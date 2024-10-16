@@ -36,7 +36,7 @@ static void check_unmasked_global_ids(yac_int const * ids, size_t count,
 static void check_dist_owner(
   struct yac_dist_grid_pair * grid_pair, char const * grid_name,
   enum yac_location location, size_t global_size, int * core_mask,
-  MPI_Comm comm);
+  int with_cell_ids, MPI_Comm comm);
 
 int main(int argc, char** argv) {
 
@@ -289,7 +289,7 @@ int main(int argc, char** argv) {
           for (int j = 0; j < 3; ++j)
             check_dist_owner(
               grid_pair, grid_names[i], locations[j], num_points[i][j],
-              core_masks[i][j], comm);
+              core_masks[i][j], 1, comm);
       }
 
       // check basic grid data of local part of the grid
@@ -510,74 +510,79 @@ int main(int argc, char** argv) {
 
       int is_tgt = comm_rank == 2;
 
-      struct yac_basic_grid_data grid_data;
-      if (is_tgt) {
-        size_t nbr_vertices[2] = {5, 2};
-        int cyclic[2] = {0,0};
-        double lon_vertices[] = {-2.0,-1.0,0.0,1.0,2.0};
-        double lat_vertices[] = {-0.5,0.5};
-        grid_data =
-          yac_generate_basic_grid_data_reg_2d_deg(
-            nbr_vertices, cyclic, lon_vertices, lat_vertices);
-      } else {
-        size_t nbr_vertices[2] = {7,8};
-        size_t nbr_cells[2] = {4,4};
-        int num_vertices_per_cell[2][4] = {{5,3,3,0}, {3,6,3,0}};
-        double x_vertices[2][8] = {{-1.5,-0.5,0.5,-2.0,0.0,-0.75,0.5},
-                                   {-0.5,0.5,1.5,0.0,2.0,-0.75,0.5,1.5}};
-        double y_vertices[2][8] = {{-0.5,-0.5,-0.5,0.0,0.0,0.5,0.5},
-                                   {-0.5,-0.5,-0.5,0.0,0.0,0.5,0.5,0.5}};
-        int cell_to_vertex[2][12] = {{0,1,4,5,3, 1,2,4, 4,6,5},
-                                     {0,1,3, 1,2,4,7,6,3, 3,6,5}};
-        static yac_int cell_ids[2][4] = {{0,1,2,4}, {1,3,2,4}};
-        static yac_int vertex_ids[2][8] = {{0,1,2,4,5,7,8}, {1,2,3,4,6,7,8,9}};
-        static yac_int edge_ids[2][10] = {{0,1,2,3,5,7,8,9,11}, {2,3,4,5,6,8,9,10,11,12}};
-        static int core_cell_mask[2][4] = {{1,0,0,1},{0,1,0,1}};
-        static int core_vertex_mask[2][8] = {{1,1,0,1,1,1,0},{0,1,1,1,1,0,1,1}};
-        static int core_edge_mask[2][10] = {{1,1,0,1,0,1,1,0,0}, {0,0,1,1,1,0,1,1,0,1}};
-        grid_data =
-          yac_generate_basic_grid_data_unstruct_deg(
-            nbr_vertices[comm_rank], nbr_cells[comm_rank],
-            num_vertices_per_cell[comm_rank],
-            x_vertices[comm_rank], y_vertices[comm_rank],
-            cell_to_vertex[comm_rank]);
+      for (int with_cell_ids = 0; with_cell_ids < 2; ++with_cell_ids) {
 
-        grid_data.cell_ids = TO_POINTER(cell_ids[comm_rank]);
-        grid_data.vertex_ids = TO_POINTER(vertex_ids[comm_rank]);
-        grid_data.edge_ids = TO_POINTER(edge_ids[comm_rank]);
-        grid_data.core_cell_mask = TO_POINTER(core_cell_mask[comm_rank]);
-        grid_data.core_vertex_mask = TO_POINTER(core_vertex_mask[comm_rank]);
-        grid_data.core_edge_mask = TO_POINTER(core_edge_mask[comm_rank]);
-      }
+        struct yac_basic_grid_data grid_data;
+        if (is_tgt) {
+          size_t nbr_vertices[2] = {5, 2};
+          int cyclic[2] = {0,0};
+          double lon_vertices[] = {-2.0,-1.0,0.0,1.0,2.0};
+          double lat_vertices[] = {-0.5,0.5};
+          grid_data =
+            yac_generate_basic_grid_data_reg_2d_deg(
+              nbr_vertices, cyclic, lon_vertices, lat_vertices);
+        } else {
+          size_t nbr_vertices[2] = {7,8};
+          size_t nbr_cells[2] = {4,4};
+          int num_vertices_per_cell[2][4] = {{5,3,3,0}, {3,6,3,0}};
+          double x_vertices[2][8] = {{-1.5,-0.5,0.5,-2.0,0.0,-0.75,0.5},
+                                    {-0.5,0.5,1.5,0.0,2.0,-0.75,0.5,1.5}};
+          double y_vertices[2][8] = {{-0.5,-0.5,-0.5,0.0,0.0,0.5,0.5},
+                                    {-0.5,-0.5,-0.5,0.0,0.0,0.5,0.5,0.5}};
+          int cell_to_vertex[2][12] = {{0,1,4,5,3, 1,2,4, 4,6,5},
+                                      {0,1,3, 1,2,4,7,6,3, 3,6,5}};
+          static yac_int cell_ids[2][4] = {{0,1,2,4}, {1,3,2,4}};
+          static yac_int vertex_ids[2][8] = {{0,1,2,4,5,7,8}, {1,2,3,4,6,7,8,9}};
+          static yac_int edge_ids[2][10] = {{0,1,2,3,5,7,8,9,11}, {2,3,4,5,6,8,9,10,11,12}};
+          static int core_cell_mask[2][4] = {{1,0,0,1},{0,1,0,1}};
+          static int core_vertex_mask[2][8] = {{1,1,0,1,1,1,0},{0,1,1,1,1,0,1,1}};
+          static int core_edge_mask[2][10] = {{1,1,0,1,0,1,1,0,0}, {0,0,1,1,1,0,1,1,0,1}};
+          grid_data =
+            yac_generate_basic_grid_data_unstruct_deg(
+              nbr_vertices[comm_rank], nbr_cells[comm_rank],
+              num_vertices_per_cell[comm_rank],
+              x_vertices[comm_rank], y_vertices[comm_rank],
+              cell_to_vertex[comm_rank]);
 
-      char const * grid_names[2] = {"src_grid", "tgt_grid"};
-      struct yac_basic_grid * grids[2] =
-        {yac_basic_grid_new(grid_names[is_tgt], grid_data),
-         yac_basic_grid_empty_new(grid_names[is_tgt^1])};
+          grid_data.cell_ids =
+            (with_cell_ids)?(TO_POINTER(cell_ids[comm_rank])):NULL;
+          grid_data.vertex_ids = TO_POINTER(vertex_ids[comm_rank]);
+          grid_data.edge_ids = TO_POINTER(edge_ids[comm_rank]);
+          grid_data.core_cell_mask = TO_POINTER(core_cell_mask[comm_rank]);
+          grid_data.core_vertex_mask = TO_POINTER(core_vertex_mask[comm_rank]);
+          grid_data.core_edge_mask = TO_POINTER(core_edge_mask[comm_rank]);
+        }
 
-      struct yac_dist_grid_pair * grid_pair =
-        yac_dist_grid_pair_new(grids[is_tgt], grids[is_tgt^1], comm);
+        char const * grid_names[2] = {"src_grid", "tgt_grid"};
+        struct yac_basic_grid * grids[2] =
+          {yac_basic_grid_new(grid_names[is_tgt], grid_data),
+          yac_basic_grid_empty_new(grid_names[is_tgt^1])};
 
-      // check dist owner information
-      {
-        size_t num_points[2][3] = {{5,10,13}, {4,10,13}};
-        enum yac_location locations[3] =
-          {YAC_LOC_CELL, YAC_LOC_CORNER, YAC_LOC_EDGE};
-        int core_masks[2][3][13] =
-          {{{1,0,0,1,1}, {1,1,1,1,1,1,1,1,1,1}, {1,1,0,1,1,1,1,1,1,1,1,0,1}},
-           {{1,1,1,1},
-            {1,1,1,1,1,1,1,1,1,1},
-            {1,1,1,1,1,1,1,1,1,1,1,1,1}}};
-        for (int i = 0; i < 2; ++i)
-          for (int j = 0; j < 3; ++j)
-            check_dist_owner(
-              grid_pair, grid_names[i], locations[j], num_points[i][j],
-              core_masks[i][j], comm);
-      }
+        struct yac_dist_grid_pair * grid_pair =
+          yac_dist_grid_pair_new(grids[is_tgt], grids[is_tgt^1], comm);
 
-      yac_dist_grid_pair_delete(grid_pair);
-      yac_basic_grid_delete(grids[1]);
-      yac_basic_grid_delete(grids[0]);
+        // check dist owner information
+        {
+          size_t num_points[2][3] = {{5,10,13}, {4,10,13}};
+          enum yac_location locations[3] =
+            {YAC_LOC_CELL, YAC_LOC_CORNER, YAC_LOC_EDGE};
+          int core_masks[2][3][13] =
+            {{{1,0,0,1,1}, {1,1,1,1,1,1,1,1,1,1}, {1,1,0,1,1,1,1,1,1,1,1,0,1}},
+            {{1,1,1,1},
+              {1,1,1,1,1,1,1,1,1,1},
+              {1,1,1,1,1,1,1,1,1,1,1,1,1}}};
+          for (int i = 0; i < 2; ++i)
+            for (int j = 0; j < 3; ++j)
+              check_dist_owner(
+                grid_pair, grid_names[i], locations[j], num_points[i][j],
+                core_masks[i][j], with_cell_ids, comm);
+        }
+
+        yac_dist_grid_pair_delete(grid_pair);
+        yac_basic_grid_delete(grids[1]);
+        yac_basic_grid_delete(grids[0]);
+
+      } // with_cell_ids
     }
 
     MPI_Comm_free(&comm);
@@ -899,7 +904,7 @@ static void check_unmasked_global_ids(yac_int const * ids, size_t count,
 static void check_dist_owner(
   struct yac_dist_grid_pair * grid_pair, char const * grid_name,
   enum yac_location location, size_t global_size, int * core_mask,
-  MPI_Comm comm) {
+  int with_cell_ids, MPI_Comm comm) {
 
   struct yac_const_basic_grid_data * grid_data =
     yac_dist_grid_get_basic_grid_data(
@@ -926,10 +931,21 @@ static void check_dist_owner(
 
   // every unmasked point should be available on at least one process
   if (core_mask) {
-    for (size_t i = 0; i < global_size; ++i)
-      if (((global_ranks[i] == INT_MAX) && core_mask[i]) ||
-          ((global_ranks[i] != INT_MAX) && !core_mask[i]))
+    if (with_cell_ids) {
+      for (size_t i = 0; i < global_size; ++i)
+        if (((global_ranks[i] == INT_MAX) && core_mask[i]) ||
+            ((global_ranks[i] != INT_MAX) && !core_mask[i]))
+          PUT_ERR("ERROR in yac_dist_grid_pair_determine_dist_owner");
+    } else {
+      size_t num_unmasked = 0;
+      size_t num_owners = 0;
+      for (size_t i = 0; i < global_size; ++i) {
+        if (core_mask[i]) ++num_unmasked;
+        if (global_ranks[i] != INT_MAX) ++num_owners;
+      }
+      if (num_unmasked != num_owners)
         PUT_ERR("ERROR in yac_dist_grid_pair_determine_dist_owner");
+    }
   } else {
     for (size_t i = 0; i < global_size; ++i)
       if (global_ranks[i] == INT_MAX)
