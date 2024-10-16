@@ -428,6 +428,7 @@ static void interp_weights_add_zero(
 
   yac_interp_weights_add_wsum(weights, tgts, num_src_per_tgt, srcs, w);
 
+  free(srcs);
   free(w);
   free(num_src_per_tgt);
 }
