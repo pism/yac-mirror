@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: CC-BY-4.0
 
 predef:
-  time_config: &time_config
+  - &time_config
     coupling_period: 60
     time_reduction: accumulate
     src_lag: 60

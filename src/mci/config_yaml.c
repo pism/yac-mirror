@@ -105,8 +105,10 @@ enum yaml_base_key_types {
 };
 
 enum yaml_couple_key_types {
+  SOURCE_NAMES,
   SOURCE_COMPONENT,
   SOURCE_GRID,
+  TARGET_NAMES,
   TARGET_COMPONENT,
   TARGET_GRID,
   FIELD,
@@ -136,6 +138,11 @@ enum yaml_debug_sync_loc_key_types {
   SYNC_LOC_SYNC_DEF,
   SYNC_LOC_ENDDEF,
   SYNC_LOC_COUNT, // has to be the last entry
+};
+
+enum yaml_comp_grid_names_key_types {
+  COMP_NAME,
+  GRID_NAMES,
 };
 
 struct debug_config_file_buffer {
@@ -171,8 +178,10 @@ DEF_NAME_TYPE_PAIRS(
 
 DEF_NAME_TYPE_PAIRS(
   yaml_couple_keys,
+  DEF_NAME_TYPE_PAIR(source,           SOURCE_NAMES),
   DEF_NAME_TYPE_PAIR(src_component,    SOURCE_COMPONENT),
   DEF_NAME_TYPE_PAIR(src_grid,         SOURCE_GRID),
+  DEF_NAME_TYPE_PAIR(target,           TARGET_NAMES),
   DEF_NAME_TYPE_PAIR(tgt_component,    TARGET_COMPONENT),
   DEF_NAME_TYPE_PAIR(tgt_grid,         TARGET_GRID),
   DEF_NAME_TYPE_PAIR(field,            FIELD),
@@ -264,6 +273,11 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(target, TARGET),
   DEF_NAME_TYPE_PAIR(source, SOURCE),
   DEF_NAME_TYPE_PAIR(nothing, NOTHING))
+
+DEF_NAME_TYPE_PAIRS(
+  yaml_comp_grid_names_keys,
+  DEF_NAME_TYPE_PAIR(component, COMP_NAME),
+  DEF_NAME_TYPE_PAIR(grid,      GRID_NAMES))
 
 typedef
 #if defined __NVCOMPILER && (__NVCOMPILER_MAJOR__ <= 23 || __NVCOMPILER_MAJOR__ == 24 && __NVCOMPILER_MINOR__ <= 3)
@@ -1183,6 +1197,55 @@ static void yaml_parse_field_names(
   }
 }
 
+static void yaml_parse_comp_grid_names(
+  char const ** comp_name, char const *** grid_names, size_t * num_grid_names,
+  fy_node_t values_node, char const * type_name, const char * yaml_filename) {
+  char const * routine_name = "yaml_parse_comp_grids_names";
+
+  YAML_ASSERT_F(
+    *comp_name == NULL, "%s component name already set", type_name);
+  YAML_ASSERT_F(
+    (*grid_names == NULL) && (*num_grid_names == 0),
+    "%s grid names already set", type_name);
+
+  YAML_ASSERT(
+    fy_node_is_mapping(values_node),
+    "unsupported component/grid names node type (has to be a map)");
+
+  // parse component/grid names
+  void * iter = NULL;
+  fy_node_pair_t pair;
+  while((pair = fy_node_mapping_iterate(values_node, &iter))) {
+
+    enum yaml_comp_grid_names_key_types comp_grid_names_key_type =
+      (enum yaml_comp_grid_names_key_types)
+        yaml_parse_enum_value(
+            yaml_comp_grid_names_keys, num_yaml_comp_grid_names_keys,
+            fy_node_pair_key(pair),
+            "component/grid names parameter name", yaml_filename);
+    char const * comp_grid_names_key_name =
+      yac_name_type_pair_get_name(
+        yaml_comp_grid_names_keys, num_yaml_comp_grid_names_keys,
+        comp_grid_names_key_type);
+
+    fy_node_t name_node = fy_node_pair_value(pair);
+
+    switch(comp_grid_names_key_type) {
+      default:
+      case(COMP_NAME):
+        *comp_name =
+          yaml_parse_string_value(
+            name_node, comp_grid_names_key_name, yaml_filename);
+        break;
+      case(GRID_NAMES):
+        yaml_parse_string_sequence(
+          grid_names, num_grid_names,
+          name_node, comp_grid_names_key_name, yaml_filename);
+        break;
+    }
+  }
+}
+
 static void yaml_parse_couple_map_pair(
   struct field_couple_buffer * field_buffer,
   fy_node_pair_t couple_pair, const char * yaml_filename,
@@ -1202,6 +1265,13 @@ static void yaml_parse_couple_map_pair(
 
   switch (couple_key_type) {
     default:
+    case (SOURCE_NAMES):
+      yaml_parse_comp_grid_names(
+        &(field_buffer->src.comp_name),
+        &(field_buffer->src.grid.name),
+        &(field_buffer->src.grid.count),
+        value_node, couple_key_name, yaml_filename);
+      break;
     case (SOURCE_COMPONENT):
       field_buffer->src.comp_name =
         yaml_parse_string_value(value_node, couple_key_name, yaml_filename);
@@ -1209,6 +1279,13 @@ static void yaml_parse_couple_map_pair(
     case (SOURCE_GRID):
       yaml_parse_string_sequence(
         &field_buffer->src.grid.name, &field_buffer->src.grid.count,
+        value_node, couple_key_name, yaml_filename);
+      break;
+    case (TARGET_NAMES):
+      yaml_parse_comp_grid_names(
+        &(field_buffer->tgt.comp_name),
+        &(field_buffer->tgt.grid.name),
+        &(field_buffer->tgt.grid.count),
         value_node, couple_key_name, yaml_filename);
       break;
     case (TARGET_COMPONENT):

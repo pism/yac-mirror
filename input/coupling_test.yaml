@@ -3,6 +3,13 @@
 # SPDX-License-Identifier: CC-BY-4.0
 
 predef:
+  components:
+    atm: &atm
+      component: dummy_atmosphere
+      grid: dummy_atmosphere_grid
+    ocn: &ocn
+      component: dummy_ocean
+      grid: dummy_ocean_grid
   interp_stacks:
     nn_interp_stack: &nn_interp_stack
       interpolation:
@@ -22,16 +29,12 @@ predef:
     time_reduction: accumulate
   component_configs:
     atm2ocn: &atm2ocn
-      src_component: dummy_atmosphere
-      src_grid: dummy_atmosphere_grid
-      tgt_component: dummy_ocean
-      tgt_grid: dummy_ocean_grid
+      source: *atm
+      target: *ocn
       <<: *time_config
     ocn2atm: &ocn2atm
-      src_component: dummy_ocean
-      src_grid: dummy_ocean_grid
-      tgt_component: dummy_atmosphere
-      tgt_grid: dummy_atmosphere_grid
+      source: *ocn
+      target: *atm
       <<: [ *time_config, *conserv_interp_stack ]
 
 start_date: 1850-01-01T00:00:00

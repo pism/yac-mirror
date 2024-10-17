@@ -3,7 +3,16 @@
 # SPDX-License-Identifier: CC-BY-4.0
 
 predef:
-  time_config: &time_config
+  - &comp_1
+    component: comp_1
+    grid: grid_1
+  - &comp_2
+    component: comp_2
+    grid: grid_2
+  - &comp_3
+    component: comp_3
+    grid: grid_3
+  - &time_config
     coupling_period: 60
     time_reduction: accumulate
     src_lag: 60
@@ -18,39 +27,27 @@ timestep_unit: second
 debug:
   missing_definition_is_fatal: false
 coupling:
-  - src_component: comp_1
-    src_grid: grid1
-    tgt_component: comp_2
-    tgt_grid: grid2
+  - source: *comp_1
+    target: *comp_2
     field: field_1
     <<: *time_config
-  - src_component: comp_2
-    src_grid: grid2
-    tgt_component: comp_3
-    tgt_grid: grid3
+  - source: *comp_2
+    target: *comp_3
     field: field_2
     <<: *time_config
-  - src_component: comp_3
-    src_grid: grid3
-    tgt_component: comp_1
-    tgt_grid: grid1
+  - source: *comp_3
+    target: *comp_1
     field: field_3
     <<: *time_config
-  - src_component: comp_1
-    src_grid: grid1
-    tgt_component: comp_2
-    tgt_grid: grid2
+  - source: *comp_1
+    target: *comp_2
     field: field_4
     <<: *time_config
-  - src_component: comp_2
-    src_grid: grid2
-    tgt_component: comp_3
-    tgt_grid: grid3
+  - source: *comp_2
+    target: *comp_3
     field: field_5
     <<: *time_config
-  - src_component: comp_3
-    src_grid: grid3
-    tgt_component: comp_1
-    tgt_grid: grid1
+  - source: *comp_3
+    target: *comp_1
     field: field_6
     <<: *time_config
