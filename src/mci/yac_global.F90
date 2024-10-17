@@ -4,14 +4,17 @@
 
 module mo_yac_iso_c_helpers
 
+  use, intrinsic :: iso_c_binding, only: c_null_char
+
+  private
   public :: yac_internal_cptr2char
   public :: yac_dble2cptr
 
   contains
 
 #ifndef YAC_CODE_COVERAGE_TEST
-#define YAC_FASSERT(exp, msg) IF (.NOT. exp) call yac_abort_message(msg, __FILE__, __LINE__)
-#define YAC_CHECK_STRING_LEN(routine, str) YAC_FASSERT(LEN_TRIM(str) < YAC_MAX_CHARLEN, "ERROR(" // TRIM(routine) // "): string " // TRIM(str) // "exceeds length of YAC_MAX_CHARLEN")
+#define YAC_FASSERT(exp, msg) IF (.NOT. exp) call yac_abort_message(TRIM(msg) // c_null_char, TRIM(__FILE__) // c_null_char, __LINE__)
+#define YAC_CHECK_STRING_LEN(routine, str) YAC_FASSERT(LEN_TRIM(str) < YAC_MAX_CHARLEN, "ERROR(" // TRIM(routine) // "): string '" // TRIM(str) // "' exceeds length of YAC_MAX_CHARLEN")
 #else
 #define YAC_FASSERT(exp, msg)
 #define YAC_CHECK_STRING_LEN(routine, str)
@@ -5724,7 +5727,7 @@ function yac_fget_grid_size( location, grid_id ) result (grid_size)
 
   use yac, dummy => yac_fget_grid_size
 
-  use, intrinsic :: iso_c_binding, ONLY: c_size_t, c_int
+  use, intrinsic :: iso_c_binding, ONLY: c_size_t, c_int, c_null_char
   implicit none
 
   interface
@@ -5757,7 +5760,7 @@ end function yac_fget_grid_size
 subroutine yac_fcompute_grid_cell_areas_real( &
   grid_id, nbr_cells, cell_areas )
 
-  use, intrinsic :: iso_c_binding, only: c_int, c_double
+  use, intrinsic :: iso_c_binding, only: c_int, c_double, c_null_char
   use yac, dummy => yac_fcompute_grid_cell_areas_real
 
   implicit none
@@ -5801,7 +5804,7 @@ end subroutine yac_fcompute_grid_cell_areas_real
 subroutine yac_fcompute_grid_cell_areas_dble( &
   grid_id, nbr_cells, cell_areas )
 
-  use, intrinsic :: iso_c_binding, only: c_int, c_double
+  use, intrinsic :: iso_c_binding, only: c_int, c_double, c_null_char
   use yac, dummy => yac_fcompute_grid_cell_areas_dble
 
   implicit none
@@ -5847,7 +5850,7 @@ function yac_fget_points_size( point_id ) result (points_size)
 
   use yac, dummy => yac_fget_points_size
 
-  use, intrinsic :: iso_c_binding, ONLY: c_size_t, c_int
+  use, intrinsic :: iso_c_binding, ONLY: c_size_t, c_int, c_null_char
   implicit none
 
   interface
