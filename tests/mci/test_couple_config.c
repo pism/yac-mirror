@@ -782,8 +782,7 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
   DEF_INTERP_STACK(10,
     ADD_INTERP(fixed, -1.0))
 
-  int ref_missing_definition_is_fatal =
-    !MISSING_DEFINITION_IS_FATAL_DEFAULT_VALUE;
+  int ref_missing_definition_is_fatal = 1;
 
   //---------------------------------------------------------------------------
   // testing date stuff
@@ -1402,8 +1401,7 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
   }
 
   if (rank == 1)
-    yac_couple_config_set_missing_definition_is_fatal(
-      couple_config, !MISSING_DEFINITION_IS_FATAL_DEFAULT_VALUE);
+    yac_couple_config_set_missing_definition_is_fatal(couple_config, 1);
 
   // synchronise coupling configuration across all processes
   yac_couple_config_sync(couple_config, MPI_COMM_WORLD, NULL);
