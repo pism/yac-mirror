@@ -24,22 +24,27 @@ static int compare_temp_edges(void const * a, void const * b) {
          (edge_a->vertex[1] < edge_b->vertex[1]);
 }
 
-static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_(
-  size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell_,
-  double *x_vertices, double *y_vertices, int *cell_to_vertex_,
+static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_base(
+  size_t nbr_vertices, size_t nbr_cells, size_t nbr_edges,
+  int *num_vertices_per_cell_,
+  double *x_vertices, double *y_vertices, yac_size_t_2_pointer edge_to_vertex,
+  size_t *cell_to_vertex, size_t *cell_to_edge,
   void (*LLtoXYZ_ptr)(double, double, double[])) {
 
+  // convert 2D coordinates to 3D
   yac_coordinate_pointer vertex_coordinates =
     xmalloc(nbr_vertices * sizeof(*vertex_coordinates));
   for (size_t i = 0; i < nbr_vertices; ++i)
     LLtoXYZ_ptr(
       x_vertices[i], y_vertices[i], &(vertex_coordinates[i][0]));
 
+  // make an internal copy of num_vertices_per_cell
   int * num_vertices_per_cell =
     xmalloc(nbr_cells * sizeof(*num_vertices_per_cell));
   memcpy(num_vertices_per_cell, num_vertices_per_cell_,
          nbr_cells * sizeof(*num_vertices_per_cell));
 
+  // generate cell_to_vertex_offsets
   size_t total_num_cell_corners = 0;
   size_t * cell_to_vertex_offsets =
     xmalloc(nbr_cells * sizeof(*cell_to_vertex_offsets));
@@ -48,27 +53,13 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_(
     total_num_cell_corners += (size_t)(num_vertices_per_cell[i]);
   }
 
-  for (size_t i = 0; i < total_num_cell_corners; ++i){
-    YAC_ASSERT_F(cell_to_vertex_[i] >= 0,
-      "ERROR(yac_generate_basic_grid_data_unstruct_): "
-      "Index %zu in cell_to_vertex (%d) is negative.",
-      i, cell_to_vertex_[i])
-      YAC_ASSERT_F((size_t)(cell_to_vertex_[i]) < nbr_vertices,
-      "ERROR(yac_generate_basic_grid_data_unstruct_): "
-      "Index %zu in cell_to_vertex (%d) is not smaller than nbr_vertices (%zu).",
-        i, cell_to_vertex_[i], nbr_vertices)
-  }
-
-  size_t * cell_to_vertex =
-    xmalloc(total_num_cell_corners * sizeof(*cell_to_vertex));
-  for (size_t i = 0; i < total_num_cell_corners; ++i)
-    cell_to_vertex[i] = (size_t)(cell_to_vertex_[i]);
-
+  // generate num_cells_per_vertex
   int * num_cells_per_vertex =
     xcalloc(nbr_vertices, sizeof(*num_cells_per_vertex));
   for (size_t i = 0; i < total_num_cell_corners; ++i)
     num_cells_per_vertex[cell_to_vertex[i]]++;
 
+  // generate vertex_to_cell
   size_t * vertex_to_cell =
     xmalloc(total_num_cell_corners * sizeof(*vertex_to_cell));
   size_t * vertex_to_cell_offsets =
@@ -83,46 +74,6 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_(
     for (size_t j = 0; j < curr_num_vertices; ++j, ++k)
       vertex_to_cell[vertex_to_cell_offsets[cell_to_vertex[k]+1]++] = i;
   }
-
-  struct temp_edge * temp_edges =
-    xmalloc(total_num_cell_corners * sizeof(*temp_edges));
-  for (size_t i = 0, offset = 0, k = 0; i < nbr_cells; ++i) {
-    size_t * curr_cell_to_vertex = cell_to_vertex + offset;
-    size_t curr_num_edges = num_vertices_per_cell[i];
-    offset += curr_num_edges;
-    for (size_t j = 0; j < curr_num_edges; ++j, ++k) {
-      int order =
-        curr_cell_to_vertex[j] > curr_cell_to_vertex[(j+1)%curr_num_edges];
-      temp_edges[k].vertex[order] = curr_cell_to_vertex[j];
-      temp_edges[k].vertex[order^1] = curr_cell_to_vertex[(j+1)%curr_num_edges];
-      temp_edges[k].cell_to_edge_idx = k;
-    }
-  }
-  qsort(temp_edges, total_num_cell_corners,
-        sizeof(*temp_edges), compare_temp_edges);
-
-  size_t * cell_to_edge =
-    xmalloc(total_num_cell_corners * sizeof(*cell_to_edge));
-  size_t nbr_edges = 0;
-  yac_size_t_2_pointer edge_to_vertex = (yac_size_t_2_pointer)temp_edges;
-  for (size_t i = 0, prev_indices[2] = {SIZE_MAX, SIZE_MAX};
-       i < total_num_cell_corners; ++i) {
-
-    size_t curr_cell_to_edge_idx = temp_edges[i].cell_to_edge_idx;
-    if ((prev_indices[0] != temp_edges[i].vertex[0]) ||
-        (prev_indices[1] != temp_edges[i].vertex[1])) {
-
-      prev_indices[0] = temp_edges[i].vertex[0];
-      prev_indices[1] = temp_edges[i].vertex[1];
-      edge_to_vertex[nbr_edges][0] = prev_indices[0];
-      edge_to_vertex[nbr_edges][1] = prev_indices[1];
-      ++nbr_edges;
-    }
-
-    cell_to_edge[curr_cell_to_edge_idx] = nbr_edges - 1;
-  }
-  edge_to_vertex =
-    xrealloc(edge_to_vertex, nbr_edges * sizeof(*edge_to_vertex));
 
   enum yac_edge_type * edge_type = xmalloc(nbr_edges * sizeof(*edge_type));
   for (size_t i = 0; i < nbr_edges; ++i) edge_type[i] = YAC_GREAT_CIRCLE_EDGE;
@@ -152,6 +103,83 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_(
   grid.num_total_vertices = nbr_vertices;
   grid.num_total_edges = nbr_edges;
   return grid;
+}
+
+static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_(
+  size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell,
+  double *x_vertices, double *y_vertices, int *cell_to_vertex_,
+  void (*LLtoXYZ_ptr)(double, double, double[])) {
+
+  // compute the sum of num_vertices_per_cell
+  size_t total_num_cell_corners = 0;
+  for (size_t i = 0; i < nbr_cells; ++i)
+    total_num_cell_corners += (size_t)(num_vertices_per_cell[i]);
+
+  // check consistency of cell_to_vertex
+  for (size_t i = 0; i < total_num_cell_corners; ++i){
+    YAC_ASSERT_F(cell_to_vertex_[i] >= 0,
+      "ERROR(yac_generate_basic_grid_data_unstruct_): "
+      "Index %zu in cell_to_vertex (%d) is negative.",
+      i, cell_to_vertex_[i])
+    YAC_ASSERT_F((size_t)(cell_to_vertex_[i]) < nbr_vertices,
+      "ERROR(yac_generate_basic_grid_data_unstruct_): "
+      "Index %zu in cell_to_vertex (%d) is not smaller than nbr_vertices (%zu).",
+        i, cell_to_vertex_[i], nbr_vertices)
+  }
+
+  // convert cell_to_vertex to size_t
+  size_t * cell_to_vertex =
+    xmalloc(total_num_cell_corners * sizeof(*cell_to_vertex));
+  for (size_t i = 0; i < total_num_cell_corners; ++i)
+    cell_to_vertex[i] = (size_t)(cell_to_vertex_[i]);
+
+  // generate temporary array containing edge information
+  struct temp_edge * temp_edges =
+    xmalloc(total_num_cell_corners * sizeof(*temp_edges));
+  for (size_t i = 0, offset = 0, k = 0; i < nbr_cells; ++i) {
+    size_t * curr_cell_to_vertex = cell_to_vertex + offset;
+    size_t curr_num_edges = num_vertices_per_cell[i];
+    offset += curr_num_edges;
+    for (size_t j = 0; j < curr_num_edges; ++j, ++k) {
+      int order =
+        curr_cell_to_vertex[j] > curr_cell_to_vertex[(j+1)%curr_num_edges];
+      temp_edges[k].vertex[order] = curr_cell_to_vertex[j];
+      temp_edges[k].vertex[order^1] = curr_cell_to_vertex[(j+1)%curr_num_edges];
+      temp_edges[k].cell_to_edge_idx = k;
+    }
+  }
+  qsort(temp_edges, total_num_cell_corners,
+        sizeof(*temp_edges), compare_temp_edges);
+
+  // generate cell_to_edge and edge_to_vertex; count total number of edges
+  size_t * cell_to_edge =
+    xmalloc(total_num_cell_corners * sizeof(*cell_to_edge));
+  size_t nbr_edges = 0;
+  yac_size_t_2_pointer edge_to_vertex = (yac_size_t_2_pointer)temp_edges;
+  for (size_t i = 0, prev_indices[2] = {SIZE_MAX, SIZE_MAX};
+       i < total_num_cell_corners; ++i) {
+
+    size_t curr_cell_to_edge_idx = temp_edges[i].cell_to_edge_idx;
+    if ((prev_indices[0] != temp_edges[i].vertex[0]) ||
+        (prev_indices[1] != temp_edges[i].vertex[1])) {
+
+      prev_indices[0] = temp_edges[i].vertex[0];
+      prev_indices[1] = temp_edges[i].vertex[1];
+      edge_to_vertex[nbr_edges][0] = prev_indices[0];
+      edge_to_vertex[nbr_edges][1] = prev_indices[1];
+      ++nbr_edges;
+    }
+
+    cell_to_edge[curr_cell_to_edge_idx] = nbr_edges - 1;
+  }
+  edge_to_vertex =
+    xrealloc(edge_to_vertex, nbr_edges * sizeof(*edge_to_vertex));
+
+  return
+    yac_generate_basic_grid_data_unstruct_base(
+      nbr_vertices, nbr_cells, nbr_edges, num_vertices_per_cell,
+      x_vertices, y_vertices, edge_to_vertex, cell_to_vertex, cell_to_edge,
+      LLtoXYZ_ptr);
 }
 
 struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct(
