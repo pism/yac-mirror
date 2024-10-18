@@ -310,6 +310,138 @@ int main (void) {
     yac_basic_grid_delete(grid);
   }
 
+  { // test yac_basic_grid_unstruct_edge_new
+
+    size_t nbr_vertices = 6;
+    size_t nbr_cells = 2;
+    size_t nbr_edges = 7;
+    int num_edges_per_cell[] = {4, 4};
+    double x_vertices[] = {0.0,0.1,0.0,0.1,0.0,0.1};
+    double y_vertices[] = {0.0,0.0,0.1,0.1,0.2,0.2};
+    int cell_to_edge[] = {0,2,3,1, 3,5,6,4};
+    int edge_to_vertex[] = {0,1, 0,2, 1,3, 2,3, 2,4, 3,5, 4,5};
+
+    struct yac_basic_grid * grid =
+      yac_basic_grid_unstruct_edge_new(
+        grid_name, nbr_vertices, nbr_cells, nbr_edges,
+        num_edges_per_cell, x_vertices, y_vertices,
+        cell_to_edge, edge_to_vertex);
+
+    struct yac_basic_grid_data ref_grid_data =
+      yac_generate_basic_grid_data_unstruct_edge(
+        nbr_vertices, nbr_cells, nbr_edges, num_edges_per_cell,
+        x_vertices, y_vertices, cell_to_edge, edge_to_vertex);
+    int const * ref_core_masks[NUM_LOCACTIONS] = {NULL, NULL, NULL};
+    size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
+
+    // some basic checks
+    check_basic_grid(
+      grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
+
+    // cleanup
+    yac_basic_grid_data_free(ref_grid_data);
+    yac_basic_grid_delete(grid);
+  }
+
+  { // test yac_basic_grid_unstruct_deg_new
+
+    size_t nbr_vertices = 6;
+    size_t nbr_cells = 2;
+    size_t nbr_edges = 7;
+    int num_edges_per_cell[] = {4, 4};
+    double x_vertices[] = {0.0,0.1,0.0,0.1,0.0,0.1};
+    double y_vertices[] = {0.0,0.0,0.1,0.1,0.2,0.2};
+    int cell_to_edge[] = {0,2,3,1, 3,5,6,4};
+    int edge_to_vertex[] = {0,1, 0,2, 1,3, 2,3, 2,4, 3,5, 4,5};
+
+    struct yac_basic_grid * grid =
+      yac_basic_grid_unstruct_edge_deg_new(
+        grid_name, nbr_vertices, nbr_cells, nbr_edges,
+        num_edges_per_cell, x_vertices, y_vertices,
+        cell_to_edge, edge_to_vertex);
+
+    struct yac_basic_grid_data ref_grid_data =
+      yac_generate_basic_grid_data_unstruct_edge_deg(
+        nbr_vertices, nbr_cells, nbr_edges, num_edges_per_cell,
+        x_vertices, y_vertices, cell_to_edge, edge_to_vertex);
+    int const * ref_core_masks[NUM_LOCACTIONS] = {NULL, NULL, NULL};
+    size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
+
+    // some basic checks
+    check_basic_grid(
+      grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
+
+    // cleanup
+    yac_basic_grid_data_free(ref_grid_data);
+    yac_basic_grid_delete(grid);
+  }
+
+  { // test yac_basic_grid_unstruct_ll_new
+
+    size_t nbr_vertices = 6;
+    size_t nbr_cells = 2;
+    size_t nbr_edges = 7;
+    int num_edges_per_cell[] = {4, 4};
+    double x_vertices[] = {0.0,0.1,0.0,0.1,0.0,0.1};
+    double y_vertices[] = {0.0,0.0,0.1,0.1,0.2,0.2};
+    int cell_to_edge[] = {0,2,3,1, 3,5,6,4};
+    int edge_to_vertex[] = {0,1, 0,2, 1,3, 2,3, 2,4, 3,5, 4,5};
+
+    struct yac_basic_grid * grid =
+      yac_basic_grid_unstruct_edge_ll_new(
+        grid_name, nbr_vertices, nbr_cells, nbr_edges,
+        num_edges_per_cell, x_vertices, y_vertices,
+        cell_to_edge, edge_to_vertex);
+
+    struct yac_basic_grid_data ref_grid_data =
+      yac_generate_basic_grid_data_unstruct_edge_ll(
+        nbr_vertices, nbr_cells, nbr_edges, num_edges_per_cell,
+        x_vertices, y_vertices, cell_to_edge, edge_to_vertex);
+    int const * ref_core_masks[NUM_LOCACTIONS] = {NULL, NULL, NULL};
+    size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
+
+    // some basic checks
+    check_basic_grid(
+      grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
+
+    // cleanup
+    yac_basic_grid_data_free(ref_grid_data);
+    yac_basic_grid_delete(grid);
+  }
+
+  { // test yac_basic_grid_unstruct_ll_deg_new
+
+    size_t nbr_vertices = 6;
+    size_t nbr_cells = 2;
+    size_t nbr_edges = 7;
+    int num_edges_per_cell[] = {4, 4};
+    double x_vertices[] = {0.0,0.1,0.0,0.1,0.0,0.1};
+    double y_vertices[] = {0.0,0.0,0.1,0.1,0.2,0.2};
+    int cell_to_edge[] = {0,2,3,1, 3,5,6,4};
+    int edge_to_vertex[] = {0,1, 0,2, 1,3, 2,3, 2,4, 3,5, 4,5};
+
+    struct yac_basic_grid * grid =
+      yac_basic_grid_unstruct_edge_ll_deg_new(
+        grid_name, nbr_vertices, nbr_cells, nbr_edges,
+        num_edges_per_cell, x_vertices, y_vertices,
+        cell_to_edge, edge_to_vertex);
+
+    struct yac_basic_grid_data ref_grid_data =
+      yac_generate_basic_grid_data_unstruct_edge_ll_deg(
+        nbr_vertices, nbr_cells, nbr_edges, num_edges_per_cell,
+        x_vertices, y_vertices, cell_to_edge, edge_to_vertex);
+    int const * ref_core_masks[NUM_LOCACTIONS] = {NULL, NULL, NULL};
+    size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
+
+    // some basic checks
+    check_basic_grid(
+      grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
+
+    // cleanup
+    yac_basic_grid_data_free(ref_grid_data);
+    yac_basic_grid_delete(grid);
+  }
+
   { // test yac_basic_grid_cloud_new
 
     size_t nbr_points = 6;

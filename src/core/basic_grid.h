@@ -91,6 +91,26 @@ struct yac_basic_grid * yac_basic_grid_unstruct_ll_deg_new(
   int *num_vertices_per_cell, double *x_vertices, double *y_vertices,
   int *cell_to_vertex);
 
+struct yac_basic_grid * yac_basic_grid_unstruct_edge_new(
+  char const * name, size_t nbr_vertices, size_t nbr_cells, size_t nbr_edges,
+  int *num_edges_per_cell, double *x_vertices, double *y_vertices,
+  int *cell_to_edge, int *edge_to_vertex);
+
+struct yac_basic_grid * yac_basic_grid_unstruct_edge_deg_new(
+  char const * name, size_t nbr_vertices, size_t nbr_cells, size_t nbr_edges,
+  int *num_edges_per_cell, double *x_vertices, double *y_vertices,
+  int *cell_to_edge, int *edge_to_vertex);
+
+struct yac_basic_grid * yac_basic_grid_unstruct_edge_ll_new(
+  char const * name, size_t nbr_vertices, size_t nbr_cells, size_t nbr_edges,
+  int *num_edges_per_cell, double *x_vertices, double *y_vertices,
+  int *cell_to_edge, int *edge_to_vertex);
+
+struct yac_basic_grid * yac_basic_grid_unstruct_edge_ll_deg_new(
+  char const * name, size_t nbr_vertices, size_t nbr_cells, size_t nbr_edges,
+  int *num_edges_per_cell, double *x_vertices, double *y_vertices,
+  int *cell_to_edge, int *edge_to_vertex);
+
 struct yac_basic_grid * yac_basic_grid_cloud_new(
   char const * name, size_t nbr_points, double *x_points, double *y_points);
 

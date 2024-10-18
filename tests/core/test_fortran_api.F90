@@ -26,6 +26,10 @@ PROGRAM main
   TYPE(c_ptr) :: basic_grid_unstruct_deg
   TYPE(c_ptr) :: basic_grid_unstruct_ll
   TYPE(c_ptr) :: basic_grid_unstruct_ll_deg
+  TYPE(c_ptr) :: basic_grid_unstruct_edge
+  TYPE(c_ptr) :: basic_grid_unstruct_edge_deg
+  TYPE(c_ptr) :: basic_grid_unstruct_edge_ll
+  TYPE(c_ptr) :: basic_grid_unstruct_edge_ll_deg
   TYPE(c_ptr) :: basic_grid_cloud
   TYPE(c_ptr) :: basic_grid_cloud_deg
   INTEGER(kind=c_size_t) :: num_cells
@@ -193,6 +197,66 @@ PROGRAM main
   num_edges = &
     yac_basic_grid_get_data_size_c( &
       basic_grid_unstruct_ll_deg, INT(YAC_LOC_EDGE, c_int))
+  CALL test(num_edges == 4_c_int)
+
+  ! unstructured grid (rad coords)
+  basic_grid_unstruct_edge = &
+    yac_basic_grid_unstruct_edge_new_c( &
+      "unstruct_edge_grid" // c_null_char, &
+      4_c_size_t, 1_c_size_t, 4_c_size_t, (/4_c_int/), &
+      (/-0.1_c_double, 0.1_c_double, 0.1_c_double, -0.1_c_double/), &
+      (/-0.1_c_double, -0.1_c_double, 0.1_c_double, 0.1_c_double/), &
+      (/0_c_int, 1_c_int, 2_c_int, 3_c_int/), &
+      (/0_c_int, 1_c_int, 1_c_int, 2_c_int, &
+        2_c_int, 3_c_int, 3_c_int, 0_c_int/))
+  num_edges = &
+    yac_basic_grid_get_data_size_c( &
+      basic_grid_unstruct_edge, INT(YAC_LOC_EDGE, c_int))
+  CALL test(num_edges == 4_c_int)
+
+  ! unstructured grid (deg coords)
+  basic_grid_unstruct_edge_deg = &
+    yac_basic_grid_unstruct_edge_deg_new_c( &
+      "unstruct_grid_edge_deg" // c_null_char, &
+      4_c_size_t, 1_c_size_t, 4_c_size_t, (/4_c_int/), &
+      (/-0.1_c_double, 0.1_c_double, 0.1_c_double, -0.1_c_double/), &
+      (/-0.1_c_double, -0.1_c_double, 0.1_c_double, 0.1_c_double/), &
+      (/0_c_int, 1_c_int, 2_c_int, 3_c_int/), &
+      (/0_c_int, 1_c_int, 1_c_int, 2_c_int, &
+        2_c_int, 3_c_int, 3_c_int, 0_c_int/))
+  num_edges = &
+    yac_basic_grid_get_data_size_c( &
+      basic_grid_unstruct_edge_deg, INT(YAC_LOC_EDGE, c_int))
+  CALL test(num_edges == 4_c_int)
+
+  ! unstructured grid (rad coords)
+  basic_grid_unstruct_edge_ll = &
+    yac_basic_grid_unstruct_edge_ll_new_c( &
+      "unstruct_grid_edge_ll" // c_null_char, &
+      4_c_size_t, 1_c_size_t, 4_c_size_t, (/4_c_int/), &
+      (/-0.1_c_double, 0.1_c_double, 0.1_c_double, -0.1_c_double/), &
+      (/-0.1_c_double, -0.1_c_double, 0.1_c_double, 0.1_c_double/), &
+      (/0_c_int, 1_c_int, 2_c_int, 3_c_int/), &
+      (/0_c_int, 1_c_int, 1_c_int, 2_c_int, &
+        2_c_int, 3_c_int, 3_c_int, 0_c_int/))
+  num_edges = &
+    yac_basic_grid_get_data_size_c( &
+      basic_grid_unstruct_edge_ll, INT(YAC_LOC_EDGE, c_int))
+  CALL test(num_edges == 4_c_int)
+
+  ! unstructured grid (deg coords)
+  basic_grid_unstruct_edge_ll_deg = &
+    yac_basic_grid_unstruct_edge_ll_deg_new_c( &
+      "unstruct_grid_edge_ll_deg" // c_null_char, &
+      4_c_size_t, 1_c_size_t, 4_c_size_t, (/4_c_int/), &
+      (/-0.1_c_double, 0.1_c_double, 0.1_c_double, -0.1_c_double/), &
+      (/-0.1_c_double, -0.1_c_double, 0.1_c_double, 0.1_c_double/), &
+      (/0_c_int, 1_c_int, 2_c_int, 3_c_int/), &
+      (/0_c_int, 1_c_int, 1_c_int, 2_c_int, &
+        2_c_int, 3_c_int, 3_c_int, 0_c_int/))
+  num_edges = &
+    yac_basic_grid_get_data_size_c( &
+      basic_grid_unstruct_edge_ll_deg, INT(YAC_LOC_EDGE, c_int))
   CALL test(num_edges == 4_c_int)
 
   ! cloud grid (rad coords)

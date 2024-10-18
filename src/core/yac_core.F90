@@ -396,6 +396,86 @@ module yac_core
       type(c_ptr) :: yac_basic_grid_unstruct_ll_deg_new_c
     end function yac_basic_grid_unstruct_ll_deg_new_c
 
+    function yac_basic_grid_unstruct_edge_new_c( &
+      name, nbr_vertices, nbr_cells, nbr_edges, num_edges_per_cell, &
+      x_vertices, y_vertices, cell_to_edge, edge_to_vertex) &
+      bind ( C, name='yac_basic_grid_unstruct_edge_new')
+
+      use, intrinsic :: iso_c_binding
+
+      character(kind=c_char)        :: name(*)
+      integer(kind=c_size_t), value :: nbr_vertices
+      integer(kind=c_size_t), value :: nbr_cells
+      integer(kind=c_size_t), value :: nbr_edges
+      integer(kind=c_int)           :: num_edges_per_cell(*)
+      real(kind=c_double)           :: x_vertices(*)
+      real(kind=c_double)           :: y_vertices(*)
+      integer(kind=c_int)           :: cell_to_edge(*)
+      integer(kind=c_int)           :: edge_to_vertex(*)
+
+      type(c_ptr) :: yac_basic_grid_unstruct_edge_new_c
+    end function yac_basic_grid_unstruct_edge_new_c
+
+    function yac_basic_grid_unstruct_edge_deg_new_c( &
+      name, nbr_vertices, nbr_cells, nbr_edges, num_edges_per_cell, &
+      x_vertices, y_vertices, cell_to_edge, edge_to_vertex) &
+      bind ( C, name='yac_basic_grid_unstruct_edge_deg_new')
+
+      use, intrinsic :: iso_c_binding
+
+      character(kind=c_char)        :: name(*)
+      integer(kind=c_size_t), value :: nbr_vertices
+      integer(kind=c_size_t), value :: nbr_cells
+      integer(kind=c_size_t), value :: nbr_edges
+      integer(kind=c_int)           :: num_edges_per_cell(*)
+      real(kind=c_double)           :: x_vertices(*)
+      real(kind=c_double)           :: y_vertices(*)
+      integer(kind=c_int)           :: cell_to_edge(*)
+      integer(kind=c_int)           :: edge_to_vertex(*)
+
+      type(c_ptr) :: yac_basic_grid_unstruct_edge_deg_new_c
+    end function yac_basic_grid_unstruct_edge_deg_new_c
+
+    function yac_basic_grid_unstruct_edge_ll_new_c( &
+      name, nbr_vertices, nbr_cells, nbr_edges, num_edges_per_cell, &
+      x_vertices, y_vertices, cell_to_edge, edge_to_vertex) &
+      bind ( C, name='yac_basic_grid_unstruct_edge_ll_new')
+
+      use, intrinsic :: iso_c_binding
+
+      character(kind=c_char)        :: name(*)
+      integer(kind=c_size_t), value :: nbr_vertices
+      integer(kind=c_size_t), value :: nbr_cells
+      integer(kind=c_size_t), value :: nbr_edges
+      integer(kind=c_int)           :: num_edges_per_cell(*)
+      real(kind=c_double)           :: x_vertices(*)
+      real(kind=c_double)           :: y_vertices(*)
+      integer(kind=c_int)           :: cell_to_edge(*)
+      integer(kind=c_int)           :: edge_to_vertex(*)
+
+      type(c_ptr) :: yac_basic_grid_unstruct_edge_ll_new_c
+    end function yac_basic_grid_unstruct_edge_ll_new_c
+
+    function yac_basic_grid_unstruct_edge_ll_deg_new_c( &
+      name, nbr_vertices, nbr_cells, nbr_edges, num_edges_per_cell, &
+      x_vertices, y_vertices, cell_to_edge, edge_to_vertex) &
+      bind ( C, name='yac_basic_grid_unstruct_edge_ll_deg_new')
+
+      use, intrinsic :: iso_c_binding
+
+      character(kind=c_char)        :: name(*)
+      integer(kind=c_size_t), value :: nbr_vertices
+      integer(kind=c_size_t), value :: nbr_cells
+      integer(kind=c_size_t), value :: nbr_edges
+      integer(kind=c_int)           :: num_edges_per_cell(*)
+      real(kind=c_double)           :: x_vertices(*)
+      real(kind=c_double)           :: y_vertices(*)
+      integer(kind=c_int)           :: cell_to_edge(*)
+      integer(kind=c_int)           :: edge_to_vertex(*)
+
+      type(c_ptr) :: yac_basic_grid_unstruct_edge_ll_deg_new_c
+    end function yac_basic_grid_unstruct_edge_ll_deg_new_c
+
     function yac_basic_grid_cloud_new_c( &
       name, nbr_points, x_points, y_points) &
       bind ( C, name='yac_basic_grid_cloud_new')
