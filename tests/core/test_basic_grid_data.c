@@ -1524,8 +1524,8 @@ int main (void) {
 
       size_t num_vertices = 9;
       size_t num_cells = 4;
-      double coord_x[9] = {-1,0,1, 719,720,721, -1,0,1};
-      double coord_y[9] = { 0,0,0, 1,1,1,        2,2,2};
+      double coord_x[9] = {0,1,2, 0+360,1-360,2+2*360, 0,1,2};
+      double coord_y[9] = { 0,0,0, 1,1,1, 2,2,2};
       int num_vertices_per_cell[4] = {4,4,4,4};
       int cell_to_vertex[16] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7};
 
@@ -1533,6 +1533,9 @@ int main (void) {
         yac_generate_basic_grid_data_unstruct_ll_deg(
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
+
+      test_grid_data_2x2(
+        unstruct_grid, "periodic unstructured lonlat 2d grid", REG2D);
 
       yac_basic_grid_data_free(unstruct_grid);
    }
