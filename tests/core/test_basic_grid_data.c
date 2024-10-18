@@ -704,6 +704,52 @@ int main (void) {
       yac_basic_grid_data_free(unstruct_grid);
    }
 
+   { // test setting up of 2d unstructured 1x1 grids
+     // with explicit edge definition
+
+      size_t num_vertices = 4;
+      size_t num_edges = 4;
+      size_t num_cells = 1;
+      double coord_x[4] = {0.5,1.5,0.5,1.5};
+      double coord_y[4] = {0.5,0.5,1.5,1.5};
+      int num_edges_per_cell[] = {4};
+      int cell_to_edge[] = {0,2,3,1};
+      int edge_to_vertex[] = {0,1, 0,2, 1,3, 2,3};
+
+      struct yac_basic_grid_data unstruct_edge_grid =
+        yac_generate_basic_grid_data_unstruct_edge_deg(
+          num_vertices, num_cells, num_edges, num_edges_per_cell,
+          coord_x, coord_y, cell_to_edge, edge_to_vertex);
+
+      test_grid_data_1x1(
+        unstruct_edge_grid, "unstructured edge 2d grid", UNSTRUCT);
+
+      yac_basic_grid_data_free(unstruct_edge_grid);
+   }
+
+   { // test setting up of 2d unstructured lonlat 1x1 grids
+     // with explicit edge definition
+
+      size_t num_vertices = 4;
+      size_t num_edges = 4;
+      size_t num_cells = 1;
+      double coord_x[4] = {0.5,1.5,0.5,1.5};
+      double coord_y[4] = {0.5,0.5,1.5,1.5};
+      int num_edges_per_cell[] = {4};
+      int cell_to_edge[] = {0,2,3,1};
+      int edge_to_vertex[] = {0,1, 0,2, 1,3, 2,3};
+
+      struct yac_basic_grid_data unstruct_edge_grid =
+        yac_generate_basic_grid_data_unstruct_edge_ll_deg(
+          num_vertices, num_cells, num_edges, num_edges_per_cell,
+          coord_x, coord_y, cell_to_edge, edge_to_vertex);
+
+      test_grid_data_1x1(
+        unstruct_edge_grid, "unstructured edge 2d grid", REG2D);
+
+      yac_basic_grid_data_free(unstruct_edge_grid);
+   }
+
    { // test setting up of 2d regular 2x2 grids
 
       double coord_x[3] = {0,1,2};
@@ -771,9 +817,60 @@ int main (void) {
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
 
-      test_grid_data_2x2(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
+      test_grid_data_2x2(
+        unstruct_grid, "unstructured lonlat 2d grid", REG2D);
 
       yac_basic_grid_data_free(unstruct_grid);
+   }
+
+   { // test setting up of unstructured 2x2 grids
+     // with explicit edge definition
+
+      size_t num_vertices = 9;
+      size_t num_edges = 12;
+      size_t num_cells = 4;
+      double coord_x[9] = {0,1,2,0,1,2,0,1,2};
+      double coord_y[9] = {0,0,0,1,1,1,2,2,2};
+      int num_edges_per_cell[4] = {4,4,4,4};
+      int cell_to_edge[] = {0,3,5,1, 2,4,7,3, 5,8,10,6, 7,9,11,8};
+      int edge_to_vertex[] = {0,1, 0,3, 1,2, 1,4, 2,5,
+                              3,4, 3,6, 4,5, 4,7, 5,8,
+                              6,7, 7,8};
+
+      struct yac_basic_grid_data unstruct_edge_grid =
+        yac_generate_basic_grid_data_unstruct_edge_deg(
+          num_vertices, num_cells, num_edges, num_edges_per_cell,
+          coord_x, coord_y, cell_to_edge, edge_to_vertex);
+
+      test_grid_data_2x2(
+        unstruct_edge_grid, "unstructured edge 2d grid", UNSTRUCT);
+
+      yac_basic_grid_data_free(unstruct_edge_grid);
+   }
+
+   { // test setting up of unstructured lonlat 2x2 grids
+     // with explicit edge definition
+
+      size_t num_vertices = 9;
+      size_t num_edges = 12;
+      size_t num_cells = 4;
+      double coord_x[9] = {0,1,2,0,1,2,0,1,2};
+      double coord_y[9] = {0,0,0,1,1,1,2,2,2};
+      int num_edges_per_cell[4] = {4,4,4,4};
+      int cell_to_edge[] = {0,3,5,1, 2,4,7,3, 5,8,10,6, 7,9,11,8};
+      int edge_to_vertex[] = {0,1, 0,3, 1,2, 1,4, 2,5,
+                              3,4, 3,6, 4,5, 4,7, 5,8,
+                              6,7, 7,8};
+
+      struct yac_basic_grid_data unstruct_edge_grid =
+        yac_generate_basic_grid_data_unstruct_edge_ll_deg(
+          num_vertices, num_cells, num_edges, num_edges_per_cell,
+          coord_x, coord_y, cell_to_edge, edge_to_vertex);
+
+      test_grid_data_2x2(
+        unstruct_edge_grid, "unstructured edge lonlat 2d grid", REG2D);
+
+      yac_basic_grid_data_free(unstruct_edge_grid);
    }
 
    { // test setting up of 2d regular 2x3 grids
@@ -852,6 +949,62 @@ int main (void) {
       yac_basic_grid_data_free(unstruct_grid);
    }
 
+   { // test setting up of unstructured 2x3 grids
+     // with explicit edge definition
+
+      size_t num_vertices = 12;
+      size_t num_cells = 6;
+      size_t num_edges = 17;
+      double coord_x[12] = {0,1,2,0,1,2,0,1,2,0,1,2};
+      double coord_y[12] = {0,0,0,1,1,1,2,2,2,3,3,3};
+      int num_edges_per_cell[6] = {4,4,4,4,4,4};
+      int cell_to_edge[] = {0,3,5,1, 2,4,7,3,
+                            5,8,10,6, 7,9,12,8,
+                            10,13,15,11, 12,14,16,13};
+      int edge_to_vertex[] = {0,1, 0,3, 1,2, 1,4, 2,5,
+                              3,4, 3,6, 4,5, 4,7, 5,8,
+                              6,7, 6,9, 7,8, 7,10, 8,11,
+                              9,10, 10,11};
+
+      struct yac_basic_grid_data unstruct_edge_grid =
+        yac_generate_basic_grid_data_unstruct_edge_deg(
+          num_vertices, num_cells, num_edges, num_edges_per_cell,
+          coord_x, coord_y, cell_to_edge, edge_to_vertex);
+
+      test_grid_data_2x3(
+        unstruct_edge_grid, "unstructured edge 2d grid", UNSTRUCT);
+
+      yac_basic_grid_data_free(unstruct_edge_grid);
+   }
+
+   { // test setting up of unstructured lonlat 2x3 grids
+     // with explicit edge definition
+
+      size_t num_vertices = 12;
+      size_t num_cells = 6;
+      size_t num_edges = 17;
+      double coord_x[12] = {0,1,2,0,1,2,0,1,2,0,1,2};
+      double coord_y[12] = {0,0,0,1,1,1,2,2,2,3,3,3};
+      int num_edges_per_cell[6] = {4,4,4,4,4,4};
+      int cell_to_edge[] = {0,3,5,1, 2,4,7,3,
+                            5,8,10,6, 7,9,12,8,
+                            10,13,15,11, 12,14,16,13};
+      int edge_to_vertex[] = {0,1, 0,3, 1,2, 1,4, 2,5,
+                              3,4, 3,6, 4,5, 4,7, 5,8,
+                              6,7, 6,9, 7,8, 7,10, 8,11,
+                              9,10, 10,11};
+
+      struct yac_basic_grid_data unstruct_edge_grid =
+        yac_generate_basic_grid_data_unstruct_edge_ll_deg(
+          num_vertices, num_cells, num_edges, num_edges_per_cell,
+          coord_x, coord_y, cell_to_edge, edge_to_vertex);
+
+      test_grid_data_2x3(
+        unstruct_edge_grid, "unstructured edge lonlat 2d grid", REG2D);
+
+      yac_basic_grid_data_free(unstruct_edge_grid);
+   }
+
    { // test setting up of 2d regular 3x3 grids
 
       double coord_x[] = {0,1,2,3};
@@ -928,6 +1081,62 @@ int main (void) {
       yac_basic_grid_data_free(unstruct_grid);
    }
 
+   { // test setting up of unstructured 3x3 grids
+     // with explicit edge definition
+
+      size_t num_vertices = 16;
+      size_t num_cells = 9;
+      size_t num_edges = 24;
+      double coord_x[] = {0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3};
+      double coord_y[] = {0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3};
+      int num_edges_per_cell[] = {4,4,4, 4,4,4, 4,4,4};
+      int cell_to_edge[] = {0,3,7,1, 2,5,9,3, 4,6,11,5,
+                            7,10,14,8, 9,12,16,10, 11,13,18,12,
+                            14,17,21,15, 16,19,22,17, 18,20,23,19};
+      int edge_to_vertex[] = {0,1, 0,4, 1,2, 1,5, 2,3, 2,6, 3,7,
+                              4,5, 4,8, 5,6, 5,9, 6,7, 6,10, 7,11,
+                              8,9, 8,12, 9,10, 9,13, 10,11, 10,14, 11,15,
+                              12,13, 13,14, 14,15};
+
+      struct yac_basic_grid_data unstruct_edge_grid =
+        yac_generate_basic_grid_data_unstruct_edge_deg(
+          num_vertices, num_cells, num_edges, num_edges_per_cell,
+          coord_x, coord_y, cell_to_edge, edge_to_vertex);
+
+      test_grid_data_3x3(
+        unstruct_edge_grid, "unstructured edge 2d grid", UNSTRUCT);
+
+      yac_basic_grid_data_free(unstruct_edge_grid);
+   }
+
+   { // test setting up of unstructured lonlat 3x3 grids
+     // with explicit edge definition
+
+      size_t num_vertices = 16;
+      size_t num_cells = 9;
+      size_t num_edges = 24;
+      double coord_x[] = {0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3};
+      double coord_y[] = {0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3};
+      int num_edges_per_cell[] = {4,4,4, 4,4,4, 4,4,4};
+      int cell_to_edge[] = {0,3,7,1, 2,5,9,3, 4,6,11,5,
+                            7,10,14,8, 9,12,16,10, 11,13,18,12,
+                            14,17,21,15, 16,19,22,17, 18,20,23,19};
+      int edge_to_vertex[] = {0,1, 0,4, 1,2, 1,5, 2,3, 2,6, 3,7,
+                              4,5, 4,8, 5,6, 5,9, 6,7, 6,10, 7,11,
+                              8,9, 8,12, 9,10, 9,13, 10,11, 10,14, 11,15,
+                              12,13, 13,14, 14,15};
+
+      struct yac_basic_grid_data unstruct_edge_grid =
+        yac_generate_basic_grid_data_unstruct_edge_ll_deg(
+          num_vertices, num_cells, num_edges, num_edges_per_cell,
+          coord_x, coord_y, cell_to_edge, edge_to_vertex);
+
+      test_grid_data_3x3(
+        unstruct_edge_grid, "unstructured edge lonlat 2d grid", REG2D);
+
+      yac_basic_grid_data_free(unstruct_edge_grid);
+   }
+
    { // test setting up of 2d regular 3x2 grids
 
       double coord_x[] = {0,1,2,3};
@@ -1002,6 +1211,58 @@ int main (void) {
       yac_basic_grid_data_free(unstruct_grid);
    }
 
+   { // test setting up of unstructured 3x2 grids
+     // with explicit edge definition
+
+      size_t num_vertices = 12;
+      size_t num_cells = 6;
+      size_t num_edges = 17;
+      double coord_x[] = {0,1,2,3,0,1,2,3,0,1,2,3};
+      double coord_y[] = {0,0,0,0,1,1,1,1,2,2,2,2};
+      int num_edges_per_cell[] = {4,4,4, 4,4,4};
+      int cell_to_edge[] = {0,3,7,1, 2,5,9,3, 4,6,11,5,
+                            7,10,14,8, 9,12,15,10, 11,13,16,12};
+      int edge_to_vertex[] = {0,1, 0,4, 1,2, 1,5, 2,3, 2,6, 3,7,
+                              4,5, 4,8, 5,6, 5,9, 6,7, 6,10, 7,11,
+                              8,9, 9,10, 10,11};
+
+      struct yac_basic_grid_data unstruct_edge_grid =
+        yac_generate_basic_grid_data_unstruct_edge_deg(
+          num_vertices, num_cells, num_edges, num_edges_per_cell,
+          coord_x, coord_y, cell_to_edge, edge_to_vertex);
+
+      test_grid_data_3x2(
+        unstruct_edge_grid, "unstructured edge 2d grid", UNSTRUCT);
+
+      yac_basic_grid_data_free(unstruct_edge_grid);
+   }
+
+   { // test setting up of unstructured lonlat 3x2 grids
+     // with explicit edge definition
+
+      size_t num_vertices = 12;
+      size_t num_cells = 6;
+      size_t num_edges = 17;
+      double coord_x[] = {0,1,2,3,0,1,2,3,0,1,2,3};
+      double coord_y[] = {0,0,0,0,1,1,1,1,2,2,2,2};
+      int num_edges_per_cell[] = {4,4,4, 4,4,4};
+      int cell_to_edge[] = {0,3,7,1, 2,5,9,3, 4,6,11,5,
+                            7,10,14,8, 9,12,15,10, 11,13,16,12};
+      int edge_to_vertex[] = {0,1, 0,4, 1,2, 1,5, 2,3, 2,6, 3,7,
+                              4,5, 4,8, 5,6, 5,9, 6,7, 6,10, 7,11,
+                              8,9, 9,10, 10,11};
+
+      struct yac_basic_grid_data unstruct_edge_grid =
+        yac_generate_basic_grid_data_unstruct_edge_ll_deg(
+          num_vertices, num_cells, num_edges, num_edges_per_cell,
+          coord_x, coord_y, cell_to_edge, edge_to_vertex);
+
+      test_grid_data_3x2(
+        unstruct_edge_grid, "unstructured edge lonlat 2d grid", REG2D);
+
+      yac_basic_grid_data_free(unstruct_edge_grid);
+   }
+
    { // test setting up of 2d regular 1x4 grids
 
       double coord_x[] = {0,1};
@@ -1074,6 +1335,54 @@ int main (void) {
       yac_basic_grid_data_free(unstruct_grid);
    }
 
+   { // test setting up of unstructured 1x4 grids
+     // with explicit edge definition
+
+      size_t num_vertices = 10;
+      size_t num_cells = 4;
+      size_t num_edges = 13;
+      double coord_x[] = {0,1,0,1,0,1,0,1,0,1};
+      double coord_y[] = {0,0,1,1,2,2,3,3,4,4};
+      int num_edges_per_cell[] = {4,4,4,4};
+      int cell_to_edge[] = {0,2,3,1, 3,5,6,4, 6,8,9,7, 9,11,12,10};
+      int edge_to_vertex[] = {0,1, 0,2, 1,3, 2,3, 2,4, 3,5, 4,5,
+                              4,6, 5,7, 6,7, 6,8, 7,9, 8,9};
+
+      struct yac_basic_grid_data unstruct_edge_grid =
+        yac_generate_basic_grid_data_unstruct_edge_deg(
+          num_vertices, num_cells, num_edges, num_edges_per_cell,
+          coord_x, coord_y, cell_to_edge, edge_to_vertex);
+
+      test_grid_data_1x4(
+        unstruct_edge_grid, "unstructured edge 2d grid", UNSTRUCT);
+
+      yac_basic_grid_data_free(unstruct_edge_grid);
+   }
+
+   { // test setting up of unstructured lonlat 1x4 grids
+     // with explicit edge definition
+
+      size_t num_vertices = 10;
+      size_t num_cells = 4;
+      size_t num_edges = 13;
+      double coord_x[] = {0,1,0,1,0,1,0,1,0,1};
+      double coord_y[] = {0,0,1,1,2,2,3,3,4,4};
+      int num_edges_per_cell[] = {4,4,4,4};
+      int cell_to_edge[] = {0,2,3,1, 3,5,6,4, 6,8,9,7, 9,11,12,10};
+      int edge_to_vertex[] = {0,1, 0,2, 1,3, 2,3, 2,4, 3,5, 4,5,
+                              4,6, 5,7, 6,7, 6,8, 7,9, 8,9};
+
+      struct yac_basic_grid_data unstruct_edge_grid =
+        yac_generate_basic_grid_data_unstruct_edge_ll_deg(
+          num_vertices, num_cells, num_edges, num_edges_per_cell,
+          coord_x, coord_y, cell_to_edge, edge_to_vertex);
+
+      test_grid_data_1x4(
+        unstruct_edge_grid, "unstructured edge 2d grid", REG2D);
+
+      yac_basic_grid_data_free(unstruct_edge_grid);
+   }
+
    { // test setting up of 2d regular 4x1 grids
 
       double coord_x[] = {0,1,2,3,4};
@@ -1107,24 +1416,7 @@ int main (void) {
 
       yac_basic_grid_data_free(reg_grid);
    }
-#ifdef NOT_YET_SUPPORTED
-   { // test setting up of cyclic 2d regular 6x4 grids (that cover the pole)
 
-      double coord_x[] = {0,60,120,180,240};
-      double coord_y[] = {-90,45,0,45,90};
-
-      size_t num_vertices[2] = {5,4};
-      int cyclic[2] = {1,0};
-
-      struct yac_basic_grid_data reg_grid =
-        yac_generate_basic_grid_data_reg_2d_deg(
-          num_vertices, cyclic, coord_x, coord_y);
-
-      // test_grid_data_6x4_cyclic_pole(reg_grid, "regular 2d grid", REG2D);
-
-      yac_basic_grid_data_free(reg_grid);
-   }
-#endif
    { // test setting up of unstructured 4x1 grids
 
       size_t num_vertices = 10;
@@ -1178,6 +1470,54 @@ int main (void) {
       test_grid_data_4x1(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
 
       yac_basic_grid_data_free(unstruct_grid);
+   }
+
+   { // test setting up of unstructured 4x1 grids
+     // with explicit edge definition
+
+      size_t num_vertices = 10;
+      size_t num_cells = 4;
+      size_t num_edges = 13;
+      double coord_x[] = {0,1,2,3,4, 0,1,2,3,4};
+      double coord_y[] = {0,0,0,0,0, 1,1,1,1,1};
+      int num_edges_per_cell[] = {4,4,4,4};
+      int cell_to_edge[] = {0,3,9,1, 2,5,10,3, 4,7,11,5, 6,8,12,7};
+      int edge_to_vertex  [] = {0,1, 0,5, 1,2, 1,6, 2,3, 2,7, 3,4, 3,8, 4,9,
+                         5,6, 6,7, 7,8, 8,9};
+
+      struct yac_basic_grid_data unstruct_edge_grid =
+        yac_generate_basic_grid_data_unstruct_edge_deg(
+          num_vertices, num_cells, num_edges, num_edges_per_cell,
+          coord_x, coord_y, cell_to_edge, edge_to_vertex);
+
+      test_grid_data_4x1(
+        unstruct_edge_grid, "unstructured edge 2d grid", UNSTRUCT);
+
+      yac_basic_grid_data_free(unstruct_edge_grid);
+   }
+
+   { // test setting up of unstructured lonlat 4x1 grids
+     // with explicit edge definition
+
+      size_t num_vertices = 10;
+      size_t num_cells = 4;
+      size_t num_edges = 13;
+      double coord_x[] = {0,1,2,3,4, 0,1,2,3,4};
+      double coord_y[] = {0,0,0,0,0, 1,1,1,1,1};
+      int num_edges_per_cell[] = {4,4,4,4};
+      int cell_to_edge[] = {0,3,9,1, 2,5,10,3, 4,7,11,5, 6,8,12,7};
+      int edge_to_vertex  [] = {0,1, 0,5, 1,2, 1,6, 2,3, 2,7, 3,4, 3,8, 4,9,
+                         5,6, 6,7, 7,8, 8,9};
+
+      struct yac_basic_grid_data unstruct_edge_grid =
+        yac_generate_basic_grid_data_unstruct_edge_ll_deg(
+          num_vertices, num_cells, num_edges, num_edges_per_cell,
+          coord_x, coord_y, cell_to_edge, edge_to_vertex);
+
+      test_grid_data_4x1(
+        unstruct_edge_grid, "unstructured edge lonlat 2d grid", REG2D);
+
+      yac_basic_grid_data_free(unstruct_edge_grid);
    }
 
    { // test periodic coordinates
@@ -1245,6 +1585,25 @@ int main (void) {
 
       yac_basic_grid_data_free(cloud_grid);
    }
+
+#ifdef NOT_YET_SUPPORTED
+   { // test setting up of cyclic 2d regular 6x4 grids (that cover the pole)
+
+      double coord_x[] = {0,60,120,180,240};
+      double coord_y[] = {-90,45,0,45,90};
+
+      size_t num_vertices[2] = {5,4};
+      int cyclic[2] = {1,0};
+
+      struct yac_basic_grid_data reg_grid =
+        yac_generate_basic_grid_data_reg_2d_deg(
+          num_vertices, cyclic, coord_x, coord_y);
+
+      // test_grid_data_6x4_cyclic_pole(reg_grid, "regular 2d grid", REG2D);
+
+      yac_basic_grid_data_free(reg_grid);
+   }
+#endif
 
    return TEST_EXIT_CODE;
 }
