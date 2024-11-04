@@ -354,13 +354,9 @@ static int vector_is_between_lat (
 
    double temp = b_0 - (b_1 * a_0) / a_1;
 
-   YAC_ASSERT(
-      (fabs(temp) > tol),
-      "ERROR(vector_is_between_lat): "
-      "routine does not support zero length edges")
-   /*// if a and b are nearly identical
+   // if a and b are nearly identical
    if (fabs(temp) < tol)
-     return (fabs(a_0 - p_0) < tol) && (fabs(a_1 - p_1) < tol);*/
+     return (fabs(a_0 - p_0) < tol) && (fabs(a_1 - p_1) < tol);
 
    double beta = (p_0 - (p_1 * a_0) / a_1) / temp;
 
