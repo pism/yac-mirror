@@ -61,7 +61,8 @@ check_PROGRAMS += \
     test_abort_c.x \
     test_def_comps.x \
     test_def_datetime.x \
-    test_def_grid.x \
+    test_def_grid_dble.x \
+    test_def_grid_real.x \
     test_def_mask.x \
     test_def_points.x \
     test_init_comm_final.x \
@@ -226,9 +227,13 @@ test_def_datetime_x_LDADD = $(FCLDADD)
 test_def_datetime_x_SOURCES = test_def_datetime.F90
 test_def_datetime.$(OBJEXT): $(utest_FCDEPS)
 
-test_def_grid_x_LDADD = $(FCLDADD)
-test_def_grid_x_SOURCES = test_def_grid.F90
-test_def_grid.$(OBJEXT): $(utest_FCDEPS)
+test_def_grid_dble_x_LDADD = $(FCLDADD)
+test_def_grid_dble_x_SOURCES = test_def_grid_dble.F90 test_def_grid.inc
+test_def_grid_dble.$(OBJEXT): $(utest_FCDEPS) test_def_grid.inc
+
+test_def_grid_real_x_LDADD = $(FCLDADD)
+test_def_grid_real_x_SOURCES = test_def_grid_real.F90 test_def_grid.inc
+test_def_grid_real.$(OBJEXT): $(utest_FCDEPS) test_def_grid.inc
 
 test_def_mask_x_LDADD = $(FCLDADD)
 test_def_mask_x_SOURCES = test_def_mask.F90

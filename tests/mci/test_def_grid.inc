@@ -4,12 +4,20 @@
 
 #include "test_macros.inc"
 
+#ifndef TEST_PRECISION
+#error "TEST_PRECISION is not defined"
+#endif
+
 program test_def_grid
 
   use utest
   use yac
 
   implicit none
+
+  INTEGER, PARAMETER :: sp = SELECTED_REAL_KIND(6, 37)   !< single precision
+  INTEGER, PARAMETER :: dp = SELECTED_REAL_KIND(15, 307) !< double precision
+  INTEGER, PARAMETER :: wp = TEST_PRECISION              !< selected working precision
 
   integer :: comp_id
   integer :: grid_id
@@ -26,13 +34,8 @@ program test_def_grid
   integer            :: cell_to_vertex_nu(nbr_connections)
   integer            :: cell_to_vertex_nu_ll(nbr_connections_ll)
 
-#ifdef __use_REAL
-  real :: x_vertices(nbr_vertices)
-  real :: y_vertices(nbr_vertices)
-#else
-  double precision :: x_vertices(nbr_vertices)
-  double precision :: y_vertices(nbr_vertices)
-#endif
+  real(wp) :: x_vertices(nbr_vertices)
+  real(wp) :: y_vertices(nbr_vertices)
 
   integer :: cell_to_vertex(nbr_vertices_per_cell,nbr_cells)
 
