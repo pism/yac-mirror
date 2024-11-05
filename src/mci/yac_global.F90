@@ -2106,7 +2106,7 @@ subroutine yac_fdef_grid_nonuniform_dble ( grid_name,             &
        integer ( kind=c_int    )               :: nbr_vertices_per_cell(nbr_cells)
        real    ( kind=c_double )               :: x_vertices(nbr_vertices)
        real    ( kind=c_double )               :: y_vertices(nbr_vertices)
-       integer ( kind=c_int    )               :: cell_to_vertex(nbr_cells,nbr_vertices)
+       integer ( kind=c_int    )               :: cell_to_vertex(*)
        integer ( kind=c_int    )               :: grid_id
 
      end subroutine yac_cdef_grid_unstruct_c
@@ -2129,7 +2129,7 @@ subroutine yac_fdef_grid_nonuniform_dble ( grid_name,             &
        integer ( kind=c_int    )               :: nbr_vertices_per_cell(nbr_cells)
        real    ( kind=c_double )               :: x_vertices(nbr_vertices)
        real    ( kind=c_double )               :: y_vertices(nbr_vertices)
-       integer ( kind=c_int    )               :: cell_to_vertex(nbr_cells,nbr_vertices)
+       integer ( kind=c_int    )               :: cell_to_vertex(*)
        integer ( kind=c_int    )               :: grid_id
 
      end subroutine yac_cdef_grid_unstruct_ll_c
@@ -2307,7 +2307,7 @@ subroutine yac_fdef_grid_unstruct_dble ( grid_name,                &
        integer ( kind=c_int    )               :: nbr_vertices_per_cell(nbr_cells)
        real    ( kind=c_double )               :: x_vertices(nbr_vertices)
        real    ( kind=c_double )               :: y_vertices(nbr_vertices)
-       integer ( kind=c_int    )               :: cell_to_vertex(nbr_cells,nbr_vertices)
+       integer ( kind=c_int    )               :: cell_to_vertex(*)
        integer ( kind=c_int    )               :: grid_id
 
      end subroutine yac_cdef_grid_unstruct_c
@@ -2330,7 +2330,7 @@ subroutine yac_fdef_grid_unstruct_dble ( grid_name,                &
        integer ( kind=c_int    )               :: nbr_vertices_per_cell(nbr_cells)
        real    ( kind=c_double )               :: x_vertices(nbr_vertices)
        real    ( kind=c_double )               :: y_vertices(nbr_vertices)
-       integer ( kind=c_int    )               :: cell_to_vertex(nbr_cells,nbr_vertices)
+       integer ( kind=c_int    )               :: cell_to_vertex(*)
        integer ( kind=c_int    )               :: grid_id
 
      end subroutine yac_cdef_grid_unstruct_ll_c
