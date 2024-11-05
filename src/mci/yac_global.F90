@@ -6986,6 +6986,133 @@ function yac_fget_field_name_from_field_id ( field_id ) &
 
 ! ---------------------------------------------------------------------
 
+subroutine yac_fget_field_source ( tgt_comp_name,   &
+                                  tgt_grid_name,   &
+                                  tgt_field_name,  &
+                                  src_comp_name,   &
+                                  src_grid_name,   &
+                                  src_field_name )
+
+  use yac, dummy => yac_fget_field_source
+  use, intrinsic :: iso_c_binding, only: c_null_char, c_ptr
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+
+     subroutine yac_cget_field_source_c ( tgt_comp_name,  &
+                                        tgt_grid_name,  &
+                                        tgt_field_name, &
+                                        src_comp_name,  &
+                                        src_grid_name,  &
+                                        src_field_name) &
+       bind ( c, name='yac_cget_field_source' )
+
+       use, intrinsic :: iso_c_binding, only : c_ptr, c_char
+
+       character( kind=c_char), dimension(*), intent(in)  :: tgt_comp_name
+       character( kind=c_char), dimension(*), intent(in)  :: tgt_grid_name
+       character( kind=c_char), dimension(*), intent(in)  :: tgt_field_name
+       type(c_ptr)  :: src_comp_name
+       type(c_ptr)  :: src_grid_name
+       type(c_ptr)  :: src_field_name
+
+     end subroutine  yac_cget_field_source_c
+
+  end interface
+
+  character(len=*), intent(in) :: tgt_comp_name
+  character(len=*), intent(in) :: tgt_grid_name
+  character(len=*), intent(in) :: tgt_field_name
+  character(len=:), ALLOCATABLE :: src_comp_name
+  character(len=:), ALLOCATABLE :: src_grid_name
+  character(len=:), ALLOCATABLE :: src_field_name
+
+  type(c_ptr)  :: src_comp_name_c
+  type(c_ptr)  :: src_grid_name_c
+  type(c_ptr)  :: src_field_name_c
+
+  CALL yac_cget_field_source_c ( TRIM(tgt_comp_name) // c_null_char,  &
+                                 TRIM(tgt_grid_name) // c_null_char,  &
+                                 TRIM(tgt_field_name) // c_null_char, &
+                                 src_comp_name_c,                     &
+                                 src_grid_name_c,                     &
+                                 src_field_name_c)
+
+  src_comp_name = yac_internal_cptr2char(src_comp_name_c)
+  src_grid_name = yac_internal_cptr2char(src_grid_name_c)
+  src_field_name = yac_internal_cptr2char(src_field_name_c)
+
+end subroutine yac_fget_field_source
+
+subroutine yac_fget_field_source_instance ( yac_instance_id, &
+                                            tgt_comp_name,   &
+                                            tgt_grid_name,   &
+                                            tgt_field_name,  &
+                                            src_comp_name,   &
+                                            src_grid_name,   &
+                                            src_field_name )
+
+  use yac, dummy => yac_fget_field_source_instance
+  use, intrinsic :: iso_c_binding, only: c_null_char, c_ptr
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+
+     subroutine yac_cget_field_source_instance_c ( yac_instance_id, &
+                                                   tgt_comp_name,  &
+                                                   tgt_grid_name,  &
+                                                   tgt_field_name, &
+                                                   src_comp_name,  &
+                                                   src_grid_name,  &
+                                                   src_field_name) &
+       bind ( c, name='yac_cget_field_source_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_ptr, c_char, c_int
+
+       integer( kind=c_int ), intent(in), value :: yac_instance_id
+       character( kind=c_char), dimension(*), intent(in)  :: tgt_comp_name
+       character( kind=c_char), dimension(*), intent(in)  :: tgt_grid_name
+       character( kind=c_char), dimension(*), intent(in)  :: tgt_field_name
+       type(c_ptr)  :: src_comp_name
+       type(c_ptr)  :: src_grid_name
+       type(c_ptr)  :: src_field_name
+
+     end subroutine  yac_cget_field_source_instance_c
+
+  end interface
+
+  integer, intent(in) :: yac_instance_id
+  character(len=*), intent(in) :: tgt_comp_name
+  character(len=*), intent(in) :: tgt_grid_name
+  character(len=*), intent(in) :: tgt_field_name
+  character(len=:), ALLOCATABLE :: src_comp_name
+  character(len=:), ALLOCATABLE :: src_grid_name
+  character(len=:), ALLOCATABLE :: src_field_name
+
+  type(c_ptr)  :: src_comp_name_c
+  type(c_ptr)  :: src_grid_name_c
+  type(c_ptr)  :: src_field_name_c
+
+  CALL yac_cget_field_source_instance_c ( yac_instance_id,                     &
+                                          TRIM(tgt_comp_name) // c_null_char,  &
+                                          TRIM(tgt_grid_name) // c_null_char,  &
+                                          TRIM(tgt_field_name) // c_null_char, &
+                                          src_comp_name_c,                     &
+                                          src_grid_name_c,                     &
+                                          src_field_name_c)
+
+  src_comp_name = yac_internal_cptr2char(src_comp_name_c)
+  src_grid_name = yac_internal_cptr2char(src_grid_name_c)
+  src_field_name = yac_internal_cptr2char(src_field_name_c)
+
+end subroutine yac_fget_field_source_instance
+
+! ---------------------------------------------------------------------
+
 function yac_fget_timestep_from_field_id ( field_id ) result(string)
 
    use yac, dummy => yac_fget_timestep_from_field_id

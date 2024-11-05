@@ -2596,6 +2596,42 @@ module yac
 
   ! ---------------------------------------------------------------------
 
+  interface yac_fget_field_source
+
+     subroutine yac_fget_field_source ( tgt_comp_name,   &
+                                        tgt_grid_name,   &
+                                        tgt_field_name,  &
+                                        src_comp_name,   &
+                                        src_grid_name,   &
+                                        src_field_name )
+       character(len=*), intent(in) :: tgt_comp_name
+       character(len=*), intent(in) :: tgt_grid_name
+       character(len=*), intent(in) :: tgt_field_name
+       character(len=:), ALLOCATABLE :: src_comp_name
+       character(len=:), ALLOCATABLE :: src_grid_name
+       character(len=:), ALLOCATABLE :: src_field_name
+     end subroutine yac_fget_field_source
+
+     subroutine yac_fget_field_source_instance ( yac_instance_id, &
+                                                 tgt_comp_name,   &
+                                                 tgt_grid_name,   &
+                                                 tgt_field_name,  &
+                                                 src_comp_name,   &
+                                                 src_grid_name,   &
+                                                 src_field_name )
+       integer, intent(in) :: yac_instance_id
+       character(len=*), intent(in) :: tgt_comp_name
+       character(len=*), intent(in) :: tgt_grid_name
+       character(len=*), intent(in) :: tgt_field_name
+       character(len=:), ALLOCATABLE :: src_comp_name
+       character(len=:), ALLOCATABLE :: src_grid_name
+       character(len=:), ALLOCATABLE :: src_field_name
+     end subroutine yac_fget_field_source_instance
+
+  end interface yac_fget_field_source
+
+  ! ---------------------------------------------------------------------
+
   interface yac_fget_field_timestep
 
 

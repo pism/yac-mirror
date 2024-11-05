@@ -155,6 +155,20 @@ static void run_comp_a(char const * config_dir) {
   int ierror;
   yac_cenddef();
 
+  { // test yac_cget_field_source
+    const char* src_comp_name;
+    const char* src_grid_name;
+    const char* src_field_name;
+    yac_cget_field_source(
+      "comp_B", "grid_B", "A_to_B_tgt",
+      &src_comp_name, &src_grid_name, &src_field_name);
+
+    if (strcmp(src_comp_name, "comp_A") ||
+        strcmp(src_grid_name, "grid_A") ||
+        strcmp(src_field_name, "A_to_B_src"))
+      PUT_ERR("ERROR in yac_cget_field_source");
+  }
+
   // move data from comp_A to comp_B
   {
     double send_field_data[2] = {3.0, 4.0};
@@ -254,6 +268,20 @@ static void run_comp_b(char const * config_dir) {
   // generate coupling
   int ierror;
   yac_cenddef_instance(default_instance_id);
+
+  { // test yac_cget_field_source_instance
+    const char* src_comp_name;
+    const char* src_grid_name;
+    const char* src_field_name;
+    yac_cget_field_source_instance(
+      default_instance_id, "comp_B", "grid_B", "A_to_B_tgt",
+      &src_comp_name, &src_grid_name, &src_field_name);
+
+    if (strcmp(src_comp_name, "comp_A") ||
+        strcmp(src_grid_name, "grid_A") ||
+        strcmp(src_field_name, "A_to_B_src"))
+      PUT_ERR("ERROR in yac_cget_field_source");
+  }
 
   // get data from comp_A
   double recv_field_data[2] = {-1.0, -1.0};

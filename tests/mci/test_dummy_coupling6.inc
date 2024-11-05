@@ -130,6 +130,10 @@ CONTAINS
 
     TYPE(YAC_PTR_TYPE) :: send_field_ptr(2, collection_size)
 
+    CHARACTER (LEN=:), ALLOCATABLE :: src_comp_name
+    CHARACTER (LEN=:), ALLOCATABLE :: src_grid_name
+    CHARACTER (LEN=:), ALLOCATABLE :: src_field_name
+
     ! initialise YAC default instance
     CALL yac_finit()
     default_instance_id = yac_fget_default_instance_id()
@@ -186,6 +190,14 @@ CONTAINS
 
     ! generate coupling
     CALL yac_fenddef()
+
+    ! test yac_fget_field_source
+    CALL yac_fget_field_source( &
+      'comp_B', 'grid_B', 'A_to_B_tgt', &
+      src_comp_name, src_grid_name, src_field_name)
+    CALL test(src_comp_name == 'comp_A')
+    CALL test(src_grid_name == 'grid_A')
+    CALL test(src_field_name == 'A_to_B_src')
 
     ! move data from comp_A to comp_B
     cell_data = (/3.0, 4.0/)
@@ -249,6 +261,10 @@ CONTAINS
     INTEGER :: send_info, recv_info
     TYPE(YAC_PTR_TYPE) :: recv_field_ptr(collection_size)
 
+    CHARACTER (LEN=:), ALLOCATABLE :: src_comp_name
+    CHARACTER (LEN=:), ALLOCATABLE :: src_grid_name
+    CHARACTER (LEN=:), ALLOCATABLE :: src_field_name
+
     ! initialise YAC default instance
     CALL yac_finit(default_instance_id)
     CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
@@ -294,6 +310,14 @@ CONTAINS
 
     ! generate coupling
     CALL yac_fenddef(default_instance_id)
+
+    ! test yac_fget_field_source
+    CALL yac_fget_field_source( &
+      default_instance_id, 'comp_B', 'grid_B', 'A_to_B_tgt', &
+      src_comp_name, src_grid_name, src_field_name)
+    CALL test(src_comp_name == 'comp_A')
+    CALL test(src_grid_name == 'grid_A')
+    CALL test(src_field_name == 'A_to_B_src')
 
     ! move data from comp_A to comp_B
     recv_field_B = DUMMY_VALUE

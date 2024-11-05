@@ -3339,6 +3339,31 @@ int yac_cget_field_role ( const char* comp_name, const char* grid_name,
     grid_name, field_name);
 }
 
+void yac_cget_field_source_instance ( int yac_instance_id,
+  const char* tgt_comp_name, const char* tgt_grid_name,
+  const char* tgt_field_name, const char** src_comp_name,
+  const char** src_grid_name, const char** src_field_name ) {
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  struct yac_couple_config * couple_config =
+    yac_instance_get_couple_config(instance);
+  yac_couple_config_get_field_source(
+    couple_config,
+    tgt_comp_name, tgt_grid_name, tgt_field_name,
+    src_comp_name, src_grid_name, src_field_name);
+}
+
+void yac_cget_field_source (
+  const char* tgt_comp_name, const char* tgt_grid_name,
+  const char* tgt_field_name, const char** src_comp_name,
+  const char** src_grid_name, const char** src_field_name ) {
+  check_default_instance_id("yac_cget_field_source");
+  yac_cget_field_source_instance(
+    default_instance_id,
+    tgt_comp_name, tgt_grid_name, tgt_field_name,
+    src_comp_name, src_grid_name, src_field_name);
+}
+
 /* ---------------------------------------------------------------------- */
 
 void yac_cdef_grid_reg2d(

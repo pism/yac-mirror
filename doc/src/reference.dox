@@ -645,6 +645,14 @@
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
+        <li> \ref yac_cget_field_source
+        <li> \ref yac_cget_field_source_instance
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac::yac_fget_field_source "yac_fget_field_source (*)"
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
         <li> \ref yac_cget_start_datetime
         <li> \ref yac_cget_start_datetime_instance
     <td style="vertical-align:top;width:33%">

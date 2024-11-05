@@ -2328,6 +2328,44 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definition
                                         const char* grid_name,
                                         const char* field_name );
 
+/** query routine to get the source field for a given target field
+
+     @param[in] tgt_comp_name
+     @param[in] tgt_grid_name
+     @param[in] tgt_field_name
+     @param[out] src_comp_name
+     @param[out] src_grid_name
+     @param[out] src_field_name
+
+*/
+
+     void yac_cget_field_source ( const char* tgt_comp_name,
+                                  const char* tgt_grid_name,
+                                  const char* tgt_field_name,
+                                  const char** src_comp_name,
+                                  const char** src_grid_name,
+                                  const char** src_field_name);
+
+/** query routine to get the source field for a given target field
+
+     @param[in] yac_instance_id
+     @param[in] tgt_comp_name
+     @param[in] tgt_grid_name
+     @param[in] tgt_field_name
+     @param[out] src_comp_name
+     @param[out] src_grid_name
+     @param[out] src_field_name
+
+*/
+
+     void yac_cget_field_source_instance ( int yac_instance_id,
+                                           const char* tgt_comp_name,
+                                           const char* tgt_grid_name,
+                                           const char* tgt_field_name,
+                                           const char** src_comp_name,
+                                           const char** src_grid_name,
+                                           const char** src_field_name);
+
 /* --------------------------------------------------------------------------------
            auxiliary routines
    -------------------------------------------------------------------------------- */
