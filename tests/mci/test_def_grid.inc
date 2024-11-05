@@ -26,18 +26,25 @@ program test_def_grid
   integer, parameter :: nbr_vertices_2d(2)    = (/3,2/)
   integer, parameter :: cyclic(2)             = (/0,0/)
   integer, parameter :: nbr_cells             = 2
+  integer, parameter :: nbr_edges             = 7
   integer, parameter :: nbr_vertices_per_cell = 4
   integer, parameter :: nbr_connections       = 7
   integer, parameter :: nbr_connections_ll    = 8
 
   integer            :: nbr_vertices_per_cell_nu(nbr_cells)
   integer            :: cell_to_vertex_nu(nbr_connections)
+  integer            :: cell_to_edge_nu(nbr_connections)
+  integer            :: edge_to_vertex_nu(2,nbr_edges)
   integer            :: cell_to_vertex_nu_ll(nbr_connections_ll)
+  integer            :: cell_to_edge_nu_ll(nbr_connections_ll)
+  integer            :: edge_to_vertex_nu_ll(2,nbr_edges)
 
   real(wp) :: x_vertices(nbr_vertices)
   real(wp) :: y_vertices(nbr_vertices)
 
   integer :: cell_to_vertex(nbr_vertices_per_cell,nbr_cells)
+  integer :: cell_to_edge(nbr_vertices_per_cell,nbr_cells)
+  integer :: edge_to_vertex(2,nbr_edges)
 
   call start_test("def_grid")
 
@@ -155,6 +162,7 @@ program test_def_grid
   x_vertices(3) =  0.5; y_vertices(3) =  0.0
   x_vertices(4) = -0.5; y_vertices(4) = -1.0
   x_vertices(5) =  0.5; y_vertices(5) = -1.0
+  x_vertices(6) =  0.0; y_vertices(6) =  0.0
 
   cell_to_vertex_nu(1) = 1
   cell_to_vertex_nu(2) = 2
@@ -245,6 +253,251 @@ program test_def_grid
                        x_vertices,      &
                        y_vertices,      &
                        grid_id )
+
+  print *, ' def_grid returned grid_id ', grid_id
+  call test ( grid_id /= -99 )
+
+  ! uniform unstructured grid with explicit edge definition
+
+  !  1---3---2
+  !  |       |
+  !  6   1   7
+  !  |       |
+  !  3---2---4
+  !  |       |
+  !  4   2   5
+  !  |       |
+  !  5---1---6
+
+  x_vertices(1) = -0.5; y_vertices(1) =  1.0
+  x_vertices(2) =  0.5; y_vertices(2) =  1.0
+  x_vertices(3) = -0.5; y_vertices(3) =  0.0
+  x_vertices(4) =  0.5; y_vertices(4) =  0.0
+  x_vertices(5) = -0.5; y_vertices(5) = -1.0
+  x_vertices(6) =  0.5; y_vertices(6) = -1.0
+
+  cell_to_edge(1,1) = 1
+  cell_to_edge(2,1) = 5
+  cell_to_edge(3,1) = 2
+  cell_to_edge(4,1) = 4
+  cell_to_edge(1,2) = 2
+  cell_to_edge(2,2) = 7
+  cell_to_edge(3,2) = 3
+  cell_to_edge(4,2) = 6
+
+  edge_to_vertex(1,1) = 5
+  edge_to_vertex(2,1) = 6
+  edge_to_vertex(1,2) = 3
+  edge_to_vertex(2,2) = 4
+  edge_to_vertex(1,3) = 1
+  edge_to_vertex(2,3) = 2
+  edge_to_vertex(1,4) = 3
+  edge_to_vertex(2,4) = 5
+  edge_to_vertex(1,5) = 4
+  edge_to_vertex(2,5) = 6
+  edge_to_vertex(1,6) = 1
+  edge_to_vertex(2,6) = 3
+  edge_to_vertex(1,7) = 2
+  edge_to_vertex(2,7) = 4
+
+  grid_id = -99
+
+  call yac_fdef_grid ( 'grid1_edge',          &
+                       nbr_vertices,          &
+                       nbr_cells,             &
+                       nbr_edges,             &
+                       nbr_vertices_per_cell, &
+                       x_vertices,            &
+                       y_vertices,            &
+                       cell_to_edge,          &
+                       edge_to_vertex,        &
+                       grid_id )
+
+  print *, ' def_grid returned grid_id ', grid_id
+  call test ( grid_id /= -99 )
+
+  call test ( 2 == yac_fget_grid_size(yac_location_cell, grid_id) )
+  call test ( 6 == yac_fget_grid_size(yac_location_corner, grid_id) )
+  call test ( 7 == yac_fget_grid_size(yac_location_edge, grid_id) )
+
+  ! uniform unstructured lonlat grid with explicit edge definition
+
+  !  1-------2
+  !  |       |
+  !  |   1   |
+  !  |       |
+  !  3-------4
+  !  |       |
+  !  |   2   |
+  !  |       |
+  !  5-------6
+
+  x_vertices(1) = -0.5; y_vertices(1) =  1.0
+  x_vertices(2) =  0.5; y_vertices(2) =  1.0
+  x_vertices(3) = -0.5; y_vertices(3) =  0.0
+  x_vertices(4) =  0.5; y_vertices(4) =  0.0
+  x_vertices(5) = -0.5; y_vertices(5) = -1.0
+  x_vertices(6) =  0.5; y_vertices(6) = -1.0
+
+  cell_to_edge(1,1) = 1
+  cell_to_edge(2,1) = 5
+  cell_to_edge(3,1) = 2
+  cell_to_edge(4,1) = 4
+  cell_to_edge(1,2) = 2
+  cell_to_edge(2,2) = 7
+  cell_to_edge(3,2) = 3
+  cell_to_edge(4,2) = 6
+
+  edge_to_vertex(1,1) = 5
+  edge_to_vertex(2,1) = 6
+  edge_to_vertex(1,2) = 3
+  edge_to_vertex(2,2) = 4
+  edge_to_vertex(1,3) = 1
+  edge_to_vertex(2,3) = 2
+  edge_to_vertex(1,4) = 3
+  edge_to_vertex(2,4) = 5
+  edge_to_vertex(1,5) = 4
+  edge_to_vertex(2,5) = 6
+  edge_to_vertex(1,6) = 1
+  edge_to_vertex(2,6) = 3
+  edge_to_vertex(1,7) = 2
+  edge_to_vertex(2,7) = 4
+
+  grid_id = -99
+
+  call yac_fdef_grid ( 'grid1_edge_ll',       &
+                       nbr_vertices,          &
+                       nbr_cells,             &
+                       nbr_edges,             &
+                       nbr_vertices_per_cell, &
+                       x_vertices,            &
+                       y_vertices,            &
+                       cell_to_edge,          &
+                       edge_to_vertex,        &
+                       grid_id,               &
+                       .true. )
+
+  print *, ' def_grid returned grid_id ', grid_id
+  call test ( grid_id /= -99 )
+
+  ! non-uniform unstructured grid with explicit edge definition
+
+  !      1
+  !     / \
+  !    3 1 4
+  !   /     \
+  !  2---2---3
+  !  |       |
+  !  5   2   6
+  !  |       |
+  !  4---1---5
+
+  x_vertices(1) =  0.0; y_vertices(1) =  1.0
+  x_vertices(2) = -0.5; y_vertices(2) =  0.0
+  x_vertices(3) =  0.5; y_vertices(3) =  0.0
+  x_vertices(4) = -0.5; y_vertices(4) = -1.0
+  x_vertices(5) =  0.5; y_vertices(5) = -1.0
+  x_vertices(6) =  0.0; y_vertices(6) =  0.0
+
+  cell_to_edge_nu(1) = 2
+  cell_to_edge_nu(2) = 4
+  cell_to_edge_nu(3) = 3
+  cell_to_edge_nu(4) = 1
+  cell_to_edge_nu(5) = 6
+  cell_to_edge_nu(6) = 2
+  cell_to_edge_nu(7) = 5
+
+  edge_to_vertex_nu(1,1) = 4
+  edge_to_vertex_nu(2,1) = 5
+  edge_to_vertex_nu(1,2) = 2
+  edge_to_vertex_nu(2,2) = 3
+  edge_to_vertex_nu(1,3) = 1
+  edge_to_vertex_nu(2,3) = 2
+  edge_to_vertex_nu(1,4) = 1
+  edge_to_vertex_nu(2,4) = 3
+  edge_to_vertex_nu(1,5) = 2
+  edge_to_vertex_nu(2,5) = 4
+  edge_to_vertex_nu(1,6) = 3
+  edge_to_vertex_nu(2,6) = 5
+  edge_to_vertex_nu(1,7) = 1
+  edge_to_vertex_nu(2,7) = 6
+
+  nbr_vertices_per_cell_nu(1) = 3
+  nbr_vertices_per_cell_nu(2) = 4
+
+  call yac_fdef_grid ( 'grid2_edge',             &
+                       nbr_vertices,             &
+                       nbr_cells,                &
+                       nbr_edges,                &
+                       nbr_connections,          &
+                       nbr_vertices_per_cell_nu, &
+                       x_vertices,               &
+                       y_vertices,               &
+                       cell_to_edge_nu,          &
+                       edge_to_vertex_nu,        &
+                       grid_id )
+
+  print *, ' def_grid returned grid_id ', grid_id
+  call test ( grid_id /= -99 )
+
+  ! non-uniform unstructured lonlat grid with explicit edge definition
+
+  !  1---3---2
+  !  |       |
+  !  6   1   7
+  !  |       |
+  !  3---2---4
+  !  |       |
+  !  4   2   5
+  !  |       |
+  !  5---1---6
+
+  x_vertices(1) = -0.5; y_vertices(1) =  1.0
+  x_vertices(2) =  0.5; y_vertices(2) =  1.0
+  x_vertices(3) = -0.5; y_vertices(3) =  0.0
+  x_vertices(4) =  0.5; y_vertices(4) =  0.0
+  x_vertices(5) = -0.5; y_vertices(5) = -1.0
+  x_vertices(6) =  0.5; y_vertices(6) = -1.0
+
+  cell_to_edge_nu_ll(1) = 1
+  cell_to_edge_nu_ll(2) = 5
+  cell_to_edge_nu_ll(3) = 2
+  cell_to_edge_nu_ll(4) = 4
+  cell_to_edge_nu_ll(5) = 2
+  cell_to_edge_nu_ll(6) = 7
+  cell_to_edge_nu_ll(7) = 3
+  cell_to_edge_nu_ll(8) = 6
+
+  edge_to_vertex_nu_ll(1,1) = 5
+  edge_to_vertex_nu_ll(2,1) = 6
+  edge_to_vertex_nu_ll(1,2) = 3
+  edge_to_vertex_nu_ll(2,2) = 4
+  edge_to_vertex_nu_ll(1,3) = 1
+  edge_to_vertex_nu_ll(2,3) = 2
+  edge_to_vertex_nu_ll(1,4) = 3
+  edge_to_vertex_nu_ll(2,4) = 5
+  edge_to_vertex_nu_ll(1,5) = 4
+  edge_to_vertex_nu_ll(2,5) = 6
+  edge_to_vertex_nu_ll(1,6) = 1
+  edge_to_vertex_nu_ll(2,6) = 3
+  edge_to_vertex_nu_ll(1,7) = 2
+  edge_to_vertex_nu_ll(2,7) = 4
+
+  nbr_vertices_per_cell_nu(1) = 4
+  nbr_vertices_per_cell_nu(2) = 4
+
+  call yac_fdef_grid ( 'grid2_edge_ll',          &
+                       nbr_vertices,             &
+                       nbr_cells,                &
+                       nbr_edges,                &
+                       nbr_connections_ll,       &
+                       nbr_vertices_per_cell_nu, &
+                       x_vertices,               &
+                       y_vertices,               &
+                       cell_to_edge_nu_ll,       &
+                       edge_to_vertex_nu_ll,     &
+                       grid_id,                  &
+                       .true. )
 
   print *, ' def_grid returned grid_id ', grid_id
   call test ( grid_id /= -99 )

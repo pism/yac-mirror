@@ -798,11 +798,7 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definition
      @param[in]  cell_to_vertex        connectivity of vertices belonging to cells\n
                                        (the vertex indices per cell have to be in clockwise or counterclockwise ordering)
      @param[out] grid_id               id of generated grid
-     @remark
-       - YAC will check all edges of the grid and determine whether they are on
-         circles of longitudes (same x coordinate) or latitudes (same y coordinate).
-         An edge that does not fulfill this condition will cause an error.
-       - See \ref phase_def_grid_edge_ordering
+     @remark See \ref phase_def_grid_edge_ordering
      @remark YAC will check all edges of the grid and determine whether they are on
              circles of longitudes (same x coordinate) or latitudes (same y coordinate).
              An edge that does not fulfill this condition will cause an error.
@@ -815,6 +811,65 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definition
                                       double *y_vertices,
                                       int *cell_to_vertex,
                                       int *grid_id);
+
+/* -------------------------------------------------------------------------------- */
+
+/** Definition of an unstructured grid with explicit edge definition
+
+     @param[in]  grid_name          name of the grid
+     @param[in]  nbr_vertices       number of vertices
+     @param[in]  nbr_cells          number of cells
+     @param[in]  nbr_edges          number of edges
+     @param[in]  num_edges_per_cell array containing the number of edges for each cell
+     @param[in]  x_vertices         array of vertex longitudes, in radians
+     @param[in]  y_vertices         array of vertex latitudes, in radians
+     @param[in]  cell_to_edge       connectivity of edges belonging to cells\n
+                                    (the edge indices per cell have to be in clockwise or counterclockwise ordering)
+     @param[in]  edge_to_vertex     connectivity of vertices belonging to edges\n
+     @param[out] grid_id            id of generated grid
+     @remark
+       - The edges of the grid follow great circles.
+*/
+     void yac_cdef_grid_unstruct_edge ( const char * grid_name,
+                                        int nbr_vertices,
+                                        int nbr_cells,
+                                        int nbr_edges,
+                                        int *num_edges_per_cell,
+                                        double *x_vertices,
+                                        double *y_vertices,
+                                        int *cell_to_edge,
+                                        int *edge_to_vertex,
+                                        int *grid_id);
+
+/* -------------------------------------------------------------------------------- */
+
+/** Definition of an unstructured grid with lon-lat edges with explicit edge definition
+
+     @param[in]  grid_name          name of the grid
+     @param[in]  nbr_vertices       number of vertices
+     @param[in]  nbr_cells          number of cells
+     @param[in]  nbr_edges          number of edges
+     @param[in]  num_edges_per_cell array containing the number of edges for each cell
+     @param[in]  x_vertices         array of vertex longitudes, in radians
+     @param[in]  y_vertices         array of vertex latitudes, in radians
+     @param[in]  cell_to_edge       connectivity of edges belonging to cells\n
+                                    (the edge indices per cell have to be in clockwise or counterclockwise ordering)
+     @param[in]  edge_to_vertex     connectivity of vertices belonging to edges\n
+     @param[out] grid_id            id of generated grid
+     @remark YAC will check all edges of the grid and determine whether they are on
+             circles of longitudes (same x coordinate) or latitudes (same y coordinate).
+             An edge that does not fulfill this condition will cause an error.
+*/
+     void yac_cdef_grid_unstruct_edge_ll ( const char * grid_name,
+                                           int nbr_vertices,
+                                           int nbr_cells,
+                                           int nbr_edges,
+                                           int *num_edges_per_cell,
+                                           double *x_vertices,
+                                           double *y_vertices,
+                                           int *cell_to_edge,
+                                           int *edge_to_vertex,
+                                           int *grid_id);
 
 /* -------------------------------------------------------------------------------- */
 

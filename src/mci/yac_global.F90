@@ -2393,6 +2393,478 @@ subroutine yac_fdef_grid_unstruct_dble ( grid_name,                &
 
 end subroutine yac_fdef_grid_unstruct_dble
 
+!> Definition of a non-uniform unstructured grid (cells have
+!! varying numbers of vertices) with explicit edge definition
+!! @param[in]  grid_name          grid name
+!! @param[in]  nbr_vertices       number of vertices
+!! @param[in]  nbr_cells          number of cells
+!! @param[in]  nbr_edges          number of edges
+!! @param[in]  nbr_connections    total size of cell_to_edge
+!! @param[in]  nbr_edges_per_cell number of edges for each cell
+!! @param[in]  x_vertices_real    longitudes of vertices
+!! @param[in]  y_vertices_real    latitudes of vertices
+!! @param[in]  cell_to_edge       connectivity between edges and cells\n
+!!                                (the edge indices per cell have to be
+!!                                in clockwise or counterclockwise ordering)
+!! @param[in]  edge_to_vertex     connectivity between edges and vertices
+!! @param[out] grid_id            grid identifier
+!! @param[in]  use_ll_edges       use lonlat edges
+!!
+!! @remark If (use_ll_edges == .TRUE.) YAC will check all edges of the grid
+!!         and determine whether they are on circles of longitudes
+!!         (same x coordinate) or latitudes (same y coordinate). An edge that
+!!         does not fullfill this condition will cause an error.
+subroutine yac_fdef_grid_nonuniform_edge_real ( grid_name,          &
+                                                nbr_vertices,       &
+                                                nbr_cells,          &
+                                                nbr_edges,          &
+                                                nbr_connections,    &
+                                                nbr_edges_per_cell, &
+                                                x_vertices_real,    &
+                                                y_vertices_real,    &
+                                                cell_to_edge,       &
+                                                edge_to_vertex,     &
+                                                grid_id,            &
+                                                use_ll_edges)
+
+  use yac, dummy => yac_fdef_grid_nonuniform_edge_real
+
+  implicit none
+
+  character(len=*), intent(in) :: grid_name
+  integer, intent(in)  :: nbr_vertices
+  integer, intent(in)  :: nbr_cells
+  integer, intent(in)  :: nbr_edges
+  integer, intent(in)  :: nbr_connections
+  integer, intent(in)  :: nbr_edges_per_cell(nbr_cells)
+
+  real, intent(in)     :: x_vertices_real(nbr_vertices)
+  real, intent(in)     :: y_vertices_real(nbr_vertices)
+
+  integer, intent(in)  :: cell_to_edge(nbr_connections)
+  integer, intent(in)  :: edge_to_vertex(2,nbr_edges)
+
+  integer, intent(out) :: grid_id
+
+  logical, optional, intent(in) :: use_ll_edges
+
+  double precision     :: x_vertices(nbr_vertices)
+  double precision     :: y_vertices(nbr_vertices)
+
+  x_vertices(:) = dble(x_vertices_real(:))
+  y_vertices(:) = dble(y_vertices_real(:))
+
+  call yac_fdef_grid_nonuniform_edge_dble ( grid_name,          &
+                                            nbr_vertices,       &
+                                            nbr_cells,          &
+                                            nbr_edges,          &
+                                            nbr_connections,    &
+                                            nbr_edges_per_cell, &
+                                            x_vertices,         &
+                                            y_vertices,         &
+                                            cell_to_edge,       &
+                                            edge_to_vertex,     &
+                                            grid_id,            &
+                                            use_ll_edges )
+
+end subroutine yac_fdef_grid_nonuniform_edge_real
+
+!> Definition of a non-uniform unstructured grid (cells have
+!! varying numbers of vertices) with explicit edge definition
+!! @param[in]  grid_name             grid name
+!! @param[in]  nbr_vertices          number of vertices
+!! @param[in]  nbr_cells             number of cells
+!! @param[in]  nbr_edges             number of edges
+!! @param[in]  nbr_connections       total size of cell_to_edge
+!! @param[in]  nbr_edges_per_cell number of edges for each cell
+!! @param[in]  x_vertices            longitudes of vertices
+!! @param[in]  y_vertices            latitudes of vertices
+!! @param[in]  cell_to_edge_in       connectivity between edges and cells\n
+!!                                   (the edge indices per cell have to be
+!!                                   in clockwise or counterclockwise ordering)
+!! @param[in]  edge_to_vertex_in     connectivity between edges and vertices
+!! @param[out] grid_id               grid identifier
+!! @param[in]  use_ll_edges          use lonlat edges
+!!
+!! @remark If (use_ll_edges == .TRUE.) YAC will check all edges of the grid
+!!         and determine whether they are on circles of longitudes
+!!         (same x coordinate) or latitudes (same y coordinate). An edge that
+!!         does not fullfill this condition will cause an error.
+subroutine yac_fdef_grid_nonuniform_edge_dble ( grid_name,          &
+                                                nbr_vertices,       &
+                                                nbr_cells,          &
+                                                nbr_edges,          &
+                                                nbr_connections,    &
+                                                nbr_edges_per_cell, &
+                                                x_vertices,         &
+                                                y_vertices,         &
+                                                cell_to_edge_in,    &
+                                                edge_to_vertex_in,  &
+                                                grid_id,            &
+                                                use_ll_edges)
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use yac, dummy => yac_fdef_grid_nonuniform_edge_dble
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_grid_unstruct_edge_c ( grid_name,          &
+                                                nbr_vertices,       &
+                                                nbr_cells,          &
+                                                nbr_edges,          &
+                                                nbr_edges_per_cell, &
+                                                x_vertices,         &
+                                                y_vertices,         &
+                                                cell_to_edge,       &
+                                                edge_to_vertex,     &
+                                                grid_id )           &
+           bind ( c, name='yac_cdef_grid_unstruct_edge' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_double
+
+       character ( kind=c_char ), dimension(*) :: grid_name
+       integer ( kind=c_int    ), value        :: nbr_vertices
+       integer ( kind=c_int    ), value        :: nbr_cells
+       integer ( kind=c_int    ), value        :: nbr_edges
+       integer ( kind=c_int    )               :: nbr_edges_per_cell(nbr_cells)
+       real    ( kind=c_double )               :: x_vertices(nbr_vertices)
+       real    ( kind=c_double )               :: y_vertices(nbr_vertices)
+       integer ( kind=c_int    )               :: cell_to_edge(*)
+       integer ( kind=c_int    )               :: edge_to_vertex(2,nbr_edges)
+       integer ( kind=c_int    )               :: grid_id
+
+     end subroutine yac_cdef_grid_unstruct_edge_c
+
+     subroutine yac_cdef_grid_unstruct_edge_ll_c ( grid_name,             &
+                                                   nbr_vertices,          &
+                                                   nbr_cells,             &
+                                                   nbr_edges,             &
+                                                   nbr_edges_per_cell,    &
+                                                   x_vertices,            &
+                                                   y_vertices,            &
+                                                   cell_to_edge,          &
+                                                   edge_to_vertex,        &
+                                                   grid_id )              &
+           bind ( c, name='yac_cdef_grid_unstruct_edge_ll' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_double
+
+       character ( kind=c_char ), dimension(*) :: grid_name
+       integer ( kind=c_int    ), value        :: nbr_vertices
+       integer ( kind=c_int    ), value        :: nbr_cells
+       integer ( kind=c_int    ), value        :: nbr_edges
+       integer ( kind=c_int    )               :: nbr_edges_per_cell(nbr_cells)
+       real    ( kind=c_double )               :: x_vertices(nbr_vertices)
+       real    ( kind=c_double )               :: y_vertices(nbr_vertices)
+       integer ( kind=c_int    )               :: cell_to_edge(*)
+       integer ( kind=c_int    )               :: edge_to_vertex(2,nbr_edges)
+       integer ( kind=c_int    )               :: grid_id
+
+     end subroutine yac_cdef_grid_unstruct_edge_ll_c
+
+  end interface
+
+  character(len=*), intent(in) :: grid_name
+  integer, intent(in)          :: nbr_vertices
+  integer, intent(in)          :: nbr_cells
+  integer, intent(in)          :: nbr_edges
+  integer, intent(in)          :: nbr_connections
+  integer, intent(in)          :: nbr_edges_per_cell(nbr_cells)
+
+  double precision, intent(in) :: x_vertices(nbr_vertices)
+  double precision, intent(in) :: y_vertices(nbr_vertices)
+
+  integer, intent(in)          :: cell_to_edge_in(nbr_connections)
+  integer, intent(in)          :: edge_to_vertex_in(2,nbr_edges)
+
+  integer, intent(out)         :: grid_id
+
+  logical, optional, intent(in) :: use_ll_edges
+
+
+  integer                      :: cell_to_edge(nbr_connections)
+  integer                      :: edge_to_vertex(2,nbr_edges)
+
+  logical :: use_ll_edges_
+
+  YAC_FASSERT(ALL(cell_to_edge_in > 0), "ERROR(yac_fdef_grid_nonuniform_edge_dble): all entries of cell_to_edge have to be > 0")
+
+  YAC_FASSERT(ALL(cell_to_edge_in <= nbr_edges), "ERROR(yac_fdef_grid_nonuniform_edge_dble): all entries of cell_to_edge have to be <= nbr_edges")
+
+  YAC_FASSERT(ALL(edge_to_vertex_in > 0), "ERROR(yac_fdef_grid_nonuniform_edge_dble): all entries of edge_to_vertex have to be > 0")
+
+  YAC_FASSERT(ALL(edge_to_vertex_in <= nbr_vertices), "ERROR(yac_fdef_grid_nonuniform_edge_dble): all entries of edge_to_vertex have to be <= nbr_vertices")
+
+  cell_to_edge(:) = cell_to_edge_in(:) - 1
+  edge_to_vertex(:,:) = edge_to_vertex_in(:,:) - 1
+
+  if (present(use_ll_edges)) then
+    use_ll_edges_ = use_ll_edges
+  else
+    use_ll_edges_ = .false.
+  end if
+
+  if (use_ll_edges_) then
+    call yac_cdef_grid_unstruct_edge_ll_c  ( TRIM(grid_name) // c_null_char, &
+                                             nbr_vertices,                   &
+                                             nbr_cells,                      &
+                                             nbr_edges,                      &
+                                             nbr_edges_per_cell,             &
+                                             x_vertices,                     &
+                                             y_vertices,                     &
+                                             cell_to_edge,                   &
+                                             edge_to_vertex,                 &
+                                             grid_id )
+  else
+    call yac_cdef_grid_unstruct_edge_c  ( TRIM(grid_name) // c_null_char, &
+                                          nbr_vertices,                   &
+                                          nbr_cells,                      &
+                                          nbr_edges,                      &
+                                          nbr_edges_per_cell,             &
+                                          x_vertices,                     &
+                                          y_vertices,                     &
+                                          cell_to_edge,                   &
+                                          edge_to_vertex,                 &
+                                          grid_id )
+  end if
+
+end subroutine yac_fdef_grid_nonuniform_edge_dble
+
+!> Definition of a uniform unstructured grid (all cells have the
+!! number of vertices) with explicit edge definition
+!! @param[in]  grid_name             grid name
+!! @param[in]  nbr_vertices          number of vertices
+!! @param[in]  nbr_cells             number of cells
+!! @param[in]  nbr_edges             number of edges
+!! @param[in]  nbr_edges_per_cell_in number of edges for each cell
+!! @param[in]  x_vertices_real       longitudes of vertices
+!! @param[in]  y_vertices_real       latitudes of vertices
+!! @param[in]  cell_to_edge_in       connectivity between edges and cells\n
+!!                                   (the edge indices per cell have to be
+!!                                   in clockwise or counterclockwise ordering)
+!! @param[in]  edge_to_vertex_in     connectivity between edges and vertices
+!! @param[out] grid_id               grid identifier
+!! @param[in]  use_ll_edges          use lonlat edges
+!!
+!! @remark If (use_ll_edges == .TRUE.) YAC will check all edges of the grid
+!!         and determine whether they are on circles of longitudes
+!!         (same x coordinate) or latitudes (same y coordinate). An edge that
+!!         does not fullfill this condition will cause an error.
+subroutine yac_fdef_grid_unstruct_edge_real ( grid_name,             &
+                                              nbr_vertices,          &
+                                              nbr_cells,             &
+                                              nbr_edges,             &
+                                              nbr_edges_per_cell_in, &
+                                              x_vertices_real,       &
+                                              y_vertices_real,       &
+                                              cell_to_edge_in,       &
+                                              edge_to_vertex_in,     &
+                                              grid_id,               &
+                                              use_ll_edges)
+
+  use yac, dummy => yac_fdef_grid_unstruct_edge_real
+
+  implicit none
+
+  character(len=*), intent(in) :: grid_name
+  integer, intent(in)  :: nbr_vertices
+  integer, intent(in)  :: nbr_cells
+  integer, intent(in)  :: nbr_edges
+  integer, intent(in)  :: nbr_edges_per_cell_in
+
+  real, intent(in)     :: x_vertices_real(nbr_vertices)
+  real, intent(in)     :: y_vertices_real(nbr_vertices)
+
+  integer, intent(in)  :: cell_to_edge_in(nbr_edges_per_cell_in,nbr_cells)
+  integer, intent(in)  :: edge_to_vertex_in(2,nbr_edges)
+
+  integer, intent(out)   :: grid_id
+
+  logical, optional, intent(in) :: use_ll_edges
+
+  double precision       :: x_vertices(nbr_vertices)
+  double precision       :: y_vertices(nbr_vertices)
+
+  x_vertices(:) = dble(x_vertices_real(:))
+  y_vertices(:) = dble(y_vertices_real(:))
+
+  call yac_fdef_grid_unstruct_edge_dble ( grid_name,             &
+                                          nbr_vertices,          &
+                                          nbr_cells,             &
+                                          nbr_edges,             &
+                                          nbr_edges_per_cell_in, &
+                                          x_vertices,            &
+                                          y_vertices,            &
+                                          cell_to_edge_in,       &
+                                          edge_to_vertex_in,     &
+                                          grid_id,               &
+                                          use_ll_edges )
+
+end subroutine yac_fdef_grid_unstruct_edge_real
+
+!> Definition of a uniform unstructured grid (all cells have the
+!! number of vertices) with explicit edge definition
+!! @param[in]  grid_name             grid name
+!! @param[in]  nbr_vertices          number of vertices
+!! @param[in]  nbr_cells             number of cells
+!! @param[in]  nbr_edges             number of edges
+!! @param[in]  nbr_edges_per_cell_in number of edges for each cell
+!! @param[in]  x_vertices            longitudes of vertices
+!! @param[in]  y_vertices            latitudes of vertices
+!! @param[in]  cell_to_edge_in       connectivity between edges and cells\n
+!!                                   (the edge indices per cell have to be
+!!                                   in clockwise or counterclockwise ordering)
+!! @param[in]  edge_to_vertex_in     connectivity between edges and vertices
+!! @param[out] grid_id               grid identifier
+!! @param[in]  use_ll_edges          use lonlat edges
+!!
+!! @remark If (use_ll_edges == .TRUE.) YAC will check all edges of the grid
+!!         and determine whether they are on circles of longitudes
+!!         (same x coordinate) or latitudes (same y coordinate). An edge that
+!!         does not fullfill this condition will cause an error.
+subroutine yac_fdef_grid_unstruct_edge_dble ( grid_name,             &
+                                              nbr_vertices,          &
+                                              nbr_cells,             &
+                                              nbr_edges,             &
+                                              nbr_edges_per_cell_in, &
+                                              x_vertices,            &
+                                              y_vertices,            &
+                                              cell_to_edge_in,       &
+                                              edge_to_vertex_in,     &
+                                              grid_id,               &
+                                              use_ll_edges)
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use yac, dummy => yac_fdef_grid_unstruct_edge_dble
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_grid_unstruct_edge_c ( grid_name,          &
+                                                nbr_vertices,       &
+                                                nbr_cells,          &
+                                                nbr_edges,          &
+                                                nbr_edges_per_cell, &
+                                                x_vertices,         &
+                                                y_vertices,         &
+                                                cell_to_edge,       &
+                                                edge_to_vertex,     &
+                                                grid_id )           &
+           bind ( c, name='yac_cdef_grid_unstruct_edge' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_double
+
+       character ( kind=c_char ), dimension(*) :: grid_name
+       integer ( kind=c_int    ), value        :: nbr_vertices
+       integer ( kind=c_int    ), value        :: nbr_cells
+       integer ( kind=c_int    ), value        :: nbr_edges
+       integer ( kind=c_int    )               :: nbr_edges_per_cell(nbr_cells)
+       real    ( kind=c_double )               :: x_vertices(nbr_vertices)
+       real    ( kind=c_double )               :: y_vertices(nbr_vertices)
+       integer ( kind=c_int    )               :: cell_to_edge(*)
+       integer ( kind=c_int    )               :: edge_to_vertex(2,nbr_edges)
+       integer ( kind=c_int    )               :: grid_id
+
+     end subroutine yac_cdef_grid_unstruct_edge_c
+
+     subroutine yac_cdef_grid_unstruct_edge_ll_c ( grid_name,          &
+                                                   nbr_vertices,       &
+                                                   nbr_cells,          &
+                                                   nbr_edges,          &
+                                                   nbr_edges_per_cell, &
+                                                   x_vertices,         &
+                                                   y_vertices,         &
+                                                   cell_to_edge,       &
+                                                   edge_to_vertex,     &
+                                                   grid_id )           &
+           bind ( c, name='yac_cdef_grid_unstruct_edge_ll' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_double
+
+       character ( kind=c_char ), dimension(*) :: grid_name
+       integer ( kind=c_int    ), value        :: nbr_vertices
+       integer ( kind=c_int    ), value        :: nbr_cells
+       integer ( kind=c_int    ), value        :: nbr_edges
+       integer ( kind=c_int    )               :: nbr_edges_per_cell(nbr_cells)
+       real    ( kind=c_double )               :: x_vertices(nbr_vertices)
+       real    ( kind=c_double )               :: y_vertices(nbr_vertices)
+       integer ( kind=c_int    )               :: cell_to_edge(*)
+       integer ( kind=c_int    )               :: edge_to_vertex(2,nbr_edges)
+       integer ( kind=c_int    )               :: grid_id
+
+     end subroutine yac_cdef_grid_unstruct_edge_ll_c
+
+  end interface
+
+  character(len=*), intent(in) :: grid_name
+  integer, intent(in)          :: nbr_vertices
+  integer, intent(in)          :: nbr_cells
+  integer, intent(in)          :: nbr_edges
+  integer, intent(in)          :: nbr_edges_per_cell_in
+
+  double precision, intent(in) :: x_vertices(nbr_vertices)
+  double precision, intent(in) :: y_vertices(nbr_vertices)
+
+  integer, intent(in)  :: cell_to_edge_in(nbr_edges_per_cell_in, nbr_cells)
+  integer, intent(in)  :: edge_to_vertex_in(2, nbr_edges)
+
+  integer, intent(out)         :: grid_id
+
+  logical, optional, intent(in) :: use_ll_edges
+
+  integer                      :: nbr_edges_per_cell(nbr_cells)
+  integer                      :: cell_to_edge(nbr_edges_per_cell_in,nbr_cells)
+  integer                      :: edge_to_vertex(2,nbr_edges)
+  logical                      :: use_ll_edges_
+
+  nbr_edges_per_cell(:) = nbr_edges_per_cell_in
+
+  YAC_FASSERT(ALL(cell_to_edge_in > 0), "ERROR(yac_fdef_grid_unstruct_edge_dble): all entries of cell_to_edge have to be > 0")
+
+  YAC_FASSERT(ALL(cell_to_edge_in <= nbr_edges), "ERROR(yac_fdef_grid_unstruct_edge_dble): all entries of cell_to_edge have to be <= nbr_edges")
+
+  YAC_FASSERT(ALL(edge_to_vertex_in > 0), "ERROR(yac_fdef_grid_unstruct_edge_dble): all entries of edge_to_vertex have to be > 0")
+
+  YAC_FASSERT(ALL(edge_to_vertex_in <= nbr_vertices), "ERROR(yac_fdef_grid_unstruct_edge_dble): all entries of edge_to_vertex have to be <= nbr_vertices")
+
+  cell_to_edge(:,:) = cell_to_edge_in(:,:) - 1
+  edge_to_vertex(:,:) = edge_to_vertex_in(:,:) - 1
+
+  if (present(use_ll_edges)) then
+    use_ll_edges_ = use_ll_edges
+  else
+    use_ll_edges_ = .false.
+  end if
+
+  if (use_ll_edges_) then
+    call yac_cdef_grid_unstruct_edge_ll_c  ( TRIM(grid_name) // c_null_char, &
+                                             nbr_vertices,                   &
+                                             nbr_cells,                      &
+                                             nbr_edges,                      &
+                                             nbr_edges_per_cell,             &
+                                             x_vertices,                     &
+                                             y_vertices,                     &
+                                             cell_to_edge,                   &
+                                             edge_to_vertex,                 &
+                                             grid_id )
+  else
+    call yac_cdef_grid_unstruct_edge_c  ( TRIM(grid_name) // c_null_char, &
+                                          nbr_vertices,                   &
+                                          nbr_cells,                      &
+                                          nbr_edges,                      &
+                                          nbr_edges_per_cell,             &
+                                          x_vertices,                     &
+                                          y_vertices,                     &
+                                          cell_to_edge,                   &
+                                          edge_to_vertex,                 &
+                                          grid_id )
+  end if
+
+end subroutine yac_fdef_grid_unstruct_edge_dble
+
 !> Definition of a 2d curvilinear grid
 !! @param[in]  grid_name       grid name
 !! @param[in]  nbr_vertices    number of cells in each dimension

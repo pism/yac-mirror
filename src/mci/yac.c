@@ -949,6 +949,26 @@ static void check_cell_to_vertex(
       routine_name, i, cell_to_vertex[i], nbr_vertices);
 }
 
+static void check_cell_to_edge(
+  int *cell_to_edge, int *num_edges_per_cell, int nbr_cells,
+  int nbr_edges, char const * routine_name) {
+
+  size_t count = 0;
+  for (int i = 0; i < nbr_cells; ++i) {
+    YAC_ASSERT_F(
+      num_edges_per_cell[i] >= 0,
+      "ERROR(%s): num_edges_per_cell[%d] = %d ",
+      routine_name, i, num_edges_per_cell[i]);
+    count += num_edges_per_cell[i];
+  }
+  for (size_t i = 0; i < count; ++i)
+    YAC_ASSERT_F(
+      (cell_to_edge[i] >= 0) && (cell_to_edge[i] < nbr_edges),
+      "ERROR(%s): cell_to_edge[%zu] = %d "
+      "invalid value (nbr_edges = %d)",
+      routine_name, i, cell_to_edge[i], nbr_edges);
+}
+
 /* ---------------------------------------------------------------------- */
 
 void yac_cdef_points_reg2d ( int const grid_id,
@@ -3440,6 +3460,50 @@ void yac_cdef_grid_unstruct_ll(
       yac_generate_basic_grid_data_unstruct_ll(
         (size_t)nbr_vertices, (size_t)nbr_cells, num_vertices_per_cell,
         x_vertices, y_vertices, cell_to_vertex));
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cdef_grid_unstruct_edge(
+  const char * grid_name, int nbr_vertices, int nbr_cells, int nbr_edges,
+  int *num_edges_per_cell, double *x_vertices, double *y_vertices,
+  int *cell_to_edge, int *edge_to_vertex, int *grid_id) {
+
+  check_x_vertices(x_vertices, nbr_vertices, "yac_cdef_grid_unstruct_edge");
+  check_y_vertices(y_vertices, nbr_vertices, "yac_cdef_grid_unstruct_edge");
+  check_cell_to_edge(
+    cell_to_edge, num_edges_per_cell, nbr_cells, nbr_edges,
+    "yac_cdef_grid_unstruct_edge");
+
+  *grid_id =
+    yac_add_grid(
+      grid_name,
+      yac_generate_basic_grid_data_unstruct_edge(
+        (size_t)nbr_vertices, (size_t)nbr_cells, (size_t)nbr_edges,
+        num_edges_per_cell, x_vertices, y_vertices,
+        cell_to_edge, edge_to_vertex));
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cdef_grid_unstruct_edge_ll(
+  const char * grid_name, int nbr_vertices, int nbr_cells, int nbr_edges,
+  int *num_edges_per_cell, double *x_vertices, double *y_vertices,
+  int *cell_to_edge, int *edge_to_vertex, int *grid_id) {
+
+  check_x_vertices(x_vertices, nbr_vertices, "yac_cdef_grid_unstruct_edge_ll");
+  check_y_vertices(y_vertices, nbr_vertices, "yac_cdef_grid_unstruct_edge_ll");
+  check_cell_to_edge(
+    cell_to_edge, num_edges_per_cell, nbr_cells, nbr_edges,
+    "yac_cdef_grid_unstruct_edge_ll");
+
+  *grid_id =
+    yac_add_grid(
+      grid_name,
+      yac_generate_basic_grid_data_unstruct_edge_ll(
+        (size_t)nbr_vertices, (size_t)nbr_cells, (size_t)nbr_edges,
+        num_edges_per_cell, x_vertices, y_vertices,
+        cell_to_edge, edge_to_vertex));
 }
 
 /* ---------------------------------------------------------------------- */

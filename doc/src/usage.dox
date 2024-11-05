@@ -387,9 +387,11 @@
 
 \subsubsection phase_def_grid_edge_ordering Ordering of edges
 
-Depending on the grid definition routine being used, the local ordering of cells
-and vertices is given implicitly or explicitly by the user. The ordering of
-the edges of the grid on the other hand is defined as follows:
+Depending on the grid definition routine being used, the local ordering of cells,
+vertices, and edges is given implicitly or explicitly by the user.
+
+If not given explicitly (for example by using \ref yac_cdef_grid_unstruct_edge,
+the ordering of the edges of the grid is defined as follows:
 
 Generate for each edge a tuple containing the local indices of the adjacent
 vertices (lowest index first). Sort this list by the vertex indices; this
