@@ -31,12 +31,25 @@ enum yac_interp_spmap_scale_type {
                                    //!< associated target cell
 };
 
+enum yac_interp_spmap_cell_area_orig {
+  YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE = 0, // read cell areas from file
+  YAC_INTERP_SPMAP_CELL_AREA_YAC       = 1, // YAC computes the cell areas
+};
+
 #define YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT (0.0)
 #define YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT (0.0)
 #define YAC_INTERP_SPMAP_WEIGHTED_DEFAULT (YAC_INTERP_SPMAP_AVG)
 #define YAC_INTERP_SPMAP_SCALE_DEFAULT (YAC_INTERP_SPMAP_NONE)
-#define YAC_INTERP_SPMAP_SRC_SPHERE_RADIUS_DEFAULT (1.0)
-#define YAC_INTERP_SPMAP_TGT_SPHERE_RADIUS_DEFAULT (1.0)
+#define YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT (1.0)
+#define YAC_INTERP_SPMAP_CELL_AREA_ORIG_DEFAULT (YAC_INTERP_SPMAP_CELL_AREA_YAC)
+
+struct yac_spmap_scale_config {
+  enum yac_interp_spmap_scale_type type;
+  struct {
+    double sphere_radius;
+    enum yac_interp_spmap_cell_area_orig cell_area_orig;
+  } src, tgt;
+};
 
 /**
  * Constructor for a interpolation method of type interp_method_spmap\n
@@ -65,8 +78,7 @@ enum yac_interp_spmap_scale_type {
 struct interp_method * yac_interp_method_spmap_new(
   double spread_distance, double max_search_distance,
   enum yac_interp_spmap_weight_type weight_type,
-  enum yac_interp_spmap_scale_type scale_type,
-  double src_sphere_radius, double tgt_sphere_radius);
+  struct yac_spmap_scale_config scale_config);
 
 // YAC PUBLIC HEADER STOP
 

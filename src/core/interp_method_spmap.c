@@ -671,8 +671,7 @@ static size_t do_search_spmap (struct interp_method * method,
 struct interp_method * yac_interp_method_spmap_new(
   double spread_distance, double max_search_distance,
   enum yac_interp_spmap_weight_type weight_type,
-  enum yac_interp_spmap_scale_type scale_type,
-  double src_sphere_radius, double tgt_sphere_radius) {
+  struct yac_spmap_scale_config scale_config) {
 
   struct interp_method_spmap * method = xmalloc(1 * sizeof(*method));
 
@@ -681,9 +680,21 @@ struct interp_method * yac_interp_method_spmap_new(
   method->max_search_distance =
     (max_search_distance == 0.0)?M_PI:max_search_distance;
   method->weight_type = weight_type;
-  method->scale_type = scale_type;
-  method->src_area_scale = src_sphere_radius * src_sphere_radius;
-  method->tgt_area_scale = tgt_sphere_radius * tgt_sphere_radius;
+  method->scale_type = scale_config.type;
+  method->src_area_scale =
+    scale_config.src.sphere_radius * scale_config.src.sphere_radius;
+  method->tgt_area_scale =
+    scale_config.tgt.sphere_radius * scale_config.tgt.sphere_radius;
+
+  YAC_ASSERT(
+    scale_config.src.cell_area_orig == YAC_INTERP_SPMAP_CELL_AREA_YAC,
+    "ERROR(yac_interp_method_spmap_new): unsupported source cell area origin "
+    "(has to be YAC_INTERP_SPMAP_CELL_AREA_YAC)");
+
+  YAC_ASSERT(
+    scale_config.tgt.cell_area_orig == YAC_INTERP_SPMAP_CELL_AREA_YAC,
+    "ERROR(yac_interp_method_spmap_new): unsupported target cell area origin "
+    "(has to be YAC_INTERP_SPMAP_CELL_AREA_YAC)");
 
   YAC_ASSERT(
     (spread_distance >= 0.0) && (spread_distance <= M_PI_2),
@@ -696,12 +707,12 @@ struct interp_method * yac_interp_method_spmap_new(
     "(has to be >= 0 and <= PI")
 
   YAC_ASSERT(
-    src_sphere_radius > 0.0,
+    scale_config.src.sphere_radius > 0.0,
     "ERROR(yac_interp_method_spmap_new): invalid src_sphere_radius "
     "(has to be >= 0.0")
 
   YAC_ASSERT(
-    tgt_sphere_radius > 0.0,
+    scale_config.tgt.sphere_radius > 0.0,
     "ERROR(yac_interp_method_spmap_new): invalid tgt_sphere_radius "
     "(has to be >= 0.0")
 
