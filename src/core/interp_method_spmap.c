@@ -330,26 +330,39 @@ static double * compute_weights(
 
 static double * get_cell_areas(
   struct yac_const_basic_grid_data * basic_grid_data,
-  char const * type, double area_scale) {
+  char const * type, double area_scale, size_t const * required_points,
+  size_t num_required_points) {
 
   size_t num_cells = basic_grid_data->count[YAC_LOC_CELL];
+
+  // determine which cell areas are actually required
+  int * required_cell_areas = xcalloc(num_cells, sizeof(*required_cell_areas));
+  for (size_t i = 0; i < num_required_points; ++i)
+    required_cell_areas[required_points[i]] = 1;
+
+  // compute and scale cell areas
   double * cell_areas = xmalloc(num_cells * sizeof(*cell_areas));
 
   struct yac_grid_cell grid_cell;
   yac_init_grid_cell(&grid_cell);
 
   for (size_t i = 0; i < num_cells; ++i) {
-    yac_const_basic_grid_data_get_grid_cell(basic_grid_data, i, &grid_cell);
-    double cell_area = yac_huiliers_area(grid_cell) * area_scale;
-    YAC_ASSERT_F(
-      cell_area > YAC_AREA_TOL,
-      "ERROR(get_cell_areas): "
-      "area of %s cell (global id %"XT_INT_FMT") is close to zero (%e)",
-      type, basic_grid_data->ids[YAC_LOC_CELL][i], cell_area);
-    cell_areas[i] = cell_area;
+    if (required_cell_areas[i]) {
+      yac_const_basic_grid_data_get_grid_cell(basic_grid_data, i, &grid_cell);
+      double cell_area = yac_huiliers_area(grid_cell) * area_scale;
+      YAC_ASSERT_F(
+        cell_area > YAC_AREA_TOL,
+        "ERROR(get_cell_areas): "
+        "area of %s cell (global id %"XT_INT_FMT") is close to zero (%e)",
+        type, basic_grid_data->ids[YAC_LOC_CELL][i], cell_area);
+      cell_areas[i] = cell_area;
+    } else {
+      cell_areas[i] = 0.0;
+    }
   }
 
   yac_free_grid_cell(&grid_cell);
+  free(required_cell_areas);
 
   return cell_areas;
 }
@@ -360,7 +373,7 @@ static void scale_weights(
   double src_area_scale, double tgt_area_scale,
   size_t num_src_points, size_t const * src_points,
   size_t const * num_tgt_per_src, size_t const * tgt_points,
-  double * weights) {
+  size_t total_num_weights, double * weights) {
 
   YAC_ASSERT(
     (scale_type == YAC_INTERP_SPMAP_NONE) ||
@@ -378,13 +391,13 @@ static void scale_weights(
      (scale_type == YAC_INTERP_SPMAP_FRACAREA))?
       get_cell_areas(
         yac_interp_grid_get_basic_grid_data_src(interp_grid),
-        "source", src_area_scale):NULL;
+        "source", src_area_scale, src_points, total_num_weights):NULL;
   double const * tgt_cell_areas =
     ((scale_type == YAC_INTERP_SPMAP_INVTGTAREA) ||
      (scale_type == YAC_INTERP_SPMAP_FRACAREA))?
       get_cell_areas(
         yac_interp_grid_get_basic_grid_data_tgt(interp_grid),
-        "target", tgt_area_scale):NULL;
+        "target", tgt_area_scale, tgt_points, total_num_weights):NULL;
 
 #define SCALE_WEIGHTS( \
   SRC_CELL_AREA, TGT_CELL_AREA) \
@@ -502,7 +515,7 @@ static void spread_src_data(
   // scale weights
   scale_weights(
     interp_grid, scale_type, src_area_scale, tgt_area_scale, num_src_points,
-    src_points, num_tgt_per_src, tgt_result_points, weights);
+    src_points, num_tgt_per_src, tgt_result_points, total_num_weights, weights);
 
   free(num_tgt_per_src);
 
