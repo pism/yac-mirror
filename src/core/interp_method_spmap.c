@@ -33,9 +33,7 @@ struct interp_method_spmap {
   double spread_distance;
   double max_search_distance;
   enum yac_interp_spmap_weight_type weight_type;
-  enum yac_interp_spmap_scale_type scale_type;
-  double src_area_scale;
-  double tgt_area_scale;
+  struct yac_spmap_scale_config scale_config;
 };
 
 static inline int compare_size_t(const void * a, const void * b) {
@@ -328,20 +326,10 @@ static double * compute_weights(
   return weights;
 }
 
-static double * get_cell_areas(
-  struct yac_const_basic_grid_data * basic_grid_data,
-  char const * type, double area_scale, size_t const * required_points,
-  size_t num_required_points) {
-
-  size_t num_cells = basic_grid_data->count[YAC_LOC_CELL];
-
-  // determine which cell areas are actually required
-  int * required_cell_areas = xcalloc(num_cells, sizeof(*required_cell_areas));
-  for (size_t i = 0; i < num_required_points; ++i)
-    required_cell_areas[required_points[i]] = 1;
-
-  // compute and scale cell areas
-  double * cell_areas = xmalloc(num_cells * sizeof(*cell_areas));
+static void compute_cell_areas(
+  struct yac_const_basic_grid_data * basic_grid_data, size_t num_cells,
+  int * required_cell_areas, double area_scale, char const * type,
+  double * cell_areas) {
 
   struct yac_grid_cell grid_cell;
   yac_init_grid_cell(&grid_cell);
@@ -362,6 +350,42 @@ static double * get_cell_areas(
   }
 
   yac_free_grid_cell(&grid_cell);
+}
+
+static double * get_cell_areas(
+  struct yac_const_basic_grid_data * basic_grid_data,
+  char const * type, struct yac_spmap_cell_area_config cell_area_config,
+  size_t const * required_points, size_t num_required_points) {
+
+  size_t num_cells = basic_grid_data->count[YAC_LOC_CELL];
+
+  // determine which cell areas are actually required
+  int * required_cell_areas = xcalloc(num_cells, sizeof(*required_cell_areas));
+  for (size_t i = 0; i < num_required_points; ++i)
+    required_cell_areas[required_points[i]] = 1;
+
+  // compute and scale cell areas
+  double * cell_areas = xmalloc(num_cells * sizeof(*cell_areas));
+  double area_scale =
+    cell_area_config.sphere_radius * cell_area_config.sphere_radius;
+
+  YAC_ASSERT_F(
+    cell_area_config.cell_area_orig == YAC_INTERP_SPMAP_CELL_AREA_YAC,
+    "ERROR(get_cell_areas): unsupported %s cell area origin "
+    "(has to be YAC_INTERP_SPMAP_CELL_AREA_YAC)", type);
+
+  switch (cell_area_config.cell_area_orig) {
+
+    default:
+    case (YAC_INTERP_SPMAP_CELL_AREA_YAC): {
+
+      compute_cell_areas(
+        basic_grid_data, num_cells, required_cell_areas, area_scale, type,
+        cell_areas);
+      break;
+    }
+  };
+
   free(required_cell_areas);
 
   return cell_areas;
@@ -369,35 +393,34 @@ static double * get_cell_areas(
 
 static void scale_weights(
   struct yac_interp_grid * interp_grid,
-  enum yac_interp_spmap_scale_type scale_type,
-  double src_area_scale, double tgt_area_scale,
+  struct yac_spmap_scale_config scale_config,
   size_t num_src_points, size_t const * src_points,
   size_t const * num_tgt_per_src, size_t const * tgt_points,
   size_t total_num_weights, double * weights) {
 
   YAC_ASSERT(
-    (scale_type == YAC_INTERP_SPMAP_NONE) ||
-    (scale_type == YAC_INTERP_SPMAP_SRCAREA) ||
-    (scale_type == YAC_INTERP_SPMAP_INVTGTAREA) ||
-    (scale_type == YAC_INTERP_SPMAP_FRACAREA),
+    (scale_config.type == YAC_INTERP_SPMAP_NONE) ||
+    (scale_config.type == YAC_INTERP_SPMAP_SRCAREA) ||
+    (scale_config.type == YAC_INTERP_SPMAP_INVTGTAREA) ||
+    (scale_config.type == YAC_INTERP_SPMAP_FRACAREA),
     "ERROR(scale_weights): invalid scale_type")
 
   // if there is no scaling
-  if (scale_type == YAC_INTERP_SPMAP_NONE) return;
+  if (scale_config.type == YAC_INTERP_SPMAP_NONE) return;
 
   // get cell areas if they are required
   double const * src_cell_areas =
-    ((scale_type == YAC_INTERP_SPMAP_SRCAREA) ||
-     (scale_type == YAC_INTERP_SPMAP_FRACAREA))?
+    ((scale_config.type == YAC_INTERP_SPMAP_SRCAREA) ||
+     (scale_config.type == YAC_INTERP_SPMAP_FRACAREA))?
       get_cell_areas(
         yac_interp_grid_get_basic_grid_data_src(interp_grid),
-        "source", src_area_scale, src_points, total_num_weights):NULL;
+        "source", scale_config.src, src_points, total_num_weights):NULL;
   double const * tgt_cell_areas =
-    ((scale_type == YAC_INTERP_SPMAP_INVTGTAREA) ||
-     (scale_type == YAC_INTERP_SPMAP_FRACAREA))?
+    ((scale_config.type == YAC_INTERP_SPMAP_INVTGTAREA) ||
+     (scale_config.type == YAC_INTERP_SPMAP_FRACAREA))?
       get_cell_areas(
         yac_interp_grid_get_basic_grid_data_tgt(interp_grid),
-        "target", tgt_area_scale, tgt_points, total_num_weights):NULL;
+        "target", scale_config.tgt, tgt_points, total_num_weights):NULL;
 
 #define SCALE_WEIGHTS( \
   SRC_CELL_AREA, TGT_CELL_AREA) \
@@ -410,7 +433,7 @@ static void scale_weights(
   } \
 }
 
-  switch (scale_type) {
+  switch (scale_config.type) {
     case(YAC_INTERP_SPMAP_SRCAREA):
       SCALE_WEIGHTS(src_cell_areas[src_points[offset]], 1.0)
       break;
@@ -431,14 +454,13 @@ static void scale_weights(
 static void spread_src_data(
   struct yac_interp_grid * interp_grid, double spread_distance,
   enum yac_interp_spmap_weight_type weight_type,
-  enum yac_interp_spmap_scale_type scale_type,
-  double src_area_scale, double tgt_area_scale,
+  struct yac_spmap_scale_config scale_config,
   size_t num_src_points, size_t ** src_points_,
   size_t ** tgt_result_points_, double ** weights_,
   size_t * total_num_weights_) {
 
   // shortcut in case there is only a single "1.0" weight for all source points
-  if ((spread_distance <= 0) && (scale_type == YAC_INTERP_SPMAP_NONE)) {
+  if ((spread_distance <= 0) && (scale_config.type == YAC_INTERP_SPMAP_NONE)) {
 
     *weights_ = NULL;
     *total_num_weights_ = num_src_points;
@@ -514,8 +536,8 @@ static void spread_src_data(
 
   // scale weights
   scale_weights(
-    interp_grid, scale_type, src_area_scale, tgt_area_scale, num_src_points,
-    src_points, num_tgt_per_src, tgt_result_points, total_num_weights, weights);
+    interp_grid, scale_config, num_src_points, src_points, num_tgt_per_src,
+    tgt_result_points, total_num_weights, weights);
 
   free(num_tgt_per_src);
 
@@ -584,9 +606,7 @@ static size_t do_search_spmap (struct interp_method * method,
   spread_src_data(
     interp_grid, ((struct interp_method_spmap*)method)->spread_distance,
     ((struct interp_method_spmap*)method)->weight_type,
-    ((struct interp_method_spmap*)method)->scale_type,
-    ((struct interp_method_spmap*)method)->src_area_scale,
-    ((struct interp_method_spmap*)method)->tgt_area_scale, num_src_points,
+    ((struct interp_method_spmap*)method)->scale_config, num_src_points,
     &src_points, &tgt_result_points, &weight_data, &total_num_weights);
 
   // relocate source-target-point-pairs to dist owners of the respective
@@ -680,21 +700,36 @@ struct interp_method * yac_interp_method_spmap_new(
   method->max_search_distance =
     (max_search_distance == 0.0)?M_PI:max_search_distance;
   method->weight_type = weight_type;
-  method->scale_type = scale_config.type;
-  method->src_area_scale =
-    scale_config.src.sphere_radius * scale_config.src.sphere_radius;
-  method->tgt_area_scale =
-    scale_config.tgt.sphere_radius * scale_config.tgt.sphere_radius;
+  method->scale_config = scale_config;
 
-  YAC_ASSERT(
-    scale_config.src.cell_area_orig == YAC_INTERP_SPMAP_CELL_AREA_YAC,
-    "ERROR(yac_interp_method_spmap_new): unsupported source cell area origin "
-    "(has to be YAC_INTERP_SPMAP_CELL_AREA_YAC)");
-
-  YAC_ASSERT(
-    scale_config.tgt.cell_area_orig == YAC_INTERP_SPMAP_CELL_AREA_YAC,
-    "ERROR(yac_interp_method_spmap_new): unsupported target cell area origin "
-    "(has to be YAC_INTERP_SPMAP_CELL_AREA_YAC)");
+  if (scale_config.src.cell_area_orig == YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE) {
+    YAC_ASSERT(
+      (method->scale_config.src.file_config.filename != NULL) &&
+      (strlen(method->scale_config.src.file_config.filename) > 0),
+      "ERROR(yac_interp_method_spmap_new): invalid filename for source areas")
+    YAC_ASSERT(
+      (method->scale_config.src.file_config.varname!= NULL) &&
+      (strlen(method->scale_config.src.file_config.varname) > 0),
+      "ERROR(yac_interp_method_spmap_new): invalid varname for source areas")
+    method->scale_config.src.file_config.filename =
+      strdup(method->scale_config.src.file_config.filename);
+    method->scale_config.src.file_config.varname =
+      strdup(method->scale_config.src.file_config.varname);
+  }
+  if (scale_config.src.cell_area_orig == YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE) {
+    YAC_ASSERT(
+      (method->scale_config.tgt.file_config.filename != NULL) &&
+      (strlen(method->scale_config.tgt.file_config.filename) > 0),
+      "ERROR(yac_interp_method_spmap_new): invalid filename for target areas")
+    YAC_ASSERT(
+      (method->scale_config.tgt.file_config.varname!= NULL) &&
+      (strlen(method->scale_config.tgt.file_config.varname) > 0),
+      "ERROR(yac_interp_method_spmap_new): invalid varname for target areas")
+    method->scale_config.tgt.file_config.filename =
+      strdup(method->scale_config.tgt.file_config.filename);
+    method->scale_config.tgt.file_config.varname =
+      strdup(method->scale_config.tgt.file_config.varname);
+  }
 
   YAC_ASSERT(
     (spread_distance >= 0.0) && (spread_distance <= M_PI_2),

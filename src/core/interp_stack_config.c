@@ -14,9 +14,6 @@
 #include "interp_stack_config.h"
 
 union yac_interp_stack_config_entry {
-  // - every interpolation type needs to have the entry type as first
-  //   entry in order to be able to compare them using memcmp
-  // - no pointers are allowed here in order to be comparable
   struct {
     enum yac_interpolation_list type;
   } general;
@@ -112,6 +109,40 @@ static inline void check_interpolation_type(
     (type == YAC_NEAREST_CORNER_CELLS) ||
     (type == YAC_UNDEFINED),
     "ERROR(%s): invalid interpolation type", routine)
+}
+
+static int yac_spmap_cell_area_config_compare(
+  struct yac_spmap_cell_area_config a, struct yac_spmap_cell_area_config b) {
+
+  int ret;
+  if ((ret = ((int)(a.sphere_radius) > (int)(b.sphere_radius)) -
+              ((int)(a.sphere_radius) < (int)(b.sphere_radius)))) return ret;
+
+  if ((ret = ((int)(a.cell_area_orig) > (int)(b.cell_area_orig)) -
+             ((int)(a.cell_area_orig) < (int)(b.cell_area_orig)))) return ret;
+
+  if (a.cell_area_orig == YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE) {
+    if ((ret = strcmp(a.file_config.filename, b.file_config.filename)))
+      return ret;
+    if ((ret = strcmp(a.file_config.varname, b.file_config.varname)))
+      return ret;
+    if ((ret = ((int)(a.file_config.min_global_id) >
+                (int)(b.file_config.min_global_id)) -
+               ((int)(a.file_config.min_global_id) <
+                (int)(b.file_config.min_global_id)))) return ret;
+  }
+  return 0;
+}
+
+static int yac_spmap_scale_config_compare(
+  struct yac_spmap_scale_config a, struct yac_spmap_scale_config b) {
+
+  int ret;
+  if ((ret = ((int)(a.type) > (int)(b.type)) - ((int)(a.type) < (int)(b.type))))
+    return ret;
+  if ((ret = yac_spmap_cell_area_config_compare(a.src, b.src))) return ret;
+  if ((ret = yac_spmap_cell_area_config_compare(a.tgt, b.tgt))) return ret;
+  return 0;
 }
 
 static int yac_interp_stack_config_entry_compare(
@@ -223,33 +254,9 @@ static int yac_interp_stack_config_entry_compare(
                 b->spmap.weight_type) -
               (a->spmap.weight_type <
                 b->spmap.weight_type);
-      if (a->spmap.scale_config.type != b->spmap.scale_config.type)
-        return (a->spmap.scale_config.type >
-                b->spmap.scale_config.type) -
-               (a->spmap.scale_config.type <
-                b->spmap.scale_config.type);
-      if (a->spmap.scale_config.src.cell_area_orig !=
-          b->spmap.scale_config.src.cell_area_orig)
-        return ((int)(a->spmap.scale_config.src.cell_area_orig) >
-                (int)(b->spmap.scale_config.src.cell_area_orig)) -
-               ((int)(a->spmap.scale_config.src.cell_area_orig) <
-                (int)(b->spmap.scale_config.src.cell_area_orig));
-      if (a->spmap.scale_config.tgt.cell_area_orig !=
-          b->spmap.scale_config.tgt.cell_area_orig)
-        return ((int)(a->spmap.scale_config.tgt.cell_area_orig) >
-                (int)(b->spmap.scale_config.tgt.cell_area_orig)) -
-               ((int)(a->spmap.scale_config.tgt.cell_area_orig) <
-                (int)(b->spmap.scale_config.tgt.cell_area_orig));
-      if (a->spmap.scale_config.src.sphere_radius !=
-          b->spmap.scale_config.src.sphere_radius)
-        return (a->spmap.scale_config.src.sphere_radius >
-                b->spmap.scale_config.src.sphere_radius) -
-               (a->spmap.scale_config.src.sphere_radius <
-                b->spmap.scale_config.src.sphere_radius);
-      return (a->spmap.scale_config.tgt.sphere_radius >
-              b->spmap.scale_config.tgt.sphere_radius) -
-             (a->spmap.scale_config.tgt.sphere_radius <
-              b->spmap.scale_config.tgt.sphere_radius);
+      return
+        yac_spmap_scale_config_compare(
+          a->spmap.scale_config, b->spmap.scale_config);
     }
     case (YAC_FIXED_VALUE): {
       return (a->fixed.value >
@@ -461,6 +468,31 @@ static size_t yac_interp_stack_config_get_string_pack_size(
   return (size_t)strlen_pack_size + (size_t)string_pack_size;
 }
 
+static size_t yac_spmap_cell_area_config_get_pack_size(
+  struct yac_spmap_cell_area_config cell_area_config, MPI_Comm comm) {
+
+  int int_pack_size, dbl_pack_size;
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
+  yac_mpi_call(MPI_Pack_size(1, MPI_DOUBLE, comm, &dbl_pack_size), comm);
+
+  size_t pack_size =
+    (size_t)dbl_pack_size + // sphere_radius
+    (size_t)int_pack_size;  // cell_area_orig
+
+  if (cell_area_config.cell_area_orig ==
+      YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE) {
+
+    pack_size +=
+      yac_interp_stack_config_get_string_pack_size(
+        cell_area_config.file_config.filename, comm) + // filename
+      yac_interp_stack_config_get_string_pack_size(
+        cell_area_config.file_config.varname, comm) + // varname
+      int_pack_size; // min_global_id
+  }
+
+  return pack_size;
+}
+
 static size_t yac_interp_stack_config_get_entry_pack_size(
   union yac_interp_stack_config_entry * entry, MPI_Comm comm) {
 
@@ -500,10 +532,10 @@ static size_t yac_interp_stack_config_get_entry_pack_size(
              (size_t)dbl_pack_size + // max_search_distance
              (size_t)int_pack_size + // weight_type
              (size_t)int_pack_size + // scale_type
-             (size_t)dbl_pack_size + // src_sphere_radius
-             (size_t)int_pack_size + // src_cell_area_orig
-             (size_t)dbl_pack_size + // tgt_sphere_radius
-             (size_t)int_pack_size;  // tgt_cell_area_orig
+             yac_spmap_cell_area_config_get_pack_size(
+               entry->spmap.scale_config.src, comm) +
+             yac_spmap_cell_area_config_get_pack_size(
+               entry->spmap.scale_config.tgt, comm);
     case (YAC_FIXED_VALUE):
       return (size_t)int_pack_size + // type
              (size_t)dbl_pack_size;  // value
@@ -570,6 +602,38 @@ static void yac_interp_stack_config_pack_string(
       MPI_Pack(
         string, len_int, MPI_CHAR, buffer, buffer_size, position, comm),
       comm);
+}
+
+static void yac_spmap_cell_area_config_pack(
+  struct yac_spmap_cell_area_config cell_area_config,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  yac_mpi_call(
+    MPI_Pack(
+      &(cell_area_config.sphere_radius), 1, MPI_DOUBLE,
+      buffer, buffer_size, position, comm), comm);
+  int cell_area_orig = (int)(cell_area_config.cell_area_orig);
+  yac_mpi_call(
+    MPI_Pack(
+      &cell_area_orig, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+
+  if (cell_area_config.cell_area_orig == YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE) {
+
+    yac_interp_stack_config_pack_string(
+      cell_area_config.file_config.filename,
+      buffer, buffer_size, position, comm);
+    yac_interp_stack_config_pack_string(
+      cell_area_config.file_config.varname,
+      buffer, buffer_size, position, comm);
+    YAC_ASSERT(
+      (cell_area_config.file_config.min_global_id >= -INT_MAX) &&
+      (cell_area_config.file_config.min_global_id <= INT_MAX),
+      "ERRROR(yac_spmap_cell_area_config_pack): invalid minimum global id");
+    int min_global_id = (int)(cell_area_config.file_config.min_global_id);
+    yac_mpi_call(
+      MPI_Pack(
+        &min_global_id, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+  }
 }
 
 static void yac_interp_stack_config_pack_entry(
@@ -664,26 +728,10 @@ static void yac_interp_stack_config_pack_entry(
         MPI_Pack(
           &scale_type, 1, MPI_INT, buffer, buffer_size, position, comm),
         comm);
-      yac_mpi_call(
-        MPI_Pack(
-          &(entry->spmap.scale_config.src.sphere_radius), 1, MPI_DOUBLE,
-          buffer, buffer_size, position, comm), comm);
-      int src_cell_area_orig =
-        (int)(entry->spmap.scale_config.src.cell_area_orig);
-      yac_mpi_call(
-        MPI_Pack(
-          &src_cell_area_orig, 1, MPI_INT, buffer, buffer_size, position, comm),
-        comm);
-      yac_mpi_call(
-        MPI_Pack(
-          &(entry->spmap.scale_config.tgt.sphere_radius), 1, MPI_DOUBLE,
-          buffer, buffer_size, position, comm), comm);
-      int tgt_cell_area_orig =
-        (int)(entry->spmap.scale_config.tgt.cell_area_orig);
-      yac_mpi_call(
-        MPI_Pack(
-          &tgt_cell_area_orig, 1, MPI_INT, buffer, buffer_size, position, comm),
-        comm);
+      yac_spmap_cell_area_config_pack(
+        entry->spmap.scale_config.src, buffer, buffer_size, position, comm);
+      yac_spmap_cell_area_config_pack(
+        entry->spmap.scale_config.tgt, buffer, buffer_size, position, comm);
       break;
     }
     case (YAC_FIXED_VALUE): {
@@ -773,6 +821,70 @@ static void yac_interp_stack_config_unpack_n_string(
         buffer, buffer_size, position, string, string_len, MPI_CHAR, comm),
       comm);
   string[string_len] = '\0';
+}
+
+static char * yac_interp_stack_config_unpack_string(
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  int string_len;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &string_len, 1, MPI_INT, comm), comm);
+
+  YAC_ASSERT(
+    string_len >= 0,
+    "ERROR(yac_interp_stack_config_unpack_string): invalid string length")
+
+  char * string;
+  if (string_len > 0) {
+    string = xmalloc((size_t)string_len * sizeof(*string));
+    yac_mpi_call(
+      MPI_Unpack(
+        buffer, buffer_size, position, string, string_len, MPI_CHAR, comm),
+      comm);
+    string[string_len] = '\0';
+  } else {
+    string = NULL;
+  }
+  return string;
+}
+
+static void yac_spmap_cell_area_config_unpack(
+  void * buffer, int buffer_size, int * position,
+  struct yac_spmap_cell_area_config * cell_area_config, MPI_Comm comm) {
+
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position,
+      &(cell_area_config->sphere_radius), 1, MPI_DOUBLE, comm), comm);
+  int cell_area_orig;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &cell_area_orig, 1, MPI_INT, comm),
+    comm);
+  cell_area_config->cell_area_orig =
+    (enum yac_interp_spmap_cell_area_orig)cell_area_orig;
+
+  if (cell_area_config->cell_area_orig ==
+      YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE) {
+
+    cell_area_config->file_config.filename =
+      yac_interp_stack_config_unpack_string(
+        buffer, buffer_size, position, comm);
+    cell_area_config->file_config.varname =
+      yac_interp_stack_config_unpack_string(
+        buffer, buffer_size, position, comm);
+    int min_global_id;
+    yac_mpi_call(
+      MPI_Unpack(
+        buffer, buffer_size, position, &min_global_id, 1, MPI_INT, comm),
+      comm);
+    cell_area_config->file_config.min_global_id = (size_t)min_global_id;
+  } else {
+    cell_area_config->file_config.filename = NULL;
+    cell_area_config->file_config.varname = NULL;
+    cell_area_config->file_config.min_global_id = 0;
+  }
 }
 
 static void yac_interp_stack_config_unpack_entry(
@@ -883,29 +995,10 @@ static void yac_interp_stack_config_unpack_entry(
         comm);
       entry->spmap.scale_config.type =
         (enum yac_interp_spmap_scale_type)scale_type;
-      yac_mpi_call(
-        MPI_Unpack(
-          buffer, buffer_size, position,
-          &(entry->spmap.scale_config.src.sphere_radius), 1, MPI_DOUBLE, comm), comm);
-      int src_cell_area_orig;
-      yac_mpi_call(
-        MPI_Unpack(
-          buffer, buffer_size, position, &src_cell_area_orig, 1, MPI_INT, comm),
-        comm);
-      entry->spmap.scale_config.src.cell_area_orig =
-        (enum yac_interp_spmap_cell_area_orig)src_cell_area_orig;
-      yac_mpi_call(
-        MPI_Unpack(
-          buffer, buffer_size, position,
-          &(entry->spmap.scale_config.tgt.sphere_radius), 1, MPI_DOUBLE, comm),
-        comm);
-      int tgt_cell_area_orig;
-      yac_mpi_call(
-        MPI_Unpack(
-          buffer, buffer_size, position, &tgt_cell_area_orig, 1, MPI_INT, comm),
-        comm);
-      entry->spmap.scale_config.tgt.cell_area_orig =
-        (enum yac_interp_spmap_cell_area_orig)tgt_cell_area_orig;
+      yac_spmap_cell_area_config_unpack(
+        buffer, buffer_size, position, &(entry->spmap.scale_config.src), comm);
+      yac_spmap_cell_area_config_unpack(
+        buffer, buffer_size, position, &(entry->spmap.scale_config.tgt), comm);
       break;
     }
     case (YAC_FIXED_VALUE): {
@@ -1167,8 +1260,14 @@ void yac_interp_stack_config_add_spmap(
   entry->spmap.scale_config.type = scale_type;
   entry->spmap.scale_config.src.sphere_radius = src_sphere_radius;
   entry->spmap.scale_config.src.cell_area_orig = YAC_INTERP_SPMAP_CELL_AREA_YAC;
+  entry->spmap.scale_config.src.file_config.filename = NULL;
+  entry->spmap.scale_config.src.file_config.varname = NULL;
+  entry->spmap.scale_config.src.file_config.min_global_id = 0;
   entry->spmap.scale_config.tgt.sphere_radius = tgt_sphere_radius;
   entry->spmap.scale_config.tgt.cell_area_orig = YAC_INTERP_SPMAP_CELL_AREA_YAC;
+  entry->spmap.scale_config.tgt.file_config.filename = NULL;
+  entry->spmap.scale_config.tgt.file_config.varname = NULL;
+  entry->spmap.scale_config.tgt.file_config.min_global_id = 0;
 }
 
 void yac_interp_stack_config_add_spmap_f2c(

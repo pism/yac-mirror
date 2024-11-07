@@ -36,20 +36,37 @@ enum yac_interp_spmap_cell_area_orig {
   YAC_INTERP_SPMAP_CELL_AREA_YAC       = 1, // YAC computes the cell areas
 };
 
+struct yac_spmap_scale_config {
+  enum yac_interp_spmap_scale_type type;
+  struct yac_spmap_cell_area_config {
+    double sphere_radius;
+    enum yac_interp_spmap_cell_area_orig cell_area_orig;
+    struct {
+      char const * filename;
+      char const * varname;
+      yac_int min_global_id;
+    } file_config;
+  } src, tgt;
+};
+
 #define YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT (0.0)
 #define YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT (0.0)
 #define YAC_INTERP_SPMAP_WEIGHTED_DEFAULT (YAC_INTERP_SPMAP_AVG)
-#define YAC_INTERP_SPMAP_SCALE_DEFAULT (YAC_INTERP_SPMAP_NONE)
+#define YAC_INTERP_SPMAP_SCALE_TYPE_DEFAULT (YAC_INTERP_SPMAP_NONE)
 #define YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT (1.0)
 #define YAC_INTERP_SPMAP_CELL_AREA_ORIG_DEFAULT (YAC_INTERP_SPMAP_CELL_AREA_YAC)
-
-struct yac_spmap_scale_config {
-  enum yac_interp_spmap_scale_type type;
-  struct {
-    double sphere_radius;
-    enum yac_interp_spmap_cell_area_orig cell_area_orig;
-  } src, tgt;
-};
+#define YAC_INTERP_SPMAP_CELL_AREA_CONFIG_DEFAULT \
+  ((struct yac_spmap_cell_area_config) { \
+     .sphere_radius = YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT, \
+     .cell_area_orig = YAC_INTERP_SPMAP_CELL_AREA_YAC, \
+     .file_config.filename = NULL, \
+     .file_config.varname = NULL, \
+     .file_config.min_global_id = 0})
+#define YAC_INTERP_SPMAP_SCALE_CONFIG_DEFAULT \
+  ((struct yac_spmap_scale_config){ \
+     .type = YAC_INTERP_SPMAP_SCALE_TYPE_DEFAULT, \
+     .src = YAC_INTERP_SPMAP_CELL_AREA_CONFIG_DEFAULT, \
+     .tgt = YAC_INTERP_SPMAP_CELL_AREA_CONFIG_DEFAULT})
 
 /**
  * Constructor for a interpolation method of type interp_method_spmap\n
