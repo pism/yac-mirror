@@ -228,6 +228,7 @@
         <li> \ref yac.Reg2dGrid
         <li> \ref yac.Curve2dGrid
         <li> \ref yac.UnstructuredGrid
+        <li> \ref yac.UnstructuredGridEdge
         <li> \ref yac.CloudGrid
   <tr>
     <td style="vertical-align:top;width:33%">

@@ -218,6 +218,26 @@ cdef extern from "yac.h":
                                    double *y_vertices,
                                    int *cell_to_vertex,
                                    int *grid_id)
+  void yac_cdef_grid_unstruct_edge ( const char * grid_name,
+                                     int nbr_vertices,
+                                     int nbr_cells,
+                                     int nbr_edges,
+                                     int *num_edges_per_cell,
+                                     double *x_vertices,
+                                     double *y_vertices,
+                                     int *cell_to_edge,
+                                     int *edge_to_vertex,
+                                     int *grid_id)
+  void yac_cdef_grid_unstruct_edge_ll ( const char * grid_name,
+                                        int nbr_vertices,
+                                        int nbr_cells,
+                                        int nbr_edges,
+                                        int *num_edges_per_cell,
+                                        double *x_vertices,
+                                        double *y_vertices,
+                                        int *cell_to_edge,
+                                        int *edge_to_vertex,
+                                        int *grid_id)
   void yac_cdef_points_unstruct ( const int grid_id,
                                   const int nbr_points,
                                   const int location,
@@ -1003,6 +1023,7 @@ class Grid:
     Base class for Reg2dGrid and UnstructuredGrid
     """
     def __init__(self, grid_id):
+        _logger.debug(f"grid_id={grid_id}")
         self.grid_id = grid_id
 
     def set_global_index(self, global_index, location : Location):
@@ -1010,7 +1031,8 @@ class Grid:
         @see yac_cset_global_index
         """
         cdef const int[::1] global_index_view = _np.ascontiguousarray(global_index, dtype=_np.intc)
-        assert len(global_index_view) == yac_cget_grid_size ( location.value, self.grid_id ), "Wrong number of indices provided"
+        assert len(global_index_view) == yac_cget_grid_size ( location.value, self.grid_id ), \
+            "Wrong number of indices provided"
         _logger.debug(f"set_global_index grid_id={self.grid_id}")
         yac_cset_global_index(&global_index_view[0], location.value, self.grid_id)
 
@@ -1114,7 +1136,6 @@ class Reg2dGrid(Grid):
         _logger.debug(f"def_grid_reg2d grid_name={grid_name}")
         yac_cdef_grid_reg2d(grid_name.encode(), [len(x),len(y)],
                             cyclic_view, <double*>&x[0], <double*>&y[0], &grid_id)
-        _logger.debug(f"grid_id={grid_id}")
         super().__init__(grid_id)
 
     def def_points(self, location : Location,
@@ -1163,7 +1184,6 @@ class Curve2dGrid(Grid):
         yac_cdef_grid_curve2d(grid_name.encode(),
                               [_np.shape(x_vertices)[1], _np.shape(y_vertices)[0]],
                               cyclic_view, <double*>&x[0], <double*>&y[0], &grid_id)
-        _logger.debug(f"grid_id={grid_id}")
         super().__init__(grid_id)
 
     def def_points(self, location : Location,
@@ -1197,44 +1217,9 @@ class Curve2dGrid(Grid):
         _logger.debug(f"points_id={points_id}")
         return Points(points_id)
 
-class UnstructuredGrid(Grid):
-    """
-    An unstuctured 2d Grid
-    """
-    def __init__(self, grid_name : str, num_vertices_per_cell,
-                 x_vertices, y_vertices, cell_to_vertex, use_ll_edges=False):
-        """
-        @see yac_cdef_grid_unstruct and @see yac_cdef_grid_unstruct_ll
-        """
-        cdef int grid_id
-        cdef const int[::1] num_vertices_per_cell_view = _np.ascontiguousarray(num_vertices_per_cell, dtype=_np.intc)
-        cdef const double[::1] x_vertices_view = _np.ascontiguousarray(x_vertices, dtype=_np.double)
-        cdef const double[::1] y_vertices_view = _np.ascontiguousarray(y_vertices, dtype=_np.double)
-        cdef const int[::1] cell_to_vertex_view = _np.ascontiguousarray(cell_to_vertex, dtype=_np.intc)
-        if len(num_vertices_per_cell_view) == 0:
-            _logger.debug(f"def_grid_cloud grid_name={grid_name}")
-            yac_cdef_grid_cloud (grid_name.encode(),
-                                 len(x_vertices_view),
-                                 <double*>&x_vertices_view[0],
-                                 <double*>&y_vertices_view[0],
-                                 &grid_id)
-        elif not use_ll_edges:
-            _logger.debug(f"def_grid_unstruct grid_name={grid_name}")
-            yac_cdef_grid_unstruct(grid_name.encode(), len(x_vertices_view),
-                                   len(num_vertices_per_cell_view),
-                                   <int*>&num_vertices_per_cell_view[0],
-                                   <double*>&x_vertices_view[0],
-                                   <double*>&y_vertices_view[0],
-                                   <int*>&cell_to_vertex_view[0], &grid_id)
-        else:
-            _logger.debug(f"def_grid_unstruct_ll grid_name={grid_name}")
-            yac_cdef_grid_unstruct_ll(grid_name.encode(), len(x_vertices_view),
-                                      len(num_vertices_per_cell_view),
-                                      <int*>&num_vertices_per_cell_view[0],
-                                      <double*>&x_vertices_view[0],
-                                      <double*>&y_vertices_view[0],
-                                      <int*>&cell_to_vertex_view[0], &grid_id)
-        _logger.debug(f"grid_id={grid_id}")
+
+class _UnstructuredGridBase(Grid):
+    def __init__(self, grid_id):
         super().__init__(grid_id)
 
     def def_points(self, location : Location,
@@ -1251,19 +1236,98 @@ class UnstructuredGrid(Grid):
         _logger.debug(f"points_id={points_id}")
         return Points(points_id)
 
-class CloudGrid(UnstructuredGrid):
+class UnstructuredGrid(_UnstructuredGridBase):
+    """
+    An unstuctured 2d Grid
+    """
+    def __init__(self, grid_name : str, num_vertices_per_cell,
+                 x_vertices, y_vertices, cell_to_vertex, use_ll_edges=False):
+        """
+        @see yac_cdef_grid_unstruct and @see yac_cdef_grid_unstruct_ll
+        """
+        cdef int grid_id
+        cdef const int[::1] num_vertices_per_cell_view = _np.ascontiguousarray(num_vertices_per_cell, dtype=_np.intc)
+        cdef const double[::1] x_vertices_view = _np.ascontiguousarray(x_vertices, dtype=_np.double)
+        cdef const double[::1] y_vertices_view = _np.ascontiguousarray(y_vertices, dtype=_np.double)
+        cdef const int[::1] cell_to_vertex_view = _np.ascontiguousarray(cell_to_vertex, dtype=_np.intc)
+        assert len(num_vertices_per_cell_view) > 0, \
+            "UnstrucuredGrid needs at least one cell. Use CloudGrid if you dont need to define cells."
+        if not use_ll_edges:
+            _logger.debug(f"def_grid_unstruct grid_name={grid_name}")
+            yac_cdef_grid_unstruct(grid_name.encode(), len(x_vertices_view),
+                                   len(num_vertices_per_cell_view),
+                                   <int*>&num_vertices_per_cell_view[0],
+                                   <double*>&x_vertices_view[0],
+                                   <double*>&y_vertices_view[0],
+                                   <int*>&cell_to_vertex_view[0], &grid_id)
+        else:
+            _logger.debug(f"def_grid_unstruct_ll grid_name={grid_name}")
+            yac_cdef_grid_unstruct_ll(grid_name.encode(), len(x_vertices_view),
+                                      len(num_vertices_per_cell_view),
+                                      <int*>&num_vertices_per_cell_view[0],
+                                      <double*>&x_vertices_view[0],
+                                      <double*>&y_vertices_view[0],
+                                      <int*>&cell_to_vertex_view[0], &grid_id)
+        super().__init__(grid_id)
+
+class CloudGrid(_UnstructuredGridBase):
     """
     @see yac_cdef_grid_cloud
     """
     def __init__(self, grid_name : str, x_vertices, y_vertices):
-        super().__init__(grid_name, [], x_vertices, y_vertices, [])
+        cdef int grid_id
+        cdef const double[::1] x_vertices_view = _np.ascontiguousarray(x_vertices, dtype=_np.double)
+        cdef const double[::1] y_vertices_view = _np.ascontiguousarray(y_vertices, dtype=_np.double)
+        _logger.debug(f"def_grid_cloud grid_name={grid_name}")
+        yac_cdef_grid_cloud (grid_name.encode(),
+                             len(x_vertices_view),
+                             <double*>&x_vertices_view[0],
+                             <double*>&y_vertices_view[0],
+                             &grid_id)
+        super().__init__(grid_id)
 
     def def_points(self, x_points, y_points):
-        """
-        @see yac_cdef_points_unstruct
-        Uses YAC_LOCATION_CORNER as location
-        """
         return super().def_points(Location.CORNER, x_points, y_points)
+
+
+class UnstructuredGridEdge(_UnstructuredGridBase):
+    def __init__(self, grid_name : str, num_edges_per_cell,
+                 x_vertices, y_vertices, cell_to_edge, edge_to_vertex,
+                 use_ll_edges=False):
+        cdef int grid_id
+        cdef const int[::1] num_edges_per_cell_view = _np.ascontiguousarray(num_edges_per_cell, dtype=_np.intc)
+        cdef const double[::1] x_vertices_view = _np.ascontiguousarray(x_vertices, dtype=_np.double)
+        cdef const double[::1] y_vertices_view = _np.ascontiguousarray(y_vertices, dtype=_np.double)
+        cdef const int[::1] cell_to_edge_view = _np.ascontiguousarray(cell_to_edge, dtype=_np.intc)
+        cdef const int[:, ::1] edge_to_vertex_view = _np.ascontiguousarray(edge_to_vertex, dtype=_np.intc)
+        assert edge_to_vertex_view.shape[1] == 2, \
+            "dimension 1 of edge_to_vertex must be 2"
+        assert len(num_edges_per_cell_view) > 0, \
+            "UnstrucuredGridEdge needs at least one cell. Use CloudGrid if you dont need to define cells."
+        if not use_ll_edges:
+            _logger.debug(f"def_grid_unstruct_edge grid_name={grid_name}")
+            yac_cdef_grid_unstruct_edge(grid_name.encode(), len(x_vertices_view),
+                                        len(num_edges_per_cell_view),
+                                        edge_to_vertex_view.shape[0],
+                                        <int*>&num_edges_per_cell_view[0],
+                                        <double*>&x_vertices_view[0],
+                                        <double*>&y_vertices_view[0],
+                                        <int*>&cell_to_edge_view[0],
+                                        <int*>&edge_to_vertex_view[0,0],
+                                        &grid_id)
+        else:
+            _logger.debug(f"def_grid_unstruct_edge_ll grid_name={grid_name}")
+            yac_cdef_grid_unstruct_edge_ll(grid_name.encode(), len(x_vertices_view),
+                                           len(num_edges_per_cell_view),
+                                           edge_to_vertex_view.shape[0],
+                                           <int*>&num_edges_per_cell_view[0],
+                                           <double*>&x_vertices_view[0],
+                                           <double*>&y_vertices_view[0],
+                                           <int*>&cell_to_edge_view[0],
+                                           <int*>&edge_to_vertex_view[0,0],
+                                           &grid_id)
+        super().__init__(grid_id)
+
 
 class Field:
     """

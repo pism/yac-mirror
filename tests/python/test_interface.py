@@ -98,6 +98,25 @@ grid4 = yac.CloudGrid("grid4",
 points4 = grid4.def_points([0.0, 1.0, 1.0, 0.0],
                            [0.0, 0.0, 1.0, 1.0])
 
+grid5 = yac.UnstructuredGridEdge("grid5",
+                                 [3],
+                                 [0.0, 1.0, 0.0],
+                                 [0.0, 0.0, 1.0],
+                                 [0, 1, 2],
+                                 [[0, 1], [1, 2], [2, 0]],
+                                 use_ll_edges=False,
+                                 )
+points5 = grid5.def_points(yac.Location.CELL, [0.5], [0.5])
+
+grid6 = yac.UnstructuredGridEdge("grid6",
+                                 [4],
+                                 [0.0, 1.0, 1.0, 0.0],
+                                 [0.0, 0.0, 1.0, 1.0],
+                                 [0, 1, 2, 3],
+                                 [[0, 1], [1, 2], [2, 3], [3, 0]],
+                                 use_ll_edges=True,
+                                 )
+
 # class Field
 field1 = yac.Field.create("field1", comp1, points1, 1, "1", yac.TimeUnit.MINUTE)
 yac_instance.def_field_metadata(
