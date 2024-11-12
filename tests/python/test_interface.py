@@ -210,6 +210,7 @@ assert (
     yac_instance.get_field_frac_mask_fallback_value("comp1", "grid1", "field1")
     == 42.0
 )
+assert yac_instance.get_field_source("comp1", "grid2", "field2") == ("comp1", "grid1", "field1")
 
 yac_instance.enddef()
 

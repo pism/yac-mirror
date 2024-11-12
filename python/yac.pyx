@@ -134,6 +134,10 @@ cdef extern from "yac.h":
                                                  const char * field_name )
   int yac_cget_field_role_instance ( int yac_instance_id, const char* comp_name,
                                      const char* grid_name, const char* field_name )
+  void yac_cget_field_source_instance ( int yac_instance_id, const char* tgt_comp_name,
+                                        const char* tgt_grid_name, const char* tgt_field_name,
+                                        const char** src_comp_name, const char** src_grid_name,
+                                        const char** src_field_name)
   void yac_cenable_field_frac_mask_instance ( int yac_instance_id,
                                               const char* comp_name,
                                               const char* grid_name,
@@ -814,6 +818,22 @@ class YAC:
                                                           comp_name.encode(),
                                                           grid_name.encode(),
                                                           field_name.encode()))
+
+    def get_field_source(self, comp_name : str, grid_name : str,
+                         field_name : str):
+        cdef const char* src_comp
+        cdef const char* src_grid
+        cdef const char* src_field
+        yac_cget_field_source_instance(self.instance_id,
+                                       comp_name.encode(),
+                                       grid_name.encode(),
+                                       field_name.encode(),
+                                       &src_comp,
+                                       &src_grid,
+                                       &src_field)
+        return (src_comp.decode("UTF-8"),
+                src_grid.decode("UTF-8"),
+                src_field.decode("UTF-8"))
 
     def get_field_collection_size(self, comp_name : str, grid_name : str, field_name : str):
         """
