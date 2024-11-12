@@ -586,7 +586,7 @@ static double * get_cell_areas(
 
   YAC_ASSERT_F(
     (cell_area_config.cell_area_provider == YAC_INTERP_SPMAP_CELL_AREA_YAC) ||
-    (cell_area_config.cell_area_provider == YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE),
+    (cell_area_config.cell_area_provider == YAC_INTERP_SPMAP_CELL_AREA_FILE),
     "ERROR(get_cell_areas): unsupported %s cell area origin", type);
 
   switch (cell_area_config.cell_area_provider) {
@@ -601,7 +601,7 @@ static double * get_cell_areas(
         cell_areas);
       break;
     }
-    case (YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE): {
+    case (YAC_INTERP_SPMAP_CELL_AREA_FILE): {
 
       read_cell_areas(
         basic_grid_data, cell_area_config.file_config, comm,
@@ -918,7 +918,7 @@ static void check_cell_area_config(
 
   YAC_ASSERT_F(
     (cell_area_config->cell_area_provider == YAC_INTERP_SPMAP_CELL_AREA_YAC) ||
-    (cell_area_config->cell_area_provider == YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE),
+    (cell_area_config->cell_area_provider == YAC_INTERP_SPMAP_CELL_AREA_FILE),
     "ERROR(check_cell_area_config): invalid %s cell_area_provider type", type);
 
   switch (cell_area_config->cell_area_provider) {
@@ -933,7 +933,7 @@ static void check_cell_area_config(
       cell_area_config->file_config.min_global_id = XT_INT_MAX;
       break;
     }
-    case(YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE): {
+    case(YAC_INTERP_SPMAP_CELL_AREA_FILE): {
       YAC_ASSERT_F(
         (cell_area_config->file_config.filename != NULL) &&
         (strlen(cell_area_config->file_config.filename) > 0),

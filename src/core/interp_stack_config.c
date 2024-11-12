@@ -121,7 +121,7 @@ static int yac_spmap_cell_area_config_compare(
   if ((ret = ((int)(a.cell_area_provider) > (int)(b.cell_area_provider)) -
              ((int)(a.cell_area_provider) < (int)(b.cell_area_provider)))) return ret;
 
-  if (a.cell_area_provider == YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE) {
+  if (a.cell_area_provider == YAC_INTERP_SPMAP_CELL_AREA_FILE) {
     if ((ret = strcmp(a.file_config.filename, b.file_config.filename)))
       return ret;
     if ((ret = strcmp(a.file_config.varname, b.file_config.varname)))
@@ -480,7 +480,7 @@ static size_t yac_spmap_cell_area_config_get_pack_size(
     (size_t)int_pack_size;  // cell_area_provider
 
   if (cell_area_config.cell_area_provider ==
-      YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE) {
+      YAC_INTERP_SPMAP_CELL_AREA_FILE) {
 
     pack_size +=
       yac_interp_stack_config_get_string_pack_size(
@@ -617,7 +617,7 @@ static void yac_spmap_cell_area_config_pack(
     MPI_Pack(
       &cell_area_provider, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
 
-  if (cell_area_config.cell_area_provider == YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE) {
+  if (cell_area_config.cell_area_provider == YAC_INTERP_SPMAP_CELL_AREA_FILE) {
 
     yac_interp_stack_config_pack_string(
       cell_area_config.file_config.filename,
@@ -866,7 +866,7 @@ static void yac_spmap_cell_area_config_unpack(
     (enum yac_interp_spmap_cell_area_provider)cell_area_provider;
 
   if (cell_area_config->cell_area_provider ==
-      YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE) {
+      YAC_INTERP_SPMAP_CELL_AREA_FILE) {
 
     cell_area_config->file_config.filename =
       yac_interp_stack_config_unpack_string(

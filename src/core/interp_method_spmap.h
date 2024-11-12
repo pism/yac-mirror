@@ -32,8 +32,8 @@ enum yac_interp_spmap_scale_type {
 };
 
 enum yac_interp_spmap_cell_area_provider {
-  YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE = 0, // read cell areas from file
-  YAC_INTERP_SPMAP_CELL_AREA_YAC       = 1, // YAC computes the cell areas
+  YAC_INTERP_SPMAP_CELL_AREA_FILE = 0, // read cell areas from file
+  YAC_INTERP_SPMAP_CELL_AREA_YAC  = 1, // YAC computes the cell areas
 };
 
 struct yac_spmap_scale_config {
