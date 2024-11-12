@@ -31,7 +31,7 @@ enum yac_interp_spmap_scale_type {
                                    //!< associated target cell
 };
 
-enum yac_interp_spmap_cell_area_orig {
+enum yac_interp_spmap_cell_area_provider {
   YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE = 0, // read cell areas from file
   YAC_INTERP_SPMAP_CELL_AREA_YAC       = 1, // YAC computes the cell areas
 };
@@ -39,7 +39,7 @@ enum yac_interp_spmap_cell_area_orig {
 struct yac_spmap_scale_config {
   enum yac_interp_spmap_scale_type type;
   struct yac_spmap_cell_area_config {
-    enum yac_interp_spmap_cell_area_orig cell_area_orig;
+    enum yac_interp_spmap_cell_area_provider cell_area_provider;
     struct yac_spmap_cell_area_file_config {
       char const * filename;
       char const * varname;
@@ -58,7 +58,7 @@ struct yac_spmap_scale_config {
 #define YAC_INTERP_SPMAP_CELL_AREA_CONFIG_DEFAULT \
   ((struct yac_spmap_cell_area_config) { \
      .sphere_radius = YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT, \
-     .cell_area_orig = YAC_INTERP_SPMAP_CELL_AREA_YAC, \
+     .cell_area_provider = YAC_INTERP_SPMAP_CELL_AREA_YAC, \
      .file_config.filename = NULL, \
      .file_config.varname = NULL, \
      .file_config.min_global_id = 0})

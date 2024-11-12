@@ -585,11 +585,11 @@ static double * get_cell_areas(
   double * cell_areas = xmalloc(num_cells * sizeof(*cell_areas));
 
   YAC_ASSERT_F(
-    (cell_area_config.cell_area_orig == YAC_INTERP_SPMAP_CELL_AREA_YAC) ||
-    (cell_area_config.cell_area_orig == YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE),
+    (cell_area_config.cell_area_provider == YAC_INTERP_SPMAP_CELL_AREA_YAC) ||
+    (cell_area_config.cell_area_provider == YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE),
     "ERROR(get_cell_areas): unsupported %s cell area origin", type);
 
-  switch (cell_area_config.cell_area_orig) {
+  switch (cell_area_config.cell_area_provider) {
 
     default:
     case (YAC_INTERP_SPMAP_CELL_AREA_YAC): {
@@ -917,11 +917,11 @@ static void check_cell_area_config(
   struct yac_spmap_cell_area_config * cell_area_config, char const * type) {
 
   YAC_ASSERT_F(
-    (cell_area_config->cell_area_orig == YAC_INTERP_SPMAP_CELL_AREA_YAC) ||
-    (cell_area_config->cell_area_orig == YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE),
-    "ERROR(check_cell_area_config): invalid %s cell_area_orig type", type);
+    (cell_area_config->cell_area_provider == YAC_INTERP_SPMAP_CELL_AREA_YAC) ||
+    (cell_area_config->cell_area_provider == YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE),
+    "ERROR(check_cell_area_config): invalid %s cell_area_provider type", type);
 
-  switch (cell_area_config->cell_area_orig) {
+  switch (cell_area_config->cell_area_provider) {
     default:
     case(YAC_INTERP_SPMAP_CELL_AREA_YAC): {
       YAC_ASSERT_F(
