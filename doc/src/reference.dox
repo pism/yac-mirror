@@ -642,6 +642,9 @@
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac::yac_fget_field_role "yac_fget_field_role (*)"
+   <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac.YAC.get_field_role
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
@@ -650,6 +653,9 @@
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac::yac_fget_field_source "yac_fget_field_source (*)"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac.YAC.get_field_source
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
