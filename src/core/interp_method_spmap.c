@@ -14,6 +14,8 @@
 #include "interp_method_spmap.h"
 #include "ensure_array_size.h"
 #include "area.h"
+#include "io_utils.h"
+#include "yac_mpi_internal.h"
 
 static size_t do_search_spmap(struct interp_method * method,
                               struct yac_interp_grid * interp_grid,
@@ -327,12 +329,14 @@ static double * compute_weights(
 }
 
 static void compute_cell_areas(
-  struct yac_const_basic_grid_data * basic_grid_data, size_t num_cells,
+  struct yac_const_basic_grid_data * basic_grid_data,
   int * required_cell_areas, double area_scale, char const * type,
   double * cell_areas) {
 
   struct yac_grid_cell grid_cell;
   yac_init_grid_cell(&grid_cell);
+
+  size_t num_cells = basic_grid_data->count[YAC_LOC_CELL];
 
   for (size_t i = 0; i < num_cells; ++i) {
     if (required_cell_areas[i]) {
@@ -352,10 +356,223 @@ static void compute_cell_areas(
   yac_free_grid_cell(&grid_cell);
 }
 
+static void dist_read_cell_areas(
+  char const * filename, char const * varname, MPI_Comm comm,
+  int * io_ranks, int io_rank_idx, int num_io_ranks,
+  double ** dist_cell_areas, size_t * dist_cell_areas_global_size) {
+
+  if ((io_rank_idx >= 0) && (io_rank_idx < num_io_ranks)) {
+
+    // open file
+    int ncid;
+    yac_nc_open(filename, NC_NOWRITE, &ncid);
+
+    // get variable id
+    int varid;
+    yac_nc_inq_varid(ncid, varname, &varid);
+
+    // get dimension ids
+    int ndims;
+    int dimids[NC_MAX_VAR_DIMS];
+    YAC_HANDLE_ERROR(
+      nc_inq_var(ncid, varid, NULL, NULL, &ndims, dimids, NULL));
+
+    YAC_ASSERT_F(
+      (ndims == 1) || (ndims == 2),
+      "ERROR(dist_read_cell_areas): "
+      "invalid number of dimensions for cell area variable \"%s\" from "
+      "file \"%s\" (is %d, but should be either 1 or 2)",
+      varname, filename, ndims);
+
+    // get size of dimensions
+    size_t dimlen[2];
+    *dist_cell_areas_global_size = 1;
+    for (int i = 0; i < ndims; ++i) {
+      YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimids[i], &dimlen[i]));
+      YAC_ASSERT_F(
+        dimlen[i] > 0,
+        "ERROR(dist_read_cell_areas): "
+        "invalid dimension size for cell area variable \"%s\" from "
+        "file \"%s\" (is %zu, should by > 0)",
+        varname, filename, dimlen[i]);
+      *dist_cell_areas_global_size *= dimlen[i];
+    }
+
+    // compute start/count
+    // (in 2D case we have to round a little bit and then adjust the
+    //  data afterwards)
+    size_t start[2], count[2], offset, read_size;
+    size_t local_start =
+      (size_t)(
+        ((long long)*dist_cell_areas_global_size * (long long)io_rank_idx) /
+        (long long)num_io_ranks);
+    size_t local_count =
+      (size_t)(
+        ((long long)*dist_cell_areas_global_size *
+          (long long)(io_rank_idx+1)) / (long long)num_io_ranks) - local_start;
+    if (ndims == 1) {
+      start[0] = local_start;
+      count[0] = local_count;
+      offset = 0;
+      read_size = local_count;
+    } else {
+      start[0] = local_start / dimlen[1];
+      count[0] =
+        (local_start + local_count + dimlen[1] - 1) / dimlen[1] - start[0];
+      start[1] = 0;
+      count[1] = dimlen[1];
+      offset = local_start - start[0] * dimlen[1];
+      read_size = count[0] * count[1];
+    }
+
+    // read data
+    *dist_cell_areas = xmalloc(read_size * sizeof(**dist_cell_areas));
+    YAC_HANDLE_ERROR(
+      nc_get_vara_double(ncid, varid, start, count, *dist_cell_areas));
+
+    // adjust data if necessary
+    if (ndims == 2)
+      memmove(
+        *dist_cell_areas, *dist_cell_areas + offset,
+        local_count * sizeof(**dist_cell_areas));
+
+  } else {
+    *dist_cell_areas = xmalloc(1*sizeof(**dist_cell_areas));
+    *dist_cell_areas_global_size = 0;
+  }
+
+  yac_mpi_call(
+    MPI_Bcast(
+      dist_cell_areas_global_size, 1, YAC_MPI_SIZE_T, io_ranks[0], comm),
+    comm);
+}
+
+static void read_cell_areas(
+  struct yac_const_basic_grid_data * basic_grid_data,
+  struct yac_spmap_cell_area_file_config file_config, MPI_Comm comm,
+  int * required_cell_areas, char const * type,
+  double * cell_areas) {
+
+  size_t num_cells = basic_grid_data->count[YAC_LOC_CELL];
+
+  // get io configuration
+  int local_is_io, * io_ranks, num_io_ranks;
+  yac_get_io_ranks(comm, &local_is_io, &io_ranks, &num_io_ranks);
+
+  int comm_rank, comm_size;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  int io_rank_idx = 0;
+  while ((io_rank_idx < num_io_ranks) &&
+          (comm_rank != io_ranks[io_rank_idx]))
+    ++io_rank_idx;
+  YAC_ASSERT(
+    !local_is_io || (io_rank_idx < num_io_ranks),
+    "ERROR(read_cell_areas): unable to determine io_rank_idx");
+
+  double * dist_cell_areas;
+  size_t dist_cell_areas_global_size;
+
+  // read the data on the io processes
+  dist_read_cell_areas(
+    file_config.filename, file_config.varname, comm,
+    io_ranks, io_rank_idx, num_io_ranks,
+    &dist_cell_areas, &dist_cell_areas_global_size);
+
+  // count the number of locally required cell areas
+  size_t num_required_cell_areas = 0;
+  for (size_t i = 0; i < num_cells; ++i)
+    if (required_cell_areas[i]) ++num_required_cell_areas;
+
+  size_t * global_idx = xmalloc(num_required_cell_areas * sizeof(*global_idx));
+  size_t * reorder_idx =
+    xmalloc(num_required_cell_areas * sizeof(*reorder_idx));
+
+  size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
+  yac_get_comm_buffers(
+    1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
+
+  // determine global indices of locally required cell areas
+  yac_int const * global_cell_ids = basic_grid_data->ids[YAC_LOC_CELL];
+  yac_int min_global_id = file_config.min_global_id;
+  for (size_t i = 0, j = 0; i < num_cells; ++i) {
+    if (required_cell_areas[i]) {
+      YAC_ASSERT_F(
+        global_cell_ids[i] >= min_global_id,
+        "ERROR(read_cell_areas): global id %" XT_INT_FMT " is smaller than "
+        "the minimum global id provided by the user (%" XT_INT_FMT ")",
+        global_cell_ids[i], min_global_id);
+      size_t idx = (size_t)(global_cell_ids[i] - min_global_id);
+      YAC_ASSERT_F(
+        idx < dist_cell_areas_global_size,
+        "ERROR(read_cell_areas): global id %" XT_INT_FMT " exceeds available "
+        "size of array \"%s\" in file \"%s\" (min_global_id %" XT_INT_FMT ")",
+        global_cell_ids[i], file_config.varname, file_config.filename,
+        file_config.min_global_id);
+      global_idx[j] = idx;
+      reorder_idx[j] = i;
+      int dist_rank_idx =
+        ((long long)idx * (long long)num_io_ranks +
+         (long long)num_io_ranks - 1) / (long long)dist_cell_areas_global_size;
+      sendcounts[io_ranks[dist_rank_idx]]++;
+      ++j;
+    }
+  }
+  free(io_ranks);
+
+  yac_generate_alltoallv_args(
+    1, sendcounts, recvcounts, sdispls, rdispls, comm);
+
+  // sort required data by their global index
+  yac_quicksort_index_size_t_size_t(
+    global_idx, num_required_cell_areas, reorder_idx);
+
+  // send required points to io processes
+  size_t request_count = recvcounts[comm_size - 1] + rdispls[comm_size - 1];
+  size_t * request_global_idx =
+    xmalloc(request_count * sizeof(*request_global_idx));
+  yac_alltoallv_p2p(
+    global_idx, sendcounts, sdispls+1,
+    request_global_idx, recvcounts, rdispls,
+    sizeof(*global_idx), YAC_MPI_SIZE_T, comm);
+  free(global_idx);
+
+  // pack requested cell areas
+  double * requested_cell_areas =
+    xmalloc(request_count * sizeof(*requested_cell_areas));
+  size_t global_idx_offset =
+    ((long long)io_rank_idx * (long long)dist_cell_areas_global_size) /
+    (long long)num_io_ranks;
+  for (size_t i = 0; i < request_count; ++i)
+    requested_cell_areas[i] =
+      dist_cell_areas[request_global_idx[i] - global_idx_offset];
+  free(request_global_idx);
+  free(dist_cell_areas);
+
+  // return cell areas
+  double * temp_cell_areas =
+    xmalloc(num_required_cell_areas * sizeof(*temp_cell_areas));
+  yac_alltoallv_p2p(
+    requested_cell_areas, recvcounts, rdispls,
+    temp_cell_areas, sendcounts, sdispls+1,
+    sizeof(*requested_cell_areas), MPI_DOUBLE, comm);
+  free(requested_cell_areas);
+
+  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
+
+  // unpack cell areas
+  for (size_t i = 0; i < num_required_cell_areas; ++i)
+    cell_areas[reorder_idx[i]] = temp_cell_areas[i];
+
+  free(temp_cell_areas);
+  free(reorder_idx);
+}
+
 static double * get_cell_areas(
   struct yac_const_basic_grid_data * basic_grid_data,
   char const * type, struct yac_spmap_cell_area_config cell_area_config,
-  size_t const * required_points, size_t num_required_points) {
+  MPI_Comm comm, size_t const * required_points, size_t num_required_points) {
 
   size_t num_cells = basic_grid_data->count[YAC_LOC_CELL];
 
@@ -366,23 +583,29 @@ static double * get_cell_areas(
 
   // compute and scale cell areas
   double * cell_areas = xmalloc(num_cells * sizeof(*cell_areas));
-  double area_scale =
-    cell_area_config.sphere_radius * cell_area_config.sphere_radius;
 
   YAC_ASSERT_F(
-    cell_area_config.cell_area_orig == YAC_INTERP_SPMAP_CELL_AREA_YAC,
-    "ERROR(get_cell_areas): unsupported %s cell area origin "
-    "(has to be YAC_INTERP_SPMAP_CELL_AREA_YAC)", type);
+    (cell_area_config.cell_area_orig == YAC_INTERP_SPMAP_CELL_AREA_YAC) ||
+    (cell_area_config.cell_area_orig == YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE),
+    "ERROR(get_cell_areas): unsupported %s cell area origin", type);
 
   switch (cell_area_config.cell_area_orig) {
 
     default:
     case (YAC_INTERP_SPMAP_CELL_AREA_YAC): {
 
+      double area_scale =
+        cell_area_config.sphere_radius * cell_area_config.sphere_radius;
       compute_cell_areas(
-        basic_grid_data, num_cells, required_cell_areas, area_scale, type,
+        basic_grid_data, required_cell_areas, area_scale, type,
         cell_areas);
       break;
+    }
+    case (YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE): {
+
+      read_cell_areas(
+        basic_grid_data, cell_area_config.file_config, comm,
+        required_cell_areas, type, cell_areas);
     }
   };
 
@@ -414,13 +637,15 @@ static void scale_weights(
      (scale_config.type == YAC_INTERP_SPMAP_FRACAREA))?
       get_cell_areas(
         yac_interp_grid_get_basic_grid_data_src(interp_grid),
-        "source", scale_config.src, src_points, total_num_weights):NULL;
+        "source", scale_config.src, yac_interp_grid_get_MPI_Comm(interp_grid),
+        src_points, total_num_weights):NULL;
   double const * tgt_cell_areas =
     ((scale_config.type == YAC_INTERP_SPMAP_INVTGTAREA) ||
      (scale_config.type == YAC_INTERP_SPMAP_FRACAREA))?
       get_cell_areas(
         yac_interp_grid_get_basic_grid_data_tgt(interp_grid),
-        "target", scale_config.tgt, tgt_points, total_num_weights):NULL;
+        "target", scale_config.tgt, yac_interp_grid_get_MPI_Comm(interp_grid),
+        tgt_points, total_num_weights):NULL;
 
 #define SCALE_WEIGHTS( \
   SRC_CELL_AREA, TGT_CELL_AREA) \
@@ -688,6 +913,45 @@ static size_t do_search_spmap (struct interp_method * method,
   return result_count;
 }
 
+static void check_cell_area_config(
+  struct yac_spmap_cell_area_config * cell_area_config, char const * type) {
+
+  YAC_ASSERT_F(
+    (cell_area_config->cell_area_orig == YAC_INTERP_SPMAP_CELL_AREA_YAC) ||
+    (cell_area_config->cell_area_orig == YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE),
+    "ERROR(check_cell_area_config): invalid %s cell_area_orig type", type);
+
+  switch (cell_area_config->cell_area_orig) {
+    default:
+    case(YAC_INTERP_SPMAP_CELL_AREA_YAC): {
+      YAC_ASSERT_F(
+        cell_area_config->sphere_radius > 0.0,
+        "ERROR(check_cell_area_config): invalid %s sphere_radius "
+        "(has to be >= 0.0", type);
+      cell_area_config->file_config.filename = NULL;
+      cell_area_config->file_config.varname = NULL;
+      cell_area_config->file_config.min_global_id = XT_INT_MAX;
+      break;
+    }
+    case(YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE): {
+      YAC_ASSERT_F(
+        (cell_area_config->file_config.filename != NULL) &&
+        (strlen(cell_area_config->file_config.filename) > 0),
+        "ERROR(check_cell_area_config): invalid filename for %s areas", type);
+      YAC_ASSERT_F(
+        (cell_area_config->file_config.varname!= NULL) &&
+        (strlen(cell_area_config->file_config.varname) > 0),
+        "ERROR(check_cell_area_config): invalid varname for %s areas", type);
+      cell_area_config->sphere_radius = 0.0;
+      cell_area_config->file_config.filename =
+        strdup(cell_area_config->file_config.filename);
+      cell_area_config->file_config.varname =
+        strdup(cell_area_config->file_config.varname);
+      break;
+    }
+  }
+}
+
 struct interp_method * yac_interp_method_spmap_new(
   double spread_distance, double max_search_distance,
   enum yac_interp_spmap_weight_type weight_type,
@@ -702,35 +966,6 @@ struct interp_method * yac_interp_method_spmap_new(
   method->weight_type = weight_type;
   method->scale_config = scale_config;
 
-  if (scale_config.src.cell_area_orig == YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE) {
-    YAC_ASSERT(
-      (method->scale_config.src.file_config.filename != NULL) &&
-      (strlen(method->scale_config.src.file_config.filename) > 0),
-      "ERROR(yac_interp_method_spmap_new): invalid filename for source areas")
-    YAC_ASSERT(
-      (method->scale_config.src.file_config.varname!= NULL) &&
-      (strlen(method->scale_config.src.file_config.varname) > 0),
-      "ERROR(yac_interp_method_spmap_new): invalid varname for source areas")
-    method->scale_config.src.file_config.filename =
-      strdup(method->scale_config.src.file_config.filename);
-    method->scale_config.src.file_config.varname =
-      strdup(method->scale_config.src.file_config.varname);
-  }
-  if (scale_config.src.cell_area_orig == YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE) {
-    YAC_ASSERT(
-      (method->scale_config.tgt.file_config.filename != NULL) &&
-      (strlen(method->scale_config.tgt.file_config.filename) > 0),
-      "ERROR(yac_interp_method_spmap_new): invalid filename for target areas")
-    YAC_ASSERT(
-      (method->scale_config.tgt.file_config.varname!= NULL) &&
-      (strlen(method->scale_config.tgt.file_config.varname) > 0),
-      "ERROR(yac_interp_method_spmap_new): invalid varname for target areas")
-    method->scale_config.tgt.file_config.filename =
-      strdup(method->scale_config.tgt.file_config.filename);
-    method->scale_config.tgt.file_config.varname =
-      strdup(method->scale_config.tgt.file_config.varname);
-  }
-
   YAC_ASSERT(
     (spread_distance >= 0.0) && (spread_distance <= M_PI_2),
     "ERROR(yac_interp_method_spmap_new): invalid spread_distance "
@@ -741,19 +976,20 @@ struct interp_method * yac_interp_method_spmap_new(
     "ERROR(yac_interp_method_spmap_new): invalid max_search_distance "
     "(has to be >= 0 and <= PI")
 
-  YAC_ASSERT(
-    scale_config.src.sphere_radius > 0.0,
-    "ERROR(yac_interp_method_spmap_new): invalid src_sphere_radius "
-    "(has to be >= 0.0")
-
-  YAC_ASSERT(
-    scale_config.tgt.sphere_radius > 0.0,
-    "ERROR(yac_interp_method_spmap_new): invalid tgt_sphere_radius "
-    "(has to be >= 0.0")
+  check_cell_area_config(&(method->scale_config.src), "source");
+  check_cell_area_config(&(method->scale_config.tgt), "target");
 
   return (struct interp_method*)method;
 }
 
 static void delete_spmap(struct interp_method * method) {
+
+  struct interp_method_spmap * method_spmap =
+    (struct interp_method_spmap*)(method);
+
+  free((void*)method_spmap->scale_config.src.file_config.filename);
+  free((void*)method_spmap->scale_config.src.file_config.varname);
+  free((void*)method_spmap->scale_config.tgt.file_config.filename);
+  free((void*)method_spmap->scale_config.tgt.file_config.varname);
   free(method);
 }

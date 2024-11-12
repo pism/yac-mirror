@@ -39,13 +39,13 @@ enum yac_interp_spmap_cell_area_orig {
 struct yac_spmap_scale_config {
   enum yac_interp_spmap_scale_type type;
   struct yac_spmap_cell_area_config {
-    double sphere_radius;
     enum yac_interp_spmap_cell_area_orig cell_area_orig;
-    struct {
+    struct yac_spmap_cell_area_file_config {
       char const * filename;
       char const * varname;
       yac_int min_global_id;
-    } file_config;
+    } file_config;        // used for read the cell areas from file
+    double sphere_radius; // used for computing the cell areas
   } src, tgt;
 };
 

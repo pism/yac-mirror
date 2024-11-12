@@ -44,6 +44,8 @@ static void read_rank_list(
       char * rank_list_copy = strdup(rank_list_str);
       num_ranks = 0;
       int * world_ranks = xmalloc(temp_num_ranks * sizeof(*world_ranks));
+      int world_size;
+      yac_mpi_call(MPI_Comm_size(MPI_COMM_WORLD, &world_size), MPI_COMM_WORLD);
 
       // parse rank list
       char * rank_str = strtok(rank_list_copy, ",");
@@ -52,6 +54,10 @@ static void read_rank_list(
         YAC_ASSERT_F(
           curr_rank >= 0, "ERROR(read_rank_list): \"%s\" is not a valid rank",
           rank_str);
+        YAC_ASSERT_F(
+          curr_rank < world_size,
+          "ERROR(read_rank_list): rank %d exceeds size of MPI_COMM_WORLD (%d)",
+          curr_rank, world_size);
         world_ranks[num_ranks++] = curr_rank;
         rank_str = strtok(NULL, ",");
       }

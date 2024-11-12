@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include <stdlib.h>
+#include <unistd.h>
 
 #include "tests.h"
 #include "test_common.h"
@@ -12,6 +13,7 @@
 #include "interp_method_fixed.h"
 #include "dist_grid_utils.h"
 #include "yac_mpi.h"
+#include "io_utils.h"
 
 #include <mpi.h>
 #include <yaxt.h>
@@ -42,6 +44,8 @@ static char const * grid_names[2] = {"grid1", "grid2"};
 static double compute_scale(
   enum yac_interp_spmap_scale_type scale_type,
   double src_cell_area, double tgt_cell_area);
+static void write_area_file(
+  char const * filename, double * cell_areas, size_t dim_x, size_t dim_y);
 
 int main(void) {
 
@@ -512,7 +516,15 @@ int main(void) {
   }
 
   { // parallel interpolation process
-    // corner and cell ids for a 7 x 7 grid
+    // corner and cell ids for a 7 x 9 grid
+    // 72-----73-----74-----75-----76-----77-----78-----79
+    //  |      |      |      |      |      |      |      |
+    //  |  56  |  57  |  58  |  59  |  60  |  61  |  62  |
+    //  |      |      |      |      |      |      |      |
+    // 64-----65-----66-----67-----68-----69-----70-----71
+    //  |      |      |      |      |      |      |      |
+    //  |  49  |  50  |  51  |  52  |  53  |  54  |  55  |
+    //  |      |      |      |      |      |      |      |
     // 56-----57-----58-----59-----60-----61-----62-----63
     //  |      |      |      |      |      |      |      |
     //  |  42  |  43  |  44  |  45  |  46  |  47  |  48  |
@@ -550,6 +562,8 @@ int main(void) {
     // | 4 | 4 | 4 | 4 | 4 | 4 | 4 |
     // 4---4---4---4---4---4---4---4
     // | 4 | 4 | 4 | 4 | 4 | 4 | 4 |
+    // 4---4---4---4---4---4---4---4
+    // | 4 | 4 | 4 | 4 | 4 | 4 | 4 |
     // 3---3---3---3---4---4---4---4
     // | 2 | 2 | 2 | 2 | 3 | 3 | 3 |
     // 2---2---2---2---3---3---3---3
@@ -561,11 +575,15 @@ int main(void) {
     // 0---0---0---0---0---0---0---0
     // | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
     // 0---0---0---0---0---0---0---0
+    // | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+    // 0---0---0---0---0---0---0---0
     //
     // mask
     // land = 0
     // coast = 1
     // ocean = 2
+    // +---+---+---+---+---+---+---+
+    // | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
     // +---+---+---+---+---+---+---+
     // | 1 | 0 | 0 | 0 | 0 | 1 | 2 |
     // +---+---+---+---+---+---+---+
@@ -581,30 +599,38 @@ int main(void) {
     // +---+---+---+---+---+---+---+
     // | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
     // +---+---+---+---+---+---+---+
+    // | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+    // +---+---+---+---+---+---+---+
     //
     //---------------
     // setup
     //---------------
 
+    enum {NUM_X = 7, NUM_Y = 9};
     int is_tgt = split_comm_size == 1;
-    double coordinates_x[8] = {0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0};
-    double coordinates_y[8] = {0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0};
-    size_t const num_cells[2] = {7,7};
-    size_t local_start[2][5][2] = {{{0,0},{0,2},{0,3},{4,2},{0,5}}, {{0,0}}};
-    size_t local_count[2][5][2] = {{{7,2},{4,1},{4,2},{3,3},{7,2}}, {{7,7}}};
-    int global_mask[7*7] = {
+    double coordinates_x[NUM_X+1] = {0.0,1.01,2.03,3.06,4.1,5.15,6.21,7.28};
+    double coordinates_y[NUM_Y+1] =
+      {-1.0,0.0,1.01,2.03,3.06,4.1,5.15,6.21,7.28,8.36};
+    size_t const num_cells[2] = {NUM_X,NUM_Y};
+    size_t local_start[2][5][2] = {{{0,0},{0,3},{0,4},{4,3},{0,6}}, {{0,0}}};
+    size_t local_count[2][5][2] = {{{7,3},{4,1},{4,2},{3,3},{7,3}},
+                                   {{NUM_X,NUM_Y}}};
+    int global_mask[NUM_X * NUM_Y] = {
+      0,0,0,0,0,0,0,
       0,0,0,0,0,0,1,
       1,0,0,0,0,1,2,
       2,1,0,0,1,2,2,
       2,2,1,1,2,2,2,
       2,2,1,1,2,2,2,
       2,1,0,0,1,2,2,
-      1,0,0,0,0,1,2};
+      1,0,0,0,0,1,2,
+      0,0,0,0,0,0,0};
     int with_halo = 0;
-    for (size_t i = 0; i <= num_cells[0]; ++i)
-      coordinates_x[i] *= YAC_RAD;
-    for (size_t i = 0; i <= num_cells[1]; ++i)
-      coordinates_y[i] *= YAC_RAD;
+    double const grid_scale = 10.0;
+    for (size_t i = 0; i <= NUM_X; ++i)
+      coordinates_x[i] *= YAC_RAD * grid_scale;
+    for (size_t i = 0; i <= NUM_Y; ++i)
+      coordinates_y[i] *= YAC_RAD * grid_scale;
 
     struct yac_basic_grid_data grid_data =
       yac_generate_basic_grid_data_reg2d(
@@ -645,13 +671,18 @@ int main(void) {
     struct yac_dist_grid_pair * grid_pair =
       yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
 
-    double grid_cell_areas[7*7];
-    for (int i = 0, k = 0; i < 7; ++i)
-      for (int j = 0; j < 7; ++j, ++k)
+    double grid_cell_areas[NUM_X*NUM_Y];
+    for (int i = 0, k = 0; i < NUM_Y; ++i)
+      for (int j = 0; j < NUM_X; ++j, ++k)
         grid_cell_areas[k] =
           fabs(
             (coordinates_x[j+1] - coordinates_x[j+0]) *
             (sin(coordinates_y[i+0]) - sin(coordinates_y[i+1])));
+
+    char const * area_filename = "test_interp_method_spmap_area.nc";
+    if (comm_rank == 0)
+      write_area_file(area_filename, grid_cell_areas, NUM_X, NUM_Y);
+    MPI_Barrier(MPI_COMM_WORLD);
 
     struct yac_interp_field src_fields[] =
       {{.location = YAC_LOC_CELL, .coordinates_idx = 0, .masks_idx = 0}};
@@ -663,12 +694,53 @@ int main(void) {
       yac_interp_grid_new(grid_pair, grid_names[0], grid_names[1],
                           num_src_fields, src_fields, tgt_field);
 
-    double const radius[] = {1.0, 2.0};
-    enum {NUM_RADIUS = sizeof(radius) / sizeof(radius[0])};
-
-    double const spread_distances[] = {3.7, 0.0, 0.001};
+    double const spread_distances[] = {3.7 * grid_scale, 0.0, 0.001};
     enum {NUM_SPREAD_DISTANCES =
       sizeof(spread_distances) / sizeof(spread_distances[0])};
+
+    struct yac_spmap_scale_config scale_configs[] =
+      {{.src =
+          {.cell_area_orig = YAC_INTERP_SPMAP_CELL_AREA_YAC,
+           .sphere_radius = 1.0},
+        .tgt =
+          {.cell_area_orig = YAC_INTERP_SPMAP_CELL_AREA_YAC,
+           .sphere_radius = 2.0}},
+       {.src =
+          {.cell_area_orig = YAC_INTERP_SPMAP_CELL_AREA_YAC,
+           .sphere_radius = 1.0},
+        .tgt =
+          {.cell_area_orig = YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE,
+           .file_config.filename = area_filename,
+           .file_config.varname = "area_1d",
+           .file_config.min_global_id = 0,
+           .sphere_radius = 1.0}},
+       {.src =
+          {.cell_area_orig = YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE,
+           .file_config.filename = area_filename,
+           .file_config.varname = "area_1d",
+           .file_config.min_global_id = 0,
+           .sphere_radius = 1.0},
+        .tgt =
+          {.cell_area_orig = YAC_INTERP_SPMAP_CELL_AREA_YAC,
+           .sphere_radius = 1.0}},
+       {.src =
+          {.cell_area_orig = YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE,
+           .file_config.filename = area_filename,
+           .file_config.varname = "area_2d",
+           .file_config.min_global_id = 0,
+           .sphere_radius = 1.0},
+        .tgt =
+          {.cell_area_orig = YAC_INTERP_SPMAP_CELL_AREA_FROM_FILE,
+           .file_config.filename = area_filename,
+           .file_config.varname = "area_2d",
+           .file_config.min_global_id = 0,
+           .sphere_radius = 1.0}},
+      };
+    enum {NUM_SCALE_CONFIGS =
+      sizeof(scale_configs) / sizeof(scale_configs[0])};
+
+    char const * io_ranks[] = {"0", "3,5", "1,3,5"};
+    enum {NUM_IO_CONFIGS = sizeof(io_ranks) / sizeof(io_ranks[0])};
 
     for (size_t spread_distance_idx = 0;
          spread_distance_idx < NUM_SPREAD_DISTANCES; ++spread_distance_idx) {
@@ -679,36 +751,40 @@ int main(void) {
         for (size_t scale_type_idx = 0; scale_type_idx < num_scale_types;
             ++scale_type_idx) {
 
-          for (size_t src_sphere_radius_idx = 0;
-              src_sphere_radius_idx < NUM_RADIUS; ++src_sphere_radius_idx) {
+          for (size_t scale_config_idx = 0;
+               scale_config_idx < NUM_SCALE_CONFIGS; ++scale_config_idx) {
 
-            for (size_t tgt_sphere_radius_idx = 0;
-                tgt_sphere_radius_idx < NUM_RADIUS; ++tgt_sphere_radius_idx) {
+            struct yac_spmap_scale_config scale_config =
+              scale_configs[scale_config_idx];
+            scale_config.type = scale_types[scale_type_idx];
+
+            for (size_t io_config_idx = 0; io_config_idx < NUM_IO_CONFIGS;
+                 ++io_config_idx) {
+
+              // clear environment
+              clear_yac_io_env();
+
+              setenv("YAC_IO_RANK_LIST", io_ranks[io_config_idx], 1);
+              setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "12", 1);
 
               struct interp_method * method_stack[] =
                 {yac_interp_method_spmap_new(
                   YAC_RAD * spread_distances[spread_distance_idx],
                   YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
-                  weight_types[weight_type_idx],
-                  ((struct yac_spmap_scale_config) {
-                    .type = scale_types[scale_type_idx],
-                    .src.sphere_radius =  radius[src_sphere_radius_idx],
-                    .src.cell_area_orig =
-                      YAC_INTERP_SPMAP_CELL_AREA_ORIG_DEFAULT,
-                    .tgt.sphere_radius = radius[tgt_sphere_radius_idx],
-                    .tgt.cell_area_orig =
-                      YAC_INTERP_SPMAP_CELL_AREA_ORIG_DEFAULT})),
+                  weight_types[weight_type_idx], scale_config),
                 yac_interp_method_fixed_new(-2.0), NULL};
 
               struct yac_interp_weights * weights =
                 yac_interp_method_do_search(method_stack, interp_grid);
 
-              for (size_t i = 0; i < num_reorder_types; ++i) {
+              for (size_t reorder_type_idx = 0;
+                    reorder_type_idx < num_reorder_types;
+                    ++reorder_type_idx) {
 
                 struct yac_interpolation * interpolation =
                   yac_interp_weights_get_interpolation(
-                    weights, reorder_types[i], 1, YAC_FRAC_MASK_NO_VALUE,
-                    1.0, 0.0);
+                    weights, reorder_types[reorder_type_idx], 1,
+                    YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
 
                 // check generated interpolation
                 {
@@ -733,16 +809,18 @@ int main(void) {
 
                   if (is_tgt) {
 
-                    double ref_tgt_field[7*7] = {
+                    double ref_tgt_field[NUM_X * NUM_Y] = {
+                      -1,-1,-1,-1,-1,-1,-1,
                       -1,-1,-1,-1,-1,-1,-1,
                       -1,-1,-1,-1,-1,-1, 0,
                       0,-1,-1,-1,-1, 0, 0,
                       0, 0,-1,-1, 0, 0, 0,
                       0, 0,-1,-1, 0, 0, 0,
                       0,-1,-1,-1,-1, 0, 0,
-                      -1,-1,-1,-1,-1,-1, 0};
-                    size_t coast_point[] = {7,15,23,30,36,42,
-                                            6,12,18,24,31,39,47};
+                      -1,-1,-1,-1,-1,-1, 0,
+                      -1,-1,-1,-1,-1,-1,-1};
+                    size_t coast_point[] = {14,22,30,37,43,49,
+                                            13,19,25,31,38,46,54};
                     enum {
                       NUM_COAST_POINTS =
                         sizeof(coast_point)/sizeof(coast_point[0]),
@@ -751,55 +829,55 @@ int main(void) {
                                             [NUM_COAST_POINTS] =
                       {{6,6,6,6,6,6,
                         9,9,11,12,12,11,9},
-                       {1,1,1,1,1,1,
+                      {1,1,1,1,1,1,
                         1,1,1,1,1,1,1},
-                       {1,1,1,1,1,1,
+                      {1,1,1,1,1,1,
                         1,1,1,1,1,1,1}};
                     size_t tgts[NUM_SPREAD_DISTANCES]
-                               [NUM_COAST_POINTS]
-                               [MAX_NUM_TGT_PER_COAST] =
-                      {{{14,21,22,28,29,35},
-                        {14,21,22,28,29,35},
-                        {14,21,22,28,29,35},
-                        {14,21,22,28,29,35},
-                        {14,21,22,28,29,35},
-                        {14,21,22,28,29,35},
+                              [NUM_COAST_POINTS]
+                              [MAX_NUM_TGT_PER_COAST] =
+                      {{{21,28,29,35,36,42},
+                        {21,28,29,35,36,42},
+                        {21,28,29,35,36,42},
+                        {21,28,29,35,36,42},
+                        {21,28,29,35,36,42},
+                        {21,28,29,35,36,42},
 
-                        {13,19,20,25,26,27,32,33,34},
-                        {13,19,20,25,26,27,32,33,34},
-                        {13,19,20,25,26,27,32,33,34,40,41},
-                        {13,19,20,25,26,27,32,33,34,40,41,48},
-                        {13,19,20,25,26,27,32,33,34,40,41,48},
-                        {19,20,25,26,27,32,33,34,40,41,48},
-                        {25,26,27,32,33,34,40,41,48}},
-                       {{14},
-                        {14},
-                        {22},
+                        {20,26,27,32,33,34,39,40,41},
+                        {20,26,27,32,33,34,39,40,41},
+                        {20,26,27,32,33,34,39,40,41,47,48},
+                        {20,26,27,32,33,34,39,40,41,47,48,55},
+                        {20,26,27,32,33,34,39,40,41,47,48,55},
+                        {26,27,32,33,34,39,40,41,47,48,55},
+                        {32,33,34,39,40,41,47,48,55}},
+                       {{21},
+                        {21},
                         {29},
-                        {35},
-                        {35},
+                        {36},
+                        {42},
+                        {42},
 
-                        {13},
-                        {13},
-                        {19},
-                        {25},
+                        {20},
+                        {20},
+                        {26},
                         {32},
-                        {40},
-                        {48}},
-                       {{14},
-                        {14},
-                        {22},
+                        {39},
+                        {47},
+                        {55}},
+                       {{21},
+                        {21},
                         {29},
-                        {35},
-                        {35},
+                        {36},
+                        {42},
+                        {42},
 
-                        {13},
-                        {13},
-                        {19},
-                        {25},
+                        {20},
+                        {20},
+                        {26},
                         {32},
-                        {40},
-                        {48}}};
+                        {39},
+                        {47},
+                        {55}}};
 
                     switch (weight_types[weight_type_idx]) {
                       default:
@@ -815,12 +893,12 @@ int main(void) {
                               compute_scale(
                                 scale_types[scale_type_idx],
                                 grid_cell_areas[coast_point[i]] *
-                                radius[src_sphere_radius_idx] *
-                                radius[src_sphere_radius_idx],
+                                scale_config.src.sphere_radius *
+                                scale_config.src.sphere_radius,
                                 grid_cell_areas[
                                   tgts[spread_distance_idx][i][j]] *
-                                radius[tgt_sphere_radius_idx] *
-                                radius[tgt_sphere_radius_idx]);
+                                scale_config.tgt.sphere_radius *
+                                scale_config.tgt.sphere_radius);
                         }
                         break;
                       }
@@ -846,22 +924,22 @@ int main(void) {
                               compute_scale(
                                 scale_types[scale_type_idx],
                                 grid_cell_areas[coast_point[i]] *
-                                radius[src_sphere_radius_idx] *
-                                radius[src_sphere_radius_idx],
+                                scale_config.src.sphere_radius *
+                                scale_config.src.sphere_radius,
                                 grid_cell_areas[
                                   tgts[spread_distance_idx][i][j]] *
-                                radius[tgt_sphere_radius_idx] *
-                                radius[tgt_sphere_radius_idx]);
+                                scale_config.tgt.sphere_radius *
+                                scale_config.tgt.sphere_radius);
                         }
                       }
                     }
 
                     for (size_t i = 0; i < grid_data.num_cells; ++i)
                       if (((ref_tgt_field[grid_data.cell_ids[i]] == 0.0) &&
-                           (tgt_field[i] != -2.0)) ||
+                          (tgt_field[i] != -2.0)) ||
                           ((ref_tgt_field[grid_data.cell_ids[i]] != 0.0) &&
-                           (fabs(ref_tgt_field[grid_data.cell_ids[i]] -
-                                 tgt_field[i]) > 1.0e-6)))
+                          (fabs(ref_tgt_field[grid_data.cell_ids[i]] -
+                                tgt_field[i]) > 1.0e-6)))
                         PUT_ERR("wrong interpolation result");
 
                     double src_sum = 0.0;
@@ -874,8 +952,8 @@ int main(void) {
                         YAC_INTERP_SPMAP_FRACAREA))
                         curr_src_data *=
                           grid_cell_areas[coast_point[i]] *
-                          radius[src_sphere_radius_idx] *
-                          radius[src_sphere_radius_idx];
+                          scale_config.src.sphere_radius *
+                          scale_config.src.sphere_radius;
                       src_sum += curr_src_data;
                     }
                     double tgt_sum = 0.0;
@@ -890,8 +968,8 @@ int main(void) {
                           YAC_INTERP_SPMAP_FRACAREA))
                           curr_tgt_data *=
                             grid_cell_areas[grid_data.cell_ids[i]] *
-                            radius[tgt_sphere_radius_idx] *
-                            radius[tgt_sphere_radius_idx];
+                            scale_config.tgt.sphere_radius *
+                            scale_config.tgt.sphere_radius;
                         tgt_sum += curr_tgt_data;
                       }
                     }
@@ -901,22 +979,26 @@ int main(void) {
 
                   free(tgt_field);
                   free(src_field);
-                }
+                } // check
 
                 yac_interpolation_delete(interpolation);
-              }
+              } // reorder_type_idx
 
               yac_interp_weights_delete(weights);
               yac_interp_method_delete(method_stack);
-            }
-          }
-        }
-      }
-    }
+            } // io_config_idx
+          } // scale_config_idx
+        } // scale_type_idx
+      } // weight_type_idx
+    } // spread_distance_idx
+
     yac_interp_grid_delete(interp_grid);
     yac_dist_grid_pair_delete(grid_pair);
     yac_basic_grid_delete(grids[1]);
     yac_basic_grid_delete(grids[0]);
+
+    MPI_Barrier(MPI_COMM_WORLD);
+    if (comm_rank == 0) unlink(area_filename);
   }
 
   { // parallel interpolation process
@@ -1164,4 +1246,48 @@ static double compute_scale(
     scale /= tgt_cell_area;
 
   return scale;
+}
+
+static void write_area_file(
+  char const * filename, double * cell_areas, size_t dim_x, size_t dim_y) {
+
+  // create file
+  int ncid;
+  yac_nc_create(filename, NC_CLOBBER, &ncid);
+
+  int dim_x_id;
+  int dim_y_id;
+  int dim_xy_id;
+
+  // define dimensions
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "x", dim_x, &dim_x_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "y", dim_y, &dim_y_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "xy", dim_x * dim_y, &dim_xy_id));
+
+  char const * area_2d_varname = "area_2d";
+  char const * area_1d_varname = "area_1d";
+
+  int area_2d_dim_ids[2] = {dim_x_id, dim_y_id};
+  int area_1d_dim_ids[1] = {dim_xy_id};
+
+  int area_2d_varid;
+  int area_1d_varid;
+
+  // define variable
+  YAC_HANDLE_ERROR(
+    nc_def_var(
+      ncid, area_2d_varname, NC_DOUBLE, 2, area_2d_dim_ids, &area_2d_varid));
+  YAC_HANDLE_ERROR(
+    nc_def_var(
+      ncid, area_1d_varname, NC_DOUBLE, 1, area_1d_dim_ids, &area_1d_varid));
+
+  // end definition
+  YAC_HANDLE_ERROR(nc_enddef(ncid));
+
+  // write grid data
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, area_2d_varid, cell_areas));
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, area_1d_varid, cell_areas));
+
+  // close file
+  YAC_HANDLE_ERROR(nc_close(ncid));
 }
