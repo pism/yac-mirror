@@ -357,7 +357,10 @@ cdef extern from "yac.h":
   void yac_cadd_interp_stack_config_spmap(
       int interp_stack_config_id, double spread_distance,
       double max_search_distance, int weight_type, int scale_type,
-      double src_sphere_radius, double tgt_sphere_radius)
+      double src_sphere_radius, char * src_filename,
+      char * src_varname, int src_min_global_id,
+      double tgt_sphere_radius, char * tgt_filename,
+      char * tgt_varname, int tgt_min_global_id)
   void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id)
   void yac_cadd_interp_stack_config_user_file(
       int interp_stack_config_id, char * filename)
@@ -1661,16 +1664,46 @@ class InterpolationStack:
 
     def add_spmap(self, spread_distance : _np.float64, max_search_distance : _np.float64,
                   weight_type : SPMAPWeightType, scale_type : SPMAPScaleType,
-                  src_sphere_radius : _np.float64, tgt_sphere_radius : _np.float64):
+                  src_sphere_radius : _np.float64 = 1.0, src_filename : str = None,
+                  src_varname : str = None, src_min_global_id : int = 0,
+                  tgt_sphere_radius : _np.float64 = 1.0, tgt_filename : str = None,
+                  tgt_varname : str = None, tgt_min_global_id : int = 0):
         """
         @see yac_cadd_interp_stack_config_spmap
         """
         _logger.debug(f"add_interp_stack_config_spmap interp_stack_id={self.interp_stack_id}")
+        cdef char * src_filename_ptr
+        if src_filename is None:
+            src_filename_ptr = NULL
+        else:
+            src_filename_bytes = src_filename.encode()
+            src_filename_ptr = src_filename_bytes
+        cdef char * src_varname_ptr
+        if src_varname is None:
+            src_varname_ptr = NULL
+        else:
+            src_varname_bytes = src_varname.encode()
+            src_varname_ptr = src_varname_bytes
+        cdef char * tgt_filename_ptr
+        if tgt_filename is None:
+            tgt_filename_ptr = NULL
+        else:
+            tgt_filename_bytes = tgt_filename.encode()
+            tgt_filename_ptr = tgt_filename_bytes
+        cdef char * tgt_varname_ptr
+        if tgt_varname is None:
+            tgt_varname_ptr = NULL
+        else:
+            tgt_varname_bytes = tgt_varname.encode()
+            tgt_varname_ptr = tgt_varname_bytes
         yac_cadd_interp_stack_config_spmap(self.interp_stack_id,
                                            spread_distance, max_search_distance,
                                            SPMAPWeightType(weight_type).value,
                                            SPMAPScaleType(scale_type).value,
-                                           src_sphere_radius, tgt_sphere_radius)
+                                           src_sphere_radius, src_filename_ptr,
+                                           src_varname_ptr, src_min_global_id,
+                                           tgt_sphere_radius, tgt_filename_ptr,
+                                           tgt_varname_ptr, tgt_min_global_id)
 
     def add_hcsbb(self):
         """

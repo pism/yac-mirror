@@ -8848,8 +8848,9 @@ subroutine yac_fadd_interp_stack_config_conservative( &
 end subroutine yac_fadd_interp_stack_config_conservative
 
 subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
-     spread_distance, max_search_distance, weight_type, scale_type, &
-     src_sphere_radius, tgt_sphere_radius)
+     spread_distance, max_search_distance, weight_type, scale_type,   &
+     src_sphere_radius, src_filename, src_varname, src_min_global_id, &
+     tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id)
 
   use yac, dummy => yac_fadd_interp_stack_config_spmap
 
@@ -8857,21 +8858,27 @@ subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
 
   interface
 
-     subroutine yac_cadd_interp_stack_config_spmap_c( &
-          interp_stack_config_id, spread_distance,    &
-          max_search_distance, weight_type,           &
-          scale_type, src_sphere_radius,              &
-          tgt_sphere_radius)                          &
-          bind ( c, name='yac_cadd_interp_stack_config_spmap' )
-       use, intrinsic :: iso_c_binding, only : c_int, c_double
+     subroutine yac_cadd_interp_stack_config_spmap_c(                      &
+          interp_stack_config_id, spread_distance,                         &
+          max_search_distance, weight_type, scale_type,                    &
+          src_sphere_radius, src_filename, src_varname, src_min_global_id, &
+          tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id) &
+          bind ( c, name='yac_cadd_interp_stack_config_spmap_f2c' )
+       use, intrinsic :: iso_c_binding, only : c_int, c_double, c_char
 
-       integer ( kind=c_int ), value :: interp_stack_config_id
-       real ( kind=c_double ), value :: spread_distance
-       real ( kind=c_double ), value :: max_search_distance
-       integer ( kind=c_int ), value :: weight_type
-       integer ( kind=c_int ), value :: scale_type
-       real ( kind=c_double ), value :: src_sphere_radius
-       real ( kind=c_double ), value :: tgt_sphere_radius
+       integer ( kind=c_int ), value         :: interp_stack_config_id
+       real ( kind=c_double ), value         :: spread_distance
+       real ( kind=c_double ), value         :: max_search_distance
+       integer ( kind=c_int ), value         :: weight_type
+       integer ( kind=c_int ), value         :: scale_type
+       real ( kind=c_double ), value         :: src_sphere_radius
+       character (kind=c_char), dimension(*) :: src_filename
+       character (kind=c_char), dimension(*) :: src_varname
+       integer ( kind=c_int ), value         :: src_min_global_id
+       real ( kind=c_double ), value         :: tgt_sphere_radius
+       character (kind=c_char), dimension(*) :: tgt_filename
+       character (kind=c_char), dimension(*) :: tgt_varname
+       integer ( kind=c_int ), value         :: tgt_min_global_id
 
      end subroutine yac_cadd_interp_stack_config_spmap_c
 
@@ -8882,14 +8889,20 @@ subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
   double precision, intent(in) :: max_search_distance
   integer, intent(in)          :: weight_type
   integer, intent(in)          :: scale_type
-  double precision, intent(in) :: src_sphere_radius
-  double precision, intent(in) :: tgt_sphere_radius
+  double precision, intent(in)  :: src_sphere_radius
+  character (len=*), intent(in) :: src_filename
+  character (len=*), intent(in) :: src_varname
+  integer, intent(in)           :: src_min_global_id
+  double precision, intent(in)  :: tgt_sphere_radius
+  character (len=*), intent(in) :: tgt_filename
+  character (len=*), intent(in) :: tgt_varname
+  integer, intent(in)           :: tgt_min_global_id
 
-  call yac_cadd_interp_stack_config_spmap_c(      &
-         interp_stack_config_id, spread_distance, &
-         max_search_distance, weight_type,        &
-         scale_type, src_sphere_radius,           &
-         tgt_sphere_radius)
+  call yac_cadd_interp_stack_config_spmap_c(                              &
+         interp_stack_config_id, spread_distance,                         &
+         max_search_distance, weight_type, scale_type,                    &
+         src_sphere_radius, src_filename, src_varname, src_min_global_id, &
+         tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id)
 
 end subroutine yac_fadd_interp_stack_config_spmap
 

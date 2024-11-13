@@ -332,7 +332,7 @@ static int gen_field_spmap(int yac_id) {
   yac_cget_interp_stack_config(&interp_stack);
   yac_cadd_interp_stack_config_spmap(
     interp_stack, 0.0, 0.0, YAC_SPMAP_AVG, YAC_SPMAP_NONE,
-    1.0, 1.0);
+    1.0, NULL, NULL, 0, 1.0, NULL, NULL, 0);
   return gen_field(yac_id, "spmap", interp_stack);
 }
 

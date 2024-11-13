@@ -375,7 +375,9 @@ CONTAINS
     INTEGER :: interp_stack
     CALL yac_fget_interp_stack_config(interp_stack)
     CALL yac_fadd_interp_stack_config_spmap( &
-      interp_stack, 0.0d0, 0.0d0, YAC_SPMAP_AVG, YAC_SPMAP_NONE, 1.0d0, 1.0d0)
+      interp_stack, 0.0d0, 0.0d0, YAC_SPMAP_AVG, YAC_SPMAP_NONE, &
+      1.0d0, "" // c_null_char, "" // c_null_char, 0, &
+      1.0d0, "" // c_null_char, "" // c_null_char, 0)
     gen_field_spmap = gen_field(yac_id, "spmap", interp_stack)
   END FUNCTION gen_field_spmap
 

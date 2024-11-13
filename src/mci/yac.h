@@ -2602,8 +2602,22 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
      @param[in] scale_type             scaling type
      @param[in] src_sphere_radius      sphere radius used for
                                        source cell area computation
+     @param[in] src_filename           netCDF file contain the source cell areas
+     @param[in] src_varname            variable name of source cell areas
+     @param[in] src_min_global_id      minimum global id used to map global cell
+                                       ids to values in the netCDF file
      @param[in] tgt_sphere_radius      sphere radius used for
                                        target cell area computation
+     @param[in] tgt_filename           netCDF file contain the target cell areas
+     @param[in] tgt_varname            variable name of target cell areas
+     @param[in] tgt_min_global_id      minimum global id used to map global cell
+                                       ids to values in the netCDF file
+     @remark cell areas for the scaling can either be computed by YAC or read
+             from a netCDF file (see \ref interp_method_spmap)
+     @remark for computing cell areas:<br>
+             (sphere_radius > 0.0; filename == NULL; varname == NULL)
+     @remark for reading cell areas:<br>
+             (sphere_radius == 0.0; filename != NULL; varname != NULL)
 */
      void yac_cadd_interp_stack_config_spmap(
        int interp_stack_config_id,
@@ -2612,7 +2626,13 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
        int weight_type,
        int scale_type,
        double src_sphere_radius,
-       double tgt_sphere_radius);
+       char const * src_filename,
+       char const * src_varname,
+       int src_min_global_id,
+       double tgt_sphere_radius,
+       char const * tgt_filename,
+       char const * tgt_varname,
+       int tgt_min_global_id);
 
 /** adds HCSBB interpolation to the bottom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack

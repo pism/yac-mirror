@@ -3751,7 +3751,10 @@ void yac_cadd_interp_stack_config_conservative(
 void yac_cadd_interp_stack_config_spmap(
   int interp_stack_config_id, double spread_distance,
   double max_search_distance, int weight_type, int scale_type,
-  double src_sphere_radius, double tgt_sphere_radius) {
+  double src_sphere_radius, char const * src_filename,
+  char const * src_varname, int src_min_global_id,
+  double tgt_sphere_radius, char const * tgt_filename,
+  char const * tgt_varname, int tgt_min_global_id) {
 
   struct yac_interp_stack_config * interp_stack_config =
     yac_unique_id_to_pointer(
@@ -3775,8 +3778,28 @@ void yac_cadd_interp_stack_config_spmap(
     interp_stack_config, spread_distance, max_search_distance,
     (enum yac_interp_spmap_weight_type)weight_type,
     (enum yac_interp_spmap_scale_type)scale_type,
-    src_sphere_radius, NULL, NULL, 0,
-    tgt_sphere_radius, NULL, NULL, 0);
+    src_sphere_radius, src_filename, src_varname, src_min_global_id,
+    tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id);
+}
+
+void yac_cadd_interp_stack_config_spmap_f2c(
+  int interp_stack_config_id, double spread_distance,
+  double max_search_distance, int weight_type, int scale_type,
+  double src_sphere_radius, char const * src_filename,
+  char const * src_varname, int src_min_global_id,
+  double tgt_sphere_radius, char const * tgt_filename,
+  char const * tgt_varname, int tgt_min_global_id) {
+
+  if (src_filename && (src_filename[0] == '\0')) src_filename = NULL;
+  if (src_varname && (src_varname[0] == '\0')) src_varname = NULL;
+  if (tgt_filename && (tgt_filename[0] == '\0')) tgt_filename = NULL;
+  if (tgt_varname && (tgt_varname[0] == '\0')) tgt_varname = NULL;
+
+  yac_cadd_interp_stack_config_spmap(
+    interp_stack_config_id, spread_distance, max_search_distance,
+    weight_type, scale_type,
+    src_sphere_radius, src_filename, src_varname, src_min_global_id,
+    tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id);
 }
 
 void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id) {

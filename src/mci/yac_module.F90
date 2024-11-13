@@ -2415,14 +2415,21 @@ module yac
 
     subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
          spread_distance, max_search_distance, weight_type, scale_type, &
-         src_sphere_radius, tgt_sphere_radius)
-      integer, intent(in)          :: interp_stack_config_id
-      double precision, intent(in) :: spread_distance
-      double precision, intent(in) :: max_search_distance
-      integer, intent(in)          :: weight_type
-      integer, intent(in)          :: scale_type
-      double precision, intent(in) :: src_sphere_radius
-      double precision, intent(in) :: tgt_sphere_radius
+         src_sphere_radius, src_filename, src_varname, src_min_global_id, &
+         tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id)
+      integer, intent(in)           :: interp_stack_config_id
+      double precision, intent(in)  :: spread_distance
+      double precision, intent(in)  :: max_search_distance
+      integer, intent(in)           :: weight_type
+      integer, intent(in)           :: scale_type
+      double precision, intent(in)  :: src_sphere_radius
+      character (len=*), intent(in) :: src_filename
+      character (len=*), intent(in) :: src_varname
+      integer, intent(in)           :: src_min_global_id
+      double precision, intent(in)  :: tgt_sphere_radius
+      character (len=*), intent(in) :: tgt_filename
+      character (len=*), intent(in) :: tgt_varname
+      integer, intent(in)           :: tgt_min_global_id
     end subroutine yac_fadd_interp_stack_config_spmap
 
     subroutine yac_fadd_interp_stack_config_hcsbb(interp_stack_config_id)
