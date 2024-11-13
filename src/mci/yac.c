@@ -3775,7 +3775,8 @@ void yac_cadd_interp_stack_config_spmap(
     interp_stack_config, spread_distance, max_search_distance,
     (enum yac_interp_spmap_weight_type)weight_type,
     (enum yac_interp_spmap_scale_type)scale_type,
-    src_sphere_radius, tgt_sphere_radius);
+    src_sphere_radius, NULL, NULL, 0,
+    tgt_sphere_radius, NULL, NULL, 0);
 }
 
 void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id) {

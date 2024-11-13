@@ -711,15 +711,56 @@ to be provided in degree.
     as a flux\n
     (for example: source/target field unit = `m/s`).
 
-- src_sphere_radius (default: `src_sphere_radius: 1.0`)
+- Source/Target cell area provider<br>
+  (default: `src_cell_area:yac:sphere_radius: 1.0`<br>
+  `tgt_cell_area:yac:sphere_radius: 1.0`)
 
-  Sphere radius used for the area computation of the source cells.
+  The user can explicitly specified whether the areas of the cell is
+  computed by YAC or read from a user-provided netCDF file. The option,
+  for which the user provides information for, is choosen. If no information is
+  provided, the default option is used.
 
-- tgt_sphere_radius (default: `tgt_sphere_radius: 1.0`)
+  - Compute by YAC (`yac`; the default option)
 
-  Sphere radius used for the area computation of the target cells.
+    The cell areas are computed by YAC based on the respective
+    grid information.
 
-\section spmap_yaml YAML example
+    - Sphere radius (default: `sphere_radius: 1.0`)
+
+      Valid range: 0.0 < sphere_radius
+
+      Sphere radius used for the area computation of the cells.
+
+  - Read from file (`file`)
+
+    Cell areas are read from netCDF file in parallel
+    (see \ref io_config_detail). The global cell ids are used to map the
+    data from the file to the cells. The first element in the file has the
+    `address = 0`. The addesses are determined by:
+
+    `address = cell_global_id - min_global_id`
+
+    Since the mapping is based on global cell ids, the user should provide
+    the respective id, otherwise the results are undefined.
+
+    - File name (`filename`; no default)
+
+      Name of the netCDF file containing the cell areas.
+
+    - Variable name (`varname`; no default)
+
+      Name of the variable in the file that contains the cell areas.
+
+    - Minimal global cell id (default: `min_global_id: 0`)
+
+      Minimal global cell id used to map id's to addresses.
+
+\section spmap_yaml YAML examples
+
+\code{.yaml}
+interpolation:
+  - source_to_target_map
+\endcode
 
 \code{.yaml}
 interpolation:
@@ -728,8 +769,14 @@ interpolation:
       scale: none
       spread_distance: 0.5
       max_search_distance: 3.6
-      src_sphere_radius: 1.0
-      tgt_sphere_radius: 6371000.0
+      src_cell_area:
+        file:
+          filename: area.nc
+          varname: cell_areas
+          min_global_id: 1
+      tgt_cell_areas:
+        yac:
+          sphere_radius: 6371000.0
 \endcode
 
  */

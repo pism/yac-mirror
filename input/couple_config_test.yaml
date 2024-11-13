@@ -110,8 +110,14 @@ coupling:
       - source_to_target_map:
           spread_distance: 5.0
           weighted: distance_weighted
-          src_sphere_radius: 1.0
-          tgt_sphere_radius: 2.0
+          src_cell_area:
+            file:
+              filename: area.nc
+              varname: cell_area
+              min_global_id: 1
+          tgt_cell_area:
+            yac:
+              sphere_radius: 2.0
       - ncc:
           weighted: distance_weighted
           partial_coverage: TRUE

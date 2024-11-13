@@ -8,7 +8,7 @@
 #include "interp_stack_config.h"
 
 #define ARGS(...) __VA_ARGS__
-#define _GET_NTH_ARG(_1, _2, _3, _4, _5, _6, N, ...) N
+#define _GET_NTH_ARG(_1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, N, ...) N
 #define EXPAND(x) x
 #define FOREACH(name, ...) \
   { \
@@ -41,6 +41,8 @@
 #define FOREACH_BOOL(name, ...) FOREACH_INT(name, ARGS(0, 1), __VA_ARGS__)
 #define FOREACH_STRING(name, values, ...) \
   FOREACH_TYPE(name, ARGS(char const *), ARGS(values), __VA_ARGS__)
+#define FOREACH_STRUCT(name, struct_name, values, ...) \
+  FOREACH_TYPE(name, ARGS(struct struct_name), ARGS(values), __VA_ARGS__)
 #define _CHECK_STACKS(interp_name, config) \
   { \
     int config_idx; \
@@ -61,9 +63,27 @@
   _CONFIG_ARGS1(arg_name), _CONFIG_ARGS4(__VA_ARGS__)
 #define _CONFIG_ARGS6(arg_name, ...) \
   _CONFIG_ARGS1(arg_name), _CONFIG_ARGS5(__VA_ARGS__)
+#define _CONFIG_ARGS7(arg_name, ...) \
+  _CONFIG_ARGS1(arg_name), _CONFIG_ARGS6(__VA_ARGS__)
+#define _CONFIG_ARGS8(arg_name, ...) \
+  _CONFIG_ARGS1(arg_name), _CONFIG_ARGS7(__VA_ARGS__)
+#define _CONFIG_ARGS9(arg_name, ...) \
+  _CONFIG_ARGS1(arg_name), _CONFIG_ARGS8(__VA_ARGS__)
+#define _CONFIG_ARGS10(arg_name, ...) \
+  _CONFIG_ARGS1(arg_name), _CONFIG_ARGS9(__VA_ARGS__)
+#define _CONFIG_ARGS11(arg_name, ...) \
+  _CONFIG_ARGS1(arg_name), _CONFIG_ARGS10(__VA_ARGS__)
+#define _CONFIG_ARGS12(arg_name, ...) \
+  _CONFIG_ARGS1(arg_name), _CONFIG_ARGS11(__VA_ARGS__)
 #define CHECK_STACKS(interp_name, ... ) \
   _CHECK_STACKS(interp_name, \
-    EXPAND(_GET_NTH_ARG(__VA_ARGS__, _CONFIG_ARGS6, \
+    EXPAND(_GET_NTH_ARG(__VA_ARGS__, _CONFIG_ARGS12, \
+                                     _CONFIG_ARGS11, \
+                                     _CONFIG_ARGS10, \
+                                     _CONFIG_ARGS9, \
+                                     _CONFIG_ARGS8, \
+                                     _CONFIG_ARGS7, \
+                                     _CONFIG_ARGS6, \
                                      _CONFIG_ARGS5, \
                                      _CONFIG_ARGS4, \
                                      _CONFIG_ARGS3, \
@@ -73,6 +93,14 @@
 static void check_compare_stacks(
   struct yac_interp_stack_config * a, struct yac_interp_stack_config * b,
   int configs_differ);
+
+static void yac_interp_stack_config_add_spmap_(
+  struct yac_interp_stack_config * interp_stack_config,
+  double spread_distance, double max_search_distance,
+  enum yac_interp_spmap_weight_type weight_type,
+  enum yac_interp_spmap_scale_type scale_type,
+  struct yac_spmap_cell_area_config src_cell_area_config,
+  struct yac_spmap_cell_area_config tgt_cell_area_config);
 
 int main (void) {
 
@@ -156,6 +184,48 @@ int main (void) {
             interp_method_conserv_normalisation)))))
 
   // compare source point mapping
+  {
+#define CELL_AREA_CONFIGS \
+    {.cell_area_provider = YAC_INTERP_SPMAP_CELL_AREA_YAC, \
+    .sphere_radius = 1.0, \
+    .file_config.filename = NULL, \
+    .file_config.varname = NULL, \
+    .file_config.min_global_id = 0}, \
+    {.cell_area_provider = YAC_INTERP_SPMAP_CELL_AREA_YAC, \
+    .sphere_radius = 2.0, \
+    .file_config.filename = NULL, \
+    .file_config.varname = NULL, \
+    .file_config.min_global_id = 0}, \
+    {.cell_area_provider = YAC_INTERP_SPMAP_CELL_AREA_FILE, \
+    .sphere_radius = 0.0, \
+    .file_config.filename = "area.nc", \
+    .file_config.varname = "cell_area", \
+    .file_config.min_global_id = 0}, \
+    {.cell_area_provider = YAC_INTERP_SPMAP_CELL_AREA_FILE, \
+    .sphere_radius = 0.0, \
+    .file_config.filename = "area.nc_", \
+    .file_config.varname = "cell_area", \
+    .file_config.min_global_id = 0}, \
+    {.cell_area_provider = YAC_INTERP_SPMAP_CELL_AREA_FILE, \
+    .sphere_radius = 0.0, \
+    .file_config.filename = "area.nc", \
+    .file_config.varname = "cell_area_", \
+    .file_config.min_global_id = 0}, \
+    {.cell_area_provider = YAC_INTERP_SPMAP_CELL_AREA_FILE, \
+    .sphere_radius = 0.0, \
+    .file_config.filename = "area.nc", \
+    .file_config.varname = "cell_area", \
+    .file_config.min_global_id = 1}, \
+    {.cell_area_provider = YAC_INTERP_SPMAP_CELL_AREA_FILE, \
+    .sphere_radius = 0.0, \
+    .file_config.filename = "area.nc_", \
+    .file_config.varname = "cell_area_", \
+    .file_config.min_global_id = 1} \
+
+  FOREACH_STRUCT(
+    src_cell_area_config, yac_spmap_cell_area_config, CELL_AREA_CONFIGS,
+  FOREACH_STRUCT(
+    tgt_cell_area_config, yac_spmap_cell_area_config, CELL_AREA_CONFIGS,
   FOREACH_DBLE(
     spread_distance, ARGS(0.0, 1.0, 2.0),
     FOREACH_DBLE(
@@ -168,14 +238,11 @@ int main (void) {
           ARGS(
             YAC_INTERP_SPMAP_NONE, YAC_INTERP_SPMAP_SRCAREA,
             YAC_INTERP_SPMAP_INVTGTAREA, YAC_INTERP_SPMAP_FRACAREA),
-          FOREACH_DBLE(
-            src_sphere_radius, ARGS(1.0, 6371000.0),
-            FOREACH_DBLE(
-              tgt_sphere_radius, ARGS(1.0, 6371000.0),
-              CHECK_STACKS(spmap,
-                spread_distance, max_search_distance,
-                interp_spmap_weight_type, interp_spmap_scale_type,
-                src_sphere_radius, tgt_sphere_radius)))))))
+          CHECK_STACKS(spmap_,
+            spread_distance, max_search_distance,
+            interp_spmap_weight_type, interp_spmap_scale_type,
+            src_cell_area_config, tgt_cell_area_config)))))))
+  }
 
   // compare user file
   FOREACH_STRING(
@@ -232,4 +299,25 @@ static void check_compare_stacks(
 
   yac_interp_stack_config_delete(b);
   yac_interp_stack_config_delete(a);
+}
+
+static void yac_interp_stack_config_add_spmap_(
+  struct yac_interp_stack_config * interp_stack_config,
+  double spread_distance, double max_search_distance,
+  enum yac_interp_spmap_weight_type weight_type,
+  enum yac_interp_spmap_scale_type scale_type,
+  struct yac_spmap_cell_area_config src_cell_area_config,
+  struct yac_spmap_cell_area_config tgt_cell_area_config) {
+
+  yac_interp_stack_config_add_spmap(
+    interp_stack_config,
+    spread_distance, max_search_distance, weight_type, scale_type,
+    src_cell_area_config.sphere_radius,
+    src_cell_area_config.file_config.filename,
+    src_cell_area_config.file_config.varname,
+    src_cell_area_config.file_config.min_global_id,
+    tgt_cell_area_config.sphere_radius,
+    tgt_cell_area_config.file_config.filename,
+    tgt_cell_area_config.file_config.varname,
+    tgt_cell_area_config.file_config.min_global_id);
 }

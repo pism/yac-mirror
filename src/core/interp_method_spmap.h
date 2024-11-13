@@ -40,12 +40,12 @@ struct yac_spmap_scale_config {
   enum yac_interp_spmap_scale_type type;
   struct yac_spmap_cell_area_config {
     enum yac_interp_spmap_cell_area_provider cell_area_provider;
+    double sphere_radius; // used for computing the cell areas
     struct yac_spmap_cell_area_file_config {
       char const * filename;
       char const * varname;
       yac_int min_global_id;
     } file_config;        // used for read the cell areas from file
-    double sphere_radius; // used for computing the cell areas
   } src, tgt;
 };
 
@@ -54,14 +54,16 @@ struct yac_spmap_scale_config {
 #define YAC_INTERP_SPMAP_WEIGHTED_DEFAULT (YAC_INTERP_SPMAP_AVG)
 #define YAC_INTERP_SPMAP_SCALE_TYPE_DEFAULT (YAC_INTERP_SPMAP_NONE)
 #define YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT (1.0)
-#define YAC_INTERP_SPMAP_CELL_AREA_ORIG_DEFAULT (YAC_INTERP_SPMAP_CELL_AREA_YAC)
+#define YAC_INTERP_SPMAP_FILENAME_DEFAULT (NULL)
+#define YAC_INTERP_SPMAP_VARNAME_DEFAULT (NULL)
+#define YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT (0)
 #define YAC_INTERP_SPMAP_CELL_AREA_CONFIG_DEFAULT \
   ((struct yac_spmap_cell_area_config) { \
-     .sphere_radius = YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT, \
      .cell_area_provider = YAC_INTERP_SPMAP_CELL_AREA_YAC, \
-     .file_config.filename = NULL, \
-     .file_config.varname = NULL, \
-     .file_config.min_global_id = 0})
+     .sphere_radius = YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT, \
+     .file_config.filename = YAC_INTERP_SPMAP_FILENAME_DEFAULT, \
+     .file_config.varname = YAC_INTERP_SPMAP_VARNAME_DEFAULT, \
+     .file_config.min_global_id = YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT})
 #define YAC_INTERP_SPMAP_SCALE_CONFIG_DEFAULT \
   ((struct yac_spmap_scale_config){ \
      .type = YAC_INTERP_SPMAP_SCALE_TYPE_DEFAULT, \
@@ -85,11 +87,7 @@ struct yac_spmap_scale_config {
  * @param[in] spread_distance     spreading distance
  * @param[in] max_search_distance maximum search distance
  * @param[in] weight_type         weighting type
- * @param[in] scale_type          scaling type
- * @param[in] src_sphere_radius   sphere radius used for
- *                                source cell area computation
- * @param[in] tgt_sphere_radius   sphere radius used for
- *                                target cell area computation
+ * @param[in] scale_config        scaling configuration
  * @remark the unit for the spread and maximum search distance is Radian
  */
 struct interp_method * yac_interp_method_spmap_new(

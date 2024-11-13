@@ -516,15 +516,51 @@ DEF_INTERP_METHOD(conservative,
     DEF_NAME_TYPE_PAIR(fracarea, YAC_INTERP_CONSERV_FRACAREA),
     DEF_NAME_TYPE_PAIR(destarea, YAC_INTERP_CONSERV_DESTAREA)))
 
+static void get_spmap_parameters(
+  double * sphere_radius, char const ** filename,
+  char const ** varname, int * min_global_id,
+  char const * routine_name, char const * yaml_filename, char const * type) {
+
+  // if no cell area configuration is provided
+  if ((*sphere_radius == 0.0) && (*filename == NULL) && (*varname == NULL)) {
+    *sphere_radius = YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT;
+  }
+  // ensure that only one cell area provider type is given
+  YAML_ASSERT_F(
+    (*sphere_radius != 0.0) ^ ((*filename != NULL) || (*varname != NULL)),
+    "configurations for the computation and reading of %s cell areas "
+    "were provided (only one is allowed)", type);
+  // ensure that both file name and variable name are provided
+  YAML_ASSERT_F(
+    (*sphere_radius != 0.0) || ((*filename != NULL) && (*varname != NULL)),
+    "incomplete information for read of %s cell areas "
+    "(filename: \"%s\" varname: \"%s\")",
+    type, *filename?*filename:"missing", *varname?*varname:"missing");
+}
+
 // interpolation method source to target mapping
 DEF_INTERP_METHOD(source_to_target_map,
+  double src_sphere_radius = parameters[4].dble_value;
+  char const * src_filename = parameters[5].str_value;
+  char const * src_varname = parameters[6].str_value;
+  int src_min_global_id = parameters[7].int_value;
+  double tgt_sphere_radius = parameters[8].dble_value;
+  char const * tgt_filename = parameters[9].str_value;
+  char const * tgt_varname = parameters[10].str_value;
+  int tgt_min_global_id = parameters[11].int_value;
+  get_spmap_parameters(
+    &src_sphere_radius, &src_filename, &src_varname, &src_min_global_id,
+    routine_name, yaml_filename, "source");
+  get_spmap_parameters(
+    &tgt_sphere_radius, &tgt_filename, &tgt_varname, &tgt_min_global_id,
+    routine_name, yaml_filename, "target");
   DEF_INTERP_STACK_ADD(spmap,
     parameters[0].dble_value,
     parameters[1].dble_value,
     (enum yac_interp_spmap_weight_type)parameters[2].enum_value,
     (enum yac_interp_spmap_scale_type)parameters[3].enum_value,
-    parameters[4].dble_value,
-    parameters[5].dble_value),
+    src_sphere_radius, src_filename, src_varname, src_min_global_id,
+    tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id),
   enum yac_interp_spmap_weight_type weight_type;
   enum yac_interp_spmap_scale_type scale_type;
   DEF_INTERP_STACK_GET(spmap,
@@ -532,7 +568,13 @@ DEF_INTERP_METHOD(source_to_target_map,
     &parameter_values[1].dble_value,
     &weight_type, &scale_type,
     &parameter_values[4].dble_value,
-    &parameter_values[5].dble_value)
+    &parameter_values[5].str_value,
+    &parameter_values[6].str_value,
+    &parameter_values[7].int_value,
+    &parameter_values[8].dble_value,
+    &parameter_values[9].str_value,
+    &parameter_values[10].str_value,
+    &parameter_values[11].int_value)
   parameter_values[0].dble_value /= YAC_RAD;
   parameter_values[1].dble_value /= YAC_RAD;
   parameter_values[2].enum_value = (int)weight_type;
@@ -553,11 +595,21 @@ DEF_INTERP_METHOD(source_to_target_map,
     DEF_NAME_TYPE_PAIR(invtgtarea, YAC_INTERP_SPMAP_INVTGTAREA),
     DEF_NAME_TYPE_PAIR(fracarea, YAC_INTERP_SPMAP_FRACAREA)),
   DEF_DBLE_PARAM(
-    src_sphere_radius,
-    YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT, DBL_MIN, DBL_MAX),
+    src_cell_area:yac:sphere_radius, 0.0, 1e-9, DBL_MAX),
+  DEF_STR_PARAM(
+    src_cell_area:file:filename, NULL, YAC_MAX_FILE_NAME_LENGTH),
+  DEF_STR_PARAM(src_cell_area:file:varname, NULL, 128),
+  DEF_INT_PARAM(
+    src_cell_area:file:min_global_id, YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT,
+    -INT_MAX, INT_MAX),
   DEF_DBLE_PARAM(
-    tgt_sphere_radius,
-    YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT, DBL_MIN, DBL_MAX))
+    tgt_cell_area:yac:sphere_radius, 0.0, 1e-9, DBL_MAX),
+  DEF_STR_PARAM(
+    tgt_cell_area:file:filename, NULL, YAC_MAX_FILE_NAME_LENGTH),
+  DEF_STR_PARAM(tgt_cell_area:file:varname, NULL, 128),
+  DEF_INT_PARAM(
+    tgt_cell_area:file:min_global_id, YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT,
+    -INT_MAX, INT_MAX))
 
 // interpolation method fixed
 DEF_INTERP_METHOD(fixed,
@@ -1000,26 +1052,61 @@ static void yaml_parse_interp_method_parameter(
   interp_method_parameter_value * parameter_values,
   struct interp_method_parameter const * parameters, size_t num_parameters,
   fy_node_pair_t parameter_pair, char const * interpolation_name,
-  char const * yaml_filename) {
+  char const * parameter_name_prefix, char const * yaml_filename) {
   char const * routine_name = "yaml_parse_interp_method_parameter";
 
-  char const * parameter_name =
+  char const * parameter_name_ =
     yaml_parse_string_value(
       fy_node_pair_key(parameter_pair),
       "interpolation method parameter name", yaml_filename);
 
-  int found_flag = 0;
-  for (size_t i = 0; (i < num_parameters) && !found_flag; ++i)
-    if ((found_flag = !strcmp(parameter_name, parameters[i].name)))
-      parameter_values[i] =
-        yaml_parse_interp_method_parameter_value(
-          &parameters[i], fy_node_pair_value(parameter_pair),
-          interpolation_name, yaml_filename);
+  char const * parameter_name;
+  if (parameter_name_prefix) {
+    parameter_name =
+      xmalloc(strlen(parameter_name_prefix) + strlen(parameter_name_) + 2);
+    sprintf(
+      (char*)parameter_name, "%s:%s", parameter_name_prefix, parameter_name_);
+  } else {
+    parameter_name = parameter_name_;
+  }
+
+  fy_node_t parameter_value_node =
+    fy_node_pair_value(parameter_pair);
 
   YAML_ASSERT_F(
-    found_flag,
-    "\"%s\" is not a valid parameter for interpolation method \"%s\"",
-    parameter_name, interpolation_name);
+    parameter_value_node &&
+    (fy_node_is_scalar(parameter_value_node) ||
+     fy_node_is_mapping(parameter_value_node)),
+    "unsupported parameter node type for interpolation \"%s\" "
+    "(the node is expected to be either scalar or a map)", interpolation_name);
+
+  if (fy_node_is_scalar(parameter_value_node)) {
+
+    int found_flag = 0;
+    for (size_t i = 0; (i < num_parameters) && !found_flag; ++i)
+      if ((found_flag = !strcmp(parameter_name, parameters[i].name)))
+        parameter_values[i] =
+          yaml_parse_interp_method_parameter_value(
+            &parameters[i], fy_node_pair_value(parameter_pair),
+            interpolation_name, yaml_filename);
+
+    YAML_ASSERT_F(
+      found_flag,
+      "\"%s\" is not a valid parameter for interpolation method \"%s\"",
+      parameter_name, interpolation_name);
+
+  } else {
+
+    // parse parameter
+    void * iter = NULL;
+    fy_node_pair_t pair;
+    while ((pair = fy_node_mapping_iterate(parameter_value_node, &iter)))
+      yaml_parse_interp_method_parameter(
+        parameter_values, parameters, num_parameters, pair, interpolation_name,
+        parameter_name, yaml_filename);
+  }
+
+  if (parameter_name_prefix) free((void*)parameter_name);
 }
 
 static void yaml_parse_interp_method_parameters(
@@ -1048,7 +1135,7 @@ static void yaml_parse_interp_method_parameters(
   while ((pair = fy_node_mapping_iterate(parameter_node, &iter)))
     yaml_parse_interp_method_parameter(
       parameter_values, interp_method->parameters,
-      interp_method->num_parameters, pair, interp_method->name,
+      interp_method->num_parameters, pair, interp_method->name, NULL,
       yaml_filename);
 }
 

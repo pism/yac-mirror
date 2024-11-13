@@ -117,8 +117,10 @@ module yac_core
   real(kind=c_double), parameter :: YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT_F = 0.0_c_double
   integer(kind=c_int), parameter :: YAC_INTERP_SPMAP_WEIGHTED_DEFAULT_F = 0_c_int
   integer(kind=c_int), parameter :: YAC_INTERP_SPMAP_SCALE_DEFAULT_F = 0_c_int
-  real(kind=c_double), parameter :: YAC_INTERP_SPMAP_SRC_SPHERE_RADIUS_DEFAULT_F = 1.0_c_double
-  real(kind=c_double), parameter :: YAC_INTERP_SPMAP_TGT_SPHERE_RADIUS_DEFAULT_F = 1.0_c_double
+  real(kind=c_double), parameter :: YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT_F = 1.0_c_double
+  character(kind=c_char,len=*), parameter :: YAC_INTERP_SPMAP_FILENAME_DEFAULT_F = "" // c_null_char
+  character(kind=c_char,len=*), parameter :: YAC_INTERP_SPMAP_VARNAME_DEFAULT_F = "" // c_null_char
+  integer(kind=c_int), parameter :: YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT_F = 0_c_int
 
   character(kind=c_char,len=*), parameter :: YAC_INTERP_CHECK_CONSTRUCTOR_KEY_DEFAULT_F = "" // c_null_char
   character(kind=c_char,len=*), parameter :: YAC_INTERP_CHECK_DO_SEARCH_KEY_DEFAULT_F = "" // c_null_char
@@ -671,7 +673,9 @@ module yac_core
 
     subroutine yac_interp_stack_config_add_spmap_c( &
       interp_stack_config, spread_distance, max_search_distance, &
-      weight_type, scale_type, src_sphere_radius, tgt_sphere_radius) &
+      weight_type, scale_type, &
+      src_sphere_radius, src_filename, src_varname, src_min_global_id, &
+      tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id) &
       bind ( C, name='yac_interp_stack_config_add_spmap_f2c' )
 
       use, intrinsic :: iso_c_binding
@@ -682,7 +686,13 @@ module yac_core
       integer(kind=c_int), value :: weight_type
       integer(kind=c_int), value :: scale_type
       real(kind=c_double), value :: src_sphere_radius
+      character(kind=c_char)     :: src_filename(*)
+      character(kind=c_char)     :: src_varname(*)
+      integer(kind=c_int), value :: src_min_global_id
       real(kind=c_double), value :: tgt_sphere_radius
+      character(kind=c_char)     :: tgt_filename(*)
+      character(kind=c_char)     :: tgt_varname(*)
+      integer(kind=c_int), value :: tgt_min_global_id
     end subroutine yac_interp_stack_config_add_spmap_c
 
     subroutine yac_interp_stack_config_add_hcsbb_c(interp_stack_config) &
