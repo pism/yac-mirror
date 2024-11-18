@@ -276,7 +276,7 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static void check_compare_stacks(
+static void check_compare_stacks_(
   struct yac_interp_stack_config * a, struct yac_interp_stack_config * b,
   int configs_differ) {
 
@@ -299,6 +299,16 @@ static void check_compare_stacks(
 
   yac_interp_stack_config_delete(b);
   yac_interp_stack_config_delete(a);
+}
+
+static void check_compare_stacks(
+  struct yac_interp_stack_config * a, struct yac_interp_stack_config * b,
+  int configs_differ) {
+
+  check_compare_stacks_(
+    yac_interp_stack_config_copy(a),
+    yac_interp_stack_config_copy(b), configs_differ);
+  check_compare_stacks_(a, b, configs_differ);
 }
 
 static void yac_interp_stack_config_add_spmap_(

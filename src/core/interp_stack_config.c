@@ -875,7 +875,7 @@ static char * yac_interp_stack_config_unpack_string(
     string_len >= 0,
     "ERROR(yac_interp_stack_config_unpack_string): invalid string length")
 
-  char * string;
+  char * string = NULL;
   if (string_len > 0) {
     string = xmalloc((size_t)(string_len + 1) * sizeof(*string));
     yac_mpi_call(
@@ -883,8 +883,6 @@ static char * yac_interp_stack_config_unpack_string(
         buffer, buffer_size, position, string, string_len, MPI_CHAR, comm),
       comm);
     string[string_len] = '\0';
-  } else {
-    string = NULL;
   }
   return string;
 }
