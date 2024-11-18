@@ -517,25 +517,24 @@ DEF_INTERP_METHOD(conservative,
     DEF_NAME_TYPE_PAIR(destarea, YAC_INTERP_CONSERV_DESTAREA)))
 
 static void get_spmap_parameters(
-  double * sphere_radius, char const ** filename,
-  char const ** varname, int * min_global_id,
+  double * sphere_radius, char const * filename, char const * varname,
   char const * routine_name, char const * yaml_filename, char const * type) {
 
   // if no cell area configuration is provided
-  if ((*sphere_radius == 0.0) && (*filename == NULL) && (*varname == NULL)) {
+  if ((*sphere_radius == 0.0) && (filename == NULL) && (varname == NULL)) {
     *sphere_radius = YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT;
   }
   // ensure that only one cell area provider type is given
   YAML_ASSERT_F(
-    (*sphere_radius != 0.0) ^ ((*filename != NULL) || (*varname != NULL)),
+    (*sphere_radius != 0.0) ^ ((filename != NULL) || (varname != NULL)),
     "configurations for the computation and reading of %s cell areas "
     "were provided (only one is allowed)", type);
   // ensure that both file name and variable name are provided
   YAML_ASSERT_F(
-    (*sphere_radius != 0.0) || ((*filename != NULL) && (*varname != NULL)),
+    (*sphere_radius != 0.0) || ((filename != NULL) && (varname != NULL)),
     "incomplete information for read of %s cell areas "
     "(filename: \"%s\" varname: \"%s\")",
-    type, *filename?*filename:"missing", *varname?*varname:"missing");
+    type, filename?filename:"missing", varname?varname:"missing");
 }
 
 // interpolation method source to target mapping
@@ -549,10 +548,10 @@ DEF_INTERP_METHOD(source_to_target_map,
   char const * tgt_varname = parameters[10].str_value;
   int tgt_min_global_id = parameters[11].int_value;
   get_spmap_parameters(
-    &src_sphere_radius, &src_filename, &src_varname, &src_min_global_id,
+    &src_sphere_radius, src_filename, src_varname,
     routine_name, yaml_filename, "source");
   get_spmap_parameters(
-    &tgt_sphere_radius, &tgt_filename, &tgt_varname, &tgt_min_global_id,
+    &tgt_sphere_radius, tgt_filename, tgt_varname,
     routine_name, yaml_filename, "target");
   DEF_INTERP_STACK_ADD(spmap,
     parameters[0].dble_value,

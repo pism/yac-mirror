@@ -369,8 +369,9 @@ static void dist_read_cell_areas(
   UNUSED(io_ranks);
   UNUSED(io_rank_idx);
   UNUSED(num_io_ranks);
-  UNUSED(dist_cell_areas);
-  UNUSED(dist_cell_areas_global_size);
+
+  *dist_cell_areas = NULL;
+  *dist_cell_areas_global_size = 0;
 
   die(
     "ERROR(interp_method_spmap::dist_read_cell_areas): "
@@ -521,16 +522,16 @@ static void read_cell_areas(
     if (required_cell_areas[i]) {
       YAC_ASSERT_F(
         global_cell_ids[i] >= min_global_id,
-        "ERROR(read_cell_areas): global id %" XT_INT_FMT " is smaller than "
+        "ERROR(read_cell_areas): %s global id %" XT_INT_FMT " is smaller than "
         "the minimum global id provided by the user (%" XT_INT_FMT ")",
-        global_cell_ids[i], min_global_id);
+        type, global_cell_ids[i], min_global_id);
       size_t idx = (size_t)(global_cell_ids[i] - min_global_id);
       YAC_ASSERT_F(
         idx < dist_cell_areas_global_size,
-        "ERROR(read_cell_areas): global id %" XT_INT_FMT " exceeds available "
-        "size of array \"%s\" in file \"%s\" (min_global_id %" XT_INT_FMT ")",
-        global_cell_ids[i], file_config.varname, file_config.filename,
-        file_config.min_global_id);
+        "ERROR(read_cell_areas): %s global id %" XT_INT_FMT " exceeds "
+        "available size of array \"%s\" in file \"%s\" "
+        "(min_global_id %" XT_INT_FMT ")", type, global_cell_ids[i],
+        file_config.varname, file_config.filename, file_config.min_global_id);
       global_idx[j] = idx;
       reorder_idx[j] = i;
       int dist_rank_idx =
