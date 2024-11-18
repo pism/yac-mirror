@@ -361,6 +361,22 @@ static void dist_read_cell_areas(
   int * io_ranks, int io_rank_idx, int num_io_ranks,
   double ** dist_cell_areas, size_t * dist_cell_areas_global_size) {
 
+#ifndef YAC_NETCDF_ENABLED
+
+  UNUSED(filename);
+  UNUSED(varname);
+  UNUSED(comm);
+  UNUSED(io_ranks);
+  UNUSED(io_rank_idx);
+  UNUSED(num_io_ranks);
+  UNUSED(dist_cell_areas);
+  UNUSED(dist_cell_areas_global_size);
+
+  die(
+    "ERROR(interp_method_spmap::dist_read_cell_areas): "
+    "YAC is built without the NetCDF support");
+#else
+
   if ((io_rank_idx >= 0) && (io_rank_idx < num_io_ranks)) {
 
     // open file
@@ -436,6 +452,9 @@ static void dist_read_cell_areas(
         *dist_cell_areas, *dist_cell_areas + offset,
         local_count * sizeof(**dist_cell_areas));
 
+    // close file
+    YAC_HANDLE_ERROR(nc_close(ncid));
+
   } else {
     *dist_cell_areas = xmalloc(1*sizeof(**dist_cell_areas));
     *dist_cell_areas_global_size = 0;
@@ -445,6 +464,8 @@ static void dist_read_cell_areas(
     MPI_Bcast(
       dist_cell_areas_global_size, 1, YAC_MPI_SIZE_T, io_ranks[0], comm),
     comm);
+
+#endif // YAC_NETCDF_ENABLED
 }
 
 static void read_cell_areas(
@@ -934,6 +955,11 @@ static void check_cell_area_config(
       break;
     }
     case(YAC_INTERP_SPMAP_CELL_AREA_FILE): {
+#ifndef YAC_NETCDF_ENABLED
+      die(
+        "ERROR(interp_method_spmap::check_cell_area_config): "
+        "YAC is built without the NetCDF support");
+#endif
       YAC_ASSERT_F(
         (cell_area_config->file_config.filename != NULL) &&
         (strlen(cell_area_config->file_config.filename) > 0),
