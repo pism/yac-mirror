@@ -28,6 +28,6 @@ coupling:
     src_grid: dummy_compB_grid
     tgt_component: dummy_compA
     tgt_grid: dummy_compA_grid
-    field: BtoC
+    field: BtoA
     <<: *config
 
