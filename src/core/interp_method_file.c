@@ -454,6 +454,9 @@ static void read_weight_file(
     free(global_tgt_indices);
     free(num_tgt_indices_per_fixed_value);
   }
+
+  // close file
+  YAC_HANDLE_ERROR(nc_close(ncid));
 #endif
 }
 
