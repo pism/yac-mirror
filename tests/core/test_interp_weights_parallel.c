@@ -2542,6 +2542,8 @@ static void get_basic_grid_data(
   YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, num_vertices));
   yac_nc_inq_dimid(ncid, "edge", &dimid);
   YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, num_edges));
+
+  YAC_HANDLE_ERROR(nc_close(ncid));
 }
 
 static struct yac_basic_grid_data
