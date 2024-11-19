@@ -1245,6 +1245,9 @@ void yac_basic_grid_to_file_parallel(
     xt_xmap_delete(edge_xmap);
   }
 
+  // close file
+  if (io_flag) YAC_HANDLE_ERROR(nc_close(ncid));
+
   free(num_vertices_per_cell);
   free(recv_buffer);
   free(com_pos_buffer);
