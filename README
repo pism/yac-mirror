@@ -10,10 +10,10 @@ Examples on how to configure and build yac are provided on
 https://dkrz-sw.gitlab-pages.dkrz.de/yac/
 
 See "Related Pages",
-    - "Configuration examples for different systems"
+    - "Configuration, building and installation for different systems"
 
 
-1.) autoreconf
+1.) autogen.sh
 2.) configure ...
 3.) make
 

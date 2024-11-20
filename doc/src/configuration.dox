@@ -3,75 +3,310 @@
 # SPDX-License-Identifier: CC-BY-4.0
 
 /**
- * \page configuration Configuration examples for different systems
+ * \page installing_yac Configuration, building and installation for different systems
 
 \tableofcontents
 
-\section levante Levante (gcc 11.2.0, OpenMPI 4.1.2)
+\section building_yac_req Requirements
 
-\subsection levante_toolchain Load toolchain
+  - MPI
+  - LAPACK
+    - If no external interface is provided (e.g. MKL, ATLAS, ...) the bundled
+      (very limited) version of CLAPACK library is used.
+  - <a href="https://github.com/pantoniou/libfyaml">libfyaml</a>
+  - <a href="https://gitlab.dkrz.de/dkrz-sw/yaxt">YAXT</a>
+    (see \subpage installing_yaxt)
+  - <a href="https://www.unidata.ucar.edu/software/netcdf/">NetCDF</a>
+    - Not mandatory, but without it features like writing or
+      reading weight files will be deactivated.
+  - <a href="https://gitlab.dkrz.de/icon-libraries/libmtime">libmtime</a>
+    - A bundled version is included in YAC, but an external one can be
+      specified.
+
+\section getting_yac Getting YAC
+
+Clone public repository of yaxt.
+
+\subsection getting_yac_whole Entire repository
+
+Get the entire repository and optionally check out a specific release
 
 \code
-module load gcc/11.2.0-gcc-11.2.0 openmpi/4.1.2-gcc-11.2.0
-spack load libfyaml /fvbhgoq
+cd <src_dir>
+git clone git@gitlab.dkrz.de:dkrz-sw/yac.git
+cd yac
+git checkout <release_tag>
 \endcode
 
-\subsection levante_yaxt Building YAXT
+\subsection getting_yac_tag Specific release
+
+Alternatively get only the code for a specific release.
 
 \code
-autoreconf -i
-./configure
+cd <src_dir>
+git clone --depth 1 --branch <release_tag> git@gitlab.dkrz.de:dkrz-sw/yac.git
+\endcode
+
+\section building_yac Building YAC
+
+\subsection building_yac_levante Building on HPC System at DKRZ (gcc 11.2.0, OpenMPI 4.1.2)
+
+Information about the HPC-system Levante at DKRZ can be found
+<a href="https://www.dkrz.de/en/systems/hpc/hlre-4-levante?set_language=en">here</a>.
+
+Load toolchain
+
+\code
+module purge
+module load \
+        gcc/11.2.0-gcc-11.2.0 \
+        openmpi/4.1.2-gcc-11.2.0 \
+        netcdf-c/4.8.1-openmpi-4.1.2-gcc-11.2.0 \
+        hdf5/1.12.1-openmpi-4.1.2-gcc-11.2.0 \
+        intel-oneapi-mkl/2022.0.1-gcc-11.2.0
+\endcode
+
+YAC releases already contain a configure-script, if another YAC version
+is used (e.g. master-branch), it has to be generated.
+
+\code
+cd <yac_src_dir>
+test -f ./configure || ./autogen.sh
+\endcode
+
+Configure build directory
+
+\code
+cd <yac_build_dir>
+<yac_src_dir>/configure \
+        CC=mpicc \
+        FC=mpif90 \
+        --disable-mpi-checks \
+        --disable-silent-rules \
+        --enable-concurrent-mpi-tests \
+        --enable-python-bindings \
+        --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo \
+        --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr \
+        --with-yaxt-root=<yaxt_inst_dir> \
+        MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`" \
+        MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`" \
+        --prefix=<yac_inst_dir>
+\endcode
+
+Build
+
+\code
+cd <yac_build_dir>
 make -j8
 \endcode
 
-\subsection levante_yac Building YAC
+Run tests
 
 \code
-autoreconf -i
-
-./configure \
-  CC=mpicc \
-  FC=mpif90 \
-  --with-yaxt-lib=$(pwd)/../yaxt/src/.libs \
-  --with-yaxt-include=$(pwd)/../yaxt/inst_headers
-
-make -j8
+cd <yac_build_dir>
+make -j8 check
 \endcode
 
-\section macOS macOS 13.1 (Ventura) Apple M1 (homebrew gcc 12.2.0, OpenMPI 4.1.4, netcdf 4.9.0)
-
-\subsection macOS_yaxt Building YAXT
+Install
 
 \code
-./configure \
-  MPI_LAUNCH="$(which mpirun) --map-by socket:OVERSUBSCRIBE" \
-  --prefix=<path_to_yaxt> \
-  --disable-shared
-
-make -j 4
+cd <yac_build_dir>
 make install
 \endcode
 
-\subsection macOS_yac Building YAC
+\subsection building_yac_macOS Building on macOS 13.1 (Ventura) Apple M1 (homebrew gcc 12.2.0, OpenMPI 4.1.4, netcdf 4.9.0)
+
+Generate configure-script in source directory (if required)
 
 \code
-autoreconf -i
+cd <yac_src_dir>
+test -f ./configure || ./autogen.sh
+\endcode
 
-./configure \
-  --with-netcdf-root=/opt/homebrew \
-  --with-fyaml-include=/opt/homebrew/include \
-  --with-fyaml-lib=/opt/homebrew/lib \
-  --with-yaxt-root=<path_to_yaxt> \
-  --disable-lib-only \
-  --without-external-mtime \
-  --enable-silent-rules \
-  CC=/opt/homebrew/bin/mpicc \
-  FC=/opt/homebrew/bin/mpif90 \
-  CFLAGS="-g -Wall" \
-  FCFLAGS="-g -Wall -fimplicit-none" \
-  MPI_LAUNCH="$(which mpirun) --map-by socket:OVERSUBSCRIBE"
+Configure build directory (with external libmtime and LAPACK)
 
-make -j 4
+\code
+cd <yac_build_dir>
+<yac_src_dir>/configure \
+        --with-netcdf-root=/opt/homebrew \
+        --with-fyaml-include=/opt/homebrew/include \
+        --with-fyaml-lib=/opt/homebrew/lib \
+        --with-yaxt-root=<yaxt_inst_dir> \
+        --disable-lib-only \
+        --without-external-mtime \
+        --enable-silent-rules \
+        CC=/opt/homebrew/bin/mpicc \
+        FC=/opt/homebrew/bin/mpif90 \
+        CFLAGS="-g -Wall" \
+        FCFLAGS="-g -Wall -fimplicit-none" \
+        MPI_LAUNCH="$(which mpirun) --map-by socket:OVERSUBSCRIBE"
+\endcode
+
+Build
+
+\code
+cd <yac_build_dir>
+make -j8
+\endcode
+
+Run tests
+
+\code
+cd <yac_build_dir>
+make -j8 check
+\endcode
+
+Install
+
+\code
+cd <yac_build_dir>
+make install
+\endcode
+
+\section building_yac_examples Examples
+
+By default together with the YAC library a couple of examples will be build.
+They can be found in:
+
+`<yac_build_dir>/examples/<example_name>`
+
+Additional information on each example is available in:
+
+`<yac_src_dir>/examples/<example_name>/README`
+*/
+
+/**
+ * \page installing_yaxt Installing yaxt
+
+\tableofcontents
+
+Yet Another eXchange Tool (yaxt) is a communication library, which is a
+requirement for building YAC.
+
+Dokumentation: <a href="https://dkrz-sw.gitlab-pages.dkrz.de/yaxt/">https://dkrz-sw.gitlab-pages.dkrz.de/yaxt/</a>
+
+Download: <a href="https://gitlab.dkrz.de/dkrz-sw/yaxt">https://gitlab.dkrz.de/dkrz-sw/yaxt</a>
+
+\section building_yaxt_req Requirements
+
+  - MPI
+
+\section getting_yaxt Getting yaxt
+
+Clone public repository of yaxt.
+
+\subsection getting_yaxt_whole Entire repository
+
+Get the entire repository and optionally check out a specific release
+
+\code
+cd <src_dir>
+git clone git@gitlab.dkrz.de:dkrz-sw/yaxt.git
+cd yaxt
+git checkout <release_tag>
+\endcode
+
+\subsection getting_yaxt_tag Specific release
+
+Alternatively get only the code for a specific release.
+
+\code
+cd <src_dir>
+git clone --depth 1 --branch <release_tag> git@gitlab.dkrz.de:dkrz-sw/yaxt.git
+\endcode
+
+\section building_yaxt Building yaxt
+
+\subsection building_yaxt_levante Building on HPC System at DKRZ (gcc 11.2.0, OpenMPI 4.1.2)
+
+Information about the HPC-system Levante at DKRZ can be found
+<a href="https://www.dkrz.de/en/systems/hpc/hlre-4-levante?set_language=en">here</a>.
+
+Load toolchain
+
+\code
+module purge
+module load \
+        gcc/11.2.0-gcc-11.2.0 \
+        openmpi/4.1.2-gcc-11.2.0
+\endcode
+
+Generate configure-script in source directory
+
+\code
+cd <yaxt_src_dir>
+./scripts/reconfigure
+\endcode
+
+Configure build directory
+
+\code
+cd <yaxt_build_dir>
+<yaxt_src_dir>/configure \
+        CC=mpicc \
+        FC=mpif90 \
+        --prefix=<yaxt_inst_dir>
+\endcode
+
+Build
+
+\code
+cd <yaxt_build_dir>
+make -j8
+\endcode
+
+Run tests
+
+\code
+cd <yaxt_build_dir>
+make -j8 check
+\endcode
+
+Install
+
+\code
+cd <yaxt_build_dir>
+make install
+\endcode
+
+\subsection building_yaxt_macos Building on macOS 13.1 (Ventura) Apple M1 (homebrew gcc 12.2.0, OpenMPI 4.1.4, netcdf 4.9.0)
+
+Generate configure-script in source directory
+
+\code
+cd <yaxt_src_dir>
+./scripts/reconfigure
+\endcode
+
+Configure build directory
+
+\code
+cd <yaxt_build_dir>
+<yaxt_src_dir>/configure \
+  MPI_LAUNCH="$(which mpirun) --map-by socket:OVERSUBSCRIBE" \
+  --prefix=<yaxt_inst_dir> \
+  --disable-shared
+\endcode
+
+Build
+
+\code
+cd <yaxt_build_dir>
+make -j8
+\endcode
+
+Run tests
+
+\code
+cd <yaxt_build_dir>
+make -j8 check
+\endcode
+
+Install
+
+\code
+cd <yaxt_build_dir>
+make install
 \endcode
 
 */

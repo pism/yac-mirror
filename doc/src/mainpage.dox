@@ -27,7 +27,7 @@ Moritz Hanke und Ren&eacute; Redler, 2019: New features with YAC 1.5.0. Reports 
   - @ref usage
   - @ref pythonbindings
 - <b>Configuration</b>
-  - @ref configuration
+  - @ref installing_yac
 - <b>Search and Interpolation</b>
   - @ref interp_main
     - @ref interp_stack
