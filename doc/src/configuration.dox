@@ -14,6 +14,7 @@
     - If no external interface is provided (e.g. MKL, ATLAS, ...) the bundled
       (very limited) version of CLAPACK library is used.
   - <a href="https://github.com/pantoniou/libfyaml">libfyaml</a>
+    - Only required for \ref yac_libs_mci.
   - <a href="https://gitlab.dkrz.de/dkrz-sw/yaxt">YAXT</a>
     (see \subpage installing_yaxt)
   - <a href="https://www.unidata.ucar.edu/software/netcdf/">NetCDF</a>
@@ -22,6 +23,7 @@
   - <a href="https://gitlab.dkrz.de/icon-libraries/libmtime">libmtime</a>
     - A bundled version is included in YAC, but an external one can be
       specified.
+    - Only required for \ref yac_libs_mci.
 
 \section getting_yac Getting YAC
 
@@ -48,6 +50,10 @@ git clone --depth 1 --branch <release_tag> git@gitlab.dkrz.de:dkrz-sw/yac.git
 \endcode
 
 \section building_yac Building YAC
+
+Unless explicitly specified when configuring the build directory, all
+\ref yac_libs "YAC libraries", unit tests, examples, and
+\ref yac_tools will be built.
 
 \subsection building_yac_levante Building on HPC System at DKRZ (gcc 11.2.0, OpenMPI 4.1.2)
 
@@ -173,6 +179,34 @@ They can be found in:
 Additional information on each example is available in:
 
 `<yac_src_dir>/examples/<example_name>/README`
+
+\section linking_yac Linking with YAC
+
+Using the
+<a href="https://www.freedesktop.org/wiki/Software/pkg-config/">pkg-config</a>
+tool, the variables for linking YAC to your program can be extracted.
+
+Set search path for pkg-config
+
+\code
+export PKG_CONFIG_PATH=$PKG_CONFIG_PATH:<yac_inst_dir>/lib/pkgconfig
+\endcode
+
+Getting Parameters for C-Interface
+
+\code
+CC=`pkg-config --variable=cc yac-mci`
+YAC_CFLAGS=`pkg-config --variable=cflags yac-mci`
+YAC_CLIBS=`pkg-config --variable=clibs yac-mci`
+\endcode
+
+Getting Parameters for Fortran-Interface
+
+\code
+FC=`pkg-config --variable=fc yac-mci`
+FCFLAGS=`pkg-config --variable=fcflags yac-mci`
+FCLIBS=`pkg-config --variable=fclibs yac-mci`
+\endcode
 */
 
 /**
@@ -308,5 +342,4 @@ Install
 cd <yaxt_build_dir>
 make install
 \endcode
-
 */

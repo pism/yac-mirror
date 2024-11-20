@@ -18,22 +18,23 @@ Moritz Hanke und Ren&eacute; Redler, 2019: New features with YAC 1.5.0. Reports 
 
 <h2>Table of Contents</h2>
 
-- @ref license
-- @ref availability
-- @ref rationale
-- @ref version_info
-- @ref overview "User Interface"
-  - @ref reference "The YAC interface reference"
-  - @ref usage
-  - @ref pythonbindings
-- <b>Configuration</b>
-  - @ref installing_yac
-- <b>Search and Interpolation</b>
-  - @ref interp_main
-    - @ref interp_stack
-    - @ref interp_methods
-  - @ref clipping
-  - @ref weight_files
+- \ref general_info
+  - \ref license
+  - \ref availability
+  - \ref rationale
+  - \ref version_info
+- \ref yac_components
+  - \ref installing_yac
+  - \ref yac_libs_core
+    - \ref interp_main
+      - \ref interp_stack
+      - \ref interp_methods
+  - \ref yac_libs_mci
+    - \ref overview "User Interface"
+      - \ref reference "The YAC interface reference"
+      - \ref usage
+    - \ref pythonbindings
+  - \ref yac_libs_utils
 
 <h2>Copyright</h2>
 
