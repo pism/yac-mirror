@@ -5,6 +5,27 @@
 /**
  * \page version_info Condensed release information
 
+\section version_350 Version 3.5.0 (Nov 2024)
+
+- various fixes
+- adds \ref yaml_coupling_source_target "source/target" field to configuration
+  file for making grid and component definition more flexible
+- adds new interface for querying the source field information of a
+  target field (\ref yac_cget_field_source, \ref yac::yac_fget_field_source,
+  \ref yac.YAC.get_field_source)
+- adds new interface for defining an unstructed grid with explicit definition
+  of the edges (\ref yac_cdef_grid_unstruct_edge,
+  \ref yac::yac_fdef_grid::yac_fdef_grid_nonuniform_edge_dble,
+  \ref yac::yac_fdef_grid::yac_fdef_grid_unstruct_edge_dble,
+  \ref yac.UnstructuredGridEdge)
+- adds feature to \ref interp_method_spmap that
+  \ref interp_method_spmap_area_provider "enables reading of cell areas from file for scaling"
+- improves documentation
+  - adds information on \ref yac_components
+  - updates documenation on \ref installing_yac
+  - restructures \ref index "Main page", "Related pages"
+- adds abort handler routine interfaces to yac_core.h
+
 \section version_340 Version 3.4.0 (Sep 2024)
 
 - various fixes

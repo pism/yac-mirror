@@ -125,7 +125,7 @@ respective components are being ignored.
       tgt_grid: [atmosphere_grid_dom1, atmosphere_grid_dom2]
     \endcode
 
-  - **source** / **target**
+  - **source** / **target** \anchor yaml_coupling_source_target
 
     Alternative method to define source/target component and grid names
 

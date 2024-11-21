@@ -713,7 +713,7 @@ to be provided in degree.
 
 - Source/Target cell area provider<br>
   (default: `src_cell_area:yac:sphere_radius: 1.0`<br>
-  `tgt_cell_area:yac:sphere_radius: 1.0`)
+  `tgt_cell_area:yac:sphere_radius: 1.0`) \anchor interp_method_spmap_area_provider
 
   The user can explicitly specified whether the areas of the cell is
   computed by YAC or read from a user-provided netCDF file. The option,
