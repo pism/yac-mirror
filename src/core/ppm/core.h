@@ -63,6 +63,8 @@
 
 #include "ppm/symprefix.h"
 
+// YAC PUBLIC HEADER START
+
 /* If we're not using GNU C, elide __attribute__ */
 #ifndef __GNUC__
 #  define  __attribute__(x)  /*NOTHING*/
@@ -135,6 +137,8 @@ SymPrefix(mpi_calls_are_allowed)(void)
   return MPI_Initialized(&init_flag) == MPI_SUCCESS && init_flag
     && MPI_Finalized(&finished_flag) == MPI_SUCCESS && !finished_flag;
 }
+
+// YAC PUBLIC HEADER STOP
 
 #endif
 /*

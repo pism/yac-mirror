@@ -159,7 +159,9 @@ yac_core_h_headers = \
     interpolation.h \
     interp_weights.h \
     yac_assert.h \
-    io_utils.h
+    io_utils.h \
+    ppm/symprefix.h \
+    ppm/core.h
 
 AM_CPPFLAGS = \
     -I$(top_builddir)/src

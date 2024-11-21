@@ -47,12 +47,16 @@
 #ifndef SYMPREFIX_H
 #define SYMPREFIX_H
 
+// YAC PUBLIC HEADER START
+
 /* All upper case fortran names */
 #define SYMPREFIX(symbol) YAC_##symbol
 /* Mixed case C names */
 #define SymPrefix(symbol) Yac_##symbol
 /* All lower case fortran names */
 #define symprefix(symbol) yac_##symbol
+
+// YAC PUBLIC HEADER STOP
 
 #endif
 /*
