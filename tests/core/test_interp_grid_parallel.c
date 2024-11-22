@@ -334,10 +334,6 @@ int main(int argc, char** argv) {
             interp_grid, tgt_indices, tgt_count,
             &tgt_cells, num_tgt_cells_per_corner);
 
-          size_t total_num_tgt_cells = 0;
-          for (size_t i = 0; i < tgt_count; ++i)
-            total_num_tgt_cells += num_tgt_cells_per_corner[i];
-
           yac_int const * tgt_global_corner_ids =
             yac_interp_grid_get_basic_grid_data_tgt(
               interp_grid)->ids[YAC_LOC_CORNER];
@@ -386,10 +382,6 @@ int main(int argc, char** argv) {
             yac_interp_grid_get_src_corner_cells(
               interp_grid, src_indices, src_count,
               &src_cells, num_src_cells_per_corner);
-
-            size_t total_num_src_cells = 0;
-            for (size_t i = 0; i < src_count; ++i)
-              total_num_src_cells += num_src_cells_per_corner[i];
 
             yac_int const * src_global_corner_ids =
               yac_interp_grid_get_basic_grid_data_src(
