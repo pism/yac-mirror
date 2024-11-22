@@ -1553,12 +1553,6 @@ void generate_dist_remote_points(
       }
     }
 
-    size_t remote_point_info_buffer_size = 0;
-    for (size_t i = 0; i < num_unique_ids; ++i)
-      if (unique_ids[i].data.count > 1)
-        remote_point_info_buffer_size +=
-          (size_t)(unique_ids[i].data.count);
-
     struct remote_point_infos * point_infos =
       ((dist_point_infos[location] =
           xmalloc(num_unique_ids * sizeof(*(dist_point_infos[location])))));
