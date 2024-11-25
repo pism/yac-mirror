@@ -455,6 +455,7 @@ static double tri_area_info(
   double * corners[3] = {b, ref, a};
   double cross[3][3];
   struct sin_cos_angle angles[3];
+  int zero_angle_flag = 0;
   for (int i = 0, j = 2; i < 3; j = i++) {
     crossproduct_kahan(corners[j], corners[i], cross[i]);
     angles[i] =
@@ -462,7 +463,10 @@ static double tri_area_info(
                              cross[i][1]*cross[i][1] +
                              cross[i][2]*cross[i][2]),
                        scalar_product(corners[j], corners[i]));
+    zero_angle_flag |= angles[i].sin == 0.0;
   }
+
+  if (zero_angle_flag) return 0.0;
 
   double area = tri_area_(angles[0], angles[1], angles[2]);
 

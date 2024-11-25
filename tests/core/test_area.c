@@ -19,9 +19,10 @@ static void test_area(struct yac_grid_cell cell, double ref_area,
 
 int main (void) {
 
-  enum yac_edge_type gc_edges[5] =
+  enum yac_edge_type gc_edges[] =
     {YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE};
+     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE};
   enum yac_edge_type lat_edges[4] =
     {YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE};
 
@@ -428,7 +429,7 @@ int main (void) {
     ref_area -= sin(0.5 * YAC_RAD);
     ref_area *= 1.0 * YAC_RAD;
     // ref_area *= YAC_EARTH_RADIUS * YAC_EARTH_RADIUS;
-    
+
     for (int i = 0; i < 2; ++i) {
 
       double coordinates_x[4] = {-0.5, 0.5, 0.5, -0.5};
@@ -604,6 +605,55 @@ int main (void) {
     if (yac_triangle_area(Tri) != 0.0)
       PUT_ERR("ERROR in yac_triangle_area");
     yac_free_grid_cell(&Tri);
+  }
+
+  {
+    double ref_area = 0.0;
+    double ref_barycenter[3] = {0.0, 0.0, 0.0};
+
+    {
+      struct yac_grid_cell ref_cell =
+        generate_cell_deg(
+          (double[]){0.0,1.0,1.0, 0.0},
+          (double[]){0.0,0.0,1.0, 1.0}, gc_edges, 4);
+      ref_area = yac_huiliers_area_info(ref_cell, ref_barycenter, 1.0);
+      yac_free_grid_cell(&ref_cell);
+      normalise_vector(ref_barycenter);
+    }
+
+    enum {NUM_CORNERS = 6};
+    double coordinates_x[NUM_CORNERS] = {0.0, 1.0, 1.0, 0.0, 1.0, 0.0};
+    double coordinates_y[NUM_CORNERS] = {0.0, 0.0, 1.0, 0.0, 1.0, 1.0};
+
+    for (size_t i = 0; i < NUM_CORNERS; ++i) {
+
+      double temp_coordinates_x[NUM_CORNERS];
+      double temp_coordinates_y[NUM_CORNERS];
+
+      for (size_t j = 0; j < NUM_CORNERS; ++j) {
+        temp_coordinates_x[(i+j)%NUM_CORNERS] = coordinates_x[j];
+        temp_coordinates_y[(i+j)%NUM_CORNERS] = coordinates_y[j];
+      }
+      double area = 0.0, barycenter[3] = {0.0, 0.0, 0.0};
+      struct yac_grid_cell cell =
+        generate_cell_deg(
+          temp_coordinates_x, temp_coordinates_y, gc_edges, NUM_CORNERS);
+      area = yac_huiliers_area_info(cell, barycenter, 1.0);
+      yac_free_grid_cell(&cell);
+
+      normalise_vector(barycenter);
+      if (fabs(area - ref_area) > YAC_AREA_TOL)
+        PUT_ERR("ERROR in yac_huiliers_area_info (area)");
+
+      if (get_vector_angle(barycenter, ref_barycenter) > yac_angle_tol)
+        PUT_ERR("ERROR in yac_huiliers_area_info (barycenter)");
+
+      // check for NANs
+      if ((barycenter[0] != barycenter[0]) ||
+          (barycenter[1] != barycenter[1]) ||
+          (barycenter[2] != barycenter[2]))
+        PUT_ERR("ERROR in yac_huiliers_area_info (barycenter NAN)");
+    }
   }
 
   return TEST_EXIT_CODE;
