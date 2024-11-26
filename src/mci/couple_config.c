@@ -439,7 +439,7 @@ static void yac_couple_config_field_merge(
   data_pairs[METADATA_IDX].len = (int)metadata_len;
   data_pairs[METADATA_IDX].rank = rank;
   data_pairs[FRAC_MASK_IDX].len =
-    (b != NULL) && (b->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE);
+    (b != NULL) && YAC_FRAC_MASK_VALUE_IS_VALID(b->frac_mask_fallback_value);
   data_pairs[FRAC_MASK_IDX].rank = rank;
   data_pairs[COLLECTION_SIZE_IDX].len =
     ((b == NULL) || (b->collection_size == SIZE_MAX))?
@@ -517,7 +517,8 @@ static void yac_couple_config_field_merge(
     // check for consistency
     // (use memcmp for comparison, because it can be nan)
     YAC_ASSERT_F(
-      (b == NULL) || (b->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE) ||
+      (b == NULL) ||
+      !YAC_FRAC_MASK_VALUE_IS_VALID(b->frac_mask_fallback_value) ||
       !memcmp(
         &b->frac_mask_fallback_value, &frac_mask_fallback_value,
         sizeof(frac_mask_fallback_value)),
@@ -1323,8 +1324,7 @@ void yac_couple_config_field_enable_frac_mask(
   double frac_mask_fallback_value) {
 
   YAC_ASSERT_F(
-    (frac_mask_fallback_value != YAC_FRAC_MASK_UNDEF) &&
-    (frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE),
+    YAC_FRAC_MASK_VALUE_IS_VALID(frac_mask_fallback_value),
     "ERROR(yac_couple_config_field_enable_frac_mask): "
     "\"%lf\" is not a valid fractional mask fallback value "
     "(component: \"%s\" grid: \"%s\" field \"%s\")",
@@ -1341,8 +1341,7 @@ void yac_couple_config_field_enable_frac_mask(
 
   // (use memcmp for comparison, because it can be nan)
   YAC_ASSERT_F(
-    (old_frac_mask_fallback_value == YAC_FRAC_MASK_UNDEF) ||
-    (old_frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE) ||
+    !YAC_FRAC_MASK_VALUE_IS_VALID(old_frac_mask_fallback_value) ||
     !memcmp(
       &old_frac_mask_fallback_value, &frac_mask_fallback_value,
       sizeof(frac_mask_fallback_value)),
@@ -1375,7 +1374,7 @@ double yac_couple_config_get_frac_mask_fallback_value(
     field_idx;
 
   YAC_ASSERT_F(
-    field->frac_mask_fallback_value != YAC_FRAC_MASK_UNDEF,
+    YAC_FRAC_MASK_VALUE_IS_SET(field->frac_mask_fallback_value),
     "ERROR(yac_couple_config_get_frac_mask_fallback_value): "
     "no valid fractional mask fallback value defined "
     "(component: \"%s\" grid: \"%s\" field \"%s\")",

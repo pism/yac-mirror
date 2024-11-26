@@ -36,9 +36,19 @@
  */
 
 #include <yaxt.h>
+#include <math.h>
 
 extern double const YAC_FRAC_MASK_NO_VALUE;
 extern double const YAC_FRAC_MASK_UNDEF;
+
+// nan is a valid value for frac_mask_fallback_value, therefore when
+// comparing against it the result can change depending on compiler
+// optimisation
+#define YAC_FRAC_MASK_VALUE_IS_SET(value) \
+  (!isnormal(value) || ((value) != YAC_FRAC_MASK_UNDEF))
+#define YAC_FRAC_MASK_VALUE_IS_VALID(value) \
+  (!isnormal(value) || \
+   (((value) != YAC_FRAC_MASK_UNDEF) && ((value) != YAC_FRAC_MASK_NO_VALUE)))
 
 struct yac_interpolation;
 

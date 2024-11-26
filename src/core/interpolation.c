@@ -125,7 +125,7 @@ void yac_interpolation_add_sum_at_src(
     yac_interpolation_sum_mvp_at_src_new(
       interp->collection_size, halo_redists, tgt_count, num_src_per_tgt, NULL,
       src_field_idx, src_idx, num_src_fields, result_redist,
-      interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE));
+      YAC_FRAC_MASK_VALUE_IS_VALID(interp->frac_mask_fallback_value)));
 }
 
 void yac_interpolation_add_sum_at_tgt(
@@ -139,7 +139,7 @@ void yac_interpolation_add_sum_at_tgt(
     yac_interpolation_sum_mvp_at_tgt_new(
       interp->collection_size, src_redists, tgt_pos, tgt_count, num_src_per_tgt,
       NULL, src_field_idx, src_idx, num_src_fields,
-      interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE));
+      YAC_FRAC_MASK_VALUE_IS_VALID(interp->frac_mask_fallback_value)));
 }
 
 void yac_interpolation_add_weight_sum_mvp_at_src(
@@ -153,7 +153,7 @@ void yac_interpolation_add_weight_sum_mvp_at_src(
     yac_interpolation_sum_mvp_at_src_new(
       interp->collection_size, halo_redists, tgt_count, num_src_per_tgt,
       weights, src_field_idx, src_idx, num_src_fields, result_redist,
-      interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE));
+      YAC_FRAC_MASK_VALUE_IS_VALID(interp->frac_mask_fallback_value)));
 }
 
 void yac_interpolation_add_weight_sum_mvp_at_tgt(
@@ -167,7 +167,7 @@ void yac_interpolation_add_weight_sum_mvp_at_tgt(
     yac_interpolation_sum_mvp_at_tgt_new(
       interp->collection_size, src_redists, tgt_pos, tgt_count, num_src_per_tgt,
       weights, src_field_idx, src_idx, num_src_fields,
-      interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE));
+      YAC_FRAC_MASK_VALUE_IS_VALID(interp->frac_mask_fallback_value)));
 }
 
 struct yac_interpolation * yac_interpolation_copy(
@@ -205,7 +205,7 @@ void yac_interpolation_execute_frac(
   double *** src_frac_masks, double ** tgt_field) {
 
   YAC_ASSERT(
-    (interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) ||
+    YAC_FRAC_MASK_VALUE_IS_VALID(interp->frac_mask_fallback_value) ||
     (src_frac_masks == NULL),
     "ERROR(yac_interpolation_execute_frac): "
     "interpolation was not built for dynamic fractional masking, "
@@ -228,7 +228,7 @@ void yac_interpolation_execute(
   double ** tgt_field) {
 
   YAC_ASSERT(
-    interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE,
+    !YAC_FRAC_MASK_VALUE_IS_VALID(interp->frac_mask_fallback_value),
     "ERROR(yac_interpolation_execute): "
     "interpolation was built for dynamic fractional masking, "
     "use yac_interpolation_execute_frac instead");
@@ -247,7 +247,7 @@ void yac_interpolation_execute_put_frac(
   double *** src_frac_masks) {
 
   YAC_ASSERT(
-    (interp->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) ||
+    YAC_FRAC_MASK_VALUE_IS_VALID(interp->frac_mask_fallback_value) ||
     (src_frac_masks == NULL),
     "ERROR(yac_interpolation_execute_put_frac): "
     "interpolation was built for dynamic fractional masking, "
@@ -269,7 +269,7 @@ void yac_interpolation_execute_put(
   struct yac_interpolation * interp, double *** src_fields) {
 
   YAC_ASSERT(
-    interp->frac_mask_fallback_value == YAC_FRAC_MASK_NO_VALUE,
+    !YAC_FRAC_MASK_VALUE_IS_VALID(interp->frac_mask_fallback_value),
     "ERROR(yac_interpolation_execute_put): "
     "interpolation was built for dynamic fractional masking, "
     "use yac_interpolation_execute_put_frac instead");
@@ -338,7 +338,8 @@ void yac_interpolation_inc_ref_count(struct yac_interpolation * interpolation) {
 
 int yac_interpolation_with_frac_mask(struct yac_interpolation * interpolation) {
 
-  return interpolation->frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE;
+  return
+    YAC_FRAC_MASK_VALUE_IS_VALID(interpolation->frac_mask_fallback_value);
 }
 
 void yac_interpolation_delete(struct yac_interpolation * interp) {

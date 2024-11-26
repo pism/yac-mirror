@@ -2843,7 +2843,7 @@ static fy_node_t yac_yaml_create_field_node(
       role_types, num_role_types, (enum yac_field_exchange_type)role));
 
   // add fractional fallback value
-  if (frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE)
+  if (YAC_FRAC_MASK_VALUE_IS_VALID(frac_mask_fallback_value))
     yac_yaml_map_append_scalar_dble(
       field_node, "frac_mask_fallback_value", frac_mask_fallback_value);
 

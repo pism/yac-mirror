@@ -125,7 +125,7 @@ static inline void compute_tgt_field_wgt(
 
 #define COMPUTE_FIELD(COMPUTE_FIELD_FRAC, COMPUTE_FIELD_NOFRAC) \
   { \
-    if (frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) { \
+    if (YAC_FRAC_MASK_VALUE_IS_VALID(frac_mask_fallback_value)) { \
       if (scale_factor == 1.0) { \
         if (scale_summand == 0.0) COMPUTE_FIELD_FRAC(NO_SCALING) \
         else                      COMPUTE_FIELD_FRAC(ADD) \
@@ -222,7 +222,8 @@ static inline void compute_tgt_field(
 
 #define CHECK_WITH_FRAC_MASK(ROUTINE) \
   YAC_ASSERT_F( \
-    with_frac_mask == (frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE), \
+    with_frac_mask == \
+    YAC_FRAC_MASK_VALUE_IS_VALID(frac_mask_fallback_value), \
     "ERROR(%s) " \
     "with_frac_mask does not match value provided to constructor\n" \
     "(frac_mask_fallback_value = %lf with_frac_mask = %d " \

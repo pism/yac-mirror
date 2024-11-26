@@ -131,7 +131,7 @@ static void yac_interpolation_direct_execute(
 
   if (direct->is_source) {
 
-    if ((frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE) ||
+    if ((YAC_FRAC_MASK_VALUE_IS_VALID(frac_mask_fallback_value)) ||
         (scale_factor != 1.0) || (scale_summand != 0.0)) {
 
       src_send_buffer = direct->src_data.buffer;
