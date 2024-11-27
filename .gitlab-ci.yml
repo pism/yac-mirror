@@ -170,7 +170,31 @@ include:
     COMPILER_ID: intel
   before_script:
     - *levante_basic_environment
-    - module load openmpi/4.1.2-intel-2021.5.0 intel-oneapi-mkl/2022.0.1-gcc-11.2.0
+    - >
+      module load
+      openmpi/4.1.2-intel-2021.5.0
+      intel-oneapi-mkl/2022.0.1-gcc-11.2.0
+
+.init_build_levante_intel_llvm:
+  extends: .init_build_levante
+  variables:
+    COMPILER_ID: intel_llvm
+    CC: mpiicc -cc=icx
+    CFLAGS: -O3 -g -Wall -fp-model=strict
+    CXX: mpiicpc -cxx=icpx
+    FC: mpiifort -fc=ifx
+    FCFLAGS: -O3 -g -fpe0 -fp-model=strict
+    I_MPI_PMI: pmi
+    I_MPI_PMI_LIBRARY: /usr/lib64/libpmi.so
+  before_script:
+    - *levante_basic_environment
+    - save_CC=$CC; save_CXX=$CXX; save_FC=$FC
+    - spack load intel-oneapi-compilers@2024.2.1
+    - CC=$save_CC; CXX=$save_CXX; FC=$save_FC
+    - >
+      module load
+      intel-oneapi-mpi/2021.5.0-intel-2021.5.0
+      intel-oneapi-mkl/2022.0.1-gcc-11.2.0
 
 .init_build_macos_gcc:
   extends: .init_build_macos
@@ -335,6 +359,11 @@ build_externals_levante_intel:
     - .init_build_levante_intel
     - .build_externals
 
+build_externals_levante_intel_llvm:
+  extends:
+    - .init_build_levante_intel_llvm
+    - .build_externals
+
 build_externals_macos_gcc:
   extends:
     - .init_build_macos_gcc
@@ -359,6 +388,11 @@ setup_python_levante_nvhpc:
 setup_python_levante_intel:
   extends:
     - .init_build_levante_intel
+    - .setup_python
+
+setup_python_levante_intel_llvm:
+  extends:
+    - .init_build_levante_intel_llvm
     - .setup_python
 
 gen_cov_data:
@@ -530,6 +564,40 @@ test_levante_intel:
   variables:
     CFLAGS: -O2 -g -Wall -no-vec -fp-trap=divzero
     FCFLAGS: -O2 -g -warn all,noerrors,nostderrors -fpe0
+  script:
+    - test -f ./configure || ./autogen.sh
+    - >
+      ./configure
+      --disable-mpi-checks
+      --disable-silent-rules
+      --enable-concurrent-mpi-tests
+      --enable-python-bindings
+      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
+      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-f7hh57
+      --with-yaxt-root=$EXTERNALS_DIR/yaxt
+      MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
+      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
+    - make --silent --keep-going check
+    - *check_warning_script
+    - *check_untracked
+  artifacts:
+    when: on_failure
+    paths:
+      - config.log
+      - "**/test-suite.log"
+    expire_in: 30min
+
+test_levante_intel_llvm:
+  stage: test
+  needs:
+    - build_externals_levante_intel_llvm
+    - setup_python_levante_intel_llvm
+  extends:
+    - .init_build_levante_intel_llvm
+    - .init_externals
+    - .init_python
+    - .check_warnings
   script:
     - test -f ./configure || ./autogen.sh
     - >
