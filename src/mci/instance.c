@@ -1188,7 +1188,7 @@ static void generate_interpolations(
           curr_field_config->collection_size,
           curr_field_config->frac_mask_fallback_value,
           curr_field_config->scale_factor,
-          curr_field_config->scale_summand);
+          curr_field_config->scale_summand, NULL);
     }
 
     if (is_active) {

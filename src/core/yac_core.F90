@@ -828,7 +828,7 @@ module yac_core
 
     function yac_interp_weights_get_interpolation_c( &
       interp_weights, reorder, collection_size, frac_mask_fallback_value, &
-      scaling_factor, scaling_summand) &
+      scaling_factor, scaling_summand, yaxt_exchanger_name) &
       bind ( C, name='yac_interp_weights_get_interpolation_f2c' )
 
       use, intrinsic :: iso_c_binding
@@ -839,6 +839,7 @@ module yac_core
       real(kind=c_double), value    :: frac_mask_fallback_value
       real(kind=c_double), value    :: scaling_factor
       real(kind=c_double), value    :: scaling_summand
+      character(kind=c_char)        :: yaxt_exchanger_name
 
       type(c_ptr) :: yac_interp_weights_get_interpolation_c
     end function yac_interp_weights_get_interpolation_c

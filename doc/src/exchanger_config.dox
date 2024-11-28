@@ -1,0 +1,29 @@
+# Copyright (c) 2024 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+
+/**
+ * \page exchanger_config Configuration of yaxt exchanger method
+   \tableofcontents
+
+\section exchanger_config_intro Introduction
+
+All data exchanges between processes during the interpolation are done using
+<a href="https://dkrz-sw.gitlab-pages.dkrz.de/yaxt/">yaxt</a>. It supports
+multiple methods to execute these exchanges. Depending on the system
+configuration different methods may have varying performance characteristics.
+
+\section exchanger_config_how How to configure yaxt exchanger method?
+
+The yaxt exchanger method is configured by an environment variable, which can
+be set before the start of the program or during runtime (but before
+\ref phase_enddef) by using for example the Standard C library routine
+\c setenv.
+
+- **YAC_YAXT_EXCHANGER**=\<exchanger_name\>
+
+  Available exchanger names and their specifics can be found in the
+  <a href="https://dkrz-sw.gitlab-pages.dkrz.de/yaxt/da/dec/defaults.html">yaxt documentation</a>.
+
+*/
+

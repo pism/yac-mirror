@@ -76,7 +76,7 @@ PROGRAM main
 
   ! ===================================================================
 
-  CALL start_test('dummy_coupling9')
+  CALL start_test('fortran_api')
 
   CALL yac_mpi_init_c()
   CALL yac_yaxt_init_c(MPI_COMM_WORLD)
@@ -409,11 +409,11 @@ PROGRAM main
     yac_interp_weights_get_interpolation_c( &
       interp_weights, YAC_MAPPING_ON_SRC, 1_c_size_t, &
       yac_interpolation_get_const_frac_mask_no_value_c(), &
-      1.0_c_double, 0.0_c_double)
+      1.0_c_double, 0.0_c_double, c_null_char)
   interpolation_frac = &
     yac_interp_weights_get_interpolation_c( &
       interp_weights, YAC_MAPPING_ON_SRC, 1_c_size_t, &
-      0.0_c_double, 1.0_c_double, 0.0_c_double)
+      0.0_c_double, 1.0_c_double, 0.0_c_double, c_null_char)
   ltest_value = &
     yac_interpolation_get_const_frac_mask_no_value_c() /= &
     yac_interpolation_get_const_frac_mask_undef_c()

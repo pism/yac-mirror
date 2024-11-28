@@ -200,7 +200,7 @@ CONTAINS
       yac_interp_weights_get_interpolation_c( &
         interp_weights, reorder_type, collection_size, &
         yac_interpolation_get_const_frac_mask_no_value_c(), &
-        1.0_c_double, 0.0_c_double)
+        1.0_c_double, 0.0_c_double, c_null_char)
 
     ! -------------------
     ! set up source data
@@ -338,7 +338,7 @@ CONTAINS
       yac_interp_weights_get_interpolation_c( &
         interp_weights, reorder_type, collection_size, &
         yac_interpolation_get_const_frac_mask_no_value_c(), &
-        1.0_c_double, 0.0_c_double)
+        1.0_c_double, 0.0_c_double, c_null_char)
 
     tgt_data = -1.0_c_double
     DO i = 1, collection_size

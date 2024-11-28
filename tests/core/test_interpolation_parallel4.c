@@ -189,7 +189,8 @@ static void submain_tgt(
 
     struct yac_interpolation * interpolation =
       yac_interp_weights_get_interpolation(
-        weights, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
+        weights, reorder_type, 1,
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL);
 
     //---------------------
     // do the interpolation
@@ -317,7 +318,8 @@ static void submain_src(
 
     struct yac_interpolation * interpolation =
       yac_interp_weights_get_interpolation(
-        weights, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
+        weights, reorder_type, 1,
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL);
 
     //---------------------
     // do the interpolation

@@ -174,7 +174,8 @@ static void source_main(
 
     struct yac_interpolation * interpolation =
       yac_interp_weights_get_interpolation(
-        weights, reorder_type, collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
+        weights, reorder_type, collection_size,
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL);
     struct yac_interpolation * interpolation_copy =
       yac_interpolation_copy(interpolation);
 
@@ -293,7 +294,8 @@ static void target_main(
     struct yac_interpolation * interpolation[2];
     interpolation[0] =
       yac_interp_weights_get_interpolation(
-        weights, reorder_type, collection_size, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
+        weights, reorder_type, collection_size,
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL);
     interpolation[1] = yac_interpolation_copy(interpolation[0]);
 
     for (size_t k = 0; k < 2; ++k) {

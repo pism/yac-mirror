@@ -224,7 +224,8 @@ int main(int argc, char *argv[]) {
 
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
-          weights, reorder_type, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
+          weights, reorder_type, 1,
+          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL);
 
       char const weight_file_out[] =
         "test_interpolation_parallel5_weight_file_out.nc";

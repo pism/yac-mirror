@@ -44,4 +44,8 @@ along with the source field values in each exchange operation
 and can be different for each exchange. For more details see
 \subpage frac_mask_desc.
 
+All data exchanges between processes during the interpolation are done using
+<a href="https://dkrz-sw.gitlab-pages.dkrz.de/yaxt/">yaxt</a>. It supports
+multiple methods to execute these exchanges. These are configurable. For more
+information see \subpage exchanger_config.
  */

@@ -78,7 +78,8 @@ int main(void) {
   // get interpolation from the weights
   struct yac_interpolation * interpolation =
     yac_interp_weights_get_interpolation(
-      weights, YAC_MAPPING_ON_SRC, 1, YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0);
+      weights, YAC_MAPPING_ON_SRC, 1,
+      YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL);
 
   // execute interpolation
   double src_field_data[3][4] =
