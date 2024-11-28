@@ -50,6 +50,7 @@ coupling:
     field: sea_surface_temperature
     src_mask_name: src_sst_mask
     tgt_mask_name: tgt_sst_mask
+    yaxt_exchanger: irecv_send
   - <<: *atm2ocn
     tgt_grid: grid1
     coupling_period: 20

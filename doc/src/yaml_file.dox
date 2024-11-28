@@ -236,6 +236,11 @@ respective components are being ignored.
 
     Name of target mask (see \ref phase_def_mask_named_desc "Named masks")
 
+  - **yaxt_exchanger_name** \anchor yaml_yaxt_exchanger_name
+
+    Name of yaxt exchanger method
+    (see \ref exchanger_config "yaxt exchanger methods")
+
 - \b *
 
   Any unknown root key will be ignored by YAC.
