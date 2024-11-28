@@ -1419,14 +1419,14 @@ class Field:
         cdef int send_field_id = send_field.field_id
         cdef int recv_field_id = recv_field.field_id
         if send_frac_mask is None:
-            _logger.debug(f"exchange_ with {send_field.field_id=} and {recv_field.field_id=}")
+            _logger.debug(f"exchange_ with send_field.field_id={send_field.field_id} and recv_field.field_id={recv_field.field_id}")
             with cython.nogil:
                 yac_cexchange_(send_field_id, recv_field_id, collection_size,
                                <double*>&send_buf_view[0,0,0],
                                <double*>&recv_buf_view[0,0],
                                &send_info, &recv_info, &ierror)
         else:
-            _logger.debug(f"exchange_frac_ with {send_field.field_id=} and {recv_field.field_id=}")
+            _logger.debug(f"exchange_frac_ with send_field.field_id={send_field.field_id} and recv_field.field_id={recv_field.field_id}")
             frac_mask_view = _np.ascontiguousarray(
                 send_frac_mask.reshape(-1,collection_size,send_field.size), dtype=_np.double)
             with cython.nogil:
