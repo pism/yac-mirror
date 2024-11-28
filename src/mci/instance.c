@@ -596,9 +596,8 @@ static void get_field_configuration(
         yac_couple_config_get_scale_summand(
           couple_config, couple_idx, field_couple_idx);
       char const * yaxt_exchanger_name =
-        // yac_couple_config_get_yaxt_exchanger_name(
-        //   couple_config, couple_idx, field_couple_idx);
-        NULL;
+        yac_couple_config_get_yaxt_exchanger_name(
+          couple_config, couple_idx, field_couple_idx);
       size_t collection_size =
         yac_couple_config_get_field_collection_size(
           couple_config, src_config.comp_name, src_config.grid_name,
@@ -1505,12 +1504,14 @@ void yac_instance_def_couple(
   CHECK_MIN_PHASE(yac_instance_def_couple, INSTANCE_DEFINITION);
   CHECK_MAX_PHASE(yac_instance_def_couple, INSTANCE_DEFINITION_SYNC);
 
+  char const * yaxt_exchanger_name = NULL;
+
   yac_couple_config_def_couple(
     instance->couple_config, src_comp_name, src_grid_name, src_field_name,
     tgt_comp_name, tgt_grid_name, tgt_field_name, coupling_period,
     time_reduction, interp_stack_config, src_lag, tgt_lag, weight_file_name,
     mapping_on_source, scale_factor, scale_summand, num_src_mask_names,
-    src_mask_names, tgt_mask_name);
+    src_mask_names, tgt_mask_name, yaxt_exchanger_name);
 }
 
 struct coupling_field* yac_instance_get_field(struct yac_instance * instance,

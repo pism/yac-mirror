@@ -165,7 +165,7 @@ void yac_couple_config_def_couple(
   char const * weight_file_name, int mapping_on_source,
   double scale_factor, double scale_summand,
   size_t num_src_mask_names, char const * const * src_mask_names,
-  char const * tgt_mask_name);
+  char const * tgt_mask_name, char const * yaxt_exchanger_name);
 size_t yac_couple_config_get_num_couples(
   struct yac_couple_config * couple_config);
 size_t yac_couple_config_get_num_couple_fields(
@@ -226,6 +226,9 @@ void yac_couple_config_get_src_mask_names(
   size_t couple_idx, size_t field_couple_idx,
   char const * const ** mask_names, size_t * num_mask_names);
 char const * yac_couple_config_get_tgt_mask_name(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t field_couple_idx);
+char const * yac_couple_config_get_yaxt_exchanger_name(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t field_couple_idx);
 void yac_couple_config_get_field_source(

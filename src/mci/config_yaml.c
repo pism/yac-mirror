@@ -93,6 +93,8 @@ struct field_couple_buffer {
   char const ** src_mask_names;
   size_t num_src_mask_names;
   char const * tgt_mask_name;
+
+  char const * yaxt_exchanger_name;
 };
 
 enum yaml_base_key_types {
@@ -1480,7 +1482,8 @@ static void yaml_parse_couple(
     .scale_summand = 0.0,
     .src_mask_names = NULL,
     .num_src_mask_names = 0,
-    .tgt_mask_name = NULL};
+    .tgt_mask_name = NULL,
+    .yaxt_exchanger_name = NULL};
 
   // parse couple
   void * iter = NULL;
@@ -1551,7 +1554,8 @@ static void yaml_parse_couple(
           field_buffer.scale_summand,
           field_buffer.num_src_mask_names,
           field_buffer.src_mask_names,
-          field_buffer.tgt_mask_name);
+          field_buffer.tgt_mask_name,
+          field_buffer.yaxt_exchanger_name);
 
   // cleanup
   free((void*)field_buffer.src.grid.name);

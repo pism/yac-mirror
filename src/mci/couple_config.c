@@ -83,6 +83,8 @@ struct yac_couple_config_field_couple {
   char ** src_mask_names;
   size_t num_src_mask_names;
   char * tgt_mask_name;
+
+  char * yaxt_exchanger_name;
 };
 
 struct yac_couple_config_couple {
@@ -140,7 +142,7 @@ struct yac_couple_config * yac_couple_config_new() {
   return couple_config;
 }
 
-static char const * string_dup(char const * string) {
+static char * string_dup(char const * string) {
   return (string != NULL)?strdup(string):NULL;
 }
 
@@ -173,6 +175,7 @@ static void yac_couple_config_field_couple_free(void * field_couple_) {
     free((void*)field_couple->src_mask_names[i]);
   free(field_couple->src_mask_names);
   free(field_couple->tgt_mask_name);
+  free(field_couple->yaxt_exchanger_name);
 }
 
 static void yac_couple_config_couple_free(void * couple_) {
@@ -631,6 +634,18 @@ static void yac_couple_config_field_couple_merge(
     "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent target mask name (\"%s\" != \"%s\")",
     a->tgt_mask_name, b->tgt_mask_name)
+  YAC_ASSERT_F(
+    (a->yaxt_exchanger_name != NULL) == (b->yaxt_exchanger_name != NULL),
+    "ERROR(yac_couple_config_field_couple_merge): "
+    "inconsistent availability of yaxt exchanger name (%s != %s)",
+    (a->yaxt_exchanger_name != NULL)?"TRUE":"FALSE",
+    (b->yaxt_exchanger_name != NULL)?"TRUE":"FALSE")
+  YAC_ASSERT_F(
+    (a->yaxt_exchanger_name == NULL) ||
+    !strcmp(a->yaxt_exchanger_name, b->yaxt_exchanger_name),
+    "ERROR(yac_couple_config_field_couple_merge): "
+    "inconsistent yaxt exchanger name (\"%s\" != \"%s\")",
+    a->yaxt_exchanger_name, b->yaxt_exchanger_name)
 }
 
 static void merge_field_couples(
@@ -1730,6 +1745,21 @@ char const * yac_couple_config_get_tgt_mask_name(
           tgt_mask_name;
 }
 
+char const * yac_couple_config_get_yaxt_exchanger_name(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t field_couple_idx) {
+
+  check_field_couple_idx(
+    couple_config, couple_idx, field_couple_idx,
+    "yac_couple_config_get_yaxt_exchanger_name", __LINE__);
+
+  return
+    couple_config->
+      couples[couple_idx].
+        field_couples[field_couple_idx].
+          yaxt_exchanger_name;
+}
+
 int yac_couple_config_contains_grid_name(
   struct yac_couple_config * couple_config, char const * grid_name) {
 
@@ -1833,7 +1863,9 @@ static size_t yac_couple_config_get_field_couple_pack_size(
                         // scale_summand
     src_mask_names_pack_size +
     yac_couple_config_get_string_pack_size(
-      field_couple->tgt_mask_name, comm);
+      field_couple->tgt_mask_name, comm) +
+    yac_couple_config_get_string_pack_size(
+      field_couple->yaxt_exchanger_name, comm);
 }
 
 static size_t yac_couple_config_get_couple_pack_size(
@@ -2001,6 +2033,9 @@ static void yac_couple_config_pack_field_couple(
 
   yac_couple_config_pack_string(
     field_couple->tgt_mask_name, buffer, buffer_size, position, comm);
+
+  yac_couple_config_pack_string(
+    field_couple->yaxt_exchanger_name, buffer, buffer_size, position, comm);
 }
 
 static void yac_couple_config_pack_couple(
@@ -2200,6 +2235,10 @@ static void yac_couple_config_unpack_field_couple(
   field_couple->tgt_mask_name =
     yac_couple_config_unpack_string(
       buffer, buffer_size, position, comm);
+
+  field_couple->yaxt_exchanger_name =
+    yac_couple_config_unpack_string(
+      buffer, buffer_size, position, comm);
 }
 
 static void yac_couple_config_unpack_couple(
@@ -2255,7 +2294,7 @@ void yac_couple_config_def_couple(
   const char* weight_file_name, int mapping_on_source,
   double scale_factor, double scale_summand,
   size_t num_src_mask_names, char const * const * src_mask_names,
-  char const * tgt_mask_name) {
+  char const * tgt_mask_name, char const * yaxt_exchanger_name) {
 
   YAC_ASSERT(src_comp_name && src_comp_name[0] != '\0',
     "ERROR(yac_couple_config_def_couple): invalid parameter: src_comp_name");
@@ -2360,8 +2399,8 @@ void yac_couple_config_def_couple(
   } else {
     field_couple.src_mask_names = NULL;
   }
-  field_couple.tgt_mask_name =
-    (tgt_mask_name != NULL)?strdup(tgt_mask_name):NULL;
+  field_couple.tgt_mask_name = string_dup(tgt_mask_name);
+  field_couple.yaxt_exchanger_name = string_dup(yaxt_exchanger_name);
 
   // check if field_couple exists
   int found_flag = 0;
