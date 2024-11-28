@@ -150,6 +150,7 @@ struct yac_ext_couple_config {
   size_t num_src_mask_names;
   char ** src_mask_names;
   char * tgt_mask_name;
+  char * yaxt_exchanger_name;
 };
 
 /**
@@ -1357,6 +1358,7 @@ static void init_ext_couple_config(
   ext_couple_config->num_src_mask_names = 0;
   ext_couple_config->src_mask_names = NULL;
   ext_couple_config->tgt_mask_name = NULL;
+  ext_couple_config->yaxt_exchanger_name = NULL;
 }
 
 void yac_cget_ext_couple_config(int * ext_couple_config_id) {
@@ -1375,6 +1377,7 @@ void yac_cfree_ext_couple_config(int ext_couple_config_id) {
     free(ext_couple_config->src_mask_names[i]);
   free(ext_couple_config->src_mask_names);
   free(ext_couple_config->tgt_mask_name);
+  free(ext_couple_config->yaxt_exchanger_name);
   free(ext_couple_config);
 }
 
@@ -1520,11 +1523,33 @@ void yac_cset_ext_couple_config_tgt_mask_name(
     tgt_mask_name);
 }
 
-void yac_cget_ext_couple_config_mask_name(
+void yac_cget_ext_couple_config_tgt_mask_name(
   int ext_couple_config_id, char const ** tgt_mask_name) {
   struct yac_ext_couple_config * ext_couple_config =
     yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id");
   *tgt_mask_name = ext_couple_config->tgt_mask_name;
+}
+
+void yac_cset_ext_couple_config_yaxt_exchanger_name_(
+  struct yac_ext_couple_config * ext_couple_config,
+  char const * yaxt_exchanger_name) {
+  free(ext_couple_config->yaxt_exchanger_name);
+  ext_couple_config->yaxt_exchanger_name =
+    (yaxt_exchanger_name != NULL)?strdup(yaxt_exchanger_name):NULL;
+}
+
+void yac_cset_ext_couple_config_yaxt_exchanger_name(
+  int ext_couple_config_id, char const * yaxt_exchanger_name) {
+  yac_cset_ext_couple_config_yaxt_exchanger_name_(
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id"),
+    yaxt_exchanger_name);
+}
+
+void yac_cget_ext_couple_config_yaxt_exchanger_name(
+  int ext_couple_config_id, char const ** yaxt_exchanger_name) {
+  struct yac_ext_couple_config * ext_couple_config =
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id");
+  *yaxt_exchanger_name = ext_couple_config->yaxt_exchanger_name;
 }
 
 void yac_cdef_couple_custom_instance_(
@@ -1552,7 +1577,8 @@ void yac_cdef_couple_custom_instance_(
     ext_couple_config->scale_summand,
     ext_couple_config->num_src_mask_names,
     (char const * const *)ext_couple_config->src_mask_names,
-    ext_couple_config->tgt_mask_name);
+    ext_couple_config->tgt_mask_name,
+    ext_couple_config->yaxt_exchanger_name);
 }
 
 void yac_cdef_couple_custom_instance(

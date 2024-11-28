@@ -1273,8 +1273,22 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definition
      @param[in]  ext_couple_config_id extended coupling configuration
      @param[out] tgt_mask_name        target mask name
  */
-     void yac_cget_ext_couple_config_mask_name( int ext_couple_config_id,
-                                                char const ** tgt_mask_name);
+     void yac_cget_ext_couple_config_tgt_mask_name( int ext_couple_config_id,
+                                                    char const ** tgt_mask_name);
+
+/** Sets yaxt exchanger name
+     @param[in] ext_couple_config_id extended coupling configuration
+     @param[in] yaxt_exchanger_name  yaxt exchange name
+ */
+     void yac_cset_ext_couple_config_yaxt_exchanger_name(
+          int ext_couple_config_id, char const * yaxt_exchanger_name);
+
+/** Gets yaxt exchanger name
+     @param[in]  ext_couple_config_id extended coupling configuration
+     @param[out] yaxt_exchanger_name  yaxt exchanger name
+ */
+     void yac_cget_ext_couple_config_yaxt_exchanger_name(
+          int ext_couple_config_id, char const ** yaxt_exchanger_name);
 
 /* -------------------------------------------------------------------------- */
 

@@ -179,7 +179,7 @@ int main(int argc, char** argv) {
                     source_mask_type?odd_mask_name:even_mask_name)))
           PUT_ERR("ERROR in yac_cget_ext_couple_config_src_mask_names");
         char const * tgt_mask_name;
-        yac_cget_ext_couple_config_mask_name(ext_couple_config, &tgt_mask_name);
+        yac_cget_ext_couple_config_tgt_mask_name(ext_couple_config, &tgt_mask_name);
         if (((target_mask_type == 2) && (tgt_mask_name != NULL)) ||
             ((target_mask_type != 2) &&
              strcmp(tgt_mask_name, target_mask_type?odd_mask_name:even_mask_name)))

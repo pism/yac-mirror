@@ -387,6 +387,7 @@ static void gen_weight_file(void) {
   int mapping_side = 0;
   double scale_factor = 10.0;
   double scale_summand = 0.5;
+  char const * yaxt_exchanger_name = "irecv_send";
   yac_cinit_comm_instance(MPI_COMM_SELF, &yac_id);
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
   yac_cdef_datetime_instance(yac_id, "2000-01-01T00:00:00", "2000-01-01T00:00:10");
@@ -414,6 +415,8 @@ static void gen_weight_file(void) {
     ext_couple_config, scale_factor);
   yac_cset_ext_couple_config_scale_summand(
     ext_couple_config, scale_summand);
+  yac_cset_ext_couple_config_yaxt_exchanger_name(
+    ext_couple_config, yaxt_exchanger_name);
   yac_cdef_couple_custom_instance(
     yac_id, "comp", "grid1", "out", "comp", "grid2", "in",
     "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, interp_stack,
@@ -438,6 +441,11 @@ static void gen_weight_file(void) {
     ext_couple_config, &temp_scale_summand);
   if (scale_summand != temp_scale_summand)
     PUT_ERR("error in yac_cget_ext_couple_config_scale_summand");
+  char const * temp_yaxt_exchanger_name;
+  yac_cget_ext_couple_config_yaxt_exchanger_name(
+    ext_couple_config, &temp_yaxt_exchanger_name);
+  if (strcmp(yaxt_exchanger_name, temp_yaxt_exchanger_name))
+    PUT_ERR("error in yac_cget_ext_couple_config_yaxt_exchanger_name");
   yac_cfree_ext_couple_config(ext_couple_config);
   yac_cfree_interp_stack_config(interp_stack);
   yac_cenddef_instance(yac_id);

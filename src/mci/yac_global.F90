@@ -6880,7 +6880,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   tgt_comp_name, tgt_grid_name, tgt_field_name, &
   coupling_timestep, time_unit, time_reduction, interp_stack_config_id, &
   src_lag, tgt_lag, weight_file, mapping_side, scale_factor, scale_summand, &
-  src_mask_names, tgt_mask_name)
+  src_mask_names, tgt_mask_name, yaxt_exchanger_name)
 
   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_null_ptr, c_loc
   use yac, dummy => yac_fdef_couple
@@ -6908,7 +6908,8 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
                                     scale_summand,          &
                                     num_src_mask_names,     &
                                     src_mask_names,         &
-                                    tgt_mask_name)          &
+                                    tgt_mask_name,          &
+                                    yaxt_exchanger_name)    &
        bind ( c, name='yac_cdef_couple_' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char, c_ptr, c_double
@@ -6932,6 +6933,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
        integer ( kind=c_int ), value           :: num_src_mask_names
        type ( c_ptr )                          :: src_mask_names(*)
        type ( c_ptr ), value                   :: tgt_mask_name
+       type ( c_ptr ), value                   :: yaxt_exchanger_name
      end subroutine yac_cdef_couple__c
 
   end interface
@@ -6954,6 +6956,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   double precision, intent(in), optional    :: scale_summand
   type(yac_string), intent(in), optional    :: src_mask_names(:)
   character ( len=* ), intent(in), optional :: tgt_mask_name
+  character ( len=* ), intent(in), optional :: yaxt_exchanger_name
 
   integer :: i, j
   integer :: src_lag_cpy, tgt_lag_cpy, mapping_side_cpy
@@ -6965,6 +6968,8 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   type(c_ptr), allocatable :: src_mask_names_ptr(:)
   character(kind=c_char), target :: tgt_mask_name_cpy(YAC_MAX_CHARLEN+1)
   type(c_ptr) :: tgt_mask_name_ptr
+  character(kind=c_char), target :: yaxt_exchanger_name_cpy(YAC_MAX_CHARLEN+1)
+  type(c_ptr) :: yaxt_exchanger_name_ptr
 
   YAC_CHECK_STRING_LEN ( "yac_fdef_couple", src_comp_name )
   YAC_CHECK_STRING_LEN ( "yac_fdef_couple", src_grid_name )
@@ -7035,6 +7040,16 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   else
      tgt_mask_name_ptr = c_null_ptr
   end if
+  if ( present(yaxt_exchanger_name) ) then
+     YAC_CHECK_STRING_LEN ( "yac_fdef_couple", yaxt_exchanger_name )
+     yaxt_exchanger_name_cpy = c_null_char
+     do i = 1, len_trim(yaxt_exchanger_name)
+       yaxt_exchanger_name_cpy(i) = yaxt_exchanger_name(i:i)
+     end do
+     yaxt_exchanger_name_ptr = c_loc(yaxt_exchanger_name_cpy(1))
+  else
+     yaxt_exchanger_name_ptr = c_null_ptr
+  end if
 
   call yac_cdef_couple__c( TRIM(src_comp_name) // c_null_char,     &
                            TRIM(src_grid_name) // c_null_char,     &
@@ -7054,7 +7069,8 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
                            scale_summand_cpy,                      &
                            num_src_mask_names,                     &
                            src_mask_names_ptr,                     &
-                           tgt_mask_name_ptr)
+                           tgt_mask_name_ptr,                      &
+                           yaxt_exchanger_name_ptr)
 
 end subroutine yac_fdef_couple
 
@@ -7064,7 +7080,8 @@ subroutine yac_fdef_couple_instance( instance_id,  &
      coupling_timestep, time_unit, time_reduction, &
      interp_stack_config_id, src_lag, tgt_lag,     &
      weight_file, mapping_side, scale_factor,      &
-     scale_summand, src_mask_names, tgt_mask_name )
+     scale_summand, src_mask_names, tgt_mask_name, &
+     yaxt_exchanger_name )
 
   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_null_ptr, c_loc
   use yac, dummy => yac_fdef_couple_instance
@@ -7093,7 +7110,8 @@ subroutine yac_fdef_couple_instance( instance_id,  &
                                              scale_summand,          &
                                              num_src_mask_names,     &
                                              src_mask_names,         &
-                                             tgt_mask_name)          &
+                                             tgt_mask_name,          &
+                                             yaxt_exchanger_name)    &
           bind ( c, name='yac_cdef_couple_instance_' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char, c_ptr, c_double
@@ -7118,6 +7136,7 @@ subroutine yac_fdef_couple_instance( instance_id,  &
        integer ( kind=c_int ), value           :: num_src_mask_names
        type ( c_ptr )                          :: src_mask_names(*)
        type ( c_ptr ), value                   :: tgt_mask_name
+       type ( c_ptr ), value                   :: yaxt_exchanger_name
      end subroutine yac_cdef_couple_instance__c
 
   end interface
@@ -7141,6 +7160,7 @@ subroutine yac_fdef_couple_instance( instance_id,  &
   double precision, intent(in), optional    :: scale_summand
   type(yac_string), intent(in), optional    :: src_mask_names(:)
   character ( len=* ), intent(in), optional :: tgt_mask_name
+  character ( len=* ), intent(in), optional :: yaxt_exchanger_name
 
   integer :: i, j
   integer :: src_lag_cpy, tgt_lag_cpy, mapping_side_cpy
@@ -7152,6 +7172,8 @@ subroutine yac_fdef_couple_instance( instance_id,  &
   type(c_ptr), allocatable :: src_mask_names_ptr(:)
   character(kind=c_char), target :: tgt_mask_name_cpy(YAC_MAX_CHARLEN+1)
   type(c_ptr) :: tgt_mask_name_ptr
+  character(kind=c_char), target :: yaxt_exchanger_name_cpy(YAC_MAX_CHARLEN+1)
+  type(c_ptr) :: yaxt_exchanger_name_ptr
 
   YAC_CHECK_STRING_LEN ( "yac_fdef_couple_instance", src_comp_name )
   YAC_CHECK_STRING_LEN ( "yac_fdef_couple_instance", src_grid_name )
@@ -7222,6 +7244,16 @@ subroutine yac_fdef_couple_instance( instance_id,  &
   else
      tgt_mask_name_ptr = c_null_ptr
   end if
+  if ( present(yaxt_exchanger_name) ) then
+     YAC_CHECK_STRING_LEN ( "yac_fdef_couple_instance", yaxt_exchanger_name )
+     yaxt_exchanger_name_cpy = c_null_char
+     do i = 1, len_trim(yaxt_exchanger_name)
+       yaxt_exchanger_name_cpy(i) = yaxt_exchanger_name(i:i)
+     end do
+     yaxt_exchanger_name_ptr = c_loc(yaxt_exchanger_name_cpy(1))
+  else
+     yaxt_exchanger_name_ptr = c_null_ptr
+  end if
 
   call yac_cdef_couple_instance__c( instance_id, &
                                     TRIM(src_comp_name) // c_null_char,     &
@@ -7242,7 +7274,8 @@ subroutine yac_fdef_couple_instance( instance_id,  &
                                     scale_summand_cpy,                      &
                                     num_src_mask_names,                     &
                                     src_mask_names_ptr,                     &
-                                    tgt_mask_name_ptr )
+                                    tgt_mask_name_ptr,                      &
+                                    yaxt_exchanger_name_ptr )
 
 end subroutine yac_fdef_couple_instance
 

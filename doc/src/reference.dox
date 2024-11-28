@@ -377,7 +377,9 @@
         <li> \ref yac_cset_ext_couple_config_src_mask_names
         <li> \ref yac_cget_ext_couple_config_src_mask_names
         <li> \ref yac_cset_ext_couple_config_tgt_mask_name
-        <li> \ref yac_cget_ext_couple_config_mask_name
+        <li> \ref yac_cget_ext_couple_config_tgt_mask_name
+        <li> \ref yac_cset_ext_couple_config_yaxt_exchanger_name
+        <li> \ref yac_cget_ext_couple_config_yaxt_exchanger_name
 </table>
 
 \section routine_ref_enddef End of definition

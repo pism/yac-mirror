@@ -163,6 +163,8 @@ struct coupling_field * yac_instance_add_field(
  * @param[in] tgt_mask_name       target field mask name
  *                                ("NULL" if no target field mask name is
  *                                 provided)
+ * @param[in] yaxt_exchanger_name yaxt exchanger method to be used for the
+ *                                interpoolation
  */
 void yac_instance_def_couple(
   struct yac_instance * instance,
@@ -172,7 +174,8 @@ void yac_instance_def_couple(
   struct yac_interp_stack_config * interp_stack_config, int src_lag, int tgt_lag,
   const char* weight_file_name, int mapping_on_source,
   double scale_factor, double scale_summand, size_t num_src_mask_names,
-  char const * const * src_mask_names, char const * tgt_mask_name);
+  char const * const * src_mask_names, char const * tgt_mask_name,
+  char const * yaxt_exchanger_name);
 
 /**
  * synchronizes the grid and field definitions

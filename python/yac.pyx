@@ -279,6 +279,8 @@ cdef extern from "yac.h":
       const char * const * src_mask_names)
   void yac_cset_ext_couple_config_tgt_mask_name(
       int ext_couple_config_id, const char * tgt_mask_name)
+  void yac_cset_ext_couple_config_yaxt_exchanger_name(
+      int ext_couple_config_id, const char * yaxt_exchanger_name)
   void yac_cfree_ext_couple_config(int ext_couple_config_id)
   void yac_cdef_couple_custom_instance(int yac_instance_id,
                                        const char * src_comp_name,
@@ -711,7 +713,8 @@ class YAC:
                    interp_stack, src_lag = 0, tgt_lag = 0,
                    weight_file = None, mapping_on_source = 1,
                    scale_factor = 1.0, scale_summand = 0.0,
-                   src_masks_names = None, tgt_mask_name = None):
+                   src_masks_names = None, tgt_mask_name = None,
+                   yaxt_exchanger_name = None):
         """
         @see yac_cdef_couple_instance
         """
@@ -723,9 +726,13 @@ class YAC:
             weight_file_ptr = weight_file_bytes
         cdef const char ** src_mask_names_ptr = NULL
         cdef const char * tgt_mask_name_ptr = NULL
+        cdef const char * yaxt_exchanger_name_ptr = NULL
         if tgt_mask_name is not None:
             tgt_mask_enc = tgt_mask_name.encode()
             tgt_mask_name = tgt_mask_enc
+        if yaxt_exchanger_name is not None:
+            yaxt_exchanger_enc = yaxt_exchanger_name.encode()
+            yaxt_exchanger_name = yaxt_exchanger_enc
         cdef int couple_config_id
         yac_cget_ext_couple_config(&couple_config_id)
         yac_cset_ext_couple_config_weight_file(couple_config_id,
@@ -749,6 +756,8 @@ class YAC:
             free(src_mask_names_ptr)
         if tgt_mask_name is not None:
             yac_cset_ext_couple_config_tgt_mask_name(couple_config_id, tgt_mask_name.encode())
+        if yaxt_exchanger_name is not None:
+            yac_cset_ext_couple_config_yaxt_exchanger_name(couple_config_id, yaxt_exchanger_name.encode())
         _logger.debug(f"def_couple {(src_comp.encode(), src_grid.encode(), src_field.encode())}, {(tgt_comp.encode(), tgt_grid.encode(), tgt_field.encode())}")
         yac_cdef_couple_custom_instance(self.instance_id,
                                         src_comp.encode(), src_grid.encode(), src_field.encode(),

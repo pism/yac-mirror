@@ -1499,12 +1499,11 @@ void yac_instance_def_couple(
   struct yac_interp_stack_config * interp_stack_config, int src_lag, int tgt_lag,
   const char* weight_file_name, int mapping_on_source,
   double scale_factor, double scale_summand, size_t num_src_mask_names,
-  char const * const * src_mask_names, char const * tgt_mask_name) {
+  char const * const * src_mask_names, char const * tgt_mask_name,
+  char const * yaxt_exchanger_name) {
 
   CHECK_MIN_PHASE(yac_instance_def_couple, INSTANCE_DEFINITION);
   CHECK_MAX_PHASE(yac_instance_def_couple, INSTANCE_DEFINITION_SYNC);
-
-  char const * yaxt_exchanger_name = NULL;
 
   yac_couple_config_def_couple(
     instance->couple_config, src_comp_name, src_grid_name, src_field_name,
