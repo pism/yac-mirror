@@ -161,6 +161,7 @@ yac_instance.def_couple(
     yac.Reduction.TIME_NONE,
     interp,
     src_lag=2,
+    yaxt_exchanger_name="irecv_send"
 )
 del interp
 
