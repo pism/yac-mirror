@@ -727,12 +727,6 @@ class YAC:
         cdef const char ** src_mask_names_ptr = NULL
         cdef const char * tgt_mask_name_ptr = NULL
         cdef const char * yaxt_exchanger_name_ptr = NULL
-        if tgt_mask_name is not None:
-            tgt_mask_enc = tgt_mask_name.encode()
-            tgt_mask_name = tgt_mask_enc
-        if yaxt_exchanger_name is not None:
-            yaxt_exchanger_enc = yaxt_exchanger_name.encode()
-            yaxt_exchanger_name = yaxt_exchanger_enc
         cdef int couple_config_id
         yac_cget_ext_couple_config(&couple_config_id)
         yac_cset_ext_couple_config_weight_file(couple_config_id,
