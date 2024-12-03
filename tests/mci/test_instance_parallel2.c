@@ -49,8 +49,8 @@ int main (void) {
   // if grid and field data is identical. In case any of these two differs
   // weights cannot be reused.
 
-  MPI_Init(NULL, NULL);
-  xt_initialize(MPI_COMM_WORLD);
+  yac_mpi_init();
+  yac_yaxt_init(MPI_COMM_WORLD);
   int rank, size;
   MPI_Comm_rank(MPI_COMM_WORLD, &rank);
   MPI_Comm_size(MPI_COMM_WORLD, &size);
@@ -171,8 +171,7 @@ int main (void) {
     }
   }
 
-  xt_finalize();
-  MPI_Finalize();
+  yac_mpi_finalize();
 
   return TEST_EXIT_CODE;
 }
