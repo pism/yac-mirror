@@ -774,6 +774,9 @@ int main (void) {
       yac_free_grid_cell(&TargetCells[i]);
   }
 
+  // cleanup
+  yac_compute_overlap_buf_free();
+
   return TEST_EXIT_CODE;
 }
 

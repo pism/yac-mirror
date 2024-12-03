@@ -783,6 +783,9 @@ int main (void) {
       PUT_ERR("error in yac_compute_overlap_info");
   }
 
+  // cleanup
+  yac_compute_overlap_buf_free();
+
   return TEST_EXIT_CODE;
 }
 

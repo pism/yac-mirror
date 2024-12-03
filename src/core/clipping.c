@@ -84,6 +84,16 @@ static inline struct yac_grid_cell * get_overlap_cell_buffer(size_t N) {
   return overlap_cell_buffer;
 }
 
+
+void yac_compute_overlap_buf_free() {
+
+  for (size_t i = 0; i < overlap_cell_buffer_size; ++i)
+    yac_free_grid_cell(overlap_cell_buffer + i);
+  free(overlap_cell_buffer);
+  overlap_cell_buffer = NULL;
+  overlap_cell_buffer_size = 0;
+}
+
 /* ------------------------- */
 
 static double get_edge_direction(

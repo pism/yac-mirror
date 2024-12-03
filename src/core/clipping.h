@@ -134,6 +134,8 @@ void yac_compute_overlap_areas (size_t N,
   *                                 each source-target intersection
   * @param[out] overlap_barycenters coordinates of the barycenters of the
   *                                 overlap cell
+  * @remark for efficiency the overlap computation keeps an internal buffer,
+  *         which can be freed by a call to \ref yac_compute_overlap_buf_free
   *
  **/
 void yac_compute_overlap_info (size_t N,
@@ -141,6 +143,12 @@ void yac_compute_overlap_info (size_t N,
                                struct yac_grid_cell target_cell,
                                double * overlap_areas,
                                double (*overlap_barycenters)[3]);
+
+/**
+  * Frees buffer allocated by \ref yac_compute_overlap_info
+ **/
+void yac_compute_overlap_buf_free();
+
 /**
   * \brief correct interpolation weights
   *

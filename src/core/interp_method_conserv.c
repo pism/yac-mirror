@@ -341,6 +341,7 @@ static size_t do_search_conserv_1st_order (struct interp_method * method,
     offset += curr_src_count;
   }
 
+  yac_compute_overlap_buf_free();
   free(tgt_grid_cell.edge_type);
   free(tgt_grid_cell.coordinates_xyz);
   free(src_grid_cells);
@@ -729,6 +730,7 @@ static void compute_super_cells(
   *num_super_cells = new_num_super_cells;
   *super_cells_ =
     xrealloc(super_cells, new_num_super_cells * sizeof(*super_cells));
+  yac_compute_overlap_buf_free();
   free(tgt_grid_cell.coordinates_xyz);
   free(tgt_grid_cell.edge_type);
 }
