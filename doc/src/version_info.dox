@@ -5,6 +5,12 @@
 /**
  * \page version_info Condensed release information
 
+\section version_351 Version 3.5.1 (Dec 2024)
+
+- improves compatibility with older Python versions
+- make yaxt exchanger being used in put/get operations
+  configurable (see \ref exchanger_config)
+
 \section version_350 Version 3.5.0 (Nov 2024)
 
 - various fixes
