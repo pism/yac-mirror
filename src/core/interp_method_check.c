@@ -172,3 +172,13 @@ void yac_interp_method_check_get_do_search_callback(
   interp_method_get_callback(
     key, (func_dummy*)do_search_callback, DO_SEARCH, user_data);
 }
+
+void yac_interp_method_check_buf_free() {
+
+  for (size_t i = 0; i < callback_lookup_table_size; ++i)
+    free(callback_lookup_table[i].key);
+  free(callback_lookup_table);
+  callback_lookup_table = NULL;
+  callback_lookup_table_array_size = 0;
+  callback_lookup_table_size = 0;
+}
