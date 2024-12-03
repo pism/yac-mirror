@@ -8,6 +8,8 @@
 #endif
 
 #include "interp_method_internal.h"
+#include "interp_method_check.h"
+#include "interp_method_callback.h"
 
 struct yac_interp_weights * yac_interp_method_do_search(
   struct interp_method ** method, struct yac_interp_grid * interp_grid) {
@@ -50,4 +52,10 @@ void yac_interp_method_delete(struct interp_method ** method) {
     curr_method->vtable->delete(curr_method);
     ++method;
   }
+}
+
+void yac_interp_method_cleanup() {
+
+  yac_interp_method_callback_buf_free();
+  yac_interp_method_check_buf_free();
 }

@@ -604,6 +604,7 @@ static void cleanup() {
   yac_free_masks();
   yac_free_components();
   yac_free_interp_stack_configs();
+  yac_interp_method_cleanup();
 }
 
 void yac_cfinalize_instance(int yac_instance_id) {

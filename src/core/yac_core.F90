@@ -792,6 +792,11 @@ module yac_core
       type(c_ptr), value :: interp_method_stack
     end subroutine yac_interp_method_delete_c
 
+    subroutine yac_interp_method_cleanup_c() &
+      bind ( C, name='yac_interp_method_cleanup' )
+
+    end subroutine yac_interp_method_cleanup_c
+
   end interface
 
   !----------------------------------

@@ -18,6 +18,11 @@ struct yac_interp_weights * yac_interp_method_do_search(
 
 void yac_interp_method_delete(struct interp_method ** method);
 
+/**
+ * frees internal buffers of all interpolation methods
+ */
+void yac_interp_method_cleanup();
+
 // YAC PUBLIC HEADER STOP
 
 #endif // INTERP_METHOD_H

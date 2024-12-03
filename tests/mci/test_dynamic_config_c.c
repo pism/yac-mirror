@@ -89,9 +89,9 @@ int main (void) {
   for (int i = 0; i < n_cells[1]; ++i)
     cell_lat[i] = (((double)i + 0.5) * delta_lat - 90.0) * YAC_RAD;
 
+  if (global_rank == 0) gen_weight_file();
   yac_cadd_compute_weights_callback(
     compute_weights_callback, NULL, "compute_weights_callback");
-  if (global_rank == 0) gen_weight_file();
 
   timestep_counter = 0;
 

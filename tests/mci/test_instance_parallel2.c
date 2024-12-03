@@ -172,7 +172,7 @@ int main (void) {
   }
 
   // cleanup
-  yac_interp_method_check_buf_free();
+  yac_interp_method_cleanup();
   yac_mpi_finalize();
 
   return TEST_EXIT_CODE;

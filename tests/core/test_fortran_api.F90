@@ -468,6 +468,7 @@ PROGRAM main
   CALL yac_interp_method_delete_c(interp_method)
   CALL yac_interp_stack_config_delete_c(interp_stack_config_cpy)
   CALL yac_interp_stack_config_delete_c(interp_stack_config)
+  CALL yac_interp_method_cleanup_c()
   CALL yac_interp_grid_delete_c(interp_grid)
   CALL yac_dist_grid_pair_delete_c(grid_pair)
   CALL yac_basic_grid_delete_c(basic_grid_cloud)
