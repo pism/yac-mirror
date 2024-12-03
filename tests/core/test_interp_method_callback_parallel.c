@@ -45,9 +45,8 @@ static char const * grid_names[2] = {"src_grid", "tgt_grid"};
 
 int main(void) {
 
-  MPI_Init(NULL, NULL);
-
-  xt_initialize(MPI_COMM_WORLD);
+  yac_mpi_init();
+  yac_yaxt_init(MPI_COMM_WORLD);
 
   int comm_rank, comm_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
@@ -413,10 +412,7 @@ int main(void) {
 
   // cleanup
   yac_interp_method_callback_buf_free();
-
-  xt_finalize();
-
-  MPI_Finalize();
+  yac_mpi_finalize();
 
   return TEST_EXIT_CODE;
 }
