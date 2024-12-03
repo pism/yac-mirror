@@ -411,6 +411,9 @@ int main(void) {
     yac_basic_grid_delete(src_grid);
   }
 
+  // cleanup
+  yac_interp_method_callback_buf_free();
+
   xt_finalize();
 
   MPI_Finalize();

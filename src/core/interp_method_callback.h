@@ -62,6 +62,11 @@ void yac_interp_method_callback_get_compute_weights_callback(
   char const * key, yac_func_compute_weights * compute_weights_callback,
   void ** user_data);
 
+/**
+ * free internal array with provided pointers to callback routines
+ */
+void yac_interp_method_callback_buf_free();
+
 // YAC PUBLIC HEADER STOP
 
 #endif // INTERP_METHOD_CALLBACK_H

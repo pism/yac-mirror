@@ -494,6 +494,16 @@ void yac_interp_method_callback_add_compute_weights_callback(
   callback_lookup_table_size++;
 }
 
+void yac_interp_method_callback_buf_free() {
+
+  for (size_t i = 0; i < callback_lookup_table_size; ++i)
+    free(callback_lookup_table[i].key);
+  free(callback_lookup_table);
+  callback_lookup_table = NULL;
+  callback_lookup_table_array_size = 0;
+  callback_lookup_table_size = 0;
+}
+
 void yac_interp_method_callback_get_compute_weights_callback(
   char const * key, yac_func_compute_weights * compute_weights_callback,
   void ** user_data) {
