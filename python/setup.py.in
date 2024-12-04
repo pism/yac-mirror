@@ -174,7 +174,7 @@ yac_extension = Extension(
 )
 
 srcdir = r"""
-@srcdir@
+@abs_srcdir@
 """.strip()
 
 setup(
