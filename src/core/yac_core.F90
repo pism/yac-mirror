@@ -116,7 +116,7 @@ module yac_core
   real(kind=c_double), parameter :: YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT_F = 0.0_c_double
   real(kind=c_double), parameter :: YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT_F = 0.0_c_double
   integer(kind=c_int), parameter :: YAC_INTERP_SPMAP_WEIGHTED_DEFAULT_F = 0_c_int
-  integer(kind=c_int), parameter :: YAC_INTERP_SPMAP_SCALE_DEFAULT_F = 0_c_int
+  integer(kind=c_int), parameter :: YAC_INTERP_SPMAP_SCALE_TYPE_DEFAULT_F = 0_c_int
   real(kind=c_double), parameter :: YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT_F = 1.0_c_double
   character(kind=c_char,len=*), parameter :: YAC_INTERP_SPMAP_FILENAME_DEFAULT_F = "" // c_null_char
   character(kind=c_char,len=*), parameter :: YAC_INTERP_SPMAP_VARNAME_DEFAULT_F = "" // c_null_char
