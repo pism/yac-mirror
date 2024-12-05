@@ -181,7 +181,8 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definition
 
     Returns the instance id of the default instance.
 
-    @remark The default instance needs to be initialised before calling this function
+    @remark The default instance needs to be initialised before calling
+            this function.
     @returns The instance id of the default instance
 
  */
@@ -189,7 +190,9 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definition
 
 /** Elementary initialisation of the whole system
 
-     @remark this call initialises the default YAC instance
+     @remark This call initialises the default YAC instance.
+     @remark A call to \ref yac_ccleanup or \ref yac_cfinalize is required to
+             free all memory associated with the default YAC instance.
      @remark This call executes a MPI handshake (\ref mpi_handshake_detail) on
      MPI_COMM_WORLD with the group name "yac" and uses the created communicator
      for the initialization. If you don't want to execute a MPI Handshake on
@@ -201,6 +204,10 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definition
 
      @param[out] yac_instance_id id of the YAC instance initialised by
                                  this call
+     @remark This call initialises a YAC instance.
+     @remark A call to \ref yac_ccleanup_instance or
+             \ref yac_cfinalize_instance is required to free all memory
+             associated with this YAC instance.
      @remark This call executes a MPI handshake (\ref mpi_handshake_detail) on
      MPI_COMM_WORLD with the group name "yac" and uses the created communicator
      for the initialization. If you don't want to execute a MPI Handshake on
@@ -212,7 +219,9 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definition
  *  MPI communicator
 
      @param[in] comm            MPI communicator
-     @remark this call initialises the default YAC instance
+     @remark This call initialises the default YAC instance.
+     @remark A call to \ref yac_ccleanup or \ref yac_cfinalize is required to
+             free all memory associated with the default YAC instance.
      @remark the MPI communicator provided to this routine has to contain
              all processes that will take part in the coupling
      @remark this call is collective for all processes in comm
@@ -225,6 +234,10 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definition
      @param[in]  comm            MPI communicator
      @param[out] yac_instance_id id of the YAC instance initialised by
                                  this call
+     @remark This call initialises a YAC instance.
+     @remark A call to \ref yac_ccleanup_instance or
+             \ref yac_cfinalize_instance is required to free all memory
+             associated with this YAC instance.
      @remark In case the user has multiple YAC instances in parallel, he has
              to initialise YAXT himself.
 */
@@ -346,31 +359,42 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definition
 
 /* -------------------------------------------------------------------------------- */
 
-/** Clean-up YAC (same as yac_cfinalize but without MPI_Finalize; see
- *  \ref phase_restart)
-     @remark In case the user initialised yaxt himself, he has to finalise it after
-             yac_ccleanup in order to be able to call yac_cinit again.
-     @remark cleans up default YAC instance
+/** \brief Clean-up default YAC instance (see \ref phase_restart)
+
+     Frees all memory associated with the default YAC instance.
+
+     @remark Call \ref yac_cfinalize for freeing all memory allocated by YAC.
 */
      void yac_ccleanup ();
 
-/** Clean-up YAC (same as yac_cfinalize_instance but without MPI_Finalize;
- *  see \ref phase_restart)
+/** \brief Clean-up a YAC instance (see \ref phase_restart)
+
+     Frees all memory associated with the provided YAC instance.
+
      @param[in] yac_instance_id id of the YAC instance to be cleaned up
-     @remark In case the user initialised yaxt himself, he has to finalise it after
-             yac_ccleanup in order to be able to call yac_cinit again.
+     @remark Call \ref yac_cfinalize for freeing all memory allocated by YAC.
 */
      void yac_ccleanup_instance ( int yac_instance_id );
 
 /* -------------------------------------------------------------------------------- */
 
-/** Cleans up default YAC instance (if available) and finales MPI,
- *  if it was initialised by YAC
+/** \brief Finalises YAC
+
+     First cleans up the default YAC instance, if it was initialised and not
+     yet cleaned up by a call to \ref yac_ccleanup.
+     If there are no remaining YAC instances, MPI and yaxt will be finalised
+     (if initialised by YAC) and instance independed memory allocated by YAC
+     will be freed.
 */
      void yac_cfinalize ();
 
-/** Cleans up provided YAC instance and finales MPI,
- *  if it was initialised by YAC
+/** \brief Finalises YAC
+
+     First cleans up the provided YAC instance, if it was initialised and not
+     yet cleaned up by a call to \ref yac_ccleanup_instance.
+     If there are no remaining YAC instances, MPI and yaxt will be finalised
+     (if initialised by YAC) and instance independed memory allocated by YAC
+     will be freed.
      @param[in] yac_instance_id id of the YAC instance to be finalised
 */
      void yac_cfinalize_instance (int yac_instance_id);

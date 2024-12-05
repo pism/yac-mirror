@@ -9,7 +9,7 @@
 
 \section inst_intro Introduction
 
-With \ref version_230 the concept of YAC instances was introduced. This new
+With \ref version_230 the concept of YAC instances was introduced. This
 feature allows the user to instantiate YAC multiple times in the same
 application. Additionally, each instance can be initialised with a different
 MPI communicator and a different coupling configuration (via interface
@@ -32,10 +32,11 @@ explicitly provide an instance.
 
 YAC instances are referenced by ID's that are returned by either
 \ref yac_cinit_instance or \ref yac_cinit_comm_instance. Various routines
-required the user to explicitly provide this ID as an argument. These routines
+require the user to explicitly provide this ID as an argument. These routines
 can be identified by an "_instance" at the end of their names. Some routines
 like \ref yac_cdef_field do not require an explicit YAC instance ID,
 because it is implicitly given by another argument (component_id in this case).
+Other routines like for the \ref phase_def_grid are instance-independent.¸
 
 An example on how to use YAC instances can be found
 \subpage yinstance_example "here".

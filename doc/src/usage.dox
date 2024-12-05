@@ -2016,7 +2016,7 @@ gives the the local order of edges.
 <table style="border: none;border-collapse: collapse;width:1500px">
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
-      It is possible to restart YAC. To do that the user has to
+      It is possible to restart YAC. To do that, the user has to
       clean up YAC in the \ref phase_final "finalisation phase"
       instead of finalising it.
   <tr>
