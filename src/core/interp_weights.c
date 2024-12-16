@@ -11,12 +11,14 @@
 
 #define WEIGHT_TOL (1e-9)
 
+#include "ppm/ppm_xfuncs.h"
 #include "yac_mpi_internal.h"
 #include "interp_weights_internal.h"
 #include "ensure_array_size.h"
 #include "io_utils.h"
 #include "utils_core.h"
 #include "interp_method_file.h"
+#include "interpolation_exchange.h"
 
 #define YAC_YAXT_EXCHANGER_STR "YAC_YAXT_EXCHANGER"
 
@@ -125,6 +127,22 @@ struct remote_point_info_reorder {
   struct remote_point_info data;
   size_t field_idx;
   size_t reorder_idx;
+};
+
+struct yac_interpolation_raw {
+
+  struct yac_src_field_exchange_data {
+    struct yac_src_field_exchange_data_msgs {
+      struct yac_src_field_exchange_data_msg {
+        int rank;
+        int * pos;
+        int count;
+      } * msg;
+      size_t num_msg;
+    } send, recv;
+  } * src_field_exchange_data;
+
+  struct yac_interp_weights_data interp_weights_data;
 };
 
 struct yac_interp_weights * yac_interp_weights_new(
@@ -679,10 +697,55 @@ static MPI_Datatype get_fixed_stencil_mpi_datatype(MPI_Comm comm) {
   return yac_create_resized(fixed_stencil_dt, sizeof(dummy), comm);
 }
 
+static void interp_add_fixed(
+  void * interp, double fixed_value, size_t count, size_t * tgt_pos) {
+
+  yac_interpolation_add_fixed(
+    (struct yac_interpolation*)interp, fixed_value, count, tgt_pos);
+}
+
+static void interp_raw_add_fixed(
+  void * interp, double fixed_value, size_t count, size_t * tgt_pos) {
+
+  struct yac_interp_weights_data * interp_weights_data =
+    &((struct yac_interpolation_raw *)interp)->interp_weights_data;
+
+  size_t total_num_fixed_tgt = 0;
+  for (size_t i = 0; i < interp_weights_data->num_fixed_values; ++i)
+    total_num_fixed_tgt += interp_weights_data->num_tgt_per_fixed_value[i];
+
+  interp_weights_data->fixed_values =
+    xrealloc(
+      interp_weights_data->fixed_values,
+      (interp_weights_data->num_fixed_values + 1) *
+      sizeof(*interp_weights_data->fixed_values));
+  interp_weights_data->fixed_values[interp_weights_data->num_fixed_values] =
+    fixed_value;
+
+  interp_weights_data->num_tgt_per_fixed_value =
+    xrealloc(
+      interp_weights_data->num_tgt_per_fixed_value,
+      (interp_weights_data->num_fixed_values + 1) *
+      sizeof(*interp_weights_data->num_tgt_per_fixed_value));
+  interp_weights_data->num_tgt_per_fixed_value[
+    interp_weights_data->num_fixed_values] = count;
+
+  interp_weights_data->tgt_idx_fixed =
+    xrealloc(
+      interp_weights_data->tgt_idx_fixed,
+      (total_num_fixed_tgt + count) *
+      sizeof(*interp_weights_data->tgt_idx_fixed));
+  memcpy(
+    interp_weights_data->tgt_idx_fixed + total_num_fixed_tgt,
+    tgt_pos, count * sizeof(*tgt_pos));
+
+  interp_weights_data->num_fixed_values++;
+}
+
 static void yac_interp_weights_redist_fixed(
   MPI_Comm comm, uint64_t count,
   struct interp_weight_stencil * fixed_stencils,
-  struct yac_interpolation * interp) {
+  void * interp, void (*interp_add_fixed)(void*, double, size_t, size_t*)) {
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -759,7 +822,7 @@ static void yac_interp_weights_redist_fixed(
     double fixed_value = recv_buffer[i].value;
     while ((i < recv_buffer_size) && (fixed_value == recv_buffer[i].value)) ++i;
     size_t curr_count = i - offset;
-    yac_interpolation_add_fixed(
+    interp_add_fixed(
       interp, fixed_value, curr_count, tgt_pos + offset);
     offset = i;
   }
@@ -1049,10 +1112,29 @@ static int compare_stencils_direct(const void * a, const void * b) {
           ((struct interp_weight_stencil_direct *)b)->orig_pos);
 }
 
+static void interp_add_direct(
+  void * interp, uint64_t * src_orig_poses, size_t * sendcounts,
+  struct interp_weight_stencil_direct * tgt_stencils,
+  size_t * recvcounts, MPI_Comm comm, Xt_config redist_config) {
+
+  // generate redist
+  Xt_redist redist =
+    generate_direct_redist(
+      src_orig_poses, sendcounts, tgt_stencils, recvcounts,
+      comm, redist_config);
+
+  yac_interpolation_add_direct((struct yac_interpolation*)interp, redist);
+
+  if (redist != NULL) xt_redist_delete(redist);
+}
+
 static void yac_interp_weights_redist_direct(
   MPI_Comm comm, uint64_t count,
   struct interp_weight_stencil * direct_stencils,
-  struct yac_interpolation * interp, Xt_config redist_config) {
+  void * interp,
+  void (*interp_add_direct)(
+    void *, uint64_t *, size_t *, struct interp_weight_stencil_direct *,
+    size_t *, MPI_Comm, Xt_config), Xt_config redist_config) {
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -1143,19 +1225,13 @@ static void yac_interp_weights_redist_direct(
     recv_orig_pos_buffer, recvcounts, rdispls,
     sizeof(*send_orig_pos_buffer), MPI_UINT64_T, comm);
 
-  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
+  interp_add_direct(
+    interp, recv_orig_pos_buffer, recvcounts, recv_stencil_buffer, sendcounts,
+    comm, redist_config);
 
-  // generate redist
-  Xt_redist redist =
-    generate_direct_redist(
-      recv_orig_pos_buffer, recvcounts, recv_stencil_buffer, sendcounts,
-      comm, redist_config);
+  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
   free(orig_pos_buffer);
   free(stencil_buffer);
-
-  yac_interpolation_add_direct(interp, redist);
-
-  if (redist != NULL) xt_redist_delete(redist);
 }
 
 static MPI_Datatype get_direct_mf_stencil_mpi_datatype(MPI_Comm comm) {
@@ -1199,10 +1275,385 @@ static int compare_stencils_direct_mf(const void * a, const void * b) {
           ((struct interp_weight_stencil_direct_mf *)b)->orig_pos);
 }
 
+static void interp_add_direct_mf(
+  void * interp, uint64_t num_src_fields, uint64_t * src_orig_poses,
+  size_t * sendcounts, struct interp_weight_stencil_direct_mf * tgt_stencils,
+  size_t * recvcounts, MPI_Comm comm, Xt_config redist_config) {
+
+  // generate redist
+  Xt_redist * redists =
+    generate_direct_mf_redists(
+      src_orig_poses, sendcounts, tgt_stencils, recvcounts,
+      (size_t)num_src_fields, comm, redist_config);
+
+  yac_interpolation_add_direct_mf(
+    (struct yac_interpolation*)interp, redists, (size_t)num_src_fields);
+
+  if (redists != NULL) {
+    for (size_t i = 0; i < (size_t)num_src_fields; ++i)
+      xt_redist_delete(redists[i]);
+    free(redists);
+  }
+}
+
+static void yac_src_field_exchange_data_init(
+  struct yac_src_field_exchange_data * src_field_exchange_data) {
+
+  src_field_exchange_data->send.msg = NULL;
+  src_field_exchange_data->send.num_msg = 0;
+  src_field_exchange_data->recv.msg = NULL;
+  src_field_exchange_data->recv.num_msg = 0;
+}
+
+static void yac_src_field_exchange_data_realloc(
+  struct yac_interpolation_raw * interp_raw, size_t num_src_fields) {
+
+  if (interp_raw->interp_weights_data.num_src_fields < num_src_fields) {
+
+    interp_raw->src_field_exchange_data =
+      xrealloc(
+        interp_raw->src_field_exchange_data,
+        num_src_fields * sizeof(*interp_raw->src_field_exchange_data));
+    interp_raw->interp_weights_data.src_field_buffer_size =
+      xrealloc(
+        interp_raw->interp_weights_data.src_field_buffer_size,
+        num_src_fields *
+        sizeof(*interp_raw->interp_weights_data.src_field_buffer_size));
+
+    for (size_t i = interp_raw->interp_weights_data.num_src_fields;
+         i < num_src_fields; ++i) {
+      yac_src_field_exchange_data_init(interp_raw->src_field_exchange_data + i);
+      interp_raw->interp_weights_data.src_field_buffer_size[i] = 0;
+    }
+    interp_raw->interp_weights_data.num_src_fields = num_src_fields;
+  }
+}
+
+static void yac_interp_weights_data_set_wgt_tgt(
+  struct yac_interp_weights_data * interp_weights_data,
+  size_t num_src_fields, size_t tgt_count, size_t * tgt_idx,
+  size_t * num_src_per_tgt, double * weights, size_t * src_field_idx,
+  size_t * src_idx, size_t * src_field_buffer_size) {
+
+  size_t num_weights = 0;
+  if (num_src_per_tgt) {
+    for (size_t i = 0; i < tgt_count; ++i) num_weights += num_src_per_tgt[i];
+  } else {
+    num_weights = tgt_count;
+  }
+  size_t weights_offset = 0;
+  for (size_t i = 0; i < interp_weights_data->num_wgt_tgt; ++i)
+    weights_offset += interp_weights_data->num_src_per_tgt[i];
+
+  interp_weights_data->wgt_tgt_idx =
+    xrealloc(
+      interp_weights_data->wgt_tgt_idx,
+      (interp_weights_data->num_wgt_tgt + tgt_count) *
+      sizeof(*(interp_weights_data->wgt_tgt_idx)));
+
+  memcpy(
+    interp_weights_data->wgt_tgt_idx + interp_weights_data->num_wgt_tgt,
+    tgt_idx, tgt_count * sizeof(*tgt_idx));
+
+  interp_weights_data->num_src_per_tgt =
+    xrealloc(
+      interp_weights_data->num_src_per_tgt,
+      (interp_weights_data->num_wgt_tgt + tgt_count) *
+      sizeof(*(interp_weights_data->num_src_per_tgt)));
+
+  if (num_src_per_tgt) {
+
+    memcpy(
+      interp_weights_data->num_src_per_tgt + interp_weights_data->num_wgt_tgt,
+      num_src_per_tgt, tgt_count * sizeof(*num_src_per_tgt));
+
+  } else {
+
+    for (size_t i = 0, j = interp_weights_data->num_wgt_tgt; i < tgt_count;
+         ++i, ++j)
+      interp_weights_data->num_src_per_tgt[j] = 1;
+  }
+
+  interp_weights_data->weights =
+    xrealloc(
+      interp_weights_data->weights, (weights_offset + num_weights) *
+      sizeof(*(interp_weights_data->weights)));
+
+  if (weights) {
+
+    memcpy(
+      interp_weights_data->weights + weights_offset,
+      weights, num_weights * sizeof(*weights));
+
+  } else {
+
+    for (size_t i = 0, j = weights_offset; i < num_weights; ++i, ++j)
+      interp_weights_data->weights[j] = 1.0;
+  }
+
+
+  interp_weights_data->src_field_idx =
+    xrealloc(
+      interp_weights_data->src_field_idx, (weights_offset + num_weights) *
+      sizeof(*(interp_weights_data->src_field_idx)));
+
+  if (src_field_idx) {
+
+    memcpy(
+      interp_weights_data->src_field_idx + weights_offset,
+      src_field_idx, num_weights * sizeof(*src_field_idx));
+
+  } else {
+
+    for (size_t i = 0, j = weights_offset; i < num_weights;
+         ++i, ++j)
+      interp_weights_data->src_field_idx[j] = 0;
+
+    src_field_idx = interp_weights_data->src_field_idx + weights_offset;
+  }
+
+  interp_weights_data->src_idx =
+    xrealloc(
+      interp_weights_data->src_idx, (weights_offset + num_weights) *
+      sizeof(*(interp_weights_data->src_idx)));
+
+  for (size_t i = 0, j = weights_offset; i < num_weights; ++i, ++j)
+    interp_weights_data->src_idx[j] =
+      src_idx[i] + interp_weights_data->src_field_buffer_size[src_field_idx[i]];
+
+  for (size_t i = 0; i < num_src_fields; ++i)
+    interp_weights_data->src_field_buffer_size[i] += src_field_buffer_size[i];
+
+  interp_weights_data->num_wgt_tgt += tgt_count;
+}
+
+static struct yac_src_field_exchange_data_msg *
+  yac_src_field_exchange_data_msgs_get_msg(
+    struct yac_src_field_exchange_data_msgs * msgs, int rank) {
+
+  // search for a matching message
+  size_t msg_idx = 0;
+  for (; msg_idx < msgs->num_msg; ++msg_idx)
+    if (msgs->msg[msg_idx].rank == rank) break;
+
+  // allocate entry, if non for the current rank exists
+  if (msg_idx == msgs->num_msg) {
+    msgs->num_msg++;
+    msgs->msg = xrealloc(msgs->msg, msgs->num_msg * sizeof(*msgs->msg));
+    msgs->msg[msg_idx] =
+      (struct yac_src_field_exchange_data_msg)
+        {.rank = rank, .pos = NULL, .count = 0};
+  }
+
+  return msgs->msg + msg_idx;
+}
+
+static void yac_src_field_exchange_data_msgs_add(
+  struct yac_src_field_exchange_data_msgs * msgs,
+  int rank, size_t count, size_t * pos, size_t offset) {
+
+  // search for a message matching the rank
+  struct yac_src_field_exchange_data_msg * msg =
+    yac_src_field_exchange_data_msgs_get_msg(msgs, rank);
+
+  // add positions
+  msg->pos =
+    xrealloc(msg->pos, ((size_t)msg->count + count) * sizeof(*msg->pos));
+  for (size_t i = 0; i < count; ++i, ++msg->count)
+    msg->pos[msg->count] = pos[i] + offset;
+}
+
+static void yac_src_field_exchange_data_add(
+  struct yac_src_field_exchange_data * src_field_exchange_data,
+  size_t num_src_fields, MPI_Comm comm,
+  size_t * sendcounts, size_t * send_pos,
+  size_t * recvcounts, size_t * recv_pos,
+  size_t * src_field_buffer_size) {
+
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  for (int rank = 0; rank < comm_size; ++rank) {
+
+    for (size_t src_field_idx = 0; src_field_idx < num_src_fields;
+         ++src_field_idx) {
+
+      size_t idx = (size_t)rank * num_src_fields + src_field_idx;
+
+      struct yac_src_field_exchange_data * curr_src_field_exchange_data =
+        src_field_exchange_data + src_field_idx;
+
+      // if data has to be sent to the current rank
+      if (sendcounts[idx] > 0) {
+
+        yac_src_field_exchange_data_msgs_add(
+          &curr_src_field_exchange_data->send, rank, sendcounts[idx],
+          send_pos, 0);
+        send_pos += sendcounts[idx];
+      }
+
+      // if data has to be received from the current rank
+      if (recvcounts[idx] > 0) {
+
+        yac_src_field_exchange_data_msgs_add(
+          &curr_src_field_exchange_data->recv, rank, recvcounts[idx],
+          recv_pos, src_field_buffer_size[src_field_idx]);
+        recv_pos += recvcounts[idx];
+      }
+    }
+  }
+}
+
+static void interp_add_direct_raw(
+  void * interp, uint64_t * src_orig_poses, size_t * sendcounts,
+  struct interp_weight_stencil_direct * tgt_stencils,
+  size_t * recvcounts, MPI_Comm comm, Xt_config redist_config) {
+
+  UNUSED(redist_config);
+
+  struct yac_interpolation_raw * interp_raw =
+    (struct yac_interpolation_raw *)interp;
+
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  size_t num_src_fields = 1;
+  yac_src_field_exchange_data_realloc(interp_raw, num_src_fields);
+
+  size_t total_sendcounts = 0, total_recvcounts = 0;
+  for (int i = 0; i < comm_size; ++i) {
+    total_sendcounts += sendcounts[i];
+    total_recvcounts += recvcounts[i];
+  }
+
+  size_t * size_t_buffer =
+    xmalloc(
+      (MAX(total_sendcounts, total_recvcounts) + total_recvcounts) *
+      sizeof(*size_t_buffer));
+  size_t * send_pos = size_t_buffer;
+  size_t * recv_pos = size_t_buffer + total_sendcounts;
+
+  for (size_t i = 0; i < total_sendcounts; ++i)
+    send_pos[i] = (size_t)src_orig_poses[i];
+  for (size_t i = 0; i < total_recvcounts; ++i)
+    recv_pos[i] = i;
+
+  yac_src_field_exchange_data_add(
+    interp_raw->src_field_exchange_data, num_src_fields, comm,
+    sendcounts, send_pos, recvcounts, recv_pos,
+    interp_raw->interp_weights_data.src_field_buffer_size);
+
+  size_t * tgt_idx = size_t_buffer;
+  size_t * src_idx = size_t_buffer + total_recvcounts;
+
+  for (size_t i = 0; i < total_recvcounts; ++i) {
+    tgt_idx[i] = (size_t)(tgt_stencils[i].orig_pos);
+    src_idx[i] = i;
+  }
+
+  size_t * num_src_per_tgt = NULL;
+  double * weights = NULL;
+  size_t * src_field_idx = NULL;
+  size_t src_field_buffer_size = total_recvcounts;
+  yac_interp_weights_data_set_wgt_tgt(
+    &(interp_raw->interp_weights_data), num_src_fields, total_recvcounts,
+    tgt_idx, num_src_per_tgt, weights, src_field_idx, src_idx,
+    &src_field_buffer_size);
+
+  free(size_t_buffer);
+}
+
+static void interp_add_direct_mf_raw(
+  void * interp, uint64_t num_src_fields, uint64_t * src_orig_poses,
+  size_t * sendcounts, struct interp_weight_stencil_direct_mf * tgt_stencils,
+  size_t * recvcounts, MPI_Comm comm, Xt_config redist_config) {
+
+  UNUSED(redist_config);
+
+  struct yac_interpolation_raw * interp_raw =
+    (struct yac_interpolation_raw *)interp;
+
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  yac_src_field_exchange_data_realloc(interp_raw, num_src_fields);
+
+  size_t total_sendcounts = 0, total_recvcounts = 0;
+  for (size_t rank = 0, idx = 0; rank < (size_t)comm_size; ++rank) {
+    for (size_t src_field_idx = 0; src_field_idx < num_src_fields;
+         ++src_field_idx, ++idx) {
+      total_sendcounts += sendcounts[idx];
+      total_recvcounts += recvcounts[idx];
+    }
+  }
+
+  size_t * size_t_buffer =
+    xmalloc(
+      (MAX(total_sendcounts, total_recvcounts) + 2 * total_recvcounts) *
+      sizeof(*size_t_buffer));
+  size_t * send_pos = size_t_buffer;
+  size_t * recv_pos = size_t_buffer + total_sendcounts;
+  size_t src_field_buffer_size[num_src_fields];
+  memset(
+    src_field_buffer_size, 0,
+    num_src_fields * sizeof(src_field_buffer_size[0]));
+
+  for (size_t i = 0; i < total_sendcounts; ++i)
+    send_pos[i] = (size_t)src_orig_poses[i];
+  for (size_t rank = 0, idx = 0, recv_pos_idx = 0; rank < (size_t)comm_size;
+       ++rank) {
+    for (size_t src_field_idx = 0; src_field_idx < num_src_fields;
+         ++src_field_idx, ++idx) {
+      if (recvcounts[idx] > 0) {
+        for (size_t i = 0; i < recvcounts[idx]; ++i, ++recv_pos_idx)
+          recv_pos[recv_pos_idx] = src_field_buffer_size[src_field_idx]++;
+      }
+    }
+  }
+
+  yac_src_field_exchange_data_add(
+    interp_raw->src_field_exchange_data, num_src_fields, comm,
+    sendcounts, send_pos, recvcounts, recv_pos,
+    interp_raw->interp_weights_data.src_field_buffer_size);
+
+  size_t * tgt_idx = size_t_buffer;
+  size_t * src_idx = size_t_buffer + total_recvcounts;
+  size_t * src_field_idx = size_t_buffer + 2 * total_recvcounts;
+  memset(
+    src_field_buffer_size, 0,
+    num_src_fields * sizeof(src_field_buffer_size[0]));
+
+  for (size_t rank = 0, idx = 0, k = 0; rank < (size_t)comm_size; ++rank) {
+    for (size_t j = 0; j < num_src_fields; ++j, ++idx) {
+
+      if (recvcounts[idx] > 0) {
+        for (size_t i = 0; i < recvcounts[idx]; ++i, ++k) {
+          tgt_idx[k] = (size_t)(tgt_stencils[k].orig_pos);
+          src_idx[k] = src_field_buffer_size[j]++;
+          src_field_idx[k] = j;
+        }
+      }
+    }
+  }
+
+  size_t * num_src_per_tgt = NULL;
+  double * weights = NULL;
+  yac_interp_weights_data_set_wgt_tgt(
+    &(interp_raw->interp_weights_data), num_src_fields, total_recvcounts,
+    tgt_idx, num_src_per_tgt, weights, src_field_idx, src_idx,
+    src_field_buffer_size);
+
+  free(size_t_buffer);
+}
+
 static void yac_interp_weights_redist_direct_mf(
   MPI_Comm comm, uint64_t count,
   struct interp_weight_stencil * direct_mf_stencils,
-  struct yac_interpolation * interp, Xt_config redist_config) {
+  void * interp,
+  void (*interp_add_direct_mf)(
+    void *, uint64_t, uint64_t *, size_t *,
+    struct interp_weight_stencil_direct_mf *, size_t *, MPI_Comm, Xt_config),
+    Xt_config redist_config) {
 
   // determine the number of source fields
   uint64_t num_src_fields = 0;
@@ -1354,23 +1805,14 @@ static void yac_interp_weights_redist_direct_mf(
     sizeof(*send_orig_pos_buffer), MPI_UINT64_T, comm);
   free(size_t_buffer);
 
-  // generate redist
-  Xt_redist * redists =
-    generate_direct_mf_redists(
-      recv_orig_pos_buffer, recvcounts, recv_stencil_buffer, sendcounts,
-      (size_t)num_src_fields, comm, redist_config);
+  interp_add_direct_mf(
+    interp, num_src_fields,
+    recv_orig_pos_buffer, recvcounts, recv_stencil_buffer, sendcounts,
+    comm, redist_config);
 
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
   free(orig_pos_buffer);
   free(stencil_buffer);
-
-  yac_interpolation_add_direct_mf(interp, redists, (size_t)num_src_fields);
-
-  if (redists != NULL) {
-    for (size_t i = 0; i < (size_t)num_src_fields; ++i)
-      xt_redist_delete(redists[i]);
-    free(redists);
-  }
 }
 
 static int get_stencil_pack_size_fixed(
@@ -3481,11 +3923,167 @@ static Xt_redist generate_redist_put_double(
   return redist;
 }
 
+static void interpolation_add_w_sum_mf(
+  struct remote_point_info_reorder * remote_src_points, size_t halo_size,
+  size_t num_src_fields, size_t tgt_count,
+  struct interp_weight_stencil_wsum_mf * tgt_stencils, size_t * num_src_per_tgt,
+  double * weights, size_t * src_idx, size_t * src_field_idx, MPI_Comm comm,
+  enum yac_interp_weights_reorder_type reorder,
+  struct yac_interpolation * interp,
+  void (*interp_add_wsum_mf_at_src)(
+    struct yac_interpolation *, Xt_redist *, size_t, size_t *, double *,
+    size_t *, size_t *, size_t, Xt_redist),
+  void (*interp_add_wsum_mf_at_tgt)(
+    struct yac_interpolation *, Xt_redist *, size_t *, size_t, size_t *, double *,
+    size_t *, size_t *, size_t), Xt_config redist_config) {
+
+  // generate halo redists (one per source field)
+  Xt_redist * halo_redists =
+    generate_halo_redists(
+      remote_src_points, halo_size, num_src_fields, comm, redist_config);
+
+  // add weights to interpolation
+  if (reorder == YAC_MAPPING_ON_SRC) {
+
+    // generate result redist
+    struct remote_point_infos * tgt_infos =
+      xmalloc(tgt_count * sizeof(*tgt_infos));
+    for (size_t i = 0; i < tgt_count; ++i)
+      tgt_infos[i] = tgt_stencils[i].tgt.data;
+    Xt_redist result_redist =
+      generate_redist_put_double(
+        tgt_infos, tgt_count, comm, redist_config);
+    free(tgt_infos);
+
+    interp_add_wsum_mf_at_src(
+      interp, halo_redists, tgt_count, num_src_per_tgt, weights,
+      src_field_idx, src_idx, num_src_fields, result_redist);
+
+    if (result_redist != NULL) xt_redist_delete(result_redist);
+
+  } else {
+
+    size_t * tgt_orig_pos = xmalloc(tgt_count * sizeof(*tgt_orig_pos));
+    for (size_t i = 0; i < tgt_count; ++i) {
+      YAC_ASSERT(
+        tgt_stencils[i].tgt.data.count == 1,
+        "ERROR(yac_interp_weights_redist_w_sum): currently unsupported target "
+        "point distribution")
+      tgt_orig_pos[i] =
+        (size_t)(tgt_stencils[i].tgt.data.data.single.orig_pos);
+    }
+
+    interp_add_wsum_mf_at_tgt(
+      interp, halo_redists, tgt_orig_pos, tgt_count,
+      num_src_per_tgt, weights, src_field_idx, src_idx, num_src_fields);
+    free(tgt_orig_pos);
+
+  }
+
+  if (halo_redists != NULL) {
+    for (size_t i = 0; i < num_src_fields; ++i)
+      xt_redist_delete(halo_redists[i]);
+    free(halo_redists);
+  }
+}
+
+static void interpolation_add_sum_at_src(
+  struct yac_interpolation * interp, Xt_redist * halo_redists,
+  size_t tgt_count, size_t * num_src_per_tgt, double * weights,
+  size_t * src_field_idx, size_t * src_idx,
+  size_t num_src_fields, Xt_redist result_redist) {
+
+  UNUSED(weights);
+
+  yac_interpolation_add_sum_at_src(
+    interp, halo_redists, tgt_count, num_src_per_tgt, src_field_idx,
+    src_idx, num_src_fields, result_redist);
+}
+
+static void interpolation_add_sum_at_tgt(
+  struct yac_interpolation * interp, Xt_redist * src_redists,
+  size_t * tgt_pos, size_t tgt_count, size_t * num_src_per_tgt,
+  double * weights, size_t * src_field_idx, size_t * src_idx,
+  size_t num_src_fields) {
+
+  UNUSED(weights);
+
+  yac_interpolation_add_sum_at_tgt(
+    interp, src_redists, tgt_pos, tgt_count, num_src_per_tgt,
+    src_field_idx, src_idx, num_src_fields);
+}
+
+static void interpolation_add_sum_mf(
+  struct remote_point_info_reorder * remote_src_points, size_t halo_size,
+  size_t num_src_fields, size_t tgt_count,
+  struct interp_weight_stencil_wsum_mf * tgt_stencils, size_t * num_src_per_tgt,
+  double * weights, size_t * src_idx, size_t * src_field_idx, MPI_Comm comm,
+  enum yac_interp_weights_reorder_type reorder, void * interp,
+  Xt_config redist_config) {
+
+  interpolation_add_w_sum_mf(
+    remote_src_points, halo_size, num_src_fields, tgt_count, tgt_stencils,
+    num_src_per_tgt, weights, src_idx, src_field_idx, comm, reorder,
+    (struct yac_interpolation *) interp,
+    interpolation_add_sum_at_src, interpolation_add_sum_at_tgt,
+    redist_config);
+}
+
+static void interpolation_add_sum(
+  struct remote_point_info_reorder * remote_src_points, size_t halo_size,
+  size_t num_src_fields, size_t tgt_count,
+  struct interp_weight_stencil_wsum_mf * tgt_stencils, size_t * num_src_per_tgt,
+  double * weights, size_t * src_idx, size_t * src_field_idx, MPI_Comm comm,
+  enum yac_interp_weights_reorder_type reorder, void * interp,
+  Xt_config redist_config) {
+
+  UNUSED(num_src_fields);
+
+  interpolation_add_sum_mf(
+    remote_src_points, halo_size, 1, tgt_count, tgt_stencils, num_src_per_tgt,
+    weights, src_idx, src_field_idx, comm, reorder, interp, redist_config);
+}
+
+static void interpolation_add_wsum_mf(
+  struct remote_point_info_reorder * remote_src_points, size_t halo_size,
+  size_t num_src_fields, size_t tgt_count,
+  struct interp_weight_stencil_wsum_mf * tgt_stencils, size_t * num_src_per_tgt,
+  double * weights, size_t * src_idx, size_t * src_field_idx, MPI_Comm comm,
+  enum yac_interp_weights_reorder_type reorder, void * interp,
+  Xt_config redist_config) {
+
+  interpolation_add_w_sum_mf(
+    remote_src_points, halo_size, num_src_fields, tgt_count, tgt_stencils,
+    num_src_per_tgt, weights, src_idx, src_field_idx, comm, reorder,
+    (struct yac_interpolation *) interp,
+    yac_interpolation_add_weight_sum_mvp_at_src,
+    yac_interpolation_add_weight_sum_mvp_at_tgt, redist_config);
+}
+
+static void interpolation_add_wsum(
+  struct remote_point_info_reorder * remote_src_points, size_t halo_size,
+  size_t num_src_fields, size_t tgt_count,
+  struct interp_weight_stencil_wsum_mf * tgt_stencils, size_t * num_src_per_tgt,
+  double * weights, size_t * src_idx, size_t * src_field_idx, MPI_Comm comm,
+  enum yac_interp_weights_reorder_type reorder, void * interp,
+  Xt_config redist_config) {
+
+  UNUSED(num_src_fields);
+
+  interpolation_add_wsum_mf(
+    remote_src_points, halo_size, 1, tgt_count, tgt_stencils, num_src_per_tgt,
+    weights, src_idx, src_field_idx, comm, reorder, interp, redist_config);
+}
+
 static void yac_interp_weights_redist_w_sum_mf(
   MPI_Comm comm, struct interp_weight_stencils_wsum_mf * wsum_mf_stencils_data,
   struct yac_interpolation * interp,
   enum yac_interp_weights_reorder_type reorder,
-  enum yac_interp_weight_stencil_type stencil_type, Xt_config redist_config) {
+  void (*interp_add_w_sum_mf)(
+    struct remote_point_info_reorder *, size_t, size_t, size_t,
+    struct interp_weight_stencil_wsum_mf *, size_t *, double *, size_t *,
+    size_t *, MPI_Comm, enum yac_interp_weights_reorder_type, void *,
+    Xt_config), Xt_config redist_config) {
 
   int comm_rank;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
@@ -3610,82 +4208,11 @@ static void yac_interp_weights_redist_w_sum_mf(
     }
   }
 
-  // generate halo redists (one per source field
-  Xt_redist * halo_redists =
-    generate_halo_redists(
-      remote_src_points, halo_size, num_src_fields, comm, redist_config);
-
-  YAC_ASSERT(
-    (stencil_type == WEIGHT_SUM) ||
-    (stencil_type == SUM) ||
-    (stencil_type == WEIGHT_SUM_MF) ||
-    (stencil_type == SUM_MF),
-    "ERROR(yac_interp_weights_redist_w_sum_mf): unsupported stencil type");
-
-  // add weights to interpolation
-  if (reorder == YAC_MAPPING_ON_SRC) {
-
-    // generate result redist
-    struct remote_point_infos * tgt_infos =
-      xmalloc(wsum_mf_count * sizeof(*tgt_infos));
-    for (size_t i = 0; i < wsum_mf_count; ++i)
-      tgt_infos[i] = wsum_mf_stencils[i].tgt.data;
-    Xt_redist result_redist =
-      generate_redist_put_double(
-        tgt_infos, wsum_mf_count, comm, redist_config);
-    free(tgt_infos);
-
-    switch(stencil_type) {
-      default:
-      case (WEIGHT_SUM):
-      case (WEIGHT_SUM_MF):
-        yac_interpolation_add_weight_sum_mvp_at_src(
-          interp, halo_redists, wsum_mf_count, num_src_per_tgt, weights,
-          src_field_idx, src_idx, ((stencil_type==WEIGHT_SUM)?1:num_src_fields),
-          result_redist);
-        break;
-      case (SUM):
-      case (SUM_MF):
-        yac_interpolation_add_sum_at_src(
-          interp, halo_redists, wsum_mf_count, num_src_per_tgt,
-          src_field_idx, src_idx, ((stencil_type == SUM)?1:num_src_fields),
-          result_redist);
-        break;
-    }
-
-    if (result_redist != NULL) xt_redist_delete(result_redist);
-
-  } else {
-
-    size_t * tgt_orig_pos = xmalloc(wsum_mf_count * sizeof(*tgt_orig_pos));
-    for (size_t i = 0; i < wsum_mf_count; ++i) {
-      YAC_ASSERT(
-        wsum_mf_stencils[i].tgt.data.count == 1,
-        "ERROR(yac_interp_weights_redist_w_sum): currently unsupported target "
-        "point distribution")
-      tgt_orig_pos[i] =
-        (size_t)(wsum_mf_stencils[i].tgt.data.data.single.orig_pos);
-    }
-
-    switch(stencil_type) {
-      default:
-      case (WEIGHT_SUM):
-      case (WEIGHT_SUM_MF):
-      yac_interpolation_add_weight_sum_mvp_at_tgt(
-        interp, halo_redists, tgt_orig_pos, wsum_mf_count,
-        num_src_per_tgt, weights, src_field_idx, src_idx,
-        ((stencil_type == WEIGHT_SUM)?1:num_src_fields));
-        break;
-      case (SUM):
-      case (SUM_MF):
-        yac_interpolation_add_sum_at_tgt(
-          interp, halo_redists, tgt_orig_pos, wsum_mf_count,
-          num_src_per_tgt, src_field_idx, src_idx,
-          ((stencil_type == SUM)?1:num_src_fields));
-        break;
-    }
-    free(tgt_orig_pos);
-  }
+  // add data to interpolation
+  interp_add_w_sum_mf(
+    remote_src_points, halo_size, num_src_fields, wsum_mf_count,
+    wsum_mf_stencils, num_src_per_tgt, weights, src_idx, src_field_idx,
+    comm, reorder, interp, redist_config);
 
   for (size_t i = 0; i < new_wsum_mf_stencils_data->count; ++i)
     free_remote_point(new_wsum_mf_stencils_data->data[i].tgt);
@@ -3697,11 +4224,142 @@ static void yac_interp_weights_redist_w_sum_mf(
   free(src_idx);
   free(weights);
   free(num_src_per_tgt);
-  if (halo_redists != NULL) {
-    for (size_t i = 0; i < num_src_fields; ++i)
-      xt_redist_delete(halo_redists[i]);
-    free(halo_redists);
+}
+
+static void yac_interp_weights_redist_w_sum_mf_raw(
+  MPI_Comm comm, struct interp_weight_stencils_wsum_mf * wsum_mf_stencils_data,
+  struct yac_interpolation * interp,
+  void (*interp_add_w_sum_mf)(
+    struct remote_point_info_reorder *, size_t, size_t, size_t,
+    struct interp_weight_stencil_wsum_mf *, size_t *, double *, size_t *,
+    size_t *, MPI_Comm, void *,
+    Xt_config), Xt_config redist_config) {
+
+  int comm_rank;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+
+  // redistribute stencils to respective owners
+  struct interp_weight_stencils_wsum_mf * new_wsum_mf_stencils_data =
+    redist_wsum_mf_stencils_tgt(comm, wsum_mf_stencils_data);
+
+  size_t wsum_mf_count = new_wsum_mf_stencils_data->count;
+  struct interp_weight_stencil_wsum_mf * wsum_mf_stencils =
+    new_wsum_mf_stencils_data->data;
+
+  // compute the total number of links
+  size_t total_num_links = 0;
+  for (size_t i = 0; i < wsum_mf_count; ++i)
+    total_num_links += wsum_mf_stencils[i].count;
+
+  // gather all source points and determine number of source fields
+  struct remote_point_info_reorder * src_points =
+    xmalloc(total_num_links * sizeof(*src_points));
+  size_t num_src_fields = 0;
+  for (size_t i = 0, k = 0; i < wsum_mf_count; ++i) {
+    size_t curr_stencil_size = wsum_mf_stencils[i].count;
+    struct interp_weight_stencil_wsum_mf_weight * curr_weights =
+      wsum_mf_stencils[i].data;
+    for (size_t j = 0; j < curr_stencil_size; ++j, ++k) {
+      size_t curr_src_field_idx = curr_weights[j].src_field_idx;
+      if (curr_src_field_idx >= num_src_fields)
+        num_src_fields = curr_src_field_idx + 1;
+      src_points[k].data = curr_weights[j].src;
+      src_points[k].field_idx = curr_src_field_idx;
+      src_points[k].reorder_idx = i;
+    }
   }
+  yac_mpi_call(
+    MPI_Allreduce(
+      MPI_IN_PLACE, &num_src_fields, 1, YAC_MPI_SIZE_T, MPI_MAX, comm), comm);
+
+  // sort remote points first by field_idx, second by rank, and
+  // then by orig_pos
+  qsort(src_points, total_num_links, sizeof(*src_points),
+        compare_rank_pos_reorder_field_idx);
+
+  // update stencils: set owner to -1; set orig_pos to position of respecitve
+  // point in source field buffer
+  // remove duplicated remote points
+  struct remote_point_info * prev_src_point;
+  size_t prev_field_idx;
+  size_t num_src_points = 0;
+  size_t src_field_buffer_size[num_src_fields];
+  memset(
+    src_field_buffer_size, 0,
+    num_src_fields * sizeof(src_field_buffer_size[0]));
+
+  if (total_num_links > 0) {
+    prev_src_point = &(src_points[0].data);
+    prev_field_idx = src_points[0].field_idx;
+    src_field_buffer_size[src_points[0].field_idx] = 1;
+    num_src_points = 1;
+  }
+  for (size_t i = 0; i < total_num_links; ++i) {
+    struct remote_point_info * curr_src_point = &(src_points[i].data);
+    size_t curr_field_idx = src_points[i].field_idx;
+    if (compare_remote_point_info(prev_src_point, curr_src_point) ||
+        (prev_field_idx != curr_field_idx)) {
+      prev_src_point = curr_src_point;
+      prev_field_idx = curr_field_idx;
+      if (num_src_points != i) {
+        src_points[num_src_points].data = *curr_src_point;
+        src_points[num_src_points].field_idx = curr_field_idx;
+      }
+      src_field_buffer_size[curr_field_idx]++;
+      num_src_points++;
+    }
+    struct interp_weight_stencil_wsum_mf * curr_stencil =
+      wsum_mf_stencils + src_points[i].reorder_idx;
+    size_t curr_stencil_size = curr_stencil->count;
+    for (size_t j = 0; j < curr_stencil_size; ++j) {
+      if ((!compare_remote_point_info(
+             &(curr_stencil->data[j].src), curr_src_point)) &&
+          (curr_stencil->data[j].src_field_idx == curr_field_idx)) {
+        curr_stencil->data[j].src.rank = -1;
+        curr_stencil->data[j].src.orig_pos =
+          src_field_buffer_size[curr_field_idx] - 1;
+      }
+    }
+  }
+
+  // sort stencils by their memory access pattern on the local process
+  qsort(wsum_mf_stencils, wsum_mf_count, sizeof(*wsum_mf_stencils),
+        compare_interp_weight_stencil_wsum_mf_tgt_orig_pos);
+
+  size_t * num_src_per_tgt = xmalloc(wsum_mf_count * sizeof(*num_src_per_tgt));
+  double * weights = xmalloc(total_num_links * sizeof(*weights));
+  size_t * src_idx = xmalloc(total_num_links * sizeof(*src_idx));
+  size_t * src_field_idx = xmalloc(total_num_links * sizeof(*src_field_idx));
+
+  // extract data from stencil
+  for (size_t i = 0, k = 0; i < wsum_mf_count; ++i) {
+    size_t curr_stencil_size = wsum_mf_stencils[i].count;
+    struct interp_weight_stencil_wsum_mf_weight * curr_weights =
+      wsum_mf_stencils[i].data;
+    num_src_per_tgt[i] = curr_stencil_size;
+    for (size_t j = 0; j < curr_stencil_size; ++j, ++k){
+      weights[k] = curr_weights[j].weight;
+      src_idx[k] = curr_weights[j].src.orig_pos;
+      src_field_idx[k] = curr_weights[j].src_field_idx;
+    }
+  }
+
+  // add data to interpolation
+  interp_add_w_sum_mf(
+    src_points, num_src_points, num_src_fields, wsum_mf_count,
+    wsum_mf_stencils, num_src_per_tgt, weights, src_idx, src_field_idx,
+    comm, interp, redist_config);
+
+  for (size_t i = 0; i < new_wsum_mf_stencils_data->count; ++i)
+    free_remote_point(new_wsum_mf_stencils_data->data[i].tgt);
+  free(new_wsum_mf_stencils_data->data);
+  free(new_wsum_mf_stencils_data);
+
+  free(src_points);
+  free(src_field_idx);
+  free(src_idx);
+  free(weights);
+  free(num_src_per_tgt);
 }
 
 static int compare_stencils(const void * a, const void * b) {
@@ -3780,6 +4438,11 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
   double scaling_factor, double scaling_summand,
   char const * yaxt_exchanger_name) {
 
+  struct yac_interpolation * interp =
+    yac_interpolation_new(
+      collection_size, frac_mask_fallback_value,
+      scaling_factor, scaling_summand);
+
   MPI_Comm comm = weights->comm;
 
   Xt_config redist_config = get_redist_config(yaxt_exchanger_name, comm);
@@ -3821,20 +4484,16 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
       "mismatching collection sizes")
   }
 
-  struct yac_interpolation * interp =
-    yac_interpolation_new(
-      collection_size, frac_mask_fallback_value,
-      scaling_factor, scaling_summand);
-
   if (global_stencil_counts[FIXED] > 0)
     yac_interp_weights_redist_fixed(
       weights->comm, local_stencil_counts[FIXED],
-      weights->stencils + stencils_offsets[FIXED], interp);
+      weights->stencils + stencils_offsets[FIXED],
+      (void*)interp, interp_add_fixed);
 
   if (global_stencil_counts[DIRECT] > 0)
     yac_interp_weights_redist_direct(
       weights->comm, local_stencil_counts[DIRECT],
-      weights->stencils + stencils_offsets[DIRECT], interp,
+      weights->stencils + stencils_offsets[DIRECT], interp, interp_add_direct,
       redist_config);
 
   if (global_stencil_counts[SUM] > 0) {
@@ -3843,12 +4502,9 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
       generate_w_sum_mf_stencils(
         weights->stencils + stencils_offsets[SUM],
         (size_t)(local_stencil_counts[SUM]), SUM);
-    YAC_ASSERT(
-      (reorder == YAC_MAPPING_ON_SRC) || (reorder == YAC_MAPPING_ON_TGT),
-      "ERROR(yac_interp_weights_get_interpolation): invalid reorder type")
     yac_interp_weights_redist_w_sum_mf(
-      weights->comm, wsum_stencils, interp, reorder, SUM,
-      redist_config);
+      weights->comm, wsum_stencils, interp, reorder,
+      interpolation_add_sum, redist_config);
     for (size_t i = 0; i < wsum_stencils->count; ++i)
       free_remote_point(wsum_stencils->data[i].tgt);
     free(wsum_stencils->data);
@@ -3861,12 +4517,9 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
       generate_w_sum_mf_stencils(
         weights->stencils + stencils_offsets[WEIGHT_SUM],
         (size_t)(local_stencil_counts[WEIGHT_SUM]), WEIGHT_SUM);
-    YAC_ASSERT(
-      (reorder == YAC_MAPPING_ON_SRC) || (reorder == YAC_MAPPING_ON_TGT),
-      "ERROR(yac_interp_weights_get_interpolation): invalid reorder type")
     yac_interp_weights_redist_w_sum_mf(
-      weights->comm, wsum_stencils, interp, reorder, WEIGHT_SUM,
-      redist_config);
+      weights->comm, wsum_stencils, interp, reorder,
+      interpolation_add_wsum, redist_config);
     for (size_t i = 0; i < wsum_stencils->count; ++i)
       free_remote_point(wsum_stencils->data[i].tgt);
     free(wsum_stencils->data);
@@ -3876,8 +4529,8 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
   if (global_stencil_counts[DIRECT_MF] > 0)
     yac_interp_weights_redist_direct_mf(
       weights->comm, local_stencil_counts[DIRECT_MF],
-      weights->stencils + stencils_offsets[DIRECT_MF], interp,
-      redist_config);
+      weights->stencils + stencils_offsets[DIRECT_MF],
+      interp, interp_add_direct_mf, redist_config);
 
   if (global_stencil_counts[SUM_MF] > 0) {
 
@@ -3885,12 +4538,9 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
       generate_w_sum_mf_stencils(
         weights->stencils + stencils_offsets[SUM_MF],
         (size_t)(local_stencil_counts[SUM_MF]), SUM_MF);
-    YAC_ASSERT(
-      (reorder == YAC_MAPPING_ON_SRC) || (reorder == YAC_MAPPING_ON_TGT),
-      "ERROR(yac_interp_weights_get_interpolation): invalid reorder type")
     yac_interp_weights_redist_w_sum_mf(
-      weights->comm, sum_mf_stencils, interp, reorder, SUM_MF,
-      redist_config);
+      weights->comm, sum_mf_stencils, interp, reorder,
+      interpolation_add_sum_mf, redist_config);
     for (size_t i = 0; i < sum_mf_stencils->count; ++i)
       free_remote_point(sum_mf_stencils->data[i].tgt);
     free(sum_mf_stencils->data);
@@ -3903,12 +4553,9 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
       generate_w_sum_mf_stencils(
         weights->stencils + stencils_offsets[WEIGHT_SUM_MF],
         (size_t)(local_stencil_counts[WEIGHT_SUM_MF]), WEIGHT_SUM_MF);
-    YAC_ASSERT(
-      (reorder == YAC_MAPPING_ON_SRC) || (reorder == YAC_MAPPING_ON_TGT),
-      "ERROR(yac_interp_weights_get_interpolation): invalid reorder type")
     yac_interp_weights_redist_w_sum_mf(
-      weights->comm, wsum_mf_stencils, interp, reorder, WEIGHT_SUM_MF,
-      redist_config);
+      weights->comm, wsum_mf_stencils, interp, reorder,
+      interpolation_add_wsum_mf, redist_config);
     for (size_t i = 0; i < wsum_mf_stencils->count; ++i)
       free_remote_point(wsum_mf_stencils->data[i].tgt);
     free(wsum_mf_stencils->data);
@@ -3918,6 +4565,498 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
   xt_config_delete(redist_config);
 
   return interp;
+}
+
+static Xt_redist * generate_src_field_exchange_redists(
+  struct yac_src_field_exchange_data * src_field_exchange_data,
+  size_t num_src_fields, MPI_Comm comm,
+  Xt_config redist_config) {
+
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  size_t nsends[num_src_fields], nrecvs[num_src_fields];
+  int max_recv_buffer_size = 0;
+  for (size_t i = 0; i < num_src_fields; ++i) {
+    nsends[i] = src_field_exchange_data[i].send.num_msg;
+    nrecvs[i] = src_field_exchange_data[i].recv.num_msg;
+    for (size_t j = 0; j < src_field_exchange_data[i].recv.num_msg; ++j) {
+      if (max_recv_buffer_size < src_field_exchange_data[i].recv.msg[j].count)
+        max_recv_buffer_size = src_field_exchange_data[i].recv.msg[j].count;
+    }
+  }
+
+  size_t nsend = 0, nrecv = 0;
+  size_t send_offsets[num_src_fields];
+  size_t recv_offsets[num_src_fields];
+  for (size_t i = 0; i < num_src_fields; ++i) {
+    send_offsets[i] = nsend;
+    recv_offsets[i] = nrecv;
+    nsend += nsends[i];
+    nrecv += nrecvs[i];
+  }
+
+  size_t total_num_msg = nsend + nrecv;
+
+  struct Xt_redist_msg * msgs_buffer =
+    xmalloc(total_num_msg * sizeof(*msgs_buffer));
+  struct Xt_redist_msg * send_msgs = msgs_buffer;
+  struct Xt_redist_msg * recv_msgs = msgs_buffer + nsend;
+
+  int * pos_buffer =
+    xmalloc((size_t)max_recv_buffer_size * sizeof(*pos_buffer));
+
+  for (size_t src_field_idx = 0; src_field_idx < num_src_fields;
+        ++src_field_idx) {
+
+    for (size_t send_idx = 0;
+         send_idx < src_field_exchange_data[src_field_idx].send.num_msg;
+         ++send_idx) {
+      send_msgs[send_offsets[src_field_idx]].rank =
+        src_field_exchange_data[src_field_idx].send.msg[send_idx].rank;
+      send_msgs[send_offsets[src_field_idx]].datatype =
+        xt_mpi_generate_datatype(
+          src_field_exchange_data[src_field_idx].send.msg[send_idx].pos,
+          src_field_exchange_data[src_field_idx].send.msg[send_idx].count,
+          MPI_DOUBLE, comm);
+      send_offsets[src_field_idx]++;
+    }
+
+    for (size_t recv_idx = 0;
+         recv_idx < src_field_exchange_data[src_field_idx].recv.num_msg;
+         ++recv_idx) {
+      int count = 0;
+      for (int i = 0;
+          i < src_field_exchange_data[src_field_idx].recv.msg[recv_idx].count;
+          ++i, ++count)
+        pos_buffer[count] =
+          src_field_exchange_data[src_field_idx].recv.msg[recv_idx].pos[i];
+
+      recv_msgs[recv_offsets[src_field_idx]].rank =
+        src_field_exchange_data[src_field_idx].recv.msg[recv_idx].rank;
+      recv_msgs[recv_offsets[src_field_idx]].datatype =
+        xt_mpi_generate_datatype(pos_buffer, count, MPI_DOUBLE, comm);
+      recv_offsets[src_field_idx]++;
+    }
+  }
+
+  free(pos_buffer);
+
+  Xt_redist * redists;
+  MPI_Comm split_comm;
+
+  if (total_num_msg > 0) {
+
+    yac_mpi_call(MPI_Comm_split(comm, 1, 0, &split_comm), comm);
+
+    int * rank_buffer =
+      xmalloc(2 * total_num_msg * sizeof(*rank_buffer));
+    int * orig_ranks = rank_buffer;
+    int * split_ranks = rank_buffer + total_num_msg;
+
+    for (size_t i = 0; i < total_num_msg; ++i)
+      orig_ranks[i] = msgs_buffer[i].rank;
+
+    MPI_Group orig_group, split_group;
+    yac_mpi_call(MPI_Comm_group(comm, &orig_group), comm);
+    yac_mpi_call(MPI_Comm_group(split_comm, &split_group), comm);
+
+    yac_mpi_call(
+      MPI_Group_translate_ranks(orig_group, total_num_msg, orig_ranks,
+                                split_group, split_ranks), split_comm);
+
+    for (size_t i = 0; i < total_num_msg; ++i)
+      msgs_buffer[i].rank = split_ranks[i];
+
+    free(rank_buffer);
+
+    yac_mpi_call(MPI_Group_free(&split_group), comm);
+    yac_mpi_call(MPI_Group_free(&orig_group), comm);
+
+    // generate redists
+    redists = xmalloc(num_src_fields * sizeof(*redists));
+    for (size_t src_field_idx = 0; src_field_idx < num_src_fields;
+         ++src_field_idx) {
+      redists[src_field_idx] =
+        xt_redist_single_array_base_custom_new(
+          nsends[src_field_idx], nrecvs[src_field_idx],
+          send_msgs, recv_msgs, split_comm, redist_config);
+      send_msgs += nsends[src_field_idx];
+      recv_msgs += nrecvs[src_field_idx];
+    }
+
+  } else {
+    yac_mpi_call(MPI_Comm_split(comm, 0, 0, &split_comm), comm);
+    redists = NULL;
+  }
+
+  yac_mpi_call(MPI_Comm_free(&split_comm), comm);
+  xt_redist_msg_free(msgs_buffer, total_num_msg, comm);
+
+  return redists;
+}
+
+static void yac_interp_weights_data_init(
+  double frac_mask_fallback_value, double scaling_factor,
+  double scaling_summand,
+  struct yac_interp_weights_data * interp_weights_data) {
+
+  interp_weights_data->frac_mask_fallback_value = frac_mask_fallback_value;
+  interp_weights_data->scaling_factor = scaling_factor;
+  interp_weights_data->scaling_summand = scaling_summand;
+
+  interp_weights_data->num_fixed_values = 0;
+  interp_weights_data->fixed_values = NULL;
+  interp_weights_data->num_tgt_per_fixed_value = NULL;
+  interp_weights_data->tgt_idx_fixed = NULL;
+
+  interp_weights_data->num_wgt_tgt = 0;
+  interp_weights_data->wgt_tgt_idx = NULL;
+  interp_weights_data->num_src_per_tgt = NULL;
+  interp_weights_data->weights = NULL;
+  interp_weights_data->src_field_idx = NULL;
+  interp_weights_data->src_idx = NULL;
+  interp_weights_data->num_src_fields = 0;
+  interp_weights_data->src_field_buffer_size = NULL;
+}
+
+static void yac_src_field_exchange_data_free(
+  struct yac_src_field_exchange_data * src_field_exchange_data,
+  size_t num_src_fields) {
+
+  for (size_t i = 0; i < num_src_fields; ++i) {
+    for (size_t j = 0; j < src_field_exchange_data[i].send.num_msg; ++j)
+      free(src_field_exchange_data[i].send.msg[j].pos);
+    free(src_field_exchange_data[i].send.msg);
+    for (size_t j = 0; j < src_field_exchange_data[i].recv.num_msg; ++j)
+      free(src_field_exchange_data[i].recv.msg[j].pos);
+    free(src_field_exchange_data[i].recv.msg);
+  }
+
+  free(src_field_exchange_data);
+}
+
+static void interpolation_raw_add_w_sum_mf(
+  struct remote_point_info_reorder * remote_src_points, size_t num_src_points,
+  size_t num_src_fields, size_t tgt_count,
+  struct interp_weight_stencil_wsum_mf * tgt_stencils, size_t * num_src_per_tgt,
+  double * weights, size_t * src_idx, size_t * src_field_idx, MPI_Comm comm,
+  struct yac_interpolation_raw * interp_raw, Xt_config redist_config) {
+
+  UNUSED(redist_config);
+
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  yac_src_field_exchange_data_realloc(interp_raw, num_src_fields);
+
+  // generate exchange information from remote_src_points
+
+  size_t * sendcounts, * recvcounts, * sdispls, *rdispls;
+  yac_get_comm_buffers(
+    num_src_fields, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
+  size_t * size_t_buffer =
+    xmalloc(4 * (size_t)comm_size * sizeof(*size_t_buffer));
+  size_t * total_sendcounts = size_t_buffer + 0 * comm_size;
+  size_t * total_recvcounts = size_t_buffer + 1 * comm_size;
+  size_t * total_sdispls =    size_t_buffer + 2 * comm_size;
+  size_t * total_rdispls =    size_t_buffer + 3 * comm_size;
+
+  for (size_t i = 0; i < num_src_points; ++i)
+    sendcounts[remote_src_points[i].data.rank * num_src_fields +
+               remote_src_points[i].field_idx]++;
+
+  yac_generate_alltoallv_args(
+    num_src_fields, sendcounts, recvcounts, sdispls, rdispls, comm);
+
+  size_t total_sendcount = 0, total_recvcount = 0;
+  for (int i = 0; i < comm_size; ++i) {
+    total_sdispls[i] = total_sendcount;
+    total_rdispls[i] = total_recvcount;
+    total_sendcounts[i] = 0;
+    total_recvcounts[i] = 0;
+    for (size_t j = 0; j < num_src_fields; ++j) {
+      total_sendcounts[i] += sendcounts[num_src_fields * i + j];
+      total_recvcounts[i] += recvcounts[num_src_fields * i + j];
+    }
+    total_sendcount += total_sendcounts[i];
+    total_recvcount += total_recvcounts[i];
+  }
+
+  size_t recv_count = total_recvcounts[comm_size - 1] +
+                      total_rdispls[comm_size - 1];
+
+  size_t * exchange_buffer =
+    xmalloc((2 * num_src_points + recv_count) * sizeof(*exchange_buffer));
+  size_t * send_buffer = exchange_buffer;
+  size_t * reorder_idx = exchange_buffer + num_src_points;
+  size_t * recv_buffer = exchange_buffer + 2 * num_src_points;
+
+  // pack the original positions of the requested points
+  size_t src_field_buffer_size[num_src_fields];
+  memset(
+    src_field_buffer_size, 0,
+    num_src_fields * sizeof(src_field_buffer_size[0]));
+  for (size_t i = 0; i < num_src_points; ++i) {
+    size_t curr_src_field_idx = (size_t)(remote_src_points[i].field_idx);
+    size_t pos = sdispls[(size_t)(remote_src_points[i].data.rank) * num_src_fields +
+                         curr_src_field_idx + 1]++;
+    send_buffer[pos] = (size_t)remote_src_points[i].data.orig_pos;
+    reorder_idx[pos] = src_field_buffer_size[curr_src_field_idx]++;
+  }
+
+  // exchange original positions of the requested points
+  yac_alltoallv_size_t_p2p(
+    send_buffer, total_sendcounts, total_sdispls,
+    recv_buffer, total_recvcounts, total_rdispls, comm);
+
+  free(size_t_buffer);
+
+  yac_src_field_exchange_data_add(
+    interp_raw->src_field_exchange_data, num_src_fields, comm,
+    recvcounts, recv_buffer, sendcounts, reorder_idx,
+    interp_raw->interp_weights_data.src_field_buffer_size);
+
+  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
+  free(exchange_buffer);
+
+  size_t * tgt_idx = xmalloc(tgt_count * sizeof(*tgt_idx));
+
+  for (size_t i = 0; i < tgt_count; ++i) {
+    YAC_ASSERT(
+      tgt_stencils[i].tgt.data.count == 1,
+      "ERROR(interpolation_raw_add_w_sum_mf): currently unsupported "
+      "target point distribution")
+    tgt_idx[i] = (size_t)(tgt_stencils[i].tgt.data.data.single.orig_pos);
+  }
+
+  yac_interp_weights_data_set_wgt_tgt(
+    &(interp_raw->interp_weights_data), num_src_fields, tgt_count,
+    tgt_idx, num_src_per_tgt, weights, src_field_idx, src_idx,
+    src_field_buffer_size);
+
+  free(tgt_idx);
+}
+
+static void interpolation_raw_add_wsum_mf(
+  struct remote_point_info_reorder * src_points, size_t num_src_points,
+  size_t num_src_fields, size_t tgt_count,
+  struct interp_weight_stencil_wsum_mf * tgt_stencils, size_t * num_src_per_tgt,
+  double * weights, size_t * src_idx, size_t * src_field_idx, MPI_Comm comm,
+  void * interp_raw, Xt_config redist_config) {
+
+  interpolation_raw_add_w_sum_mf(
+    src_points, num_src_points, num_src_fields, tgt_count, tgt_stencils,
+    num_src_per_tgt, weights, src_idx, src_field_idx, comm,
+    (struct yac_interpolation_raw *)interp_raw, redist_config);
+}
+
+static void interpolation_raw_add_sum_mf(
+  struct remote_point_info_reorder * src_points, size_t num_src_points,
+  size_t num_src_fields, size_t tgt_count,
+  struct interp_weight_stencil_wsum_mf * tgt_stencils, size_t * num_src_per_tgt,
+  double * weights, size_t * src_idx, size_t * src_field_idx, MPI_Comm comm,
+  void * interp_raw, Xt_config redist_config) {
+
+  UNUSED(weights);
+
+  interpolation_raw_add_w_sum_mf(
+    src_points, num_src_points, num_src_fields, tgt_count, tgt_stencils,
+    num_src_per_tgt, NULL, src_idx, src_field_idx, comm,
+    (struct yac_interpolation_raw *)interp_raw, redist_config);
+}
+
+static void interpolation_raw_add_wsum(
+  struct remote_point_info_reorder * src_points, size_t num_src_points,
+  size_t num_src_fields, size_t tgt_count,
+  struct interp_weight_stencil_wsum_mf * tgt_stencils, size_t * num_src_per_tgt,
+  double * weights, size_t * src_idx, size_t * src_field_idx, MPI_Comm comm,
+  void * interp_raw, Xt_config redist_config) {
+
+  UNUSED(src_field_idx);
+
+  interpolation_raw_add_w_sum_mf(
+    src_points, num_src_points, num_src_fields, tgt_count, tgt_stencils,
+    num_src_per_tgt, weights, src_idx, NULL, comm,
+    (struct yac_interpolation_raw *)interp_raw, redist_config);
+}
+
+static void interpolation_raw_add_sum(
+  struct remote_point_info_reorder * src_points, size_t num_src_points,
+  size_t num_src_fields, size_t tgt_count,
+  struct interp_weight_stencil_wsum_mf * tgt_stencils, size_t * num_src_per_tgt,
+  double * weights, size_t * src_idx, size_t * src_field_idx, MPI_Comm comm,
+  void * interp_raw, Xt_config redist_config) {
+
+  UNUSED(weights);
+  UNUSED(src_field_idx);
+
+  interpolation_raw_add_w_sum_mf(
+    src_points, num_src_points, num_src_fields, tgt_count, tgt_stencils,
+    num_src_per_tgt, NULL, src_idx, NULL, comm,
+    (struct yac_interpolation_raw *)interp_raw, redist_config);
+}
+
+void yac_interp_weights_get_interpolation_raw(
+  struct yac_interp_weights * weights,
+  size_t collection_size, double frac_mask_fallback_value,
+  double scaling_factor, double scaling_summand,
+  char const * yaxt_exchanger_name,
+  struct yac_interpolation_exchange ** interpolation_exchange,
+  struct yac_interp_weights_data * interp_weights_data) {
+
+  struct yac_interpolation_raw interpolation_raw;
+
+  interpolation_raw.src_field_exchange_data = NULL;
+  yac_interp_weights_data_init(
+    frac_mask_fallback_value, scaling_factor, scaling_summand,
+    &interpolation_raw.interp_weights_data);
+
+  MPI_Comm comm = weights->comm;
+
+  Xt_config redist_config = get_redist_config(yaxt_exchanger_name, comm);
+
+  // sort stencils by type
+  qsort(weights->stencils, weights->stencils_size, sizeof(*(weights->stencils)),
+        compare_stencils);
+
+  uint64_t local_stencil_counts[WEIGHT_STENCIL_TYPE_SIZE];
+  size_t stencils_offsets[WEIGHT_STENCIL_TYPE_SIZE];
+
+  // count local number of stencils per type
+  memset(&(local_stencil_counts[0]), 0, sizeof(local_stencil_counts));
+  for (size_t i = 0; i < weights->stencils_size; ++i)
+    local_stencil_counts[(int)(weights->stencils[i].type)]++;
+
+  for (size_t i = 0, accu = 0; i < (size_t)WEIGHT_STENCIL_TYPE_SIZE; ++i) {
+    stencils_offsets[i] = accu;
+    accu += local_stencil_counts[i];
+  }
+
+  uint64_t global_stencil_counts[WEIGHT_STENCIL_TYPE_SIZE];
+
+  // determine global number of stencils per type
+  yac_mpi_call(
+    MPI_Allreduce(
+      local_stencil_counts, global_stencil_counts,
+      (int)WEIGHT_STENCIL_TYPE_SIZE, MPI_UINT64_T, MPI_SUM, comm), comm);
+
+  { // check whether the collection_size is consistant across all processes
+    uint64_t max_collection_size = (uint64_t)collection_size;
+    yac_mpi_call(
+      MPI_Allreduce(
+        MPI_IN_PLACE, &max_collection_size, 1, MPI_UINT64_T, MPI_MAX, comm),
+      comm);
+    YAC_ASSERT(
+      (size_t)max_collection_size == collection_size,
+      "ERROR(yac_interp_weights_get_interpolation_raw): "
+      "mismatching collection sizes")
+  }
+
+  if (global_stencil_counts[FIXED] > 0)
+    yac_interp_weights_redist_fixed(
+      weights->comm, local_stencil_counts[FIXED],
+      weights->stencils + stencils_offsets[FIXED],
+      (void*)&interpolation_raw, interp_raw_add_fixed);
+
+  if (global_stencil_counts[DIRECT] > 0)
+    yac_interp_weights_redist_direct(
+      weights->comm, local_stencil_counts[DIRECT],
+      weights->stencils + stencils_offsets[DIRECT],
+      (void*)&interpolation_raw, interp_add_direct_raw,
+      redist_config);
+
+  if (global_stencil_counts[SUM] > 0) {
+
+    struct interp_weight_stencils_wsum_mf * wsum_stencils =
+      generate_w_sum_mf_stencils(
+        weights->stencils + stencils_offsets[SUM],
+        (size_t)(local_stencil_counts[SUM]), SUM);
+    yac_interp_weights_redist_w_sum_mf_raw(
+      weights->comm, wsum_stencils, (void*)&interpolation_raw,
+      interpolation_raw_add_sum, redist_config);
+    for (size_t i = 0; i < wsum_stencils->count; ++i)
+      free_remote_point(wsum_stencils->data[i].tgt);
+    free(wsum_stencils->data);
+    free(wsum_stencils);
+  }
+
+  if (global_stencil_counts[WEIGHT_SUM] > 0) {
+
+    struct interp_weight_stencils_wsum_mf * wsum_stencils =
+      generate_w_sum_mf_stencils(
+        weights->stencils + stencils_offsets[WEIGHT_SUM],
+        (size_t)(local_stencil_counts[WEIGHT_SUM]), WEIGHT_SUM);
+    yac_interp_weights_redist_w_sum_mf_raw(
+      weights->comm, wsum_stencils, (void*)&interpolation_raw,
+      interpolation_raw_add_wsum, redist_config);
+    for (size_t i = 0; i < wsum_stencils->count; ++i)
+      free_remote_point(wsum_stencils->data[i].tgt);
+    free(wsum_stencils->data);
+    free(wsum_stencils);
+  }
+
+  if (global_stencil_counts[DIRECT_MF] > 0)
+    yac_interp_weights_redist_direct_mf(
+      weights->comm, local_stencil_counts[DIRECT_MF],
+      weights->stencils + stencils_offsets[DIRECT_MF],
+      (void*)&interpolation_raw, interp_add_direct_mf_raw, redist_config);
+
+  if (global_stencil_counts[SUM_MF] > 0) {
+
+    struct interp_weight_stencils_wsum_mf * sum_mf_stencils =
+      generate_w_sum_mf_stencils(
+        weights->stencils + stencils_offsets[SUM_MF],
+        (size_t)(local_stencil_counts[SUM_MF]), SUM_MF);
+    yac_interp_weights_redist_w_sum_mf_raw(
+      weights->comm, sum_mf_stencils, (void*)&interpolation_raw,
+      interpolation_raw_add_sum_mf, redist_config);
+    for (size_t i = 0; i < sum_mf_stencils->count; ++i)
+      free_remote_point(sum_mf_stencils->data[i].tgt);
+    free(sum_mf_stencils->data);
+    free(sum_mf_stencils);
+  }
+
+  if (global_stencil_counts[WEIGHT_SUM_MF] > 0) {
+
+    struct interp_weight_stencils_wsum_mf * wsum_mf_stencils =
+      generate_w_sum_mf_stencils(
+        weights->stencils + stencils_offsets[WEIGHT_SUM_MF],
+        (size_t)(local_stencil_counts[WEIGHT_SUM_MF]), WEIGHT_SUM_MF);
+    yac_interp_weights_redist_w_sum_mf_raw(
+      weights->comm, wsum_mf_stencils, (void*)&interpolation_raw,
+      interpolation_raw_add_wsum_mf, redist_config);
+    for (size_t i = 0; i < wsum_mf_stencils->count; ++i)
+      free_remote_point(wsum_mf_stencils->data[i].tgt);
+    free(wsum_mf_stencils->data);
+    free(wsum_mf_stencils);
+  }
+
+  Xt_redist * redists =
+    generate_src_field_exchange_redists(
+      interpolation_raw.src_field_exchange_data,
+      interpolation_raw.interp_weights_data.num_src_fields, comm,
+      redist_config);
+  int with_frac_mask = YAC_FRAC_MASK_VALUE_IS_VALID(frac_mask_fallback_value);
+  *interpolation_exchange =
+    yac_interpolation_exchange_new(
+      redists, interpolation_raw.interp_weights_data.num_src_fields,
+      collection_size, with_frac_mask,
+      "yac_interp_weights_get_interpolation_raw");
+  *interp_weights_data = interpolation_raw.interp_weights_data;
+
+  if (redists != NULL) {
+    for (size_t i = 0; i < interpolation_raw.interp_weights_data.num_src_fields;
+         ++i)
+      xt_redist_delete(redists[i]);
+    free(redists);
+  }
+
+  yac_src_field_exchange_data_free(
+    interpolation_raw.src_field_exchange_data,
+    interpolation_raw.interp_weights_data.num_src_fields);
+
+  xt_config_delete(redist_config);
 }
 
 struct yac_interpolation * yac_interp_weights_get_interpolation_f2c(
@@ -4875,4 +6014,19 @@ void yac_interp_weights_delete(struct yac_interp_weights * weights) {
   yac_interp_weight_stencils_delete(weights->stencils, weights->stencils_size);
   free(weights->src_locations);
   free(weights);
+}
+
+void yac_interp_weights_data_free(
+  struct yac_interp_weights_data interp_weights_data) {
+
+  free(interp_weights_data.fixed_values);
+  free(interp_weights_data.num_tgt_per_fixed_value);
+  free(interp_weights_data.tgt_idx_fixed);
+
+  free(interp_weights_data.wgt_tgt_idx);
+  free(interp_weights_data.num_src_per_tgt);
+  free(interp_weights_data.weights);
+  free(interp_weights_data.src_field_idx);
+  free(interp_weights_data.src_idx);
+  free(interp_weights_data.src_field_buffer_size);
 }

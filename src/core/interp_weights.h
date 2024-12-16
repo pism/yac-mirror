@@ -11,6 +11,29 @@
 
 // YAC PUBLIC HEADER START
 
+struct yac_interp_weights_data {
+
+  double frac_mask_fallback_value;
+  double scaling_factor;
+  double scaling_summand;
+
+  size_t num_fixed_values;
+  double * fixed_values;
+  size_t * num_tgt_per_fixed_value;
+  size_t * tgt_idx_fixed;
+
+  size_t num_wgt_tgt;
+  size_t * wgt_tgt_idx;
+  size_t * num_src_per_tgt;
+  double * weights;
+  size_t * src_field_idx;
+  size_t * src_idx;
+  size_t num_src_fields;
+  size_t * src_field_buffer_size;
+};
+
+struct yac_interpolation_exchange;
+
 /** \example test_interp_weights_parallel.c
  * This contains some examples on how to use interp_weights.
  */
@@ -82,6 +105,36 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
   char const * yaxt_exchanger_name);
 
 /**
+ * generates a raw interpolation from interpolation weights
+ *
+ * In an exchange, the interpolation will receive on all target process the
+ * source points required to compute the local target points based on the
+ * interpolation data, which is provied by this routine as well.
+ * @param[in]  weights                  interpolation weights
+ * @param[in]  collection_size          collection size
+ * @param[in]  frac_mask_fallback_value fallback value for dynamic
+ *                                      fractional masking
+ * @param[in]  scaling_factor           scaling factor
+ * @param[in]  scaling_summand          scaling summand
+ * @param[in]  yaxt_exchanger_name      name of the yaxt exchanger that is to
+ *                                      be used in the interpolation
+ * @param[out] interpolation_exchange   interpolation exchange structure
+ * @param[out] interp_weights_data      interpolation data required to compute
+ *                                      local target points from the received
+ *                                      source points
+ * @remark if yaxt_exchanger_name == NULL, the default exchanger will be used
+ * @remark memory associated with interp_weights_data can be free by a call to
+ *         \ref yac_interp_weights_data_free
+ */
+void yac_interp_weights_get_interpolation_raw(
+  struct yac_interp_weights * weights,
+  size_t collection_size, double frac_mask_fallback_value,
+  double scaling_factor, double scaling_summand,
+  char const * yaxt_exchanger_name,
+  struct yac_interpolation_exchange ** interpolation_exchange,
+  struct yac_interp_weights_data * interp_weights_data);
+
+/**
  * returns the count of all target for which the weights contain a stencil
  * @param[in] weights interpolation weights
  * @return count of all targets in weights with a stencil
@@ -103,6 +156,15 @@ yac_int * yac_interp_weights_get_interp_tgt(
  * @param[inout] weights interpolation weights
  */
 void yac_interp_weights_delete(struct yac_interp_weights * weights);
+
+/**
+ * Frees data associated with an instance of type yac_interp_weights_data
+ * @param[inout] interp_weights_data data to be free
+ * @remark an object of type yac_interp_weights_data can be generate by
+ *         \ref yac_interp_weights_get_interpolation_raw
+ */
+void yac_interp_weights_data_free(
+  struct yac_interp_weights_data interp_weights_data);
 
 // YAC PUBLIC HEADER STOP
 
