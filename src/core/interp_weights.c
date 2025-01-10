@@ -710,10 +710,6 @@ static void interp_raw_add_fixed(
   struct yac_interp_weights_data * interp_weights_data =
     &((struct yac_interpolation_raw *)interp)->interp_weights_data;
 
-  size_t total_num_fixed_tgt = 0;
-  for (size_t i = 0; i < interp_weights_data->num_fixed_values; ++i)
-    total_num_fixed_tgt += interp_weights_data->num_tgt_per_fixed_value[i];
-
   interp_weights_data->fixed_values =
     xrealloc(
       interp_weights_data->fixed_values,
@@ -730,6 +726,9 @@ static void interp_raw_add_fixed(
   interp_weights_data->num_tgt_per_fixed_value[
     interp_weights_data->num_fixed_values] = count;
 
+  size_t total_num_fixed_tgt = 0;
+  for (size_t i = 0; i < interp_weights_data->num_fixed_values; ++i)
+    total_num_fixed_tgt += interp_weights_data->num_tgt_per_fixed_value[i];
   interp_weights_data->tgt_idx_fixed =
     xrealloc(
       interp_weights_data->tgt_idx_fixed,
@@ -747,6 +746,11 @@ static void yac_interp_weights_redist_fixed(
   struct interp_weight_stencil * fixed_stencils,
   void * interp, void (*interp_add_fixed)(void*, double, size_t, size_t*)) {
 
+  //---------------------------------------------------------------------------
+  // redistribute fixed stencils to owners of fixed target points
+  // (a target point can be owned by multiple processes)
+  //---------------------------------------------------------------------------
+
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
@@ -754,6 +758,7 @@ static void yac_interp_weights_redist_fixed(
   yac_get_comm_buffers(
     1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
+  // count the number of fixed stencils that need to be sent to each process
   for (size_t i = 0; i < count; ++i) {
     int curr_count = fixed_stencils[i].tgt.data.count;
     struct remote_point_info * curr_point_infos =
@@ -795,19 +800,22 @@ static void yac_interp_weights_redist_fixed(
   // create MPI Datatype for exchanging fixed stencils
   MPI_Datatype stencil_fixed_dt = get_fixed_stencil_mpi_datatype(comm);
 
-  // redistribute fixed stencils
+  // redistribute fixed stencils to owners of respective target points
   yac_alltoallv_p2p(
     send_buffer, sendcounts, sdispls, recv_buffer, recvcounts, rdispls,
     sizeof(*send_buffer), stencil_fixed_dt, comm);
 
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
-
   yac_mpi_call(MPI_Type_free(&stencil_fixed_dt), comm);
 
   if (recv_buffer_size == 0) {
     free(buffer);
     return;
   }
+
+  //---------------------------------------------------------------------------
+  // store received stencils in interp data structure
+  //---------------------------------------------------------------------------
 
   // sort stencils first by fixed value and second by orig_pos
   qsort(recv_buffer, recv_buffer_size, sizeof(*recv_buffer),
@@ -831,6 +839,7 @@ static void yac_interp_weights_redist_fixed(
   free(tgt_pos);
 }
 
+// a source point may have multiple owners, this routine returns one of them
 static inline struct remote_point_info select_src(
   struct remote_point_infos src) {
 
@@ -857,6 +866,19 @@ static void xt_redist_msg_free(
   free(msgs);
 }
 
+/** generates a yaxt redist for a direct transfer of source to target points
+ * @param[in] src_orig_poses positions of source points that have to be
+ *                           sent to other processes
+ * @param[in] sendcounts     number of source points to be sent to each process
+ * @param[in] tgt_stencils   stencils containing local of target points that
+ *                           will be overwritten by received source points
+ * @param[in] recvcounts     number of source points to be received by each
+ *                           process
+ * @param[in] comm           MPI communicator for which the redist is to be
+ *                           generated
+ * @param[in] redist_config  configuration information for the yaxt redist
+ *                           (e.g. yaxt exchanger to be used)
+ */
 static Xt_redist generate_direct_redist(
   uint64_t * src_orig_poses, size_t * sendcounts,
   struct interp_weight_stencil_direct * tgt_stencils,
@@ -883,6 +905,7 @@ static Xt_redist generate_direct_redist(
 
   int * pos_buffer = xmalloc((size_t)max_buffer_size * sizeof(*pos_buffer));
 
+  // generate yaxt send and receive messages
   nsend = 0;
   nrecv = 0;
   for (int i = 0; i < comm_size; ++i) {
@@ -911,8 +934,12 @@ static Xt_redist generate_direct_redist(
   Xt_redist redist;
   MPI_Comm split_comm;
 
+  // only processes that have to sent/receive data are included in the redist,
+  // the others receive a dummy redist
   if (total_num_msg > 0) {
 
+    // generate MPI communicator containing all ranks taking part in the
+    // exchange
     yac_mpi_call(MPI_Comm_split(comm, 1, 0, &split_comm), comm);
 
     int * rank_buffer =
@@ -927,6 +954,8 @@ static Xt_redist generate_direct_redist(
     yac_mpi_call(MPI_Comm_group(comm, &orig_group), comm);
     yac_mpi_call(MPI_Comm_group(split_comm, &split_group), comm);
 
+    // translate the ranks in the sent/receive messages to ones in the
+    // split comm
     yac_mpi_call(
       MPI_Group_translate_ranks(orig_group, total_num_msg, orig_ranks,
                                 split_group, split_ranks), split_comm);
@@ -955,8 +984,23 @@ static Xt_redist generate_direct_redist(
   return redist;
 }
 
+/** generates a yaxt redist for a direct transfer of source to target points
+ *  for cases with multiple source fields
+ * @param[in] src_orig_poses positions of source points that have to be
+ *                           sent to other processes
+ * @param[in] sendcounts     number of source points to be sent to each process
+ * @param[in] tgt_stencils   stencils containing local of target points that
+ *                           will be overwritten by received source points
+ * @param[in] recvcounts     number of source points to be received by each
+ *                           process
+ * @param[in] num_src_fields number of source fields
+ * @param[in] comm           MPI communicator for which the redist is to be
+ *                           generated
+ * @param[in] redist_config  configuration information for the yaxt redist
+ *                           (e.g. yaxt exchanger to be used)
+ */
 static Xt_redist * generate_direct_mf_redists(
-  uint64_t * src_orig_pos, size_t * sendcounts,
+  uint64_t * src_orig_poses, size_t * sendcounts,
   struct interp_weight_stencil_direct_mf * tgt_stencils,
   size_t * recvcounts, size_t num_src_fields, MPI_Comm comm,
   Xt_config redist_config) {
@@ -997,6 +1041,7 @@ static Xt_redist * generate_direct_mf_redists(
 
   int * pos_buffer = xmalloc(max_buffer_size * sizeof(*pos_buffer));
 
+  // generate yaxt send and receive messages
   for (int i = 0; i < comm_size; ++i) {
     for (size_t src_field_idx = 0; src_field_idx < num_src_fields;
          ++src_field_idx) {
@@ -1013,8 +1058,8 @@ static Xt_redist * generate_direct_mf_redists(
       }
       if (sendcounts[idx] > 0) {
         for (size_t j = 0; j < sendcounts[idx]; ++j)
-          pos_buffer[j] = (int)src_orig_pos[j];
-        src_orig_pos += sendcounts[idx];
+          pos_buffer[j] = (int)src_orig_poses[j];
+        src_orig_poses += sendcounts[idx];
         send_msgs[send_offsets[src_field_idx]].rank = i;
         send_msgs[send_offsets[src_field_idx]].datatype =
           xt_mpi_generate_datatype(
@@ -1029,8 +1074,12 @@ static Xt_redist * generate_direct_mf_redists(
   Xt_redist * redists;
   MPI_Comm split_comm;
 
+  // only processes that have to sent/receive data are included in the redist,
+  // the others receive a dummy redist
   if (total_num_msg > 0) {
 
+    // generate MPI communicator containing all ranks taking part in the
+    // exchange
     yac_mpi_call(MPI_Comm_split(comm, 1, 0, &split_comm), comm);
 
     int * rank_buffer =
@@ -1045,6 +1094,8 @@ static Xt_redist * generate_direct_mf_redists(
     yac_mpi_call(MPI_Comm_group(comm, &orig_group), comm);
     yac_mpi_call(MPI_Comm_group(split_comm, &split_group), comm);
 
+    // translate the ranks in the sent/receive messages to ones in the
+    // split comm
     yac_mpi_call(
       MPI_Group_translate_ranks(orig_group, total_num_msg, orig_ranks,
                                 split_group, split_ranks), split_comm);
@@ -1136,6 +1187,11 @@ static void yac_interp_weights_redist_direct(
     void *, uint64_t *, size_t *, struct interp_weight_stencil_direct *,
     size_t *, MPI_Comm, Xt_config), Xt_config redist_config) {
 
+  //---------------------------------------------------------------------------
+  // redistribute direct stencils to owners of direct target points
+  // (a target point can be owned by multiple processes)
+  //---------------------------------------------------------------------------
+
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
@@ -1143,6 +1199,7 @@ static void yac_interp_weights_redist_direct(
   yac_get_comm_buffers(
     1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
+  // count the number of direct stencils that need to be sent to each process
   for (size_t i = 0; i < count; ++i) {
     int curr_count = direct_stencils[i].tgt.data.count;
     struct remote_point_info * curr_point_info =
@@ -1199,6 +1256,10 @@ static void yac_interp_weights_redist_direct(
   qsort(recv_stencil_buffer, tgt_count, sizeof(*recv_stencil_buffer),
         compare_stencils_direct);
 
+  //---------------------------------------------------------------------------
+  // inform source processes about their requested points
+  //---------------------------------------------------------------------------
+
   memset(sendcounts, 0, (size_t)comm_size * sizeof(*sendcounts));
 
   for (size_t i = 0; i < tgt_count; ++i)
@@ -1219,11 +1280,14 @@ static void yac_interp_weights_redist_direct(
     send_orig_pos_buffer[sdispls[recv_stencil_buffer[i].src.rank + 1]++] =
       recv_stencil_buffer[i].src.orig_pos;
 
-  // inform source processes about their requested points
   yac_alltoallv_p2p(
     send_orig_pos_buffer, sendcounts, sdispls,
     recv_orig_pos_buffer, recvcounts, rdispls,
     sizeof(*send_orig_pos_buffer), MPI_UINT64_T, comm);
+
+  //---------------------------------------------------------------------------
+  // store received stencils in interp data structure
+  //---------------------------------------------------------------------------
 
   interp_add_direct(
     interp, recv_orig_pos_buffer, recvcounts, recv_stencil_buffer, sendcounts,
@@ -1305,6 +1369,7 @@ static void yac_src_field_exchange_data_init(
   src_field_exchange_data->recv.num_msg = 0;
 }
 
+// routine ensures that interp_raw can handle up to num_src_fields source fields
 static void yac_src_field_exchange_data_realloc(
   struct yac_interpolation_raw * interp_raw, size_t num_src_fields) {
 
@@ -1329,101 +1394,119 @@ static void yac_src_field_exchange_data_realloc(
   }
 }
 
+/** stores information on how to compute target points from given source
+ * information
+ * @param[in,out] interp_weights_data   interpolation weight data
+ * @param[in]     num_src_fields        number of source fields
+ * @param[in]     tgt_count             number of target points
+ * @param[in]     tgt_idx               local ids of target points
+ * @param[in]     num_src_per_tgt       number of source points per target point
+ *                                      (if NULL, "1" is assumed for all
+ *                                       targets)
+ * @param[in]     weights               weights (if NULL, "1.0" is assumed for
+ *                                      all targets)
+ * @param[in]     src_field_idx         source field indices (if NULL, "0" is
+ *                                      assumed for all target points)
+ * @param[in]     src_idx               indices of source points in
+ *                                      source field buffer (assuming that the
+ *                                      source field buffer only contains the
+ *                                      source points reference in this call)
+ * @param[in]     src_field_buffer_size number of source points per source field
+ */
 static void yac_interp_weights_data_set_wgt_tgt(
   struct yac_interp_weights_data * interp_weights_data,
   size_t num_src_fields, size_t tgt_count, size_t * tgt_idx,
   size_t * num_src_per_tgt, double * weights, size_t * src_field_idx,
   size_t * src_idx, size_t * src_field_buffer_size) {
 
+  // compute total number of weights
   size_t num_weights = 0;
   if (num_src_per_tgt) {
     for (size_t i = 0; i < tgt_count; ++i) num_weights += num_src_per_tgt[i];
   } else {
     num_weights = tgt_count;
   }
+
+  // compute number of weights already stored in interp_weights_data
   size_t weights_offset = 0;
   for (size_t i = 0; i < interp_weights_data->num_wgt_tgt; ++i)
     weights_offset += interp_weights_data->num_src_per_tgt[i];
 
+  // add local target indices to interp_weights_data
   interp_weights_data->wgt_tgt_idx =
     xrealloc(
       interp_weights_data->wgt_tgt_idx,
       (interp_weights_data->num_wgt_tgt + tgt_count) *
       sizeof(*(interp_weights_data->wgt_tgt_idx)));
-
   memcpy(
     interp_weights_data->wgt_tgt_idx + interp_weights_data->num_wgt_tgt,
     tgt_idx, tgt_count * sizeof(*tgt_idx));
 
+  // add number of source points per target point to interp_weights_data
   interp_weights_data->num_src_per_tgt =
     xrealloc(
       interp_weights_data->num_src_per_tgt,
       (interp_weights_data->num_wgt_tgt + tgt_count) *
       sizeof(*(interp_weights_data->num_src_per_tgt)));
-
   if (num_src_per_tgt) {
-
     memcpy(
       interp_weights_data->num_src_per_tgt + interp_weights_data->num_wgt_tgt,
       num_src_per_tgt, tgt_count * sizeof(*num_src_per_tgt));
-
   } else {
-
     for (size_t i = 0, j = interp_weights_data->num_wgt_tgt; i < tgt_count;
          ++i, ++j)
       interp_weights_data->num_src_per_tgt[j] = 1;
   }
 
+  // add weights to interp_weights_data
   interp_weights_data->weights =
     xrealloc(
       interp_weights_data->weights, (weights_offset + num_weights) *
       sizeof(*(interp_weights_data->weights)));
-
   if (weights) {
-
     memcpy(
       interp_weights_data->weights + weights_offset,
       weights, num_weights * sizeof(*weights));
-
   } else {
-
     for (size_t i = 0, j = weights_offset; i < num_weights; ++i, ++j)
       interp_weights_data->weights[j] = 1.0;
   }
 
-
+  // add source field indices to interp_weights_data
   interp_weights_data->src_field_idx =
     xrealloc(
       interp_weights_data->src_field_idx, (weights_offset + num_weights) *
       sizeof(*(interp_weights_data->src_field_idx)));
-
   if (src_field_idx) {
-
     memcpy(
       interp_weights_data->src_field_idx + weights_offset,
       src_field_idx, num_weights * sizeof(*src_field_idx));
-
   } else {
-
     for (size_t i = 0, j = weights_offset; i < num_weights;
          ++i, ++j)
       interp_weights_data->src_field_idx[j] = 0;
-
+    // in case no source field indices were provided, we reference the ones in
+    // interp_weights_data
     src_field_idx = interp_weights_data->src_field_idx + weights_offset;
   }
 
+  // add source indices to interp_weights_data
+  // (since interp_weights_data may already contains source indices, we have to
+  //  offset the ones added here by the number of source indices already in
+  //  interp_weights_data)
   interp_weights_data->src_idx =
     xrealloc(
       interp_weights_data->src_idx, (weights_offset + num_weights) *
       sizeof(*(interp_weights_data->src_idx)));
-
   for (size_t i = 0, j = weights_offset; i < num_weights; ++i, ++j)
     interp_weights_data->src_idx[j] =
       src_idx[i] + interp_weights_data->src_field_buffer_size[src_field_idx[i]];
 
+  // update src_field_buffer_size in interp_weights_data
   for (size_t i = 0; i < num_src_fields; ++i)
     interp_weights_data->src_field_buffer_size[i] += src_field_buffer_size[i];
 
+  // update number of weighted target points
   interp_weights_data->num_wgt_tgt += tgt_count;
 }
 

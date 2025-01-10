@@ -13,23 +13,27 @@
 
 struct yac_interp_weights_data {
 
-  double frac_mask_fallback_value;
-  double scaling_factor;
-  double scaling_summand;
+  double frac_mask_fallback_value; // user-defined fractional mask fallback value
+  double scaling_factor;           // user-defined scaling factor
+  double scaling_summand;          // user-defined scaling summand
 
-  size_t num_fixed_values;
-  double * fixed_values;
-  size_t * num_tgt_per_fixed_value;
-  size_t * tgt_idx_fixed;
+  size_t num_fixed_values;          // number of fixed values
+  double * fixed_values;            // fixed values
+  size_t * num_tgt_per_fixed_value; // number of target points per fixed value
+  size_t * tgt_idx_fixed;           // local ids of fixed target points
 
-  size_t num_wgt_tgt;
-  size_t * wgt_tgt_idx;
-  size_t * num_src_per_tgt;
-  double * weights;
-  size_t * src_field_idx;
-  size_t * src_idx;
-  size_t num_src_fields;
-  size_t * src_field_buffer_size;
+  size_t num_wgt_tgt;             // number of target points that receive a
+                                  // weighted sum of source points
+  size_t * wgt_tgt_idx;           // local ids of weighted target points
+  size_t * num_src_per_tgt;       // number of source points per target
+  double * weights;               // weights
+  size_t * src_field_idx;         // source field index for each source point
+  size_t * src_idx;               // index of source points in source field
+                                  // buffer
+  size_t num_src_fields;          // number of source fields
+  size_t * src_field_buffer_size; // buffer sizes required for receiving all
+                                  // required source data
+                                  // (array size is num_src_fields)
 };
 
 struct yac_interpolation_exchange;
@@ -39,7 +43,7 @@ struct yac_interpolation_exchange;
  */
 
 enum yac_interp_weights_reorder_type {
-  YAC_MAPPING_ON_SRC, //!< weights will be appied at source processes
+  YAC_MAPPING_ON_SRC, //!< weights will be applied at source processes
   YAC_MAPPING_ON_TGT, //!< weights will be applied at target processes
 };
 
