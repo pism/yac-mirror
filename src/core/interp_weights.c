@@ -1650,6 +1650,7 @@ static void interp_add_direct_raw(
   for (size_t i = 0; i < total_recvcounts; ++i)
     recv_pos[i] = i;
 
+  // store source field data that needs to be exchanged
   yac_src_field_exchange_data_add(
     interp_raw->src_field_exchange_data, num_src_fields, comm,
     sendcounts, send_pos, recvcounts, recv_pos,
@@ -1663,6 +1664,8 @@ static void interp_add_direct_raw(
     src_idx[i] = i;
   }
 
+  // store mapping formation between source points in the source field buffer
+  // to the target points
   size_t * num_src_per_tgt = NULL;
   double * weights = NULL;
   size_t * src_field_idx = NULL;
@@ -1705,7 +1708,8 @@ static void interp_add_direct_mf_raw(
       sizeof(*size_t_buffer));
   size_t * send_pos = size_t_buffer;
   size_t * recv_pos = size_t_buffer + total_sendcounts;
-  size_t src_field_buffer_size[num_src_fields];
+  size_t src_field_buffer_size[num_src_fields]; // number of source points to
+                                                // be received per source field
   memset(
     src_field_buffer_size, 0,
     num_src_fields * sizeof(src_field_buffer_size[0]));
@@ -1723,6 +1727,7 @@ static void interp_add_direct_mf_raw(
     }
   }
 
+  // store source field data that needs to be exchanged
   yac_src_field_exchange_data_add(
     interp_raw->src_field_exchange_data, num_src_fields, comm,
     sendcounts, send_pos, recvcounts, recv_pos,
@@ -1748,6 +1753,8 @@ static void interp_add_direct_mf_raw(
     }
   }
 
+  // store mapping formation between source points in the source fields buffer
+  // to the target points
   size_t * num_src_per_tgt = NULL;
   double * weights = NULL;
   yac_interp_weights_data_set_wgt_tgt(
@@ -1873,6 +1880,7 @@ static void yac_interp_weights_redist_direct_mf(
   // by target orig pos second
   qsort(recv_stencil_buffer, tgt_count, sizeof(*recv_stencil_buffer),
         compare_stencils_direct_mf);
+
   //---------------------------------------------------------------------------
   // inform source processes about their requested points
   //---------------------------------------------------------------------------
@@ -3932,7 +3940,7 @@ static int compare_interp_weight_stencil_wsum_mf_tgt_orig_pos(
 
   YAC_ASSERT(
     (a_->tgt.data.count == 1) && (b_->tgt.data.count == 1),
-    "ERROR(compare_interp_weight_stencil_wsum_tgt_orig_pos): invalid data")
+    "ERROR(compare_interp_weight_stencil_wsum_mf_tgt_orig_pos): invalid data")
 
   size_t a_orig_pos = a_->tgt.data.data.single.orig_pos;
   size_t b_orig_pos = b_->tgt.data.data.single.orig_pos;
@@ -4088,7 +4096,7 @@ static void interpolation_add_w_sum_mf(
     for (size_t i = 0; i < tgt_count; ++i) {
       YAC_ASSERT(
         tgt_stencils[i].tgt.data.count == 1,
-        "ERROR(yac_interp_weights_redist_w_sum): currently unsupported target "
+        "ERROR(interpolation_add_w_sum_mf): currently unsupported target "
         "point distribution")
       tgt_orig_pos[i] =
         (size_t)(tgt_stencils[i].tgt.data.data.single.orig_pos);
@@ -4727,6 +4735,7 @@ static Xt_redist * generate_src_field_exchange_redists(
   int * pos_buffer =
     xmalloc((size_t)max_recv_buffer_size * sizeof(*pos_buffer));
 
+  // generate yaxt send and receive messages
   for (size_t src_field_idx = 0; src_field_idx < num_src_fields;
         ++src_field_idx) {
 
@@ -4766,8 +4775,12 @@ static Xt_redist * generate_src_field_exchange_redists(
   Xt_redist * redists;
   MPI_Comm split_comm;
 
+  // only processes that have to sent/receive data are included in the redist,
+  // the others receive a dummy redist
   if (total_num_msg > 0) {
 
+    // generate MPI communicator containing all ranks taking part in the
+    // exchange
     yac_mpi_call(MPI_Comm_split(comm, 1, 0, &split_comm), comm);
 
     int * rank_buffer =
@@ -4782,6 +4795,8 @@ static Xt_redist * generate_src_field_exchange_redists(
     yac_mpi_call(MPI_Comm_group(comm, &orig_group), comm);
     yac_mpi_call(MPI_Comm_group(split_comm, &split_group), comm);
 
+    // translate the ranks in the sent/receive messages to ones in the
+    // split comm
     yac_mpi_call(
       MPI_Group_translate_ranks(orig_group, total_num_msg, orig_ranks,
                                 split_group, split_ranks), split_comm);
