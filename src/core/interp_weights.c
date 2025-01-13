@@ -70,7 +70,7 @@ struct interp_weight_stencil {
 struct interp_weight_stencil_wsum_mf_weight {
 
   struct remote_point_info src;
-  uint64_t src_field_idx;
+  size_t src_field_idx;
   double weight;
 };
 
@@ -92,18 +92,18 @@ struct interp_weight_stencils_wsum_mf_buffer {
 
 struct interp_weight_stencil_fixed {
   double value;
-  uint64_t orig_pos;
+  size_t orig_pos;
 };
 
 struct interp_weight_stencil_direct {
   struct remote_point_info src;
-  uint64_t orig_pos;
+  size_t orig_pos;
 };
 
 struct interp_weight_stencil_direct_mf {
   struct remote_point_info src;
-  uint64_t src_field_idx;
-  uint64_t orig_pos;
+  size_t src_field_idx;
+  size_t orig_pos;
 };
 
 struct weighted_global_id {
@@ -690,7 +690,7 @@ static MPI_Datatype get_fixed_stencil_mpi_datatype(MPI_Comm comm) {
        (MPI_Aint)(intptr_t)(const void *)&dummy,
      (MPI_Aint)(intptr_t)(const void *)&(dummy.orig_pos) -
        (MPI_Aint)(intptr_t)(const void *)&dummy};
-  const MPI_Datatype array_of_types[] = {MPI_DOUBLE, MPI_UINT64_T};
+  const MPI_Datatype array_of_types[] = {MPI_DOUBLE, YAC_MPI_SIZE_T};
   yac_mpi_call(
     MPI_Type_create_struct(2, array_of_blocklengths, array_of_displacements,
                            array_of_types, &fixed_stencil_dt), comm);
@@ -742,7 +742,7 @@ static void interp_raw_add_fixed(
 }
 
 static void yac_interp_weights_redist_fixed(
-  MPI_Comm comm, uint64_t count,
+  MPI_Comm comm, size_t count,
   struct interp_weight_stencil * fixed_stencils,
   void * interp, void (*interp_add_fixed)(void*, double, size_t, size_t*)) {
 
@@ -880,7 +880,7 @@ static void xt_redist_msg_free(
  *                           (e.g. yaxt exchanger to be used)
  */
 static Xt_redist generate_direct_redist(
-  uint64_t * src_orig_poses, size_t * sendcounts,
+  size_t * src_orig_poses, size_t * sendcounts,
   struct interp_weight_stencil_direct * tgt_stencils,
   size_t * recvcounts, MPI_Comm comm, Xt_config redist_config) {
 
@@ -1000,7 +1000,7 @@ static Xt_redist generate_direct_redist(
  *                           (e.g. yaxt exchanger to be used)
  */
 static Xt_redist * generate_direct_mf_redists(
-  uint64_t * src_orig_poses, size_t * sendcounts,
+  size_t * src_orig_poses, size_t * sendcounts,
   struct interp_weight_stencil_direct_mf * tgt_stencils,
   size_t * recvcounts, size_t num_src_fields, MPI_Comm comm,
   Xt_config redist_config) {
@@ -1142,7 +1142,7 @@ static MPI_Datatype get_direct_stencil_mpi_datatype(MPI_Comm comm) {
      (MPI_Aint)(intptr_t)(const void *)&(dummy.orig_pos) -
        (MPI_Aint)(intptr_t)(const void *)&dummy};
   MPI_Datatype array_of_types[] =
-    {yac_get_remote_point_info_mpi_datatype(comm), MPI_UINT64_T};
+    {yac_get_remote_point_info_mpi_datatype(comm), YAC_MPI_SIZE_T};
   yac_mpi_call(
     MPI_Type_create_struct(2, array_of_blocklengths, array_of_displacements,
                            array_of_types, &direct_stencil_dt), comm);
@@ -1164,7 +1164,7 @@ static int compare_stencils_direct(const void * a, const void * b) {
 }
 
 static void interp_add_direct(
-  void * interp, uint64_t * src_orig_poses, size_t * sendcounts,
+  void * interp, size_t * src_orig_poses, size_t * sendcounts,
   struct interp_weight_stencil_direct * tgt_stencils,
   size_t * recvcounts, MPI_Comm comm, Xt_config redist_config) {
 
@@ -1180,11 +1180,11 @@ static void interp_add_direct(
 }
 
 static void yac_interp_weights_redist_direct(
-  MPI_Comm comm, uint64_t count,
+  MPI_Comm comm, size_t count,
   struct interp_weight_stencil * direct_stencils,
   void * interp,
   void (*interp_add_direct)(
-    void *, uint64_t *, size_t *, struct interp_weight_stencil_direct *,
+    void *, size_t *, size_t *, struct interp_weight_stencil_direct *,
     size_t *, MPI_Comm, Xt_config), Xt_config redist_config) {
 
   //---------------------------------------------------------------------------
@@ -1271,10 +1271,10 @@ static void yac_interp_weights_redist_direct(
   send_buffer_size = sdispls[comm_size] + sendcounts[comm_size - 1];
   recv_buffer_size = rdispls[comm_size - 1] + recvcounts[comm_size - 1];
 
-  uint64_t * orig_pos_buffer =
+  size_t * orig_pos_buffer =
     xmalloc((send_buffer_size + recv_buffer_size) * sizeof(*orig_pos_buffer));
-  uint64_t * send_orig_pos_buffer = orig_pos_buffer + recv_buffer_size;
-  uint64_t * recv_orig_pos_buffer = orig_pos_buffer;
+  size_t * send_orig_pos_buffer = orig_pos_buffer + recv_buffer_size;
+  size_t * recv_orig_pos_buffer = orig_pos_buffer;
 
   for (size_t i = 0; i < tgt_count; ++i)
     send_orig_pos_buffer[sdispls[recv_stencil_buffer[i].src.rank + 1]++] =
@@ -1283,7 +1283,7 @@ static void yac_interp_weights_redist_direct(
   yac_alltoallv_p2p(
     send_orig_pos_buffer, sendcounts, sdispls,
     recv_orig_pos_buffer, recvcounts, rdispls,
-    sizeof(*send_orig_pos_buffer), MPI_UINT64_T, comm);
+    sizeof(*send_orig_pos_buffer), YAC_MPI_SIZE_T, comm);
 
   //---------------------------------------------------------------------------
   // store received stencils in interp data structure
@@ -1311,7 +1311,7 @@ static MPI_Datatype get_direct_mf_stencil_mpi_datatype(MPI_Comm comm) {
      (MPI_Aint)(intptr_t)(const void *)&(dummy.orig_pos) -
        (MPI_Aint)(intptr_t)(const void *)&dummy};
   MPI_Datatype array_of_types[] =
-    {yac_get_remote_point_info_mpi_datatype(comm), MPI_UINT64_T, MPI_UINT64_T};
+    {yac_get_remote_point_info_mpi_datatype(comm), YAC_MPI_SIZE_T, YAC_MPI_SIZE_T};
   yac_mpi_call(
     MPI_Type_create_struct(3, array_of_blocklengths, array_of_displacements,
                            array_of_types, &direct_stencil_mf_dt), comm);
@@ -1340,7 +1340,7 @@ static int compare_stencils_direct_mf(const void * a, const void * b) {
 }
 
 static void interp_add_direct_mf(
-  void * interp, uint64_t num_src_fields, uint64_t * src_orig_poses,
+  void * interp, size_t num_src_fields, size_t * src_orig_poses,
   size_t * sendcounts, struct interp_weight_stencil_direct_mf * tgt_stencils,
   size_t * recvcounts, MPI_Comm comm, Xt_config redist_config) {
 
@@ -1617,7 +1617,7 @@ static void yac_src_field_exchange_data_add(
 }
 
 static void interp_add_direct_raw(
-  void * interp, uint64_t * src_orig_poses, size_t * sendcounts,
+  void * interp, size_t * src_orig_poses, size_t * sendcounts,
   struct interp_weight_stencil_direct * tgt_stencils,
   size_t * recvcounts, MPI_Comm comm, Xt_config redist_config) {
 
@@ -1676,7 +1676,7 @@ static void interp_add_direct_raw(
 }
 
 static void interp_add_direct_mf_raw(
-  void * interp, uint64_t num_src_fields, uint64_t * src_orig_poses,
+  void * interp, size_t num_src_fields, size_t * src_orig_poses,
   size_t * sendcounts, struct interp_weight_stencil_direct_mf * tgt_stencils,
   size_t * recvcounts, MPI_Comm comm, Xt_config redist_config) {
 
@@ -1759,24 +1759,28 @@ static void interp_add_direct_mf_raw(
 }
 
 static void yac_interp_weights_redist_direct_mf(
-  MPI_Comm comm, uint64_t count,
+  MPI_Comm comm, size_t count,
   struct interp_weight_stencil * direct_mf_stencils,
   void * interp,
   void (*interp_add_direct_mf)(
-    void *, uint64_t, uint64_t *, size_t *,
+    void *, size_t, size_t *, size_t *,
     struct interp_weight_stencil_direct_mf *, size_t *, MPI_Comm, Xt_config),
     Xt_config redist_config) {
 
+  //---------------------------------------------------------------------------
+  // redistribute multi field direct stencils to owners of direct target points
+  // (a target point can be owned by multiple processes)
+  //---------------------------------------------------------------------------
+
   // determine the number of source fields
-  uint64_t num_src_fields = 0;
+  size_t num_src_fields = 0;
   for (size_t i = 0; i < count; ++i) {
-    uint64_t src_field_idx =
-      (uint64_t)(direct_mf_stencils[i].data.direct_mf.field_idx);
+    size_t src_field_idx = direct_mf_stencils[i].data.direct_mf.field_idx;
     if (src_field_idx >= num_src_fields) num_src_fields = src_field_idx + 1;
   }
   yac_mpi_call(
     MPI_Allreduce(
-      MPI_IN_PLACE, &num_src_fields, 1, MPI_UINT64_T, MPI_MAX, comm), comm);
+      MPI_IN_PLACE, &num_src_fields, 1, YAC_MPI_SIZE_T, MPI_MAX, comm), comm);
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -1791,17 +1795,18 @@ static void yac_interp_weights_redist_direct_mf(
   size_t * total_sdispls =    size_t_buffer + 2 * comm_size;
   size_t * total_rdispls =    size_t_buffer + 3 * comm_size;
 
+  // count the number of multi field direct stencils that need to be sent to
+  // each process
   for (size_t i = 0; i < count; ++i) {
     int curr_count = direct_mf_stencils[i].tgt.data.count;
     struct remote_point_info * curr_point_info =
       (curr_count == 1)?
         (&(direct_mf_stencils[i].tgt.data.data.single)):
         (direct_mf_stencils[i].tgt.data.data.multi);
-    uint64_t src_field_idx =
-      (uint64_t)(direct_mf_stencils[i].data.direct_mf.field_idx);
+    size_t src_field_idx = direct_mf_stencils[i].data.direct_mf.field_idx;
     for (int j = 0; j < curr_count; ++j)
       sendcounts[
-        (uint64_t)(curr_point_info[j].rank) * num_src_fields + src_field_idx]++;
+        (size_t)(curr_point_info[j].rank) * num_src_fields + src_field_idx]++;
   }
 
   yac_generate_alltoallv_args(
@@ -1842,11 +1847,10 @@ static void yac_interp_weights_redist_direct_mf(
         (direct_mf_stencils[i].tgt.data.data.multi);
     struct remote_point_info src =
       select_src(direct_mf_stencils[i].data.direct_mf.src.data);
-    uint64_t src_field_idx =
-      (uint64_t)(direct_mf_stencils[i].data.direct_mf.field_idx);
+    size_t src_field_idx = direct_mf_stencils[i].data.direct_mf.field_idx;
     for (int j = 0; j < curr_count; ++j) {
       size_t pos =
-        sdispls[(uint64_t)(curr_point_infos[j].rank) * num_src_fields +
+        sdispls[(size_t)(curr_point_infos[j].rank) * num_src_fields +
                 src_field_idx + 1]++;
       send_stencil_buffer[pos].src = src;
       send_stencil_buffer[pos].src_field_idx = src_field_idx;
@@ -1869,12 +1873,15 @@ static void yac_interp_weights_redist_direct_mf(
   // by target orig pos second
   qsort(recv_stencil_buffer, tgt_count, sizeof(*recv_stencil_buffer),
         compare_stencils_direct_mf);
+  //---------------------------------------------------------------------------
+  // inform source processes about their requested points
+  //---------------------------------------------------------------------------
 
   memset(sendcounts, 0,
          (size_t)comm_size * (size_t)num_src_fields * sizeof(*sendcounts));
 
   for (size_t i = 0; i < tgt_count; ++i)
-    sendcounts[(uint64_t)(recv_stencil_buffer[i].src.rank) * num_src_fields +
+    sendcounts[(size_t)(recv_stencil_buffer[i].src.rank) * num_src_fields +
                recv_stencil_buffer[i].src_field_idx]++;
 
   yac_generate_alltoallv_args(
@@ -1899,14 +1906,14 @@ static void yac_interp_weights_redist_direct_mf(
   recv_buffer_size = total_rdispls[comm_size - 1] +
                      total_recvcounts[comm_size - 1];
 
-  uint64_t * orig_pos_buffer =
+  size_t * orig_pos_buffer =
     xmalloc((send_buffer_size + recv_buffer_size) * sizeof(*orig_pos_buffer));
-  uint64_t * send_orig_pos_buffer = orig_pos_buffer + recv_buffer_size;
-  uint64_t * recv_orig_pos_buffer = orig_pos_buffer;
+  size_t * send_orig_pos_buffer = orig_pos_buffer + recv_buffer_size;
+  size_t * recv_orig_pos_buffer = orig_pos_buffer;
 
   for (size_t i = 0; i < tgt_count; ++i)
     send_orig_pos_buffer[
-      sdispls[(uint64_t)(recv_stencil_buffer[i].src.rank) * num_src_fields +
+      sdispls[(size_t)(recv_stencil_buffer[i].src.rank) * num_src_fields +
               recv_stencil_buffer[i].src_field_idx + 1]++] =
         recv_stencil_buffer[i].src.orig_pos;
 
@@ -1914,8 +1921,12 @@ static void yac_interp_weights_redist_direct_mf(
   yac_alltoallv_p2p(
     send_orig_pos_buffer, total_sendcounts, total_sdispls,
     recv_orig_pos_buffer, total_recvcounts, total_rdispls,
-    sizeof(*send_orig_pos_buffer), MPI_UINT64_T, comm);
+    sizeof(*send_orig_pos_buffer), YAC_MPI_SIZE_T, comm);
   free(size_t_buffer);
+
+  //---------------------------------------------------------------------------
+  // store received stencils in interp data structure
+  //---------------------------------------------------------------------------
 
   interp_add_direct_mf(
     interp, num_src_fields,
@@ -1982,7 +1993,7 @@ static int get_stencil_pack_size_direct_mf(
   int pack_size_src_field_idx;
   yac_mpi_call(
     MPI_Pack_size(
-      1, MPI_UINT64_T, comm, &pack_size_src_field_idx), comm);
+      1, YAC_MPI_SIZE_T, comm, &pack_size_src_field_idx), comm);
 
   return
     yac_remote_point_get_pack_size(
@@ -2001,7 +2012,7 @@ static int get_stencil_pack_size_wsum_mf(
       count, MPI_DOUBLE, comm, &pack_size_weights), comm);
   yac_mpi_call(
     MPI_Pack_size(
-      count, MPI_UINT64_T, comm, &pack_size_field_indices), comm);
+      count, YAC_MPI_SIZE_T, comm, &pack_size_field_indices), comm);
 
   return
     yac_remote_points_get_pack_size(
@@ -2017,7 +2028,7 @@ static int get_stencil_pack_size_sum_mf(
   yac_mpi_call(
     MPI_Pack_size(
       (int)(stencil->data.sum_mf.srcs->count),
-      MPI_UINT64_T, comm, &pack_size_field_indices), comm);
+      YAC_MPI_SIZE_T, comm, &pack_size_field_indices), comm);
 
   return
     yac_remote_points_get_pack_size(
@@ -2581,9 +2592,9 @@ static void pack_stencil_direct_mf(
     point_info_dt, comm);
 
   // field_idx
-  uint64_t temp_field_idx = (uint64_t)(stencil->data.direct_mf.field_idx);
+  size_t temp_field_idx = stencil->data.direct_mf.field_idx;
   yac_mpi_call(
-    MPI_Pack(&temp_field_idx, 1, MPI_UINT64_T,
+    MPI_Pack(&temp_field_idx, 1, YAC_MPI_SIZE_T,
              buffer, buffer_size, position, comm), comm);
 }
 
@@ -2598,12 +2609,11 @@ static void pack_stencil_sum_mf(
 
   size_t count = stencil->data.sum_mf.srcs->count;
   // field_indices
-  uint64_t * temp_field_indices = xmalloc(count * sizeof(*temp_field_indices));
+  size_t * temp_field_indices = xmalloc(count * sizeof(*temp_field_indices));
   for (size_t i = 0; i < count; ++i)
-    temp_field_indices[i] =
-      (uint64_t)(stencil->data.sum_mf.field_indices[i]);
+    temp_field_indices[i] = stencil->data.sum_mf.field_indices[i];
   yac_mpi_call(
-    MPI_Pack(temp_field_indices, (int)count, MPI_UINT64_T,
+    MPI_Pack(temp_field_indices, (int)count, YAC_MPI_SIZE_T,
              buffer, buffer_size, position, comm), comm);
   free(temp_field_indices);
 }
@@ -2623,12 +2633,11 @@ static void pack_stencil_wsum_mf(
     MPI_Pack(stencil->data.weight_sum_mf.weights, (int)count, MPI_DOUBLE,
              buffer, buffer_size, position, comm), comm);
   // field_indices
-  uint64_t * temp_field_indices = xmalloc(count * sizeof(*temp_field_indices));
+  size_t * temp_field_indices = xmalloc(count * sizeof(*temp_field_indices));
   for (size_t i = 0; i < count; ++i)
-    temp_field_indices[i] =
-      (uint64_t)(stencil->data.weight_sum_mf.field_indices[i]);
+    temp_field_indices[i] = stencil->data.weight_sum_mf.field_indices[i];
   yac_mpi_call(
-    MPI_Pack(temp_field_indices, (int)count, MPI_UINT64_T,
+    MPI_Pack(temp_field_indices, (int)count, YAC_MPI_SIZE_T,
              buffer, buffer_size, position, comm), comm);
   free(temp_field_indices);
 }
@@ -2779,11 +2788,11 @@ static void unpack_stencil_direct_mf(
     point_info_dt, comm);
 
   // field_idx
-  uint64_t temp_field_idx;
+  size_t temp_field_idx;
   yac_mpi_call(
     MPI_Unpack(
       buffer, buffer_size, position, &temp_field_idx,
-      1, MPI_UINT64_T, comm), comm);
+      1, YAC_MPI_SIZE_T, comm), comm);
   stencil->data.direct_mf.field_idx = (size_t)temp_field_idx;
 }
 
@@ -2798,7 +2807,7 @@ static void unpack_stencil_sum_mf(
 
   size_t count = stencil->data.sum_mf.srcs->count;
 
-  uint64_t * temp_field_indices = xmalloc(count * sizeof(*temp_field_indices));
+  size_t * temp_field_indices = xmalloc(count * sizeof(*temp_field_indices));
   stencil->data.sum_mf.field_indices =
     xmalloc(count * sizeof(*(stencil->data.sum_mf.field_indices)));
 
@@ -2806,7 +2815,7 @@ static void unpack_stencil_sum_mf(
   yac_mpi_call(
     MPI_Unpack(
       buffer, buffer_size, position, temp_field_indices,
-      (int)count, MPI_UINT64_T, comm), comm);
+      (int)count, YAC_MPI_SIZE_T, comm), comm);
   for (size_t i = 0; i < count; ++i)
     stencil->data.sum_mf.field_indices[i] = (size_t)(temp_field_indices[i]);
   free(temp_field_indices);
@@ -2832,7 +2841,7 @@ static void unpack_stencil_wsum_mf(
       buffer, buffer_size, position, stencil->data.weight_sum_mf.weights,
       (int)count, MPI_DOUBLE, comm), comm);
 
-  uint64_t * temp_field_indices = xmalloc(count * sizeof(*temp_field_indices));
+  size_t * temp_field_indices = xmalloc(count * sizeof(*temp_field_indices));
   stencil->data.weight_sum_mf.field_indices =
     xmalloc(count * sizeof(*(stencil->data.weight_sum_mf.field_indices)));
 
@@ -2840,7 +2849,7 @@ static void unpack_stencil_wsum_mf(
   yac_mpi_call(
     MPI_Unpack(
       buffer, buffer_size, position, temp_field_indices,
-      (int)count, MPI_UINT64_T, comm), comm);
+      (int)count, YAC_MPI_SIZE_T, comm), comm);
   for (size_t i = 0; i < count; ++i)
     stencil->data.weight_sum_mf.field_indices[i] =
       (size_t)(temp_field_indices[i]);
@@ -3041,13 +3050,13 @@ static struct interp_weight_stencil *  yac_interp_weights_get_stencils(
     1, sendcounts, recvcounts, sdispls, rdispls, comm);
   size_t recv_count =
     rdispls[comm_size - 1] + recvcounts[comm_size - 1];
-  uint64_t * uint64_t_buffer =
-    xmalloc((count + recv_count) * sizeof(*uint64_t_buffer));
-  uint64_t * send_stencil_indices = uint64_t_buffer;
-  uint64_t * recv_stencil_indices = uint64_t_buffer + count;
+  size_t * size_t_buffer =
+    xmalloc((count + recv_count) * sizeof(*size_t_buffer));
+  size_t * send_stencil_indices = size_t_buffer;
+  size_t * recv_stencil_indices = size_t_buffer + count;
   for (size_t i = 0; i < count; ++i)
-    send_stencil_indices[i] = (uint64_t)(stencil_indices[i]);
-  yac_alltoallv_uint64_p2p(
+    send_stencil_indices[i] = stencil_indices[i];
+  yac_alltoallv_size_t_p2p(
     send_stencil_indices, sendcounts, sdispls+1,
     recv_stencil_indices, recvcounts, rdispls, comm);
 
@@ -3060,7 +3069,7 @@ static struct interp_weight_stencil *  yac_interp_weights_get_stencils(
       "ERROR(yac_interp_weights_get_stencils): invalid stencil index");
     exchange_stencil_indices[i] = (size_t)(recv_stencil_indices[i]);
   }
-  free(uint64_t_buffer);
+  free(size_t_buffer);
   struct interp_weight_stencil * stencils =
     exchange_stencils(comm, weights->stencils, exchange_stencil_indices,
                       recvcounts, sendcounts);
@@ -3277,7 +3286,7 @@ static MPI_Datatype get_wsum_mf_weight_mpi_datatype(MPI_Comm comm) {
      (MPI_Aint)(intptr_t)(const void *)&(dummy.weight) -
        (MPI_Aint)(intptr_t)(const void *)&dummy};
   const MPI_Datatype array_of_types[] =
-    {MPI_INT, MPI_UINT64_T, MPI_UINT64_T, MPI_DOUBLE};
+    {MPI_INT, YAC_MPI_SIZE_T, YAC_MPI_SIZE_T, MPI_DOUBLE};
   yac_mpi_call(
     MPI_Type_create_struct(4, array_of_blocklengths, array_of_displacements,
                            array_of_types, &dt), comm);
@@ -3749,7 +3758,7 @@ static Xt_redist * generate_halo_redists(
     size_t curr_src_field_idx = (size_t)(halo_points[i].field_idx);
     size_t pos = sdispls[(size_t)(halo_points[i].data.rank) * num_src_fields +
                          curr_src_field_idx + 1]++;
-    uint64_t orig_pos = halo_points[i].data.orig_pos;
+    size_t orig_pos = halo_points[i].data.orig_pos;
     YAC_ASSERT(
       orig_pos <= INT_MAX,
       "ERROR(generate_halo_redists): offset not supported by MPI")
@@ -3981,7 +3990,7 @@ static Xt_redist generate_redist_put_double(
         (&(point_infos[i].data.single)):(point_infos[i].data.multi);
     for (int j = 0; j < curr_count; ++j) {
       size_t pos = sdispls[curr_point_infos[j].rank + 1]++;
-      uint64_t orig_pos = curr_point_infos[j].orig_pos;
+      size_t orig_pos = curr_point_infos[j].orig_pos;
       YAC_ASSERT(
         orig_pos <= INT_MAX,
         "ERROR(generate_redist_put_double): offset not supported by MPI")
@@ -4563,7 +4572,7 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
   qsort(weights->stencils, weights->stencils_size, sizeof(*(weights->stencils)),
         compare_stencils);
 
-  uint64_t local_stencil_counts[WEIGHT_STENCIL_TYPE_SIZE];
+  size_t local_stencil_counts[WEIGHT_STENCIL_TYPE_SIZE];
   size_t stencils_offsets[WEIGHT_STENCIL_TYPE_SIZE];
 
   // count local number of stencils per type
@@ -4576,19 +4585,19 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
     accu += local_stencil_counts[i];
   }
 
-  uint64_t global_stencil_counts[WEIGHT_STENCIL_TYPE_SIZE];
+  size_t global_stencil_counts[WEIGHT_STENCIL_TYPE_SIZE];
 
   // determine global number of stencils per type
   yac_mpi_call(
     MPI_Allreduce(
       local_stencil_counts, global_stencil_counts,
-      (int)WEIGHT_STENCIL_TYPE_SIZE, MPI_UINT64_T, MPI_SUM, comm), comm);
+      (int)WEIGHT_STENCIL_TYPE_SIZE, YAC_MPI_SIZE_T, MPI_SUM, comm), comm);
 
   { // check whether the collection_size is consistant across all processes
-    uint64_t max_collection_size = (uint64_t)collection_size;
+    size_t max_collection_size = collection_size;
     yac_mpi_call(
       MPI_Allreduce(
-        MPI_IN_PLACE, &max_collection_size, 1, MPI_UINT64_T, MPI_MAX, comm),
+        MPI_IN_PLACE, &max_collection_size, 1, YAC_MPI_SIZE_T, MPI_MAX, comm),
       comm);
     YAC_ASSERT(
       (size_t)max_collection_size == collection_size,
@@ -5032,7 +5041,7 @@ void yac_interp_weights_get_interpolation_raw(
   qsort(weights->stencils, weights->stencils_size, sizeof(*(weights->stencils)),
         compare_stencils);
 
-  uint64_t local_stencil_counts[WEIGHT_STENCIL_TYPE_SIZE];
+  size_t local_stencil_counts[WEIGHT_STENCIL_TYPE_SIZE];
   size_t stencils_offsets[WEIGHT_STENCIL_TYPE_SIZE];
 
   // count local number of stencils per type
@@ -5045,19 +5054,19 @@ void yac_interp_weights_get_interpolation_raw(
     accu += local_stencil_counts[i];
   }
 
-  uint64_t global_stencil_counts[WEIGHT_STENCIL_TYPE_SIZE];
+  size_t global_stencil_counts[WEIGHT_STENCIL_TYPE_SIZE];
 
   // determine global number of stencils per type
   yac_mpi_call(
     MPI_Allreduce(
       local_stencil_counts, global_stencil_counts,
-      (int)WEIGHT_STENCIL_TYPE_SIZE, MPI_UINT64_T, MPI_SUM, comm), comm);
+      (int)WEIGHT_STENCIL_TYPE_SIZE, YAC_MPI_SIZE_T, MPI_SUM, comm), comm);
 
   { // check whether the collection_size is consistant across all processes
-    uint64_t max_collection_size = (uint64_t)collection_size;
+    size_t max_collection_size = collection_size;
     yac_mpi_call(
       MPI_Allreduce(
-        MPI_IN_PLACE, &max_collection_size, 1, MPI_UINT64_T, MPI_MAX, comm),
+        MPI_IN_PLACE, &max_collection_size, 1, YAC_MPI_SIZE_T, MPI_MAX, comm),
       comm);
     YAC_ASSERT(
       (size_t)max_collection_size == collection_size,
@@ -5576,10 +5585,10 @@ static size_t stencil_get_num_weights_per_tgt(
     num_weights_per_link =
       MAX(num_weights_per_link, get_num_weights_per_link(stencils + i));
 
-  uint64_t num_weights_per_link_64_t = (uint64_t)num_weights_per_link;
+  size_t num_weights_per_link_64_t = num_weights_per_link;
   yac_mpi_call(
     MPI_Allreduce(
-      MPI_IN_PLACE, &num_weights_per_link_64_t, 1, MPI_UINT64_T,
+      MPI_IN_PLACE, &num_weights_per_link_64_t, 1, YAC_MPI_SIZE_T,
       MPI_MAX, comm), comm);
   num_weights_per_link = (size_t)num_weights_per_link_64_t;
 
@@ -5669,21 +5678,21 @@ static void stencil_xscan_offsets(
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
 
   size_t count = num_fixed_values + num_src_fields;
-  uint64_t * uint64_t_buffer = xmalloc(3 * count * sizeof(*uint64_t_buffer));
-  uint64_t * global_counts = uint64_t_buffer + 0 * count;
-  uint64_t * local_counts = uint64_t_buffer + 1 * count;
-  uint64_t * offsets = uint64_t_buffer + 2 * count;
+  size_t * size_t_buffer = xmalloc(3 * count * sizeof(*size_t_buffer));
+  size_t * global_counts = size_t_buffer + 0 * count;
+  size_t * local_counts = size_t_buffer + 1 * count;
+  size_t * offsets = size_t_buffer + 2 * count;
 
   for (size_t i = 0; i < num_fixed_values; ++i)
-    local_counts[i] = (uint64_t)(num_tgt_per_fixed_value[i]);
+    local_counts[i] = num_tgt_per_fixed_value[i];
   for (size_t i = 0; i < num_src_fields; ++i)
-    local_counts[num_fixed_values + i] = (uint64_t)(num_links_per_src_field[i]);
+    local_counts[num_fixed_values + i] = num_links_per_src_field[i];
 
   yac_mpi_call(
-    MPI_Allreduce(local_counts, global_counts, (int)count, MPI_UINT64_T,
+    MPI_Allreduce(local_counts, global_counts, (int)count, YAC_MPI_SIZE_T,
                   MPI_SUM, comm), comm);
   yac_mpi_call(
-    MPI_Exscan(local_counts, offsets, (int)count, MPI_UINT64_T, MPI_SUM, comm),
+    MPI_Exscan(local_counts, offsets, (int)count, YAC_MPI_SIZE_T, MPI_SUM, comm),
     comm);
   if (comm_rank == 0) memset(offsets, 0, count * sizeof(*offsets));
 
@@ -5695,7 +5704,7 @@ static void stencil_xscan_offsets(
     link_offsets[i] = (size_t)(offsets[i+num_fixed_values]) + accu;
     accu += (size_t)(global_counts[i+num_fixed_values]);
   }
-  free(uint64_t_buffer);
+  free(size_t_buffer);
 }
 
 static int global_id_to_address(yac_int global_id) {
@@ -5920,10 +5929,10 @@ void yac_interp_weights_write_to_file(
   free(io_owner);
 
   // distribute global grid sizes
-  uint64_t grid_sizes[2] = {(uint64_t)src_grid_size, (uint64_t)tgt_grid_size};
+  size_t grid_sizes[2] = {src_grid_size, tgt_grid_size};
   yac_mpi_call(
     MPI_Allreduce(
-      MPI_IN_PLACE, grid_sizes, 2, MPI_UINT64_T, MPI_MAX, comm), comm);
+      MPI_IN_PLACE, grid_sizes, 2, YAC_MPI_SIZE_T, MPI_MAX, comm), comm);
   src_grid_size = (size_t)(grid_sizes[0]);
   tgt_grid_size = (size_t)(grid_sizes[1]);
 
