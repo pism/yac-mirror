@@ -1531,11 +1531,21 @@ static struct yac_src_field_exchange_data_msg *
   return msgs->msg + msg_idx;
 }
 
+/**
+ * adds new data to a source field exchange message
+ * @param[in,out] msgs   array of existing source field exchange messages
+ * @param[in]     rank   rank of communcation partner
+ * @param[in]     count  number of positions to be added
+ * @param[in]     pos    positions to be communicated
+ * @param[in]     offset offset to be added to all positions that are to
+ *                       be added
+ */
 static void yac_src_field_exchange_data_msgs_add(
   struct yac_src_field_exchange_data_msgs * msgs,
   int rank, size_t count, size_t * pos, size_t offset) {
 
-  // search for a message matching the rank
+  // search for a message matching the rank (create empty message if it does
+  // not yet exist
   struct yac_src_field_exchange_data_msg * msg =
     yac_src_field_exchange_data_msgs_get_msg(msgs, rank);
 
@@ -1546,42 +1556,61 @@ static void yac_src_field_exchange_data_msgs_add(
     msg->pos[msg->count] = pos[i] + offset;
 }
 
+/**
+ * adds new data to a source field exchange messages
+ * @param[in,out] src_field_exchange_data source field exchange messages
+ * @param[in]     num_src_fields          number of source fields
+ * @param[in]     comm                    MPI communicator
+ * @param[in]     send_msg_sizes          array with send message sizes
+ *                                        ([comm_size][num_src_fields])
+ * @param[in]     send_pos                positions to be sent
+ * @param[in]     recv_msg_sizes          array with receive messages sizes
+ *                                        ([comm_size][num_src_fields])
+ * @param[in]     recv_pos                positions to be received
+ * @param[in]     recv_offsets            offsets to be added to receive
+ *                                        messages ([num_src_fields])
+ * @remark The send data is extracted from the field data provided by the user.
+ * @remark The receive data is written to a buffer, which may already contain
+ *         data. Hence the receive positions have to be offset by the amount of
+ *         data already in the buffer.
+ */
 static void yac_src_field_exchange_data_add(
   struct yac_src_field_exchange_data * src_field_exchange_data,
   size_t num_src_fields, MPI_Comm comm,
-  size_t * sendcounts, size_t * send_pos,
-  size_t * recvcounts, size_t * recv_pos,
-  size_t * src_field_buffer_size) {
+  size_t * send_msg_sizes, size_t * send_pos,
+  size_t * recv_msg_sizes, size_t * recv_pos,
+  size_t * recv_offsets) {
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
+  size_t msg_idx = 0;
   for (int rank = 0; rank < comm_size; ++rank) {
 
     for (size_t src_field_idx = 0; src_field_idx < num_src_fields;
-         ++src_field_idx) {
-
-      size_t idx = (size_t)rank * num_src_fields + src_field_idx;
+         ++src_field_idx, ++msg_idx) {
 
       struct yac_src_field_exchange_data * curr_src_field_exchange_data =
         src_field_exchange_data + src_field_idx;
 
       // if data has to be sent to the current rank
-      if (sendcounts[idx] > 0) {
+      size_t send_msg_size = send_msg_sizes[msg_idx];
+      if (send_msg_sizes[msg_idx] > 0) {
 
         yac_src_field_exchange_data_msgs_add(
-          &curr_src_field_exchange_data->send, rank, sendcounts[idx],
+          &curr_src_field_exchange_data->send, rank, send_msg_size,
           send_pos, 0);
-        send_pos += sendcounts[idx];
+        send_pos += send_msg_size;
       }
 
       // if data has to be received from the current rank
-      if (recvcounts[idx] > 0) {
+      size_t recv_msg_size = recv_msg_sizes[msg_idx];
+      if (recv_msg_size > 0) {
 
         yac_src_field_exchange_data_msgs_add(
-          &curr_src_field_exchange_data->recv, rank, recvcounts[idx],
-          recv_pos, src_field_buffer_size[src_field_idx]);
-        recv_pos += recvcounts[idx];
+          &curr_src_field_exchange_data->recv, rank, recv_msg_size,
+          recv_pos, recv_offsets[src_field_idx]);
+        recv_pos += recv_msg_size;
       }
     }
   }
