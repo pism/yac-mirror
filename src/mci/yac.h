@@ -1314,6 +1314,21 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definition
      void yac_cget_ext_couple_config_yaxt_exchanger_name(
           int ext_couple_config_id, char const ** yaxt_exchanger_name);
 
+
+/** Sets use of raw exchange
+     @param[in] ext_couple_config_id extended coupling configuration
+     @param[in] use_raw_exchange     use raw exchange
+ */
+     void yac_cset_ext_couple_config_use_raw_exchange(
+          int ext_couple_config_id, int use_raw_exchange);
+
+/** Gets use of raw exchange
+     @param[in]  ext_couple_config_id extended coupling configuration
+     @param[out] use_raw_exchange     use raw exchange
+ */
+     void yac_cget_ext_couple_config_use_raw_exchange(
+          int ext_couple_config_id, int * use_raw_exchange);
+
 /* -------------------------------------------------------------------------- */
 
 /** Define couple using an extended coupling configuration

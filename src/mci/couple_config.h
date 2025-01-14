@@ -165,7 +165,8 @@ void yac_couple_config_def_couple(
   char const * weight_file_name, int mapping_on_source,
   double scale_factor, double scale_summand,
   size_t num_src_mask_names, char const * const * src_mask_names,
-  char const * tgt_mask_name, char const * yaxt_exchanger_name);
+  char const * tgt_mask_name, char const * yaxt_exchanger_name,
+  int use_raw_exchange);
 size_t yac_couple_config_get_num_couples(
   struct yac_couple_config * couple_config);
 size_t yac_couple_config_get_num_couple_fields(
@@ -236,6 +237,9 @@ void yac_couple_config_get_field_source(
   char const * tgt_component_name, char const * tgt_grid_name,
   char const * tgt_field_name, char const ** src_component_name,
   char const ** src_grid_name, char const ** src_field_name);
+int yac_couple_config_get_use_raw_exchange(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t field_couple_idx);
 
 /**
  * synchronises the coupling configuration across all processes in comm

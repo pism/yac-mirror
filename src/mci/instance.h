@@ -165,6 +165,7 @@ struct coupling_field * yac_instance_add_field(
  *                                 provided)
  * @param[in] yaxt_exchanger_name yaxt exchanger method to be used for the
  *                                interpoolation
+ * @param[in] use_raw_exchange    enables the use of raw exchange (YAC only transfers data required for interpolation to target process, afterwards user has to apply the interpolation himself)
  */
 void yac_instance_def_couple(
   struct yac_instance * instance,
@@ -175,7 +176,7 @@ void yac_instance_def_couple(
   const char* weight_file_name, int mapping_on_source,
   double scale_factor, double scale_summand, size_t num_src_mask_names,
   char const * const * src_mask_names, char const * tgt_mask_name,
-  char const * yaxt_exchanger_name);
+  char const * yaxt_exchanger_name, int use_raw_exchange);
 
 /**
  * synchronizes the grid and field definitions

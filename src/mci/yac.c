@@ -151,6 +151,7 @@ struct yac_ext_couple_config {
   char ** src_mask_names;
   char * tgt_mask_name;
   char * yaxt_exchanger_name;
+  int use_raw_exchange;
 };
 
 /**
@@ -1360,6 +1361,7 @@ static void init_ext_couple_config(
   ext_couple_config->src_mask_names = NULL;
   ext_couple_config->tgt_mask_name = NULL;
   ext_couple_config->yaxt_exchanger_name = NULL;
+  ext_couple_config->use_raw_exchange = 0;
 }
 
 void yac_cget_ext_couple_config(int * ext_couple_config_id) {
@@ -1553,6 +1555,26 @@ void yac_cget_ext_couple_config_yaxt_exchanger_name(
   *yaxt_exchanger_name = ext_couple_config->yaxt_exchanger_name;
 }
 
+void yac_cset_ext_couple_config_use_raw_exchange_(
+  struct yac_ext_couple_config * ext_couple_config,
+  int use_raw_exchange) {
+  ext_couple_config->use_raw_exchange = use_raw_exchange;
+}
+
+void yac_cset_ext_couple_config_use_raw_exchange(
+  int ext_couple_config_id, int use_raw_exchange) {
+  yac_cset_ext_couple_config_use_raw_exchange_(
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id"),
+    use_raw_exchange);
+}
+
+void yac_cget_ext_couple_config_use_raw_exchange(
+  int ext_couple_config_id, int * use_raw_exchange) {
+  struct yac_ext_couple_config * ext_couple_config =
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id");
+  *use_raw_exchange = ext_couple_config->use_raw_exchange;
+}
+
 void yac_cdef_couple_custom_instance_(
   int yac_instance_id,
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
@@ -1579,7 +1601,8 @@ void yac_cdef_couple_custom_instance_(
     ext_couple_config->num_src_mask_names,
     (char const * const *)ext_couple_config->src_mask_names,
     ext_couple_config->tgt_mask_name,
-    ext_couple_config->yaxt_exchanger_name);
+    ext_couple_config->yaxt_exchanger_name,
+    ext_couple_config->use_raw_exchange);
 }
 
 void yac_cdef_couple_custom_instance(
@@ -1652,7 +1675,8 @@ void yac_cdef_couple_instance_(
   char const * weight_file, int mapping_side,
   double scale_factor, double scale_summand,
   int num_src_mask_names, char const * const * src_mask_names,
-  char const * tgt_mask_name) {
+  char const * tgt_mask_name, char const * yaxt_exchanger_name,
+  int use_raw_exchange) {
 
   YAC_ASSERT_F(
     num_src_mask_names >= 0,
@@ -1673,6 +1697,10 @@ void yac_cdef_couple_instance_(
     &ext_couple_config, (size_t)num_src_mask_names, src_mask_names);
   yac_cset_ext_couple_config_tgt_mask_name_(
     &ext_couple_config, tgt_mask_name);
+  yac_cset_ext_couple_config_yaxt_exchanger_name_(
+    &ext_couple_config, yaxt_exchanger_name);
+  yac_cset_ext_couple_config_use_raw_exchange_(
+    &ext_couple_config, use_raw_exchange);
 
   yac_cdef_couple_custom_instance_(
     yac_instance_id, src_comp_name, src_grid_name, src_field_name,
@@ -1689,7 +1717,8 @@ void yac_cdef_couple_(
     char const * weight_file, int mapping_side,
     double scale_factor, double scale_summand,
     int num_src_mask_names, char const * const * src_mask_names,
-    char const * tgt_mask_name) {
+    char const * tgt_mask_name, char const * yaxt_exchanger_name,
+    int use_raw_exchange) {
 
   check_default_instance_id("yac_cdef_couple_");
   yac_cdef_couple_instance_(default_instance_id,
@@ -1698,7 +1727,8 @@ void yac_cdef_couple_(
     coupling_timestep, time_unit, time_reduction,  interp_stack_config_id,
     src_lag, tgt_lag, weight_file, mapping_side,
     scale_factor, scale_summand,
-    num_src_mask_names, src_mask_names, tgt_mask_name);
+    num_src_mask_names, src_mask_names, tgt_mask_name,
+    yaxt_exchanger_name, use_raw_exchange);
 }
 
 /* ---------------------------------------------------------------------- */

@@ -85,6 +85,8 @@ struct yac_couple_config_field_couple {
   char * tgt_mask_name;
 
   char * yaxt_exchanger_name;
+
+  int use_raw_exchange;
 };
 
 struct yac_couple_config_couple {
@@ -647,6 +649,11 @@ static void yac_couple_config_field_couple_merge(
     "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent yaxt exchanger name (\"%s\" != \"%s\")",
     a->yaxt_exchanger_name, b->yaxt_exchanger_name)
+  YAC_ASSERT_F(
+    a->use_raw_exchange == b->use_raw_exchange,
+    "ERROR(yac_couple_config_field_couple_merge): "
+    "inconsistent defintion of use_raw_exchange (%d != %d)",
+    a->use_raw_exchange, b->use_raw_exchange)
 }
 
 static void merge_field_couples(
@@ -1759,6 +1766,21 @@ char const * yac_couple_config_get_yaxt_exchanger_name(
           yaxt_exchanger_name;
 }
 
+int yac_couple_config_get_use_raw_exchange(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t field_couple_idx) {
+
+  check_field_couple_idx(
+    couple_config, couple_idx, field_couple_idx,
+    "yac_couple_config_get_use_raw_exchange", __LINE__);
+
+  return
+    couple_config->
+      couples[couple_idx].
+        field_couples[field_couple_idx].
+          use_raw_exchange;
+}
+
 int yac_couple_config_contains_grid_name(
   struct yac_couple_config * couple_config, char const * grid_name) {
 
@@ -1831,7 +1853,7 @@ static size_t yac_couple_config_get_field_couple_pack_size(
     (struct yac_couple_config_field_couple *)field_couple_;
 
   int ints_pack_size;
-  yac_mpi_call(MPI_Pack_size(10, MPI_INT, comm, &ints_pack_size), comm);
+  yac_mpi_call(MPI_Pack_size(11, MPI_INT, comm, &ints_pack_size), comm);
   int doubles_pack_size;
   yac_mpi_call(MPI_Pack_size(2, MPI_DOUBLE, comm, &doubles_pack_size), comm);
   int src_mask_names_pack_size = 0;
@@ -1852,6 +1874,7 @@ static size_t yac_couple_config_get_field_couple_pack_size(
                              // coupling_period_operation
                              // enforce_write_weight_file
                              // num_src_mask_names
+                             // use_raw_exchange
     yac_interp_stack_config_get_pack_size(
       field_couple->interp_stack, comm) +
     yac_couple_config_get_string_pack_size(
@@ -1994,7 +2017,7 @@ static void yac_couple_config_pack_field_couple(
     "ERROR(yac_couple_config_pack_field_couple): "
     "num_src_mask_names bigger than INT_MAX")
 
-  int ints[10] = {
+  int ints[11] = {
     field_couple->source.component_idx,
     field_couple->source.field_idx,
     field_couple->source.lag,
@@ -2004,10 +2027,11 @@ static void yac_couple_config_pack_field_couple(
     field_couple->mapping_on_source,
     field_couple->coupling_period_operation,
     field_couple->enforce_write_weight_file,
-    field_couple->num_src_mask_names};
+    field_couple->num_src_mask_names,
+    field_couple->use_raw_exchange};
 
   yac_mpi_call(
-    MPI_Pack(ints, 10, MPI_INT, buffer, buffer_size, position, comm), comm);
+    MPI_Pack(ints, 11, MPI_INT, buffer, buffer_size, position, comm), comm);
 
   yac_couple_config_pack_string(
     field_couple->coupling_period, buffer, buffer_size, position, comm);
@@ -2152,10 +2176,10 @@ static void yac_couple_config_unpack_field_couple(
   struct yac_couple_config_field_couple * field_couple =
     (struct yac_couple_config_field_couple *)field_couple_;
 
-  int ints[10];
+  int ints[11];
   yac_mpi_call(
     MPI_Unpack(
-      buffer, buffer_size, position, ints, 10, MPI_INT, comm), comm);
+      buffer, buffer_size, position, ints, 11, MPI_INT, comm), comm);
 
   YAC_ASSERT(
     ints[0] >= 0,
@@ -2189,6 +2213,10 @@ static void yac_couple_config_unpack_field_couple(
     ints[9] >= 0,
     "ERROR(yac_couple_config_unpack_field_couple): "
     "invalid num_src_mask_names")
+  YAC_ASSERT(
+    (ints[10] == 0) || (ints[10] == 1),
+    "ERROR(yac_couple_config_unpack_field_couple): "
+    "invalid use_raw_exchange")
 
   field_couple->source.component_idx = (size_t)(ints[0]);
   field_couple->source.field_idx = (size_t)(ints[1]);
@@ -2201,6 +2229,7 @@ static void yac_couple_config_unpack_field_couple(
     (enum yac_reduction_type)(ints[7]);
   field_couple->enforce_write_weight_file = ints[8];
   field_couple->num_src_mask_names = (size_t)(ints[9]);
+  field_couple->use_raw_exchange = (size_t)(ints[10]);
 
   field_couple->coupling_period =
     yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
@@ -2293,7 +2322,8 @@ void yac_couple_config_def_couple(
   const char* weight_file_name, int mapping_on_source,
   double scale_factor, double scale_summand,
   size_t num_src_mask_names, char const * const * src_mask_names,
-  char const * tgt_mask_name, char const * yaxt_exchanger_name) {
+  char const * tgt_mask_name, char const * yaxt_exchanger_name,
+  int use_raw_exchange) {
 
   YAC_ASSERT(src_comp_name && src_comp_name[0] != '\0',
     "ERROR(yac_couple_config_def_couple): invalid parameter: src_comp_name");
@@ -2400,6 +2430,7 @@ void yac_couple_config_def_couple(
   }
   field_couple.tgt_mask_name = string_dup(tgt_mask_name);
   field_couple.yaxt_exchanger_name = string_dup(yaxt_exchanger_name);
+  field_couple.use_raw_exchange = use_raw_exchange != 0;
 
   // check if field_couple exists
   int found_flag = 0;
