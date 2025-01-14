@@ -51,6 +51,7 @@ coupling:
     src_mask_name: src_sst_mask
     tgt_mask_name: tgt_sst_mask
     yaxt_exchanger: irecv_send
+    use_raw_exchange: true
   - <<: *atm2ocn
     tgt_grid: grid1
     coupling_period: 20
@@ -72,6 +73,7 @@ coupling:
           normalisation: fracarea
     field: wind_speed
     src_mask_names: ['src_wind_mask1', 'src_wind_mask2', 'src_wind_mask3']
+    use_raw_exchange: false
   - <<: *ocn2atm
     coupling_period: 30
     time_reduction: average

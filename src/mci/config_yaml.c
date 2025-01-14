@@ -129,6 +129,7 @@ enum yaml_couple_key_types {
   SOURCE_MASK_NAMES,
   TARGET_MASK_NAME,
   YAXT_EXCHANGER_NAME,
+  USE_RAW_EXCHANGE,
 };
 
 enum yaml_debug_key_types {
@@ -203,7 +204,8 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(src_mask_names,      SOURCE_MASK_NAMES),
   DEF_NAME_TYPE_PAIR(tgt_mask_name,       TARGET_MASK_NAME),
   DEF_NAME_TYPE_PAIR(yaxt_exchanger,      YAXT_EXCHANGER_NAME),
-  DEF_NAME_TYPE_PAIR(yaxt_exchanger_name, YAXT_EXCHANGER_NAME))
+  DEF_NAME_TYPE_PAIR(yaxt_exchanger_name, YAXT_EXCHANGER_NAME),
+  DEF_NAME_TYPE_PAIR(use_raw_exchange,    USE_RAW_EXCHANGE))
 
 DEF_NAME_TYPE_PAIRS(
   yaml_debug_sync_loc_keys,
@@ -1458,6 +1460,12 @@ static void yaml_parse_couple_map_pair(
         yaml_parse_string_value(
           value_node, couple_key_name, yaml_filename);
       break;
+    case (USE_RAW_EXCHANGE):
+      field_buffer->use_raw_exchange =
+        yaml_parse_enum_value(
+          bool_names, num_bool_names,
+          value_node, couple_key_name, yaml_filename);
+      break;
   }
 }
 
@@ -2644,6 +2652,16 @@ static void yac_yaml_append_couple_field_nodes(
       yac_name_type_pair_get_name(
         yaml_couple_keys, num_yaml_couple_keys, YAXT_EXCHANGER_NAME),
       yaxt_exchanger_name);
+
+  // add use raw exchange
+  yac_yaml_map_append_scalar(
+    field_couple_node,
+      yac_name_type_pair_get_name(
+        yaml_couple_keys, num_yaml_couple_keys, USE_RAW_EXCHANGE),
+    yac_name_type_pair_get_name(
+      bool_names, num_bool_names,
+       yac_couple_config_get_use_raw_exchange(
+         couple_config, couple_idx, field_couple_idx)));
 
   int appending_failed =
     fy_node_sequence_append(coupling_node, field_couple_node);

@@ -531,6 +531,7 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     char const * const * src_mask_names;
     char const * tgt_mask_name;
     char const * yaxt_exchanger_name;
+    int use_raw_exchange;
   } ref_field_couple_data[] =
   {{.ref_src_field_data_idx = 0,
     .ref_tgt_field_data_idx = 1,
@@ -549,7 +550,8 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .num_src_mask_names = 1,
     .src_mask_names = (char const*[]){"src_sst_mask"},
     .tgt_mask_name = "tgt_sst_mask",
-    .yaxt_exchanger_name = "irecv_send"},
+    .yaxt_exchanger_name = "irecv_send",
+    .use_raw_exchange = 1},
    {.ref_src_field_data_idx = 3,
     .ref_tgt_field_data_idx = 2,
     .interp_stack_config = NULL,
@@ -567,7 +569,8 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .num_src_mask_names = 3,
     .src_mask_names = (char const*[]){"src_wind_mask1", "src_wind_mask2", "src_wind_mask3"},
     .tgt_mask_name = NULL,
-    .yaxt_exchanger_name = NULL},
+    .yaxt_exchanger_name = NULL,
+    .use_raw_exchange = 0},
    {.ref_src_field_data_idx = 4,
     .ref_tgt_field_data_idx = 5,
     .interp_stack_config = NULL,
@@ -585,7 +588,8 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .num_src_mask_names = 0,
     .src_mask_names = NULL,
     .tgt_mask_name = NULL,
-    .yaxt_exchanger_name = NULL},
+    .yaxt_exchanger_name = NULL,
+    .use_raw_exchange = 0},
    {.ref_src_field_data_idx = 7,
     .ref_tgt_field_data_idx = 6,
     .interp_stack_config = NULL,
@@ -603,7 +607,8 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .num_src_mask_names = 0,
     .src_mask_names = NULL,
     .tgt_mask_name = NULL,
-    .yaxt_exchanger_name = NULL},
+    .yaxt_exchanger_name = NULL,
+    .use_raw_exchange = 0},
    {.ref_src_field_data_idx = 8,
     .ref_tgt_field_data_idx = 9,
     .interp_stack_config = NULL,
@@ -621,7 +626,8 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .num_src_mask_names = 0,
     .src_mask_names = NULL,
     .tgt_mask_name = NULL,
-    .yaxt_exchanger_name = NULL},
+    .yaxt_exchanger_name = NULL,
+    .use_raw_exchange = 0},
    {.ref_src_field_data_idx = 8,
     .ref_tgt_field_data_idx = 10,
     .interp_stack_config = NULL,
@@ -639,7 +645,8 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .num_src_mask_names = 0,
     .src_mask_names = NULL,
     .tgt_mask_name = NULL,
-    .yaxt_exchanger_name = NULL},
+    .yaxt_exchanger_name = NULL,
+    .use_raw_exchange = 0},
    {.ref_src_field_data_idx = 12,
     .ref_tgt_field_data_idx = 11,
     .interp_stack_config = NULL,
@@ -657,7 +664,8 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .num_src_mask_names = 2,
     .src_mask_names = (char const*[]){"src_mask1", "src_mask2"},
     .tgt_mask_name = "tgt_mask",
-    .yaxt_exchanger_name = "irecv_isend"},
+    .yaxt_exchanger_name = "irecv_isend",
+    .use_raw_exchange = 1},
    {.ref_src_field_data_idx = 16,
     .ref_tgt_field_data_idx = 18,
     .interp_stack_config = NULL,
@@ -675,7 +683,8 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .num_src_mask_names = 0,
     .src_mask_names = NULL,
     .tgt_mask_name = NULL,
-    .yaxt_exchanger_name = NULL},
+    .yaxt_exchanger_name = NULL,
+    .use_raw_exchange = 0},
    {.ref_src_field_data_idx = 16,
     .ref_tgt_field_data_idx = 19,
     .interp_stack_config = NULL,
@@ -693,7 +702,8 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .num_src_mask_names = 0,
     .src_mask_names = NULL,
     .tgt_mask_name = NULL,
-    .yaxt_exchanger_name = NULL},
+    .yaxt_exchanger_name = NULL,
+    .use_raw_exchange = 0},
    {.ref_src_field_data_idx = 17,
     .ref_tgt_field_data_idx = 18,
     .interp_stack_config = NULL,
@@ -711,7 +721,8 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .num_src_mask_names = 0,
     .src_mask_names = NULL,
     .tgt_mask_name = NULL,
-    .yaxt_exchanger_name = NULL},
+    .yaxt_exchanger_name = NULL,
+    .use_raw_exchange = 0},
    {.ref_src_field_data_idx = 17,
     .ref_tgt_field_data_idx = 19,
     .interp_stack_config = NULL,
@@ -729,7 +740,8 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .num_src_mask_names = 0,
     .src_mask_names = NULL,
     .tgt_mask_name = NULL,
-    .yaxt_exchanger_name = NULL}};
+    .yaxt_exchanger_name = NULL,
+    .use_raw_exchange = 0}};
   enum {
     REF_NUM_FIELD_COUPLES =
       sizeof(ref_field_couple_data) / sizeof(ref_field_couple_data[0])};
@@ -1209,6 +1221,11 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
           ref_field_couple_data[i].yaxt_exchanger_name, yaxt_exchanger_name))
       PUT_ERR("ERROR in yac_couple_config_get_yaxt_exchanger_name");
 
+    if (yac_couple_config_get_use_raw_exchange(
+          couple_config, couple_idx, field_couple_idx) !=
+        ref_field_couple_data[i].use_raw_exchange)
+      PUT_ERR("ERROR in yac_couple_config_get_use_raw_exchange");
+
     if (compare_string("multi_grid_field", tgt_field_name)) {
       char const * src_comp_name_, * src_grid_name_, * src_field_name_;
 
@@ -1404,7 +1421,7 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
       yac_time_to_ISO("60", C_SECOND), TIME_NONE,
       interp_stack, 0, 0, NULL, 0, 9.0/5.0, 32.0,
       2, (char const *[]){"src_mask1", "src_mask2"},
-      "tgt_mask", "irecv_isend", 0);
+      "tgt_mask", "irecv_isend", 1);
     yac_interp_stack_config_delete(interp_stack);
   } else if (rank == 1) {
     yac_couple_config_component_add_field(
