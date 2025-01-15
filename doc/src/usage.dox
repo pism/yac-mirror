@@ -114,8 +114,8 @@
   <tr>
     <td style="vertical-align:top;width:33%">
       \code{.c}
-        const char * start_datetime = "01-01-1850T00:00:00";
-        const char * end_datetime   = "31-12-1850T00:00:00";
+        const char * start_datetime = "1850-01-01T00:00:00";
+        const char * end_datetime   = "1850-12-31T00:00:00";
 
         // Both arguments are optional (can be NULL)
         yac_cdef_datetime ( start_datetime, end_datetime );
@@ -125,8 +125,8 @@
         CHARACTER(LEN=YAC_MAX_CHARLEN) :: start_datetime
         CHARACTER(LEN=YAC_MAX_CHARLEN) :: end_datetime
 
-        start_datetime = '01-01-1850T00:00:00'
-        end_datetime = '31-12-1851T00:00:00'
+        start_datetime = '1850-01-01T00:00:00'
+        end_datetime = '1850-12-31T00:00:00'
 
         ! Both arguments are optional
         CALL yac_fdef_datetime ( start_datetime = start_datetime, &
@@ -134,8 +134,8 @@
       \endcode
       <td style="vertical-align:top;width:33%">
       \code{.py}
-        start_datetime = "01-01-1850T00:00:00"
-        end_datetime   = "31-12-1850T00:00:00"
+        start_datetime = "1850-01-01T00:00:00"
+        end_datetime   = "1850-12-31T00:00:00"
 
         yac.def_datetime ( start_datetime, end_datetime )
       \endcode
