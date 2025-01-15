@@ -23,6 +23,7 @@
 #include "geometry.h"
 #include "yac_mpi.h"
 #include "utils_common.h"
+#include "interpolation_exchange.h"
 
 int const YAC_LOCATION_CELL   = YAC_LOC_CELL;
 int const YAC_LOCATION_CORNER = YAC_LOC_CORNER;
@@ -1794,6 +1795,135 @@ void yac_ccheck_field_dimensions ( int field_id,
 
 /* ---------------------------------------------------------------------- */
 
+void yac_ccheck_src_field_buffer_size ( int field_id,
+                                        int collection_size,
+                                        int src_field_buffer_size_ ) {
+
+  struct coupling_field * cpl_field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+
+  YAC_ASSERT_F(
+    collection_size ==
+    (int)yac_get_coupling_field_collection_size(cpl_field),
+    "ERROR(yac_ccheck_src_field_buffer_size): mismatching collection sizes "
+    "for component %s grid %s field %s (%d != %d)",
+    yac_get_coupling_field_comp_name(cpl_field),
+    yac_basic_grid_get_name(
+      yac_coupling_field_get_basic_grid(cpl_field)),
+    yac_get_coupling_field_name(cpl_field),
+    collection_size, (int)yac_get_coupling_field_collection_size(cpl_field));
+
+  size_t num_src_fields;
+  size_t const * src_field_buffer_sizes;
+  size_t src_field_buffer_size = 0;
+  yac_coupling_field_get_src_field_buffer_sizes(
+    cpl_field, &num_src_fields, &src_field_buffer_sizes);
+  for (size_t i = 0; i < num_src_fields; ++i)
+    src_field_buffer_size += src_field_buffer_sizes[i];
+
+  YAC_ASSERT_F(
+    (size_t)src_field_buffer_size_ == src_field_buffer_size,
+  "ERROR(yac_ccheck_src_field_buffer_size): "
+  "mismatching source buffer size "
+  "for component %s grid %s field %s (%d != %zu)",
+  yac_get_coupling_field_comp_name(cpl_field),
+  yac_basic_grid_get_name(
+    yac_coupling_field_get_basic_grid(cpl_field)),
+  yac_get_coupling_field_name(cpl_field),
+  src_field_buffer_size_, src_field_buffer_size);
+}
+
+void yac_ccheck_src_field_buffer_sizes ( int field_id,
+                                         int num_src_fields_,
+                                         int collection_size,
+                                         int * src_field_buffer_sizes_ ) {
+
+  struct coupling_field * cpl_field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+
+  YAC_ASSERT_F(
+    collection_size ==
+    (int)yac_get_coupling_field_collection_size(cpl_field),
+    "ERROR(yac_ccheck_src_field_buffer_sizes): mismatching collection sizes "
+    "for component %s grid %s field %s (%d != %d)",
+    yac_get_coupling_field_comp_name(cpl_field),
+    yac_basic_grid_get_name(
+      yac_coupling_field_get_basic_grid(cpl_field)),
+    yac_get_coupling_field_name(cpl_field),
+    collection_size, (int)yac_get_coupling_field_collection_size(cpl_field));
+
+  size_t num_src_fields;
+  size_t const * src_field_buffer_sizes;
+  yac_coupling_field_get_src_field_buffer_sizes(
+    cpl_field, &num_src_fields, &src_field_buffer_sizes);
+
+  YAC_ASSERT_F(
+    (size_t)num_src_fields_ == num_src_fields,
+    "ERROR(yac_ccheck_src_field_buffer_sizes): "
+    "mismatching number of source fields "
+    "for component %s grid %s field %s (%d != %zu)",
+    yac_get_coupling_field_comp_name(cpl_field),
+    yac_basic_grid_get_name(
+      yac_coupling_field_get_basic_grid(cpl_field)),
+    yac_get_coupling_field_name(cpl_field), num_src_fields_, num_src_fields);
+
+  for (size_t i = 0; i < num_src_fields; ++i)
+    YAC_ASSERT_F(
+      (size_t)src_field_buffer_sizes_[i] == src_field_buffer_sizes[i],
+    "ERROR(yac_ccheck_src_field_buffer_sizes): "
+    "mismatching source buffer size "
+    "for component %s grid %s field %s field_idx %zu (%d != %zu)",
+    yac_get_coupling_field_comp_name(cpl_field),
+    yac_basic_grid_get_name(
+      yac_coupling_field_get_basic_grid(cpl_field)),
+    yac_get_coupling_field_name(cpl_field),
+    i, src_field_buffer_sizes_[i], src_field_buffer_sizes[i]);
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cget_raw_interp_weights_data ( int const field_id,
+                                        double * frac_mask_fallback_value,
+                                        double * scaling_factor,
+                                        double * scaling_summand,
+                                        size_t * num_fixed_values,
+                                        double ** fixed_values,
+                                        size_t ** num_tgt_per_fixed_value,
+                                        size_t ** tgt_idx_fixed,
+                                        size_t * num_wgt_tgt,
+                                        size_t ** wgt_tgt_idx,
+                                        size_t ** num_src_per_tgt,
+                                        double ** weights,
+                                        size_t ** src_field_idx,
+                                        size_t ** src_idx,
+                                        size_t * num_src_fields,
+                                        size_t ** src_field_buffer_size ) {
+
+  struct coupling_field * cpl_field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+
+  struct yac_interp_weights_data interp_weights_data =
+    yac_get_coupling_field_get_op_interp_weights_data(cpl_field);
+
+  *frac_mask_fallback_value = interp_weights_data.frac_mask_fallback_value;
+  *scaling_factor           = interp_weights_data.scaling_factor;
+  *scaling_summand          = interp_weights_data.scaling_summand;
+  *num_fixed_values         = interp_weights_data.num_fixed_values;
+  *fixed_values             = interp_weights_data.fixed_values;
+  *num_tgt_per_fixed_value  = interp_weights_data.num_tgt_per_fixed_value;
+  *tgt_idx_fixed            = interp_weights_data.tgt_idx_fixed;
+  *num_wgt_tgt              = interp_weights_data.num_wgt_tgt;
+  *wgt_tgt_idx              = interp_weights_data.wgt_tgt_idx;
+  *num_src_per_tgt          = interp_weights_data.num_src_per_tgt;
+  *weights                  = interp_weights_data.weights;
+  *src_field_idx            = interp_weights_data.src_field_idx;
+  *src_idx                  = interp_weights_data.src_idx;
+  *num_src_fields           = interp_weights_data.num_src_fields;
+  *src_field_buffer_size    = interp_weights_data.src_field_buffer_size;
+}
+
+/* ---------------------------------------------------------------------- */
+
 void yac_cget_action(int field_id, int * action) {
 
   struct coupling_field * cpl_field =
@@ -1923,7 +2053,69 @@ static double ** get_recv_field_pointers(
   return recv_field_;
 }
 
-static struct yac_interpolation * yac_cget_pre_processing(
+static double *** get_src_field_buffer_pointers(
+  int field_id, size_t collection_size, double *src_field_buffer) {
+  // src_field_buffer
+  //   [collection_size]
+  //   [num_src_fields]
+  //   [src_field_buffer_sizes[src_field_idx]]
+
+  struct coupling_field * cpl_field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+
+  size_t num_src_fields;
+  size_t const * src_field_buffer_sizes;
+  yac_coupling_field_get_src_field_buffer_sizes(
+    cpl_field, &num_src_fields, &src_field_buffer_sizes);
+
+  double *** src_field_buffer_ =
+    xmalloc(collection_size * sizeof(*src_field_buffer_));
+  double ** src_field_buffer__ =
+    xmalloc(collection_size * num_src_fields * sizeof(*src_field_buffer__));
+
+  for (size_t i = 0; i < collection_size; ++i) {
+    src_field_buffer_[i] =
+      src_field_buffer__ + i * num_src_fields;
+    for (size_t j = 0; j < num_src_fields; ++j) {
+      src_field_buffer_[i][j] = src_field_buffer;
+      src_field_buffer += src_field_buffer_sizes[j];
+    }
+  }
+
+  return src_field_buffer_;
+}
+
+static double *** get_src_field_buffer_pointers_ptr(
+  int field_id,
+  size_t collection_size,
+  double **src_field_buffer) { // src_field_buffer
+                               //   [collection_size*num_src_points]
+                               //   [src_field_buffer_sizes[src_field_idx]]
+
+  struct coupling_field * cpl_field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+
+  size_t num_src_fields;
+  size_t const * src_field_buffer_sizes;
+  yac_coupling_field_get_src_field_buffer_sizes(
+    cpl_field, &num_src_fields, &src_field_buffer_sizes);
+
+  double *** src_field_buffer_ =
+    xmalloc(collection_size * sizeof(*src_field_buffer_));
+  double ** src_field_buffer__ =
+    xmalloc(collection_size * num_src_fields * sizeof(*src_field_buffer__));
+
+  for (size_t i = 0, k = 0; i < collection_size; ++i) {
+    src_field_buffer_[i] =
+      src_field_buffer__ + i * num_src_fields;
+    for (size_t j = 0; j < num_src_fields; ++j, ++k)
+      src_field_buffer_[i][j] = src_field_buffer[k];
+  }
+
+  return src_field_buffer_;
+}
+
+static void * yac_cget_pre_processing(
   int const field_id, int collection_size, int *info, int *ierr) {
 
   *info = (int)NONE;
@@ -1973,7 +2165,10 @@ static struct yac_interpolation * yac_cget_pre_processing(
     yac_get_coupling_field_collection_size(cpl_field),
     "ERROR: collection size does not match with coupling configuration.")
 
-  return yac_get_coupling_field_get_op_interpolation(cpl_field);
+  return
+    (yac_get_coupling_field_get_op_use_raw_exchange(cpl_field))?
+      (void*)yac_get_coupling_field_get_op_interpolation_exchange(cpl_field):
+      (void*)yac_get_coupling_field_get_op_interpolation(cpl_field);
 }
 
 static void yac_get ( int const field_id,
@@ -1994,6 +2189,59 @@ static void yac_get ( int const field_id,
     else
       yac_interpolation_execute_get(interpolation, recv_field);
   }
+}
+
+void yac_get_raw_frac ( int const field_id,
+                        int const collection_size,
+                        double ***src_field_buffer,
+                        double ***src_frac_mask_buffer,
+                        int is_async,
+                        int *info,
+                        int *ierror ) {
+
+  yac_ccheck_field_dimensions(field_id, collection_size, 1, NULL);
+
+  struct yac_interpolation_exchange * interpolation_exchange =
+    yac_cget_pre_processing(field_id, collection_size, info, ierror);
+
+  struct coupling_field * cpl_field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+  int with_frac_mask = yac_get_coupling_field_get_op_with_frac_mask(cpl_field);
+  size_t num_src_fields;
+  yac_coupling_field_get_src_field_buffer_sizes(
+    cpl_field, &num_src_fields, NULL);
+
+  YAC_ASSERT_F(
+    with_frac_mask == (src_frac_mask_buffer != NULL),
+    "ERROR(yac_get_raw_frac): target field \"%s\" was configured %s "
+    "support for fractional masking, but %s source fractional mask buffer "
+    "was provided to this call",
+    yac_get_coupling_field_name(cpl_field), with_frac_mask?"with":"without",
+    with_frac_mask?"no":"a")
+
+  double ** src_field_buffer_ =
+    xmalloc(
+      (size_t)(1 + with_frac_mask) * (size_t)collection_size * num_src_fields *
+      sizeof(*src_field_buffer_));
+
+  size_t k = 0;
+  for (int i = 0; i < collection_size; ++i)
+    for (size_t j = 0; j < num_src_fields; ++j, ++k)
+      src_field_buffer_[k] = src_field_buffer[i][j];
+  if (with_frac_mask)
+    for (int i = 0; i < collection_size; ++i)
+      for (size_t j = 0; j < num_src_fields; ++j, ++k)
+        src_field_buffer_[k] = src_frac_mask_buffer[i][j];
+
+  if ((*ierror == 0) && (interpolation_exchange != NULL)) {
+    if (is_async)
+      yac_interpolation_exchange_execute_get_async(
+        interpolation_exchange, src_field_buffer_, "yac_get_raw_frac");
+    else
+      yac_interpolation_exchange_execute_get(
+        interpolation_exchange, src_field_buffer_, "yac_get_raw_frac");
+  }
+  free(src_field_buffer_);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -2055,13 +2303,265 @@ void yac_cget_async ( int const field_id,
 
 /* ---------------------------------------------------------------------- */
 
-static void get_send_field_pointers(
-  int const field_id,
-  int const collection_size,
-  double * send_field, // send_field[collection_size][nPointSets][Points]
-  double * send_frac_mask,
-  double **** send_field_,
-  double **** send_frac_mask_) {
+void yac_get_raw_frac_ ( int const field_id,
+                         int const collection_size,
+                         double *src_field_buffer, // src_field_buffer
+                                                   //   [collection_size]
+                                                   //   [num_src_fields]
+                                                   //   [src_field_buffer_size[src_field_idx]]
+                         double *src_frac_mask_buffer, // src_field_buffer
+                                                       //   [collection_size]
+                                                       //   [num_src_fields]
+                                                       //   [src_field_buffer_size[src_field_idx]]
+                         int is_async,
+                         int    *info,
+                         int    *ierr ) {
+
+  yac_ccheck_field_dimensions(field_id, collection_size, 1, NULL);
+
+  /* Needed to transfer from Fortran data structure to C */
+  double *** src_field_buffer_ =
+    get_src_field_buffer_pointers(
+      field_id, collection_size, src_field_buffer);
+  double *** src_frac_mask_buffer_ =
+    src_frac_mask_buffer?
+      get_src_field_buffer_pointers(
+        field_id, collection_size, src_frac_mask_buffer):NULL;
+
+  yac_get_raw_frac(
+    field_id, collection_size, src_field_buffer_, src_frac_mask_buffer_,
+    is_async, info, ierr);
+
+  if (src_frac_mask_buffer) {
+    free(src_frac_mask_buffer_[0]);
+    free(src_frac_mask_buffer_);
+  }
+  free(src_field_buffer_[0]);
+  free(src_field_buffer_);
+}
+
+static void yac_get_raw_frac_ptr_ ( int const field_id,
+                                    int const collection_size,
+                                    double **src_field_buffer, // src_field_buffer
+                                                               //   [collection_size*num_src_fields]
+                                                               //   [src_field_buffer_size[src_field_idx]]
+                                    double **src_frac_mask_buffer, // src_frac_mask_buffer
+                                                                   //   [collection_size*num_src_fields]
+                                                                   //   [src_field_buffer_size[src_field_idx]]
+                                    int is_async,
+                                    int    *info,
+                                    int    *ierr ) {
+
+  yac_ccheck_field_dimensions(field_id, collection_size, 1, NULL);
+
+  /* Needed to transfer from Fortran data structure to C */
+  double *** src_field_buffer_ =
+    get_src_field_buffer_pointers_ptr(
+      field_id, (size_t)collection_size, src_field_buffer);
+  double *** src_frac_mask_buffer_ =
+    src_frac_mask_buffer?
+      get_src_field_buffer_pointers_ptr(
+        field_id, (size_t)collection_size, src_frac_mask_buffer):NULL;
+
+  yac_get_raw_frac(
+    field_id, collection_size, src_field_buffer_, src_frac_mask_buffer_,
+    is_async, info, ierr);
+
+  if (src_frac_mask_buffer) {
+    free(src_frac_mask_buffer_[0]);
+    free(src_frac_mask_buffer_);
+  }
+  free(src_field_buffer_[0]);
+  free(src_field_buffer_);
+}
+
+void yac_cget_raw_ ( int const field_id,
+                     int const collection_size,
+                     double *src_field_buffer,  // src_field_buffer
+                                                //   [collection_size]
+                                                //   [num_src_fields]
+                                                //   [src_field_buffer_size[src_field_idx]]
+                     int    *info,
+                     int    *ierr ) {
+
+  yac_get_raw_frac_(
+    field_id, collection_size, src_field_buffer, NULL, 0, info, ierr);
+}
+
+void yac_cget_raw_frac_ ( int const field_id,
+                          int const collection_size,
+                          double *src_field_buffer,  // src_field_buffer
+                                                     //   [collection_size]
+                                                     //   [num_src_fields]
+                                                     //   [src_field_buffer_size[src_field_idx]]
+                         double *src_frac_mask_buffer, // src_frac_mask_buffer
+                                                       //   [collection_size]
+                                                       //   [num_src_fields]
+                                                       //   [src_field_buffer_size[src_field_idx]]
+                          int    *info,
+                          int    *ierr ) {
+
+  yac_get_raw_frac_(
+    field_id, collection_size, src_field_buffer, src_frac_mask_buffer,
+    0, info, ierr);
+}
+
+void yac_cget_raw_ptr_ ( int const field_id,
+                         int const collection_size,
+                         double **src_field_buffer, // src_field_buffer
+                                                    //   [collection_size*num_src_fields]
+                                                    //   [src_field_buffer_size[src_field_idx]]
+                         int    *info,
+                         int    *ierr ) {
+
+  yac_get_raw_frac_ptr_(
+    field_id, collection_size, src_field_buffer, NULL, 0, info, ierr);
+}
+
+void yac_cget_raw_frac_ptr_ ( int const field_id,
+                              int const collection_size,
+                              double **src_field_buffer, // src_field_buffer
+                                                         //   [collection_size*num_src_fields]
+                                                         //   [src_field_buffer_size[src_field_idx]]
+                              double **src_frac_mask_buffer, // src_frac_mask_buffer
+                                                             //   [collection_size]
+                                                             //   [num_src_fields]
+                                                             //   [src_field_buffer_size[src_field_idx]]
+                              int    *info,
+                              int    *ierr ) {
+
+  yac_get_raw_frac_ptr_(
+    field_id, collection_size, src_field_buffer, src_frac_mask_buffer,
+    0, info, ierr);
+}
+
+void yac_cget_raw_async_ ( int const field_id,
+                           int const collection_size,
+                           double *src_field_buffer,  // src_field_buffer
+                                                      //   [collection_size]
+                                                      //   [num_src_fields]
+                                                      //   [src_field_buffer_size[src_field_idx]]
+                           int    *info,
+                           int    *ierr ) {
+
+  yac_get_raw_frac_(
+    field_id, collection_size, src_field_buffer, NULL, 1, info, ierr);
+}
+
+void yac_cget_raw_frac_async_ ( int const field_id,
+                                int const collection_size,
+                                double *src_field_buffer,  // src_field_buffer
+                                                           //   [collection_size]
+                                                           //   [num_src_fields]
+                                                           //   [src_field_buffer_size[src_field_idx]]
+                                double *src_frac_mask_buffer, // src_frac_mask_buffer
+                                                              //   [collection_size]
+                                                              //   [num_src_fields]
+                                                              //   [src_field_buffer_size[src_field_idx]]
+                                int    *info,
+                                int    *ierr ) {
+
+  yac_get_raw_frac_(
+    field_id, collection_size, src_field_buffer, src_frac_mask_buffer,
+    1, info, ierr);
+}
+
+void yac_cget_raw_async_ptr_ ( int const field_id,
+                           int const collection_size,
+                           double **src_field_buffer,  // src_field_buffer
+                                                       //   [collection_size*num_src_fields]
+                                                       //   [src_field_buffer_size[src_field_idx]]
+                           int    *info,
+                           int    *ierr ) {
+
+  yac_get_raw_frac_ptr_(
+    field_id, collection_size, src_field_buffer, NULL, 1, info, ierr);
+}
+
+void yac_cget_raw_frac_async_ptr_ ( int const field_id,
+                                    int const collection_size,
+                                    double **src_field_buffer,  // src_field_buffer
+                                                                //   [collection_size*num_src_fields]
+                                                                //   [src_field_buffer_size[src_field_idx]]
+                                    double **src_frac_mask_buffer, // src_frac_mask_buffer
+                                                                   //   [collection_size*num_src_fields]
+                                                                   //   [src_field_buffer_size[src_field_idx]]
+                                    int    *info,
+                                    int    *ierr ) {
+
+  yac_get_raw_frac_ptr_(
+    field_id, collection_size, src_field_buffer, src_frac_mask_buffer,
+    1, info, ierr);
+}
+
+void yac_cget_raw ( int const field_id,
+                    int collection_size,
+                    double ***src_field_buffer,  // src_field_buffer
+                                                 //   [collection_size]
+                                                 //   [num_src_fields]
+                                                 //   [src_field_buffer_size[src_field_idx]]
+                    int    *info,
+                    int    *ierr ) {
+
+  yac_get_raw_frac(
+    field_id, collection_size, src_field_buffer, NULL, 0, info, ierr);
+}
+
+void yac_cget_raw_async ( int const field_id,
+                          int collection_size,
+                          double ***src_field_buffer,  // src_field_buffer
+                                                       //   [collection_size]
+                                                       //   [num_src_fields]
+                                                       //   [src_field_buffer_size[src_field_idx]]
+                          int    *info,
+                          int    *ierr ) {
+
+
+  yac_get_raw_frac(
+    field_id, collection_size, src_field_buffer, NULL, 1, info, ierr);
+}
+
+void yac_cget_raw_frac ( int const field_id,
+                         int collection_size,
+                         double ***src_field_buffer,  // src_field_buffer
+                                                      //   [collection_size]
+                                                      //   [num_src_fields]
+                                                      //   [src_field_buffer_size[src_field_idx]]
+                         double ***src_frac_mask_buffer, // src_frac_mask_buffer
+                                                         //   [collection_size]
+                                                         //   [num_src_fields]
+                                                         //   [src_field_buffer_size[src_field_idx]]
+                         int    *info,
+                         int    *ierr ) {
+
+  yac_get_raw_frac(
+    field_id, collection_size, src_field_buffer, src_frac_mask_buffer,
+    0, info, ierr);
+}
+
+void yac_cget_raw_frac_async ( int const field_id,
+                               int collection_size,
+                               double ***src_field_buffer,  // src_field_buffer
+                                                            //   [collection_size]
+                                                            //   [num_src_fields]
+                                                            //   [src_field_buffer_size[src_field_idx]]
+                               double ***src_frac_mask_buffer, // src_frac_mask_buffer
+                                                               //   [collection_size]
+                                                               //   [num_src_fields]
+                                                               //   [src_field_buffer_size[src_field_idx]]
+                               int    *info,
+                               int    *ierr ) {
+
+  yac_get_raw_frac(
+    field_id, collection_size, src_field_buffer, src_frac_mask_buffer,
+    1, info, ierr);
+}
+
+/* ---------------------------------------------------------------------- */
+
+static double *** get_send_field_pointers(
+  int field_id, size_t collection_size, double * send_field) {
+  // send_field[collection_size][nPointSets][Points]
 
   struct coupling_field * cpl_field =
     yac_unique_id_to_pointer(field_id, "field_id");
@@ -2078,27 +2578,20 @@ static void get_send_field_pointers(
     num_points[i] = yac_coupling_field_get_data_size(cpl_field, location);
   }
 
-  *send_field_ = xmalloc(collection_size * sizeof(**send_field_));
-  for (int i = 0; i < collection_size; ++i) {
-    (*send_field_)[i] = xmalloc(num_interp_fields * sizeof(***send_field_));
+  double ***send_field_ =
+    xmalloc(collection_size * sizeof(*send_field_));
+  double **send_field__ =
+    xmalloc(collection_size * num_interp_fields * sizeof(*send_field__));
+
+  for (size_t i = 0; i < collection_size; ++i) {
+    send_field_[i] = send_field__ + i * num_interp_fields;
     for (size_t j = 0; j < num_interp_fields; ++j) {
-      (*send_field_)[i][j] = send_field;
+      send_field_[i][j] = send_field;
       send_field += num_points[j];
     }
   }
-  if (send_frac_mask != NULL) {
-    *send_frac_mask_ =
-      xmalloc(collection_size * sizeof(**send_frac_mask_));
-    for (int i = 0; i < collection_size; ++i) {
-      (*send_frac_mask_)[i] =
-        xmalloc(num_interp_fields * sizeof(***send_frac_mask_));
-      for (size_t j = 0; j < num_interp_fields; ++j) {
-        (*send_frac_mask_)[i][j] = send_frac_mask;
-        send_frac_mask += num_points[j];
-      }
-    }
-  }
   free(num_points);
+  return send_field_;
 }
 
 void yac_cput_ ( int const field_id,
@@ -2112,13 +2605,12 @@ void yac_cput_ ( int const field_id,
   yac_ccheck_field_dimensions(field_id, collection_size, -1, NULL);
 
   /* Needed to transfer from Fortran data structure to C */
-  double *** send_field_;
-  get_send_field_pointers(
-    field_id, collection_size, send_field, NULL, &send_field_, NULL);
+  double *** send_field_ =
+    get_send_field_pointers(field_id, collection_size, send_field);
 
   yac_cput ( field_id, collection_size, send_field_, info, ierr );
 
-  for (int i = 0; i < collection_size; ++i) free(send_field_[i]);
+  free(send_field_[0]);
   free(send_field_);
 }
 
@@ -2136,20 +2628,17 @@ void yac_cput_frac_ ( int const field_id,
   yac_ccheck_field_dimensions(field_id, collection_size, -1, NULL);
 
   /* Needed to transfer from Fortran data structure to C */
-  double *** send_field_;
-  double *** send_frac_mask_;
-  get_send_field_pointers(
-    field_id, collection_size, send_field, send_frac_mask,
-    &send_field_, &send_frac_mask_);
+  double *** send_field_ =
+    get_send_field_pointers(field_id, collection_size, send_field);
+  double *** send_frac_mask_ =
+    get_send_field_pointers(field_id, collection_size, send_frac_mask);
 
   yac_cput_frac(
     field_id, collection_size, send_field_, send_frac_mask_, info, ierr);
 
-  for (int i = 0; i < collection_size; ++i) {
-    free(send_field_[i]);
-    free(send_frac_mask_[i]);
-  }
+  free(send_field_[0]);
   free(send_field_);
+  free(send_frac_mask_[0]);
   free(send_frac_mask_);
 }
 
@@ -2282,14 +2771,26 @@ void yac_cwait(int field_id) {
   if (yac_get_coupling_field_exchange_type(cpl_field) == SOURCE) {
     for (
       unsigned put_idx = 0;
-      (put_idx < yac_get_coupling_field_num_puts(cpl_field)); ++put_idx)
-        yac_interpolation_execute_wait(
-          yac_get_coupling_field_put_op_interpolation(cpl_field, put_idx));
+      (put_idx < yac_get_coupling_field_num_puts(cpl_field)); ++put_idx) {
+        if (yac_get_coupling_field_put_op_use_raw_exchange(cpl_field, put_idx))
+          yac_interpolation_exchange_wait(
+            yac_get_coupling_field_put_op_interpolation_exchange(
+              cpl_field, put_idx), "yac_cwait");
+        else
+          yac_interpolation_execute_wait(
+            yac_get_coupling_field_put_op_interpolation(cpl_field, put_idx));
+    }
   }
 
-  if (yac_get_coupling_field_exchange_type(cpl_field) == TARGET)
-    yac_interpolation_execute_wait(
-      yac_get_coupling_field_get_op_interpolation(cpl_field));
+  if (yac_get_coupling_field_exchange_type(cpl_field) == TARGET) {
+    if (yac_get_coupling_field_get_op_use_raw_exchange(cpl_field))
+      yac_interpolation_exchange_wait(
+        yac_get_coupling_field_get_op_interpolation_exchange(cpl_field),
+        "yac_cwait");
+    else
+      yac_interpolation_execute_wait(
+        yac_get_coupling_field_get_op_interpolation(cpl_field));
+  }
 }
 
 /* ---------------------------------------------------------------------- */
@@ -2312,7 +2813,7 @@ void * yac_get_field_get_mask_c2f(int field_id) {
 
 /* ---------------------------------------------------------------------- */
 
-static struct yac_interpolation * yac_cput_pre_processing(
+static void * yac_cput_pre_processing(
   struct coupling_field * cpl_field, unsigned put_idx,
   int const collection_size, double *** send_field,
   double **** send_field_acc_, double *** send_frac_mask,
@@ -2406,10 +2907,15 @@ static struct yac_interpolation * yac_cput_pre_processing(
         }
       }
     } else {
-      *send_field_acc_ = NULL;
-      *send_frac_mask_acc_ = NULL;
+      *send_field_acc_ = send_field;
+      *send_frac_mask_acc_ = send_frac_mask;
     }
-    return yac_get_coupling_field_put_op_interpolation(cpl_field, put_idx);
+    return
+      (yac_get_coupling_field_put_op_use_raw_exchange(cpl_field, put_idx))?
+        (void*)yac_get_coupling_field_put_op_interpolation_exchange(
+          cpl_field, put_idx):
+        (void*)yac_get_coupling_field_put_op_interpolation(
+          cpl_field, put_idx);
   }
 
   /* ------------------------------------------------------------------
@@ -2606,7 +3112,12 @@ static struct yac_interpolation * yac_cput_pre_processing(
    -------------------------------------------------------------------- */
 
   *info = MAX((int)COUPLING, *info);
-  return yac_get_coupling_field_put_op_interpolation(cpl_field, put_idx);
+  return
+    (yac_get_coupling_field_put_op_use_raw_exchange(cpl_field, put_idx))?
+      (void*)yac_get_coupling_field_put_op_interpolation_exchange(
+        cpl_field, put_idx):
+      (void*)yac_get_coupling_field_put_op_interpolation(
+        cpl_field, put_idx);
 }
 
 void yac_cput_frac ( int const field_id,
@@ -2632,7 +3143,8 @@ void yac_cput_frac ( int const field_id,
   YAC_ASSERT(
     (size_t)collection_size ==
     yac_get_coupling_field_collection_size(cpl_field),
-    "ERROR: collection size does not match with coupling configuration.")
+    "ERROR(yac_cput_frac): collection size does not match with "
+    "coupling configuration.")
 
   for (unsigned put_idx = 0;
        put_idx < yac_get_coupling_field_num_puts(cpl_field); ++put_idx) {
@@ -2641,7 +3153,11 @@ void yac_cput_frac ( int const field_id,
     int curr_ierr;
     double *** send_field_acc;
     double *** send_frac_mask_acc;
-    struct yac_interpolation * interpolation =
+
+    int use_raw_exchange =
+      yac_get_coupling_field_put_op_use_raw_exchange(cpl_field, put_idx);
+
+    void * interpolation =
       yac_cput_pre_processing(
         cpl_field, put_idx, collection_size,
         send_field, &send_field_acc,
@@ -2670,19 +3186,21 @@ void yac_cput_frac ( int const field_id,
     if ((*ierr == 0) && (interpolation != NULL)) {
 
       int with_frac_mask =
-        yac_interpolation_with_frac_mask(interpolation);
+        use_raw_exchange?
+          yac_interpolation_exchange_with_frac_mask(interpolation):
+          yac_interpolation_with_frac_mask(interpolation);
 
       YAC_ASSERT_F(
         (with_frac_mask && (send_frac_mask != NULL)) ||
         !with_frac_mask,
-        "ERROR: interpolation for field \"%s\" was built for dynamic "
-        "fractional masking, but no mask was provided",
+        "ERROR(yac_cput_frac): interpolation for field \"%s\" was built for "
+        "dynamic fractional masking, but no mask was provided",
         yac_get_coupling_field_name(cpl_field));
       YAC_ASSERT_F(
         (!with_frac_mask && (send_frac_mask == NULL)) ||
         with_frac_mask,
-        "ERROR: interpolation for field \"%s\" was not built for dynamic "
-        "fractional masking, but a mask was provided",
+        "ERROR(yac_cput_frac): interpolation for field \"%s\" was not built "
+        "for dynamic fractional masking, but a mask was provided",
         yac_get_coupling_field_name(cpl_field));
 
       double *** send_field_ptr =
@@ -2690,11 +3208,35 @@ void yac_cput_frac ( int const field_id,
       double *** send_frac_mask_ptr =
         (send_frac_mask_acc == NULL)?send_frac_mask:send_frac_mask_acc;
 
-      if (with_frac_mask)
-        yac_interpolation_execute_put_frac(
-          interpolation, send_field_ptr, send_frac_mask_ptr);
-      else
-        yac_interpolation_execute_put(interpolation, send_field_ptr);
+      if (use_raw_exchange) {
+
+        size_t num_src_fields =
+          yac_coupling_field_get_num_interp_fields(cpl_field);
+        double const ** send_field_ptr_ =
+          xmalloc(
+            (size_t)(1 + with_frac_mask) * (size_t)collection_size *
+            num_src_fields * sizeof(*send_field_ptr_));
+
+        size_t k = 0;
+        for (int i = 0; i < collection_size; ++i)
+          for (size_t j = 0; j < num_src_fields; ++j, ++k)
+            send_field_ptr_[k] = send_field_ptr[i][j];
+        if (with_frac_mask)
+          for (int i = 0; i < collection_size; ++i)
+            for (size_t j = 0; j < num_src_fields; ++j, ++k)
+              send_field_ptr_[k] = send_frac_mask_ptr[i][j];
+        yac_interpolation_exchange_execute_put(
+          interpolation, send_field_ptr_, "yac_cput_frac");
+
+        free(send_field_ptr_);
+
+      } else {
+        if (with_frac_mask)
+          yac_interpolation_execute_put_frac(
+            interpolation, send_field_ptr, send_frac_mask_ptr);
+        else
+          yac_interpolation_execute_put(interpolation, send_field_ptr);
+      }
     }
   }
 }
@@ -2728,9 +3270,8 @@ void yac_cexchange_ ( int const send_field_id,
   yac_ccheck_field_dimensions(recv_field_id, collection_size, -1, NULL);
 
   /* Needed to transfer from Fortran data structure to C */
-  double *** send_field_;
-  get_send_field_pointers(
-    send_field_id, collection_size, send_field, NULL, &send_field_, NULL);
+  double *** send_field_ =
+    get_send_field_pointers(send_field_id, collection_size, send_field);
   double ** recv_field_ =
     get_recv_field_pointers(recv_field_id, collection_size, recv_field);
 
@@ -2739,8 +3280,90 @@ void yac_cexchange_ ( int const send_field_id,
     send_info, recv_info, ierr);
 
   free(recv_field_);
-  for (int i = 0; i < collection_size; ++i) free(send_field_[i]);
+  free(send_field_[0]);
   free(send_field_);
+}
+
+/* ---------------------------------------------------------------------- */
+
+
+void yac_cexchange_raw_frac_ ( int const send_field_id,
+                               int const recv_field_id,
+                               int const collection_size,
+                               double *send_field, // send_field[collection_size]
+                                                   //           [nPointSets]
+                                                   //           [Points]
+                               double *send_frac_mask, // send_frac_mask[collection_size]
+                                                       //               [nPointSets]
+                                                       //               [Points]
+                               double *src_field_buffer, // src_field_buffer
+                                                         //   [collection_size]
+                                                         //   [num_src_fields]
+                                                         //   [src_field_buffer_size[src_field_idx]]
+                               double *src_frac_mask_buffer, // src_frac_mask_buffer
+                                                             //   [collection_size]
+                                                             //   [num_src_fields]
+                                                             //   [src_field_buffer_size[src_field_idx]]
+                               int    *send_info,
+                               int    *recv_info,
+                               int    *ierr ) {
+
+  yac_ccheck_field_dimensions(send_field_id, collection_size, 1, NULL);
+  yac_ccheck_field_dimensions(recv_field_id, collection_size, -1, NULL);
+
+  /* Needed to transfer from Fortran data structure to C */
+  double *** send_field_ =
+    get_send_field_pointers(send_field_id, collection_size, send_field);
+  double  *** send_frac_mask_ =
+    send_frac_mask?
+      get_send_field_pointers(
+        send_field_id, collection_size, send_frac_mask):NULL;
+  double *** src_field_buffer_ =
+    get_src_field_buffer_pointers(
+      recv_field_id, collection_size, src_field_buffer);
+  double *** src_frac_mask_buffer_ =
+    src_frac_mask_buffer?
+      get_src_field_buffer_pointers(
+        recv_field_id, collection_size, src_frac_mask_buffer):NULL;
+
+  yac_cexchange_raw_frac(
+    send_field_id, recv_field_id, collection_size,
+    send_field_, send_frac_mask_,
+    src_field_buffer_, src_frac_mask_buffer_,
+    send_info, recv_info, ierr);
+
+  if (src_frac_mask_buffer) {
+    free(src_frac_mask_buffer_[0]);
+    free(src_frac_mask_buffer_);
+  }
+  free(src_field_buffer_[0]);
+  free(src_field_buffer_);
+  if (send_frac_mask_) {
+    free(send_frac_mask_[0]);
+    free(send_frac_mask_);
+  }
+  free(send_field_[0]);
+  free(send_field_);
+}
+
+
+void yac_cexchange_raw_ ( int const send_field_id,
+                          int const recv_field_id,
+                          int const collection_size,
+                          double *send_field, // send_field[collection_size]
+                                              //           [nPointSets]
+                                              //           [Points]
+                          double *src_field_buffer,  // src_field_buffer
+                                                     //   [collection_size]
+                                                     //   [num_src_fields]
+                                                     //   [src_field_buffer_size[src_field_idx]]
+                          int    *send_info,
+                          int    *recv_info,
+                          int    *ierr ) {
+
+  yac_cexchange_raw_frac_(
+    send_field_id, recv_field_id, collection_size,
+    send_field, NULL, src_field_buffer, NULL, send_info, recv_info, ierr);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -2764,11 +3387,10 @@ void yac_cexchange_frac_ ( int const send_field_id,
   yac_ccheck_field_dimensions(recv_field_id, collection_size, -1, NULL);
 
   /* Needed to transfer from Fortran data structure to C */
-  double *** send_field_;
-  double *** send_frac_mask_;
-  get_send_field_pointers(
-    send_field_id, collection_size, send_field, send_frac_mask,
-    &send_field_, &send_frac_mask_);
+  double *** send_field_ =
+    get_send_field_pointers(send_field_id, collection_size, send_field);
+  double *** send_frac_mask_ =
+    get_send_field_pointers(send_field_id, collection_size, send_frac_mask);
   double ** recv_field_ =
     get_recv_field_pointers(recv_field_id, collection_size, recv_field);
 
@@ -2777,11 +3399,9 @@ void yac_cexchange_frac_ ( int const send_field_id,
     recv_field_, send_info, recv_info, ierr);
 
   free(recv_field_);
-  for (int i = 0; i < collection_size; ++i) {
-    free(send_field_[i]);
-    free(send_frac_mask_[i]);
-  }
+  free(send_field_[0]);
   free(send_field_);
+  free(send_frac_mask_[0]);
   free(send_frac_mask_);
 }
 
@@ -2811,7 +3431,42 @@ void yac_cexchange_ptr_ ( int const send_field_id,
     send_field_id, recv_field_id, collection_size, send_field_, recv_field,
     send_info, recv_info, ierr);
 
-  for (int i = 0; i < collection_size; ++i) free(send_field_[i]);
+  free(send_field_[0]);
+  free(send_field_);
+}
+
+
+void yac_cexchange_raw_ptr_ ( int const send_field_id,
+                              int const recv_field_id,
+                              int const collection_size,
+                              double ** send_field, // send_field[collection_size *
+                                                    //            nPointSets][Points]
+                              double **src_field_buffer, // src_field_buffer
+                                                         //   [collection_size*num_src_fields]
+                                                         //   [src_field_buffer_size[src_field_idx]]
+                              int    *send_info,
+                              int    *recv_info,
+                              int    *ierr ) {
+
+  yac_ccheck_field_dimensions(send_field_id, collection_size, 1, NULL);
+  yac_ccheck_field_dimensions(recv_field_id, collection_size, -1, NULL);
+
+
+  /* Needed to transfer from Fortran data structure to C */
+  double *** send_field_;
+  get_send_field_pointers_ptr_(
+    send_field_id, collection_size, send_field, NULL, &send_field_, NULL);
+  double *** src_field_buffer_ =
+    get_src_field_buffer_pointers_ptr(
+      recv_field_id, (size_t)collection_size, src_field_buffer);
+
+  yac_cexchange_raw(
+    send_field_id, recv_field_id, collection_size, send_field_,
+    src_field_buffer_, send_info, recv_info, ierr);
+
+  free(src_field_buffer_[0]);
+  free(src_field_buffer_);
+  free(send_field_[0]);
   free(send_field_);
 }
 
@@ -2844,11 +3499,58 @@ void yac_cexchange_frac_ptr_ ( int const send_field_id,
     send_field_id, recv_field_id, collection_size, send_field_, send_frac_mask_,
     recv_field, send_info, recv_info, ierr);
 
-  for (int i = 0; i < collection_size; ++i) {
-    free(send_field_[i]);
-    free(send_frac_mask_[i]);
-  }
+  free(send_field_[0]);
   free(send_field_);
+  free(send_frac_mask_[0]);
+  free(send_frac_mask_);
+}
+
+
+void yac_cexchange_raw_frac_ptr_ ( int const send_field_id,
+                                   int const recv_field_id,
+                                   int const collection_size,
+                                   double ** send_field, // send_field[collection_size *
+                                                         //            nPointSets][Points]
+                                   double ** send_frac_mask, // send_frac_mask[collection_size *
+                                                             //                nPointSets][Points]
+                                   double ** src_field_buffer, // src_field_buffer
+                                                               //   [collection_size*num_src_fields]
+                                                               //   [src_field_buffer_size[src_field_idx]]
+                                   double ** src_frac_mask_buffer, // src_frac_mask_buffer
+                                                                   //   [collection_size*num_src_fields]
+                                                                   //   [src_field_buffer_size[src_field_idx]]
+                                   int    *send_info,
+                                   int    *recv_info,
+                                   int    *ierr ) {
+
+  yac_ccheck_field_dimensions(send_field_id, collection_size, 1, NULL);
+  yac_ccheck_field_dimensions(recv_field_id, collection_size, -1, NULL);
+
+  /* Needed to transfer from Fortran data structure to C */
+  double *** send_field_;
+  double *** send_frac_mask_;
+  get_send_field_pointers_ptr_(
+    send_field_id, collection_size, send_field, send_frac_mask,
+    &send_field_, &send_frac_mask_);
+  double *** src_field_buffer_ =
+    get_src_field_buffer_pointers_ptr(
+      recv_field_id, (size_t)collection_size, src_field_buffer);
+  double *** src_frac_mask_buffer_ =
+    src_frac_mask_buffer?
+      get_src_field_buffer_pointers_ptr(
+        recv_field_id, (size_t)collection_size, src_frac_mask_buffer):NULL;
+
+  yac_cexchange_raw_frac(
+    send_field_id, recv_field_id, collection_size, send_field_, send_frac_mask_,
+    src_field_buffer_, src_frac_mask_buffer_, send_info, recv_info, ierr);
+
+  free(src_frac_mask_buffer_[0]);
+  free(src_frac_mask_buffer_);
+  free(src_field_buffer_[0]);
+  free(src_field_buffer_);
+  free(send_field_[0]);
+  free(send_field_);
+  free(send_frac_mask_[0]);
   free(send_frac_mask_);
 }
 
@@ -2988,7 +3690,213 @@ void yac_cexchange_frac ( int const send_field_id,
   }
 }
 
+void yac_cexchange_raw_frac ( int const send_field_id,
+                              int const recv_field_id,
+                              int const collection_size,
+                              double *** const send_field, // send_field[collection_size]
+                                                           //           [nPointSets][Points]
+                              double *** const send_frac_mask, // send_frac_mask[collection_size]
+                                                               //               [nPointSets][Points]
+                              double ***src_field_buffer,  // source field buffer
+                                                            //   [collection_size]
+                                                            //   [num_src_fields]
+                                                            //   [src_field_buffer_size[src_field_idx]]
+                              double ***src_frac_mask_buffer,  // source fractional mask buffer
+                                                               //   [collection_size]
+                                                               //   [num_src_fields]
+                                                               //   [src_field_buffer_size[src_field_idx]]
+                              int    *send_info,
+                              int    *recv_info,
+                              int    *ierr ) {
 
+  yac_ccheck_field_dimensions(send_field_id, collection_size, 1, NULL);
+  yac_ccheck_field_dimensions(recv_field_id, collection_size, -1, NULL);
+
+  *send_info = NONE;
+  *ierr = -1;
+
+  struct coupling_field * send_cpl_field =
+    yac_unique_id_to_pointer(send_field_id, "send_field_id");
+  struct coupling_field * recv_cpl_field =
+    yac_unique_id_to_pointer(recv_field_id, "recv_field_id");
+
+  int with_frac_mask =
+    (yac_get_coupling_field_exchange_type(recv_cpl_field) == TARGET) &&
+    yac_get_coupling_field_get_op_with_frac_mask(recv_cpl_field);
+
+  YAC_ASSERT_F(
+    with_frac_mask == (src_frac_mask_buffer != NULL),
+    "ERROR(yac_cexchange_raw_frac): target field \"%s\" was configured %s "
+    "support for fractional masking, but %s source fractional mask buffer "
+    "was provided to this call",
+    yac_get_coupling_field_name(recv_cpl_field),
+    (with_frac_mask?"with":"without"), (with_frac_mask?"no":"a"))
+
+  if (yac_get_coupling_field_exchange_type(send_cpl_field) != SOURCE) {
+    if (with_frac_mask)
+      yac_cget_raw_frac(
+        recv_field_id, collection_size, src_field_buffer, src_frac_mask_buffer,
+        recv_info, ierr);
+    else
+      yac_cget_raw(
+        recv_field_id, collection_size, src_field_buffer, recv_info, ierr);
+    return;
+  }
+
+  YAC_ASSERT(
+    (size_t)collection_size ==
+    yac_get_coupling_field_collection_size(send_cpl_field),
+    "ERROR(yac_cexchange_raw_frac): "
+    "collection size does not match with coupling configuration.")
+
+  YAC_ASSERT(
+    yac_get_coupling_field_num_puts(send_cpl_field) == 1,
+    "ERROR(yac_cexchange_raw_frac): "
+    "more than one put per field is not supported for yac_cexchange_frac.")
+
+  YAC_ASSERT_F(
+    yac_get_coupling_field_put_op_use_raw_exchange(send_cpl_field, 0),
+    "ERROR(yac_cexchange_raw_frac): "
+    "source field \"%s\" is not configured for raw data exchange",
+    yac_get_coupling_field_name(send_cpl_field))
+
+  int send_action;
+  int send_ierr;
+  double *** send_field_acc;
+  double *** send_frac_mask_acc;
+  struct yac_interpolation_exchange * put_interpolation_exchange =
+    yac_cput_pre_processing(
+      send_cpl_field, 0, collection_size, send_field,
+      &send_field_acc, send_frac_mask, &send_frac_mask_acc,
+      &send_action, &send_ierr);
+
+  YAC_ASSERT_F(
+    yac_interpolation_exchange_with_frac_mask(put_interpolation_exchange) ==
+    with_frac_mask,
+    "ERROR(yac_cexchange_raw_frac): fractional mask configuration for "
+    "source field \"%s\" and target field \"%s\" does not match",
+    yac_get_coupling_field_name(send_cpl_field),
+    yac_get_coupling_field_name(recv_cpl_field));
+
+  YAC_ASSERT_F(
+    with_frac_mask == (send_frac_mask != NULL),
+    "ERROR(yac_cexchange_raw_frac): source field \"%s\" was configured %s "
+    "support for fractional masking, but %s fractional mask "
+    "was provided to this call",
+    yac_get_coupling_field_name(send_cpl_field),
+    (with_frac_mask?"with":"without"), (with_frac_mask?"no":"a"))
+
+  *send_info = MAX(*send_info, send_action);
+  *ierr = MAX(*ierr, send_ierr);
+
+  /* ------------------------------------------------------------------
+     return in case we are already beyond the end of the run for the puts
+     or there is nothing to be done for the current put
+     ------------------------------------------------------------------ */
+  if ((send_action == OUT_OF_BOUND) ||
+      (send_action == NONE) ||
+      (send_action == REDUCTION)) {
+    if (with_frac_mask)
+      yac_cget_raw_frac(
+        recv_field_id, collection_size, src_field_buffer, src_frac_mask_buffer,
+        recv_info, ierr);
+    else
+      yac_cget_raw(
+        recv_field_id, collection_size, src_field_buffer, recv_info, ierr);
+    return;
+  }
+
+  /* ------------------------------------------------------------------
+     check the get
+     ------------------------------------------------------------------ */
+
+  struct yac_interpolation_exchange * get_interpolation_exchange =
+    yac_cget_pre_processing(recv_field_id, collection_size, recv_info, ierr);
+
+  /* ------------------------------------------------------------------
+     do the required exchanges
+     ------------------------------------------------------------------ */
+
+  if (*ierr == 0) {
+
+    size_t num_src_fields;
+    yac_coupling_field_get_src_field_buffer_sizes(
+      recv_cpl_field, &num_src_fields, NULL);
+
+    double const ** send_field_ptr_ =
+      xmalloc(
+        (size_t)(1 + with_frac_mask) * (size_t)collection_size *
+        num_src_fields * sizeof(*send_field_ptr_));
+
+    size_t k = 0;
+    for (int i = 0; i < collection_size; ++i)
+      for (size_t j = 0; j < num_src_fields; ++j, ++k)
+        send_field_ptr_[k] = send_field_acc[i][j];
+    if (with_frac_mask)
+      for (int i = 0; i < collection_size; ++i)
+        for (size_t j = 0; j < num_src_fields; ++j, ++k)
+          send_field_ptr_[k] = send_frac_mask_acc[i][j];
+
+    // if the get is active
+    if (get_interpolation_exchange != NULL) {
+
+      YAC_ASSERT(
+        get_interpolation_exchange == put_interpolation_exchange,
+        "ERROR(yac_cexchange_raw_frac): "
+        "send_field_id and recv_field_id do not match")
+
+      YAC_ASSERT_F(
+        !with_frac_mask || (src_frac_mask_buffer != NULL),
+        "ERROR(yac_cexchange_raw_frac): "
+        "source field \"%s\" is configured for fractional masking, "
+        "but no respective buffer was provided",
+        yac_get_coupling_field_name(send_cpl_field))
+
+      double ** src_field_buffer_ =
+        xmalloc(
+          (size_t)(1 + with_frac_mask) * (size_t)collection_size *
+          num_src_fields * sizeof(*src_field_buffer_));
+
+      size_t k = 0;
+      for (int i = 0; i < collection_size; ++i)
+        for (size_t j = 0; j < num_src_fields; ++j, ++k)
+          src_field_buffer_[k] = src_field_buffer[i][j];
+      if (with_frac_mask)
+        for (int i = 0; i < collection_size; ++i)
+          for (size_t j = 0; j < num_src_fields; ++j, ++k)
+            src_field_buffer_[k] = src_frac_mask_buffer[i][j];
+
+      yac_interpolation_exchange_execute(
+        put_interpolation_exchange, send_field_ptr_, src_field_buffer_,
+        "yac_cexchange_raw_frac");
+
+      free(src_field_buffer_);
+
+    } else {
+
+      YAC_ASSERT_F(
+        (with_frac_mask && (send_frac_mask != NULL)) ||
+        !with_frac_mask,
+        "ERROR(yac_cexchange_raw_frac): "
+        "interpolation for field \"%s\" was built for dynamic "
+        "fractional masking, but no mask was provided",
+        yac_get_coupling_field_name(send_cpl_field));
+      YAC_ASSERT_F(
+        (!with_frac_mask && (send_frac_mask == NULL)) ||
+        with_frac_mask,
+        "ERROR(yac_cexchange_raw_frac): "
+        "interpolation for field \"%s\" was not built for dynamic "
+        "fractional masking, but a mask was provided",
+        yac_get_coupling_field_name(send_cpl_field));
+
+      // just execute the put
+      yac_interpolation_exchange_execute_put(
+        put_interpolation_exchange, send_field_ptr_,
+        "yac_cexchange_raw_frac");
+    }
+    free(send_field_ptr_);
+  }
+}
 
 void yac_cexchange ( int const send_field_id,
                      int const recv_field_id,
@@ -3003,6 +3911,24 @@ void yac_cexchange ( int const send_field_id,
   yac_cexchange_frac(
     send_field_id, recv_field_id, collection_size,
     send_field, NULL, recv_field, send_info, recv_info, ierr);
+}
+
+void yac_cexchange_raw ( int const send_field_id,
+                         int const recv_field_id,
+                         int const collection_size,
+                         double *** const send_field, // send_field[collection_size]
+                                                      //           [nPointSets][Points]
+                         double ***src_field_buffer,  // src_field_buffer
+                                                      //   [collection_size]
+                                                      //   [num_src_fields]
+                                                      //   [src_field_buffer_size[src_field_idx]]
+                         int    *send_info,
+                         int    *recv_info,
+                         int    *ierr ) {
+
+  yac_cexchange_raw_frac(
+    send_field_id, recv_field_id, collection_size,
+    send_field, NULL, src_field_buffer, NULL, send_info, recv_info, ierr);
 }
 
 /* ---------------------------------------------------------------------- */

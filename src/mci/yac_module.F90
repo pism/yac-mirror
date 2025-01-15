@@ -60,7 +60,7 @@ module yac
 
   integer, parameter :: YAC_MAX_CHARLEN = 132
   integer, parameter :: YAC_MPI_FINT_KIND = YAC_MPI_FINT_FC_KIND
-
+  double precision, parameter :: YAC_FRAC_MASK_NO_VALUE = 133713371337.0d0
 
   !----------------------------------------------------------------------
   !>
@@ -1493,6 +1493,116 @@ module yac
 
   !----------------------------------------------------------------------
   !>
+  !!   Fortran interface for checking the source field buffer sizes
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+
+    subroutine yac_fcheck_src_field_buffer_size( field_id,        &
+                                                 collection_size, &
+                                                 src_field_buffer_size )
+
+      integer, intent (in) :: field_id              !<[IN] field handle
+      integer, intent (in) :: collection_size       !<[IN] collection size
+      integer, intent (in) :: src_field_buffer_size !<[IN] source field buffer size
+                                                    !!     (SUM(src_field_buffer_sizes(:))
+
+    end subroutine yac_fcheck_src_field_buffer_size
+
+    subroutine yac_fcheck_src_field_buffer_sizes( field_id,        &
+                                                  num_src_fields,  &
+                                                  collection_size, &
+                                                  src_field_buffer_sizes )
+
+      integer, intent (in) :: field_id        !<[IN] field handle
+      integer, intent (in) :: num_src_fields  !<[IN] number of source fields
+      integer, intent (in) :: collection_size !<[IN] collection size
+      integer, intent (in) :: src_field_buffer_sizes(num_src_fields)
+                                              !<[IN] source field buffer size
+                                              !!     (SUM(src_field_buffer_sizes(:))
+
+    end subroutine yac_fcheck_src_field_buffer_sizes
+
+  end interface
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for getting interpolation information for
+  !!   raw data exchange
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+
+    !> Get interpolation information for raw data exchange
+    !! @param[in]  field_id
+    !! @param[out] frac_mask_fallback_value fractional masking fallback value
+    !! @param[out] scaling_factor           scaling factor
+    !! @param[out] scaling_summand          scaling summand
+    !!
+    !! @param[out] num_fixed_values         number of fixed values
+    !! @param[out] fixed_values             array of fixed values
+    !! @param[out] num_tgt_per_fixed_value  number of target points per fixed
+    !!                                      value
+    !! @param[out] tgt_idx_fixed            local target point indices that
+    !!                                      receive a fixed value
+    !!
+    !! @param[out] num_wgt_tgt              number of target points receiving a
+    !!                                      weighted sum of source points
+    !! @param[out] wgt_tgt_idx              local target point indices that
+    !!                                      receive weighted sum of source points
+    !! @param[out] num_src_per_tgt          number of source points per target
+    !!                                      point
+    !! @param[out] weights                  weights
+    !! @param[out] src_field_idx            source field indices
+    !! @param[out] src_idx                  source field buffer indices
+    !! @param[out] num_src_fields           number of source fields
+    !! @param[out] src_field_buffer_sizes   buffer sizes of source field buffers
+    !! @remark If a coupling is configured for raw data exchange, target
+    !!         processes can extract once all information required to execute
+    !!         the interpolation by hand.
+    !! @remark The user is responsible for deallocating the memory associated
+    !!         with returned arrays.
+    subroutine yac_fget_raw_interp_weights_data ( &
+      field_id,                                   &
+      frac_mask_fallback_value,                   &
+      scaling_factor,                             &
+      scaling_summand,                            &
+      num_fixed_values,                           &
+      fixed_values,                               &
+      num_tgt_per_fixed_value,                    &
+      tgt_idx_fixed,                              &
+      num_wgt_tgt,                                &
+      wgt_tgt_idx,                                &
+      num_src_per_tgt,                            &
+      weights,                                    &
+      src_field_idx,                              &
+      src_idx,                                    &
+      num_src_fields,                             &
+      src_field_buffer_sizes )
+
+      integer, intent (in) :: field_id
+      double precision, intent(out) :: frac_mask_fallback_value
+      double precision, intent(out) :: scaling_factor
+      double precision, intent(out) :: scaling_summand
+      integer, intent(out) :: num_fixed_values
+      double precision, allocatable, intent(out) :: fixed_values(:)
+      integer, allocatable, intent(out) :: num_tgt_per_fixed_value(:)
+      integer, allocatable, intent(out) :: tgt_idx_fixed(:)
+      integer, intent(out) :: num_wgt_tgt
+      integer, allocatable, intent(out) :: wgt_tgt_idx(:)
+      integer, allocatable, intent(out) :: num_src_per_tgt(:)
+      double precision, allocatable, intent(out) :: weights(:)
+      integer, allocatable, intent(out) :: src_field_idx(:)
+      integer, allocatable, intent(out) :: src_idx(:)
+      integer, intent(out) :: num_src_fields
+      integer, allocatable, intent(out) :: src_field_buffer_sizes(:)
+    end subroutine yac_fget_raw_interp_weights_data
+  end interface
+
+  !----------------------------------------------------------------------
+  !>
   !!   Fortran interface for sending coupling fields
   !!
   !----------------------------------------------------------------------
@@ -1822,6 +1932,188 @@ module yac
 
   !----------------------------------------------------------------------
   !>
+  !!   Fortran interface for receiving coupling fields using raw exchange
+  !!
+  !----------------------------------------------------------------------
+
+  interface yac_fget_raw
+
+     subroutine yac_fget_raw_real ( field_id,              &
+                                    src_field_buffer_size, &
+                                    collection_size,       &
+                                    src_field_buffer,      &
+                                    info,                  &
+                                    ierror )
+
+       integer, intent (in)  :: field_id              !< [IN] field identifier
+       integer, intent (in)  :: src_field_buffer_size !< [IN] source buffer size
+                                                      !! (SUM(src_field_buffer_sizes(:)))
+       integer, intent (in)  :: collection_size       !< [IN] number of vertical level or bundles
+       real, intent (out)    :: &
+         src_field_buffer(src_field_buffer_size, collection_size)
+                                                      !< [OUT] returned source field buffer
+       integer, intent (out) :: info                  !< [OUT] returned info
+       integer, intent (out) :: ierror                !< [OUT] returned error handler
+
+     end subroutine yac_fget_raw_real
+
+     subroutine yac_fget_raw_real_ptr ( field_id,         &
+                                        num_src_fields,   &
+                                        collection_size,  &
+                                        src_field_buffer, &
+                                        info,             &
+                                        ierror )
+
+       import :: yac_real_ptr
+
+       integer, intent (in)  :: field_id        !< [IN] field identifier
+       integer, intent (in)  :: num_src_fields  !< [IN] number source fields
+       integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
+       type(yac_real_ptr), intent(inout) :: &
+         src_field_buffer(num_src_fields, collection_size)
+                                                !< [INOUT] returned source field buffer
+       integer, intent (out) :: info            !< [OUT] returned info
+       integer, intent (out) :: ierror          !< [OUT] returned error handler
+
+     end subroutine yac_fget_raw_real_ptr
+
+     subroutine yac_fget_raw_dble ( field_id,              &
+                                    src_field_buffer_size, &
+                                    collection_size,       &
+                                    src_field_buffer,      &
+                                    info,                  &
+                                    ierror )
+
+       integer, intent (in)  :: field_id              !< [IN] field identifier
+       integer, intent (in)  :: src_field_buffer_size !< [IN] source buffer size
+                                                      !! (SUM(src_field_buffer_sizes(:)))
+       integer, intent (in)  :: collection_size       !< [IN] number of vertical level or bundles
+       double precision, intent (out) :: &
+         src_field_buffer(src_field_buffer_size, collection_size)
+                                                      !< [OUT] returned source field buffer
+       integer, intent (out) :: info                  !< [OUT] returned info
+       integer, intent (out) :: ierror                !< [OUT] returned error handler
+
+     end subroutine yac_fget_raw_dble
+
+     subroutine yac_fget_raw_dble_ptr ( field_id,         &
+                                        num_src_fields,   &
+                                        collection_size,  &
+                                        src_field_buffer, &
+                                        info,             &
+                                        ierror )
+
+       import :: yac_dble_ptr
+
+       integer, intent (in)  :: field_id        !< [IN] field identifier
+       integer, intent (in)  :: num_src_fields  !< [IN] number of source fields
+       integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
+       type(yac_dble_ptr), intent(inout) :: &
+         src_field_buffer(num_src_fields, collection_size)
+                                                !< [INOUT] returned source field buffer
+       integer, intent (out) :: info            !< [OUT] returned info
+       integer, intent (out) :: ierror          !< [OUT] returned error handler
+
+     end subroutine yac_fget_raw_dble_ptr
+
+     subroutine yac_fget_raw_frac_real ( field_id,              &
+                                         src_field_buffer_size, &
+                                         collection_size,       &
+                                         src_field_buffer,      &
+                                         src_frac_mask_buffer,  &
+                                         info,                  &
+                                         ierror )
+
+       integer, intent (in)  :: field_id              !< [IN] field identifier
+       integer, intent (in)  :: src_field_buffer_size !< [IN] source buffer size
+                                                      !! (SUM(src_field_buffer_sizes(:)))
+       integer, intent (in)  :: collection_size       !< [IN] number of vertical level or bundles
+       real, intent (out)    :: &
+         src_field_buffer(src_field_buffer_size, collection_size)
+                                                      !< [OUT] returned source field buffer
+       real, intent (out)    :: &
+         src_frac_mask_buffer(src_field_buffer_size, collection_size)
+                                                      !< [OUT] returned source fractional mask buffer
+       integer, intent (out) :: info                  !< [OUT] returned info
+       integer, intent (out) :: ierror                !< [OUT] returned error handler
+
+     end subroutine yac_fget_raw_frac_real
+
+     subroutine yac_fget_raw_frac_real_ptr ( field_id,             &
+                                             num_src_fields,       &
+                                             collection_size,      &
+                                             src_field_buffer,     &
+                                             src_frac_mask_buffer, &
+                                             info,                 &
+                                             ierror )
+
+       import :: yac_real_ptr
+
+       integer, intent (in)  :: field_id        !< [IN] field identifier
+       integer, intent (in)  :: num_src_fields  !< [IN] number source fields
+       integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
+       type(yac_real_ptr), intent(inout) :: &
+         src_field_buffer(num_src_fields, collection_size)
+                                                !< [INOUT] returned source field buffer
+       type(yac_real_ptr), intent(inout) :: &
+         src_frac_mask_buffer(num_src_fields, collection_size)
+                                                !< [INOUT] returned source fractional mask buffer
+       integer, intent (out) :: info            !< [OUT] returned info
+       integer, intent (out) :: ierror          !< [OUT] returned error handler
+
+     end subroutine yac_fget_raw_frac_real_ptr
+
+     subroutine yac_fget_raw_frac_dble ( field_id,              &
+                                         src_field_buffer_size, &
+                                         collection_size,       &
+                                         src_field_buffer,      &
+                                         src_frac_mask_buffer,  &
+                                         info,                  &
+                                         ierror )
+
+       integer, intent (in)  :: field_id              !< [IN] field identifier
+       integer, intent (in)  :: src_field_buffer_size !< [IN] source buffer size
+                                                      !! (SUM(src_field_buffer_sizes(:)))
+       integer, intent (in)  :: collection_size       !< [IN] number of vertical level or bundles
+       double precision, intent (out) :: &
+         src_field_buffer(src_field_buffer_size, collection_size)
+                                                      !< [OUT] returned source field buffer
+       double precision, intent (out) :: &
+         src_frac_mask_buffer(src_field_buffer_size, collection_size)
+                                                      !< [OUT] returned source fractional mask buffer
+       integer, intent (out) :: info                  !< [OUT] returned info
+       integer, intent (out) :: ierror                !< [OUT] returned error handler
+
+     end subroutine yac_fget_raw_frac_dble
+
+     subroutine yac_fget_raw_frac_dble_ptr ( field_id,             &
+                                             num_src_fields,       &
+                                             collection_size,      &
+                                             src_field_buffer,     &
+                                             src_frac_mask_buffer, &
+                                             info,                 &
+                                             ierror )
+
+       import :: yac_dble_ptr
+
+       integer, intent (in)  :: field_id        !< [IN] field identifier
+       integer, intent (in)  :: num_src_fields  !< [IN] number of source fields
+       integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
+       type(yac_dble_ptr), intent(inout) :: &
+         src_field_buffer(num_src_fields, collection_size)
+                                                !< [INOUT] returned source field buffer
+       type(yac_dble_ptr), intent(inout) :: &
+         src_frac_mask_buffer(num_src_fields, collection_size)
+                                                !< [INOUT] returned source fractional mask buffer
+       integer, intent (out) :: info            !< [OUT] returned info
+       integer, intent (out) :: ierror          !< [OUT] returned error handler
+
+     end subroutine yac_fget_raw_frac_dble_ptr
+
+  end interface yac_fget_raw
+
+  !----------------------------------------------------------------------
+  !>
   !!   Fortran interface for asynchronous receiving coupling fields
   !!
   !----------------------------------------------------------------------
@@ -1845,6 +2137,61 @@ module yac
      end subroutine yac_fget_async_dble_ptr
 
   end interface yac_fget_async
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for asynchronous receiving coupling fields
+  !!   using raw exchange
+  !!
+  !----------------------------------------------------------------------
+
+  interface yac_fget_raw_async
+
+     subroutine yac_fget_raw_async_dble_ptr ( field_id,         &
+                                              num_src_fields,   &
+                                              collection_size,  &
+                                              src_field_buffer, &
+                                              info,             &
+                                              ierror )
+
+       import :: yac_dble_ptr
+
+       integer, intent (in)  :: field_id        !< [IN] field identifier
+       integer, intent (in)  :: num_src_fields  !< [IN] number of source fields
+       integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
+       type(yac_dble_ptr), intent(inout) :: &
+         src_field_buffer(num_src_fields, collection_size)
+                                                !< [INOUT] returned source field buffer
+       integer, intent (out) :: info            !< [OUT] returned info
+       integer, intent (out) :: ierror          !< [OUT] returned error handler
+
+     end subroutine yac_fget_raw_async_dble_ptr
+
+     subroutine yac_fget_raw_frac_async_dble_ptr ( field_id,             &
+                                                   num_src_fields,       &
+                                                   collection_size,      &
+                                                   src_field_buffer,     &
+                                                   src_frac_mask_buffer, &
+                                                   info,                 &
+                                                   ierror )
+
+       import :: yac_dble_ptr
+
+       integer, intent (in)  :: field_id        !< [IN] field identifier
+       integer, intent (in)  :: num_src_fields  !< [IN] number of source fields
+       integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
+       type(yac_dble_ptr), intent(inout) :: &
+         src_field_buffer(num_src_fields, collection_size)
+                                                !< [INOUT] returned source field buffer
+       type(yac_dble_ptr), intent(inout) :: &
+         src_frac_mask_buffer(num_src_fields, collection_size)
+                                                !< [INOUT] returned source fractional mask buffer
+       integer, intent (out) :: info            !< [OUT] returned info
+       integer, intent (out) :: ierror          !< [OUT] returned error handler
+
+     end subroutine yac_fget_raw_frac_async_dble_ptr
+
+  end interface yac_fget_raw_async
 
   !----------------------------------------------------------------------
   !>
@@ -2241,6 +2588,404 @@ module yac
      end subroutine yac_fexchange_frac_single_pointset_dble
 
   end interface yac_fexchange
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for exchanging coupling fields
+  !!   using raw data exchange
+  !!
+  !----------------------------------------------------------------------
+
+  interface yac_fexchange_raw
+
+     subroutine yac_fexchange_raw_real ( send_field_id,         &
+                                         recv_field_id,         &
+                                         send_nbr_hor_points,   &
+                                         send_nbr_pointsets,    &
+                                         src_field_buffer_size, &
+                                         collection_size,       &
+                                         send_field,            &
+                                         src_field_buffer,      &
+                                         send_info,             &
+                                         recv_info,             &
+                                         ierror )
+
+       integer, intent (in)  :: send_field_id         !< [IN] field identifier
+       integer, intent (in)  :: recv_field_id         !< [IN] field identifier
+       integer, intent (in)  :: send_nbr_hor_points   !< [IN] number of horizontal send points
+       integer, intent (in)  :: send_nbr_pointsets    !< [IN] number of send point sets
+       integer, intent (in)  :: src_field_buffer_size !< [IN] source field buffer size
+                                                      !!      (SUM(src_field_buffer_sizes(:)))
+       integer, intent (in)  :: collection_size       !< [IN] number of vertical level or bundles
+       real, intent (in)     :: &
+        send_field(send_nbr_hor_points, send_nbr_pointsets, collection_size)
+                                                      !< [IN] send field
+       real, intent (out)    :: &
+         src_field_buffer(src_field_buffer_size, collection_size)
+                                                      !< [OUT] returned source field buffer
+       integer, intent (out) :: send_info             !< [OUT] returned send info
+       integer, intent (out) :: recv_info             !< [OUT] returned recv info
+       integer, intent (out) :: ierror                !< [OUT] returned error
+
+     end subroutine yac_fexchange_raw_real
+
+     subroutine yac_fexchange_raw_real_ptr ( send_field_id,      &
+                                             recv_field_id,      &
+                                             send_nbr_pointsets, &
+                                             collection_size,    &
+                                             send_field,         &
+                                             src_field_buffer,   &
+                                             send_info,          &
+                                             recv_info,          &
+                                             ierror )
+
+       import :: yac_real_ptr
+
+       integer, intent (in)               :: send_field_id      !< [IN] send field identifier
+       integer, intent (in)               :: recv_field_id      !< [IN] recv field identifier
+       integer, intent (in)               :: send_nbr_pointsets !< [IN] number of send point sets
+       integer, intent (in)               :: collection_size    !< [IN] number of vertical level or bundles
+       type(yac_real_ptr), intent (in)    :: &
+         send_field(send_nbr_pointsets, collection_size)        !< [IN] send field
+       type(yac_real_ptr), intent (inout) :: &
+         src_field_buffer(send_nbr_pointsets, collection_size)  !< [INOUT] returned source field buffer
+       integer, intent (out)              :: send_info          !< [OUT] returned send info
+       integer, intent (out)              :: recv_info          !< [OUT] returned recv info
+       integer, intent (out)              :: ierror             !< [OUT] returned error
+
+     end subroutine yac_fexchange_raw_real_ptr
+
+     subroutine yac_fexchange_raw_single_pointset_real ( send_field_id,         &
+                                                         recv_field_id,         &
+                                                         send_nbr_hor_points,   &
+                                                         src_field_buffer_size, &
+                                                         collection_size,       &
+                                                         send_field,            &
+                                                         src_field_buffer,      &
+                                                         send_info,             &
+                                                         recv_info,             &
+                                                         ierror )
+
+       integer, intent (in)  :: send_field_id         !< [IN] send field identifier
+       integer, intent (in)  :: recv_field_id         !< [IN] recv field identifier
+       integer, intent (in)  :: send_nbr_hor_points   !< [IN] number of horizontal send points
+       integer, intent (in)  :: src_field_buffer_size !< [IN] source field buffer size
+       integer, intent (in)  :: collection_size       !< [IN] number of vertical level or bundles
+       real, intent (in)     :: send_field(send_nbr_hor_points, &
+                                           collection_size)
+                                                      !< [IN] send field
+       real, intent (out) :: &
+         src_field_buffer(src_field_buffer_size, collection_size)
+                                                      !< [OUT] source field buffer
+       integer, intent (out) :: send_info             !< [OUT] returned send info
+       integer, intent (out) :: recv_info             !< [OUT] returned recv info
+       integer, intent (out) :: ierror                !< [OUT] returned error
+
+     end subroutine yac_fexchange_raw_single_pointset_real
+
+     subroutine yac_fexchange_raw_dble ( send_field_id,         &
+                                         recv_field_id,         &
+                                         send_nbr_hor_points,   &
+                                         send_nbr_pointsets,    &
+                                         src_field_buffer_size, &
+                                         collection_size,       &
+                                         send_field,            &
+                                         src_field_buffer,      &
+                                         send_info,             &
+                                         recv_info,             &
+                                         ierror )
+
+       integer, intent (in)  :: send_field_id         !< [IN] send field identifier
+       integer, intent (in)  :: recv_field_id         !< [IN] recv field identifier
+       integer, intent (in)  :: send_nbr_hor_points   !< [IN] number of horizontal send points
+       integer, intent (in)  :: send_nbr_pointsets    !< [IN] number of send point sets
+       integer, intent (in)  :: src_field_buffer_size !< [IN] source field buffer size
+                                                      !!      (SUM(src_field_buffer_sizes(:)))
+       integer, intent (in)  :: collection_size       !< [IN] number of vertical level or bundles
+       double precision, intent (in)  ::                        &
+                                send_field(send_nbr_hor_points, &
+                                           send_nbr_pointsets,  &
+                                           collection_size)
+                                                      !< [IN] send field
+       double precision, intent (out) :: &
+        src_field_buffer(src_field_buffer_size, collection_size)
+                                                      !< [OUT] source field buffer
+       integer, intent (out) :: send_info             !< [OUT] returned send info
+       integer, intent (out) :: recv_info             !< [OUT] returned recv info
+       integer, intent (out) :: ierror                !< [OUT] returned error
+
+     end subroutine yac_fexchange_raw_dble
+
+     subroutine yac_fexchange_raw_dble_ptr ( send_field_id,      &
+                                             recv_field_id,      &
+                                             send_nbr_pointsets, &
+                                             collection_size,    &
+                                             send_field,         &
+                                             src_field_buffer,   &
+                                             send_info,          &
+                                             recv_info,          &
+                                             ierror )
+
+       import :: yac_dble_ptr
+
+       integer, intent (in)               :: send_field_id      !< [IN] send field identifier
+       integer, intent (in)               :: recv_field_id      !< [IN] recv field identifier
+       integer, intent (in)               :: send_nbr_pointsets !< [IN] number of send point sets
+       integer, intent (in)               :: collection_size    !< [IN] number of vertical level or bundles
+       type(yac_dble_ptr), intent (in)    :: &
+         send_field(send_nbr_pointsets, collection_size)        !< [IN] send field
+       type(yac_dble_ptr), intent (inout) :: &
+         src_field_buffer(send_nbr_pointsets, collection_size)  !< [INOUT] source field buffer
+       integer, intent (out)              :: send_info          !< [OUT] returned send info
+       integer, intent (out)              :: recv_info          !< [OUT] returned recv info
+       integer, intent (out)              :: ierror             !< [OUT] returned error
+
+     end subroutine yac_fexchange_raw_dble_ptr
+
+     subroutine yac_fexchange_raw_single_pointset_dble ( send_field_id,         &
+                                                         recv_field_id,         &
+                                                         send_nbr_hor_points,   &
+                                                         src_field_buffer_size, &
+                                                         collection_size,       &
+                                                         send_field,            &
+                                                         src_field_buffer,      &
+                                                         send_info,             &
+                                                         recv_info,             &
+                                                         ierror )
+
+       integer, intent (in)          :: send_field_id         !< [IN] send field identifier
+       integer, intent (in)          :: recv_field_id         !< [IN] recv field identifier
+       integer, intent (in)          :: send_nbr_hor_points   !< [IN] number of horizontal send points
+       integer, intent (in)          :: src_field_buffer_size !< [IN] source field buffer size
+       integer, intent (in)          :: collection_size       !< [IN] number of vertical level or bundles
+       double precision, intent (in) :: &
+         send_field(send_nbr_hor_points, collection_size)     !< [IN] send field
+       double precision, intent (out) :: &
+         src_field_buffer(src_field_buffer_size, collection_size)
+                                                              !< [OUT] returned source field buffer
+       integer, intent (out) :: send_info                     !< [OUT] returned send info
+       integer, intent (out) :: recv_info                     !< [OUT] returned recv info
+       integer, intent (out) :: ierror                        !< [OUT] returned error
+
+     end subroutine yac_fexchange_raw_single_pointset_dble
+
+    subroutine yac_fexchange_raw_frac_real ( send_field_id,         &
+                                             recv_field_id,         &
+                                             send_nbr_hor_points,   &
+                                             send_nbr_pointsets,    &
+                                             src_field_buffer_size, &
+                                             collection_size,       &
+                                             send_field,            &
+                                             send_frac_mask,        &
+                                             src_field_buffer,      &
+                                             src_frac_mask_buffer,  &
+                                             send_info,             &
+                                             recv_info,             &
+                                             ierror )
+
+      integer, intent (in)  :: send_field_id         !< [IN] field identifier
+      integer, intent (in)  :: recv_field_id         !< [IN] field identifier
+      integer, intent (in)  :: send_nbr_hor_points   !< [IN] number of horizontal send points
+      integer, intent (in)  :: send_nbr_pointsets    !< [IN] number of send point sets
+      integer, intent (in)  :: src_field_buffer_size !< [IN] source buffer size
+                                                     !! (SUM(src_field_buffer_sizes(:)))
+      integer, intent (in)  :: collection_size       !< [IN] number of vertical level or bundles
+      real, intent (in)     :: &
+        send_field(send_nbr_hor_points, send_nbr_pointsets, collection_size)
+                                                     !< [IN] send field
+      real, intent (in)     :: &
+        send_frac_mask(send_nbr_hor_points, send_nbr_pointsets, collection_size)
+                                                     !< [IN] fractional mask
+      real, intent (out)    :: &
+        src_field_buffer(src_field_buffer_size, collection_size)
+                                                     !< [OUT] returned source field buffer
+      real, intent (out)    :: &
+        src_frac_mask_buffer(src_field_buffer_size, collection_size)
+                                                     !< [OUT] returned source fractional mask buffer
+      integer, intent (out) :: send_info             !< [OUT] returned send info
+      integer, intent (out) :: recv_info             !< [OUT] returned recv info
+      integer, intent (out) :: ierror                !< [OUT] returned error
+
+    end subroutine yac_fexchange_raw_frac_real
+
+    subroutine yac_fexchange_raw_frac_real_ptr ( send_field_id,        &
+                                                 recv_field_id,        &
+                                                 send_nbr_pointsets,   &
+                                                 collection_size,      &
+                                                 send_field,           &
+                                                 send_frac_mask,       &
+                                                 src_field_buffer,     &
+                                                 src_frac_mask_buffer, &
+                                                 send_info,            &
+                                                 recv_info,            &
+                                                 ierror )
+
+      import :: yac_real_ptr
+
+      integer, intent (in)               :: send_field_id      !< [IN] send field identifier
+      integer, intent (in)               :: recv_field_id      !< [IN] recv field identifier
+      integer, intent (in)               :: send_nbr_pointsets !< [IN] number of send point sets
+      integer, intent (in)               :: collection_size    !< [IN] number of vertical level or bundles
+      type(yac_real_ptr), intent (in)    :: &
+        send_field(send_nbr_pointsets, collection_size)        !< [IN] send field
+      type(yac_real_ptr), intent (in)    :: &
+        send_frac_mask(send_nbr_pointsets, collection_size)    !< [IN] fractional mask
+      type(yac_real_ptr), intent(inout) :: &
+        src_field_buffer(send_nbr_pointsets, collection_size)  !< [INOUT] returned source field buffer
+      type(yac_real_ptr), intent(inout) :: &
+        src_frac_mask_buffer(send_nbr_pointsets, collection_size)
+                                                               !< [INOUT] returned source fractional mask buffer
+      integer, intent (out)              :: send_info          !< [OUT] returned send info
+      integer, intent (out)              :: recv_info          !< [OUT] returned recv info
+      integer, intent (out)              :: ierror             !< [OUT] returned error
+
+    end subroutine yac_fexchange_raw_frac_real_ptr
+
+    subroutine yac_fexchange_raw_frac_single_pointset_real ( send_field_id,         &
+                                                             recv_field_id,         &
+                                                             send_nbr_hor_points,   &
+                                                             src_field_buffer_size, &
+                                                             collection_size,       &
+                                                             send_field,            &
+                                                             send_frac_mask,        &
+                                                             src_field_buffer,      &
+                                                             src_frac_mask_buffer,  &
+                                                             send_info,             &
+                                                             recv_info,             &
+                                                             ierror )
+
+      integer, intent (in)  :: send_field_id         !< [IN] send field identifier
+      integer, intent (in)  :: recv_field_id         !< [IN] recv field identifier
+      integer, intent (in)  :: send_nbr_hor_points   !< [IN] number of horizontal send points
+      integer, intent (in)  :: src_field_buffer_size !< [IN] source buffer size
+                                                     !! (SUM(src_field_buffer_sizes(:)))
+      integer, intent (in)  :: collection_size       !< [IN] number of vertical level or bundles
+      real, intent (in)     :: &
+        send_field(send_nbr_hor_points, collection_size)
+                                                     !< [IN] send field
+      real, intent (in)     :: &
+        send_frac_mask(send_nbr_hor_points, collection_size)
+                                                     !< [IN] fractional mask
+      real, intent (out)    :: &
+        src_field_buffer(src_field_buffer_size, collection_size)
+                                                     !< [OUT] returned source field buffer
+      real, intent (out)    :: &
+        src_frac_mask_buffer(src_field_buffer_size, collection_size)
+                                                     !< [OUT] returned source fractional mask buffer
+      integer, intent (out) :: send_info             !< [OUT] returned send info
+      integer, intent (out) :: recv_info             !< [OUT] returned recv info
+      integer, intent (out) :: ierror                !< [OUT] returned error
+
+    end subroutine yac_fexchange_raw_frac_single_pointset_real
+
+    subroutine yac_fexchange_raw_frac_dble ( send_field_id,         &
+                                             recv_field_id,         &
+                                             send_nbr_hor_points,   &
+                                             send_nbr_pointsets,    &
+                                             src_field_buffer_size, &
+                                             collection_size,       &
+                                             send_field,            &
+                                             send_frac_mask,        &
+                                             src_field_buffer,      &
+                                             src_frac_mask_buffer,  &
+                                             send_info,             &
+                                             recv_info,             &
+                                             ierror )
+
+      integer, intent (in)  :: send_field_id         !< [IN] send field identifier
+      integer, intent (in)  :: recv_field_id         !< [IN] recv field identifier
+      integer, intent (in)  :: send_nbr_hor_points   !< [IN] number of horizontal send points
+      integer, intent (in)  :: send_nbr_pointsets    !< [IN] number of send point sets
+      integer, intent (in)  :: src_field_buffer_size !< [IN] source buffer size
+                                                     !! (SUM(src_field_buffer_sizes(:)))
+      integer, intent (in)  :: collection_size       !< [IN] number of vertical level or bundles
+      double precision, intent (in) :: &
+        send_field(send_nbr_hor_points, send_nbr_pointsets, collection_size)
+                                                     !< [IN] send field
+      double precision, intent (in) :: &
+        send_frac_mask(send_nbr_hor_points, send_nbr_pointsets, collection_size)
+                                                     !< [IN] fractional mask
+      double precision, intent (out):: &
+         src_field_buffer(src_field_buffer_size, collection_size)
+                                                     !< [OUT] returned source field buffer
+      double precision, intent (out):: &
+         src_frac_mask_buffer(src_field_buffer_size, collection_size)
+                                                     !< [OUT] returned source field buffer
+      integer, intent (out) :: send_info             !< [OUT] returned send info
+      integer, intent (out) :: recv_info             !< [OUT] returned recv info
+      integer, intent (out) :: ierror                !< [OUT] returned error
+
+    end subroutine yac_fexchange_raw_frac_dble
+
+    subroutine yac_fexchange_raw_frac_dble_ptr ( send_field_id,        &
+                                                 recv_field_id,        &
+                                                 send_nbr_pointsets,   &
+                                                 collection_size,      &
+                                                 send_field,           &
+                                                 send_frac_mask,       &
+                                                 src_field_buffer,     &
+                                                 src_frac_mask_buffer, &
+                                                 send_info,            &
+                                                 recv_info,            &
+                                                 ierror )
+
+      import :: yac_dble_ptr
+
+      integer, intent (in)              :: send_field_id      !< [IN] send field identifier
+      integer, intent (in)              :: recv_field_id      !< [IN] recv field identifier
+      integer, intent (in)              :: send_nbr_pointsets !< [IN] number of send point sets
+      integer, intent (in)              :: collection_size    !< [IN] number of vertical level or bundles
+      type(yac_dble_ptr), intent (in)   :: &
+        send_field(send_nbr_pointsets, collection_size)       !< [IN] send field
+      type(yac_dble_ptr), intent (in)   :: &
+        send_frac_mask(send_nbr_pointsets, collection_size)   !< [IN] fractional mask
+      type(yac_dble_ptr), intent(inout) :: &
+        src_field_buffer(send_nbr_pointsets, collection_size) !< [INOUT] returned source field buffer
+      type(yac_dble_ptr), intent(inout) :: &
+        src_frac_mask_buffer(send_nbr_pointsets, collection_size)
+                                                              !< [INOUT] returned source fractional mask buffer
+      integer, intent (out)             :: send_info          !< [OUT] returned send info
+      integer, intent (out)             :: recv_info          !< [OUT] returned recv info
+      integer, intent (out)             :: ierror             !< [OUT] returned error
+
+    end subroutine yac_fexchange_raw_frac_dble_ptr
+
+    subroutine yac_fexchange_raw_frac_single_pointset_dble ( send_field_id,         &
+                                                             recv_field_id,         &
+                                                             send_nbr_hor_points,   &
+                                                             src_field_buffer_size, &
+                                                             collection_size,       &
+                                                             send_field,            &
+                                                             send_frac_mask,        &
+                                                             src_field_buffer,      &
+                                                             src_frac_mask_buffer,  &
+                                                             send_info,             &
+                                                             recv_info,             &
+                                                             ierror )
+
+      integer, intent (in)           :: send_field_id         !< [IN] send field identifier
+      integer, intent (in)           :: recv_field_id         !< [IN] recv field identifier
+      integer, intent (in)           :: send_nbr_hor_points   !< [IN] number of horizontal send points
+      integer, intent (in)           :: src_field_buffer_size !< [IN] source buffer size
+                                                              !! (SUM(src_field_buffer_sizes(:)))
+      integer, intent (in)           :: collection_size       !< [IN] number of vertical level or bundles
+      double precision, intent (in)  :: &
+        send_field(send_nbr_hor_points, collection_size)      !< [IN] send field
+      double precision, intent (in)  :: &
+        send_frac_mask(send_nbr_hor_points, collection_size)  !< [IN] fractional mask
+      double precision, intent (out) :: &
+        src_field_buffer(src_field_buffer_size, collection_size)
+                                                              !< [OUT] returned source field buffer
+      double precision, intent (out) :: &
+        src_frac_mask_buffer(src_field_buffer_size, collection_size)
+                                                              !< [OUT] returned source fractional mask buffer
+      integer, intent (out)          :: send_info             !< [OUT] returned send info
+      integer, intent (out)          :: recv_info             !< [OUT] returned recv info
+      integer, intent (out)          :: ierror                !< [OUT] returned error
+
+    end subroutine yac_fexchange_raw_frac_single_pointset_dble
+
+  end interface yac_fexchange_raw
 
   !----------------------------------------------------------------------
   !>

@@ -78,6 +78,8 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP; // after component definit
 extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF; // after synchronization of definition
 extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definitions
 
+extern double const YAC_FRAC_MASK_NO_VALUE;
+
 #define YAC_MAX_CHARLEN (132)
 
 /** \example test_dummy_coupling_c.c
@@ -1485,6 +1487,83 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definition
 
 /* -------------------------------------------------------------------------------- */
 
+/** Checks whether the source field buffer size matches the one expected by
+ *  YAC for this field and abort if there is a mismatch
+
+     @param[in] field_id
+     @param[in] collection_size       collection size
+     @param[in] src_field_buffer_size source buffer size
+                                      (SUM(src_field_buffer_sizes(:)))
+*/
+     void yac_ccheck_src_field_buffer_size ( int field_id,
+                                             int collection_size,
+                                             int src_field_buffer_size );
+
+/** Checks whether the source field buffer sizes matches the one expected by
+ *  YAC for this field and abort if there is a mismatch
+
+     @param[in] field_id
+     @param[in] num_src_fields         number of source fields
+     @param[in] collection_size        collection size
+     @param[in] src_field_buffer_sizes source field buffer sizes
+*/
+     void yac_ccheck_src_field_buffer_sizes ( int field_id,
+                                              int num_src_fields,
+                                              int collection_size,
+                                              int * src_field_buffer_sizes );
+
+/* -------------------------------------------------------------------------------- */
+
+/** Get interpolation information for raw data exchange
+
+     @param[in]  field_id
+     @param[out] frac_mask_fallback_value fractional masking fallback value
+     @param[out] scaling_factor           scaling factor
+     @param[out] scaling_summand          scaling summand
+
+     @param[out] num_fixed_values         number of fixed values
+     @param[out] fixed_values             array of fixed values
+     @param[out] num_tgt_per_fixed_value  number of target points per fixed
+                                          value
+     @param[out] tgt_idx_fixed            local target point indices that
+                                          receive a fixed value
+
+     @param[out] num_wgt_tgt              number of target points receiving a
+                                          weighted sum of source points
+     @param[out] wgt_tgt_idx              local target point indices that
+                                          receive weighted sum of source points
+     @param[out] num_src_per_tgt          number of source points per target
+                                          point
+     @param[out] weights                  weights
+     @param[out] src_field_idx            source field indices
+     @param[out] src_idx                  source field buffer indices
+     @param[out] num_src_fields           number of source fields
+     @param[out] src_field_buffer_sizes   buffer sizes of source field buffers
+     @remark If a coupling is configured for raw data exchange, target
+             processes can extract once all information required to execute the
+             interpolation by hand.
+     @remark The user is responsible for freeing the memory associated with
+             returned arrays.
+*/
+     void yac_cget_raw_interp_weights_data ( int const field_id,
+                                             double * frac_mask_fallback_value,
+                                             double * scaling_factor,
+                                             double * scaling_summand,
+                                             size_t * num_fixed_values,
+                                             double ** fixed_values,
+                                             size_t ** num_tgt_per_fixed_value,
+                                             size_t ** tgt_idx_fixed,
+                                             size_t * num_wgt_tgt,
+                                             size_t ** wgt_tgt_idx,
+                                             size_t ** num_src_per_tgt,
+                                             double ** weights,
+                                             size_t ** src_field_idx,
+                                             size_t ** src_idx,
+                                             size_t * num_src_fields,
+                                             size_t ** src_field_buffer_sizes );
+
+/* -------------------------------------------------------------------------------- */
+
 /** Receiving of the coupling fields
 
      @param[in]  field_id           -
@@ -1554,6 +1633,238 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definition
                            double **recv_field,
                            int    *info,
                            int    *ierror );
+
+/** Receiving source points required for the interpolation of the local
+    target field
+
+     @param[in]  field_id
+     @param[in]  collection_size
+     @param[in]  src_field_buffer source field buffer
+                                  (all data is stored in one contiguous part of
+                                  the memory)
+                                  (dimensions:
+                                     src_field_buffer
+                                       [collection_size]
+                                       [num_src_fields]
+                                       [src_field_buffer_sizes[src_field_idx]])
+     @param[out] info             returned info argument indicating the
+                                  action performed
+     @param[out] ierror           returned error
+*/
+     void yac_cget_raw_ ( int const field_id,
+                          int const collection_size,
+                          double *src_field_buffer,
+                          int *info,
+                          int *ierror );
+
+/** Receiving source points required for the interpolation of the local
+    target field
+
+     @param[in]  field_id
+     @param[in]  collection_size
+     @param[in]  src_field_buffer source field buffer
+                                  (dimensions:
+                                     src_field_buffer
+                                       [collection_size]
+                                       [num_src_fields]
+                                       [src_field_buffer_sizes[src_field_idx]])
+     @param[out] info             returned info argument indicating the
+                                  action performed
+     @param[out] ierror           returned error
+*/
+     void yac_cget_raw ( int const field_id,
+                         int const collection_size,
+                         double ***src_field_buffer,
+                         int *info,
+                         int *ierror );
+
+/** Receiving source points required for the interpolation of the local
+    target field
+
+     @param[in]  field_id
+     @param[in]  collection_size
+     @param[in]  src_field_buffer source field buffer
+                                  (all data is stored in one contiguous part of
+                                  the memory)
+                                  (dimensions:
+                                     src_field_buffer
+                                       [collection_size]
+                                       [num_src_fields]
+                                       [src_field_buffer_sizes[src_field_idx]])
+     @param[out] info             returned info argument indicating the
+                                  action performed
+     @param[out] ierror           returned error
+     @remark This routine returns immediately without waiting for the receive
+             operation to be completed. The user should not access the memory
+             associated with recv_field until this is the case. This can be
+             achieved by calling \ref yac_cwait.
+*/
+     void yac_cget_raw_async_ ( int const field_id,
+                                int const collection_size,
+                                double *src_field_buffer,
+                                int *info,
+                                int *ierror );
+
+/** Receiving source points required for the interpolation of the local
+    target field
+
+     @param[in]  field_id
+     @param[in]  collection_size
+     @param[in]  src_field_buffer source field buffer
+                                  (dimensions:
+                                     src_field_buffer
+                                       [collection_size]
+                                       [num_src_fields]
+                                       [src_field_buffer_sizes[src_field_idx]])
+     @param[out] info             returned info argument indicating the
+                                  action performed
+     @param[out] ierror           returned error
+     @remark This routine returns immediately without waiting for the receive
+             operation to be completed. The user should not access the memory
+             associated with recv_field until this is the case. This can be
+             achieved by calling \ref yac_cwait.
+*/
+     void yac_cget_raw_async ( int const field_id,
+                               int const collection_size,
+                               double ***src_field_buffer,
+                               int *info,
+                               int *ierror );
+
+/** Receiving source points required for the interpolation of the local
+    target field
+
+     @param[in]  field_id
+     @param[in]  collection_size
+     @param[in]  src_field_buffer source field buffer
+                                  (all data is stored in one contiguous part of
+                                   the memory)
+                                  (dimensions:
+                                     src_field_buffer
+                                       [collection_size]
+                                       [num_src_fields]
+                                       [src_field_buffer_sizes[src_field_idx]])
+     @param[in]  src_frac_mask_buffer source fractional mask buffer
+                                      (all data is stored in one contiguous
+                                       part of the memory)
+                                      (dimensions:
+                                         src_frac_mask_buffer
+                                           [collection_size]
+                                           [num_src_fields]
+                                           [src_field_buffer_sizes[src_field_idx]])
+     @param[out] info             returned info argument indicating the
+                                  action performed
+     @param[out] ierror           returned error
+     @remark source field values in the src_field_buffer have already been
+             weighted, by the fractional mask
+*/
+     void yac_cget_raw_frac_ ( int const field_id,
+                               int const collection_size,
+                               double *src_field_buffer,
+                               double *src_frac_mask_buffer,
+                               int *info,
+                               int *ierror );
+
+/** Receiving source points required for the interpolation of the local
+    target field
+
+     @param[in]  field_id
+     @param[in]  collection_size
+     @param[in]  src_field_buffer source field buffer
+                                  (dimensions:
+                                     src_field_buffer
+                                       [collection_size]
+                                       [num_src_fields]
+                                       [src_field_buffer_sizes[src_field_idx]])
+     @param[in]  src_frac_mask_buffer source fractional mask buffer
+                                      (dimensions:
+                                         src_frac_mask_buffer
+                                           [collection_size]
+                                           [num_src_fields]
+                                           [src_field_buffer_sizes[src_field_idx]])
+     @param[out] info             returned info argument indicating the
+                                  action performed
+     @param[out] ierror           returned error
+     @remark source field values in the src_field_buffer have already been
+             weighted, by the fractional mask
+*/
+     void yac_cget_raw_frac ( int const field_id,
+                              int const collection_size,
+                              double ***src_field_buffer,
+                              double ***src_frac_mask_buffer,
+                              int *info,
+                              int *ierror );
+
+/** Receiving source points required for the interpolation of the local
+    target field
+
+     @param[in]  field_id
+     @param[in]  collection_size
+     @param[in]  src_field_buffer source field buffer
+                                  (all data is stored in one contiguous part of
+                                   the memory)
+                                  (dimensions:
+                                     src_field_buffer
+                                       [collection_size]
+                                       [num_src_fields]
+                                       [src_field_buffer_sizes[src_field_idx]])
+     @param[in]  src_frac_mask_buffer source fractional mask buffer
+                                      (all data is stored in one contiguous
+                                       part of the memory)
+                                      (dimensions:
+                                         src_frac_mask_buffer
+                                           [collection_size]
+                                           [num_src_fields]
+                                           [src_field_buffer_sizes[src_field_idx]])
+     @param[out] info             returned info argument indicating the
+                                  action performed
+     @param[out] ierror           returned error
+     @remark source field values in the src_field_buffer have already been
+             weighted, by the fractional mask
+     @remark This routine returns immediately without waiting for the receive
+             operation to be completed. The user should not access the memory
+             associated with recv_field until this is the case. This can be
+             achieved by calling \ref yac_cwait.
+*/
+     void yac_cget_raw_frac_async_ ( int const field_id,
+                                     int const collection_size,
+                                     double *src_field_buffer,
+                                     double *src_frac_mask_buffer,
+                                     int *info,
+                                     int *ierror );
+
+/** Receiving source points required for the interpolation of the local
+    target field
+
+     @param[in]  field_id
+     @param[in]  collection_size
+     @param[in]  src_field_buffer source field buffer
+                                  (dimensions:
+                                     src_field_buffer
+                                       [collection_size]
+                                       [num_src_fields]
+                                       [src_field_buffer_sizes[src_field_idx]])
+     @param[in]  src_frac_mask_buffer source fractional mask buffer
+                                      (dimensions:
+                                         src_frac_mask_buffer
+                                           [collection_size]
+                                           [num_src_fields]
+                                           [src_field_buffer_sizes[src_field_idx]])
+     @param[out] info             returned info argument indicating the
+                                  action performed
+     @param[out] ierror           returned error
+     @remark source field values in the src_field_buffer have already been
+             weighted, by the fractional mask
+     @remark This routine returns immediately without waiting for the receive
+             operation to be completed. The user should not access the memory
+             associated with recv_field until this is the case. This can be
+             achieved by calling \ref yac_cwait.
+*/
+     void yac_cget_raw_frac_async ( int const field_id,
+                                    int const collection_size,
+                                    double ***src_field_buffer,
+                                    double ***src_frac_mask_buffer,
+                                    int *info,
+                                    int *ierror );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -1741,6 +2052,164 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definition
                           int *recv_info,
                           int *ierror );
 
+/** Exchange of the source points required for the interpolation of the local
+    target field
+
+     @param[in]  send_field_id
+     @param[in]  recv_field_id
+     @param[in]  collection_size
+     @param[in]  send_field       send buffer (all data is stored in one
+                                               contiguous part of the memory)
+                                  dimensions send_field[collection_size]
+                                                       [nbr_fields]
+                                                       [nbr_points]
+     @param[in]  src_field_buffer source field buffer
+                                  (dimensions:
+                                     src_field_buffer
+                                       [collection_size]
+                                       [num_src_fields]
+                                       [src_field_buffer_sizes[src_field_idx]])
+     @param[out] send_info        returned send info
+     @param[out] recv_info        returned recv info
+     @param[out] ierror           returned error
+*/
+
+     void yac_cexchange_raw ( int const send_field_id,
+                              int const recv_field_id,
+                              int const collection_size,
+                              double *** const send_field,
+                              double ***src_field_buffer,
+                              int    *send_info,
+                              int    *recv_info,
+                              int    *ierror );
+
+/** Exchange of the source points required for the interpolation of the local
+    target field
+
+     @param[in]  send_field_id
+     @param[in]  recv_field_id
+     @param[in]  collection_size
+     @param[in]  send_field       send buffer (all data is stored in one
+                                               contiguous part of the memory)
+                                  dimensions send_field[collection_size]
+                                                       [nbr_fields]
+                                                       [nbr_points]
+     @param[in]  src_field_buffer source field buffer
+                                  (dimensions:
+                                     src_field_buffer
+                                       [collection_size]
+                                       [num_src_fields]
+                                       [src_field_buffer_sizes[src_field_idx]])
+     @param[out] send_info        returned send info
+     @param[out] recv_info        returned recv info
+     @param[out] ierror           returned error
+*/
+
+     void yac_cexchange_raw_ ( int const send_field_id,
+                               int const recv_field_id,
+                               int const collection_size,
+                               double *send_field,
+                               double *src_field_buffer,
+                               int    *send_info,
+                               int    *recv_info,
+                               int    *ierror );
+
+/* -------------------------------------------------------------------------------- */
+
+/** Exchange of the source points required for the interpolation of the local
+    target field
+
+     @param[in]  send_field_id
+     @param[in]  recv_field_id
+     @param[in]  collection_size
+     @param[in]  send_field       send buffer
+                                  dimensions send_field[collection_size]
+                                                       [nbr_fields]
+                                                       [nbr_points]
+     @param[in]  send_frac_mask   send fractional mask
+                                  dimensions send_frac_mask[collection_size]
+                                                           [nbr_fields]
+                                                           [nbr_points]
+     @param[in]  src_field_buffer source field buffer
+                                  (dimensions:
+                                     src_field_buffer
+                                       [collection_size]
+                                       [num_src_fields]
+                                       [src_field_buffer_sizes[src_field_idx]])
+     @param[in]  src_frac_mask_buffer source fractional mask buffer
+                                      (dimensions:
+                                         src_frac_mask_buffer
+                                           [collection_size]
+                                           [num_src_fields]
+                                           [src_field_buffer_sizes[src_field_idx]])
+     @param[out] send_info        returned send info
+     @param[out] recv_info        returned recv info
+     @param[out] ierror           returned error
+     @remark source field values in the src_field_buffer have already been
+             weighted, by the fractional mask
+*/
+
+     void yac_cexchange_raw_frac ( int const send_field_id,
+                                   int const recv_field_id,
+                                   int const collection_size,
+                                   double *** const send_field,
+                                   double *** const send_frac_mask,
+                                   double ***src_field_buffer,
+                                   double ***src_frac_mask_buffer,
+                                   int    *send_info,
+                                   int    *recv_info,
+                                   int    *ierror );
+
+/** Exchange of the source points required for the interpolation of the local
+    target field
+
+     @param[in]  send_field_id
+     @param[in]  recv_field_id
+     @param[in]  collection_size
+     @param[in]  send_field       send buffer (all data is stored in one
+                                               contiguous part of the memory)
+                                  dimensions send_field[collection_size]
+                                                       [nbr_fields]
+                                                       [nbr_points]
+     @param[in]  send_frac_mask   send fractional mask (all data is stored in one
+                                               contiguous part of the memory)
+                                  dimensions send_frac_mask[collection_size]
+                                                           [nbr_fields]
+                                                           [nbr_points]
+     @param[in]  src_field_buffer source field buffer (all data is stored in
+                                                       one contiguous part of
+                                                       the memory)
+                                  (dimensions:
+                                     src_field_buffer
+                                       [collection_size]
+                                       [num_src_fields]
+                                       [src_field_buffer_sizes[src_field_idx]])
+     @param[in]  src_frac_mask_buffer source fractional mask buffer
+                                      (all data is stored in one contiguous
+                                      part of the memory)
+                                      (dimensions:
+                                         src_field_buffer
+                                           [collection_size]
+                                           [num_src_fields]
+                                           [src_field_buffer_sizes[src_field_idx]])
+     @param[out] send_info        returned send info
+     @param[out] recv_info        returned recv info
+     @param[out] ierror           returned error
+     @remark source field values in the src_field_buffer have already been
+             weighted, by the fractional mask
+*/
+
+     void yac_cexchange_raw_frac_ ( int const send_field_id,
+                                    int const recv_field_id,
+                                    int const collection_size,
+                                    double *send_field,
+                                    double *send_frac_mask,
+                                    double *src_field_buffer,
+                                    double *src_frac_mask_buffer,
+                                    int    *send_info,
+                                    int    *recv_info,
+                                    int    *ierror );
+
 /* -------------------------------------------------------------------------------- */
 
 /** Exchange of the coupling fields
@@ -1833,24 +2302,53 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definition
                                int    *recv_info,
                                int    *ierror );
 
+/** Sending of the coupling fields
+
+     @param[in]  send_field_id
+     @param[in]  recv_field_id
+     @param[in]  collection_size
+     @param[in]  send_field       send buffer
+                                  dimensions send_field[collection_size * nbr_fields]
+                                                       [nbr_points]
+     @param[in]  src_field_buffer source field buffer (all data is stored in
+                                                       one contiguous part of
+                                                       the memory)
+                                  (dimensions:
+                                     src_field_buffer
+                                       [collection_size * num_src_fields]
+                                       [src_field_buffer_sizes[src_field_idx]])
+     @param[out] send_info        returned send info
+     @param[out] recv_info        returned recv info
+     @param[out] ierror           returned error
+*/
+
+     void yac_cexchange_raw_ptr_ ( int const send_field_id,
+                                   int const recv_field_id,
+                                   int const collection_size,
+                                   double ** send_field,
+                                   double ** src_field_buffer,
+                                   int    *send_info,
+                                   int    *recv_info,
+                                   int    *ierror );
+
 /* -------------------------------------------------------------------------------- */
 
 /** Sending of the coupling fields
 
-     @param[in]  send_field_id      -
-     @param[in]  recv_field_id      -
-     @param[in]  collection_size    -
-     @param[in]  send_field         - send buffer
-                                      dimensions send_field[collection_size * nbr_fields]
-                                                           [nbr_points]
-     @param[in]  send_frac_mask     - send buffer
-                                      dimensions send_frac_mask[collection_size * nbr_fields]
-                                                               [nbr_points]
-     @param[in]  recv_field         - receive buffer
-                                      dimensions: recv_field[collection_size][nbr_points]
-     @param[out] send_info          - returned send info
-     @param[out] recv_info          - returned recv info
-     @param[out] ierror             - returned error
+     @param[in]  send_field_id
+     @param[in]  recv_field_id
+     @param[in]  collection_size
+     @param[in]  send_field      send buffer
+                                 dimensions send_field[collection_size * nbr_fields]
+                                                      [nbr_points]
+     @param[in]  send_frac_mask  send buffer
+                                 dimensions send_frac_mask[collection_size * nbr_fields]
+                                                          [nbr_points]
+     @param[in]  recv_field      receive buffer
+                                 dimensions: recv_field[collection_size][nbr_points]
+     @param[out] send_info       returned send info
+     @param[out] recv_info       returned recv info
+     @param[out] ierror          returned error
 */
 
      void yac_cexchange_frac_ptr_ ( int const send_field_id,
@@ -1862,6 +2360,47 @@ extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definition
                                     int    *send_info,
                                     int    *recv_info,
                                     int    *ierror );
+
+/** Sending of the coupling fields
+
+     @param[in]  send_field_id
+     @param[in]  recv_field_id
+     @param[in]  collection_size
+     @param[in]  send_field      send buffer
+                                 dimensions send_field[collection_size * nbr_fields]
+                                                      [nbr_points]
+     @param[in]  send_frac_mask  send buffer
+                                 dimensions send_frac_mask[collection_size * nbr_fields]
+                                                          [nbr_points]
+     @param[in]  src_field_buffer source field buffer (all data is stored in
+                                                       one contiguous part of
+                                                       the memory)
+                                  (dimensions:
+                                     src_field_buffer
+                                       [collection_size * num_src_fields]
+                                       [src_field_buffer_sizes[src_field_idx]])
+     @param[in]  src_frac_mask_buffer source fractional mask buffer
+                                      (all data is stored in one contiguous
+                                      part of the memory)
+                                      (dimensions:
+                                         src_field_buffer
+                                           [collection_size * num_src_fields]
+                                           [src_field_buffer_sizes[src_field_idx]])
+     @param[out] send_info       returned send info
+     @param[out] recv_info       returned recv info
+     @param[out] ierror          returned error
+*/
+
+     void yac_cexchange_raw_frac_ptr_ ( int const send_field_id,
+                                        int const recv_field_id,
+                                        int const collection_size,
+                                        double ** send_field,
+                                        double ** send_frac_mask,
+                                        double ** src_field_buffer,
+                                        double ** src_frac_mask_buffer,
+                                        int    *send_info,
+                                        int    *recv_info,
+                                        int    *ierror );
 
 /* -------------------------------------------------------------------------------- */
 
