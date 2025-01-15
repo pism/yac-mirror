@@ -159,6 +159,21 @@ yac_get_coupling_field_put_op_interpolation(struct coupling_field * field,
                                             unsigned put_idx);
 
 /**
+ * gets the field interpolation exchange (used for raw exchange) of a
+ * specified put operation
+ * @param[in] field
+ * @param[in] put_idx index of the put operation
+ * @return field interpolation exchange of specified put operation
+ * @remarks calling this routine for a coupling field that
+ *          has a different exchange type than SOURCE yields
+ *          undefined results
+ * @see get_coupling_field_num_puts
+ */
+struct yac_interpolation_exchange *
+  yac_get_coupling_field_put_op_interpolation_exchange(
+    struct coupling_field * field, unsigned put_idx);
+
+/**
  * gets the send field accumulator of a specified put operation
  * @param[in] field
  * @param[in] put_idx index of the put operation
@@ -252,6 +267,24 @@ yac_set_coupling_field_put_op_time_accumulation_count(struct coupling_field * fi
                                                       int count);
 
 /**
+ * returns whether a source field is configured for raw exchange
+ * @param[in] field
+ * @param[in] put_idx index of the put operation
+ * @return true if source field is configured for raw exchange
+ */
+int
+yac_get_coupling_field_put_op_use_raw_exchange(struct coupling_field * field,
+                                               unsigned put_idx);
+
+/**
+ * returns whether a target field is configured for raw exchange
+ * @param[in] field
+ * @return true if target field is configured for raw exchange
+ */
+int yac_get_coupling_field_get_op_use_raw_exchange(
+  struct coupling_field * field);
+
+/**
  * gets a combined core and field mask
  * @param[in] field
  * @return combined core and field mask
@@ -288,6 +321,63 @@ struct yac_interpolation *
 yac_get_coupling_field_get_op_interpolation(struct coupling_field * field);
 
 /**
+ * returns whether a target field is configured for raw exchange
+ * @param[in] field
+ * @return true if target field is configured for raw exchange
+ */
+int yac_get_coupling_field_get_op_use_raw_exchange(
+  struct coupling_field * field);
+
+/**
+ * returns whether a target field is configured for fractional masking
+ * @param[in] cpl_field
+ * @return true if target field is configured for fractional masking
+ *
+ */
+int yac_get_coupling_field_get_op_with_frac_mask(
+  struct coupling_field * cpl_field);
+
+/**
+ * gets the field interpolation exchange (used for raw data exchange) of the
+ * get operation
+ * @param[in] field
+ * @return field interpolation exchange of the get operation
+ * @remarks calling this routine for a coupling field that
+ *          has a different exchange type than TARGET yields
+ *          undefined results
+ */
+struct yac_interpolation_exchange *
+  yac_get_coupling_field_get_op_interpolation_exchange(
+    struct coupling_field * field);
+
+/**
+ * gets the field interpolation weight data (used for raw data exchange) of the
+ * get operation
+ * @param[in] field
+ * @return field interpolation weight data of the get operation
+ * @remarks calling this routine for a coupling field that
+ *          has a different exchange type than TARGET yields
+ *          undefined results
+ */
+struct yac_interp_weights_data
+  yac_get_coupling_field_get_op_interp_weights_data(
+    struct coupling_field * field);
+
+/**
+ * gets the source field buffer sizes (used for raw data exchange) of the
+ * get operation
+ * @param[in]  field
+ * @param[out] num_src_fields         number of source fields
+ * @param[out] src_field_buffer_sizes size of the buffer for each source field
+ * @remarks calling this routine for a coupling field that
+ *          has a different exchange type than TARGET yields
+ *          undefined results
+ */
+void yac_coupling_field_get_src_field_buffer_sizes(
+  struct coupling_field * field, size_t * num_src_fields,
+  size_t const ** src_field_buffer_sizes);
+
+/**
  * sets the put operation for the coupling field
  * @param[in,out] field
  * @param[in]     event         event of the operation
@@ -298,6 +388,18 @@ yac_get_coupling_field_get_op_interpolation(struct coupling_field * field);
 void yac_set_coupling_field_put_op(
   struct coupling_field * field, struct event * event,
   struct yac_interpolation * interpolation);
+
+/**
+ * sets the raw put operation for the coupling field
+ * @param[in,out] field
+ * @param[in]     event                  event of the operation
+ * @param[in]     interpolation_exchange interpolation exchange to be executed
+ * @remarks the coupling field takes control of the input data, it will be
+ *          free/deleted by the coupling field
+ */
+void yac_set_coupling_field_put_op_raw(
+  struct coupling_field * field, struct event * event,
+  struct yac_interpolation_exchange * interpolation_exchange);
 
 /**
  * set the get operation for the coupling field
@@ -311,6 +413,20 @@ void yac_set_coupling_field_get_op(
   struct coupling_field * field, struct event * event,
   struct yac_interpolation * interpolation);
 
+/**
+ * set the raw get operation for the coupling field
+ * @param[in,out] field
+ * @param[in]     event                  event of the operation
+ * @param[in]     interpolation_exchange interpolation exchange to be executed
+ * @param[in]     interp_weights_data    interpolation weight data to be
+ *                                       executed
+ * @remarks the coupling field takes control of the input data, it will be
+ *          free/deleted by the coupling field
+ */
+void yac_set_coupling_field_get_op_raw(
+  struct coupling_field * field, struct event * event,
+  struct yac_interpolation_exchange * interpolation_exchange,
+  struct yac_interp_weights_data interp_weights_data);
 
 /**
  * get the current datetime of the coupling field
