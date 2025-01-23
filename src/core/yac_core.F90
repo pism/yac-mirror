@@ -25,6 +25,8 @@ module yac_core
   !------------------------------------------------
 
   integer, parameter :: YAC_MPI_FINT_KIND = YAC_MPI_FINT_FC_KIND
+  real(kind=c_double), parameter :: &
+    YAC_FRAC_MASK_NO_VALUE = 133713371337.0_c_double
 
   !---------------
   ! Location enums
