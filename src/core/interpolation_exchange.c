@@ -40,6 +40,8 @@ struct yac_interpolation_exchange {
   void const ** temp_send_buffer;
   void **       temp_recv_buffer;
   void ** dummy_buffer;
+
+  int with_frac_mask;
 };
 
 static Xt_redist combine_redists(
@@ -102,7 +104,7 @@ static void do_empty_exchange(
 }
 
 static struct yac_interpolation_exchange * yac_interpolation_exchange_new_(
-  Xt_redist redist, size_t count, char const * name) {
+  Xt_redist redist, size_t count, char const * name, int with_frac_mask) {
 
   struct yac_interpolation_exchange * exchange = xmalloc(1 * sizeof(*exchange));
 
@@ -130,6 +132,8 @@ static struct yac_interpolation_exchange * yac_interpolation_exchange_new_(
     (exchange->is_source || exchange->is_target)?
       EXCHANGE_INVALID:EXCHANGE_UNSET;
 
+  exchange->with_frac_mask = with_frac_mask;
+
   return exchange;
 }
 
@@ -144,7 +148,7 @@ struct yac_interpolation_exchange * yac_interpolation_exchange_new(
 
   return
     yac_interpolation_exchange_new_(
-      redist, num_fields * collection_size, name);
+      redist, num_fields * collection_size, name, with_frac_mask);
 }
 
 struct yac_interpolation_exchange * yac_interpolation_exchange_copy(
@@ -152,7 +156,7 @@ struct yac_interpolation_exchange * yac_interpolation_exchange_copy(
 
   return yac_interpolation_exchange_new_(
     (exchange->redist == NULL)?NULL:xt_redist_copy(exchange->redist),
-    exchange->count, exchange->name);
+    exchange->count, exchange->name, exchange->with_frac_mask);
 }
 
 void yac_interpolation_exchange_inc_ref_count(
@@ -553,6 +557,12 @@ void yac_interpolation_exchange_execute(
       "the \"%s\"-exchange is not in idle state",
       routine_name, exchange->name);
   }
+}
+
+int yac_interpolation_exchange_with_frac_mask(
+  struct yac_interpolation_exchange * exchange) {
+
+  return exchange->with_frac_mask;
 }
 
 void yac_interpolation_exchange_delete(
