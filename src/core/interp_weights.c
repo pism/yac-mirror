@@ -4832,7 +4832,7 @@ static Xt_redist * generate_src_field_exchange_redists(
   return redists;
 }
 
-static void yac_interp_weights_data_init(
+static void yac_interp_weights_data_init_(
   double frac_mask_fallback_value, double scaling_factor,
   double scaling_summand,
   struct yac_interp_weights_data * interp_weights_data) {
@@ -5044,7 +5044,7 @@ void yac_interp_weights_get_interpolation_raw(
   struct yac_interpolation_raw interpolation_raw;
 
   interpolation_raw.src_field_exchange_data = NULL;
-  yac_interp_weights_data_init(
+  yac_interp_weights_data_init_(
     frac_mask_fallback_value, scaling_factor, scaling_summand,
     &interpolation_raw.interp_weights_data);
 
@@ -6150,6 +6150,59 @@ void yac_interp_weights_delete(struct yac_interp_weights * weights) {
   yac_interp_weight_stencils_delete(weights->stencils, weights->stencils_size);
   free(weights->src_locations);
   free(weights);
+}
+
+void yac_interp_weights_data_init(
+  struct yac_interp_weights_data * interp_weights_data) {
+
+  yac_interp_weights_data_init_(
+    YAC_FRAC_MASK_UNDEF, 1.0, 0.0, interp_weights_data);
+}
+
+struct yac_interp_weights_data yac_interp_weights_data_copy(
+  struct yac_interp_weights_data interp_weights_data) {
+
+#define COPY_ARRAY(DATA, COUNT) \
+{ \
+  size_t size = COUNT * sizeof(*(interp_weights_data.DATA)); \
+  interp_weights_data_copy.DATA = xmalloc(size); \
+  memcpy(interp_weights_data_copy.DATA, interp_weights_data.DATA, size); \
+}
+
+  struct yac_interp_weights_data interp_weights_data_copy;
+
+  interp_weights_data_copy.frac_mask_fallback_value =
+    interp_weights_data.frac_mask_fallback_value;
+  interp_weights_data_copy.scaling_factor =
+    interp_weights_data.scaling_factor;
+  interp_weights_data_copy.scaling_summand =
+    interp_weights_data.scaling_summand;
+
+  size_t total_num_fixed_tgt = 0;
+  for (size_t i = 0; i < interp_weights_data.num_fixed_values; ++i)
+    total_num_fixed_tgt += interp_weights_data.num_tgt_per_fixed_value[i];
+  interp_weights_data_copy.num_fixed_values =
+    interp_weights_data.num_fixed_values;
+  COPY_ARRAY(fixed_values, interp_weights_data.num_fixed_values)
+  COPY_ARRAY(num_tgt_per_fixed_value, interp_weights_data.num_fixed_values)
+  COPY_ARRAY(tgt_idx_fixed, total_num_fixed_tgt)
+
+  size_t num_weights = 0;
+  for (size_t i = 0; i < interp_weights_data.num_wgt_tgt; ++i)
+    num_weights += interp_weights_data.num_src_per_tgt[i];
+  interp_weights_data_copy.num_wgt_tgt = interp_weights_data.num_wgt_tgt;
+  COPY_ARRAY(wgt_tgt_idx, interp_weights_data.num_wgt_tgt)
+  COPY_ARRAY(num_src_per_tgt, interp_weights_data.num_wgt_tgt)
+  COPY_ARRAY(weights, num_weights)
+  COPY_ARRAY(src_field_idx, num_weights)
+  COPY_ARRAY(src_idx, num_weights)
+  interp_weights_data_copy.num_src_fields =
+    interp_weights_data.num_src_fields;
+  COPY_ARRAY(src_field_buffer_size, interp_weights_data.num_src_fields)
+
+#undef COPY_ARRAY
+
+  return interp_weights_data_copy;
 }
 
 void yac_interp_weights_data_free(

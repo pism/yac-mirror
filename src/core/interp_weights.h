@@ -162,6 +162,21 @@ yac_int * yac_interp_weights_get_interp_tgt(
 void yac_interp_weights_delete(struct yac_interp_weights * weights);
 
 /**
+ * Initialises an instance of type yac_interp_weights with empty data
+ * @param[inout] interp_weights_data data to be initialised
+ */
+void yac_interp_weights_data_init(
+  struct yac_interp_weights_data * interp_weights_data);
+
+/**
+ * Generates a copy of a provided instance of type yac_interp_weights_data
+ * @param[in] interp_weights_data data to be copied
+ * @return copy of provided instance of type yac_interp_weights_data
+ */
+struct yac_interp_weights_data yac_interp_weights_data_copy(
+  struct yac_interp_weights_data interp_weights_data);
+
+/**
  * Frees data associated with an instance of type yac_interp_weights_data
  * @param[inout] interp_weights_data data to be free
  * @remark an object of type yac_interp_weights_data can be generate by
