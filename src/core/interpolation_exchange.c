@@ -28,6 +28,8 @@ struct yac_interpolation_exchange {
 
   char * name;
 
+  int ref_count;
+
   enum exchange_state state;
   enum empty_exchange_state empty_state;
   Xt_redist redist;
@@ -106,6 +108,8 @@ static struct yac_interpolation_exchange * yac_interpolation_exchange_new_(
 
   exchange->name = strdup(name);
 
+  exchange->ref_count = 1;
+
   exchange->redist = redist;
   exchange->request = XT_REQUEST_NULL;
   exchange->state = EXCHANGE_IDLE;
@@ -149,6 +153,12 @@ struct yac_interpolation_exchange * yac_interpolation_exchange_copy(
   return yac_interpolation_exchange_new_(
     (exchange->redist == NULL)?NULL:xt_redist_copy(exchange->redist),
     exchange->count, exchange->name);
+}
+
+void yac_interpolation_exchange_inc_ref_count(
+  struct yac_interpolation_exchange * exchange) {
+
+  exchange->ref_count++;
 }
 
 int yac_interpolation_exchange_is_source(
@@ -547,6 +557,10 @@ void yac_interpolation_exchange_execute(
 
 void yac_interpolation_exchange_delete(
   struct yac_interpolation_exchange * exchange, char const * routine_name) {
+
+  if (exchange == NULL) return;
+
+  if(--(exchange->ref_count)) return;
 
   if (exchange->state != EXCHANGE_IDLE)
     yac_interpolation_exchange_wait(exchange, routine_name);

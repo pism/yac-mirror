@@ -25,6 +25,8 @@ struct yac_interpolation_exchange * yac_interpolation_exchange_new(
   int with_frac_mask, char const * name);
 struct yac_interpolation_exchange * yac_interpolation_exchange_copy(
   struct yac_interpolation_exchange * exchange);
+void yac_interpolation_exchange_inc_ref_count(
+  struct yac_interpolation_exchange * exchange);
 
 int yac_interpolation_exchange_is_source(
   struct yac_interpolation_exchange * exchange);
