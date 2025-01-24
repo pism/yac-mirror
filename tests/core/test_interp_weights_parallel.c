@@ -2564,6 +2564,10 @@ static void deallocate_src_data_raw(
   free(src_data_raw);
 }
 
+#if defined __NVCOMPILER && (__NVCOMPILER_MAJOR__ <= 24)
+// NVHPC has problems compiling this routine if it is inlined
+#pragma noinline
+#endif
 static void apply_interp_weights_data(
   size_t collection_size, struct yac_interp_weights_data interp_weights_data,
   double ** src_data_raw, double ** tgt_field) {
@@ -2591,6 +2595,10 @@ static void apply_interp_weights_data(
       for (size_t j = 0; j < interp_weights_data.num_wgt_tgt; ++j) {
         double tgt_value = 0.0;
         double frac_weight_sum = 0.0;
+#if defined __NVCOMPILER && (__NVCOMPILER_MAJOR__ <= 24)
+// NVHPC has problems compiling the following code
+#pragma novector
+#endif
         for (size_t k = 0; k < interp_weights_data.num_src_per_tgt[j];
               ++k, ++wgt_offset) {
           tgt_value +=
@@ -2607,6 +2615,9 @@ static void apply_interp_weights_data(
               [interp_weights_data.src_idx[wgt_offset]] *
             interp_weights_data.weights[wgt_offset];
         }
+#if defined __NVCOMPILER && (__NVCOMPILER_MAJOR__ <= 24)
+#pragma vector
+#endif
         tgt_field[i][interp_weights_data.wgt_tgt_idx[j]] =
           (fabs(frac_weight_sum) > FRAC_MASK_TOL)?
           (interp_weights_data.scaling_factor * (tgt_value / frac_weight_sum) +
@@ -2619,6 +2630,10 @@ static void apply_interp_weights_data(
       size_t wgt_offset = 0;
       for (size_t j = 0; j < interp_weights_data.num_wgt_tgt; ++j) {
         double tgt_value = 0.0;
+#if defined __NVCOMPILER && (__NVCOMPILER_MAJOR__ <= 24)
+// NVHPC has problems compiling the following code
+#pragma novector
+#endif
         for (size_t k = 0; k < interp_weights_data.num_src_per_tgt[j];
               ++k, ++wgt_offset) {
           tgt_value +=
@@ -2628,6 +2643,9 @@ static void apply_interp_weights_data(
               [interp_weights_data.src_idx[wgt_offset]] *
             interp_weights_data.weights[wgt_offset];
         }
+#if defined __NVCOMPILER && (__NVCOMPILER_MAJOR__ <= 24)
+#pragma vector
+#endif
         tgt_field[i][interp_weights_data.wgt_tgt_idx[j]] =
           interp_weights_data.scaling_factor * tgt_value +
           interp_weights_data.scaling_summand;
