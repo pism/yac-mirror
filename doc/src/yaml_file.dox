@@ -241,6 +241,10 @@ respective components are being ignored.
     Name of yaxt exchanger method
     (see \ref exchanger_config "yaxt exchanger methods")
 
+  - **use_raw_exchange** \anchor yaml_use_raw_exchange
+
+    Enables usage of \ref page_raw_exchange for the couple
+
 - \b *
 
   Any unknown root key will be ignored by YAC.
@@ -347,10 +351,14 @@ coupling:
     <<: *config_model
     field: [surface_downward_eastward_stress,
             surface_downward_northward_stress,
-            surface_fresh_water_flux,
             surface_temperature,
-            total_heat_flux,
             atmosphere_sea_ice_bundle]
+  - source: *atm
+    target: *ocn
+    <<: *config_model
+    field: [surface_fresh_water_flux,
+            total_heat_flux]
+    use_raw_exchange: true
   - source: *ocn
     target: *atm
     <<: *config_model

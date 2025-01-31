@@ -412,6 +412,13 @@
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
+        <li> \ref yac_cget_raw_interp_weights_data
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac::yac_fget_raw_interp_weights_data
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
         <li> \ref yac_cput
         <li> \ref yac_cput_ptr_
         <li> \ref yac_cput_
@@ -430,16 +437,43 @@
       <ul style="margin:0px">
         <li> \ref yac_cget
         <li> \ref yac_cget_
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac::yac_fget "yac_fget (*)"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac.Field.get
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
         <li> \ref yac_cget_async
         <li> \ref yac_cget_async_
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac::yac_fget "yac_fget (*)"
         <li> \ref yac::yac_fget_async "yac_fget_async (*)"
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac.Field.get
         <li> \ref yac.Field.get_coro
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac_cget_raw
+        <li> \ref yac_cget_raw_
+        <li> \ref yac_cget_raw_frac
+        <li> \ref yac_cget_raw_frac_
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac::yac_fget_raw "yac_fget_raw (*)"
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac_cget_raw_async
+        <li> \ref yac_cget_raw_async_
+        <li> \ref yac_cget_raw_frac_async
+        <li> \ref yac_cget_raw_frac_async_
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac::yac_fget_raw_async "yac_fget_raw_async (*)"
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
@@ -452,6 +486,18 @@
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac::yac_fexchange "yac_fexchange (*)"
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac_cexchange_raw
+        <li> \ref yac_cexchange_raw_
+        <li> \ref yac_cexchange_raw_ptr_
+        <li> \ref yac_cexchange_raw_frac
+        <li> \ref yac_cexchange_raw_frac_
+        <li> \ref yac_cexchange_raw_frac_ptr_
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac::yac_fexchange_raw "yac_fexchange_raw (*)"
   <tr>
     <td style="vertical-align:top;width:33%">
       \anchor routine_ref_exchange_get_action
@@ -525,9 +571,6 @@
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac_cget_calendar
-    <td style="vertical-align:top;width:33%">
-      <ul style="margin:0px">
-        <li> \ref yac::yac_fget_calendar "yac_fget_calendar"
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac::yac_fget_calendar "yac_fget_calendar"
