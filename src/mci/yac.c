@@ -2056,9 +2056,9 @@ static double ** get_recv_field_pointers(
 static double *** get_src_field_buffer_pointers(
   int field_id, size_t collection_size, double *src_field_buffer) {
   // src_field_buffer
-  //   [collection_size]
-  //   [num_src_fields]
-  //   [src_field_buffer_sizes[src_field_idx]]
+  //   [collection_size *
+  //    num_src_fields *
+  //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
 
   struct coupling_field * cpl_field =
     yac_unique_id_to_pointer(field_id, "field_id");
@@ -2171,12 +2171,13 @@ static void * yac_cget_pre_processing(
       (void*)yac_get_coupling_field_get_op_interpolation(cpl_field);
 }
 
+// basic internal routine for get operation
 static void yac_get ( int const field_id,
                       int collection_size,
                       double ** recv_field,
                       int is_async,
-                      int    *info,
-                      int    *ierr ) {
+                      int *info,
+                      int *ierr ) {
 
   yac_ccheck_field_dimensions(field_id, collection_size, 1, NULL);
 
@@ -2191,6 +2192,7 @@ static void yac_get ( int const field_id,
   }
 }
 
+// basic internal routine for get operation with raw data exchange
 void yac_get_raw_frac ( int const field_id,
                         int const collection_size,
                         double ***src_field_buffer,
@@ -2244,14 +2246,14 @@ void yac_get_raw_frac ( int const field_id,
   free(src_field_buffer_);
 }
 
-/* ---------------------------------------------------------------------- */
+/* --------------- user interface routines for get operation --------------- */
 
 void yac_get_ ( int const field_id,
                 int const collection_size,
                 double *recv_field,
                 int is_async,
-                int    *info,
-                int    *ierr ) {
+                int *info,
+                int *ierr ) {
 
   yac_ccheck_field_dimensions(field_id, collection_size, 1, NULL);
 
@@ -2266,7 +2268,7 @@ void yac_get_ ( int const field_id,
 
 void yac_cget_ ( int const field_id,
                  int const collection_size,
-                 double *recv_field,   // recv_field[collection_size][Points]
+                 double *recv_field,   // recv_field[collection_size*Points]
                  int    *info,
                  int    *ierr ) {
 
@@ -2275,7 +2277,7 @@ void yac_cget_ ( int const field_id,
 
 void yac_cget_async_ ( int const field_id,
                        int const collection_size,
-                       double *recv_field,   // recv_field[collection_size][Points]
+                       double *recv_field,   // recv_field[collection_size*Points]
                        int    *info,
                        int    *ierr ) {
 
@@ -2301,21 +2303,21 @@ void yac_cget_async ( int const field_id,
   yac_get(field_id, collection_size, recv_field, 1, info, ierr);
 }
 
-/* ---------------------------------------------------------------------- */
+/* ------- user interface routines for get operation with raw exchange ----- */
 
 void yac_get_raw_frac_ ( int const field_id,
                          int const collection_size,
-                         double *src_field_buffer, // src_field_buffer
-                                                   //   [collection_size]
-                                                   //   [num_src_fields]
-                                                   //   [src_field_buffer_size[src_field_idx]]
-                         double *src_frac_mask_buffer, // src_field_buffer
-                                                       //   [collection_size]
-                                                       //   [num_src_fields]
-                                                       //   [src_field_buffer_size[src_field_idx]]
+                         double *src_field_buffer,  // src_field_buffer
+                                                    //   [collection_size *
+                                                    //    num_src_fields *
+                                                    //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
+                         double *src_frac_mask_buffer, // src_frac_mask_buffer
+                                                       //   [collection_size *
+                                                       //    num_src_fields *
+                                                       //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
                          int is_async,
-                         int    *info,
-                         int    *ierr ) {
+                         int *info,
+                         int *ierr ) {
 
   yac_ccheck_field_dimensions(field_id, collection_size, 1, NULL);
 
@@ -2349,8 +2351,8 @@ static void yac_get_raw_frac_ptr_ ( int const field_id,
                                                                    //   [collection_size*num_src_fields]
                                                                    //   [src_field_buffer_size[src_field_idx]]
                                     int is_async,
-                                    int    *info,
-                                    int    *ierr ) {
+                                    int *info,
+                                    int *ierr ) {
 
   yac_ccheck_field_dimensions(field_id, collection_size, 1, NULL);
 
@@ -2378,9 +2380,9 @@ static void yac_get_raw_frac_ptr_ ( int const field_id,
 void yac_cget_raw_ ( int const field_id,
                      int const collection_size,
                      double *src_field_buffer,  // src_field_buffer
-                                                //   [collection_size]
-                                                //   [num_src_fields]
-                                                //   [src_field_buffer_size[src_field_idx]]
+                                                //   [collection_size *
+                                                //    num_src_fields *
+                                                //    SUM(src_field_buffer_size[src_field_idx]]
                      int    *info,
                      int    *ierr ) {
 
@@ -2391,13 +2393,13 @@ void yac_cget_raw_ ( int const field_id,
 void yac_cget_raw_frac_ ( int const field_id,
                           int const collection_size,
                           double *src_field_buffer,  // src_field_buffer
-                                                     //   [collection_size]
-                                                     //   [num_src_fields]
-                                                     //   [src_field_buffer_size[src_field_idx]]
+                                                     //   [collection_size *
+                                                     //    num_src_fields *
+                                                     //    SUM(src_field_buffer_size[src_field_idx]]
                          double *src_frac_mask_buffer, // src_frac_mask_buffer
-                                                       //   [collection_size]
-                                                       //   [num_src_fields]
-                                                       //   [src_field_buffer_size[src_field_idx]]
+                                                       //   [collection_size *
+                                                       //    num_src_fields *
+                                                       //    SUM(src_field_buffer_size[src_field_idx]]
                           int    *info,
                           int    *ierr ) {
 
@@ -2438,9 +2440,9 @@ void yac_cget_raw_frac_ptr_ ( int const field_id,
 void yac_cget_raw_async_ ( int const field_id,
                            int const collection_size,
                            double *src_field_buffer,  // src_field_buffer
-                                                      //   [collection_size]
-                                                      //   [num_src_fields]
-                                                      //   [src_field_buffer_size[src_field_idx]]
+                                                      //   [collection_size *
+                                                      //    num_src_fields *
+                                                      //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
                            int    *info,
                            int    *ierr ) {
 
@@ -2451,13 +2453,13 @@ void yac_cget_raw_async_ ( int const field_id,
 void yac_cget_raw_frac_async_ ( int const field_id,
                                 int const collection_size,
                                 double *src_field_buffer,  // src_field_buffer
-                                                           //   [collection_size]
-                                                           //   [num_src_fields]
-                                                           //   [src_field_buffer_size[src_field_idx]]
+                                                           //   [collection_size *
+                                                           //    num_src_fields *
+                                                           //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
                                 double *src_frac_mask_buffer, // src_frac_mask_buffer
-                                                              //   [collection_size]
-                                                              //   [num_src_fields]
-                                                              //   [src_field_buffer_size[src_field_idx]]
+                                                              //   [collection_size *
+                                                              //    num_src_fields *
+                                                              //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
                                 int    *info,
                                 int    *ierr ) {
 
@@ -2596,9 +2598,9 @@ static double *** get_send_field_pointers(
 
 void yac_cput_ ( int const field_id,
                  int const collection_size,
-                 double *send_field,   // send_field[collection_size]
-                                       //           [nPointSets]
-                                       //           [Points]
+                 double *send_field,   // send_field[collection_size *
+                                       //            nPointSets *
+                                       //            Points]
                  int    *info,
                  int    *ierr ) {
 
@@ -2616,12 +2618,12 @@ void yac_cput_ ( int const field_id,
 
 void yac_cput_frac_ ( int const field_id,
                       int const collection_size,
-                      double *send_field,   // send_field[collection_size]
-                                            //           [nPointSets]
-                                            //           [Points]
-                      double *send_frac_mask,   // send_frac_mask[collection_size]
-                                                //               [nPointSets]
-                                                //               [Points]
+                      double *send_field,   // send_field[collection_size *
+                                            //            nPointSets *
+                                            //            Points]
+                      double *send_frac_mask,   // send_frac_mask[collection_size *
+                                                //                nPointSets *
+                                                //                Points]
                       int    *info,
                       int    *ierr ) {
 
@@ -2690,8 +2692,9 @@ static void get_send_field_pointers_ptr_(
 
 void yac_cput_ptr_ ( int const field_id,
                      int const collection_size,
-                     double ** send_field,   // send_field[collection_size *
-                                             //            nPointSets][Points]
+                     double ** send_field,   // send_field
+                                             //   [collection_size * nPointSets]
+                                             //   [Points]
                      int    *info,
                      int    *ierr ) {
 
@@ -2710,10 +2713,12 @@ void yac_cput_ptr_ ( int const field_id,
 
 void yac_cput_frac_ptr_ ( int const field_id,
                           int const collection_size,
-                          double ** send_field,   // send_field[collection_size *
-                                                  //            nPointSets][Points]
-                          double ** send_frac_mask, // send_frac_mask[collection_size *
-                                                    //                nPointSets][Points]
+                          double ** send_field,   // send_field
+                                                  //   [collection_size * nPointSets]
+                                                  //   [Points]
+                          double ** send_frac_mask, // send_frac_mask
+                                                    //   [collection_size * nPointSets]
+                                                    //   [Points]
                           int    *info,
                           int    *ierr ) {
 
@@ -3258,10 +3263,10 @@ void yac_cput ( int const field_id,
 void yac_cexchange_ ( int const send_field_id,
                       int const recv_field_id,
                       int const collection_size,
-                      double *send_field, // send_field[collection_size]
-                                          //           [nPointSets]
-                                          //           [Points]
-                      double *recv_field, // recv_field[collection_size][Points]
+                      double *send_field, // send_field[collection_size *
+                                          //            nPointSets *
+                                          //            Points]
+                      double *recv_field, // recv_field[collection_size * Points]
                       int    *send_info,
                       int    *recv_info,
                       int    *ierr ) {
@@ -3290,20 +3295,20 @@ void yac_cexchange_ ( int const send_field_id,
 void yac_cexchange_raw_frac_ ( int const send_field_id,
                                int const recv_field_id,
                                int const collection_size,
-                               double *send_field, // send_field[collection_size]
-                                                   //           [nPointSets]
-                                                   //           [Points]
-                               double *send_frac_mask, // send_frac_mask[collection_size]
-                                                       //               [nPointSets]
-                                                       //               [Points]
+                               double *send_field, // send_field[collection_size *
+                                                   //            nPointSets *
+                                                   //            Points]
+                               double *send_frac_mask, // send_frac_mask[collection_size *
+                                                       //                nPointSets *
+                                                       //                Points]
                                double *src_field_buffer, // src_field_buffer
-                                                         //   [collection_size]
-                                                         //   [num_src_fields]
-                                                         //   [src_field_buffer_size[src_field_idx]]
+                                                         //   [collection_size *
+                                                         //    num_src_fields *
+                                                         //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
                                double *src_frac_mask_buffer, // src_frac_mask_buffer
-                                                             //   [collection_size]
-                                                             //   [num_src_fields]
-                                                             //   [src_field_buffer_size[src_field_idx]]
+                                                             //   [collection_size *
+                                                             //    num_src_fields *
+                                                             //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
                                int    *send_info,
                                int    *recv_info,
                                int    *ierr ) {
@@ -3350,13 +3355,13 @@ void yac_cexchange_raw_frac_ ( int const send_field_id,
 void yac_cexchange_raw_ ( int const send_field_id,
                           int const recv_field_id,
                           int const collection_size,
-                          double *send_field, // send_field[collection_size]
-                                              //           [nPointSets]
-                                              //           [Points]
+                          double *send_field, // send_field[collection_size *
+                                              //            nPointSets *
+                                              //            Points]
                           double *src_field_buffer,  // src_field_buffer
-                                                     //   [collection_size]
-                                                     //   [num_src_fields]
-                                                     //   [src_field_buffer_size[src_field_idx]]
+                                                     //   [collection_size *
+                                                     //    num_src_fields *
+                                                     //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
                           int    *send_info,
                           int    *recv_info,
                           int    *ierr ) {
@@ -3372,13 +3377,13 @@ void yac_cexchange_raw_ ( int const send_field_id,
 void yac_cexchange_frac_ ( int const send_field_id,
                            int const recv_field_id,
                            int const collection_size,
-                           double *send_field, // send_field[collection_size]
-                                               //           [nPointSets]
-                                               //           [Points]
-                           double *send_frac_mask, // send_frac_mask[collection_size]
-                                                   //               [nPointSets]
-                                                   //               [Points]
-                           double *recv_field, // recv_field[collection_size][Points]
+                           double *send_field, // send_field[collection_size *
+                                               //            nPointSets *
+                                               //            Points]
+                           double *send_frac_mask, // send_frac_mask[collection_size *
+                                                   //                nPointSets *
+                                                   //                Points]
+                           double *recv_field, // recv_field[collection_size * Points]
                            int    *send_info,
                            int    *recv_info,
                            int    *ierr ) {
