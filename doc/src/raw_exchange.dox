@@ -341,7 +341,7 @@ accordingly.
           size_t * tgt_idx_fixed, size_t num_wgt_tgt, size_t * wgt_tgt_idx,
           size_t * num_src_per_tgt, double * weights, size_t * src_field_idx, size_t * src_idx) {
 
-          // we have to use memcpy to compare against YAC_FRAC_MASK_NO_VALUE,
+          // we have to use memcmp to compare against YAC_FRAC_MASK_NO_VALUE,
           // because nan is a valid value for frac_mask_fallback_value and depending
           // on compiler optimisation a comparision agains nan can produce varying
           // results
