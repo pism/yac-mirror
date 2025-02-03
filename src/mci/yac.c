@@ -2057,7 +2057,6 @@ static double *** get_src_field_buffer_pointers(
   int field_id, size_t collection_size, double *src_field_buffer) {
   // src_field_buffer
   //   [collection_size *
-  //    num_src_fields *
   //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
 
   struct coupling_field * cpl_field =
@@ -2309,11 +2308,9 @@ void yac_get_raw_frac_ ( int const field_id,
                          int const collection_size,
                          double *src_field_buffer,  // src_field_buffer
                                                     //   [collection_size *
-                                                    //    num_src_fields *
                                                     //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
                          double *src_frac_mask_buffer, // src_frac_mask_buffer
                                                        //   [collection_size *
-                                                       //    num_src_fields *
                                                        //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
                          int is_async,
                          int *info,
@@ -2381,7 +2378,6 @@ void yac_cget_raw_ ( int const field_id,
                      int const collection_size,
                      double *src_field_buffer,  // src_field_buffer
                                                 //   [collection_size *
-                                                //    num_src_fields *
                                                 //    SUM(src_field_buffer_size[src_field_idx]]
                      int    *info,
                      int    *ierr ) {
@@ -2394,11 +2390,9 @@ void yac_cget_raw_frac_ ( int const field_id,
                           int const collection_size,
                           double *src_field_buffer,  // src_field_buffer
                                                      //   [collection_size *
-                                                     //    num_src_fields *
                                                      //    SUM(src_field_buffer_size[src_field_idx]]
                          double *src_frac_mask_buffer, // src_frac_mask_buffer
                                                        //   [collection_size *
-                                                       //    num_src_fields *
                                                        //    SUM(src_field_buffer_size[src_field_idx]]
                           int    *info,
                           int    *ierr ) {
@@ -2441,7 +2435,6 @@ void yac_cget_raw_async_ ( int const field_id,
                            int const collection_size,
                            double *src_field_buffer,  // src_field_buffer
                                                       //   [collection_size *
-                                                      //    num_src_fields *
                                                       //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
                            int    *info,
                            int    *ierr ) {
@@ -2454,11 +2447,9 @@ void yac_cget_raw_frac_async_ ( int const field_id,
                                 int const collection_size,
                                 double *src_field_buffer,  // src_field_buffer
                                                            //   [collection_size *
-                                                           //    num_src_fields *
                                                            //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
                                 double *src_frac_mask_buffer, // src_frac_mask_buffer
                                                               //   [collection_size *
-                                                              //    num_src_fields *
                                                               //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
                                 int    *info,
                                 int    *ierr ) {
@@ -3303,11 +3294,9 @@ void yac_cexchange_raw_frac_ ( int const send_field_id,
                                                        //                Points]
                                double *src_field_buffer, // src_field_buffer
                                                          //   [collection_size *
-                                                         //    num_src_fields *
                                                          //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
                                double *src_frac_mask_buffer, // src_frac_mask_buffer
                                                              //   [collection_size *
-                                                             //    num_src_fields *
                                                              //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
                                int    *send_info,
                                int    *recv_info,
@@ -3360,7 +3349,6 @@ void yac_cexchange_raw_ ( int const send_field_id,
                                               //            Points]
                           double *src_field_buffer,  // src_field_buffer
                                                      //   [collection_size *
-                                                     //    num_src_fields *
                                                      //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
                           int    *send_info,
                           int    *recv_info,
@@ -3714,8 +3702,8 @@ void yac_cexchange_raw_frac ( int const send_field_id,
                               int    *recv_info,
                               int    *ierr ) {
 
-  yac_ccheck_field_dimensions(send_field_id, collection_size, 1, NULL);
-  yac_ccheck_field_dimensions(recv_field_id, collection_size, -1, NULL);
+  yac_ccheck_field_dimensions(send_field_id, collection_size, -1, NULL);
+  yac_ccheck_field_dimensions(recv_field_id, collection_size, 1, NULL);
 
   *send_info = NONE;
   *ierr = -1;

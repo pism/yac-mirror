@@ -1688,9 +1688,8 @@ extern double const YAC_FRAC_MASK_NO_VALUE;
                                   the memory)
                                   (dimensions:
                                      src_field_buffer
-                                       [collection_size]
-                                       [num_src_fields]
-                                       [src_field_buffer_sizes[src_field_idx]])
+                                       [collection_size *
+                                        SUM(src_field_buffer_sizes)])
      @param[out] info             returned info argument indicating the
                                   action performed
      @param[out] ierror           returned error

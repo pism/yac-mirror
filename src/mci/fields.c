@@ -594,7 +594,7 @@ struct yac_interp_weights_data
   yac_interp_weights_data_init(&field->exchange_data.get.interp_weights_data);
 
   // we keep the source field buffer sizes
-  size_t num_src_fields = field->num_interp_fields;
+  size_t num_src_fields = interp_weights_data.num_src_fields;
   size_t * src_field_buffer_sizes = interp_weights_data.src_field_buffer_size;
   field->exchange_data.get.interp_weights_data.frac_mask_fallback_value =
     interp_weights_data.frac_mask_fallback_value;
@@ -732,24 +732,6 @@ void yac_set_coupling_field_get_op_raw(
   struct coupling_field * field, struct event * event,
   struct yac_interpolation_exchange * interpolation_exchange,
   struct yac_interp_weights_data interp_weights_data) {
-
-  YAC_ASSERT_F(
-    field->num_interp_fields >= interp_weights_data.num_src_fields,
-    "ERROR(yac_set_coupling_field_get_op_raw): "
-    "invalid number of source fields (field \"%s\")", field->name)
-
-  if (field->num_interp_fields > interp_weights_data.num_src_fields) {
-
-    interp_weights_data.src_field_buffer_size =
-      xrealloc(
-        interp_weights_data.src_field_buffer_size,
-        field->num_interp_fields *
-        sizeof(*(interp_weights_data.src_field_buffer_size)));
-    for (; interp_weights_data.num_src_fields < field->num_interp_fields;
-         ++interp_weights_data.num_src_fields)
-      interp_weights_data.src_field_buffer_size[
-        interp_weights_data.num_src_fields] = 0;
-  }
 
   yac_set_coupling_field_get_op_(
     field, event, NULL, interpolation_exchange, interp_weights_data, 1);
