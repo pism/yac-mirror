@@ -193,7 +193,9 @@ CONTAINS
          "1", YAC_TIME_UNIT_SECOND, &
          YAC_REDUCTION_TIME_ACCUMULATE, avg_interp, &
          src_lag = 0, tgt_lag = 0, &
-         weight_file = weight_file_name_dummy, mapping_side = 1)
+         weight_file = weight_file_name_dummy, mapping_side = 1, &
+         scale_factor = 1.0d0, scale_summand = 0.0d0, &
+         yaxt_exchanger_name = "irecv_isend")
     CALL yac_ffree_interp_stack_config(avg_interp)
 
     CALL yac_fset_config_output_file( &
