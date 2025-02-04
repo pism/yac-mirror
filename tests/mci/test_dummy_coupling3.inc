@@ -755,7 +755,7 @@ CONTAINS
   WRITE ( json_filename_enddef , '(A15,A6,A11)' ) 'coupling_test3_', TRIM(comp_name), '_intra_enddef.json'
   CALL yac_fset_config_output_file( &
     yac_id, json_filename_enddef, YAC_CONFIG_OUTPUT_FORMAT_JSON, &
-    YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF)
+    YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF, include_definitions=.FALSE.)
 
   ! generate interpolations for the default YAC instance
 

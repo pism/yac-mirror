@@ -201,7 +201,7 @@ CONTAINS
       YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF)
     CALL yac_fset_config_output_file( &
       test_config_filename_json, YAC_CONFIG_OUTPUT_FORMAT_JSON, &
-      YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF)
+      YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF, include_definitions=.FALSE.)
 
     CALL yac_fenddef( )
 

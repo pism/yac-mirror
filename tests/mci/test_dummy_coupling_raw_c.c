@@ -862,6 +862,7 @@ static void multi_compute_weights(
 
   // unused arguments
   (void)(tgt_coords);
+  (void)(src_cell_idx);
   (void)(user_data);
 
   // only the cells in the upper row of the source grid receive their
