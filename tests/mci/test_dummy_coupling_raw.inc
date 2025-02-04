@@ -118,8 +118,8 @@ PROGRAM dummy_coupling_raw
 
   TYPE (t_interp_weights_data) :: interp_weights_data, interp_weights_data_frac
 
-  REAL(KIND=wp), ALLOCATABLE, TARGET :: src_field(:,:)
-  REAL(KIND=wp), ALLOCATABLE, TARGET :: src_frac_mask(:,:,:)
+  REAL(KIND=wp), ALLOCATABLE, TARGET :: src_field(:,:,:)
+  REAL(KIND=wp), ALLOCATABLE, TARGET :: src_frac_mask(:,:,:,:)
   REAL(KIND=wp), ALLOCATABLE, TARGET :: src_field_buffer(:,:)
   REAL(KIND=wp), ALLOCATABLE, TARGET :: src_frac_mask_buffer(:,:)
   TYPE(YAC_PTR_TYPE), ALLOCATABLE :: src_field_ptr(:,:)
@@ -314,7 +314,7 @@ PROGRAM dummy_coupling_raw
     CASE ( 0 ) ! neither source nor target
 
       ALLOCATE( &
-        src_field(0,0), src_frac_mask(0,0,0), &
+        src_field(0,0,0), src_frac_mask(0,0,0,0), &
         src_field_buffer(0,0), src_frac_mask_buffer(0,0), &
         src_field_ptr(0,0), src_frac_mask_ptr(0,0,0), &
         src_field_buffer_ptr(0,0), src_frac_mask_buffer_ptr(0,0), &
@@ -331,27 +331,31 @@ PROGRAM dummy_coupling_raw
         src_field, &
         SOURCE = &
           RESHAPE( &
-            REAL((/0+1,2+1/), wp), (/num_cells,collection_size/)))
+            REAL((/0+1,2+1/), wp), &
+            (/num_cells,NUM_SRC_FIELDS,collection_size/)))
       ALLOCATE( &
         src_frac_mask, &
         SOURCE = &
           RESHAPE( &
             REAL(&
               (/1.0,1.0,0.5,0.5/), wp), &
-              (/num_cells,collection_size, NUM_TESTS_FRAC/)))
+              (/num_cells, NUM_SRC_FIELDS, collection_size, NUM_TESTS_FRAC/)))
       ALLOCATE( &
         src_field_ptr(NUM_SRC_FIELDS,collection_size), &
         src_frac_mask_ptr(NUM_SRC_FIELDS,collection_size, NUM_TESTS_FRAC))
       DO i = 1, collection_size
-        src_field_ptr(1,i)%p => src_field(:,i)
+        src_field_ptr(1,i)%p => src_field(:,1,i)
         DO t = 1, NUM_TESTS_FRAC
-          src_frac_mask_ptr(1,i,t)%p => src_frac_mask(:,i,t)
+          src_frac_mask_ptr(1,i,t)%p => src_frac_mask(:,1,i,t)
         END DO
       END DO
 
       ! send source data
       CALL yac_fput( &
-        src_field_id, num_cells, collection_size, src_field, &
+        src_field_id, num_cells, collection_size, src_field(:,1,:), &
+        src_info, ierror)
+      CALL yac_fput( &
+        src_field_id, num_cells, NUM_SRC_FIELDS, collection_size, src_field, &
         src_info, ierror)
       CALL yac_fput( &
         src_field_id, NUM_SRC_FIELDS, collection_size, src_field_ptr, &
@@ -367,7 +371,10 @@ PROGRAM dummy_coupling_raw
         ! send source data and fractional mask
         CALL yac_fput( &
           src_field_frac_id, num_cells, collection_size, &
-          src_field, src_frac_mask(:,:,t), src_info, ierror)
+          src_field(:,1,:), src_frac_mask(:,1,:,t), src_info, ierror)
+        CALL yac_fput( &
+          src_field_frac_id, num_cells, NUM_SRC_FIELDS, collection_size, &
+          src_field, src_frac_mask(:,:,:,t), src_info, ierror)
         CALL yac_fput( &
           src_field_frac_id, NUM_SRC_FIELDS, collection_size, &
           src_field_ptr, src_frac_mask_ptr(:,:,t), src_info, ierror)
@@ -382,7 +389,7 @@ PROGRAM dummy_coupling_raw
     CASE ( 2 ) ! only target
 
       ALLOCATE( &
-        src_field(0,0), src_frac_mask(0,0,0), &
+        src_field(0,0,0), src_frac_mask(0,0,0,0), &
         src_field_ptr(0,0), src_frac_mask_ptr(0,0,0))
       src_field_buffer_size = SUM(interp_weights_data%src_field_buffer_sizes)
       ALLOCATE( &
@@ -419,6 +426,19 @@ PROGRAM dummy_coupling_raw
         src_field_buffer_ptr(1,i)%p => src_field_buffer(:,i)
         src_frac_mask_buffer_ptr(1,i)%p => src_frac_mask_buffer(:,i)
       END DO
+
+      ! receive source field buffer
+      CALL yac_fget_raw( &
+        tgt_field_id, src_field_buffer_size, collection_size, &
+        src_field_buffer, tgt_info, ierror)
+
+      ! compute target field
+      num_cells = PRODUCT(tgt_num_cells)
+      CALL compute_tgt_field( &
+        tgt_field, interp_weights_data, collection_size, src_field_buffer)
+
+      ! check results
+      CALL test(ALL(ABS(tgt_field - ref_tgt_field) < tol))
 
       ! receive source field buffer
       CALL yac_fget_raw( &
@@ -480,6 +500,20 @@ PROGRAM dummy_coupling_raw
 
         ! receive source field buffer and source fractional mask buffer
         CALL yac_fget_raw( &
+          tgt_field_frac_id, src_field_buffer_size, collection_size, &
+          src_field_buffer, src_frac_mask_buffer, tgt_info, ierror)
+
+        ! compute target field
+        tgt_field = -1.0_wp
+        CALL compute_tgt_field( &
+          tgt_field, interp_weights_data_frac, collection_size, &
+          src_field_buffer, src_frac_mask_buffer)
+
+        ! check results
+        CALL test(ALL(ABS(tgt_field - ref_tgt_field_frac(:,:,t)) < tol))
+
+        ! receive source field buffer and source fractional mask buffer
+        CALL yac_fget_raw( &
           tgt_field_frac_id, NUM_SRC_FIELDS, collection_size, &
           src_field_buffer_ptr, src_frac_mask_buffer_ptr, tgt_info, ierror)
 
@@ -517,14 +551,16 @@ PROGRAM dummy_coupling_raw
       ALLOCATE( &
         src_field, &
         SOURCE = &
-          RESHAPE(REAL((/1+1,3+1/), wp),(/num_cells,collection_size/)))
+          RESHAPE( &
+            REAL((/1+1,3+1/), wp), &
+            (/num_cells,NUM_SRC_FIELDS,collection_size/)))
       ALLOCATE( &
         src_frac_mask, &
         SOURCE = &
           RESHAPE( &
             REAL(&
               (/1.0,1.0,0.0,1.0/), wp), &
-              (/num_cells,collection_size, NUM_TESTS_FRAC/)))
+              (/num_cells, NUM_SRC_FIELDS, collection_size, NUM_TESTS_FRAC/)))
       ALLOCATE( &
         src_field_ptr(NUM_SRC_FIELDS,collection_size), &
         src_frac_mask_ptr(NUM_SRC_FIELDS,collection_size, NUM_TESTS_FRAC))
@@ -559,9 +595,9 @@ PROGRAM dummy_coupling_raw
                   (0.25*(0.0*2+1.0*4))/((0.25*(0.0+1.0))/(0.25+0.25))/), wp), &
               (/num_cells, collection_size, NUM_TESTS_FRAC/)))
       DO i = 1, collection_size
-        src_field_ptr(1,i)%p => src_field(:,i)
+        src_field_ptr(1,i)%p => src_field(:,1,i)
         DO t = 1, NUM_TESTS_FRAC
-          src_frac_mask_ptr(1,i,t)%p => src_frac_mask(:,i,t)
+          src_frac_mask_ptr(1,i,t)%p => src_frac_mask(:,1,i,t)
         END DO
       END DO
       DO i = 1, collection_size
@@ -572,8 +608,21 @@ PROGRAM dummy_coupling_raw
       ! exchange source field buffer
       CALL yac_fexchange_raw( &
         src_field_id, tgt_field_id, PRODUCT(src_num_cells), &
-        src_field_buffer_size, collection_size, src_field, src_field_buffer, &
-        src_info, tgt_info, ierror)
+        src_field_buffer_size, collection_size, &
+        src_field(:,1,:), src_field_buffer, src_info, tgt_info, ierror)
+
+      ! compute target field
+      CALL compute_tgt_field( &
+        tgt_field, interp_weights_data, collection_size, src_field_buffer)
+
+      ! check results
+      CALL test(ALL(ABS(tgt_field - ref_tgt_field) < tol))
+
+      ! exchange source field buffer
+      CALL yac_fexchange_raw( &
+        src_field_id, tgt_field_id, PRODUCT(src_num_cells), &
+        NUM_SRC_FIELDS, src_field_buffer_size, collection_size, &
+        src_field, src_field_buffer, src_info, tgt_info, ierror)
 
       ! compute target field
       CALL compute_tgt_field( &
@@ -600,6 +649,13 @@ PROGRAM dummy_coupling_raw
         src_field_id, tgt_field_id, NUM_SRC_FIELDS, collection_size, &
         src_field_ptr, src_field_buffer_ptr, &
         src_info, tgt_info, ierror)
+
+      ! compute target field
+      CALL compute_tgt_field( &
+        tgt_field, interp_weights_data, collection_size, src_field_buffer)
+
+      ! check results
+      CALL test(ALL(ABS(tgt_field - ref_tgt_field) < tol))
 #endif
 
       DO t = 1, NUM_TESTS_FRAC
@@ -608,7 +664,25 @@ PROGRAM dummy_coupling_raw
         CALL yac_fexchange_raw( &
           src_field_frac_id, tgt_field_frac_id, PRODUCT(src_num_cells), &
           src_field_buffer_size, collection_size, &
-          src_field, src_frac_mask(:,:,t), &
+          src_field(:,1,:), src_frac_mask(:,1,:,t), &
+          src_field_buffer, src_frac_mask_buffer, &
+          src_info, tgt_info, ierror)
+
+        ! compute target field
+        tgt_field = -1.0_wp
+        CALL compute_tgt_field( &
+          tgt_field, interp_weights_data_frac, collection_size, &
+          src_field_buffer, src_frac_mask_buffer)
+
+        ! check results
+        CALL test(ALL(ABS(tgt_field - ref_tgt_field_frac(:,:,t)) < tol))
+
+        ! exchange source field buffer and source fractional mask buffer
+        CALL yac_fexchange_raw( &
+          src_field_frac_id, tgt_field_frac_id, &
+          PRODUCT(src_num_cells), NUM_SRC_FIELDS, &
+          src_field_buffer_size, collection_size, &
+          src_field, src_frac_mask(:,:,:,t), &
           src_field_buffer, src_frac_mask_buffer, &
           src_info, tgt_info, ierror)
 
@@ -650,7 +724,7 @@ PROGRAM dummy_coupling_raw
 
     CASE DEFAULT
       ALLOCATE( &
-        src_field(0,0), src_frac_mask(0,0,0), &
+        src_field(0,0,0), src_frac_mask(0,0,0,0), &
         src_field_buffer(0,0), src_frac_mask_buffer(0,0), &
         src_field_ptr(0,0), src_frac_mask_ptr(0,0,0), &
         src_field_buffer_ptr(0,0), src_frac_mask_buffer_ptr(0,0), &
