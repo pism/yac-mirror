@@ -2813,17 +2813,33 @@ static void * yac_cput_pre_processing(
   struct coupling_field * cpl_field, unsigned put_idx,
   int const collection_size, double *** send_field,
   double **** send_field_acc_, double *** send_frac_mask,
-  double **** send_frac_mask_acc_, int *info, int *ierr) {
+  double **** send_frac_mask_acc_, int * with_frac_mask_,
+  int * use_raw_exchange_, int *info, int *ierr) {
 
   *ierr = 0;
+  void * interpolation =
+    (yac_get_coupling_field_put_op_use_raw_exchange(cpl_field, put_idx))?
+      (void*)yac_get_coupling_field_put_op_interpolation_exchange(
+        cpl_field, put_idx):
+      (void*)yac_get_coupling_field_put_op_interpolation(
+        cpl_field, put_idx);
 
-  int with_frac_mask = send_frac_mask != NULL;
+  int use_raw_exchange =
+    yac_get_coupling_field_put_op_use_raw_exchange(cpl_field, put_idx);
+  int with_frac_mask =
+    use_raw_exchange?
+      yac_interpolation_exchange_with_frac_mask(interpolation):
+      yac_interpolation_with_frac_mask(interpolation);
+
+  *with_frac_mask_ = with_frac_mask;
+  *use_raw_exchange_ = use_raw_exchange;
 
   /* ------------------------------------------------------------------
      Check for restart and coupling events
      ------------------------------------------------------------------ */
 
-  struct event * event = yac_get_coupling_field_put_op_event(cpl_field, put_idx);
+  struct event * event =
+    yac_get_coupling_field_put_op_event(cpl_field, put_idx);
   enum yac_action_type action = yac_event_check(event);
   *info = (int)((action == RESTART)?PUT_FOR_RESTART:action);
 
@@ -2906,12 +2922,7 @@ static void * yac_cput_pre_processing(
       *send_field_acc_ = send_field;
       *send_frac_mask_acc_ = send_frac_mask;
     }
-    return
-      (yac_get_coupling_field_put_op_use_raw_exchange(cpl_field, put_idx))?
-        (void*)yac_get_coupling_field_put_op_interpolation_exchange(
-          cpl_field, put_idx):
-        (void*)yac_get_coupling_field_put_op_interpolation(
-          cpl_field, put_idx);
+    return interpolation;
   }
 
   /* ------------------------------------------------------------------
@@ -3108,12 +3119,7 @@ static void * yac_cput_pre_processing(
    -------------------------------------------------------------------- */
 
   *info = MAX((int)COUPLING, *info);
-  return
-    (yac_get_coupling_field_put_op_use_raw_exchange(cpl_field, put_idx))?
-      (void*)yac_get_coupling_field_put_op_interpolation_exchange(
-        cpl_field, put_idx):
-      (void*)yac_get_coupling_field_put_op_interpolation(
-        cpl_field, put_idx);
+  return interpolation;
 }
 
 void yac_cput_frac ( int const field_id,
@@ -3150,14 +3156,14 @@ void yac_cput_frac ( int const field_id,
     double *** send_field_acc;
     double *** send_frac_mask_acc;
 
-    int use_raw_exchange =
-      yac_get_coupling_field_put_op_use_raw_exchange(cpl_field, put_idx);
-
+    int with_frac_mask;
+    int use_raw_exchange;
     void * interpolation =
       yac_cput_pre_processing(
         cpl_field, put_idx, collection_size,
         send_field, &send_field_acc,
         send_frac_mask, &send_frac_mask_acc,
+        &with_frac_mask, &use_raw_exchange,
         &curr_action, &curr_ierr);
 
     *info = MAX(*info, curr_action);
@@ -3180,11 +3186,6 @@ void yac_cput_frac ( int const field_id,
        in case we are supposed to couple
        ------------------------------------------------------------------ */
     if ((*ierr == 0) && (interpolation != NULL)) {
-
-      int with_frac_mask =
-        use_raw_exchange?
-          yac_interpolation_exchange_with_frac_mask(interpolation):
-          yac_interpolation_with_frac_mask(interpolation);
 
       YAC_ASSERT_F(
         (with_frac_mask && (send_frac_mask != NULL)) ||
@@ -3590,11 +3591,22 @@ void yac_cexchange_frac ( int const send_field_id,
   int send_ierr;
   double *** send_field_acc;
   double *** send_frac_mask_acc;
+  int send_with_frac_mask;
+  int use_raw_exchange;
   struct yac_interpolation * put_interpolation =
     yac_cput_pre_processing(
       send_cpl_field, 0, collection_size, send_field,
       &send_field_acc, send_frac_mask, &send_frac_mask_acc,
+      &send_with_frac_mask, &use_raw_exchange,
       &send_action, &send_ierr);
+
+  YAC_ASSERT_F(
+    send_with_frac_mask == (send_frac_mask != NULL),
+    "ERROR(yac_cexchange_frac): source field \"%s\" was configured %s "
+    "support for fractional masking, but %s fractional mask "
+    "was provided to this call",
+    yac_get_coupling_field_name(send_cpl_field),
+    (send_with_frac_mask?"with":"without"), (send_with_frac_mask?"no":"a"))
 
   *send_info = MAX(*send_info, send_action);
   *ierr = MAX(*ierr, send_ierr);
@@ -3628,9 +3640,6 @@ void yac_cexchange_frac ( int const send_field_id,
     double *** send_frac_mask_ptr =
       (send_frac_mask_acc == NULL)?send_frac_mask:send_frac_mask_acc;
 
-    int with_frac_mask =
-      yac_interpolation_with_frac_mask(put_interpolation);
-
     // if the get is active
     if (get_interpolation != NULL) {
 
@@ -3638,20 +3647,7 @@ void yac_cexchange_frac ( int const send_field_id,
         get_interpolation == put_interpolation,
         "ERROR(yac_cexchange): send_field_id and recv_field_id do not match")
 
-      YAC_ASSERT_F(
-        (with_frac_mask && (send_frac_mask != NULL)) ||
-        !with_frac_mask,
-        "ERROR: interpolation for field \"%s\" was built for dynamic "
-        "fractional masking, but no mask was provided",
-        yac_get_coupling_field_name(send_cpl_field));
-      YAC_ASSERT_F(
-        (!with_frac_mask && (send_frac_mask == NULL)) ||
-        with_frac_mask,
-        "ERROR: interpolation for field \"%s\" was not built for dynamic "
-        "fractional masking, but a mask was provided",
-        yac_get_coupling_field_name(send_cpl_field));
-
-      if (with_frac_mask)
+      if (send_with_frac_mask)
         yac_interpolation_execute_frac(
           put_interpolation, send_field_ptr, send_frac_mask_ptr, recv_field);
       else
@@ -3660,21 +3656,8 @@ void yac_cexchange_frac ( int const send_field_id,
 
     } else {
 
-      YAC_ASSERT_F(
-        (with_frac_mask && (send_frac_mask != NULL)) ||
-        !with_frac_mask,
-        "ERROR: interpolation for field \"%s\" was built for dynamic "
-        "fractional masking, but no mask was provided",
-        yac_get_coupling_field_name(send_cpl_field));
-      YAC_ASSERT_F(
-        (!with_frac_mask && (send_frac_mask == NULL)) ||
-        with_frac_mask,
-        "ERROR: interpolation for field \"%s\" was not built for dynamic "
-        "fractional masking, but a mask was provided",
-        yac_get_coupling_field_name(send_cpl_field));
-
       // just execute the put
-      if (with_frac_mask)
+      if (send_with_frac_mask)
         yac_interpolation_execute_put_frac(
           put_interpolation, send_field_ptr, send_frac_mask_ptr);
       else
@@ -3713,20 +3696,20 @@ void yac_cexchange_raw_frac ( int const send_field_id,
   struct coupling_field * recv_cpl_field =
     yac_unique_id_to_pointer(recv_field_id, "recv_field_id");
 
-  int with_frac_mask =
+  int recv_with_frac_mask =
     (yac_get_coupling_field_exchange_type(recv_cpl_field) == TARGET) &&
     yac_get_coupling_field_get_op_with_frac_mask(recv_cpl_field);
 
   YAC_ASSERT_F(
-    with_frac_mask == (src_frac_mask_buffer != NULL),
+    recv_with_frac_mask == (src_frac_mask_buffer != NULL),
     "ERROR(yac_cexchange_raw_frac): target field \"%s\" was configured %s "
     "support for fractional masking, but %s source fractional mask buffer "
     "was provided to this call",
     yac_get_coupling_field_name(recv_cpl_field),
-    (with_frac_mask?"with":"without"), (with_frac_mask?"no":"a"))
+    (recv_with_frac_mask?"with":"without"), (recv_with_frac_mask?"no":"a"))
 
   if (yac_get_coupling_field_exchange_type(send_cpl_field) != SOURCE) {
-    if (with_frac_mask)
+    if (recv_with_frac_mask)
       yac_cget_raw_frac(
         recv_field_id, collection_size, src_field_buffer, src_frac_mask_buffer,
         recv_info, ierr);
@@ -3757,27 +3740,30 @@ void yac_cexchange_raw_frac ( int const send_field_id,
   int send_ierr;
   double *** send_field_acc;
   double *** send_frac_mask_acc;
+  int send_with_frac_mask;
+  int use_raw_exchange;
   struct yac_interpolation_exchange * put_interpolation_exchange =
     yac_cput_pre_processing(
       send_cpl_field, 0, collection_size, send_field,
       &send_field_acc, send_frac_mask, &send_frac_mask_acc,
+      &send_with_frac_mask, &use_raw_exchange,
       &send_action, &send_ierr);
 
   YAC_ASSERT_F(
-    yac_interpolation_exchange_with_frac_mask(put_interpolation_exchange) ==
-    with_frac_mask,
+    (put_interpolation_exchange == NULL) ||
+    (send_with_frac_mask == recv_with_frac_mask),
     "ERROR(yac_cexchange_raw_frac): fractional mask configuration for "
     "source field \"%s\" and target field \"%s\" does not match",
     yac_get_coupling_field_name(send_cpl_field),
     yac_get_coupling_field_name(recv_cpl_field));
 
   YAC_ASSERT_F(
-    with_frac_mask == (send_frac_mask != NULL),
+    send_with_frac_mask == (send_frac_mask != NULL),
     "ERROR(yac_cexchange_raw_frac): source field \"%s\" was configured %s "
     "support for fractional masking, but %s fractional mask "
     "was provided to this call",
     yac_get_coupling_field_name(send_cpl_field),
-    (with_frac_mask?"with":"without"), (with_frac_mask?"no":"a"))
+    (send_with_frac_mask?"with":"without"), (send_with_frac_mask?"no":"a"))
 
   *send_info = MAX(*send_info, send_action);
   *ierr = MAX(*ierr, send_ierr);
@@ -3789,7 +3775,7 @@ void yac_cexchange_raw_frac ( int const send_field_id,
   if ((send_action == OUT_OF_BOUND) ||
       (send_action == NONE) ||
       (send_action == REDUCTION)) {
-    if (with_frac_mask)
+    if (recv_with_frac_mask)
       yac_cget_raw_frac(
         recv_field_id, collection_size, src_field_buffer, src_frac_mask_buffer,
         recv_info, ierr);
@@ -3818,14 +3804,14 @@ void yac_cexchange_raw_frac ( int const send_field_id,
 
     double const ** send_field_ptr_ =
       xmalloc(
-        (size_t)(1 + with_frac_mask) * (size_t)collection_size *
+        (size_t)(1 + send_with_frac_mask) * (size_t)collection_size *
         num_src_fields * sizeof(*send_field_ptr_));
 
     size_t k = 0;
     for (int i = 0; i < collection_size; ++i)
       for (size_t j = 0; j < num_src_fields; ++j, ++k)
         send_field_ptr_[k] = send_field_acc[i][j];
-    if (with_frac_mask)
+    if (send_with_frac_mask)
       for (int i = 0; i < collection_size; ++i)
         for (size_t j = 0; j < num_src_fields; ++j, ++k)
           send_field_ptr_[k] = send_frac_mask_acc[i][j];
@@ -3839,22 +3825,23 @@ void yac_cexchange_raw_frac ( int const send_field_id,
         "send_field_id and recv_field_id do not match")
 
       YAC_ASSERT_F(
-        !with_frac_mask || (src_frac_mask_buffer != NULL),
-        "ERROR(yac_cexchange_raw_frac): "
-        "source field \"%s\" is configured for fractional masking, "
-        "but no respective buffer was provided",
-        yac_get_coupling_field_name(send_cpl_field))
+        recv_with_frac_mask == (src_frac_mask_buffer != NULL),
+        "ERROR(yac_cexchange_raw_frac): target field \"%s\" was configured %s "
+        "support for fractional masking, but %s fractional mask buffer"
+        "was provided to this call",
+        yac_get_coupling_field_name(recv_cpl_field),
+        (recv_with_frac_mask?"with":"without"), (recv_with_frac_mask?"no":"a"))
 
       double ** src_field_buffer_ =
         xmalloc(
-          (size_t)(1 + with_frac_mask) * (size_t)collection_size *
+          (size_t)(1 + send_with_frac_mask) * (size_t)collection_size *
           num_src_fields * sizeof(*src_field_buffer_));
 
       size_t k = 0;
       for (int i = 0; i < collection_size; ++i)
         for (size_t j = 0; j < num_src_fields; ++j, ++k)
           src_field_buffer_[k] = src_field_buffer[i][j];
-      if (with_frac_mask)
+      if (recv_with_frac_mask)
         for (int i = 0; i < collection_size; ++i)
           for (size_t j = 0; j < num_src_fields; ++j, ++k)
             src_field_buffer_[k] = src_frac_mask_buffer[i][j];
@@ -3866,21 +3853,6 @@ void yac_cexchange_raw_frac ( int const send_field_id,
       free(src_field_buffer_);
 
     } else {
-
-      YAC_ASSERT_F(
-        (with_frac_mask && (send_frac_mask != NULL)) ||
-        !with_frac_mask,
-        "ERROR(yac_cexchange_raw_frac): "
-        "interpolation for field \"%s\" was built for dynamic "
-        "fractional masking, but no mask was provided",
-        yac_get_coupling_field_name(send_cpl_field));
-      YAC_ASSERT_F(
-        (!with_frac_mask && (send_frac_mask == NULL)) ||
-        with_frac_mask,
-        "ERROR(yac_cexchange_raw_frac): "
-        "interpolation for field \"%s\" was not built for dynamic "
-        "fractional masking, but a mask was provided",
-        yac_get_coupling_field_name(send_cpl_field));
 
       // just execute the put
       yac_interpolation_exchange_execute_put(
