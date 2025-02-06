@@ -192,6 +192,8 @@ int main(void) {
   int src_field_multi_id, tgt_field_multi_id;
   int src_field_half_id, tgt_field_half_id;
   int src_field_full_id, tgt_field_full_id;
+  int src_field_half_frac_id, tgt_field_half_frac_id;
+  int src_field_full_frac_id, tgt_field_full_frac_id;
   char const * src_field_name = "source_field";
   char const * tgt_field_name = "target_field";
   char const * src_field_frac_name = "source_field_frac";
@@ -202,6 +204,10 @@ int main(void) {
   char const * tgt_field_full_name = "target_field_full";
   char const * src_field_half_name = "source_field_half";
   char const * tgt_field_half_name = "target_field_half";
+  char const * src_field_full_frac_name = "source_field_full_frac";
+  char const * tgt_field_full_frac_name = "target_field_full_frac";
+  char const * src_field_half_frac_name = "source_field_half_frac";
+  char const * tgt_field_half_frac_name = "target_field_half_frac";
   if (is_src) {
     yac_cdef_field_mask(
       src_field_name, src_comp_id, &src_cell_point_id,
@@ -218,6 +224,13 @@ int main(void) {
       src_field_half_name, src_comp_id, &src_cell_point_id,
       &src_cell_mask_id_half, 1, 1, "1", YAC_TIME_UNIT_SECOND,
       &src_field_half_id);
+    yac_cdef_field(
+      src_field_full_frac_name, src_comp_id, &src_cell_point_id, 1, 1,
+      "1", YAC_TIME_UNIT_SECOND, &src_field_full_frac_id);
+    yac_cdef_field_mask(
+      src_field_half_frac_name, src_comp_id, &src_cell_point_id,
+      &src_cell_mask_id_half, 1, 1, "1", YAC_TIME_UNIT_SECOND,
+      &src_field_half_frac_id);
     int multi_cell_point_id[2] = {src_cell_point_id, src_cell_point_id};
     yac_cdef_field(
       src_field_multi_name, src_comp_id, multi_cell_point_id,
@@ -227,6 +240,8 @@ int main(void) {
     src_field_frac_id = -1;
     src_field_full_id = -1;
     src_field_half_id = -1;
+    src_field_full_frac_id = -1;
+    src_field_half_frac_id = -1;
     src_field_multi_id = -1;
   }
   if (is_tgt) {
@@ -244,6 +259,13 @@ int main(void) {
       &tgt_cell_mask_id_half, 1, 1, "1", YAC_TIME_UNIT_SECOND,
       &tgt_field_half_id);
     yac_cdef_field(
+      tgt_field_full_frac_name, tgt_comp_id, &tgt_cell_point_id, 1, 1,
+      "1", YAC_TIME_UNIT_SECOND, &tgt_field_full_frac_id);
+    yac_cdef_field_mask(
+      tgt_field_half_frac_name, tgt_comp_id, &tgt_cell_point_id,
+      &tgt_cell_mask_id_half, 1, 1, "1", YAC_TIME_UNIT_SECOND,
+      &tgt_field_half_frac_id);
+    yac_cdef_field(
       tgt_field_multi_name, tgt_comp_id, &tgt_vertex_point_id, 1, 1,
       "1", YAC_TIME_UNIT_SECOND, &tgt_field_multi_id);
   } else {
@@ -251,6 +273,8 @@ int main(void) {
     tgt_field_frac_id = -1;
     tgt_field_full_id = -1;
     tgt_field_half_id = -1;
+    tgt_field_full_frac_id = -1;
+    tgt_field_half_frac_id = -1;
     tgt_field_multi_id = -1;
   }
 
@@ -289,6 +313,16 @@ int main(void) {
     tgt_comp_name, tgt_grid_name, tgt_field_full_name,
     "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE,
     interp_stack_config, 0, 0, ext_couple_config);
+  yac_cdef_couple_custom(
+    src_comp_name, src_grid_name, src_field_full_frac_name,
+    tgt_comp_name, tgt_grid_name, tgt_field_half_frac_name,
+    "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE,
+    interp_stack_config, 0, 0, ext_couple_config);
+  yac_cdef_couple_custom(
+    src_comp_name, src_grid_name, src_field_half_frac_name,
+    tgt_comp_name, tgt_grid_name, tgt_field_full_frac_name,
+    "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE,
+    interp_stack_config, 0, 0, ext_couple_config);
   yac_cfree_interp_stack_config(interp_stack_config);
   yac_cget_interp_stack_config(&interp_stack_config);
   yac_cadd_interp_stack_config_user_callback(
@@ -307,6 +341,12 @@ int main(void) {
   yac_cenable_field_frac_mask(
     src_comp_name, src_grid_name, src_field_frac_name,
     frac_mask_fallback_value);
+  yac_cenable_field_frac_mask(
+    src_comp_name, src_grid_name, src_field_full_frac_name,
+    frac_mask_fallback_value);
+  yac_cenable_field_frac_mask(
+    src_comp_name, src_grid_name, src_field_half_frac_name,
+    frac_mask_fallback_value);
 
   // end definition phase
   yac_cenddef();
@@ -320,6 +360,10 @@ int main(void) {
     get_interp_weights_data(tgt_field_half_id);
   struct interp_weights_data interp_weights_data_half2full =
     get_interp_weights_data(tgt_field_full_id);
+  struct interp_weights_data interp_weights_data_full2half_frac =
+    get_interp_weights_data(tgt_field_half_frac_id);
+  struct interp_weights_data interp_weights_data_half2full_frac =
+    get_interp_weights_data(tgt_field_full_frac_id);
   struct interp_weights_data interp_weights_data_multi =
     get_interp_weights_data(tgt_field_multi_id);
 
@@ -406,6 +450,25 @@ int main(void) {
         interp_weights_data_full2half.src_field_buffer_sizes[j];
     }
   }
+  double * src_full2half_frac_mask_buffer_1d =
+    malloc(
+      collection_size * sum_full2half_src_field_buffer_sizes *
+      sizeof(*src_full2half_frac_mask_buffer_1d));
+  double *** src_full2half_frac_mask_buffer =
+    malloc(collection_size * sizeof(*src_full2half_frac_mask_buffer));
+  for (size_t i = 0, offset = 0; i < collection_size; ++i) {
+    src_full2half_frac_mask_buffer[i] =
+      malloc(
+        interp_weights_data_full2half_frac.num_src_fields *
+        sizeof(**src_full2half_frac_mask_buffer));
+    for (size_t j = 0; j < interp_weights_data_full2half_frac.num_src_fields;
+         ++j) {
+      src_full2half_frac_mask_buffer[i][j] =
+        src_full2half_frac_mask_buffer_1d + offset;
+      offset +=
+        interp_weights_data_full2half_frac.src_field_buffer_sizes[j];
+    }
+  }
   size_t sum_half2full_src_field_buffer_sizes = 0;
   for (size_t i = 0; i < interp_weights_data_half2full.num_src_fields; ++i)
     sum_half2full_src_field_buffer_sizes +=
@@ -426,6 +489,25 @@ int main(void) {
         src_half2full_field_buffer_1d + offset;
       offset +=
         interp_weights_data_half2full.src_field_buffer_sizes[j];
+    }
+  }
+  double * src_half2full_frac_mask_buffer_1d =
+    malloc(
+      collection_size * sum_half2full_src_field_buffer_sizes *
+      sizeof(*src_half2full_frac_mask_buffer_1d));
+  double *** src_half2full_frac_mask_buffer =
+    malloc(collection_size * sizeof(*src_half2full_frac_mask_buffer));
+  for (size_t i = 0, offset = 0; i < collection_size; ++i) {
+    src_half2full_frac_mask_buffer[i] =
+      malloc(
+        interp_weights_data_half2full_frac.num_src_fields *
+        sizeof(**src_half2full_frac_mask_buffer));
+    for (size_t j = 0; j < interp_weights_data_half2full_frac.num_src_fields;
+         ++j) {
+      src_half2full_frac_mask_buffer[i][j] =
+        src_half2full_frac_mask_buffer_1d + offset;
+      offset +=
+        interp_weights_data_half2full_frac.src_field_buffer_sizes[j];
     }
   }
   double *** src_field_multi_buffer =
@@ -463,6 +545,21 @@ int main(void) {
         }
         src_field[i] = src_field_[i];
       }
+
+      double src_frac_mask_data
+        [2][MAX_COLLECTION_SIZE][NUM_SRC_FIELDS][2] =
+          {{{{1,1}}},{{{0.5,0.5}}}};
+      double * src_frac_mask_
+        [2][MAX_COLLECTION_SIZE][NUM_SRC_FIELDS];
+      double ** src_frac_mask[2][MAX_COLLECTION_SIZE];
+      for (size_t t = 0; t < 2; ++t) {
+        for (size_t i = 0; i < collection_size; ++i) {
+          for (size_t j = 0; j < NUM_SRC_FIELDS; ++j) {
+            src_frac_mask_[t][i][j] = src_frac_mask_data[t][i][j];
+          }
+          src_frac_mask[t][i] = src_frac_mask_[t][i];
+        }
+      }
       for (size_t t = 0; t < NUM_TESTS_BASIC; ++t) {
         yac_cput(
           src_field_id, (int)collection_size, src_field, &info, &ierror);
@@ -472,21 +569,9 @@ int main(void) {
       for (size_t t = 0; t < NUM_TESTS_FRAC; ++t) {
 
         // send source data and fractional mask
-        double src_frac_mask_data
-          [NUM_TESTS_FRAC][MAX_COLLECTION_SIZE][NUM_SRC_FIELDS][2] =
-            {{{{1,1}}},{{{0.5,0.5}}}};
-        double * src_frac_mask_[MAX_COLLECTION_SIZE][NUM_SRC_FIELDS];
-        double ** src_frac_mask[MAX_COLLECTION_SIZE];
-        for (size_t i = 0; i < collection_size; ++i) {
-          for (size_t j = 0; j < NUM_SRC_FIELDS; ++j) {
-            src_frac_mask_[i][j] = src_frac_mask_data[t&1][i][j];
-          }
-          src_frac_mask[i] = src_frac_mask_[i];
-        }
-
         yac_cput_frac(
           src_field_frac_id, (int)collection_size,
-          src_field, src_frac_mask, &info, &ierror);
+          src_field, src_frac_mask[t&1], &info, &ierror);
       }
 
       // send full source data
@@ -496,6 +581,16 @@ int main(void) {
       // send half source data
       yac_cput(
         src_field_half_id, (int)collection_size, src_field, &info, &ierror);
+
+      // send full source data with fractional mask
+      yac_cput_frac(
+        src_field_full_frac_id, (int)collection_size,
+        src_field, src_frac_mask[0], &info, &ierror);
+
+      // send half source data with fractional mask
+      yac_cput_frac(
+        src_field_half_frac_id, (int)collection_size,
+        src_field, src_frac_mask[0], &info, &ierror);
 
       // send multi source data
       double src_field_multi_data
@@ -679,6 +774,67 @@ int main(void) {
                 tgt_field_full_data[i][j] - ref_tgt_field_full_data[j]) > tol)
             PUT_ERR("wrong results");
 
+      // get data from full source to half target with fractional mask
+      yac_cget_raw_frac(
+        tgt_field_half_frac_id, (int)collection_size,
+        src_full2half_field_buffer, src_full2half_frac_mask_buffer,
+        &info, &ierror);
+
+      // compute target field
+      double tgt_field_half_frac_data[MAX_COLLECTION_SIZE][NUM_TGT_CELLS];
+      double * tgt_field_half_frac[MAX_COLLECTION_SIZE];
+      for (size_t i = 0; i < collection_size; ++i) {
+        for (size_t j = 0; j < NUM_TGT_CELLS; ++j) {
+          tgt_field_half_frac_data[i][j] = -1.0;
+        }
+        tgt_field_half_frac[i] = tgt_field_half_frac_data[i];
+      }
+      compute_tgt_field(
+        src_full2half_field_buffer, src_full2half_frac_mask_buffer,
+        (double**)tgt_field_half_frac, collection_size,
+        interp_weights_data_full2half_frac);
+
+      // check results
+      double ref_tgt_field_half_frac_data[NUM_TGT_CELLS] =
+        {-1.0,-1.0,-1.0, 0.25*(3),0.25*(3+4),0.25*(4)};
+      for (size_t i = 0; i < collection_size; ++i)
+        for (size_t j = 0; j < NUM_TGT_CELLS; ++j)
+          if (fabs(
+                tgt_field_half_frac_data[i][j] -
+                ref_tgt_field_half_frac_data[j]) > tol)
+            PUT_ERR("wrong results");
+
+      // get data from half source to full target with fractional mask
+      yac_cget_raw_frac(
+        tgt_field_full_frac_id, (int)collection_size,
+        src_half2full_field_buffer, src_half2full_frac_mask_buffer,
+        &info, &ierror);
+
+      // compute target field
+      double tgt_field_full_frac_data[MAX_COLLECTION_SIZE][NUM_TGT_CELLS];
+      double * tgt_field_full_frac[MAX_COLLECTION_SIZE];
+      for (size_t i = 0; i < collection_size; ++i) {
+        for (size_t j = 0; j < NUM_TGT_CELLS; ++j) {
+          tgt_field_full_frac_data[i][j] = -1.0;
+        }
+        tgt_field_full_frac[i] = tgt_field_full_frac_data[i];
+      }
+      compute_tgt_field(
+        src_half2full_field_buffer, src_half2full_frac_mask_buffer,
+        (double**)tgt_field_full_frac, collection_size,
+        interp_weights_data_half2full_frac);
+
+      // check results
+      double ref_tgt_field_full_frac_data[NUM_TGT_CELLS] =
+          {0.25*(1+3),0.25*(1+3),fixed_value,
+          0.25*(3),0.25*(3),fixed_value};
+      for (size_t i = 0; i < collection_size; ++i)
+        for (size_t j = 0; j < NUM_TGT_CELLS; ++j)
+          if (fabs(
+                tgt_field_full_frac_data[i][j] -
+                ref_tgt_field_full_frac_data[j]) > tol)
+            PUT_ERR("wrong results");
+
       // receive multi source field buffer
       yac_cget_raw(
         tgt_field_multi_id, (int)collection_size, src_field_multi_buffer,
@@ -722,7 +878,19 @@ int main(void) {
         }
         src_field[i] = src_field_[i];
       }
-
+      double src_frac_mask_data
+        [2][MAX_COLLECTION_SIZE][NUM_SRC_FIELDS][2] =
+        {{{{1,1}}},{{{0.0,1.0}}}};
+      double * src_frac_mask_[2][MAX_COLLECTION_SIZE][NUM_SRC_FIELDS];
+      double ** src_frac_mask[2][MAX_COLLECTION_SIZE];
+      for (size_t t = 0; t < 2; ++t) {
+        for (size_t i = 0; i < collection_size; ++i) {
+          for (size_t j = 0; j < NUM_SRC_FIELDS; ++j) {
+            src_frac_mask_[t][i][j] = src_frac_mask_data[t][i][j];
+          }
+          src_frac_mask[t][i] = src_frac_mask_[t][i];
+        }
+      }
       for (size_t t = 0; t < NUM_TESTS_BASIC; ++t) {
 
         yac_cexchange_raw(
@@ -755,20 +923,9 @@ int main(void) {
       for (size_t t = 0; t < NUM_TESTS_FRAC; ++t) {
 
         // exchange source field data and source fractional mask
-        double src_frac_mask_data
-          [NUM_TESTS_FRAC][MAX_COLLECTION_SIZE][NUM_SRC_FIELDS][2] =
-          {{{{1,1}}},{{{0.0,1.0}}}};
-        double * src_frac_mask_[MAX_COLLECTION_SIZE][NUM_SRC_FIELDS];
-        double ** src_frac_mask[MAX_COLLECTION_SIZE];
-        for (size_t i = 0; i < collection_size; ++i) {
-          for (size_t j = 0; j < NUM_SRC_FIELDS; ++j) {
-            src_frac_mask_[i][j] = src_frac_mask_data[t&1][i][j];
-          }
-          src_frac_mask[i] = src_frac_mask_[i];
-        }
         yac_cexchange_raw_frac(
           src_field_frac_id, tgt_field_frac_id, (int)collection_size,
-          src_field, src_frac_mask,
+          src_field, src_frac_mask[t&1],
           src_field_frac_buffer, src_frac_mask_buffer,
           &info, &info, &ierror);
 
@@ -857,6 +1014,67 @@ int main(void) {
                 tgt_field_full_data[i][j] - ref_tgt_field_full_data[j]) > tol)
             PUT_ERR("wrong results");
 
+      // exchange full source field to half target field with fractional mask
+      yac_cexchange_raw_frac(
+        src_field_full_frac_id, tgt_field_half_frac_id, (int)collection_size,
+        src_field, src_frac_mask[0], src_full2half_field_buffer,
+        src_full2half_frac_mask_buffer, &info, &info, &ierror);
+
+      // compute target field
+      double tgt_field_half_frac_data[MAX_COLLECTION_SIZE][NUM_TGT_CELLS];
+      double * tgt_field_half_frac[MAX_COLLECTION_SIZE];
+      for (size_t i = 0; i < collection_size; ++i) {
+        for (size_t j = 0; j < NUM_TGT_CELLS; ++j) {
+          tgt_field_half_frac_data[i][j] = -1.0;
+        }
+        tgt_field_half_frac[i] = tgt_field_half_frac_data[i];
+      }
+      compute_tgt_field(
+        src_full2half_field_buffer, src_full2half_frac_mask_buffer,
+        (double**)tgt_field_half_frac, collection_size,
+        interp_weights_data_full2half_frac);
+
+      // check results
+      double ref_tgt_field_half_frac_data[NUM_TGT_CELLS] =
+        {-1.0,-1.0,-1.0, -1.0,-1.0,-1.0};
+      for (size_t i = 0; i < collection_size; ++i)
+        for (size_t j = 0; j < NUM_TGT_CELLS; ++j)
+          if (fabs(
+                tgt_field_half_frac_data[i][j] -
+                ref_tgt_field_half_frac_data[j]) > tol)
+            PUT_ERR("wrong results");
+
+      // exchange full source field to half target field with fractional mask
+      yac_cexchange_raw_frac(
+        src_field_half_frac_id, tgt_field_full_frac_id, (int)collection_size,
+        src_field, src_frac_mask[0], src_half2full_field_buffer,
+        src_half2full_frac_mask_buffer, &info, &info, &ierror);
+
+      // compute target field
+      double tgt_field_full_frac_data[MAX_COLLECTION_SIZE][NUM_TGT_CELLS];
+      double * tgt_field_full_frac[MAX_COLLECTION_SIZE];
+      for (size_t i = 0; i < collection_size; ++i) {
+        for (size_t j = 0; j < NUM_TGT_CELLS; ++j) {
+          tgt_field_full_frac_data[i][j] = -1.0;
+        }
+        tgt_field_full_frac[i] = tgt_field_full_frac_data[i];
+      }
+      compute_tgt_field(
+        src_half2full_field_buffer, src_half2full_frac_mask_buffer,
+        (double**)tgt_field_full_frac, collection_size,
+        interp_weights_data_half2full_frac);
+
+      // check results
+      double ref_tgt_field_full_frac_data[NUM_TGT_CELLS] =
+        {0.25*(1),0.25*(1),fixed_value,
+         0.25*(1+3),0.25*(1+3),fixed_value};
+      for (size_t i = 0; i < collection_size; ++i)
+        for (size_t j = 0; j < NUM_TGT_CELLS; ++j)
+          if (fabs(
+                tgt_field_full_frac_data[i][j] -
+                ref_tgt_field_full_frac_data[j]) > tol)
+            PUT_ERR("wrong results");
+
       // exchange multi source field data
       double src_field_multi_data
         [MAX_COLLECTION_SIZE][NUM_SRC_FIELDS_MULTI][2] =
@@ -907,33 +1125,41 @@ int main(void) {
 
   // clean-up
   free(src_field_buffer_1d);
-  for (size_t i = 0; i < collection_size; ++i) free(src_field_buffer[i]);
-  free(src_field_buffer);
   free(src_full2half_field_buffer_1d);
-  for (size_t i = 0; i < collection_size; ++i) free(src_full2half_field_buffer[i]);
-  free(src_full2half_field_buffer);
   free(src_half2full_field_buffer_1d);
-  for (size_t i = 0; i < collection_size; ++i) free(src_half2full_field_buffer[i]);
+  free(src_field_frac_buffer_1d);
+  free(src_frac_mask_buffer_1d);
+  free(src_full2half_frac_mask_buffer_1d);
+  free(src_half2full_frac_mask_buffer_1d);
+  for (size_t i = 0; i < collection_size; ++i)  {
+    free(src_field_buffer[i]);
+    free(src_full2half_field_buffer[i]);
+    free(src_half2full_field_buffer[i]);
+    free(src_field_frac_buffer[i]);
+    free(src_frac_mask_buffer[i]);
+    free(src_full2half_frac_mask_buffer[i]);
+    free(src_half2full_frac_mask_buffer[i]);
+  }
+  free(src_field_buffer);
+  free(src_full2half_field_buffer);
   free(src_half2full_field_buffer);
+  free(src_field_frac_buffer);
+  free(src_frac_mask_buffer);
+  free(src_full2half_frac_mask_buffer);
+  free(src_half2full_frac_mask_buffer);
   for (size_t i = 0; i < collection_size; ++i) {
     for (size_t j = 0; j < interp_weights_data_multi.num_src_fields; ++j)
       free(src_field_multi_buffer[i][j]);
     free(src_field_multi_buffer[i]);
   }
   free(src_field_multi_buffer);
-  free(src_field_frac_buffer_1d);
-  free(src_frac_mask_buffer_1d);
-  for (size_t i = 0; i < collection_size; ++i) {
-    free(src_field_frac_buffer[i]);
-    free(src_frac_mask_buffer[i]);
-  }
-  free(src_field_frac_buffer);
-  free(src_frac_mask_buffer);
   if (is_tgt) {
     interp_weights_data_free(&interp_weights_data);
     interp_weights_data_free(&interp_weights_data_frac);
     interp_weights_data_free(&interp_weights_data_full2half);
     interp_weights_data_free(&interp_weights_data_half2full);
+    interp_weights_data_free(&interp_weights_data_full2half_frac);
+    interp_weights_data_free(&interp_weights_data_half2full_frac);
     interp_weights_data_free(&interp_weights_data_multi);
   }
 
