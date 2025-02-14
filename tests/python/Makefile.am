@@ -18,7 +18,8 @@ TESTS = \
     test_noise2nc.sh \
     test_noise2nc_parallel.sh \
     test_noise2plot.sh \
-    test_noise2plot_parallel.sh
+    test_noise2plot_parallel.sh \
+    test_raw_exchange.sh
 
 if TEST_MPI
 # Some tests require output files of the others:
@@ -32,12 +33,14 @@ test_noise2nc_parallel.log: test_nc2plot.log
 test_noise2nc.log: test_multithreading.log
 test_multithreading.log: test_interface.log
 test_interface.log: test_coroutines.log
+test_coroutines.log: test_raw_exchange.log
 endif
 endif
 
 EXTRA_DIST = \
     test_coroutines.py \
-    test_interface.py
+    test_interface.py \
+    test_raw_exchange.py
 
 clean-local:
 	-rm -rf *.nc *.plots
