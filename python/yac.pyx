@@ -7,6 +7,7 @@ from enum import Enum
 import numpy as _np
 import logging
 from types import coroutine
+from dataclasses import dataclass, field
 
 from libc.stdlib cimport malloc, free
 
@@ -44,7 +45,7 @@ cdef extern from "yac.h":
   cdef const int _CALENDAR_NOT_SET "YAC_CALENDAR_NOT_SET"
   cdef const int _PROLEPTIC_GREGORIAN "YAC_PROLEPTIC_GREGORIAN"
   cdef const int _YEAR_OF_365_DAYS "YAC_YEAR_OF_365_DAYS"
-  cdef const int _YEAR_OF_360_DAYS "YAC_YEAR_OF_365_DAYS"
+  cdef const int _YEAR_OF_360_DAYS "YAC_YEAR_OF_360_DAYS"
 
   cdef const int _TIME_UNIT_MILLISECOND "YAC_TIME_UNIT_MILLISECOND"
   cdef const int _TIME_UNIT_SECOND "YAC_TIME_UNIT_SECOND"
@@ -281,6 +282,8 @@ cdef extern from "yac.h":
       int ext_couple_config_id, const char * tgt_mask_name)
   void yac_cset_ext_couple_config_yaxt_exchanger_name(
       int ext_couple_config_id, const char * yaxt_exchanger_name)
+  void yac_cset_ext_couple_config_use_raw_exchange(
+      int ext_couple_config_id, int use_raw_exchange);
   void yac_cfree_ext_couple_config(int ext_couple_config_id)
   void yac_cdef_couple_custom_instance(int yac_instance_id,
                                        const char * src_comp_name,
@@ -315,6 +318,28 @@ cdef extern from "yac.h":
                         double *send_frac_mask,
                         int    *info,
                         int    *ierr ) nogil
+  void yac_cget_raw_ ( const int field_id,
+                       const int collection_size,
+                       double *src_field_buffer,
+                       int *info,
+                       int *ierror ) nogil
+  void yac_cget_raw_async_ ( const int field_id,
+                             const int collection_size,
+                             double *src_field_buffer,
+                             int *info,
+                             int *ierror )
+  void yac_cget_raw_frac_ ( const int field_id,
+                            const int collection_size,
+                            double *src_field_buffer,
+                            double *src_frac_mask_buffer,
+                            int *info,
+                            int *ierror ) nogil
+  void yac_cget_raw_frac_async_ ( const int field_id,
+                                  const int collection_size,
+                                  double *src_field_buffer,
+                                  double *src_frac_mask_buffer,
+                                  int *info,
+                                  int *ierror )
   void yac_cexchange_ ( const int send_field_id,
                         const int recv_field_id,
                         const int collection_size,
@@ -402,6 +427,23 @@ cdef extern from "yac.h":
                                              int sync_location,
                                              int include_definitions);
   void yac_ccompute_grid_cell_areas(int grid_id, double* cell_areas);
+  void yac_cget_raw_interp_weights_data ( const int field_id,
+                                          double * frac_mask_fallback_value,
+                                          double * scaling_factor,
+                                          double * scaling_summand,
+                                          size_t * num_fixed_values,
+                                          double ** fixed_values,
+                                          size_t ** num_tgt_per_fixed_value,
+                                          size_t ** tgt_idx_fixed,
+                                          size_t * num_wgt_tgt,
+                                          size_t ** wgt_tgt_idx,
+                                          size_t ** num_src_per_tgt,
+                                          double ** weights,
+                                          size_t ** src_field_idx,
+                                          size_t ** src_idx,
+                                          size_t * num_src_fields,
+                                          size_t ** src_field_buffer_sizes );
+
 
 # helper functions for py interface (not in yac_interface.h)
 cdef extern void yac_cget_comp_size_c2py(int comp_id, int* size)
@@ -714,7 +756,8 @@ class YAC:
                    weight_file = None, mapping_on_source = 1,
                    scale_factor = 1.0, scale_summand = 0.0,
                    src_masks_names = None, tgt_mask_name = None,
-                   yaxt_exchanger_name = None):
+                   yaxt_exchanger_name = None,
+                   use_raw_exchange = False):
         """
         @see yac_cdef_couple_instance
         """
@@ -752,6 +795,7 @@ class YAC:
             yac_cset_ext_couple_config_tgt_mask_name(couple_config_id, tgt_mask_name.encode())
         if yaxt_exchanger_name is not None:
             yac_cset_ext_couple_config_yaxt_exchanger_name(couple_config_id, yaxt_exchanger_name.encode())
+        yac_cset_ext_couple_config_use_raw_exchange(couple_config_id, 1 if use_raw_exchange else 0)
         _logger.debug(f"def_couple {(src_comp.encode(), src_grid.encode(), src_field.encode())}, {(tgt_comp.encode(), tgt_grid.encode(), tgt_field.encode())}")
         yac_cdef_couple_custom_instance(self.instance_id,
                                         src_comp.encode(), src_grid.encode(), src_field.encode(),
@@ -1405,10 +1449,10 @@ class Field:
     @cython.boundscheck(False)
     def get(self, buf=None, asyn=False):
         """
-        @see yac_cget_
+        @see yac_cget_ and variants
 
         @param[out] buf    receive buffer, if `None` a numpy array of correct size is allocated
-        @param[in] asyn    if True the call returns immidiatly and must be completed
+        @param[in] asyn    if True the call returns immediately and must be completed
                            with `test` or `wait`
         """
         cdef int info
@@ -1445,6 +1489,52 @@ class Field:
         buf, info = self.get(buf, asyn=True)
         await self.wait_coro()
         return buf, info
+
+    @cython.boundscheck(False)
+    def get_raw(self, buf=None, frac_mask=None, asyn=False):
+        """
+        @see yac_cget_raw_ and variants
+
+        @param[out] buf       receive buffer, if `None` a numpy array of correct size is allocated
+        @param[out] frac_mask receive buffer for frac_mask, if `None` a numpy array of correct size is allocated
+        @param[in] asyn       if True the call returns immediately and must be completed
+                              with `test` or `wait`
+        """
+        cdef int info
+        cdef int ierror
+        buf = _np.ascontiguousarray(buf.reshape(self.collection_size, -1), dtype=_np.double)
+        if buf.base is None:
+            _logger.warning("get: non-contiguous buffer passed to get_raw. Reallocated memory.")
+        cdef double[:,::1] buf_view = buf
+        if frac_mask is not None:
+            frac_mask = _np.ascontiguousarray(frac_mask.reshape(self.collection_size, -1), dtype=_np.double)
+        if frac_mask is not None and frac_mask.base is None:
+            _logger.warning("get: non-contiguous frac_mask buffer passed to get_raw. Reallocated memory.")
+        cdef double[:,::1] frac_mask_view = frac_mask
+        cdef int field_id = self.field_id
+        cdef int collection_size = self.collection_size
+        if asyn:
+            if frac_mask is not None:
+                _logger.debug(f"get_raw_frac_async_ field_id={self.field_id}")
+                yac_cget_raw_frac_async_(field_id, collection_size, &buf_view[0,0],
+                                         &frac_mask_view[0,0], &info, &ierror)
+            else:
+                _logger.debug(f"get_raw_async_ field_id={self.field_id}")
+                yac_cget_raw_async_(field_id, collection_size, &buf_view[0,0], &info, &ierror)
+        else:
+            if frac_mask is not None:
+                _logger.debug(f"get_raw_frac_ field_id={self.field_id}")
+                with cython.nogil:
+                    yac_cget_raw_frac_(field_id, collection_size, &buf_view[0,0],
+                                       &frac_mask_view[0,0], &info, &ierror)
+            else:
+                _logger.debug(f"get_raw_ field_id={self.field_id}")
+                with cython.nogil:
+                    yac_cget_raw_(field_id, collection_size, &buf_view[0,0], &info, &ierror)
+        if ierror != 0:
+            raise RuntimeError("yac_cget returned error number " + str(ierror))
+        _logger.debug(f"info={info}")
+        return buf, frac_mask, Action(info)
 
     @cython.boundscheck(False)
     def put(self, buf, frac_mask = None):
@@ -1594,6 +1684,93 @@ class Field:
         cdef int action
         yac_cget_action(self.field_id, &action)
         return Action(action)
+
+    def get_raw_interp_weights_data(self):
+        """
+        @see yac_cget_raw_interp_weights_data
+
+        Returns a dictionary with the corresponding values
+        """
+        cdef double frac_mask_fallback_value;
+        cdef double scaling_factor;
+        cdef double scaling_summand;
+        cdef size_t num_fixed_values;
+        cdef double * fixed_values;
+        cdef size_t * num_tgt_per_fixed_value;
+        cdef size_t * tgt_idx_fixed;
+        cdef size_t num_wgt_tgt;
+        cdef size_t * wgt_tgt_idx;
+        cdef size_t * num_src_per_tgt;
+        cdef double * weights;
+        cdef size_t * src_field_idx;
+        cdef size_t * src_idx;
+        cdef size_t num_src_fields;
+        cdef size_t * src_field_buffer_sizes;
+        yac_cget_raw_interp_weights_data ( self.field_id,
+                                           &frac_mask_fallback_value,
+                                           &scaling_factor,
+                                           &scaling_summand,
+                                           &num_fixed_values,
+                                           &fixed_values,
+                                           &num_tgt_per_fixed_value,
+                                           &tgt_idx_fixed,
+                                           &num_wgt_tgt,
+                                           &wgt_tgt_idx,
+                                           &num_src_per_tgt,
+                                           &weights,
+                                           &src_field_idx,
+                                           &src_idx,
+                                           &num_src_fields,
+                                           &src_field_buffer_sizes );
+
+        result = RawInterpWeights(
+            frac_mask_fallback_value=frac_mask_fallback_value,
+            scaling_factor=scaling_factor,
+            scaling_summand=scaling_summand)
+
+        if num_fixed_values > 0:
+            result.fixed_values = _np.array(<double[:num_fixed_values]> fixed_values)
+            result.num_tgt_per_fixed_value = _np.array(<size_t[:num_fixed_values]> num_tgt_per_fixed_value)
+            tgt_idx_fixed_size = _np.sum(result.num_tgt_per_fixed_value)
+            result.tgt_idx_fixed = _np.array(<size_t[:tgt_idx_fixed_size]> tgt_idx_fixed)
+
+        if num_wgt_tgt > 0:
+            result.wgt_tgt_idx = _np.array(<size_t[:num_wgt_tgt]>wgt_tgt_idx)
+            result.num_src_per_tgt = _np.array(<size_t[:num_wgt_tgt]> num_src_per_tgt)
+            num_weights = _np.sum(result.num_src_per_tgt)
+            result.weights = _np.array(<double[:num_weights]>weights)
+            result.src_field_idx = _np.array(<size_t[:num_weights]> src_field_idx)
+            result.src_idx = _np.array(<size_t[:num_weights]> src_idx)
+
+        if num_src_fields > 0:
+            result.src_field_buffer_sizes = _np.array(<size_t[:num_src_fields]> src_field_buffer_sizes)
+
+        free(fixed_values);
+        free(num_tgt_per_fixed_value);
+        free(tgt_idx_fixed);
+        free(wgt_tgt_idx);
+        free(num_src_per_tgt);
+        free(weights);
+        free(src_field_idx);
+        free(src_idx);
+        free(src_field_buffer_sizes);
+        return result
+
+
+@dataclass
+class RawInterpWeights:
+    frac_mask_fallback_value : float
+    scaling_factor : float
+    scaling_summand : float
+    fixed_values : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.float64))
+    num_tgt_per_fixed_value : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.uintp))
+    tgt_idx_fixed : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.uintp))
+    wgt_tgt_idx : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.uintp))
+    num_src_per_tgt : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.uintp))
+    weights : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.float64))
+    src_field_idx : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.uintp))
+    src_idx : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.uintp))
+    src_field_buffer_sizes : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.uintp))
 
 class InterpolationStack:
     def __init__(self):
