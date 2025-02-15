@@ -1211,7 +1211,9 @@ static void generate_interpolations(
            sizeof(double)))) {
 
       yac_interpolation_delete(interp);
+      interp = NULL;
       yac_interpolation_exchange_delete(interp_exch, "generate_interpolations");
+      interp_exch = NULL;
       yac_interp_weights_data_free(interp_weights_data);
       yac_interp_weights_data_init(&interp_weights_data);
 
