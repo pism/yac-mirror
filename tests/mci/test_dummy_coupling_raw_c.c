@@ -84,23 +84,27 @@ int main(void) {
 
   int is_src = rank <= 1;
   int is_tgt = (rank >= 1) && (rank < 3);
+  int is_dummy = !is_src && !is_tgt;
   int src_rank = rank;
   int tgt_rank = rank - 1;
 
   // define local components
-  int comp_ids[2], src_comp_id, tgt_comp_id;
+  int comp_ids[2], src_comp_id, tgt_comp_id, dummy_comp_id;
   int num_comps = 0;
   char const * src_comp_name = "source_component";
   char const * tgt_comp_name = "target_component";
+  char const * dummy_comp_name = "dummy_component";
   char const * comp_names[2];
   if (is_src) comp_names[num_comps++] = src_comp_name;
   if (is_tgt) comp_names[num_comps++] = tgt_comp_name;
+  if (is_dummy) comp_names[num_comps++] = dummy_comp_name;
   yac_cdef_comps(comp_names, num_comps, comp_ids);
+  dummy_comp_id = is_dummy?comp_ids[--num_comps]:-1;
   tgt_comp_id = is_tgt?comp_ids[--num_comps]:-1;
   src_comp_id = is_src?comp_ids[--num_comps]:-1;
 
   // define local grids
-  int src_grid_id, tgt_grid_id;
+  int src_grid_id, tgt_grid_id, dummy_grid_id;
   // quarter of the source grid is masked out
   int src_cell_mask_id_quarter;
   // half of the source grid is masked out (one complete process)
@@ -111,6 +115,7 @@ int main(void) {
   int tgt_cell_mask_id_half_b;
   char const * src_grid_name = "source_grid";
   char const * tgt_grid_name = "target_grid";
+  char const * dummy_grid_name = "dummy_grid";
   int src_cell_global_ids[2][2] = {{0,2}, {1,3}};
   int tgt_cell_global_ids[2][6] = {{0,1,2, 3,4,5}, {3,4,5, 6,7,8}};
   int tgt_vertex_global_ids[2][12] = {{0,1,2,3, 4,5,6,7, 8,9,10,11},
@@ -176,9 +181,13 @@ int main(void) {
     tgt_cell_mask_id_half_a = -1;
     tgt_cell_mask_id_half_b = -1;
   }
+  yac_cdef_grid_reg2d(
+    dummy_grid_name, (int[]){2,2}, (int[]){0,0},
+    (double[]){-1,1}, (double[]){-1,1}, &dummy_grid_id);
 
   // define cell points
-  int src_cell_point_id, tgt_cell_point_id, tgt_vertex_point_id;
+  int src_cell_point_id, tgt_cell_point_id, tgt_vertex_point_id,
+      dummy_cell_point_id;
   if (is_src) {
     int num_cells[2] = {1,2};
     double x_cells[2][2] = {{-0.5}, {0.5}};
@@ -212,6 +221,9 @@ int main(void) {
     tgt_cell_point_id = -1;
     tgt_vertex_point_id = -1;
   }
+  yac_cdef_points_reg2d(
+    dummy_grid_id, (int[]){1,1}, YAC_LOCATION_CELL,
+    (double[]){0}, (double[]){0}, &dummy_cell_point_id);
 
   // additional definitions
   size_t collection_size = 1;
@@ -534,6 +546,40 @@ int main(void) {
     tgt_field_non_raw_id = -1;
   }
 
+  // uncoupled dummy fields
+  int src_dummy_field_id = -1, tgt_dummy_field_id = -1;
+  switch (1 * is_src + 2 * is_tgt) {
+    case (0): { // neither source nor target
+      yac_cdef_field(
+        "target_field_dummy", dummy_comp_id, &dummy_cell_point_id,
+        1, 1, "1", YAC_TIME_UNIT_SECOND, &tgt_dummy_field_id);
+      yac_cdef_field(
+        "source_field_dummy", dummy_comp_id, &dummy_cell_point_id,
+        1, 1, "1", YAC_TIME_UNIT_SECOND, &src_dummy_field_id);
+      break;
+    }
+    case (1): { // only source
+      yac_cdef_field(
+        "target_field_dummy", src_comp_id, &dummy_cell_point_id,
+        1, 1, "1", YAC_TIME_UNIT_SECOND, &tgt_dummy_field_id);
+      break;
+    }
+    case (2): { // only target
+      yac_cdef_field(
+        "source_field_dummy", tgt_comp_id, &dummy_cell_point_id,
+        1, 1, "1", YAC_TIME_UNIT_SECOND, &src_dummy_field_id);
+      break;
+    }
+    case (3): { // source and target
+      break;
+    }
+    default: {
+      PUT_ERR("ERROR: invalid process type");
+      yac_cfinalize();
+      return TEST_EXIT_CODE;
+    }
+  } // role
+
   // end definition phase
   yac_cenddef();
 
@@ -854,78 +900,124 @@ int main(void) {
       }
     }
 
-    for (size_t test_idx = MIN_TEST_IDX; test_idx < MAX_TEST_IDX; ++test_idx) {
+    for (int use_only_exchange = 0; use_only_exchange <= 1;
+         ++use_only_exchange) {
+      for (size_t test_idx = MIN_TEST_IDX; test_idx < MAX_TEST_IDX; ++test_idx) {
 
-      int src_field_id = test_configs[test_idx].field[SRC].id;
-      int tgt_field_id = test_configs[test_idx].field[TGT].id;
-      double *** src_field_buffer = test_configs[test_idx].src_field_buffer;
-      double *** src_frac_mask_buffer =
-        test_configs[test_idx].src_frac_mask_buffer;
-      int with_frac_mask =
-        test_configs[test_idx].frac_mask_fallback_value !=
-        YAC_FRAC_MASK_NO_VALUE;
+        int src_field_id =
+          is_src?test_configs[test_idx].field[SRC].id:src_dummy_field_id;
+        int tgt_field_id =
+          is_tgt?test_configs[test_idx].field[TGT].id:tgt_dummy_field_id;
+        double *** src_field_buffer = test_configs[test_idx].src_field_buffer;
+        double *** src_frac_mask_buffer =
+          test_configs[test_idx].src_frac_mask_buffer;
+        int with_frac_mask =
+          test_configs[test_idx].frac_mask_fallback_value !=
+          YAC_FRAC_MASK_NO_VALUE;
 
-      for (size_t t = 0; t < NUM_TIMESTEPS; ++t) {
+        for (size_t t = 0; t < NUM_TIMESTEPS; ++t) {
 
-        switch (1 * is_src + 2 * is_tgt) {
-          case (0): { // neither source nor target
-            break;
-          }
-          case (1): { // only source
+          info = YAC_ACTION_NONE;
 
-            // send source data
-            if (with_frac_mask)
-              yac_cput_frac(
-                src_field_id, COLLECTION_SIZE, src_field, src_frac_mask,
-                &info, &ierror);
-            else
-              yac_cput(
-                src_field_id, COLLECTION_SIZE, src_field, &info, &ierror);
-            yac_cwait(src_field_id);
-            break;
-          }
-          case (2): { // only target
+          switch (1 * is_src + 2 * is_tgt) {
+            case (0): { // neither source nor target
 
-            // receive source field buffer
-            if (with_frac_mask)
-              yac_cget_raw_frac(
-                tgt_field_id, COLLECTION_SIZE,
-                src_field_buffer, src_frac_mask_buffer, &info, &ierror);
-            else
-              yac_cget_raw(
-                tgt_field_id, COLLECTION_SIZE, src_field_buffer, &info, &ierror);
-            break;
-          }
-          case (3): { // source and target
+              if (use_only_exchange) {
+                if (with_frac_mask)
+                  yac_cexchange_raw_frac(
+                    src_field_id, tgt_field_id, COLLECTION_SIZE,
+                    NULL, NULL, NULL, NULL,
+                    &send_info, &recv_info, &ierror);
+                else
+                  yac_cexchange_raw(
+                    src_field_id, tgt_field_id, COLLECTION_SIZE,
+                    NULL, NULL, &send_info, &recv_info, &ierror);
+                info = recv_info;
+              }
+              break;
+            }
+            case (1): { // only source
 
-            if (with_frac_mask)
-              yac_cexchange_raw_frac(
-                src_field_id, tgt_field_id, COLLECTION_SIZE,
-                src_field, src_frac_mask,
-                src_field_buffer, src_frac_mask_buffer,
-                &send_info, &recv_info, &ierror);
-            else
-              yac_cexchange_raw(
-                src_field_id, tgt_field_id, COLLECTION_SIZE,
-                src_field, src_field_buffer, &send_info, &recv_info, &ierror);
-            info = recv_info;
-            break;
-          }
-          default: {
-            PUT_ERR("ERROR: invalid process type");
-            yac_cfinalize();
-            return TEST_EXIT_CODE;
-          }
-        } // role
+              // send source data
+              if (use_only_exchange) {
+                if (with_frac_mask)
+                  yac_cexchange_raw_frac(
+                    src_field_id, tgt_field_id, COLLECTION_SIZE,
+                    src_field, src_frac_mask, NULL, NULL,
+                    &send_info, &recv_info, &ierror);
+                else
+                  yac_cexchange_raw(
+                    src_field_id, tgt_field_id, COLLECTION_SIZE,
+                    src_field, NULL, &send_info, &recv_info, &ierror);
+                info = recv_info;
+              } else {
+                // send source data
+                if (with_frac_mask)
+                  yac_cput_frac(
+                    src_field_id, COLLECTION_SIZE, src_field, src_frac_mask,
+                    &info, &ierror);
+                else
+                  yac_cput(
+                    src_field_id, COLLECTION_SIZE, src_field, &info, &ierror);
+              }
+              yac_cwait(src_field_id);
+              break;
+            }
+            case (2): { // only target
 
-        check_results(
-          is_tgt, info, COLLECTION_SIZE, NUM_TGT_CELLS,
-          src_field_buffer, with_frac_mask?src_frac_mask_buffer:NULL,
-          test_configs[test_idx].interp_weights_data,
-          test_configs[test_idx].field[TGT].global_ids[0],
-          ref_tgt_field_data[test_idx-MIN_TEST_IDX][0]);
-      } // time step
-    } // test_idx
+              // receive source field buffer
+              if (use_only_exchange) {
+                if (with_frac_mask)
+                  yac_cexchange_raw_frac(
+                    src_field_id, tgt_field_id, COLLECTION_SIZE,
+                    NULL, NULL, src_field_buffer, src_frac_mask_buffer,
+                    &send_info, &recv_info, &ierror);
+                else
+                  yac_cexchange_raw(
+                    src_field_id, tgt_field_id, COLLECTION_SIZE,
+                    NULL, src_field_buffer, &send_info, &recv_info, &ierror);
+              } else {
+                if (with_frac_mask)
+                  yac_cget_raw_frac(
+                    tgt_field_id, COLLECTION_SIZE,
+                    src_field_buffer, src_frac_mask_buffer, &info, &ierror);
+                else
+                  yac_cget_raw(
+                    tgt_field_id, COLLECTION_SIZE, src_field_buffer, &info, &ierror);
+              }
+              break;
+            }
+            case (3): { // source and target
+
+              if (with_frac_mask)
+                yac_cexchange_raw_frac(
+                  src_field_id, tgt_field_id, COLLECTION_SIZE,
+                  src_field, src_frac_mask,
+                  src_field_buffer, src_frac_mask_buffer,
+                  &send_info, &recv_info, &ierror);
+              else
+                yac_cexchange_raw(
+                  src_field_id, tgt_field_id, COLLECTION_SIZE,
+                  src_field, src_field_buffer, &send_info, &recv_info, &ierror);
+              info = recv_info;
+              break;
+            }
+            default: {
+              PUT_ERR("ERROR: invalid process type");
+              yac_cfinalize();
+              return TEST_EXIT_CODE;
+            }
+          } // role
+
+          check_results(
+            is_tgt, info, COLLECTION_SIZE, NUM_TGT_CELLS,
+            src_field_buffer, with_frac_mask?src_frac_mask_buffer:NULL,
+            test_configs[test_idx].interp_weights_data,
+            test_configs[test_idx].field[TGT].global_ids[0],
+            ref_tgt_field_data[test_idx-MIN_TEST_IDX][0]);
+        } // time step
+      } // test_idx
+    } // use_only_exchange
   }
 
   { // test using multiple source fields

@@ -2200,13 +2200,23 @@ void yac_get_raw_frac ( int const field_id,
                         int *info,
                         int *ierror ) {
 
+
   yac_ccheck_field_dimensions(field_id, collection_size, 1, NULL);
+
+  struct coupling_field * cpl_field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+  enum yac_field_exchange_type field_role =
+    yac_get_coupling_field_exchange_type(cpl_field);
+  if (field_role == NOTHING) return;
+
+  YAC_ASSERT_F(
+    field_role != SOURCE,
+    "ERROR(yac_cget_raw_frac): field \"%s\" is source",
+    yac_get_coupling_field_name(cpl_field));
 
   struct yac_interpolation_exchange * interpolation_exchange =
     yac_cget_pre_processing(field_id, collection_size, info, ierror);
 
-  struct coupling_field * cpl_field =
-    yac_unique_id_to_pointer(field_id, "field_id");
   int with_frac_mask = yac_get_coupling_field_get_op_with_frac_mask(cpl_field);
   size_t num_src_fields;
   yac_coupling_field_get_src_field_buffer_sizes(
@@ -3696,17 +3706,16 @@ void yac_cexchange_raw_frac ( int const send_field_id,
   struct coupling_field * recv_cpl_field =
     yac_unique_id_to_pointer(recv_field_id, "recv_field_id");
 
-  int recv_with_frac_mask =
-    (yac_get_coupling_field_exchange_type(recv_cpl_field) == TARGET) &&
-    yac_get_coupling_field_get_op_with_frac_mask(recv_cpl_field);
+  if (yac_get_coupling_field_exchange_type(recv_cpl_field) != TARGET) {
+    yac_cput_frac(
+      send_field_id, collection_size, send_field, send_frac_mask,
+      send_info, ierr);
+    *recv_info = NONE;
+    return;
+  }
 
-  YAC_ASSERT_F(
-    recv_with_frac_mask == (src_frac_mask_buffer != NULL),
-    "ERROR(yac_cexchange_raw_frac): target field \"%s\" was configured %s "
-    "support for fractional masking, but %s source fractional mask buffer "
-    "was provided to this call",
-    yac_get_coupling_field_name(recv_cpl_field),
-    (recv_with_frac_mask?"with":"without"), (recv_with_frac_mask?"no":"a"))
+  int recv_with_frac_mask =
+    yac_get_coupling_field_get_op_with_frac_mask(recv_cpl_field);
 
   if (yac_get_coupling_field_exchange_type(send_cpl_field) != SOURCE) {
     if (recv_with_frac_mask)
@@ -3716,8 +3725,17 @@ void yac_cexchange_raw_frac ( int const send_field_id,
     else
       yac_cget_raw(
         recv_field_id, collection_size, src_field_buffer, recv_info, ierr);
+    *send_info = NONE;
     return;
   }
+
+  YAC_ASSERT_F(
+    recv_with_frac_mask == (src_frac_mask_buffer != NULL),
+    "ERROR(yac_cexchange_raw_frac): target field \"%s\" was configured %s "
+    "support for fractional masking, but %s source fractional mask buffer "
+    "was provided to this call",
+    yac_get_coupling_field_name(recv_cpl_field),
+    (recv_with_frac_mask?"with":"without"), (recv_with_frac_mask?"no":"a"))
 
   YAC_ASSERT(
     (size_t)collection_size ==
@@ -3806,37 +3824,35 @@ void yac_cexchange_raw_frac ( int const send_field_id,
       xmalloc(
         (size_t)(1 + send_with_frac_mask) * (size_t)collection_size *
         num_src_fields * sizeof(*send_field_ptr_));
-
-    size_t k = 0;
-    for (int i = 0; i < collection_size; ++i)
-      for (size_t j = 0; j < num_src_fields; ++j, ++k)
-        send_field_ptr_[k] = send_field_acc[i][j];
-    if (send_with_frac_mask)
+    {
+      size_t k = 0;
       for (int i = 0; i < collection_size; ++i)
         for (size_t j = 0; j < num_src_fields; ++j, ++k)
-          send_field_ptr_[k] = send_frac_mask_acc[i][j];
+          send_field_ptr_[k] = send_field_acc[i][j];
+      if (send_with_frac_mask)
+        for (int i = 0; i < collection_size; ++i)
+          for (size_t j = 0; j < num_src_fields; ++j, ++k)
+            send_field_ptr_[k] = send_frac_mask_acc[i][j];
+    }
 
-    // if the get is active
-    if (get_interpolation_exchange != NULL) {
+    YAC_ASSERT(
+      get_interpolation_exchange == put_interpolation_exchange,
+      "ERROR(yac_cexchange_raw_frac): "
+      "send_field_id and recv_field_id do not match")
 
-      YAC_ASSERT(
-        get_interpolation_exchange == put_interpolation_exchange,
-        "ERROR(yac_cexchange_raw_frac): "
-        "send_field_id and recv_field_id do not match")
+    YAC_ASSERT_F(
+      recv_with_frac_mask == (src_frac_mask_buffer != NULL),
+      "ERROR(yac_cexchange_raw_frac): target field \"%s\" was configured %s "
+      "support for fractional masking, but %s fractional mask buffer"
+      "was provided to this call",
+      yac_get_coupling_field_name(recv_cpl_field),
+      (recv_with_frac_mask?"with":"without"), (recv_with_frac_mask?"no":"a"))
 
-      YAC_ASSERT_F(
-        recv_with_frac_mask == (src_frac_mask_buffer != NULL),
-        "ERROR(yac_cexchange_raw_frac): target field \"%s\" was configured %s "
-        "support for fractional masking, but %s fractional mask buffer"
-        "was provided to this call",
-        yac_get_coupling_field_name(recv_cpl_field),
-        (recv_with_frac_mask?"with":"without"), (recv_with_frac_mask?"no":"a"))
-
-      double ** src_field_buffer_ =
-        xmalloc(
-          (size_t)(1 + send_with_frac_mask) * (size_t)collection_size *
-          num_src_fields * sizeof(*src_field_buffer_));
-
+    double ** src_field_buffer_ =
+      xmalloc(
+        (size_t)(1 + send_with_frac_mask) * (size_t)collection_size *
+        num_src_fields * sizeof(*src_field_buffer_));
+    {
       size_t k = 0;
       for (int i = 0; i < collection_size; ++i)
         for (size_t j = 0; j < num_src_fields; ++j, ++k)
@@ -3845,20 +3861,13 @@ void yac_cexchange_raw_frac ( int const send_field_id,
         for (int i = 0; i < collection_size; ++i)
           for (size_t j = 0; j < num_src_fields; ++j, ++k)
             src_field_buffer_[k] = src_frac_mask_buffer[i][j];
-
-      yac_interpolation_exchange_execute(
-        put_interpolation_exchange, send_field_ptr_, src_field_buffer_,
-        "yac_cexchange_raw_frac");
-
-      free(src_field_buffer_);
-
-    } else {
-
-      // just execute the put
-      yac_interpolation_exchange_execute_put(
-        put_interpolation_exchange, send_field_ptr_,
-        "yac_cexchange_raw_frac");
     }
+
+    yac_interpolation_exchange_execute(
+      put_interpolation_exchange, send_field_ptr_, src_field_buffer_,
+      "yac_cexchange_raw_frac");
+
+    free(src_field_buffer_);
     free(send_field_ptr_);
   }
 }
