@@ -1599,6 +1599,65 @@ module yac
       integer, intent(out) :: num_src_fields
       integer, allocatable, intent(out) :: src_field_buffer_sizes(:)
     end subroutine yac_fget_raw_interp_weights_data
+
+    !> Get interpolation information for raw data exchange
+    !! @param[in]  field_id
+    !! @param[out] frac_mask_fallback_value fractional masking fallback value
+    !! @param[out] scaling_factor           scaling factor
+    !! @param[out] scaling_summand          scaling summand
+    !!
+    !! @param[out] num_fixed_values         number of fixed values
+    !! @param[out] fixed_values             array of fixed values
+    !! @param[out] num_tgt_per_fixed_value  number of target points per fixed
+    !!                                      value
+    !! @param[out] tgt_idx_fixed            local target point indices that
+    !!                                      receive a fixed value
+    !!
+    !! @param[out] src_indptr               offset to weights/src_idx/src_field_idx
+    !!                                      for each local target point
+    !! @param[out] weights                  weights
+    !! @param[out] src_field_idx            source field indices
+    !! @param[out] src_idx                  source field buffer indices
+    !! @param[out] num_src_fields           number of source fields
+    !! @param[out] src_field_buffer_sizes   buffer sizes of source field buffers
+    !! @remark If a coupling is configured for raw data exchange, target
+    !!         processes can extract once all information required to execute
+    !!         the interpolation by hand.
+    !! @remark The user is responsible for deallocating the memory associated
+    !!         with returned arrays.
+    !! @remark Number of weights per target is computed by
+    !!         \c "src_indptr(tgt_idx+1) - src_indptr(tgt_idx)".
+    subroutine yac_fget_raw_interp_weights_data_csr ( &
+      field_id,                                       &
+      frac_mask_fallback_value,                       &
+      scaling_factor,                                 &
+      scaling_summand,                                &
+      num_fixed_values,                               &
+      fixed_values,                                   &
+      num_tgt_per_fixed_value,                        &
+      tgt_idx_fixed,                                  &
+      src_indptr,                                     &
+      weights,                                        &
+      src_field_idx,                                  &
+      src_idx,                                        &
+      num_src_fields,                                 &
+      src_field_buffer_sizes )
+
+      integer, intent (in) :: field_id
+      double precision, intent(out) :: frac_mask_fallback_value
+      double precision, intent(out) :: scaling_factor
+      double precision, intent(out) :: scaling_summand
+      integer, intent(out) :: num_fixed_values
+      double precision, allocatable, intent(out) :: fixed_values(:)
+      integer, allocatable, intent(out) :: num_tgt_per_fixed_value(:)
+      integer, allocatable, intent(out) :: tgt_idx_fixed(:)
+      integer, allocatable, intent(out) :: src_indptr(:)
+      double precision, allocatable, intent(out) :: weights(:)
+      integer, allocatable, intent(out) :: src_field_idx(:)
+      integer, allocatable, intent(out) :: src_idx(:)
+      integer, intent(out) :: num_src_fields
+      integer, allocatable, intent(out) :: src_field_buffer_sizes(:)
+    end subroutine yac_fget_raw_interp_weights_data_csr
   end interface
 
   !----------------------------------------------------------------------

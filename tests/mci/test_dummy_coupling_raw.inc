@@ -55,6 +55,8 @@ MODULE MOD_NAME
 
   CHARACTER(LEN=YAC_MAX_CHARLEN), PARAMETER :: src_field_name = "source_field"
   CHARACTER(LEN=YAC_MAX_CHARLEN), PARAMETER :: tgt_field_name = "target_field"
+  CHARACTER(LEN=YAC_MAX_CHARLEN), PARAMETER :: src_field_csr_name = "source_field_csr"
+  CHARACTER(LEN=YAC_MAX_CHARLEN), PARAMETER :: tgt_field_csr_name = "target_field_csr"
   CHARACTER(LEN=YAC_MAX_CHARLEN), PARAMETER :: src_field_frac_name = "source_field_frac"
   CHARACTER(LEN=YAC_MAX_CHARLEN), PARAMETER :: tgt_field_frac_name = "target_field_frac"
 
@@ -69,6 +71,7 @@ MODULE MOD_NAME
     INTEGER :: num_wgt_tgt
     INTEGER, ALLOCATABLE :: wgt_tgt_idx(:)
     INTEGER, ALLOCATABLE :: num_src_per_tgt(:)
+    INTEGER, ALLOCATABLE :: src_indptr(:)
     DOUBLE PRECISION, ALLOCATABLE :: weights(:)
     INTEGER, ALLOCATABLE :: src_field_idx(:)
     INTEGER, ALLOCATABLE :: src_idx(:)
@@ -104,6 +107,7 @@ PROGRAM dummy_coupling_raw
   INTEGER :: src_cell_mask_id
   INTEGER :: src_cell_point_id, tgt_cell_point_id
   INTEGER :: src_field_id, tgt_field_id
+  INTEGER :: src_field_csr_id, tgt_field_csr_id
   INTEGER :: src_field_frac_id, tgt_field_frac_id
   INTEGER :: interp_stack_config
 
@@ -116,7 +120,9 @@ PROGRAM dummy_coupling_raw
   DOUBLE PRECISION, PARAMETER :: fixed_value = -2.0
   DOUBLE PRECISION, PARAMETER :: frac_mask_fallback_value = 3.0
 
-  TYPE (t_interp_weights_data) :: interp_weights_data, interp_weights_data_frac
+  TYPE (t_interp_weights_data) :: interp_weights_data, &
+                                  interp_weights_data_csr, &
+                                  interp_weights_data_frac
 
   REAL(KIND=wp), ALLOCATABLE, TARGET :: src_field(:,:,:)
   REAL(KIND=wp), ALLOCATABLE, TARGET :: src_frac_mask(:,:,:,:)
@@ -228,11 +234,16 @@ PROGRAM dummy_coupling_raw
       (/src_cell_mask_id/), 1, 1, &
       "1", YAC_TIME_UNIT_SECOND, src_field_id)
     CALL yac_fdef_field_mask( &
+      src_field_csr_name, src_comp_id, (/src_cell_point_id/), &
+      (/src_cell_mask_id/), 1, 1, &
+      "1", YAC_TIME_UNIT_SECOND, src_field_csr_id)
+    CALL yac_fdef_field_mask( &
       src_field_frac_name, src_comp_id, (/src_cell_point_id/), &
       (/src_cell_mask_id/), 1, 1, &
       "1", YAC_TIME_UNIT_SECOND, src_field_frac_id)
   ELSE
     src_field_id = -1
+    src_field_csr_id = -1
     src_field_frac_id = -1
   END IF
   IF (is_tgt) THEN
@@ -240,10 +251,14 @@ PROGRAM dummy_coupling_raw
       tgt_field_name, tgt_comp_id, (/tgt_cell_point_id/), 1, 1, &
       "1", YAC_TIME_UNIT_SECOND, tgt_field_id)
     CALL yac_fdef_field( &
+      tgt_field_csr_name, tgt_comp_id, (/tgt_cell_point_id/), 1, 1, &
+      "1", YAC_TIME_UNIT_SECOND, tgt_field_csr_id)
+    CALL yac_fdef_field( &
       tgt_field_frac_name, tgt_comp_id, (/tgt_cell_point_id/), 1, 1, &
       "1", YAC_TIME_UNIT_SECOND, tgt_field_frac_id)
   ELSE
     tgt_field_id = -1
+    tgt_field_csr_id = -1
     tgt_field_frac_id = -1
   END IF
 
@@ -256,13 +271,18 @@ PROGRAM dummy_coupling_raw
   CALL yac_fdef_couple( &
     src_comp_name, src_grid_name, src_field_name, &
     tgt_comp_name, tgt_grid_name, tgt_field_name, &
-    "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, interp_stack_config, &
-    use_raw_exchange=.TRUE.)
+    "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
+    interp_stack_config, use_raw_exchange=.TRUE.)
+  CALL yac_fdef_couple( &
+    src_comp_name, src_grid_name, src_field_csr_name, &
+    tgt_comp_name, tgt_grid_name, tgt_field_csr_name, &
+    "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
+    interp_stack_config, use_raw_exchange=.TRUE.)
   CALL yac_fdef_couple( &
     src_comp_name, src_grid_name, src_field_frac_name, &
     tgt_comp_name, tgt_grid_name, tgt_field_frac_name, &
-    "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, interp_stack_config, &
-    use_raw_exchange=.TRUE.)
+    "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
+    interp_stack_config, use_raw_exchange=.TRUE.)
   CALL yac_ffree_interp_stack_config(interp_stack_config)
 
   ! enable fractional masking
@@ -285,6 +305,21 @@ PROGRAM dummy_coupling_raw
       interp_weights_data%weights, interp_weights_data%src_field_idx, &
       interp_weights_data%src_idx, interp_weights_data%num_src_fields, &
       interp_weights_data%src_field_buffer_sizes)
+    CALL yac_fget_raw_interp_weights_data_csr( &
+      tgt_field_csr_id, &
+      interp_weights_data_csr%frac_mask_fallback_value, &
+      interp_weights_data_csr%scaling_factor, &
+      interp_weights_data_csr%scaling_summand, &
+      interp_weights_data_csr%num_fixed_values, &
+      interp_weights_data_csr%fixed_values, &
+      interp_weights_data_csr%num_tgt_per_fixed_value, &
+      interp_weights_data_csr%tgt_idx_fixed, &
+      interp_weights_data_csr%src_indptr, &
+      interp_weights_data_csr%weights, &
+      interp_weights_data_csr%src_field_idx, &
+      interp_weights_data_csr%src_idx, &
+      interp_weights_data_csr%num_src_fields, &
+      interp_weights_data_csr%src_field_buffer_sizes)
     CALL yac_fget_raw_interp_weights_data( &
       tgt_field_frac_id, &
       interp_weights_data_frac%frac_mask_fallback_value, &
@@ -304,6 +339,7 @@ PROGRAM dummy_coupling_raw
       interp_weights_data_frac%src_field_buffer_sizes)
   ELSE
     interp_weights_data%num_src_fields = 0
+    interp_weights_data_csr%num_src_fields = 0
     interp_weights_data_frac%num_src_fields = 0
   END IF
 
@@ -365,6 +401,9 @@ PROGRAM dummy_coupling_raw
         src_field_id, NUM_SRC_FIELDS, collection_size, src_field_ptr, &
         src_info, ierror)
 #endif
+      CALL yac_fput( &
+        src_field_csr_id, num_cells, collection_size, src_field(:,1,:), &
+        src_info, ierror)
 
       DO t = 1, NUM_TESTS_FRAC
 
@@ -481,6 +520,20 @@ PROGRAM dummy_coupling_raw
       ! check results
       CALL test(ALL(ABS(tgt_field - ref_tgt_field) < tol))
 #endif
+
+      ! receive source field buffer
+      CALL yac_fget_raw( &
+        tgt_field_csr_id, src_field_buffer_size, collection_size, &
+        src_field_buffer, tgt_info, ierror)
+
+      ! compute target field
+      num_cells = PRODUCT(tgt_num_cells)
+      CALL compute_tgt_field( &
+        tgt_field, interp_weights_data_csr, collection_size, &
+        src_field_buffer)
+
+      ! check results
+      CALL test(ALL(ABS(tgt_field - ref_tgt_field) < tol))
 
       DO t = 1, NUM_TESTS_FRAC
 
@@ -658,6 +711,20 @@ PROGRAM dummy_coupling_raw
       CALL test(ALL(ABS(tgt_field - ref_tgt_field) < tol))
 #endif
 
+      ! exchange source field buffer
+      CALL yac_fexchange_raw( &
+        src_field_csr_id, tgt_field_csr_id, PRODUCT(src_num_cells), &
+        src_field_buffer_size, collection_size, &
+        src_field(:,1,:), src_field_buffer, src_info, tgt_info, ierror)
+
+      ! compute target field
+      CALL compute_tgt_field( &
+        tgt_field, interp_weights_data_csr, collection_size, &
+        src_field_buffer)
+
+      ! check results
+      CALL test(ALL(ABS(tgt_field - ref_tgt_field) < tol))
+
       DO t = 1, NUM_TESTS_FRAC
 
         ! exchange source field buffer and source fractional mask buffer
@@ -744,6 +811,7 @@ PROGRAM dummy_coupling_raw
     tgt_field, ref_tgt_field, ref_tgt_field_frac)
   IF (is_tgt) THEN
     CALL interp_weights_data_free(interp_weights_data)
+    CALL interp_weights_data_free(interp_weights_data_csr)
     CALL interp_weights_data_free(interp_weights_data_frac)
   END IF
 
@@ -770,8 +838,20 @@ CONTAINS
     INTEGER :: num_src
     INTEGER :: accu
     INTEGER :: src_field_buffer_offsets(interp_weights_data%num_src_fields)
+    INTEGER :: tgt_idx, num_wgt_tgt
+    LOGICAL :: use_csr
+
+    use_csr = ALLOCATED(interp_weights_data%src_indptr)
+
+    IF (use_csr) THEN
+      num_wgt_tgt = SIZE(interp_weights_data%src_indptr) - 1
+    ELSE
+      num_wgt_tgt = interp_weights_data%num_wgt_tgt
+    ENDIF
 
     with_frac_mask = PRESENT(src_frac_mask_buffer)
+
+    tgt_field = -1.0
 
     accu = 0
     DO i = 1, interp_weights_data%num_src_fields
@@ -800,12 +880,23 @@ CONTAINS
 
         ! set weighted targets
         k = 1
-        DO i = 1, interp_weights_data%num_wgt_tgt
+        DO i = 1, num_wgt_tgt
+
+          IF (use_csr) THEN
+            num_src = &
+              interp_weights_data%src_indptr(i+1) - &
+              interp_weights_data%src_indptr(i)
+            tgt_idx = i
+          ELSE
+            num_src = interp_weights_data%num_src_per_tgt(i)
+            tgt_idx = interp_weights_data%wgt_tgt_idx(i)
+          END IF
+
+          IF (num_src == 0) CYCLE
 
           tgt_value = 0.0_wp
           frac_weight_sum = 0.0_wp
           weight_sum = 0.0_wp
-          num_src = interp_weights_data%num_src_per_tgt(i)
 
           DO j = 1, num_src
 
@@ -827,13 +918,13 @@ CONTAINS
           END DO
 
           IF (ABS(frac_weight_sum) > FRAC_MASK_TOL) THEN
-            tgt_field(interp_weights_data%wgt_tgt_idx(i),collection_idx) = &
+            tgt_field(tgt_idx,collection_idx) = &
               REAL( &
                 interp_weights_data%scaling_factor * &
                 (tgt_value / frac_weight_sum) * weight_sum + &
                 interp_weights_data%scaling_summand, wp)
           ELSE
-            tgt_field(interp_weights_data%wgt_tgt_idx(i),collection_idx) = &
+            tgt_field(tgt_idx,collection_idx) = &
               REAL(interp_weights_data%frac_mask_fallback_value, wp)
           END IF
 
@@ -843,10 +934,21 @@ CONTAINS
 
         ! set weighted targets
         k = 1
-        DO i = 1, interp_weights_data%num_wgt_tgt
+        DO i = 1, num_wgt_tgt
+
+          IF (use_csr) THEN
+            num_src = &
+              interp_weights_data%src_indptr(i+1) - &
+              interp_weights_data%src_indptr(i)
+            tgt_idx = i
+          ELSE
+            num_src = interp_weights_data%num_src_per_tgt(i)
+            tgt_idx = interp_weights_data%wgt_tgt_idx(i)
+          END IF
+
+          IF (num_src == 0) CYCLE
 
           tgt_value = 0.0_wp
-          num_src = interp_weights_data%num_src_per_tgt(i)
 
           DO j = 1, num_src
 
@@ -860,7 +962,7 @@ CONTAINS
 
           END DO
 
-          tgt_field(interp_weights_data%wgt_tgt_idx(i),collection_idx) = &
+          tgt_field(tgt_idx,collection_idx) = &
             REAL( &
               interp_weights_data%scaling_factor * tgt_value + &
               interp_weights_data%scaling_summand, wp)
@@ -877,16 +979,20 @@ CONTAINS
 
     TYPE(t_interp_weights_data), INTENT(INOUT) :: interp_weights_data
 
-  DEALLOCATE( &
-    interp_weights_data%fixed_values, &
-    interp_weights_data%num_tgt_per_fixed_value, &
-    interp_weights_data%tgt_idx_fixed, &
-    interp_weights_data%wgt_tgt_idx, &
-    interp_weights_data%num_src_per_tgt, &
-    interp_weights_data%weights, &
-    interp_weights_data%src_field_idx, &
-    interp_weights_data%src_idx, &
-    interp_weights_data%src_field_buffer_sizes)
+    DEALLOCATE( &
+      interp_weights_data%fixed_values, &
+      interp_weights_data%num_tgt_per_fixed_value, &
+      interp_weights_data%tgt_idx_fixed, &
+      interp_weights_data%weights, &
+      interp_weights_data%src_field_idx, &
+      interp_weights_data%src_idx, &
+      interp_weights_data%src_field_buffer_sizes)
+    IF (ALLOCATED(interp_weights_data%wgt_tgt_idx)) &
+      DEALLOCATE(interp_weights_data%wgt_tgt_idx)
+    IF (ALLOCATED(interp_weights_data%num_src_per_tgt)) &
+      DEALLOCATE(interp_weights_data%num_src_per_tgt)
+    IF (ALLOCATED(interp_weights_data%src_indptr)) &
+      DEALLOCATE(interp_weights_data%src_indptr)
   END SUBROUTINE interp_weights_data_free
 
 END PROGRAM dummy_coupling_raw

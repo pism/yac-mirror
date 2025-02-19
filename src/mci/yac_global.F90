@@ -4005,6 +4005,189 @@ subroutine yac_fget_raw_interp_weights_data (  &
 
 end subroutine yac_fget_raw_interp_weights_data
 
+subroutine yac_fget_raw_interp_weights_data_csr (  &
+  field_id,                                        &
+  frac_mask_fallback_value,                        &
+  scaling_factor,                                  &
+  scaling_summand,                                 &
+  num_fixed_values,                                &
+  fixed_values,                                    &
+  num_tgt_per_fixed_value,                         &
+  tgt_idx_fixed,                                   &
+  src_indptr,                                      &
+  weights,                                         &
+  src_field_idx,                                   &
+  src_idx,                                         &
+  num_src_fields,                                  &
+  src_field_buffer_size )
+
+  use yac, dummy => yac_fget_raw_interp_weights_data_csr
+
+  use, intrinsic :: iso_c_binding, only : &
+    c_int, c_size_t, c_double, c_ptr, c_f_pointer
+
+  implicit none
+
+  integer, intent (in)                       :: field_id
+  double precision, intent(out)              :: frac_mask_fallback_value
+  double precision, intent(out)              :: scaling_factor
+  double precision, intent(out)              :: scaling_summand
+  integer, intent(out)                       :: num_fixed_values
+  double precision, allocatable, intent(out) :: fixed_values(:)
+  integer, allocatable, intent(out)          :: num_tgt_per_fixed_value(:)
+  integer, allocatable, intent(out)          :: tgt_idx_fixed(:)
+  integer, allocatable, intent(out)          :: src_indptr(:)
+  double precision, allocatable, intent(out) :: weights(:)
+  integer, allocatable, intent(out)          :: src_field_idx(:)
+  integer, allocatable, intent(out)          :: src_idx(:)
+  integer, intent(out)                       :: num_src_fields
+  integer, allocatable, intent(out)          :: src_field_buffer_size(:)
+
+  integer :: total_num_fixed_tgt, total_num_weights
+  integer, parameter :: dummy_array(1) = (/0/)
+
+  real (kind=c_double)               :: frac_mask_fallback_value_c
+  real (kind=c_double)               :: scaling_factor_c
+  real (kind=c_double)               :: scaling_summand_c
+  integer ( kind=c_size_t )          :: num_fixed_values_c
+  real (kind=c_double), pointer      :: fixed_values_c(:)
+  integer ( kind=c_size_t ), pointer :: num_tgt_per_fixed_value_c(:)
+  integer ( kind=c_size_t ), pointer :: tgt_idx_fixed_c(:)
+  integer ( kind=c_size_t ), pointer :: src_indptr_c(:)
+  real (kind=c_double), pointer      :: weights_c(:)
+  integer ( kind=c_size_t ), pointer :: src_field_idx_c(:)
+  integer ( kind=c_size_t ), pointer :: src_idx_c(:)
+  integer ( kind=c_size_t )          :: num_src_fields_c
+  integer ( kind=c_size_t ), pointer :: src_field_buffer_size_c(:)
+  integer ( kind=c_size_t )          :: tgt_field_data_size_c
+
+  type(c_ptr) :: fixed_values_c_ptr
+  type(c_ptr) :: num_tgt_per_fixed_value_c_ptr
+  type(c_ptr) :: tgt_idx_fixed_c_ptr
+  type(c_ptr) :: src_indptr_c_ptr
+  type(c_ptr) :: weights_c_ptr
+  type(c_ptr) :: src_field_idx_c_ptr
+  type(c_ptr) :: src_idx_c_ptr
+  type(c_ptr) :: src_field_buffer_size_c_ptr
+
+  interface
+
+    subroutine yac_cget_raw_interp_weights_data_csr_c2f_c ( &
+      field_id,                                             &
+      frac_mask_fallback_value,                             &
+      scaling_factor,                                       &
+      scaling_summand,                                      &
+      num_fixed_values,                                     &
+      fixed_values,                                         &
+      num_tgt_per_fixed_value,                              &
+      tgt_idx_fixed,                                        &
+      src_indptr,                                           &
+      weights,                                              &
+      src_field_idx,                                        &
+      src_idx,                                              &
+      num_src_fields,                                       &
+      src_field_buffer_size,                                &
+      tgt_field_data_size)                                  &
+      bind ( c, name='yac_cget_raw_interp_weights_data_csr_c2f' )
+
+      use, intrinsic :: iso_c_binding, only : c_int, c_size_t, c_double, c_ptr
+
+      integer ( kind=c_int ), value       :: field_id
+      real (kind=c_double), intent(out)   :: frac_mask_fallback_value
+      real (kind=c_double), intent(out)   :: scaling_factor
+      real (kind=c_double), intent(out)   :: scaling_summand
+      integer(kind=c_size_t), intent(out) :: num_fixed_values
+      type(c_ptr), intent(out)            :: fixed_values
+      type(c_ptr), intent(out)            :: num_tgt_per_fixed_value
+      type(c_ptr), intent(out)            :: tgt_idx_fixed
+      type(c_ptr), intent(out)            :: src_indptr
+      type(c_ptr), intent(out)            :: weights
+      type(c_ptr), intent(out)            :: src_field_idx
+      type(c_ptr), intent(out)            :: src_idx
+      integer(kind=c_size_t), intent(out) :: num_src_fields
+      type(c_ptr), intent(out)            :: src_field_buffer_size
+      integer(kind=c_size_t), intent(out) :: tgt_field_data_size
+
+    end subroutine yac_cget_raw_interp_weights_data_csr_c2f_c
+
+    subroutine free_c ( ptr ) BIND ( c, NAME='free' )
+
+      use, intrinsic :: iso_c_binding, only : c_ptr
+
+      type ( c_ptr ), intent(in), value :: ptr
+
+    end subroutine free_c
+
+  end interface
+
+  ! get interpolation weight data through C interface
+  CALL yac_cget_raw_interp_weights_data_csr_c2f_c ( &
+      INT(field_id, c_int),                         &
+      frac_mask_fallback_value_c,                   &
+      scaling_factor_c,                             &
+      scaling_summand_c,                            &
+      num_fixed_values_c,                           &
+      fixed_values_c_ptr,                           &
+      num_tgt_per_fixed_value_c_ptr,                &
+      tgt_idx_fixed_c_ptr,                          &
+      src_indptr_c_ptr,                             &
+      weights_c_ptr,                                &
+      src_field_idx_c_ptr,                          &
+      src_idx_c_ptr,                                &
+      num_src_fields_c,                             &
+      src_field_buffer_size_c_ptr,                  &
+      tgt_field_data_size_c)
+
+  call c_f_pointer( &
+    fixed_values_c_ptr, fixed_values_c, [int(num_fixed_values_c)])
+  call c_f_pointer( &
+    num_tgt_per_fixed_value_c_ptr, num_tgt_per_fixed_value_c, &
+    [int(num_fixed_values_c)])
+  total_num_fixed_tgt = int(sum(num_tgt_per_fixed_value_c))
+  call c_f_pointer( &
+    tgt_idx_fixed_c_ptr, tgt_idx_fixed_c, [int(total_num_fixed_tgt)])
+
+  call c_f_pointer( &
+    src_indptr_c_ptr, src_indptr_c, [int(tgt_field_data_size_c+1)])
+  total_num_weights = int(src_indptr_c(tgt_field_data_size_c+1))
+  call c_f_pointer( &
+    weights_c_ptr, weights_c, [int(total_num_weights)])
+  call c_f_pointer( &
+    src_field_idx_c_ptr, src_field_idx_c, [int(total_num_weights)])
+  call c_f_pointer( &
+    src_idx_c_ptr, src_idx_c, [int(total_num_weights)])
+
+  call c_f_pointer( &
+    src_field_buffer_size_c_ptr, src_field_buffer_size_c, &
+    [int(num_src_fields_c)])
+
+  ! convert C to Fortran data
+  frac_mask_fallback_value = dble(frac_mask_fallback_value_c)
+  scaling_factor = dble(scaling_factor_c)
+  scaling_summand = dble(scaling_summand_c)
+  num_fixed_values = int(num_fixed_values_c)
+  allocate(fixed_values, source=dble(fixed_values_c))
+  allocate(num_tgt_per_fixed_value, source=int(num_tgt_per_fixed_value_c))
+  allocate(tgt_idx_fixed, source=int(tgt_idx_fixed_c)+1)
+  allocate(src_indptr, source=int(src_indptr_c)+1)
+  allocate(weights, source=dble(weights_c))
+  allocate(src_field_idx, source=int(src_field_idx_c)+1)
+  allocate(src_idx, source=int(src_idx_c)+1)
+  num_src_fields = int(num_src_fields_c)
+  allocate(src_field_buffer_size, source=int(src_field_buffer_size_c))
+
+  ! free C arrays
+  CALL free_c(fixed_values_c_ptr)
+  CALL free_c(num_tgt_per_fixed_value_c_ptr)
+  CALL free_c(tgt_idx_fixed_c_ptr)
+  CALL free_c(src_indptr_c_ptr)
+  CALL free_c(weights_c_ptr)
+  CALL free_c(src_field_idx_c_ptr)
+  CALL free_c(src_idx_c_ptr)
+  CALL free_c(src_field_buffer_size_c_ptr)
+
+end subroutine yac_fget_raw_interp_weights_data_csr
+
 ! ---------------------------------- put --------------------------------
 !>
 !! @param[in]  field_id        field identifier

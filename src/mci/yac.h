@@ -1562,6 +1562,50 @@ extern double const YAC_FRAC_MASK_NO_VALUE;
                                              size_t * num_src_fields,
                                              size_t ** src_field_buffer_sizes );
 
+/** Get interpolation information for raw data exchange
+ *  (weight matrix is stored as a sparse matrix using CSR format)
+
+     @param[in]  field_id
+     @param[out] frac_mask_fallback_value fractional masking fallback value
+     @param[out] scaling_factor           scaling factor
+     @param[out] scaling_summand          scaling summand
+
+     @param[out] num_fixed_values         number of fixed values
+     @param[out] fixed_values             array of fixed values
+     @param[out] num_tgt_per_fixed_value  number of target points per fixed
+                                          value
+     @param[out] tgt_idx_fixed            local target point indices that
+                                          receive a fixed value
+     @param[out] src_indptr               offset to weights/src_idx/src_field_idx
+                                          for each local target point
+     @param[out] weights                  weights
+     @param[out] src_field_idx            source field indices
+     @param[out] src_idx                  source field buffer indices
+     @param[out] num_src_fields           number of source fields
+     @param[out] src_field_buffer_sizes   buffer sizes of source field buffers
+     @remark If a coupling is configured for raw data exchange, target
+             processes can extract once all information required to execute the
+             interpolation by hand.
+     @remark The user is responsible for freeing the memory associated with
+             returned arrays.
+     @remark Number of weights per target is computed by
+             \c "src_indptr[tgt_idx+1] - src_indptr[tgt_idx]".
+*/
+     void yac_cget_raw_interp_weights_data_csr ( int const field_id,
+                                                 double * frac_mask_fallback_value,
+                                                 double * scaling_factor,
+                                                 double * scaling_summand,
+                                                 size_t * num_fixed_values,
+                                                 double ** fixed_values,
+                                                 size_t ** num_tgt_per_fixed_value,
+                                                 size_t ** tgt_idx_fixed,
+                                                 size_t ** src_indptr,
+                                                 double ** weights,
+                                                 size_t ** src_field_idx,
+                                                 size_t ** src_idx,
+                                                 size_t * num_src_fields,
+                                                 size_t ** src_field_buffer_sizes );
+
 /* -------------------------------------------------------------------------------- */
 
 /** Receiving of the coupling fields

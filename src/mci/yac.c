@@ -1922,6 +1922,151 @@ void yac_cget_raw_interp_weights_data ( int const field_id,
   *src_field_buffer_size    = interp_weights_data.src_field_buffer_size;
 }
 
+void yac_cget_raw_interp_weights_data_csr ( int const field_id,
+                                            double * frac_mask_fallback_value,
+                                            double * scaling_factor,
+                                            double * scaling_summand,
+                                            size_t * num_fixed_values,
+                                            double ** fixed_values,
+                                            size_t ** num_tgt_per_fixed_value,
+                                            size_t ** tgt_idx_fixed,
+                                            size_t ** src_indptr_,
+                                            double ** weights,
+                                            size_t ** src_field_idx,
+                                            size_t ** src_idx,
+                                            size_t * num_src_fields,
+                                            size_t ** src_field_buffer_sizes ) {
+
+  size_t num_wgt_tgt;
+  size_t * num_src_per_tgt;
+  size_t * wgt_tgt_idx;
+  yac_cget_raw_interp_weights_data(
+    field_id, frac_mask_fallback_value, scaling_factor, scaling_summand,
+    num_fixed_values, fixed_values, num_tgt_per_fixed_value, tgt_idx_fixed,
+    &num_wgt_tgt, &wgt_tgt_idx, &num_src_per_tgt, weights,
+    src_field_idx, src_idx, num_src_fields, src_field_buffer_sizes);
+
+  struct coupling_field * cpl_field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+
+  YAC_ASSERT_F(
+    yac_coupling_field_get_num_interp_fields(cpl_field) == 1,
+    "ERROR(yac_cget_raw_interp_weights_data_csr): "
+    "target field \"%s\" has more than one interpolation field",
+    yac_get_coupling_field_name(cpl_field));
+
+  size_t field_data_size =
+    yac_coupling_field_get_data_size(
+      cpl_field,
+      yac_get_coupling_field_get_interp_field_location(cpl_field, 0));
+
+  size_t * src_indptr =
+    xcalloc((field_data_size + 1), sizeof(*src_indptr));
+  for (size_t i = 0; i < num_wgt_tgt; ++i)
+    src_indptr[wgt_tgt_idx[i]] = num_src_per_tgt[i];
+  size_t total_num_weights = 0;
+  for (size_t i = 0; i < field_data_size; ++i) {
+    size_t curr_count = src_indptr[i];
+    src_indptr[i] = total_num_weights;
+    total_num_weights += curr_count;
+  }
+  src_indptr[field_data_size] = total_num_weights;
+
+  // check whether weighted target indices are already in sorted order
+  int tgt_sorted = 1;
+  for (size_t i = 1; (i < num_wgt_tgt) && tgt_sorted; ++i)
+    tgt_sorted = wgt_tgt_idx[i] > wgt_tgt_idx[i-1];
+
+  YAC_ASSERT_F(
+    tgt_sorted,
+    "ERROR(yac_cget_raw_interp_weights_data_csr): "
+    "target indices for field \"%s\" are unsorted, which is unexpected, "
+    "please contact the author!", yac_get_coupling_field_name(cpl_field));
+
+  // The following could should be able to handle the case of unsorted
+  // target indices. However since I currently not able to write an
+  // appropriate test, it is commented out.
+
+  /*
+  // sort weight information based on target indices
+  if (!tgt_sorted) {
+
+    double * weights_ = xmalloc(total_num_weights * sizeof(*weights_));
+    size_t * src_idx_ = xmalloc(total_num_weights * sizeof(*src_idx_));
+    size_t * src_field_idx_ =
+      xmalloc(total_num_weights * sizeof(*src_field_idx_));
+
+    double * from_weights = *weights;
+    size_t * from_src_idx = *src_idx;
+    size_t * from_src_field_idx = *src_field_idx;
+
+    for (size_t i = 0; i < num_wgt_tgt; ++i) {
+
+      size_t tgt_idx = wgt_tgt_idx[i];
+      size_t num_src = num_src_per_tgt[i];
+      size_t offset = src_indptr[tgt_idx];
+      memcpy(weights_ + offset, from_weights, num_src * sizeof(*weights_));
+      memcpy(src_idx_ + offset, from_src_idx, num_src * sizeof(*src_idx_));
+      memcpy(
+        src_field_idx_ + offset, from_src_field_idx,
+        num_src * sizeof(*src_field_idx_));
+      from_weights += num_src;
+      from_src_idx += num_src;
+      from_src_field_idx += num_src;
+    }
+    free(*weights);
+    free(*src_idx);
+    free(*src_field_idx);
+    *weights = weights_;
+    *src_idx = src_idx_;
+    *src_field_idx = src_field_idx_;
+  }
+  */
+
+  free(num_src_per_tgt);
+  free(wgt_tgt_idx);
+
+  *src_indptr_ = src_indptr;
+}
+
+void yac_cget_raw_interp_weights_data_csr_c2f (
+  int const field_id,
+  double * frac_mask_fallback_value,
+  double * scaling_factor,
+  double * scaling_summand,
+  size_t * num_fixed_values,
+  double ** fixed_values,
+  size_t ** num_tgt_per_fixed_value,
+  size_t ** tgt_idx_fixed,
+  size_t ** src_indptr,
+  double ** weights,
+  size_t ** src_field_idx,
+  size_t ** src_idx,
+  size_t * num_src_fields,
+  size_t ** src_field_buffer_sizes,
+  size_t * tgt_field_data_size) {
+
+  struct coupling_field * cpl_field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+
+  YAC_ASSERT_F(
+    yac_coupling_field_get_num_interp_fields(cpl_field) == 1,
+    "ERROR(yac_cget_raw_interp_weights_data_csr_c2f): "
+    "target field \"%s\" has more than one interpolation field",
+    yac_get_coupling_field_name(cpl_field));
+
+  *tgt_field_data_size =
+    yac_coupling_field_get_data_size(
+      cpl_field,
+      yac_get_coupling_field_get_interp_field_location(cpl_field, 0));
+
+  yac_cget_raw_interp_weights_data_csr(
+    field_id, frac_mask_fallback_value, scaling_factor, scaling_summand,
+    num_fixed_values, fixed_values, num_tgt_per_fixed_value, tgt_idx_fixed,
+    src_indptr, weights, src_field_idx, src_idx, num_src_fields,
+    src_field_buffer_sizes);
+}
+
 /* ---------------------------------------------------------------------- */
 
 void yac_cget_action(int field_id, int * action) {

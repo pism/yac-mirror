@@ -27,6 +27,7 @@ struct interp_weights_data {
   size_t num_wgt_tgt;
   size_t * wgt_tgt_idx;
   size_t * num_src_per_tgt;
+  size_t * src_indptr;
   double * weights;
   size_t * src_field_idx;
   size_t * src_idx;
@@ -37,7 +38,8 @@ struct interp_weights_data {
 static void compute_tgt_field(
   double *** src_field_buffer, double *** src_frac_mask_buffer,
   double ** tgt_field, size_t collection_size,
-  struct interp_weights_data interp_weights_data);
+  struct interp_weights_data interp_weights_data,
+  size_t num_tgt_points, int use_csr_format);
 
 static void interp_weights_data_free(
   struct interp_weights_data * interp_weights_data);
@@ -47,13 +49,14 @@ static void multi_compute_weights(
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data);
 
-static struct interp_weights_data get_interp_weights_data(int field_id);
+static struct interp_weights_data get_interp_weights_data(
+  int field_id, int use_csr_format);
 
 static void check_results(
   int is_tgt, int info, size_t collection_size, size_t num_tgt_points,
   double *** src_field_buffer, double *** src_frac_mask_buffer,
   struct interp_weights_data interp_weights_data, int * tgt_global_ids,
-  double * ref_tgt_field_data);
+  double * ref_tgt_field_data, int use_csr_format);
 
 /**
  * This test checks the user interface of the raw data exchange. Various
@@ -259,6 +262,7 @@ int main(void) {
     char const * coupling_period;
     int interp_stack_config;
     double frac_mask_fallback_value;
+    int use_csr_format;
     struct interp_weights_data interp_weights_data;
     double *** src_field_buffer;
     double *** src_frac_mask_buffer;
@@ -278,7 +282,8 @@ int main(void) {
           .num_points = 1}},
       .coupling_period = "1",
       .interp_stack_config = interp_stack_conserv,
-      .frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE
+      .frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE,
+      .use_csr_format = 0
     },
     { // TEST_IDX = 1
       .field =
@@ -294,7 +299,8 @@ int main(void) {
           .num_points = 1}},
       .coupling_period = "1",
       .interp_stack_config = interp_stack_conserv,
-      .frac_mask_fallback_value = frac_mask_fallback_value
+      .frac_mask_fallback_value = frac_mask_fallback_value,
+      .use_csr_format = 0
     },
     { // TEST_IDX = 2
       // test in which the process that has the role of source and target
@@ -313,7 +319,8 @@ int main(void) {
           .num_points = 1}},
       .coupling_period = "2",
       .interp_stack_config = interp_stack_conserv,
-      .frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE
+      .frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE,
+      .use_csr_format = 0
     },
     { // TEST_IDX = 3
       // test in which the process that has only the role of target
@@ -332,7 +339,8 @@ int main(void) {
           .num_points = 1}},
       .coupling_period = "2",
       .interp_stack_config = interp_stack_conserv,
-      .frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE
+      .frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE,
+      .use_csr_format = 0
     },
     { // TEST_IDX = 4
       // test in which the process that has the role of source and target
@@ -351,7 +359,8 @@ int main(void) {
           .num_points = 1}},
       .coupling_period = "2",
       .interp_stack_config = interp_stack_conserv,
-      .frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE
+      .frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE,
+      .use_csr_format = 0
     },
     { // TEST_IDX = 5
       // test in which the process that has the only role of source
@@ -370,7 +379,8 @@ int main(void) {
           .num_points = 1}},
       .coupling_period = "2",
       .interp_stack_config = interp_stack_conserv,
-      .frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE
+      .frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE,
+      .use_csr_format = 0
     },
     { // TEST_IDX = 6
       // test in which the process that has the role of source and target
@@ -389,7 +399,8 @@ int main(void) {
           .num_points = 1}},
       .coupling_period = "2",
       .interp_stack_config = interp_stack_conserv,
-      .frac_mask_fallback_value = frac_mask_fallback_value
+      .frac_mask_fallback_value = frac_mask_fallback_value,
+      .use_csr_format = 0
     },
     { // TEST_IDX = 7
       // test in which the process that has only the role of target
@@ -408,7 +419,8 @@ int main(void) {
           .num_points = 1}},
       .coupling_period = "2",
       .interp_stack_config = interp_stack_conserv,
-      .frac_mask_fallback_value = frac_mask_fallback_value
+      .frac_mask_fallback_value = frac_mask_fallback_value,
+      .use_csr_format = 0
     },
     { // TEST_IDX = 8
       // test in which the process that has the role of source and target
@@ -427,7 +439,8 @@ int main(void) {
           .num_points = 1}},
       .coupling_period = "2",
       .interp_stack_config = interp_stack_conserv,
-      .frac_mask_fallback_value = frac_mask_fallback_value
+      .frac_mask_fallback_value = frac_mask_fallback_value,
+      .use_csr_format = 0
     },
     { // TEST_IDX = 9
       // test in which the process that has the only role of source
@@ -446,7 +459,8 @@ int main(void) {
           .num_points = 1}},
       .coupling_period = "2",
       .interp_stack_config = interp_stack_conserv,
-      .frac_mask_fallback_value = frac_mask_fallback_value
+      .frac_mask_fallback_value = frac_mask_fallback_value,
+      .use_csr_format = 0
     },
     { // TEST_IDX = 10
       // test in the target field is generated from multiple source point
@@ -464,7 +478,8 @@ int main(void) {
           .num_points = 1}},
       .coupling_period = "1",
       .interp_stack_config = interp_stack_callback,
-      .frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE
+      .frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE,
+      .use_csr_format = 0
     },
     { // TEST_IDX = 11
       // test in which a source field is sent to two target fields
@@ -482,7 +497,25 @@ int main(void) {
           .num_points = 1}},
       .coupling_period = "1",
       .interp_stack_config = interp_stack_conserv,
-      .frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE
+      .frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE,
+      .use_csr_format = 0
+    },
+    { // TEST_IDX = 12
+      .field =
+        {{.name = "source_field_csr",
+          .point_ids = (int[]){src_cell_point_id},
+          .mask_ids = (int[]){src_cell_mask_id_quarter},
+          .global_ids = (int*[]){is_src?src_cell_global_ids[src_rank]:NULL},
+          .num_points = 1},
+         {.name = "target_field_csr",
+          .point_ids = (int[]){tgt_cell_point_id},
+          .global_ids = (int*[]){is_tgt?tgt_cell_global_ids[tgt_rank]:NULL},
+          .mask_ids = (int[]){-1},
+          .num_points = 1}},
+      .coupling_period = "1",
+      .interp_stack_config = interp_stack_conserv,
+      .frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE,
+      .use_csr_format = 1
     }
   };
 
@@ -586,7 +619,8 @@ int main(void) {
   // extract interpolation weight data and allocate source field buffer
   for (size_t i = 0; i < sizeof(test_configs) / sizeof(test_configs[0]); ++i) {
     test_configs[i].interp_weights_data =
-      get_interp_weights_data(test_configs[i].field[TGT].id);
+      get_interp_weights_data(
+        test_configs[i].field[TGT].id, test_configs[i].use_csr_format);
     size_t num_src_fields = test_configs[i].interp_weights_data.num_src_fields;
     size_t * src_field_buffer_sizes =
       test_configs[i].interp_weights_data.src_field_buffer_sizes;
@@ -732,7 +766,7 @@ int main(void) {
         is_tgt, info, COLLECTION_SIZE, NUM_TGT_CELLS,
         src_field_buffer, NULL, test_configs[TEST_IDX].interp_weights_data,
         test_configs[TEST_IDX].field[TGT].global_ids[0],
-        ref_tgt_field_data[0]);
+        ref_tgt_field_data[0], test_configs[TEST_IDX].use_csr_format);
     } // basic test idx
   }
 
@@ -848,7 +882,7 @@ int main(void) {
         src_field_buffer, src_frac_mask_buffer,
         test_configs[TEST_IDX].interp_weights_data,
         test_configs[TEST_IDX].field[TGT].global_ids[0],
-        ref_tgt_field_data[t&1]);
+        ref_tgt_field_data[t&1], test_configs[TEST_IDX].use_csr_format);
     } // frac test idx
   }
 
@@ -1014,7 +1048,8 @@ int main(void) {
             src_field_buffer, with_frac_mask?src_frac_mask_buffer:NULL,
             test_configs[test_idx].interp_weights_data,
             test_configs[test_idx].field[TGT].global_ids[0],
-            ref_tgt_field_data[test_idx-MIN_TEST_IDX][0]);
+            ref_tgt_field_data[test_idx-MIN_TEST_IDX][0],
+            test_configs[test_idx].use_csr_format);
         } // time step
       } // test_idx
     } // use_only_exchange
@@ -1072,7 +1107,7 @@ int main(void) {
       src_field_buffer, NULL,
       test_configs[TEST_IDX].interp_weights_data,
       test_configs[TEST_IDX].field[TGT].global_ids[0],
-      ref_tgt_field_data[0]);
+      ref_tgt_field_data[0], test_configs[TEST_IDX].use_csr_format);
   }
 
   { // test with multiple targets
@@ -1128,7 +1163,7 @@ int main(void) {
       src_field_buffer, NULL,
       test_configs[TEST_IDX].interp_weights_data,
       test_configs[TEST_IDX].field[TGT].global_ids[0],
-      ref_tgt_field_data[0]);
+      ref_tgt_field_data[0], test_configs[TEST_IDX].use_csr_format);
 
     if (is_tgt) {
 
@@ -1163,6 +1198,79 @@ int main(void) {
     }
   }
 
+  { // testing of interpolation weights data in csr format
+
+    enum {TEST_IDX = 12, NUM_TESTS_BASIC = 3, COLLECTION_SIZE = 1};
+    int src_field_id = test_configs[TEST_IDX].field[SRC].id;
+    int tgt_field_id = test_configs[TEST_IDX].field[TGT].id;
+    double *** src_field_buffer = test_configs[TEST_IDX].src_field_buffer;
+    double ref_tgt_field_data[1][GLOBAL_NUM_TGT_CELLS] =
+      {{fixed_value,0.25*(2),0.25*(2),
+        0.25*(3),0.25*(2+3+4),0.25*(2+4),
+        0.25*(3),0.25*(3+4),0.25*(4)}};
+
+    for (size_t t = 0; t < NUM_TESTS_BASIC; ++t) {
+
+      switch (1 * is_src + 2 * is_tgt) {
+        case (0): { // neither source nor target
+          break;
+        }
+        case (1): { // only source
+
+          // send source data
+          yac_cput(
+            src_field_id, COLLECTION_SIZE, src_field, &info, &ierror);
+          yac_cwait(src_field_id);
+          break;
+        }
+        case (2): { // only target
+
+          // receive source field buffer
+          switch (t) {
+            default:
+            case(0): // blocking get
+              yac_cget_raw(
+                tgt_field_id, COLLECTION_SIZE, src_field_buffer,
+                &info, &ierror);
+              break;
+            case(1): // async get using source field buffer pointers
+              yac_cget_raw_async(
+                tgt_field_id, COLLECTION_SIZE, src_field_buffer,
+                &info, &ierror);
+              yac_cwait(tgt_field_id);
+              break;
+            case(2): // async get using 1d source field buffer
+              yac_cget_raw_async_(
+                tgt_field_id, COLLECTION_SIZE, src_field_buffer[0][0],
+                &info, &ierror);
+              yac_cwait(tgt_field_id);
+              break;
+          }
+          break;
+        }
+        case (3): { // source and target
+
+          yac_cexchange_raw(
+            src_field_id, tgt_field_id, COLLECTION_SIZE,
+            src_field, src_field_buffer, &send_info, &recv_info, &ierror);
+          info = recv_info;
+          break;
+        }
+        default: {
+          PUT_ERR("ERROR: invalid process type");
+          yac_cfinalize();
+          return TEST_EXIT_CODE;
+        }
+      } // role
+
+      check_results(
+        is_tgt, info, COLLECTION_SIZE, NUM_TGT_CELLS,
+        src_field_buffer, NULL, test_configs[TEST_IDX].interp_weights_data,
+        test_configs[TEST_IDX].field[TGT].global_ids[0],
+        ref_tgt_field_data[0], test_configs[TEST_IDX].use_csr_format);
+    } // basic test idx
+  }
+
   yac_cfree_ext_couple_config(ext_couple_config);
   yac_cfree_interp_stack_config(interp_stack_conserv);
   yac_cfree_interp_stack_config(interp_stack_callback);
@@ -1189,7 +1297,8 @@ int main(void) {
 static void compute_tgt_field(
   double *** src_field_buffer, double *** src_frac_mask_buffer,
   double ** tgt_field, size_t collection_size,
-  struct interp_weights_data interp_weights_data) {
+  struct interp_weights_data interp_weights_data,
+  size_t num_tgt_points, int use_csr_format) {
 
   // ignore weights below a certain
   double const wgt_tol = 1e-6;
@@ -1216,15 +1325,26 @@ static void compute_tgt_field(
           fixed_value;
     }
 
+    size_t num_wgt_tgt =
+      use_csr_format?num_tgt_points:interp_weights_data.num_wgt_tgt;
+
     if (with_frac_mask) {
 
       // set weighted targets
-      for (size_t i = 0, k = 0; i < interp_weights_data.num_wgt_tgt; ++i) {
+      for (size_t i = 0, k = 0; i < num_wgt_tgt; ++i) {
 
         double tgt_value = 0.0;
         double frac_weight_sum = 0.0;
         double weight_sum = 0.0;
-        size_t num_src = interp_weights_data.num_src_per_tgt[i];
+        size_t num_src =
+          use_csr_format?
+            (interp_weights_data.src_indptr[i+1] -
+             interp_weights_data.src_indptr[i]):
+            interp_weights_data.num_src_per_tgt[i];
+        size_t tgt_idx =
+          use_csr_format?i:interp_weights_data.wgt_tgt_idx[i];
+
+        if (num_src == 0) continue;
 
         for (size_t j = 0; j < num_src; ++j, ++k) {
           if (fabs(interp_weights_data.weights[k]) < wgt_tol) continue;
@@ -1243,7 +1363,7 @@ static void compute_tgt_field(
           weight_sum += interp_weights_data.weights[k];
         }
 
-        tgt_field[collection_idx][interp_weights_data.wgt_tgt_idx[i]] =
+        tgt_field[collection_idx][tgt_idx] =
           (fabs(frac_weight_sum) > FRAC_MASK_TOL)?
           interp_weights_data.scaling_factor *
           (tgt_value / frac_weight_sum) * weight_sum +
@@ -1254,10 +1374,18 @@ static void compute_tgt_field(
     } else {
 
       // set weighted targets
-      for (size_t i = 0, k = 0; i < interp_weights_data.num_wgt_tgt; ++i) {
+      for (size_t i = 0, k = 0; i < num_wgt_tgt; ++i) {
 
         double tgt_value = 0.0;
-        size_t num_src = interp_weights_data.num_src_per_tgt[i];
+        size_t num_src =
+          use_csr_format?
+            (interp_weights_data.src_indptr[i+1] -
+             interp_weights_data.src_indptr[i]):
+            interp_weights_data.num_src_per_tgt[i];
+        size_t tgt_idx =
+          use_csr_format?i:interp_weights_data.wgt_tgt_idx[i];
+
+        if (num_src == 0) continue;
 
         for (size_t j = 0; j < num_src; ++j, ++k) {
           if (fabs(interp_weights_data.weights[k]) < wgt_tol) continue;
@@ -1269,7 +1397,7 @@ static void compute_tgt_field(
               [interp_weights_data.src_idx[k]];
         }
 
-        tgt_field[collection_idx][interp_weights_data.wgt_tgt_idx[i]] =
+        tgt_field[collection_idx][tgt_idx] =
           interp_weights_data.scaling_factor * tgt_value +
           interp_weights_data.scaling_summand;
       }
@@ -1285,6 +1413,7 @@ static void interp_weights_data_free(
   free(interp_weights_data->tgt_idx_fixed);
   free(interp_weights_data->wgt_tgt_idx);
   free(interp_weights_data->num_src_per_tgt);
+  free(interp_weights_data->src_indptr);
   free(interp_weights_data->weights);
   free(interp_weights_data->src_field_idx);
   free(interp_weights_data->src_idx);
@@ -1319,21 +1448,37 @@ static void multi_compute_weights(
   result_count[use_second_src_field^1] = 0;
 }
 
-static struct interp_weights_data get_interp_weights_data(int field_id) {
+static struct interp_weights_data get_interp_weights_data(
+  int field_id, int use_csr_format) {
 
   struct interp_weights_data data;
 
   if (field_id > -1) {
 
-    yac_cget_raw_interp_weights_data(
-      field_id,
-      &data.frac_mask_fallback_value,
-      &data.scaling_factor, &data.scaling_summand,
-      &data.num_fixed_values, &data.fixed_values,
-      &data.num_tgt_per_fixed_value, &data.tgt_idx_fixed,
-      &data.num_wgt_tgt, &data.wgt_tgt_idx, &data.num_src_per_tgt,
-      &data.weights, &data.src_field_idx, &data.src_idx,
-      &data.num_src_fields, &data.src_field_buffer_sizes);
+    if (use_csr_format) {
+      yac_cget_raw_interp_weights_data_csr(
+        field_id,
+        &data.frac_mask_fallback_value,
+        &data.scaling_factor, &data.scaling_summand,
+        &data.num_fixed_values, &data.fixed_values,
+        &data.num_tgt_per_fixed_value, &data.tgt_idx_fixed,
+        &data.src_indptr, &data.weights, &data.src_field_idx, &data.src_idx,
+        &data.num_src_fields, &data.src_field_buffer_sizes);
+      data.num_wgt_tgt = 0;
+      data.wgt_tgt_idx = NULL;
+      data.num_src_per_tgt = NULL;
+    } else {
+      yac_cget_raw_interp_weights_data(
+        field_id,
+        &data.frac_mask_fallback_value,
+        &data.scaling_factor, &data.scaling_summand,
+        &data.num_fixed_values, &data.fixed_values,
+        &data.num_tgt_per_fixed_value, &data.tgt_idx_fixed,
+        &data.num_wgt_tgt, &data.wgt_tgt_idx, &data.num_src_per_tgt,
+        &data.weights, &data.src_field_idx, &data.src_idx,
+        &data.num_src_fields, &data.src_field_buffer_sizes);
+      data.src_indptr = NULL;
+    }
   } else {
     data.num_src_fields = 0;
   }
@@ -1345,7 +1490,7 @@ static void check_results(
   int is_tgt, int info, size_t collection_size, size_t num_tgt_points,
   double *** src_field_buffer, double *** src_frac_mask_buffer,
   struct interp_weights_data interp_weights_data, int * tgt_global_ids,
-  double * ref_tgt_field_data) {
+  double * ref_tgt_field_data, int use_csr_format) {
 
   // if data was received
   if (is_tgt &&
@@ -1365,7 +1510,8 @@ static void check_results(
     // compute target field
     compute_tgt_field(
       src_field_buffer, src_frac_mask_buffer,
-      (double**)tgt_field, collection_size, interp_weights_data);
+      (double**)tgt_field, collection_size, interp_weights_data,
+      num_tgt_points, use_csr_format);
 
     // check results
     for (size_t i = 0; i < collection_size; ++i)

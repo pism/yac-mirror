@@ -413,9 +413,11 @@
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac_cget_raw_interp_weights_data
+        <li> \ref yac_cget_raw_interp_weights_data_csr
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac::yac_fget_raw_interp_weights_data
+        <li> \ref yac::yac_fget_raw_interp_weights_data_csr
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
