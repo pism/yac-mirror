@@ -788,6 +788,7 @@ dnl
        'cython>=0.29.31' 'import cython; exit(tuple(map(int, cython.__version__.split("."))) < (0, 29, 31))' 'build' \
        'numpy' 'import numpy' 'build' \
        'mpi4py' 'import mpi4py' 'run-extra' \
+       'scipy' 'import scipy' 'run-extra' \
        'netCDF4' 'import netCDF4' 'test-extra' \
        'matplotlib' 'import matplotlib.pyplot as plt' 'test-extra' \
        'pip>=21.3' 'import pip; exit(tuple(map(int, pip.__version__.split("."))) < (21, 3))' 'install' \

@@ -287,6 +287,7 @@ include:
       cython
       matplotlib
       mpi4py
+      scipy
       netcdf4
       numpy
       wheel

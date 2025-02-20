@@ -443,6 +443,20 @@ cdef extern from "yac.h":
                                           size_t ** src_idx,
                                           size_t * num_src_fields,
                                           size_t ** src_field_buffer_sizes );
+  void yac_cget_raw_interp_weights_data_csr ( const int field_id,
+                                              double * frac_mask_fallback_value,
+                                              double * scaling_factor,
+                                              double * scaling_summand,
+                                              size_t * num_fixed_values,
+                                              double ** fixed_values,
+                                              size_t ** num_tgt_per_fixed_value,
+                                              size_t ** tgt_idx_fixed,
+                                              size_t ** src_indptr,
+                                              double ** weights,
+                                              size_t ** src_field_idx,
+                                              size_t ** src_idx,
+                                              size_t * num_src_fields,
+                                              size_t ** src_field_buffer_sizes );
 
 
 # helper functions for py interface (not in yac_interface.h)
@@ -1756,6 +1770,70 @@ class Field:
         free(src_field_buffer_sizes);
         return result
 
+    def get_raw_interp_weights_data_csr(self):
+        """
+        @see yac_cget_raw_interp_weights_data
+
+        Returns a dictionary with the corresponding values
+        """
+        cdef double frac_mask_fallback_value;
+        cdef double scaling_factor;
+        cdef double scaling_summand;
+        cdef size_t num_fixed_values;
+        cdef double * fixed_values;
+        cdef size_t * num_tgt_per_fixed_value;
+        cdef size_t * tgt_idx_fixed;
+        cdef size_t * src_indptr;
+        cdef double * weights;
+        cdef size_t * src_field_idx;
+        cdef size_t * src_idx;
+        cdef size_t num_src_fields;
+        cdef size_t * src_field_buffer_sizes;
+        yac_cget_raw_interp_weights_data_csr ( self.field_id,
+                                           &frac_mask_fallback_value,
+                                           &scaling_factor,
+                                           &scaling_summand,
+                                           &num_fixed_values,
+                                           &fixed_values,
+                                           &num_tgt_per_fixed_value,
+                                           &tgt_idx_fixed,
+                                           &src_indptr,
+                                           &weights,
+                                           &src_field_idx,
+                                           &src_idx,
+                                           &num_src_fields,
+                                           &src_field_buffer_sizes );
+
+        result = RawInterpWeightsCSR(
+            frac_mask_fallback_value=frac_mask_fallback_value,
+            scaling_factor=scaling_factor,
+            scaling_summand=scaling_summand)
+
+        if num_fixed_values > 0:
+            result.fixed_values = _np.array(<double[:num_fixed_values]> fixed_values)
+            result.num_tgt_per_fixed_value = _np.array(<size_t[:num_fixed_values]> num_tgt_per_fixed_value)
+            tgt_idx_fixed_size = _np.sum(result.num_tgt_per_fixed_value)
+            result.tgt_idx_fixed = _np.array(<size_t[:tgt_idx_fixed_size]> tgt_idx_fixed)
+
+        result.src_indptr = _np.array(<size_t[:self.size + 1]> src_indptr)
+        num_weights = result.src_indptr[-1]
+        result.weights = _np.array(<double[:num_weights]>weights)
+        result.src_field_idx = _np.array(<size_t[:num_weights]> src_field_idx)
+        result.src_idx = _np.array(<size_t[:num_weights]> src_idx)
+
+        if num_src_fields > 0:
+            result.src_field_buffer_sizes = _np.array(<size_t[:num_src_fields]> src_field_buffer_sizes)
+
+        free(fixed_values);
+        free(num_tgt_per_fixed_value);
+        free(tgt_idx_fixed);
+        free(src_indptr);
+        free(weights);
+        free(src_field_idx);
+        free(src_idx);
+        free(src_field_buffer_sizes);
+        return result
+
 
 @dataclass
 class RawInterpWeights:
@@ -1767,6 +1845,21 @@ class RawInterpWeights:
     tgt_idx_fixed : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.uintp))
     wgt_tgt_idx : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.uintp))
     num_src_per_tgt : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.uintp))
+    weights : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.float64))
+    src_field_idx : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.uintp))
+    src_idx : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.uintp))
+    src_field_buffer_sizes : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.uintp))
+
+
+@dataclass
+class RawInterpWeightsCSR:
+    frac_mask_fallback_value : float
+    scaling_factor : float
+    scaling_summand : float
+    fixed_values : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.float64))
+    num_tgt_per_fixed_value : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.uintp))
+    tgt_idx_fixed : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.uintp))
+    src_indptr : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.uintp))
     weights : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.float64))
     src_field_idx : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.uintp))
     src_idx : _np.ndarray = field(default_factory=lambda: _np.empty(shape=[0], dtype=_np.uintp))
