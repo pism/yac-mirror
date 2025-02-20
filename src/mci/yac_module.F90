@@ -10,10 +10,17 @@
 !! This example simulates a whole model setup with three components (ocean,
 !! atmosphere, io). It uses one process for each component.
 
+!> \example test_dummy_coupling.inc
+!! This example simulates a whole model setup with three components (ocean,
+!! atmosphere, io). It uses one process for each component.
+
 !> \example test_dummy_coupling3_dble.F90
 !! Fortran version of \ref test_dummy_coupling3_c.c
 
 !> \example test_dummy_coupling3_real.F90
+!! Fortran version of \ref test_dummy_coupling3_c.c
+
+!> \example test_dummy_coupling3.inc
 !! Fortran version of \ref test_dummy_coupling3_c.c
 
 !> \example test_dummy_coupling5_dble.F90
@@ -22,10 +29,16 @@
 !> \example test_dummy_coupling5_real.F90
 !! Fortran version of \ref test_dummy_coupling5_c.c
 
+!> \example test_dummy_coupling5.inc
+!! Fortran version of \ref test_dummy_coupling5_c.c
+
 !> \example test_dummy_coupling6_dble.F90
 !! Fortran version of \ref test_dummy_coupling6_c.c
 
 !> \example test_dummy_coupling6_real.F90
+!! Fortran version of \ref test_dummy_coupling6_c.c
+
+!> \example test_dummy_coupling6.inc
 !! Fortran version of \ref test_dummy_coupling6_c.c
 
 !> \example test_dummy_coupling7_dble.F90
@@ -34,12 +47,30 @@
 !> \example test_dummy_coupling7_real.F90
 !! This test checks the frac mask feature.
 
+!> \example test_dummy_coupling7.inc
+!! This test checks the frac mask feature.
+
+!> \example test_dummy_coupling9.F90
+!! This test checks the setting and usage of named masks.
+
+!> \example test_dummy_coupling_raw_dble.F90
+!! This test checks the raw data exchange feature.
+
+!> \example test_dummy_coupling_raw_real.F90
+!! This test checks the raw data exchange feature.
+
+!> \example test_dummy_coupling_raw.inc
+!! This test checks the raw data exchange feature.
+
 !> \example test_restart_dble.F90
 !! Fortran version of \ref test_restart_c.c
 
 !> \example test_dynamic_config.F90
 !! This example tests the usage of the interface for the
 !! dynamic configuration.
+
+!> \example test_query_routines.F90
+!! This example tests query interface routines.
 
 #ifdef HAVE_CONFIG_H
 ! Get the definition of the 'YAC_MPI_FINT_FC_KIND' macro.
@@ -623,6 +654,9 @@ module yac
   !! This shows how to use yac_fdef_grid
 
   !> \example test_def_grid_dble.F90
+  !! This shows how to use yac_fdef_grid
+
+  !> \example test_def_grid.inc
   !! This shows how to use yac_fdef_grid
 
   !----------------------------------------------------------------------

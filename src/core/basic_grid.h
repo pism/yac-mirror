@@ -14,6 +14,9 @@
 /** \example test_basic_grid.c
  */
 
+/** \example test_basic_grid_parallel.c
+ */
+
 struct yac_interp_field {
   enum yac_location location;
   size_t coordinates_idx;

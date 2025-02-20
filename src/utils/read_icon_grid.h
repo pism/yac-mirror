@@ -6,11 +6,11 @@
 
 // YAC PUBLIC HEADER START
 
-#include <mpi.h>
-
 /** \example test_read_icon.c
  * This contains examples for yac_read_icon_basic_grid_data.
  */
+
+#include <mpi.h>
 
 /** \example test_read_icon_parallel.c
  * This contains examples for parallel use of yac_read_icon_basic_grid_data.

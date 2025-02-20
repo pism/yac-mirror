@@ -10,6 +10,10 @@
  * This contains examples for yac_read_scrip_basic_grid
  */
 
+/** \example test_read_scrip_parallel.c
+ * This contains examples for yac_read_scrip_basic_grid_parallel
+ */
+
 /**
  * reads in an grid in SCRIP format
  * @param[in] grid_filename    name of the SCRIP grid netcdf file

@@ -70,6 +70,11 @@ void yac_qsort_index(
 #define MIN(a,b) ((a) < (b) ? (a) : (b))
 #endif
 
+
+/** \example test_openmp.c
+ * A test for YAC OpenMP macros.
+ */
+
 #ifdef YAC_OPENMP_ENABLED
 #define YAC_OMP_PARALLEL _Pragma("omp parallel")
 #define YAC_OMP_FOR _Pragma("omp for")

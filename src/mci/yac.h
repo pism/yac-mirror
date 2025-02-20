@@ -120,6 +120,10 @@ extern double const YAC_FRAC_MASK_NO_VALUE;
  * This test checks the setting and usage of named masks.
  */
 
+/** \example test_dummy_coupling_raw_c.c
+ * This test checks the raw data exchange feature.
+ */
+
 /** \example test_restart_c.c
  * This example simulates a restart of a
  * coupled configuration with a grid redefinition.
@@ -128,6 +132,11 @@ extern double const YAC_FRAC_MASK_NO_VALUE;
 /** \example test_restart2.c
  * This example simulates a bit more complex restart
  * of a coupled configuration with a grid redefinition.
+ */
+
+/** \example test_dynamic_config_c.c
+ * This example tests the usage of the interface for the
+ * dynamic configuration.
  */
 
 /** \example test_mpi_error.c

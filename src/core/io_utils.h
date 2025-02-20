@@ -17,6 +17,11 @@
 
 // YAC PUBLIC HEADER START
 
+/** \example test_io_config.c
+ * A test for the configuration of the parallel io settings via
+ * environment variables.
+ */
+
 int yac_file_exists(const char * filename);
 
 void yac_get_io_ranks(
