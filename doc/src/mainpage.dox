@@ -19,7 +19,6 @@
 - \subpage general_info
   - \ref license
   - \ref availability
-  - \ref rationale
   - \ref version_info
 - \subpage yac_components
   - \ref installing_yac
