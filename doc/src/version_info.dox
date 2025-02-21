@@ -5,6 +5,8 @@
 /**
  * \page version_info Condensed release information
 
+\tableofcontents
+
 \section version_352 Version 3.5.2 (Dec 2024)
 
 - fixes installation of Python bindings

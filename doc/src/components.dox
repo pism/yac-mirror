@@ -14,9 +14,9 @@ Information on how to configure, build, install, and link YAC can be found
 
 \section yac_libs Libraries
 
-- \subpage yac_libs_core Core
-- \subpage yac_libs_mci MCI (Model Coupling Interface)
-- \subpage yac_libs_utils Utilities
+- \subpage yac_libs_core "Core"
+- \subpage yac_libs_mci "MCI (Model Coupling Interface)"
+- \subpage yac_libs_utils "Utilities"
 
 \section yac_tools Tools
 
