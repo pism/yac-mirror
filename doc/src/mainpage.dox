@@ -16,10 +16,12 @@
 
 \section main_extended Extended documenation
 
-- \subpage general_info
-  - \ref license
-  - \ref availability
-  - \ref version_info
+\subsection main_general_info General information
+
+- \subpage license
+- \subpage availability
+- \subpage version_info
+
 - \subpage yac_components
   - \ref installing_yac
   - \ref yac_libs_core
