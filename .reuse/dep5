@@ -35,6 +35,10 @@ Files: grids/*.nc
 Copyright: Helmuth Haak <helmuth.haak@mpimet.mpg.de>
 License: BSD-3-Clause
 
+Files: doc/templates/*
+Copyright: 2024 The YAC Authors
+License: CC0-1.0
+
 Files: doc/doxygen-awesome-css/*
 Copyright: 2021 - 2023 jothepro
 License: MIT
