@@ -5,7 +5,7 @@
 /**
  * \page yac_lib_core YAC Core library
 
-\include{doc,prefix=yac_lib_core_} doc/src/lib_core.dox
+\include{doc,prefix=yac_lib_core_} doc/src/lib_core.idox
 
 <hr>
 
@@ -19,7 +19,7 @@
 /**
  * \page yac_lib_mci YAC MCI library
 
-\include{doc,prefix=yac_lib_mci_} doc/src/lib_mci.dox
+\include{doc,prefix=yac_lib_mci_} doc/src/lib_mci.idox
 
 <hr>
 
@@ -37,7 +37,7 @@
 /**
  * \page yac_lib_utils YAC Utility libary
 
-\include{doc,prefix=yac_lib_utils_} doc/src/lib_utils.dox
+\include{doc,prefix=yac_lib_utils_} doc/src/lib_utils.idox
 
 <hr>
 
@@ -53,15 +53,15 @@ YAC contains three libraries.
 
 \section yac_libs_core YAC Core libary
 
-\include{doc,raise=1,prefix=yac_libs_core_} doc/src/lib_core.dox
+\include{doc,raise=1,prefix=yac_libs_core_} doc/src/lib_core.idox
 
 \section yac_libs_mci YAC MCI library
 
-\include{doc,raise=1,prefix=yac_libs_mci_} doc/src/lib_mci.dox
+\include{doc,raise=1,prefix=yac_libs_mci_} doc/src/lib_mci.idox
 
 \section yac_libs_utils YAC Utility libary
 
-\include{doc,raise=1,prefix=yac_libs_utils_} doc/src/lib_utils.dox
+\include{doc,raise=1,prefix=yac_libs_utils_} doc/src/lib_utils.idox
 
 <hr>
 

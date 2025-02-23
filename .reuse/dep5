@@ -15,6 +15,10 @@ Files: doc/Figures/*.jpg
 Copyright: 2024 The YAC Authors
 License: CC-BY-4.0
 
+Files: doc/src/*.idox
+Copyright: 2024 The YAC Authors
+License: CC-BY-4.0
+
 Files: input/*.txt
 Copyright: 2024 The YAC Authors
 License: CC-BY-4.0
