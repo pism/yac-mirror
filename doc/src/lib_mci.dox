@@ -1,13 +1,41 @@
-The \ref yac_lib_mci "Model Coupling Interface (MC) library" is a user friendly
-high-level interface for the \ref yac_lib_core and provides additional
-capabilities.
+The \ref yac_lib_mci "Model Coupling Interface (MCI) library" is a library build
+on top of the \ref yac_lib_core "YAC Core library" and provides additional
+capabilities that improve usability for earth system model components.
 
-It has a C, Fortran, and Python interface.
+It has a high-level \ref yac.h "C", \ref yac_module.F90 "Fortran", and
+\ref yac.pyx "Python" interface.
 
-Additional information:
- - \ref usage
- - \ref overview
- - \ref yaml_file
- - \ref page_raw_exchange
- - \ref init_yac_detail
- - \ref yinstance
+\section interface User interface
+
+- \ref overview "Basic introduction"
+- \ref usage "Detailed user guide"
+- \ref reference "Interface reference"
+- \ref yaml_file "Configuration files"
+
+\section python The Python bindings
+
+Information on how to build and use the Python bindings for the
+YAC MCI libary can be found \ref pythonbindings "here"
+
+\section add_info Additional information
+
+\subsection init_yac_detail_ Initialising YAC in complex setups
+
+I complex earth system model configurations initialisation of MPI can be a
+difficult task, especially if a setup uses more than one coupling libary or
+uses additional IO server components. How to handle these cases with YAC
+is discussed in detail \ref init_yac_detail "here".
+
+\subsection instances_ YAC instances
+
+Within a coupled configuration, YAC supports the usage multiple independent
+YAC instances. This concept and its usage is explained \ref yinstance "here".
+
+\subsection page_raw_exchange_ Raw data exchange
+
+In case target components want to receive unaltered source data and apply
+weights computed by YAC on their own, the
+\ref page_raw_exchange "raw data exchange feature" can be used. This can be
+useful in case functionallity similar to an exchange grid is required or a
+component wants to do stochastic coupling, which is not directly supported by
+YAC.

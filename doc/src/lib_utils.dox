@@ -6,4 +6,5 @@ includes:
 - generation of regular gaussian and cubed sphere grids
 - VTK-file generation
 
-It has a C and Fortran interface.
+It has a C and \ref yac_utils.F90 "Fortran" interface. The C header
+file (yac_utils.h) is generated automatically during the building process.

@@ -3,36 +3,9 @@
 # SPDX-License-Identifier: CC-BY-4.0
 
 /**
- * \page yac_libs YAC libaries
-
-Information on how to configure, build, install, and link YAC can be found
-\subpage installing_yac "here".
-
-YAC contains three libraries.
-
-\section yac_libs_core YAC Core libary
-
-\include{doc,prefix=yac_libs} doc/src/lib_core.dox
-
-\section yac_libs_mci YAC MCI library
-
-\include{doc,prefix=yac_libs} doc/src/lib_mci.dox
-
-\section yac_libs_utils YAC Utility libary
-
-\include{doc,prefix=yac_libs} doc/src/lib_utils.dox
-
-<hr>
-
-\subpage yac_lib_core "Core"
-\subpage yac_lib_mci "MCI"
-\subpage yac_lib_utils "Utilities"
- */
-
-/**
  * \page yac_lib_core YAC Core library
 
-\include{doc} doc/src/lib_core.dox
+\include{doc,prefix=yac_lib_core_} doc/src/lib_core.dox
 
 <hr>
 
@@ -46,27 +19,57 @@ YAC contains three libraries.
 /**
  * \page yac_lib_mci YAC MCI library
 
-\include{doc} doc/src/lib_mci.dox
+\include{doc,prefix=yac_lib_mci_} doc/src/lib_mci.dox
 
 <hr>
 
-\subpage usage
-\subpage overview
-\subpage yaml_file
-\subpage page_raw_exchange
-\subpage init_yac_detail
-\subpage yinstance
+\subpage overview "Overivew"
+\subpage usage "User Guide"
+\subpage reference "Reference"
+\subpage pythonbindings "Python bindings"
+\subpage yaml_file "Configuration Files"
+\subpage page_raw_exchange "Raw data exchange"
+\subpage init_yac_detail "Initialisation"
+\subpage yinstance "Instance"
 
 */
 
 /**
  * \page yac_lib_utils YAC Utility libary
 
-\include{doc} doc/src/lib_utils.dox
+\include{doc,prefix=yac_lib_utils_} doc/src/lib_utils.dox
 
 <hr>
 
 */
+
+/**
+ * \page yac_libs YAC libaries
+
+Information on how to configure, build, install, and link YAC can be found
+\subpage installing_yac "here".
+
+YAC contains three libraries.
+
+\section yac_libs_core YAC Core libary
+
+\include{doc,raise=1,prefix=yac_libs_core_} doc/src/lib_core.dox
+
+\section yac_libs_mci YAC MCI library
+
+\include{doc,raise=1,prefix=yac_libs_mci_} doc/src/lib_mci.dox
+
+\section yac_libs_utils YAC Utility libary
+
+\include{doc,raise=1,prefix=yac_libs_utils_} doc/src/lib_utils.dox
+
+<hr>
+
+\subpage yac_lib_core "Core"
+\subpage yac_lib_mci "MCI"
+\subpage yac_lib_utils "Utilities"
+
+ */
 
 /**
  * \page yac_tools YAC tools

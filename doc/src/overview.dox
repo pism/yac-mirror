@@ -65,8 +65,4 @@ C (prefix <em>yac_c</em>) are available. The Fortran interface is provided using
 the ISO-C standard. The python bindings need to be enabled explicitly by passing
 `--enable-python-bindings` to `./configure`</p>
 
-A detailed description of the Fortran, Python and C interfaces can be found
-\subpage reference "here".
-The python bindings are documented \subpage pythonbindings "here".
-
 */
