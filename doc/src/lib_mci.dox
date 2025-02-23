@@ -1,0 +1,13 @@
+The \ref yac_lib_mci "Model Coupling Interface (MC) library" is a user friendly
+high-level interface for the \ref yac_lib_core and provides additional
+capabilities.
+
+It has a C, Fortran, and Python interface.
+
+Additional information:
+ - \ref usage
+ - \ref overview
+ - \ref yaml_file
+ - \ref page_raw_exchange
+ - \ref init_yac_detail
+ - \ref yinstance

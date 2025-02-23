@@ -1,0 +1,9 @@
+Additional functionallities that can help writing components and are used by
+the example are combined into the \ref yac_lib_utils "Utility library". This
+includes:
+
+- read of various grid file types
+- generation of regular gaussian and cubed sphere grids
+- VTK-file generation
+
+It has a C and Fortran interface.

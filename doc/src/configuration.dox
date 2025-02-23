@@ -14,7 +14,7 @@
     - If no external interface is provided (e.g. MKL, ATLAS, ...) the bundled
       (very limited) version of CLAPACK library is used.
   - <a href="https://github.com/pantoniou/libfyaml">libfyaml</a>
-    - Only required for \ref yac_libs_mci.
+    - Only required for \ref yac_lib_mci.
   - <a href="https://gitlab.dkrz.de/dkrz-sw/yaxt">YAXT</a>
     (see \subpage installing_yaxt)
   - <a href="https://www.unidata.ucar.edu/software/netcdf/">NetCDF</a>
@@ -23,7 +23,7 @@
   - <a href="https://gitlab.dkrz.de/icon-libraries/libmtime">libmtime</a>
     - A bundled version is included in YAC, but an external one can be
       specified.
-    - Only required for \ref yac_libs_mci.
+    - Only required for \ref yac_lib_mci.
 
 \section getting_yac Getting YAC
 

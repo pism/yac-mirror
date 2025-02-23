@@ -10,30 +10,22 @@
 
 \section main_getting_started Getting started
 
-\ref installing_yac "Information on how to install YAC"
+- \ref installing_yac "Information on how to install YAC"
+- \ref usage "Guide to user interface"
 
-\ref usage "Guide to user interface"
-
-\section main_extended Extended documenation
-
-\subsection main_general_info General information
+\section main_general_info General information
 
 - \subpage license
 - \subpage availability
 - \subpage version_info
 
-- \subpage yac_components
-  - \ref installing_yac
-  - \ref yac_libs_core
-    - \ref interp_main
-      - \ref interp_stack
-      - \ref interp_methods
-  - \ref yac_libs_mci
-    - \ref overview "User Interface"
-      - \ref reference "The YAC interface reference"
-      - \ref usage
-    - \ref pythonbindings
-  - \ref yac_libs_utils
+\section main_extended_info Extended information
+
+The functionallity provide by YAC is grouped into
+\ref yac_libs "three libaries" and a \ref yac_tools "set of tools".
+
+Depending on your application you may have to link against one or more of
+these libaries.
 
 \section main_yac_author YAC Autors
 

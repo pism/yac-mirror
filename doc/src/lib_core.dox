@@ -1,0 +1,10 @@
+The \ref yac_lib_core "YAC Core library" contains all functionallity required
+for generating weights and doing basic exchanges using them.
+
+It has a low-level C and Fortran interface.
+
+Additional information:
+ - \ref interp_main "Interpolation"
+ - \ref io_config_detail
+ - \ref clipping
+ - \ref sphere_part_docu

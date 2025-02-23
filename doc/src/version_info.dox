@@ -38,7 +38,7 @@
 - adds feature to \ref interp_method_spmap that
   \ref interp_method_spmap_area_provider "enables reading of cell areas from file for scaling"
 - improves documentation
-  - adds information on \ref yac_components
+  - adds information on YAC components (\ref yac_libs and \ref yac_tools)
   - updates documenation on \ref installing_yac
   - restructures \ref index "Main page", "Related pages"
 - adds abort handler routine interfaces to yac_core.h
