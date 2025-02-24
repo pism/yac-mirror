@@ -87,7 +87,7 @@ while field2.datetime < yac.end_datetime:
 
     buf[:] = 0.0
     field2.get_raw(buf)
-    f2_buf = np.empty(shape=(1, 9), dtype=np.float64)
+    f2_buf = np.empty(shape=(1, field2.size), dtype=np.float64)
     f2_buf[0, raw_data.tgt_idx_fixed] = raw_data.fixed_values[0]
     for tgt_idx, start_idx, end_idx in zip(raw_data.wgt_tgt_idx, indptr[:-1], indptr[1:]):
         f2_buf[0, tgt_idx] = raw_data.weights[start_idx:end_idx]@buf[0, raw_data.src_idx[start_idx: end_idx]]

@@ -135,12 +135,19 @@ accordingly.
           tgt_comp_name, tgt_grid_name, tgt_field_name, &
           "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
           interp_stack_config, use_raw_exchange=.TRUE.)
-        CALL yac_fdef_couple( &
-          src_comp_name, src_grid_name, src_field_frac_name, &
-          tgt_comp_name, tgt_grid_name, tgt_field_frac_name, &
-          "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, &
-          interp_stack_config, use_raw_exchange=.TRUE.)
         CALL yac_ffree_interp_stack_config(interp_stack_config)
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.py}
+        interp_stack_config = InterpolationStack()
+        interp_stack_config.add_conservative(1, 0, 1, ConservNormalizationType.DESTAREA)
+        interp_stack_config.add_fixed(value = -2.0)
+        yac.def_couple( &
+          src_comp_name, src_grid_name, src_field_name, &
+          tgt_comp_name, tgt_grid_name, tgt_field_name, &
+          "1", TimeUnit.Second, Reduction.TIME_NONE, &
+          interp_stack_config, use_raw_exchange=True)
+        del interp_stack_config
       \endcode
 </table>
 
@@ -207,6 +214,11 @@ accordingly.
           weights, src_field_idx, src_idx,
           num_src_fields,  src_field_buffer_sizes)
       \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.py}
+        raw_data = tgt_field.get_raw_interp_weights_data()
+      \endcode
+      `raw_data` is a data class object, see \ref yac.RawInterpWeights "RawInterpWeights"
 </table>
 
 \subsection src_field_buffer_raw_exchange Allocate receive buffers
@@ -252,6 +264,11 @@ accordingly.
           END DO
         END DO
       \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.py}
+        src_field_buffer = np.empty(shape=(collection_size, np.sum(raw_data.src_field_buffer_sizes)))
+      \endcode
+      Note: In case of multiple source fields the src_field_buffers are concatenated.
 
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
@@ -291,6 +308,10 @@ accordingly.
         CALL yac_fget_raw( &
           tgt_field_id, num_src_fields, collection_size, src_field_buffer_ptr, info, ierror)
       \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.py}
+        src_field_buffer, frac_mask_buffer, info = tgt_field.get_raw(src_field_buffer)
+      \endcode
 
   <tr>
     <td colspan="3" style="padding-top:10px;padding-bottom:10px">
@@ -317,7 +338,10 @@ accordingly.
           tgt_field_id, num_src_fields, collection_size, &
           src_field_buffer_ptr, src_frac_mask_buffer_ptr, tgt_info, ierror)
       \endcode
-
+    <td style="vertical-align:top;width:33%">
+      \code{.py}
+         src_field_buffer, frac_mask_buffer, info = tgt_field.get_raw(src_field_buffer, src_frac_mask_buffer )
+      \endcode
 </table>
 
 \subsection apply_raw_exchange Apply interpolation information
@@ -573,7 +597,17 @@ accordingly.
           END DO
         END SUBROUTINE compute_tgt_field
       \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.py}
+        tgt_buffer = np.empty(shape=(collection_size, tgt_field.size))
+        # assuming only one fixed value
+        tgt_buffer[:, raw_data.tgt_idx_fixed] = raw_data.fixed_values[0]
 
+        indptr = np.insert(np.cumsum(raw_data.num_src_per_tgt), 0, 0)
+        for c in range(collection_size):
+          for tgt_idx, start_idx, end_idx in zip(raw_data.wgt_tgt_idx, indptr[:-1], indptr[1:]):
+            tgt_buffer[c, tgt_idx] = raw_data.weights[start_idx:end_idx]@buf[c, raw_data.src_idx[start_idx: end_idx]]
+     \endcode
 </table>
 
 \subsection cleanup_raw_exchange Freeing of interpolation information
@@ -604,6 +638,10 @@ accordingly.
           fixed_values, num_tgt_per_fixed_value, tgt_idx_fixed, &
           wgt_tgt_idx, num_src_per_tgt, weights, src_field_idx, src_idx, &
           interp_weights_data%src_field_buffer_sizes)
+      \endcode
+    <td style="vertical-align:top;width:33%">
+      \code{.py}
+        del raw_data
       \endcode
 </table>
 

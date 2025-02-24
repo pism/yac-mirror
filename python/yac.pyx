@@ -1517,12 +1517,12 @@ class Field:
         return buf, info
 
     @cython.boundscheck(False)
-    def get_raw(self, buf=None, frac_mask=None, asyn=False):
+    def get_raw(self, buf, frac_mask=None, asyn=False):
         """
         @see yac_cget_raw_ and variants
 
-        @param[out] buf       receive buffer, if `None` a numpy array of correct size is allocated
-        @param[out] frac_mask receive buffer for frac_mask, if `None` a numpy array of correct size is allocated
+        @param[inout] buf       receive buffer, if `None` a numpy array of correct size is allocated
+        @param[inout] frac_mask receive buffer for frac_mask, if `None` a numpy array of correct size is allocated
         @param[in] asyn       if True the call returns immediately and must be completed
                               with `test` or `wait`
         """
