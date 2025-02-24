@@ -416,8 +416,12 @@
         <li> \ref yac_cget_raw_interp_weights_data_csr
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac::yac_fget_raw_interp_weights_data
-        <li> \ref yac::yac_fget_raw_interp_weights_data_csr
+        <li> \ref yac::yac_fget_raw_interp_weights_data "yac_fget_raw_interp_weights_data"
+        <li> \ref yac::yac_fget_raw_interp_weights_data_csr "yac_fget_raw_interp_weights_data_csr"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac.Field.get_raw_interp_weights_data
+        <li> \ref yac.Field.get_raw_interp_weights_data_csr
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
@@ -466,6 +470,9 @@
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac::yac_fget_raw "yac_fget_raw (*)"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac.Field.get_raw
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
@@ -488,6 +495,9 @@
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac::yac_fexchange "yac_fexchange (*)"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac.Field.exchange
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
