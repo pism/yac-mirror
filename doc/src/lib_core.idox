@@ -13,7 +13,7 @@ YAC provides extensive interpolation capabilities. A description can be found
 
 \subsection io_config_detail_ Configuration of parallel IO in YAC
 
-YAC access weight and grid files in parallel. The user can provide hints to
+YAC accesses weight and grid files in parallel. The user can provide hints to
 YAC in form of \ref io_config_detail "multiple environment variables", which
 are evalutated during runtime.
 
