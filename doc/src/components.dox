@@ -5,6 +5,8 @@
 /**
  * \page yac_lib_core YAC Core library
 
+   \tableofcontents
+
 \include{doc,prefix=yac_lib_core_} doc/src/lib_core.idox
 
 <hr>
@@ -18,6 +20,8 @@
 
 /**
  * \page yac_lib_mci YAC MCI library
+
+   \tableofcontents
 
 \include{doc,prefix=yac_lib_mci_} doc/src/lib_mci.idox
 
