@@ -189,54 +189,6 @@ void yac_get_cell_bounding_circle(struct yac_grid_cell cell,
                                   struct bounding_circle * bnd_circle);
 
 /**
- * computes the circumscribe circle for a triangle on the sphere
- * @param[in]  a          coordinates of first point (xyz)
- * @param[in]  b          coordinates of second point (xyz)
- * @param[in]  c          coordinates of thrid point (xyz)
- * @param[out] bnd_circle circumscribe circle
- * @remark it is assumed that all three edges of the triangle are great circles
- */
-void yac_get_cell_circumscribe_circle_unstruct_triangle(
-   double a[3], double b[3], double c[3], struct bounding_circle * bnd_circle);
-
-/**
- * computes the smallest bounding circle for a triangle on the sphere
- * @param[in]  a          coordinates of first point (xyz)
- * @param[in]  b          coordinates of second point (xyz)
- * @param[in]  c          coordinates of thrid point (xyz)
- * @param[out] bnd_circle bounding circle
- * @remark it is assumed that all three edges of the triangle are great circles
- */
-void yac_get_cell_bounding_circle_unstruct_triangle(
-   double a[3], double b[3], double c[3], struct bounding_circle * bnd_circle);
-
-/**
- * computes the circumscribe circle for a quad on the sphere
- * @param[in]  a          coordinates of first point (xyz)
- * @param[in]  b          coordinates of second point (xyz)
- * @param[in]  c          coordinates of thrid point (xyz)
- * @param[out] bnd_circle circumscribe circle
- * @remark it is assumed that all edges of the quad are either circles of
- *         longitude or latitude
- */
-void yac_get_cell_circumscribe_circle_reg_quad(
-   double a[3], double b[3], double c[3],
-   struct bounding_circle * bnd_circle);
-
-/**
- * computes the smallest bounding circle for a triangle on the sphere
- * @param[in]  a          coordinates of first point (xyz)
- * @param[in]  b          coordinates of second point (xyz)
- * @param[in]  c          coordinates of thrid point (xyz)
- * @param[out] bnd_circle bounding circle
- * @remark it is assumed that all edges of the quad are either circles of
- *         longitude or latitude
- */
-void yac_get_cell_bounding_circle_reg_quad(
-   double a[3], double b[3], double c[3],
-   struct bounding_circle * bnd_circle);
-
-/**
  * checks whether two extents overlap
  * @param[in] extent_a bounding circle
  * @param[in] extent_b bounding circle
@@ -271,7 +223,7 @@ static inline int yac_point_in_bounding_circle_vec(
 
   return
     bnd_circle->sq_crd >=
-    sq_len_diff_vec(bnd_circle->base_vector, point_vector);
+      sq_len_diff_vec(bnd_circle->base_vector, point_vector);
 }
 
 /**
