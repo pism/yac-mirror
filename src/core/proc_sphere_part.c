@@ -642,19 +642,19 @@ void yac_proc_sphere_part_do_point_search(
 
   for (size_t i = 0; i < count; ++i) {
 
-    double curr_coord[3] =
-      {search_coords[i][0], search_coords[i][1], search_coords[i][2]};
+    double * curr_coord = search_coords[i];
 
     struct proc_sphere_part_node * curr_node = node;
 
     while (1) {
 
-      // get angle between the norm vector of the split plane and the base
-      // point of the bounding circle
-      struct sin_cos_angle angle =
-        get_vector_angle_2(curr_coord, curr_node->gc_norm_vector);
+      // compute cos angle between current search point and norm vector
+      double dot = curr_coord[0] * curr_node->gc_norm_vector[0] +
+                   curr_coord[1] * curr_node->gc_norm_vector[1] +
+                   curr_coord[2] * curr_node->gc_norm_vector[2];
 
-      if (angle.cos <= 0.0) {
+      // if (angle >= M_PI_2)
+      if (dot <= 0.0) {
         if (curr_node->U.is_leaf) {
           ranks[i] = curr_node->U.data.rank;
           break;
@@ -662,6 +662,7 @@ void yac_proc_sphere_part_do_point_search(
           curr_node = curr_node->U.data.node;
           continue;
         }
+      // if (angle < M_PI_2)
       } else {
         if (curr_node->T.is_leaf) {
           ranks[i] = curr_node->T.data.rank;
