@@ -220,6 +220,18 @@ respective components are being ignored.
         tgt: TAUX_in
     \endcode
 
+    It is also possible to provide a list of field containing fields with
+    identical and different names:
+
+    \code{.yaml}
+      field:
+        - src: TAUX_out
+          tgt: TAUX_in
+        - src: TEMP_out
+          tgt: TEMP_in
+        - SST
+    \endcode
+
   - **interpolation**
 
     Contains a list of \ref interp_methods, which yield the
