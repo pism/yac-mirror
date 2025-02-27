@@ -415,42 +415,43 @@ SCOREP_USER_REGION_BEGIN( splitting_region, "splitting data", SCOREP_USER_REGION
 
   // sort such that all vertices for the U list come first, followed by the
   // vertices of the T list
-  while (1) {
-    // find a cell that does not belong into U-list
-    while (left <= right) {
-      double * curr_coordinates_xyz = left->coord;
-      double dot = curr_coordinates_xyz[0] * gc_norm_vector[0] +
-                   curr_coordinates_xyz[1] * gc_norm_vector[1] +
-                   curr_coordinates_xyz[2] * gc_norm_vector[2];
+  if (*num_vertices > 0) {
+    while (1) {
+      // find a cell that does not belong into U-list
+      while (left <= right) {
+        double * curr_coordinates_xyz = left->coord;
+        double dot = curr_coordinates_xyz[0] * gc_norm_vector[0] +
+                    curr_coordinates_xyz[1] * gc_norm_vector[1] +
+                    curr_coordinates_xyz[2] * gc_norm_vector[2];
 
-      // if (angle < M_PI_2)
-      if (dot > 0.0) break;
-      ++left;
-    };
+        // if (angle < M_PI_2)
+        if (dot > 0.0) break;
+        ++left;
+      };
 
-    // find a cell that does not belong into T-list
-    while (left < right) {
-      double * curr_coordinates_xyz = right->coord;
-      double dot = curr_coordinates_xyz[0] * gc_norm_vector[0] +
-                   curr_coordinates_xyz[1] * gc_norm_vector[1] +
-                   curr_coordinates_xyz[2] * gc_norm_vector[2];
+      // find a cell that does not belong into T-list
+      while (left < right) {
+        double * curr_coordinates_xyz = right->coord;
+        double dot = curr_coordinates_xyz[0] * gc_norm_vector[0] +
+                    curr_coordinates_xyz[1] * gc_norm_vector[1] +
+                    curr_coordinates_xyz[2] * gc_norm_vector[2];
 
-      // if (angle >= M_PI_2)
-      if (dot <= 0.0) break;
-      --right;
-    }
+        // if (angle >= M_PI_2)
+        if (dot <= 0.0) break;
+        --right;
+      }
 
-    if (left < right) {
-      struct dist_vertex tmp_cell = *left;
-      *left = *right;
-      *right = tmp_cell;
-      ++left;
-      --right;
-    } else {
-      break;
+      if (left < right) {
+        struct dist_vertex tmp_cell = *left;
+        *left = *right;
+        *right = tmp_cell;
+        ++left;
+        --right;
+      } else {
+        break;
+      }
     }
   }
-
 
   uint64_t U_size = (uint64_t)(left - *vertices);
   uint64_t T_size = (uint64_t)(*num_vertices) - U_size;
