@@ -7,6 +7,17 @@
 
 \tableofcontents
 
+\section version_360 Version 3.6.0 (Feb 2025)
+
+- adds new feature: \ref page_raw_exchange
+- new improved design and layout o
+  <a href="https://dkrz-sw.gitlab-pages.dkrz.de/yac/">documenation</a>
+- improves performance of \ref phase_enddef
+  - removes unneccessary computations
+  - makes use of OpenMP
+  - adds specialised optimisation for vector machines
+    (compile with \c -DYAC_NEC_EXPERIMENTAL to enable this)
+
 \section version_352 Version 3.5.2 (Dec 2024)
 
 - fixes installation of Python bindings
