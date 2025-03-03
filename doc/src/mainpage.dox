@@ -22,10 +22,10 @@
 \section main_extended_info Extended information
 
 The functionallity provide by YAC is grouped into
-\ref yac_libs "three libaries" and a \ref yac_tools "set of tools".
+\ref yac_libs "three libraries" and a \ref yac_tools "set of tools".
 
 Depending on your application you may have to link against one or more of
-these libaries.
+these libraries.
 
 \section main_yac_author YAC Autors
 

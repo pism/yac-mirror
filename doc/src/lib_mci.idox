@@ -15,14 +15,14 @@ It has a high-level \ref yac.h "C", \ref yac_module.F90 "Fortran", and
 \section python The Python bindings
 
 Information on how to build and use the Python bindings for the
-YAC MCI libary can be found \ref pythonbindings "here"
+YAC MCI library can be found \ref pythonbindings "here"
 
 \section add_info Additional information
 
 \subsection init_yac_detail_ Initialising YAC in complex setups
 
 I complex earth system model configurations initialisation of MPI can be a
-difficult task, especially if a setup uses more than one coupling libary or
+difficult task, especially if a setup uses more than one coupling library or
 uses additional IO server components. How to handle these cases with YAC
 is discussed in detail \ref init_yac_detail "here".
 
