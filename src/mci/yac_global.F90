@@ -3851,7 +3851,6 @@ subroutine yac_fget_raw_interp_weights_data (  &
   integer, allocatable, intent(out)          :: src_field_buffer_size(:)
 
   integer :: total_num_fixed_tgt, total_num_weights
-  integer, parameter :: dummy_array(1) = (/0/)
 
   real (kind=c_double)               :: frac_mask_fallback_value_c
   real (kind=c_double)               :: scaling_factor_c
@@ -4044,7 +4043,6 @@ subroutine yac_fget_raw_interp_weights_data_csr (  &
   integer, allocatable, intent(out)          :: src_field_buffer_size(:)
 
   integer :: total_num_fixed_tgt, total_num_weights
-  integer, parameter :: dummy_array(1) = (/0/)
 
   real (kind=c_double)               :: frac_mask_fallback_value_c
   real (kind=c_double)               :: scaling_factor_c
