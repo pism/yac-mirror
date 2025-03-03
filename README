@@ -2,16 +2,25 @@
 #
 # SPDX-License-Identifier: CC-BY-4.0
 
-I.) Building YAC
+I.) Documenation
 ----------------
 
-Examples on how to configure and build yac are provided on
+An extensive documenation with:
+* user guide
+* interface reference
+* release information
+* building instructions
+* detailed information on interpolation options
+* ...
+
+can be found here:
 
 https://dkrz-sw.gitlab-pages.dkrz.de/yac/
 
-See "Related Pages",
-    - "Configuration, building and installation for different systems"
+II.) Building YAC
+-----------------
 
+Examples on how to configure and build yac are provided in the Documenation.
 
 1.) autogen.sh
 2.) configure ...
@@ -23,14 +32,14 @@ Remarks:
     be avoided by compiling with "-fp-model precise".
 
 
-II.) Testing YAC
-----------------
+III.) Testing YAC
+-----------------
 
 "make check" will run the test suite.
 
 
-III.) Examples
---------------
+IV.) Examples
+-------------
 
 See the README in the examples directory learn how to
 use the Fortran and C user interface. We also provide
@@ -40,18 +49,17 @@ of the various interpolations and the interpolation
 stack.
 
 
-IV.) Contact
+V.) Contact
 -----------
 
 Moritz Hanke - hanke at dkrz.de
 Rene Redler  - rene.redler at mpimet.mpg.de
 
 
-V.) License
+VI.) License
 ------------
 
 BSD License
 
 - see copyright notice in files.
 - for mtime source code see COPYING in mtime.
-
