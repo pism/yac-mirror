@@ -26,6 +26,7 @@ assert yac_def_instance.instance_id == yac_def_instance2.instance_id == yac_from
 yac_def_instance.set_config_output_file("foo.yaml",
                                         yac.ConfigOutputFormat.YAML,
                                         yac.ConfigOutputSyncLoc.ENDDEF)
+yac_def_instance.set_grid_output_file("foo_grid", "foo_grid.nc")
 
 del yac_def_instance, yac_def_instance2
 yac_comm = yac.YAC(comm=MPI.COMM_WORLD)

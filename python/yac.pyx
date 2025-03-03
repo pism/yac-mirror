@@ -438,6 +438,9 @@ cdef extern from "yac.h":
                                              int fileformat,
                                              int sync_location,
                                              int include_definitions);
+  void yac_cset_grid_output_file_instance( int yac_instance_id,
+                                           const char * gridname,
+                                           const char * filename);
   void yac_ccompute_grid_cell_areas(int grid_id, double* cell_areas);
   void yac_cget_raw_interp_weights_data ( const int field_id,
                                           double * frac_mask_fallback_value,
@@ -1048,6 +1051,14 @@ class YAC:
                                              fileformat.value,
                                              sync_location.value,
                                              1 if include_definitions else 0)
+
+    def set_grid_output_file(self, gridname : str, filename : str):
+        """
+        @see yac_cset_grid_output_file_instance
+        """
+        yac_cset_grid_output_file_instance(self.instance_id,
+                                           gridname.encode(),
+                                           filename.encode())
 
 class Component:
     """
