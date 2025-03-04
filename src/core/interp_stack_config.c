@@ -1248,6 +1248,13 @@ void yac_interp_stack_config_add_nnn(
   }
 }
 
+void yac_interp_stack_config_add_rbf(
+  struct yac_interp_stack_config * interp_stack_config,
+  size_t n, double max_search_distance, double scale) {
+
+  yac_interp_stack_config_add_nnn(
+    interp_stack_config, YAC_INTERP_NNN_RBF, n, max_search_distance, scale);
+}
 void yac_interp_stack_config_add_nnn_f2c(
   struct yac_interp_stack_config * interp_stack_config,
   int type, size_t n, double max_search_distance, double scale) {

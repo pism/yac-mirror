@@ -61,6 +61,9 @@ void yac_interp_stack_config_add_nnn(
   struct yac_interp_stack_config * interp_stack_config,
   enum yac_interp_nnn_weight_type type, size_t n,
   double max_search_distance, double scale);
+void yac_interp_stack_config_add_rbf(
+  struct yac_interp_stack_config * interp_stack_config,
+  size_t n, double max_search_distance, double scale);
 void yac_interp_stack_config_add_conservative(
   struct yac_interp_stack_config * interp_stack_config,
   int order, int enforced_conserv, int partial_coverage,

@@ -659,6 +659,18 @@ module yac_core
       real(kind=c_double), value    :: scale
     end subroutine yac_interp_stack_config_add_nnn_c
 
+    subroutine yac_interp_stack_config_add_rbf_c( &
+      interp_stack_config, n, max_search_distance, scale) &
+      bind ( C, name='yac_interp_stack_config_add_rbf' )
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr), value            :: interp_stack_config
+      integer(kind=c_size_t), value :: n
+      real(kind=c_double), value    :: max_search_distance
+      real(kind=c_double), value    :: scale
+    end subroutine yac_interp_stack_config_add_rbf_c
+
     subroutine yac_interp_stack_config_add_conservative_c(            &
       interp_stack_config, order, enforced_conserv, partial_coverage, &
       normalisation) &

@@ -357,6 +357,10 @@ PROGRAM main
     interp_stack_config, YAC_INTERP_NNN_WEIGHTED_DEFAULT_F, &
     YAC_INTERP_NNN_N_DEFAULT_F, YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT_F, &
     YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT_F)
+  CALL yac_interp_stack_config_add_rbf_c( &
+    interp_stack_config, YAC_INTERP_RBF_N_DEFAULT_F, &
+    YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT_F, &
+    YAC_INTERP_RBF_SCALE_DEFAULT_F)
   CALL yac_interp_stack_config_add_conservative_c( &
     interp_stack_config, YAC_INTERP_CONSERV_ORDER_DEFAULT_F, &
     YAC_INTERP_CONSERV_ENFORCED_CONSERV_DEFAULT_F, &
