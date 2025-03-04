@@ -11052,6 +11052,7 @@ subroutine yac_fadd_interp_stack_config_nnn(interp_stack_config_id, &
      type, n, max_search_distance, scale)
 
   use yac, dummy => yac_fadd_interp_stack_config_nnn
+  use, intrinsic :: iso_c_binding, only : c_size_t
 
   implicit none
 
@@ -11060,13 +11061,13 @@ subroutine yac_fadd_interp_stack_config_nnn(interp_stack_config_id, &
      subroutine yac_cadd_interp_stack_config_nnn_c( &
           interp_stack_config_id, type, n, max_search_distance, scale)   &
         bind ( c, name='yac_cadd_interp_stack_config_nnn' )
-        use, intrinsic :: iso_c_binding, only : c_int, c_double
+        use, intrinsic :: iso_c_binding, only : c_int, c_double, c_size_t
 
-        integer ( kind=c_int ), value :: interp_stack_config_id
-        integer ( kind=c_int ), value :: type
-        integer ( kind=c_int ), value :: n
-        real ( kind=c_double ), value :: max_search_distance
-        real ( kind=c_double ), value :: scale
+        integer ( kind=c_int ), value    :: interp_stack_config_id
+        integer ( kind=c_int ), value    :: type
+        integer ( kind=c_size_t ), value :: n
+        real ( kind=c_double ), value    :: max_search_distance
+        real ( kind=c_double ), value    :: scale
 
       end subroutine yac_cadd_interp_stack_config_nnn_c
 
@@ -11079,7 +11080,8 @@ subroutine yac_fadd_interp_stack_config_nnn(interp_stack_config_id, &
    double precision, intent(in) :: scale
 
   call yac_cadd_interp_stack_config_nnn_c( &
-         interp_stack_config_id, type, n, max_search_distance, scale)
+         interp_stack_config_id, type, int(n, c_size_t), &
+         max_search_distance, scale)
 
 end subroutine yac_fadd_interp_stack_config_nnn
 
