@@ -387,7 +387,7 @@ cdef extern from "yac.h":
   void yac_cadd_interp_stack_config_ncc(
   int interp_stack_config_id, int weight_type, int partial_coverage)
   void yac_cadd_interp_stack_config_nnn(int interp_stack_config_id, int type,
-                                        unsigned int n,
+                                        size_t n,
                                         double max_search_distance,
                                         double scale)
   void yac_cadd_interp_stack_config_conservative(
