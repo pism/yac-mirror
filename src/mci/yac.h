@@ -3223,6 +3223,19 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
                                             double max_search_distance,
                                             double scale);
 
+/** adds rbf interpolation to the bottom of a interpolation stack
+     @param[in] interp_stack_config_id interpolation stack
+     @param[in] n                      number of nearest neighbour points
+     @param[in] max_search_distance    maximum search distance for each point
+     @param[in] scale                  scale parameter
+     @remark a max_search_distance of 0.0 results in the search distance not
+             being restricted
+*/
+     void yac_cadd_interp_stack_config_rbf( int interp_stack_config_id,
+                                            size_t n,
+                                            double max_search_distance,
+                                            double scale);
+
 /** adds conservative interpolation to the bottom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] order                  first or second order

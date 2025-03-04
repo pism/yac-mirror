@@ -189,7 +189,8 @@ AM_CPPFLAGS = \
     -I$(top_srcdir)/src/mci \
     -I$(top_srcdir)/src/core \
     -I$(top_srcdir)/src/utils \
-    -I$(top_srcdir)/tests/common
+    -I$(top_srcdir)/tests/common \
+    -I$(top_builddir)/src/core
 
 AM_CFLAGS = \
     $(OPENMP_CFLAGS) \

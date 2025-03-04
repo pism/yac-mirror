@@ -10,6 +10,7 @@
 #include <string.h>
 #include "tests.h"
 #include "yac.h"
+#include "yac_core.h"
 #include "io_utils.h"
 
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
@@ -20,6 +21,7 @@ static void comp2_main(void);
 static int gen_field_avg(int yac_id);
 static int gen_field_ncc(int yac_id);
 static int gen_field_nnn(int yac_id);
+static int gen_field_rbf(int yac_id);
 static int gen_field_conserv(int yac_id);
 static int gen_field_spmap(int yac_id);
 static int gen_field_hcsbb(int yac_id);
@@ -248,6 +250,7 @@ static void comp2_main(void) {
     {gen_field_avg(yac_id),
      gen_field_ncc(yac_id),
      gen_field_nnn(yac_id),
+     gen_field_rbf(yac_id),
      gen_field_conserv(yac_id),
      gen_field_spmap(yac_id),
      gen_field_hcsbb(yac_id),
@@ -317,6 +320,16 @@ static int gen_field_nnn(int yac_id) {
   yac_cadd_interp_stack_config_nnn(
     interp_stack, YAC_NNN_AVG, 3, 0.0, 1.0);
   return gen_field(yac_id, "nn", interp_stack);
+}
+
+static int gen_field_rbf(int yac_id) {
+  int interp_stack;
+  yac_cget_interp_stack_config(&interp_stack);
+  yac_cadd_interp_stack_config_rbf(
+    interp_stack, YAC_INTERP_RBF_N_DEFAULT,
+    YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT,
+    YAC_INTERP_RBF_SCALE_DEFAULT);
+  return gen_field(yac_id, "rbf", interp_stack);
 }
 
 static int gen_field_conserv(int yac_id) {

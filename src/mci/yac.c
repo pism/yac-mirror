@@ -4831,6 +4831,18 @@ void yac_cadd_interp_stack_config_nnn(
     max_search_distance, scale);
 }
 
+void yac_cadd_interp_stack_config_rbf(
+  int interp_stack_config_id,
+  size_t n, double max_search_distance, double scale) {
+
+  struct yac_interp_stack_config * interp_stack_config =
+    yac_unique_id_to_pointer(
+      interp_stack_config_id, "interp_stack_config_id");
+
+  yac_interp_stack_config_add_rbf(
+    interp_stack_config, n, max_search_distance, scale);
+}
+
 void yac_cadd_interp_stack_config_conservative(
   int interp_stack_config_id, int order, int enforced_conserv,
   int partial_coverage, int normalisation) {

@@ -3242,6 +3242,14 @@ module yac
       double precision, intent(in) :: scale
     end subroutine yac_fadd_interp_stack_config_nnn
 
+    subroutine yac_fadd_interp_stack_config_rbf(interp_stack_config_id, &
+         n, max_search_distance, scale)
+      integer, intent(in)                     :: interp_stack_config_id
+      integer, optional, intent(in)          :: n
+      double precision, optional, intent(in) :: max_search_distance
+      double precision, optional, intent(in) :: scale
+    end subroutine yac_fadd_interp_stack_config_rbf
+
     subroutine yac_fadd_interp_stack_config_conservative(interp_stack_config_id, &
          order, enforced_conserv, partial_coverage, normalization)
       integer, intent(in)     :: interp_stack_config_id

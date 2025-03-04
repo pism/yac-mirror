@@ -112,6 +112,7 @@
         <li> \ref yac_cadd_interp_stack_config_average
         <li> \ref yac_cadd_interp_stack_config_ncc
         <li> \ref yac_cadd_interp_stack_config_nnn
+        <li> \ref yac_cadd_interp_stack_config_rbf
         <li> \ref yac_cadd_interp_stack_config_conservative
         <li> \ref yac_cadd_interp_stack_config_spmap
         <li> \ref yac_cadd_interp_stack_config_hcsbb
@@ -124,6 +125,7 @@
         <li> \ref yac::yac_fadd_interp_stack_config_average "yac_fadd_interp_stack_config_average"
         <li> \ref yac::yac_fadd_interp_stack_config_ncc "yac_fadd_interp_stack_config_ncc"
         <li> \ref yac::yac_fadd_interp_stack_config_nnn "yac_fadd_interp_stack_config_nnn"
+        <li> \ref yac::yac_fadd_interp_stack_config_rbf "yac_fadd_interp_stack_config_rbf"
         <li> \ref yac::yac_fadd_interp_stack_config_conservative "yac_fadd_interp_stack_config_conservative"
         <li> \ref yac::yac_fadd_interp_stack_config_spmap "yac_fadd_interp_stack_config_spmap"
         <li> \ref yac::yac_fadd_interp_stack_config_hcsbb "yac_fadd_interp_stack_config_hcsbb"
@@ -135,6 +137,7 @@
         <li> \ref yac.InterpolationStack.add_average
         <li> \ref yac.InterpolationStack.add_ncc
         <li> \ref yac.InterpolationStack.add_nnn
+        <li> \ref yac.InterpolationStack.add_rbf
         <li> \ref yac.InterpolationStack.add_conservative
         <li> \ref yac.InterpolationStack.add_spmap
         <li> \ref yac.InterpolationStack.add_hcsbb

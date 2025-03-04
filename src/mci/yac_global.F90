@@ -11083,6 +11083,64 @@ subroutine yac_fadd_interp_stack_config_nnn(interp_stack_config_id, &
 
 end subroutine yac_fadd_interp_stack_config_nnn
 
+subroutine yac_fadd_interp_stack_config_rbf(interp_stack_config_id, &
+     n, max_search_distance, scale)
+
+  use yac, dummy => yac_fadd_interp_stack_config_rbf
+  use, intrinsic :: iso_c_binding, only : c_size_t
+  use yac_core, only: YAC_INTERP_RBF_N_DEFAULT_F, &
+                      YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT_F, &
+                      YAC_INTERP_RBF_SCALE_DEFAULT_F
+
+  implicit none
+
+  interface
+
+     subroutine yac_cadd_interp_stack_config_rbf_c( &
+          interp_stack_config_id, n, max_search_distance, scale)   &
+        bind ( c, name='yac_cadd_interp_stack_config_rbf' )
+        use, intrinsic :: iso_c_binding, only : c_int, c_double, c_size_t
+
+        integer ( kind=c_int ), value    :: interp_stack_config_id
+        integer ( kind=c_size_t ), value :: n
+        real ( kind=c_double ), value    :: max_search_distance
+        real ( kind=c_double ), value    :: scale
+
+      end subroutine yac_cadd_interp_stack_config_rbf_c
+
+   end interface
+
+   integer, intent(in)                    :: interp_stack_config_id
+   integer, optional, intent(in)          :: n
+   double precision, optional, intent(in) :: max_search_distance
+   double precision, optional, intent(in) :: scale
+
+   integer          :: n_
+   double precision :: max_search_distance_
+   double precision :: scale_
+
+   if (present(n)) then
+     n_ = n
+   else
+     n_ = YAC_INTERP_RBF_N_DEFAULT_F
+   endif
+   if (present(max_search_distance)) then
+     max_search_distance_ = max_search_distance
+   else
+     max_search_distance_ = YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT_F
+   endif
+   if (present(scale)) then
+     scale_ = scale
+   else
+     scale_ = YAC_INTERP_RBF_SCALE_DEFAULT_F
+   endif
+
+  call yac_cadd_interp_stack_config_rbf_c( &
+         interp_stack_config_id, int(n_, c_size_t), &
+         max_search_distance_, scale_)
+
+end subroutine yac_fadd_interp_stack_config_rbf
+
 subroutine yac_fadd_interp_stack_config_conservative( &
      interp_stack_config_id, order, enforced_conserv, &
      partial_coverage, normalization)

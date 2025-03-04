@@ -52,7 +52,9 @@ AM_CFLAGS = \
     $(FYAML_CFLAGS) \
     $(MTIME_CFLAGS)
 
-AM_FCFLAGS = $(PIC_FCFLAGS)
+AM_FCFLAGS = \
+    $(PIC_FCFLAGS) \
+    $(FCMODINC)$(top_builddir)/src/core
 
 yac_global.$(OBJEXT): $(yac_mod)
 

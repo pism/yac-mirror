@@ -390,6 +390,10 @@ cdef extern from "yac.h":
                                         size_t n,
                                         double max_search_distance,
                                         double scale)
+  void yac_cadd_interp_stack_config_rbf(int interp_stack_config_id,
+                                        size_t n,
+                                        double max_search_distance,
+                                        double scale)
   void yac_cadd_interp_stack_config_conservative(
       int interp_stack_config_id, int order, int enforced_conserv,
       int partial_coverage, int normalisation)
@@ -1945,6 +1949,15 @@ class InterpolationStack:
         _logger.debug(f"add_interp_stack_config_nnn interp_stack_id={self.interp_stack_id}")
         yac_cadd_interp_stack_config_nnn(self.interp_stack_id,
                                          NNNReductionType(reduction_type).value,
+                                         n, max_search_distance, scale)
+
+    def add_rbf(self, n : int = 9, max_search_distance : _np.float64 = 0.0,
+                scale : _np.float64 = 1.487973e+01):
+        """
+        @see yac_cadd_interp_stack_config_rbf
+        """
+        _logger.debug(f"add_interp_stack_config_rbf interp_stack_id={self.interp_stack_id}")
+        yac_cadd_interp_stack_config_rbf(self.interp_stack_id,
                                          n, max_search_distance, scale)
 
     def add_conservative(self, order : int, enforced_conserv : int,

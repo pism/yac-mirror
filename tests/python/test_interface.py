@@ -142,6 +142,7 @@ yac.InterpolationStack().add_average(yac.AverageReductionType.AVG_DIST, 1)
 yac.InterpolationStack().add_conservative(
     1, 1, 1, yac.ConservNormalizationType.FRACAREA
 )
+yac.InterpolationStack().add_rbf()
 yac.InterpolationStack().add_spmap(
     1.0, 1.0, yac.SPMAPWeightType.AVG, yac.SPMAPScaleType.NONE)
 yac.InterpolationStack().add_hcsbb()
