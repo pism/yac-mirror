@@ -101,3 +101,7 @@ LDADD = \
     $(YAXT_CLIBS) \
     $(MPI_CLIBS) \
     $(RPATH_CFLAGS)
+
+test_read_scrip_x_SOURCES = test_read_scrip.c test_read_scrip_common.c test_read_scrip_common.h
+
+test_read_scrip_parallel_x_SOURCES = test_read_scrip_parallel.c test_read_scrip_common.c test_read_scrip_common.h
