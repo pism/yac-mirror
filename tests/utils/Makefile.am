@@ -28,6 +28,7 @@ test_SCRIPTS_ = \
     test_read_mpiom.sh \
     test_read_scrip.sh \
     test_read_scrip_parallel.sh \
+    test_read_scrip_parallel_c.sh \
     test_read_woa_data.sh
 
 xfail_test_SCRIPTS_ =
@@ -52,10 +53,17 @@ check_PROGRAMS += \
     test_duplicate_stencils_parallel.x
 
 if HAVE_NETCDF
+
 check_PROGRAMS += \
     test_read_icon_parallel.x \
     test_read_icon_parallel.x \
+    test_read_scrip_parallel_c.x
+
+if ENABLE_FORTRAN_BINDINGS
+check_PROGRAMS += \
     test_read_scrip_parallel.x
+endif ENABLE_FORTRAN_BINDINGS
+
 endif
 
 endif
@@ -75,7 +83,8 @@ if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests one by one:
 #   The following dependencies are generated with
 #   $(top_srcdir)/config/mpi_test_deps.sh.
-test_read_scrip_parallel.log: test_read_icon_parallel.log
+test_read_scrip_parallel.log: test_read_scrip_parallel_c.log
+test_read_scrip_parallel_c.log: test_read_icon_parallel.log
 test_read_icon_parallel.log: test_duplicate_stencils_parallel.log
 endif
 endif
@@ -91,17 +100,57 @@ AM_CFLAGS = \
     $(YAXT_CFLAGS) \
     $(NETCDF_CFLAGS)
 
-LDADD = \
-    $(top_builddir)/src/utils/libyac_utils.a \
+AM_FCFLAGS = \
+    $(FCPPINC)$(top_srcdir)/tests/common \
+    $(FCMODINC)$(top_builddir)/tests/common \
+    $(FCMODINC)$(top_builddir)/src/core \
+    $(FCMODINC)$(top_builddir)/src/utils \
+    $(MPI_FCFLAGS)
+
+LDADD_COMMON = \
     $(top_builddir)/tests/common/libtest.a \
+    $(top_builddir)/src/utils/libyac_utils.a \
     $(top_builddir)/src/core/libyac_core.a \
     $(LAPACK_CLIBS) \
-    $(FYAML_CLIBS) \
-    $(NETCDF_CLIBS) \
-    $(YAXT_CLIBS) \
-    $(MPI_CLIBS) \
-    $(RPATH_CFLAGS)
+    $(NETCDF_CLIBS)
+
+LDADD = $(LDADD_COMMON) $(YAXT_CLIBS) $(MPI_CLIBS) $(RPATH_CFLAGS)
+FCLDADD = $(LDADD_COMMON) $(OPENMP_FCLIBS)
+if TEST_YAXT_FC
+FCLDADD += $(YAXT_FCLIBS)
+else
+FCLDADD += $(YAXT_CLIBS)
+endif
+FCLDADD += $(MPI_FCLIBS) $(RPATH_FCFLAGS)
+
+if ENABLE_FORTRAN_BINDINGS
+
+if FCMODUC
+utest_mod = UTEST.$(FCMODEXT)
+else
+utest_mod = utest.$(FCMODEXT)
+endif
+
+utest_FCDEPS = ../common/$(utest_mod) ../common/test_macros.inc
+
+endif ENABLE_FORTRAN_BINDINGS
 
 test_read_scrip_x_SOURCES = test_read_scrip.c test_read_scrip_common.c test_read_scrip_common.h
 
-test_read_scrip_parallel_x_SOURCES = test_read_scrip_parallel.c test_read_scrip_common.c test_read_scrip_common.h
+test_read_scrip_parallel_c_x_SOURCES = test_read_scrip_parallel_c.c test_read_scrip_common.c test_read_scrip_common.h
+
+test_read_scrip_parallel_x_LDADD = $(FCLDADD)
+test_read_scrip_parallel_x_SOURCES = test_read_scrip_parallel.F90 test_read_scrip_common.c
+test_read_scrip_parallel.$(OBJEXT): $(utest_FCDEPS)
+
+if ENABLE_FORTRAN_BINDINGS
+mostlyclean-local:
+	rm -f *.$(FCMODEXT)
+endif ENABLE_FORTRAN_BINDINGS
+
+# Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
+# and might not be compatible with the Fortran compiler:
+FCDEFS = $(FCPPDEF)HAVE_CONFIG_H
+DEFAULT_FCINCLUDES = $(FCPPINC).@yac_fcisrc@ $(FCPPINC)$(top_builddir)/src
+PPFCCOMPILE = $(FC) $(FCDEFS) $(DEFAULT_FCINCLUDES) $(FCINCLUDES) \
+	$(AM_FCFLAGS) $(FCFLAGS)

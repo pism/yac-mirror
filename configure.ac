@@ -960,6 +960,7 @@ AS_VAR_IF([enable_utils], [yes],
      tests/utils/test_read_mpiom.sh
      tests/utils/test_read_scrip.sh
      tests/utils/test_read_scrip_parallel.sh
+     tests/utils/test_read_scrip_parallel_c.sh
      tests/utils/test_read_woa_data.sh
 ], [chmod a+x "$ac_file"])
    AC_CONFIG_FILES([

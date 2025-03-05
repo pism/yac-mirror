@@ -37,8 +37,8 @@ int main(void) {
   char * grid_filename = "../examples/OASIS-grid/grids.nc";
   char * mask_filename = "../examples/OASIS-grid/masks_no_atm.nc";
 #else
-  char * grid_filename = "test_read_scrip_parallel_grids.nc";
-  char * mask_filename = "test_read_scrip_parallel_masks.nc";
+  char * grid_filename = "test_read_scrip_parallel_c_grids.nc";
+  char * mask_filename = "test_read_scrip_parallel_c_masks.nc";
   if (comm_rank == 0)
     write_dummy_grid_file(
       DUMMY_GRID_NAME, grid_filename, mask_filename, 1,
@@ -77,6 +77,9 @@ int main(void) {
         gridname, valid_mask_value, gridname,
         0, &cell_coord_idx, &duplicated_cell_idx,
         &orig_cell_global_ids, &nbr_duplicated_cells);
+
+    free(duplicated_cell_idx);
+    free(orig_cell_global_ids);
 
 #ifdef WRITE_VTK_GRID_FILE
     char vtk_gridname[64];
@@ -117,6 +120,80 @@ int main(void) {
 
     yac_basic_grid_delete(scrip_grid);
     clear_yac_io_env();
+  }
+
+  { // read cloud grid (containing only cell centers)
+
+    enum {NUM_LAT = 181, NUM_LON = 380};
+
+    // create grid files
+    char * grid_filename = "test_read_scrip_cloud_parallel_c_grids.nc";
+    char * mask_filename = "test_read_scrip_cloud_parallel_c_masks.nc";
+    if (comm_rank == 0)
+      write_dummy_grid_file(
+        DUMMY_GRID_NAME, grid_filename, mask_filename, 0,
+        NUM_LON, NUM_LAT, (double[]){0.0, 380.0}, (double[]){-90.0, 90.0});
+    MPI_Barrier(MPI_COMM_WORLD);
+
+    setenv("YAC_IO_RANK_LIST", "0,1,2,3", 1);
+    setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "4", 1);
+
+    size_t vertex_coord_idx;
+    size_t * duplicated_vertex_idx;
+    yac_int * orig_vertex_global_ids;
+    size_t nbr_duplicated_vertices;
+    struct yac_basic_grid * scrip_cloud_grid =
+      yac_read_scrip_cloud_basic_grid_parallel(
+        grid_filename, mask_filename, MPI_COMM_WORLD, DUMMY_GRID_NAME, 0,
+        DUMMY_GRID_NAME, &vertex_coord_idx, &duplicated_vertex_idx,
+        &orig_vertex_global_ids, &nbr_duplicated_vertices);
+
+#ifdef WRITE_VTK_GRID_FILE
+    char vtk_gridname[64];
+    snprintf(
+      vtk_gridname, sizeof(vtk_gridname), "%s_%d", "scrip_cloud", comm_rank);
+    yac_write_basic_grid_to_file(scrip_cloud_grid, vtk_gridname);
+#endif // WRITE_VTK_GRID_FILE
+
+    clear_yac_io_env();
+
+    if (strcmp(yac_basic_grid_get_name(scrip_cloud_grid), DUMMY_GRID_NAME))
+      PUT_ERR("wrong grid name");
+
+    struct yac_basic_grid_data * scrip_cloud_grid_data =
+      yac_basic_grid_get_data(scrip_cloud_grid);
+
+    if (scrip_cloud_grid_data->num_cells != 0)
+      PUT_ERR("wrong number of cells");
+
+    int local_num_vertices = (int)scrip_cloud_grid_data->num_vertices;
+    int local_num_unique_vertices =
+      local_num_vertices - (int)nbr_duplicated_vertices;
+    int global_num_vertices, global_num_unique_vertices;
+    MPI_Allreduce(
+      &local_num_vertices, &global_num_vertices, 1,
+      MPI_INT, MPI_SUM, MPI_COMM_WORLD);
+    MPI_Allreduce(
+      &local_num_unique_vertices, &global_num_unique_vertices, 1,
+      MPI_INT, MPI_SUM, MPI_COMM_WORLD);
+    if (global_num_vertices != NUM_LAT * NUM_LON)
+      PUT_ERR("wrong global number of vertices");
+    if (global_num_unique_vertices != 181 * 360)
+      PUT_ERR("wrong global number of unique vertices");
+
+    if (scrip_cloud_grid_data->num_edges != 0)
+      PUT_ERR("wrong number of edges");
+
+    free(duplicated_vertex_idx);
+    free(orig_vertex_global_ids);
+    yac_basic_grid_delete(scrip_cloud_grid);
+
+    // delete grid files
+    MPI_Barrier(MPI_COMM_WORLD);
+    if (comm_rank == 0) {
+      unlink(grid_filename);
+      unlink(mask_filename);
+    }
   }
 
 #ifndef HAVE_OASIS_FILES

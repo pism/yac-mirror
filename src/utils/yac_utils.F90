@@ -409,7 +409,7 @@ module yac_utils
   end interface
 
   !-------------------
-  ! Reading MPIOM grid
+  ! Reading SCRIP grid
   !-------------------
 
   interface
@@ -485,6 +485,39 @@ module yac_utils
       type(c_ptr)                :: y_cells ! double **
       type(c_ptr)                :: cell_mask ! int **
     end subroutine yac_read_scrip_grid_information_c
+
+  end interface
+
+  !-------------------------
+  ! Reading SCRIP cloud grid
+  !-------------------------
+
+  interface
+
+    function yac_read_scrip_cloud_basic_grid_parallel_c( &
+      grid_filename, mask_filename, comm, grid_name, valid_mask_value, name, &
+      vertex_coord_idx, duplicated_vertex_idx, &
+      orig_vertex_global_id, nbr_duplicated_vertices) &
+      bind ( c, name='yac_read_scrip_cloud_basic_grid_parallel_f2c' )
+
+      use, intrinsic :: iso_c_binding
+      import :: YAC_MPI_FINT_KIND
+
+      character(kind=c_char)                 :: grid_filename(*)
+      character(kind=c_char)                 :: mask_filename(*)
+      integer(kind=YAC_MPI_FINT_KIND), value :: comm
+      character(kind=c_char)                 :: grid_name(*)
+      integer(kind=c_int), value             :: valid_mask_value
+      character(kind=c_char)                 :: name(*)
+
+      integer(kind=c_size_t)                 :: vertex_coord_idx
+      type(c_ptr)                            :: duplicated_vertex_idx ! size_t **
+      type(c_ptr)                            :: orig_vertex_global_id ! yac_int **
+      integer(kind=c_size_t)                 :: nbr_duplicated_vertices
+
+      ! struct yac_basic_grid *
+      type(c_ptr) :: yac_read_scrip_cloud_basic_grid_parallel_c
+    end function yac_read_scrip_cloud_basic_grid_parallel_c
 
   end interface
 

@@ -255,24 +255,40 @@ static void yac_read_scrip_basic_grid_information(
   size_t total_num_cell_vertices = 0;
   int * to_vertices = cell_to_vertex;
   int * from_vertices = cell_to_vertex;
-  for (size_t i = 0; i < num_cells; ++i) {
-    size_t curr_num_vertices = 0;
-    if (cell_mask[i]) {
-      int prev_vertex = from_vertices[crn_dim_len-1];
-      for (size_t j = 0; j < crn_dim_len; ++j, ++from_vertices) {
-        int curr_vertex = *from_vertices;
-        if (prev_vertex != curr_vertex) {
-          prev_vertex = curr_vertex;
-          if (to_vertices != from_vertices) *to_vertices = curr_vertex;
-          ++curr_num_vertices;
-          ++to_vertices;
+  if (crn_dim_len > 1) {
+    for (size_t i = 0; i < num_cells; ++i) {
+      size_t curr_num_vertices = 0;
+      if (cell_mask[i]) {
+        if (crn_dim_len > 1) {
+          int prev_vertex = from_vertices[crn_dim_len-1];
+          for (size_t j = 0; j < crn_dim_len; ++j, ++from_vertices) {
+            int curr_vertex = *from_vertices;
+            if (prev_vertex != curr_vertex) {
+              prev_vertex = curr_vertex;
+              if (to_vertices != from_vertices) *to_vertices = curr_vertex;
+              ++curr_num_vertices;
+              ++to_vertices;
+            }
+          }
         }
+      } else {
+        from_vertices += crn_dim_len;
       }
-    } else {
-      from_vertices += crn_dim_len;
+      num_vertices_per_cell[i] = (int)curr_num_vertices;
+      total_num_cell_vertices += curr_num_vertices;
     }
-    num_vertices_per_cell[i] = (int)curr_num_vertices;
-    total_num_cell_vertices += curr_num_vertices;
+  } else {
+    for (size_t i = 0; i < num_cells; ++i) {
+      if (cell_mask[i]) {
+        if (to_vertices != from_vertices) *to_vertices = *from_vertices;
+        ++to_vertices;
+        ++total_num_cell_vertices;
+        num_vertices_per_cell[i] = 1;
+      } else {
+        num_vertices_per_cell[i] = 0;
+      }
+      ++from_vertices;
+    }
   }
 
   if (total_num_cell_vertices != num_cells * crn_dim_len)
@@ -332,7 +348,7 @@ static void yac_read_part_scrip_basic_grid_information(
   double ** x_cells_, double ** y_cells_, yac_int ** cell_ids_,
   size_t ** duplicated_cell_idx_, yac_int ** orig_cell_ids_,
   size_t * nbr_duplicated_cells_,
-  int io_rank_idx, int num_io_ranks, MPI_Comm comm) {
+  int io_rank_idx, int num_io_ranks, MPI_Comm comm, int with_vertices) {
 
   size_t num_cells = 0;
   size_t num_vertices = 0;
@@ -364,28 +380,47 @@ static void yac_read_part_scrip_basic_grid_information(
 
     // get variable ids
     int cla_var_id, clo_var_id, lat_var_id, lon_var_id;
-    yac_nc_inq_varid(ncid, cla_var_name, &cla_var_id);
-    yac_nc_inq_varid(ncid, clo_var_name, &clo_var_id);
+    if (with_vertices) {
+      yac_nc_inq_varid(ncid, cla_var_name, &cla_var_id);
+      yac_nc_inq_varid(ncid, clo_var_name, &clo_var_id);
+    }
     yac_nc_inq_varid(ncid, lat_var_name, &lat_var_id);
     yac_nc_inq_varid(ncid, lon_var_name, &lon_var_id);
 
     // get dimension ids
-    int ndims;
     int dim_ids[NC_MAX_VAR_DIMS];
-    YAC_HANDLE_ERROR(
-      nc_inq_var(ncid, cla_var_id, NULL, NULL, &ndims, dim_ids, NULL));
-    YAC_ASSERT_F(
-      ndims == 3,
-      "ERROR(yac_read_part_scrip_basic_grid_information): "
-      "invalid number of dimensions for variable \"%s\" (has to be 3 not %d)",
-      cla_var_name, ndims);
+    if (with_vertices) {
+      int ndims;
+      YAC_HANDLE_ERROR(
+        nc_inq_var(ncid, cla_var_id, NULL, NULL, &ndims, dim_ids, NULL));
+      YAC_ASSERT_F(
+        ndims == 3,
+        "ERROR(yac_read_part_scrip_basic_grid_information): "
+        "invalid number of dimensions for variable \"%s\" (has to be 3 not %d)",
+        cla_var_name, ndims);
+    } else {
+      int ndims;
+      YAC_HANDLE_ERROR(
+        nc_inq_var(ncid, lat_var_id, NULL, NULL, &ndims, dim_ids, NULL));
+      YAC_ASSERT_F(
+        ndims == 2,
+        "ERROR(yac_read_part_scrip_basic_grid_information): "
+        "invalid number of dimensions for variable \"%s\" (has to be 2 not %d)",
+        lat_var_name, ndims);
+      dim_ids[2] = dim_ids[1];
+      dim_ids[1] = dim_ids[0];
+      dim_ids[0] = -1;
+    }
     int crn_dim_id = dim_ids[0];
     int x_dim_id = dim_ids[2];
     int y_dim_id = dim_ids[1];
 
     // get dimension length
     size_t crn_dim_len, x_dim_len, y_dim_len;
-    YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, crn_dim_id, &crn_dim_len));
+    if (with_vertices)
+      YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, crn_dim_id, &crn_dim_len));
+    else
+      crn_dim_len = 1;
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, x_dim_id, &x_dim_len));
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, y_dim_id, &y_dim_len));
 
@@ -400,25 +435,22 @@ static void yac_read_part_scrip_basic_grid_information(
         (unsigned long)num_io_ranks) - x_start_local;
 
     num_cells = x_count_local * y_dim_len;
-    num_vertices = num_cells * crn_dim_len;
-    max_num_vertices_per_cell = crn_dim_len;
+
+    if (with_vertices) {
+
+      num_vertices = num_cells * crn_dim_len;
+      max_num_vertices_per_cell = crn_dim_len;
+
+    } else {
+
+      num_vertices = num_cells;
+      max_num_vertices_per_cell = 1;
+    }
 
     YAC_ASSERT(
       num_cells == cell_mask_size,
       "ERROR(yac_read_part_scrip_basic_grid_information): "
       "cell mask size is inconsistent with number of grid cells")
-
-    // allocate variables
-    x_vertices = xmalloc(num_vertices * sizeof(*x_vertices));
-    y_vertices = xmalloc(num_vertices * sizeof(*y_vertices));
-
-    //read variables
-    size_t start[3] = {0, 0, x_start_local};
-    size_t count[3] = {crn_dim_len, y_dim_len, x_count_local};
-    YAC_HANDLE_ERROR(
-      nc_get_vara_double(ncid, clo_var_id, start, count, x_vertices));
-    YAC_HANDLE_ERROR(
-      nc_get_vara_double(ncid, cla_var_id, start, count, y_vertices));
 
     if ((x_cells_ != NULL) && (y_cells_ != NULL)) {
       x_cells = xmalloc(num_cells * sizeof(*x_cells));
@@ -431,13 +463,37 @@ static void yac_read_part_scrip_basic_grid_information(
         nc_get_vara_double(ncid, lat_var_id, start, count, y_cells));
     }
 
+    if (with_vertices) {
+
+      // allocate variables
+      x_vertices = xmalloc(num_vertices * sizeof(*x_vertices));
+      y_vertices = xmalloc(num_vertices * sizeof(*y_vertices));
+
+      //read variables
+      size_t start[3] = {0, 0, x_start_local};
+      size_t count[3] = {crn_dim_len, y_dim_len, x_count_local};
+      YAC_HANDLE_ERROR(
+        nc_get_vara_double(ncid, clo_var_id, start, count, x_vertices));
+      YAC_HANDLE_ERROR(
+        nc_get_vara_double(ncid, cla_var_id, start, count, y_vertices));
+
+    } else {
+
+      x_vertices = xmalloc(num_cells * sizeof(*x_vertices));
+      y_vertices = xmalloc(num_cells * sizeof(*y_vertices));
+
+      memcpy(x_vertices, x_cells, num_cells * sizeof(*x_vertices));
+      memcpy(y_vertices, y_cells, num_cells * sizeof(*y_vertices));
+    }
+
     YAC_HANDLE_ERROR(nc_close(ncid));
 
     reorder_idx = xmalloc(num_vertices * sizeof(*reorder_idx));
     for (size_t y = 0, l = 0; y < y_dim_len; ++y)
       for (size_t x = 0; x < x_count_local; ++x)
         for (size_t n = 0; n < crn_dim_len; ++n, ++l)
-          reorder_idx[x + y * x_count_local + n * x_count_local * y_dim_len] = l;
+          reorder_idx[
+            x + y * x_count_local + n * x_count_local * y_dim_len] = l;
 
     // generate global cell ids
     cell_ids = xmalloc(num_cells * sizeof(*cell_ids));
@@ -459,6 +515,11 @@ static void yac_read_part_scrip_basic_grid_information(
         vertex_ids[l] = cell_ids[i] * crn_dim_len + n;
   }
 
+  // detect duplicated cells
+  size_t * duplicated_cell_idx;
+  yac_int * orig_cell_ids;
+  size_t nbr_duplicated_cells;
+
   // remove duplicated vertices
   int * cell_to_vertex = xmalloc(num_vertices * sizeof(*cell_to_vertex));
   remove_duplicated_vertices_parallel(
@@ -476,35 +537,46 @@ static void yac_read_part_scrip_basic_grid_information(
   size_t total_num_cell_vertices = 0;
   int * to_vertices = cell_to_vertex;
   int * from_vertices = cell_to_vertex;
-  for (size_t i = 0; i < num_cells; ++i) {
-    size_t curr_num_vertices = 0;
-    if (cell_mask[i]) {
-      int prev_vertex = from_vertices[max_num_vertices_per_cell-1];
-      for (size_t j = 0; j < max_num_vertices_per_cell; ++j, ++from_vertices) {
-        int curr_vertex = *from_vertices;
-        if (prev_vertex != curr_vertex) {
-          prev_vertex = curr_vertex;
-          if (to_vertices != from_vertices) *to_vertices = curr_vertex;
-          ++curr_num_vertices;
-          ++to_vertices;
+  if (max_num_vertices_per_cell > 1) {
+    for (size_t i = 0; i < num_cells; ++i) {
+      size_t curr_num_vertices = 0;
+      if (cell_mask[i]) {
+        if (max_num_vertices_per_cell > 1) {
+          int prev_vertex = from_vertices[max_num_vertices_per_cell-1];
+          for (size_t j = 0; j < max_num_vertices_per_cell; ++j, ++from_vertices) {
+            int curr_vertex = *from_vertices;
+            if (prev_vertex != curr_vertex) {
+              prev_vertex = curr_vertex;
+              if (to_vertices != from_vertices) *to_vertices = curr_vertex;
+              ++curr_num_vertices;
+              ++to_vertices;
+            }
+          }
         }
+      } else {
+        from_vertices += max_num_vertices_per_cell;
       }
-    } else {
-      from_vertices += max_num_vertices_per_cell;
+      num_vertices_per_cell[i] = (int)curr_num_vertices;
+      total_num_cell_vertices += curr_num_vertices;
     }
-    num_vertices_per_cell[i] = (int)curr_num_vertices;
-    total_num_cell_vertices += curr_num_vertices;
+  } else {
+    for (size_t i = 0; i < num_cells; ++i) {
+      if (cell_mask[i]) {
+        if (to_vertices != from_vertices) *to_vertices = *from_vertices;
+        ++to_vertices;
+        ++total_num_cell_vertices;
+        num_vertices_per_cell[i] = 1;
+      } else {
+        num_vertices_per_cell[i] = 0;
+      }
+      ++from_vertices;
+    }
   }
 
   if (total_num_cell_vertices != num_cells * max_num_vertices_per_cell)
     cell_to_vertex =
       xrealloc(
         cell_to_vertex, total_num_cell_vertices * sizeof(*cell_to_vertex));
-
-  // detect duplicated cells
-  size_t * duplicated_cell_idx;
-  yac_int * orig_cell_ids;
-  size_t nbr_duplicated_cells;
 
   detect_duplicated_cells_parallel(
     cell_to_vertex, num_vertices_per_cell, cell_mask, cell_ids, num_cells,
@@ -525,13 +597,24 @@ static void yac_read_part_scrip_basic_grid_information(
     free(orig_cell_ids);
   }
 
-  *num_vertices_ = num_vertices;
+  if (with_vertices) {
+
+    *num_vertices_ = num_vertices;
+    *num_vertices_per_cell_ = num_vertices_per_cell;
+    *x_vertices_ = x_vertices;
+    *y_vertices_ = y_vertices;
+    *cell_to_vertex_ = cell_to_vertex;
+    *vertex_ids_ = vertex_ids;
+
+  } else {
+
+    free(num_vertices_per_cell);
+    free(x_vertices);
+    free(y_vertices);
+    free(cell_to_vertex);
+    free(vertex_ids);
+  }
   *num_cells_ = num_cells;
-  *num_vertices_per_cell_ = num_vertices_per_cell;
-  *cell_to_vertex_ = cell_to_vertex;
-  *x_vertices_ = x_vertices;
-  *y_vertices_ = y_vertices;
-  *vertex_ids_ = vertex_ids;
   if ((x_cells_ != NULL) && (y_cells_ != NULL)) {
     *x_cells_ = x_cells;
     *y_cells_ = y_cells;
@@ -708,7 +791,7 @@ static void yac_read_part_scrip_grid_information(
   double ** x_vertices, double ** y_vertices, yac_int ** vertex_ids,
   double ** x_cells, double ** y_cells, yac_int ** cell_ids,
   int ** cell_to_vertex, int ** cell_core_mask, size_t ** duplicated_cell_idx,
-  yac_int ** orig_cell_ids, size_t * nbr_duplicated_cells) {
+  yac_int ** orig_cell_ids, size_t * nbr_duplicated_cells, int with_vertices) {
 
   // if no communicator was provided
   if (comm == MPI_COMM_NULL) {
@@ -770,11 +853,13 @@ static void yac_read_part_scrip_grid_information(
       x_vertices, y_vertices, vertex_ids,
       x_cells, y_cells, cell_ids, duplicated_cell_idx,
       orig_cell_ids, nbr_duplicated_cells,
-      io_rank_idx, num_io_ranks, comm);
+      io_rank_idx, num_io_ranks, comm, with_vertices);
 
-    for (size_t i = 0; i < *num_vertices; ++i) {
-      (*x_vertices)[i] *= YAC_RAD;
-      (*y_vertices)[i] *= YAC_RAD;
+    if (with_vertices) {
+      for (size_t i = 0; i < *num_vertices; ++i) {
+        (*x_vertices)[i] *= YAC_RAD;
+        (*y_vertices)[i] *= YAC_RAD;
+      }
     }
     if ((x_cells != NULL) && (y_cells != NULL)) {
       for (size_t i = 0; i < *num_cells; ++i) {
@@ -784,7 +869,7 @@ static void yac_read_part_scrip_grid_information(
     }
 
     YAC_ASSERT(
-      *num_vertices <= INT_MAX,
+      !with_vertices || (*num_vertices <= INT_MAX),
       "ERROR(yac_read_part_scrip_grid_information): "
       "too man vertices in grid")
     YAC_ASSERT(
@@ -826,7 +911,7 @@ static struct yac_basic_grid_data yac_read_scrip_basic_grid_data_(
     &num_vertices, &num_cells, &num_vertices_per_cell,
     &x_vertices, &y_vertices, &vertex_ids, x_cells, y_cells, &cell_ids,
     &cell_to_vertex, &cell_core_mask, duplicated_cell_idx,
-    orig_cell_global_ids, nbr_duplicated_cells);
+    orig_cell_global_ids, nbr_duplicated_cells, 1);
 
   // check whether any cell has more then four vertices
   // --> write out a warning and switch to gc edges
@@ -924,6 +1009,72 @@ struct yac_basic_grid * yac_read_scrip_basic_grid_parallel(
   }
 
   return basic_grid;
+}
+
+struct yac_basic_grid * yac_read_scrip_cloud_basic_grid_parallel(
+  char const * grid_filename, char const * mask_filename,
+  MPI_Comm comm, char const * grid_name, int valid_mask_value,
+  char const * name, size_t * vertex_coord_idx,
+  size_t ** duplicated_vertex_idx, yac_int ** orig_vertex_global_ids,
+  size_t * nbr_duplicated_vertices) {
+
+  size_t file_num_cells;
+
+  double * file_x_cells;
+  double * file_y_cells;
+  yac_int * file_cell_ids;
+  int * file_cell_core_mask;
+
+  yac_read_part_scrip_grid_information(
+    grid_filename, mask_filename, comm, grid_name, valid_mask_value,
+    NULL, &file_num_cells, NULL, NULL, NULL, NULL,
+    &file_x_cells, &file_y_cells, &file_cell_ids,
+    NULL, &file_cell_core_mask, duplicated_vertex_idx,
+    orig_vertex_global_ids, nbr_duplicated_vertices, 0);
+
+  struct yac_basic_grid_data grid_data =
+    yac_generate_basic_grid_data_cloud(
+      file_num_cells, file_x_cells, file_y_cells);
+
+  free(file_x_cells);
+  free(file_y_cells);
+
+  free(grid_data.core_vertex_mask);
+  grid_data.core_vertex_mask = file_cell_core_mask;
+
+  free(grid_data.vertex_ids);
+  grid_data.vertex_ids = file_cell_ids;
+
+  // generate basic grid
+  struct yac_basic_grid * basic_grid = yac_basic_grid_new(name, grid_data);
+
+  if (vertex_coord_idx != NULL) {
+
+    yac_coordinate_pointer vertex_coords =
+      xmalloc(file_num_cells * sizeof(*vertex_coords));
+    memcpy(
+      vertex_coords, grid_data.vertex_coordinates,
+      file_num_cells * sizeof(*vertex_coords));
+    *vertex_coord_idx =
+      yac_basic_grid_add_coordinates_nocpy(
+        basic_grid, YAC_LOC_CORNER, vertex_coords);
+  }
+
+  return basic_grid;
+}
+
+struct yac_basic_grid * yac_read_scrip_cloud_basic_grid_parallel_f2c(
+  char const * grid_filename, char const * mask_filename,
+  MPI_Fint comm, char const * grid_name, int valid_mask_value,
+  char const * name, size_t * vertex_coord_idx,
+  size_t ** duplicated_vertex_idx, yac_int ** orig_vertex_global_ids,
+  size_t * nbr_duplicated_vertices) {
+
+  return
+    yac_read_scrip_cloud_basic_grid_parallel(
+      grid_filename, mask_filename, MPI_Comm_f2c(comm), grid_name,
+      valid_mask_value, name, vertex_coord_idx, duplicated_vertex_idx,
+      orig_vertex_global_ids, nbr_duplicated_vertices);
 }
 
 struct yac_basic_grid * yac_read_scrip_basic_grid_parallel_f2c(
@@ -1543,6 +1694,30 @@ struct yac_basic_grid * yac_read_scrip_basic_grid_parallel(
   return NULL;
 }
 
+struct yac_basic_grid * yac_read_scrip_cloud_basic_grid_parallel(
+  char const * grid_filename, char const * mask_filename,
+  MPI_Comm comm, char const * grid_name, int valid_mask_value,
+  char const * name, size_t * vertex_coord_idx,
+  size_t ** duplicated_vertex_idx, yac_int ** orig_vertex_global_ids,
+  size_t * nbr_duplicated_vertices) {
+
+   UNUSED(grid_filename);
+   UNUSED(mask_filename);
+   UNUSED(comm);
+   UNUSED(grid_name);
+   UNUSED(valid_mask_value);
+   UNUSED(name);
+   UNUSED(vertex_coord_idx);
+   UNUSED(duplicated_vertex_idx);
+   UNUSED(orig_vertex_global_ids);
+   UNUSED(nbr_duplicated_vertices);
+   die(
+     "ERROR(yac_read_scrip_cloud_basic_grid_parallel): "
+     "YAC is built without the NetCDF support");
+
+  return NULL;
+}
+
 void yac_read_scrip_grid_information(
   char const * grid_filename, char const * mask_filename,
   char const * grid_name, int valid_mask_value,
@@ -1571,6 +1746,53 @@ void yac_read_scrip_grid_information(
    die(
      "ERROR(yac_read_scrip_grid_information): "
      "YAC is built without the NetCDF support");
+}
+
+struct yac_basic_grid * yac_read_scrip_basic_grid_parallel_f2c(
+  char const * grid_filename, char const * mask_filename,
+  MPI_Fint comm, char const * grid_name, int valid_mask_value,
+  char const * name, int use_ll_edges, size_t * cell_coord_idx,
+  size_t ** duplicated_cell_idx, yac_int ** orig_cell_global_ids,
+  size_t * nbr_duplicated_cells) {
+
+   UNUSED(grid_filename);
+   UNUSED(mask_filename);
+   UNUSED(comm);
+   UNUSED(grid_name);
+   UNUSED(valid_mask_value);
+   UNUSED(name);
+   UNUSED(use_ll_edges);
+   UNUSED(cell_coord_idx);
+   UNUSED(duplicated_cell_idx);
+   UNUSED(orig_cell_global_ids);
+   UNUSED(nbr_duplicated_cells);
+   die(
+     "ERROR(yac_read_scrip_basic_grid_parallel_f2c): "
+     "YAC is built without the NetCDF support");
+   return NULL;
+}
+
+struct yac_basic_grid * yac_read_scrip_cloud_basic_grid_parallel_f2c(
+  char const * grid_filename, char const * mask_filename,
+  MPI_Fint comm, char const * grid_name, int valid_mask_value,
+  char const * name, size_t * vertex_coord_idx,
+  size_t ** duplicated_vertex_idx, yac_int ** orig_vertex_global_ids,
+  size_t * nbr_duplicated_vertices) {
+
+   UNUSED(grid_filename);
+   UNUSED(mask_filename);
+   UNUSED(comm);
+   UNUSED(grid_name);
+   UNUSED(valid_mask_value);
+   UNUSED(name);
+   UNUSED(vertex_coord_idx);
+   UNUSED(duplicated_vertex_idx);
+   UNUSED(orig_vertex_global_ids);
+   UNUSED(nbr_duplicated_vertices);
+   die(
+     "ERROR(yac_read_scrip_cloud_basic_grid_parallel_f2c): "
+     "YAC is built without the NetCDF support");
+   return NULL;
 }
 
 #endif // YAC_NETCDF_ENABLED
