@@ -27,6 +27,7 @@ test_SCRIPTS_ = \
     test_read_icon_parallel.sh \
     test_read_mpiom.sh \
     test_read_scrip.sh \
+    test_read_scrip_c.sh \
     test_read_scrip_parallel.sh \
     test_read_scrip_parallel_c.sh \
     test_read_woa_data.sh
@@ -43,9 +44,14 @@ check_PROGRAMS += \
     test_read_fesom.x \
     test_read_icon.x \
     test_read_mpiom.x \
-    test_read_scrip.x \
+    test_read_scrip_c.x \
     test_read_woa_data.x
 endif
+
+if ENABLE_FORTRAN_BINDINGS
+check_PROGRAMS += \
+    test_read_scrip.x
+endif ENABLE_FORTRAN_BINDINGS
 
 if TEST_MPI
 
@@ -135,9 +141,13 @@ utest_FCDEPS = ../common/$(utest_mod) ../common/test_macros.inc
 
 endif ENABLE_FORTRAN_BINDINGS
 
-test_read_scrip_x_SOURCES = test_read_scrip.c test_read_scrip_common.c test_read_scrip_common.h
-
 test_read_scrip_parallel_c_x_SOURCES = test_read_scrip_parallel_c.c test_read_scrip_common.c test_read_scrip_common.h
+
+test_read_scrip_c_x_SOURCES = test_read_scrip_c.c test_read_scrip_common.c test_read_scrip_common.h
+
+test_read_scrip_x_LDADD = $(FCLDADD)
+test_read_scrip_x_SOURCES = test_read_scrip.F90 test_read_scrip_common.c
+test_read_scrip.$(OBJEXT): $(utest_FCDEPS)
 
 test_read_scrip_parallel_x_LDADD = $(FCLDADD)
 test_read_scrip_parallel_x_SOURCES = test_read_scrip_parallel.F90 test_read_scrip_common.c

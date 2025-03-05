@@ -6,8 +6,12 @@
 
 // YAC PUBLIC HEADER START
 
-/** \example test_read_scrip.c
+/** \example test_read_scrip_c.c
  * This contains examples for yac_read_scrip_basic_grid
+ */
+
+/** \example test_read_scrip.F90
+ * This contains Fortran examples for yac_read_scrip_basic_grid
  */
 
 /** \example test_read_scrip_parallel_c.c
@@ -88,6 +92,33 @@ struct yac_basic_grid * yac_read_scrip_basic_grid_parallel(
   char const * name, int use_ll_edges, size_t * cell_coord_idx,
   size_t ** duplicated_cell_idx, yac_int ** orig_cell_global_ids,
   size_t * nbr_duplicated_cells);
+
+/**
+ * reads in grid data from a SCRIP formated file
+ * Only the cell centers are read in and are set as the vertices of the grid. The
+ * grid will contain no cells.
+ * @param[in]  grid_filename           name of the SCRIP grid netcdf file
+ * @param[in]  mask_filename           name of the SCRIP mask netcdf file
+ * @param[in]  grid_name               name of the grid in the file
+ * @param[in]  valid_mask_value        value that marks cells as valid
+ * @param[in]  name                    name of the grid
+ * @param[out] vertex_coord_idx        index at which cell centers from the
+ *                                     file/ vertices of the basic grid grid
+ *                                     are registerd
+ * @param[out] duplicated_vertex_idx   indices of all duplicated vertices
+ * @param[out] orig_vertex_global_ids  global ids of the original vertices
+ * @param[out] nbr_duplicated_vertices number of duplicated vertices
+ * @return basic grid
+ * @remark This routine will allocate the arrays duplicated_vertex_idx and
+ *         orig_vertex_global_ids. The user is responsible for freeing them.
+ * @remark NULL is a valid argument for cell_coord_idx, duplicated_vertex_idx,
+ *         orig_vertex_global_ids, and nbr_duplicated_vertices
+ */
+struct yac_basic_grid * yac_read_scrip_cloud_basic_grid(
+  char const * grid_filename, char const * mask_filename,
+  char const * grid_name, int valid_mask_value, char const * name,
+  size_t * vertex_coord_idx, size_t ** duplicated_vertex_idx,
+  yac_int ** orig_vertex_global_ids, size_t * nbr_duplicated_vertices);
 
 /**
  * reads in grid data from a SCRIP formated file in parallel and applies a
