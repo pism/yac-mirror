@@ -94,9 +94,53 @@ struct yac_basic_grid * yac_read_scrip_basic_grid_parallel(
   size_t * nbr_duplicated_cells);
 
 /**
+ * reads in an grid in SCRIP format
+ * @param[in]  grid_filename         name of the SCRIP grid netcdf file
+ * @param[in]  mask_filename         name of the SCRIP mask netcdf file
+ * @param[in]  grid_name             name of the grid in the file
+ * @param[in]  valid_mask_value      value that marks cells as valid
+ * @param[out] num_vertices          number of vertices in the grid
+ * @param[out] num_cells             number of cells in the grid
+ * @param[out] num_vertices_per_cell number of vertices per cell
+ * @param[out] x_vertices            longitude coordinates of the vertices
+ * @param[out] y_vertices            latitude coordinates of the vertices
+ * @param[out] x_cells               longitude coordinates of cell points
+ * @param[out] y_cells               latitude coordinates of cell points
+ * @param[out] cell_to_vertex        vertices indices per cell
+ * @param[out] cell_core_mask        cell core mask
+ * @param[out] duplicated_cell_idx  indices of all duplicated cells
+ * @param[out] orig_cell_idx        indices of the original cells
+ * @param[out] nbr_duplicated_cells number of duplicated cells
+ * @remark NULL is a valid argument for duplicated_cell_idx,
+ *         orig_cell_idx, and nbr_duplicated_cells
+ */
+void yac_read_scrip_grid_information(
+  char const * grid_filename, char const * mask_filename,
+  char const * grid_name, int valid_mask_value,
+  size_t * num_vertices, size_t * num_cells, int ** num_vertices_per_cell,
+  double ** x_vertices, double ** y_vertices,
+  double ** x_cells, double ** y_cells,
+  int ** cell_to_vertex, int ** cell_core_mask, size_t ** duplicated_cell_idx,
+  size_t ** orig_cell_idx, size_t * nbr_duplicated_cells);
+
+/**
+ * reads in an grid in SCRIP format
+ * Only the cell centers are read in and are set as the vertices of the grid.
+ * The grid will contain no cells.
+ * @param[in] grid_filename    name of the SCRIP grid netcdf file
+ * @param[in] mask_filename    name of the SCRIP mask netcdf file
+ * @param[in] grid_name        name of the grid in the file
+ * @param[in] valid_mask_value value that marks cells as valid
+ * @returns %yac_basic_grid_data structure that contains the grid
+ */
+struct yac_basic_grid_data yac_read_scrip_cloud_basic_grid_data(
+  char const * grid_filename, char const * mask_filename,
+  char const * grid_name, int valid_mask_value);
+
+/**
  * reads in grid data from a SCRIP formated file
- * Only the cell centers are read in and are set as the vertices of the grid. The
- * grid will contain no cells.
+ * Only the cell centers are read in and are set as the vertices of the grid.
+ * The grid will contain no cells.
  * @param[in]  grid_filename           name of the SCRIP grid netcdf file
  * @param[in]  mask_filename           name of the SCRIP mask netcdf file
  * @param[in]  grid_name               name of the grid in the file
@@ -152,35 +196,5 @@ struct yac_basic_grid * yac_read_scrip_cloud_basic_grid_parallel(
   char const * name, size_t * vertex_coord_idx,
   size_t ** duplicated_vertex_idx, yac_int ** orig_vertex_global_ids,
   size_t * nbr_duplicated_vertices);
-
-/**
- * reads in an grid in SCRIP format
- * @param[in]  grid_filename         name of the SCRIP grid netcdf file
- * @param[in]  mask_filename         name of the SCRIP mask netcdf file
- * @param[in]  grid_name             name of the grid in the file
- * @param[in]  valid_mask_value      value that marks cells as valid
- * @param[out] num_vertices          number of vertices in the grid
- * @param[out] num_cells             number of cells in the grid
- * @param[out] num_vertices_per_cell number of vertices per cell
- * @param[out] x_vertices            longitude coordinates of the vertices
- * @param[out] y_vertices            latitude coordinates of the vertices
- * @param[out] x_cells               longitude coordinates of cell points
- * @param[out] y_cells               latitude coordinates of cell points
- * @param[out] cell_to_vertex        vertices indices per cell
- * @param[out] cell_core_mask        cell core mask
- * @param[out] duplicated_cell_idx  indices of all duplicated cells
- * @param[out] orig_cell_idx        indices of the original cells
- * @param[out] nbr_duplicated_cells number of duplicated cells
- * @remark NULL is a valid argument for duplicated_cell_idx,
- *         orig_cell_idx, and nbr_duplicated_cells
- */
-void yac_read_scrip_grid_information(
-  char const * grid_filename, char const * mask_filename,
-  char const * grid_name, int valid_mask_value,
-  size_t * num_vertices, size_t * num_cells, int ** num_vertices_per_cell,
-  double ** x_vertices, double ** y_vertices,
-  double ** x_cells, double ** y_cells,
-  int ** cell_to_vertex, int ** cell_core_mask, size_t ** duplicated_cell_idx,
-  size_t ** orig_cell_idx, size_t * nbr_duplicated_cells);
 
 // YAC PUBLIC HEADER STOP

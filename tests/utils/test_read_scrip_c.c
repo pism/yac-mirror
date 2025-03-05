@@ -134,18 +134,34 @@ int main(void) {
     if (strcmp(yac_basic_grid_get_name(scrip_cloud_grid), DUMMY_GRID_NAME))
       PUT_ERR("wrong grid name");
 
-    struct yac_basic_grid_data * scrip_cloud_grid_data =
-      yac_basic_grid_get_data(scrip_cloud_grid);
+    {
+      struct yac_basic_grid_data * scrip_cloud_grid_data =
+        yac_basic_grid_get_data(scrip_cloud_grid);
 
-    if (scrip_cloud_grid_data->num_cells != 0)
-      PUT_ERR("wrong number of cells");
-    if (scrip_cloud_grid_data->num_vertices != 380 * 180)
-      PUT_ERR("wrong global number of vertices");
-    if (nbr_duplicated_vertices != 20 * 180)
-      PUT_ERR("wrong global number of duplicated vertices");
+      if (scrip_cloud_grid_data->num_cells != 0)
+        PUT_ERR("wrong number of cells");
+      if (scrip_cloud_grid_data->num_vertices != 380 * 180)
+        PUT_ERR("wrong global number of vertices");
+      if (nbr_duplicated_vertices != 20 * 180)
+        PUT_ERR("wrong global number of duplicated vertices");
+      if (scrip_cloud_grid_data->num_edges != 0)
+        PUT_ERR("wrong number of edges");
+    }
 
-    if (scrip_cloud_grid_data->num_edges != 0)
-      PUT_ERR("wrong number of edges");
+    {
+      struct yac_basic_grid_data scrip_cloud_grid_data =
+        yac_read_scrip_cloud_basic_grid_data(
+          grid_filename, mask_filename, DUMMY_GRID_NAME, 0);
+
+      if (scrip_cloud_grid_data.num_cells != 0)
+        PUT_ERR("wrong number of cells");
+      if (scrip_cloud_grid_data.num_vertices != 380 * 180)
+        PUT_ERR("wrong global number of vertices");
+      if (scrip_cloud_grid_data.num_edges != 0)
+        PUT_ERR("wrong number of edges");
+
+      yac_basic_grid_data_free(scrip_cloud_grid_data);
+    }
 
     free(duplicated_vertex_idx);
     free(orig_vertex_global_ids);

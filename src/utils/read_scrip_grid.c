@@ -1103,12 +1103,10 @@ struct yac_basic_grid * yac_read_scrip_basic_grid(
       orig_cell_global_ids, nbr_duplicated_cells);
 }
 
-struct yac_basic_grid * yac_read_scrip_cloud_basic_grid_parallel(
-  char const * grid_filename, char const * mask_filename,
-  MPI_Comm comm, char const * grid_name, int valid_mask_value,
-  char const * name, size_t * vertex_coord_idx,
-  size_t ** duplicated_vertex_idx, yac_int ** orig_vertex_global_ids,
-  size_t * nbr_duplicated_vertices) {
+static struct yac_basic_grid_data yac_read_scrip_cloud_basic_grid_data_(
+  char const * grid_filename, char const * mask_filename, MPI_Comm comm,
+  char const * grid_name, int valid_mask_value, size_t ** duplicated_vertex_idx,
+  yac_int ** orig_vertex_global_ids, size_t * nbr_duplicated_vertices) {
 
   size_t file_num_cells;
 
@@ -1137,16 +1135,42 @@ struct yac_basic_grid * yac_read_scrip_cloud_basic_grid_parallel(
   free(grid_data.vertex_ids);
   grid_data.vertex_ids = file_cell_ids;
 
+  return grid_data;
+}
+
+struct yac_basic_grid_data yac_read_scrip_cloud_basic_grid_data(
+  char const * grid_filename, char const * mask_filename,
+  char const * grid_name, int valid_mask_value) {
+
+  return
+    yac_read_scrip_cloud_basic_grid_data_(
+      grid_filename, mask_filename, MPI_COMM_NULL,
+      grid_name, valid_mask_value, NULL, NULL, NULL);
+}
+
+struct yac_basic_grid * yac_read_scrip_cloud_basic_grid_parallel(
+  char const * grid_filename, char const * mask_filename,
+  MPI_Comm comm, char const * grid_name, int valid_mask_value,
+  char const * name, size_t * vertex_coord_idx,
+  size_t ** duplicated_vertex_idx, yac_int ** orig_vertex_global_ids,
+  size_t * nbr_duplicated_vertices) {
+
   // generate basic grid
-  struct yac_basic_grid * basic_grid = yac_basic_grid_new(name, grid_data);
+  struct yac_basic_grid_data basic_grid_data =
+    yac_read_scrip_cloud_basic_grid_data_(
+      grid_filename, mask_filename, comm, grid_name, valid_mask_value,
+      duplicated_vertex_idx, orig_vertex_global_ids, nbr_duplicated_vertices);
+  struct yac_basic_grid * basic_grid =
+    yac_basic_grid_new(name, basic_grid_data);
 
   if (vertex_coord_idx != NULL) {
 
+    size_t num_vertices = basic_grid_data.num_vertices;
     yac_coordinate_pointer vertex_coords =
-      xmalloc(file_num_cells * sizeof(*vertex_coords));
+      xmalloc(num_vertices * sizeof(*vertex_coords));
     memcpy(
-      vertex_coords, grid_data.vertex_coordinates,
-      file_num_cells * sizeof(*vertex_coords));
+      vertex_coords, basic_grid_data.vertex_coordinates,
+      num_vertices * sizeof(*vertex_coords));
     *vertex_coord_idx =
       yac_basic_grid_add_coordinates_nocpy(
         basic_grid, YAC_LOC_CORNER, vertex_coords);
@@ -1769,6 +1793,23 @@ struct yac_basic_grid * yac_read_scrip_basic_grid_parallel(
      "YAC is built without the NetCDF support");
 
   return NULL;
+}
+
+struct yac_basic_grid_data yac_read_scrip_cloud_basic_grid_data(
+  char const * grid_filename, char const * mask_filename,
+  char const * grid_name, int valid_mask_value) {
+
+   UNUSED(grid_filename);
+   UNUSED(mask_filename);
+   UNUSED(grid_name);
+   UNUSED(valid_mask_value);
+   die(
+     "ERROR(yac_read_scrip_cloud_basic_grid_data): "
+     "YAC is built without the NetCDF support");
+
+   return
+    yac_generate_basic_grid_data_reg_2d(
+      (size_t[]){0,0}, (int[]){0,0}, NULL, NULL);
 }
 
 struct yac_basic_grid * yac_read_scrip_cloud_basic_grid(
