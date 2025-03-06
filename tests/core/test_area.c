@@ -656,6 +656,65 @@ int main (void) {
     }
   }
 
+  { // check influence of lat circle edges on computation of the barycenter
+    // of a cell
+
+    for (int pole = -1; pole <= 1; pole += 2) {
+      for (int cell_order_a = 0; cell_order_a < 2; ++cell_order_a) {
+        for (int cell_order_b = 0; cell_order_b < 2; ++cell_order_b) {
+
+          enum yac_edge_type ll_edges[3] =
+            {YAC_LON_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE};
+          double lon[2][3] = {{0.0,0.0,20.0}, {20.0, 20.0, 0.0}};
+          struct yac_grid_cell gc_triangle =
+            generate_cell_deg(
+              lon[cell_order_a],
+              (double[]){copysign(88.0,(double)pole),
+                        copysign(90.0,(double)pole),
+                        copysign(88.0,(double)pole)}, gc_edges, 3);
+          struct yac_grid_cell ll_triangle =
+            generate_cell_deg(
+              lon[cell_order_b],
+              (double[]){copysign(88.0,(double)pole),
+                        copysign(90.0,(double)pole),
+                        copysign(88.0,(double)pole)}, ll_edges, 3);
+
+          double gc_barycenter[3] = {0.0, 0.0, 0.0};
+          double gc_area =
+            yac_huiliers_area_info(gc_triangle, gc_barycenter, 1.0);
+          double ll_barycenter[3] = {0.0, 0.0, 0.0};
+          double ll_area =
+            yac_huiliers_area_info(ll_triangle, ll_barycenter, 1.0);
+
+          if (gc_area < 0.0) {
+            gc_area = -gc_area;
+            gc_barycenter[0] = -gc_barycenter[0];
+            gc_barycenter[1] = -gc_barycenter[1];
+            gc_barycenter[2] = -gc_barycenter[2];
+          }
+          normalise_vector(gc_barycenter);
+
+          if (ll_area < 0.0) {
+            ll_area = -ll_area;
+            ll_barycenter[0] = -ll_barycenter[0];
+            ll_barycenter[1] = -ll_barycenter[1];
+            ll_barycenter[2] = -ll_barycenter[2];
+          }
+          normalise_vector(ll_barycenter);
+
+          // the triangle with the lat circle edge should be bigger
+          if ((ll_area - gc_area) < YAC_AREA_TOL)
+            PUT_ERR("ERROR in yac_huiliers_area_info (area)");
+
+          // the barycenter of the triangle with the gc edges should be closer
+          // to the pole
+          if (((gc_barycenter[2] - ll_barycenter[2]) * (double)pole) < 1e-9)
+            PUT_ERR("ERROR in yac_huiliers_area_info (barycenter)");
+        }
+      }
+    }
+  }
+
   return TEST_EXIT_CODE;
 }
 

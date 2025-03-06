@@ -214,8 +214,8 @@ static inline double XYZtoLon(double a[3]) {
   return atan2(a[1] , a[0]);
 }
 
-static double lat_edge_correction(
-  double base_vec[3], double a[3], double b[3]) {
+static double lat_edge_correction_(
+  double base_vec[3], double a[3], double b[3], double * middle_lat) {
 
   //-------------------------------------------------------------------
   // compute the area that is enclosed between a great circle edges and
@@ -226,7 +226,7 @@ static double lat_edge_correction(
 
   YAC_ASSERT(
     fabs(a[2]-b[2]) <= tol,
-    "ERROR(lat_edge_correction_info): "
+    "ERROR(lat_edge_correction_): "
     "latitude of both corners is not identical")
 
   double h = fabs(a[2]);
@@ -258,7 +258,9 @@ static double lat_edge_correction(
   //-------------------------------------------------------------------
 
   // compute the middle point of the lat edge
-  double middle_lat[3] = {a[0]+b[0], a[1]+b[1], a[2]};
+  middle_lat[0] = a[0]+b[0];
+  middle_lat[1] = a[1]+b[1];
+  middle_lat[2] = a[2];
   double scale = sqrt(middle_lat[0]*middle_lat[0]+middle_lat[1]*middle_lat[1]);
   YAC_ASSERT(fabs(scale) >= 1e-18, "internal error")
   scale = sqrt(1.0 - a[2]*a[2]) / scale;
@@ -293,6 +295,38 @@ static double lat_edge_correction(
   }
 
   return negative_correction_flag?-correction:correction;
+}
+
+static double lat_edge_correction(
+  double base_vec[3], double a[3], double b[3]) {
+
+  double middle_lat[3];
+  return lat_edge_correction_(base_vec, a, b, middle_lat);
+}
+
+static double lat_edge_correction_info(
+  double base_vec[3], double a[3], double b[3],
+  double * barycenter, double sign) {
+
+  double middle_lat[3];
+  double correction = lat_edge_correction_(base_vec, a, b, middle_lat);
+
+  if (correction == 0.0) return 0.0;
+
+  double middle_gc[3] = {a[0] + b[0], a[1] + b[1], a[2] + b[2]};
+  normalise_vector(middle_gc);
+
+  double temp_barycenter[3] =
+    {middle_lat[0] + middle_gc[0],
+     middle_lat[1] + middle_gc[1],
+     middle_lat[2] + middle_gc[2]};
+  normalise_vector(temp_barycenter);
+
+  barycenter[0] += temp_barycenter[0] * correction * sign;
+  barycenter[1] += temp_barycenter[1] * correction * sign;
+  barycenter[2] += temp_barycenter[2] * correction * sign;
+
+  return correction * sign;
 }
 
 double yac_pole_area(struct yac_grid_cell cell) {
@@ -541,9 +575,11 @@ double yac_huiliers_area_info(
 
         size_t i_ = (i+1)%cell.num_corners;
 
-        area += lat_edge_correction(cell.coordinates_xyz[0],
-                                    cell.coordinates_xyz[i],
-                                    cell.coordinates_xyz[i_]) * sign;
+        area += lat_edge_correction_info(
+          cell.coordinates_xyz[0],
+          cell.coordinates_xyz[i],
+          cell.coordinates_xyz[i_],
+          barycenter, sign);
       }
     }
   }
