@@ -775,6 +775,65 @@ int main (void) {
       PUT_ERR("error in yac_compute_overlap_info");
   }
 
+  { // test an issue found in OYAC
+    // (when the intersection between two cells is a polygon with two corners,
+    //  where one edge is gc while the other is lat, an assert was raised)
+
+  /*  pole triangle with lat edge
+                      x      90
+                     / \
+                    /   \
+                   /     \
+                  x       x  85
+                   \_____/
+
+      square with gc edges very close to the triangle
+
+                  x--------x  84.99
+                  |        |
+                  |        |
+                  |        |
+                  x--------x
+   */
+
+    double lat_edge_middle[3];
+    double gc_edge_middle[3];
+    double overlap_intersections[2][3];
+
+    LLtoXYZ_deg(0.0, 85.0, lat_edge_middle);
+    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -5.0, 84.99, 5.0, 84.99,
+                   YAC_LON_CIRCLE_EDGE, 0.0, 90.0, 0.0, 80.0,
+                   gc_edge_middle) ||
+        !intersect(YAC_GREAT_CIRCLE_EDGE, -5.0, 84.99, 5.0, 84.99,
+                   YAC_LAT_CIRCLE_EDGE, -10.0, 85.0, 0.0, 85.0,
+                   overlap_intersections[0]) ||
+        !intersect(YAC_GREAT_CIRCLE_EDGE, -5.0, 84.99, 5.0, 84.99,
+                   YAC_LAT_CIRCLE_EDGE, 0.0, 85.0, 10.0, 85.0,
+                   overlap_intersections[1]))
+      return EXIT_FAILURE;
+
+    struct yac_grid_cell ref_cell_overlap =
+        {.coordinates_xyz = overlap_intersections,
+         .edge_type =
+           (enum yac_edge_type[2]){YAC_GREAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE},
+         .num_corners = 2,
+         .array_size = 2};
+    double ref_area = yac_huiliers_area(ref_cell_overlap);
+
+    // rough estimate of barycenter of the intersection between the two cells
+    double ref_barycenter[3] = {lat_edge_middle[0] + gc_edge_middle[0],
+                                lat_edge_middle[1] + gc_edge_middle[1],
+                                lat_edge_middle[2] + gc_edge_middle[2]};
+    normalise_vector(ref_barycenter);
+
+    check_overlap(
+      (double[]){-5.0,5.0,5.0,-5.0},
+      (double[]){90.0,90.0,85.0,85.0}, latlon_edges, 4,
+      (double[]){-5.0,5.0,5.0,-5.0},
+      (double[]){84.99,84.99,80.0,80.0}, gc_edges, 4,
+      ref_area, ref_barycenter);
+  }
+
   // cleanup
   yac_compute_overlap_buf_free();
 
@@ -802,8 +861,8 @@ static void check_overlap_polygons(
           (barycenter[2] != barycenter[2]))
         PUT_ERR("error in yac_compute_overlap_info "
                 "barycenter contains nan's.\n");
-      if ((ref_barycenter[0] != 0.0) &&
-          (ref_barycenter[1] != 0.0) &&
+      if ((ref_barycenter[0] != 0.0) ||
+          (ref_barycenter[1] != 0.0) ||
           (ref_barycenter[2] != 0.0)) {
         double angle_diff = get_vector_angle(ref_barycenter, barycenter);
         if (fabs(angle_diff) > 1e-9)
