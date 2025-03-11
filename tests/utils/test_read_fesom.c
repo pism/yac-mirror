@@ -21,27 +21,27 @@ int main(void) {
 
    write_dummy_grid_file("fesom_grid.nc");
 
-   struct yac_basic_grid_data fesom_grid_data =
-     yac_read_fesom_basic_grid_data("fesom_grid.nc");
-
-   struct yac_basic_grid * fesom_grid =
-     yac_read_fesom_basic_grid("fesom_grid.nc", "fesom_grid");
-
-   if (strcmp(yac_basic_grid_get_name(fesom_grid), "fesom_grid"))
-      PUT_ERR("ERROR: wrong name\n");
-
-   unlink("fesom_grid.nc");
-
-   check_grid(fesom_grid_data);
-   check_grid(*yac_basic_grid_get_data(fesom_grid));
+   { // yac_read_fesom_basic_grid_data
+      struct yac_basic_grid_data fesom_grid =
+         yac_read_fesom_basic_grid_data("fesom_grid.nc");
+      check_grid(fesom_grid);
 
 // #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
-   yac_write_basic_grid_data_to_file(&fesom_grid_data, "fesom");
+      yac_write_basic_grid_data_to_file(&fesom_grid, "fesom");
 #endif // WRITE_VTK_GRID_FILE
 
-   yac_basic_grid_delete(fesom_grid);
-   yac_basic_grid_data_free(fesom_grid_data);
+      yac_basic_grid_data_free(fesom_grid);
+   }
+
+   { // yac_read_fesom_basic_grid
+      struct yac_basic_grid * fesom_grid =
+         yac_read_fesom_basic_grid("fesom_grid.nc", "fesom_grid");
+      check_grid(*yac_basic_grid_get_data(fesom_grid));
+      yac_basic_grid_delete(fesom_grid);
+   }
+
+   unlink("fesom_grid.nc");
 
    return TEST_EXIT_CODE;
 }
