@@ -280,6 +280,7 @@ module yac_core
       real(kind=c_double)    :: lon_vertices(*)
       real(kind=c_double)    :: lat_vertices(*)
 
+      ! struct yac_basic_grid *
       type(c_ptr) :: yac_basic_grid_reg_2d_new_c
     end function yac_basic_grid_reg_2d_new_c
 
@@ -295,6 +296,7 @@ module yac_core
       real(kind=c_double)    :: lon_vertices(*)
       real(kind=c_double)    :: lat_vertices(*)
 
+      ! struct yac_basic_grid *
       type(c_ptr) :: yac_basic_grid_reg_2d_deg_new_c
     end function yac_basic_grid_reg_2d_deg_new_c
 
@@ -310,6 +312,7 @@ module yac_core
       real(kind=c_double)    :: lon_vertices(*)
       real(kind=c_double)    :: lat_vertices(*)
 
+      ! struct yac_basic_grid *
       type(c_ptr) :: yac_basic_grid_curve_2d_new_c
     end function yac_basic_grid_curve_2d_new_c
 
@@ -325,6 +328,7 @@ module yac_core
       real(kind=c_double)    :: lon_vertices(*)
       real(kind=c_double)    :: lat_vertices(*)
 
+      ! struct yac_basic_grid *
       type(c_ptr) :: yac_basic_grid_curve_2d_deg_new_c
     end function yac_basic_grid_curve_2d_deg_new_c
 
@@ -343,6 +347,7 @@ module yac_core
       real(kind=c_double)           :: y_vertices(*)
       integer(kind=c_int)           :: cell_to_vertex(*)
 
+      ! struct yac_basic_grid *
       type(c_ptr) :: yac_basic_grid_unstruct_new_c
     end function yac_basic_grid_unstruct_new_c
 
@@ -361,6 +366,7 @@ module yac_core
       real(kind=c_double)           :: y_vertices(*)
       integer(kind=c_int)           :: cell_to_vertex(*)
 
+      ! struct yac_basic_grid *
       type(c_ptr) :: yac_basic_grid_unstruct_deg_new_c
     end function yac_basic_grid_unstruct_deg_new_c
 
@@ -379,6 +385,7 @@ module yac_core
       real(kind=c_double)           :: y_vertices(*)
       integer(kind=c_int)           :: cell_to_vertex(*)
 
+      ! struct yac_basic_grid *
       type(c_ptr) :: yac_basic_grid_unstruct_ll_new_c
     end function yac_basic_grid_unstruct_ll_new_c
 
@@ -397,6 +404,7 @@ module yac_core
       real(kind=c_double)           :: y_vertices(*)
       integer(kind=c_int)           :: cell_to_vertex(*)
 
+      ! struct yac_basic_grid *
       type(c_ptr) :: yac_basic_grid_unstruct_ll_deg_new_c
     end function yac_basic_grid_unstruct_ll_deg_new_c
 
@@ -417,6 +425,7 @@ module yac_core
       integer(kind=c_int)           :: cell_to_edge(*)
       integer(kind=c_int)           :: edge_to_vertex(*)
 
+      ! struct yac_basic_grid *
       type(c_ptr) :: yac_basic_grid_unstruct_edge_new_c
     end function yac_basic_grid_unstruct_edge_new_c
 
@@ -437,6 +446,7 @@ module yac_core
       integer(kind=c_int)           :: cell_to_edge(*)
       integer(kind=c_int)           :: edge_to_vertex(*)
 
+      ! struct yac_basic_grid *
       type(c_ptr) :: yac_basic_grid_unstruct_edge_deg_new_c
     end function yac_basic_grid_unstruct_edge_deg_new_c
 
@@ -457,6 +467,7 @@ module yac_core
       integer(kind=c_int)           :: cell_to_edge(*)
       integer(kind=c_int)           :: edge_to_vertex(*)
 
+      ! struct yac_basic_grid *
       type(c_ptr) :: yac_basic_grid_unstruct_edge_ll_new_c
     end function yac_basic_grid_unstruct_edge_ll_new_c
 
@@ -477,6 +488,7 @@ module yac_core
       integer(kind=c_int)           :: cell_to_edge(*)
       integer(kind=c_int)           :: edge_to_vertex(*)
 
+      ! struct yac_basic_grid *
       type(c_ptr) :: yac_basic_grid_unstruct_edge_ll_deg_new_c
     end function yac_basic_grid_unstruct_edge_ll_deg_new_c
 
@@ -491,6 +503,7 @@ module yac_core
       real(kind=c_double)           :: x_points(*)
       real(kind=c_double)           :: y_points(*)
 
+      ! struct yac_basic_grid *
       type(c_ptr) :: yac_basic_grid_cloud_new_c
     end function yac_basic_grid_cloud_new_c
 
@@ -505,6 +518,7 @@ module yac_core
       real(kind=c_double)           :: x_points(*)
       real(kind=c_double)           :: y_points(*)
 
+      ! struct yac_basic_grid *
       type(c_ptr) :: yac_basic_grid_cloud_deg_new_c
     end function yac_basic_grid_cloud_deg_new_c
 
@@ -571,6 +585,7 @@ module yac_core
       type(c_ptr), value                     :: grid_b
       integer(kind=YAC_MPI_FINT_KIND), value :: comm
 
+      ! struct yac_dist_grid_pair *
       type(c_ptr) :: yac_dist_grid_pair_new_c
     end function yac_dist_grid_pair_new_c
 
@@ -615,6 +630,7 @@ module yac_core
       integer(kind=c_size_t), value :: tgt_field_coordinate_idx
       integer(kind=c_size_t), value :: tgt_field_masks_idx
 
+      ! struct yac_interp_grid *
       type(c_ptr) :: yac_interp_grid_new_c
     end function yac_interp_grid_new_c
 
@@ -812,6 +828,7 @@ module yac_core
 
       type(c_ptr), value :: interp_stack_config
 
+      ! struct interp_method **
       type(c_ptr) :: yac_interp_stack_config_generate_c
     end function yac_interp_stack_config_generate_c
 
@@ -831,6 +848,7 @@ module yac_core
       type(c_ptr), value :: interp_method_stack
       type(c_ptr), value :: interp_grid
 
+      ! struct yac_interp_weights *
       type(c_ptr) :: yac_interp_method_do_search_c
     end function yac_interp_method_do_search_c
 
@@ -896,6 +914,7 @@ module yac_core
       real(kind=c_double), value    :: scaling_summand
       character(kind=c_char)        :: yaxt_exchanger_name
 
+      ! struct yac_interpolation *
       type(c_ptr) :: yac_interp_weights_get_interpolation_c
     end function yac_interp_weights_get_interpolation_c
 
