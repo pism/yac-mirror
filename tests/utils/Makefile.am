@@ -20,6 +20,7 @@ check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ = \
     test_duplicate_stencils_parallel.sh \
+    test_duplicate_stencils_parallel_c.sh \
     test_generate_cubed_sphere.sh \
     test_read_cube_csv.sh \
     test_read_fesom.sh \
@@ -56,7 +57,12 @@ endif ENABLE_FORTRAN_BINDINGS
 if TEST_MPI
 
 check_PROGRAMS += \
+    test_duplicate_stencils_parallel_c.x
+
+if ENABLE_FORTRAN_BINDINGS
+check_PROGRAMS += \
     test_duplicate_stencils_parallel.x
+endif ENABLE_FORTRAN_BINDINGS
 
 if HAVE_NETCDF
 
@@ -92,6 +98,7 @@ if !ENABLE_CONCURRENT_MPI_TESTS
 test_read_scrip_parallel.log: test_read_scrip_parallel_c.log
 test_read_scrip_parallel_c.log: test_read_icon_parallel.log
 test_read_icon_parallel.log: test_duplicate_stencils_parallel.log
+test_duplicate_stencils_parallel.log: test_duplicate_stencils_parallel_c.log
 endif
 endif
 
@@ -140,6 +147,10 @@ endif
 utest_FCDEPS = ../common/$(utest_mod) ../common/test_macros.inc
 
 endif ENABLE_FORTRAN_BINDINGS
+
+test_duplicate_stencils_parallel_x_LDADD = $(FCLDADD)
+test_duplicate_stencils_parallel_x_SOURCES = test_duplicate_stencils_parallel.F90 test_read_scrip_common.c test_read_scrip_common.h
+test_duplicate_stencils_parallel.$(OBJEXT): $(utest_FCDEPS)
 
 test_read_scrip_parallel_c_x_SOURCES = test_read_scrip_parallel_c.c test_read_scrip_common.c test_read_scrip_common.h
 
