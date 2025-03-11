@@ -1154,7 +1154,7 @@ static void determine_dist_edge_ranks(
   yac_size_t_2_pointer edge_to_cell =
     generate_edge_to_cell(
       grid_data->cell_to_edge, grid_data->num_vertices_per_cell,
-      NULL, num_cells, num_edges);
+      grid_data->core_cell_mask, num_cells, num_edges);
 
   // for all edges
   for (size_t i = 0; i < num_edges; ++i) {

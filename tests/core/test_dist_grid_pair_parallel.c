@@ -849,6 +849,56 @@ int main(int argc, char** argv) {
     MPI_Comm_free(&comm);
   }
 
+  // test on a single process
+  // (with duplicated cell)
+  {
+
+    // we only need 1 processes
+    int do_test = comm_rank < 1;
+    MPI_Comm comm;
+    MPI_Comm_split(MPI_COMM_WORLD, do_test, 0, &comm);
+
+    if (do_test) {
+
+      int comm_rank, comm_size;
+      MPI_Comm_rank(comm, &comm_rank);
+      MPI_Comm_size(comm, &comm_size);
+
+      double x_vertices[] = {-1.0,0.0,1.0,-0.5,0.5,0.0};
+      double y_vertices[] = {0.0,0.0,0.0,1.0,1.0,2.0};
+      int cell_to_vertex[][3] = {{0,1,3},{1,2,4},{1,4,3},{3,4,5},{1,4,3}};
+      int num_vertices_per_cell[] = {3,3,3,3,3};
+      size_t nbr_vertices = sizeof(x_vertices)/sizeof(x_vertices[0]);
+      size_t nbr_cells = sizeof(cell_to_vertex)/sizeof(cell_to_vertex[0]);
+
+      yac_int cell_ids[] = {0,1,2,3,4};
+      int core_cell_mask[] = {1,1,1,1,0};
+
+      struct yac_basic_grid_data grid_data[2];
+      char const * grid_names[2] = {"src_grid", "tgt_grid"};
+      struct yac_basic_grid * grids[2];
+
+      for (int i = 0; i < 2; ++i) {
+        grid_data[i] =
+          yac_generate_basic_grid_data_unstruct_deg(
+           nbr_vertices, nbr_cells, num_vertices_per_cell,
+           x_vertices, y_vertices, (int*)cell_to_vertex);
+        grid_data[i].cell_ids = TO_POINTER(cell_ids);
+        grid_data[i].core_cell_mask = TO_POINTER(core_cell_mask);
+        grids[i] = yac_basic_grid_new(grid_names[i], grid_data[i]);
+      }
+
+      struct yac_dist_grid_pair * grid_pair =
+        yac_dist_grid_pair_new(grids[0], grids[1], comm);
+
+      yac_dist_grid_pair_delete(grid_pair);
+      yac_basic_grid_delete(grids[1]);
+      yac_basic_grid_delete(grids[0]);
+    }
+
+    MPI_Comm_free(&comm);
+  }
+
   xt_finalize();
 
   MPI_Finalize();
