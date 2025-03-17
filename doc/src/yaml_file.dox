@@ -83,7 +83,10 @@ respective components are being ignored.
   - **output_grids** \anchor yaml_file_desc_output_grids
 
     Write out grids defined by the user to file in parallel (see \ref io_config_detail).
-    The user can provide a list of grids to be written to file
+    The user can provide a list of grids to be written to file.
+
+    The generated grid files can be visualised using the
+    \ref debug_grid2vtk tool.
 
     - **grid_name**
 
