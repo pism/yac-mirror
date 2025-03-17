@@ -172,7 +172,7 @@ respective components are being ignored.
     The weight file can be read in by the
     \ref interp_method_file "user-file interpolation method"
 
-    YAC will do the reading and writing of wight files in parallel.
+    YAC will do the reading and writing of weight files in parallel.
     This parallel IO can be configured as described here:
     \ref io_config_detail
 

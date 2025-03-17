@@ -11,7 +11,7 @@ In order to let YAC write out weight files the writing has to be enabled
 either through the interface or the \ref yaml_file "configuration file" by
 providing a weight file name.
 
-YAC will write out the wight file in parallel. This parallel output can be
+YAC will write out the weight file in parallel. This parallel output can be
 configured as described here: \ref io_config_detail
 
 \code{.yaml}

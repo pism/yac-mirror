@@ -1219,7 +1219,7 @@ extern double const YAC_FRAC_MASK_NO_VALUE;
      @param[in] ext_couple_config_id extended coupling configuration
      @param[in] weight_file name of a weight file
      @remark if (weight_file == NULL) no weight file will be written
-     @remark YAC will write out the wight file in parallel.
+     @remark YAC will write out the weight file in parallel.
              This parallel output can be configured as described here:
              \ref io_config_detail
  */
