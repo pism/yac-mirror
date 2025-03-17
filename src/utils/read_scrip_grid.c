@@ -846,6 +846,27 @@ void yac_read_scrip_grid_information(
     duplicated_cell_idx, orig_cell_idx, nbr_duplicated_cells, 1);
 }
 
+static int get_io_configuration(
+  MPI_Comm comm, int * io_rank_idx, int * num_io_ranks) {
+
+  int local_is_io, * io_ranks;
+  yac_get_io_ranks(comm, &local_is_io, &io_ranks, num_io_ranks);
+
+  int comm_rank;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+
+  *io_rank_idx = 0;
+  while ((*io_rank_idx < *num_io_ranks) &&
+          (comm_rank != io_ranks[*io_rank_idx]))
+    ++*io_rank_idx;
+  YAC_ASSERT(
+    !local_is_io || (*io_rank_idx < *num_io_ranks),
+    "ERROR(get_io_configuration): unable to determine io_rank_idx");
+  free(io_ranks);
+
+  return local_is_io;
+}
+
 static void yac_read_part_scrip_grid_information(
   char const * grid_filename, char const * mask_filename,
   MPI_Comm comm, char const * grid_name, int valid_mask_value,
@@ -886,21 +907,8 @@ static void yac_read_part_scrip_grid_information(
 
   } else {
 
-    // get io configuration
-    int local_is_io, * io_ranks, num_io_ranks;
-    yac_get_io_ranks(comm, &local_is_io, &io_ranks, &num_io_ranks);
-
-    int comm_rank;
-    yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
-
-    int io_rank_idx = 0;
-    while ((io_rank_idx < num_io_ranks) &&
-            (comm_rank != io_ranks[io_rank_idx]))
-      ++io_rank_idx;
-    YAC_ASSERT(
-      !local_is_io || (io_rank_idx < num_io_ranks),
-      "ERROR(yac_read_part_scrip_grid_information): "
-      "unable to determine io_rank_idx");
+    int io_rank_idx, num_io_ranks;
+    get_io_configuration(comm, &io_rank_idx, &num_io_ranks);
 
     int * cell_mask;
     size_t cell_mask_size;
@@ -948,8 +956,6 @@ static void yac_read_part_scrip_grid_information(
       mask_filename, grid_filename, grid_name)
 
     *cell_core_mask = cell_mask;
-
-    free(io_ranks);
   }
 }
 
