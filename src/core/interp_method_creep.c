@@ -271,6 +271,8 @@ static struct result_stencils * exchange_interp_results(
   struct result_stencil*(*result_get_stencil)(void*), size_t * pack_order,
   int * ranks, struct comm_stuff comm) {
 
+  char const * routine = "exchange_interp_results";
+
   // mark and count local results
   size_t local_count = 0;
   for (size_t i = 0; i < result_count; ++i) {
@@ -306,9 +308,8 @@ static struct result_stencils * exchange_interp_results(
       curr_num_results++;
     }
     num_results_per_rank[rank] = curr_num_results;
-    YAC_ASSERT(
-      curr_sendcount <= INT_MAX,
-      "ERROR(exchange_interp_results): pack size to big")
+    YAC_ASSERT_F(
+      curr_sendcount <= INT_MAX, "ERROR(%s): pack size to big", routine)
     comm.sendcounts[rank] = curr_sendcount;
   }
   free(pack_sizes);
@@ -331,7 +332,8 @@ static struct result_stencils * exchange_interp_results(
   // exchange result stencils
   yac_alltoallv_packed_p2p(
     send_buffer, comm.sendcounts, comm.sdispls+1,
-    recv_buffer, comm.recvcounts, comm.rdispls, comm.comm);
+    recv_buffer, comm.recvcounts, comm.rdispls, comm.comm,
+    routine, __LINE__);
   free(send_buffer);
 
   // unpack stencils
@@ -791,7 +793,8 @@ static void send_neigh_request(
     xmalloc(request_count * sizeof(*recv_neigh_global_ids));
   yac_alltoallv_yac_int_p2p(
     send_neigh_global_ids, comm.sendcounts, comm.sdispls+1,
-    recv_neigh_global_ids, comm.recvcounts, comm.rdispls, comm.comm);
+    recv_neigh_global_ids, comm.recvcounts, comm.rdispls, comm.comm,
+    "send_neigh_request", __LINE__);
   struct tgt_request * neigh_requests =
     xmalloc(request_count * sizeof(*neigh_requests));
   for (int i = 0, k = 0; i < comm.size; ++i) {
@@ -1145,6 +1148,8 @@ static size_t do_search_creep (struct interp_method * method,
                                size_t * tgt_points, size_t count,
                                struct yac_interp_weights * weights) {
 
+  char const * routine = "do_search_creep";
+
   struct interp_method_creep * creep_method =
     (struct interp_method_creep *)method;
 
@@ -1152,11 +1157,11 @@ static size_t do_search_creep (struct interp_method * method,
 
   if (max_creep_distance == 0) return 0;
 
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     (yac_interp_grid_get_tgt_field_location(interp_grid) == YAC_LOC_CELL) ||
     (yac_interp_grid_get_tgt_field_location(interp_grid) == YAC_LOC_CORNER),
-    "ERROR(do_search_creep): unsupported target field location "
-    "(has to be YAC_LOC_CELL or YAC_LOC_CORNER)")
+    "ERROR(%s): unsupported target field location "
+    "(has to be YAC_LOC_CELL or YAC_LOC_CORNER)", routine)
 
   MPI_Comm comm = yac_interp_grid_get_MPI_Comm(interp_grid);
   size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
@@ -1204,7 +1209,8 @@ static size_t do_search_creep (struct interp_method * method,
   yac_int * recv_global_ids = global_ids_buffer + send_count;
   yac_alltoallv_yac_int_p2p(
     send_global_ids, sendcounts, sdispls+1,
-    recv_global_ids + local_count, recvcounts, rdispls, comm);
+    recv_global_ids + local_count, recvcounts, rdispls, comm,
+    routine, __LINE__);
 
   // get local ids for received global ids
   size_t * temp_tgt_points =
@@ -1231,7 +1237,7 @@ static size_t do_search_creep (struct interp_method * method,
   // relocate interp_flag
   yac_alltoallv_int_p2p(
     temp_interp_flag + local_count, recvcounts, rdispls,
-    interp_flag, sendcounts, sdispls+1, comm);
+    interp_flag, sendcounts, sdispls+1, comm, routine, __LINE__);
 
   // count number of points that can be interpolated and reorder
   // tgt_points accordingly (interpolated first)

@@ -124,6 +124,8 @@ static size_t do_search_callback (struct interp_method * method,
                                   size_t * tgt_points, size_t count,
                                   struct yac_interp_weights * weights) {
 
+  char const * routine = "do_search_callback";
+
   struct interp_method_callback * method_callback =
     (struct interp_method_callback *)method;
 
@@ -222,7 +224,7 @@ static size_t do_search_callback (struct interp_method * method,
   yac_alltoallv_p2p(
     request_send_buffer, sendcounts, sdispls,
     request_recv_buffer, recvcounts, rdispls,
-    sizeof(*request_recv_buffer), request_data_dt, comm);
+    sizeof(*request_recv_buffer), request_data_dt, comm, routine, __LINE__);
   yac_mpi_call(MPI_Type_free(&request_data_dt), comm);
 
   yac_func_compute_weights compute_weights =
@@ -243,10 +245,9 @@ static size_t do_search_callback (struct interp_method * method,
 
   // the weight computation function should be available on
   // all source
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     (request_count == 0) || (compute_weights != NULL),
-    "ERROR(do_search_callback): "
-    "no callback routine defined on source process")
+    "ERROR(%s): no callback routine defined on source process", routine)
 
   // compute weights and store results
   for (size_t i = 0, k = 0; i < request_count; ++i) {
@@ -291,7 +292,8 @@ static size_t do_search_callback (struct interp_method * method,
   }
   yac_alltoallv_uint64_p2p(
     temp_num_results_per_src_field_per_tgt, recvcounts, rdispls,
-    num_results_per_src_field_per_tgt_uint64, sendcounts, sdispls,  comm);
+    num_results_per_src_field_per_tgt_uint64, sendcounts, sdispls,  comm,
+    routine, __LINE__);
 
   // set up comm buffers for exchanging of the interpolation results and
   // count the total number of weights per source field
@@ -332,10 +334,11 @@ static size_t do_search_callback (struct interp_method * method,
 
   // return interpolation results
   yac_alltoallv_dble_p2p(
-    temp_w, sendcounts, sdispls, w, recvcounts, rdispls, comm);
+    temp_w, sendcounts, sdispls, w, recvcounts, rdispls, comm,
+    routine, __LINE__);
   yac_alltoallv_yac_int_p2p(
     temp_global_ids, sendcounts, sdispls,
-    global_ids, recvcounts, rdispls, comm);
+    global_ids, recvcounts, rdispls, comm, routine, __LINE__);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
   free(temp_w);
   free(temp_global_ids);

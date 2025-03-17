@@ -1094,6 +1094,8 @@ static void remove_duplicated_vertices_parallel(
   size_t * nbr_vertices_, int * old_to_new_id, yac_int ** vertex_ids,
   MPI_Comm comm) {
 
+  char const * routine = "remove_duplicated_vertices_parallel";
+
   // remove the locally duplicated vertices
   struct point_with_index * sort_array =
     remove_duplicated_vertices_(
@@ -1139,7 +1141,7 @@ static void remove_duplicated_vertices_parallel(
   yac_alltoallv_p2p(
     sort_array, sendcounts, sdispls+1,
     dist_sort_array, recvcounts, rdispls,
-    sizeof(*sort_array), point_with_index_dt, comm);
+    sizeof(*sort_array), point_with_index_dt, comm, routine, __LINE__);
 
   for (size_t i = 0; i < recv_count; ++i) dist_sort_array[i].i = i;
 
@@ -1171,7 +1173,7 @@ static void remove_duplicated_vertices_parallel(
   yac_alltoallv_p2p(
     dist_sort_array, recvcounts, rdispls,
     sort_array, sendcounts, sdispls+1,
-    sizeof(*sort_array), point_with_index_dt, comm);
+    sizeof(*sort_array), point_with_index_dt, comm, routine, __LINE__);
   free(dist_sort_array);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
   yac_mpi_call(MPI_Type_free(&point_with_index_dt), comm);
@@ -1258,6 +1260,8 @@ static void detect_duplicated_cells_parallel(
   yac_int * cell_ids, size_t num_cells, yac_int * vertex_ids,
   MPI_Comm comm, size_t ** duplicated_cell_idx_,
   yac_int ** orig_cell_ids_, size_t * num_duplicated_cells_) {
+
+  char const * routine = "detect_duplicated_cells_parallel";
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -1366,12 +1370,12 @@ static void detect_duplicated_cells_parallel(
   yac_mpi_call(MPI_Type_commit(&cell_to_vertex_ids_dt), comm);
   yac_alltoallv_yac_int_p2p(
     send_local_cell_ids, sendcounts, sdispls,
-    dist_cell_ids, recvcounts, rdispls, comm);
+    dist_cell_ids, recvcounts, rdispls, comm, routine, __LINE__);
   yac_alltoallv_p2p(
     send_local_cell_to_vertex_ids, sendcounts, sdispls,
     dist_cell_vertex_ids, recvcounts, rdispls,
     max_num_vertices_per_cell * sizeof(*dist_cell_vertex_ids),
-    cell_to_vertex_ids_dt, comm);
+    cell_to_vertex_ids_dt, comm, routine, __LINE__);
   yac_mpi_call(MPI_Type_free(&cell_to_vertex_ids_dt), comm);
 
   // free some memory
@@ -1425,7 +1429,7 @@ static void detect_duplicated_cells_parallel(
   // redistribute cell ids
   yac_alltoallv_yac_int_p2p(
     dist_cell_ids, recvcounts, rdispls,
-    recv_local_cell_ids, sendcounts, sdispls, comm);
+    recv_local_cell_ids, sendcounts, sdispls, comm, routine, __LINE__);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
 
   // bring received local cell ids into original order and

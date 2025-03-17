@@ -818,6 +818,8 @@ static void redist_weight_file_data(
   struct link_data ** links, size_t * num_links,
   struct fixed_data ** fixed, size_t * num_fixed) {
 
+  char const * routine = "redist_weight_file_data";
+
   MPI_Comm comm = yac_interp_grid_get_MPI_Comm(interp_grid);
 
   int comm_size;
@@ -932,7 +934,8 @@ static void redist_weight_file_data(
   // exchange data
   yac_alltoallv_packed_p2p(
     send_pack_buffer, total_sendcounts, total_sdispls,
-    recv_pack_buffer, total_recvcounts, total_rdispls, comm);
+    recv_pack_buffer, total_recvcounts, total_rdispls, comm,
+    routine, __LINE__);
 
   size_t recv_tgt_count = 0, recv_link_count = 0, recv_fixed_count = 0;
   for (int i = 0; i < comm_size; ++i) {
@@ -1004,13 +1007,13 @@ static void redist_weight_file_data(
     while ((fixed_idx < recv_fixed_count) &&
            (recv_fixed[fixed_idx].tgt.global_id < curr_tgt)) ++fixed_idx;
 
-    YAC_ASSERT(
+    YAC_ASSERT_F(
       (link_idx >= recv_link_count) ||
       (recv_links[link_idx].tgt.global_id != curr_tgt) ||
       (fixed_idx >= recv_fixed_count) ||
       (recv_fixed[fixed_idx].tgt.global_id != curr_tgt),
-      "ERROR(redist_weight_file_data): inconsistent data in weight file;"
-      "link and fixed data available for a target point")
+      "ERROR(%s): inconsistent data in weight file;"
+      "link and fixed data available for a target point", routine)
     if ((link_idx < recv_link_count) &&
         (recv_links[link_idx].tgt.global_id == curr_tgt)) {
 
@@ -1058,7 +1061,7 @@ static void redist_weight_file_data(
 
   yac_alltoallv_int_p2p(
     send_pack_sizes, sendcounts, sdispls,
-    recv_pack_sizes, recvcounts, rdispls, comm);
+    recv_pack_sizes, recvcounts, rdispls, comm, routine, __LINE__);
 
   saccu = 0, raccu = 0;
   for (int i = 0, k = 0, l = 0; i < comm_size; ++i) {
@@ -1098,7 +1101,7 @@ static void redist_weight_file_data(
   yac_alltoallv_p2p(
     send_pack_buffer, sendcounts, sdispls,
     recv_pack_buffer, recvcounts, rdispls,
-    1, MPI_PACKED, comm);
+    1, MPI_PACKED, comm, routine, __LINE__);
 
   // unpack results
   for (size_t i = 0, offset = 0; i < tgt_count; ++i) {

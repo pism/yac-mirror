@@ -803,7 +803,8 @@ static void yac_interp_weights_redist_fixed(
   // redistribute fixed stencils to owners of respective target points
   yac_alltoallv_p2p(
     send_buffer, sendcounts, sdispls, recv_buffer, recvcounts, rdispls,
-    sizeof(*send_buffer), stencil_fixed_dt, comm);
+    sizeof(*send_buffer), stencil_fixed_dt, comm,
+    "yac_interp_weights_redist_fixed", __LINE__);
 
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
   yac_mpi_call(MPI_Type_free(&stencil_fixed_dt), comm);
@@ -1248,7 +1249,8 @@ static void yac_interp_weights_redist_direct(
   yac_alltoallv_p2p(
     send_stencil_buffer, sendcounts, sdispls,
     recv_stencil_buffer, recvcounts, rdispls,
-    sizeof(*stencil_buffer), stencil_direct_dt, comm);
+    sizeof(*stencil_buffer), stencil_direct_dt, comm,
+    "yac_interp_weights_redist_direct", __LINE__);
 
   yac_mpi_call(MPI_Type_free(&stencil_direct_dt), comm);
 
@@ -1283,7 +1285,8 @@ static void yac_interp_weights_redist_direct(
   yac_alltoallv_p2p(
     send_orig_pos_buffer, sendcounts, sdispls,
     recv_orig_pos_buffer, recvcounts, rdispls,
-    sizeof(*send_orig_pos_buffer), YAC_MPI_SIZE_T, comm);
+    sizeof(*send_orig_pos_buffer), YAC_MPI_SIZE_T, comm,
+    "yac_interp_weights_redist_direct", __LINE__);
 
   //---------------------------------------------------------------------------
   // store received stencils in interp data structure
@@ -1872,7 +1875,8 @@ static void yac_interp_weights_redist_direct_mf(
   yac_alltoallv_p2p(
     send_stencil_buffer, total_sendcounts, total_sdispls,
     recv_stencil_buffer, total_recvcounts, total_rdispls,
-    sizeof(*stencil_buffer), stencil_direct_mf_dt, comm);
+    sizeof(*stencil_buffer), stencil_direct_mf_dt, comm,
+    "yac_interp_weights_redist_direct_mf", __LINE__);
 
   yac_mpi_call(MPI_Type_free(&stencil_direct_mf_dt), comm);
 
@@ -1929,7 +1933,8 @@ static void yac_interp_weights_redist_direct_mf(
   yac_alltoallv_p2p(
     send_orig_pos_buffer, total_sendcounts, total_sdispls,
     recv_orig_pos_buffer, total_recvcounts, total_rdispls,
-    sizeof(*send_orig_pos_buffer), YAC_MPI_SIZE_T, comm);
+    sizeof(*send_orig_pos_buffer), YAC_MPI_SIZE_T, comm,
+    "yac_interp_weights_redist_direct_mf", __LINE__);
   free(size_t_buffer);
 
   //---------------------------------------------------------------------------
@@ -3007,7 +3012,7 @@ static struct interp_weight_stencil * exchange_stencils(
   // exchange stencils
   yac_alltoallv_packed_p2p(
     send_buffer, sendcounts, sdispls+1,
-    recv_buffer, recvcounts, rdispls, comm);
+    recv_buffer, recvcounts, rdispls, comm, "exchange_stencils", __LINE__);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
   free(send_buffer);
 
@@ -3035,13 +3040,14 @@ static struct interp_weight_stencil *  yac_interp_weights_get_stencils(
   struct yac_interp_weights * weights, size_t * stencil_indices,
   int * stencil_ranks, size_t count) {
 
+  char const * routine = "yac_interp_weights_get_stencils";
+
   MPI_Comm comm = weights->comm;
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  YAC_ASSERT(
-    count <= INT_MAX,
-    "ERROR(yac_interp_weights_get_stencils): count exceeds INT_MAX");
+  YAC_ASSERT_F(
+    count <= INT_MAX, "ERROR(%s): count exceeds INT_MAX", routine);
 
   size_t * reorder_idx = xmalloc(count * sizeof(*reorder_idx));
   for (size_t i = 0; i < count; ++i) reorder_idx[i] = i;
@@ -3066,15 +3072,15 @@ static struct interp_weight_stencil *  yac_interp_weights_get_stencils(
     send_stencil_indices[i] = stencil_indices[i];
   yac_alltoallv_size_t_p2p(
     send_stencil_indices, sendcounts, sdispls+1,
-    recv_stencil_indices, recvcounts, rdispls, comm);
+    recv_stencil_indices, recvcounts, rdispls, comm, routine, __LINE__);
 
   // exchange stencils
   size_t * exchange_stencil_indices =
     xmalloc(recv_count * sizeof(*exchange_stencil_indices));
   for (size_t i = 0; i < recv_count; ++i) {
-    YAC_ASSERT(
+    YAC_ASSERT_F(
       (size_t)(recv_stencil_indices[i]) < weights->stencils_size,
-      "ERROR(yac_interp_weights_get_stencils): invalid stencil index");
+      "ERROR(%s): invalid stencil index", routine);
     exchange_stencil_indices[i] = (size_t)(recv_stencil_indices[i]);
   }
   free(size_t_buffer);
@@ -3485,7 +3491,8 @@ static struct interp_weight_stencils_wsum_mf * redist_wsum_mf_stencils(
 
   // exchange stencils
   yac_alltoallv_packed_p2p(
-    send_buffer, sendcounts, sdispls, recv_buffer, recvcounts, rdispls, comm);
+    send_buffer, sendcounts, sdispls, recv_buffer, recvcounts, rdispls, comm,
+    "redist_wsum_mf_stencils", __LINE__);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
   free(send_buffer);
 
@@ -3777,7 +3784,8 @@ static Xt_redist * generate_halo_redists(
   // exchange original positions of the requested points
   yac_alltoallv_int_p2p(
     send_buffer, total_sendcounts, total_sdispls,
-    recv_buffer, total_recvcounts, total_rdispls, comm);
+    recv_buffer, total_recvcounts, total_rdispls, comm,
+    "generate_halo_redists", __LINE__);
 
   free(size_t_buffer);
 
@@ -3957,6 +3965,8 @@ static Xt_redist generate_redist_put_double(
   struct remote_point_infos * point_infos, size_t count, MPI_Comm comm,
   Xt_config redist_config) {
 
+  char const * routine = "generate_redist_put_double";
+
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
@@ -3969,9 +3979,8 @@ static Xt_redist generate_redist_put_double(
     struct remote_point_info * curr_point_infos =
       (curr_count == 1)?
         (&(point_infos[i].data.single)):(point_infos[i].data.multi);
-    YAC_ASSERT(
-      curr_count >= 1,
-      "ERROR(generate_redist_put_double): no owner found for global id")
+    YAC_ASSERT_F(
+      curr_count >= 1, "ERROR(%s): no owner found for global id", routine)
     for (int j = 0; j < curr_count; ++j)
       sendcounts[curr_point_infos[j].rank]++;
   }
@@ -3999,9 +4008,8 @@ static Xt_redist generate_redist_put_double(
     for (int j = 0; j < curr_count; ++j) {
       size_t pos = sdispls[curr_point_infos[j].rank + 1]++;
       size_t orig_pos = curr_point_infos[j].orig_pos;
-      YAC_ASSERT(
-        orig_pos <= INT_MAX,
-        "ERROR(generate_redist_put_double): offset not supported by MPI")
+      YAC_ASSERT_F(
+        orig_pos <= INT_MAX, "ERROR(%s): offset not supported by MPI", routine)
       send_buffer[pos] = (int)orig_pos;
       reorder_idx[pos] = i;
     }
@@ -4009,7 +4017,8 @@ static Xt_redist generate_redist_put_double(
 
   // exchange original positions of the points that have to updated
   yac_alltoallv_int_p2p(
-    send_buffer, sendcounts, sdispls, recv_buffer, recvcounts, rdispls, comm);
+    send_buffer, sendcounts, sdispls, recv_buffer, recvcounts, rdispls, comm,
+    routine, __LINE__);
 
   size_t nsend = 0;
   size_t nrecv = 0;
@@ -4944,7 +4953,8 @@ static void interpolation_raw_add_w_sum_mf(
   // exchange original positions of the requested points
   yac_alltoallv_size_t_p2p(
     send_buffer, total_sendcounts, total_sdispls,
-    recv_buffer, total_recvcounts, total_rdispls, comm);
+    recv_buffer, total_recvcounts, total_rdispls, comm,
+    "interpolation_raw_add_w_sum_mf", __LINE__);
 
   free(size_t_buffer);
 

@@ -92,9 +92,10 @@ void yac_duplicate_stencils(
   yac_int * tgt_orig_global_id, size_t * tgt_duplicated_idx,
   size_t nbr_duplicated, enum yac_location location) {
 
-  YAC_ASSERT(
-    location == YAC_LOC_CELL,
-    "ERROR(yac_duplicate_stencils): only supported for cells");
+  char const * routine = "yac_duplicate_stencils";
+
+  YAC_ASSERT_F(
+    location == YAC_LOC_CELL, "ERROR(%s): only supported for cells", routine);
 
   yac_int * duplicated_global_ids =
     xmalloc(nbr_duplicated * sizeof(*duplicated_global_ids));
@@ -160,7 +161,7 @@ void yac_duplicate_stencils(
   yac_alltoallv_p2p(
     dup_send_buffer, sendcounts, sdispls,
     dup_recv_buffer, recvcounts, rdispls,
-    sizeof(*dup_send_buffer), dup_info_dt, comm);
+    sizeof(*dup_send_buffer), dup_info_dt, comm, routine, __LINE__);
   yac_mpi_call(MPI_Type_free(&dup_info_dt), comm);
   dup_recv_buffer =
     xrealloc(dup_recv_buffer, dup_info_count * sizeof(*dup_recv_buffer));
@@ -197,7 +198,7 @@ void yac_duplicate_stencils(
   yac_alltoallv_p2p(
     stencil_send_buffer, sendcounts, sdispls,
     stencil_recv_buffer, recvcounts, rdispls,
-    sizeof(*stencil_send_buffer), stencil_info_dt, comm);
+    sizeof(*stencil_send_buffer), stencil_info_dt, comm, routine, __LINE__);
   yac_mpi_call(MPI_Type_free(&stencil_info_dt), comm);
   stencil_recv_buffer =
     xrealloc(

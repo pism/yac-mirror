@@ -131,7 +131,7 @@ void yac_mpi_error(int error_code, MPI_Comm comm) {
 void yac_alltoallv_p2p(
   void const * send_buffer, size_t const * sendcounts, size_t const * sdispls,
   void * recv_buffer, size_t const * recvcounts, size_t const * rdispls,
-  size_t dt_size, MPI_Datatype dt, MPI_Comm comm) {
+  size_t dt_size, MPI_Datatype dt, MPI_Comm comm, char const * caller, int line) {
 
 #define USE_P2P_ALLTOALLV
 #ifdef USE_P2P_ALLTOALLV
@@ -151,8 +151,9 @@ void yac_alltoallv_p2p(
       if (sendcounts[i] > 0) {
         YAC_ASSERT_F(
           sendcounts[i] <= INT_MAX,
-          "ERROR(yac_alltoallv_p2p): sendcounts[%d] = %zu exceeds INT_MAX (%d)",
-          i, sendcounts[i], (int)INT_MAX)
+          "ERROR(%s(%d)::yac_alltoallv_p2p): "
+          "sendcounts[%d] = %zu exceeds INT_MAX (%d)",
+          caller, line, i, sendcounts[i], (int)INT_MAX)
         yac_mpi_call(
           MPI_Isend(
             (void const *)((unsigned char *)send_buffer +
@@ -164,8 +165,9 @@ void yac_alltoallv_p2p(
       if (recvcounts[i] > 0) {
         YAC_ASSERT_F(
           recvcounts[i] <= INT_MAX,
-          "ERROR(yac_alltoallv_p2p): recvcounts[%d] = %zu exceeds INT_MAX (%d)",
-          i, recvcounts[i], (int)INT_MAX)
+          "ERROR(%s(%d)::yac_alltoallv_p2p): "
+          "recvcounts[%d] = %zu exceeds INT_MAX (%d)",
+          caller, line, i, recvcounts[i], (int)INT_MAX)
         yac_mpi_call(
           MPI_Irecv(
             (void *)((unsigned char *)recv_buffer +
@@ -189,20 +191,24 @@ void yac_alltoallv_p2p(
   for (int i = 0; i < comm_size; ++i) {
     YAC_ASSERT_F(
       sendcounts[i] <= INT_MAX,
-      "ERROR(yac_alltoallv_p2p): sendcounts[%d] = %zu exceeds INT_MAX (%d)",
-      i, sendcounts[i], (int)INT_MAX)
+      "ERROR(%s(%d)::yac_alltoallv_p2p): "
+      "sendcounts[%d] = %zu exceeds INT_MAX (%d)",
+      caller, line, i, sendcounts[i], (int)INT_MAX)
     YAC_ASSERT_F(
       sdispls[i] <= INT_MAX,
-      "ERROR(yac_alltoallv_p2p): sdispls[%d] = %zu exceeds INT_MAX (%d)",
-      i, sdispls[i], (int)INT_MAX)
+      "ERROR(%s(%d)::yac_alltoallv_p2p): "
+      "sdispls[%d] = %zu exceeds INT_MAX (%d)",
+      caller, line, i, sdispls[i], (int)INT_MAX)
     YAC_ASSERT_F(
       recvcounts[i] <= INT_MAX,
-      "ERROR(yac_alltoallv_p2p): recvcounts[%d] = %zu exceeds INT_MAX (%d)",
-      i, recvcounts[i], (int)INT_MAX)
+      "ERROR(%s(%d)::yac_alltoallv_p2p): "
+      "recvcounts[%d] = %zu exceeds INT_MAX (%d)",
+      caller, line, i, recvcounts[i], (int)INT_MAX)
     YAC_ASSERT_F(
       rdispls[i] <= INT_MAX,
-      "ERROR(yac_alltoallv_p2p): rdispls[%d] = %zu exceeds INT_MAX (%d)",
-      i, rdispls[i], (int)INT_MAX)
+      "ERROR(%s(%d)::yac_alltoallv_p2p): "
+      "rdispls[%d] = %zu exceeds INT_MAX (%d)",
+      caller, line, i, rdispls[i], (int)INT_MAX)
     int_sendcounts[i] = (int)(sendcounts[i]);
     int_sdispls[i] = (int)(sdispls[i]);
     int_recvcounts[i] = (int)(recvcounts[i]);
@@ -219,11 +225,11 @@ void yac_alltoallv_p2p(
   void yac_alltoallv_ ## NAME ## _p2p( \
     TYPE const * send_buffer, size_t const * sendcounts, size_t const * sdispls, \
     TYPE * recv_buffer, size_t const * recvcounts, size_t const * rdispls, \
-    MPI_Comm comm) { \
+    MPI_Comm comm, char const * caller, int line) { \
     yac_alltoallv_p2p( \
       (void const *)send_buffer, sendcounts, sdispls, \
       (void *)recv_buffer, recvcounts, rdispls, \
-      TYPE_SIZE, MPI_TYPE, comm); \
+      TYPE_SIZE, MPI_TYPE, comm, caller, line); \
   }
 
 YAC_ALLTOALL_P2P_TYPE(int, int, sizeof(int), MPI_INT)

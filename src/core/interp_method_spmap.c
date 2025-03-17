@@ -475,6 +475,8 @@ static void read_cell_areas(
   int * required_cell_areas, char const * type,
   double * cell_areas) {
 
+  char const * routine = "read_cell_areas";
+
   size_t num_cells = basic_grid_data->count[YAC_LOC_CELL];
 
   // get io configuration
@@ -489,9 +491,9 @@ static void read_cell_areas(
   while ((io_rank_idx < num_io_ranks) &&
           (comm_rank != io_ranks[io_rank_idx]))
     ++io_rank_idx;
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     !local_is_io || (io_rank_idx < num_io_ranks),
-    "ERROR(read_cell_areas): unable to determine io_rank_idx");
+    "ERROR(%s): unable to determine io_rank_idx", routine);
 
   double * dist_cell_areas;
   size_t dist_cell_areas_global_size;
@@ -522,15 +524,15 @@ static void read_cell_areas(
     if (required_cell_areas[i]) {
       YAC_ASSERT_F(
         global_cell_ids[i] >= min_global_id,
-        "ERROR(read_cell_areas): %s global id %" XT_INT_FMT " is smaller than "
+        "ERROR(%s): %s global id %" XT_INT_FMT " is smaller than "
         "the minimum global id provided by the user (%" XT_INT_FMT ")",
-        type, global_cell_ids[i], min_global_id);
+        routine, type, global_cell_ids[i], min_global_id);
       size_t idx = (size_t)(global_cell_ids[i] - min_global_id);
       YAC_ASSERT_F(
         idx < dist_cell_areas_global_size,
-        "ERROR(read_cell_areas): %s global id %" XT_INT_FMT " exceeds "
+        "ERROR(%s): %s global id %" XT_INT_FMT " exceeds "
         "available size of array \"%s\" in file \"%s\" "
-        "(min_global_id %" XT_INT_FMT ")", type, global_cell_ids[i],
+        "(min_global_id %" XT_INT_FMT ")", routine, type, global_cell_ids[i],
         file_config.varname, file_config.filename, file_config.min_global_id);
       global_idx[j] = idx;
       reorder_idx[j] = i;
@@ -557,7 +559,7 @@ static void read_cell_areas(
   yac_alltoallv_p2p(
     global_idx, sendcounts, sdispls+1,
     request_global_idx, recvcounts, rdispls,
-    sizeof(*global_idx), YAC_MPI_SIZE_T, comm);
+    sizeof(*global_idx), YAC_MPI_SIZE_T, comm, routine, __LINE__);
   free(global_idx);
 
   // pack requested cell areas
@@ -578,7 +580,7 @@ static void read_cell_areas(
   yac_alltoallv_p2p(
     requested_cell_areas, recvcounts, rdispls,
     temp_cell_areas, sendcounts, sdispls+1,
-    sizeof(*requested_cell_areas), MPI_DOUBLE, comm);
+    sizeof(*requested_cell_areas), MPI_DOUBLE, comm, routine, __LINE__);
   free(requested_cell_areas);
 
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);

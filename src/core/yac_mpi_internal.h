@@ -41,7 +41,7 @@ struct yac_group_comm {
 void yac_alltoallv_ ## N ## _p2p( \
   T const * send_buffer, size_t const * sendcounts, size_t const * sdispls, \
   T * recv_buffer, size_t const * recvcounts, size_t const * rdispls, \
-  MPI_Comm comm); \
+  MPI_Comm comm, char const * routine, int line); \
 
 YAC_ALLTOALLV_P2P_DEC(int, int)
 YAC_ALLTOALLV_P2P_DEC(yac_int, yac_int)
@@ -55,7 +55,8 @@ YAC_ALLTOALLV_P2P_DEC(size_t, size_t)
 void yac_alltoallv_p2p(
   void const * send_buffer, size_t const * sendcounts, size_t const * sdispls,
   void * recv_buffer, size_t const * recvcounts, size_t const * rdispls,
-  size_t dt_size, MPI_Datatype dt, MPI_Comm comm);
+  size_t dt_size, MPI_Datatype dt, MPI_Comm comm,
+  char const * caller, int line);
 
 void yac_alltoallv_p2p_group(
   void const * send_buffer, int const * sendcounts, int const * sdispls,
