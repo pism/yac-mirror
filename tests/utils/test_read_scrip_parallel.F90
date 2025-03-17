@@ -63,6 +63,11 @@ PROGRAM main
   ! ===================================================================
   CALL test_yac_read_scrip_cloud_basic_grid_parallel()
 
+  ! ===================================================================
+  ! yac_read_scrip_basic_grid_parallel_2
+  ! ===================================================================
+  CALL test_yac_read_scrip_basic_grid_parallel_2()
+
   CALL MPI_Finalize(ierror)
 
   CALL stop_test
@@ -177,5 +182,94 @@ CONTAINS
     END IF
 
   END SUBROUTINE test_yac_read_scrip_cloud_basic_grid_parallel
+
+  SUBROUTINE test_yac_read_scrip_basic_grid_parallel_2()
+
+    IMPLICIT NONE
+
+    CHARACTER(KIND=c_char,LEN=*), PARAMETER :: grid_name = &
+      "dummy_grid" // c_null_char
+    CHARACTER(KIND=c_char,LEN=*), PARAMETER :: grid_filename = &
+      "test_read_scrip_parallel_2_grids.nc" // c_null_char
+    CHARACTER(KIND=c_char,LEN=*), PARAMETER :: mask_filename = &
+      "test_read_scrip_parallel_2_masks.nc" // c_null_char
+
+    INTEGER(KIND=C_INT) :: with_corner
+    INTEGER(KIND=C_INT), PARAMETER :: valid_mask_value = 0_c_int
+    INTEGER(KIND=C_INT), PARAMETER :: use_ll_edges = 0_c_int
+
+    INTEGER(KIND=C_SIZE_T) :: cell_coord_idx
+    TYPE(C_PTR)            :: duplicated_cell_idx
+    TYPE(C_PTR)            :: orig_cell_global_id
+    INTEGER(KIND=C_SIZE_T) :: nbr_duplicated_cells
+
+    INTEGER(KIND=C_SIZE_T) :: vertex_coord_idx
+    TYPE(C_PTR)            :: duplicated_vertex_idx
+    TYPE(C_PTR)            :: orig_vertex_global_id
+    INTEGER(KIND=C_SIZE_T) :: nbr_duplicated_vertices
+
+
+    TYPE(C_PTR) :: scrip_grid
+    TYPE(C_PTR) :: scrip_cloud_grid
+
+    ! write dummy scrip grid file
+    IF (comm_rank == 0) THEN
+      with_corner = 1_c_int
+      CALL write_dummy_grid_file_c( &
+        grid_name, grid_filename, mask_filename, with_corner, &
+        360_c_size_t, 180_c_size_t, (/0.0_c_double, 360.0_c_double/), &
+        (/-90.0_c_double, 90.0_c_double/))
+    END IF
+    CALL MPI_Barrier(MPI_COMM_WORLD, ierror)
+
+    scrip_grid = &
+      yac_read_scrip_basic_grid_parallel_2_c( &
+        grid_filename, mask_filename, MPI_COMM_WORLD, grid_name, &
+        valid_mask_value, grid_name, use_ll_edges, cell_coord_idx, &
+        duplicated_cell_idx, orig_cell_global_id, nbr_duplicated_cells)
+
+    CALL yac_free_c(duplicated_cell_idx)
+    CALL yac_free_c(orig_cell_global_id)
+
+    CALL yac_basic_grid_delete_c(scrip_grid)
+
+    ! delete dummy scrip grid file
+    CALL MPI_Barrier(MPI_COMM_WORLD, ierror)
+    IF (comm_rank == 0) THEN
+      CALL C_UNLINK(grid_filename)
+      CALL C_UNLINK(mask_filename)
+    END IF
+
+    CALL MPI_Barrier(MPI_COMM_WORLD, ierror)
+
+    ! write dummy scrip cloud grid file
+    IF (comm_rank == 0) THEN
+      with_corner = 0_c_int
+      CALL write_dummy_grid_file_c( &
+        grid_name, grid_filename, mask_filename, with_corner, &
+        380_c_size_t, 180_c_size_t, (/0.0_c_double, 380.0_c_double/), &
+        (/-90.0_c_double, 90.0_c_double/))
+    END IF
+    CALL MPI_Barrier(MPI_COMM_WORLD, ierror)
+
+    scrip_cloud_grid = &
+      yac_read_scrip_basic_grid_parallel_2_c( &
+        grid_filename, mask_filename, MPI_COMM_WORLD, grid_name, &
+        valid_mask_value, grid_name, use_ll_edges, vertex_coord_idx, &
+        duplicated_vertex_idx, orig_vertex_global_id, nbr_duplicated_vertices)
+
+    CALL yac_free_c(duplicated_vertex_idx)
+    CALL yac_free_c(orig_vertex_global_id)
+
+    CALL yac_basic_grid_delete_c(scrip_cloud_grid)
+
+    ! delete dummy scrip grid file
+    CALL MPI_Barrier(MPI_COMM_WORLD, ierror)
+    IF (comm_rank == 0) THEN
+      CALL C_UNLINK(grid_filename)
+      CALL C_UNLINK(mask_filename)
+    END IF
+
+  END SUBROUTINE test_yac_read_scrip_basic_grid_parallel_2
 
 END PROGRAM main
