@@ -176,6 +176,9 @@ respective components are being ignored.
     This parallel IO can be configured as described here:
     \ref io_config_detail
 
+    The contents of weight files can be visualised.\n
+    (for more information see \ref weight_files)
+
   - **mapping_side** (optional; default value *source*)
 
     Specifies at which component the weights will be stored and applied to the data

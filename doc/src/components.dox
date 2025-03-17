@@ -102,7 +102,8 @@ vtk-file, which can easily be visualised using
 
 Based on weight files created by YAC, this tool can generate a VTK-file, which
 can be used to visualise weights using
-<a href="https://www.paraview.org/">Paraview</a>.
+<a href="https://www.paraview.org/">Paraview</a>.<br>
+(for more Information see \ref weight_files)
 
 \section grid_utils grid_utils.py
 
@@ -110,7 +111,8 @@ Contains functionallity for handling grid files in Python.
 
 \section plot_weights plot_weights.py
 
-Tool for plotting weights and weight stencils from YAC-created weight files.
+Tool for plotting weights and weight stencils from YAC-created weight files.<br>
+(for more Information see \ref weight_files)
 
 <hr>
 
