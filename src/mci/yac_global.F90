@@ -3153,6 +3153,129 @@ subroutine yac_fdef_grid_cloud_dble ( grid_name,  &
 
 end subroutine yac_fdef_grid_cloud_dble
 
+!> Definition of a 2d regular rotated grid
+!! @param[in]  grid_name         grid name
+!! @param[in]  nbr_vertices      number of cells in each dimension
+!! @param[in]  cyclic            cyclic behavior of cells in each dimension
+!! @param[in]  x_vertices_real   longitudes of vertices
+!! @param[in]  y_vertices_real   latitudes of vertices
+!! @param[in]  x_north_pole_real longitudes of north pole in radians
+!! @param[in]  y_north_pole_real latitudes of north pole in radians
+!! @param[out] grid_id           grid identifier
+subroutine yac_fdef_grid_reg2d_rot_real ( grid_name,         &
+                                          nbr_vertices,      &
+                                          cyclic,            &
+                                          x_vertices_real,   &
+                                          y_vertices_real,   &
+                                          x_north_pole_real, &
+                                          y_north_pole_real, &
+                                          grid_id )
+
+  use yac, dummy => yac_fdef_grid_reg2d_rot_real
+
+  implicit none
+
+  character(len=*), intent(in) :: grid_name
+  integer, intent(in)  :: nbr_vertices(2)
+  integer, intent(in)  :: cyclic(2)
+  real, intent(in)     :: x_vertices_real(nbr_vertices(1))
+  real, intent(in)     :: y_vertices_real(nbr_vertices(2))
+  real, intent(in)     :: x_north_pole_real
+  real, intent(in)     :: y_north_pole_real
+  integer, intent(out) :: grid_id
+
+  double precision     ::  x_vertices(nbr_vertices(1))
+  double precision     ::  y_vertices(nbr_vertices(2))
+  double precision     ::  x_north_pole
+  double precision     ::  y_north_pole
+
+  x_vertices(:) = dble(x_vertices_real(:))
+  y_vertices(:) = dble(y_vertices_real(:))
+
+  x_north_pole = dble(x_north_pole_real)
+  y_north_pole = dble(y_north_pole_real)
+
+  call yac_fdef_grid_reg2d_rot_dble ( grid_name,    &
+                                      nbr_vertices, &
+                                      cyclic,       &
+                                      x_vertices,   &
+                                      y_vertices,   &
+                                      x_north_pole, &
+                                      y_north_pole, &
+                                      grid_id )
+
+end subroutine yac_fdef_grid_reg2d_rot_real
+
+!> Definition of a 2d regular rotated grid
+!! @param[in]  grid_name    grid name
+!! @param[in]  nbr_vertices number of cells in each dimension
+!! @param[in]  cyclic       cyclic behavior of cells in each dimension
+!! @param[in]  x_vertices   longitudes of vertices
+!! @param[in]  y_vertices   latitudes of vertices
+!! @param[in]  x_north_pole longitudes of north pole in radians
+!! @param[in]  y_north_pole latitudes of north pole in radians
+!! @param[out] grid_id      grid identifier
+subroutine yac_fdef_grid_reg2d_rot_dble ( grid_name,    &
+                                          nbr_vertices, &
+                                          cyclic,       &
+                                          x_vertices,   &
+                                          y_vertices,   &
+                                          x_north_pole, &
+                                          y_north_pole, &
+                                          grid_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use yac, dummy => yac_fdef_grid_reg2d_rot_dble
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_grid_reg2d_rot_c ( grid_name,    &
+                                            nbr_vertices, &
+                                            cyclic,       &
+                                            x_vertices,   &
+                                            y_vertices,   &
+                                            x_north_pole, &
+                                            y_north_pole, &
+                                            grid_id )     &
+           bind ( c, name='yac_cdef_grid_reg2d_rot' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_double
+
+       character ( kind=c_char ), dimension(*) :: grid_name
+       integer ( kind=c_int    )               :: nbr_vertices(2)
+       integer ( kind=c_int    )               :: cyclic(2)
+       real    ( kind=c_double )               :: x_vertices(nbr_vertices(1))
+       real    ( kind=c_double )               :: y_vertices(nbr_vertices(2))
+       real    ( kind=c_double ), value        :: x_north_pole
+       real    ( kind=c_double ), value        :: y_north_pole
+       integer ( kind=c_int    )               :: grid_id
+
+     end subroutine yac_cdef_grid_reg2d_rot_c
+
+  end interface
+
+  character(len=*), intent(in) :: grid_name
+  integer, intent(in)          :: nbr_vertices(2)
+  integer, intent(in)          :: cyclic(2)
+  double precision, intent(in) :: x_vertices(nbr_vertices(1))
+  double precision, intent(in) :: y_vertices(nbr_vertices(2))
+  double precision, intent(in) :: x_north_pole
+  double precision, intent(in) :: y_north_pole
+  integer, intent(out)         :: grid_id
+
+  call yac_cdef_grid_reg2d_rot_c ( TRIM(grid_name) // c_null_char, &
+                                   nbr_vertices,                   &
+                                   cyclic,                         &
+                                   x_vertices,                     &
+                                   y_vertices,                     &
+                                   x_north_pole,                   &
+                                   y_north_pole,                   &
+                                   grid_id )
+
+end subroutine yac_fdef_grid_reg2d_rot_dble
+
 ! ------------------------- set global_index ------------------------------
 
 subroutine yac_fset_global_index ( global_index, &

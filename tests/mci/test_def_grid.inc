@@ -46,6 +46,9 @@ program test_def_grid
   integer :: cell_to_edge(nbr_vertices_per_cell,nbr_cells)
   integer :: edge_to_vertex(2,nbr_edges)
 
+  real(wp) :: x_north_pole
+  real(wp) :: y_north_pole
+
   call start_test("def_grid")
 
   call yac_finit ( )
@@ -526,6 +529,35 @@ program test_def_grid
                        x_vertices,            &
                        y_vertices,            &
                        grid_id)
+
+  print *, ' def_grid returned grid_id ', grid_id
+  call test ( grid_id /= -99 )
+
+  ! regular 2d rotated grid
+
+  !  3-------4-------5
+  !  |       |       |
+  !  |   0   |   1   |
+  !  |       |       |
+  !  0-------1-------2
+
+  x_vertices(1) = 0.0
+  x_vertices(2) = 1.0
+  x_vertices(3) = 2.0
+  y_vertices(1) = 0.0
+  y_vertices(2) = 1.0
+
+  x_north_pole = 180.0
+  y_north_pole = 45.0
+
+  call yac_fdef_grid ( 'grid_reg2d_rot', &
+                       nbr_vertices_2d,  &
+                       cyclic,           &
+                       x_vertices,       &
+                       y_vertices,       &
+                       x_north_pole,     &
+                       y_north_pole,     &
+                       grid_id )
 
   print *, ' def_grid returned grid_id ', grid_id
   call test ( grid_id /= -99 )

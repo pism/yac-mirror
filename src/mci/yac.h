@@ -922,6 +922,69 @@ extern double const YAC_FRAC_MASK_NO_VALUE;
                                 double *y_points,
                                 int *grid_id);
 
+/** Definition of a rotated 2d regular grid
+
+     @param[in]  grid_name    name of the grid
+     @param[in]  nbr_vertices 2d array containing the number of vertices in each dimension
+     @param[in]  cyclic       2d array containing information about cyclic behaviour in each dimension
+     @param[in]  x_vertices   array of vertex longitudes, in radians
+     @param[in]  y_vertices   array of vertex latitudes, in radians
+     @param[in]  x_north_pole longitude of the rotated north pole, in radians
+     @param[in]  y_north_pole longitude of the rotated north pole, in radians
+     @param[out] grid_id      id of generated grid
+     @remark
+       - This call generate a grid with the following basic grid data:
+         \code{.c}
+         size_t internal_nbr_cells_2d[2];
+         size_t internal_nbr_vertices_2d[2];
+
+         if (cyclic[0]) {
+           internal_nbr_cells_2d[0] = nbr_vertices[0];
+           internal_nbr_cells_2d[1] = nbr_vertices[1] - 1;
+           internal_nbr_vertices_2d[0] = nbr_vertices[0];
+           internal_nbr_vertices_2d[1] = nbr_vertices[1];
+         } else {
+           internal_nbr_cells_2d[0] = nbr_vertices[0] - 1;
+           internal_nbr_cells_2d[1] = nbr_vertices[1] - 1;
+           internal_nbr_vertices_2d[0] = nbr_vertices[0];
+           internal_nbr_vertices_2d[1] = nbr_vertices[1];
+         }
+
+         size_t internal_nbr_cells =
+           internal_nbr_cells_2d[0] * internal_nbr_cells_2d[1];
+         size_t internal_nbr_vertices =
+           internal_nbr_vertices_2d[0] * internal_nbr_vertices_2d[1];
+         size_t internal_nbr_edges =
+           internal_nbr_cells_2d[1] * internal_nbr_vertices_2d[0] +
+           internal_nbr_cells_2d[0] * internal_nbr_vertices_2d[1];
+
+         double * internal_x_vertices =
+           malloc(internal_nbr_vertices * sizeof(*internal_x_vertices));
+         double * internal_y_vertices =
+           malloc(internal_nbr_vertices * sizeof(*internal_y_vertices));
+
+         for (size_t i = 0, k = 0; i < nbr_vertices[1]; ++i) {
+           for (size_t j = 0; j < nbr_vertices[0]; ++j, ++k) {
+             double x_vertex_rot, y_vertex_rot;
+             rotate(
+               x_vertices[j], y_vertices[i], &x_vertex_rot, &y_vertex_rot);
+             internal_x_vertices[k] = x_vertex_rot;
+             internal_y_vertices[k] = y_vertex_rot;
+           }
+         }
+         \endcode
+       - The edges of the grid follow great circles.
+       - See \ref phase_def_grid_edge_ordering
+*/
+     void yac_cdef_grid_reg2d_rot ( const char * grid_name,
+                                    int nbr_vertices[2],
+                                    int cyclic[2],
+                                    double *x_vertices,
+                                    double *y_vertices,
+                                    double x_north_pole,
+                                    double y_north_pole,
+                                    int *grid_id);
+
 /* -------------------------------------------------------------------------------- */
 
 /** Set global ids for a grid

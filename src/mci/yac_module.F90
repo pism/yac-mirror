@@ -1163,6 +1163,64 @@ module yac
 
      end subroutine yac_fdef_grid_cloud_dble
 
+     !> Definition of a 2d regular rotated grid
+     !! @param[in]  grid_name    grid name
+     !! @param[in]  nbr_vertices number of vertices in each dimension
+     !! @param[in]  cyclic       cyclic behavior of cells in each dimension
+     !! @param[in]  x_vertices   longitudes of vertices in radians
+     !! @param[in]  y_vertices   latitudes of vertices in radians
+     !! @param[in]  x_north_pole longitudes of north pole in radians
+     !! @param[in]  y_north_pole latitudes of north pole in radians
+     !! @param[out] grid_id      grid identifier
+     subroutine yac_fdef_grid_reg2d_rot_real ( grid_name,    &
+                                               nbr_vertices, &
+                                               cyclic,       &
+                                               x_vertices,   &
+                                               y_vertices,   &
+                                               x_north_pole, &
+                                               y_north_pole, &
+                                               grid_id)
+
+       character(len=*), intent(in) :: grid_name
+       integer, intent(in)          :: nbr_vertices(2)
+       integer, intent(in)          :: cyclic(2)
+       real, intent(in)             :: x_vertices(nbr_vertices(1))
+       real, intent(in)             :: y_vertices(nbr_vertices(2))
+       real, intent(in)             :: x_north_pole
+       real, intent(in)             :: y_north_pole
+       integer, intent(out)         :: grid_id
+
+     end subroutine yac_fdef_grid_reg2d_rot_real
+
+     !> Definition of a 2d regular rotated grid
+     !! @param[in]  grid_name    grid name
+     !! @param[in]  nbr_vertices number of vertices in each dimension
+     !! @param[in]  cyclic       cyclic behavior of cells in each dimension
+     !! @param[in]  x_vertices   longitudes of vertices in radians
+     !! @param[in]  y_vertices   latitudes of vertices in radians
+     !! @param[in]  x_north_pole longitudes of north pole in radians
+     !! @param[in]  y_north_pole latitudes of north pole in radians
+     !! @param[out] grid_id      grid identifier
+     subroutine yac_fdef_grid_reg2d_rot_dble ( grid_name,    &
+                                               nbr_vertices, &
+                                               cyclic,       &
+                                               x_vertices,   &
+                                               y_vertices,   &
+                                               x_north_pole, &
+                                               y_north_pole, &
+                                               grid_id)
+
+       character(len=*), intent(in) :: grid_name
+       integer, intent(in)          :: nbr_vertices(2)
+       integer, intent(in)          :: cyclic(2)
+       double precision, intent(in) :: x_vertices(nbr_vertices(1))
+       double precision, intent(in) :: y_vertices(nbr_vertices(2))
+       double precision, intent(in) :: x_north_pole
+       double precision, intent(in) :: y_north_pole
+       integer, intent(out)         :: grid_id
+
+     end subroutine yac_fdef_grid_reg2d_rot_dble
+
   end interface yac_fdef_grid
 
   !> \example test_def_points_real.F90

@@ -4626,6 +4626,26 @@ void yac_cdef_grid_cloud(
 
 /* ---------------------------------------------------------------------- */
 
+void yac_cdef_grid_reg2d_rot(
+  const char * grid_name, int nbr_vertices[2], int cyclic[2],
+  double *x_vertices, double *y_vertices,
+  double x_north_pole, double y_north_pole, int *grid_id) {
+
+  size_t nbr_vertices_size_t[2] =
+    {(size_t)nbr_vertices[0], (size_t)nbr_vertices[1]};
+
+  check_x_vertices(x_vertices, nbr_vertices[0], "yac_cdef_grid_reg2d_rot");
+  check_y_vertices(y_vertices, nbr_vertices[1], "yac_cdef_grid_reg2d_rot");
+
+  *grid_id =
+    yac_add_grid(
+      grid_name, yac_generate_basic_grid_data_reg_2d_rot(
+                   nbr_vertices_size_t, cyclic, x_vertices, y_vertices,
+                   x_north_pole, y_north_pole));
+}
+
+/* ---------------------------------------------------------------------- */
+
 void yac_cset_global_index(
   int const * global_index, int location, int grid_id) {
 
