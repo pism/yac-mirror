@@ -466,7 +466,7 @@ module yac_utils
     function yac_read_scrip_generic_basic_grid_parallel_c( &
       grid_filename, mask_filename, comm, grid_name, valid_mask_value, name, &
       use_ll_edges, point_coord_idx, duplicated_point_idx, &
-      orig_point_global_id, nbr_duplicated_points) &
+      orig_point_global_id, nbr_duplicated_points, point_location) &
       bind ( c, name='yac_read_scrip_generic_basic_grid_parallel_f2c' )
 
       use, intrinsic :: iso_c_binding
@@ -484,6 +484,7 @@ module yac_utils
       type(c_ptr)                            :: duplicated_point_idx ! size_t **
       type(c_ptr)                            :: orig_point_global_id ! yac_int **
       integer(kind=c_size_t)                 :: nbr_duplicated_points
+      integer(kind=c_int)                    :: point_location
 
       ! struct yac_basic_grid *
       type(c_ptr) :: yac_read_scrip_generic_basic_grid_parallel_c

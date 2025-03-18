@@ -83,13 +83,17 @@ int main(void) {
             gridname, valid_mask_value, gridname,
             0, &cell_coord_idx, &duplicated_cell_idx,
             &orig_cell_global_ids, &nbr_duplicated_cells);
-      else
+      else {
+        int point_location;
         scrip_grid =
           yac_read_scrip_generic_basic_grid_parallel(
             grid_filename, mask_filename, MPI_COMM_WORLD,
             gridname, valid_mask_value, gridname,
             0, &cell_coord_idx, &duplicated_cell_idx,
-            &orig_cell_global_ids, &nbr_duplicated_cells);
+            &orig_cell_global_ids, &nbr_duplicated_cells, &point_location);
+        if (point_location != YAC_LOC_CELL)
+          PUT_ERR("error in yac_read_scrip_generic_basic_grid_parallel")
+      }
 
       free(duplicated_cell_idx);
       free(orig_cell_global_ids);
@@ -166,12 +170,16 @@ int main(void) {
             grid_filename, mask_filename, MPI_COMM_WORLD, DUMMY_GRID_NAME, 0,
             DUMMY_GRID_NAME, &vertex_coord_idx, &duplicated_vertex_idx,
             &orig_vertex_global_ids, &nbr_duplicated_vertices);
-      else
+      else {
+        int point_location;
         scrip_cloud_grid =
           yac_read_scrip_generic_basic_grid_parallel(
             grid_filename, mask_filename, MPI_COMM_WORLD, DUMMY_GRID_NAME, 0,
             DUMMY_GRID_NAME, 0, &vertex_coord_idx, &duplicated_vertex_idx,
-            &orig_vertex_global_ids, &nbr_duplicated_vertices);
+            &orig_vertex_global_ids, &nbr_duplicated_vertices, &point_location);
+        if (point_location != YAC_LOC_CORNER)
+          PUT_ERR("error in yac_read_scrip_generic_basic_grid_parallel");
+      }
 
 #ifdef WRITE_VTK_GRID_FILE
       char vtk_gridname[64];

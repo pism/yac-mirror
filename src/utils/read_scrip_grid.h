@@ -218,6 +218,9 @@ struct yac_basic_grid * yac_read_scrip_cloud_basic_grid_parallel(
  * @param[out] duplicated_point_idx  indices of all duplicated cells
  * @param[out] orig_point_global_ids global ids of the original cells
  * @param[out] nbr_duplicated_points number of duplicated cells
+ * @param[out] point_location        YAC_LOC_CELL or YAC_LOC_CORNER, depending
+ *                                   on whether corner information was
+ *                                   available or not
  * @return basic grid
  * @remark This routine will allocate the arrays duplicated_point_idx and
  *         orig_point_global_ids. The user is responsible for freeing them.
@@ -229,6 +232,6 @@ struct yac_basic_grid * yac_read_scrip_generic_basic_grid_parallel(
   MPI_Comm comm, char const * grid_name, int valid_mask_value,
   char const * name, int use_ll_edges, size_t * point_coord_idx,
   size_t ** duplicated_point_idx, yac_int ** orig_point_global_ids,
-  size_t * nbr_duplicated_points);
+  size_t * nbr_duplicated_points, int * point_location);
 
 // YAC PUBLIC HEADER STOP

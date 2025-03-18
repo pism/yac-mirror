@@ -208,6 +208,7 @@ CONTAINS
     TYPE(C_PTR)            :: orig_vertex_global_id
     INTEGER(KIND=C_SIZE_T) :: nbr_duplicated_vertices
 
+    INTEGER(KIND=C_INT)    :: point_location
 
     TYPE(C_PTR) :: scrip_grid
     TYPE(C_PTR) :: scrip_cloud_grid
@@ -226,7 +227,10 @@ CONTAINS
       yac_read_scrip_generic_basic_grid_parallel_c( &
         grid_filename, mask_filename, MPI_COMM_WORLD, grid_name, &
         valid_mask_value, grid_name, use_ll_edges, cell_coord_idx, &
-        duplicated_cell_idx, orig_cell_global_id, nbr_duplicated_cells)
+        duplicated_cell_idx, orig_cell_global_id, nbr_duplicated_cells, &
+        point_location)
+
+    CALL test(point_location == INT(YAC_LOC_CELL, C_INT))
 
     CALL yac_free_c(duplicated_cell_idx)
     CALL yac_free_c(orig_cell_global_id)
@@ -256,7 +260,10 @@ CONTAINS
       yac_read_scrip_generic_basic_grid_parallel_c( &
         grid_filename, mask_filename, MPI_COMM_WORLD, grid_name, &
         valid_mask_value, grid_name, use_ll_edges, vertex_coord_idx, &
-        duplicated_vertex_idx, orig_vertex_global_id, nbr_duplicated_vertices)
+        duplicated_vertex_idx, orig_vertex_global_id, nbr_duplicated_vertices, &
+        point_location)
+
+    CALL test(point_location == INT(YAC_LOC_CORNER, C_INT))
 
     CALL yac_free_c(duplicated_vertex_idx)
     CALL yac_free_c(orig_vertex_global_id)
