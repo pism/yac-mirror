@@ -1253,7 +1253,7 @@ static int check_corner_information(
   return contains_corner_information;
 }
 
-struct yac_basic_grid * yac_read_scrip_basic_grid_parallel_2(
+struct yac_basic_grid * yac_read_scrip_generic_basic_grid_parallel(
   char const * grid_filename, char const * mask_filename,
   MPI_Comm comm, char const * grid_name, int valid_mask_value,
   char const * name, int use_ll_edges, size_t * point_coord_idx,
@@ -1271,13 +1271,13 @@ struct yac_basic_grid * yac_read_scrip_basic_grid_parallel_2(
         duplicated_point_idx, orig_point_global_ids, nbr_duplicated_points);
   else
     return
-    yac_read_scrip_cloud_basic_grid_parallel(
-      grid_filename, mask_filename, comm, grid_name,
-      valid_mask_value, name, point_coord_idx, duplicated_point_idx,
-      orig_point_global_ids, nbr_duplicated_points);
+      yac_read_scrip_cloud_basic_grid_parallel(
+        grid_filename, mask_filename, comm, grid_name,
+        valid_mask_value, name, point_coord_idx, duplicated_point_idx,
+        orig_point_global_ids, nbr_duplicated_points);
 }
 
-struct yac_basic_grid * yac_read_scrip_basic_grid_parallel_2_f2c(
+struct yac_basic_grid * yac_read_scrip_generic_basic_grid_parallel_f2c(
   char const * grid_filename, char const * mask_filename,
   MPI_Fint comm, char const * grid_name, int valid_mask_value,
   char const * name, int use_ll_edges, size_t * point_coord_idx,
@@ -1285,7 +1285,7 @@ struct yac_basic_grid * yac_read_scrip_basic_grid_parallel_2_f2c(
   size_t * nbr_duplicated_points) {
 
   return
-    yac_read_scrip_basic_grid_parallel_2(
+    yac_read_scrip_generic_basic_grid_parallel(
       grid_filename, mask_filename, MPI_Comm_f2c(comm), grid_name,
       valid_mask_value, name, use_ll_edges, point_coord_idx,
       duplicated_point_idx, orig_point_global_ids, nbr_duplicated_points);
@@ -1943,7 +1943,7 @@ struct yac_basic_grid * yac_read_scrip_cloud_basic_grid_parallel(
   return NULL;
 }
 
-struct yac_basic_grid * yac_read_scrip_basic_grid_parallel_2(
+struct yac_basic_grid * yac_read_scrip_generic_basic_grid_parallel(
   char const * grid_filename, char const * mask_filename,
   MPI_Comm comm, char const * grid_name, int valid_mask_value,
   char const * name, int use_ll_edges, size_t * point_coord_idx,
@@ -1962,7 +1962,7 @@ struct yac_basic_grid * yac_read_scrip_basic_grid_parallel_2(
    UNUSED(orig_point_global_ids);
    UNUSED(nbr_duplicated_points);
    die(
-     "ERROR(yac_read_scrip_basic_grid_parallel_2): "
+     "ERROR(yac_read_scrip_generic_basic_grid_parallel): "
      "YAC is built without the NetCDF support");
 
   return NULL;
@@ -2045,7 +2045,7 @@ struct yac_basic_grid * yac_read_scrip_cloud_basic_grid_parallel_f2c(
    return NULL;
 }
 
-struct yac_basic_grid * yac_read_scrip_basic_grid_parallel_2_f2c(
+struct yac_basic_grid * yac_read_scrip_generic_basic_grid_parallel_f2c(
   char const * grid_filename, char const * mask_filename,
   MPI_Fint comm, char const * grid_name, int valid_mask_value,
   char const * name, int use_ll_edges, size_t * point_coord_idx,
@@ -2064,7 +2064,7 @@ struct yac_basic_grid * yac_read_scrip_basic_grid_parallel_2_f2c(
    UNUSED(orig_point_global_ids);
    UNUSED(nbr_duplicated_points);
    die(
-     "ERROR(yac_read_scrip_basic_grid_parallel_2_f2c): "
+     "ERROR(yac_read_scrip_generic_basic_grid_parallel_f2c): "
      "YAC is built without the NetCDF support");
    return NULL;
 }

@@ -64,9 +64,9 @@ PROGRAM main
   CALL test_yac_read_scrip_cloud_basic_grid_parallel()
 
   ! ===================================================================
-  ! yac_read_scrip_basic_grid_parallel_2
+  ! yac_read_scrip_generic_basic_grid_parallel
   ! ===================================================================
-  CALL test_yac_read_scrip_basic_grid_parallel_2()
+  CALL test_yac_read_scrip_generic_basic_grid_parallel()
 
   CALL MPI_Finalize(ierror)
 
@@ -183,7 +183,7 @@ CONTAINS
 
   END SUBROUTINE test_yac_read_scrip_cloud_basic_grid_parallel
 
-  SUBROUTINE test_yac_read_scrip_basic_grid_parallel_2()
+  SUBROUTINE test_yac_read_scrip_generic_basic_grid_parallel()
 
     IMPLICIT NONE
 
@@ -223,7 +223,7 @@ CONTAINS
     CALL MPI_Barrier(MPI_COMM_WORLD, ierror)
 
     scrip_grid = &
-      yac_read_scrip_basic_grid_parallel_2_c( &
+      yac_read_scrip_generic_basic_grid_parallel_c( &
         grid_filename, mask_filename, MPI_COMM_WORLD, grid_name, &
         valid_mask_value, grid_name, use_ll_edges, cell_coord_idx, &
         duplicated_cell_idx, orig_cell_global_id, nbr_duplicated_cells)
@@ -253,7 +253,7 @@ CONTAINS
     CALL MPI_Barrier(MPI_COMM_WORLD, ierror)
 
     scrip_cloud_grid = &
-      yac_read_scrip_basic_grid_parallel_2_c( &
+      yac_read_scrip_generic_basic_grid_parallel_c( &
         grid_filename, mask_filename, MPI_COMM_WORLD, grid_name, &
         valid_mask_value, grid_name, use_ll_edges, vertex_coord_idx, &
         duplicated_vertex_idx, orig_vertex_global_id, nbr_duplicated_vertices)
@@ -270,6 +270,6 @@ CONTAINS
       CALL C_UNLINK(mask_filename)
     END IF
 
-  END SUBROUTINE test_yac_read_scrip_basic_grid_parallel_2
+  END SUBROUTINE test_yac_read_scrip_generic_basic_grid_parallel
 
 END PROGRAM main

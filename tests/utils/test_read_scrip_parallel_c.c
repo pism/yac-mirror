@@ -85,7 +85,7 @@ int main(void) {
             &orig_cell_global_ids, &nbr_duplicated_cells);
       else
         scrip_grid =
-          yac_read_scrip_basic_grid_parallel_2(
+          yac_read_scrip_generic_basic_grid_parallel(
             grid_filename, mask_filename, MPI_COMM_WORLD,
             gridname, valid_mask_value, gridname,
             0, &cell_coord_idx, &duplicated_cell_idx,
@@ -168,7 +168,7 @@ int main(void) {
             &orig_vertex_global_ids, &nbr_duplicated_vertices);
       else
         scrip_cloud_grid =
-          yac_read_scrip_basic_grid_parallel_2(
+          yac_read_scrip_generic_basic_grid_parallel(
             grid_filename, mask_filename, MPI_COMM_WORLD, DUMMY_GRID_NAME, 0,
             DUMMY_GRID_NAME, 0, &vertex_coord_idx, &duplicated_vertex_idx,
             &orig_vertex_global_ids, &nbr_duplicated_vertices);
