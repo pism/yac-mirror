@@ -674,8 +674,8 @@ module yac
      !! @param[in]  nbr_cells             number of cells
      !! @param[in]  nbr_connections       total size of cell_to_vertex
      !! @param[in]  nbr_vertices_per_cell number of vertices for each cell
-     !! @param[in]  x_vertices            longitudes of vertices
-     !! @param[in]  y_vertices            latitudes of vertices
+     !! @param[in]  x_vertices            longitudes of vertices in radians
+     !! @param[in]  y_vertices            latitudes of vertices in radians
      !! @param[in]  cell_to_vertex        connectivity between vertices and cells\n
      !!                                   (the vertex indices per cell have to be in
      !!                                   clockwise or counterclockwise ordering)
@@ -717,8 +717,8 @@ module yac
      !! @param[in]  nbr_cells             number of cells
      !! @param[in]  nbr_connections       total size of cell_to_vertex
      !! @param[in]  nbr_vertices_per_cell number of vertices for each cell
-     !! @param[in]  x_vertices            longitudes of vertices
-     !! @param[in]  y_vertices            latitudes of vertices
+     !! @param[in]  x_vertices            longitudes of vertices in radians
+     !! @param[in]  y_vertices            latitudes of vertices in radians
      !! @param[in]  cell_to_vertex        connectivity between vertices and cells\n
      !!                                   (the vertex indices per cell have to be in
      !!                                   clockwise or counterclockwise ordering)
@@ -759,8 +759,8 @@ module yac
      !! @param[in]  nbr_vertices          number of vertices
      !! @param[in]  nbr_cells             number of cells
      !! @param[in]  nbr_vertices_per_cell number of vertices for each cell
-     !! @param[in]  x_vertices            longitudes of vertices
-     !! @param[in]  y_vertices            latitudes of vertices
+     !! @param[in]  x_vertices            longitudes of vertices in radians
+     !! @param[in]  y_vertices            latitudes of vertices in radians
      !! @param[in]  cell_to_vertex        connectivity between vertices and cells\n
      !!                                   (the vertex indices per cell have to be
      !!                                   in clockwise or counterclockwise ordering)
@@ -800,8 +800,8 @@ module yac
      !! @param[in]  nbr_vertices          number of vertices
      !! @param[in]  nbr_cells             number of cells
      !! @param[in]  nbr_vertices_per_cell number of vertices for each cell
-     !! @param[in]  x_vertices            longitudes of vertices
-     !! @param[in]  y_vertices            latitudes of vertices
+     !! @param[in]  x_vertices            longitudes of vertices in radians
+     !! @param[in]  y_vertices            latitudes of vertices in radians
      !! @param[in]  cell_to_vertex        connectivity between vertices and cells\n
      !!                                   (the vertex indices per cell have to be
      !!                                   in clockwise or counterclockwise ordering)
@@ -843,8 +843,8 @@ module yac
      !! @param[in]  nbr_edges          number of edges
      !! @param[in]  nbr_connections    total size of cell_to_edge
      !! @param[in]  nbr_edges_per_cell number of edges for each cell
-     !! @param[in]  x_vertices         longitudes of vertices
-     !! @param[in]  y_vertices         latitudes of vertices
+     !! @param[in]  x_vertices         longitudes of vertices in radians
+     !! @param[in]  y_vertices         latitudes of vertices in radians
      !! @param[in]  cell_to_edge       connectivity between edges and cells\n
      !!                                (the edge indices per cell have to be
      !!                                in clockwise or counterclockwise ordering)
@@ -892,8 +892,8 @@ module yac
      !! @param[in]  nbr_edges          number of edges
      !! @param[in]  nbr_connections    total size of cell_to_edge
      !! @param[in]  nbr_edges_per_cell number of edges for each cell
-     !! @param[in]  x_vertices         longitudes of vertices
-     !! @param[in]  y_vertices         latitudes of vertices
+     !! @param[in]  x_vertices         longitudes of vertices in radians
+     !! @param[in]  y_vertices         latitudes of vertices in radians
      !! @param[in]  cell_to_edge       connectivity between edges and cells\n
      !!                                (the edge indices per cell have to be
      !!                                in clockwise or counterclockwise ordering)
@@ -940,8 +940,8 @@ module yac
      !! @param[in]  nbr_cells          number of cells
      !! @param[in]  nbr_edges          number of edges
      !! @param[in]  nbr_edges_per_cell number of edges for each cell
-     !! @param[in]  x_vertices         longitudes of vertices
-     !! @param[in]  y_vertices         latitudes of vertices
+     !! @param[in]  x_vertices         longitudes of vertices in radians
+     !! @param[in]  y_vertices         latitudes of vertices in radians
      !! @param[in]  cell_to_edge       connectivity between edges and cells\n
      !!                                (the edge indices per cell have to be
      !!                                in clockwise or counterclockwise ordering)
@@ -987,8 +987,8 @@ module yac
      !! @param[in]  nbr_cells          number of cells
      !! @param[in]  nbr_edges          number of edges
      !! @param[in]  nbr_edges_per_cell number of edges for each cell
-     !! @param[in]  x_vertices         longitudes of vertices
-     !! @param[in]  y_vertices         latitudes of vertices
+     !! @param[in]  x_vertices         longitudes of vertices in radians
+     !! @param[in]  y_vertices         latitudes of vertices in radians
      !! @param[in]  cell_to_edge       connectivity between edges and cells\n
      !!                                (the edge indices per cell have to be
      !!                                in clockwise or counterclockwise ordering)
@@ -1031,8 +1031,8 @@ module yac
      !! @param[in]  grid_name    grid name
      !! @param[in]  nbr_vertices number of cells in each dimension
      !! @param[in]  cyclic       cyclic behavior of cells in each dimension
-     !! @param[in]  x_vertices   longitudes of vertices
-     !! @param[in]  y_vertices   latitudes of vertices
+     !! @param[in]  x_vertices   longitudes of vertices in radians
+     !! @param[in]  y_vertices   latitudes of vertices in radians
      !! @param[out] grid_id      grid identifier
      subroutine yac_fdef_grid_curve2d_real ( grid_name,             &
                                              nbr_vertices,          &
@@ -1056,8 +1056,8 @@ module yac
      !! @param[in]  grid_name    grid name
      !! @param[in]  nbr_vertices number of cells in each dimension
      !! @param[in]  cyclic       cyclic behavior of cells in each dimension
-     !! @param[in]  x_vertices   longitudes of vertices
-     !! @param[in]  y_vertices   latitudes of vertices
+     !! @param[in]  x_vertices   longitudes of vertices in radians
+     !! @param[in]  y_vertices   latitudes of vertices in radians
      !! @param[out] grid_id      grid identifier
      subroutine yac_fdef_grid_curve2d_dble ( grid_name,             &
                                              nbr_vertices,          &
@@ -1081,8 +1081,8 @@ module yac
      !! @param[in]  grid_name    grid name
      !! @param[in]  nbr_vertices number of vertices in each dimension
      !! @param[in]  cyclic       cyclic behavior of cells in each dimension
-     !! @param[in]  x_vertices   longitudes of vertices
-     !! @param[in]  y_vertices   latitudes of vertices
+     !! @param[in]  x_vertices   longitudes of vertices in radians
+     !! @param[in]  y_vertices   latitudes of vertices in radians
      !! @param[out] grid_id      grid identifier
      subroutine yac_fdef_grid_reg2d_real ( grid_name,             &
                                            nbr_vertices,          &
@@ -1104,8 +1104,8 @@ module yac
      !! @param[in]  grid_name    grid name
      !! @param[in]  nbr_vertices number of vertices in each dimension
      !! @param[in]  cyclic       cyclic behavior of cells in each dimension
-     !! @param[in]  x_vertices   longitudes of vertices
-     !! @param[in]  y_vertices   latitudes of vertices
+     !! @param[in]  x_vertices   longitudes of vertices in radians
+     !! @param[in]  y_vertices   latitudes of vertices in radians
      !! @param[out] grid_id      grid identifier
      subroutine yac_fdef_grid_reg2d_dble ( grid_name,             &
                                            nbr_vertices,          &
@@ -1126,8 +1126,8 @@ module yac
      !> Definition of a grid consisting of a cloud of points
      !! @param[in]  grid_name  grid name
      !! @param[in]  nbr_points number of points in each dimension
-     !! @param[in]  x_points   longitudes of points
-     !! @param[in]  y_points   latitudes of points
+     !! @param[in]  x_points   longitudes of points in radians
+     !! @param[in]  y_points   latitudes of points in radians
      !! @param[out] grid_id    grid identifier
      subroutine yac_fdef_grid_cloud_real ( grid_name,  &
                                            nbr_points, &
@@ -1146,8 +1146,8 @@ module yac
      !> Definition of a grid consisting of a cloud of points
      !! @param[in]  grid_name  grid name
      !! @param[in]  nbr_points number of points in each dimension
-     !! @param[in]  x_points   longitudes of points
-     !! @param[in]  y_points   latitudes of points
+     !! @param[in]  x_points   longitudes of points in radians
+     !! @param[in]  y_points   latitudes of points in radians
      !! @param[out] grid_id    grid identifier
      subroutine yac_fdef_grid_cloud_dble ( grid_name,  &
                                            nbr_points, &
@@ -1192,8 +1192,8 @@ module yac
        integer, intent(in)  :: grid_id                      !< [IN]  grid identifier
        integer, intent(in)  :: nbr_points(2)                !< [IN]  number of points
        integer, intent(in)  :: location                     !< [IN]  location, one of center/edge/vertex
-       real, intent(in)     :: x_points_real(nbr_points(1)) !< [IN]  longitudes of points
-       real, intent(in)     :: y_points_real(nbr_points(2)) !< [IN]  latitudes of points
+       real, intent(in)     :: x_points_real(nbr_points(1)) !< [IN]  longitudes of points in radians
+       real, intent(in)     :: y_points_real(nbr_points(2)) !< [IN]  latitudes of points in radians
        integer, intent(out) :: point_id                     !< [OUT] point identifier
 
      end subroutine yac_fdef_points_reg2d_real
@@ -1208,8 +1208,8 @@ module yac
        integer, intent(in)  :: grid_id                         !< [IN]  grid identifier
        integer, intent(in)  :: nbr_points(2)                   !< [IN]  number of points
        integer, intent(in)  :: location                        !< [IN]  location, one of center/edge/vertex
-       double precision, intent(in) :: x_points(nbr_points(1)) !< [IN]  longitudes of points
-       double precision, intent(in) :: y_points(nbr_points(2)) !< [IN]  latitudes of points
+       double precision, intent(in) :: x_points(nbr_points(1)) !< [IN]  longitudes of points in radians
+       double precision, intent(in) :: y_points(nbr_points(2)) !< [IN]  latitudes of points in radians
        integer, intent(out) :: point_id                        !< [OUT] point identifier
 
      end subroutine yac_fdef_points_reg2d_dble
@@ -1225,9 +1225,9 @@ module yac
        integer, intent(in)  :: nbr_points(2)        !< [IN]  number of points
        integer, intent(in)  :: location             !< [IN]  location, one of center/edge/vertex
        real, intent(in)     :: &
-         x_points_real(nbr_points(1),nbr_points(2)) !< [IN]  longitudes of points
+         x_points_real(nbr_points(1),nbr_points(2)) !< [IN]  longitudes of points in radians
        real, intent(in)     :: &
-         y_points_real(nbr_points(1),nbr_points(2)) !< [IN]  latitudes of points
+         y_points_real(nbr_points(1),nbr_points(2)) !< [IN]  latitudes of points in radians
        integer, intent(out) :: point_id             !< [OUT] point identifier
 
      end subroutine yac_fdef_points_curve2d_real
@@ -1243,9 +1243,9 @@ module yac
        integer, intent(in)  :: nbr_points(2)   !< [IN]  number of points
        integer, intent(in)  :: location        !< [IN]  location, one of center/edge/vertex
        double precision, intent(in) :: &
-         x_points(nbr_points(1),nbr_points(2)) !< [IN]  longitudes of points
+         x_points(nbr_points(1),nbr_points(2)) !< [IN]  longitudes of points in radians
        double precision, intent(in) :: &
-         y_points(nbr_points(1),nbr_points(2)) !< [IN]  latitudes of points
+         y_points(nbr_points(1),nbr_points(2)) !< [IN]  latitudes of points in radians
        integer, intent(out) :: point_id        !< [OUT] point identifier
 
      end subroutine yac_fdef_points_curve2d_dble
@@ -1260,8 +1260,8 @@ module yac
        integer, intent(in)  :: grid_id                   !< [IN]  grid identifier
        integer, intent(in)  :: nbr_points                !< [IN]  number of points
        integer, intent(in)  :: location                  !< [IN]  location, one of center/edge/vertex
-       real, intent(in)     :: x_points_real(nbr_points) !< [IN]  longitudes of points
-       real, intent(in)     :: y_points_real(nbr_points) !< [IN]  latitudes of points
+       real, intent(in)     :: x_points_real(nbr_points) !< [IN]  longitudes of points in radians
+       real, intent(in)     :: y_points_real(nbr_points) !< [IN]  latitudes of points in radians
        integer, intent(out) :: point_id                  !< [OUT] point identifier
 
      end subroutine yac_fdef_points_unstruct_real
@@ -1276,8 +1276,8 @@ module yac
        integer, intent(in)  :: grid_id                      !< [IN]  grid identifier
        integer, intent(in)  :: nbr_points                   !< [IN]  number of points
        integer, intent(in)  :: location                     !< [IN]  location, one of center/edge/vertex
-       double precision, intent(in) :: x_points(nbr_points) !< [IN]  longitudes of points
-       double precision, intent(in) :: y_points(nbr_points) !< [IN]  latitudes of points
+       double precision, intent(in) :: x_points(nbr_points) !< [IN]  longitudes of points in radians
+       double precision, intent(in) :: y_points(nbr_points) !< [IN]  latitudes of points in radians
        integer, intent(out) :: point_id                     !< [OUT] point identifier
 
      end subroutine yac_fdef_points_unstruct_dble
