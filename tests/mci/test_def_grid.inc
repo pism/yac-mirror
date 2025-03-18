@@ -502,6 +502,34 @@ program test_def_grid
   print *, ' def_grid returned grid_id ', grid_id
   call test ( grid_id /= -99 )
 
+  ! cloud grid
+
+  !  5       6
+  !
+  !
+  !
+  !  3       4
+  !
+  !
+  !
+  !  1       2
+
+  x_vertices(1) = -0.5; y_vertices(1) =  1.0
+  x_vertices(2) =  0.5; y_vertices(2) =  1.0
+  x_vertices(3) = -0.5; y_vertices(3) =  0.0
+  x_vertices(4) =  0.5; y_vertices(4) =  0.0
+  x_vertices(5) = -0.5; y_vertices(5) = -1.0
+  x_vertices(6) =  0.5; y_vertices(6) = -1.0
+
+  call yac_fdef_grid ( 'grid_cloud',          &
+                       nbr_vertices,          &
+                       x_vertices,            &
+                       y_vertices,            &
+                       grid_id)
+
+  print *, ' def_grid returned grid_id ', grid_id
+  call test ( grid_id /= -99 )
+
   call yac_ffinalize
 
   call stop_test

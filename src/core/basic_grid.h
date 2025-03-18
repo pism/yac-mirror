@@ -136,6 +136,10 @@ void yac_basic_grid_to_file_parallel(
 void yac_basic_grid_compute_cell_areas(
   struct yac_basic_grid * grid, double * cell_areas);
 
+void yac_rotate_coordinates(
+  yac_coordinate_pointer coordinates, size_t num_coordinates,
+  double north_pole[3]);
+
 // YAC PUBLIC HEADER STOP
 
 #endif // BASIC_GRID_H
