@@ -17,6 +17,9 @@ PROGRAM main
 
   INTEGER :: ierror
 
+  REAL(kind=c_double), PARAMETER :: &
+    YAC_RAD = 0.017453292519943295769_c_double ! M_PI / 180
+
   TYPE(c_ptr) :: basic_grid_empty
   TYPE(c_ptr) :: basic_grid_reg_2d
   TYPE(c_ptr) :: basic_grid_reg_2d_deg
@@ -32,6 +35,8 @@ PROGRAM main
   TYPE(c_ptr) :: basic_grid_unstruct_edge_ll_deg
   TYPE(c_ptr) :: basic_grid_cloud
   TYPE(c_ptr) :: basic_grid_cloud_deg
+  TYPE(c_ptr) :: basic_grid_reg_2d_rot
+  TYPE(c_ptr) :: basic_grid_reg_2d_rot_deg
   INTEGER(kind=c_size_t) :: num_cells
   INTEGER(kind=c_size_t) :: num_corners
   INTEGER(kind=c_size_t) :: num_edges
@@ -296,6 +301,32 @@ PROGRAM main
   CALL test(num_cells == 0_c_int)
   CALL test(num_corners == 4_c_int)
   CALL test(num_edges == 0_c_int)
+
+  ! rotated regular 2d grid (rad coords)
+  basic_grid_reg_2d_rot = &
+    yac_basic_grid_reg_2d_rot_new_c( &
+      "reg_2d_grid_deg" // c_null_char, &
+      (/2_c_size_t, 2_c_size_t/), (/0_c_int, 0_c_int/), &
+      (/-0.5_c_double, 0.5_c_double/) * YAC_RAD, &
+      (/-0.5_c_double, 0.5_c_double/) * YAC_RAD, &
+      180.0_c_double * YAC_RAD, 45.0_c_double * YAC_RAD)
+  num_corners = &
+    yac_basic_grid_get_data_size_c( &
+      basic_grid_reg_2d_rot, INT(YAC_LOC_CORNER, c_int))
+  CALL test(num_corners == 4_c_int)
+
+  ! rotated regular 2d grid (deg coords)
+  basic_grid_reg_2d_rot_deg = &
+    yac_basic_grid_reg_2d_rot_deg_new_c( &
+      "reg_2d_grid_deg" // c_null_char, &
+      (/2_c_size_t, 2_c_size_t/), (/0_c_int, 0_c_int/), &
+      (/-0.5_c_double, 0.5_c_double/), &
+      (/-0.5_c_double, 0.5_c_double/), &
+      180.0_c_double, 45.0_c_double)
+  num_corners = &
+    yac_basic_grid_get_data_size_c( &
+      basic_grid_reg_2d_rot_deg, INT(YAC_LOC_CORNER, c_int))
+  CALL test(num_corners == 4_c_int)
 
   ! adding field coordinates and masks
   cell_coord_idx = &

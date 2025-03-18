@@ -46,6 +46,7 @@ libyac_core_a_SOURCES = \
     grid_reg2d.c \
     grid_reg2d_common.c \
     grid_reg2d_common.h \
+    grid_reg2d_rot.c \
     grid_unstruct.c \
     interp_grid.c \
     interp_grid.h \

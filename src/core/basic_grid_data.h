@@ -97,6 +97,16 @@ struct yac_basic_grid_data yac_generate_basic_grid_data_cloud(
 struct yac_basic_grid_data yac_generate_basic_grid_data_cloud_deg(
   size_t nbr_points, double * x_points, double * y_points);
 
+struct yac_basic_grid_data yac_generate_basic_grid_data_reg_2d_rot(
+  size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices,
+  double north_pole_lon, double north_pole_lat);
+
+struct yac_basic_grid_data yac_generate_basic_grid_data_reg_2d_rot_deg(
+  size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices,
+  double north_pole_lon, double north_pole_lat);
+
 void yac_basic_grid_data_compute_cell_areas(
   struct yac_basic_grid_data grid, double * cell_areas);
 

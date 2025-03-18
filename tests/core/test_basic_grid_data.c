@@ -304,6 +304,74 @@ static void test_grid_data_3x3_cloud(
   check_basic_grid_data(grid, ref_grid_data, grid_name);
 }
 
+static void test_grid_data_3x3_reg2d_rot(
+  struct yac_basic_grid_data grid, char * grid_name,
+  double rot_axis[3], struct sin_cos_angle rot_angle) {
+
+  double ref_coords_x[16] = {-1.5,-0.5,0.5,1.5,
+                             -1.5,-0.5,0.5,1.5,
+                             -1.5,-0.5,0.5,1.5,
+                             -1.5,-0.5,0.5,1.5};
+  double ref_coords_y[16] = {-1.5,-1.5,-1.5,-1.5,
+                             -0.5,-0.5,-0.5,-0.5,
+                              0.5, 0.5, 0.5, 0.5,
+                              1.5, 1.5, 1.5, 1.5};
+  double vertex_coordinates[16][3];
+  for (size_t i = 0; i < 16; ++i) {
+    double temp[3];
+    LLtoXYZ_deg(ref_coords_x[i], ref_coords_y[i], temp);
+    rotate_vector2(rot_axis, rot_angle, temp, vertex_coordinates[i]);
+  }
+
+  enum yac_edge_type unstruct_edge_type[] =
+    {YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
+     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE};
+
+  struct yac_basic_grid_data ref_grid_data = {
+    .vertex_coordinates = vertex_coordinates,
+    .cell_ids = NULL,
+    .vertex_ids = NULL,
+    .edge_ids = NULL,
+    .num_cells = 9,
+    .num_vertices = 16,
+    .num_edges = 24,
+    .core_cell_mask = NULL,
+    .core_vertex_mask = NULL,
+    .core_edge_mask = NULL,
+    .num_vertices_per_cell = (int[]){4,4,4,4,4,4,4,4,4},
+    .num_cells_per_vertex = (int[]){1,2,2,1, 2,4,4,2, 2,4,4,2, 1,2,2,1},
+    .cell_to_vertex = (size_t[]){0,1,5,4, 1,2,6,5, 2,3,7,6,
+                                 4,5,9,8, 5,6,10,9, 6,7,11,10,
+                                 8,9,13,12, 9,10,14,13, 10,11,15,14},
+    .cell_to_vertex_offsets = (size_t[]){0,4,8,12,16,20,24,28,32},
+    .cell_to_edge = (size_t[]){0,3,7,1, 2,5,9,3, 4,6,11,5,
+                               7,10,14,8, 9,12,16,10, 11,13,18,12,
+                               14,17,21,15, 16,19,22,17, 18,20,23,19},
+    .cell_to_edge_offsets = (size_t[]){0,4,8, 12,16,20, 24,28,32},
+    .vertex_to_cell = (size_t[]){0, 0,1, 1,2, 2,
+                                 0,3, 0,1,3,4, 1,2,4,5, 2,5,
+                                 3,6, 3,4,6,7, 4,5,7,8, 5,8,
+                                 6, 6,7, 7,8, 8},
+    .vertex_to_cell_offsets = (size_t[]){0,1,3,5,
+                                         6,8,12,16,
+                                         18,20,24,28,
+                                         30,31,33,35},
+    .edge_to_vertex = (size_t[][2]){{0,1},{0,4},{1,2},{1,5},{2,3},{2,6},{3,7},
+                                    {4,5},{4,8},{5,6},{5,9},{6,7},{6,10},{7,11},
+                                    {8,9},{8,12},{9,10},{9,13},{10,11},{10,14},{11,15},
+                                    {12,13},{13,14},{14,15}},
+    .edge_type = unstruct_edge_type,
+    .num_total_cells = 9,
+    .num_total_vertices = 16,
+    .num_total_edges = 24};
+
+  check_basic_grid_data(grid, ref_grid_data, grid_name);
+}
+
 static void test_grid_data_3x2(
   struct yac_basic_grid_data grid, char * grid_name, enum grid_type type) {
 
@@ -1587,6 +1655,29 @@ int main (void) {
       test_grid_data_3x3_cloud(cloud_grid, "cloud 2d grid");
 
       yac_basic_grid_data_free(cloud_grid);
+   }
+
+   { // test setting up of regular 3x3 grids rotated by 45 degree
+
+      double coord_x[] = {-1.5,-0.5,0.5,1.5};
+      double coord_y[] = {-1.5,-0.5,0.5,1.5};
+      double north_pole[] = {180.0, 45.0};
+
+      size_t num_vertices[2] = {4,4};
+      int cyclic[2] = {0,0};
+
+      struct yac_basic_grid_data reg_rot_grid =
+        yac_generate_basic_grid_data_reg_2d_rot_deg(
+          num_vertices, cyclic, coord_x, coord_y,
+          north_pole[0], north_pole[1]);
+
+      double rot_axis[] = {0.0, -1.0, 0.0};
+      struct sin_cos_angle rot_angle =
+        (struct sin_cos_angle){.sin = 1.0 / sqrt(2.0), .cos = 1.0 / sqrt(2.0)};
+      test_grid_data_3x3_reg2d_rot(
+        reg_rot_grid, "reg rot 2d grid", rot_axis, rot_angle);
+
+      yac_basic_grid_data_free(reg_rot_grid);
    }
 
 #ifdef NOT_YET_SUPPORTED

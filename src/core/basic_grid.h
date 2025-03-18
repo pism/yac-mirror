@@ -120,6 +120,16 @@ struct yac_basic_grid * yac_basic_grid_cloud_new(
 struct yac_basic_grid * yac_basic_grid_cloud_deg_new(
   char const * name, size_t nbr_points, double *x_points, double *y_points);
 
+struct yac_basic_grid * yac_basic_grid_reg_2d_rot_new(
+  char const * name, size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices,
+  double north_pole_lon, double north_pole_lat);
+
+struct yac_basic_grid * yac_basic_grid_reg_2d_rot_deg_new(
+  char const * name, size_t nbr_vertices[2], int cyclic[2],
+  double *lon_vertices, double *lat_vertices,
+  double north_pole_lon, double north_pole_lat);
+
 void yac_basic_grid_to_file_parallel(
   struct yac_basic_grid * grid, char const * filename, MPI_Comm comm);
 

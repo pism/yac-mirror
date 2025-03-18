@@ -490,6 +490,66 @@ int main (void) {
     yac_basic_grid_delete(grid);
   }
 
+  { // test yac_basic_grid_reg_2d_new
+
+    size_t nbr_vertices[2] = {2,3};
+    int cyclic[2] = {0,0};
+    double lon_vertices[] = {-0.5*YAC_RAD,0.5*YAC_RAD};
+    double lat_vertices[] = {-0.5*YAC_RAD,0.0*YAC_RAD,0.5*YAC_RAD};
+    double north_pole_lon = 180.0*YAC_RAD;
+    double north_pole_lat = 45.0*YAC_RAD;
+
+    struct yac_basic_grid * grid =
+      yac_basic_grid_reg_2d_rot_new(
+        grid_name, nbr_vertices, cyclic, lon_vertices, lat_vertices,
+        north_pole_lon, north_pole_lat);
+
+    struct yac_basic_grid_data ref_grid_data =
+      yac_generate_basic_grid_data_reg_2d_rot(
+        nbr_vertices, cyclic, lon_vertices, lat_vertices,
+        north_pole_lon, north_pole_lat);
+    int const * ref_core_masks[NUM_LOCACTIONS] = {NULL, NULL, NULL};
+    size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
+
+    // some basic checks
+    check_basic_grid(
+      grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
+
+    // cleanup
+    yac_basic_grid_data_free(ref_grid_data);
+    yac_basic_grid_delete(grid);
+  }
+
+  { // test yac_basic_grid_reg_2d_deg_new
+
+    size_t nbr_vertices[2] = {2,3};
+    int cyclic[2] = {0,0};
+    double lon_vertices[] = {-0.5,0.5};
+    double lat_vertices[] = {-0.5,0.0,0.5};
+    double north_pole_lon = 180.0;
+    double north_pole_lat = 45.0;
+
+    struct yac_basic_grid * grid =
+      yac_basic_grid_reg_2d_rot_deg_new(
+        grid_name, nbr_vertices, cyclic, lon_vertices, lat_vertices,
+        north_pole_lon, north_pole_lat);
+
+    struct yac_basic_grid_data ref_grid_data =
+      yac_generate_basic_grid_data_reg_2d_rot_deg(
+        nbr_vertices, cyclic, lon_vertices, lat_vertices,
+        north_pole_lon, north_pole_lat);
+    int const * ref_core_masks[NUM_LOCACTIONS] = {NULL, NULL, NULL};
+    size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
+
+    // some basic checks
+    check_basic_grid(
+      grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
+
+    // cleanup
+    yac_basic_grid_data_free(ref_grid_data);
+    yac_basic_grid_delete(grid);
+  }
+
   { // test yac_interp_fields
 
     size_t nbr_vertices[2] = {2,3};

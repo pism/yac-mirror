@@ -508,6 +508,42 @@ module yac_core
       type(c_ptr) :: yac_basic_grid_cloud_deg_new_c
     end function yac_basic_grid_cloud_deg_new_c
 
+    function yac_basic_grid_reg_2d_rot_new_c( &
+      name, nbr_vertices, cyclic, lon_vertices, lat_vertices, &
+      north_pol_lon, north_pol_lat) &
+      bind ( C, name='yac_basic_grid_reg_2d_rot_new')
+
+      use, intrinsic :: iso_c_binding
+
+      character(kind=c_char)     :: name(*)
+      integer(kind=c_size_t)     :: nbr_vertices(2)
+      integer(kind=c_int)        :: cyclic(2)
+      real(kind=c_double)        :: lon_vertices(*)
+      real(kind=c_double)        :: lat_vertices(*)
+      real(kind=c_double), value :: north_pol_lon
+      real(kind=c_double), value :: north_pol_lat
+
+      type(c_ptr) :: yac_basic_grid_reg_2d_rot_new_c
+    end function yac_basic_grid_reg_2d_rot_new_c
+
+    function yac_basic_grid_reg_2d_rot_deg_new_c( &
+      name, nbr_vertices, cyclic, lon_vertices, lat_vertices, &
+      north_pol_lon, north_pol_lat) &
+      bind ( C, name='yac_basic_grid_reg_2d_rot_deg_new')
+
+      use, intrinsic :: iso_c_binding
+
+      character(kind=c_char)     :: name(*)
+      integer(kind=c_size_t)     :: nbr_vertices(2)
+      integer(kind=c_int)        :: cyclic(2)
+      real(kind=c_double)        :: lon_vertices(*)
+      real(kind=c_double)        :: lat_vertices(*)
+      real(kind=c_double), value :: north_pol_lon
+      real(kind=c_double), value :: north_pol_lat
+
+      type(c_ptr) :: yac_basic_grid_reg_2d_rot_deg_new_c
+    end function yac_basic_grid_reg_2d_rot_deg_new_c
+
     subroutine yac_basic_grid_compute_cell_areas_c(grid, cell_areas) &
       bind ( C, name='yac_basic_grid_compute_cell_areas')
 
