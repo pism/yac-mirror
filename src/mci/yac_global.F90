@@ -1981,6 +1981,115 @@ subroutine yac_fdef_points_unstruct_dble ( grid_id,    &
 
 end subroutine yac_fdef_points_unstruct_dble
 
+subroutine yac_fdef_points_reg2d_rot_real ( grid_id,           &
+                                            nbr_points,        &
+                                            location,          &
+                                            x_points_real,     &
+                                            y_points_real,     &
+                                            x_north_pole_real, &
+                                            y_north_pole_real, &
+                                            point_id )
+
+  use yac, dummy => yac_fdef_points_reg2d_rot_real
+
+  implicit none
+
+  integer, intent(in)  :: grid_id                      !< [IN]  grid identifier
+  integer, intent(in)  :: nbr_points(2)                !< [IN]  number of points in x and y
+  integer, intent(in)  :: location                     !< [IN]  location, one of center/edge/vertex
+  real, intent(in)     :: x_points_real(nbr_points(1)) !< [IN]  longitudes of points in radians
+  real, intent(in)     :: y_points_real(nbr_points(2)) !< [IN]  latitudes of points in radians
+  real, intent(in)     :: x_north_pole_real            !< [IN]  longitude of north pole in radians
+  real, intent(in)     :: y_north_pole_real            !< [IN]  latitude of north pole in radians
+  integer, intent(out) :: point_id                     !< [OUT] point identifier
+
+  double precision    ::  x_points(nbr_points(1))
+  double precision    ::  y_points(nbr_points(2))
+  double precision    ::  x_north_pole
+  double precision    ::  y_north_pole
+
+  x_points(:) = dble(x_points_real(:))
+  y_points(:) = dble(y_points_real(:))
+
+  x_north_pole = dble(x_north_pole_real)
+  y_north_pole = dble(y_north_pole_real)
+
+  call yac_fdef_points_reg2d_rot_dble ( grid_id,      &
+                                        nbr_points,   &
+                                        location,     &
+                                        x_points,     &
+                                        y_points,     &
+                                        x_north_pole, &
+                                        y_north_pole, &
+                                        point_id )
+
+end subroutine yac_fdef_points_reg2d_rot_real
+
+subroutine yac_fdef_points_reg2d_rot_dble ( grid_id,      &
+                                            nbr_points,   &
+                                            location,     &
+                                            x_points,     &
+                                            y_points,     &
+                                            x_north_pole, &
+                                            y_north_pole, &
+                                            point_id )
+
+  use yac, dummy => yac_fdef_points_reg2d_rot_dble
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_points_reg2d_rot_c ( grid_id,      &
+                                              nbr_points,   &
+                                              location,     &
+                                              x_points,     &
+                                              y_points,     &
+                                              x_north_pole, &
+                                              y_north_pole, &
+                                              point_id )    &
+    &      bind ( c, name='yac_cdef_points_reg2d_rot' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
+
+       integer ( kind=c_int ), value    :: grid_id
+       integer ( kind=c_int )           :: nbr_points(2)
+       integer ( kind=c_int ), value    :: location
+
+       real    ( kind=c_double )        :: x_points(nbr_points(1))
+       real    ( kind=c_double )        :: y_points(nbr_points(2))
+
+       real    ( kind=c_double ), value :: x_north_pole
+       real    ( kind=c_double ), value :: y_north_pole
+
+       integer ( kind=c_int )           :: point_id
+
+     end subroutine yac_cdef_points_reg2d_rot_c
+
+  end interface
+
+  integer, intent(in)  :: grid_id                         !< [IN]  grid identifier
+  integer, intent(in)  :: nbr_points(2)                   !< [IN]  number of points in x and y
+  integer, intent(in)  :: location                        !< [IN]  location, one of center/edge/vertex
+
+  double precision, intent(in) :: x_points(nbr_points(1)) !< [IN]  longitudes of points in radians
+  double precision, intent(in) :: y_points(nbr_points(2)) !< [IN]  latitudes of points in radians
+  double precision, intent(in) :: x_north_pole            !< [IN]  longitude of north pole in radians
+  double precision, intent(in) :: y_north_pole            !< [IN]  latitude of north pole in radians
+
+  integer, intent(out) :: point_id                        !< [OUT] point identifier
+
+  call yac_cdef_points_reg2d_rot_c ( grid_id,      &
+                                     nbr_points,   &
+                                     location,     &
+                                     x_points,     &
+                                     y_points,     &
+                                     x_north_pole, &
+                                     y_north_pole, &
+                                     point_id )
+
+end subroutine yac_fdef_points_reg2d_rot_dble
+
 ! ------------------------- def_grid -------------------------------
 
 !> Definition of a non-uniform unstructured grid (cells have
@@ -3159,8 +3268,8 @@ end subroutine yac_fdef_grid_cloud_dble
 !! @param[in]  cyclic            cyclic behavior of cells in each dimension
 !! @param[in]  x_vertices_real   longitudes of vertices
 !! @param[in]  y_vertices_real   latitudes of vertices
-!! @param[in]  x_north_pole_real longitudes of north pole in radians
-!! @param[in]  y_north_pole_real latitudes of north pole in radians
+!! @param[in]  x_north_pole_real longitude of north pole in radians
+!! @param[in]  y_north_pole_real latitude of north pole in radians
 !! @param[out] grid_id           grid identifier
 subroutine yac_fdef_grid_reg2d_rot_real ( grid_name,         &
                                           nbr_vertices,      &
@@ -3212,8 +3321,8 @@ end subroutine yac_fdef_grid_reg2d_rot_real
 !! @param[in]  cyclic       cyclic behavior of cells in each dimension
 !! @param[in]  x_vertices   longitudes of vertices
 !! @param[in]  y_vertices   latitudes of vertices
-!! @param[in]  x_north_pole longitudes of north pole in radians
-!! @param[in]  y_north_pole latitudes of north pole in radians
+!! @param[in]  x_north_pole longitude of north pole in radians
+!! @param[in]  y_north_pole latitude of north pole in radians
 !! @param[out] grid_id      grid identifier
 subroutine yac_fdef_grid_reg2d_rot_dble ( grid_name,    &
                                           nbr_vertices, &

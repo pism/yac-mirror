@@ -1169,8 +1169,8 @@ module yac
      !! @param[in]  cyclic       cyclic behavior of cells in each dimension
      !! @param[in]  x_vertices   longitudes of vertices in radians
      !! @param[in]  y_vertices   latitudes of vertices in radians
-     !! @param[in]  x_north_pole longitudes of north pole in radians
-     !! @param[in]  y_north_pole latitudes of north pole in radians
+     !! @param[in]  x_north_pole longitude of north pole in radians
+     !! @param[in]  y_north_pole latitude of north pole in radians
      !! @param[out] grid_id      grid identifier
      subroutine yac_fdef_grid_reg2d_rot_real ( grid_name,    &
                                                nbr_vertices, &
@@ -1198,8 +1198,8 @@ module yac
      !! @param[in]  cyclic       cyclic behavior of cells in each dimension
      !! @param[in]  x_vertices   longitudes of vertices in radians
      !! @param[in]  y_vertices   latitudes of vertices in radians
-     !! @param[in]  x_north_pole longitudes of north pole in radians
-     !! @param[in]  y_north_pole latitudes of north pole in radians
+     !! @param[in]  x_north_pole longitude of north pole in radians
+     !! @param[in]  y_north_pole latitude of north pole in radians
      !! @param[out] grid_id      grid identifier
      subroutine yac_fdef_grid_reg2d_rot_dble ( grid_name,    &
                                                nbr_vertices, &
@@ -1339,6 +1339,46 @@ module yac
        integer, intent(out) :: point_id                     !< [OUT] point identifier
 
      end subroutine yac_fdef_points_unstruct_dble
+
+     subroutine yac_fdef_points_reg2d_rot_real ( grid_id,           &
+                                                 nbr_points,        &
+                                                 location,          &
+                                                 x_points_real,     &
+                                                 y_points_real,     &
+                                                 x_north_pole_real, &
+                                                 y_north_pole_real, &
+                                                 point_id )
+
+       integer, intent(in)  :: grid_id                      !< [IN]  grid identifier
+       integer, intent(in)  :: nbr_points(2)                !< [IN]  number of points
+       integer, intent(in)  :: location                     !< [IN]  location, one of center/edge/vertex
+       real, intent(in)     :: x_points_real(nbr_points(1)) !< [IN]  longitudes of points in radians
+       real, intent(in)     :: y_points_real(nbr_points(2)) !< [IN]  latitudes of points in radians
+       real, intent(in)     :: x_north_pole_real            !< [IN]  longitude of north pole in radians
+       real, intent(in)     :: y_north_pole_real            !< [IN]  latitude of north pole in radians
+       integer, intent(out) :: point_id                     !< [OUT] point identifier
+
+     end subroutine yac_fdef_points_reg2d_rot_real
+
+     subroutine yac_fdef_points_reg2d_rot_dble ( grid_id,      &
+                                                 nbr_points,   &
+                                                 location,     &
+                                                 x_points,     &
+                                                 y_points,     &
+                                                 x_north_pole, &
+                                                 y_north_pole, &
+                                                 point_id )
+
+       integer, intent(in)  :: grid_id                         !< [IN]  grid identifier
+       integer, intent(in)  :: nbr_points(2)                   !< [IN]  number of points
+       integer, intent(in)  :: location                        !< [IN]  location, one of center/edge/vertex
+       double precision, intent(in) :: x_points(nbr_points(1)) !< [IN]  longitudes of points in radians
+       double precision, intent(in) :: y_points(nbr_points(2)) !< [IN]  latitudes of points in radians
+       double precision, intent(in) :: x_north_pole            !< [IN]  longitude of north pole in radians
+       double precision, intent(in) :: y_north_pole            !< [IN]  latitude of north pole in radians
+       integer, intent(out) :: point_id                        !< [OUT] point identifier
+
+     end subroutine yac_fdef_points_reg2d_rot_dble
 
   end interface yac_fdef_points
 

@@ -1076,6 +1076,48 @@ void yac_cdef_points_unstruct ( int const grid_id,
 
 /* ---------------------------------------------------------------------- */
 
+void yac_cdef_points_reg2d_rot ( int const grid_id,
+                                int const *nbr_points,
+                                int const located,
+                                double const *x_points,
+                                double const *y_points,
+                                double x_north_pole,
+                                double y_north_pole,
+                                int *point_id ) {
+
+  enum yac_location location = yac_get_location(located);
+  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, "grid_id");
+
+  YAC_ASSERT(
+    location != YAC_LOC_EDGE,
+    "ERROR(yac_cdef_points_reg2d_rot): "
+    "edge-location is not supported, use yac_cdef_points_unstruct instead.");
+
+  size_t num_points = yac_basic_grid_get_data_size(grid, location);
+  YAC_ASSERT(
+    ((size_t)nbr_points[0] * (size_t)nbr_points[1]) == num_points,
+    "ERROR(yac_cdef_points_reg2d_rot): nbr_points does not match with grid")
+
+  check_x_vertices(
+    x_points, (size_t)(nbr_points[0]), "yac_cdef_points_reg2d_rot");
+  check_y_vertices(
+    y_points, (size_t)(nbr_points[1]), "yac_cdef_points_reg2d_rot");
+
+  yac_coordinate_pointer coordinates =
+    xmalloc(num_points * sizeof(*coordinates));
+  for (int i = 0, k = 0; i < nbr_points[1]; ++i)
+    for (int j = 0; j < nbr_points[0]; ++j, ++k)
+      LLtoXYZ(x_points[j], y_points[i], coordinates[k]);
+
+  double north_pole[3];
+  LLtoXYZ(x_north_pole, y_north_pole, north_pole);
+  yac_rotate_coordinates(coordinates, num_points, north_pole);
+
+  *point_id = user_input_data_add_points(grid, location, coordinates);
+}
+
+/* ---------------------------------------------------------------------- */
+
 static int user_input_data_add_mask(
   struct yac_basic_grid * grid, enum yac_location location,
   int const * is_valid, size_t nbr_points, char const * name) {

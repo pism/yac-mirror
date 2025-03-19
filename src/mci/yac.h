@@ -680,6 +680,36 @@ extern double const YAC_FRAC_MASK_NO_VALUE;
 
 /* -------------------------------------------------------------------------------- */
 
+/** Definition of a set of points for 2D regular rotated grid.
+
+     @param[in]  grid_id    handle to the grid struct
+     @param[in]  nbr_points number of points
+     @param[in]  location   location of points
+     @param[in]  x_points   array of point longitudes, in radians
+     @param[in]  y_points   array of point latitudes, in radians
+     @param[in]  x_north_pole longitude of the north pole, in radians
+     @param[in]  y_north_pole latitude of the north pole, in radians
+     @param[out] point_id   returned handle to the points struct
+     @remark
+       - This routine supports points defined on cells or vertices. For edges
+         use \ref yac_cdef_points_unstruct instead.
+       - The array x_points and y_points are expected to be of size
+         nbr_points[0] and nbr_points[1] respectively.
+       - See \ref yac_cdef_grid_reg2d_rot on how the coordinates are being
+         interpreted.
+*/
+
+     void yac_cdef_points_reg2d_rot ( int const grid_id,
+                                      int const *nbr_points,
+                                      int const location,
+                                      double const *x_points,
+                                      double const *y_points,
+                                      double x_north_pole,
+                                      double y_north_pole,
+                                      int *point_id );
+
+/* -------------------------------------------------------------------------------- */
+
 /** Definition of a 2d regular grid
 
      @param[in]  grid_name    name of the grid

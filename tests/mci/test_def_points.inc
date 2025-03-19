@@ -136,6 +136,20 @@ program test_def_points
   call test(point_id /= -99)
   call test(yac_fget_points_size(point_id) == nbr_edges)
 
+  ! regular 2d rotatet points (cell points slightly rotated to the north)
+
+  call yac_fdef_points ( grid_id,            &
+                         nbr_cells,          &
+                         yac_location_cell,  &
+                         x_cells,            &
+                         y_cells,            &
+                         180.0_wp * YAC_RAD, &
+                         89.7_wp * YAC_RAD,  &
+                         point_id )
+
+  call test(point_id /= -99)
+  call test(yac_fget_points_size(point_id) == product(nbr_cells))
+
   call yac_ffinalize ( )
 
   call stop_test
