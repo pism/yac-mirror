@@ -118,6 +118,9 @@ grid6 = yac.UnstructuredGridEdge("grid6",
                                  use_ll_edges=True,
                                  )
 
+grid7 = yac.Reg2dRotGrid("grid7", x, x, 3.6, 0.7)
+points7 = grid1.def_points(yac.Location.CELL, [-0.5, 0.5], [-0.5, 0.5])
+
 # class Field
 field1 = yac.Field.create("field1", comp1, points1, 1, "1", yac.TimeUnit.MINUTE)
 yac_instance.def_field_metadata(

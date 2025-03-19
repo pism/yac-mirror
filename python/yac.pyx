@@ -198,6 +198,22 @@ cdef extern from "yac.h":
                                const double *x_points,
                                const double *y_points,
                                int *point_id )
+  void yac_cdef_grid_reg2d_rot ( const char * grid_name,
+                                 int nbr_vertices[2],
+                                 int cyclic[2],
+                                 double *x_vertices,
+                                 double *y_vertices,
+                                 double x_north_pole,
+                                 double y_north_pole,
+                                 int *grid_id)
+  void yac_cdef_points_reg2d_rot ( const int grid_id,
+                                   int nbr_points[2],
+                                   const int location,
+                                   const double *x_points,
+                                   const double *y_points,
+                                   double x_north_pole,
+                                   double y_north_pole,
+                                   int *point_id )
   void yac_cdef_grid_curve2d ( const char * grid_name,
                                int nbr_vertices[2],
                                int cyclic[2],
@@ -1240,6 +1256,58 @@ class Reg2dGrid(Grid):
         _logger.debug(f"def_points_reg2d grid_id={self.grid_id}")
         yac_cdef_points_reg2d(self.grid_id, [len(x), len(y)],
                               location.value, &x[0], &y[0], &points_id)
+        _logger.debug(f"points_id={points_id}")
+        return Points(points_id)
+
+    def def_points_unstruct(self, location : Location,
+                   x_vertices, y_vertices):
+        """
+        @see yac_cdef_points_unstruct
+        """
+        assert len(x_vertices) == len(y_vertices)
+        cdef int points_id
+        cdef const double[::1] x = _np.ascontiguousarray(x_vertices, dtype=_np.double)
+        cdef const double[::1] y = _np.ascontiguousarray(y_vertices, dtype=_np.double)
+        _logger.debug(f"def_points_unstruct grid_id={self.grid_id}")
+        yac_cdef_points_unstruct(self.grid_id, len(x),
+                                 location.value, &x[0], &y[0], &points_id)
+        _logger.debug(f"points_id={points_id}")
+        return Points(points_id)
+
+class Reg2dRotGrid(Grid):
+    """
+    A stuctured 2d rotated Grid
+    """
+    def __init__(self, grid_name : str, x_vertices, y_vertices,
+                 x_north_pole : _np.float64, y_north_pole : _np.float64,
+                 cyclic = [False, False]):
+        """
+        @see yac_cdef_grid_reg2d_rot
+        """
+        cdef int grid_id
+        cdef const double[::1] x = _np.ascontiguousarray(x_vertices, dtype=_np.double)
+        cdef const double[::1] y = _np.ascontiguousarray(y_vertices, dtype=_np.double)
+        cdef int[2] cyclic_view = cyclic
+        self.x_north_pole = x_north_pole
+        self.y_north_pole = y_north_pole
+        _logger.debug(f"def_grid_reg2d_rot grid_name={grid_name}")
+        yac_cdef_grid_reg2d_rot(grid_name.encode(), [len(x),len(y)],
+                                cyclic_view, <double*>&x[0], <double*>&y[0],
+                                x_north_pole, y_north_pole, &grid_id)
+        super().__init__(grid_id)
+
+    def def_points(self, location : Location,
+                   x_vertices, y_vertices):
+        """
+        @see yac_cdef_points_reg2d_rot
+        """
+        cdef int points_id
+        cdef const double[::1] x = _np.ascontiguousarray(x_vertices, dtype=_np.double)
+        cdef const double[::1] y = _np.ascontiguousarray(y_vertices, dtype=_np.double)
+        _logger.debug(f"def_points_reg2d_rot grid_id={self.grid_id}")
+        yac_cdef_points_reg2d_rot(self.grid_id, [len(x), len(y)],
+                                  location.value, &x[0], &y[0],
+                                  self.x_north_pole, self.y_north_pole, &points_id)
         _logger.debug(f"points_id={points_id}")
         return Points(points_id)
 
