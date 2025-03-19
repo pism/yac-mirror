@@ -1165,7 +1165,13 @@ module yac
 
   end interface yac_fdef_grid
 
-  !> \example test_def_points.F90
+  !> \example test_def_points_real.F90
+  !! This shows how to use yac_fdef_points.
+
+  !> \example test_def_points_dble.F90
+  !! This shows how to use yac_fdef_points.
+
+  !> \example test_def_points.inc
   !! This shows how to use yac_fdef_points.
 
   !----------------------------------------------------------------------

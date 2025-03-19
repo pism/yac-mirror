@@ -65,7 +65,8 @@ check_PROGRAMS += \
     test_def_grid_dble.x \
     test_def_grid_real.x \
     test_def_mask.x \
-    test_def_points.x \
+    test_def_points_dble.x \
+    test_def_points_real.x \
     test_init_comm_final.x \
     test_init_final.x \
     test_version.x
@@ -245,9 +246,13 @@ test_def_mask_x_LDADD = $(FCLDADD)
 test_def_mask_x_SOURCES = test_def_mask.F90
 test_def_mask.$(OBJEXT): $(utest_FCDEPS)
 
-test_def_points_x_LDADD = $(FCLDADD)
-test_def_points_x_SOURCES = test_def_points.F90
-test_def_points.$(OBJEXT): $(utest_FCDEPS)
+test_def_points_dble_x_LDADD = $(FCLDADD)
+test_def_points_dble_x_SOURCES = test_def_points_dble.F90 test_def_points.inc
+test_def_points_dble.$(OBJEXT): $(utest_FCDEPS) test_def_points.inc
+
+test_def_points_real_x_LDADD = $(FCLDADD)
+test_def_points_real_x_SOURCES = test_def_points_real.F90 test_def_points.inc
+test_def_points_real.$(OBJEXT): $(utest_FCDEPS) test_def_points.inc
 
 test_dummy_coupling2_c_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
 
