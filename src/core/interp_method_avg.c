@@ -571,10 +571,10 @@ static void get_cell_lon_lat_bounds(
   int lat_neigh_offset =
     (fabs(coords[0][2] - coords[1][2]) <
      fabs(coords[0][2] - coords[3][2]))?1:3;
-  // get the index of the coord which is closes to the pole
-  // (the one with the lowest absolut z coordinate)
+  // get the index of the coord which is closest to the equator
+  // (the one with the lower absolut z coordinate)
   int closest_to_equator_idx =
-    (fabs(coords[0][2]) < fabs(coords[1][2]))?0:2;
+    (fabs(coords[0][2]) < fabs(coords[2][2]))?0:2;
   int upper_edge_idx = ((coords[0][2]) > coords[2][2])?0:2;
   int lower_edge_idx = upper_edge_idx^2;
   int upper_edge_is_closer_to_pole =
@@ -589,10 +589,10 @@ static void get_cell_lon_lat_bounds(
   XYZtoLL(
     coords[closest_to_equator_idx], &lon[closest_to_equator_edge_ordering],
     &lat[upper_edge_is_closer_to_pole]);
+  double dummy;
   XYZtoLL(
     coords[(closest_to_equator_idx + lat_neigh_offset)%4],
-    &lon[closest_to_equator_edge_ordering^1],
-    &lat[upper_edge_is_closer_to_pole]);
+    &lon[closest_to_equator_edge_ordering^1], &dummy);
   lat[!upper_edge_is_closer_to_pole] =
     M_PI_2 - acos(coords[closest_to_equator_idx ^ 2][2]);
 
@@ -602,6 +602,19 @@ static void get_cell_lon_lat_bounds(
   reorder[2+(cell_ordering^1)] = (upper_edge_idx+lat_neigh_offset)%4;
 
   if (lon[1] < lon[0]) lon[1] += 2.0 * M_PI;
+
+  YAC_ASSERT_F(((lon[0] - lon[1]) != 0.0) && ((lat[0] - lat[1]) != 0.0),
+      "ERROR(get_cell_lon_lat_bounds): internal error\n"
+      "lon[0] = %e lon[1] = %e lat[0] = %e lat[1] = %e\n"
+      "cell coords: ((% .4e; % .4e; % .4e),\n"
+      "              (% .4e; % .4e; % .4e),\n"
+      "              (% .4e; % .4e; % .4e),\n"
+      "              (% .4e; % .4e; % .4e)",
+      lon[0], lon[1], lat[0], lat[1],
+      coords[0][0], coords[0][1], coords[0][2],
+      coords[1][0], coords[1][1], coords[1][2],
+      coords[2][0], coords[2][1], coords[2][2],
+      coords[3][0], coords[3][1], coords[3][2]);
 }
 
 static void get_point_lon_lat(
