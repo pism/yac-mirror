@@ -118,7 +118,8 @@ grid6 = yac.UnstructuredGridEdge("grid6",
                                  use_ll_edges=True,
                                  )
 
-grid7 = yac.Reg2dRotGrid("grid7", x, x, 3.6, 0.7)
+# regular 2d rotated grid
+grid7 = yac.Reg2dGrid("grid7", x, x, north_pole = [3.6, 0.7])
 points7 = grid1.def_points(yac.Location.CELL, [-0.5, 0.5], [-0.5, 0.5])
 
 # class Field

@@ -234,7 +234,6 @@
         <li> \ref yac.UnstructuredGrid
         <li> \ref yac.UnstructuredGridEdge
         <li> \ref yac.CloudGrid
-        <li> \ref yac.Reg2dRotGrid
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
