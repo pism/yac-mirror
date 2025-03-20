@@ -393,6 +393,9 @@ int main(int argc, char** argv) {
     size_t num_tgt_cells, num_tgt_vertices, num_tgt_edges;
     get_basic_grid_data(
       filenames[0], &num_tgt_cells, &num_tgt_vertices, &num_tgt_edges);
+    size_t num_src_cells, num_src_vertices, num_src_edges;
+    get_basic_grid_data(
+      filenames[1], &num_src_cells, &num_src_vertices, &num_src_edges);
 
     {
       size_t count;
@@ -450,7 +453,8 @@ int main(int argc, char** argv) {
         "test_interp_weights_parallel_fixed.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, grid_names[1], grid_names[0], 0, 0);
+        weights, weight_file_name, grid_names[1], grid_names[0],
+        num_src_cells, num_tgt_cells);
 
       // read weights
       struct interp_method * method_stack[2] = {
