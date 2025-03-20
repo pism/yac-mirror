@@ -130,13 +130,10 @@ symprefix(abort_func) symprefix(get_default_abort_handler)(void);
 extern void
 symprefix(set_default_comm)(MPI_Comm comm);
 
-static inline int
-SymPrefix(mpi_calls_are_allowed)(void)
-{
-  int init_flag = 0, finished_flag = 0;
-  return MPI_Initialized(&init_flag) == MPI_SUCCESS && init_flag
-    && MPI_Finalized(&finished_flag) == MPI_SUCCESS && !finished_flag;
-}
+/**
+ * checks whether MPI calls are allowed
+ */
+int symprefix(mpi_calls_are_allowed)(void);
 
 // YAC PUBLIC HEADER STOP
 

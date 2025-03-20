@@ -12,7 +12,7 @@ int main (void) {
   MPI_Init(NULL, NULL);
 
   yac_mpi_error(MPI_ERR_COMM, MPI_COMM_WORLD);
-  
+
   MPI_Finalize();
 
   return EXIT_SUCCESS;

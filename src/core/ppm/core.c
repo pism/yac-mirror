@@ -82,7 +82,7 @@ symprefix(abort_default)(MPI_Comm comm, const char *msg, const char *source, int
 #if defined (__xlC__) && defined (_AIX)
 #pragma omp critical
 #endif
-  if (SymPrefix(mpi_calls_are_allowed)())
+  if (symprefix(mpi_calls_are_allowed)())
     MPI_Abort(comm, 1);
   abort();
 }
@@ -121,6 +121,13 @@ symprefix(get_abort_handler)(void) {
 symprefix(abort_func)
 symprefix(get_default_abort_handler)(void) {
   return (symprefix(abort_func))symprefix(abort_default);
+}
+
+int symprefix(mpi_calls_are_allowed)(void)
+{
+  int init_flag = 0, finished_flag = 0;
+  return MPI_Initialized(&init_flag) == MPI_SUCCESS && init_flag
+    && MPI_Finalized(&finished_flag) == MPI_SUCCESS && !finished_flag;
 }
 
 /*
