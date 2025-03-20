@@ -198,7 +198,8 @@ struct bnd_triangle_reorder {
 // compute the spherical barycentric coordinates of the given vertices with
 // respect to the given triangle
 static void compute_sb_coords(
-  double * sb_coords, size_t num_vertices, double triangle[3][3]) {
+  double * sb_coords, size_t num_vertices, double triangle[3][3],
+  char const * caller) {
 
   double A[3][3];
   lapack_int n = 3, nrhs = (lapack_int) num_vertices, lda = n, ldx = n, ipiv[3];
@@ -210,10 +211,19 @@ static void compute_sb_coords(
   // where: A is the matrix consisting of the vertex coordinates of the three
   // corners of the triangle
   // we compute b by solving this linear system using LAPACK
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     !LAPACKE_dgesv(
       LAPACK_COL_MAJOR, n, nrhs, &A[0][0], lda, ipiv, sb_coords, ldx),
-    "ERROR: internal error (could not solve linear 3x3 system)")
+    "ERROR(%s::compute_sb_coords): "
+    "internal error (could not solve linear 3x3 system)\n"
+    "(vector:    (% .6e;% .6e;% .6e)\n"
+    " triangle: ((% .6e;% .6e;% .6e),\n"
+    "            (% .6e;% .6e;% .6e),\n"
+    "            (% .6e;% .6e;% .6e))",
+    caller, sb_coords[0], sb_coords[1], sb_coords[2],
+    triangle[0][0], triangle[0][1], triangle[0][2],
+    triangle[1][0], triangle[1][1], triangle[1][2],
+    triangle[2][0], triangle[2][1], triangle[2][2])
 }
 
 static inline int compare_size_t(const void * a, const void * b) {
@@ -488,8 +498,10 @@ static void compute_d_sbb_polynomials_3d(
 
   // compute the spherical barycentric coordinates of the point and the
   // direction
-  compute_sb_coords(&(sb_coord_p[0]), 1, bnd_triangle);
-  compute_sb_coords(&(sb_coord_d[0]), 1, bnd_triangle);
+  compute_sb_coords(
+    &(sb_coord_p[0]), 1, bnd_triangle, "compute_d_sbb_polynomials_3d");
+  compute_sb_coords(
+    &(sb_coord_d[0]), 1, bnd_triangle, "compute_d_sbb_polynomials_3d");
 
 #define POW_0(x) (1.0)
 #define POW_1(x) ((x))
@@ -836,7 +848,8 @@ static void compute_triangle_coefficients(
     double b_g[3][3] = {{g[0][0], g[0][1], g[0][2]},
                         {g[1][0], g[1][1], g[1][2]},
                         {g[2][0], g[2][1], g[2][2]}};
-    compute_sb_coords(&(b_g[0][0]), 3, corner_coordinate_xyz);
+    compute_sb_coords(
+      &(b_g[0][0]), 3, corner_coordinate_xyz, "compute_triangle_coefficients");
 
     // computing quadratic spherical Bernstein-Bezier polynomials for the edge
     // middle points (e.g. B_020(w0)) using w0 as an example
@@ -1819,15 +1832,23 @@ static int check_polygon(
       memcpy(
         triangle_coords[j], point_coords[triangle[j]], 3 * sizeof(double));
 
-    sb_coords[0] = check_coord[0];
-    sb_coords[1] = check_coord[1];
-    sb_coords[2] = check_coord[2];
-    compute_sb_coords(sb_coords, 1, triangle_coords);
+    // check whether this is actually a triangle
+    if ((
+        ret =
+          !points_are_identically(triangle_coords[0], triangle_coords[1]) &&
+          !points_are_identically(triangle_coords[0], triangle_coords[2]) &&
+          !points_are_identically(triangle_coords[1], triangle_coords[2]))) {
 
-    // if the point is in the current triangle
-    ret = (sb_coords[0] > -SB_COORD_TOL) &&
-          (sb_coords[1] > -SB_COORD_TOL) &&
-          (sb_coords[2] > -SB_COORD_TOL);
+      sb_coords[0] = check_coord[0];
+      sb_coords[1] = check_coord[1];
+      sb_coords[2] = check_coord[2];
+      compute_sb_coords(sb_coords, 1, triangle_coords, "check_polygon");
+
+      // if the point is in the current triangle
+      ret = (sb_coords[0] > -SB_COORD_TOL) &&
+            (sb_coords[1] > -SB_COORD_TOL) &&
+            (sb_coords[2] > -SB_COORD_TOL);
+    }
   }
 
   return ret;
