@@ -49,20 +49,28 @@ endif
 endif ENABLE_MCI
 
 if ENABLE_MCI
+
 noinst_PROGRAMS += \
     dynamic_config/dynamic_config.x \
-    toy_dummy/dummy_atmosphere.x \
     toy_dummy/dummy_atmosphere_c.x \
-    toy_dummy/dummy_io.x \
     toy_dummy/dummy_io_c.x \
-    toy_dummy/dummy_ocean.x \
     toy_dummy/dummy_ocean_c.x
+
+if ENABLE_FORTRAN_BINDINGS
+noinst_PROGRAMS += \
+    toy_dummy/dummy_atmosphere.x \
+    toy_dummy/dummy_io.x \
+    toy_dummy/dummy_ocean.x
+endif ENABLE_FORTRAN_BINDINGS
+
 endif ENABLE_MCI
 
 if ENABLE_UTILS
 if HAVE_NETCDF
+if ENABLE_FORTRAN_BINDINGS
 noinst_PROGRAMS += \
     access_core/access_core.x
+endif ENABLE_FORTRAN_BINDINGS
 endif
 endif ENABLE_UTILS
 

@@ -11,4 +11,4 @@ set -e
 CONFIG_DIR=@top_srcdir@/input/
 
 @MPI_LAUNCH@ -n 2 ./test_dummy_coupling9_c.x $CONFIG_DIR
-@MPI_LAUNCH@ -n 3 ./test_dummy_coupling9.x $CONFIG_DIR
+@ENABLE_FORTRAN_BINDINGS_TRUE@@MPI_LAUNCH@ -n 3 ./test_dummy_coupling9.x $CONFIG_DIR

@@ -20,13 +20,15 @@ AC_CONFIG_SRCDIR([src/config.h.in])
 dnl Generate the private and public config headers and avoid C-style block
 dnl comments in it to safely include it into a Fortran source file:
 AC_CONFIG_HEADERS([src/config.h src/yac_config.h],
-  [AS_IF([test x"$acx_cv_fc_pp_comments" != xyes],
+  [AS_IF([test x"$enable_fortran_bindings" = xyes && dnl
+test x"$acx_cv_fc_pp_comments" != xyes],
      [sed 's%/\*.*\*/%%g;\%/\*%,\%\*/%d;/^$/d' "$ac_file" dnl
 > "$tmp/tmp_config.h" || AC_MSG_ERROR([could not postprocess $ac_file])
       rm -f "$ac_file"
       mv "$tmp/tmp_config.h" "$ac_file" || dnl
 AC_MSG_ERROR([could not postprocess $ac_file])])],
-  [acx_cv_fc_pp_comments=$acx_cv_fc_pp_comments])
+  [enable_fortran_bindings=$enable_fortran_bindings
+   acx_cv_fc_pp_comments=$acx_cv_fc_pp_comments])
 dnl Prevent yac_config from overriding macros defined in config.h when both
 dnl headers are included:
 AC_DEFINE([YAC_CONFIG_H], [], [do not include yac_config.h])
@@ -117,6 +119,13 @@ AC_ARG_ENABLE([netcdf],
      [enable NetCDF support @<:@default=auto@:>@])], [],
   [enable_netcdf=auto])
 
+AC_ARG_ENABLE([fortran-bindings],
+  [AS_HELP_STRING([--enable-fortran-bindings],
+     [enable Fortran bindings @<:@default=yes@:>@])], [],
+  [enable_fortran_bindings=yes])
+AM_CONDITIONAL([ENABLE_FORTRAN_BINDINGS],
+  [test x"$enable_fortran_bindings" = xyes])
+
 AC_ARG_ENABLE([python-bindings],
   [AS_HELP_STRING([--enable-python-bindings],
      [enable Python bindings @<:@default=no@:>@])], [],
@@ -200,46 +209,48 @@ AC_PROG_RANLIB
 
 AC_ARG_VAR([MPI_LAUNCH], [MPI launcher command])
 
-dnl Tests for the Fortran compiler:
-AC_PROG_FC
-AC_LANG_PUSH([Fortran])
-AC_FC_SRCEXT([f90])
+dnl We use neither AS_IF nor AS_VAR_IF to prevent checking for FC when the
+dnl Fortran bindings are disabled:
+if test x"$enable_fortran_bindings" = xyes; then
+  AC_PROG_FC
+  AC_LANG_PUSH([Fortran])
+  AC_FC_SRCEXT([f90])
 dnl Automake does not trace AC_FC_PP_SRCEXT/ACX_FC_PP_SRCEXT and therefore
 dnl does not add their results to the compilation rules. But AC_FC_SRCEXT is
 dnl traced, therefore, we temporarily redefine AC_FC_SRCEXT so it would
 dnl expand to ACX_FC_PP_SRCEXT:
-m4_pushdef([AC_FC_SRCEXT], [ACX_FC_PP_SRCEXT($@)])
-AC_FC_SRCEXT([F90])
-m4_popdef([AC_FC_SRCEXT])
+  m4_pushdef([AC_FC_SRCEXT], [ACX_FC_PP_SRCEXT($@)])dnl
+  AC_FC_SRCEXT([F90])
+  m4_popdef([AC_FC_SRCEXT])dnl
 dnl Handle possibly long expansions of the preprocessor macro __FILE__:
-ACX_FC_LINE_LENGTH([unlimited])
-ACX_FC_MODULE_NAMING([AC_SUBST([FCMODEXT], ["$acx_cv_fc_module_naming_ext"])])
-AM_CONDITIONAL([FCMODUC], [test x"$acx_cv_fc_module_naming_upper" = xyes])
-ACX_FC_MODULE_IN_FLAG([AC_SUBST([FCMODINC], ["$acx_cv_fc_module_in_flag"])])
-ACX_FC_INCLUDE_FLAG_PP([AC_SUBST([FCPPINC], ["$acx_cv_fc_pp_include_flag"])])
-ACX_LANG_MACRO_FLAG([AC_SUBST([FCPPDEF], ["$acx_cv_fc_macro_flag"])])
-ACX_FC_MODULE_CHECK([ISO_C_BINDING])
-ACX_FC_PP_COMMENTS([], [:])
-ACX_COMPILER_FC_VENDOR_SIMPLE
-AS_VAR_IF([enable_rpaths], [yes], [ACX_SHLIB_FC_RPATH_FLAG])
-AS_VAR_IF([with_pic], [yes], [ACX_SHLIB_FC_PIC_FLAG])
-AS_VAR_IF([enable_openmp], [yes],
-  [AC_MSG_CHECKING([for Fortran compiler flag needed to link C code that dnl
+  ACX_FC_LINE_LENGTH([unlimited])
+  ACX_FC_MODULE_NAMING([AC_SUBST([FCMODEXT], ["$acx_cv_fc_module_naming_ext"])])
+  AM_CONDITIONAL([FCMODUC], [test x"$acx_cv_fc_module_naming_upper" = xyes])
+  ACX_FC_MODULE_IN_FLAG([AC_SUBST([FCMODINC], ["$acx_cv_fc_module_in_flag"])])
+  ACX_FC_INCLUDE_FLAG_PP([AC_SUBST([FCPPINC], ["$acx_cv_fc_pp_include_flag"])])
+  ACX_LANG_MACRO_FLAG([AC_SUBST([FCPPDEF], ["$acx_cv_fc_macro_flag"])])
+  ACX_FC_MODULE_CHECK([ISO_C_BINDING])
+  ACX_FC_PP_COMMENTS([], [:])
+  ACX_COMPILER_FC_VENDOR_SIMPLE
+  AS_VAR_IF([enable_rpaths], [yes], [ACX_SHLIB_FC_RPATH_FLAG])
+  AS_VAR_IF([with_pic], [yes], [ACX_SHLIB_FC_PIC_FLAG])
+  AS_VAR_IF([enable_openmp], [yes],
+    [AC_MSG_CHECKING([for Fortran compiler flag needed to link C code that dnl
 uses OpenMP])
-   AC_CACHE_VAL(
-     [yac_cv_fc_c_openmp_flag],
-     [yac_cv_fc_c_openmp_flag=unknown
-      yac_save_CFLAGS=$CFLAGS
-      CFLAGS="$CFLAGS $OPENMP_CFLAGS"
-      AC_LANG_PUSH([C])
-      AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
+     AC_CACHE_VAL(
+       [yac_cv_fc_c_openmp_flag],
+       [yac_cv_fc_c_openmp_flag=unknown
+        yac_save_CFLAGS=$CFLAGS
+        CFLAGS="$CFLAGS $OPENMP_CFLAGS"
+        AC_LANG_PUSH([C])
+        AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
 #include <omp.h>
 void conftest_foo () {omp_get_num_threads();}]])],
-        [mv ./conftest.$ac_objext ./conftest_c.$ac_objext
-         yac_save_LIBS=$LIBS
-         LIBS="./conftest_c.$ac_objext $LIBS"
-         AC_LANG_POP([C])
-         AC_LANG_CONFTEST([AC_LANG_SOURCE([[
+          [mv ./conftest.$ac_objext ./conftest_c.$ac_objext
+           yac_save_LIBS=$LIBS
+           LIBS="./conftest_c.$ac_objext $LIBS"
+           AC_LANG_POP([C])
+           AC_LANG_CONFTEST([AC_LANG_SOURCE([[
       program conftest
       implicit none
       interface
@@ -248,37 +259,37 @@ void conftest_foo () {omp_get_num_threads();}]])],
       end interface
       call conftest_foo()
       end program]])])
-         yac_save_FCFLAGS=$FCFLAGS
-         set dummy '' "$OPENMP_CFLAGS" "-Wl,$OPENMP_CFLAGS"; shift
-         for yac_flag in "$[]@"; do
-           FCFLAGS="$yac_save_FCFLAGS $yac_flag"
-           AC_LINK_IFELSE([], [yac_cv_fc_c_openmp_flag=$yac_flag])
-           test "x$yac_cv_fc_c_openmp_flag" != xunknown && break
-         done
-         FCFLAGS=$yac_save_FCFLAGS
-         rm -f conftest.$ac_ext
-         AC_LANG_PUSH([C])
-         LIBS=$yac_save_LIBS
-         rm -f conftest_c.$ac_objext])
-      AC_LANG_POP([C])
-      CFLAGS=$yac_save_CFLAGS])
-   AS_IF([test -n "$yac_cv_fc_c_openmp_flag"],
-     [AC_MSG_RESULT([$yac_cv_fc_c_openmp_flag])],
-     [AC_MSG_RESULT([none needed])])
-   AS_VAR_IF([yac_cv_fc_c_openmp_flag], [unknown],
-     [AC_MSG_FAILURE([unable to detect Fortran compiler flag needed to to dnl
+           yac_save_FCFLAGS=$FCFLAGS
+           set dummy '' "$OPENMP_CFLAGS" "-Wl,$OPENMP_CFLAGS"; shift
+           for yac_flag in "$[]@"; do
+             FCFLAGS="$yac_save_FCFLAGS $yac_flag"
+             AC_LINK_IFELSE([], [yac_cv_fc_c_openmp_flag=$yac_flag])
+             test "x$yac_cv_fc_c_openmp_flag" != xunknown && break
+           done
+           FCFLAGS=$yac_save_FCFLAGS
+           rm -f conftest.$ac_ext
+           AC_LANG_PUSH([C])
+           LIBS=$yac_save_LIBS
+           rm -f conftest_c.$ac_objext])
+        AC_LANG_POP([C])
+        CFLAGS=$yac_save_CFLAGS])
+     AS_IF([test -n "$yac_cv_fc_c_openmp_flag"],
+       [AC_MSG_RESULT([$yac_cv_fc_c_openmp_flag])],
+       [AC_MSG_RESULT([none needed])])
+     AS_VAR_IF([yac_cv_fc_c_openmp_flag], [unknown],
+       [AC_MSG_FAILURE([unable to detect Fortran compiler flag needed to to dnl
 link C code that uses OpenMP])])
-   AC_SUBST([OPENMP_FCLIBS], ["$yac_cv_fc_c_openmp_flag"])],
-  [OPENMP_FCLIBS=])
+     AC_SUBST([OPENMP_FCLIBS], ["$yac_cv_fc_c_openmp_flag"])],
+    [OPENMP_FCLIBS=])
 
-AS_IF([test "`cd $srcdir && pwd`" != "`pwd`"],
-  [AC_SUBST([yac_fcisrc], [" \$(FCPPINC)\$(srcdir)"])dnl
-   AM_SUBST_NOTMAKE([yac_fcisrc])])
+  AS_IF([test "`cd $srcdir && pwd`" != "`pwd`"],
+    [AC_SUBST([yac_fcisrc], [" \$(FCPPINC)\$(srcdir)"])dnl
+     AM_SUBST_NOTMAKE([yac_fcisrc])])
 
-AS_VAR_IF([enable_mci], [yes],
-  [AC_CACHE_CHECK([whether $FC can properly detect non-contiguous data],
-     [yac_cv_fc_is_contiguous_works],
-     [AC_RUN_IFELSE([AC_LANG_PROGRAM([], [[
+  AS_VAR_IF([enable_mci], [yes],
+    [AC_CACHE_CHECK([whether $FC can properly detect non-contiguous data],
+       [yac_cv_fc_is_contiguous_works],
+       [AC_RUN_IFELSE([AC_LANG_PROGRAM([], [[
       type dbl_ptr
       double precision, pointer :: ptr(:)
       end type
@@ -300,17 +311,23 @@ AS_VAR_IF([enable_mci], [yes],
       stop 1
       end if
       end subroutine check_cont]])],
-        [yac_cv_fc_is_contiguous_works=yes],
-        [yac_cv_fc_is_contiguous_works=no],
-        [yac_cv_fc_is_contiguous_works=unknown])])
-   AS_IF(
-     [test "x$yac_cv_fc_is_contiguous_works" = xno],
-     [AC_MSG_FAILURE([$FC cannot properly detect non-contiguous data])],
-     [test "x$yac_cv_fc_is_contiguous_works" = xunknown],
-     [AC_MSG_WARN([unable to check whether $FC can properly detect dnl
+          [yac_cv_fc_is_contiguous_works=yes],
+          [yac_cv_fc_is_contiguous_works=no],
+          [yac_cv_fc_is_contiguous_works=unknown])])
+     AS_IF(
+       [test "x$yac_cv_fc_is_contiguous_works" = xno],
+       [AC_MSG_FAILURE([$FC cannot properly detect non-contiguous data])],
+       [test "x$yac_cv_fc_is_contiguous_works" = xunknown],
+       [AC_MSG_WARN([unable to check whether $FC can properly detect dnl
 non-contiguous data: this might result into a non-working YAC build])])])
 
-AC_LANG_POP([Fortran])
+  AC_LANG_POP([Fortran])
+else
+  FC=;FCFLAGS=
+  FCMODEXT=;FCMODUC_TRUE='#';FCMODINC=;FCPPINC=;FCPPDEF=
+  OPENMP_FCLIBS=
+  yac_fcisrc=
+fi
 
 dnl Check for required libraries. There are several considerations regarding
 dnl how the detection of the required libraries should be implemented:
@@ -376,52 +393,57 @@ is required for the MPI checks (see --enable-mpi-checks)])])
    MPI_LAUNCH=])
 AM_CONDITIONAL([TEST_MPI], [AS_VAR_TEST_SET([acx_cv_prog_mpirun])])
 
-TJ_FIND_TYPE([MPI_Fint], [], [[#include <mpi.h>]], [int long 'long long' short],
-  [AS_CASE([$tj_cv_c_type_MPI_Fint],
-     [int], [YAC_MPI_FINT_MAX=INT_MAX; YAC_MPI_FINT_FC_KIND=c_int],
-     [long], [YAC_MPI_FINT_MAX=LONG_MAX; YAC_MPI_FINT_FC_KIND=c_long],
-     ['long long'], [YAC_MPI_FINT_MAX=LLONG_MAX
-                     YAC_MPI_FINT_FC_KIND=c_long_long],
-     [short], [YAC_MPI_FINT_MAX=SHRT_MAX; YAC_MPI_FINT_FC_KIND=c_short],
-     [AC_MSG_ERROR(
-        [unexpected matching typedef '$tj_cv_c_type_MPI_Fint' for MPI_Fint])])
-   AC_DEFINE_UNQUOTED([YAC_MPI_FINT_FC_KIND], [$YAC_MPI_FINT_FC_KIND],
-     [Fortran kind type parameter for MPI_Fint])],
-  [AC_MSG_FAILURE([unable to find a matching typedef for MPI_Fint])])
+AS_VAR_IF([enable_fortran_bindings], [yes],
+  [TJ_FIND_TYPE([MPI_Fint], [], [[#include <mpi.h>]],
+     [int long 'long long' short],
+     [AS_CASE([$tj_cv_c_type_MPI_Fint],
+        [int], [YAC_MPI_FINT_MAX=INT_MAX; YAC_MPI_FINT_FC_KIND=c_int],
+        [long], [YAC_MPI_FINT_MAX=LONG_MAX; YAC_MPI_FINT_FC_KIND=c_long],
+        ['long long'], [YAC_MPI_FINT_MAX=LLONG_MAX
+                        YAC_MPI_FINT_FC_KIND=c_long_long],
+        [short], [YAC_MPI_FINT_MAX=SHRT_MAX; YAC_MPI_FINT_FC_KIND=c_short],
+        [AC_MSG_ERROR(
+           [unexpected matching typedef '$tj_cv_c_type_MPI_Fint' for dnl
+MPI_Fint])])
+      AC_DEFINE_UNQUOTED([YAC_MPI_FINT_FC_KIND], [$YAC_MPI_FINT_FC_KIND],
+        [Fortran kind type parameter for MPI_Fint])],
+     [AC_MSG_FAILURE([unable to find a matching typedef for MPI_Fint])])])
 
 CFLAGS=$yac_save_CFLAGS; LIBS=$yac_save_LIBS
 
 dnl Checks for Fortran MPI headers, modules and libraries.
 
-AC_LANG_PUSH([Fortran])
-AC_ARG_VAR([MPI_FCFLAGS], [exact Fortran compiler flags enabling MPI])
-AC_ARG_VAR([MPI_FCLIBS],
-  [exact linker flags enabling MPI when linking with Fortran compiler])
+AS_VAR_IF([enable_fortran_bindings], [yes],
+  [AC_LANG_PUSH([Fortran])
+   AC_ARG_VAR([MPI_FCFLAGS], [exact Fortran compiler flags enabling MPI])
+   AC_ARG_VAR([MPI_FCLIBS],
+     [exact linker flags enabling MPI when linking with Fortran compiler])
 
-yac_save_FCFLAGS=$FCFLAGS; yac_save_LIBS=$LIBS
+   yac_save_FCFLAGS=$FCFLAGS; yac_save_LIBS=$LIBS
 
-FCFLAGS="$MPI_FCFLAGS $FCFLAGS"
-ACX_FC_MODULE_CHECK([MPI],
-  [ACX_LANG_LIB_SEARCH([MPI_FCLIBS], [mpi_init], [],
-     [MPI_FCLIBS=$acx_cv_fc_lib_func_MPI_INIT
-      LIBS="$MPI_FCLIBS $LIBS"],
-     [AC_MSG_FAILURE([cannot link to MPI Fortran library])],
-     [AC_LANG_PROGRAM([],[[      use MPI, only : MPI_INIT
+   FCFLAGS="$MPI_FCFLAGS $FCFLAGS"
+   ACX_FC_MODULE_CHECK([MPI],
+     [ACX_LANG_LIB_SEARCH([MPI_FCLIBS], [mpi_init], [],
+        [MPI_FCLIBS=$acx_cv_fc_lib_func_MPI_INIT
+         LIBS="$MPI_FCLIBS $LIBS"],
+        [AC_MSG_FAILURE([cannot link to MPI Fortran library])],
+        [AC_LANG_PROGRAM([],[[      use MPI, only : MPI_INIT
       implicit none
       integer :: ierror
       call MPI_INIT(ierror)]])])],
-  [AC_MSG_FAILURE([MPI Fortran module is not available])])
+     [AC_MSG_FAILURE([MPI Fortran module is not available])])
 
 dnl Check for compatibility of Fortran and C MPI libraries
-yac_save_CFLAGS=$CFLAGS; yac_save_MPI_LAUNCH=$MPI_LAUNCH
-CFLAGS="$MPI_CFLAGS $CFLAGS"
-AS_VAR_SET_IF([acx_cv_prog_mpirun], [], [MPI_LAUNCH=true])
-ACX_FC_C_COMPATIBLE_MPI([$MPI_LAUNCH], [],
-  [AC_MSG_FAILURE([FC and C MPI libraries are not compatible])])
-CFLAGS=$yac_save_CFLAGS; MPI_LAUNCH=$yac_save_MPI_LAUNCH
+   yac_save_CFLAGS=$CFLAGS; yac_save_MPI_LAUNCH=$MPI_LAUNCH
+   CFLAGS="$MPI_CFLAGS $CFLAGS"
+   AS_VAR_SET_IF([acx_cv_prog_mpirun], [], [MPI_LAUNCH=true])
+   ACX_FC_C_COMPATIBLE_MPI([$MPI_LAUNCH], [],
+     [AC_MSG_FAILURE([FC and C MPI libraries are not compatible])])
+   CFLAGS=$yac_save_CFLAGS; MPI_LAUNCH=$yac_save_MPI_LAUNCH
 
-FCFLAGS=$yac_save_FCFLAGS; LIBS=$yac_save_LIBS
-AC_LANG_POP([Fortran])
+   FCFLAGS=$yac_save_FCFLAGS; LIBS=$yac_save_LIBS
+   AC_LANG_POP([Fortran])],
+  [MPI_FCLIBS=;MPI_FCFLAGS=])
 
 dnl Checks for YAXT library.
 
@@ -438,22 +460,23 @@ AC_CHECK_HEADER([yaxt.h],
   [AC_MSG_FAILURE([yaxt.h not found])], [//])
 CFLAGS=$yac_save_CFLAGS
 
-AC_LANG_PUSH([Fortran])
-ACX_LANG_PACKAGE_INIT([YAXT], ["$FCMODINC"], [-L])
-yac_have_yaxt_fc=no
+AS_VAR_IF([enable_fortran_bindings], [yes],
+  [AC_LANG_PUSH([Fortran])
+   ACX_LANG_PACKAGE_INIT([YAXT], ["$FCMODINC"], [-L])
+   yac_have_yaxt_fc=no
 
-yac_save_FCFLAGS=$FCFLAGS
-YAXT_FCFLAGS=${YAXT_FCFLAGS-$acx_fc_YAXT_inc_search_args}
-FCFLAGS="$YAXT_FCFLAGS $FCFLAGS"
-ACX_FC_MODULE_CHECK([YAXT],
-  [ACX_LANG_LIB_SEARCH([YAXT_FCLIBS], [xt_initialized],
-     [ASX_PREPEND_LDFLAGS([$acx_c_YAXT_lib_search_args],
-        [-lyaxt], [-lyaxt -lyaxt_c])],
-     [YAXT_FCLIBS=$acx_cv_fc_lib_func_XT_INITIALIZED
-      yac_have_yaxt_fc=yes],
-     [AC_MSG_WARN([cannot link to YAXT Fortran library, dnl
+   yac_save_FCFLAGS=$FCFLAGS
+   YAXT_FCFLAGS=${YAXT_FCFLAGS-$acx_fc_YAXT_inc_search_args}
+   FCFLAGS="$YAXT_FCFLAGS $FCFLAGS"
+   ACX_FC_MODULE_CHECK([YAXT],
+     [ACX_LANG_LIB_SEARCH([YAXT_FCLIBS], [xt_initialized],
+        [ASX_PREPEND_LDFLAGS([$acx_c_YAXT_lib_search_args],
+           [-lyaxt], [-lyaxt -lyaxt_c])],
+        [YAXT_FCLIBS=$acx_cv_fc_lib_func_XT_INITIALIZED
+         yac_have_yaxt_fc=yes],
+        [AC_MSG_WARN([cannot link to YAXT Fortran library, dnl
 the respective tests will be skipped])],
-     [AC_LANG_PROGRAM([],
+        [AC_LANG_PROGRAM([],
 dnl Note that the following test must check for a function implemented in the
 dnl Fortran library, as well as for a function implemented in the C library and
 dnl available via C bindings:
@@ -461,12 +484,13 @@ dnl available via C bindings:
       implicit none
       print *, XT_INITIALIZED()
       call XT_FINALIZE()]])])],
-  [AC_MSG_WARN([YAXT Fortran module is not available, dnl
+     [AC_MSG_WARN([YAXT Fortran module is not available, dnl
 the respective tests will be skipped])])
-FCFLAGS=$yac_save_FCFLAGS
-AC_LANG_POP([Fortran])
-AS_VAR_IF([yac_have_yaxt_fc], [no], [YAXT_FCLIBS=;YAXT_FCFLAGS=])
-AM_CONDITIONAL([TEST_YAXT_FC], [test x"$yac_have_yaxt_fc" = xyes])
+   FCFLAGS=$yac_save_FCFLAGS
+   AC_LANG_POP([Fortran])
+   AS_VAR_IF([yac_have_yaxt_fc], [no], [YAXT_FCLIBS=;YAXT_FCFLAGS=])
+   AM_CONDITIONAL([TEST_YAXT_FC], [test x"$yac_have_yaxt_fc" = xyes])],
+  [YAXT_FCLIBS=;YAXT_FCFLAGS=;TEST_YAXT_FC_TRUE='#'])
 
 dnl Checks for MPI defects and features.
 
@@ -627,7 +651,10 @@ AC_SUBST([LAPACK_CFLAGS], [''])
 AC_SUBST([LAPACK_CLIBS], [''])
 
 AS_CASE([$with_external_lapack],
-  [yes|auto], [external_lapack_options='mkl lapacke atlas clapack fortran'],
+  [yes|auto],
+  [external_lapack_options='mkl lapacke atlas clapack'
+   AS_VAR_IF([enable_fortran_bindings], [yes],
+     [AS_VAR_APPEND([external_lapack_options], [' fortran'])])],
   [no], [external_lapack_options=],
   [external_lapack_options=$with_external_lapack])
 
@@ -698,35 +725,39 @@ for option in $external_lapack_options; do
            lapack_interface_found=yes], [:])], [:], [[#include <f2c.h>]])],
 
     [fortran],
-    [AS_UNSET([acx_cv_c_lib_func_dgels_])
-     ACX_FC_MANGLING_GLOBAL
-     ACX_FC_MANGLING_SHVAR([dgels],
-       [ACX_LANG_LIB_SEARCH([FORTRAN_LAPACK_CLIBS],
-          [$acx_cv_fc_mangling_shvar_DGELS],
-          [dnl
+    [AS_VAR_IF([enable_fortran_bindings], [yes],
+       [AS_UNSET([acx_cv_c_lib_func_dgels_])
+        ACX_FC_MANGLING_GLOBAL
+        ACX_FC_MANGLING_SHVAR([dgels],
+          [ACX_LANG_LIB_SEARCH([FORTRAN_LAPACK_CLIBS],
+             [$acx_cv_fc_mangling_shvar_DGELS],
+             [dnl
 dnl We skip the check for '-llapack -pgf77libs' below because it produces a
 dnl false positive result: one of the LAPACK functions (dgesv) of the NVHPC
 dnl implementation is erroneously put to the BLAS library (the combination of
 dnl flags works when using the LAPACKE interface though).
-           ASX_PREPEND_LDFLAGS([$acx_c_Fortran_LAPACK_lib_search_args],
-             [-llapack], [-lopenblas], [-llapack -lblas -pgf77libs])],
-          [ACX_FC_MANGLING_DEFINE([YAC_FC],
-             [LAPACK_CFLAGS=
-              AS_VAR_COPY([LAPACK_CLIBS],
-                [acx_cv_c_lib_func_$acx_cv_fc_mangling_shvar_DGELS])
-              AC_DEFINE([YAC_LAPACK_INTERFACE_ID], [5])
-              AC_MSG_NOTICE([using Fortran LAPACK interface])
-              lapack_interface_found=yes], [:])], [:])], [:])],
+              ASX_PREPEND_LDFLAGS([$acx_c_Fortran_LAPACK_lib_search_args],
+                [-llapack], [-lopenblas], [-llapack -lblas -pgf77libs])],
+             [ACX_FC_MANGLING_DEFINE([YAC_FC],
+                [LAPACK_CFLAGS=
+                 AS_VAR_COPY([LAPACK_CLIBS],
+                   [acx_cv_c_lib_func_$acx_cv_fc_mangling_shvar_DGELS])
+                 AC_DEFINE([YAC_LAPACK_INTERFACE_ID], [5])
+                 AC_MSG_NOTICE([using Fortran LAPACK interface])
+                 lapack_interface_found=yes], [:])], [:])], [:])],
+       [AC_MSG_ERROR(['fortran' is not a valid option for the dnl
+--with-external-lapack argument when the Fortran bindings are disabled])])],
 
     [yes|no|auto],
     [AC_MSG_ERROR(['yes', 'no' and 'auto' cannot be elements of the list dnl
 provided as a value of the argument --with-external-lapack; valid elements dnl
-are 'mkl', 'lapacke', 'atlas', 'fortran', and 'clapack'])],
+are 'mkl', 'lapacke', 'atlas', 'clapack', and 'fortran' (only when the dnl
+Fortran bindings are enabled)])],
 
     [AC_MSG_ERROR([unexpected value of the argument dnl
 --with-external-lapack='$option'; valid values are either 'yes', 'no', dnl
 'auto' or a space-separated list of the following: 'mkl', 'lapacke', dnl
-'atlas', 'fortran', 'clapack'])])
+'atlas', 'clapack', 'fortran' (only when the Fortran bindings are enabled)])])
 
   CFLAGS=$yac_save_CFLAGS
   AS_VAR_IF([lapack_interface_found], [yes], [break])
@@ -843,27 +874,30 @@ AS_VAR_IF([enable_rpaths], [yes],
        ["$acx_cv_c_rpath_flag$yac_L_arg"], [' '])
    done
    ACX_SHLIB_RPATH_FLAGS_CHECK([$RPATH_CFLAGS])
-   link_vars="$LDFLAGS $LAPACK_CLIBS $MTIME_CLIBS $FYAML_CLIBS $NETCDF_CLIBS"
-   AS_VAR_IF([yac_have_yaxt_fc], [yes],
-     [AS_VAR_APPEND([link_vars], [" $YAXT_FCLIBS"])],
-     [AS_VAR_APPEND([link_vars], [" $YAXT_CLIBS"])])
-   AS_VAR_APPEND([link_vars], [" $MPI_FCLIBS $LIBS"])
-   ASX_EXTRACT_ARGS([yac_L_args], [$link_vars], ['-L@<:@ @:>@*'])
-   for yac_L_arg in $yac_L_args; do
-     ASX_VAR_APPEND_UNIQ([RPATH_FCFLAGS],
-       ["$acx_cv_fc_rpath_flag$yac_L_arg"], [' '])
-   done
-   AC_LANG_PUSH([Fortran])dnl
-   ACX_SHLIB_RPATH_FLAGS_CHECK([$RPATH_FCFLAGS])
-   AC_LANG_POP([Fortran])])
+   AS_VAR_IF([enable_fortran_bindings], [yes],
+     [link_vars="$LDFLAGS $LAPACK_CLIBS $MTIME_CLIBS $FYAML_CLIBS $NETCDF_CLIBS"
+      AS_VAR_IF([yac_have_yaxt_fc], [yes],
+        [AS_VAR_APPEND([link_vars], [" $YAXT_FCLIBS"])],
+        [AS_VAR_APPEND([link_vars], [" $YAXT_CLIBS"])])
+      AS_VAR_APPEND([link_vars], [" $MPI_FCLIBS $LIBS"])
+      ASX_EXTRACT_ARGS([yac_L_args], [$link_vars], ['-L@<:@ @:>@*'])
+      for yac_L_arg in $yac_L_args; do
+        ASX_VAR_APPEND_UNIQ([RPATH_FCFLAGS],
+          ["$acx_cv_fc_rpath_flag$yac_L_arg"], [' '])
+      done
+      AC_LANG_PUSH([Fortran])dnl
+      ACX_SHLIB_RPATH_FLAGS_CHECK([$RPATH_FCFLAGS])
+      AC_LANG_POP([Fortran])])])
 
 AS_VAR_IF([with_pic], [yes],
   [ACX_SHLIB_PIC_FLAGS_CHECK([$PIC_CFLAGS])
    AC_SUBST([PIC_CFLAGS], [$acx_cv_c_pic_flag])
-   AC_LANG_PUSH([Fortran])dnl
-   ACX_SHLIB_PIC_FLAGS_CHECK([$PIC_FCFLAGS])
-   AC_SUBST([PIC_FCFLAGS], [$acx_cv_fc_pic_flag])
-   AC_LANG_POP([Fortran])])
+   AS_VAR_IF([enable_fortran_bindings], [yes],
+     [AC_LANG_PUSH([Fortran])dnl
+      ACX_SHLIB_PIC_FLAGS_CHECK([$PIC_FCFLAGS])
+      AC_SUBST([PIC_FCFLAGS], [$acx_cv_fc_pic_flag])
+      AC_LANG_POP([Fortran])],
+     [PIC_FCFLAGS=])])
 
 AS_VAR_IF([enable_mci], [yes],
   [AC_CONFIG_FILES([

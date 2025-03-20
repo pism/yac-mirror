@@ -2,17 +2,24 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+if ENABLE_FORTRAN_BINDINGS
+
 if FCMODUC
 yac_utils_mod = YAC_UTILS.$(FCMODEXT)
 else
 yac_utils_mod = yac_utils.$(FCMODEXT)
 endif
 
+endif ENABLE_FORTRAN_BINDINGS
+
 if ENABLE_UTILS
 lib_LIBRARIES = libyac_utils.a
 nodist_include_HEADERS = \
-    $(yac_utils_mod) \
     yac_utils.h
+if ENABLE_FORTRAN_BINDINGS
+nodist_include_HEADERS += \
+    $(yac_utils_mod)
+endif ENABLE_FORTRAN_BINDINGS
 else !ENABLE_UTILS
 check_LIBRARIES = libyac_utils.a
 endif !ENABLE_UTILS
@@ -43,8 +50,12 @@ libyac_utils_a_SOURCES = \
     test_function.c \
     test_function.h \
     vtk_output.c \
-    vtk_output.h \
+    vtk_output.h
+
+if ENABLE_FORTRAN_BINDINGS
+libyac_utils_a_SOURCES += \
     yac_utils.F90
+endif ENABLE_FORTRAN_BINDINGS
 
 yac_utils_h_headers = \
     generate_cubed_sphere.h \
@@ -73,14 +84,18 @@ AM_CFLAGS = \
 
 AM_FCFLAGS = $(PIC_FCFLAGS)
 
+if ENABLE_FORTRAN_BINDINGS
 $(yac_utils_mod): yac_utils.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
+endif ENABLE_FORTRAN_BINDINGS
 
 all_local =
 
 if ENABLE_UTILS
 
 if ENABLE_DEPRECATED
+
+if ENABLE_FORTRAN_BINDINGS
 
 if FCMODUC
 mo_yac_utils_mod = MO_YAC_UTILS.$(FCMODEXT)
@@ -97,6 +112,8 @@ yac_utils_deprecated.$(OBJEXT): $(yac_utils_mod)
 
 $(mo_yac_utils_mod): yac_utils_deprecated.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
+
+endif ENABLE_FORTRAN_BINDINGS
 
 endif ENABLE_DEPRECATED
 
@@ -129,8 +146,10 @@ endif ENABLE_UTILS
 
 all-local: $(all_local)
 
+if ENABLE_FORTRAN_BINDINGS
 mostlyclean-local:
-	-rm -f *.$(FCMODEXT)
+	rm -f *.$(FCMODEXT)
+endif ENABLE_FORTRAN_BINDINGS
 
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
 # and might not be compatible with the Fortran compiler:

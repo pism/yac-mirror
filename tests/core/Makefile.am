@@ -82,7 +82,6 @@ check_PROGRAMS += \
     test_group_comm.x \
     test_interp_method_conserv_parallel.x \
     test_interpolation_exchange.x \
-    test_interpolation_parallel1.x \
     test_interpolation_parallel1_c.x \
     test_interpolation_parallel2.x \
     test_interpolation_parallel6.x \
@@ -90,11 +89,16 @@ check_PROGRAMS += \
     test_mpi_error.x \
     test_proc_sphere_part_parallel.x
 
+if ENABLE_FORTRAN_BINDINGS
+check_PROGRAMS += \
+    test_interpolation_parallel1.x
+endif
+
 if HAVE_NETCDF
+
 check_PROGRAMS += \
     test_basic_grid_parallel.x \
     test_dist_grid_pair_parallel.x \
-    test_fortran_api.x \
     test_interp_grid_parallel.x \
     test_interp_method_avg_parallel.x \
     test_interp_method_callback_parallel.x \
@@ -110,6 +114,12 @@ check_PROGRAMS += \
     test_interpolation_parallel3.x \
     test_interpolation_parallel4.x \
     test_interpolation_parallel5.x
+
+if ENABLE_FORTRAN_BINDINGS
+check_PROGRAMS += \
+    test_fortran_api.x
+endif ENABLE_FORTRAN_BINDINGS
+
 endif
 
 endif
@@ -184,6 +194,8 @@ LDADD_COMMON = \
 LDADD = $(LDADD_COMMON) $(YAXT_CLIBS) $(MPI_CLIBS) $(RPATH_CFLAGS)
 FCLDADD = $(LDADD_COMMON) $(OPENMP_FCLIBS) $(YAXT_CLIBS) $(MPI_FCLIBS) $(RPATH_FCFLAGS)
 
+if ENABLE_FORTRAN_BINDINGS
+
 if FCMODUC
 utest_mod = UTEST.$(FCMODEXT)
 else
@@ -191,6 +203,8 @@ utest_mod = utest.$(FCMODEXT)
 endif
 
 utest_FCDEPS = ../common/$(utest_mod) ../common/test_macros.inc
+
+endif ENABLE_FORTRAN_BINDINGS
 
 test_dist_grid_pair_parallel_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
 

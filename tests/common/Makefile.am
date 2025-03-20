@@ -11,8 +11,12 @@ libtest_a_SOURCES = \
     test_common.h \
     test_macros.inc \
     tests.c \
-    tests.h \
+    tests.h
+
+if ENABLE_FORTRAN_BINDINGS
+libtest_a_SOURCES += \
     utest.F90
+endif ENABLE_FORTRAN_BINDINGS
 
 if HAVE_NETCDF
 libtest_a_SOURCES += \
@@ -32,6 +36,8 @@ AM_CFLAGS = \
 
 EXTRA_DIST = utest.F90 test_macros.inc
 
+if ENABLE_FORTRAN_BINDINGS
+
 if FCMODUC
 utest_mod = UTEST.$(FCMODEXT)
 else
@@ -42,7 +48,9 @@ $(utest_mod): utest.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
 mostlyclean-local:
-	-rm -f *.$(FCMODEXT)
+	rm -f *.$(FCMODEXT)
+
+endif ENABLE_FORTRAN_BINDINGS
 
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
 # and might not be compatible with the Fortran compiler:

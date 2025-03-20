@@ -7,6 +7,8 @@ lib_LIBRARIES = libyac_mci.a
 include_HEADERS = \
     yac.h
 
+if ENABLE_FORTRAN_BINDINGS
+
 if FCMODUC
 yac_mod = YAC.$(FCMODEXT)
 else
@@ -15,6 +17,8 @@ endif
 
 nodist_include_HEADERS = \
     $(yac_mod)
+
+endif ENABLE_FORTRAN_BINDINGS
 
 libyac_mci_a_SOURCES = \
     component.c \
@@ -36,9 +40,13 @@ libyac_mci_a_SOURCES = \
     utils_mci.h \
     version.h \
     yac.c \
-    yac.h \
+    yac.h
+
+if ENABLE_FORTRAN_BINDINGS
+libyac_mci_a_SOURCES += \
     yac_global.F90 \
     yac_module.F90
+endif ENABLE_FORTRAN_BINDINGS
 
 AM_CPPFLAGS = \
     -I$(top_srcdir)/src/core
@@ -56,10 +64,14 @@ AM_FCFLAGS = \
     $(PIC_FCFLAGS) \
     $(FCMODINC)$(top_builddir)/src/core
 
+if ENABLE_FORTRAN_BINDINGS
+
 yac_global.$(OBJEXT): $(yac_mod)
 
 $(yac_mod): yac_module.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
+
+endif ENABLE_FORTRAN_BINDINGS
 
 all_local =
 
@@ -67,6 +79,8 @@ if ENABLE_DEPRECATED
 
 include_HEADERS += \
     yac_interface.h
+
+if ENABLE_FORTRAN_BINDINGS
 
 if FCMODUC
 mo_yac_finterface_mod = MO_YAC_FINTERFACE.$(FCMODEXT)
@@ -84,6 +98,8 @@ yac_mci_deprecated.$(OBJEXT): $(yac_mod)
 $(mo_yac_finterface_mod): yac_mci_deprecated.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
+endif ENABLE_FORTRAN_BINDINGS
+
 all_local += manifest.txt
 
 manifest.txt: $(libyac_mci_a_OBJECTS)
@@ -99,8 +115,10 @@ endif ENABLE_DEPRECATED
 
 all-local: $(all_local)
 
+if ENABLE_FORTRAN_BINDINGS
 mostlyclean-local:
-	-rm -f *.$(FCMODEXT)
+	rm -f *.$(FCMODEXT)
+endif ENABLE_FORTRAN_BINDINGS
 
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
 # and might not be compatible with the Fortran compiler:

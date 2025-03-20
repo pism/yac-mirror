@@ -58,8 +58,11 @@ test_SCRIPTS_ = \
 
 # Build programs associated with test scripts:
 check_PROGRAMS += \
+    test_abort_c.x
+
+if ENABLE_FORTRAN_BINDINGS
+check_PROGRAMS += \
     test_abort.x \
-    test_abort_c.x \
     test_def_comps.x \
     test_def_datetime.x \
     test_def_grid_dble.x \
@@ -70,6 +73,7 @@ check_PROGRAMS += \
     test_init_comm_final.x \
     test_init_final.x \
     test_version.x
+endif ENABLE_FORTRAN_BINDINGS
 
 if TEST_MPI
 
@@ -78,19 +82,12 @@ check_PROGRAMS += \
     test_couple_config.x \
     test_dummy_coupling4_c.x \
     test_dummy_coupling5_c.x \
-    test_dummy_coupling5_dble.x \
-    test_dummy_coupling5_real.x \
     test_dummy_coupling6_c.x \
     test_dummy_coupling7_c.x \
     test_dummy_coupling8_c.x \
-    test_dummy_coupling9.x \
     test_dummy_coupling9_c.x \
     test_dummy_coupling_c.x \
-    test_dummy_coupling_dble.x \
-    test_dummy_coupling_real.x \
     test_dummy_coupling_raw_c.x \
-    test_dummy_coupling_raw_dble.x \
-    test_dummy_coupling_raw_real.x \
     test_instance_parallel2.x \
     test_instance_parallel3.x \
     test_instance_parallel4.x \
@@ -98,21 +95,40 @@ check_PROGRAMS += \
     test_query_routines_c.x \
     test_restart2.x
 
+if ENABLE_FORTRAN_BINDINGS
+check_PROGRAMS += \
+    test_dummy_coupling5_dble.x \
+    test_dummy_coupling5_real.x \
+    test_dummy_coupling9.x \
+    test_dummy_coupling_dble.x \
+    test_dummy_coupling_raw_dble.x \
+    test_dummy_coupling_raw_real.x \
+    test_dummy_coupling_real.x
+endif ENABLE_FORTRAN_BINDINGS
+
 if HAVE_NETCDF
+
 check_PROGRAMS += \
     test_dummy_coupling2_c.x \
     test_dummy_coupling3_c.x \
-    test_dynamic_config.x \
     test_dynamic_config_c.x \
     test_instance_parallel1.x \
-    test_restart_c.x \
+    test_restart_c.x
+
+if ENABLE_FORTRAN_BINDINGS
+check_PROGRAMS += \
+    test_dynamic_config.x \
     test_restart_dble.x
+endif ENABLE_FORTRAN_BINDINGS
+
 endif
 
 if TEST_PTHREAD
 check_PROGRAMS += \
     test_multithreading.x
 endif
+
+if ENABLE_FORTRAN_BINDINGS
 
 if TEST_YAXT_FC
 
@@ -131,6 +147,8 @@ check_PROGRAMS += \
 endif
 
 endif
+
+endif ENABLE_FORTRAN_BINDINGS
 
 endif
 
@@ -226,6 +244,8 @@ FCLDADD += $(YAXT_CLIBS)
 endif
 FCLDADD += $(MPI_FCLIBS) $(RPATH_FCFLAGS)
 
+if ENABLE_FORTRAN_BINDINGS
+
 if FCMODUC
 utest_mod = UTEST.$(FCMODEXT)
 else
@@ -233,6 +253,8 @@ utest_mod = utest.$(FCMODEXT)
 endif
 
 utest_FCDEPS = ../common/$(utest_mod) ../common/test_macros.inc
+
+endif ENABLE_FORTRAN_BINDINGS
 
 test_def_comps_x_LDADD = $(FCLDADD)
 test_def_comps_x_SOURCES = test_def_comps.F90
@@ -356,8 +378,10 @@ test_query_routines_x_LDADD = $(FCLDADD)
 test_query_routines_x_SOURCES = test_query_routines.F90
 test_query_routines.$(OBJEXT): $(utest_FCDEPS)
 
+if ENABLE_FORTRAN_BINDINGS
 mostlyclean-local:
-	-rm -f *.$(FCMODEXT)
+	rm -f *.$(FCMODEXT)
+endif ENABLE_FORTRAN_BINDINGS
 
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
 # and might not be compatible with the Fortran compiler:

@@ -12,5 +12,4 @@ set -e
 GRID_DIR=@top_builddir@/grids/
 
 @MPI_LAUNCH@ -n 3 ./test_restart_c.x $GRID_DIR
-@MPI_LAUNCH@ -n 3 ./test_restart_dble.x $GRID_DIR
-
+@ENABLE_FORTRAN_BINDINGS_TRUE@@MPI_LAUNCH@ -n 3 ./test_restart_dble.x $GRID_DIR

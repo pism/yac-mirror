@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: CC0-1.0
 
+@ENABLE_FORTRAN_BINDINGS_FALSE@exit 77
+
 expected=' YAC Version: v@PACKAGE_VERSION@'
 
 # Filter out VERBOSE output:
