@@ -20,7 +20,13 @@ MPI_Comm ref_comm_world;
 
 int main (void) {
 
+  if (yac_mpi_calls_are_allowed())
+    PUT_ERR("error in yac_mpi_calls_are_allowed");
+
   MPI_Init(NULL, NULL);
+
+  if (!yac_mpi_calls_are_allowed())
+    PUT_ERR("error in yac_mpi_calls_are_allowed");
 
   MPI_Comm_dup(MPI_COMM_WORLD, &ref_comm_world);
 
@@ -50,6 +56,9 @@ int main (void) {
   PUT_ERR("yac_abort_default did not abort program");
 
   MPI_Finalize();
+
+  if (yac_mpi_calls_are_allowed())
+    PUT_ERR("error in yac_mpi_calls_are_allowed");
 
   return TEST_EXIT_CODE;
 }
