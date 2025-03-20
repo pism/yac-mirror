@@ -226,6 +226,14 @@ FCLDADD += $(YAXT_CLIBS)
 endif
 FCLDADD += $(MPI_FCLIBS) $(RPATH_FCFLAGS)
 
+if FCMODUC
+utest_mod = UTEST.$(FCMODEXT)
+else
+utest_mod = utest.$(FCMODEXT)
+endif
+
+utest_FCDEPS = ../common/$(utest_mod) ../common/test_macros.inc
+
 test_def_comps_x_LDADD = $(FCLDADD)
 test_def_comps_x_SOURCES = test_def_comps.F90
 test_def_comps.$(OBJEXT): $(utest_FCDEPS)
@@ -335,7 +343,7 @@ test_multithreading_x_LDADD = $(PTHREAD_LIBS) $(LDADD)
 
 test_version_x_LDADD = $(FCLDADD)
 test_version_x_SOURCES = test_version.F90
-test_version.$(OBJEXT): $(utest_FCDEPS)
+test_version.$(OBJEXT): $(utest_FCDEPS) ../../src/yac_config.h
 
 test_abort_x_LDADD = $(FCLDADD)
 test_abort_x_SOURCES = test_abort.F90

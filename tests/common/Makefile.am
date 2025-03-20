@@ -30,14 +30,13 @@ AM_CFLAGS = \
     $(YAXT_CFLAGS) \
     $(NETCDF_CFLAGS)
 
+EXTRA_DIST = utest.F90 test_macros.inc
+
 if FCMODUC
 utest_mod = UTEST.$(FCMODEXT)
 else
 utest_mod = utest.$(FCMODEXT)
 endif
-
-EXTRA_DIST = utest.F90 test_macros.inc
-utest_FCDEPS = $(utest_mod) test_macros.inc
 
 $(utest_mod): utest.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi

@@ -184,6 +184,14 @@ LDADD_COMMON = \
 LDADD = $(LDADD_COMMON) $(YAXT_CLIBS) $(MPI_CLIBS) $(RPATH_CFLAGS)
 FCLDADD = $(LDADD_COMMON) $(OPENMP_FCLIBS) $(YAXT_CLIBS) $(MPI_FCLIBS) $(RPATH_FCFLAGS)
 
+if FCMODUC
+utest_mod = UTEST.$(FCMODEXT)
+else
+utest_mod = utest.$(FCMODEXT)
+endif
+
+utest_FCDEPS = ../common/$(utest_mod) ../common/test_macros.inc
+
 test_dist_grid_pair_parallel_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
 
 test_fortran_api_x_LDADD = $(FCLDADD)
