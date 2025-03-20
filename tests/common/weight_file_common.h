@@ -50,6 +50,24 @@ void write_weight_file(char const * file_name, int const * src_id,
                        char const * tgt_grid_name);
 
 /**
+ * creates a CDO-like weight file
+ * @param[in] file_name name of the weight file
+ * @param[in] src_id source indices for all links
+ * @param[in] tgt_id target indices for all links
+ * @param[in] weights weights for all links
+ * @param[in] num_links number of links
+ * @param[in] src_grid_name name of the source grid
+ * @param[in] tgt_grid_name name of the target grid
+ * @remark the links have to be ordered by the source field index (ascending
+ *         order)
+ */
+void write_cdo_weight_file(char const * file_name, int const * src_id,
+                           int const * tgt_id, double const * weights,
+                           unsigned num_links,
+                           char const * src_grid_name,
+                           char const * tgt_grid_name);
+
+/**
  * checks whether data in a weight file is identical to the reference data
  * provided
  * @param[in] file_name name of the weight file that is to be checked

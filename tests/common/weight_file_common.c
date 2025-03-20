@@ -167,6 +167,69 @@ void write_weight_file(char const * file_name, int const * src_id,
   YAC_HANDLE_ERROR(nc_close(ncid));
 }
 
+void write_cdo_weight_file(char const * file_name, int const * src_id,
+                           int const * tgt_id, double const * weights,
+                           unsigned num_links,
+                           char const * src_grid_name,
+                           char const * tgt_grid_name) {
+
+  int ncid;
+
+  // create file
+  yac_nc_create(file_name, NC_CLOBBER, &ncid);
+
+  int dim_weight_id[6];
+
+  // define dimensions
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "num_links", num_links, &dim_weight_id[0]));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "num_wgts", 1, &dim_weight_id[1]));
+
+  int var_src_add_id, var_dst_add_id, var_weight_id;
+
+  // define variables
+  YAC_HANDLE_ERROR(
+    nc_def_var(
+      ncid, "src_address", NC_INT, 1, dim_weight_id, &var_src_add_id));
+  YAC_HANDLE_ERROR(
+    nc_def_var(
+      ncid, "dst_address", NC_INT, 1, dim_weight_id, &var_dst_add_id));
+  YAC_HANDLE_ERROR(
+    nc_def_var(
+      ncid, "remap_matrix", NC_DOUBLE, 2, dim_weight_id, &var_weight_id));
+
+  // put attributes
+  char const title[] = "CDO remapping";
+  YAC_HANDLE_ERROR(nc_put_att_text(ncid, NC_GLOBAL, "title",
+                                   strlen(title), title));
+  YAC_HANDLE_ERROR(nc_put_att_text(ncid, NC_GLOBAL, "source_grid",
+                                   strlen(src_grid_name), src_grid_name));
+  YAC_HANDLE_ERROR(nc_put_att_text(ncid, NC_GLOBAL, "dest_grid",
+                                   strlen(tgt_grid_name), tgt_grid_name));
+
+  // end definition
+  YAC_HANDLE_ERROR(nc_enddef(ncid));
+
+  // write mapping data
+
+  int * src_address = xmalloc(num_links * sizeof(*src_address));
+  int * tgt_address = xmalloc(num_links * sizeof(*tgt_address));
+
+  for (unsigned i = 0; i < num_links; i++) {
+    src_address[i] = src_id[i] + 1;
+    tgt_address[i] = tgt_id[i] + 1;
+  }
+
+  YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_src_add_id, src_address));
+  YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_dst_add_id, tgt_address));
+
+  free(src_address);
+  free(tgt_address);
+
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_weight_id, weights));
+
+  YAC_HANDLE_ERROR(nc_close(ncid));
+}
+
 void check_weight_file(char const * file_name, int const * ref_src_address,
                        int const * ref_tgt_address, double const * ref_weights,
                        unsigned ref_num_links,
