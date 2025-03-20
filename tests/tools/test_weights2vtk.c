@@ -185,6 +185,33 @@ int main (int argc, char* argv[]) {
     }
   }
 
+  // test with gaussian grids
+  {
+    // write dummy CDO-like weight file (just some dummy data)
+    {
+      int src_indices[] = {1,2,2,3,3, 1,2,2,3,3, 5,6,6,7,7, 5,6,6,7,7, 9,10,10,11,11,};
+      int tgt_indices[] = {4,4,5,5,6, 8,8,9,9,10, 8,8,9,9,10, 12,12,13,13,14, 12,12,13,13,14};
+      double weights[] = {0.5,0.25,0.25,0.25,0.25, 0.5,0.25,0.25,0.25,0.25,
+                          0.5,0.25,0.25,0.25,0.25, 0.5,0.25,0.25,0.25,0.25,
+                          1.0,0.5,0.5,0.5,0.5};
+      size_t num_links = 25;
+
+      write_cdo_weight_file(
+        weight_file_name, src_indices, tgt_indices, weights, num_links,
+        src_grid_name, tgt_grid_name);
+    }
+
+    {
+      char cmd[1024];
+      sprintf(
+        cmd, "%s -S g -T g -s -2.75,-1.25,1.25,2.75,4,4 -t -1.25,-2.75,2.75,1.25,4,4 -w %s -o %s",
+        weights2vtk_exec, weight_file_name, vtk_file_name);
+      if (system(cmd)) PUT_ERR("failed to execute");
+      unlink(weight_file_name);
+      unlink(vtk_file_name);
+    }
+  }
+
   // test with scrip formated grid files
   {
     char const * grid_filename = "test_weights2vtk_grids.nc";
