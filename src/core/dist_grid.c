@@ -4480,8 +4480,9 @@ void yac_dist_grid_pair_do_nnn_search(
       global_num_unmasked_count += unmasked_local_counts[i];
 
     YAC_ASSERT_F(
-      (size_t)global_num_unmasked_count >= n,
-      "ERROR(%s): insufficient number of unmasked points", routine)
+      (size_t)global_num_unmasked_count >= n, "ERROR(%s): "
+      "insufficient number of unmasked points (available: %zu required: %zu",
+      routine, (size_t)global_num_unmasked_count, n)
 
     size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
     yac_get_comm_buffers(
