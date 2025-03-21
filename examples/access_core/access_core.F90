@@ -107,8 +107,9 @@ PROGRAM access_core
   CALL yac_interp_stack_config_add_conservative_c( &
     interp_stack_config, 1, 0, 1, YAC_INTERP_CONSERV_DESTAREA)
   CALL yac_interp_stack_config_add_nnn_c( &
-    interp_stack_config, YAC_INTERP_NNN_AVG, INT(1, c_size_t), &
-    YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT_F, -1.0_c_double)
+    interp_stack_config, YAC_INTERP_NNN_AVG, INT(4, c_size_t), &
+    YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT_F, &
+    YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT_F)
 
   ! generate the actual interpolation stack
   interp_method_stack = &
@@ -135,11 +136,11 @@ PROGRAM access_core
   !   In case you want to investigate the weights for example with
   !   the weights2vtk tool, you can write them into a weight file.
   !   This is done in parallel by a subset of all processes.
-  CALL yac_interp_weights_write_to_file_c(              &
-    interp_weights, TRIM("weights.nc") // c_null_char,  &
-    TRIM(src_grid_name) // c_null_char,                 &
-    TRIM(tgt_grid_name) // c_null_char,                 &
-    get_global_grid_size(src_grid, src_point_location), &
+  CALL yac_interp_weights_write_to_file_c( interp_weights, &
+    TRIM("weights_" // src_grid_name // "_" // tgt_grid_name // ".nc") // c_null_char,  &
+    TRIM(src_grid_name) // c_null_char,                    &
+    TRIM(tgt_grid_name) // c_null_char,                    &
+    get_global_grid_size(src_grid, src_point_location),    &
     get_global_grid_size(tgt_grid, tgt_point_location))
 
   ! cleanup
