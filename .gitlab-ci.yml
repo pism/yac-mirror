@@ -714,6 +714,7 @@ test_levante_gcc_O3:
     - >
       ./configure
       --disable-examples
+      --disable-fortran-bindings
       --disable-mci
       --disable-mpi-checks
       --disable-netcdf
@@ -728,6 +729,7 @@ test_levante_gcc_O3:
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --enable-examples
+      --enable-fortran-bindings
       --enable-maintainer-mode
       --enable-mci
       --enable-netcdf
@@ -740,6 +742,8 @@ test_levante_gcc_O3:
       --with-mtime-root=$EXTERNALS_DIR/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
+      FC='$FC'
+      FCFLAGS='$FCFLAGS'
       MKL_CFLAGS='`pkg-config --cflags mkl-static-lp64-seq`'
       MKL_CLIBS='`pkg-config --libs mkl-static-lp64-seq`'"
     - >
@@ -748,6 +752,7 @@ test_levante_gcc_O3:
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --enable-examples
+      --enable-fortran-bindings
       --enable-maintainer-mode
       --enable-mci
       --enable-netcdf
@@ -760,6 +765,8 @@ test_levante_gcc_O3:
       --with-mtime-root=$EXTERNALS_DIR/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
+      FC='$FC'
+      FCFLAGS='$FCFLAGS'
       MKL_CFLAGS='`pkg-config --cflags mkl-static-lp64-seq`'
       MKL_CLIBS='`pkg-config --libs mkl-static-lp64-seq`'"
   artifacts:
