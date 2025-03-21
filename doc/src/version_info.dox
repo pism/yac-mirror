@@ -7,6 +7,28 @@
 
 \tableofcontents
 
+\section version_361 Version 3.6.1 (Mar 2025)
+
+- various fixes
+- adds new interface for adding a \ref interp_method_rbf "RBF interpolation"
+  to an \ref interp_stack "interpolation stack"
+  (\ref yac_cadd_interp_stack_config_rbf,
+  \ref yac::yac_fadd_interp_stack_config_rbf,
+  \ref yac.InterpolationStack.add_rbf)
+- improved computation of barycentric coordinates for regular grids whose
+  cell edges follow circles of constant longitude/latitude
+- adds new interface for defining an regular grid with rotated poles
+  (\ref yac_cdef_grid_reg2d_rot,
+  \ref yac::yac_fdef_grid::yac_fdef_grid_reg2d_rot_real,
+  \ref yac::yac_fdef_grid::yac_fdef_grid_reg2d_rot_dble,
+  \ref yac.Reg2dGrid (with `north_pole` argument))
+- adds new interface for defining an points on a regular grid with rotated poles
+  (\ref yac_cdef_points_reg2d_rot,
+  \ref yac::yac_fdef_points::yac_fdef_points_reg2d_rot_real,
+  \ref yac::yac_fdef_points::yac_fdef_points_reg2d_rot_dble)
+- adds configure option to disbale Fortran interface
+  (`--disable-fortran-bindings`)
+
 \section version_360 Version 3.6.0 (Feb 2025)
 
 - adds new feature: \ref page_raw_exchange
