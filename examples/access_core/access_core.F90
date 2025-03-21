@@ -28,10 +28,13 @@ PROGRAM access_core
   TYPE(c_ptr) :: interp_method_stack
   TYPE(c_ptr) :: interp_weights
 
+  ! location of source/target field
+  INTEGER(kind=c_int) :: src_point_location, tgt_point_location
+
   ! information on duplicated cells
-  TYPE(c_ptr) :: tgt_duplicated_cell_idx
-  TYPE(c_ptr) :: tgt_orig_cell_global_id
-  INTEGER(kind=c_size_t) :: tgt_nbr_duplicated_cells
+  TYPE(c_ptr) :: tgt_duplicated_point_idx
+  TYPE(c_ptr) :: tgt_orig_point_global_id
+  INTEGER(kind=c_size_t) :: tgt_nbr_duplicated_points
 
   INTEGER :: comm_rank, comm_size, ierror
 
@@ -49,14 +52,15 @@ PROGRAM access_core
   ! get the grid data
   src_grid = &
     read_basic_grid( &
-      grid_filename, mask_filename, src_grid_name, src_use_ll)
+      grid_filename, mask_filename, src_grid_name, src_use_ll, &
+      src_point_location)
 
   ! get the grid data
   tgt_grid = &
     read_basic_grid( &
       grid_filename, mask_filename, tgt_grid_name, tgt_use_ll, &
-      tgt_duplicated_cell_idx, tgt_orig_cell_global_id, &
-      tgt_nbr_duplicated_cells)
+      tgt_point_location, tgt_duplicated_point_idx, tgt_orig_point_global_id, &
+      tgt_nbr_duplicated_points)
 
   ! generate distributed grid pair
   !   Generates an internal decomposition and redistributes the
@@ -83,12 +87,12 @@ PROGRAM access_core
   !   (which coordinates and masks register in the basic grid
   !   is to be used).
   !   (this operation is collective)
-  interp_grid =                                                      &
-    yac_interp_grid_new_c(                                           &
-      dist_grid_pair, TRIM(src_grid_name) // c_null_char,            &
-      TRIM(tgt_grid_name) // c_null_char,  INT(1, c_size_t),         &
-      (/INT(YAC_LOC_CELL, c_int)/), (/0_c_size_t/), (/-1_c_size_t/), &
-      INT(YAC_LOC_CELL, c_int), 0_c_size_t, -1_c_size_t)
+  interp_grid =                                                &
+    yac_interp_grid_new_c(                                     &
+      dist_grid_pair, TRIM(src_grid_name) // c_null_char,      &
+      TRIM(tgt_grid_name) // c_null_char,  INT(1, c_size_t),   &
+      (/src_point_location/), (/0_c_size_t/), (/-1_c_size_t/), &
+      tgt_point_location, 0_c_size_t, -1_c_size_t)
 
   ! configure the interpolation stack
   !   The interpolation stack configuration contains the information
@@ -120,22 +124,23 @@ PROGRAM access_core
     yac_interp_method_do_search_c(interp_method_stack, interp_grid)
 
   CALL yac_duplicate_stencils_c( &
-    interp_weights, tgt_grid, tgt_orig_cell_global_id, &
-    tgt_duplicated_cell_idx, tgt_nbr_duplicated_cells, YAC_LOC_CELL)
+    interp_weights, tgt_grid, tgt_orig_point_global_id, &
+    tgt_duplicated_point_idx, tgt_nbr_duplicated_points, &
+    tgt_point_location)
 
-  CALL yac_free_c(tgt_orig_cell_global_id)
-  CALL yac_free_c(tgt_duplicated_cell_idx)
+  CALL yac_free_c(tgt_orig_point_global_id)
+  CALL yac_free_c(tgt_duplicated_point_idx)
 
   ! optional: write weights to file
   !   In case you want to investigate the weights for example with
   !   the weights2vtk tool, you can write them into a weight file.
   !   This is done in parallel by a subset of all processes.
-  CALL yac_interp_weights_write_to_file_c(             &
-    interp_weights, TRIM("weights.nc") // c_null_char, &
-    TRIM(src_grid_name) // c_null_char,                &
-    TRIM(tgt_grid_name) // c_null_char,                &
-    get_global_grid_size(src_grid),                    &
-    get_global_grid_size(tgt_grid))
+  CALL yac_interp_weights_write_to_file_c(              &
+    interp_weights, TRIM("weights.nc") // c_null_char,  &
+    TRIM(src_grid_name) // c_null_char,                 &
+    TRIM(tgt_grid_name) // c_null_char,                 &
+    get_global_grid_size(src_grid, src_point_location), &
+    get_global_grid_size(tgt_grid, tgt_point_location))
 
   ! cleanup
   CALL yac_interp_weights_delete_c(interp_weights)
@@ -162,8 +167,8 @@ CONTAINS
 
   FUNCTION read_basic_grid( &
     grid_filename, mask_filename, &
-    grid_name, use_ll, duplicated_cell_idx, &
-    orig_cell_global_id, nbr_duplicated_cells)
+    grid_name, use_ll, point_location, duplicated_point_idx, &
+    orig_point_global_id, nbr_duplicated_points)
 
     USE, INTRINSIC :: iso_c_binding
     USE yac_core
@@ -173,44 +178,45 @@ CONTAINS
     CHARACTER(len=*), INTENT(IN) :: grid_name
     LOGICAL, INTENT(IN)          :: use_ll
 
-    TYPE(c_ptr), OPTIONAL, INTENT(OUT) :: duplicated_cell_idx
-    TYPE(c_ptr), OPTIONAL, INTENT(OUT) :: orig_cell_global_id
-    INTEGER(kind=c_size_t), OPTIONAL, INTENT(OUT) :: nbr_duplicated_cells
+    INTEGER(kind=c_int), INTENT(OUT)   :: point_location
+    TYPE(c_ptr), OPTIONAL, INTENT(OUT) :: duplicated_point_idx
+    TYPE(c_ptr), OPTIONAL, INTENT(OUT) :: orig_point_global_id
+    INTEGER(kind=c_size_t), OPTIONAL, INTENT(OUT) :: nbr_duplicated_points
 
     TYPE(c_ptr) :: read_basic_grid
 
-    TYPE(c_ptr) :: duplicated_cell_idx_
-    TYPE(c_ptr) :: orig_cell_global_id_
-    INTEGER(kind=c_size_t) :: nbr_duplicated_cells_
     INTEGER(kind=c_size_t) :: coordinates_idx
+    TYPE(c_ptr) :: duplicated_point_idx_
+    TYPE(c_ptr) :: orig_point_global_id_
+    INTEGER(kind=c_size_t) :: nbr_duplicated_points_
 
 !AP account for grid type. FIND A WAY TO MAKE IT KNOW IN OASIS via the namcouple
 !AP DO WE NEED A REGULAR CONSTRUCTOR (e.g. for bggd) ?
 
-    duplicated_cell_idx_ = c_null_ptr
-    orig_cell_global_id_ = c_null_ptr
-    nbr_duplicated_cells_ = 0
+    duplicated_point_idx_ = c_null_ptr
+    orig_point_global_id_ = c_null_ptr
+    nbr_duplicated_points_ = 0
 
     ! read in grid data from SCRIP formated files
     read_basic_grid = &
-      yac_read_scrip_basic_grid_parallel_c( &
+      yac_read_scrip_generic_basic_grid_parallel_c( &
         TRIM(grid_filename) // c_null_char, &
         TRIM(mask_filename) // c_null_char, &
         MPI_COMM_WORLD, TRIM(grid_name) // c_null_char, &
         INT(0, c_int), TRIM(grid_name) // c_null_char, &
         INT(MERGE(1,0, use_ll), c_int), coordinates_idx, &
         MERGE( &
-          duplicated_cell_idx_, c_null_ptr, PRESENT(duplicated_cell_idx)), &
+          duplicated_point_idx_, c_null_ptr, PRESENT(duplicated_point_idx)), &
         MERGE( &
-          orig_cell_global_id_, c_null_ptr, PRESENT(orig_cell_global_id)), &
-        nbr_duplicated_cells_)
+          orig_point_global_id_, c_null_ptr, PRESENT(orig_point_global_id)), &
+        nbr_duplicated_points_, point_location)
 
-    IF (PRESENT(duplicated_cell_idx)) &
-      duplicated_cell_idx = duplicated_cell_idx_
-    IF (PRESENT(orig_cell_global_id)) &
-      orig_cell_global_id = orig_cell_global_id_
-    IF (PRESENT(nbr_duplicated_cells)) &
-      nbr_duplicated_cells = nbr_duplicated_cells_
+    IF (PRESENT(duplicated_point_idx)) &
+      duplicated_point_idx = duplicated_point_idx_
+    IF (PRESENT(orig_point_global_id)) &
+      orig_point_global_id = orig_point_global_id_
+    IF (PRESENT(nbr_duplicated_points)) &
+      nbr_duplicated_points = nbr_duplicated_points_
 
     ! DEBUG: write out grid data
     CALL yac_write_basic_grid_to_file_c( &
@@ -219,19 +225,20 @@ CONTAINS
 
   END FUNCTION read_basic_grid
 
-  FUNCTION get_global_grid_size(grid)
+  FUNCTION get_global_grid_size(grid, location)
 
     USE, INTRINSIC :: iso_c_binding
     USE yac_core
 
     TYPE(c_ptr), INTENT(IN) :: grid
+    INTEGER(kind=c_int), INTENT(IN) :: location
 
     INTEGER(kind=c_size_t) :: get_global_grid_size
 
     INTEGER :: local_grid_size(1), global_grid_size(1), ierror
 
     local_grid_size(1) = &
-        INT(yac_basic_grid_get_data_size_c(grid, YAC_LOC_CELL))
+        INT(yac_basic_grid_get_data_size_c(grid, location))
     CALL MPI_Allreduce( &
         local_grid_size, global_grid_size, 1, MPI_INTEGER, &
         MPI_SUM, MPI_COMM_WORLD, ierror)
