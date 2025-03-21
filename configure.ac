@@ -915,14 +915,19 @@ AS_VAR_IF([enable_mci], [yes],
      tests/mci/test_dummy_coupling3_c.sh
      tests/mci/test_dummy_coupling4_c.sh
      tests/mci/test_dummy_coupling5.sh
+     tests/mci/test_dummy_coupling5_c.sh
      tests/mci/test_dummy_coupling6.sh
      tests/mci/test_dummy_coupling6_c.sh
      tests/mci/test_dummy_coupling7.sh
      tests/mci/test_dummy_coupling7_c.sh
      tests/mci/test_dummy_coupling8_c.sh
      tests/mci/test_dummy_coupling9.sh
+     tests/mci/test_dummy_coupling9_c.sh
+     tests/mci/test_dummy_coupling_c.sh
      tests/mci/test_dummy_coupling_raw.sh
+     tests/mci/test_dummy_coupling_raw_c.sh
      tests/mci/test_dynamic_config.sh
+     tests/mci/test_dynamic_config_c.sh
      tests/mci/test_init_comm_final.sh
      tests/mci/test_init_final.sh
      tests/mci/test_instance_parallel1.sh
@@ -936,6 +941,7 @@ AS_VAR_IF([enable_mci], [yes],
      tests/mci/test_query_routines_c.sh
      tests/mci/test_restart.sh
      tests/mci/test_restart2.sh
+     tests/mci/test_restart_c.sh
      tests/mci/test_version.sh
 ], [chmod a+x "$ac_file"])
    AC_CONFIG_FILES([
@@ -1027,6 +1033,7 @@ AC_CONFIG_FILES([
   tests/core/test_interp_weights_parallel.sh
   tests/core/test_interpolation_exchange.sh
   tests/core/test_interpolation_parallel1.sh
+  tests/core/test_interpolation_parallel1_c.sh
   tests/core/test_interpolation_parallel2.sh
   tests/core/test_interpolation_parallel3.sh
   tests/core/test_interpolation_parallel4.sh

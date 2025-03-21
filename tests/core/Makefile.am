@@ -62,6 +62,7 @@ test_SCRIPTS_ = \
     test_interp_weights_parallel.sh \
     test_interpolation_exchange.sh \
     test_interpolation_parallel1.sh \
+    test_interpolation_parallel1_c.sh \
     test_interpolation_parallel2.sh \
     test_interpolation_parallel3.sh \
     test_interpolation_parallel4.sh \
@@ -146,7 +147,8 @@ test_interpolation_parallel6.log: test_interpolation_parallel5.log
 test_interpolation_parallel5.log: test_interpolation_parallel4.log
 test_interpolation_parallel4.log: test_interpolation_parallel3.log
 test_interpolation_parallel3.log: test_interpolation_parallel2.log
-test_interpolation_parallel2.log: test_interpolation_parallel1.log
+test_interpolation_parallel2.log: test_interpolation_parallel1_c.log
+test_interpolation_parallel1_c.log: test_interpolation_parallel1.log
 test_interpolation_parallel1.log: test_interpolation_exchange.log
 test_interpolation_exchange.log: test_interp_weights_parallel.log
 test_interp_weights_parallel.log: test_interp_method_spmap_parallel.log
@@ -162,9 +164,9 @@ test_interp_method_conserv_parallel.log: test_interp_method_callback_parallel.lo
 test_interp_method_callback_parallel.log: test_interp_method_avg_parallel.log
 test_interp_method_avg_parallel.log: test_interp_grid_parallel.log
 test_interp_grid_parallel.log: test_group_comm.log
-test_group_comm.log: test_dist_grid_pair_parallel.log
+test_group_comm.log: test_fortran_api.log
+test_fortran_api.log: test_dist_grid_pair_parallel.log
 test_dist_grid_pair_parallel.log: test_basic_grid_parallel.log
-test_basic_grid_parallel.log: test_fortran_api.log
 endif
 endif
 
