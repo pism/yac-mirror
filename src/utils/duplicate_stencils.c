@@ -94,19 +94,34 @@ void yac_duplicate_stencils(
 
   char const * routine = "yac_duplicate_stencils";
 
-  YAC_ASSERT_F(
-    location == YAC_LOC_CELL, "ERROR(%s): only supported for cells", routine);
-
   yac_int * duplicated_global_ids =
     xmalloc(nbr_duplicated * sizeof(*duplicated_global_ids));
 
-  struct yac_basic_grid_data * grid_data =
-    yac_basic_grid_get_data(tgt_grid);
-  yac_int const * cell_ids = grid_data->cell_ids;
+  struct yac_basic_grid_data * grid_data = yac_basic_grid_get_data(tgt_grid);
+
+  YAC_ASSERT_F(
+    (location == YAC_LOC_CELL) ||
+    (location == YAC_LOC_CORNER) ||
+    (location == YAC_LOC_EDGE),
+    "ERROR(%s): invalid location", routine)
+
+  yac_int * point_ids;
+  switch (location) {
+    default:
+    case(YAC_LOC_CELL):
+      point_ids = grid_data->cell_ids;
+      break;
+    case(YAC_LOC_CORNER):
+      point_ids = grid_data->vertex_ids;
+      break;
+    case(YAC_LOC_EDGE):
+      point_ids = grid_data->edge_ids;
+      break;
+  };
 
   // get global ids of all duplicated target cells
   for (size_t i = 0; i < nbr_duplicated; ++i)
-    duplicated_global_ids[i] = cell_ids[tgt_duplicated_idx[i]];
+    duplicated_global_ids[i] = point_ids[tgt_duplicated_idx[i]];
 
   // get target global ids of all local stencils
   size_t stencil_count = yac_interp_weights_get_interp_count(weights);
