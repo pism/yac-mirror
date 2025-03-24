@@ -7,6 +7,14 @@
 
 \tableofcontents
 
+\section version_362 Version 3.6.2 (Mar 2025)
+
+- adds reader for SCRIP-formated grid files that only contain cell centers and
+  no corner information to YAC utilities
+  (\ref yac_read_scrip_cloud_basic_grid_parallel,
+  \ref yac_read_scrip_cloud_basic_grid, \ref yac_read_scrip_grid_information,
+  \ref yac_read_scrip_generic_basic_grid_parallel)
+
 \section version_361 Version 3.6.1 (Mar 2025)
 
 - various fixes
