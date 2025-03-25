@@ -4,6 +4,7 @@
 
 from .driver import Driver
 from .noisegenerator import NoiseGenerator
+from .statistics import Statistics
 
 # matplotlib might not be available
 try:
