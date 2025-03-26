@@ -237,7 +237,8 @@ static void submain_tgt(
     //----------------------------
 
     yac_interp_weights_write_to_file(
-      weights, weight_file_out, src_grid_name, tgt_grid_name, 0, 0);
+      weights, weight_file_out, src_grid_name, tgt_grid_name, 0, 0,
+      YAC_WEIGHT_FILE_ERROR);
 
     double ref_global_target_data[6*6];
 
@@ -370,7 +371,8 @@ static void submain_src(
     //------------------------------
 
     yac_interp_weights_write_to_file(
-      weights, weight_file_out, src_grid_name, tgt_grid_name, 0, 0);
+      weights, weight_file_out, src_grid_name, tgt_grid_name, 0, 0,
+      YAC_WEIGHT_FILE_ERROR);
 
     if (my_rank == 0) {
       enum yac_location ref_src_locations[1] = {YAC_LOC_CORNER};

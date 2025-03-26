@@ -47,6 +47,14 @@ enum yac_interp_weights_reorder_type {
   YAC_MAPPING_ON_TGT, //!< weights will be applied at target processes
 };
 
+enum yac_weight_file_on_existing {
+  YAC_WEIGHT_FILE_ERROR     = 0, //!< error when weight file existis already
+  YAC_WEIGHT_FILE_KEEP      = 1, //!< keep existing weight file
+  YAC_WEIGHT_FILE_OVERWRITE = 2, //!< overwrite existing weight file
+};
+
+#define YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE (YAC_WEIGHT_FILE_OVERWRITE)
+
 struct yac_interp_weights;
 
 /**
@@ -69,6 +77,8 @@ struct yac_interp_weights * yac_interp_weights_new(
  * @param[in] tgt_grid_name name of the target grid
  * @param[in] src_grid_size global size of the source grid
  * @param[in] tgt_grid_size global size of the target grid
+ * @param[in] on_existing   specifies how YAC is supposed to handle the case
+ *                          of an already existing file with the same name
  * @remark this call is collective
  * @remark Global grid size argument can be either the global grid size or
  *         zero. If a valid global grid size was provided by at least one
@@ -77,7 +87,8 @@ struct yac_interp_weights * yac_interp_weights_new(
 void yac_interp_weights_write_to_file(
   struct yac_interp_weights * weights, char const * filename,
   char const * src_grid_name, char const * tgt_grid_name,
-  size_t src_grid_size, size_t tgt_grid_size);
+  size_t src_grid_size, size_t tgt_grid_size,
+  enum yac_weight_file_on_existing on_existing);
 
 /**
  * generates an interpolation from interpolation weights

@@ -36,6 +36,9 @@ PROGRAM access_core
   TYPE(c_ptr) :: tgt_orig_point_global_id
   INTEGER(kind=c_size_t) :: tgt_nbr_duplicated_points
 
+  INTEGER(kind=c_int), PARAMETER :: &
+    on_existing_weight_file = INT(YAC_WEIGHT_FILE_OVERWRITE, c_int)
+
   INTEGER :: comm_rank, comm_size, ierror
 
   ! initialize MPI and YAXT
@@ -141,7 +144,8 @@ PROGRAM access_core
     TRIM(src_grid_name) // c_null_char,                    &
     TRIM(tgt_grid_name) // c_null_char,                    &
     get_global_grid_size(src_grid, src_point_location),    &
-    get_global_grid_size(tgt_grid, tgt_point_location))
+    get_global_grid_size(tgt_grid, tgt_point_location),    &
+    on_existing_weight_file)
 
   ! cleanup
   CALL yac_interp_weights_delete_c(interp_weights)

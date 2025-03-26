@@ -1182,7 +1182,8 @@ static void generate_interpolations(
         interp_weights,
         curr_field_config->src_interp_config.weight_file_name,
         curr_comp_grid_pair->config[src_comp_idx].grid_name,
-        curr_comp_grid_pair->config[src_comp_idx^1].grid_name, 0, 0);
+        curr_comp_grid_pair->config[src_comp_idx^1].grid_name,
+        0, 0, YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE);
     }
 
     // if the current weight reorder method differs from the previous

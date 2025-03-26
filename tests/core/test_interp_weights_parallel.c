@@ -49,6 +49,13 @@ static int check_results_ref(
   enum yac_interp_weights_reorder_type reorder_type, double * src_data,
   double * tgt_data, double * ref_tgt_data, size_t tgt_size);
 
+static void get_basic_weight_file_info(
+  char const * weight_file_name, int * contains_links, int * contains_fixed);
+static void on_existing_abort_handler(
+  MPI_Comm comm, char const * msg, char const * source, int line);
+static char const * weight_file_name_on_existing =
+  "test_interp_weights_parallel_on_existing.nc";
+
 static void interpolation_execute_raw(
   struct yac_interpolation_exchange * interpolation_exchange,
   struct yac_interp_weights_data interp_weights_data,
@@ -454,7 +461,7 @@ int main(int argc, char** argv) {
       // write weights to file
       yac_interp_weights_write_to_file(
         weights, weight_file_name, grid_names[1], grid_names[0],
-        num_src_cells, num_tgt_cells);
+        num_src_cells, num_tgt_cells, YAC_WEIGHT_FILE_ERROR);
 
       // read weights
       struct interp_method * method_stack[2] = {
@@ -633,7 +640,8 @@ int main(int argc, char** argv) {
         "test_interp_weights_parallel_direct.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, grid_names[1], grid_names[0], 0, 0);
+        weights, weight_file_name, grid_names[1], grid_names[0], 0, 0,
+        YAC_WEIGHT_FILE_ERROR);
 
       // read weights
       struct interp_method * method_stack[2] = {
@@ -2239,7 +2247,8 @@ int main(int argc, char** argv) {
         "test_interp_weights_parallel_empty.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, grid_names[0], grid_names[1], 0, 0);
+        weights, weight_file_name, grid_names[0], grid_names[1], 0, 0,
+        YAC_WEIGHT_FILE_ERROR);
 
       MPI_Barrier(MPI_COMM_WORLD);
 
@@ -2267,7 +2276,8 @@ int main(int argc, char** argv) {
         "test_interp_weights_parallel_empty.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, grid_names[0], grid_names[1], 0, 0);
+        weights, weight_file_name, grid_names[0], grid_names[1], 0, 0,
+        YAC_WEIGHT_FILE_ERROR);
 
       MPI_Barrier(MPI_COMM_WORLD);
 
@@ -2296,7 +2306,8 @@ int main(int argc, char** argv) {
         "test_interp_weights_parallel_empty.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, grid_names[0], grid_names[1], 0, 0);
+        weights, weight_file_name, grid_names[0], grid_names[1], 0, 0,
+        YAC_WEIGHT_FILE_ERROR);
 
       MPI_Barrier(MPI_COMM_WORLD);
 
@@ -2328,7 +2339,8 @@ int main(int argc, char** argv) {
         "test_interp_weights_parallel_empty.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, grid_names[0], grid_names[1], 0, 0);
+        weights, weight_file_name, grid_names[0], grid_names[1], 0, 0,
+        YAC_WEIGHT_FILE_ERROR);
 
       MPI_Barrier(MPI_COMM_WORLD);
 
@@ -2360,7 +2372,8 @@ int main(int argc, char** argv) {
         "test_interp_weights_parallel_empty.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, grid_names[0], grid_names[1], 0, 0);
+        weights, weight_file_name, grid_names[0], grid_names[1], 0, 0,
+        YAC_WEIGHT_FILE_ERROR);
 
       MPI_Barrier(MPI_COMM_WORLD);
 
@@ -2389,7 +2402,8 @@ int main(int argc, char** argv) {
         "test_interp_weights_parallel_empty.nc";
       // write weights to file
       yac_interp_weights_write_to_file(
-        weights, weight_file_name, grid_names[0], grid_names[1], 0, 0);
+        weights, weight_file_name, grid_names[0], grid_names[1], 0, 0,
+        YAC_WEIGHT_FILE_ERROR);
 
       MPI_Barrier(MPI_COMM_WORLD);
 
@@ -2456,15 +2470,153 @@ int main(int argc, char** argv) {
       "test_interp_weights_parallel_bug_check.nc";
     // write weights to file
     yac_interp_weights_write_to_file(
-      weights, weight_file_name, grid_names[0], grid_names[1], 0, 0);
+      weights, weight_file_name, grid_names[0], grid_names[1], 0, 0,
+      YAC_WEIGHT_FILE_ERROR);
     MPI_Barrier(MPI_COMM_WORLD);
     if (comm_rank == 0) unlink(weight_file_name);
 
     yac_interp_weights_delete(weights);
   }
 
-  xt_finalize();
 
+
+  { // test handling of existing weight file
+    // (the last test is expected to call abort, so no further tests afterwards)
+
+    char const * src_grid_name = "src_grid";
+    char const * tgt_grid_name = "tgt_grid";
+
+    struct yac_interp_weights * weights_existing =
+      yac_interp_weights_new(
+        MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
+    {
+      struct remote_point remote_tgt_points[] =
+        {{.global_id = 0,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 0}}}};
+      struct remote_points tgts = {
+        .data = remote_tgt_points,
+        .count = sizeof(remote_tgt_points) / sizeof(remote_tgt_points[0]),
+      };
+      double fixed_value = 1.0;
+      yac_interp_weights_add_fixed(weights_existing, &tgts, fixed_value);
+    }
+
+    struct yac_interp_weights * weights =
+      yac_interp_weights_new(
+        MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
+    {
+      struct remote_point remote_tgt_points[] =
+        {{.global_id = 0,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 0}}}};
+      struct remote_points tgts = {
+        .data = remote_tgt_points,
+        .count = sizeof(remote_tgt_points) / sizeof(remote_tgt_points[0]),
+      };
+      size_t num_src_per_tgt[] = {1};
+      struct remote_point srcs[] =
+        {{.global_id = 0,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 2}}}};
+      yac_interp_weights_add_sum(weights, &tgts, num_src_per_tgt, srcs);
+    }
+
+    for (int with_existing_weight_file = 0; with_existing_weight_file < 2;
+         ++with_existing_weight_file) {
+
+      // the last test should be "error on existing file"
+      enum yac_weight_file_on_existing on_existing[] = {
+        YAC_WEIGHT_FILE_KEEP,
+        YAC_WEIGHT_FILE_OVERWRITE,
+        YAC_WEIGHT_FILE_ERROR};
+      enum {NUM_ON_EXISTING = sizeof(on_existing) / sizeof(on_existing[0])};
+
+      for (size_t on_existing_idx = 0; on_existing_idx < NUM_ON_EXISTING;
+           ++on_existing_idx) {
+
+        if (with_existing_weight_file)
+          yac_interp_weights_write_to_file(
+            weights_existing, weight_file_name_on_existing,
+            src_grid_name, tgt_grid_name, 0, 0, YAC_WEIGHT_FILE_OVERWRITE);
+
+        enum yac_weight_file_on_existing curr_on_existing =
+          on_existing[on_existing_idx];
+
+        // in case we test for an error for an existing weight file,
+        // we expect the custom abort handler to be called
+        if ((curr_on_existing == YAC_WEIGHT_FILE_ERROR) &&
+            with_existing_weight_file)
+          yac_set_abort_handler((yac_abort_func)on_existing_abort_handler);
+        else
+          yac_restore_default_abort_handler();
+
+        MPI_Barrier(MPI_COMM_WORLD);
+        yac_interp_weights_write_to_file(
+          weights, weight_file_name_on_existing, src_grid_name, tgt_grid_name,
+          0, 0, curr_on_existing);
+
+        int contains_links = 0;
+        int contains_fixed = 0;
+        if (!((curr_on_existing == YAC_WEIGHT_FILE_ERROR) &&
+              with_existing_weight_file))
+          get_basic_weight_file_info(
+            weight_file_name_on_existing, &contains_links, &contains_fixed);
+
+        switch(curr_on_existing) {
+          case(YAC_WEIGHT_FILE_KEEP):
+            if (with_existing_weight_file) {
+              // the orig weight file only contains a fixed value but not links
+              if (!contains_fixed || contains_links)
+                PUT_ERR("error in yac_interp_weights_write_to_file");
+            } else {
+              if (contains_fixed || !contains_links)
+                PUT_ERR("error in yac_interp_weights_write_to_file");
+            }
+            break;
+          case(YAC_WEIGHT_FILE_OVERWRITE):
+            // the new weight file only contains links but no fixed value
+            if (contains_fixed || !contains_links)
+              PUT_ERR("error in yac_interp_weights_write_to_file");
+            break;
+          case(YAC_WEIGHT_FILE_ERROR):
+            // if there was no existing weight file
+            if (!with_existing_weight_file) {
+              // the new weight file only contains links but no fixed value
+              if (contains_fixed || !contains_links)
+                PUT_ERR("error in yac_interp_weights_write_to_file");
+            } else {
+
+              // at least on process should have called the custom abort handler
+              int abort_handler_was_called = 0;
+              MPI_Allreduce(
+                MPI_IN_PLACE, &abort_handler_was_called, 1,
+                MPI_INT, MPI_MAX, MPI_COMM_WORLD);
+
+              if (!abort_handler_was_called)
+                PUT_ERR("error in yac_interp_weights_write_to_file");
+
+              MPI_Barrier(MPI_COMM_WORLD);
+              if (comm_rank == 0) unlink(weight_file_name_on_existing);
+
+              xt_finalize();
+              MPI_Finalize();
+              exit(TEST_EXIT_CODE);
+            }
+            break;
+          default:
+            PUT_ERR("internal test error");
+            break;
+        } // switch(curr_on_existing)
+
+        MPI_Barrier(MPI_COMM_WORLD);
+        if (comm_rank == 0) unlink(weight_file_name_on_existing);
+      } // on_existing_idx
+    } // with_existing_weight_file
+  }
+
+  // The test above is expected to call the abort handler, hence the code
+  // should never reach this point. New tests should be added above.
+
+  PUT_ERR("internal test error");
+  xt_finalize();
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
@@ -3262,4 +3414,71 @@ static int check_results_ref(
   }
 
   return err_count;
+}
+
+int get_logical_attribute(int ncid, char const * attribute_name) {
+
+  int attribute;
+
+  size_t attlen;
+  YAC_HANDLE_ERROR(nc_inq_attlen(ncid, NC_GLOBAL, attribute_name, &attlen));
+  char att_text[attlen+1];
+  memset(att_text, '\0', attlen+1);
+  YAC_HANDLE_ERROR(nc_get_att_text(ncid, NC_GLOBAL, attribute_name, att_text));
+
+  attribute = (strlen("TRUE") == attlen) &&
+              !strncmp("TRUE", att_text, attlen);
+  YAC_ASSERT_F(
+    attribute ||
+    ((strlen("FALSE") == attlen) &&
+    !strncmp("FALSE", att_text, attlen)),
+    "ERROR(get_logical_attribute): "
+    " invalid global %s value %s", attribute_name, att_text);
+
+  return attribute;
+}
+
+static void get_basic_weight_file_info(
+  char const * weight_file_name, int * contains_links, int * contains_fixed) {
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  int ncid;
+
+  if (!yac_file_exists(weight_file_name)) {
+    PUT_ERR("error in yac_interp_weights_write_to_file");
+    *contains_fixed = 0;
+    *contains_links = 0;
+    return;
+  }
+
+  yac_nc_open(weight_file_name, NC_NOWRITE, &ncid);
+  *contains_links = get_logical_attribute(ncid, "contains_links");
+  *contains_fixed = get_logical_attribute(ncid, "contains_fixed_dst");
+  YAC_HANDLE_ERROR(nc_close(ncid));
+}
+
+static void on_existing_abort_handler(
+  MPI_Comm comm, char const * msg, char const * source, int line) {
+
+  UNUSED(comm);
+  UNUSED(msg);
+  UNUSED(source);
+  UNUSED(line);
+
+  int abort_handler_was_called = 1;
+  MPI_Allreduce(
+    MPI_IN_PLACE, &abort_handler_was_called, 1,
+    MPI_INT, MPI_MAX, MPI_COMM_WORLD);
+
+  int comm_rank;
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Barrier(MPI_COMM_WORLD);
+  if (comm_rank == 0) unlink(weight_file_name_on_existing);
+
+  // MPI_Abort may yield non-zero error codes of mpirun hence we
+  // terminate the programm gracefully
+  xt_finalize();
+  MPI_Finalize();
+  exit(TEST_EXIT_CODE);
 }

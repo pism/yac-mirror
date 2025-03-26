@@ -436,7 +436,7 @@ PROGRAM main
   CALL yac_interp_weights_write_to_file_c( &
     interp_weights, "test_fortran_api_weights.nc" // c_null_char, &
     "unstruct_grid" // c_null_char, "unstruct_grid_ll" // c_null_char, &
-    0_c_size_t, 0_c_size_t)
+    0_c_size_t, 0_c_size_t, INT(YAC_WEIGHT_FILE_OVERWRITE, c_int))
   CALL test(do_search_call_count == 1)
 
   ! interpolation

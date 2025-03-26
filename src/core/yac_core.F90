@@ -38,6 +38,16 @@ module yac_core
    enumerator :: YAC_LOC_EDGE   = 2
   end enum
 
+  !----------------------------------
+  ! Handling of existing weight files
+  !----------------------------------
+
+  enum, bind(c)
+   enumerator :: YAC_WEIGHT_FILE_ERROR     = 0
+   enumerator :: YAC_WEIGHT_FILE_KEEP      = 1
+   enumerator :: YAC_WEIGHT_FILE_OVERWRITE = 2
+  end enum
+
   !---------------------------
   ! Interpolation method enums
   !---------------------------
@@ -886,7 +896,8 @@ module yac_core
                                                   src_grid_name,  &
                                                   tgt_grid_name,  &
                                                   src_grid_size,  &
-                                                  tgt_grid_size)  &
+                                                  tgt_grid_size,  &
+                                                  on_existing)    &
       bind ( C, name='yac_interp_weights_write_to_file' )
 
       use, intrinsic :: iso_c_binding
@@ -897,6 +908,7 @@ module yac_core
       character(kind=c_char)        :: tgt_grid_name(*)
       integer(kind=c_size_t), value :: src_grid_size
       integer(kind=c_size_t), value :: tgt_grid_size
+      integer(kind=c_int), value    :: on_existing
     end subroutine yac_interp_weights_write_to_file_c
 
     function yac_interp_weights_get_interpolation_c( &

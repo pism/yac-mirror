@@ -5900,7 +5900,8 @@ static void yac_interp_weights_redist_stencils(
 void yac_interp_weights_write_to_file(
   struct yac_interp_weights * weights, char const * filename,
   char const * src_grid_name, char const * tgt_grid_name,
-  size_t src_grid_size, size_t tgt_grid_size) {
+  size_t src_grid_size, size_t tgt_grid_size,
+  enum yac_weight_file_on_existing on_existing) {
 
 #ifndef YAC_NETCDF_ENABLED
 
@@ -5926,6 +5927,26 @@ void yac_interp_weights_write_to_file(
   int * io_ranks;
   int num_io_ranks;
   yac_get_io_ranks(comm, &io_flag, &io_ranks, &num_io_ranks);
+
+  // check for existing weight file
+  int weight_file_exists =
+    (io_ranks[0] == comm_rank)?yac_file_exists(filename):0;
+  yac_mpi_call(
+    MPI_Bcast(&weight_file_exists, 1, MPI_INT, io_ranks[0], comm), comm);
+
+  // return if the weight file already exists and is supposed to be kept
+  if ((on_existing == YAC_WEIGHT_FILE_KEEP) && weight_file_exists) return;
+  if ((on_existing == YAC_WEIGHT_FILE_ERROR) && weight_file_exists) {
+    if (io_ranks[0] == comm_rank) {
+      char const msg_fmt[] =
+        "ERROR(yac_interp_weights_write_to_file): "
+        "weight file already exists (%s)";
+      char msg[strlen(msg_fmt) + strlen(filename)];
+      sprintf(msg, msg_fmt, filename);
+      yac_abort(comm, msg, __FILE__, __LINE__);
+    }
+    return;
+  }
 
   // determine range of global ids
   yac_int min_tgt_global_id, max_tgt_global_id;

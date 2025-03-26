@@ -21,6 +21,7 @@
 #include "interp_method_nnn.h"
 #include "interp_method_spmap.h"
 #include "interp_stack_config.h"
+#include "interp_weights.h"
 
 enum yac_time_unit_type {
    C_MILLISECOND = 0,

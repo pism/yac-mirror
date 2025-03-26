@@ -230,7 +230,8 @@ int main(int argc, char *argv[]) {
       char const weight_file_out[] =
         "test_interpolation_parallel5_weight_file_out.nc";
       yac_interp_weights_write_to_file(
-        weights, weight_file_out, source_grid_name, target_grid_name, 0, 0);
+        weights, weight_file_out, source_grid_name, target_grid_name, 0, 0,
+        YAC_WEIGHT_FILE_ERROR);
 
       //---------------------
       // do the interpolation
