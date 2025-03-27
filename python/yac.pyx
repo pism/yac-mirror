@@ -98,6 +98,10 @@ cdef extern from "yac.h":
   cdef const int _CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF "YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF"
   cdef const int _CONFIG_OUTPUT_SYNC_LOC_ENDDEF "YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF"
 
+  cdef const int _WGT_ON_EXISTING_ERROR "YAC_WGT_ON_EXISTING_ERROR"
+  cdef const int _WGT_ON_EXISTING_KEEP "YAC_WGT_ON_EXISTING_KEEP"
+  cdef const int _WGT_ON_EXISTING_OVERWRITE "YAC_WGT_ON_EXISTING_OVERWRITE"
+
   void yac_cinit ()
   void yac_cinit_instance ( int * yac_instance_id )
   void yac_cinit_comm (MPI_Comm comm )
@@ -297,6 +301,8 @@ cdef extern from "yac.h":
   void yac_cget_ext_couple_config(int * ext_couple_config_id)
   void yac_cset_ext_couple_config_weight_file(int ext_couple_config_id,
                                               const char * weight_file)
+  void yac_cset_ext_couple_config_weight_file_on_existing(
+      int ext_couple_config_id, int weight_file_on_existing)
   void yac_cset_ext_couple_config_mapping_side(int ext_couple_config_id,
                                                int mapping_side)
   void yac_cset_ext_couple_config_scale_factor(int ext_couple_config_id,
@@ -646,6 +652,18 @@ class ConfigOutputSyncLoc(Enum):
     SYNC_DEF = _CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF # after synchronization of definition
     ENDDEF   = _CONFIG_OUTPUT_SYNC_LOC_ENDDEF # after end of definitions
 
+class WeightFileOnExisting(Enum):
+    """
+    Handling of existing files, if weight file is to be written
+
+    Refers to @ref YAC_WGT_ON_EXISTING_ERROR, @ref YAC_WGT_ON_EXISTING_KEEP and
+    @ref YAC_WGT_ON_EXISTING_OVERWRITE
+    """
+    ERROR     = _WGT_ON_EXISTING_ERROR # generate error and abort if file with
+                                       # same name already exists
+    KEEP      = _WGT_ON_EXISTING_KEEP # keep existing file
+    OVERWRITE = _WGT_ON_EXISTING_OVERWRITE # overwrite existing file
+
 class YAC:
     """
     Initializies a YAC instance and provides further functionality
@@ -802,7 +820,10 @@ class YAC:
                    coupling_timestep : str, timeunit : TimeUnit,
                    time_reduction : Reduction,
                    interp_stack, src_lag = 0, tgt_lag = 0,
-                   weight_file = None, mapping_on_source = 1,
+                   weight_file = None,
+                   weight_file_on_existing : WeightFileOnExisting =
+                        WeightFileOnExisting.OVERWRITE,
+                   mapping_on_source = 1,
                    scale_factor = 1.0, scale_summand = 0.0,
                    src_masks_names = None, tgt_mask_name = None,
                    yaxt_exchanger_name = None,
@@ -823,6 +844,9 @@ class YAC:
         yac_cget_ext_couple_config(&couple_config_id)
         yac_cset_ext_couple_config_weight_file(couple_config_id,
                                                weight_file_ptr)
+        yac_cset_ext_couple_config_weight_file_on_existing(
+            couple_config_id,
+            WeightFileOnExisting(weight_file_on_existing).value)
         yac_cset_ext_couple_config_mapping_side(couple_config_id,
                                                 mapping_on_source)
         yac_cset_ext_couple_config_scale_factor(couple_config_id,

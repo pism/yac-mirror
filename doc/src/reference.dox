@@ -375,6 +375,8 @@
         <li> \ref yac_cfree_ext_couple_config
         <li> \ref yac_cset_ext_couple_config_weight_file
         <li> \ref yac_cget_ext_couple_config_weight_file
+        <li> \ref yac_cset_ext_couple_config_weight_file_on_existing
+        <li> \ref yac_cget_ext_couple_config_weight_file_on_existing
         <li> \ref yac_cset_ext_couple_config_mapping_side
         <li> \ref yac_cget_ext_couple_config_mapping_side
         <li> \ref yac_cset_ext_couple_config_scale_factor

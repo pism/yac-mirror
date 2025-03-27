@@ -24,6 +24,7 @@
 #include "yac_mpi.h"
 #include "utils_common.h"
 #include "interpolation_exchange.h"
+#include "interp_weights.h"
 
 int const YAC_LOCATION_CELL   = YAC_LOC_CELL;
 int const YAC_LOCATION_CORNER = YAC_LOC_CORNER;
@@ -90,6 +91,10 @@ int const YAC_SPMAP_FRACAREA = YAC_INTERP_SPMAP_FRACAREA;
 int const YAC_CONFIG_OUTPUT_FORMAT_YAML = YAC_TEXT_FILETYPE_YAML;
 int const YAC_CONFIG_OUTPUT_FORMAT_JSON = YAC_TEXT_FILETYPE_JSON;
 
+int const YAC_WGT_ON_EXISTING_ERROR     = YAC_WEIGHT_FILE_ERROR;
+int const YAC_WGT_ON_EXISTING_KEEP      = YAC_WEIGHT_FILE_KEEP;
+int const YAC_WGT_ON_EXISTING_OVERWRITE = YAC_WEIGHT_FILE_OVERWRITE;
+
 enum {
   YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP_ = 0,
   YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF_ = 1,
@@ -145,6 +150,7 @@ static size_t num_interp_stack_configs = 0;
 
 struct yac_ext_couple_config {
   char * weight_file;
+  int weight_file_on_existing;
   int mapping_side;
   double scale_factor;
   double scale_summand;
@@ -1397,6 +1403,8 @@ const char* yac_cget_field_metadata(const char* comp_name, const char* grid_name
 static void init_ext_couple_config(
   struct yac_ext_couple_config * ext_couple_config) {
   ext_couple_config->weight_file = NULL;
+  ext_couple_config->weight_file_on_existing =
+    YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE;
   ext_couple_config->mapping_side = 1;
   ext_couple_config->scale_factor = 1.0;
   ext_couple_config->scale_summand = 0.0;
@@ -1447,6 +1455,37 @@ void yac_cget_ext_couple_config_weight_file(int ext_couple_config_id,
   struct yac_ext_couple_config * ext_couple_config =
     yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id");
   *weight_file = ext_couple_config->weight_file;
+}
+
+void yac_cset_ext_couple_config_weight_file_on_existing_(
+  struct yac_ext_couple_config * ext_couple_config,
+  int weight_file_on_existing) {
+  YAC_ASSERT_F(
+    (weight_file_on_existing == YAC_WGT_ON_EXISTING_ERROR) ||
+    (weight_file_on_existing == YAC_WGT_ON_EXISTING_KEEP) ||
+    (weight_file_on_existing == YAC_WGT_ON_EXISTING_OVERWRITE),
+    "ERROR(yac_cset_ext_couple_config_weight_file_on_existing_): "
+    "\"%d\" is not a valid weight file on existing value "
+    "(has to be YAC_WGT_ON_EXISTING_ERROR (%d), "
+    "YAC_WGT_ON_EXISTING_KEEP(%d), or "
+    "YAC_WGT_ON_EXISTING_OVERWRITE(%d))",
+    weight_file_on_existing, YAC_WGT_ON_EXISTING_ERROR,
+    YAC_WGT_ON_EXISTING_KEEP, YAC_WGT_ON_EXISTING_OVERWRITE);
+  ext_couple_config->weight_file_on_existing = weight_file_on_existing;
+}
+
+void yac_cset_ext_couple_config_weight_file_on_existing(
+  int ext_couple_config_id, int weight_file_on_existing) {
+  yac_cset_ext_couple_config_weight_file_on_existing_(
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id"),
+    weight_file_on_existing);
+}
+
+void yac_cget_ext_couple_config_weight_file_on_existing(
+  int ext_couple_config_id, int * weight_file_on_existing) {
+  struct yac_ext_couple_config * ext_couple_config =
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id");
+  *weight_file_on_existing = ext_couple_config->weight_file_on_existing;
 }
 
 void yac_cset_ext_couple_config_mapping_side_(
@@ -1715,7 +1754,7 @@ void yac_cdef_couple_instance_(
   char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
   char const * coupling_timestep, int time_unit, int time_reduction,
   int interp_stack_config_id, int src_lag, int tgt_lag,
-  char const * weight_file, int mapping_side,
+  char const * weight_file, int weight_file_on_existing, int mapping_side,
   double scale_factor, double scale_summand,
   int num_src_mask_names, char const * const * src_mask_names,
   char const * tgt_mask_name, char const * yaxt_exchanger_name,
@@ -1730,6 +1769,8 @@ void yac_cdef_couple_instance_(
   init_ext_couple_config(&ext_couple_config);
   yac_cset_ext_couple_config_weight_file_(
     &ext_couple_config, weight_file);
+  yac_cset_ext_couple_config_weight_file_on_existing_(
+    &ext_couple_config, weight_file_on_existing);
   yac_cset_ext_couple_config_mapping_side_(
     &ext_couple_config, mapping_side);
   yac_cset_ext_couple_config_scale_factor_(
@@ -1757,7 +1798,7 @@ void yac_cdef_couple_(
     char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
     char const * coupling_timestep, int time_unit, int time_reduction,
     int interp_stack_config_id, int src_lag, int tgt_lag,
-    char const * weight_file, int mapping_side,
+    char const * weight_file, int weight_file_on_existing, int mapping_side,
     double scale_factor, double scale_summand,
     int num_src_mask_names, char const * const * src_mask_names,
     char const * tgt_mask_name, char const * yaxt_exchanger_name,
@@ -1768,7 +1809,7 @@ void yac_cdef_couple_(
     src_comp_name, src_grid_name, src_field_name,
     tgt_comp_name, tgt_grid_name, tgt_field_name,
     coupling_timestep, time_unit, time_reduction,  interp_stack_config_id,
-    src_lag, tgt_lag, weight_file, mapping_side,
+    src_lag, tgt_lag, weight_file, weight_file_on_existing, mapping_side,
     scale_factor, scale_summand,
     num_src_mask_names, src_mask_names, tgt_mask_name,
     yaxt_exchanger_name, use_raw_exchange);

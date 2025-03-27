@@ -397,6 +397,7 @@ static void gen_weight_file(void) {
 
   int yac_id, comp_id, grid_id_out, grid_id_in, point_id_out, point_id_in,
       field_id_out, field_id_in, interp_stack, ext_couple_config;
+  int weight_file_on_existing = YAC_WGT_ON_EXISTING_ERROR;
   int mapping_side = 0;
   double scale_factor = 10.0;
   double scale_summand = 0.5;
@@ -423,6 +424,8 @@ static void gen_weight_file(void) {
   yac_cget_ext_couple_config(&ext_couple_config);
   yac_cset_ext_couple_config_weight_file(
     ext_couple_config, weight_file_name);
+  yac_cset_ext_couple_config_weight_file_on_existing(
+    ext_couple_config, weight_file_on_existing);
   yac_cset_ext_couple_config_mapping_side(
     ext_couple_config, mapping_side);
   yac_cset_ext_couple_config_scale_factor(
@@ -442,6 +445,11 @@ static void gen_weight_file(void) {
     ext_couple_config, &temp_weight_file_name);
   if (strcmp(weight_file_name, temp_weight_file_name))
     PUT_ERR("error in yac_cget_ext_couple_config_weight_file");
+  int temp_weight_file_on_existing;
+  yac_cget_ext_couple_config_weight_file_on_existing(
+    ext_couple_config, &temp_weight_file_on_existing);
+  if (weight_file_on_existing != temp_weight_file_on_existing)
+    PUT_ERR("error in yac_cget_ext_couple_config_weight_file_on_existing");
   int temp_mapping_side;
   yac_cget_ext_couple_config_mapping_side(
     ext_couple_config, &temp_mapping_side);

@@ -74,11 +74,17 @@ extern int const YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
 extern int const YAC_CONFIG_OUTPUT_FORMAT_YAML;
 extern int const YAC_CONFIG_OUTPUT_FORMAT_JSON;
 
-extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP; // after component definition
-extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF; // after synchronization of definition
-extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   // after end of definitions
+extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP; //!< after component definition
+extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF; //!< after synchronization of definition
+extern int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF;   //!< after end of definitions
 
 extern double const YAC_FRAC_MASK_NO_VALUE;
+
+extern int const YAC_WGT_ON_EXISTING_ERROR;     //!< generate error and abort, if
+                                                //!< file with the same name already
+                                                //!< existis
+extern int const YAC_WGT_ON_EXISTING_KEEP;      //!< keep existing weight file
+extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight file
 
 #define YAC_MAX_CHARLEN (132)
 
@@ -1326,6 +1332,26 @@ extern double const YAC_FRAC_MASK_NO_VALUE;
  */
      void yac_cget_ext_couple_config_weight_file( int ext_couple_config_id,
                                                   char const ** weight_file);
+
+/** Specify handling of already existing weight files
+     @param[in] ext_couple_config_id    extended coupling configuration
+     @param[in] weight_file_on_existing handling of existing weight files
+     @remark this only applies, if a weight file name was specified
+     @remark Avaiable options:
+             - \ref YAC_WGT_ON_EXISTING_ERROR
+             - \ref YAC_WGT_ON_EXISTING_KEEP
+             - \ref YAC_WGT_ON_EXISTING_OVERWRITE
+     @see yac_cset_ext_couple_config_weight_file
+ */
+     void yac_cset_ext_couple_config_weight_file_on_existing(
+          int ext_couple_config_id, int weight_file_on_existing);
+
+/** Gets how already existing weight files are handled
+     @param[in]  ext_couple_config_id   extended coupling configuration
+     @param[in] weight_file_on_existing handling of existing weight files
+ */
+     void yac_cget_ext_couple_config_weight_file_on_existing(
+          int ext_couple_config_id, int * weight_file_on_existing);
 
 /** Sets the mapping side
      @param[in] ext_couple_config_id extended coupling configuration

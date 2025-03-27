@@ -232,6 +232,16 @@ module yac
      enumerator :: YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF   = 2
   end enum
 
+  !----------------------------------
+  ! Handling of existing weight files
+  !----------------------------------
+
+  enum, bind(c)
+   enumerator :: YAC_WGT_ON_EXISTING_ERROR     = 0
+   enumerator :: YAC_WGT_ON_EXISTING_KEEP      = 1
+   enumerator :: YAC_WGT_ON_EXISTING_OVERWRITE = 2
+  end enum
+
   !----------------------------------------------------------------------
   !>
   !!   Flag paramters for emitting of coupling configurations
@@ -3431,8 +3441,9 @@ module yac
        tgt_comp_name, tgt_grid_name, tgt_field_name, &
        coupling_timestep, time_unit, time_reduction, &
        interp_stack_config_id, src_lag, tgt_lag,     &
-       weight_file, mapping_side, scale_factor,      &
-       scale_summand, src_mask_names, tgt_mask_name, &
+       weight_file, weight_file_on_existing,         &
+       mapping_side, scale_factor, scale_summand,    &
+       src_mask_names, tgt_mask_name,                &
        yaxt_exchanger_name, use_raw_exchange )
 
       import :: yac_string
@@ -3449,6 +3460,7 @@ module yac
       integer, intent(in), optional             :: src_lag
       integer, intent(in), optional             :: tgt_lag
       character ( len=* ), intent(in), optional :: weight_file
+      integer, intent(in), optional             :: weight_file_on_existing
       integer, intent(in), optional             :: mapping_side
       double precision, intent(in), optional    :: scale_factor
       double precision, intent(in), optional    :: scale_summand
@@ -3463,8 +3475,9 @@ module yac
          tgt_comp_name, tgt_grid_name, tgt_field_name, &
          coupling_timestep, time_unit, time_reduction, &
          interp_stack_config_id, src_lag, tgt_lag,     &
-         weight_file, mapping_side, scale_factor,      &
-         scale_summand, src_mask_names, tgt_mask_name, &
+         weight_file, weight_file_on_existing,         &
+         mapping_side, scale_factor, scale_summand,    &
+         src_mask_names, tgt_mask_name,                &
          yaxt_exchanger_name, use_raw_exchange )
 
       import :: yac_string
@@ -3482,6 +3495,7 @@ module yac
       integer, intent(in), optional             :: src_lag
       integer, intent(in), optional             :: tgt_lag
       character ( len=* ), intent(in), optional :: weight_file
+      integer, intent(in), optional             :: weight_file_on_existing
       integer, intent(in), optional             :: mapping_side
       double precision, intent(in), optional    :: scale_factor
       double precision, intent(in), optional    :: scale_summand

@@ -9330,8 +9330,9 @@ end subroutine yac_fupdate
 subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   tgt_comp_name, tgt_grid_name, tgt_field_name, &
   coupling_timestep, time_unit, time_reduction, interp_stack_config_id, &
-  src_lag, tgt_lag, weight_file, mapping_side, scale_factor, scale_summand, &
-  src_mask_names, tgt_mask_name, yaxt_exchanger_name, use_raw_exchange)
+  src_lag, tgt_lag, weight_file, weight_file_on_existing, mapping_side, &
+  scale_factor, scale_summand, src_mask_names, tgt_mask_name, &
+  yaxt_exchanger_name, use_raw_exchange)
 
   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_null_ptr, c_loc
   use yac, dummy => yac_fdef_couple
@@ -9341,27 +9342,28 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
 
   interface
 
-     subroutine yac_cdef_couple__c( src_comp_name,          &
-                                    src_grid_name,          &
-                                    src_field_name,         &
-                                    tgt_comp_name,          &
-                                    tgt_grid_name,          &
-                                    tgt_field_name,         &
-                                    coupling_timestep,      &
-                                    time_unit,              &
-                                    time_reduction,         &
-                                    interp_stack_config_id, &
-                                    src_lag,                &
-                                    tgt_lag,                &
-                                    weight_file,            &
-                                    mapping_side,           &
-                                    scale_factor,           &
-                                    scale_summand,          &
-                                    num_src_mask_names,     &
-                                    src_mask_names,         &
-                                    tgt_mask_name,          &
-                                    yaxt_exchanger_name,    &
-                                    use_raw_exchange)       &
+     subroutine yac_cdef_couple__c( src_comp_name,           &
+                                    src_grid_name,           &
+                                    src_field_name,          &
+                                    tgt_comp_name,           &
+                                    tgt_grid_name,           &
+                                    tgt_field_name,          &
+                                    coupling_timestep,       &
+                                    time_unit,               &
+                                    time_reduction,          &
+                                    interp_stack_config_id,  &
+                                    src_lag,                 &
+                                    tgt_lag,                 &
+                                    weight_file,             &
+                                    weight_file_on_existing, &
+                                    mapping_side,            &
+                                    scale_factor,            &
+                                    scale_summand,           &
+                                    num_src_mask_names,      &
+                                    src_mask_names,          &
+                                    tgt_mask_name,           &
+                                    yaxt_exchanger_name,     &
+                                    use_raw_exchange)        &
        bind ( c, name='yac_cdef_couple_' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char, c_ptr, c_double
@@ -9379,6 +9381,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
        integer ( kind=c_int ), value           :: src_lag
        integer ( kind=c_int ), value           :: tgt_lag
        type ( c_ptr ), value                   :: weight_file
+       integer ( kind=c_int ), value           :: weight_file_on_existing
        integer ( kind=c_int ), value           :: mapping_side
        real ( kind=c_double ), value           :: scale_factor
        real ( kind=c_double ), value           :: scale_summand
@@ -9404,6 +9407,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   integer, intent(in), optional             :: src_lag
   integer, intent(in), optional             :: tgt_lag
   character ( len=* ), intent(in), optional :: weight_file
+  integer, intent(in), optional             :: weight_file_on_existing
   integer, intent(in), optional             :: mapping_side
   double precision, intent(in), optional    :: scale_factor
   double precision, intent(in), optional    :: scale_summand
@@ -9413,7 +9417,8 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   logical, intent(in), optional             :: use_raw_exchange
 
   integer :: i, j
-  integer :: src_lag_cpy, tgt_lag_cpy, mapping_side_cpy
+  integer :: src_lag_cpy, tgt_lag_cpy, weight_file_on_existing_cpy, &
+             mapping_side_cpy
   character(kind=c_char), target :: weight_file_cpy(YAC_MAX_CHARLEN+1)
   type(c_ptr) :: weight_file_ptr
   double precision :: scale_factor_cpy, scale_summand_cpy
@@ -9452,6 +9457,11 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
      weight_file_ptr = c_loc(weight_file_cpy(1))
   else
      weight_file_ptr = c_null_ptr
+  end if
+  if ( present(weight_file_on_existing) ) then
+    weight_file_on_existing_cpy = weight_file_on_existing
+  else
+    weight_file_on_existing_cpy = YAC_WGT_ON_EXISTING_OVERWRITE
   end if
   if ( present(mapping_side) ) then
     mapping_side_cpy = mapping_side
@@ -9524,6 +9534,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
                            src_lag_cpy,                            &
                            tgt_lag_cpy,                            &
                            weight_file_ptr,                        &
+                           weight_file_on_existing_cpy,            &
                            mapping_side_cpy,                       &
                            scale_factor_cpy,                       &
                            scale_summand_cpy,                      &
@@ -9540,8 +9551,9 @@ subroutine yac_fdef_couple_instance( instance_id,  &
      tgt_comp_name, tgt_grid_name, tgt_field_name, &
      coupling_timestep, time_unit, time_reduction, &
      interp_stack_config_id, src_lag, tgt_lag,     &
-     weight_file, mapping_side, scale_factor,      &
-     scale_summand, src_mask_names, tgt_mask_name, &
+     weight_file, weight_file_on_existing,         &
+     mapping_side, scale_factor, scale_summand,    &
+     src_mask_names, tgt_mask_name,                &
      yaxt_exchanger_name, use_raw_exchange )
 
   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_null_ptr, c_loc
@@ -9552,28 +9564,29 @@ subroutine yac_fdef_couple_instance( instance_id,  &
 
   interface
 
-     subroutine yac_cdef_couple_instance__c( instance_id,            &
-                                             src_comp_name,          &
-                                             src_grid_name,          &
-                                             src_field_name,         &
-                                             tgt_comp_name,          &
-                                             tgt_grid_name,          &
-                                             tgt_field_name,         &
-                                             coupling_timestep,      &
-                                             time_unit,              &
-                                             time_reduction,         &
-                                             interp_stack_config_id, &
-                                             src_lag,                &
-                                             tgt_lag,                &
-                                             weight_file,            &
-                                             mapping_side,           &
-                                             scale_factor,           &
-                                             scale_summand,          &
-                                             num_src_mask_names,     &
-                                             src_mask_names,         &
-                                             tgt_mask_name,          &
-                                             yaxt_exchanger_name,    &
-                                             use_raw_exchange)       &
+     subroutine yac_cdef_couple_instance__c( instance_id,             &
+                                             src_comp_name,           &
+                                             src_grid_name,           &
+                                             src_field_name,          &
+                                             tgt_comp_name,           &
+                                             tgt_grid_name,           &
+                                             tgt_field_name,          &
+                                             coupling_timestep,       &
+                                             time_unit,               &
+                                             time_reduction,          &
+                                             interp_stack_config_id,  &
+                                             src_lag,                 &
+                                             tgt_lag,                 &
+                                             weight_file,             &
+                                             weight_file_on_existing, &
+                                             mapping_side,            &
+                                             scale_factor,            &
+                                             scale_summand,           &
+                                             num_src_mask_names,      &
+                                             src_mask_names,          &
+                                             tgt_mask_name,           &
+                                             yaxt_exchanger_name,     &
+                                             use_raw_exchange)        &
           bind ( c, name='yac_cdef_couple_instance_' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char, c_ptr, c_double
@@ -9592,6 +9605,7 @@ subroutine yac_fdef_couple_instance( instance_id,  &
        integer ( kind=c_int ), value           :: src_lag
        integer ( kind=c_int ), value           :: tgt_lag
        type ( c_ptr ), value                   :: weight_file
+       integer ( kind=c_int ), value           :: weight_file_on_existing
        integer ( kind=c_int ), value           :: mapping_side
        real ( kind=c_double ), value           :: scale_factor
        real ( kind=c_double ), value           :: scale_summand
@@ -9618,6 +9632,7 @@ subroutine yac_fdef_couple_instance( instance_id,  &
   integer, intent(in), optional             :: src_lag
   integer, intent(in), optional             :: tgt_lag
   character ( len=* ), intent(in), optional :: weight_file
+  integer, intent(in), optional             :: weight_file_on_existing
   integer, intent(in), optional             :: mapping_side
   double precision, intent(in), optional    :: scale_factor
   double precision, intent(in), optional    :: scale_summand
@@ -9627,7 +9642,8 @@ subroutine yac_fdef_couple_instance( instance_id,  &
   logical, intent(in), optional             :: use_raw_exchange
 
   integer :: i, j
-  integer :: src_lag_cpy, tgt_lag_cpy, mapping_side_cpy
+  integer :: src_lag_cpy, tgt_lag_cpy, weight_file_on_existing_cpy, &
+             mapping_side_cpy
   character(kind=c_char), target :: weight_file_cpy(YAC_MAX_CHARLEN+1)
   type(c_ptr) :: weight_file_ptr
   double precision :: scale_factor_cpy, scale_summand_cpy
@@ -9666,6 +9682,11 @@ subroutine yac_fdef_couple_instance( instance_id,  &
      weight_file_ptr = c_loc(weight_file_cpy(1))
   else
      weight_file_ptr = c_null_ptr
+  end if
+  if ( present(weight_file_on_existing) ) then
+    weight_file_on_existing_cpy = weight_file_on_existing
+  else
+    weight_file_on_existing_cpy = YAC_WGT_ON_EXISTING_OVERWRITE
   end if
   if ( present(mapping_side) ) then
     mapping_side_cpy = mapping_side
@@ -9739,6 +9760,7 @@ subroutine yac_fdef_couple_instance( instance_id,  &
                                     src_lag_cpy,                            &
                                     tgt_lag_cpy,                            &
                                     weight_file_ptr,                        &
+                                    weight_file_on_existing_cpy,            &
                                     mapping_side_cpy,                       &
                                     scale_factor_cpy,                       &
                                     scale_summand_cpy,                      &
