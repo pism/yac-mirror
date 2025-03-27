@@ -12,7 +12,9 @@
 #include "interp_method_file.h"
 #include "interp_method_fixed.h"
 #include "dist_grid_utils.h"
+#include "interp_grid_internal.h"
 #include "yac_mpi.h"
+#include "yac_mpi_common.h"
 #include "weight_file_common.h"
 
 #include <mpi.h>
@@ -29,6 +31,21 @@ char const file_name_2[] = "test_interp_method_file_parallel_weights_2.nc";
 
 static void target_main(MPI_Comm target_comm);
 static void source_main(MPI_Comm source_comm);
+
+enum yac_interp_file_on_success on_success_types[] =
+  {YAC_INTERP_FILE_SUCCESS_STOP, YAC_INTERP_FILE_SUCCESS_CONT};
+enum {
+  ON_SUCCESS_COUNT = sizeof(on_success_types) / sizeof(on_success_types[0])};
+enum yac_interp_file_on_missing_file on_missing_file_types[] =
+  {YAC_INTERP_FILE_MISSING_CONT, YAC_INTERP_FILE_MISSING_ERROR};
+enum {
+  ON_MISSING_FILE_COUNT =
+    sizeof(on_missing_file_types) / sizeof(on_missing_file_types[0])};
+
+static void on_missing_abort_handler(
+  MPI_Comm comm, char const * msg, char const * source, int line);
+
+static MPI_Comm split_comm;
 
 int main (void) {
 
@@ -51,8 +68,6 @@ int main (void) {
   }
 
   int tgt_flag = comm_rank < 1;
-
-  MPI_Comm split_comm;
   MPI_Comm_split(MPI_COMM_WORLD, tgt_flag, 0, &split_comm);
 
   if (tgt_flag) target_main(split_comm);
@@ -164,7 +179,9 @@ static void source_main(MPI_Comm source_comm) {
     //----------------------------------------
 
     struct interp_method * method_stack[2] = {
-      yac_interp_method_file_new(file_name), NULL};
+      yac_interp_method_file_new(
+        file_name, YAC_INTERP_FILE_MISSING_ERROR,
+        YAC_INTERP_FILE_SUCCESS_CONT), NULL};
 
     //-----------------
     // generate weights
@@ -334,7 +351,9 @@ static void source_main(MPI_Comm source_comm) {
     //----------------------------------------
 
     struct interp_method * method_stack[2] = {
-      yac_interp_method_file_new(file_name), NULL};
+      yac_interp_method_file_new(
+        file_name, YAC_INTERP_FILE_MISSING_ERROR,
+        YAC_INTERP_FILE_SUCCESS_CONT), NULL};
 
     //-----------------
     // generate weights
@@ -521,7 +540,9 @@ static void source_main(MPI_Comm source_comm) {
     //----------------------------------------
 
     struct interp_method * method_stack[2] = {
-      yac_interp_method_file_new(file_name), NULL};
+      yac_interp_method_file_new(
+        file_name, YAC_INTERP_FILE_MISSING_ERROR,
+        YAC_INTERP_FILE_SUCCESS_CONT), NULL};
 
     //-----------------
     // generate weights
@@ -666,7 +687,9 @@ static void source_main(MPI_Comm source_comm) {
     //----------------------------------------
 
     struct interp_method * method_stack[2] = {
-      yac_interp_method_file_new(file_name), NULL};
+      yac_interp_method_file_new(
+        file_name, YAC_INTERP_FILE_MISSING_ERROR,
+        YAC_INTERP_FILE_SUCCESS_CONT), NULL};
 
     //-----------------
     // generate weights
@@ -809,7 +832,9 @@ static void source_main(MPI_Comm source_comm) {
     //----------------------------------------
 
     struct interp_method * method_stack[2] = {
-      yac_interp_method_file_new(file_name), NULL};
+      yac_interp_method_file_new(
+        file_name, YAC_INTERP_FILE_MISSING_ERROR,
+        YAC_INTERP_FILE_SUCCESS_CONT), NULL};
 
     //-----------------
     // generate weights
@@ -951,7 +976,9 @@ static void source_main(MPI_Comm source_comm) {
     //----------------------------------------
 
     struct interp_method * method_stack[2] = {
-      yac_interp_method_file_new(file_name), NULL};
+      yac_interp_method_file_new(
+        file_name, YAC_INTERP_FILE_MISSING_ERROR,
+        YAC_INTERP_FILE_SUCCESS_CONT), NULL};
 
     //-----------------
     // generate weights
@@ -1138,7 +1165,9 @@ static void source_main(MPI_Comm source_comm) {
       //-----------------
 
       struct interp_method * method_stack[2] = {
-        yac_interp_method_file_new(file_name), NULL};
+        yac_interp_method_file_new(
+          file_name, YAC_INTERP_FILE_MISSING_ERROR,
+          YAC_INTERP_FILE_SUCCESS_CONT), NULL};
       struct yac_interp_weights * weights =
         yac_interp_method_do_search(method_stack, interp_grid);
       yac_interp_method_delete(method_stack);
@@ -1151,7 +1180,9 @@ static void source_main(MPI_Comm source_comm) {
 
       // read weights
       struct interp_method * method_stack_file[2] = {
-        yac_interp_method_file_new(file_name_2), NULL};
+        yac_interp_method_file_new(
+          file_name_2, YAC_INTERP_FILE_MISSING_ERROR,
+          YAC_INTERP_FILE_SUCCESS_CONT), NULL};
       struct yac_interp_weights * weights_from_file =
         yac_interp_method_do_search(method_stack_file, interp_grid);
       yac_interp_method_delete(method_stack_file);
@@ -1351,7 +1382,9 @@ static void source_main(MPI_Comm source_comm) {
     //-----------------
 
     struct interp_method * method_stack[2] = {
-      yac_interp_method_file_new(file_name), NULL};
+      yac_interp_method_file_new(
+        file_name, YAC_INTERP_FILE_MISSING_ERROR,
+        YAC_INTERP_FILE_SUCCESS_CONT), NULL};
     struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
     yac_interp_method_delete(method_stack);
@@ -1364,7 +1397,9 @@ static void source_main(MPI_Comm source_comm) {
 
     // read weights
     struct interp_method * method_stack_file[2] = {
-      yac_interp_method_file_new(file_name_2), NULL};
+      yac_interp_method_file_new(
+        file_name_2, YAC_INTERP_FILE_MISSING_ERROR,
+        YAC_INTERP_FILE_SUCCESS_CONT), NULL};
     struct yac_interp_weights * weights_from_file =
       yac_interp_method_do_search(method_stack_file, interp_grid);
     yac_interp_method_delete(method_stack_file);
@@ -1459,6 +1494,261 @@ static void source_main(MPI_Comm source_comm) {
       unlink(file_name_2);
     }
   }
+
+  { // check the behaviour of on_success
+
+    //---------------
+    // setup
+    //---------------
+
+    // create weight file (one empty and one with a fixed value)
+    if (my_source_rank == 0) {
+
+      { // empty file
+        int * tgt_indices = NULL;
+        int * src_indices = NULL;
+        double * weights = NULL;
+        size_t num_links = 0;
+        enum yac_location src_locations[] = {YAC_LOC_CELL};
+        enum yac_location tgt_location = YAC_LOC_CELL;
+        enum {
+          NUM_SRC_FIELDS = sizeof(src_locations) / sizeof(src_locations[0])};
+        int num_links_per_field[NUM_SRC_FIELDS] = {num_links};
+        int * tgt_id_fixed = NULL;
+        size_t num_fixed_tgt = 0;
+        double * fixed_values = NULL;
+        int * num_tgt_per_fixed_value = NULL;
+        size_t num_fixed_values = 0;
+
+        write_weight_file(
+          file_name, src_indices, tgt_indices, weights, num_links,
+          src_locations, NUM_SRC_FIELDS, num_links_per_field, tgt_id_fixed,
+          num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
+          num_fixed_values, tgt_location, src_grid_name, tgt_grid_name);
+      }
+
+      { // file with fixed value
+        int * tgt_indices = NULL;
+        int * src_indices = NULL;
+        double * weights = NULL;
+        size_t num_links = 0;
+        enum yac_location src_locations[] = {YAC_LOC_CELL};
+        enum yac_location tgt_location = YAC_LOC_CELL;
+        enum {
+          NUM_SRC_FIELDS = sizeof(src_locations) / sizeof(src_locations[0])};
+        int num_links_per_field[NUM_SRC_FIELDS] = {num_links};
+        int tgt_id_fixed[] = {0, 1, 2, 3};
+        size_t num_fixed_tgt = 4;
+        double fixed_values[] = {999.0};
+        int num_tgt_per_fixed_value[] = {4};
+        size_t num_fixed_values = 1;
+
+        write_weight_file(
+          file_name_2, src_indices, tgt_indices, weights, num_links,
+          src_locations, NUM_SRC_FIELDS, num_links_per_field, tgt_id_fixed,
+          num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
+          num_fixed_values, tgt_location, src_grid_name, tgt_grid_name);
+      }
+    }
+
+    double coordinates_x[] = {0.0, 1.0, 2.0};
+    double coordinates_y[] = {0.0, 1.0, 2.0};
+    size_t num_vertices[2] = {3,3};
+    int cyclic[2] = {0,0};
+
+    struct yac_basic_grid * src_grid =
+      yac_basic_grid_reg_2d_deg_new(
+        src_grid_name, num_vertices, cyclic, coordinates_x, coordinates_y);
+    struct yac_basic_grid * tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
+
+    struct yac_dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(src_grid, tgt_grid, MPI_COMM_WORLD);
+
+    struct yac_interp_field src_fields[] =
+      {{.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+    enum {NUM_SRC_FIELDS = sizeof(src_fields) / sizeof(src_fields[0])};
+    struct yac_interp_field tgt_field =
+      {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
+
+    struct yac_interp_grid * interp_grid =
+      yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
+                          NUM_SRC_FIELDS, src_fields, tgt_field);
+
+    for (int on_success_idx = 0; on_success_idx < ON_SUCCESS_COUNT;
+         ++on_success_idx) {
+
+      enum yac_interp_file_on_success curr_on_success =
+        on_success_types[on_success_idx];
+
+      //-----------------------------
+      // generate interpolation stack
+      //-----------------------------
+
+      // the first method reads an empty file and the second
+      // contains a fixed value
+      struct interp_method * method_stack[] = {
+        yac_interp_method_file_new(
+          file_name, YAC_INTERP_FILE_MISSING_ERROR, curr_on_success),
+        yac_interp_method_file_new(
+          file_name_2, YAC_INTERP_FILE_MISSING_ERROR, curr_on_success),
+        NULL};
+
+      //-----------------
+      // generate weights
+      //-----------------
+
+      struct yac_interp_weights * weights =
+        yac_interp_method_do_search(method_stack, interp_grid);
+
+      yac_interp_method_delete(method_stack);
+
+      enum {COLLECTION_SIZE = 1, NUM_CELLS = 4};
+      struct yac_interpolation * interpolation =
+        yac_interp_weights_get_interpolation(
+          weights, YAC_MAPPING_ON_SRC, COLLECTION_SIZE,
+          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL);
+
+      //------------------------------
+      // check generated interpolation
+      //------------------------------
+
+      double src_data_raw[NUM_CELLS] = {0.0, 0.0, 0.0, 0.0};
+      double * src_data_fields[NUM_SRC_FIELDS] = {&(src_data_raw[0])};
+      double ** src_data[COLLECTION_SIZE] = {&(src_data_fields[0])};
+
+      yac_interpolation_execute_put(interpolation, src_data);
+
+      //---------------
+      // cleanup
+      //---------------
+
+      yac_interpolation_delete(interpolation);
+      yac_interp_weights_delete(weights);
+
+    } // on_success_idx
+
+    //---------------
+    // cleanup
+    //---------------
+
+    yac_interp_grid_delete(interp_grid);
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(tgt_grid);
+    yac_basic_grid_delete(src_grid);
+
+    if (my_source_rank == 0) {
+      unlink(file_name);
+      unlink(file_name_2);
+    }
+  }
+
+  { // check the behaviour of on_misssing_file
+
+    //---------------
+    // setup
+    //---------------
+
+    double coordinates_x[] = {0.0, 1.0, 2.0};
+    double coordinates_y[] = {0.0, 1.0, 2.0};
+    size_t num_vertices[2] = {3,3};
+    int cyclic[2] = {0,0};
+
+    struct yac_basic_grid * src_grid =
+      yac_basic_grid_reg_2d_deg_new(
+        src_grid_name, num_vertices, cyclic, coordinates_x, coordinates_y);
+    struct yac_basic_grid * tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
+
+    struct yac_dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(src_grid, tgt_grid, MPI_COMM_WORLD);
+
+    struct yac_interp_field src_fields[] =
+      {{.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+    enum {NUM_SRC_FIELDS = sizeof(src_fields) / sizeof(src_fields[0])};
+    struct yac_interp_field tgt_field =
+      {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
+
+    struct yac_interp_grid * interp_grid =
+      yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
+                          NUM_SRC_FIELDS, src_fields, tgt_field);
+
+    yac_set_default_comm(yac_interp_grid_get_MPI_Comm(interp_grid));
+    yac_set_abort_handler((yac_abort_func)on_missing_abort_handler);
+
+    for (int on_missing_file_idx = 0;
+         on_missing_file_idx < ON_MISSING_FILE_COUNT; ++on_missing_file_idx) {
+
+      enum yac_interp_file_on_missing_file curr_on_missing_file =
+        on_missing_file_types[on_missing_file_idx];
+
+      //-----------------------------
+      // generate interpolation stack
+      //-----------------------------
+
+      struct interp_method * method_stack[] = {
+        yac_interp_method_file_new(
+          "missing_file.nc", curr_on_missing_file,
+          YAC_INTERP_FILE_SUCCESS_CONT),
+        NULL};
+
+      //-----------------
+      // generate weights
+      //-----------------
+
+      struct yac_interp_weights * weights =
+        yac_interp_method_do_search(method_stack, interp_grid);
+
+      int abort_handler_was_called = 0;
+      MPI_Allreduce(
+        MPI_IN_PLACE, &abort_handler_was_called, 1,
+        MPI_INT, MPI_MAX, MPI_COMM_WORLD);
+
+      YAC_ASSERT(
+        (curr_on_missing_file == YAC_INTERP_FILE_MISSING_CONT) ||
+        (curr_on_missing_file == YAC_INTERP_FILE_MISSING_ERROR),
+        "ERROR unsupported value for on_missing_file");
+
+      switch(curr_on_missing_file) {
+        default:
+        case(YAC_INTERP_FILE_MISSING_CONT):
+          if (abort_handler_was_called)
+            PUT_ERR("error in handling of YAC_INTERP_FILE_MISSING_CONT");
+          break;
+          case(YAC_INTERP_FILE_MISSING_ERROR):
+            if (!abort_handler_was_called)
+              PUT_ERR("error in handling of YAC_INTERP_FILE_MISSING_ERROR");
+          break;
+      }
+
+      if (abort_handler_was_called) {
+        MPI_Comm_free(&split_comm);
+        xt_finalize();
+        MPI_Finalize();
+        exit(TEST_EXIT_CODE);
+      }
+
+
+      //---------------
+      // cleanup
+      //---------------
+
+      yac_interp_method_delete(method_stack);
+      yac_interp_weights_delete(weights);
+
+    } // on_success_idx
+
+    //---------------
+    // cleanup
+    //---------------
+
+    yac_interp_grid_delete(interp_grid);
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(tgt_grid);
+    yac_basic_grid_delete(src_grid);
+  }
+
+  // The test above is expected to call the abort handler, hence the code
+  // should never reach this point. New tests should be added above.
+  PUT_ERR("test internal error");
 }
 
 static void target_main(MPI_Comm target_comm) {
@@ -1526,7 +1816,9 @@ static void target_main(MPI_Comm target_comm) {
     //----------------------------------------
 
     struct interp_method * method_stack[2] = {
-      yac_interp_method_file_new(file_name), NULL};
+      yac_interp_method_file_new(
+        file_name, YAC_INTERP_FILE_MISSING_ERROR,
+        YAC_INTERP_FILE_SUCCESS_CONT), NULL};
 
     //-----------------
     // generate weights
@@ -1659,7 +1951,9 @@ static void target_main(MPI_Comm target_comm) {
     //----------------------------------------
 
     struct interp_method * method_stack[2] = {
-      yac_interp_method_file_new(file_name), NULL};
+      yac_interp_method_file_new(
+        file_name, YAC_INTERP_FILE_MISSING_ERROR,
+        YAC_INTERP_FILE_SUCCESS_CONT), NULL};
 
     //-----------------
     // generate weights
@@ -1790,7 +2084,9 @@ static void target_main(MPI_Comm target_comm) {
     //----------------------------------------
 
     struct interp_method * method_stack[2] = {
-      yac_interp_method_file_new(file_name), NULL};
+      yac_interp_method_file_new(
+        file_name, YAC_INTERP_FILE_MISSING_ERROR,
+        YAC_INTERP_FILE_SUCCESS_CONT), NULL};
 
     //-----------------
     // generate weights
@@ -1920,7 +2216,9 @@ static void target_main(MPI_Comm target_comm) {
     //----------------------------------------
 
     struct interp_method * method_stack[2] = {
-      yac_interp_method_file_new(file_name), NULL};
+      yac_interp_method_file_new(
+        file_name, YAC_INTERP_FILE_MISSING_ERROR,
+        YAC_INTERP_FILE_SUCCESS_CONT), NULL};
 
     //-----------------
     // generate weights
@@ -2037,7 +2335,9 @@ static void target_main(MPI_Comm target_comm) {
     //----------------------------------------
 
     struct interp_method * method_stack[2] = {
-      yac_interp_method_file_new(file_name), NULL};
+      yac_interp_method_file_new(
+        file_name, YAC_INTERP_FILE_MISSING_ERROR,
+        YAC_INTERP_FILE_SUCCESS_CONT), NULL};
 
     //-----------------
     // generate weights
@@ -2155,7 +2455,9 @@ static void target_main(MPI_Comm target_comm) {
     //----------------------------------------
 
     struct interp_method * method_stack[2] = {
-      yac_interp_method_file_new(file_name), NULL};
+      yac_interp_method_file_new(
+        file_name, YAC_INTERP_FILE_MISSING_ERROR,
+        YAC_INTERP_FILE_SUCCESS_CONT), NULL};
 
     //-----------------
     // generate weights
@@ -2281,7 +2583,9 @@ static void target_main(MPI_Comm target_comm) {
       //-----------------
 
       struct interp_method * method_stack[2] = {
-        yac_interp_method_file_new(file_name), NULL};
+        yac_interp_method_file_new(
+          file_name, YAC_INTERP_FILE_MISSING_ERROR,
+          YAC_INTERP_FILE_SUCCESS_CONT), NULL};
       struct yac_interp_weights * weights =
         yac_interp_method_do_search(method_stack, interp_grid);
       yac_interp_method_delete(method_stack);
@@ -2293,7 +2597,9 @@ static void target_main(MPI_Comm target_comm) {
 
       // read weights
       struct interp_method * method_stack_file[2] = {
-        yac_interp_method_file_new(file_name_2), NULL};
+        yac_interp_method_file_new(
+          file_name_2, YAC_INTERP_FILE_MISSING_ERROR,
+          YAC_INTERP_FILE_SUCCESS_CONT), NULL};
       struct yac_interp_weights * weights_from_file =
         yac_interp_method_do_search(method_stack_file, interp_grid);
       yac_interp_method_delete(method_stack_file);
@@ -2455,7 +2761,9 @@ static void target_main(MPI_Comm target_comm) {
     //-----------------
 
     struct interp_method * method_stack[2] = {
-      yac_interp_method_file_new(file_name), NULL};
+      yac_interp_method_file_new(
+        file_name, YAC_INTERP_FILE_MISSING_ERROR,
+        YAC_INTERP_FILE_SUCCESS_CONT), NULL};
     struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
     yac_interp_method_delete(method_stack);
@@ -2467,7 +2775,9 @@ static void target_main(MPI_Comm target_comm) {
 
     // read weights
     struct interp_method * method_stack_file[2] = {
-      yac_interp_method_file_new(file_name_2), NULL};
+      yac_interp_method_file_new(
+        file_name_2, YAC_INTERP_FILE_MISSING_ERROR,
+        YAC_INTERP_FILE_SUCCESS_CONT), NULL};
     struct yac_interp_weights * weights_from_file =
       yac_interp_method_do_search(method_stack_file, interp_grid);
     yac_interp_method_delete(method_stack_file);
@@ -2541,4 +2851,227 @@ static void target_main(MPI_Comm target_comm) {
     yac_basic_grid_delete(src_grid);
     yac_basic_grid_delete(tgt_grid);
   }
+
+  { // check the behaviour of on_success
+
+   //---------------
+   // setup
+   //---------------
+
+    double coordinates_x[] = {0.0, 1.0, 2.0};
+    double coordinates_y[] = {0.0, 1.0, 2.0};
+    size_t num_vertices[2] = {3,3};
+    int cyclic[2] = {0,0};
+
+    struct yac_basic_grid * src_grid = yac_basic_grid_empty_new(src_grid_name);
+    struct yac_basic_grid * tgt_grid =
+      yac_basic_grid_reg_2d_deg_new(
+        tgt_grid_name, num_vertices, cyclic, coordinates_x, coordinates_y);
+
+    struct yac_dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(src_grid, tgt_grid, MPI_COMM_WORLD);
+
+    struct yac_interp_field src_fields[] =
+      {{.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+    size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+    struct yac_interp_field tgt_field =
+      {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
+
+    struct yac_interp_grid * interp_grid =
+      yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
+                          num_src_fields, src_fields, tgt_field);
+
+    for (int on_success_idx = 0; on_success_idx < ON_SUCCESS_COUNT;
+         ++on_success_idx) {
+
+      enum yac_interp_file_on_success curr_on_success =
+        on_success_types[on_success_idx];
+
+      //-----------------------------
+      // generate interpolation stack
+      //-----------------------------
+
+      // the first method reads an empty file and the second
+      // contains a fixed value
+      struct interp_method * method_stack[] = {
+        yac_interp_method_file_new(
+          file_name, YAC_INTERP_FILE_MISSING_ERROR, curr_on_success),
+        yac_interp_method_file_new(
+          file_name_2, YAC_INTERP_FILE_MISSING_ERROR, curr_on_success),
+        NULL};
+
+      //-----------------
+      // generate weights
+      //-----------------
+
+      struct yac_interp_weights * weights =
+        yac_interp_method_do_search(method_stack, interp_grid);
+
+      yac_interp_method_delete(method_stack);
+
+      enum {COLLECTION_SIZE = 1, NUM_CELLS = 4};
+      struct yac_interpolation * interpolation =
+        yac_interp_weights_get_interpolation(
+          weights, YAC_MAPPING_ON_SRC, COLLECTION_SIZE,
+          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL);
+
+      //------------------------------
+      // check generated interpolation
+      //------------------------------
+
+      double tgt_data_raw[NUM_CELLS];
+      double * tgt_data[] = {&(tgt_data_raw[0])};
+      for (size_t i = 0; i < NUM_CELLS; ++i) tgt_data_raw[i] = -1.0;
+
+      double ref_tgt_field_value[ON_SUCCESS_COUNT] = {-1.0,999.0};
+
+      yac_interpolation_execute_get(interpolation, tgt_data);
+
+      for (size_t i = 0; i < NUM_CELLS; ++i)
+        if (tgt_data_raw[i] != ref_tgt_field_value[on_success_idx])
+          PUT_ERR("wrong interpolation result");
+
+      //---------------
+      // cleanup
+      //---------------
+
+      yac_interpolation_delete(interpolation);
+      yac_interp_weights_delete(weights);
+
+    } // on_success_idx
+
+    yac_interp_grid_delete(interp_grid);
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(tgt_grid);
+    yac_basic_grid_delete(src_grid);
+  }
+
+  { // check the behaviour of on_misssing_file
+
+   //---------------
+   // setup
+   //---------------
+
+    double coordinates_x[] = {0.0, 1.0, 2.0};
+    double coordinates_y[] = {0.0, 1.0, 2.0};
+    size_t num_vertices[2] = {3,3};
+    int cyclic[2] = {0,0};
+
+    struct yac_basic_grid * src_grid = yac_basic_grid_empty_new(src_grid_name);
+    struct yac_basic_grid * tgt_grid =
+      yac_basic_grid_reg_2d_deg_new(
+        tgt_grid_name, num_vertices, cyclic, coordinates_x, coordinates_y);
+
+    struct yac_dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(src_grid, tgt_grid, MPI_COMM_WORLD);
+
+    struct yac_interp_field src_fields[] =
+      {{.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+    size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+    struct yac_interp_field tgt_field =
+      {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
+
+    struct yac_interp_grid * interp_grid =
+      yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
+                          num_src_fields, src_fields, tgt_field);
+
+    yac_set_default_comm(yac_interp_grid_get_MPI_Comm(interp_grid));
+    yac_set_abort_handler((yac_abort_func)on_missing_abort_handler);
+
+    for (int on_missing_file_idx = 0;
+         on_missing_file_idx < ON_MISSING_FILE_COUNT; ++on_missing_file_idx) {
+
+      enum yac_interp_file_on_missing_file curr_on_missing_file =
+        on_missing_file_types[on_missing_file_idx];
+
+      //-----------------------------
+      // generate interpolation stack
+      //-----------------------------
+
+      struct interp_method * method_stack[] = {
+        yac_interp_method_file_new(
+          "missing_file.nc", curr_on_missing_file,
+          YAC_INTERP_FILE_SUCCESS_CONT),
+        NULL};
+
+      //-----------------
+      // generate weights
+      //-----------------
+
+      struct yac_interp_weights * weights =
+        yac_interp_method_do_search(method_stack, interp_grid);
+
+      int abort_handler_was_called = 0;
+      MPI_Allreduce(
+        MPI_IN_PLACE, &abort_handler_was_called, 1,
+        MPI_INT, MPI_MAX, MPI_COMM_WORLD);
+
+      YAC_ASSERT(
+        (curr_on_missing_file == YAC_INTERP_FILE_MISSING_CONT) ||
+        (curr_on_missing_file == YAC_INTERP_FILE_MISSING_ERROR),
+        "ERROR unsupported value for on_missing_file");
+
+      switch(curr_on_missing_file) {
+        default:
+        case(YAC_INTERP_FILE_MISSING_CONT):
+          if (abort_handler_was_called)
+            PUT_ERR("error in handling of YAC_INTERP_FILE_MISSING_CONT");
+          break;
+          case(YAC_INTERP_FILE_MISSING_ERROR):
+            if (!abort_handler_was_called)
+              PUT_ERR("error in handling of YAC_INTERP_FILE_MISSING_ERROR");
+          break;
+      }
+
+      if (abort_handler_was_called) {
+        MPI_Comm_free(&split_comm);
+        xt_finalize();
+        MPI_Finalize();
+        exit(TEST_EXIT_CODE);
+      }
+
+      //---------------
+      // cleanup
+      //---------------
+
+      yac_interp_method_delete(method_stack);
+      yac_interp_weights_delete(weights);
+
+    } // on_missing_file_idx
+
+    yac_interp_grid_delete(interp_grid);
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(tgt_grid);
+    yac_basic_grid_delete(src_grid);
+  }
+
+  // The test above is expected to call the abort handler, hence the code
+  // should never reach this point. New tests should be added above.
+  PUT_ERR("test internal error");
+
+}
+
+static void on_missing_abort_handler(
+  MPI_Comm comm, char const * msg, char const * source, int line) {
+
+  UNUSED(comm);
+  UNUSED(msg);
+  UNUSED(source);
+  UNUSED(line);
+
+  int interpolation_complete = 0;
+  yac_mpi_call(
+    MPI_Allreduce(
+      MPI_IN_PLACE, &interpolation_complete, 1, MPI_INT, MPI_MAX, comm), comm);
+
+  int abort_handler_was_called = 1;
+  MPI_Allreduce(
+    MPI_IN_PLACE, &abort_handler_was_called, 1,
+    MPI_INT, MPI_MAX, MPI_COMM_WORLD);
+
+  MPI_Comm_free(&split_comm);
+  xt_finalize();
+  MPI_Finalize();
+
+  exit(TEST_EXIT_CODE);
 }

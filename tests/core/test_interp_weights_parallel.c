@@ -465,7 +465,9 @@ int main(int argc, char** argv) {
 
       // read weights
       struct interp_method * method_stack[2] = {
-        yac_interp_method_file_new(weight_file_name), NULL};
+        yac_interp_method_file_new(
+          weight_file_name, YAC_INTERP_FILE_ON_MISSING_FILE_DEFAULT,
+          YAC_INTERP_FILE_ON_SUCCESS_DEFAULT), NULL};
       struct yac_interp_weights * weights_from_file =
         yac_interp_method_do_search(method_stack, interp_grid);
       yac_interp_method_delete(method_stack);
@@ -645,7 +647,9 @@ int main(int argc, char** argv) {
 
       // read weights
       struct interp_method * method_stack[2] = {
-        yac_interp_method_file_new(weight_file_name), NULL};
+        yac_interp_method_file_new(
+          weight_file_name, YAC_INTERP_FILE_ON_MISSING_FILE_DEFAULT,
+          YAC_INTERP_FILE_ON_SUCCESS_DEFAULT), NULL};
       struct yac_interp_weights * weights_from_file =
         yac_interp_method_do_search(method_stack, interp_grid);
       yac_interp_method_delete(method_stack);

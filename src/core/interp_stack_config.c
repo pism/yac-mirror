@@ -400,7 +400,9 @@ struct interp_method ** yac_interp_stack_config_generate(
         char const * weight_file_name =
           interp_stack->config[i].user_file.filename;
         method_stack[i] =
-          yac_interp_method_file_new(weight_file_name);
+          yac_interp_method_file_new(
+            weight_file_name, YAC_INTERP_FILE_ON_MISSING_FILE_DEFAULT,
+            YAC_INTERP_FILE_ON_SUCCESS_DEFAULT);
         break;
       }
       case(YAC_CHECK): {

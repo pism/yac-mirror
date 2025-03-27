@@ -26,6 +26,8 @@ struct interp_method_file {
 
   struct interp_method_vtable * vtable;
   char const * weight_file_name;
+  enum yac_interp_file_on_missing_file on_missing_file;
+  enum yac_interp_file_on_success on_success;
 };
 
 struct link_data {
@@ -1264,6 +1266,48 @@ static size_t do_search_file(struct interp_method * method,
     (struct interp_method_file*)(method);
 
   MPI_Comm comm = yac_interp_grid_get_MPI_Comm(interp_grid);
+  int comm_rank;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+
+  // determine root io rank
+  int local_is_io;
+  int * io_ranks;
+  int num_io_ranks;
+  yac_get_io_ranks(comm, &local_is_io, &io_ranks, &num_io_ranks);
+  int root_io_rank = io_ranks[0];
+  free(io_ranks);
+
+  YAC_ASSERT_F(
+    (method_file->on_missing_file == YAC_INTERP_FILE_MISSING_ERROR) ||
+    (method_file->on_missing_file == YAC_INTERP_FILE_MISSING_CONT),
+    "ERROR(do_search_file): unsupported value for on_missing_file %d "
+    "(has to be either YAC_INTERP_FILE_MISSING_ERROR(%d) or "
+    "YAC_INTERP_FILE_MISSING_CONT (%d))",
+    (int)(method_file->on_missing_file), YAC_INTERP_FILE_MISSING_ERROR,
+    YAC_INTERP_FILE_MISSING_CONT);
+
+  // determine if a file with the same name already exists
+  int file_exists =
+    (comm_rank == root_io_rank) &&
+    yac_file_exists(method_file->weight_file_name);
+  yac_mpi_call(
+    MPI_Allreduce(
+      MPI_IN_PLACE, &file_exists, 1, MPI_INT, MPI_MAX, comm), comm);
+
+  // it is enough if one process calls abort, otherwise we would have a lot of
+  // output
+  if ((comm_rank == root_io_rank) && !file_exists &&
+      (method_file->on_missing_file == YAC_INTERP_FILE_MISSING_ERROR)) {
+    char const msg_fmt[] =
+      "ERROR(do_search_file): weight file \"%s\" does not exist";
+    char msg[strlen(msg_fmt) + strlen(method_file->weight_file_name)];
+    sprintf(msg, msg_fmt, method_file->weight_file_name);
+    yac_abort(comm, msg, __FILE__, __LINE__);
+  }
+
+  // if there is no weight file continue normally
+  // (in case of error, another process will have called abort)
+  if (!file_exists) return 0;
 
   size_t num_src_fields = yac_interp_grid_get_num_src_fields(interp_grid);
   enum yac_location * src_locations =
@@ -1520,16 +1564,33 @@ static size_t do_search_file(struct interp_method * method,
     tgt_points_reorder_idx, num_interpolated_points, tgt_points);
   free(tgt_points_reorder_idx);
 
+
+  YAC_ASSERT_F(
+    (method_file->on_success == YAC_INTERP_FILE_SUCCESS_STOP) ||
+    (method_file->on_success == YAC_INTERP_FILE_SUCCESS_CONT),
+    "ERROR(do_search_file): unsupported value for on_success %d "
+    "(has to be either YAC_INTERP_FILE_SUCCESS_STOP(%d) or "
+    "YAC_INTERP_FILE_SUCCESS_CONT (%d))",
+    (int)(method_file->on_success), YAC_INTERP_FILE_SUCCESS_STOP,
+    YAC_INTERP_FILE_SUCCESS_CONT);
+
+  *interpolation_complete =
+    method_file->on_success == YAC_INTERP_FILE_SUCCESS_STOP;
+
   return num_fixed_tgt + num_link_tgt;
 }
 
 struct interp_method * yac_interp_method_file_new(
-  char const * weight_file_name) {
+  char const * weight_file_name,
+  enum yac_interp_file_on_missing_file on_missing_file,
+  enum yac_interp_file_on_success on_success) {
 
   struct interp_method_file * method = xmalloc(1 * sizeof(*method));
 
   method->vtable = &interp_method_file_vtable;
   method->weight_file_name = strdup(weight_file_name);
+  method->on_missing_file = on_missing_file;
+  method->on_success = on_success;
 
   return (struct interp_method*)method;
 }

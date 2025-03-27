@@ -25,7 +25,11 @@ struct interp_method_vtable {
     size_t count,                        // number of target points to be
                                          // interpolated
     struct yac_interp_weights * weights, // interpolation weights
-    int * interpolation_complete);       // if != 0, do not do any interpolation
+    int * interpolation_complete);       // if != 0, do not do any
+                                         // interpolation
+                                         // set to 1 if remaining interpolation
+                                         // stack is not supposed to compute any
+                                         // more weights
   void (*delete)(struct interp_method * method);
 };
 
