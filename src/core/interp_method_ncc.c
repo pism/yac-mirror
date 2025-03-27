@@ -15,7 +15,8 @@
 static size_t do_search_ncc(struct interp_method * method,
                             struct yac_interp_grid * interp_grid,
                             size_t * tgt_points, size_t count,
-                            struct yac_interp_weights * weights);
+                            struct yac_interp_weights * weights,
+                            int * interpolation_compelte);
 static void delete_ncc(struct interp_method * method);
 
 typedef int (*func_compute_weights)(
@@ -70,7 +71,10 @@ static size_t get_closest_src_corner(
 static size_t do_search_ncc (struct interp_method * method,
                              struct yac_interp_grid * interp_grid,
                              size_t * tgt_points, size_t count,
-                             struct yac_interp_weights * weights) {
+                             struct yac_interp_weights * weights,
+                             int * interpolation_complete) {
+
+  if (*interpolation_complete) return 0;
 
   struct interp_method_ncc * method_ncc = (struct interp_method_ncc *)method;
 

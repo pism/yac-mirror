@@ -71,7 +71,7 @@ struct yac_spmap_scale_config {
      .tgt = YAC_INTERP_SPMAP_CELL_AREA_CONFIG_DEFAULT})
 
 /**
- * Constructor for a interpolation method of type interp_method_spmap\n
+ * Constructor for an interpolation method of type interp_method_spmap\n
  * This method searches for each unmasked source point the closest unmasked
  * target point.\n
  * If the maximum search distance is > 0.0, only target points that are within

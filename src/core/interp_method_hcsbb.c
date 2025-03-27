@@ -67,7 +67,8 @@
 static size_t do_search_hcsbb(struct interp_method * method,
                               struct yac_interp_grid * interp_grid,
                               size_t * tgt_points, size_t count,
-                              struct yac_interp_weights * weights);
+                              struct yac_interp_weights * weights,
+                              int * interpolation_complete);
 static void delete_hcsbb(struct interp_method * method);
 
 static struct interp_method_vtable
@@ -2096,7 +2097,10 @@ static struct triangle_interp_data * init_triangle_interp_data(
 static size_t do_search_hcsbb (struct interp_method * method,
                                struct yac_interp_grid * interp_grid,
                                size_t * tgt_points, size_t count,
-                               struct yac_interp_weights * weights) {
+                               struct yac_interp_weights * weights,
+                               int * interpolation_complete) {
+
+  if (*interpolation_complete) return 0;
 
   UNUSED(method);
 
