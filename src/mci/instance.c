@@ -231,7 +231,12 @@ static struct src_field_config get_src_interp_config(
          couple_config, couple_idx, field_couple_idx))?
         yac_couple_config_get_weight_file_name(
           couple_config, couple_idx, field_couple_idx):NULL,
-    .weight_file_on_existing = YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
+    .weight_file_on_existing =
+      (yac_couple_config_enforce_write_weight_file(
+         couple_config, couple_idx, field_couple_idx))?
+        yac_couple_config_get_weight_file_on_existing(
+          couple_config, couple_idx, field_couple_idx):
+        YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
     .event_data = empty_event_data,
   };
 }
@@ -1568,8 +1573,9 @@ void yac_instance_def_couple(
   char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
   char const * coupling_period, int time_reduction,
   struct yac_interp_stack_config * interp_stack_config, int src_lag, int tgt_lag,
-  const char* weight_file_name, int mapping_on_source,
-  double scale_factor, double scale_summand, size_t num_src_mask_names,
+  const char* weight_file_name, int weight_file_on_existing,
+  int mapping_on_source, double scale_factor, double scale_summand,
+  size_t num_src_mask_names,
   char const * const * src_mask_names, char const * tgt_mask_name,
   char const * yaxt_exchanger_name, int use_raw_exchange) {
 
@@ -1580,9 +1586,9 @@ void yac_instance_def_couple(
     instance->couple_config, src_comp_name, src_grid_name, src_field_name,
     tgt_comp_name, tgt_grid_name, tgt_field_name, coupling_period,
     time_reduction, interp_stack_config, src_lag, tgt_lag, weight_file_name,
-    YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, mapping_on_source,
-    scale_factor, scale_summand, num_src_mask_names, src_mask_names,
-    tgt_mask_name, yaxt_exchanger_name, use_raw_exchange);
+    weight_file_on_existing, mapping_on_source, scale_factor, scale_summand,
+    num_src_mask_names, src_mask_names, tgt_mask_name,
+    yaxt_exchanger_name, use_raw_exchange);
 }
 
 struct coupling_field* yac_instance_get_field(struct yac_instance * instance,

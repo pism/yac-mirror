@@ -1637,7 +1637,7 @@ void yac_cdef_couple_custom_instance_(
     tgt_comp_name, tgt_grid_name, tgt_field_name,
     coupling_timestep_iso8601, time_reduction,
     interp_stack_config, src_lag, tgt_lag,
-    ext_couple_config->weight_file,
+    ext_couple_config->weight_file, YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
     ext_couple_config->mapping_side,
     ext_couple_config->scale_factor,
     ext_couple_config->scale_summand,

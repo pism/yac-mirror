@@ -136,36 +136,43 @@ struct coupling_field * yac_instance_add_field(
 
 /**
  * Defines a couple for a yac instance
- * @param[in] instance            yac instance
- * @param[in] src_comp_name       component name of the source component
- * @param[in] src_grid_name       grid name of the source grid
- * @param[in] src_field_name      field name of the source field
- * @param[in] tgt_comp_name       component name of the target component
- * @param[in] tgt_grid_name       grid name of the target grid
- * @param[in] tgt_field_name      field name of the target field
- * @param[in] coupling_period     time step for the coupling
- * @param[in] time_reduction      type for reducing multiple timesteps
- *                                (@see YAC_REDUCTION_TIME_NONE etc.)
- * @param[in] interp_stack_config interpolation stack config to be used
- * @param[in] src_lag             lag for this couple on the source component
- * @param[in] tgt_lag             lag for this couple on the target component
- * @param[in] weight_file_name    file name for the weights file.
- *                                `NULL` to disable this feature
- * @param[in] mapping_on_source   side where the mapping is computed.
- *                                Currently only source = 1 and target = 0 are allowed
- * @param[in] scale_factor        scale factor
- * @param[in] scale_summand       scale summand
- * @param[in] num_src_mask_names  number of source field mask names
- *                                ("0" if no source field mask names are
- *                                 provided)
- * @param[in] src_mask_names      array of source field mask names
- *                                ("NULL" if num_src_mask_names == 0)
- * @param[in] tgt_mask_name       target field mask name
- *                                ("NULL" if no target field mask name is
- *                                 provided)
- * @param[in] yaxt_exchanger_name yaxt exchanger method to be used for the
- *                                interpoolation
- * @param[in] use_raw_exchange    enables the use of raw exchange (YAC only transfers data required for interpolation to target process, afterwards user has to apply the interpolation himself)
+ * @param[in] instance                yac instance
+ * @param[in] src_comp_name           component name of the source component
+ * @param[in] src_grid_name           grid name of the source grid
+ * @param[in] src_field_name          field name of the source field
+ * @param[in] tgt_comp_name           component name of the target component
+ * @param[in] tgt_grid_name           grid name of the target grid
+ * @param[in] tgt_field_name          field name of the target field
+ * @param[in] coupling_period         time step for the coupling
+ * @param[in] time_reduction          type for reducing multiple timesteps
+ *                                    (@see YAC_REDUCTION_TIME_NONE etc.)
+ * @param[in] interp_stack_config     interpolation stack config to be used
+ * @param[in] src_lag                 lag for this couple on the source component
+ * @param[in] tgt_lag                 lag for this couple on the target component
+ * @param[in] weight_file_name        file name for the weights file.
+ *                                    `NULL` to disable this feature
+ * @param[in] weight_file_on_existing specifies how YAC is supposed to handle
+ *                                    the case of an already existing file with
+ *                                    the same name
+ * @param[in] mapping_on_source       side where the mapping is computed.
+ *                                    Currently only source = 1 and target = 0
+ *                                    are allowed
+ * @param[in] scale_factor            scale factor
+ * @param[in] scale_summand           scale summand
+ * @param[in] num_src_mask_names      number of source field mask names
+ *                                    ("0" if no source field mask names are
+ *                                     provided)
+ * @param[in] src_mask_names          array of source field mask names
+ *                                    ("NULL" if num_src_mask_names == 0)
+ * @param[in] tgt_mask_name           target field mask name
+ *                                    ("NULL" if no target field mask name is
+ *                                     provided)
+ * @param[in] yaxt_exchanger_name     yaxt exchanger method to be used for the
+ *                                    interpoolation
+ * @param[in] use_raw_exchange        enables the use of raw exchange (YAC only
+ *                                    transfers data required for interpolation
+ *                                    to target process, afterwards user has to
+ *                                    apply the interpolation himself)
  */
 void yac_instance_def_couple(
   struct yac_instance * instance,
@@ -173,10 +180,11 @@ void yac_instance_def_couple(
   char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
   char const * coupling_period, int time_reduction,
   struct yac_interp_stack_config * interp_stack_config, int src_lag, int tgt_lag,
-  const char* weight_file_name, int mapping_on_source,
-  double scale_factor, double scale_summand, size_t num_src_mask_names,
-  char const * const * src_mask_names, char const * tgt_mask_name,
-  char const * yaxt_exchanger_name, int use_raw_exchange);
+  const char* weight_file_name, int weight_file_on_existing,
+  int mapping_on_source, double scale_factor, double scale_summand,
+  size_t num_src_mask_names, char const * const * src_mask_names,
+  char const * tgt_mask_name, char const * yaxt_exchanger_name,
+  int use_raw_exchange);
 
 /**
  * synchronizes the grid and field definitions

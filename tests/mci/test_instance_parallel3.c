@@ -62,6 +62,7 @@ int main (void) {
         instance, src_comp_name, src_grid_name, field_name,
         tgt_comp_name, tgt_grid_name, field_name, coupling_timestep,
         YAC_REDUCTION_TIME_ACCUMULATE, interp_stack_config, 0, 0, NULL,
+        YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
         mapping_side[src_comp_idx][tgt_comp_idx], 1.0, 0.0, 0, NULL, NULL,
         NULL, 0);
     }
