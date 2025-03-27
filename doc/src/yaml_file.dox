@@ -182,6 +182,30 @@ respective components are being ignored.
     The contents of weight files can be visualised.\n
     (for more information see \ref weight_files)
 
+  - **weight_file_on_existing** (optional; default value: *overwrite*)
+
+    In case YAC is supposed to write a weight file, this option specifies
+    how it handles the case in which it finds a existing file
+    with the same name.
+
+    Available options:
+
+      - *error*: generates an error and abort the run
+      - *keep*: keeps the original file and does not write any data
+        (no checking on whether the file contains the same weights is performed)
+      - *overwrite*: overwrite existing file
+
+  - **weight_file**
+
+    Alternative method to define *weight_file_name*
+    and *weight_file_on_existing*
+
+    \code{.yaml}
+      weight_file:
+        name: weights.nc
+        on_existing: keep
+    \endcode
+
   - **mapping_side** (optional; default value *source*)
 
     Specifies at which component the weights will be stored and applied to the data

@@ -1580,8 +1580,9 @@ void yac_instance_def_couple(
     instance->couple_config, src_comp_name, src_grid_name, src_field_name,
     tgt_comp_name, tgt_grid_name, tgt_field_name, coupling_period,
     time_reduction, interp_stack_config, src_lag, tgt_lag, weight_file_name,
-    mapping_on_source, scale_factor, scale_summand, num_src_mask_names,
-    src_mask_names, tgt_mask_name, yaxt_exchanger_name, use_raw_exchange);
+    YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, mapping_on_source,
+    scale_factor, scale_summand, num_src_mask_names, src_mask_names,
+    tgt_mask_name, yaxt_exchanger_name, use_raw_exchange);
 }
 
 struct coupling_field* yac_instance_get_field(struct yac_instance * instance,

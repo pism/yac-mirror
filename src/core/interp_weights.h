@@ -51,6 +51,7 @@ enum yac_weight_file_on_existing {
   YAC_WEIGHT_FILE_ERROR     = 0, //!< error when weight file existis already
   YAC_WEIGHT_FILE_KEEP      = 1, //!< keep existing weight file
   YAC_WEIGHT_FILE_OVERWRITE = 2, //!< overwrite existing weight file
+  YAC_WEIGHT_FILE_UNDEFINED = 3,
 };
 
 #define YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE (YAC_WEIGHT_FILE_OVERWRITE)

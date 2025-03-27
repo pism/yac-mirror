@@ -81,7 +81,10 @@ struct field_couple_buffer {
   char const * coupling_period;
   enum yac_reduction_type time_reduction;
   struct yac_interp_stack_config * interp_stack;
-  char const * weight_file_name;
+  struct  {
+    char const * name;
+    enum yac_weight_file_on_existing on_existing;
+  } weight_file;
   int mapping_on_source;
   double scale_factor, scale_summand;
 
@@ -120,7 +123,9 @@ enum yaml_couple_key_types {
   TIME_REDUCTION,
   SOURCE_LAG,
   TARGET_LAG,
+  WEIGHT_FILE_DATA,
   WEIGHT_FILE_NAME,
+  WEIGHT_FILE_ON_EXISTING,
   MAPPING_SIDE,
   SCALE_FACTOR,
   SCALE_SUMMAND,
@@ -149,6 +154,11 @@ enum yaml_debug_sync_loc_key_types {
 enum yaml_comp_grid_names_key_types {
   COMP_NAME,
   GRID_NAMES,
+};
+
+enum yaml_weight_file_data_key_types {
+  WEIGHT_FILE_DATA_NAME,
+  WEIGHT_FILE_DATA_ON_EXISTING,
 };
 
 struct debug_config_file_buffer {
@@ -184,28 +194,30 @@ DEF_NAME_TYPE_PAIRS(
 
 DEF_NAME_TYPE_PAIRS(
   yaml_couple_keys,
-  DEF_NAME_TYPE_PAIR(source,              SOURCE_NAMES),
-  DEF_NAME_TYPE_PAIR(src_component,       SOURCE_COMPONENT),
-  DEF_NAME_TYPE_PAIR(src_grid,            SOURCE_GRID),
-  DEF_NAME_TYPE_PAIR(target,              TARGET_NAMES),
-  DEF_NAME_TYPE_PAIR(tgt_component,       TARGET_COMPONENT),
-  DEF_NAME_TYPE_PAIR(tgt_grid,            TARGET_GRID),
-  DEF_NAME_TYPE_PAIR(field,               FIELD),
-  DEF_NAME_TYPE_PAIR(coupling_period,     COUPLING_PERIOD),
-  DEF_NAME_TYPE_PAIR(time_reduction,      TIME_REDUCTION),
-  DEF_NAME_TYPE_PAIR(src_lag,             SOURCE_LAG),
-  DEF_NAME_TYPE_PAIR(tgt_lag,             TARGET_LAG),
-  DEF_NAME_TYPE_PAIR(weight_file_name,    WEIGHT_FILE_NAME),
-  DEF_NAME_TYPE_PAIR(mapping_side,        MAPPING_SIDE),
-  DEF_NAME_TYPE_PAIR(scale_factor,        SCALE_FACTOR),
-  DEF_NAME_TYPE_PAIR(scale_summand,       SCALE_SUMMAND),
-  DEF_NAME_TYPE_PAIR(interpolation,       INTERPOLATION),
-  DEF_NAME_TYPE_PAIR(src_mask_name,       SOURCE_MASK_NAME),
-  DEF_NAME_TYPE_PAIR(src_mask_names,      SOURCE_MASK_NAMES),
-  DEF_NAME_TYPE_PAIR(tgt_mask_name,       TARGET_MASK_NAME),
-  DEF_NAME_TYPE_PAIR(yaxt_exchanger,      YAXT_EXCHANGER_NAME),
-  DEF_NAME_TYPE_PAIR(yaxt_exchanger_name, YAXT_EXCHANGER_NAME),
-  DEF_NAME_TYPE_PAIR(use_raw_exchange,    USE_RAW_EXCHANGE))
+  DEF_NAME_TYPE_PAIR(source,                  SOURCE_NAMES),
+  DEF_NAME_TYPE_PAIR(src_component,           SOURCE_COMPONENT),
+  DEF_NAME_TYPE_PAIR(src_grid,                SOURCE_GRID),
+  DEF_NAME_TYPE_PAIR(target,                  TARGET_NAMES),
+  DEF_NAME_TYPE_PAIR(tgt_component,           TARGET_COMPONENT),
+  DEF_NAME_TYPE_PAIR(tgt_grid,                TARGET_GRID),
+  DEF_NAME_TYPE_PAIR(field,                   FIELD),
+  DEF_NAME_TYPE_PAIR(coupling_period,         COUPLING_PERIOD),
+  DEF_NAME_TYPE_PAIR(time_reduction,          TIME_REDUCTION),
+  DEF_NAME_TYPE_PAIR(src_lag,                 SOURCE_LAG),
+  DEF_NAME_TYPE_PAIR(tgt_lag,                 TARGET_LAG),
+  DEF_NAME_TYPE_PAIR(weight_file,             WEIGHT_FILE_DATA),
+  DEF_NAME_TYPE_PAIR(weight_file_name,        WEIGHT_FILE_NAME),
+  DEF_NAME_TYPE_PAIR(weight_file_on_existing, WEIGHT_FILE_ON_EXISTING),
+  DEF_NAME_TYPE_PAIR(mapping_side,            MAPPING_SIDE),
+  DEF_NAME_TYPE_PAIR(scale_factor,            SCALE_FACTOR),
+  DEF_NAME_TYPE_PAIR(scale_summand,           SCALE_SUMMAND),
+  DEF_NAME_TYPE_PAIR(interpolation,           INTERPOLATION),
+  DEF_NAME_TYPE_PAIR(src_mask_name,           SOURCE_MASK_NAME),
+  DEF_NAME_TYPE_PAIR(src_mask_names,          SOURCE_MASK_NAMES),
+  DEF_NAME_TYPE_PAIR(tgt_mask_name,           TARGET_MASK_NAME),
+  DEF_NAME_TYPE_PAIR(yaxt_exchanger,          YAXT_EXCHANGER_NAME),
+  DEF_NAME_TYPE_PAIR(yaxt_exchanger_name,     YAXT_EXCHANGER_NAME),
+  DEF_NAME_TYPE_PAIR(use_raw_exchange,        USE_RAW_EXCHANGE))
 
 DEF_NAME_TYPE_PAIRS(
   yaml_debug_sync_loc_keys,
@@ -287,6 +299,17 @@ DEF_NAME_TYPE_PAIRS(
   yaml_comp_grid_names_keys,
   DEF_NAME_TYPE_PAIR(component, COMP_NAME),
   DEF_NAME_TYPE_PAIR(grid,      GRID_NAMES))
+
+DEF_NAME_TYPE_PAIRS(
+  yaml_weight_file_data_keys,
+  DEF_NAME_TYPE_PAIR(name,        WEIGHT_FILE_DATA_NAME),
+  DEF_NAME_TYPE_PAIR(on_existing, WEIGHT_FILE_DATA_ON_EXISTING))
+
+DEF_NAME_TYPE_PAIRS(
+  weight_file_on_existing_types,
+  DEF_NAME_TYPE_PAIR(error,     YAC_WEIGHT_FILE_ERROR),
+  DEF_NAME_TYPE_PAIR(keep,      YAC_WEIGHT_FILE_KEEP),
+  DEF_NAME_TYPE_PAIR(overwrite, YAC_WEIGHT_FILE_OVERWRITE))
 
 typedef
 #if defined __NVCOMPILER && (__NVCOMPILER_MAJOR__ <= 23 || __NVCOMPILER_MAJOR__ == 24 && __NVCOMPILER_MINOR__ <= 3)
@@ -1341,6 +1364,60 @@ static void yaml_parse_comp_grid_names(
   }
 }
 
+static void yaml_parse_weight_file_data(
+  char const ** weight_file_name,
+  enum yac_weight_file_on_existing * on_existing,
+  fy_node_t values_node, char const * type_name, const char * yaml_filename) {
+  char const * routine_name = "yaml_parse_weight_file";
+
+  YAML_ASSERT_F(
+    *weight_file_name == NULL, "%s weight file name already set", type_name);
+  YAML_ASSERT_F(
+    *on_existing == YAC_WEIGHT_FILE_UNDEFINED,
+    "%s \"on existing\" already set ", type_name);
+
+  YAML_ASSERT(
+    fy_node_is_mapping(values_node),
+    "unsupported weight file data node type (has to be a map)");
+
+  // parse component/grid names
+  void * iter = NULL;
+  fy_node_pair_t pair;
+  while((pair = fy_node_mapping_iterate(values_node, &iter))) {
+
+    enum yaml_weight_file_data_key_types weight_file_data_key_type =
+      (enum yaml_weight_file_data_key_types)
+        yaml_parse_enum_value(
+            yaml_weight_file_data_keys, num_yaml_weight_file_data_keys,
+            fy_node_pair_key(pair),
+            "weight file data parameter name", yaml_filename);
+    char const * weight_file_data_key_name =
+      yac_name_type_pair_get_name(
+        yaml_weight_file_data_keys, num_yaml_weight_file_data_keys,
+        weight_file_data_key_type);
+
+    fy_node_t weight_file_data_node = fy_node_pair_value(pair);
+
+    switch(weight_file_data_key_type) {
+      default:
+      case(WEIGHT_FILE_DATA_NAME):
+        *weight_file_name =
+          yaml_parse_string_value(
+            weight_file_data_node, weight_file_data_key_name, yaml_filename);
+        break;
+      case(WEIGHT_FILE_DATA_ON_EXISTING):
+        *on_existing =
+          (enum yac_weight_file_on_existing)
+            yaml_parse_enum_value(
+                weight_file_on_existing_types,
+                num_weight_file_on_existing_types,
+                weight_file_data_node, weight_file_data_key_name,
+                yaml_filename);
+        break;
+    }
+  }
+}
+
 static void yaml_parse_couple_map_pair(
   struct field_couple_buffer * field_buffer,
   fy_node_pair_t couple_pair, const char * yaml_filename,
@@ -1419,9 +1496,23 @@ static void yaml_parse_couple_map_pair(
           value_node, couple_key_name, yaml_filename);
       break;
     case (WEIGHT_FILE_NAME):
-      field_buffer->weight_file_name =
+      field_buffer->weight_file.name =
         yaml_parse_string_value(
           value_node, couple_key_name, yaml_filename);
+      break;
+    case (WEIGHT_FILE_ON_EXISTING):
+      field_buffer->weight_file.on_existing =
+        (enum yac_weight_file_on_existing)
+          yaml_parse_enum_value(
+            weight_file_on_existing_types,
+            num_weight_file_on_existing_types,
+            value_node, couple_key_name, yaml_filename);
+      break;
+    case (WEIGHT_FILE_DATA):
+      yaml_parse_weight_file_data(
+        &(field_buffer->weight_file.name),
+        &(field_buffer->weight_file.on_existing),
+        value_node, couple_key_name, yaml_filename);
       break;
     case (MAPPING_SIDE):
       field_buffer->mapping_on_source =
@@ -1494,7 +1585,8 @@ static void yaml_parse_couple(
     .interp_stack = yac_interp_stack_config_new(),
     .src.lag = 0,
     .tgt.lag = 0,
-    .weight_file_name = NULL,
+    .weight_file.name = NULL,
+    .weight_file.on_existing = YAC_WEIGHT_FILE_UNDEFINED,
     .mapping_on_source = 1,
     .scale_factor = 1.0,
     .scale_summand = 0.0,
@@ -1567,7 +1659,10 @@ static void yaml_parse_couple(
           field_buffer.interp_stack,
           field_buffer.src.lag,
           field_buffer.tgt.lag,
-          field_buffer.weight_file_name,
+          field_buffer.weight_file.name,
+          (field_buffer.weight_file.on_existing == YAC_WEIGHT_FILE_UNDEFINED)?
+            YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE:
+            field_buffer.weight_file.on_existing,
           field_buffer.mapping_on_source,
           field_buffer.scale_factor,
           field_buffer.scale_summand,
@@ -2569,13 +2664,22 @@ static void yac_yaml_append_couple_field_nodes(
 
   // add weight file name
   if (yac_couple_config_enforce_write_weight_file(
-        couple_config, couple_idx, field_couple_idx))
-      yac_yaml_map_append_scalar(
-        field_couple_node,
-        yac_name_type_pair_get_name(
-          yaml_couple_keys, num_yaml_couple_keys, WEIGHT_FILE_NAME),
-        yac_couple_config_get_weight_file_name(
-          couple_config, couple_idx, field_couple_idx));
+        couple_config, couple_idx, field_couple_idx)) {
+    yac_yaml_map_append_scalar(
+      field_couple_node,
+      yac_name_type_pair_get_name(
+        yaml_couple_keys, num_yaml_couple_keys, WEIGHT_FILE_NAME),
+      yac_couple_config_get_weight_file_name(
+        couple_config, couple_idx, field_couple_idx));
+    yac_yaml_map_append_scalar(
+      field_couple_node,
+      yac_name_type_pair_get_name(
+        yaml_couple_keys, num_yaml_couple_keys, WEIGHT_FILE_ON_EXISTING),
+      yac_name_type_pair_get_name(
+        weight_file_on_existing_types, num_weight_file_on_existing_types,
+        yac_couple_config_get_weight_file_on_existing(
+          couple_config, couple_idx, field_couple_idx)));
+  }
 
   // add mapping side
   yac_yaml_map_append_scalar(

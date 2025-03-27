@@ -212,7 +212,9 @@ int main(int argc, char** argv) {
     yac_couple_config_def_couple(
       couple_config, "comp_a", "grid_a", "field_a",
       "comp_b", "grid_b", "field_b", "1", YAC_REDUCTION_TIME_NONE,
-      interp_stack_config, 0, 0, NULL, 0, 1.0, 0.0, 0, NULL, NULL, NULL, 0);
+      interp_stack_config, 0, 0, NULL,
+      YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+      NULL, NULL, NULL, 0);
     yac_interp_stack_config_delete(interp_stack_config);
     yac_couple_config_add_component(
       couple_config, (rank == 0)?"comp_c":"comp_d");
@@ -259,7 +261,9 @@ int main(int argc, char** argv) {
     yac_couple_config_def_couple(
       couple_config, "comp_a", "grid_a", "field_a",
       "comp_b", "grid_b", "field_b", "1", YAC_REDUCTION_TIME_NONE,
-      interp_stack_config, 0, 0, NULL, 0, 1.0, 0.0, 0, NULL, NULL, NULL, 0);
+      interp_stack_config, 0, 0, NULL,
+      YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+      NULL, NULL, NULL, 0);
     yac_interp_stack_config_delete(interp_stack_config);
     yac_couple_config_sync(couple_config, MPI_COMM_WORLD, NULL);
     if (yac_couple_config_get_num_couples(couple_config) != 1)
@@ -525,6 +529,7 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     enum yac_reduction_type coupling_period_operation;
     int enforce_write_weight_file;
     char const * weight_file_name;
+    enum yac_weight_file_on_existing weight_file_on_existing;
     double scale_factor;
     double scale_summand;
     size_t num_src_mask_names;
@@ -545,6 +550,7 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .coupling_period_operation = TIME_NONE,
     .enforce_write_weight_file = 1,
     .weight_file_name = "weights1.nc",
+    .weight_file_on_existing = YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
     .scale_factor = 1.0,
     .scale_summand = 0.0,
     .num_src_mask_names = 1,
@@ -564,6 +570,7 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .coupling_period_operation = TIME_ACCUMULATE,
     .enforce_write_weight_file = 0,
     .weight_file_name = "\0",
+    .weight_file_on_existing = YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
     .scale_factor = 10.0,
     .scale_summand = 0.0,
     .num_src_mask_names = 3,
@@ -583,6 +590,7 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .coupling_period_operation = TIME_AVERAGE,
     .enforce_write_weight_file = 1,
     .weight_file_name = "weights3.nc",
+    .weight_file_on_existing = YAC_WEIGHT_FILE_KEEP,
     .scale_factor = 1.0,
     .scale_summand = -1.0,
     .num_src_mask_names = 0,
@@ -602,6 +610,7 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .coupling_period_operation = TIME_MINIMUM,
     .enforce_write_weight_file = 0,
     .weight_file_name = "\0",
+    .weight_file_on_existing = YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
     .scale_factor = 0.5,
     .scale_summand = -0.5,
     .num_src_mask_names = 0,
@@ -621,6 +630,7 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .coupling_period_operation = TIME_MAXIMUM,
     .enforce_write_weight_file = 1,
     .weight_file_name = "weights5.nc",
+    .weight_file_on_existing = YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
     .scale_factor = 1.0,
     .scale_summand = 0.0,
     .num_src_mask_names = 0,
@@ -640,6 +650,7 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .coupling_period_operation = TIME_MAXIMUM,
     .enforce_write_weight_file = 1,
     .weight_file_name = "weights6.nc",
+    .weight_file_on_existing = YAC_WEIGHT_FILE_ERROR,
     .scale_factor = 1.0,
     .scale_summand = 0.0,
     .num_src_mask_names = 0,
@@ -659,6 +670,7 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .coupling_period_operation = TIME_NONE,
     .enforce_write_weight_file = 0,
     .weight_file_name = "\0",
+    .weight_file_on_existing = YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
     .scale_factor = 9.0/5.0,
     .scale_summand = 32.0,
     .num_src_mask_names = 2,
@@ -678,6 +690,7 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .coupling_period_operation = TIME_NONE,
     .enforce_write_weight_file = 0,
     .weight_file_name = "\0",
+    .weight_file_on_existing = YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
     .scale_factor = 1.0,
     .scale_summand = 0.0,
     .num_src_mask_names = 0,
@@ -697,6 +710,7 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .coupling_period_operation = TIME_NONE,
     .enforce_write_weight_file = 0,
     .weight_file_name = "\0",
+    .weight_file_on_existing = YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
     .scale_factor = 1.0,
     .scale_summand = 0.0,
     .num_src_mask_names = 0,
@@ -716,6 +730,7 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .coupling_period_operation = TIME_NONE,
     .enforce_write_weight_file = 0,
     .weight_file_name = "\0",
+    .weight_file_on_existing = YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
     .scale_factor = 1.0,
     .scale_summand = 0.0,
     .num_src_mask_names = 0,
@@ -735,6 +750,7 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     .coupling_period_operation = TIME_NONE,
     .enforce_write_weight_file = 0,
     .weight_file_name = "\0",
+    .weight_file_on_existing = YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
     .scale_factor = 1.0,
     .scale_summand = 0.0,
     .num_src_mask_names = 0,
@@ -1184,6 +1200,11 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
           ref_field_couple_data[i].weight_file_name))
       PUT_ERR("ERROR in yac_couple_config_get_weight_file_name");
 
+    if (yac_couple_config_get_weight_file_on_existing(
+          couple_config, couple_idx, field_couple_idx) !=
+        ref_field_couple_data[i].weight_file_on_existing)
+      PUT_ERR("ERROR in yac_couple_config_get_weight_file_on_existing");
+
     if (yac_couple_config_get_scale_factor(
           couple_config, couple_idx, field_couple_idx) !=
         ref_field_couple_data[i].scale_factor)
@@ -1419,8 +1440,8 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
       couple_config, "DUMMY", "grid4", "manual_field",
       "ICON-O", "grid2", "manual_field",
       yac_time_to_ISO("60", C_SECOND), TIME_NONE,
-      interp_stack, 0, 0, NULL, 0, 9.0/5.0, 32.0,
-      2, (char const *[]){"src_mask1", "src_mask2"},
+      interp_stack, 0, 0, NULL, YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
+      0, 9.0/5.0, 32.0, 2, (char const *[]){"src_mask1", "src_mask2"},
       "tgt_mask", "irecv_isend", 1);
     yac_interp_stack_config_delete(interp_stack);
   } else if (rank == 1) {

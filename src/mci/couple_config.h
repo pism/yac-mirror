@@ -161,10 +161,9 @@ void yac_couple_config_def_couple(
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
   char const * tgt_comp_name, char const * tgt_grid_name, char const * tgt_field_name,
   char const * coupling_period, int time_reduction,
-  struct yac_interp_stack_config * interp_stack,
-  int src_lag, int tgt_lag,
-  char const * weight_file_name, int mapping_on_source,
-  double scale_factor, double scale_summand,
+  struct yac_interp_stack_config * interp_stack, int src_lag, int tgt_lag,
+  char const * weight_file_name, int weight_file_on_existing,
+  int mapping_on_source, double scale_factor, double scale_summand,
   size_t num_src_mask_names, char const * const * src_mask_names,
   char const * tgt_mask_name, char const * yaxt_exchanger_name,
   int use_raw_exchange);
@@ -215,6 +214,9 @@ int yac_couple_config_enforce_write_weight_file(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t field_couple_idx);
 char const * yac_couple_config_get_weight_file_name(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t field_couple_idx);
+enum yac_weight_file_on_existing yac_couple_config_get_weight_file_on_existing(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t field_couple_idx);
 double yac_couple_config_get_scale_factor(

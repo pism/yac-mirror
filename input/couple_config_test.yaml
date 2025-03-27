@@ -79,7 +79,9 @@ coupling:
     time_reduction: average
     src_lag: 2
     tgt_lag: 2
-    weight_file_name: weights3.nc
+    weight_file:
+      name: weights3.nc
+      on_existing: keep
     mapping_side: target
     scale_summand: -1
     interpolation:
@@ -135,7 +137,8 @@ coupling:
     time_reduction: maximum
     src_lag: 4
     tgt_lag: 0
-    weight_file_name: weights5.nc
+    weight_file:
+      name: weights5.nc
     mapping_side: source
     interpolation:
       - creep:
@@ -153,7 +156,9 @@ coupling:
     time_reduction: maximum
     src_lag: 4
     tgt_lag: 0
-    weight_file_name: weights6.nc
+    weight_file:
+      name: weights6.nc
+      on_existing: error
     mapping_side: source
     interpolation:
       - creep:
