@@ -215,6 +215,19 @@ module yac
      enumerator :: YAC_SPMAP_FRACAREA    = 3
   end enum
 
+  enum, bind(c)
+    enumerator :: YAC_FILE_MISSING_ERROR = 0 !<  abort on missing file
+    enumerator :: YAC_FILE_MISSING_CONT  = 1 !< continue on missing file
+  end enum
+
+  enum, bind(c)
+    enumerator :: YAC_FILE_SUCCESS_STOP = 0 !< prevents following interpolation
+                                            !! method from computating further
+                                            !! weights
+    enumerator :: YAC_FILE_SUCCESS_CONT = 1 !< continue weight computation with
+                                            !! following interpolation methods
+  end enum
+
   !----------------------------------------------------------------------
   !>
   !!   Flag paramters for writing of coupling configurations files
@@ -3396,10 +3409,12 @@ module yac
       integer, intent(in)     :: interp_stack_config_id
     end subroutine yac_fadd_interp_stack_config_hcsbb
 
-    subroutine yac_fadd_interp_stack_config_user_file(interp_stack_config_id, &
-         filename)
+    subroutine yac_fadd_interp_stack_config_user_file( &
+         interp_stack_config_id, filename, on_missing_file, on_success)
       integer, intent(in)     :: interp_stack_config_id
       character (len=*), intent(in) :: filename
+      integer, optional, intent(in) :: on_missing_file
+      integer, optional, intent(in) :: on_success
     end subroutine yac_fadd_interp_stack_config_user_file
 
     subroutine yac_fadd_interp_stack_config_fixed(interp_stack_config_id, &

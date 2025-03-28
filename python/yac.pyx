@@ -91,6 +91,12 @@ cdef extern from "yac.h":
   cdef const int _SPMAP_INVTGTAREA "YAC_SPMAP_INVTGTAREA"
   cdef const int _SPMAP_FRACAREA "YAC_SPMAP_FRACAREA"
 
+  cdef const int _FILE_MISSING_ERROR "YAC_FILE_MISSING_ERROR"
+  cdef const int _FILE_MISSING_CONT "YAC_FILE_MISSING_CONT"
+
+  cdef const int _FILE_SUCCESS_STOP "YAC_FILE_SUCCESS_STOP"
+  cdef const int _FILE_SUCCESS_CONT "YAC_FILE_SUCCESS_CONT"
+
   cdef const int _CONFIG_OUTPUT_FORMAT_YAML "YAC_CONFIG_OUTPUT_FORMAT_YAML"
   cdef const int _CONFIG_OUTPUT_FORMAT_JSON "YAC_CONFIG_OUTPUT_FORMAT_JSON"
 
@@ -427,8 +433,9 @@ cdef extern from "yac.h":
       double tgt_sphere_radius, char * tgt_filename,
       char * tgt_varname, int tgt_min_global_id)
   void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id)
-  void yac_cadd_interp_stack_config_user_file(
-      int interp_stack_config_id, char * filename)
+  void yac_cadd_interp_stack_config_user_file_2(
+      int interp_stack_config_id, char * filename,
+      int on_missing_file, int on_success)
   void yac_cadd_interp_stack_config_fixed(
       int interp_stack_config_id, double value)
   void yac_cadd_interp_stack_config_check(
@@ -635,13 +642,27 @@ class SPMAPWeightType(Enum):
 
 class SPMAPScaleType(Enum):
     """
-    Refers to @ref YAC_SPMAP_NONE, YAC_SPMAP_SRCAREA
-    YAC_SPMAP_INVTGTAREA, and @ref YAC_SPMAP_FRACAREA
+    Refers to @ref YAC_SPMAP_NONE, @ref YAC_SPMAP_SRCAREA
+    @ref YAC_SPMAP_INVTGTAREA, and @ref YAC_SPMAP_FRACAREA
     """
     NONE = _SPMAP_NONE
     SRCAREA = _SPMAP_SRCAREA
     INVTGTAREA = _SPMAP_INVTGTAREA
     FRACAREA = _SPMAP_FRACAREA
+
+class UserFileOnMissingFile(Enum):
+    """
+    Refers to @ref YAC_FILE_MISSING_ERROR, @ref YAC_FILE_MISSING_CONT
+    """
+    ERROR = _FILE_MISSING_ERROR # abort on missing file
+    CONT = _FILE_MISSING_CONT # continue on missing file
+
+class UserFileOnSuccess(Enum):
+    """
+    Refers to @ref YAC_FILE_SUCCESS_STOP, @ref YAC_FILE_SUCCESS_CONT
+    """
+    STOP = _FILE_SUCCESS_STOP # prevents following interpolation method from computating further weights
+    CONT = _FILE_SUCCESS_CONT # continue weight computation with following interpolation methods
 
 class ConfigOutputFormat(Enum):
     YAML = _CONFIG_OUTPUT_FORMAT_YAML
@@ -2080,13 +2101,19 @@ class InterpolationStack:
         _logger.debug(f"add_interp_stack_config_hcsbb interp_stack_id={self.interp_stack_id}")
         yac_cadd_interp_stack_config_hcsbb(self.interp_stack_id)
 
-    def add_user_file(self, filename : str):
+    def add_user_file(self, filename : str,
+                      on_missing_file : UserFileOnMissingFile =
+                        UserFileOnMissingFile.ERROR,
+                      on_success : UserFileOnSuccess = UserFileOnSuccess.CONT):
         """
         @see yac_cadd_interp_stack_config_user_file
         """
         _logger.debug(f"add_interp_stack_config_user_file interp_stack_id={self.interp_stack_id}")
-        yac_cadd_interp_stack_config_user_file(self.interp_stack_id,
-                                               filename.encode())
+        yac_cadd_interp_stack_config_user_file_2(
+            self.interp_stack_id,
+            filename.encode(),
+            UserFileOnMissingFile(on_missing_file).value,
+            UserFileOnSuccess(on_success).on_success)
 
     def add_fixed(self, value : _np.float64):
         """

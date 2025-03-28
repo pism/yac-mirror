@@ -274,12 +274,40 @@ as described here: \ref io_config_detail.
 
   Path to the weight file.
 
+- on_missing_file (default value: `on_missing_file: error`)
+
+  Specifies how YAC should behave if the specified weight file is not available.
+
+  - error
+
+    Generate an error message and abort.
+
+  - cont
+
+    Continue with the next method in the interpolation.
+
+- on_success (default value: `on_success: cont`)
+
+  Specifies how YAC should behave if the specified weight file was
+  successfully read.
+
+  - stop
+
+    The following interpolation methods in the stack will not add anything
+    to the already generated weights.
+
+  - cont
+
+    Continue with the next method in the interpolation.
+
 \section file_yaml YAML example
 
 \code{.yaml}
 interpolation:
   - user_file:
       filename: weight_file.nc
+      on_missing_file: error
+      on_success: stop
 \endcode
 
  */

@@ -156,7 +156,6 @@ static void yac_couple_config_field_free(void * field_){
   free(field->metadata);
 }
 
-
 static void yac_couple_config_component_free(void * component_) {
 
   struct yac_couple_config_component * component = component_;

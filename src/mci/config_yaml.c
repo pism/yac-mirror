@@ -657,7 +657,7 @@ DEF_INTERP_METHOD(fixed,
 DEF_INTERP_METHOD(user_file,
   YAML_ASSERT(
     parameters[0].str_value,
-    "parameter \"filename\" of interpolation method \"user file\" is unset")
+    "parameter \"filename\" of interpolation method \"user file\" is unset");
   DEF_INTERP_STACK_ADD(user_file,
     (char*)(parameters[0].str_value),
     (enum yac_interp_file_on_missing_file)parameters[1].enum_value,

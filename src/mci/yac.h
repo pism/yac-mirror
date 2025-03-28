@@ -68,6 +68,12 @@ extern int const YAC_SPMAP_SRCAREA;
 extern int const YAC_SPMAP_INVTGTAREA;
 extern int const YAC_SPMAP_FRACAREA;
 
+extern int const YAC_FILE_MISSING_ERROR;
+extern int const YAC_FILE_MISSING_CONT;
+
+extern int const YAC_FILE_SUCCESS_STOP;
+extern int const YAC_FILE_SUCCESS_CONT;
+
 extern int const YAC_YAML_EMITTER_DEFAULT; //!<  emit to YAML format
 extern int const YAC_YAML_EMITTER_JSON;    //!<  emit to JSON format
 
@@ -3425,6 +3431,22 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
 */
      void yac_cadd_interp_stack_config_user_file(
        int interp_stack_config_id, char const * filename);
+
+/** adds user weight file interpolation to the bottom
+    of a interpolation stack
+     @param[in] interp_stack_config_id interpolation stack
+     @param[in] filename               weight file name
+     @param[in] on_missing_file        specifies how YAC should behave if no
+                                       file was found
+     @param[in] on_success             specifies how YAC should behave in case
+                                       a weight file was successfully read
+     @remark YAC will read the weight file in parallel.
+             This parallel output can be configured as described here:
+             \ref io_config_detail
+*/
+     void yac_cadd_interp_stack_config_user_file_2(
+       int interp_stack_config_id, char const * filename,
+       int on_missing_file, int on_success);
 
 /** adds fixed interpolation to the bottom of a interpolation stack
      @param[in] interp_stack_config_id interpolation stack

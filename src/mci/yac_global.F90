@@ -11518,7 +11518,7 @@ subroutine yac_fadd_interp_stack_config_hcsbb(interp_stack_config_id)
 end subroutine yac_fadd_interp_stack_config_hcsbb
 
 subroutine yac_fadd_interp_stack_config_user_file( &
-     interp_stack_config_id, filename)
+     interp_stack_config_id, filename, on_missing_file, on_success)
 
   use yac, dummy => yac_fadd_interp_stack_config_user_file
   use, intrinsic :: iso_c_binding, only : c_null_char
@@ -11527,24 +11527,43 @@ subroutine yac_fadd_interp_stack_config_user_file( &
 
   interface
 
-     subroutine yac_cadd_interp_stack_config_user_file_c(  &
-          interp_stack_config_id, filename)                &
-          bind ( c, name='yac_cadd_interp_stack_config_user_file' )
+     subroutine yac_cadd_interp_stack_config_user_file_2_c(              &
+          interp_stack_config_id, filename, on_missing_file, on_success) &
+          bind ( c, name='yac_cadd_interp_stack_config_user_file_2' )
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
-       integer ( kind=c_int ), value :: interp_stack_config_id
+       integer ( kind=c_int ), value         :: interp_stack_config_id
        character (kind=c_char), dimension(*) :: filename
+       integer ( kind=c_int ), value         :: on_missing_file
+       integer ( kind=c_int ), value         :: on_success
 
-     end subroutine yac_cadd_interp_stack_config_user_file_c
+     end subroutine yac_cadd_interp_stack_config_user_file_2_c
 
   end interface
 
   integer, intent(in)           :: interp_stack_config_id
   character (len=*), intent(in) :: filename
+  integer, optional, intent(in) :: on_missing_file
+  integer, optional, intent(in) :: on_success
 
-  call yac_cadd_interp_stack_config_user_file_c( &
-         interp_stack_config_id,                 &
-         TRIM(filename) // c_null_char)
+  integer :: on_missing_file_cpy, on_success_cpy
+
+  if (present(on_missing_file)) then
+    on_missing_file_cpy = on_missing_file
+  else
+    on_missing_file_cpy = YAC_FILE_MISSING_ERROR
+  end if
+
+  if (present(on_success)) then
+    on_success_cpy = on_success
+  else
+    on_success_cpy = YAC_FILE_SUCCESS_CONT
+  end if
+
+  call yac_cadd_interp_stack_config_user_file_2_c( &
+         interp_stack_config_id,                   &
+         TRIM(filename) // c_null_char,            &
+         on_missing_file_cpy, on_success_cpy)
 
 end subroutine yac_fadd_interp_stack_config_user_file
 

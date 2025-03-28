@@ -165,6 +165,10 @@ coupling:
           creep_distance: -1
       - user_callback:
           func_compute_weights: compute_weights
+      - user_file:
+          filename: "weights.nc"
+          on_missing_file: cont
+          on_success: stop
       - fixed:
           user_value: -1.0
     field: grid_northward_wind

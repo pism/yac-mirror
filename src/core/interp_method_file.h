@@ -14,8 +14,8 @@
  */
 
 enum yac_interp_file_on_missing_file {
-  YAC_INTERP_FILE_MISSING_ERROR = 0,
-  YAC_INTERP_FILE_MISSING_CONT  = 1,
+  YAC_INTERP_FILE_MISSING_ERROR = 0, //!< abort on missing file
+  YAC_INTERP_FILE_MISSING_CONT  = 1, //!< continue on missing file
 };
 
 enum yac_interp_file_on_success {

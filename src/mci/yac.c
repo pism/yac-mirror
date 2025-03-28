@@ -88,6 +88,14 @@ int const YAC_SPMAP_SRCAREA = YAC_INTERP_SPMAP_SRCAREA;
 int const YAC_SPMAP_INVTGTAREA = YAC_INTERP_SPMAP_INVTGTAREA;
 int const YAC_SPMAP_FRACAREA = YAC_INTERP_SPMAP_FRACAREA;
 
+int const YAC_FILE_MISSING_ERROR = YAC_INTERP_FILE_MISSING_ERROR; //!< abort on missing file
+int const YAC_FILE_MISSING_CONT  = YAC_INTERP_FILE_MISSING_CONT; //!< continue on missing file
+
+int const YAC_FILE_SUCCESS_STOP = YAC_INTERP_FILE_SUCCESS_STOP; //!< prevents following interpolation method
+                                                                //!< from computating further weights
+int const YAC_FILE_SUCCESS_CONT = YAC_INTERP_FILE_SUCCESS_CONT; //!< continue weight computation with
+                                                                //!< following interpolation methods
+
 int const YAC_CONFIG_OUTPUT_FORMAT_YAML = YAC_TEXT_FILETYPE_YAML;
 int const YAC_CONFIG_OUTPUT_FORMAT_JSON = YAC_TEXT_FILETYPE_JSON;
 
@@ -5028,15 +5036,37 @@ void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id) {
   yac_interp_stack_config_add_hcsbb(interp_stack_config);
 }
 
-void yac_cadd_interp_stack_config_user_file(
-  int interp_stack_config_id, char const * filename) {
+void yac_cadd_interp_stack_config_user_file_2(
+  int interp_stack_config_id, char const * filename,
+  int on_missing_file, int on_succes) {
 
   struct yac_interp_stack_config * interp_stack_config =
     yac_unique_id_to_pointer(
       interp_stack_config_id, "interp_stack_config_id");
 
+  YAC_ASSERT(
+    (on_missing_file == YAC_INTERP_FILE_MISSING_ERROR) ||
+    (on_missing_file == YAC_INTERP_FILE_MISSING_CONT),
+    "ERROR(yac_cadd_interp_stack_config_user_file_2):"
+    "invalid on_missing_file value")
+
+  YAC_ASSERT(
+    (on_succes == YAC_INTERP_FILE_SUCCESS_STOP) ||
+    (on_succes == YAC_INTERP_FILE_SUCCESS_CONT),
+    "ERROR(yac_cadd_interp_stack_config_user_file_2):"
+    "invalid on_succes value")
+
   yac_interp_stack_config_add_user_file(
     interp_stack_config, filename,
+    (enum yac_interp_file_on_missing_file)on_missing_file,
+    (enum yac_interp_file_on_success)on_succes);
+}
+
+void yac_cadd_interp_stack_config_user_file(
+  int interp_stack_config_id, char const * filename) {
+
+  yac_cadd_interp_stack_config_user_file_2(
+    interp_stack_config_id, filename,
     YAC_INTERP_FILE_ON_MISSING_FILE_DEFAULT,
     YAC_INTERP_FILE_ON_SUCCESS_DEFAULT);
 }
