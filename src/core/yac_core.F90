@@ -88,6 +88,19 @@ module yac_core
      enumerator :: YAC_INTERP_SPMAP_FRACAREA   = 3
   end enum
 
+  enum, bind(c)
+    enumerator :: YAC_INTERP_FILE_MISSING_ERROR = 0 !<  abort on missing file
+    enumerator :: YAC_INTERP_FILE_MISSING_CONT  = 1 !< continue on missing file
+  end enum
+
+  enum, bind(c)
+    enumerator :: YAC_INTERP_FILE_SUCCESS_STOP = 0 !< prevents following interpolation
+                                                   !! method from computating further
+                                                   !! weights
+    enumerator :: YAC_INTERP_FILE_SUCCESS_CONT = 1 !< continue weight computation with
+                                                   !! following interpolation methods
+  end enum
+
   !------------------------------------
   ! Interpolation method default values
   !------------------------------------
@@ -134,8 +147,13 @@ module yac_core
   character(kind=c_char,len=*), parameter :: YAC_INTERP_SPMAP_VARNAME_DEFAULT_F = "" // c_null_char
   integer(kind=c_int), parameter :: YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT_F = 0_c_int
 
+  ! check
   character(kind=c_char,len=*), parameter :: YAC_INTERP_CHECK_CONSTRUCTOR_KEY_DEFAULT_F = "" // c_null_char
   character(kind=c_char,len=*), parameter :: YAC_INTERP_CHECK_DO_SEARCH_KEY_DEFAULT_F = "" // c_null_char
+
+  ! user file
+  integer(kind=c_int), parameter :: YAC_INTERP_FILE_ON_MISSING_FILE_DEFAULT_F = 0_c_int
+  integer(kind=c_int), parameter :: YAC_INTERP_FILE_ON_SUCCESS_DEFAULT_F = 1_c_int
 
   !---------------------------
   ! Interpolation weight enums
@@ -780,13 +798,15 @@ module yac_core
     end subroutine yac_interp_stack_config_add_hcsbb_c
 
     subroutine yac_interp_stack_config_add_user_file_c( &
-      interp_stack_config, filename) &
-      bind ( C, name='yac_interp_stack_config_add_user_file' )
+      interp_stack_config, filename, on_missing_file, on_success) &
+      bind ( C, name='yac_interp_stack_config_add_user_file_f2c' )
 
       use, intrinsic :: iso_c_binding
 
-      type(c_ptr), value     :: interp_stack_config
-      character(kind=c_char) :: filename(*)
+      type(c_ptr), value         :: interp_stack_config
+      character(kind=c_char)     :: filename(*)
+      integer(kind=c_int), value :: on_missing_file
+      integer(kind=c_int), value :: on_success
     end subroutine yac_interp_stack_config_add_user_file_c
 
     subroutine yac_interp_stack_config_add_fixed_c( &

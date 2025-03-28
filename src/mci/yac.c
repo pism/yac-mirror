@@ -5036,7 +5036,9 @@ void yac_cadd_interp_stack_config_user_file(
       interp_stack_config_id, "interp_stack_config_id");
 
   yac_interp_stack_config_add_user_file(
-    interp_stack_config, filename);
+    interp_stack_config, filename,
+    YAC_INTERP_FILE_ON_MISSING_FILE_DEFAULT,
+    YAC_INTERP_FILE_ON_SUCCESS_DEFAULT);
 }
 
 void yac_cadd_interp_stack_config_fixed(

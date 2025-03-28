@@ -249,9 +249,17 @@ int main (void) {
     filename, ARGS(
       "test_interp_stack_config_file_a.nc",
       "test_interp_stack_config_file_b.nc"),
-    CHECK_STACKS(user_file, filename))
+    FOREACH_ENUM(
+      interp_file_on_missing_file,
+      ARGS(YAC_INTERP_FILE_MISSING_ERROR, YAC_INTERP_FILE_MISSING_CONT),
+      FOREACH_ENUM(
+        interp_file_on_success,
+        ARGS(YAC_INTERP_FILE_SUCCESS_STOP, YAC_INTERP_FILE_SUCCESS_CONT),
+        CHECK_STACKS(
+          user_file, filename, interp_file_on_missing_file,
+          interp_file_on_success))))
 
-  // compare fixes
+  // compare fixed
   FOREACH_DBLE(
     fixed_value, ARGS(-1.0, 0.0, 1.0),
     CHECK_STACKS(fixed, fixed_value))

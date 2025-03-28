@@ -47,6 +47,8 @@ union yac_interp_stack_config_entry {
   struct {
     enum yac_interpolation_list type;
     char filename[YAC_MAX_FILE_NAME_LENGTH];
+    enum yac_interp_file_on_missing_file on_missing_file;
+    enum yac_interp_file_on_success on_success;
   } user_file;
   struct {
     enum yac_interpolation_list type;
@@ -294,6 +296,16 @@ static int yac_interp_stack_config_entry_compare(
               b->fixed.value);
     }
     case (YAC_USER_FILE): {
+      if (a->user_file.on_missing_file != b->user_file.on_missing_file)
+        return (a->user_file.on_missing_file >
+                b->user_file.on_missing_file) -
+               (a->user_file.on_missing_file <
+                b->user_file.on_missing_file);
+      if (a->user_file.on_success != b->user_file.on_success)
+        return (a->user_file.on_success >
+                b->user_file.on_success) -
+               (a->user_file.on_success <
+                b->user_file.on_success);
       return strcmp(a->user_file.filename, b->user_file.filename);
     }
     case (YAC_CHECK): {
@@ -399,10 +411,13 @@ struct interp_method ** yac_interp_stack_config_generate(
       case(YAC_USER_FILE): {
         char const * weight_file_name =
           interp_stack->config[i].user_file.filename;
+        enum yac_interp_file_on_missing_file on_missing_file =
+          interp_stack->config[i].user_file.on_missing_file;
+        enum yac_interp_file_on_success on_success =
+          interp_stack->config[i].user_file.on_success;
         method_stack[i] =
           yac_interp_method_file_new(
-            weight_file_name, YAC_INTERP_FILE_ON_MISSING_FILE_DEFAULT,
-            YAC_INTERP_FILE_ON_SUCCESS_DEFAULT);
+            weight_file_name, on_missing_file, on_success);
         break;
       }
       case(YAC_CHECK): {
@@ -578,6 +593,8 @@ static size_t yac_interp_stack_config_get_entry_pack_size(
       return (size_t)int_pack_size;  // type
     case (YAC_USER_FILE):
       return (size_t)int_pack_size + // type
+             (size_t)int_pack_size + // on_missing_file
+             (size_t)int_pack_size + // on_success
              yac_interp_stack_config_get_string_pack_size(
                entry->user_file.filename, comm);
     case (YAC_CHECK):
@@ -786,6 +803,16 @@ static void yac_interp_stack_config_pack_entry(
     case (YAC_BERNSTEIN_BEZIER):
       break;
     case (YAC_USER_FILE): {
+      int on_missing_file = (int)(entry->user_file.on_missing_file);
+      yac_mpi_call(
+        MPI_Pack(
+          &on_missing_file, 1, MPI_INT, buffer, buffer_size, position, comm),
+        comm);
+      int on_success = (int)(entry->user_file.on_success);
+      yac_mpi_call(
+        MPI_Pack(
+          &on_success, 1, MPI_INT, buffer, buffer_size, position, comm),
+        comm);
       yac_interp_stack_config_pack_string(
         entry->user_file.filename, buffer, buffer_size, position, comm);
       break;
@@ -1055,6 +1082,20 @@ static void yac_interp_stack_config_unpack_entry(
     case (YAC_BERNSTEIN_BEZIER):
       break;
     case (YAC_USER_FILE): {
+      int on_missing_file;
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position, &on_missing_file, 1, MPI_INT, comm),
+        comm);
+      entry->user_file.on_missing_file =
+        (enum yac_interp_file_on_missing_file)on_missing_file;
+      int on_success;
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position, &on_success, 1, MPI_INT, comm),
+        comm);
+      entry->user_file.on_success =
+        (enum yac_interp_file_on_success)on_success;
       yac_interp_stack_config_unpack_n_string(
         buffer, buffer_size, position,
         entry->user_file.filename, YAC_MAX_FILE_NAME_LENGTH, comm);
@@ -1448,7 +1489,9 @@ static void check_string(
 
 void yac_interp_stack_config_add_user_file(
   struct yac_interp_stack_config * interp_stack_config,
-  char const * filename) {
+  char const * filename,
+  enum yac_interp_file_on_missing_file on_missing_file,
+  enum yac_interp_file_on_success on_success) {
 
   check_string(
     filename, __FILE__, __LINE__,
@@ -1458,7 +1501,33 @@ void yac_interp_stack_config_add_user_file(
     yac_interp_stack_config_add_entry(interp_stack_config);
 
   entry->user_file.type = YAC_USER_FILE;
+  entry->user_file.on_missing_file = on_missing_file;
+  entry->user_file.on_success = on_success;
   strcpy(entry->user_file.filename, filename);
+}
+
+void yac_interp_stack_config_add_user_file_f2c(
+  struct yac_interp_stack_config * interp_stack_config,
+  char const * filename, int on_missing_file, int on_success) {
+
+  if (filename && (filename[0] == '\0')) filename = NULL;
+  YAC_ASSERT(
+    (on_missing_file == YAC_INTERP_FILE_MISSING_ERROR) ||
+    (on_missing_file == YAC_INTERP_FILE_MISSING_CONT),
+    "ERROR(yac_interp_stack_config_add_user_file_f2c): "
+    "on_missing_file must be one of "
+    "YAC_INTERP_FILE_MISSING_ERROR/YAC_INTERP_FILE_MISSING_CONT.")
+  YAC_ASSERT(
+    (on_success == YAC_INTERP_FILE_SUCCESS_STOP) ||
+    (on_success == YAC_INTERP_FILE_SUCCESS_CONT),
+    "ERROR(yac_interp_stack_config_add_user_file_f2c): "
+    "on_success must be one of "
+    "YAC_INTERP_FILE_SUCCESS_STOP/YAC_INTERP_FILE_SUCCESS_CONT.")
+
+  yac_interp_stack_config_add_user_file(
+    interp_stack_config, filename,
+    (enum yac_interp_file_on_missing_file)on_missing_file,
+    (enum yac_interp_file_on_success)on_success);
 }
 
 void yac_interp_stack_config_add_fixed(
@@ -1656,7 +1725,9 @@ void yac_interp_stack_config_entry_get_spmap(
 
 void yac_interp_stack_config_entry_get_user_file(
   union yac_interp_stack_config_entry const * interp_stack_entry,
-  char const ** filename) {
+  char const ** filename,
+  enum yac_interp_file_on_missing_file * on_missing_file,
+  enum yac_interp_file_on_success * on_success) {
 
   YAC_ASSERT(
     interp_stack_entry->general.type == YAC_USER_FILE,
@@ -1664,6 +1735,8 @@ void yac_interp_stack_config_entry_get_user_file(
     "wrong interpolation stack entry type");
 
   *filename = interp_stack_entry->user_file.filename;
+  *on_missing_file = interp_stack_entry->user_file.on_missing_file;
+  *on_success = interp_stack_entry->user_file.on_success;
 }
 
 void yac_interp_stack_config_entry_get_fixed(

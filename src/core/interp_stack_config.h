@@ -80,7 +80,9 @@ void yac_interp_stack_config_add_spmap(
 void yac_interp_stack_config_add_hcsbb(
   struct yac_interp_stack_config * interp_stack_config);
 void yac_interp_stack_config_add_user_file(
-  struct yac_interp_stack_config * interp_stack_config, char const * filename);
+  struct yac_interp_stack_config * interp_stack_config,
+  char const * filename, enum yac_interp_file_on_missing_file on_missing_file,
+  enum yac_interp_file_on_success on_success);
 void yac_interp_stack_config_add_fixed(
   struct yac_interp_stack_config * interp_stack_config, double value);
 void yac_interp_stack_config_add_check(
@@ -140,7 +142,9 @@ void yac_interp_stack_config_entry_get_spmap(
   char const ** tgt_varname, int * tgt_min_global_id);
 void yac_interp_stack_config_entry_get_user_file(
   union yac_interp_stack_config_entry const * interp_stack_entry,
-  char const ** filename);
+  char const ** filename,
+  enum yac_interp_file_on_missing_file * on_missing_file,
+  enum yac_interp_file_on_success * on_success);
 void yac_interp_stack_config_entry_get_fixed(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   double * value);

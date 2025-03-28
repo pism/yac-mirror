@@ -659,12 +659,28 @@ DEF_INTERP_METHOD(user_file,
     parameters[0].str_value,
     "parameter \"filename\" of interpolation method \"user file\" is unset")
   DEF_INTERP_STACK_ADD(user_file,
-    (char*)(parameters[0].str_value)),
+    (char*)(parameters[0].str_value),
+    (enum yac_interp_file_on_missing_file)parameters[1].enum_value,
+    (enum yac_interp_file_on_success)parameters[2].enum_value),
+  enum yac_interp_file_on_missing_file on_missing_file;
+  enum yac_interp_file_on_success on_success;
   DEF_INTERP_STACK_GET(user_file,
-    &parameter_values[0].str_value),
+    &parameter_values[0].str_value, &on_missing_file, &on_success)
+  parameter_values[1].enum_value = (int)on_missing_file;
+  parameter_values[2].enum_value = (int)on_success;,
   DEF_STR_PARAM(
     filename, YAC_INTERP_FILE_WEIGHT_FILE_NAME_DEFAULT,
-    YAC_MAX_FILE_NAME_LENGTH))
+    YAC_MAX_FILE_NAME_LENGTH),
+  DEF_ENUM_PARAM(
+    on_missing_file, YAC_INTERP_FILE_ON_MISSING_FILE_DEFAULT,
+    DEF_NAME_TYPE_PAIR(error, YAC_INTERP_FILE_MISSING_ERROR),
+    DEF_NAME_TYPE_PAIR(cont, YAC_INTERP_FILE_MISSING_CONT),
+    DEF_NAME_TYPE_PAIR(continue, YAC_INTERP_FILE_MISSING_CONT)),
+  DEF_ENUM_PARAM(
+    on_success, YAC_INTERP_FILE_ON_SUCCESS_DEFAULT,
+    DEF_NAME_TYPE_PAIR(stop, YAC_INTERP_FILE_SUCCESS_STOP),
+    DEF_NAME_TYPE_PAIR(cont, YAC_INTERP_FILE_SUCCESS_CONT),
+    DEF_NAME_TYPE_PAIR(continue, YAC_INTERP_FILE_SUCCESS_CONT)))
 
 // interpolation method check
 DEF_INTERP_METHOD(check,

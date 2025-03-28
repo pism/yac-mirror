@@ -409,7 +409,9 @@ PROGRAM main
     YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT_F)
   CALL yac_interp_stack_config_add_hcsbb_c(interp_stack_config)
   CALL yac_interp_stack_config_add_user_file_c( &
-    interp_stack_config, "test_fortran_api_weights.nc" // c_null_char)
+    interp_stack_config, "test_fortran_api_weights.nc" // c_null_char, &
+    YAC_INTERP_FILE_ON_MISSING_FILE_DEFAULT_F, &
+    YAC_INTERP_FILE_ON_SUCCESS_DEFAULT_F)
   CALL yac_interp_stack_config_add_fixed_c( &
     interp_stack_config, -1.0_c_double)
   CALL yac_interp_stack_config_add_creep_c( &
