@@ -619,17 +619,24 @@ SCOREP_USER_REGION_BEGIN( splitting_region, "splitting data", SCOREP_USER_REGION
   // compute for each vertex the list it belongs to
   struct dist_vertex * vertices_ = *vertices;
   size_t num_vertices_ = *num_vertices;
-  size_t U_size = 0;
-  for (size_t i = 0; i < num_vertices_; ++i) {
-    double * curr_coordinates_xyz = vertices_[i].coord;
-    double dot = curr_coordinates_xyz[0] * gc_norm_vector[0] +
-                 curr_coordinates_xyz[1] * gc_norm_vector[1] +
-                 curr_coordinates_xyz[2] * gc_norm_vector[2];
+  YAC_OMP_PARALLEL
+  {
+    YAC_OMP_FOR
+    for (size_t i = 0; i < num_vertices_; ++i) {
+      double * curr_coordinates_xyz = vertices_[i].coord;
+      double dot = curr_coordinates_xyz[0] * gc_norm_vector[0] +
+                   curr_coordinates_xyz[1] * gc_norm_vector[1] +
+                   curr_coordinates_xyz[2] * gc_norm_vector[2];
 
-    // if (angle >= M_PI_2)
-    if ((list_flag[i] = (dot <= 0.0))) ++U_size;
+      // if (angle >= M_PI_2)
+      list_flag[i] = dot <= 0.0;
+    }
   }
-  size_t T_size = num_vertices_ - U_size;
+  size_t U_size = 0, T_size = 0;
+  for (size_t i = 0; i < num_vertices_; ++i) {
+    if (list_flag[i]) ++U_size;
+    else ++T_size;
+  }
 
   // initialise owner offset
   for (size_t i = 0, owner_offset = 0; i < num_vertices_; ++i) {
