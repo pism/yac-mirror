@@ -4,6 +4,8 @@
 
 #include "string.h"
 #include "proc_sphere_part.h"
+#include "remote_point.h"
+#include "ensure_array_size.h"
 #include "yac_mpi_internal.h"
 #ifdef SCOREP_USER_ENABLE
 #include "scorep/SCOREP_User.h"
@@ -12,6 +14,23 @@
 enum splicomm_tags {
   DATA_SIZE_TAG,
   DATA_TAG,
+};
+
+// WARNING: before changing this datatype ensure that the MPI datatype created
+// for this still matches its data layout
+struct dist_vertex {
+  double coord[3];
+  int grid_idx;
+  yac_int global_id;
+  int num_owners;
+  size_t owner_offset;
+};
+
+struct comm_buffers {
+  int * sendcounts;
+  int * recvcounts;
+  int * sdispls;
+  int * rdispls;
 };
 
 struct proc_sphere_part_node;
@@ -198,39 +217,44 @@ static struct proc_sphere_part_node_data get_remote_data(
 }
 
 static void compute_redist_recvcounts_rdispls(
-  uint64_t comm_rank, uint64_t split_rank, uint64_t comm_size,
-  uint64_t global_sizes[2], uint64_t (*all_bucket_sizes)[2],
+  int comm_rank, int split_rank, int comm_size,
+  size_t global_sizes[2], size_t (*all_bucket_sizes)[2],
   int * counts, int * displs, size_t * recv_count) {
 
   int color = comm_rank >= split_rank;
 
-  uint64_t split_comm_size = split_rank;
-  uint64_t split_comm_rank = comm_rank;
+  int split_comm_size = split_rank;
+  int split_comm_rank = comm_rank;
   if (color) {
     split_comm_rank -= split_comm_size;
     split_comm_size = comm_size - split_comm_size;
   }
 
-  uint64_t global_size = global_sizes[color];
-  uint64_t local_interval_start =
-    (global_size * split_comm_rank + split_comm_size - 1) /
-    split_comm_size;
-  uint64_t local_interval_end =
-    (global_size * (split_comm_rank+1) + split_comm_size - 1) /
-    split_comm_size;
+  size_t global_size = global_sizes[color];
+  size_t local_interval_start =
+    (size_t)
+      (((long long)global_size * (long long)split_comm_rank +
+        (long long)(split_comm_size - 1)) /
+       (long long)split_comm_size);
+  size_t local_interval_end =
+    (size_t)
+      (((long long)global_size * (long long)(split_comm_rank+1) +
+        (long long)(split_comm_size - 1)) /
+      (long long)split_comm_size);
 
   *recv_count = (size_t)(local_interval_end - local_interval_start);
 
-  for (uint64_t i = 0, start_idx = 0; i < comm_size; ++i) {
+  size_t start_idx = 0;
+  for (int i = 0; i < comm_size; ++i) {
 
-    uint64_t next_start_idx = start_idx + all_bucket_sizes[i][color];
-    uint64_t interval_start = MAX(start_idx, local_interval_start);
-    uint64_t interval_end = MIN(next_start_idx, local_interval_end);
+    size_t next_start_idx = start_idx + all_bucket_sizes[i][color];
+    size_t interval_start = MAX(start_idx, local_interval_start);
+    size_t interval_end = MIN(next_start_idx, local_interval_end);
 
     if (interval_start < interval_end) {
 
-      uint64_t count = interval_end - interval_start;
-      uint64_t disp = interval_start - local_interval_start;
+      size_t count = interval_end - interval_start;
+      size_t disp = interval_start - local_interval_start;
 
       YAC_ASSERT(
         (count <= INT_MAX) && (disp <= INT_MAX),
@@ -248,37 +272,42 @@ static void compute_redist_recvcounts_rdispls(
 }
 
 static void compute_redist_sendcounts_sdispls(
-  uint64_t comm_rank, uint64_t split_rank, uint64_t comm_size,
-  uint64_t global_sizes[2], uint64_t (*all_bucket_sizes)[2],
-  uint64_t U_size, int * counts, int * displs) {
+  int comm_rank, int split_rank, int comm_size,
+  size_t global_sizes[2], size_t (*all_bucket_sizes)[2],
+  int * counts, int * displs) {
 
-  uint64_t local_interval_start[2] = {0, 0};
-  uint64_t local_interval_end[2];
-  for (uint64_t i = 0; i < comm_rank; ++i)
+  size_t U_size = all_bucket_sizes[comm_rank][0];
+
+  size_t local_interval_start[2] = {0, 0};
+  size_t local_interval_end[2];
+  for (int i = 0; i < comm_rank; ++i)
     for (int j = 0; j < 2; ++j)
       local_interval_start[j] += all_bucket_sizes[i][j];
   for (int j = 0; j < 2; ++j)
     local_interval_end[j] =
       local_interval_start[j] + all_bucket_sizes[comm_rank][j];
 
-  uint64_t comm_sizes[2] = {split_rank, comm_size - split_rank};
+  int comm_sizes[2] = {split_rank, comm_size - split_rank};
 
-  for (uint64_t i = 0, start_idx[2] = {0,0}; i < comm_size; ++i) {
+  size_t start_idx[2] = {0,0};
+  for (int i = 0; i < comm_size; ++i) {
 
     int color = i >= split_rank;
-    uint64_t global_size = global_sizes[color];
-    uint64_t split_comm_rank = i - (color?(split_rank):0);
-    uint64_t split_comm_size = comm_sizes[color];
-    uint64_t next_start_idx =
-      (global_size * (split_comm_rank + 1) + split_comm_size - 1) /
-      split_comm_size;
-    uint64_t interval_start = MAX(start_idx[color], local_interval_start[color]);
-    uint64_t interval_end = MIN(next_start_idx, local_interval_end[color]);
+    size_t global_size = global_sizes[color];
+    int split_comm_rank = i - (color?(split_rank):0);
+    int split_comm_size = comm_sizes[color];
+    size_t next_start_idx =
+      (size_t)(
+        ((long long)global_size * (long long)(split_comm_rank + 1) +
+         (long long)(split_comm_size - 1)) /
+        (long long)split_comm_size);
+    size_t interval_start = MAX(start_idx[color], local_interval_start[color]);
+    size_t interval_end = MIN(next_start_idx, local_interval_end[color]);
 
     if (interval_start < interval_end) {
 
-      uint64_t count = interval_end - interval_start;
-      uint64_t disp = interval_start - local_interval_start[color] +
+      size_t count = interval_end - interval_start;
+      size_t disp = interval_start - local_interval_start[color] +
                       ((color)?(U_size):(0));
 
       YAC_ASSERT(
@@ -296,58 +325,226 @@ static void compute_redist_sendcounts_sdispls(
   }
 }
 
-static int compare_dist_vertices_coord(const void * a, const void * b) {
+static void reorder_data_remote_point_info(
+  size_t * reorder_idx, size_t count, struct remote_point_info * data) {
 
-  return
-    memcmp(&(((const struct dist_vertex *)a)->coord[0]),
-           &(((const struct dist_vertex *)b)->coord[0]), 3 * sizeof(double));
+  // this routine assumes that all entries in reorder_idx are unique and in the
+  // range [0;count[
+
+  // for all elements
+  for (size_t i = 0; i < count; ++i) {
+
+    if (reorder_idx[i] != i) {
+
+      size_t j = i;
+      struct remote_point_info temp = data[i];
+
+      while(1) {
+        { // swap(j, reorder_idx[j]}
+          size_t swap = reorder_idx[j];
+          reorder_idx[j] = j;
+          j = swap;
+        }
+        if (j == i) break;
+        { // swap(temp, data[j]
+          struct remote_point_info swap = data[j];
+          data[j] = temp;
+          temp = swap;
+        }
+      };
+
+      data[i] = temp;
+    }
+  }
+}
+
+static int compare_dist_vertices(const void * a, const void * b) {
+
+  int ret;
+
+  if ((ret = ((const struct dist_vertex *)a)->grid_idx -
+             ((const struct dist_vertex *)b)->grid_idx)) return ret;
+  if (((const struct dist_vertex *)a)->global_id != XT_INT_MAX)
+    return
+      (((const struct dist_vertex *)a)->global_id >
+       ((const struct dist_vertex *)b)->global_id) -
+      (((const struct dist_vertex *)a)->global_id <
+       ((const struct dist_vertex *)b)->global_id);
+  else
+    return
+      compare_coords(
+        ((const struct dist_vertex *)a)->coord,
+        ((const struct dist_vertex *)b)->coord);
 }
 
 static void remove_duplicated_vertices(
-  struct dist_vertex * vertices, size_t * num_vertices) {
+  struct dist_vertex * vertices, size_t * num_vertices,
+  struct remote_point_info * owners, size_t num_owners,
+  size_t ** owners_reorder_idx, size_t * owners_reorder_idx_array_size) {
 
   if (*num_vertices == 0) return;
 
-  //---------------------------------------
-  // sort vertices by grid id and global id
-  //---------------------------------------
+  ENSURE_ARRAY_SIZE(
+    *owners_reorder_idx, *owners_reorder_idx_array_size, num_owners);
 
-  qsort(
-    vertices, *num_vertices, sizeof(*vertices), compare_dist_vertices_coord);
+  // initialise owner offset
+  {
+    size_t owner_offset = 0;
+    for (size_t i = 0; i < *num_vertices; ++i) {
+      vertices[i].owner_offset = owner_offset;
+      owner_offset += (size_t)(vertices[i].num_owners);
+    }
+    YAC_ASSERT(
+      owner_offset == num_owners,
+      "ERROR(remove_duplicated_vertices): internal error "
+      "(owner_offset != num_owners)");
+  }
+
+  // sort vertices by grid id and global id, if available otherwise compare
+  // coordinates
+  qsort(vertices, *num_vertices, sizeof(*vertices), compare_dist_vertices);
+  // on GPU/NEC VE do seperate sorts for each criteria using radix sort
 
   size_t old_num_vertices = *num_vertices;
-  struct dist_vertex * last_new_vertex = vertices;
-  for (size_t i = 1; i < old_num_vertices; ++i) {
-    struct dist_vertex * curr_vertex = vertices + i;
-    if (compare_dist_vertices_coord(last_new_vertex, curr_vertex)) {
-      ++last_new_vertex;
-      if (last_new_vertex != curr_vertex) *last_new_vertex = *curr_vertex;
+  size_t new_num_vertices = 0;
+  struct dist_vertex dummy_vertex = {.grid_idx = INT_MAX};
+  struct dist_vertex * prev_vertex = &dummy_vertex;
+  struct dist_vertex * curr_vertex = vertices;
+  size_t * owners_reorder_idx_ = *owners_reorder_idx;
+  for (size_t i = 0, reorder_idx = 0; i < old_num_vertices;
+       ++i, ++curr_vertex) {
+    size_t owner_offset = curr_vertex->owner_offset;
+    for (int j = 0; j < curr_vertex->num_owners;
+         ++j, ++owner_offset, ++reorder_idx)
+      owners_reorder_idx_[owner_offset] = reorder_idx;
+    if (compare_dist_vertices(prev_vertex, curr_vertex)) {
+      prev_vertex = vertices + new_num_vertices;
+      ++new_num_vertices;
+      if (prev_vertex != curr_vertex) *prev_vertex = *curr_vertex;
+    } else {
+      prev_vertex->num_owners += curr_vertex->num_owners;
     }
   }
-  *num_vertices = (size_t)(last_new_vertex - vertices) + 1;
+  *num_vertices = new_num_vertices;
+
+  // reorder owners according to new vertex order
+  reorder_data_remote_point_info(owners_reorder_idx_, num_owners, owners);
 }
 
-static struct proc_sphere_part_node * redistribute_vertices_recursive(
+static void redistribute_dist_vertices(
   struct dist_vertex ** vertices, size_t * num_vertices,
-  struct yac_group_comm group_comm, double prev_gc_norm_vector[3],
-  MPI_Datatype dist_vertex_dt) {
+  struct remote_point_info ** owners, size_t * num_owners,
+  size_t global_bucket_sizes[2], size_t (*all_bucket_sizes)[2],
+  int split_rank, struct comm_buffers comm_buffers,
+  size_t ** owners_reorder_idx, size_t * owners_reorder_idx_array_size,
+  MPI_Datatype dist_vertex_dt, MPI_Datatype remote_point_info_dt,
+  struct yac_group_comm group_comm) {
+
+#ifdef SCOREP_USER_ENABLE
+SCOREP_USER_REGION_DEFINE( redist_data_region )
+SCOREP_USER_REGION_BEGIN(
+  redist_data_region, "data redistribution", SCOREP_USER_REGION_TYPE_COMMON )
+#endif
+
+  int group_rank = yac_group_comm_get_rank(group_comm);
+  int group_size = yac_group_comm_get_size(group_comm);
+
+  // compute send and receive counts and respective ranks for data
+  // redistribution
+  compute_redist_sendcounts_sdispls(
+    group_rank, split_rank, group_size, global_bucket_sizes, all_bucket_sizes,
+    comm_buffers.sendcounts, comm_buffers.sdispls);
+  size_t new_num_vertices;
+  compute_redist_recvcounts_rdispls(
+    group_rank, split_rank, group_size, global_bucket_sizes, all_bucket_sizes,
+    comm_buffers.recvcounts, comm_buffers.rdispls, &new_num_vertices);
+
+  // redistribute vertices
+  struct dist_vertex * new_vertices =
+    xmalloc(new_num_vertices * sizeof(*new_vertices));
+  yac_alltoallv_p2p_group(
+    *vertices, comm_buffers.sendcounts, comm_buffers.sdispls,
+    new_vertices, comm_buffers.recvcounts, comm_buffers.rdispls,
+    sizeof(**vertices), dist_vertex_dt, group_comm);
+
+  // adjust comm_buffers for redistribution of owner data
+  size_t new_num_owners;
+  {
+    size_t saccu = 0, raccu = 0, send_vertex_idx = 0, recv_vertex_idx = 0;
+    for (int i = 0; i < group_size; ++i) {
+      size_t send_count = 0, recv_count = 0;
+      for (int j = 0; j < comm_buffers.sendcounts[i]; ++j, ++send_vertex_idx)
+        send_count += (size_t)((*vertices)[send_vertex_idx].num_owners);
+      for (int j = 0; j < comm_buffers.recvcounts[i]; ++j, ++recv_vertex_idx)
+        recv_count += (size_t)(new_vertices[recv_vertex_idx].num_owners);
+      YAC_ASSERT(
+        (saccu <= INT_MAX) && (raccu <= INT_MAX),
+        "ERROR(redistribute_dist_vertices): displacement exceeds INT_MAX");
+      YAC_ASSERT(
+        (send_count <= INT_MAX) && (recv_count <= INT_MAX),
+        "ERROR(redistribute_dist_vertices): counts exceeds INT_MAX");
+      comm_buffers.sendcounts[i] = (int)send_count;
+      comm_buffers.recvcounts[i] = (int)recv_count;
+      comm_buffers.sdispls[i] = (int)saccu;
+      comm_buffers.rdispls[i] = (int)raccu;
+      saccu += send_count;
+      raccu += recv_count;
+    }
+    YAC_ASSERT(
+      saccu == *num_owners,
+      "ERROR(redistribute_dist_vertices): inconsistent owner count");
+    new_num_owners = raccu;
+  }
+
+  // redistribute owner data
+  struct remote_point_info * new_owners =
+    xmalloc(new_num_owners * sizeof(*new_owners));
+  yac_alltoallv_p2p_group(
+    *owners, comm_buffers.sendcounts, comm_buffers.sdispls,
+    new_owners, comm_buffers.recvcounts, comm_buffers.rdispls,
+    sizeof(**owners), remote_point_info_dt, group_comm);
+
+  free(*vertices);
+  free(*owners);
+  *vertices = new_vertices;
+  *num_vertices = new_num_vertices;
+  *owners = new_owners;
+  *num_owners = new_num_owners;
+
+  // check for duplicated verties
+  // (identified either by global id (if available) or coordinates)
+  remove_duplicated_vertices(
+    *vertices, num_vertices, *owners, *num_owners,
+    owners_reorder_idx, owners_reorder_idx_array_size);
+
+#ifdef SCOREP_USER_ENABLE
+SCOREP_USER_REGION_END( redist_data_region )
+#endif
+}
+
+static struct proc_sphere_part_node * generate_proc_sphere_part_node_recursive(
+  struct dist_vertex ** vertices, size_t * num_vertices,
+  struct remote_point_info ** owners, size_t * num_owners,
+  size_t (*all_bucket_sizes)[2], struct comm_buffers comm_buffers,
+  size_t ** reorder_idx, size_t * reorder_idx_array_size,
+  int ** list_flag_, size_t * list_flag_array_size,
+  MPI_Datatype dist_vertex_dt, MPI_Datatype remote_point_info_dt,
+  struct yac_group_comm group_comm, double prev_gc_norm_vector[3]) {
 
 #ifdef SCOREP_USER_ENABLE
 SCOREP_USER_REGION_DEFINE( local_balance_point_region )
 SCOREP_USER_REGION_DEFINE( global_balance_point_region )
 SCOREP_USER_REGION_DEFINE( splitting_region )
 SCOREP_USER_REGION_DEFINE( comm_split_region )
-SCOREP_USER_REGION_DEFINE( redist_data_region )
 #endif
 
   int group_rank = yac_group_comm_get_rank(group_comm);
   int group_size = yac_group_comm_get_size(group_comm);
 
-  remove_duplicated_vertices(*vertices, num_vertices);
-
   //--------------------
   // compute split plane
   //--------------------
+
 #ifdef SCOREP_USER_ENABLE
 SCOREP_USER_REGION_BEGIN(
   local_balance_point_region, "local balance point",
@@ -370,6 +567,8 @@ SCOREP_USER_REGION_BEGIN(
   // generates bit-identical results on all processes)
   yac_allreduce_sum_dble(&(balance_point[0]), 3, group_comm);
 
+  // check whether the computed balance_point is unambiguous, otherwise use
+  // a point which is perpendicularly to the previous split plane
   if ((fabs(balance_point[0]) > 1e-9) ||
       (fabs(balance_point[1]) > 1e-9) ||
       (fabs(balance_point[2]) > 1e-9)) {
@@ -380,9 +579,12 @@ SCOREP_USER_REGION_BEGIN(
      balance_point[2] = prev_gc_norm_vector[1];
   }
 
+  // compute norm vector of new split plane
   double gc_norm_vector[3];
   crossproduct_kahan(balance_point, prev_gc_norm_vector, gc_norm_vector);
 
+  // check whether the computed norm vector is unambiguous, otherwise use
+  // a norm vector which is perpendicularly to the previous split plane
   if ((fabs(gc_norm_vector[0]) > 1e-9) ||
       (fabs(gc_norm_vector[1]) > 1e-9) ||
       (fabs(gc_norm_vector[2]) > 1e-9)) {
@@ -405,76 +607,82 @@ SCOREP_USER_REGION_END( global_balance_point_region )
 SCOREP_USER_REGION_BEGIN( splitting_region, "splitting data", SCOREP_USER_REGION_TYPE_COMMON )
 #endif
 
+  ENSURE_ARRAY_SIZE(*list_flag_, *list_flag_array_size, *num_vertices);
+  int * list_flag = *list_flag_;
+
   // angle between a vertex coord and the great circle plane:
   // acos(dot(gc_norm_vector, vertex_coord)) = angle(gc_norm_vector, vertex_coord)
   // acos(dot(gc_norm_vector, vertex_coord)) - PI/2 = angle(gc_plane, vertex_coord)
   // dot <= 0.0    -> U list
   // dot >  0.0    -> T list
 
-  struct dist_vertex * left = *vertices, * right = *vertices+ *num_vertices - 1;
+  // compute for each vertex the list it belongs to
+  struct dist_vertex * vertices_ = *vertices;
+  size_t num_vertices_ = *num_vertices;
+  size_t U_size = 0;
+  for (size_t i = 0; i < num_vertices_; ++i) {
+    double * curr_coordinates_xyz = vertices_[i].coord;
+    double dot = curr_coordinates_xyz[0] * gc_norm_vector[0] +
+                 curr_coordinates_xyz[1] * gc_norm_vector[1] +
+                 curr_coordinates_xyz[2] * gc_norm_vector[2];
 
-  // sort such that all vertices for the U list come first, followed by the
-  // vertices of the T list
-  if (*num_vertices > 0) {
-    while (1) {
-      // find a cell that does not belong into U-list
-      while (left <= right) {
-        double * curr_coordinates_xyz = left->coord;
-        double dot = curr_coordinates_xyz[0] * gc_norm_vector[0] +
-                    curr_coordinates_xyz[1] * gc_norm_vector[1] +
-                    curr_coordinates_xyz[2] * gc_norm_vector[2];
+    // if (angle >= M_PI_2)
+    if ((list_flag[i] = (dot <= 0.0))) ++U_size;
+  }
+  size_t T_size = num_vertices_ - U_size;
 
-        // if (angle < M_PI_2)
-        if (dot > 0.0) break;
-        ++left;
-      };
+  // initialise owner offset
+  for (size_t i = 0, owner_offset = 0; i < num_vertices_; ++i) {
+    vertices_[i].owner_offset = owner_offset;
+    owner_offset += (size_t)(vertices_[i].num_owners);
+  }
 
-      // find a cell that does not belong into T-list
-      while (left < right) {
-        double * curr_coordinates_xyz = right->coord;
-        double dot = curr_coordinates_xyz[0] * gc_norm_vector[0] +
-                    curr_coordinates_xyz[1] * gc_norm_vector[1] +
-                    curr_coordinates_xyz[2] * gc_norm_vector[2];
+  // The number of T-vertices among the first U-size number of vertices in the
+  // array is equal to the number of U-vertices in the remaining array. These
+  // have to be exchanged in order to get a sorted vertex array
 
-        // if (angle >= M_PI_2)
-        if (dot <= 0.0) break;
-        --right;
-      }
-
-      if (left < right) {
-        struct dist_vertex tmp_cell = *left;
-        *left = *right;
-        *right = tmp_cell;
-        ++left;
-        --right;
-      } else {
-        break;
-      }
+  // search for all T-vertices in the U-part of the array and swap them with a
+  // U-vertex in the T-part
+  for (size_t i = 0, j = U_size; i < U_size; ++i) {
+    // if the current vertex belongs to the T-list
+    if (!list_flag[i]) {
+      // search for a matching U-vertex
+      for (;!list_flag[j];++j);
+      struct dist_vertex temp_vertex = vertices_[i];
+      vertices_[i] = vertices_[j];
+      vertices_[j] = temp_vertex;
+      ++j;
     }
   }
 
-  uint64_t U_size = (uint64_t)(left - *vertices);
-  uint64_t T_size = (uint64_t)(*num_vertices) - U_size;
+  // reorder owners accoring to new vertex order
+  ENSURE_ARRAY_SIZE(*reorder_idx, *reorder_idx_array_size, *num_owners);
+  size_t * reorder_idx_ = *reorder_idx;
+  for (size_t i = 0, k = 0; i < num_vertices_; ++i) {
+    size_t offset = vertices_[i].owner_offset;
+    int num_owners = vertices_[i].num_owners;
+    for (int j = 0; j < num_owners; ++j, ++k, ++offset) {
+      reorder_idx_[offset] = k;
+    }
+  }
+  reorder_data_remote_point_info(reorder_idx_, *num_owners, *owners);
 
 #ifdef SCOREP_USER_ENABLE
 SCOREP_USER_REGION_END( splitting_region )
 #endif
 
-  // there is no MPI datatype for size_t -> we use uint64_t here
-  uint64_t bucket_sizes[2] = {U_size, T_size};
+  size_t bucket_sizes[2] = {U_size, T_size};
 
   // exchange local U/T sizes between all processes
-  uint64_t (*all_bucket_sizes)[2] =
-    xmalloc((size_t)group_size * sizeof(*all_bucket_sizes));
-  yac_allgather_uint64(
+  yac_allgather_size_t(
     &(bucket_sizes[0]), &(all_bucket_sizes[0][0]), 2, group_comm);
 
   // determine global U/T sizes
-  uint64_t global_bucket_sizes[2] = {0, 0};
+  size_t global_bucket_sizes[2] = {0, 0};
   for (int i = 0; i < group_size; ++i)
     for (int j = 0; j < 2; ++j)
       global_bucket_sizes[j] += all_bucket_sizes[i][j];
-  uint64_t global_num_vertices =
+  size_t global_num_vertices =
     global_bucket_sizes[0] + global_bucket_sizes[1];
 
   //----------------------
@@ -488,7 +696,7 @@ SCOREP_USER_REGION_BEGIN(
   int split_rank =
     MIN(
       (int)MAX(
-        ((global_bucket_sizes[0] * (uint64_t)group_size +
+        ((global_bucket_sizes[0] * (size_t)group_size +
           global_num_vertices/2) / global_num_vertices), 1),
       group_size - 1);
 
@@ -500,63 +708,34 @@ SCOREP_USER_REGION_BEGIN(
 #ifdef SCOREP_USER_ENABLE
 SCOREP_USER_REGION_END( comm_split_region )
 #endif
+
   //------------------
   // redistribute data
   //------------------
 
-  int * int_buffer = xmalloc(4 * (size_t)group_size * sizeof(*int_buffer));
-  int * sendcounts = int_buffer + 0 * group_size;
-  int * recvcounts = int_buffer + 1 * group_size;
-  int * sdispls =    int_buffer + 2 * group_size;
-  int * rdispls =    int_buffer + 3 * group_size;
-
-#ifdef SCOREP_USER_ENABLE
-SCOREP_USER_REGION_BEGIN(
-  redist_data_region, "data redistribution", SCOREP_USER_REGION_TYPE_COMMON )
-#endif
-  // compute send and receive counts and respective ranks for data
-  // redistribution
-  compute_redist_sendcounts_sdispls(
-    (uint64_t)group_rank, (uint64_t)split_rank, (uint64_t)group_size,
-    global_bucket_sizes, all_bucket_sizes, (uint64_t)U_size, sendcounts, sdispls);
-  size_t new_num_vertices;
-  compute_redist_recvcounts_rdispls(
-    (uint64_t)group_rank, (uint64_t)split_rank, (uint64_t)group_size,
-    global_bucket_sizes, all_bucket_sizes, recvcounts, rdispls,
-    &new_num_vertices);
-
-  // exchange data between both groups
-  struct dist_vertex * new_vertices =
-    xmalloc(new_num_vertices * sizeof(*new_vertices));
-  yac_alltoallv_p2p_group(
-    *vertices, sendcounts, sdispls, new_vertices, recvcounts, rdispls,
-    sizeof(**vertices), dist_vertex_dt, group_comm);
-#ifdef SCOREP_USER_ENABLE
-SCOREP_USER_REGION_END( redist_data_region )
-#endif
-  free(*vertices);
-  *vertices = new_vertices;
-  *num_vertices = new_num_vertices;
-
-  free(int_buffer);
-  free(all_bucket_sizes);
+  redistribute_dist_vertices(
+    vertices, num_vertices, owners, num_owners,
+    global_bucket_sizes, all_bucket_sizes, split_rank, comm_buffers,
+    reorder_idx, reorder_idx_array_size, dist_vertex_dt, remote_point_info_dt,
+    group_comm);
 
   //----------
   // recursion
   //----------
 
-  // redistribute data within local group
+  // generate proc_sphere_part node for remaining data
   struct proc_sphere_part_node_data local_data;
 
   if (yac_group_comm_get_size(local_group_comm) > 1) {
     local_data.data.node =
-      redistribute_vertices_recursive(
-        vertices, num_vertices, local_group_comm, gc_norm_vector,
-        dist_vertex_dt);
+      generate_proc_sphere_part_node_recursive(
+        vertices, num_vertices, owners, num_owners,
+        all_bucket_sizes, comm_buffers, reorder_idx, reorder_idx_array_size,
+        list_flag_, list_flag_array_size, dist_vertex_dt, remote_point_info_dt,
+        local_group_comm, gc_norm_vector);
     local_data.is_leaf = 0;
   } else {
 
-    remove_duplicated_vertices(*vertices, num_vertices);
     local_data.data.rank = yac_group_comm_get_global_rank(group_comm);
     local_data.is_leaf = 1;
   }
@@ -574,57 +753,316 @@ SCOREP_USER_REGION_END( redist_data_region )
     node->U = remote_data;
     node->T = local_data;
   }
-  for (int i = 0; i < 3; ++i) node->gc_norm_vector[i] = gc_norm_vector[i];
+  memcpy(node->gc_norm_vector, gc_norm_vector, sizeof(gc_norm_vector));
 
   return node;
 }
 
 static MPI_Datatype yac_get_dist_vertex_mpi_datatype(MPI_Comm comm) {
 
-  MPI_Datatype coord_dt;
-  yac_mpi_call(MPI_Type_contiguous(3, MPI_DOUBLE, &coord_dt), comm);
-  return yac_create_resized(coord_dt, sizeof(struct dist_vertex), comm);
+  struct dist_vertex dummy;
+  MPI_Datatype dist_vertex_dt;
+  int array_of_blocklengths[] = {3, 1, 1, 1, 1};
+  const MPI_Aint array_of_displacements[] =
+    {(MPI_Aint)(intptr_t)(const void *)&(dummy.coord[0]) -
+     (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.grid_idx) -
+     (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.global_id) -
+     (MPI_Aint)(intptr_t)(const void *)&dummy,
+     (MPI_Aint)(intptr_t)(const void *)&(dummy.num_owners) -
+     (MPI_Aint)(intptr_t)(const void *)&dummy};
+  const MPI_Datatype array_of_types[] =
+    {MPI_DOUBLE, MPI_INT, yac_int_dt, MPI_INT};
+  yac_mpi_call(
+    MPI_Type_create_struct(4, array_of_blocklengths, array_of_displacements,
+                           array_of_types, &dist_vertex_dt), comm);
+  return yac_create_resized(dist_vertex_dt, sizeof(dummy), comm);
 }
 
-struct proc_sphere_part_node * yac_redistribute_vertices(
-  struct dist_vertex ** vertices, size_t * num_vertices, MPI_Comm comm) {
+static void inform_dist_vertex_owners(
+  struct dist_vertex * dist_vertices, size_t num_dist_vertices,
+  struct remote_point_info * dist_owners,
+  size_t ** reorder_idx, size_t * reorder_idx_array_size,
+  yac_int **global_vertex_ids[2], int * global_ids_missing,
+  int **vertex_ranks[2], size_t * num_vertices, MPI_Comm comm) {
 
-  double base_gc_norm_vector[3] = {0.0,0.0,1.0};
+  // Here we assume that the vertices are sorted first by their grid index and
+  // second by global id/coordinate (depending on availablity).
+  // Additionally, the vertices should contain no duplications.
 
   int comm_rank, comm_size;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  uint64_t global_num_vertices = (uint64_t)*num_vertices;
-  yac_mpi_call(
-    MPI_Allreduce(
-      MPI_IN_PLACE, &global_num_vertices, 1, MPI_UINT64_T, MPI_SUM, comm), comm);
-
-  struct proc_sphere_part_node * proc_sphere_part;
-
-  if ((comm_size > 1) && (global_num_vertices > 0)) {
-
-    MPI_Datatype dist_vertex_dt = yac_get_dist_vertex_mpi_datatype(comm);
-    struct yac_group_comm group_comm = yac_group_comm_new(comm);
-    proc_sphere_part =
-      redistribute_vertices_recursive(
-        vertices, num_vertices, group_comm, base_gc_norm_vector,
-        dist_vertex_dt);
-    yac_group_comm_delete(group_comm);
-
-    yac_mpi_call(MPI_Type_free(&dist_vertex_dt), comm);
-  } else {
-    proc_sphere_part = xmalloc(1 * sizeof(*proc_sphere_part));
-    proc_sphere_part->U.data.rank = 0;
-    proc_sphere_part->U.is_leaf = 1;
-    proc_sphere_part->T.data.rank = 0;
-    proc_sphere_part->T.is_leaf = 1;
-    proc_sphere_part->gc_norm_vector[0] = base_gc_norm_vector[0];
-    proc_sphere_part->gc_norm_vector[1] = base_gc_norm_vector[1];
-    proc_sphere_part->gc_norm_vector[2] = base_gc_norm_vector[2];
+  // count the number of vertices per grid
+  size_t num_vertices_per_grid[2] = {0, 0};
+  size_t num_owners_per_grid[2] = {0, 0};
+  for (size_t i = 0; i < num_dist_vertices; ++i) {
+    num_vertices_per_grid[dist_vertices[i].grid_idx]++;
+    num_owners_per_grid[dist_vertices[i].grid_idx] +=
+      (size_t)(dist_vertices[i].num_owners);
   }
 
-  return proc_sphere_part;
+  size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
+  yac_get_comm_buffers(
+    1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
+
+  ENSURE_ARRAY_SIZE(
+    *reorder_idx, *reorder_idx_array_size,
+    MAX((num_owners_per_grid[0] + num_vertices[0]),
+        (num_owners_per_grid[1] + num_vertices[1])));
+  yac_int * global_vertex_ids_buffer =
+    xmalloc(
+      MAX(
+        (global_ids_missing[0]?(num_owners_per_grid[0] + num_vertices[0]):0),
+        (global_ids_missing[1]?(num_owners_per_grid[1] + num_vertices[1]):0)) *
+      sizeof(*global_vertex_ids_buffer));
+
+  // for both grids
+  for (int grid_idx = 0; grid_idx < 2; ++grid_idx) {
+
+    struct dist_vertex * dist_grid_vertices =
+      dist_vertices + ((grid_idx == 0)?0:num_vertices_per_grid[0]);
+    struct remote_point_info * dist_grid_owners =
+      dist_owners + ((grid_idx == 0)?0:num_owners_per_grid[0]);
+
+    // if the user did not provide global vertex ids for the current grid
+    yac_int id_offset = 0;
+    if (global_ids_missing[grid_idx]) {
+
+      YAC_ASSERT(
+        num_vertices_per_grid[grid_idx] <= (size_t)XT_INT_MAX,
+        "ERROR(inform_dist_vertex_owners): global_id out of bounds");
+
+      // determine exclusive scan of sum of numbers of unique
+      // coordinates on all ranks
+      yac_int yac_int_num_vertices = (yac_int)num_vertices_per_grid[grid_idx];
+      yac_mpi_call(MPI_Exscan(&yac_int_num_vertices, &id_offset, 1, yac_int_dt,
+                              MPI_SUM, comm), comm);
+      if (comm_rank == 0) id_offset = 0;
+
+      YAC_ASSERT(
+        ((size_t)id_offset + num_vertices_per_grid[grid_idx]) <=
+        (size_t)XT_INT_MAX,
+        "ERROR(inform_dist_vertex_owners): global_id out of bounds")
+    }
+
+    memset(sendcounts, 0, (size_t)(comm_size + 1) * sizeof(*sendcounts));
+
+    // determine send counts for vertex information
+    for (size_t i = 0; i < num_owners_per_grid[grid_idx]; ++i)
+      sendcounts[dist_grid_owners[i].rank]++;
+    yac_generate_alltoallv_args(
+      1, sendcounts, recvcounts, sdispls, rdispls, comm);
+
+    size_t * send_reorder_idx = *reorder_idx;
+    size_t * recv_reorder_idx = *reorder_idx + num_owners_per_grid[grid_idx];
+    yac_int * send_global_vertex_ids = global_vertex_ids_buffer;
+    yac_int * recv_global_vertex_ids = global_vertex_ids_buffer +
+                                       num_owners_per_grid[grid_idx];
+
+    for (size_t i = 0, k = 0; i < num_vertices_per_grid[grid_idx]; ++i) {
+
+      int num_vertex_owners = dist_grid_vertices[i].num_owners;
+
+      for (int j = 0; j < num_vertex_owners; ++j, ++k) {
+
+        size_t pos = sdispls[dist_grid_owners[k].rank + 1]++;
+        send_reorder_idx[pos] = dist_grid_owners[k].orig_pos;
+        if (global_ids_missing[grid_idx])
+          send_global_vertex_ids[pos] = id_offset + (yac_int)i;
+      }
+    }
+
+    // exchange reorder idx
+    yac_alltoallv_p2p(
+      send_reorder_idx, sendcounts, sdispls,
+      recv_reorder_idx, recvcounts, rdispls,
+      sizeof(*send_reorder_idx), YAC_MPI_SIZE_T, comm,
+      "inform_dist_vertex_owners", __LINE__);
+
+    // generate vertex ranks
+    {
+      int * curr_vertex_ranks =
+        xmalloc(num_vertices[grid_idx] * sizeof(*curr_vertex_ranks));
+      size_t j = 0;
+      for (int rank = 0; rank < comm_size; ++rank)
+        for (size_t i = 0; i < recvcounts[rank]; ++i, ++j)
+          curr_vertex_ranks[recv_reorder_idx[j]] = rank;
+      *(vertex_ranks[grid_idx]) = curr_vertex_ranks;
+    }
+
+    // exchange and set global ids (if not provided by the user)
+    if (global_ids_missing[grid_idx]) {
+
+      yac_alltoallv_p2p(
+        send_global_vertex_ids, sendcounts, sdispls,
+        recv_global_vertex_ids, recvcounts, rdispls,
+        sizeof(*send_global_vertex_ids), yac_int_dt, comm,
+        "inform_dist_vertex_owners", __LINE__);
+
+      yac_int * curr_global_vertex_ids =
+        xmalloc(num_vertices[grid_idx] * sizeof(*curr_global_vertex_ids));
+
+      for (size_t i = 0; i < num_vertices[grid_idx]; ++i)
+        curr_global_vertex_ids[recv_reorder_idx[i]] = recv_global_vertex_ids[i];
+
+      *(global_vertex_ids[grid_idx]) = curr_global_vertex_ids;
+    }
+  }
+
+  free(global_vertex_ids_buffer);
+
+  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
+}
+
+void yac_proc_sphere_part_new(
+  yac_coordinate_pointer vertex_coordinates[2], size_t * num_vertices,
+  struct proc_sphere_part_node ** proc_sphere_part,
+  yac_int **global_vertex_ids_[2], int **vertex_ranks[2], MPI_Comm comm) {
+
+  // check whether there are user-provided global vertex ids
+  yac_int *global_vertex_ids[2] =
+    {*(global_vertex_ids_[0]), *(global_vertex_ids_[1])};
+  int global_ids_missing[2] =
+    {(num_vertices[0] > 0) && (global_vertex_ids[0] == NULL),
+     (num_vertices[1] > 0) && (global_vertex_ids[1] == NULL)};
+  yac_mpi_call(
+    MPI_Allreduce(MPI_IN_PLACE, global_ids_missing, 2, MPI_INT, MPI_MAX, comm),
+    comm);
+
+  size_t total_num_vertices = num_vertices[0] + num_vertices[1];
+
+  int comm_rank, comm_size;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  double base_gc_norm_vector[3] = {0.0,0.0,1.0};
+
+  int vertices_available = total_num_vertices > 0;
+  yac_mpi_call(
+    MPI_Allreduce(
+      MPI_IN_PLACE, &vertices_available, 1, MPI_INT, MPI_MAX, comm), comm);
+
+  if ((comm_size > 1) && vertices_available) {
+
+    // generate basic owner information for all vertices
+    struct remote_point_info * dist_owners =
+      xmalloc(total_num_vertices * sizeof(*dist_owners));
+    for (size_t i = 0; i < num_vertices[0]; ++i)
+      dist_owners[i] =
+        (struct remote_point_info){.rank = comm_rank, .orig_pos = i};
+    for (size_t i = 0, j = num_vertices[0]; i < num_vertices[1]; ++i, ++j)
+      dist_owners[j] =
+        (struct remote_point_info){.rank = comm_rank, .orig_pos = i};
+
+    // generate vertex information for all vertices
+    struct dist_vertex * dist_vertices =
+      xmalloc(total_num_vertices * sizeof(*dist_vertices));
+    {
+      size_t k = 0;
+      // for both grids
+      for (int i = 0; i < 2; ++i) {
+        // for all vertices of the grid
+        for (size_t j = 0; j < num_vertices[i]; ++j, ++k) {
+          memcpy(
+            dist_vertices[k].coord, vertex_coordinates[i][j],
+            3 * sizeof(vertex_coordinates[i][j][0]));
+          dist_vertices[k].grid_idx = i;
+          dist_vertices[k].global_id =
+            (global_ids_missing[i])?XT_INT_MAX:global_vertex_ids[i][j];
+          dist_vertices[k].num_owners = 1;
+        }
+      }
+    }
+
+    // set up buffers for generation of proc_sphere_part
+    size_t num_dist_vertices = total_num_vertices;
+    size_t num_dist_owners = total_num_vertices;
+    size_t (*all_bucket_sizes)[2] =
+      xmalloc((size_t)comm_size * sizeof(*(all_bucket_sizes)));
+    struct comm_buffers comm_buffers;
+    comm_buffers.sendcounts =
+      xmalloc(4 * (size_t)comm_size * sizeof(*(comm_buffers.sendcounts)));
+    comm_buffers.recvcounts = comm_buffers.sendcounts + 1 * comm_size;
+    comm_buffers.sdispls =    comm_buffers.sendcounts + 2 * comm_size;
+    comm_buffers.rdispls =    comm_buffers.sendcounts + 3 * comm_size;
+    size_t * reorder_idx = NULL, reorder_idx_array_size = 0;
+    int * list_flag = NULL;
+    size_t list_flag_array_size = 0;
+    MPI_Datatype dist_vertex_dt = yac_get_dist_vertex_mpi_datatype(comm);
+    MPI_Datatype remote_point_info_dt =
+      yac_get_remote_point_info_mpi_datatype(comm);
+    struct yac_group_comm group_comm = yac_group_comm_new(comm);
+
+    // initial redistribute of all vertices
+    // (in case one of the two grids has significantly more vertices per process
+    //  than the other, this improves the load balance in the initial step)
+    yac_allgather_size_t(
+      (size_t[2]){total_num_vertices,0}, &(all_bucket_sizes[0][0]), 2,
+      group_comm);
+    size_t global_num_vertices = 0;
+    for (int i = 0; i < comm_size; ++i)
+      global_num_vertices += all_bucket_sizes[i][0];
+    redistribute_dist_vertices(
+      &dist_vertices, &num_dist_vertices, &dist_owners, &num_dist_owners,
+      (size_t[2]){global_num_vertices, 0}, all_bucket_sizes, comm_size,
+      comm_buffers, &reorder_idx, &reorder_idx_array_size,
+      dist_vertex_dt, remote_point_info_dt, group_comm);
+
+    // generate proc_sphere_part
+    *proc_sphere_part =
+      generate_proc_sphere_part_node_recursive(
+        &dist_vertices, &num_dist_vertices, &dist_owners, &num_dist_owners,
+        all_bucket_sizes, comm_buffers, &reorder_idx, &reorder_idx_array_size,
+        &list_flag, &list_flag_array_size, dist_vertex_dt, remote_point_info_dt,
+        group_comm, base_gc_norm_vector);
+
+    // cleanup
+    yac_group_comm_delete(group_comm);
+    yac_mpi_call(MPI_Type_free(&remote_point_info_dt), comm);
+    yac_mpi_call(MPI_Type_free(&dist_vertex_dt), comm);
+    free(list_flag);
+    free(comm_buffers.sendcounts);
+    free(all_bucket_sizes);
+
+    // return information about distributed vertices to original owners
+    inform_dist_vertex_owners(
+      dist_vertices, num_dist_vertices, dist_owners,
+      &reorder_idx, &reorder_idx_array_size, global_vertex_ids_,
+      global_ids_missing, vertex_ranks, num_vertices, comm);
+
+    // cleanup
+    free(reorder_idx);
+    free(dist_owners);
+    free(dist_vertices);
+
+  } else {
+    *proc_sphere_part = xmalloc(1 * sizeof(**proc_sphere_part));
+    (*proc_sphere_part)->U.data.rank = 0;
+    (*proc_sphere_part)->U.is_leaf = 1;
+    (*proc_sphere_part)->T.data.rank = 0;
+    (*proc_sphere_part)->T.is_leaf = 1;
+    (*proc_sphere_part)->gc_norm_vector[0] = base_gc_norm_vector[0];
+    (*proc_sphere_part)->gc_norm_vector[1] = base_gc_norm_vector[1];
+    (*proc_sphere_part)->gc_norm_vector[2] = base_gc_norm_vector[2];
+
+    // generate global ids and vertex ranks
+    for (int grid_idx = 0; grid_idx < 2; ++grid_idx) {
+      *(vertex_ranks[grid_idx]) =
+        xmalloc(num_vertices[grid_idx] * sizeof(**(vertex_ranks[grid_idx])));
+      for (size_t i = 0; i < num_vertices[grid_idx]; ++i)
+        (*(vertex_ranks[grid_idx]))[i] = 0;
+      if (global_ids_missing[grid_idx]) {
+        *(global_vertex_ids_[grid_idx]) =
+          xmalloc(
+            num_vertices[grid_idx] * sizeof(**(global_vertex_ids_[grid_idx])));
+        for (size_t i = 0; i < num_vertices[grid_idx]; ++i)
+          (*(global_vertex_ids_[grid_idx]))[i] = (yac_int)i;
+      }
+    }
+  }
 }
 
 static int is_serial_node(struct proc_sphere_part_node * node) {

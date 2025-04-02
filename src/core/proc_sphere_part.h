@@ -16,22 +16,12 @@
 * This contains a test of the proc_sphere_part grid search algorithm.
 */
 
-enum NODE_TYPE {
-  U_NODE = 1,
-  T_NODE = 2,
-};
-
-// WARNING: before changing this datatype ensure that the MPI datatype created
-// for this still matches its data layout
-struct dist_vertex {
-  double coord[3];
-  enum NODE_TYPE node_type;
-};
-
 struct proc_sphere_part_node;
 
-struct proc_sphere_part_node * yac_redistribute_vertices(
-  struct dist_vertex ** vertices, size_t * num_vertices, MPI_Comm comm);
+void yac_proc_sphere_part_new(
+  yac_coordinate_pointer vertex_coordinates[2], size_t * num_vertices,
+  struct proc_sphere_part_node ** proc_sphere_part,
+  yac_int **global_vertex_ids[2], int **vertex_ranks[2], MPI_Comm comm);
 void yac_proc_sphere_part_node_delete(struct proc_sphere_part_node * node);
 void yac_proc_sphere_part_do_point_search(
   struct proc_sphere_part_node * node, yac_coordinate_pointer search_coords,

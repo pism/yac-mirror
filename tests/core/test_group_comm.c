@@ -86,25 +86,25 @@ int main (void) {
     if (fabs(local_dble_proc_data[i] - ref_dble_sum[group_idx][i]) > 1e-9)
       PUT_ERR("ERROR in yac_allreduce_sum_dble");
 
-  uint64_t uint64_proc_data[9][2] = {{1,2},
-                                     {3,4},
-                                     {5,6},
-                                     {7,8},
-                                     {9,10},
-                                     {11,12},
-                                     {13,14},
-                                     {15,16},
+  size_t size_t_proc_data[9][2] = {{1,2},
+                                   {3,4},
+                                   {5,6},
+                                   {7,8},
+                                   {9,10},
+                                   {11,12},
+                                   {13,14},
+                                   {15,16},
                                      {17,18}};
-  uint64_t uint64_recv_buffer[12];
-  uint64_t ref_uint64_allgather[2][12] = {{1,2,3,4,5,6},
-                                          {7,8,9,10,11,12,13,14,15,16,17,18}};
-  size_t ref_uint64_allgather_size[2] = {2*3, 2*6};
+  size_t size_t_recv_buffer[12];
+  size_t ref_size_t_allgather[2][12] = {{1,2,3,4,5,6},
+                                        {7,8,9,10,11,12,13,14,15,16,17,18}};
+  size_t ref_size_t_allgather_size[2] = {2*3, 2*6};
 
-  yac_allgather_uint64(
-    uint64_proc_data[comm_rank], uint64_recv_buffer, 2, local_group_comm);
-  for (size_t i = 0; i < ref_uint64_allgather_size[group_idx]; ++i)
-    if (uint64_recv_buffer[i] != ref_uint64_allgather[group_idx][i])
-      PUT_ERR("ERROR in yac_allgather_uint64");
+  yac_allgather_size_t(
+    size_t_proc_data[comm_rank], size_t_recv_buffer, 2, local_group_comm);
+  for (size_t i = 0; i < ref_size_t_allgather_size[group_idx]; ++i)
+    if (size_t_recv_buffer[i] != ref_size_t_allgather[group_idx][i])
+      PUT_ERR("ERROR in yac_allgather_size_t");
 
   for (int i = 0; i < comm_size; ++i) {
 

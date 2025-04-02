@@ -66,8 +66,8 @@ void yac_alltoallv_p2p_group(
 void yac_allreduce_sum_dble(
   double * buffer, int count, struct yac_group_comm group_comm);
 
-void yac_allgather_uint64(
-  const uint64_t * sendbuf, uint64_t * recvbuf, int count,
+void yac_allgather_size_t(
+  const size_t * sendbuf, size_t * recvbuf, int count,
   struct yac_group_comm group_comm);
 
 void yac_bcast_group(

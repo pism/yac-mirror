@@ -2347,22 +2347,18 @@ static struct proc_sphere_part_node * generate_dist_grid_decomposition(
   struct yac_basic_grid_data * grid_data[2] =
     {yac_basic_grid_get_data(grid_a), yac_basic_grid_get_data(grid_b)};
 
-  // gather cell centers from both grids into single array
-  size_t num_vertices = grid_data[0]->num_vertices + grid_data[1]->num_vertices;
-  struct dist_vertex * vertices = xmalloc(num_vertices * sizeof(*vertices));
-  for (size_t i = 0, k = 0; i < 2; ++i) {
-    yac_coordinate_pointer vertex_coordinates = grid_data[i]->vertex_coordinates;
-    for (size_t j = 0; j < grid_data[i]->num_vertices; ++j, ++k)
-      memcpy(
-        vertices[k].coord, vertex_coordinates[j], sizeof(*vertex_coordinates));
-  }
-
-  // redistribute all cell centers and build parallel sphere
+  // redistribute all vertices and build parallel sphere
   // part for vertices
-  struct proc_sphere_part_node * proc_sphere_part =
-    yac_redistribute_vertices(&vertices, &num_vertices, comm);
-
-  free(vertices);
+  struct proc_sphere_part_node * proc_sphere_part;
+  yac_int **global_vertex_ids[2] =
+    {&(grid_data[0]->vertex_ids), &(grid_data[1]->vertex_ids)};
+  int *vertex_ranks[2];
+  int **p_vertex_ranks[2] = {&(vertex_ranks[0]), &(vertex_ranks[1])};
+  yac_proc_sphere_part_new(
+    (yac_coordinate_pointer[2]){
+      grid_data[0]->vertex_coordinates, grid_data[1]->vertex_coordinates},
+      (size_t[2]){grid_data[0]->num_vertices, grid_data[1]->num_vertices},
+      &proc_sphere_part, global_vertex_ids, p_vertex_ranks, comm);
 
   return proc_sphere_part;
 }
