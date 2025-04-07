@@ -226,6 +226,37 @@ static inline int yac_point_in_bounding_circle_vec(
       sq_len_diff_vec(bnd_circle->base_vector, point_vector);
 }
 
+static inline double clamp_abs_one(double val) {
+  return val > -1.0 ? (val < 1.0 ? val : 1.0) : -1.0;
+}
+
+/**
+ * compute the sine and cosine of a provided angle in RAD
+ * (avoids values close to zero and ensures that the result is in
+ *  the range [-1,1])
+ * @param[in]  angle angle in the range of [-PI;PI]
+ * @param[out] sin_value
+ * @param[out] cos_value
+ */
+static inline void compute_sin_cos(
+  double angle, double * sin_value, double * cos_value) {
+
+  double abs_angle = fabs(angle);
+  if (abs_angle < yac_angle_low_tol) {
+    *sin_value = 0.0;
+    *cos_value = 1.0;
+  } else  if (fabs(abs_angle - M_PI) < yac_angle_low_tol) {
+    *sin_value = 0.0;
+    *cos_value = -1.0;
+  } else if (fabs(abs_angle - M_PI_2) < yac_angle_low_tol) {
+    *sin_value = copysign(1.0, angle);
+    *cos_value = 0.0;
+  } else {
+    *sin_value = clamp_abs_one(sin(angle));
+    *cos_value = clamp_abs_one(cos(angle));
+  }
+}
+
 /**
  * converts lon-lat coordinates into xyz ones
  *
@@ -238,13 +269,16 @@ static inline int yac_point_in_bounding_circle_vec(
  */
 static inline void LLtoXYZ(double lon, double lat, double p_out[]) {
 
-   while (lon < -M_PI) lon += 2.0 * M_PI;
-   while (lon >= M_PI) lon -= 2.0 * M_PI;
+  while (lon < -M_PI) lon += 2.0 * M_PI;
+  while (lon >= M_PI) lon -= 2.0 * M_PI;
 
-   double cos_lat = cos(lat);
-   p_out[0] = cos_lat * cos(lon);
-   p_out[1] = cos_lat * sin(lon);
-   p_out[2] = sin(lat);
+  double sin_lon, cos_lon, sin_lat, cos_lat;
+  compute_sin_cos(lon, &sin_lon, &cos_lon);
+  compute_sin_cos(lat, &sin_lat, &cos_lat);
+
+  p_out[0] = cos_lat * cos_lon;
+  p_out[1] = cos_lat * sin_lon;
+  p_out[2] = sin_lat;
 }
 
 /**
@@ -348,10 +382,6 @@ static inline double get_vector_angle(double const a[3], double const b[3]) {
 
    return fabs(atan2(cross_abs, dot));
    */
-}
-
-static inline double clamp_abs_one(double val) {
-  return val > -1.0 ? (val < 1.0 ? val : 1.0) : -1.0;
 }
 
 static inline struct sin_cos_angle sin_cos_angle_new(double sin, double cos) {
