@@ -31,6 +31,8 @@ char const file_name_2[] = "test_interp_method_file_parallel_weights_2.nc";
 
 static void target_main(MPI_Comm target_comm);
 static void source_main(MPI_Comm source_comm);
+static void target_main_abort(MPI_Comm target_comm);
+static void source_main_abort(MPI_Comm source_comm);
 
 enum yac_interp_file_on_success on_success_types[] =
   {YAC_INTERP_FILE_SUCCESS_STOP, YAC_INTERP_FILE_SUCCESS_CONT};
@@ -48,8 +50,6 @@ static void on_missing_abort_handler(
 static MPI_Comm split_comm;
 
 int main (void) {
-
-  setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "2", 1);
 
   MPI_Init(NULL, NULL);
 
@@ -70,8 +70,19 @@ int main (void) {
   int tgt_flag = comm_rank < 1;
   MPI_Comm_split(MPI_COMM_WORLD, tgt_flag, 0, &split_comm);
 
-  if (tgt_flag) target_main(split_comm);
-  else          source_main(split_comm);
+  char const * io_ranks[3] = {"0", "1,2", "0,1,2"};
+
+  for (int i = 0; i < 3; ++i) {
+    clear_yac_io_env();
+    setenv("YAC_IO_RANK_LIST", io_ranks[i], 1);
+    setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "3", 1);
+    if (tgt_flag) target_main(split_comm);
+    else          source_main(split_comm);
+  }
+
+  // the following test will not return, because it checks an error case
+  if (tgt_flag) target_main_abort(split_comm);
+  else          source_main_abort(split_comm);
 
   MPI_Comm_free(&split_comm);
   xt_finalize();
@@ -1641,6 +1652,12 @@ static void source_main(MPI_Comm source_comm) {
       unlink(file_name_2);
     }
   }
+}
+
+static void source_main_abort(MPI_Comm source_comm) {
+
+  int my_source_rank;
+  MPI_Comm_rank(source_comm, &my_source_rank);
 
   { // check the behaviour of on_misssing_file
 
@@ -2945,6 +2962,12 @@ static void target_main(MPI_Comm target_comm) {
     yac_basic_grid_delete(tgt_grid);
     yac_basic_grid_delete(src_grid);
   }
+}
+
+static void target_main_abort(MPI_Comm target_comm) {
+
+  int my_target_rank;
+  MPI_Comm_rank(target_comm, &my_target_rank);
 
   { // check the behaviour of on_misssing_file
 
