@@ -7,6 +7,26 @@
 
 \tableofcontents
 
+\section version_370_alpha Version 3.7.0_alpha (Apr)
+
+- adds configuration option the specifies what YAC is supposed to do in case
+  it was tasked to generate a weight file, but a file with the same name
+  already exists
+  (see \ref yaml_weight_file_on_existing "YAML configuration option" and
+   \ref yac_cset_ext_couple_config_weight_file_on_existing /
+   \ref yac_cget_ext_couple_config_weight_file_on_existing)
+- adds new options to \ref interp_method_file
+  (see \ref file_opt "YAML configuration options" and
+   \ref yac_cadd_interp_stack_config_user_file_2)
+  - `on_missing_file` specifies what the interpolation method is supposed to
+    do in the case respective weight file does not exist
+  - `on_success` specifies whether the interpolation stack is supposed to be
+    continued after a weight file was succuessfully read
+- partial rework of generation of YAC-internal domain decomposition
+  - improved load balance
+  - adds usage of OpenMP
+  - improved performance on NEC vector maschines
+
 \section version_362 Version 3.6.2 (Mar 2025)
 
 - adds reader for SCRIP-formated grid files that only contain cell centers and

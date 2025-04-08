@@ -182,7 +182,7 @@ respective components are being ignored.
     The contents of weight files can be visualised.\n
     (for more information see \ref weight_files)
 
-  - **weight_file_on_existing** (optional; default value: *overwrite*)
+  - **weight_file_on_existing** (optional; default value: *overwrite*) \anchor yaml_weight_file_on_existing
 
     In case YAC is supposed to write a weight file, this option specifies
     how it handles the case in which it finds a existing file
