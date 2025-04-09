@@ -20,16 +20,14 @@
 
 int main(void) {
 
-#ifdef HAVE_OASIS_FILES
-  char * grid_filename = "../examples/OASIS-grid/grids.nc";
-  char * mask_filename = "../examples/OASIS-grid/masks_no_atm.nc";
-#else
   char * grid_filename = "test_read_scrip_c_grids.nc";
   char * mask_filename = "test_read_scrip_c_masks.nc";
   write_dummy_grid_file(
     DUMMY_GRID_NAME, grid_filename, mask_filename, 1,
     360, 10, (double[]){0.0,360.0}, (double[]){0.0, 10.0});
-#endif
+
+  size_t ref_num_cells = 360 * 10;
+  size_t ref_num_vertices = 360 * 11;
 
   int valid_mask_value = 0;
 
@@ -37,62 +35,90 @@ int main(void) {
   if (!yac_file_exists(mask_filename)) return EXIT_FAILURE;
 
   { // read unstructured grid
-#ifdef HAVE_OASIS_FILES
-    // char * gridname = "bggd";
-    // char * gridname = "icoh";
-    // char * gridname = "icos";
-    // char * gridname = "nogt";
-    char * gridname = "sse7";
-    // char * gridname = "torc";
-    // char * gridname = "ssea";
-#else
+
     char * gridname = DUMMY_GRID_NAME;
-#endif
 
-    size_t * duplicated_cell_idx = NULL;
-    yac_int * orig_cell_global_ids = NULL;
-    size_t nbr_duplicated_cells = 0;
+    { // test yac_read_scrip_basic_grid
+      size_t * duplicated_cell_idx = NULL;
+      yac_int * orig_cell_global_ids = NULL;
+      size_t nbr_duplicated_cells = 0;
 
-    size_t cell_coord_idx;
+      size_t cell_coord_idx;
 
-    struct yac_basic_grid * scrip_grid =
-      yac_read_scrip_basic_grid(
-        grid_filename, mask_filename, gridname, valid_mask_value, gridname,
-        0, &cell_coord_idx, &duplicated_cell_idx, &orig_cell_global_ids,
-        &nbr_duplicated_cells);
+      struct yac_basic_grid * scrip_grid =
+        yac_read_scrip_basic_grid(
+          grid_filename, mask_filename, gridname, valid_mask_value, gridname,
+          0, &cell_coord_idx, &duplicated_cell_idx, &orig_cell_global_ids,
+          &nbr_duplicated_cells);
 
-    free(duplicated_cell_idx);
-    free(orig_cell_global_ids);
+      if (ref_num_vertices !=
+          yac_basic_grid_get_data_size(scrip_grid, YAC_LOC_CORNER))
+        PUT_ERR("error in yac_read_scrip_grid");
+      if (ref_num_cells !=
+          yac_basic_grid_get_data_size(scrip_grid, YAC_LOC_CELL))
+        PUT_ERR("error in yac_read_scrip_grid");
 
-#ifdef WRITE_VTK_GRID_FILE
-    yac_write_basic_grid_to_file(scrip_grid, gridname);
-#else
-    char const * vtk_gridname = "test_read_scrip_grid_c";
-    char const * vtk_filename = "test_read_scrip_grid_c.vtk";
+      free(duplicated_cell_idx);
+      free(orig_cell_global_ids);
 
-    yac_write_basic_grid_to_file(scrip_grid, vtk_gridname);
+  #ifdef WRITE_VTK_GRID_FILE
+      yac_write_basic_grid_to_file(scrip_grid, gridname);
+  #else
+      char const * vtk_gridname = "test_read_scrip_grid_c";
+      char const * vtk_filename = "test_read_scrip_grid_c.vtk";
 
-    if (!yac_file_exists(vtk_filename))
-      PUT_ERR("ERROR in yac_write_basic_grid_to_file");
+      yac_write_basic_grid_to_file(scrip_grid, vtk_gridname);
 
-    unlink(vtk_filename);
-#endif // WRITE_VTK_GRID_FILE
+      if (!yac_file_exists(vtk_filename))
+        PUT_ERR("ERROR in yac_write_basic_grid_to_file");
 
-    yac_basic_grid_delete(scrip_grid);
+      unlink(vtk_filename);
+  #endif // WRITE_VTK_GRID_FILE
+
+      yac_basic_grid_delete(scrip_grid);
+    }
+
+    { // test yac_read_scrip_grid_information
+
+      size_t num_vertices;
+      size_t num_cells;
+      int * num_vertices_per_cell;
+      double * x_vertices;
+      double * y_vertices;
+      double * x_cells;
+      double * y_cells;
+      int * cell_to_vertex;
+      int * cell_core_mask;
+      size_t * duplicated_cell_idx;
+      size_t * orig_cell_idx;
+      size_t nbr_duplicated_cells;
+
+      yac_read_scrip_grid_information(
+        grid_filename, mask_filename, gridname, valid_mask_value,
+        &num_vertices, &num_cells, &num_vertices_per_cell,
+        &x_vertices, &y_vertices, &x_cells, &y_cells,
+        &cell_to_vertex, &cell_core_mask,
+        &duplicated_cell_idx, &orig_cell_idx, &nbr_duplicated_cells);
+
+      if (ref_num_vertices != num_vertices)
+        PUT_ERR("error in yac_read_scrip_grid_information");
+      if (ref_num_cells != num_cells)
+        PUT_ERR("error in yac_read_scrip_grid_information");
+
+      free(num_vertices_per_cell);
+      free(x_vertices);
+      free(y_vertices);
+      free(x_cells);
+      free(y_cells);
+      free(cell_to_vertex);
+      free(cell_core_mask);
+      free(duplicated_cell_idx);
+      free(orig_cell_idx);
+    }
   }
 
   { // read lon/lat grid
-#ifdef HAVE_OASIS_FILES
-    // char * gridname = "bggd";
-    // char * gridname = "icoh";
-    // char * gridname = "icos";
-    // char * gridname = "nogt";
-    // char * gridname = "sse7";
-    char * gridname = "torc";
-    // char * gridname = "ssea";
-#else
     char * gridname = DUMMY_GRID_NAME;
-#endif
 
     struct yac_basic_grid * scrip_grid =
       yac_read_scrip_basic_grid(
@@ -172,10 +198,8 @@ int main(void) {
     unlink(mask_filename);
   }
 
-#ifndef HAVE_OASIS_FILES
   unlink(grid_filename);
   unlink(mask_filename);
-#endif
 
   return TEST_EXIT_CODE;
 }
