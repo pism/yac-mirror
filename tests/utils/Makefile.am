@@ -25,6 +25,7 @@ test_SCRIPTS_ = \
     test_read_cube_csv.sh \
     test_read_fesom.sh \
     test_read_icon.sh \
+    test_read_icon_c.sh \
     test_read_icon_parallel.sh \
     test_read_mpiom.sh \
     test_read_scrip.sh \
@@ -43,7 +44,7 @@ if HAVE_NETCDF
 check_PROGRAMS += \
     test_generate_cubed_sphere.x \
     test_read_fesom.x \
-    test_read_icon.x \
+    test_read_icon_c.x \
     test_read_mpiom.x \
     test_read_scrip_c.x \
     test_read_woa_data.x
@@ -51,6 +52,7 @@ endif
 
 if ENABLE_FORTRAN_BINDINGS
 check_PROGRAMS += \
+    test_read_icon.x \
     test_read_scrip.x
 endif ENABLE_FORTRAN_BINDINGS
 
@@ -151,6 +153,10 @@ endif ENABLE_FORTRAN_BINDINGS
 test_duplicate_stencils_parallel_x_LDADD = $(FCLDADD)
 test_duplicate_stencils_parallel_x_SOURCES = test_duplicate_stencils_parallel.F90 test_read_scrip_common.c test_read_scrip_common.h
 test_duplicate_stencils_parallel.$(OBJEXT): $(utest_FCDEPS)
+
+test_read_icon_x_LDADD = $(FCLDADD)
+test_read_icon_x_SOURCES = test_read_icon.F90
+test_read_icon.$(OBJEXT): $(utest_FCDEPS)
 
 test_read_scrip_parallel_c_x_SOURCES = test_read_scrip_parallel_c.c test_read_scrip_common.c test_read_scrip_common.h
 

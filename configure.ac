@@ -957,6 +957,7 @@ AS_VAR_IF([enable_utils], [yes],
      tests/utils/test_read_cube_csv.sh
      tests/utils/test_read_fesom.sh
      tests/utils/test_read_icon.sh
+     tests/utils/test_read_icon_c.sh
      tests/utils/test_read_icon_parallel.sh
      tests/utils/test_read_mpiom.sh
      tests/utils/test_read_scrip.sh
