@@ -27,6 +27,7 @@ test_SCRIPTS_ = \
     test_read_icon.sh \
     test_read_icon_c.sh \
     test_read_icon_parallel.sh \
+    test_read_icon_parallel_c.sh \
     test_read_mpiom.sh \
     test_read_scrip.sh \
     test_read_scrip_c.sh \
@@ -69,12 +70,12 @@ endif ENABLE_FORTRAN_BINDINGS
 if HAVE_NETCDF
 
 check_PROGRAMS += \
-    test_read_icon_parallel.x \
-    test_read_icon_parallel.x \
+    test_read_icon_parallel_c.x \
     test_read_scrip_parallel_c.x
 
 if ENABLE_FORTRAN_BINDINGS
 check_PROGRAMS += \
+    test_read_icon_parallel.x \
     test_read_scrip_parallel.x
 endif ENABLE_FORTRAN_BINDINGS
 
@@ -99,7 +100,8 @@ if !ENABLE_CONCURRENT_MPI_TESTS
 #   $(top_srcdir)/config/mpi_test_deps.sh.
 test_read_scrip_parallel.log: test_read_scrip_parallel_c.log
 test_read_scrip_parallel_c.log: test_read_icon_parallel.log
-test_read_icon_parallel.log: test_duplicate_stencils_parallel.log
+test_read_icon_parallel.log: test_read_icon_parallel_c.log
+test_read_icon_parallel_c.log: test_duplicate_stencils_parallel.log
 test_duplicate_stencils_parallel.log: test_duplicate_stencils_parallel_c.log
 endif
 endif
@@ -157,6 +159,12 @@ test_duplicate_stencils_parallel.$(OBJEXT): $(utest_FCDEPS)
 test_read_icon_x_LDADD = $(FCLDADD)
 test_read_icon_x_SOURCES = test_read_icon.F90
 test_read_icon.$(OBJEXT): $(utest_FCDEPS)
+
+test_read_icon_parallel_c_x_SOURCES = test_read_icon_parallel_c.c test_read_icon_common.c test_read_icon_common.h
+
+test_read_icon_parallel_x_LDADD = $(FCLDADD)
+test_read_icon_parallel_x_SOURCES = test_read_icon_parallel.F90 test_read_icon_common.c
+test_read_icon_parallel.$(OBJEXT): $(utest_FCDEPS)
 
 test_read_scrip_parallel_c_x_SOURCES = test_read_scrip_parallel_c.c test_read_scrip_common.c test_read_scrip_common.h
 

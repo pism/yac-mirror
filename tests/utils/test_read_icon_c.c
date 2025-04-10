@@ -26,20 +26,30 @@ int main(int argc, char** argv) {
    if (!yac_file_exists(grid_filename))
       return EXIT_SKIP_TEST;
 
-   struct yac_basic_grid_data icon_grid =
-      yac_read_icon_basic_grid_data(grid_filename);
+   {
+      struct yac_basic_grid_data icon_grid =
+         yac_read_icon_basic_grid_data(grid_filename);
 
-   free(grid_filename);
-
-   if (icon_grid.num_cells != 5120)
-      PUT_ERR("wrong number of grid cells");
+      if (icon_grid.num_cells != 5120)
+         PUT_ERR("wrong number of grid cells");
 
 // #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
-   yac_write_basic_grid_data_to_file(&icon_grid, "icon");
+      yac_write_basic_grid_data_to_file(&icon_grid, "icon");
 #endif // WRITE_VTK_GRID_FILE
 
-   yac_basic_grid_data_free(icon_grid);
+      yac_basic_grid_data_free(icon_grid);
+   }
+
+   {
+      struct yac_basic_grid * icon_grid =
+         yac_read_icon_basic_grid(grid_filename, "icon_grid");
+      if (yac_basic_grid_get_data_size(icon_grid, YAC_LOC_CELL) != 5120)
+         PUT_ERR("wrong number of grid cells");
+      yac_basic_grid_delete(icon_grid);
+   }
+
+   free(grid_filename);
 
    return TEST_EXIT_CODE;
 }

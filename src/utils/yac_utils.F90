@@ -237,9 +237,9 @@ module yac_utils
       use, intrinsic :: iso_c_binding
       import :: YAC_MPI_FINT_KIND
 
-      character(kind=c_char)   :: filename(*)
-      character(kind=c_char)   :: gridname(*)
-      integer(kind=YAC_MPI_FINT_KIND) :: comm
+      character(kind=c_char)                :: filename(*)
+      character(kind=c_char)                :: gridname(*)
+      integer(kind=YAC_MPI_FINT_KIND),value :: comm
 
       ! struct yac_basic_grid *
       type(c_ptr) :: yac_read_icon_basic_grid_parallel_c
