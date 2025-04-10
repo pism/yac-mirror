@@ -7,7 +7,7 @@
 
 \tableofcontents
 
-\section version_370_alpha Version 3.7.0_alpha (Apr)
+\section version_370 Version 3.7.0 (Apr)
 
 - adds configuration option the specifies what YAC is supposed to do in case
   it was tasked to generate a weight file, but a file with the same name
