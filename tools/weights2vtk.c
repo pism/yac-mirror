@@ -235,17 +235,19 @@ static int check_global_attribute(
 
 static enum weight_file_type determine_weight_file_type(int ncid) {
 
+  enum weight_file_type type = WGT_UNKNOWN;
+
   // check for YAC weight file
   if (check_global_attribute(
         ncid, "version", YAC_WEIGHT_FILE_VERSION_1_0_STRING))
-    return WGT_YAC_1_0;
+    type =  WGT_YAC_1_0;
 
   // check for CDO weight file
   if (check_global_attribute(
         ncid, "title", CDO_WEIGHT_FILE_TITLE))
-    return WGT_CDO;
+    type =  WGT_CDO;
 
-  return WGT_UNKNOWN;
+  return type;
 }
 
 static void read_link_data(
