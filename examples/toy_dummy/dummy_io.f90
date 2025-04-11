@@ -2,6 +2,9 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \example dummy_io.f90
+!!  Coupled dummy IO process in Fortran.
+
 PROGRAM dummy_io
 
   USE mpi

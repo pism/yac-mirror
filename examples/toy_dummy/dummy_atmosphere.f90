@@ -2,6 +2,9 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \example dummy_atmosphere.f90
+!!  Coupled dummy atmosphere in Fortran.
+
 PROGRAM dummy_atmosphere
 
   USE mpi

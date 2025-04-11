@@ -10,6 +10,10 @@
 #include <string.h>
 #include "yac.h"
 
+/** \example dummy_io_c.c
+ *  Coupled dummy IO process in C.
+ */
+
 #define NBR_CELLS 2
 #define NBR_VERTICES 4
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180

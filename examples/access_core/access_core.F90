@@ -2,6 +2,9 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \example access_core.F90
+!! Example demonstrating the use for the Fortran interface for the YAC-core.
+
 ! Main test program
 PROGRAM access_core
 

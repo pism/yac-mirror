@@ -2,6 +2,9 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \example dummy_ocean.f90
+!!  Coupled dummy ocean in Fortran.
+
 PROGRAM dummy_ocean
 
   USE mpi
