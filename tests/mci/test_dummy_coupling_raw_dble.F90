@@ -3,8 +3,11 @@
 ! SPDX-License-Identifier: BSD-3-Clause
 
 #define TEST_PRECISION SELECTED_REAL_KIND(15, 307)
-#define MOD_NAME mo_test_dummy_coupling_raw_dble
 #define YAC_PTR_TYPE yac_dble_ptr
 #define TEST_GET_ASYNC
 
+PROGRAM dummy_coupling_raw_dble
+
 #include "test_dummy_coupling_raw.inc"
+
+END PROGRAM dummy_coupling_raw_dble

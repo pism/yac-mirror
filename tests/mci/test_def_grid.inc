@@ -8,8 +8,6 @@
 #error "TEST_PRECISION is not defined"
 #endif
 
-program test_def_grid
-
   use utest
   use yac
 
@@ -567,5 +565,3 @@ program test_def_grid
   call stop_test
 
   call exit_tests
-
-end program test_def_grid

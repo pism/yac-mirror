@@ -6,16 +6,17 @@
 #error "TEST_PRECISION is not defined"
 #endif
 
-! module name has to be specific to each TEST_PRECISION in order
-! to avoid conflicts, because the compiler may generate object files
-! for each module using the module name as file name
-MODULE MOD_NAME
+! ------------------------------------------------------------------------
 
+#include "test_macros.inc"
+
+! ------------------------------------------------------------------------
+
+  USE mpi
   USE yac
+  USE utest
 
   IMPLICIT NONE
-
-  PUBLIC
 
   INTEGER, PARAMETER :: wp = TEST_PRECISION              !< selected working precision
 
@@ -59,23 +60,6 @@ MODULE MOD_NAME
 
   INTEGER, ALLOCATABLE  :: cell_mask(:)
   INTEGER, ALLOCATABLE  :: field_id(:)
-
-END MODULE MOD_NAME
-
-! ------------------------------------------------------------------------
-
-#include "test_macros.inc"
-
-! ------------------------------------------------------------------------
-
-PROGRAM dummy_coupling
-
-  USE mpi
-  USE MOD_NAME
-  USE yac
-  USE utest
-
-  IMPLICIT NONE
 
   INTEGER :: ierror, npes, rank
 
@@ -125,7 +109,6 @@ CONTAINS
 SUBROUTINE dummy_atmosphere ( )
 
   USE mpi
-  USE MOD_NAME
   USE yac
   USE utest
 
@@ -499,7 +482,6 @@ END SUBROUTINE dummy_atmosphere
 SUBROUTINE dummy_ocean ( )
 
   USE mpi
-  USE MOD_NAME
   USE yac
 
   IMPLICIT NONE
@@ -746,7 +728,6 @@ SUBROUTINE dummy_io ( )
 
   USE mpi
   USE yac
-  USE MOD_NAME
 
   IMPLICIT NONE
 
@@ -767,5 +748,3 @@ SUBROUTINE dummy_io ( )
   CALL yac_fenddef ( )
 
 END SUBROUTINE dummy_io
-
-END PROGRAM dummy_coupling

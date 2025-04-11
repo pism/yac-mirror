@@ -5,4 +5,8 @@
 #define TEST_PRECISION dp
 #define YAC_PTR_TYPE yac_dble_ptr
 
+PROGRAM test_dummy_coupling6_dble
+
 #include "test_dummy_coupling6.inc"
+
+END PROGRAM test_dummy_coupling6_dble

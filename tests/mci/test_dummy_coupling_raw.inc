@@ -10,16 +10,18 @@
 #error "YAC_PTR_TYPE is not defined"
 #endif
 
-! module name has to be specific to each TEST_PRECISION in order
-! to avoid conflicts, because the compiler may generate object files
-! for each module using the module name as file name
-MODULE MOD_NAME
+! ------------------------------------------------------------------------
 
+#include "test_macros.inc"
+
+! ------------------------------------------------------------------------
+
+  USE mpi
+  USE, INTRINSIC :: iso_c_binding
   USE yac
+  USE utest
 
   IMPLICIT NONE
-
-  PUBLIC
 
   INTEGER, PARAMETER :: wp = TEST_PRECISION !< selected working precision
 
@@ -78,24 +80,6 @@ MODULE MOD_NAME
     INTEGER :: num_src_fields
     INTEGER, ALLOCATABLE :: src_field_buffer_sizes(:)
   END TYPE t_interp_weights_data
-
-END MODULE MOD_NAME
-
-! ------------------------------------------------------------------------
-
-#include "test_macros.inc"
-
-! ------------------------------------------------------------------------
-
-PROGRAM dummy_coupling_raw
-
-  USE mpi
-  USE MOD_NAME
-  USE, INTRINSIC :: iso_c_binding
-  USE yac
-  USE utest
-
-  IMPLICIT NONE
 
   INTEGER :: src_info, tgt_info, ierror, npes, rank
 
@@ -994,5 +978,3 @@ CONTAINS
     IF (ALLOCATED(interp_weights_data%src_indptr)) &
       DEALLOCATE(interp_weights_data%src_indptr)
   END SUBROUTINE interp_weights_data_free
-
-END PROGRAM dummy_coupling_raw

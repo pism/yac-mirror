@@ -12,8 +12,6 @@
 #error "YAC_PTR_TYPE is not defined"
 #endif
 
-PROGRAM main
-
   USE utest
   USE yac
   USE mpi
@@ -431,5 +429,3 @@ CONTAINS
     CALL mpi_abort ( MPI_COMM_WORLD, 999, ierror )
 
   END SUBROUTINE error_exit
-
-END PROGRAM main

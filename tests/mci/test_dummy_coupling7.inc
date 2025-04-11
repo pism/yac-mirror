@@ -14,8 +14,6 @@
 #error "YAC_PTR_TYPE is not defined"
 #endif
 
-PROGRAM main
-
   USE utest
   USE yac
   USE yaxt
@@ -558,5 +556,3 @@ CONTAINS
     CALL yac_ffinalize(default_instance_id)
 
   END SUBROUTINE
-
-END PROGRAM

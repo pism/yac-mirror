@@ -10,12 +10,35 @@
 
 #include "test_macros.inc"
 
-! module name has to be specific to each TEST_PRECISION in order
-! to avoid conflicts, because the compiler may generate object files
-! for each module using the module name as file name
-MODULE MOD_NAME
+!
+! This tests checks the support for multiple parallel YAC instances.
+! There are three main components and one dummy component. The dummy component
+! does not take part in any coupling.
+!
+!  All four components are registered in the default YAC instance.
+!
+!  The three active components couple to each other.
+!
+!  Each active component shares one process with each of the two other active
+!  components.
+!
+!  Each active component pair generates their own YAC instance.
+!
+!  Each active component has its own YAC instance in which one of its processes
+!  generates its own component.
+!
+!  The whole setup is run twice in order to simulate the restarting of YAC
+!  instances.
+!
 
-  PUBLIC
+  USE mpi
+  USE yac
+  USE yaxt
+  USE utest
+  USE iso_c_binding, ONLY: c_null_char
+
+  IMPLICIT NONE
+
   INTEGER, PARAMETER :: wp = TEST_PRECISION              !< selected working precision
 
   TYPE grid_data
@@ -57,40 +80,6 @@ MODULE MOD_NAME
     INTEGER                   :: in_field_ids(2)
 
   END TYPE comp_pair_yac_info
-
-END MODULE MOD_NAME
-
-!
-! This tests checks the support for multiple parallel YAC instances.
-! There are three main components and one dummy component. The dummy component
-! does not take part in any coupling.
-!
-!  All four components are registered in the default YAC instance.
-!
-!  The three active components couple to each other.
-!
-!  Each active component shares one process with each of the two other active
-!  components.
-!
-!  Each active component pair generates their own YAC instance.
-!
-!  Each active component has its own YAC instance in which one of its processes
-!  generates its own component.
-!
-!  The whole setup is run twice in order to simulate the restarting of YAC
-!  instances.
-!
-
-PROGRAM main
-
-  USE mpi
-  USE MOD_NAME
-  USE yac
-  USE yaxt
-  USE utest
-  USE iso_c_binding, ONLY: c_null_char
-
-  IMPLICIT NONE
 
   CHARACTER (LEN=6)               :: global_comp_names(4)
   CHARACTER (LEN=YAC_MAX_CHARLEN) :: local_comp_names(2)
@@ -635,7 +624,6 @@ PROGRAM main
 CONTAINS
 
   FUNCTION test_harmonic ( lon, lat )
-    USE MOD_NAME, ONLY: wp
     real(wp) :: lon, lat
     real(wp) :: test_harmonic
     test_harmonic = 2.0 + ((sin(2.0 * lat))**16.0  * cos(16.0 * lon))
@@ -661,7 +649,6 @@ CONTAINS
                    YAC_MAX_CHARLEN,            &
                    YAC_TIME_UNIT_SECOND
 
-  USE MOD_NAME, ONLY : intra_comp_yac_info
   USE utest
   use, intrinsic :: iso_c_binding, only : c_null_char
 
@@ -797,8 +784,6 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
                    yac_fread_config_yaml,       &
                    YAC_MAX_CHARLEN,             &
                    YAC_TIME_UNIT_SECOND
-
-  USE MOD_NAME, ONLY : comp_pair_yac_info
 
   IMPLICIT NONE
 
@@ -1012,7 +997,6 @@ END SUBROUTINE error_exit
 
 SUBROUTINE grid_data_free ( grid )
 
-  USE MOD_NAME, ONLY : grid_data
   USE iso_c_binding, ONLY : c_loc
 
   IMPLICIT NONE
@@ -1057,7 +1041,6 @@ END SUBROUTINE grid_data_free
 SUBROUTINE generate_icon_grid_data ( comm, grid, grid_dir )
 
   USE mpi
-  USE MOD_NAME, ONLY : grid_data, wp
   USE iso_c_binding, ONLY : c_loc
 
   IMPLICIT NONE
@@ -1256,7 +1239,6 @@ END SUBROUTINE yac_read_part_icon_grid_information
 SUBROUTINE generate_cube_grid_data ( comm, grid )
 
   USE mpi
-  USE MOD_NAME, ONLY : grid_data, wp
   USE iso_c_binding, ONLY : c_loc
 
   IMPLICIT NONE
@@ -1442,7 +1424,6 @@ END SUBROUTINE yac_generate_part_cube_grid_information
 SUBROUTINE generate_mpiom_grid_data ( comm, grid, grid_dir )
 
   USE mpi
-  USE MOD_NAME, ONLY : grid_data, wp
   USE iso_c_binding, ONLY : c_loc
 
   IMPLICIT NONE
@@ -1635,5 +1616,3 @@ SUBROUTINE yac_read_part_mpiom_grid_information ( grid_file,              &
   cell_to_vertex = cell_to_vertex + 1
 
 END SUBROUTINE yac_read_part_mpiom_grid_information
-
-END PROGRAM main
