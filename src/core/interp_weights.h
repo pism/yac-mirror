@@ -38,10 +38,6 @@ struct yac_interp_weights_data {
 
 struct yac_interpolation_exchange;
 
-/** \example test_interp_weights_parallel.c
- * This contains some examples on how to use interp_weights.
- */
-
 enum yac_interp_weights_reorder_type {
   YAC_MAPPING_ON_SRC, //!< weights will be applied at source processes
   YAC_MAPPING_ON_TGT, //!< weights will be applied at target processes

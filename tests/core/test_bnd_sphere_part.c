@@ -12,6 +12,11 @@
 #include "sphere_part.h"
 #include "geometry.h"
 
+/** \file test_bnd_sphere_part.c
+ *  \test
+ * This contains a test of the bounding circle sphere part algorithm.
+ */
+
 static void random_test(size_t count);
 static void random_test_big(size_t count);
 static void empty_test();

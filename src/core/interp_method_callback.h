@@ -21,10 +21,6 @@ typedef void (*yac_func_compute_weights)(
 
 #define YAC_INTERP_CALLBACK_COMPUTE_WEIGHTS_KEY_DEFAULT (NULL)
 
-/** \example test_interp_method_callback_parallel.c
- * A test for the parallel callback interpolation method.
- */
-
 /**
  * constructor for a interpolation method of type interp_method_callback
  * @param[in] compute_weights_callback pointer to routine that is used by YAC to

@@ -8,6 +8,13 @@
 #include "tests.h"
 #include "utils_core.h"
 
+/** \file test_mergesort.c
+ *  \test
+ *
+ * Natural Merge sort *
+ *
+ */
+
 struct test_struct {
 
   double dummy;

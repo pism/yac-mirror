@@ -11,10 +11,6 @@
 #include "grid_cell.h"
 #include "basic_grid_data.h"
 
-/** \example test_common.c
- * A test for test-internal functions - not relevant for the external user.
- */
-
 #define TO_POINTER(a) (to_pointer(&a, sizeof(a)))
 
 struct yac_grid_cell generate_cell_deg(

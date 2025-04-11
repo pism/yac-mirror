@@ -2,6 +2,10 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \file test_dummy_coupling7.inc
+!! \test
+!! This test checks the frac mask feature.
+
 #define DUMMY_VALUE (-1337.0)
 
 #include "test_macros.inc"

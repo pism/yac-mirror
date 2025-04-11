@@ -4,6 +4,11 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+##
+# @file test_raw_exchange.py
+# @test
+# A test for the raw exchange with python
+
 import numpy as np
 from scipy.sparse import csr_matrix
 

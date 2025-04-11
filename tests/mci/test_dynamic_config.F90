@@ -2,6 +2,11 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \file test_dynamic_config.F90
+!! \test
+!! This example tests the usage of the interface for the
+!! dynamic configuration.
+
 #include "test_macros.inc"
 
 #define YAC_RAD (0.01745329251994329576923690768489d0) ! M_PI / 180

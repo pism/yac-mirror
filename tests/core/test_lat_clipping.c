@@ -13,6 +13,11 @@
 #include "area.h"
 #include "test_common.h"
 
+/** \file test_lat_clipping.c
+ *  \test
+ * Test for \ref yac_cell_lat_clipping routine.
+ */
+
 static void test_lat_clipping(struct yac_grid_cell cells,
                               double deg_lat_bounds[2],
                               struct yac_grid_cell * ref_cells,

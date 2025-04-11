@@ -4,6 +4,10 @@
 
 #include "test_macros.inc"
 
+!> \file test_read_icon_parallel.F90
+!! \test
+!! This contains examples for parallel use of yac_read_icon_basic_grid_data.
+
 PROGRAM main
 
   USE, INTRINSIC :: iso_c_binding

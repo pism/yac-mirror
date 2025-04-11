@@ -15,6 +15,12 @@
 #include "generate_cubed_sphere.h"
 #include "test_function.h"
 
+/** \file test_restart2.c
+ *  \test
+ * This example simulates a bit more complex restart
+ * of a coupled configuration with a grid redefinition.
+ */
+
 #define DUMMY_VALUE (-1337.0)
 
 static void run_setup(char local_comp_id, char comp_groups[2][2]);

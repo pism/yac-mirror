@@ -17,6 +17,11 @@
 #include "geometry.h"
 #include "io_utils.h"
 
+/** \file test_couple_config.c
+ *  \test
+ * This example tests the generation of a coupling configuration.
+ */
+
 char const * ref_start_datetime ="2008-03-09T16:05:07.000";
 char const * ref_end_datetime = "2008-03-10T16:05:07.000";
 

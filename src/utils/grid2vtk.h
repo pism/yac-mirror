@@ -10,13 +10,6 @@
 
 // YAC PUBLIC HEADER START
 
-/** \example test_grid2vtk.c
- * This contains some examples on how to use the
- * \ref yac_write_basic_grid_data_to_file and
- * \ref yac_write_grid_cells_to_file routine.
- */
-
-
 /**
  * writes a \ref yac_basic_grid_data "basic grid data" to file
  * @param[in] grid basic grid data

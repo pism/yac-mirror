@@ -15,6 +15,10 @@
 #include "test_common.h"
 #include "yac.h"
 
+/** \file test_dummy_coupling5_c.c
+ *  \test
+ */
+
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
 int main(int argc, char** argv) {

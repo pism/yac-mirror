@@ -11,6 +11,11 @@
 #include "tests.h"
 #include "geometry.h"
 
+/** \file test_area.c
+ *  \test
+ * A test area calculation routine.
+ */
+
 #define YAC_EARTH_RADIUS (6371.2290)
 
 static int compare_area(double a, double b);

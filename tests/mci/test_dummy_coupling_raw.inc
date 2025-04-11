@@ -2,6 +2,10 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \file test_dummy_coupling_raw.inc
+!! \test
+!! This test checks the raw data exchange feature.
+
 #ifndef TEST_PRECISION
 #error "TEST_PRECISION is not defined"
 #endif

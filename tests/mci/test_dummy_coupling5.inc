@@ -2,6 +2,10 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \file test_dummy_coupling5.inc
+!! \test
+!! Fortran version of \ref test_dummy_coupling5_c.c
+
 #include "test_macros.inc"
 
 #ifndef TEST_PRECISION

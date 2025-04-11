@@ -9,6 +9,11 @@
 #include "tests.h"
 #include "yac_mpi_internal.h"
 
+/** \file test_group_comm.c
+ *  \test
+ * This example tests the usage of the YAC group communicator interfaces.
+ */
+
 int main (void) {
 
   MPI_Init(NULL, NULL);

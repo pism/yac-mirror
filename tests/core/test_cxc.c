@@ -8,6 +8,11 @@
 #include "geometry.h"
 #include "test_cxc.h"
 
+/** \file test_cxc.c
+ *  \test
+ * A test for cell intersections.
+ */
+
 enum {
   error = -1,
   p_on_a = 1,

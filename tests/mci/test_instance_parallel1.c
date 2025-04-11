@@ -24,6 +24,12 @@
 #include "event.h"
 #include "geometry.h"
 
+/** \file test_instance_parallel1.c
+ *  \test
+ * This example show how to set up a YAC instance. It uses three
+ * processes.
+ */
+
 static void compute_weights_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,

@@ -7,10 +7,6 @@
 
 #include "yaxt.h"
 
-/** \example test_interpolation_exchange.c
- * This example show how to use interpolation exchanges.
- */
-
 enum YAC_INTERP_EXCH_STATUS {
   YAC_INTERP_EXCH_IDLE     = 0,
   YAC_INTERP_EXCH_WAIT_PUT = 1,

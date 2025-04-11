@@ -7,34 +7,6 @@
 
 // YAC PUBLIC HEADER START
 
-/** \example test_interpolation_parallel1_c.c
- * A test for internal interpolation routines.
- */
-
-/** \example test_interpolation_parallel1.F90
- * A test for internal interpolation routines.
- */
-
-/** \example test_interpolation_parallel2.c
- * A test for internal interpolation routines.
- */
-
-/** \example test_interpolation_parallel3.c
- * A test for internal interpolation routines.
- */
-
-/** \example test_interpolation_parallel4.c
- * A test for internal interpolation routines.
- */
-
-/** \example test_interpolation_parallel5.c
- * A test for internal interpolation routines.
- */
-
-/** \example test_interpolation_parallel6.c
- * A test for internal interpolation routines.
- */
-
 #include <yaxt.h>
 #include <math.h>
 

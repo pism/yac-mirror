@@ -2,76 +2,6 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
-!> \example test_dummy_coupling_dble.F90
-!! This example simulates a whole model setup with three components (ocean,
-!! atmosphere, io). It uses one process for each component.
-
-!> \example test_dummy_coupling_real.F90
-!! This example simulates a whole model setup with three components (ocean,
-!! atmosphere, io). It uses one process for each component.
-
-!> \example test_dummy_coupling.inc
-!! This example simulates a whole model setup with three components (ocean,
-!! atmosphere, io). It uses one process for each component.
-
-!> \example test_dummy_coupling3_dble.F90
-!! Fortran version of \ref test_dummy_coupling3_c.c
-
-!> \example test_dummy_coupling3_real.F90
-!! Fortran version of \ref test_dummy_coupling3_c.c
-
-!> \example test_dummy_coupling3.inc
-!! Fortran version of \ref test_dummy_coupling3_c.c
-
-!> \example test_dummy_coupling5_dble.F90
-!! Fortran version of \ref test_dummy_coupling5_c.c
-
-!> \example test_dummy_coupling5_real.F90
-!! Fortran version of \ref test_dummy_coupling5_c.c
-
-!> \example test_dummy_coupling5.inc
-!! Fortran version of \ref test_dummy_coupling5_c.c
-
-!> \example test_dummy_coupling6_dble.F90
-!! Fortran version of \ref test_dummy_coupling6_c.c
-
-!> \example test_dummy_coupling6_real.F90
-!! Fortran version of \ref test_dummy_coupling6_c.c
-
-!> \example test_dummy_coupling6.inc
-!! Fortran version of \ref test_dummy_coupling6_c.c
-
-!> \example test_dummy_coupling7_dble.F90
-!! This test checks the frac mask feature.
-
-!> \example test_dummy_coupling7_real.F90
-!! This test checks the frac mask feature.
-
-!> \example test_dummy_coupling7.inc
-!! This test checks the frac mask feature.
-
-!> \example test_dummy_coupling9.F90
-!! This test checks the setting and usage of named masks.
-
-!> \example test_dummy_coupling_raw_dble.F90
-!! This test checks the raw data exchange feature.
-
-!> \example test_dummy_coupling_raw_real.F90
-!! This test checks the raw data exchange feature.
-
-!> \example test_dummy_coupling_raw.inc
-!! This test checks the raw data exchange feature.
-
-!> \example test_restart_dble.F90
-!! Fortran version of \ref test_restart_c.c
-
-!> \example test_dynamic_config.F90
-!! This example tests the usage of the interface for the
-!! dynamic configuration.
-
-!> \example test_query_routines.F90
-!! This example tests query interface routines.
-
 #ifdef HAVE_CONFIG_H
 ! Get the definition of the 'YAC_MPI_FINT_FC_KIND' macro.
 #include "config.h"
@@ -288,10 +218,6 @@ module yac
   !!
   !----------------------------------------------------------------------
 
-
-  !> \example test_mpi_handshake.F90
-  !! Fortran version of \ref test_mpi_handshake_c.c
-
   interface yac_fmpi_handshake
     subroutine yac_fmpi_handshake ( comm, group_names, group_comms )
       import :: YAC_MAX_CHARLEN
@@ -308,12 +234,6 @@ module yac
   !!   Fortran interface for the coupler initialisation
   !!
   !----------------------------------------------------------------------
-
-  !> \example test_init_final.F90
-  !! This contains an example on how to use yac_finit and yac_ffinalize.
-
-  !> \example test_init_comm_final.F90
-  !! This contains an example on how to use yac_finit_comm and yac_ffinalize.
 
   interface yac_finit_comm
 
@@ -492,9 +412,6 @@ module yac
   !!
   !----------------------------------------------------------------------
 
-  !> \example test_version.F90
-  !! Test for correct setting of YAC version.
-
   interface
      function yac_fget_version () result (version_string)
      character(len=:), ALLOCATABLE :: version_string
@@ -525,9 +442,6 @@ module yac
      END SUBROUTINE yac_fpredef_comp_instance
 
   END INTERFACE yac_fpredef_comp
-
-  !> \example test_def_comps.F90
-  !! This contains an example on how to use yac_fdef_comp.
 
   interface yac_fdef_comp
 
@@ -592,9 +506,6 @@ module yac
     end subroutine yac_fdef_comp_dummy_instance
 
   end interface yac_fdef_comp_dummy
-
-  !> \example test_def_datetime.F90
-  !! This shows how to use yac_fdef_datetime.
 
   !----------------------------------------------------------------------
   !>
@@ -672,15 +583,6 @@ module yac
      end function yac_fget_end_datetime_instance
 
   end interface yac_fget_end_datetime
-
-  !> \example test_def_grid_real.F90
-  !! This shows how to use yac_fdef_grid
-
-  !> \example test_def_grid_dble.F90
-  !! This shows how to use yac_fdef_grid
-
-  !> \example test_def_grid.inc
-  !! This shows how to use yac_fdef_grid
 
   !----------------------------------------------------------------------
   !>
@@ -1246,15 +1148,6 @@ module yac
 
   end interface yac_fdef_grid
 
-  !> \example test_def_points_real.F90
-  !! This shows how to use yac_fdef_points.
-
-  !> \example test_def_points_dble.F90
-  !! This shows how to use yac_fdef_points.
-
-  !> \example test_def_points.inc
-  !! This shows how to use yac_fdef_points.
-
   !----------------------------------------------------------------------
   !>
   !!   Fortran interface for the definition of points
@@ -1484,9 +1377,6 @@ module yac
   !!   Fortran interface for the definition of masks
   !!
   !----------------------------------------------------------------------
-
-  !> \example test_def_mask.F90
-  !! This contains an example on how to use yac_fdef_mask.
 
   interface yac_fdef_mask
 
@@ -4119,9 +4009,6 @@ module yac
  end interface
 
 ! --- ISO_C interface -------------------------------------------------
-
-  !> \example test_abort.F90
-  !! This contains an example on how to use yac_abort_message.
 
   interface
 

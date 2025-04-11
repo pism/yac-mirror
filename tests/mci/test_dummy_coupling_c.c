@@ -12,6 +12,12 @@
 #include "yac.h"
 #include "basic_grid.h"
 
+/** \file test_dummy_coupling_c.c
+ *  \test
+ * This example simulates a whole model setup with three components (ocean,
+ * atmosphere, io). It uses one process for each component.
+ */
+
 struct {
   char const * name;
   int collection_size;

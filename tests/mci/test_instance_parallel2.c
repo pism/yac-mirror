@@ -17,6 +17,12 @@
 #include "yac_mpi.h"
 #include "event.h"
 
+/** \file test_instance_parallel2.c
+ *  \test
+ * This example show how to set up a YAC instance. It uses nine
+ * processes.
+ */
+
 static void check_constructor(void * user_data);
 
 static void check_do_search(

@@ -94,84 +94,11 @@ extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight f
 
 #define YAC_MAX_CHARLEN (132)
 
-/** \example test_dummy_coupling_c.c
- * This example simulates a whole model setup with three components (ocean,
- * atmosphere, io). It uses one process for each component.
- */
-
-/** \example test_dummy_coupling2_c.c
- * This example simulates a whole model setup with two components (ocean,
- * atmosphere) where rank 2 is shared by both components.
- */
-
-/** \example test_dummy_coupling3_c.c
- * This test checks the support for multiple parallel YAC instances.
- * There are three main components and one dummy component. The dummy component
- * does not take part in any coupling. YAC instances are used.
- */
-
-/** \example test_dummy_coupling4_c.c
- * This test checks the various aggregation options.
- */
-
-/** \example test_dummy_coupling5_c.c
- */
-
-/** \example test_dummy_coupling6_c.c
- */
-
-/** \example test_dummy_coupling7_c.c
- * This test checks the frac mask feature.
- */
-
-/** \example test_dummy_coupling8_c.c
- * This test checks the frac mask feature for aggregated fields.
- */
-
-/** \example test_dummy_coupling9_c.c
- * This test checks the setting and usage of named masks.
- */
-
-/** \example test_dummy_coupling_raw_c.c
- * This test checks the raw data exchange feature.
- */
-
-/** \example test_restart_c.c
- * This example simulates a restart of a
- * coupled configuration with a grid redefinition.
- */
-
-/** \example test_restart2.c
- * This example simulates a bit more complex restart
- * of a coupled configuration with a grid redefinition.
- */
-
-/** \example test_dynamic_config_c.c
- * This example tests the usage of the interface for the
- * dynamic configuration.
- */
-
-/** \example test_mpi_error.c
- * This example tests the yac_mpi_error interface.
- */
-
-/** \example test_multithreading.c
- * This example tests multithreading with YAC.
- */
-
-/** \example test_query_routines_c.c
- * This example tests query interface routines.
- */
-
 /* -----------------------------------------------------------------------------
 
     C and Fortran description of the user API
 
    ----------------------------------------------------------------------------- */
-
-/** \example test_mpi_handshake_c.c
- * This examples demonstrates the usage of the MPI handshake algorithm.
- */
 
 /** MPI Handshake (\ref mpi_handshake_detail)
 

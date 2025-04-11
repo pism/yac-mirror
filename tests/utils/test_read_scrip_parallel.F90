@@ -4,6 +4,10 @@
 
 #include "test_macros.inc"
 
+!> \file test_read_scrip_parallel.F90
+!! \test
+!! This contains Fortran examples for yac_read_scrip_basic_grid_parallel
+
 PROGRAM main
 
   USE, INTRINSIC :: iso_c_binding

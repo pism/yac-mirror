@@ -4,6 +4,11 @@
 
 #include "test_macros.inc"
 
+!> \file test_fortran_api.F90
+!! \test
+!! This example tests the usage of the Fortran interface of the
+!! YAC core.
+
 #define NOP(x) associate( x => x ); end associate
 
 PROGRAM main

@@ -11,6 +11,11 @@
 #include "geometry.h"
 #include "tests.h"
 
+/** \file test_common.c
+ *  \test
+ * A test for test-internal functions - not relevant for the external user.
+ */
+
 static struct yac_grid_cell generate_cell_func(
   double * lon, double * lat, enum yac_edge_type * edge_type,
   size_t num_corners, void (*fun_LLtoXYZ)(double,double,double[])) {

@@ -7,6 +7,11 @@
 #include "tests.h"
 #include "interp_stack_config.h"
 
+/** \file test_interp_stack_config.c
+ *  \test
+ * Tests for interpolation stack interface routines.
+ */
+
 #define ARGS(...) __VA_ARGS__
 #define _GET_NTH_ARG(_1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, N, ...) N
 #define EXPAND(x) x

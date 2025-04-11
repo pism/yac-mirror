@@ -19,6 +19,11 @@
 #include <yaxt.h>
 #include <netcdf.h>
 
+/** \file test_interp_method_spmap_parallel.c
+ *  \test
+ * A test for the parallel source point mapping interpolation method.
+ */
+
 enum yac_interp_spmap_weight_type weight_types[] = {
   YAC_INTERP_SPMAP_AVG,
   YAC_INTERP_SPMAP_DIST

@@ -6,10 +6,6 @@
 
 // YAC PUBLIC HEADER START
 
-/** \example test_read_fesom.c
- * This contains examples for yac_read_fesom_basic_grid_data.
- */
-
 /**
  * reads in an fesom grid netcdf file and generates a struct
  * %yac_basic_grid_data from it

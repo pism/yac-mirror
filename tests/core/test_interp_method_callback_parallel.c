@@ -18,6 +18,11 @@
 #include <yaxt.h>
 #include <netcdf.h>
 
+/** \file test_interp_method_callback_parallel.c
+ *  \test
+ * A test for the parallel callback interpolation method.
+ */
+
 struct grid_info {
   size_t * cell_to_vertex;
   yac_int * vertex_ids;

@@ -8,22 +8,6 @@
 
 #include <mpi.h>
 
-/** \example test_read_icon_c.c
- * This contains examples for yac_read_icon_basic_grid_data.
- */
-
-/** \example test_read_icon.F90
- * This contains examples for yac_read_icon_basic_grid_data.
- */
-
-/** \example test_read_icon_parallel_c.c
- * This contains examples for parallel use of yac_read_icon_basic_grid_data.
- */
-
-/** \example test_read_icon_parallel.F90
- * This contains examples for parallel use of yac_read_icon_basic_grid_data.
- */
-
 /**
  * reads in an icon grid netcdf file and generates a struct
  * %yac_basic_grid_data from it

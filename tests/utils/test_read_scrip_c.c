@@ -14,6 +14,11 @@
 #include "grid2vtk.h"
 #include "io_utils.h"
 
+/** \file test_read_scrip_c.c
+ *  \test
+ * This contains examples for yac_read_scrip_basic_grid
+ */
+
 // #define HAVE_OASIS_FILES
 // #define WRITE_VTK_GRID_FILE
 #define DUMMY_GRID_NAME ("dummy_grid")

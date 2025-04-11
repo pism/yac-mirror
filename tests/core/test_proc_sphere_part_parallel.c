@@ -11,6 +11,11 @@
 #include "proc_sphere_part.h"
 #include "yac_mpi.h"
 
+/** \file test_proc_sphere_part_parallel.c
+ *  \test
+* This contains a test of the proc_sphere_part grid search algorithm.
+*/
+
 int main(void) {
 
   MPI_Init(NULL, NULL);

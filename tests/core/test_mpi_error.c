@@ -7,6 +7,11 @@
 
 #include "yac_mpi_common.h"
 
+/** \file test_mpi_error.c
+ *  \test
+ * This example tests the yac_mpi_error interface.
+ */
+
 int main (void) {
 
   MPI_Init(NULL, NULL);

@@ -4,6 +4,11 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+##
+# @file test_coroutines.py
+# @test
+# A test using coroutines with asyncio
+
 import yac
 import numpy as np
 import asyncio

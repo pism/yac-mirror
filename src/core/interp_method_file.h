@@ -9,10 +9,6 @@
 
 // YAC PUBLIC HEADER START
 
-/** \example test_interp_method_file_parallel.c
- * A test for the parallel file interpolation method.
- */
-
 enum yac_interp_file_on_missing_file {
   YAC_INTERP_FILE_MISSING_ERROR = 0, //!< abort on missing file
   YAC_INTERP_FILE_MISSING_CONT  = 1, //!< continue on missing file

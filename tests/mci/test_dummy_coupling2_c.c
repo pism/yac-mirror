@@ -18,6 +18,12 @@
 #include "test_function.h"
 #include "tests.h"
 
+/** \file test_dummy_coupling2_c.c
+ *  \test
+ * This example simulates a whole model setup with two components (ocean,
+ * atmosphere) where rank 2 is shared by both components.
+ */
+
 #define DUMMY_VALUE (-1337.0)
 
 struct field_config {

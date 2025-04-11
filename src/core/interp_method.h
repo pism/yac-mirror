@@ -11,10 +11,6 @@
 
 // YAC PUBLIC HEADER START
 
-/** \example test_interp_method_parallel.c
- * A test for general functional of "abstract" interp_method type.
- */
-
 struct interp_method;
 
 struct yac_interp_weights * yac_interp_method_do_search(

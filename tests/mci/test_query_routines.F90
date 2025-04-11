@@ -2,6 +2,10 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \file test_query_routines.F90
+!! \test
+!! This example tests query interface routines.
+
 #include "test_macros.inc"
 
 PROGRAM test_query_routines

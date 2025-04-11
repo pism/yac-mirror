@@ -10,6 +10,11 @@
 #include "read_cube_csv_grid.h"
 #include "grid2vtk.h"
 
+/** \file test_read_cube_csv.c
+ *  \test
+ * This contains examples for yac_read_cube_csv_grid.
+ */
+
 int main(int argc, char** argv) {
 
   if (argc != 2) {

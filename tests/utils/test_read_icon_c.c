@@ -11,6 +11,11 @@
 #include "grid2vtk.h"
 #include "io_utils.h"
 
+/** \file test_read_icon_c.c
+ *  \test
+ * This contains examples for yac_read_icon_basic_grid_data.
+ */
+
 int main(int argc, char** argv) {
 
    if (argc != 2) {

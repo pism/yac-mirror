@@ -13,6 +13,11 @@
 #include "geometry.h"
 #include "test_common.h"
 
+/** \file test_partial_areas.c
+ *  \test
+ * Tests for \ref yac_compute_overlap_areas routine.
+ */
+
 static void check_partial_areas_deg(
   double * tgt_lon, double * tgt_lat,
   enum yac_edge_type * tgt_edges, int tgt_count,

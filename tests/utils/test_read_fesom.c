@@ -14,6 +14,11 @@
 #include "grid2vtk.h"
 #include "io_utils.h"
 
+/** \file test_read_fesom.c
+ *  \test
+ * This contains examples for yac_read_fesom_basic_grid_data.
+ */
+
 static void write_dummy_grid_file(char * name);
 static void check_grid(struct yac_basic_grid_data grid);
 

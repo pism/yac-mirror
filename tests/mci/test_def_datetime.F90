@@ -2,6 +2,10 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \file test_def_datetime.F90
+!! \test
+!! This shows how to use yac_fdef_datetime.
+
 #include "test_macros.inc"
 
 PROGRAM test_def_datetime

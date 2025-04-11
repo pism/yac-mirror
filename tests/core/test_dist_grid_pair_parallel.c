@@ -17,6 +17,11 @@
 #include "dist_grid_utils.h"
 #include "io_utils.h"
 
+/** \file test_dist_grid_pair_parallel.c
+ *  \test
+ * A test for distributed grid pairs.
+ */
+
 static void get_basic_grid_data(
   char * filename, size_t * num_cells, size_t * num_vertices,
   size_t * num_edges);

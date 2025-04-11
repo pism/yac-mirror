@@ -37,10 +37,6 @@ static char const * cmd;
     } \
   }
 
-/** \example test_debug_grid2vtk.c
- * A test for debug_grid2vtk utility program.
- */
-
 static void parse_arguments(int argc, char ** argv,
                             char const ** grid_filename,
                             char const ** grid_name,

@@ -9,6 +9,11 @@
 #include "tests.h"
 #include "utils_common.h"
 
+/** \file test_openmp.c
+ *  \test
+ * A test for YAC OpenMP macros.
+ */
+
 int main (int argc, char** argv) {
 
   if (argc != 2) PUT_ERR("wrong number of arguments");

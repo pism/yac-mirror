@@ -9,6 +9,13 @@
 #include "grid2vtk.h"
 #include "io_utils.h"
 
+/** \file test_grid2vtk.c
+ *  \test
+ * This contains some examples on how to use the
+ * \ref yac_write_basic_grid_data_to_file and
+ * \ref yac_write_grid_cells_to_file routine.
+ */
+
 int main(void) {
 
   {

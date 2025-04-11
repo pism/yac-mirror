@@ -4,6 +4,11 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+##
+# @file test_interface.py
+# @test
+# A test for the python interface
+
 import yac
 from mpi4py import MPI
 import numpy as np

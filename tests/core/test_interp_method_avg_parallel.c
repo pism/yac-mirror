@@ -19,6 +19,11 @@
 #include <yaxt.h>
 #include <netcdf.h>
 
+/** \file test_interp_method_avg_parallel.c
+ *  \test
+ * A test for the parallel average interpolation method.
+ */
+
 enum yac_interp_weights_reorder_type reorder_types[] =
   {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 size_t num_reorder_types = sizeof(reorder_types) / sizeof(reorder_types[0]);

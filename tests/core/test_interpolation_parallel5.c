@@ -22,6 +22,11 @@
 #include "interp_method_fixed.h"
 #include "interp_method_nnn.h"
 
+/** \file test_interpolation_parallel5.c
+ *  \test
+ * A test for internal interpolation routines.
+ */
+
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
 int main(int argc, char *argv[]) {

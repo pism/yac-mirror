@@ -11,10 +11,6 @@
 
 struct interp_method * yac_interp_method_hcsbb_new();
 
-/** \example test_interp_method_hcsbb_parallel.c
- * A test for the parallel Hybrid cubic spherical Bernstein-Bezier interpolation method.
- */
-
 // YAC PUBLIC HEADER STOP
 
 #endif // INTERP_METHOD_HCSBB_H

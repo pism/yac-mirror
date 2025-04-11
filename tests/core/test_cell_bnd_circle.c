@@ -10,6 +10,11 @@
 #include "grid_cell.h"
 #include "test_common.h"
 
+/** \file test_cell_bnd_circle.c
+ *  \test
+ * These are some examples on how to use \ref yac_get_cell_bounding_circle.
+ */
+
 double const tol = 1.0e-10;
 
 static void check_latlon_cell(double * coordinates_x, double * coordinates_y);

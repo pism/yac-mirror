@@ -2,6 +2,10 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \file test_read_icon.F90
+!! \test
+!! This contains examples for yac_read_icon_basic_grid_data.
+
 #include "test_macros.inc"
 
 PROGRAM main

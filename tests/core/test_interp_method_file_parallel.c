@@ -21,6 +21,11 @@
 #include <yaxt.h>
 #include <netcdf.h>
 
+/** \file test_interp_method_file_parallel.c
+ *  \test
+ * A test for the parallel file interpolation method.
+ */
+
 double const tol = 1e-7;
 double const err_tol = 1e-14;
 

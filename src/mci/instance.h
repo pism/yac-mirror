@@ -10,26 +10,6 @@
 #include "component.h"
 #include "couple_config.h"
 
-/** \example test_instance_parallel1.c
- * This example show how to set up a YAC instance. It uses three
- * processes.
- */
-
-/** \example test_instance_parallel2.c
- * This example show how to set up a YAC instance. It uses nine
- * processes.
- */
-
-/** \example test_instance_parallel3.c
- * This example show how to set up a YAC instance. It uses nine
- * processes.
- */
-
-/** \example test_instance_parallel4.c
- * This example show how to set up a YAC instance. It uses nine
- * processes.
- */
-
 #define YAC_INSTANCE_CONFIG_OUTPUT_REF_COMP "comp"
 #define YAC_INSTANCE_CONFIG_OUTPUT_REF_SYNC "sync"
 #define YAC_INSTANCE_CONFIG_OUTPUT_REF_ENDDEF "enddef"

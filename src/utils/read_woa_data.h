@@ -9,10 +9,6 @@
 
 // YAC PUBLIC HEADER START
 
-/** \example test_read_woa_data.c
- * This contains examples for read_woa_data.
- */
-
 /** \file read_woa_data.h
   * \brief general routines for reading WOA output NetCDF files
   *

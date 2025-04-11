@@ -13,6 +13,11 @@
 #include "test_common.h"
 #include "yac.h"
 
+/** \file test_dummy_coupling8_c.c
+ *  \test
+ * This test checks the frac mask feature for aggregated fields.
+ */
+
 enum {
   NUM_FIELDS = 5,
   COLLECTION_SIZE = 3,

@@ -7,6 +7,11 @@
 #include "geometry.h"
 #include "test_common.h"
 
+/** \file test_point_in_cell.c
+ *  \test
+ * This contains examples on how to use point_in_cell.
+ */
+
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
 int main (void) {

@@ -10,10 +10,6 @@
 #include "mtime_eventHandling.h"
 #include "couple_config.h"
 
-/** \example test_events.c
- * This show how to work with events.
- */
-
 enum yac_action_type {
   NONE               = 0,
   REDUCTION          = 1,

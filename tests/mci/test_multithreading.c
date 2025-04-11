@@ -10,6 +10,11 @@
 
 #include "yac.h"
 
+/** \file test_multithreading.c
+ *  \test
+ * This example tests multithreading with YAC.
+ */
+
 int comp_id, grid_id, point_id, field_id1, field_id2, interp_stack_id;
 
 void defs(const char* comp_name){

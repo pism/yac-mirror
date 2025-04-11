@@ -20,6 +20,11 @@
 
 #include <mpi.h>
 
+/** \file test_read_icon_parallel_c.c
+ *  \test
+ * This contains examples for parallel use of yac_read_icon_basic_grid_data.
+ */
+
 int main(void) {
 
   MPI_Init(NULL, NULL);

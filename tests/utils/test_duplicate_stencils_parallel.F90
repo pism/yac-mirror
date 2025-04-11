@@ -2,6 +2,10 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \file test_duplicate_stencils_parallel.F90
+!! \test
+!! Fortran test for stencil duplication.
+
 #include "test_macros.inc"
 
 PROGRAM main

@@ -13,6 +13,11 @@
 #include "area.h"
 #include "test_common.h"
 
+/** \file test_clipping.c
+ *  \test
+ * Test for \ref yac_cell_clipping routine.
+ */
+
 #define TEST_GROUP_START() \
   {++test_major_idx; test_minor_idx = 0;}
 #define TEST_START(DESC) \

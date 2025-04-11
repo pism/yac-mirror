@@ -38,10 +38,6 @@ enum yac_interpolation_list {
    YAC_NEAREST_CORNER_CELLS  = 12,
 };
 
-/** \example test_interp_stack_config.c
- * Tests for interpolation stack interface routines.
- */
-
 struct yac_interp_stack_config;
 union yac_interp_stack_config_entry;
 

@@ -6,6 +6,11 @@
 #error "TEST_PRECISION is not defined"
 #endif
 
+!> \file test_dummy_coupling.inc
+!! \test
+!! This example simulates a whole model setup with three components (ocean,
+!! atmosphere, io). It uses one process for each component.
+
 ! ------------------------------------------------------------------------
 
 #include "test_macros.inc"

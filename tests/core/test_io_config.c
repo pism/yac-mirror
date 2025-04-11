@@ -11,6 +11,12 @@
 #include "test_common.h"
 #include "io_utils.h"
 
+/** \file test_io_config.c
+ *  \test
+ * A test for the configuration of the parallel io settings via
+ * environment variables.
+ */
+
 static void check_io_config(
   MPI_Comm comm, int ref_local_is_io, int * ref_io_ranks, int ref_num_io_ranks);
 static void generate_node_wise_ref_data(

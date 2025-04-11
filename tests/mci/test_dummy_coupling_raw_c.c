@@ -12,6 +12,11 @@
 #include "test_common.h"
 #include "yac.h"
 
+/** \file test_dummy_coupling_raw_c.c
+ *  \test
+ * This test checks the raw data exchange feature.
+ */
+
 #define RAD (0.01745329251994329576923690768489) // M_PI / 180
 #define FRAC_MASK_TOL (1e-12)
 #define RESULT_TOL (1e-2)

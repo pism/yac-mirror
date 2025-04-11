@@ -8,6 +8,11 @@
 #include "area.h"
 #include "test_common.h"
 
+/** \file test_compute_overlap_area.c
+ *  \test
+ * Test for \ref yac_compute_overlap_areas routine.
+ */
+
 static enum yac_edge_type gc_edges[] =
   {YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
    YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,

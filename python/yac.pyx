@@ -2,18 +2,6 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-##
-# @example test_coroutines.py
-# A test using coroutines with asyncio
-
-##
-# @example test_interface.py
-# A test for the python interface
-
-##
-# @example test_raw_exchange.py
-# A test for the raw exchange with python
-
 import cython
 from enum import Enum
 import numpy as _np

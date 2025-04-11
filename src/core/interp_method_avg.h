@@ -9,10 +9,6 @@
 
 // YAC PUBLIC HEADER START
 
-/** \example test_interp_method_avg_parallel.c
- * A test for the parallel average interpolation method.
- */
-
 enum yac_interp_avg_weight_type {
   YAC_INTERP_AVG_ARITHMETIC  = 0,  // simple average
   YAC_INTERP_AVG_DIST = 1, // distance weighted

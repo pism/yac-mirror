@@ -7,6 +7,11 @@
 #include "geometry.h"
 #include "tests.h"
 
+/** \file test_angle.c
+ *  \test
+ * This contains some tests for angle calculations of \ref geometry.h.
+ */
+
 #ifndef M_SQRT3_4
 #define M_SQRT3_4 (0.866025403784438646764) /* sqrt(0.75) */
 #endif

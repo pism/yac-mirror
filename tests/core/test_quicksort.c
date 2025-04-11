@@ -7,6 +7,10 @@
 #include "utils_core.h"
 #include "tests.h"
 
+/** \file test_quicksort.c
+ *  \test
+ * This contains an example of how to use quicksort_index.
+ */
 
 int main (void) {
 

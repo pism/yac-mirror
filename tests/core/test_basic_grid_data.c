@@ -14,6 +14,11 @@
 #include "area.h"
 #include "test_common.h"
 
+/** \file test_basic_grid_data.c
+ *  \test
+ *  Test for basic_grid_data data structure.
+ */
+
 enum grid_type {
 
    REG2D,

@@ -15,6 +15,11 @@
 #include "component.h"
 #include "couple_config.h"
 
+/** \file test_component_config.c
+ *  \test
+* This contains a test of the component_config interface routines.
+*/
+
 static struct yac_couple_config * generate_couple_config(
   char ** comp_names, size_t count);
 

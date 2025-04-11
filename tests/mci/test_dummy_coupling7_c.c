@@ -10,6 +10,11 @@
 #include "tests.h"
 #include "yac.h"
 
+/** \file test_dummy_coupling7_c.c
+ *  \test
+ * This test checks the frac mask feature.
+ */
+
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
 static void run_comp_a(int with_field_mask, int exchange_type);

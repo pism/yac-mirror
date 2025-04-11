@@ -13,6 +13,12 @@
 #include "yac_core.h"
 #include "io_utils.h"
 
+/** \file test_dynamic_config_c.c
+ *  \test
+ * This example tests the usage of the interface for the
+ * dynamic configuration.
+ */
+
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
 static void gen_weight_file(void);

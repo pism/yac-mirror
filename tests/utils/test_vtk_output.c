@@ -10,6 +10,11 @@
 #include "test_function.h"
 #include "geometry.h"
 
+/** \file test_vtk_output.c
+ *  \test
+ * Test for vtk output utility functions.
+ */
+
 int main (void) {
 
   {

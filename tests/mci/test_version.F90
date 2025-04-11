@@ -2,6 +2,10 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \file test_version.F90
+!! \test
+!! Test for correct setting of YAC version.
+
 #include "yac_config.h"
 
 #include "test_macros.inc"

@@ -9,14 +9,6 @@
 
 // YAC PUBLIC HEADER START
 
-/** \example test_duplicate_stencils_parallel_c.c
- * Test for stencil duplication.
- */
-
-/** \example test_duplicate_stencils_parallel.F90
- * Fortran test for stencil duplication.
- */
-
 /**
  * Duplicates stencils for specified target points in a yac_interp_weights
  * data structure.

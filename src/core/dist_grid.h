@@ -11,15 +11,6 @@
 
 // YAC PUBLIC HEADER START
 
-/** \example test_dist_grid_pair_parallel.c
- * A test for distributed grid pairs.
- */
-
-/** \example test_dist_grid_utils.c
- * Tests utitily routines that generate basic grids used by
- * distributed grid tests.
- */
-
 struct yac_dist_grid_pair;
 
 /**

@@ -16,6 +16,12 @@
 #include "yaxt.h"
 #include "yac_mpi.h"
 
+/** \file test_instance_parallel4.c
+ *  \test
+ * This example show how to set up a YAC instance. It uses nine
+ * processes.
+ */
+
 static char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
 
 void check_comm(

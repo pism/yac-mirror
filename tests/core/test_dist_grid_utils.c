@@ -8,6 +8,12 @@
 #include "tests.h"
 #include "geometry.h"
 
+/** \file test_dist_grid_utils.c
+ *  \test
+ * Tests utitily routines that generate basic grids used by
+ * distributed grid tests.
+ */
+
 static void check_basic_grid_data(
   struct yac_basic_grid_data grid_data,
   struct yac_basic_grid_data ref_grid_data);

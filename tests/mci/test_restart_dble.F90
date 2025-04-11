@@ -2,6 +2,10 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \file test_restart_dble.F90
+!! \test
+!! Fortran version of \ref test_restart_c.c
+
 #define DUMMY_VALUE (-1337.0d0)
 
 #include "test_macros.inc"

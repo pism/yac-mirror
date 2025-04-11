@@ -67,10 +67,6 @@
 #include "basic_grid.h"
 #include "geometry.h"
 
-/** \example test_bnd_sphere_part.c
- * This contains a test of the bounding circle sphere part algorithm.
- */
-
 struct point_sphere_part_search;
 
 struct point_sphere_part_search * yac_point_sphere_part_search_new (

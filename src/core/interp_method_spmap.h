@@ -9,10 +9,6 @@
 
 // YAC PUBLIC HEADER START
 
-/** \example test_interp_method_spmap_parallel.c
- * A test for the parallel source point mapping interpolation method.
- */
-
 enum yac_interp_spmap_weight_type {
   YAC_INTERP_SPMAP_AVG  = 0, // simple average
   YAC_INTERP_SPMAP_DIST = 1, // distance weighted

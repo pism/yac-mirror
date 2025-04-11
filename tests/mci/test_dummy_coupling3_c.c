@@ -22,6 +22,13 @@
 
 #include "tests.h"
 
+/** \file test_dummy_coupling3_c.c
+ *  \test
+ * This test checks the support for multiple parallel YAC instances.
+ * There are three main components and one dummy component. The dummy component
+ * does not take part in any coupling. YAC instances are used.
+ */
+
 #define DUMMY_VALUE (-1337.0)
 
 struct grid_data {

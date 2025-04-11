@@ -21,6 +21,11 @@
 #include "interp_method_avg.h"
 #include "interp_method_file.h"
 
+/** \file test_interpolation_parallel4.c
+ *  \test
+ * A test for internal interpolation routines.
+ */
+
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
 // needs to be a multiple of 2

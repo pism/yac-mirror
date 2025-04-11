@@ -17,6 +17,12 @@
 #include <mpi.h>
 #include <yaxt.h>
 
+
+/** \file test_interp_method_conserv_parallel.c
+ *  \test
+ * A test for the parallel conservative‚ interpolation method.
+ */
+
 char const src_grid_name[] = "src_grid";
 char const tgt_grid_name[] = "tgt_grid";
 

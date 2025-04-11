@@ -13,6 +13,11 @@
 #include "yac.h"
 #include "tests.h"
 
+/** \file test_mpi_handshake_c.c
+ *  \test
+ * This examples demonstrates the usage of the MPI handshake algorithm.
+ */
+
 int main (void) {
 
   MPI_Init(NULL, NULL);

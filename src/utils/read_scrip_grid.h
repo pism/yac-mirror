@@ -6,22 +6,6 @@
 
 // YAC PUBLIC HEADER START
 
-/** \example test_read_scrip_c.c
- * This contains examples for yac_read_scrip_basic_grid
- */
-
-/** \example test_read_scrip.F90
- * This contains Fortran examples for yac_read_scrip_basic_grid
- */
-
-/** \example test_read_scrip_parallel_c.c
- * This contains examples for yac_read_scrip_basic_grid_parallel
- */
-
-/** \example test_read_scrip_parallel.F90
- * This contains Fortran examples for yac_read_scrip_basic_grid_parallel
- */
-
 /**
  * reads in an grid in SCRIP format
  * @param[in] grid_filename    name of the SCRIP grid netcdf file

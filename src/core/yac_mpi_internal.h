@@ -27,10 +27,6 @@
 #error "YAC: unable to determine MPI data type for size_t"
 #endif
 
-/** \example test_group_comm.c
- * This example tests the usage of the YAC group communicator interfaces.
- */
-
 struct yac_group_comm {
   int start;
   int size;

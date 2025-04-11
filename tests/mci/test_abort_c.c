@@ -10,6 +10,11 @@
 #include "yac.h"
 #include "yac_core.h"
 
+/** \file test_abort_c.c
+ *  \test
+ * This contains an example of how to use yac_abort_message.
+ */
+
 static void custom_error_handler(
   MPI_Comm comm, const char * msg, const char * source, int line);
 

@@ -9,10 +9,6 @@
 
 #include "couple_config.h"
 
-/** \example test_component_config.c
-* This contains a test of the component_config interface routines.
-*/
-
 struct yac_component_config;
 
 struct yac_component_config * yac_component_config_new(

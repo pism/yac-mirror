@@ -18,6 +18,11 @@
 #include "dist_grid_utils.h"
 #include "yac_mpi.h"
 
+/** \file test_interp_grid_parallel.c
+ *  \test
+ * A test for parallel grid interpolation.
+ */
+
 static int check_global_ids(
   yac_int * global_ids, int count, int ref_global_count, MPI_Comm comm);
 static int compare_global_ids(

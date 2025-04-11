@@ -2,6 +2,10 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \file test_dummy_coupling9.F90
+!! \test
+!! This test checks the setting and usage of named masks.
+
 #include "test_macros.inc"
 
 #define NOP(x) associate( x => x ); end associate

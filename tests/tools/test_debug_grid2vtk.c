@@ -12,6 +12,11 @@
 #include "tests.h"
 #include "yac_core.h"
 
+/** \file test_debug_grid2vtk.c
+ *  \test
+ * A test for debug_grid2vtk utility program.
+ */
+
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
 #define TO_POINTER(a) (to_pointer(&a, sizeof(a)))

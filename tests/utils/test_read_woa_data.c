@@ -14,6 +14,11 @@
 #include "read_woa_data.h"
 #include "io_utils.h"
 
+/** \file test_read_woa_data.c
+ *  \test
+ * This contains examples for read_woa_data.
+ */
+
 #define LON (16)
 #define LAT (8)
 #define DEPTH (4)

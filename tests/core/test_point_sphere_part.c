@@ -13,6 +13,11 @@
 #include "sphere_part.h"
 #include "geometry.h"
 
+/** \file test_point_sphere_part.c
+ *  \test
+* This contains a test of the proc_sphere_part grid search algorithm.
+*/
+
 static void random_test(size_t const num_points);
 static void zero_point_test();
 static void single_point_test();

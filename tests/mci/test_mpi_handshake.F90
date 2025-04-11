@@ -2,6 +2,10 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \file test_mpi_handshake.F90
+!! \test
+!! Fortran version of \ref test_mpi_handshake_c.c
+
 #include "test_macros.inc"
 
 program test_mpi_handshake

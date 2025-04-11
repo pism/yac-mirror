@@ -12,6 +12,11 @@
 #include "interp_weights_internal.h"
 #include "duplicate_stencils.h"
 
+/** \file test_duplicate_stencils_parallel_c.c
+ *  \test
+ * Test for stencil duplication.
+ */
+
 static struct yac_basic_grid_data
   generate_dummy_grid_data(
     size_t local_num_cells, size_t global_num_cells, size_t num_cells_offset);

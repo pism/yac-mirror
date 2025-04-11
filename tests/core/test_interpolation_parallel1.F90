@@ -2,6 +2,10 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \file test_interpolation_parallel1.F90
+!! \test
+!! A test for internal interpolation routines.
+
 #include "test_macros.inc"
 
 PROGRAM main

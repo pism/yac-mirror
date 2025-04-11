@@ -13,6 +13,11 @@
 #include "test_common.h"
 #include "yac.h"
 
+/** \file test_dummy_coupling9_c.c
+ *  \test
+ * This test checks the setting and usage of named masks.
+ */
+
 enum {
   COLLECTION_SIZE = 3,
   NUM_POINTSETS = 1,

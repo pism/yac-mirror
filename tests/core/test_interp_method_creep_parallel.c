@@ -19,6 +19,11 @@
 #include <yaxt.h>
 #include <netcdf.h>
 
+/** \file test_interp_method_creep_parallel.c
+ *  \test
+ * A test for the parallel creep interpolation method.
+ */
+
 static char const * grid_names[2] = {"src_grid", "tgt_grid"};
 
 int main(void) {

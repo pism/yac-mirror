@@ -2,6 +2,10 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \file test_def_grid.inc
+!! \test
+!! This shows how to use yac_fdef_grid
+
 #include "test_macros.inc"
 
 #ifndef TEST_PRECISION

@@ -9,6 +9,11 @@
 
 #include "geometry.h"
 
+/** \file test_geometry.c
+ *  \test
+ * This contains some tests for basic routines of \ref geometry.h.
+ */
+
 int main (void) {
 
   {

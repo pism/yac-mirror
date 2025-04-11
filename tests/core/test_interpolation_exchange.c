@@ -15,6 +15,11 @@
 #include "test_common.h"
 #include "yaxt.h"
 
+/** \file test_interpolation_exchange.c
+ *  \test
+ * This example show how to use interpolation exchanges.
+ */
+
 static void check_exchange(
   struct yac_interpolation_exchange * exchange,
   int is_source, int is_target, int optional_put_get);

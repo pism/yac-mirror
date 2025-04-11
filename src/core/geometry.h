@@ -2,14 +2,6 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-/** \example test_geometry.c
- * This contains some tests for basic routines of \ref geometry.h.
- */
-
-/** \example test_angle.c
- * This contains some tests for angle calculations of \ref geometry.h.
- */
-
 #ifndef GEOMETRY_H
 #define GEOMETRY_H
 
@@ -64,11 +56,6 @@ struct bounding_circle {
    double sq_crd; // sq_crd = (chord)^2
 };
 
-/** \example test_circle.c
- * This contains some examples on how to use the yac_circle interfaces
- * routines.
- */
-
 enum yac_circle_type {
    GREAT_CIRCLE = YAC_GREAT_CIRCLE_EDGE,
    LAT_CIRCLE   = YAC_LAT_CIRCLE_EDGE,
@@ -94,10 +81,6 @@ struct yac_circle {
     } p;
   } data;
 };
-
-/** \example test_point_in_cell.c
- * This contains examples on how to use point_in_cell.
- */
 
 /**
  * checks whether a given point is within a given cell \n
@@ -175,10 +158,6 @@ int yac_intersect_vec (
   enum yac_edge_type edge_type_a, double const a[3], double const b[3],
   enum yac_edge_type edge_type_b, double const c[3], double const d[3],
   double p[3], double q[3]);
-
-/** \example test_cell_bnd_circle.c
- * These are some examples on how to use \ref yac_get_cell_bounding_circle.
- */
 
 /**
  * gets the bounding circle for a grid cell

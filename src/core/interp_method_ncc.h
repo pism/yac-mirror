@@ -9,10 +9,6 @@
 
 // YAC PUBLIC HEADER START
 
-/** \example test_interp_method_ncc_parallel.c
- * A test for the parallel nearest corner cells interpolation method.
- */
-
 enum yac_interp_ncc_weight_type {
   YAC_INTERP_NCC_AVG   = 0, //!< average of n source points
   YAC_INTERP_NCC_DIST  = 1, //!< distance weighted average of n source points

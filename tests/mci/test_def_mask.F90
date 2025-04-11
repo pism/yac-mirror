@@ -2,6 +2,10 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \file test_def_mask.F90
+!! \test
+!! This contains an example on how to use yac_fdef_mask.
+
 #include "test_macros.inc"
 
 program test_def_points

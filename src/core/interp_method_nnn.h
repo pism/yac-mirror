@@ -9,14 +9,6 @@
 
 // YAC PUBLIC HEADER START
 
-/** \example test_interp_method_nnn_parallel.c
- * A test for the parallel nearest neighbour interpolation method.
- */
-
-/** \example test_interp_method_rbf_parallel.c
- * A test for the parallel radial basis function interpolation method.
- */
-
 enum yac_interp_nnn_weight_type {
   YAC_INTERP_NNN_AVG   = 0, //!< average of n source points
   YAC_INTERP_NNN_DIST  = 1, //!< distance weighted average of n source points

@@ -11,10 +11,6 @@
 
 struct yac_interp_grid;
 
-/** \example test_interp_grid_parallel.c
- * A test for parallel grid interpolation.
- */
-
 /**
  * generate a interpolation grid
  * @param[in] grid_pair      distributed grid pair

@@ -4,6 +4,11 @@
 
 #include "test_cxc.h"
 
+/** \file test_pxgc.c
+ *  \test
+ * This example contains some tests for the pxgc routine
+ */
+
 static void test_gcxgc(double lon_a, double lat_a, double lon_b, double lat_b,
                       double lon_c, double lat_c, double lon_d, double lat_d,
                       double lon_ref_p, double lat_ref_p,

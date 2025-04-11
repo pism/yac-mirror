@@ -11,6 +11,11 @@
 #include "test_common.h"
 #include "interpolation.h"
 
+/** \file test_interpolation_parallel6.c
+ *  \test
+ * A test for internal interpolation routines.
+ */
+
 #define UNSET (1337.0)
 #define FRAC_MASK_VALUE (-1337.0)
 

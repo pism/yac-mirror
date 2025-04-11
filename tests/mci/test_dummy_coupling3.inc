@@ -2,6 +2,10 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \file test_dummy_coupling3.inc
+!! \test
+!! Fortran version of \ref test_dummy_coupling3_c.c
+
 #ifndef TEST_PRECISION
 #error "TEST_PRECISION is not defined"
 #endif

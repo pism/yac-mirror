@@ -9,6 +9,11 @@
 #include "basic_grid.h"
 #include "geometry.h"
 
+/** \file test_basic_grid.c
+ *  \test
+ * Test basic grids.
+ */
+
 static enum yac_location locations[] =
   {YAC_LOC_CELL, YAC_LOC_CORNER, YAC_LOC_EDGE};
 enum {

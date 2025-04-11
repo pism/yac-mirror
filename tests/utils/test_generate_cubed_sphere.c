@@ -10,6 +10,11 @@
 #include "grid2vtk.h"
 #include "read_icon_grid.h"
 
+/** \file test_generate_cubed_sphere.c
+ *  \test
+ * A test for the generation of cubed sphere grids used in several toy models.
+ */
+
 int main(void) {
 
   {

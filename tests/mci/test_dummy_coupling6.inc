@@ -2,6 +2,10 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \file test_dummy_coupling6.inc
+!! \test
+!! Fortran version of \ref test_dummy_coupling6_c.c
+
 #define DUMMY_VALUE (-1337.0)
 
 #include "test_macros.inc"

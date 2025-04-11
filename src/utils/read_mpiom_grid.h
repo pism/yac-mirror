@@ -6,10 +6,6 @@
 
 // YAC PUBLIC HEADER START
 
-/** \example test_read_mpiom.c
- * This contains examples for yac_read_mpiom_basic_grid_data.
- */
-
 /**
  * reads in an mpiom grid netcdf file and generates a struct
  * %yac_basic_grid_data from it

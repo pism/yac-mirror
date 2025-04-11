@@ -11,6 +11,12 @@
 #include "test_common.h"
 #include "tests.h"
 
+/** \file test_circle.c
+ *  \test
+ * This contains some examples on how to use the yac_circle interfaces
+ * routines.
+ */
+
 static void check_compare_circles(struct yac_circle * circle_a, int a_is_lat,
                                   struct yac_circle * circle_b, int b_is_lat,
                                   int are_identical);

@@ -21,6 +21,11 @@
 #include "io_utils.h"
 #include "interpolation_exchange.h"
 
+/** \file test_interp_weights_parallel.c
+ *  \test
+ * This contains some examples on how to use interp_weights.
+ */
+
 enum weight_type {
   NONE = 0,
   DIRECT = 1,

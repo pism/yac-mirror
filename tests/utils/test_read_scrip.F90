@@ -4,6 +4,10 @@
 
 #include "test_macros.inc"
 
+!> \file test_read_scrip.F90
+!! \test
+!! This contains Fortran examples for yac_read_scrip_basic_grid
+
 PROGRAM main
 
   USE, INTRINSIC :: iso_c_binding

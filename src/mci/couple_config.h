@@ -2,10 +2,6 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-/** \example test_couple_config.c
- * This example tests the generation of a coupling configuration.
- */
-
 #ifndef COUPLE_CONFIG_H
 #define COUPLE_CONFIG_H
 

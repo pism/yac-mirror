@@ -15,10 +15,6 @@
 #define YAC_WEIGHT_FILE_VERSION_1_0_STRING "yac weight file 1.0"
 #define CDO_WEIGHT_FILE_TITLE "CDO remapping"
 
-/** \example test_weights2vtk.c
- * A test for weights2vtk utility program.
- */
-
 // redefine YAC assert macros
 #undef YAC_ASSERT
 #undef YAC_ASSERT_F

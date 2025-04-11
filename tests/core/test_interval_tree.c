@@ -5,6 +5,11 @@
 #include "tests.h"
 #include "interval_tree.h"
 
+/** \file test_interval_tree.c
+ *  \test
+ * This contains a test of the interval_tree.
+ */
+
 static void do_test(struct interval_node *tree, size_t num_nodes,
                     struct overlaps *overlaps);
 

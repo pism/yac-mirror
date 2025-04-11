@@ -9,10 +9,6 @@
 
 // YAC PUBLIC HEADER START
 
-/** \example test_interp_method_creep_parallel.c
- * A test for the parallel creep interpolation method.
- */
-
 #define YAC_INTERP_CREEP_DISTANCE_DEFAULT (-1)
 
 struct interp_method * yac_interp_method_creep_new(int creep_distance);

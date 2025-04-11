@@ -19,6 +19,12 @@
 #include "test_function.h"
 #include "tests.h"
 
+/** \file test_restart_c.c
+ *  \test
+ * This example simulates a restart of a
+ * coupled configuration with a grid redefinition.
+ */
+
 #define DUMMY_VALUE (-1337.0)
 
 static int point_id = INT_MAX;

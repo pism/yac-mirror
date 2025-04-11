@@ -28,6 +28,11 @@
 #include "weight_file_common.h"
 #include "yac_mpi.h"
 
+/** \file test_interp_method_parallel.c
+ *  \test
+ * A test for general functional of "abstract" interp_method type.
+ */
+
 static void compute_weights_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,

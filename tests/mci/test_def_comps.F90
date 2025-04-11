@@ -2,6 +2,10 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \file test_def_comps.F90
+!! \test
+!! This contains an example on how to use yac_fdef_comp.
+
 #include "test_macros.inc"
 
 program test_def_comps

@@ -17,6 +17,11 @@
 #include <yaxt.h>
 #include <netcdf.h>
 
+/** \file test_interp_method_rbf_parallel.c
+ *  \test
+ * A test for the parallel radial basis function interpolation method.
+ */
+
 char const src_grid_name[] = "src_grid";
 char const tgt_grid_name[] = "tgt_grid";
 

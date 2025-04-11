@@ -7,15 +7,6 @@
 
 #include "grid_cell.h"
 
-/** \example test_clipping.c
- * This contains some examples on how to use the \ref yac_cell_clipping
- * routine.
- */
-/** \example test_lat_clipping.c
- * This contains some examples on how to use the yac_cell_lat_clipping
- * routine.
- */
-
 struct yac_circle;
 
 /**
@@ -72,14 +63,6 @@ void yac_cell_lat_clipping (size_t N,
                             struct yac_grid_cell * cells,
                             double lat_bounds[2],
                             struct yac_grid_cell * overlap_buffer);
-
-/** \example test_partial_areas.c
- * This contains examples on how to use \ref yac_compute_overlap_areas.
- */
-
-/** \example test_compute_overlap_area.c
- * This contains examples on how to use \ref yac_compute_overlap_areas.
- */
 
 /**
   * \brief calculates partial areas for all overlapping parts of the source

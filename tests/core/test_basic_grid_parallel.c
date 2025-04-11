@@ -17,6 +17,11 @@
 #include <unistd.h>
 #include <math.h>
 
+/** \file test_basic_grid_parallel.c
+ *  \test
+ * Test basic grids in parallel setup.
+ */
+
 static void delete_file(char const * filename);
 
 int main(void) {

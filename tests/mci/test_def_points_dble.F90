@@ -2,6 +2,10 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \file test_def_points_dble.F90
+!! \test
+!! This shows how to use yac_fdef_points.
+
 program test_def_points_dble
 
 #define TEST_PRECISION dp

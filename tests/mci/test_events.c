@@ -8,6 +8,11 @@
 #include "tests.h"
 #include "event.h"
 
+/** \file test_events.c
+ *  \test
+ * This show how to work with events.
+ */
+
 int main (void) {
 
   // basic setup

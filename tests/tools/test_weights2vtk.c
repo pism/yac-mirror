@@ -13,6 +13,11 @@
 #include "yac_core.h"
 #include "weight_file_common.h"
 
+/** \file test_weights2vtk.c
+ *  \test
+ * A test for weights2vtk utility program.
+ */
+
 static void write_scrip_grid(
   char const * grid_filename, char const * mask_filename,
   char const * grid_name,

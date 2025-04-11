@@ -13,6 +13,11 @@
 #include "yac.h"
 #include "yaxt.h"
 
+/** \file test_query_routines_c.c
+ *  \test
+ * This example tests query interface routines.
+ */
+
 void yac_cget_comp_size_c2py(int comp_id, int* size);
 void yac_cget_comp_rank_c2py(int comp_id, int* rank);
 

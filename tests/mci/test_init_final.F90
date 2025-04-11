@@ -2,6 +2,10 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!> \file test_init_final.F90
+!! \test
+!! This contains an example on how to use yac_finit and yac_ffinalize.
+
 #include "test_macros.inc"
 
 program test_init_finalize
