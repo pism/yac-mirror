@@ -23,9 +23,9 @@
  * A test for parallel grid interpolation.
  */
 
-static int check_global_ids(
+static int utest_check_global_ids(
   yac_int * global_ids, int count, int ref_global_count, MPI_Comm comm);
-static int compare_global_ids(
+static int utest_compare_global_ids(
   yac_int * global_ids, yac_int * ref_global_ids, size_t count);
 
 int main(int argc, char** argv) {
@@ -227,7 +227,7 @@ int main(int argc, char** argv) {
           yac_interp_grid_get_src_global_ids(
             interp_grid, src_indices, src_count, src_field_idx, src_global_ids);
 
-          if (check_global_ids(
+          if (utest_check_global_ids(
                 src_global_ids, src_count, ref_global_count[src_field_idx], comm))
             PUT_ERR("error in yac_interp_grid_get_src_points or "
                     "yac_interp_grid_get_src_global_ids");
@@ -323,7 +323,7 @@ int main(int argc, char** argv) {
               yac_interp_grid_get_src_global_ids(
                 interp_grid, cells + displ, num_cells_per_bnd_circle[i], 0,
                 src_cell_global_ids);
-              if (compare_global_ids(
+              if (utest_compare_global_ids(
                     src_cell_global_ids, ref_src_cell_global_ids + displ,
                     num_cells_per_bnd_circle[i]))
                 PUT_ERR("error in yac_interp_grid_do_bnd_circle_search_src");
@@ -575,7 +575,7 @@ int main(int argc, char** argv) {
   return TEST_EXIT_CODE;
 }
 
-static int check_global_ids(
+static int utest_check_global_ids(
   yac_int * global_ids, int count, int ref_global_count, MPI_Comm comm) {
 
   int error_count = 0;
@@ -624,7 +624,7 @@ static int check_global_ids(
   return error_count;
 }
 
-static int compare_global_ids(
+static int utest_compare_global_ids(
   yac_int * global_ids, yac_int * ref_global_ids, size_t count) {
 
   size_t match_count = 0;

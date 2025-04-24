@@ -18,12 +18,12 @@
  * Tests for \ref yac_compute_overlap_areas routine.
  */
 
-static void check_partial_areas_deg(
+static void utest_check_partial_areas_deg(
   double * tgt_lon, double * tgt_lat,
   enum yac_edge_type * tgt_edges, int tgt_count,
   double ** src_lons, double ** src_lats,
   enum yac_edge_type ** src_edges, int * src_counts, size_t nSourceCells);
-static void check_partial_areas_rad(
+static void utest_check_partial_areas_rad(
   double * tgt_lon, double * tgt_lat,
   enum yac_edge_type * tgt_edges, int tgt_count,
   double ** src_lons, double ** src_lats,
@@ -73,7 +73,7 @@ int main (void) {
   */
   {
     enum {nSourceCells = 4};
-    check_partial_areas_deg(
+    utest_check_partial_areas_deg(
       (double[]){0.5, 0.0, -0.5,  0.0},
       (double[]){0.0, 0.7,  0.0, -0.5}, gc_edges, 4,
       (double*[nSourceCells]){(double[]){1.0, 0.0, 0.0, 1.0},
@@ -114,7 +114,7 @@ int main (void) {
   */
   {
     enum {nSourceCells = 4};
-    check_partial_areas_deg(
+    utest_check_partial_areas_deg(
       (double[]){ 0.0, 90.0, -180.0, -90.0},
       (double[]){89.5, 89.5,   89.5,  89.5}, gc_edges, 4,
       (double*[nSourceCells]){(double[]){45.0, 90.0, -180.0,  0.0},
@@ -133,7 +133,7 @@ int main (void) {
   // checking overlap between identical cells
   {
     enum {nSourceCells = 1};
-    check_partial_areas_deg(
+    utest_check_partial_areas_deg(
       (double[]){-180.0, -150.0, -150.0, -180.0},
       (double[]){ -90.0,  -90.0,  -60.0,  -60.0}, gc_edges, 4,
       (double*[nSourceCells]){(double[]){-180.0, -150.0, -150.0, -180.0}},
@@ -143,7 +143,7 @@ int main (void) {
   }
   {
     enum {nSourceCells = 1};
-    check_partial_areas_deg(
+    utest_check_partial_areas_deg(
       (double[]){-180.0, -150.0, -150.0, -180.0},
       (double[]){  60.0,   60.0,   90.0,   90.0}, gc_edges, 4,
       (double*[nSourceCells]){(double[]){-180.0, -150.0, -150.0, -180.0}},
@@ -155,7 +155,7 @@ int main (void) {
   // one out of three source cells completely overlaps with the target cell
   {
     enum {nSourceCells = 3};
-    check_partial_areas_deg(
+    utest_check_partial_areas_deg(
       (double[]){25.0, 30.0, 30.0, 25.0},
       (double[]){75.0, 75.0, 80.0, 80.0}, gc_edges, 4,
       (double*[nSourceCells]){(double[]){30.0, 35.0, 35.0, 30.0},
@@ -202,7 +202,7 @@ int main (void) {
   // overlapping lon-lat cells
   {
     enum {nSourceCells = 4};
-    check_partial_areas_deg(
+    utest_check_partial_areas_deg(
       (double[]){-0.5,  0.5, 0.5, -0.5},
       (double[]){-0.5, -0.5, 0.5,  0.5}, latlon_edges, 4,
       (double*[nSourceCells]){(double[]){-1,  0, 0, -1},
@@ -221,7 +221,7 @@ int main (void) {
   // overlapping lon-lat cells
   {
     enum {nSourceCells = 1};
-    check_partial_areas_deg(
+    utest_check_partial_areas_deg(
       (double[]){-0.5,  0.5, 0.5, -0.5},
       (double[]){-0.5, -0.5, 0.5,  0.5}, latlon_edges, 4,
       (double*[nSourceCells]){(double[]){-1,  1, 1, -1}},
@@ -234,7 +234,7 @@ int main (void) {
   // lon-lat cells overlapping with gc cell
   {
     enum {nSourceCells = 1};
-    check_partial_areas_deg(
+    utest_check_partial_areas_deg(
       (double[]){-0.5,  0.5, 0.0},
       (double[]){-0.5, -0.5, 0.5}, gc_edges, 3,
       (double*[nSourceCells]){(double[]){-1,  1, 1, -1}},
@@ -247,7 +247,7 @@ int main (void) {
   // test case provided by a user
   {
     enum {nSourceCells = 4};
-    check_partial_areas_rad(
+    utest_check_partial_areas_rad(
       (double[]){2.5034566458293663,
                  2.5280003384355365,
                  2.5280003384355365,
@@ -288,7 +288,7 @@ int main (void) {
   // test case provided by a user
   {
     enum {nSourceCells = 3};
-    check_partial_areas_rad(
+    utest_check_partial_areas_rad(
       (double[]){0.6626797003665970,
                  0.6872233929727672,
                  0.6872233929727672,
@@ -323,7 +323,7 @@ int main (void) {
   // test case provided by a user
   {
     enum {nSourceCells = 7};
-    check_partial_areas_rad(
+    utest_check_partial_areas_rad(
       (double[]){-2.1798479726998332,
                  -2.1991148570983681,
                  -2.2190472361409284},
@@ -395,7 +395,7 @@ int main (void) {
   // test case provided by a user
   {
     enum {nSourceCells = 4};
-    check_partial_areas_rad(
+    utest_check_partial_areas_rad(
       (double[]){ 3.4361169648638361,
                   3.4606606574700067,
                   3.4606606574700067,
@@ -438,7 +438,7 @@ int main (void) {
   //  is very small, which is why it is potentially dropped by YAC)
   {
     enum {nSourceCells = 3};
-    check_partial_areas_rad(
+    utest_check_partial_areas_rad(
       (double[]){ 3.1170489609836229,
                   3.1415926535897931,
                   3.1415926535897931,
@@ -496,7 +496,7 @@ int main (void) {
       src_counts[i] = 4;
     }
 
-     check_partial_areas_deg(
+     utest_check_partial_areas_deg(
       (double[]){22.8313, 49.1687, 36.0000},
       (double[]){89.7418, 89.7418, 89.8335}, gc_edges, 3,
       src_lons, src_lats, src_edges, src_counts, nSourceCells);
@@ -510,7 +510,7 @@ int main (void) {
   // test case provided by a user
   {
     enum {nSourceCells = 4};
-    check_partial_areas_rad(
+    utest_check_partial_areas_rad(
       (double[]){ 5.0069132916587327,
                   5.0130492148102759,
                   5.0130492148102759,
@@ -559,7 +559,7 @@ int main (void) {
   // test case provided by a user
   {
     enum {nSourceCells = 2};
-    check_partial_areas_rad(
+    utest_check_partial_areas_rad(
       (double[]){-2.8460897445189417,
                  -2.8659852121839959,
                  -2.8853055611946927},
@@ -585,7 +585,7 @@ int main (void) {
   // test case provided by a user
   {
     enum {nSourceCells = 6};
-    check_partial_areas_rad(
+    utest_check_partial_areas_rad(
       (double[]){3.0127596408133406,
                  2.9702182441873108,
                  2.9943996418061438},
@@ -785,7 +785,7 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static void check_partial_areas(
+static void utest_check_partial_areas(
   double * tgt_lon, double * tgt_lat,
   enum yac_edge_type * tgt_edges, int tgt_count,
   double ** src_lons, double ** src_lats,
@@ -842,25 +842,25 @@ static void check_partial_areas(
   free(SourceCells);
 }
 
-static void check_partial_areas_deg(
+static void utest_check_partial_areas_deg(
   double * tgt_lon, double * tgt_lat,
   enum yac_edge_type * tgt_edges, int tgt_count,
   double ** src_lons, double ** src_lats,
   enum yac_edge_type ** src_edges, int * src_counts, size_t nSourceCells) {
 
-  check_partial_areas(
+  utest_check_partial_areas(
     tgt_lon, tgt_lat, tgt_edges, tgt_count,
     src_lons, src_lats, src_edges, src_counts, nSourceCells,
     generate_cell_deg);
 }
 
-static void check_partial_areas_rad(
+static void utest_check_partial_areas_rad(
   double * tgt_lon, double * tgt_lat,
   enum yac_edge_type * tgt_edges, int tgt_count,
   double ** src_lons, double ** src_lats,
   enum yac_edge_type ** src_edges, int * src_counts, size_t nSourceCells) {
 
-  check_partial_areas(
+  utest_check_partial_areas(
     tgt_lon, tgt_lat, tgt_edges, tgt_count,
     src_lons, src_lats, src_edges, src_counts, nSourceCells,
     generate_cell_rad);

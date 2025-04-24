@@ -27,50 +27,50 @@ char const src_grid_name[] = "src_grid";
 char const tgt_grid_name[] = "tgt_grid";
 
 // conservative remapping with one source and one target process
-static void test1();
+static void utest_test1();
 
 // conservative remapping with two source and one target process
-static void test2();
+static void utest_test2();
 
 // conservative remapping with three source and two target processes
-static void test3();
+static void utest_test3();
 
 // conservative remapping with three source and two target processes
 // this test checks all possible configurations for the conservative
 // remapping
-static void test4();
+static void utest_test4();
 
 // conservative remapping with three source and two target processes
 // this test checks how the interpolation method handles the case in which
 // it does not receive any target points because they are masked
-static void test5();
+static void utest_test5();
 
 // 2nd order conservative remapping with one source and one target process
-static void test6();
+static void utest_test6();
 
 // 2nd order conservative remapping with three sources and one target process
-static void test7();
+static void utest_test7();
 
 // 2nd order conservative remapping with three sources and one target process
-static void test8();
+static void utest_test8();
 
 // conservative remapping with 4 source and 4 target processes
 // contain partially overlapping cells and non-covered tgt cells
-static void test9();
+static void utest_test9();
 
 // target cell do not overlap with any non-masked source cell
-static void test10();
-static void test11();
+static void utest_test10();
+static void utest_test11();
 
 // 2nd order conservative remapping with three sources and one target process
-static void test12();
+static void utest_test12();
 
 // only half of the target cells overlap with source grid
 // (replicates a bug found in the packing of the final results)
-static void test13();
+static void utest_test13();
 
 // check a bug found in 2nd order conservative
-static void test14();
+static void utest_test14();
 
 int main (void) {
 
@@ -78,20 +78,20 @@ int main (void) {
 
   xt_initialize(MPI_COMM_WORLD);
 
-  test1();
-  test2();
-  test3();
-  test4();
-  test5();
-  test6();
-  test7();
-  test8();
-  test9();
-  test10();
-  test11();
-  test12();
-  test13();
-  test14();
+  utest_test1();
+  utest_test2();
+  utest_test3();
+  utest_test4();
+  utest_test5();
+  utest_test6();
+  utest_test7();
+  utest_test8();
+  utest_test9();
+  utest_test10();
+  utest_test11();
+  utest_test12();
+  utest_test13();
+  utest_test14();
 
   xt_finalize();
   MPI_Finalize();
@@ -99,7 +99,7 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static void test1() {
+static void utest_test1() {
 
   int comm_rank, comm_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
@@ -312,7 +312,7 @@ static void test1() {
   MPI_Comm_free(&global_comm);
 }
 
-static void test2() {
+static void utest_test2() {
 
   int comm_rank, comm_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
@@ -524,7 +524,7 @@ static void test2() {
   MPI_Comm_free(&global_comm);
 }
 
-static void test3() {
+static void utest_test3() {
 
   int comm_rank, comm_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
@@ -752,7 +752,7 @@ static void test3() {
   MPI_Comm_free(&global_comm);
 }
 
-static void test4() {
+static void utest_test4() {
 
   int comm_rank, comm_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
@@ -1030,7 +1030,7 @@ static void test4() {
   MPI_Comm_free(&global_comm);
 }
 
-static void test5() {
+static void utest_test5() {
 
   int comm_rank, comm_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
@@ -1343,7 +1343,7 @@ static void test5() {
   MPI_Comm_free(&global_comm);
 }
 
-static void test6() {
+static void utest_test6() {
 
   int comm_rank, comm_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
@@ -1587,7 +1587,7 @@ static void test6() {
   MPI_Comm_free(&global_comm);
 }
 
-static void test7() {
+static void utest_test7() {
 
   int comm_rank, comm_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
@@ -1829,7 +1829,7 @@ static void test7() {
   MPI_Comm_free(&global_comm);
 }
 
-static void test8() {
+static void utest_test8() {
 
   int comm_rank, comm_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
@@ -2128,7 +2128,7 @@ static void test8() {
   MPI_Comm_free(&global_comm);
 }
 
-static void test9() {
+static void utest_test9() {
 
   int comm_rank, comm_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
@@ -2420,7 +2420,7 @@ static void test9() {
   MPI_Comm_free(&global_comm);
 }
 
-static void test10() {
+static void utest_test10() {
 
   int comm_rank, comm_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
@@ -2644,7 +2644,7 @@ static void test10() {
   MPI_Comm_free(&global_comm);
 }
 
-static void test11() {
+static void utest_test11() {
 
   int comm_rank, comm_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
@@ -2868,7 +2868,7 @@ static void test11() {
   MPI_Comm_free(&global_comm);
 }
 
-static void test12() {
+static void utest_test12() {
 
   int comm_rank, comm_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
@@ -3171,7 +3171,7 @@ static void test12() {
   MPI_Comm_free(&global_comm);
 }
 
-static void test13() {
+static void utest_test13() {
 
   int comm_rank, comm_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
@@ -3394,7 +3394,7 @@ static void test13() {
   MPI_Comm_free(&global_comm);
 }
 
-static void test14() {
+static void utest_test14() {
 
   int comm_rank, comm_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);

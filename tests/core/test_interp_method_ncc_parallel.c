@@ -28,7 +28,7 @@ enum yac_interp_weights_reorder_type reorder_types[] =
 size_t num_reorder_types = sizeof(reorder_types) / sizeof(reorder_types[0]);
 static char const * grid_names[2] = {"src_grid", "tgt_grid"};
 
-static double compute_ref_tgt_value(
+static double utest_compute_ref_tgt_value(
   size_t tgt_corner, int * tgt_global_core_mask, int * tgt_global_field_mask,
   int * src_global_core_mask, int * src_global_field_maske, int with_src_mask,
   int with_tgt_mask, enum yac_interp_ncc_weight_type weight_type,
@@ -254,7 +254,7 @@ int main(void) {
                   for (size_t i = 0; i < grid_data.num_vertices; ++i) {
 
                     double ref_tgt_value =
-                      compute_ref_tgt_value(
+                      utest_compute_ref_tgt_value(
                         i, global_core_mask[1], global_field_mask[1],
                         global_core_mask[0], global_field_mask[0],
                         with_src_mask, with_tgt_mask,
@@ -487,7 +487,7 @@ int main(void) {
   return TEST_EXIT_CODE;
 }
 
-static double compute_ref_tgt_value(
+static double utest_compute_ref_tgt_value(
   size_t tgt_corner, int * tgt_global_core_mask, int * tgt_global_field_mask,
   int * src_global_core_mask, int * src_global_field_mask, int with_src_mask,
   int with_tgt_mask, enum yac_interp_ncc_weight_type weight_type,

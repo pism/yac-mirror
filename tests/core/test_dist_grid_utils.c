@@ -14,7 +14,7 @@
  * distributed grid tests.
  */
 
-static void check_basic_grid_data(
+static void utest_check_basic_grid_data(
   struct yac_basic_grid_data grid_data,
   struct yac_basic_grid_data ref_grid_data);
 
@@ -118,7 +118,7 @@ int main (void) {
                                          with_halo);
 
     // check basic grid data
-    check_basic_grid_data(grid_data, ref_grid_data);
+    utest_check_basic_grid_data(grid_data, ref_grid_data);
   }
 
   { // test grid with halo
@@ -265,7 +265,7 @@ int main (void) {
                                          with_halo);
 
     // check basic grid data
-    check_basic_grid_data(grid_data, ref_grid_data);
+    utest_check_basic_grid_data(grid_data, ref_grid_data);
   }
 
   { // test grid, which is at the boundary of the global grid, with halo
@@ -390,14 +390,14 @@ int main (void) {
                                          with_halo);
 
     // check basic grid data
-    check_basic_grid_data(grid_data, ref_grid_data);
+    utest_check_basic_grid_data(grid_data, ref_grid_data);
   }
 
    return TEST_EXIT_CODE;
 }
 
 
-static void check_basic_grid_data(
+static void utest_check_basic_grid_data(
   struct yac_basic_grid_data grid_data,
   struct yac_basic_grid_data ref_grid_data) {
 

@@ -9,10 +9,11 @@
  * This example contains some tests for the pxgc routine
  */
 
-static void test_gcxgc(double lon_a, double lat_a, double lon_b, double lat_b,
-                      double lon_c, double lat_c, double lon_d, double lat_d,
-                      double lon_ref_p, double lat_ref_p,
-                      double lon_ref_q, double lat_ref_q, int ref_ret_val);
+static void utest_gcxgc(
+  double lon_a, double lat_a, double lon_b, double lat_b,
+  double lon_c, double lat_c, double lon_d, double lat_d,
+  double lon_ref_p, double lat_ref_p,
+  double lon_ref_q, double lat_ref_q, int ref_ret_val);
 
 int main (void) {
 
@@ -28,7 +29,7 @@ int main (void) {
 
    // simple example
 
-   test_gcxgc(-10,   0, // point a
+   utest_gcxgc(-10,   0, // point a
                10,   0, // point b
                 0,  10, // point c
                 0, -10, // point d
@@ -38,7 +39,7 @@ int main (void) {
 
    // d at north pole
 
-   test_gcxgc(-10,   0, // point a
+   utest_gcxgc(-10,   0, // point a
                10,   0, // point b
                 0, -20, // point c
                 0,  90, // point d
@@ -48,7 +49,7 @@ int main (void) {
 
    // edge_a == edge_b
 
-   test_gcxgc(-10,   0, // point a
+   utest_gcxgc(-10,   0, // point a
                10,   0, // point b
               -10,   0, // point c
                10,   0, // point d
@@ -63,7 +64,7 @@ int main (void) {
      YAC_GREAT_CIRCLE_EDGE, -45, 45, 0, 0, &lon_middle_ab, &lat_middle_ab);
    get_edge_middle_point(
      YAC_GREAT_CIRCLE_EDGE, 225, 45, 135, -45, &lon_middle_cd, &lat_middle_cd);
-   test_gcxgc(-45,  45,                     // point a
+   utest_gcxgc(-45,  45,                     // point a
                 0,   0,                     // point b
               225,  45,                     // point c
               135, -45,                     // point d
@@ -74,7 +75,7 @@ int main (void) {
 
    // normal case + some cyclic stuff
 
-   test_gcxgc(  45,   3, // point a
+   utest_gcxgc(  45,   3, // point a
                 45, -10, // point b
                -45,   0, // point c
               -135, -45, // point d
@@ -84,7 +85,7 @@ int main (void) {
 
    // normal case + some heavier cyclic stuff
 
-   test_gcxgc(  67.5,  40, // point a
+   utest_gcxgc(  67.5,  40, // point a
                 67.5, -13, // point b
                  405,   0, // point c
                  450,   0, // point d
@@ -95,7 +96,7 @@ int main (void) {
 
    // normal case + some heavier cyclic stuff + shifted end of edge b
 
-   test_gcxgc(  67.5,  40, // point a
+   utest_gcxgc(  67.5,  40, // point a
                 67.5, -13, // point b
                   45,   0, // point c
                  450,   0, // point d
@@ -105,7 +106,7 @@ int main (void) {
 
   // one of the two edge has length zero and is not on the other plane
 
-   test_gcxgc( 10,  10, // point a
+   utest_gcxgc( 10,  10, // point a
                10,  10, // point b
               -10, -10, // point c
                10,  11, // point d
@@ -113,7 +114,7 @@ int main (void) {
                -1,  -1, // reference point q
               -1); // reference return value
 
-   test_gcxgc(-10, -10, // point a
+   utest_gcxgc(-10, -10, // point a
                10,  11, // point b
                10,  10, // point c
                10,  10, // point d
@@ -123,7 +124,7 @@ int main (void) {
 
   // one of the two edge has length zero, is not on the other edge, but on the other plane
 
-   test_gcxgc( 10,   10, // point a
+   utest_gcxgc( 10,   10, // point a
                10,   10, // point b
               -10,  -10, // point c
                 0,    0, // point d
@@ -131,7 +132,7 @@ int main (void) {
                190, -10, // reference point q
               p_between_ab); // reference return value
 
-   test_gcxgc(-10,  -10, // point a
+   utest_gcxgc(-10,  -10, // point a
                 0,    0, // point b
                10,   10, // point c
                10,   10, // point d
@@ -139,7 +140,7 @@ int main (void) {
                190, -10, // reference point q
               p_between_cd); // reference return value
 
-   test_gcxgc( 10,   10, // point a
+   utest_gcxgc( 10,   10, // point a
                10,   10, // point b
               190,  -10, // point c
               170,   10, // point d
@@ -147,7 +148,7 @@ int main (void) {
                190, -10, // reference point q
               p_between_ab + q_between_cd); // reference return value
 
-   test_gcxgc(190,  -10, // point a
+   utest_gcxgc(190,  -10, // point a
               170,   10, // point b
                10,   10, // point c
                10,   10, // point d
@@ -157,7 +158,7 @@ int main (void) {
 
   // one of the two edge has length zero and touches the other edge
 
-   test_gcxgc( 10,  10, // point a
+   utest_gcxgc( 10,  10, // point a
                10,  10, // point b
               -10, -10, // point c
                10,  10, // point d
@@ -165,7 +166,7 @@ int main (void) {
                190, -10, // reference point q
               p_between_ab + p_between_cd); // reference return value
 
-   test_gcxgc( 10,  10, // point a
+   utest_gcxgc( 10,  10, // point a
                10,  10, // point b
               -10, -10, // point c
                10,  10, // point d
@@ -175,7 +176,7 @@ int main (void) {
 
   // one of the two edge has length zero and is on the other edge
 
-   test_gcxgc(  0,   0, // point a
+   utest_gcxgc(  0,   0, // point a
                 0,   0, // point b
               -10, -10, // point c
                10,  10, // point d
@@ -183,7 +184,7 @@ int main (void) {
               180,   0, // reference point q
               p_between_ab + p_between_cd); // reference return value
 
-   test_gcxgc(-10, -10, // point a
+   utest_gcxgc(-10, -10, // point a
                10,  10, // point b
                 0,   0, // point c
                 0,   0, // point d
@@ -193,7 +194,7 @@ int main (void) {
 
    // both edges have length zero and do not match
 
-   test_gcxgc(-10, -10, // point a
+   utest_gcxgc(-10, -10, // point a
               -10, -10, // point b
                10,  10, // point c
                10,  10, // point d
@@ -201,7 +202,7 @@ int main (void) {
                -1,  -1, // reference point q
               -1); // reference return value
 
-   test_gcxgc( 10,  10, // point a
+   utest_gcxgc( 10,  10, // point a
                10,  10, // point b
               -10, -10, // point c
               -10, -10, // point d
@@ -212,7 +213,7 @@ int main (void) {
    // both edges have length zero and do not match, but are directly opposite
    // of each other
 
-   test_gcxgc(-10, -10, // point a
+   utest_gcxgc(-10, -10, // point a
               -10, -10, // point b
               170,  10, // point c
               170,  10, // point d
@@ -220,7 +221,7 @@ int main (void) {
                -1,  -1, // reference point q
               -1); // reference return value
 
-   test_gcxgc(170,  10, // point a
+   utest_gcxgc(170,  10, // point a
               170,  10, // point b
               -10, -10, // point c
               -10, -10, // point d
@@ -230,7 +231,7 @@ int main (void) {
 
    // both edges have length zero and match
 
-   test_gcxgc(-10, -10, // point a
+   utest_gcxgc(-10, -10, // point a
               -10, -10, // point b
               -10, -10, // point c
               -10, -10, // point d
@@ -241,7 +242,7 @@ int main (void) {
    return TEST_EXIT_CODE;
 }
 
-static void test_gcxgc(double lon_a, double lat_a, double lon_b, double lat_b,
+static void utest_gcxgc(double lon_a, double lat_a, double lon_b, double lat_b,
                        double lon_c, double lat_c, double lon_d, double lat_d,
                        double lon_ref_p, double lat_ref_p,
                        double lon_ref_q, double lat_ref_q, int ref_ret_val) {

@@ -55,7 +55,7 @@
     struct yac_interp_stack_config * b = yac_interp_stack_config_new(); \
     config_idx = 0, yac_interp_stack_config_add_ ## interp_name ( a, config ); \
     config_idx = 1, yac_interp_stack_config_add_ ## interp_name ( b, config ); \
-    check_compare_stacks(a, b, configs_differ); \
+    utest_check_compare_stacks(a, b, configs_differ); \
   }
 #define _CONFIG_ARGS1(arg_name) arg_name[arg_name ## _idx[config_idx]]
 #define _CONFIG_ARGS2(arg_name, ...) \
@@ -95,7 +95,7 @@
                                      _CONFIG_ARGS2, \
                                      _CONFIG_ARGS1)(__VA_ARGS__)))
 
-static void check_compare_stacks(
+static void utest_check_compare_stacks(
   struct yac_interp_stack_config * a, struct yac_interp_stack_config * b,
   int configs_differ);
 
@@ -117,13 +117,13 @@ int main (void) {
     yac_interp_stack_config_add_average(a, YAC_INTERP_AVG_ARITHMETIC, 1);
     yac_interp_stack_config_add_fixed(a, -1.0);
     yac_interp_stack_config_add_average(a, YAC_INTERP_AVG_ARITHMETIC, 1);
-    check_compare_stacks(a, b, 1);
+    utest_check_compare_stacks(a, b, 1);
   }
 
   { // compare empty config
     struct yac_interp_stack_config * a = yac_interp_stack_config_new();
     struct yac_interp_stack_config * b = yac_interp_stack_config_new();
-    check_compare_stacks(a, b, 0);
+    utest_check_compare_stacks(a, b, 0);
   }
 
   // compare average config
@@ -289,7 +289,7 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static void check_compare_stacks_(
+static void utest_check_compare_stacks_(
   struct yac_interp_stack_config * a, struct yac_interp_stack_config * b,
   int configs_differ) {
 
@@ -314,14 +314,14 @@ static void check_compare_stacks_(
   yac_interp_stack_config_delete(a);
 }
 
-static void check_compare_stacks(
+static void utest_check_compare_stacks(
   struct yac_interp_stack_config * a, struct yac_interp_stack_config * b,
   int configs_differ) {
 
-  check_compare_stacks_(
+  utest_check_compare_stacks_(
     yac_interp_stack_config_copy(a),
     yac_interp_stack_config_copy(b), configs_differ);
-  check_compare_stacks_(a, b, configs_differ);
+  utest_check_compare_stacks_(a, b, configs_differ);
 }
 
 static void yac_interp_stack_config_add_spmap_(

@@ -9,10 +9,11 @@
  * This contains examples on \ref yac_loncxlatc_vec
  */
 
-static void test_loncxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
-                           double lon_c, double lat_c, double lon_d, double lat_d,
-                           double lon_ref_p, double lat_ref_p,
-                           double lon_ref_q, double lat_ref_q, int ref_ret_val);
+static void utest_loncxlatc(
+  double lon_a, double lat_a, double lon_b, double lat_b,
+  double lon_c, double lat_c, double lon_d, double lat_d,
+  double lon_ref_p, double lat_ref_p,
+  double lon_ref_q, double lat_ref_q, int ref_ret_val);
 
 int main (void) {
 
@@ -22,7 +23,7 @@ int main (void) {
 
    // circles that intersect
 
-   test_loncxlatc(  0,  10, // point a
+   utest_loncxlatc(  0,  10, // point a
                     0, -10, // point b
                    10,   0, // point c
                   -10,   0, // point d
@@ -32,7 +33,7 @@ int main (void) {
 
    // circles that intersect
 
-   test_loncxlatc(65,     35, // point a
+   utest_loncxlatc(65,     35, // point a
                   65,     45, // point b
                   60,     40, // point c
                   70,     40, // point d
@@ -42,7 +43,7 @@ int main (void) {
 
    // circles that intersect but the edges not
 
-   test_loncxlatc(-30,     -60, // point a
+   utest_loncxlatc(-30,     -60, // point a
                   -30,     -70, // point b
                   -31,     -65, // point c
                   -40,     -65, // point d
@@ -52,7 +53,7 @@ int main (void) {
 
    // circles that intersect and the edges touch
 
-   test_loncxlatc(-30,     -60, // point a
+   utest_loncxlatc(-30,     -60, // point a
                   -30,     -70, // point b
                   -30,     -65, // point c
                   -40,     -65, // point d
@@ -62,7 +63,7 @@ int main (void) {
 
    // circles that intersect but the edges not
 
-   test_loncxlatc(-45,     80, // point a
+   utest_loncxlatc(-45,     80, // point a
                   -45,     90, // point b
                   -40,     70, // point c
                   -50,     70, // point d
@@ -72,7 +73,7 @@ int main (void) {
 
    // circles that intersect and the edges touch
 
-   test_loncxlatc(-45,     70, // point a
+   utest_loncxlatc(-45,     70, // point a
                   -45,     90, // point b
                   -40,     70, // point c
                   -50,     70, // point d
@@ -83,7 +84,7 @@ int main (void) {
    // circles that intersect at the north pole and the lon
    // edge crosses the north pole
 
-   test_loncxlatc(-45,     80, // point a
+   utest_loncxlatc(-45,     80, // point a
                   -45+180, 80, // point b
                    20,     90, // point c
                    30,     90, // point d
@@ -94,7 +95,7 @@ int main (void) {
    // circles that intersect at the south pole and the lon
    // edge crosses the south pole
 
-   test_loncxlatc(-45,     -80, // point a
+   utest_loncxlatc(-45,     -80, // point a
                   -45+180, -80, // point b
                    20,     -90, // point c
                    30,     -90, // point d
@@ -105,7 +106,7 @@ int main (void) {
    // circles that intersect at the north pole and the lon
    // edge does not cross the north pole
 
-   test_loncxlatc(-45,  80, // point a
+   utest_loncxlatc(-45,  80, // point a
                   -45,  85, // point b
                    20,  90, // point c
                    30,  90, // point d
@@ -116,7 +117,7 @@ int main (void) {
    // circles that intersect at the south pole and the lon
    // edge does not cross the south pole
 
-   test_loncxlatc(-45, -80, // point a
+   utest_loncxlatc(-45, -80, // point a
                   -45, -85, // point b
                    20, -90, // point c
                    30, -90, // point d
@@ -127,7 +128,7 @@ int main (void) {
    // circles that intersect at the south pole and the lon
    // edge touches the south pole
 
-   test_loncxlatc(-45, -80, // point a
+   utest_loncxlatc(-45, -80, // point a
                   -45, -90, // point b
                    20, -90, // point c
                    30, -90, // point d
@@ -139,7 +140,7 @@ int main (void) {
    // circles that intersect close to the south pole and the lon
    // edge intersects the lat circle twice
 
-   test_loncxlatc(  0, -80, // point a
+   utest_loncxlatc(  0, -80, // point a
                   180, -80, // point b
                    50, -89, // point c
                    60, -89, // point d
@@ -147,7 +148,7 @@ int main (void) {
                   180, -89, // reference point q
                   p_between_ab + q_between_ab); // reference return value
 
-   test_loncxlatc(  0, -80, // point a
+   utest_loncxlatc(  0, -80, // point a
                   180, -80, // point b
                   -10, -89, // point c
                    10, -89, // point d
@@ -158,7 +159,7 @@ int main (void) {
    // longitude circle consists of two identical points and is not on
    // the latitude circle
 
-   test_loncxlatc( 0,  0, // point a
+   utest_loncxlatc( 0,  0, // point a
                    0,  0, // point b
                    5, 10, // point c
                    5, 10, // point d
@@ -166,7 +167,7 @@ int main (void) {
                   -1, -1, // reference point q
                   -1);    // reference return value
 
-   test_loncxlatc( 0,  0, // point a
+   utest_loncxlatc( 0,  0, // point a
                    0,  0, // point b
                    5, 10, // point c
                   10, 10, // point d
@@ -177,7 +178,7 @@ int main (void) {
    // longitude circle consists of two identical points and is on the
    // latitude circle
 
-   test_loncxlatc(  0, 0, // point a
+   utest_loncxlatc(  0, 0, // point a
                     0, 0, // point b
                     5, 0, // point c
                    -5, 0, // point d
@@ -188,7 +189,7 @@ int main (void) {
    // latitude circle consists of two identical points and is not on
    // the longitude circle
 
-   test_loncxlatc(  0, -5, // point a
+   utest_loncxlatc(  0, -5, // point a
                     0,  5, // point b
                     5,  0, // point c
                     5,  0, // point d
@@ -196,7 +197,7 @@ int main (void) {
                    -1, -1, // reference point q
                    -1); // reference return value
 
-   test_loncxlatc( 0, -5, // point a
+   utest_loncxlatc( 0, -5, // point a
                    0,  5, // point b
                    5, 10, // point c
                    5, 10, // point d
@@ -207,7 +208,7 @@ int main (void) {
    // longitude circle consists of two identical points and is on the
    // latitude circle
 
-   test_loncxlatc(  0, -5, // point a
+   utest_loncxlatc(  0, -5, // point a
                     0,  5, // point b
                     0,  0, // point c
                     0,  0, // point d
@@ -215,7 +216,7 @@ int main (void) {
                   180,  0, // reference point q
                   p_between_ab + p_between_cd); // reference return value
 
-   test_loncxlatc(  0,  90, // point a
+   utest_loncxlatc(  0,  90, // point a
                   140,  60, // point b
                    90, -45, // point c
                    39, -45, // point d
@@ -229,7 +230,7 @@ int main (void) {
 
       double lat_coords[2] = {90, -90};
       int ret_val[2] = {-1, p_between_ab + p_between_cd};
-      test_loncxlatc( 20,  lat_coords[i&1],   // point a
+      utest_loncxlatc( 20,  lat_coords[i&1],   // point a
                      200,  lat_coords[i&1],   // point b
                       10,  lat_coords[i>>1],  // point c
                       20,  lat_coords[i>>1],  // point d
@@ -260,7 +261,7 @@ int main (void) {
       XYZtoLL(c, &c_lon, &c_lat);
       XYZtoLL(d, &d_lon, &d_lat);
 
-      test_loncxlatc(a_lon/YAC_RAD, a_lat/YAC_RAD, // point a
+      utest_loncxlatc(a_lon/YAC_RAD, a_lat/YAC_RAD, // point a
                      b_lon/YAC_RAD, b_lat/YAC_RAD, // point b
                      c_lon/YAC_RAD, c_lat/YAC_RAD, // point c
                      d_lon/YAC_RAD, d_lat/YAC_RAD, // point d
@@ -272,7 +273,7 @@ int main (void) {
    return TEST_EXIT_CODE;
 }
 
-static void test_loncxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
+static void utest_loncxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
                            double lon_c, double lat_c, double lon_d, double lat_d,
                            double lon_ref_p, double lat_ref_p,
                            double lon_ref_q, double lat_ref_q, int ref_ret_val) {

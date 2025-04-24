@@ -28,12 +28,12 @@
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
 static void
-generate_ref_weights();
+utest_generate_ref_weights();
 
-static void submain_src(
+static void utest_submain_src(
   MPI_Comm comp_comm, enum yac_interp_weights_reorder_type reorder_type);
 
-static void submain_tgt(
+static void utest_submain_tgt(
   MPI_Comm comp_comm, enum yac_interp_weights_reorder_type reorder_type);
 
 // link data for input weight file
@@ -146,7 +146,7 @@ int main(int argc, char *argv[]) {
       LLtoXYZ_deg(
         cell_coordinates_x[j], cell_coordinates_y[i], cell_coords[6 * i + j]);
 
-  generate_ref_weights();
+  utest_generate_ref_weights();
 
   // split processes into source an target
 
@@ -156,8 +156,8 @@ int main(int argc, char *argv[]) {
   MPI_Comm_split(
     MPI_COMM_WORLD, comp_flag, 0, &split_comm);
 
-  if (comp_flag) submain_src(split_comm, reorder_type);
-  else           submain_tgt(split_comm, reorder_type);
+  if (comp_flag) utest_submain_src(split_comm, reorder_type);
+  else           utest_submain_tgt(split_comm, reorder_type);
 
   MPI_Comm_free(&split_comm);
   xt_finalize();
@@ -166,7 +166,7 @@ int main(int argc, char *argv[]) {
   return TEST_EXIT_CODE;
 }
 
-static void submain_tgt(
+static void utest_submain_tgt(
   MPI_Comm comp_comm, enum yac_interp_weights_reorder_type reorder_type) {
 
   int my_rank;
@@ -287,7 +287,7 @@ static void submain_tgt(
   yac_basic_grid_delete(tgt_grid);
 }
 
-static void submain_src(
+static void utest_submain_src(
   MPI_Comm comp_comm, enum yac_interp_weights_reorder_type reorder_type) {
 
   int my_rank;
@@ -420,7 +420,7 @@ static void submain_src(
 }
 
 static void
-generate_ref_weights() {
+utest_generate_ref_weights() {
 
   for (unsigned i = 0; i < 6; ++i) {
     for (unsigned j = 0; j < 6; ++j) {

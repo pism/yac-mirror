@@ -17,9 +17,9 @@
  * environment variables.
  */
 
-static void check_io_config(
+static void utest_check_io_config(
   MPI_Comm comm, int ref_local_is_io, int * ref_io_ranks, int ref_num_io_ranks);
-static void generate_node_wise_ref_data(
+static void utest_generate_node_wise_ref_data(
   MPI_Comm comm, int num_io_ranks_per_node,
   int ** ref_io_ranks, int * ref_num_io_ranks, int * ref_local_is_io);
 
@@ -49,7 +49,7 @@ int main(void) {
     int ref_io_ranks[] = {1,3,5,7,9,11};
     int ref_num_io_ranks = (int)(sizeof(ref_io_ranks) / sizeof(ref_io_ranks[0]));
 
-    check_io_config(
+    utest_check_io_config(
       MPI_COMM_WORLD, ref_local_is_io, ref_io_ranks, ref_num_io_ranks);
   }
 
@@ -70,7 +70,7 @@ int main(void) {
     int ref_io_ranks[] = {4,7,10,11};
     int ref_num_io_ranks = (int)(sizeof(ref_io_ranks) / sizeof(ref_io_ranks[0]));
 
-    check_io_config(
+    utest_check_io_config(
       reverse_world_comm, ref_local_is_io, ref_io_ranks, ref_num_io_ranks);
 
     MPI_Comm_free(&reverse_world_comm);
@@ -94,7 +94,7 @@ int main(void) {
     int ref_num_io_ranks = (int)(sizeof(ref_io_ranks) / sizeof(ref_io_ranks[0]));
 
     if (is_in_subgroup)
-      check_io_config(
+      utest_check_io_config(
         sub_world_comm, ref_local_is_io, ref_io_ranks, ref_num_io_ranks);
 
     MPI_Comm_free(&sub_world_comm);
@@ -114,7 +114,7 @@ int main(void) {
     int ref_io_ranks[] = {1,3,5};
     int ref_num_io_ranks = (int)(sizeof(ref_io_ranks) / sizeof(ref_io_ranks[0]));
 
-    check_io_config(
+    utest_check_io_config(
       MPI_COMM_WORLD, ref_local_is_io, ref_io_ranks, ref_num_io_ranks);
   }
 
@@ -131,7 +131,7 @@ int main(void) {
     int ref_io_ranks[] = {1,3,5,7,9,11};
     int ref_num_io_ranks = (int)(sizeof(ref_io_ranks) / sizeof(ref_io_ranks[0]));
 
-    check_io_config(
+    utest_check_io_config(
       MPI_COMM_WORLD, ref_local_is_io, ref_io_ranks, ref_num_io_ranks);
   }
 
@@ -154,7 +154,7 @@ int main(void) {
     int ref_num_io_ranks = (int)(sizeof(ref_io_ranks) / sizeof(ref_io_ranks[0]));
 
     if (is_in_subgroup)
-      check_io_config(
+      utest_check_io_config(
         sub_world_comm, ref_local_is_io, ref_io_ranks, ref_num_io_ranks);
 
     MPI_Comm_free(&sub_world_comm);
@@ -171,10 +171,10 @@ int main(void) {
     int * ref_io_ranks;
     int ref_num_io_ranks;
 
-    generate_node_wise_ref_data(
+    utest_generate_node_wise_ref_data(
       MPI_COMM_WORLD, 1, &ref_io_ranks, &ref_num_io_ranks, &ref_local_is_io);
 
-    check_io_config(
+    utest_check_io_config(
       MPI_COMM_WORLD, ref_local_is_io, ref_io_ranks, ref_num_io_ranks);
 
     free(ref_io_ranks);
@@ -185,7 +185,7 @@ int main(void) {
   return TEST_EXIT_CODE;
 }
 
-static void check_io_config(
+static void utest_check_io_config(
   MPI_Comm comm, int ref_local_is_io, int * ref_io_ranks, int ref_num_io_ranks) {
 
   int local_is_io;
@@ -217,7 +217,7 @@ static void check_io_config(
   free(io_ranks);
 }
 
-static void generate_node_wise_ref_data(
+static void utest_generate_node_wise_ref_data(
   MPI_Comm comm, int num_io_ranks_per_node,
   int ** ref_io_ranks, int * ref_num_io_ranks, int * ref_local_is_io) {
 

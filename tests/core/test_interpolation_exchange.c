@@ -20,7 +20,7 @@
  * This example show how to use interpolation exchanges.
  */
 
-static void check_exchange(
+static void utest_check_exchange(
   struct yac_interpolation_exchange * exchange,
   int is_source, int is_target, int optional_put_get);
 
@@ -95,11 +95,11 @@ int main(void) {
 // #define NVHPC_BUG
 // Starting version 24.3, NVHPC generates invalid code here
 #ifdef NVHPC_BUG
-    check_exchange(exchanges[0], is_source, is_target, optional_put_get);
-    check_exchange(exchanges[1], is_source, is_target, optional_put_get);
+    utest_check_exchange(exchanges[0], is_source, is_target, optional_put_get);
+    utest_check_exchange(exchanges[1], is_source, is_target, optional_put_get);
 #else
     for (size_t exch_idx = 0; exch_idx < NUM_EXCH; ++exch_idx)
-      check_exchange(
+      utest_check_exchange(
         exchanges[exch_idx], is_source, is_target, optional_put_get);
 #endif
   }
@@ -114,7 +114,7 @@ int main(void) {
   return TEST_EXIT_CODE;
 }
 
-static void check_exchange(
+static void utest_check_exchange(
   struct yac_interpolation_exchange * exchange,
   int is_source, int is_target, int optional_put_get) {
 
@@ -133,38 +133,38 @@ static void check_exchange(
   enum YAC_INTERP_EXCH_STATUS status;
 
   // there should be not pending communication
-  if (!yac_interpolation_exchange_put_test(exchange, "check_exchange"))
+  if (!yac_interpolation_exchange_put_test(exchange, "utest_check_exchange"))
     PUT_ERR("ERROR in yac_interpolation_exchange_execute");
-  if (!yac_interpolation_exchange_get_test(exchange, "check_exchange"))
+  if (!yac_interpolation_exchange_get_test(exchange, "utest_check_exchange"))
     PUT_ERR("ERROR in yac_interpolation_exchange_execute");
-  if (yac_interpolation_exchange_status(exchange, "check_exchange") !=
+  if (yac_interpolation_exchange_status(exchange, "utest_check_exchange") !=
       YAC_INTERP_EXCH_IDLE)
     PUT_ERR("ERROR in yac_interpolation_exchange_status");
 
   // this should not block
-  yac_interpolation_exchange_wait(exchange, "check_exchange");
+  yac_interpolation_exchange_wait(exchange, "utest_check_exchange");
 
   // simple exchange
   recv_data_[0] = -1.0, recv_data_[1] = -1.0;
   yac_interpolation_exchange_execute(
-    exchange, &send_data, &recv_data, "check_exchange");
+    exchange, &send_data, &recv_data, "utest_check_exchange");
   if (is_target)
     if ((recv_data_[0] != 0.0) || (recv_data_[1] != 1.0))
       PUT_ERR("ERROR in yac_interpolation_exchange_execute");
-  if (yac_interpolation_exchange_status(exchange, "check_exchange") !=
+  if (yac_interpolation_exchange_status(exchange, "utest_check_exchange") !=
       YAC_INTERP_EXCH_IDLE)
     PUT_ERR("ERROR in yac_interpolation_exchange_status");
 
   // simple put/get exchange
   if (!optional_put_get || is_source)
     yac_interpolation_exchange_execute_put(
-      exchange, &send_data, "check_exchange");
-  status = yac_interpolation_exchange_status(exchange, "check_exchange");
+      exchange, &send_data, "utest_check_exchange");
+  status = yac_interpolation_exchange_status(exchange, "utest_check_exchange");
   if (is_target) {
     if (is_source) {
       if (status != YAC_INTERP_EXCH_WAIT_PUT)
         PUT_ERR("ERROR in yac_interpolation_exchange_status");
-      if (yac_interpolation_exchange_put_test(exchange, "check_exchange"))
+      if (yac_interpolation_exchange_put_test(exchange, "utest_check_exchange"))
         PUT_ERR("ERROR in yac_interpolation_exchange_execute");
     } else {
       if (status != YAC_INTERP_EXCH_IDLE)
@@ -183,30 +183,30 @@ static void check_exchange(
   recv_data_[0] = -1.0, recv_data_[1] = -1.0;
   if (!optional_put_get || is_target)
     yac_interpolation_exchange_execute_get(
-      exchange, &recv_data, "check_exchange");
+      exchange, &recv_data, "utest_check_exchange");
   if (is_target && ((recv_data_[0] != 0.0) || (recv_data_[1] != 1.0)))
     PUT_ERR("ERROR in yac_interpolation_exchange_execute_get");
-  if (is_source) yac_interpolation_exchange_wait(exchange, "check_exchange");
-  if (yac_interpolation_exchange_status(exchange, "check_exchange") !=
+  if (is_source) yac_interpolation_exchange_wait(exchange, "utest_check_exchange");
+  if (yac_interpolation_exchange_status(exchange, "utest_check_exchange") !=
       YAC_INTERP_EXCH_IDLE)
     PUT_ERR("ERROR in yac_interpolation_exchange_status");
 
   // simple put/get exchange with testing for completion
   if (!optional_put_get || is_source) {
     yac_interpolation_exchange_execute_put(
-      exchange, &send_data, "check_exchange");
+      exchange, &send_data, "utest_check_exchange");
     if (!is_target)
       // this should return at some point
-      while (!yac_interpolation_exchange_put_test(exchange, "check_exchange"));
+      while (!yac_interpolation_exchange_put_test(exchange, "utest_check_exchange"));
   }
   recv_data_[0] = -1.0, recv_data_[1] = -1.0;
   if (!optional_put_get || is_target)
     yac_interpolation_exchange_execute_get(
-      exchange, &recv_data, "check_exchange");
+      exchange, &recv_data, "utest_check_exchange");
   if (is_target && ((recv_data_[0] != 0.0) || (recv_data_[1] != 1.0)))
     PUT_ERR("ERROR in yac_interpolation_exchange_execute_get");
   if (!optional_put_get || is_source)
-    yac_interpolation_exchange_wait(exchange, "check_exchange");
+    yac_interpolation_exchange_wait(exchange, "utest_check_exchange");
 
   for (int put_get_order = 0; put_get_order < 2; ++put_get_order) {
 
@@ -215,16 +215,16 @@ static void check_exchange(
       if (put_get_order == i) {
         if (!optional_put_get || is_source)
           yac_interpolation_exchange_execute_put(
-            exchange, &send_data, "check_exchange");
+            exchange, &send_data, "utest_check_exchange");
       }
       if (put_get_order != i) {
         recv_data_[0] = -1.0, recv_data_[1] = -1.0;
         if (!optional_put_get || is_target)
           yac_interpolation_exchange_execute_get_async(
-            exchange, &recv_data, "check_exchange");
+            exchange, &recv_data, "utest_check_exchange");
       }
     }
-    yac_interpolation_exchange_wait(exchange, "check_exchange");
+    yac_interpolation_exchange_wait(exchange, "utest_check_exchange");
     if (is_target && ((recv_data_[0] != 0.0) || (recv_data_[1] != 1.0)))
       PUT_ERR("ERROR in yac_interpolation_exchange_execute_get");
 
@@ -233,9 +233,9 @@ static void check_exchange(
       if (put_get_order == i) {
         if (!optional_put_get || is_source)
           yac_interpolation_exchange_execute_put(
-            exchange, &send_data, "check_exchange");
+            exchange, &send_data, "utest_check_exchange");
         if ((i == 0) && is_source && is_target)
-          if (yac_interpolation_exchange_status(exchange, "check_exchange") !=
+          if (yac_interpolation_exchange_status(exchange, "utest_check_exchange") !=
               YAC_INTERP_EXCH_WAIT_PUT)
             PUT_ERR("ERROR in yac_interpolation_exchange_status");
       }
@@ -243,20 +243,20 @@ static void check_exchange(
         recv_data_[0] = -1.0, recv_data_[1] = -1.0;
         if (!optional_put_get || is_target)
           yac_interpolation_exchange_execute_get_async(
-            exchange, &recv_data, "check_exchange");
+            exchange, &recv_data, "utest_check_exchange");
         if ((i == 0) && is_source && is_target)
-          if (yac_interpolation_exchange_status(exchange, "check_exchange") !=
+          if (yac_interpolation_exchange_status(exchange, "utest_check_exchange") !=
               YAC_INTERP_EXCH_WAIT_GET)
             PUT_ERR("ERROR in yac_interpolation_exchange_status");
       }
     }
-    status = yac_interpolation_exchange_status(exchange, "check_exchange");
+    status = yac_interpolation_exchange_status(exchange, "utest_check_exchange");
     if ((status != YAC_INTERP_EXCH_IDLE) &&
         (status != YAC_INTERP_EXCH_ACTIVE))
       PUT_ERR("ERROR in yac_interpolation_exchange_status");
     // this should return at some point
-    while (!(yac_interpolation_exchange_put_test(exchange, "check_exchange") &&
-             yac_interpolation_exchange_get_test(exchange, "check_exchange")));
+    while (!(yac_interpolation_exchange_put_test(exchange, "utest_check_exchange") &&
+             yac_interpolation_exchange_get_test(exchange, "utest_check_exchange")));
     if (is_target && ((recv_data_[0] != 0.0) || (recv_data_[1] != 1.0)))
       PUT_ERR("ERROR in yac_interpolation_exchange_execute_get");
   }
@@ -268,30 +268,30 @@ static void check_exchange(
       if ((i & 1) == j) {
         if (!optional_put_get || is_source)
           yac_interpolation_exchange_execute_put(
-            exchange, &send_data, "check_exchange");
+            exchange, &send_data, "utest_check_exchange");
         if (is_source) sleep(1);
       }
       if ((i & 1) != j) {
         if (!optional_put_get || is_target)
           yac_interpolation_exchange_execute_get_async(
-                exchange, &recv_data, "check_exchange");
+                exchange, &recv_data, "utest_check_exchange");
       }
     }
   }
-  yac_interpolation_exchange_wait(exchange, "check_exchange");
+  yac_interpolation_exchange_wait(exchange, "utest_check_exchange");
 
   // introduce delay to better simulate asynchronous behaviour
   for (int i = 0; i < 4; ++i) {
     if (is_source && is_target && (i & 1)) {
       yac_interpolation_exchange_execute(
-        exchange, &send_data, &recv_data, "check_exchange");
+        exchange, &send_data, &recv_data, "utest_check_exchange");
     } else {
       yac_interpolation_exchange_execute_put(
-        exchange, &send_data, "check_exchange");
+        exchange, &send_data, "utest_check_exchange");
       if (is_source) sleep(1);
       yac_interpolation_exchange_execute_get_async(
-            exchange, &recv_data, "check_exchange");
+            exchange, &recv_data, "utest_check_exchange");
     }
   }
-  yac_interpolation_exchange_wait(exchange, "check_exchange");
+  yac_interpolation_exchange_wait(exchange, "utest_check_exchange");
 }

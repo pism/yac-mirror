@@ -34,10 +34,10 @@ char const tgt_grid_name[] = "tgt_grid";
 char const file_name[] = "test_interp_method_file_parallel_weights.nc";
 char const file_name_2[] = "test_interp_method_file_parallel_weights_2.nc";
 
-static void target_main(MPI_Comm target_comm);
-static void source_main(MPI_Comm source_comm);
-static void target_main_abort(MPI_Comm target_comm);
-static void source_main_abort(MPI_Comm source_comm);
+static void utest_target_main(MPI_Comm target_comm);
+static void utest_source_main(MPI_Comm source_comm);
+static void utest_target_main_abort(MPI_Comm target_comm);
+static void utest_source_main_abort(MPI_Comm source_comm);
 
 enum yac_interp_file_on_success on_success_types[] =
   {YAC_INTERP_FILE_SUCCESS_STOP, YAC_INTERP_FILE_SUCCESS_CONT};
@@ -81,13 +81,13 @@ int main (void) {
     clear_yac_io_env();
     setenv("YAC_IO_RANK_LIST", io_ranks[i], 1);
     setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "3", 1);
-    if (tgt_flag) target_main(split_comm);
-    else          source_main(split_comm);
+    if (tgt_flag) utest_target_main(split_comm);
+    else          utest_source_main(split_comm);
   }
 
   // the following test will not return, because it checks an error case
-  if (tgt_flag) target_main_abort(split_comm);
-  else          source_main_abort(split_comm);
+  if (tgt_flag) utest_target_main_abort(split_comm);
+  else          utest_source_main_abort(split_comm);
 
   MPI_Comm_free(&split_comm);
   xt_finalize();
@@ -96,7 +96,7 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static void source_main(MPI_Comm source_comm) {
+static void utest_source_main(MPI_Comm source_comm) {
 
   int my_source_rank;
   MPI_Comm_rank(source_comm, &my_source_rank);
@@ -1659,7 +1659,7 @@ static void source_main(MPI_Comm source_comm) {
   }
 }
 
-static void source_main_abort(MPI_Comm source_comm) {
+static void utest_source_main_abort(MPI_Comm source_comm) {
 
   int my_source_rank;
   MPI_Comm_rank(source_comm, &my_source_rank);
@@ -1773,7 +1773,7 @@ static void source_main_abort(MPI_Comm source_comm) {
   PUT_ERR("test internal error");
 }
 
-static void target_main(MPI_Comm target_comm) {
+static void utest_target_main(MPI_Comm target_comm) {
 
   int my_target_rank;
   MPI_Comm_rank(target_comm, &my_target_rank);
@@ -2969,7 +2969,7 @@ static void target_main(MPI_Comm target_comm) {
   }
 }
 
-static void target_main_abort(MPI_Comm target_comm) {
+static void utest_target_main_abort(MPI_Comm target_comm) {
 
   int my_target_rank;
   MPI_Comm_rank(target_comm, &my_target_rank);

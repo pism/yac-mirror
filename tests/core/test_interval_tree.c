@@ -10,8 +10,8 @@
  * This contains a test of the interval_tree.
  */
 
-static void do_test(struct interval_node *tree, size_t num_nodes,
-                    struct overlaps *overlaps);
+static void utest_do_test(
+  struct interval_node *tree, size_t num_nodes, struct overlaps *overlaps);
 
 enum {
   ntests = 100,
@@ -30,7 +30,7 @@ int main(void) {
     for (i = 0; i < ntrees; ++i)
     {
       size_t n = random()%(nmax + 1);
-      do_test(tree, n, &overlaps);
+      utest_do_test(tree, n, &overlaps);
     }
   }
 
@@ -51,7 +51,7 @@ static inline struct interval rand_interval() {
 }
 
 
-static void do_test(struct interval_node *tree, size_t num_nodes,
+static void utest_do_test(struct interval_node *tree, size_t num_nodes,
                     struct overlaps *overlaps)
 {
   size_t j, noverlaps;

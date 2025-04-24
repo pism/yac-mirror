@@ -27,7 +27,7 @@ enum yac_interp_weights_reorder_type reorder_types[] =
   {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 enum {NUM_REORDER_TYPES = sizeof(reorder_types) / sizeof(reorder_types[0])};
 
-static void compute_field_data_XYZ(
+static void utest_compute_field_data_XYZ(
   double (*vertices)[3], size_t num_vertices, double * f_v);
 static char const * grid_names[2] = {"src_grid", "tgt_grid"};
 
@@ -208,14 +208,14 @@ int main(void) {
             tgt_field = xmalloc(grid_data.num_vertices * sizeof(*tgt_field));
             ref_tgt_field =
               xmalloc(grid_data.num_vertices * sizeof(*ref_tgt_field));
-            compute_field_data_XYZ(
+            utest_compute_field_data_XYZ(
               grid_data.vertex_coordinates, 100, ref_tgt_field);
             for (size_t i = 0; i < 100; ++i) tgt_field[i] = -1;
             num_points[case_idx][i] = grid_data.num_vertices;
             tgt_fields[case_idx][i] = tgt_field;
           } else {
             src_field = xmalloc(grid_data.num_vertices * sizeof(*src_field));
-            compute_field_data_XYZ(
+            utest_compute_field_data_XYZ(
               grid_data.vertex_coordinates, grid_data.num_vertices, src_field);
           }
 
@@ -379,12 +379,12 @@ int main(void) {
           tgt_field = xmalloc(grid_data.num_vertices * sizeof(*tgt_field));
           ref_tgt_field =
             xmalloc(grid_data.num_vertices * sizeof(*ref_tgt_field));
-          compute_field_data_XYZ(
+          utest_compute_field_data_XYZ(
             grid_data.vertex_coordinates, 100, ref_tgt_field);
           for (size_t i = 0; i < 100; ++i) tgt_field[i] = -1;
         } else {
           src_field = xmalloc(grid_data.num_vertices * sizeof(*src_field));
-          compute_field_data_XYZ(
+          utest_compute_field_data_XYZ(
             grid_data.vertex_coordinates, grid_data.num_vertices, src_field);
         }
 
@@ -553,12 +553,12 @@ int main(void) {
           tgt_field = xmalloc(grid_data.num_vertices * sizeof(*tgt_field));
           ref_tgt_field =
             xmalloc(grid_data.num_vertices * sizeof(*ref_tgt_field));
-          compute_field_data_XYZ(
+          utest_compute_field_data_XYZ(
             grid_data.vertex_coordinates, 100, ref_tgt_field);
           for (size_t i = 0; i < 100; ++i) tgt_field[i] = -1;
         } else {
           src_field = xmalloc(grid_data.num_cells * sizeof(*src_field));
-          compute_field_data_XYZ(
+          utest_compute_field_data_XYZ(
             src_point_coordinates, grid_data.num_cells, src_field);
         }
 
@@ -739,7 +739,7 @@ int main(void) {
           tgt_field = xmalloc(grid_data.num_vertices * sizeof(*tgt_field));
           ref_tgt_field =
             xmalloc(grid_data.num_vertices * sizeof(*ref_tgt_field));
-          compute_field_data_XYZ(
+          utest_compute_field_data_XYZ(
             grid_data.vertex_coordinates, 100, ref_tgt_field);
           for (size_t i = 0; i < grid_data.num_vertices; ++i)
           if (is_outside_src_grid[grid_data.vertex_ids[i]])
@@ -747,7 +747,7 @@ int main(void) {
           for (size_t i = 0; i < 100; ++i) tgt_field[i] = -2.0;
         } else {
           src_field = xmalloc(grid_data.num_cells * sizeof(*src_field));
-          compute_field_data_XYZ(
+          utest_compute_field_data_XYZ(
             src_point_coordinates, grid_data.num_cells, src_field);
         }
 
@@ -915,12 +915,12 @@ int main(void) {
           tgt_field = xmalloc(grid_data.num_vertices * sizeof(*tgt_field));
           ref_tgt_field =
             xmalloc(grid_data.num_vertices * sizeof(*ref_tgt_field));
-          compute_field_data_XYZ(
+          utest_compute_field_data_XYZ(
             grid_data.vertex_coordinates, 100, ref_tgt_field);
           for (size_t i = 0; i < 100; ++i) tgt_field[i] = -1;
         } else {
           src_field = xmalloc(grid_data.num_vertices * sizeof(*src_field));
-          compute_field_data_XYZ(
+          utest_compute_field_data_XYZ(
             grid_data.vertex_coordinates, grid_data.num_vertices, src_field);
         }
 
@@ -961,7 +961,7 @@ int main(void) {
 #elif defined _CRAYC
 #pragma _CRI noopt
 #endif
-static void compute_field_data_XYZ(
+static void utest_compute_field_data_XYZ(
   double (*vertices)[3], size_t num_vertices, double * f_v) {
 
   for (size_t i = 0; i < num_vertices; ++i) {

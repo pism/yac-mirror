@@ -9,10 +9,11 @@
  * This contains examples on \ref yac_latcxlatc_vec
  */
 
-static void test_latcxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
-                           double lon_c, double lat_c, double lon_d, double lat_d,
-                           double lon_ref_p, double lat_ref_p,
-                           double lon_ref_q, double lat_ref_q, int ref_ret_val);
+static void utest_latcxlatc(
+  double lon_a, double lat_a, double lon_b, double lat_b,
+  double lon_c, double lat_c, double lon_d, double lat_d,
+  double lon_ref_p, double lat_ref_p,
+  double lon_ref_q, double lat_ref_q, int ref_ret_val);
 
 int main (void) {
 
@@ -28,7 +29,7 @@ int main (void) {
    for (int i = 0; i < 2; ++i) {
 
       double lon_coords[2][2] = {{-10, 5}, {-5, 10}};
-      test_latcxlatc(lon_coords[i][0],   30, // point a
+      utest_latcxlatc(lon_coords[i][0],   30, // point a
                      lon_coords[i][1],   30, // point b
                      lon_coords[i^1][0], 30, // point c
                      lon_coords[i^1][1], 30, // point d
@@ -41,7 +42,7 @@ int main (void) {
    for (int i = 0; i < 2; ++i) {
 
       double lon_coords[2][2] = {{20, 25}, {30, 10}};
-      test_latcxlatc(lon_coords[i][0],   -15, // point a
+      utest_latcxlatc(lon_coords[i][0],   -15, // point a
                      lon_coords[i][1],   -15, // point b
                      lon_coords[i^1][0], -15, // point c
                      lon_coords[i^1][1], -15, // point d
@@ -62,7 +63,7 @@ int main (void) {
       get_edge_middle_point(
         YAC_LAT_CIRCLE_EDGE, lon_coords[i^1][0], 10, lon_coords[i^1][1], 10,
         &lon_middle_cd, &lat_middle_cd);
-      test_latcxlatc(lon_coords[i][0],   10, // point a
+      utest_latcxlatc(lon_coords[i][0],   10, // point a
                      lon_coords[i][1],   10, // point b
                      lon_coords[i^1][0], 10, // point c
                      lon_coords[i^1][1], 10, // point d
@@ -77,7 +78,7 @@ int main (void) {
    for (int i = 0; i < 2; ++i) {
 
       double lat_coords[2] = {0, 5};
-      test_latcxlatc(20, lat_coords[i],   // point a
+      utest_latcxlatc(20, lat_coords[i],   // point a
                      30, lat_coords[i],   // point b
                      20, lat_coords[i^1], // point c
                      30, lat_coords[i^1], // point d
@@ -85,7 +86,7 @@ int main (void) {
                      -1, -1,              // reference point q
                      -1); // reference return value
 
-      test_latcxlatc(-80, lat_coords[i],   // point a
+      utest_latcxlatc(-80, lat_coords[i],   // point a
                      -70, lat_coords[i],   // point b
                       20, lat_coords[i^1], // point c
                       30, lat_coords[i^1], // point d
@@ -99,7 +100,7 @@ int main (void) {
    for (int i = 0; i < 2; ++i) {
 
       double lat_coords[2] = {90, -90};
-      test_latcxlatc(  0, lat_coords[i],           // point a
+      utest_latcxlatc(  0, lat_coords[i],           // point a
                       10, lat_coords[i],           // point b
                      180, lat_coords[i],           // point c
                      190, lat_coords[i],           // point d
@@ -111,7 +112,7 @@ int main (void) {
    for (int i = 0; i < 2; ++i) {
 
       double lat_coords[2] = {90, -90};
-      test_latcxlatc( 0, lat_coords[i],            // point a
+      utest_latcxlatc( 0, lat_coords[i],            // point a
                      10, lat_coords[i],            // point b
                       5, lat_coords[i],            // point c
                      15, lat_coords[i],            // point d
@@ -125,7 +126,7 @@ int main (void) {
    for (int i = 0; i < 2; ++i) {
 
       double lat_coords[2] = {-10, 10};
-      test_latcxlatc(45    , lat_coords[i],   // point a
+      utest_latcxlatc(45    , lat_coords[i],   // point a
                      45    , lat_coords[i],   // point b
                      90    , lat_coords[i^1], // point c
                      90    , lat_coords[i^1], // point d
@@ -137,7 +138,7 @@ int main (void) {
    // two circles of latitude on the same plane that do not intersect
    // with length zero
 
-   test_latcxlatc(45,   10, // point a
+   utest_latcxlatc(45,   10, // point a
                   46,   10, // point b
                   90,   10, // point c
                   91,   10, // point d
@@ -149,7 +150,7 @@ int main (void) {
    // two circles of latitude on the same plane that do intersect
    // with length zero
 
-   test_latcxlatc( 90,  10, // point a
+   utest_latcxlatc( 90,  10, // point a
                    90,  10, // point b
                    90,  10, // point c
                    90,  10, // point d
@@ -160,7 +161,7 @@ int main (void) {
    // two circles of latitude on the same plane, one has the length zero and
    // intersects with the other
 
-   test_latcxlatc(  0,  10, // point a
+   utest_latcxlatc(  0,  10, // point a
                     0,  10, // point b
                    -5,  10, // point c
                     5,  10, // point d
@@ -171,7 +172,7 @@ int main (void) {
    // two circles of latitude on the same plane, one has the length zero and
    // does not intersects with the other
 
-   test_latcxlatc(180,  10, // point a
+   utest_latcxlatc(180,  10, // point a
                   180,  10, // point b
                    -5,  10, // point c
                     5,  10, // point d
@@ -179,7 +180,7 @@ int main (void) {
                     0,  10, // reference point q
                   p_between_ab + q_between_cd); // reference return value
 
-   test_latcxlatc( 90,  10, // point a
+   utest_latcxlatc( 90,  10, // point a
                    90,  10, // point b
                    -5,  10, // point c
                     5,  10, // point d
@@ -190,7 +191,7 @@ int main (void) {
    return TEST_EXIT_CODE;
 }
 
-static void test_latcxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
+static void utest_latcxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
                            double lon_c, double lat_c, double lon_d, double lat_d,
                            double lon_ref_p, double lat_ref_p,
                            double lon_ref_q, double lat_ref_q, int ref_ret_val) {

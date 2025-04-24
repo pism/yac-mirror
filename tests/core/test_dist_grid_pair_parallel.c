@@ -22,23 +22,25 @@
  * A test for distributed grid pairs.
  */
 
-static void get_basic_grid_data(
+static void utest_get_basic_grid_data(
   char * filename, size_t * num_cells, size_t * num_vertices,
   size_t * num_edges);
 
-static void check_indices(
+static void utest_check_indices(
   const_yac_int_pointer ids, size_t * indices,
   size_t count, size_t global_count);
 
-static void check_global_ids(yac_int const * ids, size_t count,
-                             int * mask, int global_count,
-                             int * core_mask, MPI_Comm comm);
+static void utest_check_global_ids(
+  yac_int const * ids, size_t count,
+  int * mask, int global_count,
+  int * core_mask, MPI_Comm comm);
 
-static void check_unmasked_global_ids(yac_int const * ids, size_t count,
-                                      int * mask, int global_count,
-                                      int * global_core_mask, MPI_Comm comm);
+static void utest_check_unmasked_global_ids(
+  yac_int const * ids, size_t count,
+  int * mask, int global_count,
+  int * global_core_mask, MPI_Comm comm);
 
-static void check_dist_owner(
+static void utest_check_dist_owner(
   struct yac_dist_grid_pair * grid_pair, char const * grid_name,
   enum yac_location location, size_t global_size, int * core_mask,
   int with_cell_ids, MPI_Comm comm);
@@ -181,7 +183,7 @@ int main(int argc, char** argv) {
           {YAC_LOC_CELL, YAC_LOC_CORNER, YAC_LOC_EDGE};
         size_t counts[3];
 
-        get_basic_grid_data(filenames[i], &counts[0], &counts[1], &counts[2]);
+        utest_get_basic_grid_data(filenames[i], &counts[0], &counts[1], &counts[2]);
 
         const struct yac_const_basic_grid_data * dist_grid_data =
           yac_dist_grid_get_basic_grid_data(dist_grid);
@@ -215,7 +217,7 @@ int main(int argc, char** argv) {
           if (count != local_count)
             PUT_ERR("error in yac_dist_grid_get_local_unmasked_points\n");
 
-          check_indices(ids[j], indices, count, counts[j]);
+          utest_check_indices(ids[j], indices, count, counts[j]);
 
           free(indices);
         }
@@ -343,7 +345,7 @@ int main(int argc, char** argv) {
            {core_cell_mask[1], core_vertex_mask[1], core_edge_mask[1]}};
         for (int i = 0; i < 2; ++i)
           for (int j = 0; j < 3; ++j)
-            check_dist_owner(
+            utest_check_dist_owner(
               grid_pair, grid_names[i], locations[j], num_points[i][j],
               core_masks[i][j], 1, comm);
       }
@@ -393,13 +395,13 @@ int main(int argc, char** argv) {
             yac_dist_grid_get_basic_grid_data(
               yac_dist_grid_pair_get_dist_grid(grid_pair, grid_names[i]));
 
-          check_global_ids(
+          utest_check_global_ids(
             grid_data->ids[YAC_LOC_CELL], grid_data->count[YAC_LOC_CELL],
             cell_mask, ref_num_cells[i], core_masks[i][YAC_LOC_CELL], comm);
-          check_global_ids(
+          utest_check_global_ids(
             grid_data->ids[YAC_LOC_CORNER], grid_data->count[YAC_LOC_CORNER],
             vertex_mask, ref_num_vertices[i], core_masks[i][YAC_LOC_CORNER], comm);
-          check_global_ids(
+          utest_check_global_ids(
             grid_data->ids[YAC_LOC_EDGE], grid_data->count[YAC_LOC_EDGE],
             edge_mask, ref_num_edges[i], core_masks[i][YAC_LOC_EDGE], comm);
 
@@ -446,7 +448,7 @@ int main(int argc, char** argv) {
               global_vertex_indices[j] =
                 grid_data->ids[YAC_LOC_CORNER][local_vertex_indices[j]];
 
-            check_unmasked_global_ids(
+            utest_check_unmasked_global_ids(
               global_vertex_indices, local_vertex_count,
               vertex_mask, ref_num_vertices[i], core_vertex_mask[i],
               comm);
@@ -629,7 +631,7 @@ int main(int argc, char** argv) {
               {1,1,1,1,1,1,1,1,1,1,1,1,1}}};
           for (int i = 0; i < 2; ++i)
             for (int j = 0; j < 3; ++j)
-              check_dist_owner(
+              utest_check_dist_owner(
                 grid_pair, grid_names[i], locations[j], num_points[i][j],
                 core_masks[i][j], with_cell_ids, comm);
         }
@@ -730,13 +732,13 @@ int main(int argc, char** argv) {
              yac_dist_grid_get_basic_grid_data(
                yac_dist_grid_pair_get_dist_grid(grid_pair, grid_names[i]));
 
-           check_global_ids(
+           utest_check_global_ids(
              grid_data->ids[YAC_LOC_CELL], grid_data->count[YAC_LOC_CELL],
              cell_mask, ref_num_cells[i], NULL, comm);
-           check_global_ids(
+           utest_check_global_ids(
              grid_data->ids[YAC_LOC_CORNER], grid_data->count[YAC_LOC_CORNER],
              vertex_mask, ref_num_vertices[i], NULL, comm);
-           check_global_ids(
+           utest_check_global_ids(
              grid_data->ids[YAC_LOC_EDGE], grid_data->count[YAC_LOC_EDGE],
              edge_mask, ref_num_edges[i], NULL, comm);
 
@@ -911,7 +913,7 @@ int main(int argc, char** argv) {
   return TEST_EXIT_CODE;
 }
 
-static void get_basic_grid_data(
+static void utest_get_basic_grid_data(
   char * filename, size_t * num_cells, size_t * num_vertices,
   size_t * num_edges) {
 
@@ -930,7 +932,7 @@ static void get_basic_grid_data(
   YAC_HANDLE_ERROR(nc_close(ncid));
 }
 
-static void check_indices(
+static void utest_check_indices(
   const_yac_int_pointer ids, size_t * indices,
   size_t count, size_t global_count) {
 
@@ -973,7 +975,7 @@ static void check_indices(
   free(src_global_ids);
 }
 
-static void check_global_ids(yac_int const * ids, size_t count,
+static void utest_check_global_ids(yac_int const * ids, size_t count,
                              int * mask, int global_count,
                              int * core_mask, MPI_Comm comm) {
 
@@ -992,7 +994,7 @@ static void check_global_ids(yac_int const * ids, size_t count,
   }
 }
 
-static void check_unmasked_global_ids(yac_int const * ids, size_t count,
+static void utest_check_unmasked_global_ids(yac_int const * ids, size_t count,
                                       int * mask, int global_count,
                                       int * global_core_mask, MPI_Comm comm) {
 
@@ -1009,7 +1011,7 @@ static void check_unmasked_global_ids(yac_int const * ids, size_t count,
   }
 }
 
-static void check_dist_owner(
+static void utest_check_dist_owner(
   struct yac_dist_grid_pair * grid_pair, char const * grid_name,
   enum yac_location location, size_t global_size, int * core_mask,
   int with_cell_ids, MPI_Comm comm) {

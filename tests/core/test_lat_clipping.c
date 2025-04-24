@@ -18,14 +18,14 @@
  * Test for \ref yac_cell_lat_clipping routine.
  */
 
-static void test_lat_clipping(struct yac_grid_cell cells,
+static void utest_lat_clipping(struct yac_grid_cell cells,
                               double deg_lat_bounds[2],
                               struct yac_grid_cell * ref_cells,
                               unsigned num_ref_cells);
 
 static int compare_cells(struct yac_grid_cell a, struct yac_grid_cell b);
 
-static double get_intersection(
+static double utest_get_intersection(
   enum yac_edge_type edge_type, double points[2][2], double lat) {
 
   double intersection[3], intersection_lon, intersection_lat;
@@ -52,70 +52,70 @@ int main (void) {
   double temp_lon[16];
 
   // a gaussian cell outside the lat bound
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){-5,-5,5,5}, latlon_edges, 4),
     (double[2]){10, 20}, NULL, 0);
 
   // a gaussian cell outside the lat bound
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){-5,-5,10,10}, latlon_edges, 4),
     (double[2]){10, 20}, NULL, 0);
 
   // a gaussian cell outside the lat bound
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){20,20,30,30}, latlon_edges, 4),
     (double[2]){10, 20}, NULL, 0);
 
   // a gaussian cell outside the lat bound
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){80,80,90,90}, latlon_edges, 4),
     (double[2]){10, 20}, NULL, 0);
 
   // a gaussian cell outside the lat bound
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){-80,-80,-90,-90}, latlon_edges, 4),
     (double[2]){10, 20}, NULL, 0);
 
   // a gaussian cell outside the lat bound (one bound is at a pole)
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){10,10,20,20}, latlon_edges, 4),
     (double[2]){80, 90}, NULL, 0);
 
   // a gaussian cell outside the lat bound (both bounds are identical)
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){10,10,20,20}, latlon_edges, 4),
     (double[2]){0, 0}, NULL, 0);
 
   // a gaussian cell outside the lat bound (both bounds are identical)
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){-10,-10,-20,-20}, latlon_edges, 4),
     (double[2]){0, 0}, NULL, 0);
 
   // a gaussian cell outside the lat bound (both bounds are identical)
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){-5,-5,5,5}, latlon_edges, 4),
     (double[2]){0, 0}, NULL, 0);
 
   // a gaussian cell overlapping with the lat bound
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){-10,-10,10,10}, latlon_edges, 4),
@@ -126,7 +126,7 @@ int main (void) {
        (double[4]){-5,-5,5,5}, latlon_edges, 4)}, 1);
 
   // a gaussian cell overlapping with the lat bound
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){10,10,20,20}, latlon_edges, 4),
@@ -137,7 +137,7 @@ int main (void) {
        (double[4]){12,12,15,15}, latlon_edges, 4)}, 1);
 
   // a gaussian cell overlapping with the lat bound
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){10,10,20,20}, latlon_edges, 4),
@@ -148,7 +148,7 @@ int main (void) {
        (double[4]){15,15,20,20}, latlon_edges, 4)}, 1);
 
   // a gaussian cell overlapping with the lat bound
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){10,10,20,20}, latlon_edges, 4),
@@ -159,7 +159,7 @@ int main (void) {
        (double[4]){15,15,10,10}, latlon_edges, 4)}, 1);
 
   // a gaussian cell overlapping with the lat bound
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){10,10,20,20}, latlon_edges, 4),
@@ -170,14 +170,14 @@ int main (void) {
        (double[4]){10,10,20,20}, latlon_edges, 4)}, 1);
 
   // a gaussian cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){10,10,20,20}, latlon_edges, 4),
     (double[2]){90, 80}, NULL, 0);
 
   // a gaussian cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){90,90,70,70}, latlon_edges, 4),
@@ -188,7 +188,7 @@ int main (void) {
        (double[4]){90,90,80,80}, latlon_edges, 4)}, 1);
 
   // a gaussian cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){90,90,85,85}, latlon_edges, 4),
@@ -199,7 +199,7 @@ int main (void) {
        (double[4]){90,90,85,85}, latlon_edges, 4)}, 1);
 
   // a gaussian cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){88,88,83,83}, latlon_edges, 4),
@@ -210,7 +210,7 @@ int main (void) {
        (double[4]){88,88,83,83}, latlon_edges, 4)}, 1);
 
   // a gaussian cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){88,88,83,83}, latlon_edges, 4),
@@ -221,7 +221,7 @@ int main (void) {
        (double[4]){88,88,83,83}, latlon_edges, 4)}, 1);
 
   // a gaussian cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){88,88,70,70}, latlon_edges, 4),
@@ -232,14 +232,14 @@ int main (void) {
        (double[4]){88,88,80,80}, latlon_edges, 4)}, 1);
 
   // a gaussian cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){10,10,20,20}, latlon_edges, 4),
     (double[2]){-90, -80}, NULL, 0);
 
   // a gaussian cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){-90,-90,-70,-70}, latlon_edges, 4),
@@ -250,7 +250,7 @@ int main (void) {
        (double[4]){-90,-90,-80,-80}, latlon_edges, 4)}, 1);
 
   // a gaussian cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){-90,-90,-85,-85}, latlon_edges, 4),
@@ -261,7 +261,7 @@ int main (void) {
        (double[4]){-90,-90,-85,-85}, latlon_edges, 4)}, 1);
 
   // a gaussian cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){-88,-88,-83,-83}, latlon_edges, 4),
@@ -272,7 +272,7 @@ int main (void) {
        (double[4]){-88,-88,-83,-83}, latlon_edges, 4)}, 1);
 
   // a gaussian cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){-88,-88,-83,-83}, latlon_edges, 4),
@@ -283,7 +283,7 @@ int main (void) {
        (double[4]){-88,-88,-83,-83}, latlon_edges, 4)}, 1);
 
   // a gaussian cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){-88,-88,-70,-70}, latlon_edges, 4),
@@ -295,7 +295,7 @@ int main (void) {
 
   // a gaussian cell that touches the north pole and partially overlaps
   // with the bounds
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[4]){0,5,5,0},
        (double[4]){90,90,85,85}, latlon_edges, 4),
@@ -306,7 +306,7 @@ int main (void) {
         (double[4]){89.9,89.9,85,85}, latlon_edges, 4)}, 1);
 
   // a triangle cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[3]){10,20,15},
        (double[3]){30,30,40}, gc_edges, 3),
@@ -314,10 +314,10 @@ int main (void) {
     (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[]){15,
-                  get_intersection(
+                  utest_get_intersection(
                      YAC_GREAT_CIRCLE_EDGE,
                      (double[2][2]){{15, 40}, {10, 30}}, 35),
-                  get_intersection(
+                  utest_get_intersection(
                      YAC_GREAT_CIRCLE_EDGE,
                      (double[2][2]){{15, 40}, {20, 30}}, 35)},
        (double[]){40,35,35},
@@ -325,7 +325,7 @@ int main (void) {
          YAC_GREAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE}, 3)}, 1);
 
   // a triangle cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[3]){10,20,15},
        (double[3]){30,30,40}, gc_edges, 3),
@@ -333,10 +333,10 @@ int main (void) {
     (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[]){20, 10,
-                  get_intersection(
+                  utest_get_intersection(
                      YAC_GREAT_CIRCLE_EDGE,
                      (double[2][2]){{15, 40}, {10, 30}}, 35),
-                  get_intersection(
+                  utest_get_intersection(
                      YAC_GREAT_CIRCLE_EDGE,
                      (double[2][2]){{15, 40}, {20, 30}}, 35)},
        (double[]){30,30,35,35},
@@ -344,7 +344,7 @@ int main (void) {
                               YAC_LAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE}, 4)}, 1);
 
   // a triangle cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[]){10,20,15},
        (double[]){30,30,40}, gc_edges, 3),
@@ -355,23 +355,23 @@ int main (void) {
        (double[]){30,30,40}, gc_edges, 3)}, 1);
 
   // a triangle cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[3]){10,20,15},
        (double[3]){30,30,40}, gc_edges, 3),
     (double[2]){32, 38},
     (struct yac_grid_cell[]){
       generate_cell_deg(
-       (double[]){get_intersection(
+       (double[]){utest_get_intersection(
                     YAC_GREAT_CIRCLE_EDGE,
                     (double[2][2]){{15, 40}, {20, 30}}, 32),
-                  get_intersection(
+                  utest_get_intersection(
                     YAC_GREAT_CIRCLE_EDGE,
                     (double[2][2]){{15, 40}, {20, 30}}, 38),
-                  get_intersection(
+                  utest_get_intersection(
                     YAC_GREAT_CIRCLE_EDGE,
                     (double[2][2]){{15, 40}, {10, 30}}, 38),
-                  get_intersection(
+                  utest_get_intersection(
                     YAC_GREAT_CIRCLE_EDGE,
                     (double[2][2]){{15, 40}, {10, 30}}, 32)},
        (double[]){32,38,38,32},
@@ -379,7 +379,7 @@ int main (void) {
                               YAC_GREAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE}, 4)}, 1);
 
   // a triangle cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[3]){-20,20,0},
        (double[3]){80,80,85}, gc_edges, 3),
@@ -387,16 +387,16 @@ int main (void) {
     (struct yac_grid_cell[]){
       generate_cell_deg(
        (double[]){0,
-                  get_intersection(
+                  utest_get_intersection(
                     YAC_GREAT_CIRCLE_EDGE,
                     (double[2][2]){{0, 85}, {-20, 80}}, 80.001),
-                  -fabs(get_intersection(
+                  -fabs(utest_get_intersection(
                     YAC_GREAT_CIRCLE_EDGE,
                     (double[2][2]){{-20, 80}, {20, 80}}, 80.001)),
-                  fabs(get_intersection(
+                  fabs(utest_get_intersection(
                     YAC_GREAT_CIRCLE_EDGE,
                     (double[2][2]){{-20, 80}, {20, 80}}, 80.001)),
-                  get_intersection(
+                  utest_get_intersection(
                     YAC_GREAT_CIRCLE_EDGE,
                     (double[2][2]){{0, 85}, {20, 80}}, 80.001),},
        (double[]){85,80.001,80.001,80.001,80.001},
@@ -405,7 +405,7 @@ int main (void) {
                               YAC_GREAT_CIRCLE_EDGE}, 5)}, 1);
 
   // a triangle cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[]){10,20,15},
        (double[]){82,82,88}, gc_edges, 3),
@@ -416,14 +416,14 @@ int main (void) {
        (double[]){82,82,88}, gc_edges, 3)}, 1);
 
   // a triangle cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[]){10,20,15},
        (double[]){-82,-82,-88}, gc_edges, 3),
     (double[2]){90, 80}, NULL, 0);
 
   // a triangle cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[]){10,20,15},
        (double[]){-82,-82,-88}, gc_edges, 3),
@@ -434,28 +434,28 @@ int main (void) {
        (double[]){-82,-82,-88}, gc_edges, 3)}, 1);
 
   // a triangle cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[]){10,20,15},
        (double[]){82,82,88}, gc_edges, 3),
     (double[2]){-90, -80}, NULL, 0);
 
   // a triangle cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[]){10,20,15},
        (double[]){82,82,88}, gc_edges, 3),
     (double[2]){90, 90}, NULL, 0);
 
   // a triangle cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[]){10,20,15},
        (double[]){82,82,88}, gc_edges, 3),
     (double[2]){-90, -90}, NULL, 0);
 
   // a triangle cell covering the pole
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[]){0,120,240},
        (double[]){80,80,80}, gc_edges, 3),
@@ -466,7 +466,7 @@ int main (void) {
        (double[]){80,80,80}, gc_edges, 3)}, 1);
 
   // a triangle cell covering the pole
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[]){0,120,240},
        (double[]){80,80,80}, gc_edges, 3),
@@ -474,10 +474,10 @@ int main (void) {
 
   // a triangle cell covering the pole
   temp_lon[0] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 80);
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 80);
   temp_lon[1] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 80);
-  test_lat_clipping(
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 80);
+  utest_lat_clipping(
     generate_cell_deg(
        (double[]){0,120,240},
        (double[]){85,70,70}, gc_edges, 3),
@@ -491,15 +491,15 @@ int main (void) {
 
   // a triangle cell covering the pole
   temp_lon[0] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 72);
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 72);
   temp_lon[1] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{120, 70}, {240, 70}}, 72);
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{120, 70}, {240, 70}}, 72);
   temp_lon[1] = (temp_lon[1] < 0)?(temp_lon[1] + 360):(temp_lon[1]);
   temp_lon[1] = (temp_lon[1] < 180)?(temp_lon[1]):(360 - temp_lon[1]);
   temp_lon[2] = 360 - temp_lon[1];
   temp_lon[3] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 72);
-  test_lat_clipping(
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 72);
+  utest_lat_clipping(
     generate_cell_deg(
        (double[]){0,120,240},
        (double[]){85,70,70}, gc_edges, 3),
@@ -514,10 +514,10 @@ int main (void) {
 
   // a triangle cell covering the pole
   temp_lon[0] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 80);
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 80);
   temp_lon[1] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 80);
-  test_lat_clipping(
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 80);
+  utest_lat_clipping(
     generate_cell_deg(
        (double[]){0,120,240},
        (double[]){85,70,70}, gc_edges, 3),
@@ -532,14 +532,14 @@ int main (void) {
 
   // a triangle cell covering the pole
   temp_lon[0] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 84);
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 84);
   temp_lon[1] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 80);
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 80);
   temp_lon[2] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 80);
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 80);
   temp_lon[3] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 84);
-  test_lat_clipping(
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 84);
+  utest_lat_clipping(
     generate_cell_deg(
        (double[]){0,120,240},
        (double[]){85,70,70}, gc_edges, 3),
@@ -554,19 +554,19 @@ int main (void) {
 
   // a triangle cell covering the pole
   temp_lon[0] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 80);
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 80);
   temp_lon[1] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 72);
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {120, 70}}, 72);
   temp_lon[2] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{240, 70}, {120, 70}}, 72);
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{240, 70}, {120, 70}}, 72);
   temp_lon[2] = (temp_lon[2] < 0)?(temp_lon[2] + 360):(temp_lon[2]);
   temp_lon[2] = (temp_lon[2] < 180)?(temp_lon[2]):(360 - temp_lon[2]);
   temp_lon[3] = 360 - temp_lon[2];
   temp_lon[4] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 72);
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 72);
   temp_lon[5] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 80);
-  test_lat_clipping(
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 80);
+  utest_lat_clipping(
     generate_cell_deg(
        (double[]){0,120,240},
        (double[]){85,70,70}, gc_edges, 3),
@@ -582,10 +582,10 @@ int main (void) {
 
   // a triangle cell touching the pole
   temp_lon[0] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 90}, {120, 80}}, 85);
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 90}, {120, 80}}, 85);
   temp_lon[1] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 90}, {240, 80}}, 85);
-  test_lat_clipping(
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 90}, {240, 80}}, 85);
+  utest_lat_clipping(
     generate_cell_deg(
        (double[]){0,120,240},
        (double[]){90,80,80}, gc_edges, 3),
@@ -599,14 +599,14 @@ int main (void) {
 
   // a triangle cell touching the pole
   temp_lon[0] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 0}, {10, 5}}, 2.5);
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 0}, {10, 5}}, 2.5);
   temp_lon[1] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{10, -5}, {10, 5}}, 2.5);
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{10, -5}, {10, 5}}, 2.5);
   temp_lon[2] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{10, -5}, {10, 5}}, -2.5);
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{10, -5}, {10, 5}}, -2.5);
   temp_lon[3] =
-    get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{10, -5}, {0, 0}}, -2.5);
-  test_lat_clipping(
+    utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{10, -5}, {0, 0}}, -2.5);
+  utest_lat_clipping(
     generate_cell_deg(
        (double[]){0,10,10},
        (double[]){0,5,-5}, gc_edges, 3),
@@ -620,7 +620,7 @@ int main (void) {
          YAC_LAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE}, 5)}, 1);
 
   // empty great circle cell
-  test_lat_clipping(
+  utest_lat_clipping(
     generate_cell_deg(
        (double[]){0,0,0},
        (double[]){-5,0,5}, gc_edges, 3),
@@ -671,7 +671,7 @@ static int compare_cells(struct yac_grid_cell a, struct yac_grid_cell b) {
   return 1;
 }
 
-static void test_lat_clipping(struct yac_grid_cell cell,
+static void utest_lat_clipping(struct yac_grid_cell cell,
                               double deg_lat_bounds[2],
                               struct yac_grid_cell * ref_cells,
                               unsigned num_ref_cells) {

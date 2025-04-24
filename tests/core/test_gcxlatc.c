@@ -13,10 +13,11 @@
  * This contains examples on gcxlatc_vec.
  */
 
-static void test_gcxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
-                         double lon_c, double lat_c, double lon_d, double lat_d,
-                         double lon_ref_p, double lat_ref_p,
-                         double lon_ref_q, double lat_ref_q, int ref_ret_val);
+static void utest_test_gcxlatc(
+  double lon_a, double lat_a, double lon_b, double lat_b,
+  double lon_c, double lat_c, double lon_d, double lat_d,
+  double lon_ref_p, double lat_ref_p,
+  double lon_ref_q, double lat_ref_q, int ref_ret_val);
 
 int main (void) {
 
@@ -31,7 +32,7 @@ int main (void) {
 
    // simple example
 
-   test_gcxlatc(-10, 10, // point a
+   utest_test_gcxlatc(-10, 10, // point a
                  10, 10, // point b
                 -10,  0, // point c
                  10,  0, // point d
@@ -41,7 +42,7 @@ int main (void) {
 
    // simple example
 
-   test_gcxlatc(-10,  10, // point a
+   utest_test_gcxlatc(-10,  10, // point a
                  10, -10, // point b
                 -10,   0, // point c
                  10,   0, // point d
@@ -51,7 +52,7 @@ int main (void) {
 
    // example from test program
 
-   test_gcxlatc(  0,  90, // point a
+   utest_test_gcxlatc(  0,  90, // point a
                 140,  60, // point b
                  90, -45, // point c
                  39, -45, // point d
@@ -61,7 +62,7 @@ int main (void) {
 
    // both circles do not intersect
 
-   test_gcxlatc(-10, 10, // point a
+   utest_test_gcxlatc(-10, 10, // point a
                  10,  9, // point b
                 -10, 70, // point c
                  10, 70, // point d
@@ -69,7 +70,7 @@ int main (void) {
                  10, 70, // reference point q
                 -1);     // reference return value
 
-   test_gcxlatc(-10,  9, // point a
+   utest_test_gcxlatc(-10,  9, // point a
                  10, 10, // point b
                 -10, 70, // point c
                  10, 70, // point d
@@ -79,7 +80,7 @@ int main (void) {
 
    // the great circle only touches the circle of latitude
 
-   test_gcxlatc(-90,  0, // point a
+   utest_test_gcxlatc(-90,  0, // point a
                   0, 45, // point b
                 -10, 45, // point c
                  10, 45, // point d
@@ -90,7 +91,7 @@ int main (void) {
 
    // the circle of latitude is on the pole and does not intersect the great circle
 
-   test_gcxlatc(-90,  0, // point a
+   utest_test_gcxlatc(-90,  0, // point a
                   0, 45, // point b
                  10, 90, // point c
                  20, 90, // point d
@@ -100,7 +101,7 @@ int main (void) {
 
    // the circle of latitude is on the pole and does intersect the great circle
 
-   test_gcxlatc(15      ,  85, // point a
+   utest_test_gcxlatc(15      ,  85, // point a
                 180 + 15,  85, // point b
                 10      ,  90, // point c
                 20      ,  90, // point d
@@ -110,7 +111,7 @@ int main (void) {
 
    // the circle of latitude is on the pole and does intersect the great circle
 
-   test_gcxlatc(30,  90, // point a
+   utest_test_gcxlatc(30,  90, // point a
                 30,  70, // point b
                 10,  90, // point c
                 20,  90, // point d
@@ -121,7 +122,7 @@ int main (void) {
    // the great circle edge has a length of zero and has no intersection with
    // the circle of latitude
 
-   test_gcxlatc(30, 70, // point a
+   utest_test_gcxlatc(30, 70, // point a
                 30, 70, // point b
                 10, 60, // point c
                 20, 60, // point d
@@ -131,7 +132,7 @@ int main (void) {
 
    // the great circle edge has a length of zero and an intersection with
    // the circle of latitude
-   test_gcxlatc( 15, 10, // point a
+   utest_test_gcxlatc( 15, 10, // point a
                  15, 10, // point b
                  10, 10, // point c
                  20, 10, // point d
@@ -142,7 +143,7 @@ int main (void) {
    // the latitude circle edge has a length of zero and has no intersection with
    // the great circle edge
 
-   test_gcxlatc(-5, -5, // point a
+   utest_test_gcxlatc(-5, -5, // point a
                  5,  5, // point b
                 10, 89, // point c
                 10, 89, // point d
@@ -153,7 +154,7 @@ int main (void) {
    // the latitude circle edge has a length of zero and has no intersection with
    // the great circle edge
 
-   test_gcxlatc(-5, -5, // point a
+   utest_test_gcxlatc(-5, -5, // point a
                  5,  5, // point b
                 10,  0, // point c
                 10,  0, // point d
@@ -164,7 +165,7 @@ int main (void) {
    // the latitude circle edge has a length of zero and has an intersection with
    // the great circle edge
 
-   test_gcxlatc(   -5, -5, // point a
+   utest_test_gcxlatc(   -5, -5, // point a
                     5,  5, // point b
                     0,  0, // point c
                     0,  0, // point d
@@ -198,7 +199,7 @@ int main (void) {
 
    // both circles are on the equator and they do intersect
 
-   test_gcxlatc(-10, 0, // point a
+   utest_test_gcxlatc(-10, 0, // point a
                  10, 0, // point b
                 -10, 0, // point c
                  10, 0, // point d
@@ -208,7 +209,7 @@ int main (void) {
                 q_between_ab + q_between_cd +
                 circles_are_identically); // reference return value
 
-   test_gcxlatc(  0, 0, // point a
+   utest_test_gcxlatc(  0, 0, // point a
                  10, 0, // point b
                 -10, 0, // point c
                  10, 0, // point d
@@ -218,7 +219,7 @@ int main (void) {
                 q_between_ab + q_between_cd +
                 circles_are_identically); // reference return value
 
-   test_gcxlatc( -5, 0, // point a
+   utest_test_gcxlatc( -5, 0, // point a
                   5, 0, // point b
                 -10, 0, // point c
                  10, 0, // point d
@@ -228,7 +229,7 @@ int main (void) {
                 q_between_ab + q_between_cd +
                 circles_are_identically); // reference return value
 
-   test_gcxlatc(-10, 0, // point a
+   utest_test_gcxlatc(-10, 0, // point a
                  10, 0, // point b
                  -5, 0, // point c
                   5, 0, // point d
@@ -240,7 +241,7 @@ int main (void) {
 
    // both circles are on the equator and they do not intersect
 
-   test_gcxlatc(170, 0, // point a
+   utest_test_gcxlatc(170, 0, // point a
                 190, 0, // point b
                 -10, 0, // point c
                  10, 0, // point d
@@ -252,7 +253,7 @@ int main (void) {
    return TEST_EXIT_CODE;
 }
 
-static void test_gcxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
+static void utest_test_gcxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
                          double lon_c, double lat_c, double lon_d, double lat_d,
                          double lon_ref_p, double lat_ref_p,
                          double lon_ref_q, double lat_ref_q, int ref_ret_val) {

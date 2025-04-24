@@ -36,44 +36,44 @@ enum weight_type {
 #define FALLBACK_VALUE (-1.0)
 #define TOL (1e-6)
 
-static void get_basic_grid_data(
+static void utest_get_basic_grid_data(
   char * filename, size_t * num_cells, size_t * num_vertices,
   size_t * num_edges);
-static int check_fixed_results(
+static int utest_check_fixed_results(
   struct yac_basic_grid_data * grid, int is_src,
   struct yac_interp_weights * weights,
   enum yac_interp_weights_reorder_type reorder_type,
   double * field_data);
-static int check_direct_results(
+static int utest_check_direct_results(
   struct yac_basic_grid_data * grid, int is_src,
   struct yac_interp_weights * weights,
   enum yac_interp_weights_reorder_type reorder_type, size_t collection_size,
   double *** src_data, double *** src_frac_masks, double ** tgt_data);
-static int check_results_ref(
+static int utest_check_results_ref(
   int is_src, struct yac_interp_weights * weights,
   enum yac_interp_weights_reorder_type reorder_type, double * src_data,
   double * tgt_data, double * ref_tgt_data, size_t tgt_size);
 
-static void get_basic_weight_file_info(
+static void utest_get_basic_weight_file_info(
   char const * weight_file_name, int * contains_links, int * contains_fixed);
 static void on_existing_abort_handler(
   MPI_Comm comm, char const * msg, char const * source, int line);
 static char const * weight_file_name_on_existing =
   "test_interp_weights_parallel_on_existing.nc";
 
-static void interpolation_execute_raw(
+static void utest_interpolation_execute_raw(
   struct yac_interpolation_exchange * interpolation_exchange,
   struct yac_interp_weights_data interp_weights_data,
   size_t collection_size, double *** src_fields, double ** tgt_field);
 
-static void interpolation_execute_frac_raw(
+static void utest_interpolation_execute_frac_raw(
   struct yac_interpolation_exchange * interpolation_exchange,
   struct yac_interp_weights_data interp_weights_data,
   size_t collection_size, double *** src_fields, double *** src_frac_masks,
   double ** tgt_field);
 
 static struct yac_basic_grid_data
-  generate_dummy_grid_data(
+  utest_generate_dummy_grid_data(
     size_t num_cells, size_t global_num_cells, size_t num_cells_offset);
 
 static char const * grid_names[2] = {"grid_a", "grid_b"};
@@ -188,7 +188,7 @@ int main(int argc, char** argv) {
       (is_src)?NULL:xmalloc((GLOBAL_SIZE / TGT_PROC_COUNT) * sizeof(*ref_in_data));
 
     struct yac_basic_grid_data grid_data =
-      generate_dummy_grid_data(
+      utest_generate_dummy_grid_data(
         GLOBAL_SIZE / ((is_src)?SRC_PROC_COUNT:TGT_PROC_COUNT), GLOBAL_SIZE,
         (size_t)comm_rank - ((is_src)?0:SRC_PROC_COUNT));
 
@@ -317,7 +317,7 @@ int main(int argc, char** argv) {
         // checking with different reorder types and collection sizes
         for (size_t reorder_type = 0; reorder_type < reorder_type_count;
              ++reorder_type)
-          if (check_results_ref(
+          if (utest_check_results_ref(
                 is_src, weights, reorder_types[reorder_type],
                 out_data, in_data, ref_in_data, GLOBAL_SIZE / TGT_PROC_COUNT))
             PUT_ERR("ERROR(yac_interp_weights_add_*): "
@@ -403,10 +403,10 @@ int main(int argc, char** argv) {
         MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
     size_t num_tgt_cells, num_tgt_vertices, num_tgt_edges;
-    get_basic_grid_data(
+    utest_get_basic_grid_data(
       filenames[0], &num_tgt_cells, &num_tgt_vertices, &num_tgt_edges);
     size_t num_src_cells, num_src_vertices, num_src_edges;
-    get_basic_grid_data(
+    utest_get_basic_grid_data(
       filenames[1], &num_src_cells, &num_src_vertices, &num_src_edges);
 
     {
@@ -453,7 +453,7 @@ int main(int argc, char** argv) {
 
     for (size_t reorder_type = 0; reorder_type < reorder_type_count;
          ++reorder_type)
-      if (check_fixed_results(
+      if (utest_check_fixed_results(
             &grid_data, is_src, weights,
             reorder_types[reorder_type], field_data))
         PUT_ERR("ERROR(yac_interp_weights_add_fixed): "
@@ -477,7 +477,7 @@ int main(int argc, char** argv) {
         yac_interp_method_do_search(method_stack, interp_grid);
       yac_interp_method_delete(method_stack);
 
-      if (check_fixed_results(
+      if (utest_check_fixed_results(
             &grid_data, is_src, weights_from_file, YAC_MAPPING_ON_SRC, field_data))
         PUT_ERR("ERROR(yac_interp_weights_add_fixed): "
                 "invalid interpolation result (read from file)");
@@ -552,7 +552,7 @@ int main(int argc, char** argv) {
         MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
     size_t num_tgt_cells, num_tgt_vertices, num_tgt_edges;
-    get_basic_grid_data(
+    utest_get_basic_grid_data(
       filenames[0], &num_tgt_cells, &num_tgt_vertices, &num_tgt_edges);
 
     {
@@ -635,7 +635,7 @@ int main(int argc, char** argv) {
          ++reorder_type)
       for (size_t collection_size = 1; collection_size <= 4;
            collection_size *= 2)
-          if (check_direct_results(
+          if (utest_check_direct_results(
                 &grid_data, is_src, weights, reorder_types[reorder_type],
                 collection_size, src_data, src_frac_masks, tgt_data))
             PUT_ERR("ERROR(yac_interp_weights_add_direct): "
@@ -660,7 +660,7 @@ int main(int argc, char** argv) {
       yac_interp_method_delete(method_stack);
 
       // check results
-      if (check_direct_results(
+      if (utest_check_direct_results(
             &grid_data, is_src, weights, YAC_MAPPING_ON_SRC, 1,
             src_data, src_frac_masks, tgt_data))
         PUT_ERR("ERROR(yac_interp_weights_add_direct): "
@@ -747,7 +747,7 @@ int main(int argc, char** argv) {
         MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
 
     size_t num_tgt_cells, num_tgt_vertices, num_tgt_edges;
-    get_basic_grid_data(
+    utest_get_basic_grid_data(
       filenames[0], &num_tgt_cells, &num_tgt_vertices, &num_tgt_edges);
 
     if (comm_rank == 0) {
@@ -1786,7 +1786,7 @@ int main(int argc, char** argv) {
              i < sizeof(tgt_field_data) / sizeof(tgt_field_data[0]); ++i)
           tgt_field_data[i] = -1;
 
-        interpolation_execute_raw(
+        utest_interpolation_execute_raw(
           interpolation_exchange, interp_weights_data, collection_size,
           &src_fields, &tgt_field);
 
@@ -1802,7 +1802,7 @@ int main(int argc, char** argv) {
 
         yac_interpolation_execute(interpolation, NULL, NULL);
 
-        interpolation_execute_raw(
+        utest_interpolation_execute_raw(
           interpolation_exchange, interp_weights_data, collection_size,
           NULL, NULL);
       }
@@ -1934,7 +1934,7 @@ int main(int argc, char** argv) {
       for (size_t i = 0;
             i < sizeof(tgt_field_data)/sizeof(tgt_field_data[0]); ++i)
         tgt_field_data[i] = -1;
-      interpolation_execute_raw(
+      utest_interpolation_execute_raw(
         interpolation_exchange, interp_weights_data, collection_size,
         &src_fields, &tgt_field);
 
@@ -1947,7 +1947,7 @@ int main(int argc, char** argv) {
 
       yac_interpolation_execute(interpolation, NULL, NULL);
 
-      interpolation_execute_raw(
+      utest_interpolation_execute_raw(
         interpolation_exchange, interp_weights_data, collection_size,
         NULL, NULL);
     }
@@ -2106,7 +2106,7 @@ int main(int argc, char** argv) {
     for (size_t i = 0;
           i < sizeof(tgt_field_data)/sizeof(tgt_field_data[0]); ++i)
       tgt_field_data[i] = -1;
-    interpolation_execute_raw(
+    utest_interpolation_execute_raw(
       interpolation_exchange, interp_weights_data, collection_size,
       (comm_rank == 1)?(&src_fields):NULL, &tgt_field);
 
@@ -2220,7 +2220,7 @@ int main(int argc, char** argv) {
       for (size_t i = 0;
             i < sizeof(tgt_field_data)/sizeof(tgt_field_data[0]); ++i)
         tgt_field_data[i] = -1;
-      interpolation_execute_raw(
+      utest_interpolation_execute_raw(
         interpolation_exchange, interp_weights_data, collection_size,
         &src_fields, &tgt_field);
 
@@ -2566,7 +2566,7 @@ int main(int argc, char** argv) {
         int contains_fixed = 0;
         if (!((curr_on_existing == YAC_WEIGHT_FILE_ERROR) &&
               with_existing_weight_file))
-          get_basic_weight_file_info(
+          utest_get_basic_weight_file_info(
             weight_file_name_on_existing, &contains_links, &contains_fixed);
 
         switch(curr_on_existing) {
@@ -2631,7 +2631,7 @@ int main(int argc, char** argv) {
   return TEST_EXIT_CODE;
 }
 
-static int check_fixed_results_(
+static int utest_check_fixed_results_(
   struct yac_basic_grid_data * grid, int is_src,
   struct yac_interpolation * interpolation,
   double * field_data) {
@@ -2820,7 +2820,7 @@ static void apply_interp_weights_data(
 #undef FRAC_MASK_TOL
 }
 
-static void interpolation_execute_frac_raw(
+static void utest_interpolation_execute_frac_raw(
   struct yac_interpolation_exchange * interpolation_exchange,
   struct yac_interp_weights_data interp_weights_data,
   size_t collection_size, double *** src_fields, double *** src_frac_masks,
@@ -2851,7 +2851,7 @@ static void interpolation_execute_frac_raw(
   // execute interpolation
   yac_interpolation_exchange_execute(
     interpolation_exchange, src_fields_2d, src_data_raw,
-    "interpolation_execute_raw");
+    "utest_interpolation_execute_raw");
 
   // compute target field
   apply_interp_weights_data(
@@ -2861,12 +2861,12 @@ static void interpolation_execute_frac_raw(
   deallocate_src_data_raw(collection_size, interp_weights_data, src_data_raw);
 }
 
-static void interpolation_execute_raw(
+static void utest_interpolation_execute_raw(
   struct yac_interpolation_exchange * interpolation_exchange,
   struct yac_interp_weights_data interp_weights_data,
   size_t collection_size, double *** src_fields, double ** tgt_field) {
 
-  interpolation_execute_frac_raw(
+  utest_interpolation_execute_frac_raw(
     interpolation_exchange, interp_weights_data, collection_size,
     src_fields, NULL, tgt_field);
 }
@@ -2929,7 +2929,7 @@ static void interpolation_get_raw(
   deallocate_src_data_raw(collection_size, interp_weights_data, src_data_raw);
 }
 
-static int check_fixed_results_raw_(
+static int utest_check_fixed_results_raw_(
   struct yac_basic_grid_data * grid, int is_src,
   struct yac_interpolation_exchange * interpolation_exchange,
   double * field_data, struct yac_interp_weights_data interp_weights_data) {
@@ -2953,7 +2953,7 @@ static int check_fixed_results_raw_(
   }
 
   size_t collection_size = 1;
-  interpolation_execute_raw(
+  utest_interpolation_execute_raw(
     interpolation_exchange, interp_weights_data, collection_size,
     &src_fields, &tgt_field);
 
@@ -2974,7 +2974,7 @@ static int check_fixed_results_raw_(
   return err_count;
 }
 
-static int check_fixed_results(
+static int utest_check_fixed_results(
   struct yac_basic_grid_data * grid, int is_src,
   struct yac_interp_weights * weights,
   enum yac_interp_weights_reorder_type reorder_type,
@@ -2997,8 +2997,8 @@ static int check_fixed_results(
       yac_interpolation_copy(interpolation);
 
     err_count +=
-      check_fixed_results_(grid, is_src, interpolation, field_data) +
-      check_fixed_results_(grid, is_src, interpolation_cpy, field_data);
+      utest_check_fixed_results_(grid, is_src, interpolation, field_data) +
+      utest_check_fixed_results_(grid, is_src, interpolation_cpy, field_data);
 
     yac_interpolation_delete(interpolation_cpy);
     yac_interpolation_delete(interpolation);
@@ -3013,18 +3013,18 @@ static int check_fixed_results(
       &interpolation_exchange, &interp_weights_data);
 
     err_count +=
-      check_fixed_results_raw_(
+      utest_check_fixed_results_raw_(
         grid, is_src, interpolation_exchange, field_data, interp_weights_data);
 
     yac_interpolation_exchange_delete(
-      interpolation_exchange, "check_fixed_results");
+      interpolation_exchange, "utest_check_fixed_results");
     yac_interp_weights_data_free(interp_weights_data);
   }
 
   return err_count;
 }
 
-static int check_direct_results(
+static int utest_check_direct_results(
   struct yac_basic_grid_data * grid, int is_src,
   struct yac_interp_weights * weights,
   enum yac_interp_weights_reorder_type reorder_type, size_t collection_size,
@@ -3116,7 +3116,7 @@ static int check_direct_results(
                 tgt_field[collection_idx][k] = -1;
 
           if (exchange_type) {
-            interpolation_execute_raw(
+            utest_interpolation_execute_raw(
               interpolation_exchange, interp_weights_data, collection_size,
               src_fields, tgt_field);
           } else {
@@ -3147,7 +3147,7 @@ static int check_direct_results(
       }
       yac_interp_weights_data_free(interp_weights_data);
       yac_interpolation_exchange_delete(
-        interpolation_exchange, "check_direct_results");
+        interpolation_exchange, "utest_check_direct_results");
     }
   }
 
@@ -3241,7 +3241,7 @@ static int check_direct_results(
                 tgt_field[collection_idx][k] = -1;
 
           if (exchange_type) {
-            interpolation_execute_frac_raw(
+            utest_interpolation_execute_frac_raw(
               interpolation_exchange, interp_weights_data, collection_size,
               src_fields, src_frac_masks, tgt_field);
           } else {
@@ -3276,14 +3276,14 @@ static int check_direct_results(
       }
       yac_interp_weights_data_free(interp_weights_data);
       yac_interpolation_exchange_delete(
-        interpolation_exchange, "check_direct_results");
+        interpolation_exchange, "utest_check_direct_results");
     }
   }
 
   return err_count;
 }
 
-static void get_basic_grid_data(
+static void utest_get_basic_grid_data(
   char * filename, size_t * num_cells, size_t * num_vertices,
   size_t * num_edges) {
 
@@ -3303,7 +3303,7 @@ static void get_basic_grid_data(
 }
 
 static struct yac_basic_grid_data
-  generate_dummy_grid_data(
+  utest_generate_dummy_grid_data(
     size_t local_num_cells, size_t global_num_cells, size_t num_cells_offset) {
 
   double coordinates_x[global_num_cells + 1];
@@ -3319,7 +3319,7 @@ static struct yac_basic_grid_data
       coordinates_x, coordinates_y, num_cells, local_start, local_count, 0);
 }
 
-static int check_results_ref(
+static int utest_check_results_ref(
   int is_src, struct yac_interp_weights * weights,
   enum yac_interp_weights_reorder_type reorder_type, double * src_data,
   double * tgt_data, double * ref_tgt_data, size_t tgt_size) {
@@ -3402,7 +3402,7 @@ static int check_results_ref(
           if (!is_src)
             for (size_t k = 0; k < tgt_size; ++k) tgt_data[k] = -1;
 
-          interpolation_execute_raw(
+          utest_interpolation_execute_raw(
             interpolation_exchange, interp_weights_data, collection_size,
             src_fields, tgt_field);
 
@@ -3447,7 +3447,7 @@ int get_logical_attribute(int ncid, char const * attribute_name) {
   return attribute;
 }
 
-static void get_basic_weight_file_info(
+static void utest_get_basic_weight_file_info(
   char const * weight_file_name, int * contains_links, int * contains_fixed) {
 
   MPI_Barrier(MPI_COMM_WORLD);

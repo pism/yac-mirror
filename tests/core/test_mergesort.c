@@ -22,7 +22,7 @@ struct test_struct {
   double dummy_;
 };
 
-static int compare_test_struct(const void * a, const void * b) {
+static int utest_compare_test_struct(const void * a, const void * b) {
 
   int idx_a = ((struct test_struct *)a)->idx;
   int idx_b = ((struct test_struct *)b)->idx;
@@ -49,8 +49,8 @@ int main (void) {
       ref[i].idx = i;
     }
 
-    qsort(ref, len, sizeof(ref[0]), compare_test_struct);
-    yac_mergesort(a, len, sizeof(ref[0]), compare_test_struct);
+    qsort(ref, len, sizeof(ref[0]), utest_compare_test_struct);
+    yac_mergesort(a, len, sizeof(ref[0]), utest_compare_test_struct);
 
     for (size_t i = 0; i < len; ++i) if (a[i].idx != ref[i].idx) INC_ERR;
   }
@@ -72,8 +72,8 @@ int main (void) {
       ref[i].idx = len - i;
     }
 
-    qsort(ref, len, sizeof(ref[0]), compare_test_struct);
-    yac_mergesort(a, len, sizeof(ref[0]), compare_test_struct);
+    qsort(ref, len, sizeof(ref[0]), utest_compare_test_struct);
+    yac_mergesort(a, len, sizeof(ref[0]), utest_compare_test_struct);
 
     for (size_t i = 0; i < len; ++i) if (a[i].idx != ref[i].idx) INC_ERR;
   }
@@ -103,8 +103,8 @@ int main (void) {
       ref[i].idx = 127 - i;
     }
 
-    qsort(ref, len, sizeof(ref[0]), compare_test_struct);
-    yac_mergesort(a, len, sizeof(ref[0]), compare_test_struct);
+    qsort(ref, len, sizeof(ref[0]), utest_compare_test_struct);
+    yac_mergesort(a, len, sizeof(ref[0]), utest_compare_test_struct);
 
     for (size_t i = 0; i < len; ++i) if (a[i].idx != ref[i].idx) INC_ERR;
   }
@@ -134,8 +134,8 @@ int main (void) {
       ref[i].idx = i;
     }
 
-    qsort(ref, len, sizeof(ref[0]), compare_test_struct);
-    yac_mergesort(a, len, sizeof(ref[0]), compare_test_struct);
+    qsort(ref, len, sizeof(ref[0]), utest_compare_test_struct);
+    yac_mergesort(a, len, sizeof(ref[0]), utest_compare_test_struct);
 
     for (size_t i = 0; i < len; ++i) if (a[i].idx != ref[i].idx) INC_ERR;
   }
@@ -155,8 +155,8 @@ int main (void) {
 
     for (size_t j = 0; j < len; ++j) ref[j].idx = a[j].idx = rand();
 
-    qsort(ref, len, sizeof(ref[0]), compare_test_struct);
-    yac_mergesort(a, len, sizeof(ref[0]), compare_test_struct);
+    qsort(ref, len, sizeof(ref[0]), utest_compare_test_struct);
+    yac_mergesort(a, len, sizeof(ref[0]), utest_compare_test_struct);
 
     for (size_t j = 0; j < len; ++j) if (a[j].idx != ref[j].idx) INC_ERR;
   }

@@ -34,14 +34,14 @@
 #define NUM_CELLS_X_2 64
 #define NUM_CELLS_Y_2 64
 
-static void generate_input_weights();
+static void utest_generate_input_weights();
 
-static void generate_ref_weights();
+static void utest_generate_ref_weights();
 
-static void submain_src(
+static void utest_submain_src(
   MPI_Comm comp_comm, enum yac_interp_weights_reorder_type reorder_type);
 
-static void submain_tgt(
+static void utest_submain_tgt(
   MPI_Comm comp_comm, enum yac_interp_weights_reorder_type reorder_type);
 
 // link data for input weight file
@@ -94,8 +94,8 @@ int main(int argc, char *argv[]) {
 
   xt_initialize(MPI_COMM_WORLD);
 
-  generate_input_weights();
-  generate_ref_weights();
+  utest_generate_input_weights();
+  utest_generate_ref_weights();
 
   for (unsigned i = 0; i < NUM_CELLS_X + 1; ++i)
     global_coordinates_x[i] = (double)i * YAC_RAD;
@@ -123,8 +123,8 @@ int main(int argc, char *argv[]) {
   MPI_Comm_split(
     MPI_COMM_WORLD, comp_flag, 0, &split_comm);
 
-  if (comp_flag) submain_src(split_comm, reorder_type);
-  else           submain_tgt(split_comm, reorder_type);
+  if (comp_flag) utest_submain_src(split_comm, reorder_type);
+  else           utest_submain_tgt(split_comm, reorder_type);
 
   MPI_Comm_free(&split_comm);
   xt_finalize();
@@ -133,7 +133,7 @@ int main(int argc, char *argv[]) {
   return TEST_EXIT_CODE;
 }
 
-static void submain_tgt(
+static void utest_submain_tgt(
   MPI_Comm comp_comm, enum yac_interp_weights_reorder_type reorder_type) {
 
   UNUSED(comp_comm);
@@ -259,7 +259,7 @@ static void submain_tgt(
   yac_basic_grid_delete(tgt_grid);
 }
 
-static void submain_src(
+static void utest_submain_src(
   MPI_Comm comp_comm, enum yac_interp_weights_reorder_type reorder_type) {
 
   int my_rank;
@@ -395,7 +395,7 @@ static void submain_src(
 }
 
 static void
-generate_input_weights() {
+utest_generate_input_weights() {
 
   for (unsigned i = 0; i < NUM_CELLS_Y_2; ++i) {
     for (unsigned j = 0; j < NUM_CELLS_X_2; ++j) {
@@ -417,7 +417,7 @@ generate_input_weights() {
 }
 
 static void
-generate_ref_weights() {
+utest_generate_ref_weights() {
 
   for (unsigned i = 0, idx = 0; i < NUM_CELLS_Y; ++i) {
     for (unsigned j = 0; j < NUM_CELLS_X; ++j, ++idx) {

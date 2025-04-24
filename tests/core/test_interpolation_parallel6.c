@@ -23,11 +23,11 @@
   ((X) * scaling_factors[scaling_factor_idx] + \
    scaling_summand[scaling_summand_idx])
 
-static int check_interpolation(
+static int utest_check_interpolation(
   struct yac_interpolation * interp,
   double * src_data_raw, size_t num_src_fields, size_t src_field_size,
   double * ref_tgt_data_raw, size_t tgt_field_size, size_t collection_size);
-static int check_interpolation_frac(
+static int utest_check_interpolation_frac(
   struct yac_interpolation * interp,
   double * src_data_raw, double * src_frac_mask_raw,
   size_t num_src_fields, size_t src_field_size,
@@ -89,7 +89,7 @@ int main(void) {
         double ref_tgt_data_raw[collection_size][tgt_field_size] =
           {{-1,1,-1,1,-1,1,-1,1,-1,1,-1,1,-1,1,-1,1}};
 
-        if (check_interpolation(
+        if (utest_check_interpolation(
               interp, src_data_raw, num_src_fields, src_field_size,
               &ref_tgt_data_raw[0][0], tgt_field_size, collection_size))
           PUT_ERR("ERROR in yac_interpolation_add_fixed");
@@ -147,7 +147,7 @@ int main(void) {
            {{SCALE(0),SCALE(4),SCALE(2),SCALE(6)}},
            {{UNSET}}};
 
-        if (check_interpolation(
+        if (utest_check_interpolation(
               interp,
               (src_field_size[comm_rank] > 0)?
                 (&src_data_raw[comm_rank][0][0]):NULL,
@@ -213,7 +213,7 @@ int main(void) {
            {{SCALE(0),SCALE(4),FRAC_MASK_VALUE,SCALE(6)}},
            {{UNSET}}};
 
-        if (check_interpolation_frac(
+        if (utest_check_interpolation_frac(
               interp,
               (src_field_size[comm_rank] > 0)?
                 (&src_data_raw[comm_rank][0][0]):NULL,
@@ -296,7 +296,7 @@ int main(void) {
            {{SCALE(1),SCALE(4),SCALE(20),SCALE(50)}},
            {{UNSET}}};
 
-        if (check_interpolation(
+        if (utest_check_interpolation(
               interp,
               (src_field_size[comm_rank] > 0)?
                 (&src_data_raw[comm_rank][0][0]):NULL,
@@ -383,7 +383,7 @@ int main(void) {
           {{FRAC_MASK_VALUE,FRAC_MASK_VALUE,SCALE(20),FRAC_MASK_VALUE}},
           {{UNSET}}};
 
-        if (check_interpolation_frac(
+        if (utest_check_interpolation_frac(
               interp,
               (src_field_size[comm_rank] > 0)?
                 (&src_data_raw[comm_rank][0][0]):NULL,
@@ -559,7 +559,7 @@ int main(void) {
                 SCALE(2.4*21+2.5*22)}},
               {{UNSET}}}};
 
-          if (check_interpolation(
+          if (utest_check_interpolation(
                 interp, &src_data_raw[comm_rank][0][0],
                 num_src_fields, src_field_size,
                 &ref_tgt_data_raw[with_weights][comm_rank][0][0],
@@ -748,7 +748,7 @@ int main(void) {
                 FRAC_MASK_VALUE}},
               {{UNSET}}}};
 
-          if (check_interpolation_frac(
+          if (utest_check_interpolation_frac(
                 interp, &src_data_raw[comm_rank][0][0],
                 &src_frac_mask_raw[comm_rank][0][0],
                 num_src_fields, src_field_size,
@@ -907,7 +907,7 @@ int main(void) {
               SCALE(2.4*21+2.5*22)}},
             {{UNSET}}}};
 
-          if (check_interpolation(
+          if (utest_check_interpolation(
                 interp, &src_data_raw[comm_rank][0][0],
                 num_src_fields, src_field_size,
                 &ref_tgt_data_raw[with_weights][comm_rank][0][0],
@@ -1079,7 +1079,7 @@ int main(void) {
                 FRAC_MASK_VALUE}},
               {{UNSET}}}};
 
-          if (check_interpolation_frac(
+          if (utest_check_interpolation_frac(
                 interp,
                 &src_data_raw[comm_rank][0][0],
                 &src_frac_mask_raw[comm_rank][0][0],
@@ -1127,7 +1127,7 @@ static int check_tgt_data(
   return diff_count;
 }
 
-static int check_interpolation_execute(
+static int utest_check_interpolation_execute(
   struct yac_interpolation * interp, double *** src_data, double ** tgt_data,
   double * ref_tgt_data_raw, size_t tgt_field_size, size_t collection_size) {
 
@@ -1185,7 +1185,7 @@ static int check_interpolation_execute(
   return diff_count;
 }
 
-static int check_interpolation_execute_frac(
+static int utest_check_interpolation_execute_frac(
   struct yac_interpolation * interp, double *** src_data,
   double *** src_frac_mask, double ** tgt_data, double * ref_tgt_data_raw,
   size_t tgt_field_size, size_t collection_size) {
@@ -1224,7 +1224,7 @@ static int check_interpolation_execute_frac(
   return diff_count;
 }
 
-static int check_interpolation(
+static int utest_check_interpolation(
   struct yac_interpolation * interp,
   double * src_data_raw, size_t num_src_fields, size_t src_field_size,
   double * ref_tgt_data_raw, size_t tgt_field_size, size_t collection_size) {
@@ -1258,13 +1258,13 @@ static int check_interpolation(
 
   // check results
   int diff_count =
-    check_interpolation_execute(
+    utest_check_interpolation_execute(
       interp, src_data, tgt_data, ref_tgt_data_raw,
       tgt_field_size, collection_size);
 
   struct yac_interpolation * interp_copy = yac_interpolation_copy(interp);
   diff_count +=
-    check_interpolation_execute(
+    utest_check_interpolation_execute(
       interp, src_data, tgt_data, ref_tgt_data_raw,
       tgt_field_size, collection_size);
   yac_interpolation_delete(interp_copy);
@@ -1282,7 +1282,7 @@ static int check_interpolation(
   return diff_count;
 }
 
-static int check_interpolation_frac(
+static int utest_check_interpolation_frac(
   struct yac_interpolation * interp,
   double * src_data_raw, double * src_frac_mask_raw,
   size_t num_src_fields, size_t src_field_size,
@@ -1339,13 +1339,13 @@ static int check_interpolation_frac(
 
   // check results
   int diff_count =
-    check_interpolation_execute_frac(
+    utest_check_interpolation_execute_frac(
       interp, src_data, src_frac_data, tgt_data, ref_tgt_data_raw,
       tgt_field_size, collection_size);
 
   struct yac_interpolation * interp_copy = yac_interpolation_copy(interp);
   diff_count +=
-    check_interpolation_execute_frac(
+    utest_check_interpolation_execute_frac(
       interp, src_data, src_frac_data, tgt_data, ref_tgt_data_raw,
       tgt_field_size, collection_size);
   yac_interpolation_delete(interp_copy);

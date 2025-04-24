@@ -33,7 +33,7 @@
  * A test for general functional of "abstract" interp_method type.
  */
 
-static void compute_weights_callback(
+static void utest_compute_weights_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data);
@@ -225,7 +225,7 @@ int main(int argc, char** argv) {
         (enum yac_interp_avg_weight_type)
           YAC_INTERP_AVG_WEIGHT_TYPE_DEFAULT,
         YAC_INTERP_AVG_PARTIAL_COVERAGE_DEFAULT),
-      yac_interp_method_callback_new(compute_weights_callback, NULL),
+      yac_interp_method_callback_new(utest_compute_weights_callback, NULL),
       yac_interp_method_check_new( NULL, NULL, NULL, NULL),
       yac_interp_method_conserv_new(
         YAC_INTERP_CONSERV_ORDER_DEFAULT,
@@ -291,7 +291,7 @@ int main(int argc, char** argv) {
   return TEST_EXIT_CODE;
 }
 
-static void compute_weights_callback(
+static void utest_compute_weights_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data) {

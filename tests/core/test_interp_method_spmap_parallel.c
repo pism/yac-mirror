@@ -46,10 +46,10 @@ size_t num_reorder_types = sizeof(reorder_types) / sizeof(reorder_types[0]);
 
 static char const * grid_names[2] = {"grid1", "grid2"};
 
-static double compute_scale(
+static double utest_compute_scale(
   enum yac_interp_spmap_scale_type scale_type,
   double src_cell_area, double tgt_cell_area);
-static void write_area_file(
+static void utest_write_area_file(
   char const * filename, double * cell_areas, size_t dim_x, size_t dim_y);
 
 int main(void) {
@@ -688,7 +688,7 @@ int main(void) {
 
     char const * area_filename = "test_interp_method_spmap_area.nc";
     if (comm_rank == 0)
-      write_area_file(area_filename, grid_cell_areas, NUM_X, NUM_Y);
+      utest_write_area_file(area_filename, grid_cell_areas, NUM_X, NUM_Y);
     MPI_Barrier(MPI_COMM_WORLD);
 
     struct yac_interp_field src_fields[] =
@@ -897,7 +897,7 @@ int main(void) {
                           for (size_t j = 0; j < curr_num_tgt; ++j)
                             ref_tgt_field[tgts[spread_distance_idx][i][j]] +=
                               curr_data *
-                              compute_scale(
+                              utest_compute_scale(
                                 scale_types[scale_type_idx],
                                 grid_cell_areas[coast_point[i]] *
                                 scale_config.src.sphere_radius *
@@ -928,7 +928,7 @@ int main(void) {
                             ref_tgt_field[curr_tgts[j]] +=
                               curr_src_data
                               * (inv_distances[j] / inv_distances_sum) *
-                              compute_scale(
+                              utest_compute_scale(
                                 scale_types[scale_type_idx],
                                 grid_cell_areas[coast_point[i]] *
                                 scale_config.src.sphere_radius *
@@ -1394,7 +1394,7 @@ int main(void) {
   return TEST_EXIT_CODE;
 }
 
-static double compute_scale(
+static double utest_compute_scale(
   enum yac_interp_spmap_scale_type scale_type,
   double src_cell_area, double tgt_cell_area) {
 
@@ -1410,7 +1410,7 @@ static double compute_scale(
   return scale;
 }
 
-static void write_area_file(
+static void utest_write_area_file(
   char const * filename, double * cell_areas, size_t dim_x, size_t dim_y) {
 
   // create file

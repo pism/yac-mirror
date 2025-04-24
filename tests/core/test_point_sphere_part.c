@@ -18,29 +18,29 @@
 * This contains a test of the proc_sphere_part grid search algorithm.
 */
 
-static void random_test(size_t const num_points);
-static void zero_point_test();
-static void single_point_test();
-static void empty_branch_test(size_t num_points);
-static void zero_balance_point();
-static void duplicated_point_test();
+static void utest_random_test(size_t const num_points);
+static void utest_zero_point_test();
+static void utest_single_point_test();
+static void utest_empty_branch_test(size_t num_points);
+static void utest_zero_balance_point();
+static void utest_duplicated_point_test();
 
 int main(void) {
 
   srand(1365441);
 
   for (size_t i = 0; i < 10; ++i) {
-    random_test(1);
-    random_test(10);
-    random_test(100);
-    random_test(650);
+    utest_random_test(1);
+    utest_random_test(10);
+    utest_random_test(100);
+    utest_random_test(650);
   }
-  zero_point_test();
-  single_point_test();
-  empty_branch_test(4);
-  empty_branch_test(128);
-  zero_balance_point();
-  duplicated_point_test();
+  utest_zero_point_test();
+  utest_single_point_test();
+  utest_empty_branch_test(4);
+  utest_empty_branch_test(128);
+  utest_zero_balance_point();
+  utest_duplicated_point_test();
 
   return TEST_EXIT_CODE;
 }
@@ -202,7 +202,7 @@ static void gen_random_bnd_circle(struct bounding_circle * circle) {
   circle->sq_crd = DBL_MAX;
 }
 
-static void random_test(size_t const num_points) {
+static void utest_random_test(size_t const num_points) {
 
   double (*coordinates_xyz)[3];
   double (*coordinates_xyz_a)[3];
@@ -269,7 +269,7 @@ static void random_test(size_t const num_points) {
   free(coordinates_xyz);
 }
 
-static void single_point_test() {
+static void utest_single_point_test() {
 
   struct point_sphere_part_search * search;
   double xyz_coordinate[1][3];
@@ -300,7 +300,7 @@ static void single_point_test() {
 
   for (size_t i = 0; i < num_points; ++i)
     if ((num_local_point_ids[i] != 1) || (local_point_ids[i] != 0))
-      PUT_ERR("single_point_test: wrong result\n");
+      PUT_ERR("utest_single_point_test: wrong result\n");
 
   struct sin_cos_angle angles[num_points];
   yac_point_sphere_part_search_NNN_ubound(
@@ -318,7 +318,7 @@ static void single_point_test() {
   yac_delete_point_sphere_part_search(search);
 }
 
-static void zero_point_test() {
+static void utest_zero_point_test() {
 
   struct point_sphere_part_search * search =
     yac_point_sphere_part_search_new(0, NULL, NULL);
@@ -342,7 +342,7 @@ static void zero_point_test() {
     &local_point_ids_array_size, num_local_point_ids);
 
   for (size_t i = 0; i < num_points; ++i)
-    if (num_local_point_ids[i] != 0) PUT_ERR("zero_point_test: wrong result\n");
+    if (num_local_point_ids[i] != 0) PUT_ERR("utest_zero_point_test: wrong result\n");
 
   for (size_t i = 0; i < num_points; ++i)
     num_local_point_ids[i] = (size_t)-1;
@@ -351,14 +351,14 @@ static void zero_point_test() {
     &local_point_ids, &local_point_ids_array_size, num_local_point_ids);
 
   for (size_t i = 0; i < num_points; ++i)
-    if (num_local_point_ids[i] != 0) PUT_ERR("zero_point_test: wrong result\n");
+    if (num_local_point_ids[i] != 0) PUT_ERR("utest_zero_point_test: wrong result\n");
 
   free(local_point_ids);
   free(num_local_point_ids);
   yac_delete_point_sphere_part_search(search);
 }
 
-static void empty_branch_test(size_t num_points_a) {
+static void utest_empty_branch_test(size_t num_points_a) {
 
   yac_coordinate_pointer xyz_coordinates_a =
     malloc(num_points_a * sizeof(*xyz_coordinates_a));
@@ -467,7 +467,7 @@ static void empty_branch_test(size_t num_points_a) {
   yac_delete_point_sphere_part_search(search);
 }
 
-static void zero_balance_point() {
+static void utest_zero_balance_point() {
 
   struct point_sphere_part_search * search;
   {
@@ -485,7 +485,7 @@ static void zero_balance_point() {
   yac_delete_point_sphere_part_search(search);
 }
 
-static void duplicated_point_test() {
+static void utest_duplicated_point_test() {
 
   struct point_sphere_part_search * search;
   {
