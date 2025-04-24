@@ -23,7 +23,7 @@
 
 #define DUMMY_VALUE (-1337.0)
 
-static void run_setup(char local_comp_id, char comp_groups[2][2]);
+static void utest_run_setup(char local_comp_id, char comp_groups[2][2]);
 
 int main (void) {
 
@@ -48,13 +48,13 @@ int main (void) {
   else                     local_comp_id = 'D';
 
   // couple A-B and C-D (each in their own world comm)
-  run_setup(local_comp_id, (char[2][2]){{'A','B'},{'C','D'}});
+  utest_run_setup(local_comp_id, (char[2][2]){{'A','B'},{'C','D'}});
 
   // couple A-C and B-D (each in their own world comm)
-  run_setup(local_comp_id, (char[2][2]){{'A','C'},{'B','D'}});
+  utest_run_setup(local_comp_id, (char[2][2]){{'A','C'},{'B','D'}});
 
   // couple A-D and B-C (each in their own world comm)
-  run_setup(local_comp_id, (char[2][2]){{'A','D'},{'B','C'}});
+  utest_run_setup(local_comp_id, (char[2][2]){{'A','D'},{'B','C'}});
 
   MPI_Finalize();
 
@@ -233,7 +233,7 @@ static void run_component(
 }
 
 
-static void run_setup(char local_comp_id, char comp_groups[2][2]) {
+static void utest_run_setup(char local_comp_id, char comp_groups[2][2]) {
 
   int group_idx = (local_comp_id == comp_groups[1][0]) ||
                   (local_comp_id == comp_groups[1][1]);

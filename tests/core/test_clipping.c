@@ -26,13 +26,13 @@
     printf("%d.%d) %s\n", test_major_idx, test_minor_idx, (DESC)); \
   }
 
-static void test_clipping(struct yac_grid_cell cells[2],
-                          struct yac_grid_cell * ref_cells,
-                          unsigned num_ref_cells);
+static void utest_test_clipping(struct yac_grid_cell cells[2],
+                                struct yac_grid_cell * ref_cells,
+                                unsigned num_ref_cells);
 
-static int compare_cells(struct yac_grid_cell a, struct yac_grid_cell b);
+static int utest_compare_cells(struct yac_grid_cell a, struct yac_grid_cell b);
 
-static void check_weight_correction(
+static void utest_check_weight_correction(
   double * weights, size_t count, double * ref_weights);
 
 int main (void) {
@@ -59,7 +59,7 @@ int main (void) {
       generate_cell_deg((double[]){0.0, 0.5, 0.0, -0.5},
                         (double[]){-0.5, 0.0, 0.7, 0.0}, gc_edges, 4);
     yac_cell_clipping(1, SourceCells, TargetCell, overlap_cell);
-    if (compare_cells(overlap_cell[0], SourceCells[0]))
+    if (utest_compare_cells(overlap_cell[0], SourceCells[0]))
       PUT_ERR("ERROR: wrong clipping cell\n");
     yac_free_grid_cell(&SourceCells[0]);
     yac_free_grid_cell(&TargetCell);
@@ -105,7 +105,7 @@ int main (void) {
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0, 0.5, 0.0, -0.5},
@@ -156,7 +156,7 @@ int main (void) {
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 0.0,-0.5,0.0,0.5},
@@ -212,7 +212,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,-0.5,0.0,0.5},
@@ -268,7 +268,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,-0.5,0.0,0.5},
@@ -353,8 +353,8 @@ int main (void) {
                                   (double[]){0.0,0.7,0.0,-0.7}, gc_edges, 4);
 
                 yac_cell_clipping ( 2, SourceCells, TargetCell, overlap_cell );
-                if (compare_cells(overlap_cell[0], ref_cells[0]) ||
-                    compare_cells(overlap_cell[1], ref_cells[1]))
+                if (utest_compare_cells(overlap_cell[0], ref_cells[0]) ||
+                    utest_compare_cells(overlap_cell[1], ref_cells[1]))
                   PUT_ERR("ERROR: wrong clipping cell\n");
                 yac_free_grid_cell(&SourceCells[0]);
                 yac_free_grid_cell(&SourceCells[1]);
@@ -428,8 +428,8 @@ int main (void) {
                                   (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4);
 
                 yac_cell_clipping ( 2, SourceCells, TargetCell, overlap_cell );
-                if (compare_cells(overlap_cell[0], ref_cells[0]) ||
-                    compare_cells(overlap_cell[1], ref_cells[1]))
+                if (utest_compare_cells(overlap_cell[0], ref_cells[0]) ||
+                    utest_compare_cells(overlap_cell[1], ref_cells[1]))
                   PUT_ERR("ERROR: wrong clipping cell\n");
                 yac_free_grid_cell(overlap_cell);
                 yac_free_grid_cell(overlap_cell+1);
@@ -477,7 +477,7 @@ int main (void) {
   */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
@@ -523,7 +523,7 @@ int main (void) {
   */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,-0.5,0.0,0.5},
@@ -569,7 +569,7 @@ int main (void) {
   */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,-0.7,0.0,0.7},
@@ -614,7 +614,7 @@ int main (void) {
   */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,0.6,1.0,0.5},
@@ -672,7 +672,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){90.0,112.5,112.5,90.0},
@@ -738,7 +738,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-0.5,0.5,0.5,-0.5},
@@ -808,7 +808,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-0.5,0.5,0.5,-0.5},
@@ -845,7 +845,7 @@ int main (void) {
   */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,1.0,1.0,0.0},
@@ -880,7 +880,7 @@ int main (void) {
   */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,1.0,1.0,0.0},
@@ -930,7 +930,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){1.5,-1.5,0.0},
@@ -975,7 +975,7 @@ int main (void) {
   */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){0.0,2.0,1.0},
@@ -991,7 +991,7 @@ int main (void) {
 
   TEST_START("touching edges")
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){160.0,180.0,180.0},
@@ -1027,7 +1027,7 @@ int main (void) {
   */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 0.0, 1.0,1.0,0.0},
@@ -1063,7 +1063,7 @@ int main (void) {
   */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 0.0,-1.0,-1.0,0.0},
@@ -1110,7 +1110,7 @@ int main (void) {
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -1162,7 +1162,7 @@ int main (void) {
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -1219,7 +1219,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -1282,7 +1282,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -1344,7 +1344,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -1392,7 +1392,7 @@ int main (void) {
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){intersection_lon,intersection_lon+40.0,
@@ -1457,7 +1457,7 @@ int main (void) {
     intersection_lon[2] /= YAC_RAD;
     intersection_lat[2] /= YAC_RAD;
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){intersection_lon[0],
@@ -1501,7 +1501,7 @@ int main (void) {
     */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -1544,7 +1544,7 @@ int main (void) {
     */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -1583,7 +1583,7 @@ int main (void) {
     */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -1622,7 +1622,7 @@ int main (void) {
     */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -1665,7 +1665,7 @@ int main (void) {
     */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -1711,7 +1711,7 @@ int main (void) {
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -1762,7 +1762,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -1819,7 +1819,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -1879,7 +1879,7 @@ int main (void) {
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -1929,7 +1929,7 @@ int main (void) {
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -1982,7 +1982,7 @@ int main (void) {
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -2022,7 +2022,7 @@ int main (void) {
     */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -2076,7 +2076,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -2132,7 +2132,7 @@ int main (void) {
     intersection_lon[1] /= YAC_RAD;
     intersection_lat[1] /= YAC_RAD;
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -2193,7 +2193,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -2282,7 +2282,7 @@ int main (void) {
     intersection_lon[2] /= YAC_RAD;
     intersection_lat[2] /= YAC_RAD;
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-intersection_lon[0],intersection_lon[0],
@@ -2362,7 +2362,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
@@ -2405,7 +2405,7 @@ int main (void) {
 
   {
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
@@ -2450,7 +2450,7 @@ int main (void) {
 
   {
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
@@ -2495,7 +2495,7 @@ int main (void) {
 
   {
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
@@ -2538,7 +2538,7 @@ int main (void) {
 
   {
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
@@ -2599,7 +2599,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
@@ -2665,7 +2665,7 @@ int main (void) {
   */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){355.0,360.0,360.0,355.0},
@@ -2703,7 +2703,7 @@ int main (void) {
   */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 2.0,2.0,4.0},
@@ -2729,7 +2729,7 @@ int main (void) {
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){  0.0,180.0, 5.0},
@@ -2782,7 +2782,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 0.46633015951723494341,
@@ -2842,7 +2842,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){180.2,180.3,180.3,180.2},
@@ -2889,7 +2889,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
 
       (struct yac_grid_cell[2]){
@@ -2934,7 +2934,7 @@ int main (void) {
   TEST_START("example in which all coordinates are 0 (occurred in a test"
              " of Uwe due to erroneous input data)")
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
 
       (struct yac_grid_cell[2]){
@@ -2951,7 +2951,7 @@ int main (void) {
 
   TEST_START("example example take from ICON_toy");
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
 
       (struct yac_grid_cell[2]){
@@ -3008,7 +3008,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
 
       (struct yac_grid_cell[]){
@@ -3075,7 +3075,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-1.2564300972590368/YAC_RAD,
@@ -3134,7 +3134,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
@@ -3198,7 +3198,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
@@ -3236,7 +3236,7 @@ int main (void) {
   TEST_START("example example take from ICON_toy");
   {
 
-    test_clipping(
+    utest_test_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
@@ -3265,7 +3265,7 @@ int main (void) {
   TEST_START("example example take from ICON_toy");
   {
 
-    test_clipping(
+    utest_test_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
@@ -3321,7 +3321,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
@@ -3366,7 +3366,7 @@ int main (void) {
 
   TEST_START("example example take from ICON_toy");
   {
-    test_clipping(
+    utest_test_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
@@ -3436,7 +3436,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
@@ -3480,7 +3480,7 @@ int main (void) {
   TEST_START("example provided by Rene");
   {
 
-    test_clipping(
+    utest_test_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
@@ -3528,7 +3528,7 @@ int main (void) {
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    test_clipping(
+    utest_test_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
@@ -3590,7 +3590,7 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    test_clipping(
+    utest_test_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
@@ -3624,7 +3624,7 @@ int main (void) {
   TEST_GROUP_START();
   TEST_START("handling of 'triangle' in which all corners on on a gc");
   {
-    test_clipping(
+    utest_test_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
@@ -3643,7 +3643,7 @@ int main (void) {
 
   TEST_START("handling of 'triangle' in which all corners on on a gc");
   {
-    test_clipping(
+    utest_test_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
@@ -3663,7 +3663,7 @@ int main (void) {
   TEST_START("");
   {
 
-    test_clipping(
+    utest_test_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
@@ -3711,7 +3711,7 @@ int main (void) {
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){ 0/YAC_RAD,
@@ -3767,7 +3767,7 @@ int main (void) {
   */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-5.0, 5.0, 0.0},
@@ -3811,7 +3811,7 @@ int main (void) {
   */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
       (struct yac_grid_cell[]){
         generate_cell_deg((double[]){-1.0, 1.0, 1.0,-1.0},
@@ -3857,7 +3857,7 @@ int main (void) {
     touch_lon /= YAC_RAD;
     touch_lat /= YAC_RAD;
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
 
       (struct yac_grid_cell[2]){
@@ -3903,7 +3903,7 @@ int main (void) {
     touch_lon /= YAC_RAD;
     touch_lat /= YAC_RAD;
 
-    test_clipping(
+    utest_test_clipping(
       // input cells
 
       (struct yac_grid_cell[2]){
@@ -3934,7 +3934,7 @@ int main (void) {
   */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
 
       (struct yac_grid_cell[2]){
@@ -3967,7 +3967,7 @@ int main (void) {
   */
 
   {
-    test_clipping(
+    utest_test_clipping(
       // input cells
 
       (struct yac_grid_cell[2]){
@@ -3985,7 +3985,7 @@ int main (void) {
   }
 
   { // example from the CDO
-    test_clipping(
+    utest_test_clipping(
       // input cells
 
       (struct yac_grid_cell[2]){
@@ -4018,21 +4018,21 @@ int main (void) {
     enum {num_weights = 5};
     double weights[num_weights] = {1,3,2,0.5,3.5};
     double ref_weights[num_weights] = {0.1,0.3,0.2,0.05,0.35};
-    check_weight_correction(weights, num_weights, ref_weights);
+    utest_check_weight_correction(weights, num_weights, ref_weights);
   }
 
   {
     enum {num_weights = 1};
     double weights[num_weights] = {3};
     double ref_weights[num_weights] = {1};
-    check_weight_correction(weights, num_weights, ref_weights);
+    utest_check_weight_correction(weights, num_weights, ref_weights);
   }
 
   {
     enum {num_weights = 4};
     double weights[num_weights] = {1,2,3,4};
     double ref_weights[num_weights] = {0.1,0.2,0.3,0.4};
-    check_weight_correction(weights, num_weights, ref_weights);
+    utest_check_weight_correction(weights, num_weights, ref_weights);
   }
 
 //-----------------test yac_point_on_edge------------------------------------
@@ -4100,7 +4100,7 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static int compare_cells(struct yac_grid_cell a, struct yac_grid_cell b) {
+static int utest_compare_cells(struct yac_grid_cell a, struct yac_grid_cell b) {
 
   double const tol = 1e-8;
 
@@ -4138,7 +4138,7 @@ static int compare_cells(struct yac_grid_cell a, struct yac_grid_cell b) {
   return 1;
 }
 
-static void test_clipping(struct yac_grid_cell cells[2],
+static void utest_test_clipping(struct yac_grid_cell cells[2],
                           struct yac_grid_cell * ref_cells,
                           unsigned num_ref_cells) {
 
@@ -4180,7 +4180,7 @@ static void test_clipping(struct yac_grid_cell cells[2],
             yac_cell_clipping(1, test_cells + k, test_cells[k^1], &overlap_cell);
             int match = 0;
             for (int i = 0; i < (int)num_ref_cells; ++i)
-              match |= !compare_cells(overlap_cell, ref_cells[i]);
+              match |= !utest_compare_cells(overlap_cell, ref_cells[i]);
             if (!match)
               PUT_ERR("ERROR: wrong clipping cell\n");
           }
@@ -4195,7 +4195,7 @@ static void test_clipping(struct yac_grid_cell cells[2],
   yac_free_grid_cell(&overlap_cell);
 }
 
-static void check_weight_correction(
+static void utest_check_weight_correction(
   double * weights, size_t count, double * ref_weights) {
 
   double scales[] = {0.001, 0.01, 0.1, 1.0, 10.0, 100.0};

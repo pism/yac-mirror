@@ -18,9 +18,9 @@
 
 #define YAC_EARTH_RADIUS (6371.2290)
 
-static int compare_area(double a, double b);
-static void test_area(struct yac_grid_cell cell, double ref_area,
-                      double (*area_func)(struct yac_grid_cell));
+static int utest_compare_area(double a, double b);
+static void utest_test_area(struct yac_grid_cell cell, double ref_area,
+                            double (*area_func)(struct yac_grid_cell));
 
 int main (void) {
 
@@ -107,8 +107,8 @@ int main (void) {
 
     double ref_area = yac_pole_area(Quad);
 
-    test_area(Quad, ref_area, yac_pole_area);
-    test_area(Quad, ref_area, yac_huiliers_area);
+    utest_test_area(Quad, ref_area, yac_pole_area);
+    utest_test_area(Quad, ref_area, yac_huiliers_area);
 
     yac_free_grid_cell(&Quad);
   }
@@ -278,7 +278,7 @@ int main (void) {
       yac_free_grid_cell(&Quad);
       yac_free_grid_cell(&Tri);
 
-      if (compare_area(base_area, partial_area))
+      if (utest_compare_area(base_area, partial_area))
         PUT_ERR("yac_huiliers_area computed wrong area\n");
 
       printf ("accuracy check for (base_area - partial_area) %8.1e sqr km for dx %.1e\n",
@@ -384,8 +384,8 @@ int main (void) {
         }
       }
 
-      test_area(cell, ref_area, yac_pole_area);
-      test_area(cell, ref_area, yac_huiliers_area);
+      utest_test_area(cell, ref_area, yac_pole_area);
+      utest_test_area(cell, ref_area, yac_huiliers_area);
 
       yac_free_grid_cell(&cell);
     }
@@ -406,8 +406,8 @@ int main (void) {
         struct yac_grid_cell cell =
           generate_cell_deg(coordinates_x[x], coordinates_y[y], lat_edges, 4);
 
-        test_area(cell, ref_area, yac_pole_area);
-        test_area(cell, ref_area, yac_huiliers_area);
+        utest_test_area(cell, ref_area, yac_pole_area);
+        utest_test_area(cell, ref_area, yac_huiliers_area);
 
         yac_free_grid_cell(&cell);
       }
@@ -423,8 +423,8 @@ int main (void) {
       generate_cell_deg((double[4]){-0.5, 0.5, 0.5, -0.5},
                         (double[4]){-0.5, -0.5, 0.5, 0.5}, lat_edges, 4);
 
-    test_area(cell, ref_area, yac_pole_area);
-    test_area(cell, ref_area, yac_huiliers_area);
+    utest_test_area(cell, ref_area, yac_pole_area);
+    utest_test_area(cell, ref_area, yac_huiliers_area);
 
     yac_free_grid_cell(&cell);
   }
@@ -446,8 +446,8 @@ int main (void) {
       struct yac_grid_cell cell =
         generate_cell_deg(coordinates_x, coordinates_y[i], edge_types, 4);
 
-      test_area(cell, ref_area, yac_pole_area);
-      test_area(cell, ref_area, yac_huiliers_area);
+      utest_test_area(cell, ref_area, yac_pole_area);
+      utest_test_area(cell, ref_area, yac_huiliers_area);
 
       yac_free_grid_cell(&cell);
     }
@@ -480,7 +480,7 @@ int main (void) {
 
     double partial_area = yac_pole_area(partial_ref_cell);
 
-    if (compare_area(partial_area,
+    if (utest_compare_area(partial_area,
                      yac_huiliers_area(partial_ref_cell)))
       PUT_ERR("pole_area != huiliers_area for convex cell");
 
@@ -510,8 +510,8 @@ int main (void) {
            YAC_GREAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE}, 6)};
 
     for (int i = 0; i < 2; ++i) {
-      test_area(cells[i], ref_area, yac_pole_area);
-      test_area(cells[i], ref_area, yac_huiliers_area);
+      utest_test_area(cells[i], ref_area, yac_pole_area);
+      utest_test_area(cells[i], ref_area, yac_huiliers_area);
     }
     yac_free_grid_cell(&(cells[0]));
     yac_free_grid_cell(&(cells[1]));
@@ -723,7 +723,7 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static void test_area(struct yac_grid_cell cell, double ref_area,
+static void utest_test_area(struct yac_grid_cell cell, double ref_area,
                       double (*area_func)(struct yac_grid_cell)) {
 
   double mem_dummy_[128][3];
@@ -746,12 +746,12 @@ static void test_area(struct yac_grid_cell cell, double ref_area,
 
       double area = area_func(test_cell);
 
-      if (compare_area(area, ref_area)) PUT_ERR("ERROR: wrong area\n");
+      if (utest_compare_area(area, ref_area)) PUT_ERR("ERROR: wrong area\n");
     }
   }
 }
 
-static int compare_area(double a, double b) {
+static int utest_compare_area(double a, double b) {
 
   double diff = fabs(a - b);
   double tol = MAX(MIN(a,b)*1e-6, YAC_AREA_TOL);

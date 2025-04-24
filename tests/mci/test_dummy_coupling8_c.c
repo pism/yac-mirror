@@ -30,14 +30,14 @@ enum {
 
 #define FRAC_MASK_VALUE (1337.0)
 
-static void test_aggregation();
-static void test_changing_frac_mask();
+static void utest_aggregation();
+static void utest_changing_frac_mask();
 
 int main (void) {
 
 
-  test_aggregation();
-  test_changing_frac_mask();
+  utest_aggregation();
+  utest_changing_frac_mask();
 
   yac_cfinalize ();
 
@@ -68,7 +68,7 @@ static void init_temp_frac_mask(
         temp_frac_mask[i][j][0][k] = 0.0;
 }
 
-static void test_aggregation() {
+static void utest_aggregation() {
 
   yac_cinit();
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
@@ -286,7 +286,7 @@ static void test_aggregation() {
   yac_ccleanup();
 }
 
-static void test_changing_frac_mask() {
+static void utest_changing_frac_mask() {
 
   yac_cinit();
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);

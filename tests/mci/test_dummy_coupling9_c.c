@@ -31,28 +31,32 @@ typedef int (*func_check_src_ptr)(
   double value, int idx, int collection_idx, int with_field_mask);
 typedef int (*func_check_tgt_ptr)(
   double value, int idx, int collection_idx, int with_field_mask,
-  func_check_src_ptr check_src);
+  func_check_src_ptr utest_check_src);
 
-static int check_src_no_mask(
+static int utest_check_src_no_mask(
   double value, int idx, int collection_idx, int with_field_mask);
-static int check_src_even_mask(
+static int utest_check_src_even_mask(
   double value, int idx, int collection_idx, int with_field_mask);
-static int check_src_odd_mask(
+static int utest_check_src_odd_mask(
   double value, int idx, int collection_idx, int with_field_mask);
-static int check_tgt_no_mask(
+static int utest_check_tgt_no_mask(
   double value, int idx, int collection_idx, int with_field_mask,
-  func_check_src_ptr check_src);
-static int check_tgt_even_mask(
+  func_check_src_ptr utest_check_src);
+static int utest_check_tgt_even_mask(
   double value, int idx, int collection_idx, int with_field_mask,
-  func_check_src_ptr check_src);
-static int check_tgt_odd_mask(
+  func_check_src_ptr utest_check_src);
+static int utest_check_tgt_odd_mask(
   double value, int idx, int collection_idx, int with_field_mask,
-  func_check_src_ptr check_src);
+  func_check_src_ptr utest_check_src);
 
-func_check_src_ptr check_src[3] = {
-  check_src_even_mask, check_src_odd_mask, check_src_no_mask};
-func_check_tgt_ptr check_tgt[3] = {
-  check_tgt_even_mask, check_tgt_odd_mask, check_tgt_no_mask};
+func_check_src_ptr utest_check_src[3] = {
+  utest_check_src_even_mask,
+  utest_check_src_odd_mask,
+  utest_check_src_no_mask};
+func_check_tgt_ptr utest_check_tgt[3] = {
+  utest_check_tgt_even_mask,
+  utest_check_tgt_odd_mask,
+  utest_check_tgt_no_mask};
 
 int main(int argc, char** argv) {
 
@@ -286,9 +290,9 @@ int main(int argc, char** argv) {
 
               for (int j = 0; j < COLLECTION_SIZE; ++j)
                 for (int k = 0; k < NUM_POINTS; ++k)
-                  if (check_tgt[target_mask_type](
+                  if (utest_check_tgt[target_mask_type](
                         recv_field[j][k], k, j, with_field_mask,
-                        check_src[source_mask_type]))
+                        utest_check_src[source_mask_type]))
                     PUT_ERR("error in yac_cget_: wrong recv_field");
             }
           }
@@ -302,7 +306,7 @@ int main(int argc, char** argv) {
   return TEST_EXIT_CODE;
 }
 
-static int check_src_even_mask(
+static int utest_check_src_even_mask(
   double value, int idx, int collection_idx, int with_field_mask) {
 
   UNUSED(idx);
@@ -311,7 +315,7 @@ static int check_src_even_mask(
   return (int)value & 1;
 }
 
-static int check_src_odd_mask(
+static int utest_check_src_odd_mask(
   double value, int idx, int collection_idx, int with_field_mask) {
 
   UNUSED(idx);
@@ -320,7 +324,7 @@ static int check_src_odd_mask(
   return !((int)value & 1);
 }
 
-static int check_src_no_mask(
+static int utest_check_src_no_mask(
   double value, int idx, int collection_idx, int with_field_mask) {
 
   return
@@ -329,29 +333,31 @@ static int check_src_no_mask(
       ((int)value != idx + 10 * collection_idx);
 }
 
-static int check_tgt_even_mask(
+static int utest_check_tgt_even_mask(
   double value, int idx, int collection_idx, int with_field_mask,
-  func_check_src_ptr check_src) {
+  func_check_src_ptr utest_check_src) {
 
   return
     (idx&1)?
-      (value != -1.0):check_src(value, idx, collection_idx, with_field_mask);
+      (value != -1.0):
+      utest_check_src(value, idx, collection_idx, with_field_mask);
 }
 
-static int check_tgt_odd_mask(
+static int utest_check_tgt_odd_mask(
   double value, int idx, int collection_idx, int with_field_mask,
-  func_check_src_ptr check_src) {
+  func_check_src_ptr utest_check_src) {
 
   return
     (idx&1)?
-      check_src(value, idx, collection_idx, with_field_mask):(value != -1.0);
+      utest_check_src(value, idx, collection_idx, with_field_mask):(value != -1.0);
 }
 
-static int check_tgt_no_mask(
+static int utest_check_tgt_no_mask(
   double value, int idx, int collection_idx, int with_field_mask,
-  func_check_src_ptr check_src) {
+  func_check_src_ptr utest_check_src) {
 
   return
     (with_field_mask && idx)?
-      (value != -1.0):check_src(value, idx, collection_idx, with_field_mask);
+      (value != -1.0):
+      utest_check_src(value, idx, collection_idx, with_field_mask);
 }

@@ -18,7 +18,7 @@
  * A test for weights2vtk utility program.
  */
 
-static void write_scrip_grid(
+static void utest_write_scrip_grid(
   char const * grid_filename, char const * mask_filename,
   char const * grid_name,
   double * clo, double * cla, double * lon, double * lat,
@@ -248,7 +248,7 @@ int main (int argc, char* argv[]) {
          {1.5,1.5,1.5,1.5,1.5},
          {2.5,2.5,2.5,2.5,2.5},
          {3.5,3.5,3.5,3.5,3.5}};
-      write_scrip_grid(
+      utest_write_scrip_grid(
         grid_filename, mask_filename, src_grid_name,
         &clo[0][0][0], &cla[0][0][0], &lon[0][0], &lat[0][0], CRN, X, Y, 1);
     }
@@ -271,7 +271,7 @@ int main (int argc, char* argv[]) {
         {{0.5,2,3,4.5,4.5,3,2,0.5}};
       double lat[Y][X] =
         {{1.5,0.5,0.5,1.5,2.5,3.5,3.5,2.5}};
-      write_scrip_grid(
+      utest_write_scrip_grid(
         grid_filename, mask_filename, tgt_grid_name,
         &clo[0][0][0], &cla[0][0][0], &lon[0][0], &lat[0][0], CRN, X, Y, 0);
     }
@@ -325,7 +325,7 @@ int main (int argc, char* argv[]) {
   return TEST_EXIT_CODE;
 }
 
-static void write_scrip_grid(
+static void utest_write_scrip_grid(
   char const * grid_filename, char const * mask_filename,
   char const * grid_name,
   double * clo, double * cla, double * lon, double * lat,

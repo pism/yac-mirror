@@ -20,13 +20,13 @@ enum {
   NUM_LOCACTIONS = sizeof(locations) / sizeof(locations[0])
 };
 
-static void check_basic_grid(
+static void utest_check_basic_grid(
   struct yac_basic_grid * grid, char const * ref_grid_name,
   struct yac_basic_grid_data ref_grid_data,
   int const * const * ref_core_masks,
   size_t const * ref_grid_data_sizes);
 
-static void check_interp_field(
+static void utest_check_interp_field(
   struct yac_basic_grid * grid, struct yac_interp_field field,
   yac_const_coordinate_pointer ref_coords, int const * ref_mask);
 
@@ -66,7 +66,7 @@ int main (void) {
     size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
 
     // some basic checks
-    check_basic_grid(
+    utest_check_basic_grid(
       grid, grid_name, grid_data, ref_core_masks, ref_grid_data_sizes);
 
     // cleanup
@@ -83,7 +83,7 @@ int main (void) {
     size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {0, 0, 0};
 
     // some basic checks
-    check_basic_grid(
+    utest_check_basic_grid(
       grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
 
     // cleanup
@@ -109,7 +109,7 @@ int main (void) {
     size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
 
     // some basic checks
-    check_basic_grid(
+    utest_check_basic_grid(
       grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
 
     // cleanup
@@ -135,7 +135,7 @@ int main (void) {
     size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
 
     // some basic checks
-    check_basic_grid(
+    utest_check_basic_grid(
       grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
 
     // cleanup
@@ -161,7 +161,7 @@ int main (void) {
     size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
 
     // some basic checks
-    check_basic_grid(
+    utest_check_basic_grid(
       grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
 
     // cleanup
@@ -187,7 +187,7 @@ int main (void) {
     size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
 
     // some basic checks
-    check_basic_grid(
+    utest_check_basic_grid(
       grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
 
     // cleanup
@@ -217,7 +217,7 @@ int main (void) {
     size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
 
     // some basic checks
-    check_basic_grid(
+    utest_check_basic_grid(
       grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
 
     // cleanup
@@ -247,7 +247,7 @@ int main (void) {
     size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
 
     // some basic checks
-    check_basic_grid(
+    utest_check_basic_grid(
       grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
 
     // cleanup
@@ -277,7 +277,7 @@ int main (void) {
     size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
 
     // some basic checks
-    check_basic_grid(
+    utest_check_basic_grid(
       grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
 
     // cleanup
@@ -307,7 +307,7 @@ int main (void) {
     size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
 
     // some basic checks
-    check_basic_grid(
+    utest_check_basic_grid(
       grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
 
     // cleanup
@@ -340,7 +340,7 @@ int main (void) {
     size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
 
     // some basic checks
-    check_basic_grid(
+    utest_check_basic_grid(
       grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
 
     // cleanup
@@ -373,7 +373,7 @@ int main (void) {
     size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
 
     // some basic checks
-    check_basic_grid(
+    utest_check_basic_grid(
       grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
 
     // cleanup
@@ -406,7 +406,7 @@ int main (void) {
     size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
 
     // some basic checks
-    check_basic_grid(
+    utest_check_basic_grid(
       grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
 
     // cleanup
@@ -439,7 +439,7 @@ int main (void) {
     size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
 
     // some basic checks
-    check_basic_grid(
+    utest_check_basic_grid(
       grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
 
     // cleanup
@@ -463,7 +463,7 @@ int main (void) {
     size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {0, 6, 0};
 
     // some basic checks
-    check_basic_grid(
+    utest_check_basic_grid(
       grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
 
     // cleanup
@@ -487,7 +487,7 @@ int main (void) {
     size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {0, 6, 0};
 
     // some basic checks
-    check_basic_grid(
+    utest_check_basic_grid(
       grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
 
     // cleanup
@@ -517,7 +517,7 @@ int main (void) {
     size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
 
     // some basic checks
-    check_basic_grid(
+    utest_check_basic_grid(
       grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
 
     // cleanup
@@ -547,7 +547,7 @@ int main (void) {
     size_t const ref_grid_data_sizes[NUM_LOCACTIONS] = {2, 6, 7};
 
     // some basic checks
-    check_basic_grid(
+    utest_check_basic_grid(
       grid, grid_name, ref_grid_data, ref_core_masks, ref_grid_data_sizes);
 
     // cleanup
@@ -584,7 +584,7 @@ int main (void) {
               grid, YAC_LOC_CELL, ref_cell_mask, 2, NULL)
         };
 
-      check_interp_field(
+      utest_check_interp_field(
         grid, cell_interp_field,
         (yac_const_coordinate_pointer)ref_cell_center_coordinates, ref_cell_mask);
     }
@@ -597,7 +597,7 @@ int main (void) {
           .masks_idx = SIZE_MAX
         };
 
-      check_interp_field(
+      utest_check_interp_field(
         grid, cell_interp_field, NULL, NULL);
     }
 
@@ -813,7 +813,7 @@ int main (void) {
       }
 
       for (size_t i = 0; i < NUM_FIELDS; ++i)
-        check_interp_field(
+        utest_check_interp_field(
           grid, interp_fields[i],
           (yac_const_coordinate_pointer)(ref_cell_center_coordinates[i]),
           ref_cell_mask[i]);
@@ -826,7 +826,7 @@ int main (void) {
    return TEST_EXIT_CODE;
 }
 
-static void check_basic_grid(
+static void utest_check_basic_grid(
   struct yac_basic_grid * grid, char const * ref_grid_name,
   struct yac_basic_grid_data ref_grid_data,
   int const * const * ref_core_masks,
@@ -863,7 +863,7 @@ static void check_basic_grid(
   free(cell_areas);
 }
 
-static void check_interp_field(
+static void utest_check_interp_field(
   struct yac_basic_grid * grid, struct yac_interp_field field,
   yac_const_coordinate_pointer ref_coords, int const * ref_mask) {
 

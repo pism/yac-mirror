@@ -33,11 +33,11 @@ double * field_in_data = NULL;
 size_t field_data_size = 0;
 char const * config_filename = "test_restart_c.yaml";
 
-static void generate_icon_grid(
+static void utest_generate_icon_grid(
   int comm_rank, int comm_size, char const * grid_dir);
-static void generate_cube_grid(int comm_rank, int comm_size);
+static void utest_generate_cube_grid(int comm_rank, int comm_size);
 
-static void run_model_config(
+static void utest_run_model_config(
   int icon_to_cube, int cube_to_icon, int config_from_file,
   char const * grid_dir) {
 
@@ -69,8 +69,8 @@ static void run_model_config(
 
   // if no points have been registered yet
   if (point_id == INT_MAX) {
-    if (is_icon) generate_icon_grid(local_rank, local_size, grid_dir);
-    else         generate_cube_grid(local_rank, local_size);
+    if (is_icon) utest_generate_icon_grid(local_rank, local_size, grid_dir);
+    else         utest_generate_cube_grid(local_rank, local_size);
   }
 
   // register grid
@@ -181,7 +181,7 @@ int main(int argc, char** argv) {
   for (int icon_to_cube = 0; icon_to_cube < 2; ++icon_to_cube)
     for (int cube_to_icon = 0; cube_to_icon < 2; ++cube_to_icon)
       for (int config_from_file = 0; config_from_file < 2; ++config_from_file)
-        run_model_config(
+        utest_run_model_config(
           icon_to_cube, cube_to_icon, config_from_file, argv[1]);
 
   // clean-up
@@ -197,7 +197,7 @@ int main(int argc, char** argv) {
   return TEST_EXIT_CODE;
 }
 
-static void generate_icon_grid(
+static void utest_generate_icon_grid(
   int comm_rank, int comm_size, char const * grid_dir) {
 
   int nbr_vertices;
@@ -266,7 +266,7 @@ static void generate_icon_grid(
                             &y_vertices);
 }
 
-static void generate_cube_grid(int comm_rank, int comm_size) {
+static void utest_generate_cube_grid(int comm_rank, int comm_size) {
 
   unsigned n = 50;
 

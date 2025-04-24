@@ -20,7 +20,7 @@
 * This contains a test of the component_config interface routines.
 */
 
-static struct yac_couple_config * generate_couple_config(
+static struct yac_couple_config * utest_generate_couple_config(
   char ** comp_names, size_t count);
 
 int main (void) {
@@ -59,7 +59,7 @@ int main (void) {
 
   // generate dummy couple_config
   struct yac_couple_config * couple_config =
-    generate_couple_config((char**)all_comp_names, NUM_COMPS);
+    utest_generate_couple_config((char**)all_comp_names, NUM_COMPS);
 
   // generate component configuration
   struct yac_component_config * comp_config =
@@ -196,7 +196,7 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static struct yac_couple_config * generate_couple_config(
+static struct yac_couple_config * utest_generate_couple_config(
   char ** comp_names, size_t count) {
 
   struct yac_couple_config * couple_config = yac_couple_config_new();

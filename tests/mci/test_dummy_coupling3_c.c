@@ -65,22 +65,22 @@ struct comp_pair_yac_info {
   int in_field_ids[2];
 };
 
-static struct intra_comp_yac_info setup_intra_comp_yac(
+static struct intra_comp_yac_info utest_setup_intra_comp_yac(
   MPI_Comm comp_comm, char const * comp_name,
   int base_point_id, int regional_point_id, char const * config_dir);
 
-static struct comp_pair_yac_info setup_comp_pair_yac(
+static struct comp_pair_yac_info utest_setup_comp_pair_yac(
   char const * comp_pair_names[2], int point_ids[2], int nbr_cells[2],
   int local_comp_indices[2], char const * config_dir);
 
-static struct grid_data generate_icon_grid_data(
+static struct grid_data utest_generate_icon_grid_data(
   MPI_Comm comm, char const * grid_dir);
-static struct grid_data generate_cube_grid_data(MPI_Comm comm);
-static struct grid_data generate_mpiom_grid_data(
+static struct grid_data utest_generate_cube_grid_data(MPI_Comm comm);
+static struct grid_data utest_generate_mpiom_grid_data(
   MPI_Comm comm, char const * grid_dir);
-static void grid_data_free(struct grid_data grid_data);
+static void utest_grid_data_free(struct grid_data grid_data);
 
-static void def_default_fields(
+static void utest_def_default_fields(
   int comp_id, char const * comp_name, int cell_point_id,
   int * in_field_ids, int * out_field_id);
 
@@ -211,17 +211,17 @@ int main(int argc, char** argv) {
       switch(local_comp_names[comp_idx][5]) {
         case('a'): {
           comp_grid_data[comp_idx] =
-          generate_icon_grid_data(default_comp_comms[comp_idx], argv[2]);
+          utest_generate_icon_grid_data(default_comp_comms[comp_idx], argv[2]);
           break;
         }
         case('b'): {
           comp_grid_data[comp_idx] =
-            generate_cube_grid_data(default_comp_comms[comp_idx]);
+            utest_generate_cube_grid_data(default_comp_comms[comp_idx]);
           break;
         }
         case('c'): {
           comp_grid_data[comp_idx] =
-            generate_mpiom_grid_data(default_comp_comms[comp_idx], argv[3]);
+            utest_generate_mpiom_grid_data(default_comp_comms[comp_idx], argv[3]);
           break;
         }
         default:
@@ -293,7 +293,7 @@ int main(int argc, char** argv) {
   if (!is_dummy)
     for (int comp_idx = 0; comp_idx < num_local_comps; ++comp_idx)
       yac_intra_infos[comp_idx] =
-        setup_intra_comp_yac(
+        utest_setup_intra_comp_yac(
           default_comp_comms[comp_idx], local_comp_names[comp_idx],
           cell_point_ids[comp_idx], regional_point_id, argv[1]);
 
@@ -302,7 +302,7 @@ int main(int argc, char** argv) {
   int default_out_field_ids[2];// = {INT_MAX, INT_MAX};
   if (!is_dummy)
     for (int comp_idx = 0; comp_idx < num_local_comps; ++comp_idx)
-      def_default_fields(
+      utest_def_default_fields(
         default_comp_ids[comp_idx], local_comp_names[comp_idx],
         cell_point_ids[comp_idx], default_in_field_ids[comp_idx],
         &(default_out_field_ids[comp_idx]));
@@ -354,7 +354,7 @@ int main(int argc, char** argv) {
         {comp_grid_data[0].nbr_cells, comp_grid_data[1].nbr_cells};
 
       yac_comp_pair_infos[k] =
-        setup_comp_pair_yac(
+        utest_setup_comp_pair_yac(
           comp_pair_names, cell_point_ids, nbr_cells, local_comp_idx, argv[1]);
     }
   }
@@ -454,7 +454,7 @@ int main(int argc, char** argv) {
     for (int comp_idx = 0; comp_idx < num_local_comps; ++comp_idx) {
       free(out_field_data[comp_idx]);
       free(in_field_data[comp_idx]);
-      grid_data_free(comp_grid_data[comp_idx]);
+      utest_grid_data_free(comp_grid_data[comp_idx]);
     }
 
     // do some exchanges between within the component pair YAC instances
@@ -559,7 +559,7 @@ int main(int argc, char** argv) {
   return TEST_EXIT_CODE;
 }
 
-static struct intra_comp_yac_info setup_intra_comp_yac(
+static struct intra_comp_yac_info utest_setup_intra_comp_yac(
   MPI_Comm comp_comm, char const * comp_name,
   int base_point_id, int regional_point_id, char const * config_dir) {
 
@@ -655,7 +655,7 @@ static struct intra_comp_yac_info setup_intra_comp_yac(
   return yac_intra_info;
 }
 
-static struct comp_pair_yac_info setup_comp_pair_yac(
+static struct comp_pair_yac_info utest_setup_comp_pair_yac(
   char const * comp_pair_names[2], int point_ids[2], int nbr_cells[2],
   int local_comp_indices[2], char const * config_dir) {
 
@@ -748,7 +748,7 @@ static struct comp_pair_yac_info setup_comp_pair_yac(
   return yac_info;
 }
 
-static void def_default_fields(
+static void utest_def_default_fields(
   int comp_id, char const * comp_name, int cell_point_id,
   int * in_field_ids, int * out_field_id) {
 
@@ -769,7 +769,7 @@ static void def_default_fields(
   }
 }
 
-static struct grid_data generate_icon_grid_data(
+static struct grid_data utest_generate_icon_grid_data(
   MPI_Comm comm, char const * grid_dir) {
 
   int comm_rank, comm_size;
@@ -803,7 +803,7 @@ static struct grid_data generate_icon_grid_data(
   return grid_data;
 }
 
-static struct grid_data generate_cube_grid_data(MPI_Comm comm) {
+static struct grid_data utest_generate_cube_grid_data(MPI_Comm comm) {
 
   int comm_rank, comm_size;
   MPI_Comm_rank(comm, &comm_rank);
@@ -830,7 +830,7 @@ static struct grid_data generate_cube_grid_data(MPI_Comm comm) {
   return grid_data;
 }
 
-static struct grid_data generate_mpiom_grid_data(
+static struct grid_data utest_generate_mpiom_grid_data(
   MPI_Comm comm, char const * grid_dir) {
 
   int comm_rank, comm_size;
@@ -864,7 +864,7 @@ static struct grid_data generate_mpiom_grid_data(
   return grid_data;
 }
 
-static void grid_data_free(struct grid_data grid_data) {
+static void utest_grid_data_free(struct grid_data grid_data) {
 
   free(grid_data.num_vertices_per_cell);
   free(grid_data.cell_to_vertex);

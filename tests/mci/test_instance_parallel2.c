@@ -38,7 +38,7 @@ struct field_config_src_tgt {
   struct field_config src, tgt;
 };
 
-static int get_num_unique_configurations(
+static int utest_get_num_unique_configurations(
   struct field_config field_config_a[4],
   struct field_config field_config_b[4]);
 
@@ -169,7 +169,7 @@ int main (void) {
           if ((check_constructor_call_count[direction][other_comp_idx] != 
                 check_do_search_call_count[direction][other_comp_idx]) ||
               (check_constructor_call_count[direction][other_comp_idx] !=
-               get_num_unique_configurations(
+               utest_get_num_unique_configurations(
                  test_config[direction][local_comp_idx ],
                  test_config[direction^1][other_comp_idx])))
             PUT_ERR("invalid call count");
@@ -230,7 +230,7 @@ static int compare_field_config_src_tgt(const void * a, const void * b) {
                                 &(((const struct field_config_src_tgt*)b)->tgt));
 }
 
-static int get_num_unique_configurations(
+static int utest_get_num_unique_configurations(
   struct field_config field_config_a[4],
   struct field_config field_config_b[4]) {
 

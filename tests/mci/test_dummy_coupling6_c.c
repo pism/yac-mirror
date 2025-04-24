@@ -17,8 +17,8 @@
 
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
-static void run_comp_a(char const * config_dir);
-static void run_comp_b(char const * config_dir);
+static void utest_run_comp_a(char const * config_dir);
+static void utest_run_comp_b(char const * config_dir);
 
 int main(int argc, char** argv) {
 
@@ -45,10 +45,10 @@ int main(int argc, char** argv) {
       break;
     }
     case(1):
-      run_comp_a(argv[1]);
+      utest_run_comp_a(argv[1]);
       break;
     case(2):
-      run_comp_b(argv[1]);
+      utest_run_comp_b(argv[1]);
       break;
     default:
       PUT_ERR("wrong number of processes (has to be 3)");
@@ -60,7 +60,7 @@ int main(int argc, char** argv) {
   return TEST_EXIT_CODE;
 }
 
-static void run_comp_a(char const * config_dir) {
+static void utest_run_comp_a(char const * config_dir) {
 
   // initialise YAC default instance
   yac_cinit();
@@ -195,7 +195,7 @@ static void run_comp_a(char const * config_dir) {
   yac_cfinalize();
 }
 
-static void run_comp_b(char const * config_dir) {
+static void utest_run_comp_b(char const * config_dir) {
 
   // initialise YAC default instance
   int default_instance_id;

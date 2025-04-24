@@ -22,7 +22,7 @@
  * Test basic grids in parallel setup.
  */
 
-static void delete_file(char const * filename);
+static void utest_delete_file(char const * filename);
 
 int main(void) {
 
@@ -159,7 +159,7 @@ int main(void) {
     enum {NUM_DECOMP = sizeof(decomp) / sizeof(decomp[0])};
     char const * grid_filename = "test_basic_grid_parallel.nc";
 
-    if (yac_file_exists(grid_filename)) delete_file(grid_filename);
+    if (yac_file_exists(grid_filename)) utest_delete_file(grid_filename);
 
     // for all grid decompositions
     for (size_t decomp_idx = 0; decomp_idx < NUM_DECOMP; ++decomp_idx) {
@@ -341,7 +341,7 @@ int main(void) {
                 } // with core edge mask
               } // with vertex global ids
             } // with core vertex mask
-            delete_file(grid_filename);
+            utest_delete_file(grid_filename);
           } // with cell global ids
         } // with core cell mask
       } // with cell centers
@@ -437,7 +437,7 @@ int main(void) {
     }
 
     MPI_Barrier(MPI_COMM_WORLD);
-    delete_file(grid_filename);
+    utest_delete_file(grid_filename);
   }
 
   xt_finalize();
@@ -446,7 +446,7 @@ int main(void) {
   return TEST_EXIT_CODE;
 }
 
-static void delete_file(char const * filename) {
+static void utest_delete_file(char const * filename) {
 
   int rank;
   MPI_Comm_rank(MPI_COMM_WORLD, &rank);

@@ -17,9 +17,10 @@
  * routines.
  */
 
-static void check_compare_circles(struct yac_circle * circle_a, int a_is_lat,
-                                  struct yac_circle * circle_b, int b_is_lat,
-                                  int are_identical);
+static void utest_check_compare_circles(
+  struct yac_circle * circle_a, int a_is_lat,
+  struct yac_circle * circle_b, int b_is_lat,
+  int are_identical);
 
 int main (void) {
 
@@ -134,7 +135,7 @@ int main (void) {
           test_data[i].contains_north_pole)
         PUT_ERR("error in yac_circle_contains_north_pole");
       for (size_t j = 0; j < NUM_TESTS; ++j) {
-        check_compare_circles(
+        utest_check_compare_circles(
           &test_circles[i], test_data[i].edge_type == YAC_LAT_CIRCLE_EDGE,
           &test_circles[j], test_data[j].edge_type == YAC_LAT_CIRCLE_EDGE,
           test_data[i].circle_idx == test_data[j].circle_idx);
@@ -538,7 +539,7 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static void check_compare_circles(struct yac_circle * circle_a, int a_is_lat,
+static void utest_check_compare_circles(struct yac_circle * circle_a, int a_is_lat,
                                   struct yac_circle * circle_b, int b_is_lat,
                                   int are_identical) {
 

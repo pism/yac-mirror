@@ -17,8 +17,8 @@
 
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
-static void run_comp_a(int with_field_mask, int exchange_type);
-static void run_comp_b(int with_field_mask, int exchange_type);
+static void utest_run_comp_a(int with_field_mask, int exchange_type);
+static void utest_run_comp_b(int with_field_mask, int exchange_type);
 
 int main (void) {
 
@@ -40,10 +40,10 @@ int main (void) {
           break;
         }
         case(1):
-          run_comp_a(with_field_mask, exchange_type);
+          utest_run_comp_a(with_field_mask, exchange_type);
           break;
         case(2):
-          run_comp_b(with_field_mask, exchange_type);
+          utest_run_comp_b(with_field_mask, exchange_type);
           break;
         default:
           PUT_ERR("wrong number of processes (has to be 3)");
@@ -57,7 +57,7 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static void run_comp_a(int with_field_mask, int exchange_type) {
+static void utest_run_comp_a(int with_field_mask, int exchange_type) {
 
   // initialise YAC default instance
   yac_cinit();
@@ -215,7 +215,7 @@ static void run_comp_a(int with_field_mask, int exchange_type) {
   yac_cfinalize();
 }
 
-static void run_comp_b(int with_field_mask, int exchange_type) {
+static void utest_run_comp_b(int with_field_mask, int exchange_type) {
 
   double frac_mask_fallback_value = strtod("inf", NULL);
 

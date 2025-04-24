@@ -24,7 +24,7 @@
 
 static char const * component_names[3] = {"comp_1", "comp_2", "comp_3"};
 
-void check_comm(
+void utest_check_comm(
   struct yac_instance * instance,
   size_t * comp_idxs, size_t num_comps, int ref_size) ;
 
@@ -52,17 +52,17 @@ int main (void) {
       instance, &(component_names[rank / 3]), 1);
 
     // comm between comp_1 and comp_2
-    if (rank < 6) check_comm(instance, (size_t[]){0, 1}, 2, 6);
+    if (rank < 6) utest_check_comm(instance, (size_t[]){0, 1}, 2, 6);
 
     // comm between comp_1 and comp_3
     if ((rank < 3) || (rank >= 6))
-      check_comm(instance, (size_t[]){0, 2}, 2, 6);
+      utest_check_comm(instance, (size_t[]){0, 2}, 2, 6);
 
     // comm between comp_2 and comp_3
-    if (rank >= 3) check_comm(instance, (size_t[]){1, 2}, 2, 6);
+    if (rank >= 3) utest_check_comm(instance, (size_t[]){1, 2}, 2, 6);
 
     // comm between comp_1, comp_2, and comp_3
-    check_comm(instance, (size_t[]){0, 1, 2}, 3, 9);
+    utest_check_comm(instance, (size_t[]){0, 1, 2}, 3, 9);
 
     yac_instance_delete(instance);
   }
@@ -74,7 +74,7 @@ int main (void) {
     char const * comp_names[2] = {component_names[0], component_names[1]};
     yac_instance_def_components(instance, comp_names, 2);
 
-    check_comm(instance, (size_t[]){0, 1}, 2, 9);
+    utest_check_comm(instance, (size_t[]){0, 1}, 2, 9);
 
     yac_instance_delete(instance);
   }
@@ -101,17 +101,17 @@ int main (void) {
     yac_instance_def_components(instance, comp_names, num_comps);
 
     // comm between comp_1 and comp_2
-    check_comm(instance, (size_t[]){0, 1}, 2, 9);
+    utest_check_comm(instance, (size_t[]){0, 1}, 2, 9);
 
     // comm between comp_1 and comp_3
-    check_comm(instance, (size_t[]){0, 2}, 2, 9);
+    utest_check_comm(instance, (size_t[]){0, 2}, 2, 9);
 
     // comm between comp_2 and comp_3
     if ((rank < 3) || (rank >= 6))
-      check_comm(instance, (size_t[]){1, 2}, 2, 6);
+      utest_check_comm(instance, (size_t[]){1, 2}, 2, 6);
 
     // comm between comp_1, comp_2, and comp_3
-    check_comm(instance, (size_t[]){0, 1, 2}, 3, 9);
+    utest_check_comm(instance, (size_t[]){0, 1, 2}, 3, 9);
 
     yac_instance_delete(instance);
   }
@@ -131,17 +131,17 @@ int main (void) {
     yac_instance_def_components(instance, comp_names, num_comps);
 
     // comm between comp_1 and comp_2
-    if (rank < 8) check_comm(instance, (size_t[]){0, 1}, 2, 8);
+    if (rank < 8) utest_check_comm(instance, (size_t[]){0, 1}, 2, 8);
 
     // comm between comp_1 and comp_3
     if ((rank < 3) || (rank >= 6))
-      check_comm(instance, (size_t[]){0, 2}, 2, 6);
+      utest_check_comm(instance, (size_t[]){0, 2}, 2, 6);
 
     // comm between comp_2 and comp_3
-    if (rank >= 3) check_comm(instance, (size_t[]){1, 2}, 2, 6);
+    if (rank >= 3) utest_check_comm(instance, (size_t[]){1, 2}, 2, 6);
 
     // comm between comp_1, comp_2, and comp_3
-    check_comm(instance, (size_t[]){0, 1, 2}, 3, 9);
+    utest_check_comm(instance, (size_t[]){0, 1, 2}, 3, 9);
 
     yac_instance_delete(instance);
   }
@@ -169,7 +169,7 @@ int main (void) {
       yac_instance_def_components(instance, comp_names, 1);
 
       // comm between comp_1 and comp_2
-      check_comm(instance, (size_t[]){0, 1}, 2, 6);
+      utest_check_comm(instance, (size_t[]){0, 1}, 2, 6);
 
       yac_instance_delete(instance);
     }
@@ -181,7 +181,7 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-void check_comm(
+void utest_check_comm(
   struct yac_instance * instance,
   size_t * comp_idxs, size_t num_comps, int ref_size) {
 

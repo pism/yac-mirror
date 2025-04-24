@@ -25,7 +25,7 @@ enum {
   NUM_POINTS = 9
 };
 
-static void init_ref_recv_field(
+static void utest_init_ref_recv_field(
   double ref_recv_field[][COLLECTION_SIZE][NUM_POINTS]) {
 
   for (int i = 0; i < 3; ++i)
@@ -107,7 +107,7 @@ int main(int argc, char** argv) {
      {{10,11,12,13,14,15,16,17,18}},
      {{19,20,21,22,23,24,25,26,27}}};
   double ref_recv_field[NUM_FIELDS][COLLECTION_SIZE][NUM_POINTS];
-  init_ref_recv_field(ref_recv_field);
+  utest_init_ref_recv_field(ref_recv_field);
 
   // do time steps
   for (int t = 0; t < 32; ++t) {
@@ -192,7 +192,7 @@ int main(int argc, char** argv) {
         send_field[i][0][j] += i - 1;
 
     // clean ref_recv_field at every coupling timestep
-    if ((t % 4) == 0) init_ref_recv_field(ref_recv_field);
+    if ((t % 4) == 0) utest_init_ref_recv_field(ref_recv_field);
   }
 
   yac_cfinalize ();

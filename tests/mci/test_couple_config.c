@@ -25,16 +25,19 @@
 char const * ref_start_datetime ="2008-03-09T16:05:07.000";
 char const * ref_end_datetime = "2008-03-10T16:05:07.000";
 
-static void check_couple_config(struct yac_couple_config * couple_config);
-static void check_couple_config_no_delete(struct yac_couple_config * couple_config);
-static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
+static void utest_check_couple_config(
+  struct yac_couple_config * couple_config);
+static void utest_check_couple_config_no_delete(
+  struct yac_couple_config * couple_config);
+static struct yac_couple_config *
+  utest_generate_couple_config_from_YAML_parallel(
+    char const * config_filename, int parse_flags);
+static struct yac_couple_config * utest_generate_couple_config_from_YAML(
   char const * config_filename, int parse_flags);
-static struct yac_couple_config * generate_couple_config_from_YAML(
-  char const * config_filename, int parse_flags);
-static void write_couple_config_to_YAML(
+static void utest_write_couple_config_to_YAML(
   struct yac_couple_config * couple_config, char const * config_filename,
   int emit_flags);
-static int compare_string(char const * a, char const * b);
+static int utest_compare_string(char const * a, char const * b);
 
 #define DEF_INTERP_STACK(IDX, ...) \
   { \
@@ -75,11 +78,11 @@ int main(int argc, char** argv) {
   char * config_filename = malloc(strlen(argv[1]) + 32);
 
   struct yac_couple_config * couple_config =
-    generate_couple_config_from_YAML_parallel(
+    utest_generate_couple_config_from_YAML_parallel(
       strcat(strcpy(config_filename, argv[1]), filename),
       YAC_YAML_PARSER_DEFAULT);
 
-  check_couple_config_no_delete(couple_config);
+  utest_check_couple_config_no_delete(couple_config);
 
   // check the emitting of coupling configurations (on rank zero only)
   {
@@ -106,11 +109,11 @@ int main(int argc, char** argv) {
         config_filename, "temp_couple_config_test.%s", formats[i].ext);
 
       if (rank == 0) {
-        write_couple_config_to_YAML(
+        utest_write_couple_config_to_YAML(
           couple_config, config_filename, formats[i].emit_flags);
 
-        check_couple_config(
-          generate_couple_config_from_YAML(
+        utest_check_couple_config(
+          utest_generate_couple_config_from_YAML(
             config_filename, formats[i].parse_flags));
 
         unlink(config_filename);
@@ -154,8 +157,8 @@ int main(int argc, char** argv) {
         if (yac_file_exists(debug_global_config_file_enddef))
           PUT_ERR("ERROR config file should not exist");
 
-        check_couple_config(
-          generate_couple_config_from_YAML(
+        utest_check_couple_config(
+          utest_generate_couple_config_from_YAML(
             config_filename, YAC_YAML_PARSER_JSON_AUTO));
 
         unlink(config_filename);
@@ -175,8 +178,8 @@ int main(int argc, char** argv) {
         if (yac_file_exists(debug_global_config_file_enddef))
           PUT_ERR("ERROR config file should not exist");
 
-        check_couple_config(
-          generate_couple_config_from_YAML(
+        utest_check_couple_config(
+          utest_generate_couple_config_from_YAML(
             debug_global_config_file_sync_def, YAC_TEXT_FILETYPE_JSON));
 
         unlink(debug_global_config_file_sync_def);
@@ -196,8 +199,8 @@ int main(int argc, char** argv) {
         if (!yac_file_exists(debug_global_config_file_enddef))
           PUT_ERR("ERROR config file should not exist");
 
-        check_couple_config(
-          generate_couple_config_from_YAML(
+        utest_check_couple_config(
+          utest_generate_couple_config_from_YAML(
             debug_global_config_file_enddef, YAC_TEXT_FILETYPE_YAML));
 
         unlink(debug_global_config_file_enddef);
@@ -207,7 +210,7 @@ int main(int argc, char** argv) {
 
   free(config_filename);
 
-  check_couple_config(couple_config);
+  utest_check_couple_config(couple_config);
 
   { // reproduces a bug in routine dist_merge
     struct yac_couple_config * couple_config = yac_couple_config_new();
@@ -281,7 +284,8 @@ int main(int argc, char** argv) {
   return TEST_EXIT_CODE;
 }
 
-static void check_couple_config_no_delete(struct yac_couple_config * couple_config) {
+static void utest_check_couple_config_no_delete(
+  struct yac_couple_config * couple_config) {
 
   //---------------------------------------------------------------------------
   // setting up reference data
@@ -842,13 +846,13 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
 
   char * start_datetime =
     yac_couple_config_get_start_datetime(couple_config);
-  if (compare_string(start_datetime, ref_start_datetime))
+  if (utest_compare_string(start_datetime, ref_start_datetime))
     PUT_ERR("ERROR in yac_couple_config_get_start_datetime\n");
   free(start_datetime);
 
   char * end_datetime =
     yac_couple_config_get_end_datetime(couple_config);
-  if (compare_string(end_datetime, ref_end_datetime))
+  if (utest_compare_string(end_datetime, ref_end_datetime))
     PUT_ERR("ERROR in yac_couple_config_get_end_datetime\n");
   free(end_datetime);
 
@@ -865,7 +869,7 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
            couple_config, ref_comp_data[i].name))
       PUT_ERR("ERROR in yac_couple_config_component_name_is_valid");
 
-    if (compare_string(
+    if (utest_compare_string(
           yac_couple_config_component_get_metadata(
             couple_config, ref_comp_data[i].name),
             ref_comp_data[i].metadata))
@@ -874,7 +878,7 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     size_t comp_idx =
       yac_couple_config_get_component_idx(
         couple_config, ref_comp_data[i].name);
-    if (compare_string(
+    if (utest_compare_string(
           yac_couple_config_get_component_name(couple_config, comp_idx),
           ref_comp_data[i].name))
       PUT_ERR("ERROR in yac_couple_config_get_component_name");
@@ -906,13 +910,13 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
            couple_config, ref_grid_data[i].name))
       PUT_ERR("ERROR in yac_couple_config_contains_grid_name\n");
 
-    if (compare_string(
+    if (utest_compare_string(
           yac_couple_config_grid_get_output_filename(
             couple_config, ref_grid_data[i].name),
           ref_grid_data[i].output_filename))
       PUT_ERR("ERROR in yac_couple_config_grid_get_output_filename");
 
-    if (compare_string(
+    if (utest_compare_string(
           yac_couple_config_grid_get_metadata(
             couple_config, ref_grid_data[i].name), ref_grid_data[i].metadata))
       PUT_ERR("ERROR in yac_couple_config_grid_get_metadata");
@@ -920,7 +924,7 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     size_t grid_idx =
       yac_couple_config_get_grid_idx(
         couple_config, ref_grid_data[i].name);
-    if (compare_string(
+    if (utest_compare_string(
           yac_couple_config_get_grid_name(couple_config, grid_idx),
           ref_grid_data[i].name))
       PUT_ERR("ERROR in yac_couple_config_get_grid_name");
@@ -941,7 +945,7 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
       ref_grid_data[ref_field_data[i].ref_grid_data_idx].name;
     char const * field_name = ref_field_data[i].name;
 
-    if (compare_string(
+    if (utest_compare_string(
           yac_couple_config_field_get_metadata(
             couple_config, field_comp_name, field_grid_name, field_name),
           ref_field_data[i].metadata))
@@ -966,19 +970,19 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
       yac_couple_config_get_field_idx(
         couple_config, comp_idx, grid_idx, ref_field_data[i].name);
 
-    if (compare_string(
+    if (utest_compare_string(
           yac_couple_config_get_field_grid_name(
             couple_config, comp_idx, field_idx), field_grid_name))
       PUT_ERR("ERROR in yac_couple_config_get_field_grid_name");
 
-    if (compare_string(
+    if (utest_compare_string(
           yac_couple_config_get_field_name(
             couple_config, comp_idx, field_idx), field_name))
       PUT_ERR("ERROR in yac_couple_config_get_field_name");
 
     // timestep can only be queried if it is valid
     if (ref_field_data[i].timestep != NULL)
-      if (compare_string(
+      if (utest_compare_string(
             yac_couple_config_get_field_timestep(
               couple_config, field_comp_name, field_grid_name, field_name),
             yac_time_to_ISO(ref_field_data[i].timestep, C_SECOND)))
@@ -1022,10 +1026,10 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
       char const * couple_comp_names[2];
       yac_couple_config_get_couple_component_names(
         couple_config, j, couple_comp_names);
-      if ((!compare_string(couple_comp_names[0], ref_comp_names[0]) &&
-           !compare_string(couple_comp_names[1], ref_comp_names[1])) ||
-          (!compare_string(couple_comp_names[0], ref_comp_names[1]) &&
-           !compare_string(couple_comp_names[1], ref_comp_names[0])))
+      if ((!utest_compare_string(couple_comp_names[0], ref_comp_names[0]) &&
+           !utest_compare_string(couple_comp_names[1], ref_comp_names[1])) ||
+          (!utest_compare_string(couple_comp_names[0], ref_comp_names[1]) &&
+           !utest_compare_string(couple_comp_names[1], ref_comp_names[0])))
         couple_idx = j;
     }
 
@@ -1082,10 +1086,10 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
       char const * couple_comp_names[2];
       yac_couple_config_get_couple_component_names(
         couple_config, j, couple_comp_names);
-      if ((!compare_string(couple_comp_names[0], ref_comp_names[0]) &&
-           !compare_string(couple_comp_names[1], ref_comp_names[1])) ||
-          (!compare_string(couple_comp_names[0], ref_comp_names[1]) &&
-           !compare_string(couple_comp_names[1], ref_comp_names[0])))
+      if ((!utest_compare_string(couple_comp_names[0], ref_comp_names[0]) &&
+           !utest_compare_string(couple_comp_names[1], ref_comp_names[1])) ||
+          (!utest_compare_string(couple_comp_names[0], ref_comp_names[1]) &&
+           !utest_compare_string(couple_comp_names[1], ref_comp_names[0])))
         couple_idx = j;
     }
 
@@ -1112,35 +1116,35 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
       yac_couple_config_get_field_names(
         couple_config, couple_idx, j, &src_field_name, &tgt_field_name);
 
-      if (!compare_string(
+      if (!utest_compare_string(
              src_comp_name,
                ref_comp_data[
                  ref_field_data[
                    ref_field_couple_data[i].
                     ref_src_field_data_idx].ref_comp_data_idx].name) &&
-          !compare_string(
+          !utest_compare_string(
              tgt_comp_name,
                ref_comp_data[
                  ref_field_data[
                    ref_field_couple_data[i].
                     ref_tgt_field_data_idx].ref_comp_data_idx].name) &&
-          !compare_string(
+          !utest_compare_string(
              src_grid_name,
                ref_grid_data[
                  ref_field_data[
                    ref_field_couple_data[i].
                     ref_src_field_data_idx].ref_grid_data_idx].name) &&
-          !compare_string(
+          !utest_compare_string(
              tgt_grid_name,
                ref_grid_data[
                  ref_field_data[
                    ref_field_couple_data[i].
                     ref_tgt_field_data_idx].ref_grid_data_idx].name) &&
-          !compare_string(
+          !utest_compare_string(
              src_field_name,
                ref_field_data[
                  ref_field_couple_data[i].ref_src_field_data_idx].name) &&
-          !compare_string(
+          !utest_compare_string(
              tgt_field_name,
                ref_field_data[
                  ref_field_couple_data[i].ref_tgt_field_data_idx].name))
@@ -1176,19 +1180,19 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
         ref_field_couple_data[i].tgt_lag)
       PUT_ERR("ERROR in yac_couple_config_get_target_lag");
 
-    if (compare_string(
+    if (utest_compare_string(
           yac_couple_config_get_source_timestep(
             couple_config, couple_idx, field_couple_idx),
           yac_time_to_ISO(ref_field_couple_data[i].src_timestep, C_SECOND)))
       PUT_ERR("ERROR in yac_couple_config_get_source_timestep");
 
-    if (compare_string(
+    if (utest_compare_string(
           yac_couple_config_get_target_timestep(
             couple_config, couple_idx, field_couple_idx),
           yac_time_to_ISO(ref_field_couple_data[i].tgt_timestep, C_SECOND)))
       PUT_ERR("ERROR in yac_couple_config_get_target_timestep");
 
-    if (compare_string(
+    if (utest_compare_string(
           yac_couple_config_get_coupling_period(
             couple_config, couple_idx, field_couple_idx),
           yac_time_to_ISO(ref_field_couple_data[i].coupling_period, C_SECOND)))
@@ -1204,7 +1208,7 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
         ref_field_couple_data[i].enforce_write_weight_file)
       PUT_ERR("ERROR in yac_couple_config_enforce_write_weight_file");
 
-    if (compare_string(
+    if (utest_compare_string(
           yac_couple_config_get_weight_file_name(
             couple_config, couple_idx, field_couple_idx),
           ref_field_couple_data[i].weight_file_name))
@@ -1234,21 +1238,21 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
       PUT_ERR("ERROR in yac_couple_config_get_src_mask_names");
     if (ref_field_couple_data[i].num_src_mask_names == num_src_mask_names)
       for (size_t j = 0; j < num_src_mask_names; ++j)
-        if (compare_string(
+        if (utest_compare_string(
               ref_field_couple_data[i].src_mask_names[j], src_mask_names[j]))
           PUT_ERR("ERROR in yac_couple_config_get_src_mask_names");
 
     char const * tgt_mask_name =
       yac_couple_config_get_tgt_mask_name(
         couple_config, couple_idx, field_couple_idx);
-    if (compare_string(
+    if (utest_compare_string(
           ref_field_couple_data[i].tgt_mask_name, tgt_mask_name))
       PUT_ERR("ERROR in yac_couple_config_get_tgt_mask_name");
 
     char const * yaxt_exchanger_name =
       yac_couple_config_get_yaxt_exchanger_name(
         couple_config, couple_idx, field_couple_idx);
-    if (compare_string(
+    if (utest_compare_string(
           ref_field_couple_data[i].yaxt_exchanger_name, yaxt_exchanger_name))
       PUT_ERR("ERROR in yac_couple_config_get_yaxt_exchanger_name");
 
@@ -1257,16 +1261,16 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
         ref_field_couple_data[i].use_raw_exchange)
       PUT_ERR("ERROR in yac_couple_config_get_use_raw_exchange");
 
-    if (compare_string("multi_grid_field", tgt_field_name)) {
+    if (utest_compare_string("multi_grid_field", tgt_field_name)) {
       char const * src_comp_name_, * src_grid_name_, * src_field_name_;
 
       yac_couple_config_get_field_source(
         couple_config, tgt_comp_name, tgt_grid_name, tgt_field_name,
         &src_comp_name_, &src_grid_name_, &src_field_name_);
 
-      if (compare_string(src_comp_name, src_comp_name_) ||
-          compare_string(src_grid_name, src_grid_name_) ||
-          compare_string(src_field_name, src_field_name_))
+      if (utest_compare_string(src_comp_name, src_comp_name_) ||
+          utest_compare_string(src_grid_name, src_grid_name_) ||
+          utest_compare_string(src_field_name, src_field_name_))
         PUT_ERR("ERROR in yac_couple_config_get_field_source");
     }
   }
@@ -1280,30 +1284,32 @@ static void check_couple_config_no_delete(struct yac_couple_config * couple_conf
     PUT_ERR("ERROR in yac_couple_config_get_missing_definition_is_fatal");
 }
 
-static void check_couple_config(struct yac_couple_config * couple_config) {
+static void utest_check_couple_config(
+    struct yac_couple_config * couple_config) {
 
-  check_couple_config_no_delete(couple_config);
+  utest_check_couple_config_no_delete(couple_config);
 
   yac_couple_config_set_datetime(
     couple_config, "2008-03-09T16:05:07", "2008-03-10T16:05:07");
 
   char * start_datetime =
     yac_couple_config_get_start_datetime(couple_config);
-  if (compare_string(start_datetime, ref_start_datetime))
+  if (utest_compare_string(start_datetime, ref_start_datetime))
     PUT_ERR("ERROR in yac_couple_config_get_start_datetime\n");
   free(start_datetime);
 
   char * end_datetime =
     yac_couple_config_get_end_datetime(couple_config);
-  if (compare_string(end_datetime, ref_end_datetime))
+  if (utest_compare_string(end_datetime, ref_end_datetime))
     PUT_ERR("ERROR in yac_couple_config_get_end_datetime\n");
   free(end_datetime);
 
   yac_couple_config_delete(couple_config);
 }
 
-static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
-  char const * config_filename, int parse_flags) {
+static struct yac_couple_config *
+  utest_generate_couple_config_from_YAML_parallel(
+    char const * config_filename, int parse_flags) {
 
   int size, rank;
   MPI_Comm_rank ( MPI_COMM_WORLD, &rank );
@@ -1491,7 +1497,7 @@ static struct yac_couple_config * generate_couple_config_from_YAML_parallel(
   return couple_config;
 }
 
-static void write_couple_config_to_YAML(
+static void utest_write_couple_config_to_YAML(
   struct yac_couple_config * couple_config, char const * config_filename,
   int emit_flags) {
 
@@ -1506,7 +1512,7 @@ static void write_couple_config_to_YAML(
   fclose(yaml_file);
 }
 
-static struct yac_couple_config * generate_couple_config_from_YAML(
+static struct yac_couple_config * utest_generate_couple_config_from_YAML(
   char const * config_filename, int parse_flags) {
 
   struct yac_couple_config * couple_config = yac_couple_config_new();
@@ -1607,7 +1613,7 @@ static struct yac_couple_config * generate_couple_config_from_YAML(
   return couple_config;
 }
 
-static int compare_string(char const * a, char const * b) {
+static int utest_compare_string(char const * a, char const * b) {
 
   int ret = (a == NULL) - (b == NULL);
   if (ret || (a == NULL)) return ret;

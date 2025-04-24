@@ -22,20 +22,20 @@
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
 static void gen_weight_file(void);
-static void comp1_main(void);
-static void comp2_main(void);
-static int gen_field_avg(int yac_id);
-static int gen_field_ncc(int yac_id);
-static int gen_field_nnn(int yac_id);
-static int gen_field_rbf(int yac_id);
-static int gen_field_conserv(int yac_id);
-static int gen_field_spmap(int yac_id);
-static int gen_field_hcsbb(int yac_id);
-static int gen_field_user_file(int yac_id);
-static int gen_field_fixed(int yac_id);
-static int gen_field_creep(int yac_id);
-static int gen_field_check(int yac_id);
-static int gen_field_callback(int yac_id);
+static void utest_comp1_main(void);
+static void utest_comp2_main(void);
+static int utest_gen_field_avg(int yac_id);
+static int utest_gen_field_ncc(int yac_id);
+static int utest_gen_field_nnn(int yac_id);
+static int utest_gen_field_rbf(int yac_id);
+static int utest_gen_field_conserv(int yac_id);
+static int utest_gen_field_spmap(int yac_id);
+static int utest_gen_field_hcsbb(int yac_id);
+static int utest_gen_field_user_file(int yac_id);
+static int utest_gen_field_fixed(int yac_id);
+static int utest_gen_field_creep(int yac_id);
+static int utest_gen_field_check(int yac_id);
+static int utest_gen_field_callback(int yac_id);
 
 int n_cells[2] = {360, 180};
 int n_corners[2] = {361, 181};
@@ -103,8 +103,8 @@ int main (void) {
 
   timestep_counter = 0;
 
-  if ((global_rank % 2) == 0) comp1_main();
-  else                        comp2_main();
+  if ((global_rank % 2) == 0) utest_comp1_main();
+  else                        utest_comp2_main();
 
   if (global_rank == 0) {
     if (!yac_file_exists(test_config_filename_yaml))
@@ -132,7 +132,7 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static void comp1_main(void) {
+static void utest_comp1_main(void) {
 
   int grid_id;
 
@@ -204,7 +204,7 @@ static void comp1_main(void) {
   yac_cfinalize();
 }
 
-static void comp2_main(void) {
+static void utest_comp2_main(void) {
 
   int yac_id, grid_id, avg_interp;
   yac_cinit_instance(&yac_id);
@@ -253,18 +253,18 @@ static void comp2_main(void) {
 
   // check all interpolation methods
   int field_in[] =
-    {gen_field_avg(yac_id),
-     gen_field_ncc(yac_id),
-     gen_field_nnn(yac_id),
-     gen_field_rbf(yac_id),
-     gen_field_conserv(yac_id),
-     gen_field_spmap(yac_id),
-     gen_field_hcsbb(yac_id),
-     gen_field_user_file(yac_id),
-     gen_field_fixed(yac_id),
-     gen_field_creep(yac_id),
-     gen_field_check(yac_id),
-     gen_field_callback(yac_id)};
+    {utest_gen_field_avg(yac_id),
+     utest_gen_field_ncc(yac_id),
+     utest_gen_field_nnn(yac_id),
+     utest_gen_field_rbf(yac_id),
+     utest_gen_field_conserv(yac_id),
+     utest_gen_field_spmap(yac_id),
+     utest_gen_field_hcsbb(yac_id),
+     utest_gen_field_user_file(yac_id),
+     utest_gen_field_fixed(yac_id),
+     utest_gen_field_creep(yac_id),
+     utest_gen_field_check(yac_id),
+     utest_gen_field_callback(yac_id)};
 
   yac_cenddef_instance(yac_id);
 
@@ -291,7 +291,7 @@ static void comp2_main(void) {
   yac_cfinalize_instance(yac_id);
 }
 
-static int gen_field(int yac_id, char const * field_name, int interp_stack) {
+static int utest_gen_field(int yac_id, char const * field_name, int interp_stack) {
   int field_id;
   yac_cdef_field(
     field_name, comp_id, &point_id, 1, 1, "1",
@@ -304,99 +304,99 @@ static int gen_field(int yac_id, char const * field_name, int interp_stack) {
   return field_id;
 }
 
-static int gen_field_avg(int yac_id) {
+static int utest_gen_field_avg(int yac_id) {
   int interp_stack;
   yac_cget_interp_stack_config(&interp_stack);
   yac_cadd_interp_stack_config_average(
     interp_stack, YAC_AVG_ARITHMETIC, 1);
-  return gen_field(yac_id, "avg", interp_stack);
+  return utest_gen_field(yac_id, "avg", interp_stack);
 }
 
-static int gen_field_ncc(int yac_id) {
+static int utest_gen_field_ncc(int yac_id) {
   int interp_stack;
   yac_cget_interp_stack_config(&interp_stack);
   yac_cadd_interp_stack_config_ncc(
     interp_stack, YAC_NCC_AVG, 1);
-  return gen_field(yac_id, "ncc", interp_stack);
+  return utest_gen_field(yac_id, "ncc", interp_stack);
 }
 
-static int gen_field_nnn(int yac_id) {
+static int utest_gen_field_nnn(int yac_id) {
   int interp_stack;
   yac_cget_interp_stack_config(&interp_stack);
   yac_cadd_interp_stack_config_nnn(
     interp_stack, YAC_NNN_AVG, 3, 0.0, 1.0);
-  return gen_field(yac_id, "nn", interp_stack);
+  return utest_gen_field(yac_id, "nn", interp_stack);
 }
 
-static int gen_field_rbf(int yac_id) {
+static int utest_gen_field_rbf(int yac_id) {
   int interp_stack;
   yac_cget_interp_stack_config(&interp_stack);
   yac_cadd_interp_stack_config_rbf(
     interp_stack, YAC_INTERP_RBF_N_DEFAULT,
     YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT,
     YAC_INTERP_RBF_SCALE_DEFAULT);
-  return gen_field(yac_id, "rbf", interp_stack);
+  return utest_gen_field(yac_id, "rbf", interp_stack);
 }
 
-static int gen_field_conserv(int yac_id) {
+static int utest_gen_field_conserv(int yac_id) {
   int interp_stack;
   yac_cget_interp_stack_config(&interp_stack);
   yac_cadd_interp_stack_config_conservative(
     interp_stack, 1, 1, 1, YAC_CONSERV_DESTAREA);
-  return gen_field(yac_id, "conserv", interp_stack);
+  return utest_gen_field(yac_id, "conserv", interp_stack);
 }
 
-static int gen_field_spmap(int yac_id) {
+static int utest_gen_field_spmap(int yac_id) {
   int interp_stack;
   yac_cget_interp_stack_config(&interp_stack);
   yac_cadd_interp_stack_config_spmap(
     interp_stack, 0.0, 0.0, YAC_SPMAP_AVG, YAC_SPMAP_NONE,
     1.0, NULL, NULL, 0, 1.0, NULL, NULL, 0);
-  return gen_field(yac_id, "spmap", interp_stack);
+  return utest_gen_field(yac_id, "spmap", interp_stack);
 }
 
-static int gen_field_hcsbb(int yac_id) {
+static int utest_gen_field_hcsbb(int yac_id) {
   int interp_stack;
   yac_cget_interp_stack_config(&interp_stack);
   yac_cadd_interp_stack_config_hcsbb(interp_stack);
-  return gen_field(yac_id, "hcsbb", interp_stack);
+  return utest_gen_field(yac_id, "hcsbb", interp_stack);
 }
 
-static int gen_field_user_file(int yac_id) {
+static int utest_gen_field_user_file(int yac_id) {
   int interp_stack;
   yac_cget_interp_stack_config(&interp_stack);
   yac_cadd_interp_stack_config_user_file(
       interp_stack, weight_file_name);
-  return gen_field(yac_id, "user_file", interp_stack);
+  return utest_gen_field(yac_id, "user_file", interp_stack);
 }
 
-static int gen_field_fixed(int yac_id) {
+static int utest_gen_field_fixed(int yac_id) {
   int interp_stack;
   yac_cget_interp_stack_config(&interp_stack);
   yac_cadd_interp_stack_config_fixed(interp_stack, -1.0);
-  return gen_field(yac_id, "fixed", interp_stack);
+  return utest_gen_field(yac_id, "fixed", interp_stack);
 }
 
-static int gen_field_creep(int yac_id) {
+static int utest_gen_field_creep(int yac_id) {
   int interp_stack;
   yac_cget_interp_stack_config(&interp_stack);
   yac_cadd_interp_stack_config_creep(interp_stack, 0);
-  return gen_field(yac_id, "creep", interp_stack);
+  return utest_gen_field(yac_id, "creep", interp_stack);
 }
 
-static int gen_field_check(int yac_id) {
+static int utest_gen_field_check(int yac_id) {
   int interp_stack;
   yac_cget_interp_stack_config(&interp_stack);
   yac_cadd_interp_stack_config_check(interp_stack, NULL, NULL);
-  return gen_field(yac_id, "check", interp_stack);
+  return utest_gen_field(yac_id, "check", interp_stack);
 }
 
-static int gen_field_callback(int yac_id) {
+static int utest_gen_field_callback(int yac_id) {
   int interp_stack;
   yac_cget_interp_stack_config(&interp_stack);
   yac_cadd_interp_stack_config_user_callback(
     interp_stack, "compute_weights_callback");
-  return gen_field(yac_id, "callback", interp_stack);
+  return utest_gen_field(yac_id, "callback", interp_stack);
 }
 
 static void gen_weight_file(void) {

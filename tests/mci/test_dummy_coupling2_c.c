@@ -33,11 +33,11 @@ struct field_config {
   int dummy_id;
 };
 
-static void generate_icon_grid(
+static void utest_generate_icon_grid(
   int comm_rank, int comm_size, int comp_id, int * grid_id,
   struct field_config * in_config, struct field_config * out_config,
   char const * grid_dir);
-static void generate_cube_grid(
+static void utest_generate_cube_grid(
   int comm_rank, int comm_size, int comp_id, int * grid_id,
   struct field_config * in_config, struct field_config * out_config);
 static void init_in_field_data(struct field_config field_config);
@@ -84,13 +84,13 @@ int main(int argc, char** argv) {
   struct field_config in_field_configs[2];
   struct field_config out_field_configs[2];
   if ((global_rank == 0) || (global_rank == 2))
-    generate_icon_grid(
+    utest_generate_icon_grid(
       (global_rank == 2), 2, comp_ids[0], &(grid_ids[0]),
       &(in_field_configs[0]),
       &(out_field_configs[0]), argv[2]);
 
   if ((global_rank == 1) || (global_rank == 2))
-    generate_cube_grid(
+    utest_generate_cube_grid(
       (global_rank == 2), 2, comp_ids[global_rank == 2],
       &(grid_ids[global_rank == 2]),
       &(in_field_configs[global_rank == 2]),
@@ -202,7 +202,7 @@ int main(int argc, char** argv) {
   return TEST_EXIT_CODE;
 }
 
-static void generate_icon_grid(
+static void utest_generate_icon_grid(
   int comm_rank, int comm_size, int comp_id, int * grid_id,
   struct field_config * in_config, struct field_config * out_config,
   char const * grid_dir) {
@@ -302,7 +302,7 @@ static void generate_icon_grid(
                             &y_vertices);
 }
 
-static void generate_cube_grid(
+static void utest_generate_cube_grid(
   int comm_rank, int comm_size, int comp_id, int * grid_id,
   struct field_config * in_config, struct field_config * out_config) {
 

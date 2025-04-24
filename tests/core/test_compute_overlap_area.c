@@ -29,11 +29,11 @@ static enum yac_edge_type latlon_edges[4] =
    YAC_LAT_CIRCLE_EDGE,
    YAC_LON_CIRCLE_EDGE};
 
-static void check_overlap(
+static void utest_check_overlap(
   double * lon_a, double * lat_a, enum yac_edge_type * edges_a, int count_a,
   double * lon_b, double * lat_b, enum yac_edge_type * edges_b, int count_b,
   double ref_area, double const * ref_barycenter);
-static void check_overlap_polygons(
+static void utest_check_overlap_polygons(
   struct yac_grid_cell * Polygons, double ref_area,
   double const * ref_barycenter);
 
@@ -93,7 +93,7 @@ int main (void) {
       yac_free_grid_cell(&Polygon);
     }
 
-    check_overlap(
+    utest_check_overlap(
       (double[]){10.0, 11.0, 11.5, 10.5,  9.5},
       (double[]){32.0, 32.0, 30.0, 31.0, 30.0}, gc_edges, 5,
       (double[]){10.5, 11.0, 10.0},
@@ -148,7 +148,7 @@ int main (void) {
       yac_free_grid_cell(&Polygon);
     }
 
-    check_overlap(
+    utest_check_overlap(
       (double[]){-5,  5, 5, -5}, (double[]){-5, -5, 5,  5}, gc_edges, 4,
       (double[]){-4, 4, 0}, (double[]){-4, -4, 6}, gc_edges, 3,
       ref_area, ref_barycenter);
@@ -189,7 +189,7 @@ int main (void) {
     }
     normalise_vector(ref_barycenter);
 
-    check_overlap(
+    utest_check_overlap(
       (double[]){0,0,90,180,270}, (double[]){90,88,88,88,88}, gc_edges, 5,
       (double[]){0,90,180,270}, (double[]){89,89,89,89}, gc_edges, 4,
       ref_area, ref_barycenter);
@@ -214,7 +214,7 @@ int main (void) {
     double ref_area = 0.0;
     double * ref_barycenter = NULL;
 
-    check_overlap(
+    utest_check_overlap(
       (double[]){2,3,3,-3,-3,-2,-2,2},
       (double[]){3,3,-3,-3,3,3,-2,-2}, gc_edges, 8,
       (double[]){1,1,-1,-1},
@@ -243,7 +243,7 @@ int main (void) {
     double ref_area = 0.0;
     double * ref_barycenter = NULL;
 
-    check_overlap(
+    utest_check_overlap(
       (double[]){0,3,3,-3,-3,0,0,-2,-2,2,2,0},
       (double[]){3,3,-3,-3,3,3,2,2,-2,-2,2,2}, gc_edges, 12,
       (double[]){1,1,-1,-1}, (double[]){1,-1,-1,1}, gc_edges, 4,
@@ -294,7 +294,7 @@ int main (void) {
       yac_free_grid_cell(&Tri_a);
     }
 
-    check_overlap(
+    utest_check_overlap(
       (double[]){0,90,180,270,270,180,90,0},
       (double[]){88,88,88,88,87,87,87,87}, gc_edges, 8,
       (double[]){90,180,90},
@@ -334,7 +334,7 @@ int main (void) {
       yac_free_grid_cell(&Quad);
     }
 
-    check_overlap(
+    utest_check_overlap(
       (double[]){315,270,180,90,0,315,
                  315,0,90,180,270,315},
       (double[]){89,89,89,89,89,89,
@@ -382,7 +382,7 @@ int main (void) {
         yac_free_grid_cell(&Poly);
       }
 
-      check_overlap(
+      utest_check_overlap(
         (double[]){315,270,225,180,135,90,45,0,315,
                    315,0,45,90,135,180,225,270,315},
         (double[]){89,89,89,89,89,89,89,89,89,
@@ -430,7 +430,7 @@ int main (void) {
       LLtoXYZ_deg(90, 90, ref_barycenter);
     }
 
-    check_overlap(
+    utest_check_overlap(
       (double[]){315,270,225,180,135,90,45,0,315,
                  315,0,45,90,135,180,225,270,315},
       (double[]){89,89,89,89,89,89,89,89,89,
@@ -484,7 +484,7 @@ int main (void) {
       LLtoXYZ_deg(90, 90, ref_barycenter);
     }
 
-    check_overlap(
+    utest_check_overlap(
       (double[]){135,90,45,0,315,270,225,180,135,
                  135,180,225,270,315,0,45,90,135},
       (double[]){88,88,88,88,88,88,88,88,88,
@@ -541,7 +541,7 @@ int main (void) {
     yac_cell_clipping(1, &cells[0], cells[1], &overlap_buffer);
     double ref_overlap_areas = yac_huiliers_area(overlap_buffer);
     double ref_overlap_barycenters[3] = {0.0, 0.0, 0.0};
-    check_overlap_polygons(cells, ref_overlap_areas, ref_overlap_barycenters);
+    utest_check_overlap_polygons(cells, ref_overlap_areas, ref_overlap_barycenters);
     yac_free_grid_cell(&overlap_buffer);
   }
 
@@ -595,7 +595,7 @@ int main (void) {
     double ref_overlap_areas = yac_huiliers_area(overlap_buffer);
     double ref_overlap_barycenters[3] = {0.0, 0.0, 0.0};
     yac_free_grid_cell(&overlap_buffer);
-    check_overlap_polygons(cells, ref_overlap_areas, ref_overlap_barycenters);
+    utest_check_overlap_polygons(cells, ref_overlap_areas, ref_overlap_barycenters);
   }
 
   { // test reproducing an issue found in toy_multi example
@@ -648,7 +648,7 @@ int main (void) {
     double ref_overlap_areas = yac_huiliers_area(overlap_buffer);
     double ref_overlap_barycenters[3] = {0.0, 0.0, 0.0};
     yac_free_grid_cell(&overlap_buffer);
-    check_overlap_polygons(cells, ref_overlap_areas, ref_overlap_barycenters);
+    utest_check_overlap_polygons(cells, ref_overlap_areas, ref_overlap_barycenters);
   }
 
   { // testing issue found with FESOM grid
@@ -680,7 +680,7 @@ int main (void) {
       yac_free_grid_cell(&Polygon);
       LLtoXYZ_deg(0, 0, ref_barycenter);
     }
-    check_overlap(
+    utest_check_overlap(
       (double[]){0.0,0.5,2.0,0.5,0.0,-0.5,-2.0,-0.5},
       (double[]){2.0,0.5,0.0,-0.5,-2.0,-0.5,0.0,0.5}, gc_edges, 8,
       (double[]){-3.0,3.0,3.0,-3.0},
@@ -717,7 +717,7 @@ int main (void) {
       yac_free_grid_cell(&Polygon);
       LLtoXYZ_deg(0, 0, ref_barycenter);
     }
-    check_overlap(
+    utest_check_overlap(
       (double[]){0.0,0.5,2.0,0.5,0.0,-0.5,-2.0,-0.5},
       (double[]){2.0,0.5,0.0,-0.5,-2.0,-0.5,0.0,0.5}, gc_edges, 8,
       (double[]){-0.5,0.5,0.5,-0.5},
@@ -831,7 +831,7 @@ int main (void) {
                                 lat_edge_middle[2] + gc_edge_middle[2]};
     normalise_vector(ref_barycenter);
 
-    check_overlap(
+    utest_check_overlap(
       (double[]){-5.0,5.0,5.0,-5.0},
       (double[]){90.0,90.0,85.0,85.0}, latlon_edges, 4,
       (double[]){-5.0,5.0,5.0,-5.0},
@@ -845,7 +845,7 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static void check_overlap_polygons(
+static void utest_check_overlap_polygons(
   struct yac_grid_cell * Polygons, double ref_area,
   double const * ref_barycenter) {
 
@@ -883,7 +883,7 @@ static void check_overlap_polygons(
   }
 }
 
-static void check_overlap(
+static void utest_check_overlap(
   double * lon_a, double * lat_a, enum yac_edge_type * edges_a, int count_a,
   double * lon_b, double * lat_b, enum yac_edge_type * edges_b, int count_b,
   double ref_area, double const * ref_barycenter) {
@@ -917,7 +917,7 @@ static void check_overlap(
             generate_cell_deg(curr_lon_a, curr_lat_a, curr_edges_a, count_a),
             generate_cell_deg(curr_lon_b, curr_lat_b, curr_edges_b, count_b)};
 
-          check_overlap_polygons(Polygons, ref_area, ref_barycenter);
+          utest_check_overlap_polygons(Polygons, ref_area, ref_barycenter);
 
           for (int i = 0; i < 2; ++i) yac_free_grid_cell(&Polygons[i]);
         }

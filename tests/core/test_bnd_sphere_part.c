@@ -17,26 +17,26 @@
  * This contains a test of the bounding circle sphere part algorithm.
  */
 
-static void random_test(size_t count);
-static void random_test_big(size_t count);
-static void empty_test();
-static void zero_balance_point();
-static void mean_point_test();
+static void utest_random_test(size_t count);
+static void utest_random_test_big(size_t count);
+static void utest_empty_test();
+static void utest_zero_balance_point();
+static void utest_mean_point_test();
 
 int main(void) {
 
   srand(1365441);
 
   for (size_t i = 0; i < 10; ++i) {
-    random_test(1);
-    random_test(10);
-    random_test(100);
-    random_test(650);
-    random_test_big(50);
+    utest_random_test(1);
+    utest_random_test(10);
+    utest_random_test(100);
+    utest_random_test(650);
+    utest_random_test_big(50);
   }
-  empty_test();
-  zero_balance_point();
-  mean_point_test();
+  utest_empty_test();
+  utest_zero_balance_point();
+  utest_mean_point_test();
 
   return TEST_EXIT_CODE;
 }
@@ -83,7 +83,7 @@ static int check_results(
   return match_count != count;
 }
 
-static void random_test(size_t count) {
+static void utest_random_test(size_t count) {
 
   struct bounding_circle * bnd_circles =
     xmalloc(2 * count * sizeof(*bnd_circles));
@@ -158,7 +158,7 @@ static void random_test(size_t count) {
   free(bnd_circles);
 }
 
-static void random_test_big(size_t count) {
+static void utest_random_test_big(size_t count) {
 
   struct bounding_circle * bnd_circles =
     xmalloc(2 * count * sizeof(*bnd_circles));
@@ -207,7 +207,7 @@ static void random_test_big(size_t count) {
   free(bnd_circles);
 }
 
-static void empty_test() {
+static void utest_empty_test() {
 
   size_t count = 32;
   struct bounding_circle * bnd_circles =
@@ -256,9 +256,9 @@ static void empty_test() {
   free(bnd_circles);
 }
 
-static void zero_balance_point() {
+static void utest_zero_balance_point() {
 
-  struct bounding_circle zero_balance_point_bnd_circles[6] =
+  struct bounding_circle utest_zero_balance_point_bnd_circles[6] =
     {{.base_vector = {1,0,0}, .inc_angle = SIN_COS_ZERO, .sq_crd = DBL_MAX},
      {.base_vector = {-1,0,0}, .inc_angle = SIN_COS_ZERO, .sq_crd = DBL_MAX},
      {.base_vector = {0,1,0}, .inc_angle = SIN_COS_ZERO, .sq_crd = DBL_MAX},
@@ -268,14 +268,14 @@ static void zero_balance_point() {
 
   struct bnd_sphere_part_search * search =
     yac_bnd_sphere_part_search_new(
-      zero_balance_point_bnd_circles,
-      sizeof(zero_balance_point_bnd_circles)/
-        sizeof(zero_balance_point_bnd_circles[0]));
+      utest_zero_balance_point_bnd_circles,
+      sizeof(utest_zero_balance_point_bnd_circles)/
+        sizeof(utest_zero_balance_point_bnd_circles[0]));
 
   yac_bnd_sphere_part_search_delete(search);
 }
 
-static void mean_point_test() {
+static void utest_mean_point_test() {
 
   struct bounding_circle pole_balance_point_bnd_circles[5] =
     {{.base_vector = {1,0,0}, .inc_angle = SIN_COS_M_PI_2, .sq_crd = DBL_MAX},

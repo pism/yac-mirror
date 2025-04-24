@@ -17,7 +17,7 @@
 
 int comp_id, grid_id, point_id, field_id1, field_id2, interp_stack_id;
 
-void defs(const char* comp_name){
+void utest_defs(const char* comp_name){
 
   yac_cdef_comp(comp_name, &comp_id);
 
@@ -64,7 +64,7 @@ void defs(const char* comp_name){
   yac_cenddef();
 }
 
-void * put_field_loop(void* ptr_field_id_){
+void * utest_put_field_loop(void* ptr_field_id_){
   int info = 0, ierror;
   double buffer[9];
   int* ptr_field_id = ptr_field_id_;
@@ -76,17 +76,17 @@ void * put_field_loop(void* ptr_field_id_){
   return NULL;
 }
 
-void compA(){
-  defs("compA");
+void utest_compA(){
+  utest_defs("compA");
   pthread_t thread1, thread2;
-  pthread_create( &thread1, NULL, &put_field_loop, (void*) &field_id1);
-  pthread_create( &thread2, NULL, &put_field_loop, (void*) &field_id2);
+  pthread_create( &thread1, NULL, &utest_put_field_loop, (void*) &field_id1);
+  pthread_create( &thread2, NULL, &utest_put_field_loop, (void*) &field_id2);
 
   pthread_join( thread1, NULL);
   pthread_join( thread2, NULL);
 }
 
-void * get_field_loop(void* ptr_field_id_){
+void * utest_get_field_loop(void* ptr_field_id_){
   int info = 0, ierror;
   double buffer[9];
   int* ptr_field_id = ptr_field_id_;
@@ -99,11 +99,11 @@ void * get_field_loop(void* ptr_field_id_){
   return NULL;
 }
 
-void compB(){
-  defs("compB");
+void utest_compB(){
+  utest_defs("compB");
   pthread_t thread1, thread2;
-  pthread_create( &thread1, NULL, &get_field_loop, (void*) &field_id1);
-  pthread_create( &thread2, NULL, &get_field_loop, (void*) &field_id2);
+  pthread_create( &thread1, NULL, &utest_get_field_loop, (void*) &field_id1);
+  pthread_create( &thread2, NULL, &utest_get_field_loop, (void*) &field_id2);
 
   pthread_join( thread1, NULL);
   pthread_join( thread2, NULL);
@@ -126,9 +126,9 @@ int main(void) {
   int rank;
   MPI_Comm_rank(MPI_COMM_WORLD, &rank);
   if(rank%2 == 0)
-    compA();
+    utest_compA();
   else
-    compB();
+    utest_compB();
 
   yac_cfinalize();
   MPI_Finalize();

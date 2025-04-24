@@ -19,16 +19,16 @@
 
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
-#define TO_POINTER(a) (to_pointer(&a, sizeof(a)))
+#define TO_POINTER(a) (utest_to_pointer(&a, sizeof(a)))
 
-static void * to_pointer(void * data, size_t size_data) {
+static void * utest_to_pointer(void * data, size_t size_data) {
 
   void * ret_value = malloc(size_data);
   memcpy(ret_value, data, size_data);
   return ret_value;
 }
 
-static void LLtoXYZ(double lon, double lat, double p_out[]) {
+static void utest_LLtoXYZ(double lon, double lat, double p_out[]) {
 
    while (lon < -M_PI) lon += 2.0 * M_PI;
    while (lon >= M_PI) lon -= 2.0 * M_PI;
@@ -80,7 +80,7 @@ int main (int argc, char* argv[]) {
     yac_int cell_ids[NUM_PROCS][NUM_CELLS] = {{0,1}, {2}};
     double cell_centers[NUM_CELLS][3];
     for (int i = 0; i < num_cells[comm_rank]; ++i)
-      LLtoXYZ(
+      utest_LLtoXYZ(
         x_cells[comm_rank][i]*YAC_RAD, y_cells[comm_rank][i]*YAC_RAD,
         cell_centers[i]);
 
