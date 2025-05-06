@@ -114,12 +114,6 @@ static void compute_weights_gauss(
 
     double distance = get_vector_angle(tgt_coord, src_coords[i]);
 
-    // if the target and source point are nearly identical
-    if (distance < yac_angle_tol) {
-      for (size_t j = 0; j < n; ++j) weights[j] = 0.0;
-      weights[i] = 1.0;
-      return;
-    }
     weights[i] = distance * distance;
   }
 
@@ -128,7 +122,15 @@ static void compute_weights_gauss(
   double src_distances_count = 0.5 * (double)(n * n - n);
   for (size_t i = 0; i < n-1; ++i)
      for (size_t j = i + 1; j < n; ++j)
-        src_distances_sum += get_vector_angle(src_coords[i], src_coords[j]);
+       src_distances_sum += get_vector_angle(src_coords[i], src_coords[j]);
+
+  YAC_ASSERT_F(
+    (n == 1) || (src_distances_sum > yac_angle_tol),
+    "ERROR(compute_weights_gauss): "
+    "all %zu source points for target point (%.3lf; %.3lf; %.3lf) "
+    "are nearly identical (%.3lf; %.3lf; %.3lf)",
+    n, tgt_coord[0], tgt_coord[1], tgt_coord[2],
+    src_coords[0][0], src_coords[0][1], src_coords[0][2]);
 
   // b) C = -1 / (c * d_mean^2)
   double src_distances_mean = src_distances_sum / src_distances_count;

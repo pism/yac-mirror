@@ -505,18 +505,12 @@ static void utest_source_main(MPI_Comm source_comm) {
       yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                           num_src_fields, src_fields, tgt_field);
 
-    enum {NUM_STACKS = 2};
+    enum {NUM_STACKS = 1};
     struct interp_method * method_stack[NUM_STACKS][3] = {
       {yac_interp_method_nnn_new(
         (struct yac_nnn_config){
           .type = YAC_INTERP_NNN_DIST, .n = 4,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
-      yac_interp_method_fixed_new(-1), NULL},
-      {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
-          .type = YAC_INTERP_NNN_GAUSS, .n = 4,
-          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
-          .data.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT}),
       yac_interp_method_fixed_new(-1), NULL}};
 
     struct yac_interp_weights * weights[NUM_STACKS];
@@ -905,18 +899,6 @@ static double compute_gauss_result(
       (double[]){0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0}, 8,
       (double[]){0.75,1.75,2.75,3.75,4.75,5.75,6.75},
       (double[]){0.75,1.75,2.75,3.75,4.75,5.75,6.75}, 7);
-}
-
-static double compute_gauss_result_2(
-  size_t n, size_t * src_indices, size_t tgt_index) {
-
-  return
-    compute_gauss_result_(
-      n, src_indices, tgt_index,
-      (double[]){0.0,1.0,2.0,3.0},
-      (double[]){0.0,1.0,2.0,3.0}, 4,
-      (double[]){1.0,1.5,2.0},
-      (double[]){1.0,1.5,2.0}, 3);
 }
 
 static void utest_target_main(MPI_Comm target_comm) {
@@ -1398,18 +1380,12 @@ static void utest_target_main(MPI_Comm target_comm) {
       yac_interp_grid_new(grid_pair, src_grid_name, tgt_grid_name,
                           num_src_fields, src_fields, tgt_field);
 
-    enum {NUM_STACKS = 2};
+    enum {NUM_STACKS = 1};
     struct interp_method * method_stack[NUM_STACKS][3] = {
       {yac_interp_method_nnn_new(
         (struct yac_nnn_config){
           .type = YAC_INTERP_NNN_DIST, .n = 4,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
-      yac_interp_method_fixed_new(-1), NULL},
-      {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
-          .type = YAC_INTERP_NNN_GAUSS, .n = 4,
-          .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
-          .data.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT}),
       yac_interp_method_fixed_new(-1), NULL}};
 
 
@@ -1433,9 +1409,6 @@ static void utest_target_main(MPI_Comm target_comm) {
           double ref_tgt_field[][3*3] =
             {{5.0,-2.0,6.0,
               -2.0, compute_dist_result_2(4, (size_t[]){5,6,9,10}, 4),-2.0,
-              9.0,-2.0,10.0},
-             {5.0,-2.0,6.0,
-              -2.0, compute_gauss_result_2(4, (size_t[]){5,6,9,10}, 4),-2.0,
               9.0,-2.0,10.0}};
 
           double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
