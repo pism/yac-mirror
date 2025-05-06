@@ -1052,8 +1052,7 @@ static void generate_interpolations(
   struct yac_interpolation_exchange * interp_exch = NULL;
   struct yac_interp_weights_data interp_weights_data;
   struct comp_grid_pair_config * prev_comp_grid_pair = NULL;
-  MPI_Comm comp_pair_comm = MPI_COMM_NULL;
-  int is_active = 0;
+  int comp_pair_available = 0;
 
   yac_interp_weights_data_init(&interp_weights_data);
 
@@ -1075,9 +1074,6 @@ static void generate_interpolations(
 
       build_flag = 1;
 
-      if (comp_pair_comm != MPI_COMM_NULL)
-        yac_mpi_call(MPI_Comm_free(&comp_pair_comm), comm);
-
       int comp_is_available[2] =
         {yac_component_config_contains_component(
            instance->comp_config,
@@ -1086,20 +1082,15 @@ static void generate_interpolations(
            instance->comp_config,
            curr_comp_grid_pair->config[1].comp_name)};
 
-      is_active = comp_is_available[0] || comp_is_available[1];
-
-      yac_mpi_call(MPI_Comm_split(comm, is_active, 0,
-                                  &comp_pair_comm), comm);
-
       // determine whether both components are available in the setup
       yac_mpi_call(MPI_Allreduce(MPI_IN_PLACE, comp_is_available, 2,
-                                 MPI_INT, MPI_LOR, comp_pair_comm), comm);
-      is_active = comp_is_available[0] && comp_is_available[1];
+                                 MPI_INT, MPI_LOR, comm), comm);
+      comp_pair_available = comp_is_available[0] && comp_is_available[1];
     }
 
     // if the current configuration differs from the previous one and the local
     // process is involved in this configuration
-    if (is_active &&
+    if (comp_pair_available &&
         (build_flag ||
          strcmp(prev_comp_grid_pair->config[0].grid_name,
                 curr_comp_grid_pair->config[0].grid_name) ||
@@ -1120,7 +1111,7 @@ static void generate_interpolations(
          get_basic_grid(grid_names[1], grids, num_grids, &delete_flags[1])};
 
       dist_grid_pair =
-        yac_dist_grid_pair_new(basic_grid[0], basic_grid[1], comp_pair_comm);
+        yac_dist_grid_pair_new(basic_grid[0], basic_grid[1], comm);
 
       for (int i = 0; i < 2; ++i)
         if (delete_flags[i]) yac_basic_grid_delete(basic_grid[i]);
@@ -1128,7 +1119,7 @@ static void generate_interpolations(
 
     // if the current source or target field data differes from the previous
     // one
-    if (is_active &&
+    if (comp_pair_available &&
         (build_flag ||
          compare_field_config_field_ids(
            curr_field_config - 1, curr_field_config))) {
@@ -1141,14 +1132,14 @@ static void generate_interpolations(
           curr_field_config->src_interp_config.field,
           curr_field_config->src_interp_config.mask_names,
           curr_field_config->src_interp_config.num_mask_names,
-          &src_fields, &num_src_fields, comp_pair_comm);
+          &src_fields, &num_src_fields, comm);
       struct yac_interp_field * tgt_fields;
       size_t num_tgt_fields;
       get_interp_fields_from_coupling_field(
           curr_field_config->tgt_interp_config.field,
           &(curr_field_config->tgt_interp_config.mask_name),
           curr_field_config->tgt_interp_config.mask_name != NULL,
-          &tgt_fields, &num_tgt_fields, comp_pair_comm);
+          &tgt_fields, &num_tgt_fields, comm);
 
       YAC_ASSERT(
         num_tgt_fields == 1,
@@ -1170,7 +1161,7 @@ static void generate_interpolations(
 
     // if the current interpolation method stack differes from the previous
     // configuration
-    if (is_active &&
+    if (comp_pair_available &&
         (build_flag ||
          compare_field_config_interp_method(
            curr_field_config - 1, curr_field_config))) {
@@ -1184,7 +1175,7 @@ static void generate_interpolations(
         curr_field_config->src_interp_config, interp_grid);
     }
 
-    if (is_active &&
+    if (comp_pair_available &&
         (curr_field_config->src_interp_config.weight_file_name != NULL)) {
 
       int src_comp_idx = field_configs[i].src_comp_idx;
@@ -1200,7 +1191,7 @@ static void generate_interpolations(
     // if the current weight reorder method differs from the previous
     // configuration
     // (use memcmp to compare frac_mask_fallback_value, because they can be nan)
-    if (is_active &&
+    if (comp_pair_available &&
         (build_flag ||
          (curr_field_config[-1].reorder_type !=
           curr_field_config->reorder_type) ||
@@ -1251,7 +1242,7 @@ static void generate_interpolations(
       }
     }
 
-    if (is_active) {
+    if (comp_pair_available) {
 
       int is_source = curr_field_config->src_interp_config.field != NULL;
       int is_target = curr_field_config->tgt_interp_config.field != NULL;
@@ -1320,8 +1311,6 @@ static void generate_interpolations(
   yac_interp_weights_delete(interp_weights);
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(dist_grid_pair);
-  if (comp_pair_comm != MPI_COMM_NULL)
-    yac_mpi_call(MPI_Comm_free(&comp_pair_comm), comm);
   for (size_t i = 0; i < field_count; ++i) {
     free((void*)(field_configs[i].src_interp_config.event_data.start_datetime));
     free((void*)(field_configs[i].src_interp_config.event_data.end_datetime));
