@@ -23,6 +23,7 @@
 #include "ensure_array_size.h"
 #include "interp_grid.h"
 #include "field_data_set.h"
+#include "yac_xmap.h"
 
 #define CHECK_LOCATION(caller) \
   YAC_ASSERT_F( \
@@ -1397,94 +1398,6 @@ static void generate_sorted_ids(
   for (size_t i = 0; i < count; ++i) (*reorder_idx)[i] = i;
 }
 
-static Xt_xmap generate_xmap_data(
-  struct remote_point_infos * point_infos, size_t count, MPI_Comm comm) {
-
-  int comm_size;
-  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
-
-  size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
-  yac_get_comm_buffers(
-    1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
-
-  for (size_t i = 0; i < count; ++i) {
-    struct remote_point_info * curr_info =
-      (point_infos[i].count > 1)?
-        (point_infos[i].data.multi):
-        (&(point_infos[i].data.single));
-    sendcounts[curr_info->rank]++;
-  }
-
-  yac_generate_alltoallv_args(
-    1, sendcounts, recvcounts, sdispls, rdispls, comm);
-  size_t num_src_msg = 0, num_dst_msg = 0;
-  for (int i = 0; i < comm_size; ++i) {
-    num_src_msg += (recvcounts[i] > 0);
-    num_dst_msg += (sendcounts[i] > 0);
-  }
-
-  size_t recv_count =
-    rdispls[comm_size-1] + recvcounts[comm_size-1];
-
-  int * pos_buffer =
-    xmalloc((recv_count + 2 * count) * sizeof(*pos_buffer));
-  int * src_pos_buffer = pos_buffer;
-  int * dst_pos_buffer = pos_buffer + recv_count;
-  int * send_pos_buffer = pos_buffer + recv_count + count;
-
-  // pack send buffer
-  for (size_t i = 0; i < count; ++i) {
-    struct remote_point_info * curr_info =
-      (point_infos[i].count > 1)?
-        (point_infos[i].data.multi):
-        (&(point_infos[i].data.single));
-    size_t pos = sdispls[curr_info->rank+1]++;
-    dst_pos_buffer[pos] = i;
-    send_pos_buffer[pos] = (int)(curr_info->orig_pos);
-  }
-
-  // redistribute positions of requested data
-  yac_alltoallv_int_p2p(
-    send_pos_buffer, sendcounts, sdispls,
-    src_pos_buffer, recvcounts, rdispls, comm,
-    "generate_xmap_data", __LINE__);
-
-  struct Xt_com_pos * com_pos =
-    xmalloc(((size_t)num_src_msg + (size_t)num_dst_msg) * sizeof(*com_pos));
-  struct Xt_com_pos * src_com = com_pos;
-  struct Xt_com_pos * dst_com = com_pos + num_src_msg;
-
-  // set transfer_pos pointers and transfer_pos counts in com_pos's
-  num_src_msg = 0;
-  num_dst_msg = 0;
-  for (int i = 0; i < comm_size; ++i) {
-    if (recvcounts[i] > 0) {
-      src_com[num_src_msg].transfer_pos = src_pos_buffer;
-      src_com[num_src_msg].num_transfer_pos = recvcounts[i];
-      src_com[num_src_msg].rank = i;
-      src_pos_buffer += recvcounts[i];
-      ++num_src_msg;
-    }
-    if (sendcounts[i] > 0) {
-      dst_com[num_dst_msg].transfer_pos = dst_pos_buffer;
-      dst_com[num_dst_msg].num_transfer_pos = sendcounts[i];
-      dst_com[num_dst_msg].rank = i;
-      dst_pos_buffer += sendcounts[i];
-      ++num_dst_msg;
-    }
-  }
-  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
-
-  Xt_xmap xmap =
-    xt_xmap_intersection_pos_new(
-      num_src_msg, src_com, num_dst_msg, dst_com, comm);
-
-  free(com_pos);
-  free(pos_buffer);
-
-  return xmap;
-}
-
 static int compare_single_remote_point_reorder_global_id(
   const void * a, const void * b) {
 
@@ -1634,13 +1547,14 @@ static void redistribute_vertex_data(
 
   struct yac_basic_grid_data * grid_data = yac_basic_grid_get_data(grid);
 
-  // generate a yaxt exchange map user -> YAC decomposition
-  Xt_xmap xmap = generate_xmap_data(dist_vertex_infos, num_vertices, comm);
+  // generate a exchange map: user -> YAC decomposition
+  yac_xmap xmap =
+    yac_xmap_from_point_infos(dist_vertex_infos, num_vertices, comm);
 
   // generate redistributing objects for vertex data
-  Xt_redist redist_vertex_coords = xt_redist_p2p_new(xmap, dt_coord);
-  Xt_redist redist_vertex_int = xt_redist_p2p_new(xmap, MPI_INT);
-  xt_xmap_delete(xmap);
+  Xt_redist redist_vertex_coords = yac_xmap_generate_redist(xmap, dt_coord);
+  Xt_redist redist_vertex_int = yac_xmap_generate_redist(xmap, MPI_INT);
+  yac_xmap_delete(xmap);
 
   // get vertex coordinates
   yac_coordinate_pointer vertex_coordinates =
@@ -1677,17 +1591,17 @@ static void redistribute_edge_data(
   struct yac_basic_grid_data * grid_data = yac_basic_grid_get_data(grid);
 
   // generate a yaxt exchange map user -> YAC decomposition
-  Xt_xmap xmap = generate_xmap_data(dist_edge_infos, num_edges, comm);
+  yac_xmap xmap = yac_xmap_from_point_infos(dist_edge_infos, num_edges, comm);
 
   // generate redistributing objects for edge data
   MPI_Datatype dt_2yac_int;
   yac_mpi_call(MPI_Type_contiguous(2, yac_int_dt, &dt_2yac_int), comm);
   yac_mpi_call(MPI_Type_commit(&dt_2yac_int), comm);
-  Xt_redist redist_edge_int = xt_redist_p2p_new(xmap, MPI_INT);
-  Xt_redist redist_edge_coords = xt_redist_p2p_new(xmap, dt_coord);
-  Xt_redist redist_edge_2yac_int = xt_redist_p2p_new(xmap, dt_2yac_int);
+  Xt_redist redist_edge_int = yac_xmap_generate_redist(xmap, MPI_INT);
+  Xt_redist redist_edge_coords = yac_xmap_generate_redist(xmap, dt_coord);
+  Xt_redist redist_edge_2yac_int = yac_xmap_generate_redist(xmap, dt_2yac_int);
   yac_mpi_call(MPI_Type_free(&dt_2yac_int), comm);
-  xt_xmap_delete(xmap);
+  yac_xmap_delete(xmap);
 
   enum yac_edge_type * edge_type = xmalloc(num_edges * sizeof(*edge_type));
   { // get edge types
@@ -1773,7 +1687,7 @@ static void redistribute_cell_data(
   struct yac_basic_grid_data * grid_data = yac_basic_grid_get_data(grid);
 
   // generate a yaxt exchange map user -> YAC decomposition
-  Xt_xmap xmap = generate_xmap_data(dist_cell_infos, num_cells, comm);
+  yac_xmap xmap = yac_xmap_from_point_infos(dist_cell_infos, num_cells, comm);
 
   // generate redistributing objects for edge data
   MPI_Datatype dt_yac_ints;
@@ -1781,11 +1695,11 @@ static void redistribute_cell_data(
     MPI_Type_contiguous(
       max_num_vertices_per_cell, yac_int_dt, &dt_yac_ints), comm);
   yac_mpi_call(MPI_Type_commit(&dt_yac_ints), comm);
-  Xt_redist redist_cell_int = xt_redist_p2p_new(xmap, MPI_INT);
-  Xt_redist redist_cell_yac_ints = xt_redist_p2p_new(xmap, dt_yac_ints);
-  Xt_redist redist_cell_coords = xt_redist_p2p_new(xmap, dt_coord);
+  Xt_redist redist_cell_int = yac_xmap_generate_redist(xmap, MPI_INT);
+  Xt_redist redist_cell_yac_ints = yac_xmap_generate_redist(xmap, dt_yac_ints);
+  Xt_redist redist_cell_coords = yac_xmap_generate_redist(xmap, dt_coord);
   yac_mpi_call(MPI_Type_free(&dt_yac_ints), comm);
-  xt_xmap_delete(xmap);
+  yac_xmap_delete(xmap);
 
   size_t * cell_to_vertex;
   size_t * cell_to_edge;

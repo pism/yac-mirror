@@ -70,7 +70,8 @@ test_SCRIPTS_ = \
     test_interpolation_parallel6.sh \
     test_io_config.sh \
     test_openmp.sh \
-    test_proc_sphere_part_parallel.sh
+    test_proc_sphere_part_parallel.sh \
+    test_yac_xmap.sh
 
 # Build programs associated with test scripts:
 
@@ -88,7 +89,8 @@ check_PROGRAMS += \
     test_interpolation_parallel6.x \
     test_io_config.x \
     test_mpi_error.x \
-    test_proc_sphere_part_parallel.x
+    test_proc_sphere_part_parallel.x \
+    test_yac_xmap.x
 
 if ENABLE_FORTRAN_BINDINGS
 check_PROGRAMS += \
@@ -167,6 +169,7 @@ test_interp_grid_parallel.log: test_group_comm.log
 test_group_comm.log: test_fortran_api.log
 test_fortran_api.log: test_dist_grid_pair_parallel.log
 test_dist_grid_pair_parallel.log: test_basic_grid_parallel.log
+test_basic_grid_parallel.log: test_yac_xmap.log
 endif
 endif
 

@@ -135,7 +135,9 @@ libyac_core_a_SOURCES = \
     yac_mpi.h \
     yac_mpi_common.h \
     yac_mpi_internal.h \
-    yac_types.h
+    yac_types.h \
+    yac_xmap.c \
+    yac_xmap.h
 
 if ENABLE_FORTRAN_BINDINGS
 libyac_core_a_SOURCES += \
