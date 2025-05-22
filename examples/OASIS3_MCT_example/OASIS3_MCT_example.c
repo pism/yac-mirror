@@ -37,29 +37,29 @@ struct {
 } grid_config[] = {{.field_names = {"A_1", "D_1", "E_1", "J_1",
                                     "A_2", "D_2", "E_2", "J_2"},
                     .num_fields = 8,
-                    .file_name = "iconR2B05-grid.nc"},
+                    .file_name = "icon_grid_0030_R02B03_G.nc"},
                    {.field_names = {"A_1", "B_1", "F_1", "I_1",
                                     "A_2", "B_2", "F_2", "I_2"},
                     .num_fields = 8,
-                    .file_name = "iconR2B05-grid.nc"},
+                    .file_name = "icon_grid_0030_R02B03_G.nc"},
                    {.field_names = {"B_1", "C_1", "D_1", "G_1",
                                     "B_2", "C_2", "D_2", "G_2"},
                     .num_fields = 8,
-                    .file_name = "iconR2B06-grid.nc"},
+                    .file_name = "icon_grid_0036_R02B04_O.nc"},
                    {.field_names = {"C_1", "E_1", "F_1", "H_1",
                                     "C_2", "E_2", "F_2", "H_2"},
                     .num_fields = 8,
-                    .file_name = "iconR2B05-grid.nc"},
+                    .file_name = "icon_grid_0030_R02B03_G.nc"},
                    {.field_names = {"G_1", "H_1", "I_1", "J_1",
                                     "G_2", "H_2", "I_2", "J_2"},
                     .num_fields = 8,
-                    .file_name = "iconR2B07-grid.nc"}};
+                    .file_name = "icon_grid_0043_R02B04_G.nc"}};
 
 /* -------------------------------------------------------------------- */
 
 // redefine YAC assert macros
 #undef YAC_ASSERT
-#define STR_USAGE "Usage: %s -c configFilename -x num_cells_x -y num_cells_y\n"
+#define STR_USAGE "Usage: %s -c configFilename -g gridDirectory\n"
 #define YAC_ASSERT(exp, msg) \
   { \
     if(!((exp))) { \
@@ -72,7 +72,8 @@ struct {
 
 static void setup_process_config();
 static void parse_arguments(
-  int argc, char ** argv, char const ** configFilename);
+  int argc, char ** argv, char const ** configFilename,
+  char const ** gridDirname);
 
 
 int main (int argc, char *argv[]) {
@@ -82,7 +83,8 @@ int main (int argc, char *argv[]) {
   yac_cinit ();
 
   char const * configFilename = "toy_OASIS3_MCT.yaml"; // default configuration file
-  parse_arguments(argc, argv, &configFilename);
+  char const * gridDirname = ""; // default grid directory
+  parse_arguments(argc, argv, &configFilename, &gridDirname);
   yac_cread_config_yaml(configFilename);
   int global_rank, global_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &global_rank);
@@ -142,12 +144,22 @@ int main (int argc, char *argv[]) {
     int * global_corner_id;
     int * corner_core_mask;
 
+    char * grid_filename =
+      malloc(
+        strlen(gridDirname) +
+        strlen(
+          grid_config[config_per_global_rank[global_rank].grid_idx[i]].
+            file_name) + 1);
+    sprintf(
+      grid_filename, "%s%s", gridDirname,
+      grid_config[config_per_global_rank[global_rank].grid_idx[i]].file_name);
     yac_read_part_icon_grid_information(
-      grid_config[config_per_global_rank[global_rank].grid_idx[i]].file_name,
+      grid_filename,
       &nbr_vertices, &nbr_cells, &num_vertices_per_cell, &cell_to_vertex,
       &x_vertices, &y_vertices, &x_cells, &y_cells, &global_cell_id, &cell_mask,
       &cell_core_mask, &global_corner_id, &corner_core_mask,
       component_ranks[i], component_sizes[i]);
+    free(grid_filename);
 
     int grid_id;
     yac_cdef_grid_unstruct(
@@ -298,15 +310,19 @@ static void setup_process_config() {
 }
 
 static void parse_arguments(
-  int argc, char ** argv, char const ** configFilename) {
+  int argc, char ** argv, char const ** configFilename,
+  char const ** gridDirname) {
 
   int opt;
-  while ((opt = getopt(argc, argv, "c:")) != -1) {
-    YAC_ASSERT((opt == 'c'), "invalid command argument")
+  while ((opt = getopt(argc, argv, "c:g:")) != -1) {
+    YAC_ASSERT((opt == 'c') || (opt == 'g'), "invalid command argument")
     switch (opt) {
       default:
       case 'c':
         *configFilename = optarg;
+        break;
+      case 'g':
+        *gridDirname = optarg;
         break;
     }
   }
