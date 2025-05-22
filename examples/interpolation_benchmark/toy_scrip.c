@@ -181,8 +181,8 @@ int main (int argc, char *argv[]) {
     "Wrong number of processes (has to be %zu)\n", exp_config.num_components);
 
   yac_cinit();
-  yac_cdef_datetime("2008-03-09T16:05:07", "2008-03-10T16:05:07");
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+  yac_cdef_datetime("2008-03-09T16:05:07", "2008-03-10T16:05:07");
 
   // generate interpolation stacks
   generate_interp_stacks();
