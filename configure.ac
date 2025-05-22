@@ -976,6 +976,7 @@ AS_VAR_IF([enable_examples], [yes],
   [AC_CONFIG_FILES([
      examples/OASIS3_MCT_example/OASIS3_MCT_example.sh
      examples/dynamic_config/dynamic_config.sh
+     examples/interpolation_benchmark/toy_scrip_DUMMY.sh
      examples/interpolation_benchmark/toy_scrip_GEN_MASK.sh
      examples/interpolation_benchmark/toy_scrip_ICOS_ICOH.sh
      examples/interpolation_benchmark/toy_scrip_NOGT_ICOH.sh

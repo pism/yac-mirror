@@ -31,11 +31,13 @@ enum experiment_type {
     NOICOH,
     NOGT_ICOH,
     ICOS_ICOH,
+    DUMMY,
     NUM_EXPERIMENT,
 };
 
 struct experiment_configuration {
   bool write_weights;
+  bool write_vtk;
   char const **component_names;
   size_t num_components;
   enum interp_stack_type * interpolations;
@@ -43,6 +45,7 @@ struct experiment_configuration {
 } experiment_configs[] =
   {// GEN_MASK
    {.write_weights = 0,
+    .write_vtk = 1,
     .component_names =
       (char const*[]){"torc","bggd","nogt","sse7","icos","icoh"},
     .num_components = 6,
@@ -51,6 +54,7 @@ struct experiment_configuration {
     .num_interpolations = 1},
    // NOICOH
    {.write_weights = 1,
+    .write_vtk = 1,
     .component_names =
       (char const*[]){"torc","bggd","nogt","sse7","icos"},
     .num_components = 5,
@@ -65,6 +69,7 @@ struct experiment_configuration {
     .num_interpolations = 7},
    // NOGT_ICOH
    {.write_weights = 1,
+    .write_vtk = 1,
     .component_names = (char const*[]){"nogt","icoh"},
     .num_components = 2,
     .interpolations =
@@ -78,8 +83,23 @@ struct experiment_configuration {
     .num_interpolations = 7},
    // ICOS_ICOH
    {.write_weights = 1,
+    .write_vtk = 1,
     .component_names = (char const*[]){"icos","icoh"},
     .num_components = 2,
+    .interpolations =
+      (enum interp_stack_type[]){INTERP_STACK_CONSERV_DESTAREA,
+                                 INTERP_STACK_CONSERV_FRACAREA,
+                                 INTERP_STACK_CONS2ND_FRACAREA,
+                                 INTERP_STACK_DISTWGT_4,
+                                 INTERP_STACK_DISTWGT_1,
+                                 INTERP_STACK_HCSBB,
+                                 INTERP_STACK_AVG_DIST},
+    .num_interpolations = 7},
+   // DUMMY
+   {.write_weights = 0,
+    .write_vtk = 0,
+    .component_names = (char const*[]){"dummy"},
+    .num_components = 1,
     .interpolations =
       (enum interp_stack_type[]){INTERP_STACK_CONSERV_DESTAREA,
                                  INTERP_STACK_CONSERV_FRACAREA,
@@ -219,20 +239,21 @@ int main (int argc, char *argv[]) {
   char * grid_filename = "./input/grids.nc";
   char * mask_filename = "./input/masks_no_atm.nc";
   int valid_mask_value = 0;
-  size_t num_vertices;
-  size_t num_cells;
-  int * num_vertices_per_cell;
-  double * x_vertices;
-  double * y_vertices;
-  double * x_cell;
-  double * y_cell;
-  int * cell_to_vertex;
-  int * cell_core_mask;
-  yac_read_scrip_grid_information(
-    grid_filename, mask_filename, comp_name, valid_mask_value,
-    &num_vertices, &num_cells, &num_vertices_per_cell,
-    &x_vertices, &y_vertices, &x_cell, &y_cell, &cell_to_vertex,
-    &cell_core_mask, NULL, NULL, NULL);
+  size_t num_vertices = 0;
+  size_t num_cells = 0;
+  int * num_vertices_per_cell = NULL;
+  double * x_vertices = NULL;
+  double * y_vertices = NULL;
+  double * x_cell = NULL;
+  double * y_cell = NULL;
+  int * cell_to_vertex = NULL;
+  int * cell_core_mask = NULL;
+  if (strcmp(comp_name, "dummy"))
+    yac_read_scrip_grid_information(
+      grid_filename, mask_filename, comp_name, valid_mask_value,
+      &num_vertices, &num_cells, &num_vertices_per_cell,
+      &x_vertices, &y_vertices, &x_cell, &y_cell, &cell_to_vertex,
+      &cell_core_mask, NULL, NULL, NULL);
 
   // register local grid
   int grid_id;
@@ -301,8 +322,9 @@ int main (int argc, char *argv[]) {
   yac_cenddef( );
 
   // initialise vtk output file
-  YAC_VTK_FILE *vtk_file;
-  {
+  YAC_VTK_FILE *vtk_file = NULL;
+  if (exp_config.write_vtk) {
+
     char vtk_filename[1024];
     sprintf(vtk_filename, "./output/%s.vtk", comp_name);
 
@@ -347,7 +369,7 @@ int main (int argc, char *argv[]) {
       out_data[j] = test_functions[test_idx].p(x_cell[j], y_cell[j]);
 
     // write out field to vtk file
-    {
+    if (exp_config.write_vtk) {
       char field_name[1024];
       snprintf(field_name, 1024, "test_%s_out", test_functions[test_idx].name);
       yac_vtk_write_cell_scalars_double(
@@ -375,7 +397,7 @@ int main (int argc, char *argv[]) {
           field_ids[src_comp_idx][interp_idx], 1, collection_data, &info, &err);
 
         // write in field to vtk file
-        {
+        if (exp_config.write_vtk) {
           char field_name[1024];
           snprintf(
             field_name, 1024, "test_%s_%s_%s",
@@ -393,7 +415,7 @@ int main (int argc, char *argv[]) {
   free_interp_stacks();
 
   // close vtk file
-  {
+  if (exp_config.write_vtk) {
     yac_vtk_close(vtk_file);
   }
 
@@ -478,6 +500,7 @@ static void parse_arguments(
         else if (!strcmp(optarg, "NOICOH")) *experiment = NOICOH;
         else if (!strcmp(optarg, "NOGT_ICOH")) *experiment = NOGT_ICOH;
         else if (!strcmp(optarg, "ICOS_ICOH")) *experiment = ICOS_ICOH;
+        else if (!strcmp(optarg, "DUMMY")) *experiment = DUMMY;
         else *experiment = NUM_EXPERIMENT;
         YAC_ASSERT_ARGS(
           *experiment != NUM_EXPERIMENT, "invalid experiment name")
