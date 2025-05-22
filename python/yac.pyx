@@ -673,6 +673,12 @@ class WeightFileOnExisting(Enum):
     KEEP      = _WGT_ON_EXISTING_KEEP # keep existing file
     OVERWRITE = _WGT_ON_EXISTING_OVERWRITE # overwrite existing file
 
+# replaces @classmethod @property (removed in Python 3.13)
+# see https://stackoverflow.com/questions/1697501/staticmethod-with-property
+class _classproperty(property):
+    def __get__(self, cls, owner):
+        return classmethod(self.fget).__get__(None, owner)()
+
 class YAC:
     """
     Initializies a YAC instance and provides further functionality
@@ -708,8 +714,7 @@ class YAC:
         self.instance_id = instance_id
         self.owned_instance = True
 
-    @classmethod
-    @property
+    @_classproperty
     def default_instance(cls):
         return cls.from_id(yac_cget_default_instance_id())
 
