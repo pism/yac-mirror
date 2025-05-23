@@ -106,7 +106,7 @@ int main (int argc, char *argv[]) {
 
   for (size_t i = 0; i < num_cells_x+3; ++i)
     global_x_vertices[i] =
-      0.0 + (2.0 * M_PI / ((double)num_cells_x)) * (double)(i-1);
+      0.0 + (2.0 * M_PI / ((double)num_cells_x)) * ((double)i-1.0);
   for (size_t i = 0; i < num_cells_y; ++i)
     global_y_vertices[i] =
       -M_PI_2 + (M_PI / ((double)num_cells_y)) * (double)i;
