@@ -496,6 +496,37 @@ int main (void) {
       ref_area, ref_barycenter);
   }
 
+
+
+  {
+    /*
+
+
+              +          5
+            /   \
+          /       \
+        /           \
+       +-------------+   0
+       |             |
+       |             |
+       |             |
+       +-------------+  -5
+      -5             5
+
+    */
+
+    // the reference area and barycenter
+    double ref_area = 0.0;
+    double ref_barycenter[3] = {0.0, 0.0, 0.0};
+
+    utest_check_overlap(
+      (double[]){-5.0,5.0,5.0,-5.0},
+      (double[]){-5.0,-5.0,0.0,0.0}, latlon_edges, 4,
+      (double[]){-5.0,5.0,0.0},
+      (double[]){0.0,0.0,5.0}, gc_edges, 3,
+      ref_area, ref_barycenter);
+  }
+
   { // test reproducing an issue found in toy_multi example
     struct yac_grid_cell cells[2] =
       {{.coordinates_xyz =

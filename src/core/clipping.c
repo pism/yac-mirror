@@ -152,18 +152,20 @@ void yac_compute_overlap_info (size_t N,
           overlap_areas[i] =
             yac_huiliers_area_info(
               overlap_buffer[i], overlap_barycenters[i], 1.0);
-          YAC_ASSERT(
-            (overlap_barycenters[i][0] != 0.0) ||
-            (overlap_barycenters[i][1] != 0.0) ||
-            (overlap_barycenters[i][2] != 0.0),
-            "ERROR(yac_compute_overlap_info): "
-            "overlap was computed, still barycenter is sphere origin");
-          normalise_vector(overlap_barycenters[i]);
           if (overlap_areas[i] < 0.0) {
             overlap_areas[i] = -overlap_areas[i];
             overlap_barycenters[i][0] = -overlap_barycenters[i][0];
             overlap_barycenters[i][1] = -overlap_barycenters[i][1];
             overlap_barycenters[i][2] = -overlap_barycenters[i][2];
+          }
+          if (overlap_areas[i] > 0.0) {
+            YAC_ASSERT(
+              (overlap_barycenters[i][0] != 0.0) ||
+              (overlap_barycenters[i][1] != 0.0) ||
+              (overlap_barycenters[i][2] != 0.0),
+              "ERROR(yac_compute_overlap_info): "
+              "overlap was computed, still barycenter is sphere origin");
+            normalise_vector(overlap_barycenters[i]);
           }
         }
       } else {
