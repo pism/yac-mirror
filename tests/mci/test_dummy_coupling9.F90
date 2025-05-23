@@ -60,6 +60,9 @@ PROGRAM main
   INTEGER :: arg_len
   TYPE(yac_dble_ptr) :: buffer_ptr(NUM_POINTSETS, COLLECTION_SIZE)
   DOUBLE PRECISION, ALLOCATABLE, TARGET :: buffer(:)
+
+  DOUBLE PRECISION, PARAMETER :: YAC_RAD = 0.017453292519943295769d0 ! M_PI / 180
+
   ALLOCATE(buffer(0))
 
   mask_type_str(1)%string = "even"
@@ -134,11 +137,12 @@ PROGRAM main
   ELSE
      CALL yac_fdef_grid(                               &
           MERGE(tgt_grid_name, src_grid_name, is_target), &
-          (/3,3/), (/0,0/), (/0.0,1.0,2.0/), (/0.0,1.0,2.0/), grid_id)
+          (/3,3/), (/0,0/), (/0.0,1.0,2.0/) * YAC_RAD, &
+          (/0.0,1.0,2.0/) * YAC_RAD, grid_id)
      ! define points at the vertices of the grid
      CALL yac_fdef_points(                    &
           grid_id, (/3,3/), YAC_LOCATION_CORNER, &
-          (/0.0,1.0,2.0/), (/0.0,1.0,2.0/), point_id)
+          (/0.0,1.0,2.0/) * YAC_RAD, (/0.0,1.0,2.0/) * YAC_RAD, point_id)
 
      ! define masks for vertices
      CALL yac_fdef_mask(                    &

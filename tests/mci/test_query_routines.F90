@@ -30,6 +30,8 @@ PROGRAM test_query_routines
   TYPE(yac_string), ALLOCATABLE :: field_names(:), field_names_instance(:)
   TYPE(yac_string), ALLOCATABLE :: comp_grid_names(:)
 
+  DOUBLE PRECISION, PARAMETER :: YAC_RAD = 0.017453292519943295769d0 ! M_PI / 180
+
   ! this avoids some compiler warnings
   allocate(comp_names(0), comp_names_instance(0), &
            grid_names(0), grid_names_instance(0), &
@@ -79,10 +81,12 @@ PROGRAM test_query_routines
 
       WRITE (grid_name , "('grid_',I0,'_0')") global_rank
       CALL yac_fdef_grid( &
-        grid_name, [2, 2], [0,0], [0.,180.], [-45.,45.], grid_id)
+        grid_name, [2, 2], [0,0], [0.,180.]*YAC_RAD, &
+        [-45.,45.]*YAC_RAD, grid_id)
 
       CALL yac_fdef_points( &
-        grid_id, [1,1], YAC_LOCATION_CELL, [90.], [0.], point_id)
+        grid_id, [1,1], YAC_LOCATION_CELL, &
+        [90.]*YAC_RAD, [0.]*YAC_RAD, point_id)
 
       ! ranks of type 3 or higher define a second grid, attach some
       ! meta data to it
@@ -90,10 +94,12 @@ PROGRAM test_query_routines
 
         WRITE (grid_name , "('grid_',I0,'_1')") global_rank
         CALL yac_fdef_grid( &
-          grid_name, [2, 2], [0,0], [0.,180.], [-45.,45.], grid_id)
+          grid_name, [2, 2], [0,0], [0.,180.]*YAC_RAD, &
+          [-45.,45.]*YAC_RAD, grid_id)
 
         CALL yac_fdef_points( &
-          grid_id, [1,1], YAC_LOCATION_CELL, [90.], [0.], point_id)
+          grid_id, [1,1], YAC_LOCATION_CELL, &
+          [90.]*YAC_RAD, [0.]*YAC_RAD, point_id)
 
         CALL yac_fdef_grid_metadata( &
           grid_name, TRIM(grid_name) // " METADATA_G")
@@ -108,10 +114,12 @@ PROGRAM test_query_routines
 
           WRITE (grid_name , "('grid_',I0,'_2')") global_rank
           CALL yac_fdef_grid( &
-            grid_name, [2, 2], [0,0], [0.,180.], [-45.,45.], grid_id)
+            grid_name, [2, 2], [0,0], [0.,180.]*YAC_RAD, &
+            [-45.,45.]*YAC_RAD, grid_id)
 
           CALL yac_fdef_points( &
-            grid_id, [1,1], YAC_LOCATION_CELL, [90.], [0.], point_id)
+            grid_id, [1,1], YAC_LOCATION_CELL, &
+            [90.]*YAC_RAD, [0.]*YAC_RAD, point_id)
 
           CALL yac_fdef_grid_metadata( &
             grid_name, TRIM(grid_name) // " METADATA_G")

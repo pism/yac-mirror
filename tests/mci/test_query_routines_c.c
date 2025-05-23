@@ -18,6 +18,8 @@
  * This example tests query interface routines.
  */
 
+#define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
+
 void yac_cget_comp_size_c2py(int comp_id, int* size);
 void yac_cget_comp_rank_c2py(int comp_id, int* rank);
 
@@ -82,12 +84,13 @@ int main(void) {
       sprintf(grid_name, "grid_%d_0", global_rank);
       yac_cdef_grid_reg2d(
         grid_name, (int[]){2, 2}, (int[]){0,0},
-        (double[]){0.,180.}, (double[]){-45.,45.}, &grid_id);
+        (double[]){0.*YAC_RAD,180.*YAC_RAD},
+        (double[]){-45.*YAC_RAD,45.*YAC_RAD}, &grid_id);
 
       int point_id;
       yac_cdef_points_reg2d(
         grid_id, (int[]){1,1}, YAC_LOCATION_CELL,
-        (double[]){90.}, (double[]){0.}, &point_id);
+        (double[]){90.*YAC_RAD}, (double[]){0.*YAC_RAD}, &point_id);
 
       // ranks of type 3 or higher define a second grid, attach some
       // meta data to it
@@ -96,11 +99,12 @@ int main(void) {
         sprintf(grid_name, "grid_%d_1", global_rank);
         yac_cdef_grid_reg2d(
           grid_name, (int[]){2, 2}, (int[]){0,0},
-          (double[]){0.,180.}, (double[]){-45.,45.}, &grid_id);
+          (double[]){0.*YAC_RAD,180.*YAC_RAD},
+          (double[]){-45.*YAC_RAD,45.*YAC_RAD}, &grid_id);
 
         yac_cdef_points_reg2d(
           grid_id, (int[]){1,1}, YAC_LOCATION_CELL,
-          (double[]){90.}, (double[]){0.}, &point_id);
+          (double[]){90.*YAC_RAD}, (double[]){0.*YAC_RAD}, &point_id);
 
         char grid_meta_data[64];
         sprintf(grid_meta_data, "%s METADATA_G", grid_name);
@@ -116,11 +120,12 @@ int main(void) {
           sprintf(grid_name, "grid_%d_2", global_rank);
           yac_cdef_grid_reg2d(
             grid_name, (int[]){2, 2}, (int[]){0,0},
-            (double[]){0.,180.}, (double[]){-45.,45.}, &grid_id);
+            (double[]){0.*YAC_RAD,180.*YAC_RAD},
+            (double[]){-45.*YAC_RAD,45.*YAC_RAD}, &grid_id);
 
           yac_cdef_points_reg2d(
             grid_id, (int[]){1,1}, YAC_LOCATION_CELL,
-            (double[]){90.}, (double[]){0.}, &point_id);
+            (double[]){90.*YAC_RAD}, (double[]){0.*YAC_RAD}, &point_id);
 
           char grid_meta_data[64];
           sprintf(grid_meta_data, "%s METADATA_G", grid_name);

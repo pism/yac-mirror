@@ -18,6 +18,8 @@
  * This test checks the setting and usage of named masks.
  */
 
+#define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
+
 enum {
   COLLECTION_SIZE = 3,
   NUM_POINTSETS = 1,
@@ -99,13 +101,15 @@ int main(int argc, char** argv) {
   char const * tgt_grid_name = "target_grid";
   yac_cdef_grid_reg2d(
     (is_target)?tgt_grid_name:src_grid_name, (int[2]){3,3}, (int[2]){0,0},
-    (double[]){0,1,2}, (double[]){0,1,2}, &grid_id);
+    (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
+    (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD}, &grid_id);
 
   // define points at the vertices of the grid
   int point_id;
   yac_cdef_points_reg2d(
     grid_id, (int[2]){3,3}, YAC_LOCATION_CORNER,
-    (double[]){0,1,2}, (double[]){0,1,2}, &point_id);
+    (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
+    (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD}, &point_id);
 
   // define masks for vertices
   int default_mask_id, dummy_mask_id;

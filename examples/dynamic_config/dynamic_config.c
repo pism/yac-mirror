@@ -9,6 +9,8 @@
 #include <stdio.h>
 #include "yac.h"
 
+#define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
+
 int main () {
   // Initialisation of MPI
 
@@ -21,8 +23,8 @@ int main () {
 
   // start with an empty config
   yac_cinit ();
-  yac_cdef_datetime("2022-11-11T13:18:00", "2022-11-12T13:18:00");
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+  yac_cdef_datetime("2022-11-11T13:18:00", "2022-11-12T13:18:00");
 
   int global_rank, global_size;
   MPI_Comm_rank(MPI_COMM_WORLD,&global_rank);
@@ -63,7 +65,7 @@ int main () {
   // register grids (for simplicity one grid per comp)
   int num_vert[2] = {3,3};
   int cyclic[2] = {0,0};
-  double vertices[3] = {0, 1., 2.};
+  double vertices[3] = {0*YAC_RAD, 1.*YAC_RAD, 2.*YAC_RAD};
   int grid_id;
   yac_cdef_grid_reg2d(comp_name, num_vert, cyclic,
     vertices, vertices, &grid_id);

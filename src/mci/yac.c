@@ -931,8 +931,8 @@ static void check_x_vertices(
 
   for (size_t i = 0; i < count; ++i)
     YAC_ASSERT_F(
-      (x_vertices[i] >= -720.0) && (x_vertices[i] <= 720.0),
-      "ERROR(%s): x_vertices[%zu] = %lf outside of valid range [-720;720]",
+      (x_vertices[i] >= -4.0 * M_PI) && (x_vertices[i] <= 4.0 * M_PI),
+      "ERROR(%s): x_vertices[%zu] = %lf outside of valid range [-4*PI;4*PI]",
       routine_name, i, x_vertices[i]);
 }
 
@@ -941,9 +941,9 @@ static void check_y_vertices(
 
   for (size_t i = 0; i < count; ++i)
     YAC_ASSERT_F(
-      (y_vertices[i] >= -90.00001) && (y_vertices[i] <= 90.00001),
-      "ERROR(%s): y_vertices[%zu] = %lf "
-      "outside of valid range [-90.00001;90.00001]",
+      (y_vertices[i] >= - (M_PI_2 + 1e-5)) &&
+      (y_vertices[i] <=   (M_PI_2 + 1e-5)),
+      "ERROR(%s): y_vertices[%zu] = %.10lf outside of valid range [-PI/2;PI/2]",
       routine_name, i, y_vertices[i]);
 }
 

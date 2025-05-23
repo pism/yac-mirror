@@ -18,6 +18,8 @@
  * This test checks the frac mask feature for aggregated fields.
  */
 
+#define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
+
 enum {
   NUM_FIELDS = 5,
   COLLECTION_SIZE = 3,
@@ -93,13 +95,15 @@ static void utest_aggregation() {
   int grid_id;
   yac_cdef_grid_reg2d(
     (is_target)?"target_grid":"source_grid", (int[2]){3,3}, (int[2]){0,0},
-    (double[]){0,1,2}, (double[]){0,1,2}, &grid_id);
+    (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
+    (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD}, &grid_id);
 
   // define points at the vertices of the grid
   int point_id;
   yac_cdef_points_reg2d(
     grid_id, (int[2]){3,3}, YAC_LOCATION_CORNER,
-    (double[]){0,1,2}, (double[]){0,1,2}, &point_id);
+    (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
+    (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD}, &point_id);
 
   // define fields
   int field_ids[NUM_FIELDS];
@@ -312,22 +316,25 @@ static void utest_changing_frac_mask() {
   if (is_target)
     yac_cdef_grid_reg2d(
       "target_grid_2", (int[2]){2,2}, (int[2]){0,0},
-      (double[]){0,2}, (double[]){0,2}, &grid_id);
+      (double[]){0*YAC_RAD,2*YAC_RAD},
+      (double[]){0*YAC_RAD,2*YAC_RAD}, &grid_id);
   else
     yac_cdef_grid_reg2d(
       "source_grid_2", (int[2]){3,3}, (int[2]){0,0},
-      (double[]){0,1,2}, (double[]){0,1,2}, &grid_id);
+      (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
+      (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD}, &grid_id);
 
   // define points at the vertices of the grid
   int point_id;
   if (is_target)
     yac_cdef_points_reg2d(
       grid_id, (int[2]){1,1}, YAC_LOCATION_CELL,
-      (double[]){1}, (double[]){1}, &point_id);
+      (double[]){1*YAC_RAD}, (double[]){1*YAC_RAD}, &point_id);
   else
     yac_cdef_points_reg2d(
       grid_id, (int[2]){2,2}, YAC_LOCATION_CELL,
-      (double[]){0.5,1.5}, (double[]){0.5,1.5}, &point_id);
+      (double[]){0.5*YAC_RAD,1.5*YAC_RAD},
+      (double[]){0.5*YAC_RAD,1.5*YAC_RAD}, &point_id);
 
   // define field
   int field_id;
