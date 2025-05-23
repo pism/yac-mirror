@@ -143,14 +143,13 @@ int main (int argc, char *argv[]) {
   int * cell_core_mask = malloc(nbr_cells * sizeof(*cell_core_mask));
   int * corner_core_mask = malloc(nbr_vertices * sizeof(*corner_core_mask));
   for (unsigned i = 0; i < nbr_cells; ++i)
-    cell_core_mask[i] = global_cell_id_rank[i] == -1;
+    cell_core_mask[i] = global_cell_id_rank[i] == rank;
   for (unsigned i = 0; i < nbr_vertices; ++i)
-    corner_core_mask[i] = global_corner_id_rank[i] == -1;
+    corner_core_mask[i] = global_corner_id_rank[i] == rank;
 
   yac_cset_global_index(global_cell_id, YAC_LOCATION_CELL, grid_id);
   yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_id);
   yac_cset_global_index(global_corner_id, YAC_LOCATION_CORNER, grid_id);
-  yac_cset_core_mask(corner_core_mask, YAC_LOCATION_CORNER, grid_id);
 
   yac_cdef_points_unstruct(
     grid_id, nbr_cells, YAC_LOCATION_CELL, x_center, y_center, &cell_point_id);
