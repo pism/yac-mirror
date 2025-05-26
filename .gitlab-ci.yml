@@ -466,6 +466,27 @@ test_levante_gcc:
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
+    - |
+      # Check examples
+      EXAMPLES_LOG_FILE="`pwd`/example.log"
+      for EXAMPLE in dynamic_config/dynamic_config.sh \
+                     interpolation_benchmark/toy_scrip_DUMMY.sh \
+                     OASIS3_MCT_example/OASIS3_MCT_example.sh \
+                     perf_toy/perf_toy.sh \
+                     toy_atm_ocn/toy_atm_ocn.sh \
+                     toy_callback/toy_callback.sh \
+                     toy_coupling/toy_coupling.sh \
+                     toy_dummy/dummy.sh \
+                     toy_icon_runoff/toy_icon_runoff.sh \
+                     toy_multi/toy_multi.sh; do
+        EXAMPLE_DIR=`dirname $EXAMPLE`
+        EXAMPLE_RUNSCRIPT=`basename $EXAMPLE`
+        pushd examples/$EXAMPLE_DIR
+        echo $EXAMPLE >> $EXAMPLES_LOG_FILE
+        ./$EXAMPLE_RUNSCRIPT > $EXAMPLES_LOG_FILE 2>&1 || exit 1
+        popd
+      done
+      rm $EXAMPLES_LOG_FILE
     - *check_warning_script
     - *check_untracked
   artifacts:
@@ -474,6 +495,7 @@ test_levante_gcc:
       - config.log
       - "**/test-suite.log"
       - $CHECK_WARNINGS_FILE
+      - example.log
     expire_in: 30min
 
 test_levante_nvhpc:
