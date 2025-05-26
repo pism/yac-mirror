@@ -6,11 +6,15 @@ AM_CPPFLAGS = -DYAC_CYTHON
 AM_CFLAGS = \
     $(PIC_CFLAGS) \
     -I$(top_srcdir)/src/mci \
+    -I$(top_srcdir)/src/core \
+    -I$(top_srcdir)/src/utils \
+    $(YAXT_CFLAGS) \
     $(MPI_CFLAGS) \
     $(PYTHON_CFLAGS)
 
 LDADD = \
     $(abs_top_builddir)/src/mci/libyac_mci.a \
+    $(abs_top_builddir)/src/utils/libyac_utils.a \
     $(abs_top_builddir)/src/core/libyac_core.a \
     $(OPENMP_CFLAGS) \
     $(LAPACK_CLIBS) \
@@ -23,7 +27,7 @@ LDADD = \
 
 # A dummy library just to trigger Automake to inject all required rules:
 EXTRA_LIBRARIES = libdummypyyac.a
-nodist_libdummypyyac_a_SOURCES = yac_pyx.c
+nodist_libdummypyyac_a_SOURCES = yac_pyx.c src/core_pyx.c
 
 all-local: python-bindings
 
@@ -35,7 +39,7 @@ setup_env = \
   YAC_OVERRIDE_PY_BUILD=$${YAC_OVERRIDE_PY_BUILD-yes}
 
 .PHONY: python-bindings
-python-bindings: setup.py yac_pyx.$(OBJEXT)
+python-bindings: setup.py yac_pyx.$(OBJEXT) src/core_pyx.$(OBJEXT)
 	@cmd="$(setup_env) $(PYTHON) $< `test -z '$(AM_V_GEN)' && echo '-v' || echo '-q'` build --build-lib $(builddir)"; \
 	if test -n '$(AM_V_GEN)'; then \
 	  echo "  GEN     " $@; \
@@ -53,6 +57,16 @@ yac_pyx.c: yac.pyx
 	fi; \
 	eval "$$cmd"
 
+src/core_pyx.c: src/core.pyx
+	@cmd="$(PYTHON) -m cython `test -z '$(AM_V_GEN)' && echo '-v'` -o $@ -3 --cleanup 3 --module-name='yac.core' $<"; \
+	if test -n '$(AM_V_GEN)'; then \
+	  echo "  GEN     " $@; \
+	else \
+	  echo "$$cmd"; \
+	fi; \
+	eval "$$cmd"
+
+
 pip_install_args = \
   --disable-pip-version-check \
   --no-cache-dir \
@@ -68,7 +82,7 @@ install-exec-local:
 	$(setup_env) $(PYTHON) -m pip $(pip_install_args) . --prefix='$(DESTDIR)$(prefix)'
 
 mostlyclean-local:
-	-rm -f yac_pyx.c
+	-rm -f yac_pyx.c src/core_pyx.c
 
 clean-local:
 	-rm -rf build yac.egg-info yac
@@ -86,3 +100,4 @@ EXTRA_DIST = \
     src/utils/__init__.py \
     src/utils/grid_utils.py \
     yac.pyx
+		src/core.pyx
