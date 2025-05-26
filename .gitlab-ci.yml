@@ -89,7 +89,7 @@ include:
       --time=$TIME_LIMIT
       --nodes=1
     MAKEFLAGS: --jobs=${TASK_COUNT}
-    MPI_LAUNCH: srun --exclusive
+    MPI_LAUNCH: mpirun
     OMPI_MCA_btl_vader_single_copy_mechanism: none
     OMPI_MCA_opal_warn_on_missing_libcuda: disabled
 
