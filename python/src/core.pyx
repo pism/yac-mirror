@@ -266,7 +266,7 @@ cdef class InterpGrid:
     def __del__(self):
         yac_interp_grid_delete(self._ptr)
 
-cdef class InterpStackConfig:
+cdef class InterpolationStack:
     cdef yac_interp_stack_config* _ptr
     def __init__(self):
         self._ptr = yac_interp_stack_config_new()
@@ -282,15 +282,6 @@ cdef class InterpStackConfig:
                 ):
         yac_interp_stack_config_add_nnn(
             self._ptr, nnn_type, n, max_search_distance, scale);
-
-cdef class InterpStack:
-    cdef interp_method ** _ptr;
-
-    def __init__(self, config : InterpStackConfig):
-        self._ptr = yac_interp_stack_config_generate(config._ptr);
-
-    def __del__(self):
-        yac_interp_method_delete(self._ptr)
 
 cdef class InterpWeights:
     cdef yac_interp_weights* _ptr;
@@ -308,18 +299,19 @@ cdef class InterpWeights:
 
     def write_to_file(self,
                       filename,
-                      src_grid_name,
-                      tgt_grid_name,
-                      src_grid_size,
-                      tgt_grid_size,
                       on_existing = YAC_WEIGHT_FILE_ERROR
                       ):
+        src_loc = self._interp_grid._src_field.location
+        num_src_points = self._interp_grid._src_grid.get_size(src_loc)
+        tgt_loc = self._interp_grid._tgt_field.location
+        num_tgt_points = self._interp_grid._tgt_grid.get_size(tgt_loc)
         yac_interp_weights_write_to_file(
             self._ptr,
             filename.encode(),
-            src_grid_name.encode(),
-            tgt_grid_name.encode(),
-            src_grid_size, tgt_grid_size,
+            self._interp_grid._src_grid.name.encode(),
+            self._interp_grid._tgt_grid.name.encode(),
+            num_src_points,
+            num_tgt_points,
             on_existing.value);
 
     def get_interpolation(self,
@@ -338,9 +330,10 @@ cdef class InterpWeights:
             scaling_factor, scaling_summand, _yaxt_exchanger_name);
         return Interpolation.from_ptr(interp_ptr, self._interp_grid, collection_size)
 
-def do_search(interp_stack : InterpStack, interp_grid : InterpGrid):
+def do_search(interpolation_stack : InterpolationStack, interp_grid : InterpGrid):
+    cdef interp_method** interpstack = yac_interp_stack_config_generate(interpolation_stack._ptr)
     cdef yac_interp_weights * w = yac_interp_method_do_search(
-        interp_stack._ptr, interp_grid._ptr);
+        interpstack, interp_grid._ptr);
     return InterpWeights.from_ptr(w, interp_grid)
 
 

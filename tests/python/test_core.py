@@ -3,8 +3,7 @@ from yac.core import (BasicGrid,
                       DistGridPair,
                       InterpField,
                       InterpGrid,
-                      InterpStackConfig,
-                      InterpStack,
+                      InterpolationStack,
                       do_search,
                       YAC_LOC_CORNER,
                       )
@@ -28,14 +27,12 @@ tgt_field = InterpField(YAC_LOC_CORNER, -1)
 
 ig = InterpGrid(dgp, "g1", "g2", src_field, tgt_field)
 
-isc = InterpStackConfig()
-isc.add_nnn(n=3)
+interp_stack = InterpolationStack()
+interp_stack.add_nnn(n=3)
 
-s = InterpStack(isc)
+weights = do_search(interp_stack, ig)
 
-weights = do_search(s, ig)
-
-weights.write_to_file("weights.nc", "g1", "g2", 81, 361)
+weights.write_to_file("weights.nc")
 
 interp = weights.get_interpolation()
 
