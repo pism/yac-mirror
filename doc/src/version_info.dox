@@ -7,7 +7,22 @@
 
 \tableofcontents
 
-\section version_370 Version 3.7.0 (Apr)
+\section verseion_371 Version 3.7.1 (May 2025)
+
+- improved doxgen documentation
+  - adds usage examples
+  - unit tests are now listed under <tt>Test list</tt>
+- performance improvements
+  - better load balancing during \ref phase_enddef
+  - replaces yaxt-xmap with internal version that provided more stable
+    performance
+  - changes algorithm in sphere part algorithm
+    - can now utilize OpenMP
+    - better performance on vector processors
+- adds testing of and fixes to examples
+- multiple minor bug fixes
+
+\section version_370 Version 3.7.0 (Apr 2025)
 
 - adds configuration option the specifies what YAC is supposed to do in case
   it was tasked to generate a weight file, but a file with the same name
