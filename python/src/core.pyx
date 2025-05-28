@@ -6,6 +6,8 @@ import numpy as _np
 from libc.stdint cimport SIZE_MAX
 from cython cimport view
 from libc.stdlib cimport malloc, free
+from warnings import warn
+from collections import namedtuple
 
 cdef extern from "Python.h":
     int Py_AtExit(void (*)())
@@ -173,13 +175,16 @@ def lonlat2xyz(lon, lat):
 yac_mpi_init();
 yac_yaxt_init(MPI_COMM_WORLD); # TODO: make the comm configurable
 
+Coordinates = namedtuple("Coordinates", ["basic_grid", "location", "coord_idx"])
+Mask = namedtuple("Mask", ["basic_grid", "location", "mask_idx"])
+
 cdef class BasicGrid:
     cdef yac_basic_grid* _ptr;
 
     def __init__(self, yac_basic_grid_ptr):
         raise TypeError("This class cannot be instantiated directly.")
 
-    def __dealloc__(self):
+    def __del__(self):
         yac_basic_grid_delete(self._ptr)
 
     @staticmethod
@@ -198,22 +203,41 @@ cdef class BasicGrid:
         cdef const char * _name = yac_basic_grid_get_name(self._ptr);
         return bytes.decode(_name)
 
+    def __str__(self):
+        return f"yac_basic_grid(name={self.name})"
+
     def get_size(self, location : yac_location):
         return yac_basic_grid_get_data_size(self._ptr, location);
 
+    def set_global_index(self,
+                         location : yac_location,
+                         indices):
+        pass
+
+    def set_core_mask(self, location :yac_location, mask):
+        pass
+
     def add_coordinates(self,
                         location : yac_location,
-                        coordinates):
+                        coordinates = None):
         # TODO: convert lonlat to xyz if shape[-1] == 2
-        assert len(coordinates.shape) == 2 and coordinates.shape[1] == 3, \
-            f"xyz coordinates expected. coordinates.shape={coordinates.shape}"
-        cdef double[:,::1] coords_view = _np.ascontiguousarray(coordinates, dtype=_np.double)
-        cdef size_t idx = yac_basic_grid_add_coordinates(
-            self._ptr,
-            location,
-            <yac_coordinate_pointer>&coords_view[0,0],
-            coords_view.shape[0])
-        return idx
+        cdef double[:,::1] coords_view
+        cdef size_t coords_len = 0
+        cdef yac_coordinate_pointer coords_ptr = NULL
+        cdef size_t idx = SIZE_MAX
+        if coordinates is not None:
+            assert len(coordinates.shape) == 2 and coordinates.shape[1] == 3, \
+                f"xyz coordinates expected. coordinates.shape={coordinates.shape}"
+            if coordinates is not None:
+                coords_view = _np.ascontiguousarray(coordinates, dtype=_np.double)
+                coords_ptr = <yac_coordinate_pointer>&coords_view[0,0]
+                coords_len = len(coords_view)
+            idx = yac_basic_grid_add_coordinates(
+                self._ptr,
+                location,
+                coords_ptr,
+                coords_len)
+        return Coordinates(basic_grid=self, location=location, coord_idx=idx)
 
     def add_mask(self,
                  location : yac_location,
@@ -225,26 +249,11 @@ cdef class BasicGrid:
         if mask_name is not None:
             mask_name_bytes = mask_name.encode()
             _mask_name = mask_name_bytes
-        return  yac_basic_grid_add_mask(
+        cdef size_t idx =  yac_basic_grid_add_mask(
             self._ptr,
             location,
             <int*>&mask_view[0], len(mask), _mask_name)
-
-    def add_field(self,
-                  location : yac_location,
-                  coordinates = None,
-                  mask = None,
-                  mask_name = None):
-        coord_idx = None
-        if coordinates is not None:
-            coord_idx = self.add_coordinates(location, coordinates)
-        mask_idx = None
-        if mask is not None:
-            mask_idx = self.add_mask(location, mask, mask_name)
-        return _InterpField(self,
-                           location,
-                           coord_idx,
-                           mask_idx)
+        return Mask(basic_grid=self, location=location, mask_idx=idx)
 
     @classmethod
     def read_icon(cls,
@@ -285,15 +294,16 @@ cdef class BasicGrid:
                                             <double[:num_vertices]>x_vertices,
                                             <double[:num_vertices]>y_vertices,
                                             <int[:cell_to_vertex_len]>cell_to_vertex)
-        cell_coords = _np.stack(lonlat2xyz(<double[:num_cells]>x_cells,
-                                           <double[:num_cells]>y_cells),
-                                axis=-1)
+        cell_coords = basic_grid.add_coordinates(YAC_LOC_CELL,
+                                                 _np.stack(lonlat2xyz(<double[:num_cells]>x_cells,
+                                                                      <double[:num_cells]>y_cells),
+                                                           axis=-1))
         _cell_mask = None
         if cell_mask != NULL:
-            _cell_mask = _np.asarray(<int[:num_cells]>cell_mask) #  TODO this is fishy. Needs testing!
-        cell_interp_field = basic_grid.add_field(YAC_LOC_CELL,
-                                                 cell_coords,
-                                                 ~_cell_mask)
+            _cell_mask = basic_grid.add_mask(YAC_LOC_CELL,
+                                             ~_np.asarray(<int[:num_cells]>cell_mask))
+        cell_interp_field = InterpField(cell_coords,
+                                        _cell_mask)
         free(num_vertices_per_cell)
         free(cell_to_vertex)
         free(global_cell_ids)
@@ -335,7 +345,9 @@ cdef class BasicGrid:
             &nbr_duplicated_cells);
         basic_grid = BasicGrid.from_ptr(yac_basic_grid)
         return (basic_grid,
-                _InterpField(basic_grid, YAC_LOC_CELL, cell_coord_idx),
+                InterpField(Coordinates(basic_grid=basic_grid,
+                                         location=YAC_LOC_CELL,
+                                         coord_idx=cell_coord_idx)),
                 )
 
     @classmethod
@@ -370,23 +382,25 @@ cdef class BasicGrid:
         cdef yac_basic_grid * ptr = yac_basic_grid_empty_new(name.encode())
         return BasicGrid.from_ptr(ptr)
 
-cdef class _InterpField:
+cdef class InterpField:
     cdef yac_interp_field _interp_field
     cdef BasicGrid _basic_grid
 
     def __init__(self,
-                 basic_grid : BasicGrid,
-                 location : yac_location,
-                 coordinates_idx = None,
-                 masks_idx = None):
-        self._basic_grid = basic_grid
-        self._interp_field.location = location
-        if coordinates_idx is None:
-            coordinates_idx = SIZE_MAX
-        self._interp_field.coordinates_idx = coordinates_idx
-        if masks_idx is None:
-            masks_idx = SIZE_MAX
+                 coordinates : Coordinates,
+                 mask : Mask = None):
+        self._basic_grid = coordinates.basic_grid
+        self._interp_field.location = coordinates.location
+        self._interp_field.coordinates_idx = coordinates.coord_idx
+        cdef masks_idx = SIZE_MAX
+        if mask is not None:
+            assert mask.location == coordinates.location, \
+                "coordinates and mask have different location"
+            masks_idx = mask.mask_idx
         self._interp_field.masks_idx = masks_idx
+
+    def __str__(self):
+        return f"yac_interp_field(grid={self._basic_grid}, location={self.location}, coord_idx={self._interp_field.coordinates_idx}, mask_idx={self._interp_field.masks_idx})"
 
     @property
     def location(self):
@@ -408,23 +422,24 @@ cdef class DistGridPair:
         self._grid_a = grid_a
         self._grid_b = grid_b
 
+    def __str__(self):
+        return f"yac_dist_grid_pair(grid_a={self._grid_a}, grid_b={self._grid_b}"
+
     def __del__(self):
         yac_dist_grid_pair_delete(self._ptr);
 
 cdef class InterpGrid:
     cdef yac_interp_grid* _ptr
-    cdef _InterpField _src_field
-    cdef _InterpField _tgt_field
+    cdef InterpField _src_field
+    cdef InterpField _tgt_field
     cdef DistGridPair _dist_grid_pair
-    cdef BasicGrid _src_grid
-    cdef BasicGrid _tgt_grid
 
     def __init__(self,
                  grid_pair : DistGridPair,
-                 src_grid_name : str,
-                 tgt_grid_name : str,
-                 src_field : _InterpField,  # TODO: support multiple src_fields
-                 tgt_field : _InterpField):
+                 src_field : InterpField,  # TODO: support multiple src_fields
+                 tgt_field : InterpField):
+        src_grid_name = src_field._basic_grid.name
+        tgt_grid_name = tgt_field._basic_grid.name
         self._ptr = yac_interp_grid_new(grid_pair._ptr,
             src_grid_name.encode(), tgt_grid_name.encode(),
             1, &src_field._interp_field,
@@ -432,14 +447,9 @@ cdef class InterpGrid:
         self._src_field = src_field
         self._tgt_field = tgt_field
         self._dist_grid_pair = grid_pair
-        if src_grid_name == grid_pair._grid_a.name and tgt_grid_name == grid_pair._grid_b.name:
-            self._src_grid = grid_pair._grid_a
-            self._tgt_grid = grid_pair._grid_b
-        elif tgt_grid_name == grid_pair._grid_a.name and src_grid_name == grid_pair._grid_b.name:
-            self._src_grid = grid_pair._grid_b
-            self._tgt_grid = grid_pair._grid_a
-        else:
-            raise RuntimeError("Invalid grid name combination.")
+
+    def __str__(self):
+        return f"yac_interp_grid(src_field={self._src_field}, tgt_field={self._tgt_field})"
 
     def __del__(self):
         yac_interp_grid_delete(self._ptr)
@@ -477,6 +487,7 @@ cdef class InterpolationStack:
                 max_search_distance: float = 0.0 ,
                 scale : float = 1.0,
                 ):
+        # TODO: plausibility check for max_search_distance (radiant, see config_yaml.c)
         yac_interp_stack_config_add_nnn(
             self._ptr, nnn_type, n, max_search_distance, scale);
 
@@ -487,7 +498,7 @@ cdef class InterpolationStack:
 
 cdef class InterpWeights:
     cdef yac_interp_weights* _ptr;
-    cdef InterpGrid _interp_grid;
+    cdef InterpGrid _interp_grid; # Moritz introduces MPI_Comm_dup in yac_interp_weights (then this ref to intergrid can be removed)
 
     def __init__(self):
         raise TypeError("This class cannot be instantiated directly.")
@@ -504,17 +515,17 @@ cdef class InterpWeights:
                       on_existing = YAC_WEIGHT_FILE_ERROR
                       ):
         src_loc = self._interp_grid._src_field.location
-        num_src_points = self._interp_grid._src_grid.get_size(src_loc)
+        num_src_points = self._interp_grid._src_field._basic_grid.get_size(src_loc)
         tgt_loc = self._interp_grid._tgt_field.location
-        num_tgt_points = self._interp_grid._tgt_grid.get_size(tgt_loc)
+        num_tgt_points = self._interp_grid._tgt_field._basic_grid.get_size(tgt_loc)
         yac_interp_weights_write_to_file(
             self._ptr,
             filename.encode(),
-            self._interp_grid._src_grid.name.encode(),
-            self._interp_grid._tgt_grid.name.encode(),
+            self._interp_grid._src_field._basic_grid.name.encode(),
+            self._interp_grid._tgt_field._basic_grid.name.encode(),
             num_src_points,
             num_tgt_points,
-            on_existing.value);
+            on_existing);
 
     def get_interpolation(self,
                           reorder : yac_interp_weights_reorder_type = YAC_MAPPING_ON_SRC,
@@ -539,13 +550,11 @@ def do_search(interpolation_stack : InterpolationStack, interp_grid : InterpGrid
     return InterpWeights.from_ptr(w, interp_grid)
 
 def compute_weights(interpolation_stack : InterpolationStack,
-                    src_field : _InterpField | None,
-                    tgt_field : _InterpField | None,
+                    src_field : InterpField | None,
+                    tgt_field : InterpField | None,
                     comm = None):
     dgp = DistGridPair(src_field.basic_grid, tgt_field.basic_grid)
     ig = InterpGrid(dgp,
-                    src_field.basic_grid.name,
-                    tgt_field.basic_grid.name,
                     src_field,
                     tgt_field)
     return do_search(interpolation_stack,
@@ -554,7 +563,6 @@ def compute_weights(interpolation_stack : InterpolationStack,
 
 cdef void* fill_pointer_array(array):
     cdef double[::1] view1d
-    print(array.shape)
     if len(array.shape) == 1:
         view1d = array
         return &view1d[0]
@@ -592,22 +600,22 @@ cdef class Interpolation:
         return interp
 
     def __call__(self, src = None, *, tgt = None, frac_mask = None):
-        cdef double*** _src = <double***>NULL
-        cdef double*** _frac_masks = <double***>NULL
+        cdef double*** _src = NULL
+        cdef double*** _frac_masks = NULL
         cdef double** _tgt = NULL
         if src is not None:
             src_loc = self._interp_grid._src_field.location
-            num_src_points = self._interp_grid._src_grid.get_size(src_loc)
+            num_src_points = self._interp_grid._src_field._basic_grid.get_size(src_loc)
             src = src.reshape((-1, self._collection_size, num_src_points))
             _src = <double***>fill_pointer_array(src)
         if frac_mask is not None:
             src_loc = self._interp_grid._src_field.location
-            num_src_points = self._interp_grid._src_grid.get_size(src_loc)
+            num_src_points = self._interp_grid._src_field._basic_grid.get_size(src_loc)
             frac_mask = frac_mask.reshape((-1, self._collection_size, num_src_points))
             _frac_masks = <double***>fill_pointer_array(frac_mask)
 
         tgt_loc = self._interp_grid._tgt_field.location
-        num_tgt_points = self._interp_grid._tgt_grid.get_size(tgt_loc)
+        num_tgt_points = self._interp_grid._tgt_field._basic_grid.get_size(tgt_loc)
         if tgt is None and num_tgt_points > 0:
             tgt = _np.empty((self._collection_size, num_tgt_points), dtype=_np.double)
         if tgt is not None:
@@ -624,7 +632,4 @@ cdef class Interpolation:
         return tgt
 
 if Py_AtExit(yac_mpi_finalize) < 0:
-    print(
-        b"WARNING: %s\n",
-        b"could not register yac_mpi_finalize with Py_AtExit()",
-    )
+    warn("could not register yac_mpi_finalize with Py_AtExit()")
