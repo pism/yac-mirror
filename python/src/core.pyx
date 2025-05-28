@@ -487,7 +487,7 @@ cdef class InterpolationStack:
                 max_search_distance: float = 0.0 ,
                 scale : float = 1.0,
                 ):
-        # TODO: plausibility check for max_search_distance (radiant, see config_yaml.c)
+        assert 0.0 <= max_search_distance < _np.pi, "max_search_distance must be in [0, pi["
         yac_interp_stack_config_add_nnn(
             self._ptr, nnn_type, n, max_search_distance, scale);
 
