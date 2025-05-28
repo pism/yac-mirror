@@ -112,12 +112,15 @@ cdef extern from "interp_stack_config.h":
     yac_interp_stack_config * yac_interp_stack_config_new();
     void yac_interp_stack_config_delete(
         yac_interp_stack_config * interp_stack_config);
+    interp_method ** yac_interp_stack_config_generate(
+        yac_interp_stack_config * interp_stack);
+    ### Interpolations:
     void yac_interp_stack_config_add_nnn(
         yac_interp_stack_config * interp_stack_config,
         yac_interp_nnn_weight_type type, size_t n,
         double max_search_distance, double scale);
-    interp_method ** yac_interp_stack_config_generate(
-        yac_interp_stack_config * interp_stack);
+    void yac_interp_stack_config_add_fixed(
+        yac_interp_stack_config * interp_stack_config, double value);
 
 cdef extern from "interpolation.h":
     struct yac_interpolation:
@@ -229,14 +232,16 @@ cdef class BasicGrid:
 
     def add_field(self,
                   location : yac_location,
-                  coordinates,
+                  coordinates = None,
                   mask = None,
                   mask_name = None):
-        coord_idx = self.add_coordinates(location, coordinates)
+        coord_idx = None
+        if coordinates is not None:
+            coord_idx = self.add_coordinates(location, coordinates)
         mask_idx = None
         if mask is not None:
             mask_idx = self.add_mask(location, mask, mask_name)
-        return InterpField(self,
+        return _InterpField(self,
                            location,
                            coord_idx,
                            mask_idx)
@@ -330,7 +335,7 @@ cdef class BasicGrid:
             &nbr_duplicated_cells);
         basic_grid = BasicGrid.from_ptr(yac_basic_grid)
         return (basic_grid,
-                InterpField(basic_grid, YAC_LOC_CELL, cell_coord_idx),
+                _InterpField(basic_grid, YAC_LOC_CELL, cell_coord_idx),
                 )
 
     @classmethod
@@ -365,7 +370,7 @@ cdef class BasicGrid:
         cdef yac_basic_grid * ptr = yac_basic_grid_empty_new(name.encode())
         return BasicGrid.from_ptr(ptr)
 
-cdef class InterpField:
+cdef class _InterpField:
     cdef yac_interp_field _interp_field
     cdef BasicGrid _basic_grid
 
@@ -408,8 +413,8 @@ cdef class DistGridPair:
 
 cdef class InterpGrid:
     cdef yac_interp_grid* _ptr
-    cdef InterpField _src_field
-    cdef InterpField _tgt_field
+    cdef _InterpField _src_field
+    cdef _InterpField _tgt_field
     cdef DistGridPair _dist_grid_pair
     cdef BasicGrid _src_grid
     cdef BasicGrid _tgt_grid
@@ -418,8 +423,8 @@ cdef class InterpGrid:
                  grid_pair : DistGridPair,
                  src_grid_name : str,
                  tgt_grid_name : str,
-                 src_field : InterpField,  # TODO: support multiple src_fields
-                 tgt_field : InterpField):
+                 src_field : _InterpField,  # TODO: support multiple src_fields
+                 tgt_field : _InterpField):
         self._ptr = yac_interp_grid_new(grid_pair._ptr,
             src_grid_name.encode(), tgt_grid_name.encode(),
             1, &src_field._interp_field,
@@ -441,12 +446,31 @@ cdef class InterpGrid:
 
 cdef class InterpolationStack:
     cdef yac_interp_stack_config* _ptr
+    interpolation_register = {}
+
     def __init__(self):
         self._ptr = yac_interp_stack_config_new()
+
+    @classmethod
+    def from_list(cls, interp_list):
+        interp_stack = InterpolationStack()
+        for name, kwargs in interp_list:
+            interp_stack.add(name, **kwargs)
+        return interp_stack
 
     def __del__(self):
         yac_interp_stack_config_delete(self._ptr);
 
+    def register_interpolation(name):
+        def _register(method):
+            InterpolationStack.interpolation_register[name] = method
+            return method
+        return _register
+
+    def add(self, name, *args, **kwargs):
+        self.interpolation_register[name](self, *args, **kwargs)
+
+    @register_interpolation("nnn")
     def add_nnn(self,
                 n : int = 1,
                 nnn_type : yac_interp_nnn_weight_type = YAC_INTERP_NNN_AVG,
@@ -455,6 +479,11 @@ cdef class InterpolationStack:
                 ):
         yac_interp_stack_config_add_nnn(
             self._ptr, nnn_type, n, max_search_distance, scale);
+
+    @register_interpolation("fixed")
+    def add_fixed(self, value : float):
+        yac_interp_stack_config_add_fixed(
+            self._ptr, value);
 
 cdef class InterpWeights:
     cdef yac_interp_weights* _ptr;
@@ -510,8 +539,8 @@ def do_search(interpolation_stack : InterpolationStack, interp_grid : InterpGrid
     return InterpWeights.from_ptr(w, interp_grid)
 
 def compute_weights(interpolation_stack : InterpolationStack,
-                    src_field : InterpField | None,
-                    tgt_field : InterpField | None,
+                    src_field : _InterpField | None,
+                    tgt_field : _InterpField | None,
                     comm = None):
     dgp = DistGridPair(src_field.basic_grid, tgt_field.basic_grid)
     ig = InterpGrid(dgp,
