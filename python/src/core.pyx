@@ -7,6 +7,8 @@ from libc.stdint cimport SIZE_MAX
 from cython cimport view
 from libc.stdlib cimport malloc, free
 
+cdef extern from "Python.h":
+    int Py_AtExit(void (*)())
 
 cdef import from "<mpi.h>" nogil:
   ctypedef struct _mpi_comm_t
@@ -154,7 +156,9 @@ cdef extern from "interp_weights.h":
 
 
 cdef extern from "yac_mpi.h":
-   void yac_yaxt_init(MPI_Comm comm);
+    void yac_yaxt_init(MPI_Comm comm);
+    void yac_mpi_init();
+    void yac_mpi_finalize();
 
 
 def lonlat2xyz(lon, lat):
@@ -163,6 +167,7 @@ def lonlat2xyz(lon, lat):
     return clat * _np.cos(lon), clat * _np.sin(lon), slat
 
 ### Initialization
+yac_mpi_init();
 yac_yaxt_init(MPI_COMM_WORLD); # TODO: make the comm configurable
 
 cdef class BasicGrid:
@@ -577,3 +582,9 @@ cdef class Interpolation:
         if tgt is not None:
             free_pointer_array(_tgt, tgt.shape)
         return tgt
+
+if Py_AtExit(yac_mpi_finalize) < 0:
+    print(
+        b"WARNING: %s\n",
+        b"could not register yac_mpi_finalize with Py_AtExit()",
+    )
