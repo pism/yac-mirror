@@ -289,6 +289,17 @@ cdef class BasicGrid:
         cell_interp_field = basic_grid.add_field(YAC_LOC_CELL,
                                                  cell_coords,
                                                  ~_cell_mask)
+        free(num_vertices_per_cell)
+        free(cell_to_vertex)
+        free(global_cell_ids)
+        free(cell_owner)
+        free(global_vertex_ids)
+        free(vertex_owner)
+        free(x_vertices)
+        free(y_vertices)
+        free(x_cells)
+        free(y_cells)
+        free(cell_mask)
         return basic_grid, cell_interp_field
 
 
