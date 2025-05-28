@@ -15,6 +15,7 @@ cdef import from "<mpi.h>" nogil:
 
 cdef extern from "yac_types.h":
     ctypedef int yac_int;  ### using int here is ok. In the C-File the actual typedef is used
+    ctypedef double(*yac_coordinate_pointer)[3];
 
 cdef extern from "location.h":
     cpdef enum yac_location:
@@ -38,9 +39,6 @@ cdef extern from "basic_grid.h":
         yac_location location
         size_t coordinates_idx
         size_t masks_idx
-    yac_basic_grid * yac_basic_grid_reg_2d_new(
-        const char * name, size_t nbr_vertices[2], int cyclic[2],
-        double *lon_vertices, double *lat_vertices)
     void yac_basic_grid_to_file_parallel(
         yac_basic_grid * grid,
         const char * filename,
@@ -48,6 +46,28 @@ cdef extern from "basic_grid.h":
     const char * yac_basic_grid_get_name(yac_basic_grid * grid);
     size_t yac_basic_grid_get_data_size(yac_basic_grid * grid, yac_location location);
     void yac_basic_grid_delete(yac_basic_grid * grid);
+    size_t yac_basic_grid_add_coordinates(
+        yac_basic_grid * grid, yac_location location,
+        yac_coordinate_pointer coordinates, size_t count);
+    size_t yac_basic_grid_add_mask(
+        yac_basic_grid * grid, yac_location location,
+        const int * mask, size_t count, const char * mask_name);
+    yac_basic_grid * yac_basic_grid_reg_2d_new(
+        const char * name, size_t nbr_vertices[2], int cyclic[2],
+        double *lon_vertices, double *lat_vertices)
+    yac_basic_grid * yac_basic_grid_empty_new(const char* name)
+    yac_basic_grid * yac_basic_grid_unstruct_new(
+        const char * name, size_t nbr_vertices, size_t nbr_cells,
+        int *num_vertices_per_cell, double *x_vertices, double *y_vertices,
+        int *cell_to_vertex);
+
+cdef extern from "read_icon_grid.h":
+    void yac_read_icon_grid_information_parallel(
+        const char * filename, MPI_Comm comm, int * num_vertices, int * num_cells,
+        int ** num_vertices_per_cell, int ** cell_to_vertex, int ** global_cell_ids,
+        int ** cell_owner, int ** global_vertex_ids, int ** vertex_owner,
+        double ** x_vertices, double ** y_vertices, double ** x_cells,
+        double ** y_cells, int ** cell_mask);
 
 cdef extern from "read_scrip_grid.h":
     yac_basic_grid * yac_read_scrip_basic_grid(
@@ -137,6 +157,11 @@ cdef extern from "yac_mpi.h":
    void yac_yaxt_init(MPI_Comm comm);
 
 
+def lonlat2xyz(lon, lat):
+    clat = _np.cos(lat)
+    slat = _np.sin(lat)
+    return clat * _np.cos(lon), clat * _np.sin(lon), slat
+
 ### Initialization
 yac_yaxt_init(MPI_COMM_WORLD); # TODO: make the comm configurable
 
@@ -168,6 +193,100 @@ cdef class BasicGrid:
     def get_size(self, location : yac_location):
         return yac_basic_grid_get_data_size(self._ptr, location);
 
+    def add_coordinates(self,
+                        location : yac_location,
+                        coordinates):
+        # TODO: convert lonlat to xyz if shape[-1] == 2
+        assert len(coordinates.shape) == 2 and coordinates.shape[1] == 3, \
+            f"xyz coordinates expected. coordinates.shape={coordinates.shape}"
+        cdef double[:,::1] coords_view = _np.ascontiguousarray(coordinates, dtype=_np.double)
+        cdef size_t idx = yac_basic_grid_add_coordinates(
+            self._ptr,
+            location,
+            <yac_coordinate_pointer>&coords_view[0,0],
+            coords_view.shape[0])
+        return idx
+
+    def add_mask(self,
+                 location : yac_location,
+                 mask,
+                 mask_name : str | None = None
+                 ):
+        cdef int[:] mask_view = _np.ascontiguousarray(mask, dtype=_np.intc)
+        cdef const char* _mask_name = NULL
+        if mask_name is not None:
+            mask_name_bytes = mask_name.encode()
+            _mask_name = mask_name_bytes
+        return  yac_basic_grid_add_mask(
+            self._ptr,
+            location,
+            <int*>&mask_view[0], len(mask), _mask_name)
+
+    def add_field(self,
+                  location : yac_location,
+                  coordinates,
+                  mask = None,
+                  mask_name = None):
+        coord_idx = self.add_coordinates(location, coordinates)
+        mask_idx = None
+        if mask is not None:
+            mask_idx = self.add_mask(location, mask, mask_name)
+        return InterpField(self,
+                           location,
+                           coord_idx,
+                           mask_idx)
+
+    @classmethod
+    def read_icon(cls,
+                  filename :str,
+                  gridname :str,
+                  comm = None):
+        cdef int num_vertices, num_cells;
+        cdef int *num_vertices_per_cell;
+        cdef int *cell_to_vertex;
+        cdef int *global_cell_ids;
+        cdef int *cell_owner;
+        cdef int *global_vertex_ids;
+        cdef int *vertex_owner;
+        cdef int *cell_mask;
+        cdef double* x_vertices;
+        cdef double* y_vertices;
+        cdef double* x_cells;
+        cdef double* y_cells;
+        cdef size_t cell_to_vertex_len;
+        yac_read_icon_grid_information_parallel(
+            filename.encode(),
+            MPI_COMM_WORLD,
+            &num_vertices, &num_cells,
+            &num_vertices_per_cell,
+            &cell_to_vertex,
+            &global_cell_ids,
+            &cell_owner,
+            &global_vertex_ids,
+            &vertex_owner,
+            &x_vertices,
+            &y_vertices,
+            &x_cells,
+            &y_cells,
+            &cell_mask);
+        cell_to_vertex_len = sum(<int[:num_cells]>num_vertices_per_cell)
+        basic_grid = BasicGrid.unstruct_new(gridname,
+                                            <int[:num_cells]>num_vertices_per_cell,
+                                            <double[:num_vertices]>x_vertices,
+                                            <double[:num_vertices]>y_vertices,
+                                            <int[:cell_to_vertex_len]>cell_to_vertex)
+        cell_coords = _np.stack(lonlat2xyz(<double[:num_cells]>x_cells,
+                                           <double[:num_cells]>y_cells),
+                                axis=-1)
+        _cell_mask = None
+        if cell_mask != NULL:
+            _cell_mask = _np.asarray(<int[:num_cells]>cell_mask) #  TODO this is fishy. Needs testing!
+        cell_interp_field = basic_grid.add_field(YAC_LOC_CELL,
+                                                 cell_coords,
+                                                 ~_cell_mask)
+        return basic_grid, cell_interp_field
+
+
     @classmethod
     def read_scrip(cls,
                    grid_filename,
@@ -193,10 +312,13 @@ cdef class BasicGrid:
             &duplicated_cell_idx,
             &orig_cell_global_ids,
             &nbr_duplicated_cells);
-        return BasicGrid.from_ptr(yac_basic_grid)
+        basic_grid = BasicGrid.from_ptr(yac_basic_grid)
+        return (basic_grid,
+                InterpField(basic_grid, YAC_LOC_CELL, cell_coord_idx),
+                )
 
     @classmethod
-    def reg_2d_new(self, name, lon_vertices, lat_vertices, cyclic = [False, False]):
+    def reg_2d_new(cls, name, lon_vertices, lat_vertices, cyclic = [False, False]):
         cdef const double[::1] x = _np.ascontiguousarray(lon_vertices, dtype=_np.double)
         cdef const double[::1] y = _np.ascontiguousarray(lat_vertices, dtype=_np.double)
         cdef int[2] cyclic_view = cyclic
@@ -205,20 +327,53 @@ cdef class BasicGrid:
             <double*>&x[0], <double*>&y[0])
         return BasicGrid.from_ptr(yac_basic_grid)
 
+    @classmethod
+    def unstruct_new(cls, name, num_vertices_per_cell, x_vertices, y_vertices, cell_to_vertex):
+        assert len(x_vertices) == len(y_vertices)
+        cdef int[:] _num_vertices_per_cell = num_vertices_per_cell;
+        cdef double[:] _x_vertices = x_vertices
+        cdef double[:] _y_vertices = y_vertices
+        cdef int[:] _cell_to_vertex = cell_to_vertex
+        cdef yac_basic_grid * ptr = yac_basic_grid_unstruct_new(
+            name.encode(),
+            len(x_vertices),
+            len(num_vertices_per_cell),
+            <int*>&_num_vertices_per_cell[0],
+            <double *>&_x_vertices[0],
+            <double *>&_y_vertices[0],
+            <int *>&_cell_to_vertex[0]);
+        return BasicGrid.from_ptr(ptr)
+
+    @classmethod
+    def empty(cls, name : str):
+        cdef yac_basic_grid * ptr = yac_basic_grid_empty_new(name.encode())
+        return BasicGrid.from_ptr(ptr)
+
 cdef class InterpField:
-    cdef yac_interp_field _interp_field;
+    cdef yac_interp_field _interp_field
+    cdef BasicGrid _basic_grid
 
     def __init__(self,
-                 location,
-                 coordinates_idx,
-                 masks_idx = SIZE_MAX):
-        self._interp_field.location = location.value
-        self._interp_field.coordinates_idx = SIZE_MAX#coordinates_idx
-        self._interp_field.masks_idx = SIZE_MAX#masks_idx
+                 basic_grid : BasicGrid,
+                 location : yac_location,
+                 coordinates_idx = None,
+                 masks_idx = None):
+        self._basic_grid = basic_grid
+        self._interp_field.location = location
+        if coordinates_idx is None:
+            coordinates_idx = SIZE_MAX
+        self._interp_field.coordinates_idx = coordinates_idx
+        if masks_idx is None:
+            masks_idx = SIZE_MAX
+        self._interp_field.masks_idx = masks_idx
 
     @property
     def location(self):
         return self._interp_field.location
+
+    @property
+    def basic_grid(self):
+        return self._basic_grid
 
 cdef class DistGridPair:
     cdef yac_dist_grid_pair* _ptr
@@ -239,6 +394,7 @@ cdef class InterpGrid:
     cdef yac_interp_grid* _ptr
     cdef InterpField _src_field
     cdef InterpField _tgt_field
+    cdef DistGridPair _dist_grid_pair
     cdef BasicGrid _src_grid
     cdef BasicGrid _tgt_grid
 
@@ -254,6 +410,7 @@ cdef class InterpGrid:
             tgt_field._interp_field);
         self._src_field = src_field
         self._tgt_field = tgt_field
+        self._dist_grid_pair = grid_pair
         if src_grid_name == grid_pair._grid_a.name and tgt_grid_name == grid_pair._grid_b.name:
             self._src_grid = grid_pair._grid_a
             self._tgt_grid = grid_pair._grid_b
@@ -336,6 +493,19 @@ def do_search(interpolation_stack : InterpolationStack, interp_grid : InterpGrid
         interpstack, interp_grid._ptr);
     return InterpWeights.from_ptr(w, interp_grid)
 
+def compute_weights(interpolation_stack : InterpolationStack,
+                    src_field : InterpField | None,
+                    tgt_field : InterpField | None,
+                    comm = None):
+    dgp = DistGridPair(src_field.basic_grid, tgt_field.basic_grid)
+    ig = InterpGrid(dgp,
+                    src_field.basic_grid.name,
+                    tgt_field.basic_grid.name,
+                    src_field,
+                    tgt_field)
+    return do_search(interpolation_stack,
+                     ig)
+
 
 cdef void* fill_pointer_array(array):
     cdef double[::1] view1d
@@ -376,7 +546,7 @@ cdef class Interpolation:
         interp._collection_size = collection_size
         return interp
 
-    def __call__(self, *, src = None, tgt = None, frac_mask = None):
+    def __call__(self, src = None, *, tgt = None, frac_mask = None):
         cdef double*** _src = <double***>NULL
         cdef double*** _frac_masks = <double***>NULL
         cdef double** _tgt = NULL
