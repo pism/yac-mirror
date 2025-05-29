@@ -36,9 +36,17 @@ cdef extern from "interp_method_nnn.h":
         YAC_INTERP_NNN_RBF #< radial basis functions
         YAC_INTERP_NNN_ZERO #< all weights are set to zero
 
+cdef extern from "basic_grid_data.h":
+    struct yac_basic_grid_data:
+        yac_int * cell_ids;
+        yac_int * vertex_ids;
+        yac_int * edge_ids;
+        int * core_cell_mask;
+        int * core_vertex_mask;
+        int * core_edge_mask;
 cdef extern from "basic_grid.h":
     struct yac_basic_grid:
-        pass
+        yac_basic_grid_data data;
     struct yac_interp_field:
         yac_location location
         size_t coordinates_idx
@@ -212,10 +220,42 @@ cdef class BasicGrid:
     def set_global_index(self,
                          location : yac_location,
                          indices):
-        pass
+        cdef yac_basic_grid_data* data
+        cdef int** grid_global_ids;
+        cdef int count = self.get_size(location)
+        indices = _np.ascontiguousarray(indices, dtype=_np.intc)
+        data = &(self._ptr.data)
+        assert indices.shape == (count,), "Wrong indices shape"
+        if location == YAC_LOC_CELL:
+            grid_global_ids = &(data.cell_ids)
+        elif location == YAC_LOC_CORNER:
+            grid_global_ids = &(data.vertex_ids)
+        elif location == YAC_LOC_EDGE:
+            grid_global_ids = &(data.edge_ids)
+        else:
+            raise RuntimeError("Invalid location")
+        if grid_global_ids[0] == NULL:
+            grid_global_ids[0] = <int*>malloc(count * sizeof(int));
+        (<int[:count]>(grid_global_ids[0]))[:] = indices
 
     def set_core_mask(self, location :yac_location, mask):
-        pass
+        cdef yac_basic_grid_data* data
+        cdef int** grid_core_mask;
+        cdef int count = self.get_size(location)
+        data = &(self._ptr.data)
+        mask = _np.ascontiguousarray(mask, dtype=_np.intc)
+        assert mask.shape == (count,), "Wrong mask shape"
+        if location == YAC_LOC_CELL:
+            grid_core_mask = &(data.core_cell_mask)
+        elif location == YAC_LOC_CORNER:
+            grid_core_mask = &(data.core_vertex_mask)
+        elif location == YAC_LOC_EDGE:
+            grid_core_mask = &(data.core_edge_mask)
+        else:
+            raise RuntimeError("Invalid location")
+        if grid_core_mask[0] == NULL:
+            grid_core_mask[0] = <int*>malloc(count * sizeof(int));
+        (<int[:count]>(grid_core_mask[0]))[:] = mask
 
     def add_coordinates(self,
                         location : yac_location,

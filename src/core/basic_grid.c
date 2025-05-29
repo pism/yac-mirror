@@ -14,13 +14,6 @@
 #include "yac_config.h"
 #include "geometry.h"
 
-struct yac_basic_grid {
-  char * name;
-  int is_empty;
-  struct yac_field_data_set * field_data_set;
-  struct yac_basic_grid_data data;
-};
-
 static struct yac_basic_grid_data yac_basic_grid_data_empty = {
   .vertex_coordinates = NULL,
   .cell_ids = NULL,

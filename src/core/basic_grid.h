@@ -17,7 +17,12 @@ struct yac_interp_field {
   size_t masks_idx;
 };
 
-struct yac_basic_grid;
+struct yac_basic_grid {
+  char * name;
+  int is_empty;
+  struct yac_field_data_set * field_data_set;
+  struct yac_basic_grid_data data;
+};
 
 struct yac_basic_grid * yac_basic_grid_new(
   char const * name, struct yac_basic_grid_data grid_data);

@@ -2,7 +2,7 @@ from yac.core import (BasicGrid,
                       InterpField,
                       InterpolationStack,
                       compute_weights,
-                      yac_location,
+                      YAC_LOC_CORNER,
                       lonlat2xyz,
                       )
 import numpy as np
@@ -13,9 +13,11 @@ grid_dir = sys.argv[1]
 reg_grid = BasicGrid.reg_2d_new("reg_grid",
                                 np.linspace(-2, 2, 20),
                                 np.linspace(-1.5, 1.5, 20))
+reg_grid.set_core_mask(YAC_LOC_CORNER, np.ones(400, dtype=int))
+reg_grid.set_global_index(YAC_LOC_CORNER, range(400))
 reg_grid.to_file("reg_grid.nc")
 
-coords = reg_grid.add_coordinates(yac_location.YAC_LOC_CORNER)
+coords = reg_grid.add_coordinates(YAC_LOC_CORNER)
 src_field = InterpField(coords)
 
 icon_grid, icon_cell_field = BasicGrid.read_icon(grid_dir+"icon_grid_0030_R02B03_G.nc",
@@ -32,7 +34,7 @@ weights.write_to_file("weights.nc")
 
 interpolate = weights.get_interpolation()
 
-src_size = src_field.basic_grid.get_size(yac_location.YAC_LOC_CORNER)
+src_size = src_field.basic_grid.get_size(YAC_LOC_CORNER)
 src = np.ones(src_size, dtype=np.float64)
 
 tgt = interpolate(src)
