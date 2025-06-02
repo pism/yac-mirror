@@ -100,6 +100,8 @@ void yac_interp_weights_write_to_file(
  * @param[in] scaling_summand          scaling summand
  * @param[in] yaxt_exchanger_name      name of the yaxt exchanger that is to
  *                                     be used in the interpolation
+ * @param[in] is_target                defined whether the local process is a
+ *                                     target
  * @return interpolation
  * @remark if frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE, dynamic
  *         fractional masking will be used
@@ -108,13 +110,16 @@ void yac_interp_weights_write_to_file(
  *         not a fixed value will by scaled by the following formula:\n
  *         y = scaling_factor * x + scaling_summand
  * @remark if yaxt_exchanger_name == NULL, the default exchanger will be used
+ * @remark The interpolation weights may contain stencils for processes, which
+ *         are not actually a target (is_target == 0). In this case the
+ *         respective stencils will be ignored.
  */
 struct yac_interpolation * yac_interp_weights_get_interpolation(
   struct yac_interp_weights * weights,
   enum yac_interp_weights_reorder_type reorder,
   size_t collection_size, double frac_mask_fallback_value,
   double scaling_factor, double scaling_summand,
-  char const * yaxt_exchanger_name);
+  char const * yaxt_exchanger_name, int is_target);
 
 /**
  * generates a raw interpolation from interpolation weights
@@ -134,9 +139,14 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
  * @param[out] interp_weights_data      interpolation data required to compute
  *                                      local target points from the received
  *                                      source points
+ * @param[in] is_target                 defined whether the local process is a
+ *                                      target
  * @remark if yaxt_exchanger_name == NULL, the default exchanger will be used
  * @remark memory associated with interp_weights_data can be free by a call to
  *         \ref yac_interp_weights_data_free
+ * @remark The interpolation weights may contain stencils for processes, which
+ *         are not actually a target (is_target == 0). In this case the
+ *         respective stencils will be ignored.
  */
 void yac_interp_weights_get_interpolation_raw(
   struct yac_interp_weights * weights,
@@ -144,7 +154,7 @@ void yac_interp_weights_get_interpolation_raw(
   double scaling_factor, double scaling_summand,
   char const * yaxt_exchanger_name,
   struct yac_interpolation_exchange ** interpolation_exchange,
-  struct yac_interp_weights_data * interp_weights_data);
+  struct yac_interp_weights_data * interp_weights_data, int is_target);
 
 /**
  * returns the count of all target for which the weights contain a stencil
