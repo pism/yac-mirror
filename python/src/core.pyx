@@ -142,6 +142,18 @@ cdef extern from "basic_grid.h":
         const char * name, size_t nbr_vertices, size_t nbr_cells,
         int *num_vertices_per_cell, double *x_vertices, double *y_vertices,
         int *cell_to_vertex);
+    yac_basic_grid * yac_basic_grid_unstruct_ll_new(
+        const char * name, size_t nbr_vertices, size_t nbr_cells,
+        int *num_vertices_per_cell, double *x_vertices, double *y_vertices,
+        int *cell_to_vertex);
+    yac_basic_grid * yac_basic_grid_unstruct_edge_new(
+        const char * name, size_t nbr_vertices, size_t nbr_cells, size_t nbr_edges,
+        int *num_edges_per_cell, double *x_vertices, double *y_vertices,
+        int *cell_to_edge, int *edge_to_vertex);
+    yac_basic_grid * yac_basic_grid_unstruct_edge_ll_new(
+        const char * name, size_t nbr_vertices, size_t nbr_cells, size_t nbr_edges,
+        int *num_edges_per_cell, double *x_vertices, double *y_vertices,
+        int *cell_to_edge, int *edge_to_vertex);
 
 cdef extern from "read_icon_grid.h":
     void yac_read_icon_grid_information_parallel(
@@ -509,20 +521,69 @@ cdef class BasicGrid:
         return BasicGrid.from_ptr(yac_basic_grid)
 
     @classmethod
-    def unstruct_new(cls, name, num_vertices_per_cell, x_vertices, y_vertices, cell_to_vertex):
+    def unstruct_new(cls,
+                     name : str,
+                     num_vertices_per_cell,
+                     x_vertices,
+                     y_vertices,
+                     cell_to_vertex,
+                     lonlat_edges = False,
+                     num_edges_per_cell = None,
+                     edge_to_vertex = None):
         assert len(x_vertices) == len(y_vertices)
         cdef int[:] _num_vertices_per_cell = num_vertices_per_cell;
         cdef double[:] _x_vertices = x_vertices
         cdef double[:] _y_vertices = y_vertices
         cdef int[:] _cell_to_vertex = cell_to_vertex
-        cdef yac_basic_grid * ptr = yac_basic_grid_unstruct_new(
-            name.encode(),
-            len(x_vertices),
-            len(num_vertices_per_cell),
-            <int*>&_num_vertices_per_cell[0],
-            <double *>&_x_vertices[0],
-            <double *>&_y_vertices[0],
-            <int *>&_cell_to_vertex[0]);
+        cdef int[:] _num_edges_per_cell
+        cdef int[:] _edge_to_vertex
+        cdef yac_basic_grid * ptr
+        assert (num_edges_per_cell is None) == (edge_to_vertex is None), \
+            "num_edges_per_cell and edge_to_vertex must both be set or unset"
+        if edge_to_vertex is None:
+            if lonlat_edges:
+                ptr = yac_basic_grid_unstruct_ll_new(
+                    name.encode(),
+                    len(x_vertices),
+                    len(num_vertices_per_cell),
+                    <int*>&_num_vertices_per_cell[0],
+                    <double *>&_x_vertices[0],
+                    <double *>&_y_vertices[0],
+                    <int *>&_cell_to_vertex[0]);
+            else:
+                ptr = yac_basic_grid_unstruct_new(
+                    name.encode(),
+                    len(x_vertices),
+                    len(num_vertices_per_cell),
+                    <int*>&_num_vertices_per_cell[0],
+                    <double *>&_x_vertices[0],
+                    <double *>&_y_vertices[0],
+                    <int *>&_cell_to_vertex[0]);
+        else:
+            _num_edges_per_cell = num_edges_per_cell
+            _edge_to_vertex = edge_to_vertex
+            if lonlat_edges:
+                ptr = yac_basic_grid_unstruct_edge_ll_new(
+                    name.encode(),
+                    len(x_vertices),
+                    len(num_vertices_per_cell),
+                    len(num_edges_per_cell),
+                    <int*>&_num_edges_per_cell[0],
+                    <double*>&_x_vertices[0],
+                    <double*>&_y_vertices[0],
+                    <int*>&_cell_to_vertex[0],
+                    <int*>&_edge_to_vertex[0]);
+            else:
+                ptr = yac_basic_grid_unstruct_edge_new(
+                    name.encode(),
+                    len(x_vertices),
+                    len(num_vertices_per_cell),
+                    len(num_edges_per_cell),
+                    <int*>&_num_edges_per_cell[0],
+                    <double*>&_x_vertices[0],
+                    <double*>&_y_vertices[0],
+                    <int*>&_cell_to_vertex[0],
+                    <int*>&_edge_to_vertex[0]);
         return BasicGrid.from_ptr(ptr)
 
     @classmethod
