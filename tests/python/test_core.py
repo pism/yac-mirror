@@ -3,6 +3,7 @@ from yac.core import (BasicGrid,
                       InterpolationStack,
                       compute_weights,
                       YAC_LOC_CORNER,
+                      YAC_WEIGHT_FILE_OVERWRITE,
                       lonlat2xyz,
                       )
 import numpy as np
@@ -30,7 +31,7 @@ weights = compute_weights(interp_stack,
                           src_field,
                           icon_cell_field)
 
-weights.write_to_file("weights.nc")
+weights.write_to_file("weights.nc", on_existing=YAC_WEIGHT_FILE_OVERWRITE)
 
 interpolate = weights.get_interpolation()
 

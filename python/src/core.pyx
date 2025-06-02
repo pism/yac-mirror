@@ -28,6 +28,51 @@ cdef extern from "location.h":
         YAC_LOC_EDGE
         YAC_LOC_UNDEFINED
 
+cdef extern from "interp_method_avg.h":
+    cpdef enum yac_interp_avg_weight_type:
+        YAC_INTERP_AVG_ARITHMETIC
+        YAC_INTERP_AVG_DIST
+        YAC_INTERP_AVG_BARY
+    cdef yac_interp_avg_weight_type YAC_INTERP_AVG_WEIGHT_TYPE_DEFAULT
+    cdef int YAC_INTERP_AVG_PARTIAL_COVERAGE_DEFAULT
+
+cdef extern from "interp_method_ncc.h":
+    cpdef enum yac_interp_ncc_weight_type:
+        YAC_INTERP_NCC_AVG
+        YAC_INTERP_NCC_DIST
+    cdef yac_interp_ncc_weight_type YAC_INTERP_NCC_WEIGHT_TYPE_DEFAULT
+    cdef int YAC_INTERP_NCC_PARTIAL_COVERAGE_DEFAULT
+
+cdef extern from "interp_method_conserv.h":
+    cpdef enum yac_interp_method_conserv_normalisation:
+        YAC_INTERP_CONSERV_DESTAREA
+        YAC_INTERP_CONSERV_FRACAREA
+    cdef int YAC_INTERP_CONSERV_ORDER_DEFAULT
+    cdef int YAC_INTERP_CONSERV_ENFORCED_CONSERV_DEFAULT
+    cdef int YAC_INTERP_CONSERV_PARTIAL_COVERAGE_DEFAULT
+    cdef yac_interp_method_conserv_normalisation YAC_INTERP_CONSERV_NORMALISATION_DEFAULT
+
+cdef extern from "interp_method_spmap.h":
+    cpdef enum yac_interp_spmap_weight_type:
+        YAC_INTERP_SPMAP_AVG
+        YAC_INTERP_SPMAP_DIST
+    cpdef enum yac_interp_spmap_scale_type:
+        YAC_INTERP_SPMAP_NONE
+        YAC_INTERP_SPMAP_SRCAREA
+        YAC_INTERP_SPMAP_INVTGTAREA
+        YAC_INTERP_SPMAP_FRACAREA
+    cpdef enum yac_interp_spmap_cell_area_provider:
+        YAC_INTERP_SPMAP_CELL_AREA_FILE
+        YAC_INTERP_SPMAP_CELL_AREA_YAC
+    cdef double YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT
+    cdef double YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT
+    cdef yac_interp_spmap_weight_type YAC_INTERP_SPMAP_WEIGHTED_DEFAULT
+    cdef yac_interp_spmap_scale_type YAC_INTERP_SPMAP_SCALE_TYPE_DEFAULT
+    cdef double YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT
+    cdef const char* YAC_INTERP_SPMAP_FILENAME_DEFAULT
+    cdef const char* YAC_INTERP_SPMAP_VARNAME_DEFAULT
+    cdef int YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT
+
 cdef extern from "interp_method_nnn.h":
     cpdef enum yac_interp_nnn_weight_type:
         YAC_INTERP_NNN_AVG #< average of n source points
@@ -35,6 +80,31 @@ cdef extern from "interp_method_nnn.h":
         YAC_INTERP_NNN_GAUSS #< distance with Gauss weights of n source points
         YAC_INTERP_NNN_RBF #< radial basis functions
         YAC_INTERP_NNN_ZERO #< all weights are set to zero
+    cdef yac_interp_nnn_weight_type YAC_INTERP_NNN_WEIGHTED_DEFAULT
+    cdef int YAC_INTERP_NNN_N_DEFAULT
+    cdef double YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT
+    cdef double YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT
+    cdef int YAC_INTERP_RBF_N_DEFAULT
+    cdef double YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT
+    cdef double YAC_INTERP_RBF_SCALE_DEFAULT
+    cdef int YAC_INTERP_RBF_KERNEL_DEFAULT
+
+cdef extern from "interp_method_file.h":
+    cpdef enum yac_interp_file_on_missing_file:
+        YAC_INTERP_FILE_MISSING_ERROR
+        YAC_INTERP_FILE_MISSING_CONT
+    cpdef enum yac_interp_file_on_success:
+        YAC_INTERP_FILE_SUCCESS_STOP
+        YAC_INTERP_FILE_SUCCESS_CONT
+    cdef yac_interp_file_on_missing_file YAC_INTERP_FILE_ON_MISSING_FILE_DEFAULT
+    cdef yac_interp_file_on_success YAC_INTERP_FILE_ON_SUCCESS_DEFAULT
+
+cdef extern from "interp_method_check.h":
+    cdef const char* YAC_INTERP_CHECK_CONSTRUCTOR_KEY_DEFAULT
+    cdef const char* YAC_INTERP_CHECK_DO_SEARCH_KEY_DEFAULT
+
+cdef extern from "interp_method_creep.h":
+    cdef int YAC_INTERP_CREEP_DISTANCE_DEFAULT
 
 cdef extern from "basic_grid_data.h":
     struct yac_basic_grid_data:
@@ -125,12 +195,45 @@ cdef extern from "interp_stack_config.h":
     interp_method ** yac_interp_stack_config_generate(
         yac_interp_stack_config * interp_stack);
     ### Interpolations:
+    void yac_interp_stack_config_add_average(
+        yac_interp_stack_config * interp_stack_config,
+        yac_interp_avg_weight_type reduction_type, int partial_coverage);
+    void yac_interp_stack_config_add_ncc(
+        yac_interp_stack_config * interp_stack_config,
+        yac_interp_ncc_weight_type type, int partial_coverage);
     void yac_interp_stack_config_add_nnn(
         yac_interp_stack_config * interp_stack_config,
         yac_interp_nnn_weight_type type, size_t n,
         double max_search_distance, double scale);
+    void yac_interp_stack_config_add_conservative(
+        yac_interp_stack_config * interp_stack_config,
+        int order, int enforced_conserv, int partial_coverage,
+        yac_interp_method_conserv_normalisation normalisation);
+    void yac_interp_stack_config_add_spmap(
+        yac_interp_stack_config * interp_stack_config,
+        double spread_distance, double max_search_distance,
+        yac_interp_spmap_weight_type weight_type,
+        yac_interp_spmap_scale_type scale_type,
+        double src_sphere_radius, const char * src_filename,
+        const char * src_varname, int src_min_global_id,
+        double tgt_sphere_radius, const char * tgt_filename,
+        const char * tgt_varname, int tgt_min_global_id);
     void yac_interp_stack_config_add_fixed(
         yac_interp_stack_config * interp_stack_config, double value);
+    void yac_interp_stack_config_add_user_file(
+        yac_interp_stack_config * interp_stack_config,
+        const char * filename, yac_interp_file_on_missing_file on_missing_file,
+        yac_interp_file_on_success on_success);
+    void yac_interp_stack_config_add_check(
+        yac_interp_stack_config * interp_stack_config,
+        const char * constructor_key, const char * do_search_key);
+    void yac_interp_stack_config_add_hcsbb(
+        yac_interp_stack_config * interp_stack_config);
+    void yac_interp_stack_config_add_rbf(
+        yac_interp_stack_config * interp_stack_config,
+        size_t n, double max_search_distance, double scale);
+    void yac_interp_stack_config_add_creep(
+        yac_interp_stack_config * interp_stack_config, int creep_distance);
 
 cdef extern from "interpolation.h":
     struct yac_interpolation:
@@ -179,6 +282,11 @@ def lonlat2xyz(lon, lat):
     slat = _np.sin(lat)
     return clat * _np.cos(lon), clat * _np.sin(lon), slat
 
+cdef _decode(const char* c_str):
+    if c_str == NULL:
+        return None
+    return bytes.decode(c_str)
+
 ### Initialization
 yac_mpi_init();
 yac_yaxt_init(MPI_COMM_WORLD); # TODO: make the comm configurable
@@ -209,7 +317,7 @@ cdef class BasicGrid:
     @property
     def name(self):
         cdef const char * _name = yac_basic_grid_get_name(self._ptr);
-        return bytes.decode(_name)
+        return _decode(_name)
 
     def __str__(self):
         return f"yac_basic_grid(name={self.name})"
@@ -520,21 +628,126 @@ cdef class InterpolationStack:
     def add(self, name, *args, **kwargs):
         self.interpolation_register[name](self, *args, **kwargs)
 
+    @register_interpolation("average")
+    def add_average(self,
+                    reduction_type : yac_interp_avg_weight_type = YAC_INTERP_AVG_WEIGHT_TYPE_DEFAULT,
+                    partial_coverage : bool = YAC_INTERP_AVG_PARTIAL_COVERAGE_DEFAULT):
+        yac_interp_stack_config_add_average(
+            self._ptr, reduction_type, partial_coverage);
+
+    @register_interpolation("ncc")
+    def add_ncc(self,
+                weight_type : yac_interp_ncc_weight_type = YAC_INTERP_NCC_WEIGHT_TYPE_DEFAULT,
+                partial_coverage : bool = YAC_INTERP_NCC_PARTIAL_COVERAGE_DEFAULT):
+        yac_interp_stack_config_add_ncc(self._ptr, weight_type, partial_coverage);
+
     @register_interpolation("nnn")
     def add_nnn(self,
-                n : int = 1,
-                nnn_type : yac_interp_nnn_weight_type = YAC_INTERP_NNN_AVG,
-                max_search_distance: float = 0.0 ,
-                scale : float = 1.0,
+                nnn_type : yac_interp_nnn_weight_type = YAC_INTERP_NNN_WEIGHTED_DEFAULT,
+                n : int = YAC_INTERP_NNN_N_DEFAULT,
+                max_search_distance: float = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
+                scale : float = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT,
                 ):
         assert 0.0 <= max_search_distance < _np.pi, "max_search_distance must be in [0, pi["
         yac_interp_stack_config_add_nnn(
             self._ptr, nnn_type, n, max_search_distance, scale);
 
+    @register_interpolation("conservative")
+    def add_conservative(self,
+                         order : int = YAC_INTERP_CONSERV_ORDER_DEFAULT,
+                         enforced_conserv : bool = YAC_INTERP_CONSERV_ENFORCED_CONSERV_DEFAULT,
+                         partial_coverage : bool = YAC_INTERP_CONSERV_PARTIAL_COVERAGE_DEFAULT,
+                         normalisation : yac_interp_method_conserv_normalisation = YAC_INTERP_CONSERV_NORMALISATION_DEFAULT
+                         ):
+        assert order in {1,2}, "Invalid order"
+        yac_interp_stack_config_add_conservative(
+            self._ptr, order, enforced_conserv, partial_coverage, normalisation);
+
+    @register_interpolation("source_to_target_map")
+    def add_source_to_target_map(self,
+                                 spread_distance : float = YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT,
+                                 max_search_distance : float = YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
+                                 weight_type : yac_interp_spmap_weight_type = YAC_INTERP_SPMAP_WEIGHTED_DEFAULT,
+                                 scale_type : yac_interp_spmap_scale_type = YAC_INTERP_SPMAP_SCALE_TYPE_DEFAULT,
+                                 src_sphere_radius : float = 0.0,
+                                 src_filename : str | None = None,
+                                 src_varname : str | None = None,
+                                 src_min_global_id : int = YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT,
+                                 tgt_sphere_radius : float = 0.0,
+                                 tgt_filename : str | None = None,
+                                 tgt_varname : str | None = None,
+                                 tgt_min_global_id : int = YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT,
+                                 ):
+        assert 0 <= spread_distance < 90, "Invalid spread_distance"
+        assert 0 <= max_search_distance < 180, "Invalid max_search_distance"
+        assert 0 < src_sphere_radius, "Invalid src_sphere_radius"
+        assert 0 < tgt_sphere_radius, "Invalid tgt_sphere_radius"
+        cdef const char* _src_filename = NULL
+        cdef const char* _src_varname = NULL
+        cdef const char* _tgt_filename = NULL
+        cdef const char* _tgt_varname = NULL
+        if src_filename is not None:
+            src_filename_bytes = bytes(src_filename)
+            _src_filename = src_filename_bytes
+        if src_varname is not None:
+            src_varname_bytes = bytes(src_varname)
+            _src_varname = src_varname_bytes
+        if tgt_filename is not None:
+            tgt_filename_bytes = bytes(tgt_filename)
+            _tgt_filename = tgt_filename_bytes
+        if src_varname is not None:
+            src_varname_bytes = bytes(src_varname)
+            _src_varname = src_varname_bytes
+        yac_interp_stack_config_add_spmap(
+            self._ptr, spread_distance, max_search_distance, weight_type,
+            scale_type, src_sphere_radius, _src_filename, _src_varname,
+            src_min_global_id, tgt_sphere_radius, _tgt_filename, _tgt_varname,
+            tgt_min_global_id);
+
     @register_interpolation("fixed")
     def add_fixed(self, value : float):
         yac_interp_stack_config_add_fixed(
             self._ptr, value);
+
+    @register_interpolation("user_file")
+    def add_user_file(self,
+                      filename : str | None = None,
+                      on_missing_file : yac_interp_file_on_missing_file = YAC_INTERP_FILE_ON_MISSING_FILE_DEFAULT,
+                      on_success : yac_interp_file_on_success = YAC_INTERP_FILE_ON_SUCCESS_DEFAULT):
+        cdef const char* _filename = NULL
+        if filename is not None:
+            filename_bytes = filename.encode()
+            _filename = filename_bytes
+        yac_interp_stack_config_add_user_file(
+            self._ptr, _filename, on_missing_file, on_success);
+
+    @register_interpolation("check")
+    def add_check(self,
+                  constructor_key : str = _decode(YAC_INTERP_CHECK_CONSTRUCTOR_KEY_DEFAULT),
+                  do_search_key : str = _decode(YAC_INTERP_CHECK_DO_SEARCH_KEY_DEFAULT)):
+        yac_interp_stack_config_add_check(self._ptr,
+            constructor_key.encode(), do_search_key.encode());
+
+    @register_interpolation("bernstein_bezier")
+    def add_bernstein_bezier(self):
+            yac_interp_stack_config_add_hcsbb(self._ptr);
+
+    @register_interpolation("rbf")
+    def add_rbf(self,
+                n : int = YAC_INTERP_RBF_N_DEFAULT,
+                max_search_distance : float = YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT,
+                scale : float = YAC_INTERP_RBF_SCALE_DEFAULT,
+                rbf_kernel : int = YAC_INTERP_RBF_KERNEL_DEFAULT
+                ):
+        assert n >= 1, "Invalid n"
+        assert 0 <= max_search_distance < 180, "Invalid max_search_distance"
+        yac_interp_stack_config_add_rbf(self._ptr, n, max_search_distance, scale);
+
+    @register_interpolation("creep")
+    def add_creep(self,
+                  creep_distance : int = YAC_INTERP_CREEP_DISTANCE_DEFAULT):
+        assert -1 <= creep_distance, "Invalid creep_distance"
+        yac_interp_stack_config_add_creep(self._ptr, creep_distance);
 
 cdef class InterpWeights:
     cdef yac_interp_weights* _ptr;

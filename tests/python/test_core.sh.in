@@ -9,4 +9,6 @@
 PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"
 export PYTHONPATH
 
-@PYTHON@ '@srcdir@/test_core.py'
+GRID_DIR=@top_builddir@/grids/
+
+@PYTHON@ '@srcdir@/test_core.py' $GRID_DIR
