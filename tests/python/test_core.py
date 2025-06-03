@@ -50,4 +50,4 @@ src_size = src_field.basic_grid.get_size(YAC_LOC_CORNER)
 src = np.ones(src_size, dtype=np.float64)
 
 tgt = interpolate(src)
-assert np.all(tgt == 1.0), f"Wrong result: {tgt[:10]}"
+assert np.all(tgt == 1.0), f"Wrong result: {np.sum(tgt != 1.0)=}"

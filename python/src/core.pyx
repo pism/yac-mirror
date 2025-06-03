@@ -383,18 +383,18 @@ cdef class BasicGrid:
 
     def add_coordinates(self,
                         location : yac_location,
-                        coordinates = None):
-        # TODO: convert lonlat to xyz if shape[-1] == 2
+                        lon = None,
+                        lat = None):
+        assert (lon is None) == (lat is None), "lon and lat must both be either set or unset."
         cdef double[:,::1] coords_view
         cdef size_t coords_len = 0
         cdef yac_coordinate_pointer coords_ptr = NULL
         cdef size_t idx = SIZE_MAX
-        if coordinates is not None:
-            coords_xyz = lonlat2xyz(*coordinates)
-            if coordinates is not None:
-                coords_view = _np.ascontiguousarray(coords_xyz, dtype=_np.double)
-                coords_ptr = <yac_coordinate_pointer>&coords_view[0,0]
-                coords_len = len(coords_view)
+        if lon is not None:
+            coords_xyz = _np.stack(lonlat2xyz(lon, lat), axis=-1)
+            coords_view = _np.ascontiguousarray(coords_xyz, dtype=_np.double)
+            coords_ptr = <yac_coordinate_pointer>&coords_view[0,0]
+            coords_len = len(coords_view)
             idx = yac_basic_grid_add_coordinates(
                 self._ptr,
                 location,
@@ -422,7 +422,8 @@ cdef class BasicGrid:
     def read_icon(cls,
                   filename :str,
                   gridname :str,
-                  comm = None):
+                  comm = None,
+                  mask_valid_values=None):
         cdef int num_vertices, num_cells;
         cdef int *num_vertices_per_cell;
         cdef int *cell_to_vertex;
@@ -457,16 +458,16 @@ cdef class BasicGrid:
         cell_to_vertex_len = sum(<int[:num_cells]>num_vertices_per_cell)
         basic_grid = BasicGrid.unstruct_new(gridname,
                                             <int[:num_cells]>num_vertices_per_cell,
-                                            <double[:num_vertices]>x_vertices,
-                                            <double[:num_vertices]>y_vertices,
+                                            _np.deg2rad(<double[:num_vertices]>x_vertices),
+                                            _np.deg2rad(<double[:num_vertices]>y_vertices),
                                             <int[:cell_to_vertex_len]>cell_to_vertex)
         cell_coords = basic_grid.add_coordinates(YAC_LOC_CELL,
-                                                 _np.stack(<double[:num_cells]>x_cells,
-                                                           <double[:num_cells]>y_cells))
+                                                 _np.deg2rad(<double[:num_cells]>x_cells),
+                                                 _np.deg2rad(<double[:num_cells]>y_cells))
         _cell_mask = None
-        if cell_mask != NULL:
+        if cell_mask != NULL and mask_valid_values is not None:
             _cell_mask = basic_grid.add_mask(YAC_LOC_CELL,
-                                             ~_np.asarray(<int[:num_cells]>cell_mask))
+                                             _np.isin(<int[:num_cells]>cell_mask, mask_valid_values))
         cell_interp_field = InterpField(cell_coords,
                                         _cell_mask)
         free(num_vertices_per_cell)
@@ -642,17 +643,31 @@ cdef class BasicGrid:
     def from_uxgrid(cls,
                     name : str,
                     uxgrid,
-                    def_edges : bool = False):
+                    def_edges : bool = False,
+                    lonlat_edges : bool = False):
         from uxarray import INT_FILL_VALUE
         ## TODO: switch to unstruct_edge_new
-        cell_to_vertex = _np.asarray(uxgrid.face_node_connectivity).reshape((-1,), order="C")
-        cell_to_vertex = cell_to_vertex[cell_to_vertex!=INT_FILL_VALUE]
-        return cls.unstruct_new(name,
-                                uxgrid.n_nodes_per_face, # n_nodes_per_face == n_edges_per_face (2D)
-                                _np.deg2rad(uxgrid.node_lon),
-                                _np.deg2rad(uxgrid.node_lat),
-                                cell_to_vertex,
-                                lonlat_edges = False)
+        if def_edges:
+            cell_to_edge = _np.asarray(uxgrid.face_edge_connectivity).reshape((-1,), order="C")
+            cell_to_edge = cell_to_edge[cell_to_edge!=INT_FILL_VALUE]
+            edge_to_vertex = _np.asarray(uxgrid.edge_node_connectivity).reshape((-1,), order="C")
+            edge_to_vertex = edge_to_vertex[edge_to_vertex!=INT_FILL_VALUE]
+            return cls.unstruct_edge_new(name,
+                                    uxgrid.n_nodes_per_face, # n_nodes_per_face == n_edges_per_face (2D)
+                                    _np.deg2rad(uxgrid.node_lon),
+                                    _np.deg2rad(uxgrid.node_lat),
+                                    cell_to_edge,
+                                    edge_to_vertex,
+                                    lonlat_edges = lonlat_edges)
+        else:
+            cell_to_vertex = _np.asarray(uxgrid.face_node_connectivity).reshape((-1,), order="C")
+            cell_to_vertex = cell_to_vertex[cell_to_vertex!=INT_FILL_VALUE]
+            return cls.unstruct_new(name,
+                                    uxgrid.n_nodes_per_face, # n_nodes_per_face == n_edges_per_face (2D)
+                                    _np.deg2rad(uxgrid.node_lon),
+                                    _np.deg2rad(uxgrid.node_lat),
+                                    cell_to_vertex,
+                                    lonlat_edges = lonlat_edges)
 
 
 cdef class InterpField:

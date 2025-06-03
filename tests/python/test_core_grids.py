@@ -33,10 +33,11 @@ icon_grid, icon_cell_field = BasicGrid.read_icon(grid_dir+"icon_grid_0030_R02B03
 
 if ux_found:
     grid = ux.open_grid(grid_dir+"icon_grid_0030_R02B03_G.nc")
-    icon_uxgrid = BasicGrid.from_uxgrid("icon_uxgrid", grid, def_edges=True)
+    icon_uxgrid = BasicGrid.from_uxgrid("icon_uxgrid", grid, def_edges=False)
     icon_uxgrid.add_coordinates(
         YAC_LOC_CELL,
-        np.stack(lonlat2xyz(grid.face_lon, grid.face_lat), axis=-1)
+        np.deg2rad(grid.face_lon),
+        np.deg2rad(grid.face_lat)
     )
 
-### How to test read_scrip ?!
+# How to test read_scrip ?!
