@@ -1,0 +1,31 @@
+from yac.core import (BasicGrid,
+                      YAC_LOC_CELL,
+                      lonlat2xyz,
+                      )
+import numpy as np
+import sys
+try:
+    import uxarray as ux
+    ux_found = True
+except ModuleNotFoundError:
+    ux_found = False
+    print("UXArray not found! Skipping `from_uxgrid`.")
+
+grid_dir = sys.argv[1]
+
+reg_grid = BasicGrid.reg_2d_new("reg_grid",
+                                np.linspace(-2, 2, 20),
+                                np.linspace(-1.5, 1.5, 20))
+
+icon_grid, icon_cell_field = BasicGrid.read_icon(grid_dir+"icon_grid_0030_R02B03_G.nc",
+                                                 "icon")
+
+if ux_found:
+    grid = ux.open_grid(grid_dir+"icon_grid_0030_R02B03_G.nc")
+    icon_uxgrid = BasicGrid.from_uxgrid("icon_uxgrid", grid, def_edges=True)
+    icon_uxgrid.add_coordinates(
+        YAC_LOC_CELL,
+        np.stack(lonlat2xyz(grid.face_lon, grid.face_lat), axis=-1)
+    )
+
+### How to test read_scrip ?!
