@@ -114,7 +114,7 @@ cdef extern from "basic_grid_data.h":
         int * core_cell_mask;
         int * core_vertex_mask;
         int * core_edge_mask;
-cdef extern from "basic_grid.h":
+cdef extern from "basic_grid.h" nogil:
     struct yac_basic_grid:
         yac_basic_grid_data data;
     struct yac_interp_field:
@@ -155,7 +155,7 @@ cdef extern from "basic_grid.h":
         int *num_edges_per_cell, double *x_vertices, double *y_vertices,
         int *cell_to_edge, int *edge_to_vertex);
 
-cdef extern from "read_icon_grid.h":
+cdef extern from "read_icon_grid.h" nogil:
     void yac_read_icon_grid_information_parallel(
         const char * filename, MPI_Comm comm, int * num_vertices, int * num_cells,
         int ** num_vertices_per_cell, int ** cell_to_vertex, int ** global_cell_ids,
@@ -163,7 +163,7 @@ cdef extern from "read_icon_grid.h":
         double ** x_vertices, double ** y_vertices, double ** x_cells,
         double ** y_cells, int ** cell_mask);
 
-cdef extern from "read_scrip_grid.h":
+cdef extern from "read_scrip_grid.h" nogil:
     yac_basic_grid * yac_read_scrip_basic_grid(
         const char * grid_filename, const char * mask_filename,
         const char * grid_name, int valid_mask_value, const char * name,
@@ -189,7 +189,7 @@ cdef extern from "interp_grid.h":
         const yac_interp_field tgt_field);
     void yac_interp_grid_delete(yac_interp_grid * interp_grid);
 
-cdef extern from "interp_method.h":
+cdef extern from "interp_method.h" nogil:
     struct interp_method:
         pass
     yac_interp_weights * yac_interp_method_do_search(
@@ -247,7 +247,7 @@ cdef extern from "interp_stack_config.h":
     void yac_interp_stack_config_add_creep(
         yac_interp_stack_config * interp_stack_config, int creep_distance);
 
-cdef extern from "interpolation.h":
+cdef extern from "interpolation.h" nogil:
     struct yac_interpolation:
         pass
     const double YAC_FRAC_MASK_UNDEF;
@@ -322,9 +322,12 @@ cdef class BasicGrid:
         return basic_grid
 
     def to_file(self, filename):
-        yac_basic_grid_to_file_parallel(self._ptr,
-                                        filename.encode(),
-                                        MPI_COMM_WORLD);
+        filename_bytes = filename.encode()
+        cdef const char* _filename = filename_bytes
+        with nogil:
+            yac_basic_grid_to_file_parallel(self._ptr,
+                                            _filename,
+                                            MPI_COMM_WORLD);
 
     @property
     def name(self):
@@ -433,21 +436,24 @@ cdef class BasicGrid:
         cdef double* x_cells;
         cdef double* y_cells;
         cdef size_t cell_to_vertex_len;
-        yac_read_icon_grid_information_parallel(
-            filename.encode(),
-            MPI_COMM_WORLD,
-            &num_vertices, &num_cells,
-            &num_vertices_per_cell,
-            &cell_to_vertex,
-            &global_cell_ids,
-            &cell_owner,
-            &global_vertex_ids,
-            &vertex_owner,
-            &x_vertices,
-            &y_vertices,
-            &x_cells,
-            &y_cells,
-            &cell_mask);
+        filename_bytes = filename.encode()
+        cdef const char* _filename = filename_bytes
+        with nogil:
+            yac_read_icon_grid_information_parallel(
+                _filename,
+                MPI_COMM_WORLD,
+                &num_vertices, &num_cells,
+                &num_vertices_per_cell,
+                &cell_to_vertex,
+                &global_cell_ids,
+                &cell_owner,
+                &global_vertex_ids,
+                &vertex_owner,
+                &x_vertices,
+                &y_vertices,
+                &x_cells,
+                &y_cells,
+                &cell_mask);
         cell_to_vertex_len = sum(<int[:num_cells]>num_vertices_per_cell)
         basic_grid = BasicGrid.unstruct_new(gridname,
                                             <int[:num_cells]>num_vertices_per_cell,
@@ -492,17 +498,28 @@ cdef class BasicGrid:
         cdef yac_int* orig_cell_global_ids;
         cdef size_t nbr_duplicated_cells;
         cdef yac_basic_grid * yac_basic_grid;
-        yac_basic_grid = yac_read_scrip_basic_grid(
-            grid_filename.encode(),
-            mask_filename.encode(),
-            grid_name.encode(),
-            valid_mask_value,
-            name.encode(),
-            use_ll_edges,
-            &cell_coord_idx,
-            &duplicated_cell_idx,
-            &orig_cell_global_ids,
-            &nbr_duplicated_cells);
+        grid_filename_bytes = grid_filename.encode()
+        cdef const char* _grid_filename = grid_filename_bytes
+        mask_filename_bytes = mask_filename.encode()
+        cdef const char* _mask_filename = mask_filename_bytes
+        grid_name_bytes = grid_name.encode()
+        cdef const char* _grid_name = grid_name_bytes
+        name_bytes = name.encode()
+        cdef const char* _name = name_bytes
+        cdef int _valid_mask_value = valid_mask_value
+        cdef int _use_ll_edges = use_ll_edges
+        with nogil:
+            yac_basic_grid = yac_read_scrip_basic_grid(
+                _grid_filename,
+                _mask_filename,
+                _grid_name,
+                _valid_mask_value,
+                _name,
+                _use_ll_edges,
+                &cell_coord_idx,
+                &duplicated_cell_idx,
+                &orig_cell_global_ids,
+                &nbr_duplicated_cells);
         basic_grid = BasicGrid.from_ptr(yac_basic_grid)
         return (basic_grid,
                 InterpField(Coordinates(basic_grid=basic_grid,
@@ -511,16 +528,23 @@ cdef class BasicGrid:
                 )
 
     @classmethod
+    @cython.boundscheck(False)
     def reg_2d_new(cls, name, lon_vertices, lat_vertices, cyclic = [False, False]):
         cdef const double[::1] x = _np.ascontiguousarray(lon_vertices, dtype=_np.double)
         cdef const double[::1] y = _np.ascontiguousarray(lat_vertices, dtype=_np.double)
         cdef int[2] cyclic_view = cyclic
-        yac_basic_grid = yac_basic_grid_reg_2d_new(
-            name.encode(), [len(x), len(y)], cyclic_view,
-            <double*>&x[0], <double*>&y[0])
+        name_bytes = name.encode()
+        cdef const char* _name = name_bytes
+        cdef size_t[2] _len = [len(x), len(y)]
+        cdef int[2] _cyclic = cyclic
+        with nogil:
+            yac_basic_grid = yac_basic_grid_reg_2d_new(
+                _name, _len, _cyclic,
+                <double*>&x[0], <double*>&y[0])
         return BasicGrid.from_ptr(yac_basic_grid)
 
     @classmethod
+    @cython.boundscheck(False)
     def unstruct_new(cls,
                      name : str,
                      num_vertices_per_cell,
@@ -536,27 +560,34 @@ cdef class BasicGrid:
         cdef int[:] _num_edges_per_cell
         cdef int[:] _edge_to_vertex
         cdef yac_basic_grid * ptr
+        name_bytes = name.encode()
+        cdef const char* _name = name_bytes
+        cdef size_t nbr_vertices = len(x_vertices)
+        cdef size_t nbr_cells = len(num_vertices_per_cell)
         if lonlat_edges:
-            ptr = yac_basic_grid_unstruct_ll_new(
-                name.encode(),
-                len(x_vertices),
-                len(num_vertices_per_cell),
-                <int*>&_num_vertices_per_cell[0],
-                <double *>&_x_vertices[0],
-                <double *>&_y_vertices[0],
-                <int *>&_cell_to_vertex[0]);
+            with nogil:
+                ptr = yac_basic_grid_unstruct_ll_new(
+                    _name,
+                    nbr_vertices,
+                    nbr_cells,
+                    <int*>&_num_vertices_per_cell[0],
+                    <double *>&_x_vertices[0],
+                    <double *>&_y_vertices[0],
+                    <int *>&_cell_to_vertex[0]);
         else:
-            ptr = yac_basic_grid_unstruct_new(
-                name.encode(),
-                len(x_vertices),
-                len(num_vertices_per_cell),
-                <int*>&_num_vertices_per_cell[0],
-                <double *>&_x_vertices[0],
-                <double *>&_y_vertices[0],
-                <int *>&_cell_to_vertex[0]);
+            with nogil:
+                ptr = yac_basic_grid_unstruct_new(
+                    _name,
+                    nbr_vertices,
+                    nbr_cells,
+                    <int*>&_num_vertices_per_cell[0],
+                    <double *>&_x_vertices[0],
+                    <double *>&_y_vertices[0],
+                    <int *>&_cell_to_vertex[0]);
         return BasicGrid.from_ptr(ptr)
 
     @classmethod
+    @cython.boundscheck(False)
     def unstruct_edge_new(cls,
                           name : str,
                           num_edges_per_cell,
@@ -571,28 +602,35 @@ cdef class BasicGrid:
         cdef double[:] _y_vertices = _np.ascontiguousarray(y_vertices, dtype=_np.double)
         cdef int[:] _cell_to_edge = _np.ascontiguousarray(cell_to_edge, dtype=_np.intc)
         cdef int[:] _edge_to_vertex = _np.ascontiguousarray(edge_to_vertex, dtype=_np.intc)
+        name_bytes = name.encode()
+        cdef const char* _name = name_bytes
+        cdef size_t nbr_vertices = len(x_vertices)
+        cdef size_t nbr_cells = len(num_edges_per_cell)
+        cdef size_t nbr_edges = _np.max(_cell_to_edge)+1
         if lonlat_edges:
-            ptr = yac_basic_grid_unstruct_edge_ll_new(
-                name.encode(),
-                len(x_vertices),
-                len(num_edges_per_cell),
-                _np.max(_cell_to_edge)+1,
-                <int*>&_num_edges_per_cell[0],
-                <double*>&_x_vertices[0],
-                <double*>&_y_vertices[0],
-                <int*>&_cell_to_edge[0],
-                <int*>&_edge_to_vertex[0]);
+            with nogil:
+                ptr = yac_basic_grid_unstruct_edge_ll_new(
+                    _name,
+                    nbr_vertices,
+                    nbr_cells,
+                    nbr_edges,
+                    <int*>&_num_edges_per_cell[0],
+                    <double*>&_x_vertices[0],
+                    <double*>&_y_vertices[0],
+                    <int*>&_cell_to_edge[0],
+                    <int*>&_edge_to_vertex[0]);
         else:
-            ptr = yac_basic_grid_unstruct_edge_new(
-                name.encode(),
-                len(x_vertices),
-                len(num_edges_per_cell),
-                _np.max(_cell_to_edge)+1,
-                <int*>&_num_edges_per_cell[0],
-                <double*>&_x_vertices[0],
-                <double*>&_y_vertices[0],
-                <int*>&_cell_to_edge[0],
-                <int*>&_edge_to_vertex[0]);
+            with nogil:
+                ptr = yac_basic_grid_unstruct_edge_new(
+                    _name,
+                    nbr_vertices,
+                    nbr_cells,
+                    nbr_edges,
+                    <int*>&_num_edges_per_cell[0],
+                    <double*>&_x_vertices[0],
+                    <double*>&_y_vertices[0],
+                    <int*>&_cell_to_edge[0],
+                    <int*>&_edge_to_vertex[0]);
 
         return BasicGrid.from_ptr(ptr)
 
@@ -886,8 +924,10 @@ cdef class InterpWeights:
 
 def do_search(interpolation_stack : InterpolationStack, interp_grid : InterpGrid):
     cdef interp_method** interpstack = yac_interp_stack_config_generate(interpolation_stack._ptr)
-    cdef yac_interp_weights * w = yac_interp_method_do_search(
-        interpstack, interp_grid._ptr);
+    cdef yac_interp_weights * w
+    with nogil:
+        w = yac_interp_method_do_search(
+            interpstack, interp_grid._ptr);
     return InterpWeights.from_ptr(w, interp_grid)
 
 def compute_weights(interpolation_stack : InterpolationStack,
@@ -962,8 +1002,9 @@ cdef class Interpolation:
         if tgt is not None:
             tgt = tgt.reshape(self._collection_size, num_tgt_points)
             _tgt = <double**>fill_pointer_array(tgt)
-        yac_interpolation_execute_frac(
-            self._ptr, _src, _frac_masks, _tgt);
+        with nogil:
+            yac_interpolation_execute_frac(
+                self._ptr, _src, _frac_masks, _tgt);
         if src is not None:
             free_pointer_array(_src, src.shape)
         if frac_mask is not None:
