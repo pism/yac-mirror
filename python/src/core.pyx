@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+import cython
 import numpy as _np
 from libc.stdint cimport SIZE_MAX
 from cython cimport view
@@ -389,10 +390,9 @@ cdef class BasicGrid:
         cdef yac_coordinate_pointer coords_ptr = NULL
         cdef size_t idx = SIZE_MAX
         if coordinates is not None:
-            assert len(coordinates.shape) == 2 and coordinates.shape[1] == 3, \
-                f"xyz coordinates expected. coordinates.shape={coordinates.shape}"
+            coords_xyz = lonlat2xyz(*coordinates)
             if coordinates is not None:
-                coords_view = _np.ascontiguousarray(coordinates, dtype=_np.double)
+                coords_view = _np.ascontiguousarray(coords_xyz, dtype=_np.double)
                 coords_ptr = <yac_coordinate_pointer>&coords_view[0,0]
                 coords_len = len(coords_view)
             idx = yac_basic_grid_add_coordinates(
@@ -407,7 +407,7 @@ cdef class BasicGrid:
                  mask,
                  mask_name : str | None = None
                  ):
-        cdef int[:] mask_view = _np.ascontiguousarray(mask, dtype=_np.intc)
+        cdef int[:] mask_view = _np.ascontiguousarray(_np.asarray(mask), dtype=_np.intc)
         cdef const char* _mask_name = NULL
         if mask_name is not None:
             mask_name_bytes = mask_name.encode()
@@ -461,9 +461,8 @@ cdef class BasicGrid:
                                             <double[:num_vertices]>y_vertices,
                                             <int[:cell_to_vertex_len]>cell_to_vertex)
         cell_coords = basic_grid.add_coordinates(YAC_LOC_CELL,
-                                                 _np.stack(lonlat2xyz(<double[:num_cells]>x_cells,
-                                                                      <double[:num_cells]>y_cells),
-                                                           axis=-1))
+                                                 _np.stack(<double[:num_cells]>x_cells,
+                                                           <double[:num_cells]>y_cells))
         _cell_mask = None
         if cell_mask != NULL:
             _cell_mask = basic_grid.add_mask(YAC_LOC_CELL,
@@ -646,12 +645,12 @@ cdef class BasicGrid:
                     def_edges : bool = False):
         from uxarray import INT_FILL_VALUE
         ## TODO: switch to unstruct_edge_new
-        cell_to_vertex = _np.asarray(uxgrid.face_node_connectivity).reshape((-1,), order="F")
+        cell_to_vertex = _np.asarray(uxgrid.face_node_connectivity).reshape((-1,), order="C")
         cell_to_vertex = cell_to_vertex[cell_to_vertex!=INT_FILL_VALUE]
         return cls.unstruct_new(name,
                                 uxgrid.n_nodes_per_face, # n_nodes_per_face == n_edges_per_face (2D)
-                                uxgrid.node_lon,
-                                uxgrid.node_lat,
+                                _np.deg2rad(uxgrid.node_lon),
+                                _np.deg2rad(uxgrid.node_lat),
                                 cell_to_vertex,
                                 lonlat_edges = False)
 
@@ -738,6 +737,7 @@ cdef class InterpolationStack:
     @classmethod
     def from_list(cls, interp_list):
         interp_stack = InterpolationStack()
+        interp_list = [(t, {}) if type(t) is str else t for t in interp_list]
         for name, kwargs in interp_list:
             interp_stack.add(name, **kwargs)
         return interp_stack
