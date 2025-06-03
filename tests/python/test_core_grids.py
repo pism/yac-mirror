@@ -1,3 +1,14 @@
+#!/usr/bin/env python3
+
+# Copyright (c) 2024 The YAC Authors
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+##
+# @file test_core.py
+# @test
+# test the grid contructors in the core API
+
 from yac.core import (BasicGrid,
                       YAC_LOC_CELL,
                       lonlat2xyz,

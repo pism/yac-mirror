@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+
+# Copyright (c) 2024 The YAC Authors
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+##
+# @file test_core.py
+# Generate weight files
+
 from yac.core import (BasicGrid,
                       yac_location,
                       YAC_LOC_CELL,
