@@ -527,69 +527,96 @@ cdef class BasicGrid:
                      x_vertices,
                      y_vertices,
                      cell_to_vertex,
-                     lonlat_edges = False,
-                     num_edges_per_cell = None,
-                     edge_to_vertex = None):
+                     lonlat_edges = False):
         assert len(x_vertices) == len(y_vertices)
-        cdef int[:] _num_vertices_per_cell = num_vertices_per_cell;
-        cdef double[:] _x_vertices = x_vertices
-        cdef double[:] _y_vertices = y_vertices
-        cdef int[:] _cell_to_vertex = cell_to_vertex
+        cdef int[:] _num_vertices_per_cell = _np.ascontiguousarray(num_vertices_per_cell, dtype=_np.intc)
+        cdef double[:] _x_vertices = _np.ascontiguousarray(x_vertices, dtype=_np.double)
+        cdef double[:] _y_vertices = _np.ascontiguousarray(y_vertices, dtype=_np.double)
+        cdef int[:] _cell_to_vertex = _np.ascontiguousarray(cell_to_vertex, dtype=_np.intc)
         cdef int[:] _num_edges_per_cell
         cdef int[:] _edge_to_vertex
         cdef yac_basic_grid * ptr
-        assert (num_edges_per_cell is None) == (edge_to_vertex is None), \
-            "num_edges_per_cell and edge_to_vertex must both be set or unset"
-        if edge_to_vertex is None:
-            if lonlat_edges:
-                ptr = yac_basic_grid_unstruct_ll_new(
-                    name.encode(),
-                    len(x_vertices),
-                    len(num_vertices_per_cell),
-                    <int*>&_num_vertices_per_cell[0],
-                    <double *>&_x_vertices[0],
-                    <double *>&_y_vertices[0],
-                    <int *>&_cell_to_vertex[0]);
-            else:
-                ptr = yac_basic_grid_unstruct_new(
-                    name.encode(),
-                    len(x_vertices),
-                    len(num_vertices_per_cell),
-                    <int*>&_num_vertices_per_cell[0],
-                    <double *>&_x_vertices[0],
-                    <double *>&_y_vertices[0],
-                    <int *>&_cell_to_vertex[0]);
+        if lonlat_edges:
+            ptr = yac_basic_grid_unstruct_ll_new(
+                name.encode(),
+                len(x_vertices),
+                len(num_vertices_per_cell),
+                <int*>&_num_vertices_per_cell[0],
+                <double *>&_x_vertices[0],
+                <double *>&_y_vertices[0],
+                <int *>&_cell_to_vertex[0]);
         else:
-            _num_edges_per_cell = num_edges_per_cell
-            _edge_to_vertex = edge_to_vertex
-            if lonlat_edges:
-                ptr = yac_basic_grid_unstruct_edge_ll_new(
-                    name.encode(),
-                    len(x_vertices),
-                    len(num_vertices_per_cell),
-                    len(num_edges_per_cell),
-                    <int*>&_num_edges_per_cell[0],
-                    <double*>&_x_vertices[0],
-                    <double*>&_y_vertices[0],
-                    <int*>&_cell_to_vertex[0],
-                    <int*>&_edge_to_vertex[0]);
-            else:
-                ptr = yac_basic_grid_unstruct_edge_new(
-                    name.encode(),
-                    len(x_vertices),
-                    len(num_vertices_per_cell),
-                    len(num_edges_per_cell),
-                    <int*>&_num_edges_per_cell[0],
-                    <double*>&_x_vertices[0],
-                    <double*>&_y_vertices[0],
-                    <int*>&_cell_to_vertex[0],
-                    <int*>&_edge_to_vertex[0]);
+            ptr = yac_basic_grid_unstruct_new(
+                name.encode(),
+                len(x_vertices),
+                len(num_vertices_per_cell),
+                <int*>&_num_vertices_per_cell[0],
+                <double *>&_x_vertices[0],
+                <double *>&_y_vertices[0],
+                <int *>&_cell_to_vertex[0]);
+        return BasicGrid.from_ptr(ptr)
+
+    @classmethod
+    def unstruct_edge_new(cls,
+                          name : str,
+                          num_edges_per_cell,
+                          x_vertices,
+                          y_vertices,
+                          cell_to_edge,
+                          edge_to_vertex,
+                          lonlat_edges : bool = False):
+        assert len(x_vertices) == len(y_vertices)
+        cdef int[:] _num_edges_per_cell = _np.ascontiguousarray(num_edges_per_cell, dtype=_np.intc)
+        cdef double[:] _x_vertices = _np.ascontiguousarray(x_vertices, dtype=_np.double)
+        cdef double[:] _y_vertices = _np.ascontiguousarray(y_vertices, dtype=_np.double)
+        cdef int[:] _cell_to_edge = _np.ascontiguousarray(cell_to_edge, dtype=_np.intc)
+        cdef int[:] _edge_to_vertex = _np.ascontiguousarray(edge_to_vertex, dtype=_np.intc)
+        if lonlat_edges:
+            ptr = yac_basic_grid_unstruct_edge_ll_new(
+                name.encode(),
+                len(x_vertices),
+                len(num_edges_per_cell),
+                _np.max(_cell_to_edge)+1,
+                <int*>&_num_edges_per_cell[0],
+                <double*>&_x_vertices[0],
+                <double*>&_y_vertices[0],
+                <int*>&_cell_to_edge[0],
+                <int*>&_edge_to_vertex[0]);
+        else:
+            ptr = yac_basic_grid_unstruct_edge_new(
+                name.encode(),
+                len(x_vertices),
+                len(num_edges_per_cell),
+                _np.max(_cell_to_edge)+1,
+                <int*>&_num_edges_per_cell[0],
+                <double*>&_x_vertices[0],
+                <double*>&_y_vertices[0],
+                <int*>&_cell_to_edge[0],
+                <int*>&_edge_to_vertex[0]);
+
         return BasicGrid.from_ptr(ptr)
 
     @classmethod
     def empty(cls, name : str):
         cdef yac_basic_grid * ptr = yac_basic_grid_empty_new(name.encode())
         return BasicGrid.from_ptr(ptr)
+
+    @classmethod
+    def from_uxgrid(cls,
+                    name : str,
+                    uxgrid,
+                    def_edges : bool = False):
+        from uxarray import INT_FILL_VALUE
+        ## TODO: switch to unstruct_edge_new
+        cell_to_vertex = _np.asarray(uxgrid.face_node_connectivity).reshape((-1,), order="F")
+        cell_to_vertex = cell_to_vertex[cell_to_vertex!=INT_FILL_VALUE]
+        return cls.unstruct_new(name,
+                                uxgrid.n_nodes_per_face, # n_nodes_per_face == n_edges_per_face (2D)
+                                uxgrid.node_lon,
+                                uxgrid.node_lat,
+                                cell_to_vertex,
+                                lonlat_edges = False)
+
 
 cdef class InterpField:
     cdef yac_interp_field _interp_field

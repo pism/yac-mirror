@@ -1018,6 +1018,7 @@ AS_VAR_IF([enable_python_bindings], [yes],
      tests/python/test_raw_exchange.sh
      tests/python/test_record_replay.sh
      tests/python/test_core.sh
+     tests/python/test_core_grids.sh
 ], [chmod a+x "$ac_file"])
    AC_CONFIG_FILES([
      python/setup.py
