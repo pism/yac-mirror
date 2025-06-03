@@ -150,9 +150,18 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_edge_(
   size_t * cell_to_vertex =
     xmalloc(total_num_cell_edges * sizeof(*cell_to_vertex));
   for (size_t i = 0, k = 0; i < nbr_cells; ++i) {
+    YAC_ASSERT_F(
+      (num_edges_per_cell[i] == 0) || (num_edges_per_cell[i] >= 2),
+      "ERROR(yac_generate_basic_grid_data_unstruct_edge_): "
+      "invalid number of edges per cell (num_edges_per_cell[%zu] = %d)",
+      i, num_edges_per_cell[i])
     size_t curr_num_vertices = (size_t)(num_edges_per_cell[i]);
     if (curr_num_vertices == 0) continue;
     size_t first_vertex = edge_to_vertex[cell_to_edge[k]][0];
+    first_vertex =
+      edge_to_vertex[cell_to_edge[k]][
+        (edge_to_vertex[cell_to_edge[k+1]][0] == first_vertex) ||
+        (edge_to_vertex[cell_to_edge[k+1]][1] == first_vertex)];
     size_t prev_vertex;
     size_t curr_vertex = first_vertex;
     for (size_t j = 0; j < curr_num_vertices; ++j, ++k) {
