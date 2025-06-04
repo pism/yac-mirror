@@ -611,13 +611,13 @@ static void get_field_configuration(
       if (is_valid_field_configuration[i]) ++total_num_fields;
   }
 
+  // get all field coupling configurations
+  // * due to the synchronisation of couple_config beforehand the ordering
+  //   of the field coupling configurations on all processes is identical
+  // * only valid configurations (source and target field are defined somewhere)
+  size_t field_config_idx = 0;
   struct field_config * field_configs =
     xmalloc(total_num_fields * sizeof(*field_configs));
-
-  size_t field_config_idx = 0;
-
-  // extract component, grid configurations from all fields in
-  // the coupling configuration
   for (size_t couple_idx = 0, i = 0; couple_idx < num_couples; ++couple_idx) {
 
     size_t curr_num_fields =
@@ -697,6 +697,7 @@ static void get_field_configuration(
         src_config.comp_name, src_config.grid_name, src_field_name,
         tgt_config.comp_name, tgt_config.grid_name, tgt_field_name);
 
+      field_configs[field_config_idx].id = (int)field_config_idx;
       field_configs[field_config_idx].comp_grid_pair.config[src_comp_idx] =
         src_config;
       field_configs[field_config_idx].comp_grid_pair.config[src_comp_idx^1] =
