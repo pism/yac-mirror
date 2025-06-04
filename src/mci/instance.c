@@ -274,7 +274,20 @@ static int compare_field_config_fields(
   struct coupling_field * b,
   size_t num_mask_names_b, char const * const * mask_names_b) {
 
+  int ret;
+
+  // if one field is locally available, but the other is not
   if ((a == NULL) || (b == NULL)) return (a == NULL) - (b == NULL);
+
+  struct yac_basic_grid * grid[2] =
+    {yac_coupling_field_get_basic_grid(a),
+     yac_coupling_field_get_basic_grid(b)};
+
+  // if two different grids are used
+  if ((ret =
+         strcmp(
+           yac_basic_grid_get_name(grid[0]),
+           yac_basic_grid_get_name(grid[1])))) return ret;
 
   size_t num_interp_fields[2] =
     {yac_coupling_field_get_num_interp_fields(a),
@@ -290,20 +303,14 @@ static int compare_field_config_fields(
     "ERROR(compare_field_config_fields): inconsistent mask names defined")
 
   // if both fields have different numbers of interpolation fields
-  if (num_interp_fields[0] != num_interp_fields[1])
-    return (int)num_interp_fields[0] - (int)num_interp_fields[1];
-
-  struct yac_basic_grid * grid[2] =
-    {yac_coupling_field_get_basic_grid(a),
-     yac_coupling_field_get_basic_grid(b)};
+  if ((ret = (int)num_interp_fields[0] - (int)num_interp_fields[1]))
+    return ret;
 
   struct yac_interp_field const * interp_fields[2] =
     {yac_coupling_field_get_interp_fields(a),
      yac_coupling_field_get_interp_fields(b)};
 
   for (size_t i = 0; i < num_interp_fields[0]; ++i) {
-
-    int ret;
 
     enum yac_location location_a = interp_fields[0][i].location;
     enum yac_location location_b = interp_fields[1][i].location;
@@ -316,6 +323,7 @@ static int compare_field_config_fields(
     yac_const_coordinate_pointer coordinates_b =
       yac_basic_grid_get_field_coordinates(grid[1], interp_fields[1][i]);
 
+    // if the two fields point to different coordinates
     if ((ret = (coordinates_a > coordinates_b) -
                (coordinates_a < coordinates_b))) return ret;
 
