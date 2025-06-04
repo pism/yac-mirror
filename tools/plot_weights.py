@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import cartopy.crs as ccrs
 import cartopy.feature as cfeature
 import numpy as np
-from grid_utils import get_grid
+from grid_utils import get_grid, plot_grid
 import logging
 from logging import info
 
@@ -187,11 +187,9 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
 
 
 def cell_extent(grid, idx, zoom=4):
-    print(f"cell {idx}: ", grid.clon[idx-grid.idx_offset],
-          grid.clat[idx-grid.idx_offset])
-    vidx = grid.vertex_of_cell[:, idx-grid.idx_offset]
-    e = np.array([np.min(grid.vlon[vidx]), np.max(grid.vlon[vidx]),
-                  np.min(grid.vlat[vidx]), np.max(grid.vlat[vidx])])
+    vidx = grid.face_node_connectivity[idx, :]
+    e = np.array([np.min(grid.node_lon[vidx]), np.max(grid.node_lon[vidx]),
+                  np.min(grid.node_lat[vidx]), np.max(grid.node_lat[vidx])])
     c = np.array([0.5*(e[0]+e[1]), 0.5*(e[0]+e[1]),
                   0.5*(e[2]+e[3]), 0.5*(e[2]+e[3])])
     return (e-c)*zoom + c
@@ -213,11 +211,11 @@ def main(source_grid, target_grid, weights_file, center=None,
     if center is None:
         center = [0, 0]
     if source_idx is not None:
-        center = [src_grid.clon[source_idx-src_grid.idx_offset],
-                  src_grid.clat[source_idx-src_grid.idx_offset]]
+        center = np.deg2rad([src_grid.face_lon[source_idx],
+                             src_grid.face_lat[source_idx]])
     elif target_idx is not None:
-        center = [tgt_grid.clon[target_idx-tgt_grid.idx_offset],
-                  tgt_grid.clat[target_idx-tgt_grid.idx_offset]]
+        center = np.deg2rad([tgt_grid.face_lon[target_idx],
+                             tgt_grid.face_lat[target_idx]])
 
     if projection == "orthographic":
         proj = ccrs.Orthographic(*center)
@@ -258,23 +256,9 @@ def main(source_grid, target_grid, weights_file, center=None,
 
     # Plot grids
     if src_grid is not None:
-        gridname = src_grid.gridname if hasattr(src_grid, 'gridname') else type(src_grid).__name__
-        src_grid.plot(ax, label=label_src_grid,
-                      plot_kwargs={"color": "green",
-                                   "zorder": 1,
-                                   "linewidth": 3,
-                                   "label": f"Source grid: {gridname}"},
-                      key="S",
-                      **(src_mask if stencil_only else {}))
+        plot_grid(ax, src_grid, colors="green", linewidths=3, zorder=1, key="S")
     if tgt_grid is not None:
-        gridname = tgt_grid.gridname if hasattr(tgt_grid, 'gridname') else type(tgt_grid).__name__
-        tgt_grid.plot(ax, label=label_tgt_grid,
-                      plot_kwargs={"color": "blue",
-                                   "zorder": 2,
-                                   "linewidth": 2,
-                                   "label": f"Target grid: {gridname}"},
-                      key="T",
-                      **(tgt_mask if stencil_only else {}))
+        plot_grid(ax, tgt_grid, colors="blue", linewidth=2, zorder=1, key="T")
 
     # remove duplicate legend entry
     handles, labels = plt.gca().get_legend_handles_labels()
