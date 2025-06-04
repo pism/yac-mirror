@@ -585,6 +585,88 @@ static int * determine_valid_field_configurations(
   return is_valid_field_configuration;
 }
 
+// compares all source/target field configurations
+// (grids, masks, and field coordinates), determines configurations, and
+// assignes unique id accordingly
+static void compute_field_config_field_ids(
+  struct field_config * field_configs, size_t num_fields, MPI_Comm comm) {
+
+  // generate compare matrix for all field configurations
+  size_t compare_matrix_size = (num_fields * (num_fields - 1)) / 2;
+  int * field_config_compare_matrix =
+    xmalloc(compare_matrix_size * sizeof(*field_config_compare_matrix));
+  for (size_t i = 0, matrix_idx = 0; i < num_fields; ++i)
+    for (size_t j = i + 1; j < num_fields; ++j, ++matrix_idx)
+      field_config_compare_matrix[matrix_idx] =
+        (compare_field_config_fields(
+           field_configs[i].src_interp_config.field,
+           field_configs[i].src_interp_config.num_mask_names,
+           field_configs[i].src_interp_config.mask_names,
+           field_configs[j].src_interp_config.field,
+           field_configs[j].src_interp_config.num_mask_names,
+           field_configs[j].src_interp_config.mask_names)?SOURCE_FLAG:0) |
+        (compare_field_config_fields(
+           field_configs[i].tgt_interp_config.field,
+           field_configs[i].tgt_interp_config.mask_name != NULL,
+           &(field_configs[i].tgt_interp_config.mask_name),
+           field_configs[j].tgt_interp_config.field,
+           field_configs[j].tgt_interp_config.mask_name != NULL,
+           &(field_configs[j].tgt_interp_config.mask_name))?TARGET_FLAG:0);
+
+  // combine results from all processes
+  yac_mpi_call(
+    MPI_Allreduce(
+      MPI_IN_PLACE, field_config_compare_matrix,
+      (int)compare_matrix_size, MPI_INT, MPI_BOR, comm), comm);
+
+  int * field_src_field_config_ids =
+    xcalloc(2 * num_fields, sizeof(*field_src_field_config_ids));
+  int * field_tgt_field_config_ids = field_src_field_config_ids + num_fields;
+
+  int unique_field_id = 1;
+  for (size_t i = 0, matrix_idx = 0; i < num_fields; ++i) {
+    // if the current field has not yet received a unique id
+    if (field_src_field_config_ids[i] != 0) {
+      // update compare matrix index
+      matrix_idx += num_fields - i - 1;
+      continue;
+    } else {
+      // assigne new unique id to current field configuration and all
+      // other matching ones
+      field_src_field_config_ids[i] = unique_field_id;
+      for (size_t j = i + 1; j < num_fields; ++j, ++matrix_idx)
+        if (!(field_config_compare_matrix[matrix_idx] & SOURCE_FLAG))
+          field_src_field_config_ids[j] = unique_field_id;
+      unique_field_id++;
+    }
+  }
+  unique_field_id = 1;
+  for (size_t i = 0, matrix_idx = 0; i < num_fields; ++i) {
+    // if the current field has not yet received a unique id
+    if (field_tgt_field_config_ids[i] != 0) {
+      // update compare matrix index
+      matrix_idx += num_fields - i - 1;
+      continue;
+    } else {
+      // assigne new unique id to current field configuration and all
+      // other matching ones
+      field_tgt_field_config_ids[i] = unique_field_id;
+      for (size_t j = i + 1; j < num_fields; ++j, ++matrix_idx)
+        if (!(field_config_compare_matrix[matrix_idx] & TARGET_FLAG))
+          field_tgt_field_config_ids[j] = unique_field_id;
+      unique_field_id++;
+    }
+  }
+  free(field_config_compare_matrix);
+
+  // set field configuration ids
+  for (size_t i = 0; i < num_fields; ++i) {
+    field_configs[i].src_interp_config.id = field_src_field_config_ids[i];
+    field_configs[i].tgt_interp_config.id = field_tgt_field_config_ids[i];
+  }
+  free(field_src_field_config_ids);
+}
+
 static void get_field_configuration(
   struct yac_instance * instance,
   struct field_config ** field_configs_, size_t * count) {
@@ -732,80 +814,9 @@ static void get_field_configuration(
 
   free(is_valid_field_configuration);
 
-  { // determine unique field config ids, for each unique configuration
-    int * field_src_field_config_compare_matrix =
-      xmalloc((size_t)(total_num_fields * (total_num_fields - 1)) *
-              sizeof(*field_src_field_config_compare_matrix));
-    int * field_tgt_field_config_compare_matrix =
-      field_src_field_config_compare_matrix +
-      (size_t)(total_num_fields * (total_num_fields - 1)) / 2;
-
-    for (unsigned i = 0, k = 0; i < total_num_fields; ++i) {
-      for (unsigned j = i + 1; j < total_num_fields; ++j, ++k) {
-        field_src_field_config_compare_matrix[k] =
-          compare_field_config_fields(
-            field_configs[i].src_interp_config.field,
-            field_configs[i].src_interp_config.num_mask_names,
-            field_configs[i].src_interp_config.mask_names,
-            field_configs[j].src_interp_config.field,
-            field_configs[j].src_interp_config.num_mask_names,
-            field_configs[j].src_interp_config.mask_names) != 0;
-        field_tgt_field_config_compare_matrix[k] =
-          compare_field_config_fields(
-            field_configs[i].tgt_interp_config.field,
-            field_configs[i].tgt_interp_config.mask_name != NULL,
-            &(field_configs[i].tgt_interp_config.mask_name),
-            field_configs[j].tgt_interp_config.field,
-            field_configs[j].tgt_interp_config.mask_name != NULL,
-            &(field_configs[j].tgt_interp_config.mask_name)) != 0;
-      }
-    }
-
-    yac_mpi_call(
-      MPI_Allreduce(MPI_IN_PLACE, field_src_field_config_compare_matrix,
-                    total_num_fields * (total_num_fields - 1),
-                    MPI_INT, MPI_LOR, comm), comm);
-
-    int * field_src_field_config_ids =
-      xcalloc(2 * (size_t)total_num_fields,
-              sizeof(*field_src_field_config_ids));
-    int * field_tgt_field_config_ids =
-      field_src_field_config_ids + (size_t)total_num_fields;
-
-    for (unsigned i = 0, k = 0, id = 1; i < total_num_fields; ++i) {
-      if (field_src_field_config_ids[i] != 0) {
-        k += total_num_fields - i - 1;
-        continue;
-      } else {
-        field_src_field_config_ids[i] = (int)id;
-        for (unsigned j = i + 1; j < total_num_fields; ++j, ++k)
-          if (!field_src_field_config_compare_matrix[k])
-            field_src_field_config_ids[j] = (int)id;
-        id++;
-      }
-    }
-    for (unsigned i = 0, k = 0, id = 1; i < total_num_fields; ++i) {
-      if (field_tgt_field_config_ids[i] != 0) {
-        k += total_num_fields - i - 1;
-        continue;
-      } else {
-        field_tgt_field_config_ids[i] = (int)id;
-        for (unsigned j = i + 1; j < total_num_fields; ++j, ++k)
-          if (!field_tgt_field_config_compare_matrix[k])
-            field_tgt_field_config_ids[j] = (int)id;
-        id++;
-      }
-    }
-    free(field_src_field_config_compare_matrix);
-
-    for (unsigned i = 0; i < total_num_fields; ++i) {
-      field_configs[i].src_interp_config.id =
-        field_src_field_config_ids[i];
-      field_configs[i].tgt_interp_config.id =
-        field_tgt_field_config_ids[i];
-    }
-    free(field_src_field_config_ids);
-  }
+  // determine unique interp field configurations and assign global ids
+  // accordingly
+  compute_field_config_field_ids(field_configs, total_num_fields, comm);
 
   { // determine unique field config ids, for each unique configuration
     int * field_config_compare_matrix =
