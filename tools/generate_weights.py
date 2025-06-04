@@ -21,7 +21,6 @@ from yac.core import (BasicGrid,
 import uxarray as ux
 import numpy as np
 from argparse import ArgumentParser
-import netCDF4
 import json
 from pathlib import Path
 import logging
@@ -39,12 +38,12 @@ def parse_interp_method(s):
 
 def get_coords(loc, uxgrid, yac_grid):
     if loc == YAC_LOC_CELL:
-        coords = np.deg2rad(np.stack([uxgrid.face_lon, uxgrid.face_lat]))
+        lon, lat = np.deg2rad([uxgrid.face_lon, uxgrid.face_lat])
     elif loc == YAC_LOC_CORNER:
-        coords = None
+        lon = lat = None
     elif loc == YAC_LOC_EDGE:
-        coords = np.deg2rad(np.stack([src_grid.edge_lon, src_grid.edge_lat]))
-    return yac_grid.add_coordinates(loc, coords)
+        lon, lat = np.deg2rad([src_grid.edge_lon, src_grid.edge_lat])
+    return yac_grid.add_coordinates(loc, lon, lat)
 
 
 yac_location.__str__ = lambda loc: loc.name
@@ -102,7 +101,8 @@ src_grid = BasicGrid.from_uxgrid(args.src_grid_name, src_uxgrid)
 src_coords = get_coords(args.src_location, src_uxgrid, src_grid)
 if args.src_mask_var is not None:
     src_mask_file = args.src_mask_filename or args.src_grid_path
-    with netCDF4.Dataset(src_mask_file, mode="r") as ds:
+    print(src_mask_file)
+    with ux.open_dataset(args.src_grid_path, src_mask_file) as ds:
         m = np.isin(ds[args.src_mask_var], args.src_mask_valid_values)
         src_mask = src_grid.add_mask(args.src_location, m)
 else:
@@ -115,7 +115,7 @@ tgt_grid = BasicGrid.from_uxgrid(args.tgt_grid_name, tgt_uxgrid)
 tgt_coords = get_coords(args.tgt_location, tgt_uxgrid, tgt_grid)
 if args.tgt_mask_var is not None:
     tgt_mask_file = args.tgt_mask_filename or args.tgt_grid_path
-    with netCDF4.Dataset(tgt_mask_file, mode="r") as ds:
+    with ux.open_dataset(args.tgt_grid_path, tgt_mask_file) as ds:
         m = np.isin(ds[args.tgt_mask_var], args.tgt_mask_valid_values)
         tgt_mask = tgt_grid.add_mask(args.tgt_location, m)
 else:
