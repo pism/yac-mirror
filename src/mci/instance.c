@@ -28,6 +28,11 @@ enum yac_instance_phase {
   INSTANCE_UNKNOWN = 4,
 };
 
+enum {
+  SOURCE_FLAG = 1,
+  TARGET_FLAG = 2,
+};
+
 static const char * yac_instance_phase_str[] =
   {"definition phase",
    "definition phase (after component definition)",
@@ -458,14 +463,12 @@ static struct event * generate_event(
   return event;
 }
 
-static void get_field_configuration(
-  struct yac_instance * instance,
-  struct field_config ** field_configs_, size_t * count) {
 
-  struct yac_couple_config * couple_config = instance->couple_config;
-  MPI_Comm comm = instance->comm;
-  size_t num_fields = instance->num_cpl_fields;
-  struct coupling_field ** coupling_fields = instance->cpl_fields;
+// checks for all coupling configurations whether the associated source and
+// target field is available on any process
+static int * determine_valid_field_configurations(
+  struct yac_couple_config * couple_config, MPI_Comm comm,
+  struct coupling_field ** coupling_fields, size_t num_fields) {
 
   size_t num_couples = yac_couple_config_get_num_couples(couple_config);
   size_t total_num_fields = 0;
@@ -473,16 +476,21 @@ static void get_field_configuration(
     total_num_fields +=
       yac_couple_config_get_num_couple_fields(couple_config, couple_idx);
 
-  // determine for which configuration source and target field
-  // are available
-  int (*fields_available)[2] =
-    xmalloc(total_num_fields * sizeof(*fields_available));
+  int * is_valid_field_configuration =
+    xcalloc(total_num_fields, sizeof(*is_valid_field_configuration));
+
+  // for all coupling configurations
   for (size_t couple_idx = 0, i = 0; couple_idx < num_couples;
        ++couple_idx) {
+
+    // for all field configuration of the current coupling configuration
     size_t curr_num_fields =
       yac_couple_config_get_num_couple_fields(couple_config, couple_idx);
     for (size_t field_couple_idx = 0; field_couple_idx < curr_num_fields;
          ++field_couple_idx, ++i) {
+
+      // get component, grid, and field names for the current
+      // field configuration
       char const * src_component_name;
       char const * tgt_component_name;
       char const * src_grid_name;
@@ -498,34 +506,42 @@ static void get_field_configuration(
       yac_couple_config_get_field_names(
         couple_config, couple_idx, field_couple_idx,
           &src_field_name, &tgt_field_name);
-      fields_available[i][0] =
-        get_coupling_field(
+
+      // check availability of respective source and target fields
+      if (get_coupling_field(
           src_component_name, src_field_name, src_grid_name,
-          num_fields, coupling_fields) != NULL;
-      fields_available[i][1] =
-        get_coupling_field(
+          num_fields, coupling_fields) != NULL)
+        is_valid_field_configuration[i] |= SOURCE_FLAG;
+      if (get_coupling_field(
           tgt_component_name, tgt_field_name, tgt_grid_name,
-          num_fields, coupling_fields) != NULL;
+          num_fields, coupling_fields) != NULL)
+        is_valid_field_configuration[i] |= TARGET_FLAG;
     }
   }
+
+  // check availability of source and target fields across all processes
+  // (using "bit-wise or" reduction operation)
   yac_mpi_call(
-    MPI_Allreduce(MPI_IN_PLACE, fields_available,
-                  2 * total_num_fields,
-                  MPI_INT, MPI_MAX, comm), comm);
+    MPI_Allreduce(
+      MPI_IN_PLACE, is_valid_field_configuration, total_num_fields,
+      MPI_INT, MPI_BOR, comm), comm);
+
   int comm_rank;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
-  size_t new_total_num_fields = 0;
+  int const is_root = comm_rank == 0;
+
+  // check for missing fields print warning or abort
+  // (depending on configuration of missing_definition_is_fatal)
+  int missing_definition_is_fatal =
+    yac_couple_config_get_missing_definition_is_fatal(couple_config);
   for (size_t couple_idx = 0, i = 0; couple_idx < num_couples;
        ++couple_idx) {
     size_t curr_num_fields =
       yac_couple_config_get_num_couple_fields(couple_config, couple_idx);
     for (size_t field_couple_idx = 0; field_couple_idx < curr_num_fields;
          ++field_couple_idx, ++i) {
-      if (fields_available[i][0] && fields_available[i][1]) {
-        ++new_total_num_fields;
-      } else if (comm_rank == 0) {
-        int missing_definition_is_fatal =
-          yac_couple_config_get_missing_definition_is_fatal(couple_config);
+      if ((is_valid_field_configuration[i] != (SOURCE_FLAG | TARGET_FLAG)) &&
+          is_root) {
         char const * src_component_name;
         char const * tgt_component_name;
         char const * src_grid_name;
@@ -551,17 +567,49 @@ static void get_field_configuration(
                         "    grid name:      \"%s\"\n"
                         "    field name:     \"%s\"\n",
                 missing_definition_is_fatal?"ERROR":"WARNING",
-                (fields_available[i][0])?"defined":"not defined",
+                (is_valid_field_configuration[i] & SOURCE_FLAG)?
+                  "defined":"not defined",
                 src_component_name, src_grid_name, src_field_name,
-                (fields_available[i][1])?"defined":"not defined",
+                (is_valid_field_configuration[i] & TARGET_FLAG)?
+                  "defined":"not defined",
                 tgt_component_name, tgt_grid_name, tgt_field_name);
         YAC_ASSERT(
           !missing_definition_is_fatal,
           "ERROR(get_field_configuration): missing definition")
       }
+      is_valid_field_configuration[i] =
+        ((SOURCE_FLAG | TARGET_FLAG) == is_valid_field_configuration[i]);
     }
   }
-  total_num_fields = new_total_num_fields;
+
+  return is_valid_field_configuration;
+}
+
+static void get_field_configuration(
+  struct yac_instance * instance,
+  struct field_config ** field_configs_, size_t * count) {
+
+  struct yac_couple_config * couple_config = instance->couple_config;
+  MPI_Comm comm = instance->comm;
+  size_t num_fields = instance->num_cpl_fields;
+  struct coupling_field ** coupling_fields = instance->cpl_fields;
+
+  size_t num_couples = yac_couple_config_get_num_couples(couple_config);
+
+  // determines for which coupling configurations the source and target fields
+  // are available
+  int * is_valid_field_configuration =
+    determine_valid_field_configurations(
+      couple_config, comm, coupling_fields, num_fields);
+
+  size_t total_num_fields = 0;
+  for (size_t couple_idx = 0, i = 0; couple_idx < num_couples; ++couple_idx) {
+    size_t curr_num_fields =
+      yac_couple_config_get_num_couple_fields(couple_config, couple_idx);
+    for (size_t field_couple_idx = 0; field_couple_idx < curr_num_fields;
+         ++field_couple_idx, ++i)
+      if (is_valid_field_configuration[i]) ++total_num_fields;
+  }
 
   struct field_config * field_configs =
     xmalloc(total_num_fields * sizeof(*field_configs));
@@ -578,7 +626,7 @@ static void get_field_configuration(
     for (size_t field_couple_idx = 0; field_couple_idx < curr_num_fields;
          ++field_couple_idx, ++i) {
 
-      if (!fields_available[i][0] || !fields_available[i][1]) continue;
+      if (!is_valid_field_configuration[i]) continue;
 
       struct comp_grid_config src_config, tgt_config;
 
@@ -681,7 +729,7 @@ static void get_field_configuration(
     }
   }
 
-  free(fields_available);
+  free(is_valid_field_configuration);
 
   { // determine unique field config ids, for each unique configuration
     int * field_src_field_config_compare_matrix =
