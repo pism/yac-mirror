@@ -31,11 +31,11 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
             src_locstr = "CELL"
         info(f"source loc: {src_locstr}")
         if src_locstr == "CELL":
-            src_points = np.stack([src_grid.clon, src_grid.clat])
+            src_points = np.stack([src_grid.face_lon, src_grid.face_lat])
         elif src_locstr == "CORNER":
-            src_points = np.stack([src_grid.vlon, src_grid.vlat])
+            src_points = np.stack([src_grid.node_lon, src_grid.node_lat])
         elif src_locstr == "EDGE":
-            src_points = np.stack([src_grid.vlon, src_grid.vlat])
+            src_points = np.stack([src_grid.edge_lon, src_grid.edge_lat])
         else:
             raise f"Unknown location string {src_locstr}"
     if "dst_locations" in weights.variables:
@@ -44,17 +44,17 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
         tgt_locstr = "CELL"
     info(f"target loc: {tgt_locstr}")
     if tgt_locstr == "CELL":
-        tgt_points = np.stack([tgt_grid.clon, tgt_grid.clat])
+        tgt_points = np.stack([tgt_grid.face_lon, tgt_grid.face_lat])
     elif tgt_locstr == "CORNER":
-        tgt_points = np.stack([tgt_grid.vlon, tgt_grid.vlat])
+        tgt_points = np.stack([tgt_grid.node_lon, tgt_grid.node_lat])
     elif tgt_locstr == "EDGE":
-        tgt_points = np.stack([tgt_grid.elon, tgt_grid.elat])
+        tgt_points = np.stack([tgt_grid.edge_lon, tgt_grid.edge_lat])
     else:
         raise f"Unknown location string {tgt_locstr}"
 
     yac_weights_format_address_offset = 1
-    src_adr = np.asarray(weights["src_address"])-yac_weights_format_address_offset-src_grid.idx_offset
-    tgt_adr = np.asarray(weights["dst_address"])-yac_weights_format_address_offset-tgt_grid.idx_offset
+    src_adr = np.asarray(weights["src_address"])-yac_weights_format_address_offset
+    tgt_adr = np.asarray(weights["dst_address"])-yac_weights_format_address_offset
 
     info(f"Source indices in weight file range from {np.min(src_adr)} to {np.max(src_adr)}")
     info(f"Number of source points is {src_points.shape[1]}")
@@ -71,9 +71,9 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
 
     # Restrain plot for targeted cells
     if src_idx is not None:
-        mask *= (src_adr == (src_idx-src_grid.idx_offset))
+        mask *= (src_adr == src_idx)
     if tgt_idx is not None:
-        mask *= (tgt_adr == (tgt_idx-tgt_grid.idx_offset))
+        mask *= (tgt_adr == tgt_idx)
 
     if not any(mask):
         raise Exception("All points are mask.")
@@ -85,10 +85,8 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
         # transform to the projection that is used
         src_t = ax.projection.transform_points(ccrs.PlateCarree(),
                                                src_points[0, src_adr], src_points[1, src_adr])
-        info(f"src: {src_points[0, src_adr], src_points[1, src_adr]} -> {src_t[:, 0], src_t[:, 1]}")
         tgt_t = ax.projection.transform_points(ccrs.PlateCarree(),
                                                tgt_points[0, tgt_adr], tgt_points[1, tgt_adr])
-        info(f"tgt: {tgt_points[0, tgt_adr], tgt_points[1, tgt_adr]} -> {tgt_t[:, 0], tgt_t[:, 1]}")
         e = np.array([min(np.min(src_t[:, 0]), np.min(tgt_t[:, 0])),
                       max(np.max(src_t[:, 0]), np.max(tgt_t[:, 0])),
                       min(np.min(src_t[:, 1]), np.min(tgt_t[:, 1])),
@@ -153,8 +151,8 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
             ax.text(x, y, f"{t:.3}",
                     horizontalalignment='center', verticalalignment='center')
 
-        wlines = ax.plot([src_t[:,0], tgt_t[:,0]],
-                         [src_t[:,1], tgt_t[:,1]],
+        wlines = ax.plot([src_t[:, 0], tgt_t[:, 0]],
+                         [src_t[:, 1], tgt_t[:, 1]],
                          color='white', alpha=0.)
         wlabel = np.vstack([src_adr, tgt_adr, c.data])
         annotation = ax.annotate(text='', xy=(0, 0), xytext=(15, 15),
@@ -169,7 +167,7 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
             if event.inaxes == ax:
                 if idx := next((idx+1 for idx, wl in enumerate(wlines) if wl.contains(event)[0]), None):
                     annotation.xy = (event.xdata, event.ydata)
-                    text_label = f"src: {wlabel[0, idx-1] + src_grid.idx_offset:.0f} tgt: {wlabel[1, idx-1] + tgt_grid.idx_offset:.0f}\nweight: {wlabel[2, idx-1]:.3f}"
+                    text_label = f"src: {wlabel[0, idx-1]:.0f} tgt: {wlabel[1, idx-1]:.0f}\nweight: {wlabel[2, idx-1]:.3f}"
                     annotation.set_text(text_label)
                     annotation.set_visible(True)
                     ax.figure.canvas.draw_idle()
@@ -211,11 +209,11 @@ def main(source_grid, target_grid, weights_file, center=None,
     if center is None:
         center = [0, 0]
     if source_idx is not None:
-        center = np.deg2rad([src_grid.face_lon[source_idx],
-                             src_grid.face_lat[source_idx]])
+        center = np.array([src_grid.face_lon[source_idx],
+                           src_grid.face_lat[source_idx]])
     elif target_idx is not None:
-        center = np.deg2rad([tgt_grid.face_lon[target_idx],
-                             tgt_grid.face_lat[target_idx]])
+        center = np.array([tgt_grid.face_lon[target_idx],
+                           tgt_grid.face_lat[target_idx]])
 
     if projection == "orthographic":
         proj = ccrs.Orthographic(*center)
@@ -256,9 +254,9 @@ def main(source_grid, target_grid, weights_file, center=None,
 
     # Plot grids
     if src_grid is not None:
-        plot_grid(ax, src_grid, colors="green", linewidths=3, zorder=1, key="S")
+        plot_grid(ax, src_grid, color="green", linewidth=3, zorder=1, key="S")
     if tgt_grid is not None:
-        plot_grid(ax, tgt_grid, colors="blue", linewidth=2, zorder=1, key="T")
+        plot_grid(ax, tgt_grid, color="blue", linewidth=2, zorder=1, key="T")
 
     # remove duplicate legend entry
     handles, labels = plt.gca().get_legend_handles_labels()
