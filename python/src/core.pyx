@@ -652,22 +652,31 @@ cdef class BasicGrid:
             cell_to_edge = cell_to_edge[cell_to_edge!=INT_FILL_VALUE]
             edge_to_vertex = _np.asarray(uxgrid.edge_node_connectivity).reshape((-1,), order="C")
             edge_to_vertex = edge_to_vertex[edge_to_vertex!=INT_FILL_VALUE]
-            return cls.unstruct_edge_new(name,
-                                    uxgrid.n_nodes_per_face, # n_nodes_per_face == n_edges_per_face (2D)
-                                    _np.deg2rad(uxgrid.node_lon),
-                                    _np.deg2rad(uxgrid.node_lat),
-                                    cell_to_edge,
-                                    edge_to_vertex,
-                                    lonlat_edges = lonlat_edges)
+            grid = cls.unstruct_edge_new(
+                name,
+                uxgrid.n_nodes_per_face, # n_nodes_per_face == n_edges_per_face (2D)
+                _np.deg2rad(uxgrid.node_lon),
+                _np.deg2rad(uxgrid.node_lat),
+                cell_to_edge,
+                edge_to_vertex,
+                lonlat_edges = lonlat_edges)
         else:
             cell_to_vertex = _np.asarray(uxgrid.face_node_connectivity).reshape((-1,), order="C")
             cell_to_vertex = cell_to_vertex[cell_to_vertex!=INT_FILL_VALUE]
-            return cls.unstruct_new(name,
-                                    uxgrid.n_nodes_per_face, # n_nodes_per_face == n_edges_per_face (2D)
-                                    _np.deg2rad(uxgrid.node_lon),
-                                    _np.deg2rad(uxgrid.node_lat),
-                                    cell_to_vertex,
-                                    lonlat_edges = lonlat_edges)
+            grid = cls.unstruct_new(
+                name,
+                uxgrid.n_nodes_per_face, # n_nodes_per_face == n_edges_per_face (2D)
+                _np.deg2rad(uxgrid.node_lon),
+                _np.deg2rad(uxgrid.node_lat),
+                cell_to_vertex,
+                lonlat_edges = lonlat_edges)
+        grid.set_global_index(YAC_LOC_CELL,
+                              range(uxgrid.n_face))
+        grid.set_global_index(YAC_LOC_EDGE,
+                              range(uxgrid.n_edge))
+        grid.set_global_index(YAC_LOC_CORNER,
+                              range(uxgrid.n_node))
+        return grid
 
 
 cdef class InterpField:
