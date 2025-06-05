@@ -147,9 +147,6 @@ struct tgt_field_config {
 
 struct field_config {
 
-  char const * name;
-  int id;
-
   struct comp_grid_pair_config comp_grid_pair;
   int src_comp_idx;
 
@@ -379,43 +376,6 @@ compare_field_config_interp_method(const void * a, const void * b) {
     yac_interp_stack_config_compare(
       a_->src_interp_config.interp_stack,
       b_->src_interp_config.interp_stack);
-}
-
-static
-int compare_field_config(const void * a, const void * b) {
-
-  struct field_config * a_ = (struct field_config *)a,
-                      * b_ = (struct field_config *)b;
-
-  int ret;
-  if ((ret = strcmp(a_->comp_grid_pair.config[0].comp_name,
-                    b_->comp_grid_pair.config[0].comp_name))) return ret;
-  if ((ret = strcmp(a_->comp_grid_pair.config[1].comp_name,
-                    b_->comp_grid_pair.config[1].comp_name))) return ret;
-  if ((ret = strcmp(a_->comp_grid_pair.config[0].grid_name,
-                    b_->comp_grid_pair.config[0].grid_name))) return ret;
-  if ((ret = strcmp(a_->comp_grid_pair.config[1].grid_name,
-                    b_->comp_grid_pair.config[1].grid_name))) return ret;
-  if ((ret = compare_field_config_field_ids(a_, b_))) return ret;
-  if ((ret = compare_field_config_interp_method(a_, b_))) return ret;
-  if ((ret = (int)(a_->reorder_type) - (int)(b_->reorder_type))) return ret;
-  if ((ret = (a_->scale_factor > b_->scale_factor) -
-             (a_->scale_factor < b_->scale_factor))) return ret;
-  if ((ret = (a_->scale_summand > b_->scale_summand) -
-             (a_->scale_summand < b_->scale_summand))) return ret;
-  if ((ret = (a_->yaxt_exchanger_name == NULL) -
-             (b_->yaxt_exchanger_name == NULL))) return ret;
-  if (a_->yaxt_exchanger_name != NULL)
-    if ((ret = strcmp(a_->yaxt_exchanger_name, b_->yaxt_exchanger_name)))
-      return ret;
-  if ((ret = (a_->use_raw_exchange > b_->use_raw_exchange) -
-             (a_->use_raw_exchange < b_->use_raw_exchange))) return ret;
-
-  // use memcmp to compare frac_mask_fallback_value, because they can be nan
-  return
-    memcmp(
-      &(a_->frac_mask_fallback_value),
-      &(b_->frac_mask_fallback_value), sizeof(double));
 }
 
 struct field_config_event_data get_event_data(
@@ -704,6 +664,8 @@ static void get_field_configuration(
   // get all field coupling configurations
   // * due to the synchronisation of couple_config beforehand the ordering
   //   of the field coupling configurations on all processes is identical
+  // * all information extracted from the coupling configuration is identical
+  //   on all processes
   // * only valid configurations (source and target field are defined somewhere)
   size_t field_config_idx = 0;
   struct field_config * field_configs =
@@ -787,7 +749,6 @@ static void get_field_configuration(
         src_config.comp_name, src_config.grid_name, src_field_name,
         tgt_config.comp_name, tgt_config.grid_name, tgt_field_name);
 
-      field_configs[field_config_idx].id = (int)field_config_idx;
       field_configs[field_config_idx].comp_grid_pair.config[src_comp_idx] =
         src_config;
       field_configs[field_config_idx].comp_grid_pair.config[src_comp_idx^1] =
@@ -826,54 +787,45 @@ static void get_field_configuration(
   // accordingly
   compute_field_config_field_ids(field_configs, total_num_fields, comm);
 
-  { // determine unique field config ids, for each unique configuration
-    int * field_config_compare_matrix =
-      xmalloc((size_t)(total_num_fields * (total_num_fields - 1)) / 2 *
-              sizeof(*field_config_compare_matrix));
-    for (unsigned i = 0, k = 0; i < total_num_fields; ++i)
-      for (unsigned j = i + 1; j < total_num_fields; ++j, ++k)
-        field_config_compare_matrix[k] =
-          compare_field_config(
-            &(field_configs[i]), &(field_configs[j])) != 0;
-
-    yac_mpi_call(
-      MPI_Allreduce(MPI_IN_PLACE, field_config_compare_matrix,
-                    (total_num_fields * (total_num_fields - 1)) / 2,
-                    MPI_INT, MPI_LOR, comm), comm);
-
-    int * field_config_ids =
-      xcalloc((size_t)total_num_fields, sizeof(*field_config_ids));
-
-    for (unsigned i = 0, k = 0, id = 1; i < total_num_fields; ++i) {
-      if (field_config_ids[i] != 0) {
-        k += total_num_fields - i - 1;
-        continue;
-      } else {
-        field_config_ids[i] = (int)id;
-        for (unsigned j = i + 1; j < total_num_fields; ++j, ++k)
-          if (!field_config_compare_matrix[k])
-            field_config_ids[j] = (int)id;
-        id++;
-      }
-    }
-    free(field_config_compare_matrix);
-
-    for (unsigned i = 0; i < total_num_fields; ++i)
-      field_configs[i].id = field_config_ids[i];
-    free(field_config_ids);
-  }
-
   *field_configs_ = field_configs;
   *count = total_num_fields;
 }
 
 static
-int compare_field_config_ids(const void * a, const void * b) {
+int compare_field_config(const void * a, const void * b) {
 
   struct field_config * a_ = (struct field_config *)a,
                       * b_ = (struct field_config *)b;
 
-  return a_->id - b_->id;
+  int ret;
+  if ((ret = strcmp(a_->comp_grid_pair.config[0].comp_name,
+                    b_->comp_grid_pair.config[0].comp_name))) return ret;
+  if ((ret = strcmp(a_->comp_grid_pair.config[1].comp_name,
+                    b_->comp_grid_pair.config[1].comp_name))) return ret;
+  if ((ret = strcmp(a_->comp_grid_pair.config[0].grid_name,
+                    b_->comp_grid_pair.config[0].grid_name))) return ret;
+  if ((ret = strcmp(a_->comp_grid_pair.config[1].grid_name,
+                    b_->comp_grid_pair.config[1].grid_name))) return ret;
+  if ((ret = compare_field_config_field_ids(a_, b_))) return ret;
+  if ((ret = compare_field_config_interp_method(a_, b_))) return ret;
+  if ((ret = (int)(a_->reorder_type) - (int)(b_->reorder_type))) return ret;
+  if ((ret = (a_->scale_factor > b_->scale_factor) -
+             (a_->scale_factor < b_->scale_factor))) return ret;
+  if ((ret = (a_->scale_summand > b_->scale_summand) -
+             (a_->scale_summand < b_->scale_summand))) return ret;
+  if ((ret = (a_->yaxt_exchanger_name == NULL) -
+             (b_->yaxt_exchanger_name == NULL))) return ret;
+  if (a_->yaxt_exchanger_name != NULL)
+    if ((ret = strcmp(a_->yaxt_exchanger_name, b_->yaxt_exchanger_name)))
+      return ret;
+  if ((ret = (a_->use_raw_exchange > b_->use_raw_exchange) -
+             (a_->use_raw_exchange < b_->use_raw_exchange))) return ret;
+
+  // use memcmp to compare frac_mask_fallback_value, because they can be nan
+  return
+    memcmp(
+      &(a_->frac_mask_fallback_value),
+      &(b_->frac_mask_fallback_value), sizeof(double));
 }
 
 static struct yac_interp_weights * generate_interp_weights(
@@ -1116,8 +1068,8 @@ static void generate_interpolations(
     instance, &field_configs, &field_count);
 
   // sort field configurations
-  qsort(field_configs, field_count, sizeof(*field_configs),
-        compare_field_config_ids);
+  qsort(
+    field_configs, field_count, sizeof(*field_configs), compare_field_config);
 
   struct yac_dist_grid_pair * dist_grid_pair = NULL;
   struct yac_interp_grid * interp_grid = NULL;
