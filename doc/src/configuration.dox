@@ -24,6 +24,8 @@
     - A bundled version is included in YAC, but an external one can be
       specified.
     - Only required for \ref yac_lib_mci.
+  - Autoconf
+    - Only required for configuration if you are not using a release (e.g., develop version).
 
 \section getting_yac Getting YAC
 
