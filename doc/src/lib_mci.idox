@@ -1,4 +1,4 @@
-The \ref yac_lib_mci "Model Coupling Interface (MCI) library" is a library build
+The \ref yac_lib_mci "Model Coupling Interface (MCI) library" is a library built
 on top of the \ref yac_lib_core "YAC Core library" and provides additional
 capabilities that improve usability for earth system model components.
 
