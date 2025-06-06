@@ -18,26 +18,25 @@ def gcd(a_lon, a_lat, b_lon, b_lat):
     return np.rad2deg(c)
 
 
-def plot_grid(ax, grid : ux.Grid, key, **kwargs):
+def plot_grid(ax, grid : ux.Grid, key, **plot_kwargs):
     # exclude edges outside the extent
     # transform points to check the extent in the ax crs
-    extent = ax.get_extent()
-    extent_corners = np.array([(extent[0], extent[2]),
-                               (extent[0], extent[3]),
-                               (extent[1], extent[2]),
-                               (extent[1], extent[3]),]).T
-    center = np.array(((extent[0]+extent[1])/2, (extent[2]+extent[3])/2))
-    extent_corners_lonlat = ccrs.PlateCarree().transform_points(ax.projection,
-                                                                *extent_corners)
-    center_lonlat = ccrs.PlateCarree().transform_points(ax.projection,
-                                                        *center)[0]
-    max_gcd = max([gcd(center_lonlat[0], center_lonlat[1], e[0], e[1])
-                   for e in extent_corners_lonlat])
 
-    grid_subset = grid.subset.bounding_circle(center_lonlat[:2], max_gcd)
-    lc = grid_subset.to_linecollection(**kwargs)
-    lc.set_label(grid.source_grid_spec)
-    ax.add_collection(lc)
+    # exclude edges outside the extent
+    # transform points to check the extent in the ax crs
+    vx, vy, vz = ax.projection.transform_points(
+        ccrs.PlateCarree(), grid.node_lon, grid.node_lat).T
+
+    extent = ax.get_extent()
+    vmask = (vx >= extent[0]) * (vx <= extent[1]) * \
+        (vy >= extent[2]) * (vy <= extent[3])
+    emask = vmask[grid.edge_node_connectivity[:, 0]] + vmask[grid.edge_node_connectivity[:, 1]]
+    edge_node_local = grid.edge_node_connectivity.values[emask, :].T
+
+    ax.plot(grid.node_lon.values[edge_node_local],
+            grid.node_lat.values[edge_node_local],
+            transform=ccrs.Geodetic(),
+            **plot_kwargs)
 
     # TODO: implement show index labels on key press
 
