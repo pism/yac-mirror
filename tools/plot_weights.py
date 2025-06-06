@@ -219,13 +219,12 @@ def main(source_grid, target_grid, weights_file, center=None,
     info(f"{center=}")
     ax = fig.add_subplot(1, 1, 1, projection=proj)
 
-    if weights_file is None:
-        if source_idx is not None:
-            extent = cell_extent(src_grid, source_idx, proj, zoom)
-            ax.set_extent(extent, crs=proj)
-        elif target_idx is not None:
-            extent = cell_extent(tgt_grid, target_idx, proj, zoom)
-            ax.set_extent(extent, crs=proj)
+    if source_idx is not None:
+        extent = cell_extent(src_grid, source_idx, proj, 2*zoom)
+        ax.set_extent(extent, crs=proj)
+    elif target_idx is not None:
+        extent = cell_extent(tgt_grid, target_idx, proj, 2*zoom)
+        ax.set_extent(extent, crs=proj)
     if source_idx is None and target_idx is None:
         try:
             ax.set_global()
