@@ -15,7 +15,7 @@ from logging import info
 
 
 def plot_weights(ax, weightsfile, src_grid, tgt_grid,
-                 src_idx=None, tgt_idx=None, zoom=1, quiver_kwargs={}):
+                 src_idx=None, tgt_idx=None, quiver_kwargs={}):
     weights = Dataset(weightsfile, "r")
     if 'version' in weights.__dict__:
         info(f"{weights.version=}")
@@ -87,17 +87,6 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
                                                src_points[0, src_adr], src_points[1, src_adr])
         tgt_t = ax.projection.transform_points(ccrs.PlateCarree(),
                                                tgt_points[0, tgt_adr], tgt_points[1, tgt_adr])
-        e = np.array([min(np.min(src_t[:, 0]), np.min(tgt_t[:, 0])),
-                      max(np.max(src_t[:, 0]), np.max(tgt_t[:, 0])),
-                      min(np.min(src_t[:, 1]), np.min(tgt_t[:, 1])),
-                      max(np.max(src_t[:, 1]), np.max(tgt_t[:, 1]))])
-        c = np.array([0.5*(e[0]+e[1]), 0.5*(e[0]+e[1]),
-                      0.5*(e[2]+e[3]), 0.5*(e[2]+e[3])])
-        extent = (e-c)*1.15*zoom + c
-        info(f"{c=}")
-        info(f"{e=}")
-        info(f"{extent=}")
-        ax.set_extent(extent, crs=ax.projection)
     else:
         # transform to the projection that is used
         src_t = ax.projection.transform_points(ccrs.PlateCarree(),
@@ -202,7 +191,7 @@ def cell_extent(grid, idx, proj, zoom):
 def main(source_grid, target_grid, weights_file, center=None,
          source_idx=None, target_idx=None, zoom=1,
          label_src_grid=None, label_tgt_grid=None,
-         coast_res="50m", projection="orthografic",
+         coast_res="50m", projection="orthographic",
          stencil_only=False,
          save_as=None, log_level=logging.INFO):
     logging.basicConfig(level=log_level)
@@ -238,8 +227,17 @@ def main(source_grid, target_grid, weights_file, center=None,
             extent = cell_extent(tgt_grid, target_idx, proj, zoom)
             ax.set_extent(extent, crs=proj)
     if source_idx is None and target_idx is None:
-        ax.set_extent([center[0]-1000000*zoom, center[0]+1000000*zoom,
-                       center[1]-1000000*zoom, center[1]+1000000*zoom], crs=proj)
+        try:
+            ax.set_global()
+            cx, cy = proj.transform_point(
+                *center, ccrs.PlateCarree())
+            e = ax.get_extent()
+            ax.set_extent([cx+(e[0]-cx)*(zoom/5), cx+(e[1]-cx)*(zoom/5),
+                           cy+(e[2]-cy)*(zoom/5), cy+(e[3]-cy)*(zoom/5)],
+                          crs=proj)
+        except ValueError:
+            info("Cannot set extent. Falling back to global")
+            ax.set_global()
 
     # Put a background image on for nice sea rendering.
     ax.set_facecolor("#9ddbff")
@@ -256,7 +254,7 @@ def main(source_grid, target_grid, weights_file, center=None,
 
     if weights_file is not None:
         src_mask, tgt_mask = plot_weights(ax, weights_file, src_grid, tgt_grid,
-                                          source_idx, target_idx, zoom, quiver_kwargs={"zorder": 2})
+                                          source_idx, target_idx, quiver_kwargs={"zorder": 2})
 
     # Plot grids
     if src_grid is not None:
@@ -292,7 +290,7 @@ if __name__ == '__main__':
                         help="target grid (for an overview of grids and how they are specified here see grid_utils.py)")
     parser.add_argument("weights_file", type=str, help="YAC weights file", nargs='?',
                         default=None)
-    parser.add_argument("--center", "-c", type=float, nargs=2, help="center of the orthografic projection",
+    parser.add_argument("--center", "-c", type=float, nargs=2, help="center of the projection",
                         default=(0, 0), metavar=("LON", "LAT"))
     parser.add_argument("--source_idx", "-s", type=int,
                         help="index of source cell to focus")
