@@ -15,7 +15,7 @@ It has a high-level \ref yac.h "C", \ref yac_module.F90 "Fortran", and
 \section python The Python bindings
 
 Information on how to build and use the Python bindings for the
-YAC MCI library can be found \ref pythonbindings "here"
+YAC MCI library can be found \ref pythonbindings "here".
 
 \section add_info Additional information
 
