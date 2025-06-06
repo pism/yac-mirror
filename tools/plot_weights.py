@@ -184,12 +184,18 @@ def plot_weights(ax, weightsfile, src_grid, tgt_grid,
     return src_mask, tgt_mask
 
 
-def cell_extent(grid, idx, zoom=4):
+def cell_extent(grid, idx, proj, zoom):
     vidx = grid.face_node_connectivity[idx, :]
-    e = np.array([np.min(grid.node_lon[vidx]), np.max(grid.node_lon[vidx]),
-                  np.min(grid.node_lat[vidx]), np.max(grid.node_lat[vidx])])
-    c = np.array([0.5*(e[0]+e[1]), 0.5*(e[0]+e[1]),
-                  0.5*(e[2]+e[3]), 0.5*(e[2]+e[3])])
+    vx, vy, vz = proj.transform_points(
+        ccrs.PlateCarree(), grid.node_lon[vidx], grid.node_lat[vidx]).T
+
+    e = np.array([np.min(vx), np.max(vx),
+                  np.min(vy), np.max(vy)])
+
+    cx, cy = proj.transform_point(
+        grid.face_lon[idx], grid.face_lat[idx],
+        ccrs.PlateCarree())
+    c = np.array([cx, cx, cy, cy])
     return (e-c)*zoom + c
 
 
@@ -226,11 +232,11 @@ def main(source_grid, target_grid, weights_file, center=None,
 
     if weights_file is None:
         if source_idx is not None:
-            extent = cell_extent(src_grid, source_idx, zoom)
-            ax.set_extent(extent, crs=ccrs.PlateCarree())
+            extent = cell_extent(src_grid, source_idx, proj, zoom)
+            ax.set_extent(extent, crs=proj)
         elif target_idx is not None:
-            extent = cell_extent(tgt_grid, target_idx, zoom)
-            ax.set_extent(extent, crs=ccrs.PlateCarree())
+            extent = cell_extent(tgt_grid, target_idx, proj, zoom)
+            ax.set_extent(extent, crs=proj)
     if source_idx is None and target_idx is None:
         ax.set_extent([center[0]-1000000*zoom, center[0]+1000000*zoom,
                        center[1]-1000000*zoom, center[1]+1000000*zoom], crs=proj)
