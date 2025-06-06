@@ -81,7 +81,7 @@ YAC contains three libraries: \ref yac_libs_core, \ref yac_libs_mci, and
 /**
  * \page yac_tools YAC tools
 
-All YAC tools are \ref installing_yac "build" together with
+All YAC tools are \ref installing_yac "built" together with
 the \ref yac_libs.
 
 The `*.x`-tools can be found in `<yac_build_dir>/tools` and the `*.py`-tools
