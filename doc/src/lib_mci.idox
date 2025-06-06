@@ -21,7 +21,7 @@ YAC MCI library can be found \ref pythonbindings "here"
 
 \subsection init_yac_detail_ Initialising YAC in complex setups
 
-I complex Earth system model configurations initialisation of MPI can be a
+In complex Earth system model configurations initialisation of MPI can be a
 difficult task, especially if a setup uses more than one coupling library or
 uses additional IO server components. How to handle these cases with YAC
 is discussed in detail \ref init_yac_detail "here".
