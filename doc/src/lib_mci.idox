@@ -28,7 +28,7 @@ is discussed in detail \ref init_yac_detail "here".
 
 \subsection instances_ YAC instances
 
-Within a coupled configuration, YAC supports the usage multiple independent
+Within a coupled configuration, YAC supports the usage of multiple independent
 YAC instances. This concept and its usage is explained \ref yinstance "here".
 
 \subsection page_raw_exchange_ Raw data exchange
