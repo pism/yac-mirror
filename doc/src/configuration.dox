@@ -175,7 +175,7 @@ make install
 
 \section building_yac_examples Examples
 
-By default together with the YAC library a couple of examples will be build.
+By default together with the YAC library a couple of examples will be built.
 They can be found in:
 
 `<yac_build_dir>/examples/<example_name>`
