@@ -347,3 +347,45 @@ cd <yaxt_build_dir>
 make install
 \endcode
 */
+
+\subsection building_yaxt_ubuntu Building on Ubuntu 24.04 (OpenMPI 4.1.6)
+
+Generate configure-script in source directory
+
+\code
+cd <yaxt_src_dir>
+./scripts/reconfigure
+\endcode
+
+Configure build directory
+
+\code
+cd <yaxt_build_dir>
+<yaxt_src_dir>/configure \
+  CC=mpicc \
+  FC=mpif90 \
+  MPI_LAUNCH="$(command -v mpirun) --oversubscribe" \
+  --prefix=<yaxt_inst_dir> \
+\endcode
+
+Build
+
+\code
+cd <yaxt_build_dir>
+make -j8
+\endcode
+
+Run tests
+
+\code
+cd <yaxt_build_dir>
+make -j8 check
+\endcode
+
+Install
+
+\code
+cd <yaxt_build_dir>
+make install
+\endcode
+*/
