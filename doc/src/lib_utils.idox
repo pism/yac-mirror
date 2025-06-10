@@ -3,7 +3,7 @@ the example are combined into the \ref yac_lib_utils "Utility library". This
 includes:
 
 - read of various grid file types
-- generation of regular gaussian and cubed sphere grids
+- generation of regular Gaussian and cubed sphere grids
 - VTK-file generation
 
 It has a C and \ref yac_utils.F90 "Fortran" interface. The C header

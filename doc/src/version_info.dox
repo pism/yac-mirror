@@ -484,7 +484,7 @@
    yac_cget_collection_size_name_instance)
 - adds optional maximum search distance to interpolation method 
   \ref interp_method_spmap
-- adds support for regular gaussian grids to weights2vtk tool
+- adds support for regular Gaussian grids to weights2vtk tool
 - some bug fixes
 
 \section version_250 Version 2.5.0 (May 2022)
