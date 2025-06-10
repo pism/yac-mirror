@@ -1088,6 +1088,9 @@ static void generate_interpolations(
     struct comp_grid_pair_config * curr_comp_grid_pair =
       &(curr_field_config->comp_grid_pair);
 
+    int is_source = curr_field_config->src_interp_config.field != NULL;
+    int is_target = curr_field_config->tgt_interp_config.field != NULL;
+
     int build_flag = 0;
 
     // if the current configuration differs from the previous one and the local
@@ -1218,8 +1221,6 @@ static void generate_interpolations(
       yac_interp_weights_data_free(interp_weights_data);
       yac_interp_weights_data_init(&interp_weights_data);
 
-      int is_target = 1;
-
       // generate interpolation
       if (curr_field_config->use_raw_exchange) {
         yac_interp_weights_get_interpolation_raw(
@@ -1241,9 +1242,6 @@ static void generate_interpolations(
             curr_field_config->yaxt_exchanger_name, is_target);
       }
     }
-
-    int is_source = curr_field_config->src_interp_config.field != NULL;
-    int is_target = curr_field_config->tgt_interp_config.field != NULL;
 
     if (curr_field_config->use_raw_exchange) {
 
