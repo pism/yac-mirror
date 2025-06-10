@@ -676,7 +676,7 @@ static void circle_clipping(
           }
           // special case:
           // no intersections between the two circles
-          // (can occure if one of the two circles is a latitude circle while
+          // (can occur if one of the two circles is a latitude circle while
           //  the other is a great circle)
           case (0): {
             num_edge_intersections = 0;

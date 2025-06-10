@@ -50,7 +50,7 @@ int main (void) {
   MPI_Datatype ddt = gen_ddt(MPI_COMM_WORLD);
 
   int count = 20705;
-  // in my tests for counts < 17403 the bug does not occure
+  // in my tests for counts < 17403 the bug does not occur
   // int count = 17403;
   size_t buffer_size = count * sizeof(struct datatype);
   struct datatype * send_buffer = malloc(buffer_size);

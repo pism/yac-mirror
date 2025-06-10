@@ -111,7 +111,7 @@ The method will then apply the selected weighting method to compute
 the interpolation stencil for all target points using the selected cells.
 
 This method produces results that are very similar to \ref interp_method_avg for
-cell-based source fields. The major differences occure close to grid or mask
+cell-based source fields. The major differences occur close to grid or mask
 edges, where the \ref interp_method_avg would fail. This property makes the Nearest
 Corner Cells interpolation method a good fallback option for point-based
 interpolation methods (e.g. \ref interp_method_avg or \ref interp_method_hcsbb).
@@ -833,7 +833,7 @@ is interpolated to a finer ocean grid missing the land cells. A
 
 \image html creep_src.png "Source field with target grid overlayed"
 
-The target field as a number of non-interpolated cells (grey cells) that occure
+The target field as a number of non-interpolated cells (grey cells) that occur
 due to mismatches between the source mask and the the target ocean grid. The
 creep fill interpolation method is one option to fill these cells.
 

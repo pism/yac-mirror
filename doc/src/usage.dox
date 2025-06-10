@@ -1946,7 +1946,7 @@ The second utility routine is the \c wait operation. It does not
 return until all active asynchronous data exchanges associated
 with the provided field have been completed. (This can easily
 result in a deadlock. The user has to make sure, that this does
-not occure.)
+not occur.)
 
 <div class="tabbed">
 
@@ -2012,7 +2012,7 @@ the field time step provided in the
 However, sometime it may be desirable to advance the internal clock
 without calling a data exchange operation, if it is save to do so.
 
-For each field it is possible to check the action that will occure
+For each field it is possible to check the action that will occur
 in the next call of a data exchange operation.
 
 If appropriate, the \c update operation can be executed instead of
