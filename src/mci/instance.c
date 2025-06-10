@@ -1078,7 +1078,6 @@ static void generate_interpolations(
   struct yac_interpolation_exchange * interp_exch = NULL;
   struct yac_interp_weights_data interp_weights_data;
   struct comp_grid_pair_config * prev_comp_grid_pair = NULL;
-  int comp_pair_available = 0;
 
   yac_interp_weights_data_init(&interp_weights_data);
 
@@ -1090,33 +1089,10 @@ static void generate_interpolations(
       &(curr_field_config->comp_grid_pair);
 
     int build_flag = 0;
-    // if the current comp pair is different from the previous one
-    // => generate a component pair communicator
-    if ((prev_comp_grid_pair == NULL) ||
-        (strcmp(prev_comp_grid_pair->config[0].comp_name,
-                curr_comp_grid_pair->config[0].comp_name) ||
-         strcmp(prev_comp_grid_pair->config[1].comp_name,
-                curr_comp_grid_pair->config[1].comp_name))) {
-
-      build_flag = 1;
-
-      int comp_is_available[2] =
-        {yac_component_config_contains_component(
-           instance->comp_config,
-           curr_comp_grid_pair->config[0].comp_name),
-         yac_component_config_contains_component(
-           instance->comp_config,
-           curr_comp_grid_pair->config[1].comp_name)};
-
-      // determine whether both components are available in the setup
-      yac_mpi_call(MPI_Allreduce(MPI_IN_PLACE, comp_is_available, 2,
-                                 MPI_INT, MPI_LOR, comm), comm);
-      comp_pair_available = comp_is_available[0] && comp_is_available[1];
-    }
 
     // if the current configuration differs from the previous one and the local
     // process is involved in this configuration
-    if (comp_pair_available &&
+    if ((prev_comp_grid_pair == NULL) ||
         (build_flag ||
          strcmp(prev_comp_grid_pair->config[0].grid_name,
                 curr_comp_grid_pair->config[0].grid_name) ||
@@ -1145,10 +1121,9 @@ static void generate_interpolations(
 
     // if the current source or target field data differes from the previous
     // one
-    if (comp_pair_available &&
-        (build_flag ||
-         compare_field_config_field_ids(
-           curr_field_config - 1, curr_field_config))) {
+    if (build_flag ||
+        compare_field_config_field_ids(
+          curr_field_config - 1, curr_field_config)) {
 
       build_flag = 1;
 
@@ -1187,10 +1162,9 @@ static void generate_interpolations(
 
     // if the current interpolation method stack differes from the previous
     // configuration
-    if (comp_pair_available &&
-        (build_flag ||
-         compare_field_config_interp_method(
-           curr_field_config - 1, curr_field_config))) {
+    if (build_flag ||
+        compare_field_config_interp_method(
+          curr_field_config - 1, curr_field_config)) {
 
       build_flag = 1;
 
@@ -1201,8 +1175,7 @@ static void generate_interpolations(
         curr_field_config->src_interp_config, interp_grid);
     }
 
-    if (comp_pair_available &&
-        (curr_field_config->src_interp_config.weight_file_name != NULL)) {
+    if (curr_field_config->src_interp_config.weight_file_name != NULL) {
 
       int src_comp_idx = field_configs[i].src_comp_idx;
 
@@ -1217,27 +1190,26 @@ static void generate_interpolations(
     // if the current weight reorder method differs from the previous
     // configuration
     // (use memcmp to compare frac_mask_fallback_value, because they can be nan)
-    if (comp_pair_available &&
-        (build_flag ||
-         (curr_field_config[-1].reorder_type !=
-          curr_field_config->reorder_type) ||
-         (curr_field_config[-1].collection_size !=
-          curr_field_config->collection_size) ||
-         (curr_field_config[-1].scale_factor !=
-          curr_field_config->scale_factor) ||
-         (curr_field_config[-1].scale_summand !=
-          curr_field_config->scale_summand) ||
-         ((curr_field_config[-1].yaxt_exchanger_name == NULL) !=
-          (curr_field_config->yaxt_exchanger_name == NULL)) ||
-         ((curr_field_config->yaxt_exchanger_name != NULL) &&
-          strcmp(curr_field_config[-1].yaxt_exchanger_name,
-                 curr_field_config->yaxt_exchanger_name)) ||
-         (curr_field_config[-1].use_raw_exchange !=
-          curr_field_config->use_raw_exchange) ||
-         memcmp(
-           &(curr_field_config[-1].frac_mask_fallback_value),
-           &(curr_field_config->frac_mask_fallback_value),
-           sizeof(double)))) {
+    if (build_flag ||
+        (curr_field_config[-1].reorder_type !=
+         curr_field_config->reorder_type) ||
+        (curr_field_config[-1].collection_size !=
+         curr_field_config->collection_size) ||
+        (curr_field_config[-1].scale_factor !=
+         curr_field_config->scale_factor) ||
+        (curr_field_config[-1].scale_summand !=
+         curr_field_config->scale_summand) ||
+        ((curr_field_config[-1].yaxt_exchanger_name == NULL) !=
+         (curr_field_config->yaxt_exchanger_name == NULL)) ||
+        ((curr_field_config->yaxt_exchanger_name != NULL) &&
+         strcmp(curr_field_config[-1].yaxt_exchanger_name,
+                curr_field_config->yaxt_exchanger_name)) ||
+        (curr_field_config[-1].use_raw_exchange !=
+         curr_field_config->use_raw_exchange) ||
+        memcmp(
+          &(curr_field_config[-1].frac_mask_fallback_value),
+          &(curr_field_config->frac_mask_fallback_value),
+          sizeof(double))) {
 
       yac_interpolation_delete(interp);
       interp = NULL;
@@ -1270,64 +1242,60 @@ static void generate_interpolations(
       }
     }
 
-    if (comp_pair_available) {
+    int is_source = curr_field_config->src_interp_config.field != NULL;
+    int is_target = curr_field_config->tgt_interp_config.field != NULL;
 
-      int is_source = curr_field_config->src_interp_config.field != NULL;
-      int is_target = curr_field_config->tgt_interp_config.field != NULL;
+    if (curr_field_config->use_raw_exchange) {
 
-      if (curr_field_config->use_raw_exchange) {
+      struct yac_interpolation_exchange * interp_exch_copy =
+        yac_interpolation_exchange_copy(interp_exch);
 
-        struct yac_interpolation_exchange * interp_exch_copy =
-          yac_interpolation_exchange_copy(interp_exch);
-
-        if (is_source) {
-          yac_set_coupling_field_put_op_raw(
-            curr_field_config->src_interp_config.field,
-            generate_event(
-              curr_field_config->src_interp_config.event_data),
-            interp_exch_copy);
-          yac_interpolation_exchange_inc_ref_count(interp_exch_copy);
-        }
-
-        if (is_target) {
-          struct yac_interp_weights_data interp_weights_data_copy =
-            yac_interp_weights_data_copy(interp_weights_data);
-          yac_set_coupling_field_get_op_raw(
-            curr_field_config->tgt_interp_config.field,
-            generate_event(
-              curr_field_config->tgt_interp_config.event_data),
-            interp_exch_copy, interp_weights_data_copy);
-          yac_interpolation_exchange_inc_ref_count(interp_exch_copy);
-        }
-
-        yac_interpolation_exchange_delete(
-          interp_exch_copy, "generate_interpolations");
-
-      } else {
-
-        struct yac_interpolation * interp_copy = yac_interpolation_copy(interp);
-
-        if (is_source) {
-          yac_set_coupling_field_put_op(
-            curr_field_config->src_interp_config.field,
-            generate_event(
-              curr_field_config->src_interp_config.event_data),
-            interp_copy);
-          yac_interpolation_inc_ref_count(interp_copy);
-        }
-
-        if (is_target) {
-          yac_set_coupling_field_get_op(
-            curr_field_config->tgt_interp_config.field,
-            generate_event(
-              curr_field_config->tgt_interp_config.event_data),
-            interp_copy);
-          yac_interpolation_inc_ref_count(interp_copy);
-        }
-
-        yac_interpolation_delete(interp_copy);
+      if (is_source) {
+        yac_set_coupling_field_put_op_raw(
+          curr_field_config->src_interp_config.field,
+          generate_event(
+            curr_field_config->src_interp_config.event_data),
+          interp_exch_copy);
+        yac_interpolation_exchange_inc_ref_count(interp_exch_copy);
       }
 
+      if (is_target) {
+        struct yac_interp_weights_data interp_weights_data_copy =
+          yac_interp_weights_data_copy(interp_weights_data);
+        yac_set_coupling_field_get_op_raw(
+          curr_field_config->tgt_interp_config.field,
+          generate_event(
+            curr_field_config->tgt_interp_config.event_data),
+          interp_exch_copy, interp_weights_data_copy);
+        yac_interpolation_exchange_inc_ref_count(interp_exch_copy);
+      }
+
+      yac_interpolation_exchange_delete(
+        interp_exch_copy, "generate_interpolations");
+
+    } else {
+
+      struct yac_interpolation * interp_copy = yac_interpolation_copy(interp);
+
+      if (is_source) {
+        yac_set_coupling_field_put_op(
+          curr_field_config->src_interp_config.field,
+          generate_event(
+            curr_field_config->src_interp_config.event_data),
+          interp_copy);
+        yac_interpolation_inc_ref_count(interp_copy);
+      }
+
+      if (is_target) {
+        yac_set_coupling_field_get_op(
+          curr_field_config->tgt_interp_config.field,
+          generate_event(
+            curr_field_config->tgt_interp_config.event_data),
+          interp_copy);
+        yac_interpolation_inc_ref_count(interp_copy);
+      }
+
+      yac_interpolation_delete(interp_copy);
     }
 
     prev_comp_grid_pair = curr_comp_grid_pair;
