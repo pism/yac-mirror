@@ -610,10 +610,10 @@ the hydrological discharge. This quantity is provided on selected
 cells at the coastline. In
 [ICON](https://code.mpimet.mpg.de/projects/iconpublic), the
 discharge is assembled at coastal land cells and then stored on
-the nearest ocean cells on the donor grid. The goal of all other
+the nearest ocean cells on the source grid. The goal of all other
 interpolation schemes is to generate an interpolation for target
 cells. In contrast to that, this method aims to be mass conserving
-and not to loose any water from the donor cells.
+and not to loose any water from the source cells.
 
 \image html runoff_atm.png "Source field from atmosphere on ocean coast cells"
 
