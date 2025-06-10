@@ -590,8 +590,8 @@ This method supports source fields that are defined on cells.
 
 For each source cell this method searches for the nearest target cell.
 If set, it will discard all target cells that are further away then the
-user provided maximum search distance. The source cell data is then
-distributed to all non-masked targets that are within the user provided
+user-provided maximum search distance. The source cell data is then
+distributed to all non-masked targets that are within the user-provided
 spread distance around the initially found target cell. If multiple
 source cells contribute to a target cell, their contributions are
 summed up. Target cells not associated with any source cell will not
@@ -923,7 +923,7 @@ This interpolation method allows the user to compute the interpolation
 weight at runtime and provide them to YAC to be used for the coupling.
 
 The interpolation method first searches for matching source cells for all
-target points that have to be interpolated. Afterwards a user provided
+target points that have to be interpolated. Afterwards a user-provided
 weight computation function (\ref yac_func_compute_weights) is called for all
 of these target points on the processes which have the required sources
 cell in their local grid data. The weights returned by this function will

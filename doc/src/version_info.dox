@@ -147,7 +147,7 @@
   (\ref yac_basic_grid_compute_cell_areas, \ref yac_ccompute_grid_cell_areas,
    \ref yac::yac_fcompute_grid_cell_areas "yac_fcompute_grid_cell_areas", and
    \ref yac.Grid.compute_grid_cell_areas)
-- adds debug options which writes out all user provided definitions
+- adds debug options which writes out all user-provided definitions
   (components, grid, field)
   - configurable via configuration file (\ref yaml_include_definitions)
   - new "include_definitions"-argument for interfaces

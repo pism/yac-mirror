@@ -89,7 +89,7 @@ Alternatively, the call to \ref yac_cinit could be replaced with
 them from all other collective calls except for the \ref yac_cfinalize at the
 end of the run.
 
-\subsubsection yinstance_example_other_single_comm User provided communicator
+\subsubsection yinstance_example_other_single_comm User-provided communicator
 
 In case a MPI communicator that only contains the Atmosphere and Ocean
 processes is available before YAC is initialised (e.g. by some other MPI Handshake),
