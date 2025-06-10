@@ -401,7 +401,7 @@ grid corners, cells, or edges.
 
 For each target point, this method searches for the "n" nearest source
 points. Using the weighting method selected by the user, the
-interpolation stencil will be generated from the found source points.
+interpolation stencil will be generated from the identified source points.
 
 Grid connection information is not taken into account by this
 interpolation method.
