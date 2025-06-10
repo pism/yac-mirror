@@ -104,7 +104,7 @@ void yac_interp_weights_write_to_file(
  * @remark if frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE, dynamic
  *         fractional masking will be used
  * @remark all target field values, whose source points are not masked by
- *         the fractional mask, that receive a interpolation value, which is
+ *         the fractional mask, that receive an interpolation value, which is
  *         not a fixed value will by scaled by the following formula:\n
  *         y = scaling_factor * x + scaling_summand
  * @remark if yaxt_exchanger_name == NULL, the default exchanger will be used

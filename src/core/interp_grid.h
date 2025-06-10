@@ -12,7 +12,7 @@
 struct yac_interp_grid;
 
 /**
- * generate a interpolation grid
+ * generate an interpolation grid
  * @param[in] grid_pair      distributed grid pair
  * @param[in] src_grid_name  name of the source grid
  * @param[in] tgt_grid_name  name of the target grid

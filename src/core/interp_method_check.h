@@ -17,7 +17,7 @@ typedef void (*func_do_search)(yac_int const * global_ids,
   double const (*coordinates_xyz)[3], size_t count, void * user_data);
 
 /**
- * constructor for a interpolation method of type interp_method_check
+ * constructor for an interpolation method of type interp_method_check
  * @param[in] constructor_callback  pointer to routine that is called in
  *                                  \ref yac_interp_method_check_new
  * @param[in] constructor_user_data pointer passed to constructor_callback when

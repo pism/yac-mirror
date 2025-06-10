@@ -11,7 +11,7 @@ YAC implements a number of interpolation methods. All available
 interpolation methods are compatible with all grids supported
 by YAC. An interpolation that is defined in the coupling
 configuration (generated through the interface and/or read in from a
-\ref yaml_file "configuration file") consists of a interpolation
+\ref yaml_file "configuration file") consists of an interpolation
 stack (\ref interp_stack), which in turn consists of a number of
 interpolation methods.
  

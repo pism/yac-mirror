@@ -40,7 +40,7 @@ char * yac_yaml_emit_coupling(
   int include_definitions);
 
 /**
- * Parse a "0"-terminated string that contains a interpolation stack
+ * Parse a "0"-terminated string that contains an interpolation stack
  * configuration
  *
  * @param[in] interp_stack_config string containing interpolation stack

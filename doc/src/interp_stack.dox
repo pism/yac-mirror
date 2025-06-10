@@ -128,7 +128,7 @@ interpolation:
 
 \subsubsection desc_conservative_2nd_1st Description
 
-A interpolation stack for conservative interpolation. It first tries to
+An interpolation stack for conservative interpolation. It first tries to
 interpolate using a second order conservative method. It uses a bigger
 stencil, which can fail at the edges of grids or masks. As a backup
 a first order conservative method is used. It is more robust than the 2nd

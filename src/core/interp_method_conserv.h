@@ -28,7 +28,7 @@ enum yac_interp_method_conserv_normalisation {
 #define YAC_INTERP_CONSERV_NORMALISATION_DEFAULT (0)
 
 /**
- * constructor for a interpolation method of type interp_method_conserv
+ * constructor for an interpolation method of type interp_method_conserv
  * @param[in] order            1st or 2nd order remapping
  * @param[in] enforced_conserv enforce conservation by correcting truncation errors
  * @param[in] partial_coverage if == 0, target cells that are not completely

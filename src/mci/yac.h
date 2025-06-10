@@ -3239,7 +3239,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
 */
      void yac_cfree_interp_stack_config(int interp_stack_config_id);
 
-/** adds average interpolation to the bottom of a interpolation stack
+/** adds average interpolation to the bottom of an interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] reduction_type         reduction type
      @param[in] partial_coverage       allow partial coverage
@@ -3275,7 +3275,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
                                             double max_search_distance,
                                             double scale);
 
-/** adds rbf interpolation to the bottom of a interpolation stack
+/** adds rbf interpolation to the bottom of an interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] n                      number of nearest neighbour points
      @param[in] max_search_distance    maximum search distance for each point
@@ -3288,7 +3288,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
                                             double max_search_distance,
                                             double scale);
 
-/** adds conservative interpolation to the bottom of a interpolation stack
+/** adds conservative interpolation to the bottom of an interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] order                  first or second order
      @param[in] enforced_conserv       enforce local conservation
@@ -3303,7 +3303,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
        int normalisation);
 
 /** adds source point mapping interpolation to the bottom
-    of a interpolation stack
+    of an interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] spread_distance        spread distance (in rad)
      @param[in] max_search_distance    maximum search distance (in rad)
@@ -3343,13 +3343,13 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
        char const * tgt_varname,
        int tgt_min_global_id);
 
-/** adds HCSBB interpolation to the bottom of a interpolation stack
+/** adds HCSBB interpolation to the bottom of an interpolation stack
      @param[in] interp_stack_config_id interpolation stack
 */
      void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id);
 
 /** adds user weight file interpolation to the bottom
-    of a interpolation stack
+    of an interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] filename               weight file name
      @remark YAC will read the weight file in parallel.
@@ -3360,7 +3360,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
        int interp_stack_config_id, char const * filename);
 
 /** adds user weight file interpolation to the bottom
-    of a interpolation stack
+    of an interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] filename               weight file name
      @param[in] on_missing_file        specifies how YAC should behave if no
@@ -3375,14 +3375,14 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
        int interp_stack_config_id, char const * filename,
        int on_missing_file, int on_success);
 
-/** adds fixed interpolation to the bottom of a interpolation stack
+/** adds fixed interpolation to the bottom of an interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] value                  fixed value
 */
      void yac_cadd_interp_stack_config_fixed( int interp_stack_config_id,
                                               double value);
 
-/** adds fixed interpolation to the bottom of a interpolation stack
+/** adds fixed interpolation to the bottom of an interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] constructor_key        key provided to
                                        \ref yac_interp_method_check_add_constructor_callback
@@ -3395,14 +3395,14 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
                                               char const * constructor_key,
                                               char const * do_search_key);
 
-/** adds creep interpolation to the bottom of a interpolation stack
+/** adds creep interpolation to the bottom of an interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] creep_distance         creep distance
 */
      void yac_cadd_interp_stack_config_creep( int interp_stack_config_id,
                                               int creep_distance);
 
-/** adds user callback interpolation to the bottom of a interpolation stack
+/** adds user callback interpolation to the bottom of an interpolation stack
      @param[in] interp_stack_config_id   interpolation stack
      @param[in] func_compute_weights_key key provided to
                                          \ref yac_cadd_compute_weights_callback
@@ -3507,7 +3507,7 @@ typedef void (*yac_func_compute_weights)(
        void * user_data,
        char const * key);
 
-/** generate a interpolation stack from a "0" terminated string that contains a
+/** generate an interpolation stack from a "0" terminated string that contains a
  *  YAML formated description of the stack
 
      @param[in]  interp_stack_config    interpolation stack description
@@ -3516,7 +3516,7 @@ typedef void (*yac_func_compute_weights)(
      void yac_cget_interp_stack_config_from_string_yaml(
        char const * interp_stack_config, int * interp_stack_config_id);
 
-/** generate a interpolation stack from a "0" terminated string that contains a
+/** generate an interpolation stack from a "0" terminated string that contains a
  *  JSON formated description of the stack
 
      @param[in]  interp_stack_config    interpolation stack description
