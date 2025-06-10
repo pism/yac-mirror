@@ -34,9 +34,9 @@ of an interpolation.
 The \ref interp_method_fixed will assign a fixed value to all remaining
 target points in a stack. It can be used for example to mark target points,
 which could not be interpolated by the other methods in the stack.
-Since \ref interp_method_fixed will always successfully process all
-remaining target point, it does not make sense the other
-\ref interp_methods "interpolation methods" afterwards in the stack.
+Since \ref interp_method_fixed always successfully processes all
+remaining target points, it does not make sense to use other
+\ref interp_methods "interpolation methods" afterward in the stack.
 
 \section examples Example interpolation stacks
 
