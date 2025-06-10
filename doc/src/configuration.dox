@@ -26,6 +26,8 @@
     - Only required for \ref yac_lib_mci.
   - Autoconf
     - Only required for configuration if you are not using a release (e.g., develop version).
+  - Doxygen (recommended version 1.11.0, check `doxygen --version`)
+    - Only required if you want to build the documentation via `doxygen doc/Doxyfile`
 
 \section getting_yac Getting YAC
 
