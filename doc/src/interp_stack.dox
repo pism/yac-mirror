@@ -130,11 +130,11 @@ interpolation:
 
 An interpolation stack for conservative interpolation. It first tries to
 interpolate using a second order conservative method. It uses a bigger
-stencil, which can fail at the edges of grids or masks. As a backup
-a first order conservative method is used. It is more robust than the 2nd
-order. It is followed by a n-nearest neighbor method for all remaining cells.
-The fixed method is not required as nnn will already fill all remaining data
-points. It is for safety in case the nnn fails for some reason.
+stencil, which can fail at the edges of grids or masks. As a backup,
+a first-order conservative method is used. It is more robust than the
+second-order method. It is followed by a n-nearest neighbor method for all
+remaining cells. The fixed method is not required as nnn will already fill all
+remaining data points. It is for safety in case the nnn fails for some reason.
 
 \subsubsection yaml_conservative_2nd_1st YAML
 
