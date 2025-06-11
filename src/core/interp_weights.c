@@ -816,7 +816,7 @@ static void yac_interp_weights_redist_fixed(
 
   // if a process is not a target, but there are stencils available for it,
   // ignore them
-  for (int i = 0; i < comm_size; ++i) if (!target_flag) sendcounts[i] = 0;
+  for (int i = 0; i < comm_size; ++i) if (!target_flag[i]) sendcounts[i] = 0;
 
   yac_generate_alltoallv_args(
     1, sendcounts, recvcounts, sdispls, rdispls, comm);
