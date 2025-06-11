@@ -46,14 +46,14 @@ All ranks provided in the options refer to ranks in \c MPI_COMM_WORLD.
 - **YAC_IO_RANK_LIST**=\<rank list\>
 
   The *rank list* contains a comma seperated list of all ranks, which
-  will be considered for access the file system while doing parallel IO.
+  will be allowed to access the file system while doing parallel IO.
 
   By default this list contains all ranks.
 
 - **YAC_IO_RANK_EXCLUDE_LIST**=\<rank list\>
 
   The *rank list* contains a comma seperated list of all ranks, which
-  will be excluded from accessing the file system when doing parallel IO.
+  will be excluded access to the file system when doing parallel IO.
 
   By default this list is empty.
 
