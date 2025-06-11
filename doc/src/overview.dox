@@ -4,16 +4,18 @@
 
 /*! @page overview Interface Overview
 
-<p>The coupling and associated tasks can be grouped into four different phases, the
-initialisation and definition phase; the neighbourhood search and calculation of
-interpolation weights; the data exchange; and the finalisation of the coupling.</p>
+<p>The coupling and associated tasks can be grouped into four different phases
+-# the initialisation and definition phase,
+-# the neighbourhood search and calculation of interpolation weights,
+-# the data exchange,
+-# and the finalisation of the coupling.</p>
 
-<p>In the initialisation phase the grids and coupling fields are defined by the user
-via the user interfaces. The initialisation and definition phase is terminated with
-a single command which at the same time invokes the neighbourhood search and
-calculation of weights. The data exchange consists of pairs of calls to send and
-receive routines while the end of the coupling is announced with a single finalising
-call.</p>
+<p>In the *initialisation and definition phase* the grids and coupling fields
+are defined by the user via the user interfaces. This phase is terminated with
+a single command which at the same time invokes the next phase -- *the 
+neighbourhood search and calculation of weights*. The *data exchange* consists
+of pairs of calls to send and receive routines while the *finalization of the
+coupling* is announced with a single finalising call.</p>
 
 \startuml
 box Component 1

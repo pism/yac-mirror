@@ -7,12 +7,12 @@
 
    \tableofcontents
 
-\section phase_init The Initialisation Phase
+\section phase_init The initialisation phase
 
 \anchor phase_init_desc
 There are multiple methods to initialise YAC (more details:
 \ref init_yac_detail). The basic method, which is collective
-for all processes in MPI_COMM_WORLD is:
+for all processes in `MPI_COMM_WORLD` is:
 
 <div class="tabbed">
 
@@ -154,25 +154,25 @@ the interface.
 </div>
 
 A coupled run configuration may consist of multiple executables or programs,
-e.g. model_a.x and model_b.x. If the processes of a single excutable have to
+e.g. `model_a.x` and `model_b.x`. If the processes of a single excutable have to
 register multiple components, these processes may required their own
 individual communicator that contain only the processes of their respective
 executable in order to be able to determine the component associated to
 each process.
 
 \ref init_yac_detail contains more information on how to handle more complex
-setups such as the one described above.
+setups than the one described above.
 
-\section phase_def The Definition Phase
+\section phase_def The definition phase
 
-\subsection phase_def_comp Component Definition
+\subsection phase_def_comp Component definition
 
 \anchor phase_def_comp_desc
 Each process can be part of zero, one, or more components.
 The components are identified by a unique component name.
 The definition of the component associated with each process is
 a collective call for all processes in the communicator passed to the
-\ref phase_init_desc "initialisation routine" (or MPI_COMM_WORLD
+\ref phase_init_desc "initialisation routine" (or `MPI_COMM_WORLD`
 if none was provided) and is called once.
 For each defined component an ID is returned, which is used in
 subsequent calls to identify the respective component.
@@ -222,6 +222,10 @@ subsequent calls to identify the respective component.
     CALL yac_fdef_comps ( 2,          & ! [IN]
                           comp_names, & ! [IN]
                           comp_ids )    ! [OUT]
+  \endcode
+- <b class="tab-title">Python</b>
+  \code{.py}
+    component = yac_instance.def_comps ( ["ocean", "carbon"] )
   \endcode
 
 </div>
@@ -319,7 +323,7 @@ called after collective component definition is finished.
 
 </div>
 
-\subsection phase_def_grid Grid Definition
+\subsection phase_def_grid Grid definition
 
 YAC requires the user to provide basic informations about the grids used
 in the coupling. This information consists of the geographical locations
@@ -419,7 +423,7 @@ Generate for each edge a tuple containing the local indices of the adjacent
 vertices (lowest index first). Sort this list by the vertex indices; this
 gives the the local order of edges.
 
-\subsection phase_def_point Point Definition
+\subsection phase_def_point Point definition
 
 \anchor phase_def_point_desc
 If data do not represent values of the complete cell, it is possible to
@@ -573,7 +577,7 @@ put/get/exchange operation.
 
 </div>
 
-\subsection phase_def_mask Definition of Masks
+\subsection phase_def_mask Definition of masks
 
 \anchor phase_def_mask_def_desc
 While core masks are supposed to allow YAC to differentiate between
@@ -710,7 +714,7 @@ set when defining them.
 
 </div>
 
-\subsection phase_def_field Definition of Coupling Fields
+\subsection phase_def_field Definition of coupling fields
 
 \anchor phase_def_field_desc
 A field consists of one or more \ref phase_def_point "point sets" and
@@ -1650,23 +1654,23 @@ YAC will write out the grid data of the specified grid
 
 \section phase_exchange Data Exchange
 
-For sending of data YAC provides a \c put operation. If
+For sending of data YAC provides a `put` operation. If
 `mapping_on_source` is used, this call is collective for all
 source processes. The sending of data to the target processes is
 done using non-blocking MPI function calls. Thus, the routine
 returns even if the data have not been transfered to the
 receiver. The data are buffered internally and the user is free to
-reuse the send_field buffer for a next message. However, a \c put will
-always wait until the previous \c put for the same field has been
+reuse the `send_field` buffer for a next message. However, a `put` will
+always wait until the previous `put` for the same field has been
 completed.
 
 Depending on the coupling configuration, the data provided through
-the \c put operation may be received by one or more \c get operations. In case
-no couple is defined for the field, the \c put can even return without
+the `put` operation may be received by one or more `get` operations. In case
+no couple is defined for the field, the `put` can even return without
 any data being sent.
 
-In the most common use case the source data provided in the \c put
-operation is redistributed, interpolated and received by the \c get
+In the most common use case the source data provided in the `put`
+operation is redistributed, interpolated and received by the `get`
 operation. In some special cases it may be desirable that YAC only
 redistributs the source data to the target processes and does not apply
 the interpolation, because the user may choose do this on his own. This
@@ -1752,16 +1756,16 @@ approach is supported by YAC in form of the
 
 </div>
 
-The receiving of data is implemented as a \c get operation.
+The receiving of data is implemented as a `get` operation.
 YAC provides a sychronous and an asynchronous version.
 The sychronous one will return after all required data has been
 received. The asynchronous version will return immediately and will
 receive the data in the background. Only after the user has made
-sure that an asynchronous \c get operation has been completed, it
-is save to access the buffers provided to the respective \c get call
+sure that an asynchronous `get` operation has been completed, it
+is save to access the buffers provided to the respective `get` call
 (see \ref phase_data_exchange_comp_async).
 
-If no couple is defined for the field, the \c get will return
+If no couple is defined for the field, the `get` will return
 without any changes to the receiving field data array.
 
 <div class="tabbed">
@@ -1816,9 +1820,9 @@ without any changes to the receiving field data array.
 
 </div>
 
-In addition to the \c put and \c get operation, YAC also provides an
-\c exchange operation. This can be used in case of a bi-directional
-exchange. It executes a \c put and \c get operation at the same time
+In addition to the `put` and `get` operation, YAC also provides an
+`exchange` operation. This can be used in case of a bi-directional
+exchange. It executes a `put` and `get` operation at the same time
 and returns after both have been completed. By combining both
 operations, the internal buffer usage is more efficient.
 
@@ -1912,7 +1916,7 @@ operations, the internal buffer usage is more efficient.
 There are two utility routines that help working with asynchronous
 data exchanges.
 
-The \c test operation checks whether for a provided field an
+The `test` operation checks whether for a provided field an
 asynchronous data exchange operation is still active.
 
 <div class="tabbed">
@@ -2004,8 +2008,8 @@ exchange call. The possible values are as follows:
 
 \subsection phase_data_exchange_advance_with_exchange Advancing internal clock without data exchange operation
 
-YAC has for each field an internal event timer. With each \c put,
-\c get, or \c exchange operation call it is advanced according to
+YAC has for each field an internal event timer. With each `put`,
+`get`, or `exchange` operation call it is advanced according to
 the field time step provided in the
 \ref phase_def_field "field definition".
 
