@@ -173,6 +173,64 @@ cd <yac_build_dir>
 make install
 \endcode
 
+\subsection building_yac_ubuntu Building on Ubuntu 24.04 (OpenMPI 4.1.6)
+
+\code
+cd <yac_src_dir>
+test -f ./configure || ./autogen.sh
+\endcode
+
+Configure build directory (with external libmtime and LAPACK)
+
+\code
+cd <yac_build_dir>
+<yac_src_dir>/configure \
+        CC=mpicc \
+        FC=mpif90 \
+        --enable-mpi-checks \
+        --enable-silent-rules \
+        --enable-concurrent-mpi-tests \
+        --enable-python-bindings \
+        --with-yaxt-root=<yaxt_inst_dir> \
+        CFLAGS="-g -Wall" \
+        FCFLAGS="-g -Wall -fimplicit-none" \
+        MPI_LAUNCH="$(command -v mpirun) --oversubscribe" \
+        --prefix=<yac_inst_dir> \
+\endcode
+
+Build
+
+\code
+cd <yac_build_dir>
+make -j8
+\endcode
+
+Run tests
+
+\code
+cd <yac_build_dir>
+make -j8 check
+\endcode
+
+Install
+
+\code
+cd <yac_build_dir>
+make install
+\endcode
+
+\note
+Instead of setting `MPI_LAUNCH` during configuration above, you can configure your MPI to use the `--oversubscribe` option per default.
+- OpenMPI 4 and earlier: Create the file `$HOME/.openmpi/mca-params.conf` and insert the following lines:
+```
+rmaps_base_oversubscribe=1
+orte_create_session_dirs=1
+```
+- OpenMPI 5: Create the file `$HOME/.prte/mca-params.conf` and insert the line:
+```
+rmaps_default_mapping_policy = :oversubscribe
+```
+
 \section building_yac_examples Examples
 
 By default together with the YAC library a couple of examples will be built.
@@ -346,7 +404,6 @@ Install
 cd <yaxt_build_dir>
 make install
 \endcode
-*/
 
 \subsection building_yaxt_ubuntu Building on Ubuntu 24.04 (OpenMPI 4.1.6)
 
@@ -388,4 +445,16 @@ Install
 cd <yaxt_build_dir>
 make install
 \endcode
+
+\note
+Instead of setting `MPI_LAUNCH` during configuration above, you can configure your MPI to use the `--oversubscribe` option per default.
+- OpenMPI 4 and earlier: Create the file `$HOME/.openmpi/mca-params.conf` and insert the following lines:
+```
+rmaps_base_oversubscribe=1
+orte_create_session_dirs=1
+```
+- OpenMPI 5: Create the file `$HOME/.prte/mca-params.conf` and insert the line:
+```
+rmaps_default_mapping_policy = :oversubscribe
+```
 */
