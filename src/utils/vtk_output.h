@@ -74,7 +74,7 @@ void yac_vtk_write_point_data_ll(
  * @param[in] num_points_per_cell contains contains for each cell the number of corners it is made up of
  * @param[in] num_cells number of cells
  *
- * \remark the indices in cell_corners refere to the index in points array passed to
+ * \remark the indices in cell_corners refer to the index in points array passed to
  *         \ref yac_vtk_write_point_data
  * \remark the size of num_points_per_cell should be num_cells
  * \remark the size of cell_corners is the sum of all num_points_per_cell[i] for 0<=i<num_cells
