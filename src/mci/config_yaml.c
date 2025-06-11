@@ -2184,7 +2184,7 @@ struct yac_interp_stack_config *
   char const * routine_name =
     "yac_yaml_parse_interp_stack_config_string";
   char const * yaml_filename =
-    "user provided interp stack config string";
+    "user-provided interp stack config string";
 
   YAML_ASSERT(
     str_interp_stack_config != NULL, "interpolation stack string is NULL");
