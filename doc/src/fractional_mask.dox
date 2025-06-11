@@ -117,11 +117,11 @@ values assigned to these three corners are:\n
 
 In order to use dynamic fractional masking, the user has to explicitly
 enable it (see \ref phase_enable_frac_mask "Enabling dynamic fractional masking").
-This is only possible for field that have already been defined
+This is only possible for fields that have already been defined
 (see \ref phase_def_field).
 
-If a field was enabled for dynamic fractional masking, the user has to
-provide a mask for all field values in all exchanges, where this field
+If a field has been enabled for dynamic fractional masking, the user must
+provide a mask for all field values in every exchange where the field
 is used as a source (see \ref yac_cput_frac, \ref yac_cput_frac_,
 \ref yac_cput_frac_ptr_, \ref yac_cexchange_frac, \ref yac_cexchange_frac_,
 \ref yac_cexchange_frac_ptr_, \ref yac::yac_fput "yac_fput_frac_*",
