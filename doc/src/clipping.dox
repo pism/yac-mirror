@@ -5,8 +5,6 @@
 /**
  * \page clipping Polygon clipping in YAC
 
-\author Moritz Hanke (Deutsches Klimarechenzentrum Hamburg)
-
 The actual polygon clipping in YAC is done by the routine
 \ref point_list_clipping. The algorithm being used is based on the
 Sutherland-Hodgman algorithm. It supports polygons that contain edges which can
