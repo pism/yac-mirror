@@ -1328,9 +1328,9 @@ synchronised their definitions).
 
 \subsection phase_add_def Additional Definitions
 
-After \ref phase_sync_def "the synchronisation of definitions",
-processes have the option to query the definitons done by all
-processes.
+Following \ref phase_sync_def "the synchronisation of definitions",
+each processes can access and query the definitions provided by all
+others.
 
 YAC provides a number of routines for this task.
 
