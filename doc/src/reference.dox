@@ -3,9 +3,13 @@
 # SPDX-License-Identifier: CC-BY-4.0
 
 /**
- * \page reference The YAC interface reference (C: yac.h; Fortran: yac_global.F90 and yac_module.F90; Python: yac.pyx)
+ * \page reference Interface Reference
 
    \tableofcontents
+
+This page provides an overview of the C, Fortran, and Python interface of YAC.
+The API functions can be accessed through `yac.h`, `yac_global.F90`, and
+`yac.pyx`, respectively.
 
 \section routine_ref_init Initialisation
 

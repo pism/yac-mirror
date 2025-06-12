@@ -37,7 +37,7 @@ Since \ref interp_method_fixed will always successfully process all
 remaining target point, it does not make sense the other
 \ref interp_methods "interpolation methods" afterwards in the stack.
 
-\section examples Example interpolation stacks
+\section interpolation_examples Example interpolation stacks
 
 \subsection example_avg_fixed Average + Fixed
 

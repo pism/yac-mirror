@@ -11,14 +11,8 @@
   <!-- Navigation index tabs for HTML output -->
   <navindex>
     <tab type="mainpage" visible="yes" title=""/>
-    <tab type="usergroup" title="Shortcuts">
-      <tab type="user" url="@ref usage" title="Interface Guide"/>
-      <tab type="user" url="@ref reference" title="Interface Reference"/>
-      <tab type="user" url="@ref yaml_file" title="YAML Configuration file"/>
-      <tab type="user" url="@ref interp_methods" title="Interpolation Methods"/>
-    </tab>
-    <tab type="examples" visible="yes" title="" intro=""/>
     <tab type="pages" visible="yes" title="" intro=""/>
+    <tab type="examples" visible="yes" title="" intro=""/>
     <tab type="topics" visible="no" title="" intro=""/>
     <tab type="modules" visible="yes" title="" intro="">
       <tab type="modulelist" visible="yes" title="" intro=""/>
