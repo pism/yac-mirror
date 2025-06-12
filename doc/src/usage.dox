@@ -1100,7 +1100,7 @@ If an interpolation stack is not needed anymore, it can be freed.
 Once the \ref phase_def_couple_stack "interpolation stack" is defined,
 it can be used in any number of couple definitions.
 
-It is sufficient to define a couples on a single process. It will be
+It is sufficient to define a couple on a single process. It will be
 synchronised to all other processes at
 \ref phase_sync_def "synchronisation of definitions" and/or
 \ref phase_enddef "the end of the definitions". However, if a couple
