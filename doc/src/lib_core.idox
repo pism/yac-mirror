@@ -1,4 +1,4 @@
-The \ref yac_lib_core "YAC Core library" contains all functionallity required
+The \ref yac_lib_core "YAC core library" contains all functionallity required
 for generating weights and doing basic exchanges using them.
 
 It has a low-level C and \ref yac_core.F90 "Fortran" interface. The C header
