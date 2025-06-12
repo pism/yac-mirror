@@ -318,7 +318,7 @@
 - improve \ref plot_weights.py
   - support for SCRIP formated grid files
 - makes ranks doing I/O configurable (see \ref io_config_detail)
-- add support for reading yaml configuration in python
+- add support for reading yaml configuration in Python
 
 \section version_302 Version 3.0.2 (Aug 2023)
 
@@ -402,7 +402,7 @@
 - new constants in interface
   - calendar types
   - time unit types
-- improvement of python support
+- improvement of Python support
   - new \ref yac.Grid.set_core_mask
   - new \ref yac.Points.set_mask
   - improves cleanup of yac instances

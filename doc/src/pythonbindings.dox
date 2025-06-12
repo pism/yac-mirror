@@ -96,7 +96,7 @@ Note: The Python binding coroutines do not depend on `asyncio` and can
 also be used with other coroutine frameworks.
 
 \section python_logging Logging
-built-in the python `logging` package into the python bindings.
+Built-in the Python `logging` package into the Python bindings.
 Most log records are triggered on the level `DEBUG`.
 Note that due to a limitation in `cython` the stack information that is passed to the logger is wrong (i.e. filename, module, etc.)
 

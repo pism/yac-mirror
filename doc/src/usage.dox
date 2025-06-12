@@ -232,7 +232,7 @@ subsequent calls to identify the respective component.
 
 Once, all components have been defined, a component communicator can be
 retrieved for each component identified by its local comp ID. In case of
-python a `mpi4py` communicator can be obtained.
+Python a `mpi4py` communicator can be obtained.
 
 <div class="tabbed">
 
@@ -1816,7 +1816,7 @@ without any changes to the receiving field data array.
   Preallocating the buffer is optional. Also `None` (default argument) can be passed.
   In that case a buffer in the correct size is allocated.
   See also \ref python_async for an example how to use the
-  python coroutines interface.
+  Python coroutines interface.
 
 </div>
 
@@ -1970,7 +1970,7 @@ not occur.)
     print("Last async operation has been completed.")
   \endcode
   See also \ref python_async for an example how to use the
-  python coroutines interface.
+  Python coroutines interface.
 
 </div>
 
