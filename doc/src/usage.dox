@@ -431,7 +431,7 @@ define sets of points. Here we specify points at some location (in radian)
 inside of a cell (location can be \ref YAC_LOCATION_CELL,
 \ref YAC_LOCATION_CORNER, or \ref YAC_LOCATION_EDGE).
 
-As for the grid defintion, there are multiple routines for defining
+As for the grid definition, there are multiple routines for defining
 points. For an unstructured grid points at the center of each cell may
 be defined as follows:
 
@@ -1582,7 +1582,7 @@ of weight files, if applicable.
 
 </div>
 
-\subsection phase_enddef_write_config Writing of defintion to file
+\subsection phase_enddef_write_config Writing of definition to file
 
 Since the coupling configuration of a run can be configured through
 various means (multiple configuration files and through the user

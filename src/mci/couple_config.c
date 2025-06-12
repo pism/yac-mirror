@@ -590,7 +590,7 @@ static void yac_couple_config_field_couple_merge(
   YAC_ASSERT_F(
     a->enforce_write_weight_file == b->enforce_write_weight_file,
     "ERROR(yac_couple_config_field_couple_merge): "
-    "inconsistent defintion of enforce_write_weight_file (%d != %d)",
+    "inconsistent definition of enforce_write_weight_file (%d != %d)",
     a->enforce_write_weight_file, b->enforce_write_weight_file)
   YAC_ASSERT_F(
     !a->enforce_write_weight_file ||
@@ -658,7 +658,7 @@ static void yac_couple_config_field_couple_merge(
   YAC_ASSERT_F(
     a->use_raw_exchange == b->use_raw_exchange,
     "ERROR(yac_couple_config_field_couple_merge): "
-    "inconsistent defintion of use_raw_exchange (%d != %d)",
+    "inconsistent definition of use_raw_exchange (%d != %d)",
     a->use_raw_exchange, b->use_raw_exchange)
 }
 

@@ -94,7 +94,7 @@ static void utest_run_model_config(
       YAC_TIME_UNIT_SECOND, &field_in_id);
   }
 
-  // end defintion phase
+  // end definition phase
   yac_csync_def();
 
   if (config_from_file) {
