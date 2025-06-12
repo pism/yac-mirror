@@ -62,9 +62,9 @@ specified through the interface via a call of \ref yac_cdef_couple and/or in a
 <p>We use the git version control system, inline Doxygen documentation, and autoconf
 for the configuration management.</p>
 
-<p>YAC is programmed in C, user interfaces to Fortran (prefix <em>yac_f</em>), Python and
-C (prefix <em>yac_c</em>) are available. The Fortran interface is provided using
-the ISO-C standard. The python bindings need to be enabled explicitly by passing
+<p>YAC is programmed in C, user interfaces to Fortran (prefix `yac_f`), Python and
+C (prefix `yac_c`) are available. The Fortran interface is provided using
+the ISO-C standard. The Python bindings need to be enabled explicitly by passing
 `--enable-python-bindings` to `./configure`</p>
 
 */
