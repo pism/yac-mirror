@@ -46,7 +46,7 @@ An example on how to use YAC instances can be found
 Here the usage of YAC instances is shown for the C interface; equivalent
 Fortran interfaces are also available.
 
-\subsection inst_init_phase Initialisation Phase
+\subsection inst_init_phase Initialisation phase
 
 A YAC instance is initialised by a call to \ref yac_cinit_instance or
 \ref yac_cinit_comm_instance.
@@ -68,7 +68,7 @@ A YAC instance is initialised by a call to \ref yac_cinit_instance or
   yac_cread_config_yaml_instance ( yac_instance_id, yaml_filename );
 \endcode
 
-\subsection inst_def_phase Definition Phase
+\subsection inst_def_phase Definition phase
 
 The definition of components, grid, and start- and endtime require the user to
 explicitly provide the YAC instance ID.
@@ -111,7 +111,7 @@ If for any other instance \ref yac_cfinalize_instance or \ref yac_cfinalize
 is called at a later point in time, a call to \ref yac_ccleanup_instance
 is sufficiant to clean up the memory of a YAC instance.
 
-\subsection inst_restart_phase Restart Phase
+\subsection inst_restart_phase Restart phase
 
 The default instance can be restarted. To do this its memory needs to be freed
 by a call to \ref yac_ccleanup. Afterwards \ref yac_cinit can be called again.

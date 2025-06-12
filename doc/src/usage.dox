@@ -2059,7 +2059,7 @@ a data exchange operation.
 
 </div>
 
-\section phase_final The Finalisation Phase
+\section phase_final The finalisation phase
 
 Once all exchanges have been completed, YAC has to be finalised,
 which frees all memory allocated by YAC.
