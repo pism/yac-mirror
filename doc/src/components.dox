@@ -28,10 +28,10 @@
 <hr>
 
 \subpage overview "Overivew"
-\subpage usage "User guide"
+\subpage usage "User Guide"
 \subpage reference "Reference"
 \subpage pythonbindings "Python bindings"
-\subpage yaml_file "Configuration files"
+\subpage yaml_file "Configuration Files"
 \subpage page_raw_exchange "Raw data exchange"
 \subpage init_yac_detail "Initialisation"
 \subpage yinstance "Instance"

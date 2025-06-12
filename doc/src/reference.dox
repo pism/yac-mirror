@@ -410,10 +410,9 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
         <li> \ref yac_cget_ext_couple_config_tgt_mask_name
         <li> \ref yac_cset_ext_couple_config_yaxt_exchanger_name
         <li> \ref yac_cget_ext_couple_config_yaxt_exchanger_name
-  </table>
+</table>
 
-
-\section routine_ref_enddef End of definitions
+\section routine_ref_enddef End of Definition
 
 <table style="border: none;border-collapse: collapse;width:1500px">
   <tr>

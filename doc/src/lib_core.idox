@@ -22,7 +22,7 @@ are evalutated during runtime.
 Some information on the implementation of polygon clipping algorithm in YAC
 can be found \ref clipping "here".
 
-\subsection sphere_part_docu_ Sphere partitioning algorithm
+\subsection sphere_part_docu_ Sphere Partitioning Algorithm
 
 The sphere partitioning algorithm is used in YAC for efficiently accessing data
 defined on the surface of a sphere. A basic description can be found

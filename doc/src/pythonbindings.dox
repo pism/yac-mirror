@@ -100,7 +100,7 @@ Built-in the Python `logging` package into the Python bindings.
 Most log records are triggered on the level `DEBUG`.
 Note that due to a limitation in `cython` the stack information that is passed to the logger is wrong (i.e. filename, module, etc.)
 
-\section python_examples Python examples
+\section python_examples Python Examples
 In the examples directory a framework of classes can be found that
 act as model component. To start a configuration with different
 components the \ref driver.py can be used. It allows sequential

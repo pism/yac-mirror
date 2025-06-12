@@ -7,7 +7,7 @@
 
    \tableofcontents
 
-\section phase_init The initialisation phase
+\section phase_init The Initialisation Phase
 
 \anchor phase_init_desc
 There are multiple methods to initialise YAC (more details:
@@ -163,9 +163,9 @@ each process.
 \ref init_yac_detail contains more information on how to handle more complex
 setups than the one described above.
 
-\section phase_def The definition phase
+\section phase_def The Definition Phase
 
-\subsection phase_def_comp Component definition
+\subsection phase_def_comp Component Definition
 
 \anchor phase_def_comp_desc
 Each process can be part of zero, one, or more components.
@@ -323,7 +323,7 @@ called after collective component definition is finished.
 
 </div>
 
-\subsection phase_def_grid Grid definition
+\subsection phase_def_grid Grid Definition
 
 YAC requires the user to provide basic informations about the grids used
 in the coupling. This information consists of the geographical locations
@@ -423,7 +423,7 @@ Generate for each edge a tuple containing the local indices of the adjacent
 vertices (lowest index first). Sort this list by the vertex indices; this
 gives the the local order of edges.
 
-\subsection phase_def_point Point definition
+\subsection phase_def_point Point Definition
 
 \anchor phase_def_point_desc
 If data do not represent values of the complete cell, it is possible to
@@ -577,7 +577,7 @@ put/get/exchange operation.
 
 </div>
 
-\subsection phase_def_mask Definition of masks
+\subsection phase_def_mask Definition of Masks
 
 \anchor phase_def_mask_def_desc
 While core masks are supposed to allow YAC to differentiate between
@@ -714,7 +714,7 @@ set when defining them.
 
 </div>
 
-\subsection phase_def_field Definition of coupling fields
+\subsection phase_def_field Definition of Coupling Fields
 
 \anchor phase_def_field_desc
 A field consists of one or more \ref phase_def_point "point sets" and
@@ -1582,7 +1582,7 @@ of weight files, if applicable.
 
 </div>
 
-\subsection phase_enddef_write_config Writing of definition to file
+\subsection phase_enddef_write_config Writing of Definition to File
 
 Since the coupling configuration of a run can be configured through
 various means (multiple configuration files and through the user
@@ -1652,7 +1652,7 @@ YAC will write out the grid data of the specified grid
 
 </div>
 
-\section phase_exchange Data exchange
+\section phase_exchange Data Exchange
 
 For sending of data YAC provides a `put` operation. If
 `mapping_on_source` is used, this call is collective for all
@@ -1911,7 +1911,7 @@ operations, the internal buffer usage is more efficient.
 
 </div>
 
-\subsection phase_data_exchange_comp_async Completion of asynchronous data exchanges
+\subsection phase_data_exchange_comp_async Completition of Asynchronous Data Exchanges
 
 There are two utility routines that help working with asynchronous
 data exchanges.
@@ -2059,7 +2059,7 @@ a data exchange operation.
 
 </div>
 
-\section phase_final The finalisation phase
+\section phase_final The Finalisation Phase
 
 Once all exchanges have been completed, YAC has to be finalised,
 which frees all memory allocated by YAC.
