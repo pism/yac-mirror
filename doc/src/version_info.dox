@@ -395,10 +395,10 @@
     components
   - \ref routine_ref_def_couple "definition of couples" in definition phase
   - \ref routine_ref_def_meta "definition of metadata" for components, grids,
-    and fields than can be \ref routine_ref_query_meta "queried" by all
+    and fields that can be \ref routine_ref_query_meta "queried" by all
     processes after \ref routine_ref_sync "synchronisation of definitions"
-  - \ref routine_ref_enddef "emitting coupling configuration" in the
-    \ref phase_enddef "end of definition phase"
+  - \ref routine_ref_enddef "emitting coupling configuration" at the
+    \ref phase_enddef "end of the definition phase"
 - new constants in interface
   - calendar types
   - time unit types

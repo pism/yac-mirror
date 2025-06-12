@@ -1301,13 +1301,12 @@ Once all components, grids and fields are defined, the configuration
 can be synchronized explicitly between all processes.
 
 This is optional and can be done by only a subset of all tasks, and
-is done implicitly by the \ref phase_enddef "end of definitions".
+is done implicitly by calling `yac_cenddef` to \ref phase_enddef "end the definition phase".
 
-Afterwards, the local configuration contains the complete definitions from all
-other processes that were done until their
-\ref phase_sync_def "synchronisation of definitions" or
-\ref phase_enddef "end of definitions" (in case they did not explicitly
-synchronised their definitions).
+Afterwards, the local configuration contains the complete definitions provided 
+by all other processes before
+\ref phase_sync_def "explicit synchronisation of definitions" or
+\ref phase_enddef "ending of the definition phase".
 
 <div class="tabbed">
 
@@ -1542,11 +1541,11 @@ YAC provides a number of routines for this task.
 
 </div>
 
-Even after \ref phase_sync_def "synchronisation of definition" the
+Even after \ref phase_sync_def "explicitly synchronising definitions" the
 processes can define additional \ref phase_def_grid "grids",
 \ref phase_def_field "fields", and \ref phase_def_couple "couples".
 However, these definitions will not be synchronised with the other
-processes until the \ref phase_enddef "end of definitions".
+processes until the \ref phase_enddef "end of the definition phase".
 
 These additional definitions can be used for example by output
 components, that first want to query what the model components have
@@ -1554,10 +1553,10 @@ defined. They can then use this information to decide which data
 should be sent to the output and define the respective couples
 accordingly.
 
-\section phase_enddef End of definitions
+\section phase_enddef End of Definition Phase
 
-Once all processes have finished their definitions they have to
-collectively end the definition phase.
+Once all processes have finished their definitions they have to collectively
+end the definition phase.
 
 First, the definitions are synchronised across processes and
 verified for consistency. Then, all internal data required for the
@@ -1589,12 +1588,12 @@ various means (multiple configuration files and through the user
 interface by all participating processes), it may not always be
 obivous what the final configuration of the run is.
 
-YAC can write out the coupling configuration that is known by all processes
+YAC can write the coupling configuration that is known by all processes
 after the \ref routine_ref_def "component definition", after the
 \ref routine_ref_sync "synchronisation of definitions", and after the
-\ref routine_ref_enddef "end of definitions". This has to be configured either
-through the user interface or has to be included in one of the configuration
-files (see \ref yaml_file).
+\ref routine_ref_enddef "end of the definition phase" to a file. This has to be
+configured either through the user interface or it has to be included in one
+of the configuration files (see \ref yaml_file).
 
 <div class="tabbed">
 

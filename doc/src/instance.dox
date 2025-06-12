@@ -79,7 +79,7 @@ explicitly provide the YAC instance ID.
 
 For all other definition routines the YAC instance ID is provided implicitly.
 
-\subsection inst_search_phase End of definition and search
+\subsection inst_search_phase End of Definition Phase and Search
 
 The definition phase is finalized and the search started with a call to
 \ref yac_cenddef_instance.
