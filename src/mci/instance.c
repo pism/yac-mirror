@@ -798,10 +798,6 @@ int compare_field_config(const void * a, const void * b) {
                       * b_ = (struct field_config *)b;
 
   int ret;
-  if ((ret = strcmp(a_->comp_grid_pair.config[0].comp_name,
-                    b_->comp_grid_pair.config[0].comp_name))) return ret;
-  if ((ret = strcmp(a_->comp_grid_pair.config[1].comp_name,
-                    b_->comp_grid_pair.config[1].comp_name))) return ret;
   if ((ret = strcmp(a_->comp_grid_pair.config[0].grid_name,
                     b_->comp_grid_pair.config[0].grid_name))) return ret;
   if ((ret = strcmp(a_->comp_grid_pair.config[1].grid_name,
@@ -818,14 +814,21 @@ int compare_field_config(const void * a, const void * b) {
   if (a_->yaxt_exchanger_name != NULL)
     if ((ret = strcmp(a_->yaxt_exchanger_name, b_->yaxt_exchanger_name)))
       return ret;
+  // use memcmp to compare frac_mask_fallback_value, because they can be nan
+  if ((ret =
+        memcmp(
+          &(a_->frac_mask_fallback_value),
+          &(b_->frac_mask_fallback_value), sizeof(double)))) return ret;
   if ((ret = (a_->use_raw_exchange > b_->use_raw_exchange) -
              (a_->use_raw_exchange < b_->use_raw_exchange))) return ret;
 
-  // use memcmp to compare frac_mask_fallback_value, because they can be nan
-  return
-    memcmp(
-      &(a_->frac_mask_fallback_value),
-      &(b_->frac_mask_fallback_value), sizeof(double));
+
+  if ((ret = strcmp(a_->comp_grid_pair.config[0].comp_name,
+                    b_->comp_grid_pair.config[0].comp_name))) return ret;
+  if ((ret = strcmp(a_->comp_grid_pair.config[1].comp_name,
+                    b_->comp_grid_pair.config[1].comp_name))) return ret;
+
+  return 0;
 }
 
 static struct yac_interp_weights * generate_interp_weights(
