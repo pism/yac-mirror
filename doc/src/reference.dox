@@ -413,7 +413,7 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
   </table>
 
 
-\section routine_ref_enddef End of definition
+\section routine_ref_enddef End of definitions
 
 <table style="border: none;border-collapse: collapse;width:1500px">
   <tr>

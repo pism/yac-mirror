@@ -1559,11 +1559,11 @@ accordingly.
 Once all processes have finished their definitions they have to
 collectively end the definition phase.
 
-At first, the definitions are synchronised between the processes and
-checked for consistency. Afterwards all internal data required for the
-\ref phase_exchange "exchanges" is generated. This includes the
-generation of communication matrices, the computation of interpolation
-weights, and the reading/writing of weight files (if applicable).
+First, the definitions are synchronised across processes and
+verified for consistency. Then, all internal data required for the
+\ref phase_exchange "exchanges" is generated. This includes constructing
+communication matrices, computing interpolation weights, and reading/writing
+of weight files, if applicable.
 
 <div class="tabbed">
 
@@ -1589,10 +1589,10 @@ various means (multiple configuration files and through the user
 interface by all participating processes), it may not always be
 obivous what the final configuration of the run is.
 
-YAC can write out the coupling configuration that
-is known by all processes after the \ref routine_ref_def "component definition",
-after the \ref routine_ref_sync, and after the
-\ref routine_ref_enddef. This has to be configured either through
+YAC can write out the coupling configuration that is known by all processes
+after the \ref routine_ref_def "component definition", after the
+\ref routine_ref_sync "synchronisation of definitions", and after the
+\ref "end of definitions". This has to be configured either through
 the user interface or has to be included in one of the configuration
 files (see \ref yaml_file).
 
