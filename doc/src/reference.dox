@@ -372,7 +372,8 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
 
 \section routine_ref_def_couple Definition of couples
 
-<table style="border: none;border-collapse: collapse;width:1500px">
+\subsection routines_couple_config Coupling configuration
+  <table style="border: none;border-collapse: collapse;width:1500px">
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
@@ -386,9 +387,12 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac.YAC.def_couple
+  </table>
+
+  \subsection routines_ext_couple_config Extended coupling configuration
+  <table style="border: none;border-collapse: collapse;width:1500px">
   <tr>
     <td style="vertical-align:top;width:33%">
-      \anchor routines_ext_couple_config
       <ul style="margin:0px">
         <li> \ref yac_cget_ext_couple_config
         <li> \ref yac_cfree_ext_couple_config
@@ -406,7 +410,8 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
         <li> \ref yac_cget_ext_couple_config_tgt_mask_name
         <li> \ref yac_cset_ext_couple_config_yaxt_exchanger_name
         <li> \ref yac_cget_ext_couple_config_yaxt_exchanger_name
-</table>
+  </table>
+
 
 \section routine_ref_enddef End of definition
 
