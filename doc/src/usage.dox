@@ -1592,8 +1592,8 @@ obivous what the final configuration of the run is.
 YAC can write out the coupling configuration that is known by all processes
 after the \ref routine_ref_def "component definition", after the
 \ref routine_ref_sync "synchronisation of definitions", and after the
-\ref "end of definitions". This has to be configured either through
-the user interface or has to be included in one of the configuration
+\ref routine_ref_enddef "end of definitions". This has to be configured either
+through the user interface or has to be included in one of the configuration
 files (see \ref yaml_file).
 
 <div class="tabbed">
