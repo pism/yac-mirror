@@ -1,0 +1,31 @@
+# Copyright (c) 2024 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+#
+# Content partially generated with the assistance of ChatGPT.
+
+/**
+\page style_guide Style Guide
+
+\section style_intro Introduction
+This document defines the standard conventions used in code and documentation
+for this project to ensure consistency, readability, and maintainability.
+
+\section style_line_length Line Length
+- Limit all lines to a maximum of 80 characters.
+
+\section style_indentation Indentation
+- Use 2 spaces for indentation.
+- Do not use tabs under any circumstances.
+
+\section style_spelling Spelling Convention
+- Use British English (BE) throughout general code and documentation.
+- Use American English (AE) only for naming routines and symbols related to
+  MPI, as MPI follows AE conventions.
+
+\section style_capitalization Capitalization
+- Titles of pages and sections etc. follow [title case](https://en.wikipedia.org/wiki/Title_case).
+
+\section style_whitespace Whitespace
+- Do not allow trailing whitespace at the end of any line.
+*/
