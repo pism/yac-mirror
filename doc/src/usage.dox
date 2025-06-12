@@ -1078,7 +1078,7 @@ Alternatively, the interpolation stack can be generated from a string:
 
 </div>
 
-If a coupling stack is not needed anymore, it can be freed.
+If an interpolation stack is not needed anymore, it can be freed.
 
 <div class="tabbed">
 
