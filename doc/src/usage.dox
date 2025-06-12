@@ -1548,7 +1548,7 @@ processes can define additional \ref phase_def_grid "grids",
 However, these definitions will not be synchronised with the other
 processes until the \ref phase_enddef "end of definitions".
 
-These additions definitions can be used for example by output
+These additional definitions can be used for example by output
 components, that first want to query what the model components have
 defined. They can then use this information to decide which data
 should be sent to the output and define the respective couples
