@@ -1762,7 +1762,7 @@ The sychronous one will return after all required data has been
 received. The asynchronous version will return immediately and will
 receive the data in the background. Only after the user has made
 sure that an asynchronous `get` operation has been completed, it
-is save to access the buffers provided to the respective `get` call
+is safe to access the buffers provided to the respective `get` call
 (see \ref phase_data_exchange_comp_async).
 
 If no couple is defined for the field, the `get` will return
@@ -2014,7 +2014,7 @@ the field time step provided in the
 \ref phase_def_field "field definition".
 
 However, sometime it may be desirable to advance the internal clock
-without calling a data exchange operation, if it is save to do so.
+without calling a data exchange operation, if it is safe to do so.
 
 For each field it is possible to check the action that will occur
 in the next call of a data exchange operation.
