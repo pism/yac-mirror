@@ -1652,7 +1652,7 @@ YAC will write out the grid data of the specified grid
 
 </div>
 
-\section phase_exchange Data Exchange
+\section phase_exchange Data exchange
 
 For sending of data YAC provides a `put` operation. If
 `mapping_on_source` is used, this call is collective for all
@@ -2107,14 +2107,12 @@ instead of finalising it.
 </div>
 
 After the clean up, the user can restart YAC by going
-through the \ref phase_init "Initialisation",
-\ref phase_def "Definition", and
-\ref phase_exchange "Data Exchange" Phase
+through the \ref phase_init "initialisation",
+\ref phase_def "definition", and
+\ref phase_exchange "data exchange" phase
 as before. The restarted YAC can have a different configuration
 than the previous one.
 
-In case the user initialised yaxt himself, he has to finalise
-it after the clean up in order to be able
-\ref phase_init "initialise" YAC again.
-
- */
+if the user initialised yaxt manually, they must finalise
+it after the cleanup to be able to \ref phase_init "initialise" YAC again.
+*/

@@ -92,11 +92,11 @@ The definition phase is finalized and the search started with a call to
 
 A call to \ref yac_cenddef will do this only for the default instance.
 
-\subsection inst_ex_phase Data Exchange
+\subsection inst_ex_phase Data exchange
 
 For the data exchange not specific interfaces are required.
 
-\subsection inst_end_phase Ending Phase
+\subsection inst_end_phase Ending phase
 
 A YAC instance needs to be explicitly finalized:
 
