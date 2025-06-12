@@ -1303,7 +1303,7 @@ can be synchronized explicitly between all processes.
 This is optional and can be done by only a subset of all tasks, and
 is done implicitly by the \ref phase_enddef "end of definitions".
 
-Afterwards, the local configuration contains the all definitions from all
+Afterwards, the local configuration contains the complete definitions from all
 other processes that were done until their
 \ref phase_sync_def "synchronisation of definitions" or
 \ref phase_enddef "end of definitions" (in case they did not explicitly
