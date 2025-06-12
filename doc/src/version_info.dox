@@ -255,7 +255,7 @@
   implementation of routine \c MPI_Group_difference
 - adds support for asynchronous get operations
   - adds new routines \ref yac_cget_async and \ref yac_cwait
-  - \ref yac_ctest now supports checking for completition of
+  - \ref yac_ctest now supports checking for completion of
     asynchronous get operations
   - adds Python Coroutines for put and get operations
 

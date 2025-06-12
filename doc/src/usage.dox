@@ -1911,7 +1911,7 @@ operations, the internal buffer usage is more efficient.
 
 </div>
 
-\subsection phase_data_exchange_comp_async Completition of asynchronous data exchanges
+\subsection phase_data_exchange_comp_async Completion of asynchronous data exchanges
 
 There are two utility routines that help working with asynchronous
 data exchanges.
