@@ -128,6 +128,9 @@ struct src_field_config {
   char const * name;
   int id;
 
+  struct yac_interp_field * interp_fields;
+  size_t num_interp_fields;
+
   char const * const * mask_names;
   size_t num_mask_names;
 
@@ -140,6 +143,7 @@ struct src_field_config {
 struct tgt_field_config {
   struct coupling_field * field;
   char const * name;
+  struct yac_interp_field * interp_field;
   int id;
   char const * mask_name;
   struct field_config_event_data event_data;
@@ -212,57 +216,6 @@ static struct coupling_field * get_coupling_field(
   }
 
   return NULL;
-}
-
-static struct src_field_config get_src_interp_config(
-  struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t field_couple_idx) {
-
-  char const * const * src_mask_names;
-  size_t num_src_mask_names;
-  yac_couple_config_get_src_mask_names(
-    couple_config, couple_idx, field_couple_idx,
-    &src_mask_names, &num_src_mask_names);
-
-  return
-    (struct src_field_config) {
-    .field = NULL,
-    .name = NULL,
-    .id = INT_MAX,
-    .mask_names = src_mask_names,
-    .num_mask_names = num_src_mask_names,
-    .interp_stack =
-      yac_couple_config_get_interp_stack(
-        couple_config, couple_idx, field_couple_idx),
-    .weight_file_name =
-      (yac_couple_config_enforce_write_weight_file(
-         couple_config, couple_idx, field_couple_idx))?
-        yac_couple_config_get_weight_file_name(
-          couple_config, couple_idx, field_couple_idx):NULL,
-    .weight_file_on_existing =
-      (yac_couple_config_enforce_write_weight_file(
-         couple_config, couple_idx, field_couple_idx))?
-        yac_couple_config_get_weight_file_on_existing(
-          couple_config, couple_idx, field_couple_idx):
-        YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
-    .event_data = empty_event_data,
-  };
-}
-
-static struct tgt_field_config get_tgt_interp_config(
-  struct yac_couple_config * couple_config,
-  size_t couple_idx, size_t field_couple_idx) {
-
-  return
-    (struct tgt_field_config) {
-    .field = NULL,
-    .name = NULL,
-    .id = INT_MAX,
-    .mask_name =
-      yac_couple_config_get_tgt_mask_name(
-        couple_config, couple_idx, field_couple_idx),
-    .event_data = empty_event_data,
-  };
 }
 
 static int compare_field_config_fields(
@@ -635,217 +588,6 @@ static void compute_field_config_field_ids(
   free(field_src_field_config_ids);
 }
 
-static void get_field_configuration(
-  struct yac_instance * instance,
-  struct field_config ** field_configs_, size_t * count) {
-
-  struct yac_couple_config * couple_config = instance->couple_config;
-  MPI_Comm comm = instance->comm;
-  size_t num_fields = instance->num_cpl_fields;
-  struct coupling_field ** coupling_fields = instance->cpl_fields;
-
-  size_t num_couples = yac_couple_config_get_num_couples(couple_config);
-
-  // determines for which coupling configurations the source and target fields
-  // are available
-  int * is_valid_field_configuration =
-    determine_valid_field_configurations(
-      couple_config, comm, coupling_fields, num_fields);
-
-  size_t total_num_fields = 0;
-  for (size_t couple_idx = 0, i = 0; couple_idx < num_couples; ++couple_idx) {
-    size_t curr_num_fields =
-      yac_couple_config_get_num_couple_fields(couple_config, couple_idx);
-    for (size_t field_couple_idx = 0; field_couple_idx < curr_num_fields;
-         ++field_couple_idx, ++i)
-      if (is_valid_field_configuration[i]) ++total_num_fields;
-  }
-
-  // get all field coupling configurations
-  // * due to the synchronisation of couple_config beforehand the ordering
-  //   of the field coupling configurations on all processes is identical
-  // * all information extracted from the coupling configuration is identical
-  //   on all processes
-  // * only valid configurations (source and target field are defined somewhere)
-  size_t field_config_idx = 0;
-  struct field_config * field_configs =
-    xmalloc(total_num_fields * sizeof(*field_configs));
-  for (size_t couple_idx = 0, i = 0; couple_idx < num_couples; ++couple_idx) {
-
-    size_t curr_num_fields =
-      yac_couple_config_get_num_couple_fields(couple_config, couple_idx);
-
-    for (size_t field_couple_idx = 0; field_couple_idx < curr_num_fields;
-         ++field_couple_idx, ++i) {
-
-      if (!is_valid_field_configuration[i]) continue;
-
-      struct comp_grid_config src_config, tgt_config;
-
-      yac_couple_config_get_field_couple_component_names(
-        couple_config, couple_idx, field_couple_idx,
-        &(src_config.comp_name), &(tgt_config.comp_name));
-
-      yac_couple_config_get_field_grid_names(
-        couple_config, couple_idx, field_couple_idx,
-        &(src_config.grid_name), &(tgt_config.grid_name));
-
-      int src_comp_idx =
-        compare_comp_grid_config(&src_config, &tgt_config) > 0;
-
-      const char * src_field_name;
-      const char * tgt_field_name;
-      yac_couple_config_get_field_names(
-        couple_config, couple_idx, field_couple_idx,
-          &src_field_name, &tgt_field_name);
-      struct coupling_field * src_field =
-        get_coupling_field(
-          src_config.comp_name, src_field_name, src_config.grid_name,
-          num_fields, coupling_fields);
-      struct coupling_field * tgt_field =
-        get_coupling_field(
-          tgt_config.comp_name, tgt_field_name, tgt_config.grid_name,
-          num_fields, coupling_fields);
-
-      double frac_mask_fallback_value =
-        yac_couple_config_get_frac_mask_fallback_value(
-          couple_config, src_config.comp_name, src_config.grid_name,
-          src_field_name);
-      double scale_factor =
-        yac_couple_config_get_scale_factor(
-          couple_config, couple_idx, field_couple_idx);
-      double scale_summand =
-        yac_couple_config_get_scale_summand(
-          couple_config, couple_idx, field_couple_idx);
-      char const * yaxt_exchanger_name =
-        yac_couple_config_get_yaxt_exchanger_name(
-          couple_config, couple_idx, field_couple_idx);
-      int use_raw_exchange =
-        yac_couple_config_get_use_raw_exchange(
-          couple_config, couple_idx, field_couple_idx);
-      size_t collection_size =
-        yac_couple_config_get_field_collection_size(
-          couple_config, src_config.comp_name, src_config.grid_name,
-          src_field_name);
-
-      YAC_ASSERT_F(
-        collection_size ==
-        yac_couple_config_get_field_collection_size(
-          couple_config, tgt_config.comp_name, tgt_config.grid_name,
-          tgt_field_name),
-        "ERROR: collection sizes do not match for coupled fields (%zu != %zu): \n"
-        "  source:\n"
-        "    component name: \"%s\"\n"
-        "    grid name:      \"%s\"\n"
-        "    field name:     \"%s\"\n"
-        "  target:\n"
-        "    component name: \"%s\"\n"
-        "    grid name:      \"%s\"\n"
-        "    field name:     \"%s\"\n",
-        collection_size,
-        yac_couple_config_get_field_collection_size(
-          couple_config, tgt_config.comp_name, tgt_config.grid_name,
-          tgt_field_name),
-        src_config.comp_name, src_config.grid_name, src_field_name,
-        tgt_config.comp_name, tgt_config.grid_name, tgt_field_name);
-
-      field_configs[field_config_idx].comp_grid_pair.config[src_comp_idx] =
-        src_config;
-      field_configs[field_config_idx].comp_grid_pair.config[src_comp_idx^1] =
-        tgt_config;
-      field_configs[field_config_idx].src_comp_idx = src_comp_idx;
-      field_configs[field_config_idx].src_interp_config =
-        get_src_interp_config(couple_config, couple_idx, field_couple_idx);
-      field_configs[field_config_idx].tgt_interp_config =
-        get_tgt_interp_config(couple_config, couple_idx, field_couple_idx);
-      field_configs[field_config_idx].src_interp_config.field = src_field;
-      field_configs[field_config_idx].tgt_interp_config.field = tgt_field;
-      field_configs[field_config_idx].reorder_type =
-        (yac_couple_config_mapping_on_source(
-           couple_config, couple_idx, field_couple_idx))?
-        (YAC_MAPPING_ON_SRC):(YAC_MAPPING_ON_TGT);
-      field_configs[field_config_idx].src_interp_config.event_data =
-        get_event_data(instance, couple_idx, field_couple_idx, SRC);
-      field_configs[field_config_idx].tgt_interp_config.event_data =
-        get_event_data(instance, couple_idx, field_couple_idx, TGT);
-      field_configs[field_config_idx].frac_mask_fallback_value =
-        frac_mask_fallback_value;
-      field_configs[field_config_idx].scale_factor = scale_factor;
-      field_configs[field_config_idx].scale_summand = scale_summand;
-      field_configs[field_config_idx].yaxt_exchanger_name = yaxt_exchanger_name;
-      field_configs[field_config_idx].use_raw_exchange = use_raw_exchange;
-      field_configs[field_config_idx].collection_size = collection_size;
-      field_configs[field_config_idx].src_interp_config.name = src_field_name;
-      field_configs[field_config_idx].tgt_interp_config.name = tgt_field_name;
-      ++field_config_idx;
-    }
-  }
-
-  free(is_valid_field_configuration);
-
-  // determine unique interp field configurations and assign global ids
-  // accordingly
-  compute_field_config_field_ids(field_configs, total_num_fields, comm);
-
-  *field_configs_ = field_configs;
-  *count = total_num_fields;
-}
-
-static
-int compare_field_config(const void * a, const void * b) {
-
-  struct field_config * a_ = (struct field_config *)a,
-                      * b_ = (struct field_config *)b;
-
-  int ret;
-  if ((ret = strcmp(a_->comp_grid_pair.config[0].grid_name,
-                    b_->comp_grid_pair.config[0].grid_name))) return ret;
-  if ((ret = strcmp(a_->comp_grid_pair.config[1].grid_name,
-                    b_->comp_grid_pair.config[1].grid_name))) return ret;
-  if ((ret = compare_field_config_field_ids(a_, b_))) return ret;
-  if ((ret = compare_field_config_interp_method(a_, b_))) return ret;
-  if ((ret = (int)(a_->reorder_type) - (int)(b_->reorder_type))) return ret;
-  if ((ret = (a_->scale_factor > b_->scale_factor) -
-             (a_->scale_factor < b_->scale_factor))) return ret;
-  if ((ret = (a_->scale_summand > b_->scale_summand) -
-             (a_->scale_summand < b_->scale_summand))) return ret;
-  if ((ret = (a_->yaxt_exchanger_name == NULL) -
-             (b_->yaxt_exchanger_name == NULL))) return ret;
-  if (a_->yaxt_exchanger_name != NULL)
-    if ((ret = strcmp(a_->yaxt_exchanger_name, b_->yaxt_exchanger_name)))
-      return ret;
-  // use memcmp to compare frac_mask_fallback_value, because they can be nan
-  if ((ret =
-        memcmp(
-          &(a_->frac_mask_fallback_value),
-          &(b_->frac_mask_fallback_value), sizeof(double)))) return ret;
-  if ((ret = (a_->use_raw_exchange > b_->use_raw_exchange) -
-             (a_->use_raw_exchange < b_->use_raw_exchange))) return ret;
-
-
-  if ((ret = strcmp(a_->comp_grid_pair.config[0].comp_name,
-                    b_->comp_grid_pair.config[0].comp_name))) return ret;
-  if ((ret = strcmp(a_->comp_grid_pair.config[1].comp_name,
-                    b_->comp_grid_pair.config[1].comp_name))) return ret;
-
-  return 0;
-}
-
-static struct yac_interp_weights * generate_interp_weights(
-  struct src_field_config src_interp_config,
-  struct yac_interp_grid * interp_grid) {
-
-  struct interp_method ** method_stack =
-    yac_interp_stack_config_generate(src_interp_config.interp_stack);
-  struct yac_interp_weights * weights =
-    yac_interp_method_do_search(method_stack, interp_grid);
-
-  yac_interp_method_delete(method_stack);
-  free(method_stack);
-
-  return weights;
-}
-
 static void get_interp_fields_from_coupling_field(
   struct coupling_field * field, char const * const * mask_names,
   size_t num_mask_names, struct yac_interp_field ** interp_fields,
@@ -967,6 +709,292 @@ static void get_interp_fields_from_coupling_field(
 
   *interp_fields = interp_fields_;
   *num_fields = num_fields_;
+}
+
+static struct src_field_config get_src_interp_config(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t field_couple_idx,
+  struct coupling_field * field, MPI_Comm comm) {
+
+  char const * const * src_mask_names;
+  size_t num_src_mask_names;
+  yac_couple_config_get_src_mask_names(
+    couple_config, couple_idx, field_couple_idx,
+    &src_mask_names, &num_src_mask_names);
+
+  struct yac_interp_field * interp_fields;
+  size_t num_interp_fields;
+  get_interp_fields_from_coupling_field(
+    field, src_mask_names, num_src_mask_names,
+    &interp_fields, &num_interp_fields, comm);
+
+  return
+    (struct src_field_config) {
+    .field = field,
+    .name = NULL,
+    .interp_fields = interp_fields,
+    .num_interp_fields = num_interp_fields,
+    .id = INT_MAX,
+    .mask_names = src_mask_names,
+    .num_mask_names = num_src_mask_names,
+    .interp_stack =
+      yac_couple_config_get_interp_stack(
+        couple_config, couple_idx, field_couple_idx),
+    .weight_file_name =
+      (yac_couple_config_enforce_write_weight_file(
+         couple_config, couple_idx, field_couple_idx))?
+        yac_couple_config_get_weight_file_name(
+          couple_config, couple_idx, field_couple_idx):NULL,
+    .weight_file_on_existing =
+      (yac_couple_config_enforce_write_weight_file(
+         couple_config, couple_idx, field_couple_idx))?
+        yac_couple_config_get_weight_file_on_existing(
+          couple_config, couple_idx, field_couple_idx):
+        YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
+    .event_data = empty_event_data,
+  };
+}
+
+static struct tgt_field_config get_tgt_interp_config(
+  struct yac_couple_config * couple_config,
+  size_t couple_idx, size_t field_couple_idx,
+  struct coupling_field * field, MPI_Comm comm) {
+
+  char const * mask_name =
+    yac_couple_config_get_tgt_mask_name(
+      couple_config, couple_idx, field_couple_idx);
+
+  struct yac_interp_field * interp_field;
+  size_t num_interp_field;
+  get_interp_fields_from_coupling_field(
+    field, &mask_name, mask_name != NULL,
+    &interp_field, &num_interp_field, comm);
+
+  YAC_ASSERT(
+    num_interp_field == 1,
+    "ERROR(get_tgt_interp_config): "
+    "only one point set per target field supported")
+
+  return
+    (struct tgt_field_config) {
+    .field = field,
+    .name = NULL,
+    .interp_field = interp_field,
+    .id = INT_MAX,
+    .mask_name = mask_name,
+    .event_data = empty_event_data,
+  };
+}
+
+static void get_field_configuration(
+  struct yac_instance * instance,
+  struct field_config ** field_configs_, size_t * count) {
+
+  struct yac_couple_config * couple_config = instance->couple_config;
+  MPI_Comm comm = instance->comm;
+  size_t num_fields = instance->num_cpl_fields;
+  struct coupling_field ** coupling_fields = instance->cpl_fields;
+
+  size_t num_couples = yac_couple_config_get_num_couples(couple_config);
+
+  // determines for which coupling configurations the source and target fields
+  // are available
+  int * is_valid_field_configuration =
+    determine_valid_field_configurations(
+      couple_config, comm, coupling_fields, num_fields);
+
+  size_t total_num_fields = 0;
+  for (size_t couple_idx = 0, i = 0; couple_idx < num_couples; ++couple_idx) {
+    size_t curr_num_fields =
+      yac_couple_config_get_num_couple_fields(couple_config, couple_idx);
+    for (size_t field_couple_idx = 0; field_couple_idx < curr_num_fields;
+         ++field_couple_idx, ++i)
+      if (is_valid_field_configuration[i]) ++total_num_fields;
+  }
+
+  // get all field coupling configurations
+  // * due to the synchronisation of couple_config beforehand the ordering
+  //   of the field coupling configurations on all processes is identical
+  // * all information extracted from the coupling configuration is identical
+  //   on all processes
+  // * only valid configurations (source and target field are defined somewhere)
+  size_t field_config_idx = 0;
+  struct field_config * field_configs =
+    xmalloc(total_num_fields * sizeof(*field_configs));
+  for (size_t couple_idx = 0, i = 0; couple_idx < num_couples; ++couple_idx) {
+
+    size_t curr_num_fields =
+      yac_couple_config_get_num_couple_fields(couple_config, couple_idx);
+
+    for (size_t field_couple_idx = 0; field_couple_idx < curr_num_fields;
+         ++field_couple_idx, ++i) {
+
+      if (!is_valid_field_configuration[i]) continue;
+
+      struct comp_grid_config src_config, tgt_config;
+
+      yac_couple_config_get_field_couple_component_names(
+        couple_config, couple_idx, field_couple_idx,
+        &(src_config.comp_name), &(tgt_config.comp_name));
+
+      yac_couple_config_get_field_grid_names(
+        couple_config, couple_idx, field_couple_idx,
+        &(src_config.grid_name), &(tgt_config.grid_name));
+
+      int src_comp_idx =
+        compare_comp_grid_config(&src_config, &tgt_config) > 0;
+
+      const char * src_field_name;
+      const char * tgt_field_name;
+      yac_couple_config_get_field_names(
+        couple_config, couple_idx, field_couple_idx,
+          &src_field_name, &tgt_field_name);
+      struct coupling_field * src_field =
+        get_coupling_field(
+          src_config.comp_name, src_field_name, src_config.grid_name,
+          num_fields, coupling_fields);
+      struct coupling_field * tgt_field =
+        get_coupling_field(
+          tgt_config.comp_name, tgt_field_name, tgt_config.grid_name,
+          num_fields, coupling_fields);
+
+      double frac_mask_fallback_value =
+        yac_couple_config_get_frac_mask_fallback_value(
+          couple_config, src_config.comp_name, src_config.grid_name,
+          src_field_name);
+      double scale_factor =
+        yac_couple_config_get_scale_factor(
+          couple_config, couple_idx, field_couple_idx);
+      double scale_summand =
+        yac_couple_config_get_scale_summand(
+          couple_config, couple_idx, field_couple_idx);
+      char const * yaxt_exchanger_name =
+        yac_couple_config_get_yaxt_exchanger_name(
+          couple_config, couple_idx, field_couple_idx);
+      int use_raw_exchange =
+        yac_couple_config_get_use_raw_exchange(
+          couple_config, couple_idx, field_couple_idx);
+      size_t collection_size =
+        yac_couple_config_get_field_collection_size(
+          couple_config, src_config.comp_name, src_config.grid_name,
+          src_field_name);
+
+      YAC_ASSERT_F(
+        collection_size ==
+        yac_couple_config_get_field_collection_size(
+          couple_config, tgt_config.comp_name, tgt_config.grid_name,
+          tgt_field_name),
+        "ERROR: collection sizes do not match for coupled fields (%zu != %zu): \n"
+        "  source:\n"
+        "    component name: \"%s\"\n"
+        "    grid name:      \"%s\"\n"
+        "    field name:     \"%s\"\n"
+        "  target:\n"
+        "    component name: \"%s\"\n"
+        "    grid name:      \"%s\"\n"
+        "    field name:     \"%s\"\n",
+        collection_size,
+        yac_couple_config_get_field_collection_size(
+          couple_config, tgt_config.comp_name, tgt_config.grid_name,
+          tgt_field_name),
+        src_config.comp_name, src_config.grid_name, src_field_name,
+        tgt_config.comp_name, tgt_config.grid_name, tgt_field_name);
+
+      field_configs[field_config_idx].comp_grid_pair.config[src_comp_idx] =
+        src_config;
+      field_configs[field_config_idx].comp_grid_pair.config[src_comp_idx^1] =
+        tgt_config;
+      field_configs[field_config_idx].src_comp_idx = src_comp_idx;
+      field_configs[field_config_idx].src_interp_config =
+        get_src_interp_config(
+          couple_config, couple_idx, field_couple_idx, src_field, comm);
+      field_configs[field_config_idx].tgt_interp_config =
+        get_tgt_interp_config(
+          couple_config, couple_idx, field_couple_idx, tgt_field, comm);
+      field_configs[field_config_idx].reorder_type =
+        (yac_couple_config_mapping_on_source(
+           couple_config, couple_idx, field_couple_idx))?
+        (YAC_MAPPING_ON_SRC):(YAC_MAPPING_ON_TGT);
+      field_configs[field_config_idx].src_interp_config.event_data =
+        get_event_data(instance, couple_idx, field_couple_idx, SRC);
+      field_configs[field_config_idx].tgt_interp_config.event_data =
+        get_event_data(instance, couple_idx, field_couple_idx, TGT);
+      field_configs[field_config_idx].frac_mask_fallback_value =
+        frac_mask_fallback_value;
+      field_configs[field_config_idx].scale_factor = scale_factor;
+      field_configs[field_config_idx].scale_summand = scale_summand;
+      field_configs[field_config_idx].yaxt_exchanger_name = yaxt_exchanger_name;
+      field_configs[field_config_idx].use_raw_exchange = use_raw_exchange;
+      field_configs[field_config_idx].collection_size = collection_size;
+      field_configs[field_config_idx].src_interp_config.name = src_field_name;
+      field_configs[field_config_idx].tgt_interp_config.name = tgt_field_name;
+      ++field_config_idx;
+    }
+  }
+
+  free(is_valid_field_configuration);
+
+  // determine unique interp field configurations and assign global ids
+  // accordingly
+  compute_field_config_field_ids(field_configs, total_num_fields, comm);
+
+  *field_configs_ = field_configs;
+  *count = total_num_fields;
+}
+
+static
+int compare_field_config(const void * a, const void * b) {
+
+  struct field_config * a_ = (struct field_config *)a,
+                      * b_ = (struct field_config *)b;
+
+  int ret;
+  if ((ret = strcmp(a_->comp_grid_pair.config[0].grid_name,
+                    b_->comp_grid_pair.config[0].grid_name))) return ret;
+  if ((ret = strcmp(a_->comp_grid_pair.config[1].grid_name,
+                    b_->comp_grid_pair.config[1].grid_name))) return ret;
+  if ((ret = compare_field_config_field_ids(a_, b_))) return ret;
+  if ((ret = compare_field_config_interp_method(a_, b_))) return ret;
+  if ((ret = (int)(a_->reorder_type) - (int)(b_->reorder_type))) return ret;
+  if ((ret = (a_->scale_factor > b_->scale_factor) -
+             (a_->scale_factor < b_->scale_factor))) return ret;
+  if ((ret = (a_->scale_summand > b_->scale_summand) -
+             (a_->scale_summand < b_->scale_summand))) return ret;
+  if ((ret = (a_->yaxt_exchanger_name == NULL) -
+             (b_->yaxt_exchanger_name == NULL))) return ret;
+  if (a_->yaxt_exchanger_name != NULL)
+    if ((ret = strcmp(a_->yaxt_exchanger_name, b_->yaxt_exchanger_name)))
+      return ret;
+  // use memcmp to compare frac_mask_fallback_value, because they can be nan
+  if ((ret =
+        memcmp(
+          &(a_->frac_mask_fallback_value),
+          &(b_->frac_mask_fallback_value), sizeof(double)))) return ret;
+  if ((ret = (a_->use_raw_exchange > b_->use_raw_exchange) -
+             (a_->use_raw_exchange < b_->use_raw_exchange))) return ret;
+
+
+  if ((ret = strcmp(a_->comp_grid_pair.config[0].comp_name,
+                    b_->comp_grid_pair.config[0].comp_name))) return ret;
+  if ((ret = strcmp(a_->comp_grid_pair.config[1].comp_name,
+                    b_->comp_grid_pair.config[1].comp_name))) return ret;
+
+  return 0;
+}
+
+static struct yac_interp_weights * generate_interp_weights(
+  struct src_field_config src_interp_config,
+  struct yac_interp_grid * interp_grid) {
+
+  struct interp_method ** method_stack =
+    yac_interp_stack_config_generate(src_interp_config.interp_stack);
+  struct yac_interp_weights * weights =
+    yac_interp_method_do_search(method_stack, interp_grid);
+
+  yac_interp_method_delete(method_stack);
+  free(method_stack);
+
+  return weights;
 }
 
 static void get_output_grids(
@@ -1133,25 +1161,12 @@ static void generate_interpolations(
 
       build_flag = 1;
 
-      struct yac_interp_field * src_fields;
-      size_t num_src_fields;
-      get_interp_fields_from_coupling_field(
-          curr_field_config->src_interp_config.field,
-          curr_field_config->src_interp_config.mask_names,
-          curr_field_config->src_interp_config.num_mask_names,
-          &src_fields, &num_src_fields, comm);
-      struct yac_interp_field * tgt_fields;
-      size_t num_tgt_fields;
-      get_interp_fields_from_coupling_field(
-          curr_field_config->tgt_interp_config.field,
-          &(curr_field_config->tgt_interp_config.mask_name),
-          curr_field_config->tgt_interp_config.mask_name != NULL,
-          &tgt_fields, &num_tgt_fields, comm);
-
-      YAC_ASSERT(
-        num_tgt_fields == 1,
-        "ERROR(generate_interpolations): "
-        "only one point set per target field supported")
+      struct yac_interp_field * src_fields =
+        curr_field_config->src_interp_config.interp_fields;
+      size_t num_src_fields =
+        curr_field_config->src_interp_config.num_interp_fields;
+      struct yac_interp_field * tgt_fields =
+        curr_field_config->tgt_interp_config.interp_field;
 
       if (interp_grid != NULL) yac_interp_grid_delete(interp_grid);
 
