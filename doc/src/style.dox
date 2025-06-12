@@ -24,7 +24,7 @@ for this project to ensure consistency, readability, and maintainability.
   MPI, as MPI follows AE conventions.
 
 \section style_capitalization Capitalization
-- Titles of pages and sections etc. follow [sentence case](https://en.wikipedia.org/wiki/Letter_case#Sentence_case).
+- Titles of pages and sections etc. follow [title case](https://en.wikipedia.org/wiki/Title_case).
 
 \section style_whitespace Whitespace
 - Do not allow trailing whitespace at the end of any line.
