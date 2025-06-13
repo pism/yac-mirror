@@ -47,7 +47,9 @@ endif
 EXTRA_DIST = \
     test_coroutines.py \
     test_interface.py \
-    test_raw_exchange.py
+    test_raw_exchange.py \
+		test_core.py \
+		test_core_grids.py
 
 clean-local:
 	-rm -rf *.nc *.plots
