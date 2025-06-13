@@ -36,8 +36,9 @@ test_noise2nc.log: test_multithreading.log
 test_multithreading.log: test_interface.log
 test_interface.log: test_coroutines.log
 test_coroutines.log: test_raw_exchange.log
-test_replay2plot.log: test_raw_exchange.log test_noise2plot.log
-test_record_noise.log: test_replay2plot.log
+test_raw_exchange.log: test_replay2plot.log
+test_replay2plot.log: test_record_noise.log
+test_record_noise.log: 
 
 endif
 endif

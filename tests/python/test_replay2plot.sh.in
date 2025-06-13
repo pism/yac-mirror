@@ -18,7 +18,7 @@ export PYTHONPATH
 
 exec @MPI_LAUNCH@ \
      -n 1 @PYTHON@ "$0" : \
-     -n 1 $REPLAY $GRIDFILE test_noise2nc.noise.nc --log-level INFO
+     -n 1 $REPLAY $GRIDFILE test_record_noise.noise.nc --log-level INFO
 ":"""
 
 from yac import YAC
