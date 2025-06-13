@@ -13,8 +13,6 @@ limitations that prevent them from interpolating all required
 target field values. A typical solution is the definition of a
 fallback solution that tries to handle these remaining points.
 
-"An interpolation stack consists of one or more interpolation methods."
-
 YAC introduced the concept of the interpolation stack. It is a more
 general approach to defining fallback soluions. An interpolation
 stack consists of one or more \ref interp_methods "interpolation methods". 
