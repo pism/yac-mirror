@@ -1996,7 +1996,9 @@ class InterpolationStack:
         interp_stack.interp_stack_id = interp_stack_config_id
         return interp_stack
 
-    def add_average(self, reduction_type : AverageReductionType, partial_coverage):
+    def add_average(self,
+                    reduction_type : AverageReductionType = AverageReductionType.AVG_ARITHMETIC,
+                    partial_coverage : bool = False):
         """
         @see yac_cadd_interp_stack_config_average
         """
@@ -2005,7 +2007,9 @@ class InterpolationStack:
                                              AverageReductionType(reduction_type).value,
                                              partial_coverage)
 
-    def add_ncc(self, reduction_type : NCCReductionType, partial_coverage):
+    def add_ncc(self,
+                reduction_type : NCCReductionType = NCCReductionType.AVG,
+                partial_coverage : bool = False):
         """
         @see yac_cadd_interp_stack_config_ncc
         """
@@ -2014,8 +2018,11 @@ class InterpolationStack:
                                          NCCReductionType(reduction_type).value,
                                          partial_coverage)
 
-    def add_nnn(self, reduction_type : NNNReductionType, n : int,
-                max_search_distance : _np.float64, scale : _np.float64):
+    def add_nnn(self,
+                reduction_type : NNNReductionType = NNNReductionType.AVG,
+                n : int = 1,
+                max_search_distance : _np.float64 = 0.0,
+                scale : _np.float64 = 1.0):
         """
         @see yac_cadd_interp_stack_config_nnn
         """
@@ -2024,7 +2031,9 @@ class InterpolationStack:
                                          NNNReductionType(reduction_type).value,
                                          n, max_search_distance, scale)
 
-    def add_rbf(self, n : int = 9, max_search_distance : _np.float64 = 0.0,
+    def add_rbf(self,
+                n : int = 9,
+                max_search_distance : _np.float64 = 0.0,
                 scale : _np.float64 = 1.487973e+01):
         """
         @see yac_cadd_interp_stack_config_rbf
@@ -2033,8 +2042,11 @@ class InterpolationStack:
         yac_cadd_interp_stack_config_rbf(self.interp_stack_id,
                                          n, max_search_distance, scale)
 
-    def add_conservative(self, order : int, enforced_conserv : int,
-                         partial_coverage : int, normalisation : ConservNormalizationType):
+    def add_conservative(self,
+                         order : int = 1,
+                         enforced_conserv : bool = False,
+                         partial_coverage : bool = False,
+                         normalisation : ConservNormalizationType = ConservNormalizationType.DESTAREA):
         """
         @see yac_cadd_interp_stack_config_conservative
         """
@@ -2044,12 +2056,19 @@ class InterpolationStack:
                                                   partial_coverage,
                                                   ConservNormalizationType(normalisation).value)
 
-    def add_spmap(self, spread_distance : _np.float64, max_search_distance : _np.float64,
-                  weight_type : SPMAPWeightType, scale_type : SPMAPScaleType,
-                  src_sphere_radius : _np.float64 = 1.0, src_filename : str = None,
-                  src_varname : str = None, src_min_global_id : int = 0,
-                  tgt_sphere_radius : _np.float64 = 1.0, tgt_filename : str = None,
-                  tgt_varname : str = None, tgt_min_global_id : int = 0):
+    def add_spmap(self,
+                  spread_distance : _np.float64 = 0.0,
+                  max_search_distance : _np.float64 = 0.0,
+                  weight_type : SPMAPWeightType = SPMAPWeightType.AVG,
+                  scale_type : SPMAPScaleType = SPMAPScaleType.NONE,
+                  src_sphere_radius : _np.float64 = 1.0,
+                  src_filename : str = None,
+                  src_varname : str = None,
+                  src_min_global_id : int = 0,
+                  tgt_sphere_radius : _np.float64 = 1.0,
+                  tgt_filename : str = None,
+                  tgt_varname : str = None,
+                  tgt_min_global_id : int = 0):
         """
         @see yac_cadd_interp_stack_config_spmap
         """
@@ -2094,9 +2113,9 @@ class InterpolationStack:
         _logger.debug(f"add_interp_stack_config_hcsbb interp_stack_id={self.interp_stack_id}")
         yac_cadd_interp_stack_config_hcsbb(self.interp_stack_id)
 
-    def add_user_file(self, filename : str,
-                      on_missing_file : UserFileOnMissingFile =
-                        UserFileOnMissingFile.ERROR,
+    def add_user_file(self,
+                      filename : str,
+                      on_missing_file : UserFileOnMissingFile = UserFileOnMissingFile.ERROR,
                       on_success : UserFileOnSuccess = UserFileOnSuccess.CONT):
         """
         @see yac_cadd_interp_stack_config_user_file
@@ -2108,14 +2127,16 @@ class InterpolationStack:
             UserFileOnMissingFile(on_missing_file).value,
             UserFileOnSuccess(on_success).on_success)
 
-    def add_fixed(self, value : _np.float64):
+    def add_fixed(self, value : _np.float64 =  _np.finti(_np.float64).max):
         """
         @see yac_cadd_interp_stack_config_fixed
         """
         _logger.debug(f"add_interp_stack_config_fixed interp_stack_id={self.interp_stack_id}")
         yac_cadd_interp_stack_config_fixed(self.interp_stack_id, value)
 
-    def add_check(self, constructor_key : str, do_search_key : str):
+    def add_check(self,
+                  constructor_key : str,
+                  do_search_key : str):
         """
         @see yac_cadd_interp_stack_config_check
         """
@@ -2123,7 +2144,8 @@ class InterpolationStack:
         yac_cadd_interp_stack_config_check(self.interp_stack_id,
                                            constructor_key.encode(), do_search_key.encode())
 
-    def add_creep(self, creep_distance : int):
+    def add_creep(self,
+                  creep_distance : int = -1):
         """
         @see yac_cadd_interp_stack_config_creep
         """
