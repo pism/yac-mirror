@@ -1301,7 +1301,7 @@ Once all components, grids and fields are defined, the configuration
 can be synchronized explicitly between all processes.
 
 This is optional and can be done by only a subset of all tasks, and
-is done implicitly by calling `yac_cenddef` to \ref phase_enddef "end the definition phase".
+is done implicitly by calling \ref yac_cenddef to \ref phase_enddef "end the definition phase".
 
 Afterwards, the local configuration contains the complete definitions provided 
 by all other processes before
@@ -2112,6 +2112,6 @@ through the \ref phase_init "initialisation",
 as before. The restarted YAC can have a different configuration
 than the previous one.
 
-if the user initialised yaxt manually, they must finalise
+If the user initialised yaxt manually, they must finalise
 it after the cleanup to be able to \ref phase_init "initialise" YAC again.
 */
