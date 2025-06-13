@@ -51,9 +51,9 @@ respective components are being ignored.
 
     Write out configuration to a file after synchronisation between processes
 
-    - <b><i>sync_location</i></b>
+    - `{def_comp", "sync_def", "enddef}`
 
-      `sync_location` has to be replaced with a valid synchronisation location in the
+      YAC allows the user to refer to different synchronisation locations in the
       YAC initialisation (valid values are \ref phase_def_comp "def_comp",
       \ref phase_sync_def "sync_def", and \ref phase_enddef "enddef")
 
