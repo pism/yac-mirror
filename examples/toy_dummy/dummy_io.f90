@@ -69,7 +69,7 @@ PROGRAM dummy_io
 
   WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
-  ! Here we define two grids (although numrically identical) to mimick
+  ! Here we define two grids (although numerically identical) to mimick
   ! two different Output server groups
 
   DO igrid = 1, 2

@@ -93,7 +93,7 @@ int main (int argc, char *argv[]) {
 
   printf (" %s rank %d : local size %d \n", comp_name, rank, size );
 
-  /* Here we define two grids (although numrically identical) to mimick
+  /* Here we define two grids (although numerically identical) to mimick
      two different Output server groups */
 
   for ( int igrid = 0; igrid < 2; igrid++ ) {
