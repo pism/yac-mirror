@@ -1015,6 +1015,7 @@ AS_VAR_IF([enable_python_bindings], [yes],
      tests/python/test_noise2plot_parallel.sh
      tests/python/test_raw_exchange.sh
      tests/python/test_replay2plot.sh
+     tests/python/test_record_noise.sh
 ], [chmod a+x "$ac_file"])
    AC_CONFIG_FILES([
      python/setup.py
