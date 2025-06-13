@@ -2127,7 +2127,7 @@ class InterpolationStack:
             UserFileOnMissingFile(on_missing_file).value,
             UserFileOnSuccess(on_success).on_success)
 
-    def add_fixed(self, value : _np.float64 =  _np.finti(_np.float64).max):
+    def add_fixed(self, value : _np.float64 =  _np.finfo(_np.double).max):
         """
         @see yac_cadd_interp_stack_config_fixed
         """
