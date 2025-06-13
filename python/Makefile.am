@@ -99,5 +99,5 @@ EXTRA_DIST = \
     src/utils/__init__.py \
     src/utils/__init__.py \
     src/utils/grid_utils.py \
-    yac.pyx
+    yac.pyx \
 		src/core.pyx
