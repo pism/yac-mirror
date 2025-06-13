@@ -35,8 +35,8 @@ Initialization of YAC (e.g. by yac_cinit)
 end note
 == Definition ==
 note across
-Every process define on which components it take part
-and define its grids and fields
+Every process defines on which components it takes part
+and defines its grids and fields
 end note
 == Synchronization ==
 note across
