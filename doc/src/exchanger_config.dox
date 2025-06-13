@@ -20,7 +20,7 @@ Available exchanger names and their specifics can be found in the
 
 The yaxt exchanger method can be configured by an environment variable, which
 can be set before the start of the program or during runtime (but before
-\ref phase_enddef) by using for example the Standard C library routine
+\ref phase_enddef) by using, for example, the Standard C library routine
 \c setenv. This sets the default method for all interpolations.
 
 <b>YAC_YAXT_EXCHANGER</b>=\<exchanger_name\>
