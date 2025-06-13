@@ -11,13 +11,6 @@ import logging
 from itertools import count
 
 
-def parse_duration(s):
-    import isodate
-    print(s)
-    dt = isodate.parse_duration(s)
-    return np.timedelta64(int(dt.total_seconds()*10e6), "us")
-
-
 parser = argparse.ArgumentParser("yac_replay",
                                  description="""Replay simulation from a dataset.
 The given files are loaded with `uxarray.open_dataset`.
