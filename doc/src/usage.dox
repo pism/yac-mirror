@@ -411,7 +411,7 @@ assumed that all grid edges follow great circles.
 
 </div>
 
-\subsubsection phase_def_grid_edge_ordering Ordering of edges
+\subsubsection phase_def_grid_edge_ordering Ordering of Edges
 
 Depending on the grid definition routine being used, the local ordering of cells,
 vertices, and edges is given implicitly or explicitly by the user.
@@ -489,7 +489,7 @@ be defined as follows:
 
 </div>
 
-\subsection phase_def_decomp Decomposition information
+\subsection phase_def_decomp Decomposition Information
 
 \anchor phase_def_decomp_global_index_desc
 The user can provide global ids for all cell, vertices, and/or edges,
@@ -1006,7 +1006,7 @@ processes by the
 
 </div>
 
-\subsection phase_def_couple Definition of couples
+\subsection phase_def_couple Definition of Couples
 
 \anchor phase_def_couple_desc
 The coupling between two fields can either be defined through a
@@ -1295,7 +1295,7 @@ has to be used:
 
 </div>
 
-\subsection phase_sync_def Synchronisation of definitions (optional)
+\subsection phase_sync_def Synchronisation of Definitions (optional)
 
 Once all components, grids and fields are defined, the configuration
 can be synchronized explicitly between all processes.
@@ -1624,7 +1624,7 @@ of the configuration files (see \ref yaml_file).
 
 </div>
 
-\subsection phase_enddef_write_grid Writing of grid data to file
+\subsection phase_enddef_write_grid Writing of Grid Data to File
 
 For debugging purposes it is possible to write grid data passed to YAC
 into a netCDF file.
@@ -1973,7 +1973,7 @@ not occur.)
 
 </div>
 
-\subsection phase_data_exchange_info Exchange info argument
+\subsection phase_data_exchange_info Exchange Info Argument
 
 All exchange routines return an \c info argument, which can be used
 by the user to determine which action was performed by the respective
@@ -2005,7 +2005,7 @@ exchange call. The possible values are as follows:
 
 </div>
 
-\subsection phase_data_exchange_advance_with_exchange Advancing internal clock without data exchange operation
+\subsection phase_data_exchange_advance_with_exchange Advancing Internal Clock without Data Exchange Operation
 
 YAC has for each field an internal event timer. With each `put`,
 `get`, or `exchange` operation call it is advanced according to
@@ -2105,7 +2105,7 @@ instead of finalising it.
 
 </div>
 
-After the clean up, the user can restart YAC by going
+After the cleanup, the user can restart YAC by going
 through the \ref phase_init "initialisation",
 \ref phase_def "definition", and
 \ref phase_exchange "data exchange" phase
