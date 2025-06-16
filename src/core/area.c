@@ -8,7 +8,7 @@
 #include <float.h>
 
 #include "area.h"
-#include "basic_grid.h"
+#include "yac_types.h"
 #include "clipping.h"
 #include "geometry.h"
 #include "utils_core.h"

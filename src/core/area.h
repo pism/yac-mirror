@@ -5,7 +5,7 @@
 #ifndef AREA_H
 #define AREA_H
 
-#include "basic_grid.h"
+#include "yac_types.h"
 #include "clipping.h"
 
 /** \file area.h

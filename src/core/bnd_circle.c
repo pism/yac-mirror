@@ -14,7 +14,7 @@
 
 #include "geometry.h"
 #include "utils_core.h"
-#include "basic_grid.h"
+#include "yac_types.h"
 #include "ensure_array_size.h"
 
 /** \file bnd_circle.c

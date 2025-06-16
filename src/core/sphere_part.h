@@ -64,7 +64,7 @@
  * - returns list of matching polygons
  */
 
-#include "basic_grid.h"
+#include "yac_types.h"
 #include "geometry.h"
 
 struct point_sphere_part_search;
