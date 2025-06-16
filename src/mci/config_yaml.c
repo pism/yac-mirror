@@ -185,12 +185,14 @@ enum yaml_debug_output_grid_key_types{
 
 DEF_NAME_TYPE_PAIRS(
   yaml_base_keys,
-  DEF_NAME_TYPE_PAIR(start_date,    START_DATE),
-  DEF_NAME_TYPE_PAIR(end_date,      END_DATE),
-  DEF_NAME_TYPE_PAIR(calendar,      CALENDAR),
-  DEF_NAME_TYPE_PAIR(timestep_unit, TIMESTEP_UNIT),
-  DEF_NAME_TYPE_PAIR(coupling,      COUPLING),
-  DEF_NAME_TYPE_PAIR(debug,         DEBUG))
+  DEF_NAME_TYPE_PAIR(start_date,     START_DATE),
+  DEF_NAME_TYPE_PAIR(start_datetime, START_DATE),
+  DEF_NAME_TYPE_PAIR(end_date,       END_DATE),
+  DEF_NAME_TYPE_PAIR(end_datetime,   END_DATE),
+  DEF_NAME_TYPE_PAIR(calendar,       CALENDAR),
+  DEF_NAME_TYPE_PAIR(timestep_unit,  TIMESTEP_UNIT),
+  DEF_NAME_TYPE_PAIR(coupling,       COUPLING),
+  DEF_NAME_TYPE_PAIR(debug,          DEBUG))
 
 DEF_NAME_TYPE_PAIRS(
   yaml_couple_keys,
