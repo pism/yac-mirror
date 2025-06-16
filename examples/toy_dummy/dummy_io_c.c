@@ -139,15 +139,15 @@ int main (int argc, char *argv[]) {
                              cell_to_vertex,
                              &grid_ids[igrid] );
 
-  // Decomposition information
+    // Decomposition information
 
-  for (int i = 0; i < nbr_cells; ++i ) {
-    global_index[i] = i;
-    cell_core_mask[i] = 1;
-  }
+    for (int i = 0; i < nbr_cells; ++i ) {
+      global_index[i] = i;
+      cell_core_mask[i] = 1;
+    }
 
-  yac_cset_global_index(global_index, YAC_LOCATION_CELL, grid_ids[igrid]);
-  yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_ids[igrid]);
+    yac_cset_global_index(global_index, YAC_LOCATION_CELL, grid_ids[igrid]);
+    yac_cset_core_mask(cell_core_mask, YAC_LOCATION_CELL, grid_ids[igrid]);
 
     // Center points in cells (needed e.g. for nearest neighbour)
 
