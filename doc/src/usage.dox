@@ -325,17 +325,16 @@ called after collective component definition is finished.
 
 \subsection phase_def_grid Grid Definition
 
-YAC requires the user to provide basic informations about the grids used
+YAC requires the user to provide basic information about the grids used
 in the coupling. This information consists of the geographical locations
-of all vertices, connectivity information (i.e. which vertices
-have to be taken to form a particular cell) and information about which
-line on the sphere the edges follow (great circles or circles of longitude
-or latitude). Each process has to provide this information only for its
-local part of the grid.
+of all vertices, connectivity information (i.e. which vertices form a
+particular cell) and information about which line on the sphere the edges
+follow (great circles or circles of longitude or latitude). Each process has to
+provide this information only for its local part of the grid.
 
 There are grid definition routines available for various grid types.
 
-For an unstructed grids geographical locations of the vertices and the
+For an unstructed grid geographical locations of the vertices and the
 connectivity has to be provided explicitly. For this grid type it is
 assumed that all grid edges follow great circles.
 
@@ -349,11 +348,12 @@ assumed that all grid edges follow great circles.
     int const nbr_vertices = 20;
     int const nbr_cells    = 5;
 
-    int nbr_vertices_per_cell[nbr_cells];
-    int cell_to_vertex[nbr_cells*nbr_vertices];
+    int nbr_vertices_per_cell[nbr_cells]; // nbr_vertices for individual cells
+    int const nbr_connections = ...; // sum(nbr_vertices_per_cell)
+    int cell_to_vertex[nbr_connections]; // map cell to vertices
 
-    double x_vertices[nbr_vertices];
-    double y_vertices[nbr_vertices];
+    double x_vertices[nbr_vertices]; // longitude in [-4*PI;+4*PI]
+    double y_vertices[nbr_vertices]; // latitude in [-PI/2;+PI/2]
 
     char * grid_name = "ocean_grid";
 
@@ -374,10 +374,11 @@ assumed that all grid edges follow great circles.
 
     INTEGER, PARAMETER :: nbr_vertices = 20
     INTEGER, PARAMETER :: nbr_cells    = 5
+    INTEGER :: nbr_connections = ... ! SUM(nbr_vertices_per_cell)
 
     INTEGER            :: grid_id
     INTEGER            :: nbr_vertices_per_cell(nbr_cells)
-    INTEGER            :: cell_to_vertex(nbr_cells,nbr_vertices)
+    INTEGER            :: cell_to_vertex(nbr_connections)
 
     DOUBLE PRECISION   :: x_vertices(nbr_vertices)
     DOUBLE PRECISION   :: y_vertices(nbr_vertices)
@@ -387,13 +388,13 @@ assumed that all grid edges follow great circles.
     ! ...
 
     CALL yac_fdef_grid ( grid_name,             & ! [IN]
-                          nbr_vertices,          & ! [IN]
-                          nbr_cells,             & ! [IN]
-                          nbr_vertices_per_cell, & ! [IN]
-                          x_vertices,            & ! [IN]
-                          y_vertices,            & ! [IN]
-                          cell_to_vertex,        & ! [IN]
-                          grid_id )                ! [OUT]
+                         nbr_vertices,          & ! [IN]
+                         nbr_cells,             & ! [IN]
+                         nbr_vertices_per_cell, & ! [IN]
+                         x_vertices,            & ! [IN]
+                         y_vertices,            & ! [IN]
+                         cell_to_vertex,        & ! [IN]
+                         grid_id )                ! [OUT]
   \endcode
 - <b class="tab-title">Python</b>
   \code{.py}
