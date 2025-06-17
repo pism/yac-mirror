@@ -291,6 +291,8 @@ include:
       netcdf4
       numpy
       wheel
+      uxarray
+      isodate
     - test none = $CACHE_KEY || touch $PYVENV/$CACHE_KEY
   artifacts:
     paths:
