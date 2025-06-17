@@ -161,7 +161,7 @@ module yac_core
   end enum
 
   !------------------------------------------------
-  ! Initialisation and finalization of MPI and YAXT
+  ! Initialisation and finalization of MPI and yaxt
   !------------------------------------------------
 
   interface
@@ -171,7 +171,7 @@ module yac_core
       bind ( c, name='yac_mpi_init' )
     end subroutine yac_mpi_init_c
 
-    ! initialise YAXT
+    ! initialise yaxt
     subroutine yac_yaxt_init_c (comm) &
       bind ( c, name='yac_yaxt_init_f2c' )
 

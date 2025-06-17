@@ -177,7 +177,7 @@ int main(int argc, char** argv) {
     return TEST_EXIT_CODE;
   }
 
-  // run the models multiple time to check whether yac can be restarted
+  // run the models multiple time to check whether YAC can be restarted
   for (int icon_to_cube = 0; icon_to_cube < 2; ++icon_to_cube)
     for (int cube_to_icon = 0; cube_to_icon < 2; ++cube_to_icon)
       for (int config_from_file = 0; config_from_file < 2; ++config_from_file)

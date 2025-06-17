@@ -405,7 +405,7 @@
 - improvement of Python support
   - new \ref yac.Grid.set_core_mask
   - new \ref yac.Points.set_mask
-  - improves cleanup of yac instances
+  - improves cleanup of YAC instances
   - various minor improvements and bug fixes
 - relieves rules for
   - definition of components, grids, and fields; do not have

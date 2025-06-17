@@ -15,7 +15,7 @@
       (very limited) version of CLAPACK library is used.
   - <a href="https://github.com/pantoniou/libfyaml">libfyaml</a>
     - Only required for \ref yac_lib_mci.
-  - <a href="https://gitlab.dkrz.de/dkrz-sw/yaxt">YAXT</a>
+  - <a href="https://gitlab.dkrz.de/dkrz-sw/yaxt">yaxt</a>
     (see \subpage installing_yaxt)
   - <a href="https://www.unidata.ucar.edu/software/netcdf/">NetCDF</a>
     - Not mandatory, but without it features like writing or

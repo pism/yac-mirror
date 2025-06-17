@@ -288,7 +288,7 @@ int main(int argc, char** argv) {
     }
   }
 
-  // setup yac instance which couples a component to one of its own ranks
+  // setup YAC instance which couples a component to one of its own ranks
   struct intra_comp_yac_info yac_intra_infos[2];
   if (!is_dummy)
     for (int comp_idx = 0; comp_idx < num_local_comps; ++comp_idx)
@@ -330,7 +330,7 @@ int main(int argc, char** argv) {
   }
 
 
-  // setup yac instances that only couple all component combinations
+  // setup YAC instances that only couple all component combinations
   struct comp_pair_yac_info yac_comp_pair_infos[3];
   for (int i = 0, k = 0; i < 3; ++i) {
 
@@ -392,7 +392,7 @@ int main(int argc, char** argv) {
         xmalloc(comp_grid_data[comp_idx].nbr_cells * sizeof(double));
     }
 
-    // do some ping-pongs in the default yac instance
+    // do some ping-pongs in the default YAC instance
     for (int t = 0; t < 10; ++t) {
 
       for (int comp_idx = 0; comp_idx < num_local_comps; ++comp_idx) {

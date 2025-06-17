@@ -77,7 +77,7 @@ PROGRAM main
 
   config_filename = 'test_restart_dble.yaml'
 
-  ! run the models multiple time to check whether yac can be restarted
+  ! run the models multiple time to check whether YAC can be restarted
 
   ! no coupling
   CALL run_model_config(.FALSE., .FALSE., .FALSE., grid_dir)

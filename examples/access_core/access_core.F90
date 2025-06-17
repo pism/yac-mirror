@@ -44,7 +44,7 @@ PROGRAM access_core
 
   INTEGER :: comm_rank, comm_size, ierror
 
-  ! initialize MPI and YAXT
+  ! initialize MPI and yaxt
   CALL yac_mpi_init_c()
   CALL yac_yaxt_init_c(MPI_COMM_WORLD)
   CALL mpi_comm_rank(MPI_COMM_WORLD, comm_rank, ierror)
@@ -160,7 +160,7 @@ PROGRAM access_core
   CALL yac_basic_grid_delete_c(tgt_grid)
   CALL yac_basic_grid_delete_c(src_grid)
 
-  ! finalize MPI and YAXT
+  ! finalize MPI and yaxt
   CALL yac_mpi_finalize_c()
 
 CONTAINS

@@ -45,9 +45,9 @@ void yac_yaxt_init(MPI_Comm comm) {
 
   YAC_ASSERT(
     (yaxt_init_count == 0) || !yaxt_initialised_by_yac,
-    "ERROR(yac_yaxt_init): YAXT was initialised by YAC. \n"
+    "ERROR(yac_yaxt_init): yaxt was initialised by YAC. \n"
     "In case there are multiple instances of YAC in parallel, the user has "
-    "to initialise YAXT such that it is available on all processes that "
+    "to initialise yaxt such that it is available on all processes that "
     "use YAC.")
 
   if ((yaxt_init_count == 0) && (!xt_initialized() || xt_finalized())) {

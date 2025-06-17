@@ -445,7 +445,7 @@ dnl Check for compatibility of Fortran and C MPI libraries
    AC_LANG_POP([Fortran])],
   [MPI_FCLIBS=;MPI_FCFLAGS=])
 
-dnl Checks for YAXT library.
+dnl Checks for yaxt library.
 
 ACX_LANG_PACKAGE_INIT([YAXT], [-I], [-L])
 
@@ -456,7 +456,7 @@ AC_CHECK_HEADER([yaxt.h],
   [ACX_LANG_LIB_SEARCH([YAXT_CLIBS], [xt_initialized],
      [ASX_PREPEND_LDFLAGS([$acx_c_YAXT_lib_search_args], [-lyaxt_c])],
      [YAXT_CLIBS=$acx_cv_c_lib_func_xt_initialized],
-     [AC_MSG_FAILURE([cannot link to YAXT library])])],
+     [AC_MSG_FAILURE([cannot link to yaxt library])])],
   [AC_MSG_FAILURE([yaxt.h not found])], [//])
 CFLAGS=$yac_save_CFLAGS
 
@@ -474,7 +474,7 @@ AS_VAR_IF([enable_fortran_bindings], [yes],
            [-lyaxt], [-lyaxt -lyaxt_c])],
         [YAXT_FCLIBS=$acx_cv_fc_lib_func_XT_INITIALIZED
          yac_have_yaxt_fc=yes],
-        [AC_MSG_WARN([cannot link to YAXT Fortran library, dnl
+        [AC_MSG_WARN([cannot link to yaxt Fortran library, dnl
 the respective tests will be skipped])],
         [AC_LANG_PROGRAM([],
 dnl Note that the following test must check for a function implemented in the
@@ -484,7 +484,7 @@ dnl available via C bindings:
       implicit none
       print *, XT_INITIALIZED()
       call XT_FINALIZE()]])])],
-     [AC_MSG_WARN([YAXT Fortran module is not available, dnl
+     [AC_MSG_WARN([yaxt Fortran module is not available, dnl
 the respective tests will be skipped])])
    FCFLAGS=$yac_save_FCFLAGS
    AC_LANG_POP([Fortran])

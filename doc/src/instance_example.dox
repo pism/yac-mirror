@@ -69,8 +69,8 @@ phase.
 \subsection yinstance_example_other_single How to handle the "OTHER" processes
 
 \ref yac_cinit, \ref yac_cdef_comps, and \ref yac_cenddef are collective
-for all processes in the yac instance. Therefore we want to exclude "OTHER" processes
-from the yac instance.
+for all processes in the YAC instance. Therefore we want to exclude "OTHER" processes
+from the YAC instance.
 The default initialization (that does not take a communicator as argument) executes an
 MPI Handshake to split non-participating processes from the communicator.
 YAC provides an implementation of the MPI Handshake that needs to be called.

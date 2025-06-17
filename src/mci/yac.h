@@ -116,7 +116,7 @@ extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight f
     @remark \ref yac_cinit will call this routine for MPI_COMM_WORLD
             and provided the group name "yac" to build its internal
             communicator.
-    @remark If a process does not wish to use yac but is part of a
+    @remark If a process does not wish to use YAC but is part of a
             communicator (e.g. MPI_COMM_WORLD) that is used by other
             processes that actually do use yac. This routine can be
             called, while not providing the group name "yac, to exclude
@@ -189,7 +189,7 @@ extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight f
              \ref yac_cfinalize_instance is required to free all memory
              associated with this YAC instance.
      @remark In case the user has multiple YAC instances in parallel, he has
-             to initialise YAXT himself.
+             to initialise yaxt himself.
 */
     void yac_cinit_comm_instance ( MPI_Comm comm,
                                    int * yac_instance_id );
@@ -1429,7 +1429,7 @@ extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight f
                                            int tgt_lag,
                                            int ext_couple_config_id);
 
-/** Define couple in the default yac instance using an extended
+/** Define couple in the default YAC instance using an extended
     coupling configuration
      @param[in] src_comp_name component name of the source component
      @param[in] src_grid_name grid name of the source grid
@@ -1498,7 +1498,7 @@ extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight f
                                     int src_lag,
                                     int tgt_lag);
 
-/** Define couple in the default yac instance
+/** Define couple in the default YAC instance
      @param[in] src_comp_name component name of the source component
      @param[in] src_grid_name grid name of the source grid
      @param[in] src_field_name field name of the source field
@@ -2619,7 +2619,7 @@ extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight f
 
      char * yac_cget_end_datetime_instance ( int yac_instance_id );
 
-/** query routine for the yac version
+/** query routine for the YAC version
 */
 
      char * yac_cget_version ( void );

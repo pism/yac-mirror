@@ -315,7 +315,7 @@ static void check_default_instance_id(char const * routine_name) {
 
   YAC_ASSERT_F(
     default_instance_id != INT_MAX,
-    "ERROR(%s): no default yac instance is defined yet", routine_name)
+    "ERROR(%s): no default YAC instance is defined yet", routine_name)
 }
 
 /* ---------------------------------------------------------------------- */
@@ -342,7 +342,7 @@ static void yac_check_version(MPI_Comm comm) {
 
   YAC_ASSERT_F(
     !strcmp(recv_version, yac_version),
-    "ERROR(yac_check_version): inconsistent yac versions between processes "
+    "ERROR(yac_check_version): inconsistent YAC versions between processes "
     "(on local process \"%s\"; on root \"%s\")", yac_version, recv_version)
 }
 
@@ -410,7 +410,7 @@ void yac_cinit_comm ( MPI_Comm comm ) {
 
   YAC_ASSERT(
     default_instance_id == INT_MAX,
-    "ERROR(yac_cinit_comm): default yac instance already defined")
+    "ERROR(yac_cinit_comm): default YAC instance already defined")
 
   yac_cinit_comm_instance(comm, &default_instance_id);
 }
@@ -435,7 +435,7 @@ void yac_cinit_instance(
 void yac_cinit ( void ) {
   YAC_ASSERT(
     default_instance_id == INT_MAX,
-    "ERROR(yac_cinit_comm): default yac instance already defined")
+    "ERROR(yac_cinit_comm): default YAC instance already defined")
 
   yac_cinit_instance(&default_instance_id);
 }
@@ -2383,8 +2383,8 @@ static void * yac_cget_pre_processing(
 
   if ( action == OUT_OF_BOUND ) {
 
-      fputs("WARNING: yac get action is beyond end of run date!\n", stderr);
-      fputs("WARNING: yac get action is beyond end of run date!\n", stdout);
+      fputs("WARNING: YAC get action is beyond end of run date!\n", stderr);
+      fputs("WARNING: YAC get action is beyond end of run date!\n", stdout);
 
       return  NULL;
   }
@@ -3102,8 +3102,8 @@ static void * yac_cput_pre_processing(
 
   if (action == OUT_OF_BOUND) {
 
-    fputs("WARNING: yac put action is beyond end of run date!\n", stderr);
-    fputs("WARNING: yac put action is beyond end of run date!\n", stdout);
+    fputs("WARNING: YAC put action is beyond end of run date!\n", stderr);
+    fputs("WARNING: YAC put action is beyond end of run date!\n", stdout);
 
     *send_field_acc_ = NULL;
     *send_frac_mask_acc_ = NULL;

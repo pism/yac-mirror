@@ -16,11 +16,11 @@
 
 struct yac_instance;
 /**
- * Constructor for a yac instance.
+ * Constructor for a YAC instance.
  * @param[in] comm          MPI communicator that contains the processes of
  *                          all components that will be registered with this
- *                          yac instance
- * @return yac instance
+ *                          YAC instance
+ * @return YAC instance
  * @remark This is collectiv for all processes in comm.
  */
 struct yac_instance * yac_instance_new(MPI_Comm comm);
@@ -33,14 +33,14 @@ void yac_instance_dummy_new(MPI_Comm comm);
 
 
 /**
- * Destructor for a yac instance
- * @param[in] instance yac instance to be deleted
+ * Destructor for a YAC instance
+ * @param[in] instance YAC instance to be deleted
  */
 void yac_instance_delete(struct yac_instance * instance);
 
 /**
  * Definition of job start and end datetime
- * @param[in] instance       yac instance
+ * @param[in] instance       YAC instance
  * @param[in] start_datetime calendar job start datetime
  * @param[in] end_datetime   calendar job end datetime
  */
@@ -50,29 +50,29 @@ void yac_instance_def_datetime(
 
 /**
  * query routine for the start datetime of the job
- * @param[in] instance yac instance
+ * @param[in] instance YAC instance
  * @return start datetime
  */
 char * yac_instance_get_start_datetime(struct yac_instance * instance);
 
 /**
  * query routine for the end datetime of the job
- * @param[in] instance yac instance
+ * @param[in] instance YAC instance
  * @return end datetime
  */
 char * yac_instance_get_end_datetime(struct yac_instance * instance);
 
 /**
- * Get the coupling configuration data from a yac instance
- * @param[in] instance yac instance
+ * Get the coupling configuration data from a YAC instance
+ * @param[in] instance YAC instance
  * @return coupling configuration data
  */
 struct yac_couple_config * yac_instance_get_couple_config(
   struct yac_instance * instance);
 
 /**
- * Sets the coupling configuration data for a yac instance
- * @param[in] instance      yac instance
+ * Sets the coupling configuration data for a YAC instance
+ * @param[in] instance      YAC instance
  * @param[in] couple_config coupling configuration data
  */
 void yac_instance_set_couple_config(
@@ -80,8 +80,8 @@ void yac_instance_set_couple_config(
     struct yac_couple_config * couple_config);
 
 /**
- * Defines the components for a yac instance
- * @param[in] instance   yac instance
+ * Defines the components for a YAC instance
+ * @param[in] instance   YAC instance
  * @param[in] comp_names names of components
  * @param[in] num_comps  number of entries in comp_names
  */
@@ -90,14 +90,14 @@ void yac_instance_def_components(
 
 /**
  * Returns true if the components for this instance have already been defined
- * @param[in] instance yac instance
+ * @param[in] instance YAC instance
  */
 int yac_instance_components_are_defined(
   struct yac_instance * instance);
 
 /**
- * Adds a coupling field to a yac instance
- * @param[in] instance          yac instance
+ * Adds a coupling field to a YAC instance
+ * @param[in] instance          YAC instance
  * @param[in] field_name        name of the coupling field
  * @param[in] comp_name         component name
  * @param[in] grid              grid
@@ -115,8 +115,8 @@ struct coupling_field * yac_instance_add_field(
   int collection_size, char const * timestep);
 
 /**
- * Defines a couple for a yac instance
- * @param[in] instance                yac instance
+ * Defines a couple for a YAC instance
+ * @param[in] instance                YAC instance
  * @param[in] src_comp_name           component name of the source component
  * @param[in] src_grid_name           grid name of the source grid
  * @param[in] src_field_name          field name of the source field
@@ -168,14 +168,14 @@ void yac_instance_def_couple(
 
 /**
  * synchronizes the grid and field definitions
- @param[in] instance yac instance
+ @param[in] instance YAC instance
 */
 void yac_instance_sync_def(struct yac_instance * instance);
 
 /**
  * initiates the generation of all data structures required for
  * interpolation
- * @param[in] instance  yac instance
+ * @param[in] instance  YAC instance
  * @param[in] grids     all locally available basic grids
  * @param[in] num_grids number of locally available basic grids
  */
@@ -185,9 +185,9 @@ void yac_instance_setup(
 /**
  * initiates the generation of all data structures required for
  * interpolation
- * @param[in] instance   yac instance
- * @param[in] grids     all locally available basic grids
- * @param[in] num_grids number of locally available basic grids
+ * @param[in] instance   YAC instance
+ * @param[in] grids      all locally available basic grids
+ * @param[in] num_grids  number of locally available basic grids
  * @param[in] emit_flags flags for configuring the generated coupling
  *                       configuration output
  *                       (\ref YAC_YAML_EMITTER_DEFAULT or
@@ -201,7 +201,7 @@ char * yac_instance_setup_and_emit_config(
 /**
  * returns a communicator containing all processes of the provided components
  *
- * @param[in]  instance   yac instance
+ * @param[in]  instance   YAC instance
  * @param[in]  comp_names component names
  * @param[in]  num_comp_names
  */

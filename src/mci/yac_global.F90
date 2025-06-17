@@ -9904,7 +9904,7 @@ function yac_fget_field_name_from_field_id ( field_id ) &
  ! Note that in contrast to most of the other functions in this file, we have to
  ! introduce a separate result variable below. Otherwise, NVHPC fails to compile
  ! the file due to the fact that the name of the function is also a name of the
- ! interface in the yac module.
+ ! interface in the YAC module.
  function yac_fget_field_role ( comp_name, grid_name, field_name ) result( res )
 
    use yac, dummy => yac_fget_field_role
@@ -10332,7 +10332,7 @@ end function yac_fget_field_datetime
  ! Note that in contrast to most of the other functions in this file, we have to
  ! introduce a separate result variable below. Otherwise, NVHPC fails to compile
  ! the file due to the fact that the name of the function is also a name of the
- ! interface in the yac module.
+ ! interface in the YAC module.
  function yac_fget_field_frac_mask_fallback_value ( &
    comp_name, grid_name, field_name ) result( res )
 
@@ -10447,7 +10447,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
  ! Note that in contrast to most of the other functions in this file, we have to
  ! introduce a separate result variable below. Otherwise, NVHPC fails to compile
  ! the file due to the fact that the name of the function is also a name of the
- ! interface in the yac module.
+ ! interface in the YAC module.
  function yac_fget_field_collection_size ( comp_name, grid_name, field_name ) result( res )
 
    use yac, dummy => yac_fget_field_collection_size

@@ -341,7 +341,7 @@
                              regional_point_id )
     END IF ! global_rank
 
-    ! setup yac instance which couples a component to one of its own ranks
+    ! setup YAC instance which couples a component to one of its own ranks
 
     DO comp_idx = 1, num_local_comps
       yac_intra_infos(comp_idx) =        &
@@ -382,7 +382,7 @@
     CALL C_UNLINK("coupling_test3_default_enddef.yaml" // c_null_char)
   END IF
 
-  ! setup yac instances that only couple all component combinations
+  ! setup YAC instances that only couple all component combinations
 
   k = 1
   DO i = 1, 3
@@ -452,7 +452,7 @@
       END DO
     END DO
 
-    ! do some ping-pongs in the default yac instance
+    ! do some ping-pongs in the default YAC instance
 
     DO t = 1, 10
 

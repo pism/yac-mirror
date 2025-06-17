@@ -30,7 +30,7 @@ To use the Python bindings in a Python program, add the path
 containing the Python extension module file to the `PYTHONPATH`
 environment variable.  Alternatively, you can install the extension
 module by executing `pip install .` in the `python` sub-directory of
-your build directory. This can also be used to install yac into a
+your build directory. This can also be used to install YAC into a
 virtual environment. (In some cases it might be necessary to install the `wheel` package before executing the before mentioned command.)
 
 The bindings are designed to build a thin layer between Python and

@@ -19,6 +19,11 @@ for this project to ensure consistency, readability, and maintainability.
 - Do not use tabs under any circumstances.
 
 \section style_spelling Spelling Convention
+- The name of the software *YAC* is always written in
+  [all caps](https://en.wikipedia.org/wiki/All_caps). Depending on the context,
+  exceptions are allowed (e.g. conflicting coding conventions)
+- The name of the software *yaxt* is always written in lowercase. Depending on
+  the context, exceptions are allowed (e.g. conflicting coding conventions)
 - Use British English (BE) throughout general code and documentation.
 - Use American English (AE) only for naming routines and symbols related to
   MPI, as MPI follows AE conventions.

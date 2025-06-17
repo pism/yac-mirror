@@ -214,7 +214,7 @@ module yac
 
   !----------------------------------------------------------------------
   !>
-  !!   Fortran2C interface for yac collective routines
+  !!   Fortran2C interface for YAC collective routines
   !!
   !----------------------------------------------------------------------
 
@@ -408,7 +408,7 @@ module yac
 
   !----------------------------------------------------------------------
   !>
-  !!   Fortran interface for getting the yac version
+  !!   Fortran interface for getting the YAC version
   !!
   !----------------------------------------------------------------------
 
