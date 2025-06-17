@@ -12,6 +12,10 @@ noinst_PROGRAMS += \
 endif
 endif ENABLE_UTILS
 
+EXTRA_DIST = \
+  yac_replay.py \
+  yac_record.py
+
 AM_CPPFLAGS = \
     -I$(top_builddir)/src/utils \
     -I$(top_builddir)/src/core
