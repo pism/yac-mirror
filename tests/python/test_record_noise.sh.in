@@ -41,6 +41,6 @@ yac = YAC(default_instance=True)
 
 driver = Driver(start="2020-01-01T00:00", end="2020-01-02T00:00")
 driver.run(
-    NoiseGenerator(timestep="PT1H", collection_size=5),
+    NoiseGenerator(timestep="PT1H"),
 )
 
