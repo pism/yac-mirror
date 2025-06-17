@@ -20,8 +20,7 @@ TESTS = \
     test_noise2plot.sh \
     test_noise2plot_parallel.sh \
     test_raw_exchange.sh \
-    test_replay2plot.sh \
-		test_record_noise.sh
+		test_record_replay.sh
 
 if TEST_MPI
 # Some tests require output files of the others:
@@ -36,9 +35,8 @@ test_noise2nc.log: test_multithreading.log
 test_multithreading.log: test_interface.log
 test_interface.log: test_coroutines.log
 test_coroutines.log: test_raw_exchange.log
-test_raw_exchange.log: test_replay2plot.log
-test_replay2plot.log: test_record_noise.log
-test_record_noise.log: 
+test_raw_exchange.log: test_record_replay.log
+test_record_replay.log: 
 
 endif
 endif

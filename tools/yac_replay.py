@@ -3,13 +3,13 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+from mpi4py import MPI # < some MPI impl. need this to be imported explicitly
 import numpy as np
 import uxarray as ux
 import xarray as xr
 import yac
 import argparse
 import logging
-from itertools import count
 
 
 parser = argparse.ArgumentParser("yac_replay",
