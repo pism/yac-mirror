@@ -5,6 +5,7 @@
 
 import numpy as np
 import uxarray as ux
+import xarray as xr
 import yac
 import argparse
 import logging
@@ -25,8 +26,14 @@ parser.add_argument("--gridname", type=str, default="replay_grid",
                     help="Name for the yac grid (default: replay_grid)")
 parser.add_argument("--log-level", default=logging.WARNING, type=lambda x: getattr(logging, x.upper()),
                     help="Configure the logging level.")
-parser.add_argument("--coupling-config", type=str, default=None,
+parser.add_argument("--coupling-config", type=str,
                     help="If given the yac config is read with yac.read_config_yaml")
+parser.add_argument("--cell-mask", type=str,
+                    help="Expression for the cell mask used when defining the fields. All variables in the grid file can be used.")
+parser.add_argument("--edge-mask", type=str,
+                    help="Expression for the edge mask used when defining the fields. All variables in the grid file can be used.")
+parser.add_argument("--vertex-mask", type=str,
+                    help="Expression for the vertex mask used when defining the fields. All variables in the grid file can be used.")
 
 args = parser.parse_args()
 
@@ -67,6 +74,27 @@ vertex_point_id = grid.def_points(yac.Location.CORNER,
                                   np.deg2rad(ds.uxgrid.node_lon),
                                   np.deg2rad(ds.uxgrid.node_lat))
 
+# define the masks
+grid_ds = xr.open_dataset(args.gridfile)
+if args.cell_mask is not None:
+    mask_values = eval(args.cell_mask, globals=None, locals=grid_ds.variables)
+    cell_mask = grid.def_mask(yac.Location.CELL,
+                              mask_values, "replay_cell_mask")
+else:
+    cell_mask = None
+if args.edge_mask is not None:
+    mask_values = eval(args.edge_mask, globals=None, locals=grid_ds.variables)
+    edge_mask = grid.def_mask(yac.Location.EDGE,
+                              mask_values, "replay_edge_mask")
+else:
+    edge_mask = None
+if args.vertex_mask is not None:
+    mask_values = eval(args.vertex_mask, globals=None, locals=grid_ds.variables)
+    vertex_mask = grid.def_mask(yac.Location.CORNER,
+                                mask_values, "replay_vertex_mask")
+else:
+    vertex_mask = None
+
 dt = np.diff(ds.coords["time"])
 assert np.all(dt[0] == dt), "Time coordinates are not equidistant"
 dt = dt[0]
@@ -87,20 +115,20 @@ for varname, var in ds.variables.items():
         continue
     if len(vaxis) > 0:
         zcoord, = vaxis
-        collection_size = ds[vaxis].shape[0]
+        collection_size = np.asarray(ds[zcoord]).shape[0]
     else:
         collection_size = 1
 
     spatial_axis, = spatial_axis
-    point_id = {"n_face": cell_point_id,
-                "n_edge": edge_point_id,
-                "n_node": vertex_point_id}[spatial_axis]
+    point_id, mask = {"n_face": (cell_point_id, cell_mask),
+                      "n_edge": (edge_point_id, edge_mask),
+                      "n_node": (vertex_point_id, vertex_mask)}[spatial_axis]
     fields.append((
         yac.Field.create(varname,
                          comp,
                          point_id,
                          collection_size,
-                         str(int(dt / np.timedelta64(1, 'ms'))), yac.TimeUnit.MILLISECOND),
+                         str(int(dt / np.timedelta64(1, 'ms'))), yac.TimeUnit.MILLISECOND, mask),
         var.transpose("time", *list(vaxis), spatial_axis)
     ))
 
@@ -113,11 +141,13 @@ logging.info(f"{len(fields)} fields are coupled")
 t0 = np.searchsorted(ds.coords["time"], np.datetime64(y.start_datetime))
 assert ds.coords["time"][t0] == np.datetime64(y.start_datetime), "starttime not in time axis"
 
-for t in count(t0):
-    logging.info(f"Time: {ds['time'][t]}")
+while True:
     for field, var in fields:
-        logging.info(f"processing {field.name}")
-        info = field.put(var.isel(time=t).data)
+        logging.info(f"processing {field.name} at {field.datetime}")
+        t = np.datetime64(field.datetime)
+        t_idx = np.searchsorted(ds["time"], t)
+        assert ds["time"][t_idx] == t
+        info = field.put(var.isel(time=t_idx).data)
     if info == yac.Action.PUT_FOR_RESTART:
         break
 
