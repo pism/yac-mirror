@@ -117,7 +117,6 @@ Tool for plotting weights and weight stencils from YAC-created weight files.<br>
 <hr>
 
 \subpage record_replay "Recording and Replaying Coupling Data"
-
 \subpage weight_files "Weight files"
 
 
