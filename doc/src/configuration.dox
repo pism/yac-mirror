@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: CC-BY-4.0
 
 /**
- * \page installing_yac Configuration, building and installation for different systems
+ * \page installing_yac Configuration, Building and Installation for Different Systems
 
 \tableofcontents
 
@@ -31,7 +31,7 @@
 
 \section getting_yac Getting YAC
 
-Clone public repository of yaxt.
+Clone \ref availability "public repository of YAC".
 
 \subsection getting_yac_whole Entire repository
 
@@ -44,7 +44,7 @@ cd yac
 git checkout <release_tag>
 \endcode
 
-\subsection getting_yac_tag Specific release
+\subsection getting_yac_tag Specific Release
 
 Alternatively get only the code for a specific release.
 
@@ -291,7 +291,7 @@ Download: <a href="https://gitlab.dkrz.de/dkrz-sw/yaxt">https://gitlab.dkrz.de/d
 
 Clone public repository of yaxt.
 
-\subsection getting_yaxt_whole Entire repository
+\subsection getting_yaxt_whole Entire Repository
 
 Get the entire repository and optionally check out a specific release
 
@@ -302,7 +302,7 @@ cd yaxt
 git checkout <release_tag>
 \endcode
 
-\subsection getting_yaxt_tag Specific release
+\subsection getting_yaxt_tag Specific Release
 
 Alternatively get only the code for a specific release.
 
