@@ -9,9 +9,9 @@
 
 This page explains how to use the record and replay tools to capture coupling data and later replay it, for example, in a continuous integration (CI) environment.
 
-Both tools rely on `uxarray` to load and store grids and data, which means they can accept any grid format supported by `uxarray.open_grid`. To view available options and parameters, run each tool with the `--help` flag.
+Both tools rely on <a href="https://uxarray.readthedocs.io/en/latest/">UXarray</a> to load and store grids and data, which means they can accept any grid format supported by `uxarray.open_grid`. To view available options and parameters, run each tool with the `--help` flag.
 
-In addition to `uxarray` and YAC’s Python bindings, the following Python packages are required and must be installed in your environment:
+In addition to `UXarray` and YAC’s Python bindings, the following Python packages are required and must be installed in your environment:
 - `numpy`
 - `isodate`
 
@@ -52,7 +52,7 @@ coupling:
       - nnn
 \endcode
 
-When you run this setup, it will create an `ocean_record.nc` file containing the recorded data. You can then analyze or visualize the data using `uxarray` in a Jupyter notebook.
+When you run this setup, it will create an `ocean_record.nc` file containing the recorded data. You can then analyze or visualize the data using `UXarray` in a Jupyter notebook.
 
 \section replay_ICON Replaying Data
 
