@@ -22,6 +22,7 @@
 #include "config_yaml.h"
 #include "geometry.h"
 #include "yac_mpi.h"
+#include "yac_assert.h"
 #include "utils_common.h"
 #include "interpolation_exchange.h"
 #include "interp_weights.h"
@@ -1005,9 +1006,12 @@ void yac_cdef_points_reg2d ( int const grid_id,
     "edge-location is not supported, use yac_cdef_points_unstruct instead.");
 
   size_t data_size = yac_basic_grid_get_data_size(grid, location);
-  YAC_ASSERT(
+
+  YAC_ASSERT_F(
     ((size_t)nbr_points[0] * (size_t)nbr_points[1]) == data_size,
-    "ERROR(yac_cdef_points_reg2d): nbr_points does not match with grid")
+    "ERROR(yac_cdef_points_reg2d): nbr_points does not match with grid. "
+    "Given nbr_points[0] * nbr_points[1] != Expected (%zu*%zu != %zu)",
+    (size_t)nbr_points[0], (size_t)nbr_points[1], data_size);
 
   check_x_vertices(
     x_points, (size_t)(nbr_points[0]), "yac_cdef_points_reg2d");
@@ -1041,11 +1045,12 @@ void yac_cdef_points_curve2d ( int const grid_id,
     "edge-location is not supported, use yac_cdef_points_unstruct instead.");
 
   size_t data_size = yac_basic_grid_get_data_size(grid, location);
+
   YAC_ASSERT_F(
     ((size_t)nbr_points[0] * (size_t)nbr_points[1]) == data_size,
-    "ERROR(yac_cdef_points_curve2d): nbr_points does not match with grid"
-    " (%zu*%zu != %zu)",
-    (size_t)nbr_points[0], (size_t)nbr_points[1], data_size)
+    "ERROR(yac_cdef_points_curve2d): nbr_points does not match with grid. "
+    "Given nbr_points[0] * nbr_points[1] != Expected (%zu*%zu != %zu)",
+    (size_t)nbr_points[0], (size_t)nbr_points[1], data_size);
 
   check_x_vertices(
     x_points, (size_t)(nbr_points[0]), "yac_cdef_points_curve2d");
@@ -1073,9 +1078,11 @@ void yac_cdef_points_unstruct ( int const grid_id,
   enum yac_location location = yac_get_location(located);
   struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, "grid_id");
 
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     (size_t)nbr_points == yac_basic_grid_get_data_size(grid, location),
-    "ERROR(yac_cdef_points_unstruct): nbr_points does not match with grid")
+    "ERROR(yac_cdef_points_unstruct): nbr_points does not match with grid. "
+    "Given nbr_points != Expected (%zu != %zu)",
+    (size_t)nbr_points, yac_basic_grid_get_data_size(grid, location));
 
   check_x_vertices(x_points, (size_t)nbr_points, "yac_cdef_points_unstruct");
   check_y_vertices(y_points, (size_t)nbr_points, "yac_cdef_points_unstruct");
@@ -1108,9 +1115,12 @@ void yac_cdef_points_reg2d_rot ( int const grid_id,
     "edge-location is not supported, use yac_cdef_points_unstruct instead.");
 
   size_t data_size = yac_basic_grid_get_data_size(grid, location);
-  YAC_ASSERT(
+
+  YAC_ASSERT_F(
     ((size_t)nbr_points[0] * (size_t)nbr_points[1]) == data_size,
-    "ERROR(yac_cdef_points_reg2d_rot): nbr_points does not match with grid")
+    "ERROR(yac_cdef_points_reg2d_rot): nbr_points does not match with grid. "
+    "Given nbr_points[0] * nbr_points[1] != Expected (%zu*%zu != %zu)",
+    (size_t)nbr_points[0], (size_t)nbr_points[1], data_size);
 
   check_x_vertices(
     x_points, (size_t)(nbr_points[0]), "yac_cdef_points_reg2d_rot");
@@ -1125,7 +1135,7 @@ void yac_cdef_points_reg2d_rot ( int const grid_id,
 
   double north_pole[3];
   LLtoXYZ(x_north_pole, y_north_pole, north_pole);
-  yac_rotate_coordinates(coordinates, data_size, north_pole);
+  yac_rotate_coordinates(coordinates, num_points, north_pole);
 
   *point_id = user_input_data_add_points(grid, location, coordinates);
 }
@@ -1161,9 +1171,11 @@ void yac_cdef_mask_named ( int const grid_id,
   enum yac_location location = yac_get_location(located);
   struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, "grid_id");
 
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     (size_t)nbr_points == yac_basic_grid_get_data_size(grid, location),
-    "ERROR(yac_cdef_mask_named): nbr_points does not match with grid")
+    "ERROR(yac_cdef_mask_named): nbr_points does not match with grid. "
+    "Given nbr_points != Expected (%zu != %zu)",
+    (size_t)nbr_points, yac_basic_grid_get_data_size(grid, location));
 
   *mask_id =
     user_input_data_add_mask(
