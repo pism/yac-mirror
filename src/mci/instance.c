@@ -126,27 +126,27 @@ static struct field_config_event_data {
 struct src_field_config {
   struct coupling_field * field;
   char const * name;
-  int id;
 
   struct yac_interp_field * interp_fields;
   size_t num_interp_fields;
-
-  char const * const * mask_names;
-  size_t num_mask_names;
 
   struct yac_interp_stack_config * interp_stack;
   const char * weight_file_name;
   enum yac_weight_file_on_existing weight_file_on_existing;
   struct field_config_event_data event_data;
+
+  int avail_config_id;
 };
 
 struct tgt_field_config {
   struct coupling_field * field;
   char const * name;
+
   struct yac_interp_field * interp_field;
-  int id;
-  char const * mask_name;
+
   struct field_config_event_data event_data;
+
+  int avail_config_id;
 };
 
 struct field_config {
@@ -174,6 +174,12 @@ struct output_grid {
   char const * grid_name;
   char const * filename;
   struct yac_basic_grid * grid;
+};
+
+struct dist_flag {
+  uint64_t * data;
+  size_t count;
+  size_t idx;
 };
 
 static struct yac_basic_grid * get_basic_grid(
@@ -218,117 +224,35 @@ static struct coupling_field * get_coupling_field(
   return NULL;
 }
 
-static int compare_field_config_fields(
-  struct coupling_field * a,
-  size_t num_mask_names_a, char const * const * mask_names_a,
-  struct coupling_field * b,
-  size_t num_mask_names_b, char const * const * mask_names_b) {
+static int compare_field_config_interpolation_build_config(
+  struct field_config * a, struct field_config * b) {
 
   int ret;
 
-  // if one field is locally available, but the other is not
-  if ((a == NULL) || (b == NULL)) return (a == NULL) - (b == NULL);
-
-  struct yac_basic_grid * grid[2] =
-    {yac_coupling_field_get_basic_grid(a),
-     yac_coupling_field_get_basic_grid(b)};
-
-  // if two different grids are used
-  if ((ret =
-         strcmp(
-           yac_basic_grid_get_name(grid[0]),
-           yac_basic_grid_get_name(grid[1])))) return ret;
-
-  size_t num_interp_fields[2] =
-    {yac_coupling_field_get_num_interp_fields(a),
-     yac_coupling_field_get_num_interp_fields(b)};
-
-  YAC_ASSERT(
-    (num_mask_names_a == 0) ||
-    (num_mask_names_a == num_interp_fields[0]),
-    "ERROR(compare_field_config_fields): inconsistent mask names defined")
-  YAC_ASSERT(
-    (num_mask_names_b == 0) ||
-    (num_mask_names_b == num_interp_fields[1]),
-    "ERROR(compare_field_config_fields): inconsistent mask names defined")
-
-  // if both fields have different numbers of interpolation fields
-  if ((ret = (int)num_interp_fields[0] - (int)num_interp_fields[1]))
+  if ((ret = (a->reorder_type > b->reorder_type) -
+             (a->reorder_type < b->reorder_type))) return ret;
+  if ((ret = (a->collection_size > b->collection_size) -
+             (a->collection_size < b->collection_size))) return ret;
+  if ((ret = (a->scale_factor > b->scale_factor) -
+             (a->scale_factor < b->scale_factor))) return ret;
+  if ((ret = (a->scale_summand > b->scale_summand) -
+             (a->scale_summand < b->scale_summand))) return ret;
+  if ((ret = (int)(a->yaxt_exchanger_name == NULL) -
+             (int)(b->yaxt_exchanger_name == NULL))) return ret;
+  if ((ret = (a->yaxt_exchanger_name != NULL) &&
+             strcmp(a->yaxt_exchanger_name, b->yaxt_exchanger_name)))
     return ret;
-
-  struct yac_interp_field const * interp_fields[2] =
-    {yac_coupling_field_get_interp_fields(a),
-     yac_coupling_field_get_interp_fields(b)};
-
-  for (size_t i = 0; i < num_interp_fields[0]; ++i) {
-
-    enum yac_location location_a = interp_fields[0][i].location;
-    enum yac_location location_b = interp_fields[1][i].location;
-
-    if ((ret = (location_a > location_b) -
-               (location_a < location_b))) return ret;
-
-    yac_const_coordinate_pointer coordinates_a =
-      yac_basic_grid_get_field_coordinates(grid[0], interp_fields[0][i]);
-    yac_const_coordinate_pointer coordinates_b =
-      yac_basic_grid_get_field_coordinates(grid[1], interp_fields[1][i]);
-
-    // if the two fields point to different coordinates
-    if ((ret = (coordinates_a > coordinates_b) -
-               (coordinates_a < coordinates_b))) return ret;
-
-    char const * const * mask_names[2] =
-      {num_mask_names_a?mask_names_a:NULL,
-       num_mask_names_b?mask_names_b:NULL};
-    int const * masks[2];
-
-    for (int j = 0; j < 2; ++j) {
-      struct yac_interp_field temp_interp_field = interp_fields[j][i];
-      if (mask_names[j] != NULL)
-        temp_interp_field.masks_idx =
-          yac_basic_grid_get_named_mask_idx(
-            grid[j], temp_interp_field.location, mask_names[j][i]);
-
-      masks[j] = yac_basic_grid_get_field_mask(grid[j], temp_interp_field);
-    }
-    if ((ret = (masks[0] > masks[1]) - (masks[0] < masks[1]))) return ret;
-  }
+  if ((ret = (a->use_raw_exchange > b->use_raw_exchange) -
+             (a->use_raw_exchange < b->use_raw_exchange))) return ret;
+  if ((ret = memcmp(
+               &(a->frac_mask_fallback_value), &(b->frac_mask_fallback_value),
+               sizeof(double)))) return ret;
+  if ((ret = (a->src_interp_config.avail_config_id -
+              b->src_interp_config.avail_config_id))) return ret;
+  if ((ret = (a->tgt_interp_config.avail_config_id -
+              b->tgt_interp_config.avail_config_id))) return ret;
 
   return 0;
-}
-
-static int compare_field_config_field_ids(const void * a, const void * b) {
-
-  struct field_config * a_ = (struct field_config *)a,
-                      * b_ = (struct field_config *)b;
-
-  int ret;
-  if ((ret = a_->src_interp_config.id - b_->src_interp_config.id)) return ret;
-  return a_->tgt_interp_config.id - b_->tgt_interp_config.id;
-
-}
-
-static int
-compare_field_config_interp_method(const void * a, const void * b) {
-
-  struct field_config * a_ = (struct field_config *)a,
-                      * b_ = (struct field_config *)b;
-
-  int ret;
-  if ((ret = (int)(a_->src_interp_config.weight_file_name == NULL) -
-             (int)(b_->src_interp_config.weight_file_name == NULL))) return ret;
-  if ((a_->src_interp_config.weight_file_name != NULL) &&
-      (ret = strcmp(a_->src_interp_config.weight_file_name,
-                    b_->src_interp_config.weight_file_name))) return ret;
-
-  if ((a_->src_interp_config.weight_file_name != NULL) &&
-      (ret = (int)(a_->src_interp_config.weight_file_on_existing) -
-             (int)(b_->src_interp_config.weight_file_on_existing))) return ret;
-
-  return
-    yac_interp_stack_config_compare(
-      a_->src_interp_config.interp_stack,
-      b_->src_interp_config.interp_stack);
 }
 
 struct field_config_event_data get_event_data(
@@ -506,88 +430,6 @@ static int * determine_valid_field_configurations(
   return is_valid_field_configuration;
 }
 
-// compares all source/target field configurations
-// (grids, masks, and field coordinates), determines configurations, and
-// assignes unique id accordingly
-static void compute_field_config_field_ids(
-  struct field_config * field_configs, size_t num_fields, MPI_Comm comm) {
-
-  // generate compare matrix for all field configurations
-  size_t compare_matrix_size = (num_fields * (num_fields - 1)) / 2;
-  int * field_config_compare_matrix =
-    xmalloc(compare_matrix_size * sizeof(*field_config_compare_matrix));
-  for (size_t i = 0, matrix_idx = 0; i < num_fields; ++i)
-    for (size_t j = i + 1; j < num_fields; ++j, ++matrix_idx)
-      field_config_compare_matrix[matrix_idx] =
-        (compare_field_config_fields(
-           field_configs[i].src_interp_config.field,
-           field_configs[i].src_interp_config.num_mask_names,
-           field_configs[i].src_interp_config.mask_names,
-           field_configs[j].src_interp_config.field,
-           field_configs[j].src_interp_config.num_mask_names,
-           field_configs[j].src_interp_config.mask_names)?SOURCE_FLAG:0) |
-        (compare_field_config_fields(
-           field_configs[i].tgt_interp_config.field,
-           field_configs[i].tgt_interp_config.mask_name != NULL,
-           &(field_configs[i].tgt_interp_config.mask_name),
-           field_configs[j].tgt_interp_config.field,
-           field_configs[j].tgt_interp_config.mask_name != NULL,
-           &(field_configs[j].tgt_interp_config.mask_name))?TARGET_FLAG:0);
-
-  // combine results from all processes
-  yac_mpi_call(
-    MPI_Allreduce(
-      MPI_IN_PLACE, field_config_compare_matrix,
-      (int)compare_matrix_size, MPI_INT, MPI_BOR, comm), comm);
-
-  int * field_src_field_config_ids =
-    xcalloc(2 * num_fields, sizeof(*field_src_field_config_ids));
-  int * field_tgt_field_config_ids = field_src_field_config_ids + num_fields;
-
-  int unique_field_id = 1;
-  for (size_t i = 0, matrix_idx = 0; i < num_fields; ++i) {
-    // if the current field has not yet received a unique id
-    if (field_src_field_config_ids[i] != 0) {
-      // update compare matrix index
-      matrix_idx += num_fields - i - 1;
-      continue;
-    } else {
-      // assigne new unique id to current field configuration and all
-      // other matching ones
-      field_src_field_config_ids[i] = unique_field_id;
-      for (size_t j = i + 1; j < num_fields; ++j, ++matrix_idx)
-        if (!(field_config_compare_matrix[matrix_idx] & SOURCE_FLAG))
-          field_src_field_config_ids[j] = unique_field_id;
-      unique_field_id++;
-    }
-  }
-  unique_field_id = 1;
-  for (size_t i = 0, matrix_idx = 0; i < num_fields; ++i) {
-    // if the current field has not yet received a unique id
-    if (field_tgt_field_config_ids[i] != 0) {
-      // update compare matrix index
-      matrix_idx += num_fields - i - 1;
-      continue;
-    } else {
-      // assigne new unique id to current field configuration and all
-      // other matching ones
-      field_tgt_field_config_ids[i] = unique_field_id;
-      for (size_t j = i + 1; j < num_fields; ++j, ++matrix_idx)
-        if (!(field_config_compare_matrix[matrix_idx] & TARGET_FLAG))
-          field_tgt_field_config_ids[j] = unique_field_id;
-      unique_field_id++;
-    }
-  }
-  free(field_config_compare_matrix);
-
-  // set field configuration ids
-  for (size_t i = 0; i < num_fields; ++i) {
-    field_configs[i].src_interp_config.id = field_src_field_config_ids[i];
-    field_configs[i].tgt_interp_config.id = field_tgt_field_config_ids[i];
-  }
-  free(field_src_field_config_ids);
-}
-
 static void get_interp_fields_from_coupling_field(
   struct coupling_field * field, char const * const * mask_names,
   size_t num_mask_names, struct yac_interp_field ** interp_fields,
@@ -734,9 +576,6 @@ static struct src_field_config get_src_interp_config(
     .name = NULL,
     .interp_fields = interp_fields,
     .num_interp_fields = num_interp_fields,
-    .id = INT_MAX,
-    .mask_names = src_mask_names,
-    .num_mask_names = num_src_mask_names,
     .interp_stack =
       yac_couple_config_get_interp_stack(
         couple_config, couple_idx, field_couple_idx),
@@ -780,10 +619,161 @@ static struct tgt_field_config get_tgt_interp_config(
     .field = field,
     .name = NULL,
     .interp_field = interp_field,
-    .id = INT_MAX,
-    .mask_name = mask_name,
     .event_data = empty_event_data,
   };
+}
+
+static int compare_dist_flags(const void * a_, const void * b_) {
+
+  struct dist_flag const * a = a_;
+  struct dist_flag const * b = b_;
+
+  return memcmp(a->data, b->data, a->count * sizeof(a->data[0]));
+}
+
+static void generate_dist_flag_config_ids(
+  uint64_t * local_flags, size_t flag_count,
+  uint64_t * global_flags_buffer, struct dist_flag * dist_flags,
+  int * dist_flag_ids, MPI_Comm comm) {
+
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  // number of 64-bit blocks required to store all flags
+  size_t flags_num_blocks = (flag_count + 63) / 64;
+  // number of 64-bit blocks required to store the value of all ranks for
+  // one flag
+  size_t ranks_num_blocks = (size_t)((comm_size + 63) / 64);
+
+  // all-gather the flags from all ranks
+  yac_mpi_call(
+    MPI_Allgather(
+      local_flags, (int)flags_num_blocks, MPI_UINT64_T,
+      global_flags_buffer, (int)flags_num_blocks, MPI_UINT64_T,
+      comm), comm);
+
+  // initialise per-flag storage of all data
+  for (size_t flag_idx = 0; flag_idx < flag_count; ++flag_idx) {
+    memset(
+      dist_flags[flag_idx].data, 0,
+      ranks_num_blocks * sizeof(dist_flags[flag_idx].data[0]));
+    dist_flags[flag_idx].idx = flag_idx;
+    dist_flags[flag_idx].count = ranks_num_blocks;
+  }
+
+  // converte from storing flags on per-rank basis to per-flag
+  for (int rank = 0; rank < comm_size; ++rank) {
+
+    // get flags for current rank
+    uint64_t * rank_flags =
+      global_flags_buffer + (size_t)rank * flags_num_blocks;
+
+    size_t rank_block_idx = rank / 64;
+    uint64_t rank_flag_mask = ((uint64_t)1) << (rank % 64);
+
+    for (size_t flag_idx = 0; flag_idx < flag_count; ++flag_idx)
+      if (rank_flags[flag_idx/64] & (((uint64_t)1) << (flag_idx % 64)))
+        dist_flags[flag_idx].data[rank_block_idx] |= rank_flag_mask;
+  }
+
+  // sort flags based on availability of on all ranks
+  qsort(dist_flags, flag_count, sizeof(*dist_flags), compare_dist_flags);
+
+  // determine unique configurations
+  int id = 0;
+  struct dist_flag * prev_dist_flag = dist_flags;
+  for (size_t flag_idx = 0; flag_idx < flag_count; ++flag_idx) {
+
+    struct dist_flag * curr_dist_flag = dist_flags + flag_idx;
+    if (compare_dist_flags(prev_dist_flag, curr_dist_flag)) ++id;
+
+    dist_flag_ids[curr_dist_flag->idx] = id;
+    prev_dist_flag = curr_dist_flag;
+  }
+}
+
+static void generate_coupling_field_avail_config_ids(
+  struct field_config * field_configs, size_t num_fields,
+  int * is_valid_field_configuration, MPI_Comm comm) {
+
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  // number of 64-bit blocks required to store the flags of all fields
+  size_t flags_num_blocks = (num_fields + 63) / 64;
+  // number of 64-bit blocks required to store the flags of all ranks for
+  // one field
+  size_t ranks_num_blocks = (size_t)((comm_size + 63) / 64);
+
+  // flags for storing the availability of source/target fields of the local
+  // process
+  uint64_t * field_is_available_flags =
+    xmalloc(flags_num_blocks * sizeof(*field_is_available_flags));
+
+  // flags for storing the availability of source/target fields af all processes
+  // (per rank)
+  uint64_t * all_field_is_available_flags =
+    xmalloc(
+      (size_t)comm_size * flags_num_blocks * sizeof(*all_field_is_available_flags));
+
+  // flags for storing the availability of source/target fields af all processes
+  // (per field)
+  struct dist_flag * dist_flags = xmalloc(num_fields * sizeof(*dist_flags));
+  uint64_t * dist_flags_data_buffer =
+    xmalloc(num_fields * ranks_num_blocks * sizeof(*dist_flags_data_buffer));
+  for (size_t i = 0; i < num_fields; ++i) {
+    dist_flags[i].data = dist_flags_data_buffer + i * ranks_num_blocks;
+  }
+
+  // individual ids for all flag configurations
+  int * field_avail_config_ids =
+    xmalloc(num_fields * sizeof(*field_avail_config_ids));
+
+  { // source field availability
+
+    // determine available of a field on the local process
+    memset(
+      field_is_available_flags, 0,
+      flags_num_blocks * sizeof(*field_is_available_flags));
+    for (size_t field_idx = 0; field_idx < num_fields; ++field_idx)
+      if (is_valid_field_configuration[field_idx] &&
+          (field_configs[field_idx].src_interp_config.field != NULL))
+        field_is_available_flags[field_idx/64] |= (1 << (field_idx%64));
+
+    generate_dist_flag_config_ids(
+      field_is_available_flags, num_fields, all_field_is_available_flags,
+      dist_flags, field_avail_config_ids, comm);
+
+    for (size_t field_idx = 0; field_idx < num_fields; ++field_idx)
+      field_configs[field_idx].src_interp_config.avail_config_id =
+        field_avail_config_ids[field_idx];
+  }
+
+  { // target field availability
+
+    // determine available of a field on the local process
+    memset(
+      field_is_available_flags, 0,
+      flags_num_blocks * sizeof(*field_is_available_flags));
+    for (size_t field_idx = 0; field_idx < num_fields; ++field_idx)
+      if (is_valid_field_configuration[field_idx] &&
+          (field_configs[field_idx].tgt_interp_config.field != NULL))
+        field_is_available_flags[field_idx/64] |= (1 << (field_idx%64));
+
+    generate_dist_flag_config_ids(
+      field_is_available_flags, num_fields, all_field_is_available_flags,
+      dist_flags, field_avail_config_ids, comm);
+
+    for (size_t field_idx = 0; field_idx < num_fields; ++field_idx)
+      field_configs[field_idx].tgt_interp_config.avail_config_id =
+        field_avail_config_ids[field_idx];
+  }
+
+  free(field_avail_config_ids);
+  free(dist_flags_data_buffer);
+  free(dist_flags);
+  free(all_field_is_available_flags);
+  free(field_is_available_flags);
 }
 
 static void get_field_configuration(
@@ -932,14 +922,53 @@ static void get_field_configuration(
     }
   }
 
-  free(is_valid_field_configuration);
+  // computes unique ids for availability configuration of source and target
+  // coupling fields
+  generate_coupling_field_avail_config_ids(
+    field_configs, total_num_fields, is_valid_field_configuration, comm);
 
-  // determine unique interp field configurations and assign global ids
-  // accordingly
-  compute_field_config_field_ids(field_configs, total_num_fields, comm);
+  free(is_valid_field_configuration);
 
   *field_configs_ = field_configs;
   *count = total_num_fields;
+}
+
+static int compare_interp_field(
+  struct yac_interp_field * a, struct yac_interp_field * b) {
+
+  int ret;
+  if ((ret = (a->location > b->location) - (a->location < b->location)))
+    return ret;
+  if ((ret =
+         (a->coordinates_idx > b->coordinates_idx) -
+         (a->coordinates_idx < b->coordinates_idx)))
+    return ret;
+  return (a->masks_idx > b->masks_idx) - (a->masks_idx < b->masks_idx);
+}
+
+static int compare_field_config_interp_fields(
+  struct field_config * a, struct field_config * b) {
+
+  int ret;
+  if ((ret = strcmp(a->comp_grid_pair.config[a->src_comp_idx].grid_name,
+                    b->comp_grid_pair.config[b->src_comp_idx].grid_name)))
+    return ret;
+  if ((ret = strcmp(a->comp_grid_pair.config[a->src_comp_idx^1].grid_name,
+                    b->comp_grid_pair.config[b->src_comp_idx^1].grid_name)))
+    return ret;
+  if ((ret =
+         (a->src_interp_config.num_interp_fields >
+          b->src_interp_config.num_interp_fields) -
+         (a->src_interp_config.num_interp_fields <
+          b->src_interp_config.num_interp_fields))) return ret;
+  for (size_t i = 0; i < a->src_interp_config.num_interp_fields; ++i)
+    if ((ret =
+           compare_interp_field(
+             a->src_interp_config.interp_fields + i,
+             b->src_interp_config.interp_fields + i))) return ret;
+  return
+    compare_interp_field(
+      a->tgt_interp_config.interp_field, b->tgt_interp_config.interp_field);
 }
 
 static
@@ -953,31 +982,43 @@ int compare_field_config(const void * a, const void * b) {
                     b_->comp_grid_pair.config[0].grid_name))) return ret;
   if ((ret = strcmp(a_->comp_grid_pair.config[1].grid_name,
                     b_->comp_grid_pair.config[1].grid_name))) return ret;
-  if ((ret = compare_field_config_field_ids(a_, b_))) return ret;
-  if ((ret = compare_field_config_interp_method(a_, b_))) return ret;
-  if ((ret = (int)(a_->reorder_type) - (int)(b_->reorder_type))) return ret;
-  if ((ret = (a_->scale_factor > b_->scale_factor) -
-             (a_->scale_factor < b_->scale_factor))) return ret;
-  if ((ret = (a_->scale_summand > b_->scale_summand) -
-             (a_->scale_summand < b_->scale_summand))) return ret;
-  if ((ret = (a_->yaxt_exchanger_name == NULL) -
-             (b_->yaxt_exchanger_name == NULL))) return ret;
-  if (a_->yaxt_exchanger_name != NULL)
-    if ((ret = strcmp(a_->yaxt_exchanger_name, b_->yaxt_exchanger_name)))
-      return ret;
-  // use memcmp to compare frac_mask_fallback_value, because they can be nan
-  if ((ret =
-        memcmp(
-          &(a_->frac_mask_fallback_value),
-          &(b_->frac_mask_fallback_value), sizeof(double)))) return ret;
-  if ((ret = (a_->use_raw_exchange > b_->use_raw_exchange) -
-             (a_->use_raw_exchange < b_->use_raw_exchange))) return ret;
-
-
+  if ((ret = compare_field_config_interp_fields(a_, b_))) return ret;
+  if ((ret = yac_interp_stack_config_compare(
+               a_->src_interp_config.interp_stack,
+               b_->src_interp_config.interp_stack))) return ret;
+  if ((ret = (int)(a_->src_interp_config.weight_file_name == NULL) -
+             (int)(b_->src_interp_config.weight_file_name == NULL))) return ret;
+  if ((a_->src_interp_config.weight_file_name != NULL) &&
+      (ret = strcmp(a_->src_interp_config.weight_file_name,
+                    b_->src_interp_config.weight_file_name))) return ret;
+  if ((a_->src_interp_config.weight_file_name != NULL) &&
+      (ret = (int)(a_->src_interp_config.weight_file_on_existing) -
+             (int)(b_->src_interp_config.weight_file_on_existing))) return ret;
+  if ((ret = compare_field_config_interpolation_build_config(a_, b_))) return ret;
   if ((ret = strcmp(a_->comp_grid_pair.config[0].comp_name,
                     b_->comp_grid_pair.config[0].comp_name))) return ret;
-  if ((ret = strcmp(a_->comp_grid_pair.config[1].comp_name,
-                    b_->comp_grid_pair.config[1].comp_name))) return ret;
+  if ((ret = strcmp(a_->src_interp_config.name,
+                    b_->src_interp_config.name))) return ret;
+  if ((ret = strcmp(a_->tgt_interp_config.name,
+                    b_->tgt_interp_config.name))) return ret;
+  YAC_ASSERT_F(
+    ret, "ERROR(compare_field_config): "
+    "duplicated coupling field configuration detected:\n"
+    "\tcomponent name: \n"
+    "\t        source:\"%s\"\n"
+    "\t        target:\"%s\"\n"
+    "\t     grid name:\n"
+    "\t        source:\"%s\"\n"
+    "\t        target:\"%s\"\n"
+    "\t    field name:\n"
+    "\t        source:\"%s\"\n"
+    "\t        target:\"%s\"\n",
+    a_->comp_grid_pair.config[a_->src_comp_idx  ].comp_name,
+    a_->comp_grid_pair.config[a_->src_comp_idx^1].comp_name,
+    a_->comp_grid_pair.config[a_->src_comp_idx  ].grid_name,
+    a_->comp_grid_pair.config[a_->src_comp_idx^1].grid_name,
+    a_->src_interp_config.name,
+    a_->tgt_interp_config.name);
 
   return 0;
 }
@@ -1088,7 +1129,8 @@ static void write_grids_to_file(
 }
 
 static void generate_interpolations(
-  struct yac_instance * instance, struct yac_basic_grid ** grids, size_t num_grids) {
+  struct yac_instance * instance, struct yac_basic_grid ** grids,
+  size_t num_grids) {
 
   MPI_Comm comm = instance->comm;
 
@@ -1109,6 +1151,7 @@ static void generate_interpolations(
   struct yac_interpolation_exchange * interp_exch = NULL;
   struct yac_interp_weights_data interp_weights_data;
   struct comp_grid_pair_config * prev_comp_grid_pair = NULL;
+  struct field_config * prev_field_config = NULL;
 
   yac_interp_weights_data_init(&interp_weights_data);
 
@@ -1156,8 +1199,8 @@ static void generate_interpolations(
     // if the current source or target field data differes from the previous
     // one
     if (build_flag ||
-        compare_field_config_field_ids(
-          curr_field_config - 1, curr_field_config)) {
+        compare_field_config_interp_fields(
+          prev_field_config, curr_field_config)) {
 
       build_flag = 1;
 
@@ -1176,16 +1219,14 @@ static void generate_interpolations(
         curr_comp_grid_pair->config[src_comp_idx].grid_name,
         curr_comp_grid_pair->config[src_comp_idx^1].grid_name,
         num_src_fields, src_fields, *tgt_fields);
-
-      free(tgt_fields);
-      free(src_fields);
     }
 
     // if the current interpolation method stack differes from the previous
     // configuration
     if (build_flag ||
-        compare_field_config_interp_method(
-          curr_field_config - 1, curr_field_config)) {
+        yac_interp_stack_config_compare(
+          prev_field_config->src_interp_config.interp_stack,
+          curr_field_config->src_interp_config.interp_stack)) {
 
       build_flag = 1;
 
@@ -1212,25 +1253,8 @@ static void generate_interpolations(
     // configuration
     // (use memcmp to compare frac_mask_fallback_value, because they can be nan)
     if (build_flag ||
-        (curr_field_config[-1].reorder_type !=
-         curr_field_config->reorder_type) ||
-        (curr_field_config[-1].collection_size !=
-         curr_field_config->collection_size) ||
-        (curr_field_config[-1].scale_factor !=
-         curr_field_config->scale_factor) ||
-        (curr_field_config[-1].scale_summand !=
-         curr_field_config->scale_summand) ||
-        ((curr_field_config[-1].yaxt_exchanger_name == NULL) !=
-         (curr_field_config->yaxt_exchanger_name == NULL)) ||
-        ((curr_field_config->yaxt_exchanger_name != NULL) &&
-         strcmp(curr_field_config[-1].yaxt_exchanger_name,
-                curr_field_config->yaxt_exchanger_name)) ||
-        (curr_field_config[-1].use_raw_exchange !=
-         curr_field_config->use_raw_exchange) ||
-        memcmp(
-          &(curr_field_config[-1].frac_mask_fallback_value),
-          &(curr_field_config->frac_mask_fallback_value),
-          sizeof(double))) {
+        compare_field_config_interpolation_build_config(
+          prev_field_config, curr_field_config)) {
 
       yac_interpolation_delete(interp);
       interp = NULL;
@@ -1315,6 +1339,12 @@ static void generate_interpolations(
     }
 
     prev_comp_grid_pair = curr_comp_grid_pair;
+    prev_field_config = curr_field_config;
+  }
+
+  for (size_t i = 0; i < field_count; ++i) {
+    free(field_configs[i].src_interp_config.interp_fields);
+    free(field_configs[i].tgt_interp_config.interp_field);
   }
 
   yac_interpolation_delete(interp);
