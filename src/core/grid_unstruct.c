@@ -174,7 +174,7 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_edge_(
         (curr_edge_vertices[1] == prev_vertex),
         "ERROR(yac_generate_basic_grid_data_unstruct_edge_): "
         "inconsistent definition of cell_to_edge or edge_to_vertex. cell_idx = %zu",
-                   i)
+        i)
     }
     YAC_ASSERT(
       first_vertex == curr_vertex,

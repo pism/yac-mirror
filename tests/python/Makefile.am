@@ -21,8 +21,8 @@ TESTS = \
     test_noise2plot_parallel.sh \
     test_raw_exchange.sh \
     test_record_replay.sh \
-		test_core.sh \
-		test_core_grids.sh
+    test_core.sh \
+    test_core_grids.sh
 
 if TEST_MPI
 # Some tests require output files of the others:
@@ -48,8 +48,8 @@ EXTRA_DIST = \
     test_coroutines.py \
     test_interface.py \
     test_raw_exchange.py \
-		test_core.py \
-		test_core_grids.py
+    test_core.py \
+    test_core_grids.py
 
 clean-local:
 	-rm -rf *.nc *.plots
