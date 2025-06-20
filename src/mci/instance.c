@@ -70,16 +70,22 @@ static const char * yac_instance_phase_str[] =
   }
 
 struct yac_instance {
-
+  /// Coupling configuration data of this YAC instance
   struct yac_couple_config * couple_config;
 
+  /// Component configuration data of this YAC instance
   struct yac_component_config * comp_config;
 
+  /// Coupling fields added to this YAC instance via yac_instance_add_field
   struct coupling_field ** cpl_fields;
+
+  /// Number of elements in coupling_field ** cpl_fields
   size_t num_cpl_fields;
 
+  /// MPI communicator that contains the processes of this YAC instance
   MPI_Comm comm;
 
+  /// Current phase of this YAC instance
   enum yac_instance_phase phase;
 };
 
@@ -1373,6 +1379,13 @@ MPI_Comm yac_instance_get_comps_comm(
   return
     yac_component_config_get_comps_comm(
       instance->comp_config, comp_names, num_comp_names);
+}
+
+int yac_instance_get_nbr_comps(struct yac_instance * instance) {
+  CHECK_MIN_PHASE(yac_instance_get_nbr_comps, INSTANCE_DEFINITION_COMP);
+  struct yac_couple_config * couple_config =
+    yac_instance_get_couple_config(instance);
+  return yac_couple_config_get_num_components(couple_config);
 }
 
 int yac_instance_get_comp_size(

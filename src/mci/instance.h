@@ -209,6 +209,8 @@ MPI_Comm yac_instance_get_comps_comm(
   struct yac_instance * instance,
   char const ** comp_names, size_t num_comp_names);
 
+int yac_instance_get_nbr_comps(struct yac_instance * instance);
+
 int yac_instance_get_comp_size(
   struct yac_instance * instance,
   const char* comp_name);

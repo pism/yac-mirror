@@ -4212,10 +4212,8 @@ int yac_cget_field_id(const char* comp_name, const char* grid_name, const char* 
 
 int yac_cget_nbr_comps_instance ( int yac_instance_id ) {
   struct yac_instance * instance =
-    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
-  struct yac_couple_config * couple_config =
-    yac_instance_get_couple_config(instance);
-  return yac_couple_config_get_num_components(couple_config);
+  yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  return yac_instance_get_nbr_comps(instance);
 }
 
 int yac_cget_nbr_comps ( void ) {
