@@ -9,6 +9,11 @@
 # @test
 # test the grid contructors in the core API
 
+try:
+    from mpi4py import MPI  # calls MPI_Init with some special treatments
+except:
+    pass
+
 from yac.core import (BasicGrid,
                       yac_location,
                       lonlat2xyz,
