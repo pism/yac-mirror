@@ -10,9 +10,6 @@
 
 from yac.core import (BasicGrid,
                       yac_location,
-                      YAC_LOC_CELL,
-                      YAC_LOC_CORNER,
-                      YAC_LOC_EDGE,
                       InterpField,
                       InterpolationStack,
                       compute_weights,
@@ -37,11 +34,11 @@ def parse_interp_method(s):
 
 
 def get_coords(loc, uxgrid, yac_grid):
-    if loc == YAC_LOC_CELL:
+    if loc == yac_location.YAC_LOC_CELL:
         lon, lat = np.deg2rad([uxgrid.face_lon, uxgrid.face_lat])
-    elif loc == YAC_LOC_CORNER:
+    elif loc == yac_location.YAC_LOC_CORNER:
         lon = lat = None
-    elif loc == YAC_LOC_EDGE:
+    elif loc == yac_location.YAC_LOC_EDGE:
         lon, lat = np.deg2rad([src_grid.edge_lon, src_grid.edge_lat])
     return yac_grid.add_coordinates(loc, lon, lat)
 
@@ -54,7 +51,7 @@ parser = ArgumentParser(prog="gen_weights.py",
 parser.add_argument("src_grid_path", type=str)
 parser.add_argument("--src-location",
                     type=lambda loc: yac_location[loc],
-                    choices=[YAC_LOC_CELL, YAC_LOC_CORNER, YAC_LOC_EDGE],
+                    choices=[yac_location.YAC_LOC_CELL, yac_location.YAC_LOC_CORNER, yac_location.YAC_LOC_EDGE],
                     default=yac_location.YAC_LOC_CELL
                     )
 parser.add_argument("--src-mask-var", type=str,
@@ -68,7 +65,7 @@ parser.add_argument("--src-grid-name", type=str, default="src_grid")
 parser.add_argument("tgt_grid_path", type=str)
 parser.add_argument("--tgt-location",
                     type=lambda loc: yac_location[loc],
-                    choices=[YAC_LOC_CELL, YAC_LOC_CORNER, YAC_LOC_EDGE],
+                    choices=[yac_location.YAC_LOC_CELL, yac_location.YAC_LOC_CORNER, yac_location.YAC_LOC_EDGE],
                     default=yac_location.YAC_LOC_CELL
                     )
 parser.add_argument("--tgt-mask-var", type=str,
