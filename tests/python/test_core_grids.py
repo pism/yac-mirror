@@ -10,7 +10,7 @@
 # test the grid contructors in the core API
 
 from yac.core import (BasicGrid,
-                      YAC_LOC_CELL,
+                      yac_location,
                       lonlat2xyz,
                       )
 import numpy as np
@@ -35,7 +35,7 @@ if ux_found:
     grid = ux.open_grid(grid_dir+"icon_grid_0030_R02B03_G.nc")
     icon_uxgrid = BasicGrid.from_uxgrid("icon_uxgrid", grid, def_edges=False)
     icon_uxgrid.add_coordinates(
-        YAC_LOC_CELL,
+        yac_location.YAC_LOC_CELL,
         np.deg2rad(grid.face_lon),
         np.deg2rad(grid.face_lat)
     )
