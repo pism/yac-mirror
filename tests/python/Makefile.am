@@ -20,7 +20,7 @@ TESTS = \
     test_noise2plot.sh \
     test_noise2plot_parallel.sh \
     test_raw_exchange.sh \
-		test_record_replay.sh
+    test_record_replay.sh
 
 if TEST_MPI
 # Some tests require output files of the others:
