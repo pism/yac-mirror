@@ -81,7 +81,7 @@ include:
   variables:
     PARTITION: compute
     TASK_COUNT: 256
-    TIME_LIMIT: "15:00"
+    TIME_LIMIT: "20:00"
     SCHEDULER_PARAMETERS: >-
       --account=ka1125
       --partition=$PARTITION
