@@ -14,10 +14,11 @@ export PYTHONPATH
 
 GRID_DIR=@top_builddir@/grids/
 
-@PYTHON@ @top_srcdir@/tools/generate_weights.py \
-       $GRID_DIR/icon_grid_0036_R02B04_O.nc \
-       $GRID_DIR/icon_grid_0030_R02B03_G.nc \
-       "conservative" \
-       "fixed,{\"value\":Infinity}"
+@MPI_LAUNCH@ -n 1 \
+           @PYTHON@ @top_srcdir@/tools/generate_weights.py \
+           $GRID_DIR/icon_grid_0036_R02B04_O.nc \
+           $GRID_DIR/icon_grid_0030_R02B03_G.nc \
+           "conservative" \
+           "fixed,{\"value\":Infinity}"
 
 rm weights.nc
