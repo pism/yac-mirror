@@ -1004,9 +1004,9 @@ void yac_cdef_points_reg2d ( int const grid_id,
     "ERROR(yac_cdef_points_reg2d): "
     "edge-location is not supported, use yac_cdef_points_unstruct instead.");
 
-  size_t num_points = yac_basic_grid_get_data_size(grid, location);
+  size_t data_size = yac_basic_grid_get_data_size(grid, location);
   YAC_ASSERT(
-    ((size_t)nbr_points[0] * (size_t)nbr_points[1]) == num_points,
+    ((size_t)nbr_points[0] * (size_t)nbr_points[1]) == data_size,
     "ERROR(yac_cdef_points_reg2d): nbr_points does not match with grid")
 
   check_x_vertices(
@@ -1015,7 +1015,7 @@ void yac_cdef_points_reg2d ( int const grid_id,
     y_points, (size_t)(nbr_points[1]), "yac_cdef_points_reg2d");
 
   yac_coordinate_pointer coordinates =
-    xmalloc(num_points * sizeof(*coordinates));
+    xmalloc(data_size * sizeof(*coordinates));
   for (int i = 0, k = 0; i < nbr_points[1]; ++i)
     for (int j = 0; j < nbr_points[0]; ++j, ++k)
       LLtoXYZ(x_points[j], y_points[i], coordinates[k]);
@@ -1040,12 +1040,12 @@ void yac_cdef_points_curve2d ( int const grid_id,
     "ERROR(yac_cdef_points_curve2d): "
     "edge-location is not supported, use yac_cdef_points_unstruct instead.");
 
-  size_t num_points = yac_basic_grid_get_data_size(grid, location);
+  size_t data_size = yac_basic_grid_get_data_size(grid, location);
   YAC_ASSERT_F(
-    ((size_t)nbr_points[0] * (size_t)nbr_points[1]) == num_points,
+    ((size_t)nbr_points[0] * (size_t)nbr_points[1]) == data_size,
     "ERROR(yac_cdef_points_curve2d): nbr_points does not match with grid"
     " (%zu*%zu != %zu)",
-    (size_t)nbr_points[0], (size_t)nbr_points[1], num_points)
+    (size_t)nbr_points[0], (size_t)nbr_points[1], data_size)
 
   check_x_vertices(
     x_points, (size_t)(nbr_points[0]), "yac_cdef_points_curve2d");
@@ -1053,7 +1053,7 @@ void yac_cdef_points_curve2d ( int const grid_id,
     y_points, (size_t)(nbr_points[1]), "yac_cdef_points_curve2d");
 
   yac_coordinate_pointer coordinates =
-    xmalloc(num_points * sizeof(*coordinates));
+    xmalloc(data_size * sizeof(*coordinates));
   for (int i = 0, k = 0; i < nbr_points[1]; ++i)
     for (int j = 0; j < nbr_points[0]; ++j, ++k)
       LLtoXYZ(x_points[k], y_points[k], coordinates[k]);
@@ -1107,9 +1107,9 @@ void yac_cdef_points_reg2d_rot ( int const grid_id,
     "ERROR(yac_cdef_points_reg2d_rot): "
     "edge-location is not supported, use yac_cdef_points_unstruct instead.");
 
-  size_t num_points = yac_basic_grid_get_data_size(grid, location);
+  size_t data_size = yac_basic_grid_get_data_size(grid, location);
   YAC_ASSERT(
-    ((size_t)nbr_points[0] * (size_t)nbr_points[1]) == num_points,
+    ((size_t)nbr_points[0] * (size_t)nbr_points[1]) == data_size,
     "ERROR(yac_cdef_points_reg2d_rot): nbr_points does not match with grid")
 
   check_x_vertices(
@@ -1118,14 +1118,14 @@ void yac_cdef_points_reg2d_rot ( int const grid_id,
     y_points, (size_t)(nbr_points[1]), "yac_cdef_points_reg2d_rot");
 
   yac_coordinate_pointer coordinates =
-    xmalloc(num_points * sizeof(*coordinates));
+    xmalloc(data_size * sizeof(*coordinates));
   for (int i = 0, k = 0; i < nbr_points[1]; ++i)
     for (int j = 0; j < nbr_points[0]; ++j, ++k)
       LLtoXYZ(x_points[j], y_points[i], coordinates[k]);
 
   double north_pole[3];
   LLtoXYZ(x_north_pole, y_north_pole, north_pole);
-  yac_rotate_coordinates(coordinates, num_points, north_pole);
+  yac_rotate_coordinates(coordinates, data_size, north_pole);
 
   *point_id = user_input_data_add_points(grid, location, coordinates);
 }
@@ -2276,14 +2276,14 @@ static double ** get_recv_field_pointers(
 
   enum yac_location location =
     yac_coupling_field_get_interp_fields(cpl_field)->location;
-  size_t num_points =
+  size_t data_size =
     yac_coupling_field_get_data_size(cpl_field, location);
 
   double ** recv_field_ = xmalloc(collection_size * sizeof(*recv_field_));
 
   for (int i = 0; i < collection_size; ++i) {
     recv_field_[i] = recv_field;
-    recv_field += num_points;
+    recv_field += data_size;
   }
 
   return recv_field_;
@@ -2808,13 +2808,13 @@ static double *** get_send_field_pointers(
   size_t num_interp_fields =
     yac_coupling_field_get_num_interp_fields(cpl_field);
 
-  size_t * num_points = xmalloc(num_interp_fields * sizeof(*num_points));
+  size_t * data_sizes = xmalloc(num_interp_fields * sizeof(*data_sizes));
 
   for (size_t i = 0; i < num_interp_fields; i++) {
 
     enum yac_location location =
       yac_coupling_field_get_interp_fields(cpl_field)[i].location;
-    num_points[i] = yac_coupling_field_get_data_size(cpl_field, location);
+    data_sizes[i] = yac_coupling_field_get_data_size(cpl_field, location);
   }
 
   double ***send_field_ =
@@ -2826,10 +2826,10 @@ static double *** get_send_field_pointers(
     send_field_[i] = send_field__ + i * num_interp_fields;
     for (size_t j = 0; j < num_interp_fields; ++j) {
       send_field_[i][j] = send_field;
-      send_field += num_points[j];
+      send_field += data_sizes[j];
     }
   }
-  free(num_points);
+  free(data_sizes);
   return send_field_;
 }
 
@@ -2897,13 +2897,13 @@ static void get_send_field_pointers_ptr_(
   size_t num_interp_fields =
     yac_coupling_field_get_num_interp_fields(cpl_field);
 
-  size_t * num_points = xmalloc(num_interp_fields * sizeof(*num_points));
+  size_t * data_sizes = xmalloc(num_interp_fields * sizeof(*data_sizes));
 
   for (size_t i = 0; i < num_interp_fields; i++) {
 
     enum yac_location location =
       yac_coupling_field_get_interp_fields(cpl_field)[i].location;
-    num_points[i] = yac_coupling_field_get_data_size(cpl_field, location);
+    data_sizes[i] = yac_coupling_field_get_data_size(cpl_field, location);
   }
 
   *send_field_ = xmalloc(collection_size * sizeof(**send_field_));
@@ -2924,7 +2924,7 @@ static void get_send_field_pointers_ptr_(
     }
   }
 
-  free(num_points);
+  free(data_sizes);
 }
 
 void yac_cput_ptr_ ( int const field_id,
@@ -3143,12 +3143,12 @@ static void * yac_cput_pre_processing(
 
       for (int h = 0; h < collection_size; h++) {
         for (size_t i = 0; i < num_interp_fields; i++) {
-          size_t num_points =
+          size_t data_size =
             yac_coupling_field_get_data_size(
               cpl_field,
               yac_coupling_field_get_interp_fields(cpl_field)[i].location);
           if (put_mask) {
-            for (size_t j = 0; j < num_points; ++j) {
+            for (size_t j = 0; j < data_size; ++j) {
               if (put_mask[i][j]) {
                 double frac_mask = send_frac_mask[h][i][j];
                 send_field_acc[h][i][j] =
@@ -3156,7 +3156,7 @@ static void * yac_cput_pre_processing(
               }
             }
           } else {
-            for (size_t j = 0; j < num_points; ++j) {
+            for (size_t j = 0; j < data_size; ++j) {
               double frac_mask = send_frac_mask[h][i][j];
               send_field_acc[h][i][j] =
                 (frac_mask != 0.0)?(send_field[h][i][j] * frac_mask):0.0;
