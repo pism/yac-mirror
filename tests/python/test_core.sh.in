@@ -10,4 +10,4 @@ export PYTHONPATH
 
 GRID_DIR=@top_builddir@/grids/
 
-@PYTHON@ '@srcdir@/test_core.py' $GRID_DIR
+exec @MPI_LAUNCH@ -n 1 @PYTHON@ '@srcdir@/test_core.py' $GRID_DIR
