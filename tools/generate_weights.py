@@ -8,6 +8,11 @@
 # @file test_core.py
 # Generate weight files
 
+try:
+    from mpi4py import MPI  # calls MPI_Init with some special treatments
+except:
+    pass
+
 from yac.core import (BasicGrid,
                       yac_location,
                       InterpField,
