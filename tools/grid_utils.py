@@ -10,6 +10,7 @@ import re
 from cartopy import crs as ccrs
 import matplotlib.patheffects as PathEffects
 import numpy as np
+from functools import cache
 
 
 # Great Circle Distance
@@ -46,32 +47,24 @@ def plot_grid(ax, grid : ux.Grid, key, **plot_kwargs):
     if "color" in plot_kwargs:
         text_kwargs["color"] = plot_kwargs["color"]
 
-    def add_label_in_extent(x, y, txt):
+    @cache
+    def add_label_in_extent(entitiy):
+        if entitiy == "cell":
+            x, y, txt = grid.face_lon[cmask], grid.face_lat[cmask], cmask.nonzero()[0]
+        elif entitiy == "edge":
+            x, y, txt = grid.edge_lon[emask], grid.edge_lat[emask], emask.nonzero()[0]
+        elif entitiy == "vert":
+            x, y, txt = grid.node_lon[vmask], grid.node_lat[vmask], vmask.nonzero()[0]
+        else:
+            raise RuntimeError("Unknwon entitiy")
         return [ax.text(xx, yy, tt, ha="center", va="center", transform=ccrs.PlateCarree(),
                         path_effects=[PathEffects.withStroke(linewidth=1, foreground='black')],
                         zorder=999, visible=False,
                         **text_kwargs)
                 for xx, yy, tt in zip(x, y, txt)]
 
-    cell_labels = add_label_in_extent(
-        grid.face_lon[cmask], grid.face_lat[cmask], cmask.nonzero()[0])
-
-    def show_cell_labels(visibility):
-        for label in cell_labels:
-            label.set_visible(visibility)
-
-    edge_labels = add_label_in_extent(
-        grid.edge_lon[emask], grid.edge_lat[emask], emask.nonzero()[0])
-
-    def show_edge_labels(visibility):
-        for label in edge_labels:
-            label.set_visible(visibility)
-
-    vert_labels = add_label_in_extent(
-        grid.node_lon[vmask], grid.node_lat[vmask], vmask.nonzero()[0])
-
-    def show_vert_labels(visibility):
-        for label in vert_labels:
+    def show_labels(entitiy, visibility):
+        for label in add_label_in_extent(entitiy):
             label.set_visible(visibility)
 
     label_state = 0
@@ -80,9 +73,9 @@ def plot_grid(ax, grid : ux.Grid, key, **plot_kwargs):
         nonlocal label_state
         if event.key == key:
             label_state = (label_state + 1) % 4
-            show_cell_labels(label_state == 1)
-            show_edge_labels(label_state == 2)
-            show_vert_labels(label_state == 3)
+            show_labels("cell", label_state == 1)
+            show_labels("edge", label_state == 2)
+            show_labels("vert", label_state == 3)
             ax.figure.canvas.draw_idle()
 
     if key:
