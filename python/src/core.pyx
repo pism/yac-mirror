@@ -14,9 +14,9 @@ cdef extern from "Python.h":
     int Py_AtExit(void (*)())
 
 cdef import from "<mpi.h>" nogil:
-  ctypedef struct _mpi_comm_t
-  ctypedef _mpi_comm_t* MPI_Comm
-  MPI_Comm MPI_COMM_WORLD
+    ctypedef struct _mpi_comm_t
+    ctypedef _mpi_comm_t* MPI_Comm
+    MPI_Comm MPI_COMM_WORLD
 
 cdef extern from "yac_types.h":
     ctypedef int yac_int;  ### using int here is ok. In the C-File the actual typedef is used
@@ -259,23 +259,19 @@ cdef extern from "interpolation.h" nogil:
 cdef extern from "interp_weights.h":
     struct yac_interp_weights:
         pass
-
     cpdef enum yac_weight_file_on_existing:
         YAC_WEIGHT_FILE_ERROR
         YAC_WEIGHT_FILE_KEEP
         YAC_WEIGHT_FILE_OVERWRITE
         YAC_WEIGHT_FILE_UNDEFINED
-
     cpdef enum yac_interp_weights_reorder_type:
         YAC_MAPPING_ON_SRC
         YAC_MAPPING_ON_TGT
-
     void yac_interp_weights_write_to_file(
         yac_interp_weights * weights, const char * filename,
         const char * src_grid_name, const char * tgt_grid_name,
         size_t src_grid_size, size_t tgt_grid_size,
         yac_weight_file_on_existing on_existing);
-
     yac_interpolation * yac_interp_weights_get_interpolation(
         yac_interp_weights * weights,
         yac_interp_weights_reorder_type reorder,
@@ -965,7 +961,6 @@ def compute_weights(interpolation_stack : InterpolationStack,
     return do_search(interpolation_stack,
                      ig)
 
-
 cdef void* fill_pointer_array(array):
     cdef double[::1] view1d
     if len(array.shape) == 1:
@@ -979,14 +974,12 @@ cdef void* fill_pointer_array(array):
         ptr[i] = fill_pointer_array(slic)
     return ptr
 
-
 cdef void free_pointer_array(void* ptr, shape):
     cdef int i
     if len(shape) > 1:
         for i in range(shape[0]):
             free_pointer_array((<void**>ptr)[i], shape[1:])
         free(ptr)
-
 
 cdef class Interpolation:
     cdef yac_interpolation* _ptr;

@@ -131,5 +131,5 @@ weights = compute_weights(interp_stack,
                           src_field,
                           tgt_field)
 
-logging.info("write weights to file")
+logging.info("Write weights to file")
 weights.write_to_file(str(args.output_file))
