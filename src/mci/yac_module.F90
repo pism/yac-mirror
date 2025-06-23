@@ -2632,6 +2632,35 @@ module yac
 
   ! ---------------------------------------------------------------------
 
+  interface yac_fget_field_is_defined
+
+     function yac_fget_field_is_defined ( comp_name, grid_name, field_name ) &
+       result(field_is_defined)
+
+       character(len=*), intent(in)  :: comp_name
+       character(len=*), intent(in)  :: grid_name
+       character(len=*), intent(in)  :: field_name
+       logical :: field_is_defined
+
+     end function yac_fget_field_is_defined
+
+     function yac_fget_field_is_defined_instance ( yac_id,&
+                                           comp_name,     &
+                                           grid_name,     &
+                                           field_name )   &
+       result(field_is_defined)
+
+       integer, intent(in) :: yac_id
+       character(len=*), intent(in)  :: comp_name
+       character(len=*), intent(in)  :: grid_name
+       character(len=*), intent(in)  :: field_name
+       logical :: field_is_defined
+
+     end function yac_fget_field_is_defined_instance
+  end interface yac_fget_field_is_defined
+
+  ! ---------------------------------------------------------------------
+
   interface yac_fget_field_id
 
      function yac_fget_field_id ( comp_name, grid_name, field_name ) result(field_id)

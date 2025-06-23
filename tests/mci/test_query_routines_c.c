@@ -154,6 +154,16 @@ int main(void) {
           //----------------------------------------
           // test some field_id based query routines
           //----------------------------------------
+          if (!yac_cget_field_is_defined(comp_name, grid_name, field_name))
+            PUT_ERR("ERROR in yac_cget_field_is_defined");
+          if (yac_cget_field_is_defined(comp_name, grid_name, "undefined_field"))
+            PUT_ERR("ERROR in yac_cget_field_is_defined");
+          if (!yac_cget_field_is_defined_instance(
+                yac_id, comp_name, grid_name, field_name))
+            PUT_ERR("ERROR in yac_cget_field_is_defined_instance");
+          if (yac_cget_field_is_defined_instance(
+                yac_id, comp_name, grid_name, "undefined_field"))
+            PUT_ERR("ERROR in yac_cget_field_is_defined_instance");
           if (field_id != yac_cget_field_id(comp_name, grid_name, field_name))
             PUT_ERR("ERROR in yac_cget_field_id");
           if (field_id_instance !=

@@ -210,6 +210,7 @@ assert (
 assert "grid1" in yac_instance.grid_names
 assert "grid1" in yac_instance.get_comp_grid_names("comp1")
 assert "field1" in yac_instance.get_field_names("comp1", "grid1")
+assert yac_instance.get_field_is_defined("comp1", "grid1", "field1")
 field1_id = yac_instance.get_field_id("comp1", "grid1", "field1")
 assert (field1.component_name == "comp1")
 assert (field1.grid_name == "grid1")
