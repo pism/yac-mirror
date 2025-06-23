@@ -9184,6 +9184,89 @@ end function yac_fget_points_size
 
 ! ---------------------------------------------------------------------
 
+function yac_fget_field_is_defined ( comp_name, grid_name, field_name ) &
+     result(field_is_defined)
+
+  use yac, dummy => yac_fget_field_is_defined
+  use, intrinsic :: iso_c_binding, only : c_null_char, c_int
+
+  implicit none
+
+  interface
+
+     function yac_cget_field_is_defined_c ( comp_name, grid_name, field_name ) &
+          bind ( c, name='yac_cget_field_is_defined' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       character ( kind=c_char ), dimension(*) :: comp_name
+       character ( kind=c_char ), dimension(*) :: grid_name
+       character ( kind=c_char ), dimension(*) :: field_name
+       integer ( kind=c_int ) :: yac_cget_field_is_defined_c
+
+     end function yac_cget_field_is_defined_c
+
+  end interface
+
+  character(len=*), intent (in)  :: comp_name
+  character(len=*), intent (in)  :: grid_name
+  character(len=*), intent (in)  :: field_name
+  logical :: field_is_defined
+
+  field_is_defined =                                                       &
+    0_c_int /= yac_cget_field_is_defined_c ( TRIM(comp_name)//c_null_char, &
+                                             TRIM(grid_name)//c_null_char, &
+                                             TRIM(field_name)//c_null_char )
+
+end function yac_fget_field_is_defined
+
+function yac_fget_field_is_defined_instance ( yac_id,      &
+                                              comp_name,   &
+                                              grid_name,   &
+                                              field_name ) &
+     result(field_is_defined)
+
+  use yac, dummy => yac_fget_field_is_defined_instance
+  use, intrinsic :: iso_c_binding, only : c_null_char, c_int
+
+  implicit none
+
+  interface
+
+     function yac_cget_field_is_defined_instance_c ( yac_id,      &
+                                                     comp_name,   &
+                                                     grid_name,   &
+                                                     field_name ) &
+          bind ( c, name='yac_cget_field_is_defined_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       integer( kind=c_int ), value, intent(in) :: yac_id
+       character ( kind=c_char ), dimension(*) :: comp_name
+       character ( kind=c_char ), dimension(*) :: grid_name
+       character ( kind=c_char ), dimension(*) :: field_name
+       integer ( kind=c_int )  :: yac_cget_field_is_defined_instance_c
+
+     end function yac_cget_field_is_defined_instance_c
+
+  end interface
+
+  integer, intent(in) :: yac_id
+  character(len=*), intent (in)  :: comp_name
+  character(len=*), intent (in)  :: grid_name
+  character(len=*), intent (in)  :: field_name
+  logical :: field_is_defined
+
+  field_is_defined =                                                         &
+    0_c_int /= yac_cget_field_is_defined_instance_c ( yac_id,                &
+                                               TRIM(comp_name)//c_null_char, &
+                                               TRIM(grid_name)//c_null_char, &
+                                               TRIM(field_name)//c_null_char )
+
+end function yac_fget_field_is_defined_instance
+
+! ---------------------------------------------------------------------
+
 function yac_fget_field_id ( comp_name, grid_name, field_name ) &
      result(field_id)
 

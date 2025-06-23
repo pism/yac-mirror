@@ -151,6 +151,10 @@ PROGRAM test_query_routines
           !----------------------------------------
           ! test some field_id based query routines
           !----------------------------------------
+          CALL test(yac_fget_field_is_defined(comp_name, grid_name, field_name))
+          CALL test(.NOT. yac_fget_field_is_defined(comp_name, grid_name, "undefined_field"))
+          CALL test(yac_fget_field_is_defined(yac_id, comp_name, grid_name, field_name))
+          CALL test(.NOT. yac_fget_field_is_defined(yac_id, comp_name, grid_name, "undefined_field"))
           CALL test(field_id == yac_fget_field_id(comp_name, grid_name, field_name))
           CALL test(field_id_instance == yac_fget_field_id(yac_id, comp_name, grid_name, field_name))
           CALL test(comp_name == yac_fget_component_name(field_id))

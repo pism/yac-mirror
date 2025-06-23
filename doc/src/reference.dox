@@ -622,6 +622,17 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
+        <li> \ref yac_cget_field_is_defined
+        <li> \ref yac_cget_field_is_defined_instance
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac::yac_fget_field_is_defined "yac_fget_field_is_defined (*)"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+      <li> \ref yac.YAC.get_field_is_defined
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
         <li> \ref yac_cget_field_id
         <li> \ref yac_cget_field_id_instance
     <td style="vertical-align:top;width:33%">

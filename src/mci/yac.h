@@ -2869,6 +2869,36 @@ extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight f
 
      int yac_cget_role_from_field_id ( int field_id );
 
+/** determines whether a field with the provided component, grid, and field
+    name is defined on the local process
+
+     @param[in] comp_name   component name
+     @param[in] grid_name   grid name
+     @param[in] field_name  field name
+     @return 0, if the local process has not defined a field with the provided
+             component, grid, and field name
+     @return != 0, otherwise
+*/
+     int yac_cget_field_is_defined( const char* comp_name,
+                                    const char* grid_name,
+                                    const char* field_name);
+
+/** determines whether a field with the provided component, grid, and field
+    name is defined on the local process
+
+     @param[in] yac_instance_id
+     @param[in] comp_name   component name
+     @param[in] grid_name   grid name
+     @param[in] field_name  field name
+     @return 0, if the local process has not defined a field with the provided
+             component, grid, and field name
+     @return != 0, otherwise
+*/
+     int yac_cget_field_is_defined_instance( int yac_instance_id,
+                                              const char* comp_name,
+                                              const char* grid_name,
+                                              const char* field_name);
+
 /** query routine to get the field_id from component, grid and field
     name (if defined on this process)
 

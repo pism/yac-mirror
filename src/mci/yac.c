@@ -4201,6 +4201,23 @@ void yac_cenddef_and_emit_config ( int emit_flags, char ** config ) {
                    query functions
    ----------------------------------------------------------------------*/
 
+int yac_cget_field_is_defined_instance(int yac_instance_id, const char* comp_name,
+  const char* grid_name, const char* field_name){
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  struct coupling_field* cpl_field =
+    yac_instance_get_field(instance, comp_name, grid_name, field_name);
+  return cpl_field != NULL;
+}
+
+int yac_cget_field_is_defined(
+  const char* comp_name, const char* grid_name, const char* field_name){
+  check_default_instance_id("yac_cget_field_is_defined");
+  return
+    yac_cget_field_is_defined_instance(
+      default_instance_id, comp_name, grid_name, field_name);
+}
+
 int yac_cget_field_id_instance(int yac_instance_id, const char* comp_name,
   const char* grid_name, const char* field_name){
   struct yac_instance * instance =
