@@ -51,7 +51,7 @@ weights.write_to_file("weights.nc", on_existing=yac_weight_file_on_existing.YAC_
 
 interpolate = weights.get_interpolation()
 
-src_size = src_field.basic_grid.get_size(yac_location.YAC_LOC_CORNER)
+src_size = src_field.basic_grid.get_data_size(yac_location.YAC_LOC_CORNER)
 src = np.ones(src_size, dtype=np.float64)
 
 tgt = interpolate(src)

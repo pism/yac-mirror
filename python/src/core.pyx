@@ -354,7 +354,7 @@ cdef class BasicGrid:
     def __str__(self):
         return f"yac_basic_grid(name={self.name})"
 
-    def get_size(self, location : yac_location):
+    def get_data_size(self, location : yac_location):
         return yac_basic_grid_get_data_size(self._ptr, location);
 
     def set_global_index(self,
@@ -362,7 +362,7 @@ cdef class BasicGrid:
                          indices):
         cdef yac_basic_grid_data* data
         cdef int** grid_global_ids;
-        cdef int count = self.get_size(location)
+        cdef int count = self.get_data_size(location)
         indices = _np.ascontiguousarray(indices, dtype=_np.intc)
         data = yac_basic_grid_get_data(self._ptr)
         assert indices.shape == (count,), "Wrong indices shape"
@@ -381,7 +381,7 @@ cdef class BasicGrid:
     def set_core_mask(self, location :yac_location, mask):
         cdef yac_basic_grid_data* data
         cdef int** grid_core_mask;
-        cdef int count = self.get_size(location)
+        cdef int count = self.get_data_size(location)
         data = yac_basic_grid_get_data(self._ptr)
         mask = _np.ascontiguousarray(mask, dtype=_np.intc)
         assert mask.shape == (count,), "Wrong mask shape"
@@ -938,9 +938,9 @@ cdef class InterpWeights:
                       on_existing = YAC_WEIGHT_FILE_ERROR
                       ):
         src_loc = self._interp_grid._src_field.location
-        num_src_points = self._interp_grid._src_field._basic_grid.get_size(src_loc)
+        num_src_points = self._interp_grid._src_field._basic_grid.get_data_size(src_loc)
         tgt_loc = self._interp_grid._tgt_field.location
-        num_tgt_points = self._interp_grid._tgt_field._basic_grid.get_size(tgt_loc)
+        num_tgt_points = self._interp_grid._tgt_field._basic_grid.get_data_size(tgt_loc)
         yac_interp_weights_write_to_file(
             self._ptr,
             filename.encode(),
@@ -1027,17 +1027,17 @@ cdef class Interpolation:
         cdef double** _tgt = NULL
         if src is not None:
             src_loc = self._interp_grid._src_field.location
-            num_src_points = self._interp_grid._src_field._basic_grid.get_size(src_loc)
+            num_src_points = self._interp_grid._src_field._basic_grid.get_data_size(src_loc)
             src = src.reshape((-1, self._collection_size, num_src_points))
             _src = <double***>fill_pointer_array(src)
         if frac_mask is not None:
             src_loc = self._interp_grid._src_field.location
-            num_src_points = self._interp_grid._src_field._basic_grid.get_size(src_loc)
+            num_src_points = self._interp_grid._src_field._basic_grid.get_data_size(src_loc)
             frac_mask = frac_mask.reshape((-1, self._collection_size, num_src_points))
             _frac_masks = <double***>fill_pointer_array(frac_mask)
 
         tgt_loc = self._interp_grid._tgt_field.location
-        num_tgt_points = self._interp_grid._tgt_field._basic_grid.get_size(tgt_loc)
+        num_tgt_points = self._interp_grid._tgt_field._basic_grid.get_data_size(tgt_loc)
         if tgt is None and num_tgt_points > 0:
             tgt = _np.empty((self._collection_size, num_tgt_points), dtype=_np.double)
         if tgt is not None:
