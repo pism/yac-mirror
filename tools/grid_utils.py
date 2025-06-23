@@ -4,6 +4,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+import xarray as xr
 import uxarray as ux
 import re
 from cartopy import crs as ccrs
@@ -93,5 +94,27 @@ def get_grid(string):
         zoom = int(m.group("zoom"))
         nest = (m.group("order") == "n")
         return ux.Grid.from_healpix(zoom, pixels_only=False, nest=nest)
+
+    if "#scrip_grid=" in string:
+        # convert to ESMF definition of SCRIP, see
+        # https://earthsystemmodeling.org/docs/release/ESMF_6_2_0/ESMF_refdoc/node3.html#SECTION03024000000000000000
+        filename, grid_name = string.split("#scrip_grid=")
+        ds = xr.open_dataset(filename)
+
+        crn = ds[grid_name+".clo"].shape[0]
+        grid_size = np.prod(ds[grid_name+".lon"].shape)
+        scrip_ds = xr.Dataset(
+            data_vars=dict(
+                grid_center_lon=(["grid_size"], ds[grid_name+".lon"].data.reshape(grid_size)),
+                grid_center_lat=(["grid_size"], ds[grid_name+".lat"].data.reshape(grid_size)),
+                grid_corner_lon=(["grid_size", "grid_corners"], ds[grid_name+".clo"].transpose("x_"+grid_name, "y_"+grid_name, "crn_"+grid_name).data.reshape(grid_size, crn)),
+                grid_corner_lat=(["grid_size", "grid_corners"], ds[grid_name+".cla"].transpose("x_"+grid_name, "y_"+grid_name, "crn_"+grid_name).data.reshape(grid_size, crn)),
+                grid_rank=(["grid_dims"], [1]),
+            )
+        )
+        if grid_name+".msk" in ds.variables:
+            scrip_ds = scrip_ds.assign(grid_imask=(["grid_size"], ds[grid_name+".msk"]))
+        print(scrip_ds)
+        return ux.open_grid(scrip_ds)
 
     return ux.open_grid(string)
