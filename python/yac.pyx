@@ -128,7 +128,7 @@ cdef extern from "yac.h":
                                        int nbr_fields, const char ** field_names )
   int yac_cget_field_is_defined_instance ( int yac_instance_id, const char* comp_name,
                                            const char* grid_name,
-                                           const char * field_name )
+                                           const char* field_name )
   int yac_cget_field_id_instance ( int yac_instance_id, const char* comp_name,
                                    const char* grid_name,
                                    const char * field_name )
