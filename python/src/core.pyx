@@ -16,6 +16,8 @@ cdef extern from "Python.h":
 cdef import from "<mpi.h>" nogil:
     ctypedef struct _mpi_comm_t
     ctypedef _mpi_comm_t* MPI_Comm
+    int MPI_Comm_c2f(MPI_Comm)
+    MPI_Comm MPI_Comm_f2c(int)
     MPI_Comm MPI_COMM_WORLD
 
 cdef extern from "yac_types.h":
@@ -298,9 +300,24 @@ cdef _decode(const char* c_str):
         return None
     return bytes.decode(c_str)
 
+cdef MPI_Comm get_c_comm(comm):
+    """
+    Convert comm into an MPI_Comm.
+    Comm can be given as an fortran comm (int) or as an mpi4py.Comm
+    """
+    cdef MPI_Comm c_comm
+    if comm is not None:
+        from mpi4py import MPI
+        if type(comm) is MPI.Comm:
+            comm = MPI.Comm.py2f(comm)
+        c_comm = MPI_Comm_f2c(comm)
+    else:
+        c_comm = MPI_COMM_WORLD
+    return c_comm
+
 ### Initialization
 yac_mpi_init();
-yac_yaxt_init(MPI_COMM_WORLD); # TODO: make the comm configurable
+yac_yaxt_init(MPI_COMM_WORLD);
 
 Coordinates = namedtuple("Coordinates", ["basic_grid", "location", "coord_idx"])
 Mask = namedtuple("Mask", ["basic_grid", "location", "mask_idx"])
@@ -320,13 +337,14 @@ cdef class BasicGrid:
         basic_grid._ptr = basic_grid_ptr
         return basic_grid
 
-    def to_file(self, filename):
+    def to_file(self, filename, comm=None):
         filename_bytes = filename.encode()
         cdef const char* _filename = filename_bytes
+        cdef MPI_Comm c_comm = get_c_comm(comm)
         with nogil:
             yac_basic_grid_to_file_parallel(self._ptr,
                                             _filename,
-                                            MPI_COMM_WORLD);
+                                            c_comm);
 
     @property
     def name(self):
@@ -437,10 +455,11 @@ cdef class BasicGrid:
         cdef size_t cell_to_vertex_len;
         filename_bytes = filename.encode()
         cdef const char* _filename = filename_bytes
+        cdef MPI_Comm c_comm = get_c_comm(comm)
         with nogil:
             yac_read_icon_grid_information_parallel(
                 _filename,
-                MPI_COMM_WORLD,
+                c_comm,
                 &num_vertices, &num_cells,
                 &num_vertices_per_cell,
                 &cell_to_vertex,
@@ -710,10 +729,13 @@ cdef class DistGridPair:
     cdef BasicGrid _grid_a
     cdef BasicGrid _grid_b
 
-    def __init__(self, grid_a : BasicGrid, grid_b : BasicGrid):
+    def __init__(self, grid_a : BasicGrid,
+                 grid_b : BasicGrid,
+                 comm = None):
+        cdef MPI_Comm c_comm = get_c_comm(comm)
         self._ptr = yac_dist_grid_pair_new(
             grid_a._ptr, grid_b._ptr,
-            MPI_COMM_WORLD);
+            c_comm);
         self._grid_a = grid_a
         self._grid_b = grid_b
 
