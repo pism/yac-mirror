@@ -252,6 +252,15 @@ void yac_read_icon_grid_information_parallel(
   double ** x_vertices, double ** y_vertices,
   double ** x_cells, double ** y_cells, int ** cell_msk) {
 
+  YAC_ASSERT(
+    (x_cells == NULL) == (y_cells == NULL),
+    "ERROR(yac_read_icon_grid_information_parallel): "
+    "arguments x_cells and y_cells have to be either both NULL or "
+    "both different from NULL");
+
+  int read_cell_coords = x_cells != NULL;
+  int read_cell_mask = cell_msk != NULL;
+
   int comm_rank, comm_size;
 
   MPI_Comm_rank(comm, &comm_rank);
@@ -268,7 +277,7 @@ void yac_read_icon_grid_information_parallel(
   size_t read_num_local_vertices = 0;
   double * read_cell_lon = NULL;
   double * read_cell_lat = NULL;
-  int * read_cell_mask = NULL;
+  int * read_cell_msk = NULL;
   double * read_vertex_lon = NULL;
   double * read_vertex_lat = NULL;
   int * read_dist_vertex_of_cell = NULL;
@@ -309,9 +318,15 @@ void yac_read_icon_grid_information_parallel(
       (unsigned long)read_local_start_vertex;
 
     // read basic grid data (each process its individual part)
-    read_cell_lon = xmalloc(read_num_local_cells * sizeof(*read_cell_lon));
-    read_cell_lat = xmalloc(read_num_local_cells * sizeof(*read_cell_lat));
-    read_cell_mask = xmalloc(read_num_local_cells * sizeof(*read_cell_mask));
+    read_cell_lon =
+      read_cell_coords?
+        xmalloc(read_num_local_cells * sizeof(*read_cell_lon)):NULL;
+    read_cell_lat =
+      read_cell_coords?
+        xmalloc(read_num_local_cells * sizeof(*read_cell_lat)):NULL;
+    read_cell_msk =
+      read_cell_mask?
+        xmalloc(read_num_local_cells * sizeof(*read_cell_msk)):NULL;
     read_vertex_lon = xmalloc(read_num_local_vertices * sizeof(*read_vertex_lon));
     read_vertex_lat = xmalloc(read_num_local_vertices * sizeof(*read_vertex_lat));
     read_dist_vertex_of_cell =
@@ -319,17 +334,21 @@ void yac_read_icon_grid_information_parallel(
     read_dist_cells_of_vertex =
       xmalloc(read_num_local_vertices * ne * sizeof(*read_dist_cells_of_vertex));
     int varid;
-    yac_nc_inq_varid(ncid, "clon", &varid);
-    YAC_HANDLE_ERROR(nc_get_vara_double(ncid, varid, &read_local_start_cell,
-                                    &read_num_local_cells, read_cell_lon));
-    convert_to_rad(ncid, varid, read_cell_lon, read_num_local_cells);
-    yac_nc_inq_varid(ncid, "clat", &varid);
-    YAC_HANDLE_ERROR(nc_get_vara_double(ncid, varid, &read_local_start_cell,
-                                    &read_num_local_cells, read_cell_lat));
-    convert_to_rad(ncid, varid, read_cell_lat, read_num_local_cells);
-    yac_nc_inq_varid(ncid, "cell_sea_land_mask", &varid);
-    YAC_HANDLE_ERROR(nc_get_vara_int(ncid, varid, &read_local_start_cell,
-                                 &read_num_local_cells, read_cell_mask));
+    if (read_cell_coords) {
+      yac_nc_inq_varid(ncid, "clon", &varid);
+      YAC_HANDLE_ERROR(nc_get_vara_double(ncid, varid, &read_local_start_cell,
+                                      &read_num_local_cells, read_cell_lon));
+      convert_to_rad(ncid, varid, read_cell_lon, read_num_local_cells);
+      yac_nc_inq_varid(ncid, "clat", &varid);
+      YAC_HANDLE_ERROR(nc_get_vara_double(ncid, varid, &read_local_start_cell,
+                                      &read_num_local_cells, read_cell_lat));
+      convert_to_rad(ncid, varid, read_cell_lat, read_num_local_cells);
+    }
+    if (read_cell_mask) {
+      yac_nc_inq_varid(ncid, "cell_sea_land_mask", &varid);
+      YAC_HANDLE_ERROR(nc_get_vara_int(ncid, varid, &read_local_start_cell,
+                                  &read_num_local_cells, read_cell_msk));
+    }
     yac_nc_inq_varid(ncid, "vlon", &varid);
     YAC_HANDLE_ERROR(nc_get_vara_double(ncid, varid, &read_local_start_vertex,
                                     &read_num_local_vertices, read_vertex_lon));
@@ -372,9 +391,12 @@ void yac_read_icon_grid_information_parallel(
 
     YAC_HANDLE_ERROR(nc_close(ncid));
   } else {
-    read_cell_lon = xmalloc(1 * sizeof(*read_cell_lon));
-    read_cell_lat = xmalloc(1 * sizeof(*read_cell_lat));
-    read_cell_mask = xmalloc(1 * sizeof(*read_cell_mask));
+    read_cell_lon =
+      read_cell_coords?xmalloc(1 * sizeof(*read_cell_lon)):NULL;
+    read_cell_lat =
+      read_cell_coords?xmalloc(1 * sizeof(*read_cell_lat)):NULL;
+    read_cell_msk =
+      read_cell_mask?xmalloc(1 * sizeof(*read_cell_msk)):NULL;
     read_vertex_lon = xmalloc(1 * sizeof(*read_vertex_lon));
     read_vertex_lat = xmalloc(1 * sizeof(*read_vertex_lat));
     read_dist_vertex_of_cell = xmalloc(1 * sizeof(*read_dist_vertex_of_cell));
@@ -414,9 +436,12 @@ void yac_read_icon_grid_information_parallel(
     (unsigned long)comm_size - (unsigned long)local_start_vertex;
 
   // redistribute basic cell data (from io decomposition)
-  double * cell_lon = xmalloc(num_local_cells * sizeof(*cell_lon));
-  double * cell_lat = xmalloc(num_local_cells * sizeof(*cell_lat));
-  int * cell_mask = xmalloc(num_local_cells * sizeof(*cell_mask));
+  double * cell_lon =
+    read_cell_coords?xmalloc(num_local_cells * sizeof(*cell_lon)):NULL;
+  double * cell_lat =
+    read_cell_coords?xmalloc(num_local_cells * sizeof(*cell_lat)):NULL;
+  int * cell_mask =
+    read_cell_mask?xmalloc(num_local_cells * sizeof(*cell_mask)):NULL;
   int * dist_vertex_of_cell =
     xmalloc(num_local_cells * nv * sizeof(*dist_vertex_of_cell));
   {
@@ -440,12 +465,15 @@ void yac_read_icon_grid_information_parallel(
       recv_accum += recv_count[i];
     }
 
-    MPI_Alltoallv(read_cell_lon, send_count, send_displ, MPI_DOUBLE,
-                  cell_lon, recv_count, recv_displ, MPI_DOUBLE, comm);
-    MPI_Alltoallv(read_cell_lat, send_count, send_displ, MPI_DOUBLE,
-                  cell_lat, recv_count, recv_displ, MPI_DOUBLE, comm);
-    MPI_Alltoallv(read_cell_mask, send_count, send_displ, MPI_INT,
-                  cell_mask, recv_count, recv_displ, MPI_INT, comm);
+    if (read_cell_coords) {
+      MPI_Alltoallv(read_cell_lon, send_count, send_displ, MPI_DOUBLE,
+                    cell_lon, recv_count, recv_displ, MPI_DOUBLE, comm);
+      MPI_Alltoallv(read_cell_lat, send_count, send_displ, MPI_DOUBLE,
+                    cell_lat, recv_count, recv_displ, MPI_DOUBLE, comm);
+    }
+    if (read_cell_mask)
+      MPI_Alltoallv(read_cell_msk, send_count, send_displ, MPI_INT,
+                    cell_mask, recv_count, recv_displ, MPI_INT, comm);
 
     for (int i = 0; i < comm_size; ++i) {
       send_count[i] *= nv;
@@ -463,7 +491,7 @@ void yac_read_icon_grid_information_parallel(
     free(send_count);
     free(read_cell_lon);
     free(read_cell_lat);
-    free(read_cell_mask);
+    free(read_cell_msk);
     free(read_dist_vertex_of_cell);
   }
 
@@ -634,12 +662,15 @@ void yac_read_icon_grid_information_parallel(
   int * all_cell_to_vertex;
   int * all_local_vertices = xrealloc(core_vertices, num_all_local_vertices *
                                       sizeof(*all_local_vertices));
-  cell_lon = xrealloc(cell_lon, (num_local_cells + num_halo_cells) *
-                      sizeof(*cell_lon));
-  cell_lat = xrealloc(cell_lat, (num_local_cells + num_halo_cells) *
-                      sizeof(*cell_lat));
-  cell_mask = xrealloc(cell_mask, (num_local_cells + num_halo_cells) *
-                       sizeof(*cell_mask));
+  if (read_cell_coords) {
+    cell_lon = xrealloc(cell_lon, (num_local_cells + num_halo_cells) *
+                        sizeof(*cell_lon));
+    cell_lat = xrealloc(cell_lat, (num_local_cells + num_halo_cells) *
+                        sizeof(*cell_lat));
+  }
+  if (read_cell_mask)
+    cell_mask = xrealloc(cell_mask, (num_local_cells + num_halo_cells) *
+                        sizeof(*cell_mask));
   {
     int * send_count = xcalloc(comm_size, sizeof(*send_count));
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
@@ -675,32 +706,52 @@ void yac_read_icon_grid_information_parallel(
     int * send_halo_cell_vertices =
       xmalloc(num_halo_cells_remote * nv * sizeof(*send_halo_cell_vertices));
     double * send_cell_lon =
-      xmalloc(num_halo_cells_remote * sizeof(*send_cell_lon));
+      read_cell_coords?
+        xmalloc(num_halo_cells_remote * sizeof(*send_cell_lon)):NULL;
     double * send_cell_lat =
-      xmalloc(num_halo_cells_remote * sizeof(*send_cell_lat));
+      read_cell_coords?
+        xmalloc(num_halo_cells_remote * sizeof(*send_cell_lat)):NULL;
     int * send_cell_mask =
-      xmalloc(num_halo_cells_remote * sizeof(*send_cell_mask));
+      read_cell_mask?
+        xmalloc(num_halo_cells_remote * sizeof(*send_cell_mask)):NULL;
 
     for (int i = 0, l = 0, m = 0; i < comm_size; ++i) {
       for (int j = 0; j < recv_count[i]; ++j, ++l) {
         int idx = remote_halo_cell_buffer[l] - local_start_cell;
         for (size_t k = 0; k < nv; ++k, ++m)
           send_halo_cell_vertices[m] = dist_vertex_of_cell[idx * nv + k];
-        send_cell_lon[l] = cell_lon[idx];
-        send_cell_lat[l] = cell_lat[idx];
-        send_cell_mask[l] = cell_mask[idx];
+      }
+    }
+    if (read_cell_coords) {
+      for (int i = 0, l = 0; i < comm_size; ++i) {
+        for (int j = 0; j < recv_count[i]; ++j, ++l) {
+          int idx = remote_halo_cell_buffer[l] - local_start_cell;
+          send_cell_lon[l] = cell_lon[idx];
+          send_cell_lat[l] = cell_lat[idx];
+        }
+      }
+    }
+    if (read_cell_mask) {
+      for (int i = 0, l = 0; i < comm_size; ++i) {
+        for (int j = 0; j < recv_count[i]; ++j, ++l) {
+          int idx = remote_halo_cell_buffer[l] - local_start_cell;
+          send_cell_mask[l] = cell_mask[idx];
+        }
       }
     }
 
-    MPI_Alltoallv(send_cell_lon, recv_count, recv_displ, MPI_DOUBLE,
-                  cell_lon + num_local_cells, send_count, send_displ,
-                  MPI_DOUBLE, comm);
-    MPI_Alltoallv(send_cell_lat, recv_count, recv_displ, MPI_DOUBLE,
-                  cell_lat + num_local_cells, send_count, send_displ,
-                  MPI_DOUBLE, comm);
-    MPI_Alltoallv(send_cell_mask, recv_count, recv_displ, MPI_INT,
-                  cell_mask + num_local_cells, send_count, send_displ,
-                  MPI_INT, comm);
+    if (read_cell_coords) {
+      MPI_Alltoallv(send_cell_lon, recv_count, recv_displ, MPI_DOUBLE,
+                    cell_lon + num_local_cells, send_count, send_displ,
+                    MPI_DOUBLE, comm);
+      MPI_Alltoallv(send_cell_lat, recv_count, recv_displ, MPI_DOUBLE,
+                    cell_lat + num_local_cells, send_count, send_displ,
+                    MPI_DOUBLE, comm);
+    }
+    if (read_cell_mask)
+      MPI_Alltoallv(send_cell_mask, recv_count, recv_displ, MPI_INT,
+                    cell_mask + num_local_cells, send_count, send_displ,
+                    MPI_INT, comm);
 
     for (int i = 0; i < comm_size; ++i) {
       send_count[i] *= nv;
@@ -863,9 +914,11 @@ void yac_read_icon_grid_information_parallel(
 
   *x_vertices = all_vertex_lon;
   *y_vertices = all_vertex_lat;
-  *x_cells = cell_lon;
-  *y_cells = cell_lat;
-  *cell_msk = cell_mask;
+  if (read_cell_coords) {
+    *x_cells = cell_lon;
+    *y_cells = cell_lat;
+  }
+  if (read_cell_mask) *cell_msk = cell_mask;
 }
 
 void yac_read_icon_grid_information_parallel_f2c(
