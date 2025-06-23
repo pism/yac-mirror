@@ -44,5 +44,3 @@ if ux_found:
         np.deg2rad(grid.face_lon),
         np.deg2rad(grid.face_lat)
     )
-
-# How to test read_scrip ?!
