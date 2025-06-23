@@ -117,7 +117,9 @@ cdef extern from "basic_grid_data.h":
         int * core_edge_mask;
 cdef extern from "basic_grid.h" nogil:
     struct yac_basic_grid:
-        yac_basic_grid_data data;
+        pass
+    yac_basic_grid_data * yac_basic_grid_get_data(
+        yac_basic_grid * grid);
     struct yac_interp_field:
         yac_location location
         size_t coordinates_idx
@@ -344,7 +346,7 @@ cdef class BasicGrid:
         cdef int** grid_global_ids;
         cdef int count = self.get_size(location)
         indices = _np.ascontiguousarray(indices, dtype=_np.intc)
-        data = &(self._ptr.data)
+        data = yac_basic_grid_get_data(self._ptr)
         assert indices.shape == (count,), "Wrong indices shape"
         if location == YAC_LOC_CELL:
             grid_global_ids = &(data.cell_ids)
@@ -362,7 +364,7 @@ cdef class BasicGrid:
         cdef yac_basic_grid_data* data
         cdef int** grid_core_mask;
         cdef int count = self.get_size(location)
-        data = &(self._ptr.data)
+        data = yac_basic_grid_get_data(self._ptr)
         mask = _np.ascontiguousarray(mask, dtype=_np.intc)
         assert mask.shape == (count,), "Wrong mask shape"
         if location == YAC_LOC_CELL:
