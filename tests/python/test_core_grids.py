@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 ##
-# @file test_core.py
+# @file test_core_grids.py
 # @test
 # test the grid contructors in the core API
 

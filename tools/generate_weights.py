@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 ##
-# @file test_core.py
+# @file generate_weights.py
 # Generate weight files
 
 try:
