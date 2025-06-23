@@ -475,12 +475,12 @@ cdef class BasicGrid:
         cell_to_vertex_len = sum(<int[:num_cells]>num_vertices_per_cell)
         basic_grid = BasicGrid.unstruct_new(gridname,
                                             <int[:num_cells]>num_vertices_per_cell,
-                                            _np.deg2rad(<double[:num_vertices]>x_vertices),
-                                            _np.deg2rad(<double[:num_vertices]>y_vertices),
+                                            <double[:num_vertices]>x_vertices,
+                                            <double[:num_vertices]>y_vertices,
                                             <int[:cell_to_vertex_len]>cell_to_vertex)
         cell_coords = basic_grid.add_coordinates(YAC_LOC_CELL,
-                                                 _np.deg2rad(<double[:num_cells]>x_cells),
-                                                 _np.deg2rad(<double[:num_cells]>y_cells))
+                                                <double[:num_cells]>x_cells,
+                                                <double[:num_cells]>y_cells)
         _cell_mask = None
         if cell_mask != NULL and mask_valid_values is not None:
             _cell_mask = basic_grid.add_mask(YAC_LOC_CELL,
