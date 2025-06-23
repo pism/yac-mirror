@@ -107,7 +107,6 @@ def get_grid(string):
         )
         if grid_name+".msk" in ds.variables:
             scrip_ds = scrip_ds.assign(grid_imask=(["grid_size"], ds[grid_name+".msk"]))
-        print(scrip_ds)
         return ux.open_grid(scrip_ds)
 
     return ux.open_grid(string)
