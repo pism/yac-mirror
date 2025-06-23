@@ -168,11 +168,21 @@ int main(void) {
             PUT_ERR("ERROR in yac_cget_field_is_defined");
           if (yac_cget_field_is_defined(comp_name, grid_name, "undefined_field"))
             PUT_ERR("ERROR in yac_cget_field_is_defined");
+          if (yac_cget_field_is_defined(comp_name, "undefined_grid", field_name))
+            PUT_ERR("ERROR in yac_cget_field_is_defined");
+          if (yac_cget_field_is_defined("undefined_comp", grid_name, field_name))
+            PUT_ERR("ERROR in yac_cget_field_is_defined");
           if (!yac_cget_field_is_defined_instance(
                 yac_id, comp_name, grid_name, field_name))
             PUT_ERR("ERROR in yac_cget_field_is_defined_instance");
           if (yac_cget_field_is_defined_instance(
                 yac_id, comp_name, grid_name, "undefined_field"))
+            PUT_ERR("ERROR in yac_cget_field_is_defined_instance");
+          if (yac_cget_field_is_defined_instance(
+                yac_id, comp_name, "undefined_grid", field_name))
+            PUT_ERR("ERROR in yac_cget_field_is_defined_instance");
+          if (yac_cget_field_is_defined_instance(
+                yac_id, "undefined_comp", grid_name, field_name))
             PUT_ERR("ERROR in yac_cget_field_is_defined_instance");
           if (field_id != yac_cget_field_id(comp_name, grid_name, field_name))
             PUT_ERR("ERROR in yac_cget_field_id");

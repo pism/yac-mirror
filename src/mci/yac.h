@@ -2875,9 +2875,9 @@ extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight f
      @param[in] comp_name   component name
      @param[in] grid_name   grid name
      @param[in] field_name  field name
-     @return 0, if the local process has not defined a field with the provided
+     @return != 0, if the local process has defined a field with the provided
              component, grid, and field name
-     @return != 0, otherwise
+     @return 0, otherwise
 */
      int yac_cget_field_is_defined( const char* comp_name,
                                     const char* grid_name,
@@ -2890,9 +2890,9 @@ extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight f
      @param[in] comp_name   component name
      @param[in] grid_name   grid name
      @param[in] field_name  field name
-     @return 0, if the local process has not defined a field with the provided
+     @return != 0, if the local process has defined a field with the provided
              component, grid, and field name
-     @return != 0, otherwise
+     @return 0, otherwise
 */
      int yac_cget_field_is_defined_instance( int yac_instance_id,
                                               const char* comp_name,
