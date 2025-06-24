@@ -951,8 +951,24 @@ static size_t * generate_offsets(size_t N, int * counts) {
   return offsets;
 }
 
-struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
-  const char * filename, MPI_Comm comm) {
+void yac_read_icon_grid_information_parallel_2(
+  const char * filename, MPI_Comm comm,
+  double ** x_vertices, double ** y_vertices,
+  yac_int ** cell_ids, yac_int ** vertex_ids, yac_int ** edge_ids,
+  size_t * num_cells, size_t * num_vertices, size_t * num_edges,
+  int ** num_vertices_per_cell, int ** num_cells_per_vertex,
+  size_t ** cell_to_vertex, size_t ** cell_to_edge, size_t ** vertex_to_cell,
+  size_t ** edge_to_vertex, enum yac_edge_type ** edge_type,
+  double ** x_cells, double ** y_cells, int ** cell_msk) {
+
+  YAC_ASSERT(
+    (x_cells == NULL) == (y_cells == NULL),
+    "ERROR(yac_read_icon_grid_information_parallel_2): "
+    "arguments x_cells and y_cells have to be either both NULL or "
+    "both different from NULL");
+
+  int read_cell_coords = x_cells != NULL;
+  int read_cell_mask = cell_msk != NULL;
 
   int comm_rank, comm_size;
 
@@ -970,6 +986,9 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
   size_t read_num_local_vertices = 0;
   size_t read_local_start_edge = 0;
   size_t read_num_local_edges = 0;
+  double * read_cell_lon = NULL;
+  double * read_cell_lat = NULL;
+  int * read_cell_msk = NULL;
   double * read_vertex_lon = NULL;
   double * read_vertex_lat = NULL;
   int * read_dist_vertex_of_cell = NULL;
@@ -1020,6 +1039,15 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
     // read basic grid data (each process its individual part)
     read_vertex_lon = xmalloc(read_num_local_vertices * sizeof(*read_vertex_lon));
     read_vertex_lat = xmalloc(read_num_local_vertices * sizeof(*read_vertex_lat));
+    read_cell_lon =
+      read_cell_coords?
+        xmalloc(read_num_local_cells * sizeof(*read_cell_lon)):NULL;
+    read_cell_lat =
+      read_cell_coords?
+        xmalloc(read_num_local_cells * sizeof(*read_cell_lat)):NULL;
+    read_cell_msk =
+      read_cell_mask?
+        xmalloc(read_num_local_cells * sizeof(*read_cell_msk)):NULL;
     read_dist_vertex_of_cell =
       xmalloc(read_num_local_cells * nv * sizeof(*read_dist_vertex_of_cell));
     read_dist_edge_of_cell =
@@ -1035,6 +1063,27 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
     YAC_HANDLE_ERROR(nc_get_vara_double(ncid, varid, &read_local_start_vertex,
                                     &read_num_local_vertices, read_vertex_lat));
     convert_to_rad(ncid, varid, read_vertex_lat, read_num_local_vertices);
+    if (read_cell_coords) {
+      yac_nc_inq_varid(ncid, "clon", &varid);
+      YAC_HANDLE_ERROR(
+        nc_get_vara_double(
+          ncid, varid, &read_local_start_cell,
+          &read_num_local_cells, read_cell_lon));
+      convert_to_rad(ncid, varid, read_cell_lon, read_num_local_cells);
+      yac_nc_inq_varid(ncid, "clat", &varid);
+      YAC_HANDLE_ERROR(
+        nc_get_vara_double(
+          ncid, varid, &read_local_start_cell,
+          &read_num_local_cells, read_cell_lat));
+      convert_to_rad(ncid, varid, read_cell_lat, read_num_local_cells);
+    }
+    if (read_cell_msk) {
+      yac_nc_inq_varid(ncid, "cell_sea_land_mask", &varid);
+      YAC_HANDLE_ERROR(
+        nc_get_vara_int(
+          ncid, varid, &read_local_start_cell,
+          &read_num_local_cells, read_cell_msk));
+    }
     {
       int * buffer =
         xmalloc(
@@ -1079,6 +1128,9 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
 
     YAC_HANDLE_ERROR(nc_close(ncid));
   } else {
+    read_cell_lon = read_cell_coords?xmalloc(1 * sizeof(*read_cell_lon)):NULL;
+    read_cell_lat = read_cell_coords?xmalloc(1 * sizeof(*read_cell_lat)):NULL;
+    read_cell_msk = read_cell_mask?xmalloc(1 * sizeof(*read_cell_msk)):NULL;
     read_vertex_lon = xmalloc(1 * sizeof(*read_vertex_lon));
     read_vertex_lat = xmalloc(1 * sizeof(*read_vertex_lat));
     read_dist_vertex_of_cell = xmalloc(1 * sizeof(*read_dist_vertex_of_cell));
@@ -1128,6 +1180,12 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
     (unsigned long)comm_size - (unsigned long)local_start_edge;
 
   // redistribute basic cell data (from io decomposition)
+  if (read_cell_coords) {
+    *x_cells = xmalloc(num_local_cells * sizeof(**x_cells));
+    *y_cells = xmalloc(num_local_cells * sizeof(**y_cells));
+  }
+  if (read_cell_mask)
+    *cell_msk = xmalloc(num_local_cells * sizeof(**cell_msk));
   int * dist_vertex_of_cell =
     xmalloc(num_local_cells * nv * sizeof(*dist_vertex_of_cell));
   int * dist_edge_of_cell =
@@ -1139,7 +1197,7 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
     for (unsigned i = 0; i < read_num_local_cells; ++i)
       send_count[
         partition_idx_from_element_idx(
-          read_local_start_cell + i, ncells, comm_size)] += nv;
+          read_local_start_cell + i, ncells, comm_size)]++;
 
     MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
 
@@ -1153,6 +1211,23 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
       recv_accum += recv_count[i];
     }
 
+    if (read_cell_coords) {
+      MPI_Alltoallv(read_cell_lon, send_count, send_displ, MPI_DOUBLE,
+                    *x_cells, recv_count, recv_displ, MPI_DOUBLE, comm);
+      MPI_Alltoallv(read_cell_lat, send_count, send_displ, MPI_DOUBLE,
+                    *y_cells, recv_count, recv_displ, MPI_DOUBLE, comm);
+    }
+    if (read_cell_mask)
+      MPI_Alltoallv(read_cell_msk, send_count, send_displ, MPI_INT,
+                    *cell_msk, recv_count, recv_displ, MPI_INT, comm);
+
+    for (int i = 0; i < comm_size; ++i) {
+      send_count[i] *= nv;
+      send_displ[i] *= nv;
+      recv_count[i] *= nv;
+      recv_displ[i] *= nv;
+    }
+
     MPI_Alltoallv(read_dist_vertex_of_cell, send_count, send_displ, MPI_INT,
                   dist_vertex_of_cell, recv_count, recv_displ, MPI_INT, comm);
     MPI_Alltoallv(read_dist_edge_of_cell, send_count, send_displ, MPI_INT,
@@ -1164,6 +1239,9 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
     free(send_count);
     free(read_dist_vertex_of_cell);
     free(read_dist_edge_of_cell);
+    free(read_cell_msk);
+    free(read_cell_lat);
+    free(read_cell_lon);
   }
 
   // redistribute basic vertex data (from io decomposition)
@@ -1241,87 +1319,77 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
   // in additional compute num_cells_per_vertex, vertex_to_cell,
   // and cell_to_vertex
   size_t num_core_vertices;
-  yac_int * core_vertices;
-  int * num_cells_per_vertex;
-  size_t * vertex_to_cell;
-  size_t * cell_to_vertex;
   {
     size_t N = num_local_cells * nv;
-    core_vertices = xmalloc(N * sizeof(*core_vertices));
-    num_cells_per_vertex = xmalloc(N * sizeof(*num_cells_per_vertex));
-    vertex_to_cell = xmalloc(N * sizeof(*vertex_to_cell));
-    cell_to_vertex = xmalloc(N * sizeof(*cell_to_vertex));
+    *vertex_ids = xmalloc(N * sizeof(**vertex_ids));
+    *num_cells_per_vertex = xmalloc(N * sizeof(**num_cells_per_vertex));
+    *vertex_to_cell = xmalloc(N * sizeof(**vertex_to_cell));
+    *cell_to_vertex = xmalloc(N * sizeof(**cell_to_vertex));
     for (size_t i = 0; i < N; ++i)
-      core_vertices[i] = (yac_int)dist_vertex_of_cell[i];
-    size_t * permutation = vertex_to_cell;
+      (*vertex_ids)[i] = (yac_int)dist_vertex_of_cell[i];
+    size_t * permutation = *vertex_to_cell;
     for (size_t i = 0; i < N; ++i) permutation[i] = i;
-    yac_quicksort_index_yac_int_size_t(core_vertices, N, permutation);
+    yac_quicksort_index_yac_int_size_t(*vertex_ids, N, permutation);
     // remove duplicated core vertices and count number of cells per vertex
     yac_int prev_vertex_id = XT_INT_MAX;
     num_core_vertices = 0;
     for (size_t i = 0; i < N; ++i) {
-      yac_int curr_vertex_id = core_vertices[i];
+      yac_int curr_vertex_id = (*vertex_ids)[i];
       if (prev_vertex_id == curr_vertex_id) {
-        num_cells_per_vertex[num_core_vertices-1]++;
+        (*num_cells_per_vertex)[num_core_vertices-1]++;
       } else {
-        num_cells_per_vertex[num_core_vertices] = 1;
-        core_vertices[num_core_vertices] = (prev_vertex_id = curr_vertex_id);
+        (*num_cells_per_vertex)[num_core_vertices] = 1;
+        (*vertex_ids)[num_core_vertices] = (prev_vertex_id = curr_vertex_id);
         ++num_core_vertices;
       }
-      cell_to_vertex[permutation[i]] = num_core_vertices-1;
+      (*cell_to_vertex)[permutation[i]] = num_core_vertices-1;
       permutation[i] /= nv;
     }
-    core_vertices =
-      xrealloc(core_vertices, num_core_vertices * sizeof(*core_vertices));
-    num_cells_per_vertex =
-      xrealloc(num_cells_per_vertex,
-               num_core_vertices * sizeof(*num_cells_per_vertex));
+    *vertex_ids =
+      xrealloc(*vertex_ids, num_core_vertices * sizeof(**vertex_ids));
+    *num_cells_per_vertex =
+      xrealloc(*num_cells_per_vertex,
+               num_core_vertices * sizeof(**num_cells_per_vertex));
     free(dist_vertex_of_cell);
   }
 
   // determine required edges for core cells
   // in additional compute edge_to_cell and cell_to_edge
   size_t num_core_edges;
-  yac_int * core_edges;
-  size_t * cell_to_edge;
   {
     size_t N = num_local_cells * nv;
-    core_edges = xmalloc(N * sizeof(*core_edges));
+    *edge_ids = xmalloc(N * sizeof(**edge_ids));
     size_t * permutation = xmalloc(N * sizeof(*permutation));
-    cell_to_edge = xmalloc(N * sizeof(*cell_to_edge));
+    *cell_to_edge = xmalloc(N * sizeof(**cell_to_edge));
     for (size_t i = 0; i < N; ++i)
-      core_edges[i] = (yac_int)dist_edge_of_cell[i];
+      (*edge_ids)[i] = (yac_int)dist_edge_of_cell[i];
     for (size_t i = 0; i < N; ++i) permutation[i] = i;
-    yac_quicksort_index_yac_int_size_t(core_edges, N, permutation);
+    yac_quicksort_index_yac_int_size_t(*edge_ids, N, permutation);
     // remove duplicated core edges and count number of cells per edge
     yac_int prev_edge_id = XT_INT_MAX;
     num_core_edges = 0;
     for (size_t i = 0; i < N; ++i) {
-      yac_int curr_edge_id = core_edges[i];
+      yac_int curr_edge_id = (*edge_ids)[i];
       if (prev_edge_id != curr_edge_id)
-        core_edges[num_core_edges++] = (prev_edge_id = curr_edge_id);
-      cell_to_edge[permutation[i]] = num_core_edges-1;
+        (*edge_ids)[num_core_edges++] = (prev_edge_id = curr_edge_id);
+      (*cell_to_edge)[permutation[i]] = num_core_edges-1;
       permutation[i] /= nv;
     }
     free(permutation);
-    core_edges =
-      xrealloc(core_edges, num_core_edges * sizeof(*core_edges));
+    *edge_ids =
+      xrealloc(*edge_ids, num_core_edges * sizeof(**edge_ids));
     free(dist_edge_of_cell);
   }
 
   // generate vertex coordinate data
-  yac_coordinate_pointer vertex_coordinates =
-    xmalloc(num_core_vertices * sizeof(*vertex_coordinates));
   {
-    double * local_vertex_lon =
-      xmalloc(num_core_vertices * sizeof(*local_vertex_lon));
-    double * local_vertex_lat =
-      xmalloc(num_core_vertices * sizeof(*local_vertex_lat));
+    *x_vertices = xmalloc(num_core_vertices * sizeof(**x_vertices));
+    *y_vertices = xmalloc(num_core_vertices * sizeof(**y_vertices));
     int * send_count = xcalloc(comm_size, sizeof(*send_count));
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
 
     for (size_t i = 0; i < num_core_vertices; ++i)
-      send_count[((unsigned long)(core_vertices[i]) *
+      send_count[((unsigned long)((*vertex_ids)[i]) *
                   (unsigned long)comm_size + (unsigned long)comm_size - 1) /
                  (unsigned long)nvertices]++;
 
@@ -1345,7 +1413,7 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
       xmalloc(num_all_local_vertices_remote * sizeof(*remote_vertex_buffer));
 
     MPI_Alltoallv(
-      core_vertices, send_count, send_displ, yac_int_dt,
+      *vertex_ids, send_count, send_displ, yac_int_dt,
       remote_vertex_buffer, recv_count, recv_displ, yac_int_dt, comm);
 
     double * send_vertex_lon =
@@ -1366,13 +1434,9 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
     free(vertex_lat);
 
     MPI_Alltoallv(send_vertex_lon, recv_count, recv_displ, MPI_DOUBLE,
-                  local_vertex_lon, send_count, send_displ, MPI_DOUBLE, comm);
+                  *x_vertices, send_count, send_displ, MPI_DOUBLE, comm);
     MPI_Alltoallv(send_vertex_lat, recv_count, recv_displ, MPI_DOUBLE,
-                  local_vertex_lat, send_count, send_displ, MPI_DOUBLE, comm);
-
-    for (unsigned i = 0; i < num_core_vertices; ++i)
-      LLtoXYZ(
-        local_vertex_lon[i], local_vertex_lat[i], &(vertex_coordinates[i][0]));
+                  *y_vertices, send_count, send_displ, MPI_DOUBLE, comm);
 
     free(send_vertex_lat);
     free(send_vertex_lon);
@@ -1380,13 +1444,11 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
     free(send_displ);
     free(recv_count);
     free(send_count);
-    free(local_vertex_lon);
-    free(local_vertex_lat);
   }
 
   // generate edge vertex data
-  size_t * edge_to_vertex =
-    xmalloc(2 * num_core_edges * sizeof(*edge_to_vertex));
+  *edge_to_vertex =
+    xmalloc(2 * num_core_edges * sizeof(**edge_to_vertex));
   {
     int * local_edge_to_vertex =
       xmalloc(2 * num_core_edges * sizeof(*local_edge_to_vertex));
@@ -1394,7 +1456,7 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
 
     for (size_t i = 0; i < num_core_edges; ++i)
-      send_count[((unsigned long)(core_edges[i]) *
+      send_count[((unsigned long)((*edge_ids)[i]) *
                   (unsigned long)comm_size + (unsigned long)comm_size - 1) /
                  (unsigned long)nedges]++;
 
@@ -1418,7 +1480,7 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
       xmalloc(num_all_local_edges_remote * sizeof(*remote_edge_buffer));
 
     MPI_Alltoallv(
-      core_edges, send_count, send_displ, yac_int_dt,
+      *edge_ids, send_count, send_displ, yac_int_dt,
       remote_edge_buffer, recv_count, recv_displ, yac_int_dt, comm);
 
     int * send_edge_vertices =
@@ -1451,11 +1513,11 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
 
     for (size_t i = 0, j = 0; i < 2 * num_core_edges; ++i) {
       yac_int curr_vertex = (yac_int)(local_edge_to_vertex[i]);
-      while ((j < nvertices) && (core_vertices[j] < curr_vertex)) ++j;
+      while ((j < nvertices) && ((*vertex_ids)[j] < curr_vertex)) ++j;
       YAC_ASSERT(
-        (j < nvertices) && (core_vertices[j] == curr_vertex),
+        (j < nvertices) && ((*vertex_ids)[j] == curr_vertex),
         "ERROR(yac_read_icon_basic_grid_data_parallel): vertex id missmatch")
-      edge_to_vertex[permutation[i]] = j;
+      (*edge_to_vertex)[permutation[i]] = j;
     }
 
     free(permutation);
@@ -1468,45 +1530,157 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
   }
 
   // generate cell ids for local partition
-  yac_int * cell_ids = xmalloc(num_local_cells * sizeof(*cell_ids));
+  *cell_ids = xmalloc(num_local_cells * sizeof(**cell_ids));
   for (size_t i = 0; i < num_local_cells; ++i)
-    cell_ids[i] = (yac_int)(local_start_cell + i);
+    (*cell_ids)[i] = (yac_int)(local_start_cell + i);
 
   // generate num_vertices_per_cell
-  int * num_vertices_per_cell =
-    xmalloc(num_local_cells * sizeof(*num_vertices_per_cell));
-  for (size_t i = 0; i < num_local_cells; ++i) num_vertices_per_cell[i] = nv;
+  *num_vertices_per_cell =
+    xmalloc(num_local_cells * sizeof(**num_vertices_per_cell));
+  for (size_t i = 0; i < num_local_cells; ++i) (*num_vertices_per_cell)[i] = nv;
 
   // generate edge_type (for icon grids this is always YAC_GREAT_CIRCLE_EDGE)
-  enum yac_edge_type * edge_type = xmalloc(num_core_edges * sizeof(*edge_type));
-  for (size_t i = 0; i < num_core_edges; ++i) edge_type[i] = YAC_GREAT_CIRCLE_EDGE;
+  *edge_type = xmalloc(num_core_edges * sizeof(**edge_type));
+  for (size_t i = 0; i < num_core_edges; ++i)
+    (*edge_type)[i] = YAC_GREAT_CIRCLE_EDGE;
+
+  *num_cells = num_local_cells;
+  *num_vertices = num_core_vertices;
+  *num_edges = num_core_edges;
+}
+
+struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
+  const char * filename, MPI_Comm comm) {
+
+  double * x_vertices;
+  double * y_vertices;
+  yac_int * cell_ids;
+  yac_int * vertex_ids;
+  yac_int * edge_ids;
+  size_t num_cells;
+  size_t num_vertices;
+  size_t num_edges;
+  int * num_vertices_per_cell;
+  int * num_cells_per_vertex;
+  size_t * cell_to_vertex;
+  size_t * cell_to_edge;
+  size_t * vertex_to_cell;
+  size_t * edge_to_vertex;
+  enum yac_edge_type * edge_type;
+
+  yac_read_icon_grid_information_parallel_2(
+    filename, comm, &x_vertices, &y_vertices, &cell_ids, &vertex_ids, &edge_ids,
+    &num_cells, &num_vertices, &num_edges, &num_vertices_per_cell,
+    &num_cells_per_vertex, &cell_to_vertex, &cell_to_edge, &vertex_to_cell,
+    &edge_to_vertex, &edge_type, NULL, NULL, NULL);
+
+  yac_coordinate_pointer vertex_coordinates =
+    xmalloc(num_vertices * sizeof(*vertex_coordinates));
+  for (size_t i = 0; i < num_vertices; ++i)
+    LLtoXYZ(x_vertices[i], y_vertices[i], vertex_coordinates[i]);
+  free(x_vertices);
+  free(y_vertices);
 
   struct yac_basic_grid_data grid_data;
   grid_data.vertex_coordinates      = vertex_coordinates;
   grid_data.cell_ids                = cell_ids;
-  grid_data.vertex_ids              = core_vertices;
-  grid_data.edge_ids                = core_edges;
-  grid_data.num_cells               = num_local_cells;
-  grid_data.num_vertices            = num_core_vertices;
-  grid_data.num_edges               = num_core_edges;
-  grid_data.core_cell_mask          = generate_simple_core_mask(num_local_cells);
-  grid_data.core_vertex_mask        = generate_simple_core_mask(num_core_vertices);
-  grid_data.core_edge_mask          = generate_simple_core_mask(num_core_edges);
+  grid_data.vertex_ids              = vertex_ids;
+  grid_data.edge_ids                = edge_ids;
+  grid_data.num_cells               = num_cells;
+  grid_data.num_vertices            = num_vertices;
+  grid_data.num_edges               = num_edges;
+  grid_data.core_cell_mask          = generate_simple_core_mask(num_cells);
+  grid_data.core_vertex_mask        = generate_simple_core_mask(num_vertices);
+  grid_data.core_edge_mask          = generate_simple_core_mask(num_edges);
   grid_data.num_vertices_per_cell   = num_vertices_per_cell;
   grid_data.num_cells_per_vertex    = num_cells_per_vertex;
   grid_data.cell_to_vertex          = cell_to_vertex;
-  grid_data.cell_to_vertex_offsets  = generate_offsets(num_local_cells, num_vertices_per_cell);
+  grid_data.cell_to_vertex_offsets  = generate_offsets(num_cells, num_vertices_per_cell);
   grid_data.cell_to_edge            = cell_to_edge;
   grid_data.cell_to_edge_offsets    = grid_data.cell_to_vertex_offsets;
   grid_data.vertex_to_cell          = vertex_to_cell;
-  grid_data.vertex_to_cell_offsets  = generate_offsets(num_core_vertices, num_cells_per_vertex);
+  grid_data.vertex_to_cell_offsets  = generate_offsets(num_vertices, num_cells_per_vertex);
   grid_data.edge_to_vertex          = (yac_size_t_2_pointer)&(edge_to_vertex[0]);
   grid_data.edge_type               = edge_type;
-  grid_data.num_total_cells         = num_local_cells;
-  grid_data.num_total_vertices      = num_core_vertices;
-  grid_data.num_total_edges         = num_core_edges;
+  grid_data.num_total_cells         = num_cells;
+  grid_data.num_total_vertices      = num_vertices;
+  grid_data.num_total_edges         = num_edges;
 
   return grid_data;
+}
+
+void yac_read_icon_basic_grid_parallel_2(
+  char const * filename, char const * gridname, MPI_Comm comm,
+  struct yac_basic_grid ** basic_grid, size_t * cell_coordinate_idx,
+  int ** cell_mask) {
+
+  double * x_vertices;
+  double * y_vertices;
+  yac_int * cell_ids;
+  yac_int * vertex_ids;
+  yac_int * edge_ids;
+  size_t num_cells;
+  size_t num_vertices;
+  size_t num_edges;
+  int * num_vertices_per_cell;
+  int * num_cells_per_vertex;
+  size_t * cell_to_vertex;
+  size_t * cell_to_edge;
+  size_t * vertex_to_cell;
+  size_t * edge_to_vertex;
+  enum yac_edge_type * edge_type;
+  double * x_cells;
+  double * y_cells;
+
+  yac_read_icon_grid_information_parallel_2(
+    filename, comm, &x_vertices, &y_vertices, &cell_ids, &vertex_ids, &edge_ids,
+    &num_cells, &num_vertices, &num_edges, &num_vertices_per_cell,
+    &num_cells_per_vertex, &cell_to_vertex, &cell_to_edge, &vertex_to_cell,
+    &edge_to_vertex, &edge_type, &x_cells, &y_cells, cell_mask);
+
+  yac_coordinate_pointer vertex_coordinates =
+    xmalloc(num_vertices * sizeof(*vertex_coordinates));
+  for (size_t i = 0; i < num_vertices; ++i)
+    LLtoXYZ(x_vertices[i], y_vertices[i], vertex_coordinates[i]);
+  free(x_vertices);
+  free(y_vertices);
+
+  struct yac_basic_grid_data basic_grid_data;
+  basic_grid_data.vertex_coordinates      = vertex_coordinates;
+  basic_grid_data.cell_ids                = cell_ids;
+  basic_grid_data.vertex_ids              = vertex_ids;
+  basic_grid_data.edge_ids                = edge_ids;
+  basic_grid_data.num_cells               = num_cells;
+  basic_grid_data.num_vertices            = num_vertices;
+  basic_grid_data.num_edges               = num_edges;
+  basic_grid_data.core_cell_mask          = generate_simple_core_mask(num_cells);
+  basic_grid_data.core_vertex_mask        = generate_simple_core_mask(num_vertices);
+  basic_grid_data.core_edge_mask          = generate_simple_core_mask(num_edges);
+  basic_grid_data.num_vertices_per_cell   = num_vertices_per_cell;
+  basic_grid_data.num_cells_per_vertex    = num_cells_per_vertex;
+  basic_grid_data.cell_to_vertex          = cell_to_vertex;
+  basic_grid_data.cell_to_vertex_offsets  = generate_offsets(num_cells, num_vertices_per_cell);
+  basic_grid_data.cell_to_edge            = cell_to_edge;
+  basic_grid_data.cell_to_edge_offsets    = basic_grid_data.cell_to_vertex_offsets;
+  basic_grid_data.vertex_to_cell          = vertex_to_cell;
+  basic_grid_data.vertex_to_cell_offsets  = generate_offsets(num_vertices, num_cells_per_vertex);
+  basic_grid_data.edge_to_vertex          = (yac_size_t_2_pointer)&(edge_to_vertex[0]);
+  basic_grid_data.edge_type               = edge_type;
+  basic_grid_data.num_total_cells         = num_cells;
+  basic_grid_data.num_total_vertices      = num_vertices;
+  basic_grid_data.num_total_edges         = num_edges;
+
+  *basic_grid = yac_basic_grid_new(gridname, basic_grid_data);
+
+  yac_coordinate_pointer cell_coordinates =
+    xmalloc(num_cells * sizeof(*cell_coordinates));
+  for (size_t i = 0; i < num_cells; ++i)
+    LLtoXYZ(x_cells[i], y_cells[i], cell_coordinates[i]);
+  *cell_coordinate_idx =
+    yac_basic_grid_add_coordinates_nocpy(
+      *basic_grid, YAC_LOC_CELL, cell_coordinates);
+  free(x_cells);
+  free(y_cells);
 }
 
 struct yac_basic_grid * yac_read_icon_basic_grid_parallel(

@@ -185,6 +185,24 @@ int main(void) {
         PUT_ERR("error in yac_read_icon_basic_grid_parallel");
       if (yac_basic_grid_get_data_size(icon_grid, YAC_LOC_CORNER) != 6)
         PUT_ERR("error in yac_read_icon_basic_grid_parallel");
+      yac_basic_grid_delete(icon_grid);
+    }
+
+    {
+      struct yac_basic_grid * icon_grid;
+      size_t cell_coordinates_idx;
+      int * cell_mask;
+      yac_read_icon_basic_grid_parallel_2(
+        filename, "icon_grid", MPI_COMM_WORLD, &icon_grid,
+        &cell_coordinates_idx, &cell_mask);
+      if (yac_basic_grid_get_data_size(icon_grid, YAC_LOC_CELL) != 4)
+        PUT_ERR("error in yac_read_icon_basic_grid_parallel_2");
+      if (yac_basic_grid_get_data_size(icon_grid, YAC_LOC_CORNER) != 6)
+        PUT_ERR("error in yac_read_icon_basic_grid_parallel_2");
+      if (cell_coordinates_idx != 0)
+        PUT_ERR("error in yac_read_icon_basic_grid_parallel_2");
+      yac_basic_grid_delete(icon_grid);
+      free(cell_mask);
     }
 
     // ensure that all processes finished reading the file
