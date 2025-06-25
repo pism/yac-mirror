@@ -253,7 +253,8 @@ void yac_read_icon_grid_information_parallel(
   double ** x_cells, double ** y_cells, int ** cell_msk) {
 
   YAC_ASSERT(
-    (x_cells == NULL) == (y_cells == NULL),
+    ((x_cells == NULL) && (y_cells == NULL)) ||
+    ((x_cells != NULL) && (y_cells != NULL)),
     "ERROR(yac_read_icon_grid_information_parallel): "
     "arguments x_cells and y_cells have to be either both NULL or "
     "both different from NULL");
@@ -962,7 +963,8 @@ void yac_read_icon_grid_information_parallel_2(
   double ** x_cells, double ** y_cells, int ** cell_msk) {
 
   YAC_ASSERT(
-    (x_cells == NULL) == (y_cells == NULL),
+    ((x_cells == NULL) && (y_cells == NULL)) ||
+    ((x_cells != NULL) && (y_cells != NULL)),
     "ERROR(yac_read_icon_grid_information_parallel_2): "
     "arguments x_cells and y_cells have to be either both NULL or "
     "both different from NULL");
