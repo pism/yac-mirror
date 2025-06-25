@@ -472,9 +472,10 @@ void yac_read_icon_grid_information_parallel(
       MPI_Alltoallv(read_cell_lat, send_count, send_displ, MPI_DOUBLE,
                     cell_lat, recv_count, recv_displ, MPI_DOUBLE, comm);
     }
-    if (with_cell_mask)
+    if (with_cell_mask) {
       MPI_Alltoallv(read_cell_mask, send_count, send_displ, MPI_INT,
                     cell_mask, recv_count, recv_displ, MPI_INT, comm);
+    }
 
     for (int i = 0; i < comm_size; ++i) {
       send_count[i] *= nv;
@@ -669,9 +670,10 @@ void yac_read_icon_grid_information_parallel(
     cell_lat = xrealloc(cell_lat, (num_local_cells + num_halo_cells) *
                         sizeof(*cell_lat));
   }
-  if (with_cell_mask)
+  if (with_cell_mask) {
     cell_mask = xrealloc(cell_mask, (num_local_cells + num_halo_cells) *
                         sizeof(*cell_mask));
+  }
   {
     int * send_count = xcalloc(comm_size, sizeof(*send_count));
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
@@ -749,10 +751,11 @@ void yac_read_icon_grid_information_parallel(
                     cell_lat + num_local_cells, send_count, send_displ,
                     MPI_DOUBLE, comm);
     }
-    if (with_cell_mask)
+    if (with_cell_mask) {
       MPI_Alltoallv(send_cell_mask, recv_count, recv_displ, MPI_INT,
                     cell_mask + num_local_cells, send_count, send_displ,
                     MPI_INT, comm);
+    }
 
     for (int i = 0; i < comm_size; ++i) {
       send_count[i] *= nv;
@@ -1186,8 +1189,9 @@ void yac_read_icon_grid_information_parallel_2(
     *x_cells = xmalloc(num_local_cells * sizeof(**x_cells));
     *y_cells = xmalloc(num_local_cells * sizeof(**y_cells));
   }
-  if (with_cell_mask)
+  if (with_cell_mask) {
     *cell_msk = xmalloc(num_local_cells * sizeof(**cell_msk));
+  }
   int * dist_vertex_of_cell =
     xmalloc(num_local_cells * nv * sizeof(*dist_vertex_of_cell));
   int * dist_edge_of_cell =
@@ -1219,9 +1223,10 @@ void yac_read_icon_grid_information_parallel_2(
       MPI_Alltoallv(read_cell_lat, send_count, send_displ, MPI_DOUBLE,
                     *y_cells, recv_count, recv_displ, MPI_DOUBLE, comm);
     }
-    if (with_cell_mask)
+    if (with_cell_mask) {
       MPI_Alltoallv(read_cell_mask, send_count, send_displ, MPI_INT,
                     *cell_msk, recv_count, recv_displ, MPI_INT, comm);
+    }
 
     for (int i = 0; i < comm_size; ++i) {
       send_count[i] *= nv;
