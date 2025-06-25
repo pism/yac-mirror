@@ -2226,8 +2226,11 @@ const char* yac_cget_field_datetime(int field_id){
 static inline void yac_cupdate_(
   struct coupling_field * cpl_field, struct event * event, int is_source) {
 
+  enum yac_action_type curr_event = yac_event_check(event);
+  UNUSED(curr_event); // avoids compiler warning in case YAC_ASSERT_F does
+                      // not evaluate "curr_event"
   YAC_ASSERT_F(
-    yac_event_check(event) == NONE,
+    (curr_event == NONE) || (curr_event == OUT_OF_BOUND),
     "ERROR(yac_cupdate): current action of %s field \"%s\" of "
     "componente \"%s\" is not YAC_ACTION_NONE",
     ((is_source)?"source":"target"), yac_get_coupling_field_name(cpl_field),
