@@ -16,8 +16,6 @@
 #include <netcdf.h>
 #endif
 
-// This routine is based on Mathlab code provided by Mike Hobson and written by
-// Mike Rezny (both from MetOffice)
 void yac_generate_cubed_sphere_grid_information(
   unsigned n, unsigned * num_cells, unsigned * num_vertices,
   double ** x_vertices, double ** y_vertices, double ** z_vertices,
