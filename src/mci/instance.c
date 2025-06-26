@@ -1272,7 +1272,8 @@ static void generate_interpolations(
           curr_field_config->scale_factor,
           curr_field_config->scale_summand,
           curr_field_config->yaxt_exchanger_name,
-          &interp_exch, &interp_weights_data, is_target);
+          &interp_exch, &interp_weights_data,
+          is_source, is_target);
       } else {
         interp =
           yac_interp_weights_get_interpolation(
@@ -1281,7 +1282,8 @@ static void generate_interpolations(
             curr_field_config->frac_mask_fallback_value,
             curr_field_config->scale_factor,
             curr_field_config->scale_summand,
-            curr_field_config->yaxt_exchanger_name, is_target);
+            curr_field_config->yaxt_exchanger_name,
+            is_source, is_target);
       }
     }
 

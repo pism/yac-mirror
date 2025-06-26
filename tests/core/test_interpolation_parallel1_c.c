@@ -180,7 +180,7 @@ static void utest_source_main(
     struct yac_interpolation * interpolation =
       yac_interp_weights_get_interpolation(
         weights, reorder_type, collection_size,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
     struct yac_interpolation * interpolation_copy =
       yac_interpolation_copy(interpolation);
 
@@ -300,7 +300,7 @@ static void utest_target_main(
     interpolation[0] =
       yac_interp_weights_get_interpolation(
         weights, reorder_type, collection_size,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
     interpolation[1] = yac_interpolation_copy(interpolation[0]);
 
     for (size_t k = 0; k < 2; ++k) {

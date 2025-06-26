@@ -224,7 +224,7 @@ int main(void) {
               struct yac_interpolation * interpolation =
                 yac_interp_weights_get_interpolation(
                   weights, reorder_types[i], 1,
-                  YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+                  YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
               // check generated interpolation
               {
@@ -378,7 +378,7 @@ int main(void) {
         struct yac_interpolation * interpolation =
           yac_interp_weights_get_interpolation(
             weights, YAC_MAPPING_ON_SRC, 1,
-            YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+            YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
         // check generated interpolation
         {

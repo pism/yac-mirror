@@ -240,11 +240,11 @@ static void utest_submain_2(
     struct yac_interpolation * interpolation_out =
       yac_interp_weights_get_interpolation(
         weights_out, reorder_type, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
     struct yac_interpolation * interpolation_in =
       yac_interp_weights_get_interpolation(
         weights_in, reorder_type, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
     //---------------------
     // do the interpolation
@@ -342,11 +342,11 @@ static void utest_submain_2(
     struct yac_interpolation * interpolation_out =
       yac_interp_weights_get_interpolation(
         weights_out, reorder_type, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
     struct yac_interpolation * interpolation_in =
       yac_interp_weights_get_interpolation(
         weights_in, reorder_type, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
     //---------------------
     // do the interpolation
@@ -444,11 +444,11 @@ static void utest_submain_2(
     struct yac_interpolation * interpolation_out =
       yac_interp_weights_get_interpolation(
         weights_out, reorder_type, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
     struct yac_interpolation * interpolation_in =
       yac_interp_weights_get_interpolation(
         weights_in, reorder_type, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
     //---------------------
     // do the interpolation
@@ -559,11 +559,11 @@ static void utest_submain_2(
     struct yac_interpolation * interpolation_out =
       yac_interp_weights_get_interpolation(
         weights_out, reorder_type, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
     struct yac_interpolation * interpolation_in =
       yac_interp_weights_get_interpolation(
         weights_in, reorder_type, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
     //---------------------
     // do the interpolation
@@ -670,11 +670,11 @@ static void utest_submain_2(
     struct yac_interpolation * interpolation_out =
       yac_interp_weights_get_interpolation(
         weights_out, reorder_type, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
     struct yac_interpolation * interpolation_in =
       yac_interp_weights_get_interpolation(
         weights_in, reorder_type, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
     //---------------------
     // do the interpolation
@@ -765,7 +765,7 @@ static void utest_submain_2(
     struct yac_interpolation * interpolations[2];
     interpolations[0] =
       yac_interp_weights_get_interpolation(
-        weights, reorder_type, 1, frac_mask_value, 1.0, 0.0, NULL, 1);
+        weights, reorder_type, 1, frac_mask_value, 1.0, 0.0, NULL, 1, 1);
     interpolations[1] =
       yac_interpolation_copy(interpolations[0]);
 
@@ -980,11 +980,11 @@ static void utest_submain_1(
     struct yac_interpolation * interpolation_in =
       yac_interp_weights_get_interpolation(
         weights_in, reorder_type, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
     struct yac_interpolation * interpolation_out =
       yac_interp_weights_get_interpolation(
         weights_out, reorder_type, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
     //---------------------
     // do the interpolation
@@ -1082,11 +1082,11 @@ static void utest_submain_1(
     struct yac_interpolation * interpolation_in =
       yac_interp_weights_get_interpolation(
         weights_in, reorder_type, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
     struct yac_interpolation * interpolation_out =
       yac_interp_weights_get_interpolation(
         weights_out, reorder_type, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
     //---------------------
     // do the interpolation
@@ -1184,11 +1184,11 @@ static void utest_submain_1(
     struct yac_interpolation * interpolation_in =
       yac_interp_weights_get_interpolation(
         weights_in, reorder_type, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
     struct yac_interpolation * interpolation_out =
       yac_interp_weights_get_interpolation(
         weights_out, reorder_type, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
     //---------------------
     // do the interpolation
@@ -1299,11 +1299,11 @@ static void utest_submain_1(
     struct yac_interpolation * interpolation_in =
       yac_interp_weights_get_interpolation(
         weights_in, reorder_type, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
     struct yac_interpolation * interpolation_out =
       yac_interp_weights_get_interpolation(
         weights_out, reorder_type, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
     //---------------------
     // do the interpolation
@@ -1410,11 +1410,11 @@ static void utest_submain_1(
     struct yac_interpolation * interpolation_in =
       yac_interp_weights_get_interpolation(
         weights_in, reorder_type, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
     struct yac_interpolation * interpolation_out =
       yac_interp_weights_get_interpolation(
         weights_out, reorder_type, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
     //---------------------
     // do the interpolation
@@ -1503,7 +1503,7 @@ static void utest_submain_1(
     struct yac_interpolation * interpolations[2];
     interpolations[0] =
       yac_interp_weights_get_interpolation(
-        weights, reorder_type, 1, frac_mask_value, 1.0, 0.0, NULL, 1);
+        weights, reorder_type, 1, frac_mask_value, 1.0, 0.0, NULL, 1, 1);
     interpolations[1] =
       yac_interpolation_copy(interpolations[0]);
 

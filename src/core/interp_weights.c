@@ -894,20 +894,36 @@ static void yac_interp_weights_redist_fixed(
 
 // a source point may have multiple owners, this routine returns one of them
 static inline struct remote_point_info select_src(
-  struct remote_point_infos src) {
+  char const * routine, struct remote_point_infos src, int * source_flag) {
 
-  if (src.count == 1) return src.data.single;
+  struct remote_point_info src_point_info = {.rank = -1};
 
-  int min_rank = INT_MAX;
-  size_t min_rank_idx = SIZE_MAX;
-  for (int i = 0; i < src.count; ++i) {
-    if (src.data.multi[i].rank < min_rank) {
-      min_rank = src.data.multi[i].rank;
-      min_rank_idx = i;
+  if (src.count == 1) {
+
+    src_point_info = src.data.single;
+
+  } else {
+
+    int min_rank = INT_MAX;
+    size_t min_rank_idx = SIZE_MAX;
+    for (int i = 0; i < src.count; ++i) {
+      if ((src.data.multi[i].rank < min_rank) &&
+          (source_flag[src.data.multi[i].rank])) {
+        min_rank = src.data.multi[i].rank;
+        min_rank_idx = i;
+      }
     }
+
+    src_point_info =
+      src.data.multi[(min_rank_idx != SIZE_MAX)?min_rank_idx:0];
   }
 
-  return src.data.multi[min_rank_idx];
+  YAC_ASSERT_F(
+    source_flag[src_point_info.rank],
+    "ERROR(%s): missing source field data from rank %d",
+    routine, src_point_info.rank);
+
+  return src_point_info;
 }
 
 static void xt_redist_msg_free(
@@ -1239,7 +1255,9 @@ static void yac_interp_weights_redist_direct(
   void (*interp_add_direct)(
     void *, size_t *, size_t *, struct interp_weight_stencil_direct *,
     size_t *, MPI_Comm, Xt_config), Xt_config redist_config,
-    int * target_flag) {
+    int * source_flag, int * target_flag) {
+
+  char const * routine = "yac_interp_weights_redist_direct";
 
   //---------------------------------------------------------------------------
   // redistribute direct stencils to owners of direct target points
@@ -1291,7 +1309,7 @@ static void yac_interp_weights_redist_direct(
         (&(direct_stencils[i].tgt.data.data.single)):
         (direct_stencils[i].tgt.data.data.multi);
     struct remote_point_info src =
-      select_src(direct_stencils[i].data.direct.src.data);
+      select_src(routine, direct_stencils[i].data.direct.src.data, source_flag);
     for (int j = 0; j < curr_count; ++j) {
       int tgt_rank = curr_point_infos[j].rank;
       if (target_flag[tgt_rank]) {
@@ -1310,7 +1328,7 @@ static void yac_interp_weights_redist_direct(
     send_stencil_buffer, sendcounts, sdispls,
     recv_stencil_buffer, recvcounts, rdispls,
     sizeof(*stencil_buffer), stencil_direct_dt, comm,
-    "yac_interp_weights_redist_direct", __LINE__);
+    routine, __LINE__);
 
   yac_mpi_call(MPI_Type_free(&stencil_direct_dt), comm);
 
@@ -1346,7 +1364,7 @@ static void yac_interp_weights_redist_direct(
     send_orig_pos_buffer, sendcounts, sdispls,
     recv_orig_pos_buffer, recvcounts, rdispls,
     sizeof(*send_orig_pos_buffer), YAC_MPI_SIZE_T, comm,
-    "yac_interp_weights_redist_direct", __LINE__);
+    routine, __LINE__);
 
   //---------------------------------------------------------------------------
   // store received stencils in interp data structure
@@ -1835,7 +1853,9 @@ static void yac_interp_weights_redist_direct_mf(
   void (*interp_add_direct_mf)(
     void *, size_t, size_t *, size_t *,
     struct interp_weight_stencil_direct_mf *, size_t *, MPI_Comm, Xt_config),
-    Xt_config redist_config, int * target_flag) {
+    Xt_config redist_config, int * source_flag, int * target_flag) {
+
+  char const * routine = "yac_interp_weights_redist_direct_mf";
 
   //---------------------------------------------------------------------------
   // redistribute multi field direct stencils to owners of direct target points
@@ -1926,7 +1946,8 @@ static void yac_interp_weights_redist_direct_mf(
         (&(direct_mf_stencils[i].tgt.data.data.single)):
         (direct_mf_stencils[i].tgt.data.data.multi);
     struct remote_point_info src =
-      select_src(direct_mf_stencils[i].data.direct_mf.src.data);
+      select_src(
+        routine, direct_mf_stencils[i].data.direct_mf.src.data, source_flag);
     size_t src_field_idx = direct_mf_stencils[i].data.direct_mf.field_idx;
     for (int j = 0; j < curr_count; ++j) {
       int tgt_rank = curr_point_infos[j].rank;
@@ -3287,7 +3308,10 @@ static int compute_owner(int * ranks, size_t count) {
 
 static struct interp_weight_stencils_wsum_mf * generate_w_sum_mf_stencils(
   struct interp_weight_stencil * stencils, size_t count,
-  enum yac_interp_weight_stencil_type stencil_type, int * target_flag) {
+  enum yac_interp_weight_stencil_type stencil_type,
+  int * source_flag, int * target_flag) {
+
+  char const * routine = "generate_w_sum_mf_stencils";
 
   // compute total number of links
   size_t total_num_links = 0;
@@ -3295,9 +3319,9 @@ static struct interp_weight_stencils_wsum_mf * generate_w_sum_mf_stencils(
   size_t valid_count = 0;
   for (size_t i = 0; i < count; ++i) {
     if (remote_point_is_valid(stencils[i].tgt, target_flag)) {
-      YAC_ASSERT(
+      YAC_ASSERT_F(
         stencils[i].type == stencil_type,
-        "ERROR(generate_w_sum_mf_stencils): wrong stencil type")
+        "ERROR(%s): wrong stencil type", routine)
       // due to the data layout this works for "sum" and "weight_sum"
       total_num_links += stencils[i].data.weight_sum.srcs->count;
       ++valid_count;
@@ -3331,16 +3355,14 @@ static struct interp_weight_stencils_wsum_mf * generate_w_sum_mf_stencils(
       curr_wsum_stencil->data = curr_links;
       for (size_t l = 0; l < curr_stencil_size; ++l) {
         int curr_count = curr_srcs[l].data.count;
-        YAC_ASSERT(
-          curr_count >= 1,
-          "ERROR(generate_w_sum_mf_stencils): global src id no found")
+        YAC_ASSERT_F(
+          curr_count >= 1, "ERROR(%s): global src id no found", routine)
         curr_links[l].src =
-          (curr_count == 1)?
-            (curr_srcs[l].data.data.single):(curr_srcs[l].data.data.multi[0]);
-        YAC_ASSERT(
+          select_src(routine, curr_srcs[l].data, source_flag);
+        YAC_ASSERT_F(
           (stencil_type == SUM) || (stencil_type == WEIGHT_SUM) ||
           (stencil_type == SUM_MF) || (stencil_type == WEIGHT_SUM_MF),
-          "ERROR(generate_w_sum_mf_stencils): unsupported stencil type")
+          "ERROR(%s): unsupported stencil type", routine)
         switch(stencil_type) {
           default:
           case(SUM):
@@ -4660,7 +4682,7 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
   enum yac_interp_weights_reorder_type reorder,
   size_t collection_size, double frac_mask_fallback_value,
   double scaling_factor, double scaling_summand,
-  char const * yaxt_exchanger_name, int is_target) {
+  char const * yaxt_exchanger_name, int is_source, int is_target) {
 
   struct yac_interpolation * interp =
     yac_interpolation_new(
@@ -4670,7 +4692,12 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
   MPI_Comm comm = weights->comm;
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
-  int * target_flag = xmalloc((size_t)comm_size * sizeof(*target_flag));
+  int * flag_buffer = xmalloc(2 * (size_t)comm_size * sizeof(*flag_buffer));
+  int * source_flag = flag_buffer;
+  int * target_flag = flag_buffer + comm_size;
+  yac_mpi_call(
+    MPI_Allgather(&is_source, 1, MPI_INT, source_flag, 1, MPI_INT, comm),
+    comm);
   yac_mpi_call(
     MPI_Allgather(&is_target, 1, MPI_INT, target_flag, 1, MPI_INT, comm),
     comm);
@@ -4724,14 +4751,15 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
     yac_interp_weights_redist_direct(
       weights->comm, local_stencil_counts[DIRECT],
       weights->stencils + stencils_offsets[DIRECT], interp, interp_add_direct,
-      redist_config, target_flag);
+      redist_config, source_flag, target_flag);
 
   if (global_stencil_counts[SUM] > 0) {
 
     struct interp_weight_stencils_wsum_mf * wsum_stencils =
       generate_w_sum_mf_stencils(
         weights->stencils + stencils_offsets[SUM],
-        (size_t)(local_stencil_counts[SUM]), SUM, target_flag);
+        (size_t)(local_stencil_counts[SUM]), SUM,
+        source_flag, target_flag);
     yac_interp_weights_redist_w_sum_mf(
       weights->comm, wsum_stencils, interp, reorder,
       interpolation_add_sum, redist_config);
@@ -4746,7 +4774,8 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
     struct interp_weight_stencils_wsum_mf * wsum_stencils =
       generate_w_sum_mf_stencils(
         weights->stencils + stencils_offsets[WEIGHT_SUM],
-        (size_t)(local_stencil_counts[WEIGHT_SUM]), WEIGHT_SUM, target_flag);
+        (size_t)(local_stencil_counts[WEIGHT_SUM]), WEIGHT_SUM,
+        source_flag, target_flag);
     yac_interp_weights_redist_w_sum_mf(
       weights->comm, wsum_stencils, interp, reorder,
       interpolation_add_wsum, redist_config);
@@ -4760,14 +4789,16 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
     yac_interp_weights_redist_direct_mf(
       weights->comm, local_stencil_counts[DIRECT_MF],
       weights->stencils + stencils_offsets[DIRECT_MF],
-      interp, interp_add_direct_mf, redist_config, target_flag);
+      interp, interp_add_direct_mf, redist_config,
+      source_flag, target_flag);
 
   if (global_stencil_counts[SUM_MF] > 0) {
 
     struct interp_weight_stencils_wsum_mf * sum_mf_stencils =
       generate_w_sum_mf_stencils(
         weights->stencils + stencils_offsets[SUM_MF],
-        (size_t)(local_stencil_counts[SUM_MF]), SUM_MF, target_flag);
+        (size_t)(local_stencil_counts[SUM_MF]), SUM_MF,
+        source_flag, target_flag);
     yac_interp_weights_redist_w_sum_mf(
       weights->comm, sum_mf_stencils, interp, reorder,
       interpolation_add_sum_mf, redist_config);
@@ -4783,7 +4814,7 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
       generate_w_sum_mf_stencils(
         weights->stencils + stencils_offsets[WEIGHT_SUM_MF],
         (size_t)(local_stencil_counts[WEIGHT_SUM_MF]), WEIGHT_SUM_MF,
-        target_flag);
+        source_flag, target_flag);
     yac_interp_weights_redist_w_sum_mf(
       weights->comm, wsum_mf_stencils, interp, reorder,
       interpolation_add_wsum_mf, redist_config);
@@ -4793,7 +4824,7 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
     free(wsum_mf_stencils);
   }
 
-  free(target_flag);
+  free(flag_buffer);
 
   xt_config_delete(redist_config);
 
@@ -5144,7 +5175,8 @@ void yac_interp_weights_get_interpolation_raw(
   double scaling_factor, double scaling_summand,
   char const * yaxt_exchanger_name,
   struct yac_interpolation_exchange ** interpolation_exchange,
-  struct yac_interp_weights_data * interp_weights_data, int is_target) {
+  struct yac_interp_weights_data * interp_weights_data,
+  int is_source, int is_target) {
 
   struct yac_interpolation_raw interpolation_raw;
 
@@ -5156,7 +5188,12 @@ void yac_interp_weights_get_interpolation_raw(
   MPI_Comm comm = weights->comm;
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
-  int * target_flag = xmalloc((size_t)comm_size * sizeof(*target_flag));
+  int * flag_buffer = xmalloc(2 * (size_t)comm_size * sizeof(*flag_buffer));
+  int * source_flag = flag_buffer;
+  int * target_flag = flag_buffer + comm_size;
+  yac_mpi_call(
+    MPI_Allgather(&is_source, 1, MPI_INT, source_flag, 1, MPI_INT, comm),
+    comm);
   yac_mpi_call(
     MPI_Allgather(&is_target, 1, MPI_INT, target_flag, 1, MPI_INT, comm),
     comm);
@@ -5211,14 +5248,15 @@ void yac_interp_weights_get_interpolation_raw(
       weights->comm, local_stencil_counts[DIRECT],
       weights->stencils + stencils_offsets[DIRECT],
       (void*)&interpolation_raw, interp_add_direct_raw,
-      redist_config, target_flag);
+      redist_config, source_flag, target_flag);
 
   if (global_stencil_counts[SUM] > 0) {
 
     struct interp_weight_stencils_wsum_mf * wsum_stencils =
       generate_w_sum_mf_stencils(
         weights->stencils + stencils_offsets[SUM],
-        (size_t)(local_stencil_counts[SUM]), SUM, target_flag);
+        (size_t)(local_stencil_counts[SUM]), SUM,
+        source_flag, target_flag);
     yac_interp_weights_redist_w_sum_mf_raw(
       weights->comm, wsum_stencils, (void*)&interpolation_raw,
       interpolation_raw_add_sum, redist_config);
@@ -5233,7 +5271,8 @@ void yac_interp_weights_get_interpolation_raw(
     struct interp_weight_stencils_wsum_mf * wsum_stencils =
       generate_w_sum_mf_stencils(
         weights->stencils + stencils_offsets[WEIGHT_SUM],
-        (size_t)(local_stencil_counts[WEIGHT_SUM]), WEIGHT_SUM, target_flag);
+        (size_t)(local_stencil_counts[WEIGHT_SUM]), WEIGHT_SUM,
+        source_flag, target_flag);
     yac_interp_weights_redist_w_sum_mf_raw(
       weights->comm, wsum_stencils, (void*)&interpolation_raw,
       interpolation_raw_add_wsum, redist_config);
@@ -5248,14 +5287,15 @@ void yac_interp_weights_get_interpolation_raw(
       weights->comm, local_stencil_counts[DIRECT_MF],
       weights->stencils + stencils_offsets[DIRECT_MF],
       (void*)&interpolation_raw, interp_add_direct_mf_raw, redist_config,
-      target_flag);
+      source_flag, target_flag);
 
   if (global_stencil_counts[SUM_MF] > 0) {
 
     struct interp_weight_stencils_wsum_mf * sum_mf_stencils =
       generate_w_sum_mf_stencils(
         weights->stencils + stencils_offsets[SUM_MF],
-        (size_t)(local_stencil_counts[SUM_MF]), SUM_MF, target_flag);
+        (size_t)(local_stencil_counts[SUM_MF]), SUM_MF,
+        source_flag, target_flag);
     yac_interp_weights_redist_w_sum_mf_raw(
       weights->comm, sum_mf_stencils, (void*)&interpolation_raw,
       interpolation_raw_add_sum_mf, redist_config);
@@ -5271,7 +5311,7 @@ void yac_interp_weights_get_interpolation_raw(
       generate_w_sum_mf_stencils(
         weights->stencils + stencils_offsets[WEIGHT_SUM_MF],
         (size_t)(local_stencil_counts[WEIGHT_SUM_MF]), WEIGHT_SUM_MF,
-        target_flag);
+        source_flag, target_flag);
     yac_interp_weights_redist_w_sum_mf_raw(
       weights->comm, wsum_mf_stencils, (void*)&interpolation_raw,
       interpolation_raw_add_wsum_mf, redist_config);
@@ -5281,7 +5321,7 @@ void yac_interp_weights_get_interpolation_raw(
     free(wsum_mf_stencils);
   }
 
-  free(target_flag);
+  free(flag_buffer);
 
   Xt_redist * redists =
     generate_src_field_exchange_redists(
@@ -5314,7 +5354,7 @@ struct yac_interpolation * yac_interp_weights_get_interpolation_f2c(
   struct yac_interp_weights * weights, int reorder,
   size_t collection_size, double frac_mask_fallback_value,
   double scaling_factor, double scaling_summand,
-  char const * yaxt_exchanger_name, int is_target) {
+  char const * yaxt_exchanger_name, int is_source, int is_target) {
 
   YAC_ASSERT(
     (reorder == YAC_MAPPING_ON_SRC) ||
@@ -5328,7 +5368,7 @@ struct yac_interpolation * yac_interp_weights_get_interpolation_f2c(
       collection_size, frac_mask_fallback_value,
       scaling_factor, scaling_summand,
       ((yaxt_exchanger_name != NULL) && (yaxt_exchanger_name[0] != '\0'))?
-        yaxt_exchanger_name:NULL, is_target);
+        yaxt_exchanger_name:NULL, is_source, is_target);
 }
 
 static void free_remote_points(struct remote_points * points) {

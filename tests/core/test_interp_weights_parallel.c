@@ -30,10 +30,12 @@ enum weight_type {
   NONE = 0,
   DIRECT = 1,
   SUM = 2,
-  WSUM = 3
+  WSUM = 3,
+  FIXED = 4,
 };
 
 #define FALLBACK_VALUE (-1.0)
+#define FIXED_VALUE (999.0)
 #define TOL (1e-6)
 
 static void utest_get_basic_grid_data(
@@ -52,7 +54,8 @@ static int utest_check_direct_results(
 static int utest_check_results_ref(
   int is_src, struct yac_interp_weights * weights,
   enum yac_interp_weights_reorder_type reorder_type, double * src_data,
-  double * tgt_data, double * ref_tgt_data, size_t tgt_size, int is_active_tgt);
+  double * tgt_data, double * ref_tgt_data, size_t tgt_size,
+  int is_active_src, int is_active_tgt);
 
 static void utest_get_basic_weight_file_info(
   char const * weight_file_name, int * contains_links, int * contains_fixed);
@@ -110,6 +113,8 @@ int main(int argc, char** argv) {
     //   (they are consecutive)
     // * each process generates a part of the weights for a consecutive part
     //   of the target points
+    // * checks interpolation generation for cases, where target status is
+    //   deactivated on a subset of target processes
     int is_src = comm_rank < 3;
 
     enum {
@@ -135,7 +140,7 @@ int main(int argc, char** argv) {
     struct remote_point * wsum_srcs =
       xmalloc(3 * LOCAL_SIZE * sizeof(*wsum_srcs));
     struct remote_point * direct_srcs =
-      xmalloc(LOCAL_SIZE * sizeof(*wsum_srcs));
+      xmalloc(LOCAL_SIZE * sizeof(*direct_srcs));
 
     default_tgts->count = LOCAL_SIZE;
     for (size_t i = 0; i < LOCAL_SIZE; ++i) {
@@ -290,9 +295,14 @@ int main(int argc, char** argv) {
         for (size_t tgt_config_idx = 0;
              tgt_config_idx < ACTIVE_TARGET_CONFIG_COUNT; ++tgt_config_idx) {
 
+          int is_active_src = 0;
           int is_active_tgt = 0;
 
-          if (!is_src) {
+          if (is_src) {
+
+            is_active_src = 1;
+
+          } else {
 
             int tgt_rank = (yac_int)(comm_rank - (int)SRC_PROC_COUNT);
             is_active_tgt = active_target_configs[tgt_config_idx][tgt_rank];
@@ -312,13 +322,13 @@ int main(int argc, char** argv) {
                   break;
                 case(SUM):
                   ref_value = (double)(((tgt_global_id + 0) % GLOBAL_SIZE) +
-                                      ((tgt_global_id + 1) % GLOBAL_SIZE) +
-                                      ((tgt_global_id + 2) % GLOBAL_SIZE));
+                                       ((tgt_global_id + 1) % GLOBAL_SIZE) +
+                                       ((tgt_global_id + 2) % GLOBAL_SIZE));
                   break;
                 case(WSUM):
                   ref_value = (double)(1 * ((tgt_global_id + 0) % GLOBAL_SIZE) +
-                                      2 * ((tgt_global_id + 1) % GLOBAL_SIZE) +
-                                      3 * ((tgt_global_id + 2) % GLOBAL_SIZE));
+                                       2 * ((tgt_global_id + 1) % GLOBAL_SIZE) +
+                                       3 * ((tgt_global_id + 2) % GLOBAL_SIZE));
                   break;
               };
               ref_in_data[k] = is_active_tgt?ref_value:FALLBACK_VALUE;
@@ -332,7 +342,7 @@ int main(int argc, char** argv) {
             if (utest_check_results_ref(
                   is_src, weights, reorder_types[reorder_type],
                   out_data, in_data, ref_in_data, GLOBAL_SIZE / TGT_PROC_COUNT,
-                  is_active_tgt))
+                  is_active_src, is_active_tgt))
               PUT_ERR("ERROR(yac_interp_weights_add_*): "
                       "invalid interpolation result");
         }
@@ -356,6 +366,283 @@ int main(int argc, char** argv) {
     free(ref_in_data);
     free(in_data);
     free(out_data);
+    free(direct_srcs);
+    free(wsum_srcs);
+    free(default_tgts->data);
+    free(default_tgts);
+  }
+
+  { // test with 2 target and 3 source processes
+    // * checks interpolation generation for cases, where source status is
+    //   deactivated on a subset of source processes
+    int is_src = comm_rank < 3;
+
+    enum {
+      SRC_PROC_COUNT = 3,
+      TGT_PROC_COUNT = 2,
+    };
+    enum {
+      SRC_NUM_POINTS = 3,
+      TGT_NUM_POINTS = 1,
+    };
+
+    int src_ranks[SRC_PROC_COUNT] = {0, 1, 2};
+    int tgt_ranks[TGT_PROC_COUNT] = {3, 4};
+    double wsum_weights[SRC_NUM_POINTS];
+    double sum_weights[SRC_NUM_POINTS];
+    double direct_weights[TGT_NUM_POINTS];
+    size_t wsum_num_src_per_tgt[TGT_NUM_POINTS];
+    size_t direct_num_src_per_tgt[TGT_NUM_POINTS];
+    struct remote_points * default_tgts =
+      xmalloc(TGT_NUM_POINTS * sizeof(*default_tgts));
+    default_tgts->data = xmalloc(TGT_NUM_POINTS * sizeof(*default_tgts->data));
+    struct remote_points none_tgts;
+    struct remote_point * wsum_srcs =
+      xmalloc(SRC_NUM_POINTS * sizeof(*wsum_srcs));
+    struct remote_point * direct_srcs =
+      xmalloc(TGT_NUM_POINTS * sizeof(*direct_srcs));
+
+    default_tgts->count = TGT_NUM_POINTS;
+    for (size_t tgt_point_idx = 0; tgt_point_idx < TGT_NUM_POINTS;
+         ++tgt_point_idx) {
+      for (size_t src_point_idx = 0; src_point_idx < SRC_NUM_POINTS;
+           ++src_point_idx) {
+        wsum_weights[SRC_NUM_POINTS * tgt_point_idx + src_point_idx] =
+          (double)(src_point_idx+1);
+        sum_weights[SRC_NUM_POINTS * tgt_point_idx + src_point_idx] = 1.0;
+      }
+      direct_weights[tgt_point_idx] = 1.0;
+      wsum_num_src_per_tgt[tgt_point_idx] = SRC_NUM_POINTS;
+      direct_num_src_per_tgt[tgt_point_idx] = 1;
+
+      yac_int tgt_global_id = (yac_int)tgt_point_idx;
+      default_tgts->data[tgt_point_idx].global_id = tgt_global_id;
+      default_tgts->data[tgt_point_idx].data.count = TGT_PROC_COUNT;
+      default_tgts->data[tgt_point_idx].data.data.multi =
+        xmalloc(
+          TGT_PROC_COUNT *
+          sizeof(*(default_tgts->data[tgt_point_idx].data.data.multi)));
+      for (size_t tgt_rank_idx = 0; tgt_rank_idx < TGT_PROC_COUNT;
+           ++tgt_rank_idx) {
+        default_tgts->data[tgt_point_idx].data.data.multi[tgt_rank_idx].
+          rank = tgt_ranks[tgt_rank_idx];
+        default_tgts->data[tgt_point_idx].data.data.multi[tgt_rank_idx].
+          orig_pos = tgt_point_idx;
+      }
+
+      for (size_t src_point_idx = 0; src_point_idx < SRC_NUM_POINTS;
+           ++src_point_idx) {
+        yac_int src_global_id = (yac_int)src_point_idx;
+        wsum_srcs[SRC_NUM_POINTS * tgt_point_idx + src_point_idx].
+          global_id = src_global_id;
+        wsum_srcs[SRC_NUM_POINTS * tgt_point_idx + src_point_idx].
+          data.count = SRC_PROC_COUNT;
+        wsum_srcs[SRC_NUM_POINTS * tgt_point_idx + src_point_idx].
+          data.data.multi =
+            xmalloc(SRC_PROC_COUNT * sizeof(*(wsum_srcs->data.data.multi)));
+        for (size_t src_rank_idx = 0; src_rank_idx < SRC_PROC_COUNT;
+             ++src_rank_idx) {
+          wsum_srcs[SRC_NUM_POINTS * tgt_point_idx + src_point_idx].
+            data.data.multi[src_rank_idx].rank = src_ranks[src_rank_idx];
+          wsum_srcs[SRC_NUM_POINTS * tgt_point_idx + src_point_idx].
+            data.data.multi[src_rank_idx].orig_pos =  (uint64_t)src_point_idx;
+        }
+      }
+
+      yac_int src_global_id = tgt_global_id;
+      direct_srcs[tgt_point_idx].global_id = src_global_id;
+      direct_srcs[tgt_point_idx].data.count = SRC_PROC_COUNT;
+      direct_srcs[tgt_point_idx].data.data.multi =
+        xmalloc(SRC_PROC_COUNT * sizeof(*(direct_srcs->data.data.multi)));
+      for (size_t src_rank_idx = 0; src_rank_idx < SRC_PROC_COUNT;
+           ++src_rank_idx) {
+        direct_srcs[tgt_point_idx].data.data.multi[src_rank_idx].rank =
+          src_ranks[src_rank_idx];
+        direct_srcs[tgt_point_idx].data.data.multi[src_rank_idx].orig_pos = 0;
+      }
+    }
+    none_tgts.count = 0;
+    none_tgts.data = 0;
+
+    double * out_data = (is_src)?xmalloc(SRC_NUM_POINTS * sizeof(*out_data)):NULL;
+    if (is_src)
+      for (size_t i = 0; i < SRC_NUM_POINTS; ++i)
+        out_data[i] = (double)((yac_int)comm_rank + i * SRC_PROC_COUNT);
+    double * in_data =
+      (is_src)?NULL:xmalloc(TGT_NUM_POINTS * sizeof(*in_data));
+    double * ref_in_data =
+      (is_src)?NULL:xmalloc(TGT_NUM_POINTS * sizeof(*ref_in_data));
+
+    struct yac_basic_grid_data grid_data =
+      utest_generate_dummy_grid_data(
+        is_src?SRC_NUM_POINTS:TGT_NUM_POINTS,
+        is_src?SRC_NUM_POINTS:TGT_NUM_POINTS, 0);
+
+    struct yac_basic_grid * src_grid, * tgt_grid;
+    if (is_src) {
+      src_grid = yac_basic_grid_new(grid_names[0], grid_data);
+      tgt_grid = yac_basic_grid_empty_new(grid_names[1]);
+    } else {
+      src_grid = yac_basic_grid_empty_new(grid_names[0]);
+      tgt_grid = yac_basic_grid_new(grid_names[1], grid_data);
+    }
+
+    struct yac_dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(src_grid, tgt_grid, MPI_COMM_WORLD);
+
+    struct yac_interp_field src_fields[] =
+      {{.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+    size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+    struct yac_interp_field tgt_field =
+      {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
+
+    struct yac_interp_grid * interp_grid =
+      yac_interp_grid_new(
+        grid_pair, yac_basic_grid_get_name(src_grid),
+        yac_basic_grid_get_name(tgt_grid),
+        num_src_fields, src_fields, tgt_field);
+
+    enum weight_type weight_types[] = {NONE, FIXED, DIRECT, SUM, WSUM};
+    enum {NUM_WEIGHT_TYPES = sizeof(weight_types) / sizeof(weight_types[0])};
+
+    for (size_t weight_type_idx = 0; weight_type_idx < NUM_WEIGHT_TYPES;
+         ++weight_type_idx) {
+
+      enum weight_type weight_type = weight_types[weight_type_idx];
+
+      struct remote_points * tgts;
+      size_t * num_src_per_tgt;
+      struct remote_point * srcs;
+      double * w;
+
+      struct yac_interp_weights * weights =
+        yac_interp_weights_new(
+          MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
+
+      switch (weight_type) {
+        case(NONE):
+        default:
+          tgts = &none_tgts;
+          num_src_per_tgt = NULL;
+          srcs = NULL;
+          w = NULL;
+          break;
+        case (FIXED):
+          tgts = default_tgts;
+          yac_interp_weights_add_fixed(weights, tgts, FIXED_VALUE);
+          break;
+        case(DIRECT):
+          tgts = default_tgts;
+          num_src_per_tgt = direct_num_src_per_tgt;
+          srcs = direct_srcs;
+          w = direct_weights;
+          yac_interp_weights_add_direct(weights, tgts, srcs);
+          break;
+        case(SUM):
+          tgts = default_tgts;
+          num_src_per_tgt = wsum_num_src_per_tgt;
+          srcs = wsum_srcs;
+          w = sum_weights;
+          yac_interp_weights_add_sum(weights, tgts, num_src_per_tgt, srcs);
+          break;
+        case(WSUM):
+          tgts = default_tgts;
+          num_src_per_tgt = wsum_num_src_per_tgt;
+          srcs = wsum_srcs;
+          w = wsum_weights;
+          yac_interp_weights_add_wsum(
+            weights, tgts, num_src_per_tgt, srcs, w);
+          break;
+      }
+
+      for (int active_source_rank = 0; active_source_rank < SRC_PROC_COUNT;
+           ++active_source_rank) {
+
+        int is_active_src = 0;
+        int is_active_tgt = 0;
+
+        if (is_src) {
+
+          is_active_src = active_source_rank == comm_rank;
+
+        } else {
+
+          is_active_tgt = 1;
+
+          for (size_t tgt_point_idx = 0; tgt_point_idx < TGT_NUM_POINTS;
+               ++tgt_point_idx) {
+            switch (weight_type) {
+              case(NONE):
+              default:
+                ref_in_data[tgt_point_idx] = FALLBACK_VALUE;
+                break;
+              case(FIXED):
+                ref_in_data[tgt_point_idx] = FIXED_VALUE;
+                break;
+              case(DIRECT):
+                ref_in_data[tgt_point_idx] =
+                  (double)(tgt_point_idx + active_source_rank);
+                break;
+              case(SUM):
+                ref_in_data[tgt_point_idx] =
+                  (double)(
+                    (tgt_point_idx + active_source_rank + 0 * SRC_NUM_POINTS) +
+                    (tgt_point_idx + active_source_rank + 1 * SRC_NUM_POINTS) +
+                    (tgt_point_idx + active_source_rank + 2 * SRC_NUM_POINTS));
+                break;
+              case(WSUM):
+                ref_in_data[tgt_point_idx] =
+                  (double)(
+                    1 * (tgt_point_idx + active_source_rank + 0 * SRC_NUM_POINTS) +
+                    2 * (tgt_point_idx + active_source_rank + 1 * SRC_NUM_POINTS) +
+                    3 * (tgt_point_idx + active_source_rank + 2 * SRC_NUM_POINTS));
+                break;
+            };
+            in_data[tgt_point_idx] = FALLBACK_VALUE;
+          }
+        }
+
+        // checking with different reorder types and collection sizes
+        for (size_t reorder_type = 0; reorder_type < reorder_type_count;
+            ++reorder_type)
+          if (utest_check_results_ref(
+                is_src, weights, reorder_types[reorder_type],
+                out_data, in_data, ref_in_data, TGT_NUM_POINTS,
+                is_active_src, is_active_tgt))
+            PUT_ERR("ERROR(yac_interp_weights_add_*): "
+                    "invalid interpolation result");
+      }
+
+      MPI_Comm weights_comm =
+        yac_interp_weights_get_comm(weights);
+
+      int compare_result;
+      MPI_Comm_compare(weights_comm, MPI_COMM_WORLD, &compare_result);
+      if ((compare_result != MPI_IDENT) &&
+          (compare_result != MPI_CONGRUENT))
+        PUT_ERR("ERROR(yac_interp_weights_get_comm): wrong communicator");
+
+      yac_interp_weights_delete(weights);
+    }
+
+    yac_interp_grid_delete(interp_grid);
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(tgt_grid);
+    yac_basic_grid_delete(src_grid);
+    free(ref_in_data);
+    free(in_data);
+    free(out_data);
+    for (size_t tgt_point_idx = 0; tgt_point_idx < TGT_NUM_POINTS;
+         ++tgt_point_idx) {
+      free(direct_srcs[tgt_point_idx].data.data.multi);
+      free(default_tgts->data[tgt_point_idx].data.data.multi);
+      for (size_t src_point_idx = 0; src_point_idx < SRC_NUM_POINTS;
+            ++src_point_idx) {
+        free(
+          wsum_srcs[
+            SRC_NUM_POINTS * tgt_point_idx + src_point_idx].data.data.multi);
+      }
+    }
     free(direct_srcs);
     free(wsum_srcs);
     free(default_tgts->data);
@@ -796,7 +1083,7 @@ int main(int argc, char** argv) {
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, YAC_MAPPING_ON_SRC, i,
-          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
       yac_interpolation_delete(interpolation);
     }
@@ -1123,7 +1410,7 @@ int main(int argc, char** argv) {
     struct yac_interpolation * interpolation =
       yac_interp_weights_get_interpolation(
         weights, YAC_MAPPING_ON_SRC, 1,
-        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
     if (comm_rank == 0) {
 
@@ -1394,7 +1681,7 @@ int main(int argc, char** argv) {
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_types[i], 1,
-          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
       double src_field_data[3][3] = {{1,2,3},{3,4,5},{5,6,7}};
       double * src_field[5] =
@@ -1504,7 +1791,7 @@ int main(int argc, char** argv) {
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_types[i], 1,
-          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
       double src_field_data[1][1] = {{1}};
       double * src_field[5] = {src_field_data[0],NULL,NULL,NULL,NULL};
@@ -1751,13 +2038,13 @@ int main(int argc, char** argv) {
         yac_interp_weights_get_interpolation(
           weights, reorder_types[i], collection_size,
           frac_mask_fallback_value, scaling_factor, scaling_summand,
-          yaxt_exchanger_name, 1);
+          yaxt_exchanger_name, 1, 1);
       struct yac_interpolation_exchange * interpolation_exchange;
       struct yac_interp_weights_data interp_weights_data;
       yac_interp_weights_get_interpolation_raw(
         weights, collection_size, frac_mask_fallback_value,
         scaling_factor, scaling_summand, yaxt_exchanger_name,
-        &interpolation_exchange, &interp_weights_data, 1);
+        &interpolation_exchange, &interp_weights_data, 1, 1);
 
       if (comm_rank == 0) {
 
@@ -1916,13 +2203,14 @@ int main(int argc, char** argv) {
     struct yac_interpolation * interpolation =
       yac_interp_weights_get_interpolation(
         weights, YAC_MAPPING_ON_SRC, collection_size,
-        frac_mask_fallback_value, scaling_factor, scaling_summand, NULL, 1);
+        frac_mask_fallback_value, scaling_factor, scaling_summand,
+        NULL, 1, 1);
     struct yac_interpolation_exchange * interpolation_exchange;
     struct yac_interp_weights_data interp_weights_data;
     yac_interp_weights_get_interpolation_raw(
       weights, collection_size, frac_mask_fallback_value,
       scaling_factor, scaling_summand, NULL,
-      &interpolation_exchange, &interp_weights_data, 1);
+      &interpolation_exchange, &interp_weights_data, 1, 1);
 
     if (comm_rank == 0) {
 
@@ -2088,13 +2376,13 @@ int main(int argc, char** argv) {
     struct yac_interpolation * interpolation =
       yac_interp_weights_get_interpolation(
         weights, YAC_MAPPING_ON_SRC, collection_size,
-        frac_mask_fallback_value, scaling_factor, scaling_summand, NULL, 1);
+        frac_mask_fallback_value, scaling_factor, scaling_summand, NULL, 1, 1);
     struct yac_interpolation_exchange * interpolation_exchange;
     struct yac_interp_weights_data interp_weights_data;
     yac_interp_weights_get_interpolation_raw(
       weights, collection_size, frac_mask_fallback_value,
       scaling_factor, scaling_summand, NULL,
-      &interpolation_exchange, &interp_weights_data, 1);
+      &interpolation_exchange, &interp_weights_data, 1, 1);
 
     double src_field_data[2][10] =
       {{1,2,3,4,5,6,7,8,9,10},{10,20,30,40,50,60,70,80,90,100}};
@@ -2196,13 +2484,14 @@ int main(int argc, char** argv) {
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, YAC_MAPPING_ON_SRC, collection_size,
-          frac_mask_fallback_value, scaling_factor, scaling_summand, NULL, 1);
+          frac_mask_fallback_value, scaling_factor, scaling_summand,
+          NULL, 1, 1);
       struct yac_interpolation_exchange * interpolation_exchange;
       struct yac_interp_weights_data interp_weights_data;
       yac_interp_weights_get_interpolation_raw(
         weights, collection_size, frac_mask_fallback_value,
         scaling_factor, scaling_summand, NULL,
-        &interpolation_exchange, &interp_weights_data, 1);
+        &interpolation_exchange, &interp_weights_data, 1, 1);
 
       double src_field_data[2][10] =
         {{1,2,3,4,5,6,7,8,9,10},{10,20,30,40,50,60,70,80,90,100}};
@@ -3006,7 +3295,7 @@ static int utest_check_fixed_results(
       yac_interp_weights_get_interpolation(
         weights, reorder_type, collection_size,
         frac_mask_fallback_value, scaling_factor, scaling_summand,
-        yaxt_exchanger_name, 1);
+        yaxt_exchanger_name, 1, 1);
     struct yac_interpolation * interpolation_cpy =
       yac_interpolation_copy(interpolation);
 
@@ -3024,7 +3313,7 @@ static int utest_check_fixed_results(
     yac_interp_weights_get_interpolation_raw(
       weights, collection_size, frac_mask_fallback_value,
       scaling_factor, scaling_summand, yaxt_exchanger_name,
-      &interpolation_exchange, &interp_weights_data, 1);
+      &interpolation_exchange, &interp_weights_data, 1, 1);
 
     err_count +=
       utest_check_fixed_results_raw_(
@@ -3059,7 +3348,7 @@ static int utest_check_direct_results(
         yac_interp_weights_get_interpolation(
           weights, reorder_type, collection_size,
           frac_mask_fallback_value, scaling_factor, scaling_summand,
-          yaxt_exchanger_name, 1);
+          yaxt_exchanger_name, 1, 1);
       interpolations[1] = yac_interpolation_copy(interpolations[0]);
 
       for (int interp_idx = 0; interp_idx < 2; ++interp_idx) {
@@ -3117,7 +3406,7 @@ static int utest_check_direct_results(
       yac_interp_weights_get_interpolation_raw(
         weights, collection_size, frac_mask_fallback_value,
         scaling_factor, scaling_summand, yaxt_exchanger_name,
-        &interpolation_exchange, &interp_weights_data, 1);
+        &interpolation_exchange, &interp_weights_data, 1, 1);
 
       { // exchange
 
@@ -3176,7 +3465,7 @@ static int utest_check_direct_results(
     interpolations[0] =
       yac_interp_weights_get_interpolation(
         weights, reorder_type, collection_size, frac_mask_fallback_value,
-        scaling_factor, scaling_summand, yaxt_exchanger_name, 1);
+        scaling_factor, scaling_summand, yaxt_exchanger_name, 1, 1);
     interpolations[1] = yac_interpolation_copy(interpolations[0]);
 
     for (int interp_idx = 0; interp_idx < 2; ++interp_idx) {
@@ -3242,7 +3531,7 @@ static int utest_check_direct_results(
       yac_interp_weights_get_interpolation_raw(
         weights, collection_size, frac_mask_fallback_value,
         scaling_factor, scaling_summand, yaxt_exchanger_name,
-        &interpolation_exchange, &interp_weights_data, 1);
+        &interpolation_exchange, &interp_weights_data, 1, 1);
 
       { // exchange
 
@@ -3337,7 +3626,7 @@ static int utest_check_results_ref(
   int is_src, struct yac_interp_weights * weights,
   enum yac_interp_weights_reorder_type reorder_type, double * src_data,
   double * tgt_data, double * ref_tgt_data, size_t tgt_size,
-  int is_active_tgt) {
+  int is_active_src, int is_active_tgt) {
 
   int err_count = 0;
 
@@ -3362,7 +3651,7 @@ static int utest_check_results_ref(
           yac_interp_weights_get_interpolation(
             weights, reorder_type, collection_size, frac_mask_fallback_value,
             scale_factors[scale_factor_idx], scale_summands[scale_summand_idx],
-            yaxt_exchangers[yaxt_exchanger_idx], is_active_tgt);
+            yaxt_exchangers[yaxt_exchanger_idx], is_active_src, is_active_tgt);
         interpolations[1] = yac_interpolation_copy(interpolations[0]);
         struct yac_interpolation_exchange * interpolation_exchange;
         struct yac_interp_weights_data interp_weights_data;
@@ -3370,7 +3659,8 @@ static int utest_check_results_ref(
           weights, collection_size, frac_mask_fallback_value,
           scale_factors[scale_factor_idx], scale_summands[scale_summand_idx],
           yaxt_exchangers[yaxt_exchanger_idx],
-          &interpolation_exchange, &interp_weights_data, is_active_tgt);
+          &interpolation_exchange, &interp_weights_data,
+          is_active_src, is_active_tgt);
 
         for (int interp_idx = 0; interp_idx < 2; ++interp_idx) {
 
@@ -3386,10 +3676,12 @@ static int utest_check_results_ref(
 
           if (!is_src)
             for (size_t j = 0; j < tgt_size; ++j)
-              if (((ref_tgt_data[j] != FALLBACK_VALUE) ||
-                  (tgt_data[j] != FALLBACK_VALUE)) &&
-                  (fabs((ref_tgt_data[j] * scale_factors[scale_factor_idx] +
-                        scale_summands[scale_summand_idx]) - tgt_data[j]) > TOL))
+              if (!(((ref_tgt_data[j] == FALLBACK_VALUE) == (tgt_data[j] == FALLBACK_VALUE)) ||
+                    ((ref_tgt_data[j] == FIXED_VALUE) == (tgt_data[j] == FIXED_VALUE)) ||
+                    ((ref_tgt_data[j] != FALLBACK_VALUE) && (ref_tgt_data[j] != FIXED_VALUE) &&
+                     (fabs(
+                       (ref_tgt_data[j] * scale_factors[scale_factor_idx] +
+                        scale_summands[scale_summand_idx]) - tgt_data[j]) < TOL))))
                 err_count++;
 
           if (is_src) {
@@ -3400,10 +3692,12 @@ static int utest_check_results_ref(
             yac_interpolation_execute_get(
               interpolations[interp_idx], tgt_field);
             for (size_t j = 0; j < tgt_size; ++j)
-              if (((ref_tgt_data[j] != FALLBACK_VALUE) ||
-                  (tgt_data[j] != FALLBACK_VALUE)) &&
-                  (fabs((ref_tgt_data[j] * scale_factors[scale_factor_idx] +
-                        scale_summands[scale_summand_idx]) - tgt_data[j]) > TOL))
+              if (!(((ref_tgt_data[j] == FALLBACK_VALUE) == (tgt_data[j] == FALLBACK_VALUE)) ||
+                    ((ref_tgt_data[j] == FIXED_VALUE) == (tgt_data[j] == FIXED_VALUE)) ||
+                    ((ref_tgt_data[j] != FALLBACK_VALUE) && (ref_tgt_data[j] != FIXED_VALUE) &&
+                     (fabs(
+                       (ref_tgt_data[j] * scale_factors[scale_factor_idx] +
+                        scale_summands[scale_summand_idx]) - tgt_data[j]) < TOL))))
                 err_count++;
           }
           yac_interpolation_delete(interpolations[interp_idx]);
@@ -3423,10 +3717,12 @@ static int utest_check_results_ref(
 
           if (!is_src)
             for (size_t j = 0; j < tgt_size; ++j)
-              if (((ref_tgt_data[j] != FALLBACK_VALUE) ||
-                  (tgt_data[j] != FALLBACK_VALUE)) &&
-                  (fabs((ref_tgt_data[j] * scale_factors[scale_factor_idx] +
-                        scale_summands[scale_summand_idx]) - tgt_data[j]) > TOL))
+              if (!(((ref_tgt_data[j] == FALLBACK_VALUE) == (tgt_data[j] == FALLBACK_VALUE)) ||
+                    ((ref_tgt_data[j] == FIXED_VALUE) == (tgt_data[j] == FIXED_VALUE)) ||
+                    ((ref_tgt_data[j] != FALLBACK_VALUE) && (ref_tgt_data[j] != FIXED_VALUE) &&
+                     (fabs(
+                       (ref_tgt_data[j] * scale_factors[scale_factor_idx] +
+                        scale_summands[scale_summand_idx]) - tgt_data[j]) < TOL))))
                 err_count++;
 
           yac_interp_weights_data_free(interp_weights_data);

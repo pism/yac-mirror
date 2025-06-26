@@ -219,7 +219,7 @@ static void utest_source_main(MPI_Comm source_comm) {
         struct yac_interpolation * interpolation =
           yac_interp_weights_get_interpolation(
             weights, reorder_type[i], collection_size,
-            YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+            YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
         //------------------------------
         // check generated interpolation
@@ -389,7 +389,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type[i], 1,
-          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
       //------------------------------
       // check generated interpolation
@@ -578,7 +578,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type[i], 1,
-          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
       //------------------------------
       // check generated interpolation
@@ -725,7 +725,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type[i], 1,
-          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
       //------------------------------
       // check generated interpolation
@@ -870,7 +870,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type[i], 1,
-          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
       //------------------------------
       // check generated interpolation
@@ -1014,7 +1014,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type[i], 1,
-          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
       //------------------------------
       // check generated interpolation
@@ -1218,7 +1218,7 @@ static void utest_source_main(MPI_Comm source_comm) {
               yac_interp_weights_get_interpolation(
                 (from_file)?weights_from_file:weights,
                 reorder_type[i], collection_size,
-                YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+                YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
             //------------------------------
             // check generated interpolation
@@ -1435,7 +1435,7 @@ static void utest_source_main(MPI_Comm source_comm) {
             yac_interp_weights_get_interpolation(
               (from_file)?weights_from_file:weights,
               reorder_type[i], collection_size,
-              YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+              YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
           //------------------------------
           // check generated interpolation
@@ -1622,7 +1622,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, YAC_MAPPING_ON_SRC, COLLECTION_SIZE,
-          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
       //------------------------------
       // check generated interpolation
@@ -1862,7 +1862,7 @@ static void utest_target_main(MPI_Comm target_comm) {
         struct yac_interpolation * interpolation =
           yac_interp_weights_get_interpolation(
             weights, reorder_type[i], collection_size,
-            YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+            YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
         //------------------------------
         // check generated interpolation
@@ -1995,7 +1995,7 @@ static void utest_target_main(MPI_Comm target_comm) {
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type[i], 1,
-          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
       //------------------------------
       // check generated interpolation
@@ -2128,7 +2128,7 @@ static void utest_target_main(MPI_Comm target_comm) {
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type[i], 1,
-          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
       //------------------------------
       // check generated interpolation
@@ -2260,7 +2260,7 @@ static void utest_target_main(MPI_Comm target_comm) {
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type[i], 1,
-          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
       //------------------------------
       // check generated interpolation
@@ -2379,7 +2379,7 @@ static void utest_target_main(MPI_Comm target_comm) {
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type[i], 1,
-          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
       //------------------------------
       // check generated interpolation
@@ -2499,7 +2499,7 @@ static void utest_target_main(MPI_Comm target_comm) {
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, reorder_type[i], 1,
-          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
       //------------------------------
       // check generated interpolation
@@ -2641,7 +2641,7 @@ static void utest_target_main(MPI_Comm target_comm) {
               yac_interp_weights_get_interpolation(
                 (from_file)?weights_from_file:weights,
                 reorder_type[i], collection_size,
-                YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+                YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
             //------------------------------
             // check generated interpolation
@@ -2819,7 +2819,7 @@ static void utest_target_main(MPI_Comm target_comm) {
             yac_interp_weights_get_interpolation(
               (from_file)?weights_from_file:weights,
               reorder_type[i], collection_size,
-              YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+              YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
           //------------------------------
           // check generated interpolation
@@ -2935,7 +2935,7 @@ static void utest_target_main(MPI_Comm target_comm) {
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
           weights, YAC_MAPPING_ON_SRC, COLLECTION_SIZE,
-          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1);
+          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
       //------------------------------
       // check generated interpolation
