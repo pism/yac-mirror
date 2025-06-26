@@ -41,13 +41,15 @@ static void do_search_callback(yac_int const * global_ids,
 
 int main(int argc, char** argv) {
 
+  enum {NUM_PROCS = 3};
+
   MPI_Init(NULL, NULL);
   xt_initialize(MPI_COMM_WORLD);
   int rank, size;
   MPI_Comm_rank(MPI_COMM_WORLD, &rank);
   MPI_Comm_size(MPI_COMM_WORLD, &size);
 
-  if (size != 3) {
+  if (size != NUM_PROCS) {
 
     PUT_ERR("ERROR: wrong number of processes\n");
     return TEST_EXIT_CODE;
@@ -921,6 +923,121 @@ int main(int argc, char** argv) {
 
       for (int i = 0; i < 4;++i)
         if (recv_field[i] != (double)i)
+          PUT_ERR("ERROR in yac_instance_setup");
+    }
+
+    yac_instance_delete(instance);
+
+    yac_basic_grid_delete(src_grid);
+    yac_basic_grid_delete(tgt_grid);
+  }
+
+  { // test case where multiple source and target components share the same grid
+
+    size_t num_vertices[2] = {2,2};
+    int cyclic[2] = {0,0};
+    double coordinates_x[2] = {0,1};
+    double coordinates_y[2] = {0,1};
+    yac_int global_cell_ids [1] = {0};
+    yac_int global_corner_ids[4] = {0,1,2,3};
+    int cell_core_mask[1] = {1};
+
+    struct yac_basic_grid_data src_grid_data =
+      yac_generate_basic_grid_data_reg_2d_deg(
+        num_vertices, cyclic, coordinates_x, coordinates_y);
+    src_grid_data.cell_ids = TO_POINTER(global_cell_ids);
+    src_grid_data.vertex_ids = TO_POINTER(global_corner_ids);
+    src_grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
+    struct yac_basic_grid_data tgt_grid_data =
+      yac_generate_basic_grid_data_reg_2d_deg(
+        num_vertices, cyclic, coordinates_x, coordinates_y);
+    tgt_grid_data.cell_ids = TO_POINTER(global_cell_ids);
+    tgt_grid_data.vertex_ids = TO_POINTER(global_corner_ids);
+    tgt_grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
+
+    char const * src_grid_name = "src_grid";
+    char const * tgt_grid_name = "tgt_grid";
+    struct yac_basic_grid * src_grid =
+      yac_basic_grid_new(src_grid_name, src_grid_data);
+    struct yac_basic_grid * tgt_grid =
+      yac_basic_grid_new(tgt_grid_name, tgt_grid_data);
+
+    struct yac_instance * instance =
+      yac_instance_new(MPI_COMM_WORLD);
+
+    char src_component_name[32];
+    char tgt_component_name[32];
+    char const * component_names[2] = {src_component_name, tgt_component_name};
+    sprintf(src_component_name, "src_comp_%d", rank);
+    sprintf(tgt_component_name, "tgt_comp_%d", rank);
+    yac_instance_def_components(instance, component_names, 2);
+
+    struct yac_interp_field interp_fields[1] =
+      {{.location = YAC_LOC_CORNER,
+        .coordinates_idx = SIZE_MAX,
+        .masks_idx = SIZE_MAX}};
+
+    char const * src_field_name = "src_field";
+    char const * tgt_field_name = "tgt_field";
+    struct coupling_field * src_field =
+      yac_instance_add_field(
+        instance, src_field_name, src_component_name, src_grid,
+        interp_fields, 1, collection_size, timestep_iso8601);
+    struct coupling_field * tgt_field =
+      yac_instance_add_field(
+        instance, tgt_field_name, tgt_component_name, tgt_grid,
+        interp_fields, 1, collection_size, timestep_iso8601);
+
+    yac_instance_def_datetime(
+      instance, "2008-03-09T16:05:07", "2008-03-10T16:05:07");
+    struct yac_interp_stack_config * interp_stack =
+      yac_interp_stack_config_new();
+    char * coupling_period = strdup(yac_time_to_ISO("60", C_SECOND));
+    int do_search_count = 0;
+    yac_interp_method_check_add_do_search_callback(
+      do_search_callback, &do_search_count, "do_search_key_2");
+    yac_interp_stack_config_add_check(interp_stack, NULL, "do_search_key_2");
+    yac_interp_stack_config_add_nnn(
+      interp_stack, YAC_INTERP_NNN_WEIGHTED_DEFAULT,
+      YAC_INTERP_NNN_N_DEFAULT, YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
+      YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT);
+    yac_interp_stack_config_add_fixed(interp_stack, -1.0);
+    yac_instance_def_couple(
+      instance, src_component_name, src_grid_name, src_field_name,
+      tgt_component_name, tgt_grid_name, tgt_field_name,
+      coupling_period, YAC_REDUCTION_TIME_NONE, interp_stack, 60, 60,
+      NULL, YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+      NULL, NULL, NULL, 0);
+    yac_interp_stack_config_delete(interp_stack);
+    free(coupling_period);
+
+    struct yac_basic_grid * grids[2] = {src_grid, tgt_grid};
+    yac_instance_setup(instance, grids, 2);
+
+    // weight should only be calculated once
+    if (do_search_count != 1) PUT_ERR("ERROR in yac_instance_setup");
+
+    for (unsigned put_idx = 0;
+         put_idx < yac_get_coupling_field_num_puts(src_field); ++put_idx) {
+
+      double *** send_field =
+        yac_get_coupling_field_put_op_send_field_acc(src_field, put_idx);
+      for (int i = 0; i < 4; ++i)
+        send_field[0][0][i] = (double)(i + rank * NUM_PROCS);
+      yac_interpolation_execute_put(
+        yac_get_coupling_field_put_op_interpolation(
+          src_field, put_idx), send_field);
+    }
+
+    {
+      double recv_field_data[4] = {-1.0, -1.0, -1.0, -1.0};
+      double * recv_field = recv_field_data;
+      yac_interpolation_execute_get(
+        yac_get_coupling_field_get_op_interpolation(tgt_field),
+        &recv_field);
+
+      for (int i = 0; i < 4;++i)
+        if (recv_field[i] != (double)(i + rank * NUM_PROCS))
           PUT_ERR("ERROR in yac_instance_setup");
     }
 
