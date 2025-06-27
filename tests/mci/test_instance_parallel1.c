@@ -1070,9 +1070,11 @@ static void compute_weights_callback(
   }
 }
 
-static void do_search_callback(yac_int const * global_ids,
-  double const (*coordinates_xyz)[3], size_t count, void * user_data) {
+static void do_search_callback(
+  yac_int const * global_ids, double const (*coordinates_xyz)[3],
+  size_t count, void * user_data) {
 
+  UNUSED(global_ids);
   UNUSED(coordinates_xyz);
   UNUSED(count);
 
