@@ -12,7 +12,7 @@
  * Reads in an icon grid netcdf file and generates a
  * \ref yac_basic_grid_data from it.
  * @param[in] filename name of the icon grid netcdf file
- * @returns \ref yac_basic_grid_data structure that contains the icon grid
+ * @returns yac_basic_grid_data that contains the icon grid
  */
 struct yac_basic_grid_data yac_read_icon_basic_grid_data(
   char const * filename);
@@ -21,7 +21,7 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data(
  * Reads in an icon grid netcdf file and generates a \ref yac_basic_grid from it.
  * @param[in] filename name of the icon grid netcdf file
  * @param[in] gridname name of the grid
- * @returns \ref yac_basic_grid structure that contains the icon grid
+ * @returns yac_basic_grid structure that contains the icon grid
  */
 struct yac_basic_grid * yac_read_icon_basic_grid(
   char const * filename, char const * gridname);
@@ -174,7 +174,7 @@ void yac_read_icon_grid_information_parallel_2(
  * @param[in] filename name of the icon grid netcdf file
  * @param[in] comm     MPI communicator containing all proceses
  *                     that will get a part of the grid
- * @returns \ref yac_basic_grid_data structure containing part of the icon grid.
+ * @returns yac_basic_grid_data structure containing part of the icon grid.
  * @remark The data of each process contains no halo cells.
  * @see \ref io_config_detail
  */
@@ -189,7 +189,7 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
  * @param[in] gridname name of grid
  * @param[in] comm     MPI communicator containing all proceses
  *                     that will get a part of the grid
- * @returns \ref yac_basic_grid structure containing part of the icon grid.
+ * @returns yac_basic_grid structure containing part of the icon grid.
  * @remark The data of each process contains no halo cells.
  * @see \ref io_config_detail
  */

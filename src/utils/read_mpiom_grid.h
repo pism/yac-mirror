@@ -10,7 +10,7 @@
  * reads in an mpiom grid netcdf file and generates a struct
  * %yac_basic_grid_data from it
  * @param[in] filename name of the mpiom grid netcdf file
- * @returns %yac_basic_grid_data structure that contains the mpiom grid
+ * @returns yac_basic_grid_data that contains the mpiom grid
  */
 struct yac_basic_grid_data yac_read_mpiom_basic_grid_data(
   char const * filename);
@@ -20,7 +20,7 @@ struct yac_basic_grid_data yac_read_mpiom_basic_grid_data(
  * %yac_basic_grid_data from it
  * @param[in] filename name of the mpiom grid netcdf file
  * @param[in] gridname name of the grid
- * @returns %yac_basic_grid structure that contains the mpiom grid
+ * @returns yac_basic_grid that contains the mpiom grid
  */
 struct yac_basic_grid * yac_read_mpiom_basic_grid(
   char const * filename, char const * gridname);
