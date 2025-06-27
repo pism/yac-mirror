@@ -182,7 +182,7 @@ static inline struct remote_point copy_remote_point(
 static inline int remote_point_is_valid(
   struct remote_point point, int * target_flag) {
 
-  int count = point.data.count;
+  const int count = point.data.count;
   struct remote_point_info * point_infos =
     (count == 1)?&(point.data.data.single):point.data.data.multi;
 
@@ -195,13 +195,14 @@ static inline int remote_point_is_valid(
 static inline struct remote_point copy_remote_point_masked(
   struct remote_point point, int * target_flag) {
 
-  int count = point.data.count;
+  const int count = point.data.count;
   struct remote_point_info * remote_point_infos =
     (count == 1)?&(point.data.data.single):point.data.data.multi;
 
   int valid_count = 0;
-  for (int i = 0; i < count; ++i)
+  for (int i = 0; i < count; ++i) {
     if (target_flag[remote_point_infos[i].rank]) valid_count++;
+  }
 
   struct remote_point remote_point_copy =
     {.global_id = point.global_id, .data.count = valid_count};
