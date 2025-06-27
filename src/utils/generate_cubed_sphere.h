@@ -21,7 +21,7 @@
  * @param[out] x_vertices x coordinate of vertices
  * @param[out] y_vertices y coordinate of vertices
  * @param[out] z_vertices z coordinate of vertices
- * @param[out] cell_to_vertex vertex indices for each cell
+ * @param[out] vertices_of_cell vertex indices for each cell
  * @param[out] face_id id for orientation of face w.r.t cube faces (unused)
  * @remark Vertex coordinates are provided in Cartesian coordinates on a unit sphere,
  *         with the center of the sphere being the origin of the coordinate system.
@@ -29,7 +29,7 @@
 void yac_generate_cubed_sphere_grid_information(
   unsigned n, unsigned * num_cells, unsigned * num_vertices,
   double ** x_vertices, double ** y_vertices, double ** z_vertices,
-  unsigned ** cell_to_vertex, unsigned ** face_id);
+  unsigned ** vertices_of_cell, unsigned ** face_id);
 
 /**
  * Creates a cubed sphere grid with n subdivisions decomposed for a given number of ranks
