@@ -28,9 +28,13 @@ enum yac_instance_phase {
   INSTANCE_UNKNOWN = 4,
 };
 
-enum {
-  SOURCE_FLAG = 1,
-  TARGET_FLAG = 2,
+// bit mask values to determine which field is available
+enum field_availability_type {
+  SOURCE_FLAG = 1 << 0, // first bit (source is available)
+  TARGET_FLAG = 1 << 1, // second bit (target is available)
+  SOURCE_TARGET_FLAG = (1 << 0) | (1 << 1), // first two bits
+                                            // (both source and target are
+                                            //  available)
 };
 
 static const char * yac_instance_phase_str[] =
@@ -354,12 +358,12 @@ static int * determine_valid_field_configurations(
 
       // check availability of respective source and target fields
       if (get_coupling_field(
-          src_component_name, src_field_name, src_grid_name,
-          num_fields, coupling_fields) != NULL)
+            src_component_name, src_field_name, src_grid_name,
+            num_fields, coupling_fields) != NULL)
         is_valid_field_configuration[i] |= SOURCE_FLAG;
       if (get_coupling_field(
-          tgt_component_name, tgt_field_name, tgt_grid_name,
-          num_fields, coupling_fields) != NULL)
+            tgt_component_name, tgt_field_name, tgt_grid_name,
+            num_fields, coupling_fields) != NULL)
         is_valid_field_configuration[i] |= TARGET_FLAG;
     }
   }
@@ -385,7 +389,7 @@ static int * determine_valid_field_configurations(
       yac_couple_config_get_num_couple_fields(couple_config, couple_idx);
     for (size_t field_couple_idx = 0; field_couple_idx < curr_num_fields;
          ++field_couple_idx, ++i) {
-      if ((is_valid_field_configuration[i] != (SOURCE_FLAG | TARGET_FLAG)) &&
+      if ((is_valid_field_configuration[i] != SOURCE_TARGET_FLAG) &&
           is_root) {
         char const * src_component_name;
         char const * tgt_component_name;
@@ -423,7 +427,7 @@ static int * determine_valid_field_configurations(
           "ERROR(get_field_configuration): missing definition")
       }
       is_valid_field_configuration[i] =
-        ((SOURCE_FLAG | TARGET_FLAG) == is_valid_field_configuration[i]);
+        (SOURCE_TARGET_FLAG == is_valid_field_configuration[i]);
     }
   }
 
