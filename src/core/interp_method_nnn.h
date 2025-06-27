@@ -17,7 +17,7 @@ enum yac_interp_nnn_weight_type {
   YAC_INTERP_NNN_ZERO  = 4, //!< all weights are set to zero
 };
 
-#define YAC_INTERP_NNN_WEIGHTED_DEFAULT (0)
+#define YAC_INTERP_NNN_WEIGHTED_DEFAULT (YAC_INTERP_NNN_AVG)
 #define YAC_INTERP_NNN_N_DEFAULT (1)
 #define YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT (0.0)
 #define YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT (0.1)
