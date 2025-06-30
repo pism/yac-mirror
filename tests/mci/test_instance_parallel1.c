@@ -66,6 +66,12 @@ int main(int argc, char** argv) {
       struct yac_instance * instance =
         yac_instance_new(MPI_COMM_WORLD);
 
+      int compare_result;
+      MPI_Comm_compare(
+        MPI_COMM_WORLD, yac_instance_get_comm(instance), &compare_result);
+      if (compare_result != MPI_CONGRUENT)
+        PUT_ERR("error in yac_instance_get_comm");
+
       struct yac_couple_config * couple_config =
         yac_couple_config_new();
       char * yaml_filename =

@@ -1448,6 +1448,13 @@ void yac_instance_delete(struct yac_instance * instance) {
   free(instance);
 }
 
+MPI_Comm yac_instance_get_comm(struct yac_instance * instance) {
+
+  if (instance == NULL) return MPI_COMM_NULL;
+
+  return instance->comm;
+}
+
 struct yac_couple_config * yac_instance_get_couple_config(
   struct yac_instance * instance) {
 
