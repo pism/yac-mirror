@@ -468,6 +468,31 @@ void yac_cinit_dummy( void ) {
 
 /* ---------------------------------------------------------------------- */
 
+/* internal routine to serve the Python interface
+ * (helps to avoid issue with "from mpi4py import MPI")
+ */
+
+void yac_cget_instance_rank_c2py ( int yac_instance_id, int * rank ) {
+
+  MPI_Comm instance_comm =
+    yac_instance_get_comm(
+      yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"));
+
+  yac_mpi_call(MPI_Comm_rank(instance_comm, rank), instance_comm);
+
+}
+
+void yac_cget_instance_size_c2py ( int yac_instance_id, int * size ) {
+
+  MPI_Comm instance_comm =
+    yac_instance_get_comm(
+      yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"));
+
+  yac_mpi_call(MPI_Comm_size(instance_comm, size), instance_comm);
+}
+
+/* ---------------------------------------------------------------------- */
+
 int yac_cyaml_get_emitter_flag_default_c2f() {
   return YAC_YAML_EMITTER_DEFAULT;
 }
@@ -767,14 +792,14 @@ void yac_get_comp_comm_f2c ( int comp_id, MPI_Fint *comp_comm_f ) {
 
 void yac_cget_comp_size_c2py(int comp_id, int* size){
   struct user_input_data_component * comp_info =
-    get_user_input_data_component(comp_id, "yac_cget_comp_comm");
+    get_user_input_data_component(comp_id, "yac_cget_comp_size_c2py");
 
   *size = yac_instance_get_comp_size(comp_info->instance, comp_info->name);
 }
 
 void yac_cget_comp_rank_c2py(int comp_id, int* rank){
   struct user_input_data_component * comp_info =
-    get_user_input_data_component(comp_id, "yac_cget_comp_comm");
+    get_user_input_data_component(comp_id, "yac_cget_comp_rank_c2py");
 
   *rank = yac_instance_get_comp_rank(comp_info->instance, comp_info->name);
 }
