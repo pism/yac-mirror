@@ -39,6 +39,8 @@ libyac_utils_a_SOURCES = \
     read_fesom_grid.h \
     read_grid.c \
     read_grid.h \
+    read_exodus_grid.c \
+    read_exodus_grid.h \
     read_icon_grid.c \
     read_icon_grid.h \
     read_mpiom_grid.c \
@@ -66,6 +68,7 @@ yac_utils_h_headers = \
     vtk_output.h \
     read_grid.h \
     read_fesom_grid.h \
+    read_exodus_grid.h \
     read_icon_grid.h \
     read_mpiom_grid.h \
     read_scrip_grid.h \

@@ -32,4 +32,8 @@ void check_grid_file(
   int * ref_vertex_global_ids, int * ref_core_vertex_mask,
   int * ref_edge_global_ids, int * ref_core_edge_mask);
 
+void write_dummy_exodus_grid_file(
+  char const * grid_filename, size_t num_lon, size_t num_lat,
+  double lon_range[2], double lat_range[2]);
+
 #endif // GRID_FILE_COMMON_H

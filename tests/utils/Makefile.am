@@ -24,6 +24,7 @@ test_SCRIPTS_ = \
     test_generate_cubed_sphere.sh \
     test_read_cube_csv.sh \
     test_read_fesom.sh \
+    test_read_exodus_parallel.sh \
     test_read_icon.sh \
     test_read_icon_c.sh \
     test_read_icon_parallel.sh \
@@ -70,6 +71,7 @@ endif ENABLE_FORTRAN_BINDINGS
 if HAVE_NETCDF
 
 check_PROGRAMS += \
+    test_read_exodus_parallel.x \
     test_read_icon_parallel_c.x \
     test_read_scrip_parallel_c.x
 
@@ -98,6 +100,7 @@ if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests one by one:
 #   The following dependencies are generated with
 #   $(top_srcdir)/config/mpi_test_deps.sh.
+test_read_exodus_parallel.log: test_read_scrip_parallel.log
 test_read_scrip_parallel.log: test_read_scrip_parallel_c.log
 test_read_scrip_parallel_c.log: test_read_icon_parallel.log
 test_read_icon_parallel.log: test_read_icon_parallel_c.log

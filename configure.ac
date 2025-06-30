@@ -957,6 +957,7 @@ AS_VAR_IF([enable_utils], [yes],
      tests/utils/test_duplicate_stencils_parallel_c.sh
      tests/utils/test_generate_cubed_sphere.sh
      tests/utils/test_read_cube_csv.sh
+     tests/utils/test_read_exodus_parallel.sh
      tests/utils/test_read_fesom.sh
      tests/utils/test_read_icon.sh
      tests/utils/test_read_icon_c.sh

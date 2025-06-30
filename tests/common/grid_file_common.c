@@ -10,6 +10,7 @@
 #include "grid_file_common.h"
 #include "io_utils.h"
 #include "utils_common.h"
+#include "geometry.h"
 
 static int compare_cell_coords(double * a, double * b, int count) {
 
@@ -352,3 +353,93 @@ void check_grid_file(
 
   YAC_HANDLE_ERROR(nc_close(ncid));
 }
+
+void write_dummy_exodus_grid_file(
+  char const * grid_filename, size_t num_lon, size_t num_lat,
+  double lon_range[2], double lat_range[2]) {
+
+  size_t num_nodes = num_lon * num_lat;
+  size_t num_elem = (num_lon - 1) * (num_lat - 1);
+
+  { // grid file
+
+    int ncid;
+
+    // create file
+    yac_nc_create(grid_filename, NC_CLOBBER, &ncid);
+
+    int coord_dim_id;
+    int node_dim_id;
+    int elem_dim_id;
+    int num_el_blk_dim_id;
+    int elem_blk1_dim_id;
+    int node_per_el1_dim_id;
+
+    // define dimensions
+    YAC_HANDLE_ERROR(
+      nc_def_dim(ncid, "num_dim", 3, &coord_dim_id));
+    YAC_HANDLE_ERROR(
+      nc_def_dim(ncid, "num_nodes", num_nodes, &node_dim_id));
+    YAC_HANDLE_ERROR(
+      nc_def_dim(ncid, "num_elem", num_elem, &elem_dim_id));
+    YAC_HANDLE_ERROR(
+      nc_def_dim(ncid, "num_el_blk", 1, &num_el_blk_dim_id));
+    YAC_HANDLE_ERROR(
+      nc_def_dim(ncid, "num_el_in_blk1", num_elem, &elem_blk1_dim_id));
+    YAC_HANDLE_ERROR(
+      nc_def_dim(ncid, "num_nod_per_el1", 4, &node_per_el1_dim_id));
+
+    int elem_dim_ids[2] = {elem_blk1_dim_id, node_per_el1_dim_id};
+    int coord_dim_ids[2] = {coord_dim_id, node_dim_id};
+
+    int var_elem_id;
+    int var_coord_id;
+
+    // define variable
+    YAC_HANDLE_ERROR(
+      nc_def_var(ncid, "connect1", NC_INT, 2, elem_dim_ids, &var_elem_id));
+    YAC_HANDLE_ERROR(
+      nc_def_var(ncid, "coord", NC_DOUBLE, 2, coord_dim_ids, &var_coord_id));
+
+    // end definition
+    YAC_HANDLE_ERROR(nc_enddef(ncid));
+
+    // write grid data
+    {
+      int elem[num_elem][4];
+
+      for (size_t i = 0, k = 0; i < (num_lat - 1); ++i) {
+        for (size_t j = 0; j < (num_lon - 1); ++j, ++k) {
+          elem[k][0] = (int)((i + 0) * num_lon + (j + 0) + 1);
+          elem[k][1] = (int)((i + 0) * num_lon + (j + 1) + 1);
+          elem[k][2] = (int)((i + 1) * num_lon + (j + 1) + 1);
+          elem[k][3] = (int)((i + 1) * num_lon + (j + 0) + 1);
+        }
+      }
+      YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_elem_id, &elem[0][0]));
+    }
+    {
+      double coords[3][num_nodes];
+
+      for (size_t i = 0, k = 0; i < num_lat; ++i) {
+        double lat =
+          ((double)i * (lat_range[1] - lat_range[0])) / (double)(num_lat - 1) +
+          lat_range[0];
+        for (size_t j = 0; j < num_lon; ++j, ++k) {
+          double lon =
+            ((double)j * (lon_range[1] - lon_range[0])) / (double)(num_lon - 1) +
+            lon_range[0];
+          double temp_coord[3];
+          LLtoXYZ_deg(lon, lat, temp_coord);
+          coords[0][k] = temp_coord[0];
+          coords[1][k] = temp_coord[1];
+          coords[2][k] = temp_coord[2];
+        }
+      }
+      YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_coord_id, &coords[0][0]));
+    }
+
+    YAC_HANDLE_ERROR(nc_close(ncid));
+  }
+}
+
