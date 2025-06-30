@@ -501,6 +501,8 @@ cdef extern from "yac.h":
 # helper functions for py interface (not in yac_interface.h)
 cdef extern void yac_cget_comp_size_c2py(int comp_id, int* size)
 cdef extern void yac_cget_comp_rank_c2py(int comp_id, int* rank)
+cdef extern void yac_cget_instance_size_c2py(int comp_id, int* size)
+cdef extern void yac_cget_instance_rank_c2py(int comp_id, int* rank)
 
 _logger = logging.getLogger("yac")
 _logger.addHandler(logging.NullHandler())
@@ -739,6 +741,24 @@ class YAC:
             _logger.debug(f"cleanup instance_id={self.instance_id}")
             yac_ccleanup_instance(self.instance_id)
             self.owned_instance = False
+
+    @property
+    def size(self):
+        """
+        number of processes in this instance
+        """
+        cdef int size
+        yac_cget_instance_size_c2py(self.instance_id, &size)
+        return size
+
+    @property
+    def rank(self):
+        """
+        process index in this instance
+        """
+        cdef int rank
+        yac_cget_instance_rank_c2py(self.instance_id, &rank)
+        return rank
 
     def def_comp(self, comp_name : str):
         """
