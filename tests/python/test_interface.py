@@ -35,6 +35,8 @@ yac_def_instance.set_grid_output_file("foo_grid", "foo_grid.nc")
 
 del yac_def_instance, yac_def_instance2
 yac_comm = yac.YAC(comm=MPI.COMM_WORLD)
+assert size == yac_comm.size
+assert rank == yac_comm.rank
 del yac_comm
 yac_instance = yac.YAC()
 

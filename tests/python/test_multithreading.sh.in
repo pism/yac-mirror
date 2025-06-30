@@ -19,8 +19,6 @@ import sys
 import numpy as np
 from datetime import timedelta
 
-from mpi4py import MPI
-
 from yac import YAC
 from yac.examples import Driver, NoiseGenerator, Statistics
 
@@ -30,8 +28,7 @@ driver = Driver(
     start="2020-01-01T00:00", end="2020-01-02T00:00", multithreading=True
 )
 
-comm = MPI.COMM_WORLD
-rank = comm.Get_rank()
+rank = yac.rank
 
 if rank == 0:
     driver.run(NoiseGenerator(timestep="PT1H"))

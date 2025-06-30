@@ -17,8 +17,6 @@ exec @MPI_LAUNCH@ -n 2 @PYTHON@ "$0"
 
 import sys
 
-from mpi4py import MPI
-
 from yac import YAC
 from yac.examples import Driver, Plotter, NetCDF_Reader
 
@@ -26,8 +24,7 @@ yac = YAC(default_instance=True)
 
 driver = Driver()
 
-comm = MPI.COMM_WORLD
-rank = comm.Get_rank()
+rank = yac.rank
 
 if rank == 0:
     driver.run(
