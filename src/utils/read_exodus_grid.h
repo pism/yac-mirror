@@ -23,8 +23,6 @@
  *                                the grid
  * @param[out] num_nodes          number of nodes/vertices in the local part of the
  *                                the grid
- * @param[out] num_edges          number of edges in the local part of the
- *                                grid
  * @param[out] num_nodes_per_elem number of nodes/vertices per element/cell
  * @param[out] num_elem_per_node  number of elements/cells per node/vertex
  * @param[out] elem_to_node       local node/vertex indices for each local
