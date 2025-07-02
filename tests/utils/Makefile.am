@@ -43,6 +43,7 @@ check_PROGRAMS += \
     test_read_cube_csv.x
 
 if HAVE_NETCDF
+
 check_PROGRAMS += \
     test_generate_cubed_sphere.x \
     test_read_fesom.x \
@@ -50,7 +51,6 @@ check_PROGRAMS += \
     test_read_mpiom.x \
     test_read_scrip_c.x \
     test_read_woa_data.x
-endif
 
 if ENABLE_FORTRAN_BINDINGS
 check_PROGRAMS += \
@@ -61,29 +61,21 @@ endif ENABLE_FORTRAN_BINDINGS
 if TEST_MPI
 
 check_PROGRAMS += \
+    test_read_exodus_parallel.x \
+    test_read_icon_parallel_c.x \
+    test_read_scrip_parallel_c.x \
     test_duplicate_stencils_parallel_c.x
 
 if ENABLE_FORTRAN_BINDINGS
 check_PROGRAMS += \
+    test_read_icon_parallel.x \
+    test_read_scrip_parallel.x \
     test_duplicate_stencils_parallel.x
 endif ENABLE_FORTRAN_BINDINGS
 
-if HAVE_NETCDF
+endif TEST_MPI
 
-check_PROGRAMS += \
-    test_read_exodus_parallel.x \
-    test_read_icon_parallel_c.x \
-    test_read_scrip_parallel_c.x
-
-if ENABLE_FORTRAN_BINDINGS
-check_PROGRAMS += \
-    test_read_icon_parallel.x \
-    test_read_scrip_parallel.x
-endif ENABLE_FORTRAN_BINDINGS
-
-endif
-
-endif
+endif HAVE_NETCDF
 
 TESTS = \
     $(test_PROGRAMS_) \
@@ -156,7 +148,7 @@ utest_FCDEPS = ../common/$(utest_mod) ../common/test_macros.inc
 endif ENABLE_FORTRAN_BINDINGS
 
 test_duplicate_stencils_parallel_x_LDADD = $(FCLDADD)
-test_duplicate_stencils_parallel_x_SOURCES = test_duplicate_stencils_parallel.F90 test_read_scrip_common.c test_read_scrip_common.h
+test_duplicate_stencils_parallel_x_SOURCES = test_duplicate_stencils_parallel.F90
 test_duplicate_stencils_parallel.$(OBJEXT): $(utest_FCDEPS)
 
 test_read_icon_x_LDADD = $(FCLDADD)
@@ -169,16 +161,12 @@ test_read_icon_parallel_x_LDADD = $(FCLDADD)
 test_read_icon_parallel_x_SOURCES = test_read_icon_parallel.F90 test_read_icon_common.c
 test_read_icon_parallel.$(OBJEXT): $(utest_FCDEPS)
 
-test_read_scrip_parallel_c_x_SOURCES = test_read_scrip_parallel_c.c test_read_scrip_common.c test_read_scrip_common.h
-
-test_read_scrip_c_x_SOURCES = test_read_scrip_c.c test_read_scrip_common.c test_read_scrip_common.h
-
 test_read_scrip_x_LDADD = $(FCLDADD)
-test_read_scrip_x_SOURCES = test_read_scrip.F90 test_read_scrip_common.c
+test_read_scrip_x_SOURCES = test_read_scrip.F90
 test_read_scrip.$(OBJEXT): $(utest_FCDEPS)
 
 test_read_scrip_parallel_x_LDADD = $(FCLDADD)
-test_read_scrip_parallel_x_SOURCES = test_read_scrip_parallel.F90 test_read_scrip_common.c
+test_read_scrip_parallel_x_SOURCES = test_read_scrip_parallel.F90
 test_read_scrip_parallel.$(OBJEXT): $(utest_FCDEPS)
 
 if ENABLE_FORTRAN_BINDINGS

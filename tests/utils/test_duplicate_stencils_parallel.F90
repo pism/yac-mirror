@@ -19,10 +19,10 @@ PROGRAM main
   IMPLICIT NONE
 
   INTERFACE
-    SUBROUTINE write_dummy_grid_file_c ( &
+    SUBROUTINE write_dummy_scrip_grid_file_c ( &
       grid_name, grid_filename, mask_filename, &
       with_corner, num_lon, num_lat, lon_range, lat_range ) &
-      BIND ( c, name='write_dummy_grid_file' )
+      BIND ( c, name='write_dummy_scrip_grid_file' )
       USE, INTRINSIC :: iso_c_binding, only : c_char, c_int, c_size_t, c_double
       CHARACTER(KIND=c_char), DIMENSION(*) :: grid_name
       CHARACTER(KIND=c_char), DIMENSION(*) :: grid_filename
@@ -32,7 +32,7 @@ PROGRAM main
       INTEGER(KIND=c_size_t), value        :: num_lat
       REAL(KIND=c_double), DIMENSION(*)    :: lat_range
       REAL(KIND=c_double), DIMENSION(*)    :: lon_range
-    END SUBROUTINE write_dummy_grid_file_c
+    END SUBROUTINE write_dummy_scrip_grid_file_c
   END INTERFACE
 
   INTERFACE
@@ -93,11 +93,11 @@ PROGRAM main
 
   ! write source and target scrip grid files
   IF (comm_rank == 0) THEN
-    CALL write_dummy_grid_file_c( &
+    CALL write_dummy_scrip_grid_file_c( &
       src_grid_name, src_grid_filename, src_mask_filename, with_corner, &
       360_c_size_t, 180_c_size_t, (/0.0_c_double, 360.0_c_double/), &
       (/-90.0_c_double, 90.0_c_double/))
-    CALL write_dummy_grid_file_c( &
+    CALL write_dummy_scrip_grid_file_c( &
       tgt_grid_name, tgt_grid_filename, tgt_mask_filename, with_corner, &
       380_c_size_t, 180_c_size_t, (/0.0_c_double, 380.0_c_double/), &
       (/-90.0_c_double, 90.0_c_double/))

@@ -36,4 +36,9 @@ void write_dummy_exodus_grid_file(
   char const * grid_filename, size_t num_lon, size_t num_lat,
   double lon_range[2], double lat_range[2]);
 
+void write_dummy_scrip_grid_file(
+  char * grid_name, char * grid_filename, char * mask_filename,
+  int with_corners, size_t num_lon, size_t num_lat,
+  double lon_range[2], double lat_range[2]);
+
 #endif // GRID_FILE_COMMON_H
