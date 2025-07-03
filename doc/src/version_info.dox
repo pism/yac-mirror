@@ -7,6 +7,26 @@
 
 \tableofcontents
 
+\section version_380 Version 3.8.0 (Jul 2025)
+
+- introduces a \ref style_guide for the YAC documentation
+- adds default values to interpolation definition Python interfaces
+- improvement of yac_replay.py and addition of yac_record.py
+  (see \ref record_replay_page)
+- adds new interface for querying about local definition status of a field
+  (see \ref yac_cget_field_is_defined,
+  \ref yac::yac_fget_field_is_defined,
+  \ref yac.YAC.get_field_is_defined)
+- adds additional reader for ICON grid files that also includes grid mask and
+  cell centers (see \ref yac_read_icon_basic_grid_parallel_2)
+- adds new interface that returns the MPI communicator of a given YAC instance
+- in case different components share a grid (same grid name), intermediate
+  results during the weight computation are now being shared
+  - can significantly improve performance during \ref phase_enddef
+- adds new reader for EXODUS-formated NetCDF grid files
+  (see \ref yac_read_exodus_basic_grid_parallel)
+- adds \ref yac_compute_weights_page
+
 \section version_371 Version 3.7.1 (May 2025)
 
 - improved doxgen documentation
