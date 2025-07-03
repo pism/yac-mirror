@@ -1,6 +1,6 @@
-// Copyright (c) 2025 The YAC Authors
-//
-// SPDX-License-Identifier: BSD-3-Clause
+# Copyright (c) 2025 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
 
 /**
  * \page yac_compute_weights_page YAC Weight File Generation Tool
@@ -114,25 +114,44 @@ grid_config:
 
 \section yac_compute_weights_page_examples Examples
 
-Computes the weights for a first order conservative interpolation from a
+Computes the weights for a
+\ref interp_method_conserv "first order conservative interpolation" with a
+\ref interp_method_fixed "fixed user-defined fallback value" from a
 Cubed-Sphere-Mesh provided in a EXODUS-formated netCDF file to a regional
 Regular Gaussian grid using four processes.
 
-\code
+\code{.unparsed}
 mpirun -n 4 ./yac_compute_weights.x \
   -s exodus,CSMesh_129.nc,CSMesh_129,gc \
   -t reg2d,reg2d,20,10,0,20,80,90 \
-  -o CSMesh_129_to_reg2d.nc
+  -o CSMesh_129_to_reg2d.nc \
+  -i "
+[
+  {
+    \"conservative\": {
+      \"order\": 1,
+      \"enforced_conservation\": false,
+      \"partial_coverage\": false,
+      \"normalisation\": \"fracarea\"
+    }
+  },
+  {
+    \"fixed\": {
+      \"user_value\": -1
+    }
+  }
+]"
 \endcode
 
-Computes the weights for \ref interp_method_nnn "1-Nearest-Neighbour interpolation" from an
+Computes the weights for
+\ref interp_method_nnn "1-Nearest-Neighbour interpolation" from an
 ICON grid to a NEMO ORCA2 rotated-stretched logically-rectangular grid provided
 via a OASIS-SCRIP-formated netCDF file.
 
 It also writes out a debug grid file. The NEMO grid stored therein is then
 converted into a VTK file and visualised using ParaView.
 
-\code
+\code{.unparsed}
 mpirun -n 8 ./yac_compute_weights.x \
   -s icon,icon_grid_R02B04.nc,iconR02B04 \
   -t scrip,grids.nc,torc,gc,masks.nc \
