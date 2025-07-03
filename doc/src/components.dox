@@ -118,26 +118,26 @@ Tool for plotting weights and weight stencils from YAC-created weight files.<br>
 
 Tools for recording data in a coupled setup and write the data to a
 netcdf file. This recordings can then be used to replay the data in a
-coupled setup and use the replay component as a source. For detailed explanation
-see \ref record_replay_page.
+coupled setup and use the replay component as a source. <br>
+For detailed explanation see \ref record_replay_page.
 
 \section yac_compute_weights yac_compute_weights.x
 
-The `yac_compute_weights.x` tool allows the user to easily generate
+This tool allows the user to easily generate
 interpolation weights for the remapping between two grids and write them to
 file. The grid information can be provided via a grid file (multiple formats
 are supported) or YAC can generate it based on user specifications. The
 interpolation is freely configurable via a JSON-formated command line argument
 and follows the defintion of the \ref interp_stack "interpolation stack" in the
-configuration file.
-
-The tool is MPI-parallel and can be run with an arbitrary number of processes.
+configuration file.<br>
+The tool is MPI-parallel and can be run with an arbitrary number of processes. <br>
+(for more Information see \ref yac_compute_weights_page)
 
 <hr>
 
 \subpage record_replay_page "Recording and Replaying Coupling Data"
 \subpage weight_files "Weight files"
-
+\subpage yac_compute_weights_page
 
 
 */

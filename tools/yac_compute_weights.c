@@ -32,7 +32,7 @@ static char const * cmd;
   "            }\n" \
   "          ]\n"
 #define STR_USAGE \
-  "YAC weight computation tool\n" \
+  "YAC weight file generation tool\n" \
   "  Reads in or generates a source and target grid file, computes\n" \
   "  interpolation weights, and writes them to file.\n" \
   "  Program is parallelised using MPI and can be run with an arbitrary number\n" \
@@ -58,7 +58,7 @@ static char const * cmd;
   "                \"gc\": great circles edge\n" \
   "                \"ll\": lon/lat circles edge\n" \
   "              MASK_FILE: mask file name\n" \
-  "        \"exodus\": Exodus-formated NetCDF grid file\n" \
+  "        \"exodus\": EXODUS-formated NetCDF grid file\n" \
   "            CONFIG: {FILE,NAME,EDGE_TYPE}\n" \
   "              FILE: grid file name\n" \
   "              NAME: grid name\n" \
@@ -99,7 +99,7 @@ static char const * cmd;
   "      default value:\n" \
   DEFAULT_INTERP_STACK  \
   "    -T\n" \
-  "      enables writing of rum-time measurments to stdout\n" \
+  "      enables writing of run-time performance measurments to stdout\n" \
   "\n" \
   "  Examples:\n" \
   "\n" \
