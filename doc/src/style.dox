@@ -27,6 +27,9 @@ for this project to ensure consistency, readability, and maintainability.
 - Use British English (BE) throughout general code and documentation.
 - Use American English (AE) only for naming routines and symbols related to
   MPI, as MPI follows AE conventions.
+- For other commonly used terms (e.g. software packages) the spelling used on the 
+  respective documentation should be used. Another good reference is wikipedia. 
+  Here is a list of terms that are used frequently: ParaView, netCDF
 
 \section style_capitalization Capitalization
 - Titles of pages and sections etc. follow [title case](https://en.wikipedia.org/wiki/Title_case).
