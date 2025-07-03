@@ -27,7 +27,7 @@ where:
     -t       a required argument specifying the target grid configuration
              (see grid configuration below)
 
-    -o       a required argument specifying output weight file name
+    -o       a required argument specifying output weight netCDF file name
 
     -i       an optional argument specifying the interpolation stack
              configuration. The value is a JSON-formated string that follows
