@@ -3,11 +3,11 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 /**
- * \page yac_compute_weights_page YAC weight file generation tool
+ * \page yac_compute_weights_page YAC Weight File Generation Tool
    \tableofcontents
 
 MPI-parallel tool for computation and write of weights for a provided source
-and target grid configuration to NetCDF file.
+and target grid configuration to netCDF file.
 
 \section yac_compute_weights_page_usage Usage
 
@@ -53,10 +53,10 @@ where:
                }
              ]
 
-    -d       an optional argument specifying NetCDF output grid file name,
+    -d       an optional argument specifying netCDF output grid file name,
              which will contain the source and target grid. This can this for
              debugging purposes. The generated file can be converted to VTK
-             using the debug_grid2vtk.x tool. Using Paraview, this file can
+             using the debug_grid2vtk.x tool. Using ParaView, this file can
              then be visualised.
 
     -T       an optional argument enabling the writing of run-time performance
@@ -64,12 +64,12 @@ where:
 
 grid_config:
     icon,FILE,NAME
-             ICON-formated NetCDF grid file
+             ICON-formatted netCDF grid file
              where:
                FILE       grid file name
                NAME       grid name
     scrip,FILE,NAME,EDGE_TYPE,MASK_FILE
-             OASIS-SCRIP-formated NetCDF grid file
+             OASIS-SCRIP-formatted netCDF grid file
              where:
                FILE       grid file name
                NAME       grid name
@@ -115,8 +115,8 @@ grid_config:
 \section yac_compute_weights_page_examples Examples
 
 Computes the weights for a first order conservative interpolation from a
-Cubed-Sphere-Mesh provided in a EXODUS-formated NetCDF file to a regional
-Regular Gaussian grid using four Prozesses.
+Cubed-Sphere-Mesh provided in a EXODUS-formated netCDF file to a regional
+Regular Gaussian grid using four processes.
 
 \code
 mpirun -n 4 ./yac_compute_weights.x \
@@ -125,12 +125,12 @@ mpirun -n 4 ./yac_compute_weights.x \
   -o CSMesh_129_to_reg2d.nc
 \endcode
 
-Computes the weights for 1-Nearest-Neighbour interpolation from an
+Computes the weights for \ref interp_method_nnn "1-Nearest-Neighbour interpolation" from an
 ICON grid to a NEMO ORCA2 rotated-stretched logically-rectangular grid provided
-via a OASIS-SCRIP-formated NetCDF file.
+via a OASIS-SCRIP-formated netCDF file.
 
 It also writes out a debug grid file. The NEMO grid stored therein is then
-stored in a VTK file and visualised using paraview.
+converted into a VTK file and visualised using ParaView.
 
 \code
 mpirun -n 8 ./yac_compute_weights.x \
@@ -145,7 +145,7 @@ mpirun -n 8 ./yac_compute_weights.x \
 paraview torc.vtk
 \endcode
 
-\section yac_compute_weights_page_parallelisation Information on parallelisation
+\section yac_compute_weights_page_parallelisation Information on Parallelisation
 
 The tool is parallelised using MPI and can be run with an arbitrary number
 of processes. In case of very high resolution grids executing this tool on
@@ -154,13 +154,13 @@ multiple processes can reduce run-time and memory consumption per processes.
 Grid files are read by multiple processes, if available (see
 \ref io_config_detail).
 
-\section yac_compute_weights_page_stacks Interpolation stack examples
+\section yac_compute_weights_page_stacks Interpolation Stack Examples
 
 This section lists a couple of interpolation stack configurations that were
 tested by [CERFACS](https://cerfacs.fr/en/home/) during their evaluation
 of the [YAC integration into OASIS3-MCT](https://cerfacs.fr/wp-content/uploads/2024/12/TR-CMGC-24-182_yac_in_oasis.pdf).
 
-\subsection yac_compute_weights_page_stacks_avg First-order non-conservative
+\subsection yac_compute_weights_page_stacks_avg First-order Non-conservative
 
 -# \ref interp_method_avg with weighting based on barycentric coordinates,
     which interpolates most target points matching with the source grid
@@ -195,7 +195,7 @@ of the [YAC integration into OASIS3-MCT](https://cerfacs.fr/wp-content/uploads/2
 ]
 \endcode
 
-\subsection yac_compute_weights_page_stacks_hcsbb Second-order non-conservative
+\subsection yac_compute_weights_page_stacks_hcsbb Second-Order Non-Conservative
 
 -# \ref interp_method_hcsbb interpolates most target points matching with the
    source grid
@@ -224,7 +224,7 @@ of the [YAC integration into OASIS3-MCT](https://cerfacs.fr/wp-content/uploads/2
 ]
 \endcode
 
-\subsection yac_compute_weights_page_stacks_first_conserv First-order conservative
+\subsection yac_compute_weights_page_stacks_first_conserv First-Order Conservative
 
 -# \ref interp_method_conserv interpolates target cells overlapping with
    the source grid
@@ -251,7 +251,7 @@ of the [YAC integration into OASIS3-MCT](https://cerfacs.fr/wp-content/uploads/2
 ]
 \endcode
 
-\subsection yac_compute_weights_page_stacks_second_conserv Second-order conservative
+\subsection yac_compute_weights_page_stacks_second_conserv Second-Order Conservative
 
 -# \ref interp_method_conserv interpolates target cells overlapping with
    the source grid
