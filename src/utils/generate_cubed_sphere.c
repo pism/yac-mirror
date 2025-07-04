@@ -769,7 +769,7 @@ void yac_write_cubed_sphere_grid(unsigned n, char const * filename) {
   int dim_cell_id, dim_vertex_id, dim_nv_id, dim_ne_id;
   int var_vlon_id, var_vlat_id, var_clon_id, var_clat_id, var_mask_id,
       var_v2c_id, var_c2v_id;
-  yac_nc_create(filename, NC_CLOBBER, &ncid);
+  yac_nc_create(filename, NC_CLOBBER | NC_64BIT_OFFSET, &ncid);
   YAC_HANDLE_ERROR(nc_def_dim(ncid, "cell", (size_t)num_cells, &dim_cell_id));
   YAC_HANDLE_ERROR(nc_def_dim(ncid, "vertex", (size_t)num_vertices, &dim_vertex_id));
   YAC_HANDLE_ERROR(nc_def_dim(ncid, "nv", 4, &dim_nv_id));
