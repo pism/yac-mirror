@@ -1237,6 +1237,34 @@ function yac_fget_version () result (version_string)
 
 end function yac_fget_version
 
+! -------------------------- mpi_handshake group name -----------------
+
+function yac_fget_mpi_handshake_group_name () result (mpi_handshake_group_name)
+
+  use, intrinsic :: iso_c_binding, only : c_ptr
+  use yac, dummy => yac_fget_mpi_handshake_group_name
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+     function yac_cget_mpi_handshake_group_name_c () &
+       bind ( c, name='yac_cget_mpi_handshake_group_name' )
+
+     use, intrinsic :: iso_c_binding, only : c_ptr
+     type(c_ptr) :: yac_cget_mpi_handshake_group_name_c
+
+     end function yac_cget_mpi_handshake_group_name_c
+  end interface
+
+  type (c_ptr)                   :: c_string_ptr
+  character (len=:), ALLOCATABLE :: mpi_handshake_group_name
+
+  c_string_ptr = yac_cget_mpi_handshake_group_name_c()
+  mpi_handshake_group_name = yac_internal_cptr2char(c_string_ptr)
+
+end function yac_fget_mpi_handshake_group_name
+
 ! -------------------------- dates ------------------------------------
 
 subroutine yac_fdef_datetime ( start_datetime, end_datetime )

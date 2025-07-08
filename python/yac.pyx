@@ -187,6 +187,7 @@ cdef extern from "yac.h":
   char * yac_cget_start_datetime_instance ( int yac_instance_id )
   char * yac_cget_end_datetime_instance ( int yac_instance_id )
   char * yac_cget_version ()
+  const char * yac_cget_mpi_handshake_group_name ()
   void yac_cdef_grid_reg2d ( const char * grid_name,
                              int nbr_vertices[2],
                              int cyclic[2],
@@ -2197,6 +2198,13 @@ def version():
     @see yac_cget_version
     """
     return bytes.decode(yac_cget_version())
+
+
+def mpi_handshake_group_name():
+    """
+    @see yac_cget_mpi_handshake_group_name
+    """
+    return bytes.decode(yac_cget_mpi_handshake_group_name())
 
 
 if Py_AtExit(yac_cfinalize) < 0:

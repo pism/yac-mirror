@@ -155,7 +155,7 @@ int main (void) {
     } else {
 
       MPI_Comm yac_comm;
-      char const * yac_groupname = "yac";
+      char const * yac_groupname = yac_cget_mpi_handshake_group_name();
 
       yac_cmpi_handshake(MPI_COMM_WORLD, 1, &yac_groupname, &yac_comm);
 

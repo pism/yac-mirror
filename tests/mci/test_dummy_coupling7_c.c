@@ -33,7 +33,7 @@ int main (void) {
       switch(rank) {
         case(0): {
           MPI_Comm yac_comm;
-          const char* group_name = "yac";
+          const char* group_name = yac_cget_mpi_handshake_group_name();
           yac_cmpi_handshake(MPI_COMM_WORLD, 1, &group_name, &yac_comm);
           yac_cinit_comm_dummy(yac_comm);
           MPI_Comm_free(&yac_comm);

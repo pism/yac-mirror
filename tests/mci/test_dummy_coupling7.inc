@@ -54,7 +54,7 @@
 
       SELECT CASE (rank)
         CASE (0)
-          group_names(1) = 'yac'
+          group_names(1) = yac_fget_mpi_handshake_group_name()
           CALL yac_fmpi_handshake(MPI_COMM_WORLD, group_names, group_comms)
           CALL yac_finit_comm_dummy(group_comms(1))
           CALL MPI_Comm_free(group_comms(1), ierror)

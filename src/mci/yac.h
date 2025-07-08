@@ -113,14 +113,16 @@ extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight f
     @param[out] group_comms group communicators
 
     @remark This call is collective for processes in comm.
-    @remark \ref yac_cinit will call this routine for MPI_COMM_WORLD
-            and provided the group name "yac" to build its internal
-            communicator.
+    @remark \ref yac_cinit will call this routine for `MPI_COMM_WORLD`
+            and uses a fixed \ref mpi_handshake_group_name to build
+            its internal communicator.
     @remark If a process does not wish to use YAC but is part of a
-            communicator (e.g. MPI_COMM_WORLD) that is used by other
-            processes that actually do use yac. This routine can be
-            called, while not providing the group name "yac, to exclude
-            a process from later collective yac-calls.
+            communicator (e.g. `MPI_COMM_WORLD`) that is used by other
+            processes that actually do use YAC this routine can be
+            called, while not providing \ref mpi_handshake_group_name.
+            This will to exclude a process from later collective YAC-calls.
+    @remark \ref yac_cget_mpi_handshake_group_name allows to query the
+            \ref mpi_handshake_group_name internally used by YAC.
 */
      void yac_cmpi_handshake( MPI_Comm comm,
                               size_t n,
@@ -143,10 +145,11 @@ extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight f
      @remark This call initialises the default YAC instance.
      @remark A call to \ref yac_ccleanup or \ref yac_cfinalize is required to
              free all memory associated with the default YAC instance.
-     @remark This call executes a MPI handshake (\ref mpi_handshake_detail) on
-     MPI_COMM_WORLD with the group name "yac" and uses the created communicator
-     for the initialization. If you don't want to execute a MPI Handshake on
-     MPI_COMM_WORLD you can call yac_cinit_comm with MPI_COMM_WORLD directly.
+     @remark This call executes an MPI handshake (\ref mpi_handshake_detail) on
+             `MPI_COMM_WORLD` with the group name \ref mpi_handshake_group_name
+             and uses the created communicator for the initialization. If you
+             do not want to execute an MPI Handshake on `MPI_COMM_WORLD` call
+             \ref yac_cinit_comm with `MPI_COMM_WORLD` directly.
 */
     void yac_cinit (void);
 
@@ -158,10 +161,11 @@ extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight f
      @remark A call to \ref yac_ccleanup_instance or
              \ref yac_cfinalize_instance is required to free all memory
              associated with this YAC instance.
-     @remark This call executes a MPI handshake (\ref mpi_handshake_detail) on
-     MPI_COMM_WORLD with the group name "yac" and uses the created communicator
-     for the initialization. If you don't want to execute a MPI Handshake on
-     MPI_COMM_WORLD you can call yac_cinit_comm_instance with MPI_COMM_WORLD directly.
+     @remark This call executes an MPI handshake (\ref mpi_handshake_detail) on
+             `MPI_COMM_WORLD` with the group name \ref mpi_handshake_group_name
+             and uses the created communicator for the initialization. If you
+             do not want to execute an MPI Handshake on `MPI_COMM_WORLD` call
+             \ref yac_cinit_comm with `MPI_COMM_WORLD` directly.
 */
     void yac_cinit_instance ( int * yac_instance_id );
 
@@ -2623,6 +2627,18 @@ extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight f
 */
 
      char * yac_cget_version ( void );
+
+/**  @brief Retrieve the MPI handshake group name used by YAC.
+
+     This function returns (via an output pointer)
+     \ref mpi_handshake_group_name.
+
+     @return name of the MPI group used by YAC in MPI handshake.
+
+     @note Returns a null-terminated string containing the group name.
+     The string is managed internally and must **not** be modified or freed.
+ */
+     const char * yac_cget_mpi_handshake_group_name( void );
 
 /* -------------------------------------------------------------------------------- */
 

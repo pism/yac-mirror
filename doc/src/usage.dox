@@ -43,7 +43,7 @@ previously generated MPI communicator (using for example
 - <b class="tab-title">C</b>
   \anchor phase_init_init_group
   \code{.c}
-    char const * yac_group_name = "yac";
+    char const * yac_group_name = yac_cget_mpi_handshake_group_name();
     MPI_Comm yac_comm;
 
     yac_cmpi_handshake(
@@ -56,7 +56,7 @@ previously generated MPI communicator (using for example
     CHARACTER(len=YAC_MAX_CHARLEN) :: yac_group_name(1)
     INTEGER :: yac_comm(1)
 
-    yac_group_name(1) = "yac"
+    yac_group_name(1) = yac_fget_mpi_handshake_group_name()
     CALL yac_fmpi_handshake( &
       MPI_COMM_WORLD, yac_group_name, yac_comm)
 

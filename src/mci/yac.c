@@ -135,6 +135,12 @@ struct user_input_data_masks {
   size_t masks_idx;
 };
 
+/**
+ * @brief Name of the MPI group used by YAC in
+ *        \ref init_yac_detail_handshake "MPI handshake".
+ */
+static const char* mpi_handshake_group_name = "yac";
+
 static int default_instance_id = INT_MAX;
 
 static int yac_instance_count = 0;
@@ -427,7 +433,7 @@ void yac_cinit_instance(
   // we have to initalise MPI here in order to be able to use MPI_COMM_WORLD
   yac_mpi_init();
   MPI_Comm yac_comm;
-  const char* group_name = "yac";
+  const char* group_name = yac_cget_mpi_handshake_group_name();
   yac_cmpi_handshake(MPI_COMM_WORLD, 1, &group_name, &yac_comm);
   yac_cinit_comm_instance(yac_comm, yac_instance_id);
   yac_mpi_call(MPI_Comm_free(&yac_comm), MPI_COMM_WORLD);
@@ -746,6 +752,12 @@ char * yac_cget_end_datetime ( void ) {
 
 char * yac_cget_version ( void ) {
   return yac_version;
+}
+
+/* ---------------------------------------------------------------------- */
+
+const char * yac_cget_mpi_handshake_group_name( void ) {
+  return mpi_handshake_group_name;
 }
 
 /* ---------------------------------------------------------------------- */
