@@ -110,6 +110,8 @@ libyac_core_a_SOURCES = \
     location.c \
     location.h \
     mergesort.c \
+    point_selection.c \
+    point_selection.h \
     ppm/core.c \
     ppm/core.h \
     ppm/ppm_xfuncs.h \

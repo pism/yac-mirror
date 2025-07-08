@@ -70,6 +70,7 @@ test_SCRIPTS_ = \
     test_interpolation_parallel6.sh \
     test_io_config.sh \
     test_openmp.sh \
+    test_point_selection.sh \
     test_proc_sphere_part_parallel.sh \
     test_yac_xmap.sh
 
@@ -89,6 +90,7 @@ check_PROGRAMS += \
     test_interpolation_parallel6.x \
     test_io_config.x \
     test_mpi_error.x \
+    test_point_selection.x \
     test_proc_sphere_part_parallel.x \
     test_yac_xmap.x
 
@@ -142,6 +144,7 @@ if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests one by one:
 #   The following dependencies are generated with
 #   $(top_srcdir)/config/mpi_test_deps.sh.
+test_point_selection.log: test_proc_sphere_part_parallel.log
 test_proc_sphere_part_parallel.log: test_mpi_error.log
 test_mpi_error.log: test_io_config.log
 test_io_config.log: test_interpolation_parallel6.log
