@@ -251,10 +251,8 @@ int main(int argc, char** argv) {
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
           .data.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT}),
       yac_interp_method_spmap_new(
-        YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT,
-        YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
-        YAC_INTERP_SPMAP_WEIGHTED_DEFAULT,
-        YAC_INTERP_SPMAP_SCALE_CONFIG_DEFAULT), NULL};
+        YAC_INTERP_SPMAP_DEFAULT_CONFIG, YAC_INTERP_SPMAP_OVERWRITE_DEFAULT,
+        YAC_INTERP_SPMAP_OVERWRITE_COUNT_DEFAULT), NULL};
 
     //-----------------
     // generate weights

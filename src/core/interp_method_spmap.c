@@ -15,6 +15,7 @@
 #include "ensure_array_size.h"
 #include "area.h"
 #include "io_utils.h"
+#include "point_selection.h"
 #include "yac_mpi_internal.h"
 
 static size_t do_search_spmap(struct interp_method * method,
@@ -33,10 +34,9 @@ static struct interp_method_vtable
 struct interp_method_spmap {
 
   struct interp_method_vtable * vtable;
-  double spread_distance;
-  double max_search_distance;
-  enum yac_interp_spmap_weight_type weight_type;
-  struct yac_spmap_scale_config scale_config;
+  struct yac_interp_spmap_config default_config;
+  struct yac_spmap_overwrite_config * overwrite_configs;
+  size_t overwrite_config_count;
 };
 
 static inline int compare_size_t(const void * a, const void * b) {
@@ -712,7 +712,8 @@ static void spread_src_data(
   // shortcut in case there is only a single "1.0" weight for all source points
   if ((spread_distance <= 0) && (scale_config.type == YAC_INTERP_SPMAP_NONE)) {
 
-    *weights_ = NULL;
+    *weights_ = xmalloc(num_src_points * sizeof(**weights_));
+    for (size_t i = 0; i < num_src_points; ++i) (*weights_)[i] = 1.0;
     *total_num_weights_ = num_src_points;
     return;
   }
@@ -798,9 +799,107 @@ static void spread_src_data(
   *total_num_weights_ = total_num_weights;
 }
 
+static void do_search_spmap_(
+  struct yac_interp_grid * interp_grid, struct yac_interp_spmap_config config,
+  size_t * src_points, size_t num_src_points, yac_coordinate_pointer src_coords,
+  size_t ** combined_result_src_points, size_t ** combined_result_tgt_points,
+  double ** combined_result_weights, size_t * combined_result_count) {
+
+  // search for matching tgt points
+  size_t * tgt_result_points =
+    xmalloc(num_src_points * sizeof(*tgt_result_points));
+  yac_interp_grid_do_nnn_search_tgt(
+    interp_grid, src_coords, num_src_points, 1, tgt_result_points,
+    (config.max_search_distance == 0.0)?M_PI:config.max_search_distance);
+
+  // remove source points for which matching target point was found
+  {
+    size_t new_num_src_points = 0;
+    for (size_t i = 0; i < num_src_points; ++i) {
+      if (tgt_result_points[i] != SIZE_MAX) {
+        if (i != new_num_src_points) {
+          src_points[new_num_src_points] = src_points[i];
+          tgt_result_points[new_num_src_points] =
+            tgt_result_points[i];
+        }
+        ++new_num_src_points;
+      }
+    }
+    num_src_points = new_num_src_points;
+  }
+
+  // spread the data from each source point to multiple target points
+  double * weight_data;
+  size_t total_num_weights;
+  spread_src_data(
+    interp_grid, config.spread_distance, config.weight_type,
+    config.scale_config, num_src_points,
+    &src_points, &tgt_result_points, &weight_data, &total_num_weights);
+
+  // relocate source-target-point-pairs to dist owners of the respective
+  // target points (these processes have the required target points in their
+  // local list of target points that have to be interpolated)
+  size_t result_count = total_num_weights;
+  int to_tgt_owner = 1;
+  yac_interp_grid_relocate_src_tgt_pairs(
+    interp_grid, to_tgt_owner,
+    0, &src_points, &tgt_result_points, &weight_data, &result_count);
+  total_num_weights = result_count;
+
+  // add interpolation links (src_point, tgt_point, weight) to combined list of
+  // results
+  *combined_result_src_points =
+    xrealloc(
+      *combined_result_src_points,
+      (*combined_result_count + result_count) * sizeof(*src_points));
+  memcpy(
+    *combined_result_src_points + *combined_result_count, src_points,
+    result_count * sizeof(*src_points));
+  *combined_result_tgt_points =
+    xrealloc(
+      *combined_result_tgt_points,
+      (*combined_result_count + result_count) * sizeof(*tgt_result_points));
+  memcpy(
+    *combined_result_tgt_points + *combined_result_count, tgt_result_points,
+    result_count * sizeof(*tgt_result_points));
+  *combined_result_weights =
+    xrealloc(
+      *combined_result_weights,
+      (*combined_result_count + result_count) * sizeof(*tgt_result_points));
+  memcpy(
+    *combined_result_weights + *combined_result_count, weight_data,
+    result_count * sizeof(*weight_data));
+  *combined_result_count += result_count;
+
+  free(tgt_result_points);
+  free(weight_data);
+  free(src_points);
+}
+
+static void src_point_selection_apply(
+  struct yac_point_selection * src_point_selection,
+  size_t * src_points, size_t num_src_points,
+  yac_coordinate_pointer src_coords,
+  size_t ** selected_src_points, size_t * num_selected_src_points,
+  yac_coordinate_pointer * selected_src_coords) {
+
+  // get all matching source points
+  yac_point_selection_apply(
+    src_point_selection, src_coords, src_points, num_src_points,
+    num_selected_src_points);
+
+  // get the coordinates and point indices of the selected source points
+  *selected_src_points =
+    xmalloc(*num_selected_src_points * sizeof(**selected_src_points));
+  memcpy(
+    *selected_src_points, src_points + num_src_points - *num_selected_src_points,
+    *num_selected_src_points * sizeof(**selected_src_points));
+  *selected_src_coords = src_coords + num_src_points - *num_selected_src_points;
+}
+
 static size_t do_search_spmap (struct interp_method * method,
                                struct yac_interp_grid * interp_grid,
-                               size_t * tgt_points, size_t count,
+                               size_t * tgt_points, size_t tgt_point_count,
                                struct yac_interp_weights * weights,
                                int * interpolation_complete) {
 
@@ -827,118 +926,119 @@ static size_t do_search_spmap (struct interp_method * method,
   yac_interp_grid_get_src_coordinates(
     interp_grid, src_points, num_src_points, 0, src_coords);
 
-  // search for matching tgt points
-  size_t * tgt_result_points =
-    xmalloc(num_src_points * sizeof(*tgt_result_points));
-  yac_interp_grid_do_nnn_search_tgt(
-    interp_grid, src_coords, num_src_points, 1, tgt_result_points,
-    ((struct interp_method_spmap*)method)->max_search_distance);
+  struct yac_spmap_overwrite_config * overwrite_configs =
+    ((struct interp_method_spmap*)method)->overwrite_configs;
+  size_t overwrite_config_count =
+    ((struct interp_method_spmap*)method)->overwrite_config_count;
 
-  free(src_coords);
+  size_t * combined_result_src_points = NULL;
+  size_t * combined_result_tgt_points = NULL;
+  double * combined_result_weights = NULL;
+  size_t combined_result_count = 0;
 
-  // remove source points for which matching target point was found
-  {
-    size_t new_num_src_points = 0;
-    for (size_t i = 0; i < num_src_points; ++i) {
-      if (tgt_result_points[i] != SIZE_MAX) {
-        if (i != new_num_src_points) {
-          src_points[new_num_src_points] = src_points[i];
-          tgt_result_points[new_num_src_points] =
-            tgt_result_points[i];
-        }
-        ++new_num_src_points;
-      }
-    }
-    num_src_points = new_num_src_points;
+  // for all alternative configurations
+  for (size_t i = 0; i < overwrite_config_count; ++i) {
+
+    // extract source points matching the current criteria
+    size_t * selected_src_points;
+    size_t num_selected_src_points;
+    yac_coordinate_pointer selected_src_coords;
+    src_point_selection_apply(
+      overwrite_configs[i].src_point_selection,
+      src_points, num_src_points, src_coords,
+      &selected_src_points, &num_selected_src_points, &selected_src_coords);
+    num_src_points -= num_selected_src_points;
+
+    // apply source to target mapping to selected source points
+    do_search_spmap_(
+      interp_grid, overwrite_configs[i].config, selected_src_points,
+      num_selected_src_points, selected_src_coords,
+      &combined_result_src_points, &combined_result_tgt_points,
+      &combined_result_weights, &combined_result_count);
   }
 
-  // spread the data from each source point to multiple target points
-  // (weight_data is set to NULL if no spreading was applied)
-  double * weight_data;
-  size_t total_num_weights;
-  spread_src_data(
-    interp_grid, ((struct interp_method_spmap*)method)->spread_distance,
-    ((struct interp_method_spmap*)method)->weight_type,
-    ((struct interp_method_spmap*)method)->scale_config, num_src_points,
-    &src_points, &tgt_result_points, &weight_data, &total_num_weights);
-
-  // relocate source-target-point-pairs to dist owners of the respective
-  // target points
-  size_t result_count = total_num_weights;
-  int to_tgt_owner = 1;
-  yac_interp_grid_relocate_src_tgt_pairs(
-    interp_grid, to_tgt_owner,
-    0, &src_points, &tgt_result_points, &weight_data, &result_count);
-  total_num_weights = result_count;
+  // apply default configuration to remaining source points
+  do_search_spmap_(
+    interp_grid, ((struct interp_method_spmap*)method)->default_config,
+    src_points, num_src_points, src_coords,
+    &combined_result_src_points, &combined_result_tgt_points,
+    &combined_result_weights, &combined_result_count);
+  free(src_coords);
 
   // sort source-target-point-pairs by target points
   yac_quicksort_index_size_t_size_t_double(
-    tgt_result_points, result_count, src_points, weight_data);
+    combined_result_tgt_points, combined_result_count,
+    combined_result_src_points, combined_result_weights);
 
-  // generate num_src_per_tgt and compact tgt_result_points
-  size_t * num_src_per_tgt = xmalloc(result_count * sizeof(*num_src_per_tgt));
-  size_t num_unique_tgt_result_points = 0;
-  for (size_t i = 0; i < result_count;) {
+  // generate num_src_per_tgt and compact combined_result_tgt_points
+  size_t * num_src_per_tgt =
+    xmalloc(combined_result_count * sizeof(*num_src_per_tgt));
+  size_t num_unique_result_tgt_points = 0;
+  for (size_t i = 0; i < combined_result_count;) {
     size_t prev_i = i;
-    size_t curr_tgt = tgt_result_points[i];
-    while ((i < result_count) && (curr_tgt == tgt_result_points[i])) ++i;
-    num_src_per_tgt[num_unique_tgt_result_points] = i - prev_i;
-    tgt_result_points[num_unique_tgt_result_points] = curr_tgt;
-    ++num_unique_tgt_result_points;
+    size_t curr_tgt = combined_result_tgt_points[i];
+    while (
+      (i < combined_result_count) &&
+      (curr_tgt == combined_result_tgt_points[i])) ++i;
+    num_src_per_tgt[num_unique_result_tgt_points] = i - prev_i;
+    combined_result_tgt_points[num_unique_result_tgt_points] = curr_tgt;
+    ++num_unique_result_tgt_points;
   }
-  result_count = num_unique_tgt_result_points;
   num_src_per_tgt =
-    xrealloc(num_src_per_tgt, result_count * sizeof(*num_src_per_tgt));
-  tgt_result_points =
-    xrealloc(tgt_result_points, result_count * sizeof(*tgt_result_points));
+    xrealloc(
+      num_src_per_tgt, num_unique_result_tgt_points * sizeof(*num_src_per_tgt));
+  combined_result_tgt_points =
+    xrealloc(
+      combined_result_tgt_points,
+      num_unique_result_tgt_points * sizeof(*combined_result_tgt_points));
 
-  // match tgt_result_points with available target points
-  qsort(tgt_points, count, sizeof(*tgt_points), compare_size_t);
-  int * reorder_flag = xmalloc(count * sizeof(*tgt_points));
+  // match combined_result_tgt_points with target points that are supposed to
+  // be interpolated
+  qsort(tgt_points, tgt_point_count, sizeof(*tgt_points), compare_size_t);
+  int * unused_tgt_point_flag =
+    xmalloc(tgt_point_count * sizeof(*unused_tgt_point_flag));
   {
     size_t j = 0;
-    for (size_t i = 0; i < result_count; ++i) {
-      size_t curr_result_tgt = tgt_result_points[i];
-      while ((j < count) && (tgt_points[j] < curr_result_tgt))
-        reorder_flag[j++] = 1;
+    for (size_t i = 0; i < num_unique_result_tgt_points; ++i) {
+      size_t curr_result_tgt = combined_result_tgt_points[i];
+      while ((j < tgt_point_count) && (tgt_points[j] < curr_result_tgt))
+        unused_tgt_point_flag[j++] = 1;
       YAC_ASSERT(
-        (j < count) && (curr_result_tgt == tgt_points[j]),
+        (j < tgt_point_count) && (curr_result_tgt == tgt_points[j]),
         "ERROR(do_search_spmap): "
         "required target points already in use or not available")
-      reorder_flag[j++] = 0;
+      unused_tgt_point_flag[j++] = 0;
     }
-    for (; j < count; ++j) reorder_flag[j] = 1;
+    for (; j < tgt_point_count; ++j) unused_tgt_point_flag[j] = 1;
   }
 
   // sort used target points to the beginning of the array
-  yac_quicksort_index_int_size_t(reorder_flag, count, tgt_points);
-  free(reorder_flag);
+  yac_flag_sort_size_t(
+    tgt_points, unused_tgt_point_flag, num_unique_result_tgt_points);
+  free(unused_tgt_point_flag);
 
   struct remote_point * srcs =
     yac_interp_grid_get_src_remote_points(
-      interp_grid, 0, src_points, total_num_weights);
+      interp_grid, 0, combined_result_src_points, combined_result_count);
   struct remote_points tgts = {
     .data =
       yac_interp_grid_get_tgt_remote_points(
-        interp_grid, tgt_result_points, result_count),
-    .count = result_count};
-  free(tgt_result_points);
+        interp_grid, combined_result_tgt_points, num_unique_result_tgt_points),
+    .count = num_unique_result_tgt_points};
+  free(combined_result_src_points);
+  free(combined_result_tgt_points);
 
   // store results
-  if (weight_data == NULL)
-    yac_interp_weights_add_sum(
-      weights, &tgts, num_src_per_tgt, srcs);
-  else
-    yac_interp_weights_add_wsum(
-      weights, &tgts, num_src_per_tgt, srcs, weight_data);
+  yac_interp_weights_add_wsum(
+    weights, &tgts, num_src_per_tgt, srcs, combined_result_weights);
 
-  free(weight_data);
-  free(src_points);
+  // cleanup
+  free(combined_result_weights);
   free(tgts.data);
   free(srcs);
   free(num_src_per_tgt);
 
-  return result_count;
+  return num_unique_result_tgt_points;
 }
 
 static void check_cell_area_config(
@@ -962,11 +1062,6 @@ static void check_cell_area_config(
       break;
     }
     case(YAC_INTERP_SPMAP_CELL_AREA_FILE): {
-#ifndef YAC_NETCDF_ENABLED
-      die(
-        "ERROR(interp_method_spmap::check_cell_area_config): "
-        "YAC is built without the NetCDF support");
-#endif
       YAC_ASSERT_F(
         (cell_area_config->file_config.filename != NULL) &&
         (strlen(cell_area_config->file_config.filename) > 0),
@@ -985,34 +1080,79 @@ static void check_cell_area_config(
   }
 }
 
+struct yac_interp_spmap_config yac_interp_spmap_config_copy(
+  struct yac_interp_spmap_config spmap_config) {
+
+  struct yac_interp_spmap_config copy =
+    {.spread_distance = spmap_config.spread_distance,
+     .max_search_distance = spmap_config.max_search_distance,
+     .weight_type = spmap_config.weight_type,
+     .scale_config = spmap_config.scale_config};
+
+  YAC_ASSERT_F(
+    (copy.spread_distance >= 0.0) &&
+    (copy.spread_distance <= M_PI_2),
+    "ERROR(yac_interp_spmap_config_copy): invalid spread_distance "
+    "(has to be >= 0 and <= PI/2 (%lf)", copy.spread_distance)
+
+  YAC_ASSERT(
+    (copy.max_search_distance >= 0.0) &&
+    (copy.max_search_distance <= M_PI),
+    "ERROR(yac_interp_spmap_config_copy): invalid max_search_distance "
+    "(has to be >= 0 and <= PI")
+
+  check_cell_area_config(&copy.scale_config.src, "source");
+  check_cell_area_config(&copy.scale_config.tgt, "target");
+
+  return copy;
+}
+
+struct yac_spmap_overwrite_config * yac_spmap_overwrite_config_copy(
+  struct yac_spmap_overwrite_config * overwrite_configs,
+  size_t overwrite_config_count) {
+
+  struct yac_spmap_overwrite_config * copy =
+    (overwrite_config_count > 0)?
+      xmalloc(overwrite_config_count * sizeof(*copy)):NULL;
+
+  for (size_t i = 0; i < overwrite_config_count; ++i) {
+    copy[i].src_point_selection =
+      yac_point_selection_copy(overwrite_configs[i].src_point_selection);
+    copy[i].config = yac_interp_spmap_config_copy(overwrite_configs[i].config);
+  }
+  return copy;
+}
+
 struct interp_method * yac_interp_method_spmap_new(
-  double spread_distance, double max_search_distance,
-  enum yac_interp_spmap_weight_type weight_type,
-  struct yac_spmap_scale_config scale_config) {
+  struct yac_interp_spmap_config default_config,
+  struct yac_spmap_overwrite_config * overwrite_configs,
+  size_t overwrite_config_count) {
 
   struct interp_method_spmap * method = xmalloc(1 * sizeof(*method));
 
   method->vtable = &interp_method_spmap_vtable;
-  method->spread_distance = spread_distance;
-  method->max_search_distance =
-    (max_search_distance == 0.0)?M_PI:max_search_distance;
-  method->weight_type = weight_type;
-  method->scale_config = scale_config;
-
-  YAC_ASSERT(
-    (spread_distance >= 0.0) && (spread_distance <= M_PI_2),
-    "ERROR(yac_interp_method_spmap_new): invalid spread_distance "
-    "(has to be >= 0 and <= PI/2")
-
-  YAC_ASSERT(
-    (max_search_distance >= 0.0) && (max_search_distance <= M_PI),
-    "ERROR(yac_interp_method_spmap_new): invalid max_search_distance "
-    "(has to be >= 0 and <= PI")
-
-  check_cell_area_config(&(method->scale_config.src), "source");
-  check_cell_area_config(&(method->scale_config.tgt), "target");
+  method->default_config = yac_interp_spmap_config_copy(default_config);
+  method->overwrite_configs =
+    yac_spmap_overwrite_config_copy(overwrite_configs, overwrite_config_count);
+  method->overwrite_config_count = overwrite_config_count;
 
   return (struct interp_method*)method;
+}
+
+void yac_interp_spmap_config_free(
+  struct yac_interp_spmap_config config) {
+
+  free((void*)config.scale_config.src.file_config.filename);
+  free((void*)config.scale_config.src.file_config.varname);
+  free((void*)config.scale_config.tgt.file_config.filename);
+  free((void*)config.scale_config.tgt.file_config.varname);
+}
+
+void yac_spmap_overwrite_config_delete(
+  struct yac_spmap_overwrite_config overwrite_config) {
+
+  yac_point_selection_delete(overwrite_config.src_point_selection);
+  yac_interp_spmap_config_free(overwrite_config.config);
 }
 
 static void delete_spmap(struct interp_method * method) {
@@ -1020,9 +1160,10 @@ static void delete_spmap(struct interp_method * method) {
   struct interp_method_spmap * method_spmap =
     (struct interp_method_spmap*)(method);
 
-  free((void*)method_spmap->scale_config.src.file_config.filename);
-  free((void*)method_spmap->scale_config.src.file_config.varname);
-  free((void*)method_spmap->scale_config.tgt.file_config.filename);
-  free((void*)method_spmap->scale_config.tgt.file_config.varname);
+  for (size_t i = 0; i < method_spmap->overwrite_config_count; ++i)
+    yac_spmap_overwrite_config_delete(method_spmap->overwrite_configs[i]);
+  free(method_spmap->overwrite_configs);
+  yac_interp_spmap_config_free(method_spmap->default_config);
+
   free(method);
 }

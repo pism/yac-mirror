@@ -36,10 +36,9 @@ union yac_interp_stack_config_entry {
   } conservative;
   struct {
     enum yac_interpolation_list type;
-    double spread_distance;
-    double max_search_distance;
-    enum yac_interp_spmap_weight_type weight_type;
-    struct yac_spmap_scale_config scale_config;
+    struct yac_interp_spmap_config default_config;
+    struct yac_spmap_overwrite_config * overwrite_configs;
+    size_t overwrite_config_count;
   } spmap;
   struct {
     enum yac_interpolation_list type;
@@ -87,18 +86,12 @@ static void yac_interp_stack_config_entry_copy(
 
   if (to->general.type == YAC_SOURCE_TO_TARGET_MAP) {
 
-    if (to->spmap.scale_config.src.file_config.filename)
-      to->spmap.scale_config.src.file_config.filename =
-        strdup(to->spmap.scale_config.src.file_config.filename);
-    if (to->spmap.scale_config.src.file_config.varname)
-      to->spmap.scale_config.src.file_config.varname =
-        strdup(to->spmap.scale_config.src.file_config.varname);
-    if (to->spmap.scale_config.tgt.file_config.filename)
-      to->spmap.scale_config.tgt.file_config.filename =
-        strdup(to->spmap.scale_config.tgt.file_config.filename);
-    if (to->spmap.scale_config.tgt.file_config.varname)
-      to->spmap.scale_config.tgt.file_config.varname =
-        strdup(to->spmap.scale_config.tgt.file_config.varname);
+    to->spmap.default_config =
+      yac_interp_spmap_config_copy(from->spmap.default_config);
+    to->spmap.overwrite_configs =
+    yac_spmap_overwrite_config_copy(
+      to->spmap.overwrite_configs, to->spmap.overwrite_config_count);
+    to->spmap.overwrite_config_count = to->spmap.overwrite_config_count;
   }
 }
 
@@ -173,6 +166,30 @@ static int yac_spmap_scale_config_compare(
     return ret;
   if ((ret = yac_spmap_cell_area_config_compare(a.src, b.src))) return ret;
   if ((ret = yac_spmap_cell_area_config_compare(a.tgt, b.tgt))) return ret;
+  return 0;
+}
+
+static int yac_interp_spmap_config_compare(
+  struct yac_interp_spmap_config a, struct yac_interp_spmap_config b) {
+  if (fabs(a.spread_distance - b.spread_distance) > yac_angle_tol)
+    return (a.spread_distance > b.spread_distance) -
+           (a.spread_distance < b.spread_distance);
+  if (fabs(a.max_search_distance - b.max_search_distance) > yac_angle_tol)
+    return (a.max_search_distance > b.max_search_distance) -
+           (a.max_search_distance < b.max_search_distance);
+  if (a.weight_type != b.weight_type)
+    return (a.weight_type > b.weight_type) - (a.weight_type < b.weight_type);
+  return yac_spmap_scale_config_compare(a.scale_config, b.scale_config);
+}
+
+static int yac_spmap_overwrite_config_compare(
+  struct yac_spmap_overwrite_config a, struct yac_spmap_overwrite_config b) {
+
+  UNUSED(a);
+  UNUSED(b);
+
+  YAC_ASSERT(
+    0, "ERROR(yac_spmap_overwrite_config_compare): not yet implemented");
   return 0;
 }
 
@@ -268,26 +285,20 @@ static int yac_interp_stack_config_entry_compare(
               b->conservative.normalisation);
     }
     case (YAC_SOURCE_TO_TARGET_MAP): {
-      if (fabs(a->spmap.spread_distance -
-               b->spmap.spread_distance) > yac_angle_tol)
-        return (a->spmap.spread_distance >
-                b->spmap.spread_distance) -
-               (a->spmap.spread_distance <
-                b->spmap.spread_distance);
-      if (fabs(a->spmap.max_search_distance -
-               b->spmap.max_search_distance) > yac_angle_tol)
-        return (a->spmap.max_search_distance >
-                b->spmap.max_search_distance) -
-               (a->spmap.max_search_distance <
-                b->spmap.max_search_distance);
-      if (a->spmap.weight_type != b->spmap.weight_type)
-        return (a->spmap.weight_type >
-                b->spmap.weight_type) -
-              (a->spmap.weight_type <
-                b->spmap.weight_type);
-      return
-        yac_spmap_scale_config_compare(
-          a->spmap.scale_config, b->spmap.scale_config);
+      int ret;
+      if ((ret =
+             yac_interp_spmap_config_compare(
+               a->spmap.default_config, b->spmap.default_config))) return ret;
+      if ((ret = (a->spmap.overwrite_config_count >
+                  b->spmap.overwrite_config_count) -
+                 (a->spmap.overwrite_config_count <
+                  b->spmap.overwrite_config_count))) return ret;
+      for (size_t i = 0; i < a->spmap.overwrite_config_count; ++i)
+        if ((ret =
+               yac_spmap_overwrite_config_compare(
+                 a->spmap.overwrite_configs[i],
+                 b->spmap.overwrite_configs[i]))) return ret;
+      return 0;
     }
     case (YAC_FIXED_VALUE): {
       return (a->fixed.value >
@@ -461,10 +472,9 @@ struct interp_method ** yac_interp_stack_config_generate(
       case (YAC_SOURCE_TO_TARGET_MAP): {
         method_stack[i] =
           yac_interp_method_spmap_new(
-            interp_stack->config[i].spmap.spread_distance,
-            interp_stack->config[i].spmap.max_search_distance,
-            interp_stack->config[i].spmap.weight_type,
-            interp_stack->config[i].spmap.scale_config);
+            interp_stack->config[i].spmap.default_config,
+            YAC_INTERP_SPMAP_OVERWRITE_DEFAULT,
+            YAC_INTERP_SPMAP_OVERWRITE_COUNT_DEFAULT);
         break;
       }
       case (YAC_CREEP): {
@@ -543,6 +553,39 @@ static size_t yac_spmap_cell_area_config_get_pack_size(
   return pack_size;
 }
 
+static size_t yac_interp_spmap_config_get_pack_size(
+  struct yac_interp_spmap_config spmap_config, MPI_Comm comm) {
+
+  int int_pack_size, dbl_pack_size;
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
+  yac_mpi_call(MPI_Pack_size(1, MPI_DOUBLE, comm, &dbl_pack_size), comm);
+
+  return (size_t)dbl_pack_size + // spread_distance
+         (size_t)dbl_pack_size + // max_search_distance
+         (size_t)int_pack_size + // weight_type
+         (size_t)int_pack_size + // scale_type
+         yac_spmap_cell_area_config_get_pack_size(
+           spmap_config.scale_config.src, comm) +
+         yac_spmap_cell_area_config_get_pack_size(
+           spmap_config.scale_config.tgt, comm);
+}
+
+static size_t  yac_spmap_overwrite_config_get_pack_size(
+  struct yac_spmap_overwrite_config * overwrite_configs,
+  size_t overwrite_config_count, MPI_Comm comm) {
+
+  YAC_ASSERT(
+    (overwrite_configs == NULL) && (overwrite_config_count == 0),
+    "ERROR(yac_spmap_overwrite_config_get_pack_size): "
+    "spmap_overwrite_config_count > 0 not yet implemented");
+
+  int size_t_pack_size;
+
+  yac_mpi_call(MPI_Pack_size(1, YAC_MPI_SIZE_T, comm, &size_t_pack_size), comm);
+
+  return size_t_pack_size; // overwrite_config_count
+}
+
 static size_t yac_interp_stack_config_get_entry_pack_size(
   union yac_interp_stack_config_entry * entry, MPI_Comm comm) {
 
@@ -578,14 +621,11 @@ static size_t yac_interp_stack_config_get_entry_pack_size(
              (size_t)int_pack_size;  // normalisation
     case (YAC_SOURCE_TO_TARGET_MAP):
       return (size_t)int_pack_size + // type
-             (size_t)dbl_pack_size + // spread_distance
-             (size_t)dbl_pack_size + // max_search_distance
-             (size_t)int_pack_size + // weight_type
-             (size_t)int_pack_size + // scale_type
-             yac_spmap_cell_area_config_get_pack_size(
-               entry->spmap.scale_config.src, comm) +
-             yac_spmap_cell_area_config_get_pack_size(
-               entry->spmap.scale_config.tgt, comm);
+             yac_interp_spmap_config_get_pack_size(
+               entry->spmap.default_config, comm) +
+             yac_spmap_overwrite_config_get_pack_size(
+               entry->spmap.overwrite_configs,
+               entry->spmap.overwrite_config_count, comm);
     case (YAC_FIXED_VALUE):
       return (size_t)int_pack_size + // type
              (size_t)dbl_pack_size;  // value
@@ -695,6 +735,50 @@ static void yac_spmap_cell_area_config_pack(
   }
 }
 
+static void yac_interp_spmap_config_pack(
+  struct yac_interp_spmap_config spmap_config,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  yac_mpi_call(
+    MPI_Pack(
+      &(spmap_config.spread_distance), 1, MPI_DOUBLE,
+      buffer, buffer_size, position, comm), comm);
+  yac_mpi_call(
+    MPI_Pack(
+      &(spmap_config.max_search_distance), 1, MPI_DOUBLE,
+      buffer, buffer_size, position, comm), comm);
+  int weight_type = (int)(spmap_config.weight_type);
+  yac_mpi_call(
+    MPI_Pack(
+      &weight_type, 1, MPI_INT, buffer, buffer_size, position, comm),
+    comm);
+  int scale_type = (int)(spmap_config.scale_config.type);
+  yac_mpi_call(
+    MPI_Pack(
+      &scale_type, 1, MPI_INT, buffer, buffer_size, position, comm),
+    comm);
+  yac_spmap_cell_area_config_pack(
+    spmap_config.scale_config.src, buffer, buffer_size, position, comm);
+  yac_spmap_cell_area_config_pack(
+    spmap_config.scale_config.tgt, buffer, buffer_size, position, comm);
+}
+
+static void yac_spmap_overwrite_config_pack(
+  struct yac_spmap_overwrite_config * overwrite_configs,
+  size_t overwrite_config_count,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  YAC_ASSERT(
+    (overwrite_configs == NULL) && (overwrite_config_count == 0),
+    "ERROR(yac_spmap_overwrite_config_pack): "
+    "overwrite_config_count > 0 not yet implemented");
+
+  yac_mpi_call(
+    MPI_Pack(
+      &overwrite_config_count, 1, YAC_MPI_SIZE_T, buffer, buffer_size,
+      position, comm), comm);
+}
+
 static void yac_interp_stack_config_pack_entry(
   union yac_interp_stack_config_entry * entry,
   void * buffer, int buffer_size, int * position, MPI_Comm comm) {
@@ -769,28 +853,11 @@ static void yac_interp_stack_config_pack_entry(
       break;
     }
     case (YAC_SOURCE_TO_TARGET_MAP): {
-      yac_mpi_call(
-        MPI_Pack(
-          &(entry->spmap.spread_distance), 1, MPI_DOUBLE,
-          buffer, buffer_size, position, comm), comm);
-      yac_mpi_call(
-        MPI_Pack(
-          &(entry->spmap.max_search_distance), 1, MPI_DOUBLE,
-          buffer, buffer_size, position, comm), comm);
-      int weight_type = (int)(entry->spmap.weight_type);
-      yac_mpi_call(
-        MPI_Pack(
-          &weight_type, 1, MPI_INT, buffer, buffer_size, position, comm),
-        comm);
-      int scale_type = (int)(entry->spmap.scale_config.type);
-      yac_mpi_call(
-        MPI_Pack(
-          &scale_type, 1, MPI_INT, buffer, buffer_size, position, comm),
-        comm);
-      yac_spmap_cell_area_config_pack(
-        entry->spmap.scale_config.src, buffer, buffer_size, position, comm);
-      yac_spmap_cell_area_config_pack(
-        entry->spmap.scale_config.tgt, buffer, buffer_size, position, comm);
+      yac_interp_spmap_config_pack(
+        entry->spmap.default_config, buffer, buffer_size, position, comm);
+      yac_spmap_overwrite_config_pack(
+        entry->spmap.overwrite_configs, entry->spmap.overwrite_config_count,
+        buffer, buffer_size, position, comm);
       break;
     }
     case (YAC_FIXED_VALUE): {
@@ -958,6 +1025,56 @@ static void yac_spmap_cell_area_config_unpack(
   }
 }
 
+static void yac_interp_spmap_config_unpack(
+  void * buffer, int buffer_size, int * position,
+  struct yac_interp_spmap_config * spmap_config, MPI_Comm comm) {
+
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position,
+      &(spmap_config->spread_distance), 1, MPI_DOUBLE, comm), comm);
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position,
+      &(spmap_config->max_search_distance), 1, MPI_DOUBLE, comm), comm);
+  int weight_type;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &weight_type, 1, MPI_INT, comm),
+    comm);
+  spmap_config->weight_type =
+    (enum yac_interp_spmap_weight_type)weight_type;
+  int scale_type;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &scale_type, 1, MPI_INT, comm),
+    comm);
+  spmap_config->scale_config.type =
+    (enum yac_interp_spmap_scale_type)scale_type;
+  yac_spmap_cell_area_config_unpack(
+    buffer, buffer_size, position, &(spmap_config->scale_config.src), comm);
+  yac_spmap_cell_area_config_unpack(
+    buffer, buffer_size, position, &(spmap_config->scale_config.tgt), comm);
+}
+
+static void yac_spmap_overwrite_config_unpack(
+  void * buffer, int buffer_size, int * position,
+  struct yac_spmap_overwrite_config ** overwrite_configs,
+  size_t * overwrite_config_count, MPI_Comm comm) {
+
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, overwrite_config_count, 1,
+      YAC_MPI_SIZE_T, comm), comm);
+
+  YAC_ASSERT(
+    *overwrite_config_count == 0,
+    "ERROR(yac_spmap_overwrite_config_unpack): "
+    "overwrite_config_count > 0 not yet implemented");
+
+  *overwrite_configs = NULL;
+}
+
 static void yac_interp_stack_config_unpack_entry(
   void * buffer, int buffer_size, int * position,
   union yac_interp_stack_config_entry * entry, MPI_Comm comm) {
@@ -1044,32 +1161,11 @@ static void yac_interp_stack_config_unpack_entry(
       break;
     }
     case (YAC_SOURCE_TO_TARGET_MAP): {
-      yac_mpi_call(
-        MPI_Unpack(
-          buffer, buffer_size, position,
-          &(entry->spmap.spread_distance), 1, MPI_DOUBLE, comm), comm);
-      yac_mpi_call(
-        MPI_Unpack(
-          buffer, buffer_size, position,
-          &(entry->spmap.max_search_distance), 1, MPI_DOUBLE, comm), comm);
-      int weight_type;
-      yac_mpi_call(
-        MPI_Unpack(
-          buffer, buffer_size, position, &weight_type, 1, MPI_INT, comm),
-        comm);
-      entry->spmap.weight_type =
-        (enum yac_interp_spmap_weight_type)weight_type;
-      int scale_type;
-      yac_mpi_call(
-        MPI_Unpack(
-          buffer, buffer_size, position, &scale_type, 1, MPI_INT, comm),
-        comm);
-      entry->spmap.scale_config.type =
-        (enum yac_interp_spmap_scale_type)scale_type;
-      yac_spmap_cell_area_config_unpack(
-        buffer, buffer_size, position, &(entry->spmap.scale_config.src), comm);
-      yac_spmap_cell_area_config_unpack(
-        buffer, buffer_size, position, &(entry->spmap.scale_config.tgt), comm);
+      yac_interp_spmap_config_unpack(
+        buffer, buffer_size, position, &(entry->spmap.default_config), comm);
+      yac_spmap_overwrite_config_unpack(
+        buffer, buffer_size, position, &(entry->spmap.overwrite_configs),
+        &(entry->spmap.overwrite_config_count), comm);
       break;
     }
     case (YAC_FIXED_VALUE): {
@@ -1182,10 +1278,10 @@ static void yac_interp_stack_config_entry_free(
   union yac_interp_stack_config_entry * entry) {
 
   if (entry->general.type == YAC_SOURCE_TO_TARGET_MAP) {
-    free((void*)entry->spmap.scale_config.src.file_config.filename);
-    free((void*)entry->spmap.scale_config.src.file_config.varname);
-    free((void*)entry->spmap.scale_config.tgt.file_config.filename);
-    free((void*)entry->spmap.scale_config.tgt.file_config.varname);
+    for (size_t i = 0; i < entry->spmap.overwrite_config_count; ++i)
+      yac_spmap_overwrite_config_delete(entry->spmap.overwrite_configs[i]);
+    free(entry->spmap.overwrite_configs);
+    yac_interp_spmap_config_free(entry->spmap.default_config);
   }
 }
 
@@ -1413,18 +1509,20 @@ void yac_interp_stack_config_add_spmap(
     yac_interp_stack_config_add_entry(interp_stack_config);
 
   entry->spmap.type = YAC_SOURCE_TO_TARGET_MAP;
-  entry->spmap.spread_distance = spread_distance;
-  entry->spmap.max_search_distance = max_search_distance;
-  entry->spmap.weight_type = weight_type;
-  entry->spmap.scale_config.type = scale_type;
-  entry->spmap.scale_config.src =
+  entry->spmap.default_config.spread_distance = spread_distance;
+  entry->spmap.default_config.max_search_distance = max_search_distance;
+  entry->spmap.default_config.weight_type = weight_type;
+  entry->spmap.default_config.scale_config.type = scale_type;
+  entry->spmap.default_config.scale_config.src =
     yac_spmap_cell_area_config_set(
       src_sphere_radius, src_filename,
       src_varname, src_min_global_id, "source");
-  entry->spmap.scale_config.tgt =
+  entry->spmap.default_config.scale_config.tgt =
     yac_spmap_cell_area_config_set(
       tgt_sphere_radius, tgt_filename,
       tgt_varname, tgt_min_global_id, "target");
+  entry->spmap.overwrite_configs = NULL;
+  entry->spmap.overwrite_config_count = 0;
 }
 
 void yac_interp_stack_config_add_spmap_f2c(
@@ -1718,24 +1816,33 @@ void yac_interp_stack_config_entry_get_spmap(
     "ERROR(yac_interp_stack_config_entry_get_spmap): "
     "wrong interpolation stack entry type");
 
-  *spread_distance = interp_stack_entry->spmap.spread_distance;
-  *max_search_distance = interp_stack_entry->spmap.max_search_distance;
-  *weight_type = interp_stack_entry->spmap.weight_type;
-  *scale_type = interp_stack_entry->spmap.scale_config.type;
-  *src_sphere_radius = interp_stack_entry->spmap.scale_config.src.sphere_radius;
+  *spread_distance = interp_stack_entry->spmap.default_config.spread_distance;
+  *max_search_distance =
+    interp_stack_entry->spmap.default_config.max_search_distance;
+  *weight_type = interp_stack_entry->spmap.default_config.weight_type;
+  *scale_type = interp_stack_entry->spmap.default_config.scale_config.type;
+  *src_sphere_radius =
+    interp_stack_entry->spmap.default_config.scale_config.src.sphere_radius;
   *src_filename =
-    interp_stack_entry->spmap.scale_config.src.file_config.filename;
+    interp_stack_entry->
+      spmap.default_config.scale_config.src.file_config.filename;
   *src_varname =
-    interp_stack_entry->spmap.scale_config.src.file_config.varname;
+    interp_stack_entry->
+      spmap.default_config.scale_config.src.file_config.varname;
   *src_min_global_id =
-    interp_stack_entry->spmap.scale_config.src.file_config.min_global_id;
-  *tgt_sphere_radius = interp_stack_entry->spmap.scale_config.tgt.sphere_radius;
+    interp_stack_entry->
+      spmap.default_config.scale_config.src.file_config.min_global_id;
+  *tgt_sphere_radius =
+    interp_stack_entry->spmap.default_config.scale_config.tgt.sphere_radius;
   *tgt_filename =
-    interp_stack_entry->spmap.scale_config.tgt.file_config.filename;
+    interp_stack_entry->
+      spmap.default_config.scale_config.tgt.file_config.filename;
   *tgt_varname =
-    interp_stack_entry->spmap.scale_config.tgt.file_config.varname;
+    interp_stack_entry->
+      spmap.default_config.scale_config.tgt.file_config.varname;
   *tgt_min_global_id =
-    interp_stack_entry->spmap.scale_config.tgt.file_config.min_global_id;
+    interp_stack_entry->
+      spmap.default_config.scale_config.tgt.file_config.min_global_id;
 }
 
 void yac_interp_stack_config_entry_get_user_file(

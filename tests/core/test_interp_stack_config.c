@@ -232,9 +232,9 @@ int main (void) {
   FOREACH_STRUCT(
     tgt_cell_area_config, yac_spmap_cell_area_config, CELL_AREA_CONFIGS,
   FOREACH_DBLE(
-    spread_distance, ARGS(0.0, 1.0, 2.0),
+    spread_distance, ARGS(0.0, 0.1, 0.2),
     FOREACH_DBLE(
-      max_search_distance, ARGS(0.0, 1.0, 2.0),
+      max_search_distance, ARGS(0.0, 0.4, 0.8),
       FOREACH_ENUM(
         interp_spmap_weight_type,
         ARGS(YAC_INTERP_SPMAP_AVG, YAC_INTERP_SPMAP_DIST),

@@ -45,6 +45,18 @@ struct yac_spmap_scale_config {
   } src, tgt;
 };
 
+struct yac_interp_spmap_config {
+  double spread_distance;
+  double max_search_distance;
+  enum yac_interp_spmap_weight_type weight_type;
+  struct yac_spmap_scale_config scale_config;
+};
+
+struct yac_spmap_overwrite_config {
+  struct yac_point_selection * src_point_selection;
+  struct yac_interp_spmap_config config;
+};
+
 #define YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT (0.0)
 #define YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT (0.0)
 #define YAC_INTERP_SPMAP_WEIGHTED_DEFAULT (YAC_INTERP_SPMAP_AVG)
@@ -65,6 +77,14 @@ struct yac_spmap_scale_config {
      .type = YAC_INTERP_SPMAP_SCALE_TYPE_DEFAULT, \
      .src = YAC_INTERP_SPMAP_CELL_AREA_CONFIG_DEFAULT, \
      .tgt = YAC_INTERP_SPMAP_CELL_AREA_CONFIG_DEFAULT})
+#define YAC_INTERP_SPMAP_DEFAULT_CONFIG \
+  ((struct yac_interp_spmap_config) {\
+      .spread_distance = YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT, \
+      .max_search_distance = YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT, \
+      .weight_type = YAC_INTERP_SPMAP_WEIGHTED_DEFAULT, \
+      .scale_config = YAC_INTERP_SPMAP_SCALE_CONFIG_DEFAULT})
+#define YAC_INTERP_SPMAP_OVERWRITE_DEFAULT (NULL)
+#define YAC_INTERP_SPMAP_OVERWRITE_COUNT_DEFAULT (0)
 
 /**
  * Constructor for an interpolation method of type interp_method_spmap\n
@@ -79,18 +99,34 @@ struct yac_spmap_scale_config {
  * list all target cells connected directly or indirectly through other cells
  * from this list to the target cell of the starting are selected for the
  * interpolation. Then a weighting method is applied to the selected target
- * cells to generate the weights. Afterwards the weights are scaled.
- * @param[in] spread_distance     spreading distance
- * @param[in] max_search_distance maximum search distance
- * @param[in] weight_type         weighting type
- * @param[in] scale_config        scaling configuration
+ * cells to generate the weights. Afterwards the weights are scaled. \n
+ * The default configuration can be overwritten for selected source cells. An
+ * arbitrary number of alternative configuration along with selection criteria
+ * can be provided. These configurations will be processed one after that other
+ * starting with the first entry in the array. A source cell, which has already
+ * been processed is ignored by any further configuration. Once all alternative
+ * configurations are processed the default configuration is applied to the
+ * remaining source points.
+ * @param[in] default_config         default configuration
+ * @param[in] overwrite_configs      alternative configurations along with
+ *                                   source cell selection criteria
+ * @param[in] overwrite_config_count number of alternative configurations
  * @remark the unit for the spread and maximum search distance is Radian
  */
 struct interp_method * yac_interp_method_spmap_new(
-  double spread_distance, double max_search_distance,
-  enum yac_interp_spmap_weight_type weight_type,
-  struct yac_spmap_scale_config scale_config);
+  struct yac_interp_spmap_config default_config,
+  struct yac_spmap_overwrite_config * overwrite_configs,
+  size_t overwrite_config_count);
 
 // YAC PUBLIC HEADER STOP
+
+struct yac_interp_spmap_config yac_interp_spmap_config_copy(
+  struct yac_interp_spmap_config spmap_config);
+struct yac_spmap_overwrite_config * yac_spmap_overwrite_config_copy(
+  struct yac_spmap_overwrite_config * overwrite_configs,
+  size_t overwrite_config_count);
+void yac_interp_spmap_config_free(struct yac_interp_spmap_config config);
+void yac_spmap_overwrite_config_delete(
+  struct yac_spmap_overwrite_config overwrite_config);
 
 #endif // INTERP_METHOD_SPMAP_H
