@@ -83,22 +83,19 @@ int yac_point_selection_compare(
 /**
  * Generates a list of points that match a given point selection criterion.
  * @param[in]     point_select           point selection criterion
- * @param[in]     point_coordinates      point coordinates
- * @param[in,out] point_indices          indices of point to which the selection
- *                                       criterion is to be applied\n
- *                                       (coordinates of i'th point is
- *                                        point_coordinates[point_indices[i]])
- * @param[in]     num_points             number of entries in point_indices
- * @param[out]    selected_point_indices indices of selected points
+ * @param[in,out] point_coordinates      point coordinates
+ * @param[in,out] point_indices          indices of point associated with the
+ *                                       provided coordinates
+ * @param[in]     num_points             number of entries in point_indices and
+ *                                       point_coordinates
  * @param[out]    num_selected_points    number of entries in
  *                                       selected_point_indices
- * @remark indices of selected points are moved to the end in the
- *         point_indices array
+ * @remark coordinates and indices of selected points are moved to the end
+ *         of the respective arrays
  */
 void yac_point_selection_apply(
-  const struct yac_point_selection * point_select,
-  yac_const_coordinate_pointer point_coordinates, size_t * point_indices,
-  size_t num_points, size_t ** selected_point_indices,
-  size_t * num_selected_points);
+  struct yac_point_selection const * point_select,
+  yac_coordinate_pointer point_coordinates, size_t * point_indices,
+  size_t num_points, size_t * num_selected_points);
 
 #endif // POINT_SELECTION_H

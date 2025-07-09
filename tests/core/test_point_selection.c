@@ -134,23 +134,20 @@ static void utest_check_point_selection_(
     malloc(num_points * sizeof(*point_indices_copy));
   memcpy(
     point_indices_copy, point_indices, num_points * sizeof(*point_indices));
+  yac_coordinate_pointer selected_point_coords =
+    malloc(num_points * sizeof(*selected_point_coords));
+  for (size_t i = 0; i < num_points; ++i)
+    memcpy(
+      selected_point_coords[i], point_coords[point_indices[i]],
+      sizeof(*selected_point_coords));
 
-  size_t * selected_points;
   size_t num_selected_points;
 
   yac_point_selection_apply(
-    point_selection, point_coords, point_indices_copy, num_points,
-    &selected_points, &num_selected_points);
+    point_selection, selected_point_coords, point_indices_copy, num_points,
+    &num_selected_points);
 
   if (num_selected_points == ref_num_selected_points) {
-
-    // check selected points
-    qsort(
-      selected_points, num_selected_points, sizeof(*selected_points),
-      compare_size_t);
-    for (size_t i = 0; i < num_selected_points; ++i)
-      if (selected_points[i] != ref_sorted_selected_points[i])
-        PUT_ERR("error in list of selected points");
 
     // check selected points that were moved to the end of the
     // original list of points
@@ -174,7 +171,7 @@ static void utest_check_point_selection_(
     PUT_ERR("wrong number of selected points");
   }
 
-  free(selected_points);
+  free(selected_point_coords);
   free(point_indices_copy);
 }
 

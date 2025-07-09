@@ -629,7 +629,7 @@ static inline int compare_coords(double const * a, double const * b) {
    if (dot_product > 0.9999) { // (acos(0.9999) = ~0.81 degree)
 
       // both points are close to each other -> use cross product for higher
-     // accuracy
+      // accuracy
 
       double cross_ab[3];
       crossproduct_kahan(a, b, cross_ab);
