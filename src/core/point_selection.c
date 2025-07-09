@@ -262,11 +262,14 @@ void yac_point_selection_apply(
 
       // determine matching points and count them
       size_t num_selected_points_ = 0;
-      for (size_t i = 0; i < num_points; ++i)
-        if ((match_flag[i] =
-               yac_point_in_bounding_circle_vec(
-                 (double*)(point_coords[i]), &bnd_circle)))
-          ++num_selected_points_;
+      for (size_t i = 0; i < num_points; ++i) {
+
+        int point_in_bounding_circle =
+          yac_point_in_bounding_circle_vec(
+            (double*)(point_coords[i]), &bnd_circle);
+        match_flag[i] = point_in_bounding_circle;
+        if (point_in_bounding_circle) ++num_selected_points_;
+      }
 
       // sort selected points to the end of the list
       size_t const num_remaining_points = num_points - num_selected_points_;
