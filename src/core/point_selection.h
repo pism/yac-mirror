@@ -31,7 +31,7 @@ struct yac_point_selection * yac_point_selection_bnd_circle_new(
  * @returns copy of the provided point selection
  */
 struct yac_point_selection * yac_point_selection_copy(
-  struct yac_point_selection * point_select);
+  struct yac_point_selection const * point_select);
 
 /**
  * Deleted a given point selection
@@ -46,7 +46,7 @@ void yac_point_selection_delete(struct yac_point_selection * point_select);
  * @returns minimum packing size
  */
 size_t yac_point_selection_get_pack_size(
-  struct yac_point_selection * point_select, MPI_Comm comm);
+  struct yac_point_selection const * point_select, MPI_Comm comm);
 
 /**
  * Packs a given point selection into a buffer using `MPI_Pack`
@@ -57,7 +57,7 @@ size_t yac_point_selection_get_pack_size(
  * @param[in]     comm         MPI communicator used to communicate the buffer
  */
 void yac_point_selection_pack(
-  struct yac_point_selection * point_select,
+  struct yac_point_selection const * point_select,
   void * buffer, int buffer_size, int * position, MPI_Comm comm);
 
 /**
@@ -69,7 +69,7 @@ void yac_point_selection_pack(
  * @returns unpacked point selection
  */
 struct yac_point_selection * yac_point_selection_unpack(
-  void * buffer, int buffer_size, int * position, MPI_Comm comm);
+  void const * buffer, int buffer_size, int * position, MPI_Comm comm);
 
 /**
  * Compares two point selections
@@ -78,7 +78,7 @@ struct yac_point_selection * yac_point_selection_unpack(
  * @returns -1, 0, or 1 depending on a and b
  */
 int yac_point_selection_compare(
-  struct yac_point_selection * a, struct yac_point_selection * b);
+  struct yac_point_selection const * a, struct yac_point_selection const * b);
 
 /**
  * Generates a list of points that match a given point selection criterion.
@@ -96,7 +96,7 @@ int yac_point_selection_compare(
  *         point_indices array
  */
 void yac_point_selection_apply(
-  struct yac_point_selection * point_select,
+  const struct yac_point_selection * point_select,
   yac_const_coordinate_pointer point_coordinates, size_t * point_indices,
   size_t num_points, size_t ** selected_point_indices,
   size_t * num_selected_points);

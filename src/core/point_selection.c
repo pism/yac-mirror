@@ -41,7 +41,7 @@ struct yac_point_selection * yac_point_selection_bnd_circle_new(
 }
 
 struct yac_point_selection * yac_point_selection_copy(
-  struct yac_point_selection * point_select) {
+  struct yac_point_selection const * point_select) {
 
   enum yac_point_selection_type type =
     (point_select != NULL)?point_select->type:YAC_POINT_SELECTION_TYPE_EMPTY;
@@ -75,7 +75,7 @@ void yac_point_selection_delete(struct yac_point_selection * point_select) {
 }
 
 size_t yac_point_selection_get_pack_size(
-  struct yac_point_selection * point_select, MPI_Comm comm) {
+  struct yac_point_selection const * point_select, MPI_Comm comm) {
 
   int int_pack_size;
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
@@ -107,7 +107,7 @@ size_t yac_point_selection_get_pack_size(
 }
 
 void yac_point_selection_pack(
-  struct yac_point_selection * point_select,
+  struct yac_point_selection const * point_select,
   void * buffer, int buffer_size, int * position, MPI_Comm comm) {
 
   int int_pack_size;
@@ -147,7 +147,7 @@ void yac_point_selection_pack(
 }
 
 struct yac_point_selection * yac_point_selection_unpack(
-  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+  void const * buffer, int buffer_size, int * position, MPI_Comm comm) {
 
   int type;
   yac_mpi_call(
@@ -194,7 +194,7 @@ struct yac_point_selection * yac_point_selection_unpack(
 }
 
 int yac_point_selection_compare(
-  struct yac_point_selection * a, struct yac_point_selection * b) {
+  struct yac_point_selection const * a, struct yac_point_selection const * b) {
 
   enum yac_point_selection_type type_a =
     a?a->type:YAC_POINT_SELECTION_TYPE_EMPTY;
@@ -234,7 +234,7 @@ int yac_point_selection_compare(
 }
 
 void yac_point_selection_apply(
-  struct yac_point_selection * point_select,
+  struct yac_point_selection const * point_select,
   yac_const_coordinate_pointer point_coordinates, size_t * point_indices,
   size_t num_points, size_t ** selected_point_indices,
   size_t * num_selected_points) {
