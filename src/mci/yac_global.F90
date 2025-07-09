@@ -1248,13 +1248,13 @@ function yac_fget_mpi_handshake_group_name () result (mpi_handshake_group_name)
   implicit none
 
   interface
-     function yac_cget_mpi_handshake_group_name_c () &
-       bind ( c, name='yac_cget_mpi_handshake_group_name' )
+    function yac_cget_mpi_handshake_group_name_c () &
+      bind ( c, name='yac_cget_mpi_handshake_group_name' )
 
-     use, intrinsic :: iso_c_binding, only : c_ptr
-     type(c_ptr) :: yac_cget_mpi_handshake_group_name_c
+    use, intrinsic :: iso_c_binding, only : c_ptr
+    type(c_ptr) :: yac_cget_mpi_handshake_group_name_c
 
-     end function yac_cget_mpi_handshake_group_name_c
+    end function yac_cget_mpi_handshake_group_name_c
   end interface
 
   type (c_ptr)                   :: c_string_ptr

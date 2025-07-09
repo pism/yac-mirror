@@ -425,7 +425,8 @@ module yac
   !----------------------------------------------------------------------
 
   interface
-    function yac_fget_mpi_handshake_group_name () result (mpi_handshake_group_name)
+    function yac_fget_mpi_handshake_group_name () &
+      result (mpi_handshake_group_name)
       character(len=:), ALLOCATABLE :: mpi_handshake_group_name
     end function yac_fget_mpi_handshake_group_name
   end interface

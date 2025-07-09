@@ -114,13 +114,13 @@ extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight f
 
     @remark This call is collective for processes in comm.
     @remark \ref yac_cinit will call this routine for `MPI_COMM_WORLD`
-            and uses a fixed \ref mpi_handshake_group_name to build
+            and use a fixed \ref mpi_handshake_group_name to build
             its internal communicator.
     @remark If a process does not wish to use YAC but is part of a
             communicator (e.g. `MPI_COMM_WORLD`) that is used by other
-            processes that actually do use YAC this routine can be
+            processes that actually do use YAC, this routine can be
             called, while not providing \ref mpi_handshake_group_name.
-            This will to exclude a process from later collective YAC-calls.
+            This will exclude a process from later collective YAC-calls.
     @remark \ref yac_cget_mpi_handshake_group_name allows to query the
             \ref mpi_handshake_group_name internally used by YAC.
 */
@@ -148,7 +148,7 @@ extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight f
      @remark This call executes an MPI handshake (\ref mpi_handshake_detail) on
              `MPI_COMM_WORLD` with the group name \ref mpi_handshake_group_name
              and uses the created communicator for the initialization. If you
-             do not want to execute an MPI Handshake on `MPI_COMM_WORLD` call
+             do not want to execute an MPI Handshake on `MPI_COMM_WORLD`, call
              \ref yac_cinit_comm with `MPI_COMM_WORLD` directly.
 */
     void yac_cinit (void);
@@ -164,7 +164,7 @@ extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight f
      @remark This call executes an MPI handshake (\ref mpi_handshake_detail) on
              `MPI_COMM_WORLD` with the group name \ref mpi_handshake_group_name
              and uses the created communicator for the initialization. If you
-             do not want to execute an MPI Handshake on `MPI_COMM_WORLD` call
+             do not want to execute an MPI Handshake on `MPI_COMM_WORLD`, call
              \ref yac_cinit_comm with `MPI_COMM_WORLD` directly.
 */
     void yac_cinit_instance ( int * yac_instance_id );
