@@ -846,7 +846,17 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
         <li> \ref yac_fget_version
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac.version
+        <li> \ref yac::version
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac_cget_mpi_handshake_group_name
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac_fget_mpi_handshake_group_name
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac::mpi_handshake_group_name
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
