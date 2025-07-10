@@ -64,15 +64,13 @@ struct yac_point_selection * yac_point_selection_copy(
   enum yac_point_selection_type type =
     (point_select != NULL)?point_select->type:YAC_POINT_SELECTION_TYPE_EMPTY;
 
-  YAC_ASSERT(
-    (type == YAC_POINT_SELECTION_TYPE_EMPTY) ||
-    (type == YAC_POINT_SELECTION_TYPE_BND_CIRCLE),
-    "ERROR(yac_point_selection_apply): invalid point selection type");
-
   struct yac_point_selection * point_select_copy;
   switch (type) {
     default:
     case(YAC_POINT_SELECTION_TYPE_EMPTY):
+      YAC_ASSERT(
+        (type == YAC_POINT_SELECTION_TYPE_EMPTY),
+        "ERROR(yac_point_selection_apply): invalid point selection type");
       point_select_copy = NULL;
       break;
     case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE):
@@ -97,16 +95,15 @@ size_t yac_point_selection_get_pack_size(
   enum yac_point_selection_type type =
     (point_select != NULL)?point_select->type:YAC_POINT_SELECTION_TYPE_EMPTY;
 
-  YAC_ASSERT(
-    (type == YAC_POINT_SELECTION_TYPE_EMPTY) ||
-    (type == YAC_POINT_SELECTION_TYPE_BND_CIRCLE),
-    "ERROR(yac_point_selection_get_pack_size): invalid point selection type");
-
   size_t pack_size = int_pack_size; // type
 
   switch (type) {
     default:
     case(YAC_POINT_SELECTION_TYPE_EMPTY):
+      YAC_ASSERT(
+        (type == YAC_POINT_SELECTION_TYPE_EMPTY),
+        "ERROR(yac_point_selection_get_pack_size): "
+        "invalid point selection type");
       break;
     case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE): {
       int base_vector_pack_size;
@@ -136,14 +133,12 @@ void yac_point_selection_pack(
   yac_mpi_call(
     MPI_Pack(&type, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
 
-  YAC_ASSERT(
-    (type == YAC_POINT_SELECTION_TYPE_EMPTY) ||
-    (type == YAC_POINT_SELECTION_TYPE_BND_CIRCLE),
-    "ERROR(yac_point_selection_pack): invalid point selection type");
-
   switch (type) {
     default:
     case(YAC_POINT_SELECTION_TYPE_EMPTY):
+      YAC_ASSERT(
+        (type == YAC_POINT_SELECTION_TYPE_EMPTY),
+        "ERROR(yac_point_selection_pack): invalid point selection type");
       break;
     case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE): {
       yac_mpi_call(
@@ -166,16 +161,14 @@ struct yac_point_selection * yac_point_selection_unpack(
     MPI_Unpack(
       buffer, buffer_size, position, &type, 1, MPI_INT, comm), comm);
 
-  YAC_ASSERT(
-    (type == YAC_POINT_SELECTION_TYPE_EMPTY) ||
-    (type == YAC_POINT_SELECTION_TYPE_BND_CIRCLE),
-    "ERROR(yac_point_selection_unpack): invalid point selection type");
-
   struct yac_point_selection * point_select;
 
   switch (type) {
     default:
     case(YAC_POINT_SELECTION_TYPE_EMPTY):
+      YAC_ASSERT(
+        (type == YAC_POINT_SELECTION_TYPE_EMPTY),
+        "ERROR(yac_point_selection_unpack): invalid point selection type");
       point_select = NULL;
       break;
     case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE): {
@@ -208,14 +201,12 @@ int yac_point_selection_compare(
 
   if (!ret) {
 
-    YAC_ASSERT(
-      (type_a == YAC_POINT_SELECTION_TYPE_EMPTY) ||
-      (type_a == YAC_POINT_SELECTION_TYPE_BND_CIRCLE),
-      "ERROR(yac_point_selection_compare): invalid point selection type");
-
     switch (type_a) {
       default:
       case(YAC_POINT_SELECTION_TYPE_EMPTY):
+        YAC_ASSERT(
+          (type_a == YAC_POINT_SELECTION_TYPE_EMPTY),
+          "ERROR(yac_point_selection_compare): invalid point selection type");
         ret = 0;
         break;
       case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE): {
@@ -275,14 +266,12 @@ void yac_point_selection_apply(
   enum yac_point_selection_type type =
     (point_select != NULL)?point_select->type:YAC_POINT_SELECTION_TYPE_EMPTY;
 
-  YAC_ASSERT(
-    (type == YAC_POINT_SELECTION_TYPE_EMPTY) ||
-    (type == YAC_POINT_SELECTION_TYPE_BND_CIRCLE),
-    "ERROR(yac_point_selection_apply): invalid point selection type");
-
   switch (type) {
     default:
     case(YAC_POINT_SELECTION_TYPE_EMPTY):
+      YAC_ASSERT(
+        (type == YAC_POINT_SELECTION_TYPE_EMPTY),
+        "ERROR(yac_point_selection_apply): invalid point selection type");
       *num_selected_points = 0;
       break;
     case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE): {
