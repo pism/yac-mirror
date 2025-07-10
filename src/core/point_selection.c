@@ -235,6 +235,40 @@ int yac_point_selection_compare(
   return ret;
 }
 
+// Sorts the provided arrays based on a flag-array (containing the
+// values "0" and "!= 0"). After the sort, all array elements whose associated
+// flag value is "0" are the front of the array.
+//
+// This sort is:
+//   * not stable
+//   * has a time complexity of O(n)
+static void flag_sort(
+  size_t * array_size_t, yac_coordinate_pointer array_coord,
+  int * flag, size_t false_count/*, size_t true_count*/) {
+
+  // The number of "true" elements in the 0...false_count-1 range of the
+  // array is identical to the number of "false" elements in the
+  // false_count...false_count+true_count-1. We just have to find matching
+  // pairs and swap them.
+  for (size_t i = 0, j = false_count; i < false_count; ++i) {
+    // if there is a wrongfully placed "true" element
+    if (flag[i]) {
+      // find a wrongfully place "false" element
+      for (; flag[j]; ++j);
+      // swap elements
+      double temp_coord[3];
+      memcpy(temp_coord, array_coord[i], sizeof(temp_coord));
+      memcpy(array_coord[i], array_coord[j], sizeof(temp_coord));
+      memcpy(array_coord[j], temp_coord, sizeof(temp_coord));
+      size_t temp_size_t = array_size_t[i];
+      array_size_t[i] = array_size_t[j];
+      array_size_t[j] = temp_size_t;
+      // set to next element in "true" list
+      ++j;
+    }
+  }
+}
+
 void yac_point_selection_apply(
   struct yac_point_selection const * point_select,
   yac_coordinate_pointer point_coords, size_t * point_indices,
@@ -261,35 +295,22 @@ void yac_point_selection_apply(
       int * match_flag = xmalloc(num_points * sizeof(*match_flag));
 
       // determine matching points and count them
-      size_t num_selected_points_ = 0;
+      size_t match_count = 0;
       for (size_t i = 0; i < num_points; ++i) {
 
         int point_in_bounding_circle =
           yac_point_in_bounding_circle_vec(
             (double*)(point_coords[i]), &bnd_circle);
         match_flag[i] = point_in_bounding_circle;
-        if (point_in_bounding_circle) ++num_selected_points_;
+        if (point_in_bounding_circle) ++match_count;
       }
 
       // sort selected points to the end of the list
-      size_t const num_remaining_points = num_points - num_selected_points_;
-      for (size_t i = 0, j = num_points - num_selected_points_;
-           i < num_remaining_points; ++i) {
-        if (match_flag[i]) {
-          for (; match_flag[j]; ++j);
-          double temp_point_coord[3];
-          memcpy(temp_point_coord, point_coords[i], sizeof(temp_point_coord));
-          memcpy(point_coords[i], point_coords[j], sizeof(temp_point_coord));
-          memcpy(point_coords[j], temp_point_coord, sizeof(temp_point_coord));
-          size_t temp_point_index = point_indices[i];
-          point_indices[i] = point_indices[j];
-          point_indices[j] = temp_point_index;
-          ++j;
-        }
-      }
+      flag_sort(
+        point_indices, point_coords, match_flag, num_points - match_count);
       free(match_flag);
 
-      *num_selected_points = num_selected_points_;
+      *num_selected_points = match_count;
       break;
     }
   }
