@@ -24,7 +24,6 @@ struct yac_point_selection {
 static struct yac_point_selection * yac_point_selection_bnd_circle_new_(
   struct bounding_circle bnd_circle) {
 
-
   struct yac_point_selection * point_select =
     xmalloc(1 * sizeof(*point_select));
 
@@ -86,7 +85,6 @@ struct yac_point_selection * yac_point_selection_copy(
 }
 
 void yac_point_selection_delete(struct yac_point_selection * point_select) {
-
   free(point_select);
 }
 

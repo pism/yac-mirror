@@ -21,6 +21,8 @@ struct yac_point_selection;
  * @param[in] inc_angle  the angle between center vector and a vector pointing
  *                       to any point on the bounding circle (in radians)
  * @returns point selection
+ *
+ * @remark use yac_point_selection_delete to delete yac_point_selection
  */
 struct yac_point_selection * yac_point_selection_bnd_circle_new(
   double center_lon, double center_lat, double inc_angle);
@@ -29,17 +31,18 @@ struct yac_point_selection * yac_point_selection_bnd_circle_new(
  * Copies a given point selection
  * @param[in] point_select point selection to be copied
  * @returns copy of the provided point selection
+ * @remark use yac_point_selection_delete to delete yac_point_selection
  */
 struct yac_point_selection * yac_point_selection_copy(
   struct yac_point_selection const * point_select);
 
 /**
- * Deleted a given point selection
+ * Deletes a given point selection
  */
 void yac_point_selection_delete(struct yac_point_selection * point_select);
 
 /**
- * Computed the minimum size required for packing a give point selection
+ * Computes the minimum size required for packing a give point selection
  * using `MPI_Pack`
  * @param[in] point_select point selection
  * @param[in] comm         MPI communicator going to be used for the packing
