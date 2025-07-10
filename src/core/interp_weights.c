@@ -3365,12 +3365,10 @@ static struct interp_weight_stencils_wsum_mf * generate_w_sum_mf_stencils(
           curr_count >= 1, "ERROR(%s): global src id no found", routine)
         curr_links[l].src =
           select_src(routine, curr_srcs[l].data, rank_is_source);
-        YAC_ASSERT_F(
-          (stencil_type == SUM) || (stencil_type == WEIGHT_SUM) ||
-          (stencil_type == SUM_MF) || (stencil_type == WEIGHT_SUM_MF),
-          "ERROR(%s): unsupported stencil type", routine)
+
         switch(stencil_type) {
-          default:
+          YAC_UNREACHABLE_DEFAULT_F(
+            "ERROR(%s): unsupported stencil type", routine);
           case(SUM):
             curr_links[l].weight = 1.0;
             curr_links[l].src_field_idx = 0;
