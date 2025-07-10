@@ -215,6 +215,35 @@ static inline void yac_remove_duplicates_yac_int(
    *n = pos + 1;
 }
 
+// Sorts the provided arrays based on a flag-array (containing the
+// values "0" and "!= 0"). After the sort, all array elements whose associated
+// flag value is "0" are the front of the array.
+//
+// This sort is:
+//   * not stable
+//   * has a time complexity of O(n)
+static inline void yac_flag_sort_size_t(
+  size_t * array_size_t, int * flag, size_t false_count) {
+
+  // The number of "true" elements in the 0...false_count-1 range of the
+  // array is identical to the number of "false" elements in the
+  // false_count...false_count+true_count-1. We just have to find matching
+  // pairs and swap them.
+  for (size_t i = 0, j = false_count; i < false_count; ++i) {
+    // if there is a wrongfully placed "true" element
+    if (flag[i]) {
+      // find a wrongfully place "false" element
+      for (; flag[j]; ++j);
+      // swap elements
+      size_t temp_size_t = array_size_t[i];
+      array_size_t[i] = array_size_t[j];
+      array_size_t[j] = temp_size_t;
+      // set to next element in "true" list
+      ++j;
+    }
+  }
+}
+
 #define ASSERT(c) \
 if (!(c)) {\
    fprintf(stderr, "### Assertion violation: %s in %s:%d\n",\
