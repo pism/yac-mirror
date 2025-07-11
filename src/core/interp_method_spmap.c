@@ -702,15 +702,15 @@ static void scale_weights(
 }
 
 static void spread_src_data(
-  struct yac_interp_grid * interp_grid, double spread_distance,
-  enum yac_interp_spmap_weight_type weight_type,
-  struct yac_spmap_scale_config scale_config,
+  struct yac_interp_grid * interp_grid,
+  struct yac_interp_spmap_config spmap_config,
   size_t num_src_points, size_t ** src_points_,
   size_t ** tgt_result_points_, double ** weights_,
   size_t * total_num_weights_) {
 
   // shortcut in case there is only a single "1.0" weight for all source points
-  if ((spread_distance <= 0) && (scale_config.type == YAC_INTERP_SPMAP_NONE)) {
+  if ((spmap_config.spread_distance <= 0) &&
+      (spmap_config.scale_config.type == YAC_INTERP_SPMAP_NONE)) {
 
     *weights_ = xmalloc(num_src_points * sizeof(**weights_));
     for (size_t i = 0; i < num_src_points; ++i) (*weights_)[i] = 1.0;
@@ -726,10 +726,13 @@ static void spread_src_data(
   size_t total_num_weights;
 
   // search for additional target points if spread distance is bigger than 0.0
-  if (spread_distance > 0.0) {
+  if (spmap_config.spread_distance > 0.0) {
 
+    double sin_spread_distance, cos_spread_distance;
+    compute_sin_cos(
+      spmap_config.spread_distance, &sin_spread_distance, &cos_spread_distance);
     struct sin_cos_angle inc_angle =
-      sin_cos_angle_new(sin(spread_distance), cos(spread_distance));
+      sin_cos_angle_new(sin_spread_distance, cos_spread_distance);
     yac_const_coordinate_pointer tgt_field_coords =
       yac_interp_grid_get_tgt_field_coords(interp_grid);
 
@@ -755,8 +758,8 @@ static void spread_src_data(
     // target that have already been selected
     total_num_weights =
       check_tgt_result_points(
-        interp_grid, spread_distance, num_src_points, tgt_result_points,
-        num_tgt_per_src, spread_tgt_result_points);
+        interp_grid, spmap_config.spread_distance, num_src_points,
+        tgt_result_points, num_tgt_per_src, spread_tgt_result_points);
     free((void*)tgt_result_points);
     tgt_result_points =
       xrealloc(
@@ -782,13 +785,13 @@ static void spread_src_data(
   // compute weights
   double * weights =
     compute_weights(
-      interp_grid, weight_type, num_src_points, src_points,
+      interp_grid, spmap_config.weight_type, num_src_points, src_points,
       num_tgt_per_src, total_num_weights, tgt_result_points);
 
   // scale weights
   scale_weights(
-    interp_grid, scale_config, num_src_points, src_points, num_tgt_per_src,
-    tgt_result_points, total_num_weights, weights);
+    interp_grid, spmap_config.scale_config, num_src_points, src_points,
+    num_tgt_per_src, tgt_result_points, total_num_weights, weights);
 
   free(num_tgt_per_src);
 
@@ -832,9 +835,8 @@ static void do_search_spmap_(
   double * weight_data;
   size_t total_num_weights;
   spread_src_data(
-    interp_grid, config.spread_distance, config.weight_type,
-    config.scale_config, num_src_points,
-    &src_points, &tgt_result_points, &weight_data, &total_num_weights);
+    interp_grid, config, num_src_points, &src_points, &tgt_result_points,
+    &weight_data, &total_num_weights);
 
   // relocate source-target-point-pairs to dist owners of the respective
   // target points (these processes have the required target points in their
