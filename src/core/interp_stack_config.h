@@ -73,6 +73,10 @@ void yac_interp_stack_config_add_spmap(
   char const * src_varname, int src_min_global_id,
   double tgt_sphere_radius, char const * tgt_filename,
   char const * tgt_varname, int tgt_min_global_id);
+void yac_interp_stack_config_add_spmap_ext(
+  struct yac_interp_stack_config * interp_stack_config,
+  struct yac_interp_spmap_config * default_config,
+  struct yac_spmap_overwrite_config ** overwrite_configs);
 void yac_interp_stack_config_add_hcsbb(
   struct yac_interp_stack_config * interp_stack_config);
 void yac_interp_stack_config_add_user_file(
@@ -139,6 +143,10 @@ void yac_interp_stack_config_entry_get_spmap(
   char const ** src_varname, int * src_min_global_id,
   double * tgt_sphere_radius, char const ** tgt_filename,
   char const ** tgt_varname, int * tgt_min_global_id);
+void yac_interp_stack_config_entry_get_spmap_ext(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  struct yac_interp_spmap_config const ** default_config,
+  struct yac_spmap_overwrite_config const *** overwrite_configs);
 void yac_interp_stack_config_entry_get_user_file(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   char const ** filename,
