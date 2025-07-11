@@ -102,9 +102,9 @@ struct yac_spmap_overwrite_config {
  * cells to generate the weights. Afterwards the weights are scaled. \n
  * The default configuration can be overwritten for selected source cells. An
  * arbitrary number of alternative configuration along with selection criteria
- * can be provided. These configurations will be processed one after that other
- * starting with the first entry in the array. A source cell, which has already
- * been processed is ignored by any further configuration. Once all alternative
+ * can be provided. These configurations will be processed one-by-one
+ * starting with the first entry in the array. Any source cell which has already
+ * been processed previously will be ignored by any further configuration. Once all alternative
  * configurations are processed the default configuration is applied to the
  * remaining source points.
  * @param[in] default_config         default configuration
