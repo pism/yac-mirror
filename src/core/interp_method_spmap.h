@@ -120,6 +120,10 @@ struct interp_method * yac_interp_method_spmap_new(
 
 // YAC PUBLIC HEADER STOP
 
+//------------------------------------------------------------------------------
+// some utility rouines for datatypes associated with spmap
+//------------------------------------------------------------------------------
+
 struct yac_interp_spmap_config yac_interp_spmap_config_copy(
   struct yac_interp_spmap_config spmap_config);
 struct yac_spmap_overwrite_config * yac_spmap_overwrite_config_copy(
@@ -128,5 +132,29 @@ struct yac_spmap_overwrite_config * yac_spmap_overwrite_config_copy(
 void yac_interp_spmap_config_free(struct yac_interp_spmap_config config);
 void yac_spmap_overwrite_config_delete(
   struct yac_spmap_overwrite_config overwrite_config);
+
+int yac_interp_spmap_config_compare(
+  struct yac_interp_spmap_config a, struct yac_interp_spmap_config b);
+int yac_spmap_overwrite_config_compare(
+  struct yac_spmap_overwrite_config a, struct yac_spmap_overwrite_config b);
+size_t yac_interp_spmap_config_get_pack_size(
+  struct yac_interp_spmap_config spmap_config, MPI_Comm comm);
+size_t  yac_spmap_overwrite_config_get_pack_size(
+  struct yac_spmap_overwrite_config * overwrite_configs,
+  size_t overwrite_config_count, MPI_Comm comm);
+void yac_interp_spmap_config_pack(
+  struct yac_interp_spmap_config spmap_config,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm);
+void yac_spmap_overwrite_config_pack(
+  struct yac_spmap_overwrite_config * overwrite_configs,
+  size_t overwrite_config_count,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm);
+void yac_interp_spmap_config_unpack(
+  void * buffer, int buffer_size, int * position,
+  struct yac_interp_spmap_config * spmap_config, MPI_Comm comm);
+void yac_spmap_overwrite_config_unpack(
+  void * buffer, int buffer_size, int * position,
+  struct yac_spmap_overwrite_config ** overwrite_configs,
+  size_t * overwrite_config_count, MPI_Comm comm);
 
 #endif // INTERP_METHOD_SPMAP_H
