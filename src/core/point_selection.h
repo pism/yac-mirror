@@ -10,6 +10,8 @@
 
 #include "yac_types.h"
 
+// YAC PUBLIC HEADER START
+
 struct yac_point_selection;
 
 /**
@@ -28,6 +30,13 @@ struct yac_point_selection * yac_point_selection_bnd_circle_new(
   double center_lon, double center_lat, double inc_angle);
 
 /**
+ * Deletes a given point selection
+ */
+void yac_point_selection_delete(struct yac_point_selection * point_select);
+
+// YAC PUBLIC HEADER STOP
+
+/**
  * Copies a given point selection
  * @param[in] point_select point selection to be copied
  * @returns copy of the provided point selection
@@ -35,11 +44,6 @@ struct yac_point_selection * yac_point_selection_bnd_circle_new(
  */
 struct yac_point_selection * yac_point_selection_copy(
   struct yac_point_selection const * point_select);
-
-/**
- * Deletes a given point selection
- */
-void yac_point_selection_delete(struct yac_point_selection * point_select);
 
 /**
  * Computes the minimum size required for packing a give point selection

@@ -156,6 +156,7 @@ yac_core_h_headers = \
     basic_grid.h \
     dist_grid.h \
     interp_grid.h \
+    point_selection.h \
     interp_method.h \
     interp_method_avg.h \
     interp_method_check.h \
