@@ -596,19 +596,20 @@ DEF_INTERP_METHOD(conservative,
     DEF_NAME_TYPE_PAIR(fracarea, YAC_INTERP_CONSERV_FRACAREA),
     DEF_NAME_TYPE_PAIR(destarea, YAC_INTERP_CONSERV_DESTAREA)))
 
-static void get_spmap_cell_area_provider_parameters(
-  interp_method_parameter_value yac_values,
-  interp_method_parameter_value file_values,
-  double * sphere_radius, char const ** filename, char const ** varname,
-  int * min_globa_id, char const * routine_name, char const * yaml_filename,
-  char const * type) {
+static struct yac_spmap_cell_area_config * parse_cell_area_config_parameters(
+  interp_method_parameter_value cell_area_config_param_values,
+  char const * routine_name, char const * yaml_filename, char const * type) {
+
+  interp_method_parameter_value yac_values =
+    cell_area_config_param_values.data.map_values[0];
+  interp_method_parameter_value file_values =
+    cell_area_config_param_values.data.map_values[1];
+
+  static struct yac_spmap_cell_area_config * cell_area_config;
 
   // if no cell area configuration is provided
   if ((!yac_values.is_set) && (!file_values.is_set)) {
-      *sphere_radius = YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT;
-      *filename = YAC_INTERP_SPMAP_FILENAME_DEFAULT;
-      *varname = YAC_INTERP_SPMAP_VARNAME_DEFAULT;
-      *min_globa_id = YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT;
+      cell_area_config = YAC_INTERP_SPMAP_CELL_AREA_CONFIG_DEFAULT;
   } else {
 
     // ensure that not two cell area provider types are given
@@ -618,24 +619,19 @@ static void get_spmap_cell_area_provider_parameters(
       "were provided (only one is allowed)", type);
 
     if (yac_values.is_set) {
-      *sphere_radius = yac_values.data.map_values[0].data.dble_value;
-      *filename = YAC_INTERP_SPMAP_FILENAME_DEFAULT;
-      *varname = YAC_INTERP_SPMAP_VARNAME_DEFAULT;
-      *min_globa_id = YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT;
+      cell_area_config =
+        yac_spmap_cell_area_config_yac_new(
+          yac_values.data.map_values[0].data.dble_value);
     } else {
-      *sphere_radius = 0.0;
-      *filename = file_values.data.map_values[0].data.str_value;
-      *varname = file_values.data.map_values[1].data.str_value;
-      *min_globa_id = file_values.data.map_values[2].data.int_value;
-
-      // ensure that both file name and variable name are provided
-      YAML_ASSERT_F(
-        (*filename != NULL) && (*varname != NULL),
-        "incomplete information for read of %s cell areas "
-        "(filename: \"%s\" varname: \"%s\")",
-        type, *filename?*filename:"missing", *varname?*varname:"missing");
+      cell_area_config =
+        yac_spmap_cell_area_config_file_new(
+          file_values.data.map_values[0].data.str_value,
+          file_values.data.map_values[1].data.str_value,
+          file_values.data.map_values[2].data.int_value);
     }
   }
+
+  return cell_area_config;
 }
 
 DEF_INTERP_METHOD_PARAM(
@@ -660,33 +656,34 @@ DEF_INTERP_METHOD_PARAM(
 DEF_INTERP_METHOD(source_to_target_map,
 
   // extracting configuration from parameters read from file
-  double src_sphere_radius;
-  char const * src_filename;
-  char const * src_varname;
-  int src_min_global_id;
-  double tgt_sphere_radius;
-  char const * tgt_filename;
-  char const * tgt_varname;
-  int tgt_min_global_id;
-  get_spmap_cell_area_provider_parameters(
-    parameters[4].data.map_values[0], parameters[4].data.map_values[1],
-    &src_sphere_radius, &src_filename, &src_varname, &src_min_global_id,
-    routine_name, yaml_filename, "source");
-  get_spmap_cell_area_provider_parameters(
-    parameters[5].data.map_values[0], parameters[5].data.map_values[1],
-    &tgt_sphere_radius, &tgt_filename, &tgt_varname, &tgt_min_global_id,
-    routine_name, yaml_filename, "target");
+  double spread_distance = parameters[0].data.dble_value;
+  double max_search_distance = parameters[1].data.dble_value;
+  enum yac_interp_spmap_weight_type weight_type =
+    (enum yac_interp_spmap_weight_type)parameters[2].data.enum_value;
+  enum yac_interp_spmap_scale_type scale_type =
+    (enum yac_interp_spmap_scale_type)parameters[3].data.enum_value;
+  struct yac_spmap_cell_area_config * source_cell_area_config =
+    parse_cell_area_config_parameters(
+      parameters[4], routine_name, yaml_filename, "source");
+  struct yac_spmap_cell_area_config * target_cell_area_config =
+    parse_cell_area_config_parameters(
+      parameters[5], routine_name, yaml_filename, "target");
+  struct yac_spmap_scale_config * scale_config =
+    yac_spmap_scale_config_new(
+      scale_type, source_cell_area_config, target_cell_area_config);
+  yac_spmap_cell_area_config_delete(source_cell_area_config);
+  yac_spmap_cell_area_config_delete(target_cell_area_config);
+  struct yac_interp_spmap_config * default_config =
+    yac_interp_spmap_config_new(
+      spread_distance, max_search_distance, weight_type, scale_config);
+  yac_spmap_scale_config_delete(scale_config);
+  struct yac_spmap_overwrite_config ** overwrite_configs = NULL;
   // set configuration
-  DEF_INTERP_STACK_ADD(spmap,
-    parameters[0].data.dble_value,
-    parameters[1].data.dble_value,
-    (enum yac_interp_spmap_weight_type)parameters[2].data.enum_value,
-    (enum yac_interp_spmap_scale_type)parameters[3].data.enum_value,
-    src_sphere_radius, src_filename, src_varname, src_min_global_id,
-    tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id),
+  DEF_INTERP_STACK_ADD(spmap_ext, default_config, overwrite_configs)
+  yac_spmap_overwrite_configs_delete(overwrite_configs);
+  yac_interp_spmap_config_delete(default_config);,
 
-  // get configuration interpolation stack entry for writing them to
-  // a configuration file
+  // extracting configuration from parameters read from file
   enum yac_interp_spmap_weight_type weight_type;
   enum yac_interp_spmap_scale_type scale_type;
   DEF_INTERP_STACK_GET(spmap,
