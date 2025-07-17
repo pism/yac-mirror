@@ -1509,7 +1509,7 @@ static void yac_interp_stack_config_entry_get_spmap_cell_area_config(
       "ERROR(yac_interp_stack_config_entry_get_spmap_cell_area_config): "
       "invalid cell area configuration type (%s)", desc);
     case(YAC_INTERP_SPMAP_CELL_AREA_FILE): {
-      *sphere_radius = 0.0;
+      *sphere_radius = YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT;
       *filename = yac_spmap_cell_area_config_get_filename(config);
       *varname = yac_spmap_cell_area_config_get_varname(config);
       *min_global_id =
@@ -1518,9 +1518,9 @@ static void yac_interp_stack_config_entry_get_spmap_cell_area_config(
     }
     case(YAC_INTERP_SPMAP_CELL_AREA_YAC): {
       *sphere_radius = yac_spmap_cell_area_config_get_sphere_radius(config);
-      *filename = NULL;
-      *varname = NULL;
-      *min_global_id = 0;
+      *filename = YAC_INTERP_SPMAP_FILENAME_DEFAULT;
+      *varname = YAC_INTERP_SPMAP_VARNAME_DEFAULT;
+      *min_global_id = YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT;
       break;
     }
   }
