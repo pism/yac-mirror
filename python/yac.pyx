@@ -502,6 +502,7 @@ cdef extern from "yac.h":
 # helper functions for py interface (not in yac_interface.h)
 cdef extern void yac_cget_comp_size_c2py(int comp_id, int* size)
 cdef extern void yac_cget_comp_rank_c2py(int comp_id, int* rank)
+cdef extern void yac_cdefault_instance_defined_c2py(int* is_defined)
 cdef extern void yac_cget_instance_size_c2py(int comp_id, int* size)
 cdef extern void yac_cget_instance_rank_c2py(int comp_id, int* rank)
 
@@ -701,6 +702,7 @@ class YAC:
             if default_instance:
                 _logger.debug("init")
                 yac_cinit()
+                assert(YAC.default_instance_id_defined)
                 instance_id = yac_cget_default_instance_id()
             else:
                 _logger.debug("init_instance")
@@ -712,6 +714,7 @@ class YAC:
             if default_instance:
                 _logger.debug("init_comm")
                 yac_cinit_comm(MPI_Comm_f2c(comm))
+                assert(YAC.default_instance_id_defined)
                 instance_id = yac_cget_default_instance_id()
             else:
                 _logger.debug("init_comm_instance")
@@ -721,8 +724,25 @@ class YAC:
         self.owned_instance = True
 
     @_classproperty
+    def default_instance_id_defined(cls):
+        """
+        @returns True if default_instance_id is defined
+        """
+        cdef int is_defined
+        yac_cdefault_instance_defined_c2py(&is_defined)
+        return is_defined != 0
+
+    @_classproperty
     def default_instance(cls):
-        return cls.from_id(yac_cget_default_instance_id())
+        """
+        @see yac_cget_default_instance_id
+
+        @returns Default instance if exists, None if no default instance exists
+        """
+        if cls.default_instance_id_defined:
+            return cls.from_id(yac_cget_default_instance_id())
+        else:
+            return None  # cannot raise Exception here because this would break auto-completion
 
     @classmethod
     def from_id(cls, id):

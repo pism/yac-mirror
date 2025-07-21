@@ -318,10 +318,13 @@ static void yac_free_interp_stack_configs() {
 
 /* ---------------------------------------------------------------------- */
 
-static void check_default_instance_id(char const * routine_name) {
+static int default_instance_id_defined() {
+  return (default_instance_id != INT_MAX);
+}
 
+static void check_default_instance_id(char const * routine_name) {
   YAC_ASSERT_F(
-    default_instance_id != INT_MAX,
+    default_instance_id_defined(),
     "ERROR(%s): no default YAC instance is defined yet", routine_name)
 }
 
@@ -473,6 +476,10 @@ void yac_cinit_dummy( void ) {
 }
 
 /* ---------------------------------------------------------------------- */
+
+void yac_cdefault_instance_defined_c2py (int * is_defined) {
+  *is_defined = default_instance_id_defined();
+}
 
 /* internal routine to serve the Python interface
  * (helps to avoid issue with "from mpi4py import MPI")
@@ -666,7 +673,7 @@ void yac_cfinalize_instance(int yac_instance_id) {
 
 void yac_cfinalize () {
 
-  if (default_instance_id != INT_MAX)
+  if (default_instance_id_defined())
     yac_ccleanup_instance_(default_instance_id);
 
   /* cleanup close MPI */
