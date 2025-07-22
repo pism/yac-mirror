@@ -492,6 +492,12 @@ struct interp_method_parameter {
   DEF_INTERP_METHOD_GET_FUNC(NAME, FUNC_GET) \
   DEF_INTERP_METHOD_PARAM(NAME, __VA_ARGS__)
 
+#define DEF_INTERP_METHOD_NO_PARAM(YAML_NAME, UI_NAME) \
+  DEF_INTERP_METHOD(YAML_NAME, \
+    DEF_INTERP_STACK_ADD_NO_PARAM(UI_NAME), \
+    DEF_INTERP_STACK_GET_NO_PARAM(UI_NAME), \
+    DEF_BOOL_PARAM(dummy, 0))
+
 // interpolation method average
 DEF_INTERP_METHOD(average,
   DEF_INTERP_STACK_ADD(average,
@@ -781,10 +787,7 @@ DEF_INTERP_METHOD(check,
     YAC_MAX_ROUTINE_NAME_LENGTH))
 
 // interpolation method Bernstein Bezier
-DEF_INTERP_METHOD(bernstein_bezier,
-  DEF_INTERP_STACK_ADD_NO_PARAM(hcsbb),
-  DEF_INTERP_STACK_GET_NO_PARAM(hcsbb),
-  DEF_BOOL_PARAM(dummy, 0))
+DEF_INTERP_METHOD_NO_PARAM(bernstein_bezier, hcsbb)
 
 // interpolation method radial basis function
 DEF_INTERP_METHOD(rbf,
