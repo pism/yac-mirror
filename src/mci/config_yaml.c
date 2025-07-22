@@ -576,7 +576,7 @@ DEF_INTERP_METHOD(conservative,
     DEF_NAME_TYPE_PAIR(fracarea, YAC_INTERP_CONSERV_FRACAREA),
     DEF_NAME_TYPE_PAIR(destarea, YAC_INTERP_CONSERV_DESTAREA)))
 
-static void get_spmap_parameters(
+static void get_spmap_cell_area_provider_parameters(
   interp_method_parameter_value yac_values,
   interp_method_parameter_value file_values,
   double * sphere_radius, char const ** filename, char const ** varname,
@@ -638,6 +638,8 @@ DEF_INTERP_METHOD_PARAM(
 
 // interpolation method source to target mapping
 DEF_INTERP_METHOD(source_to_target_map,
+
+  // extracting configuration from parameters read from file
   double src_sphere_radius;
   char const * src_filename;
   char const * src_varname;
@@ -646,14 +648,15 @@ DEF_INTERP_METHOD(source_to_target_map,
   char const * tgt_filename;
   char const * tgt_varname;
   int tgt_min_global_id;
-  get_spmap_parameters(
+  get_spmap_cell_area_provider_parameters(
     parameters[4].data.map_values[0], parameters[4].data.map_values[1],
     &src_sphere_radius, &src_filename, &src_varname, &src_min_global_id,
     routine_name, yaml_filename, "source");
-  get_spmap_parameters(
+  get_spmap_cell_area_provider_parameters(
     parameters[5].data.map_values[0], parameters[5].data.map_values[1],
     &tgt_sphere_radius, &tgt_filename, &tgt_varname, &tgt_min_global_id,
     routine_name, yaml_filename, "target");
+  // set configuration
   DEF_INTERP_STACK_ADD(spmap,
     parameters[0].data.dble_value,
     parameters[1].data.dble_value,
@@ -661,6 +664,9 @@ DEF_INTERP_METHOD(source_to_target_map,
     (enum yac_interp_spmap_scale_type)parameters[3].data.enum_value,
     src_sphere_radius, src_filename, src_varname, src_min_global_id,
     tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id),
+
+  // get configuration interpolation stack entry for writing them to
+  // a configuration file
   enum yac_interp_spmap_weight_type weight_type;
   enum yac_interp_spmap_scale_type scale_type;
   DEF_INTERP_STACK_GET(spmap,
@@ -679,6 +685,26 @@ DEF_INTERP_METHOD(source_to_target_map,
   parameter_values[1].data.dble_value /= YAC_RAD;
   parameter_values[2].data.enum_value = (int)weight_type;
   parameter_values[3].data.enum_value = (int)scale_type;,
+
+  // define parameters:
+  // parameter_values[0]       spread_distance
+  // parameter_values[1]       max_search_distance
+  // parameter_values[2]       weighted
+  // parameter_values[3]       scale
+  // parameter_values[4]       src_cell_area
+  // parameter_values[4][0]                 .yac
+  // parameter_values[4][0][0]                  .sphere_radius
+  // parameter_values[4][1]                 .file
+  // parameter_values[4][1][0]                   .filename
+  // parameter_values[4][1][1]                   .varname
+  // parameter_values[4][1][2]                   .min_global_id
+  // parameter_values[5]       tgt_cell_area
+  // parameter_values[5][0]                 .yac
+  // parameter_values[5][0][0]                  .sphere_radius
+  // parameter_values[5][1]                 .file
+  // parameter_values[5][1][0]                   .filename
+  // parameter_values[5][1][1]                   .varname
+  // parameter_values[5][1][2]                   .min_global_id
   DEF_DEG_PARAM(
     spread_distance, YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT, 0.0, 89.9999),
   DEF_DEG_PARAM(
