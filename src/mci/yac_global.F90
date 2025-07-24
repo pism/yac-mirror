@@ -11544,11 +11544,131 @@ subroutine yac_fadd_interp_stack_config_conservative( &
 
 end subroutine yac_fadd_interp_stack_config_conservative
 
+subroutine yac_fget_spmap_overwrite_config_bnd_circle ( &
+    center_lon, center_lat, inc_angle, overwrite_config_id, &
+    spread_distance, max_search_distance, weight_type)
+
+  use yac, dummy => yac_fget_spmap_overwrite_config_bnd_circle
+
+  implicit none
+
+  interface
+
+     subroutine yac_cget_spmap_overwrite_config_c(overwrite_config_id) &
+          bind ( c, name='yac_cget_spmap_overwrite_config' )
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ) :: overwrite_config_id
+
+     end subroutine yac_cget_spmap_overwrite_config_c
+
+     subroutine yac_cset_spmap_overwrite_config_src_point_selection_c( &
+          overwrite_config_id, center_lon, center_lat, inc_angle) &
+          bind ( c, name='yac_cset_spmap_overwrite_config_src_point_selection_bnd_circle' )
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
+
+       integer ( kind=c_int ), value :: overwrite_config_id
+       real ( kind=c_double ), value :: center_lon
+       real ( kind=c_double ), value :: center_lat
+       real ( kind=c_double ), value :: inc_angle
+
+     end subroutine yac_cset_spmap_overwrite_config_src_point_selection_c
+
+     subroutine yac_cset_spmap_overwrite_config_spread_distance_c( &
+          overwrite_config_id, spread_distance) &
+          bind ( c, name='yac_cset_spmap_overwrite_config_spread_distance' )
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
+
+       integer ( kind=c_int ), value :: overwrite_config_id
+       real ( kind=c_double ), value :: spread_distance
+
+     end subroutine yac_cset_spmap_overwrite_config_spread_distance_c
+
+     subroutine yac_cset_spmap_overwrite_config_max_search_distance_c( &
+          overwrite_config_id, max_search_distance) &
+          bind ( c, name='yac_cset_spmap_overwrite_config_max_search_distance' )
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
+
+       integer ( kind=c_int ), value :: overwrite_config_id
+       real ( kind=c_double ), value :: max_search_distance
+
+     end subroutine yac_cset_spmap_overwrite_config_max_search_distance_c
+
+     subroutine yac_cset_spmap_overwrite_config_weight_type_c( &
+          overwrite_config_id, weight_type) &
+          bind ( c, name='yac_cset_spmap_overwrite_config_weight_type' )
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ), value :: overwrite_config_id
+       integer ( kind=c_int ), value :: weight_type
+
+     end subroutine yac_cset_spmap_overwrite_config_weight_type_c
+
+  end interface
+
+  double precision, intent(in)           :: center_lon
+  double precision, intent(in)           :: center_lat
+  double precision, intent(in)           :: inc_angle
+  integer, intent(out)                   :: overwrite_config_id
+  double precision, intent(in), optional :: spread_distance
+  double precision, intent(in), optional :: max_search_distance
+  integer, intent(in), optional          :: weight_type
+
+  integer ( kind = c_int ) :: c_overwrite_config_id
+
+  call yac_cget_spmap_overwrite_config_c(c_overwrite_config_id)
+
+  call  yac_cset_spmap_overwrite_config_src_point_selection_c( &
+    c_overwrite_config_id, center_lon, center_lat, inc_angle)
+  if (present(spread_distance)) then
+    call yac_cset_spmap_overwrite_config_spread_distance_c( &
+      c_overwrite_config_id, spread_distance)
+  end if
+  if (present(max_search_distance)) then
+    call yac_cset_spmap_overwrite_config_max_search_distance_c( &
+      c_overwrite_config_id, max_search_distance)
+  end if
+  if (present(weight_type)) then
+    call yac_cset_spmap_overwrite_config_weight_type_c( &
+      c_overwrite_config_id, weight_type)
+  end if
+
+  overwrite_config_id = int(c_overwrite_config_id)
+
+end subroutine yac_fget_spmap_overwrite_config_bnd_circle
+
+subroutine yac_ffree_spmap_overwrite_config_bnd_circle ( &
+    overwrite_config_id )
+
+  use yac, dummy => yac_ffree_spmap_overwrite_config_bnd_circle
+
+  implicit none
+
+  interface
+
+     subroutine yac_cfree_spmap_overwrite_config_c(overwrite_config_id) &
+          bind ( c, name='yac_cfree_spmap_overwrite_config' )
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ), value :: overwrite_config_id
+
+     end subroutine yac_cfree_spmap_overwrite_config_c
+
+  end interface
+
+  integer, intent(in) :: overwrite_config_id
+
+  CALL yac_cfree_spmap_overwrite_config_c(overwrite_config_id)
+
+end subroutine yac_ffree_spmap_overwrite_config_bnd_circle
+
 subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
      spread_distance, max_search_distance, weight_type, scale_type,   &
      src_sphere_radius, src_filename, src_varname, src_min_global_id, &
-     tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id)
+     tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id, &
+     overwrite_config_ids)
 
+  use, intrinsic :: iso_c_binding, only : c_ptr, c_null_ptr, c_loc
   use yac, dummy => yac_fadd_interp_stack_config_spmap
 
   implicit none
@@ -11559,9 +11679,10 @@ subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
           interp_stack_config_id, spread_distance,                         &
           max_search_distance, weight_type, scale_type,                    &
           src_sphere_radius, src_filename, src_varname, src_min_global_id, &
-          tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id) &
+          tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id, &
+          overwrite_config_ids, overwrite_config_count) &
           bind ( c, name='yac_cadd_interp_stack_config_spmap_f2c' )
-       use, intrinsic :: iso_c_binding, only : c_int, c_double, c_char
+       use, intrinsic :: iso_c_binding, only : c_int, c_double, c_char, c_ptr
 
        integer ( kind=c_int ), value         :: interp_stack_config_id
        real ( kind=c_double ), value         :: spread_distance
@@ -11576,6 +11697,8 @@ subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
        character (kind=c_char), dimension(*) :: tgt_filename
        character (kind=c_char), dimension(*) :: tgt_varname
        integer ( kind=c_int ), value         :: tgt_min_global_id
+       type ( c_ptr ), value                 :: overwrite_config_ids
+       integer ( kind=c_int ), value         :: overwrite_config_count
 
      end subroutine yac_cadd_interp_stack_config_spmap_c
 
@@ -11594,12 +11717,32 @@ subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
   character (len=*), intent(in) :: tgt_filename
   character (len=*), intent(in) :: tgt_varname
   integer, intent(in)           :: tgt_min_global_id
+  integer, optional, intent(in) :: overwrite_config_ids(:)
+
+  integer (kind=c_int), allocatable, target :: c_overwrite_config_ids(:)
+  type ( c_ptr ) :: ptr_overwrite_config_ids
+  integer :: overwrite_config_count
+
+  if (present(overwrite_config_ids)) then
+    overwrite_config_count = SIZE(overwrite_config_ids)
+    allocate(c_overwrite_config_ids(overwrite_config_count))
+    c_overwrite_config_ids = int(overwrite_config_ids, c_int)
+  else
+    overwrite_config_count = 0;
+  end if
+
+  if (overwrite_config_count > 0) then
+    ptr_overwrite_config_ids = c_loc(c_overwrite_config_ids(1))
+  else
+    ptr_overwrite_config_ids = c_null_ptr
+  end if
 
   call yac_cadd_interp_stack_config_spmap_c(                              &
          interp_stack_config_id, spread_distance,                         &
          max_search_distance, weight_type, scale_type,                    &
          src_sphere_radius, src_filename, src_varname, src_min_global_id, &
-         tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id)
+         tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id, &
+         ptr_overwrite_config_ids, overwrite_config_count)
 
 end subroutine yac_fadd_interp_stack_config_spmap
 

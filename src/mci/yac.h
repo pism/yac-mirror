@@ -3275,6 +3275,144 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
 
 /* -------------------------------------------------------------------------------- */
 
+/** Get an extended source point mapping interpolation configuration
+     @param[out] ext_spmap_config_id extended source point mapping
+                                     interpolation configuration
+ */
+     void yac_cget_ext_spmap_config(int * ext_spmap_config_id);
+
+/** Frees an extended source point mapping interpolation configuration
+     @param[in] ext_spmap_config_id
+ */
+     void yac_cfree_ext_spmap_config(int ext_spmap_config_id);
+
+/** Sets the spread distance
+     @param[out] ext_spmap_config_id extended source point mapping
+                                     interpolation configuration
+     @param[in]  spread_distance     spread distance
+ */
+     void yac_cset_ext_spmap_config_spread_distance(
+          int ext_spmap_config_id, double spread_distance);
+
+/** Sets the maximum search distance
+     @param[out] ext_spmap_config_id extended source point mapping
+                                     interpolation configuration
+     @param[in]  max_search_distance maximum search distance
+ */
+     void yac_cset_ext_spmap_config_max_search_distance(
+          int ext_spmap_config_id, double max_search_distance);
+
+/** Sets the weightening type
+     @param[out] ext_spmap_config_id extended source point mapping
+                                     interpolation configuration
+     @param[in]  weight_type         weightening type
+ */
+     void yac_cset_ext_spmap_config_weight_type(
+          int ext_spmap_config_id, int weight_type);
+
+/** Sets the scaling type
+     @param[out] ext_spmap_config_id extended source point mapping
+                                     interpolation configuration
+     @param[in]  scale_type          scaling type
+ */
+     void yac_cset_ext_spmap_config_scale_type(
+          int ext_spmap_config_id, int scale_type);
+
+/** enables the computation of the source cell areas by yac for the scaling
+     @param[out] ext_spmap_config_id extended source point mapping
+                                     interpolation configuration
+     @param[in]  sphere_radius       sphere radius to be used for
+                                     area computation
+ */
+     void yac_cset_ext_spmap_config_src_cell_area_config_yac(
+          int ext_spmap_config_id, double sphere_radius);
+
+/** enables the computation of the target cell areas by yac
+     @param[out] ext_spmap_config_id extended source point mapping
+                                     interpolation configuration
+     @param[in]  sphere_radius       sphere radius to be used for
+                                     area computation
+ */
+     void yac_cset_ext_spmap_config_tgt_cell_area_config_yac(
+          int ext_spmap_config_id, double sphere_radius);
+
+/** enables the reading of the source cell areas for the scaling
+     @param[out] ext_spmap_config_id extended source point mapping
+                                     interpolation configuration
+     @param[in]  filename            netCDF file contain the cell areas
+     @param[in]  varname             variable name of cell areas
+     @param[in]  min_global_id       minimum global id used to map global cell
+                                     ids to values in the netCDF file
+ */
+     void yac_cset_ext_spmap_config_src_cell_area_config_file(
+          int ext_spmap_config_id, char const * filename,
+          char const * varname, int min_global_id);
+
+/** enables the reading of the target cell areas for the scaling
+     @param[out] ext_spmap_config_id extended source point mapping
+                                     interpolation configuration
+     @param[in]  filename            netCDF file contain the cell areas
+     @param[in]  varname             variable name of cell areas
+     @param[in]  min_global_id       minimum global id used to map global cell
+                                     ids to values in the netCDF file
+ */
+     void yac_cset_ext_spmap_config_tgt_cell_area_config_file(
+          int ext_spmap_config_id, char const * filename,
+          char const * varname, int min_global_id);
+
+
+/** Get an source point mapping interpolation overwrite configuration
+     @param[out] spmap_overwrite_config_id source point mapping interpolation
+                                           overwrite configuration
+ */
+     void yac_cget_spmap_overwrite_config(int * spmap_overwrite_config_id);
+
+/** Frees an source point mapping interpolation overwrite configuration
+     @param[in] spmap_overwrite_config_id
+ */
+     void yac_cfree_spmap_overwrite_config(int spmap_overwrite_config_id);
+
+/** Sets the source point selection method to a bounding circle
+     @param[out] spmap_overwrite_config_id source point mapping interpolation
+                                           overwrite configuration
+     @param[in]  center_lon longitude coordinate of the center of the
+                            bounding circle (in radians)
+     @param[in]  center_lat latitude coordinate of the center of the
+                            bounding circle (in radians)
+     @param[in]  inc_angle  the angle between center vector and a vector
+                            pointing to any point on the bounding circle
+                            (in radians)
+ */
+     void yac_cset_spmap_overwrite_config_src_point_selection_bnd_circle(
+          int spmap_overwrite_config_id, double center_lon, double center_lat,
+          double inc_angle);
+
+/** Sets the spread distance
+     @param[out] spmap_overwrite_config_id source point mapping interpolation
+                                           overwrite configuration
+     @param[in]  spread_distance           spread distance
+ */
+     void yac_cset_spmap_overwrite_config_spread_distance(
+          int spmap_overwrite_config_id, double spread_distance);
+
+/** Sets the maximum search distance
+     @param[out] spmap_overwrite_config_id source point mapping interpolation
+                                           overwrite configuration
+     @param[in]  max_search_distance       maximum search distance
+ */
+     void yac_cset_spmap_overwrite_config_max_search_distance(
+          int spmap_overwrite_config_id, double max_search_distance);
+
+/** Sets the weightening type
+     @param[out] spmap_overwrite_config_id source point mapping interpolation
+                                           overwrite configuration
+     @param[in]  weight_type               weightening type
+ */
+     void yac_cset_spmap_overwrite_config_weight_type(
+          int spmap_overwrite_config_id, int weight_type);
+
+/* -------------------------------------------------------------------------------- */
+
 /** gets an empty stack trace
      @param[out] interp_stack_config_id interpolation stack
 */
@@ -3388,6 +3526,19 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
        char const * tgt_filename,
        char const * tgt_varname,
        int tgt_min_global_id);
+
+/** adds source point mapping interpolation with extended configuration options
+    to the bottom of an interpolation stack
+     @param[in] interp_stack_config_id       interpolation stack
+     @param[in] ext_spmap_config_id          main configuration
+     @param[in] spmap_overwrite_config_ids   overwrite configurations
+     @param[in] spmap_overwrite_config_count number of overwrite configurations
+*/
+     void yac_cadd_interp_stack_config_spmap_ext(
+       int interp_stack_config_id,
+       int ext_spmap_config_id,
+       int * spmap_overwrite_config_ids,
+       int spmap_overwrite_config_count);
 
 /** adds HCSBB interpolation to the bottom of an interpolation stack
      @param[in] interp_stack_config_id interpolation stack

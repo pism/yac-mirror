@@ -176,6 +176,46 @@ struct yac_ext_couple_config {
   int use_raw_exchange;
 };
 
+struct cell_area_config {
+  enum yac_interp_spmap_cell_area_provider type;
+  union {
+    struct {
+      double sphere_radius;
+    } yac;
+    struct {
+      char * filename;
+      char * varname;
+      int min_global_id;
+    } file;
+  } data;
+};
+
+struct yac_ext_spmap_config {
+
+  double spread_distance;
+  double max_search_distance;
+  enum yac_interp_spmap_weight_type weight_type;
+  enum yac_interp_spmap_scale_type scale_type;
+
+  struct cell_area_config src_cell_area_config, tgt_cell_area_config;
+};
+
+struct yac_ext_spmap_config_overwrite_config {
+
+  struct {
+    enum yac_point_selection_type type;
+    union {
+      struct {
+        double center_lon, center_lat, inc_angle;
+      } bnd_circle;
+    } data;
+  } src_point_selection;
+
+  double spread_distance;
+  double max_search_distance;
+  enum yac_interp_spmap_weight_type weight_type;
+};
+
 /**
  * gives a unique index for a given pointer
  * @param[in] pointer
@@ -5055,6 +5095,291 @@ void yac_cadd_interp_stack_config_conservative(
     (enum yac_interp_method_conserv_normalisation)normalisation);
 }
 
+void yac_cget_ext_spmap_config(int * ext_spmap_config_id) {
+
+  struct yac_ext_spmap_config * ext_spmap_config =
+    xmalloc(1 * sizeof(*ext_spmap_config));
+
+  ext_spmap_config->spread_distance =
+    YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT;
+  ext_spmap_config->max_search_distance =
+    YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT;
+  ext_spmap_config->weight_type =
+    YAC_INTERP_SPMAP_WEIGHTED_DEFAULT;
+  ext_spmap_config->scale_type =
+    YAC_INTERP_SPMAP_SCALE_TYPE_DEFAULT;
+
+  ext_spmap_config->src_cell_area_config.type =
+    YAC_INTERP_SPMAP_CELL_AREA_YAC;
+  ext_spmap_config->src_cell_area_config.data.yac.sphere_radius =
+    YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT;
+  ext_spmap_config->tgt_cell_area_config.type =
+    YAC_INTERP_SPMAP_CELL_AREA_YAC;
+  ext_spmap_config->tgt_cell_area_config.data.yac.sphere_radius =
+    YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT;
+
+  *ext_spmap_config_id = yac_pointer_to_unique_id(ext_spmap_config);
+}
+
+void yac_cfree_ext_spmap_config(int ext_spmap_config_id) {
+
+  struct yac_ext_spmap_config * ext_spmap_config =
+    yac_unique_id_to_pointer(
+      ext_spmap_config_id, "ext_spmap_config_id");
+
+  if (ext_spmap_config->src_cell_area_config.type ==
+      YAC_INTERP_SPMAP_CELL_AREA_FILE) {
+    free(ext_spmap_config->src_cell_area_config.data.file.filename);
+    free(ext_spmap_config->src_cell_area_config.data.file.varname);
+  }
+  if (ext_spmap_config->tgt_cell_area_config.type ==
+      YAC_INTERP_SPMAP_CELL_AREA_FILE) {
+    free(ext_spmap_config->tgt_cell_area_config.data.file.filename);
+    free(ext_spmap_config->tgt_cell_area_config.data.file.varname);
+  }
+
+  free(ext_spmap_config);
+}
+
+void yac_cset_ext_spmap_config_spread_distance(
+  int ext_spmap_config_id, double spread_distance) {
+
+  struct yac_ext_spmap_config * ext_spmap_config =
+    yac_unique_id_to_pointer(
+      ext_spmap_config_id, "ext_spmap_config_id");
+
+  ext_spmap_config->spread_distance = spread_distance;
+}
+
+void yac_cset_ext_spmap_config_max_search_distance(
+  int ext_spmap_config_id, double max_search_distance) {
+
+  struct yac_ext_spmap_config * ext_spmap_config =
+    yac_unique_id_to_pointer(
+      ext_spmap_config_id, "ext_spmap_config_id");
+
+  ext_spmap_config->max_search_distance = max_search_distance;
+}
+
+void yac_cset_ext_spmap_config_weight_type(
+    int ext_spmap_config_id, int weight_type) {
+
+  struct yac_ext_spmap_config * ext_spmap_config =
+    yac_unique_id_to_pointer(
+      ext_spmap_config_id, "ext_spmap_config_id");
+
+  YAC_ASSERT(
+    (weight_type == YAC_INTERP_SPMAP_AVG) ||
+    (weight_type == YAC_INTERP_SPMAP_DIST),
+    "ERROR(yac_cset_ext_spmap_config_weight_type): invalid weight type");
+
+  ext_spmap_config->weight_type =
+    (enum yac_interp_spmap_weight_type)weight_type;
+}
+
+void yac_cset_ext_spmap_config_scale_type(
+  int ext_spmap_config_id, int scale_type) {
+
+  struct yac_ext_spmap_config * ext_spmap_config =
+    yac_unique_id_to_pointer(
+      ext_spmap_config_id, "ext_spmap_config_id");
+
+  YAC_ASSERT(
+    (scale_type == YAC_INTERP_SPMAP_NONE) ||
+    (scale_type == YAC_INTERP_SPMAP_SRCAREA) ||
+    (scale_type == YAC_INTERP_SPMAP_INVTGTAREA) ||
+    (scale_type == YAC_INTERP_SPMAP_FRACAREA),
+    "ERROR(yac_cset_ext_spmap_config_scale_type): invalid scaling type");
+
+  ext_spmap_config->scale_type =
+    (enum yac_interp_spmap_scale_type)scale_type;
+}
+
+void yac_cset_ext_spmap_config_src_cell_area_config_yac(
+  int ext_spmap_config_id, double sphere_radius) {
+
+  struct yac_ext_spmap_config * ext_spmap_config =
+    yac_unique_id_to_pointer(
+      ext_spmap_config_id, "ext_spmap_config_id");
+
+  if (ext_spmap_config->src_cell_area_config.type ==
+      YAC_INTERP_SPMAP_CELL_AREA_FILE) {
+    free(ext_spmap_config->src_cell_area_config.data.file.filename);
+    free(ext_spmap_config->src_cell_area_config.data.file.varname);
+  }
+
+  ext_spmap_config->src_cell_area_config.type =
+    YAC_INTERP_SPMAP_CELL_AREA_YAC;
+  ext_spmap_config->src_cell_area_config.data.yac.sphere_radius = sphere_radius;
+}
+
+void yac_cset_ext_spmap_config_tgt_cell_area_config_yac(
+  int ext_spmap_config_id, double sphere_radius) {
+
+  struct yac_ext_spmap_config * ext_spmap_config =
+    yac_unique_id_to_pointer(
+      ext_spmap_config_id, "ext_spmap_config_id");
+
+  if (ext_spmap_config->tgt_cell_area_config.type ==
+      YAC_INTERP_SPMAP_CELL_AREA_FILE) {
+    free(ext_spmap_config->tgt_cell_area_config.data.file.filename);
+    free(ext_spmap_config->tgt_cell_area_config.data.file.varname);
+  }
+
+  ext_spmap_config->tgt_cell_area_config.type =
+    YAC_INTERP_SPMAP_CELL_AREA_YAC;
+  ext_spmap_config->tgt_cell_area_config.data.yac.sphere_radius = sphere_radius;
+}
+
+void yac_cset_ext_spmap_config_src_cell_area_config_file(
+  int ext_spmap_config_id, char const * filename,
+  char const * varname, int min_global_id) {
+
+  struct yac_ext_spmap_config * ext_spmap_config =
+    yac_unique_id_to_pointer(
+      ext_spmap_config_id, "ext_spmap_config_id");
+
+  YAC_ASSERT(
+    (filename != NULL) && (*filename != '\0'),
+    "ERROR(yac_cset_ext_spmap_config_src_cell_area_config_file): "
+    "missing file name");
+
+  YAC_ASSERT(
+    (varname != NULL) && (*varname != '\0'),
+    "ERROR(yac_cset_ext_spmap_config_src_cell_area_config_file): "
+    "missing variable name");
+
+  if (ext_spmap_config->src_cell_area_config.type ==
+      YAC_INTERP_SPMAP_CELL_AREA_FILE) {
+    free(ext_spmap_config->src_cell_area_config.data.file.filename);
+    free(ext_spmap_config->src_cell_area_config.data.file.varname);
+  }
+
+  ext_spmap_config->src_cell_area_config.type =
+    YAC_INTERP_SPMAP_CELL_AREA_FILE;
+  ext_spmap_config->src_cell_area_config.data.file.filename =
+    strdup(filename);
+  ext_spmap_config->src_cell_area_config.data.file.varname =
+    strdup(varname);
+  ext_spmap_config->src_cell_area_config.data.file.min_global_id =
+    min_global_id;
+}
+
+void yac_cset_ext_spmap_config_tgt_cell_area_config_file(
+  int ext_spmap_config_id, char const * filename,
+  char const * varname, int min_global_id) {
+
+  struct yac_ext_spmap_config * ext_spmap_config =
+    yac_unique_id_to_pointer(
+      ext_spmap_config_id, "ext_spmap_config_id");
+
+  YAC_ASSERT(
+    (filename != NULL) && (*filename != '\0'),
+    "ERROR(yac_cset_ext_spmap_config_tgt_cell_area_config_file): "
+    "missing file name");
+
+  YAC_ASSERT(
+    (varname != NULL) && (*varname != '\0'),
+    "ERROR(yac_cset_ext_spmap_config_tgt_cell_area_config_file): "
+    "missing variable name");
+
+  if (ext_spmap_config->tgt_cell_area_config.type ==
+      YAC_INTERP_SPMAP_CELL_AREA_FILE) {
+    free(ext_spmap_config->tgt_cell_area_config.data.file.filename);
+    free(ext_spmap_config->tgt_cell_area_config.data.file.varname);
+  }
+
+  ext_spmap_config->tgt_cell_area_config.type =
+    YAC_INTERP_SPMAP_CELL_AREA_FILE;
+  ext_spmap_config->tgt_cell_area_config.data.file.filename =
+    strdup(filename);
+  ext_spmap_config->tgt_cell_area_config.data.file.varname =
+    strdup(varname);
+  ext_spmap_config->tgt_cell_area_config.data.file.min_global_id =
+    min_global_id;
+}
+
+void yac_cget_spmap_overwrite_config(int * spmap_overwrite_config_id) {
+
+  struct yac_ext_spmap_config_overwrite_config * spmap_overwrite_config =
+    xmalloc(1 * sizeof(*spmap_overwrite_config));
+
+  spmap_overwrite_config->src_point_selection.type =
+    YAC_POINT_SELECTION_TYPE_EMPTY;
+
+  spmap_overwrite_config->spread_distance =
+    YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT;
+  spmap_overwrite_config->max_search_distance =
+    YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT;
+  spmap_overwrite_config->weight_type =
+    YAC_INTERP_SPMAP_WEIGHTED_DEFAULT;
+
+  *spmap_overwrite_config_id = yac_pointer_to_unique_id(spmap_overwrite_config);
+}
+
+void yac_cfree_spmap_overwrite_config(int spmap_overwrite_config_id) {
+
+  struct yac_ext_spmap_config_overwrite_config * spmap_overwrite_config =
+    yac_unique_id_to_pointer(
+      spmap_overwrite_config_id, "spmap_overwrite_config_id");
+
+  free(spmap_overwrite_config);
+}
+
+void yac_cset_spmap_overwrite_config_src_point_selection_bnd_circle(
+  int spmap_overwrite_config_id, double center_lon, double center_lat,
+  double inc_angle) {
+
+  struct yac_ext_spmap_config_overwrite_config * spmap_overwrite_config =
+    yac_unique_id_to_pointer(
+      spmap_overwrite_config_id, "spmap_overwrite_config_id");
+
+  spmap_overwrite_config->src_point_selection.type =
+    YAC_POINT_SELECTION_TYPE_BND_CIRCLE;
+  spmap_overwrite_config->src_point_selection.data.bnd_circle.center_lon =
+    center_lon;
+  spmap_overwrite_config->src_point_selection.data.bnd_circle.center_lat =
+    center_lat;
+  spmap_overwrite_config->src_point_selection.data.bnd_circle.inc_angle =
+    inc_angle;
+}
+
+void yac_cset_spmap_overwrite_config_spread_distance(
+  int spmap_overwrite_config_id, double spread_distance) {
+
+  struct yac_ext_spmap_config_overwrite_config * spmap_overwrite_config =
+    yac_unique_id_to_pointer(
+      spmap_overwrite_config_id, "spmap_overwrite_config_id");
+
+  spmap_overwrite_config->spread_distance = spread_distance;
+}
+
+void yac_cset_spmap_overwrite_config_max_search_distance(
+  int spmap_overwrite_config_id, double max_search_distance) {
+
+  struct yac_ext_spmap_config_overwrite_config * spmap_overwrite_config =
+    yac_unique_id_to_pointer(
+      spmap_overwrite_config_id, "spmap_overwrite_config_id");
+
+  spmap_overwrite_config->max_search_distance = max_search_distance;
+}
+
+void yac_cset_spmap_overwrite_config_weight_type(
+  int spmap_overwrite_config_id, int weight_type) {
+
+  struct yac_ext_spmap_config_overwrite_config * spmap_overwrite_config =
+    yac_unique_id_to_pointer(
+      spmap_overwrite_config_id, "spmap_overwrite_config_id");
+
+  YAC_ASSERT(
+    (weight_type == YAC_INTERP_SPMAP_AVG) ||
+    (weight_type == YAC_INTERP_SPMAP_DIST),
+    "ERROR(yac_cset_spmap_overwrite_config_weight_type): invalid weight type");
+
+  spmap_overwrite_config->weight_type =
+    (enum yac_interp_spmap_weight_type)weight_type;
+}
+
 void yac_cadd_interp_stack_config_spmap(
   int interp_stack_config_id, double spread_distance,
   double max_search_distance, int weight_type, int scale_type,
@@ -5089,24 +5414,201 @@ void yac_cadd_interp_stack_config_spmap(
     tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id);
 }
 
+static struct yac_spmap_cell_area_config *
+  generate_cell_area_config(struct cell_area_config config) {
+
+  struct yac_spmap_cell_area_config * cell_area_config = NULL;
+
+  switch (config.type) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(generate_cell_area_config): invalid cell area config type");
+    case (YAC_INTERP_SPMAP_CELL_AREA_YAC): {
+      cell_area_config =
+        yac_spmap_cell_area_config_yac_new(config.data.yac.sphere_radius);
+      break;
+    };
+    case (YAC_INTERP_SPMAP_CELL_AREA_FILE): {
+      cell_area_config =
+        yac_spmap_cell_area_config_file_new(
+          config.data.file.filename, config.data.file.varname,
+          (yac_int)config.data.file.min_global_id);
+      break;
+    };
+  }
+
+  return cell_area_config;
+}
+
+static struct yac_spmap_overwrite_config * generate_overwrite_config(
+  int spmap_overwrite_config_id) {
+
+  struct yac_ext_spmap_config_overwrite_config * ext_spmap_overwrite_config =
+    yac_unique_id_to_pointer(
+      spmap_overwrite_config_id, "spmap_overwrite_config_id");
+
+  struct yac_point_selection * src_point_selection;
+
+  YAC_ASSERT(
+    ext_spmap_overwrite_config->src_point_selection.type !=
+    YAC_POINT_SELECTION_TYPE_EMPTY,
+    "ERROR(generate_overwrite_config): missing point selection type");
+
+  switch(ext_spmap_overwrite_config->src_point_selection.type) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(generate_overwrite_config): invalid point selection type");
+    case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE): {
+      src_point_selection =
+        yac_point_selection_bnd_circle_new(
+          ext_spmap_overwrite_config->src_point_selection.data.
+            bnd_circle.center_lon,
+          ext_spmap_overwrite_config->src_point_selection.data.
+            bnd_circle.center_lat,
+          ext_spmap_overwrite_config->src_point_selection.data.
+            bnd_circle.inc_angle);
+      break;
+    }
+  }
+
+  struct yac_interp_spmap_config * spmap_config =
+    yac_interp_spmap_config_new(
+      ext_spmap_overwrite_config->spread_distance,
+      ext_spmap_overwrite_config->max_search_distance,
+      ext_spmap_overwrite_config->weight_type, NULL);
+
+  struct yac_spmap_overwrite_config * overwrite_config =
+    yac_spmap_overwrite_config_new(src_point_selection, spmap_config);
+
+  yac_interp_spmap_config_delete(spmap_config);
+  yac_point_selection_delete(src_point_selection);
+
+  return overwrite_config;
+}
+
+void yac_cadd_interp_stack_config_spmap_ext(
+  int interp_stack_config_id, int ext_spmap_config_id,
+  int * spmap_overwrite_config_ids, int spmap_overwrite_config_count) {
+
+  struct yac_interp_stack_config * interp_stack_config =
+    yac_unique_id_to_pointer(
+      interp_stack_config_id, "interp_stack_config_id");
+
+  struct yac_ext_spmap_config * ext_spmap_config =
+    yac_unique_id_to_pointer(
+      ext_spmap_config_id, "ext_spmap_config_id");
+
+  struct yac_spmap_cell_area_config * src_cell_area_config =
+    generate_cell_area_config(ext_spmap_config->src_cell_area_config);
+  struct yac_spmap_cell_area_config * tgt_cell_area_config =
+    generate_cell_area_config(ext_spmap_config->tgt_cell_area_config);
+
+  struct yac_spmap_scale_config * scale_config =
+    yac_spmap_scale_config_new(
+      ext_spmap_config->scale_type, src_cell_area_config, tgt_cell_area_config);
+
+  yac_spmap_cell_area_config_delete(tgt_cell_area_config);
+  yac_spmap_cell_area_config_delete(src_cell_area_config);
+
+  struct yac_interp_spmap_config * spmap_config =
+    yac_interp_spmap_config_new(
+      ext_spmap_config->spread_distance, ext_spmap_config->max_search_distance,
+      ext_spmap_config->weight_type, scale_config);
+
+  struct yac_spmap_overwrite_config ** overwrite_configs =
+    (spmap_overwrite_config_count > 0)?
+      xcalloc(
+        ((size_t)spmap_overwrite_config_count + 1),
+        sizeof(*overwrite_configs)):NULL;
+
+  for (int i = 0; i < spmap_overwrite_config_count; ++i)
+    overwrite_configs[i] =
+      generate_overwrite_config(spmap_overwrite_config_ids[i]);
+
+  yac_interp_stack_config_add_spmap_ext(
+    interp_stack_config, spmap_config, overwrite_configs);
+
+  for (int i = 0; i < spmap_overwrite_config_count; ++i)
+    yac_spmap_overwrite_config_delete(overwrite_configs[i]);
+  free(overwrite_configs);
+  yac_interp_spmap_config_delete(spmap_config);
+  yac_spmap_scale_config_delete(scale_config);
+}
+
 void yac_cadd_interp_stack_config_spmap_f2c(
   int interp_stack_config_id, double spread_distance,
   double max_search_distance, int weight_type, int scale_type,
   double src_sphere_radius, char const * src_filename,
   char const * src_varname, int src_min_global_id,
   double tgt_sphere_radius, char const * tgt_filename,
-  char const * tgt_varname, int tgt_min_global_id) {
+  char const * tgt_varname, int tgt_min_global_id,
+  int * overwrite_config_ids, int overwrite_config_count) {
 
   if (src_filename && (src_filename[0] == '\0')) src_filename = NULL;
   if (src_varname && (src_varname[0] == '\0')) src_varname = NULL;
   if (tgt_filename && (tgt_filename[0] == '\0')) tgt_filename = NULL;
   if (tgt_varname && (tgt_varname[0] == '\0')) tgt_varname = NULL;
 
-  yac_cadd_interp_stack_config_spmap(
-    interp_stack_config_id, spread_distance, max_search_distance,
-    weight_type, scale_type,
-    src_sphere_radius, src_filename, src_varname, src_min_global_id,
-    tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id);
+  if (overwrite_config_count == 0) {
+
+    yac_cadd_interp_stack_config_spmap(
+      interp_stack_config_id, spread_distance, max_search_distance,
+      weight_type, scale_type,
+      src_sphere_radius, src_filename, src_varname, src_min_global_id,
+      tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id);
+
+  } else {
+
+    YAC_ASSERT(
+      overwrite_config_ids,
+      "ERROR(yac_cadd_interp_stack_config_spmap_f2c): "
+      "missing overwrite configuration ids");
+
+    int ext_spmap_config_id;
+    yac_cget_ext_spmap_config(&ext_spmap_config_id);
+    yac_cset_ext_spmap_config_spread_distance(
+      ext_spmap_config_id, spread_distance);
+    yac_cset_ext_spmap_config_max_search_distance(
+      ext_spmap_config_id, max_search_distance);
+    yac_cset_ext_spmap_config_weight_type(ext_spmap_config_id, weight_type);
+    yac_cset_ext_spmap_config_scale_type(ext_spmap_config_id, scale_type);
+
+    if (src_filename != NULL) {
+      YAC_ASSERT_F(
+        src_varname != NULL,
+        "ERROR(yac_cadd_interp_stack_config_spmap_f2c): source file name "
+        "\"%s\" was provided, but variable name is missing", src_filename);
+      YAC_ASSERT_F(
+        src_sphere_radius == YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT,
+        "ERROR(yac_cadd_interp_stack_config_spmap_f2c): source file name "
+        "\"%s\" was provided, but sphere radius is set as well", src_filename);
+      yac_cset_ext_spmap_config_src_cell_area_config_file(
+          ext_spmap_config_id, src_filename, src_varname, src_min_global_id);
+    } else {
+       yac_cset_ext_spmap_config_src_cell_area_config_yac(
+         ext_spmap_config_id, src_sphere_radius);
+    }
+
+    if (tgt_filename != NULL) {
+      YAC_ASSERT_F(
+        tgt_varname != NULL,
+        "ERROR(yac_cadd_interp_stack_config_spmap_f2c): target file name "
+        "\"%s\" was provided, but variable name is missing", tgt_filename);
+      YAC_ASSERT_F(
+        tgt_sphere_radius == YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT,
+        "ERROR(yac_cadd_interp_stack_config_spmap_f2c): target file name "
+        "\"%s\" was provided, but sphere radius is set as well", tgt_filename);
+      yac_cset_ext_spmap_config_tgt_cell_area_config_file(
+          ext_spmap_config_id, tgt_filename, tgt_varname, tgt_min_global_id);
+    } else {
+       yac_cset_ext_spmap_config_tgt_cell_area_config_yac(
+         ext_spmap_config_id, tgt_sphere_radius);
+    }
+
+    yac_cadd_interp_stack_config_spmap_ext(
+      interp_stack_config_id, ext_spmap_config_id,
+      overwrite_config_ids, overwrite_config_count);
+
+    yac_cfree_ext_spmap_config(ext_spmap_config_id);
+  }
 }
 
 void yac_cadd_interp_stack_config_hcsbb(int interp_stack_config_id) {

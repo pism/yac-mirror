@@ -3289,10 +3289,28 @@ module yac
       integer, intent(in)     :: normalization
     end subroutine yac_fadd_interp_stack_config_conservative
 
+    subroutine yac_fget_spmap_overwrite_config_bnd_circle ( &
+      center_lon, center_lat, inc_angle, spmap_overwrite_config_id, &
+      spread_distance, max_search_distance, weight_type )
+      double precision, intent(in)           :: center_lon
+      double precision, intent(in)           :: center_lat
+      double precision, intent(in)           :: inc_angle
+      integer, intent(out)                   :: spmap_overwrite_config_id
+      double precision, optional, intent(in) :: spread_distance
+      double precision, optional, intent(in) :: max_search_distance
+      integer, optional, intent(in)          :: weight_type
+    end subroutine yac_fget_spmap_overwrite_config_bnd_circle
+
+    subroutine yac_ffree_spmap_overwrite_config_bnd_circle ( &
+      spmap_overwrite_config_id )
+      integer, intent(in) :: spmap_overwrite_config_id
+    end subroutine yac_ffree_spmap_overwrite_config_bnd_circle
+
     subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
          spread_distance, max_search_distance, weight_type, scale_type, &
          src_sphere_radius, src_filename, src_varname, src_min_global_id, &
-         tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id)
+         tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id, &
+         spmap_overwrite_config_ids)
       integer, intent(in)           :: interp_stack_config_id
       double precision, intent(in)  :: spread_distance
       double precision, intent(in)  :: max_search_distance
@@ -3306,6 +3324,7 @@ module yac
       character (len=*), intent(in) :: tgt_filename
       character (len=*), intent(in) :: tgt_varname
       integer, intent(in)           :: tgt_min_global_id
+      integer, optional, intent(in) :: spmap_overwrite_config_ids(:)
     end subroutine yac_fadd_interp_stack_config_spmap
 
     subroutine yac_fadd_interp_stack_config_hcsbb(interp_stack_config_id)

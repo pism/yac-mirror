@@ -30,6 +30,7 @@ static int utest_gen_field_nnn(int yac_id);
 static int utest_gen_field_rbf(int yac_id);
 static int utest_gen_field_conserv(int yac_id);
 static int utest_gen_field_spmap(int yac_id);
+static int utest_gen_field_spmap_ext(int yac_id);
 static int utest_gen_field_hcsbb(int yac_id);
 static int utest_gen_field_user_file(int yac_id);
 static int utest_gen_field_fixed(int yac_id);
@@ -259,6 +260,7 @@ static void utest_comp2_main(void) {
      utest_gen_field_rbf(yac_id),
      utest_gen_field_conserv(yac_id),
      utest_gen_field_spmap(yac_id),
+     utest_gen_field_spmap_ext(yac_id),
      utest_gen_field_hcsbb(yac_id),
      utest_gen_field_user_file(yac_id),
      utest_gen_field_fixed(yac_id),
@@ -353,6 +355,47 @@ static int utest_gen_field_spmap(int yac_id) {
     interp_stack, 0.0, 0.0, YAC_SPMAP_AVG, YAC_SPMAP_NONE,
     1.0, NULL, NULL, 0, 1.0, NULL, NULL, 0);
   return utest_gen_field(yac_id, "spmap", interp_stack);
+}
+
+static int utest_gen_field_spmap_ext(int yac_id) {
+  int ext_spmap_config;
+  yac_cget_ext_spmap_config(&ext_spmap_config);
+  yac_cset_ext_spmap_config_spread_distance(ext_spmap_config, 0.0);
+  yac_cset_ext_spmap_config_max_search_distance(ext_spmap_config, 0.2);
+  yac_cset_ext_spmap_config_weight_type(ext_spmap_config, YAC_SPMAP_DIST);
+  yac_cset_ext_spmap_config_scale_type(ext_spmap_config, YAC_SPMAP_FRACAREA);
+  yac_cset_ext_spmap_config_src_cell_area_config_yac(ext_spmap_config, 2.0);
+  yac_cset_ext_spmap_config_tgt_cell_area_config_yac(ext_spmap_config, 2.0);
+  yac_cset_ext_spmap_config_src_cell_area_config_file(
+    ext_spmap_config, "area_file.nc", "src_area", 0);
+  yac_cset_ext_spmap_config_src_cell_area_config_file(
+    ext_spmap_config, "area_file.nc", "tgt_area", 0);
+  yac_cset_ext_spmap_config_src_cell_area_config_yac(ext_spmap_config, 3.0);
+  yac_cset_ext_spmap_config_tgt_cell_area_config_yac(ext_spmap_config, 3.0);
+  int overwrite_configs[2];
+  enum {
+    NUM_OVERWRITE_CONFIGS =
+      sizeof(overwrite_configs)/sizeof(overwrite_configs[0])};
+  yac_cget_spmap_overwrite_config(&overwrite_configs[0]);
+  yac_cset_spmap_overwrite_config_src_point_selection_bnd_circle(
+    overwrite_configs[0], 0.0, 0.0, 1.0);
+  yac_cset_spmap_overwrite_config_spread_distance(
+    overwrite_configs[0], 0.5);
+  yac_cget_spmap_overwrite_config(&overwrite_configs[1]);
+  yac_cset_spmap_overwrite_config_src_point_selection_bnd_circle(
+    overwrite_configs[1], 0.0, M_PI_2, 1.0);
+  yac_cset_spmap_overwrite_config_max_search_distance(
+    overwrite_configs[1], 0.6);
+  yac_cset_spmap_overwrite_config_weight_type(
+    overwrite_configs[1], YAC_SPMAP_DIST);
+  int interp_stack;
+  yac_cget_interp_stack_config(&interp_stack);
+  yac_cadd_interp_stack_config_spmap_ext(
+    interp_stack, ext_spmap_config, overwrite_configs, NUM_OVERWRITE_CONFIGS);
+  for (int i = 0; i < NUM_OVERWRITE_CONFIGS; ++i)
+    yac_cfree_spmap_overwrite_config(overwrite_configs[i]);
+  yac_cfree_ext_spmap_config(ext_spmap_config);
+  return utest_gen_field(yac_id, "spmap_ext", interp_stack);
 }
 
 static int utest_gen_field_hcsbb(int yac_id) {
