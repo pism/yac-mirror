@@ -9,34 +9,19 @@
 #include "yac_mpi_internal.h"
 #include "geometry.h"
 
-enum yac_point_selection_type {
-  YAC_POINT_SELECTION_TYPE_EMPTY,
-  YAC_POINT_SELECTION_TYPE_BND_CIRCLE,
-};
-
 struct yac_point_selection {
   enum yac_point_selection_type type;
   union {
-    struct bounding_circle bnd_circle;
+    struct {
+      double center_lon;
+      double center_lat;
+      double inc_angle;
+    } bnd_circle;
   } data;
 };
 
-static struct yac_point_selection * yac_point_selection_bnd_circle_new_(
-  struct bounding_circle bnd_circle) {
-
-  struct yac_point_selection * point_select =
-    xmalloc(1 * sizeof(*point_select));
-
-  point_select->type = YAC_POINT_SELECTION_TYPE_BND_CIRCLE;
-  point_select->data.bnd_circle = bnd_circle;
-
-  return point_select;
-}
-
 struct yac_point_selection * yac_point_selection_bnd_circle_new(
   double center_lon, double center_lat, double inc_angle) {
-
-  struct bounding_circle bnd_circle = {.sq_crd = DBL_MAX};
 
   YAC_ASSERT_F(
     (center_lat >= - M_PI_2) && (center_lat <= M_PI_2),
@@ -49,13 +34,15 @@ struct yac_point_selection * yac_point_selection_bnd_circle_new(
     "invalid angle for bounding circle (%lf) "
     "(has to be in the range of [0;M_PI[)", inc_angle);
 
-  LLtoXYZ(center_lon, center_lat, bnd_circle.base_vector);
+  struct yac_point_selection * point_select =
+    xmalloc(1 * sizeof(*point_select));
 
-  double sin_inc_angle, cos_inc_angle;
-  compute_sin_cos(inc_angle, &sin_inc_angle, &cos_inc_angle);
-  bnd_circle.inc_angle = sin_cos_angle_new(sin_inc_angle, cos_inc_angle);
+  point_select->type = YAC_POINT_SELECTION_TYPE_BND_CIRCLE;
+  point_select->data.bnd_circle.center_lon = center_lon;
+  point_select->data.bnd_circle.center_lat = center_lat;
+  point_select->data.bnd_circle.inc_angle = inc_angle;
 
-  return yac_point_selection_bnd_circle_new_(bnd_circle);
+  return point_select;
 }
 
 struct yac_point_selection * yac_point_selection_copy(
@@ -73,7 +60,10 @@ struct yac_point_selection * yac_point_selection_copy(
       break;
     case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE):
       point_select_copy =
-        yac_point_selection_bnd_circle_new_(point_select->data.bnd_circle);
+        yac_point_selection_bnd_circle_new(
+          point_select->data.bnd_circle.center_lon,
+          point_select->data.bnd_circle.center_lat,
+          point_select->data.bnd_circle.inc_angle);
       break;
   }
 
@@ -101,13 +91,12 @@ size_t yac_point_selection_get_pack_size(
     case(YAC_POINT_SELECTION_TYPE_EMPTY):
       break;
     case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE): {
-      int base_vector_pack_size;
-      int inc_angle_pack_size;
+      int dble_pack_size;
       yac_mpi_call(
-        MPI_Pack_size(3, MPI_DOUBLE, comm, &base_vector_pack_size), comm);
-      yac_mpi_call(
-        MPI_Pack_size(2, MPI_DOUBLE, comm, &inc_angle_pack_size), comm);
-      pack_size += base_vector_pack_size + inc_angle_pack_size;
+        MPI_Pack_size(1, MPI_DOUBLE, comm, &dble_pack_size), comm);
+      pack_size += dble_pack_size + // center_lon
+                   dble_pack_size + // center_lat
+                   dble_pack_size;  // inc_angle
     };
   }
 
@@ -136,11 +125,15 @@ void yac_point_selection_pack(
     case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE): {
       yac_mpi_call(
         MPI_Pack(
-          point_select->data.bnd_circle.base_vector, 3, MPI_DOUBLE,
+          &(point_select->data.bnd_circle.center_lon), 1, MPI_DOUBLE,
           buffer, buffer_size, position, comm), comm);
       yac_mpi_call(
         MPI_Pack(
-          &(point_select->data.bnd_circle.inc_angle), 2, MPI_DOUBLE,
+          &(point_select->data.bnd_circle.center_lat), 1, MPI_DOUBLE,
+          buffer, buffer_size, position, comm), comm);
+      yac_mpi_call(
+        MPI_Pack(
+          &(point_select->data.bnd_circle.inc_angle), 1, MPI_DOUBLE,
           buffer, buffer_size, position, comm), comm);
     }
   }
@@ -163,16 +156,21 @@ struct yac_point_selection * yac_point_selection_unpack(
       point_select = NULL;
       break;
     case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE): {
-      struct bounding_circle bnd_circle = {.sq_crd = DBL_MAX};
+      double center_lon, center_lat, inc_angle;
       yac_mpi_call(
         MPI_Unpack(
-          buffer, buffer_size, position, bnd_circle.base_vector, 3,
+          buffer, buffer_size, position, &center_lon, 1,
           MPI_DOUBLE, comm), comm);
       yac_mpi_call(
         MPI_Unpack(
-          buffer, buffer_size, position, &(bnd_circle.inc_angle), 2,
+          buffer, buffer_size, position, &center_lat, 1,
           MPI_DOUBLE, comm), comm);
-      point_select = yac_point_selection_bnd_circle_new_(bnd_circle);
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position, &inc_angle, 1,
+          MPI_DOUBLE, comm), comm);
+      point_select =
+        yac_point_selection_bnd_circle_new(center_lon, center_lat, inc_angle);
       break;
     }
   }
@@ -200,12 +198,16 @@ int yac_point_selection_compare(
         break;
       case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE): {
         ret =
-          compare_coords(
-            a->data.bnd_circle.base_vector, b->data.bnd_circle.base_vector);
-        if (!ret)
-          ret =
-            compare_angles(
-              a->data.bnd_circle.inc_angle, b->data.bnd_circle.inc_angle);
+          (a->data.bnd_circle.center_lon > b->data.bnd_circle.center_lon) -
+          (a->data.bnd_circle.center_lon < b->data.bnd_circle.center_lon);
+        if (ret) break;
+        ret =
+          (a->data.bnd_circle.center_lat > b->data.bnd_circle.center_lat) -
+          (a->data.bnd_circle.center_lat < b->data.bnd_circle.center_lat);
+        if (ret) break;
+        ret =
+          (a->data.bnd_circle.inc_angle > b->data.bnd_circle.inc_angle) -
+          (a->data.bnd_circle.inc_angle < b->data.bnd_circle.inc_angle);
         break;
       }
     }
@@ -264,7 +266,16 @@ void yac_point_selection_apply(
     case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE): {
 
       // generate bounding bounding circle
-      struct bounding_circle bnd_circle = point_select->data.bnd_circle;
+      struct bounding_circle bnd_circle = {.sq_crd = DBL_MAX};
+      LLtoXYZ(
+        point_select->data.bnd_circle.center_lon,
+        point_select->data.bnd_circle.center_lat,
+        bnd_circle.base_vector);
+      double sin_inc_angle, cos_inc_angle;
+      compute_sin_cos(
+        point_select->data.bnd_circle.inc_angle,
+        &sin_inc_angle, &cos_inc_angle);
+      bnd_circle.inc_angle = sin_cos_angle_new(sin_inc_angle, cos_inc_angle);
 
       int * match_flag = xmalloc(num_points * sizeof(*match_flag));
 
@@ -288,4 +299,26 @@ void yac_point_selection_apply(
       break;
     }
   }
+}
+
+enum yac_point_selection_type yac_point_selection_get_type(
+  struct yac_point_selection const * point_select) {
+
+  return
+    (point_select != NULL)?point_select->type:YAC_POINT_SELECTION_TYPE_EMPTY;
+}
+
+void yac_point_selection_bnd_circle_get_config(
+  struct yac_point_selection const * point_selection,
+  double * center_lon, double * center_lat, double * inc_angle) {
+
+  YAC_ASSERT(
+    yac_point_selection_get_type(point_selection) ==
+    YAC_POINT_SELECTION_TYPE_BND_CIRCLE,
+    "ERROR(yac_point_selection_bnd_circle_get_config): "
+    "invalid point selection type");
+
+  *center_lon = point_selection->data.bnd_circle.center_lon;
+  *center_lat = point_selection->data.bnd_circle.center_lat;
+  *inc_angle = point_selection->data.bnd_circle.inc_angle;
 }

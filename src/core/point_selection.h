@@ -12,6 +12,11 @@
 
 // YAC PUBLIC HEADER START
 
+enum yac_point_selection_type {
+  YAC_POINT_SELECTION_TYPE_EMPTY,
+  YAC_POINT_SELECTION_TYPE_BND_CIRCLE,
+};
+
 struct yac_point_selection;
 
 /**
@@ -104,5 +109,27 @@ void yac_point_selection_apply(
   struct yac_point_selection const * point_select,
   yac_coordinate_pointer point_coordinates, size_t * point_indices,
   size_t num_points, size_t * num_selected_points);
+
+/**
+ * Gets the type of a provided point selection
+ * @param[in] point_select point selection criterion
+ * @return point selection type
+ */
+enum yac_point_selection_type yac_point_selection_get_type(
+  struct yac_point_selection const * point_select);
+
+/**
+ * Gets the configuration of a bounding circle point selection
+ * @param[in]  point_selection point selection criterion
+ * @param[out] center_lon      longitude coordinate of the center of the
+ *                             bounding circle (in radians)
+ * @param[out] center_lat      latitude coordinate of the center of the
+ *                             bounding circle (in radians)
+ * @param[out] inc_angle       the angle between center vector and a vector pointing
+ *                             to any point on the bounding circle (in radians)
+ */
+void yac_point_selection_bnd_circle_get_config(
+  struct yac_point_selection const * point_selection,
+  double * center_lon, double * center_lat, double * inc_angle);
 
 #endif // POINT_SELECTION_H
