@@ -49,7 +49,7 @@ struct yac_point_selection * yac_point_selection_copy(
   struct yac_point_selection const * point_select) {
 
   enum yac_point_selection_type type =
-    (point_select != NULL)?point_select->type:YAC_POINT_SELECTION_TYPE_EMPTY;
+    yac_point_selection_get_type(point_select);
 
   struct yac_point_selection * point_select_copy;
   switch (type) {
@@ -81,7 +81,7 @@ size_t yac_point_selection_get_pack_size(
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
 
   enum yac_point_selection_type type =
-    (point_select != NULL)?point_select->type:YAC_POINT_SELECTION_TYPE_EMPTY;
+    yac_point_selection_get_type(point_select);
 
   size_t pack_size = int_pack_size; // type
 
@@ -110,9 +110,7 @@ void yac_point_selection_pack(
   int int_pack_size;
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
 
-  int type =
-    (point_select != NULL)?
-      (int)(point_select->type):YAC_POINT_SELECTION_TYPE_EMPTY;
+  int type = (int)yac_point_selection_get_type(point_select);
 
   yac_mpi_call(
     MPI_Pack(&type, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
@@ -181,10 +179,8 @@ struct yac_point_selection * yac_point_selection_unpack(
 int yac_point_selection_compare(
   struct yac_point_selection const * a, struct yac_point_selection const * b) {
 
-  enum yac_point_selection_type type_a =
-    a?a->type:YAC_POINT_SELECTION_TYPE_EMPTY;
-  enum yac_point_selection_type type_b =
-    b?b->type:YAC_POINT_SELECTION_TYPE_EMPTY;
+  enum yac_point_selection_type type_a = yac_point_selection_get_type(a);
+  enum yac_point_selection_type type_b = yac_point_selection_get_type(b);
 
   int ret = (type_a > type_b) - (type_a < type_b);
 
@@ -255,7 +251,7 @@ void yac_point_selection_apply(
   size_t num_points, size_t * num_selected_points) {
 
   enum yac_point_selection_type type =
-    (point_select != NULL)?point_select->type:YAC_POINT_SELECTION_TYPE_EMPTY;
+    yac_point_selection_get_type(point_select);
 
   switch (type) {
     YAC_UNREACHABLE_DEFAULT(
