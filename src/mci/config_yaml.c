@@ -805,19 +805,14 @@ DEF_INTERP_METHOD_NO_PARAM(bernstein_bezier, hcsbb)
 
 // interpolation method radial basis function
 DEF_INTERP_METHOD(rbf,
-  DEF_INTERP_STACK_ADD(nnn,
-    (enum yac_interp_nnn_weight_type)YAC_INTERP_NNN_RBF,
+  DEF_INTERP_STACK_ADD(rbf,
     (size_t)parameters[0].data.int_value,
     parameters[1].data.dble_value,
     parameters[2].data.dble_value),
-  enum yac_interp_nnn_weight_type type;
   size_t n;
-  DEF_INTERP_STACK_GET(nnn,
-    &type, &n, &parameter_values[1].data.dble_value,
+  DEF_INTERP_STACK_GET(rbf,
+    &n, &parameter_values[1].data.dble_value,
     &parameter_values[2].data.dble_value)
-  YAC_ASSERT(
-    type == YAC_INTERP_NNN_RBF,
-    "ERROR(get_interp_method_nnn): n-nearest-neighbor type missmatch");
   parameter_values[0].data.int_value = (int)n;
   parameter_values[1].data.dble_value /= YAC_RAD;
   parameter_values[3].data.enum_value = (int)0;,
