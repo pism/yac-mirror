@@ -123,6 +123,9 @@ void yac_interp_stack_config_entry_get_nnn(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   enum yac_interp_nnn_weight_type * type, size_t * n,
   double * max_search_distance, double * scale);
+void yac_interp_stack_config_entry_get_rbf(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  size_t * n, double * max_search_distance, double * scale);
 void yac_interp_stack_config_entry_get_conservative(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   int * order, int * enforced_conserv, int * partial_coverage,

@@ -1672,6 +1672,21 @@ void yac_interp_stack_config_entry_get_nnn(
   *scale = interp_stack_entry->n_nearest_neighbor.config.data.rbf_scale;
 }
 
+void yac_interp_stack_config_entry_get_rbf(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  size_t * n, double * max_search_distance, double * scale) {
+
+  YAC_ASSERT(
+    (interp_stack_entry->general.type == YAC_RADIAL_BASIS_FUNCTION),
+    "ERROR(yac_interp_stack_config_entry_get_rbf): "
+    "wrong interpolation stack entry type");
+
+  *n = interp_stack_entry->radial_basis_function.config.n;
+  *max_search_distance =
+    interp_stack_entry->radial_basis_function.config.max_search_distance;
+  *scale = interp_stack_entry->radial_basis_function.config.data.rbf_scale;
+}
+
 void yac_interp_stack_config_entry_get_conservative(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   int * order, int * enforced_conserv, int * partial_coverage,
