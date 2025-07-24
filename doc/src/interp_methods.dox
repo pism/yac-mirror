@@ -783,6 +783,51 @@ to be provided in degree.
 
       Minimal global cell id used to map id's to addresses.
 
+- Overwrite configuration (`overwrite`)
+
+  The user can define a list of regions for which the main definition of the
+  `spread_distance`, `max_search_distance`, and `weighted` parameters he can
+  be overwritten.
+
+  This list will be processed from top to bottom. To all source points matching
+  with a region, the associated configuration will be applied. A source point
+  that matched with a region, will not be processed again, if it matching with
+  another region later on.
+
+  Once the list is processed, the main configuration will be applied to all
+  remaining source points.
+
+  - Selected region (`condition`)
+
+    Specifies a region for which the main configuration is to be overwritten.
+    (Currently, the only option available to define the region is via a
+    bounding circle)
+
+    - Define region by a bounding circle (`%bounding_circle`)
+
+      - Center of the bounding circle (`center`)
+
+        - Longitude of the bounding circle center (`lon`)
+
+          Valid range: -720 <= lon <= 720
+
+        - Latitude of the bounding circle center (`lat`)
+
+          Valid range: -90 <= lon <= 90
+
+      - Radius of the bounding circle (`radius`)
+
+        Valid range: 0 <= radius < 180
+
+        The great circle distance of a point to a center of bounding circle
+        has to be below the radius in order to be inside of it.
+
+  - Spread distance (see above)
+
+  - Maximum search distance (see above)
+
+  - Weighting type (see above)
+
 \section spmap_yaml YAML examples
 
 \code{.yaml}
@@ -805,6 +850,30 @@ interpolation:
       tgt_cell_areas:
         yac:
           sphere_radius: 6371000.0
+      overwrite:
+        - condition:
+            bounding_circle: # amazon delta
+              center:
+                lon: -50
+                lat: 0
+              radius: 4
+          spread_distance: 0.3
+        - condition:
+            bounding_circle: # north pole
+              center:
+                lon: 0
+                lat: 90
+              radius: 2
+          max_search_distance: 0.4
+        - condition:
+            bounding_circle: # south pole
+              center:
+                lon: 180
+                lat: -90
+              radius: 2
+          spread_distance: 0.5
+          max_search_distance: 0.6
+          weighted: distance_weighted
 \endcode
 
  */
