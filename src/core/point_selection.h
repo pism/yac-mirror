@@ -12,9 +12,14 @@
 
 // YAC PUBLIC HEADER START
 
+/**
+ * Available point selection types
+ */
 enum yac_point_selection_type {
-  YAC_POINT_SELECTION_TYPE_EMPTY,
-  YAC_POINT_SELECTION_TYPE_BND_CIRCLE,
+  YAC_POINT_SELECTION_TYPE_EMPTY,      //!< empty selection
+                                       //!< (no points will match)
+  YAC_POINT_SELECTION_TYPE_BND_CIRCLE, //!< point selection based on a
+                                       //!< bounding circle
 };
 
 struct yac_point_selection;
