@@ -624,14 +624,14 @@ are defined as the angle between two vectors that point from the center of
 the sphere to the two points. In the configuration file, these distances have
 to be provided in degree.
 
-- Spread distance (default: `spread_distance: 0.0`)
+- Spread distance in degree (default: `spread_distance: 0.0`)
 
   Valid range: 0.0 <= spread_distance < 90.0
 
   A distance of 0.0 results in the source field values being assigned
   to the single closest target point.
 
-- Maximum search distance (default: `max_search_distance: 0.0`)
+- Maximum search distance in degree (default: `max_search_distance: 0.0`)
 
   Valid range: 0.0 <= max_search_distance < 180.0
 
@@ -804,42 +804,51 @@ to be provided in degree.
 
     - Define region by a bounding circle (`%bounding_circle`)
 
-      - Center of the bounding circle (`center`)
+      - Center of the bounding circle in degree (`center`)
 
         - Longitude of the bounding circle center (`lon`)
 
           Valid range: -720 <= lon <= 720
 
-        - Latitude of the bounding circle center (`lat`)
+        - Latitude of the bounding circle center in degree (`lat`)
 
           Valid range: -90 <= lon <= 90
 
-      - Radius of the bounding circle (`radius`)
+      - Radius of the bounding circle in degree (`radius`)
 
         Valid range: 0 <= radius < 180
 
         The great circle distance of a point to a center of bounding circle
         has to be below the radius in order to be inside of it.
 
-  - Spread distance (see above)
+  - Spread distance in degree (see above)
 
-  - Maximum search distance (see above)
+  - Maximum search distance in degree (see above)
 
   - Weighting type (see above)
 
 \section spmap_yaml YAML examples
+
+Simple example using the default configuration:
 
 \code{.yaml}
 interpolation:
   - source_to_target_map
 \endcode
 
+Complex example, which overwrites serveral default configurations. In addition,
+three overwrite configurations are defined. The first one selects roughly all
+source point located in the Amazon Delta and increases their spread distance.
+This can help to avoid an "overflow" of the ocean cells in this region. The
+second and third overwrite configuration selects the source points around the
+north and south pole and assigns some special configuration to them.
+
 \code{.yaml}
 interpolation:
   - source_to_target_map:
       weighted: arithmetic_average
       scale: none
-      spread_distance: 0.5
+      spread_distance: 0.1
       max_search_distance: 3.6
       src_cell_area:
         file:
