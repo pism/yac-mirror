@@ -28,6 +28,8 @@
     - Only required for configuration if you are not using a release (e.g., develop version).
   - Doxygen (recommended version 1.11.0, check `doxygen --version`)
     - Only required if you want to build the documentation via `doxygen doc/Doxyfile`
+  - Graphviz
+    - Only required if you want to build the documentation
 
 \section getting_yac Getting YAC
 
@@ -175,6 +177,49 @@ make install
 
 \subsection building_yac_ubuntu Building on Ubuntu 24.04 (OpenMPI 4.1.6)
 
+\warning
+There is a bug with OpenMPI's MPMD on Ubuntu 25.04. Therefore, the use of
+Ubuntu 25.04 is **not recommended** with YAC. Refer to
+[github.com/open-mpi/ompi/issues/13303](https://github.com/open-mpi/ompi/issues/13303)
+for further information.
+
+First, install some basic dependencies via the package manager:
+
+\code
+apt install build-essential git libtool openmpi-bin libopenmpi-dev \
+            libnetcdf-dev libfyaml-dev
+\endcode
+
+If you want to `--enable-python-bindings` (and test them) you also need:
+
+\code
+apt install libpython3-dev python3-setuptools python3-numpy python3-mpi4py \
+            python3-netcdf4 python3-matplotlib python3-isodate cython3
+\endcode
+
+\note
+`uxarray` does not offer installation via `apt`. This will lead to some tests
+being skipped. If you still want to run these tests create a `venv` with the
+option `--system-site-packages` and install `uxarray` using `pip`:
+```sh
+cd <yac_build_dir>
+python3 -m venv --system-site-packages tests/python/.venv
+source tests/python/.venv/bin/activate
+pip install uxarray
+```
+Make sure to activate the venv before running the tests.
+
+If you want to build the documentation you also need:
+
+\code
+apt install doxygen graphviz
+\endcode
+
+Please consider installing [Doxygen 11.1.0](https://github.com/doxygen/doxygen/releases/tag/Release_1_11_0)
+if you experience issues in the documentation.
+
+Generate configure-script in source directory
+
 \code
 cd <yac_src_dir>
 test -f ./configure || ./autogen.sh
@@ -194,7 +239,7 @@ cd <yac_build_dir>
         --with-yaxt-root=<yaxt_inst_dir> \
         CFLAGS="-g -Wall" \
         FCFLAGS="-g -Wall -fimplicit-none" \
-        MPI_LAUNCH="$(command -v mpirun) --oversubscribe" \
+        MPI_LAUNCH="mpirun --oversubscribe" \
         --prefix=<yac_inst_dir> \
 \endcode
 
@@ -405,7 +450,13 @@ cd <yaxt_build_dir>
 make install
 \endcode
 
-\subsection building_yaxt_ubuntu Building on Ubuntu 24.04 (OpenMPI 4.1.6)
+\subsection building_yaxt_ubuntu Building on Ubuntu 24.04 / 25.04 (OpenMPI 4.1.6)
+
+First, install some basic dependencies via the package manager:
+
+\code
+apt install build-essential git libtool openmpi-bin libopenmpi-dev
+\endcode
 
 Generate configure-script in source directory
 
@@ -414,14 +465,15 @@ cd <yaxt_src_dir>
 ./scripts/reconfigure
 \endcode
 
-Configure build directory
+Create a build directory and configure it
 
 \code
+mkdir <yaxt_build_dir>
 cd <yaxt_build_dir>
 <yaxt_src_dir>/configure \
   CC=mpicc \
   FC=mpif90 \
-  MPI_LAUNCH="$(command -v mpirun) --oversubscribe" \
+  MPI_LAUNCH="mpirun --oversubscribe" \
   --prefix=<yaxt_inst_dir> \
 \endcode
 
