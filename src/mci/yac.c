@@ -1487,15 +1487,21 @@ void yac_cget_ext_couple_config(int * ext_couple_config_id) {
   *ext_couple_config_id = yac_pointer_to_unique_id(ext_couple_config);
 }
 
+static void yac_cfree_ext_couple_config_(
+  struct yac_ext_couple_config ext_couple_config) {
+
+  free(ext_couple_config.weight_file);
+  for (size_t i = 0; i < ext_couple_config.num_src_mask_names; ++i)
+    free(ext_couple_config.src_mask_names[i]);
+  free(ext_couple_config.src_mask_names);
+  free(ext_couple_config.tgt_mask_name);
+  free(ext_couple_config.yaxt_exchanger_name);
+}
+
 void yac_cfree_ext_couple_config(int ext_couple_config_id) {
   struct yac_ext_couple_config * ext_couple_config =
     yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id");
-  free(ext_couple_config->weight_file);
-  for (size_t i = 0; i < ext_couple_config->num_src_mask_names; ++i)
-    free(ext_couple_config->src_mask_names[i]);
-  free(ext_couple_config->src_mask_names);
-  free(ext_couple_config->tgt_mask_name);
-  free(ext_couple_config->yaxt_exchanger_name);
+  yac_cfree_ext_couple_config_(*ext_couple_config);
   free(ext_couple_config);
 }
 
@@ -1855,6 +1861,8 @@ void yac_cdef_couple_instance_(
     tgt_comp_name, tgt_grid_name, tgt_field_name, coupling_timestep,
     time_unit, time_reduction, interp_stack_config_id, src_lag, tgt_lag,
     &ext_couple_config);
+
+  yac_cfree_ext_couple_config_(ext_couple_config);
 }
 
 void yac_cdef_couple_(
