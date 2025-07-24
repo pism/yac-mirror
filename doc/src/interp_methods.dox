@@ -786,13 +786,12 @@ to be provided in degree.
 - Overwrite configuration (`overwrite`)
 
   The user can define a list of regions for which the main definition of the
-  `spread_distance`, `max_search_distance`, and `weighted` parameters he can
+  `spread_distance`, `max_search_distance`, and `weighted` parameters can
   be overwritten.
 
-  This list will be processed from top to bottom. To all source points matching
-  with a region, the associated configuration will be applied. A source point
-  that matched with a region, will not be processed again, if it matching with
-  another region later on.
+  This list will be processed from top to bottom. The associated configuration 
+  will be applied to all source points of a given region. Each source point will
+  only be processed at most once for the first match. Later matches will be ignored.
 
   Once the list is processed, the main configuration will be applied to all
   remaining source points.
