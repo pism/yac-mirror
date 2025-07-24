@@ -54,7 +54,7 @@ struct yac_point_selection * yac_point_selection_copy(
   struct yac_point_selection * point_select_copy;
   switch (type) {
     YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_point_selection_apply): invalid point selection type");
+      "ERROR(yac_point_selection_copy): invalid point selection type");
     case(YAC_POINT_SELECTION_TYPE_EMPTY):
       point_select_copy = NULL;
       break;
