@@ -1098,6 +1098,10 @@ static interp_method_parameter_value *
 
     switch(parameters[param_idx].type) {
 
+      YAC_UNREACHABLE_DEFAULT(
+        "ERROR(yaml_interp_method_parameters_init_default): "
+        "unsupported parameter type");
+
       // parameter is a sequence
       case (SEQ_PARAM): {
 
@@ -1142,6 +1146,10 @@ static void yaml_interp_method_parameters_free(
   for (size_t param_idx = 0; param_idx < num_parameters; ++param_idx) {
 
     switch(parameters[param_idx].type) {
+
+      YAC_UNREACHABLE_DEFAULT(
+        "ERROR(yaml_interp_method_parameters_free): "
+        "unsupported parameter type");
 
       // parameter is a sequence
       case (SEQ_PARAM): {
