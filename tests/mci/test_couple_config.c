@@ -771,18 +771,77 @@ static void utest_check_couple_config_no_delete(
     REF_NUM_FIELD_COUPLES =
       sizeof(ref_field_couple_data) / sizeof(ref_field_couple_data[0])};
 
-  DEF_INTERP_STACK(0,
-    ADD_INTERP(nnn,
-      YAC_INTERP_NNN_AVG, 16,
-      YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
-      YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT)
-    ADD_INTERP(average, YAC_INTERP_AVG_ARITHMETIC, 0)
-    ADD_INTERP(conservative, 1, 0, 0, YAC_INTERP_CONSERV_DESTAREA)
-    ADD_INTERP_NO_PARAM(hcsbb)
-    ADD_INTERP(
-      user_file, "weights.nc", YAC_INTERP_FILE_ON_MISSING_FILE_DEFAULT,
-      YAC_INTERP_FILE_ON_SUCCESS_DEFAULT)
-    ADD_INTERP(fixed, -1.0))
+  {
+    struct yac_interp_spmap_config * spmap_default_config =
+      yac_interp_spmap_config_new(
+        0.1 * YAC_RAD, 0.2 * YAC_RAD, YAC_INTERP_SPMAP_DIST, NULL);
+    struct {
+      struct yac_point_selection * src_point_selection;
+      struct yac_interp_spmap_config * spmap_config;
+    } spmap_overwrite_config_data[] = {
+      {.src_point_selection = // amazon_delta
+          yac_point_selection_bnd_circle_new(
+            -50.0 * YAC_RAD, 0.0 * YAC_RAD, 4.0 * YAC_RAD),
+       .spmap_config =
+          yac_interp_spmap_config_new(
+            0.3 * YAC_RAD,
+            YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
+            YAC_INTERP_SPMAP_WEIGHTED_DEFAULT,
+            YAC_INTERP_SPMAP_SCALE_CONFIG_DEFAULT)},
+      {.src_point_selection = // north_pole
+          yac_point_selection_bnd_circle_new(
+            0.0 * YAC_RAD, 90.0 * YAC_RAD, 2.0 * YAC_RAD),
+       .spmap_config =
+          yac_interp_spmap_config_new(
+            YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT,
+            0.4 * YAC_RAD,
+            YAC_INTERP_SPMAP_WEIGHTED_DEFAULT,
+            YAC_INTERP_SPMAP_SCALE_CONFIG_DEFAULT)},
+      {.src_point_selection = // south_pole
+          yac_point_selection_bnd_circle_new(
+            180.0 * YAC_RAD, -90.0 * YAC_RAD, 2.0 * YAC_RAD),
+       .spmap_config =
+          yac_interp_spmap_config_new(
+            0.5 * YAC_RAD,
+            0.6 * YAC_RAD,
+            YAC_INTERP_SPMAP_DIST,
+            YAC_INTERP_SPMAP_SCALE_CONFIG_DEFAULT)}};
+    enum {
+      NUM_SPMAP_OVERWRITE_CONFIGS =
+        sizeof(spmap_overwrite_config_data)/
+        sizeof(spmap_overwrite_config_data[0])};
+    struct yac_spmap_overwrite_config ** spmap_overwrite_configs =
+      xmalloc(
+        (NUM_SPMAP_OVERWRITE_CONFIGS + 1) * sizeof(*spmap_overwrite_configs));
+    for (size_t i = 0; i < NUM_SPMAP_OVERWRITE_CONFIGS; ++i)
+      spmap_overwrite_configs[i] =
+        yac_spmap_overwrite_config_new(
+          spmap_overwrite_config_data[i].src_point_selection,
+          spmap_overwrite_config_data[i].spmap_config);
+    spmap_overwrite_configs[NUM_SPMAP_OVERWRITE_CONFIGS] = NULL;
+    DEF_INTERP_STACK(0,
+      ADD_INTERP(nnn,
+        YAC_INTERP_NNN_AVG, 16,
+        YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
+        YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT)
+      ADD_INTERP(average, YAC_INTERP_AVG_ARITHMETIC, 0)
+      ADD_INTERP(conservative, 1, 0, 0, YAC_INTERP_CONSERV_DESTAREA)
+      ADD_INTERP_NO_PARAM(hcsbb)
+      ADD_INTERP(
+        user_file, "weights.nc", YAC_INTERP_FILE_ON_MISSING_FILE_DEFAULT,
+        YAC_INTERP_FILE_ON_SUCCESS_DEFAULT)
+      ADD_INTERP(spmap_ext,
+        spmap_default_config, spmap_overwrite_configs)
+      ADD_INTERP(fixed, -1.0))
+    for (size_t i = 0; i < NUM_SPMAP_OVERWRITE_CONFIGS; ++i) {
+      yac_point_selection_delete(
+        spmap_overwrite_config_data[i].src_point_selection);
+      yac_interp_spmap_config_delete(
+        spmap_overwrite_config_data[i].spmap_config);
+    }
+    yac_spmap_overwrite_configs_delete(spmap_overwrite_configs);
+    yac_interp_spmap_config_delete(spmap_default_config);
+  }
 
   DEF_INTERP_STACK(1,
     ADD_INTERP(average, YAC_INTERP_AVG_DIST, 1)

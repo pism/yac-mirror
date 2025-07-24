@@ -596,6 +596,58 @@ DEF_INTERP_METHOD(conservative,
     DEF_NAME_TYPE_PAIR(fracarea, YAC_INTERP_CONSERV_FRACAREA),
     DEF_NAME_TYPE_PAIR(destarea, YAC_INTERP_CONSERV_DESTAREA)))
 
+DEF_INTERP_METHOD_PARAM(
+  source_to_target_map_cell_area_provider_yac_params,
+  DEF_DBLE_PARAM(
+    sphere_radius, YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT, 1e-9, DBL_MAX))
+
+DEF_INTERP_METHOD_PARAM(
+  source_to_target_map_cell_area_provider_file_params,
+  DEF_STR_PARAM(filename, NULL, YAC_MAX_FILE_NAME_LENGTH),
+  DEF_STR_PARAM(varname, NULL, 128),
+  DEF_INT_PARAM(
+    min_global_id, YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT, -INT_MAX, INT_MAX))
+
+DEF_INTERP_METHOD_PARAM(
+  source_to_target_map_cell_area_provider_params,
+  DEF_MAP_PARAM(
+    yac, source_to_target_map_cell_area_provider_yac_params),
+  DEF_MAP_PARAM(
+    file, source_to_target_map_cell_area_provider_file_params))
+
+DEF_INTERP_METHOD_PARAM(
+  bounding_circle_center_params,
+  DEF_DEG_PARAM(lon, DBL_MAX, -720.0, 720.0),
+  DEF_DEG_PARAM(lat, DBL_MAX, -90.0, 90.0))
+
+DEF_INTERP_METHOD_PARAM(
+  bounding_circle_params,
+  DEF_MAP_PARAM(center, bounding_circle_center_params),
+  DEF_DEG_PARAM(radius, DBL_MAX, 0.0, 179.9999))
+
+DEF_INTERP_METHOD_PARAM(
+  source_to_target_map_overwrite_condition_params,
+  DEF_MAP_PARAM(bounding_circle, bounding_circle_params))
+
+DEF_INTERP_METHOD_PARAM(
+  source_to_target_map_overwrite_params,
+  DEF_MAP_PARAM(
+    condition, source_to_target_map_overwrite_condition_params),
+  DEF_DEG_PARAM(
+    spread_distance, YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT, 0.0, 89.9999),
+  DEF_DEG_PARAM(
+    max_search_distance,
+    YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT, 0.0, 179.9999),
+  DEF_ENUM_PARAM(
+    weighted, YAC_INTERP_SPMAP_WEIGHTED_DEFAULT,
+    DEF_NAME_TYPE_PAIR(distance_weighted, YAC_INTERP_SPMAP_DIST),
+    DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_SPMAP_AVG)))
+
+DEF_INTERP_METHOD_PARAM(
+  source_to_target_map_overwrite_seq_params,
+  DEF_MAP_PARAM(
+    overwrite_seq_params, source_to_target_map_overwrite_params))
+
 static struct yac_spmap_cell_area_config * parse_cell_area_config_parameters(
   interp_method_parameter_value cell_area_config_param_values,
   char const * routine_name, char const * yaml_filename, char const * type) {
@@ -634,28 +686,238 @@ static struct yac_spmap_cell_area_config * parse_cell_area_config_parameters(
   return cell_area_config;
 }
 
-DEF_INTERP_METHOD_PARAM(
-  source_to_target_map_cell_area_provider_yac_params,
-  DEF_DBLE_PARAM(sphere_radius, 0.0, 1e-9, DBL_MAX))
+static void get_cell_area_config_parameters(
+  struct yac_spmap_cell_area_config const * cell_area_config,
+  double * sphere_radius, char const ** filename, char const ** varname,
+  int * min_global_id, char const * desc) {
 
-DEF_INTERP_METHOD_PARAM(
-  source_to_target_map_cell_area_provider_file_params,
-  DEF_STR_PARAM(filename, NULL, YAC_MAX_FILE_NAME_LENGTH),
-  DEF_STR_PARAM(varname, NULL, 128),
-  DEF_INT_PARAM(
-    min_global_id, YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT, -INT_MAX, INT_MAX))
+  enum yac_interp_spmap_cell_area_provider type =
+    yac_spmap_cell_area_config_get_type(cell_area_config);
 
-DEF_INTERP_METHOD_PARAM(
-  source_to_target_map_cell_area_provider_params,
-  DEF_MAP_PARAM(
-    yac, source_to_target_map_cell_area_provider_yac_params),
-  DEF_MAP_PARAM(
-    file, source_to_target_map_cell_area_provider_file_params))
+  switch(type) {
+    YAC_UNREACHABLE_DEFAULT_F(
+      "ERROR(get_cell_area_config_parameters): "
+      "invalid cell area configuration type (%s)", desc);
+    case(YAC_INTERP_SPMAP_CELL_AREA_FILE): {
+      *sphere_radius = YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT;
+      *filename = yac_spmap_cell_area_config_get_filename(cell_area_config);
+      *varname = yac_spmap_cell_area_config_get_varname(cell_area_config);
+      *min_global_id =
+        (int)yac_spmap_cell_area_config_get_min_global_id(cell_area_config);
+      break;
+    }
+    case(YAC_INTERP_SPMAP_CELL_AREA_YAC): {
+      *sphere_radius =
+        yac_spmap_cell_area_config_get_sphere_radius(cell_area_config);
+      *filename = YAC_INTERP_SPMAP_FILENAME_DEFAULT;
+      *varname = YAC_INTERP_SPMAP_VARNAME_DEFAULT;
+      *min_global_id = YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT;
+      break;
+    }
+  }
+}
+
+static void parse_point_coordinates(
+  interp_method_parameter_value const * parameters,
+  double * lon, double * lat) {
+
+  YAC_ASSERT(
+    parameters[0].is_set,
+    "ERROR(parse_point_coordinates): longitude coordinate is not defined");
+  YAC_ASSERT(
+    parameters[1].is_set,
+    "ERROR(parse_point_coordinates): longitude coordinate is not defined");
+
+  *lon = parameters[0].data.dble_value;
+  *lat = parameters[1].data.dble_value;
+}
+
+static struct yac_point_selection * parse_point_selection_parameter_bnd_circle(
+  interp_method_parameter_value const parameter) {
+
+  YAC_ASSERT(
+    parameter.data.map_values[0].is_set,
+    "ERROR(parse_point_selection_parameter_bnd_circle): "
+    "bounding circle center is not defined");
+  YAC_ASSERT(
+    parameter.data.map_values[1].is_set,
+    "ERROR(parse_point_selection_parameter_bnd_circle): "
+    "bounding circle radius is not defined");
+
+  double center_lon, center_lat, inc_angle;
+  parse_point_coordinates(
+    parameter.data.map_values[0].data.map_values, &center_lon, &center_lat);
+  inc_angle = parameter.data.map_values[1].data.dble_value;
+
+  return
+    yac_point_selection_bnd_circle_new(center_lon, center_lat, inc_angle);
+}
+
+static struct yac_point_selection * parse_point_selection_parameter(
+  interp_method_parameter_value const parameter) {
+
+  size_t point_selection_type_idx = SIZE_MAX;
+  enum {
+    NUM_POINT_SELECTION_TYPES =
+      sizeof(interp_method_parameters_source_to_target_map_overwrite_condition_params) /
+      sizeof(interp_method_parameters_source_to_target_map_overwrite_condition_params[0])};
+  for (size_t i = 0; i < NUM_POINT_SELECTION_TYPES; ++i) {
+    if (parameter.data.map_values[i].is_set) {
+      YAC_ASSERT(
+        point_selection_type_idx == SIZE_MAX,
+        "ERROR(parse_point_selection_parameter): "
+        "more than one point selection type was provided")
+      point_selection_type_idx = i;
+    }
+  }
+
+  struct yac_point_selection * src_point_selection;
+  switch (point_selection_type_idx) {
+
+    YAC_UNREACHABLE_DEFAULT("unsupported point selection type");
+
+    // bounding circle
+    case (0): {
+      src_point_selection =
+        parse_point_selection_parameter_bnd_circle(
+          parameter.data.map_values[0]);
+      break;
+    }
+
+    // nothing is defined
+    case (SIZE_MAX): {
+      src_point_selection = NULL;
+      break;
+    }
+  }
+
+  return src_point_selection;
+}
+
+static struct yac_spmap_overwrite_config * parse_overwrite_config_parameter(
+  interp_method_parameter_value const * parameter_value,
+  struct yac_spmap_scale_config * scale_config) {
+
+  /**
+   * parameter_value[0]          condition
+   * parameter_value[0][0]         bnd_circle
+   * parameter_value[0][0][0]        center
+   * parameter_value[0][0][0][0]       lon
+   * parameter_value[0][0][0][1]       lat
+   * parameter_value[0][0][1]        radius
+   */
+
+  // extract data from parameter
+  struct yac_point_selection * src_point_selection =
+    parse_point_selection_parameter(
+      parameter_value->data.map_values[0]);
+  double spread_distance =
+    parameter_value->data.map_values[1].data.dble_value;
+  double max_search_distance =
+    parameter_value->data.map_values[2].data.dble_value;
+
+  enum yac_interp_spmap_weight_type weight_type =
+    (enum yac_interp_spmap_weight_type)
+      parameter_value->data.map_values[3].data.enum_value;
+  struct yac_interp_spmap_config * spmap_config =
+    yac_interp_spmap_config_new(
+      spread_distance, max_search_distance, weight_type, scale_config);
+
+  struct yac_spmap_overwrite_config * overwrite_config =
+    yac_spmap_overwrite_config_new(src_point_selection, spmap_config);
+
+  yac_interp_spmap_config_delete(spmap_config);
+  yac_point_selection_delete(src_point_selection);
+
+  return overwrite_config;
+}
+
+static void get_point_selection_parameters(
+  struct yac_point_selection const * point_selection,
+  interp_method_parameter_value * parameter_value) {
+
+  /**
+   * parameter_value[0]          condition
+   * parameter_value[0][0]         bnd_circle
+   * parameter_value[0][0][0]        center
+   * parameter_value[0][0][0][0]       lon
+   * parameter_value[0][0][0][1]       lat
+   * parameter_value[0][0][1]        radius
+   */
+
+  switch (yac_point_selection_get_type(point_selection)) {
+
+    YAC_UNREACHABLE_DEFAULT_F(
+      "ERROR(get_point_selection_parameters): %s point selection type",
+      (yac_point_selection_get_type(point_selection) ==
+       YAC_POINT_SELECTION_TYPE_EMPTY)?"empty":"invalid");
+
+    case (YAC_POINT_SELECTION_TYPE_BND_CIRCLE): {
+      double center_lon, center_lat, radius;
+      yac_point_selection_bnd_circle_get_config(
+        point_selection, &center_lon, &center_lat, &radius);
+      parameter_value[0].                        // condition
+        data.map_values[0].                      //   bnd_circle
+          data.map_values[0].                    //     center
+            data.map_values[0].data.dble_value = //       lon
+              center_lon / YAC_RAD;
+      parameter_value[0].                        // condition
+        data.map_values[0].                      //   bnd_circle
+          data.map_values[0].                    //     center
+            data.map_values[1].data.dble_value = //       lat
+              center_lat / YAC_RAD;
+      parameter_value[0].                        // condition
+        data.map_values[0].                      //   bnd_circle
+          data.map_values[1].data.dble_value =   //     radius
+            radius / YAC_RAD;
+      break;
+    }
+  }
+}
+
+static interp_method_parameter_value *
+  yaml_interp_method_parameters_init_default(
+    struct interp_method_parameter const * parameters,
+    size_t num_parameters);
+
+static interp_method_parameter_value * get_overwrite_config_parameters(
+  struct yac_spmap_overwrite_config const * overwrite_config) {
+
+  /**
+   * parameter_value[0] condition
+   * parameter_value[1] spread_distance
+   * parameter_value[2] max_search_distance
+   * parameter_value[3] weighted
+   */
+
+
+  struct yac_point_selection const * src_point_selection =
+    yac_spmap_overwrite_config_get_src_point_selection(overwrite_config);
+  struct yac_interp_spmap_config const * spmap_config =
+    yac_spmap_overwrite_config_get_spmap_config(overwrite_config);
+
+  interp_method_parameter_value * parameter_value =
+    yaml_interp_method_parameters_init_default(
+      interp_method_parameters_source_to_target_map_overwrite_seq_params,
+      sizeof(interp_method_parameters_source_to_target_map_overwrite_seq_params) /
+      sizeof(interp_method_parameters_source_to_target_map_overwrite_seq_params[0]));
+
+  get_point_selection_parameters(
+    src_point_selection, parameter_value->data.map_values + 0);
+  parameter_value->data.map_values[1].data.dble_value =
+    yac_interp_spmap_config_get_spread_distance(spmap_config) / YAC_RAD;
+  parameter_value->data.map_values[2].data.dble_value =
+    yac_interp_spmap_config_get_max_search_distance(spmap_config) / YAC_RAD;
+  parameter_value->data.map_values[3].data.enum_value =
+    yac_interp_spmap_config_get_weight_type(spmap_config);
+
+  return parameter_value;
+}
 
 // interpolation method source to target mapping
 DEF_INTERP_METHOD(source_to_target_map,
 
-  // extracting configuration from parameters read from file
+  // extracting configuration from parametersm, which were read from file
   double spread_distance = parameters[0].data.dble_value;
   double max_search_distance = parameters[1].data.dble_value;
   enum yac_interp_spmap_weight_type weight_type =
@@ -676,32 +938,62 @@ DEF_INTERP_METHOD(source_to_target_map,
   struct yac_interp_spmap_config * default_config =
     yac_interp_spmap_config_new(
       spread_distance, max_search_distance, weight_type, scale_config);
+  struct yac_spmap_overwrite_config ** overwrite_configs =
+    (parameters[6].data.seq.count > 0)?
+      xcalloc(
+        (parameters[6].data.seq.count + 1), sizeof(*overwrite_configs)):NULL;
+  for (size_t i = 0; i < parameters[6].data.seq.count; ++i)
+    overwrite_configs[i] =
+      parse_overwrite_config_parameter(
+        parameters[6].data.seq.values[i], scale_config);
   yac_spmap_scale_config_delete(scale_config);
-  struct yac_spmap_overwrite_config ** overwrite_configs = NULL;
+
   // set configuration
   DEF_INTERP_STACK_ADD(spmap_ext, default_config, overwrite_configs)
   yac_spmap_overwrite_configs_delete(overwrite_configs);
   yac_interp_spmap_config_delete(default_config);,
 
-  // extracting configuration from parameters read from file
-  enum yac_interp_spmap_weight_type weight_type;
-  enum yac_interp_spmap_scale_type scale_type;
-  DEF_INTERP_STACK_GET(spmap,
-    &parameter_values[0].data.dble_value,
-    &parameter_values[1].data.dble_value,
-    &weight_type, &scale_type,
+  // generate parameters from configuration in order to be written to file
+  struct yac_interp_spmap_config const * default_config;
+  struct yac_spmap_overwrite_config const ** overwrite_configs;
+  DEF_INTERP_STACK_GET(spmap_ext, &default_config, &overwrite_configs)
+  struct yac_spmap_scale_config const * scale_config =
+    yac_interp_spmap_config_get_scale_config(default_config);
+  parameter_values[0].data.dble_value =
+    yac_interp_spmap_config_get_spread_distance(default_config) / YAC_RAD;
+  parameter_values[1].data.dble_value =
+    yac_interp_spmap_config_get_max_search_distance(default_config) / YAC_RAD;
+  parameter_values[2].data.enum_value =
+    (int)yac_interp_spmap_config_get_weight_type(default_config);
+  parameter_values[3].data.enum_value =
+    (int)yac_spmap_scale_config_get_type(scale_config);
+  get_cell_area_config_parameters(
+     yac_spmap_scale_config_get_src_cell_area_config(scale_config),
     &parameter_values[4].data.map_values[0].data.map_values[0].data.dble_value,
     &parameter_values[4].data.map_values[1].data.map_values[0].data.str_value,
     &parameter_values[4].data.map_values[1].data.map_values[1].data.str_value,
     &parameter_values[4].data.map_values[1].data.map_values[2].data.int_value,
+    "source");
+  get_cell_area_config_parameters(
+     yac_spmap_scale_config_get_tgt_cell_area_config(scale_config),
     &parameter_values[5].data.map_values[0].data.map_values[0].data.dble_value,
     &parameter_values[5].data.map_values[1].data.map_values[0].data.str_value,
     &parameter_values[5].data.map_values[1].data.map_values[1].data.str_value,
-    &parameter_values[5].data.map_values[1].data.map_values[2].data.int_value)
-  parameter_values[0].data.dble_value /= YAC_RAD;
-  parameter_values[1].data.dble_value /= YAC_RAD;
-  parameter_values[2].data.enum_value = (int)weight_type;
-  parameter_values[3].data.enum_value = (int)scale_type;,
+    &parameter_values[5].data.map_values[1].data.map_values[2].data.int_value,
+    "target");
+  size_t overwrite_config_count = 0;
+  for (;
+       (overwrite_configs != NULL) &&
+       (overwrite_configs[overwrite_config_count] != NULL);
+       ++overwrite_config_count);
+  parameter_values[6].data.seq.values =
+    xmalloc(
+      overwrite_config_count *
+      sizeof(*(parameter_values[6].data.seq.values)));
+  parameter_values[6].data.seq.count = overwrite_config_count;
+  for (size_t i = 0; i < overwrite_config_count; ++i)
+    parameter_values[6].data.seq.values[i] =
+      get_overwrite_config_parameters(overwrite_configs[i]);,
 
   // define parameters:
   // parameter_values[0]       spread_distance
@@ -740,7 +1032,9 @@ DEF_INTERP_METHOD(source_to_target_map,
   DEF_MAP_PARAM(
     src_cell_area, source_to_target_map_cell_area_provider_params),
   DEF_MAP_PARAM(
-    tgt_cell_area, source_to_target_map_cell_area_provider_params))
+    tgt_cell_area, source_to_target_map_cell_area_provider_params),
+  DEF_SEQ_PARAM(
+    overwrite, source_to_target_map_overwrite_seq_params))
 
 // interpolation method fixed
 DEF_INTERP_METHOD(fixed,

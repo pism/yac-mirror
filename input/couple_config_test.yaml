@@ -12,6 +12,25 @@ predef:
     src_component: ICON-A
     src_grid: grid3
     tgt_component: ICON-O
+  locations:
+    amazon_delta: &amazon_delta
+      bounding_circle:
+        center:
+          lon: -50
+          lat: 0
+        radius: 4
+    north_pole: &north_pole
+      bounding_circle:
+        center:
+          lon: 0
+          lat: 90
+        radius: 2
+    south_pole: &south_pole
+      bounding_circle:
+        center:
+          lon: 180
+          lat: -90
+        radius: 2
 
 debug:
   global_config:
@@ -45,6 +64,19 @@ coupling:
       - bernstein_bezier
       - user_file:
          filename: weights.nc
+      - source_to_target_map:
+          spread_distance: 0.1
+          max_search_distance: 0.2
+          weighted: distance_weighted
+          overwrite:
+            - condition: *amazon_delta
+              spread_distance: 0.3
+            - condition: *north_pole
+              max_search_distance: 0.4
+            - condition: *south_pole
+              spread_distance: 0.5
+              max_search_distance: 0.6
+              weighted: distance_weighted
       - fixed:
          user_value: -1.0
     field: sea_surface_temperature
