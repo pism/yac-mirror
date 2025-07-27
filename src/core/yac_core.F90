@@ -10,7 +10,8 @@
 module yac_core
   use, intrinsic :: iso_c_binding, only : c_int, c_long, &
                                         & c_long_long, c_short, c_char, &
-                                        & c_size_t, c_double, c_null_char
+                                        & c_size_t, c_double, c_null_char, &
+                                        & c_ptr, c_null_ptr
 
   implicit none
 
@@ -142,6 +143,8 @@ module yac_core
   character(kind=c_char,len=*), parameter :: YAC_INTERP_SPMAP_FILENAME_DEFAULT_F = "" // c_null_char
   character(kind=c_char,len=*), parameter :: YAC_INTERP_SPMAP_VARNAME_DEFAULT_F = "" // c_null_char
   integer(kind=c_int), parameter :: YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT_F = 0_c_int
+  type(c_ptr), parameter :: YAC_INTERP_SPMAP_CONFIG_DEFAULT_F = c_null_ptr
+  type(c_ptr), parameter :: YAC_INTERP_SPMAP_OVERWRITE_DEFAULT_F = c_null_ptr
 
   ! check
   character(kind=c_char,len=*), parameter :: YAC_INTERP_CHECK_CONSTRUCTOR_KEY_DEFAULT_F = "" // c_null_char
@@ -668,6 +671,154 @@ module yac_core
 
   end interface
 
+  !---------------------------------------------------------------------
+  ! Handling of datastructures required for extended spmap configuration
+  !---------------------------------------------------------------------
+
+  interface
+
+    function yac_point_selection_bnd_circle_new_c( &
+      center_lon, center_lat, inc_angle)           &
+      bind ( C, name='yac_point_selection_bnd_circle_new' )
+
+      use, intrinsic :: iso_c_binding
+
+      real(kind=c_double), value :: center_lon
+      real(kind=c_double), value :: center_lat
+      real(kind=c_double), value :: inc_angle
+
+      ! struct yac_point_selection *
+      type(c_ptr) :: yac_point_selection_bnd_circle_new_c
+    end function yac_point_selection_bnd_circle_new_c
+
+    subroutine yac_point_selection_delete_c(point_select) &
+      bind ( C, name='yac_point_selection_delete' )
+
+      use, intrinsic :: iso_c_binding
+
+      ! struct yac_point_selection *
+      type(c_ptr), value :: point_select
+    end subroutine yac_point_selection_delete_c
+
+    function yac_interp_spmap_config_new_c( &
+      spread_distance, max_search_distance, &
+      weight_type, scale_config)            &
+      bind ( C, name='yac_interp_spmap_config_new_f2c' )
+
+      use, intrinsic :: iso_c_binding
+
+      real(kind=c_double), value :: spread_distance
+      real(kind=c_double), value :: max_search_distance
+      integer(kind=c_int), value :: weight_type
+      ! struct yac_spmap_scale_config *
+      type(c_ptr), value         :: scale_config
+
+      ! struct yac_interp_spmap_config *
+      type(c_ptr) :: yac_interp_spmap_config_new_c
+    end function yac_interp_spmap_config_new_c
+
+    subroutine yac_interp_spmap_config_delete_c(spmap_config) &
+      bind ( C, name='yac_interp_spmap_config_delete' )
+
+      use, intrinsic :: iso_c_binding
+
+      ! struct yac_interp_spmap_config *
+      type(c_ptr), value :: spmap_config
+    end subroutine yac_interp_spmap_config_delete_c
+
+    function yac_spmap_scale_config_new_c(                          &
+      scale_type, source_cell_area_config, target_cell_area_config) &
+      bind ( C, name='yac_spmap_scale_config_new_f2c' )
+
+      use, intrinsic :: iso_c_binding
+
+      integer(kind=c_int), value :: scale_type
+      ! struct yac_spmap_cell_area_config *
+      type(c_ptr), value         :: source_cell_area_config
+      ! struct yac_spmap_cell_area_config *
+      type(c_ptr), value         :: target_cell_area_config
+
+      ! struct yac_spmap_scale_config *
+      type(c_ptr) :: yac_spmap_scale_config_new_c
+    end function yac_spmap_scale_config_new_c
+
+    subroutine yac_spmap_scale_config_delete_c(scale_config) &
+      bind ( C, name='yac_spmap_scale_config_delete' )
+
+      use, intrinsic :: iso_c_binding
+
+      ! struct yac_spmap_scale_config *
+      type(c_ptr), value :: scale_config
+    end subroutine yac_spmap_scale_config_delete_c
+
+    function yac_spmap_cell_area_config_yac_new_c(sphere_radius) &
+      bind ( C, name='yac_spmap_cell_area_config_yac_new' )
+
+      use, intrinsic :: iso_c_binding
+
+      real(kind=c_double), value :: sphere_radius
+
+      ! struct yac_spmap_cell_area_config *
+      type(c_ptr) :: yac_spmap_cell_area_config_yac_new_c
+    end function yac_spmap_cell_area_config_yac_new_c
+
+    function yac_spmap_cell_area_config_file_new_c( &
+      filename, varname, min_global_id) &
+      bind ( C, name='yac_spmap_cell_area_config_file_new_f2c' )
+
+      use, intrinsic :: iso_c_binding
+
+      character(kind=c_char)     :: filename(*)
+      character(kind=c_char)     :: varname(*)
+      integer(kind=c_int), value :: min_global_id
+
+      ! struct yac_spmap_cell_area_config *
+      type(c_ptr) :: yac_spmap_cell_area_config_file_new_c
+    end function yac_spmap_cell_area_config_file_new_c
+
+    subroutine yac_spmap_cell_area_config_delete_c(cell_area_config) &
+      bind ( C, name='yac_spmap_cell_area_config_delete' )
+
+      use, intrinsic :: iso_c_binding
+
+      ! struct yac_spmap_cell_area_config *
+      type(c_ptr), value :: cell_area_config
+    end subroutine yac_spmap_cell_area_config_delete_c
+
+    function yac_spmap_overwrite_config_new_c(src_point_selection, config) &
+      bind ( C, name='yac_spmap_overwrite_config_new' )
+
+      use, intrinsic :: iso_c_binding
+
+      ! struct yac_point_selection *
+      type(c_ptr), value :: src_point_selection
+      ! struct yac_interp_spmap_config *
+      type(c_ptr), value :: config
+
+      ! struct yac_spmap_overwrite_config *
+      type(c_ptr) :: yac_spmap_overwrite_config_new_c
+    end function yac_spmap_overwrite_config_new_c
+
+    subroutine yac_spmap_overwrite_config_delete_c(overwrite_config) &
+      bind ( C, name='yac_spmap_overwrite_config_delete' )
+
+      use, intrinsic :: iso_c_binding
+
+      ! struct yac_spmap_overwrite_config *
+      type(c_ptr), value :: overwrite_config
+    end subroutine yac_spmap_overwrite_config_delete_c
+
+    subroutine yac_spmap_overwrite_configs_delete_c(overwrite_configs) &
+      bind ( C, name='yac_spmap_overwrite_configs_delete' )
+
+      use, intrinsic :: iso_c_binding
+
+      ! struct yac_spmap_overwrite_config **
+      type(c_ptr), value :: overwrite_configs
+    end subroutine yac_spmap_overwrite_configs_delete_c
+
+  end interface
+
   !--------------------------------
   ! Handling of interpolation stack
   !--------------------------------
@@ -760,6 +911,17 @@ module yac_core
       integer(kind=c_int), value :: partial_coverage
       integer(kind=c_int), value :: normalisation
     end subroutine yac_interp_stack_config_add_conservative_c
+
+    subroutine yac_interp_stack_config_add_spmap_ext_c( &
+      interp_stack_config, default_config, overwrite_configs) &
+      bind ( C, name='yac_interp_stack_config_add_spmap_ext' )
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr), value :: interp_stack_config
+      type(c_ptr), value :: default_config
+      type(c_ptr), value :: overwrite_configs
+    end subroutine yac_interp_stack_config_add_spmap_ext_c
 
     subroutine yac_interp_stack_config_add_spmap_c( &
       interp_stack_config, spread_distance, max_search_distance, &

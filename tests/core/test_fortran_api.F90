@@ -70,6 +70,15 @@ PROGRAM main
   TYPE(c_ptr) :: interp_stack_config
   TYPE(c_ptr) :: interp_stack_config_cpy
 
+  ! data types required to generate extended spmap configuration
+  TYPE(c_ptr) :: scale_config
+  TYPE(c_ptr) :: spmap_config
+  TYPE(c_ptr) :: src_point_selection
+  TYPE(c_ptr) :: source_cell_area_config, target_cell_area_config
+  TYPE(c_ptr) :: overwrite_spmap_config
+  TYPE(c_ptr) :: overwrite_config
+  TYPE(c_ptr) :: overwrite_configs(2)
+
   INTEGER(kind=c_int) :: compare_value, test_value
   LOGICAL :: ltest_value
 
@@ -382,6 +391,37 @@ PROGRAM main
     c_funloc(do_search_callback), c_loc(do_search_call_count), &
     "do_search_callback" // c_null_char)
 
+  ! setup structures for extended spmap configuration
+  source_cell_area_config = &
+    yac_spmap_cell_area_config_yac_new_c( &
+      YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT_F)
+  target_cell_area_config = &
+    yac_spmap_cell_area_config_file_new_c( &
+      "area.nc", "cell_areas", YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT_F)
+  scale_config = &
+    yac_spmap_scale_config_new_c( &
+      YAC_INTERP_SPMAP_SCALE_TYPE_DEFAULT_F, &
+      source_cell_area_config, target_cell_area_config)
+  src_point_selection = &
+    yac_point_selection_bnd_circle_new_c( &
+      0.0_c_double, 0.0_c_double, 0.1_c_double)
+  spmap_config = &
+    yac_interp_spmap_config_new_c( &
+      YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT_F, &
+      YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT_F, &
+      YAC_INTERP_SPMAP_WEIGHTED_DEFAULT_F, &
+      scale_config)
+  overwrite_spmap_config = &
+    yac_interp_spmap_config_new_c( &
+      0.1_c_double, &
+      YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT_F, &
+      YAC_INTERP_SPMAP_WEIGHTED_DEFAULT_F, &
+      scale_config)
+  overwrite_config = &
+    yac_spmap_overwrite_config_new_c( &
+      src_point_selection, overwrite_spmap_config)
+  overwrite_configs = (/overwrite_config, c_null_ptr/)
+
   ! interpolation stack configuration
   constructor_call_count = 0
   do_search_call_count = 0
@@ -424,6 +464,11 @@ PROGRAM main
     YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT_F, &
     YAC_INTERP_SPMAP_FILENAME_DEFAULT_F, YAC_INTERP_SPMAP_VARNAME_DEFAULT_F, &
     YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT_F)
+  CALL yac_interp_stack_config_add_spmap_ext_c( &
+    interp_stack_config, YAC_INTERP_SPMAP_CONFIG_DEFAULT_F, &
+    YAC_INTERP_SPMAP_OVERWRITE_DEFAULT_F )
+  CALL yac_interp_stack_config_add_spmap_ext_c( &
+    interp_stack_config, spmap_config, overwrite_configs )
   CALL yac_interp_stack_config_add_hcsbb_c(interp_stack_config)
   CALL yac_interp_stack_config_add_user_file_c( &
     interp_stack_config, "test_fortran_api_weights.nc" // c_null_char, &
@@ -436,6 +481,15 @@ PROGRAM main
   CALL yac_interp_stack_config_add_check_c( &
     interp_stack_config, YAC_INTERP_CHECK_CONSTRUCTOR_KEY_DEFAULT_F, &
     YAC_INTERP_CHECK_DO_SEARCH_KEY_DEFAULT_F)
+
+  ! clean up data structures for extended spmap configuration
+  CALL yac_spmap_overwrite_config_delete_c(overwrite_config)
+  CALL yac_interp_spmap_config_delete_c(overwrite_spmap_config)
+  CALL yac_point_selection_delete_c(src_point_selection)
+  CALL yac_interp_spmap_config_delete_c(spmap_config)
+  CALL yac_spmap_scale_config_delete_c(scale_config);
+  CALL yac_spmap_cell_area_config_delete_c(target_cell_area_config)
+  CALL yac_spmap_cell_area_config_delete_c(source_cell_area_config)
 
   compare_value = &
     yac_interp_stack_config_compare_c( &

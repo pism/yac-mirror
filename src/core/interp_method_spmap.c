@@ -1235,6 +1235,21 @@ struct yac_spmap_cell_area_config * yac_spmap_cell_area_config_file_new(
   return cell_area_config;
 }
 
+struct yac_spmap_cell_area_config * yac_spmap_cell_area_config_file_new_f2c(
+  char const * filename, char const * varname, int min_global_id) {
+
+  YAC_ASSERT_F(
+    (min_global_id >= XT_INT_MIN) && (min_global_id <= XT_INT_MAX),
+    "ERROR(yac_spmap_cell_area_config_file_new_f2c): "
+    "min_global_id %d is outside of the valid range "
+    "(%" XT_INT_FMT " <= min_global_id <= %" XT_INT_FMT ")",
+    min_global_id, XT_INT_MIN, XT_INT_MAX);
+
+  return
+    yac_spmap_cell_area_config_file_new(
+      filename, varname, (yac_int)min_global_id);
+}
+
 void yac_spmap_cell_area_config_delete(
   struct yac_spmap_cell_area_config * cell_area_config) {
 
@@ -1347,6 +1362,25 @@ struct yac_spmap_scale_config * yac_spmap_scale_config_new(
   return scale_config;
 }
 
+struct yac_spmap_scale_config * yac_spmap_scale_config_new_f2c(
+  int scale_type,
+  struct yac_spmap_cell_area_config * source_cell_area_config,
+  struct yac_spmap_cell_area_config * target_cell_area_config) {
+
+  YAC_ASSERT_F(
+    (scale_type == YAC_INTERP_SPMAP_NONE) ||
+    (scale_type == YAC_INTERP_SPMAP_SRCAREA) ||
+    (scale_type == YAC_INTERP_SPMAP_INVTGTAREA) ||
+    (scale_type == YAC_INTERP_SPMAP_FRACAREA),
+    "ERROR(yac_spmap_scale_config_new_f2c): "
+    "invalid scale configuration type (%d)", scale_type);
+
+  return
+    yac_spmap_scale_config_new(
+      (enum yac_interp_spmap_scale_type)scale_type,
+      source_cell_area_config, target_cell_area_config);
+}
+
 void yac_spmap_scale_config_delete(
   struct yac_spmap_scale_config * scale_config) {
 
@@ -1414,6 +1448,22 @@ struct yac_interp_spmap_config * yac_interp_spmap_config_new(
   spmap_config->scale_config = yac_spmap_scale_config_copy(scale_config);
 
   return spmap_config;
+}
+
+struct yac_interp_spmap_config * yac_interp_spmap_config_new_f2c(
+  double spread_distance, double max_search_distance,
+  int weight_type, struct yac_spmap_scale_config * scale_config) {
+
+  YAC_ASSERT_F(
+    (weight_type == YAC_INTERP_SPMAP_AVG) ||
+    (weight_type == YAC_INTERP_SPMAP_DIST),
+    "ERROR(yac_interp_spmap_config_new_f2c): invalid weight type (%d)",
+    weight_type);
+
+  return
+    yac_interp_spmap_config_new(
+      spread_distance, max_search_distance,
+      (enum yac_interp_spmap_weight_type)weight_type, scale_config);
 }
 
 void yac_interp_spmap_config_delete(
