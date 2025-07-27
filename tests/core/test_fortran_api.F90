@@ -20,6 +20,18 @@ PROGRAM main
 
   IMPLICIT NONE
 
+  INTERFACE
+
+    SUBROUTINE c_free ( ptr ) BIND ( c, name='free' )
+
+      USE, INTRINSIC :: iso_c_binding, only : c_ptr
+
+      TYPE ( c_ptr ), INTENT(IN), VALUE :: ptr
+
+    END SUBROUTINE c_free
+
+  END INTERFACE
+
   INTEGER :: ierror
 
   REAL(kind=c_double), PARAMETER :: &
@@ -508,12 +520,20 @@ PROGRAM main
   CALL C_UNLINK("test_fortran_api_weights.nc" // c_null_char)
   CALL yac_interp_weights_delete_c(interp_weights)
   CALL yac_interp_method_delete_c(interp_method)
+  CALL c_free(interp_method)
   CALL yac_interp_stack_config_delete_c(interp_stack_config_cpy)
   CALL yac_interp_stack_config_delete_c(interp_stack_config)
   CALL yac_interp_method_cleanup_c()
   CALL yac_interp_grid_delete_c(interp_grid)
   CALL yac_dist_grid_pair_delete_c(grid_pair)
+  CALL yac_basic_grid_delete_c(basic_grid_reg_2d_rot_deg)
+  CALL yac_basic_grid_delete_c(basic_grid_reg_2d_rot)
+  CALL yac_basic_grid_delete_c(basic_grid_cloud_deg)
   CALL yac_basic_grid_delete_c(basic_grid_cloud)
+  CALL yac_basic_grid_delete_c(basic_grid_unstruct_edge_ll_deg)
+  CALL yac_basic_grid_delete_c(basic_grid_unstruct_edge_ll)
+  CALL yac_basic_grid_delete_c(basic_grid_unstruct_edge_deg)
+  CALL yac_basic_grid_delete_c(basic_grid_unstruct_edge)
   CALL yac_basic_grid_delete_c(basic_grid_unstruct_ll_deg)
   CALL yac_basic_grid_delete_c(basic_grid_unstruct_ll)
   CALL yac_basic_grid_delete_c(basic_grid_unstruct_deg)
