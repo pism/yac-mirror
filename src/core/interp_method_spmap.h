@@ -278,17 +278,17 @@ struct yac_spmap_overwrite_config * yac_spmap_overwrite_config_new(
 
 /**
  * Destructor for an alternative Source to Target mapping configuration
- * @param[in] overwrite_configs Alternative Source to Target mapping
- *                              configurations
+ * @param[in] overwrite_config Alternative Source to Target mapping
+ *                             configuration
  */
 void yac_spmap_overwrite_config_delete(
-  struct yac_spmap_overwrite_config * overwrite_configs);
+  struct yac_spmap_overwrite_config * overwrite_config);
 
 /**
  * Destructor for an array of alternative Source to Target mapping
  * configurations
- * @param[in] overwrite_configs      Array of alternative Source to Target
- *                                   mapping configurations
+ * @param[in] overwrite_configs Array of alternative Source to Target
+ *                              mapping configurations
  */
 void yac_spmap_overwrite_configs_delete(
   struct yac_spmap_overwrite_config ** overwrite_configs);
