@@ -3134,6 +3134,10 @@ static fy_node_t yac_yaml_create_seq_parameter_node(
         break;
       }
 
+      /*
+       * currently, there is no use-case for this branch, therefore this would
+       * be untested -> activate once it is being used
+
       // parameter is a scalar
       case (ENUM_PARAM):
       case (INT_PARAM):
@@ -3150,6 +3154,7 @@ static fy_node_t yac_yaml_create_seq_parameter_node(
               document, sub_parameter, sub_paramter_value);
         break;
       }
+      */
     }
 
     // if the current parameter value is equal to the default values,
