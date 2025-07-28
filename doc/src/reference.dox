@@ -118,7 +118,6 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
         <li> \ref yac_cadd_interp_stack_config_nnn
         <li> \ref yac_cadd_interp_stack_config_rbf
         <li> \ref yac_cadd_interp_stack_config_conservative
-        <li> \ref yac_cadd_interp_stack_config_spmap
         <li> \ref yac_cadd_interp_stack_config_hcsbb
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
@@ -127,7 +126,6 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
         <li> \ref yac::yac_fadd_interp_stack_config_nnn "yac_fadd_interp_stack_config_nnn"
         <li> \ref yac::yac_fadd_interp_stack_config_rbf "yac_fadd_interp_stack_config_rbf"
         <li> \ref yac::yac_fadd_interp_stack_config_conservative "yac_fadd_interp_stack_config_conservative"
-        <li> \ref yac::yac_fadd_interp_stack_config_spmap "yac_fadd_interp_stack_config_spmap"
         <li> \ref yac::yac_fadd_interp_stack_config_hcsbb "yac_fadd_interp_stack_config_hcsbb"
     <td style="vertical-align:top;width:33%">
       <ul style="margin-top:0px;margin-bottom:5px">
@@ -136,8 +134,39 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
         <li> \ref yac.InterpolationStack.add_nnn
         <li> \ref yac.InterpolationStack.add_rbf
         <li> \ref yac.InterpolationStack.add_conservative
-        <li> \ref yac.InterpolationStack.add_spmap
         <li> \ref yac.InterpolationStack.add_hcsbb
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac_cadd_interp_stack_config_spmap
+        <li> \ref yac_cadd_interp_stack_config_spmap_ext
+        <ul style="margin:0px">
+          <li> \ref yac_cget_ext_spmap_config
+          <li> \ref yac_cfree_ext_spmap_config
+          <li> \ref yac_cset_ext_spmap_config_spread_distance
+          <li> \ref yac_cset_ext_spmap_config_max_search_distance
+          <li> \ref yac_cset_ext_spmap_config_weight_type
+          <li> \ref yac_cset_ext_spmap_config_scale_type
+          <li> \ref yac_cset_ext_spmap_config_src_cell_area_config_yac
+          <li> \ref yac_cset_ext_spmap_config_tgt_cell_area_config_yac
+          <li> \ref yac_cset_ext_spmap_config_src_cell_area_config_file
+          <li> \ref yac_cset_ext_spmap_config_tgt_cell_area_config_file
+          <li> \ref yac_cget_spmap_overwrite_config
+          <li> \ref yac_cfree_spmap_overwrite_config
+          <li> \ref yac_cset_spmap_overwrite_config_src_point_selection_bnd_circle
+          <li> \ref yac_cset_spmap_overwrite_config_spread_distance
+          <li> \ref yac_cset_spmap_overwrite_config_max_search_distance
+          <li> \ref yac_cset_spmap_overwrite_config_weight_type
+        </ul>
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac::yac_fadd_interp_stack_config_spmap "yac_fadd_interp_stack_config_spmap"
+        <ul style="margin:0px">
+          <li> \ref yac::yac_fget_spmap_overwrite_config_bnd_circle "yac_fget_spmap_overwrite_config_bnd_circle"
+          <li> \ref yac::yac_ffree_spmap_overwrite_config "yac_ffree_spmap_overwrite_config"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin-top:0px;margin-bottom:5px">
+        <li> \ref yac.InterpolationStack.add_spmap
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
