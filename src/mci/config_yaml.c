@@ -511,23 +511,13 @@ struct interp_method_parameter {
 #define DEF_INTERP_METHOD(YAML_NAME, FUNC_ADD, FUNC_GET, ...) \
   DEF_INTERP_METHOD_ADD_FUNC(YAML_NAME, FUNC_ADD) \
   DEF_INTERP_METHOD_GET_FUNC(YAML_NAME, FUNC_GET) \
-  DEF_MAP_SUBPARAMS(YAML_NAME, __VA_ARGS__) \
-  static struct interp_method_parameter const \
-    interp_method_base_parameter_ ## YAML_NAME = \
-      DEF_MAP_PARAM(YAML_NAME, YAML_NAME);
+  DEF_MAP_SUBPARAMS(YAML_NAME, __VA_ARGS__)
 
 #define DEF_INTERP_METHOD_NO_PARAM(YAML_NAME, UI_NAME) \
   DEF_INTERP_METHOD_ADD_FUNC( \
     YAML_NAME, DEF_INTERP_STACK_ADD_NO_PARAM(UI_NAME)) \
   DEF_INTERP_METHOD_GET_FUNC( \
-    YAML_NAME, DEF_INTERP_STACK_GET_NO_PARAM(UI_NAME)) \
-  static struct interp_method_parameter const \
-    interp_method_base_parameter_ ## YAML_NAME = \
-      {.name = #YAML_NAME, \
-      .type = MAP_PARAM, \
-      .data.map_param.sub_params = NULL, \
-      .data.map_param.num_sub_params = 0, \
-      .default_value.data.map_values = NULL};
+    YAML_NAME, DEF_INTERP_STACK_GET_NO_PARAM(UI_NAME))
 
 // interpolation method average
 DEF_INTERP_METHOD(average,
@@ -1204,7 +1194,18 @@ DEF_INTERP_METHOD(user_callback,
    .type = TYPE , \
    .add_interpolation = add_interp_method_ ## NAME , \
    .get_interpolation = get_interp_method_ ## NAME , \
-   .parameter = interp_method_base_parameter_ ## NAME}
+   .parameter = DEF_MAP_PARAM(NAME, NAME)}
+#define ADD_INTERPOLATION_NO_PARAM(NAME, TYPE) \
+  {.name = #NAME , \
+   .type = TYPE , \
+   .add_interpolation = add_interp_method_ ## NAME , \
+   .get_interpolation = get_interp_method_ ## NAME , \
+   .parameter = \
+     {.name = #NAME, \
+      .type = MAP_PARAM, \
+      .data.map_param.sub_params = NULL, \
+      .data.map_param.num_sub_params = 0, \
+      .default_value.data.map_values = NULL}}
 
 // data structure containing all available interpolation methods
 struct yac_interpolation_method {
@@ -1227,7 +1228,7 @@ struct yac_interpolation_method {
    ADD_INTERPOLATION(fixed, YAC_FIXED_VALUE),
    ADD_INTERPOLATION(user_file, YAC_USER_FILE),
    ADD_INTERPOLATION(check, YAC_CHECK),
-   ADD_INTERPOLATION(bernstein_bezier, YAC_BERNSTEIN_BEZIER),
+   ADD_INTERPOLATION_NO_PARAM(bernstein_bezier, YAC_BERNSTEIN_BEZIER),
    ADD_INTERPOLATION(rbf, YAC_RADIAL_BASIS_FUNCTION),
    ADD_INTERPOLATION(creep, YAC_CREEP),
    ADD_INTERPOLATION(user_callback, YAC_USER_CALLBACK)};
