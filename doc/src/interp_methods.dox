@@ -848,8 +848,9 @@ Complex example, which overwrites serveral default configurations. In addition,
 three overwrite configurations are defined. The first one selects roughly all
 source point located in the Amazon Delta and increases their spread distance.
 This can help to avoid an "overflow" of the ocean cells in this region. The
-second and third overwrite configuration selects the source points around the
-north and south pole and assigns some special configuration to them.
+second and third overwrite configuration allows us to only select the source
+points around the north and south pole and assigns a special `max_search_distance`,
+respectively `spread_distance`, to them.
 
 \code{.yaml}
 interpolation:
