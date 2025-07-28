@@ -749,7 +749,8 @@ static struct yac_point_selection * parse_point_selection_parameter(
   interp_method_parameter_value const parameter) {
 
   size_t point_selection_type_idx = SIZE_MAX;
-  for (size_t i = 0; i < source_to_target_map_overwrite_condition_subparams_count; ++i) {
+  for (size_t i = 0;
+       i < source_to_target_map_overwrite_condition_subparams_count; ++i) {
     if (parameter.data.map_values[i].is_set) {
       YAC_ASSERT(
         point_selection_type_idx == SIZE_MAX,
@@ -758,6 +759,10 @@ static struct yac_point_selection * parse_point_selection_parameter(
       point_selection_type_idx = i;
     }
   }
+
+  YAC_ASSERT(
+    point_selection_type_idx != SIZE_MAX,
+    "ERROR(parse_point_selection_parameter): point selection is defined")
 
   struct yac_point_selection * src_point_selection;
   switch (point_selection_type_idx) {
@@ -769,12 +774,6 @@ static struct yac_point_selection * parse_point_selection_parameter(
       src_point_selection =
         parse_point_selection_parameter_bnd_circle(
           parameter.data.map_values[0]);
-      break;
-    }
-
-    // nothing is defined
-    case (SIZE_MAX): {
-      src_point_selection = NULL;
       break;
     }
   }
