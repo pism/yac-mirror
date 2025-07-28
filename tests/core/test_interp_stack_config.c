@@ -459,6 +459,38 @@ static void yac_interp_stack_config_add_spmap_(
     tgt_filename,
     tgt_varname,
     tgt_min_global_id);
+
+  // test yac_interp_stack_config_entry_get_spmap
+  union yac_interp_stack_config_entry const * interp_stack_entry =
+    yac_interp_stack_config_get_entry(
+      interp_stack_config,
+      yac_interp_stack_config_get_size(interp_stack_config) - 1);
+  double spread_distance_;
+  double max_search_distance_;
+  enum yac_interp_spmap_weight_type weight_type_;
+  enum yac_interp_spmap_scale_type scale_type_;
+  double src_sphere_radius_;
+  char const * src_filename_;
+  char const * src_varname_;
+  int src_min_global_id_;
+  double tgt_sphere_radius_;
+  char const * tgt_filename_;
+  char const * tgt_varname_;
+  int tgt_min_global_id_;
+  yac_interp_stack_config_entry_get_spmap(
+    interp_stack_entry,
+    &spread_distance_, &max_search_distance_, &weight_type_, &scale_type_,
+    &src_sphere_radius_, &src_filename_, &src_varname_, &src_min_global_id_,
+    &tgt_sphere_radius_, &tgt_filename_, &tgt_varname_, &tgt_min_global_id_);
+
+  if (spread_distance_ != spread_distance)
+    PUT_ERR("ERROR in yac_interp_stack_config_entry_get_spmap");
+  if (max_search_distance_ != max_search_distance)
+    PUT_ERR("ERROR in yac_interp_stack_config_entry_get_spmap");
+  if (weight_type_ != weight_type)
+    PUT_ERR("ERROR in yac_interp_stack_config_entry_get_spmap");
+  if (scale_type_ != scale_type)
+    PUT_ERR("ERROR in yac_interp_stack_config_entry_get_spmap");
 }
 
 static void yac_interp_stack_config_add_spmap_ext_(
