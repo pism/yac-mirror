@@ -942,6 +942,19 @@ static void src_point_selection_apply(
   *selected_src_coords = src_coords + num_src_points - *num_selected_src_points;
 }
 
+/// @brief basic routine for the computation of the interpolation weights
+/// @param[in]     method                 abstract pointer to interpolation
+///                                       method data
+/// @param[in,out] interp_grid            interpolation grids information
+/// @param[in,out] tgt_points             local indices of all target points
+///                                       that are to be interpolated
+/// @param[in]     tgt_point_count        number of entries in tgt_points
+/// @param[in,out] weights                data structure containing the weights
+/// @param[in]     interpolation_complete if it is one, no weights are to be
+///                                       computed
+/// @return number of target points for which an interpolation was generated
+/// @remark entries in tgt_points are reordered such that successfully
+///         interpolated target points are moved to the beginning of the array
 static size_t do_search_spmap (struct interp_method * method,
                                struct yac_interp_grid * interp_grid,
                                size_t * tgt_points, size_t tgt_point_count,
