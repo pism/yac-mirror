@@ -345,7 +345,7 @@ typedef struct interp_method_parameter_value {
     char const * str_value;
     struct interp_method_parameter_value * map_values;
     struct {
-      struct interp_method_parameter_value ** values;
+      struct interp_method_parameter_value * values;
       size_t count;
     } seq;
   } data;
@@ -397,20 +397,20 @@ struct interp_method_parameter {
 #define DEF_INTERP_METHOD_ADD_FUNC(NAME, FUNC) \
   static void add_interp_method_ ## NAME ( \
     struct yac_interp_stack_config * interp_stack, \
-    interp_method_parameter_value * parameters, \
+    interp_method_parameter_value parameter_value, \
     char const * yaml_filename) { \
     char const * routine_name = "add_interp_method_" #NAME; \
-    (void)parameters; \
+    (void)parameter_value; \
     (void)yaml_filename; \
     (void)routine_name; \
     {FUNC} }
 #define DEF_INTERP_METHOD_GET_FUNC(NAME, FUNC) \
   static void get_interp_method_ ## NAME ( \
     union yac_interp_stack_config_entry const * interp_stack_entry, \
-    interp_method_parameter_value * parameter_values) { \
+    interp_method_parameter_value * parameter_value) { \
     char const * routine_name = "get_interp_method_" #NAME; \
     (void)interp_stack_entry; \
-    (void)parameter_values; \
+    (void)parameter_value; \
     (void)routine_name; \
     {FUNC} }
 
@@ -454,20 +454,21 @@ struct interp_method_parameter {
 #define DEF_MAP_PARAM(NAME, SUBPARAMS) \
   {.name = #NAME, \
    .type = MAP_PARAM, \
-   .data.map_param.sub_params = (interp_method_parameters_ ## SUBPARAMS), \
-   .data.map_param.num_sub_params = \
-      sizeof(interp_method_parameters_ ## SUBPARAMS)/ \
-      sizeof((interp_method_parameters_ ## SUBPARAMS)[0]), \
+   .data.map_param.sub_params = (SUBPARAMS ## _subparams), \
+   .data.map_param.num_sub_params = (SUBPARAMS ## _subparams_count), \
    .default_value.data.map_values = NULL}
+#define DEF_MAP_SUBPARAMS(NAME, ...) \
+  static struct interp_method_parameter \
+    NAME ## _subparams [] = {__VA_ARGS__}; \
+  enum { \
+    NAME ## _subparams_count = \
+      sizeof(NAME ## _subparams) / sizeof(NAME ## _subparams[0])};
 #define DEF_SEQ_PARAM(NAME, SUBPARAM) \
   {.name = #NAME, \
    .type = SEQ_PARAM, \
-   .data.seq_param.sub_param = (interp_method_parameters_ ## SUBPARAM), \
+   .data.seq_param.sub_param = (SUBPARAM), \
    .default_value.data.seq.values = NULL, \
    .default_value.data.seq.count = 0}
-#define DEF_INTERP_METHOD_PARAM(NAME, ...) \
-  static struct interp_method_parameter \
-    interp_method_parameters_ ## NAME [] = {__VA_ARGS__};
 
 #define YAML_ASSERT(CHECK, MSG) \
   YAC_ASSERT_F((CHECK), \
@@ -501,26 +502,42 @@ struct interp_method_parameter {
 #define DEF_INTERP_STACK_GET_NO_PARAM(NAME) \
   {}
 
-#define DEF_INTERP_METHOD(NAME, FUNC_ADD, FUNC_GET, ...) \
-  DEF_INTERP_METHOD_ADD_FUNC(NAME, FUNC_ADD) \
-  DEF_INTERP_METHOD_GET_FUNC(NAME, FUNC_GET) \
-  DEF_INTERP_METHOD_PARAM(NAME, __VA_ARGS__)
+#define DEF_INTERP_METHOD(YAML_NAME, FUNC_ADD, FUNC_GET, ...) \
+  DEF_INTERP_METHOD_ADD_FUNC(YAML_NAME, FUNC_ADD) \
+  DEF_INTERP_METHOD_GET_FUNC(YAML_NAME, FUNC_GET) \
+  DEF_MAP_SUBPARAMS(YAML_NAME, __VA_ARGS__) \
+  static struct interp_method_parameter const \
+    interp_method_base_parameter_ ## YAML_NAME = \
+      DEF_MAP_PARAM(YAML_NAME, YAML_NAME);
 
 #define DEF_INTERP_METHOD_NO_PARAM(YAML_NAME, UI_NAME) \
-  DEF_INTERP_METHOD(YAML_NAME, \
-    DEF_INTERP_STACK_ADD_NO_PARAM(UI_NAME), \
-    DEF_INTERP_STACK_GET_NO_PARAM(UI_NAME), \
-    DEF_BOOL_PARAM(dummy, 0))
+  DEF_INTERP_METHOD_ADD_FUNC( \
+    YAML_NAME, DEF_INTERP_STACK_ADD_NO_PARAM(UI_NAME)) \
+  DEF_INTERP_METHOD_GET_FUNC( \
+    YAML_NAME, DEF_INTERP_STACK_GET_NO_PARAM(UI_NAME)) \
+  static struct interp_method_parameter const \
+    interp_method_base_parameter_ ## YAML_NAME = \
+      {.name = #YAML_NAME, \
+      .type = MAP_PARAM, \
+      .data.map_param.sub_params = NULL, \
+      .data.map_param.num_sub_params = 0, \
+      .default_value.data.map_values = NULL};
 
 // interpolation method average
 DEF_INTERP_METHOD(average,
   DEF_INTERP_STACK_ADD(average,
-    (enum yac_interp_avg_weight_type)parameters[0].data.enum_value,
-    parameters[1].data.bool_value),
+    (enum yac_interp_avg_weight_type)
+      parameter_value.data.map_values[0].data.enum_value,
+    parameter_value.data.map_values[1].data.bool_value),
   enum yac_interp_avg_weight_type reduction_type;
   DEF_INTERP_STACK_GET(average,
-    &reduction_type, &parameter_values[1].data.bool_value)
-  parameter_values[0].data.enum_value = (int)reduction_type;,
+    &reduction_type,
+    &parameter_value->data.map_values[1].data.bool_value)
+  parameter_value->data.map_values[0].data.enum_value =
+    (int)reduction_type;,
+  // paramters(map):
+  //   weighted(enum)
+  //   partial_coverage(bool)
   DEF_ENUM_PARAM(
     weighted, YAC_INTERP_AVG_WEIGHT_TYPE_DEFAULT,
     DEF_NAME_TYPE_PAIR(distance_weighted, YAC_INTERP_AVG_DIST),
@@ -532,12 +549,18 @@ DEF_INTERP_METHOD(average,
 // interpolation method nearest corner cells
 DEF_INTERP_METHOD(ncc,
   DEF_INTERP_STACK_ADD(ncc,
-    (enum yac_interp_ncc_weight_type)parameters[0].data.enum_value,
-    parameters[1].data.bool_value),
+    (enum yac_interp_ncc_weight_type)
+      parameter_value.data.map_values[0].data.enum_value,
+    parameter_value.data.map_values[1].data.bool_value),
   enum yac_interp_ncc_weight_type weight_type;
   DEF_INTERP_STACK_GET(ncc,
-    &weight_type, &parameter_values[1].data.bool_value)
-  parameter_values[0].data.enum_value = (int)weight_type;,
+    &weight_type,
+    &parameter_value->data.map_values[1].data.bool_value)
+  parameter_value->data.map_values[0].data.enum_value =
+    (int)weight_type;,
+  // parameters(map):
+  //   weighted(enum)
+  //   partial_coverage(bool)
   DEF_ENUM_PARAM(
     weighted, YAC_INTERP_NCC_WEIGHT_TYPE_DEFAULT,
     DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_NCC_AVG),
@@ -548,18 +571,19 @@ DEF_INTERP_METHOD(ncc,
 // interpolation method n-nearest neighbor
 DEF_INTERP_METHOD(nnn,
   DEF_INTERP_STACK_ADD(nnn,
-    (enum yac_interp_nnn_weight_type)parameters[0].data.enum_value,
-    (size_t)parameters[1].data.int_value,
-    parameters[2].data.dble_value,
-    parameters[3].data.dble_value),
+    (enum yac_interp_nnn_weight_type)
+      parameter_value.data.map_values[0].data.enum_value,
+    (size_t)parameter_value.data.map_values[1].data.int_value,
+    parameter_value.data.map_values[2].data.dble_value,
+    parameter_value.data.map_values[3].data.dble_value),
   enum yac_interp_nnn_weight_type type;
   size_t n;
   DEF_INTERP_STACK_GET(nnn,
-    &type, &n, &parameter_values[2].data.dble_value,
-    &parameter_values[3].data.dble_value)
-  parameter_values[0].data.enum_value = (int)type;
-  parameter_values[1].data.int_value = (int)n;
-  parameter_values[2].data.dble_value /= YAC_RAD;,
+    &type, &n, &parameter_value->data.map_values[2].data.dble_value,
+    &parameter_value->data.map_values[3].data.dble_value)
+  parameter_value->data.map_values[0].data.enum_value = (int)type;
+  parameter_value->data.map_values[1].data.int_value = (int)n;
+  parameter_value->data.map_values[2].data.dble_value /= YAC_RAD;,
   DEF_ENUM_PARAM(
     weighted, YAC_INTERP_NNN_WEIGHTED_DEFAULT,
     DEF_NAME_TYPE_PAIR(distance_weighted,  YAC_INTERP_NNN_DIST),
@@ -567,6 +591,11 @@ DEF_INTERP_METHOD(nnn,
     DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_NNN_AVG),
     DEF_NAME_TYPE_PAIR(zero, YAC_INTERP_NNN_ZERO)),
   DEF_INT_PARAM(n, YAC_INTERP_NNN_N_DEFAULT, 1, INT_MAX),
+  // paramters:
+  //   weighted(enum)
+  //   n(int)
+  //   max_search_distance(deg)
+  //   gauss_scale(dble)
   DEF_DEG_PARAM(
     max_search_distance, YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
     0.0, 179.9999),
@@ -576,16 +605,24 @@ DEF_INTERP_METHOD(nnn,
 // interpolation method conservative
 DEF_INTERP_METHOD(conservative,
   DEF_INTERP_STACK_ADD(conservative,
-    parameters[0].data.int_value,
-    parameters[1].data.bool_value,
-    parameters[2].data.bool_value,
-    (enum yac_interp_method_conserv_normalisation)parameters[3].data.enum_value),
+    parameter_value.data.map_values[0].data.int_value,
+    parameter_value.data.map_values[1].data.bool_value,
+    parameter_value.data.map_values[2].data.bool_value,
+    (enum yac_interp_method_conserv_normalisation)
+      parameter_value.data.map_values[3].data.enum_value),
   enum yac_interp_method_conserv_normalisation normalisation;
   DEF_INTERP_STACK_GET(conservative,
-    &parameter_values[0].data.int_value,
-    &parameter_values[1].data.bool_value,
-    &parameter_values[2].data.bool_value, &normalisation)
-  parameter_values[3].data.enum_value = (int)normalisation;,
+    &parameter_value->data.map_values[0].data.int_value,
+    &parameter_value->data.map_values[1].data.bool_value,
+    &parameter_value->data.map_values[2].data.bool_value,
+    &normalisation)
+  parameter_value->data.map_values[3].data.enum_value =
+    (int)normalisation;,
+  // parameter:
+  //   order(int)
+  //   enforced_conservation(bool)
+  //   partial_coverage(bool)
+  //   normalisation(enum)
   DEF_INT_PARAM(order, YAC_INTERP_CONSERV_ORDER_DEFAULT, 1, 2),
   DEF_BOOL_PARAM(
     enforced_conservation, YAC_INTERP_CONSERV_ENFORCED_CONSERV_DEFAULT),
@@ -595,58 +632,6 @@ DEF_INTERP_METHOD(conservative,
     normalisation, YAC_INTERP_CONSERV_NORMALISATION_DEFAULT,
     DEF_NAME_TYPE_PAIR(fracarea, YAC_INTERP_CONSERV_FRACAREA),
     DEF_NAME_TYPE_PAIR(destarea, YAC_INTERP_CONSERV_DESTAREA)))
-
-DEF_INTERP_METHOD_PARAM(
-  source_to_target_map_cell_area_provider_yac_params,
-  DEF_DBLE_PARAM(
-    sphere_radius, YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT, 1e-9, DBL_MAX))
-
-DEF_INTERP_METHOD_PARAM(
-  source_to_target_map_cell_area_provider_file_params,
-  DEF_STR_PARAM(filename, NULL, YAC_MAX_FILE_NAME_LENGTH),
-  DEF_STR_PARAM(varname, NULL, 128),
-  DEF_INT_PARAM(
-    min_global_id, YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT, -INT_MAX, INT_MAX))
-
-DEF_INTERP_METHOD_PARAM(
-  source_to_target_map_cell_area_provider_params,
-  DEF_MAP_PARAM(
-    yac, source_to_target_map_cell_area_provider_yac_params),
-  DEF_MAP_PARAM(
-    file, source_to_target_map_cell_area_provider_file_params))
-
-DEF_INTERP_METHOD_PARAM(
-  bounding_circle_center_params,
-  DEF_DEG_PARAM(lon, DBL_MAX, -720.0, 720.0),
-  DEF_DEG_PARAM(lat, DBL_MAX, -90.0, 90.0))
-
-DEF_INTERP_METHOD_PARAM(
-  bounding_circle_params,
-  DEF_MAP_PARAM(center, bounding_circle_center_params),
-  DEF_DEG_PARAM(radius, DBL_MAX, 0.0, 179.9999))
-
-DEF_INTERP_METHOD_PARAM(
-  source_to_target_map_overwrite_condition_params,
-  DEF_MAP_PARAM(bounding_circle, bounding_circle_params))
-
-DEF_INTERP_METHOD_PARAM(
-  source_to_target_map_overwrite_params,
-  DEF_MAP_PARAM(
-    condition, source_to_target_map_overwrite_condition_params),
-  DEF_DEG_PARAM(
-    spread_distance, YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT, 0.0, 89.9999),
-  DEF_DEG_PARAM(
-    max_search_distance,
-    YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT, 0.0, 179.9999),
-  DEF_ENUM_PARAM(
-    weighted, YAC_INTERP_SPMAP_WEIGHTED_DEFAULT,
-    DEF_NAME_TYPE_PAIR(distance_weighted, YAC_INTERP_SPMAP_DIST),
-    DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_SPMAP_AVG)))
-
-DEF_INTERP_METHOD_PARAM(
-  source_to_target_map_overwrite_seq_params,
-  DEF_MAP_PARAM(
-    overwrite_seq_params, source_to_target_map_overwrite_params))
 
 static struct yac_spmap_cell_area_config * parse_cell_area_config_parameters(
   interp_method_parameter_value cell_area_config_param_values,
@@ -753,15 +738,22 @@ static struct yac_point_selection * parse_point_selection_parameter_bnd_circle(
     yac_point_selection_bnd_circle_new(center_lon, center_lat, inc_angle);
 }
 
+DEF_MAP_SUBPARAMS(
+  bounding_circle_center,
+  DEF_DEG_PARAM(lon, DBL_MAX, -720.0, 720.0),
+  DEF_DEG_PARAM(lat, DBL_MAX, -90.0, 90.0))
+DEF_MAP_SUBPARAMS(
+  bounding_circle,
+  DEF_MAP_PARAM(center, bounding_circle_center),
+  DEF_DEG_PARAM(radius, DBL_MAX, 0.0, 179.9999))
+DEF_MAP_SUBPARAMS(
+  source_to_target_map_overwrite_condition,
+  DEF_MAP_PARAM(bounding_circle, bounding_circle))
 static struct yac_point_selection * parse_point_selection_parameter(
   interp_method_parameter_value const parameter) {
 
   size_t point_selection_type_idx = SIZE_MAX;
-  enum {
-    NUM_POINT_SELECTION_TYPES =
-      sizeof(interp_method_parameters_source_to_target_map_overwrite_condition_params) /
-      sizeof(interp_method_parameters_source_to_target_map_overwrite_condition_params[0])};
-  for (size_t i = 0; i < NUM_POINT_SELECTION_TYPES; ++i) {
+  for (size_t i = 0; i < source_to_target_map_overwrite_condition_subparams_count; ++i) {
     if (parameter.data.map_values[i].is_set) {
       YAC_ASSERT(
         point_selection_type_idx == SIZE_MAX,
@@ -875,13 +867,28 @@ static void get_point_selection_parameters(
   }
 }
 
-static interp_method_parameter_value *
-  yaml_interp_method_parameters_init_default(
-    struct interp_method_parameter const * parameters,
-    size_t num_parameters);
+static interp_method_parameter_value
+  yaml_interp_method_parameter_get_default(
+    struct interp_method_parameter parameter);
 
-static interp_method_parameter_value * get_overwrite_config_parameters(
-  struct yac_spmap_overwrite_config const * overwrite_config) {
+DEF_MAP_SUBPARAMS(
+  source_to_target_map_overwrite,
+  DEF_MAP_PARAM(condition, source_to_target_map_overwrite_condition),
+  DEF_DEG_PARAM(
+    spread_distance, YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT, 0.0, 89.9999),
+  DEF_DEG_PARAM(
+    max_search_distance,
+    YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT, 0.0, 179.9999),
+  DEF_ENUM_PARAM(
+    weighted, YAC_INTERP_SPMAP_WEIGHTED_DEFAULT,
+    DEF_NAME_TYPE_PAIR(distance_weighted, YAC_INTERP_SPMAP_DIST),
+    DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_SPMAP_AVG)))
+static struct interp_method_parameter
+  source_to_target_map_overwrite_seq =
+    DEF_MAP_PARAM(overwrite, source_to_target_map_overwrite);
+static void get_overwrite_config_parameters(
+  struct yac_spmap_overwrite_config const * overwrite_config,
+  interp_method_parameter_value * parameter_value) {
 
   /**
    * parameter_value[0] condition
@@ -890,17 +897,14 @@ static interp_method_parameter_value * get_overwrite_config_parameters(
    * parameter_value[3] weighted
    */
 
-
   struct yac_point_selection const * src_point_selection =
     yac_spmap_overwrite_config_get_src_point_selection(overwrite_config);
   struct yac_interp_spmap_config const * spmap_config =
     yac_spmap_overwrite_config_get_spmap_config(overwrite_config);
 
-  interp_method_parameter_value * parameter_value =
-    yaml_interp_method_parameters_init_default(
-      interp_method_parameters_source_to_target_map_overwrite_seq_params,
-      sizeof(interp_method_parameters_source_to_target_map_overwrite_seq_params) /
-      sizeof(interp_method_parameters_source_to_target_map_overwrite_seq_params[0]));
+  *parameter_value =
+    yaml_interp_method_parameter_get_default(
+      source_to_target_map_overwrite_seq);
 
   get_point_selection_parameters(
     src_point_selection, parameter_value->data.map_values + 0);
@@ -910,26 +914,45 @@ static interp_method_parameter_value * get_overwrite_config_parameters(
     yac_interp_spmap_config_get_max_search_distance(spmap_config) / YAC_RAD;
   parameter_value->data.map_values[3].data.enum_value =
     yac_interp_spmap_config_get_weight_type(spmap_config);
-
-  return parameter_value;
 }
 
 // interpolation method source to target mapping
+DEF_MAP_SUBPARAMS(
+  source_to_target_map_cell_area_provider_yac,
+  DEF_DBLE_PARAM(
+    sphere_radius, YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT, 1e-9, DBL_MAX))
+DEF_MAP_SUBPARAMS(
+  source_to_target_map_cell_area_provider_file,
+  DEF_STR_PARAM(filename, NULL, YAC_MAX_FILE_NAME_LENGTH),
+  DEF_STR_PARAM(varname, NULL, 128),
+  DEF_INT_PARAM(
+    min_global_id, YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT, -INT_MAX, INT_MAX))
+DEF_MAP_SUBPARAMS(
+  source_to_target_map_cell_area_provider,
+  DEF_MAP_PARAM(yac, source_to_target_map_cell_area_provider_yac),
+  DEF_MAP_PARAM(file, source_to_target_map_cell_area_provider_file))
+
 DEF_INTERP_METHOD(source_to_target_map,
 
   // extracting configuration from parametersm, which were read from file
-  double spread_distance = parameters[0].data.dble_value;
-  double max_search_distance = parameters[1].data.dble_value;
+  double spread_distance =
+    parameter_value.data.map_values[0].data.dble_value;
+  double max_search_distance =
+    parameter_value.data.map_values[1].data.dble_value;
   enum yac_interp_spmap_weight_type weight_type =
-    (enum yac_interp_spmap_weight_type)parameters[2].data.enum_value;
+    (enum yac_interp_spmap_weight_type)
+      parameter_value.data.map_values[2].data.enum_value;
   enum yac_interp_spmap_scale_type scale_type =
-    (enum yac_interp_spmap_scale_type)parameters[3].data.enum_value;
+    (enum yac_interp_spmap_scale_type)
+      parameter_value.data.map_values[3].data.enum_value;
   struct yac_spmap_cell_area_config * source_cell_area_config =
     parse_cell_area_config_parameters(
-      parameters[4], routine_name, yaml_filename, "source");
+      parameter_value.data.map_values[4],
+      routine_name, yaml_filename, "source");
   struct yac_spmap_cell_area_config * target_cell_area_config =
     parse_cell_area_config_parameters(
-      parameters[5], routine_name, yaml_filename, "target");
+      parameter_value.data.map_values[5],
+      routine_name, yaml_filename, "target");
   struct yac_spmap_scale_config * scale_config =
     yac_spmap_scale_config_new(
       scale_type, source_cell_area_config, target_cell_area_config);
@@ -939,13 +962,15 @@ DEF_INTERP_METHOD(source_to_target_map,
     yac_interp_spmap_config_new(
       spread_distance, max_search_distance, weight_type, scale_config);
   struct yac_spmap_overwrite_config ** overwrite_configs =
-    (parameters[6].data.seq.count > 0)?
+    (parameter_value.data.map_values[6].data.seq.count > 0)?
       xcalloc(
-        (parameters[6].data.seq.count + 1), sizeof(*overwrite_configs)):NULL;
-  for (size_t i = 0; i < parameters[6].data.seq.count; ++i)
+        (parameter_value.data.map_values[6].data.seq.count + 1),
+        sizeof(*overwrite_configs)):NULL;
+  for (size_t i = 0; i < parameter_value.data.map_values[6].data.seq.count;
+       ++i)
     overwrite_configs[i] =
       parse_overwrite_config_parameter(
-        parameters[6].data.seq.values[i], scale_config);
+        parameter_value.data.map_values[6].data.seq.values + i, scale_config);
   yac_spmap_scale_config_delete(scale_config);
 
   // set configuration
@@ -959,41 +984,44 @@ DEF_INTERP_METHOD(source_to_target_map,
   DEF_INTERP_STACK_GET(spmap_ext, &default_config, &overwrite_configs)
   struct yac_spmap_scale_config const * scale_config =
     yac_interp_spmap_config_get_scale_config(default_config);
-  parameter_values[0].data.dble_value =
+  parameter_value->data.map_values[0].data.dble_value =
     yac_interp_spmap_config_get_spread_distance(default_config) / YAC_RAD;
-  parameter_values[1].data.dble_value =
+  parameter_value->data.map_values[1].data.dble_value =
     yac_interp_spmap_config_get_max_search_distance(default_config) / YAC_RAD;
-  parameter_values[2].data.enum_value =
+  parameter_value->data.map_values[2].data.enum_value =
     (int)yac_interp_spmap_config_get_weight_type(default_config);
-  parameter_values[3].data.enum_value =
+  parameter_value->data.map_values[3].data.enum_value =
     (int)yac_spmap_scale_config_get_type(scale_config);
   get_cell_area_config_parameters(
      yac_spmap_scale_config_get_src_cell_area_config(scale_config),
-    &parameter_values[4].data.map_values[0].data.map_values[0].data.dble_value,
-    &parameter_values[4].data.map_values[1].data.map_values[0].data.str_value,
-    &parameter_values[4].data.map_values[1].data.map_values[1].data.str_value,
-    &parameter_values[4].data.map_values[1].data.map_values[2].data.int_value,
+    &parameter_value->data.map_values[4].data.map_values[0].data.map_values[0].data.dble_value,
+    &parameter_value->data.map_values[4].data.map_values[1].data.map_values[0].data.str_value,
+    &parameter_value->data.map_values[4].data.map_values[1].data.map_values[1].data.str_value,
+    &parameter_value->data.map_values[4].data.map_values[1].data.map_values[2].data.int_value,
     "source");
   get_cell_area_config_parameters(
      yac_spmap_scale_config_get_tgt_cell_area_config(scale_config),
-    &parameter_values[5].data.map_values[0].data.map_values[0].data.dble_value,
-    &parameter_values[5].data.map_values[1].data.map_values[0].data.str_value,
-    &parameter_values[5].data.map_values[1].data.map_values[1].data.str_value,
-    &parameter_values[5].data.map_values[1].data.map_values[2].data.int_value,
+    &parameter_value->data.map_values[5].data.map_values[0].data.map_values[0].data.dble_value,
+    &parameter_value->data.map_values[5].data.map_values[1].data.map_values[0].data.str_value,
+    &parameter_value->data.map_values[5].data.map_values[1].data.map_values[1].data.str_value,
+    &parameter_value->data.map_values[5].data.map_values[1].data.map_values[2].data.int_value,
     "target");
   size_t overwrite_config_count = 0;
   for (;
        (overwrite_configs != NULL) &&
        (overwrite_configs[overwrite_config_count] != NULL);
        ++overwrite_config_count);
-  parameter_values[6].data.seq.values =
+  parameter_value->data.map_values[6].data.seq.values =
     xmalloc(
       overwrite_config_count *
-      sizeof(*(parameter_values[6].data.seq.values)));
-  parameter_values[6].data.seq.count = overwrite_config_count;
+      sizeof(
+        *(parameter_value->data.map_values[6].data.seq.values)));
+  parameter_value->data.map_values[6].data.seq.count =
+    overwrite_config_count;
   for (size_t i = 0; i < overwrite_config_count; ++i)
-    parameter_values[6].data.seq.values[i] =
-      get_overwrite_config_parameters(overwrite_configs[i]);,
+    get_overwrite_config_parameters(
+      overwrite_configs[i],
+        parameter_value->data.map_values[6].data.seq.values + i);,
 
   // define parameters:
   // parameter_values[0]       spread_distance
@@ -1030,38 +1058,50 @@ DEF_INTERP_METHOD(source_to_target_map,
     DEF_NAME_TYPE_PAIR(invtgtarea, YAC_INTERP_SPMAP_INVTGTAREA),
     DEF_NAME_TYPE_PAIR(fracarea, YAC_INTERP_SPMAP_FRACAREA)),
   DEF_MAP_PARAM(
-    src_cell_area, source_to_target_map_cell_area_provider_params),
+    src_cell_area, source_to_target_map_cell_area_provider),
   DEF_MAP_PARAM(
-    tgt_cell_area, source_to_target_map_cell_area_provider_params),
+    tgt_cell_area, source_to_target_map_cell_area_provider),
   DEF_SEQ_PARAM(
-    overwrite, source_to_target_map_overwrite_seq_params))
+    overwrite, &source_to_target_map_overwrite_seq))
 
 // interpolation method fixed
 DEF_INTERP_METHOD(fixed,
   YAML_ASSERT(
-    parameters[0].data.dble_value != DBL_MAX,
+    parameter_value.data.map_values[0].data.dble_value != DBL_MAX,
     "parameter 'user_value' of interpolation method 'fixed' is unset");
-  DEF_INTERP_STACK_ADD(fixed, parameters[0].data.dble_value),
-  DEF_INTERP_STACK_GET(fixed,
-    &parameter_values[0].data.dble_value),
+  DEF_INTERP_STACK_ADD(
+    fixed, parameter_value.data.map_values[0].data.dble_value),
+  DEF_INTERP_STACK_GET(
+    fixed, &parameter_value->data.map_values[0].data.dble_value),
+  // paramters:
+  //   fixed(dble)
   DEF_DBLE_PARAM(
     user_value, YAC_INTERP_FIXED_VALUE_DEFAULT, -DBL_MAX, DBL_MAX))
 
 // interpolation method user file
 DEF_INTERP_METHOD(user_file,
   YAML_ASSERT(
-    parameters[0].data.str_value,
+    parameter_value.data.map_values[0].data.str_value,
     "parameter \"filename\" of interpolation method \"user file\" is unset");
   DEF_INTERP_STACK_ADD(user_file,
-    (char*)(parameters[0].data.str_value),
-    (enum yac_interp_file_on_missing_file)parameters[1].data.enum_value,
-    (enum yac_interp_file_on_success)parameters[2].data.enum_value),
+    (char*)(parameter_value.data.map_values[0].data.str_value),
+    (enum yac_interp_file_on_missing_file)
+      parameter_value.data.map_values[1].data.enum_value,
+    (enum yac_interp_file_on_success)
+      parameter_value.data.map_values[2].data.enum_value),
   enum yac_interp_file_on_missing_file on_missing_file;
   enum yac_interp_file_on_success on_success;
   DEF_INTERP_STACK_GET(user_file,
-    &parameter_values[0].data.str_value, &on_missing_file, &on_success)
-  parameter_values[1].data.enum_value = (int)on_missing_file;
-  parameter_values[2].data.enum_value = (int)on_success;,
+    &parameter_value->data.map_values[0].data.str_value,
+    &on_missing_file, &on_success)
+  parameter_value->data.map_values[1].data.enum_value =
+    (int)on_missing_file;
+  parameter_value->data.map_values[2].data.enum_value =
+    (int)on_success;,
+  // paramter:
+  //   filename(str)
+  //   on_missing_file(enum)
+  //   on_success(enum)
   DEF_STR_PARAM(
     filename, YAC_INTERP_FILE_WEIGHT_FILE_NAME_DEFAULT,
     YAC_MAX_FILE_NAME_LENGTH),
@@ -1079,11 +1119,14 @@ DEF_INTERP_METHOD(user_file,
 // interpolation method check
 DEF_INTERP_METHOD(check,
   DEF_INTERP_STACK_ADD(check,
-    (char*)(parameters[0].data.str_value),
-    (char*)(parameters[1].data.str_value)),
+    (char*)(parameter_value.data.map_values[0].data.str_value),
+    (char*)(parameter_value.data.map_values[1].data.str_value)),
   DEF_INTERP_STACK_GET(check,
-    &parameter_values[0].data.str_value,
-    &parameter_values[1].data.str_value),
+    &parameter_value->data.map_values[0].data.str_value,
+    &parameter_value->data.map_values[1].data.str_value),
+  // paramters:
+  //   constructor_key(str)
+  //   do_search_key(str)
   DEF_STR_PARAM(
     constructor_key, YAC_INTERP_CHECK_CONSTRUCTOR_KEY_DEFAULT,
     YAC_MAX_ROUTINE_NAME_LENGTH),
@@ -1097,16 +1140,21 @@ DEF_INTERP_METHOD_NO_PARAM(bernstein_bezier, hcsbb)
 // interpolation method radial basis function
 DEF_INTERP_METHOD(rbf,
   DEF_INTERP_STACK_ADD(rbf,
-    (size_t)parameters[0].data.int_value,
-    parameters[1].data.dble_value,
-    parameters[2].data.dble_value),
+    (size_t)parameter_value.data.map_values[0].data.int_value,
+    parameter_value.data.map_values[1].data.dble_value,
+    parameter_value.data.map_values[2].data.dble_value),
   size_t n;
   DEF_INTERP_STACK_GET(rbf,
-    &n, &parameter_values[1].data.dble_value,
-    &parameter_values[2].data.dble_value)
-  parameter_values[0].data.int_value = (int)n;
-  parameter_values[1].data.dble_value /= YAC_RAD;
-  parameter_values[3].data.enum_value = (int)0;,
+    &n, &parameter_value->data.map_values[1].data.dble_value,
+    &parameter_value->data.map_values[2].data.dble_value)
+  parameter_value->data.map_values[0].data.int_value = (int)n;
+  parameter_value->data.map_values[1].data.dble_value /= YAC_RAD;
+  parameter_value->data.map_values[3].data.enum_value = (int)0;,
+  // parameters:
+  //   n(int)
+  //   max_search_distance(dble)
+  //   rbf_scale(dble)
+  //   rbf_kernel(enum)
   DEF_INT_PARAM(n, YAC_INTERP_RBF_N_DEFAULT, 1, INT_MAX),
   DEF_DEG_PARAM(
     max_search_distance, YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT,
@@ -1118,55 +1166,51 @@ DEF_INTERP_METHOD(rbf,
 
 // interpolation method creep
 DEF_INTERP_METHOD(creep,
-  DEF_INTERP_STACK_ADD(creep, parameters[0].data.int_value),
-  DEF_INTERP_STACK_GET(creep,
-    &parameter_values[0].data.int_value),
+  DEF_INTERP_STACK_ADD(
+    creep, parameter_value.data.map_values[0].data.int_value),
+  DEF_INTERP_STACK_GET(
+    creep, &parameter_value->data.map_values[0].data.int_value),
+  // parameters:
+  //   creep_distance(int)
   DEF_INT_PARAM(
     creep_distance, YAC_INTERP_CREEP_DISTANCE_DEFAULT, -1, INT_MAX))
 
 // interpolation method user_callback
 DEF_INTERP_METHOD(user_callback,
   YAML_ASSERT(
-    parameters[0].data.str_value,
+    parameter_value.data.map_values[0].data.str_value,
     "parameter \"func_compute_weights\" "
     "of interpolation method \"user callback\" is unset")
-  DEF_INTERP_STACK_ADD(user_callback, (char*)(parameters[0].data.str_value)),
-  DEF_INTERP_STACK_GET(user_callback,
-    &parameter_values[0].data.str_value),
+  DEF_INTERP_STACK_ADD(
+    user_callback,
+    (char*)(parameter_value.data.map_values[0].data.str_value)),
+  DEF_INTERP_STACK_GET(
+    user_callback,
+    &parameter_value->data.map_values[0].data.str_value),
+  // parameters:
+  //   func_compute_weights(str)
   DEF_STR_PARAM(
     func_compute_weights, YAC_INTERP_CALLBACK_COMPUTE_WEIGHTS_KEY_DEFAULT,
     YAC_MAX_ROUTINE_NAME_LENGTH))
-
 
 #define ADD_INTERPOLATION(NAME, TYPE) \
   {.name = #NAME , \
    .type = TYPE , \
    .add_interpolation = add_interp_method_ ## NAME , \
    .get_interpolation = get_interp_method_ ## NAME , \
-   .parameters = interp_method_parameters_ ## NAME , \
-   .num_parameters = \
-     sizeof(interp_method_parameters_ ## NAME ) / \
-     sizeof(interp_method_parameters_ ## NAME [0])}
-#define ADD_INTERPOLATION_NO_PARAM(NAME, TYPE) \
-  {.name = #NAME , \
-   .type = TYPE , \
-   .add_interpolation = add_interp_method_ ## NAME , \
-   .get_interpolation = get_interp_method_ ## NAME , \
-   .parameters = interp_method_parameters_ ## NAME , \
-   .num_parameters = 0}
+   .parameter = interp_method_base_parameter_ ## NAME}
 
 struct yac_interpolation_method {
   char const * name;
   enum yac_interpolation_list type;
   void(*add_interpolation)(
     struct yac_interp_stack_config * interp_stack,
-    interp_method_parameter_value * parameters,
+    interp_method_parameter_value parameter_value,
     char const * yaml_filename);
   void(*get_interpolation)(
     union yac_interp_stack_config_entry const * interp_stack_entry,
-    interp_method_parameter_value * parameter_values);
-  struct interp_method_parameter const * parameters;
-  size_t num_parameters;
+    interp_method_parameter_value * parameter_value);
+  struct interp_method_parameter parameter;
 } const interpolation_methods[] =
   {ADD_INTERPOLATION(average, YAC_AVERAGE),
    ADD_INTERPOLATION(ncc, YAC_NEAREST_CORNER_CELLS),
@@ -1176,7 +1220,7 @@ struct yac_interpolation_method {
    ADD_INTERPOLATION(fixed, YAC_FIXED_VALUE),
    ADD_INTERPOLATION(user_file, YAC_USER_FILE),
    ADD_INTERPOLATION(check, YAC_CHECK),
-   ADD_INTERPOLATION_NO_PARAM(bernstein_bezier, YAC_BERNSTEIN_BEZIER),
+   ADD_INTERPOLATION(bernstein_bezier, YAC_BERNSTEIN_BEZIER),
    ADD_INTERPOLATION(rbf, YAC_RADIAL_BASIS_FUNCTION),
    ADD_INTERPOLATION(creep, YAC_CREEP),
    ADD_INTERPOLATION(user_callback, YAC_USER_CALLBACK)};
@@ -1377,132 +1421,247 @@ static void yaml_parse_base_interp_method_node(
   }
 }
 
-static interp_method_parameter_value *
-  yaml_interp_method_parameters_init_default(
-    struct interp_method_parameter const * parameters,
-    size_t num_parameters) {
+static interp_method_parameter_value
+  yaml_interp_method_parameter_get_default(
+    struct interp_method_parameter parameter) {
 
-  interp_method_parameter_value * parameter_values =
-    xmalloc(num_parameters * sizeof(*parameter_values));
+  interp_method_parameter_value parameter_value = {.is_set = 0};
 
-  for (size_t param_idx = 0; param_idx < num_parameters; ++param_idx) {
+  switch(parameter.type) {
 
-    switch(parameters[param_idx].type) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(yaml_interp_method_parameter_get_default): "
+      "unsupported parameter type");
 
-      YAC_UNREACHABLE_DEFAULT(
-        "ERROR(yaml_interp_method_parameters_init_default): "
-        "unsupported parameter type");
+    // parameter is a sequence
+    case (SEQ_PARAM): {
 
-      // parameter is a sequence
-      case (SEQ_PARAM): {
-
-        parameter_values[param_idx].data.seq.values = NULL;
-        parameter_values[param_idx].data.seq.count = 0;
-        break;
-      }
-
-      // parameter is a map
-      case (MAP_PARAM): {
-
-        parameter_values[param_idx].data.map_values =
-          yaml_interp_method_parameters_init_default(
-            parameters[param_idx].data.map_param.sub_params,
-            parameters[param_idx].data.map_param.num_sub_params);
-        break;
-      }
-
-      // parameter is a scalar
-      case (ENUM_PARAM):
-      case (INT_PARAM):
-      case (DBLE_PARAM):
-      case (BOOL_PARAM):
-      case (STR_PARAM):
-      case (DEG_PARAM):
-      {
-        parameter_values[param_idx] = parameters[param_idx].default_value;
-        break;
-      }
+      parameter_value.data.seq.values = NULL;
+      parameter_value.data.seq.count = 0;
+      break;
     }
-    parameter_values[param_idx].is_set = 0;
-  }
 
-  return parameter_values;
-}
+    // parameter is a map
+    case (MAP_PARAM): {
 
-static void yaml_interp_method_parameters_free(
-  interp_method_parameter_value * parameter_values,
-  struct interp_method_parameter const * parameters,
-  size_t num_parameters) {
+      parameter_value.data.map_values =
+        xmalloc(
+          parameter.data.map_param.num_sub_params *
+          sizeof(*(parameter_value.data.map_values)));
+      for (size_t i = 0; i < parameter.data.map_param.num_sub_params; ++i)
+        parameter_value.data.map_values[i] =
+          yaml_interp_method_parameter_get_default(
+            parameter.data.map_param.sub_params[i]);
+      break;
+    }
 
-  for (size_t param_idx = 0; param_idx < num_parameters; ++param_idx) {
-
-    switch(parameters[param_idx].type) {
-
-      YAC_UNREACHABLE_DEFAULT(
-        "ERROR(yaml_interp_method_parameters_free): "
-        "unsupported parameter type");
-
-      // parameter is a sequence
-      case (SEQ_PARAM): {
-
-        for (size_t seq_idx = 0;
-             seq_idx < parameter_values[param_idx].data.seq.count; ++seq_idx) {
-          yaml_interp_method_parameters_free(
-            parameter_values[param_idx].data.seq.values[seq_idx],
-            parameters[param_idx].data.seq_param.sub_param, 1);
-          free(parameter_values[param_idx].data.seq.values[seq_idx]);
-        }
-        free(parameter_values[param_idx].data.seq.values);
-
-        break;
-      }
-
-      // parameter is a map
-      case (MAP_PARAM): {
-
-        yaml_interp_method_parameters_free(
-          parameter_values[param_idx].data.map_values,
-          parameters[param_idx].data.map_param.sub_params,
-          parameters[param_idx].data.map_param.num_sub_params);
-        free(parameter_values[param_idx].data.map_values);
-        break;
-      }
-
-      // parameter is a scalar
-      case (ENUM_PARAM):
-      case (INT_PARAM):
-      case (DBLE_PARAM):
-      case (BOOL_PARAM):
-      case (STR_PARAM):
-      case (DEG_PARAM):
-        // nothing to be done
-        break;
+    // parameter is a scalar
+    case (ENUM_PARAM):
+    case (INT_PARAM):
+    case (DBLE_PARAM):
+    case (BOOL_PARAM):
+    case (STR_PARAM):
+    case (DEG_PARAM):
+    {
+      parameter_value = parameter.default_value;
+      break;
     }
   }
+
+  return parameter_value;
 }
 
-static void yaml_parse_interp_method_parameter(
-  interp_method_parameter_value * parameter_values,
-  struct interp_method_parameter const * parameters, size_t num_parameters,
-  fy_node_pair_t parameter_pair, char const * interpolation_name,
-  char const * yaml_filename);
+static void yaml_interp_method_parameter_free(
+  interp_method_parameter_value parameter_value,
+  struct interp_method_parameter parameter) {
+
+  switch(parameter.type) {
+
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(yaml_interp_method_parameter_free): "
+      "unsupported parameter type");
+
+    // parameter is a sequence
+    case (SEQ_PARAM): {
+
+      for (size_t seq_idx = 0;
+            seq_idx < parameter_value.data.seq.count; ++seq_idx) {
+        yaml_interp_method_parameter_free(
+          parameter_value.data.seq.values[seq_idx],
+          *parameter.data.seq_param.sub_param);
+      }
+      free(parameter_value.data.seq.values);
+
+      break;
+    }
+
+    // parameter is a map
+    case (MAP_PARAM): {
+
+      for (size_t param_idx = 0;
+           param_idx < parameter.data.map_param.num_sub_params; ++param_idx)
+        yaml_interp_method_parameter_free(
+          parameter_value.data.map_values[param_idx],
+          parameter.data.map_param.sub_params[param_idx]);
+      free(parameter_value.data.map_values);
+      break;
+    }
+
+    // parameter is a scalar
+    case (ENUM_PARAM):
+    case (INT_PARAM):
+    case (DBLE_PARAM):
+    case (BOOL_PARAM):
+    case (STR_PARAM):
+    case (DEG_PARAM):
+      // nothing to be done
+      break;
+  }
+}
 
 static void yaml_parse_interp_method_parameter_value(
-  struct interp_method_parameter const * parameter,
+  struct interp_method_parameter parameter,
+  interp_method_parameter_value * parameter_value,
+  fy_node_t value_node, char const * interpolation_name,
+  char const * yaml_filename);
+
+/**
+ * Parses a YAML map parameter node
+ * @param[out]    map_parameter        parameter map configuration
+ * @param[in,out] map_parameter_values values of map parameters
+ * @param[in]     valid_node           YAML containing the map data
+ * @param[in]     interpolation_name   name of the interpolation
+ *                                     (used for error messages)
+ * @param[in]     yaml_filename        name of the YAML file
+ *                                     (used for error messages)
+ */
+static void yaml_parse_interp_method_map_parameter(
+  struct interp_method_parameter map_parameter,
+  interp_method_parameter_value * map_parameter_values,
+  fy_node_t value_node, char const * interpolation_name,
+  char const * yaml_filename) {
+  char const * routine_name = "yaml_parse_interp_method_map_parameter";
+
+  // the parameter value node has to be a map
+  YAML_ASSERT_F(
+    !value_node || fy_node_is_mapping(value_node),
+    "invalid node type for parameter \"%s\" of interpolation method "
+    "\"%s\" (has to be a map)", map_parameter.name, interpolation_name);
+
+  struct interp_method_parameter const * sub_parameters =
+    map_parameter.data.map_param.sub_params;
+  size_t num_sub_parameters = map_parameter.data.map_param.num_sub_params;
+
+  // for all key value pairs of the map
+  void * iter = NULL;
+  fy_node_pair_t parameter_pair;
+  while ((parameter_pair = fy_node_mapping_iterate(value_node, &iter))) {
+
+    // get the key of the pair and match it with the valid key of the map
+    char const * sub_parameter_name =
+      yaml_parse_string_value(
+        fy_node_pair_key(parameter_pair),
+        "interpolation method parameter name", yaml_filename);
+    size_t sub_param_idx = SIZE_MAX;
+    for (size_t i = 0;
+         (i < num_sub_parameters) && (sub_param_idx == SIZE_MAX); ++i)
+      if (!strcmp(sub_parameter_name, sub_parameters[i].name))
+        sub_param_idx = i;
+    YAML_ASSERT_F(
+      sub_param_idx != SIZE_MAX,
+      "\"%s\" is not a valid parameter for interpolation method \"%s\"",
+      sub_parameter_name, interpolation_name);
+
+    fy_node_t parameter_value_node = fy_node_pair_value(parameter_pair);
+
+    yaml_parse_interp_method_parameter_value(
+      sub_parameters[sub_param_idx], &map_parameter_values[sub_param_idx],
+      parameter_value_node, interpolation_name, yaml_filename);
+  }
+}
+
+/**
+ * Parses a YAML sequence parameter node
+ * @param[in]  seq_parameter        sequence parameter configuration
+ * @param[in]  num_parameters       number of valid parameters of the map
+ * @param[out] seq_parameter_values value of the sequence
+ * @param[out] seq_parameter_count  number of entries in the sequence
+ * @param[in]  value_node           YAML node containing the sequence
+ * @param[in]  interpolation_name   name of the interpolation
+ *                                  (used for error messages)
+ * @param[in]  yaml_filename        name of the YAML file
+ *                                  (used for error messages)
+ */
+static void yaml_parse_interp_method_seq_parameter(
+  struct interp_method_parameter seq_parameter,
+  interp_method_parameter_value ** seq_parameter_values,
+  size_t * seq_parameter_count,
+  fy_node_t value_node, char const * interpolation_name,
+  char const * yaml_filename) {
+  char const * routine_name = "yaml_parse_interp_method_seq_parameter";
+
+  // the parameter value node has to be a sequence
+  YAML_ASSERT_F(
+    fy_node_is_sequence(value_node),
+    "invalid node type for parameter \"%s\" of interpolation method "
+    "\"%s\" (has to be a sequence)", seq_parameter.name, interpolation_name);
+
+  // get the number of item in the sequence and allocate sub parameter
+  // values accordingly
+  *seq_parameter_count =
+    (size_t)fy_node_sequence_item_count(value_node);
+  *seq_parameter_values =
+    xmalloc(*seq_parameter_count * sizeof(**seq_parameter_values));
+
+  // parse the sequence
+  for (size_t seq_idx = 0; seq_idx < *seq_parameter_count; ++seq_idx) {
+    (*seq_parameter_values)[seq_idx] =
+      yaml_interp_method_parameter_get_default(
+        *seq_parameter.data.seq_param.sub_param);
+    yaml_parse_interp_method_parameter_value(
+      *seq_parameter.data.seq_param.sub_param,
+      (*seq_parameter_values) + seq_idx,
+      fy_node_sequence_get_by_index(
+        value_node, (int)seq_idx),
+      interpolation_name, yaml_filename);
+  }
+}
+
+/**
+ * reads a user-provided parameter value. Afterwards this value is converted
+ * to the associated data-type and it is check for validity.
+ * @param[in]  parameter       configuration of the parameter
+ * @param[out] parameter_value parsed user-provided parameter value
+ * @param[in]  value_node      YAML node containing the user-provoided paramter
+ *                             value
+ * @param[in]  interpolation_name name of the interpolation
+ *                                (used for error messages)
+ * @param[in]  yaml_filename      name of the user-provided yaml file
+ *                                (used for error messages)
+ */
+static void yaml_parse_interp_method_parameter_value(
+  struct interp_method_parameter parameter,
   interp_method_parameter_value * parameter_value,
   fy_node_t value_node, char const * interpolation_name,
   char const * yaml_filename) {
   char const * routine_name = "yaml_parse_interp_method_parameter_value";
 
-  switch(parameter->type) {
+  // ensures that the parameter is not yet set
+  YAML_ASSERT_F(
+    !parameter_value->is_set,
+    "\"%s\" parameter of interpolation method \"%s\" has already been set",
+    parameter.name, interpolation_name);
+
+  // check the type of parameter
+  switch(parameter.type) {
     YAML_UNREACHABLE_DEFAULT_F(
       "unsupported type parameter \"%s\" of interpolation method \"%s\"",
-      parameter->name, interpolation_name);
+      parameter.name, interpolation_name);
     case (ENUM_PARAM):
       parameter_value->data.enum_value =
         yaml_parse_enum_value(
-          parameter->data.enum_param.valid_values,
-          parameter->data.enum_param.num_valid_values,
+          parameter.data.enum_param.valid_values,
+          parameter.data.enum_param.num_valid_values,
           value_node, "interpolation method enum parameter value",
           yaml_filename);
       break;
@@ -1512,14 +1671,14 @@ static void yaml_parse_interp_method_parameter_value(
           value_node, "interpolation method integer parameter value",
           yaml_filename);
       YAML_ASSERT_F(
-        (parameter_value->data.int_value >= parameter->data.int_param.valid_min) &&
-        (parameter_value->data.int_value <= parameter->data.int_param.valid_max),
+        (parameter_value->data.int_value >= parameter.data.int_param.valid_min) &&
+        (parameter_value->data.int_value <= parameter.data.int_param.valid_max),
         "\"%d\" is not a valid integer parameter value for parameter \"%s\" "
         "of interpolation method \"%s\" "
         "(valid range: %d <= value <= %d)",
-        parameter_value->data.int_value, parameter->name, interpolation_name,
-        parameter->data.int_param.valid_min,
-        parameter->data.int_param.valid_max);
+        parameter_value->data.int_value, parameter.name, interpolation_name,
+        parameter.data.int_param.valid_min,
+        parameter.data.int_param.valid_max);
       break;
     case (DBLE_PARAM):
       parameter_value->data.dble_value =
@@ -1528,15 +1687,15 @@ static void yaml_parse_interp_method_parameter_value(
           yaml_filename);
       YAML_ASSERT_F(
         (parameter_value->data.dble_value >=
-         parameter->data.dble_param.valid_min) &&
+         parameter.data.dble_param.valid_min) &&
         (parameter_value->data.dble_value <=
-         parameter->data.dble_param.valid_max),
+         parameter.data.dble_param.valid_max),
         "\"%lf\" is not a valid double parameter value for parameter \"%s\" "
         "of interpolation method \"%s\" "
         "(valid range: %e <= value <= %e)",
-        parameter_value->data.dble_value, parameter->name, interpolation_name,
-        parameter->data.dble_param.valid_min,
-        parameter->data.dble_param.valid_max);
+        parameter_value->data.dble_value, parameter.name, interpolation_name,
+        parameter.data.dble_param.valid_min,
+        parameter.data.dble_param.valid_max);
       break;
     case (DEG_PARAM):
       parameter_value->data.dble_value =
@@ -1545,15 +1704,15 @@ static void yaml_parse_interp_method_parameter_value(
           yaml_filename);
       YAML_ASSERT_F(
         (parameter_value->data.dble_value >=
-         parameter->data.dble_param.valid_min) &&
+         parameter.data.dble_param.valid_min) &&
         (parameter_value->data.dble_value <=
-         parameter->data.dble_param.valid_max),
+         parameter.data.dble_param.valid_max),
         "\"%lf\" is not a valid degree parameter value for parameter \"%s\" "
         "of interpolation method \"%s\" "
         "(valid range: %e <= value <= %e)",
-        parameter_value->data.dble_value, parameter->name, interpolation_name,
-        parameter->data.dble_param.valid_min,
-        parameter->data.dble_param.valid_max);
+        parameter_value->data.dble_value, parameter.name, interpolation_name,
+        parameter.data.dble_param.valid_min,
+        parameter.data.dble_param.valid_max);
       parameter_value->data.dble_value *= YAC_RAD;
       break;
     case (BOOL_PARAM):
@@ -1569,150 +1728,28 @@ static void yaml_parse_interp_method_parameter_value(
           yaml_filename);
       YAML_ASSERT_F(
         strlen(parameter_value->data.str_value) <
-          parameter->data.str_param.max_str_len,
+          parameter.data.str_param.max_str_len,
         "\"%s\" is not a valid string parameter value for parameter \"%s\" "
         "of interpolation method \"%s\" "
         "(maximum string length: %d)",
-        parameter_value->data.str_value, parameter->name, interpolation_name,
-        (int)(parameter->data.str_param.max_str_len - 1));
+        parameter_value->data.str_value, parameter.name, interpolation_name,
+        (int)(parameter.data.str_param.max_str_len - 1));
       break;
     case (MAP_PARAM): {
-
-      YAML_ASSERT_F(
-        fy_node_is_mapping(value_node),
-        "invalid node type for parameter \"%s\" of interpolation method "
-        "\"%s\" (has to be a map)", parameter->name, interpolation_name);
-
-      struct interp_method_parameter const * sub_parameters =
-        parameter->data.map_param.sub_params;
-      size_t num_sub_parameters = parameter->data.map_param.num_sub_params;
-
-      void * iter = NULL;
-      fy_node_pair_t pair;
-      while ((pair = fy_node_mapping_iterate(value_node, &iter)))
-        yaml_parse_interp_method_parameter(
-          parameter_value->data.map_values, sub_parameters, num_sub_parameters,
-          pair, interpolation_name, yaml_filename);
+      yaml_parse_interp_method_map_parameter(
+        parameter, parameter_value->data.map_values,
+        value_node, interpolation_name, yaml_filename);
       break;
+    }
+    case (SEQ_PARAM): {
+      yaml_parse_interp_method_seq_parameter(
+        parameter, &parameter_value->data.seq.values,
+        &parameter_value->data.seq.count,
+        value_node, interpolation_name, yaml_filename);
     }
   };
 
   parameter_value->is_set = 1;
-}
-
-static void yaml_parse_interp_method_parameter(
-  interp_method_parameter_value * parameter_values,
-  struct interp_method_parameter const * parameters, size_t num_parameters,
-  fy_node_pair_t parameter_pair, char const * interpolation_name,
-  char const * yaml_filename) {
-  char const * routine_name = "yaml_parse_interp_method_parameter";
-
-  // matches the provided parameter with the supported ones of the
-  // interpolation method
-  char const * parameter_name =
-    yaml_parse_string_value(
-      fy_node_pair_key(parameter_pair),
-      "interpolation method parameter name", yaml_filename);
-  size_t param_idx = SIZE_MAX;
-  for (size_t i = 0; (i < num_parameters) && (param_idx == SIZE_MAX); ++i)
-    if (!strcmp(parameter_name, parameters[i].name))
-      param_idx = i;
-  YAML_ASSERT_F(
-    param_idx != SIZE_MAX,
-    "\"%s\" is not a valid parameter for interpolation method \"%s\"",
-    parameter_name, interpolation_name);
-
-  YAML_ASSERT_F(
-    !parameter_values[param_idx].is_set,
-    "\"%s\" parameter of interpolation method \"%s\" has already been set",
-    parameter_name, interpolation_name);
-
-  fy_node_t parameter_value_node = fy_node_pair_value(parameter_pair);
-
-  // process parameter value
-  switch(fy_node_get_type(parameter_value_node)) {
-
-    YAML_UNREACHABLE_DEFAULT_F(
-      "unsupported parameter node type for interpolation \"%s\"",
-      interpolation_name);
-
-    case (FYNT_MAPPING):
-    case (FYNT_SCALAR): {
-
-      yaml_parse_interp_method_parameter_value(
-        &parameters[param_idx], &parameter_values[param_idx],
-        parameter_value_node, interpolation_name, yaml_filename);
-      break;
-    }
-    case (FYNT_SEQUENCE): {
-
-      // ensure that the current parameter actually supports sequence data
-      YAML_ASSERT_F(
-        parameters[param_idx].type == SEQ_PARAM,
-        "parameter \"%s\" of interpolation \"%s\" is not a sequence",
-        parameters[param_idx].name, interpolation_name);
-
-      // get the number of item in the sequence and allocate sub parameter
-      // values accordingly
-      size_t sub_parameter_value_count =
-        (size_t)fy_node_sequence_item_count(parameter_value_node);
-      interp_method_parameter_value ** sub_parameter_values =
-        xmalloc(sub_parameter_value_count * sizeof(*sub_parameter_values));
-      parameter_values[param_idx].data.seq.values = sub_parameter_values;
-      parameter_values[param_idx].data.seq.count = sub_parameter_value_count;
-
-      // get the sub-parameters of the sequence
-      struct interp_method_parameter const * sub_parameter =
-        parameters[param_idx].data.seq_param.sub_param;
-
-      // parse sub parameter sequence
-      for (size_t subparam_idx = 0; subparam_idx < sub_parameter_value_count;
-           ++subparam_idx) {
-        sub_parameter_values[subparam_idx] =
-          yaml_interp_method_parameters_init_default(sub_parameter, 1);
-        yaml_parse_interp_method_parameter_value(
-          sub_parameter, sub_parameter_values[subparam_idx],
-          fy_node_sequence_get_by_index(
-            parameter_value_node, (int)subparam_idx),
-          interpolation_name, yaml_filename);
-      }
-      parameter_values[param_idx].is_set = 1;
-      break;
-    }
-  }
-}
-
-static interp_method_parameter_value * yaml_parse_interp_method_parameters(
-  char const * interp_method_name,
-  struct interp_method_parameter const * interp_method_parameters,
-  size_t interp_method_num_parameters,
-  fy_node_t parameter_node, char const * yaml_filename) {
-  char const * routine_name = "yaml_parse_interp_method_parameters";
-
-  // set default parameter values
-  interp_method_parameter_value * parameter_values =
-    yaml_interp_method_parameters_init_default(
-      interp_method_parameters, interp_method_num_parameters);
-
-  // if there are no parameters
-  if (!parameter_node) return parameter_values;
-
-  YAML_ASSERT_F(
-    fy_node_is_mapping(parameter_node),
-    "unsupported interpolation method parameter node type "
-    "for interpolation method \"%s\" "
-    "(interpolation method parameters are expected to be defined as maps)",
-    interp_method_name);
-
-  // parse parameter
-  void * iter = NULL;
-  fy_node_pair_t pair;
-  while ((pair = fy_node_mapping_iterate(parameter_node, &iter)))
-    yaml_parse_interp_method_parameter(
-      parameter_values, interp_method_parameters,
-      interp_method_num_parameters, pair, interp_method_name, yaml_filename);
-
-  return parameter_values;
 }
 
 static void yaml_parse_interp_method(
@@ -1738,16 +1775,15 @@ static void yaml_parse_interp_method(
     "\"%s\" is not a valid interpolation method",
     interpolation_type_str);
 
-  interp_method_parameter_value * interp_method_parameter_values =
-    yaml_parse_interp_method_parameters(
-      interp_method->name, interp_method->parameters,
-      interp_method->num_parameters, parameter_node, yaml_filename);
+  interp_method_parameter_value interp_method_parameter_value =
+    yaml_interp_method_parameter_get_default(interp_method->parameter);
+  yaml_parse_interp_method_parameter_value(
+    interp_method->parameter, &interp_method_parameter_value,
+    parameter_node, interp_method->name, yaml_filename);
   interp_method->add_interpolation(
-    interp_stack, interp_method_parameter_values, yaml_filename);
-  yaml_interp_method_parameters_free(
-    interp_method_parameter_values, interp_method->parameters,
-    interp_method->num_parameters);
-  free(interp_method_parameter_values);
+    interp_stack, interp_method_parameter_value, yaml_filename);
+  yaml_interp_method_parameter_free(
+    interp_method_parameter_value, interp_method->parameter);
 }
 
 static void yaml_parse_interp_stack_value(
@@ -2920,12 +2956,12 @@ static fy_node_t yac_yaml_create_field_name_node(
 }
 
 static fy_node_t yac_yaml_create_scalar_parameter_node(
-  fy_document_t document, struct interp_method_parameter const * parameter,
+  fy_document_t document, struct interp_method_parameter parameter,
   interp_method_parameter_value parameter_value) {
 
   fy_node_t parameter_node = NULL;
 
-  switch (parameter->type) {
+  switch (parameter.type) {
     YAC_UNREACHABLE_DEFAULT(
       "ERROR(yac_yaml_create_scalar_parameter_node): "
       "unsupported parameter type");
@@ -2934,8 +2970,8 @@ static fy_node_t yac_yaml_create_scalar_parameter_node(
         yac_yaml_create_scalar(
           document,
           yac_name_type_pair_get_name(
-            parameter->data.enum_param.valid_values,
-            parameter->data.enum_param.num_valid_values,
+            parameter.data.enum_param.valid_values,
+            parameter.data.enum_param.num_valid_values,
             parameter_value.data.enum_value));
       break;
     }
@@ -2970,11 +3006,11 @@ static fy_node_t yac_yaml_create_scalar_parameter_node(
 
 static void yac_yaml_map_append_parameter(
   fy_document_t document, fy_node_t map,
-  struct interp_method_parameter const * parameter,
+  struct interp_method_parameter parameter,
   interp_method_parameter_value parameter_value) {
 
   yac_yaml_map_append(
-    map, parameter->name,
+    map, parameter.name,
     yac_yaml_create_scalar_parameter_node(
       document, parameter, parameter_value));
 }
@@ -2982,10 +3018,10 @@ static void yac_yaml_map_append_parameter(
 static int compare_parameter_values(
   interp_method_parameter_value const * a,
   interp_method_parameter_value const * b,
-  struct interp_method_parameter const * parameter) {
+  struct interp_method_parameter parameter) {
 
   int ret = 0;
-  switch (parameter->type) {
+  switch (parameter.type) {
     YAC_UNREACHABLE_DEFAULT(
       "ERROR(compare_parameter_values): "
       "invalid interpolation method parameter value type");
@@ -3017,42 +3053,51 @@ static int compare_parameter_values(
 }
 
 static fy_node_t yac_yaml_create_non_default_map_parameter_node(
-  fy_document_t document, interp_method_parameter_value * parameter_values,
-  struct interp_method_parameter const * parameters, size_t num_parameters);
+  fy_document_t document,
+  interp_method_parameter_value const * map_parameter_values,
+  struct interp_method_parameter parameter);
 
 static fy_node_t yac_yaml_create_seq_parameter_node(
-  fy_document_t document, interp_method_parameter_value ** parameter_values,
-  size_t parameter_values_count,
-  struct interp_method_parameter const * parameter) {
+  fy_document_t document,
+  interp_method_parameter_value const * seq_parameter_values,
+  size_t seq_parameter_values_count,
+  struct interp_method_parameter parameter) {
+
+  YAC_ASSERT_F(
+    parameter.type == SEQ_PARAM,
+    "ERROR(yac_yaml_create_seq_parameter_node): "
+    "parameter \"%s\" is not a map", parameter.name);
 
   // create parameter node
   fy_node_t sequence_node =
-    (parameter_values_count > 0)?fy_node_create_sequence(document):NULL;
+    (seq_parameter_values_count > 0)?fy_node_create_sequence(document):NULL;
   YAC_ASSERT(
-    sequence_node || (parameter_values_count == 0),
+    sequence_node || (seq_parameter_values_count == 0),
     "ERROR(yac_yaml_create_seq_parameter_node): "
     "failed to create sequence node");
 
-  for (size_t seq_idx = 0; seq_idx < parameter_values_count; ++seq_idx) {
+  struct interp_method_parameter sub_parameter =
+    *parameter.data.seq_param.sub_param;
 
-    fy_node_t parameter_node = NULL;
+  for (size_t seq_idx = 0; seq_idx < seq_parameter_values_count; ++seq_idx) {
 
-    switch (parameter->type) {
+    fy_node_t sub_parameter_node = NULL;
+    interp_method_parameter_value sub_paramter_value =
+      seq_parameter_values[seq_idx];
+
+    switch (sub_parameter.type) {
 
       YAC_UNREACHABLE_DEFAULT_F(
         "ERROR(yac_yaml_create_seq_parameter_node): "
         "parameter \"%s\" has unsupported parameter type",
-        parameter->name);
-
+        sub_parameter.name);
 
       // parameter is a map
       case (MAP_PARAM): {
 
-        parameter_node =
+        sub_parameter_node =
           yac_yaml_create_non_default_map_parameter_node(
-            document, parameter_values[seq_idx]->data.map_values,
-            parameter->data.map_param.sub_params,
-            parameter->data.map_param.num_sub_params);
+            document, sub_paramter_value.data.map_values, sub_parameter);
         break;
       }
 
@@ -3065,11 +3110,11 @@ static fy_node_t yac_yaml_create_seq_parameter_node(
       case (DEG_PARAM):
       {
         if (compare_parameter_values(
-              &parameter->default_value,
-              parameter_values[seq_idx], parameter))
-          parameter_node =
+              &sub_parameter.default_value,
+              &sub_paramter_value, sub_parameter))
+          sub_parameter_node =
             yac_yaml_create_scalar_parameter_node(
-              document, parameter, *parameter_values[seq_idx]);
+              document, sub_parameter, sub_paramter_value);
         break;
       }
     }
@@ -3077,19 +3122,25 @@ static fy_node_t yac_yaml_create_seq_parameter_node(
     // if the current parameter value is equal to the default values,
     // the parameter node is NULL, which is fine
     int appending_failed =
-      fy_node_sequence_append(sequence_node, parameter_node);
+      fy_node_sequence_append(sequence_node, sub_parameter_node);
     YAC_ASSERT_F(
       !appending_failed,
       "ERROR(yac_yaml_create_seq_parameter_node): "
-      "failed to append parameter \"%s\" to sequence", parameter->name);
+      "failed to append parameter \"%s\" to sequence", parameter.name);
   }
 
   return sequence_node;
 }
 
 static fy_node_t yac_yaml_create_non_default_map_parameter_node(
-  fy_document_t document, interp_method_parameter_value * parameter_values,
-  struct interp_method_parameter const * parameters, size_t num_parameters) {
+  fy_document_t document,
+  interp_method_parameter_value const * map_parameter_values,
+  struct interp_method_parameter parameter) {
+
+  YAC_ASSERT_F(
+    parameter.type == MAP_PARAM,
+    "ERROR(yac_yaml_create_non_default_map_parameter_node): "
+    "parameter \"%s\" is not a map", parameter.name);
 
   // create parameter node
   fy_node_t parameter_node = fy_node_create_mapping(document);
@@ -3098,28 +3149,33 @@ static fy_node_t yac_yaml_create_non_default_map_parameter_node(
     "failed to create mapping node");
 
   int contains_non_default_values = 0;
-  for (size_t param_idx = 0; param_idx < num_parameters; ++param_idx) {
+  for (size_t sub_param_idx = 0;
+       sub_param_idx < parameter.data.map_param.num_sub_params;
+       ++sub_param_idx) {
 
-    switch(parameters[param_idx].type) {
+    struct interp_method_parameter sub_parameter =
+      parameter.data.map_param.sub_params[sub_param_idx];
+    interp_method_parameter_value sub_parameter_value =
+      map_parameter_values[sub_param_idx];
+
+    switch(sub_parameter.type) {
 
       YAC_UNREACHABLE_DEFAULT_F(
         "ERROR(yac_yaml_create_non_default_map_parameter_node): "
         "parameter \"%s\" has unsupported parameter type",
-        parameters[param_idx].name)
+        sub_parameter.name)
 
       // parameter is a map
       case (MAP_PARAM): {
 
         fy_node_t sub_parameter_node =
           yac_yaml_create_non_default_map_parameter_node(
-            document, parameter_values[param_idx].data.map_values,
-            parameters[param_idx].data.map_param.sub_params,
-            parameters[param_idx].data.map_param.num_sub_params);
+            document, sub_parameter_value.data.map_values, sub_parameter);
 
         // if the map contained non-default parameter values
         if (sub_parameter_node) {
           yac_yaml_map_append(
-            parameter_node, parameters[param_idx].name, sub_parameter_node);
+            parameter_node, sub_parameter.name, sub_parameter_node);
           contains_non_default_values = 1;
         }
         break;
@@ -3130,14 +3186,13 @@ static fy_node_t yac_yaml_create_non_default_map_parameter_node(
 
         fy_node_t sub_parameter_node =
           yac_yaml_create_seq_parameter_node(
-            document, parameter_values[param_idx].data.seq.values,
-            parameter_values[param_idx].data.seq.count,
-            parameters[param_idx].data.seq_param.sub_param);
+            document, sub_parameter_value.data.seq.values,
+            sub_parameter_value.data.seq.count, sub_parameter);
 
         // if the sequence contained parameter values
         if (sub_parameter_node) {
           yac_yaml_map_append(
-            parameter_node, parameters[param_idx].name, sub_parameter_node);
+            parameter_node, sub_parameter.name, sub_parameter_node);
           contains_non_default_values = 1;
         }
         break;
@@ -3152,11 +3207,10 @@ static fy_node_t yac_yaml_create_non_default_map_parameter_node(
       case (DEG_PARAM):
       {
         if (compare_parameter_values(
-              &parameters[param_idx].default_value,
-              parameter_values + param_idx, parameters + param_idx)) {
+              &sub_parameter.default_value,
+              &sub_parameter_value, sub_parameter)) {
           yac_yaml_map_append_parameter(
-            document, parameter_node, parameters + param_idx,
-            parameter_values[param_idx]);
+            document, parameter_node, sub_parameter, sub_parameter_value);
           contains_non_default_values = 1;
         }
         break;
@@ -3186,23 +3240,23 @@ static fy_node_t yac_yaml_create_interpolation_node(
       interp_method = interpolation_methods + i;
 
   // get the interpolation parameter configuration and their default values
-  struct interp_method_parameter const * parameters =
-    interp_method->parameters;
-  size_t num_parameters = interp_method->num_parameters;
-  interp_method_parameter_value * parameter_values =
-    yaml_interp_method_parameters_init_default(parameters, num_parameters);
+  struct interp_method_parameter parameter =
+    interp_method->parameter;
+
+  fy_node_t parameter_node;
+
+  interp_method_parameter_value parameter_value =
+    yaml_interp_method_parameter_get_default(parameter);
 
   // get parameter values set in the interpolation stack entry
-  interp_method->get_interpolation(interp_stack_entry, parameter_values);
+  interp_method->get_interpolation(interp_stack_entry, &parameter_value);
 
   // create parameter node containing all non-default values
-  fy_node_t parameter_node =
+  parameter_node =
     yac_yaml_create_non_default_map_parameter_node(
-      document, parameter_values, parameters, num_parameters);
+      document, parameter_value.data.map_values, parameter);
 
-  yaml_interp_method_parameters_free(
-    parameter_values, parameters, num_parameters);
-  free(parameter_values);
+  yaml_interp_method_parameter_free(parameter_value, parameter);
 
   fy_node_t interpolation_node;
 
