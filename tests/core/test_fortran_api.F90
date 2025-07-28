@@ -77,7 +77,7 @@ PROGRAM main
   TYPE(c_ptr) :: source_cell_area_config, target_cell_area_config
   TYPE(c_ptr) :: overwrite_spmap_config
   TYPE(c_ptr) :: overwrite_config
-  TYPE(c_ptr) :: overwrite_configs(2)
+  TYPE(c_ptr), TARGET :: overwrite_configs(2)
 
   INTEGER(kind=c_int) :: compare_value, test_value
   LOGICAL :: ltest_value
@@ -468,7 +468,7 @@ PROGRAM main
     interp_stack_config, YAC_INTERP_SPMAP_CONFIG_DEFAULT_F, &
     YAC_INTERP_SPMAP_OVERWRITE_DEFAULT_F )
   CALL yac_interp_stack_config_add_spmap_ext_c( &
-    interp_stack_config, spmap_config, overwrite_configs )
+    interp_stack_config, spmap_config, C_LOC(overwrite_configs(1)))
   CALL yac_interp_stack_config_add_hcsbb_c(interp_stack_config)
   CALL yac_interp_stack_config_add_user_file_c( &
     interp_stack_config, "test_fortran_api_weights.nc" // c_null_char, &
