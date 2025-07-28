@@ -3301,10 +3301,10 @@ module yac
       integer, optional, intent(in)          :: weight_type
     end subroutine yac_fget_spmap_overwrite_config_bnd_circle
 
-    subroutine yac_ffree_spmap_overwrite_config_bnd_circle ( &
+    subroutine yac_ffree_spmap_overwrite_config ( &
       spmap_overwrite_config_id )
       integer, intent(in) :: spmap_overwrite_config_id
-    end subroutine yac_ffree_spmap_overwrite_config_bnd_circle
+    end subroutine yac_ffree_spmap_overwrite_config
 
     subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
          spread_distance, max_search_distance, weight_type, scale_type, &

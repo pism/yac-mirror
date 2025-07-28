@@ -419,9 +419,9 @@ CONTAINS
       1.0d0, "" // c_null_char, "" // c_null_char, 0, &
       spmap_overwrite_config_ids = spmap_overwrite_config_ids)
     gen_field_spmap_ext = gen_field(yac_id, "spmap_ext", interp_stack)
-    CALL yac_ffree_spmap_overwrite_config_bnd_circle( &
+    CALL yac_ffree_spmap_overwrite_config( &
       spmap_overwrite_config_ids(2))
-    CALL yac_ffree_spmap_overwrite_config_bnd_circle( &
+    CALL yac_ffree_spmap_overwrite_config( &
       spmap_overwrite_config_ids(1))
   END FUNCTION gen_field_spmap_ext
 

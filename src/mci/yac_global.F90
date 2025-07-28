@@ -11637,10 +11637,10 @@ subroutine yac_fget_spmap_overwrite_config_bnd_circle ( &
 
 end subroutine yac_fget_spmap_overwrite_config_bnd_circle
 
-subroutine yac_ffree_spmap_overwrite_config_bnd_circle ( &
+subroutine yac_ffree_spmap_overwrite_config ( &
     overwrite_config_id )
 
-  use yac, dummy => yac_ffree_spmap_overwrite_config_bnd_circle
+  use yac, dummy => yac_ffree_spmap_overwrite_config
 
   implicit none
 
@@ -11660,7 +11660,7 @@ subroutine yac_ffree_spmap_overwrite_config_bnd_circle ( &
 
   CALL yac_cfree_spmap_overwrite_config_c(overwrite_config_id)
 
-end subroutine yac_ffree_spmap_overwrite_config_bnd_circle
+end subroutine yac_ffree_spmap_overwrite_config
 
 subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
      spread_distance, max_search_distance, weight_type, scale_type,   &
