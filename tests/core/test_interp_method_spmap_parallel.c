@@ -1609,7 +1609,8 @@ int main(void) {
     double const fixed_value = -2.0;
     struct interp_method * method_stack[] =
       {yac_interp_method_spmap_new(
-         YAC_INTERP_SPMAP_DEFAULT_CONFIG, overwrite_configs),
+         YAC_INTERP_SPMAP_DEFAULT_CONFIG,
+         (struct yac_spmap_overwrite_config const * const *)overwrite_configs),
        yac_interp_method_fixed_new(fixed_value), NULL};
 
     struct yac_interp_weights * weights =

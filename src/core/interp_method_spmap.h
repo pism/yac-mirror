@@ -81,8 +81,8 @@ struct yac_spmap_cell_area_config;
  *           be NULL
  */
 struct interp_method * yac_interp_method_spmap_new(
-  struct yac_interp_spmap_config * default_config,
-  struct yac_spmap_overwrite_config ** overwrite_configs);
+  struct yac_interp_spmap_config const * default_config,
+  struct yac_spmap_overwrite_config const * const * overwrite_configs);
 
 /**
  * Constructs a Source to Target mapping configuration object
@@ -96,7 +96,7 @@ struct interp_method * yac_interp_method_spmap_new(
 struct yac_interp_spmap_config * yac_interp_spmap_config_new(
   double spread_distance, double max_search_distance,
   enum yac_interp_spmap_weight_type weight_type,
-  struct yac_spmap_scale_config * scale_config);
+  struct yac_spmap_scale_config const * scale_config);
 
 /**
  * Destructor for a Source to Target mapping configuration object
@@ -149,8 +149,8 @@ struct yac_spmap_scale_config const * yac_interp_spmap_config_get_scale_config(
  */
 struct yac_spmap_scale_config * yac_spmap_scale_config_new(
   enum yac_interp_spmap_scale_type scale_type,
-  struct yac_spmap_cell_area_config * source_cell_area_config,
-  struct yac_spmap_cell_area_config * target_cell_area_config);
+  struct yac_spmap_cell_area_config const * source_cell_area_config,
+  struct yac_spmap_cell_area_config const * target_cell_area_config);
 
 /**
  * Destructor for a Source to Target mapping scaling configuration object
@@ -274,8 +274,8 @@ yac_int yac_spmap_cell_area_config_get_min_global_id(
  * @param[in] config              Alternative configuration to be used
  */
 struct yac_spmap_overwrite_config * yac_spmap_overwrite_config_new(
-  struct yac_point_selection * src_point_selection,
-  struct yac_interp_spmap_config * config);
+  struct yac_point_selection const * src_point_selection,
+  struct yac_interp_spmap_config const * config);
 
 /**
  * Destructor for an alternative Source to Target mapping configuration
@@ -323,23 +323,26 @@ struct yac_interp_spmap_config const *
 //------------------------------------------------------------------------------
 
 struct yac_interp_spmap_config * yac_interp_spmap_config_copy(
-  struct yac_interp_spmap_config * spmap_config);
+  struct yac_interp_spmap_config const * spmap_config);
 struct yac_spmap_overwrite_config ** yac_spmap_overwrite_configs_copy(
-  struct yac_spmap_overwrite_config ** overwrite_configs);
+  struct yac_spmap_overwrite_config const * const * overwrite_configs);
 
 int yac_interp_spmap_config_compare(
-  struct yac_interp_spmap_config * a, struct yac_interp_spmap_config * b);
+  struct yac_interp_spmap_config const * a,
+  struct yac_interp_spmap_config const * b);
 int yac_spmap_overwrite_config_compare(
-  struct yac_spmap_overwrite_config * a, struct yac_spmap_overwrite_config * b);
+  struct yac_spmap_overwrite_config const * a,
+  struct yac_spmap_overwrite_config const * b);
 size_t yac_interp_spmap_config_get_pack_size(
-  struct yac_interp_spmap_config * spmap_config, MPI_Comm comm);
+  struct yac_interp_spmap_config const * spmap_config, MPI_Comm comm);
 size_t  yac_spmap_overwrite_configs_get_pack_size(
-  struct yac_spmap_overwrite_config ** overwrite_configs, MPI_Comm comm);
+  struct yac_spmap_overwrite_config const * const * overwrite_configs,
+  MPI_Comm comm);
 void yac_interp_spmap_config_pack(
-  struct yac_interp_spmap_config * spmap_config,
+  struct yac_interp_spmap_config const * spmap_config,
   void * buffer, int buffer_size, int * position, MPI_Comm comm);
 void yac_spmap_overwrite_configs_pack(
-  struct yac_spmap_overwrite_config ** overwrite_configs,
+  struct yac_spmap_overwrite_config const * const * overwrite_configs,
   void * buffer, int buffer_size, int * position, MPI_Comm comm);
 void yac_interp_spmap_config_unpack(
   void * buffer, int buffer_size, int * position,

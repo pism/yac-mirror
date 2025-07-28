@@ -88,7 +88,9 @@ static void yac_interp_stack_config_entry_copy(
     to->spmap.default_config =
       yac_interp_spmap_config_copy(from->spmap.default_config);
     to->spmap.overwrite_configs =
-      yac_spmap_overwrite_configs_copy(from->spmap.overwrite_configs);
+      yac_spmap_overwrite_configs_copy(
+        (struct yac_spmap_overwrite_config const * const *)
+          from->spmap.overwrite_configs);
   }
 }
 
@@ -501,7 +503,8 @@ static size_t yac_interp_stack_config_get_entry_pack_size(
              yac_interp_spmap_config_get_pack_size(
                entry->spmap.default_config, comm) +
              yac_spmap_overwrite_configs_get_pack_size(
-               entry->spmap.overwrite_configs, comm);
+               (struct yac_spmap_overwrite_config const * const *)
+                 entry->spmap.overwrite_configs, comm);
     case (YAC_FIXED_VALUE):
       return (size_t)int_pack_size + // type
              (size_t)dbl_pack_size;  // value
@@ -649,7 +652,8 @@ static void yac_interp_stack_config_pack_entry(
       yac_interp_spmap_config_pack(
         entry->spmap.default_config, buffer, buffer_size, position, comm);
       yac_spmap_overwrite_configs_pack(
-        entry->spmap.overwrite_configs,
+        (struct yac_spmap_overwrite_config const * const *)
+          entry->spmap.overwrite_configs,
         buffer, buffer_size, position, comm);
       break;
     }
@@ -1164,7 +1168,9 @@ void yac_interp_stack_config_add_spmap_ext(
   yac_interp_stack_config_add_spmap_ext_(
     interp_stack_config,
     yac_interp_spmap_config_copy(default_config),
-    yac_spmap_overwrite_configs_copy(overwrite_configs));
+    yac_spmap_overwrite_configs_copy(
+      (struct yac_spmap_overwrite_config const * const *)
+        overwrite_configs));
 }
 
 void yac_interp_stack_config_add_spmap(
