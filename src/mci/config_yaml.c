@@ -394,6 +394,8 @@ struct interp_method_parameter {
   interp_method_parameter_value const default_value;
 };
 
+//! generates routine, which adds an interpolation based on a list of
+//! interpolation parameters to an interpolation stack
 #define DEF_INTERP_METHOD_ADD_FUNC(NAME, FUNC) \
   static void add_interp_method_ ## NAME ( \
     struct yac_interp_stack_config * interp_stack, \
@@ -404,6 +406,8 @@ struct interp_method_parameter {
     (void)yaml_filename; \
     (void)routine_name; \
     {FUNC} }
+//! generates a routine, which gets interpolation parameters from
+//! a interpolation stack entry
 #define DEF_INTERP_METHOD_GET_FUNC(NAME, FUNC) \
   static void get_interp_method_ ## NAME ( \
     union yac_interp_stack_config_entry const * interp_stack_entry, \
@@ -414,6 +418,7 @@ struct interp_method_parameter {
     (void)routine_name; \
     {FUNC} }
 
+// macros for generating various types of interpolation parameters
 #define DEF_ENUM_PARAM(NAME, DEFAULT, ...) \
   {.name = #NAME, \
    .type = ENUM_PARAM, \
@@ -470,6 +475,7 @@ struct interp_method_parameter {
    .default_value.data.seq.values = NULL, \
    .default_value.data.seq.count = 0}
 
+// definition of some assert macros
 #define YAML_ASSERT(CHECK, MSG) \
   YAC_ASSERT_F((CHECK), \
     "ERROR(%s): " MSG " in YAML configuration file \"%s\"", \
@@ -1200,6 +1206,7 @@ DEF_INTERP_METHOD(user_callback,
    .get_interpolation = get_interp_method_ ## NAME , \
    .parameter = interp_method_base_parameter_ ## NAME}
 
+// data structure containing all available interpolation methods
 struct yac_interpolation_method {
   char const * name;
   enum yac_interpolation_list type;
@@ -1372,23 +1379,36 @@ static int yaml_parse_enum_value(
   return value;
 }
 
+/// @brief reads interpolation name and user-provided parameters from YAML node
+/// @param[out] interpolation_type_str name of the interpolation
+/// @param[out] parameter_node         YAML node containing user-provided
+///                                    interpolation method configuration
+/// @param[in]  interp_method_node     YAML node containing interpolation
+/// @param[in]  yaml_filename          name of the YAML file
+///                                    (used for error messages) 
+/// @remark interp_method_node can be either a scalar not (only interpolation
+///         name and no parameters) or a map (interpolation name and parameters)
 static void yaml_parse_base_interp_method_node(
   char const ** interpolation_type_str, fy_node_t * parameter_node,
   fy_node_t interp_method_node, char const * yaml_filename) {
   char const * routine_name = "yaml_parse_base_interp_method_node";
 
+  fy_node_t interpolation_name_node;
+
+  // determine type of interpolation node
   switch(fy_node_get_type(interp_method_node)) {
     YAML_UNREACHABLE_DEFAULT(
       "unsupported interpolation method node type "
       "(interpolation methods are expected to be defined as either scalar "
       "or maps)");
+
+    // interpolation node only contains the name and not parameters
     case (FYNT_SCALAR):
-      *interpolation_type_str =
-        yaml_parse_string_value(
-          interp_method_node, "interpolation method name", yaml_filename);
+      interpolation_name_node = interp_method_node;
       *parameter_node = NULL;
       break;
 
+    // interpolation node contains name and parameters
     case (FYNT_MAPPING):
 
       YAML_ASSERT(
@@ -1398,13 +1418,7 @@ static void yaml_parse_base_interp_method_node(
       fy_node_pair_t base_interp_method_pair =
         fy_node_mapping_get_by_index(interp_method_node, 0);
 
-      fy_node_t base_interp_method_key_node =
-        fy_node_pair_key(base_interp_method_pair);
-
-      *interpolation_type_str =
-        yaml_parse_string_value(
-          base_interp_method_key_node, "interpolation method name",
-          yaml_filename);
+      interpolation_name_node = fy_node_pair_key(base_interp_method_pair);
 
       fy_node_t base_interp_method_value_node =
         fy_node_pair_value(base_interp_method_pair);
@@ -1414,13 +1428,23 @@ static void yaml_parse_base_interp_method_node(
         "unsupported base interpolation method value node type "
         "for interpolation method \"%s\" "
         "(interpolation method parameters are expected to be "
-        "defined as maps)", *interpolation_type_str);
+        "defined as maps)",
+        yaml_parse_string_value(
+          interpolation_name_node, "interpolation method name", yaml_filename));
 
       *parameter_node = base_interp_method_value_node;
       break;
   }
+
+  *interpolation_type_str =
+    yaml_parse_string_value(
+      interpolation_name_node, "interpolation method name", yaml_filename);
 }
 
+/// @brief allocates parameter values and assigns default values based on
+///        provided interpolation parameter definition
+/// @param[in] parameter parameter definition
+/// @return parameter value with default values
 static interp_method_parameter_value
   yaml_interp_method_parameter_get_default(
     struct interp_method_parameter parameter) {
@@ -1436,6 +1460,7 @@ static interp_method_parameter_value
     // parameter is a sequence
     case (SEQ_PARAM): {
 
+      // by default all sequences are empty
       parameter_value.data.seq.values = NULL;
       parameter_value.data.seq.count = 0;
       break;
@@ -1471,6 +1496,9 @@ static interp_method_parameter_value
   return parameter_value;
 }
 
+/// @brief free memory associated with 
+/// @param parameter_value parameter values to be freed
+/// @param parameter       parameter definition associated with the values
 static void yaml_interp_method_parameter_free(
   interp_method_parameter_value parameter_value,
   struct interp_method_parameter parameter) {
@@ -1529,7 +1557,7 @@ static void yaml_parse_interp_method_parameter_value(
  * Parses a YAML map parameter node
  * @param[out]    map_parameter        parameter map configuration
  * @param[in,out] map_parameter_values values of map parameters
- * @param[in]     valid_node           YAML containing the map data
+ * @param[in]     value_node           YAML containing the map data
  * @param[in]     interpolation_name   name of the interpolation
  *                                     (used for error messages)
  * @param[in]     yaml_filename        name of the YAML file
@@ -1583,7 +1611,6 @@ static void yaml_parse_interp_method_map_parameter(
 /**
  * Parses a YAML sequence parameter node
  * @param[in]  seq_parameter        sequence parameter configuration
- * @param[in]  num_parameters       number of valid parameters of the map
  * @param[out] seq_parameter_values value of the sequence
  * @param[out] seq_parameter_count  number of entries in the sequence
  * @param[in]  value_node           YAML node containing the sequence
@@ -1760,12 +1787,13 @@ static void yaml_parse_interp_method(
   char const * interpolation_type_str;
   fy_node_t parameter_node;
 
+  // get name of interpolations
   yaml_parse_base_interp_method_node(
     &interpolation_type_str, &parameter_node,
     interp_method_node, yaml_filename);
 
+  // match interpolation name with list of valid interpolation methods
   struct yac_interpolation_method const * interp_method = NULL;
-
   for (int i = 0; (i < NUM_INTERPOLATION_METHODS) && (!interp_method); ++i)
     if (!strcmp(interpolation_type_str, interpolation_methods[i].name))
       interp_method = &interpolation_methods[i];
@@ -1775,13 +1803,18 @@ static void yaml_parse_interp_method(
     "\"%s\" is not a valid interpolation method",
     interpolation_type_str);
 
+  // allocate and initialise interpolation method parameter with default values
   interp_method_parameter_value interp_method_parameter_value =
     yaml_interp_method_parameter_get_default(interp_method->parameter);
+  // parse user-provided interpolation method configuration
   yaml_parse_interp_method_parameter_value(
     interp_method->parameter, &interp_method_parameter_value,
     parameter_node, interp_method->name, yaml_filename);
+  // add interpolation method to stack using user-provied interpolation
+  // method configuration
   interp_method->add_interpolation(
     interp_stack, interp_method_parameter_value, yaml_filename);
+  // free interpolation method parameters
   yaml_interp_method_parameter_free(
     interp_method_parameter_value, interp_method->parameter);
 }
