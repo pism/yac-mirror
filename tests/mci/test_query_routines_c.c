@@ -22,6 +22,9 @@
 
 void yac_cget_comp_size_c2py(int comp_id, int* size);
 void yac_cget_comp_rank_c2py(int comp_id, int* rank);
+void yac_cdefault_instance_defined_c2py (int * is_defined);
+void yac_cget_instance_rank_c2py(int yac_instance_id, int * rank);
+void yac_cget_instance_size_c2py(int yac_instance_id, int * size);
 
 int main(void) {
 
@@ -67,6 +70,18 @@ int main(void) {
 
       yac_cget_comp_rank_c2py(comp_id, &rank);
       if (rank != 0) PUT_ERR("erro in yac_cget_comp_rank_c2py");
+
+      int is_defined;
+      yac_cdefault_instance_defined_c2py(&is_defined);
+      if (!is_defined) PUT_ERR("error in yac_cdefault_instance_defined_c2py");
+
+      yac_cget_instance_rank_c2py(yac_id, &rank);
+      if (rank != global_rank)
+        PUT_ERR("error in yac_cget_instance_rank_c2py");
+
+      yac_cget_instance_size_c2py(yac_id, &size);
+      if (size != global_size)
+        PUT_ERR("error in yac_cget_instance_size_c2py");
     }
 
     // ranks of type 2 or higher define a grid and attach some
