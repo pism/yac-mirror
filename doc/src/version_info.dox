@@ -7,6 +7,42 @@
 
 \tableofcontents
 
+\section version_390 Version 3.9.0 (Jul 2025)
+
+- adds user interface for retrieving MPI handshake group name used by
+  internally YAC for the \ref init_yac_detail "initial splitting" of
+  `MPI_COMM_WORLD` (see \ref yac_cget_mpi_handshake_group_name,
+  \ref yac_fget_mpi_handshake_group_name,
+  \ref yac::mpi_handshake_group_name)
+- improves documentation on how to build YAC on an Ubuntu system
+- adds \ref spmap_ext_config "extended configurations" for Source to Target
+  mapping
+  - associated C interfaces:\n
+    \ref yac_cadd_interp_stack_config_spmap_ext \n
+    \ref yac_cget_ext_spmap_config \n
+    \ref yac_cfree_ext_spmap_config \n
+    \ref yac_cset_ext_spmap_config_spread_distance \n
+    \ref yac_cset_ext_spmap_config_max_search_distance \n
+    \ref yac_cset_ext_spmap_config_weight_type \n
+    \ref yac_cset_ext_spmap_config_scale_type \n
+    \ref yac_cset_ext_spmap_config_src_cell_area_config_yac \n
+    \ref yac_cset_ext_spmap_config_tgt_cell_area_config_yac \n
+    \ref yac_cset_ext_spmap_config_src_cell_area_config_file \n
+    \ref yac_cset_ext_spmap_config_tgt_cell_area_config_file \n
+    \ref yac_cget_spmap_overwrite_config \n
+    \ref yac_cfree_spmap_overwrite_config \n
+    \ref yac_cset_spmap_overwrite_config_src_point_selection_bnd_circle \n
+    \ref yac_cset_spmap_overwrite_config_spread_distance \n
+    \ref yac_cset_spmap_overwrite_config_max_search_distance \n
+    \ref yac_cset_spmap_overwrite_config_weight_type
+  - associated Fortran interfaces:\n
+    \ref yac_fadd_interp_stack_config_spmap \n
+    \ref yac_fget_spmap_overwrite_config_bnd_circle \n
+    \ref yac_ffree_spmap_overwrite_config \n
+- fixes bug in Python interface that led to crashes when calling `help(...)` or
+  auto-completion under certain circumstances.\n
+  (see [issue 195](https://gitlab.dkrz.de/YAC/YAC-dev/-/issues/195))
+
 \section version_380 Version 3.8.0 (Jul 2025)
 
 - introduces a \ref style_guide for the YAC documentation
