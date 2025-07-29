@@ -18,6 +18,14 @@ for this project to ensure consistency, readability, and maintainability.
 - Use 2 spaces for indentation.
 - Do not use tabs under any circumstances.
 
+\section style_C_coding_conventions C coding conventions
+- Use `CamelCase` for names of types and `snake_case` for names of variables.
+  Example: `struct MyType foo, bar;`
+
+\section style_F_coding_conventions Fortran coding conventions
+- Fortran keywords such as `subroutine`, `implicit none`, etc. are written in
+  lowercase.
+
 \section style_spelling Spelling Convention
 - The name of the software *YAC* is always written in
   [all caps](https://en.wikipedia.org/wiki/All_caps). Depending on the context,
