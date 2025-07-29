@@ -235,7 +235,7 @@ CONTAINS
 
   SUBROUTINE comp2_main()
     IMPLICIT NONE
-    INTEGER :: yac_id, avg_interp, i, field_in(11)
+    INTEGER :: yac_id, avg_interp, i, field_in(12)
     CHARACTER (LEN=:), ALLOCATABLE :: config
 
     CALL yac_finit(yac_id)
@@ -290,12 +290,13 @@ CONTAINS
     field_in(3) = gen_field_nnn(yac_id)
     field_in(4) = gen_field_rbf(yac_id)
     field_in(5) = gen_field_conserv(yac_id)
-    field_in(6) = gen_field_spmap(yac_id)
-    field_in(7) = gen_field_spmap_ext(yac_id)
-    field_in(8) = gen_field_hcsbb(yac_id)
-    field_in(9) = gen_field_user_file(yac_id)
-    field_in(10) = gen_field_fixed(yac_id)
-    field_in(11) = gen_field_creep(yac_id)
+    field_in(6) = gen_field_spmap_yac(yac_id)
+    field_in(7) = gen_field_spmap_file(yac_id)
+    field_in(8) = gen_field_spmap_ext(yac_id)
+    field_in(9) = gen_field_hcsbb(yac_id)
+    field_in(10) = gen_field_user_file(yac_id)
+    field_in(11) = gen_field_fixed(yac_id)
+    field_in(12) = gen_field_creep(yac_id)
 
     CALL yac_fenddef( &
       yac_id, YAC_YAML_EMITTER_DEFAULT_F, config)
@@ -389,17 +390,29 @@ CONTAINS
     gen_field_conserv = gen_field(yac_id, "conserv", interp_stack)
   END FUNCTION gen_field_conserv
 
-  FUNCTION gen_field_spmap(yac_id)
+  FUNCTION gen_field_spmap_yac(yac_id)
     INTEGER, INTENT(IN) :: yac_id
-    INTEGER :: gen_field_spmap
+    INTEGER :: gen_field_spmap_yac
     INTEGER :: interp_stack
     CALL yac_fget_interp_stack_config(interp_stack)
     CALL yac_fadd_interp_stack_config_spmap( &
       interp_stack, 0.0d0, 0.0d0, YAC_SPMAP_AVG, YAC_SPMAP_NONE, &
       1.0d0, "" // c_null_char, "" // c_null_char, 0, &
       1.0d0, "" // c_null_char, "" // c_null_char, 0)
-    gen_field_spmap = gen_field(yac_id, "spmap", interp_stack)
-  END FUNCTION gen_field_spmap
+    gen_field_spmap_yac = gen_field(yac_id, "spmap_yac", interp_stack)
+  END FUNCTION gen_field_spmap_yac
+
+  FUNCTION gen_field_spmap_file(yac_id)
+    INTEGER, INTENT(IN) :: yac_id
+    INTEGER :: gen_field_spmap_file
+    INTEGER :: interp_stack
+    CALL yac_fget_interp_stack_config(interp_stack)
+    CALL yac_fadd_interp_stack_config_spmap( &
+      interp_stack, 0.0d0, 0.0d0, YAC_SPMAP_AVG, YAC_SPMAP_NONE, &
+      0.0d0, "area.nc" // c_null_char, "src_cell_area" // c_null_char, 0, &
+      0.0d0, "area.nc" // c_null_char, "tgt_cell_area" // c_null_char, 0)
+    gen_field_spmap_file = gen_field(yac_id, "spmap_file", interp_stack)
+  END FUNCTION gen_field_spmap_file
 
   FUNCTION gen_field_spmap_ext(yac_id)
     INTEGER, INTENT(IN) :: yac_id
