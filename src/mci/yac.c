@@ -176,7 +176,7 @@ struct yac_ext_couple_config {
   int use_raw_exchange;
 };
 
-struct cell_area_config {
+typedef struct yac_cell_area_config {
 
   enum yac_interp_spmap_cell_area_provider type;
   union {
@@ -189,19 +189,19 @@ struct cell_area_config {
       int min_global_id;
     } file;
   } data;
-};
+} CellAreaConfig;
 
-struct yac_ext_spmap_config {
+typedef struct yac_ext_spmap_config {
 
   double spread_distance;
   double max_search_distance;
   enum yac_interp_spmap_weight_type weight_type;
   enum yac_interp_spmap_scale_type scale_type;
 
-  struct cell_area_config src_cell_area_config, tgt_cell_area_config;
-};
+  CellAreaConfig src_cell_area_config, tgt_cell_area_config;
+} ExtSpmapConfig;
 
-struct yac_ext_spmap_config_overwrite_config {
+typedef struct yac_ext_spmap_config_overwrite_config {
 
   struct {
     enum yac_point_selection_type type;
@@ -215,7 +215,7 @@ struct yac_ext_spmap_config_overwrite_config {
   double spread_distance;
   double max_search_distance;
   enum yac_interp_spmap_weight_type weight_type;
-};
+} ExtSpmapConfigOverwriteConfig;
 
 /**
  * gives a unique index for a given pointer
@@ -5098,7 +5098,7 @@ void yac_cadd_interp_stack_config_conservative(
 
 void yac_cget_ext_spmap_config(int * ext_spmap_config_id) {
 
-  struct yac_ext_spmap_config * ext_spmap_config =
+  ExtSpmapConfig * ext_spmap_config =
     xmalloc(1 * sizeof(*ext_spmap_config));
 
   ext_spmap_config->spread_distance =
@@ -5124,7 +5124,7 @@ void yac_cget_ext_spmap_config(int * ext_spmap_config_id) {
 
 void yac_cfree_ext_spmap_config(int ext_spmap_config_id) {
 
-  struct yac_ext_spmap_config * ext_spmap_config =
+  ExtSpmapConfig * ext_spmap_config =
     yac_unique_id_to_pointer(
       ext_spmap_config_id, "ext_spmap_config_id");
 
@@ -5145,7 +5145,7 @@ void yac_cfree_ext_spmap_config(int ext_spmap_config_id) {
 void yac_cset_ext_spmap_config_spread_distance(
   int ext_spmap_config_id, double spread_distance) {
 
-  struct yac_ext_spmap_config * ext_spmap_config =
+  ExtSpmapConfig * ext_spmap_config =
     yac_unique_id_to_pointer(
       ext_spmap_config_id, "ext_spmap_config_id");
 
@@ -5155,7 +5155,7 @@ void yac_cset_ext_spmap_config_spread_distance(
 void yac_cset_ext_spmap_config_max_search_distance(
   int ext_spmap_config_id, double max_search_distance) {
 
-  struct yac_ext_spmap_config * ext_spmap_config =
+  ExtSpmapConfig * ext_spmap_config =
     yac_unique_id_to_pointer(
       ext_spmap_config_id, "ext_spmap_config_id");
 
@@ -5165,7 +5165,7 @@ void yac_cset_ext_spmap_config_max_search_distance(
 void yac_cset_ext_spmap_config_weight_type(
     int ext_spmap_config_id, int weight_type) {
 
-  struct yac_ext_spmap_config * ext_spmap_config =
+  ExtSpmapConfig * ext_spmap_config =
     yac_unique_id_to_pointer(
       ext_spmap_config_id, "ext_spmap_config_id");
 
@@ -5181,7 +5181,7 @@ void yac_cset_ext_spmap_config_weight_type(
 void yac_cset_ext_spmap_config_scale_type(
   int ext_spmap_config_id, int scale_type) {
 
-  struct yac_ext_spmap_config * ext_spmap_config =
+  ExtSpmapConfig * ext_spmap_config =
     yac_unique_id_to_pointer(
       ext_spmap_config_id, "ext_spmap_config_id");
 
@@ -5199,7 +5199,7 @@ void yac_cset_ext_spmap_config_scale_type(
 void yac_cset_ext_spmap_config_src_cell_area_config_yac(
   int ext_spmap_config_id, double sphere_radius) {
 
-  struct yac_ext_spmap_config * ext_spmap_config =
+  ExtSpmapConfig * ext_spmap_config =
     yac_unique_id_to_pointer(
       ext_spmap_config_id, "ext_spmap_config_id");
 
@@ -5217,7 +5217,7 @@ void yac_cset_ext_spmap_config_src_cell_area_config_yac(
 void yac_cset_ext_spmap_config_tgt_cell_area_config_yac(
   int ext_spmap_config_id, double sphere_radius) {
 
-  struct yac_ext_spmap_config * ext_spmap_config =
+  ExtSpmapConfig * ext_spmap_config =
     yac_unique_id_to_pointer(
       ext_spmap_config_id, "ext_spmap_config_id");
 
@@ -5236,7 +5236,7 @@ void yac_cset_ext_spmap_config_src_cell_area_config_file(
   int ext_spmap_config_id, char const * filename,
   char const * varname, int min_global_id) {
 
-  struct yac_ext_spmap_config * ext_spmap_config =
+  ExtSpmapConfig * ext_spmap_config =
     yac_unique_id_to_pointer(
       ext_spmap_config_id, "ext_spmap_config_id");
 
@@ -5270,7 +5270,7 @@ void yac_cset_ext_spmap_config_tgt_cell_area_config_file(
   int ext_spmap_config_id, char const * filename,
   char const * varname, int min_global_id) {
 
-  struct yac_ext_spmap_config * ext_spmap_config =
+  ExtSpmapConfig * ext_spmap_config =
     yac_unique_id_to_pointer(
       ext_spmap_config_id, "ext_spmap_config_id");
 
@@ -5302,7 +5302,7 @@ void yac_cset_ext_spmap_config_tgt_cell_area_config_file(
 
 void yac_cget_spmap_overwrite_config(int * spmap_overwrite_config_id) {
 
-  struct yac_ext_spmap_config_overwrite_config * spmap_overwrite_config =
+  ExtSpmapConfigOverwriteConfig * spmap_overwrite_config =
     xmalloc(1 * sizeof(*spmap_overwrite_config));
 
   spmap_overwrite_config->src_point_selection.type =
@@ -5320,7 +5320,7 @@ void yac_cget_spmap_overwrite_config(int * spmap_overwrite_config_id) {
 
 void yac_cfree_spmap_overwrite_config(int spmap_overwrite_config_id) {
 
-  struct yac_ext_spmap_config_overwrite_config * spmap_overwrite_config =
+  ExtSpmapConfigOverwriteConfig * spmap_overwrite_config =
     yac_unique_id_to_pointer(
       spmap_overwrite_config_id, "spmap_overwrite_config_id");
 
@@ -5331,7 +5331,7 @@ void yac_cset_spmap_overwrite_config_src_point_selection_bnd_circle(
   int spmap_overwrite_config_id, double center_lon, double center_lat,
   double inc_angle) {
 
-  struct yac_ext_spmap_config_overwrite_config * spmap_overwrite_config =
+  ExtSpmapConfigOverwriteConfig * spmap_overwrite_config =
     yac_unique_id_to_pointer(
       spmap_overwrite_config_id, "spmap_overwrite_config_id");
 
@@ -5348,7 +5348,7 @@ void yac_cset_spmap_overwrite_config_src_point_selection_bnd_circle(
 void yac_cset_spmap_overwrite_config_spread_distance(
   int spmap_overwrite_config_id, double spread_distance) {
 
-  struct yac_ext_spmap_config_overwrite_config * spmap_overwrite_config =
+  ExtSpmapConfigOverwriteConfig * spmap_overwrite_config =
     yac_unique_id_to_pointer(
       spmap_overwrite_config_id, "spmap_overwrite_config_id");
 
@@ -5358,7 +5358,7 @@ void yac_cset_spmap_overwrite_config_spread_distance(
 void yac_cset_spmap_overwrite_config_max_search_distance(
   int spmap_overwrite_config_id, double max_search_distance) {
 
-  struct yac_ext_spmap_config_overwrite_config * spmap_overwrite_config =
+  ExtSpmapConfigOverwriteConfig * spmap_overwrite_config =
     yac_unique_id_to_pointer(
       spmap_overwrite_config_id, "spmap_overwrite_config_id");
 
@@ -5368,7 +5368,7 @@ void yac_cset_spmap_overwrite_config_max_search_distance(
 void yac_cset_spmap_overwrite_config_weight_type(
   int spmap_overwrite_config_id, int weight_type) {
 
-  struct yac_ext_spmap_config_overwrite_config * spmap_overwrite_config =
+  ExtSpmapConfigOverwriteConfig * spmap_overwrite_config =
     yac_unique_id_to_pointer(
       spmap_overwrite_config_id, "spmap_overwrite_config_id");
 
@@ -5416,7 +5416,7 @@ void yac_cadd_interp_stack_config_spmap(
 }
 
 static struct yac_spmap_cell_area_config *
-  generate_cell_area_config(struct cell_area_config config) {
+  generate_cell_area_config(CellAreaConfig config) {
 
   struct yac_spmap_cell_area_config * cell_area_config = NULL;
 
@@ -5443,7 +5443,7 @@ static struct yac_spmap_cell_area_config *
 static struct yac_spmap_overwrite_config * generate_overwrite_config(
   int spmap_overwrite_config_id) {
 
-  struct yac_ext_spmap_config_overwrite_config * ext_spmap_overwrite_config =
+  ExtSpmapConfigOverwriteConfig * ext_spmap_overwrite_config =
     yac_unique_id_to_pointer(
       spmap_overwrite_config_id, "spmap_overwrite_config_id");
 
@@ -5493,7 +5493,7 @@ void yac_cadd_interp_stack_config_spmap_ext(
     yac_unique_id_to_pointer(
       interp_stack_config_id, "interp_stack_config_id");
 
-  struct yac_ext_spmap_config * ext_spmap_config =
+  ExtSpmapConfig * ext_spmap_config =
     yac_unique_id_to_pointer(
       ext_spmap_config_id, "ext_spmap_config_id");
 
