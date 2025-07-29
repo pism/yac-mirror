@@ -3278,11 +3278,13 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
 /** Get an extended source point mapping interpolation configuration
      @param[out] ext_spmap_config_id extended source point mapping
                                      interpolation configuration
+     @see \ref spmap_ext_config
  */
      void yac_cget_ext_spmap_config(int * ext_spmap_config_id);
 
 /** Frees an extended source point mapping interpolation configuration
      @param[in] ext_spmap_config_id
+     @see \ref spmap_ext_config
  */
      void yac_cfree_ext_spmap_config(int ext_spmap_config_id);
 
@@ -3290,6 +3292,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
      @param[out] ext_spmap_config_id extended source point mapping
                                      interpolation configuration
      @param[in]  spread_distance     spread distance
+     @see \ref spmap_ext_config
  */
      void yac_cset_ext_spmap_config_spread_distance(
           int ext_spmap_config_id, double spread_distance);
@@ -3298,6 +3301,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
      @param[out] ext_spmap_config_id extended source point mapping
                                      interpolation configuration
      @param[in]  max_search_distance maximum search distance
+     @see \ref spmap_ext_config
  */
      void yac_cset_ext_spmap_config_max_search_distance(
           int ext_spmap_config_id, double max_search_distance);
@@ -3306,6 +3310,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
      @param[out] ext_spmap_config_id extended source point mapping
                                      interpolation configuration
      @param[in]  weight_type         weightening type
+     @see \ref spmap_ext_config
  */
      void yac_cset_ext_spmap_config_weight_type(
           int ext_spmap_config_id, int weight_type);
@@ -3314,6 +3319,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
      @param[out] ext_spmap_config_id extended source point mapping
                                      interpolation configuration
      @param[in]  scale_type          scaling type
+     @see \ref spmap_ext_config
  */
      void yac_cset_ext_spmap_config_scale_type(
           int ext_spmap_config_id, int scale_type);
@@ -3323,6 +3329,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
                                      interpolation configuration
      @param[in]  sphere_radius       sphere radius to be used for
                                      area computation
+     @see \ref spmap_ext_config
  */
      void yac_cset_ext_spmap_config_src_cell_area_config_yac(
           int ext_spmap_config_id, double sphere_radius);
@@ -3332,6 +3339,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
                                      interpolation configuration
      @param[in]  sphere_radius       sphere radius to be used for
                                      area computation
+     @see \ref spmap_ext_config
  */
      void yac_cset_ext_spmap_config_tgt_cell_area_config_yac(
           int ext_spmap_config_id, double sphere_radius);
@@ -3343,6 +3351,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
      @param[in]  varname             variable name of cell areas
      @param[in]  min_global_id       minimum global id used to map global cell
                                      ids to values in the netCDF file
+     @see \ref spmap_ext_config
  */
      void yac_cset_ext_spmap_config_src_cell_area_config_file(
           int ext_spmap_config_id, char const * filename,
@@ -3355,6 +3364,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
      @param[in]  varname             variable name of cell areas
      @param[in]  min_global_id       minimum global id used to map global cell
                                      ids to values in the netCDF file
+     @see \ref spmap_ext_config
  */
      void yac_cset_ext_spmap_config_tgt_cell_area_config_file(
           int ext_spmap_config_id, char const * filename,
@@ -3364,12 +3374,14 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
 /** Get an source point mapping interpolation overwrite configuration
      @param[out] spmap_overwrite_config_id source point mapping interpolation
                                            overwrite configuration
+     @see \ref spmap_ext_config
  */
      void yac_cget_spmap_overwrite_config(int * spmap_overwrite_config_id);
 
 /** Frees an source point mapping interpolation overwrite configuration
      @param[in] spmap_overwrite_config_id source point mapping interpolation
                                           overwrite configuration
+     @see \ref spmap_ext_config
  */
      void yac_cfree_spmap_overwrite_config(int spmap_overwrite_config_id);
 
@@ -3383,6 +3395,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
      @param[in]  inc_angle  the angle between center vector and a vector
                             pointing to any point on the bounding circle
                             (in radians)
+     @see \ref spmap_ext_config
  */
      void yac_cset_spmap_overwrite_config_src_point_selection_bnd_circle(
           int spmap_overwrite_config_id, double center_lon, double center_lat,
@@ -3392,6 +3405,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
      @param[out] spmap_overwrite_config_id source point mapping interpolation
                                            overwrite configuration
      @param[in]  spread_distance           spread distance
+     @see \ref spmap_ext_config
  */
      void yac_cset_spmap_overwrite_config_spread_distance(
           int spmap_overwrite_config_id, double spread_distance);
@@ -3400,6 +3414,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
      @param[out] spmap_overwrite_config_id source point mapping interpolation
                                            overwrite configuration
      @param[in]  max_search_distance       maximum search distance
+     @see \ref spmap_ext_config
  */
      void yac_cset_spmap_overwrite_config_max_search_distance(
           int spmap_overwrite_config_id, double max_search_distance);
@@ -3408,6 +3423,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
      @param[out] spmap_overwrite_config_id source point mapping interpolation
                                            overwrite configuration
      @param[in]  weight_type               weightening type
+     @see \ref spmap_ext_config
  */
      void yac_cset_spmap_overwrite_config_weight_type(
           int spmap_overwrite_config_id, int weight_type);
@@ -3534,6 +3550,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
      @param[in] ext_spmap_config_id          main configuration
      @param[in] spmap_overwrite_config_ids   overwrite configurations
      @param[in] spmap_overwrite_config_count number of overwrite configurations
+     @see \ref spmap_ext_config
 */
      void yac_cadd_interp_stack_config_spmap_ext(
        int interp_stack_config_id,

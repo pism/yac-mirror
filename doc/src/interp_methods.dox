@@ -615,15 +615,20 @@ interpolation schemes is to generate an interpolation for target
 cells. In contrast to that, this method aims to be mass conserving
 and not to loose any water from the source cells.
 
+\image html runoff_atm.png "Source field from atmosphere on ocean coast cells"
+
+\subsection spmap_ext_config Extended configuration
+
 Ocean models may have issues, if cells receive "too much" runoff. Especially
 in regions like the Amazon Deltas this can occur. Spreading the runoff to
 multiple target cells can help avoiding this issue. However, it may be
 desirable to apply a higher spread to regions with high runoff and lower to
 no spreading to remaining source points. This can be achieved with the
-\ref interp_method_spmap_overwrite "overwrite configuration" (also see
-\ref spmap_yaml).
-
-\image html runoff_atm.png "Source field from atmosphere on ocean coast cells"
+extended configuration. It allows the definition of
+\ref interp_method_spmap_overwrite "overwrite configurations" (also see
+\ref spmap_yaml). For each overwrite configuration the user select regions and
+assignes a dedicated configuration, which is applied to all source points
+matching this region.
 
 \section spmap_opt Options
 
