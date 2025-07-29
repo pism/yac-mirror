@@ -18,13 +18,19 @@ for this project to ensure consistency, readability, and maintainability.
 - Use 2 spaces for indentation.
 - Do not use tabs under any circumstances.
 
-\section style_C_coding_conventions C coding conventions
-- Use `CamelCase` for names of types and `snake_case` for names of variables.
-  Example: `struct MyType foo, bar;`
+\section style_coding_conventions General Coding Conventions
+- Use the prefix `yac_` for exported symbols (`yac_c` for C, `yac_f` for 
+  Fortran).
+  Example: `yac_cinit()`.
 
-\section style_F_coding_conventions Fortran coding conventions
-- Fortran keywords such as `subroutine`, `implicit none`, etc. are written in
-  lowercase.
+\subsection style_C_coding_conventions C
+- Use `snake_case` per default (for naming variables, functions...).
+- (optional) Use `CamelCase` for names of types.
+  Example: `typedef struct struct_name MyStruct; MyStruct foo, bar;`
+- (recommended) Use curly braces also for one-line `for`, `if`, etc.
+
+\subsection style_F_coding_conventions Fortran
+- Use lowercase for keywords such as `subroutine`, `implicit none`, etc.
 
 \section style_spelling Spelling Convention
 - The name of the software *YAC* is always written in
