@@ -26,10 +26,10 @@ print(yac.version())
 yac_def_instance = yac.YAC(default_instance=True)
 yac_def_instance2 = yac.YAC.default_instance
 yac_from_id = yac.YAC.from_id(yac_def_instance2.instance_id)
-assert yac.default_instance_id_defined == True
 assert yac_def_instance.instance_id == yac_def_instance2.instance_id == yac_from_id.instance_id
 assert yac_def_instance.rank == rank
 assert yac_def_instance.size == size
+assert yac_def_instance.default_instance_id_defined == True
 
 yac_def_instance.set_config_output_file("foo.yaml",
                                         yac.ConfigOutputFormat.YAML,
