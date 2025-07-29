@@ -3327,8 +3327,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
 /** enables the computation of the source cell areas by yac for the scaling
      @param[out] ext_spmap_config_id extended source point mapping
                                      interpolation configuration
-     @param[in]  sphere_radius       sphere radius to be used for
-                                     area computation
+     @param[in]  sphere_radius       sphere radius
      @see \ref spmap_ext_config
  */
      void yac_cset_ext_spmap_config_src_cell_area_config_yac(
@@ -3337,8 +3336,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
 /** enables the computation of the target cell areas by yac
      @param[out] ext_spmap_config_id extended source point mapping
                                      interpolation configuration
-     @param[in]  sphere_radius       sphere radius to be used for
-                                     area computation
+     @param[in]  sphere_radius       sphere radius
      @see \ref spmap_ext_config
  */
      void yac_cset_ext_spmap_config_tgt_cell_area_config_yac(
@@ -3349,8 +3347,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
                                      interpolation configuration
      @param[in]  filename            netCDF file contain the cell areas
      @param[in]  varname             variable name of cell areas
-     @param[in]  min_global_id       minimum global id used to map global cell
-                                     ids to values in the netCDF file
+     @param[in]  min_global_id       minimum global id
      @see \ref spmap_ext_config
  */
      void yac_cset_ext_spmap_config_src_cell_area_config_file(
@@ -3362,8 +3359,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
                                      interpolation configuration
      @param[in]  filename            netCDF file contain the cell areas
      @param[in]  varname             variable name of cell areas
-     @param[in]  min_global_id       minimum global id used to map global cell
-                                     ids to values in the netCDF file
+     @param[in]  min_global_id       minimum global id
      @see \ref spmap_ext_config
  */
      void yac_cset_ext_spmap_config_tgt_cell_area_config_file(
