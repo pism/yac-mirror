@@ -20,13 +20,13 @@ for this project to ensure consistency, readability, and maintainability.
 
 \section style_coding_conventions General Coding Conventions
 - Use the prefix `yac_` for exported symbols (`yac_c` for C, `yac_f` for 
-  Fortran).
-  Example: `yac_cinit()`.
+  Fortran).\n
+  <em>Example: `yac_cinit()`</em>.
 
 \subsection style_C_coding_conventions C
 - Use `snake_case` per default (for naming variables, functions...).
-- (optional) Use `CamelCase` for names of types.
-  Example: `typedef struct struct_name MyStruct; MyStruct foo, bar;`
+- (optional) Use `CamelCase` for names of types.\n
+  <em>Example: `typedef struct struct_name MyStruct; MyStruct foo, bar;`</em>
 - (recommended) Use curly braces also for one-line `for`, `if`, etc.
 
 \subsection style_F_coding_conventions Fortran
