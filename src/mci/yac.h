@@ -3368,7 +3368,8 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
      void yac_cget_spmap_overwrite_config(int * spmap_overwrite_config_id);
 
 /** Frees an source point mapping interpolation overwrite configuration
-     @param[in] spmap_overwrite_config_id
+     @param[in] spmap_overwrite_config_id source point mapping interpolation
+                                          overwrite configuration
  */
      void yac_cfree_spmap_overwrite_config(int spmap_overwrite_config_id);
 
@@ -3527,7 +3528,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
        char const * tgt_varname,
        int tgt_min_global_id);
 
-/** adds source point mapping interpolation with extended configuration options
+/** Adds source point mapping interpolation with extended configuration options
     to the bottom of an interpolation stack
      @param[in] interp_stack_config_id       interpolation stack
      @param[in] ext_spmap_config_id          main configuration

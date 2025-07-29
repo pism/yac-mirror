@@ -177,6 +177,7 @@ struct yac_ext_couple_config {
 };
 
 struct cell_area_config {
+
   enum yac_interp_spmap_cell_area_provider type;
   union {
     struct {
@@ -5519,15 +5520,17 @@ void yac_cadd_interp_stack_config_spmap_ext(
         ((size_t)spmap_overwrite_config_count + 1),
         sizeof(*overwrite_configs)):NULL;
 
-  for (int i = 0; i < spmap_overwrite_config_count; ++i)
+  for (int i = 0; i < spmap_overwrite_config_count; ++i) {
     overwrite_configs[i] =
       generate_overwrite_config(spmap_overwrite_config_ids[i]);
+  }
 
   yac_interp_stack_config_add_spmap_ext(
     interp_stack_config, spmap_config, overwrite_configs);
 
-  for (int i = 0; i < spmap_overwrite_config_count; ++i)
+  for (int i = 0; i < spmap_overwrite_config_count; ++i) {
     yac_spmap_overwrite_config_delete(overwrite_configs[i]);
+  }
   free(overwrite_configs);
   yac_interp_spmap_config_delete(spmap_config);
   yac_spmap_scale_config_delete(scale_config);
