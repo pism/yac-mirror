@@ -28,9 +28,9 @@ The functionallity provide by YAC is grouped into
 Depending on your application you may have to link against one or more of
 these libraries.
 
-\section main_yac_author YAC Autors
+\section main_yac_author YAC Authors
 
-Moritz Hanke, Nils-Arne Dreier, and Ren&eacute; Redler
+Moritz Hanke, Nils-Arne Dreier, Benjamin Rodenberg, and Ren&eacute; Redler
 
 \section main_references References
 
