@@ -276,6 +276,31 @@ orte_create_session_dirs=1
 rmaps_default_mapping_policy = :oversubscribe
 ```
 
+\subsubsection building_yac_legacy_ubuntu Building on Older Ubuntu Versions
+
+\note
+Information in this section may be outdated but still useful if you have to use
+an older version of Ubuntu. Generally, it is recommended to use a recent OS
+version.
+
+It is also possible to build YAC on older Ubuntu versions by following the
+instructions above. However, you might have to build some dependencies from
+source. The following versions have been used to build YAC:
+
+\paragraph building_yac_ubuntu_20_04 Ubuntu 20.04
+
+You will have to build `libfyaml-dev` from source because it is not provided
+in the package repositories:
+
+1. Please clone [github.com/pantoniou/libfyaml](https://github.com/pantoniou/libfyaml) and
+  follow the instructions for building and installation. It is recommended to
+  install `libfyaml` into a user-specified directory `<libfyaml_inst_dir>`
+  by using the `--prefix` option: `./configure --prefix=<libfyaml_inst_dir>`
+2. The remaining steps are almost identical as for a recent Ubuntu. Please add the
+  option `./configure ... --with-libfyaml-root=<libfyaml_inst_dir> ...` when
+  configuring the build process of YAC to make sure `libfyaml` can be found
+  during the YAC build.
+
 \section building_yac_examples Examples
 
 By default together with the YAC library a couple of examples will be built.
