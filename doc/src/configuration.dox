@@ -40,10 +40,8 @@ Clone \ref availability "public repository of YAC".
 Get the entire repository and optionally check out a specific release
 
 \code
-cd <src_dir>
-git clone git@gitlab.dkrz.de:dkrz-sw/yac.git
-cd yac
-git checkout <release_tag>
+git clone https://gitlab.dkrz.de/dkrz-sw/yac.git
+git -C yac checkout <release_tag>
 \endcode
 
 \subsection getting_yac_tag Specific Release
@@ -51,11 +49,26 @@ git checkout <release_tag>
 Alternatively get only the code for a specific release.
 
 \code
-cd <src_dir>
-git clone --depth 1 --branch <release_tag> git@gitlab.dkrz.de:dkrz-sw/yac.git
+git clone --depth 1 --branch <release_tag> https://gitlab.dkrz.de/dkrz-sw/yac.git
 \endcode
 
 \section building_yac Building YAC
+
+After cloning the repositotory the folder `yac` contains all source code and
+other files that belong to the software YAC.
+
+For building YAC it is recommended to use a separate directory. The location is
+arbitrary. To create the build directory inside the folder `yac` execute the
+following commands:
+
+\code
+cd yac
+mkdir build
+\endcode
+
+In the remainder of this section the folder `yac` will be referred to as
+`<yac_repo_dir>` and the folder `<yac_repo_dir>/build` will be referred to as
+`<yac_build_dir>`.
 
 Unless explicitly specified when configuring the build directory, all
 \ref yac_libs "YAC libraries", unit tests, examples, and
@@ -82,7 +95,7 @@ YAC releases already contain a configure-script, if another YAC version
 is used (e.g. master-branch), it has to be generated.
 
 \code
-cd <yac_src_dir>
+cd <yac_repo_dir>
 test -f ./configure || ./autogen.sh
 \endcode
 
@@ -90,7 +103,7 @@ Configure build directory
 
 \code
 cd <yac_build_dir>
-<yac_src_dir>/configure \
+<yac_repo_dir>/configure \
         CC=mpicc \
         FC=mpif90 \
         --disable-mpi-checks \
@@ -131,7 +144,7 @@ make install
 Generate configure-script in source directory (if required)
 
 \code
-cd <yac_src_dir>
+cd <yac_repo_dir>
 test -f ./configure || ./autogen.sh
 \endcode
 
@@ -139,10 +152,9 @@ Configure build directory (with external libmtime and LAPACK)
 
 \code
 cd <yac_build_dir>
-<yac_src_dir>/configure \
+<yac_repo_dir>/configure \
         --with-netcdf-root=/opt/homebrew \
-        --with-fyaml-include=/opt/homebrew/include \
-        --with-fyaml-lib=/opt/homebrew/lib \
+        --with-fyaml-root=/opt/homebrew \
         --with-yaxt-root=<yaxt_inst_dir> \
         --disable-lib-only \
         --without-external-mtime \
@@ -221,7 +233,7 @@ if you experience issues in the documentation.
 Generate configure-script in source directory
 
 \code
-cd <yac_src_dir>
+cd <yac_repo_dir>
 test -f ./configure || ./autogen.sh
 \endcode
 
@@ -229,7 +241,7 @@ Configure build directory (with external libmtime and LAPACK)
 
 \code
 cd <yac_build_dir>
-<yac_src_dir>/configure \
+<yac_repo_dir>/configure \
         CC=mpicc \
         FC=mpif90 \
         --enable-mpi-checks \
@@ -310,7 +322,7 @@ They can be found in:
 
 Additional information on each example is available in:
 
-`<yac_src_dir>/examples/<example_name>/README`
+`<yac_repo_dir>/examples/<example_name>/README`
 
 \section linking_yac Linking with YAC
 
@@ -366,10 +378,8 @@ Clone public repository of yaxt.
 Get the entire repository and optionally check out a specific release
 
 \code
-cd <src_dir>
-git clone git@gitlab.dkrz.de:dkrz-sw/yaxt.git
-cd yaxt
-git checkout <release_tag>
+git clone https://gitlab.dkrz.de/dkrz-sw/yaxt.git
+git -C yaxt checkout <release_tag>
 \endcode
 
 \subsection getting_yaxt_tag Specific Release
@@ -377,11 +387,26 @@ git checkout <release_tag>
 Alternatively get only the code for a specific release.
 
 \code
-cd <src_dir>
-git clone --depth 1 --branch <release_tag> git@gitlab.dkrz.de:dkrz-sw/yaxt.git
+git clone --depth 1 --branch <release_tag> https://gitlab.dkrz.de/dkrz-sw/yaxt.git
 \endcode
 
 \section building_yaxt Building yaxt
+
+After cloning the repository the folder `yaxt` contains all source code and
+other files that belong to the software yaxt.
+
+For building yaxt it is recommended to use a separate directory. The location is
+arbitrary. To create the build directory inside the folder `yaxt` execute the
+following commands:
+
+\code
+cd yaxt
+mkdir build
+\endcode
+
+In the remainder of this section the folder `yaxt` will be referred to as
+`<yaxt_repo_dir>` and the folder `<yaxt_repo_dir>/build` will be referred to as
+`<yaxt_build_dir>`.
 
 \subsection building_yaxt_levante Building on HPC System at DKRZ (gcc 11.2.0, OpenMPI 4.1.2)
 
@@ -400,7 +425,7 @@ module load \
 Generate configure-script in source directory
 
 \code
-cd <yaxt_src_dir>
+cd <yaxt_repo_dir>
 ./scripts/reconfigure
 \endcode
 
@@ -408,7 +433,7 @@ Configure build directory
 
 \code
 cd <yaxt_build_dir>
-<yaxt_src_dir>/configure \
+<yaxt_repo_dir>/configure \
         CC=mpicc \
         FC=mpif90 \
         --prefix=<yaxt_inst_dir>
@@ -440,7 +465,7 @@ make install
 Generate configure-script in source directory
 
 \code
-cd <yaxt_src_dir>
+cd <yaxt_repo_dir>
 ./scripts/reconfigure
 \endcode
 
@@ -448,7 +473,7 @@ Configure build directory
 
 \code
 cd <yaxt_build_dir>
-<yaxt_src_dir>/configure \
+<yaxt_repo_dir>/configure \
   MPI_LAUNCH="$(which mpirun) --map-by socket:OVERSUBSCRIBE" \
   --prefix=<yaxt_inst_dir> \
   --disable-shared
@@ -486,7 +511,7 @@ apt install build-essential git libtool openmpi-bin libopenmpi-dev
 Generate configure-script in source directory
 
 \code
-cd <yaxt_src_dir>
+cd <yaxt_repo_dir>
 ./scripts/reconfigure
 \endcode
 
@@ -495,7 +520,7 @@ Create a build directory and configure it
 \code
 mkdir <yaxt_build_dir>
 cd <yaxt_build_dir>
-<yaxt_src_dir>/configure \
+<yaxt_repo_dir>/configure \
   CC=mpicc \
   FC=mpif90 \
   MPI_LAUNCH="mpirun --oversubscribe" \

@@ -85,7 +85,7 @@ All YAC tools are \ref installing_yac "built" together with
 the \ref yac_libs.
 
 The `*.x`-tools can be found in `<yac_build_dir>/tools` and the `*.py`-tools
-int `<yac_src_dir>/tools`.
+int `<yac_repo_dir>/tools`.
 
 One major task of the tools is the
 \ref weight_files "visualisation of weight files", which is essential for
