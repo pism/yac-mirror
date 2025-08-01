@@ -59,4 +59,13 @@ rm -f $WEIGHT_FILE
 
 rm -f $WEIGHT_FILE
 
+@MPI_LAUNCH@ -n 4 \
+  $COMP_WEIGHTS \
+  -s reg2d,source_grid,180,90,0,360,-90,90 \
+  -t reg2d,target_grid,180,90,0,360,-90,90 \
+  -o $WEIGHT_FILE \
+  -i "[\"average\"]"
+
+rm -f $WEIGHT_FILE
+
 rm -f $EXODUS_GRID_FILE $SCRIP_GRID_FILE $SCRIP_MASK_FILE $DEBUG_GRID_FILE

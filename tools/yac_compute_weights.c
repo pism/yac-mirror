@@ -582,33 +582,46 @@ static size_t generate_cell_center_coordinates(
   struct yac_basic_grid_data * basic_grid_data =
     yac_basic_grid_get_data(basic_grid);
 
-  if (basic_grid_data->num_cells == 0) return SIZE_MAX;
+  size_t coordinates_idx;
 
-  yac_coordinate_pointer cell_center_coords =
-    malloc(basic_grid_data->num_cells * sizeof(*cell_center_coords));
+  if (basic_grid_data->num_cells == 0) {
 
-  for (size_t i = 0; i < basic_grid_data->num_cells; ++i) {
+    coordinates_idx = SIZE_MAX;
 
-    double cell_center_coord[3] = {0.0, 0.0, 0.0};
-    size_t * curr_cell_to_vertex =
-      basic_grid_data->cell_to_vertex +
-      basic_grid_data->cell_to_vertex_offsets[i];
+  } else {
 
-    for (int j = 0; j < basic_grid_data->num_vertices_per_cell[i]; ++j) {
+    yac_coordinate_pointer cell_center_coords =
+      malloc(basic_grid_data->num_cells * sizeof(*cell_center_coords));
 
-      double * curr_vertex =
-        basic_grid_data->vertex_coordinates[curr_cell_to_vertex[j]];
-      cell_center_coord[0] += curr_vertex[0];
-      cell_center_coord[1] += curr_vertex[1];
-      cell_center_coord[2] += curr_vertex[2];
-     }
-    normalise_vector(cell_center_coord);
-    memcpy(cell_center_coords[i], cell_center_coord, 3 * sizeof(double));
+    for (size_t i = 0; i < basic_grid_data->num_cells; ++i) {
+
+      double cell_center_coord[3] = {0.0, 0.0, 0.0};
+      size_t * curr_cell_to_vertex =
+        basic_grid_data->cell_to_vertex +
+        basic_grid_data->cell_to_vertex_offsets[i];
+
+      for (int j = 0; j < basic_grid_data->num_vertices_per_cell[i]; ++j) {
+
+        double * curr_vertex =
+          basic_grid_data->vertex_coordinates[curr_cell_to_vertex[j]];
+        cell_center_coord[0] += curr_vertex[0];
+        cell_center_coord[1] += curr_vertex[1];
+        cell_center_coord[2] += curr_vertex[2];
+      }
+      normalise_vector(cell_center_coord);
+      memcpy(cell_center_coords[i], cell_center_coord, 3 * sizeof(double));
+    }
+    coordinates_idx =
+      yac_basic_grid_add_coordinates_nocpy(
+        basic_grid, YAC_LOC_CELL, cell_center_coords);
   }
 
-  return
-    yac_basic_grid_add_coordinates_nocpy(
-      basic_grid, YAC_LOC_CELL, cell_center_coords);
+  yac_mpi_call(
+    MPI_Allreduce(
+      MPI_IN_PLACE, &coordinates_idx, 1,
+      YAC_MPI_SIZE_T, MPI_MIN, MPI_COMM_WORLD), MPI_COMM_WORLD);
+
+  return coordinates_idx;
 }
 
 static void generate_reg2d_vertices(
