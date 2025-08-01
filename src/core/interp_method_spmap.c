@@ -136,14 +136,16 @@ static void merge_lists(
 }
 
 static void check_spread_distance(
-  yac_const_coordinate_pointer tgt_field_coords, double max_distance,
-  size_t tgt_start_point, size_t * tgt_points, size_t * count) {
+  yac_const_coordinate_pointer tgt_field_coords,
+  struct sin_cos_angle spread_distance, size_t tgt_start_point,
+  size_t * tgt_points, size_t * count) {
 
   double const * start_coord = tgt_field_coords[tgt_start_point];
   size_t new_count = 0;
   for (size_t i = 0, old_count = *count; i < old_count; ++i) {
-    if (get_vector_angle(
-          start_coord, tgt_field_coords[tgt_points[i]]) <= max_distance) {
+    struct sin_cos_angle distance =
+      get_vector_angle_2(start_coord, tgt_field_coords[tgt_points[i]]);
+    if (compare_angles(distance, spread_distance) <= 0) {
       if (new_count != i) tgt_points[new_count] = tgt_points[i];
       ++new_count;
     }
@@ -225,7 +227,7 @@ static void remove_disconnected_points(
 }
 
 static size_t check_tgt_result_points(
-  struct yac_interp_grid * interp_grid, double spread_distance,
+  struct yac_interp_grid * interp_grid, struct sin_cos_angle spread_distance,
   size_t num_src_points, size_t const * const tgt_result_points,
   size_t * num_tgt_per_src, size_t * spread_tgt_result_points) {
 
@@ -773,7 +775,7 @@ static void spread_src_data(
     double sin_spread_distance, cos_spread_distance;
     compute_sin_cos(
       spmap_config->spread_distance, &sin_spread_distance, &cos_spread_distance);
-    struct sin_cos_angle inc_angle =
+    struct sin_cos_angle spread_distance =
       sin_cos_angle_new(sin_spread_distance, cos_spread_distance);
     yac_const_coordinate_pointer tgt_field_coords =
       yac_interp_grid_get_tgt_field_coords(interp_grid);
@@ -784,7 +786,7 @@ static void spread_src_data(
       memcpy(
         search_bnd_circles[i].base_vector,
         tgt_field_coords[tgt_result_points[i]], sizeof(*tgt_field_coords));
-      search_bnd_circles[i].inc_angle = inc_angle;
+      search_bnd_circles[i].inc_angle = spread_distance;
       search_bnd_circles[i].sq_crd = DBL_MAX;
     }
     size_t * spread_tgt_result_points = NULL;
@@ -800,7 +802,7 @@ static void spread_src_data(
     // target that have already been selected
     total_num_weights =
       check_tgt_result_points(
-        interp_grid, spmap_config->spread_distance, num_src_points,
+        interp_grid, spread_distance, num_src_points,
         tgt_result_points, num_tgt_per_src, spread_tgt_result_points);
     free((void*)tgt_result_points);
     tgt_result_points =
