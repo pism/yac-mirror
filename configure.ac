@@ -1041,6 +1041,7 @@ AC_CONFIG_FILES([
   tests/core/test_interp_method_parallel.sh
   tests/core/test_interp_method_rbf_parallel.sh
   tests/core/test_interp_method_spmap_parallel.sh
+  tests/core/test_interp_stack_config.sh
   tests/core/test_interp_weights_parallel.sh
   tests/core/test_interpolation_exchange.sh
   tests/core/test_interpolation_parallel1.sh

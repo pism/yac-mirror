@@ -415,7 +415,8 @@ struct interp_method ** yac_interp_stack_config_generate(
         method_stack[i] =
           yac_interp_method_spmap_new(
             interp_stack->config[i].spmap.default_config,
-            YAC_INTERP_SPMAP_OVERWRITE_DEFAULT);
+            (struct yac_spmap_overwrite_config const * const *)
+              interp_stack->config[i].spmap.overwrite_configs);
         break;
       }
       case (YAC_CREEP): {

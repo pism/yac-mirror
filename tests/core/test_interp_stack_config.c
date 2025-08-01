@@ -4,9 +4,12 @@
 
 #include <stdio.h>
 #include <math.h>
+#include <mpi.h>
 #include "tests.h"
+#include "dist_grid_utils.h"
 #include "interp_stack_config.h"
 #include "interp_method_spmap.h"
+#include "geometry.h"
 
 /** \file test_interp_stack_config.c
  *  \test
@@ -114,6 +117,9 @@ static void yac_interp_stack_config_add_spmap_ext_(
   struct yac_spmap_overwrite_config ** overwrite_configs);
 
 int main (void) {
+
+  MPI_Init(NULL, NULL);
+  xt_initialize(MPI_COMM_WORLD);
 
   int configs_differ = 0;
 
@@ -371,6 +377,120 @@ int main (void) {
   FOREACH_STRING(
     compute_weights_key, ARGS("compute_weights_a", "compute_weights_b"),
     CHECK_STACKS(user_callback, compute_weights_key))
+
+  { // testing spmap interpolation generated from an interp_stack
+
+    // trivial 2x2 grid
+    double * coords = (double[]){0.0,0.1,0.2};
+    struct yac_basic_grid_data grid_data[2] =
+      {yac_generate_basic_grid_data_reg2d(
+         coords, coords, (size_t[]){2,2},
+         (size_t[]){0,0}, (size_t[]){2,2}, 1),
+       yac_generate_basic_grid_data_reg2d(
+         coords, coords, (size_t[]){2,2},
+         (size_t[]){0,0}, (size_t[]){2,2}, 1)};
+    yac_coordinate_pointer cell_center_coords =
+      malloc(4 * sizeof(*cell_center_coords));
+    for (int i = 0, k = 0; i < 2; ++i)
+      for (int j = 0; j < 2; ++j, ++k)
+        LLtoXYZ(
+          (coords[j] + coords[j+1])*0.5, (coords[i] + coords[i+1])*0.5,
+          cell_center_coords[k]);
+
+    struct yac_basic_grid * grids[2] =
+      {yac_basic_grid_new("src_grid", grid_data[0]),
+       yac_basic_grid_new("tgt_grid", grid_data[1])};
+
+    size_t src_cell_coord_idx =
+      yac_basic_grid_add_coordinates(
+        grids[0], YAC_LOC_CELL, cell_center_coords, 4);
+    size_t tgt_cell_coord_idx =
+      yac_basic_grid_add_coordinates(
+        grids[1], YAC_LOC_CELL, cell_center_coords, 4);
+    free(cell_center_coords);
+
+    struct yac_dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
+
+    struct yac_interp_field src_fields[] =
+      {{.location = YAC_LOC_CELL, .masks_idx = SIZE_MAX}};
+    size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+    struct yac_interp_field tgt_field =
+      {.location = YAC_LOC_CELL, .masks_idx = SIZE_MAX};
+    src_fields[0].coordinates_idx = src_cell_coord_idx;
+    tgt_field.coordinates_idx = tgt_cell_coord_idx;
+
+    struct yac_interp_grid * interp_grid =
+      yac_interp_grid_new(grid_pair, "src_grid", "tgt_grid",
+                          num_src_fields, src_fields, tgt_field);
+
+    enum {OVERWRITE_CONFIG_COUNT = 1};
+    struct yac_spmap_overwrite_config *
+      overwrite_configs[OVERWRITE_CONFIG_COUNT+1];
+    overwrite_configs[OVERWRITE_CONFIG_COUNT] = NULL;
+
+    {
+      struct yac_point_selection * src_point_selection =
+        yac_point_selection_bnd_circle_new(0.05, 0.05, 0.01);
+      struct yac_interp_spmap_config * spmap_config =
+        yac_interp_spmap_config_new(
+          0.11,
+          YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
+          YAC_INTERP_SPMAP_WEIGHTED_DEFAULT,
+          YAC_INTERP_SPMAP_SCALE_CONFIG_DEFAULT);
+      overwrite_configs[0] =
+        yac_spmap_overwrite_config_new(src_point_selection, spmap_config);
+      yac_interp_spmap_config_delete(spmap_config);
+      yac_point_selection_delete(src_point_selection);
+    }
+
+    struct yac_interp_stack_config * interp_stack_config =
+      yac_interp_stack_config_new();
+
+    yac_interp_stack_config_add_spmap_ext(
+      interp_stack_config, YAC_INTERP_SPMAP_DEFAULT_CONFIG, overwrite_configs);
+
+    struct interp_method ** method_stack =
+      yac_interp_stack_config_generate(interp_stack_config);
+
+    yac_interp_stack_config_delete(interp_stack_config);
+
+    struct yac_interp_weights * weights =
+      yac_interp_method_do_search(method_stack, interp_grid);
+
+    struct yac_interpolation * interpolation =
+      yac_interp_weights_get_interpolation(
+        weights, YAC_MAPPING_ON_SRC, 1,
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
+
+    {
+      double * src_field = (double[]){1.0,2.0,3.0,4.0};
+      double ** src_fields = &src_field;
+      double * tgt_field = (double[]){0.0,0.0,0.0,0.0};
+      double const * ref_tgt_field =
+        (double[]){1.0/3.0, 2.0+1.0/3.0, 3.0+1.0/3.0, 4.0};
+
+      yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
+
+      for (int i = 0; i < 4; ++i)
+        if (fabs(tgt_field[i] - ref_tgt_field[i]) > 1e-6)
+          PUT_ERR("ERROR in yac_interp_stack_config_add_spmap_ext");
+    }
+
+    yac_interpolation_delete(interpolation);
+
+    yac_interp_weights_delete(weights);
+    yac_interp_method_delete(method_stack);
+    for (size_t i = 0; i < OVERWRITE_CONFIG_COUNT; ++i)
+      yac_spmap_overwrite_config_delete(overwrite_configs[i]);
+    yac_interp_grid_delete(interp_grid);
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(grids[1]);
+    yac_basic_grid_delete(grids[0]);
+  }
+
+  xt_finalize();
+  MPI_Finalize();
 
   return TEST_EXIT_CODE;
 }
