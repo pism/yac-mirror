@@ -1130,7 +1130,7 @@ static int compare_single_remote_point_global_id (
 // generate owner information for all cell/vertices/edges that may be
 // assigned to the local process in the YAC internal decomposition
 // (dist owners are sorted by global ids)
-void generate_dist_remote_points(
+static void generate_dist_remote_points(
   struct proc_sphere_part_node * proc_sphere_part,
   struct yac_basic_grid * grid, int * vertex_ranks,
   int max_num_vertices_per_cell, MPI_Comm comm,
