@@ -6278,3 +6278,62 @@ void yac_dist_grid_pair_relocate_point_pairs(
 
   *count = local_count + recv_count;
 }
+
+yac_size_t_2_pointer yac_dist_grid_generate_edge_to_cell(
+  struct yac_dist_grid_pair * grid_pair, char const * grid_name) {
+
+  struct yac_dist_grid * dist_grid =
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name);
+
+  size_t num_cells = dist_grid->total_count[YAC_LOC_CELL];
+  if (num_cells == 0) return NULL;
+
+  size_t num_edges = dist_grid->total_count[YAC_LOC_EDGE];
+  int * num_edges_per_cell = dist_grid->num_vertices_per_cell;
+  size_t * cell_to_edge = dist_grid->cell_to_edge;
+  yac_size_t_2_pointer edge_to_vertex = dist_grid->edge_to_vertex;
+  yac_size_t_2_pointer edge_to_cell =
+    xmalloc(num_edges * sizeof(*edge_to_cell));
+
+  for (size_t i = 0; i < num_edges; ++i) {
+    edge_to_cell[i][0] = SIZE_MAX;
+    edge_to_cell[i][1] = SIZE_MAX;
+  }
+
+  for (size_t i = 0, offset = 0; i < num_cells; ++i) {
+
+    int curr_num_edges = num_edges_per_cell[i];
+    const_size_t_pointer curr_cell_to_edge = cell_to_edge + offset;
+    offset += curr_num_edges;
+
+    for (int j = 0; j < curr_num_edges; ++j) {
+
+      size_t curr_edge = curr_cell_to_edge[j];
+
+      // skip if the current edge has a length of zero
+      if (edge_to_vertex[curr_edge][0] == edge_to_vertex[curr_edge][1])
+        continue;
+
+      size_t * curr_edge_to_cell = edge_to_cell[curr_edge];
+      curr_edge_to_cell += *curr_edge_to_cell != SIZE_MAX;
+      YAC_ASSERT_F(
+        *curr_edge_to_cell == SIZE_MAX,
+        "ERROR(yac_dist_grid_generate_edge_to_cell): "
+        "more than two cells point to a single edge "
+        "(does the grid contain degenrated cells (less than 3 corners) "
+        "or duplicated cells; "
+        "these can be masked out using the core mask)\n"
+        "(grid_name: \"%s\" num_cells: %zu cell_idx: %zu: num_cell_edge %d "
+        "cell_ids(global): %" XT_INT_FMT ", %" XT_INT_FMT ", %" XT_INT_FMT " "
+        "cell_ids(local): %zu, %zu, %zu)",
+        grid_name, num_cells, i, curr_num_edges,
+        dist_grid->ids[YAC_LOC_CELL][edge_to_cell[curr_edge][0]],
+        dist_grid->ids[YAC_LOC_CELL][edge_to_cell[curr_edge][1]],
+        dist_grid->ids[YAC_LOC_CELL][i],
+        edge_to_cell[curr_edge][0], edge_to_cell[curr_edge][1], i)
+      *curr_edge_to_cell = i;
+    }
+  }
+
+  return edge_to_cell;
+}

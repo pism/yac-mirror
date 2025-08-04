@@ -331,7 +331,6 @@ int main(int argc, char** argv) {
         {yac_basic_grid_new(grid_names[is_tgt], grid_data),
          yac_basic_grid_empty_new(grid_names[is_tgt^1])};
 
-
       struct yac_dist_grid_pair * grid_pair =
         yac_dist_grid_pair_new(grids[is_tgt], grids[is_tgt^1], comm);
 
@@ -902,6 +901,49 @@ int main(int argc, char** argv) {
       yac_basic_grid_delete(grids[1]);
       yac_basic_grid_delete(grids[0]);
     }
+
+    MPI_Comm_free(&comm);
+  }
+
+  { // generation of edge_to_cell with regular grid containing a pole
+    MPI_Comm comm;
+    MPI_Comm_dup(MPI_COMM_WORLD, &comm);
+
+    double coordinates_x[] = {0.0, 0.1, 0.2, 0.3};
+    double coordinates_y[] = {-M_PI_2, 0.1-M_PI_2, 0.2-M_PI_2, 0.3-M_PI_2};
+    size_t num_vertices[] = {4,4};
+    int cyclic[] = {0,0};
+
+    int comm_rank, comm_size;
+    MPI_Comm_rank(comm, &comm_rank);
+    MPI_Comm_size(comm, &comm_size);
+
+    int is_tgt = comm_rank == 0;
+
+    struct yac_basic_grid_data grid_data =
+      yac_generate_basic_grid_data_reg_2d(
+        num_vertices, cyclic, coordinates_x, coordinates_y);
+
+    char const * grid_names[2] = {"src_grid", "tgt_grid"};
+    struct yac_basic_grid * grids[2] =
+      {yac_basic_grid_new(grid_names[is_tgt], grid_data),
+       yac_basic_grid_empty_new(grid_names[is_tgt^1])};
+
+
+    struct yac_dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(grids[is_tgt], grids[is_tgt^1], comm);
+
+    // testing yac_dist_grid_generate_edge_to_cell
+    // should complete successfully without crashing)
+    for (int i = 0; i < 2; ++i) {
+      yac_size_t_2_pointer edge_to_cell =
+        yac_dist_grid_generate_edge_to_cell(grid_pair, grid_names[i]);
+      free(edge_to_cell);
+    }
+
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(grids[1]);
+    yac_basic_grid_delete(grids[0]);
 
     MPI_Comm_free(&comm);
   }

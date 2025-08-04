@@ -370,4 +370,16 @@ void yac_dist_grid_pair_get_corner_cells(
   size_t * vertices, size_t count, size_t ** vertex_to_cell,
   size_t * num_cells_per_vertex);
 
+/**
+ * Generates the edge_to_cell data for the current state of the local
+ * grid.
+ * @param[in]  grid_pair distributed grid pair
+ * @param[in]  grid_name grid name of the grid on which this
+ *                       routine is supposed to work on
+ * @return edge_to_cell data of current state of local grid
+ * @remark use is responsible for freeing the edge_to_cell_array
+ */
+yac_size_t_2_pointer yac_dist_grid_generate_edge_to_cell(
+  struct yac_dist_grid_pair * grid_pair, char const * grid_name);
+
 #endif // DIST_GRID_INTERNAL_H
