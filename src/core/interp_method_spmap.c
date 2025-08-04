@@ -31,6 +31,15 @@ static struct interp_method_vtable
     .delete = delete_spmap
 };
 
+struct interp_link {
+  size_t tgt_point;
+  struct {
+    yac_int global;
+    size_t local;
+  } src_point;
+  double weight;
+};
+
 struct yac_spmap_cell_area_config {
   enum yac_interp_spmap_cell_area_provider type;
   union {
@@ -759,8 +768,7 @@ static void do_search_spmap_(
   struct yac_interp_grid * interp_grid,
   struct yac_interp_spmap_config const * config,
   size_t * src_points, size_t num_src_points, yac_coordinate_pointer src_coords,
-  size_t ** combined_result_src_points, size_t ** combined_result_tgt_points,
-  double ** combined_result_weights, size_t * combined_result_count) {
+  struct interp_link ** combined_result, size_t * combined_result_count) {
 
   // search for matching tgt points
   size_t * tgt_result_points =
@@ -804,27 +812,21 @@ static void do_search_spmap_(
 
   // add interpolation links (src_point, tgt_point, weight) to combined list of
   // results
-  *combined_result_src_points =
+  *combined_result =
     xrealloc(
-      *combined_result_src_points,
-      (*combined_result_count + result_count) * sizeof(*src_points));
-  memcpy(
-    *combined_result_src_points + *combined_result_count, src_points,
-    result_count * sizeof(*src_points));
-  *combined_result_tgt_points =
-    xrealloc(
-      *combined_result_tgt_points,
-      (*combined_result_count + result_count) * sizeof(*tgt_result_points));
-  memcpy(
-    *combined_result_tgt_points + *combined_result_count, tgt_result_points,
-    result_count * sizeof(*tgt_result_points));
-  *combined_result_weights =
-    xrealloc(
-      *combined_result_weights,
-      (*combined_result_count + result_count) * sizeof(*tgt_result_points));
-  memcpy(
-    *combined_result_weights + *combined_result_count, weight_data,
-    result_count * sizeof(*weight_data));
+      *combined_result,
+      (*combined_result_count + result_count) * sizeof(**combined_result));
+
+  struct yac_const_basic_grid_data * src_basic_grid_data =
+    yac_interp_grid_get_basic_grid_data_src(interp_grid);
+  yac_int const * src_global_ids = src_basic_grid_data->ids[YAC_LOC_CELL];
+  struct interp_link * temp_result = *combined_result + *combined_result_count;
+  for (size_t i = 0; i < result_count; ++i) {
+    temp_result[i].src_point.local = src_points[i];
+    temp_result[i].src_point.global = src_global_ids[src_points[i]];
+    temp_result[i].tgt_point = tgt_result_points[i];
+    temp_result[i].weight = weight_data[i];
+  }
   *combined_result_count += result_count;
 
   free(tgt_result_points);
@@ -851,6 +853,26 @@ static void src_point_selection_apply(
     *selected_src_points, src_points + num_src_points - *num_selected_src_points,
     *num_selected_src_points * sizeof(**selected_src_points));
   *selected_src_coords = src_coords + num_src_points - *num_selected_src_points;
+}
+
+static int compare_interp_link_tgt_point(void const * a, void const * b) {
+
+  struct interp_link const * link_a = (struct interp_link const *)a;
+  struct interp_link const * link_b = (struct interp_link const *)b;
+
+  int ret =
+    (link_a->tgt_point > link_b->tgt_point) -
+    (link_a->tgt_point < link_b->tgt_point);
+  if (ret) return ret;
+
+  ret =
+    (link_a->src_point.global > link_b->src_point.global) -
+    (link_a->src_point.global < link_b->src_point.global);
+  if (ret) return ret;
+
+  return
+    (link_a->weight > link_b->weight) -
+    (link_a->weight < link_b->weight);
 }
 
 /// @brief basic routine for the computation of the interpolation weights
@@ -899,9 +921,7 @@ static size_t do_search_spmap (struct interp_method * method,
     (struct yac_spmap_overwrite_config const * const *)
       ((struct interp_method_spmap*)method)->overwrite_configs;
 
-  size_t * combined_result_src_points = NULL;
-  size_t * combined_result_tgt_points = NULL;
-  double * combined_result_weights = NULL;
+  struct interp_link * combined_result = NULL;
   size_t combined_result_count = 0;
 
   // for all alternative configurations
@@ -922,46 +942,46 @@ static size_t do_search_spmap (struct interp_method * method,
     do_search_spmap_(
       interp_grid, overwrite_configs[i]->config, selected_src_points,
       num_selected_src_points, selected_src_coords,
-      &combined_result_src_points, &combined_result_tgt_points,
-      &combined_result_weights, &combined_result_count);
+      &combined_result, &combined_result_count);
   }
 
   // apply default configuration to remaining source points
   do_search_spmap_(
     interp_grid, ((struct interp_method_spmap*)method)->default_config,
-    src_points, num_src_points, src_coords,
-    &combined_result_src_points, &combined_result_tgt_points,
-    &combined_result_weights, &combined_result_count);
+    src_points, num_src_points, src_coords, &combined_result,
+    &combined_result_count);
   free(src_coords);
 
   // sort source-target-point-pairs by target points
-  yac_quicksort_index_size_t_size_t_double(
-    combined_result_tgt_points, combined_result_count,
-    combined_result_src_points, combined_result_weights);
+  qsort(
+    combined_result, combined_result_count,
+    sizeof(*combined_result), compare_interp_link_tgt_point);
 
-  // generate num_src_per_tgt and compact combined_result_tgt_points
+  // generate num_src_per_tgt and determine list of unique target points
   size_t * num_src_per_tgt =
     xmalloc(combined_result_count * sizeof(*num_src_per_tgt));
+  size_t * unique_result_tgt_points =
+    xmalloc(combined_result_count * sizeof(*unique_result_tgt_points));
   size_t num_unique_result_tgt_points = 0;
   for (size_t i = 0; i < combined_result_count;) {
     size_t prev_i = i;
-    size_t curr_tgt = combined_result_tgt_points[i];
+    size_t curr_tgt = combined_result[i].tgt_point;
     while (
       (i < combined_result_count) &&
-      (curr_tgt == combined_result_tgt_points[i])) ++i;
+      (curr_tgt == combined_result[i].tgt_point)) ++i;
     num_src_per_tgt[num_unique_result_tgt_points] = i - prev_i;
-    combined_result_tgt_points[num_unique_result_tgt_points] = curr_tgt;
+    unique_result_tgt_points[num_unique_result_tgt_points] = curr_tgt;
     ++num_unique_result_tgt_points;
   }
   num_src_per_tgt =
     xrealloc(
       num_src_per_tgt, num_unique_result_tgt_points * sizeof(*num_src_per_tgt));
-  combined_result_tgt_points =
+  unique_result_tgt_points =
     xrealloc(
-      combined_result_tgt_points,
-      num_unique_result_tgt_points * sizeof(*combined_result_tgt_points));
+      unique_result_tgt_points,
+      num_unique_result_tgt_points * sizeof(*unique_result_tgt_points));
 
-  // match combined_result_tgt_points with target points that are supposed to
+  // match unique_result_tgt_points with target points that are supposed to
   // be interpolated
   qsort(tgt_points, tgt_point_count, sizeof(*tgt_points), compare_size_t);
   int * unused_tgt_point_flag =
@@ -969,7 +989,7 @@ static size_t do_search_spmap (struct interp_method * method,
   {
     size_t j = 0;
     for (size_t i = 0; i < num_unique_result_tgt_points; ++i) {
-      size_t curr_result_tgt = combined_result_tgt_points[i];
+      size_t curr_result_tgt = unique_result_tgt_points[i];
       while ((j < tgt_point_count) && (tgt_points[j] < curr_result_tgt))
         unused_tgt_point_flag[j++] = 1;
       YAC_ASSERT(
@@ -986,22 +1006,32 @@ static size_t do_search_spmap (struct interp_method * method,
     tgt_points, unused_tgt_point_flag, num_unique_result_tgt_points);
   free(unused_tgt_point_flag);
 
+  size_t * combined_result_src_points =
+    xmalloc(combined_result_count * sizeof(*combined_result_src_points));
+  double * combined_result_weights =
+    xmalloc(combined_result_count * sizeof(*combined_result_weights));
+  for (size_t i = 0; i < combined_result_count; ++i) {
+    combined_result_src_points[i] = combined_result[i].src_point.local;
+    combined_result_weights[i] = combined_result[i].weight;
+  }
+  free(combined_result);
+
   struct remote_point * srcs =
     yac_interp_grid_get_src_remote_points(
       interp_grid, 0, combined_result_src_points, combined_result_count);
   struct remote_points tgts = {
     .data =
       yac_interp_grid_get_tgt_remote_points(
-        interp_grid, combined_result_tgt_points, num_unique_result_tgt_points),
+        interp_grid, unique_result_tgt_points, num_unique_result_tgt_points),
     .count = num_unique_result_tgt_points};
-  free(combined_result_src_points);
-  free(combined_result_tgt_points);
+  free(unique_result_tgt_points);
 
   // store results
   yac_interp_weights_add_wsum(
     weights, &tgts, num_src_per_tgt, srcs, combined_result_weights);
 
   // cleanup
+  free(combined_result_src_points);
   free(combined_result_weights);
   free(tgts.data);
   free(srcs);
