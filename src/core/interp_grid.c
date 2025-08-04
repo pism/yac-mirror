@@ -580,3 +580,11 @@ void yac_interp_grid_delete(struct yac_interp_grid * interp_grid) {
   free(interp_grid->tgt_grid_name);
   free(interp_grid);
 }
+
+yac_size_t_2_pointer yac_interp_grid_generate_tgt_edge_to_cell(
+  struct yac_interp_grid * interp_grid) {
+
+  return
+    yac_dist_grid_generate_edge_to_cell(
+      interp_grid->grid_pair, interp_grid->tgt_grid_name);
+}
