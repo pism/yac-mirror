@@ -31,14 +31,14 @@ static struct interp_method_vtable
     .delete = delete_spmap
 };
 
-struct interp_link {
+typedef struct interp_link {
   size_t tgt_point;
   struct {
     yac_int global;
     size_t local;
   } src_point;
   double weight;
-};
+} InterpLink;
 
 struct yac_spmap_cell_area_config {
   enum yac_interp_spmap_cell_area_provider type;
@@ -768,7 +768,7 @@ static void do_search_spmap_(
   struct yac_interp_grid * interp_grid,
   struct yac_interp_spmap_config const * config,
   size_t * src_points, size_t num_src_points, yac_coordinate_pointer src_coords,
-  struct interp_link ** combined_result, size_t * combined_result_count) {
+  InterpLink ** combined_result, size_t * combined_result_count) {
 
   // search for matching tgt points
   size_t * tgt_result_points =
@@ -820,7 +820,7 @@ static void do_search_spmap_(
   struct yac_const_basic_grid_data * src_basic_grid_data =
     yac_interp_grid_get_basic_grid_data_src(interp_grid);
   yac_int const * src_global_ids = src_basic_grid_data->ids[YAC_LOC_CELL];
-  struct interp_link * temp_result = *combined_result + *combined_result_count;
+  InterpLink * temp_result = *combined_result + *combined_result_count;
   for (size_t i = 0; i < result_count; ++i) {
     temp_result[i].src_point.local = src_points[i];
     temp_result[i].src_point.global = src_global_ids[src_points[i]];
@@ -855,10 +855,13 @@ static void src_point_selection_apply(
   *selected_src_coords = src_coords + num_src_points - *num_selected_src_points;
 }
 
+/**
+ * Compare routine for objects of type InterpLink to be used by std::qsort
+ */
 static int compare_interp_link_tgt_point(void const * a, void const * b) {
 
-  struct interp_link const * link_a = (struct interp_link const *)a;
-  struct interp_link const * link_b = (struct interp_link const *)b;
+  InterpLink const * link_a = (InterpLink const *)a;
+  InterpLink const * link_b = (InterpLink const *)b;
 
   int ret =
     (link_a->tgt_point > link_b->tgt_point) -
@@ -921,7 +924,7 @@ static size_t do_search_spmap (struct interp_method * method,
     (struct yac_spmap_overwrite_config const * const *)
       ((struct interp_method_spmap*)method)->overwrite_configs;
 
-  struct interp_link * combined_result = NULL;
+  InterpLink * combined_result = NULL;
   size_t combined_result_count = 0;
 
   // for all alternative configurations
