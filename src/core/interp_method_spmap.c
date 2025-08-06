@@ -159,14 +159,16 @@ static size_t check_tgt_result_points(
   // for all source points
   for (size_t i = 0; i < num_src_points; ++i) {
 
-    // mark all results from bnd circle search as being available
+    // first mark all target cell as being outside and the only set results
+    // from the bounding circle search as potential candidates that can be
+    // considered for the final result
     memset(
-      tgt_state, OUTSIDE, local_num_tgt_cells * sizeof(*tgt_state));
-    size_t curr_bnd_search_result_count = num_tgt_per_src[i];
-    for (size_t j = 0; j < curr_bnd_search_result_count; ++j) {
-      tgt_state[curr_bnd_search_tgt_results[j]] = CANDIDATE;
-    }
-    curr_bnd_search_tgt_results += curr_bnd_search_result_count;
+       tgt_state, OUTSIDE, local_num_tgt_cells * sizeof(*tgt_state));
+     size_t curr_bnd_search_result_count = num_tgt_per_src[i];
+     for (size_t j = 0; j < curr_bnd_search_result_count; ++j) {
+       tgt_state[curr_bnd_search_tgt_results[j]] = CANDIDATE;
+     }
+     curr_bnd_search_tgt_results += curr_bnd_search_result_count;
 
     // add original results to list of final results
     size_t tgt_start_point = tgt_result_points[i];
@@ -204,7 +206,7 @@ static size_t check_tgt_result_points(
             curr_edge_to_cell[curr_edge_to_cell[0] == curr_tgt_result];
 
           // if there actually is a cell (SIZE_MAX -> no cell) and
-          // if the target is available
+          // if the target is a potential candiate
           if ((tgt_candidate != SIZE_MAX) &&
               (tgt_state[tgt_candidate] == CANDIDATE)) {
 
@@ -216,10 +218,15 @@ static size_t check_tgt_result_points(
               curr_tgt_results[curr_num_tgt_results] = tgt_candidate;
               ++curr_num_tgt_results;
               ++curr_num_added_tgt;
-            }
 
-            // mark target as being checked/unavailable
-            tgt_state[tgt_candidate] = INCLUDED;
+              // mark target as being included in the result list
+              tgt_state[tgt_candidate] = INCLUDED;
+
+            } else {
+
+              // mark target as being to far away for the initial search result
+              tgt_state[tgt_candidate] = OUTSIDE;
+            }
           } // is valid new tgt
         } // num edges
       } // prev num added tgt
