@@ -142,8 +142,14 @@ static size_t check_tgt_result_points(
   yac_size_t_2_pointer edge_to_cell =
     yac_interp_grid_generate_tgt_edge_to_cell(interp_grid);
 
-  int * is_available_flag =
-    xmalloc(local_num_tgt_cells * sizeof(*is_available_flag));
+  enum {
+    OUTSIDE = 0,   // not part of initial bounding circle search results
+                   // --> not to be considered
+    INCLUDED = 0,  // already included in the final list of target result points
+    CANDIDATE = 1, // potential candidate based on initial bounding
+                   // circle search results
+  } * tgt_state =
+    xmalloc(local_num_tgt_cells * sizeof(*tgt_state));
 
   size_t * curr_tgt_results = spread_tgt_result_points;
   size_t * curr_bnd_search_tgt_results = spread_tgt_result_points;
@@ -155,10 +161,10 @@ static size_t check_tgt_result_points(
 
     // mark all results from bnd circle search as being available
     memset(
-      is_available_flag, 0, local_num_tgt_cells * sizeof(*is_available_flag));
+      tgt_state, OUTSIDE, local_num_tgt_cells * sizeof(*tgt_state));
     size_t curr_bnd_search_result_count = num_tgt_per_src[i];
     for (size_t j = 0; j < curr_bnd_search_result_count; ++j) {
-      is_available_flag[curr_bnd_search_tgt_results[j]] = 1;
+      tgt_state[curr_bnd_search_tgt_results[j]] = CANDIDATE;
     }
     curr_bnd_search_tgt_results += curr_bnd_search_result_count;
 
@@ -166,7 +172,7 @@ static size_t check_tgt_result_points(
     size_t tgt_start_point = tgt_result_points[i];
     size_t curr_num_tgt_results = 1;
     curr_tgt_results[0] = tgt_start_point;
-    is_available_flag[tgt_start_point] = 0;
+    tgt_state[tgt_start_point] = INCLUDED;
     double const * start_coord = tgt_field_coords[tgt_start_point];
     size_t * prev_added_tgts = curr_tgt_results;
 
@@ -200,7 +206,7 @@ static size_t check_tgt_result_points(
           // if there actually is a cell (SIZE_MAX -> no cell) and
           // if the target is available
           if ((tgt_candidate != SIZE_MAX) &&
-              (is_available_flag[tgt_candidate])) {
+              (tgt_state[tgt_candidate] == CANDIDATE)) {
 
             // add target if within spread distance
             struct sin_cos_angle distance =
@@ -213,7 +219,7 @@ static size_t check_tgt_result_points(
             }
 
             // mark target as being checked/unavailable
-            is_available_flag[tgt_candidate] = 0;
+            tgt_state[tgt_candidate] = INCLUDED;
           } // is valid new tgt
         } // num edges
       } // prev num added tgt
@@ -226,7 +232,7 @@ static size_t check_tgt_result_points(
   }
 
   free(edge_to_cell);
-  free(is_available_flag);
+  free(tgt_state);
 
   return total_num_weights;
 }
