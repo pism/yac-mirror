@@ -31,6 +31,13 @@ static struct interp_method_vtable
     .delete = delete_spmap
 };
 
+/**
+ * Datatype used to store a single link
+ * (reference to source and target cell and the associated weight).
+ * Using this datatye makes links easily comparable, which produces
+ * decomposition independent weight order, if the compare is based on
+ * user-provided global ids.
+ */
 typedef struct interp_link {
   size_t tgt_point;
   struct {
@@ -105,6 +112,23 @@ static inline int compare_size_t(const void * a, const void * b) {
   return (*a_ > *b_) - (*b_ > *a_);
 }
 
+/**
+ * Checks initial results from bounding circle search
+ * (if spread_distance > 0.0) and removes target points that are not connected
+ * with the initial search (single) search result or are too far away from it.
+ * @param[in]     interp_grid
+ * @param[in]     spread_distance          sin and cos values of spread distance
+ * @param[in]     num_src_points           number of source points/initial
+ *                                         target points
+ * @param[in]     tgt_result_points        initial target result points (the
+ *                                         one closest to the source point)
+ * @param[in,out] num_tgt_per_src          number of bounding circle search
+ *                                         results per source points/initial
+ *                                         target point
+ * @param[in,out] spread_tgt_result_points results of bounding circle search
+ * @remark num_tgt_per_src and spread_tgt_result_points are updated by this
+ *         routine
+ */
 static size_t check_tgt_result_points(
   struct yac_interp_grid * interp_grid, struct sin_cos_angle spread_distance,
   size_t num_src_points, size_t const * const tgt_result_points,
@@ -207,6 +231,20 @@ static size_t check_tgt_result_points(
   return total_num_weights;
 }
 
+/**
+ * Computes the weights
+ * @param[in] interp_grid
+ * @param[in] weight_type       determines how the source value is distribted
+ *                              to the target points
+ * @param[in] num_src_points    number of source points
+ * @param[in] src_points        local indices of all interpolated source points
+ * @param[in] num_tgt_per_src   number of target points to which each source
+ *                              value is to be distributed
+ * @param[in] total_num_tgt     total size of tgt_result_points or
+ *                              SUM(num_tgt_per_src(:))
+ * @param[in] tgt_result_points local indices of all targets
+ * @returns weights associated with each entry in tgt_result_points
+ */
 static double * compute_weights(
   struct yac_interp_grid * interp_grid,
   enum yac_interp_spmap_weight_type weight_type, size_t num_src_points,
@@ -214,11 +252,12 @@ static double * compute_weights(
   size_t total_num_tgt, size_t const * const tgt_result_points) {
 
   double * weights = xmalloc(total_num_tgt * sizeof(*weights));
-  YAC_ASSERT(
-    (weight_type == YAC_INTERP_SPMAP_AVG) ||
-    (weight_type == YAC_INTERP_SPMAP_DIST),
-    "ERROR(do_search_spmap): invalid weight_type")
+
   switch (weight_type) {
+
+    YAC_UNREACHABLE_DEFAULT("ERROR(do_search_spmap): invalid weight_type");
+
+    // simple average
     case (YAC_INTERP_SPMAP_AVG): {
       for (size_t i = 0, offset = 0; i < num_src_points; ++i) {
         size_t curr_num_tgt = num_tgt_per_src[i];
@@ -235,7 +274,8 @@ static double * compute_weights(
       }
       break;
     }
-    default:
+
+    // distance weighted
     case (YAC_INTERP_SPMAP_DIST): {
 
       yac_const_coordinate_pointer src_field_coords =
@@ -243,6 +283,7 @@ static double * compute_weights(
       yac_const_coordinate_pointer tgt_field_coords =
         yac_interp_grid_get_tgt_field_coords(interp_grid);
 
+      // for each source point
       for (size_t i = 0, offset = 0; i < num_src_points; ++i) {
 
         size_t curr_num_tgt = num_tgt_per_src[i];
@@ -563,6 +604,22 @@ static void read_cell_areas(
   free(reorder_idx);
 }
 
+/**
+ * Gets cell areas for scaling either from file or compute them
+ * (depending on configuration)
+ * @param[in] basic_grid_data
+ * @param[in] type             used for error message
+ *                             (either "source" or "target");
+ * @param[in] cell_area_config determines whether areas are written from file
+ *                             or computed and contains additional
+ *                             configuration specific to respective type
+ * @param[in] comm             MPI communicator (required for parallel reading
+ *                             of areas from file)
+ * @param[in] required_points  local ids of cell for which the areas are
+ *                             required
+ * @param[in] num_required_points
+ * @return cell areas
+ */
 static double * get_cell_areas(
   struct yac_const_basic_grid_data * basic_grid_data,
   char const * type, struct yac_spmap_cell_area_config const * cell_area_config,
@@ -606,6 +663,12 @@ static double * get_cell_areas(
   return cell_areas;
 }
 
+/**
+ * Scale weights based on source/target cell areas depending on used
+ * configuration.
+ * @remark this is required if for example the source field contains data in
+ *         kg/m^2 (a flux) but the target expects it in kg
+ */
 static void scale_weights(
   struct yac_interp_grid * interp_grid,
   struct yac_spmap_scale_config const * scale_config,
@@ -662,6 +725,24 @@ static void scale_weights(
   free((void*)tgt_cell_areas);
 }
 
+/**
+ * Applies spreading of source data based on initial search results
+ * (single target per source)
+ * @param[in]     interp_grid
+ * @param[in]     spmap_config
+ * @param[in]     num_src_points     number of source points
+ * @param[in,out] src_points_        local ids of all source points, will be
+ *                                   inflated to the total number of links and
+ *                                   contain duplication of the source points
+ *                                   (each source points is repeated by the
+ *                                   number of links associated with it)
+ * @param[in,out] tgt_result_points_ local ids of initial target search results
+ *                                   (one target per source), will be updated
+ *                                   by this routine and then contain multiple
+ *                                   targets per source
+ * @param[out]    weights_           weights for all links
+ * @param[out]    total_num_weights_ total number of links
+ */
 static void spread_src_data(
   struct yac_interp_grid * interp_grid,
   struct yac_interp_spmap_config const * spmap_config,
@@ -764,6 +845,9 @@ static void spread_src_data(
   *total_num_weights_ = total_num_weights;
 }
 
+/**
+ * Applies spmap to a set of given source points for a single spmap_config
+ */
 static void do_search_spmap_(
   struct yac_interp_grid * interp_grid,
   struct yac_interp_spmap_config const * config,
