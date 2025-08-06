@@ -168,13 +168,13 @@ static size_t check_tgt_result_points(
     curr_tgt_results[0] = tgt_start_point;
     is_available_flag[tgt_start_point] = 0;
     double const * start_coord = tgt_field_coords[tgt_start_point];
-    size_t * pre_added_tgts = curr_tgt_results;
+    size_t * prev_added_tgts = curr_tgt_results;
 
     size_t prev_num_added_tgt = 0; // number of added targets in prev iteration
     size_t curr_num_added_tgt = 1; // number of added targets in curr iteration
     do {
 
-      pre_added_tgts += prev_num_added_tgt;
+      prev_added_tgts += prev_num_added_tgt;
       prev_num_added_tgt = curr_num_added_tgt;
       curr_num_added_tgt = 0;
 
@@ -182,7 +182,7 @@ static size_t check_tgt_result_points(
       for (size_t j = 0; j < prev_num_added_tgt; ++j) {
 
         // get target that was added in previous iteration
-        size_t curr_tgt_result = pre_added_tgts[j];
+        size_t curr_tgt_result = prev_added_tgts[j];
 
         size_t const * curr_cell_to_edge =
           tgt_basic_grid_data->cell_to_edge +
