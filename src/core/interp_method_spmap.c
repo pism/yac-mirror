@@ -1077,8 +1077,9 @@ static size_t do_search_spmap (struct interp_method * method,
     size_t j = 0;
     for (size_t i = 0; i < num_unique_result_tgt_points; ++i) {
       size_t curr_result_tgt = unique_result_tgt_points[i];
-      while ((j < tgt_point_count) && (tgt_points[j] < curr_result_tgt))
+      while ((j < tgt_point_count) && (tgt_points[j] < curr_result_tgt)) {
         unused_tgt_point_flag[j++] = 1;
+      }
       YAC_ASSERT(
         (j < tgt_point_count) && (curr_result_tgt == tgt_points[j]),
         "ERROR(do_search_spmap): "
