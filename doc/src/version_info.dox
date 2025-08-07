@@ -7,6 +7,12 @@
 
 \tableofcontents
 
+\section version_391 Version 3.9.1 (Aug 2025)
+
+- fixes bug that prevented \ref spmap_ext_config "extended configurations" for
+  Source to Target mapping from being properly applied
+- improves performance of Source to Target mapping for large spread distances
+
 \section version_390 Version 3.9.0 (Jul 2025)
 
 - adds user interface for retrieving MPI handshake group name used by
