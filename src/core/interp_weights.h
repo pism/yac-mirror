@@ -185,7 +185,7 @@ yac_int * yac_interp_weights_get_interp_tgt(
 void yac_interp_weights_delete(struct yac_interp_weights * weights);
 
 /**
- * Initialises an instance of type yac_interp_weights with empty data
+ * Initialises an instance of type yac_interp_weights_data with empty data
  * @param[inout] interp_weights_data data to be initialised
  */
 void yac_interp_weights_data_init(
