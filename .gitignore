@@ -90,3 +90,7 @@ core.[0-9][0-9][0-9][0-9][0-9][0-9][0-9]
 
 # Dist stage files
 yac-*.tar.gz
+
+# VSCode files
+.vscode
+
