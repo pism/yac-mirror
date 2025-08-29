@@ -151,7 +151,7 @@ struct yac_interp_weights * yac_interp_weights_new(
 
   struct yac_interp_weights * weights = xmalloc(1 * sizeof(*weights));
 
-  weights->comm = comm;
+  yac_mpi_call(MPI_Comm_dup(comm, &weights->comm), comm);
   weights->tgt_location = tgt_location;
   weights->src_locations = xmalloc(num_src_fields * sizeof(*src_locations));
   memcpy(
@@ -6327,6 +6327,7 @@ void yac_interp_weights_delete(struct yac_interp_weights * weights) {
 
   if (weights  == NULL) return;
 
+  yac_mpi_call(MPI_Comm_free(&weights->comm), weights->comm);
   yac_interp_weight_stencils_delete(weights->stencils, weights->stencils_size);
   free(weights->src_locations);
   free(weights);
