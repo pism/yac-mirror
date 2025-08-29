@@ -320,47 +320,32 @@ static inline void crossproduct_d (
 }
 
 /**
- * computes the great circle distance in rad for two points given in xyz coordinates
- * taken from http://johnblackburne.blogspot.de/2012/05/angle-between-two-3d-vectors.html
+ * computes the great circle distance in rad for two points given in
+ * xyz coordinates
+ *
+ * uses the following formula:
+ *   angle = 2 * atan(|a-b|/|a+b|)
+ * (taken from
+ *  “How Futile are Mindless Assessments of Roundoff in Floating-Point
+ *   Computation?” by W. Kahan.
+ *  https://people.eecs.berkeley.edu/~wkahan/Mindless.pdf)
+ *
+ * In contrast to other formulas, this one provided the very good accuracy
+ * across all angles. An due to its simiple nature (no branching) also good
+ * performance.
  * @param[in] a point coordinates of point a
  * @param[in] b point coordinates of point b
  * @return great circle distance in rad between both points
  */
 static inline double get_vector_angle(double const a[3], double const b[3]) {
 
-   double dot_product = a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  double sub[3] = {a[0] - b[0], a[1] - b[1], a[2] - b[2]};
+  double add[3] = {a[0] + b[0], a[1] + b[1], a[2] + b[2]};
+  double sq_sub = sub[0] * sub[0] + sub[1] * sub[1] + sub[2] * sub[2];
+  double sq_add = add[0] * add[0] + add[1] * add[1] + add[2] * add[2];
 
-   // the acos most accurate in the range [-M_SQRT1_2;M_SQRT1_2]
-   if (fabs(dot_product) > M_SQRT1_2) {
-
-      double cross_ab[3];
-
-      crossproduct_kahan(a, b, cross_ab);
-
-      double asin_tmp = asin(sqrt(cross_ab[0]*cross_ab[0]+
-                                  cross_ab[1]*cross_ab[1]+
-                                  cross_ab[2]*cross_ab[2]));
-
-      if (dot_product > 0.0) // if the angle is smaller than (PI / 2)
-         return MAX(asin_tmp,0.0);
-      else
-         return MIN(M_PI - asin_tmp, M_PI);
-
-   } else {
-
-      return acos(dot_product);
-   }
-
-   /*
-   // this solution is simpler, but has a much worse performance
-   double cross[3], dot, cross_abs;
-
-   crossproduct_kahan(a, b, cross);
-   dot = a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
-   cross_abs = sqrt(cross[0]*cross[0] + cross[1]*cross[1] + cross[2]*cross[2]);
-
-   return fabs(atan2(cross_abs, dot));
-   */
+  // angle = 2 * atan(|a-b|/|a+b|)
+  return (fabs(sq_add) > 1e-12)?(2.0 * atan(sqrt(sq_sub/sq_add))):M_PI;
 }
 
 static inline struct sin_cos_angle sin_cos_angle_new(double sin, double cos) {
