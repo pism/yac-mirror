@@ -9,6 +9,9 @@ from sysconfig import get_config_vars
 
 from setuptools import setup, Extension
 
+if "LDADD" not in os.environ or "LIBS" not in os.environ:
+    raise Exception("The environment variables `LDADD` or `LIBS` are not set. Please set them to the appropriate values (as specified in the Makefile) or run `make install`.")
+
 # This script is called from the Makefile and we want the compiler command and
 # compiler flags to be consistent with those set by `make`. This is why the
 # Makefile calls the script with overridden environment variables. For example,
@@ -96,8 +99,8 @@ extra_objects = [r"yac_pyx.@OBJEXT@"]
 # Setuptools does not support the LDADD and LIBS environment variables,
 # therefore, we pass their contents via the extra_link_args argument:
 extra_link_args = []
-extra_link_args.extend(shlex.split(os.environ.get("LDADD", "")))
-extra_link_args.extend(shlex.split(os.environ.get("LIBS", "")))
+extra_link_args.extend(shlex.split(os.environ["LDADD"]))
+extra_link_args.extend(shlex.split(os.environ["LIBS"]))
 
 # The extension depends on the extra_objects and all static libraries of the
 # project:
