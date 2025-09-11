@@ -955,6 +955,52 @@ test_macos_gcc:
       - "**/test-suite.log"
     expire_in: 30min
 
+# Ensure that libfyaml is not required if building without MCI.
+# See https://gitlab.dkrz.de/YAC/YAC-dev/-/issues/203 for details.
+test_levante_gcc_build_configs:
+  stage: test
+  needs:
+    - build_externals_levante_gcc
+  extends:
+    - .init_build_levante_gcc
+    - .init_externals
+    - .check_warnings
+  variables:
+    AWK_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
+    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
+    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
+  script:
+    - split_mpi_wrapper_command $CC
+    - export CC=$smwc_CC; export MPI_CFLAGS=$smwc_CFLAGS; export MPI_CLIBS=$smwc_LDFLAGS
+    - split_mpi_wrapper_command $FC
+    - export FC=$smwc_CC; export MPI_FCFLAGS=$smwc_CFLAGS; export MPI_FCLIBS=$smwc_LDFLAGS
+    - test -f ./configure || ./autogen.sh
+    - >
+      ./configure
+      --disable-mci
+      --enable-utils
+      --disable-examples
+      --enable-tools
+      --disable-mpi-checks
+      --disable-silent-rules
+      --enable-concurrent-mpi-tests
+      --disable-python-bindings
+      --with-external-mtime
+      --with-mtime-root=$EXTERNALS_DIR/mtime
+      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
+      --with-yaxt-root=$EXTERNALS_DIR/yaxt
+      MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
+      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
+    - *check_warning_script
+    - *check_untracked
+  artifacts:
+    when: on_failure
+    paths:
+      - config.log
+      - $CHECK_WARNINGS_FILE
+    expire_in: 30min
+
 gen_doxy_html:
   stage: document
   needs:

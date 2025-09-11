@@ -8,8 +8,7 @@ if ENABLE_UTILS
 if HAVE_NETCDF
 noinst_PROGRAMS += \
     weights2vtk.x \
-    debug_grid2vtk.x \
-    yac_compute_weights.x
+    debug_grid2vtk.x
 endif
 endif ENABLE_UTILS
 
