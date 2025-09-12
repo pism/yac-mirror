@@ -138,7 +138,7 @@
 
 - adds new feature: \ref page_raw_exchange
 - new improved design and layout o
-  <a href="https://dkrz-sw.gitlab-pages.dkrz.de/yac/">documenation</a>
+  <a href="https://dkrz-sw.gitlab-pages.dkrz.de/yac/">documentation</a>
 - improves performance of \ref phase_enddef
   - removes unneccessary computations
   - makes use of OpenMP
@@ -177,7 +177,7 @@
   \ref interp_method_spmap_area_provider "enables reading of cell areas from file for scaling"
 - improves documentation
   - adds information on YAC components (\ref yac_libs and \ref yac_tools)
-  - updates documenation on \ref installing_yac
+  - updates documentation on \ref installing_yac
   - restructures \ref index "Main page", "Related pages"
 - adds abort handler routine interfaces to yac_core.h
 
