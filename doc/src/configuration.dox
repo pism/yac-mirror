@@ -252,7 +252,7 @@ cd <yac_build_dir>
         CFLAGS="-g -Wall" \
         FCFLAGS="-g -Wall -fimplicit-none" \
         MPI_LAUNCH="mpirun --oversubscribe" \
-        --prefix=<yac_inst_dir> \
+        --prefix=<yac_inst_dir>
 \endcode
 
 Build
@@ -309,7 +309,7 @@ in the package repositories:
   install `libfyaml` into a user-specified directory `<libfyaml_inst_dir>`
   by using the `--prefix` option: `./configure --prefix=<libfyaml_inst_dir>`
 2. The remaining steps are almost identical as for a recent Ubuntu. Please add the
-  option `./configure ... --with-libfyaml-root=<libfyaml_inst_dir> ...` when
+  option `./configure ... --with-fyaml-root=<libfyaml_inst_dir> ...` when
   configuring the build process of YAC to make sure `libfyaml` can be found
   during the YAC build.
 
