@@ -28,10 +28,8 @@ All packages (except for mtime) can be installed by `pip`.
 
 To use the Python bindings in a Python program, add the path
 containing the Python extension module file to the `PYTHONPATH`
-environment variable.  Alternatively, you can install the extension
-module by executing `pip install .` in the `python` sub-directory of
-your build directory. This can also be used to install YAC into a
-virtual environment. (In some cases it might be necessary to install the `wheel` package before executing the before mentioned command.)
+environment variable. To install yac into a virtual environment set
+the `--prefix` to the directory of the `venv` and execute `make install`.
 
 The bindings are designed to build a thin layer between Python and
 YAC. I.e. methods are directly forwarded to the corresponding YAC
