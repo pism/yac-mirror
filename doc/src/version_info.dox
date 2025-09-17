@@ -7,6 +7,15 @@
 
 \tableofcontents
 
+\section version_392 Version 3.9.2 (Sep 2025)
+
+- improved angle computation.
+  Many thanks to Hongyu Chen (UC Davis) for pointing out this formula
+- fix: use duplicated MPI_Comm in interpolation
+- improve documentation
+- make YAC without MCI independent from libfyaml
+  (see [issue 203](https://gitlab.dkrz.de/YAC/YAC-dev/-/issues/203))
+
 \section version_391 Version 3.9.1 (Aug 2025)
 
 - fixes bug that prevented \ref spmap_ext_config "extended configurations" for
