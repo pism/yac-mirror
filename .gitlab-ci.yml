@@ -17,9 +17,16 @@ workflow:
         on_new_commit: interruptible
         on_job_failure: all
     - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+
+variables:
+  REBUILD_IMAGES: False  #Can be overridden manually or in a scheduled pipeline
+  DEBIAN_GCC_OPENMPI_IMAGE: $CI_REGISTRY_IMAGE/debian-gcc-openmpi:1  # increase version if you change Dockerfile
 
 # lint (development repository only):
 #   - check license compliance
+# build-images
+#   - build docker images
 # prepare (development repository only):
 #   - builds externals (mtime and yaxt)
 #   - sets the Python virtual environment up
@@ -38,6 +45,7 @@ workflow:
 #   - uploads html pages
 stages:
   - lint
+  - build-images
   - prepare
   - test
   - document
@@ -56,6 +64,52 @@ check_license:
     - reuse lint
   tags:
     - sphinx
+
+build-debian_gcc_openmpi-image:
+  stage: build-images
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  script:
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
+    - DOCKERFILE=$CI_PROJECT_DIR/ci/Dockerfile
+    - DOCKERFILE_HASH=`md5sum $DOCKERFILE  | cut -d ' ' -f1`
+    - /kaniko/executor --reproducible --context $CI_PROJECT_DIR
+        --dockerfile ${DOCKERFILE}
+        --destination ${DEBIAN_GCC_OPENMPI_IMAGE}
+  tags:
+    - docker-any-image, dkrz
+  only:
+    variables:
+      - $REBUILD_IMAGES
+
+
+debian_gcc_openmpi:
+  stage: test
+  image: ${DEBIAN_GCC_OPENMPI_IMAGE}
+  tags:
+    - docker-any-image, dkrz
+  timeout: 1h
+  variables:
+    MAKEFLAGS: --jobs=4
+  needs:
+    - check_license
+    - job: build-debian_gcc_openmpi-image
+      optional: true
+  script:
+    - ./autogen.sh
+    - >
+      ./configure CC=mpicc FC=mpif90
+      --enable-python-bindings
+      FCFLAGS="-I/usr/local/include"
+    - make -j8
+    - make
+    - make check TESTS=
+    - make --silent --keep-going check
+  artifacts:
+    paths:
+      - tests/**/*.log
+    when: on_failure
 
 .init_build:
   variables:
