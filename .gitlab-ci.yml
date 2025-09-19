@@ -702,7 +702,41 @@ test_levante_intel_llvm:
       - "**/test-suite.log"
     expire_in: 30min
 
-test_levante_gcc_long_double_64:
+.default_test_levante_gcc_matrix:
+  variables:
+    CFLAGS: -O2 -g -Wall
+    FCFLAGS: -O2 -g -Wall
+    MAKE_CHECK: "true"
+    FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
+    MTIME_ROOT: ${EXTERNALS_DIR}/mtime
+    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
+    YAXT_ROOT: ${EXTERNALS_DIR}/yaxt
+  artifacts:
+    when: on_failure
+    paths:
+      - config.log
+      - $CHECK_WARNINGS_FILE
+      - "**/test-suite.log"
+    expire_in: 30min
+
+.configure_build_levante_gcc_script: &configure_build_levante_gcc_script
+  - |
+    if [-n "$SPLIT_MPI_WRAPPER_COMMAND"]; then
+      split_mpi_wrapper_command $CC
+      export CC=$smwc_CC; export MPI_CFLAGS=$smwc_CFLAGS; export MPI_CLIBS=$smwc_LDFLAGS
+      split_mpi_wrapper_command $FC
+      export FC=$smwc_CC; export MPI_FCFLAGS=$smwc_CFLAGS; export MPI_FCLIBS=$smwc_LDFLAGS
+    fi
+  - |  # run specific configure wrapper
+    ${CI_PROJECT_DIR}/ci/test_levante_gcc_matrix/$NAME/configure.sh
+
+.make_check_levante_gcc_script: &make_check_levante_gcc_script
+  - |
+    if [ "$MAKE_CHECK" = "true" ]; then
+      make --silent --keep-going check
+    fi
+
+test_levante_gcc_matrix:
   stage: test
   needs:
     - build_externals_levante_gcc
@@ -712,36 +746,28 @@ test_levante_gcc_long_double_64:
     - .init_externals
     - .init_python
     - .check_warnings
-  variables:
-    CFLAGS: -O0 -g -Wall -mlong-double-64
-    FCFLAGS: -O0 -g -Wall
+    - .default_test_levante_gcc_matrix
+  parallel:
+    matrix:
+      - NAME: long_double_64
+        CFLAGS: -O0 -g -Wall -mlong-double-64
+        FCFLAGS: -O0 -g -Wall
+      - NAME: disable_netcdf
+      - NAME: disable_fortran
+      - NAME: openmp
+        CFLAGS: -O2 -g -Wall -fsignaling-nans
+        FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds
+        OMP_NUM_THREADS: 4
   script:
+    - echo "Running job $NAME"
     - test -f ./configure || ./autogen.sh
-    - >
-      ./configure
-      --disable-mpi-checks
-      --disable-silent-rules
-      --enable-concurrent-mpi-tests
-      --enable-python-bindings
-      --with-external-mtime
-      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --with-mtime-root=$EXTERNALS_DIR/mtime
-      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=$EXTERNALS_DIR/yaxt
-      MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
-      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
+    - *configure_build_levante_gcc_script
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
-    - make --silent --keep-going check
+    - *make_check_levante_gcc_script
     - *check_warning_script
     - *check_untracked
-  artifacts:
-    when: on_failure
-    paths:
-      - config.log
-      - "**/test-suite.log"
-    expire_in: 30min
 
-test_levante_gcc_core_only:
+test_levante_gcc_matrix_no_python:
   stage: test
   needs:
     - build_externals_levante_gcc
@@ -749,31 +775,28 @@ test_levante_gcc_core_only:
     - .init_build_levante_gcc
     - .init_externals
     - .check_warnings
-  variables:
-    CFLAGS: -O0 -g -Wall
-    FCFLAGS: -O0 -g -Wall
+    - .default_test_levante_gcc_matrix
+  parallel:
+    matrix:
+      - NAME: core_only
+        CFLAGS: -O0 -g -Wall
+        FCFLAGS: -O0 -g -Wall
+
+      # Ensure that libfyaml is not required if building without MCI.
+      # See https://gitlab.dkrz.de/YAC/YAC-dev/-/issues/203 for details.
+      - NAME: build_configs
+        CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
+        FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
+        SPLIT_MPI_WRAPPER_COMMAND: "true"
+        MAKE_CHECK: "false"
   script:
+    - echo "Running job $NAME"
     - test -f ./configure || ./autogen.sh
-    - >
-      ./configure
-      --disable-mpi-checks
-      --disable-silent-rules
-      --enable-concurrent-mpi-tests
-      --enable-lib-core-only
-      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=$EXTERNALS_DIR/yaxt
-      MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
-      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
+    - *configure_build_levante_gcc_script
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
-    - make --silent --keep-going check
+    - *make_check_levante_gcc_script
     - *check_warning_script
     - *check_untracked
-  artifacts:
-    when: on_failure
-    paths:
-      - config.log
-      - "**/test-suite.log"
-    expire_in: 30min
 
 test_levante_gcc_O3:
   stage: test
@@ -857,125 +880,6 @@ test_levante_gcc_O3:
       - "**/test-suite.log"
     expire_in: 30min
 
-test_levante_gcc_disable_netcdf:
-  stage: test
-  needs:
-    - build_externals_levante_gcc
-    - setup_python_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .init_externals
-    - .init_python
-    - .check_warnings
-  variables:
-    CFLAGS: -O2 -g -Wall
-    FCFLAGS: -O2 -g -Wall
-  script:
-    - test -f ./configure || ./autogen.sh
-    - >
-      ./configure
-      --disable-mpi-checks
-      --disable-netcdf
-      --disable-silent-rules
-      --enable-concurrent-mpi-tests
-      --enable-python-bindings
-      --with-external-mtime
-      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --with-mtime-root=$EXTERNALS_DIR/mtime
-      --with-yaxt-root=$EXTERNALS_DIR/yaxt
-      MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
-      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
-    - make --silent --keep-going check
-    - *check_warning_script
-    - *check_untracked
-  artifacts:
-    when: on_failure
-    paths:
-      - config.log
-      - "**/test-suite.log"
-    expire_in: 30min
-
-test_levante_gcc_disable_fortran:
-  stage: test
-  needs:
-    - build_externals_levante_gcc
-    - setup_python_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .init_externals
-    - .init_python
-    - .check_warnings
-  variables:
-    CFLAGS: -O2 -g -Wall
-    FCFLAGS: -O2 -g -Wall
-  script:
-    - test -f ./configure || ./autogen.sh
-    - >
-      ./configure
-      --disable-mpi-checks
-      --disable-silent-rules
-      --enable-concurrent-mpi-tests
-      --disable-fortran-bindings
-      --with-external-mtime
-      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --with-mtime-root=$EXTERNALS_DIR/mtime
-      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=$EXTERNALS_DIR/yaxt
-      MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
-      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
-    - make --silent --keep-going check
-    - *check_warning_script
-    - *check_untracked
-  artifacts:
-    when: on_failure
-    paths:
-      - config.log
-      - "**/test-suite.log"
-    expire_in: 30min
-
-test_levante_gcc_openmp:
-  stage: test
-  needs:
-    - build_externals_levante_gcc
-    - setup_python_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .init_externals
-    - .init_python
-    - .check_warnings
-  variables:
-    CFLAGS: -O2 -g -Wall -fsignaling-nans
-    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds
-    OMP_NUM_THREADS: 4
-  script:
-    - test -f ./configure || ./autogen.sh
-    - >
-      ./configure
-      --disable-mpi-checks
-      --disable-silent-rules
-      --enable-concurrent-mpi-tests
-      --enable-openmp
-      --enable-python-bindings
-      --with-external-mtime
-      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --with-mtime-root=$EXTERNALS_DIR/mtime
-      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=$EXTERNALS_DIR/yaxt
-      MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
-      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
-    - make --silent --keep-going check
-    - *check_warning_script
-    - *check_untracked
-  artifacts:
-    when: on_failure
-    paths:
-      - config.log
-      - "**/test-suite.log"
-    expire_in: 30min
-
 test_macos_gcc:
   stage: test
   needs:
@@ -1009,52 +913,6 @@ test_macos_gcc:
     paths:
       - config.log
       - "**/test-suite.log"
-    expire_in: 30min
-
-# Ensure that libfyaml is not required if building without MCI.
-# See https://gitlab.dkrz.de/YAC/YAC-dev/-/issues/203 for details.
-test_levante_gcc_build_configs:
-  stage: test
-  needs:
-    - build_externals_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .init_externals
-    - .check_warnings
-  variables:
-    AWK_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
-    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
-    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
-  script:
-    - split_mpi_wrapper_command $CC
-    - export CC=$smwc_CC; export MPI_CFLAGS=$smwc_CFLAGS; export MPI_CLIBS=$smwc_LDFLAGS
-    - split_mpi_wrapper_command $FC
-    - export FC=$smwc_CC; export MPI_FCFLAGS=$smwc_CFLAGS; export MPI_FCLIBS=$smwc_LDFLAGS
-    - test -f ./configure || ./autogen.sh
-    - >
-      ./configure
-      --disable-mci
-      --enable-utils
-      --disable-examples
-      --enable-tools
-      --disable-mpi-checks
-      --disable-silent-rules
-      --enable-concurrent-mpi-tests
-      --disable-python-bindings
-      --with-external-mtime
-      --with-mtime-root=$EXTERNALS_DIR/mtime
-      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=$EXTERNALS_DIR/yaxt
-      MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
-      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
-    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
-    - *check_warning_script
-    - *check_untracked
-  artifacts:
-    when: on_failure
-    paths:
-      - config.log
-      - $CHECK_WARNINGS_FILE
     expire_in: 30min
 
 gen_doxy_html:
