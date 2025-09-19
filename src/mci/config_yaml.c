@@ -376,6 +376,7 @@ struct interp_method_parameter {
     } int_param;
     struct { // double
       double valid_min, valid_max;
+      int allow_nan;
     } dble_param;
     struct { // string
       size_t max_str_len;
@@ -433,12 +434,14 @@ struct interp_method_parameter {
      {.valid_min = (int)(VALID_MIN), \
       .valid_max = (int)(VALID_MAX)}, \
    .default_value.data.int_value = (int)(DEFAULT)}
-#define DEF_DBLE_PARAM(NAME, DEFAULT, VALID_MIN, VALID_MAX) \
+#define DEF_DBLE_PARAM(NAME, DEFAULT, VALID_MIN, VALID_MAX, ALLOW_NAN)  \
   {.name = #NAME, \
    .type = DBLE_PARAM, \
    .data.dble_param = \
      {.valid_min = (double)(VALID_MIN), \
-      .valid_max = (double)(VALID_MAX)}, \
+      .valid_max = (double)(VALID_MAX), \
+      .allow_nan = (int) ALLOW_NAN \
+     },                                                 \
    .default_value.data.dble_value = (double)(DEFAULT)}
 #define DEF_DEG_PARAM(NAME, DEFAULT, VALID_MIN, VALID_MAX) \
   {.name = #NAME, \
@@ -596,7 +599,7 @@ DEF_INTERP_METHOD(nnn,
     max_search_distance, YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
     0.0, 179.9999),
   DEF_DBLE_PARAM(
-    gauss_scale, YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT, -DBL_MAX, DBL_MAX))
+                 gauss_scale, YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT, -DBL_MAX, DBL_MAX, false))
 
 // interpolation method conservative
 DEF_INTERP_METHOD(conservative,
@@ -915,7 +918,7 @@ static void get_overwrite_config_parameters(
 DEF_MAP_SUBPARAMS(
   source_to_target_map_cell_area_provider_yac,
   DEF_DBLE_PARAM(
-    sphere_radius, YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT, 1e-9, DBL_MAX))
+                 sphere_radius, YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT, 1e-9, DBL_MAX, false))
 DEF_MAP_SUBPARAMS(
   source_to_target_map_cell_area_provider_file,
   DEF_STR_PARAM(filename, NULL, YAC_MAX_FILE_NAME_LENGTH),
@@ -1071,7 +1074,7 @@ DEF_INTERP_METHOD(fixed,
   // paramters:
   //   fixed(dble)
   DEF_DBLE_PARAM(
-    user_value, YAC_INTERP_FIXED_VALUE_DEFAULT, -DBL_MAX, DBL_MAX))
+                 user_value, YAC_INTERP_FIXED_VALUE_DEFAULT, -DBL_MAX, DBL_MAX, true))
 
 // interpolation method user file
 DEF_INTERP_METHOD(user_file,
@@ -1154,7 +1157,7 @@ DEF_INTERP_METHOD(rbf,
   DEF_DEG_PARAM(
     max_search_distance, YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT,
     0.0, 179.9999),
-  DEF_DBLE_PARAM(rbf_scale, YAC_INTERP_RBF_SCALE_DEFAULT, -DBL_MAX, DBL_MAX),
+                  DEF_DBLE_PARAM(rbf_scale, YAC_INTERP_RBF_SCALE_DEFAULT, -DBL_MAX, DBL_MAX, false),
   DEF_ENUM_PARAM(
     rbf_kernel, YAC_INTERP_RBF_KERNEL_DEFAULT,
     DEF_NAME_TYPE_PAIR(gauss_kernel, 0)))
@@ -1713,10 +1716,11 @@ static void yaml_parse_interp_method_parameter_value(
           value_node, "interpolation method double parameter value",
           yaml_filename);
       YAML_ASSERT_F(
-        (parameter_value->data.dble_value >=
-         parameter.data.dble_param.valid_min) &&
-        (parameter_value->data.dble_value <=
-         parameter.data.dble_param.valid_max),
+        ((parameter_value->data.dble_value >=
+          parameter.data.dble_param.valid_min) &&
+         (parameter_value->data.dble_value <=
+          parameter.data.dble_param.valid_max)) ||
+        (parameter.data.dble_param.allow_nan && isnan(parameter_value->data.dble_value)),
         "\"%lf\" is not a valid double parameter value for parameter \"%s\" "
         "of interpolation method \"%s\" "
         "(valid range: %e <= value <= %e)",
