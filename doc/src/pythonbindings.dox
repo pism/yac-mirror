@@ -36,18 +36,18 @@ following snippet:
 
 \code{.sh}
 #setup venv
-python3 -m venv yac_venv
-. yac_venv/bin/activate
+python3 -m venv <path_to_your_venv>  # user-defined path where the venv will be created
+source <path_to_your_venv>/bin/activate
 pip install setuptools wheel uxarray scipy matplotlib netcdf4 cython
 
 # build and install yac
-git clone -b catch_pip_install git@gitlab.dkrz.de:YAC/YAC-dev.git
+git clone git@gitlab.dkrz.de:YAC/YAC-dev.git
 cd YAC-dev/
 ./autogen.sh
 mkdir build
 cd build
-../configure CC=mpicc FC=mpif90 --prefix=$(cd ../../yac_venv; pwd) --enable-python-bindings \
-  --with-yaxt-root=<PATH-TO-YAXT>
+../configure CC=mpicc FC=mpif90 --prefix=<path_to_your_venv> --enable-python-bindings \
+  --with-yaxt-root=<yaxt_inst_dir>
 make
 make install
 \endcode
