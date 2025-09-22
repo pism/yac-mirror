@@ -30,7 +30,27 @@ To use the Python bindings in a Python program, add the path
 containing the Python extension module file to the `PYTHONPATH`
 environment variable. To install yac into a virtual environment set
 the `--prefix` during configuration (`./configure`) to the directory
-of the `venv` and execute `make install`.
+of the `venv` and execute `make install`. E.g.\ to setup a fresh venv,
+install all python dependencies and install yac you can use the
+following snippet:
+
+\code{.sh}
+#setup venv
+python3 -m venv yac_venv
+. yac_venv/bin/activate
+pip install setuptools wheel uxarray scipy matplotlib netcdf4 cython
+
+# build and install yac
+git clone -b catch_pip_install git@gitlab.dkrz.de:YAC/YAC-dev.git
+cd YAC-dev/
+./autogen.sh
+mkdir build
+cd build
+../configure CC=mpicc FC=mpif90 --prefix=$(cd ../../yac_venv; pwd) --enable-python-bindings \
+  --with-yaxt-root=<PATH-TO-YAXT>
+make
+make install
+\endcode
 
 The bindings are designed to build a thin layer between Python and
 YAC. I.e. methods are directly forwarded to the corresponding YAC
