@@ -313,7 +313,7 @@ include:
     paths:
       - $EXTERNALS_DIR
       - $EXTERNALS_BUILD_DIR/**/config.log
-    expire_in: 60min
+    expire_in: 1 day
   cache:
     key: $CACHE_KEY
     paths:
@@ -351,7 +351,7 @@ include:
   artifacts:
     paths:
       - $PYVENV
-    expire_in: 60min
+    expire_in: 1 day
   cache:
     key: $CACHE_KEY
     paths:
@@ -485,7 +485,7 @@ gen_cov_data:
       - "**/test-suite.log"
       - "*/**/*.gcno"
       - "*/**/*.gcda"
-    expire_in: 60min
+    expire_in: 1 day
 
 test_levante_gcc:
   stage: test
