@@ -884,7 +884,12 @@ static void yac_interp_weights_redist_fixed(
   size_t offset = 0, i = 0;
   while (offset < recv_buffer_size) {
     double fixed_value = recv_buffer[i].value;
-    while ((i < recv_buffer_size) && (fixed_value == recv_buffer[i].value)) ++i;
+    // use memcmp for handling NaNs
+    while ((i < recv_buffer_size) &&
+           !memcmp(&fixed_value, &recv_buffer[i].value, sizeof(fixed_value))
+           ) {
+      ++i;
+    }
     size_t curr_count = i - offset;
     interp_add_fixed(
       interp, fixed_value, curr_count, tgt_pos + offset);
