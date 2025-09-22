@@ -786,6 +786,7 @@ test_levante_gcc_O3:
   variables:
     CFLAGS: -O3 -g -Wall -fsignaling-nans
     FCFLAGS: -O3 -g -Wall -ffpe-trap=invalid
+    TIME_LIMIT: "25:00"
   script:
     - enable_maintainer_mode='no'
     - test -f ./configure || { ./autogen.sh && enable_maintainer_mode='yes'; }
