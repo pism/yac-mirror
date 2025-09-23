@@ -64,12 +64,19 @@ struct yac_interpolation_fixed {
 };
 
 struct yac_interpolation_type * yac_interpolation_fixed_new(
-  size_t collection_size, double value, size_t count, size_t const * pos) {
+  struct yac_collection_selection const * collection_selection,
+  double value, size_t count, size_t const * pos) {
 
   struct yac_interpolation_fixed * fixed = xmalloc(1 * sizeof(*fixed));
 
+  YAC_ASSERT(
+    yac_collection_selection_is_contiguous(collection_selection),
+    "ERROR(yac_interpolation_fixed_new): non-contiguous collection selection "
+    "is not yet supported");
+
   fixed->vtable = &interpolation_fixed_vtable;
-  fixed->collection_size = collection_size;
+  fixed->collection_size =
+    yac_collection_selection_get_collection_size(collection_selection);
   fixed->value = value;
   fixed->count = count;
   fixed->pos = COPY_DATA(pos, count);

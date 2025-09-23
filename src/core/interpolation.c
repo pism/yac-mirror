@@ -19,6 +19,7 @@
 #include "interpolation_sum_mvp_at_src.h"
 #include "interpolation_sum_mvp_at_tgt.h"
 #include "yac_mpi_internal.h"
+#include "collection_selection.h"
 
 double const YAC_FRAC_MASK_NO_VALUE = 133713371337.0;
 double const YAC_FRAC_MASK_UNDEF = -133713371337.0;
@@ -92,9 +93,14 @@ void yac_interpolation_add_fixed(
   struct yac_interpolation * interp, double value, size_t count,
   size_t * pos) {
 
+  struct yac_collection_selection * collection_selection =
+    yac_collection_selection_new(interp->collection_size, NULL);
+
   yac_interpolation_add(
     interp,
-    yac_interpolation_fixed_new(interp->collection_size, value, count, pos));
+    yac_interpolation_fixed_new(collection_selection, value, count, pos));
+
+  yac_collection_selection_delete(collection_selection);
 }
 
 void yac_interpolation_add_direct(
