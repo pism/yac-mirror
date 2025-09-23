@@ -358,7 +358,7 @@ int main (void) {
 
   // compare fixed
   FOREACH_DBLE(
-    fixed_value, ARGS(-1.0, 0.0, 1.0),
+               fixed_value, ARGS(-1.0, 0.0, 1.0, NAN),
     CHECK_STACKS(fixed, fixed_value))
 
   // compare check
