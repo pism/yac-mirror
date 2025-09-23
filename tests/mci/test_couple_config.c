@@ -889,13 +889,13 @@ static void utest_check_couple_config_no_delete(
     ADD_INTERP(fixed, -1.0))
 
   DEF_INTERP_STACK(7,
-    ADD_INTERP(fixed, -1.0))
+    ADD_INTERP(fixed, NAN))
   DEF_INTERP_STACK(8,
-    ADD_INTERP(fixed, -1.0))
+    ADD_INTERP(fixed, NAN))
   DEF_INTERP_STACK(9,
-    ADD_INTERP(fixed, -1.0))
+    ADD_INTERP(fixed, NAN))
   DEF_INTERP_STACK(10,
-    ADD_INTERP(fixed, -1.0))
+    ADD_INTERP(fixed, NAN))
 
   int ref_missing_definition_is_fatal = 1;
 

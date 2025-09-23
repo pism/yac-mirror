@@ -1065,7 +1065,8 @@ DEF_INTERP_METHOD(source_to_target_map,
 // interpolation method fixed
 DEF_INTERP_METHOD(fixed,
   YAML_ASSERT(
-    parameter_value.data.map_values[0].data.dble_value != DBL_MAX,
+              (isnan(parameter_value.data.map_values[0].data.dble_value) ||
+               parameter_value.data.map_values[0].data.dble_value != DBL_MAX),
     "parameter 'user_value' of interpolation method 'fixed' is unset");
   DEF_INTERP_STACK_ADD(
     fixed, parameter_value.data.map_values[0].data.dble_value),
@@ -3071,9 +3072,12 @@ static int compare_parameter_values(
             (a->data.int_value < b->data.int_value);
       break;
     case (DEG_PARAM):
-    case (DBLE_PARAM):
       ret = (a->data.dble_value > b->data.dble_value) -
             (a->data.dble_value < b->data.dble_value);
+      break;
+    case (DBLE_PARAM):
+      // use memcpy to support NaNs
+      ret = memcmp(&(a->data.dble_value), &(b->data.dble_value), sizeof(a->data.dble_value));
       break;
     case (BOOL_PARAM):
       ret = (a->data.bool_value > b->data.bool_value) -

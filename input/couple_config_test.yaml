@@ -211,5 +211,5 @@ coupling:
     coupling_period: 1
     interpolation:
       - fixed:
-          user_value: -1.0
+          user_value: nan
     field: multi_grid_field
