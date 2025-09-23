@@ -5485,7 +5485,7 @@ static void create_weight_file(
       num_fixed_dst > 0,
       "ERROR(create_weight_file): number of fixed values is %zu but number "
       "of fixed destination points is zero for weight file %s",
-      num_fixed_dst, filename)
+      num_fixed_values, filename)
     YAC_HANDLE_ERROR(
       nc_def_dim(ncid, "num_fixed_dst", num_fixed_dst, &dim_weight_id[5]));
   }
