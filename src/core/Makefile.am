@@ -32,6 +32,8 @@ libyac_core_a_SOURCES = \
     check_overlap.c \
     clipping.c \
     clipping.h \
+    collection_selection.c \
+    collection_selection.h \
     dist_grid.c \
     dist_grid.h \
     dist_grid_internal.h \

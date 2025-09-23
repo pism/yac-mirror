@@ -18,6 +18,7 @@ test_PROGRAMS_ = \
     test_cell_bnd_circle.x \
     test_circle.x \
     test_clipping.x \
+    test_collection_selection.x \
     test_compute_overlap_area.x \
     test_dist_grid_utils.x \
     test_gcxgc.x \

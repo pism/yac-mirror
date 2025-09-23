@@ -1,0 +1,91 @@
+// Copyright (c) 2024 The YAC Authors
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+#include <stdlib.h>
+#include <string.h>
+
+#include "utils_core.h"
+#include "collection_selection.h"
+
+struct yac_collection_selection {
+  size_t collection_size;     //< Number of elements selected
+  int is_contiguous;          //< 1 if indices are exactly 0..collection_size−1,
+                              //< 0 otherwise
+  size_t selection_indices[]; //< Explicit indices if non-contiguous
+};
+
+struct yac_collection_selection * yac_collection_selection_new(
+  size_t collection_size,  size_t const * selection_indices) {
+
+  int is_contiguous = 1;
+
+  // if the user provided selection indices
+  if (selection_indices != NULL) {
+
+    // check if the provided selection indices are actually contiguous
+    for (size_t i = 0; (i < collection_size) && is_contiguous; ++i) {
+      is_contiguous = selection_indices[i] == i;
+    }
+  }
+
+  struct yac_collection_selection * collection_selection =
+    xmalloc(
+      sizeof(*collection_selection) +
+      (is_contiguous?0:(collection_size * sizeof(*selection_indices))));
+
+  collection_selection->collection_size = collection_size;
+  collection_selection->is_contiguous = is_contiguous;
+  if (!is_contiguous) {
+    memcpy(
+      collection_selection->selection_indices, selection_indices,
+      collection_size * sizeof(*selection_indices));
+  }
+
+  return collection_selection;
+}
+
+struct yac_collection_selection * yac_collection_selection_copy(
+  const struct yac_collection_selection * collection_selection) {
+
+  if (!collection_selection) return NULL;
+
+  size_t mem_size =
+    sizeof(*collection_selection) +
+      (collection_selection->is_contiguous ? 0 :
+         (collection_selection->collection_size *
+          sizeof(*collection_selection->selection_indices)));
+
+  struct yac_collection_selection * copy = xmalloc(mem_size);
+
+  memcpy(copy, collection_selection, mem_size);
+
+  return copy;
+}
+
+void yac_collection_selection_delete(
+  struct yac_collection_selection * collection_selection) {
+
+  free(collection_selection);
+}
+
+int yac_collection_selection_is_contiguous(
+  struct yac_collection_selection const * collection_selection) {
+
+  return (collection_selection == NULL)?1:collection_selection->is_contiguous;
+}
+
+size_t yac_collection_selection_get_collection_size(
+  struct yac_collection_selection const *collection_selection) {
+
+  return collection_selection->collection_size;
+}
+
+size_t const * yac_collection_selection_get_indices(
+  struct yac_collection_selection const * collection_selection) {
+
+  if (!collection_selection) return NULL;
+  return
+    collection_selection->is_contiguous ?
+      NULL : collection_selection->selection_indices;
+}
