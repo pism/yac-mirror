@@ -16,8 +16,6 @@ if ENABLE_UTILS
 if ENABLE_MCI
 if HAVE_NETCDF
 noinst_PROGRAMS += \
-    weights2vtk.x \
-    debug_grid2vtk.x \
     yac_compute_weights.x
 endif HAVE_NETCDF
 endif ENABLE_MCI
