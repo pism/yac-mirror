@@ -2,11 +2,37 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+
+/**
+ * @file interpolation_direct.h
+ * @brief Direct redistribution operator in YAC.
+ *
+ * This header defines the constructor for a direct interpolation
+ * operator. Such an operator directly redistributes source field
+ * values to target locations according to a yaxt redistribution
+ * descriptor, without applying weights or transformations.
+ */
+
 #ifndef INTERPOLATION_DIRECT_H
 #define INTERPOLATION_DIRECT_H
 
 #include "interpolation_internal.h"
 
+/**
+ * @brief Create a direct redistribution interpolation operator.
+ * @ingroup yac_interpolation_operators
+ *
+ * The operator applies the yaxt redistribution @p redist to move data
+ * from source to target points. This is the simplest form of
+ * interpolation, essentially performing a reindexing or copy between
+ * fields.
+ *
+ * @param[in] collection_size Number of field collections handled by
+ *                            this operator.
+ * @param[in] redist          Redistribution handle from yaxt.
+ *
+ * @return Newly allocated interpolation operator of type "direct".
+ */
 struct yac_interpolation_type * yac_interpolation_direct_new(
   size_t collection_size, Xt_redist redist);
 

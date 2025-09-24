@@ -21,6 +21,25 @@
 #include "yac_mpi_internal.h"
 #include "collection_selection.h"
 
+/**
+ * @defgroup yac_interpolation_operators Interpolation Operators
+ * @brief Collection of constructors for interpolation operators .
+ *
+ * This group contains all public interpolation operator constructors
+ * that can be used to create interpolation objects for distributed
+ * data remapping. Operators include:
+ *
+ * - Fixed-value interpolation (@ref yac_interpolation_fixed_new)
+ * - Direct redistribution (@ref yac_interpolation_direct_new)
+ * - Multi-field direct redistribution (@ref yac_interpolation_direct_mf_new)
+ * - Sum/MVP at source (@ref yac_interpolation_sum_mvp_at_src_new)
+ * - Sum/MVP at target (@ref yac_interpolation_sum_mvp_at_tgt_new)
+ *
+ * These operators can be combined to build complex interpolation
+ * objects, which can then be executed with
+ * ::yac_interpolation_execute or its variants.
+ */
+
 double const YAC_FRAC_MASK_NO_VALUE = 133713371337.0;
 double const YAC_FRAC_MASK_UNDEF = -133713371337.0;
 
