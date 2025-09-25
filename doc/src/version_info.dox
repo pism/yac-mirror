@@ -7,6 +7,11 @@
 
 \tableofcontents
 
+\section version_dev Develop
+
+- improved error handling when installing Python bindings (see
+  [merge request 411](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/411))
+
 \section version_392 Version 3.9.2 (Sep 2025)
 
 - improved angle computation.
