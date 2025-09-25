@@ -54,7 +54,7 @@ struct yac_interpolation_fixed {
 
   struct yac_interpolation_type_vtable const * vtable;
 
-  size_t collection_size;
+  struct yac_collection_selection * collection_selection;
 
   double value;
   size_t * pos;
@@ -69,14 +69,9 @@ struct yac_interpolation_type * yac_interpolation_fixed_new(
 
   struct yac_interpolation_fixed * fixed = xmalloc(1 * sizeof(*fixed));
 
-  YAC_ASSERT(
-    yac_collection_selection_is_contiguous(collection_selection),
-    "ERROR(yac_interpolation_fixed_new): non-contiguous collection selection "
-    "is not yet supported");
-
   fixed->vtable = &interpolation_fixed_vtable;
-  fixed->collection_size =
-    yac_collection_selection_get_collection_size(collection_selection);
+  fixed->collection_selection =
+    yac_collection_selection_copy(collection_selection);
   fixed->value = value;
   fixed->count = count;
   fixed->pos = COPY_DATA(pos, count);
@@ -105,14 +100,22 @@ static void yac_interpolation_fixed_execute_get_(
   struct yac_interpolation_fixed * fixed =
     (struct yac_interpolation_fixed*)interp;
 
-  double const value           = fixed->value;
-  size_t * restrict pos    = fixed->pos;
-  size_t const count           = fixed->count;
-  size_t const collection_size = fixed->collection_size;
+  double const value = fixed->value;
+  size_t * restrict pos = fixed->pos;
+  size_t const count = fixed->count;
+  size_t const collection_size =
+    yac_collection_selection_get_collection_size(
+      fixed->collection_selection);
+  size_t const * collection_indices =
+    yac_collection_selection_get_indices(
+      fixed->collection_selection);
 
-  for (size_t l = 0; l < collection_size; ++l)
-    for (size_t j = 0; j < count; ++j)
-      tgt_field[l][pos[j]] = value;
+  for (size_t l = 0; l < collection_size; ++l) {
+    size_t l_ = (collection_indices != NULL)?collection_indices[l]:l;
+    for (size_t j = 0; j < count; ++j) {
+      tgt_field[l_][pos[j]] = value;
+    }
+  }
 }
 
 static void yac_interpolation_fixed_execute_get(
@@ -199,6 +202,7 @@ static void yac_interpolation_fixed_delete(
 
   if(--(fixed->ref_count)) return;
 
+  yac_collection_selection_delete(fixed->collection_selection);
   free(fixed->pos);
   free(fixed);
 }

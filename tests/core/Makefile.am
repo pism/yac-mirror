@@ -62,6 +62,7 @@ test_SCRIPTS_ = \
     test_interp_stack_config.sh \
     test_interp_weights_parallel.sh \
     test_interpolation_exchange.sh \
+    test_interpolation_fixed.sh \
     test_interpolation_parallel1.sh \
     test_interpolation_parallel1_c.sh \
     test_interpolation_parallel2.sh \
@@ -87,6 +88,7 @@ check_PROGRAMS += \
     test_interp_method_conserv_parallel.x \
     test_interp_stack_config.x \
     test_interpolation_exchange.x \
+    test_interpolation_fixed.x \
     test_interpolation_parallel1_c.x \
     test_interpolation_parallel2.x \
     test_interpolation_parallel6.x \
@@ -156,7 +158,8 @@ test_interpolation_parallel4.log: test_interpolation_parallel3.log
 test_interpolation_parallel3.log: test_interpolation_parallel2.log
 test_interpolation_parallel2.log: test_interpolation_parallel1_c.log
 test_interpolation_parallel1_c.log: test_interpolation_parallel1.log
-test_interpolation_parallel1.log: test_interpolation_exchange.log
+test_interpolation_parallel1.log: test_interpolation_fixed.log
+test_interpolation_fixed.log: test_interpolation_exchange.log
 test_interpolation_exchange.log: test_interp_weights_parallel.log
 test_interp_weights_parallel.log: test_interp_stack_config.log
 test_interp_stack_config.log: test_interp_method_spmap_parallel.log
