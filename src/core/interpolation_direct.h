@@ -17,6 +17,7 @@
 #define INTERPOLATION_DIRECT_H
 
 #include "interpolation_internal.h"
+#include "collection_selection.h"
 
 /**
  * @brief Create a direct redistribution interpolation operator.
@@ -27,13 +28,14 @@
  * interpolation, essentially performing a reindexing or copy between
  * fields.
  *
- * @param[in] collection_size Number of field collections handled by
- *                            this operator.
- * @param[in] redist          Redistribution handle from yaxt.
+ * @param[in] collection_selection Selection of field collections to
+ *                                 which this operator applies.
+ * @param[in] redist               Redistribution handle from yaxt.
  *
  * @return Newly allocated interpolation operator of type "direct".
  */
 struct yac_interpolation_type * yac_interpolation_direct_new(
-  size_t collection_size, Xt_redist redist);
+  struct yac_collection_selection const * collection_selection,
+  Xt_redist redist);
 
 #endif // INTERPOLATION_DIRECT_H

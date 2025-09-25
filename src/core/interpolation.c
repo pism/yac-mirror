@@ -125,8 +125,13 @@ void yac_interpolation_add_fixed(
 void yac_interpolation_add_direct(
   struct yac_interpolation * interp, Xt_redist redist) {
 
+  struct yac_collection_selection * collection_selection =
+    yac_collection_selection_new(interp->collection_size, NULL);
+
   yac_interpolation_add(
-    interp, yac_interpolation_direct_new(interp->collection_size, redist));
+    interp, yac_interpolation_direct_new(collection_selection, redist));
+
+  yac_collection_selection_delete(collection_selection);
 }
 
 void yac_interpolation_add_direct_mf(
