@@ -153,6 +153,7 @@ include:
     MAKEFLAGS: --jobs=8
   tags:
     - mpim, macos
+  timeout: 20min
 
 .levante_basic_environment: &levante_basic_environment
   - module purge
