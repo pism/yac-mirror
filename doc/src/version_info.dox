@@ -553,7 +553,7 @@
   (yac_cget_collection_size_id,
    yac_cget_collection_size_name,
    yac_cget_collection_size_name_instance)
-- adds optional maximum search distance to interpolation method 
+- adds optional maximum search distance to interpolation method
   \ref interp_method_spmap
 - adds support for regular Gaussian grids to weights2vtk tool
 - some bug fixes
@@ -684,7 +684,7 @@
 
 \section version_211 Version 2.1.1 (Mar 2021)
 
-- a lot of cleanup and refactoring 
+- a lot of cleanup and refactoring
 - small bug fixes
 
 \section version_210 Version 2.1.0 (Feb 2021)
@@ -827,7 +827,7 @@
 
 - first complete version of the GUI
 - reduction of MPI messages by using asynchronous collective operations
-- performance improvements in couple_config and global search 
+- performance improvements in couple_config and global search
 - fix of several memory leaks
 - replaces mpi_pack, mpi_unpack, mpi_pack_size with its external counterpart
 - weighted average
@@ -846,7 +846,7 @@
 - major update of GUI with improved functionality
 - support user defined weights added (writing and reading of weight files)
 - load balancing functionality added
-- send/receive of individual collections/bundles with one operation  
+- send/receive of individual collections/bundles with one operation
 - cubed sphere test case
 - minor bug fixes, performance improvements and code cleaning
 
@@ -854,7 +854,7 @@
 \section version_103 Version 1.0.3 (5 Feb 2015)
 
 - priority given to targets sending grid info to source processes (see commit 92ee8eb6)
-- yac_ prefix for all external symbols 
+- yac_ prefix for all external symbols
 - update of GUI plus minor revision of coupling.xsd
 - first version of GUI user manual
 
