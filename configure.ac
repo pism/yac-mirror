@@ -1046,6 +1046,7 @@ AC_CONFIG_FILES([
   tests/core/test_interpolation_exchange.sh
   tests/core/test_interpolation_fixed.sh
   tests/core/test_interpolation_direct.sh
+  tests/core/test_interpolation_direct_mf.sh
   tests/core/test_interpolation_parallel1.sh
   tests/core/test_interpolation_parallel1_c.sh
   tests/core/test_interpolation_parallel2.sh

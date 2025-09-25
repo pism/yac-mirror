@@ -138,10 +138,15 @@ void yac_interpolation_add_direct_mf(
   struct yac_interpolation * interp, Xt_redist * redists,
   size_t num_src_fields) {
 
+  struct yac_collection_selection * collection_selection =
+    yac_collection_selection_new(interp->collection_size, NULL);
+
   yac_interpolation_add(
     interp,
     yac_interpolation_direct_mf_new(
-      interp->collection_size, redists, num_src_fields));
+      collection_selection, redists, num_src_fields));
+
+  yac_collection_selection_delete(collection_selection);
 }
 
 void yac_interpolation_add_sum_at_src(

@@ -59,7 +59,7 @@ struct yac_interpolation_direct_mf {
 
   struct yac_interpolation_type_vtable const * vtable;
 
-  size_t collection_size;
+  struct yac_collection_selection * collection_selection;
 
   struct yac_interpolation_buffer src_data;
   struct yac_interpolation_exchange * src2tgt;
@@ -72,13 +72,18 @@ struct yac_interpolation_direct_mf {
 };
 
 static struct yac_interpolation_type * yac_interpolation_direct_mf_new_(
-  size_t collection_size, struct yac_interpolation_exchange * src2tgt,
+  struct yac_collection_selection const * collection_selection,
+  struct yac_interpolation_exchange * src2tgt,
   struct yac_interpolation_buffer src_data, size_t num_src_fields) {
 
   struct yac_interpolation_direct_mf * direct_mf = xmalloc(1 * sizeof(*direct_mf));
 
+  size_t collection_size =
+    yac_collection_selection_get_collection_size(collection_selection);
+
   direct_mf->vtable = &interpolation_direct_mf_vtable;
-  direct_mf->collection_size = collection_size;
+  direct_mf->collection_selection =
+    yac_collection_selection_copy(collection_selection);
   direct_mf->src_data = src_data;
   direct_mf->src2tgt = src2tgt;
   direct_mf->src_field_buffer =
@@ -95,11 +100,15 @@ static struct yac_interpolation_type * yac_interpolation_direct_mf_new_(
 }
 
 struct yac_interpolation_type * yac_interpolation_direct_mf_new(
-  size_t collection_size, Xt_redist * redists, size_t num_src_fields) {
+  struct yac_collection_selection const * collection_selection,
+  Xt_redist * redists, size_t num_src_fields) {
+
+  size_t collection_size =
+    yac_collection_selection_get_collection_size(collection_selection);
 
   return
     yac_interpolation_direct_mf_new_(
-      collection_size,
+      collection_selection,
       yac_interpolation_exchange_new(
         redists, num_src_fields, collection_size, 0, "source to target"),
       yac_interpolation_buffer_init(
@@ -133,13 +142,47 @@ static void yac_interpolation_direct_mf_execute(
     (struct yac_interpolation_direct_mf *)interp;
 
   double ** src_send_buffer = NULL;
-  size_t collection_size = direct_mf->collection_size;
+  size_t collection_size =
+    yac_collection_selection_get_collection_size(
+      direct_mf->collection_selection);
   size_t num_src_fields = direct_mf->num_src_fields;
 
   yac_interpolation_exchange_wait(
     direct_mf->src2tgt, "yac_interpolation_direct_mf_execute");
 
   if (direct_mf->is_source) {
+
+    size_t const * collection_indices =
+      yac_collection_selection_get_indices(direct_mf->collection_selection);
+
+    if (collection_indices != NULL) {
+
+      double *** temp_src_fields =
+        xmalloc(collection_size * sizeof(*temp_src_fields));
+      temp_src_fields[0] =
+        xmalloc(collection_size * num_src_fields * sizeof(**temp_src_fields));
+      for (size_t i = 0; i < collection_size; ++i) {
+        temp_src_fields[i] = temp_src_fields[0] + i * num_src_fields;
+        for (size_t j = 0; j < num_src_fields; ++j)
+          temp_src_fields[i][j] = src_fields[collection_indices[i]][j];
+      }
+      src_fields = temp_src_fields;
+
+      if (src_frac_masks != NULL) {
+        double *** temp_src_frac_masks =
+          xmalloc(collection_size * sizeof(*temp_src_frac_masks));
+        temp_src_frac_masks[0] =
+          xmalloc(
+            collection_size * num_src_fields * sizeof(**temp_src_frac_masks));
+        for (size_t i = 0; i < collection_size; ++i) {
+          temp_src_frac_masks[i] = temp_src_frac_masks[0] + i * num_src_fields;
+          for (size_t j = 0; j < num_src_fields; ++j)
+            temp_src_frac_masks[i][j] =
+              src_frac_masks[collection_indices[i]][j];
+        }
+        src_frac_masks = temp_src_frac_masks;
+      }
+    }
 
     if ((YAC_FRAC_MASK_VALUE_IS_VALID(frac_mask_fallback_value)) ||
         (scale_factor != 1.0) || (scale_summand != 0.0)) {
@@ -159,6 +202,15 @@ static void yac_interpolation_direct_mf_execute(
       for (size_t i = 0; i < collection_size; ++i)
         for (size_t j = 0; j < num_src_fields; ++j)
           src_send_buffer[i * num_src_fields + j] = src_fields[i][j];
+    }
+
+    if (collection_indices != NULL) {
+      free(src_fields[0]);
+      free(src_fields);
+      if (src_frac_masks != NULL) {
+        free(src_frac_masks[0]);
+        free(src_frac_masks);
+      }
     }
   }
 
@@ -188,6 +240,42 @@ static void yac_interpolation_direct_mf_execute_put(
 
   if (direct_mf->is_source) {
 
+    size_t collection_size =
+      yac_collection_selection_get_collection_size(
+        direct_mf->collection_selection);
+    size_t num_src_fields = direct_mf->num_src_fields;
+    size_t const * collection_indices =
+      yac_collection_selection_get_indices(direct_mf->collection_selection);
+
+    if (collection_indices != NULL) {
+
+      double *** temp_src_fields =
+        xmalloc(collection_size * sizeof(*temp_src_fields));
+      temp_src_fields[0] =
+        xmalloc(collection_size * num_src_fields * sizeof(**temp_src_fields));
+      for (size_t i = 0; i < collection_size; ++i) {
+        temp_src_fields[i] = temp_src_fields[0] + i * num_src_fields;
+        for (size_t j = 0; j < num_src_fields; ++j)
+          temp_src_fields[i][j] = src_fields[collection_indices[i]][j];
+      }
+      src_fields = temp_src_fields;
+
+      if (src_frac_masks != NULL) {
+        double *** temp_src_frac_masks =
+          xmalloc(collection_size * sizeof(*temp_src_frac_masks));
+        temp_src_frac_masks[0] =
+          xmalloc(
+            collection_size * num_src_fields * sizeof(**temp_src_frac_masks));
+        for (size_t i = 0; i < collection_size; ++i) {
+          temp_src_frac_masks[i] = temp_src_frac_masks[0] + i * num_src_fields;
+          for (size_t j = 0; j < num_src_fields; ++j)
+            temp_src_frac_masks[i][j] =
+              src_frac_masks[collection_indices[i]][j];
+        }
+        src_frac_masks = temp_src_frac_masks;
+      }
+    }
+
     // wait until previous exchange is completed
     if (yac_interpolation_exchange_status(
           direct_mf->src2tgt, "yac_interpolation_direct_mf_execute_put") ==
@@ -200,9 +288,18 @@ static void yac_interpolation_direct_mf_execute_put(
     compute_tgt_field(
       (double const * restrict **)src_fields,
       (double const * restrict **)src_frac_masks, src_send_buffer,
-      direct_mf->src_data.buffer_sizes, direct_mf->num_src_fields,
-      direct_mf->collection_size, frac_mask_fallback_value,
+      direct_mf->src_data.buffer_sizes, num_src_fields,
+      collection_size, frac_mask_fallback_value,
       scale_factor, scale_summand);
+
+    if (collection_indices != NULL) {
+      free(src_fields[0]);
+      free(src_fields);
+      if (src_frac_masks != NULL) {
+        free(src_frac_masks[0]);
+        free(src_frac_masks);
+      }
+    }
   }
 
   yac_interpolation_exchange_execute_put(
@@ -225,7 +322,9 @@ static void yac_interpolation_direct_mf_execute_get(
 
   if (direct_mf->is_target) {
     tgt_field_buffer = direct_mf->tgt_field_buffer;
-    size_t collection_size = direct_mf->collection_size;
+    size_t collection_size =
+      yac_collection_selection_get_collection_size(
+        direct_mf->collection_selection);
     size_t num_src_fields = direct_mf->num_src_fields;
     for (size_t i = 0; i < collection_size; ++i)
       for (size_t j = 0; j < num_src_fields; ++j)
@@ -259,7 +358,9 @@ static void yac_interpolation_direct_mf_execute_get_async(
 
   if (direct_mf->is_target) {
     tgt_field_buffer = direct_mf->tgt_field_buffer;
-    size_t collection_size = direct_mf->collection_size;
+    size_t collection_size =
+      yac_collection_selection_get_collection_size(
+        direct_mf->collection_selection);
     size_t num_src_fields = direct_mf->num_src_fields;
     for (size_t i = 0; i < collection_size; ++i)
       for (size_t j = 0; j < num_src_fields; ++j)
@@ -313,13 +414,16 @@ static struct yac_interpolation_type * yac_interpolation_direct_mf_copy(
   struct yac_interpolation_direct_mf * direct_mf =
     (struct yac_interpolation_direct_mf*)interp;
 
+  size_t collection_size =
+    yac_collection_selection_get_collection_size(
+      direct_mf->collection_selection);
+
   return
     yac_interpolation_direct_mf_new_(
-      direct_mf->collection_size,
+      direct_mf->collection_selection,
       yac_interpolation_exchange_copy(direct_mf->src2tgt),
       yac_interpolation_buffer_copy(
-        direct_mf->src_data, direct_mf->num_src_fields,
-        direct_mf->collection_size),
+        direct_mf->src_data, direct_mf->num_src_fields, collection_size),
       direct_mf->num_src_fields);
 }
 
@@ -336,5 +440,6 @@ static void yac_interpolation_direct_mf_delete(
   yac_interpolation_buffer_free(&(direct_mf->src_data));
   free(direct_mf->src_field_buffer);
   free(direct_mf->tgt_field_buffer);
+  yac_collection_selection_delete(direct_mf->collection_selection);
   free(direct_mf);
 }
