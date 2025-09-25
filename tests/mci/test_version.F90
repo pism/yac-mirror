@@ -7,6 +7,7 @@
 !! Test for correct setting of YAC version.
 
 #include "yac_config.h"
+#include "yac_version_check.h"
 
 #include "test_macros.inc"
 
@@ -19,6 +20,7 @@ program test_version
 
   character(len=1024) :: macro_version
   character(len=:), allocatable :: function_version
+  logical :: yac_version_is_greater_equal
 
   call start_test("yac_version")
 
@@ -40,6 +42,55 @@ program test_version
 
     print *, 'YAC Version: ' // TRIM(function_version)
   end if
+
+# if YAC_VERSION_GREATER_EQUAL(YAC_VERSION_MAJOR-1, YAC_VERSION_MINOR, YAC_VERSION_PATCH)
+  yac_version_is_greater_equal = .TRUE.
+# else
+  yac_version_is_greater_equal = .FALSE.
+# endif
+  call test(yac_version_is_greater_equal)
+
+# if YAC_VERSION_GREATER_EQUAL(YAC_VERSION_MAJOR, YAC_VERSION_MINOR-1, YAC_VERSION_PATCH)
+  yac_version_is_greater_equal = .TRUE.
+# else
+  yac_version_is_greater_equal = .FALSE.
+# endif
+  call test(yac_version_is_greater_equal)
+
+# if YAC_VERSION_GREATER_EQUAL(YAC_VERSION_MAJOR, YAC_VERSION_MINOR, YAC_VERSION_PATCH-1)
+  yac_version_is_greater_equal = .TRUE.
+# else
+  yac_version_is_greater_equal = .FALSE.
+# endif
+  call test(yac_version_is_greater_equal)
+
+# if YAC_VERSION_GREATER_EQUAL(YAC_VERSION_MAJOR, YAC_VERSION_MINOR, YAC_VERSION_PATCH)
+  yac_version_is_greater_equal = .TRUE.
+# else
+  yac_version_is_greater_equal = .FALSE.
+# endif
+  call test(yac_version_is_greater_equal)
+
+# if YAC_VERSION_GREATER_EQUAL(YAC_VERSION_MAJOR, YAC_VERSION_MINOR, YAC_VERSION_PATCH+1)
+  yac_version_is_greater_equal = .TRUE.
+# else
+  yac_version_is_greater_equal = .FALSE.
+# endif
+  call test(.NOT. yac_version_is_greater_equal)
+
+# if YAC_VERSION_GREATER_EQUAL(YAC_VERSION_MAJOR, YAC_VERSION_MINOR+1, YAC_VERSION_PATCH)
+  yac_version_is_greater_equal = .TRUE.
+# else
+  yac_version_is_greater_equal = .FALSE.
+# endif
+  call test(.NOT. yac_version_is_greater_equal)
+
+# if YAC_VERSION_GREATER_EQUAL(YAC_VERSION_MAJOR+1, YAC_VERSION_MINOR, YAC_VERSION_PATCH)
+  yac_version_is_greater_equal = .TRUE.
+# else
+  yac_version_is_greater_equal = .FALSE.
+# endif
+  call test(.NOT. yac_version_is_greater_equal)
 
   call stop_test
 

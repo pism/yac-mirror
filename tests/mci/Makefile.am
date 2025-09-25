@@ -233,6 +233,7 @@ AM_CFLAGS = \
 
 AM_FCFLAGS = \
     $(FCPPINC)$(top_srcdir)/tests/common \
+    $(FCPPINC)$(top_srcdir)/src/mci \
     $(FCMODINC)$(top_builddir)/tests/common \
     $(FCMODINC)$(top_builddir)/src/mci \
     $(MPI_FCFLAGS) \

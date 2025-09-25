@@ -9,6 +9,8 @@
 
 #include <mpi.h>
 
+#include "yac_version_check.h"
+
 extern int const YAC_LOCATION_CELL;
 extern int const YAC_LOCATION_CORNER;
 extern int const YAC_LOCATION_EDGE;

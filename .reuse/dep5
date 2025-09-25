@@ -39,6 +39,10 @@ Files: src/pkgconfig/yac*.pc.in
 Copyright: 2024 The YAC Authors
 License: CC0-1.0
 
+Files: src/mci/yac_version_check.h
+Copyright: 2025 The YAC Authors
+License: BSD-3-Clause
+
 Files: grids/*.nc
 Copyright: Helmuth Haak <helmuth.haak@mpimet.mpg.de>
 License: BSD-3-Clause

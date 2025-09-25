@@ -9,6 +9,11 @@
 
 \section version_dev Develop
 
+- added macro `YAC_VERSION_GREATER_EQUAL` for easier API compatibility checks at
+  compile time (see
+  [merge request 408](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/408))
+  - C: automatically included via `#include "yac.h"`
+  - Fortran: need to explicitly `#include "yac_version_check.h"`
 - improved error handling when installing Python bindings (see
   [merge request 411](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/411))
 

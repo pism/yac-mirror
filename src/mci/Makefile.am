@@ -5,7 +5,8 @@
 lib_LIBRARIES = libyac_mci.a
 
 include_HEADERS = \
-    yac.h
+    yac.h \
+    yac_version_check.h
 
 if ENABLE_FORTRAN_BINDINGS
 
@@ -40,7 +41,8 @@ libyac_mci_a_SOURCES = \
     utils_mci.h \
     version.h \
     yac.c \
-    yac.h
+    yac.h \
+    yac_version_check.h
 
 if ENABLE_FORTRAN_BINDINGS
 libyac_mci_a_SOURCES += \
