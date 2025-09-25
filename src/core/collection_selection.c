@@ -78,7 +78,7 @@ int yac_collection_selection_is_contiguous(
 size_t yac_collection_selection_get_collection_size(
   struct yac_collection_selection const *collection_selection) {
 
-  return collection_selection->collection_size;
+  return (collection_selection == NULL)?0:collection_selection->collection_size;
 }
 
 size_t const * yac_collection_selection_get_indices(
