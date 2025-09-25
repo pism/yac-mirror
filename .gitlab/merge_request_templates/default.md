@@ -16,7 +16,7 @@ SPDX-License-Identifier: CC-BY-4.0
 
 ## Checklist
 <!-- Delete points from list below if they do not apply. -->
-- [ ] All code changes a covered by Unit Tests
+- [ ] All code changes are covered by unit tests
 - [ ] Code coverage did not deteriorate
 - [ ] Code follows
       [Style Guide](https://yac.gitlab-pages.dkrz.de/YAC-dev/d0/dc3/style_guide.html)
