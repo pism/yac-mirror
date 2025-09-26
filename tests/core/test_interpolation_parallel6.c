@@ -1097,6 +1097,111 @@ int main(void) {
     xt_redist_delete(src_redists[0]);
   }
 
+  { // testing yac_interpolation_execute_get_test for a stack comprised of
+    // a fixed and a direct interpolation
+    // (fixed will return INACTIVE instantly, while direct will require the
+    //  associated put to be called. Results of both interpolation operations
+    //  were combined incorrectly at some point.)
+
+    enum {COLLECTION_SIZE = 1};
+    double const scaling_factor = 1.0;
+    double const scaling_summand = 0.0;
+    struct yac_interpolation * interp =
+      yac_interpolation_new(
+        COLLECTION_SIZE, YAC_FRAC_MASK_NO_VALUE,
+        scaling_factor, scaling_summand);
+
+    // fixed:
+    // pos "0" at rank "0" is set to 0.0
+    double fixed_value = 4.0;
+    size_t count[num_procs] = {1, 0, 0, 0};
+    size_t pos[num_procs][1] = {{3},{SIZE_MAX},{SIZE_MAX},{SIZE_MAX}};
+    yac_interpolation_add_fixed(
+      interp, fixed_value, count[comm_rank], pos[comm_rank]);
+
+    // direct:
+    // rank 1 pos {0} -> rank 0 pos {1}
+    // rank 2 pos {0} -> rank 0 pos {2}
+    // rank 3 pos {0} -> rank 0 pos {3}
+    Xt_int src_indices[num_procs][1] = {{-1},{1},{2},{3}};
+    size_t num_src_indices[num_procs] = {0,1,1,1};
+    Xt_int dst_indices[num_procs][3] = {{1,2,3},{-1},{-1},{-1}};
+    size_t num_dst_indices[num_procs] = {3,0,0,0};
+    Xt_idxlist src_idxlist =
+      xt_idxvec_new(src_indices[comm_rank], num_src_indices[comm_rank]);
+    Xt_idxlist dst_idxlist =
+      xt_idxvec_new(dst_indices[comm_rank], num_dst_indices[comm_rank]);
+    Xt_xmap xmap
+      = xt_xmap_all2all_new(src_idxlist, dst_idxlist, MPI_COMM_WORLD);
+    Xt_redist redist = xt_redist_p2p_new(xmap, MPI_DOUBLE);
+    xt_xmap_delete(xmap);
+    xt_idxlist_delete(dst_idxlist);
+    xt_idxlist_delete(src_idxlist);
+    yac_interpolation_add_direct(interp, redist);
+    xt_redist_delete(redist);
+
+    // setup source and target data
+    enum {NUM_SRC_FIELDS = 1};
+    double *** src_data = xmalloc(COLLECTION_SIZE * sizeof(src_data));
+    src_data[0] = xmalloc(COLLECTION_SIZE * NUM_SRC_FIELDS * sizeof(*src_data));
+    src_data[0][0] = xmalloc(1 * sizeof(**src_data));
+    src_data[0][0][0] = (double)comm_rank;
+    double tgt_data_raw[4] = {UNSET, UNSET, UNSET, UNSET};
+    double ** tgt_data = xmalloc(COLLECTION_SIZE * sizeof(tgt_data));
+    tgt_data[0] = tgt_data_raw;
+
+    // there should be not active interpolation exchange
+    if (!yac_interpolation_execute_put_test(interp) ||
+        !yac_interpolation_execute_get_test(interp))
+      PUT_ERR("ERROR in yac_interpolation_execute_put/get_test");
+
+    // rank "0" is the only target
+    if (comm_rank == 0) {
+
+      // initiate asynchronous get operation
+      yac_interpolation_execute_get_async(interp, tgt_data);
+
+      // at this point no put should have been executed, fixed interpolation
+      // operation will already be completed, but direct not
+      // -> get_test should return ACTIVE
+      if (yac_interpolation_execute_get_test(interp))
+        PUT_ERR("ERROR in yac_interpolation_execute_get_test");
+    }
+
+    // ensure that no put was called before get_test was tested
+    MPI_Barrier(MPI_COMM_WORLD);
+
+    // rank "1", "2", and "3" are source
+    if (comm_rank != 0) {
+      yac_interpolation_execute_put(interp, src_data);
+    }
+
+    // ensure that all operations have been completed
+    yac_interpolation_execute_wait(interp);
+
+    // there should be not active interpolation exchange
+    if (!yac_interpolation_execute_put_test(interp) ||
+        !yac_interpolation_execute_get_test(interp))
+      PUT_ERR("ERROR in yac_interpolation_execute_put/get_test");
+
+    // check results
+    double ref_tgt_data_raw[num_procs][4] =
+      {{1.0, 2.0, 3.0, 4.0}, {UNSET, UNSET, UNSET, UNSET},
+       {UNSET, UNSET, UNSET, UNSET}, {UNSET, UNSET, UNSET, UNSET}};
+    for (size_t i = 0; i < sizeof(tgt_data_raw)/sizeof(tgt_data_raw[0]); ++i) {
+      if (tgt_data_raw[i] != ref_tgt_data_raw[comm_rank][i]) {
+        PUT_ERR("ERROR in interpolation results");
+      }
+    }
+
+    // cleanup
+    free(tgt_data);
+    free(src_data[0][0]);
+    free(src_data[0]);
+    free(src_data);
+    yac_interpolation_delete(interp);
+  }
+
   xt_finalize();
   MPI_Finalize();
 
@@ -1146,7 +1251,7 @@ static int utest_check_interpolation_execute(
 
   MPI_Barrier(MPI_COMM_WORLD);
 
-  // there should be not active interpolation exchange
+  // there should be no active interpolation exchange
   if (!yac_interpolation_execute_put_test(interp) ||
       !yac_interpolation_execute_get_test(interp))
     PUT_ERR("ERROR in yac_interpolation_execute_put/get_test");

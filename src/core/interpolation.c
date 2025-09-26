@@ -303,10 +303,10 @@ void yac_interpolation_execute_get_async(
 
 int yac_interpolation_execute_put_test(struct yac_interpolation * interp) {
 
-  int test = 0;
+  int test = 1;
 
-  for (size_t i = 0; (i < interp->interp_count) && !test; ++i)
-    test |=
+  for (size_t i = 0; (i < interp->interp_count) && test; ++i)
+    test &=
       interp->interps[i]->vtable->execute_put_test(
         interp->interps[i]);
 
@@ -315,10 +315,10 @@ int yac_interpolation_execute_put_test(struct yac_interpolation * interp) {
 
 int yac_interpolation_execute_get_test(struct yac_interpolation * interp) {
 
-  int test = 0;
+  int test = 1;
 
-  for (size_t i = 0; (i < interp->interp_count) && !test; ++i)
-    test |=
+  for (size_t i = 0; (i < interp->interp_count) && test; ++i)
+    test &=
       interp->interps[i]->vtable->execute_get_test(
         interp->interps[i]);
 
