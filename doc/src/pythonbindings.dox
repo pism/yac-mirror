@@ -38,7 +38,7 @@ following snippet:
 #setup venv
 python3 -m venv <path_to_your_venv>  # user-defined path where the venv will be created
 source <path_to_your_venv>/bin/activate
-pip install setuptools wheel uxarray scipy matplotlib netcdf4 cython
+pip install setuptools wheel uxarray scipy matplotlib netcdf4 cython numpy
 
 # build and install yac
 git clone git@gitlab.dkrz.de:YAC/YAC-dev.git
