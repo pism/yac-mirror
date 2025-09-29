@@ -29,10 +29,12 @@ static void yac_interpolation_sum_mvp_at_src_execute_get(
 static void yac_interpolation_sum_mvp_at_src_execute_get_async(
   struct yac_interpolation_type * interp, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand);
-static int yac_interpolation_sum_mvp_at_src_execute_put_test(
-  struct yac_interpolation_type * interp);
-static int yac_interpolation_sum_mvp_at_src_execute_get_test(
-  struct yac_interpolation_type * interp);
+static enum YAC_INTERP_TEST_STATUS
+  yac_interpolation_sum_mvp_at_src_execute_put_test(
+    struct yac_interpolation_type * interp);
+static enum YAC_INTERP_TEST_STATUS
+  yac_interpolation_sum_mvp_at_src_execute_get_test(
+    struct yac_interpolation_type * interp);
 static void yac_interpolation_sum_mvp_at_src_execute_wait(
   struct yac_interpolation_type * interp);
 static struct yac_interpolation_type * yac_interpolation_sum_mvp_at_src_copy(
@@ -359,28 +361,32 @@ static void yac_interpolation_sum_mvp_at_src_execute_get_async(
     "yac_interpolation_sum_mvp_at_src_execute_get_async");
 }
 
-static int yac_interpolation_sum_mvp_at_src_execute_put_test(
-  struct yac_interpolation_type * interp) {
+static enum YAC_INTERP_TEST_STATUS
+  yac_interpolation_sum_mvp_at_src_execute_put_test(
+    struct yac_interpolation_type * interp) {
 
   struct yac_interpolation_sum_mvp_at_src * sum_mvp_at_src =
     (struct yac_interpolation_sum_mvp_at_src*)interp;
 
   return
-    yac_interpolation_exchange_put_test(
-      sum_mvp_at_src->result2tgt,
-      "yac_interpolation_sum_mvp_at_src_execute_put_test");
+    (yac_interpolation_exchange_put_test(
+       sum_mvp_at_src->result2tgt,
+       "yac_interpolation_sum_mvp_at_src_execute_put_test") ==
+     YAC_INTERP_EXCH_COMPLETE)?YAC_INTERP_COMPLETE:YAC_INTERP_INCOMPLETE;
 }
 
-static int yac_interpolation_sum_mvp_at_src_execute_get_test(
-  struct yac_interpolation_type * interp) {
+static enum YAC_INTERP_TEST_STATUS
+  yac_interpolation_sum_mvp_at_src_execute_get_test(
+    struct yac_interpolation_type * interp) {
 
   struct yac_interpolation_sum_mvp_at_src * sum_mvp_at_src =
     (struct yac_interpolation_sum_mvp_at_src*)interp;
 
   return
-    yac_interpolation_exchange_get_test(
-      sum_mvp_at_src->result2tgt,
-      "yac_interpolation_sum_mvp_at_src_execute_get_test");
+    (yac_interpolation_exchange_get_test(
+       sum_mvp_at_src->result2tgt,
+       "yac_interpolation_sum_mvp_at_src_execute_get_test") ==
+     YAC_INTERP_EXCH_COMPLETE)?YAC_INTERP_COMPLETE:YAC_INTERP_INCOMPLETE;
 }
 
 static void yac_interpolation_sum_mvp_at_src_execute_wait(

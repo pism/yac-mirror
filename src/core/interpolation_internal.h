@@ -7,6 +7,11 @@
 
 #include "interpolation.h"
 
+enum YAC_INTERP_TEST_STATUS {
+  YAC_INTERP_INCOMPLETE = 0,
+  YAC_INTERP_COMPLETE   = 1,
+};
+
 struct yac_interpolation_type;
 struct yac_interpolation_type_vtable {
   int (*is_source)(struct yac_interpolation_type * interp);
@@ -25,8 +30,10 @@ struct yac_interpolation_type_vtable {
   void (*execute_get_async)(struct yac_interpolation_type * interp,
                             double ** tgt_field, double frac_mask_fallback_value,
                             double scale_factor, double scale_summand);
-  int (*execute_put_test)(struct yac_interpolation_type * interp);
-  int (*execute_get_test)(struct yac_interpolation_type * interp);
+  enum YAC_INTERP_TEST_STATUS (*execute_put_test)
+    (struct yac_interpolation_type * interp);
+  enum YAC_INTERP_TEST_STATUS (*execute_get_test)
+    (struct yac_interpolation_type * interp);
   void (*execute_wait)(struct yac_interpolation_type * interp);
   struct yac_interpolation_type * (*copy)(
     struct yac_interpolation_type * interp);

@@ -29,9 +29,9 @@ static void yac_interpolation_direct_execute_get(
 static void yac_interpolation_direct_execute_get_async(
   struct yac_interpolation_type * interp, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand);
-static int yac_interpolation_direct_execute_put_test(
+static enum YAC_INTERP_TEST_STATUS yac_interpolation_direct_execute_put_test(
   struct yac_interpolation_type * interp);
-static int yac_interpolation_direct_execute_get_test(
+static enum YAC_INTERP_TEST_STATUS yac_interpolation_direct_execute_get_test(
   struct yac_interpolation_type * interp);
 static void yac_interpolation_direct_execute_wait(
   struct yac_interpolation_type * interp);
@@ -243,26 +243,30 @@ static struct yac_interpolation_type * yac_interpolation_direct_copy(
         direct->src_data, 1, direct->collection_size));
 }
 
-static int yac_interpolation_direct_execute_put_test(
+static enum YAC_INTERP_TEST_STATUS yac_interpolation_direct_execute_put_test(
   struct yac_interpolation_type * interp) {
 
   struct yac_interpolation_direct * direct =
     (struct yac_interpolation_direct*)interp;
 
   return
-    yac_interpolation_exchange_put_test(
-      direct->src2tgt, "yac_interpolation_direct_execute_put_test");
+    (yac_interpolation_exchange_put_test(
+       direct->src2tgt,
+       "yac_interpolation_direct_execute_put_test") ==
+     YAC_INTERP_EXCH_COMPLETE)?YAC_INTERP_COMPLETE:YAC_INTERP_INCOMPLETE;
 }
 
-static int yac_interpolation_direct_execute_get_test(
+static enum YAC_INTERP_TEST_STATUS yac_interpolation_direct_execute_get_test(
   struct yac_interpolation_type * interp) {
 
   struct yac_interpolation_direct * direct =
     (struct yac_interpolation_direct*)interp;
 
   return
-    yac_interpolation_exchange_get_test(
-      direct->src2tgt, "yac_interpolation_direct_execute_get_test");
+    (yac_interpolation_exchange_get_test(
+       direct->src2tgt,
+       "yac_interpolation_direct_execute_get_test") ==
+     YAC_INTERP_EXCH_COMPLETE)?YAC_INTERP_COMPLETE:YAC_INTERP_INCOMPLETE;
 }
 
 static void yac_interpolation_direct_execute_wait(
