@@ -221,11 +221,22 @@ being skipped. If you still want to run these tests create a `venv` with the
 option `--system-site-packages` and install `uxarray` using `pip`:
 ```sh
 cd <yac_build_dir>
-python3 -m venv --system-site-packages tests/python/.venv
-source tests/python/.venv/bin/activate
+python3 -m venv --system-site-packages <venv_path>
+source <venv_path>/bin/activate
 pip install uxarray
 ```
 Make sure to activate the venv before running the tests.
+
+If you prefer installing the python dependencies in a virtual environment,
+please enter the following:
+
+```sh
+cd <yac_build_dir>
+python3 -m venv <venv_path>
+source <venv_path>/bin/activate
+pip install -r <yac_repo_dir>/python/requirements.txt
+```
+
 
 If you want to build the documentation you also need:
 

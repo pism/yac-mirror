@@ -339,15 +339,7 @@ include:
     - $PYVENV/bin/python -m pip install --upgrade pip setuptools
     - >
       $PYVENV/bin/python -m pip install --verbose --no-cache-dir
-      cython
-      matplotlib
-      mpi4py
-      scipy
-      netcdf4
-      numpy
-      wheel
-      uxarray
-      isodate
+      -r $CI_PROJECT_DIR/python/requirements.txt
     - test none = $CACHE_KEY || touch $PYVENV/$CACHE_KEY
   artifacts:
     paths:

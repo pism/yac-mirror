@@ -1,0 +1,14 @@
+# Copyright (c) 2025 The YAC Authors
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+pip>=21.3
+cython>=3.0.0
+matplotlib
+mpi4py
+scipy
+netcdf4
+numpy
+wheel
+uxarray
+isodate
