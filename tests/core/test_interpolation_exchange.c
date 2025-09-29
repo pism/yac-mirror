@@ -132,10 +132,12 @@ static void utest_check_exchange(
   double * recv_data = {is_target?&(recv_data_[0]):NULL};
   enum YAC_INTERP_EXCH_STATUS status;
 
-  // there should be not pending communication
-  if (!yac_interpolation_exchange_put_test(exchange, "utest_check_exchange"))
+  // there should be no pending communication
+  if (yac_interpolation_exchange_put_test(exchange, "utest_check_exchange") !=
+      YAC_INTERP_EXCH_COMPLETE)
     PUT_ERR("ERROR in yac_interpolation_exchange_execute");
-  if (!yac_interpolation_exchange_get_test(exchange, "utest_check_exchange"))
+  if (yac_interpolation_exchange_get_test(exchange, "utest_check_exchange") !=
+        YAC_INTERP_EXCH_COMPLETE)
     PUT_ERR("ERROR in yac_interpolation_exchange_execute");
   if (yac_interpolation_exchange_status(exchange, "utest_check_exchange") !=
       YAC_INTERP_EXCH_IDLE)
@@ -164,7 +166,8 @@ static void utest_check_exchange(
     if (is_source) {
       if (status != YAC_INTERP_EXCH_WAIT_PUT)
         PUT_ERR("ERROR in yac_interpolation_exchange_status");
-      if (yac_interpolation_exchange_put_test(exchange, "utest_check_exchange"))
+      if (yac_interpolation_exchange_put_test(
+            exchange, "utest_check_exchange") == YAC_INTERP_EXCH_COMPLETE)
         PUT_ERR("ERROR in yac_interpolation_exchange_execute");
     } else {
       if (status != YAC_INTERP_EXCH_IDLE)
@@ -197,7 +200,9 @@ static void utest_check_exchange(
       exchange, &send_data, "utest_check_exchange");
     if (!is_target)
       // this should return at some point
-      while (!yac_interpolation_exchange_put_test(exchange, "utest_check_exchange"));
+      while (
+        yac_interpolation_exchange_put_test(
+          exchange, "utest_check_exchange") == YAC_INTERP_EXCH_INCOMPLETE);
   }
   recv_data_[0] = -1.0, recv_data_[1] = -1.0;
   if (!optional_put_get || is_target)
@@ -255,8 +260,12 @@ static void utest_check_exchange(
         (status != YAC_INTERP_EXCH_ACTIVE))
       PUT_ERR("ERROR in yac_interpolation_exchange_status");
     // this should return at some point
-    while (!(yac_interpolation_exchange_put_test(exchange, "utest_check_exchange") &&
-             yac_interpolation_exchange_get_test(exchange, "utest_check_exchange")));
+    while ((yac_interpolation_exchange_put_test(
+              exchange, "utest_check_exchange") ==
+            YAC_INTERP_EXCH_INCOMPLETE) ||
+           (yac_interpolation_exchange_get_test(
+              exchange, "utest_check_exchange") ==
+            YAC_INTERP_EXCH_INCOMPLETE));
     if (is_target && ((recv_data_[0] != 0.0) || (recv_data_[1] != 1.0)))
       PUT_ERR("ERROR in yac_interpolation_exchange_execute_get");
   }

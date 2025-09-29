@@ -197,7 +197,7 @@ void yac_interpolation_exchange_wait(
   }
 }
 
-int yac_interpolation_exchange_put_test(
+enum YAC_INTERP_EXCH_TEST_STATUS yac_interpolation_exchange_put_test(
   struct yac_interpolation_exchange * exchange, char const * routine_name) {
 
   YAC_ASSERT_F(
@@ -211,19 +211,19 @@ int yac_interpolation_exchange_put_test(
     default:
     case (EXCHANGE_IDLE):
     case (EXCHANGE_WAIT_GET):
-      return 1;
+      return YAC_INTERP_EXCH_COMPLETE;
     case (EXCHANGE_WAIT_PUT):
-      return 0;
+      return YAC_INTERP_EXCH_INCOMPLETE;
     case (EXCHANGE_ACTIVE): {
       int flag;
       xt_request_test(&(exchange->request), &flag);
       if (flag) exchange->state = EXCHANGE_IDLE;
-      return flag;
+      return flag?YAC_INTERP_EXCH_COMPLETE:YAC_INTERP_EXCH_INCOMPLETE;
     }
   }
 }
 
-int yac_interpolation_exchange_get_test(
+enum YAC_INTERP_EXCH_TEST_STATUS yac_interpolation_exchange_get_test(
   struct yac_interpolation_exchange * exchange, char const * routine_name) {
 
   YAC_ASSERT_F(
@@ -237,14 +237,14 @@ int yac_interpolation_exchange_get_test(
     default:
     case (EXCHANGE_IDLE):
     case (EXCHANGE_WAIT_PUT):
-      return 1;
+      return YAC_INTERP_EXCH_COMPLETE;
     case (EXCHANGE_WAIT_GET):
-      return 0;
+      return YAC_INTERP_EXCH_INCOMPLETE;
     case (EXCHANGE_ACTIVE): {
       int flag;
       xt_request_test(&(exchange->request), &flag);
       if (flag) exchange->state = EXCHANGE_IDLE;
-      return flag;
+      return flag?YAC_INTERP_EXCH_COMPLETE:YAC_INTERP_EXCH_INCOMPLETE;
     }
   }
 }

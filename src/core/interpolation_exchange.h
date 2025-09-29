@@ -14,6 +14,11 @@ enum YAC_INTERP_EXCH_STATUS {
   YAC_INTERP_EXCH_ACTIVE   = 3,
 };
 
+enum YAC_INTERP_EXCH_TEST_STATUS {
+  YAC_INTERP_EXCH_INCOMPLETE = 0,
+  YAC_INTERP_EXCH_COMPLETE   = 1,
+};
+
 struct yac_interpolation_exchange;
 
 struct yac_interpolation_exchange * yac_interpolation_exchange_new(
@@ -37,9 +42,9 @@ void yac_interpolation_exchange_execute_put(
   char const * routine_name);
 void yac_interpolation_exchange_wait(
   struct yac_interpolation_exchange * exchange, char const * routine_name);
-int yac_interpolation_exchange_put_test(
+enum YAC_INTERP_EXCH_TEST_STATUS yac_interpolation_exchange_put_test(
   struct yac_interpolation_exchange * exchange, char const * routine_name);
-int yac_interpolation_exchange_get_test(
+enum YAC_INTERP_EXCH_TEST_STATUS yac_interpolation_exchange_get_test(
   struct yac_interpolation_exchange * exchange, char const * routine_name);
 enum YAC_INTERP_EXCH_STATUS yac_interpolation_exchange_status(
   struct yac_interpolation_exchange * exchange, char const * routine_name);
