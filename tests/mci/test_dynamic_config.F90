@@ -21,8 +21,8 @@ PROGRAM main
   IMPLICIT NONE
 
   INTEGER :: rank, global_size, ierror
-  INTEGER, PARAMETER :: n_cells(2) = (/360, 180/)
-  INTEGER, PARAMETER :: n_corners(2) = (/361, 181/)
+  INTEGER, PARAMETER :: n_cells(2) = (/32, 16/)
+  INTEGER, PARAMETER :: n_corners(2) = (/33, 17/)
   INTEGER, PARAMETER :: cyclic(2) = (/0, 0/)
   DOUBLE PRECISION, PARAMETER :: delta_lon=1., delta_lat=1.
   DOUBLE PRECISION, ALLOCATABLE :: data(:,:)
