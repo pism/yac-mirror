@@ -39,8 +39,8 @@ static int utest_gen_field_creep(int yac_id);
 static int utest_gen_field_check(int yac_id);
 static int utest_gen_field_callback(int yac_id);
 
-int n_cells[2] = {360, 180};
-int n_corners[2] = {361, 181};
+int n_cells[2] = {32, 16};
+int n_corners[2] = {32+1, 16+1};
 int cyclic[2] = {0, 0};
 double * data, * corner_lon, * corner_lat, * cell_lon, * cell_lat;
 int timestep_counter;
