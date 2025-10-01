@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 pip>=21.3
+setuptools
 cython>=3.0.0
 matplotlib
 mpi4py
