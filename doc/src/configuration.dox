@@ -330,6 +330,54 @@ in the package repositories:
   configuring the build process of YAC to make sure `libfyaml` can be found
   during the YAC build.
 
+\subsection building_yac_windows Building on Windows (via WSL)
+
+\warning YAC is not natively supported on Windows. Once WSL is set up and Ubuntu
+24.04 is running, building YAC proceeds similarly to the
+\ref building_yac_ubuntu instructions.
+
+We strongly recommend installing **Ubuntu 24.04** under the **Windows Subsystem
+for Linux (WSL)** and then following the instructions in the
+\ref building_yac_ubuntu "Building on Ubuntu 24.04" section.
+
+\subsubsection windows_prerequisites Prerequisites & setup
+
+- On your Windows host, enable WSL and install Ubuntu 24.04
+  (e.g. via Microsoft Store).
+- Launch the Ubuntu 24.04 shell. Inside that environment, install all required
+  dependencies (MPI, libfyaml, NetCDF, etc.) and follow the build instructions
+  for YAC exactly as described in the \ref building_yac_ubuntu section.
+  **Attention:** Please skip the testing step and do not run `make check` (see
+  \ref windows_pitfalls for details).
+- You may optionally share code (e.g. via `/mnt/c/...`) between Windows and WSL,
+  but ensure builds happen inside WSL to avoid toolchain conflicts.
+
+\subsubsection windows_pitfalls Common pitfalls & workarounds
+
+- **WSL instability / crashes**:
+  Occasionally WSL may crash or hang without obvious reason. One known reason
+  for this behavior is if you tried to run the (parallel) tests. In such cases,
+  rebooting the WSL environment explicitly may help.
+  From a **Windows command prompt or PowerShell**, run:
+
+  \code{.sh}
+  wsl --shutdown
+  wsl
+  \endcode
+
+  This forces a full restart of the WSL VM.
+
+- **Tests do not work under WSL**:
+  The `make check` (or `ctest`) step is known to fail in WSL environments.
+  Therefore, skip the test step when building under WSL.
+  Just build and install (`make` → `make install`) without running the tests.
+
+- **Filesystem / performance differences**:
+  If your source tree or build directory resides on the mounted Windows
+  filesystem (e.g. `/mnt/c/...`), you may observe slower I/O or permission
+  issues. For better performance, keep the repository and build directories
+  inside the WSL native filesystem (e.g. under `~/yac`).
+
 \section building_yac_examples Examples
 
 By default together with the YAC library a couple of examples will be built.

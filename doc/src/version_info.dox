@@ -9,6 +9,8 @@
 
 \section version_dev Develop
 
+- added instructions for building YAC on Windows WSL
+  ([merge request 429](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/429))
 - added `python/requirements.txt` for easier Python environment setup
   ([merge request 427](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/427))
 - added macro `YAC_VERSION_GREATER_EQUAL` for easier API compatibility checks at
