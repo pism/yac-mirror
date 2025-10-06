@@ -66,6 +66,7 @@ test_SCRIPTS_ = \
     test_interpolation_direct.sh \
     test_interpolation_direct_mf.sh \
     test_interpolation_sum_mvp_at_tgt.sh \
+    test_interpolation_sum_mvp_at_src.sh \
     test_interpolation_parallel1.sh \
     test_interpolation_parallel1_c.sh \
     test_interpolation_parallel2.sh \
@@ -94,6 +95,7 @@ check_PROGRAMS += \
     test_interpolation_fixed.x \
     test_interpolation_direct.x \
     test_interpolation_direct_mf.x \
+    test_interpolation_sum_mvp_at_src.x \
     test_interpolation_sum_mvp_at_tgt.x \
     test_interpolation_parallel1_c.x \
     test_interpolation_parallel2.x \
@@ -164,7 +166,8 @@ test_interpolation_parallel4.log: test_interpolation_parallel3.log
 test_interpolation_parallel3.log: test_interpolation_parallel2.log
 test_interpolation_parallel2.log: test_interpolation_parallel1_c.log
 test_interpolation_parallel1_c.log: test_interpolation_parallel1.log
-test_interpolation_parallel1.log: test_interpolation_sum_mvp_at_tgt.log
+test_interpolation_parallel1.log: test_interpolation_sum_mvp_at_src.log
+test_interpolation_sum_mvp_at_src.log: test_interpolation_sum_mvp_at_tgt.log
 test_interpolation_sum_mvp_at_tgt.log: test_interpolation_direct.log
 test_interpolation_direct.log: test_interpolation_direct_mf.log
 test_interpolation_direct_mf.log: test_interpolation_fixed.log
