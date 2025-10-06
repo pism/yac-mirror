@@ -112,6 +112,15 @@ struct yac_interpolation_sum_mvp_at_tgt {
   int * ref_count;
 };
 
+static int local_src_data_is_used(size_t count, size_t const * src_field_idx) {
+
+  int contains_non_remote_src_data = 0;
+  for (size_t i = 0; (i < count) && !contains_non_remote_src_data; ++i) {
+    contains_non_remote_src_data = src_field_idx[i] != SIZE_MAX;
+  }
+  return contains_non_remote_src_data;
+}
+
 static struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_new_(
   size_t collection_size,
   struct yac_interpolation_buffer src_send_data,
@@ -154,7 +163,8 @@ static struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_new_(
   mvp_at_tgt->src_idx = src_idx;
   mvp_at_tgt->num_src_fields = num_src_fields;
   mvp_at_tgt->is_source =
-    yac_interpolation_exchange_is_source(mvp_at_tgt->src2tgt);
+    yac_interpolation_exchange_is_source(mvp_at_tgt->src2tgt) ||
+    local_src_data_is_used(prefix_num_src_per_tgt[tgt_count], src_field_idx);
   mvp_at_tgt->is_target = tgt_count > 0;
   mvp_at_tgt->async_get_is_active = 0;
 
