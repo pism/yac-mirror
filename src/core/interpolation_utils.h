@@ -10,6 +10,92 @@
 #include "utils_common.h"
 #include "ppm/ppm_xfuncs.h"
 
+/**
+ * @brief Compute target field values optionally using weighted sums of
+ *        source data and optionally applying
+ *        \ref frac_mask_desc "fractional masking".
+ *
+ * This routine computes a target field based on the provided source data
+ * and weights. This is basically a sparse-matrix-vector multiplication.
+ *
+ * If no weights are provided, all source contributions are weighted equally
+ * (unweighted sum).
+ *
+ * This routine can also optionally apply
+ * \ref frac_mask_desc "fractional masking" and scaling.
+ *
+ * The use has to provide the locally available source field. All source field
+ * data required from other processes has to be gathered by the user beforehand
+ * and provided in the dedicated buffers.
+ *
+ * Each target point @p tgt_pos[i] is computed as a (weighted or unweighted)
+ * sum of source values (from local or remote processes).
+ *
+ * @param[in]  src_fields               Local source field data.\n
+ *                                      dimensions: [collection_size][num_src_fields][local_points].
+ * @param[in]  src_frac_masks           Local source fractional mask.\n
+ *                                      (same structure as @p src_fields;
+ *                                       values are expected to be in the range
+ *                                       of [0.0;1.0]).
+ * @param[in]  remote_src_fields        Received source field contributions
+ *                                      from other ranks\n
+ *                                      dimensions: [collection_size][required_remote_points].\n
+ *                                      Received source data of all fields of
+ *                                      each collection is expected to be in a
+ *                                      single contiguous buffer, therefore this
+ *                                      argument is missing the "num_src_fields"
+ *                                      dimension.
+ * @param[in]  remote_src_frac_masks    Received fractional masks for
+ *                                      remote source data\n
+ *                                      (same structure as @p remote_src_fields).
+ * @param[out] tgt_field                Target field values to be computed,
+ *                                      array of dimension
+ *                                      [collection_size][tgt_points].
+ *
+ * @param[in]  tgt_pos                  Indices of target points to be computed
+ *                                      (length = @p tgt_count).
+ * @param[in]  tgt_count                Number of target points to be computed.
+ * @param[in]  prefix_num_src_per_tgt   Prefix-sum array encoding the number
+ *                                      of source contributions per target.\n
+ *                                      Length = @p tgt_count + 1\n
+ *                                      Where:
+ *                                      prefix_num_src_per_tgt[i+1] -
+ *                                      prefix_num_src_per_tgt[i] gives the
+ *                                      number of sources for i'th target point.
+ * @param[in]  weights                  Interpolation weights for each
+ *                                      source contribution. If NULL, all
+ *                                      contributions are weighted equally
+ *                                      (unweighted sum).
+ * @param[in]  src_field_idx            Source field index for each
+ *                                      contribution.\n
+ *                                      `SIZE_MAX` indicates that the
+ *                                      contribution originates from remote
+ *                                      process gathered in @p remote_src_fields
+ *                                      and @p remote_src_frac_masks
+ * @param[in]  src_idx                  Source index within the chosen
+ *                                      source field.\n
+ *                                      In case of remote data
+ *                                      (src_field_idx == SIZE_MAX), it is the
+ *                                      index in the contiguous buffer containing
+ *                                      received data for all source fields of
+ *                                      a collection.
+ * @param[in]  num_src_fields           Number of source fields.
+ * @param[in]  collection_size          Number of field collections.
+ * @param[in]  frac_mask_fallback_value Value to used, if the sum of fractional
+ *                                      mask values of all source contributions
+ *                                      for a target is 0.0.\n
+ *                                      If it is \ref YAC_FRAC_MASK_NO_VALUE,
+ *                                      no fractional masking will be applied.
+ * @param[in]  scale_factor             Scaling factor applied to the final
+ *                                      weighted sum.\n
+ *                                      Not applied, if the
+ *                                      @p frac_mask_fallback_value is assigned
+ *                                      to a target.
+ * @param[in]  scale_summand            Summand added to the scaled result.
+ *                                      Not applied, if the
+ *                                      @p frac_mask_fallback_value is assigned
+ *                                      to a target.
+ */
 static inline void compute_tgt_field_wgt(
   double const * restrict ** src_fields,
   double const * restrict ** src_frac_masks,
