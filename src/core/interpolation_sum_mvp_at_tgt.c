@@ -60,7 +60,7 @@ struct yac_interpolation_sum_mvp_at_tgt {
 
   struct yac_interpolation_type_vtable const * vtable;
 
-  size_t collection_size;
+  struct yac_collection_selection * collection_selection;
   int with_frac_mask;
 
   /* data flow:
@@ -84,6 +84,18 @@ struct yac_interpolation_sum_mvp_at_tgt {
    *         - to buffer: tgt_field provied by the user
    */
 
+  /*
+   * The following arrays are shared between multiple copies of the same
+   * interpolation operation and are only freed when the reference counter
+   * reaches zero:
+   *   - tgt_pos
+   *   - src_idx
+   *   - src_field_idx
+   *   - weights
+   *   - prefix_num_src_per_tgt
+   *   - ref_count
+   */
+
   struct yac_interpolation_buffer src_send_data;
   struct yac_interpolation_buffer src_recv_data;
   struct yac_interpolation_exchange * src2tgt;
@@ -93,13 +105,18 @@ struct yac_interpolation_sum_mvp_at_tgt {
   double ** src_fields_buffer;
   size_t * tgt_pos;
   size_t tgt_count;
-  size_t * prefix_num_src_per_tgt;
+  size_t * prefix_num_src_per_tgt; //!< number of source point contributions
+                                   //!< for the i'th target is:\n
+                                   //!<   prefix_num_src_per_tgt[i+1] -
+                                   //!<   prefix_num_src_per_tgt[i]
   double * weights;
   size_t * src_field_idx;
   size_t * src_idx;
   size_t num_src_fields;
-  int is_source;
-  int is_target;
+  int is_source; //!< 1 if source data from local process is
+                 //!< used in the interpolation
+  int is_target; //!< 1 if target data on the local process is
+                 //!< being interpolated
 
   int async_get_is_active;
 
@@ -121,8 +138,114 @@ static int local_src_data_is_used(size_t count, size_t const * src_field_idx) {
   return contains_non_remote_src_data;
 }
 
+/**
+ * @brief Internal constructor for the "sum_mvp_at_tgt" interpolation operator.
+ *
+ * This function creates a **target-side accumulation (sum) interpolation operator**,
+ * where all source contributions are first redistributed to the target ranks
+ * using the provided exchange mapping (`src2tgt`). The actual weighted or
+ * unweighted summation is then performed locally on the target processes.
+ *
+ * Unlike the public constructor
+ * ::yac_interpolation_sum_mvp_at_tgt_new(), this routine takes already
+ * prepared internal data structures, such as the pre-initialized send and
+ * receive interpolation buffers. It is used by the public constructor and
+ * ::yac_interpolation_sum_mvp_at_tgt_copy().
+ *
+ * The resulting operator computes, for each target point *t*, the following:
+ *
+ * \f[
+ *     T_t = \sum_{i \in S(t)} w_i \cdot S_{f(i)}[s(i)]
+ * \f]
+ *
+ * where:
+ *  - \f$S(t)\f$ is the set of source contributions for target *t*
+ *    (consisting of local source fields and receive buffer for source
+ *     contributions from other processes),
+ *  - \f$w_i\f$ is the corresponding interpolation weight
+ *    (or 1.0 if unweighted),
+ *  - \f$f(i)\f$ is the source field index
+ *    (or \c SIZE_MAX to indicate a contribution from a remote process),
+ *  - \f$s(i)\f$ is the local source index within that field
+ *    (or the receive buffer)
+ *
+ * If fractional masks are enabled (\p with_frac_mask != 0), each source value is
+ * multiplied by its corresponding mask before accumulation. The mask values are
+ * also used to determine the effective weighting of each contribution. If the
+ * sum of all fractional mask values for source contribution for a target point
+ * is zero, the provided fallback value
+ * (see \p frac_mask_fallback_value in the execution call) is used instead.
+ *
+ * @param[in] collection_selection   Selection of field collections to which this
+ *                                   operator applies.
+ * @param[in] src_send_data          Buffer used to store the source data
+ *                                   for the \p src2tgt exchange in the
+ *                                   asynchronous put operation.
+ * @param[in] src_recv_data          Buffer used to receive the source data
+ *                                   from the \p src2tgt exchange in the
+ *                                   asynchronous put operation.
+ * @param[in] src2tgt                Exchange structure that describes the
+ *                                   redistribution of source data required
+ *                                   by processes for the interpolation of their
+ *                                   local target points.
+ * @param[in] tgt_pos                Array of local target indices
+ *                                   (length = \p tgt_count). Defines which
+ *                                   target points are to be interpolated.
+ * @param[in] tgt_count              Number of target points to be computed by
+ *                                   this interpolation operation.
+ * @param[in] prefix_num_src_per_tgt Prefix-sum array of length
+ *                                   <tt>tgt_count + 1</tt>. Defines the
+ *                                   cumulative number of source contributions
+ *                                   per target point. The number of source
+ *                                   entries for target \p i is given by:
+ *   \f$ N_i = prefix\_num\_src\_per\_tgt[i+1] - prefix\_num\_src\_per\_tgt[i] \f$.
+ * @param[in] weights                Interpolation weights for all source
+ *                                   contributions
+ *                                   (length =
+ *                                    <tt>prefix_num_src_per_tgt[tgt_count]</tt>).
+ *                                   If \p NULL, an unweighted sum is performed.
+ * @param[in] src_field_idx          Array mapping each source contribution to a
+ *                                   source field index
+ *                                   (same length as \p weights). The special
+ *                                   value \c SIZE_MAX denotes a contribution
+ *                                   from a remote field (not owned by the local
+ *                                   process).
+ * @param[in] src_idx                Array of source indices for each source
+ *                                   contribution (same length as \p weights).
+ *                                   Defines the position within the local
+ *                                   source field data or receive buffer
+ *                                   (depending on \p src_field_idx).
+ * @param[in] num_src_fields         Number of fields the source data consists
+ *                                   of.
+ * @param[in] with_frac_mask         Non-zero value enables
+ *                                   \ref frac_mask_desc "fractional mask support".
+ *                                   In this case, both source values and masks
+ *                                   are redistributed.
+ * @param[in,out] ref_count          Optional external reference counter.
+ *                                   If non-NULL, it is incremented and stored.
+ *                                   Upon deletion it is decremented. This
+ *                                   allows the sharing of multiple data arrays
+ *                                   between copies of the same interpolation
+ *                                   operation.
+ *
+ * @return Newly allocated interpolation operator object implementing the
+ *         "sum_mvp_at_tgt" semantics.
+ *
+ * @remarks
+ *   - The function performs internal consistency checks, including validation
+ *     of \p src_field_idx, array length consistency, and matching redistribution
+ *     dimensions.
+ *   - The prefix-sum array (\p prefix_num_src_per_tgt) must satisfy
+ *     \c prefix_num_src_per_tgt[0] == 0 and be monotonically increasing.
+ *   - All MPI and yaxt data structures (\p src2tgt, \p src_send_data,
+ *     \p src_recv_data) must be fully initialized prior to calling this
+ *     constructor.
+ *   - Intended for internal use; end users should prefer
+ *     ::yac_interpolation_sum_mvp_at_tgt_new(), which builds these structures
+ *     automatically from high-level interpolation setup data.
+ */
 static struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_new_(
-  size_t collection_size,
+  struct yac_collection_selection const * collection_selection,
   struct yac_interpolation_buffer src_send_data,
   struct yac_interpolation_buffer src_recv_data,
   struct yac_interpolation_exchange * src2tgt,
@@ -133,8 +256,12 @@ static struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_new_(
   struct yac_interpolation_sum_mvp_at_tgt * mvp_at_tgt =
     xmalloc(1 * sizeof(*mvp_at_tgt));
 
+  size_t collection_size =
+    yac_collection_selection_get_collection_size(collection_selection);
+
   mvp_at_tgt->vtable = &interpolation_sum_mvp_at_tgt_vtable;
-  mvp_at_tgt->collection_size = collection_size;
+  mvp_at_tgt->collection_selection =
+    yac_collection_selection_copy(collection_selection);
   mvp_at_tgt->with_frac_mask = with_frac_mask;
   mvp_at_tgt->src_send_data = src_send_data;
   mvp_at_tgt->src_recv_data = src_recv_data;
@@ -176,10 +303,13 @@ static struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_new_(
 }
 
 struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_new(
-  size_t collection_size, Xt_redist * src_redists, size_t * tgt_pos,
-  size_t tgt_count, size_t * num_src_per_tgt, double * weights,
-  size_t * src_field_idx, size_t * src_idx,
-  size_t num_src_fields, int with_frac_mask) {
+  struct yac_collection_selection const * collection_selection,
+  Xt_redist * src_redists, size_t * tgt_pos, size_t tgt_count,
+  size_t * num_src_per_tgt, double * weights, size_t * src_field_idx,
+  size_t * src_idx, size_t num_src_fields, int with_frac_mask) {
+
+  size_t collection_size =
+    yac_collection_selection_get_collection_size(collection_selection);
 
   size_t total_num_src = 0;
   size_t * prefix_num_src_per_tgt =
@@ -189,6 +319,16 @@ struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_new(
     total_num_src += num_src_per_tgt[i];
   }
   prefix_num_src_per_tgt[tgt_count] = total_num_src;
+
+  // some consistency checking
+  for (size_t i = 0; i < total_num_src; ++i) {
+    YAC_ASSERT_F(
+      (src_field_idx[i] == SIZE_MAX) || (src_field_idx[i] < num_src_fields),
+      "ERROR(yac_interpolation_sum_mvp_at_tgt_new): "
+      "invalid src_field_idx value "
+      "(has to be either SIZE_MAX or < num_src_fields(= %zu))"
+      "src_field_idx[%zu] = %zu", num_src_fields, i, src_field_idx[i]);
+  }
 
   // in case a process is both source and target, the send buffer is also used
   // to copy the send field (and send_frac_mask) in the put for the get
@@ -209,7 +349,7 @@ struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_new(
 
   struct yac_interpolation_type * interp =
     yac_interpolation_sum_mvp_at_tgt_new_(
-      collection_size,
+      collection_selection,
       yac_interpolation_buffer_init_2(
         src_redists, min_buffer_sizes, num_src_fields,
         with_frac_mask?2*collection_size:collection_size, SEND_BUFFER),
@@ -261,25 +401,63 @@ static void yac_interpolation_sum_mvp_at_tgt_execute(
   int with_frac_mask = sum_mvp_at_tgt->with_frac_mask;
   CHECK_WITH_FRAC_MASK("yac_interpolation_sum_mvp_at_tgt_execute")
 
-  size_t collection_size = sum_mvp_at_tgt->collection_size;
+  size_t collection_size =
+    yac_collection_selection_get_collection_size(
+      sum_mvp_at_tgt->collection_selection);
+  size_t const * collection_indices =
+    yac_collection_selection_get_indices(
+      sum_mvp_at_tgt->collection_selection);
   size_t num_src_fields = sum_mvp_at_tgt->num_src_fields;
-  double ** temp_src_fields = sum_mvp_at_tgt->src_fields_buffer;
+  double ** src_send_buffer = sum_mvp_at_tgt->src_fields_buffer;
   double ** src_recv_buffer = sum_mvp_at_tgt->src_recv_data.buffer;
+
   if (sum_mvp_at_tgt->is_source) {
+
+    // if the collection selection is not contiguous
+    if (collection_indices != NULL) {
+
+      double *** temp_src_fields =
+        xmalloc(collection_size * sizeof(*temp_src_fields));
+      temp_src_fields[0] =
+        xmalloc(collection_size * num_src_fields * sizeof(**temp_src_fields));
+      for (size_t i = 0; i < collection_size; ++i) {
+        temp_src_fields[i] = temp_src_fields[0] + i * num_src_fields;
+        for (size_t j = 0; j < num_src_fields; ++j)
+          temp_src_fields[i][j] = src_fields[collection_indices[i]][j];
+      }
+      src_fields = temp_src_fields;
+
+      if (src_frac_masks != NULL) {
+        double *** temp_src_frac_masks =
+          xmalloc(collection_size * sizeof(*temp_src_frac_masks));
+        temp_src_frac_masks[0] =
+          xmalloc(
+            collection_size * num_src_fields * sizeof(**temp_src_frac_masks));
+        for (size_t i = 0; i < collection_size; ++i) {
+          temp_src_frac_masks[i] = temp_src_frac_masks[0] + i * num_src_fields;
+          for (size_t j = 0; j < num_src_fields; ++j)
+            temp_src_frac_masks[i][j] =
+              src_frac_masks[collection_indices[i]][j];
+        }
+        src_frac_masks = temp_src_frac_masks;
+      }
+    }
+
+    // copy src_field and src_frac_mask into a 2D buffer for communication
     for (size_t i = 0; i < collection_size; ++i)
       for (size_t j = 0; j < num_src_fields; ++j)
-        temp_src_fields[i * num_src_fields + j] = src_fields[i][j];
+        src_send_buffer[i * num_src_fields + j] = src_fields[i][j];
     if (with_frac_mask)
       for (size_t i = 0; i < collection_size; ++i)
         for (size_t j = 0; j < num_src_fields; ++j)
-          temp_src_fields
+          src_send_buffer
             [i * num_src_fields + j + collection_size * num_src_fields] =
             src_frac_masks[i][j];
   }
 
   // send source points to targets
   yac_interpolation_exchange_execute(
-    sum_mvp_at_tgt->src2tgt, (double const **)temp_src_fields,
+    sum_mvp_at_tgt->src2tgt, (double const **)src_send_buffer,
     src_recv_buffer, "yac_interpolation_sum_mvp_at_tgt_execute");
 
   compute_tgt_field_wgt(
@@ -293,6 +471,15 @@ static void yac_interpolation_sum_mvp_at_tgt_execute(
     sum_mvp_at_tgt->src_field_idx, sum_mvp_at_tgt->src_idx,
     num_src_fields, collection_size, frac_mask_fallback_value,
     scale_factor, scale_summand);
+
+  if (sum_mvp_at_tgt->is_source && (collection_indices != NULL)) {
+    free(src_fields[0]);
+    free(src_fields);
+    if (src_frac_masks != NULL) {
+      free(src_frac_masks[0]);
+      free(src_frac_masks);
+    }
+  }
 }
 
 static void yac_interpolation_sum_mvp_at_tgt_execute_put(
@@ -308,35 +495,61 @@ static void yac_interpolation_sum_mvp_at_tgt_execute_put(
     (struct yac_interpolation_sum_mvp_at_tgt *)interp;
 
   // wait until previous exchange is completed
+  // (except for when there is an open get operation, which matches this put)
   if (yac_interpolation_exchange_status(
         sum_mvp_at_tgt->src2tgt,
-        "yac_interpolation_sum_mvp_at_tgt_execute_get") !=
+        "yac_interpolation_sum_mvp_at_tgt_execute_put") !=
       YAC_INTERP_EXCH_WAIT_GET)
     yac_interpolation_sum_mvp_at_tgt_execute_wait(interp);
 
   double ** src_send_buffer = NULL;
 
+  // if source data from the local process is being used for the interpolation
+  // of target points
   if (sum_mvp_at_tgt->is_source) {
 
     int with_frac_mask = sum_mvp_at_tgt->with_frac_mask;
     CHECK_WITH_FRAC_MASK("yac_interpolation_sum_mvp_at_tgt_execute_put")
 
-    size_t collection_size = sum_mvp_at_tgt->collection_size;
+    size_t collection_size =
+      yac_collection_selection_get_collection_size(
+        sum_mvp_at_tgt->collection_selection);
+    size_t const * collection_indices =
+      yac_collection_selection_get_indices(sum_mvp_at_tgt->collection_selection);
     size_t num_src_fields = sum_mvp_at_tgt->num_src_fields;
     size_t * src_send_buffer_sizes = sum_mvp_at_tgt->src_send_data.buffer_sizes;
     src_send_buffer = sum_mvp_at_tgt->src_send_data.buffer;
-    if (sum_mvp_at_tgt->is_source)
+
+    // if collection selection is contiguous
+    if (collection_indices == NULL) {
       for (size_t i = 0; i < collection_size; ++i)
         for (size_t j = 0; j < num_src_fields; ++j)
           memcpy(src_send_buffer[i * num_src_fields + j], src_fields[i][j],
-                 src_send_buffer_sizes[j]);
-    if (with_frac_mask) {
-        for (size_t i = 0; i < collection_size; ++i)
-          for (size_t j = 0; j < num_src_fields; ++j)
-            memcpy(
-              src_send_buffer
-                [i * num_src_fields + j + collection_size * num_src_fields],
-                src_frac_masks[i][j], src_send_buffer_sizes[j]);
+                src_send_buffer_sizes[j]);
+      if (with_frac_mask) {
+          for (size_t i = 0; i < collection_size; ++i)
+            for (size_t j = 0; j < num_src_fields; ++j)
+              memcpy(
+                src_send_buffer
+                  [i * num_src_fields + j + collection_size * num_src_fields],
+                  src_frac_masks[i][j], src_send_buffer_sizes[j]);
+      }
+    } else {
+      for (size_t i = 0; i < collection_size; ++i)
+        for (size_t j = 0; j < num_src_fields; ++j)
+          memcpy(
+            src_send_buffer[i * num_src_fields + j],
+            src_fields[collection_indices[i]][j],
+            src_send_buffer_sizes[j]);
+      if (with_frac_mask) {
+          for (size_t i = 0; i < collection_size; ++i)
+            for (size_t j = 0; j < num_src_fields; ++j)
+              memcpy(
+                src_send_buffer
+                  [i * num_src_fields + j + collection_size * num_src_fields],
+                src_frac_masks[collection_indices[i]][j],
+                src_send_buffer_sizes[j]);
+      }
     }
   }
 
@@ -351,9 +564,11 @@ static void compute_tgt(
   int with_frac_mask = sum_mvp_at_tgt->with_frac_mask;
   double frac_mask_fallback_value =
     sum_mvp_at_tgt->frac_mask_fallback_value;
-  CHECK_WITH_FRAC_MASK("yac_interpolation_sum_mvp_at_tgt_execute_get")
+  CHECK_WITH_FRAC_MASK("yac_interpolation_sum_mvp/compute_tgt")
 
-  size_t collection_size = sum_mvp_at_tgt->collection_size;
+  size_t collection_size =
+    yac_collection_selection_get_collection_size(
+      sum_mvp_at_tgt->collection_selection);
   size_t num_src_fields = sum_mvp_at_tgt->num_src_fields;
   double ** src_recv_buffer = sum_mvp_at_tgt->src_recv_data.buffer;
 
@@ -443,6 +658,9 @@ static enum YAC_INTERP_TEST_STATUS
       sum_mvp_at_tgt->src2tgt,
       "yac_interpolation_sum_mvp_at_tgt_execute_put_test");
 
+  // if the source to target exchange has been completed and there still was
+  // an open asynchronous get operation --> use received source data to compute
+  // target points
   if ((result == YAC_INTERP_EXCH_COMPLETE) &&
       sum_mvp_at_tgt->async_get_is_active)
     compute_tgt(sum_mvp_at_tgt);
@@ -493,17 +711,19 @@ static struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_copy(
   struct yac_interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
     (struct yac_interpolation_sum_mvp_at_tgt*)interp;
 
+  size_t collection_size =
+    yac_collection_selection_get_collection_size(
+      sum_mvp_at_tgt->collection_selection);
+
   return
     yac_interpolation_sum_mvp_at_tgt_new_(
-      sum_mvp_at_tgt->collection_size,
+      sum_mvp_at_tgt->collection_selection,
       yac_interpolation_buffer_copy(
         sum_mvp_at_tgt->src_send_data, sum_mvp_at_tgt->num_src_fields,
-        sum_mvp_at_tgt->with_frac_mask?
-          2*sum_mvp_at_tgt->collection_size:sum_mvp_at_tgt->collection_size),
+        sum_mvp_at_tgt->with_frac_mask?2*collection_size:collection_size),
       yac_interpolation_buffer_copy(
         sum_mvp_at_tgt->src_recv_data, sum_mvp_at_tgt->num_src_fields,
-        sum_mvp_at_tgt->with_frac_mask?
-          2*sum_mvp_at_tgt->collection_size:sum_mvp_at_tgt->collection_size),
+        sum_mvp_at_tgt->with_frac_mask?2*collection_size:collection_size),
       yac_interpolation_exchange_copy(sum_mvp_at_tgt->src2tgt),
       sum_mvp_at_tgt->tgt_pos,  sum_mvp_at_tgt->tgt_count,
       sum_mvp_at_tgt->prefix_num_src_per_tgt, sum_mvp_at_tgt->weights,
@@ -537,5 +757,6 @@ static void yac_interpolation_sum_mvp_at_tgt_delete(
     free(sum_mvp_at_tgt->prefix_num_src_per_tgt);
     free(sum_mvp_at_tgt->ref_count);
   }
+  yac_collection_selection_delete(sum_mvp_at_tgt->collection_selection);
   free(sum_mvp_at_tgt);
 }

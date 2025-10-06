@@ -18,6 +18,7 @@
 #define INTERPOLATION_SUM_MVP_AT_TGT_H
 
 #include "interpolation_internal.h"
+#include "collection_selection.h"
 
 /**
  * @brief Create a sum (weighted or unweighted) interpolation operator
@@ -28,29 +29,30 @@
  * where the weighted (or unweighted) sum for each target point is
  * performed locally.
  *
- * @param[in] collection_size   Number of field collections handled.
- * @param[in] src_redists       Redistribution handles for source fields.
- * @param[in] tgt_pos           Array of target indices (length =
- *                              @p tgt_count).
- * @param[in] tgt_count         Number of target points.
- * @param[in] num_src_per_tgt   Array giving number of source points per
- *                              target (length = @p tgt_count).
- * @param[in] weights           Interpolation weights array, or NULL for
- *                              unweighted sum.
- * @param[in] src_field_idx     Array of source field indices for each
- *                              source contribution.
- * @param[in] src_idx           Array of source local indices for each
- *                              source contribution.
- * @param[in] num_src_fields    Number of source fields.
- * @param[in] with_frac_mask    Nonzero to enable fractional mask support.
+ * @param[in] collection_selection Selection of field collections to
+ *                                 which this operator applies.
+ * @param[in] src_redists          Redistribution handles for source fields.
+ * @param[in] tgt_pos              Array of target indices (length =
+ *                                 @p tgt_count).
+ * @param[in] tgt_count            Number of target points.
+ * @param[in] num_src_per_tgt      Array giving number of source points per
+ *                                 target (length = @p tgt_count).
+ * @param[in] weights              Interpolation weights array, or NULL for
+ *                                 unweighted sum.
+ * @param[in] src_field_idx        Array of source field indices for each
+ *                                 source contribution.
+ * @param[in] src_idx              Array of source local indices for each
+ *                                 source contribution.
+ * @param[in] num_src_fields       Number of source fields.
+ * @param[in] with_frac_mask       Nonzero to enable fractional mask support.
  *
  * @return Newly allocated interpolation operator of type
  *         "sum_mvp_at_tgt".
  */
 struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_new(
-  size_t collection_size, Xt_redist * src_redists, size_t * tgt_pos,
-  size_t tgt_count, size_t * num_src_per_tgt, double * weights,
-  size_t * src_field_idx, size_t * src_idx,
-  size_t num_src_fields, int with_frac_mask);
+  struct yac_collection_selection const * collection_selection,
+  Xt_redist * src_redists, size_t * tgt_pos, size_t tgt_count,
+  size_t * num_src_per_tgt, double * weights, size_t * src_field_idx,
+  size_t * src_idx, size_t num_src_fields, int with_frac_mask);
 
 #endif // INTERPOLATION_SUM_MVP_AT_TGT_H
