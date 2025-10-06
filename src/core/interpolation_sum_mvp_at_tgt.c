@@ -413,8 +413,10 @@ static void yac_interpolation_sum_mvp_at_tgt_execute_get_async(
   struct yac_interpolation_sum_mvp_at_tgt * sum_mvp_at_tgt =
     (struct yac_interpolation_sum_mvp_at_tgt*)interp;
 
-  // wait until previous exchange is completed
-  yac_interpolation_sum_mvp_at_tgt_execute_wait(interp);
+  // wait until previous get operation is completed
+  if (yac_interpolation_sum_mvp_at_tgt_execute_get_test(interp) ==
+      YAC_INTERP_INCOMPLETE)
+    yac_interpolation_sum_mvp_at_tgt_execute_wait(interp);
 
   sum_mvp_at_tgt->async_get_is_active = 1;
   sum_mvp_at_tgt->tgt_field = tgt_field;
