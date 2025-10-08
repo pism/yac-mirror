@@ -1717,11 +1717,12 @@ static void yaml_parse_interp_method_parameter_value(
           value_node, "interpolation method double parameter value",
           yaml_filename);
       YAML_ASSERT_F(
-        ((parameter_value->data.dble_value >=
+        (parameter.data.dble_param.allow_nan && isnan(parameter_value->data.dble_value)) ||
+        (!isnan(parameter_value->data.dble_value) &&
+         (parameter_value->data.dble_value >=
           parameter.data.dble_param.valid_min) &&
          (parameter_value->data.dble_value <=
-          parameter.data.dble_param.valid_max)) ||
-        (parameter.data.dble_param.allow_nan && isnan(parameter_value->data.dble_value)),
+          parameter.data.dble_param.valid_max)),
         "\"%lf\" is not a valid double parameter value for parameter \"%s\" "
         "of interpolation method \"%s\" "
         "(valid range: %e <= value <= %e)",
