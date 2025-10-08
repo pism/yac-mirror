@@ -332,11 +332,24 @@ include:
   variables:
     GIT_STRATEGY: none
     CACHE_KEY: runner-$CI_RUNNER_ID-$COMPILER_ID-python
+    REQUIREMENTS: python/requirements.txt
+    REQUIREMENTS_URL: python%2Frequirements.txt
   script:
     - test none = $CACHE_KEY || test ! -f $PYVENV/$CACHE_KEY || exit 0
     - rm -rf $PYVENV
     - python3 -m venv $PYVENV
     - $PYVENV/bin/python -m pip install --upgrade pip setuptools
+    - |
+      mkdir -p $(dirname $REQUIREMENTS)
+      echo "downloading: $REQUIREMENTS"
+      # replace authentication header with the following
+      # once gitlab was updated to new version with
+      # support for "File API" permission for job tokens
+      # (private token used here expires in 31.01.2026);
+      #   "JOB-TOKEN: $CI_JOB_TOKEN"
+      curl --fail --header "PRIVATE-TOKEN: $TMP_READ_TOKEN" \
+           --url "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/files/$REQUIREMENTS_URL/raw?ref=$CI_COMMIT_REF_NAME" \
+           --output $REQUIREMENTS
     - >
       $PYVENV/bin/python -m pip install --verbose --no-cache-dir
       -r $CI_PROJECT_DIR/python/requirements.txt
