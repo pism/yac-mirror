@@ -449,6 +449,7 @@ struct interp_method_parameter {
    .data.dble_param = \
      {.valid_min = (double)(VALID_MIN), \
       .valid_max = (double)(VALID_MAX)}, \
+      .allow_nan = (int)false \
    .default_value.data.dble_value = (double)(DEFAULT)}
 #define DEF_BOOL_PARAM(NAME, DEFAULT) \
   {.name = #NAME, \
@@ -599,7 +600,7 @@ DEF_INTERP_METHOD(nnn,
     max_search_distance, YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
     0.0, 179.9999),
   DEF_DBLE_PARAM(
-                 gauss_scale, YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT, -DBL_MAX, DBL_MAX, false))
+    gauss_scale, YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT, -DBL_MAX, DBL_MAX, false))
 
 // interpolation method conservative
 DEF_INTERP_METHOD(conservative,
@@ -918,7 +919,7 @@ static void get_overwrite_config_parameters(
 DEF_MAP_SUBPARAMS(
   source_to_target_map_cell_area_provider_yac,
   DEF_DBLE_PARAM(
-                 sphere_radius, YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT, 1e-9, DBL_MAX, false))
+    sphere_radius, YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT, 1e-9, DBL_MAX, false))
 DEF_MAP_SUBPARAMS(
   source_to_target_map_cell_area_provider_file,
   DEF_STR_PARAM(filename, NULL, YAC_MAX_FILE_NAME_LENGTH),
@@ -1065,8 +1066,8 @@ DEF_INTERP_METHOD(source_to_target_map,
 // interpolation method fixed
 DEF_INTERP_METHOD(fixed,
   YAML_ASSERT(
-              (isnan(parameter_value.data.map_values[0].data.dble_value) ||
-               parameter_value.data.map_values[0].data.dble_value != DBL_MAX),
+    (isnan(parameter_value.data.map_values[0].data.dble_value) ||
+    parameter_value.data.map_values[0].data.dble_value != DBL_MAX),
     "parameter 'user_value' of interpolation method 'fixed' is unset");
   DEF_INTERP_STACK_ADD(
     fixed, parameter_value.data.map_values[0].data.dble_value),
@@ -1075,7 +1076,7 @@ DEF_INTERP_METHOD(fixed,
   // paramters:
   //   fixed(dble)
   DEF_DBLE_PARAM(
-                 user_value, YAC_INTERP_FIXED_VALUE_DEFAULT, -DBL_MAX, DBL_MAX, true))
+    user_value, YAC_INTERP_FIXED_VALUE_DEFAULT, -DBL_MAX, DBL_MAX, true))
 
 // interpolation method user file
 DEF_INTERP_METHOD(user_file,
@@ -1158,7 +1159,8 @@ DEF_INTERP_METHOD(rbf,
   DEF_DEG_PARAM(
     max_search_distance, YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT,
     0.0, 179.9999),
-                  DEF_DBLE_PARAM(rbf_scale, YAC_INTERP_RBF_SCALE_DEFAULT, -DBL_MAX, DBL_MAX, false),
+  DEF_DBLE_PARAM(
+    rbf_scale, YAC_INTERP_RBF_SCALE_DEFAULT, -DBL_MAX, DBL_MAX, false),
   DEF_ENUM_PARAM(
     rbf_kernel, YAC_INTERP_RBF_KERNEL_DEFAULT,
     DEF_NAME_TYPE_PAIR(gauss_kernel, 0)))
@@ -3078,7 +3080,8 @@ static int compare_parameter_values(
       break;
     case (DBLE_PARAM):
       // use memcpy to support NaNs
-      ret = memcmp(&(a->data.dble_value), &(b->data.dble_value), sizeof(a->data.dble_value));
+      ret = memcmp(&(a->data.dble_value),
+                   &(b->data.dble_value), sizeof(a->data.dble_value));
       break;
     case (BOOL_PARAM):
       ret = (a->data.bool_value > b->data.bool_value) -

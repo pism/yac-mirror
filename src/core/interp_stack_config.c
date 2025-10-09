@@ -244,7 +244,8 @@ static int yac_interp_stack_config_entry_compare(
     }
     case (YAC_FIXED_VALUE): {
       // use memcmp for correct handling of NaNs
-      return memcmp(&(a->fixed.value), &(b->fixed.value), sizeof(a->fixed.value));
+      return
+        memcmp(&(a->fixed.value), &(b->fixed.value), sizeof(a->fixed.value));
     }
     case (YAC_USER_FILE): {
       if (a->user_file.on_missing_file != b->user_file.on_missing_file)
