@@ -1149,41 +1149,60 @@ static void utest_source_main(MPI_Comm source_comm) {
 
     yac_interp_method_delete(method_stack);
 
+    //-----------------
+    // test to write and read them again
+    //-----------------
+    yac_interp_weights_write_to_file(
+        weights, file_name_2, src_grid_name, tgt_grid_name, 0, 0,
+        YAC_WEIGHT_FILE_ERROR);
+
+    // read weights
+    struct interp_method * method_stack_file[2] = {
+      yac_interp_method_file_new(
+          file_name_2, YAC_INTERP_FILE_MISSING_ERROR,
+          YAC_INTERP_FILE_SUCCESS_CONT), NULL};
+    struct yac_interp_weights * weights_from_file =
+      yac_interp_method_do_search(method_stack_file, interp_grid);
+    yac_interp_method_delete(method_stack_file);
+
     enum yac_interp_weights_reorder_type reorder_type[2] =
       {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
-    for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
-         ++i) {
+    for (int from_file = 0; from_file <= 1; ++from_file) {
+      for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
+           ++i) {
 
-      struct yac_interpolation * interpolation =
-        yac_interp_weights_get_interpolation(
-          weights, reorder_type[i], 1,
-          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
+        struct yac_interpolation * interpolation =
+          yac_interp_weights_get_interpolation(
+            (from_file)?weights_from_file:weights,
+            reorder_type[i], 1,
+            YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
-      //------------------------------
-      // check generated interpolation
-      //------------------------------
-      {
-        double ** src_fields = xmalloc(1 * sizeof(*src_fields));
-        double *** src_data = &src_fields;
+        //------------------------------
+        // check generated interpolation
+        //------------------------------
+        {
+          double ** src_fields = xmalloc(1 * sizeof(*src_fields));
+          double *** src_data = &src_fields;
 
-        double * src_field =
-          xmalloc(grid_data.num_vertices * sizeof(*src_field));
-        for (size_t i = 0; i < grid_data.num_vertices; ++i)
-          src_field[i] = (double)(grid_data.vertex_ids[i]);
-        src_fields[0] = src_field;
+          double * src_field =
+            xmalloc(grid_data.num_vertices * sizeof(*src_field));
+          for (size_t i = 0; i < grid_data.num_vertices; ++i)
+            src_field[i] = (double)(grid_data.vertex_ids[i]);
+          src_fields[0] = src_field;
 
-        yac_interpolation_execute_put(interpolation, src_data);
+          yac_interpolation_execute_put(interpolation, src_data);
 
-        free(src_fields[0]);
-        free(src_fields);
+          free(src_fields[0]);
+          free(src_fields);
+        }
+
+        //---------------
+        // cleanup
+        //---------------
+
+        yac_interpolation_delete(interpolation);
       }
-
-      //---------------
-      // cleanup
-      //---------------
-
-      yac_interpolation_delete(interpolation);
     }
 
     //---------------
@@ -1197,6 +1216,7 @@ static void utest_source_main(MPI_Comm source_comm) {
     yac_basic_grid_delete(src_grid);
 
     if (my_source_rank == 0) unlink(file_name);
+    if (my_source_rank == 0) unlink(file_name_2);
   }
 
   { // multi source field weight file interpolation
@@ -2751,42 +2771,59 @@ static void utest_target_main(MPI_Comm target_comm) {
 
     yac_interp_method_delete(method_stack);
 
+    // write weights to file
+    yac_interp_weights_write_to_file(
+      weights, file_name_2, src_grid_name, tgt_grid_name, 0, 0,
+      YAC_WEIGHT_FILE_ERROR);
+
+    // read weights
+    struct interp_method * method_stack_file[2] = {
+      yac_interp_method_file_new(
+        file_name_2, YAC_INTERP_FILE_MISSING_ERROR,
+        YAC_INTERP_FILE_SUCCESS_CONT), NULL};
+    struct yac_interp_weights * weights_from_file =
+      yac_interp_method_do_search(method_stack_file, interp_grid);
+    yac_interp_method_delete(method_stack_file);
+
     enum yac_interp_weights_reorder_type reorder_type[2] =
       {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
 
-    for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
-         ++i) {
+    for (int from_file = 0; from_file <= 1; ++from_file) {
+      for (size_t i = 0; i < sizeof(reorder_type) / sizeof(reorder_type[0]);
+           ++i) {
 
-      struct yac_interpolation * interpolation =
-        yac_interp_weights_get_interpolation(
-          weights, reorder_type[i], 1,
-          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
+        struct yac_interpolation * interpolation =
+          yac_interp_weights_get_interpolation(
+            (from_file)?weights_from_file:weights,
+            reorder_type[i], 1,
+            YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
 
-      //------------------------------
-      // check generated interpolation
-      //------------------------------
+        //------------------------------
+        // check generated interpolation
+        //------------------------------
 
-      double ** tgt_data = xmalloc(1 * sizeof(*tgt_data));
-      tgt_data[0] = xmalloc(grid_data.num_edges * sizeof(**tgt_data));
-      for (size_t i = 0; i < grid_data.num_edges; ++i) tgt_data[0][i] = -3;
+        double ** tgt_data = xmalloc(1 * sizeof(*tgt_data));
+        tgt_data[0] = xmalloc(grid_data.num_edges * sizeof(**tgt_data));
+        for (size_t i = 0; i < grid_data.num_edges; ++i) tgt_data[0][i] = -3;
 
-      double ref_tgt_field[12] = {NAN,-1,NAN,-1,NAN,-1,NAN,-1,NAN,-1,NAN,-1};
+        double ref_tgt_field[12] = {NAN,-1,NAN,-1,NAN,-1,NAN,-1,NAN,-1,NAN,-1};
 
-      yac_interpolation_execute_get(interpolation, tgt_data);
+        yac_interpolation_execute_get(interpolation, tgt_data);
 
-      // use memcmp to handle NaN correctly
-      for (size_t i = 0; i < grid_data.num_edges; ++i)
-        if (memcmp(&ref_tgt_field[i], &tgt_data[0][i], sizeof(tgt_data[0][i])))
-          PUT_ERR("wrong interpolation result");
+        // use memcmp to handle NaN correctly
+        for (size_t i = 0; i < grid_data.num_edges; ++i)
+          if (memcmp(&ref_tgt_field[i], &tgt_data[0][i], sizeof(tgt_data[0][i])))
+            PUT_ERR("wrong interpolation result");
 
-      free(tgt_data[0]);
-      free(tgt_data);
+        free(tgt_data[0]);
+        free(tgt_data);
 
-      //---------------
-      // cleanup
-      //---------------
+        //---------------
+        // cleanup
+        //---------------
 
-      yac_interpolation_delete(interpolation);
+        yac_interpolation_delete(interpolation);
+      }
     }
 
     //---------------
