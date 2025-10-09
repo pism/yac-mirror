@@ -332,7 +332,7 @@ stack were not able to produce a result.
 
 \section fixed_opt Options
 
-- Fixed value (mandatory)
+- Fixed value (mandatory). `nan` is explicitly allowed.
 
 \section fixed_yaml YAML example
 
