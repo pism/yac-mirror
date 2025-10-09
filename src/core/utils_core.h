@@ -62,7 +62,7 @@ static inline void yac_remove_duplicates_uint(unsigned * array, size_t * n) {
 }
 
 /**
- * remove duplicated entries from a list of integers
+ * remove duplicated entries from a list of doubles
  * @param[in,out] array array containing a sorted (ascending) list of integers
  * @param[in,out] n     number of entries in array
  */
@@ -89,7 +89,7 @@ static inline void yac_remove_duplicates_double(double * array, size_t * n) {
 }
 
 /**
- * remove duplicated entries from a list of integers
+ * remove duplicated entries from a list of size_t
  * @param[in,out] array array containing a sorted (ascending) list of integers
  * @param[in,out] n     number of entries in array
  */
@@ -116,7 +116,7 @@ static inline void yac_remove_duplicates_size_t(size_t * array, size_t * n) {
 }
 
 /**
- * remove duplicated entries from a list of integers
+ * remove duplicated entries from a list of size_t[2]
  * @param[in,out] array array containing a sorted (ascending) list of integers
  * @param[in,out] n     number of entries in array
  */
@@ -150,7 +150,7 @@ static inline void yac_remove_duplicates_size_t_2(
 }
 
 /**
- * remove duplicated entries from a list of integers
+ * remove duplicated entries from a list of size_t[3]
  * @param[in,out] array array containing a sorted (ascending) list of integers
  * @param[in,out] n     number of entries in array
  */
@@ -188,7 +188,7 @@ static inline void yac_remove_duplicates_size_t_3(
 }
 
 /**
- * remove duplicated entries from a list of integers
+ * remove duplicated entries from a list of yac_int
  * @param[in,out] array array containing a sorted (ascending) list of integers
  * @param[in,out] n     number of entries in array
  */
