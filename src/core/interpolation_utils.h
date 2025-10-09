@@ -24,7 +24,7 @@
  * This routine can also optionally apply
  * \ref frac_mask_desc "fractional masking" and scaling.
  *
- * The use has to provide the locally available source field. All source field
+ * The user has to provide the locally available source field. All source field
  * data required from other processes has to be gathered by the user beforehand
  * and provided in the dedicated buffers.
  *
