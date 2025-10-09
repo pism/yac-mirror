@@ -5632,8 +5632,9 @@ static int compare_interp_weight_stencil(const void * a, const void * b) {
       ((struct interp_weight_stencil *)a)->data.fixed.value;
     double fixed_value_b =
       ((struct interp_weight_stencil *)b)->data.fixed.value;
-    ret = (fixed_value_a > fixed_value_b) -
-          (fixed_value_a < fixed_value_b);
+    // use memcmp for correct handling of NaNs
+    ret = memcmp(&fixed_value_a, &fixed_value_b, sizeof(fixed_value_a));
+
     if (ret) return ret;
   }
 
