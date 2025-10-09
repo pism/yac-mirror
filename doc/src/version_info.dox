@@ -22,6 +22,9 @@
   [merge request 411](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/411))
 - fixes bug in \ref yac_ctest (see
   [merge request 426](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/426))
+- fixes serval bugs in \c get_async operation in the
+  \ref yac_interpolation_operators "basic interpolation operators" (see
+  [merge request 433](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/433))
 
 \section version_392 Version 3.9.2 (Sep 2025)
 
