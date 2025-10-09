@@ -448,8 +448,8 @@ struct interp_method_parameter {
    .type = DEG_PARAM, \
    .data.dble_param = \
      {.valid_min = (double)(VALID_MIN), \
-      .valid_max = (double)(VALID_MAX)}, \
-      .allow_nan = (int)false \
+      .valid_max = (double)(VALID_MAX), \
+      .allow_nan = (int)false}, \
    .default_value.data.dble_value = (double)(DEFAULT)}
 #define DEF_BOOL_PARAM(NAME, DEFAULT) \
   {.name = #NAME, \
