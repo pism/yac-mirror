@@ -5,6 +5,8 @@
 #ifndef UTILS_CORE_H
 #define UTILS_CORE_H
 
+#include <string.h>
+
 #include "utils_common.h"
 
 void yac_quicksort_index ( int * a, size_t n, int * idx);
@@ -77,7 +79,8 @@ static inline void yac_remove_duplicates_double(double * array, size_t * n) {
 
    for (size_t i = 1; i < N; ++i) {
 
-      if (array[i] == prev) continue;
+      // use memcmp to handle NaNs correctly
+     if (!memcmp(&array[i], &prev, sizeof(prev))) continue;
 
       prev = array[i];
       ++pos;

@@ -5436,8 +5436,12 @@ static void yac_interp_weight_stencils_delete(
 #ifdef YAC_NETCDF_ENABLED
 static int compare_double(void const * a, void const * b) {
 
-  return (*(double const *)a > *(double const *)b) -
-         (*(double const *)a < *(double const *)b);
+  double const * _a = (double const *)a;
+  double const * _b = (double const *)b;
+  if (isnan(*_a) || isnan(*_b))
+    return isnan(*_a) - isnan(*_b);
+  else
+    return (*_a > *_b) - (*_a < *_b);
 }
 
 /**
@@ -5832,7 +5836,8 @@ static void stencil_get_counts(
     if (stencils[i].type == FIXED) {
       double curr_fixed_value = stencils[i].data.fixed.value;
       for (size_t j = 0; j < num_fixed_values; ++j) {
-        if (curr_fixed_value == fixed_values[j]) {
+        // use memcmp to handle NaNs
+        if (!memcmp(&curr_fixed_value, &fixed_values[j], sizeof(curr_fixed_value))) {
           num_tgt_per_fixed_value[j]++;
           break;
         }
