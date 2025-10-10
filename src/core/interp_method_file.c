@@ -1154,6 +1154,7 @@ static void redist_weight_file_data(
     qsort(
       recv_results, new_num_fixed, sizeof(*recv_results),
       compare_temp_result_fixed);
+    // initialise to anything that does not match the first fixed value
     double curr_fixed_value =
       (recv_results[0].data.fixed.value == 1337.0)?(-1337.0):(1337.0);
     size_t num_fixed_values = 0;
@@ -1162,7 +1163,10 @@ static void redist_weight_file_data(
                new_num_fixed * sizeof(*((*fixed)->tgt)));
     struct fixed_data * curr_fixed = NULL;
     for (size_t i = 0, offset = 0; i < new_num_fixed; ++i) {
-      if (recv_results[i].data.fixed.value != curr_fixed_value) {
+      // use memcmp for handling NaNs
+      if (memcmp(
+            &recv_results[i].data.fixed.value, &curr_fixed_value,
+            sizeof(curr_fixed_value))) {
         curr_fixed_value = recv_results[i].data.fixed.value;
         *fixed = xrealloc(*fixed, (num_fixed_values + 1) * sizeof(**fixed));
         curr_fixed = *fixed + num_fixed_values;
