@@ -2542,6 +2542,11 @@ static struct interp_weight_stencil stencils_merge(
       YAC_UNREACHABLE_DEFAULT(
         "ERROR(stencils_merge): unsupported stencil type");
       case (FIXED):
+        YAC_ASSERT(
+          !isnan(stencils[i]->data.fixed.value),
+          "ERROR(stencils_merge): fixed_value == NaN is not yet supported by "
+          "this routine (please contact the developers of YAC if you see "
+          "this message");
         fixed_value += stencils[i]->data.fixed.value * w[i];
         fixed_count++;
         break;
