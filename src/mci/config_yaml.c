@@ -440,8 +440,8 @@ struct interp_method_parameter {
    .data.dble_param = \
      {.valid_min = (double)(VALID_MIN), \
       .valid_max = (double)(VALID_MAX), \
-      .allow_nan = (int) ALLOW_NAN \
-     },                                                 \
+      .allow_nan = (int)(ALLOW_NAN) \
+     }, \
    .default_value.data.dble_value = (double)(DEFAULT)}
 #define DEF_DEG_PARAM(NAME, DEFAULT, VALID_MIN, VALID_MAX) \
   {.name = #NAME, \
@@ -1719,7 +1719,8 @@ static void yaml_parse_interp_method_parameter_value(
           value_node, "interpolation method double parameter value",
           yaml_filename);
       YAML_ASSERT_F(
-        (parameter.data.dble_param.allow_nan && isnan(parameter_value->data.dble_value)) ||
+        (parameter.data.dble_param.allow_nan &&
+         isnan(parameter_value->data.dble_value)) ||
         (!isnan(parameter_value->data.dble_value) &&
          (parameter_value->data.dble_value >=
           parameter.data.dble_param.valid_min) &&
@@ -1727,10 +1728,11 @@ static void yaml_parse_interp_method_parameter_value(
           parameter.data.dble_param.valid_max)),
         "\"%lf\" is not a valid double parameter value for parameter \"%s\" "
         "of interpolation method \"%s\" "
-        "(valid range: %e <= value <= %e)",
+        "(valid range: %e <= value <= %e; NaN allowed: %s)",
         parameter_value->data.dble_value, parameter.name, interpolation_name,
         parameter.data.dble_param.valid_min,
-        parameter.data.dble_param.valid_max);
+        parameter.data.dble_param.valid_max,
+        parameter.data.dble_param.allow_nan?"true":"false");
       break;
     case (DEG_PARAM):
       parameter_value->data.dble_value =
