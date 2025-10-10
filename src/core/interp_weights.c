@@ -2378,12 +2378,9 @@ static struct interp_weight_stencil stencils_merge_wsum(
   for (size_t i = 0; i < num_stencils; ++i) {
     size_t curr_src_count;
     struct remote_point * srcs;
-    YAC_ASSERT(
-      (stencils[i]->type == DIRECT) ||
-      (stencils[i]->type == SUM) ||
-      (stencils[i]->type == WEIGHT_SUM),
-      "ERROR(stencils_merge_wsum): invalid stencil type")
     switch (stencils[i]->type) {
+      YAC_UNREACHABLE_DEFAULT(
+        "ERROR(stencils_merge_wsum): invalid stencil type")
       case (DIRECT):
         curr_src_count = 1;
         srcs = &(stencils[i]->data.direct.src);
@@ -2392,7 +2389,6 @@ static struct interp_weight_stencil stencils_merge_wsum(
         curr_src_count = stencils[i]->data.sum.srcs->count;
         srcs = stencils[i]->data.sum.srcs->data;
         break;
-      default:
       case (WEIGHT_SUM):
         curr_src_count = stencils[i]->data.weight_sum.srcs->count;
         srcs = stencils[i]->data.weight_sum.srcs->data;
@@ -2416,12 +2412,9 @@ static struct interp_weight_stencil stencils_merge_wsum(
     size_t curr_src_count;
     struct remote_point * curr_srcs;
     double * stencil_w;
-    YAC_ASSERT(
-      (stencils[i]->type == DIRECT) ||
-      (stencils[i]->type == SUM) ||
-      (stencils[i]->type == WEIGHT_SUM),
-      "ERROR(stencils_merge_wsum): invalid stencil type")
     switch (stencils[i]->type) {
+      YAC_UNREACHABLE_DEFAULT(
+        "ERROR(stencils_merge_wsum): invalid stencil type")
       case (DIRECT):
         curr_src_count = 1;
         curr_srcs = &(stencils[i]->data.direct.src);
@@ -2432,7 +2425,6 @@ static struct interp_weight_stencil stencils_merge_wsum(
         curr_srcs = stencils[i]->data.sum.srcs->data;
         stencil_w = NULL;
         break;
-      default:
       case (WEIGHT_SUM):
         curr_src_count = stencils[i]->data.weight_sum.srcs->count;
         curr_srcs = stencils[i]->data.weight_sum.srcs->data;
@@ -2472,16 +2464,14 @@ static struct interp_weight_stencil stencils_merge_sum(
   for (size_t i = 0; i < num_stencils; ++i) {
     size_t curr_src_count;
     struct remote_point * srcs;
-    YAC_ASSERT(
-      (stencils[i]->type == DIRECT) ||
-      (stencils[i]->type == SUM),
-      "ERROR(stencils_merge_sum): invalid stencil type")
+
     switch (stencils[i]->type) {
+      YAC_UNREACHABLE_DEFAULT(
+        "ERROR(stencils_merge_sum): invalid stencil type")
       case (DIRECT):
         curr_src_count = 1;
         srcs = &(stencils[i]->data.direct.src);
         break;
-      default:
       case (SUM):
         curr_src_count = stencils[i]->data.sum.srcs->count;
         srcs = stencils[i]->data.sum.srcs->data;
@@ -2503,16 +2493,13 @@ static struct interp_weight_stencil stencils_merge_sum(
   for (size_t i = 0, offset = 0; i < num_stencils; ++i) {
     size_t curr_src_count;
     struct remote_point * curr_srcs;
-    YAC_ASSERT(
-      (stencils[i]->type == DIRECT) ||
-      (stencils[i]->type == SUM),
-      "ERROR(stencils_merge_sum): invalid stencil type")
     switch (stencils[i]->type) {
+      YAC_UNREACHABLE_DEFAULT(
+        "ERROR(stencils_merge_sum): invalid stencil type");
       case (DIRECT):
         curr_src_count = 1;
         curr_srcs = &(stencils[i]->data.direct.src);
         break;
-      default:
       case (SUM):
         curr_src_count = stencils[i]->data.sum.srcs->count;
         curr_srcs = stencils[i]->data.sum.srcs->data;
@@ -2551,13 +2538,9 @@ static struct interp_weight_stencil stencils_merge(
       (stencils[i]->type != SUM_MF) &&
       (stencils[i]->type != WEIGHT_SUM_MF),
       "ERROR(stencils_merge): multiple source fields not yet supported")
-    YAC_ASSERT(
-      (stencils[i]->type == FIXED) ||
-      (stencils[i]->type == DIRECT) ||
-      (stencils[i]->type == SUM) ||
-      (stencils[i]->type == WEIGHT_SUM),
-      "ERROR(stencils_merge): unsupported stencil type")
     switch (stencils[i]->type) {
+      YAC_UNREACHABLE_DEFAULT(
+        "ERROR(stencils_merge): unsupported stencil type");
       case (FIXED):
         fixed_value += stencils[i]->data.fixed.value * w[i];
         fixed_count++;
@@ -2568,7 +2551,6 @@ static struct interp_weight_stencil stencils_merge(
       case (SUM):
         sum_count++;
         break;
-      default:
       case (WEIGHT_SUM):
         wsum_count++;
         break;
