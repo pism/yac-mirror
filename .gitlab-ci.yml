@@ -93,7 +93,6 @@ debian_gcc_openmpi:
   variables:
     MAKEFLAGS: --jobs=4
   needs:
-    - check_license
     - job: build-debian_gcc_openmpi-image
       optional: true
   script:
