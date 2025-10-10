@@ -7,7 +7,7 @@
 
 \tableofcontents
 
-\section version_dev Develop
+\section version_393 Version 3.9.3 (Oct 2025)
 
 - added instructions for building YAC on Windows WSL
   ([merge request 429](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/429))
@@ -18,6 +18,8 @@
   [merge request 408](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/408))
   - C: automatically included via `#include "yac.h"`
   - Fortran: need to explicitly `#include "yac_version_check.h"`
+- added support for `NaN` as a fixed value for \ref interp_method_fixed (see
+  [merge request 415](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/415))
 - improved error handling when installing Python bindings (see
   [merge request 411](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/411))
 - fixes bug in \ref yac_ctest (see
