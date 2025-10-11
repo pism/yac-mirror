@@ -51,10 +51,13 @@ stages:
   - document
   - publish
 
-check_license:
-  stage: lint
+.dev_rules:
   rules:
     - if: $CI_PROJECT_ID == "413"
+
+check_license:
+  stage: lint
+  extends: .dev_rules
   interruptible: true
   before_script:
     - python -m pip install --upgrade pip
@@ -66,6 +69,10 @@ check_license:
     - sphinx
 
 build-debian_gcc_openmpi-image:
+  rules:
+    - if: '$CI_PROJECT_ID == "413" && $REBUILD_IMAGES'
+      when: always
+    - when: never
   stage: build-images
   image:
     name: gcr.io/kaniko-project/executor:debug
@@ -79,12 +86,9 @@ build-debian_gcc_openmpi-image:
         --destination ${DEBIAN_GCC_OPENMPI_IMAGE}
   tags:
     - docker-any-image, dkrz
-  only:
-    variables:
-      - $REBUILD_IMAGES
-
 
 debian_gcc_openmpi:
+  extends: .dev_rules
   stage: test
   image: ${DEBIAN_GCC_OPENMPI_IMAGE}
   tags:
@@ -119,8 +123,7 @@ debian_gcc_openmpi:
     FC: mpif90
     FCFLAGS: -O2 -g
     AM_COLOR_TESTS: always
-  rules:
-    - if: $CI_PROJECT_ID == "413"
+  extends: .dev_rules
   interruptible: true
 
 include:
@@ -962,9 +965,9 @@ gen_doxy_html:
     - export PATH="$(pwd)/gcovr/bin:$PATH"
 
 gen_cov_rep_html:
-  extends: .gen_cov_rep
-  rules:
-    - if: $CI_PROJECT_ID == "413"
+  extends:
+    - .dev_rules
+    - .gen_cov_rep
   script:
     - mkdir coverage coverage_tests
     - >
