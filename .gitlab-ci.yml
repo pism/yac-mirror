@@ -68,52 +68,6 @@ check_license:
   tags:
     - sphinx
 
-build-debian_gcc_openmpi-image:
-  rules:
-    - if: '$CI_PROJECT_ID == "413" && $REBUILD_IMAGES'
-      when: always
-    - when: never
-  stage: build-images
-  image:
-    name: gcr.io/kaniko-project/executor:debug
-    entrypoint: [""]
-  script:
-    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
-    - DOCKERFILE=$CI_PROJECT_DIR/ci/Dockerfile
-    - DOCKERFILE_HASH=`md5sum $DOCKERFILE  | cut -d ' ' -f1`
-    - /kaniko/executor --reproducible --context $CI_PROJECT_DIR
-        --dockerfile ${DOCKERFILE}
-        --destination ${DEBIAN_GCC_OPENMPI_IMAGE}
-  tags:
-    - docker-any-image, dkrz
-
-debian_gcc_openmpi:
-  extends: .dev_rules
-  stage: test
-  image: ${DEBIAN_GCC_OPENMPI_IMAGE}
-  tags:
-    - docker-any-image, dkrz
-  timeout: 1h
-  variables:
-    MAKEFLAGS: --jobs=4
-  needs:
-    - job: build-debian_gcc_openmpi-image
-      optional: true
-  script:
-    - ./autogen.sh
-    - >
-      ./configure CC=mpicc FC=mpif90
-      --enable-python-bindings
-      FCFLAGS="-I/usr/local/include"
-    - make -j8
-    - make
-    - make check TESTS=
-    - make --silent --keep-going check
-  artifacts:
-    paths:
-      - tests/**/*.log
-    when: on_failure
-
 .init_build:
   variables:
     CC: mpicc
@@ -392,6 +346,52 @@ include:
     _EOF
       exit 1
     fi
+
+build-debian_gcc_openmpi-image:
+  rules:
+    - if: '$CI_PROJECT_ID == "413" && $REBUILD_IMAGES'
+      when: always
+    - when: never
+  stage: build-images
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  script:
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
+    - DOCKERFILE=$CI_PROJECT_DIR/ci/Dockerfile
+    - DOCKERFILE_HASH=`md5sum $DOCKERFILE  | cut -d ' ' -f1`
+    - /kaniko/executor --reproducible --context $CI_PROJECT_DIR
+        --dockerfile ${DOCKERFILE}
+        --destination ${DEBIAN_GCC_OPENMPI_IMAGE}
+  tags:
+    - docker-any-image, dkrz
+
+debian_gcc_openmpi:
+  extends: .dev_rules
+  stage: test
+  image: ${DEBIAN_GCC_OPENMPI_IMAGE}
+  tags:
+    - docker-any-image, dkrz
+  timeout: 1h
+  variables:
+    MAKEFLAGS: --jobs=4
+  needs:
+    - job: build-debian_gcc_openmpi-image
+      optional: true
+  script:
+    - ./autogen.sh
+    - >
+      ./configure CC=mpicc FC=mpif90
+      --enable-python-bindings
+      FCFLAGS="-I/usr/local/include"
+    - make -j8
+    - make
+    - make check TESTS=
+    - make --silent --keep-going check
+  artifacts:
+    paths:
+      - tests/**/*.log
+    when: on_failure
 
 build_externals_levante_gcc:
   extends:
