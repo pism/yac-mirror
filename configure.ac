@@ -158,10 +158,7 @@ AC_ARG_WITH([external-mtime],
   [with_external_mtime=no])
 
 AS_VAR_IF([enable_python_bindings], [yes],
-  [AS_VAR_IF([enable_mci], [no],
-     [AC_MSG_ERROR([options '--enable-python-bindings' and '--disable-mci' dnl
-are incompatible])])
-   AS_VAR_IF([with_pic], [no],
+  [AS_VAR_IF([with_pic], [no],
      [AC_MSG_ERROR([options '--enable-python-bindings' and '--without-pic' dnl
 are incompatible])],
      [with_pic=yes])])
@@ -1020,6 +1017,7 @@ AS_VAR_IF([enable_python_bindings], [yes],
      tests/python/test_raw_exchange.sh
      tests/python/test_record_replay.sh
 ], [chmod a+x "$ac_file"])
+   AC_SUBST([ENABLE_MCI], [$enable_mci])
    AC_CONFIG_FILES([
      python/setup.py
 ])])

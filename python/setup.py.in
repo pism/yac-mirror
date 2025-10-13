@@ -12,6 +12,8 @@ from setuptools import setup, Extension
 if "LDADD" not in os.environ or "LIBS" not in os.environ:
     raise Exception("The environment variables `LDADD` or `LIBS` are not set. Please set them to the appropriate values (as specified in the Makefile) or run `make install`.")
 
+build_mci = "@ENABLE_MCI@"=="yes"
+
 # This script is called from the Makefile and we want the compiler command and
 # compiler flags to be consistent with those set by `make`. This is why the
 # Makefile calls the script with overridden environment variables. For example,
@@ -95,6 +97,7 @@ def fix_ldshared(original_ldshared, overriden_cc):
 
 
 extra_objects = [r"yac_pyx.@OBJEXT@"]
+core_extra_objects = [r"src/core_pyx.@OBJEXT@"]
 
 # Setuptools does not support the LDADD and LIBS environment variables,
 # therefore, we pass their contents via the extra_link_args argument:
@@ -116,6 +119,17 @@ depends.extend(
         and os.path.abspath(arg).startswith(abs_top_builddir)
     )
 )
+
+core_depends = list(core_extra_objects)
+core_depends.extend(
+    arg
+    for arg in extra_link_args
+    if (
+        os.path.isfile(arg)
+        and os.path.abspath(arg).startswith(abs_top_builddir)
+    )
+)
+
 
 library_dirs = []
 
@@ -165,25 +179,37 @@ if not os.environ.get("YAC_OVERRIDE_PY_BUILD", "no").lower() in ["0", "no"]:
     os.environ["LDSHARED"] = ldshared
     extra_link_args.extend(deprioritized)
 
-
-yac_extension = Extension(
-    name="yac._yac",
-    sources=[],
-    language="c",
-    extra_objects=extra_objects,
-    extra_link_args=extra_link_args,
-    depends=depends,
-    library_dirs=library_dirs,
-)
-
 srcdir = r"""
 @abs_srcdir@
 """.strip()
 
+modules = []
+core_extension = Extension(
+    name="yac.core",
+    sources=[],
+    language="c",
+    extra_objects=core_extra_objects,
+    extra_link_args=extra_link_args,
+    depends=core_depends,
+    library_dirs=library_dirs,
+)
+modules.append(core_extension)
+if build_mci:
+    yac_extension = Extension(
+        name="yac._yac",
+        sources=[],
+        language="c",
+        extra_objects=extra_objects,
+        extra_link_args=extra_link_args,
+        depends=depends,
+        library_dirs=library_dirs,
+    )
+    modules.append(yac_extension)
+
 setup(
     name="yac",
     version="@VERSION@",
-    ext_modules=[yac_extension],
+    ext_modules=modules,
     packages=["yac", "yac.examples", "yac.utils"],
     package_dir={"yac": os.path.join(srcdir, "src")},
     zip_safe=False,
