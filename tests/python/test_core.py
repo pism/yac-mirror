@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+
+# Copyright (c) 2024 The YAC Authors
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+##
+# @file test_core.py
+# @test
+# Simple tests using python core API
+
+try:
+    from mpi4py import MPI  # calls MPI_Init with some special treatments
+except:
+    pass
+
+from yac.core import (BasicGrid,
+                      InterpField,
+                      InterpolationStack,
+                      compute_weights,
+                      yac_location,
+                      yac_weight_file_on_existing,
+                      lonlat2xyz,
+                      )
+import numpy as np
+import sys
+import asyncio
+
+grid_dir = sys.argv[1]
+
+reg_grid = BasicGrid.reg_2d_new("reg_grid",
+                                np.linspace(-2, 2, 20),
+                                np.linspace(-1.5, 1.5, 20))
+reg_grid.set_core_mask(yac_location.YAC_LOC_CORNER, np.ones(400, dtype=int))
+reg_grid.set_global_index(yac_location.YAC_LOC_CORNER, range(400))
+reg_grid.to_file("reg_grid.nc")
+
+coords = reg_grid.add_coordinates(yac_location.YAC_LOC_CORNER)
+src_field = InterpField(coords)
+
+icon_grid, icon_cell_field = BasicGrid.read_icon(grid_dir+"icon_grid_0030_R02B03_G.nc",
+                                                 "icon")
+
+interp_stack = InterpolationStack.from_list([("nnn", {"n": 3, "max_search_distance": 2.}),
+                                             ("fixed", {"value": 42.0})])
+
+weights = compute_weights(interp_stack,
+                          src_field,
+                          icon_cell_field)
+
+weights.write_to_file("weights.nc", on_existing=yac_weight_file_on_existing.YAC_WEIGHT_FILE_OVERWRITE)
+
+interpolate = weights.get_interpolation()
+
+src_size = src_field.basic_grid.get_data_size(yac_location.YAC_LOC_CORNER)
+src = np.ones(src_size, dtype=np.float64)
+
+tgt = interpolate(src)
+assert np.all(tgt == 1.0), f"Wrong result: {tgt=}"
+
+
+async def _main():
+    tgt = await interpolate.execute_async(src)
+    assert np.all(tgt == 1.0), f"Wrong result: {tgt=}"
+
+asyncio.run(_main())
