@@ -19,7 +19,8 @@ check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 test_SCRIPTS_ = \
     test_weights2vtk.sh \
     test_debug_grid2vtk.sh \
-    test_compute_weights.sh
+    test_compute_weights.sh \
+    test_generate_weights.sh
 
 xfail_test_SCRIPTS_ =
 
