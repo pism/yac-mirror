@@ -20,7 +20,6 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "schedule"
 
 variables:
-  REBUILD_IMAGES: False  #Can be overridden manually or in a scheduled pipeline
   DEBIAN_GCC_OPENMPI_IMAGE: $CI_REGISTRY_IMAGE/debian-gcc-openmpi:1  # increase version if you change Dockerfile
 
 # lint (development repository only):
@@ -349,7 +348,7 @@ include:
 
 build-debian_gcc_openmpi-image:
   rules:
-    - if: '$CI_PROJECT_ID == "413" && $REBUILD_IMAGES'
+    - if: $CI_PROJECT_ID == "413" && $REBUILD_IMAGES
       when: always
     - when: never
   stage: build-images
