@@ -24,3 +24,22 @@ WEIGHT_FILE=test_yac_generate_weights.nc
            --output-file=$WEIGHT_FILE
 
 rm $WEIGHT_FILE
+
+@MPI_LAUNCH@ -n 1 \
+           @PYTHON@ @top_srcdir@/tools/yac_generate_weights.py \
+           $GRID_DIR/icon_grid_0036_R02B04_O.nc \
+           --src-location YAC_LOC_CELL \
+           --tgt-mask-var "cell_sea_land_mask" \
+           --tgt-mask-valid-values 2 \
+           --src-grid-name OCEAN \
+           $GRID_DIR/icon_grid_0030_R02B03_G.nc \
+           --src-location YAC_LOC_EDGE \
+           --tgt-mask-var "edge_sea_land_mask" \
+           --tgt-mask-valid-values 1 2 \
+           --tgt-grid-name ATMO \
+           "nnn,{\"n\": 3}" \
+           "fixed,{\"value\":Infinity}" \
+           --output-file=$WEIGHT_FILE \
+           --log-level DEBUG
+
+rm $WEIGHT_FILE

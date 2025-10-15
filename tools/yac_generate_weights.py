@@ -44,7 +44,7 @@ def get_coords(loc, uxgrid, yac_grid):
     elif loc == yac_location.YAC_LOC_CORNER:
         lon = lat = None
     elif loc == yac_location.YAC_LOC_EDGE:
-        lon, lat = np.deg2rad([src_grid.edge_lon, src_grid.edge_lat])
+        lon, lat = np.deg2rad([uxgrid.edge_lon, uxgrid.edge_lat])
     return yac_grid.add_coordinates(loc, lon, lat)
 
 
@@ -103,7 +103,6 @@ src_grid = BasicGrid.from_uxgrid(args.src_grid_name, src_uxgrid)
 src_coords = get_coords(args.src_location, src_uxgrid, src_grid)
 if args.src_mask_var is not None:
     src_mask_file = args.src_mask_filename or args.src_grid_path
-    print(src_mask_file)
     with ux.open_dataset(args.src_grid_path, src_mask_file) as ds:
         m = np.isin(ds[args.src_mask_var], args.src_mask_valid_values)
         src_mask = src_grid.add_mask(args.src_location, m)
