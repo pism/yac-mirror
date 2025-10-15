@@ -934,6 +934,8 @@ def do_search(interpolation_stack : InterpolationStack, interp_grid : InterpGrid
     with nogil:
         w = yac_interp_method_do_search(
             interpstack, interp_grid._ptr);
+    yac_interp_method_delete(interpstack);
+    free(interpstack);
     return InterpWeights.from_ptr(w, interp_grid)
 
 def compute_weights(interpolation_stack : InterpolationStack,
