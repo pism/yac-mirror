@@ -996,7 +996,7 @@ AS_VAR_IF([enable_tools], [yes],
      tests/tools/test_weights2vtk.sh
      tests/tools/test_debug_grid2vtk.sh
      tests/tools/test_compute_weights.sh
-     tests/tools/test_generate_weights.sh
+     tests/tools/test_yac_generate_weights.sh
 ], [chmod a+x "$ac_file"])])
 
 AS_VAR_IF([enable_deprecated], [yes],

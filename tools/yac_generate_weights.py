@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 ##
-# @file generate_weights.py
+# @file yac_generate_weights.py
 # Generate weight files
 
 try:
