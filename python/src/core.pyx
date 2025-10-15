@@ -787,7 +787,6 @@ cdef class InterpolationStack:
                 max_search_distance: float = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
                 scale : float = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT,
                 ):
-        assert 0.0 <= max_search_distance < _np.pi, "max_search_distance must be in [0, pi["
         yac_interp_stack_config_add_nnn(
             self._ptr, nnn_type, n, max_search_distance, scale);
 
@@ -817,10 +816,6 @@ cdef class InterpolationStack:
                                  tgt_varname : str | None = None,
                                  tgt_min_global_id : int = YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT,
                                  ):
-        assert 0 <= spread_distance < 90, "Invalid spread_distance"
-        assert 0 <= max_search_distance < 180, "Invalid max_search_distance"
-        assert 0 < src_sphere_radius, "Invalid src_sphere_radius"
-        assert 0 < tgt_sphere_radius, "Invalid tgt_sphere_radius"
         cdef const char* _src_filename = NULL
         cdef const char* _src_varname = NULL
         cdef const char* _tgt_filename = NULL
@@ -878,14 +873,11 @@ cdef class InterpolationStack:
                 scale : float = YAC_INTERP_RBF_SCALE_DEFAULT,
                 rbf_kernel : int = YAC_INTERP_RBF_KERNEL_DEFAULT
                 ):
-        assert n >= 1, "Invalid n"
-        assert 0 <= max_search_distance < 180, "Invalid max_search_distance"
         yac_interp_stack_config_add_rbf(self._ptr, n, max_search_distance, scale);
 
     @register_interpolation("creep")
     def add_creep(self,
                   creep_distance : int = YAC_INTERP_CREEP_DISTANCE_DEFAULT):
-        assert -1 <= creep_distance, "Invalid creep_distance"
         yac_interp_stack_config_add_creep(self._ptr, creep_distance);
 
 cdef class InterpWeights:
