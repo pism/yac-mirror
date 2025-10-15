@@ -882,7 +882,7 @@ cdef class InterpolationStack:
 
 cdef class InterpWeights:
     cdef yac_interp_weights* _ptr;
-    cdef InterpGrid _interp_grid; # Moritz introduces MPI_Comm_dup in yac_interp_weights (then this ref to intergrid can be removed)
+    cdef InterpGrid _interp_grid;
 
     def __init__(self):
         raise TypeError("This class cannot be instantiated directly.")
