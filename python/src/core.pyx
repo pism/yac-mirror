@@ -698,8 +698,7 @@ cdef class InterpField:
 
 cdef class DistGridPair:
     cdef yac_dist_grid_pair* _ptr
-    cdef BasicGrid _grid_a
-    cdef BasicGrid _grid_b
+    _str :str
 
     def __init__(self, grid_a : BasicGrid,
                  grid_b : BasicGrid,
@@ -709,11 +708,10 @@ cdef class DistGridPair:
         self._ptr = yac_dist_grid_pair_new(
             grid_a._ptr, grid_b._ptr,
             c_comm);
-        self._grid_a = grid_a
-        self._grid_b = grid_b
+        self._str = f"yac_dist_grid_pair(grid_a={grid_a}, grid_b={grid_b}"
 
     def __str__(self):
-        return f"yac_dist_grid_pair(grid_a={self._grid_a}, grid_b={self._grid_b}"
+        return self._str
 
     def __del__(self):
         yac_dist_grid_pair_delete(self._ptr);
@@ -722,7 +720,6 @@ cdef class InterpGrid:
     cdef yac_interp_grid* _ptr
     cdef InterpField _src_field
     cdef InterpField _tgt_field
-    cdef DistGridPair _dist_grid_pair
 
     def __init__(self,
                  grid_pair : DistGridPair,
@@ -736,7 +733,6 @@ cdef class InterpGrid:
             tgt_field._interp_field);
         self._src_field = src_field
         self._tgt_field = tgt_field
-        self._dist_grid_pair = grid_pair
 
     def __str__(self):
         return f"yac_interp_grid(src_field={self._src_field}, tgt_field={self._tgt_field})"
