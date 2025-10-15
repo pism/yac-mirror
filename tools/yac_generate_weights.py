@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# Copyright (c) 2024 The YAC Authors
+# Copyright (c) 2025 The YAC Authors
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
