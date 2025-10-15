@@ -882,31 +882,36 @@ cdef class InterpolationStack:
 
 cdef class InterpWeights:
     cdef yac_interp_weights* _ptr;
-    cdef InterpGrid _interp_grid;
+    cdef _num_src_points, _num_tgt_points;
 
     def __init__(self):
         raise TypeError("This class cannot be instantiated directly.")
 
     @staticmethod
-    cdef InterpWeights from_ptr(yac_interp_weights* interp_weights_ptr, interp_grid):
+    cdef InterpWeights from_ptr(yac_interp_weights* interp_weights_ptr,
+                                num_src_points : int,
+                                num_tgt_points : int):
         cdef InterpWeights interp_weights = InterpWeights.__new__(InterpWeights)
         interp_weights._ptr = interp_weights_ptr
-        interp_weights._interp_grid = interp_grid
+        interp_weights._num_src_points = num_src_points
+        interp_weights._num_tgt_points = num_tgt_points
         return interp_weights
 
     def write_to_file(self,
-                      filename,
+                      filename : str,
+                      src_grid_name : str = "src_grid",
+                      tgt_grid_name : str = "tgt_grid",
+                      num_global_src_points : int = 0,  ## global size, only needed for oasis
+                      num_global_tgt_points : int = 0,  ## global size, only needed for oasis
                       on_existing = YAC_WEIGHT_FILE_ERROR,
-                      num_src_points : int = 0,  ## global size, only needed for oasis
-                      num_tgt_points : int = 0,  ## global size, only needed for oasis
                       ):
         yac_interp_weights_write_to_file(
             self._ptr,
             filename.encode(),
-            self._interp_grid._src_field._basic_grid.name.encode(),
-            self._interp_grid._tgt_field._basic_grid.name.encode(),
-            num_src_points,
-            num_tgt_points,
+            src_grid_name.encode(),
+            tgt_grid_name.encode(),
+            num_global_src_points,
+            num_global_tgt_points,
             on_existing);
 
     def get_interpolation(self,
@@ -926,7 +931,10 @@ cdef class InterpWeights:
             self._ptr, reorder, collection_size, frac_mask_fallback_value,
             scaling_factor, scaling_summand, _yaxt_exchanger_name,
             is_source, is_target);
-        return Interpolation.from_ptr(interp_ptr, self._interp_grid, collection_size)
+        return Interpolation.from_ptr(interp_ptr,
+                                      self._num_src_points,
+                                      self._num_tgt_points,
+                                      collection_size)
 
 def do_search(interpolation_stack : InterpolationStack, interp_grid : InterpGrid):
     cdef interp_method** interpstack = yac_interp_stack_config_generate(interpolation_stack._ptr)
@@ -936,7 +944,14 @@ def do_search(interpolation_stack : InterpolationStack, interp_grid : InterpGrid
             interpstack, interp_grid._ptr);
     yac_interp_method_delete(interpstack);
     free(interpstack);
-    return InterpWeights.from_ptr(w, interp_grid)
+
+    src_loc = interp_grid._src_field.location
+    num_src_points = interp_grid._src_field._basic_grid.get_data_size(src_loc)
+
+    tgt_loc = interp_grid._tgt_field.location
+    num_tgt_points = interp_grid._tgt_field._basic_grid.get_data_size(tgt_loc)
+
+    return InterpWeights.from_ptr(w, num_src_points, num_tgt_points)
 
 def compute_weights(interpolation_stack : InterpolationStack,
                     src_field : InterpField | None,
@@ -971,17 +986,20 @@ cdef void free_pointer_array(void* ptr, shape):
 
 cdef class Interpolation:
     cdef yac_interpolation* _ptr;
-    cdef InterpGrid _interp_grid;
     cdef int _collection_size;
+    cdef _num_src_points, _num_tgt_points
 
     def __init__(self):
         raise TypeError("This class cannot be instantiated directly.")
 
     @staticmethod
-    cdef Interpolation from_ptr(yac_interpolation* interpolation_ptr, interp_grid, collection_size):
+    cdef Interpolation from_ptr(yac_interpolation* interpolation_ptr,
+                                num_src_points, num_tgt_points,
+                                collection_size):
         cdef Interpolation interp = Interpolation.__new__(Interpolation)
         interp._ptr = interpolation_ptr
-        interp._interp_grid = interp_grid
+        interp._num_src_points = num_src_points
+        interp._num_tgt_points = num_tgt_points
         interp._collection_size = collection_size
         return interp
 
@@ -990,23 +1008,19 @@ cdef class Interpolation:
         cdef double*** _frac_masks = NULL
         cdef double** _tgt = NULL
         if src is not None:
-            src_loc = self._interp_grid._src_field.location
-            num_src_points = self._interp_grid._src_field._basic_grid.get_data_size(src_loc)
-            src = src.reshape((-1, self._collection_size, num_src_points))
+            src = src.reshape((-1, self._collection_size, self._num_src_points))
             _src = <double***>fill_pointer_array(src)
         if frac_mask is not None:
-            src_loc = self._interp_grid._src_field.location
-            num_src_points = self._interp_grid._src_field._basic_grid.get_data_size(src_loc)
-            frac_mask = frac_mask.reshape((-1, self._collection_size, num_src_points))
+            frac_mask = frac_mask.reshape((-1, self._collection_size, self._num_src_points))
             _frac_masks = <double***>fill_pointer_array(frac_mask)
 
-        tgt_loc = self._interp_grid._tgt_field.location
-        num_tgt_points = self._interp_grid._tgt_field._basic_grid.get_data_size(tgt_loc)
-        if tgt is None and num_tgt_points > 0:
-            tgt = _np.empty((self._collection_size, num_tgt_points), dtype=_np.double)
+        if tgt is None and self._num_tgt_points > 0:
+            tgt = _np.empty((self._collection_size, self._num_tgt_points), dtype=_np.double)
+
         if tgt is not None:
-            tgt = tgt.reshape(self._collection_size, num_tgt_points)
+            tgt = tgt.reshape(self._collection_size, self._num_tgt_points)
         _tgt = <double**>fill_pointer_array(tgt)
+
         with nogil:
             yac_interpolation_execute_frac(
                 self._ptr, _src, _frac_masks, _tgt);
@@ -1024,22 +1038,16 @@ cdef class Interpolation:
         cdef double*** _frac_masks = NULL
         cdef double** _tgt = NULL
         if src is not None:
-            src_loc = self._interp_grid._src_field.location
-            num_src_points = self._interp_grid._src_field._basic_grid.get_data_size(src_loc)
-            src = src.reshape((-1, self._collection_size, num_src_points))
+            src = src.reshape((-1, self._collection_size, self._num_src_points))
             _src = <double***>fill_pointer_array(src)
         if frac_mask is not None:
-            src_loc = self._interp_grid._src_field.location
-            num_src_points = self._interp_grid._src_field._basic_grid.get_data_size(src_loc)
-            frac_mask = frac_mask.reshape((-1, self._collection_size, num_src_points))
+            frac_mask = frac_mask.reshape((-1, self._collection_size, self._num_src_points))
             _frac_masks = <double***>fill_pointer_array(frac_mask)
 
-        tgt_loc = self._interp_grid._tgt_field.location
-        num_tgt_points = self._interp_grid._tgt_field._basic_grid.get_data_size(tgt_loc)
-        if tgt is None and num_tgt_points > 0:
-            tgt = _np.empty((self._collection_size, num_tgt_points), dtype=_np.double)
+        if tgt is None and self._num_tgt_points > 0:
+            tgt = _np.empty((self._collection_size, self._num_tgt_points), dtype=_np.double)
         if tgt is not None:
-            tgt = tgt.reshape(self._collection_size, num_tgt_points)
+            tgt = tgt.reshape(self._collection_size, self._num_tgt_points)
         _tgt = <double**>fill_pointer_array(tgt)
 
         # wait until put buffer is free
