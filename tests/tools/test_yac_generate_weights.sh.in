@@ -20,7 +20,7 @@ WEIGHT_FILE=test_yac_generate_weights.nc
            $GRID_DIR/icon_grid_0036_R02B04_O.nc \
            $GRID_DIR/icon_grid_0030_R02B03_G.nc \
            "conservative" \
-           "fixed,{\"value\":Infinity}" \
+           "fixed,{\"value\": 42}" \
            --output-file=$WEIGHT_FILE
 
 rm $WEIGHT_FILE
@@ -38,7 +38,6 @@ rm $WEIGHT_FILE
            --tgt-mask-valid-values 1 2 \
            --tgt-grid-name ATMO \
            "nnn,{\"n\": 3}" \
-           "fixed,{\"value\":Infinity}" \
            --output-file=$WEIGHT_FILE \
            --log-level DEBUG
 
