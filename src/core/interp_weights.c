@@ -19,6 +19,7 @@
 #include "utils_core.h"
 #include "interp_method_file.h"
 #include "interpolation_exchange.h"
+#include "collection_selection.h"
 
 #define YAC_YAXT_EXCHANGER_STR "YAC_YAXT_EXCHANGER"
 
@@ -4680,10 +4681,15 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
   double scaling_factor, double scaling_summand,
   char const * yaxt_exchanger_name, int is_source, int is_target) {
 
+  struct yac_collection_selection * collection_selection =
+    yac_collection_selection_new(collection_size, NULL);
+
   struct yac_interpolation * interp =
     yac_interpolation_new(
-      collection_size, frac_mask_fallback_value,
+      collection_selection, frac_mask_fallback_value,
       scaling_factor, scaling_summand);
+
+  yac_collection_selection_delete(collection_selection);
 
   MPI_Comm comm = weights->comm;
   int comm_size;

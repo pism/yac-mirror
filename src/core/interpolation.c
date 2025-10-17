@@ -19,7 +19,6 @@
 #include "interpolation_sum_mvp_at_src.h"
 #include "interpolation_sum_mvp_at_tgt.h"
 #include "yac_mpi_internal.h"
-#include "collection_selection.h"
 
 /**
  * @defgroup yac_interpolation_operators Interpolation Operators
@@ -48,8 +47,16 @@ struct yac_interpolation {
   struct yac_interpolation_type ** interps;
   size_t interp_count;
 
+  /**
+   * @brief Selection of field collections to which this interpolation applies.
+   *
+   * Defines which subset of source field collections is active in this
+   * interpolation. The target field layout, however, is always contiguous
+   * and of size `collection_size`, which matches the number of selected
+   * source collections.
+   */
+  struct yac_collection_selection * collection_selection;
   int is_source, is_target;
-  size_t collection_size;
 
   int ref_count;
 
@@ -60,8 +67,21 @@ struct yac_interpolation {
 };
 
 struct yac_interpolation * yac_interpolation_new(
-  size_t collection_size, double frac_mask_fallback_value,
-  double scale_factor, double scale_summand) {
+  struct yac_collection_selection const * collection_selection,
+  double frac_mask_fallback_value, double scale_factor, double scale_summand) {
+
+  YAC_ASSERT(
+    yac_collection_selection_get_collection_size(collection_selection) > 0,
+    "ERROR(yac_interpolation_new): "
+    "invalid collection_selection its size has to be > 0");
+  YAC_ASSERT_F(
+    isnormal(scale_factor) || (fabs(scale_factor) == 0.0),
+    "ERROR(yac_interpolation_new): scale_factor argument is not normale (%f)",
+    scale_factor);
+  YAC_ASSERT_F(
+    isnormal(scale_summand) || (fabs(scale_summand) == 0.0),
+    "ERROR(yac_interpolation_new): scale_summand argument is not normale (%f)",
+    scale_summand);
 
   struct yac_interpolation * interp = xmalloc(1 * sizeof(*interp));
 
@@ -70,7 +90,8 @@ struct yac_interpolation * yac_interpolation_new(
 
   interp->is_source = 0;
   interp->is_target = 0;
-  interp->collection_size = collection_size;
+   interp->collection_selection =
+     yac_collection_selection_copy(collection_selection);
 
   interp->ref_count = 1;
 
@@ -112,41 +133,27 @@ void yac_interpolation_add_fixed(
   struct yac_interpolation * interp, double value, size_t count,
   size_t * pos) {
 
-  struct yac_collection_selection * collection_selection =
-    yac_collection_selection_new(interp->collection_size, NULL);
-
   yac_interpolation_add(
     interp,
-    yac_interpolation_fixed_new(collection_selection, value, count, pos));
-
-  yac_collection_selection_delete(collection_selection);
+    yac_interpolation_fixed_new(
+      interp->collection_selection, value, count, pos));
 }
 
 void yac_interpolation_add_direct(
   struct yac_interpolation * interp, Xt_redist redist) {
 
-  struct yac_collection_selection * collection_selection =
-    yac_collection_selection_new(interp->collection_size, NULL);
-
   yac_interpolation_add(
-    interp, yac_interpolation_direct_new(collection_selection, redist));
-
-  yac_collection_selection_delete(collection_selection);
+    interp, yac_interpolation_direct_new(interp->collection_selection, redist));
 }
 
 void yac_interpolation_add_direct_mf(
   struct yac_interpolation * interp, Xt_redist * redists,
   size_t num_src_fields) {
 
-  struct yac_collection_selection * collection_selection =
-    yac_collection_selection_new(interp->collection_size, NULL);
-
   yac_interpolation_add(
     interp,
     yac_interpolation_direct_mf_new(
-      collection_selection, redists, num_src_fields));
-
-  yac_collection_selection_delete(collection_selection);
+      interp->collection_selection, redists, num_src_fields));
 }
 
 void yac_interpolation_add_sum_at_src(
@@ -155,17 +162,12 @@ void yac_interpolation_add_sum_at_src(
   size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields, Xt_redist result_redist) {
 
-  struct yac_collection_selection * collection_selection =
-    yac_collection_selection_new(interp->collection_size, NULL);
-
   yac_interpolation_add(
     interp,
     yac_interpolation_sum_mvp_at_src_new(
-      collection_selection, halo_redists, tgt_count, num_src_per_tgt, NULL,
-      src_field_idx, src_idx, num_src_fields, result_redist,
+      interp->collection_selection, halo_redists, tgt_count, num_src_per_tgt,
+      NULL, src_field_idx, src_idx, num_src_fields, result_redist,
       YAC_FRAC_MASK_VALUE_IS_VALID(interp->frac_mask_fallback_value)));
-
-  yac_collection_selection_delete(collection_selection);
 }
 
 void yac_interpolation_add_sum_at_tgt(
@@ -174,17 +176,12 @@ void yac_interpolation_add_sum_at_tgt(
   size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields) {
 
-  struct yac_collection_selection * collection_selection =
-    yac_collection_selection_new(interp->collection_size, NULL);
-
   yac_interpolation_add(
     interp,
     yac_interpolation_sum_mvp_at_tgt_new(
-      collection_selection, src_redists, tgt_pos, tgt_count, num_src_per_tgt,
-      NULL, src_field_idx, src_idx, num_src_fields,
+      interp->collection_selection, src_redists, tgt_pos, tgt_count,
+      num_src_per_tgt, NULL, src_field_idx, src_idx, num_src_fields,
       YAC_FRAC_MASK_VALUE_IS_VALID(interp->frac_mask_fallback_value)));
-
-  yac_collection_selection_delete(collection_selection);
 }
 
 void yac_interpolation_add_weight_sum_mvp_at_src(
@@ -193,17 +190,12 @@ void yac_interpolation_add_weight_sum_mvp_at_src(
   size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields, Xt_redist result_redist) {
 
-  struct yac_collection_selection * collection_selection =
-    yac_collection_selection_new(interp->collection_size, NULL);
-
   yac_interpolation_add(
     interp,
     yac_interpolation_sum_mvp_at_src_new(
-      collection_selection, halo_redists, tgt_count, num_src_per_tgt,
+      interp->collection_selection, halo_redists, tgt_count, num_src_per_tgt,
       weights, src_field_idx, src_idx, num_src_fields, result_redist,
       YAC_FRAC_MASK_VALUE_IS_VALID(interp->frac_mask_fallback_value)));
-
-  yac_collection_selection_delete(collection_selection);
 }
 
 void yac_interpolation_add_weight_sum_mvp_at_tgt(
@@ -212,17 +204,12 @@ void yac_interpolation_add_weight_sum_mvp_at_tgt(
   size_t * src_field_idx, size_t * src_idx,
   size_t num_src_fields) {
 
-  struct yac_collection_selection * collection_selection =
-    yac_collection_selection_new(interp->collection_size, NULL);
-
   yac_interpolation_add(
     interp,
     yac_interpolation_sum_mvp_at_tgt_new(
-      collection_selection, src_redists, tgt_pos, tgt_count, num_src_per_tgt,
-      weights, src_field_idx, src_idx, num_src_fields,
+      interp->collection_selection, src_redists, tgt_pos, tgt_count,
+      num_src_per_tgt, weights, src_field_idx, src_idx, num_src_fields,
       YAC_FRAC_MASK_VALUE_IS_VALID(interp->frac_mask_fallback_value)));
-
-  yac_collection_selection_delete(collection_selection);
 }
 
 struct yac_interpolation * yac_interpolation_copy(
@@ -230,7 +217,7 @@ struct yac_interpolation * yac_interpolation_copy(
 
   struct yac_interpolation * interp_copy =
     yac_interpolation_new(
-      interp->collection_size, interp->frac_mask_fallback_value,
+      interp->collection_selection, interp->frac_mask_fallback_value,
       interp->scale_factor, interp->scale_summand);
 
   interp_copy->interps =
@@ -405,6 +392,7 @@ void yac_interpolation_delete(struct yac_interpolation * interp) {
 
   for (size_t i = 0; i < interp->interp_count; ++i)
     interp->interps[i]->vtable->delete(interp->interps[i]);
+  yac_collection_selection_delete(interp->collection_selection);
   free(interp->interps);
   free(interp);
 }

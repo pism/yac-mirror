@@ -55,11 +55,18 @@ extern double const YAC_FRAC_MASK_UNDEF; //!< Value indicating that fractional
    (((value) != YAC_FRAC_MASK_UNDEF) && ((value) != YAC_FRAC_MASK_NO_VALUE)))
 
 struct yac_interpolation;
+struct yac_collection_selection;
 
 /**
  * @brief Create a new interpolation object.
  *
- * @param[in] collection_size          Number of field collections handled.
+ * This constructor initializes a new interpolation structure operating on
+ * the provided source collection selection. The target field space is
+ * assumed to be contiguous with a collection size equal to the number of
+ * selected source collections.
+ *
+ * @param[in] collection_selection     Selection of field collections to which this
+ *                                     interpolation applies. Must not be NULL.
  * @param[in] frac_mask_fallback_value Value to be assigned to target points whose
  *                                     sum of fractional mask values of all
  *                                     contributing source points is zero.\n
@@ -74,10 +81,16 @@ struct yac_interpolation;
  *                                     fixed value).
  *
  * @return Newly allocated interpolation object.
+ *
+ * @remarks
+ *   - The `collection_selection` applies exclusively to the **source** side.
+ *   - The **target** side always assumes a contiguous field collection layout,
+ *     with size equal to
+ *     `yac_collection_selection_get_size(collection_selection)`.
  */
 struct yac_interpolation * yac_interpolation_new(
-  size_t collection_size, double frac_mask_fallback_value,
-  double scale_factor, double scale_summand);
+  struct yac_collection_selection const * collection_selection,
+  double frac_mask_fallback_value, double scale_factor, double scale_summand);
 
 /**
  * @brief Increase the reference count of an interpolation.

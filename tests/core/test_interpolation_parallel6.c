@@ -10,6 +10,7 @@
 #include "tests.h"
 #include "test_common.h"
 #include "interpolation.h"
+#include "collection_selection.h"
 
 /** \file test_interpolation_parallel6.c
  *  \test
@@ -26,12 +27,14 @@
 static int utest_check_interpolation(
   struct yac_interpolation * interp,
   double * src_data_raw, size_t num_src_fields, size_t src_field_size,
-  double * ref_tgt_data_raw, size_t tgt_field_size, size_t collection_size);
+  double * ref_tgt_data_raw, size_t tgt_field_size, size_t src_collection_size,
+  struct yac_collection_selection * collection_selection);
 static int utest_check_interpolation_frac(
   struct yac_interpolation * interp,
   double * src_data_raw, double * src_frac_mask_raw,
   size_t num_src_fields, size_t src_field_size,
-  double * ref_tgt_data_raw, size_t tgt_field_size, size_t collection_size);
+  double * ref_tgt_data_raw, size_t tgt_field_size, size_t src_collection_size,
+  struct yac_collection_selection * collection_selection);
 
 int main(void) {
 
@@ -73,9 +76,11 @@ int main(void) {
            scaling_summand_idx < NUM_SCALING_SUMMAND; ++scaling_summand_idx) {
 
         enum {collection_size = 1};
+        struct yac_collection_selection * collection_selection =
+          yac_collection_selection_new(collection_size, NULL);
         struct yac_interpolation * interp =
           yac_interpolation_new(
-            collection_size, YAC_FRAC_MASK_NO_VALUE,
+            collection_selection, YAC_FRAC_MASK_NO_VALUE,
             scaling_factors[scaling_factor_idx],
             scaling_summand[scaling_summand_idx]);
         for (int i = 0; i < num_fixed_values; ++i)
@@ -91,10 +96,12 @@ int main(void) {
 
         if (utest_check_interpolation(
               interp, src_data_raw, num_src_fields, src_field_size,
-              &ref_tgt_data_raw[0][0], tgt_field_size, collection_size))
+              &ref_tgt_data_raw[0][0], tgt_field_size,
+              collection_size, collection_selection))
           PUT_ERR("ERROR in yac_interpolation_add_fixed");
 
         yac_interpolation_delete(interp);
+        yac_collection_selection_delete(collection_selection);
       }
     }
   }
@@ -123,43 +130,66 @@ int main(void) {
     xt_idxlist_delete(dst_idxlist);
     xt_idxlist_delete(src_idxlist);
 
-    for (int scaling_factor_idx = 0;
-         scaling_factor_idx < NUM_SCALING_FACTORS; ++scaling_factor_idx) {
-      for (int scaling_summand_idx = 0;
-           scaling_summand_idx < NUM_SCALING_SUMMAND; ++scaling_summand_idx) {
+    // collection selection configurations
+    struct {
+      size_t N;
+      size_t * indices;
+    } collection_selection_configs[] =
+      {{.N = 3, .indices = (size_t[]){0, 2, 3}},
+      {.N = 4, .indices = (size_t[]){0, 1, 2, 3}},
+      {.N = 2, .indices = NULL}};
+    enum {
+      NUM_COLL_SEL_CONFIGS =
+        sizeof(collection_selection_configs)/
+        sizeof(collection_selection_configs[0]) };
 
-        enum {collection_size = 1};
-        struct yac_interpolation * interp =
-          yac_interpolation_new(
-            collection_size, YAC_FRAC_MASK_NO_VALUE,
-            scaling_factors[scaling_factor_idx],
-            scaling_summand[scaling_summand_idx]);
-        yac_interpolation_add_direct(interp, redist);
+    // loop over collection selections
+    for (size_t sel_idx = 0; sel_idx < NUM_COLL_SEL_CONFIGS; ++sel_idx) {
 
-        enum {num_src_fields = 1};
-        size_t const src_field_size[num_procs] = {4,4,0,0};
-        double src_data_raw[num_procs][num_src_fields][4] =
-          {{{0,1,2,3}},{{4,5,6,7}},{{-1}},{{-1}}};
-        size_t const tgt_field_size[num_procs] = {0,4,4,0};
-        double ref_tgt_data_raw[num_procs][collection_size][4] =
-          {{{UNSET}},
-           {{SCALE(0),SCALE(2),UNSET,UNSET}},
-           {{SCALE(0),SCALE(4),SCALE(2),SCALE(6)}},
-           {{UNSET}}};
+      struct yac_collection_selection * collection_selection =
+        yac_collection_selection_new(
+          collection_selection_configs[sel_idx].N,
+          collection_selection_configs[sel_idx].indices);
 
-        if (utest_check_interpolation(
-              interp,
-              (src_field_size[comm_rank] > 0)?
-                (&src_data_raw[comm_rank][0][0]):NULL,
-              num_src_fields, src_field_size[comm_rank],
-              (tgt_field_size[comm_rank] > 0)?
-                (&ref_tgt_data_raw[comm_rank][0][0]):NULL,
-              tgt_field_size[comm_rank], collection_size))
-          PUT_ERR("ERROR in yac_interpolation_add_direct");
+      for (int scaling_factor_idx = 0;
+          scaling_factor_idx < NUM_SCALING_FACTORS; ++scaling_factor_idx) {
+        for (int scaling_summand_idx = 0;
+            scaling_summand_idx < NUM_SCALING_SUMMAND; ++scaling_summand_idx) {
 
-        yac_interpolation_delete(interp);
-      }
-    }
+          struct yac_interpolation * interp =
+            yac_interpolation_new(
+              collection_selection, YAC_FRAC_MASK_NO_VALUE,
+              scaling_factors[scaling_factor_idx],
+              scaling_summand[scaling_summand_idx]);
+          yac_interpolation_add_direct(interp, redist);
+
+          enum {NUM_SRC_FIELDS = 1, SRC_COLLECTION_SIZE = 5};
+          size_t const src_field_size[num_procs] = {4,4,0,0};
+          double src_data_raw[num_procs][NUM_SRC_FIELDS][4] =
+            {{{0,1,2,3}},{{4,5,6,7}},{{-1}},{{-1}}};
+          size_t const tgt_field_size[num_procs] = {0,4,4,0};
+          double ref_tgt_data_raw[num_procs][4] =
+            {{UNSET},
+             {SCALE(0),SCALE(2),UNSET,UNSET},
+             {SCALE(0),SCALE(4),SCALE(2),SCALE(6)},
+             {UNSET}};
+
+          if (utest_check_interpolation(
+                interp,
+                (src_field_size[comm_rank] > 0)?
+                  (&src_data_raw[comm_rank][0][0]):NULL,
+                NUM_SRC_FIELDS, src_field_size[comm_rank],
+                (tgt_field_size[comm_rank] > 0)?
+                  (&ref_tgt_data_raw[comm_rank][0]):NULL,
+                tgt_field_size[comm_rank], SRC_COLLECTION_SIZE,
+                collection_selection))
+            PUT_ERR("ERROR in yac_interpolation_add_direct");
+
+          yac_interpolation_delete(interp);
+        } // NUM_SCALING_SUMMAND
+      } // NUM_SCALING_FACTORS
+      yac_collection_selection_delete(collection_selection);
+    } // NUM_COLL_SEL_CONFIGS
     xt_redist_delete(redist);
   }
 
@@ -193,9 +223,11 @@ int main(void) {
            scaling_summand_idx < NUM_SCALING_SUMMAND; ++scaling_summand_idx) {
 
         enum {collection_size = 1};
+        struct yac_collection_selection * collection_selection =
+          yac_collection_selection_new(collection_size, NULL);
         struct yac_interpolation * interp =
           yac_interpolation_new(
-            collection_size, FRAC_MASK_VALUE,
+            collection_selection, FRAC_MASK_VALUE,
             scaling_factors[scaling_factor_idx],
             scaling_summand[scaling_summand_idx]);
         yac_interpolation_add_direct(interp, redist);
@@ -222,10 +254,12 @@ int main(void) {
               num_src_fields, src_field_size[comm_rank],
               (tgt_field_size[comm_rank] > 0)?
                 (&ref_tgt_data_raw[comm_rank][0][0]):NULL,
-              tgt_field_size[comm_rank], collection_size))
+              tgt_field_size[comm_rank], collection_size,
+              collection_selection))
           PUT_ERR("ERROR in yac_interpolation_add_direct");
 
         yac_interpolation_delete(interp);
+        yac_collection_selection_delete(collection_selection);
       }
     }
     xt_redist_delete(redist);
@@ -276,9 +310,11 @@ int main(void) {
            scaling_summand_idx < NUM_SCALING_SUMMAND; ++scaling_summand_idx) {
 
         enum {collection_size = 1};
+        struct yac_collection_selection * collection_selection =
+          yac_collection_selection_new(collection_size, NULL);
         struct yac_interpolation * interp =
           yac_interpolation_new(
-            collection_size, YAC_FRAC_MASK_NO_VALUE,
+            collection_selection, YAC_FRAC_MASK_NO_VALUE,
             scaling_factors[scaling_factor_idx],
             scaling_summand[scaling_summand_idx]);
         yac_interpolation_add_direct_mf(interp, redists, num_src_fields);
@@ -303,10 +339,12 @@ int main(void) {
               num_src_fields, src_field_size[comm_rank],
               (tgt_field_size[comm_rank] > 0)?
                 (&ref_tgt_data_raw[comm_rank][0][0]):NULL,
-              tgt_field_size[comm_rank], collection_size))
+              tgt_field_size[comm_rank], collection_size,
+              collection_selection))
           PUT_ERR("ERROR in yac_interpolation_add_direct_mf");
 
         yac_interpolation_delete(interp);
+        yac_collection_selection_delete(collection_selection);
       }
     }
     xt_redist_delete(redists[1]);
@@ -358,9 +396,11 @@ int main(void) {
            scaling_summand_idx < NUM_SCALING_SUMMAND; ++scaling_summand_idx) {
 
         enum {collection_size = 1};
+        struct yac_collection_selection * collection_selection =
+          yac_collection_selection_new(collection_size, NULL);
         struct yac_interpolation * interp =
           yac_interpolation_new(
-            collection_size, FRAC_MASK_VALUE,
+            collection_selection, FRAC_MASK_VALUE,
             scaling_factors[scaling_factor_idx],
             scaling_summand[scaling_summand_idx]);
         yac_interpolation_add_direct_mf(interp, redists, num_src_fields);
@@ -392,10 +432,12 @@ int main(void) {
               num_src_fields, src_field_size[comm_rank],
               (tgt_field_size[comm_rank] > 0)?
                 (&ref_tgt_data_raw[comm_rank][0][0]):NULL,
-              tgt_field_size[comm_rank], collection_size))
+              tgt_field_size[comm_rank], collection_size,
+              collection_selection))
           PUT_ERR("ERROR in yac_interpolation_add_direct_mf");
 
         yac_interpolation_delete(interp);
+        yac_collection_selection_delete(collection_selection);
       }
     }
     xt_redist_delete(redists[1]);
@@ -518,9 +560,11 @@ int main(void) {
         for (int with_weights = 0; with_weights < 2; ++with_weights) {
 
           enum {collection_size = 1};
+          struct yac_collection_selection * collection_selection =
+            yac_collection_selection_new(collection_size, NULL);
           struct yac_interpolation * interp =
             yac_interpolation_new(
-              collection_size, YAC_FRAC_MASK_NO_VALUE,
+              collection_selection, YAC_FRAC_MASK_NO_VALUE,
               scaling_factors[scaling_factor_idx],
               scaling_summand[scaling_summand_idx]);
           if (with_weights) {
@@ -563,11 +607,13 @@ int main(void) {
                 interp, &src_data_raw[comm_rank][0][0],
                 num_src_fields, src_field_size,
                 &ref_tgt_data_raw[with_weights][comm_rank][0][0],
-                tgt_field_size[comm_rank], collection_size))
+                tgt_field_size[comm_rank], collection_size,
+                collection_selection))
             PUT_ERR("ERROR in yac_interpolation_add_sum_at_src/"
                     "yac_interpolation_add_weight_sum_mvp_at_src");
 
           yac_interpolation_delete(interp);
+          yac_collection_selection_delete(collection_selection);
         }
       }
     }
@@ -694,9 +740,11 @@ int main(void) {
         for (int with_weights = 0; with_weights < 2; ++with_weights) {
 
           enum {collection_size = 1};
+          struct yac_collection_selection * collection_selection =
+            yac_collection_selection_new(collection_size, NULL);
           struct yac_interpolation * interp =
             yac_interpolation_new(
-              collection_size, FRAC_MASK_VALUE,
+              collection_selection, FRAC_MASK_VALUE,
               scaling_factors[scaling_factor_idx],
               scaling_summand[scaling_summand_idx]);
           if (with_weights) {
@@ -753,11 +801,13 @@ int main(void) {
                 &src_frac_mask_raw[comm_rank][0][0],
                 num_src_fields, src_field_size,
                 &ref_tgt_data_raw[with_weights][comm_rank][0][0],
-                tgt_field_size[comm_rank], collection_size))
+                tgt_field_size[comm_rank], collection_size,
+                collection_selection))
             PUT_ERR("ERROR in yac_interpolation_add_sum_at_src/"
                     "yac_interpolation_add_weight_sum_mvp_at_src frac");
 
           yac_interpolation_delete(interp);
+          yac_collection_selection_delete(collection_selection);
         }
       }
     }
@@ -867,9 +917,11 @@ int main(void) {
         for (int with_weights = 0; with_weights < 2; ++with_weights) {
 
           enum {collection_size = 1};
+          struct yac_collection_selection * collection_selection =
+            yac_collection_selection_new(collection_size, NULL);
           struct yac_interpolation * interp =
             yac_interpolation_new(
-              collection_size, YAC_FRAC_MASK_NO_VALUE,
+              collection_selection, YAC_FRAC_MASK_NO_VALUE,
               scaling_factors[scaling_factor_idx],
               scaling_summand[scaling_summand_idx]);
           if (with_weights) {
@@ -911,11 +963,13 @@ int main(void) {
                 interp, &src_data_raw[comm_rank][0][0],
                 num_src_fields, src_field_size,
                 &ref_tgt_data_raw[with_weights][comm_rank][0][0],
-                tgt_field_size[comm_rank], collection_size))
+                tgt_field_size[comm_rank], collection_size,
+                collection_selection))
             PUT_ERR("ERROR in yac_interpolation_add_sum_at_tgt/"
                     "yac_interpolation_add_weight_sum_mvp_at_tgt");
 
           yac_interpolation_delete(interp);
+          yac_collection_selection_delete(collection_selection);
         }
       }
     }
@@ -1026,9 +1080,11 @@ int main(void) {
         for (int with_weights = 0; with_weights < 2; ++with_weights) {
 
           enum {collection_size = 1};
+          struct yac_collection_selection * collection_selection =
+            yac_collection_selection_new(collection_size, NULL);
           struct yac_interpolation * interp =
             yac_interpolation_new(
-              collection_size, FRAC_MASK_VALUE,
+              collection_selection, FRAC_MASK_VALUE,
               scaling_factors[scaling_factor_idx],
               scaling_summand[scaling_summand_idx]);
           if (with_weights) {
@@ -1085,11 +1141,13 @@ int main(void) {
                 &src_frac_mask_raw[comm_rank][0][0],
                 num_src_fields, src_field_size,
                 &ref_tgt_data_raw[with_weights][comm_rank][0][0],
-                tgt_field_size[comm_rank], collection_size))
+                tgt_field_size[comm_rank], collection_size,
+                collection_selection))
             PUT_ERR("ERROR in yac_interpolation_add_sum_at_tgt/"
                     "yac_interpolation_add_weight_sum_mvp_at_tgt frac");
 
           yac_interpolation_delete(interp);
+          yac_collection_selection_delete(collection_selection);
         }
       }
     }
@@ -1106,10 +1164,13 @@ int main(void) {
     enum {COLLECTION_SIZE = 1};
     double const scaling_factor = 1.0;
     double const scaling_summand = 0.0;
+    struct yac_collection_selection * collection_selection =
+      yac_collection_selection_new(COLLECTION_SIZE, NULL);
     struct yac_interpolation * interp =
       yac_interpolation_new(
-        COLLECTION_SIZE, YAC_FRAC_MASK_NO_VALUE,
+        collection_selection, YAC_FRAC_MASK_NO_VALUE,
         scaling_factor, scaling_summand);
+    yac_collection_selection_delete(collection_selection);
 
     // fixed:
     // pos "0" at rank "0" is set to 0.0
@@ -1224,11 +1285,11 @@ static int check_tgt_data(
 
   int diff_count = 0;
   if (tgt_data != NULL)
-    for (size_t i = 0; i < collection_size;
-        ++i, ref_tgt_data_raw += tgt_field_size)
+    for (size_t i = 0; i < collection_size; ++i)
       for (size_t j = 0; j < tgt_field_size; ++j)
         if (fabs(tgt_data[i][j] - ref_tgt_data_raw[j]) > 1e-9)
           ++diff_count;
+
   return diff_count;
 }
 
@@ -1332,32 +1393,36 @@ static int utest_check_interpolation_execute_frac(
 static int utest_check_interpolation(
   struct yac_interpolation * interp,
   double * src_data_raw, size_t num_src_fields, size_t src_field_size,
-  double * ref_tgt_data_raw, size_t tgt_field_size, size_t collection_size) {
+  double * ref_tgt_data_raw, size_t tgt_field_size, size_t src_collection_size,
+  struct yac_collection_selection * collection_selection) {
 
   // generate source input data pointers
   double *** src_data = NULL;
   if (src_data_raw != NULL) {
-    src_data = xmalloc(collection_size * sizeof(src_data));
+    src_data = xmalloc(src_collection_size * sizeof(src_data));
     double ** src_field_data =
-      xmalloc(collection_size * num_src_fields * sizeof(*src_field_data));
-    for (size_t i = 0; i < collection_size;
+      xmalloc(src_collection_size * num_src_fields * sizeof(*src_field_data));
+    for (size_t i = 0; i < src_collection_size;
          ++i, src_field_data += num_src_fields) {
       src_data[i] = src_field_data;
-      for (size_t j = 0; j < num_src_fields;
-           ++j, src_data_raw += src_field_size)
-        src_data[i][j] = src_data_raw;
+      for (size_t j = 0, src_field_offset = 0; j < num_src_fields;
+           ++j, src_field_offset += src_field_size)
+        src_data[i][j] = src_data_raw + src_field_offset;
     }
   }
 
   // generate target input data pointers
+  size_t tgt_collection_size =
+    yac_collection_selection_get_collection_size(collection_selection);
   double ** tgt_data = NULL;
   if (ref_tgt_data_raw != NULL) {
     double * tgt_data_raw =
-      xmalloc(collection_size * tgt_field_size * sizeof(*tgt_data_raw));
-    for (size_t i = 0; i < collection_size * tgt_field_size; ++i)
+      xmalloc(tgt_collection_size * tgt_field_size * sizeof(*tgt_data_raw));
+    for (size_t i = 0; i < tgt_collection_size * tgt_field_size; ++i)
       tgt_data_raw[i] = UNSET;
-    tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
-    for (size_t i = 0; i < collection_size; ++i, tgt_data_raw += tgt_field_size)
+    tgt_data = xmalloc(tgt_collection_size * sizeof(*tgt_data));
+    for (size_t i = 0; i < tgt_collection_size; ++i,
+         tgt_data_raw += tgt_field_size)
       tgt_data[i] = tgt_data_raw;
   }
 
@@ -1365,13 +1430,13 @@ static int utest_check_interpolation(
   int diff_count =
     utest_check_interpolation_execute(
       interp, src_data, tgt_data, ref_tgt_data_raw,
-      tgt_field_size, collection_size);
+      tgt_field_size, tgt_collection_size);
 
   struct yac_interpolation * interp_copy = yac_interpolation_copy(interp);
   diff_count +=
     utest_check_interpolation_execute(
       interp, src_data, tgt_data, ref_tgt_data_raw,
-      tgt_field_size, collection_size);
+      tgt_field_size, tgt_collection_size);
   yac_interpolation_delete(interp_copy);
 
   // clean up
@@ -1391,41 +1456,45 @@ static int utest_check_interpolation_frac(
   struct yac_interpolation * interp,
   double * src_data_raw, double * src_frac_mask_raw,
   size_t num_src_fields, size_t src_field_size,
-  double * ref_tgt_data_raw, size_t tgt_field_size, size_t collection_size) {
+  double * ref_tgt_data_raw, size_t tgt_field_size, size_t src_collection_size,
+  struct yac_collection_selection * collection_selection) {
 
   // generate source input data pointers
   double *** src_data = NULL;
   if (src_data_raw != NULL) {
-    src_data = xmalloc(collection_size * sizeof(src_data));
+    src_data = xmalloc(src_collection_size * sizeof(src_data));
     double ** src_field_data =
-      xmalloc(collection_size * num_src_fields * sizeof(*src_field_data));
-    for (size_t i = 0; i < collection_size;
+      xmalloc(src_collection_size * num_src_fields * sizeof(*src_field_data));
+    for (size_t i = 0; i < src_collection_size;
          ++i, src_field_data += num_src_fields) {
       src_data[i] = src_field_data;
-      for (size_t j = 0; j < num_src_fields;
-           ++j, src_data_raw += src_field_size)
-        src_data[i][j] = src_data_raw;
+      for (size_t j = 0, src_field_offset = 0; j < num_src_fields;
+           ++j, src_field_offset += src_field_size)
+        src_data[i][j] = src_data_raw + src_field_offset;
     }
   }
 
   // generate source fractional mask data pointers
+  size_t tgt_collection_size =
+    yac_collection_selection_get_collection_size(collection_selection);
   double *** src_frac_data = NULL;
   if (src_frac_mask_raw != NULL) {
-    src_frac_data = xmalloc(collection_size * sizeof(src_frac_data));
+    src_frac_data = xmalloc(tgt_collection_size * sizeof(src_frac_data));
     double ** src_frac_mask_data =
-      xmalloc(collection_size * num_src_fields * sizeof(*src_frac_mask_data));
-    for (size_t i = 0; i < collection_size;
+      xmalloc(
+        tgt_collection_size * num_src_fields * sizeof(*src_frac_mask_data));
+    for (size_t i = 0; i < tgt_collection_size;
          ++i, src_frac_mask_data += num_src_fields) {
       src_frac_data[i] = src_frac_mask_data;
-      for (size_t j = 0; j < num_src_fields;
-           ++j, src_frac_mask_raw += src_field_size)
-        src_frac_data[i][j] = src_frac_mask_raw;
+      for (size_t j = 0, src_field_offset = 0; j < num_src_fields;
+           ++j, src_field_offset += src_field_size)
+        src_frac_data[i][j] = src_frac_mask_raw + src_field_offset;
     }
   }
 
   // apply fractional mask to source data
   if ((src_data != NULL) && (src_frac_data != NULL))
-    for (size_t i = 0; i < collection_size; ++i)
+    for (size_t i = 0; i < src_collection_size; ++i)
       for (size_t j = 0; j < num_src_fields; ++j)
         for (size_t k = 0; k < src_field_size; ++k)
           src_data[i][j][k] *= src_frac_data[i][j][k];
@@ -1434,11 +1503,12 @@ static int utest_check_interpolation_frac(
   double ** tgt_data = NULL;
   if (ref_tgt_data_raw != NULL) {
     double * tgt_data_raw =
-      xmalloc(collection_size * tgt_field_size * sizeof(*tgt_data_raw));
-    for (size_t i = 0; i < collection_size * tgt_field_size; ++i)
+      xmalloc(tgt_collection_size * tgt_field_size * sizeof(*tgt_data_raw));
+    for (size_t i = 0; i < tgt_collection_size * tgt_field_size; ++i)
       tgt_data_raw[i] = UNSET;
-    tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
-    for (size_t i = 0; i < collection_size; ++i, tgt_data_raw += tgt_field_size)
+    tgt_data = xmalloc(tgt_collection_size * sizeof(*tgt_data));
+    for (size_t i = 0; i < tgt_collection_size;
+         ++i, tgt_data_raw += tgt_field_size)
       tgt_data[i] = tgt_data_raw;
   }
 
@@ -1446,13 +1516,13 @@ static int utest_check_interpolation_frac(
   int diff_count =
     utest_check_interpolation_execute_frac(
       interp, src_data, src_frac_data, tgt_data, ref_tgt_data_raw,
-      tgt_field_size, collection_size);
+      tgt_field_size, tgt_collection_size);
 
   struct yac_interpolation * interp_copy = yac_interpolation_copy(interp);
   diff_count +=
     utest_check_interpolation_execute_frac(
       interp, src_data, src_frac_data, tgt_data, ref_tgt_data_raw,
-      tgt_field_size, collection_size);
+      tgt_field_size, tgt_collection_size);
   yac_interpolation_delete(interp_copy);
 
   // clean up
