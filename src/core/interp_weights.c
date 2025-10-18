@@ -4675,22 +4675,18 @@ static Xt_config get_redist_config(
   return redist_config;
 }
 
-struct yac_interpolation * yac_interp_weights_get_interpolation(
-  struct yac_interp_weights * weights,
+static struct yac_interpolation * yac_interp_weights_get_interpolation_(
+  struct yac_interp_weights const * weights,
   enum yac_interp_weights_reorder_type reorder,
-  size_t collection_size, double frac_mask_fallback_value,
+  struct yac_collection_selection const * collection_selection,
+  double frac_mask_fallback_value,
   double scaling_factor, double scaling_summand,
   char const * yaxt_exchanger_name, int is_source, int is_target) {
-
-  struct yac_collection_selection * collection_selection =
-    yac_collection_selection_new(collection_size, NULL);
 
   struct yac_interpolation * interp =
     yac_interpolation_new(
       collection_selection, frac_mask_fallback_value,
       scaling_factor, scaling_summand);
-
-  yac_collection_selection_delete(collection_selection);
 
   MPI_Comm comm = weights->comm;
   int comm_size;
@@ -4733,14 +4729,16 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
       (int)WEIGHT_STENCIL_TYPE_SIZE, YAC_MPI_SIZE_T, MPI_SUM, comm), comm);
 
   { // check whether the collection_size is consistant across all processes
-    size_t max_collection_size = collection_size;
+    size_t local_collection_size =
+      yac_collection_selection_get_collection_size(collection_selection);
+    size_t max_collection_size;
     yac_mpi_call(
       MPI_Allreduce(
-        MPI_IN_PLACE, &max_collection_size, 1, YAC_MPI_SIZE_T, MPI_MAX, comm),
-      comm);
+        &local_collection_size, &max_collection_size, 1, YAC_MPI_SIZE_T,
+        MPI_MAX, comm), comm);
     YAC_ASSERT(
-      (size_t)max_collection_size == collection_size,
-      "ERROR(yac_interp_weights_get_interpolation): "
+      (size_t)max_collection_size == local_collection_size,
+      "ERROR(yac_interp_weights_get_interpolation_): "
       "mismatching collection sizes")
   }
 
@@ -4832,6 +4830,44 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
   xt_config_delete(redist_config);
 
   return interp;
+}
+
+struct yac_interpolation * yac_interp_weights_get_interpolation(
+  struct yac_interp_weights * weights,
+  enum yac_interp_weights_reorder_type reorder,
+  size_t collection_size, double frac_mask_fallback_value,
+  double scaling_factor, double scaling_summand,
+  char const * yaxt_exchanger_name, int is_source, int is_target) {
+
+  struct yac_collection_selection * collection_selection =
+    yac_collection_selection_new(collection_size, NULL);
+
+  struct yac_interpolation * interpolation =
+    yac_interp_weights_get_interpolation_(
+      weights, reorder, collection_selection, frac_mask_fallback_value,
+      scaling_factor, scaling_summand, yaxt_exchanger_name,
+      is_source, is_target);
+
+  yac_collection_selection_delete(collection_selection);
+
+  return interpolation;
+}
+
+struct yac_interpolation *  yac_interp_weights_get_interpolation_ext(
+  struct yac_interp_weights const * weights,
+  struct yac_interpolation_gen_config const * config,
+  int is_source, int is_target) {
+
+  return
+    yac_interp_weights_get_interpolation_(
+      weights,
+      yac_interpolation_gen_config_get_reorder(config),
+      yac_interpolation_gen_config_get_collection_selection(config),
+      yac_interpolation_gen_config_get_frac_mask_fallback_value(config),
+      yac_interpolation_gen_config_get_scaling_factor(config),
+      yac_interpolation_gen_config_get_scaling_summand(config),
+      yac_interpolation_gen_config_get_yaxt_exchanger_name(config),
+      is_source, is_target);
 }
 
 static Xt_redist * generate_src_field_exchange_redists(
@@ -5172,14 +5208,20 @@ static void interpolation_raw_add_sum(
     (struct yac_interpolation_raw *)interp_raw, redist_config);
 }
 
-void yac_interp_weights_get_interpolation_raw(
-  struct yac_interp_weights * weights,
-  size_t collection_size, double frac_mask_fallback_value,
+static void yac_interp_weights_get_interpolation_raw_(
+  struct yac_interp_weights const * weights,
+  struct yac_collection_selection const * collection_selection,
+  double frac_mask_fallback_value,
   double scaling_factor, double scaling_summand,
   char const * yaxt_exchanger_name,
   struct yac_interpolation_exchange ** interpolation_exchange,
   struct yac_interp_weights_data * interp_weights_data,
   int is_source, int is_target) {
+
+  YAC_ASSERT(
+    yac_collection_selection_is_contiguous(collection_selection),
+    "ERROR(yac_interp_weights_get_interpolation_raw_): "
+    "non-contiguous selections are not supported for raw interpolation");
 
   struct yac_interpolation_raw interpolation_raw;
 
@@ -5229,14 +5271,16 @@ void yac_interp_weights_get_interpolation_raw(
       (int)WEIGHT_STENCIL_TYPE_SIZE, YAC_MPI_SIZE_T, MPI_SUM, comm), comm);
 
   { // check whether the collection_size is consistant across all processes
-    size_t max_collection_size = collection_size;
+    size_t local_collection_size =
+      yac_collection_selection_get_collection_size(collection_selection);
+    size_t max_collection_size;
     yac_mpi_call(
       MPI_Allreduce(
-        MPI_IN_PLACE, &max_collection_size, 1, YAC_MPI_SIZE_T, MPI_MAX, comm),
-      comm);
+        &local_collection_size, &max_collection_size, 1, YAC_MPI_SIZE_T,
+        MPI_MAX, comm), comm);
     YAC_ASSERT(
-      (size_t)max_collection_size == collection_size,
-      "ERROR(yac_interp_weights_get_interpolation_raw): "
+      (size_t)max_collection_size == local_collection_size,
+      "ERROR(yac_interp_weights_get_interpolation_raw_): "
       "mismatching collection sizes")
   }
 
@@ -5335,8 +5379,8 @@ void yac_interp_weights_get_interpolation_raw(
   *interpolation_exchange =
     yac_interpolation_exchange_new(
       redists, interpolation_raw.interp_weights_data.num_src_fields,
-      collection_size, with_frac_mask,
-      "yac_interp_weights_get_interpolation_raw");
+      yac_collection_selection_get_collection_size(collection_selection),
+      with_frac_mask, "yac_interp_weights_get_interpolation_raw_");
   *interp_weights_data = interpolation_raw.interp_weights_data;
 
   if (redists != NULL) {
@@ -5351,6 +5395,43 @@ void yac_interp_weights_get_interpolation_raw(
     interpolation_raw.interp_weights_data.num_src_fields);
 
   xt_config_delete(redist_config);
+}
+
+void yac_interp_weights_get_interpolation_raw(
+  struct yac_interp_weights * weights,
+  size_t collection_size, double frac_mask_fallback_value,
+  double scaling_factor, double scaling_summand,
+  char const * yaxt_exchanger_name,
+  struct yac_interpolation_exchange ** interpolation_exchange,
+  struct yac_interp_weights_data * interp_weights_data,
+  int is_source, int is_target) {
+
+  struct yac_collection_selection * collection_selection =
+    yac_collection_selection_new(collection_size, NULL);
+
+  yac_interp_weights_get_interpolation_raw_(
+    weights, collection_selection, frac_mask_fallback_value,
+    scaling_factor, scaling_summand, yaxt_exchanger_name,
+    interpolation_exchange, interp_weights_data, is_source, is_target);
+
+  yac_collection_selection_delete(collection_selection);
+}
+
+void yac_interp_weights_get_interpolation_raw_ext(
+  struct yac_interp_weights const * weights,
+  struct yac_interpolation_gen_config const * config,
+  struct yac_interpolation_exchange ** interpolation_exchange,
+  struct yac_interp_weights_data * interp_weights_data,
+  int is_source, int is_target) {
+
+  yac_interp_weights_get_interpolation_raw_(
+    weights,
+    yac_interpolation_gen_config_get_collection_selection(config),
+    yac_interpolation_gen_config_get_frac_mask_fallback_value(config),
+    yac_interpolation_gen_config_get_scaling_factor(config),
+    yac_interpolation_gen_config_get_scaling_summand(config),
+    yac_interpolation_gen_config_get_yaxt_exchanger_name(config),
+    interpolation_exchange, interp_weights_data, is_source, is_target);
 }
 
 struct yac_interpolation * yac_interp_weights_get_interpolation_f2c(

@@ -20,6 +20,7 @@
 #include "dist_grid_utils.h"
 #include "io_utils.h"
 #include "interpolation_exchange.h"
+#include "interpolation_gen_config.h"
 
 /** \file test_interp_weights_parallel.c
  *  \test
@@ -3631,36 +3632,43 @@ static int utest_check_results_ref(
   int err_count = 0;
 
   size_t collection_size = 1;
-  double frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE;
   double scale_factors[] = {1.0, -1.0, 0.5};
   double scale_summands[] = {0.0, -1.0, 10.0};
   char const * yaxt_exchangers[] = {NULL, "irecv_isend"};
 
+  struct yac_interpolation_gen_config * interp_gen_config =
+    yac_interpolation_gen_config_new();
+  yac_interpolation_gen_config_set_reorder(
+    interp_gen_config, reorder_type);
+  yac_interpolation_gen_config_set_collection_size(
+    interp_gen_config, collection_size);
+
   for (size_t scale_factor_idx = 0;
        scale_factor_idx < sizeof(scale_factors) / sizeof(scale_factors[0]);
        ++scale_factor_idx) {
+     yac_interpolation_gen_config_set_scaling_factor(
+       interp_gen_config, scale_factors[scale_factor_idx]);
     for (size_t scale_summand_idx = 0;
          scale_summand_idx < sizeof(scale_summands) / sizeof(scale_summands[0]);
          ++scale_summand_idx) {
+      yac_interpolation_gen_config_set_scaling_summand(
+        interp_gen_config, scale_summands[scale_summand_idx]);
       for (size_t yaxt_exchanger_idx = 0;
            yaxt_exchanger_idx < sizeof(yaxt_exchangers) / sizeof(yaxt_exchangers[0]);
            ++yaxt_exchanger_idx) {
+        yac_interpolation_gen_config_set_yaxt_exchanger_name(
+          interp_gen_config, yaxt_exchangers[yaxt_exchanger_idx]);
 
         struct yac_interpolation * interpolations[2];
         interpolations[0] =
-          yac_interp_weights_get_interpolation(
-            weights, reorder_type, collection_size, frac_mask_fallback_value,
-            scale_factors[scale_factor_idx], scale_summands[scale_summand_idx],
-            yaxt_exchangers[yaxt_exchanger_idx], is_active_src, is_active_tgt);
+          yac_interp_weights_get_interpolation_ext(
+            weights, interp_gen_config, is_active_src, is_active_tgt);
         interpolations[1] = yac_interpolation_copy(interpolations[0]);
         struct yac_interpolation_exchange * interpolation_exchange;
         struct yac_interp_weights_data interp_weights_data;
-        yac_interp_weights_get_interpolation_raw(
-          weights, collection_size, frac_mask_fallback_value,
-          scale_factors[scale_factor_idx], scale_summands[scale_summand_idx],
-          yaxt_exchangers[yaxt_exchanger_idx],
-          &interpolation_exchange, &interp_weights_data,
-          is_active_src, is_active_tgt);
+        yac_interp_weights_get_interpolation_raw_ext(
+          weights, interp_gen_config, &interpolation_exchange,
+          &interp_weights_data, is_active_src, is_active_tgt);
 
         for (int interp_idx = 0; interp_idx < 2; ++interp_idx) {
 
@@ -3732,6 +3740,8 @@ static int utest_check_results_ref(
       }
     }
   }
+
+  yac_interpolation_gen_config_delete(interp_gen_config);
 
   return err_count;
 }

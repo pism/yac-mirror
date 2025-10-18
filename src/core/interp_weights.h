@@ -37,6 +37,7 @@ struct yac_interp_weights_data {
 };
 
 struct yac_interpolation_exchange;
+struct yac_interpolation_gen_config;
 
 enum yac_interp_weights_reorder_type {
   YAC_MAPPING_ON_SRC, //!< weights will be applied at source processes
@@ -124,6 +125,20 @@ struct yac_interpolation * yac_interp_weights_get_interpolation(
   char const * yaxt_exchanger_name, int is_source, int is_target);
 
 /**
+ * Generates an interpolation from interpolation weights.
+ *
+ * @param[in] weights           Pointer to a valid interpolation weights object.
+ * @param[in] interp_gen_config Pointer to a configuration structure defining
+ *                              the interpolation generation options.
+ * @param[in] is_source         Defined whether the local process is a source.
+ * @param[in] is_target         Defined whether the local process is a target.
+ */
+struct yac_interpolation *  yac_interp_weights_get_interpolation_ext(
+  struct yac_interp_weights const * weights,
+  struct yac_interpolation_gen_config const * interp_gen_config,
+  int is_source, int is_target);
+
+/**
  * generates a raw interpolation from interpolation weights
  *
  * In an exchange, the interpolation will receive on all target process the
@@ -157,6 +172,39 @@ void yac_interp_weights_get_interpolation_raw(
   size_t collection_size, double frac_mask_fallback_value,
   double scaling_factor, double scaling_summand,
   char const * yaxt_exchanger_name,
+  struct yac_interpolation_exchange ** interpolation_exchange,
+  struct yac_interp_weights_data * interp_weights_data,
+  int is_source, int is_target);
+
+/**
+ * generates a raw interpolation from interpolation weights
+ *
+ * In an exchange, the interpolation will receive on all target process the
+ * source points required to compute the local target points based on the
+ * interpolation data, which is provied by this routine as well.
+ * @param[in]  weights                  interpolation weights
+ * @param[in]  interp_gen_config        Pointer to a configuration structure
+ *                                      defining the interpolation generation
+ *                                      options. (Reorder configuration is
+ *                                      ignored for raw interpolation.)
+ * @param[out] interpolation_exchange   interpolation exchange structure
+ * @param[out] interp_weights_data      interpolation data required to compute
+ *                                      local target points from the received
+ *                                      source points
+ * @param[in] is_source                 defined whether the local process is a
+ *                                      source
+ * @param[in] is_target                 defined whether the local process is a
+ *                                      target
+ * @remark if yaxt_exchanger_name == NULL, the default exchanger will be used
+ * @remark memory associated with interp_weights_data can be free by a call to
+ *         \ref yac_interp_weights_data_free
+ * @remark The interpolation weights may contain stencils for processes, which
+ *         are not actually a target (is_target == 0). In this case the
+ *         respective stencils will be ignored.
+ */
+void yac_interp_weights_get_interpolation_raw_ext(
+  struct yac_interp_weights const * weights,
+  struct yac_interpolation_gen_config const * interp_gen_config,
   struct yac_interpolation_exchange ** interpolation_exchange,
   struct yac_interp_weights_data * interp_weights_data,
   int is_source, int is_target);
