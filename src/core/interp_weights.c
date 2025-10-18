@@ -20,6 +20,7 @@
 #include "interp_method_file.h"
 #include "interpolation_exchange.h"
 #include "collection_selection.h"
+#include "interpolation_gen_config_internal.h"
 
 #define YAC_YAXT_EXCHANGER_STR "YAC_YAXT_EXCHANGER"
 

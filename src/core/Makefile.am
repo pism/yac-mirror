@@ -97,6 +97,9 @@ libyac_core_a_SOURCES = \
     interpolation_exchange.h \
     interpolation_fixed.c \
     interpolation_fixed.h \
+    interpolation_gen_config.c \
+    interpolation_gen_config.h \
+    interpolation_gen_config_internal.h \
     interpolation_internal.h \
     interpolation_sum_mvp_at_src.c \
     interpolation_sum_mvp_at_src.h \

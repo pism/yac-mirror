@@ -24,6 +24,7 @@ test_PROGRAMS_ = \
     test_gcxgc.x \
     test_gcxlatc.x \
     test_geometry.x \
+    test_interpolation_gen_config.x \
     test_interval_tree.x \
     test_lat_clipping.x \
     test_latcxlatc.x \
