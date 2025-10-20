@@ -108,6 +108,22 @@ void yac_interpolation_gen_config_set_reorder(
   config->reorder = reorder;
 }
 
+
+void yac_interpolation_gen_config_set_reorder_f2c(
+  struct yac_interpolation_gen_config * config, int reorder) {
+
+  YAC_ASSERT(
+    config != NULL,
+    "ERROR(yac_interpolation_gen_config_set_reorder): config is NULL");
+  YAC_ASSERT(
+    (reorder == YAC_MAPPING_ON_SRC) ||
+    (reorder == YAC_MAPPING_ON_TGT),
+    "ERROR(yac_interpolation_gen_config_set_reorder): invalid reorder value");
+
+  yac_interpolation_gen_config_set_reorder(
+    config, (enum yac_interp_weights_reorder_type)reorder);
+}
+
 void yac_interpolation_gen_config_set_collection_size(
   struct yac_interpolation_gen_config * config, size_t collection_size) {
 
@@ -202,6 +218,18 @@ void yac_interpolation_gen_config_set_yaxt_exchanger_name(
     "ERROR(yac_interpolation_gen_config_set_yaxt_exchanger_name): "
     "config is NULL");
 
+  config->yaxt_exchanger_name = name;
+}
+
+void yac_interpolation_gen_config_set_yaxt_exchanger_name_f2c(
+  struct yac_interpolation_gen_config * config, char const * name) {
+
+  YAC_ASSERT(
+    config != NULL,
+    "ERROR(yac_interpolation_gen_config_set_yaxt_exchanger_name_f2c): "
+    "config is NULL");
+
+  if ((name != NULL) && strlen(name) == 0) name = NULL;
   config->yaxt_exchanger_name = name;
 }
 

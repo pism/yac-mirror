@@ -1071,6 +1071,108 @@ module yac_core
 
   end interface
 
+  !---------------------------------------------------
+  ! Handling of interpolation generation configuration
+  !---------------------------------------------------
+
+  interface
+
+    function yac_interpolation_gen_config_new_c() result(config) &
+      bind(C, name='yac_interpolation_gen_config_new')
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr) :: config
+    end function yac_interpolation_gen_config_new_c
+
+    subroutine yac_interpolation_gen_config_delete_c(config) &
+      bind(C, name='yac_interpolation_gen_config_delete')
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr), value :: config
+    end subroutine yac_interpolation_gen_config_delete_c
+
+    function yac_interpolation_gen_config_copy_c(src) result(copy) &
+      bind(C, name='yac_interpolation_gen_config_copy')
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr), value :: src
+      type(c_ptr) :: copy
+    end function yac_interpolation_gen_config_copy_c
+
+    subroutine yac_interpolation_gen_config_set_reorder_c(config, reorder) &
+      bind(C, name='yac_interpolation_gen_config_set_reorder_f2c')
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr), value :: config
+      integer(kind=c_int), value :: reorder
+    end subroutine yac_interpolation_gen_config_set_reorder_c
+
+    subroutine yac_interpolation_gen_config_set_collection_size_c( &
+      config, collection_size) &
+      bind(C, name='yac_interpolation_gen_config_set_collection_size')
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr), value :: config
+      integer(kind=c_size_t), value :: collection_size
+    end subroutine yac_interpolation_gen_config_set_collection_size_c
+
+    subroutine yac_interpolation_gen_config_set_collection_selection_c(&
+      config, collection_selection) &
+      bind(C, name='yac_interpolation_gen_config_set_collection_selection')
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr), value :: config
+      type(c_ptr), value :: collection_selection
+    end subroutine yac_interpolation_gen_config_set_collection_selection_c
+
+    subroutine yac_interpolation_gen_config_set_frac_mask_fallback_value_c( &
+      config, frac_mask_fallback_value) &
+      bind(C, name='yac_interpolation_gen_config_set_frac_mask_fallback_value')
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr), value :: config
+      real(kind=c_double), value :: frac_mask_fallback_value
+    end subroutine yac_interpolation_gen_config_set_frac_mask_fallback_value_c
+
+    subroutine yac_interpolation_gen_config_set_scaling_factor_c( &
+      config, scaling_factor) &
+      bind(C, name='yac_interpolation_gen_config_set_scaling_factor')
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr), value :: config
+      real(kind=c_double), value :: scaling_factor
+    end subroutine yac_interpolation_gen_config_set_scaling_factor_c
+
+    subroutine yac_interpolation_gen_config_set_scaling_summand_c( &
+      config, scaling_summand) &
+      bind(C, name='yac_interpolation_gen_config_set_scaling_summand')
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr), value :: config
+      real(kind=c_double), value :: scaling_summand
+    end subroutine yac_interpolation_gen_config_set_scaling_summand_c
+
+    subroutine yac_interpolation_gen_config_set_yaxt_exchanger_name_c( &
+      config, yaxt_exchanger_name) &
+      bind(C, name='yac_interpolation_gen_config_set_yaxt_exchanger_name_f2c')
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr), value :: config
+      character(kind=c_char) :: yaxt_exchanger_name(*)
+    end subroutine yac_interpolation_gen_config_set_yaxt_exchanger_name_c
+
+  end interface
+
   !----------------------------------
   ! Handling of interpolation weights
   !----------------------------------

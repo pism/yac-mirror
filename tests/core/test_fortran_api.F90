@@ -87,6 +87,8 @@ PROGRAM main
   TYPE(c_ptr) :: interp_method
   TYPE(c_ptr) :: interp_weights
   TYPE(c_ptr) :: collection_selection
+  TYPE(c_ptr) :: interpolation_gen_config
+  TYPE(c_ptr) :: interpolation_gen_config_copy
   TYPE(c_ptr) :: interpolation
   TYPE(c_ptr) :: interpolation_frac
 
@@ -536,6 +538,27 @@ PROGRAM main
   ! collection selection (with explicit indices)
   collection_selection = &
     yac_collection_selection_new_c(1_c_size_t, (/0_c_size_t/))
+
+  ! interpolation generation configuration
+  interpolation_gen_config = yac_interpolation_gen_config_new_c()
+  CALL yac_interpolation_gen_config_set_reorder_c( &
+    interpolation_gen_config, YAC_MAPPING_ON_TGT)
+  CALL yac_interpolation_gen_config_set_collection_size_c( &
+    interpolation_gen_config, 1_c_size_t)
+  CALL yac_interpolation_gen_config_set_collection_selection_c( &
+    interpolation_gen_config, collection_selection)
+  CALL yac_interpolation_gen_config_set_frac_mask_fallback_value_c( &
+    interpolation_gen_config, 1.0_c_double)
+  CALL yac_interpolation_gen_config_set_scaling_factor_c( &
+    interpolation_gen_config, 2.0_c_double)
+  CALL yac_interpolation_gen_config_set_scaling_summand_c( &
+    interpolation_gen_config, 2.0_c_double)
+  CALL yac_interpolation_gen_config_set_yaxt_exchanger_name_c( &
+    interpolation_gen_config, "" // c_null_char)
+  interpolation_gen_config_copy = &
+    yac_interpolation_gen_config_copy_c(interpolation_gen_config)
+  CALL yac_interpolation_gen_config_delete_c(interpolation_gen_config_copy)
+  CALL yac_interpolation_gen_config_delete_c(interpolation_gen_config)
   CALL yac_collection_selection_delete_c(collection_selection)
 
   src_field_(1) = c_loc(src_cell_data(1))

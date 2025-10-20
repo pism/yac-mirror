@@ -178,6 +178,7 @@ yac_core_h_headers = \
     interp_stack_config.h \
     interpolation.h \
     interp_weights.h \
+    interpolation_gen_config.h \
     collection_selection.h \
     yac_assert.h \
     io_utils.h \
