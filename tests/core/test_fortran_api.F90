@@ -91,6 +91,7 @@ PROGRAM main
   TYPE(c_ptr) :: interpolation_gen_config_copy
   TYPE(c_ptr) :: interpolation
   TYPE(c_ptr) :: interpolation_frac
+  TYPE(c_ptr) :: interpolation_ext
 
   REAL(kind=c_double), TARGET :: src_cell_data(1)
   TYPE(c_ptr), TARGET :: src_field_(1)
@@ -557,9 +558,11 @@ PROGRAM main
     interpolation_gen_config, "" // c_null_char)
   interpolation_gen_config_copy = &
     yac_interpolation_gen_config_copy_c(interpolation_gen_config)
-  CALL yac_interpolation_gen_config_delete_c(interpolation_gen_config_copy)
-  CALL yac_interpolation_gen_config_delete_c(interpolation_gen_config)
-  CALL yac_collection_selection_delete_c(collection_selection)
+
+  ! interpolation with extended configuration
+  interpolation_ext = &
+    yac_interp_weights_get_interpolation_ext_c( &
+      interp_weights, interpolation_gen_config, 1_c_int, 1_c_int)
 
   src_field_(1) = c_loc(src_cell_data(1))
   src_field_collection(1) = c_loc(src_field_(1))
@@ -603,8 +606,12 @@ PROGRAM main
   tgt_cell_data(1) = -1.0_c_double
 
   ! cleanup
+  CALL yac_interpolation_delete_c(interpolation_ext)
   CALL yac_interpolation_delete_c(interpolation_frac)
   CALL yac_interpolation_delete_c(interpolation)
+  CALL yac_interpolation_gen_config_delete_c(interpolation_gen_config)
+  CALL yac_interpolation_gen_config_delete_c(interpolation_gen_config_copy)
+  CALL yac_collection_selection_delete_c(collection_selection)
   CALL C_UNLINK("test_fortran_api_weights.nc" // c_null_char)
   CALL yac_interp_weights_delete_c(interp_weights)
   CALL yac_interp_method_delete_c(interp_method)

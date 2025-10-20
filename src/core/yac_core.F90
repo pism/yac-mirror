@@ -1229,6 +1229,21 @@ module yac_core
       type(c_ptr) :: yac_interp_weights_get_interpolation_c
     end function yac_interp_weights_get_interpolation_c
 
+    function yac_interp_weights_get_interpolation_ext_c( &
+      interp_weights, interpolation_gen_config, is_source, is_target) &
+      bind ( C, name='yac_interp_weights_get_interpolation_ext' )
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr), value            :: interp_weights
+      type(c_ptr), value            :: interpolation_gen_config
+      integer(kind=c_int), value    :: is_source
+      integer(kind=c_int), value    :: is_target
+
+      ! struct yac_interpolation *
+      type(c_ptr) :: yac_interp_weights_get_interpolation_ext_c
+    end function yac_interp_weights_get_interpolation_ext_c
+
   end interface
 
   !---------------------------
