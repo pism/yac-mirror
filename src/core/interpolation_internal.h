@@ -59,6 +59,19 @@ enum YAC_INTERP_TEST_STATUS {
   YAC_INTERP_COMPLETE   = 1, //!< No ongoing operation.
 };
 
+/**
+ * @brief Return the collection selection associated with an interpolation.
+ *
+ * The returned pointer is owned by the interpolation object; the caller
+ * must not free it. If `interp` is NULL the function returns NULL.
+ *
+ * @param[in] interp Pointer to interpolation object (may be NULL).
+ * @return Pointer to the collection selection (const), or NULL.
+ */
+struct yac_collection_selection const *
+yac_interpolation_get_collection_selection(
+  struct yac_interpolation const * interp);
+
 struct yac_interpolation_type;
 
 /**

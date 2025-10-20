@@ -9,7 +9,7 @@
 #include <mpi.h>
 #include "tests.h"
 #include "test_common.h"
-#include "interpolation.h"
+#include "interpolation_internal.h"
 #include "collection_selection_internal.h"
 
 /** \file test_interpolation_parallel6.c
@@ -1438,6 +1438,12 @@ static int utest_check_interpolation(
       interp, src_data, tgt_data, ref_tgt_data_raw,
       tgt_field_size, tgt_collection_size);
   yac_interpolation_delete(interp_copy);
+
+  diff_count +=
+    abs(
+      yac_collection_selection_compare(
+        yac_interpolation_get_collection_selection(interp),
+        collection_selection));
 
   // clean up
   if (ref_tgt_data_raw != NULL) {

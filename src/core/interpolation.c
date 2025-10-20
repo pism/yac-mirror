@@ -91,8 +91,8 @@ struct yac_interpolation * yac_interpolation_new(
 
   interp->is_source = 0;
   interp->is_target = 0;
-   interp->collection_selection =
-     yac_collection_selection_copy(collection_selection);
+  interp->collection_selection =
+    yac_collection_selection_copy(collection_selection);
 
   interp->ref_count = 1;
 
@@ -396,6 +396,13 @@ void yac_interpolation_delete(struct yac_interpolation * interp) {
   yac_collection_selection_delete(interp->collection_selection);
   free(interp->interps);
   free(interp);
+}
+
+struct yac_collection_selection const *
+yac_interpolation_get_collection_selection(
+  struct yac_interpolation const * interp) {
+
+  return (interp == NULL)?NULL:interp->collection_selection;
 }
 
 double yac_interpolation_get_const_frac_mask_no_value_c2f() {
