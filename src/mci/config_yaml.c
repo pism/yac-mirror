@@ -47,6 +47,7 @@
 #include "interp_stack_config.h"
 #include "instance.h"
 #include "fields.h"
+#include "interpolation_internal.h"
 
 typedef struct fy_document * fy_document_t;
 typedef struct fy_node * fy_node_t;

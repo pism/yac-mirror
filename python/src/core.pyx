@@ -253,7 +253,7 @@ cdef extern from "interp_stack_config.h":
 cdef extern from "interpolation.h" nogil:
     struct yac_interpolation:
         pass
-    const double YAC_FRAC_MASK_UNDEF;
+    const double YAC_FRAC_MASK_NO_VALUE;
     void yac_interpolation_execute_frac(
         yac_interpolation * interp, double *** src_fields,
         double *** src_frac_masks, double ** tgt_field);
@@ -917,7 +917,7 @@ cdef class InterpWeights:
     def get_interpolation(self,
                           reorder : yac_interp_weights_reorder_type = YAC_MAPPING_ON_SRC,
                           collection_size : int = 1,
-                          frac_mask_fallback_value : float = YAC_FRAC_MASK_UNDEF,
+                          frac_mask_fallback_value : float = YAC_FRAC_MASK_NO_VALUE,
                           scaling_factor : float = 1.0,
                           scaling_summand : float = 0.0,
                           yaxt_exchanger_name : str | None = None,

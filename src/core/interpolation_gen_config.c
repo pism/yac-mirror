@@ -9,7 +9,7 @@
 
 #include "interp_weights.h"
 #include "utils_core.h"
-#include "interpolation.h"
+#include "interpolation_internal.h"
 #include "interpolation_gen_config_internal.h"
 #include "collection_selection_internal.h"
 

@@ -5,7 +5,6 @@
 #include <string.h>
 
 #include "utils_core.h"
-#include "interpolation.h"
 #include "interpolation_utils.h"
 #include "yac_mpi_internal.h"
 

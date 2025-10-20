@@ -19,6 +19,7 @@
 #include "config_yaml.h"
 #include "dist_merge.h"
 #include "mtime_datetime.h"
+#include "interpolation_internal.h"
 
 enum flag_value {
   FLAG_FALSE = 0,

@@ -9,6 +9,7 @@
 
 #include "utils_common.h"
 #include "ppm/ppm_xfuncs.h"
+#include "interpolation_internal.h"
 
 /**
  * @brief Compute target field values optionally using weighted sums of

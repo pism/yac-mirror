@@ -31,28 +31,6 @@
 
 extern double const YAC_FRAC_MASK_NO_VALUE; //!< Value used to indicate that not
                                             //!< fractional masking is to be use
-extern double const YAC_FRAC_MASK_UNDEF; //!< Value indicating that fractional
-                                         //!< mask behavious
-
-/**
- * @brief Test whether a fractional mask value is explicitly set.
- *
- * Evaluates to nonzero, if the value is either not a normal number
- * (e.g. NaN/Inf) or differs from ::YAC_FRAC_MASK_UNDEF.
- */
-#define YAC_FRAC_MASK_VALUE_IS_SET(value) \
-  (!isnormal(value) || ((value) != YAC_FRAC_MASK_UNDEF))
-
-/**
- * @brief Test whether a fractional mask value is valid.
- *
- * Evaluates to nonzero if the value is either not a normal number,
- * or is different from both ::YAC_FRAC_MASK_UNDEF and
- * ::YAC_FRAC_MASK_NO_VALUE.
- */
-#define YAC_FRAC_MASK_VALUE_IS_VALID(value) \
-  (!isnormal(value) || \
-   (((value) != YAC_FRAC_MASK_UNDEF) && ((value) != YAC_FRAC_MASK_NO_VALUE)))
 
 struct yac_interpolation;
 struct yac_collection_selection;
