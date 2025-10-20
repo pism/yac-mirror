@@ -9,6 +9,7 @@
 #include "yaxt.h"
 #include "interpolation_utils.h"
 #include "interpolation_exchange.h"
+#include "collection_selection_internal.h"
 
 static int yac_interpolation_sum_mvp_at_tgt_is_source(
   struct yac_interpolation_type * interp);

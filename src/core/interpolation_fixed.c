@@ -7,6 +7,7 @@
 #include "interpolation_fixed.h"
 #include "utils_core.h"
 #include "interpolation_utils.h"
+#include "collection_selection_internal.h"
 
 static int yac_interpolation_fixed_is_source(
   struct yac_interpolation_type * interp);

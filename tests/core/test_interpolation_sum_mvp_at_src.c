@@ -16,6 +16,7 @@
 #include "test_common.h"
 #include "interpolation_utils.h"
 #include "interpolation_sum_mvp_at_src.h"
+#include "collection_selection_internal.h"
 
 /** \file test_interpolation_sum_mvp_at_src.c
  *  \test

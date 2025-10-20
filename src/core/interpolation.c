@@ -19,6 +19,7 @@
 #include "interpolation_sum_mvp_at_src.h"
 #include "interpolation_sum_mvp_at_tgt.h"
 #include "yac_mpi_internal.h"
+#include "collection_selection_internal.h"
 
 /**
  * @defgroup yac_interpolation_operators Interpolation Operators

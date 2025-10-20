@@ -6,7 +6,7 @@
 #include <string.h>
 
 #include "utils_core.h"
-#include "collection_selection.h"
+#include "collection_selection_internal.h"
 
 struct yac_collection_selection {
   size_t collection_size;     //< Number of elements selected
@@ -88,4 +88,45 @@ size_t const * yac_collection_selection_get_indices(
   return
     collection_selection->is_contiguous ?
       NULL : collection_selection->selection_indices;
+}
+
+
+size_t yac_collection_selection_get_max_index(
+  struct yac_collection_selection const * selection) {
+
+  size_t collection_size =
+    yac_collection_selection_get_collection_size(selection);
+
+  size_t max_index;
+
+  // if the collection size is empty
+  if (collection_size == 0) {
+
+    // dummy value
+    max_index = SIZE_MAX;
+
+  // if non-empty contiguous indices
+  } else if (yac_collection_selection_is_contiguous(selection)) {
+
+    // contiguous indices: 0 .. n-1
+    return collection_size - 1;
+
+  // if non-empty non-contiguous indices
+  } else {
+
+    size_t const * indices = yac_collection_selection_get_indices(selection);
+
+    YAC_ASSERT(
+      indices != NULL, "ERROR(yac_collection_selection_get_max_index): "
+      "internal error");
+
+    max_index = indices[0];
+    for (size_t i = 1; i < collection_size; ++i) {
+      if (indices[i] > max_index) {
+          max_index = indices[i];
+      }
+    }
+  }
+
+  return max_index;
 }

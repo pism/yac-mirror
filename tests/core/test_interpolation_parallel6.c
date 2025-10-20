@@ -10,7 +10,7 @@
 #include "tests.h"
 #include "test_common.h"
 #include "interpolation.h"
-#include "collection_selection.h"
+#include "collection_selection_internal.h"
 
 /** \file test_interpolation_parallel6.c
  *  \test

@@ -14,6 +14,7 @@
 #include "yac_mpi.h"
 #include "test_common.h"
 #include "interpolation_direct_mf.h"
+#include "collection_selection_internal.h"
 
 /** \file test_interpolation_direct_mf.c
  *  \test

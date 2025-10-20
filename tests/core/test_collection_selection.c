@@ -6,7 +6,7 @@
 #include "tests.h"
 #include "test_common.h"
 
-#include "collection_selection.h"
+#include "collection_selection_internal.h"
 
 /** \file test_collection_selection.c
  *  \test
@@ -46,13 +46,15 @@ static void utest_contiguous_with_indices_null(void) {
     PUT_ERR("should be contiguous");
   if (yac_collection_selection_get_indices(sel) != NULL)
     PUT_ERR("indices should be NULL for contiguous");
+  if (yac_collection_selection_get_max_index(sel) != (N - 1))
+    PUT_ERR("wrong maximum index");
 
   yac_collection_selection_delete(sel);
 }
 
 static void utest_contiguous_with_explicit_contiguous_indices(void) {
-  size_t N = 4;
-  size_t idxs[4] = {0, 1, 2, 3};
+  size_t idxs[] = {0, 1, 2, 3};
+  enum {N = sizeof(idxs) / sizeof(idxs[0])};
   struct yac_collection_selection *sel =
     yac_collection_selection_new(N, idxs);
 
@@ -63,13 +65,15 @@ static void utest_contiguous_with_explicit_contiguous_indices(void) {
     PUT_ERR("should be contiguous");
   if (yac_collection_selection_get_indices(sel) != NULL)
     PUT_ERR("indices should be NULL for contiguous");
+  if (yac_collection_selection_get_max_index(sel) != (N - 1))
+    PUT_ERR("wrong maximum index");
 
   yac_collection_selection_delete(sel);
 }
 
 static void utest_noncontiguous(void) {
-  size_t N = 4;
-  size_t idxs[4] = {0, 2, 3, 5};
+  size_t idxs[] = {0, 2, 3, 5};
+  enum {N = sizeof(idxs) / sizeof(idxs[0])};
   struct yac_collection_selection *sel =
     yac_collection_selection_new(N, idxs);
 
@@ -79,14 +83,19 @@ static void utest_noncontiguous(void) {
   if (yac_collection_selection_is_contiguous(sel))
     PUT_ERR("should not be contiguous");
 
+  size_t ref_max_index = 0;
   size_t const *got = yac_collection_selection_get_indices(sel);
   if (got == NULL) {
     PUT_ERR("indices should not be NULL for non-contiguous");
   } else {
     for (size_t i = 0; i < N; ++i) {
       if (got[i] != idxs[i]) PUT_ERR("wrong index value");
+      if (ref_max_index < idxs[i]) ref_max_index = idxs[i];
     }
   }
+
+  if (yac_collection_selection_get_max_index(sel) != ref_max_index)
+    PUT_ERR("wrong maximum index");
 
   yac_collection_selection_delete(sel);
 }
@@ -99,9 +108,9 @@ static void utest_copy(void) {
       size_t * indices;
     } test_configs[] =
       {{.N = 3, .indices = (size_t[]){0, 2, 5}},
-      {.N = 4, .indices = (size_t[]){0, 1, 2, 3}},
-      {.N = 0, .indices = NULL},
-      {.N = 5, .indices = NULL}};
+       {.N = 4, .indices = (size_t[]){0, 1, 2, 3}},
+       {.N = 0, .indices = NULL},
+       {.N = 5, .indices = NULL}};
     enum {NUM_TESTS = sizeof(test_configs) / sizeof(test_configs[0])};
 
     for (size_t t = 0; t < NUM_TESTS; ++t) {
@@ -156,6 +165,8 @@ static void utest_zero_size(void) {
     PUT_ERR("zero-size should be contiguous");
   if (yac_collection_selection_get_indices(sel) != NULL)
     PUT_ERR("indices should be NULL for zero-size contiguous");
+  if (yac_collection_selection_get_max_index(sel) != SIZE_MAX)
+    PUT_ERR("wrong maximum index");
 
   yac_collection_selection_delete(sel);
 
@@ -170,6 +181,8 @@ static void utest_zero_size(void) {
     PUT_ERR("zero-size should be contiguous");
   if (yac_collection_selection_get_indices(sel) != NULL)
     PUT_ERR("indices should be NULL for zero-size contiguous");
+  if (yac_collection_selection_get_max_index(sel) != SIZE_MAX)
+    PUT_ERR("wrong maximum index");
 
   yac_collection_selection_delete(sel);
 
@@ -182,33 +195,39 @@ static void utest_zero_size(void) {
     PUT_ERR("zero-size should be contiguous");
   if (yac_collection_selection_get_indices(sel) != NULL)
     PUT_ERR("indices should be NULL for zero-size contiguous");
+  if (yac_collection_selection_get_max_index(sel) != SIZE_MAX)
+    PUT_ERR("wrong maximum index");
 
   yac_collection_selection_delete(sel);
 }
 
 static void utest_single_with_explicit_zero_index(void) {
-  size_t idxs[1] = {0};
+  size_t idxs[] = {0};
+  enum {N = sizeof(idxs) / sizeof(idxs[0])};
   struct yac_collection_selection *sel =
-    yac_collection_selection_new(1, idxs);
+    yac_collection_selection_new(N, idxs);
 
   if (sel == NULL) PUT_ERR("selection is NULL");
-  if (yac_collection_selection_get_collection_size(sel) != 1)
+  if (yac_collection_selection_get_collection_size(sel) != N)
     PUT_ERR("wrong collection_size");
   if (!yac_collection_selection_is_contiguous(sel))
     PUT_ERR("index {0} should be treated as contiguous");
   if (yac_collection_selection_get_indices(sel) != NULL)
     PUT_ERR("indices should be NULL for contiguous");
+  if (yac_collection_selection_get_max_index(sel) != idxs[0])
+    PUT_ERR("wrong maximum index");
 
   yac_collection_selection_delete(sel);
 }
 
 static void utest_single_with_explicit_non_zero_index(void) {
-  size_t idxs[1] = {7};
+  size_t idxs[] = {7};
+  enum {N = sizeof(idxs) / sizeof(idxs[0])};
   struct yac_collection_selection *sel =
-    yac_collection_selection_new(1, idxs);
+    yac_collection_selection_new(N, idxs);
 
   if (sel == NULL) PUT_ERR("selection is NULL");
-  if (yac_collection_selection_get_collection_size(sel) != 1)
+  if (yac_collection_selection_get_collection_size(sel) != N)
     PUT_ERR("wrong collection_size");
   if (yac_collection_selection_is_contiguous(sel))
     PUT_ERR("index {7} should not be contiguous");
@@ -219,6 +238,8 @@ static void utest_single_with_explicit_non_zero_index(void) {
   } else if (indices[0] != 7) {
     PUT_ERR("wrong stored index value");
   }
+  if (yac_collection_selection_get_max_index(sel) != idxs[0])
+    PUT_ERR("wrong maximum index");
 
   yac_collection_selection_delete(sel);
 }

@@ -11,7 +11,7 @@
 #include "utils_core.h"
 #include "interpolation.h"
 #include "interpolation_gen_config_internal.h"
-#include "collection_selection.h"
+#include "collection_selection_internal.h"
 
 /**
  * @brief Configuration structure for interpolation generation.

@@ -34,6 +34,7 @@ libyac_core_a_SOURCES = \
     clipping.h \
     collection_selection.c \
     collection_selection.h \
+    collection_selection_internal.h \
     dist_grid.c \
     dist_grid.h \
     dist_grid_internal.h \

@@ -6,7 +6,7 @@
 #include "test_common.h"
 
 #include "interpolation_gen_config_internal.h"
-#include "collection_selection.h"
+#include "collection_selection_internal.h"
 
 /** \file test_interpolation_gen_config.c
  *  \test
