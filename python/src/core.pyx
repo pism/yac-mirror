@@ -253,7 +253,6 @@ cdef extern from "interp_stack_config.h":
 cdef extern from "interpolation.h" nogil:
     struct yac_interpolation:
         pass
-    const double YAC_FRAC_MASK_NO_VALUE;
     void yac_interpolation_execute_frac(
         yac_interpolation * interp, double *** src_fields,
         double *** src_frac_masks, double ** tgt_field);
@@ -264,6 +263,37 @@ cdef extern from "interpolation.h" nogil:
         yac_interpolation * interp, double ** tgt_field);
     int yac_interpolation_execute_get_test(yac_interpolation * interp);
 
+cdef extern from "collection_selection.h":
+    struct yac_collection_selection:
+        pass
+    yac_collection_selection * yac_collection_selection_new(
+        size_t collection_size, const size_t * selection_indices);
+    void yac_collection_selection_delete(
+        yac_collection_selection * collection_selection);
+
+cdef extern from "interpolation_gen_config.h":
+    cpdef enum yac_interp_weights_reorder_type:
+        YAC_MAPPING_ON_SRC
+        YAC_MAPPING_ON_TGT
+    struct yac_interpolation_gen_config:
+        pass
+    yac_interpolation_gen_config * yac_interpolation_gen_config_new();
+    void yac_interpolation_gen_config_delete(yac_interpolation_gen_config * config);
+    void yac_interpolation_gen_config_set_reorder(yac_interpolation_gen_config * config, yac_interp_weights_reorder_type reorder)
+    void yac_interpolation_gen_config_set_collection_size(yac_interpolation_gen_config * config, size_t collection_size);
+    void yac_interpolation_gen_config_set_collection_selection(
+        yac_interpolation_gen_config * config,
+        const yac_collection_selection * collection_selection);
+    void yac_interpolation_gen_config_set_frac_mask_fallback_value(
+        yac_interpolation_gen_config * config,
+        double frac_mask_fallback_value);
+    void yac_interpolation_gen_config_set_scaling_factor(
+        yac_interpolation_gen_config * config, double scaling_factor);
+    void yac_interpolation_gen_config_set_scaling_summand(
+        yac_interpolation_gen_config * config, double scaling_summand);
+    void yac_interpolation_gen_config_set_yaxt_exchanger_name(
+        yac_interpolation_gen_config * config, const char * name);
+
 cdef extern from "interp_weights.h":
     struct yac_interp_weights:
         pass
@@ -272,22 +302,15 @@ cdef extern from "interp_weights.h":
         YAC_WEIGHT_FILE_KEEP
         YAC_WEIGHT_FILE_OVERWRITE
         YAC_WEIGHT_FILE_UNDEFINED
-    cpdef enum yac_interp_weights_reorder_type:
-        YAC_MAPPING_ON_SRC
-        YAC_MAPPING_ON_TGT
     void yac_interp_weights_write_to_file(
         yac_interp_weights * weights, const char * filename,
         const char * src_grid_name, const char * tgt_grid_name,
         size_t src_grid_size, size_t tgt_grid_size,
         yac_weight_file_on_existing on_existing);
-    yac_interpolation * yac_interp_weights_get_interpolation(
-        yac_interp_weights * weights,
-        yac_interp_weights_reorder_type reorder,
-        size_t collection_size, double frac_mask_fallback_value,
-        double scaling_factor, double scaling_summand,
-        const char * yaxt_exchanger_name,
+    yac_interpolation *  yac_interp_weights_get_interpolation_ext(
+        const yac_interp_weights * weights,
+        const yac_interpolation_gen_config * interp_gen_config,
         int is_source, int is_target);
-
 
 cdef extern from "yac_mpi.h":
     void yac_yaxt_init(MPI_Comm comm);
@@ -916,25 +939,45 @@ cdef class InterpWeights:
 
     def get_interpolation(self,
                           reorder : yac_interp_weights_reorder_type = YAC_MAPPING_ON_SRC,
-                          collection_size : int = 1,
-                          frac_mask_fallback_value : float = YAC_FRAC_MASK_NO_VALUE,
+                          collection_size : int | None = None,
+                          frac_mask_fallback_value : float | None = None,
                           scaling_factor : float = 1.0,
                           scaling_summand : float = 0.0,
                           yaxt_exchanger_name : str | None = None,
                           is_source : bool = True,
-                          is_target : bool = True):
-        cdef const char* _yaxt_exchanger_name = NULL
+                          is_target : bool = True,
+                          collection_selection : List[int] | None = None):
+        assert (collection_size is not None) ^ (collection_selection is not None), \
+          "Either collection_size or collection_selection must be provided"
+        if collection_size is not None:
+            collection_selection = list(range(collection_size))
+        collection_size = len(collection_selection)
+
+        cdef yac_collection_selection* coll_sel;
+        cdef yac_interpolation_gen_config * config = yac_interpolation_gen_config_new();
+        cdef size_t[:] coll_sel_np = _np.ascontiguousarray(collection_selection, dtype=_np.uintp)
+        yac_interpolation_gen_config_set_reorder(config, reorder)
+
+        coll_sel = yac_collection_selection_new(collection_size, <size_t*>&coll_sel_np[0]);
+        yac_interpolation_gen_config_set_collection_selection(config,coll_sel);
+        yac_collection_selection_delete(coll_sel);
+
+        if frac_mask_fallback_value is not None:
+            yac_interpolation_gen_config_set_frac_mask_fallback_value(config, frac_mask_fallback_value);
+        yac_interpolation_gen_config_set_scaling_factor(config, scaling_factor);
+        yac_interpolation_gen_config_set_scaling_summand(config, scaling_summand);
         if yaxt_exchanger_name is not None:
-            yaxt_exchanger_name_bytes = yaxt_exchanger_name.encode()
-            _yaxt_exchanger_name = yaxt_exchanger_name_bytes
-        cdef yac_interpolation * interp_ptr = yac_interp_weights_get_interpolation(
-            self._ptr, reorder, collection_size, frac_mask_fallback_value,
-            scaling_factor, scaling_summand, _yaxt_exchanger_name,
-            is_source, is_target);
+            yac_interpolation_gen_config_set_yaxt_exchanger_name(config, yaxt_exchanger_name.encode());
+
+        cdef yac_interpolation * interp_ptr = yac_interp_weights_get_interpolation_ext(
+            self._ptr, config, is_source, is_target);
+
+        yac_interpolation_gen_config_delete(config);
         return Interpolation.from_ptr(interp_ptr,
                                       self._num_src_points,
                                       self._num_tgt_points,
-                                      collection_size)
+                                      collection_size,
+                                      )
 
 def do_search(interpolation_stack : InterpolationStack, interp_grid : InterpGrid):
     cdef interp_method** interpstack = yac_interp_stack_config_generate(interpolation_stack._ptr)
@@ -1008,10 +1051,10 @@ cdef class Interpolation:
         cdef double*** _frac_masks = NULL
         cdef double** _tgt = NULL
         if src is not None:
-            src = src.reshape((-1, self._collection_size, self._num_src_points))
+            src = src.reshape((-1, 1, self._num_src_points))
             _src = <double***>fill_pointer_array(src)
         if frac_mask is not None:
-            frac_mask = frac_mask.reshape((-1, self._collection_size, self._num_src_points))
+            frac_mask = frac_mask.reshape((-1, 1, self._num_src_points))
             _frac_masks = <double***>fill_pointer_array(frac_mask)
 
         if tgt is None and self._num_tgt_points > 0:
@@ -1038,10 +1081,10 @@ cdef class Interpolation:
         cdef double*** _frac_masks = NULL
         cdef double** _tgt = NULL
         if src is not None:
-            src = src.reshape((-1, self._collection_size, self._num_src_points))
+            src = src.reshape((-1, 1, self._num_src_points))
             _src = <double***>fill_pointer_array(src)
         if frac_mask is not None:
-            frac_mask = frac_mask.reshape((-1, self._collection_size, self._num_src_points))
+            frac_mask = frac_mask.reshape((-1, 1, self._num_src_points))
             _frac_masks = <double***>fill_pointer_array(frac_mask)
 
         if tgt is None and self._num_tgt_points > 0:

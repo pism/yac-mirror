@@ -50,17 +50,21 @@ weights = compute_weights(interp_stack,
 
 weights.write_to_file("weights.nc", on_existing=yac_weight_file_on_existing.YAC_WEIGHT_FILE_OVERWRITE)
 
-interpolate = weights.get_interpolation()
+interpolate = weights.get_interpolation(collection_selection=[1, 4, 2])
 
 src_size = src_field.basic_grid.get_data_size(yac_location.YAC_LOC_CORNER)
-src = np.ones(src_size, dtype=np.float64)
+src = np.stack([i*np.ones(src_size, dtype=np.float64) for i in range(5)], axis=0)
 
 tgt = interpolate(src)
-assert np.all(tgt == 1.0), f"Wrong result: {tgt=}"
+assert np.all(tgt[0,...] == 1.0), f"Wrong result: {tgt=}"
+assert np.all(tgt[1,...] == 4.0), f"Wrong result: {tgt=}"
+assert np.all(tgt[2,...] == 2.0), f"Wrong result: {tgt=}"
 
 
 async def _main():
     tgt = await interpolate.execute_async(src)
-    assert np.all(tgt == 1.0), f"Wrong result: {tgt=}"
+    assert np.all(tgt[0,...] == 1.0), f"Wrong result: {tgt=}"
+    assert np.all(tgt[1,...] == 4.0), f"Wrong result: {tgt=}"
+    assert np.all(tgt[2,...] == 2.0), f"Wrong result: {tgt=}"
 
 asyncio.run(_main())
