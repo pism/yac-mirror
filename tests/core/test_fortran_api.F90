@@ -86,6 +86,7 @@ PROGRAM main
   INTEGER, TARGET :: constructor_call_count
   TYPE(c_ptr) :: interp_method
   TYPE(c_ptr) :: interp_weights
+  TYPE(c_ptr) :: collection_selection
   TYPE(c_ptr) :: interpolation
   TYPE(c_ptr) :: interpolation_frac
 
@@ -526,6 +527,16 @@ PROGRAM main
     yac_interpolation_get_const_frac_mask_no_value_c() /= &
     yac_interpolation_get_const_frac_mask_undef_c()
   CALL test(ltest_value)
+
+  ! collection selection (without explicit indices)
+  collection_selection = &
+    yac_collection_selection_new_c(1_c_size_t)
+  CALL yac_collection_selection_delete_c(collection_selection)
+
+  ! collection selection (with explicit indices)
+  collection_selection = &
+    yac_collection_selection_new_c(1_c_size_t, (/0_c_size_t/))
+  CALL yac_collection_selection_delete_c(collection_selection)
 
   src_field_(1) = c_loc(src_cell_data(1))
   src_field_collection(1) = c_loc(src_field_(1))

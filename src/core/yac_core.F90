@@ -1056,6 +1056,22 @@ module yac_core
   end interface
 
   !----------------------------------
+  ! Handling of collection selections
+  !----------------------------------
+
+  interface
+
+    subroutine yac_collection_selection_delete_c(collection_selection) &
+      bind ( C, name='yac_collection_selection_delete' )
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr), value :: collection_selection
+    end subroutine yac_collection_selection_delete_c
+
+  end interface
+
+  !----------------------------------
   ! Handling of interpolation weights
   !----------------------------------
 
@@ -1287,5 +1303,48 @@ module yac_core
      end subroutine yac_interp_method_check_add_do_search_callback_c
 
   end interface
+
+contains
+
+  !----------------------------------
+  ! Handling of collection selections
+  !----------------------------------
+
+  function yac_collection_selection_new_c(collection_size, &
+                                          selection_indices)
+
+    use, intrinsic :: iso_c_binding
+
+    implicit none
+
+    integer(kind=c_size_t), intent(in) :: collection_size
+    integer(kind=c_size_t), target, optional, intent(in) :: selection_indices(*)
+    type(c_ptr) :: yac_collection_selection_new_c
+
+    interface
+      function yac_collection_selection_new_c_(collection_size, &
+                                               selection_indices) &
+        bind ( C, name='yac_collection_selection_new' )
+
+        use, intrinsic :: iso_c_binding
+
+        integer(kind=c_size_t), value :: collection_size
+        type(c_ptr), value            :: selection_indices
+
+        type(c_ptr) :: yac_collection_selection_new_c_
+      end function yac_collection_selection_new_c_
+    end interface
+
+    if (present(selection_indices)) then
+      yac_collection_selection_new_c = &
+        yac_collection_selection_new_c_( &
+          collection_size, c_loc(selection_indices))
+    else
+      yac_collection_selection_new_c = &
+        yac_collection_selection_new_c_( &
+          collection_size, c_null_ptr)
+    end if
+
+  end function yac_collection_selection_new_c
 
 end module yac_core
