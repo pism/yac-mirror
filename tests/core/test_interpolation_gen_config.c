@@ -17,9 +17,6 @@ static void utest_default_values(void);
 static void utest_setters_and_getters(void);
 static void utest_copy(void);
 static void utest_delete_null(void);
-int utest_compare_collection_selection(
-    struct yac_collection_selection const * a,
-    struct yac_collection_selection const * b);
 
 int main(void) {
 
@@ -73,7 +70,7 @@ static void utest_setters_and_getters(void) {
   struct yac_collection_selection * cont_coll_sel =
     yac_collection_selection_new(5, NULL);
   yac_interpolation_gen_config_set_collection_size(gen_config, 5);
-  if (utest_compare_collection_selection(
+  if (yac_collection_selection_compare(
         yac_interpolation_gen_config_get_collection_selection(gen_config),
         cont_coll_sel))
     PUT_ERR("set collection_size failed");
@@ -84,7 +81,7 @@ static void utest_setters_and_getters(void) {
     yac_collection_selection_new(3, (size_t[]){2, 3, 1});
   yac_interpolation_gen_config_set_collection_selection(
     gen_config, non_cont_coll_sel);
-  if (utest_compare_collection_selection(
+  if (yac_collection_selection_compare(
         yac_interpolation_gen_config_get_collection_selection(gen_config),
         non_cont_coll_sel))
     PUT_ERR("set/get collection_selection failed");
@@ -138,7 +135,7 @@ static void utest_copy(void) {
       yac_interpolation_gen_config_get_reorder(orig))
     PUT_ERR("reorder mismatch in copy");
 
-  if (utest_compare_collection_selection(
+  if (yac_collection_selection_compare(
         yac_interpolation_gen_config_get_collection_selection(copy),
         yac_interpolation_gen_config_get_collection_selection(orig)))
     PUT_ERR("collection_selection mismatch in copy");
@@ -173,55 +170,4 @@ static void utest_copy(void) {
 static void utest_delete_null(void) {
   /* should not crash */
   yac_interpolation_gen_config_delete(NULL);
-}
-
-int utest_compare_collection_selection(
-  struct yac_collection_selection const * a,
-  struct yac_collection_selection const * b) {
-
-  if (a == b) {
-    // Same pointer or both NULL
-    return 0;
-  }
-  if (a == NULL || b == NULL) {
-    // One is NULL, the other is not
-    return 1;
-  }
-
-  size_t size_a = yac_collection_selection_get_collection_size(a);
-  size_t size_b = yac_collection_selection_get_collection_size(b);
-
-  if (size_a != size_b) {
-    return 1;
-  }
-
-  int contig_a = yac_collection_selection_is_contiguous(a);
-  int contig_b = yac_collection_selection_is_contiguous(b);
-
-  if (contig_a && contig_b) {
-    // Both are contiguous and same size
-    return 0;
-  }
-
-  if (contig_a != contig_b) {
-    // One is contiguous, the other is not
-    return 1;
-  }
-
-  // Both are non-contiguous, compare indices
-  size_t const * indices_a = yac_collection_selection_get_indices(a);
-  size_t const * indices_b = yac_collection_selection_get_indices(b);
-
-  if (indices_a == NULL || indices_b == NULL) {
-    // Defensive: should not happen
-    return 1;
-  }
-
-  for (size_t i = 0; i < size_a; ++i) {
-    if (indices_a[i] != indices_b[i]) {
-      return 1;
-    }
-  }
-
-  return 0; // Equal
 }

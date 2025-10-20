@@ -20,6 +20,7 @@ static void utest_single_with_explicit_non_zero_index(void);
 static void utest_noncontiguous(void);
 static void utest_copy(void);
 static void utest_zero_size(void);
+static void test_collection_selection_compare(void);
 
 int main(void) {
 
@@ -30,6 +31,7 @@ int main(void) {
   utest_single_with_explicit_non_zero_index();
   utest_copy();
   utest_zero_size();
+  test_collection_selection_compare();
 
   return TEST_EXIT_CODE;
 }
@@ -242,4 +244,124 @@ static void utest_single_with_explicit_non_zero_index(void) {
     PUT_ERR("wrong maximum index");
 
   yac_collection_selection_delete(sel);
+}
+
+static void test_collection_selection_compare(void) {
+
+
+  // --- Case 1: both NULL
+  if (yac_collection_selection_compare(NULL, NULL) != 0)
+    PUT_ERR("yac_collection_selection_compare(NULL, NULL) failed");
+
+  // --- Case 2: one NULL, one valid
+  {
+    struct yac_collection_selection * sel =
+      yac_collection_selection_new(10, NULL);
+    if (yac_collection_selection_compare(sel, NULL) == 0)
+      PUT_ERR("yac_collection_selection_compare(sel, NULL)");
+    if (+yac_collection_selection_compare(sel, NULL) !=
+        -yac_collection_selection_compare(NULL, sel))
+      PUT_ERR("yac_collection_selection_compare(NULL, sel)");
+    yac_collection_selection_delete(sel);
+  }
+
+  // --- Case 3: two contiguous selections, same size
+  {
+    size_t indices[] = {0,1,2,3,4,5};
+    enum {N = sizeof(indices) / sizeof(indices[0])};
+    struct yac_collection_selection * sel_a =
+      yac_collection_selection_new(N, indices);
+    struct yac_collection_selection * sel_b =
+      yac_collection_selection_new(N, NULL);
+    if (yac_collection_selection_compare(sel_a, sel_b) != 0)
+      PUT_ERR("identical contiguous selections should be equal");
+    if (yac_collection_selection_compare(sel_b, sel_a) != 0)
+      PUT_ERR("identical contiguous selections should be equal");
+    yac_collection_selection_delete(sel_b);
+    yac_collection_selection_delete(sel_a);
+  }
+
+  // --- Case 4: two contiguous selections, different sizes
+  {
+    struct yac_collection_selection *sel_a =
+      yac_collection_selection_new(5, NULL);
+    struct yac_collection_selection *sel_b =
+      yac_collection_selection_new(6, NULL);
+    if (yac_collection_selection_compare(sel_a, sel_b) == 0)
+      PUT_ERR("different contiguous sizes should not be equal");
+    if (+yac_collection_selection_compare(sel_b, sel_a) !=
+        -yac_collection_selection_compare(sel_a, sel_b))
+      PUT_ERR("different contiguous sizes should not be equal");
+    yac_collection_selection_delete(sel_b);
+    yac_collection_selection_delete(sel_a);
+  }
+
+  // --- Case 5: non-contiguous identical indices
+  {
+    size_t indices[] = {0, 2, 4, 6, 8};
+    enum {N = sizeof(indices) / sizeof(indices[0])};
+    struct yac_collection_selection *sel_a =
+      yac_collection_selection_new(N, indices);
+    struct yac_collection_selection *sel_b =
+      yac_collection_selection_new(N, indices);
+    if (yac_collection_selection_compare(sel_a, sel_b) != 0)
+      PUT_ERR("identical non-contiguous selections should be equal");
+    if (yac_collection_selection_compare(sel_b, sel_a) != 0)
+      PUT_ERR("identical non-contiguous selections should be equal");
+    yac_collection_selection_delete(sel_b);
+    yac_collection_selection_delete(sel_a);
+  }
+
+  // --- Case 6: non-contiguous different indices
+  {
+    size_t indices_a[] = {0, 1, 2, 3, 4};
+    enum {N_a = sizeof(indices_a) / sizeof(indices_a[0])};
+    struct yac_collection_selection *sel_a =
+      yac_collection_selection_new(N_a, indices_a);
+    size_t indices_b[] = {0, 1, 3, 2, 4};
+    enum {N_b = sizeof(indices_b) / sizeof(indices_b[0])};
+    struct yac_collection_selection *sel_b =
+      yac_collection_selection_new(N_b, indices_b);
+    if (yac_collection_selection_compare(sel_a, sel_b) == 0)
+      PUT_ERR("different non-contiguous selections should not be equal");
+    if (+yac_collection_selection_compare(sel_b, sel_a) !=
+        -yac_collection_selection_compare(sel_a, sel_b))
+      PUT_ERR("different non-contiguous selections should not be equal");
+    yac_collection_selection_delete(sel_b);
+    yac_collection_selection_delete(sel_a);
+  }
+
+  // --- Case 7: contiguous with implicit indices vs.
+  //             contiguous with explicit indices
+  {
+    size_t indices[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+    enum {N = sizeof(indices) / sizeof(indices[0])};
+    struct yac_collection_selection *sel_a =
+      yac_collection_selection_new(N, indices);
+    struct yac_collection_selection *sel_b =
+      yac_collection_selection_new(N, NULL);
+    if (yac_collection_selection_compare(sel_a, sel_b) != 0)
+      PUT_ERR("contiguous and equivalent explicit list should be equal");
+    if (yac_collection_selection_compare(sel_b, sel_a) != 0)
+      PUT_ERR("contiguous and equivalent explicit list should be equal");
+    yac_collection_selection_delete(sel_b);
+    yac_collection_selection_delete(sel_a);
+  }
+
+  // --- Case 8: contiguous vs. non-matching non-contiguous with same size
+  {
+    size_t indices[] = {0, 1, 3, 4, 5, 6, 7, 8, 9, 10};
+    enum {N = sizeof(indices) / sizeof(indices[0])};
+    struct yac_collection_selection *sel_a =
+      yac_collection_selection_new(N, indices);
+    struct yac_collection_selection *sel_b =
+      yac_collection_selection_new(N, NULL);
+    if (yac_collection_selection_compare(sel_a, sel_b) == 0)
+      PUT_ERR("contiguous and non-matching explicit list should differ");
+    if (+yac_collection_selection_compare(sel_b, sel_a) !=
+        -yac_collection_selection_compare(sel_a, sel_b))
+      PUT_ERR("contiguous and non-matching explicit list should differ");
+    yac_collection_selection_delete(sel_b);
+    yac_collection_selection_delete(sel_a);
+  }
 }

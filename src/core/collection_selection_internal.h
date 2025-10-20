@@ -97,6 +97,37 @@ size_t const * yac_collection_selection_get_indices(
 size_t yac_collection_selection_get_max_index(
     struct yac_collection_selection const *collection_selection);
 
+/**
+ * @brief Compare two collection selections.
+ *
+ * Compares two ::yac_collection_selection objects and returns an integer
+ * describing their relative order.
+ *
+ * Rules:
+ *  - `0` if both selections are equivalent or both are NULL
+ *  - `<0` if `a` is considered less than `b`
+ *  - `>0` if `a` is considered greater than `b`
+ *
+ * The comparison follows these criteria in order:
+ *  1. NULL handling: a NULL selection is less than a non-NULL one.
+ *  2. Collection size: smaller size is less.
+ *  3. Contiguity: contiguous selections are greater than non-contiguous ones.
+ *  4. Lexicographic index comparison for non-contiguous selections.
+ *
+ * Contiguous selections and explicitly contiguous ones
+ * (e.g., `{0,1,2,...}`) are considered equal.
+ *
+ * Property:
+ *   compare(a, b) == -compare(b, a)
+ *
+ * @param[in] a  First collection selection (may be NULL)
+ * @param[in] b  Second collection selection (may be NULL)
+ * @return 0 if equal, negative if a<b, positive if a>b
+ */
+int yac_collection_selection_compare(
+    struct yac_collection_selection const * a,
+    struct yac_collection_selection const * b);
+
 /** @} */  /* end of group yac_collection_selection */
 
 #endif // COLLECTION_SELECTION_INTERNAL_H

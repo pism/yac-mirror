@@ -130,3 +130,44 @@ size_t yac_collection_selection_get_max_index(
 
   return max_index;
 }
+
+int yac_collection_selection_compare(
+  struct yac_collection_selection const * a,
+  struct yac_collection_selection const * b) {
+
+  // Same pointer or both NULL
+  int ret = (a == b);
+  if (ret) return 0;
+
+  // One is NULL, the other is not
+  ret = (a == NULL) - (b == NULL);
+  if (ret) return ret;
+
+  size_t size_a = yac_collection_selection_get_collection_size(a);
+  size_t size_b = yac_collection_selection_get_collection_size(b);
+
+  // Different collection sizes
+  ret = (size_a > size_b) - (size_a < size_b);
+  if (ret) return ret;
+
+  int contig_a = yac_collection_selection_is_contiguous(a);
+  int contig_b = yac_collection_selection_is_contiguous(b);
+
+  // Both are contiguous and same size
+  if (contig_a && contig_b) return 0;
+
+  // One is contiguous, the other is not
+  ret = contig_a - contig_b;
+  if (ret) return ret;
+
+  // Both are non-contiguous, compare indices
+  size_t const * indices_a = yac_collection_selection_get_indices(a);
+  size_t const * indices_b = yac_collection_selection_get_indices(b);
+
+  for (size_t i = 0; i < size_a; ++i) {
+    ret = (indices_a[i] > indices_b[i]) - (indices_a[i] < indices_b[i]);
+    if (ret) return ret;
+  }
+
+  return 0; // Equal
+}
