@@ -20,9 +20,12 @@ static void utest_single_with_explicit_non_zero_index(void);
 static void utest_noncontiguous(void);
 static void utest_copy(void);
 static void utest_zero_size(void);
-static void test_collection_selection_compare(void);
+static void test_compare(void);
+static void utest_pack_unpack(void);
 
 int main(void) {
+
+  MPI_Init(NULL, NULL);
 
   utest_contiguous_with_indices_null();
   utest_contiguous_with_explicit_contiguous_indices();
@@ -31,7 +34,10 @@ int main(void) {
   utest_single_with_explicit_non_zero_index();
   utest_copy();
   utest_zero_size();
-  test_collection_selection_compare();
+  test_compare();
+  utest_pack_unpack();
+
+  MPI_Finalize();
 
   return TEST_EXIT_CODE;
 }
@@ -122,24 +128,7 @@ static void utest_copy(void) {
       struct yac_collection_selection *copy =
         yac_collection_selection_copy(orig);
 
-      if (copy == NULL)
-        PUT_ERR("copy is NULL");
-      if (yac_collection_selection_get_collection_size(copy) !=
-          yac_collection_selection_get_collection_size(orig))
-        PUT_ERR("copy has wrong collection_size");
-      if (yac_collection_selection_is_contiguous(copy) !=
-          yac_collection_selection_is_contiguous(orig))
-        PUT_ERR("contiguity mismatch between orig and copy");
-
-      if (!yac_collection_selection_is_contiguous(orig)) {
-        size_t const *o = yac_collection_selection_get_indices(orig);
-        size_t const *c = yac_collection_selection_get_indices(copy);
-        if (o == NULL || c == NULL) PUT_ERR("indices missing in copy/orig");
-
-        for (size_t i = 0; i < test_configs[t].N; ++i) {
-          if (c[i] != o[i]) PUT_ERR("index mismatch in copy");
-        }
-      }
+      if (yac_collection_selection_compare(orig, copy)) PUT_ERR("orig != copy");
 
       yac_collection_selection_delete(orig);
       yac_collection_selection_delete(copy);
@@ -157,40 +146,11 @@ static void utest_copy(void) {
 }
 
 static void utest_zero_size(void) {
+
   struct yac_collection_selection *sel =
     yac_collection_selection_new(0, NULL);
 
-  if (sel == NULL) PUT_ERR("selection is NULL");
-  if (yac_collection_selection_get_collection_size(sel) != 0)
-    PUT_ERR("wrong collection_size");
-  if (!yac_collection_selection_is_contiguous(sel))
-    PUT_ERR("zero-size should be contiguous");
-  if (yac_collection_selection_get_indices(sel) != NULL)
-    PUT_ERR("indices should be NULL for zero-size contiguous");
-  if (yac_collection_selection_get_max_index(sel) != SIZE_MAX)
-    PUT_ERR("wrong maximum index");
-
-  yac_collection_selection_delete(sel);
-
-  /* zero-size with explicit array also results in contiguous */
-  size_t *empty = NULL;
-  sel = yac_collection_selection_new(0, empty);
-
-  if (sel == NULL) PUT_ERR("selection is NULL");
-  if (yac_collection_selection_get_collection_size(sel) != 0)
-    PUT_ERR("wrong collection_size");
-  if (!yac_collection_selection_is_contiguous(sel))
-    PUT_ERR("zero-size should be contiguous");
-  if (yac_collection_selection_get_indices(sel) != NULL)
-    PUT_ERR("indices should be NULL for zero-size contiguous");
-  if (yac_collection_selection_get_max_index(sel) != SIZE_MAX)
-    PUT_ERR("wrong maximum index");
-
-  yac_collection_selection_delete(sel);
-
-  /* NULL is also a valid zero-sized collection_selection */
-  sel = NULL;
-  if (sel != NULL) PUT_ERR("selection is not NULL");
+  if (sel != NULL) PUT_ERR("selection is NULL");
   if (yac_collection_selection_get_collection_size(sel) != 0)
     PUT_ERR("wrong collection_size");
   if (!yac_collection_selection_is_contiguous(sel))
@@ -246,8 +206,7 @@ static void utest_single_with_explicit_non_zero_index(void) {
   yac_collection_selection_delete(sel);
 }
 
-static void test_collection_selection_compare(void) {
-
+static void test_compare(void) {
 
   // --- Case 1: both NULL
   if (yac_collection_selection_compare(NULL, NULL) != 0)
@@ -363,5 +322,74 @@ static void test_collection_selection_compare(void) {
       PUT_ERR("contiguous and non-matching explicit list should differ");
     yac_collection_selection_delete(sel_b);
     yac_collection_selection_delete(sel_a);
+  }
+}
+
+static void utest_pack_unpack(void) {
+
+  MPI_Comm comm = MPI_COMM_SELF;
+
+  { /* test contiguous and non-contiguous selections */
+    struct {
+      size_t N;
+      size_t * indices;
+    } test_configs[] = {
+      {.N = 3, .indices = (size_t[]){0, 2, 5}},   /* non-contiguous */
+      {.N = 4, .indices = (size_t[]){0, 1, 2, 3}},/* contiguous */
+      {.N = 0, .indices = NULL},                  /* empty contiguous */
+      {.N = 5, .indices = NULL}                   /* contiguous 0..4 */
+    };
+    enum { NUM_TESTS = sizeof(test_configs) / sizeof(test_configs[0]) };
+
+    for (size_t t = 0; t < NUM_TESTS; ++t) {
+
+      struct yac_collection_selection * orig =
+        yac_collection_selection_new(
+          test_configs[t].N, test_configs[t].indices);
+
+      size_t pack_size = yac_collection_selection_get_pack_size(orig, comm);
+      YAC_ASSERT(pack_size > 0,
+        "utest_pack_unpack: pack_size must be positive");
+
+      void * buffer = xmalloc(pack_size);
+      int position = 0;
+
+      yac_collection_selection_pack(
+        orig, buffer, (int)pack_size, &position, comm);
+
+      // unpack into a new object
+      int unpack_position = 0;
+      struct yac_collection_selection *copy =
+        yac_collection_selection_unpack(
+          buffer, (int)pack_size, &unpack_position, comm);
+
+      if (yac_collection_selection_compare(orig, copy))
+        PUT_ERR("ERROR in pack/unpack");
+
+      yac_collection_selection_delete(orig);
+      yac_collection_selection_delete(copy);
+      free(buffer);
+    }
+  }
+
+  { /* test NULL selection (should behave as empty contiguous) */
+    struct yac_collection_selection *orig = NULL;
+
+    size_t pack_size = yac_collection_selection_get_pack_size(orig, comm);
+    void * buffer = xmalloc(pack_size);
+    int position = 0;
+
+    yac_collection_selection_pack(
+      orig, buffer, (int)pack_size, &position, comm);
+
+    int unpack_position = 0;
+    struct yac_collection_selection *copy =
+      yac_collection_selection_unpack(
+        buffer, (int)pack_size, &unpack_position, comm);
+
+    if (copy != NULL)
+      PUT_ERR("unpacked object from NULL should be NULL");
+
+    free(buffer);
   }
 }

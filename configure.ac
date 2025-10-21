@@ -1027,6 +1027,7 @@ AS_VAR_IF([enable_python_bindings], [yes],
 
 AC_CONFIG_FILES([
   tests/core/test_basic_grid_parallel.sh
+  tests/core/test_collection_selection.sh
   tests/core/test_dist_grid_pair_parallel.sh
   tests/core/test_fortran_api.sh
   tests/core/test_group_comm.sh

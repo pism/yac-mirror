@@ -6,6 +6,7 @@
 #define COLLECTION_SELECTION_INTERNAL_H
 
 #include "collection_selection.h"
+#include "yac_mpi_internal.h"
 
 /**
  * @defgroup yac_collection_selection Collection Selection
@@ -127,6 +128,71 @@ size_t yac_collection_selection_get_max_index(
 int yac_collection_selection_compare(
     struct yac_collection_selection const * a,
     struct yac_collection_selection const * b);
+
+/**
+ * @brief Compute the MPI pack size of a collection selection.
+ *
+ * This function determines the number of bytes required to pack a
+ * ::yac_collection_selection object using MPI_Pack.
+ *
+ * If `sel` is `NULL`, the function behaves as if an empty contiguous
+ * selection was provided.
+ *
+ * @param[in] sel   Pointer to the collection selection, or `NULL` for
+ *                  empty contiguous.
+ * @param[in] comm  MPI communicator used to determine packing sizes.
+ *
+ * @return Number of bytes required for packing the given selection.
+ */
+size_t yac_collection_selection_get_pack_size(
+  struct yac_collection_selection const * sel, MPI_Comm comm);
+
+/**
+ * @brief Pack a collection selection into a contiguous MPI buffer.
+ *
+ * This function serializes a ::yac_collection_selection object into a
+ * user-provided buffer using MPI_Pack. The resulting data can be transmitted
+ * (e.g., via MPI) and later reconstructed using
+ * ::yac_collection_selection_unpack.
+ *
+ * The packed order matches that of ::yac_collection_selection_get_pack_size.
+ * If `sel` is `NULL`, an empty contiguous selection is packed.
+ *
+ * @param[in]  sel          Pointer to the selection to pack (may be NULL).
+ * @param[out] buffer       Destination buffer for the packed data.
+ * @param[in]  buffer_size  Total size of the buffer in bytes.
+ * @param[in,out] position  Current position within the buffer; updated after
+ *                          packing.
+ * @param[in]  comm         MPI communicator for the packing operation.
+ */
+void yac_collection_selection_pack(
+  struct yac_collection_selection const * sel,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm);
+
+/**
+ * @brief Unpack a collection selection from a contiguous MPI buffer.
+ *
+ * This function reconstructs a ::yac_collection_selection object previously
+ * serialized using ::yac_collection_selection_pack.
+ *
+ * The resulting object is heap-allocated and must be released via
+ * ::yac_collection_selection_delete.
+ *
+ * The function safely handles empty or contiguous selections. If the packed
+ * representation corresponds to a zero-sized selection, the returned pointer
+ * may be `NULL`.
+ *
+ * @param[in] buffer       Buffer containing packed data.
+ * @param[in] buffer_size  Total size of the buffer in bytes.
+ * @param[in,out] position Current position within the buffer; updated after
+ *                         unpacking.
+ * @param[in] comm         MPI communicator for the unpacking operation.
+ *
+ * @return Newly allocated collection selection object,
+ *         or `NULL` if unpacked selection is empty.
+ */
+struct yac_collection_selection * yac_collection_selection_unpack(
+  void const * buffer, int buffer_size, int * position, MPI_Comm comm);
 
 /** @} */  /* end of group yac_collection_selection */
 

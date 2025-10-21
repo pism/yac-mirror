@@ -7,6 +7,7 @@
 
 #include "utils_core.h"
 #include "collection_selection_internal.h"
+#include "yac_mpi_internal.h"
 
 struct yac_collection_selection {
   size_t collection_size;     //< Number of elements selected
@@ -17,6 +18,9 @@ struct yac_collection_selection {
 
 struct yac_collection_selection * yac_collection_selection_new(
   size_t collection_size,  size_t const * selection_indices) {
+
+  // if empty collection selection
+  if (collection_size == 0) return NULL;
 
   int is_contiguous = 1;
 
@@ -170,4 +174,106 @@ int yac_collection_selection_compare(
   }
 
   return 0; // Equal
+}
+
+size_t yac_collection_selection_get_pack_size(
+  struct yac_collection_selection const * sel, MPI_Comm comm) {
+
+  // set to dummy value if sel == NULL
+  struct yac_collection_selection const empty_sel =
+    {.collection_size = 0, .is_contiguous = 1};
+  if (sel == NULL) sel = &empty_sel;
+
+  int size_t_pack_size, int_pack_size, indices_pack_size = 0;
+
+  // base fields
+  yac_mpi_call(MPI_Pack_size(1, YAC_MPI_SIZE_T, comm, &size_t_pack_size), comm);
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
+
+  // if the collection is non-empty and non-contiguous
+  if (!sel->is_contiguous && sel->collection_size > 0) {
+
+    YAC_ASSERT(sel->collection_size <= INT_MAX,
+      "ERROR(yac_collection_selection_get_pack_size): collection too large");
+
+    yac_mpi_call(
+      MPI_Pack_size(
+        (int)sel->collection_size, YAC_MPI_SIZE_T, comm, &indices_pack_size),
+      comm);
+  }
+
+  return (size_t)size_t_pack_size +  // collection size
+         (size_t)int_pack_size +     // is contiguous
+         (size_t)indices_pack_size;  // indices, if applicable
+}
+
+void yac_collection_selection_pack(
+  struct yac_collection_selection const * sel,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  // set to dummy value if sel == NULL
+  struct yac_collection_selection const empty_sel =
+    {.collection_size = 0, .is_contiguous = 1};
+  if (sel == NULL) sel = &empty_sel;
+
+  yac_mpi_call(
+    MPI_Pack(
+      &sel->collection_size, 1, YAC_MPI_SIZE_T,
+      buffer, buffer_size, position, comm), comm);
+
+  yac_mpi_call(
+    MPI_Pack(
+      &sel->is_contiguous, 1, MPI_INT,
+      buffer, buffer_size, position, comm), comm);
+
+  // if the collection is non-empty and non-contiguous
+  if (!sel->is_contiguous && sel->collection_size > 0) {
+
+    YAC_ASSERT(sel->collection_size <= INT_MAX,
+      "ERROR(yac_collection_selection_pack): collection too large");
+
+    yac_mpi_call(
+      MPI_Pack(
+        sel->selection_indices, (int)sel->collection_size,
+        YAC_MPI_SIZE_T, buffer, buffer_size, position, comm), comm);
+  }
+}
+
+struct yac_collection_selection * yac_collection_selection_unpack(
+  void const * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  size_t collection_size;
+  yac_mpi_call(
+    MPI_Unpack(buffer, buffer_size, position,
+               &collection_size, 1, YAC_MPI_SIZE_T, comm), comm);
+
+  int is_contiguous;
+  yac_mpi_call(
+    MPI_Unpack(buffer, buffer_size, position,
+               &is_contiguous, 1, MPI_INT, comm), comm);
+
+  struct yac_collection_selection * sel = NULL;
+
+  if (collection_size > 0) {
+
+    sel = xmalloc(
+      sizeof(*sel) +
+      (is_contiguous?0:(collection_size * sizeof(sel->selection_indices[0]))));
+
+    sel->collection_size = collection_size;
+    sel->is_contiguous = is_contiguous;
+
+    if (!is_contiguous && collection_size > 0) {
+
+      YAC_ASSERT(collection_size <= INT_MAX,
+        "ERROR(yac_collection_selection_unpack): collection too large");
+
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position, sel->selection_indices,
+          (int)collection_size, YAC_MPI_SIZE_T, comm), comm);
+    }
+  }
+
+  return sel;
 }

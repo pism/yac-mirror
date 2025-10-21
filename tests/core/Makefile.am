@@ -18,7 +18,6 @@ test_PROGRAMS_ = \
     test_cell_bnd_circle.x \
     test_circle.x \
     test_clipping.x \
-    test_collection_selection.x \
     test_compute_overlap_area.x \
     test_dist_grid_utils.x \
     test_gcxgc.x \
@@ -45,6 +44,7 @@ check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ = \
     test_basic_grid_parallel.sh \
+    test_collection_selection.sh \
     test_dist_grid_pair_parallel.sh \
     test_fortran_api.sh \
     test_group_comm.sh \
@@ -89,6 +89,7 @@ check_PROGRAMS += \
 if TEST_MPI
 
 check_PROGRAMS += \
+    test_collection_selection.x \
     test_group_comm.x \
     test_interp_method_conserv_parallel.x \
     test_interp_stack_config.x \
@@ -190,7 +191,8 @@ test_interp_method_avg_parallel.log: test_interp_grid_parallel.log
 test_interp_grid_parallel.log: test_group_comm.log
 test_group_comm.log: test_fortran_api.log
 test_fortran_api.log: test_dist_grid_pair_parallel.log
-test_dist_grid_pair_parallel.log: test_basic_grid_parallel.log
+test_dist_grid_pair_parallel.log: test_collection_selection.log
+test_collection_selection.log: test_basic_grid_parallel.log
 test_basic_grid_parallel.log: test_yac_xmap.log
 endif
 endif
