@@ -1,0 +1,141 @@
+# Copyright (c) 2025 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+
+/**
+ * \page yac_generate_weights_page YAC Python Weight File Generator
+   \tableofcontents
+
+Python tool for computation and generation of interpolation weights between
+source and target grids in netCDF format.
+
+This tool provides a Python interface to YAC's interpolation capabilities. It uses uxarray
+for grid handling and supports various interpolation methods through a flexible
+configuration system. To run this tool the core bindings of YAC must be installed in the python environment.
+
+\section yac_generate_weights_page_usage Usage
+
+\code{.unparsed}
+yac_generate_weights.py src_grid_path [options] tgt_grid_path [options] interpolation_stack [options] --output-file weights.nc
+
+where:
+    src_grid_path
+             Path to source grid file (UXarray compatible format)
+
+    --src-location
+             Source grid location (cell, corner, edge)
+             Default: cell
+
+    --src-mask-var
+             Variable name of the source mask
+
+    --src-mask-filename
+             Filename to read the source mask from (defaults to src_grid_path)
+
+    --src-mask-valid-values
+             Valid values for the source mask (default: [1])
+
+    --src-grid-name
+             Name for the source grid (default: "src_grid")
+
+    tgt_grid_path
+             Path to target grid file (UXarray compatible format)
+
+    --tgt-location
+             Target grid location (cell, corner, edge)
+             Default: cell
+
+    --tgt-mask-var
+             Variable name of the target mask
+
+    --tgt-mask-filename
+             Filename to read the target mask from (defaults to tgt_grid_path)
+
+    --tgt-mask-valid-values
+             Valid values for the target mask (default: [1])
+
+    --tgt-grid-name
+             Name for the target grid (default: "tgt_grid")
+
+    interpolation_stack
+             Interpolation methods with optional parameters
+             Format: method_name[,JSON_parameters]
+             Multiple methods can be specified (applied in order)
+
+    --output-file
+             Output weight netCDF file name (default: "weights.nc")
+
+    --log-level
+             Logging level (DEBUG, INFO, WARNING, ERROR, CRITICAL)
+             Default: INFO
+\endcode
+
+\section yac_generate_weights_page_examples Examples
+
+Computes first-order \ref interp_method_conserv "conservative" weights with a \ref interp_method_fixed "fixed fallback value" from an
+uxarray-compatible grid to another uxarray-compatible grid.
+
+\code{.unparsed}
+./yac_generate_weights.py \
+  src_grid.nc \
+  --src-location cell \
+  tgt_grid.nc \
+  --tgt-location cell \
+  conservative,{"order":1,"enforced_conservation":false,"partial_coverage":false,"normalisation":"fracarea"} \
+  fixed,{"user_value":-1} \
+  --output-file weights.nc
+\endcode
+
+Computes weights using \ref interp_method_nnn "nearest-neighbor" interpolation from a source grid to a
+target grid with a mask:
+
+\code{.unparsed}
+./yac_generate_weights.py \
+  source_grid.nc \
+  --src-mask-var mask_var \
+  target_grid.nc \
+  --tgt-mask-var land_sea_mask --tgt-mask-valid-values 0 \
+  nnn \
+  --output-file nnn_weights.nc \
+  --log-level DEBUG
+\endcode
+
+\section yac_generate_weights_page_interpolation_stack Interpolation Stack Specification
+
+The interpolation stack consists of one or more interpolation methods that are
+applied in sequence. Each method processes target points that haven't been
+interpolated by previous methods in the stack.
+
+The format for each interpolation method is:
+\code{.unparsed}
+method_name[,{"param1":value1,"param2":value2,...}]
+\endcode
+
+Common interpolation methods include:
+
+- \c conservative: Conservative interpolation
+  - Parameters: order (1 or 2), enforced_conservation (true/false), 
+                partial_coverage (true/false), normalisation ("fracarea" or "none")
+- \c average: Average-based interpolation
+  - Parameters: weighted ("barycentric_coordinate" or "distance_weighted"), 
+                partial_coverage (true/false)
+- \c ncc: Nearest Cell Centers interpolation
+  - Parameters: weighted ("distance_weighted" or "arithmetic_average"),
+                partial_coverage (true/false)
+- \c nnn: Nearest Neighbor interpolation
+  - Parameters: n (number of neighbors), 
+                weighted ("arithmetic_average" or "distance_weighted")
+- \c fixed: Fixed value fallback
+  - Parameter: user_value (the value to assign)
+
+\section yac_generate_weights_page_notes Implementation Notes
+
+- Grids are handled through uxarray, supporting various grid formats including
+  ICON, FESOM, UGRID, Exodus, and others compatible with uxarray
+- Masks can be used to restrict interpolation to specific regions of the grids
+- The generated weights file follows the YAC netCDF format convention and can
+  be used with YAC for actual field interpolation
+
+*/
+
+// EOF yac_generate_weights.dox

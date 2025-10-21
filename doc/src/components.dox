@@ -133,11 +133,19 @@ configuration file.<br>
 The tool is MPI-parallel and can be run with an arbitrary number of processes. <br>
 (for more Information see \ref yac_compute_weights_page)
 
+\section yac_generate_weights yac_generate_weights.py
+
+This Python-based tool generates interpolation weight files similar to
+yac_compute_weights.x but uses uxarray for grid processing. This implementation
+supports diverse grid formats including ICON, FESOM, and HEALPix. <br>
+(for more Information see \ref yac_generate_weights_page)
+
 <hr>
 
 \subpage record_replay_page "Recording and Replaying Coupling Data"
 \subpage weight_files "Weight files"
 \subpage yac_compute_weights_page
+\subpage yac_generate_weights_page
 
 
 */
