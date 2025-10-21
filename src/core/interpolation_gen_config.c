@@ -303,3 +303,59 @@ const char * yac_interpolation_gen_config_get_yaxt_exchanger_name(
   return config->yaxt_exchanger_name;
 }
 
+int yac_interpolation_gen_config_compare(
+    struct yac_interpolation_gen_config const * a,
+    struct yac_interpolation_gen_config const * b) {
+
+  // Same pointer or both NULL
+  int ret = (a == b);
+  if (ret) return 0;
+
+  // One is NULL, the other is not
+  ret = (a == NULL) - (b == NULL);
+  if (ret) return ret;
+
+  // Different reorder types
+  ret = (a->reorder > b->reorder) - (a->reorder < b->reorder);
+  if (ret) return ret;
+
+  // Different collection selections
+  ret =
+    yac_collection_selection_compare(
+      a->collection_selection, b->collection_selection);
+  if (ret) return ret;
+
+  // Different scaling factor
+  ret = (a->scaling_factor > b->scaling_factor) -
+        (a->scaling_factor < b->scaling_factor);
+  if (ret) return ret;
+
+  // Different scaling summand
+  ret = (a->scaling_summand > b->scaling_summand) -
+        (a->scaling_summand < b->scaling_summand);
+  if (ret) return ret;
+
+  // Different yaxt exchanger
+  if (a->yaxt_exchanger_name != b->yaxt_exchanger_name) {
+
+    // One is unset (default), the other is set
+    ret = (a->yaxt_exchanger_name == NULL) -
+          (b->yaxt_exchanger_name == NULL);
+    if (ret) return ret;
+
+    // Both exchangers are different
+    ret = strcmp(a->yaxt_exchanger_name, b->yaxt_exchanger_name);
+    if (ret) return ret;
+  }
+
+  // Different fractional mask values
+  // (use memcmp to compare frac_mask_fallback_value, because they can be nan)
+  ret =
+    memcmp(
+      &(a->frac_mask_fallback_value), &(b->frac_mask_fallback_value),
+      sizeof(double));
+  // if (ret) return ret;
+
+  return ret;
+}
+

@@ -66,4 +66,26 @@ double yac_interpolation_gen_config_get_scaling_summand(
 const char * yac_interpolation_gen_config_get_yaxt_exchanger_name(
   struct yac_interpolation_gen_config const * config);
 
+/**
+ * @brief Compare two interpolation configuration structures.
+ *
+ * Compares two ::yac_interpolation_gen_config objects and returns an integer
+ * describing their relative order.
+ *
+ * Rules:
+ *  - `0` if both configurations are equivalent or both are NULL
+ *  - `<0` if `a` is considered less than `b`
+ *  - `>0` if `a` is considered greater than `b`
+ *
+ * Property:
+ *   compare(a, b) == -compare(b, a)
+ *
+ * @param[in] a  First configuration selection (may be NULL)
+ * @param[in] b  Second configuration selection (may be NULL)
+ * @return 0 if equal, negative if a<b, positive if a>b
+ */
+int yac_interpolation_gen_config_compare(
+    struct yac_interpolation_gen_config const * a,
+    struct yac_interpolation_gen_config const * b);
+
 #endif // YAC_INTERPOLATION_GEN_CONFIG_INTERNAL_H

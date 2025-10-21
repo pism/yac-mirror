@@ -17,6 +17,7 @@ static void utest_default_values(void);
 static void utest_setters_and_getters(void);
 static void utest_copy(void);
 static void utest_delete_null(void);
+static void utest_compare(void);
 
 int main(void) {
 
@@ -24,6 +25,7 @@ int main(void) {
   utest_setters_and_getters();
   utest_copy();
   utest_delete_null();
+  utest_compare();
 
   return TEST_EXIT_CODE;
 }
@@ -170,4 +172,140 @@ static void utest_copy(void) {
 static void utest_delete_null(void) {
   /* should not crash */
   yac_interpolation_gen_config_delete(NULL);
+}
+
+static void utest_compare(void) {
+
+  { // both are NULL
+    if (yac_interpolation_gen_config_compare(NULL, NULL) != 0)
+      PUT_ERR("yac_interpolation_gen_config_compare(NULL, NULL) failed");
+  }
+
+  { // One is NULL, the other is not
+    struct yac_interpolation_gen_config * a =
+      yac_interpolation_gen_config_new();
+    if (yac_interpolation_gen_config_compare(a, NULL) == 0)
+      PUT_ERR("yac_interpolation_gen_config_compare(a, NULL) failed");
+    if (+yac_interpolation_gen_config_compare(a, NULL) !=
+        -yac_interpolation_gen_config_compare(NULL, a))
+      PUT_ERR("yac_interpolation_gen_config_compare(a, NULL) failed");
+    yac_interpolation_gen_config_delete(a);
+  }
+
+  { // Both are different
+
+    struct yac_interpolation_gen_config * a =
+      yac_interpolation_gen_config_new();
+    struct yac_interpolation_gen_config * b =
+      yac_interpolation_gen_config_new();
+
+    enum yac_interp_weights_reorder_type reorder_types[] = {
+      YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
+    enum {NUM_REORDER_TYPES = sizeof(reorder_types) / sizeof(reorder_types[0])};
+
+    size_t collection_sizes[] = {1,3};
+    enum {
+      NUM_COLLECTION_SIZES =
+      sizeof(collection_sizes) / sizeof(collection_sizes[0])};
+
+    double frac_mask_values[] = {0.0, NAN};
+    enum {NUM_FRAC_MASK_VALUES =
+      sizeof(frac_mask_values) / sizeof(frac_mask_values[0])};
+
+    double scaling_factors[] = {-1.0, 1.0};
+    enum {NUM_SCALING_FACTORS =
+      sizeof(scaling_factors) / sizeof(scaling_factors[0])};
+
+    double scaling_summands[] = {0.0, 1.0};
+    enum {NUM_SCALING_SUMMANDS =
+      sizeof(scaling_summands) / sizeof(scaling_summands[0])};
+
+    const char *exchanger_names[] = {NULL, "irecv_isend"};
+    enum {NUM_EXCHANGER_NAMES =
+      sizeof(exchanger_names) / sizeof(exchanger_names[0])};
+
+    for (size_t reorder_a = 0; reorder_a < NUM_REORDER_TYPES; ++reorder_a) {
+      yac_interpolation_gen_config_set_reorder(a, reorder_types[reorder_a]);
+
+      for (size_t reorder_b = 0; reorder_b < NUM_REORDER_TYPES; ++reorder_b) {
+        yac_interpolation_gen_config_set_reorder(b, reorder_types[reorder_b]);
+
+        for (size_t col_a = 0; col_a < NUM_COLLECTION_SIZES; ++col_a) {
+          yac_interpolation_gen_config_set_collection_size(
+            a, collection_sizes[col_a]);
+
+          for (size_t col_b = 0; col_b < NUM_COLLECTION_SIZES; ++col_b) {
+            yac_interpolation_gen_config_set_collection_size(
+              b, collection_sizes[col_b]);
+
+            for (size_t frac_a = 0; frac_a < NUM_FRAC_MASK_VALUES; ++frac_a) {
+              yac_interpolation_gen_config_set_frac_mask_fallback_value(
+                a, frac_mask_values[frac_a]);
+
+              for (size_t frac_b = 0; frac_b < NUM_FRAC_MASK_VALUES; ++frac_b) {
+                yac_interpolation_gen_config_set_frac_mask_fallback_value(
+                  b, frac_mask_values[frac_b]);
+
+                for (size_t scale_a = 0; scale_a < NUM_SCALING_FACTORS; ++scale_a) {
+                  yac_interpolation_gen_config_set_scaling_factor(
+                    a, scaling_factors[scale_a]);
+
+                  for (size_t scale_b = 0; scale_b < NUM_SCALING_FACTORS; ++scale_b) {
+                    yac_interpolation_gen_config_set_scaling_factor(
+                      b, scaling_factors[scale_b]);
+
+                    for (size_t sum_a = 0; sum_a < NUM_SCALING_SUMMANDS; ++sum_a) {
+                      yac_interpolation_gen_config_set_scaling_summand(
+                        a, scaling_summands[sum_a]);
+
+                      for (size_t sum_b = 0; sum_b < NUM_SCALING_SUMMANDS; ++sum_b) {
+                        yac_interpolation_gen_config_set_scaling_summand(
+                          b, scaling_summands[sum_b]);
+
+                        for (size_t exch_a = 0; exch_a < NUM_EXCHANGER_NAMES; ++exch_a) {
+                          yac_interpolation_gen_config_set_yaxt_exchanger_name(
+                            a, exchanger_names[exch_a]);
+
+                          for (size_t exch_b = 0; exch_b < NUM_EXCHANGER_NAMES; ++exch_b) {
+                            yac_interpolation_gen_config_set_yaxt_exchanger_name(
+                              b, exchanger_names[exch_b]);
+
+                            int cmp = yac_interpolation_gen_config_compare(a, b);
+                            int cmp_rev = yac_interpolation_gen_config_compare(b, a);
+
+                            int identical =
+                              (reorder_a == reorder_b) &&
+                              (col_a == col_b) &&
+                              (frac_a == frac_b) &&
+                              (scale_a == scale_b) &&
+                              (sum_a == sum_b) &&
+                              (exch_a == exch_b);
+
+                            if (identical) {
+                              if (cmp != 0)
+                                PUT_ERR("identical configurations compare nonzero");
+                            } else {
+                              if (cmp == 0)
+                                PUT_ERR("different configurations compare equal");
+                              if (cmp != -cmp_rev)
+                                PUT_ERR("antisymmetry property failed");
+                            }
+
+                          } // exch_b
+                        } // exch_a
+                      } // sum_b
+                    } // sum_a
+                  } // scale_b
+                } // scale_a
+              } // frac_b
+            } // frac_a
+          } // col_b
+        } // col_a
+      } // reorder_b
+    } // reorder_a
+
+    // cleanup
+    yac_interpolation_gen_config_delete(b);
+    yac_interpolation_gen_config_delete(a);
+  }
 }
