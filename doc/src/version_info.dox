@@ -7,6 +7,11 @@
 
 \tableofcontents
 
+\section version_dev Develop
+
+- adds python bindings for the core API
+- adds \ref yac_generate_weights_page
+
 \section version_393 Version 3.9.3 (Oct 2025)
 
 - added instructions for building YAC on Windows WSL
