@@ -7,7 +7,7 @@
 
 \tableofcontents
 
-\section version_dev Develop
+\section version_3_10_0 Version 3.10.0 (Oct 2025)
 
 - adds python bindings for the core API
 - adds \ref yac_generate_weights_page
