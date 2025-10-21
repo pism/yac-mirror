@@ -19,6 +19,8 @@
 #include "component.h"
 #include "config_yaml.h"
 #include "interpolation_exchange.h"
+#include "interpolation_internal.h"
+#include "interpolation_gen_config_internal.h"
 
 enum yac_instance_phase {
   INSTANCE_DEFINITION = 0, // after yac_cinit
@@ -161,17 +163,9 @@ struct field_config {
   struct src_field_config src_interp_config;
   struct tgt_field_config tgt_interp_config;
 
-  enum yac_interp_weights_reorder_type reorder_type;
-
-  double frac_mask_fallback_value;
-
-  double scale_factor, scale_summand;
-
-  char const * yaxt_exchanger_name;
+  struct yac_interpolation_gen_config * interp_gen_config;
 
   int use_raw_exchange;
-
-  size_t collection_size;
 };
 
 struct output_grid {
@@ -233,24 +227,10 @@ static int compare_field_config_interpolation_build_config(
 
   int ret;
 
-  if ((ret = (a->reorder_type > b->reorder_type) -
-             (a->reorder_type < b->reorder_type))) return ret;
-  if ((ret = (a->collection_size > b->collection_size) -
-             (a->collection_size < b->collection_size))) return ret;
-  if ((ret = (a->scale_factor > b->scale_factor) -
-             (a->scale_factor < b->scale_factor))) return ret;
-  if ((ret = (a->scale_summand > b->scale_summand) -
-             (a->scale_summand < b->scale_summand))) return ret;
-  if ((ret = (int)(a->yaxt_exchanger_name == NULL) -
-             (int)(b->yaxt_exchanger_name == NULL))) return ret;
-  if ((ret = (a->yaxt_exchanger_name != NULL) &&
-             strcmp(a->yaxt_exchanger_name, b->yaxt_exchanger_name)))
-    return ret;
+  if ((ret = yac_interpolation_gen_config_compare(
+               a->interp_gen_config, b->interp_gen_config))) return ret;
   if ((ret = (a->use_raw_exchange > b->use_raw_exchange) -
              (a->use_raw_exchange < b->use_raw_exchange))) return ret;
-  if ((ret = memcmp(
-               &(a->frac_mask_fallback_value), &(b->frac_mask_fallback_value),
-               sizeof(double)))) return ret;
   if ((ret = (a->src_interp_config.avail_config_id -
               b->src_interp_config.avail_config_id))) return ret;
   if ((ret = (a->tgt_interp_config.avail_config_id -
@@ -902,26 +882,36 @@ static void get_field_configuration(
       field_configs[field_config_idx].src_interp_config =
         get_src_interp_config(
           couple_config, couple_idx, field_couple_idx, src_field, comm);
+      field_configs[field_config_idx].src_interp_config.event_data =
+        get_event_data(instance, couple_idx, field_couple_idx, SRC);
+      field_configs[field_config_idx].src_interp_config.name = src_field_name;
       field_configs[field_config_idx].tgt_interp_config =
         get_tgt_interp_config(
           couple_config, couple_idx, field_couple_idx, tgt_field, comm);
-      field_configs[field_config_idx].reorder_type =
-        (yac_couple_config_mapping_on_source(
-           couple_config, couple_idx, field_couple_idx))?
-        (YAC_MAPPING_ON_SRC):(YAC_MAPPING_ON_TGT);
-      field_configs[field_config_idx].src_interp_config.event_data =
-        get_event_data(instance, couple_idx, field_couple_idx, SRC);
       field_configs[field_config_idx].tgt_interp_config.event_data =
         get_event_data(instance, couple_idx, field_couple_idx, TGT);
-      field_configs[field_config_idx].frac_mask_fallback_value =
-        frac_mask_fallback_value;
-      field_configs[field_config_idx].scale_factor = scale_factor;
-      field_configs[field_config_idx].scale_summand = scale_summand;
-      field_configs[field_config_idx].yaxt_exchanger_name = yaxt_exchanger_name;
-      field_configs[field_config_idx].use_raw_exchange = use_raw_exchange;
-      field_configs[field_config_idx].collection_size = collection_size;
-      field_configs[field_config_idx].src_interp_config.name = src_field_name;
       field_configs[field_config_idx].tgt_interp_config.name = tgt_field_name;
+      field_configs[field_config_idx].interp_gen_config =
+        yac_interpolation_gen_config_new();
+      yac_interpolation_gen_config_set_reorder(
+        field_configs[field_config_idx].interp_gen_config,
+        (yac_couple_config_mapping_on_source(
+           couple_config, couple_idx, field_couple_idx))?
+        (YAC_MAPPING_ON_SRC):(YAC_MAPPING_ON_TGT));
+      if (YAC_FRAC_MASK_VALUE_IS_VALID(frac_mask_fallback_value)) {
+        yac_interpolation_gen_config_set_frac_mask_fallback_value(
+          field_configs[field_config_idx].interp_gen_config,
+          frac_mask_fallback_value);
+      }
+      yac_interpolation_gen_config_set_scaling_factor(
+        field_configs[field_config_idx].interp_gen_config, scale_factor);
+      yac_interpolation_gen_config_set_scaling_summand(
+        field_configs[field_config_idx].interp_gen_config, scale_summand);
+      yac_interpolation_gen_config_set_yaxt_exchanger_name(
+        field_configs[field_config_idx].interp_gen_config, yaxt_exchanger_name);
+      yac_interpolation_gen_config_set_collection_size(
+        field_configs[field_config_idx].interp_gen_config, collection_size);
+      field_configs[field_config_idx].use_raw_exchange = use_raw_exchange;
       ++field_config_idx;
     }
   }
@@ -1269,24 +1259,13 @@ static void generate_interpolations(
 
       // generate interpolation
       if (curr_field_config->use_raw_exchange) {
-        yac_interp_weights_get_interpolation_raw(
-          interp_weights,
-          curr_field_config->collection_size,
-          curr_field_config->frac_mask_fallback_value,
-          curr_field_config->scale_factor,
-          curr_field_config->scale_summand,
-          curr_field_config->yaxt_exchanger_name,
-          &interp_exch, &interp_weights_data,
-          is_source, is_target);
+        yac_interp_weights_get_interpolation_raw_ext(
+          interp_weights, curr_field_config->interp_gen_config,
+          &interp_exch, &interp_weights_data, is_source, is_target);
       } else {
         interp =
-          yac_interp_weights_get_interpolation(
-            interp_weights, curr_field_config->reorder_type,
-            curr_field_config->collection_size,
-            curr_field_config->frac_mask_fallback_value,
-            curr_field_config->scale_factor,
-            curr_field_config->scale_summand,
-            curr_field_config->yaxt_exchanger_name,
+          yac_interp_weights_get_interpolation_ext(
+            interp_weights, curr_field_config->interp_gen_config,
             is_source, is_target);
       }
     }
