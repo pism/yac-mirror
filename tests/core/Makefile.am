@@ -23,7 +23,6 @@ test_PROGRAMS_ = \
     test_gcxgc.x \
     test_gcxlatc.x \
     test_geometry.x \
-    test_interpolation_gen_config.x \
     test_interval_tree.x \
     test_lat_clipping.x \
     test_latcxlatc.x \
@@ -63,6 +62,7 @@ test_SCRIPTS_ = \
     test_interp_stack_config.sh \
     test_interp_weights_parallel.sh \
     test_interpolation_exchange.sh \
+    test_interpolation_gen_config.sh \
     test_interpolation_fixed.sh \
     test_interpolation_direct.sh \
     test_interpolation_direct_mf.sh \
@@ -94,6 +94,7 @@ check_PROGRAMS += \
     test_interp_method_conserv_parallel.x \
     test_interp_stack_config.x \
     test_interpolation_exchange.x \
+    test_interpolation_gen_config.x \
     test_interpolation_fixed.x \
     test_interpolation_direct.x \
     test_interpolation_direct_mf.x \
@@ -173,7 +174,8 @@ test_interpolation_sum_mvp_at_src.log: test_interpolation_sum_mvp_at_tgt.log
 test_interpolation_sum_mvp_at_tgt.log: test_interpolation_direct.log
 test_interpolation_direct.log: test_interpolation_direct_mf.log
 test_interpolation_direct_mf.log: test_interpolation_fixed.log
-test_interpolation_fixed.log: test_interpolation_exchange.log
+test_interpolation_fixed.log: test_interpolation_gen_config.log
+test_interpolation_gen_config.log: test_interpolation_exchange.log
 test_interpolation_exchange.log: test_interp_weights_parallel.log
 test_interp_weights_parallel.log: test_interp_stack_config.log
 test_interp_stack_config.log: test_interp_method_spmap_parallel.log

@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <mpi.h>
 #include <string.h>
 
 #include "tests.h"
@@ -20,14 +21,20 @@ static void utest_setters_and_getters(void);
 static void utest_copy(void);
 static void utest_delete_null(void);
 static void utest_compare(void);
+static void utest_pack_unpack(void);
 
 int main(void) {
+
+  MPI_Init(NULL, NULL);
 
   utest_default_values();
   utest_setters_and_getters();
   utest_copy();
   utest_delete_null();
   utest_compare();
+  utest_pack_unpack();
+
+  MPI_Finalize();
 
   return TEST_EXIT_CODE;
 }
@@ -312,4 +319,74 @@ static void utest_compare(void) {
     yac_interpolation_gen_config_delete(b);
     yac_interpolation_gen_config_delete(a);
   }
+}
+
+static void utest_pack_unpack(void) {
+
+  MPI_Comm comm = MPI_COMM_SELF;
+
+  struct {
+    enum yac_interp_weights_reorder_type reorder;
+    double frac_mask_fallback_value;
+    double scaling_factor;
+    double scaling_summand;
+    size_t collection_size;
+    const char * yaxt_exchanger_name;
+  } test_cases[] =
+    {{.reorder = YAC_MAPPING_ON_SRC,
+      .frac_mask_fallback_value = 1.0,
+      .scaling_factor = 1.0,
+      .scaling_summand = 0.0,
+      .collection_size = 3,
+      .yaxt_exchanger_name = NULL},
+     {.reorder = YAC_MAPPING_ON_SRC,
+      .frac_mask_fallback_value = 1.0,
+      .scaling_factor = 1.0,
+      .scaling_summand = 0.0,
+      .collection_size = 5,
+      .yaxt_exchanger_name = "irecv_isend"}};
+  enum { NUM_TESTS = sizeof(test_cases) / sizeof(test_cases[0]) };
+
+  struct yac_interpolation_gen_config * orig =
+    yac_interpolation_gen_config_new();
+
+  for (size_t t = 0; t < NUM_TESTS; ++t) {
+
+    yac_interpolation_gen_config_set_reorder(
+      orig, test_cases[t].reorder);
+    yac_interpolation_gen_config_set_collection_size(
+      orig, test_cases[t].collection_size);
+    yac_interpolation_gen_config_set_frac_mask_fallback_value(
+      orig, test_cases[t].frac_mask_fallback_value);
+    yac_interpolation_gen_config_set_scaling_factor(
+      orig, test_cases[t].scaling_factor);
+    yac_interpolation_gen_config_set_scaling_summand(
+      orig, test_cases[t].scaling_summand);
+    yac_interpolation_gen_config_set_yaxt_exchanger_name(
+      orig, test_cases[t].yaxt_exchanger_name);
+
+    size_t pack_size = yac_interpolation_gen_config_get_pack_size(orig, comm);
+    YAC_ASSERT(
+      pack_size > 0, "utest_pack_unpack_config: pack_size must be positive");
+
+    void *buffer = xmalloc(pack_size);
+    int position = 0;
+
+    yac_interpolation_gen_config_pack(
+      orig, buffer, (int)pack_size, &position, comm);
+
+    int unpack_position = 0;
+    struct yac_interpolation_gen_config * copy =
+      yac_interpolation_gen_config_unpack(
+        buffer, (int)pack_size, &unpack_position, comm);
+
+    if (yac_interpolation_gen_config_compare(orig, copy))
+      PUT_ERR("error pack/unpack");
+
+    // cleanup
+    yac_interpolation_gen_config_delete(copy);
+    free(buffer);
+  }
+
+  yac_interpolation_gen_config_delete(orig);
 }

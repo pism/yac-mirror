@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <mpi.h>
 
 #include "tests.h"
 #include "test_common.h"

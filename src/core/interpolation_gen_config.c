@@ -364,3 +364,145 @@ int yac_interpolation_gen_config_compare(
   return ret;
 }
 
+static size_t yac_string_get_pack_size(char const * string, MPI_Comm comm) {
+
+  char const * dummy_string = "";
+  if (string == NULL) string = dummy_string;
+
+  int strlen_pack_size, string_pack_size;
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &strlen_pack_size), comm);
+
+  yac_mpi_call(
+    MPI_Pack_size(
+      (int)(strlen(string)), MPI_CHAR, comm, &string_pack_size), comm);
+
+  return (size_t)strlen_pack_size + (size_t)string_pack_size;
+}
+
+size_t yac_interpolation_gen_config_get_pack_size(
+  struct yac_interpolation_gen_config const *cfg, MPI_Comm comm) {
+
+  YAC_ASSERT(
+    cfg != NULL, "ERROR(yac_interpolation_gen_config_pack): config is NULL");
+
+  int pack_size_int, pack_size_dble;
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &pack_size_int), comm);
+  yac_mpi_call(MPI_Pack_size(1, MPI_DOUBLE, comm, &pack_size_dble), comm);
+
+  return pack_size_int +  // reorder
+         pack_size_dble + // frac_mask_fallback_value
+         pack_size_dble + // scaling_factor
+         pack_size_dble + // scaling_summand
+         yac_collection_selection_get_pack_size(
+           (cfg != NULL)?cfg->collection_selection:NULL, comm) +
+         yac_string_get_pack_size(
+           (cfg != NULL)?cfg->yaxt_exchanger_name:NULL, comm);
+}
+
+static void yac_string_pack(
+  char const * string, void * buffer, int buffer_size, int * position,
+  MPI_Comm comm) {
+
+  char const * dummy_string = "";
+  if (string == NULL) string = dummy_string;
+
+  size_t len = strlen(string);
+
+  YAC_ASSERT(len <= INT_MAX, "ERROR(yac_string_pack): string too long")
+
+  int len_int = (int)len;
+
+  yac_mpi_call(
+    MPI_Pack(
+      &len_int, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+
+  if (len > 0) {
+    yac_mpi_call(
+      MPI_Pack(
+        string, len_int, MPI_CHAR, buffer, buffer_size, position, comm),
+      comm);
+  }
+}
+
+void yac_interpolation_gen_config_pack(
+  struct yac_interpolation_gen_config const * cfg,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  YAC_ASSERT(
+    cfg != NULL, "ERROR(yac_interpolation_gen_config_pack): config is NULL");
+
+  int reorder = (int)cfg->reorder;
+  yac_mpi_call(
+    MPI_Pack(&reorder, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+
+  yac_mpi_call(
+    MPI_Pack(
+      &cfg->frac_mask_fallback_value, 1, MPI_DOUBLE, buffer, buffer_size,
+      position, comm), comm);
+  yac_mpi_call(
+    MPI_Pack(
+      &cfg->scaling_factor, 1, MPI_DOUBLE, buffer, buffer_size,
+      position, comm), comm);
+  yac_mpi_call(
+    MPI_Pack(
+      &cfg->scaling_summand, 1, MPI_DOUBLE, buffer, buffer_size,
+      position, comm), comm);
+
+  yac_collection_selection_pack(
+    cfg->collection_selection, buffer, buffer_size, position, comm);
+
+  yac_string_pack(cfg->yaxt_exchanger_name, buffer, buffer_size, position, comm);
+}
+
+static char * yac_string_unpack(
+  void const * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  int string_len;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &string_len, 1, MPI_INT, comm), comm);
+
+  char * string = NULL;
+  if (string_len > 0) {
+    string = xmalloc((size_t)(string_len + 1) * sizeof(*string));
+    yac_mpi_call(
+      MPI_Unpack(
+        buffer, buffer_size, position, string, string_len, MPI_CHAR, comm),
+      comm);
+    string[string_len] = '\0';
+  }
+  return string;
+}
+
+struct yac_interpolation_gen_config * yac_interpolation_gen_config_unpack(
+  void const * buffer, int buffer_size, int *position, MPI_Comm comm) {
+
+  struct yac_interpolation_gen_config * cfg = xmalloc(1 * sizeof(*cfg));
+
+  int reorder_int;
+  yac_mpi_call(
+    MPI_Unpack(buffer, buffer_size, position, &reorder_int, 1, MPI_INT, comm),
+    comm);
+  cfg->reorder = (enum yac_interp_weights_reorder_type)reorder_int;
+
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position,
+      &cfg->frac_mask_fallback_value, 1, MPI_DOUBLE, comm), comm);
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position,
+      &cfg->scaling_factor, 1, MPI_DOUBLE, comm), comm);
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position,
+      &cfg->scaling_summand, 1, MPI_DOUBLE, comm), comm);
+
+  cfg->collection_selection =
+    yac_collection_selection_unpack(buffer, buffer_size, position, comm);
+
+  cfg->yaxt_exchanger_name =
+    yac_string_unpack(buffer, buffer_size, position, comm);
+
+  return cfg;
+}
