@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <string.h>
+
 #include "tests.h"
 #include "test_common.h"
 
@@ -108,7 +110,8 @@ static void utest_setters_and_getters(void) {
   /* exchanger name */
   const char *name = "custom_exchanger";
   yac_interpolation_gen_config_set_yaxt_exchanger_name(gen_config, name);
-  if (yac_interpolation_gen_config_get_yaxt_exchanger_name(gen_config) != name)
+  if (strcmp(
+       yac_interpolation_gen_config_get_yaxt_exchanger_name(gen_config), name))
     PUT_ERR("set/get yaxt_exchanger_name failed");
 
   yac_interpolation_gen_config_delete(gen_config);
@@ -154,8 +157,9 @@ static void utest_copy(void) {
       yac_interpolation_gen_config_get_scaling_summand(orig))
     PUT_ERR("scaling_summand mismatch in copy");
 
-  if (yac_interpolation_gen_config_get_yaxt_exchanger_name(copy) !=
-      yac_interpolation_gen_config_get_yaxt_exchanger_name(orig))
+  if (strcmp(
+        yac_interpolation_gen_config_get_yaxt_exchanger_name(copy),
+        yac_interpolation_gen_config_get_yaxt_exchanger_name(orig)))
     PUT_ERR("yaxt_exchanger_name pointer mismatch in copy");
 
   yac_interpolation_gen_config_delete(orig);

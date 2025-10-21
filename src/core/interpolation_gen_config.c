@@ -49,7 +49,7 @@ struct yac_interpolation_gen_config {
    * Optional name of the Yaxt exchanger to be used for distributed
    * communication. Can be NULL to select the default exchanger.
    */
-  const char *yaxt_exchanger_name;
+  char * yaxt_exchanger_name;
 };
 
 struct yac_interpolation_gen_config *
@@ -74,6 +74,7 @@ void yac_interpolation_gen_config_delete(
 
   if (config == NULL) return;
   yac_collection_selection_delete(config->collection_selection);
+  free(config->yaxt_exchanger_name);
   free(config);
 }
 
@@ -87,6 +88,9 @@ struct yac_interpolation_gen_config * yac_interpolation_gen_config_copy(
   memcpy(copy, src, sizeof(*copy));
   copy->collection_selection =
     yac_collection_selection_copy(src->collection_selection);
+  if (src->yaxt_exchanger_name != NULL) {
+    copy->yaxt_exchanger_name = strdup(src->yaxt_exchanger_name);
+  }
 
   return copy;
 }
@@ -218,7 +222,8 @@ void yac_interpolation_gen_config_set_yaxt_exchanger_name(
     "ERROR(yac_interpolation_gen_config_set_yaxt_exchanger_name): "
     "config is NULL");
 
-  config->yaxt_exchanger_name = name;
+  free(config->yaxt_exchanger_name);
+  config->yaxt_exchanger_name = (name == NULL)?NULL:strdup(name);
 }
 
 void yac_interpolation_gen_config_set_yaxt_exchanger_name_f2c(
@@ -230,7 +235,7 @@ void yac_interpolation_gen_config_set_yaxt_exchanger_name_f2c(
     "config is NULL");
 
   if ((name != NULL) && strlen(name) == 0) name = NULL;
-  config->yaxt_exchanger_name = name;
+  yac_interpolation_gen_config_set_yaxt_exchanger_name(config, name);
 }
 
 /* ---------------- Getters ---------------- */
