@@ -16,6 +16,8 @@
 #include "event.h"
 #include "geometry.h"
 #include "io_utils.h"
+#include "interpolation_gen_config_internal.h"
+#include "interpolation_internal.h"
 
 /** \file test_couple_config.c
  *  \test
@@ -1331,6 +1333,43 @@ static void utest_check_couple_config_no_delete(
           utest_compare_string(src_grid_name, src_grid_name_) ||
           utest_compare_string(src_field_name, src_field_name_))
         PUT_ERR("ERROR in yac_couple_config_get_field_source");
+    }
+
+    { // testing yac_couple_config_get_interpolation_gen_config
+      struct yac_interpolation_gen_config * ref_interp_gen_config =
+        yac_interpolation_gen_config_new();
+
+      if (!ref_field_couple_data[i].mapping_on_source)
+        yac_interpolation_gen_config_set_reorder(
+          ref_interp_gen_config, YAC_MAPPING_ON_TGT);
+      yac_interpolation_gen_config_set_collection_size(
+        ref_interp_gen_config,
+        ref_field_data[
+          ref_field_couple_data[i].ref_src_field_data_idx].collection_size);
+      if (YAC_FRAC_MASK_VALUE_IS_VALID(
+            ref_field_data[
+              ref_field_couple_data[i].ref_src_field_data_idx].frac_mask_value))
+        yac_interpolation_gen_config_set_frac_mask_fallback_value(
+          ref_interp_gen_config,
+          ref_field_data[
+            ref_field_couple_data[i].ref_src_field_data_idx].frac_mask_value);
+      yac_interpolation_gen_config_set_scaling_factor(
+        ref_interp_gen_config, ref_field_couple_data[i].scale_factor);
+      yac_interpolation_gen_config_set_scaling_summand(
+        ref_interp_gen_config, ref_field_couple_data[i].scale_summand);
+      yac_interpolation_gen_config_set_yaxt_exchanger_name(
+        ref_interp_gen_config, ref_field_couple_data[i].yaxt_exchanger_name);
+
+      struct yac_interpolation_gen_config * interp_gen_config =
+        yac_couple_config_get_interpolation_gen_config(
+          couple_config, couple_idx, field_couple_idx);
+
+      if (yac_interpolation_gen_config_compare(
+            ref_interp_gen_config, interp_gen_config))
+        PUT_ERR("ERROR in yac_couple_config_get_interpolation_gen_config");
+
+      yac_interpolation_gen_config_delete(interp_gen_config);
+      yac_interpolation_gen_config_delete(ref_interp_gen_config);
     }
   }
 

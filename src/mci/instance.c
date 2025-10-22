@@ -832,47 +832,9 @@ static void get_field_configuration(
           tgt_config.comp_name, tgt_field_name, tgt_config.grid_name,
           num_fields, coupling_fields);
 
-      double frac_mask_fallback_value =
-        yac_couple_config_get_frac_mask_fallback_value(
-          couple_config, src_config.comp_name, src_config.grid_name,
-          src_field_name);
-      double scale_factor =
-        yac_couple_config_get_scale_factor(
-          couple_config, couple_idx, field_couple_idx);
-      double scale_summand =
-        yac_couple_config_get_scale_summand(
-          couple_config, couple_idx, field_couple_idx);
-      char const * yaxt_exchanger_name =
-        yac_couple_config_get_yaxt_exchanger_name(
-          couple_config, couple_idx, field_couple_idx);
       int use_raw_exchange =
         yac_couple_config_get_use_raw_exchange(
           couple_config, couple_idx, field_couple_idx);
-      size_t collection_size =
-        yac_couple_config_get_field_collection_size(
-          couple_config, src_config.comp_name, src_config.grid_name,
-          src_field_name);
-
-      YAC_ASSERT_F(
-        collection_size ==
-        yac_couple_config_get_field_collection_size(
-          couple_config, tgt_config.comp_name, tgt_config.grid_name,
-          tgt_field_name),
-        "ERROR: collection sizes do not match for coupled fields (%zu != %zu): \n"
-        "  source:\n"
-        "    component name: \"%s\"\n"
-        "    grid name:      \"%s\"\n"
-        "    field name:     \"%s\"\n"
-        "  target:\n"
-        "    component name: \"%s\"\n"
-        "    grid name:      \"%s\"\n"
-        "    field name:     \"%s\"\n",
-        collection_size,
-        yac_couple_config_get_field_collection_size(
-          couple_config, tgt_config.comp_name, tgt_config.grid_name,
-          tgt_field_name),
-        src_config.comp_name, src_config.grid_name, src_field_name,
-        tgt_config.comp_name, tgt_config.grid_name, tgt_field_name);
 
       field_configs[field_config_idx].comp_grid_pair.config[src_comp_idx] =
         src_config;
@@ -892,25 +854,8 @@ static void get_field_configuration(
         get_event_data(instance, couple_idx, field_couple_idx, TGT);
       field_configs[field_config_idx].tgt_interp_config.name = tgt_field_name;
       field_configs[field_config_idx].interp_gen_config =
-        yac_interpolation_gen_config_new();
-      yac_interpolation_gen_config_set_reorder(
-        field_configs[field_config_idx].interp_gen_config,
-        (yac_couple_config_mapping_on_source(
-           couple_config, couple_idx, field_couple_idx))?
-        (YAC_MAPPING_ON_SRC):(YAC_MAPPING_ON_TGT));
-      if (YAC_FRAC_MASK_VALUE_IS_VALID(frac_mask_fallback_value)) {
-        yac_interpolation_gen_config_set_frac_mask_fallback_value(
-          field_configs[field_config_idx].interp_gen_config,
-          frac_mask_fallback_value);
-      }
-      yac_interpolation_gen_config_set_scaling_factor(
-        field_configs[field_config_idx].interp_gen_config, scale_factor);
-      yac_interpolation_gen_config_set_scaling_summand(
-        field_configs[field_config_idx].interp_gen_config, scale_summand);
-      yac_interpolation_gen_config_set_yaxt_exchanger_name(
-        field_configs[field_config_idx].interp_gen_config, yaxt_exchanger_name);
-      yac_interpolation_gen_config_set_collection_size(
-        field_configs[field_config_idx].interp_gen_config, collection_size);
+        yac_couple_config_get_interpolation_gen_config(
+          couple_config, couple_idx, field_couple_idx);
       field_configs[field_config_idx].use_raw_exchange = use_raw_exchange;
       ++field_config_idx;
     }
@@ -1330,6 +1275,7 @@ static void generate_interpolations(
   for (size_t i = 0; i < field_count; ++i) {
     free(field_configs[i].src_interp_config.interp_fields);
     free(field_configs[i].tgt_interp_config.interp_field);
+    yac_interpolation_gen_config_delete(field_configs[i].interp_gen_config);
   }
 
   yac_interpolation_delete(interp);

@@ -20,6 +20,7 @@
 #include "dist_merge.h"
 #include "mtime_datetime.h"
 #include "interpolation_internal.h"
+#include "interpolation_gen_config.h"
 #include "yac_mpi_internal.h"
 
 enum flag_value {
@@ -2863,4 +2864,88 @@ void yac_couple_config_get_field_source(
   *src_component_name = src_component->name;
   *src_grid_name = src_grid->name;
   *src_field_name = src_field->name;
+}
+
+struct yac_interpolation_gen_config *
+  yac_couple_config_get_interpolation_gen_config(
+    struct yac_couple_config * couple_config,
+    size_t couple_idx, size_t field_couple_idx) {
+
+  check_field_couple_idx(
+    couple_config, couple_idx, field_couple_idx,
+    "yac_couple_config_get_interpolation_gen_config", __LINE__);
+
+  struct yac_couple_config_couple * couple =
+    &couple_config->couples[couple_idx];
+  struct yac_couple_config_field_couple * field_couple =
+    &couple->field_couples[field_couple_idx];
+
+  struct yac_couple_config_component * src_comp =
+    &couple_config->components[field_couple->source.component_idx];
+  struct yac_couple_config_field * src_field =
+    &src_comp->fields[field_couple->source.field_idx];
+  struct yac_couple_config_grid * src_grid =
+    &couple_config->grids[src_field->grid_idx];
+
+  struct yac_couple_config_component * tgt_comp =
+    &couple_config->components[field_couple->target.component_idx];
+  struct yac_couple_config_field * tgt_field =
+    &tgt_comp->fields[field_couple->target.field_idx];
+  struct yac_couple_config_grid * tgt_grid =
+    &couple_config->grids[tgt_field->grid_idx];
+
+  // generate new interpolation generation configuration object
+  struct yac_interpolation_gen_config * interp_gen_config =
+    yac_interpolation_gen_config_new();
+
+  // set reorder type
+  yac_interpolation_gen_config_set_reorder(
+    interp_gen_config,
+    field_couple->mapping_on_source?YAC_MAPPING_ON_SRC:YAC_MAPPING_ON_TGT);
+
+  // set fractional masking fallback value
+  double frac_mask_fallback_value = src_field->frac_mask_fallback_value;
+  YAC_ASSERT_F(
+    YAC_FRAC_MASK_VALUE_IS_SET(frac_mask_fallback_value),
+    "ERROR(yac_couple_config_get_interpolation_gen_config): "
+    "no valid fractional mask fallback value defined "
+    "(component: \"%s\" grid: \"%s\" field \"%s\")",
+    src_comp->name, src_grid->name, src_field->name);
+  // if it is not NO_VALUE
+  if (YAC_FRAC_MASK_VALUE_IS_VALID(frac_mask_fallback_value)) {
+    yac_interpolation_gen_config_set_frac_mask_fallback_value(
+      interp_gen_config, frac_mask_fallback_value);
+  }
+
+  // set scaling factor, scaling summand, and yaxt exchanger name
+  yac_interpolation_gen_config_set_scaling_factor(
+    interp_gen_config, field_couple->scale_factor);
+  yac_interpolation_gen_config_set_scaling_summand(
+    interp_gen_config, field_couple->scale_summand);
+  yac_interpolation_gen_config_set_yaxt_exchanger_name(
+    interp_gen_config, field_couple->yaxt_exchanger_name);
+
+  // set collection size (definition of source and target field should match)
+  size_t src_collection_size = src_field->collection_size;
+  size_t tgt_collection_size = tgt_field->collection_size;
+  YAC_ASSERT_F(
+    src_collection_size == tgt_collection_size,
+    "ERROR(yac_couple_config_get_interpolation_gen_config): "
+    "collection sizes do not match for coupled fields (%zu != %zu): \n"
+    "  source:\n"
+    "    component name: \"%s\"\n"
+    "    grid name:      \"%s\"\n"
+    "    field name:     \"%s\"\n"
+    "  target:\n"
+    "    component name: \"%s\"\n"
+    "    grid name:      \"%s\"\n"
+    "    field name:     \"%s\"\n",
+    src_collection_size, tgt_collection_size,
+    src_comp->name, src_grid->name, src_field->name,
+    tgt_comp->name, tgt_grid->name, tgt_field->name);
+
+  yac_interpolation_gen_config_set_collection_size(
+    interp_gen_config, src_collection_size);
+
+  return interp_gen_config;
 }

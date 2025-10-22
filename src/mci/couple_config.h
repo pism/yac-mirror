@@ -239,6 +239,10 @@ void yac_couple_config_get_field_source(
 int yac_couple_config_get_use_raw_exchange(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t field_couple_idx);
+struct yac_interpolation_gen_config *
+  yac_couple_config_get_interpolation_gen_config(
+    struct yac_couple_config * couple_config,
+    size_t couple_idx, size_t field_couple_idx);
 
 /**
  * synchronises the coupling configuration across all processes in comm
