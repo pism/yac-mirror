@@ -20,6 +20,7 @@
 #include "dist_merge.h"
 #include "mtime_datetime.h"
 #include "interpolation_internal.h"
+#include "yac_mpi_internal.h"
 
 enum flag_value {
   FLAG_FALSE = 0,
@@ -1813,29 +1814,14 @@ int yac_couple_config_contains_grid_name(
   return 0;
 }
 
-static size_t yac_couple_config_get_string_pack_size(
-  char const * string, MPI_Comm comm) {
-
-  int strlen_pack_size, string_pack_size;
-  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &strlen_pack_size), comm);
-
-  if (string != NULL) {
-    yac_mpi_call(
-      MPI_Pack_size(
-        (int)(strlen(string)), MPI_CHAR, comm, &string_pack_size), comm);
-  } else {
-    string_pack_size = 0;
-  }
-
-  return (size_t)strlen_pack_size + (size_t)string_pack_size;
-}
-
 static size_t yac_couple_config_get_grid_pack_size(
   void * grid_, MPI_Comm comm) {
 
   struct yac_couple_config_grid * grid = grid_;
 
-  return yac_couple_config_get_string_pack_size(grid->name, comm);
+  return
+    yac_string_get_pack_size(
+      "yac_couple_config_get_grid_pack_size", grid->name, comm, 1);
 }
 
 static size_t yac_couple_config_get_field_pack_size(
@@ -1851,8 +1837,9 @@ static size_t yac_couple_config_get_field_pack_size(
 
   int int_pack_size;
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
-  size_t name_pack_size = yac_couple_config_get_string_pack_size(
-    field->name, comm);
+  size_t name_pack_size =
+    yac_string_get_pack_size(
+      "yac_couple_config_get_field_pack_size", field->name, comm, 1);
 
   return int_pack_size + // grid_idx
          name_pack_size;
@@ -1865,7 +1852,9 @@ static size_t yac_couple_config_get_component_pack_size(
     (struct yac_couple_config_component *)component_;
 
   return
-    yac_couple_config_get_string_pack_size(component->name, comm);
+    yac_string_get_pack_size(
+      "yac_couple_config_get_component_pack_size",
+      component->name, comm, 1);
 }
 
 static size_t yac_couple_config_get_field_couple_pack_size(
@@ -1882,8 +1871,9 @@ static size_t yac_couple_config_get_field_couple_pack_size(
   if (field_couple->num_src_mask_names > 0)
     for (size_t i = 0; i < field_couple->num_src_mask_names; ++i)
       src_mask_names_pack_size +=
-        yac_couple_config_get_string_pack_size(
-          field_couple->src_mask_names[i], comm);
+        yac_string_get_pack_size(
+          "yac_couple_config_get_field_couple_pack_size",
+          field_couple->src_mask_names[i], comm, 1);
 
   return
     (size_t)ints_pack_size + // source.component_idx
@@ -1900,17 +1890,21 @@ static size_t yac_couple_config_get_field_couple_pack_size(
                              // use_raw_exchange
     yac_interp_stack_config_get_pack_size(
       field_couple->interp_stack, comm) +
-    yac_couple_config_get_string_pack_size(
-      field_couple->coupling_period, comm) +
-    yac_couple_config_get_string_pack_size(
-      field_couple->weight_file_name, comm) +
+    yac_string_get_pack_size(
+      "yac_couple_config_get_field_couple_pack_size",
+      field_couple->coupling_period, comm, 1) +
+    yac_string_get_pack_size(
+      "yac_couple_config_get_field_couple_pack_size",
+      field_couple->weight_file_name, comm, 1) +
     doubles_pack_size + // scale_factor
                         // scale_summand
     src_mask_names_pack_size +
-    yac_couple_config_get_string_pack_size(
-      field_couple->tgt_mask_name, comm) +
-    yac_couple_config_get_string_pack_size(
-      field_couple->yaxt_exchanger_name, comm);
+    yac_string_get_pack_size(
+      "yac_couple_config_get_field_couple_pack_size",
+      field_couple->tgt_mask_name, comm, 1) +
+    yac_string_get_pack_size(
+      "yac_couple_config_get_field_couple_pack_size",
+      field_couple->yaxt_exchanger_name, comm, 1);
 }
 
 static size_t yac_couple_config_get_couple_pack_size(
@@ -1936,30 +1930,12 @@ static size_t yac_couple_config_get_config_output_pack_size(
 
   return
     filetype_pack_size +
-    yac_couple_config_get_string_pack_size(config_output->name, comm) +
-    yac_couple_config_get_string_pack_size(config_output->ref, comm);
-}
-
-static void yac_couple_config_pack_string(
-  char const * string, void * buffer, int buffer_size, int * position,
-  MPI_Comm comm) {
-
-  size_t len = (string == NULL)?0:strlen(string);
-
-  YAC_ASSERT(
-    len <= INT_MAX, "ERROR(yac_couple_config_pack_string): string too long")
-
-  int len_int = (int)len;
-
-  yac_mpi_call(
-    MPI_Pack(
-      &len_int, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
-
-  if (len > 0)
-    yac_mpi_call(
-      MPI_Pack(
-        string, len_int, MPI_CHAR, buffer, buffer_size, position, comm),
-      comm);
+    yac_string_get_pack_size(
+      "yac_couple_config_get_config_output_pack_size",
+      config_output->name, comm, 1) +
+    yac_string_get_pack_size(
+      "yac_couple_config_get_config_output_pack_size",
+      config_output->ref, comm, 1);
 }
 
 static void yac_couple_config_pack_grid(
@@ -1967,8 +1943,9 @@ static void yac_couple_config_pack_grid(
 
   struct yac_couple_config_grid * grid =
     (struct yac_couple_config_grid *)grid_;
-  yac_couple_config_pack_string(
-    grid->name, buffer, buffer_size, position, comm);
+  yac_string_pack(
+    "yac_couple_config_pack_grid", grid->name, buffer, buffer_size,
+    position, comm, 1);
 }
 
 static void yac_couple_config_pack_field(
@@ -1986,8 +1963,9 @@ static void yac_couple_config_pack_field(
   yac_mpi_call(
     MPI_Pack(
       &grid_idx, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
-  yac_couple_config_pack_string(field->name, buffer,
-    buffer_size, position, comm);
+  yac_string_pack(
+    "yac_couple_config_pack_field", field->name, buffer,
+    buffer_size, position, comm, 1);
 }
 
 static void yac_couple_config_pack_component(
@@ -1996,8 +1974,9 @@ static void yac_couple_config_pack_component(
   struct yac_couple_config_component * component =
     (struct yac_couple_config_component *)component_;
 
-  yac_couple_config_pack_string(
-    component->name, buffer, buffer_size, position, comm);
+  yac_string_pack(
+    "yac_couple_config_pack_component", component->name,
+    buffer, buffer_size, position, comm, 1);
 }
 
 static void yac_couple_config_pack_field_couple(
@@ -2063,10 +2042,13 @@ static void yac_couple_config_pack_field_couple(
     MPI_Pack(
       ints, NUM_INTS, MPI_INT, buffer, buffer_size, position, comm), comm);
 
-  yac_couple_config_pack_string(
-    field_couple->coupling_period, buffer, buffer_size, position, comm);
-  yac_couple_config_pack_string(
-    field_couple->weight_file_name, buffer, buffer_size, position, comm);
+  yac_string_pack(
+    "yac_couple_config_pack_field_couple",
+    field_couple->coupling_period, buffer, buffer_size, position, comm, 1);
+
+  yac_string_pack(
+    "yac_couple_config_pack_field_couple",
+    field_couple->weight_file_name, buffer, buffer_size, position, comm, 1);
 
   double doubles[2] = {
     field_couple->scale_factor,
@@ -2081,14 +2063,17 @@ static void yac_couple_config_pack_field_couple(
 
   if (field_couple->num_src_mask_names > 0)
     for (size_t i = 0; i < field_couple->num_src_mask_names; ++i)
-      yac_couple_config_pack_string(
-        field_couple->src_mask_names[i], buffer, buffer_size, position, comm);
+      yac_string_pack(
+        "yac_couple_config_pack_field_couple", field_couple->src_mask_names[i],
+        buffer, buffer_size, position, comm, 1);
 
-  yac_couple_config_pack_string(
-    field_couple->tgt_mask_name, buffer, buffer_size, position, comm);
+  yac_string_pack(
+    "yac_couple_config_pack_field_couple",
+    field_couple->tgt_mask_name, buffer, buffer_size, position, comm, 1);
 
-  yac_couple_config_pack_string(
-    field_couple->yaxt_exchanger_name, buffer, buffer_size, position, comm);
+  yac_string_pack(
+    "yac_couple_config_pack_field_couple",
+    field_couple->yaxt_exchanger_name, buffer, buffer_size, position, comm, 1);
 }
 
 static void yac_couple_config_pack_couple(
@@ -2119,32 +2104,16 @@ static void yac_couple_config_pack_config_output(
   struct yac_couple_config_config_output * config_output =
     (struct yac_couple_config_config_output *)config_output_;
 
-  yac_couple_config_pack_string(
-    config_output->name, buffer, buffer_size, position, comm);
+  yac_string_pack(
+    "yac_couple_config_pack_config_output",
+    config_output->name, buffer, buffer_size, position, comm, 1);
   int filetype_int = (int)config_output->type;
   yac_mpi_call(
     MPI_Pack(
       &filetype_int, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
-  yac_couple_config_pack_string(
-    config_output->ref, buffer, buffer_size, position, comm);
-}
-
-static char * yac_couple_config_unpack_string(
-  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
-
-  int string_len;
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, position, &string_len, 1, MPI_INT, comm), comm);
-
-  if (string_len <= 0) return NULL;
-
-  char * string = xmalloc(((size_t)string_len + 1) * sizeof(*string));
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, position, string, string_len, MPI_CHAR, comm), comm);
-  string[string_len] = '\0';
-  return string;
+  yac_string_pack(
+    "yac_couple_config_pack_config_output",
+    config_output->ref, buffer, buffer_size, position, comm, 1);
 }
 
 static void yac_couple_config_unpack_grid(
@@ -2155,7 +2124,7 @@ static void yac_couple_config_unpack_grid(
     (struct yac_couple_config_grid *)grid_;
 
   grid->name =
-    yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
+    yac_string_unpack(buffer, buffer_size, position, comm);
   grid->output_filename = NULL;
   grid->metadata = NULL;
 }
@@ -2179,8 +2148,7 @@ static void yac_couple_config_unpack_field(
   field->grid_idx = (size_t)grid_idx_int;
   field->frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE;
   field->collection_size = SIZE_MAX;
-  field->name = yac_couple_config_unpack_string(buffer,
-    buffer_size, position, comm);
+  field->name = yac_string_unpack(buffer, buffer_size, position, comm);
   field->timestep = NULL;
   field->metadata = NULL;
 }
@@ -2192,8 +2160,7 @@ static void yac_couple_config_unpack_component(
   struct yac_couple_config_component * component =
     (struct yac_couple_config_component *)component_;
 
-  component->name =
-    yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
+  component->name = yac_string_unpack(buffer, buffer_size, position, comm);
   component->metadata = NULL;
   component->num_fields = 0;
   component->fields = NULL;
@@ -2268,9 +2235,9 @@ static void yac_couple_config_unpack_field_couple(
   field_couple->use_raw_exchange = (size_t)(ints[11]);
 
   field_couple->coupling_period =
-    yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
+    yac_string_unpack(buffer, buffer_size, position, comm);
   field_couple->weight_file_name =
-    yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
+    yac_string_unpack(buffer, buffer_size, position, comm);
 
   double doubles[2];
   yac_mpi_call(
@@ -2290,19 +2257,16 @@ static void yac_couple_config_unpack_field_couple(
         sizeof(*(field_couple->src_mask_names)));
     for (size_t i = 0; i < field_couple->num_src_mask_names; ++i)
       field_couple->src_mask_names[i] =
-        yac_couple_config_unpack_string(
-          buffer, buffer_size, position, comm);
+        yac_string_unpack(buffer, buffer_size, position, comm);
   } else {
     field_couple->src_mask_names = NULL;
   }
 
   field_couple->tgt_mask_name =
-    yac_couple_config_unpack_string(
-      buffer, buffer_size, position, comm);
+    yac_string_unpack(buffer, buffer_size, position, comm);
 
   field_couple->yaxt_exchanger_name =
-    yac_couple_config_unpack_string(
-      buffer, buffer_size, position, comm);
+    yac_string_unpack(buffer, buffer_size, position, comm);
 }
 
 static void yac_couple_config_unpack_couple(
@@ -2336,7 +2300,7 @@ static void yac_couple_config_unpack_config_output(
     (struct yac_couple_config_config_output *)config_output_;
 
   config_output->name =
-    yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
+    yac_string_unpack(buffer, buffer_size, position, comm);
   int filetype_int;
   yac_mpi_call(
     MPI_Unpack(
@@ -2344,7 +2308,7 @@ static void yac_couple_config_unpack_config_output(
     comm);
   config_output->type = (enum yac_text_filetype)filetype_int;
   config_output->ref =
-    yac_couple_config_unpack_string(buffer, buffer_size, position, comm);
+    yac_string_unpack(buffer, buffer_size, position, comm);
   config_output->include_definitions = FLAG_UNSET;
 }
 

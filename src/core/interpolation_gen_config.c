@@ -12,6 +12,7 @@
 #include "interpolation_internal.h"
 #include "interpolation_gen_config_internal.h"
 #include "collection_selection_internal.h"
+#include "yac_mpi_internal.h"
 
 /**
  * @brief Configuration structure for interpolation generation.
@@ -364,21 +365,6 @@ int yac_interpolation_gen_config_compare(
   return ret;
 }
 
-static size_t yac_string_get_pack_size(char const * string, MPI_Comm comm) {
-
-  char const * dummy_string = "";
-  if (string == NULL) string = dummy_string;
-
-  int strlen_pack_size, string_pack_size;
-  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &strlen_pack_size), comm);
-
-  yac_mpi_call(
-    MPI_Pack_size(
-      (int)(strlen(string)), MPI_CHAR, comm, &string_pack_size), comm);
-
-  return (size_t)strlen_pack_size + (size_t)string_pack_size;
-}
-
 size_t yac_interpolation_gen_config_get_pack_size(
   struct yac_interpolation_gen_config const *cfg, MPI_Comm comm) {
 
@@ -396,32 +382,8 @@ size_t yac_interpolation_gen_config_get_pack_size(
          yac_collection_selection_get_pack_size(
            (cfg != NULL)?cfg->collection_selection:NULL, comm) +
          yac_string_get_pack_size(
-           (cfg != NULL)?cfg->yaxt_exchanger_name:NULL, comm);
-}
-
-static void yac_string_pack(
-  char const * string, void * buffer, int buffer_size, int * position,
-  MPI_Comm comm) {
-
-  char const * dummy_string = "";
-  if (string == NULL) string = dummy_string;
-
-  size_t len = strlen(string);
-
-  YAC_ASSERT(len <= INT_MAX, "ERROR(yac_string_pack): string too long")
-
-  int len_int = (int)len;
-
-  yac_mpi_call(
-    MPI_Pack(
-      &len_int, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
-
-  if (len > 0) {
-    yac_mpi_call(
-      MPI_Pack(
-        string, len_int, MPI_CHAR, buffer, buffer_size, position, comm),
-      comm);
-  }
+           "yac_interpolation_gen_config_get_pack_size",
+           (cfg != NULL)?cfg->yaxt_exchanger_name:NULL, comm, 1);
 }
 
 void yac_interpolation_gen_config_pack(
@@ -451,27 +413,9 @@ void yac_interpolation_gen_config_pack(
   yac_collection_selection_pack(
     cfg->collection_selection, buffer, buffer_size, position, comm);
 
-  yac_string_pack(cfg->yaxt_exchanger_name, buffer, buffer_size, position, comm);
-}
-
-static char * yac_string_unpack(
-  void const * buffer, int buffer_size, int * position, MPI_Comm comm) {
-
-  int string_len;
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, position, &string_len, 1, MPI_INT, comm), comm);
-
-  char * string = NULL;
-  if (string_len > 0) {
-    string = xmalloc((size_t)(string_len + 1) * sizeof(*string));
-    yac_mpi_call(
-      MPI_Unpack(
-        buffer, buffer_size, position, string, string_len, MPI_CHAR, comm),
-      comm);
-    string[string_len] = '\0';
-  }
-  return string;
+  yac_string_pack(
+    "yac_interpolation_gen_config_pack",
+    cfg->yaxt_exchanger_name, buffer, buffer_size, position, comm, 1);
 }
 
 struct yac_interpolation_gen_config * yac_interpolation_gen_config_unpack(

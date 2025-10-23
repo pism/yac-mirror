@@ -79,6 +79,7 @@ test_SCRIPTS_ = \
     test_openmp.sh \
     test_point_selection.sh \
     test_proc_sphere_part_parallel.sh \
+    test_yac_mpi.sh \
     test_yac_xmap.sh
 
 # Build programs associated with test scripts:
@@ -107,6 +108,7 @@ check_PROGRAMS += \
     test_mpi_error.x \
     test_point_selection.x \
     test_proc_sphere_part_parallel.x \
+    test_yac_mpi.x \
     test_yac_xmap.x
 
 if ENABLE_FORTRAN_BINDINGS
@@ -195,7 +197,8 @@ test_group_comm.log: test_fortran_api.log
 test_fortran_api.log: test_dist_grid_pair_parallel.log
 test_dist_grid_pair_parallel.log: test_collection_selection.log
 test_collection_selection.log: test_basic_grid_parallel.log
-test_basic_grid_parallel.log: test_yac_xmap.log
+test_basic_grid_parallel.log: test_yac_mpi.log
+test_yac_mpi.log: test_yac_xmap.log
 endif
 endif
 

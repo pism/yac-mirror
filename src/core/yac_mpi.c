@@ -642,6 +642,82 @@ void yac_free_comm_buffers(
   else comm_buffer_in_use = 0;
 }
 
+size_t yac_string_get_pack_size(
+  char const * caller, char const * string, MPI_Comm comm, int allow_null) {
+
+  YAC_ASSERT_F(
+  (string != NULL) || allow_null,
+    "ERROR(%s::yac_string_get_pack_size): "
+    "NULL string not allowed when allow_null is false", caller);
+
+  size_t len = (string == NULL)?0:strlen(string);
+  YAC_ASSERT_F(
+    len <= INT_MAX,
+    "ERROR(%s::yac_string_get_pack_size): string too long", caller);
+
+  int strlen_pack_size, string_pack_size;
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &strlen_pack_size), comm);
+  yac_mpi_call(
+    MPI_Pack_size((int)len, MPI_CHAR, comm, &string_pack_size), comm);
+
+  return (size_t)strlen_pack_size + (size_t)string_pack_size;
+}
+
+void yac_string_pack(
+  char const * caller, char const * string, void * buffer, int buffer_size,
+  int * position, MPI_Comm comm, int allow_null) {
+
+  YAC_ASSERT_F(
+    (string != NULL) || allow_null,
+    "ERROR(%s::yac_string_pack): "
+    "NULL string not allowed when allow_null is false", caller)
+
+  int len_int;
+
+  if (string == NULL) {
+    len_int = allow_null ? -1 : 0;
+  } else {
+    size_t len = strlen(string);
+    YAC_ASSERT_F(
+      len <= INT_MAX, "ERROR(%s::yac_string_pack): string too long", caller)
+    len_int = (int)len;
+  }
+
+  yac_mpi_call(
+    MPI_Pack(&len_int, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+
+  if (len_int > 0) {
+    yac_mpi_call(
+      MPI_Pack(string, len_int, MPI_CHAR, buffer, buffer_size, position, comm),
+      comm);
+  }
+}
+
+char * yac_string_unpack(
+  void const * buffer, int buffer_size, int * position, MPI_Comm comm) {
+
+  int string_len;
+  yac_mpi_call(
+   MPI_Unpack(buffer, buffer_size, position, &string_len, 1, MPI_INT, comm),
+   comm);
+
+  char * string = NULL;
+
+  if (string_len > -1) {
+
+    string = xmalloc((size_t)string_len + 1);
+    if (string_len > 0) {
+    yac_mpi_call(
+      MPI_Unpack(
+        buffer, buffer_size, position, string, string_len, MPI_CHAR, comm),
+      comm);
+    }
+    string[string_len] = '\0';
+  }
+
+  return string;
+}
+
 /*
  * Local Variables:
  * c-basic-offset: 2

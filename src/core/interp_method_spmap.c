@@ -1681,23 +1681,6 @@ int yac_spmap_overwrite_config_compare(
   return yac_interp_spmap_config_compare(a->config, b->config);
 }
 
-static size_t yac_interp_stack_config_get_string_pack_size(
-  char const * string, MPI_Comm comm) {
-
-  int strlen_pack_size, string_pack_size;
-  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &strlen_pack_size), comm);
-
-  YAC_ASSERT(
-    string != NULL, "ERROR(yac_interp_stack_config_get_string_pack_size): "
-    "string is NULL");
-
-  yac_mpi_call(
-    MPI_Pack_size(
-      (int)(strlen(string)), MPI_CHAR, comm, &string_pack_size), comm);
-
-  return (size_t)strlen_pack_size + (size_t)string_pack_size;
-}
-
 static size_t yac_spmap_cell_area_config_get_pack_size(
   struct yac_spmap_cell_area_config const * cell_area_config, MPI_Comm comm) {
 
@@ -1719,11 +1702,13 @@ static size_t yac_spmap_cell_area_config_get_pack_size(
     }
     case (YAC_INTERP_SPMAP_CELL_AREA_FILE): {
       pack_size +=
-        yac_interp_stack_config_get_string_pack_size(
-          cell_area_config->file_config.filename, comm) + // filename
-        yac_interp_stack_config_get_string_pack_size(
-          cell_area_config->file_config.varname, comm) + // varname
-        int_pack_size;                                   // min_global_id
+        yac_string_get_pack_size(
+          "yac_spmap_cell_area_config_get_pack_size",
+          cell_area_config->file_config.filename, comm, 0) + // filename
+        yac_string_get_pack_size(
+          "yac_spmap_cell_area_config_get_pack_size",
+          cell_area_config->file_config.varname, comm, 0) +  // varname
+        int_pack_size;                                       // min_global_id
       break;
     }
   }
@@ -1783,28 +1768,6 @@ size_t yac_spmap_overwrite_configs_get_pack_size(
          size_t_pack_size; // overwrite_config_count
 }
 
-static void yac_interp_stack_config_pack_string(
-  char const * string, void * buffer, int buffer_size, int * position,
-  MPI_Comm comm) {
-
-  size_t len = (string == NULL)?0:strlen(string);
-
-  YAC_ASSERT(
-    len <= INT_MAX, "ERROR(yac_interp_stack_config_pack_string): string too long")
-
-  int len_int = (int)len;
-
-  yac_mpi_call(
-    MPI_Pack(
-      &len_int, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
-
-  if (len > 0)
-    yac_mpi_call(
-      MPI_Pack(
-        string, len_int, MPI_CHAR, buffer, buffer_size, position, comm),
-      comm);
-}
-
 static void yac_spmap_cell_area_config_pack(
   struct yac_spmap_cell_area_config const * cell_area_config,
   void * buffer, int buffer_size, int * position, MPI_Comm comm) {
@@ -1827,12 +1790,14 @@ static void yac_spmap_cell_area_config_pack(
       break;
     }
     case(YAC_INTERP_SPMAP_CELL_AREA_FILE): {
-      yac_interp_stack_config_pack_string(
+      yac_string_pack(
+        "yac_spmap_cell_area_config_pack",
         cell_area_config->file_config.filename,
-        buffer, buffer_size, position, comm);
-      yac_interp_stack_config_pack_string(
+        buffer, buffer_size, position, comm, 1);
+      yac_string_pack(
+        "yac_spmap_cell_area_config_pack",
         cell_area_config->file_config.varname,
-        buffer, buffer_size, position, comm);
+        buffer, buffer_size, position, comm, 1);
       YAC_ASSERT(
         (cell_area_config->file_config.min_global_id >= -INT_MAX) &&
         (cell_area_config->file_config.min_global_id <= INT_MAX),
@@ -1914,30 +1879,6 @@ void yac_spmap_overwrite_configs_pack(
       overwrite_configs[i], buffer, buffer_size, position, comm);
 }
 
-static char * yac_interp_stack_config_unpack_string(
-  void * buffer, int buffer_size, int * position, MPI_Comm comm) {
-
-  int string_len;
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, position, &string_len, 1, MPI_INT, comm), comm);
-
-  YAC_ASSERT(
-    string_len >= 0,
-    "ERROR(yac_interp_stack_config_unpack_string): invalid string length")
-
-  char * string = NULL;
-  if (string_len > 0) {
-    string = xmalloc((size_t)(string_len + 1) * sizeof(*string));
-    yac_mpi_call(
-      MPI_Unpack(
-        buffer, buffer_size, position, string, string_len, MPI_CHAR, comm),
-      comm);
-    string[string_len] = '\0';
-  }
-  return string;
-}
-
 static void yac_spmap_cell_area_config_unpack(
   void * buffer, int buffer_size, int * position,
   struct yac_spmap_cell_area_config ** cell_area_config, MPI_Comm comm) {
@@ -1966,11 +1907,9 @@ static void yac_spmap_cell_area_config_unpack(
     }
     case(YAC_INTERP_SPMAP_CELL_AREA_FILE): {
       (*cell_area_config)->file_config.filename =
-        yac_interp_stack_config_unpack_string(
-          buffer, buffer_size, position, comm);
+        yac_string_unpack(buffer, buffer_size, position, comm);
       (*cell_area_config)->file_config.varname =
-        yac_interp_stack_config_unpack_string(
-          buffer, buffer_size, position, comm);
+        yac_string_unpack(buffer, buffer_size, position, comm);
       int min_global_id;
       yac_mpi_call(
         MPI_Unpack(

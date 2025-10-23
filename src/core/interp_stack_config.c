@@ -448,23 +448,6 @@ struct interp_method ** yac_interp_stack_config_generate(
   return method_stack;
 }
 
-static size_t yac_interp_stack_config_get_string_pack_size(
-  char const * string, MPI_Comm comm) {
-
-  int strlen_pack_size, string_pack_size;
-  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &strlen_pack_size), comm);
-
-  YAC_ASSERT(
-    string != NULL, "ERROR(yac_interp_stack_config_get_string_pack_size): "
-    "string is NULL");
-
-  yac_mpi_call(
-    MPI_Pack_size(
-      (int)(strlen(string)), MPI_CHAR, comm, &string_pack_size), comm);
-
-  return (size_t)strlen_pack_size + (size_t)string_pack_size;
-}
-
 static size_t yac_interp_stack_config_get_entry_pack_size(
   union yac_interp_stack_config_entry * entry, MPI_Comm comm) {
 
@@ -514,22 +497,26 @@ static size_t yac_interp_stack_config_get_entry_pack_size(
       return (size_t)int_pack_size + // type
              (size_t)int_pack_size + // on_missing_file
              (size_t)int_pack_size + // on_success
-             yac_interp_stack_config_get_string_pack_size(
-               entry->user_file.filename, comm);
+             yac_string_get_pack_size(
+               "yac_interp_stack_config_get_entry_pack_size",
+               entry->user_file.filename, comm, 0);
     case (YAC_CHECK):
       return (size_t)int_pack_size + // type
-             yac_interp_stack_config_get_string_pack_size(
-               entry->check.constructor_key, comm) + // constructor_key
-             yac_interp_stack_config_get_string_pack_size(
-               entry->check.do_search_key, comm);    // do_search_key
+             yac_string_get_pack_size(
+               "yac_interp_stack_config_get_entry_pack_size",
+               entry->check.constructor_key, comm, 0) + // constructor_key
+             yac_string_get_pack_size(
+               "yac_interp_stack_config_get_entry_pack_size",
+               entry->check.do_search_key, comm, 0);    // do_search_key
     case (YAC_CREEP):
       return (size_t)int_pack_size + // type
              (size_t)int_pack_size;  // creep_distance
     case (YAC_USER_CALLBACK):
       return (size_t)int_pack_size + // type
-             yac_interp_stack_config_get_string_pack_size(
-               entry->user_callback.func_compute_weights_key, comm);
-               // func_compute_weights_key
+             yac_string_get_pack_size(
+               "yac_interp_stack_config_get_entry_pack_size",
+               entry->user_callback.func_compute_weights_key, comm, 0);
+            // func_compute_weights_key
     case (YAC_NEAREST_CORNER_CELLS):
       return (size_t)int_pack_size + // type
              (size_t)int_pack_size + // weight_type
@@ -551,28 +538,6 @@ size_t yac_interp_stack_config_get_pack_size(
         interp_stack->config + i, comm);
 
   return (size_t)size_pack_size + config_pack_size;
-}
-
-static void yac_interp_stack_config_pack_string(
-  char const * string, void * buffer, int buffer_size, int * position,
-  MPI_Comm comm) {
-
-  size_t len = (string == NULL)?0:strlen(string);
-
-  YAC_ASSERT(
-    len <= INT_MAX, "ERROR(yac_interp_stack_config_pack_string): string too long")
-
-  int len_int = (int)len;
-
-  yac_mpi_call(
-    MPI_Pack(
-      &len_int, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
-
-  if (len > 0)
-    yac_mpi_call(
-      MPI_Pack(
-        string, len_int, MPI_CHAR, buffer, buffer_size, position, comm),
-      comm);
 }
 
 static void yac_interp_stack_config_pack_entry(
@@ -677,15 +642,18 @@ static void yac_interp_stack_config_pack_entry(
         MPI_Pack(
           &on_success, 1, MPI_INT, buffer, buffer_size, position, comm),
         comm);
-      yac_interp_stack_config_pack_string(
-        entry->user_file.filename, buffer, buffer_size, position, comm);
+      yac_string_pack(
+        "yac_interp_stack_config_pack_entry",
+        entry->user_file.filename, buffer, buffer_size, position, comm, 0);
       break;
     }
     case (YAC_CHECK): {
-      yac_interp_stack_config_pack_string(
-        entry->check.constructor_key, buffer, buffer_size, position, comm);
-      yac_interp_stack_config_pack_string(
-        entry->check.do_search_key, buffer, buffer_size, position, comm);
+      yac_string_pack(
+        "yac_interp_stack_config_pack_entry",
+        entry->check.constructor_key, buffer, buffer_size, position, comm, 0);
+      yac_string_pack(
+        "yac_interp_stack_config_pack_entry",
+        entry->check.do_search_key, buffer, buffer_size, position, comm, 0);
       break;
     }
     case (YAC_CREEP): {
@@ -696,9 +664,10 @@ static void yac_interp_stack_config_pack_entry(
       break;
     }
     case (YAC_USER_CALLBACK): {
-      yac_interp_stack_config_pack_string(
+      yac_string_pack(
+        "yac_interp_stack_config_pack_entry",
         entry->user_callback.func_compute_weights_key,
-        buffer, buffer_size, position, comm);
+        buffer, buffer_size, position, comm, 0);
       break;
     }
     case (YAC_NEAREST_CORNER_CELLS): {

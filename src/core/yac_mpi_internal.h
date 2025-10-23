@@ -97,6 +97,70 @@ void yac_free_comm_buffers(
   size_t * sendcounts, size_t * recvcounts,
   size_t * sdispls, size_t * rdispls);
 
+/**
+ * @brief Compute number of bytes required to pack a string for MPI transport.
+ *
+ * This function returns the number of bytes that will be required to pack
+ * the given C string using MPI_Pack semantics on the provided communicator.
+ * If @p allow_null is non-zero, a NULL @p string is permitted and the
+ * returned size accounts for the representation of a NULL string.
+ *
+ * @param[in] caller     Name of the calling function (used for diagnostics).
+ * @param[in] string     NULL-terminated C string to measure, or NULL if
+ *                       allowed.
+ * @param[in] comm       MPI communicator whose datatype sizing semantics are
+ *                       used.
+ * @param[in] allow_null Non-zero if NULL strings are permitted.
+ * @return Number of bytes required to pack @p string (may be zero).
+ */
+size_t yac_string_get_pack_size(
+  char const * caller, char const * string, MPI_Comm comm, int allow_null);
+
+/**
+ * @brief Pack a C string into a provided buffer using MPI_Pack semantics.
+ *
+ * Packs the given NULL-terminated @p string (or the representation of NULL if
+ * @p allow_null is non-zero) into @p buffer starting at *@p position. The
+ * @p position is updated to point immediately after the packed data.
+ *
+ * The function will use @p buffer_size to ensure no overflow is performed;
+ * if there is insufficient space, behavior depends on the MPI implementation
+ * (typically MPI_Pack will return an error).
+ *
+ * @param[in]     caller      Name of the calling function
+ *                            (used for diagnostics).
+ * @param[in]     string      NULL-terminated C string to pack, or NULL if
+ *                            allowed.
+ * @param[out]    buffer      Destination buffer for packed data.
+ * @param[in]     buffer_size Size of @p buffer in bytes.
+ * @param[in,out] position    Pointer to current pack position; updated on
+ *                            return.
+ * @param[in]     comm        MPI communicator used for packing.
+ * @param[in]     allow_null  Non-zero if NULL strings are permitted.
+ */
+void yac_string_pack(
+  char const * caller, char const * string, void * buffer, int buffer_size,
+  int * position, MPI_Comm comm, int allow_null);
+
+/**
+ * @brief Unpack a C string from a buffer packed with yac_string_pack.
+ *
+ * Unpacks a string from @p buffer at *@p position using MPI_Unpack semantics.
+ * The returned pointer is a newly allocated NULL-terminated C string which the
+ * caller is responsible for freeing with free(). If a NULL-string sentinel
+ * was packed (when allow_null was used during packing), this function returns
+ * NULL.
+ *
+ * @param[in]  buffer       Source buffer containing packed data.
+ * @param[in]  buffer_size  Size of @p buffer in bytes.
+ * @param[in,out] position  Pointer to current unpack position; updated on return.
+ * @param[in]  comm         MPI communicator used for unpacking.
+ * @return Pointer to freshly allocated NUL-terminated string, or NULL if a
+ *         NULL sentinel was unpacked. Caller must free the returned pointer.
+ */
+char * yac_string_unpack(
+  void const * buffer, int buffer_size, int * position, MPI_Comm comm);
+
 #endif // YAC_MPI_INTERNAL_H
 
 /*
