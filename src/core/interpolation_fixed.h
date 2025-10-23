@@ -16,7 +16,7 @@
 #ifndef INTERPOLATION_FIXED_H
 #define INTERPOLATION_FIXED_H
 
-#include "interpolation_internal.h"
+#include "interp_operator.h"
 #include "collection_selection.h"
 
 /**
@@ -35,7 +35,7 @@
  *
  * @return Newly allocated interpolation operator of type "fixed".
  */
-struct yac_interpolation_type * yac_interpolation_fixed_new(
+struct yac_interp_operator * yac_interpolation_fixed_new(
   struct yac_collection_selection const * collection_selection,
   double value, size_t count, size_t const * pos);
 

@@ -17,7 +17,9 @@
 #ifndef INTERPOLATION_SUM_MVP_AT_TGT_H
 #define INTERPOLATION_SUM_MVP_AT_TGT_H
 
-#include "interpolation_internal.h"
+#include <yaxt.h>
+
+#include "interp_operator.h"
 #include "collection_selection.h"
 
 /**
@@ -49,7 +51,7 @@
  * @return Newly allocated interpolation operator of type
  *         "sum_mvp_at_tgt".
  */
-struct yac_interpolation_type * yac_interpolation_sum_mvp_at_tgt_new(
+struct yac_interp_operator * yac_interpolation_sum_mvp_at_tgt_new(
   struct yac_collection_selection const * collection_selection,
   Xt_redist * src_redists, size_t * tgt_pos, size_t tgt_count,
   size_t * num_src_per_tgt, double * weights, size_t * src_field_idx,

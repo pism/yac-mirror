@@ -21,31 +21,12 @@
 #include "yac_mpi_internal.h"
 #include "collection_selection_internal.h"
 
-/**
- * @defgroup yac_interpolation_operators Interpolation Operators
- * @brief Collection of constructors for interpolation operators .
- *
- * This group contains all public interpolation operator constructors
- * that can be used to create interpolation objects for distributed
- * data remapping. Operators include:
- *
- * - Fixed-value interpolation (@ref yac_interpolation_fixed_new)
- * - Direct redistribution (@ref yac_interpolation_direct_new)
- * - Multi-field direct redistribution (@ref yac_interpolation_direct_mf_new)
- * - Sum/MVP at source (@ref yac_interpolation_sum_mvp_at_src_new)
- * - Sum/MVP at target (@ref yac_interpolation_sum_mvp_at_tgt_new)
- *
- * These operators can be combined to build complex interpolation
- * objects, which can then be executed with
- * ::yac_interpolation_execute or its variants.
- */
-
 double const YAC_FRAC_MASK_NO_VALUE = 133713371337.0;
 double const YAC_FRAC_MASK_UNDEF = -133713371337.0;
 
 struct yac_interpolation {
 
-  struct yac_interpolation_type ** interps;
+  struct yac_interp_operator ** interps;
   size_t interp_count;
 
   /**
@@ -115,7 +96,7 @@ struct yac_interpolation * yac_interpolation_new(
 
 static void yac_interpolation_add(
   struct yac_interpolation * interp,
-  struct yac_interpolation_type * interp_type) {
+  struct yac_interp_operator * interp_type) {
 
   if (interp_type == NULL) return;
 
@@ -126,8 +107,8 @@ static void yac_interpolation_add(
   interp->interps[interp->interp_count] = interp_type;
   interp->interp_count++;
 
-  interp->is_source |= interp_type->vtable->is_source(interp_type);
-  interp->is_target |= interp_type->vtable->is_target(interp_type);
+  interp->is_source |= yac_interp_operator_is_source(interp_type);
+  interp->is_target |= yac_interp_operator_is_target(interp_type);
 }
 
 void yac_interpolation_add_fixed(
@@ -227,7 +208,7 @@ struct yac_interpolation * yac_interpolation_copy(
 
   for (size_t i = 0; i < interp->interp_count; ++i)
     interp_copy->interps[i] =
-      interp->interps[i]->vtable->copy(interp->interps[i]);
+      yac_interp_operator_copy(interp->interps[i]);
 
   interp_copy->is_source = interp->is_source;
   interp_copy->is_target = interp->is_target;
@@ -255,7 +236,7 @@ void yac_interpolation_execute_frac(
     "use yac_interpolation_execute instead");
 
   for (size_t i = 0; i < interp->interp_count; ++i)
-    interp->interps[i]->vtable->execute(
+    yac_interp_operator_execute(
       interp->interps[i], src_fields, src_frac_masks, tgt_field,
       interp->frac_mask_fallback_value, interp->scale_factor,
       interp->scale_summand);
@@ -299,7 +280,7 @@ void yac_interpolation_execute_put_frac(
   if (!interp->is_source) return;
 
   for (size_t i = 0; i < interp->interp_count; ++i)
-    interp->interps[i]->vtable->execute_put(
+    yac_interp_operator_execute_put(
       interp->interps[i], src_fields, src_frac_masks,
       interp->is_target, interp->frac_mask_fallback_value,
       interp->scale_factor, interp->scale_summand);
@@ -328,7 +309,7 @@ void yac_interpolation_execute_get(
   if (!interp->is_target) return;
 
   for (size_t i = 0; i < interp->interp_count; ++i)
-    interp->interps[i]->vtable->execute_get(
+    yac_interp_operator_execute_get(
       interp->interps[i], tgt_field, interp->frac_mask_fallback_value,
       interp->scale_factor, interp->scale_summand);
 }
@@ -339,7 +320,7 @@ void yac_interpolation_execute_get_async(
   if (!interp->is_target) return;
 
   for (size_t i = 0; i < interp->interp_count; ++i)
-    interp->interps[i]->vtable->execute_get_async(
+    yac_interp_operator_execute_get_async(
       interp->interps[i], tgt_field, interp->frac_mask_fallback_value,
       interp->scale_factor, interp->scale_summand);
 }
@@ -350,7 +331,7 @@ int yac_interpolation_execute_put_test(struct yac_interpolation * interp) {
 
   for (size_t i = 0; (i < interp->interp_count) && put_complete; ++i)
     put_complete &=
-      (interp->interps[i]->vtable->execute_put_test(
+      (yac_interp_operator_execute_put_test(
          interp->interps[i]) == YAC_INTERP_COMPLETE);
 
   return put_complete;
@@ -362,7 +343,7 @@ int yac_interpolation_execute_get_test(struct yac_interpolation * interp) {
 
   for (size_t i = 0; (i < interp->interp_count) && get_complete; ++i)
     get_complete &=
-      (interp->interps[i]->vtable->execute_get_test(
+      (yac_interp_operator_execute_get_test(
          interp->interps[i]) == YAC_INTERP_COMPLETE);
 
   return get_complete;
@@ -370,8 +351,9 @@ int yac_interpolation_execute_get_test(struct yac_interpolation * interp) {
 
 void yac_interpolation_execute_wait(struct yac_interpolation * interp) {
 
-  for (size_t i = 0; i < interp->interp_count; ++i)
-    interp->interps[i]->vtable->execute_wait(interp->interps[i]);
+  for (size_t i = 0; i < interp->interp_count; ++i) {
+    yac_interp_operator_execute_wait(interp->interps[i]);
+  }
 }
 
 void yac_interpolation_inc_ref_count(struct yac_interpolation * interpolation) {
@@ -391,8 +373,9 @@ void yac_interpolation_delete(struct yac_interpolation * interp) {
 
   if(--(interp->ref_count)) return;
 
-  for (size_t i = 0; i < interp->interp_count; ++i)
-    interp->interps[i]->vtable->delete(interp->interps[i]);
+  for (size_t i = 0; i < interp->interp_count; ++i) {
+    yac_interp_operator_delete(interp->interps[i]);
+  }
   yac_collection_selection_delete(interp->collection_selection);
   free(interp->interps);
   free(interp);

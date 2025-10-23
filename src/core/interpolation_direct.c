@@ -6,42 +6,42 @@
 
 #include "interpolation_direct.h"
 #include "utils_core.h"
-#include "yaxt.h"
 #include "interpolation_utils.h"
 #include "interpolation_exchange.h"
 #include "collection_selection_internal.h"
+#include "interp_operator_internal.h"
 
 static int yac_interpolation_direct_is_source(
-  struct yac_interpolation_type * interp);
+  struct yac_interp_operator * interp);
 static int yac_interpolation_direct_is_target(
-  struct yac_interpolation_type * interp);
+  struct yac_interp_operator * interp);
 static void yac_interpolation_direct_execute(
-  struct yac_interpolation_type * interp,
+  struct yac_interp_operator * interp,
   double *** src_fields, double *** src_frac_masks, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand);
 static void yac_interpolation_direct_execute_put(
-  struct yac_interpolation_type * interp,
+  struct yac_interp_operator * interp,
   double *** src_fields, double *** src_frac_masks,
   int is_target, double frac_mask_fallback_value,
   double scale_factor, double scale_summand);
 static void yac_interpolation_direct_execute_get(
-  struct yac_interpolation_type * interp, double ** tgt_field,
+  struct yac_interp_operator * interp, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand);
 static void yac_interpolation_direct_execute_get_async(
-  struct yac_interpolation_type * interp, double ** tgt_field,
+  struct yac_interp_operator * interp, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand);
 static enum YAC_INTERP_TEST_STATUS yac_interpolation_direct_execute_put_test(
-  struct yac_interpolation_type * interp);
+  struct yac_interp_operator * interp);
 static enum YAC_INTERP_TEST_STATUS yac_interpolation_direct_execute_get_test(
-  struct yac_interpolation_type * interp);
+  struct yac_interp_operator * interp);
 static void yac_interpolation_direct_execute_wait(
-  struct yac_interpolation_type * interp);
-static struct yac_interpolation_type * yac_interpolation_direct_copy(
-  struct yac_interpolation_type * interp);
+  struct yac_interp_operator * interp);
+static struct yac_interp_operator * yac_interpolation_direct_copy(
+  struct yac_interp_operator * interp);
 static void yac_interpolation_direct_delete(
-  struct yac_interpolation_type * interp);
+  struct yac_interp_operator * interp);
 
-static struct yac_interpolation_type_vtable const interpolation_direct_vtable = {
+static struct yac_interp_operator_vtable const interpolation_direct_vtable = {
   .is_source         = yac_interpolation_direct_is_source,
   .is_target         = yac_interpolation_direct_is_target,
   .execute           = yac_interpolation_direct_execute,
@@ -57,7 +57,7 @@ static struct yac_interpolation_type_vtable const interpolation_direct_vtable = 
 
 struct yac_interpolation_direct {
 
-  struct yac_interpolation_type_vtable const * vtable;
+  struct yac_interp_operator_vtable const * vtable;
 
   struct yac_collection_selection * collection_selection;
 
@@ -69,7 +69,7 @@ struct yac_interpolation_direct {
   int is_target;
 };
 
-static struct yac_interpolation_type * yac_interpolation_direct_new_(
+static struct yac_interp_operator * yac_interpolation_direct_new_(
   struct yac_collection_selection const * collection_selection,
   struct yac_interpolation_exchange * src2tgt,
   struct yac_interpolation_buffer src_data) {
@@ -88,10 +88,10 @@ static struct yac_interpolation_type * yac_interpolation_direct_new_(
   direct->is_source = yac_interpolation_exchange_is_source(direct->src2tgt);
   direct->is_target = yac_interpolation_exchange_is_target(direct->src2tgt);
 
-  return (struct yac_interpolation_type *)direct;
+  return (struct yac_interp_operator *)direct;
 }
 
-struct yac_interpolation_type * yac_interpolation_direct_new(
+struct yac_interp_operator * yac_interpolation_direct_new(
   struct yac_collection_selection const * collection_selection,
   Xt_redist redist_) {
 
@@ -108,7 +108,7 @@ struct yac_interpolation_type * yac_interpolation_direct_new(
 }
 
 static int yac_interpolation_direct_is_source(
-  struct yac_interpolation_type * interp) {
+  struct yac_interp_operator * interp) {
 
   struct yac_interpolation_direct * direct =
     (struct yac_interpolation_direct *)interp;
@@ -117,7 +117,7 @@ static int yac_interpolation_direct_is_source(
 }
 
 static int yac_interpolation_direct_is_target(
-  struct yac_interpolation_type * interp) {
+  struct yac_interp_operator * interp) {
 
   struct yac_interpolation_direct * direct =
     (struct yac_interpolation_direct *)interp;
@@ -126,7 +126,7 @@ static int yac_interpolation_direct_is_target(
 }
 
 static void yac_interpolation_direct_execute(
-  struct yac_interpolation_type * interp,
+  struct yac_interp_operator * interp,
   double *** src_fields, double *** src_frac_masks, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand) {
 
@@ -205,7 +205,7 @@ static void yac_interpolation_direct_execute(
 }
 
 static void yac_interpolation_direct_execute_put(
-  struct yac_interpolation_type * interp,
+  struct yac_interp_operator * interp,
   double *** src_fields, double *** src_frac_masks, int is_target,
   double frac_mask_fallback_value, double scale_factor, double scale_summand) {
 
@@ -281,7 +281,7 @@ static void yac_interpolation_direct_execute_put(
 }
 
 static void yac_interpolation_direct_execute_get(
-  struct yac_interpolation_type * interp, double ** tgt_field,
+  struct yac_interp_operator * interp, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand) {
 
   UNUSED(frac_mask_fallback_value);
@@ -296,7 +296,7 @@ static void yac_interpolation_direct_execute_get(
 }
 
 static void yac_interpolation_direct_execute_get_async(
-  struct yac_interpolation_type * interp, double ** tgt_field,
+  struct yac_interp_operator * interp, double ** tgt_field,
   double frac_mask_fallback_value, double scale_factor, double scale_summand) {
 
   UNUSED(frac_mask_fallback_value);
@@ -317,8 +317,8 @@ static void yac_interpolation_direct_execute_get_async(
     direct->src2tgt, tgt_field, "yac_interpolation_direct_execute_get_async");
 }
 
-static struct yac_interpolation_type * yac_interpolation_direct_copy(
-  struct yac_interpolation_type * interp) {
+static struct yac_interp_operator * yac_interpolation_direct_copy(
+  struct yac_interp_operator * interp) {
 
   struct yac_interpolation_direct * direct =
     (struct yac_interpolation_direct*)interp;
@@ -334,7 +334,7 @@ static struct yac_interpolation_type * yac_interpolation_direct_copy(
 }
 
 static enum YAC_INTERP_TEST_STATUS yac_interpolation_direct_execute_put_test(
-  struct yac_interpolation_type * interp) {
+  struct yac_interp_operator * interp) {
 
   struct yac_interpolation_direct * direct =
     (struct yac_interpolation_direct*)interp;
@@ -347,7 +347,7 @@ static enum YAC_INTERP_TEST_STATUS yac_interpolation_direct_execute_put_test(
 }
 
 static enum YAC_INTERP_TEST_STATUS yac_interpolation_direct_execute_get_test(
-  struct yac_interpolation_type * interp) {
+  struct yac_interp_operator * interp) {
 
   struct yac_interpolation_direct * direct =
     (struct yac_interpolation_direct*)interp;
@@ -360,7 +360,7 @@ static enum YAC_INTERP_TEST_STATUS yac_interpolation_direct_execute_get_test(
 }
 
 static void yac_interpolation_direct_execute_wait(
-  struct yac_interpolation_type * interp) {
+  struct yac_interp_operator * interp) {
 
   struct yac_interpolation_direct * direct =
     (struct yac_interpolation_direct*)interp;
@@ -370,7 +370,7 @@ static void yac_interpolation_direct_execute_wait(
 }
 
 static void yac_interpolation_direct_delete(
-  struct yac_interpolation_type * interp) {
+  struct yac_interp_operator * interp) {
 
   if (interp == NULL) return;
 

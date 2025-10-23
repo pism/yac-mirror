@@ -16,7 +16,9 @@
 #ifndef INTERPOLATION_DIRECT_H
 #define INTERPOLATION_DIRECT_H
 
-#include "interpolation_internal.h"
+#include <yaxt.h>
+
+#include "interp_operator.h"
 #include "collection_selection.h"
 
 /**
@@ -34,7 +36,7 @@
  *
  * @return Newly allocated interpolation operator of type "direct".
  */
-struct yac_interpolation_type * yac_interpolation_direct_new(
+struct yac_interp_operator * yac_interpolation_direct_new(
   struct yac_collection_selection const * collection_selection,
   Xt_redist redist);
 

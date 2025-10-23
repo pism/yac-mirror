@@ -101,7 +101,7 @@ int main(void) {
 
       // create fixed interpolation operators (on rank 1)
       // (dummy operator on rank 0)
-      struct yac_interpolation_type * interp_fixed =
+      struct yac_interp_operator * interp_fixed =
         (comm_rank == 0)?
           yac_interpolation_fixed_new(NULL, -1.0, 0, NULL):
           yac_interpolation_fixed_new(
@@ -112,9 +112,9 @@ int main(void) {
            ++use_interp_fixed_copy) {
 
         if (use_interp_fixed_copy) {
-          struct yac_interpolation_type * interp_fixed_copy =
-            interp_fixed->vtable->copy(interp_fixed);
-          interp_fixed->vtable->delete(interp_fixed);
+          struct yac_interp_operator * interp_fixed_copy =
+            yac_interp_operator_copy(interp_fixed);
+          yac_interp_operator_delete(interp_fixed);
           interp_fixed = interp_fixed_copy;
         }
 
@@ -158,7 +158,7 @@ int main(void) {
             // initialise source and target fields data
             utest_init_data();
 
-            interp_fixed->vtable->execute(
+            yac_interp_operator_execute(
               interp_fixed, src_fields_collection, NULL, tgt_field_collection,
               frac_mask_fallback_value, 1.0, 0.0);
 
@@ -171,18 +171,18 @@ int main(void) {
             // initialise source and target fields data
             utest_init_data();
 
-            interp_fixed->vtable->execute_put(
+            yac_interp_operator_execute_put(
               interp_fixed, src_fields_collection, NULL,
               1, frac_mask_fallback_value, 1.0, 0.0);
-            interp_fixed->vtable->execute_get(
+            yac_interp_operator_execute_get(
               interp_fixed, tgt_field_collection,
               frac_mask_fallback_value, 1.0, 0.0);
 
             // Before get: execute_put_test result is
             // undefined (can be either true or false)
-            if (!interp_fixed->vtable->execute_put_test(interp_fixed))
+            if (!yac_interp_operator_execute_put_test(interp_fixed))
               PUT_ERR("error in execute_put_test");
-            if (!interp_fixed->vtable->execute_get_test(interp_fixed))
+            if (!yac_interp_operator_execute_get_test(interp_fixed))
               PUT_ERR("error in execute_get_test");
 
             // check data
@@ -194,19 +194,19 @@ int main(void) {
             // initialise source and target fields data
             utest_init_data();
 
-            interp_fixed->vtable->execute_put(
+            yac_interp_operator_execute_put(
               interp_fixed, src_fields_collection, NULL,
               1, frac_mask_fallback_value, 1.0, 0.0);
-            interp_fixed->vtable->execute_get_async(
+            yac_interp_operator_execute_get_async(
               interp_fixed, tgt_field_collection,
               frac_mask_fallback_value, 1.0, 0.0);
-            interp_fixed->vtable->execute_wait(interp_fixed);
+            yac_interp_operator_execute_wait(interp_fixed);
 
             // Before wait: execute_put_test and execute_get_test result is
             // undefined (can be either true or false)
-            if (!interp_fixed->vtable->execute_put_test(interp_fixed))
+            if (!yac_interp_operator_execute_put_test(interp_fixed))
               PUT_ERR("error in execute_put_test");
-            if (!interp_fixed->vtable->execute_get_test(interp_fixed))
+            if (!yac_interp_operator_execute_get_test(interp_fixed))
               PUT_ERR("error in execute_get_test");
 
             // check data
@@ -217,7 +217,7 @@ int main(void) {
 
       } // use_interp_fixed_copy
 
-      interp_fixed->vtable->delete(interp_fixed);
+      yac_interp_operator_delete(interp_fixed);
 
     } // NUM_FIXED_VALUE_CONFIGS
 

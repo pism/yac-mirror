@@ -83,6 +83,9 @@ libyac_core_a_SOURCES = \
     interp_method_nnn.h \
     interp_method_spmap.c \
     interp_method_spmap.h \
+    interp_operator.c \
+    interp_operator.h \
+    interp_operator_internal.h \
     interp_stack_config.c \
     interp_stack_config.h \
     interp_weights.c \

@@ -414,7 +414,7 @@ int main(void) {
           }
 
           // generate interpolation for the current configuration
-          struct yac_interpolation_type * interp =
+          struct yac_interp_operator * interp =
             yac_interpolation_sum_mvp_at_tgt_new(
               sel, src_redists,
               interp_configs[interp_config_idx].interp_data[comm_rank].tgt_pos,
@@ -430,20 +430,20 @@ int main(void) {
           for (int use_copy = 0; use_copy <= 1; ++use_copy) {
 
             if (use_copy) {
-              struct yac_interpolation_type * interp_copy =
-                interp->vtable->copy(interp);
-              interp->vtable->delete(interp);
+              struct yac_interp_operator * interp_copy =
+                yac_interp_operator_copy(interp);
+              yac_interp_operator_delete(interp);
               interp = interp_copy;
             }
 
             { // check is_source and is_target
 
-              if (interp->vtable->is_source(interp) !=
+              if (yac_interp_operator_is_source(interp) !=
                   interp_configs[interp_config_idx].
                     interp_data[comm_rank].is_source)
                 PUT_ERR("ERROR in is_source");
 
-              if (interp->vtable->is_target(interp) !=
+              if (yac_interp_operator_is_target(interp) !=
                   interp_configs[interp_config_idx].
                     interp_data[comm_rank].is_target)
                 PUT_ERR("ERROR in is_target");
@@ -459,15 +459,15 @@ int main(void) {
                 sel, &src_fields_collection, &src_fields_frac_mask_collection,
                 &tgt_field_collection);
 
-              interp->vtable->execute(
+              yac_interp_operator_execute(
                 interp, src_fields_collection, src_fields_frac_mask_collection,
                 tgt_field_collection, frac_mask_fallback_value, 1.0, 0.0);
 
               // there should be no open put or get operation
-              if (interp->vtable->execute_put_test(interp) !=
+              if (yac_interp_operator_execute_put_test(interp) !=
                   YAC_INTERP_COMPLETE)
                 PUT_ERR("ERROR in execute_put_test");
-              if (interp->vtable->execute_get_test(interp) !=
+              if (yac_interp_operator_execute_get_test(interp) !=
                   YAC_INTERP_COMPLETE)
                 PUT_ERR("ERROR in execute_get_test");
 
@@ -501,19 +501,19 @@ int main(void) {
                 sel, &src_fields_collection, &src_fields_frac_mask_collection,
                 &tgt_field_collection);
 
-              interp->vtable->execute_put(
+              yac_interp_operator_execute_put(
                 interp, src_fields_collection,
                 src_fields_frac_mask_collection,
                 1, frac_mask_fallback_value, 1.0, 0.0);
-              interp->vtable->execute_get(
+              yac_interp_operator_execute_get(
                 interp, tgt_field_collection,
                 frac_mask_fallback_value, 1.0, 0.0);
 
               // there should be no open put or get operation
-              if (interp->vtable->execute_put_test(interp) !=
+              if (yac_interp_operator_execute_put_test(interp) !=
                   YAC_INTERP_COMPLETE)
                 PUT_ERR("ERROR in execute_put_test");
-              if (interp->vtable->execute_get_test(interp) !=
+              if (yac_interp_operator_execute_get_test(interp) !=
                   YAC_INTERP_COMPLETE)
                 PUT_ERR("ERROR in execute_get_test");
 
@@ -547,20 +547,20 @@ int main(void) {
                 sel, &src_fields_collection, &src_fields_frac_mask_collection,
                 &tgt_field_collection);
 
-              interp->vtable->execute_put(
+              yac_interp_operator_execute_put(
                 interp, src_fields_collection,
                 src_fields_frac_mask_collection,
                 1, frac_mask_fallback_value, 1.0, 0.0);
-              interp->vtable->execute_get_async(
+              yac_interp_operator_execute_get_async(
                 interp, tgt_field_collection,
                 frac_mask_fallback_value, 1.0, 0.0);
-              interp->vtable->execute_wait(interp);
+              yac_interp_operator_execute_wait(interp);
 
               // there should be no open put or get operation
-              if (interp->vtable->execute_put_test(interp) !=
+              if (yac_interp_operator_execute_put_test(interp) !=
                   YAC_INTERP_COMPLETE)
                 PUT_ERR("ERROR in execute_put_test");
-              if (interp->vtable->execute_get_test(interp) !=
+              if (yac_interp_operator_execute_get_test(interp) !=
                   YAC_INTERP_COMPLETE)
                 PUT_ERR("ERROR in execute_get_test");
 
@@ -594,22 +594,22 @@ int main(void) {
                 sel, &src_fields_collection, &src_fields_frac_mask_collection,
                 &tgt_field_collection);
 
-              interp->vtable->execute_put(
+              yac_interp_operator_execute_put(
                 interp, src_fields_collection,
                 src_fields_frac_mask_collection,
                 1, frac_mask_fallback_value, 1.0, 0.0);
-              interp->vtable->execute_get_async(
+              yac_interp_operator_execute_get_async(
                 interp, tgt_field_collection,
                 frac_mask_fallback_value, 1.0, 0.0);
               while(
-                interp->vtable->execute_get_test(interp) ==
+                yac_interp_operator_execute_get_test(interp) ==
                 YAC_INTERP_INCOMPLETE);
 
               // there should be no open put or get operation
-              if (interp->vtable->execute_put_test(interp) !=
+              if (yac_interp_operator_execute_put_test(interp) !=
                   YAC_INTERP_COMPLETE)
                 PUT_ERR("ERROR in execute_put_test");
-              if (interp->vtable->execute_get_test(interp) !=
+              if (yac_interp_operator_execute_get_test(interp) !=
                   YAC_INTERP_COMPLETE)
                 PUT_ERR("ERROR in execute_get_test");
 
@@ -643,20 +643,20 @@ int main(void) {
                 sel, &src_fields_collection, &src_fields_frac_mask_collection,
                 &tgt_field_collection);
 
-              interp->vtable->execute_get_async(
+              yac_interp_operator_execute_get_async(
                 interp, tgt_field_collection,
                 frac_mask_fallback_value, 1.0, 0.0);
-              interp->vtable->execute_put(
+              yac_interp_operator_execute_put(
                 interp, src_fields_collection,
                 src_fields_frac_mask_collection,
                 1, frac_mask_fallback_value, 1.0, 0.0);
-              interp->vtable->execute_wait(interp);
+              yac_interp_operator_execute_wait(interp);
 
               // there should be no open put or get operation
-              if (interp->vtable->execute_put_test(interp) !=
+              if (yac_interp_operator_execute_put_test(interp) !=
                   YAC_INTERP_COMPLETE)
                 PUT_ERR("ERROR in execute_put_test");
-              if (interp->vtable->execute_get_test(interp) !=
+              if (yac_interp_operator_execute_get_test(interp) !=
                   YAC_INTERP_COMPLETE)
                 PUT_ERR("ERROR in execute_get_test");
 
@@ -682,7 +682,7 @@ int main(void) {
 
           } // use_copy
 
-          interp->vtable->delete(interp);
+          yac_interp_operator_delete(interp);
         } // use_weights
       } // with_frac_mask
 
