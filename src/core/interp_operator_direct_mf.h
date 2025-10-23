@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 /**
- * @file interpolation_direct_mf.h
+ * @file interp_operator_direct_mf.h
  * @brief Multi-field direct redistribution operator in YAC.
  *
  * This header defines the constructor for a multi-field direct
@@ -12,8 +12,8 @@
  * without applying weights or transformations.
  */
 
-#ifndef INTERPOLATION_DIRECT_MF_H
-#define INTERPOLATION_DIRECT_MF_H
+#ifndef INTERP_OPERATOR_DIRECT_MF_H
+#define INTERP_OPERATOR_DIRECT_MF_H
 
 #include <yaxt.h>
 
@@ -36,8 +36,8 @@
  *
  * @return Newly allocated interpolation operator of type "direct_mf".
  */
-struct yac_interp_operator * yac_interpolation_direct_mf_new(
+struct yac_interp_operator * yac_interp_operator_direct_mf_new(
   struct yac_collection_selection const * collection_selection,
   Xt_redist * redists, size_t num_src_fields);
 
-#endif // INTERPOLATION_DIRECT_MF_H
+#endif // INTERP_OPERATOR_DIRECT_MF_H

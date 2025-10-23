@@ -86,6 +86,16 @@ libyac_core_a_SOURCES = \
     interp_operator.c \
     interp_operator.h \
     interp_operator_internal.h \
+    interp_operator_direct.c \
+    interp_operator_direct.h \
+    interp_operator_direct_mf.c \
+    interp_operator_direct_mf.h \
+    interp_operator_fixed.c \
+    interp_operator_fixed.h \
+    interp_operator_sum_mvp_at_src.c \
+    interp_operator_sum_mvp_at_src.h \
+    interp_operator_sum_mvp_at_tgt.c \
+    interp_operator_sum_mvp_at_tgt.h \
     interp_stack_config.c \
     interp_stack_config.h \
     interp_weights.c \
@@ -93,22 +103,12 @@ libyac_core_a_SOURCES = \
     interp_weights_internal.h \
     interpolation.c \
     interpolation.h \
-    interpolation_direct.c \
-    interpolation_direct.h \
-    interpolation_direct_mf.c \
-    interpolation_direct_mf.h \
     interpolation_exchange.c \
     interpolation_exchange.h \
-    interpolation_fixed.c \
-    interpolation_fixed.h \
     interpolation_gen_config.c \
     interpolation_gen_config.h \
     interpolation_gen_config_internal.h \
     interpolation_internal.h \
-    interpolation_sum_mvp_at_src.c \
-    interpolation_sum_mvp_at_src.h \
-    interpolation_sum_mvp_at_tgt.c \
-    interpolation_sum_mvp_at_tgt.h \
     interpolation_utils.c \
     interpolation_utils.h \
     intersection.c \

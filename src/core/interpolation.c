@@ -13,11 +13,12 @@
 #include "ppm/core.h"
 #include "utils_core.h"
 #include "interpolation_internal.h"
-#include "interpolation_fixed.h"
-#include "interpolation_direct.h"
-#include "interpolation_direct_mf.h"
-#include "interpolation_sum_mvp_at_src.h"
-#include "interpolation_sum_mvp_at_tgt.h"
+#include "interp_operator_internal.h"
+#include "interp_operator_fixed.h"
+#include "interp_operator_direct.h"
+#include "interp_operator_direct_mf.h"
+#include "interp_operator_sum_mvp_at_src.h"
+#include "interp_operator_sum_mvp_at_tgt.h"
 #include "yac_mpi_internal.h"
 #include "collection_selection_internal.h"
 
@@ -117,7 +118,7 @@ void yac_interpolation_add_fixed(
 
   yac_interpolation_add(
     interp,
-    yac_interpolation_fixed_new(
+    yac_interp_operator_fixed_new(
       interp->collection_selection, value, count, pos));
 }
 
@@ -125,7 +126,7 @@ void yac_interpolation_add_direct(
   struct yac_interpolation * interp, Xt_redist redist) {
 
   yac_interpolation_add(
-    interp, yac_interpolation_direct_new(interp->collection_selection, redist));
+    interp, yac_interp_operator_direct_new(interp->collection_selection, redist));
 }
 
 void yac_interpolation_add_direct_mf(
@@ -134,7 +135,7 @@ void yac_interpolation_add_direct_mf(
 
   yac_interpolation_add(
     interp,
-    yac_interpolation_direct_mf_new(
+    yac_interp_operator_direct_mf_new(
       interp->collection_selection, redists, num_src_fields));
 }
 
@@ -146,7 +147,7 @@ void yac_interpolation_add_sum_at_src(
 
   yac_interpolation_add(
     interp,
-    yac_interpolation_sum_mvp_at_src_new(
+    yac_interp_operator_sum_mvp_at_src_new(
       interp->collection_selection, halo_redists, tgt_count, num_src_per_tgt,
       NULL, src_field_idx, src_idx, num_src_fields, result_redist,
       YAC_FRAC_MASK_VALUE_IS_VALID(interp->frac_mask_fallback_value)));
@@ -160,7 +161,7 @@ void yac_interpolation_add_sum_at_tgt(
 
   yac_interpolation_add(
     interp,
-    yac_interpolation_sum_mvp_at_tgt_new(
+    yac_interp_operator_sum_mvp_at_tgt_new(
       interp->collection_selection, src_redists, tgt_pos, tgt_count,
       num_src_per_tgt, NULL, src_field_idx, src_idx, num_src_fields,
       YAC_FRAC_MASK_VALUE_IS_VALID(interp->frac_mask_fallback_value)));
@@ -174,7 +175,7 @@ void yac_interpolation_add_weight_sum_mvp_at_src(
 
   yac_interpolation_add(
     interp,
-    yac_interpolation_sum_mvp_at_src_new(
+    yac_interp_operator_sum_mvp_at_src_new(
       interp->collection_selection, halo_redists, tgt_count, num_src_per_tgt,
       weights, src_field_idx, src_idx, num_src_fields, result_redist,
       YAC_FRAC_MASK_VALUE_IS_VALID(interp->frac_mask_fallback_value)));
@@ -188,7 +189,7 @@ void yac_interpolation_add_weight_sum_mvp_at_tgt(
 
   yac_interpolation_add(
     interp,
-    yac_interpolation_sum_mvp_at_tgt_new(
+    yac_interp_operator_sum_mvp_at_tgt_new(
       interp->collection_selection, src_redists, tgt_pos, tgt_count,
       num_src_per_tgt, weights, src_field_idx, src_idx, num_src_fields,
       YAC_FRAC_MASK_VALUE_IS_VALID(interp->frac_mask_fallback_value)));

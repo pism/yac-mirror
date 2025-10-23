@@ -8,4 +8,4 @@ set -e
 
 @TEST_MPI_FALSE@exit 77
 
-@MPI_LAUNCH@ -n 2 ./test_interpolation_sum_mvp_at_src.x
+@MPI_LAUNCH@ -n 2 ./test_interp_operator_direct_mf.x

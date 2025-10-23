@@ -13,10 +13,10 @@
 #include "interpolation.h"
 #include "yac_mpi.h"
 #include "test_common.h"
-#include "interpolation_direct_mf.h"
+#include "interp_operator_direct_mf.h"
 #include "collection_selection_internal.h"
 
-/** \file test_interpolation_direct_mf.c
+/** \file test_interp_operator_direct_mf.c
  *  \test
  * Unit test for the direct multi-field redistribution interpolation operator.
  */
@@ -199,7 +199,7 @@ int main(void) {
       }
 
       struct yac_interp_operator * interp =
-        yac_interpolation_direct_mf_new(sel, redists, MAX_NUM_SRC_FIELDS);
+        yac_interp_operator_direct_mf_new(sel, redists, MAX_NUM_SRC_FIELDS);
 
       for (int use_copy = 0; use_copy <= 1; ++use_copy) {
 

@@ -37,11 +37,11 @@
  * that can be used to create interpolation objects for distributed
  * data remapping. Operators include:
  *
- * - Fixed-value interpolation (@ref yac_interpolation_fixed_new)
- * - Direct redistribution (@ref yac_interpolation_direct_new)
- * - Multi-field direct redistribution (@ref yac_interpolation_direct_mf_new)
- * - Sum/MVP at source (@ref yac_interpolation_sum_mvp_at_src_new)
- * - Sum/MVP at target (@ref yac_interpolation_sum_mvp_at_tgt_new)
+ * - Fixed-value interpolation (@ref yac_interp_operator_fixed_new)
+ * - Direct redistribution (@ref yac_interp_operator_direct_new)
+ * - Multi-field direct redistribution (@ref yac_interp_operator_direct_mf_new)
+ * - Sum/MVP at source (@ref yac_interp_operator_sum_mvp_at_src_new)
+ * - Sum/MVP at target (@ref yac_interp_operator_sum_mvp_at_tgt_new)
  *
  * These operators can be combined to build complex interpolation
  * objects, which can then be executed with

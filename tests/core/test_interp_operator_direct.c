@@ -13,10 +13,10 @@
 #include "interpolation.h"
 #include "yac_mpi.h"
 #include "test_common.h"
-#include "interpolation_direct.h"
+#include "interp_operator_direct.h"
 #include "collection_selection_internal.h"
 
-/** \file test_interpolation_direct.c
+/** \file test_interp_operator_direct.c
  *  \test
  * Unit test for the direct redistribution interpolation operator.
  */
@@ -180,7 +180,7 @@ int main(void) {
 
       // create direct interpolation operator
       struct yac_interp_operator * interp =
-        yac_interpolation_direct_new(sel, redist);
+        yac_interp_operator_direct_new(sel, redist);
 
       for (int use_copy = 0; use_copy <= 1; ++use_copy) {
 

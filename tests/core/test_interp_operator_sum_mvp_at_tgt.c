@@ -15,10 +15,10 @@
 #include "yac_mpi.h"
 #include "test_common.h"
 #include "interpolation_utils.h"
-#include "interpolation_sum_mvp_at_tgt.h"
+#include "interp_operator_sum_mvp_at_tgt.h"
 #include "collection_selection_internal.h"
 
-/** \file test_interpolation_sum_mvp_at_tgt.c
+/** \file test_interp_operator_sum_mvp_at_tgt.c
  *  \test
  * Unit test for the sum_mvp_at_tgt interpolation operator.
  */
@@ -415,7 +415,7 @@ int main(void) {
 
           // generate interpolation for the current configuration
           struct yac_interp_operator * interp =
-            yac_interpolation_sum_mvp_at_tgt_new(
+            yac_interp_operator_sum_mvp_at_tgt_new(
               sel, src_redists,
               interp_configs[interp_config_idx].interp_data[comm_rank].tgt_pos,
               interp_configs[interp_config_idx].interp_data[comm_rank].tgt_count,

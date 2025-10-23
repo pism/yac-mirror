@@ -13,9 +13,9 @@
 #include "interpolation.h"
 #include "yac_mpi.h"
 #include "test_common.h"
-#include "interpolation_fixed.h"
+#include "interp_operator_fixed.h"
 
-/** \file test_interpolation_fixed.c
+/** \file test_interp_operator_fixed.c
  *  \test
  * Unit test for the fixed-value interpolation operator.
  */
@@ -103,8 +103,8 @@ int main(void) {
       // (dummy operator on rank 0)
       struct yac_interp_operator * interp_fixed =
         (comm_rank == 0)?
-          yac_interpolation_fixed_new(NULL, -1.0, 0, NULL):
-          yac_interpolation_fixed_new(
+          yac_interp_operator_fixed_new(NULL, -1.0, 0, NULL):
+          yac_interp_operator_fixed_new(
             sel, fixed_value_configs[j].fixed_value,
             fixed_value_configs[j].num_tgts, fixed_value_configs[j].tgts);
 

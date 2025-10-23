@@ -15,10 +15,10 @@
 #include "yac_mpi.h"
 #include "test_common.h"
 #include "interpolation_utils.h"
-#include "interpolation_sum_mvp_at_src.h"
+#include "interp_operator_sum_mvp_at_src.h"
 #include "collection_selection_internal.h"
 
-/** \file test_interpolation_sum_mvp_at_src.c
+/** \file test_interp_operator_sum_mvp_at_src.c
  *  \test
  * Unit test for the sum_mvp_at_src interpolation operator.
  */
@@ -480,7 +480,7 @@ int main(void) {
     for (size_t interp_config_idx = 0; interp_config_idx < NUM_INTERP_CONFIGS;
          ++interp_config_idx) {
 
-      // generate input data for yac_interpolation_sum_mvp_at_src_new from list
+      // generate input data for yac_interp_operator_sum_mvp_at_src_new from list
       // of links
       size_t num_src_fields =
         interp_configs[interp_config_idx].num_src_fields;
@@ -605,7 +605,7 @@ int main(void) {
 
           // generate interpolation for the current configuration
           struct yac_interp_operator * interp =
-            yac_interpolation_sum_mvp_at_src_new(
+            yac_interp_operator_sum_mvp_at_src_new(
               sel, src_halo_redists,
               interp_configs[interp_config_idx].interp_data[comm_rank].tgt_send.count,
               interp_configs[interp_config_idx].interp_data[comm_rank].tgt_send.num_src_per_tgt,

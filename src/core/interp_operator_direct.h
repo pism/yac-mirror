@@ -4,7 +4,7 @@
 
 
 /**
- * @file interpolation_direct.h
+ * @file interp_operator_direct.h
  * @brief Direct redistribution operator in YAC.
  *
  * This header defines the constructor for a direct interpolation
@@ -13,8 +13,8 @@
  * descriptor, without applying weights or transformations.
  */
 
-#ifndef INTERPOLATION_DIRECT_H
-#define INTERPOLATION_DIRECT_H
+#ifndef INTERP_OPERATOR_DIRECT_H
+#define INTERP_OPERATOR_DIRECT_H
 
 #include <yaxt.h>
 
@@ -36,8 +36,8 @@
  *
  * @return Newly allocated interpolation operator of type "direct".
  */
-struct yac_interp_operator * yac_interpolation_direct_new(
+struct yac_interp_operator * yac_interp_operator_direct_new(
   struct yac_collection_selection const * collection_selection,
   Xt_redist redist);
 
-#endif // INTERPOLATION_DIRECT_H
+#endif // INTERP_OPERATOR_DIRECT_H

@@ -59,15 +59,15 @@ test_SCRIPTS_ = \
     test_interp_method_parallel.sh \
     test_interp_method_rbf_parallel.sh \
     test_interp_method_spmap_parallel.sh \
+    test_interp_operator_fixed.sh \
+    test_interp_operator_direct.sh \
+    test_interp_operator_direct_mf.sh \
+    test_interp_operator_sum_mvp_at_tgt.sh \
+    test_interp_operator_sum_mvp_at_src.sh \
     test_interp_stack_config.sh \
     test_interp_weights_parallel.sh \
     test_interpolation_exchange.sh \
     test_interpolation_gen_config.sh \
-    test_interpolation_fixed.sh \
-    test_interpolation_direct.sh \
-    test_interpolation_direct_mf.sh \
-    test_interpolation_sum_mvp_at_tgt.sh \
-    test_interpolation_sum_mvp_at_src.sh \
     test_interpolation_parallel1.sh \
     test_interpolation_parallel1_c.sh \
     test_interpolation_parallel2.sh \
@@ -96,11 +96,11 @@ check_PROGRAMS += \
     test_interp_stack_config.x \
     test_interpolation_exchange.x \
     test_interpolation_gen_config.x \
-    test_interpolation_fixed.x \
-    test_interpolation_direct.x \
-    test_interpolation_direct_mf.x \
-    test_interpolation_sum_mvp_at_src.x \
-    test_interpolation_sum_mvp_at_tgt.x \
+    test_interp_operator_fixed.x \
+    test_interp_operator_direct.x \
+    test_interp_operator_direct_mf.x \
+    test_interp_operator_sum_mvp_at_src.x \
+    test_interp_operator_sum_mvp_at_tgt.x \
     test_interpolation_parallel1_c.x \
     test_interpolation_parallel2.x \
     test_interpolation_parallel6.x \
@@ -161,26 +161,28 @@ if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests one by one:
 #   The following dependencies are generated with
 #   $(top_srcdir)/config/mpi_test_deps.sh.
-test_point_selection.log: test_proc_sphere_part_parallel.log
-test_proc_sphere_part_parallel.log: test_mpi_error.log
+test_yac_xmap.log: test_yac_mpi.log
+test_yac_mpi.log: test_proc_sphere_part_parallel.log
+test_proc_sphere_part_parallel.log: test_point_selection.log
+test_point_selection.log: test_mpi_error.log
 test_mpi_error.log: test_io_config.log
-test_io_config.log: test_interpolation_parallel6.log
+test_io_config.log: test_interp_weights_parallel.log
+test_interp_weights_parallel.log: test_interp_stack_config.log
+test_interp_stack_config.log: test_interp_operator_sum_mvp_at_tgt.log
+test_interp_operator_sum_mvp_at_tgt.log: test_interp_operator_sum_mvp_at_src.log
+test_interp_operator_sum_mvp_at_src.log: test_interp_operator_fixed.log
+test_interp_operator_fixed.log: test_interp_operator_direct.log
+test_interp_operator_direct.log: test_interp_operator_direct_mf.log
+test_interp_operator_direct_mf.log: test_interpolation_parallel6.log
 test_interpolation_parallel6.log: test_interpolation_parallel5.log
 test_interpolation_parallel5.log: test_interpolation_parallel4.log
 test_interpolation_parallel4.log: test_interpolation_parallel3.log
 test_interpolation_parallel3.log: test_interpolation_parallel2.log
-test_interpolation_parallel2.log: test_interpolation_parallel1_c.log
-test_interpolation_parallel1_c.log: test_interpolation_parallel1.log
-test_interpolation_parallel1.log: test_interpolation_sum_mvp_at_src.log
-test_interpolation_sum_mvp_at_src.log: test_interpolation_sum_mvp_at_tgt.log
-test_interpolation_sum_mvp_at_tgt.log: test_interpolation_direct.log
-test_interpolation_direct.log: test_interpolation_direct_mf.log
-test_interpolation_direct_mf.log: test_interpolation_fixed.log
-test_interpolation_fixed.log: test_interpolation_gen_config.log
+test_interpolation_parallel2.log: test_interpolation_parallel1.log
+test_interpolation_parallel1.log: test_interpolation_parallel1_c.log
+test_interpolation_parallel1_c.log: test_interpolation_gen_config.log
 test_interpolation_gen_config.log: test_interpolation_exchange.log
-test_interpolation_exchange.log: test_interp_weights_parallel.log
-test_interp_weights_parallel.log: test_interp_stack_config.log
-test_interp_stack_config.log: test_interp_method_spmap_parallel.log
+test_interpolation_exchange.log: test_interp_method_spmap_parallel.log
 test_interp_method_spmap_parallel.log: test_interp_method_rbf_parallel.log
 test_interp_method_rbf_parallel.log: test_interp_method_parallel.log
 test_interp_method_parallel.log: test_interp_method_nnn_parallel.log
@@ -197,8 +199,7 @@ test_group_comm.log: test_fortran_api.log
 test_fortran_api.log: test_dist_grid_pair_parallel.log
 test_dist_grid_pair_parallel.log: test_collection_selection.log
 test_collection_selection.log: test_basic_grid_parallel.log
-test_basic_grid_parallel.log: test_yac_mpi.log
-test_yac_mpi.log: test_yac_xmap.log
+
 endif
 endif
 

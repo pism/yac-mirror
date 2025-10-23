@@ -1108,15 +1108,15 @@ AC_CONFIG_FILES([
   tests/core/test_interp_method_parallel.sh
   tests/core/test_interp_method_rbf_parallel.sh
   tests/core/test_interp_method_spmap_parallel.sh
+  tests/core/test_interp_operator_fixed.sh
+  tests/core/test_interp_operator_direct.sh
+  tests/core/test_interp_operator_direct_mf.sh
+  tests/core/test_interp_operator_sum_mvp_at_src.sh
+  tests/core/test_interp_operator_sum_mvp_at_tgt.sh
   tests/core/test_interp_stack_config.sh
   tests/core/test_interp_weights_parallel.sh
   tests/core/test_interpolation_exchange.sh
   tests/core/test_interpolation_gen_config.sh
-  tests/core/test_interpolation_fixed.sh
-  tests/core/test_interpolation_direct.sh
-  tests/core/test_interpolation_direct_mf.sh
-  tests/core/test_interpolation_sum_mvp_at_src.sh
-  tests/core/test_interpolation_sum_mvp_at_tgt.sh
   tests/core/test_interpolation_parallel1.sh
   tests/core/test_interpolation_parallel1_c.sh
   tests/core/test_interpolation_parallel2.sh
