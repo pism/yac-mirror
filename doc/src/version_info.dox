@@ -7,6 +7,19 @@
 
 \tableofcontents
 
+\section develop Developemnt
+
+- adds support for collection selections
+  ([merge request 420](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/420)),
+  which can be can be configured via:
+  - \ref yaml_collection_selection "YAML configuration file"
+  - user interface:
+    - associated C interfaces:\n
+      \ref yac_cset_ext_couple_config_collection_selection \n
+      \ref yac_cget_ext_couple_config_collection_selection
+    - associated Fortran interfaces: \n
+      \ref yac_fdef_couple
+
 \section version_3_10_0 Version 3.10.0 (Oct 2025)
 
 - adds python bindings for the core API
