@@ -297,12 +297,7 @@ include:
     - |
       mkdir -p $(dirname $REQUIREMENTS)
       echo "downloading: $REQUIREMENTS"
-      # replace authentication header with the following
-      # once gitlab was updated to new version with
-      # support for "File API" permission for job tokens
-      # (private token used here expires in 31.01.2026);
-      #   "JOB-TOKEN: $CI_JOB_TOKEN"
-      curl --fail --header "PRIVATE-TOKEN: $TMP_READ_TOKEN" \
+      curl --fail --header "JOB-TOKEN: $CI_JOB_TOKEN" \
            --url "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/files/$REQUIREMENTS_URL/raw?ref=$CI_COMMIT_REF_NAME" \
            --output $REQUIREMENTS
     - >
