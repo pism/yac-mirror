@@ -26,6 +26,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+#include <errno.h>
 
 #include "yac.h"
 #include "utils_mci.h"
@@ -48,6 +49,7 @@
 #include "instance.h"
 #include "fields.h"
 #include "interpolation_internal.h"
+#include "collection_selection_internal.h"
 
 typedef struct fy_document * fy_document_t;
 typedef struct fy_node * fy_node_t;
@@ -100,6 +102,8 @@ struct field_couple_buffer {
 
   char const * yaxt_exchanger_name;
 
+  struct yac_collection_selection * collection_selection;
+
   int use_raw_exchange;
 };
 
@@ -135,6 +139,7 @@ enum yaml_couple_key_types {
   SOURCE_MASK_NAMES,
   TARGET_MASK_NAME,
   YAXT_EXCHANGER_NAME,
+  COLLECTION_SELECTION,
   USE_RAW_EXCHANGE,
 };
 
@@ -220,6 +225,7 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(tgt_mask_name,           TARGET_MASK_NAME),
   DEF_NAME_TYPE_PAIR(yaxt_exchanger,          YAXT_EXCHANGER_NAME),
   DEF_NAME_TYPE_PAIR(yaxt_exchanger_name,     YAXT_EXCHANGER_NAME),
+  DEF_NAME_TYPE_PAIR(collection_selection,    COLLECTION_SELECTION),
   DEF_NAME_TYPE_PAIR(use_raw_exchange,        USE_RAW_EXCHANGE))
 
 DEF_NAME_TYPE_PAIRS(
@@ -1350,6 +1356,25 @@ static int yaml_parse_integer_value(
   return (int)long_value;
 }
 
+static size_t yaml_parse_size_t_value(
+  fy_node_t value_node, char const * key_name, char const * yaml_filename) {
+  char const * routine_name = "yaml_parse_size_t_value";
+
+  char const * size_t_str =
+    yaml_parse_string_value(value_node, key_name, yaml_filename);
+
+  errno = 0;
+  char *endptr = NULL;
+  uintmax_t temp = strtoumax(size_t_str, &endptr, 10);
+
+  YAML_ASSERT_F(
+    (errno == 0) && (endptr != size_t_str) && (*endptr == '\0') &&
+    (temp <= SIZE_MAX),
+    "\"%s\" is not a valid size_t value", size_t_str);
+
+  return (size_t)temp;
+}
+
 static double yaml_parse_double_value(
   fy_node_t value_node, char const * key_name, char const * yaml_filename) {
   char const * routine_name = "yaml_parse_double_value";
@@ -1895,6 +1920,62 @@ static struct field_couple_field_names yaml_parse_field_name(
   return field_name;
 }
 
+static void yaml_parse_size_t_sequence(
+  size_t ** values, size_t * num_values,
+  fy_node_t values_node, char const * sequence_name,
+  const char * yaml_filename) {
+
+  char const * routine_name = "yaml_parse_size_t_sequence";
+
+  YAML_ASSERT_F(
+    (*values == NULL) && (*num_values == 0),
+    "values have already been set for sequence \"%s\"",
+    sequence_name);
+
+  // handle sequence node
+  if (fy_node_is_sequence(values_node)) {
+
+    *num_values = (size_t)fy_node_sequence_item_count(values_node);
+    *values = xmalloc(*num_values * sizeof(**values));
+
+    for (size_t value_idx = 0; value_idx < *num_values; ++value_idx)
+      (*values)[value_idx] =
+        yaml_parse_size_t_value(
+          fy_node_sequence_get_by_index(values_node, value_idx),
+          sequence_name, yaml_filename);
+  } else {
+    // single scalar node
+    *num_values = 1;
+    *values = xmalloc(sizeof(**values));
+    **values=
+      yaml_parse_size_t_value(values_node, sequence_name, yaml_filename);
+  }
+}
+
+static void yaml_parse_collection_selection_sequence(
+  struct yac_collection_selection ** collection_selection,
+  fy_node_t values_node, char const * sequence_name,
+  const char * yaml_filename) {
+
+  char const * routine_name = "yaml_parse_collection_selection_sequence";
+
+  YAML_ASSERT_F(
+    *collection_selection == NULL,
+    "values have already been set for sequence \"%s\"",
+    sequence_name);
+
+  size_t collection_size = 0;
+  size_t * indices = NULL;
+
+  yaml_parse_size_t_sequence(
+    &indices, &collection_size, values_node, sequence_name, yaml_filename);
+
+  *collection_selection =
+    yac_collection_selection_new(collection_size, indices);
+
+  free(indices);
+}
+
 static void yaml_parse_string_sequence(
   char const *** values, size_t * num_values,
   fy_node_t values_node, char const * sequence_name,
@@ -2187,6 +2268,11 @@ static void yaml_parse_couple_map_pair(
         yaml_parse_string_value(
           value_node, couple_key_name, yaml_filename);
       break;
+    case (COLLECTION_SELECTION):
+      yaml_parse_collection_selection_sequence(
+        &field_buffer->collection_selection,
+        value_node, couple_key_name, yaml_filename);
+      break;
     case (USE_RAW_EXCHANGE):
       field_buffer->use_raw_exchange =
         yaml_parse_enum_value(
@@ -2230,6 +2316,7 @@ static void yaml_parse_couple(
     .num_src_mask_names = 0,
     .tgt_mask_name = NULL,
     .yaxt_exchanger_name = NULL,
+    .collection_selection = NULL,
     .use_raw_exchange = 0};
 
   // parse couple
@@ -2306,9 +2393,11 @@ static void yaml_parse_couple(
           field_buffer.src_mask_names,
           field_buffer.tgt_mask_name,
           field_buffer.yaxt_exchanger_name,
+          field_buffer.collection_selection,
           field_buffer.use_raw_exchange);
 
   // cleanup
+  yac_collection_selection_delete(field_buffer.collection_selection);
   free((void*)field_buffer.src.grid.name);
   free((void*)field_buffer.tgt.grid.name);
   free((void*)field_buffer.field_names);
@@ -2867,6 +2956,20 @@ static fy_node_t yac_yaml_create_scalar_int(
   return yac_yaml_create_scalar(document, str_value);
 }
 
+static fy_node_t yac_yaml_create_scalar_size_t(
+  fy_document_t document, size_t value) {
+
+  char str_value[32];
+  int value_size = snprintf(str_value, sizeof(str_value), "%zu", value);
+  YAC_ASSERT_F(
+    (value_size >= 0) && ((size_t)value_size < sizeof(str_value)),
+    "ERROR(yac_yaml_create_scalar_size_t): "
+    "could not write \"%zu\" to string buffer of size %zu",
+    value, sizeof(str_value));
+
+  return yac_yaml_create_scalar(document, str_value);
+}
+
 static fy_node_t yac_yaml_create_scalar_dble(
   fy_document_t document, double value) {
 
@@ -2912,6 +3015,47 @@ static fy_node_t yac_yaml_create_sequence_scalar(
   return sequence_node;
 }
 
+static fy_node_t yac_yaml_create_sequence_scalar_size_t(
+  fy_document_t document, size_t const * values, size_t num_values) {
+
+  // return NULL if sequence is empty
+  if (num_values == 0) return (fy_node_t)NULL;
+
+  YAC_ASSERT(
+    values, "ERROR(yac_yaml_create_sequence_scalar_size_t): "
+    "no values provided");
+
+  // create sequence node
+  fy_node_t sequence_node = fy_node_create_sequence(document);
+  YAC_ASSERT(
+    sequence_node, "ERROR(yac_yaml_create_sequence_scalar_size_t): "
+    "failed to create sequence node");
+
+  char str_value[32]; // enough for any size_t
+  for (size_t value_idx = 0; value_idx < num_values; ++value_idx) {
+    int value_size =
+      snprintf(str_value, sizeof(str_value), "%zu", values[value_idx]);
+    YAC_ASSERT_F(
+      (value_size >= 0) && ((size_t)value_size < sizeof(str_value)),
+      "ERROR(yac_yaml_create_sequence_scalar_size_t): "
+      "could not write \"%zu\" to string buffer of size %zu",
+      values[value_idx], sizeof(str_value));
+    fy_node_t scalar_node = yac_yaml_create_scalar(document, str_value);
+    YAC_ASSERT_F(
+      scalar_node,
+      "ERROR(yac_yaml_create_sequence_scalar_size_t): "
+      "failed to create scalar at idx %zu", value_idx);
+    int appending_failed = fy_node_sequence_append(sequence_node, scalar_node);
+    YAC_ASSERT(
+      !appending_failed,
+      "ERROR(yac_yaml_create_sequence_scalar_size_t): "
+      "failed to append sequence element");
+  }
+
+  return sequence_node;
+}
+
+
 static void yac_yaml_map_append(
   fy_node_t map, char const * key, fy_node_t value) {
 
@@ -2956,6 +3100,18 @@ static void yac_yaml_map_append_scalar_int(
 
   yac_yaml_map_append(
     map, key, yac_yaml_create_scalar_int(document, value));
+}
+
+static void yac_yaml_map_append_scalar_size_t(
+  fy_node_t map, char const * key, size_t value) {
+
+  fy_document_t document = fy_node_document(map);
+  YAC_ASSERT(
+    document, "ERROR(yac_yaml_map_append_scalar_size_t): "
+    "failed to get document from node");
+
+  yac_yaml_map_append(
+    map, key, yac_yaml_create_scalar_size_t(document, value));
 }
 
 static void yac_yaml_map_append_scalar_dble(
@@ -3568,6 +3724,30 @@ static void yac_yaml_append_couple_field_nodes(
       yac_name_type_pair_get_name(
         yaml_couple_keys, num_yaml_couple_keys, YAXT_EXCHANGER_NAME),
       yaxt_exchanger_name);
+
+  // add collection selection
+  struct yac_collection_selection const * collection_selection =
+    yac_couple_config_get_collection_selection(
+      couple_config, couple_idx, field_couple_idx);
+  if (collection_selection) {
+    size_t collection_size =
+      yac_collection_selection_get_collection_size(collection_selection);
+    size_t const * indices =
+      yac_collection_selection_get_indices(collection_selection);
+    if (collection_size == 1)
+      yac_yaml_map_append_scalar_size_t(
+        field_couple_node,
+        yac_name_type_pair_get_name(
+          yaml_couple_keys, num_yaml_couple_keys, COLLECTION_SELECTION),
+          indices[0]);
+      else if (collection_size > 1)
+        yac_yaml_map_append(
+          field_couple_node,
+          yac_name_type_pair_get_name(
+            yaml_couple_keys, num_yaml_couple_keys, COLLECTION_SELECTION),
+            yac_yaml_create_sequence_scalar_size_t(
+              document, indices, collection_size));
+  }
 
   // add use raw exchange
   yac_yaml_map_append_scalar(

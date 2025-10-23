@@ -22,6 +22,7 @@
 #include "interpolation_internal.h"
 #include "interpolation_gen_config.h"
 #include "yac_mpi_internal.h"
+#include "collection_selection_internal.h"
 
 enum flag_value {
   FLAG_FALSE = 0,
@@ -91,6 +92,8 @@ struct yac_couple_config_field_couple {
   char * yaxt_exchanger_name;
 
   int use_raw_exchange;
+
+  struct yac_collection_selection * collection_selection;
 };
 
 struct yac_couple_config_couple {
@@ -181,6 +184,7 @@ static void yac_couple_config_field_couple_free(void * field_couple_) {
   free(field_couple->src_mask_names);
   free(field_couple->tgt_mask_name);
   free(field_couple->yaxt_exchanger_name);
+  yac_collection_selection_delete(field_couple->collection_selection);
 }
 
 static void yac_couple_config_couple_free(void * couple_) {
@@ -658,6 +662,11 @@ static void yac_couple_config_field_couple_merge(
     "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent yaxt exchanger name (\"%s\" != \"%s\")",
     a->yaxt_exchanger_name, b->yaxt_exchanger_name)
+  YAC_ASSERT(
+    !yac_collection_selection_compare(
+      a->collection_selection, b->collection_selection),
+    "ERROR(yac_couple_config_field_couple_merge): "
+    "inconsistent collection selection definition")
   YAC_ASSERT_F(
     a->use_raw_exchange == b->use_raw_exchange,
     "ERROR(yac_couple_config_field_couple_merge): "
@@ -1790,6 +1799,22 @@ char const * yac_couple_config_get_yaxt_exchanger_name(
           yaxt_exchanger_name;
 }
 
+struct yac_collection_selection const *
+  yac_couple_config_get_collection_selection(
+    struct yac_couple_config * couple_config,
+    size_t couple_idx, size_t field_couple_idx) {
+
+  check_field_couple_idx(
+    couple_config, couple_idx, field_couple_idx,
+    "yac_couple_config_get_collection_selection", __LINE__);
+
+  return
+    couple_config->
+      couples[couple_idx].
+        field_couples[field_couple_idx].
+          collection_selection;
+}
+
 int yac_couple_config_get_use_raw_exchange(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t field_couple_idx) {
@@ -1905,7 +1930,9 @@ static size_t yac_couple_config_get_field_couple_pack_size(
       field_couple->tgt_mask_name, comm, 1) +
     yac_string_get_pack_size(
       "yac_couple_config_get_field_couple_pack_size",
-      field_couple->yaxt_exchanger_name, comm, 1);
+      field_couple->yaxt_exchanger_name, comm, 1) +
+    yac_collection_selection_get_pack_size(
+      field_couple->collection_selection, comm);
 }
 
 static size_t yac_couple_config_get_couple_pack_size(
@@ -2075,6 +2102,9 @@ static void yac_couple_config_pack_field_couple(
   yac_string_pack(
     "yac_couple_config_pack_field_couple",
     field_couple->yaxt_exchanger_name, buffer, buffer_size, position, comm, 1);
+
+  yac_collection_selection_pack(
+    field_couple->collection_selection, buffer, buffer_size, position, comm);
 }
 
 static void yac_couple_config_pack_couple(
@@ -2268,6 +2298,10 @@ static void yac_couple_config_unpack_field_couple(
 
   field_couple->yaxt_exchanger_name =
     yac_string_unpack(buffer, buffer_size, position, comm);
+
+  field_couple->collection_selection =
+    yac_collection_selection_unpack(
+      buffer, buffer_size, position, comm);
 }
 
 static void yac_couple_config_unpack_couple(
@@ -2323,6 +2357,7 @@ void yac_couple_config_def_couple(
   int mapping_on_source, double scale_factor, double scale_summand,
   size_t num_src_mask_names, char const * const * src_mask_names,
   char const * tgt_mask_name, char const * yaxt_exchanger_name,
+  struct yac_collection_selection const * collection_selection,
   int use_raw_exchange) {
 
   YAC_ASSERT(src_comp_name && src_comp_name[0] != '\0',
@@ -2352,6 +2387,11 @@ void yac_couple_config_def_couple(
   YAC_ASSERT_F(isnormal(scale_summand) || (scale_summand == 0.0),
     "ERROR(yac_couple_config_def_couple): \"%lf\" is not a valid scale summand",
     scale_summand);
+  YAC_ASSERT(
+    (collection_selection == NULL) ||
+    (yac_collection_selection_get_collection_size(collection_selection) > 0),
+    "ERROR(yac_couple_config_def_couple): invalid collection selection "
+    "(size has to be > 0, if provided)");
   YAC_ASSERT(
     (weight_file_on_existing == YAC_WEIGHT_FILE_ERROR) ||
     (weight_file_on_existing == YAC_WEIGHT_FILE_KEEP) ||
@@ -2437,6 +2477,8 @@ void yac_couple_config_def_couple(
   }
   field_couple.tgt_mask_name = string_dup(tgt_mask_name);
   field_couple.yaxt_exchanger_name = string_dup(yaxt_exchanger_name);
+  field_couple.collection_selection =
+    yac_collection_selection_copy(collection_selection);
   field_couple.use_raw_exchange = use_raw_exchange != 0;
 
   // check if field_couple exists
@@ -2925,27 +2967,87 @@ struct yac_interpolation_gen_config *
   yac_interpolation_gen_config_set_yaxt_exchanger_name(
     interp_gen_config, field_couple->yaxt_exchanger_name);
 
-  // set collection size (definition of source and target field should match)
+  // get source and target field collection size
   size_t src_collection_size = src_field->collection_size;
   size_t tgt_collection_size = tgt_field->collection_size;
-  YAC_ASSERT_F(
-    src_collection_size == tgt_collection_size,
-    "ERROR(yac_couple_config_get_interpolation_gen_config): "
-    "collection sizes do not match for coupled fields (%zu != %zu): \n"
-    "  source:\n"
-    "    component name: \"%s\"\n"
-    "    grid name:      \"%s\"\n"
-    "    field name:     \"%s\"\n"
-    "  target:\n"
-    "    component name: \"%s\"\n"
-    "    grid name:      \"%s\"\n"
-    "    field name:     \"%s\"\n",
-    src_collection_size, tgt_collection_size,
-    src_comp->name, src_grid->name, src_field->name,
-    tgt_comp->name, tgt_grid->name, tgt_field->name);
 
-  yac_interpolation_gen_config_set_collection_size(
-    interp_gen_config, src_collection_size);
+  // if the user provided a collection selection for the couple
+  if (field_couple->collection_selection != NULL) {
+
+    YAC_ASSERT_F(
+      yac_collection_selection_get_collection_size(
+        field_couple->collection_selection) == tgt_field->collection_size,
+      "ERROR(yac_couple_config_get_interpolation_gen_config): "
+      "target field collection size does not match size of provided "
+      "collection selection: \n"
+      "  source:\n"
+      "    component name:  \"%s\"\n"
+      "    grid name:       \"%s\"\n"
+      "    field name:      \"%s\"\n"
+      "    collection_size: %zu\n"
+      "  target:\n"
+      "    component name:  \"%s\"\n"
+      "    grid name:       \"%s\"\n"
+      "    field name:      \"%s\"\n"
+      "    collection_size: %zu\n"
+      "  collection selection:\n"
+      "    size:            %zu\n"
+      "    max_index:       %zu\n",
+      src_comp->name, src_grid->name, src_field->name, src_collection_size,
+      tgt_comp->name, tgt_grid->name, tgt_field->name, tgt_collection_size,
+      yac_collection_selection_get_collection_size(
+        field_couple->collection_selection),
+      yac_collection_selection_get_max_index(
+        field_couple->collection_selection));
+    YAC_ASSERT_F(
+      yac_collection_selection_get_max_index(
+        field_couple->collection_selection) < src_field->collection_size,
+      "ERROR(yac_couple_config_get_interpolation_gen_config): "
+      "maximum index of provided collection selection exceeds source "
+      "field collection size: \n"
+      "  source:\n"
+      "    component name:  \"%s\"\n"
+      "    grid name:       \"%s\"\n"
+      "    field name:      \"%s\"\n"
+      "    collection_size: %zu\n"
+      "  target:\n"
+      "    component name:  \"%s\"\n"
+      "    grid name:       \"%s\"\n"
+      "    field name:      \"%s\"\n"
+      "    collection_size: %zu\n"
+      "  collection selection:\n"
+      "    size:            %zu\n"
+      "    max_index:       %zu\n",
+      src_comp->name, src_grid->name, src_field->name, src_collection_size,
+      tgt_comp->name, tgt_grid->name, tgt_field->name, tgt_collection_size,
+      yac_collection_selection_get_collection_size(
+        field_couple->collection_selection),
+      yac_collection_selection_get_max_index(
+        field_couple->collection_selection));
+
+    yac_interpolation_gen_config_set_collection_selection(
+      interp_gen_config, field_couple->collection_selection);
+
+  } else { // no collection selection was provided by the user
+    YAC_ASSERT_F(
+      src_collection_size == tgt_collection_size,
+      "ERROR(yac_couple_config_get_interpolation_gen_config): "
+      "collection sizes do not match for coupled fields (%zu != %zu): \n"
+      "  source:\n"
+      "    component name: \"%s\"\n"
+      "    grid name:      \"%s\"\n"
+      "    field name:     \"%s\"\n"
+      "  target:\n"
+      "    component name: \"%s\"\n"
+      "    grid name:      \"%s\"\n"
+      "    field name:     \"%s\"\n",
+      src_collection_size, tgt_collection_size,
+      src_comp->name, src_grid->name, src_field->name,
+      tgt_comp->name, tgt_grid->name, tgt_field->name);
+
+    yac_interpolation_gen_config_set_collection_size(
+      interp_gen_config, src_collection_size);
+  }
 
   return interp_gen_config;
 }

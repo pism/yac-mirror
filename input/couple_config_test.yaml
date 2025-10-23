@@ -83,6 +83,7 @@ coupling:
     src_mask_name: src_sst_mask
     tgt_mask_name: tgt_sst_mask
     yaxt_exchanger: irecv_send
+    collection_selection: 1
     use_raw_exchange: true
   - <<: *atm2ocn
     tgt_grid: grid1
@@ -129,6 +130,7 @@ coupling:
           n: 4
           rbf_kernel: gauss_kernel
     field: water_flux_into_sea_water
+    collection_selection: [1, 3]
   - <<: *atm2ocn
     tgt_grid: grid2
     coupling_period: 40

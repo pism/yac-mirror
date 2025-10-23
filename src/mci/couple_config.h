@@ -162,6 +162,7 @@ void yac_couple_config_def_couple(
   int mapping_on_source, double scale_factor, double scale_summand,
   size_t num_src_mask_names, char const * const * src_mask_names,
   char const * tgt_mask_name, char const * yaxt_exchanger_name,
+  struct yac_collection_selection const * collection_selection,
   int use_raw_exchange);
 size_t yac_couple_config_get_num_couples(
   struct yac_couple_config * couple_config);
@@ -239,6 +240,10 @@ void yac_couple_config_get_field_source(
 int yac_couple_config_get_use_raw_exchange(
   struct yac_couple_config * couple_config,
   size_t couple_idx, size_t field_couple_idx);
+struct yac_collection_selection const *
+  yac_couple_config_get_collection_selection(
+    struct yac_couple_config * couple_config,
+    size_t couple_idx, size_t field_couple_idx);
 struct yac_interpolation_gen_config *
   yac_couple_config_get_interpolation_gen_config(
     struct yac_couple_config * couple_config,
