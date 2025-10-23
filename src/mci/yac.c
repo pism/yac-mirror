@@ -1795,6 +1795,7 @@ void yac_cdef_couple_custom_instance_(
     (char const * const *)ext_couple_config->src_mask_names,
     ext_couple_config->tgt_mask_name,
     ext_couple_config->yaxt_exchanger_name,
+    NULL,
     ext_couple_config->use_raw_exchange);
 }
 

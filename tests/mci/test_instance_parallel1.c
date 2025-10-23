@@ -24,6 +24,7 @@
 #include "event.h"
 #include "geometry.h"
 #include "fields.h"
+#include "collection_selection_internal.h"
 
 /** \file test_instance_parallel1.c
  *  \test
@@ -894,7 +895,7 @@ int main(int argc, char** argv) {
       tgt_component_name, tgt_grid_name, tgt_field_name,
       coupling_period, YAC_REDUCTION_TIME_NONE, interp_stack, 60, 60,
       NULL, YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
-      NULL, NULL, NULL, 0);
+      NULL, NULL, NULL, NULL, 0);
     yac_interp_stack_config_delete(interp_stack);
     free(coupling_period);
 
@@ -1007,7 +1008,7 @@ int main(int argc, char** argv) {
       tgt_component_name, tgt_grid_name, tgt_field_name,
       coupling_period, YAC_REDUCTION_TIME_NONE, interp_stack, 60, 60,
       NULL, YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
-      NULL, NULL, NULL, 0);
+      NULL, NULL, NULL, NULL, 0);
     yac_interp_stack_config_delete(interp_stack);
     free(coupling_period);
 
@@ -1045,6 +1046,201 @@ int main(int argc, char** argv) {
 
     yac_basic_grid_delete(src_grid);
     yac_basic_grid_delete(tgt_grid);
+  }
+
+  { // test case where a single source field is received by three different
+    // target fields on the same target component with different collection
+    // selections (all, first, last)
+
+    enum {SRC_COLLECTION_SIZE = 4, SRC_RANK = 0, TGT_RANK = 1};
+    int is_src = (rank == SRC_RANK);
+    int is_tgt = (rank == TGT_RANK);
+
+    // Simple 2x2 grid for each
+    size_t num_vertices[2] = {2, 2};
+    int cyclic[2] = {0, 0};
+    double coordinates_x[2] = {0, 1};
+    double coordinates_y[2] = {0, 1};
+    yac_int global_cell_ids[1] = {0};
+    yac_int global_corner_ids[4] = {0, 1, 2, 3};
+    int cell_core_mask[1] = {1};
+
+    struct yac_basic_grid_data grid_data =
+      yac_generate_basic_grid_data_reg_2d_deg(
+        num_vertices, cyclic, coordinates_x, coordinates_y);
+    grid_data.cell_ids = TO_POINTER(global_cell_ids);
+    grid_data.vertex_ids = TO_POINTER(global_corner_ids);
+    grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
+
+    char const * src_grid_name = "src_grid";
+    char const * tgt_grid_name = "tgt_grid";
+    struct yac_basic_grid * grid;
+    if (is_src || is_tgt) {
+      grid = yac_basic_grid_new(
+        is_src ? src_grid_name : tgt_grid_name, grid_data);
+    } else {
+      grid = yac_basic_grid_new("empty_grid", grid_data);
+    }
+
+    // Setup: 3 procs, each with its own component and grid
+    struct yac_instance *instance = yac_instance_new(MPI_COMM_WORLD);
+
+    char const *component_names[3] = {"src_comp", "tgt_comp", "dummy_comp"};
+    yac_instance_def_components(
+      instance, &component_names[rank], 1);
+
+    struct yac_interp_field interp_fields[1] =
+      {{.location = YAC_LOC_CORNER,
+        .coordinates_idx = SIZE_MAX,
+        .masks_idx = SIZE_MAX}};
+
+    struct coupling_field * src_field = NULL;
+    if (is_src) {
+      // Add source field to src_comp
+      src_field = yac_instance_add_field(
+        instance, "src_field", component_names[0], grid,
+        interp_fields, 1, SRC_COLLECTION_SIZE, timestep_iso8601);
+    }
+
+    struct coupling_field * tgt_field_all = NULL;
+    struct coupling_field * tgt_field_first = NULL;
+    struct coupling_field * tgt_field_last = NULL;
+    if (is_tgt) {
+
+      // define three different collection selections for target fields
+      struct yac_collection_selection * collection_selection_all =
+        yac_collection_selection_new(SRC_COLLECTION_SIZE, NULL);
+      struct yac_collection_selection * collection_selection_first =
+        yac_collection_selection_new(1, (size_t[]){0});
+      struct yac_collection_selection * collection_selection_last =
+        yac_collection_selection_new(1, (size_t[]){SRC_COLLECTION_SIZE-1});
+
+      // Add three target fields to tgt_comp,
+      // each with different collection selection
+      tgt_field_all =
+        yac_instance_add_field(
+          instance, "tgt_field_all", component_names[1], grid,
+          interp_fields, 1,
+          yac_collection_selection_get_collection_size(
+            collection_selection_all), timestep_iso8601);
+      tgt_field_first =
+        yac_instance_add_field(
+          instance, "tgt_field_first", component_names[1], grid,
+          interp_fields, 1,
+          yac_collection_selection_get_collection_size(
+            collection_selection_first), timestep_iso8601);
+      tgt_field_last =
+        yac_instance_add_field(
+          instance, "tgt_field_last", component_names[1], grid,
+          interp_fields, 1,
+          yac_collection_selection_get_collection_size(
+            collection_selection_last), timestep_iso8601);
+
+      // Define datetime and coupling
+      yac_instance_def_datetime(
+        instance, "2008-03-09T16:05:07", "2008-03-10T16:05:07");
+      struct yac_interp_stack_config *interp_stack =
+        yac_interp_stack_config_new();
+      yac_interp_stack_config_add_nnn(
+        interp_stack, YAC_INTERP_NNN_WEIGHTED_DEFAULT,
+        1, YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
+        YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT);
+      char *coupling_period = strdup(yac_time_to_ISO("60", C_SECOND));
+
+      // Define three couples, each with different collection selection
+      yac_instance_def_couple(
+        instance, component_names[0], src_grid_name, "src_field",
+        component_names[1], tgt_grid_name, "tgt_field_all",
+        coupling_period, YAC_REDUCTION_TIME_NONE, interp_stack, 60, 60,
+        NULL, YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+        NULL, NULL, NULL, collection_selection_all, 0);
+      yac_instance_def_couple(
+        instance, component_names[0], src_grid_name, "src_field",
+        component_names[1], tgt_grid_name, "tgt_field_first",
+        coupling_period, YAC_REDUCTION_TIME_NONE, interp_stack, 60, 60,
+        NULL, YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+        NULL, NULL, NULL, collection_selection_first, 0);
+      yac_instance_def_couple(
+        instance, component_names[0], src_grid_name, "src_field",
+        component_names[1], tgt_grid_name, "tgt_field_last",
+        coupling_period, YAC_REDUCTION_TIME_NONE, interp_stack, 60, 60,
+        NULL, YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+        NULL, NULL, NULL, collection_selection_last, 0);
+
+      yac_collection_selection_delete(collection_selection_all);
+      yac_collection_selection_delete(collection_selection_first);
+      yac_collection_selection_delete(collection_selection_last);
+      yac_interp_stack_config_delete(interp_stack);
+      free(coupling_period);
+    }
+
+    // Setup instance
+    // (includes weight calculation and setting up of exchange patterns)
+    yac_instance_setup(instance, &grid, 1);
+
+    // Only source
+    if (is_src) {
+      for (unsigned put_idx = 0;
+           put_idx < yac_get_coupling_field_num_puts(src_field); ++put_idx) {
+      double ***send_field =
+        yac_get_coupling_field_put_op_send_field_acc(src_field, put_idx);
+      for (size_t i = 0; i < SRC_COLLECTION_SIZE; ++i) {
+        for (size_t j = 0; j < 4; ++j) {
+          send_field[i][0][j] = (double)(i * 4 + j);
+        }
+      }
+      yac_interpolation_execute_put(
+        yac_get_coupling_field_put_op_interpolation(src_field, put_idx),
+        send_field);
+      }
+    }
+
+    // Only target
+    if (is_tgt) {
+      // ALL: should receive whole source collection
+      double recv_field_all[SRC_COLLECTION_SIZE][4];
+      double *recv_ptr_all[SRC_COLLECTION_SIZE];
+      for (size_t i = 0; i < SRC_COLLECTION_SIZE; ++i) {
+        for (size_t j = 0; j < 4; ++j) {
+          recv_field_all[i][j] = -1.0;
+        }
+        recv_ptr_all[i] = recv_field_all[i];
+      }
+      yac_interpolation_execute_get(
+        yac_get_coupling_field_get_op_interpolation(tgt_field_all),
+        recv_ptr_all);
+      for (size_t i = 0; i < SRC_COLLECTION_SIZE; ++i) {
+        for (int j = 0; j < 4; ++j) {
+          if (recv_field_all[i][j] != (double)(i * 4 + j))
+            PUT_ERR("ERROR in tgt_field_all");
+        }
+      }
+
+      // FIRST: should receive first entry from the source collection
+      double recv_field_first[4] = {-1.0, -1.0, -1.0, -1.0};
+      double *recv_ptr_first = recv_field_first;
+      yac_interpolation_execute_get(
+        yac_get_coupling_field_get_op_interpolation(tgt_field_first),
+        &recv_ptr_first);
+      for (int i = 0; i < 4; ++i){
+        if (recv_field_first[i] != (double)i)
+          PUT_ERR("ERROR in tgt_field_first");
+      }
+
+      // LAST: should receive last entry from the source collection
+      double recv_field_last[4] = {-1.0, -1.0, -1.0, -1.0};
+      double *recv_ptr_last = recv_field_last;
+      yac_interpolation_execute_get(
+        yac_get_coupling_field_get_op_interpolation(tgt_field_last),
+        &recv_ptr_last);
+      for (int i = 0; i < 4; ++i) {
+        if (recv_field_last[i] != (double)((SRC_COLLECTION_SIZE - 1) * 4 + i))
+          PUT_ERR("ERROR in tgt_field_last");
+      }
+    }
+
+    yac_instance_delete(instance);
+    yac_basic_grid_delete(grid);
   }
 
   xt_finalize();

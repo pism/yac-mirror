@@ -1553,12 +1553,12 @@ void yac_instance_def_couple(
   int mapping_on_source, double scale_factor, double scale_summand,
   size_t num_src_mask_names,
   char const * const * src_mask_names, char const * tgt_mask_name,
-  char const * yaxt_exchanger_name, int use_raw_exchange) {
+  char const * yaxt_exchanger_name,
+  struct yac_collection_selection const * collection_selection,
+  int use_raw_exchange) {
 
   CHECK_MIN_PHASE(yac_instance_def_couple, INSTANCE_DEFINITION);
   CHECK_MAX_PHASE(yac_instance_def_couple, INSTANCE_DEFINITION_SYNC);
-
-  struct yac_collection_selection * collection_selection = NULL;
 
   yac_couple_config_def_couple(
     instance->couple_config, src_comp_name, src_grid_name, src_field_name,

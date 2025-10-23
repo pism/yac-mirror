@@ -70,7 +70,7 @@ int main (void) {
         YAC_REDUCTION_TIME_ACCUMULATE, interp_stack_config, 0, 0, NULL,
         YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
         mapping_side[src_comp_idx][tgt_comp_idx], 1.0, 0.0, 0, NULL, NULL,
-        NULL, 0);
+        NULL, NULL, 0);
     }
   }
   yac_interp_stack_config_delete(interp_stack_config);

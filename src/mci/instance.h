@@ -14,6 +14,7 @@
 #define YAC_INSTANCE_CONFIG_OUTPUT_REF_SYNC "sync"
 #define YAC_INSTANCE_CONFIG_OUTPUT_REF_ENDDEF "enddef"
 
+struct yac_collection_selection;
 struct yac_instance;
 /**
  * Constructor for a YAC instance.
@@ -156,6 +157,7 @@ struct coupling_field * yac_instance_add_field(
  *                                     provided)
  * @param[in] yaxt_exchanger_name     yaxt exchanger method to be used for the
  *                                    interpoolation
+ * @param[in] collection_selection    collection selection for this couple
  * @param[in] use_raw_exchange        enables the use of raw exchange (YAC only
  *                                    transfers data required for interpolation
  *                                    to target process, afterwards user has to
@@ -171,6 +173,7 @@ void yac_instance_def_couple(
   int mapping_on_source, double scale_factor, double scale_summand,
   size_t num_src_mask_names, char const * const * src_mask_names,
   char const * tgt_mask_name, char const * yaxt_exchanger_name,
+  struct yac_collection_selection const * collection_selection,
   int use_raw_exchange);
 
 /**
