@@ -26,6 +26,7 @@
 #include "utils_common.h"
 #include "interpolation_exchange.h"
 #include "interp_weights.h"
+#include "collection_selection_internal.h"
 
 int const YAC_LOCATION_CELL   = YAC_LOC_CELL;
 int const YAC_LOCATION_CORNER = YAC_LOC_CORNER;
@@ -174,6 +175,7 @@ struct yac_ext_couple_config {
   char * tgt_mask_name;
   char * yaxt_exchanger_name;
   int use_raw_exchange;
+  struct yac_collection_selection * collection_selection;
 };
 
 typedef struct yac_cell_area_config {
@@ -1517,6 +1519,7 @@ static void init_ext_couple_config(
   ext_couple_config->src_mask_names = NULL;
   ext_couple_config->tgt_mask_name = NULL;
   ext_couple_config->yaxt_exchanger_name = NULL;
+  ext_couple_config->collection_selection = NULL;
   ext_couple_config->use_raw_exchange = 0;
 }
 
@@ -1536,6 +1539,8 @@ static void yac_cfree_ext_couple_config_(
     free(ext_couple_config.src_mask_names[i]);
   free(ext_couple_config.src_mask_names);
   free(ext_couple_config.tgt_mask_name);
+  yac_collection_selection_delete(
+    ext_couple_config.collection_selection);
   free(ext_couple_config.yaxt_exchanger_name);
 }
 
@@ -1768,6 +1773,80 @@ void yac_cget_ext_couple_config_use_raw_exchange(
   *use_raw_exchange = ext_couple_config->use_raw_exchange;
 }
 
+void yac_cset_ext_couple_config_collection_selection_(
+  struct yac_ext_couple_config * ext_couple_config, int collection_size,
+  int const * collection_indices) {
+  YAC_ASSERT_F(
+    (collection_size >= 0),
+    "ERROR(yac_cset_ext_couple_config_collection_selection): "
+    "collection_size has to be non-negative (%d given)",
+    collection_size);
+  if (ext_couple_config->collection_selection != NULL) {
+    yac_collection_selection_delete(ext_couple_config->collection_selection);
+    ext_couple_config->collection_selection = NULL;
+  }
+  // convert collection_indices from int to size_t
+  size_t * size_t_collection_indices = NULL;
+  if (collection_size > 0 && collection_indices != NULL) {
+    size_t_collection_indices =
+      xmalloc((size_t)collection_size * sizeof(*size_t_collection_indices));
+    for (int i = 0; i < collection_size; ++i) {
+      YAC_ASSERT_F(
+        collection_indices[i] >= 0,
+        "ERROR(yac_cset_ext_couple_config_collection_selection): "
+        "collection_indices[%d] has to be non-negative (%d given)",
+        i, collection_indices[i]);
+      size_t_collection_indices[i] = (size_t)collection_indices[i];
+    } 
+  }
+  ext_couple_config->collection_selection =
+    yac_collection_selection_new(
+      (size_t)collection_size, size_t_collection_indices);
+  free(size_t_collection_indices);
+}
+
+void yac_cset_ext_couple_config_collection_selection(
+  int ext_couple_config_id, int collection_size,
+  int const * collection_indices) {
+  yac_cset_ext_couple_config_collection_selection_(
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id"),
+    collection_size, collection_indices);
+}
+
+void yac_cget_ext_couple_config_collection_selection(
+  int ext_couple_config_id,
+  int * collection_size,
+  int ** collection_indices) {
+  struct yac_ext_couple_config * ext_couple_config =
+    yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id");
+  if (ext_couple_config->collection_selection != NULL) {
+    *collection_size =
+      (int)yac_collection_selection_get_collection_size(
+        ext_couple_config->collection_selection);
+    size_t const * indices =
+      yac_collection_selection_get_indices(
+        ext_couple_config->collection_selection);
+    if ((*collection_size > 0) && (indices != NULL)) {
+      int * int_indices =
+        xmalloc((size_t)(*collection_size) * sizeof(*int_indices));
+      for (int i = 0; i < *collection_size; ++i) {
+        YAC_ASSERT_F(
+          indices[i] <= (size_t)INT_MAX,
+          "ERROR(yac_cget_ext_couple_config_collection_selection): "
+          "collection_indices[%d] value %zu exceeds INT_MAX",
+          i, indices[i]);
+        int_indices[i] = (int)indices[i];
+      }
+      *collection_indices = int_indices;
+    } else {
+      *collection_indices = NULL;
+    }
+  } else {
+    *collection_size = 0;
+    *collection_indices = NULL;
+  }
+}
+
 void yac_cdef_couple_custom_instance_(
   int yac_instance_id,
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
@@ -1795,7 +1874,7 @@ void yac_cdef_couple_custom_instance_(
     (char const * const *)ext_couple_config->src_mask_names,
     ext_couple_config->tgt_mask_name,
     ext_couple_config->yaxt_exchanger_name,
-    NULL,
+    ext_couple_config->collection_selection,
     ext_couple_config->use_raw_exchange);
 }
 
@@ -1870,12 +1949,17 @@ void yac_cdef_couple_instance_(
   double scale_factor, double scale_summand,
   int num_src_mask_names, char const * const * src_mask_names,
   char const * tgt_mask_name, char const * yaxt_exchanger_name,
+  int collection_size, int const * collection_indices,
   int use_raw_exchange) {
 
   YAC_ASSERT_F(
     num_src_mask_names >= 0,
     "ERROR(yac_cdef_couple_instance_): "
     "\"%d\" is not a valid number of source mask names", num_src_mask_names)
+  YAC_ASSERT_F(
+    collection_size >= 0,
+    "ERROR(yac_cdef_couple_instance_): "
+    "\"%d\" is not a valid collection size", collection_size);
 
   struct yac_ext_couple_config ext_couple_config;
   init_ext_couple_config(&ext_couple_config);
@@ -1895,6 +1979,10 @@ void yac_cdef_couple_instance_(
     &ext_couple_config, tgt_mask_name);
   yac_cset_ext_couple_config_yaxt_exchanger_name_(
     &ext_couple_config, yaxt_exchanger_name);
+  if (collection_size > 0) {
+    yac_cset_ext_couple_config_collection_selection_(
+      &ext_couple_config, collection_size, collection_indices);
+  }
   yac_cset_ext_couple_config_use_raw_exchange_(
     &ext_couple_config, use_raw_exchange);
 
@@ -1916,7 +2004,7 @@ void yac_cdef_couple_(
     double scale_factor, double scale_summand,
     int num_src_mask_names, char const * const * src_mask_names,
     char const * tgt_mask_name, char const * yaxt_exchanger_name,
-    int use_raw_exchange) {
+    int collection_size, int const * collection_indices, int use_raw_exchange) {
 
   check_default_instance_id("yac_cdef_couple_");
   yac_cdef_couple_instance_(default_instance_id,
@@ -1926,7 +2014,7 @@ void yac_cdef_couple_(
     src_lag, tgt_lag, weight_file, weight_file_on_existing, mapping_side,
     scale_factor, scale_summand,
     num_src_mask_names, src_mask_names, tgt_mask_name,
-    yaxt_exchanger_name, use_raw_exchange);
+    yaxt_exchanger_name, collection_size, collection_indices, use_raw_exchange);
 }
 
 /* ---------------------------------------------------------------------- */

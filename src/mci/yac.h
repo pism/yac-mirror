@@ -1398,6 +1398,36 @@ extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight f
      void yac_cget_ext_couple_config_use_raw_exchange(
           int ext_couple_config_id, int * use_raw_exchange);
 
+/** Sets the collection selection
+ * @param[in] ext_couple_config_id extended coupling configuration
+ * @param[in] collection_size      number of selected collections
+ * @param[in] collection_indices   array of selected collection indices
+ *                                 (may be NULL if indices are contiguous)
+ * @remark If collection_indices is NULL, the selection is assumed to be the
+ *         contiguous range [0, collection_size-1].
+ */
+     void yac_cset_ext_couple_config_collection_selection(
+          int ext_couple_config_id,
+          int collection_size,
+          int const * collection_indices);
+
+/** Gets the collection selection
+ * @param[in]  ext_couple_config_id extended coupling configuration
+ * @param[out] collection_size      number of selected collections
+ * @param[out] collection_indices   pointer to array of selected collection
+ *                                  indices (may be NULL if contiguous)
+ * @remark If collection_indices is NULL, the selection is the contiguous
+ *         range [0, collection_size-1].
+ * @remark The returned array is managed internally and must not be freed or
+ *         modified by the caller.
+ * @remark The caller is responsible for freeing the memory pointed to by
+ *         \p collection_indices.
+ */
+     void yac_cget_ext_couple_config_collection_selection(
+          int ext_couple_config_id,
+          int * collection_size,
+          int ** collection_indices);
+
 /* -------------------------------------------------------------------------- */
 
 /** Define couple using an extended coupling configuration

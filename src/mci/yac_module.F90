@@ -3381,7 +3381,8 @@ module yac
        weight_file, weight_file_on_existing,         &
        mapping_side, scale_factor, scale_summand,    &
        src_mask_names, tgt_mask_name,                &
-       yaxt_exchanger_name, use_raw_exchange )
+       yaxt_exchanger_name, collection_indices,      &
+       use_raw_exchange )
 
       import :: yac_string
       character ( len=* ), intent(in)           :: src_comp_name
@@ -3404,6 +3405,7 @@ module yac
       type(yac_string), intent(in), optional    :: src_mask_names(:)
       character ( len=* ), intent(in), optional :: tgt_mask_name
       character ( len=* ), intent(in), optional :: yaxt_exchanger_name
+      integer, intent(in), optional             :: collection_indices(:)
       logical, intent(in), optional             :: use_raw_exchange
     end subroutine yac_fdef_couple
 
@@ -3415,7 +3417,8 @@ module yac
          weight_file, weight_file_on_existing,         &
          mapping_side, scale_factor, scale_summand,    &
          src_mask_names, tgt_mask_name,                &
-         yaxt_exchanger_name, use_raw_exchange )
+         yaxt_exchanger_name, collection_indices,      &
+         use_raw_exchange )
 
       import :: yac_string
       integer, intent(in)                       :: instance_id
@@ -3439,6 +3442,7 @@ module yac
       type(yac_string), intent(in), optional    :: src_mask_names(:)
       character ( len=* ), intent(in), optional :: tgt_mask_name
       character ( len=* ), intent(in), optional :: yaxt_exchanger_name
+      integer, intent(in), optional             :: collection_indices(:)
       logical, intent(in), optional             :: use_raw_exchange
     end subroutine yac_fdef_couple_instance
 

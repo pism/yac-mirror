@@ -148,6 +148,7 @@ CONTAINS
          mapping_side = 1, &
          scale_factor = 1.0d0, scale_summand = 0.0d0, &
          yaxt_exchanger_name = "irecv_send", &
+         collection_indices = (/0/), &
          use_raw_exchange = .false.)
     CALL yac_ffree_interp_stack_config(interp_stack)
 

@@ -512,6 +512,8 @@ static void gen_weight_file(void) {
     ext_couple_config, yaxt_exchanger_name);
   yac_cset_ext_couple_config_use_raw_exchange(
     ext_couple_config, use_raw_exchange);
+  yac_cset_ext_couple_config_collection_selection(
+    ext_couple_config, 1, NULL);
   yac_cdef_couple_custom_instance(
     yac_id, "comp", "grid1", "out", "comp", "grid2", "in",
     "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, interp_stack,

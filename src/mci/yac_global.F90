@@ -9443,7 +9443,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   coupling_timestep, time_unit, time_reduction, interp_stack_config_id, &
   src_lag, tgt_lag, weight_file, weight_file_on_existing, mapping_side, &
   scale_factor, scale_summand, src_mask_names, tgt_mask_name, &
-  yaxt_exchanger_name, use_raw_exchange)
+  yaxt_exchanger_name, collection_indices, use_raw_exchange)
 
   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_null_ptr, c_loc
   use yac, dummy => yac_fdef_couple
@@ -9474,6 +9474,8 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
                                     src_mask_names,          &
                                     tgt_mask_name,           &
                                     yaxt_exchanger_name,     &
+                                    collection_size,         &
+                                    collection_indices,      &
                                     use_raw_exchange)        &
        bind ( c, name='yac_cdef_couple_' )
 
@@ -9500,6 +9502,8 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
        type ( c_ptr )                          :: src_mask_names(*)
        type ( c_ptr ), value                   :: tgt_mask_name
        type ( c_ptr ), value                   :: yaxt_exchanger_name
+       integer ( kind=c_int ), value           :: collection_size
+       integer ( kind=c_int )                  :: collection_indices(*)
        integer ( kind=c_int ), value           :: use_raw_exchange
      end subroutine yac_cdef_couple__c
 
@@ -9525,6 +9529,7 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   type(yac_string), intent(in), optional    :: src_mask_names(:)
   character ( len=* ), intent(in), optional :: tgt_mask_name
   character ( len=* ), intent(in), optional :: yaxt_exchanger_name
+  integer, intent(in), optional             :: collection_indices(:)
   logical, intent(in), optional             :: use_raw_exchange
 
   integer :: i, j
@@ -9540,6 +9545,8 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   type(c_ptr) :: tgt_mask_name_ptr
   character(kind=c_char), target :: yaxt_exchanger_name_cpy(YAC_MAX_CHARLEN+1)
   type(c_ptr) :: yaxt_exchanger_name_ptr
+  integer(kind=c_int) :: collection_size
+  integer(kind=c_int), allocatable :: collection_indices_cpy(:)
   integer(kind=c_int) :: use_raw_exchange_cpy
 
   YAC_CHECK_STRING_LEN ( "yac_fdef_couple", src_comp_name )
@@ -9626,6 +9633,14 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   else
      yaxt_exchanger_name_ptr = c_null_ptr
   end if
+  if ( present(collection_indices) )then
+    collection_size = size(collection_indices)
+    allocate(collection_indices_cpy(collection_size))
+    collection_indices_cpy = int(collection_indices, c_int)
+  else
+    collection_size = 0
+    allocate(collection_indices_cpy(0))
+  endif
   if ( present(use_raw_exchange) ) then
     use_raw_exchange_cpy = MERGE(1_c_int, 0_c_int, use_raw_exchange)
   else
@@ -9653,6 +9668,8 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
                            src_mask_names_ptr,                     &
                            tgt_mask_name_ptr,                      &
                            yaxt_exchanger_name_ptr,                &
+                           collection_size,                        &
+                           collection_indices_cpy,                 &
                            use_raw_exchange_cpy)
 
 end subroutine yac_fdef_couple
@@ -9665,7 +9682,8 @@ subroutine yac_fdef_couple_instance( instance_id,  &
      weight_file, weight_file_on_existing,         &
      mapping_side, scale_factor, scale_summand,    &
      src_mask_names, tgt_mask_name,                &
-     yaxt_exchanger_name, use_raw_exchange )
+     yaxt_exchanger_name, collection_indices,      &
+     use_raw_exchange )
 
   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_null_ptr, c_loc
   use yac, dummy => yac_fdef_couple_instance
@@ -9697,6 +9715,8 @@ subroutine yac_fdef_couple_instance( instance_id,  &
                                              src_mask_names,          &
                                              tgt_mask_name,           &
                                              yaxt_exchanger_name,     &
+                                             collection_size,         &
+                                             collection_indices,      &
                                              use_raw_exchange)        &
           bind ( c, name='yac_cdef_couple_instance_' )
 
@@ -9724,6 +9744,8 @@ subroutine yac_fdef_couple_instance( instance_id,  &
        type ( c_ptr )                          :: src_mask_names(*)
        type ( c_ptr ), value                   :: tgt_mask_name
        type ( c_ptr ), value                   :: yaxt_exchanger_name
+       integer ( kind=c_int ), value           :: collection_size
+       integer ( kind=c_int )                  :: collection_indices(*)
        integer ( kind=c_int ), value           :: use_raw_exchange
      end subroutine yac_cdef_couple_instance__c
 
@@ -9750,6 +9772,7 @@ subroutine yac_fdef_couple_instance( instance_id,  &
   type(yac_string), intent(in), optional    :: src_mask_names(:)
   character ( len=* ), intent(in), optional :: tgt_mask_name
   character ( len=* ), intent(in), optional :: yaxt_exchanger_name
+  integer, intent(in), optional             :: collection_indices(:)
   logical, intent(in), optional             :: use_raw_exchange
 
   integer :: i, j
@@ -9765,6 +9788,8 @@ subroutine yac_fdef_couple_instance( instance_id,  &
   type(c_ptr) :: tgt_mask_name_ptr
   character(kind=c_char), target :: yaxt_exchanger_name_cpy(YAC_MAX_CHARLEN+1)
   type(c_ptr) :: yaxt_exchanger_name_ptr
+  integer(kind=c_int) :: collection_size
+  integer(kind=c_int), allocatable :: collection_indices_cpy(:)
   integer(kind=c_int) :: use_raw_exchange_cpy
 
   YAC_CHECK_STRING_LEN ( "yac_fdef_couple_instance", src_comp_name )
@@ -9851,6 +9876,14 @@ subroutine yac_fdef_couple_instance( instance_id,  &
   else
      yaxt_exchanger_name_ptr = c_null_ptr
   end if
+  if ( present(collection_indices) )then
+    collection_size = size(collection_indices)
+    allocate(collection_indices_cpy(collection_size))
+    collection_indices_cpy = int(collection_indices, c_int)
+  else
+    collection_size = 0
+    allocate(collection_indices_cpy(0))
+  endif
   if ( present(use_raw_exchange) ) then
     use_raw_exchange_cpy = MERGE(1_c_int, 0_c_int, use_raw_exchange)
   else
@@ -9879,6 +9912,8 @@ subroutine yac_fdef_couple_instance( instance_id,  &
                                     src_mask_names_ptr,                     &
                                     tgt_mask_name_ptr,                      &
                                     yaxt_exchanger_name_ptr,                &
+                                    collection_size,                        &
+                                    collection_indices_cpy,                 &
                                     use_raw_exchange_cpy )
 
 end subroutine yac_fdef_couple_instance
