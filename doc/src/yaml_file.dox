@@ -283,6 +283,28 @@ respective components are being ignored.
     Name of yaxt exchanger method
     (see \ref exchanger_config "yaxt exchanger methods")
 
+  - **collection_selection** \anchor yaml_collection_selection
+
+    Specifies indices (zero-based) of source collection entries that are to be
+    sent to the target.
+
+    In case a source component provides a field with *N* level. This feature
+    allows the user to select a subset of the levels are to be received by
+    the target. (The maximum index in the selection has to in the range
+    *[0,N-1]*. The number of entries in the selection has to match the
+    collection size provided in the
+    \ref phase_def_field "target field definition".)
+
+    Select the first level only:
+    \code{.yaml}
+      collection_selection: 0
+    \endcode
+
+    Select level *0, 2, 4*:
+    \code{.yaml}
+      collection_selection: [0, 2, 4]
+    \endcode
+
   - **use_raw_exchange** \anchor yaml_use_raw_exchange
 
     Enables usage of \ref page_raw_exchange for the couple
