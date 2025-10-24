@@ -3734,19 +3734,28 @@ static void yac_yaml_append_couple_field_nodes(
       yac_collection_selection_get_collection_size(collection_selection);
     size_t const * indices =
       yac_collection_selection_get_indices(collection_selection);
-    if (collection_size == 1)
+    size_t * continous_indices = NULL;
+    if (indices == NULL) {
+      continous_indices =
+        xmalloc(collection_size * sizeof(*continous_indices));
+      for (size_t i = 0; i < collection_size; ++i) continous_indices[i] = i;
+      indices = continous_indices;
+    }
+    if (collection_size == 1) {
       yac_yaml_map_append_scalar_size_t(
         field_couple_node,
         yac_name_type_pair_get_name(
           yaml_couple_keys, num_yaml_couple_keys, COLLECTION_SELECTION),
           indices[0]);
-      else if (collection_size > 1)
-        yac_yaml_map_append(
-          field_couple_node,
-          yac_name_type_pair_get_name(
-            yaml_couple_keys, num_yaml_couple_keys, COLLECTION_SELECTION),
-            yac_yaml_create_sequence_scalar_size_t(
-              document, indices, collection_size));
+    } else if (collection_size > 1) {
+      yac_yaml_map_append(
+        field_couple_node,
+        yac_name_type_pair_get_name(
+          yaml_couple_keys, num_yaml_couple_keys, COLLECTION_SELECTION),
+          yac_yaml_create_sequence_scalar_size_t(
+            document, indices, collection_size));
+    }
+    free(continous_indices);
   }
 
   // add use raw exchange
