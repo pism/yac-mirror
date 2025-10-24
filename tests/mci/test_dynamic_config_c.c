@@ -512,7 +512,28 @@ static void gen_weight_file(void) {
     ext_couple_config, yaxt_exchanger_name);
   yac_cset_ext_couple_config_use_raw_exchange(
     ext_couple_config, use_raw_exchange);
-  yac_cset_ext_couple_config_collection_selection(
+  { // testing unset collection selection
+    int collection_size, * collection_indices;
+    yac_cget_ext_couple_config_collection_selection(
+      ext_couple_config, &collection_size, &collection_indices);
+    if (collection_size != 0)
+      PUT_ERR("error in yac_cget_ext_couple_config_collection_selection");
+    if (collection_indices != NULL)
+      PUT_ERR("error in yac_cget_ext_couple_config_collection_selection");
+  }
+  { // setting collection size with explicit indices
+    yac_cset_ext_couple_config_collection_selection(
+      ext_couple_config, 1, (int[]){2});
+    int collection_size, * collection_indices;
+    yac_cget_ext_couple_config_collection_selection(
+      ext_couple_config, &collection_size, &collection_indices);
+    if (collection_size != 1)
+      PUT_ERR("error in yac_cget_ext_couple_config_collection_selection");
+    if ((collection_indices == NULL) || (collection_indices[0] != 2))
+      PUT_ERR("error in yac_cget_ext_couple_config_collection_selection");
+    free(collection_indices);
+  }
+  yac_cset_ext_couple_config_collection_selection( // overwrite
     ext_couple_config, 1, NULL);
   yac_cdef_couple_custom_instance(
     yac_id, "comp", "grid1", "out", "comp", "grid2", "in",
@@ -553,6 +574,13 @@ static void gen_weight_file(void) {
     ext_couple_config, &temp_use_raw_exchange);
   if (use_raw_exchange != temp_use_raw_exchange)
     PUT_ERR("error in yac_cget_ext_couple_config_use_raw_exchange");
+    int collection_size, * collection_indices;
+  yac_cget_ext_couple_config_collection_selection(
+    ext_couple_config, &collection_size, &collection_indices);
+  if (collection_size != 1)
+    PUT_ERR("error in yac_cget_ext_couple_config_collection_selection");
+  if (collection_indices != NULL)
+    PUT_ERR("error in yac_cget_ext_couple_config_collection_selection");
   yac_cfree_ext_couple_config(ext_couple_config);
   yac_cfree_interp_stack_config(interp_stack);
   yac_cenddef_instance(yac_id);

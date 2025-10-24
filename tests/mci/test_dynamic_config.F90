@@ -201,7 +201,8 @@ CONTAINS
          src_lag = 0, tgt_lag = 0, &
          weight_file = weight_file_name_dummy, mapping_side = 1, &
          scale_factor = 1.0d0, scale_summand = 0.0d0, &
-         yaxt_exchanger_name = "irecv_isend")
+         yaxt_exchanger_name = "irecv_isend", &
+         collection_indices = (/0/))
     CALL yac_ffree_interp_stack_config(avg_interp)
 
     CALL yac_fset_config_output_file( &
