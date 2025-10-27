@@ -46,17 +46,20 @@ if rank < 2:
                                 3*np.ones(points.size)]
                                )
                   )
+        t += 1
 else:
     comp = yac_instance.def_comp("comp_B")
     grid = yac.UnstructuredGrid(
         "grid_B",
         [3],
-        [0.0, 1.0, 0.0],
-        [0.0, 0.0, 1.0],
+        np.deg2rad([0.0, 1.0, 0.0]),
+        np.deg2rad([0.0, 0.0, 1.0]),
         [0, 1, 2],
     )
     points = grid.def_points(yac.Location.CELL,
-                             [1/3], [1/3])
+                             np.deg2rad([1/3]),
+                             np.deg2rad([1/3])
+                             )
     field = yac.Field.create("field_B", comp, points,
                              collection_size = 2,
                              timestep="1", timeunit=yac.TimeUnit.HOUR)
@@ -79,3 +82,4 @@ else:
                                             2*np.ones(points.size)]
                                         )
                            )
+        t += 1
