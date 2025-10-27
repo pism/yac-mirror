@@ -10,16 +10,16 @@ endif
 TEST_EXTENSIONS = .x .sh
 
 test_PROGRAMS_ = \
+    grids/test_basic_grid.x \
+    grids/test_basic_grid_data.x \
+    grids/test_dist_grid_utils.x \
     test_angle.x \
     test_area.x \
-    test_basic_grid.x \
-    test_basic_grid_data.x \
     test_bnd_sphere_part.x \
     test_cell_bnd_circle.x \
     test_circle.x \
     test_clipping.x \
     test_compute_overlap_area.x \
-    test_dist_grid_utils.x \
     test_gcxgc.x \
     test_gcxlatc.x \
     test_geometry.x \
@@ -42,39 +42,39 @@ xfail_test_SCRIPTS_ = \
 check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ = \
-    test_basic_grid_parallel.sh \
+    grids/test_basic_grid_parallel.sh \
+    grids/test_dist_grid_pair_parallel.sh \
+    interpolation/methods/test_interp_method_avg_parallel.sh \
+    interpolation/methods/test_interp_method_callback_parallel.sh \
+    interpolation/methods/test_interp_method_conserv_parallel.sh \
+    interpolation/methods/test_interp_method_creep_parallel.sh \
+    interpolation/methods/test_interp_method_file_parallel.sh \
+    interpolation/methods/test_interp_method_hcsbb_parallel.sh \
+    interpolation/methods/test_interp_method_ncc_parallel.sh \
+    interpolation/methods/test_interp_method_nnn_parallel.sh \
+    interpolation/methods/test_interp_method_parallel.sh \
+    interpolation/methods/test_interp_method_rbf_parallel.sh \
+    interpolation/methods/test_interp_method_spmap_parallel.sh \
+    interpolation/operators/test_interp_operator_direct.sh \
+    interpolation/operators/test_interp_operator_direct_mf.sh \
+    interpolation/operators/test_interp_operator_fixed.sh \
+    interpolation/operators/test_interp_operator_sum_mvp_at_src.sh \
+    interpolation/operators/test_interp_operator_sum_mvp_at_tgt.sh \
+    interpolation/test_interp_grid_parallel.sh \
+    interpolation/test_interp_stack_config.sh \
+    interpolation/test_interp_weights_parallel.sh \
+    interpolation/test_interpolation_exchange.sh \
+    interpolation/test_interpolation_gen_config.sh \
+    interpolation/test_interpolation_parallel1.sh \
+    interpolation/test_interpolation_parallel1_c.sh \
+    interpolation/test_interpolation_parallel2.sh \
+    interpolation/test_interpolation_parallel3.sh \
+    interpolation/test_interpolation_parallel4.sh \
+    interpolation/test_interpolation_parallel5.sh \
+    interpolation/test_interpolation_parallel6.sh \
     test_collection_selection.sh \
-    test_dist_grid_pair_parallel.sh \
     test_fortran_api.sh \
     test_group_comm.sh \
-    test_interp_grid_parallel.sh \
-    test_interp_method_avg_parallel.sh \
-    test_interp_method_callback_parallel.sh \
-    test_interp_method_conserv_parallel.sh \
-    test_interp_method_creep_parallel.sh \
-    test_interp_method_file_parallel.sh \
-    test_interp_method_hcsbb_parallel.sh \
-    test_interp_method_ncc_parallel.sh \
-    test_interp_method_nnn_parallel.sh \
-    test_interp_method_parallel.sh \
-    test_interp_method_rbf_parallel.sh \
-    test_interp_method_spmap_parallel.sh \
-    test_interp_operator_fixed.sh \
-    test_interp_operator_direct.sh \
-    test_interp_operator_direct_mf.sh \
-    test_interp_operator_sum_mvp_at_tgt.sh \
-    test_interp_operator_sum_mvp_at_src.sh \
-    test_interp_stack_config.sh \
-    test_interp_weights_parallel.sh \
-    test_interpolation_exchange.sh \
-    test_interpolation_gen_config.sh \
-    test_interpolation_parallel1.sh \
-    test_interpolation_parallel1_c.sh \
-    test_interpolation_parallel2.sh \
-    test_interpolation_parallel3.sh \
-    test_interpolation_parallel4.sh \
-    test_interpolation_parallel5.sh \
-    test_interpolation_parallel6.sh \
     test_io_config.sh \
     test_openmp.sh \
     test_point_selection.sh \
@@ -90,20 +90,20 @@ check_PROGRAMS += \
 if TEST_MPI
 
 check_PROGRAMS += \
+    interpolation/methods/test_interp_method_conserv_parallel.x \
+    interpolation/operators/test_interp_operator_direct.x \
+    interpolation/operators/test_interp_operator_direct_mf.x \
+    interpolation/operators/test_interp_operator_fixed.x \
+    interpolation/operators/test_interp_operator_sum_mvp_at_src.x \
+    interpolation/operators/test_interp_operator_sum_mvp_at_tgt.x \
+    interpolation/test_interp_stack_config.x \
+    interpolation/test_interpolation_exchange.x \
+    interpolation/test_interpolation_gen_config.x \
+    interpolation/test_interpolation_parallel1_c.x \
+    interpolation/test_interpolation_parallel2.x \
+    interpolation/test_interpolation_parallel6.x \
     test_collection_selection.x \
     test_group_comm.x \
-    test_interp_method_conserv_parallel.x \
-    test_interp_stack_config.x \
-    test_interpolation_exchange.x \
-    test_interpolation_gen_config.x \
-    test_interp_operator_fixed.x \
-    test_interp_operator_direct.x \
-    test_interp_operator_direct_mf.x \
-    test_interp_operator_sum_mvp_at_src.x \
-    test_interp_operator_sum_mvp_at_tgt.x \
-    test_interpolation_parallel1_c.x \
-    test_interpolation_parallel2.x \
-    test_interpolation_parallel6.x \
     test_io_config.x \
     test_mpi_error.x \
     test_point_selection.x \
@@ -113,29 +113,29 @@ check_PROGRAMS += \
 
 if ENABLE_FORTRAN_BINDINGS
 check_PROGRAMS += \
-    test_interpolation_parallel1.x
+    interpolation/test_interpolation_parallel1.x
 endif
 
 if HAVE_NETCDF
 
 check_PROGRAMS += \
-    test_basic_grid_parallel.x \
-    test_dist_grid_pair_parallel.x \
-    test_interp_grid_parallel.x \
-    test_interp_method_avg_parallel.x \
-    test_interp_method_callback_parallel.x \
-    test_interp_method_creep_parallel.x \
-    test_interp_method_file_parallel.x \
-    test_interp_method_hcsbb_parallel.x \
-    test_interp_method_ncc_parallel.x \
-    test_interp_method_nnn_parallel.x \
-    test_interp_method_parallel.x \
-    test_interp_method_rbf_parallel.x \
-    test_interp_method_spmap_parallel.x \
-    test_interp_weights_parallel.x \
-    test_interpolation_parallel3.x \
-    test_interpolation_parallel4.x \
-    test_interpolation_parallel5.x
+    grids/test_basic_grid_parallel.x \
+    grids/test_dist_grid_pair_parallel.x \
+    interpolation/methods/test_interp_method_avg_parallel.x \
+    interpolation/methods/test_interp_method_callback_parallel.x \
+    interpolation/methods/test_interp_method_creep_parallel.x \
+    interpolation/methods/test_interp_method_file_parallel.x \
+    interpolation/methods/test_interp_method_hcsbb_parallel.x \
+    interpolation/methods/test_interp_method_ncc_parallel.x \
+    interpolation/methods/test_interp_method_nnn_parallel.x \
+    interpolation/methods/test_interp_method_parallel.x \
+    interpolation/methods/test_interp_method_rbf_parallel.x \
+    interpolation/methods/test_interp_method_spmap_parallel.x \
+    interpolation/test_interp_grid_parallel.x \
+    interpolation/test_interp_weights_parallel.x \
+    interpolation/test_interpolation_parallel3.x \
+    interpolation/test_interpolation_parallel4.x \
+    interpolation/test_interpolation_parallel5.x
 
 if ENABLE_FORTRAN_BINDINGS
 check_PROGRAMS += \
@@ -166,39 +166,39 @@ test_yac_mpi.log: test_proc_sphere_part_parallel.log
 test_proc_sphere_part_parallel.log: test_point_selection.log
 test_point_selection.log: test_mpi_error.log
 test_mpi_error.log: test_io_config.log
-test_io_config.log: test_interp_weights_parallel.log
-test_interp_weights_parallel.log: test_interp_stack_config.log
-test_interp_stack_config.log: test_interp_operator_sum_mvp_at_tgt.log
-test_interp_operator_sum_mvp_at_tgt.log: test_interp_operator_sum_mvp_at_src.log
-test_interp_operator_sum_mvp_at_src.log: test_interp_operator_fixed.log
-test_interp_operator_fixed.log: test_interp_operator_direct.log
-test_interp_operator_direct.log: test_interp_operator_direct_mf.log
-test_interp_operator_direct_mf.log: test_interpolation_parallel6.log
-test_interpolation_parallel6.log: test_interpolation_parallel5.log
-test_interpolation_parallel5.log: test_interpolation_parallel4.log
-test_interpolation_parallel4.log: test_interpolation_parallel3.log
-test_interpolation_parallel3.log: test_interpolation_parallel2.log
-test_interpolation_parallel2.log: test_interpolation_parallel1.log
-test_interpolation_parallel1.log: test_interpolation_parallel1_c.log
-test_interpolation_parallel1_c.log: test_interpolation_gen_config.log
-test_interpolation_gen_config.log: test_interpolation_exchange.log
-test_interpolation_exchange.log: test_interp_method_spmap_parallel.log
-test_interp_method_spmap_parallel.log: test_interp_method_rbf_parallel.log
-test_interp_method_rbf_parallel.log: test_interp_method_parallel.log
-test_interp_method_parallel.log: test_interp_method_nnn_parallel.log
-test_interp_method_nnn_parallel.log: test_interp_method_ncc_parallel.log
-test_interp_method_ncc_parallel.log: test_interp_method_hcsbb_parallel.log
-test_interp_method_hcsbb_parallel.log: test_interp_method_file_parallel.log
-test_interp_method_file_parallel.log: test_interp_method_creep_parallel.log
-test_interp_method_creep_parallel.log: test_interp_method_conserv_parallel.log
-test_interp_method_conserv_parallel.log: test_interp_method_callback_parallel.log
-test_interp_method_callback_parallel.log: test_interp_method_avg_parallel.log
-test_interp_method_avg_parallel.log: test_interp_grid_parallel.log
-test_interp_grid_parallel.log: test_group_comm.log
+test_io_config.log: test_group_comm.log
 test_group_comm.log: test_fortran_api.log
-test_fortran_api.log: test_dist_grid_pair_parallel.log
-test_dist_grid_pair_parallel.log: test_collection_selection.log
-test_collection_selection.log: test_basic_grid_parallel.log
+test_fortran_api.log: test_collection_selection.log
+test_collection_selection.log: interpolation/test_interp_weights_parallel.log
+interpolation/test_interp_weights_parallel.log: interpolation/test_interp_stack_config.log
+interpolation/test_interp_stack_config.log: interpolation/test_interpolation_parallel6.log
+interpolation/test_interpolation_parallel6.log: interpolation/test_interpolation_parallel5.log
+interpolation/test_interpolation_parallel5.log: interpolation/test_interpolation_parallel4.log
+interpolation/test_interpolation_parallel4.log: interpolation/test_interpolation_parallel3.log
+interpolation/test_interpolation_parallel3.log: interpolation/test_interpolation_parallel2.log
+interpolation/test_interpolation_parallel2.log: interpolation/test_interpolation_parallel1.log
+interpolation/test_interpolation_parallel1.log: interpolation/test_interpolation_parallel1_c.log
+interpolation/test_interpolation_parallel1_c.log: interpolation/test_interpolation_gen_config.log
+interpolation/test_interpolation_gen_config.log: interpolation/test_interpolation_exchange.log
+interpolation/test_interpolation_exchange.log: interpolation/test_interp_grid_parallel.log
+interpolation/test_interp_grid_parallel.log: interpolation/operators/test_interp_operator_sum_mvp_at_tgt.log
+interpolation/operators/test_interp_operator_sum_mvp_at_tgt.log: interpolation/operators/test_interp_operator_sum_mvp_at_src.log
+interpolation/operators/test_interp_operator_sum_mvp_at_src.log: interpolation/operators/test_interp_operator_fixed.log
+interpolation/operators/test_interp_operator_fixed.log: interpolation/operators/test_interp_operator_direct.log
+interpolation/operators/test_interp_operator_direct.log: interpolation/operators/test_interp_operator_direct_mf.log
+interpolation/operators/test_interp_operator_direct_mf.log: interpolation/methods/test_interp_method_spmap_parallel.log
+interpolation/methods/test_interp_method_spmap_parallel.log: interpolation/methods/test_interp_method_rbf_parallel.log
+interpolation/methods/test_interp_method_rbf_parallel.log: interpolation/methods/test_interp_method_parallel.log
+interpolation/methods/test_interp_method_parallel.log: interpolation/methods/test_interp_method_nnn_parallel.log
+interpolation/methods/test_interp_method_nnn_parallel.log: interpolation/methods/test_interp_method_ncc_parallel.log
+interpolation/methods/test_interp_method_ncc_parallel.log: interpolation/methods/test_interp_method_hcsbb_parallel.log
+interpolation/methods/test_interp_method_hcsbb_parallel.log: interpolation/methods/test_interp_method_file_parallel.log
+interpolation/methods/test_interp_method_file_parallel.log: interpolation/methods/test_interp_method_creep_parallel.log
+interpolation/methods/test_interp_method_creep_parallel.log: interpolation/methods/test_interp_method_conserv_parallel.log
+interpolation/methods/test_interp_method_conserv_parallel.log: interpolation/methods/test_interp_method_callback_parallel.log
+interpolation/methods/test_interp_method_callback_parallel.log: interpolation/methods/test_interp_method_avg_parallel.log
+interpolation/methods/test_interp_method_avg_parallel.log: grids/test_dist_grid_pair_parallel.log
+grids/test_dist_grid_pair_parallel.log: grids/test_basic_grid_parallel.log
 
 endif
 endif
@@ -241,7 +241,7 @@ utest_FCDEPS = ../common/$(utest_mod) ../common/test_macros.inc
 
 endif ENABLE_FORTRAN_BINDINGS
 
-test_dist_grid_pair_parallel_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
+grids_test_dist_grid_pair_parallel_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
 
 test_fortran_api_x_LDADD = $(FCLDADD)
 test_fortran_api_x_SOURCES = test_fortran_api.F90
@@ -251,15 +251,15 @@ test_gcxgc_x_SOURCES = test_gcxgc.c test_cxc.c test_cxc.h
 
 test_gcxlatc_x_SOURCES = test_gcxlatc.c test_cxc.c test_cxc.h
 
-test_interp_grid_parallel_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
+interpolation_test_interp_grid_parallel_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
 
-test_interp_method_parallel_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
+interpolation_methods_test_interp_method_parallel_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
 
-test_interp_weights_parallel_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
+interpolation_test_interp_weights_parallel_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
 
-test_interpolation_parallel1_x_LDADD = $(FCLDADD)
-test_interpolation_parallel1_x_SOURCES = test_interpolation_parallel1.F90
-test_interpolation_parallel1.$(OBJEXT): $(utest_FCDEPS)
+interpolation_test_interpolation_parallel1_x_LDADD = $(FCLDADD)
+interpolation_test_interpolation_parallel1_x_SOURCES = interpolation/test_interpolation_parallel1.F90
+interpolation_test_interpolation_parallel1.$(OBJEXT): $(utest_FCDEPS)
 
 test_latcxlatc_x_SOURCES = test_latcxlatc.c test_cxc.c test_cxc.h
 
@@ -269,7 +269,7 @@ test_loncxlonc_x_SOURCES = test_loncxlonc.c test_cxc.c test_cxc.h
 
 test_pxgc_x_SOURCES = test_pxgc.c test_cxc.c test_cxc.h
 
-test_basic_grid_parallel_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
+grids_test_basic_grid_parallel_x_LDADD = $(top_builddir)/src/utils/libyac_utils.a $(LDADD)
 
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
 # and might not be compatible with the Fortran compiler:

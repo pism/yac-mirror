@@ -1091,39 +1091,39 @@ AS_VAR_IF([enable_fortran_bindings], [yes],
 @%:@define YAC_MPI_FINT_FC_KIND $YAC_MPI_FINT_FC_KIND"])
 
 AC_CONFIG_FILES([
-  tests/core/test_basic_grid_parallel.sh
+  tests/core/grids/test_basic_grid_parallel.sh
+  tests/core/grids/test_dist_grid_pair_parallel.sh
+  tests/core/interpolation/methods/test_interp_method_avg_parallel.sh
+  tests/core/interpolation/methods/test_interp_method_callback_parallel.sh
+  tests/core/interpolation/methods/test_interp_method_conserv_parallel.sh
+  tests/core/interpolation/methods/test_interp_method_creep_parallel.sh
+  tests/core/interpolation/methods/test_interp_method_file_parallel.sh
+  tests/core/interpolation/methods/test_interp_method_hcsbb_parallel.sh
+  tests/core/interpolation/methods/test_interp_method_ncc_parallel.sh
+  tests/core/interpolation/methods/test_interp_method_nnn_parallel.sh
+  tests/core/interpolation/methods/test_interp_method_parallel.sh
+  tests/core/interpolation/methods/test_interp_method_rbf_parallel.sh
+  tests/core/interpolation/methods/test_interp_method_spmap_parallel.sh
+  tests/core/interpolation/operators/test_interp_operator_direct.sh
+  tests/core/interpolation/operators/test_interp_operator_direct_mf.sh
+  tests/core/interpolation/operators/test_interp_operator_fixed.sh
+  tests/core/interpolation/operators/test_interp_operator_sum_mvp_at_src.sh
+  tests/core/interpolation/operators/test_interp_operator_sum_mvp_at_tgt.sh
+  tests/core/interpolation/test_interp_grid_parallel.sh
+  tests/core/interpolation/test_interp_stack_config.sh
+  tests/core/interpolation/test_interp_weights_parallel.sh
+  tests/core/interpolation/test_interpolation_exchange.sh
+  tests/core/interpolation/test_interpolation_gen_config.sh
+  tests/core/interpolation/test_interpolation_parallel1.sh
+  tests/core/interpolation/test_interpolation_parallel1_c.sh
+  tests/core/interpolation/test_interpolation_parallel2.sh
+  tests/core/interpolation/test_interpolation_parallel3.sh
+  tests/core/interpolation/test_interpolation_parallel4.sh
+  tests/core/interpolation/test_interpolation_parallel5.sh
+  tests/core/interpolation/test_interpolation_parallel6.sh
   tests/core/test_collection_selection.sh
-  tests/core/test_dist_grid_pair_parallel.sh
   tests/core/test_fortran_api.sh
   tests/core/test_group_comm.sh
-  tests/core/test_interp_grid_parallel.sh
-  tests/core/test_interp_method_avg_parallel.sh
-  tests/core/test_interp_method_callback_parallel.sh
-  tests/core/test_interp_method_conserv_parallel.sh
-  tests/core/test_interp_method_creep_parallel.sh
-  tests/core/test_interp_method_file_parallel.sh
-  tests/core/test_interp_method_hcsbb_parallel.sh
-  tests/core/test_interp_method_ncc_parallel.sh
-  tests/core/test_interp_method_nnn_parallel.sh
-  tests/core/test_interp_method_parallel.sh
-  tests/core/test_interp_method_rbf_parallel.sh
-  tests/core/test_interp_method_spmap_parallel.sh
-  tests/core/test_interp_operator_fixed.sh
-  tests/core/test_interp_operator_direct.sh
-  tests/core/test_interp_operator_direct_mf.sh
-  tests/core/test_interp_operator_sum_mvp_at_src.sh
-  tests/core/test_interp_operator_sum_mvp_at_tgt.sh
-  tests/core/test_interp_stack_config.sh
-  tests/core/test_interp_weights_parallel.sh
-  tests/core/test_interpolation_exchange.sh
-  tests/core/test_interpolation_gen_config.sh
-  tests/core/test_interpolation_parallel1.sh
-  tests/core/test_interpolation_parallel1_c.sh
-  tests/core/test_interpolation_parallel2.sh
-  tests/core/test_interpolation_parallel3.sh
-  tests/core/test_interpolation_parallel4.sh
-  tests/core/test_interpolation_parallel5.sh
-  tests/core/test_interpolation_parallel6.sh
   tests/core/test_io_config.sh
   tests/core/test_mpi_error.sh
   tests/core/test_openmp.sh
