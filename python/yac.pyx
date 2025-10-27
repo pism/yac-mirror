@@ -314,6 +314,10 @@ cdef extern from "yac.h":
       int ext_couple_config_id, const char * tgt_mask_name)
   void yac_cset_ext_couple_config_yaxt_exchanger_name(
       int ext_couple_config_id, const char * yaxt_exchanger_name)
+  void yac_cset_ext_couple_config_collection_selection(
+      int ext_couple_config_id,
+      int collection_size,
+      const int * collection_indices);
   void yac_cset_ext_couple_config_use_raw_exchange(
       int ext_couple_config_id, int use_raw_exchange);
   void yac_cfree_ext_couple_config(int ext_couple_config_id)
@@ -885,6 +889,7 @@ class YAC:
                    scale_factor = 1.0, scale_summand = 0.0,
                    src_masks_names = None, tgt_mask_name = None,
                    yaxt_exchanger_name = None,
+                   collection_selection = None,
                    use_raw_exchange = False):
         """
         @see yac_cdef_couple_instance
@@ -899,6 +904,7 @@ class YAC:
         cdef const char * tgt_mask_name_ptr = NULL
         cdef const char * yaxt_exchanger_name_ptr = NULL
         cdef int couple_config_id
+        cdef const int[::1] collection_selection_view
         yac_cget_ext_couple_config(&couple_config_id)
         yac_cset_ext_couple_config_weight_file(couple_config_id,
                                                weight_file_ptr)
@@ -926,6 +932,11 @@ class YAC:
             yac_cset_ext_couple_config_tgt_mask_name(couple_config_id, tgt_mask_name.encode())
         if yaxt_exchanger_name is not None:
             yac_cset_ext_couple_config_yaxt_exchanger_name(couple_config_id, yaxt_exchanger_name.encode())
+        if collection_selection is not None:
+            collection_selection_view = _np.ascontiguousarray(collection_selection, dtype=_np.intc)
+            yac_cset_ext_couple_config_collection_selection(couple_config_id,
+                                                            len(collection_selection),
+                                                            &collection_selection_view[0])
         yac_cset_ext_couple_config_use_raw_exchange(couple_config_id, 1 if use_raw_exchange else 0)
         _logger.debug(f"def_couple {(src_comp.encode(), src_grid.encode(), src_field.encode())}, {(tgt_comp.encode(), tgt_grid.encode(), tgt_field.encode())}")
         yac_cdef_couple_custom_instance(self.instance_id,
