@@ -19,6 +19,8 @@
       \ref yac_cget_ext_couple_config_collection_selection
     - associated Fortran interfaces: \n
       \ref yac_fdef_couple
+    - associated Python interfaces: \n
+      \ref yac.YAC.def_couple
 
 \section version_3_10_0 Version 3.10.0 (Oct 2025)
 
