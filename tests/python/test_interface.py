@@ -133,14 +133,14 @@ grid7 = yac.Reg2dGrid("grid7", x, x, north_pole = [3.6, 0.7])
 points7 = grid1.def_points(yac.Location.CELL, [-0.5, 0.5], [-0.5, 0.5])
 
 # class Field
-field1 = yac.Field.create("field1", comp1, points1, 1, "1", yac.TimeUnit.MINUTE)
+field1 = yac.Field.create("field1", comp1, points1, 3, "1", yac.TimeUnit.MINUTE)
 yac_instance.def_field_metadata(
     "comp1", "grid1", "field1", "FIELD_METADATA".encode()
 )
 yac_instance.enable_field_frac_mask("comp1", "grid1", "field1", 42.0)
 
 field2 = yac.Field.create(
-    "field2", comp1, points2, 1, "1", yac.TimeUnit.HOUR, mask1
+    "field2", comp1, points2, 2, "1", yac.TimeUnit.HOUR, mask1
 )
 field3 = yac.Field.create(
     "field3", comp1, points1, 1, "1", yac.TimeUnit.HOUR
@@ -177,7 +177,8 @@ yac_instance.def_couple(
     yac.Reduction.TIME_NONE,
     interp,
     src_lag=2,
-    yaxt_exchanger_name="irecv_send"
+    yaxt_exchanger_name="irecv_send",
+    collection_selection=[2, 0],
 )
 del interp
 
@@ -244,7 +245,7 @@ assert (
 )
 assert (yac_instance.get_field_collection_size("comp1", "grid1", "field1")
         == field1.collection_size
-        == 1)
+        == 3)
 assert (
     yac_instance.get_field_frac_mask_fallback_value("comp1", "grid1", "field1")
     == 42.0
