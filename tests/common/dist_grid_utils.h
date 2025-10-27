@@ -5,7 +5,7 @@
 #ifndef DIST_GRID_UTILS_H
 #define DIST_GRID_UTILS_H
 
-#include "basic_grid.h"
+#include "grids/basic_grid.h"
 
 struct yac_basic_grid_data yac_generate_basic_grid_data_reg2d(
   double const * coordinates_x, double const * coordinates_y,

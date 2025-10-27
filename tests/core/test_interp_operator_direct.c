@@ -10,10 +10,10 @@
 #include <mpi.h>
 
 #include "tests.h"
-#include "interpolation.h"
+#include "interpolation/interpolation.h"
 #include "yac_mpi.h"
 #include "test_common.h"
-#include "interp_operator_direct.h"
+#include "interpolation/operators/interp_operator_direct.h"
 #include "collection_selection_internal.h"
 
 /** \file test_interp_operator_direct.c

@@ -11,11 +11,11 @@
 #include <mpi.h>
 
 #include "tests.h"
-#include "interpolation.h"
+#include "interpolation/interpolation.h"
 #include "yac_mpi.h"
 #include "test_common.h"
-#include "interpolation_utils.h"
-#include "interp_operator_sum_mvp_at_src.h"
+#include "interpolation/interpolation_utils.h"
+#include "interpolation/operators/interp_operator_sum_mvp_at_src.h"
 #include "collection_selection_internal.h"
 
 /** \file test_interp_operator_sum_mvp_at_src.c

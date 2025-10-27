@@ -19,8 +19,8 @@
 #include "config_yaml.h"
 #include "dist_merge.h"
 #include "mtime_datetime.h"
-#include "interpolation_internal.h"
-#include "interpolation_gen_config.h"
+#include "interpolation/interpolation_internal.h"
+#include "interpolation/interpolation_gen_config.h"
 #include "yac_mpi_internal.h"
 #include "collection_selection_internal.h"
 

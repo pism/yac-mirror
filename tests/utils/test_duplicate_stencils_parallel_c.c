@@ -8,8 +8,8 @@
 
 #include "tests.h"
 #include "dist_grid_utils.h"
-#include "basic_grid.h"
-#include "interp_weights_internal.h"
+#include "grids/basic_grid.h"
+#include "interpolation/interp_weights_internal.h"
 #include "duplicate_stencils.h"
 
 /** \file test_duplicate_stencils_parallel_c.c

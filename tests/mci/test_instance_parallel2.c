@@ -12,7 +12,7 @@
 #include "tests.h"
 #include "test_common.h"
 #include "instance.h"
-#include "interp_method_check.h"
+#include "interpolation/methods/interp_method_check.h"
 #include "yac.h"
 #include "yac_mpi.h"
 #include "event.h"

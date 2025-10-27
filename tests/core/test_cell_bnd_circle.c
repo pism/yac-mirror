@@ -7,7 +7,7 @@
 #include <math.h>
 #include "tests.h"
 #include "geometry.h"
-#include "grid_cell.h"
+#include "grids/grid_cell.h"
 #include "test_common.h"
 
 /** \file test_cell_bnd_circle.c

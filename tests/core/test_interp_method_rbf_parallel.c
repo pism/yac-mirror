@@ -7,8 +7,8 @@
 #include <math.h>
 
 #include "tests.h"
-#include "interp_method.h"
-#include "interp_method_nnn.h"
+#include "interpolation/methods/interp_method.h"
+#include "interpolation/methods/interp_method_nnn.h"
 #include "dist_grid_utils.h"
 #include "yac_mpi.h"
 #include "geometry.h"

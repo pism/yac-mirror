@@ -8,8 +8,8 @@
 #include <mpi.h>
 
 #include "utils_common.h"
-#include "grid_cell.h"
-#include "basic_grid_data.h"
+#include "grids/grid_cell.h"
+#include "grids/basic_grid_data.h"
 
 #define TO_POINTER(a) (to_pointer(&a, sizeof(a)))
 

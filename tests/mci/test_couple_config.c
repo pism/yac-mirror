@@ -16,8 +16,8 @@
 #include "event.h"
 #include "geometry.h"
 #include "io_utils.h"
-#include "interpolation_gen_config_internal.h"
-#include "interpolation_internal.h"
+#include "interpolation/interpolation_gen_config_internal.h"
+#include "interpolation/interpolation_internal.h"
 #include "collection_selection_internal.h"
 
 /** \file test_couple_config.c

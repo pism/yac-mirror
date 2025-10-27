@@ -9,7 +9,7 @@
 #include <mpi.h>
 #include "tests.h"
 #include "test_common.h"
-#include "interpolation_internal.h"
+#include "interpolation/interpolation_internal.h"
 #include "collection_selection_internal.h"
 
 /** \file test_interpolation_parallel6.c

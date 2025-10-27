@@ -10,7 +10,7 @@
 #include "tests.h"
 #include "test_common.h"
 #include "yac.h"
-#include "basic_grid.h"
+#include "grids/basic_grid.h"
 
 /** \file test_dummy_coupling_c.c
  *  \test

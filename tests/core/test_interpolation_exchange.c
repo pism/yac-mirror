@@ -10,7 +10,7 @@
 #include <mpi.h>
 
 #include "tests.h"
-#include "interpolation_exchange.h"
+#include "interpolation/interpolation_exchange.h"
 #include "yac_mpi.h"
 #include "test_common.h"
 #include "yaxt.h"

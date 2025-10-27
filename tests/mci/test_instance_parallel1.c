@@ -20,7 +20,7 @@
 #include "weight_file_common.h"
 #include "grid_file_common.h"
 #include "config_yaml.h"
-#include "interp_method_callback.h"
+#include "interpolation/methods/interp_method_callback.h"
 #include "event.h"
 #include "geometry.h"
 #include "fields.h"

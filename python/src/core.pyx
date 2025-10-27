@@ -35,7 +35,7 @@ cdef extern from "location.h":
         YAC_LOC_EDGE
         YAC_LOC_UNDEFINED
 
-cdef extern from "interp_method_avg.h":
+cdef extern from "interpolation/methods/interp_method_avg.h":
     cpdef enum yac_interp_avg_weight_type:
         YAC_INTERP_AVG_ARITHMETIC
         YAC_INTERP_AVG_DIST
@@ -43,14 +43,14 @@ cdef extern from "interp_method_avg.h":
     cdef yac_interp_avg_weight_type YAC_INTERP_AVG_WEIGHT_TYPE_DEFAULT
     cdef int YAC_INTERP_AVG_PARTIAL_COVERAGE_DEFAULT
 
-cdef extern from "interp_method_ncc.h":
+cdef extern from "interpolation/methods/interp_method_ncc.h":
     cpdef enum yac_interp_ncc_weight_type:
         YAC_INTERP_NCC_AVG
         YAC_INTERP_NCC_DIST
     cdef yac_interp_ncc_weight_type YAC_INTERP_NCC_WEIGHT_TYPE_DEFAULT
     cdef int YAC_INTERP_NCC_PARTIAL_COVERAGE_DEFAULT
 
-cdef extern from "interp_method_conserv.h":
+cdef extern from "interpolation/methods/interp_method_conserv.h":
     cpdef enum yac_interp_method_conserv_normalisation:
         YAC_INTERP_CONSERV_DESTAREA
         YAC_INTERP_CONSERV_FRACAREA
@@ -59,7 +59,7 @@ cdef extern from "interp_method_conserv.h":
     cdef int YAC_INTERP_CONSERV_PARTIAL_COVERAGE_DEFAULT
     cdef yac_interp_method_conserv_normalisation YAC_INTERP_CONSERV_NORMALISATION_DEFAULT
 
-cdef extern from "interp_method_spmap.h":
+cdef extern from "interpolation/methods/interp_method_spmap.h":
     cpdef enum yac_interp_spmap_weight_type:
         YAC_INTERP_SPMAP_AVG
         YAC_INTERP_SPMAP_DIST
@@ -80,7 +80,7 @@ cdef extern from "interp_method_spmap.h":
     cdef const char* YAC_INTERP_SPMAP_VARNAME_DEFAULT
     cdef int YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT
 
-cdef extern from "interp_method_nnn.h":
+cdef extern from "interpolation/methods/interp_method_nnn.h":
     cpdef enum yac_interp_nnn_weight_type:
         YAC_INTERP_NNN_AVG #< average of n source points
         YAC_INTERP_NNN_DIST #< distance weighted average of n source points
@@ -96,7 +96,7 @@ cdef extern from "interp_method_nnn.h":
     cdef double YAC_INTERP_RBF_SCALE_DEFAULT
     cdef int YAC_INTERP_RBF_KERNEL_DEFAULT
 
-cdef extern from "interp_method_file.h":
+cdef extern from "interpolation/methods/interp_method_file.h":
     cpdef enum yac_interp_file_on_missing_file:
         YAC_INTERP_FILE_MISSING_ERROR
         YAC_INTERP_FILE_MISSING_CONT
@@ -106,14 +106,14 @@ cdef extern from "interp_method_file.h":
     cdef yac_interp_file_on_missing_file YAC_INTERP_FILE_ON_MISSING_FILE_DEFAULT
     cdef yac_interp_file_on_success YAC_INTERP_FILE_ON_SUCCESS_DEFAULT
 
-cdef extern from "interp_method_check.h":
+cdef extern from "interpolation/methods/interp_method_check.h":
     cdef const char* YAC_INTERP_CHECK_CONSTRUCTOR_KEY_DEFAULT
     cdef const char* YAC_INTERP_CHECK_DO_SEARCH_KEY_DEFAULT
 
-cdef extern from "interp_method_creep.h":
+cdef extern from "interpolation/methods/interp_method_creep.h":
     cdef int YAC_INTERP_CREEP_DISTANCE_DEFAULT
 
-cdef extern from "basic_grid_data.h":
+cdef extern from "grids/basic_grid_data.h":
     struct yac_basic_grid_data:
         yac_int * cell_ids;
         yac_int * vertex_ids;
@@ -121,7 +121,7 @@ cdef extern from "basic_grid_data.h":
         int * core_cell_mask;
         int * core_vertex_mask;
         int * core_edge_mask;
-cdef extern from "basic_grid.h" nogil:
+cdef extern from "grids/basic_grid.h" nogil:
     struct yac_basic_grid:
         pass
     yac_basic_grid_data * yac_basic_grid_get_data(
@@ -178,7 +178,7 @@ cdef extern from "read_scrip_grid.h" nogil:
         size_t ** duplicated_cell_idx, yac_int ** orig_cell_global_ids,
         size_t * nbr_duplicated_cells);
 
-cdef extern from "dist_grid.h":
+cdef extern from "grids/dist_grid.h":
     struct yac_dist_grid_pair:
         pass
     yac_dist_grid_pair * yac_dist_grid_pair_new(
@@ -186,7 +186,7 @@ cdef extern from "dist_grid.h":
         MPI_Comm comm);
     void yac_dist_grid_pair_delete(yac_dist_grid_pair * grid_pair);
 
-cdef extern from "interp_grid.h":
+cdef extern from "interpolation/interp_grid.h":
     struct yac_interp_grid:
         pass
     yac_interp_grid * yac_interp_grid_new(
@@ -196,14 +196,14 @@ cdef extern from "interp_grid.h":
         const yac_interp_field tgt_field);
     void yac_interp_grid_delete(yac_interp_grid * interp_grid);
 
-cdef extern from "interp_method.h" nogil:
+cdef extern from "interpolation/methods/interp_method.h" nogil:
     struct interp_method:
         pass
     yac_interp_weights * yac_interp_method_do_search(
         interp_method ** method, yac_interp_grid * grid);
     void yac_interp_method_delete(interp_method ** method);
 
-cdef extern from "interp_stack_config.h":
+cdef extern from "interpolation/interp_stack_config.h":
     struct yac_interp_stack_config:
         pass
     struct yac_interp_method:
@@ -254,7 +254,7 @@ cdef extern from "interp_stack_config.h":
     void yac_interp_stack_config_add_creep(
         yac_interp_stack_config * interp_stack_config, int creep_distance);
 
-cdef extern from "interpolation.h" nogil:
+cdef extern from "interpolation/interpolation.h" nogil:
     struct yac_interpolation:
         pass
     void yac_interpolation_execute_frac(
@@ -275,7 +275,7 @@ cdef extern from "collection_selection.h":
     void yac_collection_selection_delete(
         yac_collection_selection * collection_selection);
 
-cdef extern from "interpolation_gen_config.h":
+cdef extern from "interpolation/interpolation_gen_config.h":
     cpdef enum yac_interp_weights_reorder_type:
         YAC_MAPPING_ON_SRC
         YAC_MAPPING_ON_TGT
@@ -298,7 +298,7 @@ cdef extern from "interpolation_gen_config.h":
     void yac_interpolation_gen_config_set_yaxt_exchanger_name(
         yac_interpolation_gen_config * config, const char * name);
 
-cdef extern from "interp_weights.h" nogil:
+cdef extern from "interpolation/interp_weights.h" nogil:
     struct yac_interp_weights:
         pass
     cpdef enum yac_weight_file_on_existing:

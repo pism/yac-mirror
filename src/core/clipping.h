@@ -5,7 +5,7 @@
 #ifndef CLIPPING_H
 #define CLIPPING_H
 
-#include "grid_cell.h"
+#include "grids/grid_cell.h"
 
 struct yac_circle;
 

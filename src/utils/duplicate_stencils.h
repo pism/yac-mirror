@@ -5,7 +5,7 @@
 #ifndef DUPLICATE_STENCILS_H
 #define DUPLICATE_STENCILS_H
 
-#include "interp_weights.h"
+#include "interpolation/interp_weights.h"
 
 // YAC PUBLIC HEADER START
 

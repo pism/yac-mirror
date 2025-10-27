@@ -14,12 +14,12 @@
 #include "test_common.h"
 #include "weight_file_common.h"
 #include "dist_grid_utils.h"
-#include "dist_grid.h"
-#include "interp_grid.h"
+#include "grids/dist_grid.h"
+#include "interpolation/interp_grid.h"
 #include "geometry.h"
-#include "interp_weights.h"
-#include "interp_method_avg.h"
-#include "interp_method_file.h"
+#include "interpolation/interp_weights.h"
+#include "interpolation/methods/interp_method_avg.h"
+#include "interpolation/methods/interp_method_file.h"
 
 /** \file test_interpolation_parallel4.c
  *  \test

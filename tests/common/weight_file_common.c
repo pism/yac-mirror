@@ -10,7 +10,7 @@
 #include "weight_file_common.h"
 #include "io_utils.h"
 #include "utils_common.h"
-#include "interp_method_file.h"
+#include "interpolation/methods/interp_method_file.h"
 
 void write_weight_file(char const * file_name, int const * src_id,
                        int const * tgt_id, double const * weights,

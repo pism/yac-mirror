@@ -5,8 +5,8 @@
 #include <string.h>
 #include <mpi.h>
 
-#include "interp_weights_internal.h"
-#include "basic_grid.h"
+#include "interpolation/interp_weights_internal.h"
+#include "grids/basic_grid.h"
 #include "utils_common.h"
 #include "yac_mpi_internal.h"
 

@@ -23,10 +23,10 @@ endif ENABLE_FORTRAN_BINDINGS
 libyac_core_a_SOURCES = \
     area.c \
     area.h \
-    basic_grid.c \
-    basic_grid.h \
-    basic_grid_data.c \
-    basic_grid_data.h \
+    grids/basic_grid.c \
+    grids/basic_grid.h \
+    grids/basic_grid_data.c \
+    grids/basic_grid_data.h \
     bnd_circle.c \
     bnd_triangle.c \
     check_overlap.c \
@@ -35,9 +35,9 @@ libyac_core_a_SOURCES = \
     collection_selection.c \
     collection_selection.h \
     collection_selection_internal.h \
-    dist_grid.c \
-    dist_grid.h \
-    dist_grid_internal.h \
+    grids/dist_grid.c \
+    grids/dist_grid.h \
+    grids/dist_grid_internal.h \
     ensure_array_size.c \
     ensure_array_size.h \
     feenableexcept.h \
@@ -46,71 +46,71 @@ libyac_core_a_SOURCES = \
     field_data_set.c \
     field_data_set.h \
     geometry.h \
-    grid_cell.c \
-    grid_cell.h \
-    grid_curve2d.c \
-    grid_cloud.c \
-    grid_reg2d.c \
-    grid_reg2d_common.c \
-    grid_reg2d_common.h \
-    grid_reg2d_rot.c \
-    grid_unstruct.c \
-    interp_grid.c \
-    interp_grid.h \
-    interp_grid_internal.h \
-    interp_method.c \
-    interp_method.h \
-    interp_method_avg.c \
-    interp_method_avg.h \
-    interp_method_callback.c \
-    interp_method_callback.h \
-    interp_method_check.c \
-    interp_method_check.h \
-    interp_method_conserv.c \
-    interp_method_conserv.h \
-    interp_method_creep.c \
-    interp_method_creep.h \
-    interp_method_file.c \
-    interp_method_file.h \
-    interp_method_fixed.c \
-    interp_method_fixed.h \
-    interp_method_hcsbb.c \
-    interp_method_hcsbb.h \
-    interp_method_internal.h \
-    interp_method_ncc.c \
-    interp_method_ncc.h \
-    interp_method_nnn.c \
-    interp_method_nnn.h \
-    interp_method_spmap.c \
-    interp_method_spmap.h \
-    interp_operator.c \
-    interp_operator.h \
-    interp_operator_internal.h \
-    interp_operator_direct.c \
-    interp_operator_direct.h \
-    interp_operator_direct_mf.c \
-    interp_operator_direct_mf.h \
-    interp_operator_fixed.c \
-    interp_operator_fixed.h \
-    interp_operator_sum_mvp_at_src.c \
-    interp_operator_sum_mvp_at_src.h \
-    interp_operator_sum_mvp_at_tgt.c \
-    interp_operator_sum_mvp_at_tgt.h \
-    interp_stack_config.c \
-    interp_stack_config.h \
-    interp_weights.c \
-    interp_weights.h \
-    interp_weights_internal.h \
-    interpolation.c \
-    interpolation.h \
-    interpolation_exchange.c \
-    interpolation_exchange.h \
-    interpolation_gen_config.c \
-    interpolation_gen_config.h \
-    interpolation_gen_config_internal.h \
-    interpolation_internal.h \
-    interpolation_utils.c \
-    interpolation_utils.h \
+    grids/grid_cell.c \
+    grids/grid_cell.h \
+    grids/grid_curve2d.c \
+    grids/grid_cloud.c \
+    grids/grid_reg2d.c \
+    grids/grid_reg2d_common.c \
+    grids/grid_reg2d_common.h \
+    grids/grid_reg2d_rot.c \
+    grids/grid_unstruct.c \
+    interpolation/interp_grid.c \
+    interpolation/interp_grid.h \
+    interpolation/interp_grid_internal.h \
+    interpolation/methods/interp_method.c \
+    interpolation/methods/interp_method.h \
+    interpolation/methods/interp_method_avg.c \
+    interpolation/methods/interp_method_avg.h \
+    interpolation/methods/interp_method_callback.c \
+    interpolation/methods/interp_method_callback.h \
+    interpolation/methods/interp_method_check.c \
+    interpolation/methods/interp_method_check.h \
+    interpolation/methods/interp_method_conserv.c \
+    interpolation/methods/interp_method_conserv.h \
+    interpolation/methods/interp_method_creep.c \
+    interpolation/methods/interp_method_creep.h \
+    interpolation/methods/interp_method_file.c \
+    interpolation/methods/interp_method_file.h \
+    interpolation/methods/interp_method_fixed.c \
+    interpolation/methods/interp_method_fixed.h \
+    interpolation/methods/interp_method_hcsbb.c \
+    interpolation/methods/interp_method_hcsbb.h \
+    interpolation/methods/interp_method_internal.h \
+    interpolation/methods/interp_method_ncc.c \
+    interpolation/methods/interp_method_ncc.h \
+    interpolation/methods/interp_method_nnn.c \
+    interpolation/methods/interp_method_nnn.h \
+    interpolation/methods/interp_method_spmap.c \
+    interpolation/methods/interp_method_spmap.h \
+    interpolation/operators/interp_operator.c \
+    interpolation/operators/interp_operator.h \
+    interpolation/operators/interp_operator_internal.h \
+    interpolation/operators/interp_operator_direct.c \
+    interpolation/operators/interp_operator_direct.h \
+    interpolation/operators/interp_operator_direct_mf.c \
+    interpolation/operators/interp_operator_direct_mf.h \
+    interpolation/operators/interp_operator_fixed.c \
+    interpolation/operators/interp_operator_fixed.h \
+    interpolation/operators/interp_operator_sum_mvp_at_src.c \
+    interpolation/operators/interp_operator_sum_mvp_at_src.h \
+    interpolation/operators/interp_operator_sum_mvp_at_tgt.c \
+    interpolation/operators/interp_operator_sum_mvp_at_tgt.h \
+    interpolation/interp_stack_config.c \
+    interpolation/interp_stack_config.h \
+    interpolation/interp_weights.c \
+    interpolation/interp_weights.h \
+    interpolation/interp_weights_internal.h \
+    interpolation/interpolation.c \
+    interpolation/interpolation.h \
+    interpolation/interpolation_exchange.c \
+    interpolation/interpolation_exchange.h \
+    interpolation/interpolation_gen_config.c \
+    interpolation/interpolation_gen_config.h \
+    interpolation/interpolation_gen_config_internal.h \
+    interpolation/interpolation_internal.h \
+    interpolation/interpolation_utils.c \
+    interpolation/interpolation_utils.h \
     intersection.c \
     interval_tree.c \
     interval_tree.h \
@@ -158,30 +158,30 @@ endif ENABLE_FORTRAN_BINDINGS
 yac_core_h_headers = \
     yac_mpi.h \
     yac_types.h \
-    grid_cell.h \
-    basic_grid_data.h \
+    grids/grid_cell.h \
+    grids/basic_grid_data.h \
     location.h \
     field_data.h \
-    basic_grid.h \
-    dist_grid.h \
-    interp_grid.h \
+    grids/basic_grid.h \
+    grids/dist_grid.h \
+    interpolation/interp_grid.h \
     point_selection.h \
-    interp_method.h \
-    interp_method_avg.h \
-    interp_method_check.h \
-    interp_method_conserv.h \
-    interp_method_creep.h \
-    interp_method_ncc.h \
-    interp_method_nnn.h \
-    interp_method_fixed.h \
-    interp_method_file.h \
-    interp_method_hcsbb.h \
-    interp_method_spmap.h \
-    interp_method_callback.h \
-    interp_stack_config.h \
-    interpolation.h \
-    interp_weights.h \
-    interpolation_gen_config.h \
+    interpolation/methods/interp_method.h \
+    interpolation/methods/interp_method_avg.h \
+    interpolation/methods/interp_method_check.h \
+    interpolation/methods/interp_method_conserv.h \
+    interpolation/methods/interp_method_creep.h \
+    interpolation/methods/interp_method_ncc.h \
+    interpolation/methods/interp_method_nnn.h \
+    interpolation/methods/interp_method_fixed.h \
+    interpolation/methods/interp_method_file.h \
+    interpolation/methods/interp_method_hcsbb.h \
+    interpolation/methods/interp_method_spmap.h \
+    interpolation/methods/interp_method_callback.h \
+    interpolation/interp_stack_config.h \
+    interpolation/interpolation.h \
+    interpolation/interp_weights.h \
+    interpolation/interpolation_gen_config.h \
     collection_selection.h \
     yac_assert.h \
     io_utils.h \

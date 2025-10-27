@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "basic_grid.h"
+#include "grids/basic_grid.h"
 
 // YAC PUBLIC HEADER START
 

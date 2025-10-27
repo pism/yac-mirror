@@ -6,7 +6,7 @@
 
 #include "tests.h"
 #include "test_common.h"
-#include "basic_grid.h"
+#include "grids/basic_grid.h"
 #include "io_utils.h"
 #include "geometry.h"
 #include "grid_file_common.h"

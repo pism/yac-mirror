@@ -13,10 +13,10 @@
 #include "test_common.h"
 #include "dist_grid_utils.h"
 #include "geometry.h"
-#include "interp_weights.h"
-#include "interp_method.h"
-#include "interp_method_avg.h"
-#include "interp_method_fixed.h"
+#include "interpolation/interp_weights.h"
+#include "interpolation/methods/interp_method.h"
+#include "interpolation/methods/interp_method_avg.h"
+#include "interpolation/methods/interp_method_fixed.h"
 
 /** \file test_interpolation_parallel2.c
  *  \test

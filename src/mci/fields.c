@@ -8,9 +8,9 @@
 #include "utils_mci.h"
 #include "utils_common.h"
 #include "fields.h"
-#include "interpolation_exchange.h"
-#include "interp_weights.h"
-#include "interpolation_internal.h"
+#include "interpolation/interpolation_exchange.h"
+#include "interpolation/interp_weights.h"
+#include "interpolation/interpolation_internal.h"
 
 struct coupling_field {
 

@@ -8,9 +8,9 @@
 #include "tests.h"
 #include "test_common.h"
 #include "geometry.h"
-#include "interp_method.h"
-#include "interp_method_callback.h"
-#include "interp_method_fixed.h"
+#include "interpolation/methods/interp_method.h"
+#include "interpolation/methods/interp_method_callback.h"
+#include "interpolation/methods/interp_method_fixed.h"
 #include "dist_grid_utils.h"
 #include "yac_mpi.h"
 

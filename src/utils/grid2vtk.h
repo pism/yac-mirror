@@ -5,8 +5,8 @@
 #ifndef GRID2VTK_H
 #define GRID2VTK_H
 
-#include "basic_grid.h"
-#include "grid_cell.h"
+#include "grids/basic_grid.h"
+#include "grids/grid_cell.h"
 
 // YAC PUBLIC HEADER START
 

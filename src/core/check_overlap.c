@@ -6,7 +6,7 @@
 #include <math.h>
 #include "utils_core.h"
 #include "geometry.h"
-#include "grid_cell.h"
+#include "grids/grid_cell.h"
 
 static double const tol = 1.0e-12;
 

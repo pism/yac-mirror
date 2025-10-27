@@ -11,8 +11,8 @@
 #include "tests.h"
 #include "test_common.h"
 #include "dist_grid_utils.h"
-#include "interp_method_avg.h"
-#include "interp_method_fixed.h"
+#include "interpolation/methods/interp_method_avg.h"
+#include "interpolation/methods/interp_method_fixed.h"
 
 /** \file test_interpolation_parallel1_c.c
  *  \test

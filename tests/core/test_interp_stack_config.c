@@ -7,8 +7,8 @@
 #include <mpi.h>
 #include "tests.h"
 #include "dist_grid_utils.h"
-#include "interp_stack_config.h"
-#include "interp_method_spmap.h"
+#include "interpolation/interp_stack_config.h"
+#include "interpolation/methods/interp_method_spmap.h"
 #include "geometry.h"
 
 /** \file test_interp_stack_config.c

@@ -9,7 +9,7 @@
 
 #include "tests.h"
 #include "test_common.h"
-#include "basic_grid.h"
+#include "grids/basic_grid.h"
 #include "sphere_part.h"
 #include "geometry.h"
 

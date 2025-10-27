@@ -18,9 +18,9 @@
 #include "fields.h"
 #include "component.h"
 #include "config_yaml.h"
-#include "interpolation_exchange.h"
-#include "interpolation_internal.h"
-#include "interpolation_gen_config_internal.h"
+#include "interpolation/interpolation_exchange.h"
+#include "interpolation/interpolation_internal.h"
+#include "interpolation/interpolation_gen_config_internal.h"
 
 enum yac_instance_phase {
   INSTANCE_DEFINITION = 0, // after yac_cinit

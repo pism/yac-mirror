@@ -24,8 +24,8 @@
 #include "yac_mpi.h"
 #include "yac_assert.h"
 #include "utils_common.h"
-#include "interpolation_exchange.h"
-#include "interp_weights.h"
+#include "interpolation/interpolation_exchange.h"
+#include "interpolation/interp_weights.h"
 #include "collection_selection_internal.h"
 
 int const YAC_LOCATION_CELL   = YAC_LOC_CELL;

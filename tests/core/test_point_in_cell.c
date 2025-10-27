@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "tests.h"
-#include "basic_grid.h"
+#include "grids/basic_grid.h"
 #include "geometry.h"
 #include "test_common.h"
 

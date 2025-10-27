@@ -13,14 +13,14 @@
 #include "test_common.h"
 #include "geometry.h"
 #include "read_icon_grid.h"
-#include "interp_method_internal.h"
-#include "interp_method_file.h"
-#include "interp_weights_internal.h"
+#include "interpolation/methods/interp_method_internal.h"
+#include "interpolation/methods/interp_method_file.h"
+#include "interpolation/interp_weights_internal.h"
 #include "yac_mpi.h"
 #include "dist_grid_utils.h"
 #include "io_utils.h"
-#include "interpolation_exchange.h"
-#include "interpolation_gen_config.h"
+#include "interpolation/interpolation_exchange.h"
+#include "interpolation/interpolation_gen_config.h"
 
 /** \file test_interp_weights_parallel.c
  *  \test

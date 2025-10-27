@@ -5,7 +5,7 @@
 #ifndef GENERATE_CUBED_SPHERE_H
 #define GENERATE_CUBED_SPHERE_H
 
-#include "basic_grid.h"
+#include "grids/basic_grid.h"
 
 // YAC PUBLIC HEADER START
 
