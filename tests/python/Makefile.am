@@ -22,7 +22,8 @@ TESTS = \
     test_raw_exchange.sh \
     test_record_replay.sh \
     test_core.sh \
-    test_core_grids.sh
+    test_core_grids.sh \
+    test_coupling1.sh
 
 if TEST_MPI
 # Some tests require output files of the others:
@@ -40,7 +41,8 @@ test_coroutines.log: test_raw_exchange.log
 test_raw_exchange.log: test_record_replay.log
 test_record_replay.log: test_core.log
 test_core.log: test_core_grids.log
-test_core_grids.log:
+test_core_grids.log: test_coupling1.log
+test_coupling1.log:
 endif
 endif
 
@@ -49,7 +51,8 @@ EXTRA_DIST = \
     test_interface.py \
     test_raw_exchange.py \
     test_core.py \
-    test_core_grids.py
+    test_core_grids.py \
+    test_coupling1.py
 
 clean-local:
 	-rm -rf *.nc *.plots
