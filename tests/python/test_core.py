@@ -21,6 +21,7 @@ from yac.core import (BasicGrid,
                       yac_location,
                       yac_weight_file_on_existing,
                       lonlat2xyz,
+                      get_io_ranks,
                       )
 import numpy as np
 import sys
@@ -60,6 +61,10 @@ assert np.all(tgt[0,...] == 1.0), f"Wrong result: {tgt=}"
 assert np.all(tgt[1,...] == 4.0), f"Wrong result: {tgt=}"
 assert np.all(tgt[2,...] == 2.0), f"Wrong result: {tgt=}"
 
+local_is_io, io_ranks = get_io_ranks()
+assert local_is_io == True
+assert len(io_ranks) == 1
+assert io_ranks[0] == 0
 
 async def _main():
     tgt = await interpolate.execute_async(src)

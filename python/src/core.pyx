@@ -317,6 +317,9 @@ cdef extern from "yac_mpi.h":
     void yac_mpi_init();
     void yac_mpi_finalize();
 
+cdef extern from "io_utils.h" nogil:
+    void yac_get_io_ranks(
+        MPI_Comm comm, int * local_is_io, int ** io_ranks, int * num_io_ranks);
 
 def lonlat2xyz(lon, lat):
     clat = _np.cos(lat)
@@ -1112,6 +1115,22 @@ cdef class Interpolation:
         if tgt is not None:
             free_pointer_array(_tgt, tgt.shape)
         return tgt
+
+def get_io_ranks(comm=None):
+    """
+    Returns a list of ranks designated for I/O operations in the given
+    communicator.
+    """
+    cdef MPI_Comm c_comm = MPI_COMM_NULL
+    get_c_comm(comm, &c_comm)
+    cdef int local_is_io
+    cdef int *io_ranks_ptr
+    cdef int num_io_ranks
+    with nogil:
+        yac_get_io_ranks(c_comm, &local_is_io, &io_ranks_ptr, &num_io_ranks)
+    io_ranks = [io_ranks_ptr[i] for i in range(num_io_ranks)]
+    free(io_ranks_ptr)
+    return bool(local_is_io), io_ranks
 
 if Py_AtExit(yac_mpi_finalize) < 0:
     warn("could not register yac_mpi_finalize with Py_AtExit()")

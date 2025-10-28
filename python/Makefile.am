@@ -9,6 +9,7 @@ AM_CFLAGS = \
     -I$(top_srcdir)/src/core \
     -I$(top_srcdir)/src/utils \
     $(YAXT_CFLAGS) \
+    $(NETCDF_CFLAGS) \
     $(MPI_CFLAGS) \
     $(PYTHON_CFLAGS)
 
