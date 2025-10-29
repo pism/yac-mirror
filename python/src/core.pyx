@@ -336,9 +336,15 @@ cdef int get_c_comm(comm, MPI_Comm* c_comm) except -1:
     Convert comm into an MPI_Comm.
     Comm can be given as an fortran comm (int) or as an mpi4py.Comm
     """
+    try:
+        from mpi4py import MPI
+        if isinstance(comm, MPI.Comm):
+            comm = comm.py2f()
+    except:
+        pass
     if comm is None:
         c_comm[0] = MPI_COMM_WORLD
-    elif type(comm) is int:
+    elif isinstance(comm, int):
         c_comm[0] = MPI_Comm_f2c(comm)
     else:
         raise ValueError("Invalid communicator")
