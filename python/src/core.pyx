@@ -355,6 +355,12 @@ cdef int get_c_comm(comm, MPI_Comm* c_comm) except -1:
 
     return 0
 
+def _to_yac_int_np_array(arr):
+    cdef yac_int tmp;
+    dtype = _np.asarray(<yac_int[:1]>&tmp).dtype
+    assert dtype.itemsize == sizeof(yac_int), "dtype detected did not work"
+    return _np.ascontiguousarray(arr, dtype=dtype)
+
 ### Initialization
 logger.info("Initializing MPI")
 yac_mpi_init();
@@ -407,9 +413,9 @@ cdef class BasicGrid:
                          location : yac_location,
                          indices):
         cdef yac_basic_grid_data* data
-        cdef int** grid_global_ids;
-        cdef int count = self.get_data_size(location)
-        indices = _np.ascontiguousarray(indices, dtype=_np.intc)
+        cdef yac_int** grid_global_ids;
+        cdef size_t count = self.get_data_size(location)
+        indices = _to_yac_int_np_array(indices)
         data = yac_basic_grid_get_data(self._ptr)
         assert indices.shape == (count,), "Wrong indices shape"
         if location == YAC_LOC_CELL:
@@ -421,9 +427,9 @@ cdef class BasicGrid:
         else:
             raise RuntimeError("Invalid location")
         if grid_global_ids[0] == NULL:
-            grid_global_ids[0] = <int*>malloc(count * sizeof(int));
+            grid_global_ids[0] = <yac_int*>malloc(count * sizeof(yac_int));
         logger.info("setting global index")
-        (<int[:count]>(grid_global_ids[0]))[:] = indices
+        (<yac_int[:count]>(grid_global_ids[0]))[:] = indices
 
     def set_core_mask(self, location :yac_location, mask):
         cdef yac_basic_grid_data* data
