@@ -11,8 +11,9 @@
 
 try:
     from mpi4py import MPI  # calls MPI_Init with some special treatments
+    comm = MPI.COMM_WORLD
 except:
-    pass
+    comm = None
 
 from yac.core import (BasicGrid,
                       InterpField,
@@ -34,13 +35,13 @@ reg_grid = BasicGrid.reg_2d_new("reg_grid",
                                 np.linspace(-1.5, 1.5, 20))
 reg_grid.set_core_mask(yac_location.YAC_LOC_CORNER, np.ones(400, dtype=int))
 reg_grid.set_global_index(yac_location.YAC_LOC_CORNER, range(400))
-reg_grid.to_file("reg_grid.nc")
+reg_grid.to_file("reg_grid.nc", comm)
 
 coords = reg_grid.add_coordinates(yac_location.YAC_LOC_CORNER)
 src_field = InterpField(coords)
 
 icon_grid, icon_cell_field = BasicGrid.read_icon(grid_dir+"icon_grid_0030_R02B03_G.nc",
-                                                 "icon")
+                                                 "icon", comm=comm)
 
 interp_stack = InterpolationStack.from_list([("nnn", {"n": 3, "max_search_distance": 2.}),
                                              ("fixed", {"value": 42.0})])
