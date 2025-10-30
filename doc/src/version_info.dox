@@ -21,6 +21,10 @@
       \ref yac_fdef_couple
     - associated Python interfaces: \n
       \ref yac.YAC.def_couple
+- adds new interface \ref yac_cset_global_index_yac_int,
+  which enables setting global indices larger than `INT_MAX`
+  (when `yac_int` is defined as `long`, for example)
+  ([merge request 447](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/447))
 
 \section version_3_10_0 Version 3.10.0 (Oct 2025)
 
