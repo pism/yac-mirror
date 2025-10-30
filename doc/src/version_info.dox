@@ -25,6 +25,8 @@
   which enables setting global indices larger than `INT_MAX`
   (when `yac_int` is defined as `long`, for example)
   ([merge request 447](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/447))
+- adds logging capabilities to the yac.core module.
+  ([merge request 448](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/448))
 
 \section version_3_10_0 Version 3.10.0 (Oct 2025)
 
