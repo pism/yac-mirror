@@ -15,8 +15,8 @@
 const char fieldName[] = "icon_to_cube";
 
 struct grid_info {
-  yac_int * global_cell_id;
-  yac_int * global_corner_id;
+  int * global_cell_id;
+  int * global_corner_id;
   int * cell_to_vertex;
   int * cell_to_vertex_offset;
   int * cell_core_mask;

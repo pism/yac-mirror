@@ -6,8 +6,8 @@
 #define YAC_H
 
 #include <stddef.h>
-
 #include <mpi.h>
+#include <yaxt.h>
 
 #include "yac_version_check.h"
 
@@ -95,6 +95,9 @@ extern int const YAC_WGT_ON_EXISTING_KEEP;      //!< keep existing weight file
 extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight file
 
 #define YAC_MAX_CHARLEN (132)
+
+// idxtype from yaxt as global id type in yac
+typedef Xt_int yac_int;
 
 /* -----------------------------------------------------------------------------
 
@@ -959,6 +962,26 @@ extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight f
                                     double x_north_pole,
                                     double y_north_pole,
                                     int *grid_id);
+
+/* -------------------------------------------------------------------------------- */
+
+/** Set global ids for a grid
+
+     @param[in] global_index array of global indices
+     @param[in] location     cell/vertex/edge
+     @param[in] grid_id      grid id
+     @remark global indices are to be provided in the local order of their
+             respective cells/vertices/edges
+     @remark Internally global ids are stored using the integer type yac_int,
+             which depending on the configuration can have different sizes
+             (e.g. int or long).
+     @remark It is prefered to use this interface over
+             \ref yac_cset_global_index.
+*/
+
+     void yac_cset_global_index_yac_int ( yac_int const * global_index,
+                                          int location,
+                                          int grid_id);
 
 /* -------------------------------------------------------------------------------- */
 

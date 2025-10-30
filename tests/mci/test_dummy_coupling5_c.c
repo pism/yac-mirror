@@ -90,11 +90,11 @@ int main(int argc, char** argv) {
                                     {0,0,1,1,1, 1,1,1,1,1, 1,1}};
       int corner_field_mask[2][9] = {{1,1,1, 0,1,1, 1,1,1}, {1,1,1, 1,1,1, 1,1,1}};
       if (is_target) {
-        yac_cset_global_index(
+        yac_cset_global_index_yac_int(
           cell_global_index[rank], YAC_LOCATION_CELL, grid_ids[0]);
-        yac_cset_global_index(
+        yac_cset_global_index_yac_int(
           corner_global_index[rank], YAC_LOCATION_CORNER, grid_ids[0]);
-        yac_cset_global_index(
+        yac_cset_global_index_yac_int(
           edge_global_index[rank], YAC_LOCATION_EDGE, grid_ids[0]);
         if (with_core_mask) {
           yac_cset_core_mask(
@@ -106,11 +106,11 @@ int main(int argc, char** argv) {
         }
       }
       if (is_source) {
-        yac_cset_global_index(
+        yac_cset_global_index_yac_int(
           cell_global_index[rank-1], YAC_LOCATION_CELL, grid_ids[1]);
-        yac_cset_global_index(
+        yac_cset_global_index_yac_int(
           corner_global_index[rank-1], YAC_LOCATION_CORNER, grid_ids[1]);
-        yac_cset_global_index(
+        yac_cset_global_index_yac_int(
           edge_global_index[rank-1], YAC_LOCATION_EDGE, grid_ids[1]);
         if (with_core_mask) {
           yac_cset_core_mask(

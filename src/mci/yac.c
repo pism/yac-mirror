@@ -4949,43 +4949,78 @@ void yac_cdef_grid_reg2d_rot(
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cset_global_index(
-  int const * global_index, int location, int grid_id) {
+/**
+ * Retrieves reference to global IDs for a specified grid and location.
+ *
+ * @param[in] caller           Name of the calling function or context for
+ *                             debugging.
+ * @param[in] location         Location (cell, corner, or edge).
+ * @param[in] grid_id          Grid id for which the global id reference
+ *                             is to be retrieved.
+ * @param[out] grid_global_ids Reference to an allocated global IDs array
+ * @param[out] count           Size of the global IDs array.
+ */
+static void get_global_ids_reference(
+  char const * caller, int location, int grid_id,
+  yac_int ** grid_global_ids, size_t * count) {
 
   struct yac_basic_grid_data * grid_data =
     yac_basic_grid_get_data(yac_unique_id_to_pointer(grid_id, "grid_id"));
 
-  yac_int ** grid_global_ids;
-  size_t count;
+  yac_int ** temp_grid_global_ids;
 
-  YAC_ASSERT(
-    (location == YAC_LOC_CELL) ||
-    (location == YAC_LOC_CORNER) ||
-    (location == YAC_LOC_EDGE),
-    "ERROR(yac_cset_global_index): invalid location")
   switch (location) {
+    YAC_UNREACHABLE_DEFAULT_F(
+      "ERROR(%s): invalid location (%d)", caller, location);
     case (YAC_LOC_CELL): {
-      grid_global_ids = &(grid_data->cell_ids);
-      count = grid_data->num_cells;
+      temp_grid_global_ids = &(grid_data->cell_ids);
+      *count = grid_data->num_cells;
       break;
     }
     case (YAC_LOC_CORNER): {
-      grid_global_ids = &(grid_data->vertex_ids);
-      count = grid_data->num_vertices;
+      temp_grid_global_ids = &(grid_data->vertex_ids);
+      *count = grid_data->num_vertices;
       break;
     }
-    default:
     case (YAC_LOC_EDGE): {
-      grid_global_ids = &(grid_data->edge_ids);
-      count = grid_data->num_edges;
+      temp_grid_global_ids = &(grid_data->edge_ids);
+      *count = grid_data->num_edges;
       break;
     }
   }
 
-  size_t global_ids_size = count * sizeof(**grid_global_ids);
-  if (*grid_global_ids == NULL) *grid_global_ids = xmalloc(global_ids_size);
-  for (size_t i = 0; i < count; ++i)
-    (*grid_global_ids)[i] = (yac_int)(global_index[i]);
+  if (*temp_grid_global_ids == NULL) {
+    *temp_grid_global_ids = xmalloc(*count * sizeof(**temp_grid_global_ids));
+  }
+
+  *grid_global_ids = *temp_grid_global_ids;
+}
+
+void yac_cset_global_index_yac_int(
+  yac_int const * global_index, int location, int grid_id) {
+
+  yac_int * grid_global_ids;
+  size_t count;
+
+  get_global_ids_reference(
+    "yac_cset_global_index_yac_int", location, grid_id,
+    &grid_global_ids, &count);
+
+  memcpy(grid_global_ids, global_index, count * sizeof(*global_index));
+}
+
+void yac_cset_global_index(
+  int const * global_index, int location, int grid_id) {
+
+  yac_int * grid_global_ids;
+  size_t count;
+
+  get_global_ids_reference(
+    "yac_cset_global_index", location, grid_id, &grid_global_ids, &count);
+
+  for (size_t i = 0; i < count; ++i) {
+    grid_global_ids[i] = (yac_int)(global_index[i]);
+  }
 }
 
 /* ---------------------------------------------------------------------- */

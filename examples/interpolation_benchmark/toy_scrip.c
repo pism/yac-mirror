@@ -262,8 +262,8 @@ int main (int argc, char *argv[]) {
     x_vertices, y_vertices, cell_to_vertex, &grid_id);
 
   // set global ids and core masks
-  yac_int * global_cell_ids = malloc(num_cells * sizeof(*global_cell_ids));
-  yac_int * global_vertex_ids =
+  int * global_cell_ids = malloc(num_cells * sizeof(*global_cell_ids));
+  int * global_vertex_ids =
     malloc(num_vertices * sizeof(*global_vertex_ids));
   for (size_t i = 0; i < num_cells; ++i) global_cell_ids[i] = i;
   for (size_t i = 0; i < num_vertices; ++i) global_vertex_ids[i] = i;

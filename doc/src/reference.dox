@@ -299,17 +299,32 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac_cset_core_mask
-        <li> \ref yac_cset_global_index
-        <li> \ref yac_cset_mask
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac::yac_fset_core_mask "yac_fset_core_mask (*)"
-        <li> \ref yac::yac_fset_global_index "yac_fset_global_index"
-        <li> \ref yac::yac_fset_mask "yac_fset_mask (*)"
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac.Grid.set_core_mask
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac_cset_global_index
+        <li> \ref yac_cset_global_index_yac_int
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac::yac_fset_global_index "yac_fset_global_index"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
         <li> \ref yac.Grid.set_global_index
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac_cset_mask
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac::yac_fset_mask "yac_fset_mask (*)"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
         <li> \ref yac.Points.set_mask
   <tr>
     <td style="vertical-align:top;width:33%">
