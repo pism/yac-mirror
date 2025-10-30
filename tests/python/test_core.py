@@ -12,8 +12,10 @@
 try:
     from mpi4py import MPI  # calls MPI_Init with some special treatments
     comm = MPI.COMM_WORLD
+    rank = comm.rank
 except:
     comm = None
+    rank = 0
 
 from yac.core import (BasicGrid,
                       InterpField,
@@ -27,6 +29,10 @@ from yac.core import (BasicGrid,
 import numpy as np
 import sys
 import asyncio
+import logging
+
+logging.basicConfig(level=logging.WARNING, format=f'%(name)s rank={rank} - %(levelname)s - %(message)s')
+logging.getLogger("yac.core").setLevel(logging.INFO)
 
 grid_dir = sys.argv[1]
 
