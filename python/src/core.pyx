@@ -10,6 +10,10 @@ from libc.stdlib cimport malloc, free
 from warnings import warn
 from collections import namedtuple
 from types import coroutine
+import logging
+
+logger = logging.getLogger("yac.core")
+logger.addHandler(logging.NullHandler())
 
 cdef extern from "Python.h":
     int Py_AtExit(void (*)())
@@ -294,7 +298,7 @@ cdef extern from "interpolation_gen_config.h":
     void yac_interpolation_gen_config_set_yaxt_exchanger_name(
         yac_interpolation_gen_config * config, const char * name);
 
-cdef extern from "interp_weights.h":
+cdef extern from "interp_weights.h" nogil:
     struct yac_interp_weights:
         pass
     cpdef enum yac_weight_file_on_existing:
@@ -352,7 +356,9 @@ cdef int get_c_comm(comm, MPI_Comm* c_comm) except -1:
     return 0
 
 ### Initialization
+logger.info("Initializing MPI")
 yac_mpi_init();
+logger.info("Initializing yaxt")
 yac_yaxt_init(MPI_COMM_WORLD);
 
 Coordinates = namedtuple("Coordinates", ["basic_grid", "location", "coord_idx"])
@@ -365,6 +371,7 @@ cdef class BasicGrid:
         raise TypeError("This class cannot be instantiated directly.")
 
     def __del__(self):
+        logger.info("calling yac_basic_grid_delete")
         yac_basic_grid_delete(self._ptr)
 
     @staticmethod
@@ -378,6 +385,7 @@ cdef class BasicGrid:
         cdef const char* _filename = filename_bytes
         cdef MPI_Comm c_comm = MPI_COMM_NULL
         get_c_comm(comm, &c_comm)
+        logger.info("calling yac_basic_grid_to_file_parallel")
         with nogil:
             yac_basic_grid_to_file_parallel(self._ptr,
                                             _filename,
@@ -392,6 +400,7 @@ cdef class BasicGrid:
         return f"yac_basic_grid(name={self.name})"
 
     def get_data_size(self, location : yac_location):
+        logger.info("calling yac_basic_grid_get_data_size")
         return yac_basic_grid_get_data_size(self._ptr, location);
 
     def set_global_index(self,
@@ -413,6 +422,7 @@ cdef class BasicGrid:
             raise RuntimeError("Invalid location")
         if grid_global_ids[0] == NULL:
             grid_global_ids[0] = <int*>malloc(count * sizeof(int));
+        logger.info("setting global index")
         (<int[:count]>(grid_global_ids[0]))[:] = indices
 
     def set_core_mask(self, location :yac_location, mask):
@@ -432,6 +442,7 @@ cdef class BasicGrid:
             raise RuntimeError("Invalid location")
         if grid_core_mask[0] == NULL:
             grid_core_mask[0] = <int*>malloc(count * sizeof(int));
+        logger.info("setting core mask")
         (<int[:count]>(grid_core_mask[0]))[:] = mask
 
     def add_coordinates(self,
@@ -448,6 +459,7 @@ cdef class BasicGrid:
             coords_view = _np.ascontiguousarray(coords_xyz, dtype=_np.double)
             coords_ptr = <yac_coordinate_pointer>&coords_view[0,0]
             coords_len = len(coords_view)
+            logger.info("calling yac_basic_grid_add_coordinates")
             idx = yac_basic_grid_add_coordinates(
                 self._ptr,
                 location,
@@ -465,6 +477,7 @@ cdef class BasicGrid:
         if mask_name is not None:
             mask_name_bytes = mask_name.encode()
             _mask_name = mask_name_bytes
+            logger.info("calling yac_basic_grid_add_mask")
         cdef size_t idx =  yac_basic_grid_add_mask(
             self._ptr,
             location,
@@ -488,6 +501,7 @@ cdef class BasicGrid:
         cdef size_t cell_coordinate_idx
         cdef int * cell_mask;
 
+        logger.info("calling yac_read_icon_basic_grid_parallel_2")
         yac_read_icon_basic_grid_parallel_2(
             _filename, _gridname, c_comm,
             &_yac_basic_grid,
@@ -530,6 +544,7 @@ cdef class BasicGrid:
         cdef const char* _name = name_bytes
         cdef int _valid_mask_value = valid_mask_value
         cdef int _use_ll_edges = use_ll_edges
+        logger.info("calling yac_read_scrip_basic_grid")
         with nogil:
             yac_basic_grid = yac_read_scrip_basic_grid(
                 _grid_filename,
@@ -559,6 +574,7 @@ cdef class BasicGrid:
         cdef const char* _name = name_bytes
         cdef size_t[2] _len = [len(x), len(y)]
         cdef int[2] _cyclic = cyclic
+        logger.info("calling yac_basic_grid_reg_2d_new")
         with nogil:
             yac_basic_grid = yac_basic_grid_reg_2d_new(
                 _name, _len, _cyclic,
@@ -587,6 +603,7 @@ cdef class BasicGrid:
         cdef size_t nbr_vertices = len(x_vertices)
         cdef size_t nbr_cells = len(num_vertices_per_cell)
         if lonlat_edges:
+            logger.info("calling yac_basic_grid_unstruct_ll_new")
             with nogil:
                 ptr = yac_basic_grid_unstruct_ll_new(
                     _name,
@@ -597,6 +614,7 @@ cdef class BasicGrid:
                     <double *>&_y_vertices[0],
                     <int *>&_cell_to_vertex[0]);
         else:
+            logger.info("calling yac_basic_grid_unstruct_new")
             with nogil:
                 ptr = yac_basic_grid_unstruct_new(
                     _name,
@@ -630,6 +648,7 @@ cdef class BasicGrid:
         cdef size_t nbr_cells = len(num_edges_per_cell)
         cdef size_t nbr_edges = _np.max(_cell_to_edge)+1
         if lonlat_edges:
+            logger.info("calling yac_basic_grid_unstruct_edge_ll_new")
             with nogil:
                 ptr = yac_basic_grid_unstruct_edge_ll_new(
                     _name,
@@ -642,6 +661,7 @@ cdef class BasicGrid:
                     <int*>&_cell_to_edge[0],
                     <int*>&_edge_to_vertex[0]);
         else:
+            logger.info("calling yac_basic_grid_unstruct_edge_new")
             with nogil:
                 ptr = yac_basic_grid_unstruct_edge_new(
                     _name,
@@ -658,6 +678,7 @@ cdef class BasicGrid:
 
     @classmethod
     def empty(cls, name : str):
+        logger.info("calling yac_basic_grid_empty_new")
         cdef yac_basic_grid * ptr = yac_basic_grid_empty_new(name.encode())
         return BasicGrid.from_ptr(ptr)
 
@@ -737,6 +758,7 @@ cdef class DistGridPair:
                  comm = None):
         cdef MPI_Comm c_comm = MPI_COMM_NULL
         get_c_comm(comm, &c_comm)
+        logger.info("calling yac_dist_grid_pair_new")
         self._ptr = yac_dist_grid_pair_new(
             grid_a._ptr, grid_b._ptr,
             c_comm);
@@ -746,6 +768,7 @@ cdef class DistGridPair:
         return self._str
 
     def __del__(self):
+        logger.info("calling yac_dist_grid_pair_delete")
         yac_dist_grid_pair_delete(self._ptr);
 
 cdef class InterpGrid:
@@ -759,6 +782,7 @@ cdef class InterpGrid:
                  tgt_field : InterpField):
         src_grid_name = src_field._basic_grid.name
         tgt_grid_name = tgt_field._basic_grid.name
+        logger.info("calling yac_interp_grid_new")
         self._ptr = yac_interp_grid_new(grid_pair._ptr,
             src_grid_name.encode(), tgt_grid_name.encode(),
             1, &src_field._interp_field,
@@ -770,6 +794,7 @@ cdef class InterpGrid:
         return f"yac_interp_grid(src_field={self._src_field}, tgt_field={self._tgt_field})"
 
     def __del__(self):
+        logger.info("calling yac_interp_grid_delete")
         yac_interp_grid_delete(self._ptr)
 
 cdef class InterpolationStack:
@@ -777,6 +802,7 @@ cdef class InterpolationStack:
     interpolation_register = {}
 
     def __init__(self):
+        logger.info("calling yac_interp_stack_config_new")
         self._ptr = yac_interp_stack_config_new()
 
     @classmethod
@@ -788,6 +814,7 @@ cdef class InterpolationStack:
         return interp_stack
 
     def __del__(self):
+        logger.info("calling yac_interp_stack_config_delete")
         yac_interp_stack_config_delete(self._ptr);
 
     def register_interpolation(name):
@@ -803,6 +830,7 @@ cdef class InterpolationStack:
     def add_average(self,
                     reduction_type : yac_interp_avg_weight_type = YAC_INTERP_AVG_WEIGHT_TYPE_DEFAULT,
                     partial_coverage : bool = YAC_INTERP_AVG_PARTIAL_COVERAGE_DEFAULT):
+        logger.info("calling yac_interp_stack_config_add_average")
         yac_interp_stack_config_add_average(
             self._ptr, reduction_type, partial_coverage);
 
@@ -810,6 +838,7 @@ cdef class InterpolationStack:
     def add_ncc(self,
                 weight_type : yac_interp_ncc_weight_type = YAC_INTERP_NCC_WEIGHT_TYPE_DEFAULT,
                 partial_coverage : bool = YAC_INTERP_NCC_PARTIAL_COVERAGE_DEFAULT):
+        logger.info("calling yac_interp_stack_config_add_ncc")
         yac_interp_stack_config_add_ncc(self._ptr, weight_type, partial_coverage);
 
     @register_interpolation("nnn")
@@ -819,6 +848,7 @@ cdef class InterpolationStack:
                 max_search_distance: float = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
                 scale : float = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT,
                 ):
+        logger.info("calling yac_interp_stack_config_add_nnn")
         yac_interp_stack_config_add_nnn(
             self._ptr, nnn_type, n, max_search_distance, scale);
 
@@ -830,6 +860,7 @@ cdef class InterpolationStack:
                          normalisation : yac_interp_method_conserv_normalisation = YAC_INTERP_CONSERV_NORMALISATION_DEFAULT
                          ):
         assert order in {1,2}, "Invalid order"
+        logger.info("calling yac_interp_stack_config_add_conservative")
         yac_interp_stack_config_add_conservative(
             self._ptr, order, enforced_conserv, partial_coverage, normalisation);
 
@@ -864,6 +895,7 @@ cdef class InterpolationStack:
         if src_varname is not None:
             src_varname_bytes = bytes(src_varname)
             _src_varname = src_varname_bytes
+        logger.info("calling yac_interp_stack_config_add_spmap")
         yac_interp_stack_config_add_spmap(
             self._ptr, spread_distance, max_search_distance, weight_type,
             scale_type, src_sphere_radius, _src_filename, _src_varname,
@@ -872,6 +904,7 @@ cdef class InterpolationStack:
 
     @register_interpolation("fixed")
     def add_fixed(self, value : float):
+        logger.info("calling yac_interp_stack_config_add_fixed")
         yac_interp_stack_config_add_fixed(
             self._ptr, value);
 
@@ -884,6 +917,7 @@ cdef class InterpolationStack:
         if filename is not None:
             filename_bytes = filename.encode()
             _filename = filename_bytes
+        logger.info("calling yac_interp_stack_config_add_user_file")
         yac_interp_stack_config_add_user_file(
             self._ptr, _filename, on_missing_file, on_success);
 
@@ -891,12 +925,14 @@ cdef class InterpolationStack:
     def add_check(self,
                   constructor_key : str = _decode(YAC_INTERP_CHECK_CONSTRUCTOR_KEY_DEFAULT),
                   do_search_key : str = _decode(YAC_INTERP_CHECK_DO_SEARCH_KEY_DEFAULT)):
+        logger.info("calling yac_interp_stack_config_add_check")
         yac_interp_stack_config_add_check(self._ptr,
             constructor_key.encode(), do_search_key.encode());
 
     @register_interpolation("bernstein_bezier")
     def add_bernstein_bezier(self):
-            yac_interp_stack_config_add_hcsbb(self._ptr);
+        logger.info("calling yac_interp_stack_config_add_hcsbb")
+        yac_interp_stack_config_add_hcsbb(self._ptr);
 
     @register_interpolation("rbf")
     def add_rbf(self,
@@ -905,11 +941,13 @@ cdef class InterpolationStack:
                 scale : float = YAC_INTERP_RBF_SCALE_DEFAULT,
                 rbf_kernel : int = YAC_INTERP_RBF_KERNEL_DEFAULT
                 ):
+        logger.info("calling yac_interp_stack_config_add_rbf")
         yac_interp_stack_config_add_rbf(self._ptr, n, max_search_distance, scale);
 
     @register_interpolation("creep")
     def add_creep(self,
                   creep_distance : int = YAC_INTERP_CREEP_DISTANCE_DEFAULT):
+        logger.info("calling yac_interp_stack_config_add_creep")
         yac_interp_stack_config_add_creep(self._ptr, creep_distance);
 
 cdef class InterpWeights:
@@ -937,14 +975,26 @@ cdef class InterpWeights:
                       num_global_tgt_points : int = 0,  ## global size, only needed for oasis
                       on_existing = YAC_WEIGHT_FILE_ERROR,
                       ):
-        yac_interp_weights_write_to_file(
-            self._ptr,
-            filename.encode(),
-            src_grid_name.encode(),
-            tgt_grid_name.encode(),
-            num_global_src_points,
-            num_global_tgt_points,
-            on_existing);
+        filename_bytes = filename.encode()
+        src_grid_name_bytes = src_grid_name.encode()
+        tgt_grid_name_bytes = tgt_grid_name.encode()
+        cdef const char* filename_cstr = filename_bytes
+        cdef const char* src_grid_name_cstr = src_grid_name_bytes
+        cdef const char* tgt_grid_name_cstr = tgt_grid_name_bytes
+        cdef yac_interp_weights* _ptr = self._ptr;
+        cdef int num_global_src_points_c = num_global_src_points
+        cdef int num_global_tgt_points_c = num_global_tgt_points
+        cdef yac_weight_file_on_existing on_existing_c = on_existing
+        logger.info("calling yac_interp_weights_write_to_file")
+        with nogil:
+            yac_interp_weights_write_to_file(
+                _ptr,
+                filename_cstr,
+                src_grid_name_cstr,
+                tgt_grid_name_cstr,
+                num_global_src_points_c,
+                num_global_tgt_points_c,
+                on_existing_c);
 
     def get_interpolation(self,
                           reorder : yac_interp_weights_reorder_type = YAC_MAPPING_ON_SRC,
@@ -978,6 +1028,7 @@ cdef class InterpWeights:
         if yaxt_exchanger_name is not None:
             yac_interpolation_gen_config_set_yaxt_exchanger_name(config, yaxt_exchanger_name.encode());
 
+        logger.info("calling yac_interp_weights_get_interpolation_ext")
         cdef yac_interpolation * interp_ptr = yac_interp_weights_get_interpolation_ext(
             self._ptr, config, is_source, is_target);
 
@@ -994,6 +1045,7 @@ def do_search(interpolation_stack : InterpolationStack, interp_grid : InterpGrid
     with nogil:
         w = yac_interp_method_do_search(
             interpstack, interp_grid._ptr);
+    logger.info("calling yac_interp_method_delete")
     yac_interp_method_delete(interpstack);
     free(interpstack);
 
@@ -1073,6 +1125,7 @@ cdef class Interpolation:
             tgt = tgt.reshape(self._collection_size, self._num_tgt_points)
         _tgt = <double**>fill_pointer_array(tgt)
 
+        logger.info("calling yac_interpolation_execute_frac")
         with nogil:
             yac_interpolation_execute_frac(
                 self._ptr, _src, _frac_masks, _tgt);
@@ -1132,6 +1185,7 @@ def get_io_ranks(comm=None):
     cdef int local_is_io
     cdef int *io_ranks_ptr
     cdef int num_io_ranks
+    logger.info("calling yac_get_io_ranks")
     with nogil:
         yac_get_io_ranks(c_comm, &local_is_io, &io_ranks_ptr, &num_io_ranks)
     io_ranks = [io_ranks_ptr[i] for i in range(num_io_ranks)]
