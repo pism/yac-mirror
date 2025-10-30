@@ -359,6 +359,9 @@ def _to_yac_int_np_array(arr):
     cdef yac_int tmp;
     dtype = _np.asarray(<yac_int[:1]>&tmp).dtype
     assert dtype.itemsize == sizeof(yac_int), "dtype detected did not work"
+    info = _np.iinfo(dtype)
+    assert _np.min(arr) >= info.min and _np.max(arr) <= info.max, \
+        f"Indices must be within the valid range for yac_int ({info.min:_} to {info.max:_})"
     return _np.ascontiguousarray(arr, dtype=dtype)
 
 ### Initialization

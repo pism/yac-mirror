@@ -40,6 +40,14 @@ reg_grid = BasicGrid.reg_2d_new("reg_grid",
                                 np.linspace(-2, 2, 20),
                                 np.linspace(-1.5, 1.5, 20))
 reg_grid.set_core_mask(yac_location.YAC_LOC_CORNER, np.ones(400, dtype=int))
+
+# assert that set_global_index raises an exception if indices are out of bounds
+try:
+    reg_grid.set_global_index(yac_location.YAC_LOC_CORNER, range(10**99, 10**99+400))
+    raise RuntimeError("set_global_index did not throw an exception for very large indices.")
+except AssertionError:
+    pass
+
 reg_grid.set_global_index(yac_location.YAC_LOC_CORNER, range(400))
 reg_grid.to_file("reg_grid.nc", comm)
 
