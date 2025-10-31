@@ -48,7 +48,7 @@ static size_t get_closest_src_corner(
 
   double min_distance = DBL_MAX;
   size_t min_vertex = SIZE_MAX;
-  yac_int min_vertex_id = XT_INT_MAX;
+  yac_int min_vertex_id = YAC_INT_MAX;
 
   for (size_t i = 0; i < num_vertices; ++i) {
     size_t curr_vertex = cell_to_vertex[i];

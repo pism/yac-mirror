@@ -156,7 +156,7 @@ static void id2idx(
     while ((j < num_sorted_ids) && (ref_sorted_ids[j] < curr_id)) ++j;
     YAC_ASSERT_F(
       (j < num_sorted_ids) && (ref_sorted_ids[j] == curr_id),
-      "ERROR(%s): id %" XT_INT_FMT " not found", caller, curr_id)
+      "ERROR(%s): id %" YAC_INT_FMT " not found", caller, curr_id)
     idx[reorder[i]] = ref_sorted_reorder_idx[j];
   }
 
@@ -522,7 +522,7 @@ static void generate_ce_ids(
         cell_rank = 0;
       }
       for (int j = curr_num_vertices; j < max_num_vertices_per_cell; ++j)
-        curr_cell_to_vertex_ids[j] = XT_INT_MAX;
+        curr_cell_to_vertex_ids[j] = YAC_INT_MAX;
 
       sendcounts[2 * ((cell_ranks[i] = cell_rank)) + 0]++;
     }
@@ -650,7 +650,7 @@ static void generate_ce_ids(
     }
 
     YAC_ASSERT_F(
-      unique_count <= (size_t)XT_INT_MAX,
+      unique_count <= (size_t)YAC_INT_MAX,
       "ERROR(%s): global_id out of bounds", routine)
 
     yac_int yac_int_unique_count = (yac_int)unique_count;
@@ -662,7 +662,7 @@ static void generate_ce_ids(
     if (comm_rank == 0) id_offset = 0;
 
     YAC_ASSERT_F(
-      ((size_t)id_offset + unique_count) <= (size_t)XT_INT_MAX,
+      ((size_t)id_offset + unique_count) <= (size_t)YAC_INT_MAX,
       "ERROR(%s): global_id out of bounds", routine)
 
     // adjust global ids
@@ -768,9 +768,9 @@ static void check_core_masks(struct yac_basic_grid * grid) {
           (core_vertex_mask[curr_vertices[0]] &&
            core_vertex_mask[curr_vertices[1]]),
           "ERROR: inconsistent edge core mask for grid \"%s\" "
-          "(edge %" XT_INT_FMT " is valid but one of its vertices is not)",
+          "(edge %" YAC_INT_FMT " is valid but one of its vertices is not)",
           yac_basic_grid_get_name(grid),
-          grid_data->edge_ids?grid_data->edge_ids[j]:XT_INT_MAX);
+          grid_data->edge_ids?grid_data->edge_ids[j]:YAC_INT_MAX);
       }
 
     } else { // if there is no core mask for edges --> generate one
@@ -814,10 +814,10 @@ static void check_core_masks(struct yac_basic_grid * grid) {
           YAC_ASSERT_F(
             core_edge_mask[curr_edges[k]],
             "ERROR: inconsistent cell core mask for grid \"%s\" "
-            "(cell %" XT_INT_FMT " is valid but edge %" XT_INT_FMT " is not)",
+            "(cell %" YAC_INT_FMT " is valid but edge %" YAC_INT_FMT " is not)",
             yac_basic_grid_get_name(grid),
-            grid_data->cell_ids?grid_data->cell_ids[j]:XT_INT_MAX,
-            grid_data->edge_ids?grid_data->edge_ids[curr_edges[k]]:XT_INT_MAX);
+            grid_data->cell_ids?grid_data->cell_ids[j]:YAC_INT_MAX,
+            grid_data->edge_ids?grid_data->edge_ids[curr_edges[k]]:YAC_INT_MAX);
         }
       }
     } else { // if there is no core mask for cells --> generate one
@@ -1733,7 +1733,7 @@ static void redistribute_cell_data(
         for (int j = 0; j < curr_num_ve_per_cell; ++j, ++k)
           grid_id_buffer[k] = grid_ids[curr_cell_to_ve[j]];
         for (int j = curr_num_ve_per_cell; j < max_num_vertices_per_cell; ++j, ++k)
-          grid_id_buffer[k] = XT_INT_MAX;
+          grid_id_buffer[k] = YAC_INT_MAX;
       }
 
       // exchange data
@@ -1750,7 +1750,7 @@ static void redistribute_cell_data(
             id_buffer + i * (size_t)max_num_vertices_per_cell;
           for (vertex_count = 0; vertex_count < max_num_vertices_per_cell;
                ++vertex_count)
-            if (vertex_ids[vertex_count] == XT_INT_MAX) break;
+            if (vertex_ids[vertex_count] == YAC_INT_MAX) break;
           compact_flag |= vertex_count != max_num_vertices_per_cell;
           num_vertices_per_cell[i] = vertex_count;
           total_num_ids += (size_t)vertex_count;
@@ -1761,7 +1761,7 @@ static void redistribute_cell_data(
       if (compact_flag) {
         for (size_t i = 0, j = 0; j < total_num_ids; ++i) {
           yac_int curr_id = id_buffer[i];
-          if (curr_id != XT_INT_MAX) {
+          if (curr_id != YAC_INT_MAX) {
             id_buffer[j] = curr_id;
             ++j;
           }
@@ -2436,7 +2436,7 @@ static void dist_grid_pair_do_point_search_local(
       ++k;
     } else {
       size_t cell_idx = SIZE_MAX;
-      yac_int cell_id = XT_INT_MAX;
+      yac_int cell_id = YAC_INT_MAX;
       for (size_t j = 0; j < curr_num_cells; ++j, ++k) {
         size_t curr_cell_idx = temp_cells[k];
         yac_int curr_cell_id = dist_grid->ids[YAC_LOC_CELL][curr_cell_idx];
@@ -3650,7 +3650,7 @@ static void yac_dist_grid_single_remote_point_to_local(
   size_t remote_count = 0;
 
   for (size_t i = 0; i < count; ++i) {
-    if (ids[i].global_id == XT_INT_MAX) idx[i] = SIZE_MAX;
+    if (ids[i].global_id == YAC_INT_MAX) idx[i] = SIZE_MAX;
     else if (ids[i].data.rank != comm_rank) ++remote_count;
     else idx[i] = ids[i].data.orig_pos;
   }
@@ -3660,7 +3660,7 @@ static void yac_dist_grid_single_remote_point_to_local(
 
   for (size_t i = 0, j = 0; i < count; ++i) {
     if ((ids[i].data.rank != comm_rank) &&
-        (ids[i].global_id != XT_INT_MAX)) {
+        (ids[i].global_id != YAC_INT_MAX)) {
       missing_ids[j].data = ids[i];
       missing_ids[j].reorder_idx = i;
       ++j;
@@ -3874,7 +3874,7 @@ void yac_dist_grid_pair_do_point_search_(
   //--------------------------------------------------------------
   // return search results (global and local id of matching cells)
   // (unmatched points:
-  //    global_id = XT_INT_MAX, local_id = UINT64_MAX)
+  //    global_id = YAC_INT_MAX, local_id = UINT64_MAX)
   //--------------------------------------------------------------
 
   struct single_remote_point * single_remote_point_buffer =
@@ -3895,7 +3895,7 @@ void yac_dist_grid_pair_do_point_search_(
       id_send_buffer[i].global_id = dist_grid->ids[YAC_LOC_CELL][cell_idx];
       id_send_buffer[i].data.orig_pos = (uint64_t)cell_idx;
     } else {
-      id_send_buffer[i].global_id = XT_INT_MAX;
+      id_send_buffer[i].global_id = YAC_INT_MAX;
       id_send_buffer[i].data.orig_pos = UINT64_MAX;
     }
   }
@@ -5059,7 +5059,7 @@ static void yac_dist_grid_get_cell_neighbours(
       if ((j >= num_edges) || (sorted_edge_ids[j] != curr_edge_id)) {
         point_send_buffer[curr_reorder_idx] =
         (struct single_remote_point)
-          {.global_id = XT_INT_MAX,
+          {.global_id = YAC_INT_MAX,
            .data = {.rank = comm_rank, .orig_pos = UINT64_MAX}};
         continue;
       }
@@ -5072,14 +5072,14 @@ static void yac_dist_grid_get_cell_neighbours(
       for (int k = 0; k < 2; ++k)
         global_edge_cell_ids[k] =
           (local_edge_cell_ids[k] == SIZE_MAX)?
-            XT_INT_MAX:cell_ids[local_edge_cell_ids[k]];
+            YAC_INT_MAX:cell_ids[local_edge_cell_ids[k]];
 
       int missing_idx = global_edge_cell_ids[0] == available_edge_cell_id;
 
       // consistency check
       YAC_ASSERT_F(
         (global_edge_cell_ids[missing_idx^1] == available_edge_cell_id) ||
-        (global_edge_cell_ids[missing_idx^1] == XT_INT_MAX),
+        (global_edge_cell_ids[missing_idx^1] == YAC_INT_MAX),
         "ERROR(%s): inconsistent cell edge grid data", routine)
 
       point_send_buffer[curr_reorder_idx].global_id =
@@ -5124,12 +5124,12 @@ static void yac_dist_grid_get_cell_neighbours(
 
     // remove duplicated results
     size_t result_count = 0;
-    yac_int prev_global_id = XT_INT_MAX;
+    yac_int prev_global_id = YAC_INT_MAX;
     for (size_t i = 0, prev_reorder_idx = SIZE_MAX; i < send_count; ++i) {
 
       // if the current result does not contain useful data
       yac_int curr_global_id = results[i].data.global_id;
-      if (curr_global_id == XT_INT_MAX) continue;
+      if (curr_global_id == YAC_INT_MAX) continue;
 
       size_t curr_reorder_idx = results[i].reorder_idx;
       if (curr_reorder_idx != prev_reorder_idx){
@@ -5675,7 +5675,7 @@ static void yac_dist_grid_pair_get_aux_grid_cells(
     if (curr_num_cells_per_vertex == 0) continue;
 
     // get global ids of all cells
-    yac_int min_global_cell_id = XT_INT_MAX;
+    yac_int min_global_cell_id = YAC_INT_MAX;
     size_t min_global_cell_id_idx = SIZE_MAX;
     for (size_t j = 0; j < curr_num_cells_per_vertex; ++j) {
       yac_int curr_global_cell_id =
@@ -6324,7 +6324,7 @@ yac_size_t_2_pointer yac_dist_grid_generate_edge_to_cell(
         "or duplicated cells; "
         "these can be masked out using the core mask)\n"
         "(grid_name: \"%s\" num_cells: %zu cell_idx: %zu: num_cell_edge %d "
-        "cell_ids(global): %" XT_INT_FMT ", %" XT_INT_FMT ", %" XT_INT_FMT " "
+        "cell_ids(global): %" YAC_INT_FMT ", %" YAC_INT_FMT ", %" YAC_INT_FMT " "
         "cell_ids(local): %zu, %zu, %zu)",
         grid_name, num_cells, i, curr_num_edges,
         dist_grid->ids[YAC_LOC_CELL][edge_to_cell[curr_edge][0]],

@@ -623,7 +623,7 @@ static struct point_id_xyz *
   dummy.coordinate_xyz[1] = INT32_MAX;
   dummy.coordinate_xyz[2] = INT32_MAX;
   struct point_id_xyz_int32 * prev = &dummy, * curr = points_int32;
-  yac_int prev_id = XT_INT_MAX;
+  yac_int prev_id = YAC_INT_MAX;
   size_t new_num_points = 0;
   for (size_t i = 0; i < num_unmasked_points; ++i, ++curr) {
 

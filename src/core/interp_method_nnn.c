@@ -469,7 +469,7 @@ static size_t do_search_zero(struct interp_method * method,
 
   // determine smallest global id of all unmasked source points in the
   // local data
-  yac_int min_src_global_id = XT_INT_MAX;
+  yac_int min_src_global_id = YAC_INT_MAX;
   for (size_t i = 0; i < src_count; ++i)
     if (src_global_ids[i] < min_src_global_id)
       min_src_global_id = src_global_ids[i];
@@ -482,7 +482,7 @@ static size_t do_search_zero(struct interp_method * method,
     MPI_Allreduce(
       MPI_IN_PLACE, &min_src_global_id, 1, yac_int_dt, MPI_MIN, comm), comm);
   YAC_ASSERT(
-    min_src_global_id != XT_INT_MAX,
+    min_src_global_id != YAC_INT_MAX,
     "ERROR(do_search_zero): unable to find unmasked source points");
 
   // get the local id of the source point with the smallest global ids

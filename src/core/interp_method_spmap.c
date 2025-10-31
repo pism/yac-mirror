@@ -369,7 +369,7 @@ static void compute_cell_areas(
       YAC_ASSERT_F(
         cell_area > YAC_AREA_TOL,
         "ERROR(get_cell_areas): "
-        "area of %s cell (global id %"XT_INT_FMT") is close to zero (%e)",
+        "area of %s cell (global id %"YAC_INT_FMT") is close to zero (%e)",
         type, basic_grid_data->ids[YAC_LOC_CELL][i], cell_area);
       cell_areas[i] = cell_area;
     } else {
@@ -548,15 +548,15 @@ static void read_cell_areas(
     if (required_cell_areas[i]) {
       YAC_ASSERT_F(
         global_cell_ids[i] >= min_global_id,
-        "ERROR(%s): %s global id %" XT_INT_FMT " is smaller than "
-        "the minimum global id provided by the user (%" XT_INT_FMT ")",
+        "ERROR(%s): %s global id %" YAC_INT_FMT " is smaller than "
+        "the minimum global id provided by the user (%" YAC_INT_FMT ")",
         routine, type, global_cell_ids[i], min_global_id);
       size_t idx = (size_t)(global_cell_ids[i] - min_global_id);
       YAC_ASSERT_F(
         idx < dist_cell_areas_global_size,
-        "ERROR(%s): %s global id %" XT_INT_FMT " exceeds "
+        "ERROR(%s): %s global id %" YAC_INT_FMT " exceeds "
         "available size of array \"%s\" in file \"%s\" "
-        "(min_global_id %" XT_INT_FMT ")", routine, type, global_cell_ids[i],
+        "(min_global_id %" YAC_INT_FMT ")", routine, type, global_cell_ids[i],
         file_config.varname, file_config.filename, file_config.min_global_id);
       global_idx[j] = idx;
       reorder_idx[j] = i;
@@ -1281,11 +1281,11 @@ struct yac_spmap_cell_area_config * yac_spmap_cell_area_config_file_new_f2c(
   char const * filename, char const * varname, int min_global_id) {
 
   YAC_ASSERT_F(
-    (min_global_id >= XT_INT_MIN) && (min_global_id <= XT_INT_MAX),
+    (min_global_id >= YAC_INT_MIN) && (min_global_id <= YAC_INT_MAX),
     "ERROR(yac_spmap_cell_area_config_file_new_f2c): "
     "min_global_id %d is outside of the valid range "
-    "(%" XT_INT_FMT " <= min_global_id <= %" XT_INT_FMT ")",
-    min_global_id, XT_INT_MIN, XT_INT_MAX);
+    "(%" YAC_INT_FMT " <= min_global_id <= %" YAC_INT_FMT ")",
+    min_global_id, YAC_INT_MIN, YAC_INT_MAX);
 
   return
     yac_spmap_cell_area_config_file_new(

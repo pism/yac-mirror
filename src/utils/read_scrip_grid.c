@@ -548,10 +548,10 @@ static void yac_read_part_scrip_basic_grid_information(
 
 
     YAC_ASSERT_F(
-      (y_dim_len * x_dim_len * crn_dim_len) <= XT_INT_MAX,
+      (y_dim_len * x_dim_len * crn_dim_len) <= YAC_INT_MAX,
       "ERROR(yac_read_part_scrip_basic_grid_information): "
       "number of vertices exceed maximum global id (%zu)",
-      (size_t)XT_INT_MAX);
+      (size_t)YAC_INT_MAX);
 
     // generate global vertex ids
     vertex_ids = xmalloc(num_cells * crn_dim_len * sizeof(*vertex_ids));
@@ -1341,7 +1341,7 @@ static struct point_with_index * remove_duplicated_vertices_(
     sort_array[i].lat = curr_lat;
     sort_array[i].dlon = (*vertex_lon)[i];
     sort_array[i].dlat = (*vertex_lat)[i];
-    sort_array[i].id = (vertex_ids != NULL)?(*vertex_ids)[i]:XT_INT_MAX;
+    sort_array[i].id = (vertex_ids != NULL)?(*vertex_ids)[i]:YAC_INT_MAX;
 
     sort_array[i].i = i;
   }
@@ -1654,7 +1654,7 @@ static void detect_duplicated_cells_parallel(
 
       // fill remaining entries
       for (; j < max_num_vertices_per_cell; ++j)
-        curr_local_cell_to_vertex_ids[j] = XT_INT_MAX;
+        curr_local_cell_to_vertex_ids[j] = YAC_INT_MAX;
 
       curr_local_cell_ids++;
       curr_local_cell_to_vertex_ids += max_num_vertices_per_cell;
@@ -1784,7 +1784,7 @@ static void detect_duplicated_cells_parallel(
       num_duplicated_cells++;
       local_cell_ids[i] = recv_local_cell_ids[pos];
     } else {
-      local_cell_ids[i] = XT_INT_MAX;
+      local_cell_ids[i] = YAC_INT_MAX;
     }
   }
   free(yac_int_buffer);
@@ -1800,7 +1800,7 @@ static void detect_duplicated_cells_parallel(
 
     if (cell_mask[i]) {
 
-      if (local_cell_ids[j] != XT_INT_MAX) {
+      if (local_cell_ids[j] != YAC_INT_MAX) {
         duplicated_cell_idx[k] = i;
         orig_cell_ids[k] = local_cell_ids[j];
         ++k;

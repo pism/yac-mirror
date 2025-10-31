@@ -946,7 +946,7 @@ static size_t match_neigh_answers_with_tgts(
 
     while ((j < num_neighbours) &&
             (neigh_global_ids[j] == curr_global_id)) {
-      neigh_global_ids[j] = XT_INT_MAX;
+      neigh_global_ids[j] = YAC_INT_MAX;
       stencil_indices[j] = i;
       ++match_count;
       ++j;

@@ -5727,7 +5727,7 @@ static void stencil_determine_tgt_global_id_range(
   struct interp_weight_stencil * stencils, size_t stencils_size,
   yac_int * min_tgt_global_id, yac_int * max_tgt_global_id, MPI_Comm comm) {
 
-  yac_int min_max[2] = {XT_INT_MAX, XT_INT_MIN};
+  yac_int min_max[2] = {YAC_INT_MAX, YAC_INT_MIN};
 
   for (size_t i = 0; i < stencils_size; ++i) {
 
@@ -5736,13 +5736,13 @@ static void stencil_determine_tgt_global_id_range(
     if (curr_id > min_max[1]) min_max[1] = curr_id;
   }
 
-  min_max[0] = XT_INT_MAX - min_max[0];
+  min_max[0] = YAC_INT_MAX - min_max[0];
 
   yac_mpi_call(
     MPI_Allreduce(
       MPI_IN_PLACE, min_max, 2, yac_int_dt, MPI_MAX, comm), comm);
 
-  *min_tgt_global_id = XT_INT_MAX - min_max[0];
+  *min_tgt_global_id = YAC_INT_MAX - min_max[0];
   *max_tgt_global_id = min_max[1];
 }
 
@@ -5970,7 +5970,7 @@ static void stencil_xscan_offsets(
 static int global_id_to_address(yac_int global_id) {
 
   YAC_ASSERT(
-    (global_id < INT_MAX) && (global_id != XT_INT_MAX),
+    (global_id < INT_MAX) && (global_id != YAC_INT_MAX),
     "ERROR(global_id_to_address): "
     "a global id cannot be converted into a address; too big")
   return (int)global_id + 1;

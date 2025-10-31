@@ -1338,7 +1338,7 @@ void yac_read_icon_grid_information_parallel_2(
     for (size_t i = 0; i < N; ++i) permutation[i] = i;
     yac_quicksort_index_yac_int_size_t(*vertex_ids, N, permutation);
     // remove duplicated core vertices and count number of cells per vertex
-    yac_int prev_vertex_id = XT_INT_MAX;
+    yac_int prev_vertex_id = YAC_INT_MAX;
     num_core_vertices = 0;
     for (size_t i = 0; i < N; ++i) {
       yac_int curr_vertex_id = (*vertex_ids)[i];
@@ -1373,7 +1373,7 @@ void yac_read_icon_grid_information_parallel_2(
     for (size_t i = 0; i < N; ++i) permutation[i] = i;
     yac_quicksort_index_yac_int_size_t(*edge_ids, N, permutation);
     // remove duplicated core edges and count number of cells per edge
-    yac_int prev_edge_id = XT_INT_MAX;
+    yac_int prev_edge_id = YAC_INT_MAX;
     num_core_edges = 0;
     for (size_t i = 0; i < N; ++i) {
       yac_int curr_edge_id = (*edge_ids)[i];

@@ -364,7 +364,7 @@ static int compare_dist_vertices(const void * a, const void * b) {
 
   if ((ret = ((const struct dist_vertex *)a)->grid_idx -
              ((const struct dist_vertex *)b)->grid_idx)) return ret;
-  if (((const struct dist_vertex *)a)->global_id != XT_INT_MAX)
+  if (((const struct dist_vertex *)a)->global_id != YAC_INT_MAX)
     return
       (((const struct dist_vertex *)a)->global_id >
        ((const struct dist_vertex *)b)->global_id) -
@@ -839,7 +839,7 @@ static void inform_dist_vertex_owners(
     if (global_ids_missing[grid_idx]) {
 
       YAC_ASSERT(
-        num_vertices_per_grid[grid_idx] <= (size_t)XT_INT_MAX,
+        num_vertices_per_grid[grid_idx] <= (size_t)YAC_INT_MAX,
         "ERROR(inform_dist_vertex_owners): global_id out of bounds");
 
       // determine exclusive scan of sum of numbers of unique
@@ -851,7 +851,7 @@ static void inform_dist_vertex_owners(
 
       YAC_ASSERT(
         ((size_t)id_offset + num_vertices_per_grid[grid_idx]) <=
-        (size_t)XT_INT_MAX,
+        (size_t)YAC_INT_MAX,
         "ERROR(inform_dist_vertex_owners): global_id out of bounds")
     }
 
@@ -978,7 +978,7 @@ void yac_proc_sphere_part_new(
             3 * sizeof(vertex_coordinates[i][j][0]));
           dist_vertices[k].grid_idx = i;
           dist_vertices[k].global_id =
-            (global_ids_missing[i])?XT_INT_MAX:global_vertex_ids[i][j];
+            (global_ids_missing[i])?YAC_INT_MAX:global_vertex_ids[i][j];
           dist_vertices[k].num_owners = 1;
         }
       }

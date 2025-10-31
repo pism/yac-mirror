@@ -280,7 +280,7 @@ void yac_read_exodus_grid_information_parallel(
     for (size_t i = 0; i < N; ++i) permutation[i] = i;
     yac_quicksort_index_yac_int_size_t(*node_ids, N, permutation);
     // remove duplicated core nodes and count number of elements per node
-    yac_int prev_node_id = XT_INT_MAX;
+    yac_int prev_node_id = YAC_INT_MAX;
     num_core_nodes = 0;
     for (size_t i = 0; i < N; ++i) {
       yac_int curr_node_id = (*node_ids)[i];
