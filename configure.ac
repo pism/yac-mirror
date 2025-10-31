@@ -1080,9 +1080,9 @@ AS_CASE([$YAC_INT],
 AC_DEFINE_UNQUOTED([YAC_INT],[$YAC_INT],[Type to use for enumeration of distributed elements.])
 AC_DEFINE_UNQUOTED([YAC_INT_MPIDT],[$YAC_INT_MPIDT],[MPI Datatype for type for enumeration of distributed elements.])
 AC_DEFINE_UNQUOTED([YAC_UINT_MPIDT],[$YAC_UINT_MPIDT],[MPI Datatype for type for counts of distributed elements.])
-AC_DEFINE_UNQUOTED([CONF_YAC_INT_MAX],[$YAC_INT_MAX],[Maximal value for YAC_INT])
-AC_DEFINE_UNQUOTED([CONF_YAC_INT_MIN],[$YAC_INT_MIN],[Minimal value for YAC_INT])
-AC_DEFINE_UNQUOTED([CONF_YAC_INT_FMT],[$YAC_INT_FMT],[printf(3) format string for YAC_INT])
+AC_DEFINE_UNQUOTED([YAC_INT_MAX],[$YAC_INT_MAX],[Maximal value for YAC_INT])
+AC_DEFINE_UNQUOTED([YAC_INT_MIN],[$YAC_INT_MIN],[Minimal value for YAC_INT])
+AC_DEFINE_UNQUOTED([YAC_INT_FMT],[$YAC_INT_FMT],[printf(3) format string for YAC_INT])
 
 # Fortran support
 AS_VAR_IF([enable_fortran_bindings], [yes],
