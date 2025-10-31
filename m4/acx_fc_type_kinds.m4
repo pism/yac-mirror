@@ -2,6 +2,9 @@ dnl acx_fc_type_kinds.m4 --- check availability of a fortran type (kind)
 dnl
 dnl Copyright  (C)  2010  Thomas Jahns <jahns@dkrz.de>
 dnl
+dnl
+dnl SPDX-License-Identifier: BSD-3-Clause
+dnl
 dnl Version: 1.0
 dnl Keywords: configure configure.ac autotools fortran type check
 dnl Author: Thomas Jahns <jahns@dkrz.de>

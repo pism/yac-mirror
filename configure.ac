@@ -1033,7 +1033,7 @@ AS_VAR_IF([enable_python_bindings], [yes],
 # enable user to select an alternative enumeration type in case
 # 2^31 elements isn't enough or too much
 # This implementation is based on the --with-idxtype functionality
-# from YAXT (https://www.dkrz.de/redmine/projects/yaxt)
+# from YAXT (https://gitlab.dkrz.de/dkrz-sw/yaxt)
 # Copyright (C) 2019 Thomas Jahns <jahns@dkrz.de>, DKRZ GmbH
 # Used under BSD-3-Clause license
 AC_ARG_WITH([global-id-type],

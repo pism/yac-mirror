@@ -2,6 +2,8 @@ dnl asx_unset.m4 --- unset a shell variable
 dnl
 dnl Copyright  (C)  2010  Thomas Jahns <jahns@dkrz.de>
 dnl
+dnl SPDX-License-Identifier: BSD-3-Clause
+dnl
 dnl Version: 1.0
 dnl Keywords:
 dnl Author: Thomas Jahns <jahns@dkrz.de>

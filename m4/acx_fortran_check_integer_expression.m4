@@ -1,6 +1,8 @@
 dnl
 dnl Copyright  (C)  2019  Thomas Jahns <jahns@dkrz.de>
 dnl
+dnl SPDX-License-Identifier: BSD-3-Clause
+dnl
 dnl Version: 1.0
 dnl Keywords: configure configure.ac autotools
 dnl Author: Thomas Jahns <jahns@dkrz.de>
