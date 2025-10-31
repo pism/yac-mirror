@@ -2,14 +2,12 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
-#ifdef HAVE_CONFIG_H
-! Get the definition of the 'YAC_MPI_FINT_FC_KIND' macro.
-#include "config.h"
-#endif
+! Get Fortran-specific feature definitions
+#include "yac_fc_feature_defs.inc"
 
 module yac
-  use, intrinsic :: iso_c_binding, only : c_int, c_long, &
-                                        & c_long_long, c_short, c_char
+  use, intrinsic :: iso_c_binding, only : YAC_INT_FC_KIND, &
+                                          YAC_MPI_FINT_FC_KIND
 
   !----------------------------------------------------------------------
   !>
@@ -21,6 +19,7 @@ module yac
 
   integer, parameter :: YAC_MAX_CHARLEN = 132
   integer, parameter :: YAC_MPI_FINT_KIND = YAC_MPI_FINT_FC_KIND
+  integer, parameter :: YAC_INT_KIND = YAC_INT_FC_KIND
   double precision, parameter :: YAC_FRAC_MASK_NO_VALUE = 133713371337.0d0
 
   !----------------------------------------------------------------------

@@ -8,6 +8,7 @@
 #include "basic_grid_data.h"
 #include "location.h"
 #include "field_data.h"
+#include "yac_mpi.h"
 
 // YAC PUBLIC HEADER START
 

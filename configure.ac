@@ -1,4 +1,5 @@
 # Copyright (c) 2024 The YAC Authors
+# Portions based on YAXT configure.ac, Copyright (c) 2019 Thomas Jahns <jahns@dkrz.de>, DKRZ GmbH
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
@@ -38,6 +39,9 @@ AC_DEFINE([YAC_VERSION_PATCH], [m4_argn([3], yac_version)], [YAC patch version])
 AC_DEFINE_UNQUOTED([YAC_VERSION_TWEAK],
   ["m4_argn([4], yac_version)"], [YAC tweak version])
 AC_DEFINE_UNQUOTED([YAC_VERSION], ["$PACKAGE_VERSION"], [YAC version])
+
+dnl Initialize Fortran feature definitions variable
+YAC_FC_FEATURE_DEFS=""
 
 dnl Enable silent rules by default with a workaround for the case when the
 dnl version constraint above is relaxed:
@@ -1026,6 +1030,75 @@ AS_VAR_IF([enable_python_bindings], [yes],
      python/setup.py
 ])])
 
+# enable user to select an alternative enumeration type in case
+# 2^31 elements isn't enough or too much
+# This implementation is based on the --with-idxtype functionality
+# from YAXT (https://www.dkrz.de/redmine/projects/yaxt)
+# Copyright (C) 2019 Thomas Jahns <jahns@dkrz.de>, DKRZ GmbH
+# Used under BSD-3-Clause license
+AC_ARG_WITH([global-id-type],
+  AS_HELP_STRING([--with-global-id-type],[select type to use for global index values @<:@default=int@:>@]),
+  [YAC_INT=$withval
+   AC_COMPILE_IFELSE([AC_LANG_PROGRAM(,[[char a[((($YAC_INT)-1)<0)];
+char b[($YAC_INT)((-($YAC_INT)-0.5)+1.5)]]])],,
+     [AC_MSG_ERROR([Selected index type not compilable or unsigned])])],
+  [YAC_INT=int])
+
+# Set type-specific properties
+AS_CASE([$YAC_INT],
+  [int], [YAC_INT_MPIDT=MPI_INT
+         YAC_UINT_MPIDT=MPI_UNSIGNED
+         YAC_INT_MAX=INT_MAX
+         YAC_INT_MIN=INT_MIN
+         YAC_INT_FMT='"d"'
+         YAC_INT_FC_KIND=c_int
+         AC_CHECK_SIZEOF([int])],
+  [long], [YAC_INT_MPIDT=MPI_LONG
+          YAC_UINT_MPIDT=MPI_UNSIGNED_LONG
+          YAC_INT_MAX=LONG_MAX
+          YAC_INT_MIN=LONG_MIN
+          YAC_INT_FMT='"ld"'
+          YAC_INT_FC_KIND=c_long
+          AC_CHECK_SIZEOF([long])],
+  [short], [YAC_INT_MPIDT=MPI_SHORT
+           YAC_UINT_MPIDT=MPI_UNSIGNED_SHORT
+           YAC_INT_MAX=SHRT_MAX
+           YAC_INT_MIN=SHRT_MIN
+           YAC_INT_FMT='"hd"'
+           YAC_INT_FC_KIND=c_short
+           AC_CHECK_SIZEOF([short])],
+  ["long long"], [YAC_INT_MPIDT=MPI_LONG_LONG
+                 YAC_UINT_MPIDT=MPI_UNSIGNED_LONG_LONG
+                 YAC_INT_MAX=LLONG_MAX
+                 YAC_INT_MIN=LLONG_MIN
+                 YAC_INT_FMT='"lld"'
+                 YAC_INT_FC_KIND=c_long_long
+                 AC_CHECK_SIZEOF([long long])],
+  [AC_MSG_ERROR([Invalid type selected for YAC_INT: $YAC_INT. Supported: int, long, short, "long long"])])
+
+# Define the main macros
+AC_DEFINE_UNQUOTED([YAC_INT],[$YAC_INT],[Type to use for enumeration of distributed elements.])
+AC_DEFINE_UNQUOTED([YAC_INT_MPIDT],[$YAC_INT_MPIDT],[MPI Datatype for type for enumeration of distributed elements.])
+AC_DEFINE_UNQUOTED([YAC_UINT_MPIDT],[$YAC_UINT_MPIDT],[MPI Datatype for type for counts of distributed elements.])
+AC_DEFINE_UNQUOTED([CONF_YAC_INT_MAX],[$YAC_INT_MAX],[Maximal value for YAC_INT])
+AC_DEFINE_UNQUOTED([CONF_YAC_INT_MIN],[$YAC_INT_MIN],[Minimal value for YAC_INT])
+AC_DEFINE_UNQUOTED([CONF_YAC_INT_FMT],[$YAC_INT_FMT],[printf(3) format string for YAC_INT])
+
+# Fortran support
+AS_VAR_IF([enable_fortran_bindings], [yes],
+  [AC_DEFINE_UNQUOTED([YAC_INT_FC_KIND],[$YAC_INT_FC_KIND],[Fortran kind type parameter for YAC_INT])
+   
+   # Generate Fortran feature definitions
+   AS_CASE([$YAC_INT],
+     [int], [yac_sizeof_var=ac_cv_sizeof_int],
+     [long], [yac_sizeof_var=ac_cv_sizeof_long],
+     [short], [yac_sizeof_var=ac_cv_sizeof_short],
+     ["long long"], [yac_sizeof_var=ac_cv_sizeof_long_long])
+   
+   YAC_FC_FEATURE_DEFS="$YAC_FC_FEATURE_DEFS
+@%:@define YAC_INT_FC_KIND $YAC_INT_FC_KIND
+@%:@define YAC_MPI_FINT_FC_KIND $YAC_MPI_FINT_FC_KIND"])
+
 AC_CONFIG_FILES([
   tests/core/test_basic_grid_parallel.sh
   tests/core/test_collection_selection.sh
@@ -1093,5 +1166,10 @@ AC_CONFIG_FILES([
   tests/utils/Makefile
   tools/Makefile
 ])
+
+dnl Output YAC_FC_FEATURE_DEFS for Fortran bindings
+AC_SUBST([YAC_FC_FEATURE_DEFS])
+AM_SUBST_NOTMAKE([YAC_FC_FEATURE_DEFS])
+AC_CONFIG_FILES([include/yac_fc_feature_defs.inc])
 
 AC_OUTPUT

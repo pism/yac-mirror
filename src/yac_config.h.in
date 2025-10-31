@@ -28,4 +28,7 @@ SPDX-License-Identifier: BSD-3-Clause
 /* Enable OpenMP support */
 #undef YAC_OPENMP_ENABLED
 
+/* Global index type */
+#undef YAC_INT
+
 #endif

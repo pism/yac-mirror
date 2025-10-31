@@ -7,9 +7,9 @@
 
 #include <stddef.h>
 #include <mpi.h>
-#include <yaxt.h>
 
 #include "yac_version_check.h"
+#include "yac_config.h"
 
 extern int const YAC_LOCATION_CELL;
 extern int const YAC_LOCATION_CORNER;
@@ -96,8 +96,8 @@ extern int const YAC_WGT_ON_EXISTING_OVERWRITE; //!< overwrite existing weight f
 
 #define YAC_MAX_CHARLEN (132)
 
-// idxtype from yaxt as global id type in yac
-typedef Xt_int yac_int;
+// Global index type for YAC
+typedef YAC_INT yac_int;
 
 /* -----------------------------------------------------------------------------
 

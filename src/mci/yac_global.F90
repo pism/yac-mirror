@@ -635,6 +635,8 @@ subroutine yac_fmpi_handshake ( comm, group_names, group_comms )
   use, intrinsic :: iso_c_binding, only : c_ptr, c_null_char, c_loc
   use yac, dummy => yac_fmpi_handshake
 
+  use, intrinsic :: iso_c_binding, only : c_char
+
   implicit none
 
   interface
@@ -9445,7 +9447,8 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   scale_factor, scale_summand, src_mask_names, tgt_mask_name, &
   yaxt_exchanger_name, collection_indices, use_raw_exchange)
 
-  use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_null_ptr, c_loc
+  use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_null_ptr, &
+                                          c_loc, c_char
   use yac, dummy => yac_fdef_couple
   use mo_yac_iso_c_helpers
 
@@ -9685,7 +9688,8 @@ subroutine yac_fdef_couple_instance( instance_id,  &
      yaxt_exchanger_name, collection_indices,      &
      use_raw_exchange )
 
-  use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_null_ptr, c_loc
+  use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, &
+                                          c_null_ptr, c_loc, c_char
   use yac, dummy => yac_fdef_couple_instance
   use mo_yac_iso_c_helpers
 

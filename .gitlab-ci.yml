@@ -759,6 +759,9 @@ test_levante_gcc_matrix:
         CFLAGS: -O2 -g -Wall -fsignaling-nans
         FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds
         OMP_NUM_THREADS: 4
+      - NAME: global_id_long
+        CFLAGS: -O2 -g -Wall -fsignaling-nans
+        FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds
   script:
     - echo "Running job $NAME"
     - test -f ./configure || ./autogen.sh

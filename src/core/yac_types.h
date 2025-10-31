@@ -9,11 +9,11 @@
 
 #include <stddef.h>
 
-#include <yaxt.h>
+#include "config.h"
 
-// idxtype from yaxt as global id type in yac
-typedef Xt_int yac_int;
-#define yac_int_dt Xt_int_dt
+// Global index type for YAC
+typedef YAC_INT yac_int;
+#define yac_int_dt YAC_INT_MPIDT
 
 // types for 3D coordinate arrays
 typedef double(*yac_coordinate_pointer)[3];
