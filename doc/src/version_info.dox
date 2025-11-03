@@ -7,7 +7,7 @@
 
 \tableofcontents
 
-\section develop Developemnt
+\section version_3_11_0 Version 3.11.0 (Nov 2025)
 
 - adds support for collection selections
   ([merge request 420](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/420)),
