@@ -1143,6 +1143,11 @@ AC_CONFIG_FILES([
   python/Makefile
   src/Makefile
   src/core/Makefile
+  src/core/grids/Makefile
+  src/core/interpolation/Makefile
+  src/core/interpolation/methods/Makefile
+  src/core/interpolation/operators/Makefile
+  src/core/ppm/Makefile
   src/mci/Makefile
   src/pkgconfig/Makefile
   src/pkgconfig/yac-core-uninstalled.pc

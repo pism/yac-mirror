@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+SUBDIRS = grids interpolation ppm
+
 lib_LIBRARIES = libyac_core.a
 
 nodist_include_HEADERS = \
@@ -23,10 +25,6 @@ endif ENABLE_FORTRAN_BINDINGS
 libyac_core_a_SOURCES = \
     area.c \
     area.h \
-    grids/basic_grid.c \
-    grids/basic_grid.h \
-    grids/basic_grid_data.c \
-    grids/basic_grid_data.h \
     bnd_circle.c \
     bnd_triangle.c \
     check_overlap.c \
@@ -35,9 +33,6 @@ libyac_core_a_SOURCES = \
     collection_selection.c \
     collection_selection.h \
     collection_selection_internal.h \
-    grids/dist_grid.c \
-    grids/dist_grid.h \
-    grids/dist_grid_internal.h \
     ensure_array_size.c \
     ensure_array_size.h \
     feenableexcept.h \
@@ -46,71 +41,6 @@ libyac_core_a_SOURCES = \
     field_data_set.c \
     field_data_set.h \
     geometry.h \
-    grids/grid_cell.c \
-    grids/grid_cell.h \
-    grids/grid_curve2d.c \
-    grids/grid_cloud.c \
-    grids/grid_reg2d.c \
-    grids/grid_reg2d_common.c \
-    grids/grid_reg2d_common.h \
-    grids/grid_reg2d_rot.c \
-    grids/grid_unstruct.c \
-    interpolation/interp_grid.c \
-    interpolation/interp_grid.h \
-    interpolation/interp_grid_internal.h \
-    interpolation/methods/interp_method.c \
-    interpolation/methods/interp_method.h \
-    interpolation/methods/interp_method_avg.c \
-    interpolation/methods/interp_method_avg.h \
-    interpolation/methods/interp_method_callback.c \
-    interpolation/methods/interp_method_callback.h \
-    interpolation/methods/interp_method_check.c \
-    interpolation/methods/interp_method_check.h \
-    interpolation/methods/interp_method_conserv.c \
-    interpolation/methods/interp_method_conserv.h \
-    interpolation/methods/interp_method_creep.c \
-    interpolation/methods/interp_method_creep.h \
-    interpolation/methods/interp_method_file.c \
-    interpolation/methods/interp_method_file.h \
-    interpolation/methods/interp_method_fixed.c \
-    interpolation/methods/interp_method_fixed.h \
-    interpolation/methods/interp_method_hcsbb.c \
-    interpolation/methods/interp_method_hcsbb.h \
-    interpolation/methods/interp_method_internal.h \
-    interpolation/methods/interp_method_ncc.c \
-    interpolation/methods/interp_method_ncc.h \
-    interpolation/methods/interp_method_nnn.c \
-    interpolation/methods/interp_method_nnn.h \
-    interpolation/methods/interp_method_spmap.c \
-    interpolation/methods/interp_method_spmap.h \
-    interpolation/operators/interp_operator.c \
-    interpolation/operators/interp_operator.h \
-    interpolation/operators/interp_operator_internal.h \
-    interpolation/operators/interp_operator_direct.c \
-    interpolation/operators/interp_operator_direct.h \
-    interpolation/operators/interp_operator_direct_mf.c \
-    interpolation/operators/interp_operator_direct_mf.h \
-    interpolation/operators/interp_operator_fixed.c \
-    interpolation/operators/interp_operator_fixed.h \
-    interpolation/operators/interp_operator_sum_mvp_at_src.c \
-    interpolation/operators/interp_operator_sum_mvp_at_src.h \
-    interpolation/operators/interp_operator_sum_mvp_at_tgt.c \
-    interpolation/operators/interp_operator_sum_mvp_at_tgt.h \
-    interpolation/interp_stack_config.c \
-    interpolation/interp_stack_config.h \
-    interpolation/interp_weights.c \
-    interpolation/interp_weights.h \
-    interpolation/interp_weights_internal.h \
-    interpolation/interpolation.c \
-    interpolation/interpolation.h \
-    interpolation/interpolation_exchange.c \
-    interpolation/interpolation_exchange.h \
-    interpolation/interpolation_gen_config.c \
-    interpolation/interpolation_gen_config.h \
-    interpolation/interpolation_gen_config_internal.h \
-    interpolation/interpolation_internal.h \
-    interpolation/interpolation_utils.c \
-    interpolation/interpolation_utils.h \
     intersection.c \
     interval_tree.c \
     interval_tree.h \
@@ -121,12 +51,6 @@ libyac_core_a_SOURCES = \
     mergesort.c \
     point_selection.c \
     point_selection.h \
-    ppm/core.c \
-    ppm/core.h \
-    ppm/ppm_xfuncs.h \
-    ppm/symprefix.h \
-    ppm/xmalloc.c \
-    ppm/xstdio.c \
     proc_sphere_part.c \
     proc_sphere_part.h \
     quicksort.c \
@@ -242,6 +166,20 @@ manifest.txt: $(libyac_core_a_OBJECTS)
 MOSTLYCLEANFILES = manifest.txt
 
 endif ENABLE_DEPRECATED
+
+manifests = \
+    manifest.txt \
+    grids/manifest.txt \
+    interpolation/manifest.txt \
+    interpolation/operators/manifest.txt \
+    interpolation/methods/manifest.txt \
+    ppm/manifest.txt
+
+
+libyac_core.a: $(manifests)
+	$(AM_V_at)-rm -f $@
+	$(AM_V_AR)$(AR) $(ARFLAGS) $@ `cat $(manifests)`
+	$(AM_V_at)$(RANLIB) $@
 
 all_local += yac_core.h
 

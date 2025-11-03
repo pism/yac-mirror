@@ -1,0 +1,59 @@
+# Copyright (c) 2024 The YAC Authors
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+noinst_LIBRARIES = libyac_core_interp_methods.a
+
+libyac_core_interp_methods_a_SOURCES = \
+    interp_method.c \
+    interp_method.h \
+    interp_method_avg.c \
+    interp_method_avg.h \
+    interp_method_callback.c \
+    interp_method_callback.h \
+    interp_method_check.c \
+    interp_method_check.h \
+    interp_method_conserv.c \
+    interp_method_conserv.h \
+    interp_method_creep.c \
+    interp_method_creep.h \
+    interp_method_file.c \
+    interp_method_file.h \
+    interp_method_fixed.c \
+    interp_method_fixed.h \
+    interp_method_hcsbb.c \
+    interp_method_hcsbb.h \
+    interp_method_internal.h \
+    interp_method_ncc.c \
+    interp_method_ncc.h \
+    interp_method_nnn.c \
+    interp_method_nnn.h \
+    interp_method_spmap.c \
+    interp_method_spmap.h
+
+AM_CPPFLAGS = \
+    -I$(top_builddir)/src \
+    -I$(top_srcdir)/src/core \
+    -I$(top_srcdir)/src/core/interpolation \
+    -I$(top_srcdir)/src/core/interpolation/methods
+
+AM_CFLAGS = \
+    $(PIC_CFLAGS) \
+    $(OPENMP_CFLAGS) \
+    $(MPI_CFLAGS) \
+    $(YAXT_CFLAGS) \
+    $(NETCDF_CFLAGS) \
+    $(LAPACK_CFLAGS)
+
+all_local = manifest.txt
+
+manifest.txt: $(libyac_core_interp_methods_a_OBJECTS)
+	$(AM_V_GEN):;{ \
+	  for obj in $(libyac_core_interp_methods_a_OBJECTS); do \
+	    echo "$(abs_builddir)/$$obj"; \
+	  done; \
+	} >$@
+
+MOSTLYCLEANFILES = manifest.txt
+
+all-local: $(all_local)

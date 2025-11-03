@@ -47,7 +47,7 @@ config.status
 /**/python/yac/*
 /**/python/yac_pyx.c
 /**/python/src/core_pyx.c
-/**/src/*/manifest.txt
+/**/src/**/manifest.txt
 /**/src/core/yac_core.h
 /**/src/utils/yac_utils.h
 
