@@ -5969,10 +5969,12 @@ static void stencil_xscan_offsets(
 
 static int global_id_to_address(yac_int global_id) {
 
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     (global_id < INT_MAX) && (global_id != YAC_INT_MAX),
     "ERROR(global_id_to_address): "
-    "a global id cannot be converted into a address; too big")
+    "a global id (%" YAC_INT_FMT ") cannot be converted into a address; "
+    "too big (> %d)",
+    global_id, INT_MAX);
   return (int)global_id + 1;
 }
 
