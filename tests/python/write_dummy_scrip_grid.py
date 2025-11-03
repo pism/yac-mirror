@@ -1,3 +1,14 @@
+#!/usr/bin/env python3
+
+# Copyright (c) 2025 The YAC Authors
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+##
+# @file write_dummy_scrip_grid.py
+# @test
+# utility for writing a dummy scrip file
+
 from netCDF4 import Dataset
 import numpy as np
 
