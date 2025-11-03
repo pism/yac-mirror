@@ -303,6 +303,7 @@ include:
     - >
       $PYVENV/bin/python -m pip install --verbose --no-cache-dir
       -r $CI_PROJECT_DIR/python/requirements.txt
+    - find $PYVENV -depth -name "__pycache__" -exec rm -rf "{}" \;
     - test none = $CACHE_KEY || touch $PYVENV/$CACHE_KEY
   artifacts:
     paths:
