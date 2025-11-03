@@ -61,12 +61,12 @@ def write_dummy_scrip_grid_file(grid_name, grid_filename, mask_filename,
 
     # ===== Vectorized coordinate computation =====
     # Edges
-    lon_edges = lon_range[0] + (lon_range[1] - lon_range[0]) * np.linspace(0, num_lon, num_lon + 1) / num_lon
-    lat_edges = lat_range[0] + (lat_range[1] - lat_range[0]) * np.linspace(0, num_lat, num_lat + 1) / num_lat
+    lon_verts = lon_range[0] + (lon_range[1] - lon_range[0]) * np.linspace(0, num_lon, num_lon + 1) / num_lon
+    lat_verts = lat_range[0] + (lat_range[1] - lat_range[0]) * np.linspace(0, num_lat, num_lat + 1) / num_lat
 
     # Cell centers
-    lon_centers = 0.5 * (lon_edges[:-1] + lon_edges[1:])
-    lat_centers = 0.5 * (lat_edges[:-1] + lat_edges[1:])
+    lon_centers = 0.5 * (lon_verts[:-1] + lon_verts[1:])
+    lat_centers = 0.5 * (lat_verts[:-1] + lat_verts[1:])
 
     # Meshgrid for center coordinates
     lon_center_grid, lat_center_grid = np.meshgrid(lon_centers, lat_centers)
@@ -77,9 +77,9 @@ def write_dummy_scrip_grid_file(grid_name, grid_filename, mask_filename,
 
     if with_corners:
         # Meshgrid for edges
-        lon_left, lat_bottom = np.meshgrid(lon_edges[:-1], lat_edges[:-1])
-        lon_right, _ = np.meshgrid(lon_edges[1:], lat_edges[:-1])
-        _, lat_top = np.meshgrid(lon_edges[:-1], lat_edges[1:])
+        lon_left, lat_bottom = np.meshgrid(lon_verts[:-1], lat_verts[:-1])
+        lon_right, _ = np.meshgrid(lon_verts[1:], lat_verts[:-1])
+        _, lat_top = np.meshgrid(lon_verts[:-1], lat_verts[1:])
 
         cla = np.zeros((4, num_lat, num_lon))
         clo = np.zeros((4, num_lat, num_lon))
