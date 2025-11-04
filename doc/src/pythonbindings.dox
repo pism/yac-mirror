@@ -9,30 +9,37 @@
 For a module reference see @ref yac.
 
 This package provides Python bindings for the YAC coupler. They are
-generated using cython and can be enabled with the
+generated using [cython](https://cython.org/) and can be enabled with the
 `--enable-python-bindings` configure flag. This enables the configure checks,
 the compilation of the Python extension module (.so file) and the
 corresponding tests.
 Hard dependencies for the Python bindings are the packages
-- `cython`
-- `numpy`
+- [`cython`](https://cython.org/)
+- [`numpy`](https://numpy.org/)
 
-For the test suite also `matplotlib` are recommended.
-For the function `Component.comp_comm` and `get_comps_comm` the module
-`mpi4py` is required. `mpi4py` must be compiled with the same MPI version
-as YAC to function properly. To convert the iso8601 date/time strings
-returned by YAC functions, e.g. `YAC.start_datetime` to a Python datetime
-format we recommend [isodate](https://github.com/gweis/isodate/) or the
-Python bindings of [mtime](https://gitlab.dkrz.de/icon-libraries/libmtime).
-All packages (except for mtime) can be installed by `pip`.
+For full functionality and the test suite, we recommend using
+- [`mpi4py`](https://mpi4py.readthedocs.io/en/stable/)
+- [`matplotlib`](https://matplotlib.org/)
+- [`netCDF4`](https://unidata.github.io/netcdf4-python/)
+- [`scipy`](https://scipy.org/)
+- [`isodate`](https://github.com/gweis/isodate/) or [`mtime`](https://gitlab.dkrz.de/icon-libraries/libmtime)
+- [`uxarray`](https://uxarray.readthedocs.io/en/latest/)
 
-To use the Python bindings in a Python program, add the path
-containing the Python extension module file to the `PYTHONPATH`
-environment variable. To install yac into a virtual environment set
-the `--prefix` during configuration (`./configure`) to the directory
-of the `venv` and execute `make install`. E.g.\ to setup a fresh venv,
-install all python dependencies and install yac you can use the
-following snippet:
+The function `Component.comp_comm` and `get_comps_comm` require the `mpi4py`
+module, which must be compiled with the same MPI version as YAC for proper
+functionality. To convert ISO8601 date/time strings returned by YAC functions,
+such as `YAC.start_datetime`, we recommend the `isodate` library
+([https://github.com/gweis/isodate/](https://github.com/gweis/isodate/)) or the
+Python bindings of `mtime`
+([https://gitlab.dkrz.de/icon-libraries/libmtime](https://gitlab.dkrz.de/icon-libraries/libmtime)). All
+packages (except `mtime`) can be installed using `pip`.
+
+To use the Python bindings in a Python program, add the path containing the
+Python extension module file to the `PYTHONPATH` environment variable. To
+install yac into a virtual environment set the `--prefix` during configuration
+(`./configure`) to the directory of the `venv` and execute `make install`. E.g.\
+to setup a fresh venv, install all python dependencies and install yac you can
+use the following snippet:
 
 \code{.sh}
 #setup venv
@@ -115,9 +122,52 @@ Note: The Python binding coroutines do not depend on `asyncio` and can
 also be used with other coroutine frameworks.
 
 \section python_logging Logging
-Built-in the Python `logging` package into the Python bindings.
-Most log records are triggered on the level `DEBUG`.
-Note that due to a limitation in `cython` the stack information that is passed to the logger is wrong (i.e. filename, module, etc.)
+The Python `logging` package has been integrated
+into the Python bindings. Most log records are generated at the `DEBUG`
+level. Please note that a limitation in `cython` results in inaccurate stack
+information passed to the logger (specifically, incorrect filenames and module
+names).
+
+To enable debug messages, use the following code:
+
+\code{.py}
+import logging
+
+logging.basicConfig(level=logging.WARNING, format=f'%(name)s rank={rank} - %(levelname)s - %(message)s')
+logging.getLogger("yac").setLevel(logging.DEBUG)
+\endcode
+
+This will print warnings from all packages and all logging messages from the `yac` module.
+
+\section mpi4py Using mpi4py with yac
+Installing `mpi4py` can be challenging, so we recommend against installing it
+when using YAC. However, if you require manual MPI communication, you can
+utilize `mpi4py`. To do this, it’s crucial to build `mpi4py` using the same MPI
+implementation as YAC. Within a virtual environment (venv), this can be
+accomplished by configuring the necessary compilers (e.g., loading a module or
+spack package) and then installing `mpi4py` with pip. For example, on Levante:
+
+```sh
+spack load openmpi/mnm
+pip install --no-binary --no-cache-dir mpi4py
+```
+
+The `--no-binary` flag instructs pip to build the package from source.
+
+See also the [mpi4py documentation](https://mpi4py.readthedocs.io/en/stable/install.html).
+
+\subsection Using OpenMPI 5 with yac
+
+OpenMPI version 5 requires that `libmpi.so` be loaded with the `RTLD_GLOBAL`
+flag when loaded dynamically using `dlopen` (as is the case when using
+Python). Currently, YAC does not handle this scenario, which can cause issues
+such as segmentation faults. The simplest solution is to use `mpi4py` (built
+against the compatible OpenMPI version) and import it before YAC. `mpi4py`
+automatically manages this requirement, ensuring that `libmpi.so` is properly
+loaded for YAC. We are actively working on a more robust solution for this
+situation.
+
+See also [OpenMPI documentation](https://docs.open-mpi.org/en/v5.0.x/tuning-apps/dynamic-loading.html).
 
 \section python_examples Python Examples
 In the examples directory a framework of classes can be found that
