@@ -95,3 +95,5 @@ yac-*.tar.gz
 # VSCode files
 .vscode
 
+# Python artifacts
+__pycache__
