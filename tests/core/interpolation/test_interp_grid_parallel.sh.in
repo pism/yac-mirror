@@ -9,4 +9,4 @@
 
 GRID_DIR=@abs_top_builddir@/grids/
 
-@MPI_LAUNCH@ -n 4 ./interpolation/test_interp_grid_parallel.x $GRID_DIR
+@MPI_LAUNCH@ -n 4 ./test_interp_grid_parallel.x $GRID_DIR

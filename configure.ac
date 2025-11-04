@@ -1156,6 +1156,10 @@ AC_CONFIG_FILES([
   tests/Makefile
   tests/common/Makefile
   tests/core/Makefile
+  tests/core/grids/Makefile
+  tests/core/interpolation/Makefile
+  tests/core/interpolation/methods/Makefile
+  tests/core/interpolation/operators/Makefile
   tests/mci/Makefile
   tests/python/Makefile
   tests/tools/Makefile

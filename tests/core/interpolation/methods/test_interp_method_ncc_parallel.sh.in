@@ -7,4 +7,4 @@
 @TEST_MPI_FALSE@exit 77
 @HAVE_NETCDF_FALSE@exit 77
 
-@MPI_LAUNCH@ -n 3 ./interpolation/methods/test_interp_method_ncc_parallel.x
+@MPI_LAUNCH@ -n 3 ./test_interp_method_ncc_parallel.x

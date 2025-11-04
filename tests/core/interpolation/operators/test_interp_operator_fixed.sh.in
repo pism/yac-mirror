@@ -8,4 +8,4 @@ set -e
 
 @TEST_MPI_FALSE@exit 77
 
-@MPI_LAUNCH@ -n 2 ./interpolation/operators/test_interp_operator_fixed.x
+@MPI_LAUNCH@ -n 2 ./test_interp_operator_fixed.x
