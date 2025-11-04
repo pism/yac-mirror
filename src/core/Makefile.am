@@ -154,6 +154,8 @@ $(mo_yac_core_mod): yac_core_deprecated.$(OBJEXT)
 
 endif ENABLE_FORTRAN_BINDINGS
 
+endif ENABLE_DEPRECATED
+
 all_local += manifest.txt
 
 manifest.txt: $(libyac_core_a_OBJECTS)
@@ -164,8 +166,6 @@ manifest.txt: $(libyac_core_a_OBJECTS)
 	} >$@
 
 MOSTLYCLEANFILES = manifest.txt
-
-endif ENABLE_DEPRECATED
 
 manifests = \
     manifest.txt \

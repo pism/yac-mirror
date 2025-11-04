@@ -14,7 +14,14 @@ lib_LIBRARIES = libyac.a
 # Keep 'make dist' working:
 nodist_libyac_a_SOURCES = libyac.c
 
-manifests = core/manifest.txt mci/manifest.txt
+manifests = \
+	core/manifest.txt \
+	core/grids/manifest.txt \
+	core/interpolation/manifest.txt \
+	core/interpolation/operators/manifest.txt \
+	core/interpolation/methods/manifest.txt \
+	core/ppm/manifest.txt \
+	mci/manifest.txt
 
 libyac.a: $(manifests)
 	$(AM_V_at)-rm -f $@
