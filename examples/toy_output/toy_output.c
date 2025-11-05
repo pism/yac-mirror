@@ -70,7 +70,7 @@ int main(int argc, char** argv){
   }
   double* y_cells = malloc(nbr_cells[1]*sizeof(*y_cells));
   for(int i = 0; i<nbr_cells[1]; ++i){
-    y_cells[i] = -0.5*M_PI + (((double)i) + 0.5)*M_PI/nbr_vertices[1];
+    y_cells[i] = -0.5*M_PI + (((double)i) + 0.5)*M_PI/nbr_cells[1];
   }
   int point_id;
   yac_cdef_points_reg2d( grid_id,
