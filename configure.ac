@@ -396,13 +396,12 @@ AM_CONDITIONAL([TEST_MPI], [AS_VAR_TEST_SET([acx_cv_prog_mpirun])])
 
 AS_VAR_IF([enable_fortran_bindings], [yes],
   [TJ_FIND_TYPE([MPI_Fint], [], [[#include <mpi.h>]],
-     [int long 'long long' short],
+     [int long 'long long'],
      [AS_CASE([$tj_cv_c_type_MPI_Fint],
         [int], [YAC_MPI_FINT_MAX=INT_MAX; YAC_MPI_FINT_FC_KIND=c_int],
         [long], [YAC_MPI_FINT_MAX=LONG_MAX; YAC_MPI_FINT_FC_KIND=c_long],
         ['long long'], [YAC_MPI_FINT_MAX=LLONG_MAX
                         YAC_MPI_FINT_FC_KIND=c_long_long],
-        [short], [YAC_MPI_FINT_MAX=SHRT_MAX; YAC_MPI_FINT_FC_KIND=c_short],
         [AC_MSG_ERROR(
            [unexpected matching typedef '$tj_cv_c_type_MPI_Fint' for dnl
 MPI_Fint])])
@@ -1031,7 +1030,7 @@ AS_VAR_IF([enable_python_bindings], [yes],
 ])])
 
 # enable user to select an alternative enumeration type in case
-# 2^31 elements isn't enough or too much
+# 2^31 elements isn't enough
 # This implementation is based on the --with-idxtype functionality
 # from YAXT (https://gitlab.dkrz.de/dkrz-sw/yaxt)
 # Copyright (C) 2019 Thomas Jahns <jahns@dkrz.de>, DKRZ GmbH
@@ -1060,13 +1059,6 @@ AS_CASE([$YAC_INT],
           YAC_INT_FMT='"ld"'
           YAC_INT_FC_KIND=c_long
           AC_CHECK_SIZEOF([long])],
-  [short], [YAC_INT_MPIDT=MPI_SHORT
-           YAC_UINT_MPIDT=MPI_UNSIGNED_SHORT
-           YAC_INT_MAX=SHRT_MAX
-           YAC_INT_MIN=SHRT_MIN
-           YAC_INT_FMT='"hd"'
-           YAC_INT_FC_KIND=c_short
-           AC_CHECK_SIZEOF([short])],
   ["long long"], [YAC_INT_MPIDT=MPI_LONG_LONG
                  YAC_UINT_MPIDT=MPI_UNSIGNED_LONG_LONG
                  YAC_INT_MAX=LLONG_MAX
@@ -1074,7 +1066,7 @@ AS_CASE([$YAC_INT],
                  YAC_INT_FMT='"lld"'
                  YAC_INT_FC_KIND=c_long_long
                  AC_CHECK_SIZEOF([long long])],
-  [AC_MSG_ERROR([Invalid type selected for YAC_INT: $YAC_INT. Supported: int, long, short, "long long"])])
+  [AC_MSG_ERROR([Invalid type selected for YAC_INT: $YAC_INT. Supported: int, long, "long long"])])
 
 # Define the main macros
 AC_DEFINE_UNQUOTED([YAC_INT],[$YAC_INT],[Type to use for enumeration of distributed elements.])
@@ -1092,7 +1084,6 @@ AS_VAR_IF([enable_fortran_bindings], [yes],
    AS_CASE([$YAC_INT],
      [int], [yac_sizeof_var=ac_cv_sizeof_int],
      [long], [yac_sizeof_var=ac_cv_sizeof_long],
-     [short], [yac_sizeof_var=ac_cv_sizeof_short],
      ["long long"], [yac_sizeof_var=ac_cv_sizeof_long_long])
    
    YAC_FC_FEATURE_DEFS="$YAC_FC_FEATURE_DEFS

@@ -28,9 +28,8 @@
 - adds logging capabilities to the yac.core module.
   ([merge request 448](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/448))
 - adds configure option `--with-global-id-type` to select the type used for
-  global index values. Supported types are `int` (default), `long`, `short`,
-  and `long long`. This enables handling datasets with more than 2^31 elements
-  when using `long` or `long long` types.
+  global index values. Supported types are `int` (default), `long`,
+  and `long long`. This enables handling datasets with more than 2^31 elements.
   ([merge request 449](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/449))
 
 \section version_3_10_0 Version 3.10.0 (Oct 2025)
