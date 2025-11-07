@@ -300,9 +300,10 @@ include:
       curl --fail --header "JOB-TOKEN: $CI_JOB_TOKEN" \
            --url "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/files/$REQUIREMENTS_URL/raw?ref=$CI_COMMIT_REF_NAME" \
            --output $REQUIREMENTS
+    - cat $REQUIREMENTS | grep -v "uxarray" | grep -v "scipy" > filtered_requirements.txt
     - >
       $PYVENV/bin/python -m pip install --verbose --no-cache-dir
-      -r $CI_PROJECT_DIR/python/requirements.txt
+      -r filtered_requirements.txt
     - find $PYVENV -depth -name "__pycache__" -exec rm -rf "{}" \;
     - test none = $CACHE_KEY || touch $PYVENV/$CACHE_KEY
   artifacts:
