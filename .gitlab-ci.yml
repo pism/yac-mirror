@@ -308,7 +308,7 @@ include:
   artifacts:
     paths:
       - $PYVENV
-    expire_in: 1 day
+    expire_in: 6 hrs
   cache:
     key: $CACHE_KEY
     paths:
