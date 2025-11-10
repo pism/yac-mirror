@@ -193,7 +193,7 @@ cd <yac_build_dir>
 make install
 \endcode
 
-\subsection building_yac_ubuntu Building on Ubuntu 24.04 (OpenMPI 4.1.6)
+\subsection building_yac_ubuntu Building on Ubuntu 24.04 or Ubuntu 25.10 (OpenMPI 4.1.6)
 
 \warning
 There is a bug with OpenMPI's MPMD on Ubuntu 25.04. Therefore, the use of
