@@ -757,6 +757,7 @@ test_levante_gcc_matrix:
         FCFLAGS: -O0 -g -Wall
       - NAME: disable_netcdf
       - NAME: disable_fortran
+      - NAME: disable_utils
       - NAME: openmp
         CFLAGS: -O2 -g -Wall -fsignaling-nans
         FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds
