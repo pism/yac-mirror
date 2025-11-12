@@ -952,7 +952,8 @@ AS_VAR_IF([enable_mci], [yes],
 ])])
 
 AS_VAR_IF([enable_utils], [yes],
-  [AC_CONFIG_FILES([
+  [AC_DEFINE([YAC_UTILS_ENABLED], [], [Enable utils])
+  AC_CONFIG_FILES([
      tests/utils/test_duplicate_stencils_parallel.sh
      tests/utils/test_duplicate_stencils_parallel_c.sh
      tests/utils/test_generate_cubed_sphere.sh

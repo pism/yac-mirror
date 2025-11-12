@@ -24,6 +24,10 @@ cdef extern from "<mpi.h>" nogil:
     MPI_Comm MPI_COMM_WORLD
     MPI_Comm MPI_COMM_NULL
 
+cdef extern from "config.h":
+    # INCLUDES YAC_UTILS_ENABLED for fallback impl.
+    pass
+
 cdef extern from "yac_types.h":
     ctypedef int yac_int;  ### using int here is ok. In the C-File the actual typedef is used
     ctypedef double(*yac_coordinate_pointer)[3];
@@ -165,12 +169,38 @@ cdef extern from "grids/basic_grid.h" nogil:
         int *cell_to_edge, int *edge_to_vertex);
 
 cdef extern from "read_icon_grid.h" nogil:
+    """
+#ifndef YAC_UTILS_ENABLED
+    // we cannot link libyac_utils.a so we define the function here
+    #include "yac_assert.h"
+    void yac_read_icon_basic_grid_parallel_2(
+        const char * filename, const char * gridname, MPI_Comm comm,
+        struct yac_basic_grid ** basic_grid, size_t * cell_coordinate_idx,
+        int ** cell_mask) {
+        die("To read an ICON grid YAC must be configured with --enabled-utils.");
+    }
+#endif
+    """
     void yac_read_icon_basic_grid_parallel_2(
         const char * filename, const char * gridname, MPI_Comm comm,
         yac_basic_grid ** basic_grid, size_t * cell_coordinate_idx,
         int ** cell_mask)
 
 cdef extern from "read_scrip_grid.h" nogil:
+    """
+#ifndef YAC_UTILS_ENABLED
+    // we cannot link libyac_utils.a so we define the function here
+    #include "yac_assert.h"
+    struct yac_basic_grid * yac_read_scrip_basic_grid(
+        const char * grid_filename, const char * mask_filename,
+        const char * grid_name, int valid_mask_value, const char * name,
+        int use_ll_edges, size_t * cell_coord_idx,
+        size_t ** duplicated_cell_idx, yac_int ** orig_cell_global_ids,
+        size_t * nbr_duplicated_cells) {
+        die("To read a SCRIP grid YAC must be configured with --enabled-utils.");
+    }
+#endif
+    """
     yac_basic_grid * yac_read_scrip_basic_grid(
         const char * grid_filename, const char * mask_filename,
         const char * grid_name, int valid_mask_value, const char * name,
