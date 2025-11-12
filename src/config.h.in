@@ -121,6 +121,9 @@
 /* MPI Datatype for type for counts of distributed elements. */
 #undef YAC_UINT_MPIDT
 
+/* Enable utils */
+#undef YAC_UTILS_ENABLED
+
 /* YAC version */
 #undef YAC_VERSION
 

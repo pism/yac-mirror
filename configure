@@ -10781,6 +10781,9 @@ fi
 
 if test "x$enable_utils" = xyes
 then :
+
+printf "%s\n" "#define YAC_UTILS_ENABLED /**/" >>confdefs.h
+
   ac_config_files="$ac_config_files tests/utils/test_duplicate_stencils_parallel.sh tests/utils/test_duplicate_stencils_parallel_c.sh tests/utils/test_generate_cubed_sphere.sh tests/utils/test_read_cube_csv.sh tests/utils/test_read_exodus_parallel.sh tests/utils/test_read_fesom.sh tests/utils/test_read_icon.sh tests/utils/test_read_icon_c.sh tests/utils/test_read_icon_parallel.sh tests/utils/test_read_icon_parallel_c.sh tests/utils/test_read_mpiom.sh tests/utils/test_read_scrip.sh tests/utils/test_read_scrip_c.sh tests/utils/test_read_scrip_parallel.sh tests/utils/test_read_scrip_parallel_c.sh tests/utils/test_read_woa_data.sh"
 
    ac_config_files="$ac_config_files src/pkgconfig/yac-utils-uninstalled.pc src/pkgconfig/yac-utils.pc"

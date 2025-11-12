@@ -16,11 +16,14 @@ AM_CFLAGS = \
 if ENABLE_MCI
 LDADD = \
     $(abs_top_builddir)/src/mci/libyac_mci.a \
-    $(abs_top_builddir)/src/utils/libyac_utils.a \
     $(MTIME_CLIBS) \
     $(FYAML_CLIBS)
 else
 LDADD =
+endif
+
+if ENABLE_UTILS
+  LDADD += $(abs_top_builddir)/src/utils/libyac_utils.a
 endif
 
 LDADD += \

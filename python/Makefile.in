@@ -91,7 +91,8 @@ PRE_UNINSTALL = :
 POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
-@ENABLE_MCI_TRUE@am__append_1 = yac_pyx.$(OBJEXT)
+@ENABLE_UTILS_TRUE@am__append_1 = $(abs_top_builddir)/src/utils/libyac_utils.a
+@ENABLE_MCI_TRUE@am__append_2 = yac_pyx.$(OBJEXT)
 subdir = python
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/m4/acx_compiler_simple.m4 \
@@ -342,13 +343,13 @@ AM_CFLAGS = \
     $(MPI_CFLAGS) \
     $(PYTHON_CFLAGS)
 
-@ENABLE_MCI_FALSE@LDADD = $(abs_top_builddir)/src/core/libyac_core.a \
+@ENABLE_MCI_FALSE@LDADD = $(am__append_1) \
+@ENABLE_MCI_FALSE@	$(abs_top_builddir)/src/core/libyac_core.a \
 @ENABLE_MCI_FALSE@	$(OPENMP_CFLAGS) $(LAPACK_CLIBS) \
 @ENABLE_MCI_FALSE@	$(YAXT_CLIBS) $(MPI_CLIBS) $(RPATH_CFLAGS) \
 @ENABLE_MCI_FALSE@	$(NETCDF_CLIBS)
 @ENABLE_MCI_TRUE@LDADD = $(abs_top_builddir)/src/mci/libyac_mci.a \
-@ENABLE_MCI_TRUE@	$(abs_top_builddir)/src/utils/libyac_utils.a \
-@ENABLE_MCI_TRUE@	$(MTIME_CLIBS) $(FYAML_CLIBS) \
+@ENABLE_MCI_TRUE@	$(MTIME_CLIBS) $(FYAML_CLIBS) $(am__append_1) \
 @ENABLE_MCI_TRUE@	$(abs_top_builddir)/src/core/libyac_core.a \
 @ENABLE_MCI_TRUE@	$(OPENMP_CFLAGS) $(LAPACK_CLIBS) \
 @ENABLE_MCI_TRUE@	$(YAXT_CLIBS) $(MPI_CLIBS) $(RPATH_CFLAGS) \
@@ -364,7 +365,7 @@ setup_env = \
   LIBS='$(LIBS)' \
   YAC_OVERRIDE_PY_BUILD=$${YAC_OVERRIDE_PY_BUILD-yes}
 
-python_sources = src/core_pyx.$(OBJEXT) $(am__append_1)
+python_sources = src/core_pyx.$(OBJEXT) $(am__append_2)
 pip_install_args = \
   --disable-pip-version-check \
   --no-cache-dir \
