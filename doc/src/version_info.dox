@@ -7,6 +7,11 @@
 
 \tableofcontents
 
+\section DEVELOPMENT
+
+- fix bug when building python core bindings with --disable-utils
+  ([merge request 458](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/458))
+
 \section version_3_12_0 Version 3.12.0 (Nov 2025)
 
 - adds configure option `--with-global-id-type` to select the type used for
