@@ -198,6 +198,7 @@ cdef extern from "read_scrip_grid.h" nogil:
         size_t ** duplicated_cell_idx, yac_int ** orig_cell_global_ids,
         size_t * nbr_duplicated_cells) {
         die("To read a SCRIP grid YAC must be configured with --enabled-utils.");
+        return NULL;
     }
 #endif
     """
