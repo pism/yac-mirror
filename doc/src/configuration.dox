@@ -227,7 +227,7 @@ pip install uxarray
 ```
 Make sure to activate the venv before running the tests.
 
-If you prefer installing the python dependencies in a virtual environment,
+If you prefer installing the Python dependencies in a virtual environment,
 please enter the following:
 
 ```sh

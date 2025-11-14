@@ -38,7 +38,7 @@ To use the Python bindings in a Python program, add the path containing the
 Python extension module file to the `PYTHONPATH` environment variable. To
 install yac into a virtual environment set the `--prefix` during configuration
 (`./configure`) to the directory of the `venv` and execute `make install`. E.g.\
-to setup a fresh venv, install all python dependencies and install yac you can
+to setup a fresh venv, install all Python dependencies and install yac you can
 use the following snippet:
 
 \code{.sh}

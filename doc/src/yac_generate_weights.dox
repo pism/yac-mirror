@@ -12,7 +12,7 @@ source and target grids in netCDF format.
 This tool provides a Python interface to YAC's interpolation capabilities. It uses uxarray
 for grid handling and supports various interpolation methods through a flexible
 configuration system. To run this tool the core bindings of YAC must be installed
-in the \ref pythonbindings "python environment".
+in the \ref pythonbindings "Python environment".
 
 \section yac_generate_weights_page_usage Usage
 

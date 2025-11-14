@@ -12,7 +12,7 @@
 
 - \ref installing_yac "Information on how to install YAC"
 - \ref usage "Guide to user interface"
-- \ref pythonbindings "YACs python interface"
+- \ref pythonbindings "YAC's Python interface"
 
 \section main_general_info General information
 
