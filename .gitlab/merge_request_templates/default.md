@@ -1,9 +1,3 @@
-<!--
-Copyright (c) 2025 The YAC Authors
-
-SPDX-License-Identifier: CC-BY-4.0
--->
-
 ## Summary
 <!-- Briefly describe the purpose of this merge request. What problem does it solve or what feature does it add? -->
 
