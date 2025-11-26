@@ -8,7 +8,7 @@ cython>=3.0.0
 matplotlib
 mpi4py
 scipy
-netcdf4
+netCDF4~=1.6
 numpy
 wheel
 uxarray
