@@ -12,7 +12,10 @@ ${CI_PROJECT_DIR}/configure \
 --disable-mpi-checks \
 --disable-silent-rules \
 --enable-concurrent-mpi-tests \
---enable-lib-core-only \
+--disable-mci \
+--disable-utils \
+--disable-examples \
+--disable-tools \
 --with-yaxt-root=$YAXT_ROOT \
 --enable-netcdf \
 --with-netcdf-root=$NETCDF_ROOT \

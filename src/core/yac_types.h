@@ -9,10 +9,12 @@
 
 #include <stddef.h>
 
-#include "config.h"
+#include "yac_config.h"
 
 // Global index type for YAC
 typedef YAC_INT yac_int;
+
+// MPI Datatype for integers of type yac_int
 #define yac_int_dt YAC_INT_MPIDT
 
 // types for 3D coordinate arrays
