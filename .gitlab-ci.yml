@@ -804,6 +804,37 @@ test_levante_gcc_matrix_no_python:
     - *check_warning_script
     - *check_untracked
 
+
+test_levante_gcc_install:
+  stage: test
+  needs:
+    - build_externals_levante_gcc
+  extends:
+    - .init_build_levante_gcc
+    - .init_externals
+    - .check_warnings
+  parallel:
+    matrix:
+      - NAME: mci
+        FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
+      - NAME: core_only
+  variables:
+    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
+    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
+    YAXT_ROOT: ${EXTERNALS_DIR}/yaxt
+    YAC_INSTALL_DIR: $CI_PROJECT_DIR/install_dir/levante-gcc
+  script:
+    - test -f ./configure || ./autogen.sh
+    - |  # build and install YAC to YAC_INSTALL_DIR
+      ${CI_PROJECT_DIR}/ci/test_levante_gcc_install/$NAME/configure.sh
+      make
+      make install
+    - |  # test the installation
+      cd ${CI_PROJECT_DIR}/ci/test_levante_gcc_install/$NAME/test_install
+      make
+      ./test_install.x
+
+
 test_levante_gcc_O3:
   stage: test
   needs:

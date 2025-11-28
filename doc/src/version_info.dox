@@ -7,6 +7,17 @@
 
 \tableofcontents
 
+\section version_3_12_0_p2 Version 3.12.0_p2 (Dec 2025)
+
+- fix bug with missing header file when including `yac_config.h` after
+  installing YAC with `make install`
+  ([merge request 461](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/461))
+
+\section version_3_12_0_p1 Version 3.12.0_p1 (Nov 2025)
+
+- fix bug when building Python core bindings with --disable-utils
+  ([merge request 458](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/458))
+
 \section version_3_12_0 Version 3.12.0 (Nov 2025)
 
 - adds configure option `--with-global-id-type` to select the type used for
