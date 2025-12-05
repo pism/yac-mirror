@@ -440,6 +440,8 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
       <ul style="margin:0px">
         <li> \ref yac_cget_ext_couple_config
         <li> \ref yac_cfree_ext_couple_config
+        <li> \ref yac_cset_ext_couple_config_collection_selection
+        <li> \ref yac_cget_ext_couple_config_collection_selection
         <li> \ref yac_cset_ext_couple_config_weight_file
         <li> \ref yac_cget_ext_couple_config_weight_file
         <li> \ref yac_cset_ext_couple_config_weight_file_on_existing
