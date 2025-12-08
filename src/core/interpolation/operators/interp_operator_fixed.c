@@ -105,14 +105,10 @@ static void yac_interp_operator_fixed_execute_get_(
   size_t const collection_size =
     yac_collection_selection_get_collection_size(
       fixed->collection_selection);
-  size_t const * collection_indices =
-    yac_collection_selection_get_indices(
-      fixed->collection_selection);
 
   for (size_t l = 0; l < collection_size; ++l) {
-    size_t l_ = (collection_indices != NULL)?collection_indices[l]:l;
     for (size_t j = 0; j < count; ++j) {
-      tgt_field[l_][pos[j]] = value;
+      tgt_field[l][pos[j]] = value;
     }
   }
 }
