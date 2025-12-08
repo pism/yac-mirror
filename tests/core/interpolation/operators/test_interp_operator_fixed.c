@@ -126,12 +126,9 @@ int main(void) {
         }
         if (comm_rank == 1) {
           for (size_t k = 0; k < collection_selection_configs[i].N; ++k) {
-            size_t collection_idx =
-              (collection_selection_configs[i].indices == NULL)?
-                k:collection_selection_configs[i].indices[k];
             double fixed_value = fixed_value_configs[j].fixed_value;
             for (size_t l = 0; l < fixed_value_configs[j].num_tgts; ++l) {
-              ref_tgt_field_data[collection_idx][fixed_value_configs[j].tgts[l]] =
+              ref_tgt_field_data[k][fixed_value_configs[j].tgts[l]] =
                 fixed_value;
             }
           }
