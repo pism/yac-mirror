@@ -20,7 +20,7 @@ ${CI_PROJECT_DIR}/configure \
 --with-mtime-root=$MTIME_ROOT \
 --with-netcdf-root=$NETCDF_ROOT \
 --with-yaxt-root=$YAXT_ROOT \
---with-global-id-type=long \
+YAC_INT=long \
 MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`" \
 MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`" \
 "$@"

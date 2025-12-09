@@ -1036,13 +1036,8 @@ AS_VAR_IF([enable_python_bindings], [yes],
 # from YAXT (https://gitlab.dkrz.de/dkrz-sw/yaxt)
 # Copyright (C) 2019 Thomas Jahns <jahns@dkrz.de>, DKRZ GmbH
 # Used under BSD-3-Clause license
-AC_ARG_WITH([global-id-type],
-  AS_HELP_STRING([--with-global-id-type],[select type to use for global index values @<:@default=int@:>@]),
-  [YAC_INT=$withval
-   AC_COMPILE_IFELSE([AC_LANG_PROGRAM(,[[char a[((($YAC_INT)-1)<0)];
-char b[($YAC_INT)((-($YAC_INT)-0.5)+1.5)]]])],,
-     [AC_MSG_ERROR([Selected index type not compilable or unsigned])])],
-  [YAC_INT=int])
+AC_ARG_VAR([YAC_INT], [type to use for global index values @<:@default=int@:>@])
+: ${YAC_INT=int}
 
 # Set type-specific properties
 AS_CASE([$YAC_INT],
@@ -1067,7 +1062,7 @@ AS_CASE([$YAC_INT],
                  YAC_INT_FMT='"lld"'
                  YAC_INT_FC_KIND=c_long_long
                  AC_CHECK_SIZEOF([long long])],
-  [AC_MSG_ERROR([Invalid type selected for YAC_INT: $YAC_INT. Supported: int, long, "long long"])])
+  [AC_MSG_FAILURE([Invalid type selected for YAC_INT: $YAC_INT. Supported: int, long, "long long"])])
 
 # Define the main macros
 AC_DEFINE_UNQUOTED([YAC_INT],[$YAC_INT],[Type to use for enumeration of distributed elements.])
