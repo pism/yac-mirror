@@ -228,9 +228,12 @@ int main (int argc, char *argv[]) {
       for (unsigned i = 0, k = 0; i < num_components; ++i) {
         for (unsigned j = 0; j < num_fields_per_grid[i]; ++j, ++k) {
 
-          int err, info;
-          point_set_data[0] = field_data[i][j];
-          yac_cput(field_ids[k], 1, collection_data, &info, &err);
+          if (yac_cget_role_from_field_id(field_ids[k]) ==
+              YAC_EXCHANGE_TYPE_SOURCE) {
+            int err, info;
+            point_set_data[0] = field_data[i][j];
+            yac_cput(field_ids[k], 1, collection_data, &info, &err);
+          }
         }
       }
     }
@@ -240,8 +243,11 @@ int main (int argc, char *argv[]) {
       for (unsigned i = 0, k = 0; i < num_components; ++i) {
         for (unsigned j = 0; j < num_fields_per_grid[i]; ++j, ++k) {
 
-          int err, info;
-          yac_cget(field_ids[k], 1, &(field_data[i][j]), &info, &err);
+          if (yac_cget_role_from_field_id(field_ids[k]) ==
+              YAC_EXCHANGE_TYPE_TARGET) {
+            int err, info;
+            yac_cget(field_ids[k], 1, &(field_data[i][j]), &info, &err);
+          }
         }
       }
     }

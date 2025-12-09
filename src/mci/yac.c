@@ -2576,8 +2576,15 @@ static void * yac_cget_pre_processing(
   struct coupling_field * cpl_field =
     yac_unique_id_to_pointer(field_id, "field_id");
 
-  if (yac_get_coupling_field_exchange_type(cpl_field) != TARGET)
-    return NULL;
+  enum yac_field_exchange_type exchange_type =
+    yac_get_coupling_field_exchange_type(cpl_field);
+
+  YAC_ASSERT_F(
+    exchange_type != SOURCE,
+    "ERROR(yac_cget_pre_processing): get was called for field \"%s\" which "
+    "is configured as source", yac_get_coupling_field_name(cpl_field));
+
+  if (exchange_type != TARGET) return NULL;
 
   /* --------------------------------------------------------------------
      Check for restart and coupling events
@@ -3602,14 +3609,21 @@ void yac_cput_frac ( int const field_id,
   struct coupling_field * cpl_field =
     yac_unique_id_to_pointer(field_id, "field_id");
 
-  if (yac_get_coupling_field_exchange_type(cpl_field) != SOURCE)
-    return;
+  enum yac_field_exchange_type exchange_type =
+    yac_get_coupling_field_exchange_type(cpl_field);
 
-  YAC_ASSERT(
+  YAC_ASSERT_F(
+    exchange_type != TARGET,
+    "ERROR(yac_cput_frac): put was called for field \"%s\" which is "
+    "configured as target", yac_get_coupling_field_name(cpl_field));
+
+  if (exchange_type != SOURCE) return;
+
+  YAC_ASSERT_F(
     (size_t)collection_size ==
     yac_get_coupling_field_collection_size(cpl_field),
-    "ERROR(yac_cput_frac): collection size does not match with "
-    "coupling configuration.")
+    "ERROR(yac_cput_frac): collection size of field \"%s\" does not match with "
+    "coupling configuration.", yac_get_coupling_field_name(cpl_field));
 
   for (unsigned put_idx = 0;
        put_idx < yac_get_coupling_field_num_puts(cpl_field); ++put_idx) {
