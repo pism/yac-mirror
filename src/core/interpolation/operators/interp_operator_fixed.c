@@ -56,7 +56,8 @@ static struct yac_interp_operator_vtable const interpolation_fixed_vtable = {
 struct yac_interp_operator_fixed {
 
   struct yac_interp_operator_vtable const * vtable;
-  struct yac_collection_selection * collection_selection;
+
+  size_t collection_size;
 
   double value;
   size_t * pos;
@@ -72,8 +73,8 @@ struct yac_interp_operator * yac_interp_operator_fixed_new(
   struct yac_interp_operator_fixed * fixed = xmalloc(1 * sizeof(*fixed));
 
   fixed->vtable = &interpolation_fixed_vtable;
-  fixed->collection_selection =
-    yac_collection_selection_copy(collection_selection);
+  fixed->collection_size =
+    yac_collection_selection_get_collection_size(collection_selection);
   fixed->value = value;
   fixed->count = count;
   fixed->pos = COPY_DATA(pos, count);
@@ -102,9 +103,8 @@ static void yac_interp_operator_fixed_execute_get_(
   double const value = fixed->value;
   size_t * restrict pos = fixed->pos;
   size_t const count = fixed->count;
-  size_t const collection_size =
-    yac_collection_selection_get_collection_size(
-      fixed->collection_selection);
+
+  size_t const collection_size = fixed->collection_size;
 
   for (size_t l = 0; l < collection_size; ++l) {
     for (size_t j = 0; j < count; ++j) {
@@ -193,7 +193,6 @@ static void yac_interp_operator_fixed_delete(
 
   if(--(fixed->ref_count)) return;
 
-  yac_collection_selection_delete(fixed->collection_selection);
   free(fixed->pos);
   free(fixed);
 }
