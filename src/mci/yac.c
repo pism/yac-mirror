@@ -399,6 +399,24 @@ static void yac_check_version(MPI_Comm comm) {
     "(on local process \"%s\"; on root \"%s\")", yac_version, recv_version)
 }
 
+static void yac_check_yac_int(MPI_Comm comm) {
+
+  int comm_rank;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+
+  int yac_int_size_local = (int)(sizeof(yac_int));
+  int yac_int_size_root = (int)(sizeof(yac_int));
+
+  yac_mpi_call(
+    MPI_Bcast(&yac_int_size_root, 1, MPI_INT, 0, comm), comm);
+
+  YAC_ASSERT_F(
+    yac_int_size_local == yac_int_size_root,
+    "ERROR(yac_check_yac_int): inconsistent size of yac_int datatype between "
+    "processes (on local process \"%d\"; on root \"%d\")",
+    yac_int_size_local, yac_int_size_root)
+}
+
 void check_mpi_initialised(char const * routine_name) {
 
   YAC_ASSERT_F(
@@ -431,6 +449,7 @@ static int yac_init(MPI_Comm comm) {
   check_mpi_initialised("yac_init");
   yac_yaxt_init(comm);
   yac_check_version(comm);
+  yac_check_yac_int(comm);
 
   int comm_rank, comm_size;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
@@ -501,6 +520,7 @@ void yac_cinit_comm_dummy ( MPI_Comm comm ) {
 
   yac_yaxt_init(comm);
   yac_check_version(comm);
+  yac_check_yac_int(comm);
 
   yac_instance_dummy_new(comm);
 }
