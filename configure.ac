@@ -1037,7 +1037,7 @@ AS_VAR_IF([enable_python_bindings], [yes],
 # Copyright (C) 2019 Thomas Jahns <jahns@dkrz.de>, DKRZ GmbH
 # Used under BSD-3-Clause license
 AC_ARG_VAR([YAC_INT], [type to use for global index values @<:@default=int@:>@])
-: ${YAC_INT=int}
+YAC_INT=${YAC_INT-int}
 
 # Set type-specific properties
 AS_CASE([$YAC_INT],
