@@ -10,7 +10,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <assert.h>
-#include <yaxt.h>
 
 #include "grids/dist_grid_internal.h"
 #include "interpolation/interp_grid_internal.h"

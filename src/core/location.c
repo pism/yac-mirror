@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <limits.h>
 
 #include "location.h"
 #include "utils_common.h"

@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <yaxt.h>
+
 #include "grids/basic_grid.h"
 #include "grids/grid_cell.h"
 #include "field_data_set.h"

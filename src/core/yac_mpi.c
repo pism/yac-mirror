@@ -15,6 +15,7 @@
 #include <string.h>
 
 #include <mpi.h>
+#include <yaxt.h>
 #include "yac_mpi_internal.h"
 #include "geometry.h"
 #include "ensure_array_size.h"

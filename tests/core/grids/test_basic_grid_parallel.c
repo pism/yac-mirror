@@ -10,7 +10,9 @@
 #include "io_utils.h"
 #include "geometry.h"
 #include "grid_file_common.h"
+#include <limits.h>
 
+#include <yaxt.h>
 #include <mpi.h>
 #include <netcdf.h>
 #include <string.h>

@@ -5,6 +5,7 @@
 #define EXACT
 
 #include <mpi.h>
+#include <yaxt.h>
 
 #include <stdlib.h>
 #include <stdio.h>

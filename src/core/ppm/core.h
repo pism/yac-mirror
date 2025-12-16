@@ -59,7 +59,6 @@
 #define PPM_CORE_H
 
 #include <mpi.h>
-#include <yaxt.h>
 
 #include "ppm/symprefix.h"
 

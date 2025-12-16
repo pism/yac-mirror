@@ -6,6 +6,7 @@
 #define UTILS_CORE_H
 
 #include <string.h>
+#include <stdint.h>
 
 #include "utils_common.h"
 

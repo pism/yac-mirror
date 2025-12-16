@@ -4,6 +4,7 @@
 
 #include <stdlib.h>
 #include <mpi.h>
+#include <limits.h>
 
 #include "tests.h"
 #include "test_common.h"

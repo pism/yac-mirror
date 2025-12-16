@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include <string.h>
+#include <limits.h>
 
 #include "dist_merge.h"
 #include "utils_common.h"

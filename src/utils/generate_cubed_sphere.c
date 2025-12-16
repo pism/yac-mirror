@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include <limits.h>
 
 #include "generate_cubed_sphere.h"
 #include "generate_reg2d.h"

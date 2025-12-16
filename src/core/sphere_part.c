@@ -13,6 +13,7 @@
 #include <string.h>
 #include <stdint.h>
 #include <float.h>
+#include <limits.h>
 
 #include "sphere_part.h"
 #include "geometry.h"

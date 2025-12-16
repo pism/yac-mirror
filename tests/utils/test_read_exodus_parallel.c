@@ -20,6 +20,7 @@
 #include <netcdf.h>
 
 #include <mpi.h>
+#include <yaxt.h>
 
 /** \file test_read_exodus_parallel.c
  *  \test

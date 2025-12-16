@@ -8,6 +8,8 @@
 
 #include <mpi.h>
 #include <string.h>
+#include <limits.h>
+#include <stdint.h>
 
 #include "yac_mpi_common.h"
 #include "utils_common.h"

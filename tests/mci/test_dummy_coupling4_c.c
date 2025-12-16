@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include <mpi.h>
+#include <yaxt.h>
 
 #include <stdlib.h>
 #include <stdio.h>

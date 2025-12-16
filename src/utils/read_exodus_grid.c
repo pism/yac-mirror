@@ -11,6 +11,7 @@
 #include <string.h>
 #include <assert.h>
 #include <math.h>
+#include <limits.h>
 
 #include "read_exodus_grid.h"
 #include "utils_common.h"

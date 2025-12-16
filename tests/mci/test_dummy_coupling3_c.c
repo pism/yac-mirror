@@ -5,11 +5,13 @@
 #define EXACT
 
 #include <mpi.h>
+#include <yaxt.h>
 
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
+#include <limits.h>
 
 #include "yac.h"
 #include "utils_common.h"
