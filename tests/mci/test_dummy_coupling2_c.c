@@ -269,12 +269,14 @@ static void utest_generate_icon_grid(
   yac_cdef_field(
     "icon_to_cube", comp_id, &cell_point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND,
     &(out_config->id));
+  // field with no associated coupling
   yac_cdef_field(
     "icon_to_cube_dummy", comp_id, &cell_point_id, 1, 1, "1",
     YAC_TIME_UNIT_SECOND, &(out_config->dummy_id));
   yac_cdef_field(
     "cube_to_icon", comp_id, &cell_point_id, 1, 1, "1", YAC_TIME_UNIT_SECOND,
     &(in_config->id));
+  // field with no associated coupling
   yac_cdef_field(
     "cube_to_icon_dummy", comp_id, &cell_point_id, 1, 1, "1",
     YAC_TIME_UNIT_SECOND, &(in_config->dummy_id));
@@ -359,10 +361,12 @@ static void utest_generate_cube_grid(
 
   yac_cdef_field("cube_to_icon", comp_id, &cell_point_id, 1,
     1, "1", YAC_TIME_UNIT_SECOND, &(out_config->id));
+  // field with no associated coupling
   yac_cdef_field("cube_to_icon_dummy", comp_id, &cell_point_id, 1,
     1, "1", YAC_TIME_UNIT_SECOND, &(out_config->dummy_id));
   yac_cdef_field("icon_to_cube", comp_id, &cell_point_id, 1,
     1, "1", YAC_TIME_UNIT_SECOND, &(in_config->id));
+  // field with no associated coupling
   yac_cdef_field("icon_to_cube_dummy", comp_id, &cell_point_id, 1,
     1, "1", YAC_TIME_UNIT_SECOND, &(in_config->dummy_id));
 

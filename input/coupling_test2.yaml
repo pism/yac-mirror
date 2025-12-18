@@ -6,7 +6,10 @@ start_date: +1800-01-01T00:00:00.000
 end_date: +2100-01-01T00:00:00.000
 timestep_unit: second
 debug:
-  missing_definition_is_fatal: false
+  missing_definition_is_fatal: false # this file intentionally defines couples
+                                     # whose files are not defined by any
+                                     # component to test the respective
+                                     # warning code
 coupling:
   - src_component: comp1
     src_grid: icon
@@ -19,7 +22,9 @@ coupling:
           weighted: barycentric_coordinate
       - fixed:
           user_value: -1.0
-    field: [ icon_to_cube, dummy1 ]
+    field:
+      - icon_to_cube
+      - dummy1 # field not defined by any component
   - src_component: comp2
     src_grid: cube
     tgt_component: comp1
@@ -31,4 +36,6 @@ coupling:
           weighted: barycentric_coordinate
       - fixed:
           user_value: -10.0
-    field: [ cube_to_icon, dummy2 ]
+    field:
+      - cube_to_icon
+      - dummy2 # field not defined by any component
