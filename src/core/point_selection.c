@@ -2,7 +2,8 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "string.h"
+#include <string.h>
+
 
 #include "point_selection.h"
 #include "utils_core.h"

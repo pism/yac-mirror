@@ -8,8 +8,6 @@
 #include <float.h>
 
 #include "area.h"
-#include "yac_types.h"
-#include "clipping.h"
 #include "geometry.h"
 #include "utils_core.h"
 #include "ensure_array_size.h"

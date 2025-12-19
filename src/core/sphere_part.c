@@ -16,7 +16,6 @@
 #include <limits.h>
 
 #include "sphere_part.h"
-#include "geometry.h"
 #include "interval_tree.h"
 #include "utils_core.h"
 #include "ensure_array_size.h"
