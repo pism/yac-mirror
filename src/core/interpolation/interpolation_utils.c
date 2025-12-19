@@ -4,6 +4,8 @@
 
 #include <string.h>
 
+#include <yaxt.h>
+
 #include "utils_core.h"
 #include "interpolation/interpolation_utils.h"
 #include "yac_mpi_internal.h"

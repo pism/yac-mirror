@@ -8,12 +8,12 @@
 #include <unistd.h>
 
 #include <mpi.h>
+#include <yaxt.h>
 
 #include "tests.h"
 #include "interpolation/interpolation_exchange.h"
 #include "yac_mpi.h"
 #include "test_common.h"
-#include "yaxt.h"
 
 /** \file test_interpolation_exchange.c
  *  \test

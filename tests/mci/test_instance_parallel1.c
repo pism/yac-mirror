@@ -11,6 +11,8 @@
 #include <unistd.h>
 #include <string.h>
 
+#include <yaxt.h>
+
 #include "tests.h"
 #include "test_common.h"
 #include "instance.h"

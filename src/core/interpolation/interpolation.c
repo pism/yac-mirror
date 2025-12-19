@@ -10,6 +10,8 @@
 #include <string.h>
 #include <math.h>
 
+#include <yaxt.h>
+
 #include "ppm/core.h"
 #include "utils_core.h"
 #include "interpolation/interpolation_internal.h"

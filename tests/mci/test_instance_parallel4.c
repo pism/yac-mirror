@@ -7,13 +7,13 @@
 #include <unistd.h>
 
 #include <mpi.h>
+#include <yaxt.h>
 
 #include "tests.h"
 #include "test_common.h"
 #include "instance.h"
 #include "yac.h"
 #include "yac_mpi.h"
-#include "yaxt.h"
 #include "yac_mpi.h"
 
 /** \file test_instance_parallel4.c

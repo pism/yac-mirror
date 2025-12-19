@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include <mpi.h>
+#include <yaxt.h>
 
 #include "tests.h"
 #include "test_common.h"

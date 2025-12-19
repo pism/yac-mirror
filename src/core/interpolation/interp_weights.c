@@ -9,6 +9,8 @@
 
 #include <string.h>
 
+#include <yaxt.h>
+
 #define WEIGHT_TOL (1e-9)
 
 #include "ppm/ppm_xfuncs.h"

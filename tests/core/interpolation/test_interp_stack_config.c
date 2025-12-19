@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <math.h>
 #include <mpi.h>
+#include <yaxt.h>
 #include "tests.h"
 #include "dist_grid_utils.h"
 #include "interpolation/interp_stack_config.h"

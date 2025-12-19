@@ -9,6 +9,8 @@
 #include <string.h>
 #include <math.h>
 
+#include <yaxt.h>
+
 #include "tests.h"
 #include "yac_core.h"
 

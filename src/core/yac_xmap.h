@@ -5,7 +5,7 @@
 #ifndef YAC_XMAP_H
 #define YAC_XMAP_H
 
-#include "yaxt.h"
+#include <yaxt.h>
 #include <remote_point.h>
 
 struct yac_xmap_;

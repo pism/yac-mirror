@@ -5,6 +5,7 @@
 // #define VERBOSE
 
 #include <mpi.h>
+#include <yaxt.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <unistd.h>

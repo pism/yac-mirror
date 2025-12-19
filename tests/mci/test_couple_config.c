@@ -8,6 +8,7 @@
 #include <ctype.h>
 #include <unistd.h>
 #include <mpi.h>
+#include <yaxt.h>
 
 #include "tests.h"
 #include "yac.h"

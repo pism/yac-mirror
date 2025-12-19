@@ -8,6 +8,7 @@
 #include <unistd.h>
 
 #include <mpi.h>
+#include <yaxt.h>
 
 #include "tests.h"
 #include "interpolation/interpolation.h"

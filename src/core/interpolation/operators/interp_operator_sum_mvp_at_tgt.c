@@ -3,10 +3,10 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include <string.h>
+#include <yaxt.h>
 
 #include "interpolation/operators/interp_operator_sum_mvp_at_tgt.h"
 #include "utils_core.h"
-#include "yaxt.h"
 #include "interpolation/interpolation_utils.h"
 #include "interpolation/interpolation_exchange.h"
 #include "collection_selection_internal.h"

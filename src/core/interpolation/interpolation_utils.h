@@ -7,6 +7,8 @@
 
 #include <math.h>
 
+#include <yaxt.h>
+
 #include "utils_common.h"
 #include "ppm/ppm_xfuncs.h"
 #include "interpolation/interpolation_internal.h"

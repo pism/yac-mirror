@@ -4,6 +4,8 @@
 
 #include <string.h>
 
+#include <yaxt.h>
+
 #include "interpolation/operators/interp_operator_direct.h"
 #include "utils_core.h"
 #include "interpolation/interpolation_utils.h"

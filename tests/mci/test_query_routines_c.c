@@ -7,11 +7,11 @@
 #include <string.h>
 
 #include <mpi.h>
+#include <yaxt.h>
 
 #include "tests.h"
 
 #include "yac.h"
-#include "yaxt.h"
 
 /** \file test_query_routines_c.c
  *  \test
