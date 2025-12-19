@@ -28,6 +28,10 @@ for this project to ensure consistency, readability, and maintainability.
 - (optional) Use `CamelCase` for names of types.\n
   <em>Example: `typedef struct struct_name MyStruct; MyStruct foo, bar;`</em>
 - (recommended) Use curly braces also for one-line `for`, `if`, etc.
+- Each file should include all necessary header files.
+  (Exception: For header-source file pairs, the source file does not need
+  to include the header’s includes again). This simplifies dependency tracking.
+
 
 \subsection style_F_coding_conventions Fortran
 - Use lowercase for keywords such as `subroutine`, `implicit none`, etc.
