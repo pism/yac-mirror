@@ -11,6 +11,8 @@
 #include <string.h>
 #include <assert.h>
 #include <float.h>
+
+#include <mpi.h>
 #include <yaxt.h>
 
 #include "grids/basic_grid.h"

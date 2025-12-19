@@ -7,6 +7,7 @@
 #endif
 
 #include <yaxt.h>
+#include <mpi.h>
 
 #include "yac_xmap.h"
 #include "ppm/ppm_xfuncs.h"

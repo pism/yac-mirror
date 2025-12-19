@@ -9,6 +9,7 @@
 #include <string.h>
 #include <math.h>
 
+#include <mpi.h>
 #include <yaxt.h>
 
 #include "tests.h"

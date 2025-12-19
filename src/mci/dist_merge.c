@@ -5,6 +5,8 @@
 #include <string.h>
 #include <limits.h>
 
+#include <mpi.h>
+
 #include "dist_merge.h"
 #include "utils_common.h"
 

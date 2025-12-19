@@ -13,6 +13,8 @@
 #include <math.h>
 #include <limits.h>
 
+#include <mpi.h>
+
 #include "read_exodus_grid.h"
 #include "utils_common.h"
 #include "io_utils.h"

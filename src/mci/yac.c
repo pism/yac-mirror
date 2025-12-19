@@ -9,6 +9,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+
+#include <mpi.h>
+
 #include "yac_mpi_common.h"
 #include "ensure_array_size.h"
 #include "event.h"

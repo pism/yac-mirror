@@ -11,6 +11,8 @@
 #include <string.h>
 #include <math.h>
 
+#include <mpi.h>
+
 #include "couple_config.h"
 #include "yac_mpi_common.h"
 #include "yac.h"

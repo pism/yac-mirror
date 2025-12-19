@@ -10,6 +10,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
+
+#include <mpi.h>
+
 #include "utils_mci.h"
 #include "utils_common.h"
 #include "yac_mpi_common.h"

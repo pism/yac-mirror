@@ -11,6 +11,7 @@
 #include <unistd.h>
 #include <string.h>
 
+#include <mpi.h>
 #include <yaxt.h>
 
 #include "tests.h"

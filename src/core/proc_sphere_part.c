@@ -5,6 +5,8 @@
 #include <limits.h>
 #include <string.h>
 
+#include <mpi.h>
+
 #include "proc_sphere_part.h"
 #include "remote_point.h"
 #include "ensure_array_size.h"

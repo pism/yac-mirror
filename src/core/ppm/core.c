@@ -63,6 +63,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+#include <mpi.h>
+
 #include "ppm/core.h"
 #include "ppm/symprefix.h"
 

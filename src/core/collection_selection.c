@@ -6,6 +6,8 @@
 #include <string.h>
 #include <limits.h>
 
+#include <mpi.h>
+
 #include "utils_core.h"
 #include "collection_selection_internal.h"
 #include "yac_mpi_internal.h"

@@ -5,6 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <mpi.h>
+
 #include "ppm/ppm_xfuncs.h"
 
 #include "interpolation/interp_weights.h"

@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <mpi.h>
 #include <yaxt.h>
 
 #include "grids/basic_grid.h"

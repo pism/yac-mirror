@@ -10,6 +10,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <mpi.h>
+
 #include "tests.h"
 #include "test_common.h"
 #include "component.h"

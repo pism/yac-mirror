@@ -10,6 +10,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <mpi.h>
+
 #include "utils_core.h"
 #include "yac.h"
 #include "instance.h"
