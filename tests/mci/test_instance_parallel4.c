@@ -14,7 +14,6 @@
 #include "instance.h"
 #include "yac.h"
 #include "yac_mpi.h"
-#include "yac_mpi.h"
 
 /** \file test_instance_parallel4.c
  *  \test

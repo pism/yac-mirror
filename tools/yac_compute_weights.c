@@ -6,7 +6,6 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <unistd.h>
-#include <unistd.h>
 #include <yaxt.h>
 #include <string.h>
 #include <netcdf.h>

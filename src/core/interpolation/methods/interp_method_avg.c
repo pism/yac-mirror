@@ -13,7 +13,6 @@
 #include "grids/grid_cell.h"
 #include "interpolation/methods/interp_method_avg.h"
 #include "yac_lapack_interface.h"
-#include "yac_lapack_interface.h"
 
 #define SWAP(x, y, T) do { T SWAP = x; x = y; y = SWAP; } while (0)
 
