@@ -17,7 +17,6 @@
 
 #include <mpi.h>
 #include <yaxt.h>
-#include <netcdf.h>
 
 /** \file test_interp_method_avg_parallel.c
  *  \test

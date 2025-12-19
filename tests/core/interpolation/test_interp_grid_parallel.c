@@ -8,7 +8,6 @@
 
 #include <mpi.h>
 #include <yaxt.h>
-#include <netcdf.h>
 
 #include "tests.h"
 #include "test_common.h"

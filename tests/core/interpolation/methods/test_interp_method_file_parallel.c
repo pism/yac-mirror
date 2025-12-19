@@ -20,7 +20,6 @@
 
 #include <mpi.h>
 #include <yaxt.h>
-#include <netcdf.h>
 
 /** \file test_interp_method_file_parallel.c
  *  \test

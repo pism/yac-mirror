@@ -2,7 +2,6 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include <netcdf.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>

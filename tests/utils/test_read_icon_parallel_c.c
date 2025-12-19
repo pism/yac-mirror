@@ -16,8 +16,6 @@
 #include "io_utils.h"
 #include "test_read_icon_common.h"
 
-#include <netcdf.h>
-
 #include <mpi.h>
 
 /** \file test_read_icon_parallel_c.c

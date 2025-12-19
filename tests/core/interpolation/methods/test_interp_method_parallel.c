@@ -6,7 +6,6 @@
 #include <unistd.h>
 #include <mpi.h>
 #include <yaxt.h>
-#include <netcdf.h>
 #include <string.h>
 
 #include "tests.h"

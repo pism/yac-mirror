@@ -15,7 +15,6 @@
 
 #include <mpi.h>
 #include <yaxt.h>
-#include <netcdf.h>
 
 /** \file test_interp_method_rbf_parallel.c
  *  \test

@@ -17,8 +17,6 @@
 #include "read_exodus_grid.h"
 #include "grid_file_common.h"
 
-#include <netcdf.h>
-
 #include <mpi.h>
 #include <yaxt.h>
 

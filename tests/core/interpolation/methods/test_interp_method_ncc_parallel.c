@@ -16,7 +16,6 @@
 
 #include <mpi.h>
 #include <yaxt.h>
-#include <netcdf.h>
 
 /** \file test_interp_method_ncc_parallel.c
  *  \test
