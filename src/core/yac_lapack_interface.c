@@ -86,6 +86,7 @@ lapack_int LAPACKE_dgetri_work( int matrix_layout, lapack_int n, double* a,
 #elif YAC_LAPACK_INTERFACE_ID == 4 // Netlib CLAPACK
 
 #include <assert.h>
+#include <clapack.h>
 
 #if 0
 lapack_int LAPACKE_dgels_work( int matrix_layout, char trans, lapack_int m,
