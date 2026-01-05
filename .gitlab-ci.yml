@@ -479,31 +479,67 @@ test_debian_gcc_openmpi:
   tags:
     - docker-any-image, dkrz
 
-# A job to test YAC on macOS with GCC, MPICH and the full set of required Python
-# packages.
-#
-test_macos_gcc_mpich:
-  extends: .test_macos_macports
-  needs:
-    - job: check_license
-      artifacts: false
-    - job: build_image_macos_gcc_mpich
-      artifacts: false
-      optional: true
-  image: !reference [build_image_macos_gcc_mpich, variables, IMAGE_NAME]
 
-# A job to test YAC on macOS with Apple Clang, OpenMPI and the full set of
-# required Python packages.
-#
-test_macos_clang_openmpi:
-  extends: .test_macos_homebrew
+debian_gcc_openmpi_cmake:
+  extends: .dev_rules
+  stage: test
+  image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
+  tags:
+    - docker-any-image, dkrz
+  timeout: 1h
   needs:
-    - job: check_license
-      artifacts: false
-    - job: build_image_macos_clang_openmpi
-      artifacts: false
+    - job: build-debian_gcc_openmpi-image
       optional: true
-  image: !reference [build_image_macos_clang_openmpi, variables, IMAGE_NAME]
+  variables:
+    MAKEFLAGS: --jobs=4
+    OMP_NUM_THREADS: 2
+    OMPI_MCA_mpi_yield_when_idle: true
+    # Defaults:
+    YAC_INT: "YAC_INT=int"
+    LAPACK_INTERFACE: "LAPACK=bundled-clapack"
+    yaxt_ROOT: /opt/ci/yaxt
+  parallel:
+    # define the configuration to run. (We use this crazy values to have proper job name)
+    matrix:
+      - ENABLE_MCI: "DEFAULT" # default
+      - ENABLE_FORTRAN: "NO_FORTRAN"
+      - ENABLE_PYTHON: "NO_PYTHON"
+      - LIB_TYPE: "STATIC" # static linking
+      - ENABLE_MCI: "NO_MCI" # core only
+        ENABLE_TOOLS: "NO_TOOLS"
+      - ENABLE_TOOLS: "NO_TOOLS" # MCI but no tools
+      - ENABLE_TOOLS: "NO_TOOLS" # no optional deps
+        USE_NETCDF: "NO_NETCDF"
+        LAPACK_INTERFACE: "LAPACK=system"
+      - YAC_INT: "YAC_INT=long"
+      - USE_OPENMP: "OPENMP"
+  script:
+    - mkdir build && cd build
+    - |
+      CMAKE_CMD="cmake -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+      -DBUILD_SHARED_LIBS=$([ "$LIB_TYPE" = 'STATIC' ] && echo 'OFF' || echo 'ON') \
+      -DYAC_ENABLE_MCI=$([ "$ENABLE_MCI" = 'NO_MCI' ] && echo 'OFF' || echo 'ON') \
+      -DYAC_ENABLE_TOOLS=$([ "$ENABLE_TOOLS" = 'NO_TOOLS' ] && echo 'OFF' || echo 'ON') \
+      -DYAC_ENABLE_EXAMPLES=$([ "$ENABLE_MCI" = 'NO_MCI' ] && echo 'OFF' || echo 'ON') \
+      -DYAC_ENABLE_EXAMPLES_TESTS=$([ "$ENABLE_MCI" = 'NO_MCI' ] && echo 'OFF' || echo 'ON') \
+      -DYAC_ENABLE_FORTRAN=$([ "$ENABLE_FORTRAN" = 'NO_FORTRAN' ] && echo 'OFF' || echo 'ON') \
+      -DYAC_ENABLE_PYTHON=$([ "$ENABLE_PYTHON" = 'NO_PYTHON' ] && echo 'OFF' || echo 'ON') \
+      -DYAC_ENABLE_NETCDF=$([ "$USE_NETCDF" = 'NO_NETCDF' ] && echo 'OFF' || echo 'ON') \
+      -DYAC_ENABLE_OPENMP=$([ "$USE_OPENMP" = 'OPENMP' ] && echo 'ON' || echo 'OFF') \
+      -DYAC_LAPACK_INTERFACE=${LAPACK_INTERFACE:7} \
+      -DYAC_INT=${YAC_INT:8} \
+      .."
+    - echo $CMAKE_CMD
+    - eval "$CMAKE_CMD"
+    - cmake --build .
+    - ctest --output-on-failure --output-junit ctest-results.xml -j`nproc`
+  artifacts:
+    when: always
+    paths:
+      - build/CMakeCache.txt
+      - build/ctest-results.xml
+    reports:
+      junit: build/ctest-results.xml
 
 # A job to generate HTML pages with the documentation.
 #

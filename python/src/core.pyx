@@ -24,25 +24,24 @@ cdef extern from "<mpi.h>" nogil:
     MPI_Comm MPI_COMM_WORLD
     MPI_Comm MPI_COMM_NULL
 
-cdef extern from "config.h":
-    # INCLUDES YAC_UTILS_ENABLED for fallback impl.
-    pass
+cdef extern from *:
+    """
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif"""
 
-cdef extern from "core_version.h":
+cdef extern from "yac_core.h" nogil:
     char * yac_get_core_version()
 
-cdef extern from "yac_types.h":
     ctypedef int yac_int;  ### using int here is ok. In the C-File the actual typedef is used
     ctypedef double(*yac_coordinate_pointer)[3];
 
-cdef extern from "location.h":
     cpdef enum yac_location:
         YAC_LOC_CELL
         YAC_LOC_CORNER
         YAC_LOC_EDGE
         YAC_LOC_UNDEFINED
 
-cdef extern from "interpolation/methods/interp_method_avg.h":
     cpdef enum yac_interp_avg_weight_type:
         YAC_INTERP_AVG_ARITHMETIC
         YAC_INTERP_AVG_DIST
@@ -50,7 +49,6 @@ cdef extern from "interpolation/methods/interp_method_avg.h":
     cdef yac_interp_avg_weight_type YAC_INTERP_AVG_WEIGHT_TYPE_DEFAULT
     cdef int YAC_INTERP_AVG_PARTIAL_COVERAGE_DEFAULT
 
-cdef extern from "interpolation/methods/interp_method_ncc.h":
     cpdef enum yac_interp_ncc_weight_type:
         YAC_INTERP_NCC_AVG
         YAC_INTERP_NCC_DIST
@@ -80,7 +78,6 @@ cdef extern from "interpolation/methods/interp_method_conserv.h":
     cdef int YAC_INTERP_CONSERV_PARTIAL_COVERAGE_DEFAULT
     cdef yac_interp_method_conserv_normalisation YAC_INTERP_CONSERV_NORMALISATION_DEFAULT
 
-cdef extern from "interpolation/methods/interp_method_spmap.h":
     cpdef enum yac_interp_spmap_weight_type:
         YAC_INTERP_SPMAP_AVG
         YAC_INTERP_SPMAP_DIST
@@ -101,7 +98,6 @@ cdef extern from "interpolation/methods/interp_method_spmap.h":
     cdef const char* YAC_INTERP_SPMAP_VARNAME_DEFAULT
     cdef int YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT
 
-cdef extern from "interpolation/methods/interp_method_nnn.h":
     cpdef enum yac_interp_nnn_weight_type:
         YAC_INTERP_NNN_AVG #< average of n source points
         YAC_INTERP_NNN_DIST #< distance weighted average of n source points
@@ -117,7 +113,6 @@ cdef extern from "interpolation/methods/interp_method_nnn.h":
     cdef double YAC_INTERP_RBF_SCALE_DEFAULT
     cdef int YAC_INTERP_RBF_KERNEL_DEFAULT
 
-cdef extern from "interpolation/methods/interp_method_file.h":
     cpdef enum yac_interp_file_on_missing_file:
         YAC_INTERP_FILE_MISSING_ERROR
         YAC_INTERP_FILE_MISSING_CONT
@@ -127,14 +122,11 @@ cdef extern from "interpolation/methods/interp_method_file.h":
     cdef yac_interp_file_on_missing_file YAC_INTERP_FILE_ON_MISSING_FILE_DEFAULT
     cdef yac_interp_file_on_success YAC_INTERP_FILE_ON_SUCCESS_DEFAULT
 
-cdef extern from "interpolation/methods/interp_method_check.h":
     cdef const char* YAC_INTERP_CHECK_CONSTRUCTOR_KEY_DEFAULT
     cdef const char* YAC_INTERP_CHECK_DO_SEARCH_KEY_DEFAULT
 
-cdef extern from "interpolation/methods/interp_method_creep.h":
     cdef int YAC_INTERP_CREEP_DISTANCE_DEFAULT
 
-cdef extern from "grids/basic_grid_data.h":
     struct yac_basic_grid_data:
         yac_int * cell_ids;
         yac_int * vertex_ids;
@@ -142,7 +134,7 @@ cdef extern from "grids/basic_grid_data.h":
         int * core_cell_mask;
         int * core_vertex_mask;
         int * core_edge_mask;
-cdef extern from "grids/basic_grid.h" nogil:
+
     struct yac_basic_grid:
         pass
     yac_basic_grid_data * yac_basic_grid_get_data(
@@ -185,48 +177,6 @@ cdef extern from "grids/basic_grid.h" nogil:
         int *num_edges_per_cell, double *x_vertices, double *y_vertices,
         int *cell_to_edge, int *edge_to_vertex);
 
-cdef extern from "read_icon_grid.h" nogil:
-    """
-#ifndef YAC_UTILS_ENABLED
-    // we cannot link libyac_utils.a so we define the function here
-    #include "yac_assert.h"
-    void yac_read_icon_basic_grid_parallel_2(
-        const char * filename, const char * gridname, MPI_Comm comm,
-        struct yac_basic_grid ** basic_grid, size_t * cell_coordinate_idx,
-        int ** cell_mask) {
-        die("To read an ICON grid YAC must be configured with --enabled-utils.");
-    }
-#endif
-    """
-    void yac_read_icon_basic_grid_parallel_2(
-        const char * filename, const char * gridname, MPI_Comm comm,
-        yac_basic_grid ** basic_grid, size_t * cell_coordinate_idx,
-        int ** cell_mask)
-
-cdef extern from "read_scrip_grid.h" nogil:
-    """
-#ifndef YAC_UTILS_ENABLED
-    // we cannot link libyac_utils.a so we define the function here
-    #include "yac_assert.h"
-    struct yac_basic_grid * yac_read_scrip_basic_grid(
-        const char * grid_filename, const char * mask_filename,
-        const char * grid_name, int valid_mask_value, const char * name,
-        int use_ll_edges, size_t * cell_coord_idx,
-        size_t ** duplicated_cell_idx, yac_int ** orig_cell_global_ids,
-        size_t * nbr_duplicated_cells) {
-        die("To read a SCRIP grid YAC must be configured with --enabled-utils.");
-        return NULL;
-    }
-#endif
-    """
-    yac_basic_grid * yac_read_scrip_basic_grid(
-        const char * grid_filename, const char * mask_filename,
-        const char * grid_name, int valid_mask_value, const char * name,
-        int use_ll_edges, size_t * cell_coord_idx,
-        size_t ** duplicated_cell_idx, yac_int ** orig_cell_global_ids,
-        size_t * nbr_duplicated_cells);
-
-cdef extern from "grids/dist_grid.h":
     struct yac_dist_grid_pair:
         pass
     yac_dist_grid_pair * yac_dist_grid_pair_new(
@@ -234,7 +184,6 @@ cdef extern from "grids/dist_grid.h":
         MPI_Comm comm);
     void yac_dist_grid_pair_delete(yac_dist_grid_pair * grid_pair);
 
-cdef extern from "interpolation/interp_grid.h":
     struct yac_interp_grid:
         pass
     yac_interp_grid * yac_interp_grid_new(
@@ -244,14 +193,12 @@ cdef extern from "interpolation/interp_grid.h":
         const yac_interp_field tgt_field);
     void yac_interp_grid_delete(yac_interp_grid * interp_grid);
 
-cdef extern from "interpolation/methods/interp_method.h" nogil:
     struct interp_method:
         pass
     yac_interp_weights * yac_interp_method_do_search(
         interp_method ** method, yac_interp_grid * grid);
     void yac_interp_method_delete(interp_method ** method);
 
-cdef extern from "interpolation/interp_stack_config.h":
     struct yac_interp_stack_config:
         pass
     struct yac_interp_method:
@@ -307,7 +254,6 @@ cdef extern from "interpolation/interp_stack_config.h":
     void yac_interp_stack_config_add_creep(
         yac_interp_stack_config * interp_stack_config, int creep_distance);
 
-cdef extern from "interpolation/interpolation.h" nogil:
     struct yac_interpolation:
         pass
     void yac_interpolation_execute_frac(
@@ -320,7 +266,6 @@ cdef extern from "interpolation/interpolation.h" nogil:
         yac_interpolation * interp, double ** tgt_field);
     int yac_interpolation_execute_get_test(yac_interpolation * interp);
 
-cdef extern from "collection_selection.h":
     struct yac_collection_selection:
         pass
     yac_collection_selection * yac_collection_selection_new(
@@ -328,7 +273,6 @@ cdef extern from "collection_selection.h":
     void yac_collection_selection_delete(
         yac_collection_selection * collection_selection);
 
-cdef extern from "interpolation/interpolation_gen_config.h":
     cpdef enum yac_interp_weights_reorder_type:
         YAC_MAPPING_ON_SRC
         YAC_MAPPING_ON_TGT
@@ -351,7 +295,6 @@ cdef extern from "interpolation/interpolation_gen_config.h":
     void yac_interpolation_gen_config_set_yaxt_exchanger_name(
         yac_interpolation_gen_config * config, const char * name);
 
-cdef extern from "interpolation/interp_weights.h" nogil:
     struct yac_interp_weights:
         pass
     cpdef enum yac_weight_file_on_existing:
@@ -369,12 +312,10 @@ cdef extern from "interpolation/interp_weights.h" nogil:
         const yac_interpolation_gen_config * interp_gen_config,
         int is_source, int is_target);
 
-cdef extern from "yac_mpi.h":
     void yac_yaxt_init(MPI_Comm comm);
     void yac_mpi_init();
     void yac_mpi_finalize();
 
-cdef extern from "io_utils.h" nogil:
     void yac_get_io_ranks(
         MPI_Comm comm, int * local_is_io, int ** io_ranks, int * num_io_ranks);
 
@@ -385,6 +326,43 @@ def version():
     @see yac_get_core_version
     """
     return bytes.decode(yac_get_core_version())
+
+cdef extern from * nogil:
+    """
+#ifndef YAC_UTILS_ENABLED
+// we cannot link libyac_utils.a so we define the function here
+#include "yac_assert.h"
+void yac_read_icon_basic_grid_parallel_2(
+    const char * filename, const char * gridname, MPI_Comm comm,
+    struct yac_basic_grid ** basic_grid, size_t * cell_coordinate_idx,
+    int ** cell_mask) {
+        die("To read an ICON grid YAC must be configured with --enable-utils.");
+}
+struct yac_basic_grid * yac_read_scrip_basic_grid(
+    const char * grid_filename, const char * mask_filename,
+      const char * grid_name, int valid_mask_value, const char * name,
+      int use_ll_edges, size_t * cell_coord_idx,
+      size_t ** duplicated_cell_idx, yac_int ** orig_cell_global_ids,
+      size_t * nbr_duplicated_cells) {
+          die("To read a SCRIP grid YAC must be configured with --enable-utils.");
+          return NULL;
+}
+#else
+      #include "yac_utils.h"
+#endif
+    """
+    void yac_read_icon_basic_grid_parallel_2(
+        const char * filename, const char * gridname, MPI_Comm comm,
+        yac_basic_grid ** basic_grid, size_t * cell_coordinate_idx,
+        int ** cell_mask)
+
+    yac_basic_grid * yac_read_scrip_basic_grid(
+        const char * grid_filename, const char * mask_filename,
+        const char * grid_name, int valid_mask_value, const char * name,
+        int use_ll_edges, size_t * cell_coord_idx,
+        size_t ** duplicated_cell_idx, yac_int ** orig_cell_global_ids,
+        size_t * nbr_duplicated_cells);
+
 
 def lonlat2xyz(lon, lat):
     clat = _np.cos(lat)

@@ -1,0 +1,19 @@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC0-1.0
+
+parse:
+  additional_commands:
+    yac_add_test:
+      kwargs:
+        NAME: 1
+        MPI_PROCS: 1
+        LABELS: "*"
+        LINK: "*"
+format:
+  dangle_parens: true
+  max_lines_hwrap: 0
+  keyword_case: UPPER
+  autosort: true
+markup:
+  first_comment_is_literal: true

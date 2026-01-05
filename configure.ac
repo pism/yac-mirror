@@ -963,6 +963,7 @@ AS_VAR_IF([with_pic], [yes],
 AS_VAR_IF([enable_mci], [yes],
   [AC_CONFIG_FILES([
      tests/mci/test_abort.sh
+     tests/mci/test_abort_c.sh
      tests/mci/test_component_config.sh
      tests/mci/test_couple_config.sh
      tests/mci/test_def_comps.sh

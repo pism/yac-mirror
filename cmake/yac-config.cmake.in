@@ -1,0 +1,53 @@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+@PACKAGE_INIT@
+
+# Add the directory containing our Find modules to CMAKE_MODULE_PATH
+# so that downstream projects can find Findyaxt.cmake etc.
+set(_old_module_path ${CMAKE_MODULE_PATH})
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}")
+
+include(CMakeFindDependencyMacro)
+
+# Find required dependencies
+enable_language(C) # needed to find MPI::MPI_C
+find_dependency(MPI REQUIRED)
+
+if(NOT @BUILD_SHARED_LIBS@)
+  if(NOT DEFINED yaxt_ROOT)
+    set(yaxt_ROOT "@YAXT_DIR@")
+  endif()
+  find_dependency(yaxt REQUIRED MODULE)
+
+  # LAPACK dependency
+  if("@YAC_LAPACK_INTERFACE@" STREQUAL "system")
+    find_dependency(LAPACK REQUIRED)
+  endif()
+
+  # Optional dependencies
+  if(@YAC_ENABLE_NETCDF@)
+    if(NOT DEFINED NetCDF_ROOT)
+      set(NetCDF_ROOT "@NetCDF_DIR@")
+    endif()
+    find_dependency(NetCDF REQUIRED)
+  endif()
+
+  if(@YAC_ENABLE_OPENMP@)
+    find_dependency(OpenMP REQUIRED)
+  endif()
+
+  if(@YAC_ENABLE_MCI@)
+    if(NOT DEFINED libfyaml_ROOT)
+      set(libfyaml_ROOT "@libfyaml_DIR@")
+    endif()
+    find_dependency(libfyaml REQUIRED)
+  endif()
+endif()
+set(CMAKE_MODULE_PATH ${_old_module_path})
+
+# Include the exported targets
+include("${CMAKE_CURRENT_LIST_DIR}/yac-targets.cmake")
+
+check_required_components(yac)

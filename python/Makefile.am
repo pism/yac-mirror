@@ -3,7 +3,8 @@ AM_CFLAGS = \
     $(PIC_CFLAGS) \
     -I$(top_srcdir)/src/mci \
     -I$(top_srcdir)/src/core \
-    -I$(top_srcdir)/src/utils \
+    -I$(top_builddir)/src/core \
+    -I$(top_builddir)/src/utils \
     $(YAXT_CFLAGS) \
     $(NETCDF_CFLAGS) \
     $(MPI_CFLAGS) \

@@ -260,6 +260,11 @@ lapack_int LAPACKE_dsytri_work( int matrix_layout, char uplo, lapack_int n,
 extern "C" {
 #endif
 
+#ifndef YAC_FC_GLOBAL
+  // CMake generates the "FC.h" header instead of having it in the config.h
+  #include "FC.h"
+#endif
+
 #define LAPACK_dgels  YAC_FC_GLOBAL(dgels,DGELS)
 #define LAPACK_dgesv  YAC_FC_GLOBAL(dgesv,DGESV)
 #define LAPACK_dgetrf YAC_FC_GLOBAL(dgetrf,DGETRF)
