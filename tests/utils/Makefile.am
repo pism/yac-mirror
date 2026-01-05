@@ -42,6 +42,14 @@ xfail_test_SCRIPTS_ =
 check_PROGRAMS += \
     test_read_cube_csv.x
 
+
+if TEST_MPI
+
+check_PROGRAMS += \
+    test_duplicate_stencils_parallel_c.x
+
+endif TEST_MPI
+
 if HAVE_NETCDF
 
 check_PROGRAMS += \
@@ -63,8 +71,7 @@ if TEST_MPI
 check_PROGRAMS += \
     test_read_exodus_parallel.x \
     test_read_icon_parallel_c.x \
-    test_read_scrip_parallel_c.x \
-    test_duplicate_stencils_parallel_c.x
+    test_read_scrip_parallel_c.x
 
 if ENABLE_FORTRAN_BINDINGS
 check_PROGRAMS += \

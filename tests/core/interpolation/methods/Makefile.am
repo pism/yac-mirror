@@ -25,21 +25,21 @@ test_SCRIPTS_ = \
 if TEST_MPI
 
 check_PROGRAMS = \
+    test_interp_method_avg_parallel.x \
+    test_interp_method_callback_parallel.x \
+    test_interp_method_creep_parallel.x \
+    test_interp_method_hcsbb_parallel.x \
+    test_interp_method_ncc_parallel.x \
+    test_interp_method_nnn_parallel.x \
+    test_interp_method_rbf_parallel.x \
     test_interp_method_conserv_parallel.x
 
 if HAVE_NETCDF
 
 check_PROGRAMS += \
-    test_interp_method_avg_parallel.x \
-    test_interp_method_callback_parallel.x \
-    test_interp_method_creep_parallel.x \
     test_interp_method_file_parallel.x \
-    test_interp_method_hcsbb_parallel.x \
-    test_interp_method_ncc_parallel.x \
-    test_interp_method_nnn_parallel.x \
-    test_interp_method_parallel.x \
-    test_interp_method_rbf_parallel.x \
-    test_interp_method_spmap_parallel.x
+    test_interp_method_spmap_parallel.x \
+    test_interp_method_parallel.x
 
 endif HAVE_NETCDF
 
