@@ -95,7 +95,7 @@ pip_install_args = \
   --no-warn-script-location
 
 install-exec-local:
-	$(setup_env) $(PYTHON) -m pip $(pip_install_args) . --prefix='$(DESTDIR)$(prefix)'
+	$(setup_env) $(PYTHON) -m pip $(pip_install_args) . --prefix='$(DESTDIR)$(exec_prefix)'
 
 mostlyclean-local:
 	-rm -f yac_pyx.c src/core_pyx.c
