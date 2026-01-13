@@ -7,7 +7,7 @@
 
 \tableofcontents
 
-\section DEVELOPMENT
+\section version_3_13_0 Version 3.13.0 (Jan 2026)
 
 - fix bug with missing header file when including `yac_config.h` after
   installing YAC with `make install`
