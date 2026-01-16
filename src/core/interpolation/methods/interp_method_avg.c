@@ -101,14 +101,17 @@ static enum yac_cell_type determine_cell_type(
       return YAC_LON_LAT_CELL;
   }
 
+  // check all edges
+  // in case of a lat edge, set second bit to 1
+  // in all other cases set first bit to 1
   for (size_t i = 0; i < num_edges; ++i)
     edge_type_flag |= (1 << (edge_types[edge_indices[i]] == YAC_LAT_CIRCLE_EDGE));
 
   enum yac_cell_type cell_types[4] =
-    {YAC_GREAT_CIRCLE_CELL,
-     YAC_GREAT_CIRCLE_CELL,
-     YAC_LAT_CELL,
-     YAC_MIXED_CELL};
+    {YAC_GREAT_CIRCLE_CELL, // if num_edges == 0
+     YAC_GREAT_CIRCLE_CELL, // if there are not lat circle edges
+     YAC_LAT_CELL,          // if there are only lat circle edges
+     YAC_MIXED_CELL};       // if there are gc and lat edges
   return cell_types[edge_type_flag];
 }
 #undef IS_LON_LAT
