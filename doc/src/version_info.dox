@@ -7,7 +7,7 @@
 
 \tableofcontents
 
-\section develop Development
+\section version_3_13_1 Version 3.13.1 (Jan 2026)
 
 - fix bug in \ref interp_method_avg when using barycentric coordinate based
   weightening
