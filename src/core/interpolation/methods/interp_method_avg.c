@@ -524,7 +524,8 @@ static int compute_weights_dist_no(
 
 // compute the spherical barycentric coordinates of the given vertices with
 // respect to the given triangle
-static void compute_barycentric_coords(
+// returns 1, if barycentric coordinates were successfully computed.
+static int compute_barycentric_coords(
   double * barycentric_coords, size_t triangle_indices[3],
   yac_const_coordinate_pointer grid_coords,
   char const * caller) {
@@ -533,6 +534,15 @@ static void compute_barycentric_coords(
   lapack_int n = 3, nrhs = 1, lda = n, ldx = n, ipiv[3];
   for (int i = 0; i < 3; ++i)
     memcpy(A[i], grid_coords[triangle_indices[i]], sizeof(*grid_coords));
+
+  // Check whether any two vertices of the triangle are identical -> triangle
+  // is actually a line and computation of barycentric coordinates would fail
+  // unless the search coordinate is exactly on this line. If the search
+  // coordinate is on this line, there should be a triangle that has one edge,
+  // which matches this line and will then provide the approriate result.
+  for (int i = 0, j = 2; i < 3; j = i, ++i) {
+    if (points_are_identically(A[i], A[j])) return 0;
+  }
 
   // for a vertex v the spherical barycentric coordinates b are defined as
   // follows
@@ -559,6 +569,8 @@ static void compute_barycentric_coords(
     grid_coords[triangle_indices[2]][0],
     grid_coords[triangle_indices[2]][1],
     grid_coords[triangle_indices[2]][2])
+
+  return 1;
 }
 
 // returns 0 if edge_direction_vec points south; 1 otherwise
@@ -760,9 +772,11 @@ static int compute_weights_bary_yes(
       memcpy(temp_barycentric_coords, tgt_coords, 3 * sizeof(double));
 
       // compute barycentric coordinates for the current triangle
-      compute_barycentric_coords(
-        temp_barycentric_coords, triangle_indices[i], src_coords,
-        "compute_weights_bary_yes");
+      if (!compute_barycentric_coords(
+          temp_barycentric_coords, triangle_indices[i], src_coords,
+          "compute_weights_bary_yes")) {
+        continue;
+      }
 
       double curr_min_barycentric_coord =
         MIN(temp_barycentric_coords[0],
@@ -776,6 +790,20 @@ static int compute_weights_bary_yes(
           barycentric_coords[j] = MAX(0.0, temp_barycentric_coords[j]);
       }
     }
+
+    YAC_ASSERT_F(
+      match_index != SIZE_MAX,
+      "ERROR(compute_weights_bary_yes): "
+      "internal error (could not compute barycentric coordinates)\n"
+      "target coordinates:               (% .6e;% .6e;% .6e)\n"
+      "first three source cell vertices: (% .6e;% .6e;% .6e),\n"
+      "                                  (% .6e;% .6e;% .6e),\n"
+      "                                  (% .6e;% .6e;% .6e))",
+      tgt_coords[0], tgt_coords[1], tgt_coords[2],
+      src_coords[0][0], src_coords[0][1], src_coords[0][2],
+      src_coords[1][0], src_coords[1][1], src_coords[1][2],
+      src_coords[2][0], src_coords[2][1], src_coords[2][2]
+    );
 
     // initialise weights
     if (num_vertices > 3)
@@ -864,9 +892,11 @@ static int compute_weights_bary_no(
       memcpy(temp_barycentric_coords, tgt_coords, 3 * sizeof(double));
 
       // compute barycentric coordinates for the current triangle
-      compute_barycentric_coords(
-        temp_barycentric_coords, triangle_indices[i], src_coords,
-        "compute_weights_bary_no");
+      if (!compute_barycentric_coords(
+          temp_barycentric_coords, triangle_indices[i], src_coords,
+          "compute_weights_bary_no")) {
+        continue;
+      }
 
       double curr_min_barycentric_coord =
         MIN(temp_barycentric_coords[0],
@@ -880,6 +910,20 @@ static int compute_weights_bary_no(
           barycentric_coords[j] = MAX(0.0, temp_barycentric_coords[j]);
       }
     }
+
+    YAC_ASSERT_F(
+      match_index != SIZE_MAX,
+      "ERROR(compute_weights_bary_no): "
+      "internal error (could not compute barycentric coordinates)\n"
+      "target coordinates:               (% .6e;% .6e;% .6e)\n"
+      "first three source cell vertices: (% .6e;% .6e;% .6e),\n"
+      "                                  (% .6e;% .6e;% .6e),\n"
+      "                                  (% .6e;% .6e;% .6e))",
+      tgt_coords[0], tgt_coords[1], tgt_coords[2],
+      src_coords[0][0], src_coords[0][1], src_coords[0][2],
+      src_coords[1][0], src_coords[1][1], src_coords[1][2],
+      src_coords[2][0], src_coords[2][1], src_coords[2][2]
+    );
 
     // initialise weights
     if (num_vertices > 3)

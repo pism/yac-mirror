@@ -965,7 +965,7 @@ int main(void) {
 
     for (int partial_coverage = 0; partial_coverage < 2; ++partial_coverage) {
       for (int is_reg = 0; is_reg < 2; ++is_reg) {
-        for (int at_pole = 0; at_pole <= is_reg; ++at_pole) {
+        for (int at_pole = 0; at_pole < 2; ++at_pole) {
           for (int with_mask = 0; with_mask < 2; ++with_mask) {
             for (int order_x = 0; order_x < 2; ++order_x) {
               for (int order_y = 0; order_y < 2; ++order_y) {
@@ -1287,7 +1287,9 @@ int main(void) {
 
                     yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
 
-                    if (is_tgt)
+                    // reference data for unstructured grid at the pole is not
+                    // available
+                    if (is_tgt && !(!is_reg && at_pole))
                       for (size_t i = 0; i < grid_data.num_vertices; ++i)
                         if (fabs(ref_tgt_field[i] - tgt_field[i]) > 1e-3)
                           PUT_ERR("wrong interpolation result");
