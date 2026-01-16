@@ -524,7 +524,7 @@ static int compute_weights_dist_no(
 
 // compute the spherical barycentric coordinates of the given vertices with
 // respect to the given triangle
-// returns 1, if barycentric coordinates were successfully computed.
+// returns 1, if barycentric coordinates were successfully computed, 0 otherwise
 static int compute_barycentric_coords(
   double * barycentric_coords, size_t triangle_indices[3],
   yac_const_coordinate_pointer grid_coords,
@@ -772,6 +772,7 @@ static int compute_weights_bary_yes(
       memcpy(temp_barycentric_coords, tgt_coords, 3 * sizeof(double));
 
       // compute barycentric coordinates for the current triangle
+      // (skip if computation of barycentric coordinates is not possible)
       if (!compute_barycentric_coords(
           temp_barycentric_coords, triangle_indices[i], src_coords,
           "compute_weights_bary_yes")) {
@@ -892,6 +893,7 @@ static int compute_weights_bary_no(
       memcpy(temp_barycentric_coords, tgt_coords, 3 * sizeof(double));
 
       // compute barycentric coordinates for the current triangle
+      // (skip if computation of barycentric coordinates is not possible)
       if (!compute_barycentric_coords(
           temp_barycentric_coords, triangle_indices[i], src_coords,
           "compute_weights_bary_no")) {
