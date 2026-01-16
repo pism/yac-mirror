@@ -964,7 +964,7 @@ int main(void) {
       (&(tgt_coordinates_y[0][0]))[i] *= YAC_RAD;
 
     for (int partial_coverage = 0; partial_coverage < 2; ++partial_coverage) {
-      for (int is_reg = 0; is_reg < 2; ++is_reg) {
+      for (int is_reg2d_grid = 0; is_reg2d_grid < 2; ++is_reg2d_grid) {
         for (int at_pole = 0; at_pole < 2; ++at_pole) {
           for (int with_mask = 0; with_mask < 2; ++with_mask) {
             for (int order_x = 0; order_x < 2; ++order_x) {
@@ -978,7 +978,7 @@ int main(void) {
                       tgt_coordinates_x, tgt_coordinates_y[at_pole],
                       tgt_num_cells, tgt_local_start, tgt_local_count, 0);
                 } else {
-                  if (is_reg) {
+                  if (is_reg2d_grid) {
                     grid_data =
                       yac_generate_basic_grid_data_reg2d(
                         src_coordinates_x[order_x],
@@ -1289,7 +1289,7 @@ int main(void) {
 
                     // reference data for unstructured grid at the pole is not
                     // available
-                    if (is_tgt && !(!is_reg && at_pole))
+                    if (is_tgt && !(!is_reg2d_grid && at_pole))
                       for (size_t i = 0; i < grid_data.num_vertices; ++i)
                         if (fabs(ref_tgt_field[i] - tgt_field[i]) > 1e-3)
                           PUT_ERR("wrong interpolation result");

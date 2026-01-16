@@ -699,260 +699,277 @@ static void compute_weights_bary_reg(
   }
 }
 
+static int compute_weights_bary_check_weights(
+  double * weights, int num_weights, int * src_mask, int partial_coverage) {
+
+  double const weight_sum_tol = 1e-9;
+  double const weight_tol = 1e-4;
+  int ret_value = 1;
+
+  // set irrelevant weights to zero
+  for (int i = 0; i < num_weights; ++i) {
+    if (weights[i] < weight_tol) {
+      weights[i] = 0.0;
+    }
+  }
+
+  // if a source point mask is available
+  if (src_mask) {
+
+    // if partial coverage is enabled
+    if (partial_coverage) {
+
+      // apply mask
+      for (int i = 0; i < num_weights; ++i) {
+        if (!src_mask[i]) {
+          weights[i] = 0.0;
+        }
+      }
+
+    } else {
+
+      // check for required weights that are masked out
+      for (int i = 0; (i < num_weights) && ret_value; ++i) {
+        if (!src_mask[i] && (weights[i] > 0.0)) {
+          ret_value = 0;
+        }
+      }
+    }
+  }
+
+  // if there were no issues until this point, scale the weights
+  if (ret_value) {
+
+    // compute the sum of all weights
+    double weight_sum = 0.0;
+    for (int i = 0; i < num_weights; ++i) {
+      weight_sum += weights[i];
+    }
+
+    // if the weight sum is valid
+    if (weight_sum > weight_sum_tol) {
+
+      double scale = 1.0 / weight_sum;
+      for (int i = 0; i < num_weights; ++i) {
+        weights[i] *= scale;
+      }
+
+    } else {
+      ret_value = 0;
+    }
+  }
+
+  return ret_value;
+}
+
+/**
+ * @brief Computes barycentric weights for interpolation
+ *
+ * This function calculates barycentric coordinates/weights for a target point
+ * with respect to source vertices of a cell. The weights can be used for
+ * interpolation purposes in the averaging interpolation method.
+ *
+ * @param[in]  tgt_coords    Target point coordinates
+ * @param[in]  num_vertices  Number of source point
+ * @param[in]  src_coords    Source point coordinates
+ * @param[in]  src_mask      Source point mask
+ * @param[out] weights       Computed weights
+ * @param[in]  cell_type     Type of the cell (supported: YAC_LON_LAT_CELL,
+ *                                                        YAC_GREAT_CIRCLE_CELL)
+ * @param[in]  partial_coverage If 0, partial coverage of source vertices by
+ *                              the source mask is not supported. All other
+ *                              values enable it.
+ *
+ * @return 1 on success, 0 otherwise
+ */
+static int compute_weights_bary(
+  double tgt_coords[3], size_t num_vertices,
+  yac_const_coordinate_pointer src_coords, int * src_mask, double * weights,
+  enum yac_cell_type cell_type, int partial_coverage) {
+
+  char const * routine = "compute_weights_bary";
+
+  // if all source points are masked
+  if (src_mask != NULL) {
+    size_t i;
+    for (i = 0; i < num_vertices; ++i) if (src_mask[i] != 0) break;
+    if (i == num_vertices) return 0;
+  }
+
+  int ret_value = 1;
+
+  // check cell type and apply dedicated handling
+  switch (cell_type) {
+
+    YAC_UNREACHABLE_DEFAULT_F(
+      "ERROR(%s): barycentric coordinates "
+      "are only supported for great circle edge cells and lon lat cells",
+      routine);
+
+    // lon/lat cell
+    case (YAC_LON_LAT_CELL) : {
+
+      // compute weights
+      compute_weights_bary_reg(tgt_coords, src_coords, weights);
+
+      // check source mask, partial coverage and scale weights
+      ret_value =
+        compute_weights_bary_check_weights(
+          weights, 4, src_mask, partial_coverage);
+
+      break;
+    }
+
+    // great circle cell
+    case (YAC_GREAT_CIRCLE_CELL): {
+
+      size_t corner_indices[num_vertices];
+      size_t triangle_indices[num_vertices-2][3];
+
+      for (size_t i = 0; i < num_vertices; ++i) corner_indices[i] = i;
+
+      // triangulate source polygon
+      if (num_vertices > 3) {
+        yac_triangulate_cell_indices(
+          corner_indices, num_vertices, 0, triangle_indices);
+      } else {
+        for (size_t i = 0; i < 3; ++i) triangle_indices[0][i] = i;
+      }
+
+      // find the best matching triangle
+      double min_barycentric_coord = -DBL_MAX;
+      double barycentric_coords[3];
+      size_t match_index = SIZE_MAX;
+
+      for (size_t i = 0; i < num_vertices - 2; ++i) {
+
+        double temp_barycentric_coords[3];
+        memcpy(temp_barycentric_coords, tgt_coords, 3 * sizeof(double));
+
+        // compute barycentric coordinates for the current triangle
+        // (skip if computation of barycentric coordinates is not possible)
+        if (!compute_barycentric_coords(
+               temp_barycentric_coords, triangle_indices[i], src_coords,
+               routine)) {
+          continue;
+        }
+
+        double curr_min_barycentric_coord =
+          MIN(temp_barycentric_coords[0],
+              MIN(temp_barycentric_coords[1],
+                  temp_barycentric_coords[2]));
+
+        if (curr_min_barycentric_coord > min_barycentric_coord) {
+          min_barycentric_coord = curr_min_barycentric_coord;
+          match_index = i;
+          for (int j = 0; j < 3; ++j)
+            barycentric_coords[j] = MAX(0.0, temp_barycentric_coords[j]);
+        }
+      }
+
+      YAC_ASSERT_F(
+        match_index != SIZE_MAX,
+        "ERROR(%s): "
+        "internal error (could not compute barycentric coordinates)\n"
+        "target coordinates:               (% .6e;% .6e;% .6e)\n"
+        "first three source cell vertices: (% .6e;% .6e;% .6e),\n"
+        "                                  (% .6e;% .6e;% .6e),\n"
+        "                                  (% .6e;% .6e;% .6e))",
+        routine,
+        tgt_coords[0], tgt_coords[1], tgt_coords[2],
+        src_coords[0][0], src_coords[0][1], src_coords[0][2],
+        src_coords[1][0], src_coords[1][1], src_coords[1][2],
+        src_coords[2][0], src_coords[2][1], src_coords[2][2]
+      );
+
+      // get mask for matching triangle vertices, if source mask is available
+      int triangle_mask[3];
+      if (src_mask) {
+        for (int i = 0; i < 3; ++i) {
+          triangle_mask[i] = src_mask[triangle_indices[match_index][i]];
+        }
+      }
+
+      // check source mask, partial coverage and scale weights
+      ret_value =
+        compute_weights_bary_check_weights(
+          barycentric_coords, 3, src_mask?triangle_mask:NULL, partial_coverage);
+
+      if (ret_value) {
+        // initialise weights
+        if (num_vertices > 3)
+          for (size_t j = 0; j < num_vertices; ++j) weights[j] = 0.0;
+
+        // set weights
+        for (int j = 0; j < 3; ++j)
+          weights[triangle_indices[match_index][j]] = barycentric_coords[j];
+      }
+
+      break;
+    }
+  } // switch cell type
+
+  return  ret_value;
+}
+
+/**
+ * @brief Computes barycentric weights for interpolation allowing
+ *        partial coverage
+ *
+ * This function calculates barycentric coordinates/weights for a target point
+ * with respect to source vertices of a cell. The weights can be used for
+ * interpolation purposes in the averaging interpolation method.
+ *
+ * @param[in]  tgt_coords    Target point coordinates
+ * @param[in]  num_vertices  Number of source cell vertices
+ * @param[in]  src_coords    Source vertex coordinates
+ * @param[in]  src_mask      Source vertex mask
+ * @param[out] weights       Computed weights
+ * @param[in]  cell_type     Type of the cell (supported: YAC_LON_LAT_CELL,
+ *                                                        YAC_GREAT_CIRCLE_CELL)
+ *
+ * @return 1 on success, 0 otherwise
+ */
 static int compute_weights_bary_yes(
   double tgt_coords[3], size_t num_vertices,
   yac_const_coordinate_pointer src_coords, int * src_mask, double * weights,
   enum yac_cell_type cell_type) {
 
-  // if all source points are masked
-  if (src_mask != NULL) {
-    size_t i;
-    for (i = 0; i < num_vertices; ++i) if (src_mask[i] != 0) break;
-    if (i == num_vertices) return 0;
-  }
-
-  double const tol = 1e-9;
-
-  YAC_ASSERT(
-    (cell_type == YAC_LON_LAT_CELL) ||
-    (cell_type == YAC_GREAT_CIRCLE_CELL),
-    "ERROR(compute_weights_bary_yes): barycentric coordinates "
-    "are only supported for great circle edge cells and lon lat cells")
-
-  if (cell_type == YAC_LON_LAT_CELL) {
-
-    // compute weights
-    compute_weights_bary_reg(tgt_coords, src_coords, weights);
-
-    // apply mask handling
-    if (src_mask != NULL) {
-      double weight_sum = 1.0;
-
-      // check if any of the source points is masked
-      for (int i = 0; i < 4; ++i) if (!src_mask[i]) {
-        weight_sum -= weights[i];
-        weights[i] = 0.0;
-      }
-
-      // if all relevant points are masked
-      if (weight_sum < tol) return 0;
-
-      // if only some of the relevant points are masked
-      if (weight_sum < 1.0) {
-        double scale = 1.0 / weight_sum;
-        for (int i = 0; i < 4; ++i) weights[i] *= scale;
-      }
-    }
-
-    return 1;
-
-  } else {
-
-    size_t corner_indices[num_vertices];
-    size_t triangle_indices[num_vertices-2][3];
-
-    for (size_t i = 0; i < num_vertices; ++i) corner_indices[i] = i;
-
-    // triangulate source polygon
-    if (num_vertices > 3) {
-      yac_triangulate_cell_indices(
-        corner_indices, num_vertices, 0, triangle_indices);
-    } else {
-      for (size_t i = 0; i < 3; ++i) triangle_indices[0][i] = i;
-    }
-
-    // find the best matching triangle
-    double min_barycentric_coord = -DBL_MAX;
-    double barycentric_coords[3];
-    size_t match_index = SIZE_MAX;
-
-    for (size_t i = 0; i < num_vertices - 2; ++i) {
-
-      double temp_barycentric_coords[3];
-      memcpy(temp_barycentric_coords, tgt_coords, 3 * sizeof(double));
-
-      // compute barycentric coordinates for the current triangle
-      // (skip if computation of barycentric coordinates is not possible)
-      if (!compute_barycentric_coords(
-          temp_barycentric_coords, triangle_indices[i], src_coords,
-          "compute_weights_bary_yes")) {
-        continue;
-      }
-
-      double curr_min_barycentric_coord =
-        MIN(temp_barycentric_coords[0],
-            MIN(temp_barycentric_coords[1],
-                temp_barycentric_coords[2]));
-
-      if (curr_min_barycentric_coord > min_barycentric_coord) {
-        min_barycentric_coord = curr_min_barycentric_coord;
-        match_index = i;
-        for (int j = 0; j < 3; ++j)
-          barycentric_coords[j] = MAX(0.0, temp_barycentric_coords[j]);
-      }
-    }
-
-    YAC_ASSERT_F(
-      match_index != SIZE_MAX,
-      "ERROR(compute_weights_bary_yes): "
-      "internal error (could not compute barycentric coordinates)\n"
-      "target coordinates:               (% .6e;% .6e;% .6e)\n"
-      "first three source cell vertices: (% .6e;% .6e;% .6e),\n"
-      "                                  (% .6e;% .6e;% .6e),\n"
-      "                                  (% .6e;% .6e;% .6e))",
-      tgt_coords[0], tgt_coords[1], tgt_coords[2],
-      src_coords[0][0], src_coords[0][1], src_coords[0][2],
-      src_coords[1][0], src_coords[1][1], src_coords[1][2],
-      src_coords[2][0], src_coords[2][1], src_coords[2][2]
-    );
-
-    // initialise weights
-    if (num_vertices > 3)
-      for (size_t j = 0; j < num_vertices; ++j) weights[j] = 0.0;
-
-    // apply mask
-    if (src_mask != NULL)
-      for (int j = 0; j < 3; ++j)
-        if (src_mask[triangle_indices[match_index][j]] == 0)
-          barycentric_coords[j] = 0.0;
-
-    double weight_sum = 0.0;
-    for (int j = 0; j < 3; ++j) {
-      if (barycentric_coords[j] < 1e-4) barycentric_coords[j] = 0.0;
-      else weight_sum += barycentric_coords[j];
-    }
-
-    if (weight_sum < tol) return 0;
-
-    double scale = 1.0 / weight_sum;
-
-    for (int j = 0; j < 3; ++j)
-      weights[triangle_indices[match_index][j]] =
-        barycentric_coords[j] * scale;
-
-    return 1;
-  }
+  int const partial_coverage = 1;
+  return
+    compute_weights_bary(
+      tgt_coords, num_vertices,  src_coords, src_mask, weights,
+      cell_type, partial_coverage);
 }
 
+/**
+ * @brief Computes barycentric weights for interpolation not allowing
+ *        partial coverage
+ *
+ * This function calculates barycentric coordinates/weights for a target point
+ * with respect to source vertices of a cell. The weights can be used for
+ * interpolation purposes in the averaging interpolation method.
+ *
+ * @param[in]  tgt_coords    Target point coordinates
+ * @param[in]  num_vertices  Number of source cell vertices
+ * @param[in]  src_coords    Source vertex coordinates
+ * @param[in]  src_mask      Source vertex mask
+ * @param[out] weights       Computed weights
+ * @param[in]  cell_type     Type of the cell (supported: YAC_LON_LAT_CELL,
+ *                                                        YAC_GREAT_CIRCLE_CELL)
+ *
+ * @return 1 on success, 0 otherwise
+ */
 static int compute_weights_bary_no(
   double tgt_coords[3], size_t num_vertices,
   yac_const_coordinate_pointer src_coords, int * src_mask, double * weights,
   enum yac_cell_type cell_type) {
 
-  // if all source points are masked
-  if (src_mask != NULL) {
-    size_t i;
-    for (i = 0; i < num_vertices; ++i) if (src_mask[i] != 0) break;
-    if (i == num_vertices) return 0;
-  }
-
-  double const tol = 1e-9;
-
-  YAC_ASSERT(
-    (cell_type == YAC_LON_LAT_CELL) || (cell_type == YAC_GREAT_CIRCLE_CELL),
-    "ERROR(compute_weights_bary_no): barycentric coordinates "
-    "are only supported for great circle edge cells and lon lat cells")
-
-  if (cell_type == YAC_LON_LAT_CELL) {
-
-    // compute weights
-    compute_weights_bary_reg(tgt_coords, src_coords, weights);
-
-    for (int i = 0; i < 4; ++i) if (weights[i] < tol) weights[i] = 0.0;
-
-    // check if any of the source points is masked
-    if (src_mask != NULL)
-      for (int i = 0; i < 4; ++i)
-        if (!src_mask[i] && (weights[i] != 0.0))
-          return 0;
-    return 1;
-
-  } else {
-
-    size_t corner_indices[num_vertices];
-    size_t triangle_indices[num_vertices-2][3];
-
-    for (size_t i = 0; i < num_vertices; ++i) corner_indices[i] = i;
-
-    // triangulate source polygon
-    if (num_vertices > 3) {
-      yac_triangulate_cell_indices(
-        corner_indices, num_vertices, 0, triangle_indices);
-    } else {
-      for (size_t i = 0; i < 3; ++i) triangle_indices[0][i] = i;
-    }
-
-    // find the best matching triangle
-    double min_barycentric_coord = -DBL_MAX;
-    double barycentric_coords[3];
-    size_t match_index = SIZE_MAX;
-
-    for (size_t i = 0; i < num_vertices - 2; ++i) {
-
-      double temp_barycentric_coords[3];
-      memcpy(temp_barycentric_coords, tgt_coords, 3 * sizeof(double));
-
-      // compute barycentric coordinates for the current triangle
-      // (skip if computation of barycentric coordinates is not possible)
-      if (!compute_barycentric_coords(
-          temp_barycentric_coords, triangle_indices[i], src_coords,
-          "compute_weights_bary_no")) {
-        continue;
-      }
-
-      double curr_min_barycentric_coord =
-        MIN(temp_barycentric_coords[0],
-            MIN(temp_barycentric_coords[1],
-                temp_barycentric_coords[2]));
-
-      if (curr_min_barycentric_coord > min_barycentric_coord) {
-        min_barycentric_coord = curr_min_barycentric_coord;
-        match_index = i;
-        for (int j = 0; j < 3; ++j)
-          barycentric_coords[j] = MAX(0.0, temp_barycentric_coords[j]);
-      }
-    }
-
-    YAC_ASSERT_F(
-      match_index != SIZE_MAX,
-      "ERROR(compute_weights_bary_no): "
-      "internal error (could not compute barycentric coordinates)\n"
-      "target coordinates:               (% .6e;% .6e;% .6e)\n"
-      "first three source cell vertices: (% .6e;% .6e;% .6e),\n"
-      "                                  (% .6e;% .6e;% .6e),\n"
-      "                                  (% .6e;% .6e;% .6e))",
-      tgt_coords[0], tgt_coords[1], tgt_coords[2],
-      src_coords[0][0], src_coords[0][1], src_coords[0][2],
-      src_coords[1][0], src_coords[1][1], src_coords[1][2],
-      src_coords[2][0], src_coords[2][1], src_coords[2][2]
-    );
-
-    // initialise weights
-    if (num_vertices > 3)
-      for (size_t j = 0; j < num_vertices; ++j) weights[j] = 0.0;
-
-    // apply mask
-    if (src_mask != NULL)
-      for (int j = 0; j < 3; ++j)
-        if (!src_mask[triangle_indices[match_index][j]] &&
-            (barycentric_coords[j] >= 1e-4)) return 0;
-
-    double weight_sum = 0.0;
-    for (int j = 0; j < 3; ++j) {
-      if (barycentric_coords[j] < 1e-4) barycentric_coords[j] = 0.0;
-      else weight_sum += barycentric_coords[j];
-    }
-
-    if (weight_sum < tol) return 0;
-
-    double scale = 1.0 / weight_sum;
-
-    for (int j = 0; j < 3; ++j)
-      weights[triangle_indices[match_index][j]] =
-        barycentric_coords[j] * scale;
-
-    return 1;
-  }
+  int const partial_coverage = 0;
+  return
+    compute_weights_bary(
+      tgt_coords, num_vertices,  src_coords, src_mask, weights,
+      cell_type, partial_coverage);
 }
 
 static func_compute_weights select_compute_weight_routine(
