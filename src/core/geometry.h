@@ -607,23 +607,8 @@ static inline int points_are_identically(double const * a, double const * b) {
  */
 static inline int compare_coords(double const * a, double const * b) {
 
-   double dot_product = a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
-
-   // if the angle is smaller than ~0.81 degree
-   // (in this range the acos is still rather accurate)
-   if (dot_product > 0.9999) { // (acos(0.9999) = ~0.81 degree)
-
-      // both points are close to each other -> use cross product for higher
-      // accuracy
-
-      double cross_ab[3];
-      crossproduct_kahan(a, b, cross_ab);
-
-      // for very small angles: asin(alpha) = ~alpha   (alpha in rad)
-      if (sqrt(cross_ab[0]*cross_ab[0] +
-               cross_ab[1]*cross_ab[1] +
-               cross_ab[2]*cross_ab[2]) < yac_angle_tol) return 0;
-   }
+   // Check if points are identical using squared chord distance
+   if (points_are_identically(a, b)) return 0;
 
    int ret;
    if ((ret = (a[0] > b[0]) - (a[0] < b[0]))) return ret;
