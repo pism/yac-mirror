@@ -7,6 +7,12 @@
 
 \tableofcontents
 
+\section develop Development
+
+- fix bug in \ref interp_method_avg when using barycentric coordinate based
+  weightening
+  ([dkrz-sw/yac issue #6](https://gitlab.dkrz.de/dkrz-sw/yac/-/issues/6))
+
 \section version_3_13_0 Version 3.13.0 (Jan 2026)
 
 - fix bug with missing header file when including `yac_config.h` after
