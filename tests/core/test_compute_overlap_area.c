@@ -88,7 +88,7 @@ int main (void) {
           (double[]){10.5, intersection_lon[0], 10.5, intersection_lon[1]},
           (double[]){31.0, intersection_lat[0], 31.5, intersection_lat[1]},
           gc_edges, 4);
-      ref_area = yac_huiliers_area_info(Polygon, ref_barycenter, 1.0);
+      ref_area = yac_grid_cell_area_info(Polygon, ref_barycenter, 1.0);
       normalise_vector(ref_barycenter);
       yac_free_grid_cell(&Polygon);
     }
@@ -143,7 +143,7 @@ int main (void) {
         generate_cell_deg(
           (double[]){-4, 4, intersection_lon[0], intersection_lon[1]},
           (double[]){-4, -4, intersection_lat[0], intersection_lat[1]}, gc_edges, 4);
-      ref_area = yac_huiliers_area_info(Polygon, ref_barycenter, 1.0);
+      ref_area = yac_grid_cell_area_info(Polygon, ref_barycenter, 1.0);
       normalise_vector(ref_barycenter);
       yac_free_grid_cell(&Polygon);
     }
@@ -184,7 +184,7 @@ int main (void) {
       double tri_lat[3] = {90,89,89};
       struct yac_grid_cell Tri =
         generate_cell_deg(tri_lon[i], tri_lat, gc_edges, 3);
-      ref_area += yac_huiliers_area_info(Tri, ref_barycenter, 1.0);
+      ref_area += yac_grid_cell_area_info(Tri, ref_barycenter, 1.0);
       yac_free_grid_cell(&Tri);
     }
     normalise_vector(ref_barycenter);
@@ -281,8 +281,8 @@ int main (void) {
         generate_cell_deg(
           (double[]){90,180,90},
           (double[]){90,88,88}, gc_edges, 3);
-      ref_area = yac_huiliers_area_info(Tri_a, ref_barycenter, 1.0) +
-                 yac_huiliers_area_info(Tri_b, ref_barycenter, -1.0);
+      ref_area = yac_grid_cell_area_info(Tri_a, ref_barycenter, 1.0) +
+                 yac_grid_cell_area_info(Tri_b, ref_barycenter, -1.0);
       if (ref_area < 0.0) {
         ref_area = -ref_area;
         ref_barycenter[0] = -ref_barycenter[0];
@@ -329,7 +329,7 @@ int main (void) {
         generate_cell_deg(
           (double[]){90,180,180,90},
           (double[]){87.5,87.5,89,89}, gc_edges, 4);
-      ref_area = yac_huiliers_area_info(Quad, ref_barycenter, 1.0);
+      ref_area = yac_grid_cell_area_info(Quad, ref_barycenter, 1.0);
       normalise_vector(ref_barycenter);
       yac_free_grid_cell(&Quad);
     }
@@ -377,7 +377,7 @@ int main (void) {
                        180+tri_rotation,135+tri_rotation,90+tri_rotation,
                        45+tri_rotation,0+tri_rotation},
             (double[]){87.5,87.5,87.5,89,89,89,89,89}, gc_edges, 8);
-        ref_area = yac_huiliers_area_info(Poly, ref_barycenter, 1.0);
+        ref_area = yac_grid_cell_area_info(Poly, ref_barycenter, 1.0);
         normalise_vector(ref_barycenter);
         yac_free_grid_cell(&Poly);
       }
@@ -424,7 +424,7 @@ int main (void) {
         generate_cell_deg(
           (double[]){0,45,90,135,180,225,270,315},
           (double[]){89,89,89,89,89,89,89,89}, gc_edges, 8);
-      ref_area = yac_huiliers_area(Square) - yac_huiliers_area(Polygon);
+      ref_area = yac_grid_cell_area(Square) - yac_grid_cell_area(Polygon);
       yac_free_grid_cell(&Polygon);
       yac_free_grid_cell(&Square);
       LLtoXYZ_deg(90, 90, ref_barycenter);
@@ -479,7 +479,7 @@ int main (void) {
                      315,0,45,90,135,180,225,270,315},
           (double[]){88,88,88,88,88,88,88,88,88,
                      87,87,87,87,87,87,87,87,87}, gc_edges, 18);
-      ref_area = yac_huiliers_area(Polygon);
+      ref_area = yac_grid_cell_area(Polygon);
       yac_free_grid_cell(&Polygon);
       LLtoXYZ_deg(90, 90, ref_barycenter);
     }
@@ -570,7 +570,7 @@ int main (void) {
        .num_corners = 0,
        .array_size = 0};
     yac_cell_clipping(1, &cells[0], cells[1], &overlap_buffer);
-    double ref_overlap_areas = yac_huiliers_area(overlap_buffer);
+    double ref_overlap_areas = yac_grid_cell_area(overlap_buffer);
     double ref_overlap_barycenters[3] = {0.0, 0.0, 0.0};
     utest_check_overlap_polygons(cells, ref_overlap_areas, ref_overlap_barycenters);
     yac_free_grid_cell(&overlap_buffer);
@@ -623,7 +623,7 @@ int main (void) {
        .num_corners = 0,
        .array_size = 0};
     yac_cell_clipping(1, &cells[0], cells[1], &overlap_buffer);
-    double ref_overlap_areas = yac_huiliers_area(overlap_buffer);
+    double ref_overlap_areas = yac_grid_cell_area(overlap_buffer);
     double ref_overlap_barycenters[3] = {0.0, 0.0, 0.0};
     yac_free_grid_cell(&overlap_buffer);
     utest_check_overlap_polygons(cells, ref_overlap_areas, ref_overlap_barycenters);
@@ -676,7 +676,7 @@ int main (void) {
        .num_corners = 0,
        .array_size = 0};
     yac_cell_clipping(1, &cells[0], cells[1], &overlap_buffer);
-    double ref_overlap_areas = yac_huiliers_area(overlap_buffer);
+    double ref_overlap_areas = yac_grid_cell_area(overlap_buffer);
     double ref_overlap_barycenters[3] = {0.0, 0.0, 0.0};
     yac_free_grid_cell(&overlap_buffer);
     utest_check_overlap_polygons(cells, ref_overlap_areas, ref_overlap_barycenters);
@@ -707,7 +707,7 @@ int main (void) {
         generate_cell_deg(
           (double[]){0.0,0.5,2.0,0.5,0.0,-0.5,-2.0,-0.5},
           (double[]){2.0,0.5,0.0,-0.5,-2.0,-0.5,0.0,0.5}, gc_edges, 8);
-      ref_area = yac_huiliers_area(Polygon);
+      ref_area = yac_grid_cell_area(Polygon);
       yac_free_grid_cell(&Polygon);
       LLtoXYZ_deg(0, 0, ref_barycenter);
     }
@@ -744,7 +744,7 @@ int main (void) {
         generate_cell_deg(
           (double[]){-0.5,0.5,0.5,-0.5},
           (double[]){0.5,0.5,-0.5,-0.5}, gc_edges, 4);
-      ref_area = yac_huiliers_area(Polygon);
+      ref_area = yac_grid_cell_area(Polygon);
       yac_free_grid_cell(&Polygon);
       LLtoXYZ_deg(0, 0, ref_barycenter);
     }
@@ -854,7 +854,7 @@ int main (void) {
            (enum yac_edge_type[2]){YAC_GREAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE},
          .num_corners = 2,
          .array_size = 2};
-    double ref_area = yac_huiliers_area(ref_cell_overlap);
+    double ref_area = yac_grid_cell_area(ref_cell_overlap);
 
     // rough estimate of barycenter of the intersection between the two cells
     double ref_barycenter[3] = {lat_edge_middle[0] + gc_edge_middle[0],

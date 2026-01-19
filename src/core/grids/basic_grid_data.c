@@ -48,7 +48,7 @@ void yac_basic_grid_data_compute_cell_areas(
     }
     cell.num_corners = num_vertices;
 
-    cell_areas[cell_idx] = yac_huiliers_area(cell);
+    cell_areas[cell_idx] = yac_grid_cell_area(cell);
   }
 
   free(cell.edge_type);

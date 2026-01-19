@@ -636,8 +636,8 @@ static int compare_cells(struct yac_grid_cell a, struct yac_grid_cell b) {
   // yac_angle_tol in this routine.
   double const angle_tol = 1e-6;
 
-  if ((yac_huiliers_area(a) < angle_tol * angle_tol) &&
-      (yac_huiliers_area(b) < angle_tol * angle_tol)) return 0;
+  if ((yac_grid_cell_area(a) < angle_tol * angle_tol) &&
+      (yac_grid_cell_area(b) < angle_tol * angle_tol)) return 0;
 
   if (a.num_corners != b.num_corners) return 1;
 
@@ -676,7 +676,7 @@ static void utest_lat_clipping(struct yac_grid_cell cell,
                               struct yac_grid_cell * ref_cells,
                               unsigned num_ref_cells) {
 
-  double const area_tol = 1e-8 * yac_huiliers_area(cell);
+  double const area_tol = 1e-8 * yac_grid_cell_area(cell);
 
   double rad_lat_bounds[2] =
     {deg_lat_bounds[0] * YAC_RAD, deg_lat_bounds[1] * YAC_RAD};
@@ -721,7 +721,7 @@ static void utest_lat_clipping(struct yac_grid_cell cell,
                 1, &test_cell,test_rad_lat_bounds, &overlap_cell);
               if (num_ref_cells == 0) {
                 if ((overlap_cell.num_corners != 0) &&
-                    (yac_huiliers_area(overlap_cell) > area_tol))
+                    (yac_grid_cell_area(overlap_cell) > area_tol))
                   PUT_ERR("ERROR: wrong clipping cell\n");
               } else {
                 int match = 0;

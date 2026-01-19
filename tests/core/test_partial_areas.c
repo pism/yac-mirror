@@ -656,9 +656,9 @@ int main (void) {
         ref_barycenter[i][j] = 0.0;
     {
       ref_area[0] =
-        yac_huiliers_area_info(SourceCells[0], ref_barycenter[0], 1.0);
-      ref_area[1] = yac_huiliers_area(SourceCells[1]);
-      ref_area[2] = yac_huiliers_area(TargetCell);
+        yac_grid_cell_area_info(SourceCells[0], ref_barycenter[0], 1.0);
+      ref_area[1] = yac_grid_cell_area(SourceCells[1]);
+      ref_area[2] = yac_grid_cell_area(TargetCell);
       LLtoXYZ(0, 0, ref_barycenter[1]);
       LLtoXYZ(0, 0, ref_barycenter[2]);
     }
@@ -670,7 +670,7 @@ int main (void) {
       overlap_areas, &overlap_barycenters[0]);
 
     for (int i = 0; i < nSourceCells; ++i) {
-      double area_tolerance = yac_huiliers_area(SourceCells[i]) * 1e-6;
+      double area_tolerance = yac_grid_cell_area(SourceCells[i]) * 1e-6;
       if (fabs(ref_area[i] - overlap_areas[i]) > area_tolerance)
         PUT_ERR("ERROR in yac_compute_overlap_info (area)");
       if (overlap_areas[i] > area_tolerance) {
@@ -720,9 +720,9 @@ int main (void) {
       for (int j = 0; j < 3; ++j)
         ref_barycenter[i][j] = 0.0;
     {
-      ref_area[0] = yac_huiliers_area_info(TargetCells[0], ref_barycenter[0], 1.0);
-      ref_area[1] = yac_huiliers_area_info(SourceCells[1], ref_barycenter[1], 1.0);
-      ref_area[2] = yac_huiliers_area_info(TargetCells[0], ref_barycenter[2], 1.0);
+      ref_area[0] = yac_grid_cell_area_info(TargetCells[0], ref_barycenter[0], 1.0);
+      ref_area[1] = yac_grid_cell_area_info(SourceCells[1], ref_barycenter[1], 1.0);
+      ref_area[2] = yac_grid_cell_area_info(TargetCells[0], ref_barycenter[2], 1.0);
       {
         double intersection[3], intersection_lon, intersection_lat;
         if (!intersect(YAC_GREAT_CIRCLE_EDGE, -0.5, 0.5, 0.5, 0.5,
@@ -736,14 +736,14 @@ int main (void) {
                             (double[]){0.0, 0.5, intersection_lat},
                             gc_edges, 3);
         ref_area[3] =
-          yac_huiliers_area_info(overlap_cell, ref_barycenter[3], 1.0);
+          yac_grid_cell_area_info(overlap_cell, ref_barycenter[3], 1.0);
         yac_free_grid_cell(&overlap_cell);
         overlap_cell =
           generate_cell_deg((double[]){-0.5, -0.5, 0.0, intersection_lon},
                             (double[]){ 0.5, -0.5, 0.0, intersection_lat},
                             gc_edges, 4);
         ref_area[4] =
-          yac_huiliers_area_info(overlap_cell, ref_barycenter[4], 1.0);
+          yac_grid_cell_area_info(overlap_cell, ref_barycenter[4], 1.0);
         yac_free_grid_cell(&overlap_cell);
       }
       ref_area[5] = 0.0;
@@ -761,7 +761,7 @@ int main (void) {
         overlap_areas, &overlap_barycenters[0]);
 
       for (int i = 0; i < nSourceCells; ++i) {
-        double area_tolerance = yac_huiliers_area(SourceCells[i]) * 1e-6;
+        double area_tolerance = yac_grid_cell_area(SourceCells[i]) * 1e-6;
         if (fabs(ref_area[i] - overlap_areas[i]) > area_tolerance)
           PUT_ERR("ERROR in yac_compute_overlap_info (area)");
         if (overlap_areas[i] > area_tolerance) {
@@ -811,7 +811,7 @@ static void utest_check_partial_areas(
       generate_cell(
         src_lons[i], src_lats[i], src_edges[i], src_counts[i]);
 
-  double tgt_area = yac_huiliers_area(TargetCell);
+  double tgt_area = yac_grid_cell_area(TargetCell);
   double area_tolerance = MAX(tgt_area * 1e-6, 1e-10);
 
   double partial_areas[nSourceCells];

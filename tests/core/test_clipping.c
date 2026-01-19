@@ -4104,8 +4104,8 @@ static int utest_compare_cells(struct yac_grid_cell a, struct yac_grid_cell b) {
 
   double const tol = 1e-8;
 
-  if ((yac_huiliers_area(a) < yac_angle_tol * yac_angle_tol) &&
-      (yac_huiliers_area(b) < yac_angle_tol * yac_angle_tol)) return 0;
+  if ((yac_grid_cell_area(a) < yac_angle_tol * yac_angle_tol) &&
+      (yac_grid_cell_area(b) < yac_angle_tol * yac_angle_tol)) return 0;
 
   if (a.num_corners != b.num_corners) return 1;
 

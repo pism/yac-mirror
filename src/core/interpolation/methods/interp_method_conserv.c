@@ -190,7 +190,7 @@ static int compute_1st_order_weights(
   *num_weights = num_valid_weights;
   if (num_valid_weights == 0) return 0;
 
-  double tgt_cell_area = yac_huiliers_area(tgt_grid_cell_buffer);
+  double tgt_cell_area = yac_grid_cell_area(tgt_grid_cell_buffer);
   double norm_factor;
 
   YAC_ASSERT(
@@ -688,7 +688,7 @@ static void compute_super_cells(
       }
     }
 
-    double curr_tgt_cell_area = yac_huiliers_area(tgt_grid_cell);
+    double curr_tgt_cell_area = yac_grid_cell_area(tgt_grid_cell);
 
     // if there was an overlap
     if (new_num_super_cells != j) {
@@ -942,7 +942,7 @@ static struct weight_vector_3d * compute_src_cell_gradients(
       centroid_triangle.coordinates_xyz[2][1] = neigh_cell_barycenters[1][1];
       centroid_triangle.coordinates_xyz[2][2] = neigh_cell_barycenters[1][2];
 
-      A_C_k += yac_huiliers_area(centroid_triangle);
+      A_C_k += yac_grid_cell_area(centroid_triangle);
 
       // C_j x C_k
       double C_j_x_C_k[3];

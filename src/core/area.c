@@ -28,6 +28,10 @@ tri_area_quarter_angle(struct sin_cos_angle angle) {
 
 /** area of a spherical triangle based on L'Huilier's Theorem
   *
+  * (http://mathworld.wolfram.com/LHuiliersTheorem.html)\n
+  * (http://mathforum.org/library/drmath/view/65316.html)\n
+  * (http://math.stackexchange.com/questions/9819/area-of-a-spherical-triangle)
+  *
   * source code is taken from code by Robert Oehmke of Earth System Modeling
   * Framework (www.earthsystemmodeling.org)
   *
@@ -242,10 +246,6 @@ static double lat_edge_correction_info(
   return correction * sign;
 }
 
-
-
-
-
  /*
   * source code is originally based on code by Robert Oehmke of Earth System Modeling
   * Framework (www.earthsystemmodeling.org)
@@ -254,7 +254,7 @@ static double lat_edge_correction_info(
   * grid cell edges (great circle and circle of latitude)
   *
   */
-double yac_huiliers_area (struct yac_grid_cell cell) {
+double yac_grid_cell_area (struct yac_grid_cell cell) {
 
   size_t M = cell.num_corners;
 
@@ -344,7 +344,7 @@ static double tri_area_info(
   return area * sign;
 }
 
-double yac_huiliers_area_info(
+double yac_grid_cell_area_info(
   struct yac_grid_cell cell, double * barycenter, double sign) {
 
   size_t M = cell.num_corners;

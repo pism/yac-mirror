@@ -365,7 +365,7 @@ static void compute_cell_areas(
   for (size_t i = 0; i < num_cells; ++i) {
     if (required_cell_areas[i]) {
       yac_const_basic_grid_data_get_grid_cell(basic_grid_data, i, &grid_cell);
-      double cell_area = yac_huiliers_area(grid_cell) * area_scale;
+      double cell_area = yac_grid_cell_area(grid_cell) * area_scale;
       YAC_ASSERT_F(
         cell_area > YAC_AREA_TOL,
         "ERROR(get_cell_areas): "

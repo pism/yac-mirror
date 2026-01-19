@@ -54,7 +54,7 @@ int main (void) {
       generate_cell_deg((double[4]){0.5, 0.0, -0.5, 0.0},
                         (double[4]){0.0, 0.5, 0.0, -0.5}, gc_edges, 4);
 
-    area = yac_huiliers_area ( Quad );
+    area = yac_grid_cell_area ( Quad );
     printf ( "huiliers area of quad   over Equator    is %f sqr km\n",
              area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
     yac_free_grid_cell(&Quad);
@@ -67,7 +67,7 @@ int main (void) {
       generate_cell_deg((double[3]){0.5, 0.0, -0.5},
                         (double[3]){0.0, 0.5, 0.0}, gc_edges, 3);
 
-    area = yac_huiliers_area ( Tri );
+    area = yac_grid_cell_area ( Tri );
     printf ( "huiliers area of triangle over Equator  is %f sqr km\n",
              area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
     yac_free_grid_cell(&Tri);
@@ -92,7 +92,7 @@ int main (void) {
       generate_cell_deg((double[4]){-0.5, 0.5, 0.5, -0.5},
                         (double[4]){-0.5, -0.5, 0.5, 0.5}, gc_edges, 4);
 
-    area = yac_huiliers_area ( Quad );
+    area = yac_grid_cell_area ( Quad );
     printf ( "huiliers area of quad   over Equator    is %f sqr km\n",
              area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
     yac_free_grid_cell(&Quad);
@@ -105,7 +105,7 @@ int main (void) {
       generate_cell_deg((double[3]){-0.5, 0.5, 0.5},
                         (double[3]){-0.5, -0.5, 0.5}, gc_edges, 3);
 
-    area = yac_huiliers_area ( Tri );
+    area = yac_grid_cell_area ( Tri );
     printf ( "huiliers area of triangle over Equator  is %f sqr km\n",
              area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 
@@ -118,7 +118,7 @@ int main (void) {
       generate_cell_deg((double[3]){150.0, 180.0, 180.0},
                         (double[3]){-60.0, -60.0, -90.0}, gc_edges, 3);
 
-    area = yac_huiliers_area ( Tri );
+    area = yac_grid_cell_area ( Tri );
     printf ( "huiliers area of triangle over South Pole is %f sqr km\n",
              area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 
@@ -144,7 +144,7 @@ int main (void) {
       generate_cell_deg((double[4]){0.0, 90.0, -180.0, -90.0},
                         (double[4]){89.5, 89.5, 89.5, 89.5}, gc_edges, 4);
 
-    area = yac_huiliers_area ( Quad );
+    area = yac_grid_cell_area ( Quad );
     printf ( "huiliers area of quad   over North Pole is %f sqr km\n",
              area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 
@@ -156,7 +156,7 @@ int main (void) {
       generate_cell_deg((double[4]){-180.0, -150.0, -150.0, -180.0},
                         (double[4]){60.0, 60.0, 90.0, 90.0}, gc_edges, 4);
 
-    area = yac_huiliers_area ( Quad );
+    area = yac_grid_cell_area ( Quad );
     printf ( "huiliers area of quad   near North Pole is %f sqr km\n",
              area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 
@@ -168,7 +168,7 @@ int main (void) {
       generate_cell_deg((double[4]){-180.0, -150.0, -150.0, -180.0},
                         (double[4]){-90.0, -90.0, -60.0, -60.0}, gc_edges, 4);
 
-    area = yac_huiliers_area ( Quad );
+    area = yac_grid_cell_area ( Quad );
     printf ( "huiliers area of quad   near South Pole is %f sqr Km \n",
              area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 
@@ -180,7 +180,7 @@ int main (void) {
       generate_cell_deg((double[5]){-180.0, -150.0, 0.0, -150.0, -180.0},
                         (double[5]){60.0, 60.0, 90.0, 90.0, 90.0}, gc_edges, 5);
 
-    area = yac_huiliers_area ( Quin );
+    area = yac_grid_cell_area ( Quin );
     printf ( "huiliers area of quin   near North Pole is %f sqr km\n",
              area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 
@@ -194,12 +194,12 @@ int main (void) {
       generate_cell_deg((double[3]){-0.5,  0.5, -0.5},
                         (double[3]){-0.5, -0.5, -0.5}, gc_edges, 3);
 
-    area = yac_huiliers_area ( Tri );
+    area = yac_grid_cell_area ( Tri );
     printf ( "huiliers area of triangle over Equator  is %f sqr km\n",
              area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 
     if ((area < 0.0) || (area > 1e-9))
-      PUT_ERR("ERROR in yac_huiliers_area for zero size triangle");
+      PUT_ERR("ERROR in yac_grid_cell_area for zero size triangle");
 
     yac_free_grid_cell(&Tri);
   }
@@ -212,7 +212,7 @@ int main (void) {
       generate_cell_deg((double[3]){1, 1, 1},
                         (double[3]){0, 0, 1}, gc_edges, 3);
 
-    double base_area = yac_huiliers_area(Quad);
+    double base_area = yac_grid_cell_area(Quad);
 
     yac_free_grid_cell(&Quad);
     yac_free_grid_cell(&Tri);
@@ -232,14 +232,14 @@ int main (void) {
         generate_cell_deg((double[3]){1.0-dx[i], 1, 1},
                           (double[3]){0, 0, 1}, gc_edges, 3);
 
-      double partial_area = yac_huiliers_area(Quad);
-      partial_area += yac_huiliers_area(Tri);
+      double partial_area = yac_grid_cell_area(Quad);
+      partial_area += yac_grid_cell_area(Tri);
 
       yac_free_grid_cell(&Quad);
       yac_free_grid_cell(&Tri);
 
       if (utest_compare_area(base_area, partial_area))
-        PUT_ERR("yac_huiliers_area computed wrong area\n");
+        PUT_ERR("yac_grid_cell_area computed wrong area\n");
 
       printf ("accuracy check for (base_area - partial_area) %8.1e sqr km for dx %.1e\n",
               base_area - partial_area, dx[i]);
@@ -253,7 +253,7 @@ int main (void) {
         (double[3]){0.353325247/YAC_RAD, 0.353335501/YAC_RAD, 0.353335609/YAC_RAD},
         gc_edges, 3);
 
-    area = yac_huiliers_area(Tri);
+    area = yac_grid_cell_area(Tri);
 
     if (area < 0)
        PUT_ERR("huiliers_area computed wrong area\n");
@@ -300,13 +300,13 @@ int main (void) {
           struct yac_grid_cell tmp_cell =
             generate_cell_deg(coordinates_x, coordinates_y, gc_edges, 3);
           // ref_area *= YAC_EARTH_RADIUS * YAC_EARTH_RADIUS;
-          ref_area -= yac_huiliers_area(tmp_cell);
+          ref_area -= yac_grid_cell_area(tmp_cell);
 
           yac_free_grid_cell(&tmp_cell);
         }
       }
 
-      utest_test_area(cell, ref_area, yac_huiliers_area);
+      utest_test_area(cell, ref_area, yac_grid_cell_area);
 
       yac_free_grid_cell(&cell);
     }
@@ -327,7 +327,7 @@ int main (void) {
         struct yac_grid_cell cell =
           generate_cell_deg(coordinates_x[x], coordinates_y[y], lat_edges, 4);
 
-        utest_test_area(cell, ref_area, yac_huiliers_area);
+        utest_test_area(cell, ref_area, yac_grid_cell_area);
 
         yac_free_grid_cell(&cell);
       }
@@ -343,7 +343,7 @@ int main (void) {
       generate_cell_deg((double[4]){-0.5, 0.5, 0.5, -0.5},
                         (double[4]){-0.5, -0.5, 0.5, 0.5}, lat_edges, 4);
 
-    utest_test_area(cell, ref_area, yac_huiliers_area);
+    utest_test_area(cell, ref_area, yac_grid_cell_area);
 
     yac_free_grid_cell(&cell);
   }
@@ -365,7 +365,7 @@ int main (void) {
       struct yac_grid_cell cell =
         generate_cell_deg(coordinates_x, coordinates_y[i], edge_types, 4);
 
-      utest_test_area(cell, ref_area, yac_huiliers_area);
+      utest_test_area(cell, ref_area, yac_grid_cell_area);
 
       yac_free_grid_cell(&cell);
     }
@@ -396,7 +396,7 @@ int main (void) {
         (double[]){59.0, 60.0, 60.0},
         (enum yac_edge_type[]){YAC_GREAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE}, 3);
 
-    double partial_area = yac_huiliers_area(partial_ref_cell);
+    double partial_area = yac_grid_cell_area(partial_ref_cell);
 
     double ref_area = 2.0 * partial_area;
 
@@ -424,7 +424,7 @@ int main (void) {
            YAC_GREAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE}, 6)};
 
     for (int i = 0; i < 2; ++i) {
-      utest_test_area(cells[i], ref_area, yac_huiliers_area);
+      utest_test_area(cells[i], ref_area, yac_grid_cell_area);
     }
     yac_free_grid_cell(&(cells[0]));
     yac_free_grid_cell(&(cells[1]));
@@ -484,15 +484,15 @@ int main (void) {
 
     yac_cell_clipping(num_cells - 1, &cells[1], cells[0], &overlap_cells[0]);
 
-    double tgt_area = yac_huiliers_area(cells[0]);
+    double tgt_area = yac_grid_cell_area(cells[0]);
     double area_tol = tgt_area * 1e-8;
     double diff_area = tgt_area;
 
     for (size_t i = 0; i < num_cells-1; ++i)
-      diff_area -= yac_huiliers_area(overlap_cells[i]);
+      diff_area -= yac_grid_cell_area(overlap_cells[i]);
 
     if (fabs(diff_area) > area_tol)
-      PUT_ERR("yac_huiliers_area is too inaccurate");
+      PUT_ERR("yac_grid_cell_area is too inaccurate");
 
     for (size_t i = 0; i < num_cells; ++i)
       yac_free_grid_cell(&cells[i]);
@@ -509,7 +509,7 @@ int main (void) {
         generate_cell_deg(
           (double[]){0.0,1.0,1.0, 0.0},
           (double[]){0.0,0.0,1.0, 1.0}, gc_edges, 4);
-      ref_area = yac_huiliers_area_info(ref_cell, ref_barycenter, 1.0);
+      ref_area = yac_grid_cell_area_info(ref_cell, ref_barycenter, 1.0);
       yac_free_grid_cell(&ref_cell);
       normalise_vector(ref_barycenter);
     }
@@ -531,21 +531,21 @@ int main (void) {
       struct yac_grid_cell cell =
         generate_cell_deg(
           temp_coordinates_x, temp_coordinates_y, gc_edges, NUM_CORNERS);
-      area = yac_huiliers_area_info(cell, barycenter, 1.0);
+      area = yac_grid_cell_area_info(cell, barycenter, 1.0);
       yac_free_grid_cell(&cell);
 
       normalise_vector(barycenter);
       if (fabs(area - ref_area) > YAC_AREA_TOL)
-        PUT_ERR("ERROR in yac_huiliers_area_info (area)");
+        PUT_ERR("ERROR in yac_grid_cell_area_info (area)");
 
       if (get_vector_angle(barycenter, ref_barycenter) > yac_angle_tol)
-        PUT_ERR("ERROR in yac_huiliers_area_info (barycenter)");
+        PUT_ERR("ERROR in yac_grid_cell_area_info (barycenter)");
 
       // check for NANs
       if ((barycenter[0] != barycenter[0]) ||
           (barycenter[1] != barycenter[1]) ||
           (barycenter[2] != barycenter[2]))
-        PUT_ERR("ERROR in yac_huiliers_area_info (barycenter NAN)");
+        PUT_ERR("ERROR in yac_grid_cell_area_info (barycenter NAN)");
     }
   }
 
@@ -574,10 +574,10 @@ int main (void) {
 
           double gc_barycenter[3] = {0.0, 0.0, 0.0};
           double gc_area =
-            yac_huiliers_area_info(gc_triangle, gc_barycenter, 1.0);
+            yac_grid_cell_area_info(gc_triangle, gc_barycenter, 1.0);
           double ll_barycenter[3] = {0.0, 0.0, 0.0};
           double ll_area =
-            yac_huiliers_area_info(ll_triangle, ll_barycenter, 1.0);
+            yac_grid_cell_area_info(ll_triangle, ll_barycenter, 1.0);
 
           if (gc_area < 0.0) {
             gc_area = -gc_area;
@@ -597,12 +597,12 @@ int main (void) {
 
           // the triangle with the lat circle edge should be bigger
           if ((ll_area - gc_area) < YAC_AREA_TOL)
-            PUT_ERR("ERROR in yac_huiliers_area_info (area)");
+            PUT_ERR("ERROR in yac_grid_cell_area_info (area)");
 
           // the barycenter of the triangle with the gc edges should be closer
           // to the pole
           if (((gc_barycenter[2] - ll_barycenter[2]) * (double)pole) < 1e-9)
-            PUT_ERR("ERROR in yac_huiliers_area_info (barycenter)");
+            PUT_ERR("ERROR in yac_grid_cell_area_info (barycenter)");
         }
       }
     }

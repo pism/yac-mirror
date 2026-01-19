@@ -131,7 +131,7 @@ static void utest_test_grid_data__2x2(
         struct yac_grid_cell cell =
           generate_cell_deg(
             cell_coords_x[j], cell_coords_y[i], edge_types[type == REG2D], 4);
-        ref_cell_areas[k] = yac_huiliers_area(cell);
+        ref_cell_areas[k] = yac_grid_cell_area(cell);
         yac_free_grid_cell(&cell);
       }
     }
@@ -638,7 +638,7 @@ static void check_cell_triangulation(
     generate_cell_deg(
       coordinates_x, coordinates_y, tmp_edge_type, num_corners);
 
-  double cell_area = yac_huiliers_area(cell);
+  double cell_area = yac_grid_cell_area(cell);
 
   struct yac_grid_cell triangles[num_corners-2];
   size_t triangle_indices[num_corners-2][3];
@@ -689,7 +689,7 @@ static void check_cell_triangulation(
           if (triangles[l].num_corners != 3)
             PUT_ERR("wrong number of corners in triangle\n");
 
-          total_area += yac_huiliers_area(triangles[l]);
+          total_area += yac_grid_cell_area(triangles[l]);
         }
 
         if (fabs(total_area - cell_area) > 1e-9)

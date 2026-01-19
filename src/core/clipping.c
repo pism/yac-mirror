@@ -147,10 +147,10 @@ void yac_compute_overlap_info (size_t N,
     for (size_t i = 0; i < N; ++i) {
       if (overlap_buffer[i].num_corners > 1) {
         if (overlap_barycenters == NULL)
-          overlap_areas[i] = yac_huiliers_area (overlap_buffer[i]);
+          overlap_areas[i] = yac_grid_cell_area (overlap_buffer[i]);
         else {
           overlap_areas[i] =
-            yac_huiliers_area_info(
+            yac_grid_cell_area_info(
               overlap_buffer[i], overlap_barycenters[i], 1.0);
           if (overlap_areas[i] < 0.0) {
             overlap_areas[i] = -overlap_areas[i];
@@ -232,10 +232,10 @@ void yac_compute_overlap_info (size_t N,
 
       if (overlap_barycenters == NULL)
         overlap_areas[n] +=
-          yac_huiliers_area(overlap_buffer[n]) * edge_direction;
+          yac_grid_cell_area(overlap_buffer[n]) * edge_direction;
       else
         overlap_areas[n] +=
-          yac_huiliers_area_info(
+          yac_grid_cell_area_info(
             overlap_buffer[n], overlap_barycenters[n], edge_direction);
     }
   }
