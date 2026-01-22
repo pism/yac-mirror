@@ -245,13 +245,24 @@ static double lat_edge_correction_info(
   return correction * sign;
 }
 
- /*
-  * source code is originally based on code by Robert Oehmke of Earth System Modeling
-  * Framework (www.earthsystemmodeling.org)
+/** Compute the area of a grid cell on the unit sphere
   *
-  * it has be extended to support YAC data structures and two types of
-  * grid cell edges (great circle and circle of latitude)
+  * This function computes the area of a spherical polygon that may contain
+  * both great circle edges and latitude circle edges. The polygon is
+  * triangulated using a fan triangulation from the first vertex, and the
+  * signed areas of the triangles are summed to correctly handle concave cells.
+  * For latitude circle edges, a correction term is added to account for the
+  * difference between the great circle path and the latitude circle path.
   *
+  * \param[in] cell Grid cell structure
+  *
+  * \return The unsigned area of the grid cell on the unit sphere
+  *
+  * \remark For triangles with only great circle edges, uses tri_area directly
+  * \remark For polygons or cells with latitude edges, uses triangulation
+  *         with corrections
+  * \remark Returns 0.0 for degenerate cells with fewer than 2 corners
+  * \remark The result is always non-negative (absolute value of signed area)
   */
 double yac_grid_cell_area (struct yac_grid_cell cell) {
 
@@ -264,19 +275,24 @@ double yac_grid_cell_area (struct yac_grid_cell cell) {
   for (size_t i = 0; i < M; i++)
     lat_flag |= cell.edge_type[i] == YAC_LAT_CIRCLE_EDGE;
 
-  if (M == 3 && !lat_flag)
+  if (M == 3 && !lat_flag) {
+
+    // in case of triangle only consisting of great circle edges, return
+    // absolut value of the signed area returned by tri_area
     return
       fabs(
         tri_area(cell.coordinates_xyz[0],
-                        cell.coordinates_xyz[1],
-                        cell.coordinates_xyz[2]));
+                 cell.coordinates_xyz[1],
+                 cell.coordinates_xyz[2]));
+  }
 
   // sum areas around cell
   double area = 0.0;
 
   for (size_t i = 2; i < M; ++i) {
 
-    // signed area summation
+    // signed area summation, this ensures that this routine
+    // also works for concave cells
     area += tri_area(cell.coordinates_xyz[0],
                      cell.coordinates_xyz[i-1],
                      cell.coordinates_xyz[i]);
