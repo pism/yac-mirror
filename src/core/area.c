@@ -311,21 +311,10 @@ double yac_grid_cell_area (struct yac_grid_cell cell) {
 
   for (size_t i = 2; i < M; ++i) {
 
-    double tmp_area =
-      fabs(
-        tri_area(cell.coordinates_xyz[0],
-                 cell.coordinates_xyz[i-1],
-                 cell.coordinates_xyz[i]));
-
-    double norm[3];
-
-    if (compute_norm_vector(cell.coordinates_xyz[i-1],
-                            cell.coordinates_xyz[i], norm)) continue;
-
-    double scalar_base = scalar_product(norm, cell.coordinates_xyz[0]);
-
-    if (scalar_base > 0) area += tmp_area;
-    else area -= tmp_area;
+    // signed area summation
+    area += tri_area(cell.coordinates_xyz[0],
+                     cell.coordinates_xyz[i-1],
+                     cell.coordinates_xyz[i]);
   }
 
   // if there is at least one latitude circle edge
@@ -351,37 +340,29 @@ static double tri_area_info(
   double ref[3], double a[3], double b[3],
   double * barycenter, double sign) {
 
-  double * corners[3] = {b, ref, a};
-  double cross[3][3];
-  struct sin_cos_angle angles[3];
-  int zero_angle_flag = 0;
-  for (int i = 0, j = 2; i < 3; j = i++) {
-    crossproduct_kahan(corners[j], corners[i], cross[i]);
-    angles[i] =
-      sin_cos_angle_new(sqrt(cross[i][0]*cross[i][0] +
-                             cross[i][1]*cross[i][1] +
-                             cross[i][2]*cross[i][2]),
-                       scalar_product(corners[j], corners[i]));
-    zero_angle_flag |= angles[i].sin == 0.0;
-  }
-
-  if (zero_angle_flag) return 0.0;
-
-  double area = fabs(tri_area(ref, a, b));
-
   // the barycenter of the triangle is given by the sum edge norm vector
   // scaled by half of the associated edge length
   // This approach is exact for spherical triangles. The weighted normalized
   // sum of the triangle vertices works for the planar triangle.
-  for (int i = 0; i < 3; ++i) {
-    double scale = 0.5 * compute_angle(angles[i]) / angles[i].sin * sign;
-    for (int j = 0; j < 3; ++j)
-      barycenter[j] += cross[i][j] * scale;
+  double * corners[3] = {b, ref, a};
+  for (int i = 0, j = 2; i < 3; j = i++) {
+
+    double cross[3];
+    crossproduct_kahan(corners[j], corners[i], cross);
+    double sin_angle =
+      sqrt(cross[0]*cross[0] + cross[1]*cross[1] + cross[2]*cross[2]);
+
+    // if the edge is too short
+    if (sin_angle < yac_angle_tol) continue;
+
+    double angle = asin(sin_angle);
+
+    double scale = 0.5 * angle / sin_angle * sign;
+    for (int k = 0; k < 3; ++k) barycenter[k] += cross[k] * scale;
   }
 
-  if (scalar_product(ref, cross[0]) < 0.0) area = -area;
-
-  return area * sign;
+  // return signed area
+  return tri_area(ref, a, b) * sign;
 }
 
 double yac_grid_cell_area_info(
