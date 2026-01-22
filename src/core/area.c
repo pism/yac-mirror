@@ -14,98 +14,132 @@
 
 static inline double scalar_product(double a[], double b[]);
 
-static inline struct sin_cos_angle
-tri_area_quarter_angle(struct sin_cos_angle angle) {
-
-  // the angle passed to this routine should be in the range [0;3*PI/4],
-  // in case the angle is outside this, we have to assume that this is due to
-  // numerical inaccuracy or
-  // tri_area was called for a too big triangle...has to be really big...
-
-  if (compare_angles(angle, SIN_COS_7_M_PI_4) >= 0) return SIN_COS_ZERO;
-  else return quarter_angle(angle);
-}
-
-/** area of a spherical triangle based on L'Huilier's Theorem
+/** Compute the area of a spherical triangle using Eriksson's formula
   *
-  * (http://mathworld.wolfram.com/LHuiliersTheorem.html)\n
-  * (http://mathforum.org/library/drmath/view/65316.html)\n
-  * (http://math.stackexchange.com/questions/9819/area-of-a-spherical-triangle)
+  * (Eriksson, F. (1990). On the Measure of Solid Angles. Mathematics Magazine,
+  *  63(3), 184–187. https://doi.org/10.1080/0025570X.1990.11977515)
   *
-  * source code is taken from code by Robert Oehmke of Earth System Modeling
-  * Framework (www.earthsystemmodeling.org)
+  * This function computes the signed spherical excess (area) of a triangle
+  * on the unit sphere using a numerically stable variant of Eriksson's formula:
   *
-  * it has been extended by a more accurate computation of vector angles
+  *   area = 2 * atan2(a·(b×c), 1 + a·b + b·c + c·a)
   *
-  * the license statement for this routine is as follows:
-  * Earth System Modeling Framework
-  * Copyright 2002-2013, University Corporation for Atmospheric Research,
-  * Massachusetts Institute of Technology, Geophysical Fluid Dynamics
-  * Laboratory, University of Michigan, National Centers for Environmental
-  * Prediction, Los Alamos National Laboratory, Argonne National Laboratory,
-  * NASA Goddard Space Flight Center.
-  * Licensed under the University of Illinois-NCSA License.
+  * The implementation uses compensated arithmetic (error-free transformations
+  * via FMA instructions) to maintain high accuracy for small triangles and
+  * near-degenerate configurations.
   *
-  * \remark all edges are on great circle
+  * This formula was introduced to me by Hongyu Chen, who evaluated several
+  * methods for computing the area of a spherical triangle for her paper:
+  * "Accurate and Robust Algorithms for Conservative Regridding on the Sphere"
+  * (full reference will follow). Erikksons formula significantly exceeds
+  * the accuracy of L'Huilier's Theorem based implementations.
+  *
+  * \param[in] a First vertex in Cartesian coordinates (x, y, z) on unit sphere
+  * \param[in] b Second vertex in Cartesian coordinates (x, y, z) on unit sphere
+  * \param[in] c Third vertex in Cartesian coordinates (x, y, z) on unit sphere
+  *
+  * \return Signed spherical excess (area) of the triangle. Positive if vertices
+  *         are ordered counter-clockwise when viewed from outside the sphere,
+  *         negative if clockwise.
+  *
+  * \remark All three vertices are assumed to lie on the unit sphere
+  * \remark The triangle edges are great circle arcs
   */
-static double tri_area_(
-  struct sin_cos_angle angle_a,
-  struct sin_cos_angle angle_b,
-  struct sin_cos_angle angle_c) {
+static double tri_area(double const * restrict a,
+                       double const * restrict b,
+                       double const * restrict c) {
 
-  if (compare_angles(angle_a, SIN_COS_LOW_TOL) < 0) return 0.0;
-  if (compare_angles(angle_b, SIN_COS_LOW_TOL) < 0) return 0.0;
-  if (compare_angles(angle_c, SIN_COS_LOW_TOL) < 0) return 0.0;
+  /* --------------------------------------------------
+    * Compensated cross product b x c
+    * -------------------------------------------------- */
 
-  double sin_sin = angle_a.sin * angle_b.sin;
-  double sin_cos = angle_a.sin * angle_b.cos;
-  double cos_sin = angle_a.cos * angle_b.sin;
-  double cos_cos = angle_a.cos * angle_b.cos;
+  double bc[3], bc_e[3];
 
-  double sin_sin_sin = sin_sin * angle_c.sin;
-  double sin_sin_cos = sin_sin * angle_c.cos;
-  double sin_cos_sin = sin_cos * angle_c.sin;
-  double sin_cos_cos = sin_cos * angle_c.cos;
-  double cos_sin_sin = cos_sin * angle_c.sin;
-  double cos_sin_cos = cos_sin * angle_c.cos;
-  double cos_cos_sin = cos_cos * angle_c.sin;
-  double cos_cos_cos = cos_cos * angle_c.cos;
+#define DET2(IDX, A, B, C, D) \
+  do { \
+    double p1 = (A)*(D); \
+    double p2 = (B)*(C); \
+    bc[IDX] = p1 - p2; \
+    bc_e[IDX] = fma((A), (D), -p1) - fma((B), (C), -p2); \
+  } while (0)
 
-  double t_sin_a = sin_sin_sin - sin_cos_cos;
-  double t_sin_b = cos_sin_cos + cos_cos_sin;
-  double t_sin_c = sin_sin_sin + sin_cos_cos;
-  double t_sin_d = cos_sin_cos - cos_cos_sin;
-  double t_cos_a = cos_cos_cos - cos_sin_sin;
-  double t_cos_b = sin_sin_cos + sin_cos_sin;
-  double t_cos_c = cos_cos_cos + cos_sin_sin;
-  double t_cos_d = sin_sin_cos - sin_cos_sin;
+  /* bc[0] = b[1]*c[2] - b[2]*c[1] */
+  DET2(0, b[1], b[2], c[1], c[2]);
 
-  struct sin_cos_angle t_angle[4] = {
-    tri_area_quarter_angle(
-      (struct sin_cos_angle){.sin = - t_sin_a + t_sin_b,
-                             .cos = + t_cos_a - t_cos_b}),
-    tri_area_quarter_angle(
-      (struct sin_cos_angle){.sin = + t_sin_a + t_sin_b,
-                             .cos = + t_cos_a + t_cos_b}),
-    tri_area_quarter_angle(
-      (struct sin_cos_angle){.sin = + t_sin_c - t_sin_d,
-                             .cos = + t_cos_c + t_cos_d}),
-    tri_area_quarter_angle(
-      (struct sin_cos_angle){.sin = + t_sin_c + t_sin_d,
-                             .cos = + t_cos_c - t_cos_d})};
+  /* bc[1] = b[2]*c[0] - b[0]*c[2] */
+  DET2(1, b[2], b[0], c[2], c[0]);
 
-  double t = (t_angle[0].sin*t_angle[1].sin*t_angle[2].sin*t_angle[3].sin) /
-             (t_angle[0].cos*t_angle[1].cos*t_angle[2].cos*t_angle[3].cos);
+  /* bc[2] = b[0]*c1 - b1*c0 */
+  DET2(2, b[0], b[1], c[0], c[1]);
 
-  return 4.0 * atan(sqrt(fabs(t)));
-}
+#undef DET2
 
-static double tri_area(double u[3], double v[3], double w[3]) {
+  /* --------------------------------------------------
+    * Compensated scalar triple product
+    * T = a · (b x c)
+    * -------------------------------------------------- */
 
-  return
-    tri_area_(get_vector_angle_2(u,v),
-              get_vector_angle_2(u,w),
-              get_vector_angle_2(w,v));
+  double abc[3] = {a[0]*bc[0], a[1]*bc[1], a[2]*bc[2]};
+  double abc_e[3] =
+    {fma(a[0], bc[0], -abc[0]) + a[0] * bc_e[0],
+     fma(a[1], bc[1], -abc[1]) + a[1] * bc_e[1],
+     fma(a[2], bc[2], -abc[2]) + a[2] * bc_e[2]};
+
+  double triple = 0.0, triple_e = 0.0;
+#define ACCUM(x)                 \
+  do {                           \
+    double y = (x) - triple_e;   \
+    double t = triple + y;       \
+    triple_e = (t - triple) - y; \
+    triple = t;                  \
+  } while (0)
+
+  ACCUM(abc_e[0]);
+  ACCUM(abc_e[1]);
+  ACCUM(abc_e[2]);
+  ACCUM(abc[0]);
+  ACCUM(abc[1]);
+  ACCUM(abc[2]);
+
+#undef ACCUM
+
+  /* --------------------------------------------------
+    * Compensated denominator
+    * D = 1 + a·b + b·c + c·a
+    * -------------------------------------------------- */
+
+  double D = 1.0;
+  double D_e = 0.0;
+
+#define ACCUM_DOT(a,b)             \
+  do {                             \
+    double p = (a) * (b);          \
+    double pe = fma((a), (b), -p); \
+    double y = p - D_e;            \
+    double t = D + y;              \
+    D_e = (t - D) - y + pe;        \
+    D = t;                         \
+  } while (0)
+
+  ACCUM_DOT(a[0], b[0]);
+  ACCUM_DOT(a[1], b[1]);
+  ACCUM_DOT(a[2], b[2]);
+
+  ACCUM_DOT(b[0], c[0]);
+  ACCUM_DOT(b[1], c[1]);
+  ACCUM_DOT(b[2], c[2]);
+
+  ACCUM_DOT(c[0], a[0]);
+  ACCUM_DOT(c[1], a[1]);
+  ACCUM_DOT(c[2], a[2]);
+
+#undef ACCUM_DOT
+
+  /* --------------------------------------------------
+    * Signed spherical excess
+    * -------------------------------------------------- */
+
+  return 2.0 * atan2(triple + triple_e, D + D_e);
 }
 
 /* ----------------------------------- */
@@ -163,7 +197,7 @@ static double lat_edge_correction_(
 
   // compute the same area, but use a gc edge instead of a lat edge
   double pole[3] = {0, 0, (a[2] >= 0.0)?1.0:-1.0};
-  double gc_area = tri_area(a, b, pole);
+  double gc_area = fabs(tri_area(a, b, pole));
 
   // the difference between the two triangle areas is the area enclosed
   // between the points a and b using a lat and a gc edge
@@ -266,18 +300,22 @@ double yac_grid_cell_area (struct yac_grid_cell cell) {
     lat_flag |= cell.edge_type[i] == YAC_LAT_CIRCLE_EDGE;
 
   if (M == 3 && !lat_flag)
-    return tri_area(cell.coordinates_xyz[0],
-                    cell.coordinates_xyz[1],
-                    cell.coordinates_xyz[2]);
+    return
+      fabs(
+        tri_area(cell.coordinates_xyz[0],
+                        cell.coordinates_xyz[1],
+                        cell.coordinates_xyz[2]));
 
   // sum areas around cell
   double area = 0.0;
 
   for (size_t i = 2; i < M; ++i) {
 
-    double tmp_area = tri_area(cell.coordinates_xyz[0],
-                               cell.coordinates_xyz[i-1],
-                               cell.coordinates_xyz[i]);
+    double tmp_area =
+      fabs(
+        tri_area(cell.coordinates_xyz[0],
+                 cell.coordinates_xyz[i-1],
+                 cell.coordinates_xyz[i]));
 
     double norm[3];
 
@@ -329,7 +367,7 @@ static double tri_area_info(
 
   if (zero_angle_flag) return 0.0;
 
-  double area = tri_area_(angles[0], angles[1], angles[2]);
+  double area = fabs(tri_area(ref, a, b));
 
   // the barycenter of the triangle is given by the sum edge norm vector
   // scaled by half of the associated edge length
