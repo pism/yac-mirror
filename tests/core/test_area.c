@@ -68,7 +68,7 @@ int main (void) {
                         (double[3]){0.0, 0.5, 0.0}, gc_edges, 3);
 
     area = yac_grid_cell_area ( Tri );
-    printf ( "grid cell area of triangle over Equator  is %f sqr km\n",
+    printf ( "grid cell area of triangle over Equator is %f sqr km\n",
              area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
     yac_free_grid_cell(&Tri);
   }
@@ -93,7 +93,7 @@ int main (void) {
                         (double[4]){-0.5, -0.5, 0.5, 0.5}, gc_edges, 4);
 
     area = yac_grid_cell_area ( Quad );
-    printf ( "grid cell area of quad   over Equator    is %f sqr km\n",
+    printf ( "grid cell area of quad over Equator is %f sqr km\n",
              area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
     yac_free_grid_cell(&Quad);
   }
@@ -106,7 +106,7 @@ int main (void) {
                         (double[3]){-0.5, -0.5, 0.5}, gc_edges, 3);
 
     area = yac_grid_cell_area ( Tri );
-    printf ( "grid cell area of triangle over Equator  is %f sqr km\n",
+    printf ( "grid cell area of triangle over Equator is %f sqr km\n",
              area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 
     yac_free_grid_cell(&Tri);
@@ -145,7 +145,7 @@ int main (void) {
                         (double[4]){89.5, 89.5, 89.5, 89.5}, gc_edges, 4);
 
     area = yac_grid_cell_area ( Quad );
-    printf ( "grid cell area of quad   over North Pole is %f sqr km\n",
+    printf ( "grid cell area of quad over North Pole is %f sqr km\n",
              area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 
     yac_free_grid_cell(&Quad);
@@ -157,7 +157,7 @@ int main (void) {
                         (double[4]){60.0, 60.0, 90.0, 90.0}, gc_edges, 4);
 
     area = yac_grid_cell_area ( Quad );
-    printf ( "grid cell area of quad   near North Pole is %f sqr km\n",
+    printf ( "grid cell area of quad near North Pole is %f sqr km\n",
              area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 
     yac_free_grid_cell(&Quad);
@@ -169,7 +169,7 @@ int main (void) {
                         (double[4]){-90.0, -90.0, -60.0, -60.0}, gc_edges, 4);
 
     area = yac_grid_cell_area ( Quad );
-    printf ( "grid cell area of quad   near South Pole is %f sqr Km \n",
+    printf ( "grid cell area of quad near South Pole is %f sqr km \n",
              area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 
     yac_free_grid_cell(&Quad);
@@ -181,7 +181,7 @@ int main (void) {
                         (double[5]){60.0, 60.0, 90.0, 90.0, 90.0}, gc_edges, 5);
 
     area = yac_grid_cell_area ( Quin );
-    printf ( "grid cell area of quin   near North Pole is %f sqr km\n",
+    printf ( "grid cell area of quin near North Pole is %f sqr km\n",
              area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 
     yac_free_grid_cell(&Quin);
@@ -195,7 +195,7 @@ int main (void) {
                         (double[3]){-0.5, -0.5, -0.5}, gc_edges, 3);
 
     area = yac_grid_cell_area ( Tri );
-    printf ( "grid cell area of triangle over Equator  is %f sqr km\n",
+    printf ( "grid cell area of triangle over Equator is %f sqr km\n",
              area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 
     if ((area < 0.0) || (area > 1e-9))

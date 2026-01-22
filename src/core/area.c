@@ -28,11 +28,11 @@ static inline double scalar_product(double a[], double b[]);
   * via FMA instructions) to maintain high accuracy for small triangles and
   * near-degenerate configurations.
   *
-  * This formula was introduced to me by Hongyu Chen, who evaluated several
+  * This formula was proposed for YAC by Hongyu Chen, who evaluated several
   * methods for computing the area of a spherical triangle for her paper:
   * "Accurate and Robust Algorithms for Conservative Regridding on the Sphere"
   * (full reference will follow). Erikksons formula significantly exceeds
-  * the accuracy of L'Huilier's Theorem based implementations.
+  * the accuracy of L'Huilier's theorem based implementations.
   *
   * \param[in] a First vertex in Cartesian coordinates (x, y, z) on unit sphere
   * \param[in] b Second vertex in Cartesian coordinates (x, y, z) on unit sphere
