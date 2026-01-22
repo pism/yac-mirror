@@ -286,6 +286,114 @@ static inline void XYZtoLL (double const p_in[], double * lon, double * lat) {
    *lat = M_PI_2 - acos(p_in[2]);
 }
 
+/**
+ * computes the product of two floating-point numbers with error tracking
+ * using error-free transformation (EFT)
+ *
+ * based on code by Hongyu Chen
+ * (https://github.com/hongyuchen1030/regridding-geom-benchmark)
+ * @param[in]  a        first factor
+ * @param[in]  b        second factor
+ * @param[out] product  result of a * b
+ * @param[out] error    rounding error of the multiplication
+ */
+static inline void product_eft(
+  double a, double b, double * restrict product, double * restrict error) {
+  *product = a * b;
+  *error = fma(a, b, -*product);
+}
+
+/**
+ * computes the sum of two floating-point numbers with error tracking
+ * using error-free transformation (EFT)
+ *
+ * based on code by Hongyu Chen
+ * (https://github.com/hongyuchen1030/regridding-geom-benchmark)
+ * @param[in]  a      first summand
+ * @param[in]  b      second summand
+ * @param[out] sum    result of a + b
+ * @param[out] error  rounding error of the addition
+ */
+static inline void sum_eft(
+  double a, double b, double * restrict sum, double * restrict error) {
+  *sum = a + b;
+  double temp = *sum - a;
+  *error = (a - (*sum - temp)) + (b - temp);
+}
+
+/**
+ * accumulates a value with error compensation using error-free
+ * transformation (EFT)
+ *
+ * based on code by Hongyu Chen
+ * (https://github.com/hongyuchen1030/regridding-geom-benchmark)
+ * @param[in]     a      value to accumulate
+ * @param[in,out] accu   accumulator variable
+ * @param[in,out] error  accumulated rounding error
+ */
+static inline void accu_eft(
+  double a, double * restrict accu, double * restrict error) {
+  double a_ = a - *error;
+  double temp = *accu + a_;
+  *error = (temp - *accu) - a_;
+  *accu = temp;
+}
+
+/**
+ * computes the product of two floating-point numbers and accumulates it
+ * with error compensation using error-free transformation (EFT)
+ *
+ * This function multiplies a and b, then adds the result to the accumulator
+ * while tracking and compensating for rounding errors. This is useful for
+ * maintaining numerical precision in summations of products.
+ *
+ * based on code by Hongyu Chen
+ * (https://github.com/hongyuchen1030/regridding-geom-benchmark)
+ * @param[in]     a           first factor
+ * @param[in]     b           second factor
+ * @param[in,out] accu        accumulator variable
+ * @param[in,out] accu_error  accumulated rounding error
+ */
+static inline void accu_product_eft(
+  double a, double b, double * restrict accu, double * restrict accu_error) {
+
+  // compute product with error
+  double product, product_error;
+  product_eft(a, b, &product, &product_error);
+
+  // compensated accumulation
+  accu_eft(product, accu, accu_error);
+  *accu_error += product_error;
+}
+
+/**
+ * computes the determinant of a 2x2 matrix with error tracking
+ * using error-free transformation (EFT)
+ *
+ * Computes det = a*d - b*c with accumulated rounding error
+ *
+ * @param[in]  a          element (0,0) of the matrix
+ * @param[in]  b          element (0,1) of the matrix
+ * @param[in]  c          element (1,0) of the matrix
+ * @param[in]  d          element (1,1) of the matrix
+ * @param[out] det        determinant result (a*d - b*c)
+ * @param[out] det_error  accumulated rounding error of the computation
+ */
+static inline void det2_error(
+  double a, double b, double c, double d,
+  double * restrict det, double * restrict det_error) {
+
+  double ad, ad_err;
+  product_eft(a, d, &ad, &ad_err);
+
+  double bc, bc_err;
+  product_eft(b, -c, &bc, &bc_err);
+
+  double temp_err;
+  sum_eft(ad, bc, det, &temp_err);
+  *det_error = ad_err + (temp_err + bc_err);
+}
+
 // computation of the determinant of a 2x2 matrix using Kahan summation
 static inline double det2_kahan(double a, double b, double c, double d) {
   double bc = b*c;
