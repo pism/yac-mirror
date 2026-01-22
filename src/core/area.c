@@ -53,87 +53,52 @@ static double tri_area(double const * restrict a,
     * Compensated cross product b x c
     * -------------------------------------------------- */
 
-  double bc[3], bc_e[3];
-
-#define DET2(IDX, A, B, C, D) \
-  do { \
-    double p1 = (A)*(D); \
-    double p2 = (B)*(C); \
-    bc[IDX] = p1 - p2; \
-    bc_e[IDX] = fma((A), (D), -p1) - fma((B), (C), -p2); \
-  } while (0)
-
-  /* bc[0] = b[1]*c[2] - b[2]*c[1] */
-  DET2(0, b[1], b[2], c[1], c[2]);
-
-  /* bc[1] = b[2]*c[0] - b[0]*c[2] */
-  DET2(1, b[2], b[0], c[2], c[0]);
-
-  /* bc[2] = b[0]*c1 - b1*c0 */
-  DET2(2, b[0], b[1], c[0], c[1]);
-
-#undef DET2
+  double bc[3];   // b x c
+  double bc_e[3]; // error from computation of bc
+  det2_error(b[1], b[2], c[1], c[2], &bc[0], &bc_e[0]);
+  det2_error(b[2], b[0], c[2], c[0], &bc[1], &bc_e[1]);
+  det2_error(b[0], b[1], c[0], c[1], &bc[2], &bc_e[2]);
 
   /* --------------------------------------------------
     * Compensated scalar triple product
-    * T = a · (b x c)
+    * T = a * (b x c)
     * -------------------------------------------------- */
 
-  double abc[3] = {a[0]*bc[0], a[1]*bc[1], a[2]*bc[2]};
-  double abc_e[3] =
+  double abc[3] =   // a * bc
+    {a[0]*bc[0], a[1]*bc[1], a[2]*bc[2]};
+  double abc_e[3] = // error from computation of abc
     {fma(a[0], bc[0], -abc[0]) + a[0] * bc_e[0],
      fma(a[1], bc[1], -abc[1]) + a[1] * bc_e[1],
      fma(a[2], bc[2], -abc[2]) + a[2] * bc_e[2]};
 
   double triple = 0.0, triple_e = 0.0;
-#define ACCUM(x)                 \
-  do {                           \
-    double y = (x) - triple_e;   \
-    double t = triple + y;       \
-    triple_e = (t - triple) - y; \
-    triple = t;                  \
-  } while (0)
 
-  ACCUM(abc_e[0]);
-  ACCUM(abc_e[1]);
-  ACCUM(abc_e[2]);
-  ACCUM(abc[0]);
-  ACCUM(abc[1]);
-  ACCUM(abc[2]);
-
-#undef ACCUM
+  accu_eft(abc_e[0], &triple, &triple_e);
+  accu_eft(abc_e[1], &triple, &triple_e);
+  accu_eft(abc_e[2], &triple, &triple_e);
+  accu_eft(abc[0], &triple, &triple_e);
+  accu_eft(abc[1], &triple, &triple_e);
+  accu_eft(abc[2], &triple, &triple_e);
 
   /* --------------------------------------------------
     * Compensated denominator
     * D = 1 + a·b + b·c + c·a
     * -------------------------------------------------- */
 
-  double D = 1.0;
-  double D_e = 0.0;
+  double D = 1.0;   // denominator
+  double D_e = 0.0; // error from computing D
 
-#define ACCUM_DOT(a,b)             \
-  do {                             \
-    double p = (a) * (b);          \
-    double pe = fma((a), (b), -p); \
-    double y = p - D_e;            \
-    double t = D + y;              \
-    D_e = (t - D) - y + pe;        \
-    D = t;                         \
-  } while (0)
+  accu_product_eft(a[0], b[0], &D, &D_e);
+  accu_product_eft(a[1], b[1], &D, &D_e);
+  accu_product_eft(a[2], b[2], &D, &D_e);
 
-  ACCUM_DOT(a[0], b[0]);
-  ACCUM_DOT(a[1], b[1]);
-  ACCUM_DOT(a[2], b[2]);
+  accu_product_eft(b[0], c[0], &D, &D_e);
+  accu_product_eft(b[1], c[1], &D, &D_e);
+  accu_product_eft(b[2], c[2], &D, &D_e);
 
-  ACCUM_DOT(b[0], c[0]);
-  ACCUM_DOT(b[1], c[1]);
-  ACCUM_DOT(b[2], c[2]);
-
-  ACCUM_DOT(c[0], a[0]);
-  ACCUM_DOT(c[1], a[1]);
-  ACCUM_DOT(c[2], a[2]);
-
-#undef ACCUM_DOT
+  accu_product_eft(c[0], a[0], &D, &D_e);
+  accu_product_eft(c[1], a[1], &D, &D_e);
+  accu_product_eft(c[2], a[2], &D, &D_e);
 
   /* --------------------------------------------------
     * Signed spherical excess
