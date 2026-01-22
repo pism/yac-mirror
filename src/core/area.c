@@ -333,6 +333,8 @@ static double tri_area_info(
 
   // the barycenter of the triangle is given by the sum edge norm vector
   // scaled by half of the associated edge length
+  // This approach is exact for spherical triangles. The weighted normalized
+  // sum of the triangle vertices works for the planar triangle.
   for (int i = 0; i < 3; ++i) {
     double scale = 0.5 * compute_angle(angles[i]) / angles[i].sin * sign;
     for (int j = 0; j < 3; ++j)
