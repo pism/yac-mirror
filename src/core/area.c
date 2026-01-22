@@ -366,6 +366,32 @@ static double tri_area_info(
   return tri_area(ref, a, b) * sign;
 }
 
+/** Compute the signed area of a grid cell and update barycenter
+  *
+  * This function computes the signed area of a spherical polygon that may
+  * contain both great circle edges and latitude circle edges. It simultaneously
+  * updates a barycenter accumulator that can be used to compute the cell's
+  * center of mass. The polygon is triangulated using a fan triangulation from
+  * the first vertex, and the signed areas of the triangles are summed to
+  * correctly handle concave cells. For latitude circle edges, correction terms
+  * are added to account for the difference between the great circle path and
+  * the latitude circle path.
+  *
+  * \param[in] cell Grid cell structure
+  * \param[in,out] barycenter Barycenter accumulator to be updated (3D vector)
+  * \param[in] sign Sign multiplier for both area and barycenter contributions
+  *
+  * \return The signed area of the grid cell on the unit sphere multiplied by
+  *         sign parameter
+  *
+  * \remark For triangles with only great circle edges, uses tri_area_info directly
+  * \remark For polygons or cells with latitude edges, uses triangulation
+  *         with corrections
+  * \remark Returns 0.0 for degenerate cells with fewer than 2 corners
+  * \remark The barycenter is accumulated but not normalized by this function
+  * \remark The sign parameter allows for proper handling of overlapping regions
+  *         in conservative remapping algorithms
+  */
 double yac_grid_cell_area_info(
   struct yac_grid_cell cell, double * barycenter, double sign) {
 
