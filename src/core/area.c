@@ -317,6 +317,26 @@ double yac_grid_cell_area (struct yac_grid_cell cell) {
   return fabs(area);
 }
 
+/** Compute the signed area of a spherical triangle and update barycenter
+  *
+  * This function computes the signed area of a spherical triangle using
+  * tri_area() and simultaneously updates a barycenter accumulator. The
+  * barycenter contribution is computed using the edge normal vectors weighted
+  * by half of their associated edge lengths. This approach is exact for
+  * spherical triangles.
+  *
+  * \param[in] ref Reference (first) vertex in Cartesian coordinates on unit sphere
+  * \param[in] a Second vertex in Cartesian coordinates on unit sphere
+  * \param[in] b Third vertex in Cartesian coordinates on unit sphere
+  * \param[in,out] barycenter Barycenter accumulator to be updated (3D vector)
+  * \param[in] sign Sign multiplier for both area and barycenter contribution
+  *
+  * \return Signed area of the triangle multiplied by sign parameter
+  *
+  * \remark The barycenter is accumulated but not normalized by this function
+  * \remark Short edges (sin_angle < yac_angle_tol) are skipped
+  * \remark All vertices are assumed to lie on the unit sphere
+  */
 static double tri_area_info(
   double ref[3], double a[3], double b[3],
   double * barycenter, double sign) {
