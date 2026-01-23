@@ -12,9 +12,20 @@ void yac_abort_message(char const*, char const*, int);
 #define die(msg) \
   yac_abort_message((msg), __FILE__, __LINE__)
 
-#ifndef YAC_CODE_COVERAGE_TEST
+// if YAC is built for code coverage test
+#if defined(YAC_CODE_COVERAGE_TEST)
+
+// to avoid reduction of code coverage due to error handling code not being
+// executed, redefine respective macros
+#define YAC_ASSERT(exp, msg) {(void)(exp);}
+#define YAC_ASSERT_F(exp, format, ...) {(void)(exp);}
+#define YAC_UNREACHABLE_DEFAULT(msg) {(void)(exp);}
+#define YAC_UNREACHABLE_DEFAULT_F(format, ...) {(void)(exp);}
+
+#else // defined(YAC_CODE_COVERAGE_TEST)
+
 #define YAC_ASSERT(exp, msg) \
-  {if(!((exp))) yac_abort_message(((msg)), __FILE__, __LINE__);}
+  {if(!((exp))) die(msg);}
 
 #define YAC_ASSERT_F(exp, format, ...) \
   { \
@@ -23,18 +34,16 @@ void yac_abort_message(char const*, char const*, int);
       int ret = snprintf( \
         msg_buffer, sizeof(msg_buffer), ((format)), __VA_ARGS__); \
       if ((ret >= 0) && ((size_t)ret < sizeof(msg_buffer))) \
-        yac_abort_message(((msg_buffer)), __FILE__, __LINE__); \
+        die(msg_buffer); \
       else \
-        yac_abort_message( \
-          "an error occured, but error message could not be " \
-          "generated", __FILE__, __LINE__); \
+        die("an error occured, but error message could not be generated"); \
     } \
   }
 
 #define YAC_UNREACHABLE_DEFAULT(msg) \
     default: \
       { \
-        yac_abort_message(((msg)), __FILE__, __LINE__); \
+        die(msg); \
         __attribute__((fallthrough)); \
       }
 
@@ -45,20 +54,13 @@ void yac_abort_message(char const*, char const*, int);
         int ret = snprintf( \
           msg_buffer, sizeof(msg_buffer), ((format)), __VA_ARGS__); \
         if ((ret >= 0) && ((size_t)ret < sizeof(msg_buffer))) \
-          yac_abort_message(((msg_buffer)), __FILE__, __LINE__); \
+          die(msg_buffer); \
         else \
-          yac_abort_message( \
-            "an error occured, but error message could not be " \
-            "generated", __FILE__, __LINE__); \
+          die("an error occured, but error message could not be generated"); \
         __attribute__((fallthrough)); \
       }
 
-#else
-#define YAC_ASSERT(exp, msg) {(void)(exp);}
-#define YAC_ASSERT_F(exp, format, ...) {(void)(exp);}
-#define YAC_UNREACHABLE_DEFAULT(msg) {(void)(exp);}
-#define YAC_UNREACHABLE_DEFAULT_F(format, ...) {(void)(exp);}
-#endif
+#endif // defined(YAC_CODE_COVERAGE_TEST)
 
 #define YAC_UNREACHABLE(msg) \
   YAC_ASSERT(0, (msg));
