@@ -173,11 +173,11 @@ static inline void compute_gc_norm_vector(
   }
 }
 
-static void swap_partition_data(struct temp_partition_data *a, struct temp_partition_data *b) 
-{ 
-  struct temp_partition_data temp = *a; 
-  *a = *b; 
-  *b = temp; 
+static void swap_partition_data(struct temp_partition_data *a, struct temp_partition_data *b)
+{
+  struct temp_partition_data temp = *a;
+  *a = *b;
+  *b = temp;
 }
 
 static size_t swap_node_type(struct temp_partition_data *part_data, size_t i, int node_type, size_t begin, size_t end)
