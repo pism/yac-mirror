@@ -2028,7 +2028,7 @@ a data exchange operation.
   \code{.c}
     int action;
 
-    yac_cget_action(field_id, action);
+    yac_cget_action(field_id, &action);
     if (action == YAC_ACTION_NONE) {
       yac_cupdate(field_id);
     } else {
