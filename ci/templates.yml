@@ -5,6 +5,8 @@
 include:
   - project: anw_dienste/ci-templates
     file: .slurm-ci.yml
+  - project: mpim-services/ci-runners
+    file: macos-tart.yml
 
 # A common template for jobs that build YAC and its dependencies. Sets
 # reasonable defaults for environment variables and defines auxiliary
@@ -182,19 +184,18 @@ include:
 # Specialization of .init_build for jobs that run on macOS and build with GCC.
 #
 .init_build_macos_gcc:
-  extends: .init_build
+  extends:
+    - .mpim-macos-tart
+    - .init_build
   variables:
     # Prevent pip from injecting -arch flags, which are unimportant and lead to
     # `warning: this compiler does not support x86`):
     ARCHFLAGS:
   before_script:
     - !reference [.init_build, before_script]
-    - export PATH="${HOME}/gitlab-runner/sw/YAC-dev/bin:${PATH}"
     # Avoid linker warnings when building with pip:
     - export MACOSX_DEPLOYMENT_TARGET=$(sw_vers -productVersion)
-  tags:
-    - mpim, macos
-  timeout: 20min
+  image: $CI_REGISTRY_IMAGE/macos-gcc:1  # increase version if you update the image
 
 # A common template for jobs that build YAC dependencies.
 #
