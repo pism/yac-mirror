@@ -353,6 +353,8 @@ include:
 build-debian_gcc_openmpi-image:
   extends:
     - .debian_gcc_openmpi_image
+  variables:
+    YAXT_TAG: release-0.10.0
   rules:
     - if: $CI_PROJECT_ID == "413" && $REBUILD_IMAGES == "yes"
       when: on_success
@@ -368,6 +370,7 @@ build-debian_gcc_openmpi-image:
       --reproducible
       --context="${CI_PROJECT_DIR}"
       --dockerfile="${CI_PROJECT_DIR}/ci/debian_gcc_openmpi.dockerfile"
+      --build-arg="YAXT_TAG=${YAXT_TAG}"
       --destination="${DEBIAN_GCC_OPENMPI_IMAGE}"
 
 debian_gcc_openmpi:

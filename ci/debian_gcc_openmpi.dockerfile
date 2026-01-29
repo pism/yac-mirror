@@ -34,14 +34,19 @@ RUN apt-get update \
 RUN pip install --break-system-packages uxarray cython
 
 # install yaxt
-RUN curl -s -L https://gitlab.dkrz.de/dkrz-sw/yaxt/-/archive/release-0.11.3/yaxt-release-0.11.3.tar.gz | \
-    tar xvz && \
-    cd yaxt-release-0.11.3 && \
-    ./configure --without-regard-for-quality --without-example-programs --without-perf-programs --with-pic && \
-    make -j 4 && \
-    make install
-
-RUN ldconfig
+ARG YAXT_TAG
+RUN mkdir -p yaxt-src && cd yaxt-src \
+  && curl -sL https://gitlab.dkrz.de/dkrz-sw/yaxt/-/archive/$YAXT_TAG/yaxt-$YAXT_TAG.tar.gz | tar xz --strip-components=1 \
+  && ./configure \
+        --disable-maintainer-mode \
+        --disable-static \
+        --with-on-demand-check-programs \
+        --without-example-programs \
+        --without-perf-programs \
+        --without-regard-for-quality \
+  && make -j8 install \
+  && cd .. && rm -rf yaxt-src \
+  && ldconfig
 
 # create user "dwd"
 RUN useradd -ms /bin/bash ci
