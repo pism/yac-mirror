@@ -161,7 +161,7 @@ static double lat_edge_correction_(
   double lat_area = fabs((1.0 - h) * get_angle(XYZtoLon(a), XYZtoLon(b)));
 
   // compute the same area, but use a gc edge instead of a lat edge
-  double pole[3] = {0, 0, (a[2] >= 0.0)?1.0:-1.0};
+  double pole[3] = {0, 0, copysign(1.0, a[2])};
   double gc_area = fabs(tri_area(a, b, pole));
 
   // the difference between the two triangle areas is the area enclosed
@@ -249,10 +249,14 @@ static double lat_edge_correction_info(
   *
   * This function computes the area of a spherical polygon that may contain
   * both great circle edges and latitude circle edges. The polygon is
-  * triangulated using a fan triangulation from the first vertex, and the
-  * signed areas of the triangles are summed to correctly handle concave cells.
-  * For latitude circle edges, a correction term is added to account for the
-  * difference between the great circle path and the latitude circle path.
+  * triangulated using a
+  * [fan triangulation](https://en.wikipedia.org/wiki/Fan_triangulation) from
+  * the first vertex. By summation of the
+  * [signed areas](https://en.wikipedia.org/wiki/Signed_area) of the triangles
+  * this routine is able to handle convex and concave cells.
+  * For latitude circle edges, a signed correction term is added to account
+  * for the difference between the great circle path and the latitude
+  * circle path.
   *
   * \param[in] cell Grid cell structure
   *
