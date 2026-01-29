@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 FROM debian:bookworm-slim
-LABEL maintainer="dreier@dkrz.de"
+LABEL maintainer="Nils-Arne Dreier <dreier@dkrz.de>"
 
 #Remove some warnings
 ENV DEBIAN_FRONTEND=noninteractive
