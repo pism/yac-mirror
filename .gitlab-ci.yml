@@ -779,8 +779,7 @@ test_levante_gcc_matrix:
     - echo "Running job $NAME"
     - test -f ./configure || ./autogen.sh
     - *configure_build_levante_gcc_script
-    - make --output-sync=target 2> >(tee $CHECK_WARNINGS_FILE)
-    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee -a $CHECK_WARNINGS_FILE)
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
     - *check_warning_script
     - *check_untracked
