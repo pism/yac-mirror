@@ -278,7 +278,7 @@ static void utest_check_exchange(
         if (!optional_put_get || is_source)
           yac_interpolation_exchange_execute_put(
             exchange, &send_data, "utest_check_exchange");
-        if (is_source) sleep(1);
+        if (is_source) usleep(1000);
       }
       if ((i & 1) != j) {
         if (!optional_put_get || is_target)
@@ -297,7 +297,7 @@ static void utest_check_exchange(
     } else {
       yac_interpolation_exchange_execute_put(
         exchange, &send_data, "utest_check_exchange");
-      if (is_source) sleep(1);
+      if (is_source) usleep(1000);
       yac_interpolation_exchange_execute_get_async(
             exchange, &recv_data, "utest_check_exchange");
     }
