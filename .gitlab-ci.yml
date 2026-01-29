@@ -348,7 +348,7 @@ include:
 
 .debian_gcc_openmpi_image:
   variables:
-    DEBIAN_GCC_OPENMPI_IMAGE: ${CI_REGISTRY_IMAGE}/debian-gcc-openmpi:1  # increase version if you change Dockerfile
+    DEBIAN_GCC_OPENMPI_IMAGE: ${CI_REGISTRY_IMAGE}/debian-gcc-openmpi:3  # increase version if you change Dockerfile
 
 build-debian_gcc_openmpi-image:
   extends:
