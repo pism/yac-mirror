@@ -19,9 +19,6 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "web"
     - if: $CI_PIPELINE_SOURCE == "schedule"
 
-variables:
-  DEBIAN_GCC_OPENMPI_IMAGE: $CI_REGISTRY_IMAGE/debian-gcc-openmpi:1  # increase version if you change Dockerfile
-
 # lint (development repository only):
 #   - check license compliance
 # build-images
@@ -343,7 +340,13 @@ include:
       exit 1
     fi
 
+.debian_gcc_openmpi_image:
+  variables:
+    DEBIAN_GCC_OPENMPI_IMAGE: ${CI_REGISTRY_IMAGE}/debian-gcc-openmpi:1  # increase version if you change Dockerfile
+
 build-debian_gcc_openmpi-image:
+  extends:
+    - .debian_gcc_openmpi_image
   rules:
     - if: $CI_PROJECT_ID == "413" && $REBUILD_IMAGES
       when: always
@@ -363,7 +366,9 @@ build-debian_gcc_openmpi-image:
     - docker-any-image, dkrz
 
 debian_gcc_openmpi:
-  extends: .dev_rules
+  extends:
+    - .dev_rules
+    - .debian_gcc_openmpi_image
   stage: test
   image: ${DEBIAN_GCC_OPENMPI_IMAGE}
   tags:
