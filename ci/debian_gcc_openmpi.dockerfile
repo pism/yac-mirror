@@ -20,19 +20,22 @@ RUN DEBIAN_FRONTEND=noninteractive \
     libopenmpi-dev \
     make \
     python3-dev \
-    python3-isodate \
-    python3-matplotlib \
-    python3-mpi4py \
-    python3-netcdf4 \
     python3-pip \
-    python3-scipy \
  && rm -rf /var/lib/apt/lists/*
 
 RUN PIP_BREAK_SYSTEM_PACKAGES=true \
   PIP_ROOT_USER_ACTION=ignore \
-  python3 -mpip --no-cache-dir install \
+  python3 -mpip --verbose --no-cache-dir install \
   cython \
-  uxarray
+  isodate \
+  matplotlib \
+  mpi4py \
+  netCDF4 \
+  numpy \
+  scipy \
+  setuptools \
+  uxarray \
+  wheel
 
 # Enable the oversubscription when running mpiexec from OpenMPI, as well as
 # running the command as the root user:
