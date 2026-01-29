@@ -20,12 +20,14 @@ RUN DEBIAN_FRONTEND=noninteractive \
     libopenmpi-dev \
     make \
     python3-dev \
-    python3-pip \
+    python3-venv \
  && rm -rf /var/lib/apt/lists/*
 
-RUN PIP_BREAK_SYSTEM_PACKAGES=true \
-    PIP_ROOT_USER_ACTION=ignore \
-    python3 -mpip --verbose --no-cache-dir install \
+RUN python3 -mvenv /app/python \
+ && PIP_ROOT_USER_ACTION=ignore \
+    /app/python/bin/python3 -mpip --verbose --no-cache-dir install --upgrade pip \
+ && PIP_ROOT_USER_ACTION=ignore \
+    /app/python/bin/python3 -mpip --verbose --no-cache-dir install \
     cython \
     isodate \
     matplotlib \
@@ -36,6 +38,7 @@ RUN PIP_BREAK_SYSTEM_PACKAGES=true \
     setuptools \
     uxarray \
     wheel
+ENV PATH="/app/python/bin:$PATH"
 
 # Enable the oversubscription when running mpiexec from OpenMPI, as well as
 # running the command as the root user:
