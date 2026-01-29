@@ -19,6 +19,12 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "web"
     - if: $CI_PIPELINE_SOURCE == "schedule"
 
+variables:
+  REBUILD_IMAGES:
+    value: "no"
+    options: ["no", "yes"]
+    description: whether to rebuild images used for CI jobs
+
 # lint (development repository only):
 #   - check license compliance
 # build-images
@@ -348,7 +354,7 @@ build-debian_gcc_openmpi-image:
   extends:
     - .debian_gcc_openmpi_image
   rules:
-    - if: $CI_PROJECT_ID == "413" && $REBUILD_IMAGES
+    - if: $CI_PROJECT_ID == "413" && $REBUILD_IMAGES == "yes"
       when: always
     - when: never
   stage: build-images
