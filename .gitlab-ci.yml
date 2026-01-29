@@ -355,8 +355,7 @@ build-debian_gcc_openmpi-image:
     - .debian_gcc_openmpi_image
   rules:
     - if: $CI_PROJECT_ID == "413" && $REBUILD_IMAGES == "yes"
-      when: always
-    - when: never
+      when: on_success
   stage: build-images
   image:
     name: gcr.io/kaniko-project/executor:debug
