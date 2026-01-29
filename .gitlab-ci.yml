@@ -362,7 +362,7 @@ build-debian_gcc_openmpi-image:
     entrypoint: [""]
   script:
     - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
-    - DOCKERFILE=$CI_PROJECT_DIR/ci/Dockerfile
+    - DOCKERFILE=$CI_PROJECT_DIR/ci/debian_gcc_openmpi.dockerfile
     - DOCKERFILE_HASH=`md5sum $DOCKERFILE  | cut -d ' ' -f1`
     - /kaniko/executor --reproducible --context $CI_PROJECT_DIR
         --dockerfile ${DOCKERFILE}
