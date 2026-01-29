@@ -54,14 +54,3 @@ RUN mkdir -p yaxt-src && cd yaxt-src \
   && make -j8 install \
   && cd .. && rm -rf yaxt-src \
   && ldconfig
-
-# create user "dwd"
-RUN useradd -ms /bin/bash ci
-
-USER ci
-
-WORKDIR /home/ci
-ENV HOME=/home/ci
-
-RUN mkdir /home/ci/.local \
-    && echo "set nocompatible" >> .exrc
