@@ -27,7 +27,11 @@ RUN DEBIAN_FRONTEND=noninteractive \
     python3-scipy \
  && rm -rf /var/lib/apt/lists/*
 
-RUN pip install --break-system-packages uxarray cython
+RUN PIP_BREAK_SYSTEM_PACKAGES=true \
+  PIP_ROOT_USER_ACTION=ignore \
+  python3 -mpip --no-cache-dir install \
+  cython \
+  uxarray
 
 # install yaxt
 ARG YAXT_TAG
