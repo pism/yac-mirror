@@ -377,6 +377,7 @@ debian_gcc_openmpi:
   extends:
     - .debian_gcc_openmpi_image
     - .init_build
+    - .check_warnings
   stage: test
   image: ${DEBIAN_GCC_OPENMPI_IMAGE}
   tags:
@@ -398,13 +399,16 @@ debian_gcc_openmpi:
       --disable-silent-rules
       --enable-option-checking=fatal
       --enable-python-bindings
-    - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
+    - *check_warning_script
+    - *check_untracked
   artifacts:
     when: on_failure
     paths:
       - config.log
       - "**/test-suite.log"
+      - $CHECK_WARNINGS_FILE
     expire_in: 30min
 
 build_externals_levante_gcc:
