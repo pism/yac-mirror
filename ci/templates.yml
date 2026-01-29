@@ -570,7 +570,10 @@ include:
         # .check_warnings and redirect to ${BUILD_ERR_LOG} without checking if
         # the variable is set:
         make ${make_output_sync_arg} check AM_COLOR_TESTS=no TESTS= 2> >(tee "${BUILD_ERR_LOG}")
-        make --silent --keep-going check AM_COLOR_TESTS=always
+        make --silent --keep-going check \
+          AM_COLOR_TESTS=always \
+          TESTS_ENVIRONMENT='echo "$${mgn}RUNNING$${std}: $$f"; st=$$(date +%s.%N);' \
+          AM_TESTS_FD_REDIRECT=';printf "$${brg}duration$${std}: %s: %0.2fs\n" "$$f" "$$(echo "$$(date +%s.%N) - $${st}" | bc -l)"'
       )
 
 # A common template for jobs that run YAC examples.
