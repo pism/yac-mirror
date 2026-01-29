@@ -33,6 +33,13 @@ RUN PIP_BREAK_SYSTEM_PACKAGES=true \
   cython \
   uxarray
 
+# Enable the oversubscription when running mpiexec from OpenMPI, as well as
+# running the command as the root user:
+ENV \
+  OMPI_MCA_rmaps_base_oversubscribe=1 \
+  OMPI_ALLOW_RUN_AS_ROOT=1 \
+  OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1
+
 # install yaxt
 ARG YAXT_TAG
 RUN mkdir -p yaxt-src && cd yaxt-src \
@@ -55,10 +62,6 @@ USER ci
 
 WORKDIR /home/ci
 ENV HOME=/home/ci
-
-# fixes some warning in openmpi. See https://github.com/open-mpi/ompi/issues/4948
-ENV OMPI_MCA_btl_vader_single_copy_mechanism=none
-ENV OMPI_MCA_rmaps_base_oversubscribe=true
 
 RUN mkdir /home/ci/.local \
     && echo "set nocompatible" >> .exrc
