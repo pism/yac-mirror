@@ -375,15 +375,15 @@ build-debian_gcc_openmpi-image:
 
 debian_gcc_openmpi:
   extends:
-    - .dev_rules
     - .debian_gcc_openmpi_image
+    - .init_build
   stage: test
   image: ${DEBIAN_GCC_OPENMPI_IMAGE}
   tags:
     - docker-any-image, dkrz
-  timeout: 1h
   variables:
-    MAKEFLAGS: --jobs=4
+    FCFLAGS: -I/usr/local/include -O2 -g
+    MAKEFLAGS: --jobs=8
   needs:
     - job: check_license
       artifacts: false
@@ -391,19 +391,21 @@ debian_gcc_openmpi:
       artifacts: false
       optional: true
   script:
-    - ./autogen.sh
+    - test -f ./configure || ./autogen.sh
     - >
-      ./configure CC=mpicc FC=mpif90
+      ./configure
+      --disable-mpi-checks
+      --disable-silent-rules
+      --enable-option-checking=fatal
       --enable-python-bindings
-      FCFLAGS="-I/usr/local/include"
-    - make -j8
-    - make
-    - make check TESTS=
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
     - make --silent --keep-going check
   artifacts:
-    paths:
-      - tests/**/*.log
     when: on_failure
+    paths:
+      - config.log
+      - "**/test-suite.log"
+    expire_in: 30min
 
 build_externals_levante_gcc:
   extends:
