@@ -5,31 +5,27 @@
 FROM debian:bookworm-slim
 LABEL maintainer="Nils-Arne Dreier <dreier@dkrz.de>"
 
-#Remove some warnings
-ENV DEBIAN_FRONTEND=noninteractive
-
-
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
-    make \
+RUN DEBIAN_FRONTEND=noninteractive \
+    apt-get -qq update \
+  && DEBIAN_FRONTEND=noninteractive \
+    apt-get -qq install \
+    --no-install-recommends \
+    curl \
     gcc \
     gfortran \
-    libopenmpi-dev \
-    openmpi-bin \
-    libnetcdff-dev \
+    libfyaml-dev \
     liblapack-dev \
-    python3 \
+    libnetcdf-dev \
+    libopenmpi-dev \
+    make \
     python3-dev \
-    python3-pip \
+    python3-isodate \
+    python3-matplotlib \
     python3-mpi4py \
     python3-netcdf4 \
-    python3-matplotlib \
+    python3-pip \
     python3-scipy \
-    python3-isodate \
-    libfyaml-dev \
-    curl \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+ && rm -rf /var/lib/apt/lists/*
 
 RUN pip install --break-system-packages uxarray cython
 
