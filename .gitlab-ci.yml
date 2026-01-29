@@ -385,7 +385,10 @@ debian_gcc_openmpi:
   variables:
     MAKEFLAGS: --jobs=4
   needs:
+    - job: check_license
+      artifacts: false
     - job: build-debian_gcc_openmpi-image
+      artifacts: false
       optional: true
   script:
     - ./autogen.sh
