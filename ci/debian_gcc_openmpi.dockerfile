@@ -10,6 +10,7 @@ RUN DEBIAN_FRONTEND=noninteractive \
   && DEBIAN_FRONTEND=noninteractive \
     apt-get -qq install \
     --no-install-recommends \
+    bc \
     curl \
     gcc \
     gfortran \
