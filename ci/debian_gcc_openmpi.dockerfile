@@ -57,7 +57,6 @@ RUN mkdir -p yaxt-src && cd yaxt-src \
     --with-on-demand-check-programs \
     --without-example-programs \
     --without-perf-programs \
-    --without-regard-for-quality \
  && make -j8 install \
  && cd .. && rm -rf yaxt-src \
  && ldconfig
