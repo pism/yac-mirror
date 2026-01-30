@@ -3996,7 +3996,7 @@ subroutine yac_fcheck_src_field_buffer_size( field_id,          &
   integer, intent (in) :: field_id              !<[IN] field handle
   integer, intent (in) :: collection_size       !<[IN] collection size
   integer, intent (in) :: src_field_buffer_size !<[IN] source field buffer size
-                                                !!     (SUM(src_field_buffer_sizes(:))
+                                                !!     (SUM(src_field_buffer_sizes(:)))
 
   call yac_ccheck_src_field_buffer_size_c(field_id,          &
                                           collection_size,   &
@@ -4037,7 +4037,7 @@ subroutine yac_fcheck_src_field_buffer_sizes( field_id,        &
   integer, intent (in) :: collection_size !<[IN] collection size
   integer, intent (in) :: src_field_buffer_sizes(num_src_fields)
                                           !<[IN] source field buffer size
-                                          !!     (SUM(src_field_buffer_sizes(:))
+                                          !!     (SUM(src_field_buffer_sizes(:)))
 
   call yac_ccheck_src_field_buffer_sizes_c(field_id,        &
                                            num_src_fields,  &
@@ -11388,9 +11388,9 @@ subroutine yac_fadd_interp_stack_config_average ( interp_stack_config_id, &
 
    end interface
 
-   integer, intent(in)          :: interp_stack_config_id
-   integer, intent(in)          :: reduction_type
-   integer, intent(in)          :: partial_coverage
+   integer, intent(in) :: interp_stack_config_id
+   integer, intent(in) :: reduction_type
+   integer, intent(in) :: partial_coverage
 
   call yac_cadd_interp_stack_config_average_c ( &
          interp_stack_config_id, reduction_type, partial_coverage )
@@ -11419,9 +11419,9 @@ subroutine yac_fadd_interp_stack_config_ncc ( interp_stack_config_id, &
 
    end interface
 
-   integer, intent(in)          :: interp_stack_config_id
-   integer, intent(in)          :: weight_type
-   integer, intent(in)          :: partial_coverage
+   integer, intent(in) :: interp_stack_config_id
+   integer, intent(in) :: weight_type
+   integer, intent(in) :: partial_coverage
 
   call yac_cadd_interp_stack_config_ncc_c ( &
          interp_stack_config_id, weight_type, partial_coverage )
@@ -11549,11 +11549,11 @@ subroutine yac_fadd_interp_stack_config_conservative( &
 
    end interface
 
-   integer, intent(in)     :: interp_stack_config_id
-   integer, intent(in)     :: order
-   integer, intent(in)     :: enforced_conserv
-   integer, intent(in)     :: partial_coverage
-   integer, intent(in)     :: normalization
+   integer, intent(in) :: interp_stack_config_id
+   integer, intent(in) :: order
+   integer, intent(in) :: enforced_conserv
+   integer, intent(in) :: partial_coverage
+   integer, intent(in) :: normalization
 
   call yac_cadd_interp_stack_config_conservative_c(       &
          interp_stack_config_id, order, enforced_conserv, &
@@ -11721,11 +11721,11 @@ subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
 
   end interface
 
-  integer, intent(in)          :: interp_stack_config_id
-  double precision, intent(in) :: spread_distance
-  double precision, intent(in) :: max_search_distance
-  integer, intent(in)          :: weight_type
-  integer, intent(in)          :: scale_type
+  integer, intent(in)           :: interp_stack_config_id
+  double precision, intent(in)  :: spread_distance
+  double precision, intent(in)  :: max_search_distance
+  integer, intent(in)           :: weight_type
+  integer, intent(in)           :: scale_type
   double precision, intent(in)  :: src_sphere_radius
   character (len=*), intent(in) :: src_filename
   character (len=*), intent(in) :: src_varname
@@ -11838,8 +11838,7 @@ subroutine yac_fadd_interp_stack_config_user_file( &
 
 end subroutine yac_fadd_interp_stack_config_user_file
 
-subroutine yac_fadd_interp_stack_config_fixed(interp_stack_config_id, &
-     val)
+subroutine yac_fadd_interp_stack_config_fixed(interp_stack_config_id, val)
 
   use yac, dummy => yac_fadd_interp_stack_config_fixed
 
@@ -11919,7 +11918,7 @@ subroutine yac_fget_interp_stack_config_from_string_yaml ( &
    end interface
 
   character ( len=* ), intent(in) :: interp_stack_config
-  integer, intent(out) :: interp_stack_config_id
+  integer, intent(out)            :: interp_stack_config_id
 
   call yac_cget_interp_stack_config_from_string_yaml_c ( &
          TRIM(interp_stack_config) // c_null_char, &
@@ -11950,7 +11949,7 @@ subroutine yac_fget_interp_stack_config_from_string_json ( &
    end interface
 
   character ( len=* ), intent(in) :: interp_stack_config
-  integer, intent(out) :: interp_stack_config_id
+  integer, intent(out)            :: interp_stack_config_id
 
   call yac_cget_interp_stack_config_from_string_json_c ( &
          TRIM(interp_stack_config) // c_null_char, &
