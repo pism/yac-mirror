@@ -46,12 +46,13 @@ RUN python3 -mvenv /opt/ci/python \
     wheel
 ENV PATH="/opt/ci/python/bin:$PATH"
 
-# Enable the oversubscription when running mpiexec from OpenMPI, as well as
-# running the command as the root user:
-ENV \
- OMPI_MCA_rmaps_base_oversubscribe=1 \
- OMPI_ALLOW_RUN_AS_ROOT=1 \
- OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1
+# Export several OpenMPI environment variables to:
+#   - enable the oversubscription when running mpiexec:
+ENV OMPI_MCA_rmaps_base_oversubscribe=1
+#   - enable running mpiexec as root:
+ENV OMPI_ALLOW_RUN_AS_ROOT=1 OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1
+#   - speed up MPI jobs with many ranks:
+ENV OMPI_MCA_mpi_yield_when_idle=1
 
 ARG YAXT_TAG
 RUN mkdir -p yaxt-src && cd yaxt-src \
