@@ -344,14 +344,10 @@ include:
       exit 1
     fi
 
-.debian_gcc_openmpi_image:
-  variables:
-    DEBIAN_GCC_OPENMPI_IMAGE: ${CI_REGISTRY_IMAGE}/debian-gcc-openmpi:3  # increase version if you change Dockerfile
-
 build-debian_gcc_openmpi-image:
-  extends:
-    - .debian_gcc_openmpi_image
   variables:
+    DOCKERFILE: ${CI_PROJECT_DIR}/ci/debian_gcc_openmpi.dockerfile
+    IMAGE_NAME: ${CI_REGISTRY_IMAGE}/debian-gcc-openmpi:3  # increase version if you change Dockerfile
     YAXT_TAG: release-0.10.0
   rules:
     - if: $CI_PROJECT_ID == "413" && $REBUILD_IMAGES == "yes"
@@ -367,17 +363,16 @@ build-debian_gcc_openmpi-image:
       /kaniko/executor
       --reproducible
       --context="${CI_PROJECT_DIR}"
-      --dockerfile="${CI_PROJECT_DIR}/ci/debian_gcc_openmpi.dockerfile"
+      --dockerfile="${DOCKERFILE}"
       --build-arg="YAXT_TAG=${YAXT_TAG}"
-      --destination="${DEBIAN_GCC_OPENMPI_IMAGE}"
+      --destination="${IMAGE_NAME}"
 
 debian_gcc_openmpi:
   extends:
-    - .debian_gcc_openmpi_image
     - .init_build
     - .check_warnings
   stage: test
-  image: ${DEBIAN_GCC_OPENMPI_IMAGE}
+  image: !reference [build-debian_gcc_openmpi-image, variables, IMAGE_NAME]
   tags:
     - docker-any-image, dkrz
   variables:
