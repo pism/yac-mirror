@@ -27,9 +27,8 @@ variables:
 
 # lint (development repository only):
 #   - check license compliance
-# build-images
-#   - build docker images
 # prepare (development repository only):
+#   - build container images
 #   - builds externals (mtime and yaxt)
 #   - sets the Python virtual environment up
 #   - generates the coverage report data
@@ -47,7 +46,6 @@ variables:
 #   - uploads html pages
 stages:
   - lint
-  - build-images
   - prepare
   - test
   - document
@@ -358,7 +356,7 @@ build-debian_gcc_openmpi-image:
   rules:
     - if: $CI_PROJECT_ID == "413" && $REBUILD_IMAGES == "yes"
       when: on_success
-  stage: build-images
+  stage: prepare
   image:
     name: gcr.io/kaniko-project/executor:debug
     entrypoint: [""]
