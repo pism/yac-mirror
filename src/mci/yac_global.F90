@@ -1271,7 +1271,7 @@ end function yac_fget_mpi_handshake_group_name
 
 subroutine yac_fdef_datetime ( start_datetime, end_datetime )
 
-  use, intrinsic :: iso_c_binding, only : c_null_char
+  use, intrinsic :: iso_c_binding, only : c_char, c_null_char
   use yac, dummy => yac_fdef_datetime
   use mo_yac_iso_c_helpers
 
@@ -1294,40 +1294,31 @@ subroutine yac_fdef_datetime ( start_datetime, end_datetime )
   character(len=*), intent(in), optional :: start_datetime !< [IN] start datetime of job
   character(len=*), intent(in), optional :: end_datetime   !< [IN] end datetime of job
 
-  integer :: index
-
-  index = 0
-
+  character(kind=c_char, len=YAC_MAX_CHARLEN+1) :: start_datetime_c
+  character(kind=c_char, len=YAC_MAX_CHARLEN+1) :: end_datetime_c
 
   if (present(start_datetime)) then
     YAC_CHECK_STRING_LEN ( "yac_fdef_datetime", start_datetime )
-    index = index + 1
+    start_datetime_c = TRIM(start_datetime) // c_null_char
+  else
+    start_datetime_c = c_null_char
   end if
 
   if (present(end_datetime)) then
     YAC_CHECK_STRING_LEN ( "yac_fdef_datetime", end_datetime )
-    index = index + 2
+    end_datetime_c = TRIM(end_datetime) // c_null_char
+  else
+    end_datetime_c = c_null_char
   end if
 
-  select case ( index )
-
-    case ( 3 )
-      call yac_cdef_datetime_c ( TRIM(start_datetime) // c_null_char, &
-                                 TRIM(end_datetime)   // c_null_char )
-    case ( 2 )
-      call yac_cdef_datetime_c ( c_null_char, &
-                                 TRIM(end_datetime)   // c_null_char )
-    case ( 1 )
-      call yac_cdef_datetime_c ( TRIM(start_datetime) // c_null_char, &
-                                 c_null_char )
-    end select
+  call yac_cdef_datetime_c ( start_datetime_c, end_datetime_c )
 
 end subroutine yac_fdef_datetime
 
 subroutine yac_fdef_datetime_instance ( &
   yac_instance_id, start_datetime, end_datetime )
 
-  use, intrinsic :: iso_c_binding, only : c_null_char
+  use, intrinsic :: iso_c_binding, only : c_char, c_null_char
   use yac, dummy => yac_fdef_datetime_instance
   use mo_yac_iso_c_helpers
 
@@ -1354,36 +1345,26 @@ subroutine yac_fdef_datetime_instance ( &
   character(len=*), intent(in), optional :: start_datetime  !< [IN] start datetime of job
   character(len=*), intent(in), optional :: end_datetime    !< [IN] end datetime of job
 
-  integer :: index
-
-  index = 0
-
+  character(kind=c_char, len=YAC_MAX_CHARLEN+1) :: start_datetime_c
+  character(kind=c_char, len=YAC_MAX_CHARLEN+1) :: end_datetime_c
 
   if (present(start_datetime)) then
     YAC_CHECK_STRING_LEN ( "yac_fdef_datetime_instance", start_datetime )
-    index = index + 1
+    start_datetime_c = TRIM(start_datetime) // c_null_char
+  else
+    start_datetime_c = c_null_char
   end if
 
   if (present(end_datetime)) then
     YAC_CHECK_STRING_LEN ( "yac_fdef_datetime_instance", end_datetime )
-    index = index + 2
+    end_datetime_c = TRIM(end_datetime) // c_null_char
+  else
+    end_datetime_c = c_null_char
   end if
 
-  select case ( index )
-
-    case ( 3 )
-      call yac_cdef_datetime_instance_c ( yac_instance_id, &
-                                          TRIM(start_datetime) // c_null_char, &
-                                          TRIM(end_datetime)   // c_null_char )
-    case ( 2 )
-      call yac_cdef_datetime_instance_c ( yac_instance_id, &
-                                          c_null_char, &
-                                          TRIM(end_datetime)   // c_null_char )
-    case ( 1 )
-      call yac_cdef_datetime_instance_c ( yac_instance_id, &
-                                          TRIM(start_datetime) // c_null_char, &
-                                           c_null_char )
-    end select
+  call yac_cdef_datetime_instance_c ( yac_instance_id, &
+                                      start_datetime_c, &
+                                      end_datetime_c )
 
 end subroutine yac_fdef_datetime_instance
 
