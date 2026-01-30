@@ -10,10 +10,16 @@ RUN DEBIAN_FRONTEND=noninteractive \
  && DEBIAN_FRONTEND=noninteractive \
     apt-get -qq install \
     --no-install-recommends \
+    autoconf \
+    automake \
     bc \
+    ca-certificates \
+    cmake \
     curl \
+    file \
     gcc \
     gfortran \
+    git \
     libfyaml-dev \
     liblapack-dev \
     libnetcdf-dev \
