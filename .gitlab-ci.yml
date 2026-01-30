@@ -139,6 +139,8 @@ include:
   before_script:
     - !reference [.init_build_levante, before_script]
     - module load openmpi/4.1.2-gcc-11.2.0 intel-oneapi-mkl/2022.0.1-gcc-11.2.0
+    - export MKL_CFLAGS=$(pkg-config --cflags mkl-static-lp64-seq)
+    - export MKL_CLIBS=$(pkg-config --libs mkl-static-lp64-seq)
 
 .init_build_levante_nvhpc:
   extends: .init_build_levante
@@ -171,6 +173,8 @@ include:
       module load
       openmpi/4.1.2-intel-2021.5.0
       intel-oneapi-mkl/2022.0.1-gcc-11.2.0
+    - export MKL_CFLAGS=$(pkg-config --cflags mkl-static-lp64-seq)
+    - export MKL_CLIBS=$(pkg-config --libs mkl-static-lp64-seq)
 
 .init_build_levante_intel_llvm:
   extends: .init_build_levante
@@ -191,6 +195,8 @@ include:
       module load
       intel-oneapi-mpi/2021.5.0-intel-2021.5.0
       intel-oneapi-mkl/2022.0.1-gcc-11.2.0
+    - export MKL_CFLAGS=$(pkg-config --cflags mkl-static-lp64-seq)
+    - export MKL_CLIBS=$(pkg-config --libs mkl-static-lp64-seq)
 
 .init_build_macos:
   extends: .init_build
@@ -483,8 +489,6 @@ gen_cov_data:
       --with-mtime-root=$EXTERNALS_INSTALL_DIR/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-yaxt-root=$EXTERNALS_INSTALL_DIR/yaxt
-      MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
-      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
     - make --silent --keep-going check
   artifacts:
@@ -526,8 +530,6 @@ test_levante_gcc:
       --with-mtime-root=$EXTERNALS_INSTALL_DIR/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-yaxt-root=$EXTERNALS_INSTALL_DIR/yaxt
-      MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
-      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
     - |
@@ -660,8 +662,6 @@ test_levante_intel:
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-f7hh57
       --with-yaxt-root=$EXTERNALS_INSTALL_DIR/yaxt
-      MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
-      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
     - !reference [.check_warnings, script]
@@ -693,8 +693,6 @@ test_levante_intel_llvm:
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-f7hh57
       --with-yaxt-root=$EXTERNALS_INSTALL_DIR/yaxt
-      MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
-      MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
     - !reference [.check_warnings, script]
@@ -868,9 +866,7 @@ test_levante_gcc_O3:
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-yaxt-root=$EXTERNALS_INSTALL_DIR/yaxt
       FC='$FC'
-      FCFLAGS='$FCFLAGS'
-      MKL_CFLAGS='`pkg-config --cflags mkl-static-lp64-seq`'
-      MKL_CLIBS='`pkg-config --libs mkl-static-lp64-seq`'"
+      FCFLAGS='$FCFLAGS'"
     - >
       make distcheck DISTCHECK_CONFIGURE_FLAGS="
       --disable-deprecated
@@ -891,9 +887,7 @@ test_levante_gcc_O3:
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
       --with-yaxt-root=$EXTERNALS_INSTALL_DIR/yaxt
       FC='$FC'
-      FCFLAGS='$FCFLAGS'
-      MKL_CFLAGS='`pkg-config --cflags mkl-static-lp64-seq`'
-      MKL_CLIBS='`pkg-config --libs mkl-static-lp64-seq`'"
+      FCFLAGS='$FCFLAGS'"
   artifacts:
     when: on_failure
     paths:

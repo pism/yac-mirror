@@ -18,6 +18,4 @@ ${CI_PROJECT_DIR}/configure \
 --with-external-mtime \
 --with-mtime-root=$MTIME_ROOT \
 --with-yaxt-root=$YAXT_ROOT \
-MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`" \
-MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`" \
 "$@"

@@ -19,6 +19,4 @@ ${CI_PROJECT_DIR}/configure \
 --with-yaxt-root=$YAXT_ROOT \
 --enable-netcdf \
 --with-netcdf-root=$NETCDF_ROOT \
-MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`" \
-MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`" \
 "$@"
