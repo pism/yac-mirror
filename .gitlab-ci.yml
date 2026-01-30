@@ -217,7 +217,7 @@ include:
 
 .init_externals:
   variables:
-    EXTERNALS_DIR: $CI_PROJECT_DIR/externals
+    EXTERNALS_INSTALL_DIR: $CI_PROJECT_DIR/externals
 
 .build_externals:
   stage: prepare
@@ -236,7 +236,7 @@ include:
     CACHE_KEY: runner-$CI_RUNNER_ID-$COMPILER_ID-externals-$YAXT_TAG-$MTIME_TAG
     EXTERNALS_BUILD_DIR: $CI_PROJECT_DIR/externals_build
   script:
-    - test none = $CACHE_KEY || test ! -f $EXTERNALS_DIR/$CACHE_KEY || exit 0
+    - test none = $CACHE_KEY || test ! -f $EXTERNALS_INSTALL_DIR/$CACHE_KEY || exit 0
     - rm -rf $EXTERNALS_BUILD_DIR
     - |
       # Install externals
@@ -260,22 +260,22 @@ include:
         --disable-maintainer-mode \
         --disable-silent-rules \
         --disable-static \
-        --prefix=$EXTERNALS_DIR/$external \
+        --prefix=$EXTERNALS_INSTALL_DIR/$external \
         "$@"
 
         make install
       done
-    - test none = $CACHE_KEY || touch $EXTERNALS_DIR/$CACHE_KEY
+    - test none = $CACHE_KEY || touch $EXTERNALS_INSTALL_DIR/$CACHE_KEY
   artifacts:
     when: always
     paths:
-      - $EXTERNALS_DIR
+      - $EXTERNALS_INSTALL_DIR
       - $EXTERNALS_BUILD_DIR/**/config.log
     expire_in: 1 day
   cache:
     key: $CACHE_KEY
     paths:
-      - $EXTERNALS_DIR
+      - $EXTERNALS_INSTALL_DIR
       - $EXTERNALS_BUILD_DIR/**/config.log
 
 .init_python:
@@ -492,9 +492,9 @@ gen_cov_data:
       --enable-concurrent-mpi-tests
       --with-external-mtime
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --with-mtime-root=$EXTERNALS_DIR/mtime
+      --with-mtime-root=$EXTERNALS_INSTALL_DIR/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=$EXTERNALS_DIR/yaxt
+      --with-yaxt-root=$EXTERNALS_INSTALL_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS=
@@ -537,9 +537,9 @@ test_levante_gcc:
       --enable-python-bindings
       --with-external-mtime
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --with-mtime-root=$EXTERNALS_DIR/mtime
+      --with-mtime-root=$EXTERNALS_INSTALL_DIR/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=$EXTERNALS_DIR/yaxt
+      --with-yaxt-root=$EXTERNALS_INSTALL_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
@@ -602,9 +602,9 @@ test_levante_nvhpc:
       --with-external-lapack=fortran
       --with-external-mtime
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --with-mtime-root=$EXTERNALS_DIR/mtime
+      --with-mtime-root=$EXTERNALS_INSTALL_DIR/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=$EXTERNALS_DIR/yaxt
+      --with-yaxt-root=$EXTERNALS_INSTALL_DIR/yaxt
       yac_cv_fc_is_contiguous_works=yes
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
@@ -640,9 +640,9 @@ test_levante_nag:
       --with-external-mtime
       --with-fortran-lapack-lib=/sw/spack-levante/netlib-lapack-3.9.1-krseg4/lib64
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --with-mtime-root=$EXTERNALS_DIR/mtime
+      --with-mtime-root=$EXTERNALS_INSTALL_DIR/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.9.2-ytsqvg
-      --with-yaxt-root=$EXTERNALS_DIR/yaxt
+      --with-yaxt-root=$EXTERNALS_INSTALL_DIR/yaxt
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
     - !reference [.check_warnings, script]
@@ -678,7 +678,7 @@ test_levante_intel:
       --enable-python-bindings
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-f7hh57
-      --with-yaxt-root=$EXTERNALS_DIR/yaxt
+      --with-yaxt-root=$EXTERNALS_INSTALL_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
@@ -713,7 +713,7 @@ test_levante_intel_llvm:
       --enable-python-bindings
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-f7hh57
-      --with-yaxt-root=$EXTERNALS_DIR/yaxt
+      --with-yaxt-root=$EXTERNALS_INSTALL_DIR/yaxt
       MKL_CFLAGS="`pkg-config --cflags mkl-static-lp64-seq`"
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
@@ -732,9 +732,9 @@ test_levante_intel_llvm:
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
-    MTIME_ROOT: ${EXTERNALS_DIR}/mtime
+    MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
-    YAXT_ROOT: ${EXTERNALS_DIR}/yaxt
+    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
   artifacts:
     when: on_failure
     paths:
@@ -836,7 +836,7 @@ test_levante_gcc_install:
   variables:
     CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
-    YAXT_ROOT: ${EXTERNALS_DIR}/yaxt
+    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     YAC_INSTALL_DIR: $CI_PROJECT_DIR/install_dir/levante-gcc
   script:
     - test -f ./configure || ./autogen.sh
@@ -876,7 +876,7 @@ test_levante_gcc_O3:
       --disable-tools
       --disable-utils
       --enable-maintainer-mode="${enable_maintainer_mode}"
-      --with-yaxt-root=$EXTERNALS_DIR/yaxt
+      --with-yaxt-root=$EXTERNALS_INSTALL_DIR/yaxt
     - ulimit -c 0
     - >
       make distcheck DISTCHECK_CONFIGURE_FLAGS="
@@ -893,9 +893,9 @@ test_levante_gcc_O3:
       --enable-utils
       --with-external-mtime
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --with-mtime-root=$EXTERNALS_DIR/mtime
+      --with-mtime-root=$EXTERNALS_INSTALL_DIR/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=$EXTERNALS_DIR/yaxt
+      --with-yaxt-root=$EXTERNALS_INSTALL_DIR/yaxt
       FC='$FC'
       FCFLAGS='$FCFLAGS'
       MKL_CFLAGS='`pkg-config --cflags mkl-static-lp64-seq`'
@@ -916,9 +916,9 @@ test_levante_gcc_O3:
       --enable-utils
       --with-external-mtime
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --with-mtime-root=$EXTERNALS_DIR/mtime
+      --with-mtime-root=$EXTERNALS_INSTALL_DIR/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=$EXTERNALS_DIR/yaxt
+      --with-yaxt-root=$EXTERNALS_INSTALL_DIR/yaxt
       FC='$FC'
       FCFLAGS='$FCFLAGS'
       MKL_CFLAGS='`pkg-config --cflags mkl-static-lp64-seq`'
@@ -953,9 +953,9 @@ test_macos_gcc:
       --with-external-lapack=fortran
       --with-external-mtime
       --with-fyaml-root=/opt/local
-      --with-mtime-root=$EXTERNALS_DIR/mtime
+      --with-mtime-root=$EXTERNALS_INSTALL_DIR/mtime
       --with-netcdf-root=/opt/local
-      --with-yaxt-root=$EXTERNALS_DIR/yaxt
+      --with-yaxt-root=$EXTERNALS_INSTALL_DIR/yaxt
     - make check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
     - !reference [.check_warnings, script]
