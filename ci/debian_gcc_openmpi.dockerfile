@@ -29,11 +29,11 @@ RUN DEBIAN_FRONTEND=noninteractive \
     python3-venv \
  && rm -rf /var/lib/apt/lists/*
 
-RUN python3 -mvenv /app/python \
+RUN python3 -mvenv /opt/ci/python \
  && PIP_ROOT_USER_ACTION=ignore \
-    /app/python/bin/python3 -mpip --verbose --no-cache-dir install --upgrade pip \
+    /opt/ci/python/bin/python3 -mpip --verbose --no-cache-dir install --upgrade pip \
  && PIP_ROOT_USER_ACTION=ignore \
-    /app/python/bin/python3 -mpip --verbose --no-cache-dir install \
+    /opt/ci/python/bin/python3 -mpip --verbose --no-cache-dir install \
     cython \
     isodate \
     matplotlib \
@@ -44,7 +44,7 @@ RUN python3 -mvenv /app/python \
     setuptools \
     uxarray \
     wheel
-ENV PATH="/app/python/bin:$PATH"
+ENV PATH="/opt/ci/python/bin:$PATH"
 
 # Enable the oversubscription when running mpiexec from OpenMPI, as well as
 # running the command as the root user:
@@ -53,16 +53,15 @@ ENV \
  OMPI_ALLOW_RUN_AS_ROOT=1 \
  OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1
 
-# install yaxt
 ARG YAXT_TAG
 RUN mkdir -p yaxt-src && cd yaxt-src \
  && curl -sL https://gitlab.dkrz.de/dkrz-sw/yaxt/-/archive/$YAXT_TAG/yaxt-$YAXT_TAG.tar.gz | tar xz --strip-components=1 \
  && ./configure \
     --disable-maintainer-mode \
     --disable-static \
+    --prefix=/opt/ci/yaxt \
     --with-on-demand-check-programs \
     --without-example-programs \
     --without-perf-programs \
  && make -j8 install \
- && cd .. && rm -rf yaxt-src \
- && ldconfig
+ && cd .. && rm -rf yaxt-src

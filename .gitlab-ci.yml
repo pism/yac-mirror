@@ -383,7 +383,6 @@ debian_gcc_openmpi:
   tags:
     - docker-any-image, dkrz
   variables:
-    FCFLAGS: -I/usr/local/include -O2 -g
     MAKEFLAGS: --jobs=8
   needs:
     - job: check_license
@@ -399,6 +398,7 @@ debian_gcc_openmpi:
       --disable-silent-rules
       --enable-option-checking=fatal
       --enable-python-bindings
+      --with-yaxt-root=/opt/ci/yaxt
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
     - *check_warning_script
