@@ -104,6 +104,35 @@ include:
     MPI_LAUNCH: mpirun
     OMPI_MCA_btl_vader_single_copy_mechanism: none
     OMPI_MCA_opal_warn_on_missing_libcuda: disabled
+  before_script:
+    - module purge
+    - module load git
+# We need the gcc module for the Intel tests to make icc work against the
+# recommended installation/version of gcc. We do not need the gcc module for the
+# GCC tests (OpenMPI compiler wrappers take the correct gcc/gfortran) but load
+# it for the coverage report generation:
+    - module load gcc/11.2.0-gcc-11.2.0
+    - export PATH="/sw/spack-levante/python-3.10.10-uigoar/bin:$PATH"
+# A helper shell function that accepts the MPI compiler wrapper command as an
+# argument, extracts the real compilation/linking command line run by the
+# wrapper and splits the command line options into three shell variables:
+#  - smwc_CC - compiler command;
+#  - smwc_CFLAGS - compiler flags;
+#  - smwc_LDFLAGS - linker flags.
+    - |
+      # Declare split_mpi_wrapper_command()
+      split_mpi_wrapper_command()
+      {
+        smwc_CC=; smwc_CFLAGS=; smwc_LDFLAGS=
+        for arg in `$1 --show`; do
+          test -n "$smwc_CC" || { smwc_CC=$arg && continue; }
+          case $arg in
+            -I*) smwc_CFLAGS+="$arg " ;;
+            -L*|-Wl,*|-l*) smwc_LDFLAGS+="$arg " ;;
+            *) smwc_CFLAGS+="$arg "; smwc_LDFLAGS+="$arg " ;;
+          esac
+        done
+      }
 
 .init_build_macos:
   extends: .init_build
@@ -113,42 +142,12 @@ include:
     - mpim, macos
   timeout: 20min
 
-.levante_basic_environment: &levante_basic_environment
-  - module purge
-  - module load git
-# We need the gcc module for the Intel tests to make icc work against the
-# recommended installation/version of gcc. We do not need the gcc module for the
-# GCC tests (OpenMPI compiler wrappers take the correct gcc/gfortran) but load
-# it for the coverage report generation:
-  - module load gcc/11.2.0-gcc-11.2.0
-  - export PATH="/sw/spack-levante/python-3.10.10-uigoar/bin:$PATH"
-# A helper shell function that accepts the MPI compiler wrapper command as an
-# argument, extracts the real compilation/linking command line run by the
-# wrapper and splits the command line options into three shell variables:
-#  - smwc_CC - compiler command;
-#  - smwc_CFLAGS - compiler flags;
-#  - smwc_LDFLAGS - linker flags.
-  - |
-    # Declare split_mpi_wrapper_command()
-    split_mpi_wrapper_command()
-    {
-      smwc_CC=; smwc_CFLAGS=; smwc_LDFLAGS=
-      for arg in `$1 --show`; do
-        test -n "$smwc_CC" || { smwc_CC=$arg && continue; }
-        case $arg in
-          -I*) smwc_CFLAGS+="$arg " ;;
-          -L*|-Wl,*|-l*) smwc_LDFLAGS+="$arg " ;;
-          *) smwc_CFLAGS+="$arg "; smwc_LDFLAGS+="$arg " ;;
-        esac
-      done
-    }
-
 .init_build_levante_gcc:
   extends: .init_build_levante
   variables:
     COMPILER_ID: gcc
   before_script:
-    - *levante_basic_environment
+    - !reference [.init_build_levante, before_script]
     - module load openmpi/4.1.2-gcc-11.2.0 intel-oneapi-mkl/2022.0.1-gcc-11.2.0
 
 .init_build_levante_nvhpc:
@@ -156,7 +155,7 @@ include:
   variables:
     COMPILER_ID: nvhpc
   before_script:
-    - *levante_basic_environment
+    - !reference [.init_build_levante, before_script]
 # There is no module for the working version of OpenMPI:
     - export PATH="/sw/spack-levante/openmpi-4.1.4-3qb4sy/bin:$PATH"
 # The module for NVHPC 23.9 is unusable because it overrides CC and FC:
@@ -172,7 +171,7 @@ include:
     COMPILER_ID: nag
     FCFLAGS: -O2 -g -gline -f2008 -C=all -nan -colour
   before_script:
-    - *levante_basic_environment
+    - !reference [.init_build_levante, before_script]
     - module load openmpi/4.1.6-nag-7.2
 # Set the nagfor gcc backend to the same value as in the MPI compiler wrapper:
     - export FCFLAGS="-Wc=`split_mpi_wrapper_command $CC; echo "$smwc_CC"` $FCFLAGS"
@@ -182,7 +181,7 @@ include:
   variables:
     COMPILER_ID: intel
   before_script:
-    - *levante_basic_environment
+    - !reference [.init_build_levante, before_script]
     - >
       module load
       openmpi/4.1.2-intel-2021.5.0
@@ -200,7 +199,7 @@ include:
     I_MPI_PMI: pmi
     I_MPI_PMI_LIBRARY: /usr/lib64/libpmi.so
   before_script:
-    - *levante_basic_environment
+    - !reference [.init_build_levante, before_script]
     - save_CC=$CC; save_CXX=$CXX; save_FC=$FC
     - spack load intel-oneapi-compilers@2024.2.1
     - CC=$save_CC; CXX=$save_CXX; FC=$save_FC
@@ -1002,7 +1001,7 @@ gen_doxy_html:
     - gen_cov_data
   interruptible: true
   before_script:
-    - *levante_basic_environment
+    - !reference [.init_build_levante_gcc, before_script]
     - python3 -m venv gcovr
     - gcovr/bin/python -m pip install --upgrade pip setuptools
 # Install the exact version of gcovr to avoid uncontrolled changes in the
