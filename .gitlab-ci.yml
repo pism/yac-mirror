@@ -827,20 +827,18 @@ test_levante_gcc_install:
       ./test_install.x
 
 test_levante_gcc_O3:
-  stage: test
   needs:
     - build_externals_levante_gcc
     - setup_python_levante_gcc
-  extends: .init_build_levante_gcc
+  extends:
+    - .init_build_levante_gcc
+    - .test
   variables:
     CFLAGS: -O3 -g -Wall -fsignaling-nans
     FCFLAGS: -O3 -g -Wall -ffpe-trap=invalid
     TIME_LIMIT: "25:00"
-  script:
-    - enable_maintainer_mode='no'
-    - test -f ./configure || { ./autogen.sh && enable_maintainer_mode='yes'; }
-    - >
-      ./configure
+    CONFIG_CMD: >-
+      ${CI_PROJECT_DIR}/configure
       --disable-examples
       --disable-fortran-bindings
       --disable-mci
@@ -849,8 +847,13 @@ test_levante_gcc_O3:
       --disable-python-bindings
       --disable-tools
       --disable-utils
-      --enable-maintainer-mode="${enable_maintainer_mode}"
-      --with-yaxt-root=$EXTERNALS_INSTALL_DIR/yaxt
+      --enable-maintainer-mode=$${enable_maintainer_mode}
+      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
+    BUILD_CMD: null
+    TEST_CMD: null
+  script:
+    - test -f ./configure && enable_maintainer_mode='no' || enable_maintainer_mode='yes'
+    - !reference [.test, script]
     - ulimit -c 0
     - >
       make distcheck DISTCHECK_CONFIGURE_FLAGS="
@@ -867,11 +870,11 @@ test_levante_gcc_O3:
       --enable-utils
       --with-external-mtime
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --with-mtime-root=$EXTERNALS_INSTALL_DIR/mtime
+      --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=$EXTERNALS_INSTALL_DIR/yaxt
-      FC='$FC'
-      FCFLAGS='$FCFLAGS'"
+      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
+      FC='${FC}'
+      FCFLAGS='${FCFLAGS}'"
     - >
       make distcheck DISTCHECK_CONFIGURE_FLAGS="
       --disable-deprecated
@@ -888,11 +891,11 @@ test_levante_gcc_O3:
       --enable-utils
       --with-external-mtime
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --with-mtime-root=$EXTERNALS_INSTALL_DIR/mtime
+      --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=$EXTERNALS_INSTALL_DIR/yaxt
-      FC='$FC'
-      FCFLAGS='$FCFLAGS'"
+      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
+      FC='${FC}'
+      FCFLAGS='${FCFLAGS}'"
   artifacts:
     when: on_failure
     paths:
