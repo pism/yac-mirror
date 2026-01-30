@@ -282,8 +282,8 @@ include:
 
 .init_python:
   variables:
-    PYVENV: $CI_PROJECT_DIR/install_dir/python-venv
-    PYTHON: $PYVENV/bin/python
+    PYVENV_SUBDIR: install_dir/python-venv
+    PYTHON: $CI_PROJECT_DIR/$PYVENV_SUBDIR/bin/python
 
 .setup_python:
   stage: prepare
@@ -294,10 +294,10 @@ include:
     REQUIREMENTS: python/requirements.txt
     REQUIREMENTS_URL: python%2Frequirements.txt
   script:
-    - test none = $CACHE_KEY || test ! -f $PYVENV/$CACHE_KEY || exit 0
-    - rm -rf $PYVENV
-    - python3 -m venv $PYVENV
-    - $PYVENV/bin/python -m pip install --upgrade pip setuptools
+    - test none = $CACHE_KEY || test ! -f $PYVENV_SUBDIR/$CACHE_KEY || exit 0
+    - rm -rf $PYVENV_SUBDIR
+    - python3 -m venv $PYVENV_SUBDIR
+    - $PYVENV_SUBDIR/bin/python -m pip install --upgrade pip setuptools
     - |
       mkdir -p $(dirname $REQUIREMENTS)
       echo "downloading: $REQUIREMENTS"
@@ -306,18 +306,18 @@ include:
            --output $REQUIREMENTS
     - cat $REQUIREMENTS | grep -v "uxarray" | grep -v "scipy" > filtered_requirements.txt
     - >
-      $PYVENV/bin/python -m pip install --verbose --no-cache-dir
+      $PYVENV_SUBDIR/bin/python -m pip install --verbose --no-cache-dir
       -r filtered_requirements.txt
-    - find $PYVENV -depth -name "__pycache__" -exec rm -rf "{}" \;
-    - test none = $CACHE_KEY || touch $PYVENV/$CACHE_KEY
+    - find $PYVENV_SUBDIR -depth -name "__pycache__" -exec rm -rf "{}" \;
+    - test none = $CACHE_KEY || touch $PYVENV_SUBDIR/$CACHE_KEY
   artifacts:
     paths:
-      - $PYVENV
+      - $PYVENV_SUBDIR
     expire_in: 6 hrs
   cache:
     key: $CACHE_KEY
     paths:
-      - $PYVENV
+      - $PYVENV_SUBDIR
 
 .check_warnings:
   variables:
