@@ -280,20 +280,16 @@ include:
       - $EXTERNALS_INSTALL_SUBDIR
       - $EXTERNALS_BUILD_SUBDIR/**/config.log
 
-.init_python:
-  variables:
-    PYVENV_SUBDIR: install_dir/python-venv
-    PYTHON: $CI_PROJECT_DIR/$PYVENV_SUBDIR/bin/python
-
 .setup_python:
   stage: prepare
-  extends: .init_python
   variables:
     GIT_STRATEGY: none
     CACHE_KEY: runner-$CI_RUNNER_ID-$COMPILER_ID-python
     REQUIREMENTS: python/requirements.txt
     REQUIREMENTS_URL: python%2Frequirements.txt
+    PYVENV_SUBDIR: install_dir/python-venv
   script:
+    - echo "PYTHON=\${CI_PROJECT_DIR}/${PYVENV_SUBDIR}/bin/python" > .dotenv
     - test none = $CACHE_KEY || test ! -f $PYVENV_SUBDIR/$CACHE_KEY || exit 0
     - rm -rf $PYVENV_SUBDIR
     - python3 -m venv $PYVENV_SUBDIR
@@ -313,6 +309,8 @@ include:
   artifacts:
     paths:
       - $PYVENV_SUBDIR
+    reports:
+      dotenv: .dotenv
     expire_in: 6 hrs
   cache:
     key: $CACHE_KEY
@@ -515,7 +513,6 @@ test_levante_gcc:
     - setup_python_levante_gcc
   extends:
     - .init_build_levante_gcc
-    - .init_python
     - .check_warnings
     - .check_untracked
   variables:
@@ -582,7 +579,6 @@ test_levante_nvhpc:
     - setup_python_levante_nvhpc
   extends:
     - .init_build_levante_nvhpc
-    - .init_python
     - .check_warnings
     - .check_untracked
   variables:
@@ -658,7 +654,6 @@ test_levante_intel:
     - setup_python_levante_intel
   extends:
     - .init_build_levante_intel
-    - .init_python
     - .check_warnings
     - .check_untracked
   variables:
@@ -695,7 +690,6 @@ test_levante_intel_llvm:
     - setup_python_levante_intel_llvm
   extends:
     - .init_build_levante_intel_llvm
-    - .init_python
     - .check_warnings
     - .check_untracked
   script:
@@ -756,7 +750,6 @@ test_levante_gcc_matrix:
     - setup_python_levante_gcc
   extends:
     - .init_build_levante_gcc
-    - .init_python
     - .check_warnings
     - .check_untracked
     - .default_test_levante_gcc_matrix
@@ -845,9 +838,7 @@ test_levante_gcc_O3:
   needs:
     - build_externals_levante_gcc
     - setup_python_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .init_python
+  extends: .init_build_levante_gcc
   variables:
     CFLAGS: -O3 -g -Wall -fsignaling-nans
     FCFLAGS: -O3 -g -Wall -ffpe-trap=invalid
