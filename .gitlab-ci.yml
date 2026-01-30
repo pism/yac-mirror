@@ -387,6 +387,13 @@ include:
           ${TEST_CMD}
         )
       )
+  artifacts:
+    when: on_failure
+    paths:
+      - config.log
+      - "**/test-suite.log"
+      - ${CHECK_WARNINGS_FILE}
+    expire_in: 30min
 
 build_image_debian_gcc_openmpi:
   variables:
@@ -439,13 +446,6 @@ test_debian_gcc_openmpi:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
     - !reference [.check_untracked, script]
-  artifacts:
-    when: on_failure
-    paths:
-      - config.log
-      - "**/test-suite.log"
-      - ${CHECK_WARNINGS_FILE}
-    expire_in: 30min
 
 build_externals_levante_gcc:
   extends:
@@ -634,13 +634,6 @@ test_levante_nvhpc:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
     - !reference [.check_untracked, script]
-  artifacts:
-    when: on_failure
-    paths:
-      - "**/test-suite.log"
-      - ${CHECK_WARNINGS_FILE}
-      - config.log
-    expire_in: 30min
 
 test_levante_nag:
   needs:
@@ -669,13 +662,6 @@ test_levante_nag:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
     - !reference [.check_untracked, script]
-  artifacts:
-    when: on_failure
-    paths:
-      - "**/test-suite.log"
-      - ${CHECK_WARNINGS_FILE}
-      - config.log
-    expire_in: 30min
 
 test_levante_intel:
   needs:
@@ -702,13 +688,6 @@ test_levante_intel:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
     - !reference [.check_untracked, script]
-  artifacts:
-    when: on_failure
-    paths:
-      - "**/test-suite.log"
-      - ${CHECK_WARNINGS_FILE}
-      - config.log
-    expire_in: 30min
 
 test_levante_intel_llvm:
   needs:
@@ -733,13 +712,6 @@ test_levante_intel_llvm:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
     - !reference [.check_untracked, script]
-  artifacts:
-    when: on_failure
-    paths:
-      - "**/test-suite.log"
-      - ${CHECK_WARNINGS_FILE}
-      - config.log
-    expire_in: 30min
 
 .default_test_levante_gcc_matrix:
   variables:
@@ -960,13 +932,6 @@ test_macos_gcc:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
     - !reference [.check_untracked, script]
-  artifacts:
-    when: on_failure
-    paths:
-      - "**/test-suite.log"
-      - ${CHECK_WARNINGS_FILE}
-      - config.log
-    expire_in: 30min
 
 gen_doxy_html:
   stage: document
