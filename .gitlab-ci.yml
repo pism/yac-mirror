@@ -2,6 +2,14 @@
 #
 # SPDX-License-Identifier: CC0-1.0
 
+spec:
+  inputs:
+    rebuild-images:
+      type: boolean
+      default: false
+      description: "whether to rebuild container images"
+---
+
 # run for all commits to the master branch and for merge requests to the
 # development repository
 workflow:
@@ -18,12 +26,6 @@ workflow:
         on_job_failure: all
     - if: $CI_PIPELINE_SOURCE == "web"
     - if: $CI_PIPELINE_SOURCE == "schedule"
-
-variables:
-  REBUILD_IMAGES:
-    value: "no"
-    options: ["no", "yes"]
-    description: whether to rebuild images used for CI jobs
 
 # lint (development repository only):
 #   - check license compliance
@@ -350,7 +352,7 @@ build_image_debian_gcc_openmpi:
     IMAGE_NAME: ${CI_REGISTRY_IMAGE}/debian-gcc-openmpi:3  # increase version if you change Dockerfile
     YAXT_TAG: release-0.10.0
   rules:
-    - if: $CI_PROJECT_ID == "413" && $REBUILD_IMAGES == "yes"
+    - if: $CI_PROJECT_ID == "413" && "$[[ inputs.rebuild-images ]]" == "true"
       when: on_success
   stage: prepare
   image:
