@@ -352,26 +352,40 @@ include:
     - |
       # Configuring...
       (
-        set -ux
-        ${CONFIG_CMD}
+        set -u
+        test -z "${CONFIG_CMD-}" && {
+          echo 'skipped'
+        } || (
+          set -x
+          ${CONFIG_CMD}
+        )
       )
     - |
       # Building...
       (
         set -u
-        test -n "${CHECK_WARNINGS_FILE-}" && (
-          set -x
-          ${BUILD_CMD} 2> >(tee "${CHECK_WARNINGS_FILE}")
-        ) || (
-          set -x
-          ${BUILD_CMD}
-        )
+        test -z "${BUILD_CMD-}" && {
+          echo 'skipped'
+        } || {
+          test -n "${CHECK_WARNINGS_FILE-}" && (
+            set -x
+            ${BUILD_CMD} 2> >(tee "${CHECK_WARNINGS_FILE}")
+          ) || (
+            set -x
+            ${BUILD_CMD}
+          )
+        }
       )
     - |
       # Testing...
       (
-        set -ux
-        ${TEST_CMD}
+        set -u
+        test -z "${TEST_CMD-}" && {
+          echo 'skipped'
+        } || (
+          set -x
+          ${TEST_CMD}
+        )
       )
 
 build_image_debian_gcc_openmpi:
