@@ -234,10 +234,10 @@ include:
     MTIME_URL: https://gitlab.dkrz.de/icon-libraries/libmtime/-/archive/$MTIME_TAG/libmtime-$MTIME_TAG.tar.gz
     MTIME_BASIC_ARGS: --disable-examples --disable-fortran-hl
     CACHE_KEY: runner-$CI_RUNNER_ID-$COMPILER_ID-externals-$YAXT_TAG-$MTIME_TAG
-    EXTERNALS_BUILD_DIR: $CI_PROJECT_DIR/externals_build
+    EXTERNALS_BUILD_SUBDIR: externals_build
   script:
     - test none = $CACHE_KEY || test ! -f $EXTERNALS_INSTALL_DIR/$CACHE_KEY || exit 0
-    - rm -rf $EXTERNALS_BUILD_DIR
+    - rm -rf $EXTERNALS_BUILD_SUBDIR
     - |
       # Install externals
       set -eu
@@ -246,37 +246,40 @@ include:
         test none != $tag || continue
 
         external=`echo $EXTERNAL | tr A-Z a-z`
-        mkdir -p $EXTERNALS_BUILD_DIR/$external
-        cd $EXTERNALS_BUILD_DIR/$external
-
         eval "url=\$${EXTERNAL}_URL"
-        curl -L $url | tar xz --strip-components=1
-
         eval "basic_args=\${${EXTERNAL}_BASIC_ARGS-}"
         eval "extra_args=\${${EXTERNAL}_EXTRA_ARGS-}"
-        eval "set dummy $basic_args $extra_args"; shift
 
-        ./configure \
-        --disable-maintainer-mode \
-        --disable-silent-rules \
-        --disable-static \
-        --prefix=$EXTERNALS_INSTALL_DIR/$external \
-        "$@"
+        mkdir -p $EXTERNALS_BUILD_SUBDIR/$external
+        (
+          cd $EXTERNALS_BUILD_SUBDIR/$external
 
-        make install
+          curl -L $url | tar xz --strip-components=1
+
+          eval "set dummy $basic_args $extra_args"; shift
+
+          ./configure \
+          --disable-maintainer-mode \
+          --disable-silent-rules \
+          --disable-static \
+          --prefix=$EXTERNALS_INSTALL_DIR/$external \
+          "$@"
+
+          make install
+        )
       done
     - test none = $CACHE_KEY || touch $EXTERNALS_INSTALL_DIR/$CACHE_KEY
   artifacts:
     when: always
     paths:
       - $EXTERNALS_INSTALL_DIR
-      - $EXTERNALS_BUILD_DIR/**/config.log
+      - $EXTERNALS_BUILD_SUBDIR/**/config.log
     expire_in: 1 day
   cache:
     key: $CACHE_KEY
     paths:
       - $EXTERNALS_INSTALL_DIR
-      - $EXTERNALS_BUILD_DIR/**/config.log
+      - $EXTERNALS_BUILD_SUBDIR/**/config.log
 
 .init_python:
   variables:
