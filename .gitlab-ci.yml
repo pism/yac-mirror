@@ -344,7 +344,7 @@ include:
       exit 1
     fi
 
-build-debian_gcc_openmpi-image:
+build_image_debian_gcc_openmpi:
   variables:
     DOCKERFILE: ${CI_PROJECT_DIR}/ci/debian_gcc_openmpi.dockerfile
     IMAGE_NAME: ${CI_REGISTRY_IMAGE}/debian-gcc-openmpi:3  # increase version if you change Dockerfile
@@ -367,12 +367,12 @@ build-debian_gcc_openmpi-image:
       --build-arg="YAXT_TAG=${YAXT_TAG}"
       --destination="${IMAGE_NAME}"
 
-debian_gcc_openmpi:
+test_debian_gcc_openmpi:
   extends:
     - .init_build
     - .check_warnings
   stage: test
-  image: !reference [build-debian_gcc_openmpi-image, variables, IMAGE_NAME]
+  image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
   tags:
     - docker-any-image, dkrz
   variables:
@@ -380,7 +380,7 @@ debian_gcc_openmpi:
   needs:
     - job: check_license
       artifacts: false
-    - job: build-debian_gcc_openmpi-image
+    - job: build_image_debian_gcc_openmpi
       artifacts: false
       optional: true
   script:
