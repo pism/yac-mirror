@@ -136,16 +136,12 @@ include:
 
 .init_build_levante_gcc:
   extends: .init_build_levante
-  variables:
-    COMPILER_ID: gcc
   before_script:
     - !reference [.init_build_levante, before_script]
     - module load openmpi/4.1.2-gcc-11.2.0 intel-oneapi-mkl/2022.0.1-gcc-11.2.0
 
 .init_build_levante_nvhpc:
   extends: .init_build_levante
-  variables:
-    COMPILER_ID: nvhpc
   before_script:
     - !reference [.init_build_levante, before_script]
 # There is no module for the working version of OpenMPI:
@@ -160,7 +156,6 @@ include:
 .init_build_levante_nag:
   extends: .init_build_levante
   variables:
-    COMPILER_ID: nag
     FCFLAGS: -O2 -g -gline -f2008 -C=all -nan -colour
   before_script:
     - !reference [.init_build_levante, before_script]
@@ -170,8 +165,6 @@ include:
 
 .init_build_levante_intel:
   extends: .init_build_levante
-  variables:
-    COMPILER_ID: intel
   before_script:
     - !reference [.init_build_levante, before_script]
     - >
@@ -182,7 +175,6 @@ include:
 .init_build_levante_intel_llvm:
   extends: .init_build_levante
   variables:
-    COMPILER_ID: intel_llvm
     CC: mpiicc -cc=icx
     CFLAGS: -O3 -g -Wall -fp-model=strict
     CXX: mpiicpc -cxx=icpx
@@ -210,8 +202,6 @@ include:
 
 .init_build_macos_gcc:
   extends: .init_build_macos
-  variables:
-    COMPILER_ID: gcc
   before_script:
     - export PATH="$HOME/gitlab-runner/sw/YAC-dev/bin:$PATH"
 
@@ -228,7 +218,7 @@ include:
     MTIME_TAG: release-1.2.1
     MTIME_URL: https://gitlab.dkrz.de/icon-libraries/libmtime/-/archive/$MTIME_TAG/libmtime-$MTIME_TAG.tar.gz
     MTIME_BASIC_ARGS: --disable-examples --disable-fortran-hl
-    CACHE_KEY: runner-$CI_RUNNER_ID-$COMPILER_ID-externals-$YAXT_TAG-$MTIME_TAG
+    CACHE_KEY: externals-${CI_JOB_NAME}-${YAXT_TAG}-${MTIME_TAG}-${CI_RUNNER_ID}
     EXTERNALS_BUILD_SUBDIR: externals_build
     EXTERNALS_INSTALL_SUBDIR: externals
   script:
@@ -284,7 +274,7 @@ include:
   stage: prepare
   variables:
     GIT_STRATEGY: none
-    CACHE_KEY: runner-$CI_RUNNER_ID-$COMPILER_ID-python
+    CACHE_KEY: python-${CI_JOB_NAME}-${CI_RUNNER_ID}
     REQUIREMENTS: python/requirements.txt
     REQUIREMENTS_URL: python%2Frequirements.txt
     PYVENV_SUBDIR: install_dir/python-venv
