@@ -322,11 +322,10 @@ include:
   variables:
     AWK_SCRIPT: '/warning/ || /WARNING/ || /Warning/'
     CHECK_WARNINGS_FILE: make.err
-
-.check_warning_script: &check_warning_script
-  - awk "$AWK_SCRIPT" $CHECK_WARNINGS_FILE > awk.out
-  - "if [ -s awk.out ]; then cat awk.out; exit 166; fi"
-  - rm awk.out $CHECK_WARNINGS_FILE
+  script:
+    - awk "$AWK_SCRIPT" $CHECK_WARNINGS_FILE > awk.out
+    - "if [ -s awk.out ]; then cat awk.out; exit 166; fi"
+    - rm awk.out $CHECK_WARNINGS_FILE
 
 .check_untracked: &check_untracked
   - |
@@ -396,7 +395,7 @@ test_debian_gcc_openmpi:
       --with-yaxt-root=/opt/ci/yaxt
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
-    - *check_warning_script
+    - !reference [.check_warnings, script]
     - *check_untracked
   artifacts:
     when: on_failure
@@ -564,7 +563,7 @@ test_levante_gcc:
         popd
       done
       rm $EXAMPLES_LOG_FILE
-    - *check_warning_script
+    - !reference [.check_warnings, script]
     - *check_untracked
   artifacts:
     when: on_failure
@@ -606,7 +605,7 @@ test_levante_nvhpc:
       yac_cv_fc_is_contiguous_works=yes
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
-    - *check_warning_script
+    - !reference [.check_warnings, script]
     - *check_untracked
   artifacts:
     when: on_failure
@@ -642,7 +641,7 @@ test_levante_nag:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
-    - *check_warning_script
+    - !reference [.check_warnings, script]
     - *check_untracked
   artifacts:
     when: on_failure
@@ -679,7 +678,7 @@ test_levante_intel:
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
-    - *check_warning_script
+    - !reference [.check_warnings, script]
     - *check_untracked
   artifacts:
     when: on_failure
@@ -713,7 +712,7 @@ test_levante_intel_llvm:
       MKL_CLIBS="`pkg-config --libs mkl-static-lp64-seq`"
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
-    - *check_warning_script
+    - !reference [.check_warnings, script]
     - *check_untracked
   artifacts:
     when: on_failure
@@ -781,7 +780,7 @@ test_levante_gcc_matrix:
     - *configure_build_levante_gcc_script
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
-    - *check_warning_script
+    - !reference [.check_warnings, script]
     - *check_untracked
 
 test_levante_gcc_matrix_no_python:
@@ -811,7 +810,7 @@ test_levante_gcc_matrix_no_python:
     - *configure_build_levante_gcc_script
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
-    - *check_warning_script
+    - !reference [.check_warnings, script]
     - *check_untracked
 
 
@@ -822,7 +821,6 @@ test_levante_gcc_install:
   extends:
     - .init_build_levante_gcc
     - .init_externals
-    - .check_warnings
   parallel:
     matrix:
       - NAME: mci
@@ -843,7 +841,6 @@ test_levante_gcc_install:
       cd ${CI_PROJECT_DIR}/ci/test_levante_gcc_install/$NAME/test_install
       make
       ./test_install.x
-
 
 test_levante_gcc_O3:
   stage: test
@@ -953,7 +950,7 @@ test_macos_gcc:
       --with-yaxt-root=$EXTERNALS_DIR/yaxt
     - make check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
     - make --silent --keep-going check
-    - *check_warning_script
+    - !reference [.check_warnings, script]
     - *check_untracked
   artifacts:
     when: on_failure
@@ -976,7 +973,7 @@ gen_doxy_html:
   script:
     - doxygen --version
     - doxygen doc/Doxyfile 2> >(tee $CHECK_WARNINGS_FILE)
-    - *check_warning_script
+    - !reference [.check_warnings, script]
   artifacts:
     expire_in: 30min
     paths:
