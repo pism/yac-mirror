@@ -355,10 +355,9 @@ include:
         set -u
         test -z "${CONFIG_CMD-}" && {
           echo 'skipped'
-        } || (
-          set -x
-          ${CONFIG_CMD}
-        )
+        } || {
+          eval "set -x; ${CONFIG_CMD}"
+        }
       )
     - |
       # Building...
@@ -367,13 +366,11 @@ include:
         test -z "${BUILD_CMD-}" && {
           echo 'skipped'
         } || {
-          test -n "${CHECK_WARNINGS_FILE-}" && (
-            set -x
-            ${BUILD_CMD} 2> >(tee "${CHECK_WARNINGS_FILE}")
-          ) || (
-            set -x
-            ${BUILD_CMD}
-          )
+          test -n "${CHECK_WARNINGS_FILE-}" && {
+            eval "set -x; ${BUILD_CMD} 2> >(tee '${CHECK_WARNINGS_FILE}')"
+          } || {
+            eval "set -x; ${BUILD_CMD}"
+          }
         }
       )
     - |
@@ -382,10 +379,9 @@ include:
         set -u
         test -z "${TEST_CMD-}" && {
           echo 'skipped'
-        } || (
-          set -x
-          ${TEST_CMD}
-        )
+        } || {
+          eval "set -x; ${TEST_CMD}"
+        }
       )
   artifacts:
     when: on_failure
