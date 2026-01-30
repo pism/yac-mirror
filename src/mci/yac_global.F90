@@ -3620,20 +3620,18 @@ subroutine yac_fdef_lmask ( grid_id,    &
                                       !< true, point is valid
   integer, intent(out) :: mask_id     !< [OUT] mask identifier
 
-  integer :: i
   integer, allocatable :: int_is_valid(:)
 
   allocate(int_is_valid(nbr_points))
-
-  do i = 1, nbr_points
-     int_is_valid(i) = MERGE(1,0,is_valid(i))
-  enddo
+  int_is_valid(:) = MERGE(1,0,is_valid(1:nbr_points))
 
   call yac_fdef_imask ( grid_id,      &
                         nbr_points,   &
                         location,     &
                         int_is_valid, &
                         mask_id )
+
+  deallocate(int_is_valid)
 
 end subroutine yac_fdef_lmask
 
@@ -3706,14 +3704,11 @@ subroutine yac_fdef_lmask_named ( grid_id,    &
   character(len=*), intent(in) :: name !< [IN] name of the mask
   integer, intent(out) :: mask_id      !< [OUT] mask identifier
 
-  integer :: i
   integer, allocatable :: int_is_valid(:)
 
   allocate(int_is_valid(nbr_points))
 
-  do i = 1, nbr_points
-     int_is_valid(i) = MERGE(1,0,is_valid(i))
-  enddo
+  int_is_valid(:) = MERGE(1,0,is_valid(1:nbr_points))
 
   call yac_fdef_imask_named ( grid_id,      &
                               nbr_points,   &
@@ -3721,6 +3716,8 @@ subroutine yac_fdef_lmask_named ( grid_id,    &
                               int_is_valid, &
                               name,         &
                               mask_id )
+
+  deallocate(int_is_valid)
 
 end subroutine yac_fdef_lmask_named
 
