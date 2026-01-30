@@ -341,6 +341,39 @@ include:
         exit 1
       fi
 
+.test:
+  stage: test
+  variables:
+    CONFIG_CMD: ${CI_PROJECT_DIR}/configure
+    BUILD_CMD: make --output-sync=target check AM_COLOR_TESTS=no TESTS=
+    TEST_CMD: make --silent --keep-going check
+  script:
+    - test -f ./configure || ./autogen.sh
+    - |
+      # Configuring...
+      (
+        set -ux
+        ${CONFIG_CMD}
+      )
+    - |
+      # Building...
+      (
+        set -u
+        test -n "${CHECK_WARNINGS_FILE-}" && (
+          set -x
+          ${BUILD_CMD} 2> >(tee "${CHECK_WARNINGS_FILE}")
+        ) || (
+          set -x
+          ${BUILD_CMD}
+        )
+      )
+    - |
+      # Testing...
+      (
+        set -ux
+        ${TEST_CMD}
+      )
+
 build_image_debian_gcc_openmpi:
   variables:
     DOCKERFILE: ${CI_PROJECT_DIR}/ci/debian_gcc_openmpi.dockerfile
@@ -367,14 +400,21 @@ build_image_debian_gcc_openmpi:
 test_debian_gcc_openmpi:
   extends:
     - .init_build
+    - .test
     - .check_warnings
     - .check_untracked
-  stage: test
   image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
   tags:
     - docker-any-image, dkrz
   variables:
     MAKEFLAGS: --jobs=8
+    CONFIG_CMD: >-
+      ${CI_PROJECT_DIR}/configure
+      --disable-mpi-checks
+      --disable-silent-rules
+      --enable-option-checking=fatal
+      --enable-python-bindings
+      --with-yaxt-root=/opt/ci/yaxt
   needs:
     - job: check_license
       artifacts: false
@@ -382,16 +422,7 @@ test_debian_gcc_openmpi:
       artifacts: false
       optional: true
   script:
-    - test -f ./configure || ./autogen.sh
-    - >
-      ./configure
-      --disable-mpi-checks
-      --disable-silent-rules
-      --enable-option-checking=fatal
-      --enable-python-bindings
-      --with-yaxt-root=/opt/ci/yaxt
-    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
-    - make --silent --keep-going check
+    - !reference [.test, script]
     - !reference [.check_warnings, script]
     - !reference [.check_untracked, script]
   artifacts:
@@ -399,7 +430,7 @@ test_debian_gcc_openmpi:
     paths:
       - config.log
       - "**/test-suite.log"
-      - $CHECK_WARNINGS_FILE
+      - ${CHECK_WARNINGS_FILE}
     expire_in: 30min
 
 build_externals_levante_gcc:
