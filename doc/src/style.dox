@@ -35,6 +35,8 @@ for this project to ensure consistency, readability, and maintainability.
 
 \subsection style_F_coding_conventions Fortran
 - Use lowercase for keywords such as `subroutine`, `implicit none`, etc.
+- Use allocatable arrays instead of automatic arrays were feasible in order to
+  avoid issues with limited stack memory
 
 \section style_spelling Spelling Convention
 - The name of the software *YAC* is always written in
