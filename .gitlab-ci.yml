@@ -215,13 +215,8 @@ include:
   before_script:
     - export PATH="$HOME/gitlab-runner/sw/YAC-dev/bin:$PATH"
 
-.init_externals:
-  variables:
-    EXTERNALS_INSTALL_DIR: $CI_PROJECT_DIR/externals
-
 .build_externals:
   stage: prepare
-  extends: .init_externals
   variables:
     GIT_STRATEGY: none
     YAXT_TAG: release-0.10.0
@@ -235,8 +230,10 @@ include:
     MTIME_BASIC_ARGS: --disable-examples --disable-fortran-hl
     CACHE_KEY: runner-$CI_RUNNER_ID-$COMPILER_ID-externals-$YAXT_TAG-$MTIME_TAG
     EXTERNALS_BUILD_SUBDIR: externals_build
+    EXTERNALS_INSTALL_SUBDIR: externals
   script:
-    - test none = $CACHE_KEY || test ! -f $EXTERNALS_INSTALL_DIR/$CACHE_KEY || exit 0
+    - echo "EXTERNALS_INSTALL_DIR=\${CI_PROJECT_DIR}/${EXTERNALS_INSTALL_SUBDIR}" > .dotenv
+    - test none = $CACHE_KEY || test ! -f $EXTERNALS_INSTALL_SUBDIR/$CACHE_KEY || exit 0
     - rm -rf $EXTERNALS_BUILD_SUBDIR
     - |
       # Install externals
@@ -262,23 +259,25 @@ include:
           --disable-maintainer-mode \
           --disable-silent-rules \
           --disable-static \
-          --prefix=$EXTERNALS_INSTALL_DIR/$external \
+          --prefix=$CI_PROJECT_DIR/$EXTERNALS_INSTALL_SUBDIR/$external \
           "$@"
 
           make install
         )
       done
-    - test none = $CACHE_KEY || touch $EXTERNALS_INSTALL_DIR/$CACHE_KEY
+    - test none = $CACHE_KEY || touch $EXTERNALS_INSTALL_SUBDIR/$CACHE_KEY
   artifacts:
     when: always
     paths:
-      - $EXTERNALS_INSTALL_DIR
+      - $EXTERNALS_INSTALL_SUBDIR
       - $EXTERNALS_BUILD_SUBDIR/**/config.log
+    reports:
+      dotenv: .dotenv
     expire_in: 1 day
   cache:
     key: $CACHE_KEY
     paths:
-      - $EXTERNALS_INSTALL_DIR
+      - $EXTERNALS_INSTALL_SUBDIR
       - $EXTERNALS_BUILD_SUBDIR/**/config.log
 
 .init_python:
@@ -480,9 +479,7 @@ gen_cov_data:
   stage: prepare
   needs:
     - build_externals_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .init_externals
+  extends: .init_build_levante_gcc
   variables:
     CFLAGS: -O0 -g -fprofile-arcs -ftest-coverage -DYAC_CODE_COVERAGE_TEST
     FCFLAGS: -O0 -g -fprofile-arcs -ftest-coverage -DYAC_CODE_COVERAGE_TEST
@@ -518,7 +515,6 @@ test_levante_gcc:
     - setup_python_levante_gcc
   extends:
     - .init_build_levante_gcc
-    - .init_externals
     - .init_python
     - .check_warnings
     - .check_untracked
@@ -586,7 +582,6 @@ test_levante_nvhpc:
     - setup_python_levante_nvhpc
   extends:
     - .init_build_levante_nvhpc
-    - .init_externals
     - .init_python
     - .check_warnings
     - .check_untracked
@@ -626,7 +621,6 @@ test_levante_nag:
     - build_externals_levante_nag
   extends:
     - .init_build_levante_nag
-    - .init_externals
     - .check_warnings
     - .check_untracked
   variables:
@@ -664,7 +658,6 @@ test_levante_intel:
     - setup_python_levante_intel
   extends:
     - .init_build_levante_intel
-    - .init_externals
     - .init_python
     - .check_warnings
     - .check_untracked
@@ -702,7 +695,6 @@ test_levante_intel_llvm:
     - setup_python_levante_intel_llvm
   extends:
     - .init_build_levante_intel_llvm
-    - .init_externals
     - .init_python
     - .check_warnings
     - .check_untracked
@@ -764,7 +756,6 @@ test_levante_gcc_matrix:
     - setup_python_levante_gcc
   extends:
     - .init_build_levante_gcc
-    - .init_externals
     - .init_python
     - .check_warnings
     - .check_untracked
@@ -799,7 +790,6 @@ test_levante_gcc_matrix_no_python:
     - build_externals_levante_gcc
   extends:
     - .init_build_levante_gcc
-    - .init_externals
     - .check_warnings
     - .check_untracked
     - .default_test_levante_gcc_matrix
@@ -828,9 +818,7 @@ test_levante_gcc_install:
   stage: test
   needs:
     - build_externals_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .init_externals
+  extends: .init_build_levante_gcc
   parallel:
     matrix:
       - NAME: mci
@@ -859,7 +847,6 @@ test_levante_gcc_O3:
     - setup_python_levante_gcc
   extends:
     - .init_build_levante_gcc
-    - .init_externals
     - .init_python
   variables:
     CFLAGS: -O3 -g -Wall -fsignaling-nans
@@ -940,7 +927,6 @@ test_macos_gcc:
     - build_externals_macos_gcc
   extends:
     - .init_build_macos_gcc
-    - .init_externals
     - .check_warnings
     - .check_untracked
   variables:
