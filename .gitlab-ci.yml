@@ -134,14 +134,6 @@ include:
         done
       }
 
-.init_build_macos:
-  extends: .init_build
-  variables:
-    MAKEFLAGS: --jobs=8
-  tags:
-    - mpim, macos
-  timeout: 20min
-
 .init_build_levante_gcc:
   extends: .init_build_levante
   variables:
@@ -207,6 +199,14 @@ include:
       module load
       intel-oneapi-mpi/2021.5.0-intel-2021.5.0
       intel-oneapi-mkl/2022.0.1-gcc-11.2.0
+
+.init_build_macos:
+  extends: .init_build
+  variables:
+    MAKEFLAGS: --jobs=8
+  tags:
+    - mpim, macos
+  timeout: 20min
 
 .init_build_macos_gcc:
   extends: .init_build_macos
