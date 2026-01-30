@@ -348,41 +348,9 @@ include:
     BUILD_CMD: make --output-sync=target check AM_COLOR_TESTS=no TESTS=
     TEST_CMD: make --silent --keep-going check
   script:
-    - test -f ./configure || ./autogen.sh
-    - |
-      # Configuring...
-      (
-        set -u
-        test -z "${CONFIG_CMD-}" && {
-          echo 'skipped'
-        } || {
-          eval "set -x; ${CONFIG_CMD}"
-        }
-      )
-    - |
-      # Building...
-      (
-        set -u
-        test -z "${BUILD_CMD-}" && {
-          echo 'skipped'
-        } || {
-          test -n "${CHECK_WARNINGS_FILE-}" && {
-            eval "set -x; ${BUILD_CMD} 2> >(tee '${CHECK_WARNINGS_FILE}')"
-          } || {
-            eval "set -x; ${BUILD_CMD}"
-          }
-        }
-      )
-    - |
-      # Testing...
-      (
-        set -u
-        test -z "${TEST_CMD-}" && {
-          echo 'skipped'
-        } || {
-          eval "set -x; ${TEST_CMD}"
-        }
-      )
+    - test -z "${CONFIG_CMD}" || eval "( set -x; test -f ./configure || ./autogen.sh; ${CONFIG_CMD} )"
+    - test -z "${BUILD_CMD}" || eval "( set -x; ${BUILD_CMD}${CHECK_WARNINGS_FILE:+" 2> >(tee '${CHECK_WARNINGS_FILE}')"} )"
+    - test -z "${TEST_CMD}" || eval "( set -x; ${TEST_CMD} )"
   artifacts:
     when: on_failure
     paths:
