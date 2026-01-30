@@ -45,7 +45,7 @@ module mo_yac_iso_c_helpers
 
     strlen = strlen_c(cptr)
     CALL c_f_pointer(cptr, chars, [ strlen ])
-    ALLOCATE(character(len=strlen) :: string)
+    allocate(character(len=strlen) :: string)
     DO i=1,strlen
       string(i:i) = chars(i)
     END DO
@@ -655,10 +655,12 @@ subroutine yac_fmpi_handshake ( comm, group_names, group_comms )
   character(len=YAC_MAX_CHARLEN), intent(in) :: group_names(:)
   integer, intent(out) :: group_comms(SIZE(group_names))
 
-  CHARACTER (kind=c_char, len=YAC_MAX_CHARLEN+1), TARGET :: &
-    group_names_cpy(SIZE(group_names))
-  type( c_ptr ) :: group_name_ptr(SIZE(group_names))
+  CHARACTER (kind=c_char, len=YAC_MAX_CHARLEN+1), TARGET, allocatable :: &
+    group_names_cpy(:)
+  type( c_ptr ), allocatable :: group_name_ptr(:)
   integer :: i
+  allocate(group_names_cpy(SIZE(group_names)))
+  allocate(group_name_ptr(SIZE(group_names)))
   DO i=1,SIZE(group_names)
      group_names_cpy(i) = TRIM(group_names(i)) // c_null_char
      group_name_ptr(i) = c_loc(group_names_cpy(i))
@@ -666,6 +668,9 @@ subroutine yac_fmpi_handshake ( comm, group_names, group_comms )
 
   call yac_cmpi_handshake_c( &
     comm, SIZE(group_names), group_name_ptr, group_comms)
+
+  deallocate(group_names_cpy)
+  deallocate(group_name_ptr)
 
 end subroutine yac_fmpi_handshake
 
@@ -1232,7 +1237,7 @@ function yac_fget_version () result (version_string)
   end interface
 
   type (c_ptr)                   :: c_string_ptr
-  character (len=:), ALLOCATABLE :: version_string
+  character (len=:), allocatable :: version_string
 
   c_string_ptr = yac_cget_version_c()
   version_string = yac_internal_cptr2char(c_string_ptr)
@@ -1260,7 +1265,7 @@ function yac_fget_mpi_handshake_group_name () result (mpi_handshake_group_name)
   end interface
 
   type (c_ptr)                   :: c_string_ptr
-  character (len=:), ALLOCATABLE :: mpi_handshake_group_name
+  character (len=:), allocatable :: mpi_handshake_group_name
 
   c_string_ptr = yac_cget_mpi_handshake_group_name_c()
   mpi_handshake_group_name = yac_internal_cptr2char(c_string_ptr)
@@ -1587,9 +1592,11 @@ subroutine yac_fdef_comps ( comp_names, num_comps, comp_ids )
   integer, intent(out)  :: comp_ids(num_comps) !< [OUT] returned handle to the components
 
   integer :: i, j
-  character(kind=c_char), target :: comp_names_cpy(YAC_MAX_CHARLEN+1, num_comps)
-  type(c_ptr), target :: comp_name_ptrs(num_comps)
+  character(kind=c_char), target, allocatable :: comp_names_cpy(:,:)
+  type(c_ptr), target, allocatable :: comp_name_ptrs(:)
 
+  allocate(comp_names_cpy(YAC_MAX_CHARLEN+1, num_comps))
+  allocate(comp_name_ptrs(num_comps))
   comp_names_cpy = c_null_char
 
   do i = 1, num_comps
@@ -1601,6 +1608,9 @@ subroutine yac_fdef_comps ( comp_names, num_comps, comp_ids )
   end do
 
   call yac_cdef_comps_c ( c_loc(comp_name_ptrs), num_comps, comp_ids )
+
+  deallocate(comp_names_cpy)
+  deallocate(comp_name_ptrs)
 
 end subroutine yac_fdef_comps
 
@@ -1641,9 +1651,11 @@ subroutine yac_fdef_comps_instance ( yac_instance_id, &
   integer, intent(out)  :: comp_ids(num_comps)   !< [OUT] returned handle to the components
 
   integer :: i, j
-  character(kind=c_char), target :: comp_names_cpy(YAC_MAX_CHARLEN+1, num_comps)
-  type(c_ptr), target :: comp_name_ptrs(num_comps)
+  character(kind=c_char), target, allocatable :: comp_names_cpy(:,:)
+  type(c_ptr), target, allocatable :: comp_name_ptrs(:)
 
+  allocate(comp_names_cpy(YAC_MAX_CHARLEN+1, num_comps))
+  allocate(comp_name_ptrs(num_comps))
   comp_names_cpy = c_null_char
 
   do i = 1, num_comps
@@ -1658,6 +1670,9 @@ subroutine yac_fdef_comps_instance ( yac_instance_id, &
                                    c_loc(comp_name_ptrs),  &
                                    num_comps,       &
                                    comp_ids )
+
+  deallocate(comp_names_cpy)
+  deallocate(comp_name_ptrs)
 
 end subroutine yac_fdef_comps_instance
 
@@ -1743,9 +1758,11 @@ subroutine yac_fdef_points_reg2d_real ( grid_id,       &
   real, intent(in)     :: y_points_real(nbr_points(2)) !< [IN]  latitudes of points
   integer, intent(out) :: point_id                     !< [OUT] point identifier
 
-  double precision    ::  x_points(nbr_points(1))
-  double precision    ::  y_points(nbr_points(2))
+  double precision, allocatable ::  x_points(:)
+  double precision, allocatable ::  y_points(:)
 
+  allocate(x_points(nbr_points(1)))
+  allocate(y_points(nbr_points(2)))
   x_points(:) = dble(x_points_real(:))
   y_points(:) = dble(y_points_real(:))
 
@@ -1755,6 +1772,9 @@ subroutine yac_fdef_points_reg2d_real ( grid_id,       &
                                     x_points,   &
                                     y_points,   &
                                     point_id )
+
+  deallocate(x_points)
+  deallocate(y_points)
 
 end subroutine yac_fdef_points_reg2d_real
 
@@ -1832,9 +1852,11 @@ subroutine yac_fdef_points_curve2d_real ( grid_id,       &
     y_points_real(nbr_points(1),nbr_points(2))         !< [IN]  latitudes of points
   integer, intent(out) :: point_id                     !< [OUT] point identifier
 
-  double precision    ::  x_points(nbr_points(1),nbr_points(2))
-  double precision    ::  y_points(nbr_points(1),nbr_points(2))
+  double precision, allocatable ::  x_points(:,:)
+  double precision, allocatable ::  y_points(:,:)
 
+  allocate(x_points(nbr_points(1),nbr_points(2)))
+  allocate(y_points(nbr_points(1),nbr_points(2)))
   x_points(:,:) = dble(x_points_real(:,:))
   y_points(:,:) = dble(y_points_real(:,:))
 
@@ -1844,6 +1866,9 @@ subroutine yac_fdef_points_curve2d_real ( grid_id,       &
                                       x_points,   &
                                       y_points,   &
                                       point_id )
+
+  deallocate(x_points)
+  deallocate(y_points)
 
 end subroutine yac_fdef_points_curve2d_real
 
@@ -1923,9 +1948,11 @@ subroutine yac_fdef_points_unstruct_real ( grid_id,       &
 
   integer, intent(out) :: point_id                  !< [OUT] point identifier
 
-  double precision    ::  x_points(nbr_points)
-  double precision    ::  y_points(nbr_points)
+  double precision, allocatable :: x_points(:)
+  double precision, allocatable :: y_points(:)
 
+  allocate(x_points(nbr_points))
+  allocate(y_points(nbr_points))
   x_points(:) = dble(x_points_real(:))
   y_points(:) = dble(y_points_real(:))
 
@@ -1935,6 +1962,9 @@ subroutine yac_fdef_points_unstruct_real ( grid_id,       &
                                        x_points,   &
                                        y_points,   &
                                        point_id )
+
+  deallocate(x_points)
+  deallocate(y_points)
 
 end subroutine yac_fdef_points_unstruct_real
 
@@ -2014,11 +2044,13 @@ subroutine yac_fdef_points_reg2d_rot_real ( grid_id,           &
   real, intent(in)     :: y_north_pole_real            !< [IN]  latitude of north pole in radians
   integer, intent(out) :: point_id                     !< [OUT] point identifier
 
-  double precision    ::  x_points(nbr_points(1))
-  double precision    ::  y_points(nbr_points(2))
+  double precision, allocatable :: x_points(:)
+  double precision, allocatable :: y_points(:)
   double precision    ::  x_north_pole
   double precision    ::  y_north_pole
 
+  allocate(x_points(nbr_points(1)))
+  allocate(y_points(nbr_points(2)))
   x_points(:) = dble(x_points_real(:))
   y_points(:) = dble(y_points_real(:))
 
@@ -2033,6 +2065,9 @@ subroutine yac_fdef_points_reg2d_rot_real ( grid_id,           &
                                         x_north_pole, &
                                         y_north_pole, &
                                         point_id )
+
+  deallocate(x_points)
+  deallocate(y_points)
 
 end subroutine yac_fdef_points_reg2d_rot_real
 
@@ -2152,9 +2187,11 @@ subroutine yac_fdef_grid_nonuniform_real ( grid_name,             &
 
   logical, optional, intent(in) :: use_ll_edges
 
-  double precision     :: x_vertices(nbr_vertices)
-  double precision     :: y_vertices(nbr_vertices)
+  double precision, allocatable :: x_vertices(:)
+  double precision, allocatable :: y_vertices(:)
 
+  allocate(x_vertices(nbr_vertices))
+  allocate(y_vertices(nbr_vertices))
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
@@ -2168,6 +2205,9 @@ subroutine yac_fdef_grid_nonuniform_real ( grid_name,             &
                                        cell_to_vertex_in,     &
                                        grid_id,               &
                                        use_ll_edges )
+
+  deallocate(x_vertices)
+  deallocate(y_vertices)
 
 end subroutine yac_fdef_grid_nonuniform_real
 
@@ -2272,7 +2312,7 @@ subroutine yac_fdef_grid_nonuniform_dble ( grid_name,             &
   logical, optional, intent(in) :: use_ll_edges
 
 
-  integer                      :: cell_to_vertex(nbr_connections)
+  integer, allocatable :: cell_to_vertex(:)
 
   logical :: use_ll_edges_
 
@@ -2280,6 +2320,7 @@ subroutine yac_fdef_grid_nonuniform_dble ( grid_name,             &
 
   YAC_FASSERT(ALL(cell_to_vertex_in <= nbr_vertices), "ERROR(yac_fdef_grid_nonuniform_dble): all entries of cell_to_vertex have to be <= nbr_vertices")
 
+  allocate(cell_to_vertex(nbr_connections))
   cell_to_vertex(:) = cell_to_vertex_in(:) - 1
 
   if (present(use_ll_edges)) then
@@ -2307,6 +2348,8 @@ subroutine yac_fdef_grid_nonuniform_dble ( grid_name,             &
                                      cell_to_vertex,                 &
                                      grid_id )
   end if
+
+  deallocate(cell_to_vertex)
 
 end subroutine yac_fdef_grid_nonuniform_dble
 
@@ -2356,9 +2399,11 @@ subroutine yac_fdef_grid_unstruct_real ( grid_name,                &
 
   logical, optional, intent(in) :: use_ll_edges
 
-  double precision       :: x_vertices(nbr_vertices)
-  double precision       :: y_vertices(nbr_vertices)
+  double precision, allocatable :: x_vertices(:)
+  double precision, allocatable :: y_vertices(:)
 
+  allocate(x_vertices(nbr_vertices))
+  allocate(y_vertices(nbr_vertices))
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
@@ -2371,6 +2416,9 @@ subroutine yac_fdef_grid_unstruct_real ( grid_name,                &
                                      cell_to_vertex_in,        &
                                      grid_id,                  &
                                      use_ll_edges )
+
+  deallocate(x_vertices)
+  deallocate(y_vertices)
 
 end subroutine yac_fdef_grid_unstruct_real
 
@@ -2473,10 +2521,12 @@ subroutine yac_fdef_grid_unstruct_dble ( grid_name,                &
 
   logical, optional, intent(in) :: use_ll_edges
 
-  integer                      :: nbr_vertices_per_cell(nbr_cells)
-  integer                      :: cell_to_vertex(nbr_vertices_per_cell_in,nbr_cells)
-  logical                      :: use_ll_edges_
+  integer, allocatable :: nbr_vertices_per_cell(:)
+  integer, allocatable :: cell_to_vertex(:,:)
+  logical              :: use_ll_edges_
 
+  allocate(nbr_vertices_per_cell(nbr_cells))
+  allocate(cell_to_vertex(nbr_vertices_per_cell_in,nbr_cells))
   nbr_vertices_per_cell(:) = nbr_vertices_per_cell_in
 
   YAC_FASSERT(ALL(cell_to_vertex_in > 0), "ERROR(yac_fdef_grid_unstruct_dble): all entries of cell_to_vertex have to be > 0")
@@ -2510,6 +2560,9 @@ subroutine yac_fdef_grid_unstruct_dble ( grid_name,                &
                                      cell_to_vertex,                 &
                                      grid_id )
   end if
+
+  deallocate(nbr_vertices_per_cell)
+  deallocate(cell_to_vertex)
 
 end subroutine yac_fdef_grid_unstruct_dble
 
@@ -2568,9 +2621,11 @@ subroutine yac_fdef_grid_nonuniform_edge_real ( grid_name,          &
 
   logical, optional, intent(in) :: use_ll_edges
 
-  double precision     :: x_vertices(nbr_vertices)
-  double precision     :: y_vertices(nbr_vertices)
+  double precision, allocatable :: x_vertices(:)
+  double precision, allocatable :: y_vertices(:)
 
+  allocate(x_vertices(nbr_vertices))
+  allocate(y_vertices(nbr_vertices))
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
@@ -2586,6 +2641,9 @@ subroutine yac_fdef_grid_nonuniform_edge_real ( grid_name,          &
                                             edge_to_vertex,     &
                                             grid_id,            &
                                             use_ll_edges )
+
+  deallocate(x_vertices)
+  deallocate(y_vertices)
 
 end subroutine yac_fdef_grid_nonuniform_edge_real
 
@@ -2704,8 +2762,8 @@ subroutine yac_fdef_grid_nonuniform_edge_dble ( grid_name,          &
   logical, optional, intent(in) :: use_ll_edges
 
 
-  integer                      :: cell_to_edge(nbr_connections)
-  integer                      :: edge_to_vertex(2,nbr_edges)
+  integer, allocatable :: cell_to_edge(:)
+  integer, allocatable :: edge_to_vertex(:,:)
 
   logical :: use_ll_edges_
 
@@ -2717,6 +2775,8 @@ subroutine yac_fdef_grid_nonuniform_edge_dble ( grid_name,          &
 
   YAC_FASSERT(ALL(edge_to_vertex_in <= nbr_vertices), "ERROR(yac_fdef_grid_nonuniform_edge_dble): all entries of edge_to_vertex have to be <= nbr_vertices")
 
+  allocate(cell_to_edge(nbr_connections))
+  allocate(edge_to_vertex(2,nbr_edges))
   cell_to_edge(:) = cell_to_edge_in(:) - 1
   edge_to_vertex(:,:) = edge_to_vertex_in(:,:) - 1
 
@@ -2749,6 +2809,9 @@ subroutine yac_fdef_grid_nonuniform_edge_dble ( grid_name,          &
                                           edge_to_vertex,                 &
                                           grid_id )
   end if
+
+  deallocate(cell_to_edge)
+  deallocate(edge_to_vertex)
 
 end subroutine yac_fdef_grid_nonuniform_edge_dble
 
@@ -2804,9 +2867,11 @@ subroutine yac_fdef_grid_unstruct_edge_real ( grid_name,             &
 
   logical, optional, intent(in) :: use_ll_edges
 
-  double precision       :: x_vertices(nbr_vertices)
-  double precision       :: y_vertices(nbr_vertices)
+  double precision, allocatable :: x_vertices(:)
+  double precision, allocatable :: y_vertices(:)
 
+  allocate(x_vertices(nbr_vertices))
+  allocate(y_vertices(nbr_vertices))
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
@@ -2821,6 +2886,9 @@ subroutine yac_fdef_grid_unstruct_edge_real ( grid_name,             &
                                           edge_to_vertex_in,     &
                                           grid_id,               &
                                           use_ll_edges )
+
+  deallocate(x_vertices)
+  deallocate(y_vertices)
 
 end subroutine yac_fdef_grid_unstruct_edge_real
 
@@ -2935,11 +3003,14 @@ subroutine yac_fdef_grid_unstruct_edge_dble ( grid_name,             &
 
   logical, optional, intent(in) :: use_ll_edges
 
-  integer                      :: nbr_edges_per_cell(nbr_cells)
-  integer                      :: cell_to_edge(nbr_edges_per_cell_in,nbr_cells)
-  integer                      :: edge_to_vertex(2,nbr_edges)
-  logical                      :: use_ll_edges_
+  integer, allocatable :: nbr_edges_per_cell(:)
+  integer, allocatable :: cell_to_edge(:,:)
+  integer, allocatable :: edge_to_vertex(:,:)
+  logical              :: use_ll_edges_
 
+  allocate(nbr_edges_per_cell(nbr_cells))
+  allocate(cell_to_edge(nbr_edges_per_cell_in,nbr_cells))
+  allocate(edge_to_vertex(2,nbr_edges))
   nbr_edges_per_cell(:) = nbr_edges_per_cell_in
 
   YAC_FASSERT(ALL(cell_to_edge_in > 0), "ERROR(yac_fdef_grid_unstruct_edge_dble): all entries of cell_to_edge have to be > 0")
@@ -2983,6 +3054,10 @@ subroutine yac_fdef_grid_unstruct_edge_dble ( grid_name,             &
                                           grid_id )
   end if
 
+  deallocate(nbr_edges_per_cell)
+  deallocate(cell_to_edge)
+  deallocate(edge_to_vertex)
+
 end subroutine yac_fdef_grid_unstruct_edge_dble
 
 !> Definition of a 2d curvilinear grid
@@ -3012,9 +3087,11 @@ subroutine yac_fdef_grid_curve2d_real ( grid_name,       &
     y_vertices_real(nbr_vertices(1),nbr_vertices(2))
   integer, intent(out) :: grid_id
 
-  double precision     ::  x_vertices(nbr_vertices(1),nbr_vertices(2))
-  double precision     ::  y_vertices(nbr_vertices(1),nbr_vertices(2))
+  double precision, allocatable ::  x_vertices(:,:)
+  double precision, allocatable ::  y_vertices(:,:)
 
+  allocate(x_vertices(nbr_vertices(1),nbr_vertices(2)))
+  allocate(y_vertices(nbr_vertices(1),nbr_vertices(2)))
   x_vertices(:,:) = dble(x_vertices_real(:,:))
   y_vertices(:,:) = dble(y_vertices_real(:,:))
 
@@ -3024,6 +3101,9 @@ subroutine yac_fdef_grid_curve2d_real ( grid_name,       &
                                     x_vertices,   &
                                     y_vertices,   &
                                     grid_id )
+
+  deallocate(x_vertices)
+  deallocate(y_vertices)
 
 end subroutine yac_fdef_grid_curve2d_real
 
@@ -3112,9 +3192,11 @@ subroutine yac_fdef_grid_reg2d_real ( grid_name,       &
   real, intent(in)     :: y_vertices_real(nbr_vertices(2))
   integer, intent(out) :: grid_id
 
-  double precision     ::  x_vertices(nbr_vertices(1))
-  double precision     ::  y_vertices(nbr_vertices(2))
+  double precision, allocatable ::  x_vertices(:)
+  double precision, allocatable ::  y_vertices(:)
 
+  allocate(x_vertices(nbr_vertices(1)))
+  allocate(y_vertices(nbr_vertices(2)))
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
@@ -3124,6 +3206,9 @@ subroutine yac_fdef_grid_reg2d_real ( grid_name,       &
                                   x_vertices,   &
                                   y_vertices,   &
                                   grid_id )
+
+  deallocate(x_vertices)
+  deallocate(y_vertices)
 
 end subroutine yac_fdef_grid_reg2d_real
 
@@ -3207,9 +3292,11 @@ subroutine yac_fdef_grid_cloud_real ( grid_name,     &
   real, intent(in)     :: y_points_real(nbr_points)
   integer, intent(out) :: grid_id
 
-  double precision     ::  x_points(nbr_points)
-  double precision     ::  y_points(nbr_points)
+  double precision, allocatable :: x_points(:)
+  double precision, allocatable :: y_points(:)
 
+  allocate(x_points(nbr_points))
+  allocate(y_points(nbr_points))
   x_points(:) = dble(x_points_real(:))
   y_points(:) = dble(y_points_real(:))
 
@@ -3218,6 +3305,9 @@ subroutine yac_fdef_grid_cloud_real ( grid_name,     &
                                   x_points,   &
                                   y_points,   &
                                   grid_id )
+
+  deallocate(x_points)
+  deallocate(y_points)
 
 end subroutine yac_fdef_grid_cloud_real
 
@@ -3304,11 +3394,13 @@ subroutine yac_fdef_grid_reg2d_rot_real ( grid_name,         &
   real, intent(in)     :: y_north_pole_real
   integer, intent(out) :: grid_id
 
-  double precision     ::  x_vertices(nbr_vertices(1))
-  double precision     ::  y_vertices(nbr_vertices(2))
-  double precision     ::  x_north_pole
-  double precision     ::  y_north_pole
+  double precision, allocatable :: x_vertices(:)
+  double precision, allocatable :: y_vertices(:)
+  double precision              :: x_north_pole
+  double precision              :: y_north_pole
 
+  allocate(x_vertices(nbr_vertices(1)))
+  allocate(y_vertices(nbr_vertices(2)))
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
@@ -3323,6 +3415,9 @@ subroutine yac_fdef_grid_reg2d_rot_real ( grid_name,         &
                                       x_north_pole, &
                                       y_north_pole, &
                                       grid_id )
+
+  deallocate(x_vertices)
+  deallocate(y_vertices)
 
 end subroutine yac_fdef_grid_reg2d_rot_real
 
@@ -4458,11 +4553,12 @@ subroutine yac_fput_real ( field_id,         &
   integer, intent (out) :: info
   integer, intent (out) :: ierror
 
-  double precision      :: send_field_dble(nbr_hor_points, &
-                                           nbr_pointsets,  &
-                                           collection_size)
+  double precision, allocatable :: send_field_dble(:,:,:)
   integer :: i
 
+  allocate(send_field_dble(nbr_hor_points, &
+                           nbr_pointsets,  &
+                           collection_size))
   call yac_fcheck_field_dimensions(           &
     field_id, collection_size, nbr_pointsets, &
     (/(nbr_hor_points,i=1,nbr_pointsets)/) )
@@ -4481,6 +4577,8 @@ subroutine yac_fput_real ( field_id,         &
                        send_field_dble, &
                        info,            &
                        ierror )
+
+  deallocate(send_field_dble)
 
 end subroutine yac_fput_real
 
@@ -4520,14 +4618,16 @@ subroutine yac_fput_frac_real ( field_id,         &
   integer, intent (out) :: info
   integer, intent (out) :: ierror
 
-  double precision      :: send_field_dble(nbr_hor_points, &
-                                           nbr_pointsets,  &
-                                           collection_size)
-  double precision      :: send_frac_mask_dble(nbr_hor_points, &
-                                               nbr_pointsets,  &
-                                               collection_size)
+  double precision, allocatable :: send_field_dble(:,:,:)
+  double precision, allocatable :: send_frac_mask_dble(:,:,:)
   integer :: i
 
+  allocate(send_field_dble(nbr_hor_points, &
+                           nbr_pointsets,  &
+                           collection_size))
+  allocate(send_frac_mask_dble(nbr_hor_points, &
+                               nbr_pointsets,  &
+                               collection_size))
   call yac_fcheck_field_dimensions(           &
     field_id, collection_size, nbr_pointsets, &
     (/(nbr_hor_points,i=1,nbr_pointsets)/) )
@@ -4549,6 +4649,9 @@ subroutine yac_fput_frac_real ( field_id,         &
                             send_frac_mask_dble, &
                             info,                &
                             ierror )
+
+  deallocate(send_field_dble)
+  deallocate(send_frac_mask_dble)
 
 end subroutine yac_fput_frac_real
 
@@ -4580,9 +4683,9 @@ subroutine yac_fput_real_ptr ( field_id,        &
   integer, intent (out)           :: ierror
 
   integer :: i, j
-  type(yac_dble_ptr)              :: send_field_dble(nbr_pointsets, &
-                                                     collection_size)
+  type(yac_dble_ptr), allocatable :: send_field_dble(:,:)
 
+  allocate(send_field_dble(nbr_pointsets, collection_size))
   call yac_fcheck_field_dimensions(           &
     field_id, collection_size, nbr_pointsets, &
     (/(SIZE(send_field(i, 1)%p),i=1,nbr_pointsets)/) )
@@ -4605,6 +4708,8 @@ subroutine yac_fput_real_ptr ( field_id,        &
       deallocate(send_field_dble(j, i)%p)
     end do
   end do
+
+  deallocate(send_field_dble)
 
 end subroutine yac_fput_real_ptr
 
@@ -4640,10 +4745,11 @@ subroutine yac_fput_frac_real_ptr ( field_id,        &
   integer, intent (out)           :: ierror
 
   integer :: i, j
-  type(yac_dble_ptr)              :: send_field_dble(nbr_pointsets, &
-                                                     collection_size)
-  type(yac_dble_ptr)              :: send_frac_mask_dble(nbr_pointsets, &
-                                                         collection_size)
+  type(yac_dble_ptr), allocatable :: send_field_dble(:,:)
+  type(yac_dble_ptr), allocatable :: send_frac_mask_dble(:,:)
+
+  allocate(send_field_dble(nbr_pointsets, collection_size))
+  allocate(send_frac_mask_dble(nbr_pointsets, collection_size))
 
   call yac_fcheck_field_dimensions(           &
     field_id, collection_size, nbr_pointsets, &
@@ -4671,6 +4777,9 @@ subroutine yac_fput_frac_real_ptr ( field_id,        &
       deallocate(send_frac_mask_dble(j, i)%p)
     end do
   end do
+
+  deallocate(send_field_dble)
+  deallocate(send_frac_mask_dble)
 
 end subroutine yac_fput_frac_real_ptr
 
@@ -4701,11 +4810,12 @@ subroutine yac_fput_single_pointset_real ( field_id,        &
   integer, intent (out)         :: info
   integer, intent (out)         :: ierror
 
-  double precision              :: send_field_dble(nbr_hor_points, &
-                                                   collection_size)
+  double precision, allocatable :: send_field_dble(:,:)
 
   call yac_fcheck_field_dimensions( &
     field_id, collection_size, 1, (/nbr_hor_points/) )
+
+  allocate(send_field_dble(nbr_hor_points, collection_size))
 
   call send_field_to_dble_single(field_id,        &
                                  nbr_hor_points,  &
@@ -4719,6 +4829,8 @@ subroutine yac_fput_single_pointset_real ( field_id,        &
                                        send_field_dble, &
                                        info,            &
                                        ierror )
+
+  deallocate(send_field_dble)
 
 end subroutine yac_fput_single_pointset_real
 
@@ -4753,10 +4865,12 @@ subroutine yac_fput_frac_single_pointset_real ( field_id,        &
   integer, intent (out)         :: info
   integer, intent (out)         :: ierror
 
-  double precision              :: send_field_dble(nbr_hor_points, &
-                                                   collection_size)
-  double precision              :: send_frac_mask_dble(nbr_hor_points, &
-                                                       collection_size)
+  double precision, allocatable :: send_field_dble(:,:)
+  double precision, allocatable :: send_frac_mask_dble(:,:)
+
+  allocate(send_field_dble(nbr_hor_points, collection_size))
+  allocate(send_frac_mask_dble(nbr_hor_points, collection_size))
+
   call yac_fcheck_field_dimensions( &
     field_id, collection_size, 1, (/nbr_hor_points/) )
 
@@ -4775,6 +4889,9 @@ subroutine yac_fput_frac_single_pointset_real ( field_id,        &
                                             send_frac_mask_dble, &
                                             info,                &
                                             ierror )
+
+  deallocate(send_field_dble)
+  deallocate(send_frac_mask_dble)
 
 end subroutine yac_fput_frac_single_pointset_real
 
@@ -4964,7 +5081,9 @@ subroutine yac_fput_dble_ptr ( field_id,        &
   integer, intent (out)    :: ierror
 
   integer :: i, j
-  type(c_ptr) :: send_field_(nbr_pointsets, collection_size)
+  type(c_ptr), allocatable :: send_field_(:,:)
+
+  allocate(send_field_(nbr_pointsets, collection_size))
 
   call yac_fcheck_field_dimensions(           &
     field_id, collection_size, nbr_pointsets, &
@@ -4982,6 +5101,8 @@ subroutine yac_fput_dble_ptr ( field_id,        &
                          send_field_,     &
                          info,            &
                          ierror )
+
+  deallocate(send_field_)
 
 end subroutine yac_fput_dble_ptr
 
@@ -5039,8 +5160,11 @@ subroutine yac_fput_frac_dble_ptr ( field_id,        &
   integer, intent (out)    :: ierror
 
   integer :: i, j
-  type(c_ptr) :: send_field_(nbr_pointsets, collection_size)
-  type(c_ptr) :: send_frac_mask_(nbr_pointsets, collection_size)
+  type(c_ptr), allocatable :: send_field_(:,:)
+  type(c_ptr), allocatable :: send_frac_mask_(:,:)
+
+  allocate(send_field_(nbr_pointsets, collection_size))
+  allocate(send_frac_mask_(nbr_pointsets, collection_size))
 
   call yac_fcheck_field_dimensions(           &
     field_id, collection_size, nbr_pointsets, &
@@ -5063,6 +5187,9 @@ subroutine yac_fput_frac_dble_ptr ( field_id,        &
                               send_frac_mask_, &
                               info,            &
                               ierror )
+
+  deallocate(send_field_)
+  deallocate(send_frac_mask_)
 
 end subroutine yac_fput_frac_dble_ptr
 
@@ -5210,10 +5337,12 @@ subroutine yac_fget_real ( field_id,        &
   integer, intent (out) :: info            !< [OUT] returned info
   integer, intent (out) :: ierror          !< [OUT] returned error
 
-  double precision :: recv_field_dble(nbr_hor_points, collection_size)
+  double precision, allocatable :: recv_field_dble(:,:)
 
   call yac_fcheck_field_dimensions( &
     field_id, collection_size, 1, (/nbr_hor_points/) )
+
+  allocate(recv_field_dble(nbr_hor_points, collection_size))
 
   call recv_field_to_dble(field_id,        &
                           nbr_hor_points,  &
@@ -5234,6 +5363,8 @@ subroutine yac_fget_real ( field_id,        &
                             recv_field_dble, &
                             recv_field)
 
+  deallocate(recv_field_dble)
+
 end subroutine yac_fget_real
 
 subroutine yac_fget_real_ptr ( field_id,        &
@@ -5253,7 +5384,9 @@ subroutine yac_fget_real_ptr ( field_id,        &
   integer, intent (out) :: info            !< [OUT] returned info
   integer, intent (out) :: ierror          !< [OUT] returned error handler
 
-  type(yac_dble_ptr)    :: recv_field_dble(collection_size)
+  type(yac_dble_ptr), allocatable :: recv_field_dble(:)
+
+  allocate(recv_field_dble(collection_size))
 
   call yac_fcheck_field_dimensions( &
     field_id, collection_size,  1, (/SIZE(recv_field(1)%p, 1)/) )
@@ -5365,7 +5498,9 @@ subroutine yac_fget_dble_ptr ( field_id,        &
   integer, intent (out) :: ierror          !< [OUT] returned error handler
 
   integer :: i
-  type(c_ptr) :: recv_field_(collection_size)
+  type(c_ptr), allocatable :: recv_field_(:)
+
+  allocate(recv_field_(collection_size))
 
   call yac_fcheck_field_dimensions( &
     field_id, collection_size, 1, (/SIZE(recv_field(1)%p)/) )
@@ -5379,6 +5514,8 @@ subroutine yac_fget_dble_ptr ( field_id,        &
                     recv_field_,     &
                     info,            &
                     ierror )
+
+  deallocate(recv_field_)
 
 end subroutine yac_fget_dble_ptr
 
@@ -5407,8 +5544,9 @@ subroutine yac_fget_raw_real ( field_id,              &
   integer, intent (out) :: info            !< [OUT] returned info
   integer, intent (out) :: ierror          !< [OUT] returned error handler
 
-  double precision :: &
-    src_field_buffer_dble(src_field_buffer_size, collection_size)
+  double precision, allocatable :: src_field_buffer_dble(:, :)
+
+  allocate(src_field_buffer_dble(src_field_buffer_size, collection_size))
 
   call yac_fget_raw_dble ( field_id,              &
                            src_field_buffer_size, &
@@ -5418,6 +5556,8 @@ subroutine yac_fget_raw_real ( field_id,              &
                            ierror )
 
   src_field_buffer = real(src_field_buffer_dble)
+
+  deallocate(src_field_buffer_dble)
 
 end subroutine yac_fget_raw_real
 
@@ -5443,8 +5583,11 @@ subroutine yac_fget_raw_real_ptr ( field_id,         &
   integer, intent (out) :: ierror          !< [OUT] returned error handler
 
   integer :: i, j
-  integer :: src_field_buffer_sizes(num_src_fields)
-  type(yac_dble_ptr) :: src_field_buffer_dble(num_src_fields, collection_size)
+  integer, allocatable :: src_field_buffer_sizes(:)
+  type(yac_dble_ptr), allocatable :: src_field_buffer_dble(:,:)
+
+  allocate(src_field_buffer_sizes(num_src_fields))
+  allocate(src_field_buffer_dble(num_src_fields, collection_size))
 
   do i = 1, num_src_fields
     src_field_buffer_sizes(i) = size(src_field_buffer(i,1)%p(:))
@@ -5471,6 +5614,9 @@ subroutine yac_fget_raw_real_ptr ( field_id,         &
       deallocate(src_field_buffer_dble(i,j)%p)
     end do
   end do
+
+deallocate(src_field_buffer_sizes)
+deallocate(src_field_buffer_dble)
 
 end subroutine yac_fget_raw_real_ptr
 
@@ -5590,8 +5736,11 @@ subroutine yac_get_raw_dble_ptr ( field_id,         &
   logical, intent(in) :: use_async         !< [IN] use asynchronous get
 
   integer :: i, j
-  integer :: src_field_buffer_sizes(num_src_fields)
-  type(c_ptr) :: src_field_buffer_(num_src_fields, collection_size)
+  integer, allocatable :: src_field_buffer_sizes(:)
+  type(c_ptr), allocatable :: src_field_buffer_(:,:)
+
+  allocate(src_field_buffer_sizes(num_src_fields))
+  allocate(src_field_buffer_(num_src_fields, collection_size))
 
   src_field_buffer_sizes = &
     (/(SIZE(src_field_buffer(i, 1)%p),i=1,num_src_fields)/)
@@ -5621,6 +5770,9 @@ subroutine yac_get_raw_dble_ptr ( field_id,         &
                                info,              &
                                ierror )
   end if
+
+  deallocate(src_field_buffer_sizes)
+  deallocate(src_field_buffer_)
 
 end subroutine yac_get_raw_dble_ptr
 
@@ -5696,10 +5848,11 @@ subroutine yac_fget_raw_frac_real ( field_id,              &
   integer, intent (out) :: info                  !< [OUT] returned info
   integer, intent (out) :: ierror                !< [OUT] returned error handler
 
-  double precision :: &
-    src_field_buffer_dble(src_field_buffer_size, collection_size)
-  double precision :: &
-    src_frac_mask_buffer_dble(src_field_buffer_size, collection_size)
+  double precision, allocatable :: src_field_buffer_dble(:, :)
+  double precision, allocatable :: src_frac_mask_buffer_dble(:, :)
+
+  allocate(src_field_buffer_dble(src_field_buffer_size, collection_size))
+  allocate(src_frac_mask_buffer_dble(src_field_buffer_size, collection_size))
 
   call yac_fget_raw_frac_dble ( field_id,                  &
                                 src_field_buffer_size,     &
@@ -5711,6 +5864,9 @@ subroutine yac_fget_raw_frac_real ( field_id,              &
 
   src_field_buffer = real(src_field_buffer_dble)
   src_frac_mask_buffer = real(src_frac_mask_buffer_dble)
+
+  deallocate(src_field_buffer_dble)
+  deallocate(src_frac_mask_buffer_dble)
 
 end subroutine yac_fget_raw_frac_real
 
@@ -5740,9 +5896,13 @@ subroutine yac_fget_raw_frac_real_ptr ( field_id,             &
   integer, intent (out) :: ierror          !< [OUT] returned error handler
 
   integer :: i, j
-  integer :: src_field_buffer_sizes(num_src_fields)
-  type(yac_dble_ptr) :: src_field_buffer_dble(num_src_fields, collection_size)
-  type(yac_dble_ptr) :: src_frac_mask_buffer_dble(num_src_fields, collection_size)
+  integer, allocatable :: src_field_buffer_sizes(:)
+  type(yac_dble_ptr), allocatable :: src_field_buffer_dble(:,:)
+  type(yac_dble_ptr), allocatable :: src_frac_mask_buffer_dble(:,:)
+
+  allocate(src_field_buffer_sizes(num_src_fields))
+  allocate(src_field_buffer_dble(num_src_fields, collection_size))
+  allocate(src_frac_mask_buffer_dble(num_src_fields, collection_size))
 
   do i = 1, num_src_fields
     src_field_buffer_sizes(i) = size(src_field_buffer(i,1)%p(:))
@@ -5774,6 +5934,10 @@ subroutine yac_fget_raw_frac_real_ptr ( field_id,             &
       deallocate(src_frac_mask_buffer_dble(i,j)%p)
     end do
   end do
+
+deallocate(src_field_buffer_sizes)
+deallocate(src_field_buffer_dble)
+deallocate(src_frac_mask_buffer_dble)
 
 end subroutine yac_fget_raw_frac_real_ptr
 
@@ -5908,9 +6072,13 @@ subroutine yac_get_raw_frac_dble_ptr ( field_id,             &
   logical, intent(in) :: use_async         !< [IN] use asynchronous get
 
   integer :: i, j
-  integer :: src_field_buffer_sizes(num_src_fields)
-  type(c_ptr) :: src_field_buffer_(num_src_fields, collection_size)
-  type(c_ptr) :: src_frac_mask_buffer_(num_src_fields, collection_size)
+  integer, allocatable :: src_field_buffer_sizes(:)
+  type(c_ptr), allocatable :: src_field_buffer_(:,:)
+  type(c_ptr), allocatable :: src_frac_mask_buffer_(:,:)
+
+  allocate(src_field_buffer_sizes(num_src_fields))
+  allocate(src_field_buffer_(num_src_fields, collection_size))
+  allocate(src_frac_mask_buffer_(num_src_fields, collection_size))
 
   src_field_buffer_sizes = &
     (/(SIZE(src_field_buffer(i, 1)%p),i=1,num_src_fields)/)
@@ -5946,6 +6114,10 @@ subroutine yac_get_raw_frac_dble_ptr ( field_id,             &
                                     info,                  &
                                     ierror )
   end if
+
+  deallocate(src_field_buffer_sizes)
+  deallocate(src_field_buffer_)
+  deallocate(src_frac_mask_buffer_)
 
 end subroutine yac_get_raw_frac_dble_ptr
 
@@ -6044,10 +6216,12 @@ subroutine yac_fget_async_dble_ptr ( field_id,        &
   integer, intent (out) :: ierror          !< [OUT] returned error handler
 
   integer :: i
-  type(c_ptr) :: recv_field_(collection_size)
+  type(c_ptr), allocatable :: recv_field_(:)
 
   call yac_fcheck_field_dimensions( &
     field_id, collection_size, 1, (/SIZE(recv_field(1)%p)/) )
+
+  allocate(recv_field_(collection_size))
 
   do i = 1, collection_size
     recv_field_(i) = yac_dble2cptr("yac_fget_async_dble_ptr", "recv_field", recv_field(i))
@@ -6058,6 +6232,8 @@ subroutine yac_fget_async_dble_ptr ( field_id,        &
                           recv_field_,     &
                           info,            &
                           ierror )
+
+  deallocate(recv_field_)
 
 end subroutine yac_fget_async_dble_ptr
 
@@ -6284,14 +6460,9 @@ subroutine yac_fexchange_frac_real ( send_field_id,       &
   integer, intent (out) :: recv_info           !< [OUT] returned recv info
   integer, intent (out) :: ierror              !< [OUT] returned error
 
-  double precision :: send_buffer(send_nbr_hor_points, &
-                                  send_nbr_pointsets,  &
-                                  collection_size)
-  double precision :: send_frac_mask_buffer(send_nbr_hor_points, &
-                                            send_nbr_pointsets,  &
-                                            collection_size)
-  double precision :: recv_buffer(recv_nbr_hor_points, &
-                                  collection_size)
+  double precision, allocatable :: send_buffer(:,:,:)
+  double precision, allocatable :: send_frac_mask_buffer(:,:,:)
+  double precision, allocatable :: recv_buffer(:,:)
 
   integer :: i
 
@@ -6300,6 +6471,15 @@ subroutine yac_fexchange_frac_real ( send_field_id,       &
     (/(send_nbr_hor_points,i=1,send_nbr_pointsets)/) )
   call yac_fcheck_field_dimensions( &
     recv_field_id, collection_size, 1, (/recv_nbr_hor_points/) )
+
+  allocate(send_buffer(send_nbr_hor_points, &
+                       send_nbr_pointsets,  &
+                       collection_size))
+  allocate(send_frac_mask_buffer(send_nbr_hor_points, &
+                                 send_nbr_pointsets,  &
+                                 collection_size))
+  allocate(recv_buffer(recv_nbr_hor_points, &
+                       collection_size))
 
   call send_field_to_dble(send_field_id,       &
                           send_nbr_hor_points, &
@@ -6333,6 +6513,10 @@ subroutine yac_fexchange_frac_real ( send_field_id,       &
                             collection_size,     &
                             recv_buffer,         &
                             recv_field)
+
+  deallocate(send_buffer)
+  deallocate(send_frac_mask_buffer)
+  deallocate(recv_buffer)
 
 end subroutine yac_fexchange_frac_real
 
@@ -6371,11 +6555,8 @@ subroutine yac_fexchange_raw_real ( send_field_id,         &
   integer, intent (out) :: recv_info             !< [OUT] returned recv info
   integer, intent (out) :: ierror                !< [OUT] returned error
 
-  double precision :: send_buffer(send_nbr_hor_points, &
-                                  send_nbr_pointsets,  &
-                                  collection_size)
-  double precision :: &
-    src_field_buffer_dble(src_field_buffer_size, collection_size)
+  double precision, allocatable :: send_buffer(:,:,:)
+  double precision, allocatable :: src_field_buffer_dble(:,:)
 
   integer :: i
 
@@ -6384,6 +6565,11 @@ subroutine yac_fexchange_raw_real ( send_field_id,         &
     (/(send_nbr_hor_points,i=1,send_nbr_pointsets)/) )
   call yac_fcheck_src_field_buffer_size( &
     recv_field_id, collection_size, src_field_buffer_size)
+
+  allocate(send_buffer(send_nbr_hor_points, &
+                       send_nbr_pointsets,  &
+                       collection_size))
+  allocate(src_field_buffer_dble(src_field_buffer_size, collection_size))
 
   call send_field_to_dble(send_field_id,       &
                           send_nbr_hor_points, &
@@ -6405,6 +6591,9 @@ subroutine yac_fexchange_raw_real ( send_field_id,         &
                                 ierror )
 
   src_field_buffer = real(src_field_buffer_dble)
+
+  deallocate(send_buffer)
+  deallocate(src_field_buffer_dble)
 
 end subroutine yac_fexchange_raw_real
 
@@ -6450,16 +6639,10 @@ subroutine yac_fexchange_raw_frac_real ( send_field_id,         &
   integer, intent (out) :: recv_info             !< [OUT] returned recv info
   integer, intent (out) :: ierror                !< [OUT] returned error
 
-  double precision :: send_field_dble(send_nbr_hor_points, &
-                                      send_nbr_pointsets,  &
-                                      collection_size)
-  double precision :: send_frac_mask_dble(send_nbr_hor_points, &
-                                          send_nbr_pointsets,  &
-                                          collection_size)
-  double precision :: &
-    src_field_buffer_dble(src_field_buffer_size, collection_size)
-  double precision :: &
-    src_frac_mask_buffer_dble(src_field_buffer_size, collection_size)
+  double precision, allocatable :: send_field_dble(:,:,:)
+  double precision, allocatable :: send_frac_mask_dble(:,:,:)
+  double precision, allocatable :: src_field_buffer_dble(:,:)
+  double precision, allocatable :: src_frac_mask_buffer_dble(:,:)
 
   integer :: i
 
@@ -6468,6 +6651,15 @@ subroutine yac_fexchange_raw_frac_real ( send_field_id,         &
     (/(send_nbr_hor_points,i=1,send_nbr_pointsets)/) )
   call yac_fcheck_src_field_buffer_size( &
     recv_field_id, collection_size, src_field_buffer_size)
+
+  allocate(send_field_dble(send_nbr_hor_points, &
+                           send_nbr_pointsets,  &
+                           collection_size))
+  allocate(send_frac_mask_dble(send_nbr_hor_points, &
+                               send_nbr_pointsets,  &
+                               collection_size))
+  allocate(src_field_buffer_dble(src_field_buffer_size, collection_size))
+  allocate(src_frac_mask_buffer_dble(src_field_buffer_size, collection_size))
 
   call send_field_to_dble(send_field_id,       &
                           send_nbr_hor_points, &
@@ -6498,6 +6690,11 @@ subroutine yac_fexchange_raw_frac_real ( send_field_id,         &
 
   src_field_buffer = real(src_field_buffer_dble)
   src_frac_mask_buffer = real(src_frac_mask_buffer_dble)
+
+  deallocate(send_field_dble)
+  deallocate(send_frac_mask_dble)
+  deallocate(src_field_buffer_dble)
+  deallocate(src_frac_mask_buffer_dble)
 
 end subroutine yac_fexchange_raw_frac_real
 
@@ -6531,8 +6728,11 @@ subroutine yac_fexchange_real_ptr ( send_field_id,      &
   integer, intent (out) :: ierror              !< [OUT] returned error
 
   integer :: i, j
-  type(yac_dble_ptr) :: send_field_dble(send_nbr_pointsets, collection_size)
-  type(yac_dble_ptr) :: recv_field_dble(collection_size)
+  type(yac_dble_ptr), allocatable :: send_field_dble(:,:)
+  type(yac_dble_ptr), allocatable :: recv_field_dble(:)
+
+  allocate(send_field_dble(send_nbr_pointsets, collection_size))
+  allocate(recv_field_dble(collection_size))
 
   call yac_fcheck_field_dimensions(                     &
     send_field_id, collection_size, send_nbr_pointsets, &
@@ -6569,6 +6769,9 @@ subroutine yac_fexchange_real_ptr ( send_field_id,      &
       deallocate(send_field_dble(j, i)%p)
     end do
   end do
+
+  deallocate(send_field_dble)
+  deallocate(recv_field_dble)
 
 end subroutine yac_fexchange_real_ptr
 
@@ -6607,9 +6810,13 @@ subroutine yac_fexchange_frac_real_ptr ( send_field_id,      &
   integer, intent (out) :: ierror              !< [OUT] returned error
 
   integer :: i, j
-  type(yac_dble_ptr) :: send_field_dble(send_nbr_pointsets, collection_size)
-  type(yac_dble_ptr) :: send_frac_mask_dble(send_nbr_pointsets, collection_size)
-  type(yac_dble_ptr) :: recv_field_dble(collection_size)
+  type(yac_dble_ptr), allocatable :: send_field_dble(:,:)
+  type(yac_dble_ptr), allocatable :: send_frac_mask_dble(:,:)
+  type(yac_dble_ptr), allocatable :: recv_field_dble(:)
+
+  allocate(send_field_dble(send_nbr_pointsets, collection_size))
+  allocate(send_frac_mask_dble(send_nbr_pointsets, collection_size))
+  allocate(recv_field_dble(collection_size))
 
   call yac_fcheck_field_dimensions(                     &
     send_field_id, collection_size, send_nbr_pointsets, &
@@ -6651,6 +6858,10 @@ subroutine yac_fexchange_frac_real_ptr ( send_field_id,      &
     end do
   end do
 
+  deallocate(send_field_dble)
+  deallocate(send_frac_mask_dble)
+  deallocate(recv_field_dble)
+
 end subroutine yac_fexchange_frac_real_ptr
 
 subroutine yac_fexchange_raw_real_ptr ( send_field_id,      &
@@ -6682,9 +6893,13 @@ subroutine yac_fexchange_raw_real_ptr ( send_field_id,      &
   integer, intent (out)              :: ierror             !< [OUT] returned error
 
   integer :: i, j
-  integer :: src_field_buffer_sizes(send_nbr_pointsets)
-  type(yac_dble_ptr) :: send_field_dble(send_nbr_pointsets, collection_size)
-  type(yac_dble_ptr) :: src_field_buffer_dble(send_nbr_pointsets, collection_size)
+  integer, allocatable :: src_field_buffer_sizes(:)
+  type(yac_dble_ptr), allocatable :: send_field_dble(:,:)
+  type(yac_dble_ptr), allocatable :: src_field_buffer_dble(:,:)
+
+  allocate(src_field_buffer_sizes(send_nbr_pointsets))
+  allocate(send_field_dble(send_nbr_pointsets, collection_size))
+  allocate(src_field_buffer_dble(send_nbr_pointsets, collection_size))
 
   src_field_buffer_sizes = &
     (/(SIZE(src_field_buffer(i, 1)%p),i=1,send_nbr_pointsets)/)
@@ -6735,6 +6950,10 @@ subroutine yac_fexchange_raw_real_ptr ( send_field_id,      &
     end do
   end do
 
+  deallocate(src_field_buffer_sizes)
+  deallocate(send_field_dble)
+  deallocate(src_field_buffer_dble)
+
 end subroutine yac_fexchange_raw_real_ptr
 
 subroutine yac_fexchange_raw_frac_real_ptr ( send_field_id,        &
@@ -6773,11 +6992,17 @@ subroutine yac_fexchange_raw_frac_real_ptr ( send_field_id,        &
   integer, intent (out)              :: ierror              !< [OUT] returned error
 
   integer :: i, j
-  integer :: src_field_buffer_sizes(send_nbr_pointsets)
-  type(yac_dble_ptr) :: send_field_dble(send_nbr_pointsets, collection_size)
-  type(yac_dble_ptr) :: send_frac_mask_dble(send_nbr_pointsets, collection_size)
-  type(yac_dble_ptr) :: src_field_buffer_dble(send_nbr_pointsets, collection_size)
-  type(yac_dble_ptr) :: src_frac_mask_buffer_dble(send_nbr_pointsets, collection_size)
+  integer, allocatable :: src_field_buffer_sizes(:)
+  type(yac_dble_ptr), allocatable :: send_field_dble(:,:)
+  type(yac_dble_ptr), allocatable :: send_frac_mask_dble(:,:)
+  type(yac_dble_ptr), allocatable :: src_field_buffer_dble(:,:)
+  type(yac_dble_ptr), allocatable :: src_frac_mask_buffer_dble(:,:)
+
+  allocate(src_field_buffer_sizes(send_nbr_pointsets))
+  allocate(send_field_dble(send_nbr_pointsets, collection_size))
+  allocate(send_frac_mask_dble(send_nbr_pointsets, collection_size))
+  allocate(src_field_buffer_dble(send_nbr_pointsets, collection_size))
+  allocate(src_frac_mask_buffer_dble(send_nbr_pointsets, collection_size))
 
   src_field_buffer_sizes = &
     (/(SIZE(src_field_buffer(i, 1)%p),i=1,send_nbr_pointsets)/)
@@ -6834,6 +7059,12 @@ subroutine yac_fexchange_raw_frac_real_ptr ( send_field_id,        &
     end do
   end do
 
+  deallocate(src_field_buffer_sizes)
+  deallocate(send_field_dble)
+  deallocate(send_frac_mask_dble)
+  deallocate(src_field_buffer_dble)
+  deallocate(src_frac_mask_buffer_dble)
+
 end subroutine yac_fexchange_raw_frac_real_ptr
 
 subroutine yac_fexchange_single_pointset_real ( send_field_id,       &
@@ -6867,8 +7098,11 @@ subroutine yac_fexchange_single_pointset_real ( send_field_id,       &
   integer, intent (out) :: recv_info            !< [OUT] returned recv info
   integer, intent (out) :: ierror               !< [OUT] returned error
 
-  double precision :: send_buffer(send_nbr_hor_points, collection_size)
-  double precision :: recv_buffer(recv_nbr_hor_points, collection_size)
+  double precision, allocatable :: send_buffer(:,:)
+  double precision, allocatable :: recv_buffer(:,:)
+
+  allocate(send_buffer(send_nbr_hor_points, collection_size))
+  allocate(recv_buffer(recv_nbr_hor_points, collection_size))
 
   call yac_fcheck_field_dimensions( &
     send_field_id, collection_size, 1, (/send_nbr_hor_points/) )
@@ -6903,6 +7137,9 @@ subroutine yac_fexchange_single_pointset_real ( send_field_id,       &
                             collection_size,     &
                             recv_buffer,         &
                             recv_field)
+
+  deallocate(send_buffer)
+  deallocate(recv_buffer)
 
 end subroutine yac_fexchange_single_pointset_real
 
@@ -6941,14 +7178,18 @@ subroutine yac_fexchange_frac_single_pointset_real ( send_field_id,       &
   integer, intent (out) :: recv_info            !< [OUT] returned recv info
   integer, intent (out) :: ierror               !< [OUT] returned error
 
-  double precision :: send_buffer(send_nbr_hor_points, collection_size)
-  double precision :: send_frac_mask_buffer(send_nbr_hor_points, collection_size)
-  double precision :: recv_buffer(recv_nbr_hor_points, collection_size)
+  double precision, allocatable :: send_buffer(:, :)
+  double precision, allocatable :: send_frac_mask_buffer(:, :)
+  double precision, allocatable :: recv_buffer(:, :)
 
   call yac_fcheck_field_dimensions( &
     send_field_id, collection_size, 1, (/send_nbr_hor_points/) )
   call yac_fcheck_field_dimensions( &
     recv_field_id, collection_size, 1, (/recv_nbr_hor_points/) )
+
+  allocate(send_buffer(send_nbr_hor_points, collection_size))
+  allocate(send_frac_mask_buffer(send_nbr_hor_points, collection_size))
+  allocate(recv_buffer(recv_nbr_hor_points, collection_size))
 
   call send_field_to_dble_single(send_field_id,        &
                                  send_nbr_hor_points,  &
@@ -6981,6 +7222,10 @@ subroutine yac_fexchange_frac_single_pointset_real ( send_field_id,       &
                             collection_size,     &
                             recv_buffer,         &
                             recv_field)
+
+  deallocate(send_buffer)
+  deallocate(send_frac_mask_buffer)
+  deallocate(recv_buffer)
 
 end subroutine yac_fexchange_frac_single_pointset_real
 
@@ -7015,14 +7260,16 @@ subroutine yac_fexchange_raw_single_pointset_real ( send_field_id,         &
   integer, intent (out) :: recv_info             !< [OUT] returned recv info
   integer, intent (out) :: ierror                !< [OUT] returned error
 
-  double precision :: send_buffer(send_nbr_hor_points, collection_size)
-  double precision :: &
-    src_field_buffer_dble(src_field_buffer_size, collection_size)
+  double precision, allocatable :: send_buffer(:, :)
+  double precision, allocatable :: src_field_buffer_dble(:, :)
 
   call yac_fcheck_field_dimensions( &
     send_field_id, collection_size, 1, (/send_nbr_hor_points/) )
   call yac_fcheck_src_field_buffer_size( &
     recv_field_id, collection_size, src_field_buffer_size)
+
+  allocate(send_buffer(send_nbr_hor_points, collection_size))
+  allocate(src_field_buffer_dble(src_field_buffer_size, collection_size))
 
   call send_field_to_dble_single(send_field_id,       &
                                  send_nbr_hor_points, &
@@ -7042,6 +7289,9 @@ subroutine yac_fexchange_raw_single_pointset_real ( send_field_id,         &
                                                 ierror )
 
   src_field_buffer = real(src_field_buffer_dble)
+
+  deallocate(send_buffer)
+  deallocate(src_field_buffer_dble)
 
 end subroutine yac_fexchange_raw_single_pointset_real
 
@@ -7085,17 +7335,20 @@ subroutine yac_fexchange_raw_frac_single_pointset_real ( send_field_id,         
   integer, intent (out) :: recv_info             !< [OUT] returned recv info
   integer, intent (out) :: ierror                !< [OUT] returned error
 
-  double precision :: send_field_dble(send_nbr_hor_points, collection_size)
-  double precision :: send_frac_mask_dble(send_nbr_hor_points, collection_size)
-  double precision :: &
-    src_field_buffer_dble(src_field_buffer_size, collection_size)
-  double precision :: &
-    src_frac_mask_buffer_dble(src_field_buffer_size, collection_size)
+  double precision, allocatable :: send_field_dble(:,:)
+  double precision, allocatable :: send_frac_mask_dble(:,:)
+  double precision, allocatable :: src_field_buffer_dble(:,:)
+  double precision, allocatable :: src_frac_mask_buffer_dble(:,:)
 
   call yac_fcheck_field_dimensions( &
     send_field_id, collection_size, 1, (/send_nbr_hor_points/) )
   call yac_fcheck_src_field_buffer_size( &
     recv_field_id, collection_size, src_field_buffer_size)
+
+  allocate(send_field_dble(send_nbr_hor_points, collection_size))
+  allocate(send_frac_mask_dble(send_nbr_hor_points, collection_size))
+  allocate(src_field_buffer_dble(src_field_buffer_size, collection_size))
+  allocate(src_frac_mask_buffer_dble(src_field_buffer_size, collection_size))
 
   call send_field_to_dble_single(send_field_id,       &
                                  send_nbr_hor_points, &
@@ -7123,6 +7376,11 @@ subroutine yac_fexchange_raw_frac_single_pointset_real ( send_field_id,         
 
   src_field_buffer = real(src_field_buffer_dble)
   src_frac_mask_buffer = real(src_frac_mask_buffer_dble)
+
+  deallocate(send_field_dble)
+  deallocate(send_frac_mask_dble)
+  deallocate(src_field_buffer_dble)
+  deallocate(src_frac_mask_buffer_dble)
 
 end subroutine yac_fexchange_raw_frac_single_pointset_real
 
@@ -7560,14 +7818,17 @@ subroutine yac_fexchange_dble_ptr ( send_field_id,      &
   integer, intent (out) :: ierror
 
   integer :: i, j
-  type(c_ptr) :: send_field_(send_nbr_pointsets, collection_size)
-  type(c_ptr) :: recv_field_(collection_size)
+  type(c_ptr), allocatable :: send_field_(:,:)
+  type(c_ptr), allocatable :: recv_field_(:)
 
   call yac_fcheck_field_dimensions(                     &
     send_field_id, collection_size, send_nbr_pointsets, &
     (/(SIZE(send_field(i,1)%p),i=1,send_nbr_pointsets)/) )
   call yac_fcheck_field_dimensions( &
     recv_field_id, collection_size, 1, (/SIZE(recv_field(1)%p)/) )
+
+  allocate(send_field_(send_nbr_pointsets, collection_size))
+  allocate(recv_field_(collection_size))
 
   do i = 1, collection_size
     do j = 1, send_nbr_pointsets
@@ -7586,6 +7847,9 @@ subroutine yac_fexchange_dble_ptr ( send_field_id,      &
                               send_info,       &
                               recv_info,       &
                               ierror )
+
+  deallocate(send_field_)
+  deallocate(recv_field_)
 
 end subroutine yac_fexchange_dble_ptr
 
@@ -7662,9 +7926,9 @@ subroutine yac_fexchange_frac_dble_ptr ( send_field_id,      &
   integer, intent (out) :: ierror
 
   integer :: i, j
-  type(c_ptr) :: send_field_(send_nbr_pointsets, collection_size)
-  type(c_ptr) :: send_frac_mask_(send_nbr_pointsets, collection_size)
-  type(c_ptr) :: recv_field_(collection_size)
+  type(c_ptr), allocatable :: send_field_(:,:)
+  type(c_ptr), allocatable :: send_frac_mask_(:,:)
+  type(c_ptr), allocatable :: recv_field_(:)
 
   call yac_fcheck_field_dimensions(                     &
     send_field_id, collection_size, send_nbr_pointsets, &
@@ -7674,6 +7938,10 @@ subroutine yac_fexchange_frac_dble_ptr ( send_field_id,      &
     (/(SIZE(send_frac_mask(i,1)%p),i=1,send_nbr_pointsets)/) )
   call yac_fcheck_field_dimensions( &
     recv_field_id, collection_size, 1, (/SIZE(recv_field(1)%p)/) )
+
+  allocate(send_field_(send_nbr_pointsets, collection_size))
+  allocate(send_frac_mask_(send_nbr_pointsets, collection_size))
+  allocate(recv_field_(collection_size))
 
   do i = 1, collection_size
     do j = 1, send_nbr_pointsets
@@ -7686,7 +7954,8 @@ subroutine yac_fexchange_frac_dble_ptr ( send_field_id,      &
     end do
   end do
   do i = 1, collection_size
-    recv_field_(i) = yac_dble2cptr("yac_fexchange_frac_dble_ptr", "recv_field", recv_field(i))
+    recv_field_(i) = &
+      yac_dble2cptr("yac_fexchange_frac_dble_ptr", "recv_field", recv_field(i))
   end do
 
   call yac_cexchange_frac_ptr__c ( send_field_id,   &
@@ -7698,6 +7967,10 @@ subroutine yac_fexchange_frac_dble_ptr ( send_field_id,      &
                                    send_info,       &
                                    recv_info,       &
                                    ierror )
+
+  deallocate(send_field_)
+  deallocate(send_frac_mask_)
+  deallocate(recv_field_)
 
 end subroutine yac_fexchange_frac_dble_ptr
 
@@ -7757,9 +8030,13 @@ subroutine yac_fexchange_raw_dble_ptr ( send_field_id,      &
   integer, intent (out) :: ierror
 
   integer :: i, j
-  integer :: src_field_buffer_sizes(send_nbr_pointsets)
-  type(c_ptr) :: send_field_(send_nbr_pointsets, collection_size)
-  type(c_ptr) :: src_field_buffer_(send_nbr_pointsets, collection_size)
+  integer, allocatable :: src_field_buffer_sizes(:)
+  type(c_ptr), allocatable :: send_field_(:,:)
+  type(c_ptr), allocatable :: src_field_buffer_(:,:)
+
+  allocate(src_field_buffer_sizes(send_nbr_pointsets))
+  allocate(send_field_(send_nbr_pointsets, collection_size))
+  allocate(src_field_buffer_(send_nbr_pointsets, collection_size))
 
   src_field_buffer_sizes = &
     (/(SIZE(src_field_buffer(i, 1)%p),i=1,send_nbr_pointsets)/)
@@ -7772,7 +8049,9 @@ subroutine yac_fexchange_raw_dble_ptr ( send_field_id,      &
 
   do i = 1, collection_size
     do j = 1, send_nbr_pointsets
-      send_field_(j, i) = yac_dble2cptr("yac_fexchange_raw_dble_ptr", "send_field", send_field(j, i))
+      send_field_(j, i) = &
+        yac_dble2cptr( &
+          "yac_fexchange_raw_dble_ptr", "send_field", send_field(j, i))
     end do
   end do
   do i = 1, collection_size
@@ -7780,7 +8059,8 @@ subroutine yac_fexchange_raw_dble_ptr ( send_field_id,      &
       YAC_FASSERT(src_field_buffer_sizes(j) == size(src_field_buffer(j,i)%p), "ERROR(yac_fexchange_raw_dble_ptr): inconsistent source buffer sizes")
       src_field_buffer_(j, i) = &
         yac_dble2cptr( &
-          "yac_fexchange_raw_dble_ptr", "src_field_buffer", src_field_buffer(j, i))
+          "yac_fexchange_raw_dble_ptr", "src_field_buffer", &
+          src_field_buffer(j, i))
     end do
   end do
 
@@ -7792,6 +8072,10 @@ subroutine yac_fexchange_raw_dble_ptr ( send_field_id,      &
                                   send_info,         &
                                   recv_info,         &
                                   ierror )
+
+  deallocate(src_field_buffer_sizes)
+  deallocate(send_field_)
+  deallocate(src_field_buffer_)
 
 end subroutine yac_fexchange_raw_dble_ptr
 
@@ -7863,11 +8147,17 @@ subroutine yac_fexchange_raw_frac_dble_ptr ( send_field_id,        &
   integer, intent (out)             :: ierror             !< [OUT] returned error
 
   integer :: i, j
-  integer :: src_field_buffer_sizes(send_nbr_pointsets)
-  type(c_ptr) :: send_field_(send_nbr_pointsets, collection_size)
-  type(c_ptr) :: send_frac_mask_(send_nbr_pointsets, collection_size)
-  type(c_ptr) :: src_field_buffer_(send_nbr_pointsets, collection_size)
-  type(c_ptr) :: src_frac_mask_buffer_(send_nbr_pointsets, collection_size)
+  integer, allocatable :: src_field_buffer_sizes(:)
+  type(c_ptr), allocatable :: send_field_(:,:)
+  type(c_ptr), allocatable :: send_frac_mask_(:,:)
+  type(c_ptr), allocatable :: src_field_buffer_(:,:)
+  type(c_ptr), allocatable :: src_frac_mask_buffer_(:,:)
+
+  allocate(src_field_buffer_sizes(send_nbr_pointsets))
+  allocate(send_field_(send_nbr_pointsets, collection_size))
+  allocate(send_frac_mask_(send_nbr_pointsets, collection_size))
+  allocate(src_field_buffer_(send_nbr_pointsets, collection_size))
+  allocate(src_frac_mask_buffer_(send_nbr_pointsets, collection_size))
 
   src_field_buffer_sizes = &
     (/(SIZE(src_field_buffer(i, 1)%p),i=1,send_nbr_pointsets)/)
@@ -7915,6 +8205,12 @@ subroutine yac_fexchange_raw_frac_dble_ptr ( send_field_id,        &
                                        send_info,             &
                                        recv_info,             &
                                        ierror )
+
+  deallocate(src_field_buffer_sizes)
+  deallocate(send_field_)
+  deallocate(send_frac_mask_)
+  deallocate(src_field_buffer_)
+  deallocate(src_frac_mask_buffer_)
 
 end subroutine yac_fexchange_raw_frac_dble_ptr
 
@@ -8404,8 +8700,11 @@ subroutine yac_fget_comps_comm ( comp_names, num_comps, comps_comm )
    integer, intent (out) :: comps_comm            !< [OUT] components MPI communicator
 
    integer :: i, j
-   character(kind=c_char), target :: comp_names_cpy(YAC_MAX_CHARLEN+1, num_comps)
-   type(c_ptr) :: comp_name_ptrs(num_comps)
+   character(kind=c_char), allocatable, target :: comp_names_cpy(:,:)
+   type(c_ptr), allocatable :: comp_name_ptrs(:)
+
+   allocate(comp_names_cpy(YAC_MAX_CHARLEN+1, num_comps))
+   allocate(comp_name_ptrs(num_comps))
 
    comp_names_cpy = c_null_char
 
@@ -8420,6 +8719,9 @@ subroutine yac_fget_comps_comm ( comp_names, num_comps, comps_comm )
    call yac_cget_comps_comm_c ( comp_name_ptrs, &
                                 num_comps,      &
                                 comps_comm )
+
+   deallocate(comp_names_cpy)
+   deallocate(comp_name_ptrs)
 
 end subroutine yac_fget_comps_comm
 
@@ -8461,8 +8763,11 @@ subroutine yac_fget_comps_comm_instance ( yac_instance_id, &
    integer, intent (out) :: comps_comm            !< [OUT] components MPI communicator
 
    integer :: i, j
-   character(kind=c_char), target :: comp_names_cpy(YAC_MAX_CHARLEN+1, num_comps)
-   type(c_ptr) :: comp_name_ptrs(num_comps)
+   character(kind=c_char), allocatable, target :: comp_names_cpy(:,:)
+   type(c_ptr), allocatable :: comp_name_ptrs(:)
+
+   allocate(comp_names_cpy(YAC_MAX_CHARLEN+1, num_comps))
+   allocate(comp_name_ptrs(num_comps))
 
    comp_names_cpy = c_null_char
 
@@ -8478,6 +8783,9 @@ subroutine yac_fget_comps_comm_instance ( yac_instance_id, &
                                          comp_name_ptrs,  &
                                          num_comps,       &
                                          comps_comm )
+
+   deallocate(comp_names_cpy)
+   deallocate(comp_name_ptrs)
 
 end subroutine yac_fget_comps_comm_instance
 
@@ -8599,7 +8907,7 @@ subroutine yac_fenddef_and_emit_config(emit_flags, config)
   end interface
 
   integer, intent (in)           :: emit_flags !< [IN] flags for emitting the config
-  character (len=:), ALLOCATABLE :: config     !< [IN,OUT] configuration string
+  character (len=:), allocatable :: config     !< [IN,OUT] configuration string
 
   type (c_ptr)                   :: c_string_ptr
 
@@ -8641,7 +8949,7 @@ subroutine yac_fenddef_and_emit_config_instance( &
 
   integer, intent (in)           :: yac_instance_id !< [IN] YAC instance identifier
   integer, intent (in)           :: emit_flags      !< [IN] flags for emitting the config
-  character (len=:), ALLOCATABLE :: config          !< [IN,OUT] configuration string
+  character (len=:), allocatable :: config          !< [IN,OUT] configuration string
 
   type (c_ptr)                   :: c_string_ptr
 
@@ -9516,19 +9824,23 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   integer :: i, j
   integer :: src_lag_cpy, tgt_lag_cpy, weight_file_on_existing_cpy, &
              mapping_side_cpy
-  character(kind=c_char), target :: weight_file_cpy(YAC_MAX_CHARLEN+1)
+  character(kind=c_char), allocatable, target :: weight_file_cpy(:)
   type(c_ptr) :: weight_file_ptr
   double precision :: scale_factor_cpy, scale_summand_cpy
   integer :: num_src_mask_names
   character(kind=c_char), allocatable, target :: src_mask_names_cpy(:,:)
   type(c_ptr), allocatable :: src_mask_names_ptr(:)
-  character(kind=c_char), target :: tgt_mask_name_cpy(YAC_MAX_CHARLEN+1)
+  character(kind=c_char), allocatable, target :: tgt_mask_name_cpy(:)
   type(c_ptr) :: tgt_mask_name_ptr
-  character(kind=c_char), target :: yaxt_exchanger_name_cpy(YAC_MAX_CHARLEN+1)
+  character(kind=c_char), allocatable, target :: yaxt_exchanger_name_cpy(:)
   type(c_ptr) :: yaxt_exchanger_name_ptr
   integer(kind=c_int) :: collection_size
   integer(kind=c_int), allocatable :: collection_indices_cpy(:)
   integer(kind=c_int) :: use_raw_exchange_cpy
+
+  allocate(weight_file_cpy(YAC_MAX_CHARLEN+1))
+  allocate(tgt_mask_name_cpy(YAC_MAX_CHARLEN+1))
+  allocate(yaxt_exchanger_name_cpy(YAC_MAX_CHARLEN+1))
 
   YAC_CHECK_STRING_LEN ( "yac_fdef_couple", src_comp_name )
   YAC_CHECK_STRING_LEN ( "yac_fdef_couple", src_grid_name )
@@ -9653,6 +9965,10 @@ subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
                            collection_indices_cpy,                 &
                            use_raw_exchange_cpy)
 
+  deallocate(weight_file_cpy)
+  deallocate(tgt_mask_name_cpy)
+  deallocate(yaxt_exchanger_name_cpy)
+
 end subroutine yac_fdef_couple
 
 subroutine yac_fdef_couple_instance( instance_id,  &
@@ -9760,19 +10076,23 @@ subroutine yac_fdef_couple_instance( instance_id,  &
   integer :: i, j
   integer :: src_lag_cpy, tgt_lag_cpy, weight_file_on_existing_cpy, &
              mapping_side_cpy
-  character(kind=c_char), target :: weight_file_cpy(YAC_MAX_CHARLEN+1)
+  character(kind=c_char), allocatable, target :: weight_file_cpy(:)
   type(c_ptr) :: weight_file_ptr
   double precision :: scale_factor_cpy, scale_summand_cpy
   integer :: num_src_mask_names
   character(kind=c_char), allocatable, target :: src_mask_names_cpy(:,:)
   type(c_ptr), allocatable :: src_mask_names_ptr(:)
-  character(kind=c_char), target :: tgt_mask_name_cpy(YAC_MAX_CHARLEN+1)
+  character(kind=c_char), allocatable, target :: tgt_mask_name_cpy(:)
   type(c_ptr) :: tgt_mask_name_ptr
-  character(kind=c_char), target :: yaxt_exchanger_name_cpy(YAC_MAX_CHARLEN+1)
+  character(kind=c_char), allocatable, target :: yaxt_exchanger_name_cpy(:)
   type(c_ptr) :: yaxt_exchanger_name_ptr
   integer(kind=c_int) :: collection_size
   integer(kind=c_int), allocatable :: collection_indices_cpy(:)
   integer(kind=c_int) :: use_raw_exchange_cpy
+
+  allocate(weight_file_cpy(YAC_MAX_CHARLEN+1))
+  allocate(tgt_mask_name_cpy(YAC_MAX_CHARLEN+1))
+  allocate(yaxt_exchanger_name_cpy(YAC_MAX_CHARLEN+1))
 
   YAC_CHECK_STRING_LEN ( "yac_fdef_couple_instance", src_comp_name )
   YAC_CHECK_STRING_LEN ( "yac_fdef_couple_instance", src_grid_name )
@@ -9898,6 +10218,10 @@ subroutine yac_fdef_couple_instance( instance_id,  &
                                     collection_indices_cpy,                 &
                                     use_raw_exchange_cpy )
 
+  deallocate(weight_file_cpy)
+  deallocate(tgt_mask_name_cpy)
+  deallocate(yaxt_exchanger_name_cpy)
+
 end subroutine yac_fdef_couple_instance
 
 ! ---------------------------------------------------------------------
@@ -9959,7 +10283,7 @@ function yac_fget_grid_name_from_field_id ( field_id ) &
    end interface
 
    integer, intent (in)           :: field_id  !< [IN]  field identifier
-   character (len=:), ALLOCATABLE :: grid_name !< [OUT] field name
+   character (len=:), allocatable :: grid_name !< [OUT] field name
 
    grid_name = yac_internal_cptr2char( &
         yac_cget_grid_name_from_field_id_c ( field_id ))
@@ -9992,7 +10316,7 @@ function yac_fget_field_name_from_field_id ( field_id ) &
    end interface
 
    integer, intent (in)           :: field_id   !< [IN]  field identifier
-   character (len=:), ALLOCATABLE :: field_name !< [OUT] field name
+   character (len=:), allocatable :: field_name !< [OUT] field name
 
    field_name = yac_internal_cptr2char( &
         yac_cget_field_name_from_field_id_c ( field_id ))
@@ -10151,9 +10475,9 @@ subroutine yac_fget_field_source ( tgt_comp_name,   &
   character(len=*), intent(in) :: tgt_comp_name
   character(len=*), intent(in) :: tgt_grid_name
   character(len=*), intent(in) :: tgt_field_name
-  character(len=:), ALLOCATABLE :: src_comp_name
-  character(len=:), ALLOCATABLE :: src_grid_name
-  character(len=:), ALLOCATABLE :: src_field_name
+  character(len=:), allocatable :: src_comp_name
+  character(len=:), allocatable :: src_grid_name
+  character(len=:), allocatable :: src_field_name
 
   type(c_ptr)  :: src_comp_name_c
   type(c_ptr)  :: src_grid_name_c
@@ -10215,9 +10539,9 @@ subroutine yac_fget_field_source_instance ( yac_instance_id, &
   character(len=*), intent(in) :: tgt_comp_name
   character(len=*), intent(in) :: tgt_grid_name
   character(len=*), intent(in) :: tgt_field_name
-  character(len=:), ALLOCATABLE :: src_comp_name
-  character(len=:), ALLOCATABLE :: src_grid_name
-  character(len=:), ALLOCATABLE :: src_field_name
+  character(len=:), allocatable :: src_comp_name
+  character(len=:), allocatable :: src_grid_name
+  character(len=:), allocatable :: src_field_name
 
   type(c_ptr)  :: src_comp_name_c
   type(c_ptr)  :: src_grid_name_c
@@ -10262,7 +10586,7 @@ function yac_fget_timestep_from_field_id ( field_id ) result(string)
     end interface
 
     integer, intent (in)           :: field_id !< [IN]  field identifier
-    character (len=:), ALLOCATABLE :: string   !< [OUT] timestep in iso format
+    character (len=:), allocatable :: string   !< [OUT] timestep in iso format
 
     string =                  &
       yac_internal_cptr2char( &
@@ -10298,7 +10622,7 @@ function yac_fget_timestep_from_field_id ( field_id ) result(string)
    character(len=*), intent(in)  :: comp_name
    character(len=*), intent(in)  :: grid_name
    character(len=*), intent(in)  :: field_name
-   character(len=:), ALLOCATABLE :: timestep
+   character(len=:), allocatable :: timestep
    TYPE(c_ptr)                   :: c_char_ptr
 
    c_char_ptr =                         &
@@ -10344,7 +10668,7 @@ function yac_fget_timestep_from_field_id ( field_id ) result(string)
    character(len=*), intent(in) :: comp_name
    character(len=*), intent(in) :: grid_name
    character(len=*), intent(in) :: field_name
-   character(len=:), ALLOCATABLE :: timestep
+   character(len=:), allocatable :: timestep
    type(c_ptr)                  :: c_char_ptr
 
    c_char_ptr =                           &
@@ -11193,7 +11517,7 @@ function yac_fget_start_datetime () result (start_datetime_string)
   end interface
 
   type (c_ptr)                   :: c_string_ptr
-  character (len=:), ALLOCATABLE :: start_datetime_string
+  character (len=:), allocatable :: start_datetime_string
 
   c_string_ptr = yac_cget_start_datetime_c()
   start_datetime_string = yac_internal_cptr2char(c_string_ptr)
@@ -11232,7 +11556,7 @@ function yac_fget_start_datetime_instance (yac_instance_id) &
   integer, intent(in) :: yac_instance_id !< [IN]  YAC instance identifier
 
   type (c_ptr)                   :: c_string_ptr
-  character (len=:), ALLOCATABLE :: start_datetime_string
+  character (len=:), allocatable :: start_datetime_string
 
   c_string_ptr = yac_cget_start_datetime_instance_c(yac_instance_id)
   start_datetime_string = yac_internal_cptr2char(c_string_ptr)
@@ -11269,7 +11593,7 @@ function yac_fget_end_datetime () result (end_datetime_string)
   end interface
 
   type (c_ptr)                   :: c_string_ptr
-  character (len=:), ALLOCATABLE :: end_datetime_string
+  character (len=:), allocatable :: end_datetime_string
 
   c_string_ptr = yac_cget_end_datetime_c()
   end_datetime_string = yac_internal_cptr2char(c_string_ptr)
@@ -11308,7 +11632,7 @@ function yac_fget_end_datetime_instance (yac_instance_id) &
   integer, intent(in) :: yac_instance_id !< [IN]  YAC instance identifier
 
   type (c_ptr)                   :: c_string_ptr
-  character (len=:), ALLOCATABLE :: end_datetime_string
+  character (len=:), allocatable :: end_datetime_string
 
   c_string_ptr = yac_cget_end_datetime_instance_c(yac_instance_id)
   end_datetime_string = yac_internal_cptr2char(c_string_ptr)

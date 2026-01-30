@@ -11,6 +11,8 @@
 
 - improves accuracy of cell area computation
   ([merge request 475](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/475))
+- replaces automatic arrays in Fortran interface with allocatable ones, which
+  avoids potential issues stack size limits
 
 \section version_3_13_1 Version 3.13.1 (Jan 2026)
 
