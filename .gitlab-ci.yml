@@ -177,10 +177,8 @@ check_license:
   extends: .init_build_levante
   variables:
     CC: mpiicc -cc=icx
-    CFLAGS: -O3 -g -Wall -fp-model=strict
     CXX: mpiicpc -cxx=icpx
     FC: mpiifort -fc=ifx
-    FCFLAGS: -O3 -g -fpe0 -fp-model=strict
     I_MPI_PMI: pmi
     I_MPI_PMI_LIBRARY: /usr/lib64/libpmi.so
   before_script:
@@ -671,6 +669,8 @@ test_levante_intel_llvm:
     - .check_warnings
     - .check_untracked
   variables:
+    CFLAGS: -O3 -g -Wall -fp-model=strict
+    FCFLAGS: -O3 -g -fpe0 -fp-model=strict
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
