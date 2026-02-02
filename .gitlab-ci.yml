@@ -568,6 +568,35 @@ test_levante_gcc:
       - example.log
     expire_in: 30min
 
+test_levante_gcc_O3:
+  needs:
+    - build_externals_levante_gcc
+    - setup_python_levante_gcc
+  extends:
+    - .init_build_levante_gcc
+    - .test
+    - .check_warnings
+    - .check_untracked
+  variables:
+    AWK_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
+    CFLAGS: -O3 -g -Wall -fsignaling-nans
+    FCFLAGS: -O3 -g -Wall -ffpe-trap=invalid
+    CONFIG_CMD: >-
+      ${CI_PROJECT_DIR}/configure
+      --disable-mpi-checks
+      --disable-silent-rules
+      --enable-concurrent-mpi-tests
+      --enable-python-bindings
+      --with-external-mtime
+      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
+      --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
+      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
+      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
+  script:
+    - !reference [.test, script]
+    - !reference [.check_warnings, script]
+    - !reference [.check_untracked, script]
+
 test_levante_nvhpc:
   needs:
     - build_externals_levante_nvhpc
@@ -794,65 +823,7 @@ test_levante_gcc_install:
       make
       ./test_install.x
 
-test_levante_gcc_O3:
-  needs:
-    - build_externals_levante_gcc
-    - setup_python_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .test
-  variables:
-    CFLAGS: -O3 -g -Wall -fsignaling-nans
-    FCFLAGS: -O3 -g -Wall -ffpe-trap=invalid
-    TIME_LIMIT: "25:00"
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
-      --disable-examples
-      --disable-fortran-bindings
-      --disable-mci
-      --disable-mpi-checks
-      --disable-netcdf
-      --disable-python-bindings
-      --disable-tools
-      --disable-utils
-      --enable-maintainer-mode=$${enable_maintainer_mode}
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
-    BUILD_CMD: null
-    TEST_CMD: null
-  script:
-    - test -f ./configure && enable_maintainer_mode='no' || enable_maintainer_mode='yes'
-    - !reference [.test, script]
-    - ulimit -c 0
-    - >
-      make distcheck DISTCHECK_CONFIGURE_FLAGS="
-      --disable-deprecated
-      --disable-silent-rules
-      --enable-concurrent-mpi-tests
-      --enable-examples
-      --enable-fortran-bindings
-      --enable-maintainer-mode
-      --enable-mci
-      --enable-netcdf
-      --enable-option-checking=fatal
-      --enable-python-bindings
-      --enable-tools
-      --enable-utils
-      --with-external-mtime
-      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
-      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
-      FC='${FC}'
-      FCFLAGS='${FCFLAGS}'"
-  artifacts:
-    when: on_failure
-    paths:
-      - config.log
-      - "yac-*/**/config.log"
-      - "**/test-suite.log"
-    expire_in: 30min
-
-test_levante_gcc_distcheck_deprecated:
+test_levante_gcc_distcheck:
   needs:
     - build_externals_levante_gcc
     - setup_python_levante_gcc
@@ -875,9 +846,9 @@ test_levante_gcc_distcheck_deprecated:
       --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
     BUILD_CMD: >-
       make distcheck DISTCHECK_CONFIGURE_FLAGS="
+      --disable-deprecated
       --disable-silent-rules
       --enable-concurrent-mpi-tests
-      --enable-deprecated
       --enable-examples
       --enable-fortran-bindings
       --enable-maintainer-mode
@@ -905,6 +876,31 @@ test_levante_gcc_distcheck_deprecated:
       - "yac-*/**/config.log"
       - "**/test-suite.log"
     expire_in: 30min
+
+test_levante_gcc_distcheck_deprecated:
+  extends: test_levante_gcc_distcheck
+  variables:
+    BUILD_CMD: >-
+      make distcheck DISTCHECK_CONFIGURE_FLAGS="
+      --disable-silent-rules
+      --enable-concurrent-mpi-tests
+      --enable-deprecated
+      --enable-examples
+      --enable-fortran-bindings
+      --enable-maintainer-mode
+      --enable-mci
+      --enable-netcdf
+      --enable-option-checking=fatal
+      --enable-python-bindings
+      --enable-tools
+      --enable-utils
+      --with-external-mtime
+      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
+      --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
+      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
+      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
+      FC='${FC}'
+      FCFLAGS='${FCFLAGS}'"
 
 test_macos_gcc:
   needs:
