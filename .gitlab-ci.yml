@@ -769,12 +769,6 @@ test_levante_gcc_no_fyaml:
       --enable-concurrent-mpi-tests
       --enable-tools
       --enable-utils
-  script:
-    - split_mpi_wrapper_command $CC
-    - export CC=$smwc_CC; export MPI_CFLAGS=$smwc_CFLAGS; export MPI_CLIBS=$smwc_LDFLAGS
-    - split_mpi_wrapper_command $FC
-    - export FC=$smwc_CC; export MPI_FCFLAGS=$smwc_CFLAGS; export MPI_FCLIBS=$smwc_LDFLAGS
-    - !reference [.test_levante_gcc, script]
 
 test_levante_gcc_install_mci:
   needs:
