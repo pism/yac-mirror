@@ -825,26 +825,6 @@ test_levante_gcc_O3:
     - ulimit -c 0
     - >
       make distcheck DISTCHECK_CONFIGURE_FLAGS="
-      --disable-silent-rules
-      --enable-concurrent-mpi-tests
-      --enable-examples
-      --enable-fortran-bindings
-      --enable-maintainer-mode
-      --enable-mci
-      --enable-netcdf
-      --enable-option-checking=fatal
-      --enable-python-bindings
-      --enable-tools
-      --enable-utils
-      --with-external-mtime
-      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
-      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
-      FC='${FC}'
-      FCFLAGS='${FCFLAGS}'"
-    - >
-      make distcheck DISTCHECK_CONFIGURE_FLAGS="
       --disable-deprecated
       --disable-silent-rules
       --enable-concurrent-mpi-tests
@@ -864,6 +844,60 @@ test_levante_gcc_O3:
       --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
       FC='${FC}'
       FCFLAGS='${FCFLAGS}'"
+  artifacts:
+    when: on_failure
+    paths:
+      - config.log
+      - "yac-*/**/config.log"
+      - "**/test-suite.log"
+    expire_in: 30min
+
+test_levante_gcc_distcheck_deprecated:
+  needs:
+    - build_externals_levante_gcc
+    - setup_python_levante_gcc
+  extends:
+    - .init_build_levante_gcc
+    - .test
+  variables:
+    CONFIG_CMD: >-
+      ${CI_PROJECT_DIR}/configure
+      --disable-deprecated
+      --disable-examples
+      --disable-fortran-bindings
+      --disable-mci
+      --disable-mpi-checks
+      --disable-netcdf
+      --disable-python-bindings
+      --disable-tools
+      --disable-utils
+      --enable-maintainer-mode=$${enable_maintainer_mode}
+      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
+    BUILD_CMD: >-
+      make distcheck DISTCHECK_CONFIGURE_FLAGS="
+      --disable-silent-rules
+      --enable-concurrent-mpi-tests
+      --enable-deprecated
+      --enable-examples
+      --enable-fortran-bindings
+      --enable-maintainer-mode
+      --enable-mci
+      --enable-netcdf
+      --enable-option-checking=fatal
+      --enable-python-bindings
+      --enable-tools
+      --enable-utils
+      --with-external-mtime
+      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
+      --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
+      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
+      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
+      FC='${FC}'
+      FCFLAGS='${FCFLAGS}'"
+    TEST_CMD: null
+  script:
+    - test -f ./configure && enable_maintainer_mode='no' || enable_maintainer_mode='yes'
+    - !reference [.test, script]
   artifacts:
     when: on_failure
     paths:
