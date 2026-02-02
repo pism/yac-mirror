@@ -284,11 +284,11 @@ include:
     REQUIREMENTS_URL: python%2Frequirements.txt
     PYTHON_INSTALL_SUBDIR: install_dir/python-venv
   script:
-    - echo "PYTHON=\${CI_PROJECT_DIR}/${PYTHON_INSTALL_SUBDIR}/bin/python" > .dotenv
+    - echo "PYTHON_INSTALL_DIR=\${CI_PROJECT_DIR}/${PYTHON_INSTALL_SUBDIR}" > .dotenv
     - test none = $CACHE_KEY || test ! -f $PYTHON_INSTALL_SUBDIR/$CACHE_KEY || exit 0
     - rm -rf $PYTHON_INSTALL_SUBDIR
     - python3 -m venv $PYTHON_INSTALL_SUBDIR
-    - $PYTHON_INSTALL_SUBDIR/bin/python -m pip install --upgrade pip setuptools
+    - $PYTHON_INSTALL_SUBDIR/bin/python3 -m pip install --upgrade pip setuptools
     - |
       mkdir -p $(dirname $REQUIREMENTS)
       echo "downloading: $REQUIREMENTS"
@@ -297,7 +297,7 @@ include:
            --output $REQUIREMENTS
     - cat $REQUIREMENTS | grep -v "uxarray" | grep -v "scipy" > filtered_requirements.txt
     - >
-      $PYTHON_INSTALL_SUBDIR/bin/python -m pip install --verbose --no-cache-dir
+      $PYTHON_INSTALL_SUBDIR/bin/python3 -m pip install --verbose --no-cache-dir
       -r filtered_requirements.txt
     - find $PYTHON_INSTALL_SUBDIR -depth -name "__pycache__" -exec rm -rf "{}" \;
     - test none = $CACHE_KEY || touch $PYTHON_INSTALL_SUBDIR/$CACHE_KEY
@@ -530,6 +530,7 @@ gen_cov_data:
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
+    PYTHON: ${PYTHON_INSTALL_DIR}/bin/python3
     CONFIG_ARGS: >-
       --enable-concurrent-mpi-tests
       --enable-python-bindings
@@ -604,6 +605,7 @@ test_levante_nvhpc:
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
+    PYTHON: ${PYTHON_INSTALL_DIR}/bin/python3
     CONFIG_ARGS: >-
       --enable-concurrent-mpi-tests
       --enable-python-bindings
@@ -654,6 +656,7 @@ test_levante_intel:
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
+    PYTHON: ${PYTHON_INSTALL_DIR}/bin/python3
     CONFIG_ARGS: >-
       --enable-concurrent-mpi-tests
       --enable-python-bindings
@@ -676,6 +679,7 @@ test_levante_intel_llvm:
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
+    PYTHON: ${PYTHON_INSTALL_DIR}/bin/python3
     CONFIG_ARGS: >-
       --enable-concurrent-mpi-tests
       --enable-python-bindings
@@ -837,6 +841,7 @@ test_levante_gcc_distcheck:
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
+    PYTHON: ${PYTHON_INSTALL_DIR}/bin/python3
   script:
     - enable_maintainer_mode='no'
     - test -f ./configure || { ./autogen.sh && enable_maintainer_mode='yes'; }
