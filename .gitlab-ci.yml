@@ -10,6 +10,10 @@ spec:
       description: "whether to rebuild container images"
 ---
 
+include:
+  - project: anw_dienste/ci-templates
+    file: .slurm-ci.yml
+
 # run for all commits to the master branch and for merge requests to the
 # development repository
 workflow:
@@ -80,10 +84,6 @@ check_license:
     FCFLAGS: -O2 -g
   extends: .dev_rules
   interruptible: true
-
-include:
-  - project: "anw_dienste/ci-templates"
-    file: ".slurm-ci.yml"
 
 .init_build_levante:
   extends:
