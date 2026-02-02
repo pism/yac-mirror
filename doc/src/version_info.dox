@@ -9,6 +9,7 @@
 
 \section develop Development
 
+- Bump minimum supported Python version to 3.10.10 on Levante
 - adds support for synchronisation of definitions between components
   ([merge request 484](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/484)),
   - user interface:

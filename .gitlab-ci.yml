@@ -121,7 +121,7 @@ include:
 # GCC tests (OpenMPI compiler wrappers take the correct gcc/gfortran) but load
 # it for the coverage report generation:
   - module load gcc/11.2.0-gcc-11.2.0
-  - export PATH="/sw/spack-levante/python-3.9.9-fwvsvi/bin:$PATH"
+  - export PATH="/sw/spack-levante/python-3.10.10-uigoar/bin:$PATH"
 # A helper shell function that accepts the MPI compiler wrapper command as an
 # argument, extracts the real compilation/linking command line run by the
 # wrapper and splits the command line options into three shell variables:
