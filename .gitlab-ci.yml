@@ -343,11 +343,20 @@ include:
 .test:
   stage: test
   variables:
+    YAXT_ROOT: null
     CONFIG_ARGS: null
     BUILD_CMD: make --output-sync=target check AM_COLOR_TESTS=no TESTS=
     TEST_CMD: make --silent --keep-going check AM_COLOR_TESTS=always
   script:
-    - eval "( set -x; test -f ./configure || ./autogen.sh; '${CI_PROJECT_DIR}/configure' ${CONFIG_ARGS-} )"
+    - |
+      # Configuring...
+      (
+        set -u
+        default_args=
+        test -z "${YAXT_ROOT-}" || default_args="${default_args-} --with-yaxt-root='${YAXT_ROOT}'"
+        test -f "${CI_PROJECT_DIR}/configure" || ( set -x; "${CI_PROJECT_DIR}/autogen.sh" )
+        eval "( set -x; '${CI_PROJECT_DIR}/configure' ${default_args-} ${CONFIG_ARGS-} )"
+      )
     - test -z "${BUILD_CMD}" || eval "( set -x; ${BUILD_CMD}${BUILD_ERR_LOG:+" 2> >(tee '${BUILD_ERR_LOG}')"} )"
     - test -z "${TEST_CMD}" || eval "( set -x; ${TEST_CMD} )"
   artifacts:
@@ -392,12 +401,12 @@ test_debian_gcc_openmpi:
     - docker-any-image, dkrz
   variables:
     MAKEFLAGS: --jobs=8
+    YAXT_ROOT: /opt/ci/yaxt
     CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
       --enable-option-checking=fatal
       --enable-python-bindings
-      --with-yaxt-root=/opt/ci/yaxt
   needs:
     - job: check_license
       artifacts: false
@@ -485,6 +494,7 @@ gen_cov_data:
   variables:
     CFLAGS: -O0 -g -fprofile-arcs -ftest-coverage -DYAC_CODE_COVERAGE_TEST
     FCFLAGS: -O0 -g -fprofile-arcs -ftest-coverage -DYAC_CODE_COVERAGE_TEST
+    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
@@ -493,7 +503,6 @@ gen_cov_data:
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
   artifacts:
     when: always
     paths:
@@ -516,6 +525,7 @@ test_levante_gcc:
     AWK_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
     CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
+    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
@@ -525,7 +535,6 @@ test_levante_gcc:
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
   script:
     - split_mpi_wrapper_command $CC
     - export CC=$smwc_CC; export MPI_CFLAGS=$smwc_CFLAGS; export MPI_CLIBS=$smwc_LDFLAGS
@@ -577,6 +586,7 @@ test_levante_gcc_O3:
     AWK_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
     CFLAGS: -O3 -g -Wall -fsignaling-nans
     FCFLAGS: -O3 -g -Wall -ffpe-trap=invalid
+    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
@@ -586,7 +596,6 @@ test_levante_gcc_O3:
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
   script:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
@@ -605,6 +614,7 @@ test_levante_nvhpc:
     AWK_SCRIPT: '!/_pyx/ && !/diag_suppress/ && (/warning/ || /WARNING/ || /Warning/)'
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
+    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
@@ -615,7 +625,6 @@ test_levante_nvhpc:
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
       yac_cv_fc_is_contiguous_works=yes
   script:
     - !reference [.test, script]
@@ -633,6 +642,7 @@ test_levante_nag:
   variables:
     CFLAGS: -O0 -g -Wall
     FCFLAGS: -O0 -g -C=all
+    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
@@ -643,7 +653,6 @@ test_levante_nag:
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.9.2-ytsqvg
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
   script:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
@@ -661,6 +670,7 @@ test_levante_intel:
   variables:
     CFLAGS: -O2 -g -Wall -no-vec -fp-trap=divzero
     FCFLAGS: -O2 -g -warn all,noerrors,nostderrors -fpe0
+    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
@@ -668,7 +678,6 @@ test_levante_intel:
       --enable-python-bindings
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-f7hh57
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
   script:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
@@ -684,6 +693,7 @@ test_levante_intel_llvm:
     - .check_warnings
     - .check_untracked
   variables:
+    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
@@ -691,7 +701,6 @@ test_levante_intel_llvm:
       --enable-python-bindings
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-f7hh57
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
   script:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
@@ -709,6 +718,7 @@ test_levante_gcc_long_double_64:
   variables:
     CFLAGS: -O0 -g -Wall -mlong-double-64
     FCFLAGS: -O0 -g -Wall
+    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
@@ -719,7 +729,6 @@ test_levante_gcc_long_double_64:
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
   script:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
@@ -737,6 +746,7 @@ test_levante_gcc_disable_netcdf:
   variables:
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
+    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-netcdf
@@ -746,7 +756,6 @@ test_levante_gcc_disable_netcdf:
       --with-external-mtime
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
   script:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
@@ -764,6 +773,7 @@ test_levante_gcc_disable_fortran:
   variables:
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
+    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     CONFIG_ARGS: >-
       --disable-fortran-bindings
       --disable-mpi-checks
@@ -775,7 +785,6 @@ test_levante_gcc_disable_fortran:
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
   script:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
@@ -793,6 +802,7 @@ test_levante_gcc_disable_utils:
   variables:
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
+    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-openmp
@@ -804,7 +814,6 @@ test_levante_gcc_disable_utils:
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
   script:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
@@ -822,6 +831,7 @@ test_levante_gcc_openmp:
   variables:
     CFLAGS: -O2 -g -Wall -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds
+    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     OMP_NUM_THREADS: 4
     CONFIG_ARGS: >-
       --disable-mpi-checks
@@ -833,7 +843,6 @@ test_levante_gcc_openmp:
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
   script:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
@@ -851,6 +860,7 @@ test_levante_gcc_global_id_long:
   variables:
     CFLAGS: -O2 -g -Wall -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds
+    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     YAC_INT: long
     CONFIG_ARGS: >-
       --disable-mpi-checks
@@ -862,7 +872,6 @@ test_levante_gcc_global_id_long:
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
   script:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
@@ -879,6 +888,7 @@ test_levante_gcc_core_only:
   variables:
     CFLAGS: -O0 -g -Wall
     FCFLAGS: -O0 -g -Wall
+    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     CONFIG_ARGS: >-
       --disable-examples
       --disable-mci
@@ -889,7 +899,6 @@ test_levante_gcc_core_only:
       --enable-concurrent-mpi-tests
       --enable-netcdf
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
   script:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
@@ -908,6 +917,7 @@ test_levante_gcc_no_fyaml:
   variables:
     CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
+    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     CONFIG_ARGS: >-
       --disable-examples
       --disable-mci
@@ -921,7 +931,6 @@ test_levante_gcc_no_fyaml:
       --with-external-mtime
       --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
   script:
     - split_mpi_wrapper_command $CC
     - export CC=$smwc_CC; export MPI_CFLAGS=$smwc_CFLAGS; export MPI_CLIBS=$smwc_LDFLAGS
@@ -948,7 +957,6 @@ test_levante_gcc_install_mci:
       --disable-silent-rules
       --prefix=${YAC_INSTALL_DIR}
       --with-fyaml-root=${FYAML_ROOT}
-      --with-yaxt-root=${YAXT_ROOT}
     BUILD_CMD: make --output-sync=target install
     TEST_CMD: null
   script:
@@ -980,7 +988,6 @@ test_levante_gcc_install_core_only:
       --disable-tools
       --disable-utils
       --prefix=${YAC_INSTALL_DIR}
-      --with-yaxt-root=${YAXT_ROOT}
     BUILD_CMD: make --output-sync=target install
     TEST_CMD: null
   script:
@@ -1001,6 +1008,7 @@ test_levante_gcc_distcheck:
     - .init_build_levante_gcc
     - .test
   variables:
+    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     CONFIG_ARGS: >-
       --disable-deprecated
       --disable-examples
@@ -1012,7 +1020,6 @@ test_levante_gcc_distcheck:
       --disable-tools
       --disable-utils
       --enable-maintainer-mode=$${enable_maintainer_mode}
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
     BUILD_CMD: >-
       make distcheck DISTCHECK_CONFIGURE_FLAGS="
       --disable-deprecated
@@ -1031,7 +1038,7 @@ test_levante_gcc_distcheck:
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
+      --with-yaxt-root=${YAXT_ROOT}
       FC='${FC}'
       FCFLAGS='${FCFLAGS}'"
     TEST_CMD: null
@@ -1067,7 +1074,7 @@ test_levante_gcc_distcheck_deprecated:
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
+      --with-yaxt-root=${YAXT_ROOT}
       FC='${FC}'
       FCFLAGS='${FCFLAGS}'"
 
@@ -1082,6 +1089,7 @@ test_macos_gcc:
   variables:
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
+    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     CONFIG_ARGS: >-
       --disable-silent-rules
       --enable-maintainer-mode
@@ -1091,7 +1099,6 @@ test_macos_gcc:
       --with-fyaml-root=/opt/local
       --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
       --with-netcdf-root=/opt/local
-      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
     BUILD_CMD: make check AM_COLOR_TESTS=no TESTS=
   script:
     - !reference [.test, script]
