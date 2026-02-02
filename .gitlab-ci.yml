@@ -960,26 +960,31 @@ test_levante_gcc_install_core_only:
       )
 
 test_levante_gcc_distcheck:
+  stage: test
   needs:
     - build_externals_levante_gcc
     - setup_python_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .test
+  extends: .init_build_levante_gcc
   variables:
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
-    MTIME_ROOT: null
-    CONFIG_ARGS: >-
+  script:
+    - enable_maintainer_mode='no'
+    - test -f ./configure || { ./autogen.sh && enable_maintainer_mode='yes'; }
+    - >-
+      "${CI_PROJECT_DIR}/configure"
       --disable-deprecated
       --disable-examples
       --disable-fortran-bindings
       --disable-mci
+      --disable-mpi-checks
       --disable-netcdf
       --disable-python-bindings
       --disable-tools
       --disable-utils
-      --enable-maintainer-mode=$${enable_maintainer_mode}
-    BUILD_CMD: >-
+      --enable-maintainer-mode="${enable_maintainer_mode}"
+      --enable-option-checking=fatal
+      --with-yaxt-root="${YAXT_ROOT}"
+    - >-
       make distcheck DISTCHECK_CONFIGURE_FLAGS="
       --enable-deprecated
       --disable-silent-rules
@@ -995,13 +1000,9 @@ test_levante_gcc_distcheck:
       --enable-utils
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
       --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=${YAXT_ROOT}
+      --with-yaxt-root='${YAXT_ROOT}'
       FC='${FC}'
       FCFLAGS='${FCFLAGS}'"
-    TEST_CMD: null
-  script:
-    - test -f ./configure && enable_maintainer_mode='no' || enable_maintainer_mode='yes'
-    - !reference [.test, script]
   artifacts:
     when: on_failure
     paths:
