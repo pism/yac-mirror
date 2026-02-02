@@ -1672,7 +1672,7 @@ any data being sent.
 In the most common use case the source data provided in the `put`
 operation is redistributed, interpolated and received by the `get`
 operation. In some special cases it may be desirable that YAC only
-redistributs the source data to the target processes and does not apply
+redistributes the source data to the target processes and does not apply
 the interpolation, because the user may choose do this on his own. This
 approach is supported by YAC in form of the
 \ref page_raw_exchange "raw data exchange".
