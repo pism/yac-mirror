@@ -794,28 +794,40 @@ test_levante_gcc_core_only:
     - !reference [.check_warnings, script]
     - !reference [.check_untracked, script]
 
-test_levante_gcc_matrix_no_python:
-  stage: test
+# Ensure that libfyaml is not required if building without MCI.
+# See https://gitlab.dkrz.de/YAC/YAC-dev/-/issues/203 for details.
+test_levante_gcc_no_fyaml:
   needs:
     - build_externals_levante_gcc
   extends:
     - .init_build_levante_gcc
+    - .test
     - .check_warnings
     - .check_untracked
-    - .default_test_levante_gcc_matrix
-  parallel:
-      # Ensure that libfyaml is not required if building without MCI.
-      # See https://gitlab.dkrz.de/YAC/YAC-dev/-/issues/203 for details.
-      - NAME: build_configs
-        CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
-        FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
-        SPLIT_MPI_WRAPPER_COMMAND: "true"
+  variables:
+    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
+    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
+    CONFIG_CMD: >-
+      ${CI_PROJECT_DIR}/configure
+      --disable-examples
+      --disable-mci
+      --disable-mpi-checks
+      --disable-python-bindings
+      --disable-silent-rules
+      --enable-concurrent-mpi-tests
+      --enable-netcdf
+      --enable-tools
+      --enable-utils
+      --with-external-mtime
+      --with-mtime-root=${EXTERNALS_INSTALL_DIR}/mtime
+      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
+      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
   script:
-    - echo "Running job $NAME"
-    - test -f ./configure || ./autogen.sh
-    - *configure_build_levante_gcc_script
-    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee "${BUILD_ERR_LOG}")
-    - make --silent --keep-going check
+    - split_mpi_wrapper_command $CC
+    - export CC=$smwc_CC; export MPI_CFLAGS=$smwc_CFLAGS; export MPI_CLIBS=$smwc_LDFLAGS
+    - split_mpi_wrapper_command $FC
+    - export FC=$smwc_CC; export MPI_FCFLAGS=$smwc_CFLAGS; export MPI_FCLIBS=$smwc_LDFLAGS
+    - !reference [.test, script]
     - !reference [.check_warnings, script]
     - !reference [.check_untracked, script]
 
