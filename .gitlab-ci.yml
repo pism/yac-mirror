@@ -60,6 +60,7 @@ stages:
 default:
   interruptible: true
 
+# A common template for jobs that run only in the development repository:
 .dev_rules:
   rules:
     - if: $CI_PROJECT_ID == "413"
