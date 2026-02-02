@@ -78,6 +78,7 @@ check_license:
     - sphinx
 
 .init_build:
+  extends: .dev_rules
   variables:
     CC: mpicc
     CFLAGS: -O2 -g
@@ -85,7 +86,28 @@ check_license:
     CXXFLAGS: -O2 -g
     FC: mpif90
     FCFLAGS: -O2 -g
-  extends: .dev_rules
+    MAKEFLAGS: --jobs=8
+  before_script:
+    # A helper shell function that accepts the MPI compiler wrapper command as
+    # an argument, extracts the real compilation/linking command line run by the
+    # wrapper and splits the command line options into three shell variables:
+    #  - smwc_CC - compiler command;
+    #  - smwc_CFLAGS - compiler flags;
+    #  - smwc_LDFLAGS - linker flags.
+    - |
+      # Declare split_mpi_wrapper_command()
+      split_mpi_wrapper_command()
+      {
+        smwc_CC=; smwc_CFLAGS=; smwc_LDFLAGS=
+        for arg in `$1 --show`; do
+          test -n "$smwc_CC" || { smwc_CC=$arg && continue; }
+          case $arg in
+            -I*) smwc_CFLAGS+="$arg " ;;
+            -L*|-Wl,*|-l*) smwc_LDFLAGS+="$arg " ;;
+            *) smwc_CFLAGS+="$arg "; smwc_LDFLAGS+="$arg " ;;
+          esac
+        done
+      }
 
 .init_build_levante:
   extends:
@@ -106,6 +128,7 @@ check_license:
     OMPI_MCA_btl_vader_single_copy_mechanism: none
     OMPI_MCA_opal_warn_on_missing_libcuda: disabled
   before_script:
+    - !reference [.init_build, before_script]
     - module purge
     - module load git
 # We need the gcc module for the Intel tests to make icc work against the
@@ -114,26 +137,6 @@ check_license:
 # it for the coverage report generation:
     - module load gcc/11.2.0-gcc-11.2.0
     - export PATH="/sw/spack-levante/python-3.10.10-uigoar/bin:$PATH"
-# A helper shell function that accepts the MPI compiler wrapper command as an
-# argument, extracts the real compilation/linking command line run by the
-# wrapper and splits the command line options into three shell variables:
-#  - smwc_CC - compiler command;
-#  - smwc_CFLAGS - compiler flags;
-#  - smwc_LDFLAGS - linker flags.
-    - |
-      # Declare split_mpi_wrapper_command()
-      split_mpi_wrapper_command()
-      {
-        smwc_CC=; smwc_CFLAGS=; smwc_LDFLAGS=
-        for arg in `$1 --show`; do
-          test -n "$smwc_CC" || { smwc_CC=$arg && continue; }
-          case $arg in
-            -I*) smwc_CFLAGS+="$arg " ;;
-            -L*|-Wl,*|-l*) smwc_LDFLAGS+="$arg " ;;
-            *) smwc_CFLAGS+="$arg "; smwc_LDFLAGS+="$arg " ;;
-          esac
-        done
-      }
 
 .init_build_levante_gcc:
   extends: .init_build_levante
@@ -197,8 +200,6 @@ check_license:
 
 .init_build_macos:
   extends: .init_build
-  variables:
-    MAKEFLAGS: --jobs=8
   tags:
     - mpim, macos
   timeout: 20min
@@ -206,6 +207,7 @@ check_license:
 .init_build_macos_gcc:
   extends: .init_build_macos
   before_script:
+    - !reference [.init_build_macos, before_script]
     - export PATH="$HOME/gitlab-runner/sw/YAC-dev/bin:$PATH"
 
 .build_externals:
@@ -406,7 +408,6 @@ test_debian_gcc_openmpi:
   tags:
     - docker-any-image, dkrz
   variables:
-    MAKEFLAGS: --jobs=8
     YAXT_ROOT: /opt/ci/yaxt
     MTIME_ROOT:
     PYTHON_ROOT: /opt/ci/python
