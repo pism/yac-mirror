@@ -347,6 +347,7 @@ include:
     NETCDF_ROOT:
     FYAML_ROOT:
     MTIME_ROOT:
+    PYTHON_ROOT:
     CONFIG_ARGS:
     BUILD_CMD: make --output-sync=target check AM_COLOR_TESTS=no TESTS=
     TEST_CMD: make --silent --keep-going check AM_COLOR_TESTS=always
@@ -360,6 +361,7 @@ include:
         test -z "${NETCDF_ROOT-}" || default_args="${default_args-} --enable-netcdf --with-netcdf-root='${NETCDF_ROOT}'"
         test -z "${FYAML_ROOT-}" || default_args="${default_args-} --with-fyaml-root='${FYAML_ROOT}'"
         test -z "${MTIME_ROOT-}" || default_args="${default_args-} --with-external-mtime --with-mtime-root='${MTIME_ROOT}'"
+        test -z "${PYTHON_ROOT-}" || default_args="${default_args-} --enable-python-bindings PYTHON='${PYTHON_ROOT}/bin/python3'"
         test -f "${CI_PROJECT_DIR}/configure" || ( set -x; "${CI_PROJECT_DIR}/autogen.sh" )
         eval "( set -x; '${CI_PROJECT_DIR}/configure' ${default_args-} ${CONFIG_ARGS-} )"
       )
@@ -409,8 +411,7 @@ test_debian_gcc_openmpi:
     MAKEFLAGS: --jobs=8
     YAXT_ROOT: /opt/ci/yaxt
     MTIME_ROOT:
-    CONFIG_ARGS: >-
-      --enable-python-bindings
+    PYTHON_ROOT: /opt/ci/python
   needs:
     - job: check_license
       artifacts: false
@@ -530,10 +531,9 @@ gen_cov_data:
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
-    PYTHON: ${PYTHON_INSTALL_DIR}/bin/python3
+    PYTHON_ROOT: ${PYTHON_INSTALL_DIR}
     CONFIG_ARGS: >-
       --enable-concurrent-mpi-tests
-      --enable-python-bindings
   script:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
@@ -605,10 +605,9 @@ test_levante_nvhpc:
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
-    PYTHON: ${PYTHON_INSTALL_DIR}/bin/python3
+    PYTHON_ROOT: ${PYTHON_INSTALL_DIR}
     CONFIG_ARGS: >-
       --enable-concurrent-mpi-tests
-      --enable-python-bindings
       --with-external-lapack=fortran
       yac_cv_fc_is_contiguous_works=yes
   script:
@@ -656,10 +655,9 @@ test_levante_intel:
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
-    PYTHON: ${PYTHON_INSTALL_DIR}/bin/python3
+    PYTHON_ROOT: ${PYTHON_INSTALL_DIR}
     CONFIG_ARGS: >-
       --enable-concurrent-mpi-tests
-      --enable-python-bindings
   script:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
@@ -679,10 +677,9 @@ test_levante_intel_llvm:
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
-    PYTHON: ${PYTHON_INSTALL_DIR}/bin/python3
+    PYTHON_ROOT: ${PYTHON_INSTALL_DIR}
     CONFIG_ARGS: >-
       --enable-concurrent-mpi-tests
-      --enable-python-bindings
   script:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
@@ -701,7 +698,6 @@ test_levante_gcc_disable_netcdf:
     CONFIG_ARGS: >-
       --disable-netcdf
       --enable-concurrent-mpi-tests
-      --enable-python-bindings
 
 test_levante_gcc_disable_fortran:
   extends: .test_levante_gcc
@@ -709,7 +705,6 @@ test_levante_gcc_disable_fortran:
     CONFIG_ARGS: >-
       --disable-fortran-bindings
       --enable-concurrent-mpi-tests
-      --enable-python-bindings
 
 test_levante_gcc_disable_utils:
   extends: .test_levante_gcc
@@ -718,7 +713,6 @@ test_levante_gcc_disable_utils:
       --disable-openmp
       --disable-utils
       --enable-concurrent-mpi-tests
-      --enable-python-bindings
 
 test_levante_gcc_openmp:
   extends: .test_levante_gcc
@@ -729,7 +723,6 @@ test_levante_gcc_openmp:
     CONFIG_ARGS: >-
       --enable-concurrent-mpi-tests
       --enable-openmp
-      --enable-python-bindings
 
 test_levante_gcc_global_id_long:
   extends: .test_levante_gcc
@@ -739,7 +732,6 @@ test_levante_gcc_global_id_long:
     YAC_INT: long
     CONFIG_ARGS: >-
       --enable-concurrent-mpi-tests
-      --enable-python-bindings
 
 test_levante_gcc_core_only:
   extends: .test_levante_gcc
@@ -749,6 +741,7 @@ test_levante_gcc_core_only:
     CFLAGS: -O0 -g -Wall
     FCFLAGS: -O0 -g -Wall
     MTIME_ROOT:
+    PYTHON_ROOT:
     CONFIG_ARGS: >-
       --disable-examples
       --disable-mci
@@ -766,6 +759,7 @@ test_levante_gcc_no_fyaml:
     CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
     FYAML_ROOT:
+    PYTHON_ROOT:
     CONFIG_ARGS: >-
       --disable-examples
       --disable-mci
@@ -841,7 +835,7 @@ test_levante_gcc_distcheck:
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
-    PYTHON: ${PYTHON_INSTALL_DIR}/bin/python3
+    PYTHON_ROOT: ${PYTHON_INSTALL_DIR}
   script:
     - enable_maintainer_mode='no'
     - test -f ./configure || { ./autogen.sh && enable_maintainer_mode='yes'; }
@@ -877,7 +871,8 @@ test_levante_gcc_distcheck:
       --with-netcdf-root='${NETCDF_ROOT}'
       --with-yaxt-root='${YAXT_ROOT}'
       FC='${FC}'
-      FCFLAGS='${FCFLAGS}'"
+      FCFLAGS='${FCFLAGS}'
+      PYTHON='${PYTHON_ROOT}/bin/python3'"
   artifacts:
     when: on_failure
     paths:
