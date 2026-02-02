@@ -662,7 +662,7 @@ test_levante_intel:
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
-    MTIME_ROOT: null
+    MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     CONFIG_ARGS: >-
       --enable-concurrent-mpi-tests
       --enable-python-bindings
@@ -684,7 +684,7 @@ test_levante_intel_llvm:
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
-    MTIME_ROOT: null
+    MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     CONFIG_ARGS: >-
       --enable-concurrent-mpi-tests
       --enable-python-bindings
