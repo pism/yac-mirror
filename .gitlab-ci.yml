@@ -538,14 +538,14 @@ gen_cov_data:
   extends:
     - .init_build_levante_gcc
     - .test_levante
-  variables:
-    AWK_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
 
 test_levante_gcc:
   extends: .test_levante_gcc
   variables:
     CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
+    # -Wextra -Wpedantic trigger warnings when compiling the generated src/core_pyx.c and yac_pyx.c:
+    AWK_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
   script:
     - split_mpi_wrapper_command $CC
     - export CC=$smwc_CC; export MPI_CFLAGS=$smwc_CFLAGS; export MPI_CLIBS=$smwc_LDFLAGS
