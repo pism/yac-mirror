@@ -986,12 +986,12 @@ test_levante_gcc_distcheck:
       --with-yaxt-root="${YAXT_ROOT}"
     - >-
       make distcheck DISTCHECK_CONFIGURE_FLAGS="
-      --enable-deprecated
+      --disable-maintainer-mode
       --disable-silent-rules
       --enable-concurrent-mpi-tests
+      --enable-deprecated
       --enable-examples
       --enable-fortran-bindings
-      --enable-maintainer-mode
       --enable-mci
       --enable-netcdf
       --enable-option-checking=fatal
