@@ -705,33 +705,6 @@ test_levante_intel_llvm:
     - !reference [.check_warnings, script]
     - !reference [.check_untracked, script]
 
-.default_test_levante_gcc_matrix:
-  variables:
-    CFLAGS: -O2 -g -Wall
-    FCFLAGS: -O2 -g -Wall
-    FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
-    MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
-    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
-    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
-  artifacts:
-    when: on_failure
-    paths:
-      - config.log
-      - ${BUILD_ERR_LOG}
-      - "**/test-suite.log"
-    expire_in: 30min
-
-.configure_build_levante_gcc_script: &configure_build_levante_gcc_script
-  - |
-    if [-n "$SPLIT_MPI_WRAPPER_COMMAND"]; then
-      split_mpi_wrapper_command $CC
-      export CC=$smwc_CC; export MPI_CFLAGS=$smwc_CFLAGS; export MPI_CLIBS=$smwc_LDFLAGS
-      split_mpi_wrapper_command $FC
-      export FC=$smwc_CC; export MPI_FCFLAGS=$smwc_CFLAGS; export MPI_FCLIBS=$smwc_LDFLAGS
-    fi
-  - |  # run specific configure wrapper
-    ${CI_PROJECT_DIR}/ci/test_levante_gcc_matrix/$NAME/configure.sh
-
 test_levante_gcc_long_double_64:
   needs:
     - build_externals_levante_gcc
@@ -974,31 +947,69 @@ test_levante_gcc_no_fyaml:
     - !reference [.check_warnings, script]
     - !reference [.check_untracked, script]
 
-test_levante_gcc_install:
-  stage: test
+test_levante_gcc_install_mci:
   needs:
     - build_externals_levante_gcc
-  extends: .init_build_levante_gcc
-  parallel:
-    matrix:
-      - NAME: mci
-        FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      - NAME: core_only
+  extends:
+    - .init_build_levante_gcc
+    - .test
   variables:
     CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
-    YAC_INSTALL_DIR: $CI_PROJECT_DIR/install_dir/levante-gcc
+    FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
+    YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
+    CONFIG_CMD: >-
+      ${CI_PROJECT_DIR}/configure
+      --disable-mpi-checks
+      --disable-silent-rules
+      --prefix=${YAC_INSTALL_DIR}
+      --with-fyaml-root=${FYAML_ROOT}
+      --with-yaxt-root=${YAXT_ROOT}
+    BUILD_CMD: make --output-sync=target install
+    TEST_CMD: null
   script:
-    - test -f ./configure || ./autogen.sh
-    - |  # build and install YAC to YAC_INSTALL_DIR
-      ${CI_PROJECT_DIR}/ci/test_levante_gcc_install/$NAME/configure.sh
-      make
-      make install
-    - |  # test the installation
-      cd ${CI_PROJECT_DIR}/ci/test_levante_gcc_install/$NAME/test_install
-      make
-      ./test_install.x
+    - !reference [.test, script]
+    - |
+      # test the installation
+      (
+        cd "${CI_PROJECT_DIR}/ci/test_levante_gcc_install/mci/test_install"
+        make
+        ./test_install.x
+      )
+
+test_levante_gcc_install_core_only:
+  needs:
+    - build_externals_levante_gcc
+  extends:
+    - .init_build_levante_gcc
+    - .test
+  variables:
+    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
+    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
+    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
+    YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
+    CONFIG_CMD: >-
+      ${CI_PROJECT_DIR}/configure
+      --disable-examples
+      --disable-mci
+      --disable-mpi-checks
+      --disable-silent-rules
+      --disable-tools
+      --disable-utils
+      --prefix=${YAC_INSTALL_DIR}
+      --with-yaxt-root=${YAXT_ROOT}
+    BUILD_CMD: make --output-sync=target install
+    TEST_CMD: null
+  script:
+    - !reference [.test, script]
+    - |
+      # test the installation
+      (
+        cd "${CI_PROJECT_DIR}/ci/test_levante_gcc_install/core_only/test_install"
+        make
+        ./test_install.x
+      )
 
 test_levante_gcc_distcheck:
   needs:
