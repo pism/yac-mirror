@@ -513,7 +513,7 @@ gen_cov_data:
       - config.log
     expire_in: 1 day
 
-test_levante_gcc:
+.test_levante_gcc:
   needs:
     - build_externals_levante_gcc
     - setup_python_levante_gcc
@@ -524,8 +524,8 @@ test_levante_gcc:
     - .check_untracked
   variables:
     AWK_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
-    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
-    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
+    CFLAGS: -O2 -g -Wall
+    FCFLAGS: -O2 -g -Wall
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
@@ -533,6 +533,16 @@ test_levante_gcc:
     CONFIG_ARGS: >-
       --enable-concurrent-mpi-tests
       --enable-python-bindings
+  script:
+    - !reference [.test, script]
+    - !reference [.check_warnings, script]
+    - !reference [.check_untracked, script]
+
+test_levante_gcc:
+  extends: .test_levante_gcc
+  variables:
+    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
+    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
   script:
     - split_mpi_wrapper_command $CC
     - export CC=$smwc_CC; export MPI_CFLAGS=$smwc_CFLAGS; export MPI_CLIBS=$smwc_LDFLAGS
@@ -572,29 +582,10 @@ test_levante_gcc:
     expire_in: 30min
 
 test_levante_gcc_O3:
-  needs:
-    - build_externals_levante_gcc
-    - setup_python_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .test
-    - .check_warnings
-    - .check_untracked
+  extends: .test_levante_gcc
   variables:
-    AWK_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
     CFLAGS: -O3 -g -Wall -fsignaling-nans
     FCFLAGS: -O3 -g -Wall -ffpe-trap=invalid
-    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
-    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
-    FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
-    MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
-    CONFIG_ARGS: >-
-      --enable-concurrent-mpi-tests
-      --enable-python-bindings
-  script:
-    - !reference [.test, script]
-    - !reference [.check_warnings, script]
-    - !reference [.check_untracked, script]
 
 test_levante_nvhpc:
   needs:
@@ -694,168 +685,65 @@ test_levante_intel_llvm:
     - !reference [.check_untracked, script]
 
 test_levante_gcc_long_double_64:
-  needs:
-    - build_externals_levante_gcc
-    - setup_python_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .test
-    - .check_warnings
-    - .check_untracked
+  extends: .test_levante_gcc
   variables:
     CFLAGS: -O0 -g -Wall -mlong-double-64
     FCFLAGS: -O0 -g -Wall
-    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
-    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
-    FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
-    MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
-    CONFIG_ARGS: >-
-      --enable-concurrent-mpi-tests
-      --enable-python-bindings
-  script:
-    - !reference [.test, script]
-    - !reference [.check_warnings, script]
-    - !reference [.check_untracked, script]
 
 test_levante_gcc_disable_netcdf:
-  needs:
-    - build_externals_levante_gcc
-    - setup_python_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .test
-    - .check_warnings
-    - .check_untracked
+  extends: .test_levante_gcc
   variables:
-    CFLAGS: -O2 -g -Wall
-    FCFLAGS: -O2 -g -Wall
-    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
-    FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
-    MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
+    NETCDF_ROOT: null
     CONFIG_ARGS: >-
       --disable-netcdf
       --enable-concurrent-mpi-tests
       --enable-python-bindings
-  script:
-    - !reference [.test, script]
-    - !reference [.check_warnings, script]
-    - !reference [.check_untracked, script]
 
 test_levante_gcc_disable_fortran:
-  needs:
-    - build_externals_levante_gcc
-    - setup_python_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .test
-    - .check_warnings
-    - .check_untracked
+  extends: .test_levante_gcc
   variables:
-    CFLAGS: -O2 -g -Wall
-    FCFLAGS: -O2 -g -Wall
-    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
-    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
-    FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
-    MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     CONFIG_ARGS: >-
       --disable-fortran-bindings
       --enable-concurrent-mpi-tests
       --enable-python-bindings
-  script:
-    - !reference [.test, script]
-    - !reference [.check_warnings, script]
-    - !reference [.check_untracked, script]
 
 test_levante_gcc_disable_utils:
-  needs:
-    - build_externals_levante_gcc
-    - setup_python_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .test
-    - .check_warnings
-    - .check_untracked
+  extends: .test_levante_gcc
   variables:
-    CFLAGS: -O2 -g -Wall
-    FCFLAGS: -O2 -g -Wall
-    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
-    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
-    FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
-    MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     CONFIG_ARGS: >-
       --disable-openmp
       --disable-utils
       --enable-concurrent-mpi-tests
       --enable-python-bindings
-  script:
-    - !reference [.test, script]
-    - !reference [.check_warnings, script]
-    - !reference [.check_untracked, script]
 
 test_levante_gcc_openmp:
-  needs:
-    - build_externals_levante_gcc
-    - setup_python_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .test
-    - .check_warnings
-    - .check_untracked
+  extends: .test_levante_gcc
   variables:
     CFLAGS: -O2 -g -Wall -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds
-    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
-    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
-    FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
-    MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     OMP_NUM_THREADS: 4
     CONFIG_ARGS: >-
       --enable-concurrent-mpi-tests
       --enable-openmp
       --enable-python-bindings
-  script:
-    - !reference [.test, script]
-    - !reference [.check_warnings, script]
-    - !reference [.check_untracked, script]
 
 test_levante_gcc_global_id_long:
-  needs:
-    - build_externals_levante_gcc
-    - setup_python_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .test
-    - .check_warnings
-    - .check_untracked
+  extends: .test_levante_gcc
   variables:
     CFLAGS: -O2 -g -Wall -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds
-    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
-    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
-    FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
-    MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     YAC_INT: long
     CONFIG_ARGS: >-
       --enable-concurrent-mpi-tests
       --enable-python-bindings
-  script:
-    - !reference [.test, script]
-    - !reference [.check_warnings, script]
-    - !reference [.check_untracked, script]
 
 test_levante_gcc_core_only:
+  extends: .test_levante_gcc
   needs:
     - build_externals_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .test
-    - .check_warnings
-    - .check_untracked
   variables:
     CFLAGS: -O0 -g -Wall
     FCFLAGS: -O0 -g -Wall
-    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
-    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
     MTIME_ROOT: null
     CONFIG_ARGS: >-
       --disable-examples
@@ -863,27 +751,17 @@ test_levante_gcc_core_only:
       --disable-tools
       --disable-utils
       --enable-concurrent-mpi-tests
-  script:
-    - !reference [.test, script]
-    - !reference [.check_warnings, script]
-    - !reference [.check_untracked, script]
 
 # Ensure that libfyaml is not required if building without MCI.
 # See https://gitlab.dkrz.de/YAC/YAC-dev/-/issues/203 for details.
 test_levante_gcc_no_fyaml:
+  extends: .test_levante_gcc
   needs:
     - build_externals_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .test
-    - .check_warnings
-    - .check_untracked
   variables:
     CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
-    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
-    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
-    MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
+    FYAML_ROOT: null
     CONFIG_ARGS: >-
       --disable-examples
       --disable-mci
@@ -896,9 +774,7 @@ test_levante_gcc_no_fyaml:
     - export CC=$smwc_CC; export MPI_CFLAGS=$smwc_CFLAGS; export MPI_CLIBS=$smwc_LDFLAGS
     - split_mpi_wrapper_command $FC
     - export FC=$smwc_CC; export MPI_FCFLAGS=$smwc_CFLAGS; export MPI_FCLIBS=$smwc_LDFLAGS
-    - !reference [.test, script]
-    - !reference [.check_warnings, script]
-    - !reference [.check_untracked, script]
+    - !reference [.test_levante_gcc, script]
 
 test_levante_gcc_install_mci:
   needs:
