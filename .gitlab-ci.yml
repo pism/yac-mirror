@@ -766,6 +766,34 @@ test_levante_gcc_matrix:
     - !reference [.check_warnings, script]
     - !reference [.check_untracked, script]
 
+test_levante_gcc_core_only:
+  needs:
+    - build_externals_levante_gcc
+  extends:
+    - .init_build_levante_gcc
+    - .test
+    - .check_warnings
+    - .check_untracked
+  variables:
+    CFLAGS: -O0 -g -Wall
+    FCFLAGS: -O0 -g -Wall
+    CONFIG_CMD: >-
+      ${CI_PROJECT_DIR}/configure
+      --disable-examples
+      --disable-mci
+      --disable-mpi-checks
+      --disable-silent-rules
+      --disable-tools
+      --disable-utils
+      --enable-concurrent-mpi-tests
+      --enable-netcdf
+      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
+      --with-yaxt-root=${EXTERNALS_INSTALL_DIR}/yaxt
+  script:
+    - !reference [.test, script]
+    - !reference [.check_warnings, script]
+    - !reference [.check_untracked, script]
+
 test_levante_gcc_matrix_no_python:
   stage: test
   needs:
@@ -776,11 +804,6 @@ test_levante_gcc_matrix_no_python:
     - .check_untracked
     - .default_test_levante_gcc_matrix
   parallel:
-    matrix:
-      - NAME: core_only
-        CFLAGS: -O0 -g -Wall
-        FCFLAGS: -O0 -g -Wall
-
       # Ensure that libfyaml is not required if building without MCI.
       # See https://gitlab.dkrz.de/YAC/YAC-dev/-/issues/203 for details.
       - NAME: build_configs
