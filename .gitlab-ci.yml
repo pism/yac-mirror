@@ -1025,7 +1025,6 @@ test_macos_gcc:
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     CONFIG_ARGS: >-
-      --enable-maintainer-mode
       --with-external-lapack=fortran
       --with-fyaml-root=/opt/local
       --with-netcdf-root=/opt/local
