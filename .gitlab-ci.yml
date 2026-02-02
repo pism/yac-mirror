@@ -353,7 +353,7 @@ include:
       # Configuring...
       (
         set -u
-        default_args=
+        default_args='--disable-mpi-checks'
         test -z "${YAXT_ROOT-}" || default_args="${default_args-} --with-yaxt-root='${YAXT_ROOT}'"
         test -z "${MTIME_ROOT-}" || default_args="${default_args-} --with-external-mtime --with-mtime-root='${MTIME_ROOT}'"
         test -f "${CI_PROJECT_DIR}/configure" || ( set -x; "${CI_PROJECT_DIR}/autogen.sh" )
@@ -406,7 +406,6 @@ test_debian_gcc_openmpi:
     YAXT_ROOT: /opt/ci/yaxt
     MTIME_ROOT: null
     CONFIG_ARGS: >-
-      --disable-mpi-checks
       --disable-silent-rules
       --enable-option-checking=fatal
       --enable-python-bindings
@@ -500,7 +499,6 @@ gen_cov_data:
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     CONFIG_ARGS: >-
-      --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
@@ -530,7 +528,6 @@ test_levante_gcc:
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     CONFIG_ARGS: >-
-      --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --enable-python-bindings
@@ -590,7 +587,6 @@ test_levante_gcc_O3:
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     CONFIG_ARGS: >-
-      --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --enable-python-bindings
@@ -617,7 +613,6 @@ test_levante_nvhpc:
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     CONFIG_ARGS: >-
-      --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --enable-python-bindings
@@ -644,7 +639,6 @@ test_levante_nag:
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     CONFIG_ARGS: >-
-      --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --with-external-lapack=fortran
@@ -671,7 +665,6 @@ test_levante_intel:
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     MTIME_ROOT: null
     CONFIG_ARGS: >-
-      --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --enable-python-bindings
@@ -695,7 +688,6 @@ test_levante_intel_llvm:
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     MTIME_ROOT: null
     CONFIG_ARGS: >-
-      --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --enable-python-bindings
@@ -721,7 +713,6 @@ test_levante_gcc_long_double_64:
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     CONFIG_ARGS: >-
-      --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --enable-netcdf
@@ -748,7 +739,6 @@ test_levante_gcc_disable_netcdf:
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     CONFIG_ARGS: >-
-      --disable-mpi-checks
       --disable-netcdf
       --disable-silent-rules
       --enable-concurrent-mpi-tests
@@ -775,7 +765,6 @@ test_levante_gcc_disable_fortran:
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     CONFIG_ARGS: >-
       --disable-fortran-bindings
-      --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --enable-netcdf
@@ -802,7 +791,6 @@ test_levante_gcc_disable_utils:
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     CONFIG_ARGS: >-
-      --disable-mpi-checks
       --disable-openmp
       --disable-silent-rules
       --disable-utils
@@ -831,7 +819,6 @@ test_levante_gcc_openmp:
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     OMP_NUM_THREADS: 4
     CONFIG_ARGS: >-
-      --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --enable-openmp
@@ -859,7 +846,6 @@ test_levante_gcc_global_id_long:
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     YAC_INT: long
     CONFIG_ARGS: >-
-      --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --enable-netcdf
@@ -887,7 +873,6 @@ test_levante_gcc_core_only:
     CONFIG_ARGS: >-
       --disable-examples
       --disable-mci
-      --disable-mpi-checks
       --disable-silent-rules
       --disable-tools
       --disable-utils
@@ -917,7 +902,6 @@ test_levante_gcc_no_fyaml:
     CONFIG_ARGS: >-
       --disable-examples
       --disable-mci
-      --disable-mpi-checks
       --disable-python-bindings
       --disable-silent-rules
       --enable-concurrent-mpi-tests
@@ -948,7 +932,6 @@ test_levante_gcc_install_mci:
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
     YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
     CONFIG_ARGS: >-
-      --disable-mpi-checks
       --disable-silent-rules
       --prefix=${YAC_INSTALL_DIR}
       --with-fyaml-root=${FYAML_ROOT}
@@ -979,7 +962,6 @@ test_levante_gcc_install_core_only:
     CONFIG_ARGS: >-
       --disable-examples
       --disable-mci
-      --disable-mpi-checks
       --disable-silent-rules
       --disable-tools
       --disable-utils
@@ -1011,7 +993,6 @@ test_levante_gcc_distcheck:
       --disable-examples
       --disable-fortran-bindings
       --disable-mci
-      --disable-mpi-checks
       --disable-netcdf
       --disable-python-bindings
       --disable-tools
