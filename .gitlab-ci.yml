@@ -343,11 +343,11 @@ include:
 .test:
   stage: test
   variables:
-    CONFIG_CMD: ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: null
     BUILD_CMD: make --output-sync=target check AM_COLOR_TESTS=no TESTS=
     TEST_CMD: make --silent --keep-going check AM_COLOR_TESTS=always
   script:
-    - test -z "${CONFIG_CMD}" || eval "( set -x; test -f ./configure || ./autogen.sh; ${CONFIG_CMD} )"
+    - eval "( set -x; test -f ./configure || ./autogen.sh; '${CI_PROJECT_DIR}/configure' ${CONFIG_ARGS-} )"
     - test -z "${BUILD_CMD}" || eval "( set -x; ${BUILD_CMD}${BUILD_ERR_LOG:+" 2> >(tee '${BUILD_ERR_LOG}')"} )"
     - test -z "${TEST_CMD}" || eval "( set -x; ${TEST_CMD} )"
   artifacts:
@@ -392,8 +392,7 @@ test_debian_gcc_openmpi:
     - docker-any-image, dkrz
   variables:
     MAKEFLAGS: --jobs=8
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
       --enable-option-checking=fatal
@@ -486,8 +485,7 @@ gen_cov_data:
   variables:
     CFLAGS: -O0 -g -fprofile-arcs -ftest-coverage -DYAC_CODE_COVERAGE_TEST
     FCFLAGS: -O0 -g -fprofile-arcs -ftest-coverage -DYAC_CODE_COVERAGE_TEST
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
@@ -518,8 +516,7 @@ test_levante_gcc:
     AWK_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
     CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
@@ -580,8 +577,7 @@ test_levante_gcc_O3:
     AWK_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
     CFLAGS: -O3 -g -Wall -fsignaling-nans
     FCFLAGS: -O3 -g -Wall -ffpe-trap=invalid
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
@@ -609,8 +605,7 @@ test_levante_nvhpc:
     AWK_SCRIPT: '!/_pyx/ && !/diag_suppress/ && (/warning/ || /WARNING/ || /Warning/)'
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
@@ -638,8 +633,7 @@ test_levante_nag:
   variables:
     CFLAGS: -O0 -g -Wall
     FCFLAGS: -O0 -g -C=all
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
@@ -667,8 +661,7 @@ test_levante_intel:
   variables:
     CFLAGS: -O2 -g -Wall -no-vec -fp-trap=divzero
     FCFLAGS: -O2 -g -warn all,noerrors,nostderrors -fpe0
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
@@ -691,8 +684,7 @@ test_levante_intel_llvm:
     - .check_warnings
     - .check_untracked
   variables:
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
@@ -717,8 +709,7 @@ test_levante_gcc_long_double_64:
   variables:
     CFLAGS: -O0 -g -Wall -mlong-double-64
     FCFLAGS: -O0 -g -Wall
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
@@ -746,8 +737,7 @@ test_levante_gcc_disable_netcdf:
   variables:
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-netcdf
       --disable-silent-rules
@@ -774,8 +764,7 @@ test_levante_gcc_disable_fortran:
   variables:
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: >-
       --disable-fortran-bindings
       --disable-mpi-checks
       --disable-silent-rules
@@ -804,8 +793,7 @@ test_levante_gcc_disable_utils:
   variables:
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-openmp
       --disable-silent-rules
@@ -835,8 +823,7 @@ test_levante_gcc_openmp:
     CFLAGS: -O2 -g -Wall -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds
     OMP_NUM_THREADS: 4
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
@@ -865,8 +852,7 @@ test_levante_gcc_global_id_long:
     CFLAGS: -O2 -g -Wall -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds
     YAC_INT: long
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
       --enable-concurrent-mpi-tests
@@ -893,8 +879,7 @@ test_levante_gcc_core_only:
   variables:
     CFLAGS: -O0 -g -Wall
     FCFLAGS: -O0 -g -Wall
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: >-
       --disable-examples
       --disable-mci
       --disable-mpi-checks
@@ -923,8 +908,7 @@ test_levante_gcc_no_fyaml:
   variables:
     CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: >-
       --disable-examples
       --disable-mci
       --disable-mpi-checks
@@ -959,8 +943,7 @@ test_levante_gcc_install_mci:
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
     YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: >-
       --disable-mpi-checks
       --disable-silent-rules
       --prefix=${YAC_INSTALL_DIR}
@@ -989,8 +972,7 @@ test_levante_gcc_install_core_only:
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: >-
       --disable-examples
       --disable-mci
       --disable-mpi-checks
@@ -1019,8 +1001,7 @@ test_levante_gcc_distcheck:
     - .init_build_levante_gcc
     - .test
   variables:
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: >-
       --disable-deprecated
       --disable-examples
       --disable-fortran-bindings
@@ -1101,8 +1082,7 @@ test_macos_gcc:
   variables:
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
-    CONFIG_CMD: >-
-      ${CI_PROJECT_DIR}/configure
+    CONFIG_ARGS: >-
       --disable-silent-rules
       --enable-maintainer-mode
       --enable-option-checking=fatal
