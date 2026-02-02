@@ -57,6 +57,9 @@ stages:
   - document
   - publish
 
+default:
+  interruptible: true
+
 .dev_rules:
   rules:
     - if: $CI_PROJECT_ID == "413"
@@ -64,7 +67,6 @@ stages:
 check_license:
   stage: lint
   extends: .dev_rules
-  interruptible: true
   before_script:
     - python -m pip install --upgrade pip
     - python -m pip install reuse
@@ -83,7 +85,6 @@ check_license:
     FC: mpif90
     FCFLAGS: -O2 -g
   extends: .dev_rules
-  interruptible: true
 
 .init_build_levante:
   extends:
@@ -933,7 +934,6 @@ gen_doxy_html:
     TIME_LIMIT: "20:00"
   needs:
     - gen_cov_data
-  interruptible: true
   before_script:
     - !reference [.init_build_levante_gcc, before_script]
     - python3 -m venv gcovr
