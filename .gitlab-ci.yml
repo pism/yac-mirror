@@ -981,7 +981,7 @@ test_levante_gcc_distcheck:
       --enable-maintainer-mode=$${enable_maintainer_mode}
     BUILD_CMD: >-
       make distcheck DISTCHECK_CONFIGURE_FLAGS="
-      --disable-deprecated
+      --enable-deprecated
       --disable-silent-rules
       --enable-concurrent-mpi-tests
       --enable-examples
@@ -1009,29 +1009,6 @@ test_levante_gcc_distcheck:
       - "yac-*/**/config.log"
       - "**/test-suite.log"
     expire_in: 30min
-
-test_levante_gcc_distcheck_deprecated:
-  extends: test_levante_gcc_distcheck
-  variables:
-    BUILD_CMD: >-
-      make distcheck DISTCHECK_CONFIGURE_FLAGS="
-      --disable-silent-rules
-      --enable-concurrent-mpi-tests
-      --enable-deprecated
-      --enable-examples
-      --enable-fortran-bindings
-      --enable-maintainer-mode
-      --enable-mci
-      --enable-netcdf
-      --enable-option-checking=fatal
-      --enable-python-bindings
-      --enable-tools
-      --enable-utils
-      --with-fyaml-root=/sw/spack-levante/libfyaml-0.7.12-fvbhgo
-      --with-netcdf-root=/sw/spack-levante/netcdf-c-4.8.1-6qheqr
-      --with-yaxt-root=${YAXT_ROOT}
-      FC='${FC}'
-      FCFLAGS='${FCFLAGS}'"
 
 test_macos_gcc:
   needs:
