@@ -78,7 +78,6 @@ check_license:
     CXXFLAGS: -O2 -g
     FC: mpif90
     FCFLAGS: -O2 -g
-    AM_COLOR_TESTS: always
   extends: .dev_rules
   interruptible: true
 
@@ -346,7 +345,7 @@ include:
   variables:
     CONFIG_CMD: ${CI_PROJECT_DIR}/configure
     BUILD_CMD: make --output-sync=target check AM_COLOR_TESTS=no TESTS=
-    TEST_CMD: make --silent --keep-going check
+    TEST_CMD: make --silent --keep-going check AM_COLOR_TESTS=always
   script:
     - test -z "${CONFIG_CMD}" || eval "( set -x; test -f ./configure || ./autogen.sh; ${CONFIG_CMD} )"
     - test -z "${BUILD_CMD}" || eval "( set -x; ${BUILD_CMD}${BUILD_ERR_LOG:+" 2> >(tee '${BUILD_ERR_LOG}')"} )"
