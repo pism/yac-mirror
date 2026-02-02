@@ -316,11 +316,11 @@ include:
 .check_warnings:
   variables:
     AWK_SCRIPT: '/warning/ || /WARNING/ || /Warning/'
-    CHECK_WARNINGS_FILE: make.err
+    BUILD_ERR_LOG: build.err
   script:
-    - awk "$AWK_SCRIPT" $CHECK_WARNINGS_FILE > awk.out
+    - awk "$AWK_SCRIPT" "${BUILD_ERR_LOG}" > awk.out
     - "if [ -s awk.out ]; then cat awk.out; exit 166; fi"
-    - rm awk.out $CHECK_WARNINGS_FILE
+    - rm awk.out "${BUILD_ERR_LOG}"
 
 .check_untracked:
   script:
@@ -349,14 +349,14 @@ include:
     TEST_CMD: make --silent --keep-going check
   script:
     - test -z "${CONFIG_CMD}" || eval "( set -x; test -f ./configure || ./autogen.sh; ${CONFIG_CMD} )"
-    - test -z "${BUILD_CMD}" || eval "( set -x; ${BUILD_CMD}${CHECK_WARNINGS_FILE:+" 2> >(tee '${CHECK_WARNINGS_FILE}')"} )"
+    - test -z "${BUILD_CMD}" || eval "( set -x; ${BUILD_CMD}${BUILD_ERR_LOG:+" 2> >(tee '${BUILD_ERR_LOG}')"} )"
     - test -z "${TEST_CMD}" || eval "( set -x; ${TEST_CMD} )"
   artifacts:
     when: on_failure
     paths:
       - config.log
       - "**/test-suite.log"
-      - ${CHECK_WARNINGS_FILE}
+      - ${BUILD_ERR_LOG}
     expire_in: 30min
 
 build_image_debian_gcc_openmpi:
@@ -563,7 +563,7 @@ test_levante_gcc:
     when: on_failure
     paths:
       - "**/test-suite.log"
-      - ${CHECK_WARNINGS_FILE}
+      - ${BUILD_ERR_LOG}
       - config.log
       - example.log
     expire_in: 30min
@@ -689,7 +689,7 @@ test_levante_intel_llvm:
     when: on_failure
     paths:
       - config.log
-      - $CHECK_WARNINGS_FILE
+      - ${BUILD_ERR_LOG}
       - "**/test-suite.log"
     expire_in: 30min
 
@@ -733,7 +733,7 @@ test_levante_gcc_matrix:
     - echo "Running job $NAME"
     - test -f ./configure || ./autogen.sh
     - *configure_build_levante_gcc_script
-    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee "${BUILD_ERR_LOG}")
     - make --silent --keep-going check
     - !reference [.check_warnings, script]
     - !reference [.check_untracked, script]
@@ -763,7 +763,7 @@ test_levante_gcc_matrix_no_python:
     - echo "Running job $NAME"
     - test -f ./configure || ./autogen.sh
     - *configure_build_levante_gcc_script
-    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
+    - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee "${BUILD_ERR_LOG}")
     - make --silent --keep-going check
     - !reference [.check_warnings, script]
     - !reference [.check_untracked, script]
@@ -910,10 +910,9 @@ gen_doxy_html:
   variables:
     PLANTUML_JAR: '/usr/share/java/plantuml.jar'
     AWK_SCRIPT: '/warning/ && !/doc\/Doxyfile/ && !/doxygen -u/ && !/DOT_GRAPH_MAX_NODES/'
-    CHECK_WARNINGS_FILE: doxy.err
   script:
     - doxygen --version
-    - doxygen doc/Doxyfile 2> >(tee $CHECK_WARNINGS_FILE)
+    - doxygen doc/Doxyfile 2> >(tee "${BUILD_ERR_LOG}")
     - !reference [.check_warnings, script]
   artifacts:
     expire_in: 30min
