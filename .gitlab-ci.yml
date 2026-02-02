@@ -156,8 +156,6 @@ check_license:
 
 .init_build_levante_nag:
   extends: .init_build_levante
-  variables:
-    FCFLAGS: -O2 -g -gline -f2008 -C=all -nan -colour
   before_script:
     - !reference [.init_build_levante, before_script]
     - module load openmpi/4.1.6-nag-7.2
@@ -625,7 +623,7 @@ test_levante_nag:
     - .check_untracked
   variables:
     CFLAGS: -O0 -g -Wall
-    FCFLAGS: -O0 -g -C=all
+    FCFLAGS: -O0 -g -gline -f2008 -C=all -nan -colour
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.9.2-ytsqvg
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
