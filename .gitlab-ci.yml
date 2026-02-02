@@ -343,11 +343,11 @@ include:
 .test:
   stage: test
   variables:
-    YAXT_ROOT: null
-    NETCDF_ROOT: null
-    FYAML_ROOT: null
-    MTIME_ROOT: null
-    CONFIG_ARGS: null
+    YAXT_ROOT:
+    NETCDF_ROOT:
+    FYAML_ROOT:
+    MTIME_ROOT:
+    CONFIG_ARGS:
     BUILD_CMD: make --output-sync=target check AM_COLOR_TESTS=no TESTS=
     TEST_CMD: make --silent --keep-going check AM_COLOR_TESTS=always
   script:
@@ -408,7 +408,7 @@ test_debian_gcc_openmpi:
   variables:
     MAKEFLAGS: --jobs=8
     YAXT_ROOT: /opt/ci/yaxt
-    MTIME_ROOT: null
+    MTIME_ROOT:
     CONFIG_ARGS: >-
       --enable-python-bindings
   needs:
@@ -693,7 +693,7 @@ test_levante_gcc_long_double_64:
 test_levante_gcc_disable_netcdf:
   extends: .test_levante_gcc
   variables:
-    NETCDF_ROOT: null
+    NETCDF_ROOT:
     CONFIG_ARGS: >-
       --disable-netcdf
       --enable-concurrent-mpi-tests
@@ -744,7 +744,7 @@ test_levante_gcc_core_only:
   variables:
     CFLAGS: -O0 -g -Wall
     FCFLAGS: -O0 -g -Wall
-    MTIME_ROOT: null
+    MTIME_ROOT:
     CONFIG_ARGS: >-
       --disable-examples
       --disable-mci
@@ -761,7 +761,7 @@ test_levante_gcc_no_fyaml:
   variables:
     CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
-    FYAML_ROOT: null
+    FYAML_ROOT:
     CONFIG_ARGS: >-
       --disable-examples
       --disable-mci
@@ -780,13 +780,13 @@ test_levante_gcc_install_mci:
     CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
-    MTIME_ROOT: null
+    MTIME_ROOT:
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
     YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
     CONFIG_ARGS: >-
       --prefix=${YAC_INSTALL_DIR}
     BUILD_CMD: make --output-sync=target install
-    TEST_CMD: null
+    TEST_CMD:
   script:
     - !reference [.test, script]
     - |
@@ -807,7 +807,7 @@ test_levante_gcc_install_core_only:
     CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
-    MTIME_ROOT: null
+    MTIME_ROOT:
     YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
     CONFIG_ARGS: >-
       --disable-examples
@@ -816,7 +816,7 @@ test_levante_gcc_install_core_only:
       --disable-utils
       --prefix=${YAC_INSTALL_DIR}
     BUILD_CMD: make --output-sync=target install
-    TEST_CMD: null
+    TEST_CMD:
   script:
     - !reference [.test, script]
     - |
