@@ -128,6 +128,8 @@ typedef YAC_INT yac_int;
             This will exclude a process from later collective YAC-calls.
     @remark \ref yac_cget_mpi_handshake_group_name allows to query the
             \ref mpi_handshake_group_name internally used by YAC.
+    @remark The user is responsible for free the MPI communicators returned
+            by this routine.
 */
      void yac_cmpi_handshake( MPI_Comm comm,
                               size_t n,
@@ -490,6 +492,8 @@ typedef YAC_INT yac_int;
      @param[in]  comp_id   local component ID (from yac_cdef_comp),
                            handle to the component struct
      @param[out] comp_comm component communicator
+     @remark The user is responsible for free the MPI communicator returned
+             by this routine.
 
 */
      void yac_cget_comp_comm ( int comp_id,
@@ -508,6 +512,8 @@ typedef YAC_INT yac_int;
              components
      @remark this call is collective for all processes in the provided
              components
+     @remark The user is responsible for free the MPI communicator returned
+             by this routine.
 */
      void yac_cget_comps_comm ( const char ** comp_names,
                                 int num_comps,
@@ -524,6 +530,8 @@ typedef YAC_INT yac_int;
              components
      @remark this call is collective for all processes in the provided
              components
+     @remark The user is responsible for free the MPI communicator returned
+             by this routine.
 */
      void yac_cget_comps_comm_instance ( int yac_instance_id,
                                          const char ** comp_names,
