@@ -398,29 +398,12 @@ check_license:
 
 .test:
   stage: test
+  extends: .configure_yac
   variables:
-    YAXT_ROOT:
-    NETCDF_ROOT:
-    FYAML_ROOT:
-    MTIME_ROOT:
-    PYTHON_ROOT:
-    CONFIG_ARGS:
     BUILD_CMD: make --output-sync=target check AM_COLOR_TESTS=no TESTS=
     TEST_CMD: make --silent --keep-going check AM_COLOR_TESTS=always
   script:
-    - |
-      # Configuring...
-      (
-        set -u
-        default_args='--disable-mpi-checks --disable-silent-rules --enable-option-checking=fatal'
-        test -z "${YAXT_ROOT-}" || default_args="${default_args-} --with-yaxt-root='${YAXT_ROOT}'"
-        test -z "${NETCDF_ROOT-}" || default_args="${default_args-} --enable-netcdf --with-netcdf-root='${NETCDF_ROOT}'"
-        test -z "${FYAML_ROOT-}" || default_args="${default_args-} --with-fyaml-root='${FYAML_ROOT}'"
-        test -z "${MTIME_ROOT-}" || default_args="${default_args-} --with-external-mtime --with-mtime-root='${MTIME_ROOT}'"
-        test -z "${PYTHON_ROOT-}" || default_args="${default_args-} --enable-python-bindings PYTHON='${PYTHON_ROOT}/bin/python3'"
-        test -f "${CI_PROJECT_DIR}/configure" || ( set -x; "${CI_PROJECT_DIR}/autogen.sh" )
-        eval "( set -x; '${CI_PROJECT_DIR}/configure' ${default_args-} ${CONFIG_ARGS-} )"
-      )
+    - !reference [.configure_yac, script]
     - test -z "${BUILD_CMD}" || eval "( set -x; ${BUILD_CMD}${BUILD_ERR_LOG:+" 2> >(tee '${BUILD_ERR_LOG}')"} )"
     - test -z "${TEST_CMD}" || eval "( set -x; ${TEST_CMD} )"
   artifacts:
@@ -464,8 +447,8 @@ test_debian_gcc_openmpi:
   tags:
     - docker-any-image, dkrz
   variables:
+    YAC_ENABLE_PYTHON_BINDINGS: true
     YAXT_ROOT: /opt/ci/yaxt
-    MTIME_ROOT:
     PYTHON_ROOT: /opt/ci/python
   needs:
     - job: check_license
@@ -552,14 +535,14 @@ gen_cov_data:
     - .init_build_levante_gcc
     - .test
   variables:
-    CFLAGS: -O0 -g -fprofile-arcs -ftest-coverage -DYAC_CODE_COVERAGE_TEST
-    FCFLAGS: -O0 -g -fprofile-arcs -ftest-coverage -DYAC_CODE_COVERAGE_TEST
+    YAC_ENABLE_PYTHON_BINDINGS: false
+    YAC_ENABLE_CONCURRENT_MPI_TESTS: true
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
-    CONFIG_ARGS: >-
-      --enable-concurrent-mpi-tests
+    CFLAGS: -O0 -g -fprofile-arcs -ftest-coverage -DYAC_CODE_COVERAGE_TEST
+    FCFLAGS: -O0 -g -fprofile-arcs -ftest-coverage -DYAC_CODE_COVERAGE_TEST
   artifacts:
     when: always
     paths:
@@ -575,6 +558,8 @@ gen_cov_data:
     - .check_warnings
     - .check_untracked
   variables:
+    YAC_ENABLE_CONCURRENT_MPI_TESTS: true
+    YAC_ENABLE_PYTHON_BINDINGS: true
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
@@ -583,7 +568,6 @@ gen_cov_data:
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     PYTHON_ROOT: ${PYTHON_INSTALL_DIR}
   script:
-    - CONFIG_ARGS="--enable-concurrent-mpi-tests ${CONFIG_ARGS-}"
     - !reference [.test, script]
     - !reference [.check_warnings, script]
     - !reference [.check_untracked, script]
@@ -654,13 +638,13 @@ test_levante_nvhpc:
     - .init_build_levante_nvhpc
     - .test_levante
   variables:
+    YAC_EXTRA_CONFIGURE_ARGS: >-
+      --with-external-lapack=fortran
+      yac_cv_fc_is_contiguous_works=yes
     # Suppress warning when compiling the generated src/core_pyx.c and yac_pyx.c
     # (together with remarks that the warnings can be suppressed with
     # the --diag_suppress compiler flag):
     AWK_SCRIPT: '!/_pyx/ && !/diag_suppress/ && (/warning/ || /WARNING/ || /Warning/)'
-    CONFIG_ARGS: >-
-      --with-external-lapack=fortran
-      yac_cv_fc_is_contiguous_works=yes
 
 test_levante_nag:
   needs:
@@ -672,8 +656,8 @@ test_levante_nag:
     CFLAGS: -O0 -g -Wall
     FCFLAGS: -O0 -g -gline -f2008 -C=all -nan -colour
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.9.2-ytsqvg
-    PYTHON_ROOT:
-    CONFIG_ARGS: >-
+    YAC_ENABLE_PYTHON_BINDINGS: false
+    YAC_EXTRA_CONFIGURE_ARGS: >-
       --with-external-lapack=fortran
       --with-fortran-lapack-lib=/sw/spack-levante/netlib-lapack-3.9.1-krseg4/lib64
 
@@ -685,9 +669,9 @@ test_levante_intel:
     - .init_build_levante_intel
     - .test_levante
   variables:
+    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
     CFLAGS: -O2 -g -Wall -no-vec -fp-trap=divzero
     FCFLAGS: -O2 -g -warn all,noerrors,nostderrors -fpe0
-    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
 
 test_levante_intel_llvm:
   needs:
@@ -697,9 +681,9 @@ test_levante_intel_llvm:
     - .init_build_levante_intel_llvm
     - .test_levante
   variables:
+    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
     CFLAGS: -O3 -g -Wall -fp-model=strict
     FCFLAGS: -O3 -g -fpe0 -fp-model=strict
-    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
 
 test_levante_gcc_long_double_64:
   extends: .test_levante_gcc
@@ -710,50 +694,50 @@ test_levante_gcc_long_double_64:
 test_levante_gcc_disable_netcdf:
   extends: .test_levante_gcc
   variables:
+    YAC_ENABLE_NETCDF: false
     NETCDF_ROOT:
-    CONFIG_ARGS: --disable-netcdf
 
 test_levante_gcc_disable_fortran:
   extends: .test_levante_gcc
   variables:
-    CONFIG_ARGS: --disable-fortran-bindings
+    YAC_ENABLE_FORTRAN_BINDINGS: false
+    FC: false
 
 test_levante_gcc_disable_utils:
   extends: .test_levante_gcc
   variables:
-    CONFIG_ARGS: >-
-      --disable-openmp
-      --disable-utils
+    YAC_ENABLE_UTILS: false
 
 test_levante_gcc_openmp:
   extends: .test_levante_gcc
   variables:
+    YAC_ENABLE_OPENMP: true
     CFLAGS: -O2 -g -Wall -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds
     OMP_NUM_THREADS: 4
-    CONFIG_ARGS: --enable-openmp
 
 test_levante_gcc_global_id_long:
   extends: .test_levante_gcc
   variables:
+    YAC_EXTRA_CONFIGURE_ARGS: YAC_INT=long
     CFLAGS: -O2 -g -Wall -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds
-    YAC_INT: long
 
 test_levante_gcc_core_only:
   extends: .test_levante_gcc
   needs:
     - build_externals_levante_gcc
   variables:
+    YAC_ENABLE_MCI: false
+    YAC_ENABLE_UTILS: false
+    YAC_ENABLE_EXAMPLES: false
+    YAC_ENABLE_TOOLS: false
+    YAC_ENABLE_PYTHON_BINDINGS: false
+    MTIME_ROOT:
+    FYAML_ROOT:
+    PYTHON_ROOT:
     CFLAGS: -O0 -g -Wall
     FCFLAGS: -O0 -g -Wall
-    MTIME_ROOT:
-    PYTHON_ROOT:
-    CONFIG_ARGS: >-
-      --disable-examples
-      --disable-mci
-      --disable-tools
-      --disable-utils
 
 # Ensure that libfyaml is not required if building without MCI.
 # See https://gitlab.dkrz.de/YAC/YAC-dev/-/issues/203 for details.
@@ -762,16 +746,16 @@ test_levante_gcc_no_fyaml:
   needs:
     - build_externals_levante_gcc
   variables:
-    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
-    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
+    YAC_ENABLE_MCI: false
+    YAC_ENABLE_UTILS: true
+    YAC_ENABLE_EXAMPLES: false
+    YAC_ENABLE_TOOLS: true
+    YAC_ENABLE_PYTHON_BINDINGS: false
+    MTIME_ROOT:
     FYAML_ROOT:
     PYTHON_ROOT:
-    CONFIG_ARGS: >-
-      --disable-examples
-      --disable-mci
-      --disable-python-bindings
-      --enable-tools
-      --enable-utils
+    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
+    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
 
 test_levante_gcc_install_mci:
   needs:
@@ -780,14 +764,15 @@ test_levante_gcc_install_mci:
     - .init_build_levante_gcc
     - .test
   variables:
-    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
-    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
+    YAC_ENABLE_MCI: true
+    YAC_ENABLE_NETCDF: false
+    YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
+    YAC_EXTRA_CONFIGURE_ARGS: --prefix='${YAC_INSTALL_DIR}'
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     MTIME_ROOT:
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
-    YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
-    CONFIG_ARGS: >-
-      --prefix=${YAC_INSTALL_DIR}
+    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
+    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
     BUILD_CMD: make --output-sync=target install
     TEST_CMD:
   script:
@@ -807,17 +792,18 @@ test_levante_gcc_install_core_only:
     - .init_build_levante_gcc
     - .test
   variables:
-    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
-    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
+    YAC_ENABLE_MCI: false
+    YAC_ENABLE_UTILS: false
+    YAC_ENABLE_EXAMPLES: false
+    YAC_ENABLE_TOOLS: false
+    YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
+    YAC_EXTRA_CONFIGURE_ARGS: --prefix='${YAC_INSTALL_DIR}'
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     MTIME_ROOT:
-    YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
-    CONFIG_ARGS: >-
-      --disable-examples
-      --disable-mci
-      --disable-tools
-      --disable-utils
-      --prefix=${YAC_INSTALL_DIR}
+    FYAML_ROOT:
+    PYTHON_ROOT:
+    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
+    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
     BUILD_CMD: make --output-sync=target install
     TEST_CMD:
   script:
@@ -895,14 +881,13 @@ test_macos_gcc:
     - .check_warnings
     - .check_untracked
   variables:
-    CFLAGS: -O2 -g -Wall
-    FCFLAGS: -O2 -g -Wall
+    YAC_EXTRA_CONFIGURE_ARGS: --with-external-lapack=fortran
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     NETCDF_ROOT: /opt/local
     FYAML_ROOT: /opt/local
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
-    CONFIG_ARGS: >-
-      --with-external-lapack=fortran
+    CFLAGS: -O2 -g -Wall
+    FCFLAGS: -O2 -g -Wall
     BUILD_CMD: make check AM_COLOR_TESTS=no TESTS=
   script:
     - !reference [.test, script]
