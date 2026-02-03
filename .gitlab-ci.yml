@@ -817,35 +817,24 @@ test_levante_gcc_install_core_only:
       )
 
 test_levante_gcc_distcheck:
-  stage: test
-  needs:
-    - build_externals_levante_gcc
-    - setup_python_levante_gcc
-  extends: .init_build_levante_gcc
+  extends: .test_levante_gcc
   variables:
-    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
-    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
-    FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
-    PYTHON_ROOT: ${PYTHON_INSTALL_DIR}
-  script:
-    - enable_maintainer_mode='no'
-    - test -f ./configure || { ./autogen.sh && enable_maintainer_mode='yes'; }
-    - >-
-      "${CI_PROJECT_DIR}/configure"
+    YAC_ENABLE_OPENMP: false
+    YAC_ENABLE_MCI: false
+    YAC_ENABLE_UTILS: false
+    YAC_ENABLE_EXAMPLES: false
+    YAC_ENABLE_TOOLS: false
+    YAC_ENABLE_CONCURRENT_MPI_TESTS: false
+    YAC_ENABLE_NETCDF: false
+    YAC_ENABLE_FORTRAN_BINDINGS: false
+    YAC_ENABLE_PYTHON_BINDINGS: false
+    YAC_EXTRA_CONFIGURE_ARGS: >-
       --disable-deprecated
-      --disable-examples
-      --disable-fortran-bindings
-      --disable-mci
-      --disable-mpi-checks
-      --disable-netcdf
-      --disable-python-bindings
-      --disable-tools
-      --disable-utils
-      --enable-maintainer-mode="${enable_maintainer_mode}"
-      --enable-option-checking=fatal
-      --with-yaxt-root="${YAXT_ROOT}"
-    - >-
+      --enable-maintainer-mode='$${enable_maintainer_mode}'
+    BUILD_CMD:
+    TEST_CMD: >-
       make distcheck DISTCHECK_CONFIGURE_FLAGS="
+      --disable-dependency-tracking
       --disable-maintainer-mode
       --disable-silent-rules
       --enable-concurrent-mpi-tests
@@ -853,7 +842,9 @@ test_levante_gcc_distcheck:
       --enable-examples
       --enable-fortran-bindings
       --enable-mci
+      --enable-mpi-checks
       --enable-netcdf
+      --enable-openmp
       --enable-option-checking=fatal
       --enable-python-bindings
       --enable-tools
@@ -861,9 +852,14 @@ test_levante_gcc_distcheck:
       --with-fyaml-root='${FYAML_ROOT}'
       --with-netcdf-root='${NETCDF_ROOT}'
       --with-yaxt-root='${YAXT_ROOT}'
+      --without-external-lapack
+      --without-external-mtime
       FC='${FC}'
       FCFLAGS='${FCFLAGS}'
       PYTHON='${PYTHON_ROOT}/bin/python3'"
+  script:
+    - test -f ./configure && enable_maintainer_mode='no' || enable_maintainer_mode='yes'
+    - !reference [.test, script]
   artifacts:
     when: on_failure
     paths:
