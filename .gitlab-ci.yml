@@ -352,6 +352,7 @@ check_license:
     YAC_ENABLE_NETCDF: true
     YAC_ENABLE_FORTRAN_BINDINGS: true
     YAC_ENABLE_PYTHON_BINDINGS: false
+    YAC_WITH_EXTERNAL_LAPACK: false
     # Installation prefixes of the dependencies:
     YAXT_ROOT:
     NETCDF_ROOT:
@@ -392,6 +393,11 @@ check_license:
         } || {
           args="${args} --disable-python-bindings"
         }
+        case ${YAC_WITH_EXTERNAL_LAPACK:-false} in
+          false|no) args="${args} --without-external-lapack" ;;
+          mkl|lapacke|atlas|clapack|fortran) args="${args} --with-external-lapack='${YAC_WITH_EXTERNAL_LAPACK}'" ;;
+          *) : ;;
+        esac
         test -f "${CI_PROJECT_DIR}/configure" || ( set -x; "${CI_PROJECT_DIR}/autogen.sh" )
         eval "( set -x; '${CI_PROJECT_DIR}/configure' ${args} ${YAC_EXTRA_CONFIGURE_ARGS-} )"
       )
@@ -448,6 +454,7 @@ test_debian_gcc_openmpi:
     - docker-any-image, dkrz
   variables:
     YAC_ENABLE_PYTHON_BINDINGS: true
+    YAC_WITH_EXTERNAL_LAPACK: fortran
     YAXT_ROOT: /opt/ci/yaxt
     PYTHON_ROOT: /opt/ci/python
   needs:
@@ -556,6 +563,7 @@ setup_python_levante_intel_llvm:
     - build_externals_levante_gcc
     - setup_python_levante_gcc
   variables:
+    YAC_WITH_EXTERNAL_LAPACK: mkl
     CFLAGS: -O2 -g -Wall -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
 
@@ -636,9 +644,8 @@ test_levante_nvhpc:
     - build_externals_levante_nvhpc
     - setup_python_levante_nvhpc
   variables:
-    YAC_EXTRA_CONFIGURE_ARGS: >-
-      --with-external-lapack=fortran
-      yac_cv_fc_is_contiguous_works=yes
+    YAC_WITH_EXTERNAL_LAPACK: fortran
+    YAC_EXTRA_CONFIGURE_ARGS: yac_cv_fc_is_contiguous_works=yes
     # Suppress warning when compiling the generated src/core_pyx.c and yac_pyx.c
     # (together with remarks that the warnings can be suppressed with
     # the --diag_suppress compiler flag):
@@ -652,8 +659,8 @@ test_levante_nag:
     - build_externals_levante_nag
   variables:
     YAC_ENABLE_PYTHON_BINDINGS: false
+    YAC_WITH_EXTERNAL_LAPACK: fortran
     YAC_EXTRA_CONFIGURE_ARGS: >-
-      --with-external-lapack=fortran
       --with-fortran-lapack-lib=/sw/spack-levante/netlib-lapack-3.9.1-krseg4/lib64
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.9.2-ytsqvg
     CFLAGS: -O0 -g -Wall
@@ -667,6 +674,7 @@ test_levante_intel:
     - build_externals_levante_intel
     - setup_python_levante_intel
   variables:
+    YAC_WITH_EXTERNAL_LAPACK: mkl
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
     CFLAGS: -O2 -g -Wall -no-vec -fp-trap=divzero
     FCFLAGS: -O2 -g -warn all,noerrors,nostderrors -fpe0
@@ -679,6 +687,7 @@ test_levante_intel_llvm:
     - build_externals_levante_intel_llvm
     - setup_python_levante_intel_llvm
   variables:
+    YAC_WITH_EXTERNAL_LAPACK: mkl
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
     CFLAGS: -O3 -g -Wall -fp-model=strict
     FCFLAGS: -O3 -g -fpe0 -fp-model=strict
@@ -728,11 +737,14 @@ test_levante_gcc_core_only:
     YAC_ENABLE_NETCDF: false
     YAC_ENABLE_PYTHON_BINDINGS: false
     YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
+    YAC_WITH_EXTERNAL_LAPACK: false
     YAC_EXTRA_CONFIGURE_ARGS: --prefix='${YAC_INSTALL_DIR}'
     NETCDF_ROOT:
     MTIME_ROOT:
     FYAML_ROOT:
     PYTHON_ROOT:
+    # Ignore warnings from the bundled clapack:
+    AWK_SCRIPT: '!/^(BLAS|F2CLIBS|INSTALL|SRC)/ && /warning/ || /WARNING/ || /Warning/'
   script:
     - !reference [.test_levante_gcc, script]
     - make --output-sync=target install
@@ -771,6 +783,7 @@ test_levante_gcc_install_mci:
     YAC_ENABLE_NETCDF: false
     YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
     YAC_EXTRA_CONFIGURE_ARGS: --prefix='${YAC_INSTALL_DIR}'
+    YAC_WITH_EXTERNAL_LAPACK: false
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     MTIME_ROOT:
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
@@ -847,7 +860,7 @@ test_macos_gcc:
     - .check_warnings
     - .check_untracked
   variables:
-    YAC_EXTRA_CONFIGURE_ARGS: --with-external-lapack=fortran
+    YAC_WITH_EXTERNAL_LAPACK: fortran
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     NETCDF_ROOT: /opt/local
     FYAML_ROOT: /opt/local
