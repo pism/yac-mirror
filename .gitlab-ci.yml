@@ -773,24 +773,25 @@ test_levante_gcc_no_fyaml:
     PYTHON_ROOT:
 
 test_levante_gcc_install_mci:
+  extends: .test_levante_gcc
   needs:
     - build_externals_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .test
   variables:
     YAC_ENABLE_MCI: true
+    YAC_ENABLE_UTILS: true
+    YAC_ENABLE_EXAMPLES: false
+    YAC_ENABLE_TOOLS: false
     YAC_ENABLE_NETCDF: false
+    YAC_ENABLE_PYTHON_BINDINGS: false
+    YAC_WITH_EXTERNAL_LAPACK: false
     YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
     YAC_EXTRA_CONFIGURE_ARGS: --prefix='${YAC_INSTALL_DIR}'
-    YAC_WITH_EXTERNAL_LAPACK: false
-    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     MTIME_ROOT:
-    FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
-    BUILD_CMD: make --output-sync=target install
+    BUILD_CMD:
     TEST_CMD:
   script:
     - !reference [.test, script]
+    - make --output-sync=target install
     - |
       # test the installation
       (
