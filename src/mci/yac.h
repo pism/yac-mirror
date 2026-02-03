@@ -2031,6 +2031,8 @@ typedef YAC_INT yac_int;
                                                            [nbr_points]
      @param[out] info               - returned info
      @param[out] ierror             - returned error
+     @remark This operation does not wait until the data has been received.
+     @remark Once this routine returns that user can access @p send_field.
 */
 
      void yac_cput_ ( int const field_id,
@@ -2049,6 +2051,8 @@ typedef YAC_INT yac_int;
                                                            [nbr_points]
      @param[out] info               - returned info
      @param[out] ierror             - returned error
+     @remark This operation does not wait until the data has been received.
+     @remark Once this routine returns that user can access @p send_field.
 */
 
      void yac_cput ( int const field_id,
@@ -2075,6 +2079,9 @@ typedef YAC_INT yac_int;
                                                                [nbr_points]
      @param[out] info               - returned info
      @param[out] ierror             - returned error
+     @remark This operation does not wait until the data has been received.
+     @remark Once this routine returns that user can access @p send_field and
+             @p send_frac_mask.
 */
 
      void yac_cput_frac_ ( int const field_id,
@@ -2098,6 +2105,9 @@ typedef YAC_INT yac_int;
                                                                [nbr_points]
      @param[out] info               - returned info
      @param[out] ierror             - returned error
+     @remark This operation does not wait until the data has been received.
+     @remark Once this routine returns that user can access @p send_field and
+             @p send_frac_mask.
 */
 
      void yac_cput_frac ( int const field_id,
@@ -2118,6 +2128,8 @@ typedef YAC_INT yac_int;
                                                            [nbr_points]
      @param[out] info               - returned info
      @param[out] ierror             - returned error
+     @remark This operation does not wait until the data has been received.
+     @remark Once this routine returns that user can access @p send_field.
 */
 
      void yac_cput_ptr_ ( int const field_id,
@@ -2140,6 +2152,9 @@ typedef YAC_INT yac_int;
                                                                [nbr_points]
      @param[out] info               - returned info
      @param[out] ierror             - returned error
+     @remark This operation does not wait until the data has been received.
+     @remark Once this routine returns that user can access @p send_field and
+             @p send_frac_mask.
 */
 
      void yac_cput_frac_ptr_ ( int const field_id,
