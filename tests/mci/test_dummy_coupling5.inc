@@ -365,6 +365,9 @@
             IF (is_even_timestep .AND. send_action == YAC_ACTION_NONE) THEN
               CALL yac_fupdate(field_ids(2,i))
               send_info = YAC_ACTION_NONE
+            ELSE IF (is_even_timestep .AND. send_action == YAC_ACTION_OUT_OF_BOUND) THEN
+              CALL yac_fupdate(field_ids(2,i))
+              send_info = YAC_ACTION_OUT_OF_BOUND
             ELSE
               CALL yac_fput( &
                 field_ids(2,i), 1, collection_size, send_field, send_info, ierror)
@@ -374,6 +377,9 @@
             IF (is_even_timestep .AND. recv_action == YAC_ACTION_NONE) THEN
               CALL yac_fupdate(field_ids(1,i))
               recv_info = YAC_ACTION_NONE
+            ELSE IF (is_even_timestep .AND. recv_action == YAC_ACTION_OUT_OF_BOUND) THEN
+              CALL yac_fupdate(field_ids(1,i))
+              recv_info = YAC_ACTION_OUT_OF_BOUND
             ELSE
               CALL yac_fget( &
                 field_ids(1,i), collection_size, recv_field, recv_info, ierror)

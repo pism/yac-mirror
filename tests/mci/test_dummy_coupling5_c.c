@@ -300,6 +300,9 @@ int main(int argc, char** argv) {
             if (is_even_timestep && (send_action == YAC_ACTION_NONE)) {
               yac_cupdate(field_ids[i][1]);
               send_info = YAC_ACTION_NONE;
+            } else if (is_even_timestep && (send_action == YAC_ACTION_OUT_OF_BOUND)) {
+              yac_cupdate(field_ids[i][1]);
+              send_info = YAC_ACTION_OUT_OF_BOUND;
             } else {
               yac_cput(
                 field_ids[i][1], collection_size, send_field_collection_data,
@@ -310,6 +313,9 @@ int main(int argc, char** argv) {
             if (is_even_timestep && (recv_action == YAC_ACTION_NONE)) {
               yac_cupdate(field_ids[i][0]);
               recv_info = YAC_ACTION_NONE;
+            } else if (is_even_timestep && (recv_action == YAC_ACTION_OUT_OF_BOUND)) {
+              yac_cupdate(field_ids[i][0]);
+              recv_info = YAC_ACTION_OUT_OF_BOUND;
             } else {
               yac_cget(
                 field_ids[i][0], collection_size, recv_field_collection_data,

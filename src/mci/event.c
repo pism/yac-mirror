@@ -184,12 +184,13 @@ enum yac_action_type yac_event_check ( struct event * event ) {
   /* Return value action:
      --------------------
 
-     action = 0  : no action to be performed
-     action = 1  : time operation required (only put)
-     action = 2  : coupling action required
-     action = 3  : restart file needs to be written
-     action = 4-7: last put/get for restart
-     action = 8  : date is out of bound, beyond restart
+     action = 0  : no action to be performed            (NONE)
+     action = 1  : time operation required (only put)   (REDUCTION)
+     action = 2  : coupling action required             (COUPLING)
+     action = 3  : restart file needs to be written     (RESTART)
+     action = 8  : date is out of bound, beyond restart (OUT_OF_BOUND)
+
+     action = 4-7: last put/get for restart             (not used here)
 
      -------------------------------------------------------------------- */
 
@@ -248,6 +249,12 @@ enum yac_action_type yac_event_check ( struct event * event ) {
       action = (event->time_operation == TIME_NONE)?NONE:REDUCTION;
     }
   }
+
+  YAC_ASSERT(
+    (action == NONE) || (action == REDUCTION) ||
+    (action == COUPLING) || (action == RESTART) ||
+    (action == OUT_OF_BOUND),
+    "ERROR(yac_event_check): computed action is invalid")
 
   event->action = action;
   return action;

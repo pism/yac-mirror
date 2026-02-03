@@ -2399,7 +2399,7 @@ void yac_cget_action(int field_id, int * action) {
     }
     case(TARGET): {
 
-      enum yac_action_type event_action =
+      const enum yac_action_type event_action =
         yac_event_check(yac_get_coupling_field_get_op_event(cpl_field));
       *action = (int)((event_action == RESTART)?GET_FOR_RESTART:event_action);
       break;
@@ -2431,16 +2431,20 @@ const char* yac_cget_field_datetime(int field_id){
 static inline void yac_cupdate_(
   struct coupling_field * cpl_field, struct event * event, int is_source) {
 
-  enum yac_action_type curr_event = yac_event_check(event);
-  UNUSED(curr_event); // avoids compiler warning in case YAC_ASSERT_F does
-                      // not evaluate "curr_event"
+  const enum yac_action_type action = yac_event_check(event);
+
   YAC_ASSERT_F(
-    (curr_event == NONE) || (curr_event == OUT_OF_BOUND),
+    (action == NONE) || (action == OUT_OF_BOUND),
     "ERROR(yac_cupdate): current action of %s field \"%s\" of "
-    "componente \"%s\" is not YAC_ACTION_NONE",
+    "componente \"%s\" is not YAC_ACTION_NONE or YAC_ACTION_OUT_OF_BOUND",
     ((is_source)?"source":"target"), yac_get_coupling_field_name(cpl_field),
     yac_get_coupling_field_comp_name(cpl_field))
   yac_event_update(event);
+
+  if ( action == OUT_OF_BOUND ) {
+      fputs("WARNING: YAC update action is beyond end of run date!\n", stderr);
+      fputs("WARNING: YAC update action is beyond end of run date!\n", stdout);
+  }
 }
 
 void yac_cupdate(int field_id) {
@@ -2594,7 +2598,7 @@ static void * yac_cget_pre_processing(
      -------------------------------------------------------------------- */
 
   struct event * event = yac_get_coupling_field_get_op_event(cpl_field);
-  enum yac_action_type action = yac_event_check(event);
+  const enum yac_action_type action = yac_event_check(event);
   *info = (int)((action == RESTART)?GET_FOR_RESTART:action);
 
   /* --------------------------------------------------------------------
@@ -3313,7 +3317,7 @@ static void * yac_cput_pre_processing(
 
   struct event * event =
     yac_get_coupling_field_put_op_event(cpl_field, put_idx);
-  enum yac_action_type action = yac_event_check(event);
+  const enum yac_action_type action = yac_event_check(event);
   *info = (int)((action == RESTART)?PUT_FOR_RESTART:action);
 
   /* ------------------------------------------------------------------
