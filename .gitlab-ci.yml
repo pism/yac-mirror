@@ -549,12 +549,15 @@ setup_python_levante_intel_llvm:
     - !reference [.check_untracked, script]
 
 .test_levante_gcc:
-  needs:
-    - build_externals_levante_gcc
-    - setup_python_levante_gcc
   extends:
     - .init_build_levante_gcc
     - .test_levante
+  needs:
+    - build_externals_levante_gcc
+    - setup_python_levante_gcc
+  variables:
+    CFLAGS: -O2 -g -Wall -fsignaling-nans
+    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
 
 gen_cov_data:
   extends: .test_levante_gcc
@@ -578,8 +581,8 @@ gen_cov_data:
 test_levante_gcc:
   extends: .test_levante_gcc
   variables:
-    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
-    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
+    # Catch all possible compiler warnings:
+    CFLAGS: -O2 -g -Wall -fsignaling-nans -Wextra -Wpedantic
     # -Wextra -Wpedantic trigger warnings when compiling the generated src/core_pyx.c and yac_pyx.c:
     AWK_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
   script:
@@ -623,15 +626,15 @@ test_levante_gcc_O3:
   extends: .test_levante_gcc
   variables:
     CFLAGS: -O3 -g -Wall -fsignaling-nans
-    FCFLAGS: -O3 -g -Wall -ffpe-trap=invalid
+    FCFLAGS: -O3 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
 
 test_levante_nvhpc:
-  needs:
-    - build_externals_levante_nvhpc
-    - setup_python_levante_nvhpc
   extends:
     - .init_build_levante_nvhpc
     - .test_levante
+  needs:
+    - build_externals_levante_nvhpc
+    - setup_python_levante_nvhpc
   variables:
     YAC_EXTRA_CONFIGURE_ARGS: >-
       --with-external-lapack=fortran
@@ -642,39 +645,39 @@ test_levante_nvhpc:
     AWK_SCRIPT: '!/_pyx/ && !/diag_suppress/ && (/warning/ || /WARNING/ || /Warning/)'
 
 test_levante_nag:
-  needs:
-    - build_externals_levante_nag
   extends:
     - .init_build_levante_nag
     - .test_levante
+  needs:
+    - build_externals_levante_nag
   variables:
-    CFLAGS: -O0 -g -Wall
-    FCFLAGS: -O0 -g -gline -f2008 -C=all -nan -colour
-    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.9.2-ytsqvg
     YAC_ENABLE_PYTHON_BINDINGS: false
     YAC_EXTRA_CONFIGURE_ARGS: >-
       --with-external-lapack=fortran
       --with-fortran-lapack-lib=/sw/spack-levante/netlib-lapack-3.9.1-krseg4/lib64
+    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.9.2-ytsqvg
+    CFLAGS: -O0 -g -Wall
+    FCFLAGS: -O0 -g -gline -f2008 -C=all -nan -colour
 
 test_levante_intel:
-  needs:
-    - build_externals_levante_intel
-    - setup_python_levante_intel
   extends:
     - .init_build_levante_intel
     - .test_levante
+  needs:
+    - build_externals_levante_intel
+    - setup_python_levante_intel
   variables:
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
     CFLAGS: -O2 -g -Wall -no-vec -fp-trap=divzero
     FCFLAGS: -O2 -g -warn all,noerrors,nostderrors -fpe0
 
 test_levante_intel_llvm:
-  needs:
-    - build_externals_levante_intel_llvm
-    - setup_python_levante_intel_llvm
   extends:
     - .init_build_levante_intel_llvm
     - .test_levante
+  needs:
+    - build_externals_levante_intel_llvm
+    - setup_python_levante_intel_llvm
   variables:
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
     CFLAGS: -O3 -g -Wall -fp-model=strict
@@ -683,8 +686,7 @@ test_levante_intel_llvm:
 test_levante_gcc_long_double_64:
   extends: .test_levante_gcc
   variables:
-    CFLAGS: -O0 -g -Wall -mlong-double-64
-    FCFLAGS: -O0 -g -Wall
+    CFLAGS: -O2 -g -Wall -fsignaling-nans -mlong-double-64
 
 test_levante_gcc_disable_netcdf:
   extends: .test_levante_gcc
@@ -707,16 +709,12 @@ test_levante_gcc_openmp:
   extends: .test_levante_gcc
   variables:
     YAC_ENABLE_OPENMP: true
-    CFLAGS: -O2 -g -Wall -fsignaling-nans
-    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds
     OMP_NUM_THREADS: 4
 
 test_levante_gcc_global_id_long:
   extends: .test_levante_gcc
   variables:
     YAC_EXTRA_CONFIGURE_ARGS: YAC_INT=long
-    CFLAGS: -O2 -g -Wall -fsignaling-nans
-    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds
 
 test_levante_gcc_core_only:
   extends: .test_levante_gcc
@@ -735,8 +733,6 @@ test_levante_gcc_core_only:
     MTIME_ROOT:
     FYAML_ROOT:
     PYTHON_ROOT:
-    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
-    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
   script:
     - !reference [.test_levante_gcc, script]
     - make --output-sync=target install
@@ -763,8 +759,6 @@ test_levante_gcc_no_fyaml:
     MTIME_ROOT:
     FYAML_ROOT:
     PYTHON_ROOT:
-    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
-    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
 
 test_levante_gcc_install_mci:
   needs:
@@ -780,8 +774,6 @@ test_levante_gcc_install_mci:
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     MTIME_ROOT:
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
-    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
-    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
     BUILD_CMD: make --output-sync=target install
     TEST_CMD:
   script:
