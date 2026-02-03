@@ -597,6 +597,9 @@ test_levante_nvhpc:
     - .init_build_levante_nvhpc
     - .test_levante
   variables:
+    # Suppress warning when compiling the generated src/core_pyx.c and yac_pyx.c
+    # (together with remarks that the warnings can be suppressed with
+    # the --diag_suppress compiler flag):
     AWK_SCRIPT: '!/_pyx/ && !/diag_suppress/ && (/warning/ || /WARNING/ || /Warning/)'
     CONFIG_ARGS: >-
       --with-external-lapack=fortran
