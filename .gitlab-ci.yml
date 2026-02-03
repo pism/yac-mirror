@@ -339,6 +339,63 @@ check_license:
         exit 1
       fi
 
+.configure_yac:
+  variables:
+    # A subset of options in the order and with default values from the
+    # configure script:
+    YAC_ENABLE_OPENMP: false
+    YAC_ENABLE_MCI: true
+    YAC_ENABLE_UTILS: true
+    YAC_ENABLE_EXAMPLES: true
+    YAC_ENABLE_TOOLS: true
+    YAC_ENABLE_CONCURRENT_MPI_TESTS: false
+    YAC_ENABLE_NETCDF: true
+    YAC_ENABLE_FORTRAN_BINDINGS: true
+    YAC_ENABLE_PYTHON_BINDINGS: false
+    # Installation prefixes of the dependencies:
+    YAXT_ROOT:
+    NETCDF_ROOT:
+    FYAML_ROOT:
+    MTIME_ROOT:
+    PYTHON_ROOT:
+    # A variable to pass extra configure options that are not mentioned above:
+    YAC_EXTRA_CONFIGURE_ARGS:
+  script:
+    - |
+      # Configuring YAC...
+      (
+        set -u
+        args='--enable-option-checking=fatal --disable-silent-rules --disable-mpi-checks --disable-dependency-tracking'
+        test -z "${YAXT_ROOT-}" || args="${args} --with-yaxt-root='${YAXT_ROOT}'"
+        test true = "${YAC_ENABLE_OPENMP:-false}" && args="${args} --enable-openmp" || args="${args} --disable-openmp"
+        test true = "${YAC_ENABLE_MCI:-true}" && {
+          args="${args} --enable-mci"
+          test -z "${FYAML_ROOT-}" || args="${args} --with-fyaml-root='${FYAML_ROOT}'"
+          test -z "${MTIME_ROOT-}" || args="${args} --with-external-mtime --with-mtime-root='${MTIME_ROOT}'"
+        } || {
+          args="${args} --disable-mci"
+        }
+        test true = "${YAC_ENABLE_UTILS:-true}" && args="${args} --enable-utils" || args="${args} --disable-utils"
+        test true = "${YAC_ENABLE_EXAMPLES:-true}" && args="${args} --enable-examples" || args="${args} --disable-examples"
+        test true = "${YAC_ENABLE_TOOLS:-true}" && args="${args} --enable-tools" || args="${args} --disable-tools"
+        test true = "${YAC_ENABLE_CONCURRENT_MPI_TESTS:-false}" && args="${args} --enable-concurrent-mpi-tests" || args="${args} --disable-concurrent-mpi-tests"
+        test true = "${YAC_ENABLE_NETCDF:-true}" && {
+          args="${args} --enable-netcdf"
+          test -z "${NETCDF_ROOT-}" || args="${args} --with-netcdf-root='${NETCDF_ROOT}'"
+        } || {
+          args="${args} --disable-netcdf"
+        }
+        test true = "${YAC_ENABLE_FORTRAN_BINDINGS:-true}" && args="${args} --enable-fortran-bindings" || args="${args} --disable-fortran-bindings"
+        test true = "${YAC_ENABLE_PYTHON_BINDINGS:-true}" && {
+          args="${args} --enable-python-bindings"
+          test -z "${PYTHON_ROOT-}" || args="${args} PYTHON='${PYTHON_ROOT}/bin/python3'"
+        } || {
+          args="${args} --disable-python-bindings"
+        }
+        test -f "${CI_PROJECT_DIR}/configure" || ( set -x; "${CI_PROJECT_DIR}/autogen.sh" )
+        eval "( set -x; '${CI_PROJECT_DIR}/configure' ${args} ${YAC_EXTRA_CONFIGURE_ARGS-} )"
+      )
+
 .test:
   stage: test
   variables:
