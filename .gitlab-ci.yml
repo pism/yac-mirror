@@ -727,12 +727,26 @@ test_levante_gcc_core_only:
     YAC_ENABLE_UTILS: false
     YAC_ENABLE_EXAMPLES: false
     YAC_ENABLE_TOOLS: false
+    YAC_ENABLE_NETCDF: false
     YAC_ENABLE_PYTHON_BINDINGS: false
+    YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
+    YAC_EXTRA_CONFIGURE_ARGS: --prefix='${YAC_INSTALL_DIR}'
+    NETCDF_ROOT:
     MTIME_ROOT:
     FYAML_ROOT:
     PYTHON_ROOT:
-    CFLAGS: -O0 -g -Wall
-    FCFLAGS: -O0 -g -Wall
+    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
+    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
+  script:
+    - !reference [.test_levante_gcc, script]
+    - make --output-sync=target install
+    - |
+      # test the installation
+      (
+        cd "${CI_PROJECT_DIR}/ci/test_levante_gcc_install/core_only/test_install"
+        make
+        ./test_install.x
+      )
 
 # Ensure that libfyaml is not required if building without MCI.
 # See https://gitlab.dkrz.de/YAC/YAC-dev/-/issues/203 for details.
@@ -776,37 +790,6 @@ test_levante_gcc_install_mci:
       # test the installation
       (
         cd "${CI_PROJECT_DIR}/ci/test_levante_gcc_install/mci/test_install"
-        make
-        ./test_install.x
-      )
-
-test_levante_gcc_install_core_only:
-  needs:
-    - build_externals_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .test
-  variables:
-    YAC_ENABLE_MCI: false
-    YAC_ENABLE_UTILS: false
-    YAC_ENABLE_EXAMPLES: false
-    YAC_ENABLE_TOOLS: false
-    YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
-    YAC_EXTRA_CONFIGURE_ARGS: --prefix='${YAC_INSTALL_DIR}'
-    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
-    MTIME_ROOT:
-    FYAML_ROOT:
-    PYTHON_ROOT:
-    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
-    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
-    BUILD_CMD: make --output-sync=target install
-    TEST_CMD:
-  script:
-    - !reference [.test, script]
-    - |
-      # test the installation
-      (
-        cd "${CI_PROJECT_DIR}/ci/test_levante_gcc_install/core_only/test_install"
         make
         ./test_install.x
       )
