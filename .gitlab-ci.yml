@@ -528,30 +528,6 @@ setup_python_levante_intel_llvm:
     - .init_build_levante_intel_llvm
     - .setup_python
 
-gen_cov_data:
-  needs:
-    - build_externals_levante_gcc
-  extends:
-    - .init_build_levante_gcc
-    - .test
-  variables:
-    YAC_ENABLE_PYTHON_BINDINGS: false
-    YAC_ENABLE_CONCURRENT_MPI_TESTS: true
-    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
-    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
-    FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
-    MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
-    CFLAGS: -O0 -g -fprofile-arcs -ftest-coverage -DYAC_CODE_COVERAGE_TEST
-    FCFLAGS: -O0 -g -fprofile-arcs -ftest-coverage -DYAC_CODE_COVERAGE_TEST
-  artifacts:
-    when: always
-    paths:
-      - "**/test-suite.log"
-      - "*/**/*.gcda"
-      - "*/**/*.gcno"
-      - config.log
-    expire_in: 1 day
-
 .test_levante:
   extends:
     - .test
@@ -579,6 +555,25 @@ gen_cov_data:
   extends:
     - .init_build_levante_gcc
     - .test_levante
+
+gen_cov_data:
+  extends: .test_levante_gcc
+  needs:
+    - build_externals_levante_gcc
+  variables:
+    YAC_ENABLE_PYTHON_BINDINGS: false
+    CFLAGS: -O0 -g -fprofile-arcs -ftest-coverage -DYAC_CODE_COVERAGE_TEST
+    FCFLAGS: -O0 -g -fprofile-arcs -ftest-coverage -DYAC_CODE_COVERAGE_TEST
+  script:
+    - !reference [.test, script]
+  artifacts:
+    when: always
+    paths:
+      - "**/test-suite.log"
+      - "*/**/*.gcda"
+      - "*/**/*.gcno"
+      - config.log
+    expire_in: 1 day
 
 test_levante_gcc:
   extends: .test_levante_gcc
