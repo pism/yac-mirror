@@ -1655,10 +1655,11 @@ typedef YAC_INT yac_int;
      @param[out] num_src_per_tgt          number of source points per target
                                           point
      @param[out] weights                  weights
-     @param[out] src_field_idx            source field indices
+     @param[out] src_pointset_idx         source pointset indices
      @param[out] src_idx                  source field buffer indices
-     @param[out] num_src_fields           number of source fields
-     @param[out] src_field_buffer_sizes   buffer sizes of source field buffers
+     @param[out] num_src_pointsets        number of source pointsets
+     @param[out] src_field_buffer_sizes   buffer sizes of source field
+                                          pointsets buffers
      @remark If a coupling is configured for raw data exchange, target
              processes can extract once all information required to execute the
              interpolation by hand.
@@ -1677,9 +1678,9 @@ typedef YAC_INT yac_int;
                                              size_t ** wgt_tgt_idx,
                                              size_t ** num_src_per_tgt,
                                              double ** weights,
-                                             size_t ** src_field_idx,
+                                             size_t ** src_pointset_idx,
                                              size_t ** src_idx,
-                                             size_t * num_src_fields,
+                                             size_t * num_src_pointsets,
                                              size_t ** src_field_buffer_sizes );
 
 /** Get interpolation information for raw data exchange
@@ -1696,13 +1697,14 @@ typedef YAC_INT yac_int;
                                           value
      @param[out] tgt_idx_fixed            local target point indices that
                                           receive a fixed value
-     @param[out] src_indptr               offset to weights/src_idx/src_field_idx
+     @param[out] src_indptr               offset to weights/src_idx/pointset_idx
                                           for each local target point
      @param[out] weights                  weights
-     @param[out] src_field_idx            source field indices
+     @param[out] src_pointset_idx         source pointset indices
      @param[out] src_idx                  source field buffer indices
-     @param[out] num_src_fields           number of source fields
-     @param[out] src_field_buffer_sizes   buffer sizes of source field buffers
+     @param[out] num_src_pointsets        number of source pointsets
+     @param[out] src_field_buffer_sizes   buffer sizes of source field
+                                          pointset buffers
      @remark If a coupling is configured for raw data exchange, target
              processes can extract once all information required to execute the
              interpolation by hand.
@@ -1721,9 +1723,9 @@ typedef YAC_INT yac_int;
                                                  size_t ** tgt_idx_fixed,
                                                  size_t ** src_indptr,
                                                  double ** weights,
-                                                 size_t ** src_field_idx,
+                                                 size_t ** src_pointset_idx,
                                                  size_t ** src_idx,
-                                                 size_t * num_src_fields,
+                                                 size_t * num_src_pointsets,
                                                  size_t ** src_field_buffer_sizes );
 
 /* -------------------------------------------------------------------------------- */
@@ -1809,8 +1811,8 @@ typedef YAC_INT yac_int;
                                   (dimensions:
                                      src_field_buffer
                                        [collection_size]
-                                       [num_src_fields]
-                                       [src_field_buffer_sizes[src_field_idx]])
+                                       [nbr_src_pointsets]
+                                       [src_field_buffer_sizes[pointset_idx]])
      @param[out] info             returned info argument indicating the
                                   action performed
      @param[out] ierror           returned error
@@ -1830,8 +1832,8 @@ typedef YAC_INT yac_int;
                                   (dimensions:
                                      src_field_buffer
                                        [collection_size]
-                                       [num_src_fields]
-                                       [src_field_buffer_sizes[src_field_idx]])
+                                       [nnr_src_pointsets]
+                                       [src_field_buffer_sizes[pointset_idx]])
      @param[out] info             returned info argument indicating the
                                   action performed
      @param[out] ierror           returned error
@@ -1853,7 +1855,8 @@ typedef YAC_INT yac_int;
                                   (dimensions:
                                      src_field_buffer
                                        [collection_size *
-                                        SUM(src_field_buffer_sizes)])
+                                        nbr_src_pointsets *
+                                        SUM(src_field_buffer_sizes(:))])
      @param[out] info             returned info argument indicating the
                                   action performed
      @param[out] ierror           returned error
@@ -1877,8 +1880,8 @@ typedef YAC_INT yac_int;
                                   (dimensions:
                                      src_field_buffer
                                        [collection_size]
-                                       [num_src_fields]
-                                       [src_field_buffer_sizes[src_field_idx]])
+                                       [nbr_src_pointsets]
+                                       [src_field_buffer_sizes[pointset_idx]])
      @param[out] info             returned info argument indicating the
                                   action performed
      @param[out] ierror           returned error
@@ -1904,16 +1907,16 @@ typedef YAC_INT yac_int;
                                   (dimensions:
                                      src_field_buffer
                                        [collection_size]
-                                       [num_src_fields]
-                                       [src_field_buffer_sizes[src_field_idx]])
+                                       [nbr_src_pointsets]
+                                       [src_field_buffer_sizes[pointset_idx]])
      @param[in]  src_frac_mask_buffer source fractional mask buffer
                                       (all data is stored in one contiguous
                                        part of the memory)
                                       (dimensions:
                                          src_frac_mask_buffer
                                            [collection_size]
-                                           [num_src_fields]
-                                           [src_field_buffer_sizes[src_field_idx]])
+                                           [nbr_src_pointsets]
+                                           [src_field_buffer_sizes[pointset_idx]])
      @param[out] info             returned info argument indicating the
                                   action performed
      @param[out] ierror           returned error
@@ -1936,14 +1939,14 @@ typedef YAC_INT yac_int;
                                   (dimensions:
                                      src_field_buffer
                                        [collection_size]
-                                       [num_src_fields]
-                                       [src_field_buffer_sizes[src_field_idx]])
+                                       [nbr_src_pointsets]
+                                       [src_field_buffer_sizes[pointset_idx]])
      @param[in]  src_frac_mask_buffer source fractional mask buffer
                                       (dimensions:
                                          src_frac_mask_buffer
                                            [collection_size]
-                                           [num_src_fields]
-                                           [src_field_buffer_sizes[src_field_idx]])
+                                           [nbr_src_pointsets]
+                                           [src_field_buffer_sizes[pointset_idx]])
      @param[out] info             returned info argument indicating the
                                   action performed
      @param[out] ierror           returned error
@@ -1968,16 +1971,16 @@ typedef YAC_INT yac_int;
                                   (dimensions:
                                      src_field_buffer
                                        [collection_size]
-                                       [num_src_fields]
-                                       [src_field_buffer_sizes[src_field_idx]])
+                                       [nbr_src_pointsets]
+                                       [src_field_buffer_sizes[pointset_idx]])
      @param[in]  src_frac_mask_buffer source fractional mask buffer
                                       (all data is stored in one contiguous
                                        part of the memory)
                                       (dimensions:
                                          src_frac_mask_buffer
                                            [collection_size]
-                                           [num_src_fields]
-                                           [src_field_buffer_sizes[src_field_idx]])
+                                           [nbr_src_pointsets]
+                                           [src_field_buffer_sizes[pointset_idx]])
      @param[out] info             returned info argument indicating the
                                   action performed
      @param[out] ierror           returned error
@@ -2004,14 +2007,14 @@ typedef YAC_INT yac_int;
                                   (dimensions:
                                      src_field_buffer
                                        [collection_size]
-                                       [num_src_fields]
-                                       [src_field_buffer_sizes[src_field_idx]])
+                                       [nbr_src_pointsets]
+                                       [src_field_buffer_sizes[pointset_idx]])
      @param[in]  src_frac_mask_buffer source fractional mask buffer
                                       (dimensions:
                                          src_frac_mask_buffer
                                            [collection_size]
-                                           [num_src_fields]
-                                           [src_field_buffer_sizes[src_field_idx]])
+                                           [nbr_src_pointsets]
+                                           [src_field_buffer_sizes[pointset_idx]])
      @param[out] info             returned info argument indicating the
                                   action performed
      @param[out] ierror           returned error
@@ -2038,7 +2041,7 @@ typedef YAC_INT yac_int;
      @param[in]  send_field         - send buffer (all data is stored in one
                                                    contiguous part of the memory)
                                       dimensions send_field[collection_size]
-                                                           [nbr_fields]
+                                                           [nbr_pointsets]
                                                            [nbr_points]
      @param[out] info               - returned info
      @param[out] ierror             - returned error
@@ -2056,7 +2059,7 @@ typedef YAC_INT yac_int;
      @param[in]  collection_size    -
      @param[in]  send_field         - send buffer
                                       dimensions send_field[collection_size]
-                                                           [nbr_fields]
+                                                           [nbr_pointsets]
                                                            [nbr_points]
      @param[out] info               - returned info
      @param[out] ierror             - returned error
@@ -2077,12 +2080,12 @@ typedef YAC_INT yac_int;
      @param[in]  send_field         - send buffer (all data is stored in one
                                                    contiguous part of the memory)
                                       dimensions send_field[collection_size]
-                                                           [nbr_fields]
+                                                           [nbr_pointsets]
                                                            [nbr_points]
      @param[in]  send_frac_mask    - send fractional mask (all data is stored in one
                                                            contiguous part of the memory)
                                       dimensions send_frac_mask[collection_size]
-                                                               [nbr_fields]
+                                                               [nbr_pointsets]
                                                                [nbr_points]
      @param[out] info               - returned info
      @param[out] ierror             - returned error
@@ -2101,11 +2104,11 @@ typedef YAC_INT yac_int;
      @param[in]  collection_size    -
      @param[in]  send_field         - send buffer
                                       dimensions send_field[collection_size]
-                                                           [nbr_fields]
+                                                           [nbr_pointsets]
                                                            [nbr_points]
      @param[in]  send_frac_mask     - send fractional mask
                                       dimensions send_frac_mask[collection_size]
-                                                               [nbr_fields]
+                                                               [nbr_pointsets]
                                                                [nbr_points]
      @param[out] info               - returned info
      @param[out] ierror             - returned error
@@ -2125,7 +2128,7 @@ typedef YAC_INT yac_int;
      @param[in]  field_id           -
      @param[in]  collection_size    -
      @param[in]  send_field         - send buffer
-                                      dimensions send_field[collection_size * nbr_fields]
+                                      dimensions send_field[collection_size * nbr_pointsets]
                                                            [nbr_points]
      @param[out] info               - returned info
      @param[out] ierror             - returned error
@@ -2144,10 +2147,10 @@ typedef YAC_INT yac_int;
      @param[in]  field_id           -
      @param[in]  collection_size    -
      @param[in]  send_field         - send buffer
-                                      dimensions send_field[collection_size * nbr_fields]
+                                      dimensions send_field[collection_size * nbr_pointsets]
                                                            [nbr_points]
      @param[in]  send_frac_mask     - send fractional mask
-                                      dimensions send_frac_mask[collection_size * nbr_fields]
+                                      dimensions send_frac_mask[collection_size * nbr_pointsets]
                                                                [nbr_points]
      @param[out] info               - returned info
      @param[out] ierror             - returned error
@@ -2170,7 +2173,7 @@ typedef YAC_INT yac_int;
      @param[in]  send_field         - send buffer (all data is stored in one
                                                    contiguous part of the memory)
                                       dimensions send_field[collection_size]
-                                                           [nbr_fields]
+                                                           [nbr_pointsets]
                                                            [nbr_points]
      @param[in]  recv_field         - receive buffer (all data is stored in one
                                                       contiguous part of the memory)
@@ -2197,7 +2200,7 @@ typedef YAC_INT yac_int;
      @param[in]  collection_size    -
      @param[in]  send_field         - send buffer
                                       dimensions send_field[collection_size]
-                                                           [nbr_fields]
+                                                           [nbr_pointsets]
                                                            [nbr_points]
      @param[in]  recv_field         - receive buffer
                                       dimensions: recv_field[collection_size][nbr_points]
@@ -2224,14 +2227,14 @@ typedef YAC_INT yac_int;
      @param[in]  send_field       send buffer (all data is stored in one
                                                contiguous part of the memory)
                                   dimensions send_field[collection_size]
-                                                       [nbr_fields]
+                                                       [nbr_pointsets]
                                                        [nbr_points]
      @param[in]  src_field_buffer source field buffer
                                   (dimensions:
                                      src_field_buffer
                                        [collection_size]
-                                       [num_src_fields]
-                                       [src_field_buffer_sizes[src_field_idx]])
+                                       [nbr_pointsets]
+                                       [src_field_buffer_sizes[pointset_idx]])
      @param[out] send_info        returned send info
      @param[out] recv_info        returned recv info
      @param[out] ierror           returned error
@@ -2255,14 +2258,14 @@ typedef YAC_INT yac_int;
      @param[in]  send_field       send buffer (all data is stored in one
                                                contiguous part of the memory)
                                   dimensions send_field[collection_size]
-                                                       [nbr_fields]
+                                                       [nbr_pointsets]
                                                        [nbr_points]
      @param[in]  src_field_buffer source field buffer
                                   (dimensions:
                                      src_field_buffer
                                        [collection_size]
-                                       [num_src_fields]
-                                       [src_field_buffer_sizes[src_field_idx]])
+                                       [nbr_pointsets]
+                                       [src_field_buffer_sizes[pointset_idx]])
      @param[out] send_info        returned send info
      @param[out] recv_info        returned recv info
      @param[out] ierror           returned error
@@ -2287,24 +2290,24 @@ typedef YAC_INT yac_int;
      @param[in]  collection_size
      @param[in]  send_field       send buffer
                                   dimensions send_field[collection_size]
-                                                       [nbr_fields]
+                                                       [nbr_pointsets]
                                                        [nbr_points]
      @param[in]  send_frac_mask   send fractional mask
                                   dimensions send_frac_mask[collection_size]
-                                                           [nbr_fields]
+                                                           [nbr_pointsets]
                                                            [nbr_points]
      @param[in]  src_field_buffer source field buffer
                                   (dimensions:
                                      src_field_buffer
                                        [collection_size]
-                                       [num_src_fields]
-                                       [src_field_buffer_sizes[src_field_idx]])
+                                       [nbr_pointsets]
+                                       [src_field_buffer_sizes[pointset_idx]])
      @param[in]  src_frac_mask_buffer source fractional mask buffer
                                       (dimensions:
                                          src_frac_mask_buffer
                                            [collection_size]
-                                           [num_src_fields]
-                                           [src_field_buffer_sizes[src_field_idx]])
+                                           [nbr_pointsets]
+                                           [src_field_buffer_sizes[pointset_idx]])
      @param[out] send_info        returned send info
      @param[out] recv_info        returned recv info
      @param[out] ierror           returned error
@@ -2332,12 +2335,12 @@ typedef YAC_INT yac_int;
      @param[in]  send_field       send buffer (all data is stored in one
                                                contiguous part of the memory)
                                   dimensions send_field[collection_size]
-                                                       [nbr_fields]
+                                                       [nbr_pointsets]
                                                        [nbr_points]
      @param[in]  send_frac_mask   send fractional mask (all data is stored in one
                                                contiguous part of the memory)
                                   dimensions send_frac_mask[collection_size]
-                                                           [nbr_fields]
+                                                           [nbr_pointsets]
                                                            [nbr_points]
      @param[in]  src_field_buffer source field buffer (all data is stored in
                                                        one contiguous part of
@@ -2345,16 +2348,16 @@ typedef YAC_INT yac_int;
                                   (dimensions:
                                      src_field_buffer
                                        [collection_size]
-                                       [num_src_fields]
-                                       [src_field_buffer_sizes[src_field_idx]])
+                                       [nbr_pointsets]
+                                       [src_field_buffer_sizes[pointset_idx]])
      @param[in]  src_frac_mask_buffer source fractional mask buffer
                                       (all data is stored in one contiguous
                                       part of the memory)
                                       (dimensions:
                                          src_field_buffer
                                            [collection_size]
-                                           [num_src_fields]
-                                           [src_field_buffer_sizes[src_field_idx]])
+                                           [nbr_pointsets]
+                                           [src_field_buffer_sizes[pointset_idx]])
      @param[out] send_info        returned send info
      @param[out] recv_info        returned recv info
      @param[out] ierror           returned error
@@ -2383,12 +2386,12 @@ typedef YAC_INT yac_int;
      @param[in]  send_field         - send buffer (all data is stored in one
                                                    contiguous part of the memory)
                                       dimensions send_field[collection_size]
-                                                           [nbr_fields]
+                                                           [nbr_pointsets]
                                                            [nbr_points]
      @param[in]  send_frac_mask     - send fractional mask (all data is stored in one
                                                    contiguous part of the memory)
                                       dimensions send_frac_mask[collection_size]
-                                                               [nbr_fields]
+                                                               [nbr_pointsets]
                                                                [nbr_points]
      @param[in]  recv_field         - receive buffer (all data is stored in one
                                                       contiguous part of the memory)
@@ -2416,11 +2419,11 @@ typedef YAC_INT yac_int;
      @param[in]  collection_size    -
      @param[in]  send_field         - send buffer
                                       dimensions send_field[collection_size]
-                                                           [nbr_fields]
+                                                           [nbr_pointsets]
                                                            [nbr_points]
      @param[in]  send_frac_mask     - send fractional mask
                                       dimensions send_frac_mask[collection_size]
-                                                               [nbr_fields]
+                                                               [nbr_pointsets]
                                                                [nbr_points]
      @param[in]  recv_field         - receive buffer
                                       dimensions: recv_field[collection_size][nbr_points]
@@ -2447,10 +2450,12 @@ typedef YAC_INT yac_int;
      @param[in]  recv_field_id      -
      @param[in]  collection_size    -
      @param[in]  send_field         - send buffer
-                                      dimensions send_field[collection_size * nbr_fields]
+                                      dimensions send_field[collection_size *
+                                                            nbr_pointsets]
                                                            [nbr_points]
      @param[in]  recv_field         - receive buffer
-                                      dimensions: recv_field[collection_size][nbr_points]
+                                      dimensions: recv_field[collection_size]
+                                                            [nbr_points]
      @param[out] send_info          - returned send info
      @param[out] recv_info          - returned recv info
      @param[out] ierror             - returned error
@@ -2471,15 +2476,16 @@ typedef YAC_INT yac_int;
      @param[in]  recv_field_id
      @param[in]  collection_size
      @param[in]  send_field       send buffer
-                                  dimensions send_field[collection_size * nbr_fields]
+                                  dimensions send_field[collection_size *
+                                                        nbr_pointsets]
                                                        [nbr_points]
      @param[in]  src_field_buffer source field buffer (all data is stored in
                                                        one contiguous part of
                                                        the memory)
                                   (dimensions:
                                      src_field_buffer
-                                       [collection_size * num_src_fields]
-                                       [src_field_buffer_sizes[src_field_idx]])
+                                       [collection_size * nbr_pointsets]
+                                       [src_field_buffer_sizes[pointset_idx]])
      @param[out] send_info        returned send info
      @param[out] recv_info        returned recv info
      @param[out] ierror           returned error
@@ -2502,13 +2508,16 @@ typedef YAC_INT yac_int;
      @param[in]  recv_field_id
      @param[in]  collection_size
      @param[in]  send_field      send buffer
-                                 dimensions send_field[collection_size * nbr_fields]
+                                 dimensions send_field[collection_size *
+                                                       nbr_pointsets]
                                                       [nbr_points]
      @param[in]  send_frac_mask  send buffer
-                                 dimensions send_frac_mask[collection_size * nbr_fields]
+                                 dimensions send_frac_mask[collection_size *
+                                                           nbr_pointsets]
                                                           [nbr_points]
      @param[in]  recv_field      receive buffer
-                                 dimensions: recv_field[collection_size][nbr_points]
+                                 dimensions: recv_field[collection_size]
+                                                       [nbr_points]
      @param[out] send_info       returned send info
      @param[out] recv_info       returned recv info
      @param[out] ierror          returned error
@@ -2530,25 +2539,27 @@ typedef YAC_INT yac_int;
      @param[in]  recv_field_id
      @param[in]  collection_size
      @param[in]  send_field      send buffer
-                                 dimensions send_field[collection_size * nbr_fields]
+                                 dimensions send_field[collection_size *
+                                                       nbr_pointsets]
                                                       [nbr_points]
      @param[in]  send_frac_mask  send buffer
-                                 dimensions send_frac_mask[collection_size * nbr_fields]
+                                 dimensions send_frac_mask[collection_size *
+                                                           nbr_pointsets]
                                                           [nbr_points]
      @param[in]  src_field_buffer source field buffer (all data is stored in
                                                        one contiguous part of
                                                        the memory)
                                   (dimensions:
                                      src_field_buffer
-                                       [collection_size * num_src_fields]
-                                       [src_field_buffer_sizes[src_field_idx]])
+                                       [collection_size * nbr_pointsets]
+                                       [src_field_buffer_sizes[pointset_idx]])
      @param[in]  src_frac_mask_buffer source fractional mask buffer
                                       (all data is stored in one contiguous
                                       part of the memory)
                                       (dimensions:
                                          src_field_buffer
-                                           [collection_size * num_src_fields]
-                                           [src_field_buffer_sizes[src_field_idx]])
+                                           [collection_size * nbr_pointsets]
+                                           [src_field_buffer_sizes[pointset_idx]])
      @param[out] send_info       returned send info
      @param[out] recv_info       returned recv info
      @param[out] ierror          returned error
@@ -3690,7 +3701,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
 
   // this routine return an index to a source field value associated to
   // the provided global id
-  size_t global_id_2_local_idx(int src_field_idx, int global_id);
+  size_t global_id_2_local_idx(int pointset_idx, int global_id);
 
   [...]
 
@@ -3700,20 +3711,20 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
     tgt_value[collection_idx] = 0.0;
 
   // for all source fields
-  for (int src_field_idx = 0; src_field_idx < num_pointsets; ++src_field_idx) {
+  for (int pointset_idx = 0; pointset_idx < num_pointsets; ++pointset_idx) {
 
-    for (size_t i = 0; i < result_count[src_field_idx]; ++i) {
+    for (size_t i = 0; i < result_count[pointset_idx]; ++i) {
 
       size_t src_field_point_idx =
         global_id_2_local_idx(
-          src_field_idx, global_results_points[src_field_idx][i]);
-      double weight = result_weights[src_field_idx][src_field_point_idx];
+          pointset_idx, global_results_points[pointset_idx][i]);
+      double weight = result_weights[pointset_idx][src_field_point_idx];
 
       for (int collection_idx = 0; collection_idx < collection_size;
            collection_idx) {
 
         tgt_value[collection_idx] +=
-          src_field[collection_idx][src_field_idx][src_field_point_idx] *
+          src_field[collection_idx][pointset_idx][src_field_point_idx] *
           weight;
       }
     }
