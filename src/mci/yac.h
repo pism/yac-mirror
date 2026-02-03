@@ -394,28 +394,6 @@ typedef YAC_INT yac_int;
 
 /* -------------------------------------------------------------------------------- */
 
-/** Providing a group communicator for the default YAC instance
-
-     @param[out] group_comm communicator containing all processes that
-                            passed the same group name to the init-routine
-                            or MPI_COMM_NULL if not group name was provided.
- */
-
-     void yac_cget_groupcomm( MPI_Comm * group_comm );
-
-/** Providing a group communicator
-
-     @param[in] yac_instance_id id of the YAC instance
-     @param[out] group_comm communicator containing all processes that
-                            passed the same group name to the init-routine
-                            or MPI_COMM_NULL if not group name was provided.
- */
-
-     void yac_cget_groupcomm_instance( int yac_instance_id,
-                                       MPI_Comm * group_comm );
-
-/* -------------------------------------------------------------------------------- */
-
 /** Non-blocking pre-definition of a component for the default YAC instance.
 
      @param[in]  comp_name name of the component
