@@ -126,6 +126,8 @@ check_license:
     MAKEFLAGS: --jobs=${TASK_COUNT}
     OMPI_MCA_btl_vader_single_copy_mechanism: none
     OMPI_MCA_opal_warn_on_missing_libcuda: disabled
+    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
+    FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
   before_script:
     - !reference [.init_build, before_script]
     - module purge
@@ -160,6 +162,8 @@ check_license:
 
 .init_build_levante_nag:
   extends: .init_build_levante
+  variables:
+    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.9.2-ytsqvg
   before_script:
     - !reference [.init_build_levante, before_script]
     - module load openmpi/4.1.6-nag-7.2
@@ -168,6 +172,8 @@ check_license:
 
 .init_build_levante_intel:
   extends: .init_build_levante
+  variables:
+    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
   before_script:
     - !reference [.init_build_levante, before_script]
     - >
@@ -185,6 +191,7 @@ check_license:
     FC: mpiifort -fc=ifx
     I_MPI_PMI: pmi
     I_MPI_PMI_LIBRARY: /usr/lib64/libpmi.so
+    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
   before_script:
     - !reference [.init_build_levante, before_script]
     - save_CC=$CC; save_CXX=$CXX; save_FC=$FC
@@ -351,12 +358,6 @@ check_license:
     YAC_ENABLE_PYTHON_BINDINGS: false
     YAC_WITH_EXTERNAL_LAPACK: false
     YAC_WITH_EXTERNAL_MTIME: false
-    # Installation prefixes of the dependencies:
-    YAXT_ROOT:
-    NETCDF_ROOT:
-    FYAML_ROOT:
-    MTIME_ROOT:
-    PYTHON_ROOT:
     # A variable to pass extra configure options that are not mentioned above:
     YAC_EXTRA_CONFIGURE_ARGS:
   script:
@@ -548,8 +549,6 @@ setup_python_levante_intel_llvm:
     YAC_ENABLE_PYTHON_BINDINGS: true
     YAC_WITH_EXTERNAL_MTIME: true
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
-    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
-    FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     PYTHON_ROOT: ${PYTHON_INSTALL_DIR}
     CFLAGS: -O2 -g -Wall
@@ -666,7 +665,6 @@ test_levante_nag:
     YAC_WITH_EXTERNAL_LAPACK: fortran
     YAC_EXTRA_CONFIGURE_ARGS: >-
       --with-fortran-lapack-lib=/sw/spack-levante/netlib-lapack-3.9.1-krseg4/lib64
-    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.9.2-ytsqvg
     CFLAGS: -O0 -g -Wall
     FCFLAGS: -O0 -g -gline -f2008 -C=all -nan -colour
 
@@ -679,7 +677,6 @@ test_levante_intel:
     - setup_python_levante_intel
   variables:
     YAC_WITH_EXTERNAL_LAPACK: mkl
-    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
     CFLAGS: -O2 -g -Wall -no-vec -fp-trap=divzero
     FCFLAGS: -O2 -g -warn all,noerrors,nostderrors -fpe0
 
@@ -692,7 +689,6 @@ test_levante_intel_llvm:
     - setup_python_levante_intel_llvm
   variables:
     YAC_WITH_EXTERNAL_LAPACK: mkl
-    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
     CFLAGS: -O3 -g -Wall -fp-model=strict
     FCFLAGS: -O3 -g -fpe0 -fp-model=strict
 
