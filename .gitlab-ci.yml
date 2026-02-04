@@ -291,7 +291,7 @@ check_license:
     REQUIREMENTS_URL: python%2Frequirements.txt
     PYTHON_INSTALL_SUBDIR: install_dir/python-venv
   script:
-    - echo "PYTHON_INSTALL_DIR=\${CI_PROJECT_DIR}/${PYTHON_INSTALL_SUBDIR}" > .dotenv
+    - echo "PYTHON=\${CI_PROJECT_DIR}/${PYTHON_INSTALL_SUBDIR}/bin/python3" > .dotenv
     - test ! -e "${PYTHON_INSTALL_SUBDIR}" || exit 0
     - python3 -m venv $PYTHON_INSTALL_SUBDIR
     - $PYTHON_INSTALL_SUBDIR/bin/python3 -m pip install --upgrade pip setuptools
@@ -393,12 +393,7 @@ check_license:
           args="${args} --disable-netcdf"
         }
         test true = "${YAC_ENABLE_FORTRAN_BINDINGS:-true}" && args="${args} --enable-fortran-bindings" || args="${args} --disable-fortran-bindings"
-        test true = "${YAC_ENABLE_PYTHON_BINDINGS:-true}" && {
-          args="${args} --enable-python-bindings"
-          test -z "${PYTHON_ROOT-}" || args="${args} PYTHON='${PYTHON_ROOT}/bin/python3'"
-        } || {
-          args="${args} --disable-python-bindings"
-        }
+        test true = "${YAC_ENABLE_PYTHON_BINDINGS:-true}" && args="${args} --enable-python-bindings" || args="${args} --disable-python-bindings"
         case ${YAC_WITH_EXTERNAL_LAPACK:-false} in
           false|no) args="${args} --without-external-lapack" ;;
           mkl|lapacke|atlas|clapack|fortran) args="${args} --with-external-lapack='${YAC_WITH_EXTERNAL_LAPACK}'" ;;
@@ -462,7 +457,7 @@ test_debian_gcc_openmpi:
     YAC_ENABLE_PYTHON_BINDINGS: true
     YAC_WITH_EXTERNAL_LAPACK: fortran
     YAXT_ROOT: /opt/ci/yaxt
-    PYTHON_ROOT: /opt/ci/python
+    PYTHON: /opt/ci/python/bin/python
   needs:
     - job: check_license
       artifacts: false
@@ -547,7 +542,6 @@ setup_python_levante_intel_llvm:
     YAC_ENABLE_CONCURRENT_MPI_TESTS: true
     YAC_ENABLE_PYTHON_BINDINGS: true
     YAC_WITH_EXTERNAL_MTIME: true
-    PYTHON_ROOT: ${PYTHON_INSTALL_DIR}
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
   script:
@@ -828,8 +822,7 @@ test_levante_gcc_distcheck:
       --without-external-lapack
       --without-external-mtime
       FC='${FC}'
-      FCFLAGS='${FCFLAGS}'
-      PYTHON='${PYTHON_ROOT}/bin/python3'"
+      FCFLAGS='${FCFLAGS}'"
   script:
     - test -f ./configure && enable_maintainer_mode='no' || enable_maintainer_mode='yes'
     - !reference [.test, script]
