@@ -164,6 +164,7 @@ check_license:
   extends: .init_build_levante
   variables:
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.9.2-ytsqvg
+    FORTRAN_LAPACK_CLIBS: -L/sw/spack-levante/netlib-lapack-3.9.1-krseg4/lib64 -llapack
   before_script:
     - !reference [.init_build_levante, before_script]
     - module load openmpi/4.1.6-nag-7.2
@@ -663,8 +664,6 @@ test_levante_nag:
   variables:
     YAC_ENABLE_PYTHON_BINDINGS: false
     YAC_WITH_EXTERNAL_LAPACK: fortran
-    YAC_EXTRA_CONFIGURE_ARGS: >-
-      --with-fortran-lapack-lib=/sw/spack-levante/netlib-lapack-3.9.1-krseg4/lib64
     CFLAGS: -O0 -g -Wall
     FCFLAGS: -O0 -g -gline -f2008 -C=all -nan -colour
 
