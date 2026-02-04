@@ -238,7 +238,6 @@ check_license:
       set -eu
       for EXTERNAL in YAXT MTIME; do
         eval "tag=\$${EXTERNAL}_TAG"
-        test none != $tag || continue
 
         external=`echo $EXTERNAL | tr A-Z a-z`
         eval "url=\$${EXTERNAL}_URL"
