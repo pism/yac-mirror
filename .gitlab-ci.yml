@@ -232,32 +232,37 @@ check_license:
     EXTERNALS_INSTALL_SUBDIR: externals
   script:
     - echo "EXTERNALS_INSTALL_DIR=\${CI_PROJECT_DIR}/${EXTERNALS_INSTALL_SUBDIR}" > .dotenv
-    - test ! -e "${EXTERNALS_INSTALL_SUBDIR}" || exit 0
     - |
-      # Install externals
-      set -eu
-      for EXTERNAL in YAXT MTIME; do
-        eval "tag=\$${EXTERNAL}_TAG"
+      # Installing the externals...
+      set -u
+      for external in yaxt mtime; do
+        EXTERNAL=`echo "${external}" | tr a-z A-Z`
 
-        external=`echo $EXTERNAL | tr A-Z a-z`
-        eval "url=\$${EXTERNAL}_URL"
-        eval "basic_args=\${${EXTERNAL}_BASIC_ARGS-}"
-        eval "extra_args=\${${EXTERNAL}_EXTRA_ARGS-}"
+        install_subdir="${EXTERNALS_INSTALL_SUBDIR}/${external}"
+        install_dir="${CI_PROJECT_DIR}/${install_subdir}"
 
-        mkdir -p $EXTERNALS_BUILD_SUBDIR/$external
-        (
-          cd $EXTERNALS_BUILD_SUBDIR/$external
+        test -d "${install_dir}" || (
+          eval "url=\$${EXTERNAL}_URL"
+          eval "basic_args=\${${EXTERNAL}_BASIC_ARGS-}"
+          eval "extra_args=\${${EXTERNAL}_EXTRA_ARGS-}"
+          eval "set dummy ${basic_args} ${extra_args}"; shift
 
-          curl -L $url | tar xz --strip-components=1
+          build_dir="${CI_PROJECT_DIR}/${EXTERNALS_BUILD_SUBDIR}/${external}"
 
-          eval "set dummy $basic_args $extra_args"; shift
+          set -x
+
+          mkdir -p "${build_dir}"
+          cd "${build_dir}"
+
+          curl -L "${url}" | tar xz --strip-components=1
 
           ./configure \
-          --disable-maintainer-mode \
-          --disable-silent-rules \
-          --disable-static \
-          --prefix=$CI_PROJECT_DIR/$EXTERNALS_INSTALL_SUBDIR/$external \
-          "$@"
+            --disable-maintainer-mode \
+            --disable-silent-rules \
+            --disable-static \
+            --disable-dependency-tracking \
+            --prefix="${install_dir}" \
+            "$@"
 
           make install
         )
@@ -265,16 +270,16 @@ check_license:
   artifacts:
     when: always
     paths:
-      - $EXTERNALS_INSTALL_SUBDIR
-      - $EXTERNALS_BUILD_SUBDIR/**/config.log
+      - ${EXTERNALS_INSTALL_SUBDIR}
+      - ${EXTERNALS_BUILD_SUBDIR}/**/config.log
     reports:
       dotenv: .dotenv
     expire_in: 1 day
   cache:
-    key: $CACHE_KEY
+    key: ${CACHE_KEY}
     paths:
-      - $EXTERNALS_INSTALL_SUBDIR
-      - $EXTERNALS_BUILD_SUBDIR/**/config.log
+      - ${EXTERNALS_INSTALL_SUBDIR}
+      - ${EXTERNALS_BUILD_SUBDIR}/**/config.log
 
 .setup_python:
   stage: prepare
@@ -478,10 +483,10 @@ build_externals_levante_nvhpc:
     - .init_build_levante_nvhpc
     - .build_externals
   variables:
-# The vanilla libtool does not know the Fortran compiler flag needed to make
-# nvfortran produce PIC:
+    # The vanilla libtool does not know the Fortran compiler flag needed to make
+    # nvfortran produce PIC:
     MTIME_EXTRA_ARGS:
-      value: FCFLAGS="$FCFLAGS -fpic"
+      value: FCFLAGS="${FCFLAGS} -fpic"
       expand: false
 
 build_externals_levante_nag:
@@ -489,9 +494,10 @@ build_externals_levante_nag:
     - .init_build_levante_nag
     - .build_externals
   variables:
-# The vanilla libtool does not recognize NAG behind the MPI compiler wrapper:
+    # The vanilla libtool does not recognize NAG behind the MPI compiler
+    # wrapper:
     MTIME_EXTRA_ARGS:
-      value: FC=`split_mpi_wrapper_command $FC; echo "$smwc_CC"`
+      value: FC=`split_mpi_wrapper_command ${FC}; echo "${smwc_CC}"`
       expand: false
 
 build_externals_levante_intel:
