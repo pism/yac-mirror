@@ -269,6 +269,10 @@ check_license:
 
         ( set -x; echo "${EXTERNAL}_ROOT=\${CI_PROJECT_DIR}/${install_subdir}" >> .dotenv )
       done
+
+      # Remove unnecessary files and directories:
+      files_to_remove=`find "${CI_PROJECT_DIR}/${EXTERNALS_INSTALL_SUBDIR}" -name '*.la' -o -name 'pkgconfig'`
+      ( set -x; rm -rf ${files_to_remove} )
   artifacts:
     when: always
     paths:
