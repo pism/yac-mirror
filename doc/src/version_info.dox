@@ -13,6 +13,15 @@
   ([merge request 475](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/475))
 - replaces automatic arrays in Fortran interface with allocatable ones, which
   avoids potential issues stack size limits
+- adds support for checking if default instance is defined
+  ([merge request 483](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/483)),
+  - user interface:
+    - associated C interfaces:\n
+      \ref yac_cdefault_instance_defined
+    - associated Fortran interfaces: \n
+      \ref yac::yac_fget_default_instance_id
+    - associated Python interfaces: \n
+      \ref yac.YAC.default_instance
 
 \section version_3_13_1 Version 3.13.1 (Jan 2026)
 
