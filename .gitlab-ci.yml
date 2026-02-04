@@ -228,9 +228,9 @@ check_license:
     MTIME_TAG: release-1.2.1
     MTIME_URL: https://gitlab.dkrz.de/icon-libraries/libmtime/-/archive/$MTIME_TAG/libmtime-$MTIME_TAG.tar.gz
     MTIME_BASIC_ARGS: --disable-examples --disable-fortran-hl
+    EXTERNALS_BUILD_SUBDIR: externals/build
+    EXTERNALS_INSTALL_SUBDIR: externals/install
     CACHE_KEY: externals-${CI_JOB_NAME}-${YAXT_TAG}-${MTIME_TAG}-${CI_RUNNER_ID}
-    EXTERNALS_BUILD_SUBDIR: externals_build
-    EXTERNALS_INSTALL_SUBDIR: externals
   script:
     - |
       # Installing the externals...
