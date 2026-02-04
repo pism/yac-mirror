@@ -481,24 +481,11 @@ build_externals_levante_nvhpc:
   extends:
     - .init_build_levante_nvhpc
     - .build_externals
-  script:
-    # The vanilla libtool does not know the Fortran compiler flag needed to make
-    # nvfortran produce PIC:
-    - export FCFLAGS="${FCFLAGS-} -fpic"
-    - !reference [.build_externals, script]
 
 build_externals_levante_nag:
   extends:
     - .init_build_levante_nag
     - .build_externals
-  script:
-    # The vanilla libtool does not recognize NAG behind the MPI compiler
-    # wrapper:
-    - split_mpi_wrapper_command "${FC}"
-    - export FC=${smwc_CC}
-    - export FCFLAGS="${FCFLAGS-} ${smwc_CFLAGS}"
-    - export LDFLAGS="${LDFLAGS-} ${smwc_LDFLAGS}"
-    - !reference [.build_externals, script]
 
 build_externals_levante_intel:
   extends:
