@@ -708,7 +708,6 @@ test_levante_gcc_disable_netcdf:
   extends: .test_levante_gcc
   variables:
     YAC_ENABLE_NETCDF: false
-    NETCDF_ROOT:
 
 test_levante_gcc_disable_fortran:
   extends: .test_levante_gcc
@@ -747,10 +746,6 @@ test_levante_gcc_core_only:
     YAC_WITH_EXTERNAL_MTIME: false
     YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
     YAC_EXTRA_CONFIGURE_ARGS: --prefix='${YAC_INSTALL_DIR}'
-    NETCDF_ROOT:
-    MTIME_ROOT:
-    FYAML_ROOT:
-    PYTHON_ROOT:
     # Ignore warnings from the bundled clapack:
     AWK_SCRIPT: '!/^(BLAS|F2CLIBS|INSTALL|SRC)/ && /warning/ || /WARNING/ || /Warning/'
   script:
@@ -777,9 +772,6 @@ test_levante_gcc_no_fyaml:
     YAC_ENABLE_TOOLS: true
     YAC_ENABLE_PYTHON_BINDINGS: false
     YAC_WITH_EXTERNAL_MTIME: false
-    MTIME_ROOT:
-    FYAML_ROOT:
-    PYTHON_ROOT:
 
 test_levante_gcc_install_mci:
   extends: .test_levante_gcc
@@ -796,7 +788,6 @@ test_levante_gcc_install_mci:
     YAC_WITH_EXTERNAL_MTIME: false
     YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
     YAC_EXTRA_CONFIGURE_ARGS: --prefix='${YAC_INSTALL_DIR}'
-    MTIME_ROOT:
     BUILD_CMD:
     TEST_CMD:
   script:
