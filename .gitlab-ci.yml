@@ -353,6 +353,7 @@ check_license:
     YAC_ENABLE_FORTRAN_BINDINGS: true
     YAC_ENABLE_PYTHON_BINDINGS: false
     YAC_WITH_EXTERNAL_LAPACK: false
+    YAC_WITH_EXTERNAL_MTIME: false
     # Installation prefixes of the dependencies:
     YAXT_ROOT:
     NETCDF_ROOT:
@@ -372,7 +373,12 @@ check_license:
         test true = "${YAC_ENABLE_MCI:-true}" && {
           args="${args} --enable-mci"
           test -z "${FYAML_ROOT-}" || args="${args} --with-fyaml-root='${FYAML_ROOT}'"
-          test -z "${MTIME_ROOT-}" || args="${args} --with-external-mtime --with-mtime-root='${MTIME_ROOT}'"
+          test true = "${YAC_WITH_EXTERNAL_MTIME:-false}" && {
+            args="${args} --with-external-mtime"
+            test -z "${MTIME_ROOT-}" || args="${args} --with-mtime-root='${MTIME_ROOT}'"
+          } || {
+            args="${args} --without-external-mtime"
+          }
         } || {
           args="${args} --disable-mci"
         }
@@ -543,13 +549,14 @@ setup_python_levante_intel_llvm:
   variables:
     YAC_ENABLE_CONCURRENT_MPI_TESTS: true
     YAC_ENABLE_PYTHON_BINDINGS: true
-    CFLAGS: -O2 -g -Wall
-    FCFLAGS: -O2 -g -Wall
+    YAC_WITH_EXTERNAL_MTIME: true
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
     MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     PYTHON_ROOT: ${PYTHON_INSTALL_DIR}
+    CFLAGS: -O2 -g -Wall
+    FCFLAGS: -O2 -g -Wall
   script:
     - !reference [.test, script]
     - !reference [.check_warnings, script]
@@ -736,8 +743,9 @@ test_levante_gcc_core_only:
     YAC_ENABLE_TOOLS: false
     YAC_ENABLE_NETCDF: false
     YAC_ENABLE_PYTHON_BINDINGS: false
-    YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
     YAC_WITH_EXTERNAL_LAPACK: false
+    YAC_WITH_EXTERNAL_MTIME: false
+    YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
     YAC_EXTRA_CONFIGURE_ARGS: --prefix='${YAC_INSTALL_DIR}'
     NETCDF_ROOT:
     MTIME_ROOT:
@@ -768,6 +776,7 @@ test_levante_gcc_no_fyaml:
     YAC_ENABLE_EXAMPLES: false
     YAC_ENABLE_TOOLS: true
     YAC_ENABLE_PYTHON_BINDINGS: false
+    YAC_WITH_EXTERNAL_MTIME: false
     MTIME_ROOT:
     FYAML_ROOT:
     PYTHON_ROOT:
@@ -784,6 +793,7 @@ test_levante_gcc_install_mci:
     YAC_ENABLE_NETCDF: false
     YAC_ENABLE_PYTHON_BINDINGS: false
     YAC_WITH_EXTERNAL_LAPACK: false
+    YAC_WITH_EXTERNAL_MTIME: false
     YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
     YAC_EXTRA_CONFIGURE_ARGS: --prefix='${YAC_INSTALL_DIR}'
     MTIME_ROOT:
@@ -862,6 +872,7 @@ test_macos_gcc:
     - .check_untracked
   variables:
     YAC_WITH_EXTERNAL_LAPACK: fortran
+    YAC_WITH_EXTERNAL_MTIME: true
     YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     NETCDF_ROOT: /opt/local
     FYAML_ROOT: /opt/local
