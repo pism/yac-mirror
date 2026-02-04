@@ -221,13 +221,13 @@ check_license:
     GIT_STRATEGY: empty
     YAXT_TAG: release-0.10.0
     YAXT_URL: https://gitlab.dkrz.de/dkrz-sw/yaxt/-/archive/$YAXT_TAG/yaxt-$YAXT_TAG.tar.gz
-    YAXT_BASIC_ARGS: >-
+    YAXT_EXTRA_CONFIGURE_ARGS: >-
       --with-on-demand-check-programs
       --without-example-programs
       --without-perf-programs
     MTIME_TAG: release-1.2.1
     MTIME_URL: https://gitlab.dkrz.de/icon-libraries/libmtime/-/archive/$MTIME_TAG/libmtime-$MTIME_TAG.tar.gz
-    MTIME_BASIC_ARGS: --disable-examples --disable-fortran-hl
+    MTIME_EXTRA_CONFIGURE_ARGS: --disable-examples --disable-fortran-hl
     EXTERNALS_BUILD_SUBDIR: externals/build
     EXTERNALS_INSTALL_SUBDIR: externals/install
     CACHE_KEY: externals-${CI_JOB_NAME}-${YAXT_TAG}-${MTIME_TAG}-${CI_RUNNER_ID}
@@ -242,12 +242,10 @@ check_license:
         install_dir="${CI_PROJECT_DIR}/${install_subdir}"
 
         test -d "${install_dir}" || (
-          eval "url=\$${EXTERNAL}_URL"
-          eval "basic_args=\${${EXTERNAL}_BASIC_ARGS-}"
-          eval "extra_args=\${${EXTERNAL}_EXTRA_ARGS-}"
-          eval "set dummy ${basic_args} ${extra_args}"; shift
-
           build_dir="${CI_PROJECT_DIR}/${EXTERNALS_BUILD_SUBDIR}/${external}"
+
+          eval "url=\$${EXTERNAL}_URL"
+          eval "extra_args=\${${EXTERNAL}_EXTRA_CONFIGURE_ARGS-}"
 
           set -x
 
@@ -262,7 +260,7 @@ check_license:
             --disable-static \
             --disable-dependency-tracking \
             --prefix="${install_dir}" \
-            "$@"
+            ${extra_args}
 
           make install
         )
@@ -483,23 +481,24 @@ build_externals_levante_nvhpc:
   extends:
     - .init_build_levante_nvhpc
     - .build_externals
-  variables:
+  script:
     # The vanilla libtool does not know the Fortran compiler flag needed to make
     # nvfortran produce PIC:
-    MTIME_EXTRA_ARGS:
-      value: FCFLAGS="${FCFLAGS} -fpic"
-      expand: false
+    - export FCFLAGS="${FCFLAGS-} -fpic"
+    - !reference [.build_externals, script]
 
 build_externals_levante_nag:
   extends:
     - .init_build_levante_nag
     - .build_externals
-  variables:
+  script:
     # The vanilla libtool does not recognize NAG behind the MPI compiler
     # wrapper:
-    MTIME_EXTRA_ARGS:
-      value: FC=`split_mpi_wrapper_command ${FC}; echo "${smwc_CC}"`
-      expand: false
+    - split_mpi_wrapper_command "${FC}"
+    - export FC=${smwc_CC}
+    - export FCFLAGS="${FCFLAGS-} ${smwc_CFLAGS}"
+    - export LDFLAGS="${LDFLAGS-} ${smwc_LDFLAGS}"
+    - !reference [.build_externals, script]
 
 build_externals_levante_intel:
   extends:
