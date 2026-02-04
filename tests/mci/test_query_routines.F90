@@ -43,8 +43,15 @@ PROGRAM test_query_routines
   CALL MPI_Init(ierror)
   CALL xt_initialize(MPI_COMM_WORLD)
 
+  ! Test yac_fdefault_instance_defined before initialization
+  CALL test(.NOT. yac_fdefault_instance_defined())
+
   CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
   CALL yac_finit()
+
+  ! Test yac_fdefault_instance_defined after initialization
+  CALL test(yac_fdefault_instance_defined())
+
   CALL yac_finit(yac_id)
 
   CALL MPI_Comm_rank(MPI_COMM_WORLD, global_rank, ierror)

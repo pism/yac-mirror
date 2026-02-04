@@ -469,6 +469,10 @@ int yac_cget_default_instance_id(){
   return default_instance_id;
 }
 
+int yac_cdefault_instance_defined(void) {
+  return default_instance_id_defined();
+}
+
 void yac_cinit_comm_instance (
   MPI_Comm comm, int * yac_instance_id) {
 
@@ -1820,7 +1824,7 @@ void yac_cset_ext_couple_config_collection_selection_(
         "collection_indices[%d] has to be non-negative (%d given)",
         i, collection_indices[i]);
       size_t_collection_indices[i] = (size_t)collection_indices[i];
-    } 
+    }
   }
   ext_couple_config->collection_selection =
     yac_collection_selection_new(

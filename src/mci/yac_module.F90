@@ -292,6 +292,18 @@ module yac
 
   !----------------------------------------------------------------------
   !>
+  !!   Fortran interface for checking if default instance is defined
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+    function yac_fdefault_instance_defined()
+      logical :: yac_fdefault_instance_defined
+    end function yac_fdefault_instance_defined
+  end interface
+
+  !----------------------------------------------------------------------
+  !>
   !!   Fortran interface for the reading of configuration files
   !!
   !----------------------------------------------------------------------

@@ -31,9 +31,18 @@ int main(void) {
   MPI_Init(NULL, NULL);
   xt_initialize(MPI_COMM_WORLD);
 
+  // Test yac_cdefault_instance_defined before initialization
+  if (yac_cdefault_instance_defined())
+    PUT_ERR("error: yac_cdefault_instance_defined should return 0 before init");
+
   int yac_id;
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
   yac_cinit();
+
+  // Test yac_cdefault_instance_defined after initialization
+  if (!yac_cdefault_instance_defined())
+    PUT_ERR("error: yac_cdefault_instance_defined should return 1 after init");
+
   yac_cinit_instance(&yac_id);
 
   int global_rank, global_size;

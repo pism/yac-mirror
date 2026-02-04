@@ -147,6 +147,15 @@ typedef YAC_INT yac_int;
  */
      int yac_cget_default_instance_id();
 
+/** Check if the default instance is defined
+
+    Returns whether the default YAC instance has been initialised.
+
+    @returns 1 if the default instance is defined, 0 otherwise
+
+ */
+     int yac_cdefault_instance_defined(void);
+
 /** Elementary initialisation of the whole system
 
      @remark This call initialises the default YAC instance.

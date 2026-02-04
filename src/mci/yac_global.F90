@@ -899,6 +899,34 @@ function yac_fget_default_instance_id()
 
 end function yac_fget_default_instance_id
 
+! ----------------------- check if default instance is defined ----------------
+
+function yac_fdefault_instance_defined()
+
+  use yac, dummy => yac_fdefault_instance_defined
+  use, intrinsic :: iso_c_binding, only : c_int
+
+  implicit none
+
+  interface
+
+      function yac_cdefault_instance_defined_c ( ) &
+          bind ( c, name='yac_cdefault_instance_defined' )
+        use, intrinsic :: iso_c_binding, only : c_int
+
+        integer(kind=c_int) :: yac_cdefault_instance_defined_c
+
+      end function yac_cdefault_instance_defined_c
+
+  end interface
+
+  logical :: yac_fdefault_instance_defined
+
+  yac_fdefault_instance_defined = &
+    yac_cdefault_instance_defined_c ( ) /= 0_c_int
+
+end function yac_fdefault_instance_defined
+
 ! -------------------------- reading config file ---------------------------
 
 subroutine yac_fread_config_yaml (yaml_filename)
