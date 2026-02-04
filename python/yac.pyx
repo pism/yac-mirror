@@ -101,6 +101,7 @@ cdef extern from "yac.h":
   void yac_cinit_comm (MPI_Comm comm )
   void yac_cinit_comm_instance (MPI_Comm comm, int * yac_instance_id )
   int yac_cget_default_instance_id()
+  int yac_cdefault_instance_defined()
   void yac_ccleanup_instance (int yac_instance_id)
   void yac_cdef_comp_instance ( int yac_instance_id,
                                 const char * comp_name,
@@ -506,7 +507,6 @@ cdef extern from "yac.h":
 # helper functions for py interface (not in yac_interface.h)
 cdef extern void yac_cget_comp_size_c2py(int comp_id, int* size)
 cdef extern void yac_cget_comp_rank_c2py(int comp_id, int* rank)
-cdef extern void yac_cdefault_instance_defined_c2py(int* is_defined)
 cdef extern void yac_cget_instance_size_c2py(int comp_id, int* size)
 cdef extern void yac_cget_instance_rank_c2py(int comp_id, int* rank)
 
@@ -732,9 +732,7 @@ class YAC:
         """
         @returns True if default_instance_id is defined
         """
-        cdef int is_defined
-        yac_cdefault_instance_defined_c2py(&is_defined)
-        return is_defined != 0
+        return yac_cdefault_instance_defined() != 0
 
     @_classproperty
     def default_instance(cls):

@@ -547,10 +547,6 @@ void yac_cinit_dummy( void ) {
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cdefault_instance_defined_c2py (int * is_defined) {
-  *is_defined = default_instance_id_defined();
-}
-
 /* internal routine to serve the Python interface
  * (helps to avoid issue with "from mpi4py import MPI")
  */
