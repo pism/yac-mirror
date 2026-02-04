@@ -231,7 +231,6 @@ check_license:
     EXTERNALS_BUILD_SUBDIR: externals_build
     EXTERNALS_INSTALL_SUBDIR: externals
   script:
-    - echo "EXTERNALS_INSTALL_DIR=\${CI_PROJECT_DIR}/${EXTERNALS_INSTALL_SUBDIR}" > .dotenv
     - |
       # Installing the externals...
       set -u
@@ -266,6 +265,8 @@ check_license:
 
           make install
         )
+
+        ( set -x; echo "${EXTERNAL}_ROOT=\${CI_PROJECT_DIR}/${install_subdir}" >> .dotenv )
       done
   artifacts:
     when: always
@@ -546,8 +547,6 @@ setup_python_levante_intel_llvm:
     YAC_ENABLE_CONCURRENT_MPI_TESTS: true
     YAC_ENABLE_PYTHON_BINDINGS: true
     YAC_WITH_EXTERNAL_MTIME: true
-    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
-    MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     PYTHON_ROOT: ${PYTHON_INSTALL_DIR}
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
@@ -853,10 +852,8 @@ test_macos_gcc:
   variables:
     YAC_WITH_EXTERNAL_LAPACK: fortran
     YAC_WITH_EXTERNAL_MTIME: true
-    YAXT_ROOT: ${EXTERNALS_INSTALL_DIR}/yaxt
     NETCDF_ROOT: /opt/local
     FYAML_ROOT: /opt/local
-    MTIME_ROOT: ${EXTERNALS_INSTALL_DIR}/mtime
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
     BUILD_CMD: make check AM_COLOR_TESTS=no TESTS=
