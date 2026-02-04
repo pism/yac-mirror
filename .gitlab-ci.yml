@@ -217,7 +217,7 @@ check_license:
 .build_externals:
   stage: prepare
   variables:
-    GIT_STRATEGY: none
+    GIT_STRATEGY: empty
     YAXT_TAG: release-0.10.0
     YAXT_URL: https://gitlab.dkrz.de/dkrz-sw/yaxt/-/archive/$YAXT_TAG/yaxt-$YAXT_TAG.tar.gz
     YAXT_BASIC_ARGS: >-
@@ -282,7 +282,7 @@ check_license:
 .setup_python:
   stage: prepare
   variables:
-    GIT_STRATEGY: none
+    GIT_STRATEGY: empty
     CACHE_KEY: python-${CI_JOB_NAME}-${CI_RUNNER_ID}
     REQUIREMENTS: python/requirements.txt
     REQUIREMENTS_URL: python%2Frequirements.txt
@@ -513,10 +513,6 @@ build_externals_macos_gcc:
   extends:
     - .init_build_macos_gcc
     - .build_externals
-  variables:
-# Enforce 'git clean -ffdx' before fetching the cache to make sure that there is
-# no mismatch with the leftovers of the previous job:
-    GIT_STRATEGY: fetch
 
 setup_python_levante_gcc:
   extends:
