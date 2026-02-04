@@ -232,8 +232,7 @@ check_license:
     EXTERNALS_INSTALL_SUBDIR: externals
   script:
     - echo "EXTERNALS_INSTALL_DIR=\${CI_PROJECT_DIR}/${EXTERNALS_INSTALL_SUBDIR}" > .dotenv
-    - test ! -f $EXTERNALS_INSTALL_SUBDIR/$CACHE_KEY || exit 0
-    - rm -rf $EXTERNALS_BUILD_SUBDIR
+    - test ! -e "${EXTERNALS_INSTALL_SUBDIR}" || exit 0
     - |
       # Install externals
       set -eu
@@ -264,7 +263,6 @@ check_license:
           make install
         )
       done
-    - touch $EXTERNALS_INSTALL_SUBDIR/$CACHE_KEY
   artifacts:
     when: always
     paths:
@@ -289,8 +287,7 @@ check_license:
     PYTHON_INSTALL_SUBDIR: install_dir/python-venv
   script:
     - echo "PYTHON_INSTALL_DIR=\${CI_PROJECT_DIR}/${PYTHON_INSTALL_SUBDIR}" > .dotenv
-    - test ! -f $PYTHON_INSTALL_SUBDIR/$CACHE_KEY || exit 0
-    - rm -rf $PYTHON_INSTALL_SUBDIR
+    - test ! -e "${PYTHON_INSTALL_SUBDIR}" || exit 0
     - python3 -m venv $PYTHON_INSTALL_SUBDIR
     - $PYTHON_INSTALL_SUBDIR/bin/python3 -m pip install --upgrade pip setuptools
     - |
@@ -304,7 +301,6 @@ check_license:
       $PYTHON_INSTALL_SUBDIR/bin/python3 -m pip install --verbose --no-cache-dir
       -r filtered_requirements.txt
     - find $PYTHON_INSTALL_SUBDIR -depth -name "__pycache__" -exec rm -rf "{}" \;
-    - touch $PYTHON_INSTALL_SUBDIR/$CACHE_KEY
   artifacts:
     paths:
       - $PYTHON_INSTALL_SUBDIR
