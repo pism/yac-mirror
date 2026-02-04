@@ -114,6 +114,7 @@ check_license:
     - .default
     - .init_build
   variables:
+    GIT_DEPTH: 1
     PARTITION: compute
     TASK_COUNT: 256
     TIME_LIMIT: "15:00"
