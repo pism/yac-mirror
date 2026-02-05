@@ -343,6 +343,7 @@ check_license:
       $PYTHON_INSTALL_SUBDIR/bin/python3 -m pip install --verbose --no-cache-dir
       -r filtered_requirements.txt
     - find $PYTHON_INSTALL_SUBDIR -depth -name "__pycache__" -exec rm -rf "{}" \;
+    - check_artifacts_for_embedded_paths "${CI_PROJECT_DIR}/${PYTHON_INSTALL_SUBDIR}"
   artifacts:
     paths:
       - $PYTHON_INSTALL_SUBDIR
