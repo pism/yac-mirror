@@ -108,6 +108,18 @@ check_license:
           esac
         done
       }
+    # A helper shell function that accepts the absolute path to the installation
+    # prefix of artifacts and emits a warning if any of the files in the path
+    # embed the path, which makes the files non-relocatable (this does not
+    # necesserily mean that the artifacts are completly unusable, though):
+    - |
+      # Declare check_artifacts_for_embedded_paths()
+      check_artifacts_for_embedded_paths()
+      {
+        ( set -x; grep -rn "$1" -e "$1" ) && {
+          echo "WARNING: the files above embed the absolute path to the installation prefix '$1': use the artifacts with caution" >&2
+        } || true
+      }
 
 .init_build_levante:
   extends:
@@ -268,9 +280,12 @@ check_license:
         ( set -x; echo "${EXTERNAL}_ROOT=\${CI_PROJECT_DIR}/${install_subdir}" >> .dotenv )
       done
 
-      # Remove unnecessary files and directories:
+      # Remove unnecessary files (which also embed the path to the installation
+      # prefix):
       files_to_remove=`find "${CI_PROJECT_DIR}/${EXTERNALS_INSTALL_SUBDIR}" -name '*.la' -o -name 'pkgconfig'`
       ( set -x; rm -rf ${files_to_remove} )
+
+    - check_artifacts_for_embedded_paths "${CI_PROJECT_DIR}/${EXTERNALS_INSTALL_SUBDIR}"
   artifacts:
     when: always
     paths:
