@@ -259,6 +259,17 @@ check_license:
           eval "url=\$${EXTERNAL}_URL"
           eval "extra_args=\${${EXTERNAL}_EXTRA_CONFIGURE_ARGS-}"
 
+          # Prepare a sed command to patch libtool to prevent it from embeding
+          # the absoulte path to the installation prefix:
+          case $(uname -s) in
+            Darwin)
+              patch_libtool_sed_cmd='s|-install_name \\\$rpath|-install_name @rpath|g'
+              ;;
+            *)
+              patch_libtool_sed_cmd='s|^hardcode_libdir_flag_spec=.*|hardcode_libdir_flag_spec=|'
+              ;;
+          esac
+
           set -x
 
           mkdir -p "${build_dir}"
@@ -273,6 +284,9 @@ check_license:
             --disable-dependency-tracking \
             --prefix="${install_dir}" \
             ${extra_args}
+
+          # Proceed even if the libtool patching fails:
+          sed -i~ "${patch_libtool_sed_cmd}" ./libtool || true
 
           make install
         )
