@@ -336,7 +336,7 @@ check_license:
       mkdir -p $(dirname $REQUIREMENTS)
       echo "downloading: $REQUIREMENTS"
       curl --fail --header "JOB-TOKEN: $CI_JOB_TOKEN" \
-           --url "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/files/$REQUIREMENTS_URL/raw?ref=$CI_COMMIT_REF_NAME" \
+           --url "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/files/$REQUIREMENTS_URL/raw?ref=$CI_COMMIT_SHA" \
            --output $REQUIREMENTS
     - cat $REQUIREMENTS | grep -v "uxarray" | grep -v "scipy" > filtered_requirements.txt
     - >
