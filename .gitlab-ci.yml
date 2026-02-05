@@ -354,11 +354,11 @@ check_license:
     - |
       if test -n "${untracked_files}"; then
         cat >&2 <<_EOF
-        ERROR: the building process generated untracked files in the main repository:
+      ERROR: the building process generated untracked files in the main repository:
 
-        ${untracked_files}
+      ${untracked_files}
 
-        Update '.gitignore' to ignore them.
+      Update '.gitignore' to ignore them.
       _EOF
         exit 1
       fi
