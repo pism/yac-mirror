@@ -7,7 +7,7 @@
 
 \tableofcontents
 
-\section develop Development
+\section version_3_13_2 Version 3.13.2 (Feb 2026)
 
 - improves accuracy of cell area computation
   ([merge request 475](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/475))
