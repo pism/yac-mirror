@@ -147,7 +147,7 @@ SUBROUTINE dummy_atmosphere ( )
 
   ! Define vertices
 
-  !      1 
+  !      1
   !     / \
   !    / o \
   !   /     \
@@ -292,6 +292,13 @@ SUBROUTINE dummy_atmosphere ( )
 
   ! read couplings from YAML configuration file
   CALL yac_fread_config_yaml(TRIM(config_dir) // yaml_filename)
+
+  ! Test synchronization of definitions between specific components
+  CALL yac_fsync_def_comps( &
+    (/character(len=max_char_length) :: "dummy_atmosphere", "dummy_ocean"/), 2)
+  CALL yac_fsync_def_comps( &
+    yac_fget_default_instance_id(), &
+    (/character(len=max_char_length) :: "dummy_atmosphere", "dummy_io"/), 2)
 
   CALL yac_fenddef ( )
 
@@ -514,7 +521,7 @@ SUBROUTINE dummy_ocean ( )
 
   ! Define vertices
 
-  !      1 
+  !      1
   !     / \
   !    / o \
   !   /     \
@@ -651,6 +658,10 @@ SUBROUTINE dummy_ocean ( )
   ! read couplings from YAML configuration file
   CALL yac_fread_config_yaml(TRIM(config_dir) // yaml_filename)
 
+  ! Test synchronization of definitions between specific components
+  CALL yac_fsync_def_comps( &
+    (/character(len=max_char_length) :: "dummy_atmosphere", "dummy_ocean" /), 2)
+
   CALL yac_fenddef ( )
 
   ! Data exchange
@@ -749,6 +760,10 @@ SUBROUTINE dummy_io ( )
   CALL mpi_comm_size ( local_comm, npes, ierror )
 
   ! WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
+
+  ! Test synchronization of definitions between specific components
+  CALL yac_fsync_def_comps( &
+    (/character(len=max_char_length) :: "dummy_atmosphere", "dummy_io" /), 2)
 
   CALL yac_fenddef ( )
 

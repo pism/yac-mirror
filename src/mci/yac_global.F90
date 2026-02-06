@@ -8862,6 +8862,116 @@ subroutine yac_fsync_def_instance ( yac_instance_id )
 
 end subroutine yac_fsync_def_instance
 
+subroutine yac_fsync_def_comps ( comp_names, num_comp_names )
+
+   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_loc, c_char
+   use yac, dummy => yac_fsync_def_comps
+   use mo_yac_iso_c_helpers
+
+   implicit none
+
+   interface
+
+     subroutine yac_csync_def_comps_c ( comp_names, num_comp_names ) &
+       bind ( c, name='yac_csync_def_comps' )
+
+       use, intrinsic :: iso_c_binding, only : c_ptr, c_int
+
+       type ( c_ptr )                :: comp_names(*)
+       integer ( kind=c_int ), value :: num_comp_names
+
+     end subroutine yac_csync_def_comps_c
+
+   end interface
+
+   integer, intent(in)   :: num_comp_names
+   character(kind=c_char, len=YAC_MAX_CHARLEN), intent(in) :: &
+                           comp_names(num_comp_names)
+
+   integer :: i, j
+   character(kind=c_char), allocatable, target :: comp_names_cpy(:,:)
+   type(c_ptr), allocatable :: comp_name_ptrs(:)
+
+   allocate(comp_names_cpy(YAC_MAX_CHARLEN+1, num_comp_names))
+   allocate(comp_name_ptrs(num_comp_names))
+
+   comp_names_cpy = c_null_char
+
+   do i = 1, num_comp_names
+     YAC_CHECK_STRING_LEN ( "yac_fsync_def_comps", comp_names(i))
+     do j = 1, len_trim(comp_names(i))
+       comp_names_cpy(j,i) = comp_names(i)(j:j)
+     end do
+     comp_name_ptrs(i) = c_loc(comp_names_cpy(1,i))
+   end do
+
+   call yac_csync_def_comps_c ( comp_name_ptrs, &
+                                int(num_comp_names, c_int) )
+
+   deallocate(comp_names_cpy)
+   deallocate(comp_name_ptrs)
+
+end subroutine yac_fsync_def_comps
+
+subroutine yac_fsync_def_comps_instance ( yac_instance_id, &
+                                          comp_names, &
+                                          num_comp_names )
+
+   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_loc, &
+                                           c_char, c_int
+   use yac, dummy => yac_fsync_def_comps_instance
+   use mo_yac_iso_c_helpers
+
+   implicit none
+
+   interface
+
+     subroutine yac_csync_def_comps_instance_c ( yac_instance_id, &
+                                                 comp_names, &
+                                                 num_comp_names ) &
+       bind ( c, name='yac_csync_def_comps_instance' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       integer ( kind=c_int ), value :: yac_instance_id
+       type ( c_ptr )                :: comp_names(*)
+       integer ( kind=c_int ), value :: num_comp_names
+
+     end subroutine yac_csync_def_comps_instance_c
+
+   end interface
+
+   integer, intent(in) :: yac_instance_id
+   integer, intent(in) :: num_comp_names
+   character(kind=c_char, len=YAC_MAX_CHARLEN), intent(in) :: &
+                          comp_names(num_comp_names)
+
+   integer :: i, j
+   character(kind=c_char), allocatable, target :: comp_names_cpy(:,:)
+   type(c_ptr), allocatable :: comp_name_ptrs(:)
+
+   allocate(comp_names_cpy(YAC_MAX_CHARLEN+1, num_comp_names))
+   allocate(comp_name_ptrs(num_comp_names))
+
+   comp_names_cpy = c_null_char
+
+   do i = 1, num_comp_names
+     YAC_CHECK_STRING_LEN ( "yac_fsync_def_comps_instance", comp_names(i))
+     do j = 1, len_trim(comp_names(i))
+       comp_names_cpy(j,i) = comp_names(i)(j:j)
+     end do
+     comp_name_ptrs(i) = c_loc(comp_names_cpy(1,i))
+   end do
+
+   call yac_csync_def_comps_instance_c ( yac_instance_id, &
+                                         comp_name_ptrs, &
+                                         int(num_comp_names, c_int) )
+
+   deallocate(comp_names_cpy)
+   deallocate(comp_name_ptrs)
+
+end subroutine yac_fsync_def_comps_instance
+
 
 subroutine yac_fenddef ( )
 

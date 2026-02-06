@@ -3244,6 +3244,33 @@ module yac
 
   end interface yac_fsync_def
 
+  interface yac_fsync_def_comps
+
+     subroutine yac_fsync_def_comps ( comp_names, num_comps )
+
+       use, intrinsic :: iso_c_binding, only : c_char
+       import :: YAC_MAX_CHARLEN
+
+       integer, intent(in)   :: num_comps              !< [IN]  number of components
+       character(kind=c_char, len=YAC_MAX_CHARLEN), intent(in) :: &
+                                comp_names(num_comps)  !< [IN]  name of components
+
+     end subroutine yac_fsync_def_comps
+
+     subroutine yac_fsync_def_comps_instance ( yac_instance_id, comp_names, num_comps )
+
+       use, intrinsic :: iso_c_binding, only : c_char
+       import :: YAC_MAX_CHARLEN
+
+       integer, intent(in) :: yac_instance_id       !< [IN]  YAC instance identifier
+       integer, intent(in) :: num_comps             !< [IN]  number of components
+       character(kind=c_char, len=YAC_MAX_CHARLEN), intent(in) :: &
+                              comp_names(num_comps) !< [IN]  name of components
+
+     end subroutine yac_fsync_def_comps_instance
+
+  end interface yac_fsync_def_comps
+
  !----------------------------------------------------------------------
  !>
  !!   Fortran interfaces for the definition of an interpolation stack
