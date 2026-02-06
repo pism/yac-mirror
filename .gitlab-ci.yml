@@ -325,7 +325,6 @@ check_license:
     GIT_STRATEGY: empty
     CACHE_KEY: python-${CI_JOB_NAME}-${CI_RUNNER_ID}
     REQUIREMENTS: python/requirements.txt
-    REQUIREMENTS_URL: python%2Frequirements.txt
     PYTHON_INSTALL_SUBDIR: install_dir/python-venv
   script:
     - echo "PYTHON=\${CI_PROJECT_DIR}/${PYTHON_INSTALL_SUBDIR}/bin/python3" > .dotenv
@@ -335,6 +334,7 @@ check_license:
     - |
       mkdir -p $(dirname $REQUIREMENTS)
       echo "downloading: $REQUIREMENTS"
+      REQUIREMENTS_URL=`echo "$REQUIREMENTS" | sed 's|/|%2F|g'`
       curl --fail --header "JOB-TOKEN: $CI_JOB_TOKEN" \
            --url "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/files/$REQUIREMENTS_URL/raw?ref=$CI_COMMIT_SHA" \
            --output $REQUIREMENTS
