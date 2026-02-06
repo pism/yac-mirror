@@ -215,6 +215,7 @@ coupling:
     yac_instance.read_config_yaml("config.yaml")
     os.remove("config.yaml")
 
+yac_instance.sync_def_comps(["comp1", "comp2", "comp3"])
 yac_instance.sync_def()
 
 assert yac_instance.get_component_metadata("comp1") == "COMP_METADATA"

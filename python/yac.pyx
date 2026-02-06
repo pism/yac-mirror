@@ -297,6 +297,9 @@ cdef extern from "yac.h":
                              int timeunit,
                              int * field_id )
   void yac_csync_def_instance ( int yac_instance_id )
+  void yac_csync_def_comps_instance ( int yac_instance_id,
+                                      const char ** comp_names,
+                                      int num_comp_names )
   void yac_cget_ext_couple_config(int * ext_couple_config_id)
   void yac_cset_ext_couple_config_weight_file(int ext_couple_config_id,
                                               const char * weight_file)
@@ -873,6 +876,18 @@ class YAC:
         """
         _logger.debug("sync_def")
         yac_csync_def_instance(self.instance_id)
+
+    def sync_def_comps(self, comp_names : list):
+        """
+        @see yac_csync_def_comps_instance
+        """
+        _logger.debug(f"sync_def_comps: comp_names={comp_names}")
+        cptr = [c.encode() for c in comp_names]
+        cdef const char ** comp_names_c_ptr = <const char **>malloc(len(comp_names) * sizeof(const char *))
+        for i in range(len(comp_names)):
+            comp_names_c_ptr[i] = cptr[i]
+        yac_csync_def_comps_instance(self.instance_id, comp_names_c_ptr, len(comp_names))
+        free(comp_names_c_ptr)
 
     def def_couple(self,
                    src_comp : str, src_grid : str, src_field,
