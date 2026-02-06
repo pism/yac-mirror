@@ -2620,6 +2620,35 @@ typedef YAC_INT yac_int;
  */
      void yac_csync_def_instance ( int yac_instance_id );
 
+/** synchronize definitions between components of the default instance
+
+     @param[in]  comp_names     component names
+     @param[in]  num_comp_names number of entries in comp_names
+     @remark This call is collective of all processes that defined of the
+             defined processes.
+     @remark All processes involved in this call have to provide the same list
+             of component names.
+     @remark In contrast to \ref yac_csync_def, this routine can be called an
+             arbitrary number of times.
+ */
+     void yac_csync_def_comps (
+       char const ** comp_names, int num_comp_names );
+
+/** synchronize definitions between provided components
+
+     @param[in]  yac_instance_id id of the YAC instance
+     @param[in]  comp_names      component names
+     @param[in]  num_comp_names  number of entries in comp_names
+     @remark This call is collective of all processes that defined of the
+             defined processes.
+     @remark All processes involved in this call have to provide the same list
+             of component names.
+     @remark In contrast to \ref yac_csync_def_instance, this routine can be
+             called an arbitrary number of times.
+ */
+     void yac_csync_def_comps_instance (
+       int yac_instance_id, char const ** comp_names, int num_comp_names );
+
 /** End of the definition phase for the default YAC instance and
     setup of internal data structures for coupling (communication matrices
     and interpolation weights)

@@ -241,6 +241,10 @@ static void dummy_atmosphere () {
   // read couplings from YAML configuration file
   yac_cread_config_yaml(yaml_filename);
 
+// Test synchronization of definitions between specific components
+  char const * comp_names[] = {"dummy_atmosphere", "dummy_ocean"};
+  yac_csync_def_comps(comp_names, 2);
+
   yac_cenddef ( );
 
   // these queries can only be fulfilled once the search has been completed.
@@ -403,7 +407,7 @@ static void dummy_ocean () {
   int size, rank;
 
   MPI_Comm local_comm;
- 
+
   char * comp_name = "dummy_ocean";
   char * grid_name = "dummy_ocean_grid";
 
@@ -508,6 +512,10 @@ static void dummy_ocean () {
 
   // read couplings from YAML configuration file
   yac_cread_config_yaml(yaml_filename);
+
+  // Test synchronization of definitions between specific components
+  char const * comp_names[] = {"dummy_atmosphere", "dummy_ocean"};
+  yac_csync_def_comps(comp_names, 2);
 
   yac_cenddef ( );
 

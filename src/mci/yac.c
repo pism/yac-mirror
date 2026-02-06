@@ -4387,6 +4387,20 @@ void yac_csync_def ( void ){
   yac_csync_def_instance(default_instance_id);
 }
 
+void yac_csync_def_comps_instance (
+  int yac_instance_id, char const ** comp_names, int num_comp_names ){
+  yac_instance_sync_def_comps(
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
+    comp_names, (size_t)num_comp_names);
+}
+
+void yac_csync_def_comps (
+  char const ** comp_names, int num_comp_names ){
+  check_default_instance_id("yac_csync_def_comps");
+  yac_csync_def_comps_instance(
+    default_instance_id, comp_names, (size_t)num_comp_names);
+}
+
 
 /* ---------------------------------------------------------------------- */
 
