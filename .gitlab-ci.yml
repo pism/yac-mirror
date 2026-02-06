@@ -339,7 +339,7 @@ check_license:
            --output $REQUIREMENTS
     - cat $REQUIREMENTS | grep -v "uxarray" | grep -v "scipy" > filtered_requirements.txt
     - >
-      $PYTHON_INSTALL_SUBDIR/bin/python3 -m pip install --verbose --no-cache-dir
+      $PYTHON_INSTALL_SUBDIR/bin/python3 -m pip --verbose --no-cache-dir install
       -r filtered_requirements.txt
     - find $PYTHON_INSTALL_SUBDIR -depth -name "__pycache__" -exec rm -rf "{}" \;
     - check_artifacts_for_embedded_paths "${CI_PROJECT_DIR}/${PYTHON_INSTALL_SUBDIR}"
@@ -914,10 +914,10 @@ gen_doxy_html:
   before_script:
     - !reference [.init_build_levante_gcc, before_script]
     - python3 -m venv gcovr
-    - gcovr/bin/python -m pip install --upgrade pip
+    - gcovr/bin/python -m pip --no-cache-dir install --upgrade pip
 # Install the exact version of gcovr to avoid uncontrolled changes in the
 # coverage reports when a newer version of the tool is released
-    - gcovr/bin/python -m pip install --verbose --no-cache-dir gcovr==7.2
+    - gcovr/bin/python -m pip --no-cache-dir install gcovr==7.2
     - export PATH="$(pwd)/gcovr/bin:$PATH"
 
 gen_cov_rep_html:
