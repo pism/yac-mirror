@@ -7,6 +7,19 @@
 
 \tableofcontents
 
+\section develop Development
+
+- adds support for synchronisation of definitions between components
+  ([merge request 484](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/484)),
+  - user interface:
+    - associated C interfaces:\n
+      \ref yac_csync_def_comps \n
+      \ref yac_csync_def_comps_instance
+    - associated Fortran interfaces: \n
+      \ref yac::yac_fsync_def_comps
+    - associated Python interfaces: \n
+      \ref yac.YAC.sync_def_comps
+
 \section version_3_13_2 Version 3.13.2 (Feb 2026)
 
 - improves accuracy of cell area computation
