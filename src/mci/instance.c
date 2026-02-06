@@ -1305,6 +1305,30 @@ void yac_instance_sync_def(struct yac_instance * instance) {
     YAC_INSTANCE_CONFIG_OUTPUT_REF_SYNC);
 }
 
+void yac_instance_sync_def_comps(
+  struct yac_instance * instance,
+  char const ** comp_names, size_t num_comp_names) {
+  CHECK_MIN_PHASE(yac_instance_sync_def_comps, INSTANCE_DEFINITION_COMP);
+  CHECK_MAX_PHASE(yac_instance_sync_def_comps, INSTANCE_DEFINITION_SYNC);
+  YAC_ASSERT(instance->comp_config,
+    "ERROR(yac_instance_sync_def_comps): no components have been defined");
+
+  // Create communicator for the provided components
+  MPI_Comm comps_comm = yac_instance_get_comps_comm(
+    instance, comp_names, num_comp_names);
+
+  YAC_ASSERT(
+    comps_comm != MPI_COMM_NULL,
+    "ERROR(yac_instance_sync_def_comps): invalid list of component names");
+
+  // Synchronize definitions using the components communicator
+  yac_couple_config_sync(
+    instance->couple_config, comps_comm, NULL);
+
+  // Free the communicator
+  yac_mpi_call(MPI_Comm_free(&comps_comm), MPI_COMM_WORLD);
+}
+
 void yac_instance_setup(
   struct yac_instance * instance, struct yac_basic_grid ** grids, size_t num_grids) {
   // if definitions have not yet been synced

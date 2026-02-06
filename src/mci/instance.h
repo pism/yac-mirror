@@ -183,6 +183,21 @@ void yac_instance_def_couple(
 void yac_instance_sync_def(struct yac_instance * instance);
 
 /**
+ * synchronizes the grid and field definitions for provided components
+ * @param[in] instance       YAC instance
+ * @param[in] comp_names     component names
+ * @param[in] num_comp_names number of entries in comp_names
+ * @remark The local process should have defined at least one of the components
+ *         listed in @p comp_names.
+ * @remark This operation operation is collective for all processes in the
+ *         provided instance that defined at least one component in
+ *         @p comp_names.
+ */
+void yac_instance_sync_def_comps(
+  struct yac_instance * instance,
+  char const ** comp_names, size_t num_comp_names);
+
+/**
  * initiates the generation of all data structures required for
  * interpolation
  * @param[in] instance  YAC instance

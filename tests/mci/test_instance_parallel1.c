@@ -1246,6 +1246,119 @@ int main(int argc, char** argv) {
     yac_basic_grid_delete(grid);
   }
 
+    { // test for yac_instance_def_sync_comps
+      // * each of the three process defines its own component
+      // * each component adds one field
+      // * the first two components synchronise definitions
+
+      char const *comp_names[3] = {"comp_0", "comp_1", "comp_2"};
+      char const *grid_names[3] = {"grid_0", "grid_1", "grid_2"};
+      char const *field_names[3] = {"field_0", "field_1", "field_2"};
+      struct yac_instance *instance = yac_instance_new(MPI_COMM_WORLD);
+
+      // Each process defines its own component
+      yac_instance_def_components(instance, &comp_names[rank], 1);
+
+      // Each process defines a simple 2x2 grid
+      size_t num_vertices[2] = {2, 2};
+      int cyclic[2] = {0, 0};
+      double coordinates_x[2] = {0, 1};
+      double coordinates_y[2] = {0, 1};
+      yac_int global_cell_ids[1] = {0};
+      yac_int global_corner_ids[4] = {0, 1, 2, 3};
+      int cell_core_mask[1] = {1};
+
+      struct yac_basic_grid_data grid_data =
+        yac_generate_basic_grid_data_reg_2d_deg(
+          num_vertices, cyclic, coordinates_x, coordinates_y);
+      grid_data.cell_ids = TO_POINTER(global_cell_ids);
+      grid_data.vertex_ids = TO_POINTER(global_corner_ids);
+      grid_data.core_cell_mask = TO_POINTER(cell_core_mask);
+
+      struct yac_basic_grid *grid =
+        yac_basic_grid_new(grid_names[rank], grid_data);
+
+      struct yac_interp_field interp_fields[1] = {
+        {.location = YAC_LOC_CORNER,
+         .coordinates_idx = SIZE_MAX,
+         .masks_idx = SIZE_MAX}};
+
+      yac_instance_add_field(
+        instance, field_names[rank], comp_names[rank], grid,
+        interp_fields, 1, collection_size, timestep_iso8601);
+
+      for (int test_idx = 0; test_idx < 3; ++test_idx) {
+
+        switch (test_idx) {
+
+          default:
+          case (0): {
+            // no synchronisation in the first iteration
+            break;
+          }
+          case (1): {
+            // sychronisation between first two components in second iteration
+            if (rank < 2){
+              yac_instance_sync_def_comps(instance, &(comp_names[0]), 2);
+            }
+            break;
+          }
+          case (2): {
+            // sychronisation between last two components in theird iteration
+            if (rank > 0) {
+              yac_instance_sync_def_comps(instance, &(comp_names[1]), 2);
+            }
+            break;
+          }
+        }
+
+        // get couple_config
+        struct yac_couple_config *couple_config =
+          yac_instance_get_couple_config(instance);
+
+        // Check for "known" fields in the couple_config
+        int found_field[3];
+        for (size_t i = 0; i < 3; ++i) {
+          size_t comp_idx =
+            yac_couple_config_get_component_idx(couple_config, comp_names[i]);
+          switch (yac_couple_config_get_num_fields(couple_config, comp_idx)) {
+            case (0):
+              found_field[i] = 0;
+              break;
+            case (1):
+              if (strcmp(
+                    field_names[i],
+                    yac_couple_config_get_field_name(couple_config, i, 0))) {
+                      PUT_ERR("ERROR in yac_instance_sync_def_comps");
+              } else {
+                found_field[i] = 1;
+              }
+              break;
+            default:
+              PUT_ERR("ERROR in yac_instance_sync_def_comps");
+              break;
+          }
+        }
+
+        // Check results
+        {
+          int ref_found_field[3][3][3] = {{{1,0,0},{0,1,0},{0,0,1}},
+                                          {{1,1,0},{1,1,0},{0,0,1}},
+                                          {{1,1,0},{1,1,1},{1,1,1}}};
+          for (size_t i = 0; i < 3; ++i) {
+            if (ref_found_field[test_idx][rank][i] != found_field[i]) {
+              PUT_ERR("ERROR in yac_instance_def_sync_comps");
+            }
+          }
+        }
+      } // for test_idx
+
+      yac_instance_setup(instance, &grid, 1);
+
+      yac_instance_delete(instance);
+      yac_basic_grid_delete(grid);
+    }
+
   xt_finalize();
   MPI_Finalize();
 
