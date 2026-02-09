@@ -21,6 +21,9 @@ cdef extern from "Python.h":
     int Py_AtExit(void (*)())
 
 cdef extern from "yac.h":
+  # Import yac_int as an integer type (actual size determined by YAC_INT configuration)
+  ctypedef long long yac_int
+
   cdef const int _LOCATION_CELL "YAC_LOCATION_CELL"
   cdef const int _LOCATION_CORNER "YAC_LOCATION_CORNER"
   cdef const int _LOCATION_EDGE "YAC_LOCATION_EDGE"
@@ -279,6 +282,9 @@ cdef extern from "yac.h":
   void yac_cset_global_index ( const int * global_index,
                                int location,
                                int grid_id)
+  void yac_cset_global_index_yac_int ( const yac_int * global_index,
+                                       int location,
+                                       int grid_id)
   void yac_cdef_field ( const char * field_name,
                         const int component_id,
                         const int * point_ids,
@@ -1250,13 +1256,44 @@ class Grid:
 
     def set_global_index(self, global_index, location : Location):
         """
+        Set global indices for grid points using yac_int type.
+        Accepts integer arrays and automatically converts to the appropriate type.
+
+        @see yac_cset_global_index_yac_int
         @see yac_cset_global_index
         """
-        cdef const int[::1] global_index_view = _np.ascontiguousarray(global_index, dtype=_np.intc)
-        assert len(global_index_view) == yac_cget_grid_size ( location.value, self.grid_id ), \
-            "Wrong number of indices provided"
-        _logger.debug(f"set_global_index grid_id={self.grid_id}")
-        yac_cset_global_index(&global_index_view[0], location.value, self.grid_id)
+        # Declare all cdef variables at function start
+        cdef size_t yac_int_size
+        cdef const int[::1] global_index_view32
+        cdef const long long[::1] global_index_view64
+
+        global_index_arr = _np.asarray(global_index)
+
+        # Check expected size
+        expected_size = yac_cget_grid_size(location.value, self.grid_id)
+        assert len(global_index_arr) == expected_size, \
+            f"Wrong number of indices provided: expected {expected_size}, got {len(global_index_arr)}"
+
+        # Convert to appropriate dtype based on yac_int size
+        # yac_int can be int (4 bytes), long (4 or 8 bytes), or long long (8 bytes)
+        yac_int_size = sizeof(yac_int)
+
+        if yac_int_size == 4:
+            # yac_int is 32-bit
+            global_index_view32 = _np.ascontiguousarray(
+                global_index_arr, dtype=_np.int32)
+            _logger.debug(f"set_global_index grid_id={self.grid_id} (yac_int: 32-bit)")
+            yac_cset_global_index_yac_int(<yac_int*>&global_index_view32[0],
+                                          location.value, self.grid_id)
+        elif yac_int_size == 8:
+            # yac_int is 64-bit
+            global_index_view64 = _np.ascontiguousarray(
+                global_index_arr, dtype=_np.int64)
+            _logger.debug(f"set_global_index grid_id={self.grid_id} (yac_int: 64-bit)")
+            yac_cset_global_index_yac_int(<yac_int*>&global_index_view64[0],
+                                          location.value, self.grid_id)
+        else:
+            raise RuntimeError(f"Unsupported yac_int size: {yac_int_size} bytes")
 
     @property
     def nbr_cells(self):

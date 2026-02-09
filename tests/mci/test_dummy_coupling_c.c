@@ -52,7 +52,7 @@ int cell_mask_ids[1];
 
 int grid_id;
 
-int global_index[NBR_CELLS];
+yac_int global_index[NBR_CELLS];
 int cell_core_mask[NBR_CELLS];
 
 double * buffer;
@@ -188,7 +188,7 @@ static void dummy_atmosphere () {
     cell_core_mask[i] = 1;
   }
 
-  yac_cset_global_index(global_index, YAC_LOC_CELL, grid_id);
+  yac_cset_global_index_yac_int(global_index, YAC_LOC_CELL, grid_id);
   yac_cset_core_mask(cell_core_mask, YAC_LOC_CELL, grid_id);
 
   // Center points in cells (needed e.g. for nearest neighbour)
@@ -463,7 +463,7 @@ static void dummy_ocean () {
     cell_core_mask[i] = 1;
   }
 
-  yac_cset_global_index(global_index, YAC_LOC_CELL, grid_id);
+  yac_cset_global_index_yac_int(global_index, YAC_LOC_CELL, grid_id);
   yac_cset_core_mask(cell_core_mask, YAC_LOC_CELL, grid_id);
 
   // Center points in cells (needed e.g. for nearest neighbour)

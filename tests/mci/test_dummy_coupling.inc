@@ -50,7 +50,7 @@
   INTEGER :: cell_point_ids(1)
   INTEGER :: cell_mask_ids(1)
 
-  INTEGER :: glb_index(nbr_cells)
+  INTEGER(KIND=YAC_INT_KIND) :: glb_index(nbr_cells)
   INTEGER :: core_mask(nbr_cells)
   INTEGER :: nbr_vertices_per_cell
 
@@ -193,14 +193,14 @@ SUBROUTINE dummy_atmosphere ( )
      core_mask(i) = -1
   ENDDO
 
-  CALL yac_fset_global_index ( &
-       & glb_index,            &
-       & YAC_LOCATION_CELL,    &
+  CALL yac_fset_global_index_yac_int ( &
+       & glb_index,                    &
+       & YAC_LOCATION_CELL,            &
        & grid_id )
 
   CALL yac_fset_core_mask ( &
-       & glb_index,          &
-       & YAC_LOCATION_CELL,  &
+       & core_mask,         &
+       & YAC_LOCATION_CELL, &
        & grid_id )
 
   ! Center points in cells (needed e.g. for nearest neighbour)
@@ -560,14 +560,14 @@ SUBROUTINE dummy_ocean ( )
      core_mask(i) = 1
   ENDDO
 
-  CALL yac_fset_global_index ( &
-       & glb_index,            &
-       & YAC_LOCATION_CELL,    &
+  CALL yac_fset_global_index_yac_int ( &
+       & glb_index,                    &
+       & YAC_LOCATION_CELL,            &
        & grid_id )
 
   CALL yac_fset_core_mask ( &
-       & glb_index,          &
-       & YAC_LOCATION_CELL,  &
+       & core_mask,         &
+       & YAC_LOCATION_CELL, &
        & grid_id )
 
   ! Center points in cells (needed e.g. for nearest neighbour)

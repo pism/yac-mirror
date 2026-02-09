@@ -1334,11 +1334,27 @@ module yac
                                         location,     &
                                         grid_id )
 
-       integer, intent(in)  :: global_index(*)
-       integer, intent(in)  :: location
-       integer, intent(in)  :: grid_id
+       integer, intent(in) :: global_index(*)
+       integer, intent(in) :: location
+       integer, intent(in) :: grid_id
 
      end subroutine yac_fset_global_index
+
+  end interface
+
+  interface
+
+     subroutine yac_fset_global_index_yac_int ( global_index, &
+                                                location,     &
+                                                grid_id )
+
+       import :: YAC_INT_KIND
+
+       integer(kind=YAC_INT_KIND), intent(in)  :: global_index(*)
+       integer, intent(in)                     :: location
+       integer, intent(in)                     :: grid_id
+
+     end subroutine yac_fset_global_index_yac_int
 
   end interface
 

@@ -3546,15 +3546,52 @@ subroutine yac_fset_global_index ( global_index, &
 
   end interface
 
-  integer, intent(in)  :: global_index(*) !< [IN] global index
-  integer, intent(in)  :: location        !< [IN] location
-  integer, intent(in)  :: grid_id         !< [IN] point set indentifier
+  integer, intent(in) :: global_index(*) !< [IN] global index
+  integer, intent(in) :: location        !< [IN] location
+  integer, intent(in) :: grid_id         !< [IN] point set indentifier
 
   call yac_cset_global_index_c ( global_index, &
                                  location,     &
                                  grid_id )
 
 end subroutine yac_fset_global_index
+
+subroutine yac_fset_global_index_yac_int ( global_index, &
+                                           location,     &
+                                           grid_id )
+
+  use yac, dummy => yac_fset_global_index_yac_int
+  use yac, only: YAC_INT_KIND
+
+  implicit none
+
+  interface
+
+     subroutine yac_cset_global_index_yac_int_c ( global_index, &
+                                                  location,     &
+                                                  grid_id )     &
+           bind ( c, name='yac_cset_global_index_yac_int' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+       use yac, only: YAC_INT_KIND
+
+       integer ( kind=YAC_INT_KIND ) :: global_index(*)
+       integer ( kind=c_int ), value :: location
+       integer ( kind=c_int ), value :: grid_id
+
+     end subroutine yac_cset_global_index_yac_int_c
+
+  end interface
+
+  integer(kind=YAC_INT_KIND), intent(in) :: global_index(*) !< [IN] global index
+  integer, intent(in)                    :: location        !< [IN] location
+  integer, intent(in)                    :: grid_id         !< [IN] point set indentifier
+
+  call yac_cset_global_index_yac_int_c ( global_index, &
+                                         location,     &
+                                         grid_id )
+
+end subroutine yac_fset_global_index_yac_int
 
 ! ------------------------- set core_mask ------------------------------
 

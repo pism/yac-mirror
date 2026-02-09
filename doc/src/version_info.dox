@@ -24,6 +24,16 @@
   Weights below a certain absolute value were removed, which has been replaced
   with a relative one.
   ([merge request 485](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/485))
+- add support for setting of global indices using `yac_int` integer type
+  ([merge request 486](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/486))
+  - user interface:
+    - associated C interfaces:\n
+      \ref yac_cset_global_index_yac_int
+    - associated Fortran interfaces: \n
+      \ref yac::yac_fset_global_index_yac_int
+    - associated Python interfaces: \n
+      \ref yac.Grid.set_global_index
+      (accepts all integer types and converts automatically)
 
 \section version_3_13_2 Version 3.13.2 (Feb 2026)
 
