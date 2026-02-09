@@ -116,9 +116,14 @@ check_license:
       # Declare check_artifacts_for_embedded_paths()
       check_artifacts_for_embedded_paths()
       {
-        ( set -x; grep -rn "$1" -e "$1" ) && {
-          echo "WARNING: the files above embed the absolute path to the installation prefix '$1': use the artifacts with caution" >&2
-        } || true
+        (
+          { set +x; } 2>/dev/null
+          grep -rn "$1" -e "$1" >&2 && {
+            echo "WARNING: the files above embed the absolute path to the installation prefix '$1': use the artifacts with caution" >&2
+          } || {
+            echo 'The artifacts are relocatable'
+          }
+        )
       }
 
 .init_build_levante:
@@ -302,8 +307,11 @@ check_license:
         # Remove unnecessary files (which also embed the path to the
         # installation prefix):
         files_to_remove=`find "${CI_PROJECT_DIR}/${EXTERNALS_INSTALL_SUBDIR}" -name '*.la' -o -name 'pkgconfig'`
-        ( set -x; rm -rf ${files_to_remove} )
-        check_artifacts_for_embedded_paths "${CI_PROJECT_DIR}/${EXTERNALS_INSTALL_SUBDIR}"
+        (
+          set -x
+          rm -rf ${files_to_remove}
+          check_artifacts_for_embedded_paths "${CI_PROJECT_DIR}/${EXTERNALS_INSTALL_SUBDIR}"
+        )
       )
   artifacts:
     when: always
