@@ -327,32 +327,46 @@ check_license:
     REQUIREMENTS: python/requirements.txt
     PYTHON_INSTALL_SUBDIR: install_dir/python-venv
   script:
+    - |
+      # Preparing PIP requirements...
+      (
+        set -u
+        mkdir -p "$(dirname "${REQUIREMENTS}")"
+        path_url=$(echo "${REQUIREMENTS}" | sed 's|/|%2F|g')
+        set -x
+        curl \
+          --fail \
+          --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+          --url "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/repository/files/${path_url}/raw?ref=${CI_COMMIT_SHA}" \
+        | grep -v 'uxarray' | grep -v 'scipy' > "${REQUIREMENTS}"
+      )
+    - |
+      # Validating the cache...
+      (
+        set -u
+        cache_key_file="${PYTHON_INSTALL_SUBDIR}/$(basename "${REQUIREMENTS}")"
+        set -x
+        diff -u "${REQUIREMENTS}" "${cache_key_file}" || rm -rf "${PYTHON_INSTALL_SUBDIR}"
+      )
     - echo "PYTHON=\${CI_PROJECT_DIR}/${PYTHON_INSTALL_SUBDIR}/bin/python3" > .dotenv
     - test ! -e "${PYTHON_INSTALL_SUBDIR}" || exit 0
     - python3 -m venv $PYTHON_INSTALL_SUBDIR
-    - |
-      mkdir -p $(dirname $REQUIREMENTS)
-      echo "downloading: $REQUIREMENTS"
-      REQUIREMENTS_URL=`echo "$REQUIREMENTS" | sed 's|/|%2F|g'`
-      curl --fail --header "JOB-TOKEN: $CI_JOB_TOKEN" \
-           --url "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/files/$REQUIREMENTS_URL/raw?ref=$CI_COMMIT_SHA" \
-           --output $REQUIREMENTS
-    - cat $REQUIREMENTS | grep -v "uxarray" | grep -v "scipy" > filtered_requirements.txt
     - >
       $PYTHON_INSTALL_SUBDIR/bin/python3 -m pip --verbose --no-cache-dir install
-      -r filtered_requirements.txt
+      -r "${REQUIREMENTS}"
+    - mv "${REQUIREMENTS}" "${PYTHON_INSTALL_SUBDIR}/"
     - find $PYTHON_INSTALL_SUBDIR -depth -name "__pycache__" -exec rm -rf "{}" \;
     - check_artifacts_for_embedded_paths "${CI_PROJECT_DIR}/${PYTHON_INSTALL_SUBDIR}"
   artifacts:
     paths:
-      - $PYTHON_INSTALL_SUBDIR
+      - ${PYTHON_INSTALL_SUBDIR}
     reports:
       dotenv: .dotenv
     expire_in: 6 hrs
   cache:
-    key: $CACHE_KEY
+    key: ${CACHE_KEY}
     paths:
-      - $PYTHON_INSTALL_SUBDIR
+      - ${PYTHON_INSTALL_SUBDIR}
 
 .check_warnings:
   variables:
