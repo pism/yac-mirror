@@ -334,42 +334,64 @@ void yac_interp_weights_add_wsum(
 
   if (tgts->count == 0) return;
 
-  // determine whether there are zero-weights
-  int pack_flag = 0;
-  for (size_t i = 0, k = 0; (i < tgts->count) && !pack_flag; ++i)
-    for (size_t j = 0; (j < num_src_per_tgt[i]) && !pack_flag; ++j, ++k)
-      pack_flag = (fabs(w[k]) <= WEIGHT_TOL);
+  // remove near-zero weights for each target
+  // (relative to max weight per target)
+  for (size_t tgt_idx = 0, old_weight_offset = 0, new_weight_offset = 0;
+       tgt_idx < tgts->count; tgt_idx++) {
 
-  if (pack_flag) {
+    size_t curr_count = num_src_per_tgt[tgt_idx];
 
-    for (size_t i = 0, k = 0, l = 0;
-         i < tgts->count; i++) {
+    // find maximum weight for this target
+    double max_weight = 0.0;
+    double min_weight = DBL_MAX;
+    for (size_t weight_idx = 0; weight_idx < curr_count; weight_idx++) {
+      double abs_weight = fabs(w[old_weight_offset + weight_idx]);
+      if (abs_weight > max_weight) max_weight = abs_weight;
+      if (abs_weight < min_weight) min_weight = abs_weight;
+    }
 
-      size_t curr_count = num_src_per_tgt[i];
+    // compute relative weight threshold
+    double const weight_threshold = max_weight * WEIGHT_TOL;
 
-      for (size_t j = 0; j < curr_count; j++, k++) {
+    // if there are near-zero weights
+    if (min_weight < weight_threshold) {
 
-        if (fabs(w[k]) < WEIGHT_TOL) {
-          num_src_per_tgt[i]--;
+      // for all weights of the current target
+      for (size_t weight_idx = 0; weight_idx < curr_count;
+           weight_idx++, old_weight_offset++) {
+
+        // if current weight is below threshold
+        if (fabs(w[old_weight_offset]) < weight_threshold) {
+          // skip weight
+          num_src_per_tgt[tgt_idx]--;
         } else {
-          if (l != k) {
-            srcs[l] = srcs[k];
-            w[l] = w[k];
+          if (new_weight_offset != old_weight_offset) {
+            srcs[new_weight_offset] = srcs[old_weight_offset];
+            w[new_weight_offset] = w[old_weight_offset];
           }
-          ++l;
+          ++new_weight_offset;
         }
       }
 
-      // if all weights were zero
-      if ((curr_count != 0) && (num_src_per_tgt[i] == 0)) {
+      YAC_ASSERT_F(
+        (curr_count == 0) || (num_src_per_tgt[tgt_idx] > 0),
+        "ERROR(yac_interp_weights_add_wsum): "
+        "internal error; no weights left after removing near-zero weights "
+        "for target with id %" YAC_INT_FMT,
+        tgts->data[tgt_idx].global_id);
 
-        if (l != k) {
-          srcs[l] = srcs[k - curr_count];
-          w[l] = 0.0;
-        }
-        num_src_per_tgt[i] = 1;
-        ++l;
+    } else { // there are no near-zero weights for the current target
+
+      if (new_weight_offset != old_weight_offset) {
+        memmove(
+          srcs + new_weight_offset, srcs + old_weight_offset,
+          curr_count * sizeof(*srcs));
+        memmove(
+          w + new_weight_offset, w + old_weight_offset,
+          curr_count * sizeof(*w));
       }
+      new_weight_offset += curr_count;
+      old_weight_offset += curr_count;
     }
   }
 
@@ -657,7 +679,7 @@ void yac_interp_weights_add_wsum_mf(
         num_src_per_field_per_tgt[i * num_src_fields + src_field_idx];
 
       for (size_t k = 0; (k < curr_count) && flag_weight_one; ++k, ++j)
-        flag_weight_one &= fabs(w[j] - 1.0) < 1e-12;
+        flag_weight_one &= fabs(w[j] - 1.0) < WEIGHT_TOL;
     }
   }
 

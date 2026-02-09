@@ -19,6 +19,10 @@
       \ref yac::yac_fsync_def_comps
     - associated Python interfaces: \n
       \ref yac.YAC.sync_def_comps
+- fixes bug in weight generation\n
+  Weights below a certain absolute value were removed, which has been replaced
+  with a relative one.
+  ([merge request 485](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/485))
 
 \section version_3_13_2 Version 3.13.2 (Feb 2026)
 

@@ -2791,7 +2791,124 @@ int main(int argc, char** argv) {
     yac_interp_weights_delete(weights);
   }
 
+  {// check for a bug where weights were deleted based on a absolute weight
+   // tolerance
+   // on rank 0:
+   // tgt global_id: 0
+   //   src_field 0:
+   //     0.25 * src global_id 0
+   //     0.25 * src global_id 1
+   //     0.25 * src global_id 2
+   //     0.25 * src global_id 3
+   // tgt global_id: 1
+   //   src_field 0:
+   //     0.25 * src global_id 0
+   //     1e-16 * src global_id 1 // should be removed
+   //     0.25 * src global_id 2
+   //     1e-16 * src global_id 3 // should be removed
+   // tgt global_id: 2
+   //   src_field 0:
+   //     0.25 * src global_id 0
+   //     0.25 * src global_id 1
+   //     0.25 * src global_id 2
+   //     0.25 * src global_id 3
+   // tgt global_id: 3
+   //   src_field 0:
+   //     1e-16 * src global_id 0
+   //     1e-16 * src global_id 1
+   //     1e-16 * src global_id 2
+   //     1e-16 * src global_id 3
 
+    struct yac_interp_weights * weights =
+      yac_interp_weights_new(
+        MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
+
+    if (comm_rank == 0) {
+      struct remote_point remote_tgt_points[] =
+        {{.global_id = 0,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 0}}},
+         {.global_id = 1,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 1}}},
+         {.global_id = 2,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 2}}},
+         {.global_id = 3,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 3}}}};
+      struct remote_points tgts = {
+        .data = remote_tgt_points,
+        .count = sizeof(remote_tgt_points) / sizeof(remote_tgt_points[0]),
+      };
+      size_t num_src_per_tgt[] = {4, 4, 4, 4};
+      struct remote_point srcs[] =
+        {{.global_id = 0,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 0}}},
+         {.global_id = 1,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 1}}},
+         {.global_id = 2,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 2}}},
+         {.global_id = 3,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 3}}},
+         {.global_id = 0,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 0}}},
+         {.global_id = 1,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 1}}},
+         {.global_id = 2,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 2}}},
+         {.global_id = 3,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 3}}},
+         {.global_id = 0,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 0}}},
+         {.global_id = 1,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 1}}},
+         {.global_id = 2,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 2}}},
+         {.global_id = 3,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 3}}},
+         {.global_id = 0,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 0}}},
+         {.global_id = 1,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 1}}},
+         {.global_id = 2,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 2}}},
+         {.global_id = 3,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 3}}}};
+      double w[] = {0.25, 0.25, 0.25, 0.25,
+                    0.25, 1.e-16, 0.25, 1.e-16,
+                    0.25, 0.25, 0.25, 0.25,
+                    1.e-16, 1.e-16, 1.e-16, 1.e-16};
+      yac_interp_weights_add_wsum(weights, &tgts, num_src_per_tgt, srcs, w);
+    }
+
+    struct yac_interpolation * interpolation =
+      yac_interp_weights_get_interpolation(
+        weights, YAC_MAPPING_ON_SRC, 1,
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
+
+    if (comm_rank == 0) {
+      double src_field_data[] = {1.0, 2.0, 3.0, 4.0};
+      double tgt_field_data[] = {-1.0, -1.0, -1.0, -1.0};
+      double ref_tgt_field_data[] = {
+        0.25 * (1.0 + 2.0 + 3.0 + 4.0),  // target 0: all weights 0.25
+        0.25 * (1.0 + 3.0),              // target 1: only weights 0.25 for src 0 and 2
+        0.25 * (1.0 + 2.0 + 3.0 + 4.0),  // target 2: all weights 0.25
+        1e-16 * (1.0 + 2.0 + 3.0 + 4.0)  // target 3: all weights 1e-16
+      };
+      double * src_field = src_field_data;
+      double * tgt_field = tgt_field_data;
+      double ** src_fields = &src_field;
+
+      yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
+
+      for (size_t i = 0; i < 4; ++i) {
+        if (fabs(tgt_field[i] - ref_tgt_field_data[i]) > TOL)
+          PUT_ERR("ERROR: weights incorrectly deleted based on absolute tolerance");
+      }
+    } else {
+      yac_interpolation_execute(interpolation, NULL, NULL);
+    }
+
+    yac_interpolation_delete(interpolation);
+    yac_interp_weights_delete(weights);
+  }
 
   { // test handling of existing weight file
     // (the last test is expected to call abort, so no further tests afterwards)
